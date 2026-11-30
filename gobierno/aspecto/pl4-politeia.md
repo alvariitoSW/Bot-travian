@@ -28,7 +28,7 @@ Lista rehecha en PL5 (30/11) por el pedido del usuario: «una versión más art�
 
 ## Objetivo nuevo del usuario (PL6, 30/11): escenas pintadas — PENDIENTE, sin imágenes todavía
 «Dale otro toque más vivo que no parezca tanto monigote… que se parezca más a las imágenes que te mando».
-Sus láminas: `gobierno/referencias/politeia/usuario-2026-11-30-a.png` y `-b.png` (rama del juego). Son referencia de estilo; no entran en el juego.
+Sus láminas no se guardan en el repositorio (CLAUDE.md §7); su ficha de ideas va en `gobierno/estudios/REF-batallas-referencias.md`. Son referencia de estilo; no entran en el juego.
 Cuando haya imágenes, los puntos 2, 3 y 4 de la lista se cambian por estos (la vara sigue en 8,5):
 - Cada lugar (Consejo, Asamblea, Tribunal, Ágora, Santuario, Tu casa, Puerto) abre con **una escena pintada a pantalla completa**,
   realista y de cine: luz de atardecer o de noche, gente con ropa griega, piedra y madera pintada, mar y colina al fondo.
