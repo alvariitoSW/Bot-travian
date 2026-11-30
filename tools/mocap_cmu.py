@@ -65,7 +65,7 @@ def cuerpo():
         m = mh.construir(); util, _ = X.huesos_utiles(m, sin_dedos=True); m['util'] = util; m['ix'] = {b: i for i, b in enumerate(m['huesos'])}; _MH = m
     return _MH
 
-def toma(ruta, t0=0.0, t1=None, fps=30, gira=None):
+def toma(ruta, t0=0.0, t1=None, fps=30, gira=None, ref=0):
     """Un trozo de un BVH (segundos t0..t1) pasado al soldado. Devuelve dict(D, libre, raiz, F, fps).
     Se endereza: en el primer cuadro mira a +Z y está sobre el origen. gira: grados extra alrededor de Y."""
     m = cuerpo(); b = leer_bvh(ruta); nf = len(b['M']); t1 = (nf - 1) * b['dt'] if t1 is None else min(t1, (nf - 1) * b['dt'])
@@ -74,7 +74,7 @@ def toma(ruta, t0=0.0, t1=None, fps=30, gira=None):
     # suelo de la captura: lo más bajo que llega un tobillo en toda la toma (no solo en el trozo)
     todo = np.arange(1, nf, max(1, int(round(1 / (b['dt'] * 15))))); _, Pt = mundo(b, todo); suelo = min(np.percentile(Pt[:, J['LeftFoot'], 1], 3), np.percentile(Pt[:, J['RightFoot'], 1], 3))
     # enderezar: el frente de la cadera en el primer cuadro -> +Z
-    fr = np.cross(P[0, J['LeftUpLeg']] - P[0, J['RightUpLeg']], [0, 1.0, 0]); yaw = np.arctan2(fr[0], fr[2]); G = eje([0, 1, 0], -yaw + np.radians(gira or 0)); o = P[0, J['Hips']] * [1, 0, 1]
+    fr = np.cross(P[ref, J['LeftUpLeg']] - P[ref, J['RightUpLeg']], [0, 1.0, 0]); yaw = np.arctan2(fr[0], fr[2]); G = eje([0, 1, 0], -yaw + np.radians(gira or 0)); o = P[ref, J['Hips']] * [1, 0, 1]   # ref: el cuadro que manda (0, o -1 si la toma se va a poner del revés)
     R = G @ R; P = (P - o) @ G.T
     cab = m['cab']; H = m['huesos']; ix = m['ix']; nb = len(H); D = np.tile(np.eye(3), (n, nb, 1, 1)); libre = np.zeros(nb, bool)
     for bn, (s, h, sh) in MAPA.items():
@@ -226,6 +226,14 @@ def brazo(T, L, objetivo, X_, N_, polo, peso=None, torso='spine02', sigue=0.0, f
     Rm = np.stack([poses.girar_mano(h['F'], Xs[f], Ns[f]) for f in range(n)])
     poses.brazo(m, T['D'], T['libre'], T['raiz'], L, obj, Rm, pol, peso=peso, torso=torso); return T
 
+def reves(T):
+    """La toma hacia atrás en el tiempo (levantarse del suelo, del revés, es desplomarse)."""
+    U = dict(T); U['D'] = T['D'][::-1].copy(); U['raiz'] = T['raiz'][::-1].copy(); U['tob'] = {L: v[::-1].copy() for L, v in T['tob'].items()}; return U
+def cabeza_escudo(A):
+    """Cuánto se mete la cabeza de un hombre en su propio aspis (m; ≤ 0 = no se toca), el peor cuadro del clip."""
+    m = cuerpo(); u = m['util']; h = hoplita(); ce = h['canto'].mean(0); ca = h['canto'] - ce; _, _, Vt = np.linalg.svd(ca, full_matrices=False); rr = np.abs(ca @ Vt[0]).max(); n = Vt[2]
+    Mw = A[:, u.index('wrist.L')].reshape(-1, 3, 4); Mh = A[:, u.index('head')].reshape(-1, 3, 4); c = Mw[:, :, :3] @ ce + Mw[:, :, 3]; nn = Mw[:, :, :3] @ n; p = Mh[:, :, :3] @ (m['cab']['head'] + [0, 0.10, 0.03]) + Mh[:, :, 3]
+    d = p - c; alto = np.abs((d * nn).sum(1)); rad = np.linalg.norm(d - nn * (d * nn).sum(1)[:, None], axis=1); pen = np.where(rad < rr, 0.11 - alto, -1.0); return float(pen.max())
 def espejo(T):
     """La misma toma vista en un espejo (izquierda por derecha)."""
     m = cuerpo(); ix = m['ix']; S = np.diag([-1.0, 1, 1]); D = T['D']; D2 = D.copy()
@@ -242,7 +250,7 @@ def lanza_a(direccion, dorso):
     d = np.asarray(direccion, float); d = d / np.linalg.norm(d, axis=-1, keepdims=True); return -d, np.broadcast_to(np.asarray(dorso, float), d.shape)
 
 # guardia del muro. Medidas a ojo sobre las tiras (licencia de vista). El aspis cubre de la barbilla a los muslos, algo a la izquierda
-ESC = dict(obj=[0.06, 1.17, 0.31], X=[0.12, -0.99, 0.0], N=[-0.12, 0.04, 0.99], polo=[0.9, -0.55, -0.3])
+ESC = dict(obj=[0.06, 1.10, 0.35], X=[0.12, -0.99, 0.0], N=[-0.12, 0.04, 0.99], polo=[0.9, -0.55, -0.3])
 def aspis(T, dx=0.0, dy=0.0, dz=0.0, gira=0.0, vuelca=0.0, peso=None, sigue=0.35, fijo=1.0):
     """Aspis al frente. dx, dy, dz (m) lo mueven; gira (rad) lo abre hacia la izquierda; vuelca (rad) lo echa hacia arriba. Admiten (F,)."""
     n = T['F']; z = np.zeros(n); dx, dy, dz, gira, vuelca = [np.asarray(v, float) + z for v in (dx, dy, dz, gira, vuelca)]

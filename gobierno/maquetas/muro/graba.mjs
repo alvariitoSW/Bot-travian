@@ -14,11 +14,11 @@ const arg = process.argv.slice(2), TIRAS = arg.includes('--tiras'), PIDE = arg.f
 /* [nombre, parámetros, segundos, cuadros de calentamiento] */
 const VIDEOS = [
   ['duelo', 'momento=duelo&vivo=1&auto=1&cam=5.3,1.7,1.9,2.6,1.25,0', 11, 0],
-  ['duelo-oficial', 'momento=duelo&vivo=1&auto=1', 12, 0],
+  ['duelo-oficial', 'momento=duelo&vivo=1&auto=1', 11, 0],
   ['choque', 'momento=marcha&vivo=1&auto=1&cam=6.4,1.8,1.2,1.0,1.15,0', 11, 0],
   ['choque-oficial', 'momento=marcha&vivo=1&auto=1', 12, 0]
 ].filter(v => !PIDE.length || PIDE.includes(v[0]));
-const CLIPS = ['guardia1', 'cubre', 'segunda', 'alta1', 'andarG', 'andarA', 'empujeG', 'empujeQG', 'lanzada1', 'lanzada2', 'encaja', 'abierto', 'caer1', 'caer2', 'caer3', 'huir'].filter(c => !PIDE.length || PIDE.includes(c));
+const CLIPS = ['guardia1', 'cubre', 'segunda', 'alta1', 'andarG', 'andarA', 'empujeG', 'empujeQG', 'lanzada1', 'lanzada2', 'encaja', 'encaja2', 'abierto', 'caer1', 'caer2', 'caer3', 'huir'].filter(c => !PIDE.length || PIDE.includes(c));
 const srv = spawn('python3', ['-m', 'http.server', String(PUERTO), '--bind', '127.0.0.1'], { cwd: RAIZ, stdio: 'ignore' });
 await new Promise(r => setTimeout(r, 900));
 const br = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });

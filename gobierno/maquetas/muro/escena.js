@@ -133,10 +133,10 @@ function apunta(dt) {
     if (vertical) { p.set(cx - F[0] * 13 - R[0] * 4, 10, cz - F[1] * 13 - R[1] * 4); m.set(cx + F[0] * 1, 0, cz + F[1] * 1); }
   } else {
     /* sobre el hombro derecho de tu hombre (solo él: es la punta derecha), algo por encima del yelmo; mira a tu rival y al muro de Argos */
-    const x = yo.vivo ? yo.x : yo.muerto.x, z = yo.vivo ? yo.z : yo.muerto.z, yy = H(x, z), atr = vertical ? 1.0 : 0.8, lad = vertical ? 0.42 : 0.5;
-    p = new THREE.Vector3(x - F[0] * atr + R[0] * lad, yy + (vertical ? 2.35 : 2.3), z - F[1] * atr + R[1] * lad);
+    const x = yo.vivo ? yo.x : yo.muerto.x, z = yo.vivo ? yo.z : yo.muerto.z, yy = H(x, z), atr = vertical ? 1.15 : 1.3, lad = vertical ? 0.5 : 0.78;
+    p = new THREE.Vector3(x - F[0] * atr + R[0] * lad, yy + (vertical ? 2.3 : 2.12), z - F[1] * atr + R[1] * lad);   /* algo más atrás y a la derecha: el duelo se ve entero (su lanza, su brazo) y entra el cielo */
     const r = yo.vivo && (yo.rival || B.rivalDe(yo)), rx = r ? r.x : x + F[0] * 1.6, rz = r ? r.z : z + F[1] * 1.6;
-    const iz = vertical ? 1.0 : 2.4; m = new THREE.Vector3(rx * 0.5 + (x + F[0] * 5 - R[0] * iz) * 0.5, yy + (vertical ? 0.5 : 0.6), rz * 0.5 + (z + F[1] * 5 - R[1] * iz) * 0.5);
+    const iz = vertical ? 1.0 : 1.9; m = new THREE.Vector3(rx * 0.6 + (x + F[0] * 5 - R[0] * iz) * 0.4, yy + (vertical ? 0.95 : 1.2), rz * 0.6 + (z + F[1] * 5 - R[1] * iz) * 0.4);
   }
   if (CAM) { p = new THREE.Vector3(CAM[0], CAM[1], CAM[2]); m = new THREE.Vector3(CAM[3], CAM[4], CAM[5]); }   /* ?cam=x,y,z,mx,my,mz: una cámara fija para mirar de cerca (pruebas) */
   const k = camLista ? Math.min(1, dt * 5) : 1; camP.lerp(p, k); camM.lerp(m, k); if (!camLista) { camP.copy(p); camM.copy(m); camLista = true; }
@@ -257,7 +257,13 @@ function pisaHierba() {
 window.__muro.choques = async (o = {}) => {
   const { medirChoques } = await import('../bloque/fisica.js'); pinta(); escena.updateMatrixWorld();
   const figs = B.hombres.filter(h => !h.fuera).map(h => ({ x: h.vivo ? h.x : h.muerto.x, z: h.vivo ? h.z : h.muerto.z, bando: h.bando, clip: h.vivo ? '' : 'morir', h: { vivo: h.vivo, fila: h.fila, col: h.col }, t: h.vivo ? 0 : B.t - h.muerto.t }));
-  return medirChoques(escena, Object.assign({ figs }, o));
+  const R = medirChoques(escena, Object.assign({ figs }, o));
+  /* 1) la regla escrita deja que la PUNTA toque al rival hasta 0,45 m (MARGEN.puntaRival), pero la medida toma por punta el extremo que le sale
+        segundo, y en el hoplita ese es el regatón: aquí se cuenta desde la punta de verdad (lo hondo que entra la lanza en el rival).
+     2) se añade lo que la medida no mira: la cabeza de cada hombre contra SU PROPIO aspis ('cabeza-escudo'). */
+  const LANZA = 2.35; R.choques = R.choques.filter(c => !(c.tipo === 'asta-rival' && c.arma === 'lanza' && LANZA - c.dePunta + c.cuanto <= 0.45));
+  for (const c of HO.cabezaEscudo(B.hombres)) R.choques.push({ tipo: 'cabeza-escudo', de: c.id + ' fila ' + c.fila + ' ' + c.clip, en: 'su aspis', cuanto: c.cuanto });
+  R.cuenta = {}; for (const c of R.choques) R.cuenta[c.tipo] = (R.cuenta[c.tipo] || 0) + 1; R.total = R.choques.length; return R;
 };
 window.__muro.estado = () => ({ t: B.t, vista, pausa, tu: B.tu.hombre() && B.tu.hombre().id, bloques: B.bloques.map(b => ({ id: b.id, moral: +b.moral.toFixed(2), causa: b.causa, roto: b.roto, muertos: b.muertos, terreno: +b.terreno.toFixed(2) })), llamadas: renderer.info.render.calls, triangulos: renderer.info.render.triangles });
 window.__muro.vista = v => ponVista(v);

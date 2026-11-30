@@ -48,8 +48,10 @@ function conHuesos(mat, tex) {
   m.onBeforeCompile = (sh, r) => { ob(sh, r); sh.uniforms.uHuesos = { value: tex };
     sh.vertexShader = 'attribute vec2 aMez; attribute vec2 aGesto;\n' + sh.vertexShader
       .replace('sk = sk * (1.0 - aCuadro.z) + s2 * aCuadro.z; }', 'sk = sk * (1.0 - aCuadro.z) + s2 * aCuadro.z; }\n  if (aMez.y > 0.001) sk = sk * (1.0 - aMez.y) + piel(int(aMez.x + 0.5)) * aMez.y;')
-      .replace('float gira = ', '{ float gy = aGesto.x * wc, gx = aGesto.y * wc, cy = cos(gy), sy = sin(gy), cx = cos(gx), sx = sin(gx); vec3 q = pcab - uCab.xyz; q = vec3(q.x, q.y * cx - q.z * sx, q.y * sx + q.z * cx); q = vec3(q.x * cy + q.z * sy, q.y, q.z * cy - q.x * sy); pcab = uCab.xyz + q; }\n  float gira = '); };
-  const k0 = mat.customProgramCacheKey; m.customProgramCacheKey = () => k0() + '-ob-captura'; m.userData.huesos = tex.image.data; return m;
+      .replace('float gira = ', '{ float gy = aGesto.x * wc, gx = aGesto.y * wc, cy = cos(gy), sy = sin(gy), cx = cos(gx), sx = sin(gx); vec3 q = pcab - uCab.xyz; q = vec3(q.x, q.y * cx - q.z * sx, q.y * sx + q.z * cx); q = vec3(q.x * cy + q.z * sy, q.y, q.z * cy - q.x * sy); pcab = uCab.xyz + q; }\n  float gira = ');
+    /* luz de borde (el sol bajo de la tarde recorta a cada hombre): un filo cálido donde la figura se vuelve canto */
+    sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', '{ float fb = pow(1.0 - saturate(dot(normal, normalize(vViewPosition))), 3.0); outgoingLight += vec3(1.0, 0.80, 0.56) * fb * 0.30 * (0.35 + 0.65 * saturate(normal.y * 0.5 + 0.6)); }\n#include <opaque_fragment>'); };
+  const k0 = mat.customProgramCacheKey; m.customProgramCacheKey = () => k0() + '-ob-captura4'; m.userData.huesos = tex.image.data; return m;
 }
 
 export const COLORES = { a: '#2f5fb0', b: '#a8392a' };
@@ -61,14 +63,15 @@ function tine(mat, color, clave) {
     sh.fragmentShader = 'uniform vec3 uTinte;\n' + sh.fragmentShader.replace('{ float alto = vObj.y;', '{ float lm = dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11)), sa = max(diffuseColor.r, max(diffuseColor.g, diffuseColor.b)) - min(diffuseColor.r, min(diffuseColor.g, diffuseColor.b)); float piel = smoothstep(0.14, 0.24, diffuseColor.r - diffuseColor.b) * step(diffuseColor.b, diffuseColor.g + 0.01); float kl = 0.8 * smoothstep(0.12, 0.35, lm) * (1.0 - smoothstep(0.16, 0.4, sa)) * (1.0 - piel) * (1.0 - smoothstep(1.4, 1.48, vObj.y)); diffuseColor.rgb = mix(diffuseColor.rgb, uTinte * (0.55 + 1.1 * lm), kl);\n float alto = vObj.y;'); };
   const k0 = mat.customProgramCacheKey; mat.customProgramCacheKey = () => k0() + '-' + clave; return mat;
 }
-/* la silueta del rival que tienes delante (rojo: arma el golpe; verde: abierto): el mismo hombre, un pelo más gordo, solo por detrás.
-   No es un rótulo: es él, recortado en color, y se ve aunque solo asome el yelmo. No cuenta en la medida de choques (sin userData.nivel) */
+/* el aviso del rival que tienes delante (rojo: arma el golpe; verde: abierto). No es un contorno dibujado: es él mismo, pintado otra vez
+   encima como LUZ (se suma): un filo de color donde su figura se vuelve canto y su lanza encendida. No cuenta en la medida de choques */
 function silueta(mat, u) {
   const m = mat.clone(), ob = mat.onBeforeCompile;
   m.onBeforeCompile = (sh, r) => { ob(sh, r); sh.uniforms.uSil = u;
-    sh.vertexShader = sh.vertexShader.replace('#include <project_vertex>', 'transformed += normalize(objectNormal) * 0.045;\n#include <project_vertex>');
-    sh.fragmentShader = 'uniform vec3 uSil;\n' + sh.fragmentShader.replace(/}\s*$/, ' gl_FragColor = vec4(uSil, 1.0);\n}'); };
-  m.side = THREE.BackSide; m.customProgramCacheKey = () => 'ob-p1-silueta-captura'; return m;
+    sh.vertexShader = 'varying float vArma;\n' + sh.vertexShader.replace('#include <project_vertex>', 'vArma = abs(aSet - 1.0) < 0.5 ? 1.0 : 0.0; transformed += normalize(objectNormal) * (0.006 + 0.012 * vArma);\n#include <project_vertex>');
+    sh.fragmentShader = 'uniform vec3 uSil; varying float vArma;\n' + sh.fragmentShader.replace(/}\s*$/, ' float fs = pow(1.0 - saturate(dot(normal, normalize(vViewPosition))), 1.8); gl_FragColor = vec4(uSil * (fs * 1.7 + vArma * 1.3 + 0.13), 1.0);\n}'); };
+  m.side = THREE.FrontSide; m.transparent = true; m.blending = THREE.AdditiveBlending; m.depthWrite = false; m.polygonOffset = true; m.polygonOffsetFactor = -1; m.polygonOffsetUnits = -2; m.fog = false;
+  m.customProgramCacheKey = () => 'ob-p1-aviso-luz'; return m;
 }
 export const CERCA = { n: 22, d: [13, 32, 80] };   /* cuántos con el nivel fino y hasta qué distancia (m) cada nivel */
 /* cuánto dura la mezcla al entrar en cada movimiento (s) */
@@ -88,11 +91,11 @@ export async function crearHoplitas({ escena, cap = 96 }) {
     const n = i === 0 ? CERCA.n + 4 : cap, t = tropa(nv, n); masAtributos(t, n); t.malla.material = conHuesos(nv.mat, tablas[i].tex); tine(t.malla.material, b === 'a' ? '#3a6cc8' : '#b0442e', b === 'a' ? 'azul' : 'rojo'); t.tabla = tablas[i]; t.nivel = i; escena.add(t.malla); T[b].push(t);
   });
   /* el manto (clámide), en los dos niveles cercanos */
-  const CAPAS = { a: [], b: [] }, COL_CAPA = { a: '#1d3769', b: '#6e1f18' };
+  const CAPAS = { a: [], b: [] }, COL_CAPA = { a: '#2c4470', b: '#74332a' };
   for (const b of ['a', 'b']) for (let i = 0; i < 2; i++) { const c = crearCapa(S[b].niveles[i], tablas[i].tex, COL_CAPA[b], i === 0 ? CERCA.n + 4 : cap); escena.add(c.malla); CAPAS[b].push(c); }
   /* la silueta: una tropa más del nivel fino de cada bando, con un solo hombre */
   const uSil = { value: new THREE.Color('#ff4a2e') }, SIL = {};
-  for (const b of ['a', 'b']) { const nv = S[b].niveles[0], t = tropa(nv, 2); masAtributos(t, 2); t.malla.material = silueta(conHuesos(nv.mat, tablas[0].tex), uSil); t.malla.userData.nivel = null; t.malla.renderOrder = 2; escena.add(t.malla); SIL[b] = t; }
+  for (const b of ['a', 'b']) { const nv = S[b].niveles[0], t = tropa(nv, 2); masAtributos(t, 2); t.malla.material = silueta(conHuesos(nv.mat, tablas[0].tex), uSil); t.malla.userData.nivel = null; t.malla.renderOrder = 4; escena.add(t.malla); SIL[b] = t; }
   let resalta = null;
   const M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), P = new THREE.Vector3(), E = new THREE.Vector3(1, 1, 1), Y = new THREE.Vector3(0, 1, 0);
   const vis = new Map();   /* por hombre: fase de la zancada, reloj de reposo, el movimiento de ahora y el de antes (que se va fundiendo) */
@@ -116,7 +119,7 @@ export async function crearHoplitas({ escena, cap = 96 }) {
       }
       if (d.fase === 'abierto') { const r = en('abierto', ahora - (d.hasta - DUELO.abierto)); r.fam = 'abierto'; return r; }
     }
-    if (h.recula > ahora && h.recula - ahora < 0.9) { const r = en('encaja', 0.9 - (h.recula - ahora)); r.fam = 'encaja'; return r; }
+    if (h.recula > ahora && h.recula - ahora < 0.9) { const r = en(azar(sem, 15) < 0.5 ? 'encaja' : 'encaja2', 0.9 - (h.recula - ahora)); r.fam = 'encaja'; return r; }
     if (vel > 0.15) {   /* se mueve: la fase avanza lo que anda (empujando o andando) */
       const k = traba && h.fila < 4 ? (tipo === 'G' ? 'empujeG' : 'empujeA') : 'andar' + tipo, c = C[k]; V.paso += anda * dt / c.zancada;
       const r = ciclo(k, V.paso); r.fam = traba ? 'empuje' : 'andar'; r.v = anda / c.zancada * (c.n - 1); return r;
@@ -164,7 +167,7 @@ export async function crearHoplitas({ escena, cap = 96 }) {
       g.aCuadro.setXYZ(i, c.ini + a, c.ini + b, w); g.aCuadro.needsUpdate = true; g.aMuestra.setX(i, mu); g.aMuestra.needsUpdate = true;
       let mf = 0, mw = 0; if (V.pk) { mf = C[V.pk].ini + Math.round(V.pf); mw = 1 - ss((t - V.desde) / V.dur); }
       g.aMez.setXY(i, mf, mw); g.aMez.needsUpdate = true; g.aGesto.setXY(i, V.gy, V.gx); g.aGesto.needsUpdate = true;
-      if (n < 2) { const vF = h.vivo ? h.vx * Math.sin(h.yaw) - h.vz * Math.cos(h.yaw) : 0, vL = h.vivo ? h.vx * Math.cos(h.yaw) + h.vz * Math.sin(h.yaw) : 0; CAPAS[h.bando][n].pon(M4.elements, c.ini + a, c.ini + b, w, mf, mw, vL, vF, h.semilla); }
+      if (n < 2 && azar(h.semilla, 13) > 0.3) { const vF = h.vivo ? h.vx * Math.sin(h.yaw) - h.vz * Math.cos(h.yaw) : 0, vL = h.vivo ? h.vx * Math.cos(h.yaw) + h.vz * Math.sin(h.yaw) : 0; CAPAS[h.bando][n].pon(M4.elements, c.ini + a, c.ini + b, w, mf, mw, vL, vF, h.semilla); }
       if (resalta && resalta.h === h) { const ts = SIL[h.bando], k = ts.sig(), gs = ts.malla.geometry.attributes; ts.matriz(k, M4.elements); ts.vars(k, var4); gs.aCuadro.setXYZ(k, c.ini + a, c.ini + b, w); gs.aCuadro.needsUpdate = true; gs.aMuestra.setX(k, mu); gs.aMuestra.needsUpdate = true; gs.aMez.setXY(k, mf, mw); gs.aMez.needsUpdate = true; gs.aGesto.setXY(k, V.gy, V.gx); gs.aGesto.needsUpdate = true; }
     }
     for (const b of ['a', 'b']) SIL[b].malla.visible = SIL[b].malla.count > 0;
@@ -182,7 +185,22 @@ export async function crearHoplitas({ escena, cap = 96 }) {
       } });
     for (const b of ['a', 'b']) { SIL[b].malla.visible = false; for (const tr of T[b]) tr.malla.visible = tr.malla.count > 0; }
   }
-  /* resalta(h, color) o resalta(null): el hombre con silueta este cuadro */
-  const ponResalta = (h, color) => { resalta = h ? { h } : null; if (h) uSil.value.set(color); };
-  return { pinta, tira, resalta: ponResalta, T, S, clips: C, mallas: () => [...T.a, ...T.b].map(t => t.malla), zancada: C.andarG.zancada };
+  /* resalta(h, color) o resalta(null): el hombre con aviso de luz este cuadro (late un poco) */
+  const ponResalta = (h, color) => { resalta = h ? { h } : null; if (h) uSil.value.set(color).multiplyScalar(0.8 + 0.2 * Math.sin((tAnt || 0) * 11)); };
+  /* PRUEBA: la cabeza de cada hombre vivo contra SU PROPIO aspis, con las filas de huesos que se pintan. → [{ id, fila, clip, cuanto (m) }] de los que se la meten */
+  const propio = (() => { const nv = sa.niveles[0], j = nv.j, po = nv.geo.attributes.position, si = nv.geo.attributes.aSkinI, sw = nv.geo.attributes.aSkinW, idx = nv.idx0 || nv.geo.index.array;
+    const de = pred => { const vs = new Set(); let t = 0; for (const [nom, k] of Object.entries(j.piezas)) { if (pred(nom)) for (let q = t * 3; q < (t + k) * 3; q++) vs.add(idx[q]); t += k; } return [...vs]; };
+    const media = vs => { const c = [0, 0, 0]; for (const v of vs) { c[0] += po.getX(v); c[1] += po.getY(v); c[2] += po.getZ(v); } return c.map(x => x / vs.length); };
+    const ve = de(n => n === 'escudo_frenteb'), ce = media(ve), cd = media(de(n => n === 'escudo_dorso')), cf = media(de(n => n === 'escudo_frente')); let rr = 0; for (const v of ve) rr = Math.max(rr, Math.hypot(po.getX(v) - ce[0], po.getY(v) - ce[1], po.getZ(v) - ce[2]));
+    const nl = Math.hypot(cf[0] - cd[0], cf[1] - cd[1], cf[2] - cd[2]) || 1, nor = [(cf[0] - cd[0]) / nl, (cf[1] - cd[1]) / nl, (cf[2] - cd[2]) / nl], ih = j.huesos.indexOf('head'), vh = de(n => n === 'piel').filter(v => si.getX(v) === ih && sw.getX(v) > 0.9);
+    return { ce, nor, rr, cab: media(vh), ih: huesos36.indexOf('head'), iw: huesos36.indexOf('wrist.L') }; })();
+  function cabezaEscudo(hombres) {
+    const out = [], pt = (f, h, p) => { const b = (f * 36 + h) * 12, M = MOV.T; return [M[b] * p[0] + M[b + 1] * p[1] + M[b + 2] * p[2] + M[b + 3], M[b + 4] * p[0] + M[b + 5] * p[1] + M[b + 6] * p[2] + M[b + 7], M[b + 8] * p[0] + M[b + 9] * p[1] + M[b + 10] * p[2] + M[b + 11]]; };
+    for (const h of hombres) { const V = vis.get(h.id); if (!V || !h.vivo || h.fuera || V.k == null) continue;
+      const f = C[V.k].ini + Math.round(V.f), c = pt(f, propio.iw, propio.ce), c2 = pt(f, propio.iw, [propio.ce[0] + propio.nor[0], propio.ce[1] + propio.nor[1], propio.ce[2] + propio.nor[2]]), p = pt(f, propio.ih, propio.cab);
+      const n = [c2[0] - c[0], c2[1] - c[1], c2[2] - c[2]], d = [p[0] - c[0], p[1] - c[1], p[2] - c[2]], a = d[0] * n[0] + d[1] * n[1] + d[2] * n[2], rad = Math.hypot(d[0] - n[0] * a, d[1] - n[1] * a, d[2] - n[2] * a), pen = 0.10 - Math.abs(a);
+      if (rad < propio.rr - 0.02 && pen > 0.025) out.push({ id: h.id, fila: h.fila, clip: V.k, cuanto: Math.round(pen * 100) / 100 }); }
+    return out;
+  }
+  return { pinta, tira, cabezaEscudo, resalta: ponResalta, T, S, clips: C, mallas: () => [...T.a, ...T.b].map(t => t.malla), zancada: C.andarG.zancada };
 }

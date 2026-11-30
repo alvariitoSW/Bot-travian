@@ -22,19 +22,19 @@ export function crearCapa(nv, tex, color, cap) {
   const NX = 9, NY = 11, P = [], I = [], SI = [], SW = [], PA = [];
   const hb = [H('spine01'), H('spine02'), H('spine03'), H('spine04'), H('spine05'), H('root')].map(h => Math.max(0, h));
   for (let r = 0; r < NY; r++) {
-    const v = r / (NY - 1), ancho = 0.13 + 0.10 * Math.sqrt(v), zb0 = 0.065 + 0.05 * v;   /* recogido en el cuello, abre hacia abajo; separado de la espalda (que no se meta al echarse atrás) */
+    const v = r / (NY - 1), ancho = 0.12 + 0.07 * Math.sqrt(v), zb0 = 0.06 + 0.04 * v;   /* recogido en el cuello, abre hacia abajo; separado de la espalda (que no se meta al echarse atrás) */
     /* peso: arriba los huesos altos del tronco; abajo, los bajos (cuelga de la cadera) */
     const k = Math.min(4.999, v * 5), a = Math.floor(k), w = k - a;
-    for (let c = 0; c < NX; c++) { const u = c / (NX - 1) * 2 - 1, x = u * ancho, y = 1.44 - v * (0.56 + 0.10 * (1 - u * u)), zb = espalda(y) - zb0; P.push(x, y, zb + 0.09 * u * u * (0.6 + 0.4 * v)); SI.push(hb[a], hb[Math.min(5, a + 1)], 0, 0); SW.push(1 - w, w, 0, 0); PA.push(u, v); }
+    for (let c = 0; c < NX; c++) { const u = c / (NX - 1) * 2 - 1, x = u * ancho, y = 1.44 - v * (0.40 + 0.08 * (1 - u * u))   /* corto: a la cintura, no tapa el cuerpo */, zb = espalda(y) - zb0; P.push(x, y, zb + 0.09 * u * u * (0.6 + 0.4 * v)); SI.push(hb[a], hb[Math.min(5, a + 1)], 0, 0); SW.push(1 - w, w, 0, 0); PA.push(u, v); }
   }
   for (let r = 0; r < NY - 1; r++) for (let c = 0; c < NX - 1; c++) { const q = r * NX + c; I.push(q, q + NX, q + 1, q + 1, q + NX, q + NX + 1); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setIndex(I); g.computeVertexNormals();
   g.setAttribute('aSkinI', new THREE.Float32BufferAttribute(SI, 4)); g.setAttribute('aSkinW', new THREE.Float32BufferAttribute(SW, 4)); g.setAttribute('aPano', new THREE.Float32BufferAttribute(PA, 2));
   const inst = (n, k) => { const a = new THREE.InstancedBufferAttribute(new Float32Array(cap * n), n); a.setUsage(THREE.DynamicDrawUsage); g.setAttribute(k, a); return a; };
   const cu = inst(3, 'aCuadro'), mz = inst(2, 'aMez'), mo = inst(4, 'aMov'), uT = { value: 0 };
-  const mat = new THREE.MeshLambertMaterial({ color, side: THREE.DoubleSide });
+  const mat = new THREE.MeshLambertMaterial({ color: '#ffffff', side: THREE.DoubleSide }), uBando = { value: new THREE.Color(color) };
   mat.onBeforeCompile = sh => {
-    sh.uniforms.uHuesos = { value: tex }; sh.uniforms.uT = uT;
+    sh.uniforms.uHuesos = { value: tex }; sh.uniforms.uT = uT; sh.uniforms.uBando = uBando;
     sh.vertexShader = SK + sh.vertexShader.replace('#include <beginnormal_vertex>', `mat4 sk = pielC(int(aCuadro.x + 0.5)); if (aCuadro.z > 0.001) sk = sk * (1.0 - aCuadro.z) + pielC(int(aCuadro.y + 0.5)) * aCuadro.z;
   if (aMez.y > 0.001) sk = sk * (1.0 - aMez.y) + pielC(int(aMez.x + 0.5)) * aMez.y;
   /* el paño: cuelga (v = 0 arriba, 1 en el bajo). Se queda atrás al andar, ondea y hace pliegues a lo ancho */
@@ -46,11 +46,14 @@ export function crearCapa(nv, tex, color, cap) {
   vPano = vec3(aPano, aMov.z);
   vec3 objectNormal = normalize(mat3(sk) * nPano);`)
       .replace('#include <begin_vertex>', 'vec3 transformed = (sk * vec4(position, 1.0)).xyz + mat3(sk) * dPano;');
-    sh.fragmentShader = 'varying vec3 vPano;\n' + sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
-  { float pl = 0.5 + 0.5 * sin(vPano.x * 9.5 + vPano.z * 6.283); diffuseColor.rgb *= (0.72 + 0.36 * pl) * (0.86 + 0.28 * fract(vPano.z * 7.3));
+    sh.fragmentShader = 'varying vec3 vPano; uniform vec3 uBando;\n' + sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+  { /* lana: cada hombre, la suya (el color del bando ya lavado, parda o cruda), con hilo y pelusa */
+    float q = fract(vPano.z * 13.7); vec3 lana = q < 0.45 ? uBando : q < 0.75 ? vec3(0.30, 0.22, 0.15) : vec3(0.50, 0.44, 0.34);
+    diffuseColor.rgb = lana * (0.90 + 0.14 * sin(vPano.y * 140.0) * sin(vPano.x * 90.0 + vPano.z * 31.0));
+    float pl = 0.5 + 0.5 * sin(vPano.x * 9.5 + vPano.z * 6.283); diffuseColor.rgb *= (0.72 + 0.36 * pl) * (0.86 + 0.28 * fract(vPano.z * 7.3));
     float sucio = smoothstep(0.55, 1.0, vPano.y + 0.12 * sin(vPano.x * 23.0 + vPano.z * 40.0)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.20, 0.15, 0.10), 0.55 * sucio); }`);
   };
-  mat.customProgramCacheKey = () => 'ob-p1-capa-3';
+  mat.customProgramCacheKey = () => 'ob-p1-capa-4';
   const m = new THREE.InstancedMesh(g, mat, cap); m.frustumCulled = false; m.count = 0; m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
   return { malla: m, limpiar(t) { m.count = 0; if (t != null) uT.value = t; },
     /* vL, vF: velocidad del hombre hacia su izquierda y hacia delante (m/s); sem: su semilla */

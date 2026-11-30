@@ -155,9 +155,9 @@
   "fecha": "2026-11-30T15:55:57.601Z"
  },
  "area:test/dialogos.test.mjs": {
-  "huella": "d3138ff7c0d634d4",
+  "huella": "f1cb6be7302bbce4",
   "ok": true,
-  "fecha": "2026-11-30T18:29:08.606Z"
+  "fecha": "2026-11-30T19:29:46.249Z"
  },
  "navegador-batallas": {
   "huella": "8ab5f4924a8e20ff",
@@ -275,9 +275,9 @@
   "fecha": "2026-11-25T21:40:14.537Z"
  },
  "area:gobierno/arte.mjs": {
-  "huella": "242ca1abf7baa889",
+  "huella": "f8077fadeba4a016",
   "ok": true,
-  "fecha": "2026-11-30T18:29:08.784Z"
+  "fecha": "2026-11-30T19:29:46.460Z"
  },
  "area:gobierno/fichas.mjs": {
   "huella": "d26f42cb6f5454b6",
@@ -758,8 +758,8 @@
   "fecha": "2026-11-28T16:59:28.311Z"
  },
  "area:gobierno/juez-sonido.mjs": {
-  "huella": "242ca1abf7baa889",
+  "huella": "f8077fadeba4a016",
   "ok": true,
-  "fecha": "2026-11-30T18:29:32.415Z"
+  "fecha": "2026-11-30T19:30:12.016Z"
  }
 }
