@@ -675,3 +675,4 @@ Cola, por cadenas (cada una sube a `main` con jueces completos APTO; nunca dos s
 - **Trampa al volver a publicar una maqueta** (17/11): el service worker guarda lo que carga y lo sirve de su caché (ignora `?v=`): sube la versión de la caché o pruébalo en una ventana privada.
 - `gobierno/cuadro.json` → `sesiones` está atrasado (lista FA2, MIN5, AL11, SB2 y LP7b, ya cerradas): el vigía lo pone al día al publicar.
 - 28/11 · Usuario «1A 2A»: Politeia tendrá además un botón fijo en la barra de abajo (PL3b); la v179 se sube ya con arte de relleno para probarla.
+- 30/11 · Usuario «1A»: se prueba Scenario (scenario-labs/skills, MIT) en el taller de Arte con una prueba pequeña (AR-SC1); en 3D seguimos con Meshy.
