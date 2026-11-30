@@ -185,11 +185,12 @@ function pinta() {
   if (!host || !E.abierto || !S()) return;
   const cs = mias(); if (cs.indexOf(E.cid) < 0) E.cid = cs[0];
   const mal = G().mercadoPuede(E.cid);
+  const polis = !!(G().polis && G().polis()); if (polis && E.tab === 'senado') E.tab = 'prod';   // PL4d: en partida de polis no hay Senado romano (usuario «2A»)
   const cuerpo = E.tab === 'prod' ? vistaProductos(mal) : E.tab === 'rutas' ? vistaRutas(mal) : vistaSenado();
   const h = host.querySelector('.mu-cuerpo'), st = h ? h.scrollTop : 0;
   host.innerHTML = '<div class="mu-hoja" role="dialog" aria-label="Mercado"><div class="mu-cab"><h2>Mercado</h2><button type="button" class="mu-x" data-m="cerrar" aria-label="Cerrar el mercado">×</button></div>' +
     '<div class="mu-ciud">' + cs.map(c => '<button type="button" class="mu-chip' + (c === E.cid ? ' on' : '') + '" data-m="ciudad" data-v="' + c + '">' + esc(nomC(c)) + '</button>').join('') + '</div>' +
-    '<div class="mu-tabs">' + [['prod', 'Productos'], ['rutas', 'Rutas y viajes'], ['senado', 'Senado y aduanas']].map(t => '<button type="button" class="mu-tab' + (E.tab === t[0] ? ' on' : '') + '" data-m="tab" data-v="' + t[0] + '">' + t[1] + '</button>').join('') + '</div>' +
+    '<div class="mu-tabs">' + [['prod', 'Productos'], ['rutas', 'Rutas y viajes']].concat(polis ? [] : [['senado', 'Senado y aduanas']]).map(t => '<button type="button" class="mu-tab' + (E.tab === t[0] ? ' on' : '') + '" data-m="tab" data-v="' + t[0] + '">' + t[1] + '</button>').join('') + '</div>' +
     '<div class="mu-cuerpo">' + cuerpo + '</div></div>';
   const n = host.querySelector('.mu-cuerpo'); if (n) n.scrollTop = st;
 }
@@ -237,7 +238,7 @@ function montar() {
 export function abrirMercado(cid, tab) {
   if (!S() || !G().mercadoPuede) return; montar();
   const cs = mias(); E.cid = cs.indexOf(cid) >= 0 ? cid : (cs.indexOf(E.cid) >= 0 ? E.cid : cs.find(c => !G().mercadoPuede(c)) || cs[0]);
-  E.tab = tab === 'rutas' || tab === 'senado' ? tab : 'prod'; E.prod = null; E.abierto = true; host.hidden = false; document.body.classList.add('mu-abierto'); pinta();
+  E.tab = tab === 'rutas' || (tab === 'senado' && !(G().polis && G().polis())) ? tab : 'prod'; E.prod = null; E.abierto = true; host.hidden = false; document.body.classList.add('mu-abierto'); pinta();
 }
 export function cerrarMercado() { if (!host) return; E.abierto = false; host.hidden = true; document.body.classList.remove('mu-abierto'); if (window.UI) window.UI.dirty = true; }
 export const mercadoAbierto = () => E.abierto;

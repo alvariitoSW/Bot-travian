@@ -240,7 +240,7 @@ function infoGuardada() {
     const cs = st.cities || {}, ids = Object.keys(cs), mias = ids.filter(k => cs[k] && cs[k].owner === 'roma');
     let hombres = 0; for (const k of mias) for (const u in (cs[k].units || {})) hombres += cs[k].units[u] || 0;
     for (const m of (st.marches || [])) if (m.owner === 'roma') for (const u in (m.units || {})) hombres += m.units[u] || 0;
-    return { fecha: G.dateStr(st.t, st.anio0), gen: st.hero && st.hero.name || '', mias: mias.length, total: ids.length, hombres, fin: !!st.over };
+    return { fecha: G.dateStr(st.t, st.anio0), gen: st.hero && st.hero.name || '', mias: mias.length, total: ids.length, hombres, fin: !!st.over, polis: st.polis && D.POLIS[st.polis] ? D.POLIS[st.polis].n : '' };   // PL4d: en partida de polis, la portada no habla de Roma
   } catch (e) { return null; }
 }
 function subGuardada() { const i = infoGuardada(); return i ? i.fecha : ''; }
@@ -258,7 +258,7 @@ function showMenu() {
       '<button class="btn ro-sello mcont" data-act="new"><span class="msello"></span>Empezar la campaña</button></section>'
     : '<section class="mcarta ro-papiro"><p class="ro-rubrica">Tu campaña</p><p class="mtit">' + esc(inf.fecha) + '</p>' +
       '<p class="mmeta">' + (inf.gen ? esc(inf.gen) + ' · ' : '') + inf.mias + (inf.mias === 1 ? ' ciudad' : ' ciudades') + ' · ' + milesTxt(inf.hombres) + ' soldados' + (inf.fin ? ' · <b>terminada</b>' : '') + '</p>' +
-      '<div class="mprog"><i style="width:' + Math.round(100 * inf.mias / Math.max(1, inf.total)) + '%"></i></div><p class="mprogt"><span>Ciudades de Roma</span><b>' + inf.mias + ' de ' + inf.total + '</b></p>' +
+      '<div class="mprog"><i style="width:' + Math.round(100 * inf.mias / Math.max(1, inf.total)) + '%"></i></div><p class="mprogt"><span>' + (inf.polis ? 'Ciudades de ' + esc(inf.polis) : 'Ciudades de Roma') + '</span><b>' + inf.mias + ' de ' + inf.total + '</b></p>' +
       '<button class="btn ro-sello mcont" data-act="continue"><span class="msello"></span>Continuar</button></section>';
   $('menu').innerHTML = MFONDO +
     '<header class="mtop">' + AGUILA + '<div><h1>AQVILA</h1><div class="sub">El ascenso de Roma · 280–146 a.C.</div></div></header>' + tarjeta +

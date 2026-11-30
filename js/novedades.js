@@ -5,7 +5,7 @@
   'use strict';
   const NOVEDADES = [
     { v: 180, fecha: '28/11/2026', cosas: [
-      'Con una polis, la barra de abajo trae el botón «Politeia» en lugar del Senado, que es cosa de Roma.',
+      'Con una polis, la barra trae «Politeia» en lugar del Senado, y el mercado ya no trae contratos del Senado: es cosa de Roma.',
       'En el santuario puedes consultar al oráculo de Delfos, que habla a medias, o hacerle un regalo.',
       'En el puerto acoges a un huésped de Corinto, Egina o Mégara, o concertas una boda entre casas.',
       'En el tribunal ves a tus cinco jueces y si te miran bien o mal; tu huésped puede hablar por ti.',

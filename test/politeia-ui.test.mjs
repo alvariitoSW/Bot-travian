@@ -305,6 +305,21 @@ try {
       await pg.evaluate(() => { UI.tab = 'senado'; UI.dirty = true; }); await pg.waitForTimeout(600); v.push(await pg.evaluate(() => UI.tab));
       const r = await pg.evaluate(t => ({ tabs: t, boton: document.querySelectorAll('#inf-senado').length, sala: !!document.querySelector('.sn2-sala, .sen-tabs') }), v);
       ok(r.tabs.every(t => t !== 'senado') && r.boton === 0 && !r.sala, 'PL4c partida de polis: no se entra al Senado romano por la barra, «Ir al Senado» ni el estado guardado (' + JSON.stringify(r) + ')'); }
+    // PL4d (examen SB26, usuario «2A»): el mercado de la polis no lleva al Senado romano, y la portada no habla de Roma
+    { const r = await pg.evaluate(() => {
+        const cap = Game.myCities()[0], c = Game.state.cities[cap]; c.b.mercado = Math.max(1, c.b.mercado || 0); UI.dirty = true;
+        MercadoUI.abrir(cap, 'senado'); const h = document.getElementById('mu'), tabs = [...h.querySelectorAll('.mu-tab')].map(b => b.innerText.trim());
+        const txt = h.innerText; const pro = [...h.querySelectorAll('[data-m="proponer"], [data-m="pujar"]')].length;
+        const k = Game.contratoProponer('annona'), k2 = Game.contratoProponer('tratado', { f: 'cartago' }), pu = Game.publicanoPujar('x');
+        const vig = JSON.stringify((Game.state.mercado || {}).contratos || {}); MercadoUI.cerrar();
+        return { cap, tabs, senado: /Senado|censores|publicanos/i.test(txt), pro, k: k.ok, k2: k2.ok, motivo: k.motivo, pu: pu.ok, vig };
+      });
+      ok(r.tabs.length === 2 && !r.tabs.some(t => /Senado/i.test(t)) && !r.senado && r.pro === 0, 'PL4d partida de polis: el mercado no trae la pestaña «Senado y aduanas» ni contratos del Senado, aunque se pida (' + JSON.stringify(r.tabs) + ')');
+      ok(!r.k && !r.k2 && !r.pu && /polis/i.test(r.motivo), 'PL4d partida de polis: proponer un contrato al Senado o pujar con los censores se niega (' + r.motivo + ')');
+      await pg.evaluate(() => { const b = document.createElement('button'); b.dataset.act = 'menu'; document.body.appendChild(b); b.click(); b.remove(); }); await pg.waitForTimeout(800);
+      const m = await pg.evaluate(() => (document.querySelector('#menu .mprogt') || {}).innerText || '');
+      ok(/Ciudades de Atenas/.test(m) && !/Roma/.test(m), 'PL4d la portada de una partida de polis dice sus ciudades, no «Ciudades de Roma» (' + m.replace(/\s+/g, ' ') + ')');
+      await pg.evaluate(() => { const b = document.querySelector('#menu [data-act="continue"]'); if (b) b.click(); }); await pg.waitForTimeout(1500); await cierraModal(pg); }
     await jpg(pg, '01-barra-politeia');
     await bt.click(); await pg.waitForTimeout(500);
     ok(await visible(pg, '#pt-raiz') && await visible(pg, '#pt-pasar'), 'PL3b el botón de la barra abre Politeia');
@@ -315,6 +330,8 @@ try {
     await pr.evaluate(() => { const b = document.createElement('button'); b.dataset.act = 'new'; document.body.appendChild(b); b.click(); b.remove(); }); await pr.waitForTimeout(5000); await cierraModal(pr);
     const rom = await pr.evaluate(() => ({ n: document.querySelectorAll('#tabs3 button').length, p: document.querySelectorAll('#tabs3 [data-act="politeia"]').length, d: document.getElementById('tabs3').dataset.n, polis: Game.polis() }));
     ok(rom.polis === null && rom.p === 0 && rom.n === 6 && rom.d === '6', 'PL3b partida romana: no hay botón «Politeia» ni hueco (' + rom.n + ' botones)');
+    { const tr = await pr.evaluate(() => { const cap = Game.myCities()[0]; MercadoUI.abrir(cap, 'senado'); const tabs = [...document.querySelectorAll('#mu .mu-tab')].map(b => b.innerText.trim()), p = document.querySelectorAll('#mu [data-m="proponer"]').length; MercadoUI.cerrar(); return { tabs, p }; });
+      ok(tr.tabs.some(t => /Senado/.test(t)) && tr.p > 0, 'PL4d partida romana: el mercado sigue con «Senado y aduanas» y sus contratos (' + JSON.stringify(tr) + ')'); }
     ok(await pr.evaluate(() => { const b = document.querySelector('#tabs3 [data-v="senado"]'); return !!b && !!b.offsetParent && /^senado$/i.test(b.innerText.trim()); }), 'PL4c partida romana: la barra sigue con «Senado»');
     await pr.close();
   }
