@@ -607,7 +607,6 @@ Lo hecho, con su commit y su parte, está en `TABLERO.md`.
 
 ## Esperando algo del usuario
 Regla del 18/11 (`OBJETIVOS.md`): el cuadro enseña **solo las tres primeras**; las demás esperan en cola sin enseñarse. Solo lo que verá el jugador; lo técnico lo decide el director y lo apunta. Forma: `**Título**: pregunta (A) opción [recomendado]; (B) opción. Por qué: una frase.`
-- **Politeia: dos regalos al oráculo** (idea de PL4b): (A) dos regalos dan dos secretos distintos [recomendado]; (B) pueden repetirse. Por qué: un regalo repetido que no enseña nada nuevo se siente como dinero tirado.
 - **Politeia: castigo del juicio**: (A) multa si no tienes cargo, pierdes el cargo si lo tienes y destierro si pierdes por mucho [recomendado]; (B) solo multa. Por qué: que el tribunal dé miedo según lo que te juegas.
 - **Politeia: revuelta temprana**: ¿puede una revuelta acabar el año político en verano? (A) Sí, es raro (2 de cada 100 jugando bien) y da miedo [recomendado]; (B) No, solo en otoño o después. Por qué: un año corto puede frustrar, pero da tensión.
 - **Politeia: tu casa**: ¿se llama «Lechuza» por defecto y el jugador puede cambiarle el nombre? (A) Sí [recomendado]; (B) Sin emblema hasta elegirlo.
@@ -677,3 +676,4 @@ Cola, por cadenas (cada una sube a `main` con jueces completos APTO; nunca dos s
 - 28/11 · Usuario «1A 2A»: Politeia tendrá además un botón fijo en la barra de abajo (PL3b); la v179 se sube ya con arte de relleno para probarla.
 - 30/11 · Usuario «1A»: se prueba Scenario (scenario-labs/skills, MIT) en el taller de Arte con una prueba pequeña (AR-SC1); en 3D seguimos con Meshy.
 - 30/11 · Usuario (vía EB1) sobre batallas: «1B» no se sube nada de BT1 hasta terminar el rediseño; «2A» un único «objetivo final de las batallas» con preguntas cerradas y plan en 3 pasos (OB1); «3B» no se para lo nuevo de batallas.
+- 30/11 · Usuario «1B 2B»: la v180 espera a los arreglos de pantalla (PL4c); dos regalos al oráculo pueden dar el mismo secreto (se queda como está).
