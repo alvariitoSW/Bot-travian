@@ -192,6 +192,14 @@ def endereza(T, grados, hueso='spine05'):
     for f in range(T['F']):
         up = eje([0, 1, 0], -_guinada(T['D'][f, m['ix']['root']])) @ (T['D'][f, i] @ np.array([0, 1.0, 0])); a.append(np.degrees(np.arctan2(up[2], up[1])))
     return inclina(T, grados - float(np.mean(a)), hueso)
+def vence(T, grados, hueso='spine05', vueltas=3):
+    """Deja el cuerpo vencido hacia delante «grados» de media, medido donde se ve: la línea de la cadera a la base del cuello."""
+    m = cuerpo(); ix = m['ix']
+    for _ in range(vueltas):
+        P = fk(m, T['D'], T['libre'], T['raiz']); a = []
+        for f in range(T['F']): v = eje([0, 1, 0], -_guinada(T['D'][f, ix['root']])) @ (P[f, ix['neck01']] - P[f, ix['root']]); a.append(np.degrees(np.arctan2(v[2], v[1])))
+        inclina(T, grados - float(np.mean(a)), hueso)
+    return T
 def _desc(b, a, pad):
     while b is not None:
         if b == a: return True

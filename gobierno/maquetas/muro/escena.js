@@ -39,8 +39,8 @@ renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2)); prepararLuz(T
 const escena = new THREE.Scene(); escena.background = new THREE.Color(MUNDO.horiz); escena.fog = new THREE.FogExp2(MUNDO.bruma, brumaPara(40));
 const camara = new THREE.PerspectiveCamera(60, 1, 0.08, 12000);
 const SOL = new THREE.Vector3(...MUNDO.sol).normalize();
-escena.add(new THREE.HemisphereLight(...MUNDO.cielo));
-const luz = new THREE.DirectionalLight(MUNDO.colSol, MUNDO.fuerzaSol); luz.position.copy(SOL).multiplyScalar(40); escena.add(luz);
+const hemi = new THREE.HemisphereLight(...MUNDO.cielo); hemi.intensity *= 0.72; escena.add(hemi);   /* OB-P1 v5: tarde baja: menos luz del cielo, más sol y más cálido, sombras largas */
+const luz = new THREE.DirectionalLight(MUNDO.colSol, MUNDO.fuerzaSol * 1.22); luz.color.lerp(new THREE.Color('#ff9a4a'), 0.38); luz.position.copy(SOL).multiplyScalar(40); escena.add(luz);
 const relleno = new THREE.DirectionalLight(MUNDO.relleno[0], MUNDO.relleno[1]); relleno.position.set(MUNDO.relleno[2], MUNDO.relleno[3], MUNDO.relleno[4]); escena.add(relleno);
 const texCielo = new THREE.TextureLoader().load('gobierno/maquetas/testudo-luz-campo/arte/cielo.jpg'); texCielo.colorSpace = THREE.SRGBColorSpace; texCielo.wrapS = THREE.RepeatWrapping; texCielo.generateMipmaps = false; texCielo.minFilter = THREE.LinearFilter;
 escena.add(crearCielo(THREE, texCielo, SOL));
@@ -53,9 +53,17 @@ const sombras = (() => {
   const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), r = g.createRadialGradient(32, 32, 0, 32, 32, 32);
   r.addColorStop(0, 'rgba(0,0,0,.8)'); r.addColorStop(0.55, 'rgba(0,0,0,.4)'); r.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64);
   const geo = new THREE.PlaneGeometry(1.1, 1.1); geo.rotateX(-Math.PI / 2);
-  const m = new THREE.InstancedMesh(geo, new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, color: 0x1a1208, opacity: 0.5, polygonOffset: true, polygonOffsetFactor: -2 }), 260);
+  const m = new THREE.InstancedMesh(geo, new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, color: 0x1a1208, opacity: 0.42, polygonOffset: true, polygonOffsetFactor: -2 }), 260);
   m.frustumCulled = false; m.count = 0; m.renderOrder = 1; escena.add(m); return m;
 })();
+/* la raya del primer choque: tierra pisada y oscura donde se encontraron los dos muros. No es un rótulo: es el suelo. Quien la deja atrás, gana;
+   quien se queda detrás de ella, cede; y la comba se lee contra ella */
+const raya = (() => { const c = document.createElement('canvas'); c.width = 256; c.height = 32; const g = c.getContext('2d'), gr = g.createLinearGradient(0, 0, 0, 32);
+  gr.addColorStop(0, 'rgba(40,26,14,0)'); gr.addColorStop(0.5, 'rgba(40,26,14,.85)'); gr.addColorStop(1, 'rgba(40,26,14,0)'); g.fillStyle = gr; g.fillRect(0, 0, 256, 32);
+  for (let i = 0; i < 240; i++) { g.fillStyle = 'rgba(' + (60 + Math.random() * 60 | 0) + ',' + (40 + Math.random() * 40 | 0) + ',20,' + (0.25 * Math.random()) + ')'; g.fillRect(Math.random() * 256, 6 + Math.random() * 20, 2 + Math.random() * 5, 1 + Math.random() * 2); }
+  const lado = g.createLinearGradient(0, 0, 256, 0); lado.addColorStop(0, 'rgba(0,0,0,1)'); lado.addColorStop(0.08, 'rgba(0,0,0,0)'); lado.addColorStop(0.92, 'rgba(0,0,0,0)'); lado.addColorStop(1, 'rgba(0,0,0,1)'); g.globalCompositeOperation = 'destination-out'; g.fillStyle = lado; g.fillRect(0, 0, 256, 32);
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(11, 1.5).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3 }));
+  m.renderOrder = 0; m.visible = false; escena.add(m); return m; })();
 /* el aro del rival que tienes delante: rojo mientras arma el golpe, verde mientras está abierto. En el suelo, no encima de nadie */
 const aro = new THREE.Mesh(new THREE.RingGeometry(0.5, 0.62, 40).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xe0533c, transparent: true, opacity: 0.85, depthWrite: false, fog: false }));
 aro.renderOrder = 3; aro.visible = false; escena.add(aro);
@@ -67,7 +75,7 @@ function nueva({ za = 9, zb = -9, filasB = 8, semilla = SEMILLA } = {}) {
   B = crearBatalla({ semilla, bloques: [
     { id: 'a', bando: 'a', tropa: 'hoplita', frente: 8, filas: 8, x: 0, z: za, yaw: 0 },
     { id: 'b', bando: 'b', tropa: 'hoplita', frente: 8, filas: filasB, x: 0, z: zb, yaw: Math.PI }], tu: { bloque: 'a', col: TU.col } });
-  B.orden('b', { avance: 1 }); fin = null; if (PO) PO.limpia(); $('bRepite').hidden = true; window.__muro.B = B;
+  B.orden('b', { avance: 1 }); fin = null; raya.visible = false; if (PO) PO.limpia(); $('bRepite').hidden = true; window.__muro.B = B;
 }
 const quietos = () => { for (const h of B.hombres) h.d = { fase: 'guardia', sig: 1e9 }; };
 const correr = (s, fn) => { for (let i = 0; i < Math.round(s * 30); i++) { const e = B.paso(1 / 30); eventos(e, true); if (fn) fn(e); if (PO) { polvoChoque(1 / 30); PO.paso(1 / 30, camara); } } };
@@ -129,7 +137,7 @@ function apunta(dt) {
   let p, m;
   if (vista === 'arriba') {
     const o = B.bloque('b'), cx = (b.x + o.x) / 2, cz = (b.z + o.z) / 2;
-    p = new THREE.Vector3(cx - F[0] * 7.5 - R[0] * 8.5, 5.2, cz - F[1] * 7.5 - R[1] * 8.5); m = new THREE.Vector3(cx + F[0] * 1.5 + R[0] * 0.5, 0.4, cz + F[1] * 1.5 + R[1] * 0.5);
+    p = new THREE.Vector3(cx - F[0] * 2.0 + R[0] * 9.5, 9.5, cz - F[1] * 2.0 + R[1] * 9.5); m = new THREE.Vector3(cx + F[0] * 0.4 - R[0] * 0.6, 0.3, cz + F[1] * 0.4 - R[1] * 0.6);   /* v5: desde el flanco y alto, mirando A LO LARGO de la línea del choque: se ve la comba y quién cede respecto a la raya pisada */
     if (vertical) { p.set(cx - F[0] * 13 - R[0] * 4, 10, cz - F[1] * 13 - R[1] * 4); m.set(cx + F[0] * 1, 0, cz + F[1] * 1); }
   } else {
     /* sobre el hombro derecho de tu hombre (solo él: es la punta derecha), algo por encima del yelmo; mira a tu rival y al muro de Argos */
@@ -146,6 +154,7 @@ function apunta(dt) {
 }
 
 /* ---------- el dibujo de cada cuadro ---------- */
+const SOMBRA = (() => { const l = Math.hypot(SOL.x, SOL.z) || 1; return { dx: SOL.x / l, dz: SOL.z / l, giro: Math.atan2(SOL.x, SOL.z) }; })();
 const QD = new THREE.Quaternion(), PD = new THREE.Vector3(), ED = new THREE.Vector3(), EJE_Y = new THREE.Vector3(0, 1, 0);
 const M4 = new THREE.Matrix4(), V3 = new THREE.Vector3(), frustum = new THREE.Frustum(), PM = new THREE.Matrix4();
 function pinta() {
@@ -156,11 +165,12 @@ function pinta() {
   HO.resalta(r0 && (f0 === 'arma' || f0 === 'golpe' || f0 === 'abierto') ? r0 : null, f0 === 'abierto' ? '#6fd44e' : '#ff4a2e');
   HO.pinta(B.hombres, camara, B.t, { oculta: vista === 'arriba' ? null : yo, lejosCam: vista === 'arriba' ? 0 : 0.85, ver, H, adel: pausa ? 0 : Math.min(acum, 1 / 30) });
   let n = 0; for (const h of B.hombres) { if (h.fuera || n >= 260) continue;
-    if (h.vivo) { M4.makeTranslation(h.x, H(h.x, h.z) + 0.03, h.z); sombras.setMatrixAt(n++, M4); continue; }
+    if (h.vivo) { const sx = h.x - SOMBRA.dx * 0.95, sz = h.z - SOMBRA.dz * 0.95; QD.setFromAxisAngle(EJE_Y, SOMBRA.giro); PD.set(sx, H(sx, sz) + 0.03, sz); ED.set(0.8, 1, 2.9); M4.compose(PD, QD, ED); sombras.setMatrixAt(n++, M4); continue; }   /* sol bajo: la sombra, larga y hacia el otro lado */
     /* el caído: tierra pisada y oscura bajo su cuerpo, a lo largo (que se lea entre la hierba) */
     const m = h.muerto, k = Math.min(1, (B.t - m.t) / 1.2), cx = m.x + m.dx * 0.65 * k, cz = m.z + m.dz * 0.65 * k;
     QD.setFromAxisAngle(EJE_Y, Math.atan2(m.dx, m.dz)); PD.set(cx, H(cx, cz) + 0.035, cz); ED.set(1.0, 1, 1 + 1.1 * k); M4.compose(PD, QD, ED); sombras.setMatrixAt(n++, M4); }
   sombras.count = n; sombras.instanceMatrix.needsUpdate = true;
+  if (!raya.visible) { const a = B.bloque('a'), o = B.bloque('b'); if (a.xC != null && o.xC != null) { const x = (a.xC + o.xC) / 2, z = (a.zC + o.zC) / 2; raya.position.set(x, H(x, z) + 0.025, z); raya.rotation.y = -a.yaw; raya.visible = true; } }
   /* el aro del rival */
   const r = yo && yo.vivo && vista !== 'arriba' ? (yo.rival || B.rivalDe(yo)) : null, f = r && r.d.fase;
   aro.visible = !!r && (f === 'arma' || f === 'golpe' || f === 'abierto');
@@ -261,7 +271,15 @@ window.__muro.choques = async (o = {}) => {
   /* 1) la regla escrita deja que la PUNTA toque al rival hasta 0,45 m (MARGEN.puntaRival), pero la medida toma por punta el extremo que le sale
         segundo, y en el hoplita ese es el regatón: aquí se cuenta desde la punta de verdad (lo hondo que entra la lanza en el rival).
      2) se añade lo que la medida no mira: la cabeza de cada hombre contra SU PROPIO aspis ('cabeza-escudo'). */
-  const LANZA = 2.35; R.choques = R.choques.filter(c => !(c.tipo === 'asta-rival' && c.arma === 'lanza' && LANZA - c.dePunta + c.cuanto <= 0.45));
+  const quienEs = t => { const m = /fila (\d+) col (\d+) (\w)@(-?[\d.]+),(-?[\d.]+)/.exec(t || ''); return m ? { fila: +m[1], col: +m[2], bando: m[3], x: +m[4], z: +m[5] } : null; };
+  R.choques = R.choques.filter(c => {
+    if (c.tipo !== 'asta-rival' || c.arma !== 'lanza') return true;
+    const d = quienEs(c.de), r = quienEs(c.en), h = d && B.hombres.find(x => x.vivo && !x.fuera && x.bando === d.bando && x.fila === d.fila && x.col === d.col), lz = h && HO.lanzaDe(h); if (!lz || !r) return true;
+    /* la lanza como se pinta: su largo MEDIDO y cuál es la punta. El corte más lejano del extremo Q está a c.dePunta de Q: se mira con cuál de
+       los dos extremos como Q cae junto al rival, y con ese se cuenta lo hondo que entra desde la punta de verdad */
+    const u = [0, 1, 2].map(k => (lz.punta[k] - lz.regaton[k]) / lz.L), xA = [0, 2].map(k => lz.regaton[k] + u[k] * (lz.L - c.dePunta)), xB = [0, 2].map(k => lz.punta[k] - u[k] * (lz.L - c.dePunta));
+    const dA = Math.hypot(xA[0] - r.x, xA[1] - r.z), dB = Math.hypot(xB[0] - r.x, xB[1] - r.z), hondo = dA <= dB ? lz.L - c.dePunta + c.cuanto : c.dePunta;
+    return hondo > 0.45; });
   for (const c of HO.cabezaEscudo(B.hombres)) R.choques.push({ tipo: 'cabeza-escudo', de: c.id + ' fila ' + c.fila + ' ' + c.clip, en: 'su aspis', cuanto: c.cuanto });
   R.cuenta = {}; for (const c of R.choques) R.cuenta[c.tipo] = (R.cuenta[c.tipo] || 0) + 1; R.total = R.choques.length; return R;
 };

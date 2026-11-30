@@ -2,7 +2,7 @@
 Lo usa tools/mocap_cmu.py. Cada receta devuelve una toma ya con los brazos; main() las hornea todas y escribe assets/soldados/movimientos_ob_*."""
 import os, sys, json, numpy as np
 import mocap_cmu as M
-from mocap_cmu import toma, corta, en_sitio, bucle, ciclo, recentra, funde, remuestrea, ritmo, suaviza, inclina, aspis, brazo, lanza_a, manos_de, ss, eje, planta, piernas, espejo, endereza, reves
+from mocap_cmu import toma, corta, en_sitio, bucle, ciclo, recentra, funde, remuestrea, ritmo, suaviza, inclina, aspis, brazo, lanza_a, manos_de, ss, eje, planta, piernas, espejo, endereza, reves, vence
 
 BVH = None
 def B(id_): return os.path.join(BVH, id_ + '.bvh')
@@ -20,7 +20,7 @@ def main(arg):
 # La lanza (dory) sale del puño por el lado del pulgar. dir = hacia dónde apunta; dorso = hacia dónde mira el dorso de la mano; polo = el codo.
 LZ = {
     # primera fila: en alto, junto a la sien, palma arriba y codo fuera (como en los vasos); la punta al rival, por encima de su escudo
-    'empuja':  dict(obj=[-0.39, 1.70, -0.29], dir=[0.10, -0.15, 1], dorso=[-0.30, -0.95, 0.0], polo=[-0.8, 0.0, -0.6]),   # trabado: la lanza armada atrás, la punta al borde del escudo rival
+    'empuja':  dict(obj=[-0.39, 1.70, -0.27], dir=[0.10, -0.24, 1], dorso=[-0.30, -0.95, 0.0], polo=[-0.8, 0.0, -0.6]),   # trabado: la lanza armada atrás, la punta al borde del escudo rival
     'guardia': dict(obj=[-0.36, 1.64, -0.30], dir=[0.11, 0.07, 1], dorso=[-0.25, -0.95, 0.1], polo=[-0.8, -0.25, -0.55]),
     'arma':    dict(obj=[-0.39, 1.66, -0.34], dir=[0.10, -0.02, 1], dorso=[-0.30, -0.95, 0.0], polo=[-0.8, 0.0, -0.6]),
     'golpe':   dict(obj=[-0.10, 1.50, 0.52], dir=[0.04, -0.24, 1], dorso=[-0.10, -0.99, 0.1], polo=[-0.9, -0.3, 0.0]),
@@ -68,7 +68,7 @@ def andar(cual, bajar=0.03, cae=4):
 def empuje(cual):
     """El ōthismos: el hombro tras el aspis, las piernas empujan (81_05 «push heavy object», andando contra el peso)."""
     T = toma(B('81_05'), 6.2, 10.2, fps=30); T = ciclo(T, 30, 62); T = en_sitio(T); T = bucle(T, 8); T['raiz'][:, 0] -= T['raiz'][:, 0].mean()
-    endereza(T, 30 if cual == 'guardia' else 16); inclina(T, -14, 'neck01'); T['raiz'][:, 1] += 0.03; piernas(T)
+    vence(T, 20 if cual == 'guardia' else 14); inclina(T, -8, 'neck01'); T['raiz'][:, 1] += 0.03; piernas(T)
     aspis(T, dx=-0.02 if cual == 'guardia' else -0.06, dy=0.02, dz=0.02 if cual == 'guardia' else -0.19, sigue=0.75 if cual == 'guardia' else 0.3); lanza(T, cual if cual != 'guardia' else 'empuja', sigue=0.15 if cual == 'guardia' else 0.4); return T
 
 def lanzada(t0, t1, G):
@@ -84,7 +84,9 @@ def lanzada(t0, t1, G):
         elif f <= fh: u[f] = -1 + 2 * np.clip((z[f] - za) / max(1e-6, zh - za), 0, 1) ** 1.5
         else: u[f] = np.clip((z[f] - z1) / max(1e-6, zh - z1), 0, 1) ** 1.2 * (1 - ss((f - (n - 10)) / 9))
     wa = np.clip(-u, 0, 1); wg = np.clip(u, 0, 1); w0 = 1 - wa - wg
-    T['raiz'][:, 2] += 0.13 * wg - 0.04 * wa; T['raiz'][:, 1] -= 0.03 * wg; inclina(T, list(11 * wg - 4 * wa), 'spine05'); inclina(T, list(-8 * wg), 'neck01'); piernas(T)                 # el peso va con la lanza (algo más que el del actor, que pegaba al aire)
+    paso = ss((np.arange(n) - (fa + 1)) / max(2, fh - fa - 2)) * (1 - ss((np.arange(n) - (fh + 6)) / 12.0))   # el paso: el pie izquierdo entra con el golpe y vuelve
+    T['tob']['L'][:, 2] += 0.24 * paso; T['tob']['L'][:, 1] += 0.05 * np.sin(np.pi * np.clip(paso, 0, 1)) * (np.abs(np.gradient(paso)) > 1e-3)
+    T['raiz'][:, 2] += 0.20 * paso + 0.04 * wg - 0.04 * wa; T['raiz'][:, 1] -= 0.04 * wg; inclina(T, list(11 * wg - 4 * wa), 'spine05'); inclina(T, list(-8 * wg), 'neck01'); piernas(T)                 # el peso va con la lanza (algo más que el del actor, que pegaba al aire)
     aspis(T, gira=0.32 * wa - 0.06 * wg, dx=0.05 * wa, dy=-0.03 * wa + 0.03 * wg, dz=-0.04 * wa - 0.03 * wg, fijo=1.0)
     lanza(T, [('guardia', w0), ('arma', wa), ('golpe', wg)], sigue=0.6, fijo=1.0)
     return T, dict(arma=round(fa / 30, 3), golpe=round(fh / 30, 3))
@@ -95,7 +97,7 @@ def empuje_quieto(cual):
     for L, dz in (('L', 0.16), ('R', -0.42)):                           # los pies, clavados (uno delante y otro atrás haciendo fuerza): no patinan
         q = T['tob'][L].mean(0); q[1] = M.cuerpo()['cab']['foot.L'][1]; q[2] = dz; T['tob'][L][:] = q
     T['raiz'][:, 0] = T['raiz'][:, 0] * 0.5; T['raiz'][:, 2] = (T['raiz'][:, 2] - T['raiz'][:, 2].mean()) * 0.6
-    endereza(T, 22 if delante else 12); inclina(T, -16, 'neck01'); T['raiz'][:, 1] += 0.02; T['raiz'][:, 2] += 0.02; piernas(T)
+    vence(T, 18 if delante else 13); inclina(T, -8, 'neck01'); T['raiz'][:, 1] += 0.02; T['raiz'][:, 2] += 0.02; piernas(T)
     aspis(T, dx=-0.02 if delante else -0.06, dy=-0.07 if delante else -0.14, dz=0.08 if delante else -0.12, sigue=0.7 if delante else 0.3, fijo=1.0)
     lanza(T, 'empuja' if delante else cual, sigue=0.15 if delante else 0.4); return T
 
@@ -103,7 +105,7 @@ def encaja(G):
     """Encaja un golpe: el cuerpo se va atrás y da un paso (23_12: a B le cae A encima)."""
     T = toma(B('23_12'), 0.25, 1.4, fps=30); T = recentra(T); T = planta(T, bajar=0.04, adel=0.12, atras=0.10); funde(T, G, 4, 9)
     n = T['F']; w = np.sin(np.pi * np.clip(np.arange(n) / (n - 1), 0, 1)) ** 0.7; inclina(T, list(-7 * w), 'spine05'); inclina(T, list(9 * w), 'neck01')
-    aspis(T, dy=0.05 * w, dz=-0.06 * w, gira=-0.1 * w, vuelca=0.2 * w); lanza(T, [('guardia', 1 - 0.7 * w), ('abierto', 0.7 * w)]); return T
+    aspis(T, dy=0.05 * w, dz=-0.06 * w, gira=-0.1 * w, vuelca=0.2 * w); lanza(T, [('guardia', 1 - 0.5 * w), ('arma', 0.5 * w)], mueve=np.outer(w, [0.0, 0.05, 0.0])); return T
 
 def abierto(G):
     """Le han parado la lanzada: se queda descubierto, el aspis caído a un lado y la lanza arriba (pasos atrás de 76_11)."""
@@ -118,7 +120,7 @@ def caer(id_, t0, t1, G, hasta=-0.55, esp=False, fps=30, yace=None):
     n = T['F']; u = ss(np.arange(n) / (n * 0.55)); d = hasta - T['raiz'][-1, 2]; T['raiz'][:, 2] += d * u
     for L in 'LR': T['tob'][L][:, 2] += d * u
     dx = -T['raiz'][-1, 0]; T['raiz'][:, 0] += dx * u
-    for L in 'LR': T['tob'][L][:, 0] += dx * u; T['tob'][L][:, 0] = T['raiz'][:, 0] + (T['tob'][L][:, 0] - T['raiz'][:, 0]) * (1 - 0.45 * u)   # las piernas, más juntas al quedar tendido (no se meten bajo los vivos)
+    for L in 'LR': T['tob'][L][:, 0] += dx * u; T['tob'][L][:, 0] = T['raiz'][:, 0] + (T['tob'][L][:, 0] - T['raiz'][:, 0]) * (1 - 0.6 * u)   # las piernas, más juntas al quedar tendido (no se meten bajo los vivos)
     if yace is not None:                                                 # acaba tendido como otro caído (las piernas bajan al suelo)
         nf = 26; Y = dict(yace); k = Y['F'] - 1; d3 = T['raiz'][-1] * [1, 0, 1] - Y['raiz'][k] * [1, 0, 1]; Y['raiz'] = Y['raiz'] + d3; Y['tob'] = {L: v + d3 for L, v in Y['tob'].items()}; funde(T, Y, 0, nf, fg1=k)
     piernas(T); funde(T, G, 5, 0); w = 1 - ss(np.arange(n) / 9.0); 
@@ -138,7 +140,7 @@ def encaja2(G):
     """Otro golpe encajado, más fuerte: dos pasos atrás con el aspis arriba (76_11)."""
     T = toma(B('76_11'), 0.7, 1.75, fps=30); T = recentra(T); T = planta(T, bajar=0.04); funde(T, G, 4, 9)
     n = T['F']; w = np.sin(np.pi * np.arange(n) / (n - 1)) ** 0.6; inclina(T, list(8 * w), 'neck01')
-    aspis(T, dy=0.07 * w, dz=-0.05 * w, vuelca=0.25 * w); lanza(T, [('guardia', 1 - 0.6 * w), ('abierto', 0.6 * w)]); return T
+    aspis(T, dy=0.07 * w, dz=-0.05 * w, vuelca=0.25 * w); lanza(T, [('guardia', 1 - 0.6 * w), ('arma', 0.6 * w)], mueve=np.outer(w, [0.0, 0.06, 0.0])); return T
 
 def huir():
     T = toma(B('09_01'), 0.0, 1.2, fps=30); T = ciclo(T, 16, 30); T = en_sitio(T); T = bucle(T, 4); T['raiz'][:, 0] -= T['raiz'][:, 0].mean(); piernas(T)

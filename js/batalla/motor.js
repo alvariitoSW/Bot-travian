@@ -24,7 +24,7 @@ import { DUELO, armar, escudo as alzar, impacto, espera, planDefensa } from './d
 export const MURO = {
   lado: 0.95, ladoFalange: 0.84, fondo: 1.15,   /* m entre hombres de una fila y entre filas (Polibio 18.29: 3 pies con escudos cerrados) */
   dMismo: 0.72, dRival: 1.3, dCaido: 0.5,       /* nadie se mete en nadie: pies a pies con los suyos, con un rival, con un caído */
-  contacto: 1.5,                                /* m entre las primeras filas cuando se traban (a distancia de lanza) */
+  cuela: 0.9, contacto: 1.5,                                /* m entre las primeras filas cuando se traban (a distancia de lanza) */
   vAndar: 1.1, vFalange: 0.7, vEmpuje: 0.5, vCorre: 3.4, vHombre: 1.5,
   muelle: 0.35,                                 /* lo que une una columna a sus vecinas (más bajo: la línea se comba más) */
   rompe: 0.2, vacila: 0.4, cadaFila: 0.5,       /* moral con la que se rompe y con la que la última fila vacila; s entre fila y fila al huir */
@@ -122,6 +122,9 @@ export function crearBatalla({ semilla = 1, bloques = [], tu = null } = {}) {
       /* muelle: cada columna tira de sus vecinas (la línea se comba, no se rompe) */
       const ds = b.cols.map(c => c.d);
       b.cols.forEach((col, c) => { const v = []; if (c > 0 && b.cols[c - 1].ids.length) v.push(ds[c - 1]); if (c < b.frente - 1 && b.cols[c + 1].ids.length) v.push(ds[c + 1]); if (v.length) col.d += MURO.muelle * (v.reduce((a, x) => a + x, 0) / v.length - ds[c]) * dt; });
+      /* OB-P1 v5: la columna que no tiene a nadie delante no se cuela sola por el hueco: va, como mucho, MURO.cuela m por delante de su vecina más
+         adelantada (el muro sigue siendo una línea que se comba; los dos muros no se funden) */
+      if (trabadas) b.cols.forEach((col, c) => { if (col.nEmp || !col.ids.length) return; let tope = -1e9; for (const k of [c - 1, c + 1]) if (k >= 0 && k < b.frente && b.cols[k].ids.length) tope = Math.max(tope, b.cols[k].d); if (tope > -1e8 && col.d > tope + MURO.cuela) col.d = tope + MURO.cuela; });
       /* el bloque va donde van sus columnas */
       let m = 0, n = 0; for (const col of b.cols) if (col.ids.length) { m += col.d; n++; } if (n) { m /= n; b.x += Fx * m; b.z += Fz * m; for (const col of b.cols) col.d -= m; }
       if (!b.roto && trabadas < 2 && b.orden.giro) b.yaw += b.orden.giro * 0.35 * dt;
