@@ -676,3 +676,4 @@ Cola, por cadenas (cada una sube a `main` con jueces completos APTO; nunca dos s
 - `gobierno/cuadro.json` → `sesiones` está atrasado (lista FA2, MIN5, AL11, SB2 y LP7b, ya cerradas): el vigía lo pone al día al publicar.
 - 28/11 · Usuario «1A 2A»: Politeia tendrá además un botón fijo en la barra de abajo (PL3b); la v179 se sube ya con arte de relleno para probarla.
 - 30/11 · Usuario «1A»: se prueba Scenario (scenario-labs/skills, MIT) en el taller de Arte con una prueba pequeña (AR-SC1); en 3D seguimos con Meshy.
+- 30/11 · Usuario (vía EB1) sobre batallas: «1B» no se sube nada de BT1 hasta terminar el rediseño; «2A» un único «objetivo final de las batallas» con preguntas cerradas y plan en 3 pasos (OB1); «3B» no se para lo nuevo de batallas.
