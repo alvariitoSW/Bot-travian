@@ -678,3 +678,4 @@ Cola, por cadenas (cada una sube a `main` con jueces completos APTO; nunca dos s
 - 30/11 · Usuario (vía EB1) sobre batallas: «1B» no se sube nada de BT1 hasta terminar el rediseño; «2A» un único «objetivo final de las batallas» con preguntas cerradas y plan en 3 pasos (OB1); «3B» no se para lo nuevo de batallas.
 - 30/11 · Usuario «1B 2B»: la v180 espera a los arreglos de pantalla (PL4c); dos regalos al oráculo pueden dar el mismo secreto (se queda como está).
 - 30/11 · Usuario aprueba OB1 (objetivo final de las batallas): «1 A / 2 A / 3 A», «4,5,6 A las 3». Plan en 3 pasos OB-P1–P3 sustituye a BT2–BT3 y al Plan A de EB1.
+- 30/11 · Usuario «Sí a lo recomendado»: PL4c cierra pasando el tope (≈1,1 M; tope nuevo 1,4 con el Senado); en polis no se entra al Senado romano; empieza OB-P1 (muro de hoplitas). Usuario a PL4c: «quiero menos texto y más imagen» en Politeia (PL-IMG).
