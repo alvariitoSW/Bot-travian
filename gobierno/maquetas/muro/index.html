@@ -19,6 +19,7 @@ button{font:inherit;color:var(--hudT);cursor:pointer}
 button:focus-visible{outline:2px solid var(--oro);outline-offset:2px}
 /* banda superior corta: objetivo y estado a la izquierda; marcador; la vista a la derecha */
 .banda{position:fixed;top:0;left:0;right:0;display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 8px;padding:5px max(10px,env(safe-area-inset-right)) 6px max(10px,env(safe-area-inset-left));background:linear-gradient(rgba(18,14,10,.88),rgba(18,14,10,.6) 75%,rgba(18,14,10,0));pointer-events:none}
+body.tira .banda,body.tira #of,body.tira #ordenes{display:none}
 body.arriba .banda{background:linear-gradient(rgba(18,14,10,.55),rgba(18,14,10,0))}
 .obj{font:700 12.5px/1.2 Cinzel,Georgia,serif;color:var(--oro);white-space:nowrap;overflow:clip;text-overflow:ellipsis;min-width:0}
 .est{font:600 11.5px/1.25 system-ui,sans-serif;white-space:nowrap;overflow:clip;text-overflow:ellipsis;min-width:0;color:#e8dcc0}

@@ -129,6 +129,22 @@ Escudos y armas los pone el juego por código (propios de AQVILA).
   Estos cuatro niveles y sus texturas se comparten con CC BY-SA 3.0. (Los movimientos movimientos_escudo_* siguen
   siendo CC0, de Quaternius.)
 
+Movimientos de captura real (OB-P1, 30/11/2026): movimientos_ob_36.bin y movimientos_ob.json (el muro de hoplitas).
+- Fuente: Carnegie Mellon University, CMU Graphics Lab Motion Capture Database, http://mocap.cs.cmu.edu
+  («The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from
+  NSF EIA-0196217.»). Leída de la conversión a BVH de Bruce Hahne (cgspeed.com, 2010), copia en
+  https://github.com/una-dinosauria/cmu-mocap (archivo READMEFIRST.txt).
+- Licencia (texto de CMU): «This data is free for use in research and commercial projects worldwide.» Y en sus
+  preguntas frecuentes: se puede incluir en productos que se venden, pero no revender la base tal cual, ni
+  convertida. Aquí no va la base: van nueve tomas cortas, cambiadas y horneadas para este soldado.
+- Tomas usadas (sujeto_toma): 139_02 «Shifting Weight» (quieto en guardia), 07_01 «walk» (andar), 81_05 «push heavy
+  object» (empujar), 02_05 «punch/strike» (la lanzada), 23_12 «A stumbles into B» (encajar), 76_11 «quick large
+  steps backwards» (quedar abierto), 90_18 «RugPullFall» y 90_17 «BannanaPeelSlip» (caer), 09_01 «run» (huir).
+- Qué es de la captura y qué es nuestro: la cadera, el tronco, el peso y las piernas son los del actor. El brazo del
+  aspis y el de la lanza se ponen por código (el actor no llevaba escudo ni lanza), siguiendo el ritmo de su puño.
+  El paso al esqueleto de MakeHuman y el horneado: tools/mocap_cmu.py y tools/mocap_clips.py (de AQVILA).
+- Los archivos .bvh no están en el repositorio. Solo los usa la página de prueba gobierno/maquetas/muro/.
+
 CC BY 4.0 (falangita, oficial de la falange y hastatus) obliga a citar a Meshy y enlazar la licencia (aquí, en el README y en Créditos del juego).
 CC BY-SA 3.0 (los diez soldados de Meshy con plan de pago) obliga a citar a Meshy como herramienta y a compartir
 estos archivos y sus cambios con la misma licencia.

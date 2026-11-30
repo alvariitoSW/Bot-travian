@@ -1,93 +1,56 @@
 /* AQVILA · OB-P1 · Los hoplitas del muro, de cerca. Envuelve js/gfx/soldado.js (no lo cambia) y le añade lo que el muro necesita:
-   · NIVEL POR DISTANCIA: los ~36 más cercanos a la cámara, el soldado fino ('' = 74 huesos, ~14 000 triángulos, bronce y cimera);
-     luego '_lejos', '_muylejos' y '_fondo'.
-   · MANOS EN EL ARMA: posturas nuevas hechas por cuentas sobre la textura de movimientos (filas detrás de las del modelo), con el brazo de
-     dos huesos de ../falange/soldados.js (crearEsqueletoNuevo). La lanza (pegada a la muñeca derecha en la malla) se gira sobre el puño hasta
-     apuntar donde toca; el aspis (pegado a la muñeca izquierda) se gira hasta mirar al frente. Sin movimientos nuevos de fuera: las piernas y
-     el respirar son los de «quieto» y «andar» del modelo (MEZCLA: piernas de uno, brazos de la postura).
-       GQ guardia quieta (lanza en alto, por encima del hombro, punta al rival; escudo al frente) · GA la misma andando · GE escudo alzado
-       AR armar (la mano atrás) · GO la lanzada · RE vuelta a la guardia
-   · PIES ATADOS A LA ZANCADA: la fase de «andar» avanza lo que anda el hombre (zancada medida del clip), no el reloj: no patina.
-   · SIN SALTOS: al cambiar de postura se mezcla 0,18 s de la fila de antes a la nueva (la tarjeta mezcla dos filas: aCuadro).
-   Arte: el de assets/soldados (MakeHuman CC0, Quaternius CC0, equipo hecho por código). */
+   · MOVIMIENTOS DE CAPTURA REAL (D8, D9): assets/soldados/movimientos_ob_36.bin y movimientos_ob.json, sacados de la base de captura de
+     movimiento de Carnegie Mellon (CMU) con tools/mocap_cmu.py. Cadera, tronco, peso y piernas son los del actor; el aspis va en el brazo
+     izquierdo y la lanza en la mano derecha (puestos al hornear). Quieto en guardia, andar, empujar, lanzada, cubrirse, encajar, quedar
+     abierto, caer (tres) y huir. Los dedos (el archivo trae 36 huesos) se cuelgan aquí de cada muñeca, cerrados como en el modelo.
+   · NIVEL POR DISTANCIA: los más cercanos a la cámara, el soldado fino ('' = 74 huesos, ~14 000 triángulos); luego '_lejos', '_muylejos', '_fondo'.
+   · PIES ATADOS A LA ZANCADA: la fase de andar, empujar y huir avanza lo que anda el hombre (zancada medida al hornear), no el reloj.
+   · SIN SALTOS: al cambiar de movimiento, el de antes SIGUE andando mientras se funde con el nuevo (tres filas de huesos: aCuadro + aMez).
+   · CADA HOMBRE, EL SUYO: otra toma, otro ritmo y otro punto del ciclo; la cabeza mira a los lados por su cuenta (aGesto); talla y giro propios.
+   Arte: cuerpo de MakeHuman (CC0), equipo hecho por código; movimientos de CMU (libres). Licencias en assets/soldados/LICENSE.txt. */
 import { THREE } from '../../../js/gfx/models.js';
-import { cargarSoldado, tropa, PUEBLOS, gama, NIVELES } from '../../../js/gfx/soldado.js';
-import { crearEsqueletoNuevo } from '../falange/soldados.js';
-import { mul, punto, gira } from '../falange/esqueleto.js';
+import { cargarSoldado, tropa, PUEBLOS, gama } from '../../../js/gfx/soldado.js';
+import { DUELO } from '../../../js/batalla/duelo.js';
 import { crearCapa } from './capa.js';
 
-const resta = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], largo = a => Math.hypot(a[0], a[1], a[2]), uno = a => { const l = largo(a) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
-const cruz = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], esc = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
-const mezcla3 = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
 const ss = t => { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t); };
-function giraDe(c, u, v) { u = uno(u); v = uno(v); const e = cruz(u, v), s = largo(e), k = esc(u, v); if (s < 1e-6) return [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0]; return gira(c, e, Math.atan2(s, k)); }
+const SOLD = new URL('../../../assets/soldados/', import.meta.url).href;
+/* matrices 3×4 por filas (12 números), como las de la textura de huesos */
+const mul = (A, B) => { const o = new Array(12); for (let r = 0; r < 3; r++) { const a = A[r * 4], b = A[r * 4 + 1], c = A[r * 4 + 2]; o[r * 4] = a * B[0] + b * B[4] + c * B[8]; o[r * 4 + 1] = a * B[1] + b * B[5] + c * B[9]; o[r * 4 + 2] = a * B[2] + b * B[6] + c * B[10]; o[r * 4 + 3] = a * B[3] + b * B[7] + c * B[11] + A[r * 4 + 3]; } return o; };
+const inv = A => { const o = [A[0], A[4], A[8], 0, A[1], A[5], A[9], 0, A[2], A[6], A[10], 0]; for (let r = 0; r < 3; r++) o[r * 4 + 3] = -(o[r * 4] * A[3] + o[r * 4 + 1] * A[7] + o[r * 4 + 2] * A[11]); return o; };
 
-/* las posturas (en el modelo: +X la izquierda del hombre, +Z delante, metros). Medidas a ojo sobre las capturas: licencia de vista */
-export const POSE = {
-  /* primera fila: lanza en alto por encima del hombro, la punta al rival (algo hacia dentro, por encima de su escudo); aspis al frente */
-  guardia: { manoD: [-0.24, 1.5, -0.14], dirD: uno([0.12, -0.16, 1]), poloD: [-0.9, 0.1, -0.4], manoI: [0.17, 1.16, 0.3], normI: uno([-0.12, 0.04, 1]), poloI: [0.9, -0.4, -0.1] },
-  /* armar (rojo): la mano bien atrás y arriba, la lanza a nivel; el escudo se abre hacia fuera */
-  arma: { manoD: [-0.3, 1.8, -0.44], dirD: uno([0.12, 0.02, 1]), poloD: [-0.9, 0.3, -0.5], manoI: [0.33, 1.06, 0.2], normI: uno([0.55, 0, 1]), poloI: [0.9, -0.3, -0.3] },
-  /* la lanzada: brazo estirado, punta al pecho del rival; el escudo vuelve */
-  golpe: { manoD: [-0.14, 1.44, 0.3], dirD: uno([0.08, -0.2, 1]), poloD: [-0.9, -0.2, 0.1], manoI: [0.2, 1.12, 0.32], normI: uno([-0.05, 0.04, 1]), poloI: [0.9, -0.4, -0.1] },
-  /* abierto (verde): le han parado; el escudo caído a un lado, la lanza alzada, descubierto */
-  abierto: { manoD: [-0.3, 1.38, -0.12], dirD: uno([0.1, 0.32, 1]), poloD: [-0.9, -0.1, -0.4], manoI: [0.42, 0.86, 0.02], normI: uno([0.95, -0.35, 0.25]), poloI: [0.9, -0.6, 0.2] },
-  escudo: { manoD: [-0.24, 1.5, -0.14], dirD: uno([0.12, -0.16, 1]), poloD: [-0.9, 0.1, -0.4], manoI: [0.1, 1.36, 0.38], normI: uno([-0.1, 0.16, 1]), poloI: [0.9, -0.2, -0.2] },
-  /* segunda fila: la lanza por encima del hombro, a nivel, entre su compañero de delante y el de al lado */
-  segunda: { manoD: [-0.27, 1.58, 0.12], dirD: uno([-0.12, 0.52, 1]), poloD: [-0.9, 0.1, -0.4], manoI: [0.17, 1.12, 0.26], normI: uno([-0.12, 0.04, 1]), poloI: [0.9, -0.4, -0.1] },
-  /* filas de atrás: la lanza alta, inclinada hacia delante */
-  alta: { manoD: [-0.24, 1.18, 0.12], dirD: uno([0.02, 1, 0.55]), poloD: [-0.8, -0.5, -0.2], manoI: [0.2, 1.02, 0.26], normI: uno([-0.1, 0, 1]), poloI: [0.9, -0.5, -0.1] }
-};
-export const BLOQUES = { GQ: 76, GA: 41, GE: 76, AR: 12, GO: 8, RE: 10, AB: 10, SQ: 76, SA: 41, LQ: 76, LA: 41 };
-const MEZCLA = 0.18;
-
-/* los centros en reposo de unas piezas de la malla (para saber hacia dónde apuntan la lanza y el escudo) */
-function centro(nv, pred) {
-  const j = nv.j, idx = nv.idx0 || nv.geo.index.array, po = nv.geo.attributes.position.array, vs = new Set(); let t = 0;
-  for (const [nom, k] of Object.entries(j.piezas || {})) { if (pred(nom)) for (let q = t * 3; q < (t + k) * 3; q++) vs.add(idx[q]); t += k; }
-  const c = [0, 0, 0]; for (const v of vs) { c[0] += po[v * 3]; c[1] += po[v * 3 + 1]; c[2] += po[v * 3 + 2]; } return vs.size ? c.map(x => x / vs.size) : null;
+/* los movimientos de captura: { clips, T (Float32, cuadros × 36 × 12), huesos } */
+async function cargarMovimientos() {
+  const j = await (await fetch(SOLD + 'movimientos_ob.json')).json(), buf = await (await fetch(SOLD + j.anim + '.bin')).arrayBuffer();
+  const c = new Uint16Array(buf), T = new Float32Array(c.length), h2f = THREE.DataUtils.fromHalfFloat; for (let i = 0; i < T.length; i++) T[i] = h2f(c[i]);
+  if (T.length !== j.cuadros * j.huesos * 12) throw new Error('movimientos_ob: tamaño');
+  return { j, T, clips: j.clips };
 }
-const aFloat = c => { const T = new Float32Array(c.length), h2f = THREE.DataUtils.fromHalfFloat; for (let i = 0; i < T.length; i++) T[i] = h2f(c[i]); return T; };
-const geoDe = nv => { const a = nv.geo.attributes; return { position: a.position.array, aSkinI: a.aSkinI.array, aSkinW: a.aSkinW.array }; };
-
-/* la tabla de un nivel: las filas del modelo y, detrás, las posturas del muro. punos: los del nivel fino (los de lejos no tienen dedos) */
-function hazTabla(nv, punos) {
-  const j = nv.j, nb = j.huesos.length, N0 = j.cuadros, C = j.clips, T0 = aFloat(nv.crudo);
-  let total = N0; const F = {}; for (const k in BLOQUES) { F[k] = total; total += BLOQUES[k]; }
-  const T = new Float32Array(total * nb * 12); T.set(T0.subarray(0, N0 * nb * 12));
-  const esq = crearEsqueletoNuevo(T0.subarray(0, N0 * nb * 12), nb, j.huesos, geoDe(nv), punos);
-  const H = n => j.huesos.indexOf(n), wD = H('wrist.R'), wI = H('wrist.L');
-  const manoD = esq.B.D.mano, manoI = esq.B.I.mano;
-  const punta = centro(nv, n => n === 'lanza_punta'), regaton = centro(nv, n => n === 'lanza_regaton') || centro(nv, n => n === 'lanza_asta');
-  const frente = centro(nv, n => n === 'escudo_frente'), dorso = centro(nv, n => n === 'escudo_dorso') || centro(nv, n => n === 'escudo_frenteb');
-  function postura(base, q) {
-    const out = esq.postura(base, { manoD: q.manoD, manoI: q.manoI, poloD: q.poloD, poloI: q.poloI, cierra: 0 });   /* los dedos, los del movimiento base: ya cierran la mano en el asta */
-    const M = h => Array.from(out.subarray(h * 12, h * 12 + 12)), pon = (h, m) => out.set(m, h * 12);
-    if (q.dirD && punta && regaton) {   /* la lanza: girada sobre el puño hasta apuntar a dirD */
-      const Mw = M(wD), f = punto(Mw, esq.B.D.puno), R = giraDe(f, resta(punto(Mw, punta), punto(Mw, regaton)), q.dirD);
-      for (const h of manoD) pon(h, mul(R, M(h)));
-    }
-    if (q.normI && frente && dorso) {  /* el aspis: girado sobre el puño hasta mirar a normI */
-      const Mw = M(wI), f = punto(Mw, esq.B.I.puno), R = giraDe(f, resta(punto(Mw, frente), punto(Mw, dorso)), q.normI);
-      for (const h of manoI) pon(h, mul(R, M(h)));
-    }
-    return out;
+/* la tabla de un nivel con los movimientos de captura. En el nivel fino (74 huesos) cada dedo sigue a su muñeca con el puño cerrado del modelo */
+function hazTabla(nv, MOV, huesos36) {
+  const j = nv.j, nb = j.huesos.length, N = MOV.j.cuadros, T = new Float32Array(N * nb * 12), h2f = THREE.DataUtils.fromHalfFloat;
+  const de = j.huesos.map(n => huesos36.indexOf(n));
+  /* el puño cerrado: K = (muñeca)⁻¹ · dedo, en un cuadro del modelo (la guardia: mano cerrada en el asta) */
+  const f0 = (j.clips.guardia || j.clips.quieto).ini, fila0 = h => { const o = new Array(12), b = (f0 * nb + h) * 12; for (let k = 0; k < 12; k++) o[k] = h2f(nv.crudo[b + k]); return o; };
+  const K = j.huesos.map((n, h) => { if (de[h] >= 0) return null; const w = j.huesos.indexOf('wrist.' + n.slice(-1)); return { w: huesos36.indexOf('wrist.' + n.slice(-1)), K: mul(inv(fila0(w)), fila0(h)) }; });
+  for (let f = 0; f < N; f++) for (let h = 0; h < nb; h++) {
+    const d = (f * nb + h) * 12;
+    if (de[h] >= 0) { const s = (f * 36 + de[h]) * 12; for (let k = 0; k < 12; k++) T[d + k] = MOV.T[s + k]; }
+    else { const s = (f * 36 + K[h].w) * 12, m = mul(MOV.T.subarray(s, s + 12), K[h].K); for (let k = 0; k < 12; k++) T[d + k] = m[k]; }
   }
-  const P = POSE, G = P.guardia, fila = (k, base, q) => T.set(postura(base, q), k * nb * 12);
-  const entre = (a, b, t) => ({ manoD: mezcla3(a.manoD, b.manoD, t), dirD: uno(mezcla3(a.dirD, b.dirD, t)), poloD: mezcla3(a.poloD, b.poloD, t), manoI: mezcla3(a.manoI, b.manoI, t), normI: uno(mezcla3(a.normI, b.normI, t)), poloI: mezcla3(a.poloI, b.poloI, t) });
-  const ciclo = (F0, n, clip, q) => { for (let k = 0; k < n; k++) fila(F0 + k, clip.ini + k % clip.n, q); };
-  ciclo(F.GQ, BLOQUES.GQ, C.quieto, G); ciclo(F.GA, BLOQUES.GA, C.andar, G); ciclo(F.GE, BLOQUES.GE, C.quieto, P.escudo);
-  ciclo(F.SQ, BLOQUES.SQ, C.quieto, P.segunda); ciclo(F.SA, BLOQUES.SA, C.andar, P.segunda); ciclo(F.LQ, BLOQUES.LQ, C.quieto, P.alta); ciclo(F.LA, BLOQUES.LA, C.andar, P.alta);
-  const q0 = C.quieto.ini;
-  for (let k = 0; k < BLOQUES.AR; k++) fila(F.AR + k, q0, entre(G, P.arma, ss(k / (BLOQUES.AR - 1))));
-  for (let k = 0; k < BLOQUES.GO; k++) { const t = k / (BLOQUES.GO - 1); fila(F.GO + k, q0, entre(P.arma, P.golpe, 1 - (1 - t) * (1 - t))); }   /* sale de golpe */
-  for (let k = 0; k < BLOQUES.RE; k++) fila(F.RE + k, q0, entre(P.golpe, G, ss(k / (BLOQUES.RE - 1))));
-  for (let k = 0; k < BLOQUES.AB; k++) fila(F.AB + k, q0, entre(P.golpe, P.abierto, ss(k / (BLOQUES.AB - 1))));
-  const tex = new THREE.DataTexture(T, nb * 3, total, THREE.RGBAFormat, THREE.FloatType); tex.minFilter = tex.magFilter = THREE.NearestFilter; tex.generateMipmaps = false; tex.needsUpdate = true;
-  return { T, tex, F, N0, total, esq };
+  const tex = new THREE.DataTexture(T, nb * 3, N, THREE.RGBAFormat, THREE.FloatType); tex.minFilter = tex.magFilter = THREE.NearestFilter; tex.generateMipmaps = false; tex.needsUpdate = true;
+  return { T, tex, total: N };
 }
-/* el material del nivel, que lee la tabla nueva (como bloque/soldados.js conHuesos; userData.huesos lo lee la medida de choques) */
-function conHuesos(mat, tex) { const m = mat.clone(), ob = mat.onBeforeCompile; m.onBeforeCompile = (sh, r) => { ob(sh, r); sh.uniforms.uHuesos = { value: tex }; }; m.customProgramCacheKey = mat.customProgramCacheKey; m.userData.huesos = tex.image.data; return m; }
+/* el material del nivel: lee la tabla de captura, funde una tercera fila (el movimiento de antes) y gira la cabeza de cada hombre.
+   userData.huesos lo lee la medida de choques (bloque/fisica.js) */
+function conHuesos(mat, tex) {
+  const m = mat.clone(), ob = mat.onBeforeCompile;
+  m.onBeforeCompile = (sh, r) => { ob(sh, r); sh.uniforms.uHuesos = { value: tex };
+    sh.vertexShader = 'attribute vec2 aMez; attribute vec2 aGesto;\n' + sh.vertexShader
+      .replace('sk = sk * (1.0 - aCuadro.z) + s2 * aCuadro.z; }', 'sk = sk * (1.0 - aCuadro.z) + s2 * aCuadro.z; }\n  if (aMez.y > 0.001) sk = sk * (1.0 - aMez.y) + piel(int(aMez.x + 0.5)) * aMez.y;')
+      .replace('float gira = ', '{ float gy = aGesto.x * wc, gx = aGesto.y * wc, cy = cos(gy), sy = sin(gy), cx = cos(gx), sx = sin(gx); vec3 q = pcab - uCab.xyz; q = vec3(q.x, q.y * cx - q.z * sx, q.y * sx + q.z * cx); q = vec3(q.x * cy + q.z * sy, q.y, q.z * cy - q.x * sy); pcab = uCab.xyz + q; }\n  float gira = '); };
+  const k0 = mat.customProgramCacheKey; m.customProgramCacheKey = () => k0() + '-ob-captura'; m.userData.huesos = tex.image.data; return m;
+}
 
 export const COLORES = { a: '#2f5fb0', b: '#a8392a' };
 /* la túnica de lino del hoplita es blanca en la textura (la máscara de equipo solo tiñe escudo y mangas): para que tu muro se lea azul desde
@@ -105,88 +68,121 @@ function silueta(mat, u) {
   m.onBeforeCompile = (sh, r) => { ob(sh, r); sh.uniforms.uSil = u;
     sh.vertexShader = sh.vertexShader.replace('#include <project_vertex>', 'transformed += normalize(objectNormal) * 0.045;\n#include <project_vertex>');
     sh.fragmentShader = 'uniform vec3 uSil;\n' + sh.fragmentShader.replace(/}\s*$/, ' gl_FragColor = vec4(uSil, 1.0);\n}'); };
-  m.side = THREE.BackSide; m.customProgramCacheKey = () => 'ob-p1-silueta'; return m;
+  m.side = THREE.BackSide; m.customProgramCacheKey = () => 'ob-p1-silueta-captura'; return m;
 }
 export const CERCA = { n: 22, d: [13, 32, 80] };   /* cuántos con el nivel fino y hasta qué distancia (m) cada nivel */
+/* cuánto dura la mezcla al entrar en cada movimiento (s) */
+const FUNDE = { caer: 0.12, lanzada: 0.14, encaja: 0.1, abierto: 0.12, cubre: 0.16, huir: 0.3, empuje: 0.35, andar: 0.28, quieto: 0.38 };
+const azar = (s, k) => { const v = Math.sin(s * 127.1 + k * 311.7) * 43758.5453; return v - Math.floor(v); };
 
-/* carga los dos bandos. → { pinta(hombres, camara, ahora), mallas, listo } */
+/* carga los dos bandos. → { pinta(hombres, camara, ahora, op), resalta, mallas, clips } */
 export async function crearHoplitas({ escena, cap = 96 }) {
-  const [sa, sb] = await Promise.all(['a', 'b'].map(b => cargarSoldado('hoplita', gama(COLORES[b], PUEBLOS.griego))));
+  const [sa, sb, MOV] = await Promise.all([cargarSoldado('hoplita', gama(COLORES.a, PUEBLOS.griego)), cargarSoldado('hoplita', gama(COLORES.b, PUEBLOS.griego)), cargarMovimientos()]);
   if (!sa || !sb) throw new Error('no cargan los hoplitas');
-  /* la tabla del fino primero: sus puños sirven a los de lejos (mismo cuerpo en reposo, sin dedos) */
-  const t0 = hazTabla(sa.niveles[0], null), punos = { D: t0.esq.B.D.puno, I: t0.esq.B.I.puno };
-  const tablas = sa.niveles.map((nv, i) => i === 0 ? t0 : hazTabla(nv, punos));
-  /* los puños del fino para los de lejos (mismo cuerpo en reposo) */
+  const C = MOV.clips, huesos36 = sa.niveles[1].j.huesos;
+  if (huesos36.length !== MOV.j.huesos) throw new Error('movimientos_ob: huesos');
+  const tablas = sa.niveles.map(nv => hazTabla(nv, MOV, huesos36));
   const S = { a: sa, b: sb }, T = { a: [], b: [] };
+  const masAtributos = (t, n) => { const g = t.malla.geometry, mz = new THREE.InstancedBufferAttribute(new Float32Array(n * 2), 2), ge = new THREE.InstancedBufferAttribute(new Float32Array(n * 2), 2); mz.setUsage(THREE.DynamicDrawUsage); ge.setUsage(THREE.DynamicDrawUsage); g.setAttribute('aMez', mz); g.setAttribute('aGesto', ge); };
   for (const b of ['a', 'b']) S[b].niveles.forEach((nv, i) => {
-    const t = tropa(nv, i === 0 ? CERCA.n + 4 : cap); t.malla.material = conHuesos(nv.mat, tablas[i].tex); tine(t.malla.material, b === 'a' ? '#3a6cc8' : '#b0442e', b === 'a' ? 'azul' : 'rojo'); t.tabla = tablas[i]; t.nivel = i; escena.add(t.malla); T[b].push(t);
+    const n = i === 0 ? CERCA.n + 4 : cap, t = tropa(nv, n); masAtributos(t, n); t.malla.material = conHuesos(nv.mat, tablas[i].tex); tine(t.malla.material, b === 'a' ? '#3a6cc8' : '#b0442e', b === 'a' ? 'azul' : 'rojo'); t.tabla = tablas[i]; t.nivel = i; escena.add(t.malla); T[b].push(t);
   });
   /* el manto (clámide), en los dos niveles cercanos */
-  const CAPAS = { a: [], b: [] }, COL_CAPA = { a: '#24468c', b: '#7e2219' };
+  const CAPAS = { a: [], b: [] }, COL_CAPA = { a: '#1d3769', b: '#6e1f18' };
   for (const b of ['a', 'b']) for (let i = 0; i < 2; i++) { const c = crearCapa(S[b].niveles[i], tablas[i].tex, COL_CAPA[b], i === 0 ? CERCA.n + 4 : cap); escena.add(c.malla); CAPAS[b].push(c); }
   /* la silueta: una tropa más del nivel fino de cada bando, con un solo hombre */
   const uSil = { value: new THREE.Color('#ff4a2e') }, SIL = {};
-  for (const b of ['a', 'b']) { const nv = S[b].niveles[0], t = tropa(nv, 2); t.malla.material = silueta(conHuesos(nv.mat, tablas[0].tex), uSil); t.malla.userData.nivel = null; t.malla.renderOrder = 2; escena.add(t.malla); SIL[b] = t; }
+  for (const b of ['a', 'b']) { const nv = S[b].niveles[0], t = tropa(nv, 2); masAtributos(t, 2); t.malla.material = silueta(conHuesos(nv.mat, tablas[0].tex), uSil); t.malla.userData.nivel = null; t.malla.renderOrder = 2; escena.add(t.malla); SIL[b] = t; }
   let resalta = null;
   const M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), P = new THREE.Vector3(), E = new THREE.Vector3(1, 1, 1), Y = new THREE.Vector3(0, 1, 0);
-  const vis = new Map();   /* por hombre: fase de la zancada, última fila pintada y la mezcla en curso */
-  /* la fila (fraccionaria) que toca a un hombre ahora, y su categoría (para mezclar al cambiar) */
-  function filaDe(h, t, ahora, v, dt, tu) {
-    const C = t.s.j.clips, F = t.tabla.F, V = vis.get(h.id), x = (c, f) => [c.ini + f, c];
-    const fase = (cl, fr) => cl.ini + ((fr % 1) + 1) % 1 * (cl.n - 1);
-    if (!h.vivo) { const cl = C.morir, s = Math.min((ahora - h.muerto.t) * cl.fps, cl.n - 1); return { cat: 'morir', f: cl.ini + s, clip: 'morir', tc: ahora - h.muerto.t }; }
-    const vF = h.vx * Math.sin(h.yaw) - h.vz * Math.cos(h.yaw), vel = Math.hypot(h.vx, h.vz);
-    const delante = h.fila === 0 && !h.huye;
-    if (h.huye) { V.paso += vel * dt / Math.max(0.3, S.a.zr || 1.4); return { cat: 'correr', f: fase(C.correr, V.paso), clip: 'correr' }; }
-    if (delante) {
-      const d = h.d;
-      if (d.fase === 'arma') return { cat: 'arma', f: F.AR + ss((ahora - d.t0) / Math.max(0.05, d.fin - d.t0)) * (BLOQUES.AR - 1) };
-      if (d.fase === 'golpe') return { cat: 'golpe', f: F.GO + Math.min(1, (ahora - d.fin) / 0.22) * (BLOQUES.GO - 1) };
-      if (d.fase === 'recupera') return { cat: 'recupera', f: F.RE + Math.min(1, 1 - (d.hasta - ahora) / 0.45) * (BLOQUES.RE - 1) };
-      if (d.fase === 'abierto') return { cat: 'abierto', f: F.AB + Math.min(1, (ahora - (d.hasta - 0.95)) / 0.25) * (BLOQUES.AB - 1) };
-      if (h.escudo.alzado || h.bloque.postura === 'falange') { V.reposo += dt; return { cat: 'escudo', f: F.GE + (V.reposo * 30 + V.sem * 50) % (BLOQUES.GE - 1) }; }
-      if (vel > 0.15) { V.paso += (Math.abs(vF) > 0.5 * vel ? vF : vel) * dt / Math.max(0.3, S.a.zw || 1.2); return { cat: 'guardiaA', f: F.GA + ((V.paso % 1) + 1) % 1 * (BLOQUES.GA - 1) }; }
-      V.reposo += dt; return { cat: 'guardia', f: F.GQ + (V.reposo * 30 + V.sem * 50) % (BLOQUES.GQ - 1) };
+  const vis = new Map();   /* por hombre: fase de la zancada, reloj de reposo, el movimiento de ahora y el de antes (que se va fundiendo) */
+
+  /* qué movimiento toca a un hombre ahora. → { k: clip, f: cuadro (con decimales) dentro del clip, v: cuadros por segundo, fam: familia (para la mezcla) } */
+  function elige(h, ahora, V, dt) {
+    const sem = V.sem, en = (k, t) => { const c = C[k]; return { k, f: Math.min(Math.max(0, t) * c.fps, c.n - 1), v: c.fps }; };
+    const ciclo = (k, fase) => { const c = C[k]; return { k, f: (((fase % 1) + 1) % 1) * (c.n - 1), v: 0 }; };
+    if (!h.vivo) { const r = en('caer' + (1 + Math.floor(sem * 2.999)), ahora - h.muerto.t); r.fam = 'caer'; return r; }
+    const vF = h.vx * Math.sin(h.yaw) - h.vz * Math.cos(h.yaw), vel = Math.hypot(h.vx, h.vz), anda = Math.abs(vF) > 0.5 * vel ? vF : vel;
+    if (h.huye) { V.paso += vel * dt / C.huir.zancada; const r = ciclo('huir', V.paso); r.fam = 'huir'; r.v = vel / C.huir.zancada * (C.huir.n - 1); return r; }
+    const col = h.bloque.cols[h.col], traba = !!(col && col.nEmp), d = h.d, tipo = h.fila === 0 ? 'G' : h.fila === 1 ? 'S' : 'A';
+    if (h.fila === 0) {
+      if (d.fase === 'arma' || d.fase === 'golpe' || d.fase === 'recupera') {
+        if (d.fase === 'arma' && V.tArma !== d.t0) { V.tArma = d.t0; V.nLanz = (V.nLanz || 0) + 1; }
+        const k = 'lanzada' + (1 + ((V.nLanz || 0) + (sem > 0.5 ? 1 : 0)) % 2), c = C[k], tA = Math.max(0.1, c.golpe - DUELO.golpe);
+        let t; if (d.fase === 'arma') { const p = Math.min(1, Math.max(0, (ahora - d.t0) / Math.max(0.05, d.fin - d.t0))); t = tA * (0.35 * p + 0.65 * p * p); }
+        else if (d.fase === 'golpe') t = tA + Math.min(DUELO.golpe, ahora - d.fin);
+        else t = c.golpe + (ahora - (d.hasta - DUELO.recupera));
+        const r = en(k, t); r.fam = 'lanzada'; return r;
+      }
+      if (d.fase === 'abierto') { const r = en('abierto', ahora - (d.hasta - DUELO.abierto)); r.fam = 'abierto'; return r; }
     }
-    /* segunda fila: lanza por encima del hombro del de delante; las de atrás, alta e inclinada */
-    const [kQ, kA] = h.fila === 1 ? ['SQ', 'SA'] : ['LQ', 'LA'];
-    if (vel > 0.15) { V.paso += (Math.abs(vF) > 0.5 * vel ? vF : vel) * dt / Math.max(0.3, S.a.zw || 1.2); return { cat: kA, f: F[kA] + ((V.paso % 1) + 1) % 1 * (BLOQUES[kA] - 1) }; }
-    V.reposo += dt; return { cat: kQ, f: F[kQ] + (V.reposo * 30 + V.sem * 50) % (BLOQUES[kQ] - 1) };
+    if (h.recula > ahora && h.recula - ahora < 0.9) { const r = en('encaja', 0.9 - (h.recula - ahora)); r.fam = 'encaja'; return r; }
+    if (vel > 0.15) {   /* se mueve: la fase avanza lo que anda (empujando o andando) */
+      const k = traba && h.fila < 4 ? (tipo === 'G' ? 'empujeG' : 'empujeA') : 'andar' + tipo, c = C[k]; V.paso += anda * dt / c.zancada;
+      const r = ciclo(k, V.paso); r.fam = traba ? 'empuje' : 'andar'; r.v = anda / c.zancada * (c.n - 1); return r;
+    }
+    V.reposo += dt * V.rit;
+    const quieto = k => { const c = C[k], r = { k, f: (V.reposo * c.fps + sem * 97) % (c.n - 1), v: c.fps * V.rit }; return r; };
+    if (h.fila === 0 && (h.escudo.alzado || h.bloque.postura === 'falange')) { const r = quieto('cubre'); r.fam = 'cubre'; return r; }
+    if (traba && h.fila < 4) { const r = quieto(tipo === 'G' ? 'empujeQG' : 'empujeQA'); r.fam = 'empuje'; return r; }
+    const r = quieto(tipo === 'G' ? (sem < 0.5 ? 'guardia1' : 'guardia2') : tipo === 'S' ? 'segunda' : (azar(sem, 7) < 0.5 ? 'alta1' : 'alta2')); r.fam = 'quieto'; return r;
   }
   let tAnt = null;
-  function pinta(hombres, camara, ahora, { oculta = null, lejosCam = 0.8, ver = () => true, H = null } = {}) {
-    const dt = tAnt == null ? 0 : Math.min(0.1, Math.max(0, ahora - tAnt)); tAnt = ahora;
-    for (const b of ['a', 'b']) { for (const t of T[b]) t.limpiar(); SIL[b].limpiar(); for (const c of CAPAS[b]) c.limpiar(); }
+  /* adel: segundos que el dibujo va por delante del último paso de las reglas (para que nadie ande a saltos de 1/30 s) */
+  function pinta(hombres, camara, ahora, { oculta = null, lejosCam = 0.8, ver = () => true, H = null, adel = 0 } = {}) {
+    const t = ahora + adel, dt = tAnt == null ? 0 : Math.min(0.1, Math.max(0, t - tAnt)); tAnt = t;
+    for (const b of ['a', 'b']) { for (const tr of T[b]) tr.limpiar(); SIL[b].limpiar(); for (const c of CAPAS[b]) c.limpiar(t); }
     const cx = camara.position.x, cz = camara.position.z, lista = [];
     for (const h of hombres) {
-      if (h.fuera) continue; const x = h.vivo ? h.x : h.muerto.x, z = h.vivo ? h.z : h.muerto.z, d2 = (x - cx) ** 2 + (z - cz) ** 2;
+      if (h.fuera) continue; const x = h.vivo ? h.x + (h.vx || 0) * adel : h.muerto.x, z = h.vivo ? h.z + (h.vz || 0) * adel : h.muerto.z, d2 = (x - cx) ** 2 + (z - cz) ** 2;
+      /* cada hombre lleva su reloj aunque no se pinte (si no, al entrar en cuadro saltaría) */
+      if (!vis.has(h.id)) vis.set(h.id, { paso: azar(h.semilla, 3), reposo: 0, sem: h.semilla, rit: 0.82 + 0.36 * azar(h.semilla, 5), k: null, f: 0, v: 0, fam: null, pk: null, pf: 0, pv: 0, desde: -9, dur: 0.2, gy: 0, gx: 0, giro: (azar(h.semilla, 9) - 0.5) * 0.06 });
+      const V = vis.get(h.id), r = elige(h, t, V, dt);
+      if (V.k !== null && r.k !== V.k) {
+        const dur = FUNDE[r.fam] || 0.25;
+        V.pk = V.k; V.pf = V.f; V.pv = V.v; V.desde = t; V.dur = dur;
+      }
+      V.k = r.k; V.f = r.f; V.v = r.v; V.fam = r.fam;
+      if (V.pk) { const c = C[V.pk]; V.pf += V.pv * dt; V.pf = c.bucle ? ((V.pf % (c.n - 1)) + (c.n - 1)) % (c.n - 1) : Math.min(Math.max(0, V.pf), c.n - 1); if (t - V.desde >= V.dur) V.pk = null; }
+      /* la cabeza: los de atrás miran a los lados; el de delante, a su rival. En el golpe, en el suelo y huyendo, quieta */
+      const libre = h.vivo && !h.huye && (r.fam === 'quieto' || r.fam === 'andar'), s = h.semilla * 40;
+      const gy = libre ? (h.fila === 0 ? 0.10 : 0.26) * Math.sin(t * (0.23 + 0.2 * azar(h.semilla, 11)) + s) + 0.08 * Math.sin(t * 0.9 + s * 1.7) : 0, gx = libre ? 0.05 * Math.sin(t * 0.37 + s * 2.3) : 0;
+      const kg = Math.min(1, dt * 4); V.gy += (gy - V.gy) * kg; V.gx += (gx - V.gx) * kg;
       if (h !== oculta && d2 < lejosCam * lejosCam) continue;   /* el que tiene la cámara dentro no se pinta (no se ve desde dentro de nadie) */
       if (!ver(x, z)) continue;
-      lista.push([d2, h, x, z]);
+      lista.push([d2, h, x, z, V]);
     }
     lista.sort((p, q) => p[0] - q[0]); const usados = { a: [0, 0, 0, 0], b: [0, 0, 0, 0] };
-    for (const [d2, h, x, z] of lista) {
-      const d = Math.sqrt(d2); let n = usados[h.bando][0] < CERCA.n && d < CERCA.d[0] ? 0 : d < CERCA.d[1] ? 1 : d < CERCA.d[2] ? 2 : 3;
-      const t = T[h.bando][n], i = t.sig(); if (i < 0) continue; usados[h.bando][n]++;
-      if (!vis.has(h.id)) vis.set(h.id, { paso: 0, reposo: 0, sem: h.semilla, cat: null, f: 0, desde: -9, f0: 0 });
-      const V = vis.get(h.id), r = filaDe(h, t, ahora, null, dt);
-      if (V.cat !== null && r.cat !== V.cat) { V.f0 = V.f; V.desde = ahora; }
-      V.cat = r.cat; V.f = r.f;
-      const giro = h.vivo ? Math.PI - h.yaw : Math.atan2(-h.muerto.dx, -h.muerto.dz);
-      P.set(x, H ? H(x, z) : 0, z); Q.setFromAxisAngle(Y, giro); const tl = 0.97 + 0.06 * h.semilla; E.set(tl, tl, tl); M4.compose(P, Q, E); t.matriz(i, M4.elements);
-      const rv = k => { const v = Math.sin(h.semilla * 127.1 + k * 311.7) * 43758.5453; return v - Math.floor(v); }; t.vars(i, [rv(1), rv(2), rv(3), rv(4)]);
-      const mu = r.clip ? t.muestra(r.clip, r.tc != null ? r.tc : 0) : 5;
-      const w = (ahora - V.desde) / MEZCLA, cu = t.malla.geometry.attributes.aCuadro, ma = t.malla.geometry.attributes.aMuestra;
-      if (w < 1 && r.cat !== 'morir') cu.setXYZ(i, Math.round(V.f0), Math.round(r.f), ss(w));
-      else { const a = Math.floor(r.f), bb = Math.min(a + 1, Math.ceil(r.f)); cu.setXYZ(i, a, bb, r.f - a); }
-      cu.needsUpdate = true; ma.setX(i, mu); ma.needsUpdate = true;
-      if (n < 2) CAPAS[h.bando][n].pon(M4.elements, cu.getX(i), cu.getY(i), cu.getZ(i));
-      if (resalta && resalta.h === h) { const ts = SIL[h.bando], k = ts.sig(); ts.matriz(k, M4.elements); ts.vars(k, [rv(1), rv(2), rv(3), rv(4)]); const c2 = ts.malla.geometry.attributes.aCuadro; c2.setXYZ(k, cu.getX(i), cu.getY(i), cu.getZ(i)); c2.needsUpdate = true; ts.malla.geometry.attributes.aMuestra.setX(k, mu); ts.malla.geometry.attributes.aMuestra.needsUpdate = true; }
+    for (const [d2, h, x, z, V] of lista) {
+      const d = Math.sqrt(d2), n = usados[h.bando][0] < CERCA.n && d < CERCA.d[0] ? 0 : d < CERCA.d[1] ? 1 : d < CERCA.d[2] ? 2 : 3;
+      const tr = T[h.bando][n], i = tr.sig(); if (i < 0) continue; usados[h.bando][n]++;
+      const giro = h.vivo ? Math.PI - h.yaw + V.giro : Math.atan2(-h.muerto.dx, -h.muerto.dz);
+      P.set(x, H ? H(x, z) : 0, z); Q.setFromAxisAngle(Y, giro); const tl = 0.97 + 0.06 * h.semilla; E.set(tl, tl, tl); M4.compose(P, Q, E); tr.matriz(i, M4.elements);
+      const var4 = [azar(h.semilla, 1), azar(h.semilla, 2), azar(h.semilla, 3), azar(h.semilla, 4)]; tr.vars(i, var4);
+      const c = C[V.k], g = tr.malla.geometry.attributes, a = Math.floor(V.f), b = Math.min(a + 1, c.n - 1), w = V.f - a;
+      const mu = !h.vivo && c.suelta != null && t - h.muerto.t > c.suelta ? 4 : 5;   /* el caído suelta la lanza al llegar al suelo (no cruza a otros caídos) */
+      g.aCuadro.setXYZ(i, c.ini + a, c.ini + b, w); g.aCuadro.needsUpdate = true; g.aMuestra.setX(i, mu); g.aMuestra.needsUpdate = true;
+      let mf = 0, mw = 0; if (V.pk) { mf = C[V.pk].ini + Math.round(V.pf); mw = 1 - ss((t - V.desde) / V.dur); }
+      g.aMez.setXY(i, mf, mw); g.aMez.needsUpdate = true; g.aGesto.setXY(i, V.gy, V.gx); g.aGesto.needsUpdate = true;
+      if (n < 2) { const vF = h.vivo ? h.vx * Math.sin(h.yaw) - h.vz * Math.cos(h.yaw) : 0, vL = h.vivo ? h.vx * Math.cos(h.yaw) + h.vz * Math.sin(h.yaw) : 0; CAPAS[h.bando][n].pon(M4.elements, c.ini + a, c.ini + b, w, mf, mw, vL, vF, h.semilla); }
+      if (resalta && resalta.h === h) { const ts = SIL[h.bando], k = ts.sig(), gs = ts.malla.geometry.attributes; ts.matriz(k, M4.elements); ts.vars(k, var4); gs.aCuadro.setXYZ(k, c.ini + a, c.ini + b, w); gs.aCuadro.needsUpdate = true; gs.aMuestra.setX(k, mu); gs.aMuestra.needsUpdate = true; gs.aMez.setXY(k, mf, mw); gs.aMez.needsUpdate = true; gs.aGesto.setXY(k, V.gy, V.gx); gs.aGesto.needsUpdate = true; }
     }
     for (const b of ['a', 'b']) SIL[b].malla.visible = SIL[b].malla.count > 0;
-    for (const b of ['a', 'b']) for (const t of T[b]) t.malla.visible = t.malla.count > 0;
+    for (const b of ['a', 'b']) for (const tr of T[b]) tr.malla.visible = tr.malla.count > 0;
+  }
+  /* hoja de contactos: ocho hombres con el clip k en ocho instantes seguidos (t = reloj, para verlo andar). Los clips separados por comas, uno por bando */
+  function tira(ks, t, H, n = 8) {
+    for (const b of ['a', 'b']) { for (const tr of T[b]) tr.limpiar(); SIL[b].limpiar(); for (const c of CAPAS[b]) c.limpiar(t); }
+    ks.split(',').slice(0, 2).forEach((k, q) => { const c = C[k]; if (!c) return; const b = q ? 'b' : 'a', tr = T[b][0], dur = (c.n - 1) / c.fps;
+      for (let i = 0; i < n; i++) {
+        const x = i * 0.92, z = q ? -2.2 : 0, j = tr.sig(), sem = 0.11 + 0.1 * i; let tc = dur * i / (c.bucle ? n : n - 1) + t; tc = c.bucle ? tc % dur : Math.min(tc % (dur + 1.2), dur);
+        P.set(x, H ? H(x, z) : 0, z); Q.setFromAxisAngle(Y, Math.PI / 2 * 0.72); E.set(1, 1, 1); M4.compose(P, Q, E); tr.matriz(j, M4.elements); tr.vars(j, [azar(sem, 1), azar(sem, 2), azar(sem, 3), azar(sem, 4)]);
+        const f = tc * c.fps, a = Math.floor(f), g = tr.malla.geometry.attributes; g.aCuadro.setXYZ(j, c.ini + a, c.ini + Math.min(a + 1, c.n - 1), f - a); g.aCuadro.needsUpdate = true; g.aMuestra.setX(j, c.suelta != null && tc > c.suelta ? 4 : 5); g.aMuestra.needsUpdate = true;
+        g.aMez.setXY(j, 0, 0); g.aMez.needsUpdate = true; g.aGesto.setXY(j, 0, 0); g.aGesto.needsUpdate = true; CAPAS[b][0].pon(M4.elements, c.ini + a, c.ini + Math.min(a + 1, c.n - 1), f - a, 0, 0, 0, c.zancada && c.bucle ? c.zancada / dur : 0, sem);
+      } });
+    for (const b of ['a', 'b']) { SIL[b].malla.visible = false; for (const tr of T[b]) tr.malla.visible = tr.malla.count > 0; }
   }
   /* resalta(h, color) o resalta(null): el hombre con silueta este cuadro */
   const ponResalta = (h, color) => { resalta = h ? { h } : null; if (h) uSil.value.set(color); };
-  return { pinta, resalta: ponResalta, T, S, mallas: () => [...T.a, ...T.b].map(t => t.malla), zancada: sa.zw };
+  return { pinta, tira, resalta: ponResalta, T, S, clips: C, mallas: () => [...T.a, ...T.b].map(t => t.malla), zancada: C.andarG.zancada };
 }

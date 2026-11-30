@@ -12,3 +12,4 @@ Arte que se usa y no es de esta carpeta (ver su LICENSE.txt)
 - Templo, cipreses, pinos y olivos: 0 A.D., Wildfire Games, CC BY-SA 3.0 (assets/static/LICENSE.txt).
 - Suelo y cielo: Poly Haven, CC0 (gobierno/maquetas/testudo-luz-campo/LICENSE.txt).
 - Sonido: assets/sonido/LICENSE.txt.
+Movimientos de los hoplitas (vuelta 3, 30/11/2026): captura de movimiento real de la base de Carnegie Mellon (CMU Graphics Lab Motion Capture Database, mocap.cs.cmu.edu; libre para investigación y uso comercial, financiada por NSF EIA-0196217), pasada al soldado con tools/mocap_cmu.py. Detalle y tomas en assets/soldados/LICENSE.txt.

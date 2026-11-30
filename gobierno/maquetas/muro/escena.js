@@ -16,6 +16,7 @@ import { crearPolvo } from './polvo.js';
 import * as Son from '../a-pie/sonido.js';
 
 const $ = id => document.getElementById(id), Q = new URLSearchParams(location.search);
+const TIRA = Q.get('tira');   /* ?tira=clip: ocho hombres con el mismo movimiento en ocho instantes seguidos (hoja de contactos; &vivo=1 lo anima) */
 const CAM = Q.get('cam') ? Q.get('cam').split(',').map(Number) : null, MOMENTO = Q.get('momento') || '', SEMILLA = +(Q.get('semilla') || 7);
 const suave = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 /* el suelo: llano donde se lucha (los hombres pisan y = H), la loma detrás de Argos y ondas suaves lejos */
@@ -81,6 +82,10 @@ function momento(m) {
     if (r && m === 'rojo') { r.d = { fase: 'arma', t0: B.t - DUELO.arma * 0.75, fin: B.t + DUELO.arma * 0.25, rival: yo.id }; }
     if (r && m === 'verde') { r.d = { fase: 'abierto', hasta: B.t + 0.75 }; B.tu.escudo(true); yo.d = { fase: 'guardia', sig: 1e9 }; }
     if (r && (m === 'rojo' || m === 'verde')) { const w = B.paso(1 / 30); if (m === 'verde') r.d = { fase: 'abierto', hasta: B.t + 0.6 }; else r.d.fin = B.t + DUELO.arma * 0.2; yo.rival = r; }
+  } else if (m === 'duelo') {      /* trabados y luchando solos (para el vídeo del duelo de cerca) */
+    nueva({ za: C, zb: -C }); B.orden('b', { avance: 0 }); B.tu.auto = true; correr(1.0);
+  } else if (m === 'marcha') {     /* los dos muros andan uno contra otro (para el vídeo del choque) */
+    nueva({ za: 5.6, zb: -5.6 }); B.orden('a', { avance: 1 }); B.tu.auto = true; correr(0.4);
   } else if (m === 'choque') {
     nueva({ za: 4.2, zb: -4.2 }); B.orden('a', { avance: 1 }); let k = 0;
     while (!B.bloque('a').cols.some(c => c.tChoque != null) && k++ < 300) correr(1 / 30);
@@ -95,7 +100,7 @@ function momento(m) {
   } else if (m === 'huida') {
     nueva({ za: C + 0.5, zb: -C - 0.5, semilla: 9 }); B.orden('a', { avance: 1 }); B.tu.auto = true; correr(4); B.forzar.moral('b', 1, 'bajas'); correr(3.6); B.tu.auto = false; vista = vista || 'arriba';
   }
-  pausa = true;
+  pausa = !Q.has('vivo');   /* &vivo=1: el momento sigue andando (para los vídeos) */
 }
 
 /* ---------- lo que pasa: sonido, polvo, parón y sacudida ---------- */
@@ -149,7 +154,7 @@ function pinta() {
   const yo = B.tu.hombre();
   const r0 = yo && yo.vivo && vista !== 'arriba' ? (yo.rival || B.rivalDe(yo)) : null, f0 = r0 && r0.d.fase;
   HO.resalta(r0 && (f0 === 'arma' || f0 === 'golpe' || f0 === 'abierto') ? r0 : null, f0 === 'abierto' ? '#6fd44e' : '#ff4a2e');
-  HO.pinta(B.hombres, camara, B.t, { oculta: vista === 'arriba' ? null : yo, lejosCam: vista === 'arriba' ? 0 : 0.85, ver, H });
+  HO.pinta(B.hombres, camara, B.t, { oculta: vista === 'arriba' ? null : yo, lejosCam: vista === 'arriba' ? 0 : 0.85, ver, H, adel: pausa ? 0 : Math.min(acum, 1 / 30) });
   let n = 0; for (const h of B.hombres) { if (h.fuera || n >= 260) continue;
     if (h.vivo) { M4.makeTranslation(h.x, H(h.x, h.z) + 0.03, h.z); sombras.setMatrixAt(n++, M4); continue; }
     /* el caído: tierra pisada y oscura bajo su cuerpo, a lo largo (que se lea entre la hierba) */
@@ -176,7 +181,7 @@ function banda() {
   const p = B.recarga('a'), bf = $('bFalange'); bf.classList.toggle('on', a.postura === 'falange'); $('bFalange2').classList.toggle('on', a.postura === 'falange');
   $('espF').style.setProperty('--p', (p < 0 ? Math.round(-p * 100) : 0) + '%');
 }
-function ponVista(v) { vista = v; document.body.classList.toggle('arriba', v === 'arriba'); $('bVista').textContent = v === 'arriba' ? 'Oficial' : 'Arriba'; $('of').hidden = v === 'arriba'; $('ordenes').hidden = v !== 'arriba'; B.tu.auto = v === 'arriba'; camLista = false; }
+function ponVista(v) { vista = v; document.body.classList.toggle('arriba', v === 'arriba'); $('bVista').textContent = v === 'arriba' ? 'Oficial' : 'Arriba'; $('of').hidden = v === 'arriba'; $('ordenes').hidden = v !== 'arriba'; B.tu.auto = v === 'arriba' || Q.has('auto'); camLista = false; }
 
 /* ---------- los dedos ---------- */
 const pal = $('palanca'), pomo = $('pomo'); let palId = null; const D = { gx: 0, gy: 0 };
@@ -197,9 +202,10 @@ $('bRepite').addEventListener('click', () => { nueva(); ponVista(vista); });
 addEventListener('pointerdown', () => { try { Son.inicia(); } catch (e) { /* sin sonido */ } }, { once: true });
 
 /* ---------- el bucle ---------- */
-let tAnt = performance.now(), tSon = 0;
-function bucle(ahora) {
-  const dtR = Math.min(0.1, (ahora - tAnt) / 1000); tAnt = ahora;
+let tAnt = performance.now(), tSon = 0, tTira = 0;
+const MANUAL = Q.has('manual');   /* &manual=1: el reloj lo lleva quien graba (window.__muro.cuadro(dt)): vídeos cuadro a cuadro, sin depender de la máquina */
+function avanza(dtR) {
+  if (TIRA && HO) { tTira += Q.has('vivo') ? dtR : 0; HO.tira(TIRA, tTira, H); camara.position.set(CAM ? CAM[0] : 3.2, CAM ? CAM[1] : 1.35, CAM ? CAM[2] : 3.3); camara.lookAt(CAM ? CAM[3] : 3.2, CAM ? CAM[4] : 0.95, CAM ? CAM[5] : 0); ajustaBruma(escena, camara); renderer.render(escena, camara); return; }
   if (B && HO) {
     if (!pausa) {
       let esc = 1; if (paron > 0) { paron -= dtR; esc = 0.12; }
@@ -213,6 +219,10 @@ function bucle(ahora) {
     if (PO && pausa) PO.paso(0, camara);
   }
   renderer.render(escena, camara);
+}
+function bucle(ahora) {
+  const dtR = Math.min(0.1, (ahora - tAnt) / 1000); tAnt = ahora;
+  if (!MANUAL) avanza(dtR);
   requestAnimationFrame(bucle);
 }
 
@@ -228,6 +238,7 @@ async function arranca() {
   PO = crearPolvo(escena, { color: '#d8bb90' });
   pisaHierba();
   window.__muro.campo = !!campo;
+  if (TIRA) { document.body.classList.add('tira'); for (const id of ['of', 'ordenes', 'bVista', 'bRepite']) if ($(id)) $(id).hidden = true; nueva(); $('carga').classList.add('fuera'); window.__muro.listo = true; return; }
   if (MOMENTO) momento(MOMENTO); else nueva();
   ponVista(vista || 'oficial');
   apunta(0); pinta(); banda(); renderer.compile(escena, camara);
@@ -250,6 +261,7 @@ window.__muro.choques = async (o = {}) => {
 };
 window.__muro.estado = () => ({ t: B.t, vista, pausa, tu: B.tu.hombre() && B.tu.hombre().id, bloques: B.bloques.map(b => ({ id: b.id, moral: +b.moral.toFixed(2), causa: b.causa, roto: b.roto, muertos: b.muertos, terreno: +b.terreno.toFixed(2) })), llamadas: renderer.info.render.calls, triangulos: renderer.info.render.triangles });
 window.__muro.vista = v => ponVista(v);
+window.__muro.cuadro = dt => { avanza(dt); return B ? B.t : 0; };
 window.__muro.pausa = p => { pausa = !!p; };
 requestAnimationFrame(bucle);
 arranca().catch(e => { console.error('OB-P1: no arranca', e); $('carga').textContent = 'No se pudo formar el muro'; });
