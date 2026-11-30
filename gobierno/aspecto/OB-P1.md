@@ -36,3 +36,4 @@ Una fila por examen. Lo juzga una sesión que **no** construyó la tarea, mirand
 |---|---|---|---|---|---|
 | 30/11/2026 | OB-P1 (línea de partida) | OB-P1 director, sobre la captura de BT1 (no la construyó) | 6,0 | no | gobierno/capturas-tarea/BT1-A-falange-lucha-oficial-h.jpg |
 | 30/11/2026 | OB-P1 vuelta 4 (Fable) | Examen independiente (sesión EX-OBP1, no la construyó) | 7,0 (duelo 6,5) | no | gobierno/capturas-tarea/EX-OBP1-*.jpg · partes/2026-11-30-OB-P1-examen.md |
+| 30/11/2026 | OB-P1 vuelta 5 (Fable) | Examen independiente (sesión EX-OBP1b, no la construyó) | 7,5 (duelo 7,0) | no | gobierno/capturas-tarea/EX-OBP1b-*.jpg · partes/2026-11-30-OB-P1-examen2.md |
