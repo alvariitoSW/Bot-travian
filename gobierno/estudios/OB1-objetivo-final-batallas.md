@@ -63,7 +63,12 @@ Tomadas en esta sesión (30/11, literal «1 A / 2 A / 3 A»):
   para «Resolver sin jugar»» → **«1 A»**.
 - **2 · La pieza de muestra**: «(A) El muro de hoplitas, porque estamos en Grecia. El testudo llega en el paso 3 como habilidad de Roma» → **«2 A»**.
 - **3 · El mando de la maqueta 5**: «(A) Vale tal cual. Es el mando final, desde arriba y desde el oficial» → **«3 A»**.
-- Pendientes: 4 (tropas de tiro), 5 (maquetas viejas), 6 (animaciones sin Meshy).
+- **4 · Las tropas de tiro jugables**: «(A) Entran en el objetivo, en el paso 2 […]. La sesión de tiro que ya está en marcha construye sobre
+  este mismo motor y este mando» → **«4,5,6 A las 3»**.
+- **5 · Las maquetas viejas**: «(A) Se reciclan por piezas y ninguna se revive entera» (§4) → **A**.
+- **6 · Las animaciones, sin pedir nada a Meshy**: «(A) Solo con los movimientos que ya hay […]. Techo realista: un 7 de 10 visto de cerca» → **A**.
+
+**Objetivo y plan aprobados por el usuario el 30/11** (respuestas «1 A / 2 A / 3 A» y «4,5,6 A las 3»).
 
 ## 4. Qué se recicla (respuesta a la crítica 2 y a «tirar con lo que ya hay hecho»)
 Nada se revive entero; se toman piezas. Nada se pide a Meshy.
@@ -142,11 +147,11 @@ maqueta 5** (núcleo `js/batalla/`, órdenes comunes + propia, ficha de estandar
 paso 1, deja su lógica como datos de tropa para enchufarla después.
 
 ## 6. Preguntas al usuario
-(se rellenan con sus respuestas)
+Hechas en dos tandas de tres (regla de `OBJETIVOS.md`: como mucho tres abiertas a la vez). Todas cerradas: ver §3. Ninguna queda abierta.
 
 ## 7. Después (fuera de este objetivo)
 Caballería jugable; muñeco de trapo al caer; escala a más de mil por bando con cartones al fondo; batalla rápida nueva; asedios;
 supervivencia y naval como modos propios (siguen, «3B»).
 
 ## Cuentas
-Gasto de esta sesión: se mide al cerrar con `node gobierno/gasto.mjs`.
+Gasto de esta sesión: TOTAL: 0,82 M · opus-5-5 0,82 M.
