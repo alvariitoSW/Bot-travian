@@ -389,7 +389,7 @@ function polisDecor() {
     const nave = (u, l, giro) => matriz(P.x + P.nx * u - P.nz * l, NIVEL_RIO - 0.2, P.z + P.nz * u + P.nx * l, -ang + giro, 1.15);
     const fond = []; if (acro) { let b = null; for (let x = acro.x - 60; x <= acro.x + 260; x += 8) { const z = zRio(x), d = Math.hypot(x - acro.x, z - acro.z) + 0.4 * Math.hypot(x - E.foro.x, z - E.foro.z); if (!b || d < b.d) b = { x, z, d }; }      // y en la costa bajo la acrópolis, a la vista al entrar
       if (b) for (const [dx, dz, g] of [[0, -55, 0.3], [40, -85, -0.4]]) if (altura(b.x + dx, b.z + dz) < NIVEL_RIO - 3) fond.push({ m: matriz(b.x + dx, NIVEL_RIO - 0.2, b.z + dz, g, 1.15) }); }
-    L.barco.poner([{ m: nave(24, 13, Math.PI / 2) }, { m: nave(30, -14, -Math.PI / 2 + 0.1) }, ...fond.slice(0, 1)]); if (L.trirreme) L.trirreme.poner([{ m: nave(78, 32, 0.5) }, ...fond.slice(1)]); }
+    const ab = L.barco.clave === 'grie_nave' ? 17 : 13; L.barco.poner([{ m: nave(24, ab, Math.PI / 2) }, { m: nave(34, -ab - 1, -Math.PI / 2 + 0.1) }, ...fond.slice(0, 1)]); if (L.trirreme) L.trirreme.poner([{ m: nave(78, 32, 0.5) }, ...fond.slice(1)]); }
   vida.braseros(polisFuegos); polisM = new THREE.Mesh(B.geo(), matBulto); polisM.castShadow = polisM.receiveShadow = true; scene.add(polisM);
   nTalados = -1; sombraPend = true; pedirReparto = true;
 }
@@ -421,7 +421,7 @@ const tNace = new Map(), firma = new Map();
 const ahora = () => performance.now() / 1000;
 
 export async function montar() {
-  const claves = ['casa', 'almacen', 'aserradero', 'mercado', 'foro', 'vesta', 'templo', 'granja', 'puerto', 'cantera', 'mina', 'cuartel', 'establo', 'muro', 'torre', 'puerta', 'cipres', 'olivo', 'pino', 'algarrobo', 'casa_b', 'casa_c', 'casa_d', 'prop_paja', 'prop_pozo', 'prop_carreta', 'prop_mesa', 'prop_cesto', 'prop_sacos', 'prop_vaso', 'prop_caja', 'prop_cajas', 'prop_paja_grande', 'prop_puesto_cart', 'arco', 'termas', 'acueducto', ...CASAS_C.grie, ...CASAS_C.cart, 'grie_templo', 'cart_templo', 'barco', 'grie_trirreme'];
+  const claves = ['casa', 'almacen', 'aserradero', 'mercado', 'foro', 'vesta', 'templo', 'granja', 'puerto', 'cantera', 'mina', 'cuartel', 'establo', 'muro', 'torre', 'puerta', 'cipres', 'olivo', 'pino', 'algarrobo', 'casa_b', 'casa_c', 'casa_d', 'prop_paja', 'prop_pozo', 'prop_carreta', 'prop_mesa', 'prop_cesto', 'prop_sacos', 'prop_vaso', 'prop_caja', 'prop_cajas', 'prop_paja_grande', 'prop_puesto_cart', 'arco', 'termas', 'acueducto', ...CASAS_C.grie, ...CASAS_C.cart, 'grie_templo', 'cart_templo', 'barco', 'grie_trirreme', 'grie_nave'];
   await Promise.all([preloadStatic(claves), cargarGriegas(), loadGroundTextures(), UN.preload(['ciudadana', 'sacerdote'])]);
   const T = texturasMundo();
   U.uRuido.value = texturaRuido(); ponerCamara(); ponerLuz(); { const cl = crearCielo(SOL, HORIZ, U); cieloU = cl.userData.luz; scene.add(cl); cieloG = cl; cieloP = crearCieloPolis(); scene.add(cieloP); cieloU.uH.push(cieloP.material.uniforms.uH.value); }      // CV1: cielo de tarde de la polis
@@ -451,7 +451,10 @@ export async function montar() {
     const t = new Bulto(); t.cono(5.2, 4.6, 4, 0, 2.3, 0, '#d8ccb0', 1, Math.PI / 4, 1.15, 0.8); t.caja(0.25, 5.6, 0.25, 0, 2.8, 0, '#5a4632'); t.caja(1.6, 0.7, 1.2, 4.6, 0.35, 1.5, '#8a6a48');
     tiendaM = new THREE.InstancedMesh(t.geo(), matBulto, 40); for (const m of [...chozaM, tiendaM]) { m.count = 0; m.castShadow = m.receiveShadow = true; m.frustumCulled = false; m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); scene.add(m); } }
   L.paja = lote('prop_paja', 90, { sinTeja: true });
-  { const kT = pieza('grie_templo_m') ? 'grie_templo_m' : 'grie_templo'; if (pieza(kT)) L.acro = lote(kT, 1); } if (pieza('barco')) L.barco = lote('barco', 3, { sinTeja: true }); if (pieza('grie_trirreme')) L.trirreme = lote('grie_trirreme', 2, { sinTeja: true });      // CV1: acrópolis y puerto de la polis L.carreta = lote('prop_carreta', 8, { sinTeja: true });
+  L.carreta = lote('prop_carreta', 8, { sinTeja: true });
+  /* CV1: acrópolis y puerto de la polis. CV1c: las naves son la nave griega con vela cuadrada (grie_nave); si falta, las de antes */
+  { const kT = pieza('grie_templo_m') ? 'grie_templo_m' : 'grie_templo'; if (pieza(kT)) L.acro = lote(kT, 1); }
+  { const kN = pieza('grie_nave') ? 'grie_nave' : null, kB = kN || 'barco', kR = kN || 'grie_trirreme'; if (pieza(kB)) L.barco = lote(kB, 3, { sinTeja: true }); if (pieza(kR)) L.trirreme = lote(kR, 2, { sinTeja: true }); }
   const aldeanos = ['ald_plebeyo', 'ald_plebeya', 'ald_artesano', 'ald_artesana'].map(k => griegas.get(k)).filter(Boolean).map(g => ({ geo: g.parts[0].geo, tex: g.parts[0].tex, alto: Math.max(0.01, g.bb[4] - g.bb[1]), y0: g.bb[1] }));
   vida.iniciar({ aldeanos, scene, colorGuarn: D.FACTIONS.roma.col, U, HORIZ, altura, azar, carros: L.carreta, pedirReparto: () => { pedirReparto = true; } });
   trajin.iniciar({ scene, colorGuarn: D.FACTIONS.roma.col, U, HORIZ, altura, azar, pieza, lote, matriz, Bulto, matBulto, pedirReparto: () => { pedirReparto = true; } });
