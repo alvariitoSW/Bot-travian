@@ -607,7 +607,6 @@ Lo hecho, con su commit y su parte, está en `TABLERO.md`.
 
 ## Esperando algo del usuario
 Regla del 18/11 (`OBJETIVOS.md`): el cuadro enseña **solo las tres primeras**; las demás esperan en cola sin enseñarse. Solo lo que verá el jugador; lo técnico lo decide el director y lo apunta. Forma: `**Título**: pregunta (A) opción [recomendado]; (B) opción. Por qué: una frase.`
-- **Polis: aduanas, casas rivales y sucesos del mes** (se fueron con la pestaña «Senado y aduanas»): (A) volver en una pestaña con nombre griego [recomendado]; (B) dejarlos fuera.
 - **Politeia: castigo del juicio**: (A) multa si no tienes cargo, pierdes el cargo si lo tienes y destierro si pierdes por mucho [recomendado]; (B) solo multa. Por qué: que el tribunal dé miedo según lo que te juegas.
 - **Politeia: revuelta temprana**: ¿puede una revuelta acabar el año político en verano? (A) Sí, es raro (2 de cada 100 jugando bien) y da miedo [recomendado]; (B) No, solo en otoño o después. Por qué: un año corto puede frustrar, pero da tensión.
 - **Politeia: tu casa**: ¿se llama «Lechuza» por defecto y el jugador puede cambiarle el nombre? (A) Sí [recomendado]; (B) Sin emblema hasta elegirlo.
@@ -681,3 +680,4 @@ Cola, por cadenas (cada una sube a `main` con jueces completos APTO; nunca dos s
 - 30/11 · Usuario aprueba OB1 (objetivo final de las batallas): «1 A / 2 A / 3 A», «4,5,6 A las 3». Plan en 3 pasos OB-P1–P3 sustituye a BT2–BT3 y al Plan A de EB1.
 - 30/11 · Usuario «Sí a lo recomendado»: PL4c cierra pasando el tope (≈1,1 M; tope nuevo 1,4 con el Senado); en polis no se entra al Senado romano; empieza OB-P1 (muro de hoplitas). Usuario a PL4c: «quiero menos texto y más imagen» en Politeia (PL-IMG).
 - 30/11 · Usuario: «Siempre que me preguntas algo sobre cómo queda me tienes que enseñar qué es eso que tengo que valorar, en imagen o en link» → regla en CLAUDE.md §1 y VIGIA.md.
+- 30/11 · Usuario «1B 2A»: la v180 espera; aduanas, casas rivales y sucesos vuelven en pestaña griega. «Mejora el aspecto visual, que trabaje Fable en darle una versión más artística griega» → PL5 (Fable).
