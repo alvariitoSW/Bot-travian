@@ -199,6 +199,9 @@
 @keyframes pt-v-ave { from { transform: translate(0, 0); } to { transform: translate(460px, -60px); } }
 .pt-v-polvo { width: 3px; height: 3px; border-radius: 50%; background: #ffe7b0; opacity: 0; animation: pt-v-polvo 9s ease-in-out infinite; }
 @keyframes pt-v-polvo { 20% { opacity: .8; } 80% { opacity: .5; } to { opacity: 0; transform: translate(18px, -46px); } }
+.pt-v-emb { transform: translate(-50%, -50%); opacity: .9; line-height: 0; }
+.pt-v-tela { background: linear-gradient(100deg, #fff0 30%, #fff3 48%, #fff0 62%); background-size: 300% 100%; mix-blend-mode: soft-light; animation: pt-v-tela 5.5s ease-in-out infinite alternate; }
+@keyframes pt-v-tela { from { background-position: 0 0; } to { background-position: 100% 0; } }
 /* la luz cambia con la estación: primavera limpia, verano dorado, otoño ámbar, invierno frío */
 .pt-v-luz { inset: 0; opacity: 0; transition: opacity 1.2s, background 1.2s; mix-blend-mode: soft-light; }
 #pt-raiz[data-est="1"] .pt-v-luz { opacity: .35; background: linear-gradient(#ffe9a8, #ffb347); }

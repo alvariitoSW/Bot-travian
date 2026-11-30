@@ -22,7 +22,9 @@
   const HITO_POS = { deudas: [62, 262], esclavitud: [335, 372], salamina: [56, 640], aceite: [200, 650], pozos: [250, 520], censo: [70, 482], apelacion: [248, 362], entierros: [336, 540] };
   // PL6: vida encima de cada escena pintada (posiciones en % de la imagen): humo, fuego que late, brillo del agua, aves y polvo en la luz
   const VIDA = {
-    ciudad: [['agua', 0, 70, 100, 30], ['aves', 0, 10, 0], ['aves', 0, 22, 14], ['humo', 46, 52, .6], ['humo', 78, 60, .5]], consejo: [], asamblea: [], tribunal: [], agora: [], santuario: [], casa: [], puerto: []
+    ciudad: [['agua', 0, 70, 100, 30], ['aves', 0, 10, 0], ['aves', 0, 22, 14], ['humo', 46, 52, .6], ['humo', 78, 60, .5]], consejo: [['lechuza', 48.8, 58.4, 6.5], ['fuego', 50.3, 62, .8], ['humo', 50.5, 59, .7], ['polvo', 47, 38]],
+    asamblea: [['aves', 0, 8, 0], ['fuego', 73.6, 53.5, .6], ['humo', 73.6, 51, .8]],
+    tribunal: [['polvo', 52, 44], ['polvo', 30, 56], ['tela', 74, 21, 16, 22]], agora: [], santuario: [], casa: [], puerto: []
   };
   const ESTACION_INICIO = ['consejo', 'casa', 'asamblea', 'tribunal'];
   const ESTACION_NOMBRE = ['Primavera', 'Verano', 'Otoño', 'Invierno'];
@@ -112,6 +114,8 @@
   function vida(id) {
     return '<div class="pt-vida" aria-hidden="true">' + (VIDA[id] || []).map(v => {
       const t = v[0], st = 'left:' + v[1] + '%;top:' + v[2] + '%;';
+      if (t === 'lechuza') return UI && UI.polis === 'atenas' ? '<i class="pt-v-emb" style="' + st + 'width:' + v[3] + '%"><svg viewBox="-12 -30 24 32" width="100%" aria-hidden="true"><path d="M-9 -2q-4 -12 0 -24l3 -3l6 3l6 -3l3 3q4 12 0 24q-9 5 -18 0z" fill="none" stroke="#e8cf8a" stroke-width="1.8"/><circle cx="-4.4" cy="-20" r="3.4" fill="none" stroke="#e8cf8a" stroke-width="1.6"/><circle cx="4.4" cy="-20" r="3.4" fill="none" stroke="#e8cf8a" stroke-width="1.6"/><circle cx="-4.4" cy="-20" r="1" fill="#e8cf8a"/><circle cx="4.4" cy="-20" r="1" fill="#e8cf8a"/><path d="M0 -17l-1.6 3h3.2z" fill="#e8cf8a"/></svg></i>' : '';   // 3A: la lechuza, solo en Atenas
+      if (t === 'tela') return '<i class="pt-v-tela" style="' + st + 'width:' + v[3] + '%;height:' + v[4] + '%"></i>';
       if (t === 'humo') return [0, 1, 2].map(k => '<i class="pt-v-humo" style="' + st + '--s:' + (v[3] || 1) + ';animation-delay:' + (-k * 2.3) + 's"></i>').join('');
       if (t === 'fuego') return '<i class="pt-v-fuego" style="' + st + '--s:' + (v[3] || 1) + '"></i>';
       if (t === 'agua') return '<i class="pt-v-agua" style="' + st + 'width:' + v[3] + '%;height:' + v[4] + '%"></i>';
