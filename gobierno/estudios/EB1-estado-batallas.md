@@ -115,3 +115,16 @@ En los tres, en espera: R1, supervivencia, naval. Cada tarea da la vuelta de 4c 
   sesión → nota del usuario ≥ 8,5).
 - Sin contestar todavía: «2. ¿Paramos todo lo nuevo de batallas hasta terminar el plan?».
 
+
+### 30/11 · Estado de BT1 y nuevas decisiones (literal)
+Contexto: BT1 hizo el paso 1 en su rama `bt1-lo-comun` (sin juntar con el juego), recibió 10 críticas del usuario
+(`partes/2026-11-25-BT1-criticas-usuario.md` en esa rama) y pasó a rediseñar (Rome II, motor de Fable, maquetas 2–5 del mando nuevo);
+parada desde el 26/11. El Plan A quedó superado por esas críticas.
+- A «1. ¿Qué hacemos con lo hecho en el paso 1? (A) Subir al juego solo lo que arregla sin discusión (picas que no atraviesan, campo
+  y luz, etiquetas), la barra de órdenes como estaba (recomendada) · (B) No subir nada hasta terminar el rediseño»: **«1 B»**.
+  → No se sube nada de BT1 hasta que termine el rediseño.
+- A «2. ¿Cómo cerramos el rediseño? (A) Una sesión que junte las 10 críticas, las 7 imágenes y la maqueta 5 en un único «objetivo
+  final de las batallas», con preguntas cerradas, y con él se rehace el plan en 3 pasos (recomendada) · (B) Seguir haciendo
+  maquetas»: **«2A»**.
+- A «3. ¿Paramos lo nuevo de batallas hasta tener ese objetivo cerrado (tropas de tiro jugables, supervivencia, naval)? (A) Sí
+  (recomendada) · (B) No»: **«3B»**. → No se para lo nuevo.
