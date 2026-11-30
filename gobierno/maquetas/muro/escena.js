@@ -1,0 +1,254 @@
+/* AQVILA · OB-P1 · «El muro de hoplitas, de cerca»: la escena. Solo pinta, suena y recoge los dedos: las reglas son de js/batalla/
+   (motor.js, duelo.js, tropas.js), que corren también en Node (test/ob-p1-muro.test.mjs).
+   Vista principal: el hombro del oficial (casi primera persona), tu hombre en la primera fila. «Arriba» sube a la vista general sin cambiar
+   de escena (los mismos hombres, el mismo campo). Mando de la maqueta 5 aprobada («3 A»): pulgar izquierdo mueve el muro; Golpear,
+   Escudo (mantén) y Falange (la propia, en dorado). El rival que tienes delante arma el golpe (rojo); si lo paras a tiempo queda abierto (verde).
+   Campo, luz y cielo: los de la escena a pie de BT1 (../falange/campo.js y js/gfx/campo-mando.js), con el templo de 0 A.D. en la loma.
+   Momentos para las capturas: ?momento=quieto|rojo|verde|choque|caidos|cede|huida (y &vista=arriba|oficial). ?semilla=N. */
+import { THREE } from '../../../js/gfx/models.js';
+import { MUNDO, prepararLuz, crearCielo, brumaPara, ajustaBruma } from '../../../js/gfx/campo-mando.js';
+import { crearCampo } from '../falange/campo.js';
+import { loadStaticIndex, loadStatic, staticMesh } from '../../../js/gfx/statics.js';
+import { crearBatalla, MURO } from '../../../js/batalla/motor.js';
+import { DUELO } from '../../../js/batalla/duelo.js';
+import { crearHoplitas } from './soldados.js';
+import { crearPolvo } from './polvo.js';
+import * as Son from '../a-pie/sonido.js';
+
+const $ = id => document.getElementById(id), Q = new URLSearchParams(location.search);
+const CAM = Q.get('cam') ? Q.get('cam').split(',').map(Number) : null, MOMENTO = Q.get('momento') || '', SEMILLA = +(Q.get('semilla') || 7);
+const suave = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+/* el suelo: llano donde se lucha (los hombres pisan y = H), la loma detrás de Argos y ondas suaves lejos */
+const H = (x, z) => 3.4 * suave(-70, -103, z) * (1 + 0.06 * Math.sin(x * 0.07)) + suave(28, 50, Math.max(Math.abs(x), Math.abs(z))) * (0.22 * Math.sin(x * 0.11 + z * 0.07) * Math.sin(z * 0.045 + 1.3) + 0.6 * suave(30, 90, Math.abs(x)) * Math.sin(z * 0.03));
+
+/* ---------- luz de cine (la de bloque/escena.js): borde de contraluz en el Lambert ---------- */
+const LAMBERT_CINE = THREE.ShaderChunk.lights_lambert_pars_fragment
+  .replace('varying vec3 vViewPosition;', 'varying vec3 vViewPosition;\nuniform float uBorde;\nuniform float uAmb;\nuniform float uTrasluz;')
+  .replace('reflectedLight.directDiffuse += irradiance * BRDF_Lambert( material.diffuseColor );\n}', `reflectedLight.directDiffuse += irradiance * BRDF_Lambert( material.diffuseColor );
+	float fr = pow( 1.0 - saturate( dot( geometryNormal, geometryViewDir ) ), 2.2 ), tras = pow( saturate( dot( - geometryViewDir, directLight.direction ) ), 1.5 ) * smoothstep( -0.3, 0.25, dot( geometryNormal, directLight.direction ) );
+	reflectedLight.directDiffuse += directLight.color * fr * tras * uBorde * ( material.diffuseColor * 0.6 + vec3( 0.16, 0.12, 0.08 ) );
+}`)
+  .replace('reflectedLight.indirectDiffuse += irradiance * BRDF_Lambert( material.diffuseColor );', 'reflectedLight.indirectDiffuse += irradiance * uAmb * BRDF_Lambert( material.diffuseColor );');
+function cine(sh, borde) { sh.uniforms.uBorde = { value: borde }; sh.uniforms.uAmb = { value: 1 }; sh.uniforms.uTrasluz = { value: 0 }; sh.fragmentShader = sh.fragmentShader.replace('#include <lights_lambert_pars_fragment>', LAMBERT_CINE); }
+const sueloCine = sh => cine(sh, 0);
+
+/* ---------- motor de dibujo ---------- */
+const lienzo = $('lienzo'), renderer = new THREE.WebGLRenderer({ canvas: lienzo, antialias: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2)); prepararLuz(THREE, renderer);
+const escena = new THREE.Scene(); escena.background = new THREE.Color(MUNDO.horiz); escena.fog = new THREE.FogExp2(MUNDO.bruma, brumaPara(40));
+const camara = new THREE.PerspectiveCamera(60, 1, 0.08, 12000);
+const SOL = new THREE.Vector3(...MUNDO.sol).normalize();
+escena.add(new THREE.HemisphereLight(...MUNDO.cielo));
+const luz = new THREE.DirectionalLight(MUNDO.colSol, MUNDO.fuerzaSol); luz.position.copy(SOL).multiplyScalar(40); escena.add(luz);
+const relleno = new THREE.DirectionalLight(MUNDO.relleno[0], MUNDO.relleno[1]); relleno.position.set(MUNDO.relleno[2], MUNDO.relleno[3], MUNDO.relleno[4]); escena.add(relleno);
+const texCielo = new THREE.TextureLoader().load('gobierno/maquetas/testudo-luz-campo/arte/cielo.jpg'); texCielo.colorSpace = THREE.SRGBColorSpace; texCielo.wrapS = THREE.RepeatWrapping; texCielo.generateMipmaps = false; texCielo.minFilter = THREE.LinearFilter;
+escena.add(crearCielo(THREE, texCielo, SOL));
+let vertical = false;
+function medir() { const w = innerWidth, h = innerHeight; vertical = h > w; renderer.setSize(w, h, false); camara.aspect = w / h; camara.fov = vertical ? 74 : 58; camara.updateProjectionMatrix(); }
+addEventListener('resize', medir); medir();
+
+/* sombras de contacto: una mancha bajo cada hombre de pie (sin mapas de sombra, como en la batalla) */
+const sombras = (() => {
+  const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), r = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  r.addColorStop(0, 'rgba(0,0,0,.8)'); r.addColorStop(0.55, 'rgba(0,0,0,.4)'); r.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64);
+  const geo = new THREE.PlaneGeometry(1.1, 1.1); geo.rotateX(-Math.PI / 2);
+  const m = new THREE.InstancedMesh(geo, new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, color: 0x1a1208, opacity: 0.5, polygonOffset: true, polygonOffsetFactor: -2 }), 260);
+  m.frustumCulled = false; m.count = 0; m.renderOrder = 1; escena.add(m); return m;
+})();
+/* el aro del rival que tienes delante: rojo mientras arma el golpe, verde mientras está abierto. En el suelo, no encima de nadie */
+const aro = new THREE.Mesh(new THREE.RingGeometry(0.5, 0.62, 40).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xe0533c, transparent: true, opacity: 0.85, depthWrite: false, fog: false }));
+aro.renderOrder = 3; aro.visible = false; escena.add(aro);
+
+/* ---------- la batalla (las reglas) ---------- */
+let B = null, HO = null, PO = null, pausa = false, vista = Q.get('vista') || null, sacude = 0, paron = 0, fin = null, acum = 0;
+const TU = { col: 4 };   /* tu hombre: la primera fila, la columna 4 de 8 (un poco a la derecha del centro) */
+function nueva({ za = 9, zb = -9, filasB = 8, semilla = SEMILLA } = {}) {
+  B = crearBatalla({ semilla, bloques: [
+    { id: 'a', bando: 'a', tropa: 'hoplita', frente: 8, filas: 8, x: 0, z: za, yaw: 0 },
+    { id: 'b', bando: 'b', tropa: 'hoplita', frente: 8, filas: filasB, x: 0, z: zb, yaw: Math.PI }], tu: { bloque: 'a', col: TU.col } });
+  B.orden('b', { avance: 1 }); fin = null; if (PO) PO.limpia(); $('bRepite').hidden = true; window.__muro.B = B;
+}
+const quietos = () => { for (const h of B.hombres) h.d = { fase: 'guardia', sig: 1e9 }; };
+const correr = (s, fn) => { for (let i = 0; i < Math.round(s * 30); i++) { const e = B.paso(1 / 30); eventos(e, true); if (fn) fn(e); if (PO) { polvoChoque(1 / 30); PO.paso(1 / 30, camara); } } };
+/* polvo donde se tocan las columnas (también al simular un momento) */
+function polvoChoque(dt) { if (fin || !PO) return; for (const b of B.bloques) for (const c of b.cols) if (c.nEmp && c.ids[0] && Math.random() < dt * 1.2) { const h = c.ids[0]; PO.sopla(h.x + Math.sin(b.yaw) * 0.85, H(h.x, h.z), h.z - Math.cos(b.yaw) * 0.85, 0.45); } }
+/* los momentos de las capturas: se simulan al cargar y se congelan */
+function momento(m) {
+  const C = MURO.contacto / 2;
+  if (m === 'quieto' || m === 'rojo' || m === 'verde') {
+    nueva({ za: C, zb: -C }); B.orden('b', { avance: 0 }); quietos(); correr(1.2);
+    const yo = B.tu.hombre(), r = B.rivalDe(yo);
+    if (r && m === 'rojo') { r.d = { fase: 'arma', t0: B.t - DUELO.arma * 0.75, fin: B.t + DUELO.arma * 0.25, rival: yo.id }; }
+    if (r && m === 'verde') { r.d = { fase: 'abierto', hasta: B.t + 0.75 }; B.tu.escudo(true); yo.d = { fase: 'guardia', sig: 1e9 }; }
+    if (r && (m === 'rojo' || m === 'verde')) { const w = B.paso(1 / 30); if (m === 'verde') r.d = { fase: 'abierto', hasta: B.t + 0.6 }; else r.d.fin = B.t + DUELO.arma * 0.2; yo.rival = r; }
+  } else if (m === 'choque') {
+    nueva({ za: 4.2, zb: -4.2 }); B.orden('a', { avance: 1 }); let k = 0;
+    while (!B.bloque('a').cols.some(c => c.tChoque != null) && k++ < 300) correr(1 / 30);
+    correr(0.7);
+  } else if (m === 'caidos') {
+    nueva({ za: C, zb: -C, semilla: 5 }); B.orden('b', { avance: 0.6 }); B.orden('a', { avance: 0.6 }); B.tu.auto = true; correr(1);
+    const yo = B.tu.hombre(), mata = (b, cols) => { for (const c of cols) { const h = B.bloque(b).cols[c].ids[0]; if (h && h !== yo) { const r = B.rivalDe(h) || { x: h.x, z: h.z + (b === 'a' ? -1 : 1), id: '?' }; B.forzar.mata(h, r); } } };
+    mata('b', [2, 3, 4, 5]); correr(0.4); mata('a', [6]); B.orden('a', { avance: 1 }); B.orden('b', { avance: 0 }); B.forzar.cansa('b', [1, 2, 3, 4, 5, 6], 0.8); correr(0.6); mata('b', [3, 6]); correr(2); B.orden('b', { avance: -0.7 }); B.orden('a', { avance: 0 }); correr(3.5); B.orden('b', { avance: 0 }); correr(0.6); B.tu.auto = false;
+  } else if (m === 'cede') {
+    nueva({ za: C + 0.5, zb: -C - 0.5, semilla: 9 }); B.orden('a', { avance: 1 }); B.orden('b', { avance: 0.7 }); B.tu.auto = true; correr(1.5);
+    B.forzar.vacia('b', [5, 6, 7], 3); B.forzar.cansa('b', [5, 6, 7], 0.9); correr(13); B.tu.auto = false; vista = vista || 'arriba';
+  } else if (m === 'huida') {
+    nueva({ za: C + 0.5, zb: -C - 0.5, semilla: 9 }); B.orden('a', { avance: 1 }); B.tu.auto = true; correr(4); B.forzar.moral('b', 1, 'bajas'); correr(3.6); B.tu.auto = false; vista = vista || 'arriba';
+  }
+  pausa = true;
+}
+
+/* ---------- lo que pasa: sonido, polvo, parón y sacudida ---------- */
+const pan = (x, z) => { const dx = x - camara.position.x, dz = z - camara.position.z, R = new THREE.Vector3(1, 0, 0).applyQuaternion(camara.quaternion); return Math.max(-1, Math.min(1, (dx * R.x + dz * R.z) / 6)); };
+function eventos(L, callado = false) {
+  const yo = B.tu.hombre();
+  for (const e of L) {
+    if (e.tipo === 'golpe') {
+      const a = B.porId(e.de), b = e.a && B.porId(e.a); if (!a || !b) continue;
+      const mx = (a.x + b.x) / 2, mz = (a.z + b.z) / 2, cerca = a === yo || b === yo;
+      if (PO && e.res !== 'aire' && e.res !== 'falla') PO.sopla(mx, H(mx, mz), mz, e.res === 'muerte' ? 1 : 0.5);
+      if (callado) continue;
+      if (e.res === 'parada' || e.res === 'bloqueo') { Son.madera(cerca ? 1 : 0.5, pan(mx, mz)); if (e.res === 'parada') Son.hierro(pan(mx, mz), 0.02, cerca ? 0.9 : 0.4); }
+      else if (e.res === 'herida' || e.res === 'muerte') { Son.hierro(pan(mx, mz), 0, cerca ? 1 : 0.5); Son.herido(pan(mx, mz), 0.08); }
+      if (cerca && e.res !== 'falla' && e.res !== 'aire') { paron = e.res === 'muerte' ? 0.14 : 0.09; sacude = Math.max(sacude, e.res === 'herida' || e.res === 'muerte' ? 0.55 : 0.35); }
+    } else if (e.tipo === 'arma' && !callado && e.a === (yo && yo.id)) Son.esfuerzo(pan(B.porId(e.de).x, B.porId(e.de).z), 0.6);
+    else if (e.tipo === 'cae' && PO) PO.sopla(e.x, H(e.x, e.z), e.z, 1);
+    else if (e.tipo === 'rompe') fin = e.bloque === 'b' ? '¡Argos huye! Has roto su muro' : 'Tu muro se rompe';
+  }
+}
+
+/* ---------- la cámara: el hombro del oficial, o arriba ---------- */
+const camP = new THREE.Vector3(), camM = new THREE.Vector3(); let camLista = false;
+function apunta(dt) {
+  const yo = B.tu.hombre() || B.hombres.find(h => h.bloque.id === 'a' && h.vivo), b = B.bloque('a'), F = [Math.sin(b.yaw), -Math.cos(b.yaw)], R = [Math.cos(b.yaw), Math.sin(b.yaw)];
+  let p, m;
+  if (vista === 'arriba') {
+    const o = B.bloque('b'), cx = (b.x + o.x) / 2, cz = (b.z + o.z) / 2;
+    p = new THREE.Vector3(cx - F[0] * 10 - R[0] * 12, 8.5, cz - F[1] * 10 - R[1] * 12); m = new THREE.Vector3(cx + F[0] * 2.5 + R[0] * 1, 0.5, cz + F[1] * 2.5 + R[1] * 1);
+    if (vertical) { p.set(cx - F[0] * 18 + R[0] * 3, 17, cz - F[1] * 18 + R[1] * 3); m.set(cx + F[0] * 1, 0, cz + F[1] * 1); }
+  } else {
+    /* detrás del hombro derecho de tu hombre, algo por encima de su yelmo; mira al muro de enfrente */
+    const x = yo.vivo ? yo.x : yo.muerto.x, z = yo.vivo ? yo.z : yo.muerto.z, yy = H(x, z), atr = vertical ? 1.1 : 1.05, lad = vertical ? 0.3 : 0.32;
+    p = new THREE.Vector3(x - F[0] * atr + R[0] * lad, yy + (vertical ? 2.15 : 2.2), z - F[1] * atr + R[1] * lad);
+    m = new THREE.Vector3(x + F[0] * 5 + R[0] * 0.25, yy + (vertical ? 0.7 : 0.95), z + F[1] * 5 + R[1] * 0.25);
+  }
+  if (CAM) { p = new THREE.Vector3(CAM[0], CAM[1], CAM[2]); m = new THREE.Vector3(CAM[3], CAM[4], CAM[5]); }   /* ?cam=x,y,z,mx,my,mz: una cámara fija para mirar de cerca (pruebas) */
+  const k = camLista ? Math.min(1, dt * 5) : 1; camP.lerp(p, k); camM.lerp(m, k); if (!camLista) { camP.copy(p); camM.copy(m); camLista = true; }
+  camara.position.copy(camP);
+  if (sacude > 0) { const s = sacude * sacude * 0.06; camara.position.x += (Math.random() - 0.5) * s; camara.position.y += (Math.random() - 0.5) * s; }
+  camara.lookAt(camM); ajustaBruma(escena, camara);
+}
+
+/* ---------- el dibujo de cada cuadro ---------- */
+const QD = new THREE.Quaternion(), PD = new THREE.Vector3(), ED = new THREE.Vector3(), EJE_Y = new THREE.Vector3(0, 1, 0);
+const M4 = new THREE.Matrix4(), V3 = new THREE.Vector3(), frustum = new THREE.Frustum(), PM = new THREE.Matrix4();
+function pinta() {
+  PM.multiplyMatrices(camara.projectionMatrix, camara.matrixWorldInverse); frustum.setFromProjectionMatrix(PM);
+  const ver = (x, z) => frustum.containsPoint(V3.set(x, H(x, z) + 0.9, z)) || frustum.containsPoint(V3.set(x, H(x, z) + 2.2, z)) || frustum.containsPoint(V3.set(x, H(x, z), z));
+  const yo = B.tu.hombre();
+  const r0 = yo && yo.vivo && vista !== 'arriba' ? (yo.rival || B.rivalDe(yo)) : null, f0 = r0 && r0.d.fase;
+  HO.resalta(r0 && (f0 === 'arma' || f0 === 'golpe' || f0 === 'abierto') ? r0 : null, f0 === 'abierto' ? '#6fd44e' : '#ff4a2e');
+  HO.pinta(B.hombres, camara, B.t, { oculta: vista === 'arriba' ? null : yo, lejosCam: vista === 'arriba' ? 0 : 0.85, ver, H });
+  let n = 0; for (const h of B.hombres) { if (h.fuera || n >= 260) continue;
+    if (h.vivo) { M4.makeTranslation(h.x, H(h.x, h.z) + 0.03, h.z); sombras.setMatrixAt(n++, M4); continue; }
+    /* el caído: tierra pisada y oscura bajo su cuerpo, a lo largo (que se lea entre la hierba) */
+    const m = h.muerto, k = Math.min(1, (B.t - m.t) / 1.2), cx = m.x + m.dx * 0.65 * k, cz = m.z + m.dz * 0.65 * k;
+    QD.setFromAxisAngle(EJE_Y, Math.atan2(m.dx, m.dz)); PD.set(cx, H(cx, cz) + 0.035, cz); ED.set(1.0, 1, 1 + 1.1 * k); M4.compose(PD, QD, ED); sombras.setMatrixAt(n++, M4); }
+  sombras.count = n; sombras.instanceMatrix.needsUpdate = true;
+  /* el aro del rival */
+  const r = yo && yo.vivo && vista !== 'arriba' ? (yo.rival || B.rivalDe(yo)) : null, f = r && r.d.fase;
+  aro.visible = !!r && (f === 'arma' || f === 'golpe' || f === 'abierto');
+  if (aro.visible) { aro.position.set(r.x, H(r.x, r.z) + 0.04, r.z); aro.material.color.set(f === 'abierto' ? 0x7cc65e : 0xe0533c); }
+  $('bEscudo').classList.toggle('lee', !!r && (f === 'arma' || f === 'golpe')); $('bGolpe').classList.toggle('ok', !!r && f === 'abierto');
+}
+
+/* ---------- la banda superior ---------- */
+const CAUSA = { firme: 'firme', bajas: 'pierde hombres', 'cede terreno': 'cede terreno', cansancio: 'agotado' };
+let tBanda = 0;
+function banda() {
+  const a = B.bloque('a'), b = B.bloque('b'), yo = B.tu.hombre();
+  $('mTu').firstChild.style.width = Math.round(a.moral * 100) + '%'; $('mSu').firstChild.style.width = Math.round(b.moral * 100) + '%';
+  $('obj').textContent = fin || 'Haz huir a los hoplitas de Argos';
+  const de = (x, nom) => nom + ': ' + (x.roto ? 'huye' : CAUSA[x.causa] || x.causa);
+  $('est').textContent = (vista === 'arriba' ? '' : yo ? 'Tu hombre: ' + (yo.vida > 0.7 ? 'entero' : yo.vida > 0.4 ? 'herido' : 'muy herido') + ' · ' : '') + de(a, 'Tu muro') + ' · ' + de(b, 'Argos');
+  $('bRepite').hidden = !fin;
+  const p = B.recarga('a'), bf = $('bFalange'); bf.classList.toggle('on', a.postura === 'falange'); $('bFalange2').classList.toggle('on', a.postura === 'falange');
+  $('espF').style.setProperty('--p', (p < 0 ? Math.round(-p * 100) : 0) + '%');
+}
+function ponVista(v) { vista = v; $('bVista').textContent = v === 'arriba' ? 'Oficial' : 'Arriba'; $('of').hidden = v === 'arriba'; $('ordenes').hidden = v !== 'arriba'; B.tu.auto = v === 'arriba'; camLista = false; }
+
+/* ---------- los dedos ---------- */
+const pal = $('palanca'), pomo = $('pomo'); let palId = null; const D = { gx: 0, gy: 0 };
+function palMueve(e) { const r = pal.getBoundingClientRect(), dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2), m = Math.min(1, Math.hypot(dx, dy) / 44), a = Math.atan2(dy, dx);
+  D.gx = Math.cos(a) * m; D.gy = Math.sin(a) * m; if (Math.abs(D.gx) < 0.2) D.gx = 0; if (Math.abs(D.gy) < 0.2) D.gy = 0; pomo.style.transform = 'translate(' + (Math.cos(a) * m * 34) + 'px,' + (Math.sin(a) * m * 34) + 'px)';
+  B.orden('a', { avance: -D.gy, giro: D.gx }); }
+pal.addEventListener('pointerdown', e => { palId = e.pointerId; pal.setPointerCapture(e.pointerId); palMueve(e); });
+pal.addEventListener('pointermove', e => { if (e.pointerId === palId) palMueve(e); });
+for (const t of ['pointerup', 'pointercancel']) pal.addEventListener(t, () => { palId = null; D.gx = D.gy = 0; pomo.style.transform = ''; B.orden('a', { avance: 0, giro: 0 }); });
+$('bGolpe').addEventListener('pointerdown', e => { e.preventDefault(); if (!pausa) B.tu.golpear(); });
+const bE = $('bEscudo');
+bE.addEventListener('pointerdown', e => { e.preventDefault(); bE.setPointerCapture(e.pointerId); B.tu.escudo(true); bE.classList.add('on'); });
+for (const t of ['pointerup', 'pointercancel']) bE.addEventListener(t, () => { B.tu.escudo(false); bE.classList.remove('on'); });
+for (const id of ['bFalange', 'bFalange2']) $(id).addEventListener('click', () => { B.habilidad('a'); });
+$('ordenes').addEventListener('click', e => { const o = e.target.closest('[data-o]'); if (!o) return; B.orden('a', { avance: +o.dataset.o, giro: 0 }); for (const x of $('ordenes').querySelectorAll('[data-o]')) x.classList.toggle('on', x === o); });
+$('bVista').addEventListener('click', () => ponVista(vista === 'arriba' ? 'oficial' : 'arriba'));
+$('bRepite').addEventListener('click', () => { nueva(); ponVista(vista); });
+addEventListener('pointerdown', () => { try { Son.inicia(); } catch (e) { /* sin sonido */ } }, { once: true });
+
+/* ---------- el bucle ---------- */
+let tAnt = performance.now(), tSon = 0;
+function bucle(ahora) {
+  const dtR = Math.min(0.1, (ahora - tAnt) / 1000); tAnt = ahora;
+  if (B && HO) {
+    if (!pausa) {
+      let esc = 1; if (paron > 0) { paron -= dtR; esc = 0.12; }
+      acum += dtR * esc; while (acum >= 1 / 30) { acum -= 1 / 30; eventos(B.paso(1 / 30)); }
+      tSon += dtR; if (tSon > 0.5) { tSon = 0; const k = B.bloques[0].cols.filter(c => c.nEmp).length / 8; try { Son.lucha(k); } catch (e) { /* sin sonido */ } }
+      polvoChoque(dtR);
+      PO.paso(dtR, camara);
+    }
+    sacude = Math.max(0, sacude - dtR * 2.2);
+    apunta(dtR); pinta(); tBanda += dtR; if (tBanda > 0.2) { tBanda = 0; banda(); }
+    if (PO && pausa) PO.paso(0, camara);
+  }
+  renderer.render(escena, camara);
+  requestAnimationFrame(bucle);
+}
+
+/* ---------- arranque ---------- */
+window.__muro = { listo: false, errores: [] };
+async function arranca() {
+  const H0 = H;
+  const [campo] = await Promise.all([
+    crearCampo(escena, { H: H0, SOL, cine, sueloCine, BRUMA: escena.fog.color }).catch(e => { console.warn('Sin campo', e); return null; }),
+    loadStaticIndex().then(() => loadStatic('grie_templo')).then(() => { const t = staticMesh('grie_templo'); if (!t) return; const x = -34, z = -128; t.position.set(x, H(x, z) - 0.2, z); t.rotation.y = 0.35; t.scale.setScalar(1.1); escena.add(t); }).catch(e => console.warn('Sin templo', e)),
+    crearHoplitas({ escena }).then(h => { HO = h; })
+  ]);
+  PO = crearPolvo(escena, { color: '#d8bb90' });
+  pisaHierba();
+  window.__muro.campo = !!campo;
+  if (MOMENTO) momento(MOMENTO); else nueva();
+  ponVista(vista || 'oficial');
+  apunta(0); pinta(); banda(); renderer.compile(escena, camara);
+  $('carga').classList.add('fuera'); window.__muro.listo = true; window.__muro.momento = MOMENTO;
+}
+/* donde se lucha la hierba está pisada: se quitan las matas, flores y piedras del campo en el llano de la pelea (si no, tapan a los caídos) */
+function pisaHierba() {
+  const M = new THREE.Matrix4(), P = new THREE.Vector3(), cero = new THREE.Matrix4().makeScale(0, 0, 0);
+  escena.traverse(o => {
+    if (!o.isInstancedMesh || o.userData.nivel !== undefined || o === sombras || (PO && o === PO.malla)) return; let n = 0;
+    for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, M); P.setFromMatrixPosition(M); if (Math.abs(P.x) < 16 && P.z > -26 && P.z < 18) { o.setMatrixAt(i, cero); n++; } }
+    if (n) o.instanceMatrix.needsUpdate = true;
+  });
+}
+/* para las pruebas: la medida de «nada atraviesa nada» (bloque/fisica.js medirChoques, lo que SE PINTA) y el estado */
+window.__muro.choques = async (o = {}) => {
+  const { medirChoques } = await import('../bloque/fisica.js'); pinta(); escena.updateMatrixWorld();
+  const figs = B.hombres.filter(h => !h.fuera).map(h => ({ x: h.vivo ? h.x : h.muerto.x, z: h.vivo ? h.z : h.muerto.z, bando: h.bando, clip: h.vivo ? '' : 'morir', h: { vivo: h.vivo, fila: h.fila, col: h.col }, t: h.vivo ? 0 : B.t - h.muerto.t }));
+  return medirChoques(escena, Object.assign({ figs }, o));
+};
+window.__muro.estado = () => ({ t: B.t, vista, pausa, tu: B.tu.hombre() && B.tu.hombre().id, bloques: B.bloques.map(b => ({ id: b.id, moral: +b.moral.toFixed(2), causa: b.causa, roto: b.roto, muertos: b.muertos, terreno: +b.terreno.toFixed(2) })), llamadas: renderer.info.render.calls, triangulos: renderer.info.render.triangles });
+window.__muro.vista = v => ponVista(v);
+window.__muro.pausa = p => { pausa = !!p; };
+requestAnimationFrame(bucle);
+arranca().catch(e => { console.error('OB-P1: no arranca', e); $('carga').textContent = 'No se pudo formar el muro'; });
