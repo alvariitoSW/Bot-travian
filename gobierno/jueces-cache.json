@@ -748,14 +748,14 @@
   "fecha": "2026-11-28T17:37:41.978Z"
  },
  "area:test/politeia.test.mjs": {
-  "huella": "216c7d5003a6ebb2",
+  "huella": "0d0d4f74b2113c9f",
   "ok": true,
-  "fecha": "2026-11-28T17:36:19.576Z"
+  "fecha": "2026-11-30T15:01:14.305Z"
  },
  "area:test/politeia-ui.test.mjs": {
-  "huella": "bd48bebaac57a8f2",
+  "huella": "d7c4575d5ed2dc15",
   "ok": true,
-  "fecha": "2026-11-28T17:37:41.466Z"
+  "fecha": "2026-11-30T15:04:37.454Z"
  },
  "politeia-ui": {
   "huella": "bd48bebaac57a8f2",
