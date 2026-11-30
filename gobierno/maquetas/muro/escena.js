@@ -266,7 +266,7 @@ function pisaHierba() {
 /* para las pruebas: la medida de «nada atraviesa nada» (bloque/fisica.js medirChoques, lo que SE PINTA) y el estado */
 window.__muro.choques = async (o = {}) => {
   const { medirChoques } = await import('../bloque/fisica.js'); pinta(); escena.updateMatrixWorld();
-  const figs = B.hombres.filter(h => !h.fuera).map(h => ({ x: h.vivo ? h.x : h.muerto.x, z: h.vivo ? h.z : h.muerto.z, bando: h.bando, clip: h.vivo ? '' : 'morir', h: { vivo: h.vivo, fila: h.fila, col: h.col }, t: h.vivo ? 0 : B.t - h.muerto.t }));
+  const figs = B.hombres.filter(h => !h.fuera).map(h => ({ x: h.vivo ? h.x : h.muerto.x + (h.muerto.ap ? h.muerto.ap.x : 0), z: h.vivo ? h.z : h.muerto.z + (h.muerto.ap ? h.muerto.ap.z : 0), bando: h.bando, clip: h.vivo ? '' : 'morir', h: { vivo: h.vivo, fila: h.fila, col: h.col }, t: h.vivo ? 0 : B.t - h.muerto.t }));
   const R = medirChoques(escena, Object.assign({ figs }, o));
   /* 1) la regla escrita deja que la PUNTA toque al rival hasta 0,45 m (MARGEN.puntaRival), pero la medida toma por punta el extremo que le sale
         segundo, y en el hoplita ese es el regatón: aquí se cuenta desde la punta de verdad (lo hondo que entra la lanza en el rival).

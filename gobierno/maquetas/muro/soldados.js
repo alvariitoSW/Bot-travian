@@ -12,6 +12,7 @@ import { THREE } from '../../../js/gfx/models.js';
 import { cargarSoldado, tropa, PUEBLOS, gama } from '../../../js/gfx/soldado.js';
 import { DUELO } from '../../../js/batalla/duelo.js';
 import { crearCapa } from './capa.js';
+import { agarres, cierraMalla, adelantaLanza } from './manos.js';
 
 const ss = t => { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t); };
 const SOLD = new URL('../../../assets/soldados/', import.meta.url).href;
@@ -27,12 +28,12 @@ async function cargarMovimientos() {
   return { j, T, clips: j.clips };
 }
 /* la tabla de un nivel con los movimientos de captura. En el nivel fino (74 huesos) cada dedo sigue a su muñeca con el puño cerrado del modelo */
-function hazTabla(nv, MOV, huesos36) {
+function hazTabla(nv, MOV, huesos36, AG) {
   const j = nv.j, nb = j.huesos.length, N = MOV.j.cuadros, T = new Float32Array(N * nb * 12), h2f = THREE.DataUtils.fromHalfFloat;
   const de = j.huesos.map(n => huesos36.indexOf(n));
   /* el puño cerrado: K = (muñeca)⁻¹ · dedo, en un cuadro del modelo (la guardia: mano cerrada en el asta) */
   const f0 = (j.clips.guardia || j.clips.quieto).ini, fila0 = h => { const o = new Array(12), b = (f0 * nb + h) * 12; for (let k = 0; k < 12; k++) o[k] = h2f(nv.crudo[b + k]); return o; };
-  const K = j.huesos.map((n, h) => { if (de[h] >= 0) return null; const w = j.huesos.indexOf('wrist.' + n.slice(-1)); return { w: huesos36.indexOf('wrist.' + n.slice(-1)), K: mul(inv(fila0(w)), fila0(h)) }; });
+  const K = j.huesos.map((n, h) => { if (de[h] >= 0) return null; const w = j.huesos.indexOf('wrist.' + n.slice(-1)); return { w: huesos36.indexOf('wrist.' + n.slice(-1)), K: AG && AG.K.has(h) ? AG.K.get(h) : mul(inv(fila0(w)), fila0(h)) }; });   /* vuelta 6: las falanges, con el agarre calculado (manos.js) */
   for (let f = 0; f < N; f++) for (let h = 0; h < nb; h++) {
     const d = (f * nb + h) * 12;
     if (de[h] >= 0) { const s = (f * 36 + de[h]) * 12; for (let k = 0; k < 12; k++) T[d + k] = MOV.T[s + k]; }
@@ -93,6 +94,7 @@ function silueta(mat, u) {
   m.side = THREE.FrontSide; m.transparent = true; m.blending = THREE.AdditiveBlending; m.depthWrite = false; m.polygonOffset = true; m.polygonOffsetFactor = -1; m.polygonOffsetUnits = -2; m.fog = false;
   m.customProgramCacheKey = () => 'ob-p1-aviso-luz'; return m;
 }
+const DORY = 0.23;   /* m que se adelanta la lanza en la mano (agarre por el tercio de atrás; manos.js) */
 export const CERCA = { n: 22, d: [13, 32, 80] };   /* cuántos con el nivel fino y hasta qué distancia (m) cada nivel */
 /* cuánto dura la mezcla al entrar en cada movimiento (s) */
 const FUNDE = { caer: 0.12, lanzada: 0.14, encaja: 0.1, abierto: 0.12, cubre: 0.16, huir: 0.3, empuje: 0.35, andar: 0.28, quieto: 0.38 };
@@ -104,7 +106,11 @@ export async function crearHoplitas({ escena, cap = 96 }) {
   if (!sa || !sb) throw new Error('no cargan los hoplitas');
   const C = MOV.clips, huesos36 = sa.niveles[1].j.huesos;
   if (huesos36.length !== MOV.j.huesos) throw new Error('movimientos_ob: huesos');
-  const tablas = sa.niveles.map(nv => hazTabla(nv, MOV, huesos36));
+  /* vuelta 6: el agarre de cada mano (nivel fino) y el mismo puño en los niveles sin dedos */
+  for (const S0 of [sa, sb]) for (const nv of S0.niveles) if (!nv.geo.userData.dory) { nv.geo.userData.dory = true; adelantaLanza(nv, DORY); }
+  const AG = agarres(sa.niveles[0]);
+  if (AG) for (const S0 of [sa, sb]) S0.niveles.forEach((nv, i) => { if (i > 0 && !nv.geo.userData.puno) { nv.geo.userData.puno = true; cierraMalla(nv, sa.niveles[0], AG.K); } });
+  const tablas = sa.niveles.map((nv, i) => hazTabla(nv, MOV, huesos36, i === 0 ? AG : null));
   const S = { a: sa, b: sb }, T = { a: [], b: [] };
   const masAtributos = (t, n) => { const g = t.malla.geometry, mz = new THREE.InstancedBufferAttribute(new Float32Array(n * 2), 2), ge = new THREE.InstancedBufferAttribute(new Float32Array(n * 2), 2); mz.setUsage(THREE.DynamicDrawUsage); ge.setUsage(THREE.DynamicDrawUsage); g.setAttribute('aMez', mz); g.setAttribute('aGesto', ge); };
   for (const b of ['a', 'b']) S[b].niveles.forEach((nv, i) => {
@@ -127,7 +133,10 @@ export async function crearHoplitas({ escena, cap = 96 }) {
     if (!h.vivo) { const r = en('caer' + (1 + Math.floor(sem * 2.999)), ahora - h.muerto.t); r.fam = 'caer'; return r; }
     const vF = h.vx * Math.sin(h.yaw) - h.vz * Math.cos(h.yaw), vel = Math.hypot(h.vx, h.vz), anda = Math.abs(vF) > 0.5 * vel ? vF : vel;
     if (h.huye) { V.paso += vel * dt / C.huir.zancada; const r = ciclo('huir', V.paso); r.fam = 'huir'; r.v = vel / C.huir.zancada * (C.huir.n - 1); return r; }
-    const col = h.bloque.cols[h.col], traba = !!(col && col.nEmp), d = h.d, tipo = h.fila === 0 ? 'G' : h.fila === 1 ? 'S' : 'A';
+    const col = h.bloque.cols[h.col], traba = !!(col && col.nEmp), d = h.d;
+    /* vuelta 6: escudo con escudo (rival a menos de 1,4 m) la lanza de la primera fila no cabe tendida: va en alto, como las de detrás */
+    if (h.fila === 0) { const rv = h.rival && h.rival.vivo ? Math.hypot(h.rival.x - h.x, h.rival.z - h.z) : 9; if (rv < 1.40) V.apret = true; else if (rv > 1.52) V.apret = false; }
+    const tipo = h.fila === 0 ? 'G' : h.fila === 1 ? 'S' : 'A', tE = tipo === 'G' && !V.apret ? 'G' : 'A';
     if (h.fila === 0) {
       if (d.fase === 'arma' || d.fase === 'golpe' || d.fase === 'recupera') {
         if (d.fase === 'arma' && V.tArma !== d.t0) { V.tArma = d.t0; V.nLanz = (V.nLanz || 0) + 1; }
@@ -135,29 +144,45 @@ export async function crearHoplitas({ escena, cap = 96 }) {
         let t; if (d.fase === 'arma') { const p = Math.min(1, Math.max(0, (ahora - d.t0) / Math.max(0.05, d.fin - d.t0))); t = tA * (0.35 * p + 0.65 * p * p); }
         else if (d.fase === 'golpe') t = tA + Math.min(DUELO.golpe, ahora - d.fin);
         else t = c.golpe + (ahora - (d.hasta - DUELO.recupera));
-        const r = en(k, t); r.fam = 'lanzada'; return r;
+        const r = en(k, t); r.fam = 'lanzada';
+        /* vuelta 6: la lanzada PARA en el rival (no lo atraviesa): si a este cuadro la punta pasaría de él, se queda en el cuadro más cercano que no pasa */
+        let riv = porId.get(d.rival) || h.rival; const al = ALC[k];
+        if (!(riv && riv.vivo)) { riv = null; let m = 2.7 * 2.7; const fx = Math.sin(h.yaw), fz = -Math.cos(h.yaw); for (const o of porId.values()) { if (o.bando === h.bando || !o.vivo || o.fuera) continue; const ex = o.x - h.x, ez = o.z - h.z, d2 = ex * ex + ez * ez; if (d2 < m && ex * fx + ez * fz > 0.8 * Math.sqrt(d2)) { m = d2; riv = o; } } }
+        if (riv && al) { const D = Math.hypot(riv.x - h.x, riv.z - h.z), f0 = Math.round(r.f);
+          /* lo que le falta a un cuadro para valer: 0 si la punta no llega a entrar en el rival o si el asta le pasa por encima del yelmo */
+          const falta = f => { const q = f * 4, gr = al[q], gy = al[q + 1], tr = al[q + 2], ty = al[q + 3]; return tr <= D - 0.10 ? 0 : Math.max(0, 1.9 - (gy + (ty - gy) * (D - gr) / Math.max(0.05, tr - gr))); };
+          if (falta(f0) > 0) { let g = f0, mf = falta(f0); for (let q = 1; q < c.n && mf > 0; q++) for (const f of [f0 - q, f0 + q]) if (f >= 0 && f < c.n && mf > 0) { const x = falta(f); if (x < mf - 1e-4) { mf = x; g = f; } } if (g !== f0) { r.f = g; r.v = 0; } } }
+        return r;
       }
       if (d.fase === 'abierto') { const r = en('abierto', ahora - (d.hasta - DUELO.abierto)); r.fam = 'abierto'; return r; }
     }
     if (h.recula > ahora && h.recula - ahora < 0.9) { const r = en(azar(sem, 15) < 0.5 ? 'encaja' : 'encaja2', 0.9 - (h.recula - ahora)); r.fam = 'encaja'; return r; }
     if (vel > 0.15) {   /* se mueve: la fase avanza lo que anda (empujando o andando) */
-      const k = traba && h.fila < 4 ? (tipo === 'G' ? 'empujeG' : 'empujeA') : 'andar' + tipo, c = C[k]; V.paso += anda * dt / c.zancada;
+      const k = traba && h.fila < 4 ? 'empuje' + tE : 'andar' + tipo, c = C[k]; V.paso += anda * dt / c.zancada;
       const r = ciclo(k, V.paso); r.fam = traba ? 'empuje' : 'andar'; r.v = anda / c.zancada * (c.n - 1); return r;
     }
     V.reposo += dt * V.rit;
     const quieto = k => { const c = C[k], r = { k, f: (V.reposo * c.fps + sem * 97) % (c.n - 1), v: c.fps * V.rit }; return r; };
     if (h.fila === 0 && (h.escudo.alzado || h.bloque.postura === 'falange')) { const r = quieto('cubre'); r.fam = 'cubre'; return r; }
-    if (traba && h.fila < 4) { const r = quieto(tipo === 'G' ? 'empujeQG' : 'empujeQA'); r.fam = 'empuje'; return r; }
+    if (traba && h.fila < 4) { const r = quieto('empujeQ' + tE); r.fam = 'empuje'; return r; }
     const r = quieto(tipo === 'G' ? (sem < 0.5 ? 'guardia1' : 'guardia2') : tipo === 'S' ? 'segunda' : (azar(sem, 7) < 0.5 ? 'alta1' : 'alta2')); r.fam = 'quieto'; return r;
   }
-  let tAnt = null;
+  let tAnt = null; const porId = new Map(), ALC = {};
   /* adel: segundos que el dibujo va por delante del último paso de las reglas (para que nadie ande a saltos de 1/30 s) */
   function pinta(hombres, camara, ahora, { oculta = null, lejosCam = 0.8, ver = () => true, H = null, adel = 0 } = {}) {
     const t = ahora + adel, dt = tAnt == null ? 0 : Math.min(0.1, Math.max(0, t - tAnt)); tAnt = t;
     for (const b of ['a', 'b']) { for (const tr of T[b]) tr.limpiar(); SIL[b].limpiar(); for (const c of CAPAS[b]) c.limpiar(t); }
+    if (porId.size !== hombres.length) { porId.clear(); for (const h of hombres) porId.set(h.id, h); }
     const cx = camara.position.x, cz = camara.position.z, lista = [];
     for (const h of hombres) {
-      if (h.fuera) continue; const x = h.vivo ? h.x + (h.vx || 0) * adel : h.muerto.x, z = h.vivo ? h.z + (h.vz || 0) * adel : h.muerto.z, d2 = (x - cx) ** 2 + (z - cz) ** 2;
+      if (h.fuera) continue; let x = h.vivo ? h.x + (h.vx || 0) * adel : h.muerto.x, z = h.vivo ? h.z + (h.vz || 0) * adel : h.muerto.z;
+      /* vuelta 6: al caído lo apartan los pies de los que pasan (nadie queda de pie DENTRO de un caído): se corre, despacio y como mucho 0,45 m */
+      if (!h.vivo) { const m = h.muerto, O = m.ap || (m.ap = { x: 0, z: 0 }); if (t - m.t > 0.8) { let px = 0, pz = 0;
+          for (const o of hombres) { if (!o.vivo || o.fuera) continue; const ex = o.x - (m.x + O.x), ez = o.z - (m.z + O.z); if (ex * ex + ez * ez > 6.3) continue;
+            const a = Math.max(-0.45, Math.min(1.75, ex * m.dx + ez * m.dz)), qx = ex - m.dx * a, qz = ez - m.dz * a, dd = Math.hypot(qx, qz); if (dd < 0.78 && dd > 1e-3) { px -= qx / dd * (0.78 - dd); pz -= qz / dd * (0.78 - dd); } }
+          const pl = Math.hypot(px, pz), paso = dt > 0 ? Math.min(pl, 0.6 * dt) : pl * 0.7; if (pl > 1e-4) { O.x += px / pl * paso; O.z += pz / pl * paso; const ol = Math.hypot(O.x, O.z); if (ol > 0.45) { O.x *= 0.45 / ol; O.z *= 0.45 / ol; } } }
+        x += O.x; z += O.z; }
+      const d2 = (x - cx) ** 2 + (z - cz) ** 2;
       /* cada hombre lleva su reloj aunque no se pinte (si no, al entrar en cuadro saltaría) */
       if (!vis.has(h.id)) vis.set(h.id, { paso: azar(h.semilla, 3), reposo: 0, sem: h.semilla, rit: 0.82 + 0.36 * azar(h.semilla, 5), k: null, f: 0, v: 0, fam: null, pk: null, pf: 0, pv: 0, desde: -9, dur: 0.2, gy: 0, gx: 0, giro: (azar(h.semilla, 9) - 0.5) * 0.06 });
       const V = vis.get(h.id), r = elige(h, t, V, dt);
@@ -179,7 +204,9 @@ export async function crearHoplitas({ escena, cap = 96 }) {
     for (const [d2, h, x, z, V] of lista) {
       const d = Math.sqrt(d2), n = usados[h.bando][0] < CERCA.n && d < CERCA.d[0] ? 0 : d < CERCA.d[1] ? 1 : d < CERCA.d[2] ? 2 : 3;
       const tr = T[h.bando][n], i = tr.sig(); if (i < 0) continue; usados[h.bando][n]++;
-      const giro = h.vivo ? Math.PI - h.yaw + V.giro : Math.atan2(-h.muerto.dx, -h.muerto.dz);
+      /* vuelta 6: en el muro nadie se revira más de 0,2 rad respecto a su bloque (si no, el regatón barre al de detrás) */
+      const dy = h.vivo && !h.huye && h.bloque ? Math.atan2(Math.sin(h.yaw - h.bloque.yaw), Math.cos(h.yaw - h.bloque.yaw)) : 0, yawP = h.vivo && !h.huye && h.bloque && Math.abs(dy) > 0.2 ? h.bloque.yaw + Math.sign(dy) * 0.2 : h.yaw;
+      const giro = h.vivo ? Math.PI - yawP + V.giro : Math.atan2(-h.muerto.dx, -h.muerto.dz);
       P.set(x, H ? H(x, z) : 0, z); Q.setFromAxisAngle(Y, giro); const tl = 0.97 + 0.06 * h.semilla; E.set(tl, tl, tl); M4.compose(P, Q, E); tr.matriz(i, M4.elements); (V.m16 || (V.m16 = new Float32Array(16))).set(M4.elements);
       const var4 = [azar(h.semilla, 1), azar(h.semilla, 2), azar(h.semilla, 3), azar(h.semilla, 4)]; tr.vars(i, var4);
       const c = C[V.k], g = tr.malla.geometry.attributes, a = Math.floor(V.f), b = Math.min(a + 1, c.n - 1), w = V.f - a;
@@ -221,6 +248,9 @@ export async function crearHoplitas({ escena, cap = 96 }) {
     for (let k = 0; k < 3; k++) { c[k] /= vs.size; cp[k] /= pu.size; } const u = [cp[0] - c[0], cp[1] - c[1], cp[2] - c[2]], lu = Math.hypot(...u); for (let k = 0; k < 3; k++) u[k] /= lu;
     let a0 = 1e9, a1 = -1e9; for (const v of vs) { const a = (po.getX(v) - c[0]) * u[0] + (po.getY(v) - c[1]) * u[1] + (po.getZ(v) - c[2]) * u[2]; a0 = Math.min(a0, a); a1 = Math.max(a1, a); }
     return { punta: c.map((x, k) => x + u[k] * a1), regaton: c.map((x, k) => x + u[k] * a0), iw: huesos36.indexOf('wrist.R') }; })();
+  /* por cuadro de cada lanzada, en planta desde el hombre y en alto: dónde va el puño y dónde la punta (m): [rPuño, yPuño, rPunta, yPunta] */
+  for (const k of Object.keys(C)) if (k.startsWith('lanzada')) { const c = C[k], a = ALC[k] = new Float32Array(c.n * 4), pu = asta.punta, re = asta.regaton, mano = [0, 1, 2].map(q => re[q] + (pu[q] - re[q]) * 0.29);
+    for (let f = 0; f < c.n; f++) { const b = ((c.ini + f) * 36 + asta.iw) * 12, M = MOV.T, P3 = p => [M[b] * p[0] + M[b + 1] * p[1] + M[b + 2] * p[2] + M[b + 3], M[b + 4] * p[0] + M[b + 5] * p[1] + M[b + 6] * p[2] + M[b + 7], M[b + 8] * p[0] + M[b + 9] * p[1] + M[b + 10] * p[2] + M[b + 11]], g = P3(mano), t2 = P3(pu); a.set([Math.hypot(g[0], g[2]), g[1], Math.hypot(t2[0], t2[2]), t2[1]], f * 4); } }
   function lanzaDe(h) {
     const V = vis.get(h.id); if (!V || !V.m16 || V.k == null) return null; const f = C[V.k].ini + Math.round(V.f), b = (f * 36 + asta.iw) * 12, M = MOV.T, m = V.m16;
     const pt = p => { const x = M[b] * p[0] + M[b + 1] * p[1] + M[b + 2] * p[2] + M[b + 3], y = M[b + 4] * p[0] + M[b + 5] * p[1] + M[b + 6] * p[2] + M[b + 7], z = M[b + 8] * p[0] + M[b + 9] * p[1] + M[b + 10] * p[2] + M[b + 11];
@@ -235,5 +265,5 @@ export async function crearHoplitas({ escena, cap = 96 }) {
       if (rad < propio.rr - 0.02 && pen > 0.025) out.push({ id: h.id, fila: h.fila, clip: V.k, cuanto: Math.round(pen * 100) / 100 }); }
     return out;
   }
-  return { pinta, tira, cabezaEscudo, lanzaDe, resalta: ponResalta, T, S, clips: C, mallas: () => [...T.a, ...T.b].map(t => t.malla), zancada: C.andarG.zancada };
+  return { pinta, tira, cabezaEscudo, lanzaDe, vis, resalta: ponResalta, T, S, clips: C, mallas: () => [...T.a, ...T.b].map(t => t.malla), zancada: C.andarG.zancada };
 }
