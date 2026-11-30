@@ -8,6 +8,9 @@ todo el trabajo que se está haciendo»). El texto entero de antes sigue en git:
 Lo hecho, con su commit y su parte, está en `TABLERO.md`.
 
 ## Decisiones del usuario (literal o casi)
+- 28/11 (vigía 4): «Vale buscalo 1A. 2A 3- hay que revisarlo 4-vale 5- vale mándamela 6- vale mándamela»: (1) buscar fuentes libres nuevas de armas, armaduras, ánforas, carros, rocas y árboles (AR3); (2) piezas de NVIDIA SimReady para el puesto del mercado, tope de arte a 57 MB (AR3); (3) el método nuevo (SK1) hay que revisarlo con él antes de usarlo; (4) **tope de gasto = el doble del presupuesto, con aviso** (CLAUDE.md §7 y plan-socialista al día); (5) quiere ver la comarca (capturas); (6) arranca la prueba de Politeia (PL1–PL5) y quiere verla.
+- 27/11 (vigía 4): sobre https://huggingface.co/datasets/nvidia/simready-assets: «1B», que el taller de Arte lo revise entero (licencia, inventario útil, prueba de conversión, veredicto) → AR2, solo estudio.
+- 27/11 (vigía 4): sobre https://github.com/github/spec-kit: «Lo probamos mezclar con nuestra forma de trabajo? Una opción a pero algo más mezclado» → SK1 (no instalar; mezclar especificar, aclarar, analizar y converger con el plan socialista; propuesta de reglas para su «sí»).
 - 25/11 ~22:55 (vigía 4): «Si a lo recomendado»: v178 a main (`24609175`) y GP0 abierta ya (diseño de leyes, Asamblea y cargos de la partida griega).
 - 25/11 (chat de PN3e): «lo de las leyes habría que repensarlo en otra sesión para ajustar los parlamentos y los gobiernos en cada nueva partida, y reusar lo que hay pero mejorarlo, o crear un departamento específico para este juego que piense Opus y lo haga Haiku o Sonnet, y sea simple, barato, sencillo, rápido y divertido». Hoy, con polis, la Asamblea vota leyes romanas («Guerra a Tarento», «Vía Flaminia») y la pestaña Senado tiene Edil, Pretor y Cónsul. Pendiente de cuándo abrirlo.
 - 25/11 ~22:30 (vigía 4): Calcis con su mina de hierro (165–710 hombres a los 15 años): «A», se deja así; es su ventaja y su historia (la polis fácil para empezar).
@@ -604,6 +607,10 @@ Lo hecho, con su commit y su parte, está en `TABLERO.md`.
 
 ## Esperando algo del usuario
 Regla del 18/11 (`OBJETIVOS.md`): el cuadro enseña **solo las tres primeras**; las demás esperan en cola sin enseñarse. Solo lo que verá el jugador; lo técnico lo decide el director y lo apunta. Forma: `**Título**: pregunta (A) opción [recomendado]; (B) opción. Por qué: una frase.`
+- **Politeia: castigo del juicio**: (A) multa si no tienes cargo, pierdes el cargo si lo tienes y destierro si pierdes por mucho [recomendado]; (B) solo multa. Por qué: que el tribunal dé miedo según lo que te juegas.
+- **Politeia: revuelta temprana**: ¿puede una revuelta acabar el año político en verano? (A) Sí, es raro (2 de cada 100 jugando bien) y da miedo [recomendado]; (B) No, solo en otoño o después. Por qué: un año corto puede frustrar, pero da tensión.
+- **Politeia: tu casa**: ¿se llama «Lechuza» por defecto y el jugador puede cambiarle el nombre? (A) Sí [recomendado]; (B) Sin emblema hasta elegirlo.
+- **Armas y árboles nuevos (AR3)**: (A) armas griegas de gamekorp (CC0) y pino y ciprés de OpenGameArt [recomendado]; (B) además animales, carro y rocas de Quaternius, aunque se vean de juguete. Por qué: es lo único libre que encaja con el estilo.
 
 
 ## Propuestas por aprobar
@@ -666,3 +673,8 @@ Cola, por cadenas (cada una sube a `main` con jueces completos APTO; nunca dos s
 - **Caché sin conexión**: cada archivo nuevo que importe el juego (también los de `gobierno/maquetas/`) va en `FILES` de `sw.js` y se sube la versión; si no, sin red no carga (pasó en `main` v157, arreglado por SB4). `test/sw-archivos.test.mjs` lo vigila en la rama; falta pasarlo en `juez-area.mjs` y `jueces.mjs` (pase para la próxima sesión de gobierno «de paso»).
 - **Trampa al volver a publicar una maqueta** (17/11): el service worker guarda lo que carga y lo sirve de su caché (ignora `?v=`): sube la versión de la caché o pruébalo en una ventana privada.
 - `gobierno/cuadro.json` → `sesiones` está atrasado (lista FA2, MIN5, AL11, SB2 y LP7b, ya cerradas): el vigía lo pone al día al publicar.
+- 28/11 · Usuario «1A 2A»: Politeia tendrá además un botón fijo en la barra de abajo (PL3b); la v179 se sube ya con arte de relleno para probarla.
+- 30/11 · Usuario «1A»: se prueba Scenario (scenario-labs/skills, MIT) en el taller de Arte con una prueba pequeña (AR-SC1); en 3D seguimos con Meshy.
+- 30/11 · Usuario (vía EB1) sobre batallas: «1B» no se sube nada de BT1 hasta terminar el rediseño; «2A» un único «objetivo final de las batallas» con preguntas cerradas y plan en 3 pasos (OB1); «3B» no se para lo nuevo de batallas.
+- 30/11 · Usuario «1B 2B»: la v180 espera a los arreglos de pantalla (PL4c); dos regalos al oráculo pueden dar el mismo secreto (se queda como está).
+- 30/11 · Usuario aprueba OB1 (objetivo final de las batallas): «1 A / 2 A / 3 A», «4,5,6 A las 3». Plan en 3 pasos OB-P1–P3 sustituye a BT2–BT3 y al Plan A de EB1.
