@@ -130,6 +130,7 @@ try {
 
   // ---------- 1b. PL4: santuario, puerto, tribunal, vasija, hitos, guardado v2 ----------
   const jpg = async (pg, n) => { if (CAP) { fs.mkdirSync(DIR_PL4, { recursive: true }); await pg.screenshot({ path: path.join(DIR_PL4, 'PL4-' + n + '.jpg'), type: 'jpeg', quality: 70 }); } };
+  const jpgc = async (pg, n, el) => { if (CAP) { fs.mkdirSync(DIR_PL4, { recursive: true }); await (el ? pg.locator(el) : pg).screenshot({ path: path.join(DIR_PL4, 'PL4c-' + n + '.jpg'), type: 'jpeg', quality: 72 }); } };
   const abre = async (pg, P) => { await pg.evaluate(P0 => { try { localStorage.removeItem('aqvila-politeia-vasijas-v1'); localStorage.setItem('aqvila-politeia-v1', JSON.stringify(P0)); } catch (e) {} POLITEIA_UI.abrir({ polis: 'atenas' }); }, P); await pg.waitForTimeout(300); };
   const jugarAccion = async (pg, lugar, id, obj) => {   // abre el lugar, pulsa la acción y (si hace falta) el objetivo
     if (await visible(pg, '#pt-pergamino')) await pg.click('#pt-pergamino .pt-cerrar[data-x="cerrar"]');
@@ -183,7 +184,12 @@ try {
       const nj = await pc.locator('.pt-jueces li').count(), tj = await pc.locator('.pt-jueces').innerText();
       ok(nj === 5 && (tj.match(/te mira (bien|regular|mal)/g) || []).length === 5, 'PL4 el tribunal enseña cinco jueces con nombre y si te miran bien, regular o mal');
       ok(/te acusa de/.test(await pc.locator('#pt-pergamino').innerText()), 'PL4 el tribunal enseña los cargos');
-      await jpg(pc, '04-juicio-jueces');
+      { const g = await pc.evaluate(() => { const pg = document.querySelector('#pt-pergamino'), b = pg.querySelector('.pt-accion[data-id="testigo"]'), r = b && b.getBoundingClientRect(), rp = pg.getBoundingClientRect(), pa = document.querySelector('#pt-pasar').getBoundingClientRect();
+          return { hay: !!b, st: pg.scrollTop, dentro: !!b && r.top >= rp.top && r.bottom <= rp.bottom - 2 && r.bottom <= pa.top, b: r && Math.round(r.bottom), p: Math.round(Math.min(rp.bottom, pa.top)) }; });
+        ok(g.hay && g.st === 0 && g.dentro, 'PL4c el botón del testigo se ve entero sin desplazar, por encima de «Pasar» (' + JSON.stringify(g) + ')'); }
+      { const f = await pc.evaluate(() => [...document.querySelectorAll('.pt-jueces li, .pt-jueces li span, .pt-jueces li b')].map(e => parseFloat(getComputedStyle(e).fontSize)));
+        ok(f.length === 15 && Math.min(...f) >= 15, 'PL4c la letra de los jueces mide al menos 15 px (' + Math.min(...f) + ' px)'); }
+      await jpg(pc, '04-juicio-jueces'); await jpgc(pc, '01-juicio-testigo');
       // PL4b: un cargo con el mismo texto que otro se dice una vez con «×2»
       await pc.evaluate(() => { const P = POLITEIA_UI._estado(), s = P.secretos.find(x => x.id === P.juicio.cargos[0]); const c = JSON.parse(JSON.stringify(s)); c.id = s.id + '-b'; P.secretos.push(c); P.juicio.cargos.push(c.id); });
       await pc.click('.pt-medallon[data-lugar="tribunal"]'); await pc.waitForTimeout(200); if (!(await visible(pc, '#pt-pergamino'))) { await pc.click('.pt-medallon[data-lugar="tribunal"]'); await pc.waitForTimeout(300); }
@@ -207,14 +213,31 @@ try {
       ok(imgOk.every(Boolean), 'PL4 los dibujos de los hitos cargan');
       const y = await pd.evaluate(() => { const b = document.querySelector('.pt-hito'); return parseFloat(b.style.top); });
       await pd.evaluate(yy => { document.querySelector('#pt-scroll').scrollTop = Math.max(0, yy - 280); }, y); await pd.waitForTimeout(400);
-      await pd.locator('.pt-hito').first().click(); await pd.waitForTimeout(250);
-      ok((await pd.locator('#pt-cinta').innerText()).includes(hs[0].texto), 'PL4 tocar un hito dice su texto');
-      await jpg(pd, '07-ciudad-hito');
+      await pd.locator('.pt-hito').first().click(); await pd.waitForTimeout(450);
+      ok((await pd.locator('#pt-pergamino').innerText()).includes(hs[0].texto) && !(await visible(pd, '#pt-cinta')), 'PL4 tocar un hito dice su texto (PL4c: en el pergamino de abajo, no en una cinta arriba)');
+      { const g = await pd.evaluate(() => {
+          const pg = document.querySelector('#pt-pergamino'), top = pg.getBoundingClientRect().top, esc = document.querySelector('#pt-escena').getBoundingClientRect();
+          const libre = el => { const r = el.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2; if (y < esc.top || y > top) return null; const e = document.elementFromPoint(x, y); return !!e && el.contains(e); };
+          const h = document.querySelector('.pt-hito'), meds = [...document.querySelectorAll('.pt-medallon .pt-med-disco')].map(libre).filter(v => v !== null);
+          const lum = c => { const m = c.match(/[\d.]+/g).slice(0, 3).map(v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * m[0] + 0.7152 * m[1] + 0.0722 * m[2]; };
+          const cs = getComputedStyle(pg.querySelector('.pt-linea')), a = lum(cs.color), b = lum(getComputedStyle(pg).backgroundColor);
+          return { hito: libre(h), meds: meds.length, tapados: meds.filter(v => !v).length, contraste: +((Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)).toFixed(1) }; });
+        ok(g.hito === true && g.tapados === 0, 'PL4c la explicación del hito no tapa el hito ni los medallones a la vista (' + JSON.stringify(g) + ')');
+        ok(g.contraste >= 7, 'PL4c la explicación del hito tiene buen contraste (' + g.contraste + ':1)'); }
+      await jpg(pd, '07-ciudad-hito'); await jpgc(pd, '02-hito');
+      await pd.click('#pt-pergamino [data-x="cerrar"]'); await pd.waitForTimeout(150);
+      ok(!(await visible(pd, '#pt-pergamino')), 'PL4c la explicación del hito se cierra');
       // la vasija se abre con escenas en bandas y la vasija del año
       await pd.click('#pt-vasija'); await pd.waitForTimeout(250);
       const nb = await pd.locator('#pt-vas .pt-banda').count();
       ok(await visible(pd, '#pt-vas') && nb >= 1 && nb <= 8 && await pd.locator('#pt-vas .pt-vasija-img').count() === 1, 'PL4 la vasija se abre con su dibujo y escenas en bandas (' + nb + ')');
-      await jpg(pd, '05-vasija');
+      { const v = await pd.evaluate(() => { const r = document.querySelector('#pt-vas .pt-vasija-img'), cards = [...document.querySelectorAll('#pt-vas .pt-banda i')].map(i => i.innerText.replace(/^\d+\s*/, '').trim());
+          let tres = 0; for (let i = 2; i < cards.length; i++) if (cards[i] === cards[i - 1] && cards[i] === cards[i - 2]) tres++;
+          return { w: Math.round(r.getBoundingClientRect().width), pint: r.querySelectorAll('g[transform]').length, nums: r.querySelectorAll('text').length, cards: cards.length, tres, estN: document.querySelectorAll('#pt-vas .pt-est-n').length,
+            est: new Set([...document.querySelectorAll('#pt-vas .pt-est-n')].map(e => e.innerText)).size, conEst: cards.filter(c => /Primavera|Verano|Otoño|Invierno/.test(c)).length, txt: cards.join('|') }; });
+        ok(v.w >= 180 && v.pint === v.cards && v.nums === v.cards, 'PL4c la vasija es grande y lleva pintada una banda numerada por escena (' + v.w + ' px, ' + v.pint + ' de ' + v.cards + ')');
+        ok(v.tres === 0 && v.conEst === 0 && v.estN === v.est, 'PL4c los rótulos no repiten «Primavera · Ciudad»: estación una vez por grupo y rótulo de lo que pasó (' + v.txt + ')'); }
+      await jpg(pd, '05-vasija'); await jpgc(pd, '03-vasija');
       await pd.click('#pt-vas [data-x="cerrar-vasija"]'); await pd.waitForTimeout(100);
       ok(!(await visible(pd, '#pt-vas')), 'PL4 la vasija se cierra');
       // hasta el final: la vasija del año sale en el pergamino final, y el año se guarda
@@ -237,6 +260,16 @@ try {
       ok(await pd.locator('#pt-vas .pt-mini').count() === 1, 'PL4 la vasija enseña las de años pasados en fila pequeña');
       await pd.locator('#pt-vas .pt-mini').first().click(); await pd.waitForTimeout(150);
       ok(await pd.locator('#pt-vas .pt-banda').count() >= 1, 'PL4 se puede mirar una vasija pasada');
+      await pd.click('#pt-vas [data-x="cerrar-vasija"]'); await pd.waitForTimeout(100);
+      // PL4c: al acabar el segundo año, el final enseña la fila de años pasados (sin la del año que acaba) y se puede abrir
+      let n3 = 0; while (n3 < 300 && !(await visible(pd, '#pt-fin'))) { await pd.locator('#pt-pasar').click({ timeout: 4000 }).catch(() => {}); n3++; }
+      await pd.waitForTimeout(300);
+      { const f = await pd.evaluate(() => ({ minis: document.querySelectorAll('#pt-fin .pt-mini').length, t: (document.querySelector('#pt-fin .pt-mini') || {}).innerText || '', h: Math.round(((document.querySelector('#pt-fin .pt-mini') || { getBoundingClientRect: () => ({}) }).getBoundingClientRect().height) || 0), sub: /Vasijas de otros años/.test(document.querySelector('#pt-fin').innerText) }));
+        ok(f.minis === 1 && f.sub && /Año 1/.test(f.t) && f.h >= 44, 'PL4c el final del segundo año trae la fila de vasijas pasadas (' + JSON.stringify(f) + ')'); }
+      await pd.evaluate(() => { const m = document.querySelector('#pt-fin .pt-fila-vasijas'); if (m) m.scrollIntoView({ block: 'center' }); }); await pd.waitForTimeout(150);
+      await jpgc(pd, '04-fin-fila-vasijas');
+      await pd.locator('#pt-fin .pt-mini').first().click(); await pd.waitForTimeout(250);
+      ok(await visible(pd, '#pt-vas') && /La vasija del año 1/.test(await pd.locator('#pt-vas').innerText()) && await pd.locator('#pt-vas .pt-banda').count() >= 1, 'PL4c desde el final se abre la vasija de un año pasado');
     }
     await pd.close();
     // guardado v2: sin los campos nuevos, la pantalla lo carga y se juega
@@ -261,8 +294,11 @@ try {
     await pg.click('#menu [data-act="newpolis"]'); await pg.waitForTimeout(5000); await cierraModal(pg);
     const bt = pg.locator('#tabs3 [data-act="politeia"]');
     ok(await bt.count() === 1 && await bt.isVisible(), 'PL3b partida de polis: el botón «Politeia» está en la barra de abajo');
-    const geo = await pg.evaluate(() => { const bs = [...document.querySelectorAll('#tabs3 button')], b = document.querySelector('#tabs3 [data-act="politeia"]'); return { n: bs.length, w: innerWidth, ok: bs.every(x => { const r = x.getBoundingClientRect(), s = x.querySelector('span'); return r.left >= 0 && r.right <= innerWidth + 0.5 && s.scrollWidth <= s.clientWidth + 1 && s.getBoundingClientRect().right <= r.right + 0.5; }), txt: b.innerText.trim() }; });
-    ok(geo.n === 7 && geo.ok && /^politeia$/i.test(geo.txt), 'PL3b la barra tiene 7 botones y caben a 390 px sin cortar el texto (' + JSON.stringify(geo) + ')');
+    const geo = await pg.evaluate(() => { const bs = [...document.querySelectorAll('#tabs3 button')].filter(x => x.offsetParent), b = document.querySelector('#tabs3 [data-act="politeia"]'); return { n: bs.length, w: innerWidth, ok: bs.every(x => { const r = x.getBoundingClientRect(), s = x.querySelector('span'); return r.left >= 0 && r.right <= innerWidth + 0.5 && s.scrollWidth <= s.clientWidth + 1 && s.getBoundingClientRect().right <= r.right + 0.5; }), txt: b.innerText.trim() }; });
+    ok(geo.n === 6 && geo.ok && /^politeia$/i.test(geo.txt), 'PL3b la barra tiene sus botones (6, con Politeia y sin Senado: PL4c) y caben a 390 px sin cortar el texto (' + JSON.stringify(geo) + ')');
+    { const t = await pg.evaluate(() => ({ vis: [...document.querySelectorAll('#tabs3 button')].filter(b => b.offsetParent).map(b => b.innerText.trim()).join(' '), n: document.getElementById('tabs3').dataset.n }));
+      ok(!/Senado/i.test(t.vis) && t.n === '6', 'PL4c partida de polis: la barra no enseña «Senado» (su sala es la romana) (' + t.vis + ' · data-n ' + t.n + ')'); }
+    await jpgc(pg, '05-barra-asamblea', '#tabs3');
     await jpg(pg, '01-barra-politeia');
     await bt.click(); await pg.waitForTimeout(500);
     ok(await visible(pg, '#pt-raiz') && await visible(pg, '#pt-pasar'), 'PL3b el botón de la barra abre Politeia');
@@ -273,6 +309,7 @@ try {
     await pr.evaluate(() => { const b = document.createElement('button'); b.dataset.act = 'new'; document.body.appendChild(b); b.click(); b.remove(); }); await pr.waitForTimeout(5000); await cierraModal(pr);
     const rom = await pr.evaluate(() => ({ n: document.querySelectorAll('#tabs3 button').length, p: document.querySelectorAll('#tabs3 [data-act="politeia"]').length, d: document.getElementById('tabs3').dataset.n, polis: Game.polis() }));
     ok(rom.polis === null && rom.p === 0 && rom.n === 6 && rom.d === '6', 'PL3b partida romana: no hay botón «Politeia» ni hueco (' + rom.n + ' botones)');
+    ok(await pr.evaluate(() => { const b = document.querySelector('#tabs3 [data-v="senado"]'); return !!b && !!b.offsetParent && /^senado$/i.test(b.innerText.trim()); }), 'PL4c partida romana: la barra sigue con «Senado»');
     await pr.close();
   }
 

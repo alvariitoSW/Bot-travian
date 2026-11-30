@@ -158,8 +158,16 @@
   function alejaCamara() { const sc = UI.q('#pt-scroll'), mu = UI.q('#pt-mundo'); mu.classList.remove('cerca'); sc.classList.remove('zoom'); }
 
   // ---------- Pergamino ----------
-  function abrirLugar(id) { UI.lugar = id; UI.paso = null; UI.msg = UI.msg && UI.msgLugar === id ? UI.msg : ''; enfoca(id, true); pintaPergamino(); pintaMedallones(); }
-  function cerrarLugar() { if (UI.P.duelo) { UI.msg = ''; } UI.lugar = null; UI.paso = null; alejaCamara(); pintaPergamino(); pintaMedallones(); }
+  function abrirLugar(id) { UI.lugar = id; UI.paso = null; UI.hito = null; UI.msg = UI.msg && UI.msgLugar === id ? UI.msg : ''; enfoca(id, true); pintaPergamino(); pintaMedallones(); }
+  function cerrarLugar() { if (UI.P.duelo) { UI.msg = ''; } UI.lugar = null; UI.paso = null; UI.hito = null; alejaCamara(); pintaPergamino(); pintaMedallones(); }
+  // PL4c: tocar un hito abre su explicación en el pergamino de abajo (opaco, letra oscura) y sube la ciudad para que el hito
+  // y los medallones de alrededor queden a la vista; antes salía en una cinta arriba que tapaba «Consejo».
+  function abrirHito(id) {
+    const h = (UI.hitos || []).find(x => x.id === id), pos = HITO_POS[id]; if (!h || !pos) return;
+    UI.lugar = null; UI.paso = null; UI.hito = id; alejaCamara();
+    const sc = UI.q('#pt-scroll'), hc = sc.clientHeight || 600; sc.scrollTop = Math.max(0, pos[1] - hc * 0.22);
+    pintaPergamino(); pintaMedallones();
+  }
   function cabecera(titulo, extra) { return '<div class="pt-perg-cab"><b class="pt-perg-titulo">' + esc(titulo) + '</b>' + (extra || '') + '<button type="button" class="pt-cerrar" data-x="cerrar">Cerrar</button></div>'; }
   const AYUDA = { hablar: 'elige un asunto', favor: 'elige una casa y un asunto', pagar: 'elige un asunto', banquete: 'elige una casa', rumor: 'elige una casa', espiar: 'elige una casa', convencer: 'elige una casa', ostracismo: 'elige una casa', orador: 'elige a quién sube', preguntar: 'elige qué preguntar', contraatacar: 'elige un secreto', huesped: 'elige de qué polis viene', boda: 'elige una casa' };
   function botonAccion(a, pend) {
@@ -183,7 +191,7 @@
     const P = UI.P, J = P.juicio; if (!J) return '';
     const cargos = cuenta(J.cargos.map(i => { const s = P.secretos.find(x => x.id === i); return '«' + (s ? s.t : '…') + '»'; })).join(', ');
     return '<p class="pt-linea">' + esc(Mayus(casaTxt(P, J.acusador))) + ' te acusa de ' + esc(cargos) + '.</p>'
-      + '<b class="pt-sub">Los cinco jueces</b><ul class="pt-jueces">' + J.jueces.map(j => '<li class="' + (j.inc > 0 ? 'amigo' : j.inc < 0 ? 'hostil' : '') + '">' + esc(j.nombre) + '<small>' + (j.inc > 0 ? ' te mira bien' : j.inc < 0 ? ' te mira mal' : ' te mira regular') + '</small></li>').join('') + '</ul>'
+      + '<b class="pt-sub">Los cinco jueces</b><ul class="pt-jueces">' + J.jueces.map(j => '<li class="' + (j.inc > 0 ? 'amigo' : j.inc < 0 ? 'hostil' : '') + '"><b>' + esc(j.nombre) + '</b><span>' + (j.inc > 0 ? 'te mira bien' : j.inc < 0 ? 'te mira mal' : 'te mira regular') + '</span></li>').join('') + '</ul>'
       + (P.huesped ? '<p class="pt-linea"><small>Tu huésped de ' + esc(DAT().VECINAS[P.huesped.polis].nombre) + (P.testigo ? ' ya habló por ti.' : ' puede hablar por ti como testigo.') + '</small></p>' : '');
   }
   function htmlSantuario() {
@@ -196,33 +204,83 @@
     return t.length ? '<p class="pt-linea"><small>' + esc(t.join(' ')) + '</small></p>' : '';
   }
   // La vasija: el año contado en bandas, una por escena. «v» puede ser un año guardado.
-  const ROTULO = { voto: 'Votación', juicio: 'Juicio', veredicto: 'Sentencia', fin: 'Final', tuya: 'Tu casa', rival: 'Rival', ciudad: 'Ciudad' };
+  // PL4c: las escenas se pintan EN la vasija (figura negra sobre barro, una banda por escena con su número y su figura);
+  // debajo, el texto agrupado por estación, con un rótulo que dice qué pasó («Agenda», «Rumor», «Votación»…). Arte de relleno.
+  const ROTULO = { voto: 'Votación', juicio: 'Acusación', veredicto: 'Sentencia', fin: 'Final', tuya: 'Tu casa', rival: 'Rival', ciudad: 'La ciudad' };
+  const ROT_TXT = [[/^Atenas, año/, 'Empieza el año'], [/ presenta «/, 'Agenda'], [/agita la calle/, 'Discordia'], [/^Debate de/, 'Debate'], [/oráculo/i, 'Oráculo'],
+    [/huésped/i, 'Huésped'], [/boda/i, 'Boda'], [/testigo/i, 'Testigo'], [/banquete/i, 'Banquete'], [/rumor/i, 'Rumor'], [/espía|espías/i, 'Espías'], [/ofrenda/i, 'Ofrenda'],
+    [/ostracismo|óstraco/i, 'Ostracismo'], [/Nadie te acusa/, 'Sin juicio']];
+  const rotulo = x => { if (/^(voto|veredicto|fin|juicio)$/.test(x.tipo)) return ROTULO[x.tipo]; for (const r of ROT_TXT) if (r[0].test(x.texto)) return r[1]; return ROTULO[x.tipo] || ''; };
+  // Figuras de cada banda, en una caja de 60x22 (trazos negros)
+  const persona = (x, y, s, br) => '<circle cx="' + x + '" cy="' + (y + 3 * s) + '" r="' + 2.6 * s + '"/><path d="M' + (x - 3 * s) + ' ' + (y + 6 * s) + 'h' + 6 * s + 'l' + 2 * s + ' ' + 12 * s + 'h-' + 10 * s + 'z"/>' + (br ? '<path d="M' + x + ' ' + (y + 8 * s) + 'l' + br * 7 * s + ' -' + 5 * s + '" stroke="#2b1c0a" stroke-width="' + 1.8 * s + '" stroke-linecap="round"/>' : '');
+  const FIGURA = {
+    ciudad: persona(16, 2, 1) + persona(30, 2, 1) + persona(44, 2, 1),
+    tuya: persona(14, 2, 1, 1) + persona(36, 3, .9) + persona(48, 3, .9),
+    rival: persona(18, 2, 1, 1) + persona(42, 2, 1, -1) + '<path d="M26 6l8 8M34 6l-8 8" stroke="#2b1c0a" stroke-width="1.6"/>',
+    voto: '<path d="M22 6h16l-2 14H24z"/><path d="M20 6h20" stroke="#2b1c0a" stroke-width="2"/><circle cx="12" cy="18" r="2.2"/><circle cx="17" cy="16" r="2.2"/><circle cx="44" cy="18" r="2.2"/><circle cx="49" cy="17" r="2.2"/>',
+    juicio: persona(14, 2, 1, 1) + persona(46, 2, 1) + '<path d="M22 9h14" stroke="#2b1c0a" stroke-width="1.8" stroke-dasharray="3 2"/>',
+    veredicto: '<path d="M30 2v18M20 20h20M14 6h32" stroke="#2b1c0a" stroke-width="2" fill="none"/><path d="M14 6l-5 9h10zM46 6l-5 9h10z"/>',
+    fin: '<path d="M30 20c-10 0-16-7-16-16M30 20c10 0 16-7 16-16" stroke="#2b1c0a" stroke-width="2" fill="none"/><path d="M15 8l-4-2M17 13l-5 0M45 8l4-2M43 13l5 0"/><circle cx="30" cy="9" r="3"/>'
+  };
+  let vasN = 0;
+  function svgVasija(E) {
+    const id = 'ptv' + (++vasN), top = 64, bot = 244, n = Math.max(1, E.length), hb = (bot - top) / n;
+    const cuerpo = 'M70 46c-12 18-44 34-44 92 0 62 32 100 74 100s74-38 74-100c0-58-32-74-44-92z';
+    let b = '';
+    E.forEach((x, k) => {
+      const y = top + k * hb, sc = Math.min(1.25, (hb - 4) / 22), w = 60 * sc;
+      b += '<rect x="0" y="' + y.toFixed(1) + '" width="200" height="' + hb.toFixed(1) + '" fill="' + (k % 2 ? '#e2834a' : '#d9703a') + '"/>'
+        + '<path d="M0 ' + y.toFixed(1) + 'h200" stroke="#2b1c0a" stroke-width="2.4"/>'
+        + '<g fill="#2b1c0a" transform="translate(' + (106 - w / 2).toFixed(1) + ' ' + (y + (hb - 22 * sc) / 2).toFixed(1) + ') scale(' + sc.toFixed(3) + ')">' + (FIGURA[x.tipo] || FIGURA.ciudad) + '</g>'
+        + '<circle cx="58" cy="' + (y + hb / 2).toFixed(1) + '" r="' + Math.min(8, hb / 2 - 1.5).toFixed(1) + '" fill="#2b1c0a"/><text x="58" y="' + (y + hb / 2 + 3.6).toFixed(1) + '" text-anchor="middle" font-size="' + Math.min(11, hb * 0.5).toFixed(1) + '" font-weight="bold" fill="#f0dfb8">' + (k + 1) + '</text>';
+    });
+    return '<svg class="pt-vasija-img" viewBox="0 0 200 270" width="200" height="270" role="img" aria-label="Vasija con ' + E.length + ' escenas del año">'
+      + '<defs><clipPath id="' + id + '"><path d="' + cuerpo + '"/></clipPath></defs><ellipse cx="100" cy="258" rx="62" ry="8" fill="#000" opacity=".25"/>'
+      + '<path d="M78 238h44l8 16H70z" fill="#7a3a1a" stroke="#2b1c0a" stroke-width="3" stroke-linejoin="round"/><path d="M74 20h52l-4 26H78z" fill="#c4572b" stroke="#2b1c0a" stroke-width="3" stroke-linejoin="round"/>'
+      + '<path d="' + cuerpo + '" fill="#2b1c0a"/><g clip-path="url(#' + id + ')">' + b + '<path d="M0 ' + bot + 'h200" stroke="#2b1c0a" stroke-width="2.4"/><rect x="0" y="' + bot + '" width="200" height="30" fill="#2b1c0a"/><rect x="0" y="40" width="200" height="' + (top - 40) + '" fill="#2b1c0a"/><path d="M20 55h160" stroke="#d9703a" stroke-width="2.4" stroke-dasharray="7 5"/></g>'
+      + '<path d="' + cuerpo + '" fill="none" stroke="#2b1c0a" stroke-width="3" stroke-linejoin="round"/>'
+      + '<path d="M70 46q-24 6-32 28M130 46q24 6 32 28" fill="none" stroke="#2b1c0a" stroke-width="5" stroke-linecap="round"/><path d="M74 30q-28 0-28 20 0 14 18 16M126 30q28 0 28 20 0 14-18 16" fill="none" stroke="#2b1c0a" stroke-width="6" stroke-linecap="round"/></svg>';
+  }
   // «sinRepetir»: en el final, las bandas de votación, sentencia y final ya están escritas arriba y no se repiten.
   function htmlVasija(titulo, v, sinRepetir) {
     let E = v ? v.escenas : REG().escenas(UI.P); const H = v ? (v.hitos || []) : REG().hitos(UI.P);
     if (sinRepetir) { const r = E.filter(x => !/^(voto|veredicto|fin)$/.test(x.tipo)); if (r.length) E = r; }
-    return '<div class="pt-vasija-caja"><img class="pt-vasija-img" src="' + RUTA + 'vasija.svg" alt="" width="96" height="120"><b class="pt-perg-titulo">' + esc(titulo) + '</b></div>'
-      + '<div class="pt-bandas">' + E.map(x => '<div class="pt-banda ' + esc(x.tipo) + '"><i>' + esc(ESTACION_NOMBRE[Math.min(x.estacion, 3)]) + ' · ' + esc(ROTULO[x.tipo] || '') + '</i><p>' + esc(x.texto) + '</p></div>').join('') + '</div>'
+    let txt = '', est = -1;
+    E.forEach((x, k) => { const e = Math.min(x.estacion, 3);
+      if (e !== est) { txt += (est >= 0 ? '</div>' : '') + '<div class="pt-est"><b class="pt-est-n">' + ESTACION_NOMBRE[e] + '</b>'; est = e; }
+      txt += '<div class="pt-banda ' + esc(x.tipo) + '"><i><span class="pt-banda-n">' + (k + 1) + '</span>' + esc(rotulo(x)) + '</i><p>' + esc(x.texto) + '</p></div>'; });
+    if (est >= 0) txt += '</div>';
+    return '<b class="pt-perg-titulo pt-vasija-tit">' + esc(titulo) + '</b><div class="pt-vasija-caja">' + svgVasija(E) + '</div>'
+      + '<div class="pt-bandas">' + txt + '</div>'
       + (H.length ? '<p class="pt-linea"><small>Dejó en la ciudad: ' + esc(H.map(h => h.cinta).join(', ')) + '.</small></p>' : '');
   }
-  function htmlVasijasPasadas() {
-    const l = leeVasijas(); if (!l.length) return '';
-    return '<b class="pt-sub">Vasijas de otros años</b><div class="pt-fila-vasijas">' + l.map((v, i) => '<button type="button" class="pt-mini' + (UI.vasPas === i ? ' sel' : '') + '" data-pas="' + i + '" aria-label="Vasija ' + (v.n || i + 1) + '"><img src="' + RUTA + 'vasija.svg" alt="" width="30" height="38"><span>' + (v.n || i + 1) + '</span></button>').join('') + '</div>';
+  // Fila pequeña de vasijas pasadas. «menos» quita las últimas (en el final, la del año que acaba de guardarse).
+  function htmlVasijasPasadas(menos) {
+    const l = leeVasijas(), k = l.length - (menos || 0); if (k <= 0) return '';
+    return '<b class="pt-sub">Vasijas de otros años</b><div class="pt-fila-vasijas">' + l.slice(0, k).map((v, i) => '<button type="button" class="pt-mini' + (UI.vasPas === i ? ' sel' : '') + '" data-pas="' + i + '" aria-label="Vasija del año ' + (v.n || i + 1) + '"><img src="' + RUTA + 'vasija.svg" alt="" width="30" height="38"><span>Año ' + (v.n || i + 1) + '</span></button>').join('') + '</div>';
   }
   function pintaVasija() {
     const el = UI.q('#pt-vas'); if (!UI.vasOn) { el.hidden = true; return; }
     const pas = UI.vasPas != null ? leeVasijas()[UI.vasPas] : null;
     el.innerHTML = '<div class="pt-fin-caja"><div class="pt-perg-cab">' + '<b class="pt-perg-titulo">La vasija</b><button type="button" class="pt-cerrar" data-x="cerrar-vasija">Cerrar</button></div>'
-      + htmlVasija(pas ? 'Un año pasado (' + (pas.n || '') + ')' : 'La vasija de este año', pas) + htmlVasijasPasadas() + '</div>';
+      + htmlVasija(pas ? 'La vasija del año ' + (pas.n || UI.vasPas + 1) : 'La vasija de este año', pas) + htmlVasijasPasadas() + '</div>';
     el.hidden = false; el.scrollTop = 0;
   }
   function pintaPergamino() {
     const P = UI.P, pg = UI.q('#pt-pergamino');
     if (P.fin) { pg.hidden = true; return; }
+    if (UI.hito && !UI.lugar) {
+      const ht = (UI.hitos || []).find(x => x.id === UI.hito);
+      if (ht) { pg.hidden = false; pg.className = 'hito'; pg.setAttribute('data-lugar', 'hito-' + ht.id);
+        pg.innerHTML = cabecera(ht.cinta) + '<div class="pt-perg-vineta"><img src="' + RUTA + 'hito-' + ht.id + '.svg" alt="" width="64" height="64"><p class="pt-linea">' + esc(ht.texto) + '</p></div>'
+          + (ht.viejo ? '<p class="pt-linea"><small>Se aprobó en un año pasado y sigue en la ciudad.</small></p>' : '');
+        pg.scrollTop = 0; return; }
+      UI.hito = null;
+    }
     const id = UI.lugar; if (!id) { pg.hidden = true; pg.className = ''; return; }
     const l = LUGARES.find(x => x.id === id), lista = UI.acc[id] || [];
-    const duelo = !!P.duelo && id === 'asamblea';
-    pg.hidden = false; pg.className = duelo ? 'alto' : ''; pg.setAttribute('data-lugar', id);
+    const duelo = !!P.duelo && id === 'asamblea', juicio = id === 'tribunal' && !!P.juicio && !UI.paso;   // PL4c: el juicio, alto y sin viñeta
+    pg.hidden = false; pg.className = duelo || juicio ? 'alto' : ''; pg.setAttribute('data-lugar', id);
     let h = '';
     if (UI.paso) {
       const a = UI.paso;
@@ -231,7 +289,7 @@
         + '<button type="button" class="pt-atras" data-x="atras">Elegir otra cosa</button>';
     } else {
       if (duelo) h += htmlDuelo(); else {
-        h += cabecera(l.n) + '<div class="pt-perg-vineta"><img src="' + RUTA + 'vineta-' + id + '.svg" alt="" width="200" height="120"><p class="pt-linea">' + esc(l.que) + '</p></div>';
+        h += cabecera(l.n) + (juicio ? '' : '<div class="pt-perg-vineta"><img src="' + RUTA + 'vineta-' + id + '.svg" alt="" width="200" height="120"><p class="pt-linea">' + esc(l.que) + '</p></div>');
         if (id === 'tribunal') h += htmlJuicio();
         if (id === 'santuario') h += htmlSantuario();
         if (id === 'puerto') h += htmlPuerto();
@@ -255,7 +313,7 @@
     // PL4b: primero lo votado y el tribunal; luego la vasija, que hace de crónica (ya no hay lista aparte).
     if (P.votos.length) h += '<b class="pt-sub">Lo votado</b><ul class="pt-log">' + P.votos.map(x => { const a = asuntoDe(P, x.asunto); return '<li>«' + esc(a ? a.nombre : x.asunto) + '»: ' + (x.resultado === 'si' ? 'se aprueba' : 'se rechaza') + ' (' + x.piedras.si + ' a ' + x.piedras.no + ' piedras).</li>'; }).join('') + '</ul>';
     h += '<b class="pt-sub">El tribunal</b><p class="pt-linea">' + esc(v ? (VEREDICTO[v.tipo] || '') + (v.de ? ' (' + v.culpables + ' de ' + v.de + ' jueces te hallan culpable)' : '') : 'No llegaste al invierno: no hubo juicio.') + '</p>';
-    h += '<b class="pt-sub">La vasija del año</b>' + htmlVasija('El año en una vasija', null, true)
+    h += '<b class="pt-sub">La vasija del año</b>' + htmlVasija('El año en una vasija', null, true) + htmlVasijasPasadas(1)
       + '<div class="pt-fin-botones"><button type="button" id="pt-otro" class="pt-accion">Otro año</button><button type="button" id="pt-fin-salir" class="pt-cerrar">Salir</button></div></div>';
     el.innerHTML = h; el.hidden = false; el.scrollTop = 0;
     UI.q('#pt-pergamino').hidden = true; alejaCamara();
@@ -306,8 +364,8 @@
     if (t.id === 'pt-pasar') return pasa();
     if (t.id === 'pt-vasija') { UI.vasOn = true; UI.vasPas = null; return pintaVasija(); }
     if (t.getAttribute('data-x') === 'cerrar-vasija') { UI.vasOn = false; return pintaVasija(); }
-    if (t.hasAttribute('data-pas')) { UI.vasPas = +t.getAttribute('data-pas'); return pintaVasija(); }
-    if (t.classList.contains('pt-hito')) { const h = (UI.hitos || []).find(x => x.id === t.getAttribute('data-hito')); if (h) cinta(h.cinta + ': ' + h.texto, 7000); return; }
+    if (t.hasAttribute('data-pas')) { UI.vasOn = true; UI.vasPas = +t.getAttribute('data-pas'); return pintaVasija(); }   // PL4c: también desde el final del año
+    if (t.classList.contains('pt-hito')) { const id = t.getAttribute('data-hito'); return UI.hito === id ? cerrarLugar() : abrirHito(id); }
     if (t.id === 'pt-otro') return nuevoAnio();
     if (t.classList.contains('pt-medallon')) { const id = t.getAttribute('data-lugar'); return UI.lugar === id ? cerrarLugar() : abrirLugar(id); }
     if (t.getAttribute('data-x') === 'cerrar') return cerrarLugar();

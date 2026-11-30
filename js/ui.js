@@ -1039,7 +1039,9 @@ function barraPolis() {
   const b = $('tabs3'); if (!b) return; const hay = !!(G.polis() && window.POLITEIA_UI), esta = !!b.querySelector('[data-act="politeia"]');
   if (hay && !esta) b.insertAdjacentHTML('beforeend', '<button data-act="politeia" data-v="politeia" title="Politeia" aria-label="Politeia"><i><img src="assets/politeia/icono-politeia.svg" alt=""></i><span>Politeia</span></button>');
   else if (!hay && esta) b.querySelector('[data-act="politeia"]').remove();
-  b.dataset.n = hay ? '7' : '6';
+  // PL4c (usuario «1B»): en la partida de polis no sale «Senado»: su sala es la romana (cónsules, tribuno, Pirro) y la política griega es Politeia
+  const sen = b.querySelector('[data-v="senado"]'); if (sen) sen.style.display = G.polis() ? 'none' : '';
+  b.dataset.n = String(b.querySelectorAll('button:not([style*="none"])').length);
 }
 function buildTabs() {
   const ICO_SAB = svgIco('<path d="M6 4h11a2 2 0 0 1 0 4H6M6 4a2 2 0 0 0 0 4v12h11a2 2 0 0 0 0-4H8M9 11h6M9 14h4"/>');

@@ -248,7 +248,7 @@
   // Remate de la estación: discordia, rentas y paso a la siguiente (en otoño, tras el último duelo y sus piedras).
   function acaba(P, e) {
     P.cerrando = true;
-    if (!P.fin && P.rivales.some(r => P.casas[r].caracter === 'ambicioso')) { nota(P, 'ciudad', 'Un ambicioso agita la ciudad.'); subeDisc(P, 1); }
+    if (!P.fin && P.rivales.some(r => P.casas[r].caracter === 'ambicioso')) { const r = P.rivales.find(x => P.casas[x].caracter === 'ambicioso'); nota(P, 'ciudad', 'La casa del ' + P.casas[r].nombre + ', ambiciosa, agita la calle: sube la discordia.'); subeDisc(P, 1); }   // PL4c: decir quién y qué pasa
     if (!P.fin) {
       for (const i of Object.keys(P.casas)) P.casas[i].plata += 10;
       if (e === 3) terminar(P, 'sigue', 'El año acaba. Sigues en Atenas con tu casa en pie.');
