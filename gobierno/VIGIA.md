@@ -156,3 +156,5 @@ La sesión fija 3 (`session_01QiKC36sd3X3Rq3yApUZxjB`) se cierra por exceso de c
 **Gobierno al día:** `lista.json` pasó a 19 líneas (nuevas **L18** física y **L19** soldados y personajes, órgano nuevo **Arte**); la bitácora tiene todas las decisiones del 23 y 24/11; propuestas antiguas limpiadas (quedan P185 aprobada→TH1, P183 y P158). Si el cuadro avisa de «tareas sin colocar», colócalas en `lista.json`.
 
 **URGENTE al cerrar la sesión 3 (24/11, 11:25 UTC):** en `main` (v157, `7ee1e0ff`) falta `js/agricultura.js` en `FILES` de `sw.js` y `js/gfx/campos.js` lo importa: **sin red, la ciudad no carga**. La sesión de ciudad se lo pidió a CDe3. Prioridad: subir a `main` un arreglo (solo `sw.js`, caché v158) en cuanto exista. Idea: que `jueces.mjs` compruebe que cada `js/` importado está en `FILES`.
+
+**Contexto (usuario, 30/11)**: ninguna conversación pasa del 45–50 % de contexto. Cada sesión que el vigía abre lleva esta norma en su encargo; al acercarse deja un parte de relevo y se cierra. El vigía también: al acercarse, escribe su relevo y pasa el testigo a un vigía nuevo.
