@@ -18,6 +18,9 @@ el muro empuja, se comba y huye por detrás; los muertos se quedan en el suelo. 
 - **D4** (30/11): «(A) Solo con los movimientos que ya hay […]. Techo realista: un 7 de 10 visto de cerca» (sin Meshy).
 - **D5** (30/11): «1 B»: no se sube nada al juego hasta terminar el rediseño (página de prueba aparte).
 - **D6** (30/11): «5B»: no se relajan las varas (juez de aspecto ≥ 8,5 y examen por quien no construyó).
+- **D7** (30/11, tras ver la vuelta 1): «Tienes que mejorar aún más la parte visual, se ve aún como muñecos, hay que mejorar los movimientos y hacerlos más reales, no tanto de muñecos, aún esto que veo le doy un 0,5. Hay que mejorar todo mucho más, que intervenga fable o alguien pero se ve muy mal».
+- **D8** (30/11): movimientos nuevos → «Solo captura libre» (captura de movimiento real con licencia libre, sin Meshy). Sustituye a D4 en lo de «solo los movimientos que ya hay».
+- **D9** (30/11): «Fable diseña y construye» la animación y el aspecto de esta pieza. Presupuesto: «Sin tope, medido».
 
 ## Criterios de aceptación
 - **CA1** (de D1, D4): cosas 1–6 de la ficha (soldado fino de cerca, manos en el arma, pies sin patinar, nada atraviesa, duelo rojo/verde con peso, caídos) · Se comprueba: capturas `OB-P1-*` y examen (`juez-aspecto OB-P1`).
@@ -26,6 +29,7 @@ el muro empuja, se comba y huye por detrás; los muertos se quedan en el suelo. 
 - **CA4** (de D3): reusa `js/gfx/soldado.js`, `js/combate.js`, el campo de BT1; núcleo nuevo en `js/batalla/` que corre en Node · Se comprueba: `node test/ob-p1-muro.test.mjs` y revisor.
 - **CA5** (de D4): cosa 4 con prueba automática de cruces con techo que solo baja · Se comprueba: `node test/ob-p1-atraviesa.test.mjs`.
 - **CA6** (de D5): cosas 9–11 en una página aparte, publicada como Artifact para el móvil · Se comprueba: enlace y capturas 844×390 y 390×844.
+- **CA8** (de D7, D8, D9): movimientos de cerca sacados de captura libre (andar con escudo, lanzada, parada, recibir golpe, caer), con licencia y crédito; el usuario deja de verlos «de muñecos» · Se comprueba: `node gobierno/arte.mjs`, examen y nota del usuario.
 - **CA7** (de D6): juez de aspecto ≥ 8,5 cerrado por un examen de otra sesión · Se comprueba: `node gobierno/juez-aspecto.mjs OB-P1` y `partes/2026-11-30-OB-P1-examen.md`.
 
 ## Fuera de esta tarea
@@ -47,13 +51,14 @@ Ninguna (todo cerrado en OB1 §3).
 ## Tareas
 | Tarea | Qué se ve al acabar | Cumple | Tamaño |
 |---|---|---|---|
-| OB-P1 | Página de prueba del muro de hoplitas, en el móvil | CA1, CA2, CA3, CA4, CA5, CA6, CA7 (D1, D2, D3, D4, D5, D6) | grande |
+| OB-P1 | Página de prueba del muro de hoplitas, en el móvil | CA1, CA2, CA3, CA4, CA5, CA6, CA7, CA8 (D1, D2, D3, D4, D5, D6, D7, D8, D9) | grande |
 
 ## Convergencia
-**Tope: 60 M** · aviso al vigía a los 10, 20 y 30 M; parar antes de pasar 60 M; freno si el duelo da < 7 en dos vueltas.
+**Sin tope, medido** (D9; antes 60 M) · avisos al vigía cada 10 M.
 | Vuelta | M gastados | CA cumplidos | Qué falta |
 |---|---|---|---|
-| 1 | 0,3 | 0/7 | todo |
+| 1 | 5,7 | 0/7 | encuadre, rojo/verde, choque, lanzas, manto |
+| 2 | 8,9 | pruebas BIEN; nota propia 7 | usuario: 0,5, «muñecos» → movimientos de captura libre con Fable (D7–D9) |
 
 ## Referencias
 `gobierno/estudios/OB1-objetivo-final-batallas.md`, `gobierno/aspecto/OB-P1.md`, `gobierno/estudios/REF-batallas-referencias.md`, `gobierno/estudios/BT1-maqueta5-batalla.html`.

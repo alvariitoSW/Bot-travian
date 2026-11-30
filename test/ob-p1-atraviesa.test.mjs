@@ -30,6 +30,7 @@ try {
       const R = await pg.evaluate(async v => { window.__muro.vista(v); await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))); const R = await window.__muro.choques(); return { hombres: R.hombres, astas: R.astas, cuenta: R.cuenta, ej: R.choques.slice(0, 3) }; }, v);
       console.log(`${m} · ${v}: ${R.hombres} hombres pintados, ${R.astas} lanzas; choques ${JSON.stringify(R.cuenta)}`);
       for (const e of R.ej) console.log('     p. ej.', JSON.stringify(e));
+      if (!(R.hombres > 0 && R.astas > 0)) { mal++; console.log(`MAL ${m} · ${v}: no se mide nada (${R.hombres} hombres, ${R.astas} lanzas)`); }
       for (const [k, n] of Object.entries(R.cuenta)) medido[m + ' · ' + k] = (medido[m + ' · ' + k] || 0) + n;
     }
     await pg.close();

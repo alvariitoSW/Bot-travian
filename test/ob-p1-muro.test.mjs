@@ -31,14 +31,17 @@ t('1. el bloque que empuja (8 filas contra 4) gana suelo de verdad: sus hombres 
   assert.ok(B.bloque('b').terreno < -1.5, 'b no ha perdido suelo');
 });
 
-t('2. la línea se comba por donde es débil (menos hombres y cansados en un ala)', () => {
-  const B = dos(8, 8); B.tu.auto = true; B.orden('a', { avance: 1 }); B.orden('b', { avance: 0.6 }); choca(B);
-  /* el ala izquierda de b (sus columnas 5–7, frente a las columnas 0–2 de a) se queda con 2 hombres por columna y agotada */
-  B.forzar.vacia('b', [5, 6, 7], 2); B.forzar.cansa('b', [5, 6, 7], 0.9);
-  const z0 = frenteZ(B, 'a', [0, 1, 2]), z1 = frenteZ(B, 'a', [5, 6, 7]); corre(B, 15);
-  const debil = z0 - frenteZ(B, 'a', [0, 1, 2]), fuerte = z1 - frenteZ(B, 'a', [5, 6, 7]);
-  console.log(`   a avanza ${debil.toFixed(2)} m frente al ala débil y ${fuerte.toFixed(2)} m frente a la fuerte`);
-  assert.ok(debil - fuerte > 0.8, `comba ${debil - fuerte}`);
+t('2. la línea se comba por donde es débil (menos hombres y cansados en un ala), con varias semillas', () => {
+  const L = [];
+  for (const sem of [7, 8, 9, 10, 11]) {
+    const B = dos(8, 8, sem); B.tu.auto = true; B.orden('a', { avance: 1 }); B.orden('b', { avance: 0.6 }); choca(B);
+    /* el ala izquierda de b (sus columnas 5–7, frente a las columnas 0–2 de a) se queda con 2 hombres por columna y agotada */
+    B.forzar.vacia('b', [5, 6, 7], 2); B.forzar.cansa('b', [5, 6, 7], 0.9);
+    const z0 = frenteZ(B, 'a', [0, 1, 2]), z1 = frenteZ(B, 'a', [5, 6, 7]); corre(B, 15);
+    L.push((z0 - frenteZ(B, 'a', [0, 1, 2])) - (z1 - frenteZ(B, 'a', [5, 6, 7])));
+  }
+  console.log(`   a avanza más frente al ala débil que frente a la fuerte: ${L.map(x => x.toFixed(2)).join(', ')} m (semillas 7–11)`);
+  assert.ok(Math.min(...L) > 0.25 && media(L) > 1, `comba ${L}`);   /* en todas se comba; de media, más de 1 m */
 });
 
 t('3. al romperse, la huida empieza por las filas de atrás', () => {
@@ -51,15 +54,16 @@ t('3. al romperse, la huida empieza por las filas de atrás', () => {
   assert.ok(media(prim) >= 5.5 && media(ult) <= 1.5, 'no empieza por detrás');
 });
 
-t('4. los muertos se quedan donde cayeron (y caen hacia donde les empujan)', () => {
-  const B = dos(8, 8, 3); B.tu.auto = true; B.orden('a', { avance: 1 }); B.orden('b', { avance: 1 }); choca(B);
-  const caidos = []; let k = 0; while (caidos.length < 3 && k++ < 30 * 400) { for (const x of B.paso(DT)) if (x.tipo === 'cae') caidos.push(B.porId(x.id)); }
+t('4. los muertos se quedan donde cayeron y caen en el sentido del empuje', () => {
+  const B = dos(8, 5, 3); B.tu.auto = true; B.forzar.moral('b', -5); B.orden('a', { avance: 1 }); B.orden('b', { avance: 1 }); choca(B); corre(B, 4);   /* b no se rompe: aguanta empujado */
+  const caidos = []; let k = 0; while (caidos.filter(h => h.bando === 'b').length < 3 && k++ < 30 * 400) { for (const x of B.paso(DT)) if (x.tipo === 'cae') caidos.push(B.porId(x.id)); }
   assert.ok(caidos.length >= 3, 'no cae nadie');
   const antes = caidos.map(h => [h.x, h.z, h.muerto.dx, h.muerto.dz]); corre(B, 30);
   caidos.forEach((h, i) => { assert.deepStrictEqual([h.x, h.z, h.muerto.dx, h.muerto.dz], antes[i], h.id + ' se ha movido'); assert.ok(!h.vivo); });
-  /* cae hacia atrás de su frente o de lado, nunca hacia el que le mató de frente */
-  for (const h of caidos) { const F = [Math.sin(h.muerto.yaw), -Math.cos(h.muerto.yaw)]; assert.ok(h.muerto.dx * F[0] + h.muerto.dz * F[1] < 0.5, h.id + ' cae hacia el rival'); }
-  console.log(`   ${caidos.length} caídos, quietos 30 s`);
+  /* a empuja a b: los de b caen hacia la espalda de b (hacia donde les empujan), nunca hacia a */
+  const deB = caidos.filter(h => h.bando === 'b'), atras = deB.map(h => { const F = [Math.sin(h.muerto.yaw), -Math.cos(h.muerto.yaw)]; return -(h.muerto.dx * F[0] + h.muerto.dz * F[1]); });
+  console.log(`   ${caidos.length} caídos, quietos 30 s; los de b caen hacia su espalda: ${atras.map(x => x.toFixed(2)).join(', ')}`);
+  assert.ok(atras.every(x => x > 0.3), 'alguno cae hacia el que empuja');
 });
 
 t('5. el herido recula un paso', () => {

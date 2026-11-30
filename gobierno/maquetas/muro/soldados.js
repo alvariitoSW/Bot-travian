@@ -25,16 +25,16 @@ function giraDe(c, u, v) { u = uno(u); v = uno(v); const e = cruz(u, v), s = lar
 /* las posturas (en el modelo: +X la izquierda del hombre, +Z delante, metros). Medidas a ojo sobre las capturas: licencia de vista */
 export const POSE = {
   /* primera fila: lanza en alto por encima del hombro, la punta al rival (algo hacia dentro, por encima de su escudo); aspis al frente */
-  guardia: { manoD: [-0.24, 1.5, -0.02], dirD: uno([0.12, -0.16, 1]), poloD: [-0.9, 0.1, -0.4], manoI: [0.17, 1.16, 0.3], normI: uno([-0.12, 0.04, 1]), poloI: [0.9, -0.4, -0.1] },
+  guardia: { manoD: [-0.24, 1.5, -0.14], dirD: uno([0.12, -0.16, 1]), poloD: [-0.9, 0.1, -0.4], manoI: [0.17, 1.16, 0.3], normI: uno([-0.12, 0.04, 1]), poloI: [0.9, -0.4, -0.1] },
   /* armar (rojo): la mano bien atrás y arriba, la lanza a nivel; el escudo se abre hacia fuera */
   arma: { manoD: [-0.3, 1.8, -0.44], dirD: uno([0.12, 0.02, 1]), poloD: [-0.9, 0.3, -0.5], manoI: [0.33, 1.06, 0.2], normI: uno([0.55, 0, 1]), poloI: [0.9, -0.3, -0.3] },
   /* la lanzada: brazo estirado, punta al pecho del rival; el escudo vuelve */
-  golpe: { manoD: [-0.13, 1.44, 0.5], dirD: uno([0.08, -0.2, 1]), poloD: [-0.9, -0.2, 0.1], manoI: [0.2, 1.12, 0.32], normI: uno([-0.05, 0.04, 1]), poloI: [0.9, -0.4, -0.1] },
+  golpe: { manoD: [-0.14, 1.44, 0.3], dirD: uno([0.08, -0.2, 1]), poloD: [-0.9, -0.2, 0.1], manoI: [0.2, 1.12, 0.32], normI: uno([-0.05, 0.04, 1]), poloI: [0.9, -0.4, -0.1] },
   /* abierto (verde): le han parado; el escudo caído a un lado, la lanza alzada, descubierto */
   abierto: { manoD: [-0.3, 1.38, -0.12], dirD: uno([0.1, 0.32, 1]), poloD: [-0.9, -0.1, -0.4], manoI: [0.42, 0.86, 0.02], normI: uno([0.95, -0.35, 0.25]), poloI: [0.9, -0.6, 0.2] },
-  escudo: { manoD: [-0.24, 1.5, -0.02], dirD: uno([0.12, -0.16, 1]), poloD: [-0.9, 0.1, -0.4], manoI: [0.1, 1.36, 0.38], normI: uno([-0.1, 0.16, 1]), poloI: [0.9, -0.2, -0.2] },
+  escudo: { manoD: [-0.24, 1.5, -0.14], dirD: uno([0.12, -0.16, 1]), poloD: [-0.9, 0.1, -0.4], manoI: [0.1, 1.36, 0.38], normI: uno([-0.1, 0.16, 1]), poloI: [0.9, -0.2, -0.2] },
   /* segunda fila: la lanza por encima del hombro, a nivel, entre su compañero de delante y el de al lado */
-  segunda: { manoD: [-0.25, 1.62, 0.0], dirD: uno([-0.17, 0.02, 1]), poloD: [-0.9, 0.1, -0.4], manoI: [0.17, 1.12, 0.26], normI: uno([-0.12, 0.04, 1]), poloI: [0.9, -0.4, -0.1] },
+  segunda: { manoD: [-0.27, 1.58, 0.12], dirD: uno([-0.12, 0.52, 1]), poloD: [-0.9, 0.1, -0.4], manoI: [0.17, 1.12, 0.26], normI: uno([-0.12, 0.04, 1]), poloI: [0.9, -0.4, -0.1] },
   /* filas de atrás: la lanza alta, inclinada hacia delante */
   alta: { manoD: [-0.24, 1.18, 0.12], dirD: uno([0.02, 1, 0.55]), poloD: [-0.8, -0.5, -0.2], manoI: [0.2, 1.02, 0.26], normI: uno([-0.1, 0, 1]), poloI: [0.9, -0.5, -0.1] }
 };

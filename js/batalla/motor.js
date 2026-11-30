@@ -13,6 +13,7 @@
      const B = crearBatalla({ semilla, bloques: [{ id, bando, tropa, frente, filas, x, z, yaw }], tu: { bloque, col, fila } })
      B.paso(dt) → eventos [{ tipo: 'arma'|'golpe'|'cae'|'herido'|'relevo'|'rompe'|'huye'|'tu', ... }]
      B.orden(id, { avance: −1..1, giro: −1..1 })   B.habilidad(id) (falange: 14 s, luego recarga)
+     B.recarga(id): en falange, lo que le queda (1 → 0); recargando, NEGATIVO (−1 recién acabada → 0 lista); 0 si está lista
      B.tu.golpear()   B.tu.escudo(si)   B.tu.hombre()   B.tu.auto (true: su hombre lucha solo, como los demás)
      B.hombres, B.bloques, B.t, B.huella() (para ver que la misma semilla da lo mismo)
    Cifras: licencia de juego (MURO, abajo). */
@@ -22,9 +23,9 @@ import { DUELO, armar, escudo as alzar, impacto, espera, planDefensa } from './d
 
 export const MURO = {
   lado: 0.95, ladoFalange: 0.84, fondo: 1.15,   /* m entre hombres de una fila y entre filas (Polibio 18.29: 3 pies con escudos cerrados) */
-  dMismo: 0.72, dRival: 1.15, dCaido: 0.42,       /* nadie se mete en nadie: pies a pies con los suyos, con un rival, con un caído */
+  dMismo: 0.72, dRival: 1.3, dCaido: 0.5,       /* nadie se mete en nadie: pies a pies con los suyos, con un rival, con un caído */
   contacto: 1.5,                                /* m entre las primeras filas cuando se traban (a distancia de lanza) */
-  vAndar: 1.1, vFalange: 0.7, vEmpuje: 0.34, vCorre: 3.4, vHombre: 1.5,
+  vAndar: 1.1, vFalange: 0.7, vEmpuje: 0.5, vCorre: 3.4, vHombre: 1.5,
   muelle: 0.35,                                 /* lo que une una columna a sus vecinas (más bajo: la línea se comba más) */
   rompe: 0.2, vacila: 0.4, cadaFila: 0.5,       /* moral con la que se rompe y con la que la última fila vacila; s entre fila y fila al huir */
   falange: { dura: 14, recarga: 9, empuje: 1.3, defensa: 12 },
@@ -103,7 +104,7 @@ export function crearBatalla({ semilla = 1, bloques = [], tu = null } = {}) {
       if (o && d < MURO.contacto + 0.2 && !o.bloque.roto) { const oc = o.bloque.cols[o.col]; col.trabada = { b: o.bloque, c: o.col, d };
         if (col.tChoque == null) { col.tChoque = B.t; col.cargaba = b.orden.avance > 0.5; }
         if (b.xC == null) { b.xC = b.x; b.zC = b.z; } if (o.bloque.xC == null) { o.bloque.xC = o.bloque.x; o.bloque.zC = o.bloque.z; }
-        const net = fuerza(b, col) - fuerza(o.bloque, oc), v = MURO.vEmpuje * Math.tanh(net * 1.2);
+        const net = fuerza(b, col) - fuerza(o.bloque, oc), v = MURO.vEmpuje * Math.tanh(net * 0.55);
         col.empuje += v; col.nEmp++; oc.empuje -= v; oc.nEmp++; }
     }); }
     for (const b of BL) {
@@ -170,10 +171,11 @@ export function crearBatalla({ semilla = 1, bloques = [], tu = null } = {}) {
       if (!h.vivo || h.fuera) continue;
       cerca(h.x, h.z, 2.2, o => {
         if (!o.vivo) {   /* el caído: su cuerpo, de los pies a la cabeza, estorba: los vivos lo rodean, no lo pisan */
-          if (h.huye) return; const m = o.muerto, ex = m.x + m.dx * 1.25, ez = m.z + m.dz * 1.25, vx = ex - m.x, vz = ez - m.z, L2 = vx * vx + vz * vz;
-          let s = ((h.x - m.x) * vx + (h.z - m.z) * vz) / L2; s = Math.max(0, Math.min(1, s)); const px = m.x + vx * s, pz = m.z + vz * s;
+          if (h.huye) return; const m = o.muerto, x0 = m.x - m.dx * 0.4, z0 = m.z - m.dz * 0.4, vx = m.dx * 1.7, vz = m.dz * 1.7, L2 = vx * vx + vz * vz;   /* de los pies (que quedan algo antes del sitio donde cayó) a la cabeza */
+          let s = ((h.x - x0) * vx + (h.z - z0) * vz) / L2; s = Math.max(0, Math.min(1, s)); const px = x0 + vx * s, pz = z0 + vz * s;
           let dx = h.x - px, dz = h.z - pz, d = Math.hypot(dx, dz); if (d >= MURO.dCaido) return; if (d < 1e-4) { dx = -vz; dz = vx; d = Math.hypot(dx, dz); }
-          const p = MURO.dCaido - d; h.x += dx / d * p; h.z += dz / d * p; return;
+          const p = MURO.dCaido - d, F = fr(h.bloque.yaw), atras = (dx * F[0] + dz * F[1]) / d;   /* se queda detrás del cuerpo (hacia su espalda), sin echarse encima del de al lado */
+          if (atras < -0.4 && h.vx * F[0] + h.vz * F[1] < 0.5) { h.x -= F[0] * p * 1.2; h.z -= F[1] * p * 1.2; } else { h.x += dx / d * p; h.z += dz / d * p; } return;
         }
       });
     }
@@ -220,7 +222,8 @@ export function crearBatalla({ semilla = 1, bloques = [], tu = null } = {}) {
     if (!armar(h, rival, B.t, tu)) return false;
     ev({ tipo: 'arma', de: h.id, a: rival.id });
     const yoMando = rival === B.tu.h && !B.tu.auto;
-    if (!yoMando) { const a = planDefensa(rival, h, rnd); rival.plan = a == null ? null : { alza: a, baja: h.d.fin + DUELO.golpe + DUELO.bajaEscudo }; }
+    /* la IA del que recibe: baja el escudo (otro atacante pudo dejárselo alzado) y, si lee el golpe, lo volverá a alzar a su hora */
+    if (!yoMando) { alzar(rival, B.t, false); const a = planDefensa(rival, h, rnd); rival.plan = a == null ? null : { alza: a, baja: h.d.fin + DUELO.golpe + DUELO.bajaEscudo }; }
     return true;
   }
   function resuelve(h) {
@@ -253,8 +256,11 @@ export function crearBatalla({ semilla = 1, bloques = [], tu = null } = {}) {
   }
 
   /* ---------- el jugador: un hombre de la primera fila; si cae, pasa al siguiente ---------- */
-  B.tu = { h: null, auto: false, bloque: null, golpear() { const h = B.tu.h; if (!h || !h.vivo || h.huye) return false; const r = h.rival || rivalDe(h); if (!r) return false; return intenta(h, r, true); },
+  let auto = false;
+  B.tu = { h: null, bloque: null, golpear() { const h = B.tu.h; if (!h || !h.vivo || h.huye) return false; const r = h.rival || rivalDe(h); if (!r) return false; return intenta(h, r, true); },
     escudo(si) { const h = B.tu.h; if (h && h.vivo) alzar(h, B.t, !!si); }, hombre() { return B.tu.h; } };
+  /* auto: su hombre lucha solo (vista de arriba). Al volver a mandarlo tú, sin plan de la IA y con el escudo bajo */
+  Object.defineProperty(B.tu, 'auto', { get: () => auto, set: v => { v = !!v; if (auto && !v && B.tu.h) { B.tu.h.plan = null; alzar(B.tu.h, B.t, false); } auto = v; } });
   function relevaJugador(h) {
     const b = h.bloque, col = b.cols[h.col]; let n = col.ids.find(x => x !== h && x.vivo && !x.huye) || null;
     if (!n) { let dm = 1e9; for (const o of H) if (o.bloque === b && o.vivo && !o.huye && o !== h) { const d = Math.hypot(o.x - h.x, o.z - h.z) + o.fila * 2; if (d < dm) { dm = d; n = o; } } }
@@ -275,7 +281,7 @@ export function crearBatalla({ semilla = 1, bloques = [], tu = null } = {}) {
   /* para las pruebas y para forzar momentos en la página: cansar o vaciar columnas, forzar la moral, matar a un hombre */
   B.forzar = {
     cansa(id, cols, k) { const b = bloque(id); for (const c of cols) for (const h of b.cols[c].ids) h.cansancio = k; },
-    vacia(id, cols, deja) { const b = bloque(id); for (const c of cols) { const col = b.cols[c]; while (col.ids.length > deja) { const h = col.ids[col.ids.length - 1]; h.vivo = false; h.fuera = true; h.muerto = { t: B.t, x: h.x, z: h.z, dx: 0, dz: 1, yaw: h.yaw }; b.muertos++; col.ids.pop(); } } },
+    vacia(id, cols, deja) { const b = bloque(id); for (const c of cols) { const col = b.cols[c]; while (col.ids.length > deja) { const h = col.ids[col.ids.length - 1]; h.vivo = false; h.fuera = true; h.muerto = { t: B.t, x: h.x, z: h.z, dx: 0, dz: 1, yaw: h.yaw }; b.muertos++; col.ids.pop(); if (B.tu.h === h) relevaJugador(h); } } },
     moral(id, m, causa) { const b = bloque(id); b.forzada = m; b.causaForzada = causa || null; },
     mata(h, atk) { matar(h, atk || { x: h.x, z: h.z + 1, id: '?' }); }
   };

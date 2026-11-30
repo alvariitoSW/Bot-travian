@@ -106,6 +106,8 @@
   "gobierno/maquetas/falange/campo.js",
   "gobierno/maquetas/falange/esqueleto.js",
   "gobierno/maquetas/falange/soldados.js",
+  "gobierno/maquetas/muro/LICENSE.txt",
+  "gobierno/maquetas/muro/capa.js",
   "gobierno/maquetas/muro/escena.js",
   "gobierno/maquetas/muro/index.html",
   "gobierno/maquetas/muro/polvo.js",

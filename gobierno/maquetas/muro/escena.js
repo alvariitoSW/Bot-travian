@@ -88,7 +88,7 @@ function momento(m) {
   } else if (m === 'caidos') {
     nueva({ za: C, zb: -C, semilla: 5 }); B.orden('b', { avance: 0.6 }); B.orden('a', { avance: 0.6 }); B.tu.auto = true; correr(1);
     const yo = B.tu.hombre(), mata = (b, cols) => { for (const c of cols) { const h = B.bloque(b).cols[c].ids[0]; if (h && h !== yo) { const r = B.rivalDe(h) || { x: h.x, z: h.z + (b === 'a' ? -1 : 1), id: '?' }; B.forzar.mata(h, r); } } };
-    mata('b', [0, 1, 3, 4]); correr(0.4); mata('a', [5]); B.orden('a', { avance: 1 }); B.orden('b', { avance: 0 }); B.forzar.cansa('b', [1, 2, 3, 4, 5, 6], 0.8); correr(0.6); mata('b', [2, 6]); correr(2); B.orden('b', { avance: -0.7 }); B.orden('a', { avance: 0 }); correr(3.5); B.orden('b', { avance: 0 }); correr(0.6); B.tu.auto = false;
+    mata('b', [0, 1, 3, 4]); correr(0.4); mata('a', [5]); B.orden('a', { avance: 0 }); B.orden('b', { avance: 0 }); B.forzar.cansa('b', [1, 2, 3, 4, 5, 6], 0.8); correr(0.6); mata('b', [2, 6]); correr(2); B.orden('b', { avance: -0.7 }); B.orden('a', { avance: 0 }); correr(3.5); B.orden('b', { avance: 0 }); correr(0.6); B.tu.auto = false;
   } else if (m === 'cede') {
     nueva({ za: C + 0.5, zb: -C - 0.5, semilla: 9 }); B.orden('a', { avance: 1 }); B.orden('b', { avance: 0.7 }); B.tu.auto = true; correr(1.5);
     B.forzar.vacia('b', [5, 6, 7], 3); B.forzar.cansa('b', [5, 6, 7], 0.9); correr(13); B.tu.auto = false; vista = vista || 'arriba';
@@ -176,7 +176,7 @@ function banda() {
   const p = B.recarga('a'), bf = $('bFalange'); bf.classList.toggle('on', a.postura === 'falange'); $('bFalange2').classList.toggle('on', a.postura === 'falange');
   $('espF').style.setProperty('--p', (p < 0 ? Math.round(-p * 100) : 0) + '%');
 }
-function ponVista(v) { vista = v; $('bVista').textContent = v === 'arriba' ? 'Oficial' : 'Arriba'; $('of').hidden = v === 'arriba'; $('ordenes').hidden = v !== 'arriba'; B.tu.auto = v === 'arriba'; camLista = false; }
+function ponVista(v) { vista = v; document.body.classList.toggle('arriba', v === 'arriba'); $('bVista').textContent = v === 'arriba' ? 'Oficial' : 'Arriba'; $('of').hidden = v === 'arriba'; $('ordenes').hidden = v !== 'arriba'; B.tu.auto = v === 'arriba'; camLista = false; }
 
 /* ---------- los dedos ---------- */
 const pal = $('palanca'), pomo = $('pomo'); let palId = null; const D = { gx: 0, gy: 0 };

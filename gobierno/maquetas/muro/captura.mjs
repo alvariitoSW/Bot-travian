@@ -40,7 +40,7 @@ if (ARCHIVOS) {
   /* el banco de sonido se baja tras el primer toque (js/gfx/sonido.js BANCO): no sale en la red de la captura, se añade aquí */
   const { readFileSync: lee } = await import('node:fs'); const fuente = lee(RAIZ + 'js/gfx/sonido.js', 'utf8'), m = fuente.match(/const BANCO = (\{[^}]*\})/);
   if (m) for (const [g, n] of Object.entries(Function('return ' + m[1])())) for (let i = 1; i <= n; i++) cargados.add('assets/sonido/' + g + i + '.mp3');
-  cargados.add('assets/sonido/LICENSE.txt'); cargados.add('assets/soldados/LICENSE.txt'); cargados.add('assets/static/LICENSE.txt'); cargados.add('gobierno/maquetas/testudo-luz-campo/LICENSE.txt');
+  cargados.add('assets/sonido/LICENSE.txt'); cargados.add('gobierno/maquetas/muro/LICENSE.txt'); cargados.add('assets/soldados/LICENSE.txt'); cargados.add('assets/static/LICENSE.txt'); cargados.add('gobierno/maquetas/testudo-luz-campo/LICENSE.txt');
   const lista = [...cargados].filter(f => f && !f.endsWith('/')).concat(['gobierno/maquetas/muro/index.html']).filter((v, i, a) => a.indexOf(v) === i).sort();
   writeFileSync(RAIZ + 'gobierno/maquetas/muro/archivos.json', JSON.stringify({ _ayuda: 'OB-P1: todo lo que carga gobierno/maquetas/muro/ (rutas desde la raíz del repositorio). Lo escribe captura.mjs --archivos.', pagina: 'gobierno/maquetas/muro/index.html', archivos: lista }, null, 1) + '\n');
   console.log('archivos.json:', lista.length, 'archivos');
