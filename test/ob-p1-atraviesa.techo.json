@@ -1,7 +1,6 @@
 {
- "caidos · caido-vivo": 6,
- "cede · asta-companero": 6,
- "cede · asta-rival": 4,
- "huida · asta-companero": 8,
- "huida · asta-rival": 9
+ "caidos · caido-vivo": 4,
+ "cede · asta-rival": 2,
+ "huida · asta-companero": 3,
+ "huida · asta-rival": 4
 }

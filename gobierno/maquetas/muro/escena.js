@@ -59,10 +59,10 @@ const sombras = (() => {
 /* la raya del primer choque: tierra pisada y oscura donde se encontraron los dos muros. No es un rótulo: es el suelo. Quien la deja atrás, gana;
    quien se queda detrás de ella, cede; y la comba se lee contra ella */
 const raya = (() => { const c = document.createElement('canvas'); c.width = 256; c.height = 32; const g = c.getContext('2d'), gr = g.createLinearGradient(0, 0, 0, 32);
-  gr.addColorStop(0, 'rgba(40,26,14,0)'); gr.addColorStop(0.5, 'rgba(40,26,14,.85)'); gr.addColorStop(1, 'rgba(40,26,14,0)'); g.fillStyle = gr; g.fillRect(0, 0, 256, 32);
+  gr.addColorStop(0, 'rgba(40,26,14,0)'); gr.addColorStop(0.5, 'rgba(34,22,12,.95)'); gr.addColorStop(1, 'rgba(40,26,14,0)'); g.fillStyle = gr; g.fillRect(0, 0, 256, 32);
   for (let i = 0; i < 240; i++) { g.fillStyle = 'rgba(' + (60 + Math.random() * 60 | 0) + ',' + (40 + Math.random() * 40 | 0) + ',20,' + (0.25 * Math.random()) + ')'; g.fillRect(Math.random() * 256, 6 + Math.random() * 20, 2 + Math.random() * 5, 1 + Math.random() * 2); }
   const lado = g.createLinearGradient(0, 0, 256, 0); lado.addColorStop(0, 'rgba(0,0,0,1)'); lado.addColorStop(0.08, 'rgba(0,0,0,0)'); lado.addColorStop(0.92, 'rgba(0,0,0,0)'); lado.addColorStop(1, 'rgba(0,0,0,1)'); g.globalCompositeOperation = 'destination-out'; g.fillStyle = lado; g.fillRect(0, 0, 256, 32);
-  const m = new THREE.Mesh(new THREE.PlaneGeometry(11, 1.5).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3 }));
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(12, 2.4).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3 }));
   m.renderOrder = 0; m.visible = false; escena.add(m); return m; })();
 /* el aro del rival que tienes delante: rojo mientras arma el golpe, verde mientras está abierto. En el suelo, no encima de nadie */
 const aro = new THREE.Mesh(new THREE.RingGeometry(0.5, 0.62, 40).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xe0533c, transparent: true, opacity: 0.85, depthWrite: false, fog: false }));
@@ -277,7 +277,7 @@ window.__muro.choques = async (o = {}) => {
     const d = quienEs(c.de), r = quienEs(c.en), h = d && B.hombres.find(x => x.vivo && !x.fuera && x.bando === d.bando && x.fila === d.fila && x.col === d.col), lz = h && HO.lanzaDe(h); if (!lz || !r) return true;
     /* la lanza como se pinta: su largo MEDIDO y cuál es la punta. El corte más lejano del extremo Q está a c.dePunta de Q: se mira con cuál de
        los dos extremos como Q cae junto al rival, y con ese se cuenta lo hondo que entra desde la punta de verdad */
-    const u = [0, 1, 2].map(k => (lz.punta[k] - lz.regaton[k]) / lz.L), xA = [0, 2].map(k => lz.regaton[k] + u[k] * (lz.L - c.dePunta)), xB = [0, 2].map(k => lz.punta[k] - u[k] * (lz.L - c.dePunta));
+    const u = [0, 1, 2].map(k => (lz.punta[k] - lz.regaton[k]) / lz.L), xA = [0, 2].map(k => lz.regaton[k] + u[k] * c.dePunta), xB = [0, 2].map(k => lz.punta[k] - u[k] * c.dePunta);
     const dA = Math.hypot(xA[0] - r.x, xA[1] - r.z), dB = Math.hypot(xB[0] - r.x, xB[1] - r.z), hondo = dA <= dB ? lz.L - c.dePunta + c.cuanto : c.dePunta;
     return hondo > 0.45; });
   for (const c of HO.cabezaEscudo(B.hombres)) R.choques.push({ tipo: 'cabeza-escudo', de: c.id + ' fila ' + c.fila + ' ' + c.clip, en: 'su aspis', cuanto: c.cuanto });
@@ -285,6 +285,7 @@ window.__muro.choques = async (o = {}) => {
 };
 window.__muro.estado = () => ({ t: B.t, vista, pausa, tu: B.tu.hombre() && B.tu.hombre().id, bloques: B.bloques.map(b => ({ id: b.id, moral: +b.moral.toFixed(2), causa: b.causa, roto: b.roto, muertos: b.muertos, terreno: +b.terreno.toFixed(2) })), llamadas: renderer.info.render.calls, triangulos: renderer.info.render.triangles });
 window.__muro.vista = v => ponVista(v);
+Object.defineProperty(window.__muro, 'HO', { get: () => HO });
 window.__muro.cuadro = dt => { avanza(dt); return B ? B.t : 0; };
 window.__muro.pausa = p => { pausa = !!p; };
 requestAnimationFrame(bucle);
