@@ -2,67 +2,67 @@
  "pausas": {
   "huella": "3ee446f1579141a6",
   "ok": true,
-  "fecha": "2026-11-28T17:22:11.645Z"
+  "fecha": "2026-11-30T15:12:18.985Z"
  },
  "encargos": {
   "huella": "77abf92e9c629ef4",
   "ok": true,
-  "fecha": "2026-11-28T17:22:16.005Z"
+  "fecha": "2026-11-30T15:12:31.818Z"
  },
  "movil": {
   "huella": "27045249bbf6311c",
   "ok": true,
-  "fecha": "2026-11-28T17:22:22.023Z"
+  "fecha": "2026-11-30T15:12:54.278Z"
  },
  "ciudad": {
   "huella": "8c7e62b20ef77439",
   "ok": true,
-  "fecha": "2026-11-28T17:20:29.140Z"
+  "fecha": "2026-11-30T15:10:16.930Z"
  },
  "senado": {
   "huella": "b19ee4b6b5f9f5e5",
   "ok": true,
-  "fecha": "2026-11-28T17:22:26.523Z"
+  "fecha": "2026-11-30T15:13:27.126Z"
  },
  "campo": {
   "huella": "ac7a70b1482b3a19",
   "ok": true,
-  "fecha": "2026-11-28T17:22:27.479Z"
+  "fecha": "2026-11-30T15:13:51.402Z"
  },
  "guerra": {
   "huella": "d3b8cd3867dbfd6b",
   "ok": true,
-  "fecha": "2026-11-28T17:22:26.776Z"
+  "fecha": "2026-11-30T15:13:53.531Z"
  },
  "simulador": {
   "huella": "12e8bbb9d78ca554",
   "ok": true,
-  "fecha": "2026-11-28T17:20:36.686Z"
+  "fecha": "2026-11-30T15:10:28.542Z"
  },
  "guerra-juego": {
   "huella": "17644f21bcefdaca",
   "ok": true,
-  "fecha": "2026-11-28T17:22:34.095Z"
+  "fecha": "2026-11-30T15:14:24.704Z"
  },
  "fichas": {
-  "huella": "6749cd767f7d02a3",
+  "huella": "476b406e31b006cc",
   "ok": true,
-  "fecha": "2026-11-28T17:37:42.483Z"
+  "fecha": "2026-11-30T15:14:25.755Z"
  },
  "mapa": {
-  "huella": "2c54d691c106b0dc",
+  "huella": "875c035bb369c2ac",
   "ok": true,
-  "fecha": "2026-11-28T17:37:42.820Z"
+  "fecha": "2026-11-30T15:14:26.616Z"
  },
  "saber": {
   "huella": "4f096390304bd943",
   "ok": true,
-  "fecha": "2026-11-28T17:22:47.005Z"
+  "fecha": "2026-11-30T15:15:21.420Z"
  },
  "sim": {
   "huella": "e637208d4a50d835",
   "ok": true,
-  "fecha": "2026-11-28T17:22:15.998Z"
+  "fecha": "2026-11-30T15:15:48.861Z"
  },
  "investigador": {
   "huella": "d36857ff0556723d",
@@ -72,12 +72,12 @@
  "diplomacia": {
   "huella": "80551963c3ea6a7e",
   "ok": true,
-  "fecha": "2026-11-28T17:22:40.312Z"
+  "fecha": "2026-11-30T15:15:41.030Z"
  },
  "sonido-ciudad": {
   "huella": "2d29ed5aa28319c1",
   "ok": true,
-  "fecha": "2026-11-28T17:22:40.377Z"
+  "fecha": "2026-11-30T15:15:41.631Z"
  },
  "ajustes": {
   "huella": "8dccbf67aba158ca",
@@ -85,14 +85,14 @@
   "fecha": "2026-11-25T16:12:12.650Z"
  },
  "guerra-jugada": {
-  "huella": "e316f7d2933c8ca5",
+  "huella": "476b406e31b006cc",
   "ok": true,
-  "fecha": "2026-11-28T14:42:06.160Z"
+  "fecha": "2026-11-30T15:40:06.392Z"
  },
  "navegador": {
-  "huella": "ac6b2f93bb573b52",
+  "huella": "7bdb11cc5e56d61a",
   "ok": true,
-  "fecha": "2026-11-28T14:44:03.684Z"
+  "fecha": "2026-11-30T15:42:04.196Z"
  },
  "area:test/guerra.test.mjs": {
   "huella": "87ae1c6c6ee021ba",
@@ -375,9 +375,9 @@
   "fecha": "2026-11-25T14:30:58.640Z"
  },
  "aspecto": {
-  "huella": "1232f7454215e1b0",
+  "huella": "8891fcb149c5fa2b",
   "ok": true,
-  "fecha": "2026-11-28T17:37:42.873Z"
+  "fecha": "2026-11-30T15:15:41.776Z"
  },
  "liga-mitad": {
   "huella": "78d7368d934d2cc4",
@@ -385,9 +385,9 @@
   "fecha": "2026-11-25T16:04:15.444Z"
  },
  "porcentajes": {
-  "huella": "aaaefbfa02663182",
+  "huella": "cb7d990141e0f666",
   "ok": true,
-  "fecha": "2026-11-28T17:37:42.430Z"
+  "fecha": "2026-11-30T15:34:56.013Z"
  },
  "area:test/comarca.test.mjs": {
   "huella": "a5a0180c1971455a",
@@ -395,9 +395,9 @@
   "fecha": "2026-11-25T21:39:02.459Z"
  },
  "polis": {
-  "huella": "256818531d642804",
+  "huella": "a9be3f4e3f4cefe3",
   "ok": true,
-  "fecha": "2026-11-28T14:37:17.878Z",
+  "fecha": "2026-11-30T15:35:57.709Z",
   "archivos": [
    "assets/edificios-griegos/curia.glb",
    "assets/edificios-griegos/templo.glb",
@@ -430,6 +430,7 @@
    "assets/personajes/artesano.glb",
    "assets/personajes/plebeya.glb",
    "assets/personajes/plebeyo.glb",
+   "assets/politeia/icono-politeia.svg",
    "assets/sonido/aclamacion1.mp3",
    "assets/sonido/caida1.mp3",
    "assets/sonido/caida2.mp3",
@@ -743,9 +744,9 @@
   ]
  },
  "politeia": {
-  "huella": "0aa155fecaa3c515",
+  "huella": "07775f0494806eec",
   "ok": true,
-  "fecha": "2026-11-28T17:37:41.978Z"
+  "fecha": "2026-11-30T15:10:29.054Z"
  },
  "area:test/politeia.test.mjs": {
   "huella": "0d0d4f74b2113c9f",
@@ -758,8 +759,8 @@
   "fecha": "2026-11-30T15:04:37.454Z"
  },
  "politeia-ui": {
-  "huella": "bd48bebaac57a8f2",
+  "huella": "0100c1fb1c8fb9db",
   "ok": true,
-  "fecha": "2026-11-28T17:39:08.079Z"
+  "fecha": "2026-11-30T15:28:54.598Z"
  }
 }
