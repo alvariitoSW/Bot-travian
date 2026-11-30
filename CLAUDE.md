@@ -14,6 +14,7 @@ Cómo se trabaja cada sesión: §7 (gobierno).
 - Referencias de lo que quiere: batallas y mapa «tipo Total War», ciudad y economía «tipo Travian/Ikariam».
   Se toman **ideas**, nunca su código ni su arte.
 - Decide él: reglas, arquitectura, quitar cosas, cambios de aspecto grandes. Lo pequeño y obvio, se hace.
+- **Toda pregunta sobre cómo queda algo va con lo que hay que valorar a la vista** (usuario, 30/11): capturas enviadas o un enlace que se abra en el móvil, en el mismo mensaje que la pregunta. Sin imagen o enlace, no se pregunta.
 
 ## 2. Arquitectura (no reabrir sin preguntar)
 - **Dos sistemas separados**: campaña/ciudad (`js/game.js`, `js/data.js`) y guerra (`js/battle.js`). La batalla recibe
