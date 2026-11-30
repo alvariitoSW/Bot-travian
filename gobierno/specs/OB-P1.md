@@ -61,6 +61,7 @@ Ninguna (todo cerrado en OB1 §3).
 | 2 | 8,9 | pruebas BIEN; nota propia 7 | usuario: 0,5, «muñecos» → movimientos de captura libre con Fable (D7–D9) |
 | 3 | 16,8 | captura CMU; nota propia 6 | cabeza en el escudo, velo pardo, mantos, aviso rojo/verde |
 | 4 | 20,5 | examen 7,0 (duelo 6,5) | caras «de plástico» iguales, muros que se funden, deuda de cruces, lectura desde arriba, luz de tarde → freno: decide el usuario |
+| 5 | 27,5 | nota propia 7,5 (duelo 7); falta examen | yelmo corintio de malla, comba desde arriba, sol de tarde (Gráficos), lanzas en caídos, más caídas |
 
 ## Referencias
 `gobierno/estudios/OB1-objetivo-final-batallas.md`, `gobierno/aspecto/OB-P1.md`, `gobierno/estudios/REF-batallas-referencias.md`, `gobierno/estudios/BT1-maqueta5-batalla.html`.
