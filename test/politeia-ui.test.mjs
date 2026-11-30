@@ -35,6 +35,8 @@ async function pagina() {
 }
 const foto = async (p, n) => { if (CAP) await p.screenshot({ path: path.join(DIR_CAP, n + '.png') }); };
 const visible = (p, s) => p.locator(s).first().isVisible().catch(() => false);
+// PL6: con un lugar abierto, su escena pintada tapa la ciudad; para ir a otro lugar se cierra primero (como hace quien juega)
+const abreLugar = async (pg, lugar) => { if (await visible(pg, '#pt-pergamino .pt-cerrar[data-x="cerrar"]')) { await pg.click('#pt-pergamino .pt-cerrar[data-x="cerrar"]'); await pg.waitForTimeout(150); } await pg.click('.pt-medallon[data-lugar="' + lugar + '"]'); };
 const estado = p => p.evaluate(() => { const P = POLITEIA_UI._estado(); return P ? { pasos: P.pasos, est: P.estacion, duelo: !!P.duelo, juicio: !!P.juicio, fin: !!P.fin, cron: P.cronica.length, plata: P.casas.tuya.plata, fama: P.casas.tuya.fama } : null; });
 try {
   // ---------- 1. Página mínima ----------
@@ -45,7 +47,7 @@ try {
   ok(await p.locator('.pt-medallon').count() === 7, 'hay 7 medallones');
   for (const id of ['consejo', 'casa', 'agora', 'asamblea', 'tribunal', 'santuario', 'puerto']) ok(await p.locator('.pt-medallon[data-lugar="' + id + '"]').count() === 1, 'medallón ' + id);
   const h = await p.evaluate(() => ({ sh: document.querySelector('#pt-scroll').scrollHeight, ch: document.querySelector('#pt-scroll').clientHeight, ho: document.documentElement.scrollWidth, w: innerWidth }));
-  ok(h.sh > h.ch * 1.5, 'la ciudad es más alta que la pantalla y se desliza (' + h.sh + ' > ' + h.ch + ')');
+  ok(h.sh <= h.ch + 1 && await p.evaluate(() => { const i = document.querySelector('#pt-fondo'); return i.complete && i.naturalWidth > 0 && /escena-ciudad\.webp$/.test(i.src); }), 'PL6 la ciudad es una vista pintada que cabe entera, sin deslizar (' + h.sh + ' <= ' + h.ch + ')');
   ok(h.ho <= h.w, 'sin desplazamiento horizontal');
   ok(await visible(p, '#pt-pasar'), '«Pasar» visible al abrir');
   await foto(p, '01-ciudad');
@@ -111,7 +113,7 @@ try {
   // Invierno: tribunal
   if (!e.fin) {
     if (e.juicio) ok(await p.locator('#pt-pergamino[data-lugar="tribunal"]').count() === 1 && await visible(p, '#pt-pergamino'), 'con juicio, el tribunal se abre solo');
-    else await p.click('.pt-medallon[data-lugar="tribunal"]').catch(() => {});
+    else await abreLugar(p, 'tribunal').catch(() => {});
     await p.waitForTimeout(500); await foto(p, '07-tribunal');
     if (await visible(p, '#pt-pergamino')) await p.click('#pt-pergamino .pt-cerrar[data-x="cerrar"]').catch(() => {});
   } else await foto(p, '07-tribunal');
@@ -157,7 +159,7 @@ try {
     await pa.close();
     // puerto: huésped con objetivo en frase llana, boda con objetivo, enviado
     const pb = await pagina(); await pb.goto(URL0 + '/__pt.html'); await abre(pb, await pb.evaluate(veranoJS));
-    await pb.click('.pt-medallon[data-lugar="puerto"]'); await pb.waitForTimeout(450);
+    await abreLugar(pb, 'puerto'); await pb.waitForTimeout(450);
     await jpg(pb, '03-puerto');
     await pb.click('#pt-pergamino .pt-accion[data-id="huesped"]'); await pb.waitForTimeout(100);
     const fr = await pb.locator('.pt-objetivo').allInnerTexts();
@@ -181,7 +183,7 @@ try {
       } return null; });
     ok(!!Pj, 'PL4 hay una partida con juicio y huésped para probar el tribunal');
     if (Pj) {
-      await abre(pc, Pj); await pc.click('.pt-medallon[data-lugar="tribunal"]'); await pc.waitForTimeout(450);
+      await abre(pc, Pj); await abreLugar(pc, 'tribunal'); await pc.waitForTimeout(450);
       const nj = await pc.locator('.pt-jueces li').count(), tj = await pc.locator('.pt-jueces').innerText();
       { const lj = await pc.evaluate(() => [...document.querySelectorAll('.pt-jueces li')].map(li => ({ a: li.getAttribute('aria-label') || '', img: li.querySelectorAll('svg.pt-juez-img').length, w: Math.round((li.querySelector('svg') || li).getBoundingClientRect().width), n: (li.querySelector('b') || {}).innerText || '', m: (li.querySelector('span') || {}).innerText || '' })));
         ok(nj === 5 && lj.every(j => /te mira (bien|regular|mal)$/.test(j.a) && j.img === 1 && j.w >= 52 && j.n.length > 2 && /^(bien|regular|mal)$/.test(j.m)) && tj.length > 20, 'PL4/PL5 el tribunal enseña cinco jueces dibujados, con nombre y si te miran bien, regular o mal (' + JSON.stringify(lj[0]) + ')'); }
@@ -194,7 +196,7 @@ try {
       await jpg(pc, '04-juicio-jueces'); await jpgc(pc, '01-juicio-testigo');
       // PL4b: un cargo con el mismo texto que otro se dice una vez con «×2»
       await pc.evaluate(() => { const P = POLITEIA_UI._estado(), s = P.secretos.find(x => x.id === P.juicio.cargos[0]); const c = JSON.parse(JSON.stringify(s)); c.id = s.id + '-b'; P.secretos.push(c); P.juicio.cargos.push(c.id); });
-      await pc.click('.pt-medallon[data-lugar="tribunal"]'); await pc.waitForTimeout(200); if (!(await visible(pc, '#pt-pergamino'))) { await pc.click('.pt-medallon[data-lugar="tribunal"]'); await pc.waitForTimeout(300); }
+      await abreLugar(pc, 'tribunal'); await pc.waitForTimeout(300);
       { const lin = await pc.locator('#pt-pergamino .pt-linea', { hasText: 'te acusa de' }).first().innerText(), m = lin.match(/«[^»]+»/g) || [];
         ok(/×[2-9]/.test(lin) && new Set(m).size === m.length, 'PL4b el juicio no repite un cargo: lo agrupa con «×n» (' + lin.slice(0, 90) + ')'); }
       const sum0 = Pj.juicio.jueces.reduce((a, j) => a + j.inc, 0);

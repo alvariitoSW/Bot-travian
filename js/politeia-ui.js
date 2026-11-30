@@ -7,19 +7,23 @@
 (function (root) {
   'use strict';
   const GUARDA = 'aqvila-politeia-v1', VASIJAS = 'aqvila-politeia-vasijas-v1', RUTA = 'assets/politeia/';
-  const MUNDO = { w: 390, h: 1500 };
+  const MUNDO = { w: 390, h: 693 };   // PL6: la ciudad es una vista pintada 9:16 que cabe entera, sin deslizar
   // Lugares: posición del medallón en la ciudad (px del dibujo), nombre y qué se hace allí
   const LUGARES = [
-    { id: 'santuario', n: 'Santuario', x: 195, y: 306, que: 'Ofrendas, oráculo y regalos.' },
-    { id: 'asamblea', n: 'Asamblea', x: 292, y: 540, que: 'El pueblo vota en la colina.' },
-    { id: 'consejo', n: 'Consejo', x: 96, y: 636, que: 'Aquí se elige qué se vota.' },
-    { id: 'tribunal', n: 'Tribunal', x: 296, y: 826, que: 'Aquí se rinden cuentas.' },
-    { id: 'agora', n: 'Ágora', x: 150, y: 952, que: 'Se murmura y se espía.' },
-    { id: 'casa', n: 'Tu casa', x: 290, y: 1160, que: 'Tu mesa gana amigos.' },
-    { id: 'puerto', n: 'Puerto', x: 130, y: 1240, que: 'Barcos, huéspedes y bodas.' }
+    { id: 'santuario', n: 'Santuario', x: 235, y: 196, que: 'Ofrendas, oráculo y regalos.' },
+    { id: 'asamblea', n: 'Asamblea', x: 322, y: 290, que: 'El pueblo vota en la colina.' },
+    { id: 'consejo', n: 'Consejo', x: 62, y: 388, que: 'Aquí se elige qué se vota.' },
+    { id: 'tribunal', n: 'Tribunal', x: 165, y: 296, que: 'Aquí se rinden cuentas.' },
+    { id: 'agora', n: 'Ágora', x: 178, y: 428, que: 'Se murmura y se espía.' },
+    { id: 'casa', n: 'Tu casa', x: 322, y: 452, que: 'Tu mesa gana amigos.' },
+    { id: 'puerto', n: 'Puerto', x: 292, y: 578, que: 'Barcos, huéspedes y bodas.' }
   ];
   // Dónde se dibuja cada hito en la ciudad (px del dibujo, centro)
-  const HITO_POS = { deudas: [64, 420], esclavitud: [330, 690], salamina: [58, 1236], aceite: [236, 1392], pozos: [212, 1058], censo: [62, 536], apelacion: [200, 880], entierros: [338, 1010] };
+  const HITO_POS = { deudas: [62, 262], esclavitud: [335, 372], salamina: [56, 640], aceite: [200, 650], pozos: [250, 520], censo: [70, 482], apelacion: [248, 362], entierros: [336, 540] };
+  // PL6: vida encima de cada escena pintada (posiciones en % de la imagen): humo, fuego que late, brillo del agua, aves y polvo en la luz
+  const VIDA = {
+    ciudad: [['agua', 0, 70, 100, 30], ['aves', 0, 10, 0], ['aves', 0, 22, 14], ['humo', 46, 52, .6], ['humo', 78, 60, .5]], consejo: [], asamblea: [], tribunal: [], agora: [], santuario: [], casa: [], puerto: []
+  };
   const ESTACION_INICIO = ['consejo', 'casa', 'asamblea', 'tribunal'];
   const ESTACION_NOMBRE = ['Primavera', 'Verano', 'Otoño', 'Invierno'];
   const ACTO = ['La agenda', 'Las intrigas', 'El debate', 'Las cuentas'];
@@ -101,22 +105,28 @@
 
   // ---------- Pantalla ----------
   function medallones() {
-    return LUGARES.map(l => '<button type="button" class="pt-medallon" data-lugar="' + l.id + '" style="left:' + (l.x / MUNDO.w * 100).toFixed(2) + '%;top:' + l.y + 'px" aria-label="' + l.n + '">'
+    return LUGARES.map(l => '<button type="button" class="pt-medallon" data-lugar="' + l.id + '" style="left:' + (l.x / MUNDO.w * 100).toFixed(2) + '%;top:' + (l.y / MUNDO.h * 100).toFixed(2) + '%" aria-label="' + l.n + '">'
       + '<span class="pt-med-disco">' + emblema(l.id) + '<i class="pt-med-n"></i></span><span class="pt-med-nombre">' + l.n + '</span></button>').join('');
   }
-  const figura = (cls, x, y, d, t, col) => '<span class="pt-fig ' + cls + '" style="left:' + x + 'px;top:' + y + 'px;--d:' + d + 'px;--t:' + t + 's"><svg viewBox="-10 -56 22 56" width="13" height="32" aria-hidden="true">' + ARTE().fig(0, { m: d < 0 ? -1 : 1, col: col, inc: '#cf6a34', sinBarba: col !== '#1b1210' }) + '</svg></span>';
-  const nube = (y, t, delay, w) => '<span class="pt-nube" style="top:' + y + 'px;--t:' + t + 's;animation-delay:' + delay + 's;width:' + w + 'px"><svg viewBox="0 0 80 24" width="100%" aria-hidden="true"><path d="M6 20q-6 0-5-6q1-5 8-4q3-8 14-6q8 1 9 6q10-3 14 4q10-4 14 4q8 0 8 6z" fill="#fbf1d8" opacity=".85"/></svg></span>';
-  const humo = (x, y, d) => '<span class="pt-humo" style="left:' + x + 'px;top:' + y + 'px;animation-delay:' + d + 's"></span>';
+  // PL6: capas de vida baratas (solo transform y opacity) encima de las escenas pintadas
+  function vida(id) {
+    return '<div class="pt-vida" aria-hidden="true">' + (VIDA[id] || []).map(v => {
+      const t = v[0], st = 'left:' + v[1] + '%;top:' + v[2] + '%;';
+      if (t === 'humo') return [0, 1, 2].map(k => '<i class="pt-v-humo" style="' + st + '--s:' + (v[3] || 1) + ';animation-delay:' + (-k * 2.3) + 's"></i>').join('');
+      if (t === 'fuego') return '<i class="pt-v-fuego" style="' + st + '--s:' + (v[3] || 1) + '"></i>';
+      if (t === 'agua') return '<i class="pt-v-agua" style="' + st + 'width:' + v[3] + '%;height:' + v[4] + '%"></i>';
+      if (t === 'aves') return [0, 1, 2].map(k => '<i class="pt-v-ave" style="top:' + (v[2] + k * 2.2) + '%;animation-delay:' + (-k * 1.7 - (v[3] || 0)) + 's"></i>').join('');
+      if (t === 'polvo') return [0, 1, 2, 3, 4].map(k => '<i class="pt-v-polvo" style="left:' + (v[1] + (k * 37 % 23) - 11) + '%;top:' + (v[2] + (k * 53 % 17) - 8) + '%;animation-delay:' + (-k * 1.9) + 's"></i>').join('');
+      return '';
+    }).join('') + '<i class="pt-v-luz"></i></div>';
+  }
   function construye() {
     const d = root.document, el = d.createElement('div'); el.id = 'pt-raiz'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'La política de la polis');
     el.innerHTML = ARTE().DEFS + '<div id="pt-cifras"><div id="pt-cifras-txt"></div><button type="button" id="pt-vasija">' + ARTE().vasijaMini(20) + '<span>Vasija</span></button><button type="button" id="pt-salir">Salir</button></div>'
-      + '<div id="pt-escena"><div id="pt-scroll"><div id="pt-mundo" style="height:' + MUNDO.h + 'px"><img id="pt-fondo" src="' + RUTA + 'ciudad.svg" alt="La ciudad" width="' + MUNDO.w + '" height="' + MUNDO.h + '" draggable="false">'
-      + '<div id="pt-hitos"></div>' + nube(70, 70, -10, 90) + nube(150, 95, -55, 70) + nube(40, 120, -90, 110)
-      + humo(264, 232, 0) + humo(300, 1186, -1.5) + humo(60, 790, -.8)
-      + figura('pt-anda', 90, 910, 70, 11, '#1b1210') + figura('pt-anda', 230, 1012, -90, 14, '#8e2a22') + figura('pt-anda', 60, 1100, 120, 18, '#1b1210')
-      + '<span class="pt-brilla" style="top:1262px"></span><span class="pt-brilla b2" style="top:1400px"></span>'
+      + '<div id="pt-escena"><div id="pt-scroll"><div id="pt-mundo"><img id="pt-fondo" src="' + RUTA + 'escena-ciudad.webp" alt="La ciudad" width="' + MUNDO.w + '" height="' + MUNDO.h + '" draggable="false">'
+      + vida('ciudad') + '<div id="pt-hitos"></div>'
       + medallones() + '</div><div id="pt-mar"></div></div>'
-      + '<div id="pt-cinta" hidden></div><div id="pt-pergamino" hidden></div><div id="pt-vas" hidden></div><div id="pt-fin" hidden></div></div>'
+      + '<div id="pt-lugar-esc" hidden></div><div id="pt-cinta" hidden></div><div id="pt-pergamino" hidden></div><div id="pt-vas" hidden></div><div id="pt-fin" hidden></div></div>'
       + '<button type="button" id="pt-pasar"></button>';
     return el;
   }
@@ -124,6 +134,7 @@
   function pintaCifras() {
     const P = UI.P, t = P.casas.tuya, e = Math.min(P.estacion, 3), A = ARTE();
         const chip = (id, n, pal) => '<span class="pt-chip" aria-label="' + pal + ' ' + n + '">' + A.mini(id, 17) + '<b>' + n + '</b><small>' + pal + '</small></span>';
+    UI.el.setAttribute('data-est', String(e));   // PL6: la luz de las escenas cambia con la estación
     UI.q('#pt-cifras-txt').innerHTML = '<b>Atenas · ' + (-P.anio) + ' a.C.</b> · ' + ESTACION_NOMBRE[e]
       + '<div class="pt-chips">' + chip('pasos', P.pasos, 'pasos') + chip('plata', t.plata, 'plata') + chip('fama', t.fama, 'fama') + '<span class="pt-chip pt-disc' + (P.discordia >= 4 ? ' alta' : '') + '" title="Discordia ' + P.discordia + ' de 6" aria-label="discordia ' + P.discordia + ' de 6">' + A.mini('discordia', 17) + '<b>' + P.discordia + '/6</b></span></div>';
   }
@@ -133,7 +144,7 @@
     for (const h of REG().hitos(P)) { vistos[h.id] = 1; l.push(Object.assign({ viejo: false }, h)); }
     for (const v of leeVasijas()) for (const h of (v.hitos || [])) if (!vistos[h.id]) { vistos[h.id] = 1; l.push(Object.assign({ viejo: true }, h)); }
     UI.hitos = l;
-    UI.q('#pt-hitos').innerHTML = l.filter(h => HITO_POS[h.id]).map(h => '<button type="button" class="pt-hito' + (h.viejo ? ' viejo' : '') + '" data-hito="' + h.id + '" style="left:' + (HITO_POS[h.id][0] / MUNDO.w * 100).toFixed(2) + '%;top:' + HITO_POS[h.id][1] + 'px" aria-label="' + esc(h.cinta) + '">'
+    UI.q('#pt-hitos').innerHTML = l.filter(h => HITO_POS[h.id]).map(h => '<button type="button" class="pt-hito' + (h.viejo ? ' viejo' : '') + '" data-hito="' + h.id + '" style="left:' + (HITO_POS[h.id][0] / MUNDO.w * 100).toFixed(2) + '%;top:' + (HITO_POS[h.id][1] / MUNDO.h * 100).toFixed(2) + '%" aria-label="' + esc(h.cinta) + '">'
       + '<img src="' + RUTA + 'hito-' + h.id + '.svg" alt="" width="52" height="52" draggable="false"><span class="pt-hito-cinta">' + esc(h.cinta) + '</span></button>').join('');
   }
   function accionesPorLugar() {
@@ -157,14 +168,11 @@
   }
 
   // ---------- Cámara ----------
-  function enfoca(id, zoom) {
-    const l = LUGARES.find(x => x.id === id), sc = UI.q('#pt-scroll'), mu = UI.q('#pt-mundo'); if (!l) return;
-    const hc = sc.clientHeight || 600; let top = Math.max(0, Math.min(MUNDO.h + hc * 0.5 - hc, l.y - hc * (zoom ? 0.2 : 0.4)));
-    if (!zoom && top > 250 && top < 432) top = 432;   // PL5: que no asome arriba un recorte de la roca de la acrópolis
-    if (zoom) { sc.classList.add('zoom'); sc.scrollTop = top; mu.style.transformOrigin = (l.x) + 'px ' + (l.y) + 'px'; mu.classList.add('cerca'); }
-    else sc.scrollTop = top;
+  function enfoca(id, zoom) {   // PL6: sin zoom; el lugar abre su escena a pantalla completa. En pantallas bajas, lleva la vista a su medallón.
+    const l = LUGARES.find(x => x.id === id), sc = UI.q('#pt-scroll'); if (!l) return;
+    const hc = sc.clientHeight || 600; sc.scrollTop = Math.max(0, Math.min(MUNDO.h - hc, l.y - hc * 0.5));
   }
-  function alejaCamara() { const sc = UI.q('#pt-scroll'), mu = UI.q('#pt-mundo'); mu.classList.remove('cerca'); sc.classList.remove('zoom'); }
+  function alejaCamara() {}
 
   // ---------- Pergamino ----------
   function abrirLugar(id) { UI.lugar = id; UI.paso = null; UI.hito = null; UI.msg = UI.msg && UI.msgLugar === id ? UI.msg : ''; enfoca(id, true); pintaPergamino(); pintaMedallones(); }
@@ -177,7 +185,7 @@
     const sc = UI.q('#pt-scroll'), hc = sc.clientHeight || 600; sc.scrollTop = Math.max(0, pos[1] - hc * 0.22);
     pintaPergamino(); pintaMedallones();
   }
-  function cabecera(titulo, extra) { return '<div class="pt-perg-cab"><b class="pt-perg-titulo">' + esc(titulo) + '</b>' + (extra || '') + '<button type="button" class="pt-cerrar" data-x="cerrar">Cerrar</button></div>'; }
+  function cabecera(titulo, extra, emb) { return '<div class="pt-perg-cab">' + (emb ? '<span class="pt-perg-emb">' + emblema(emb) + '</span>' : '') + '<b class="pt-perg-titulo">' + esc(titulo) + '</b>' + (extra || '') + '<button type="button" class="pt-cerrar" data-x="cerrar">Cerrar</button></div>'; }
   // Coste en iconos: «30 [plata] 1 [fama] [huella]». El paso va solo con su huella.
   function chipsCoste(c) {
     c = c || {}; const A = ARTE(), N = A.COL.negro, t = [];
@@ -263,10 +271,18 @@
       + htmlVasija('', pas, 'vas') + htmlVasijasPasadas() + '</div>';
     el.hidden = false; el.scrollTop = 0;
   }
+  // PL6: la escena pintada del lugar abierto, a pantalla completa detrás del panel
+  function pintaEscena(id) {
+    const e = UI.q('#pt-lugar-esc'); if (!e) return;
+    if (!id) { e.hidden = true; e.removeAttribute('data-lugar'); return; }
+    if (e.getAttribute('data-lugar') !== id) { const l = LUGARES.find(x => x.id === id);
+      e.setAttribute('data-lugar', id); e.innerHTML = '<div class="pt-esc-caja"><img src="' + RUTA + 'escena-' + id + '.webp" alt="' + esc(l ? l.n + ': ' + l.que : '') + '" draggable="false">' + vida(id) + '</div>'; }
+    e.hidden = false;
+  }
   function pintaPergamino() {
     const P = UI.P, pg = UI.q('#pt-pergamino');
-    if (P.fin) { pg.hidden = true; return; }
-    if (UI.hito && !UI.lugar) {
+    if (P.fin) { pg.hidden = true; pintaEscena(null); return; }
+    if (UI.hito && !UI.lugar) { pintaEscena(null);
       const ht = (UI.hitos || []).find(x => x.id === UI.hito);
       if (ht) { pg.hidden = false; pg.className = 'hito'; pg.setAttribute('data-lugar', 'hito-' + ht.id);
         pg.innerHTML = cabecera(ht.cinta) + '<div class="pt-perg-vineta"><img src="' + RUTA + 'hito-' + ht.id + '.svg" alt="" width="64" height="64"><p class="pt-linea">' + esc(ht.texto) + '</p></div>'
@@ -274,10 +290,10 @@
         pg.scrollTop = 0; return; }
       UI.hito = null;
     }
-    const id = UI.lugar; if (!id) { pg.hidden = true; pg.className = ''; return; }
+    const id = UI.lugar; pintaEscena(id); if (!id) { pg.hidden = true; pg.className = ''; return; }
     const l = LUGARES.find(x => x.id === id), lista = UI.acc[id] || [];
     const duelo = !!P.duelo && id === 'asamblea', juicio = id === 'tribunal' && !!P.juicio && !UI.paso;   // PL4c: el juicio, alto y sin viñeta
-    pg.hidden = false; pg.className = duelo || juicio ? 'alto' : ''; pg.setAttribute('data-lugar', id);
+    pg.hidden = false; pg.className = duelo || juicio ? 'alto' : 'esc'; pg.setAttribute('data-lugar', id);
     let h = '';
     if (UI.paso) {
       const a = UI.paso;
@@ -286,7 +302,7 @@
         + '<button type="button" class="pt-atras" data-x="atras"><b aria-hidden="true">‹</b> Elegir otra cosa</button>';
     } else {
       if (duelo) h += htmlDuelo(); else {
-        h += cabecera(l.n) + (juicio ? '' : '<div class="pt-friso-caja">' + ARTE().friso(id, l.n + ': ' + l.que) + '</div><p class="pt-lema">' + esc(l.que) + '</p>');
+        h += cabecera(l.n, '', id) + (juicio ? '' : '<p class="pt-lema">' + esc(l.que) + '</p>');   // PL6: sin friso, la escena pintada va detrás
         if (id === 'tribunal') h += htmlJuicio();
         if (id === 'santuario') h += htmlSantuario();
         if (id === 'puerto') h += htmlPuerto();
