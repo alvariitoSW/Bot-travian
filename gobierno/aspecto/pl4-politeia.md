@@ -26,6 +26,17 @@ Lista rehecha en PL5 (30/11) por el pedido del usuario: «una versión más art�
 - Arte propio, CC BY-SA 3.0: `assets/politeia/LICENSE.txt`. Dibujos de cerámica: `js/politeia-arte.js`.
 - Lo que señaló el examen SB26 (vasija con las mismas tres figuras, exceso de texto): parte SB26 en la rama `sb26-jueces`.
 
+## Objetivo nuevo del usuario (PL6, 30/11): escenas pintadas — PENDIENTE, sin imágenes todavía
+«Dale otro toque más vivo que no parezca tanto monigote… que se parezca más a las imágenes que te mando».
+Sus láminas: `gobierno/referencias/politeia/usuario-2026-11-30-a.png` y `-b.png` (rama del juego). Son referencia de estilo; no entran en el juego.
+Cuando haya imágenes, los puntos 2, 3 y 4 de la lista se cambian por estos (la vara sigue en 8,5):
+- Cada lugar (Consejo, Asamblea, Tribunal, Ágora, Santuario, Tu casa, Puerto) abre con **una escena pintada a pantalla completa**,
+  realista y de cine: luz de atardecer o de noche, gente con ropa griega, piedra y madera pintada, mar y colina al fondo.
+- Arriba, la barra de cifras; abajo a la izquierda, solo el icono y el nombre del lugar; las acciones, en una franja baja oscura. Casi nada de texto.
+- La ciudad es también una vista pintada, no un dibujo plano.
+- Nada romano (ni legionarios ni togas) y nada anacrónico para 594 a.C.: templo arcaico de caliza pintada, sin Partenón.
+Estado: PL6 no pudo generar las escenas (Meshy rechazó por el límite de la clave; ver parte `2026-11-30-PL6.md`). No hay examen de PL6.
+
 ## Captura de partida
 - `gobierno/capturas-tarea/PL4-07-ciudad-hito.jpg`: la ciudad con un hito dibujado y su cinta, tras aprobar un asunto (antes de PL5).
 - `gobierno/capturas-tarea/PL5-09-vasija-antes.jpg`: la vasija antes de PL5 (las mismas tres figuras en casi todas las bandas).

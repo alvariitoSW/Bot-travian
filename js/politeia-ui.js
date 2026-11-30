@@ -16,7 +16,7 @@
     { id: 'tribunal', n: 'Tribunal', x: 296, y: 826, que: 'Aquí se rinden cuentas.' },
     { id: 'agora', n: 'Ágora', x: 150, y: 952, que: 'Se murmura y se espía.' },
     { id: 'casa', n: 'Tu casa', x: 290, y: 1160, que: 'Tu mesa gana amigos.' },
-    { id: 'puerto', n: 'Puerto', x: 130, y: 1318, que: 'Barcos, huéspedes y bodas.' }
+    { id: 'puerto', n: 'Puerto', x: 130, y: 1240, que: 'Barcos, huéspedes y bodas.' }
   ];
   // Dónde se dibuja cada hito en la ciudad (px del dibujo, centro)
   const HITO_POS = { deudas: [64, 420], esclavitud: [330, 690], salamina: [58, 1236], aceite: [236, 1392], pozos: [212, 1058], censo: [62, 536], apelacion: [200, 880], entierros: [338, 1010] };
@@ -204,7 +204,7 @@
   const RESP_T = { verdad: 'verdad', callar: 'calló', mentir: 'mintió' }, RESP_YO = { verdad: 'verdad', callar: 'callaste', mentir: 'mentiste' };
   function htmlDuelo() {
     const P = UI.P, D = P.duelo, A = ARTE(), As = asuntoDe(P, D.id), si = D.lado === 'si';
-    const lado = (id, n, claro, pie) => '<div class="pt-d-lado">' + A.casa(id, 50) + '<span class="pt-d-pie">' + pie + '</span><span class="pt-d-piedras" aria-label="' + n + ' piedras">' + A.piedras(1, claro) + '<b>' + (n > 0 ? '+' : n < 0 ? '−' : '') + Math.abs(n) + '</b><small>piedras</small></span></div>';
+    const lado = (id, n, claro, pie) => '<div class="pt-d-lado">' + A.casa(id, 50) + '<span class="pt-d-pie">' + pie + '</span><span class="pt-d-piedras" aria-label="' + (n > 0 ? 'gana ' : n < 0 ? 'pierde ' : '') + Math.abs(n) + (Math.abs(n) === 1 ? ' piedra' : ' piedras') + '">' + A.piedras(1, claro) + '<small>' + (n > 0 ? 'gana' : n < 0 ? 'pierde' : '') + '</small><b>' + Math.abs(n) + '</b><small>' + (Math.abs(n) === 1 ? 'piedra' : 'piedras') + '</small></span></div>';   // PL6: «pierde 1 piedra», no «−1 piedras»
     let h = cabecera('El debate');
     h += '<p class="pt-lema">«' + esc(As.nombre) + '»</p>';
     h += '<div class="pt-duelo">' + lado('tuya', D.mov.tuya, si, 'Tú · ' + (si ? 'sí' : 'no'))
