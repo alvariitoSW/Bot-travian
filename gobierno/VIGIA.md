@@ -158,3 +158,6 @@ La sesión fija 3 (`session_01QiKC36sd3X3Rq3yApUZxjB`) se cierra por exceso de c
 **URGENTE al cerrar la sesión 3 (24/11, 11:25 UTC):** en `main` (v157, `7ee1e0ff`) falta `js/agricultura.js` en `FILES` de `sw.js` y `js/gfx/campos.js` lo importa: **sin red, la ciudad no carga**. La sesión de ciudad se lo pidió a CDe3. Prioridad: subir a `main` un arreglo (solo `sw.js`, caché v158) en cuanto exista. Idea: que `jueces.mjs` compruebe que cada `js/` importado está en `FILES`.
 
 **Contexto (usuario, 30/11)**: ninguna conversación pasa del 45–50 % de contexto. Cada sesión que el vigía abre lleva esta norma en su encargo; al acercarse deja un parte de relevo y se cierra. El vigía también: al acercarse, escribe su relevo y pasa el testigo a un vigía nuevo.
+
+## 10. Relevo del 30/11 (sesión fija 4 → sesión fija 5)
+Vigía 5: `session_01QiKC37AgTrAqbaUtWEBKqQ`; su tarea programada del botón es `trig_01SrfRVVrbHk15GwB6Ysc933` (en `cuadro.json` → `vigia`); la del vigía 4 (`trig_01W71MJ9W2Z2cBMbH8cD57fL`) queda desactivada. Estado de lo abierto: `gobierno/partes/2026-11-30-VIGIA4-relevo.md`. OB-P1 archivada; abierta **OB-P1v6** (`session_01QiKC36SYvegNA1b868N9r2`, Fable, rama `ob-p1-muro-hoplitas`, tope 10 M). PL6, CV1b y CV1c avisan ya al vigía 5.
