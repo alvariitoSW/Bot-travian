@@ -11,7 +11,7 @@ const ARCHIVOS = process.argv.includes('--archivos'), PIDE = process.argv.slice(
 /* [nombre, parámetros, ancho, alto] */
 const TOMAS = [
   ['oficial-quieto', 'momento=quieto', 844, 390], ['rojo', 'momento=rojo', 844, 390], ['verde', 'momento=verde', 844, 390],
-  ['choque', 'momento=choque', 844, 390], ['caidos', 'momento=caidos&cam=3,2.6,0.8,0,0.2,-1.5', 844, 390], ['arriba-cede', 'momento=cede', 844, 390],
+  ['choque', 'momento=choque', 844, 390], ['caidos', 'momento=caidos', 844, 390], ['caidos-cerca', 'momento=caidos&cam=3,2.6,0.8,0,0.2,-1.5', 844, 390], ['arriba-cede', 'momento=cede', 844, 390],
   ['huida', 'momento=huida', 844, 390], ['caidos-arriba', 'momento=caidos&vista=arriba', 844, 390], ['huida-oficial', 'momento=huida&vista=oficial', 844, 390],
   ['oficial-vertical', 'momento=rojo', 390, 844], ['arriba-vertical', 'momento=cede', 390, 844]
 ].filter(t => !PIDE.length || PIDE.some(p => t[0].includes(p)));

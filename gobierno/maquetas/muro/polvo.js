@@ -22,14 +22,14 @@ export function crearPolvo(escena, { color = '#d2b48a', cap = 140 } = {}) {
     /* una bocanada en (x, y, z): fuerza 0–1 (un golpe, un caído, el choque de dos filas) */
     sopla(x, y, z, fuerza = 1) {
       const n = 1 + Math.round(fuerza * 2);
-      for (let i = 0; i < n && vivas.length < cap; i++) vivas.push({ x: x + (azar() - 0.5) * 0.8, y: y + 0.4 + azar() * 0.5, z: z + (azar() - 0.5) * 0.8, t: 0, vida: 1.6 + azar() * 1.2,
+      for (let i = 0; i < n && vivas.length < cap; i++) vivas.push({ x: x + (azar() - 0.5) * 0.8, y: y + 0.05 + azar() * 0.3, z: z + (azar() - 0.5) * 0.8, t: 0, vida: 1.6 + azar() * 1.2,
         tam: 0.9 + azar() * 0.8 * fuerza, vx: (azar() - 0.5) * 0.4, vz: (azar() - 0.5) * 0.4, a: 0.3 + 0.2 * fuerza });
     },
     paso(dt, camara) {
       let n = 0;
       for (let i = vivas.length - 1; i >= 0; i--) { const p = vivas[i]; p.t += dt; if (p.t > p.vida) { vivas.splice(i, 1); continue; } }
       for (const p of vivas) {
-        const u = p.t / p.vida; p.x += p.vx * dt; p.z += p.vz * dt; p.y += 0.55 * dt;
+        const u = p.t / p.vida; p.x += p.vx * dt; p.z += p.vz * dt; p.y += 0.3 * dt;
         const s = p.tam * (1 + 1.8 * u); P.set(p.x, p.y + s * 0.3, p.z); E.set(s, s * 0.75, 1); M.compose(P, camara.quaternion, E); malla.setMatrixAt(n, M);
         alfa.setX(n, p.a * Math.min(1, u * 6) * (1 - u) * (1 - u)); n++;
       }

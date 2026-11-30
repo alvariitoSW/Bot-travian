@@ -22,10 +22,10 @@ import { DUELO, armar, escudo as alzar, impacto, espera, planDefensa } from './d
 
 export const MURO = {
   lado: 0.95, ladoFalange: 0.84, fondo: 1.15,   /* m entre hombres de una fila y entre filas (Polibio 18.29: 3 pies con escudos cerrados) */
-  dMismo: 0.72, dRival: 1.3, dCaido: 0.42,       /* nadie se mete en nadie: pies a pies con los suyos, con un rival, con un caído */
-  contacto: 1.75,                               /* m entre las primeras filas cuando se traban (a distancia de lanza) */
+  dMismo: 0.72, dRival: 1.15, dCaido: 0.42,       /* nadie se mete en nadie: pies a pies con los suyos, con un rival, con un caído */
+  contacto: 1.5,                                /* m entre las primeras filas cuando se traban (a distancia de lanza) */
   vAndar: 1.1, vFalange: 0.7, vEmpuje: 0.34, vCorre: 3.4, vHombre: 1.5,
-  muelle: 0.55,                                 /* lo que une una columna a sus vecinas (más bajo: la línea se comba más) */
+  muelle: 0.35,                                 /* lo que une una columna a sus vecinas (más bajo: la línea se comba más) */
   rompe: 0.2, vacila: 0.4, cadaFila: 0.5,       /* moral con la que se rompe y con la que la última fila vacila; s entre fila y fila al huir */
   falange: { dura: 14, recarga: 9, empuje: 1.3, defensa: 12 },
   relevo: 0.45                                  /* vida por debajo de la que el de la primera fila pide relevo */

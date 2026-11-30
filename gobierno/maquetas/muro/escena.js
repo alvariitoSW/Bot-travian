@@ -61,7 +61,7 @@ aro.renderOrder = 3; aro.visible = false; escena.add(aro);
 
 /* ---------- la batalla (las reglas) ---------- */
 let B = null, HO = null, PO = null, pausa = false, vista = Q.get('vista') || null, sacude = 0, paron = 0, fin = null, acum = 0;
-const TU = { col: 4 };   /* tu hombre: la primera fila, la columna 4 de 8 (un poco a la derecha del centro) */
+const TU = { col: 7 };   /* tu hombre: la primera fila, la punta derecha (el sitio del jefe en la falange griega: Tucídides 5.71; Heródoto 6.111) */
 function nueva({ za = 9, zb = -9, filasB = 8, semilla = SEMILLA } = {}) {
   B = crearBatalla({ semilla, bloques: [
     { id: 'a', bando: 'a', tropa: 'hoplita', frente: 8, filas: 8, x: 0, z: za, yaw: 0 },
@@ -84,11 +84,11 @@ function momento(m) {
   } else if (m === 'choque') {
     nueva({ za: 4.2, zb: -4.2 }); B.orden('a', { avance: 1 }); let k = 0;
     while (!B.bloque('a').cols.some(c => c.tChoque != null) && k++ < 300) correr(1 / 30);
-    correr(0.7);
+    correr(1.3);
   } else if (m === 'caidos') {
     nueva({ za: C, zb: -C, semilla: 5 }); B.orden('b', { avance: 0.6 }); B.orden('a', { avance: 0.6 }); B.tu.auto = true; correr(1);
     const yo = B.tu.hombre(), mata = (b, cols) => { for (const c of cols) { const h = B.bloque(b).cols[c].ids[0]; if (h && h !== yo) { const r = B.rivalDe(h) || { x: h.x, z: h.z + (b === 'a' ? -1 : 1), id: '?' }; B.forzar.mata(h, r); } } };
-    mata('b', [2, 3, 4, 5]); correr(0.4); mata('a', [6]); B.orden('a', { avance: 1 }); B.orden('b', { avance: 0 }); B.forzar.cansa('b', [1, 2, 3, 4, 5, 6], 0.8); correr(0.6); mata('b', [3, 6]); correr(2); B.orden('b', { avance: -0.7 }); B.orden('a', { avance: 0 }); correr(3.5); B.orden('b', { avance: 0 }); correr(0.6); B.tu.auto = false;
+    mata('b', [0, 1, 3, 4]); correr(0.4); mata('a', [5]); B.orden('a', { avance: 1 }); B.orden('b', { avance: 0 }); B.forzar.cansa('b', [1, 2, 3, 4, 5, 6], 0.8); correr(0.6); mata('b', [2, 6]); correr(2); B.orden('b', { avance: -0.7 }); B.orden('a', { avance: 0 }); correr(3.5); B.orden('b', { avance: 0 }); correr(0.6); B.tu.auto = false;
   } else if (m === 'cede') {
     nueva({ za: C + 0.5, zb: -C - 0.5, semilla: 9 }); B.orden('a', { avance: 1 }); B.orden('b', { avance: 0.7 }); B.tu.auto = true; correr(1.5);
     B.forzar.vacia('b', [5, 6, 7], 3); B.forzar.cansa('b', [5, 6, 7], 0.9); correr(13); B.tu.auto = false; vista = vista || 'arriba';
@@ -124,13 +124,14 @@ function apunta(dt) {
   let p, m;
   if (vista === 'arriba') {
     const o = B.bloque('b'), cx = (b.x + o.x) / 2, cz = (b.z + o.z) / 2;
-    p = new THREE.Vector3(cx - F[0] * 10 - R[0] * 12, 8.5, cz - F[1] * 10 - R[1] * 12); m = new THREE.Vector3(cx + F[0] * 2.5 + R[0] * 1, 0.5, cz + F[1] * 2.5 + R[1] * 1);
-    if (vertical) { p.set(cx - F[0] * 18 + R[0] * 3, 17, cz - F[1] * 18 + R[1] * 3); m.set(cx + F[0] * 1, 0, cz + F[1] * 1); }
+    p = new THREE.Vector3(cx - F[0] * 7.5 - R[0] * 8.5, 5.2, cz - F[1] * 7.5 - R[1] * 8.5); m = new THREE.Vector3(cx + F[0] * 1.5 + R[0] * 0.5, 0.4, cz + F[1] * 1.5 + R[1] * 0.5);
+    if (vertical) { p.set(cx - F[0] * 13 - R[0] * 4, 10, cz - F[1] * 13 - R[1] * 4); m.set(cx + F[0] * 1, 0, cz + F[1] * 1); }
   } else {
-    /* detrás del hombro derecho de tu hombre, algo por encima de su yelmo; mira al muro de enfrente */
-    const x = yo.vivo ? yo.x : yo.muerto.x, z = yo.vivo ? yo.z : yo.muerto.z, yy = H(x, z), atr = vertical ? 1.1 : 1.05, lad = vertical ? 0.3 : 0.32;
-    p = new THREE.Vector3(x - F[0] * atr + R[0] * lad, yy + (vertical ? 2.15 : 2.2), z - F[1] * atr + R[1] * lad);
-    m = new THREE.Vector3(x + F[0] * 5 + R[0] * 0.25, yy + (vertical ? 0.7 : 0.95), z + F[1] * 5 + R[1] * 0.25);
+    /* sobre el hombro derecho de tu hombre (solo él: es la punta derecha), algo por encima del yelmo; mira a tu rival y al muro de Argos */
+    const x = yo.vivo ? yo.x : yo.muerto.x, z = yo.vivo ? yo.z : yo.muerto.z, yy = H(x, z), atr = vertical ? 1.0 : 0.8, lad = vertical ? 0.42 : 0.5;
+    p = new THREE.Vector3(x - F[0] * atr + R[0] * lad, yy + (vertical ? 2.35 : 2.3), z - F[1] * atr + R[1] * lad);
+    const r = yo.vivo && (yo.rival || B.rivalDe(yo)), rx = r ? r.x : x + F[0] * 1.6, rz = r ? r.z : z + F[1] * 1.6;
+    const iz = vertical ? 1.0 : 2.4; m = new THREE.Vector3(rx * 0.5 + (x + F[0] * 5 - R[0] * iz) * 0.5, yy + (vertical ? 0.5 : 0.6), rz * 0.5 + (z + F[1] * 5 - R[1] * iz) * 0.5);
   }
   if (CAM) { p = new THREE.Vector3(CAM[0], CAM[1], CAM[2]); m = new THREE.Vector3(CAM[3], CAM[4], CAM[5]); }   /* ?cam=x,y,z,mx,my,mz: una cámara fija para mirar de cerca (pruebas) */
   const k = camLista ? Math.min(1, dt * 5) : 1; camP.lerp(p, k); camM.lerp(m, k); if (!camLista) { camP.copy(p); camM.copy(m); camLista = true; }
