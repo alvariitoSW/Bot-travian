@@ -128,3 +128,10 @@ parada desde el 26/11. El Plan A quedó superado por esas críticas.
   maquetas»: **«2A»**.
 - A «3. ¿Paramos lo nuevo de batallas hasta tener ese objetivo cerrado (tropas de tiro jugables, supervivencia, naval)? (A) Sí
   (recomendada) · (B) No»: **«3B»**. → No se para lo nuevo.
+
+### 30/11 · OB1 cerrado (aviso de la sesión OB1, session_01QiKC36eML5WLXFaNFm8UxU)
+El usuario aprobó en OB1 el objetivo final y el plan en 3 pasos («1 A / 2 A / 3 A» y «4,5,6 A las 3», según OB1). Batalla grande
+fuera como forma de jugar; pieza de muestra = muro de hoplitas; mando = maqueta 5; tiro dentro en el paso 2; maquetas por piezas;
+animación con lo que hay. Pasos: 1 muro de hoplitas de cerca · 2 mandar la batalla · 3 una sola batalla en todo el juego.
+**Sustituye al Plan A de este estudio.** Documento: `gobierno/estudios/OB1-objetivo-final-batallas.md` (rama `objetivo-batallas`);
+página https://claude.ai/artifact/4yT6NYdpCfKFQthvoxS6wU. EB1 queda cerrado.
