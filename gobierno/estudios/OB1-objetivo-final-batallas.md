@@ -58,7 +58,12 @@ Ya tomadas antes de esta sesión (no se reabren):
 - 25/11: «De momento hay que mantener lo que tenemos» (motores), matizado por las críticas 1 y 8.
 - 18/11: «hay que dejar de usar Fable 5.2» (dirige, diseña y construye Opus).
 
-Tomadas en esta sesión: **pendientes** (preguntas en §6).
+Tomadas en esta sesión (30/11, literal «1 A / 2 A / 3 A»):
+- **1 · La batalla grande**: «(A) Se quita como forma de jugar. La sustituye la batalla única al final del paso 3, y su cálculo queda solo
+  para «Resolver sin jugar»» → **«1 A»**.
+- **2 · La pieza de muestra**: «(A) El muro de hoplitas, porque estamos en Grecia. El testudo llega en el paso 3 como habilidad de Roma» → **«2 A»**.
+- **3 · El mando de la maqueta 5**: «(A) Vale tal cual. Es el mando final, desde arriba y desde el oficial» → **«3 A»**.
+- Pendientes: 4 (tropas de tiro), 5 (maquetas viejas), 6 (animaciones sin Meshy).
 
 ## 4. Qué se recicla (respuesta a la crítica 2 y a «tirar con lo que ya hay hecho»)
 Nada se revive entero; se toman piezas. Nada se pide a Meshy.
