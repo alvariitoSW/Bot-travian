@@ -381,7 +381,7 @@ function hojaEstHtml(h, mas) {
   const res = D.RES.map(r => { const a = (h.entra && h.entra[r]) || { recogido: 0, gastado: 0, perdido: 0, ahora: G.reserva(r) };
     return '<div class="he-r"><span class="he-ri">' + D.RES_ICON[r] + '<b>' + fmt(a.ahora) + '</b></span><span class="he-rn">' + esc(RES_NOM[r] || r) + '</span><small>+' + fmt(a.recogido) + (a.gastado - (a.ordenado || 0) >= 1 ? ' · −' + fmt(a.gastado - (a.ordenado || 0)) : '') + '</small>' + (a.ordenado >= 1 ? '<small class="ord">−' + fmt(a.ordenado) + ' en obras y tropas</small>' : '') + (a.perdido > 0 ? '<small class="mal">−' + fmt(a.perdido) + ' sin sitio</small>' : '') + '</div>'; }).join('');
   const hayMas = Object.keys(HE_CORTO).some(k => L[k].length > HE_CORTO[k]);
-  const sen = D.SENADO.sala && G.senadoSala() ? '<button class="btn ro-bronce" data-act="inf-senado" id="inf-senado">Ir al Senado</button>' : '';   // SN2
+  const sen = D.SENADO.sala && !G.polis() && G.senadoSala() ? '<button class="btn ro-bronce" data-act="inf-senado" id="inf-senado">Ir al Senado</button>' : '';   // SN2
   return '<i class="inf-sello">' + RO_LACRE + '</i><div class="inf-t">' + esc(h.titulo || G.dateStr(S().t)) + '</div><div class="he-cu">' +
     '<div class="he-s he-entra"><b class="he-st">Entra</b><div class="he-rs">' + res + '</div></div>' +
     sec('acaba', 'Se acaba', 'Nada terminó esta estación.') + sec('siguiente', 'La próxima estación', 'Nada termina la próxima estación.') + sec('pasa', 'Pasa', '') + sec('avisos', 'Consejo', '') + '</div>' +
@@ -459,6 +459,7 @@ function volverAlMapa() { UI.deMapa = false; setTab('map'); if (UI.map) UI.map.r
 
 /* ---------- paneles ---------- */
 function setTab(t) {
+  if (t === 'senado' && G.polis()) t = 'city';   // PL4c (usuario 2A): en la partida de polis no se entra al Senado romano por ningún sitio
   if (UI.cityV && UI.cityV.enCalles) UI.cityV.calles(false); document.body.classList.remove('encalles');   // CD2a: al cambiar de pestaña se sale del modo calles
   if (window.MINISTROS_UI) MINISTROS_UI.cerrar();   // CDe1: la hoja de ministros no sobrevive al cambio de pestaña
   if (UI.fundar) cerrarFundar(true);
@@ -586,6 +587,7 @@ function render() {
   if (UI.tab === 'city' && UI.cityV && !UI.cityList) { renderCity3D(); tickUI(); return; }
   if (UI.tab === 'saber' && UI.svDown) { UI.dirty = true; return; }   // no repintar entre pulsar y soltar: se perderían los toques
   const v = $('view'), st = v.scrollTop;
+  if (UI.tab === 'senado' && G.polis()) UI.tab = 'city';   // PL4c (2A)
   v.innerHTML = UI.tab === 'imperio' ? viewImperio() : UI.tab === 'city' ? viewCity() : UI.tab === 'army' ? viewArmy() : UI.tab === 'hero' ? viewHero() : UI.tab === 'senado' ? viewSenado() : UI.tab === 'saber' ? viewSaber() : viewLog();
   if (UI.tab === 'senado' && window.MINISTROS_UI && $('mn-aqui')) abreMinistros($('mn-aqui'));   // CDe3
   if (UI.tab !== 'army') tintaDom(v);   // MR2c: iconos de tinta en los menús (la guerra no se toca)

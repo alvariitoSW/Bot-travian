@@ -298,7 +298,13 @@ try {
     ok(geo.n === 6 && geo.ok && /^politeia$/i.test(geo.txt), 'PL3b la barra tiene sus botones (6, con Politeia y sin Senado: PL4c) y caben a 390 px sin cortar el texto (' + JSON.stringify(geo) + ')');
     { const t = await pg.evaluate(() => ({ vis: [...document.querySelectorAll('#tabs3 button')].filter(b => b.offsetParent).map(b => b.innerText.trim()).join(' '), n: document.getElementById('tabs3').dataset.n }));
       ok(!/Senado/i.test(t.vis) && t.n === '6', 'PL4c partida de polis: la barra no enseña «Senado» (su sala es la romana) (' + t.vis + ' · data-n ' + t.n + ')'); }
-    await jpgc(pg, '05-barra-asamblea', '#tabs3');
+    await jpgc(pg, '05-barra-polis', '#tabs3');
+    { const v = [];
+      await pg.evaluate(() => document.querySelector('#tabs3 [data-v="senado"]').click()); await pg.waitForTimeout(400); v.push(await pg.evaluate(() => UI.tab));
+      await pg.evaluate(() => { const b = document.createElement('button'); b.dataset.act = 'inf-senado'; document.body.appendChild(b); b.click(); b.remove(); }); await pg.waitForTimeout(400); v.push(await pg.evaluate(() => UI.tab));
+      await pg.evaluate(() => { UI.tab = 'senado'; UI.dirty = true; }); await pg.waitForTimeout(600); v.push(await pg.evaluate(() => UI.tab));
+      const r = await pg.evaluate(t => ({ tabs: t, boton: document.querySelectorAll('#inf-senado').length, sala: !!document.querySelector('.sn2-sala, .sen-tabs') }), v);
+      ok(r.tabs.every(t => t !== 'senado') && r.boton === 0 && !r.sala, 'PL4c partida de polis: no se entra al Senado romano por la barra, «Ir al Senado» ni el estado guardado (' + JSON.stringify(r) + ')'); }
     await jpg(pg, '01-barra-politeia');
     await bt.click(); await pg.waitForTimeout(500);
     ok(await visible(pg, '#pt-raiz') && await visible(pg, '#pt-pasar'), 'PL3b el botón de la barra abre Politeia');
