@@ -1,4 +1,4 @@
-/* AQVILA — CDe3 fase 2b: pantalla del mercado (productos, rutas y viajes, Senado y aduanas).
+/* AQVILA — CDe3 fase 2b: pantalla del mercado (productos, rutas y viajes, Senado y aduanas; en polis, «Emporio y aduanas»).
    Solo pantalla: las reglas están en mercado.js (window.MERCADO) y game.js (window.Game). Estilos propios con prefijo mu-.
    Uso: abrirMercado(ciudad?, pestaña?) y cerrarMercado(). Las miniaturas son dibujos SVG propios, hechos aquí. */
 const CSS = '' +
@@ -171,12 +171,18 @@ function vistaSenado() {
   h += '<div class="mu-caja">' + (pv.ofertas.length ? pv.ofertas.map(k => '<div class="mu-fila"><span><b>' + esc(k.n) + '</b><br>' + k.cargas + ' cargas de ' + esc(nomP(k.prod).toLowerCase()) + (k.destino ? ' para ' + esc(nomC(k.destino)) : '') + '. Pagan ' + k.paga + ' denarios, plazo ' + estM(k.plazo) + '.</span><button type="button" class="mu-btn" data-m="pujar" data-v="' + esc(k.id) + '">Pujar (fianza ' + k.fianza + ')</button></div>').join('') : '<div class="mu-vacio">Hoy los censores no sacan nada a subasta.</div>') + '</div>';
   if (pv.aceptados.length) h += '<div class="mu-caja">' + pv.aceptados.map(k => { const tiene = Math.floor(G().mercadoAyuda().tiene(k.prod) || 0), n = Math.max(0, Math.min(k.falta, tiene)); return '<div class="mu-fila"><span><b>' + esc(k.n) + '</b><br>Entregado ' + (k.entregado || 0) + ' de ' + k.cargas + ' de ' + esc(nomP(k.prod).toLowerCase()) + '.</span><button type="button" class="mu-btn" data-m="entregar" data-v="' + esc(k.id) + '" data-n="' + n + '"' + (n < 1 ? ' disabled' : '') + '>Entregar ' + n + '</button></div>'; }).join('') + '</div>';
   h += '<p class="mu-nota">Los publicanos arrendaban al Estado obras y suministros (Polibio 6.17.2-5; Livio 23.48.10-49.4; 25.3.8-4.11). Cifras y plazos: licencia de juego.</p>';
+  return h + vistaAduanas(false);
+}
+/* PL5 (usuario «2A», 30/11): en una partida de polis, aduanas, casas rivales y sucesos van en la pestaña «Emporio y aduanas», sin nada de Roma */
+function vistaAduanas(polis) {
+  const m = S().mercado || {}; let h = '';
   const ad = G().aduanasVer();
-  h += '<div class="mu-sub">ADUANA DE TUS CIUDADES (PORTORIA)</div><div class="mu-caja">' + (ad.length ? ad.map(a => '<div class="mu-fila"><span>' + esc(a.n) + '<br><small>Recaudado el último mes: ' + d1(a.recaudado) + ' denarios</small></span><button type="button" class="mu-btn sec" data-m="tasa" data-v="' + esc(a.ciudad) + '" data-d="-1" aria-label="Bajar la aduana de ' + esc(a.n) + '"' + (a.tasa <= 1e-9 ? ' disabled' : '') + '>−</button><b>' + d1(a.tasa * 100) + ' %</b><button type="button" class="mu-btn sec" data-m="tasa" data-v="' + esc(a.ciudad) + '" data-d="1" aria-label="Subir la aduana de ' + esc(a.n) + '"' + (a.tasa >= M().TASA_MAX - 1e-9 ? ' disabled' : '') + '>+</button></div>').join('') + '<p>Subir la aduana da dinero, pero espanta a los mercaderes rivales.</p>' : '<div class="mu-vacio">Sin ciudades.</div>') + '</div>';
+  h += '<div class="mu-sub">' + (polis ? 'ADUANA DEL EMPORIO' : 'ADUANA DE TUS CIUDADES (PORTORIA)') + '</div><div class="mu-caja">' + (ad.length ? ad.map(a => '<div class="mu-fila"><span>' + esc(a.n) + '<br><small>Recaudado el último mes: ' + d1(a.recaudado) + ' denarios</small></span><button type="button" class="mu-btn sec" data-m="tasa" data-v="' + esc(a.ciudad) + '" data-d="-1" aria-label="Bajar la aduana de ' + esc(a.n) + '"' + (a.tasa <= 1e-9 ? ' disabled' : '') + '>−</button><b>' + d1(a.tasa * 100) + ' %</b><button type="button" class="mu-btn sec" data-m="tasa" data-v="' + esc(a.ciudad) + '" data-d="1" aria-label="Subir la aduana de ' + esc(a.n) + '"' + (a.tasa >= M().TASA_MAX - 1e-9 ? ' disabled' : '') + '>+</button></div>').join('') + '<p>Subir la aduana da dinero, pero espanta a los mercaderes rivales.</p>' : '<div class="mu-vacio">Sin ciudades.</div>') + '</div>';
   const rv = G().rivalesVer();
   h += '<div class="mu-sub">CASAS RIVALES</div><div class="mu-caja">' + rv.map(r => '<div class="mu-fila"><span><b>' + esc(r.n) + '</b><br>' + esc(r.texto) + '</span></div>').join('') + '</div>';
   const su = (m.sucesos || []);
   h += '<div class="mu-sub">SUCESOS DEL MES</div><div class="mu-caja">' + (su.length ? su.map(e => '<div class="mu-fila"><span>' + esc(textoSuceso(e)) + '</span></div>').join('') : '<div class="mu-vacio">Sin sucesos: el mar y los caminos están tranquilos.</div>') + '</div>';
+  if (polis) h += '<p class="mu-nota">El emporio es el puerto de comercio de la polis. Lo vigilaban los inspectores del mercado y del emporio (Aristóteles, Constitución de los atenienses 51). Cifras: licencia de juego.</p>';
   return h;
 }
 
@@ -185,12 +191,12 @@ function pinta() {
   if (!host || !E.abierto || !S()) return;
   const cs = mias(); if (cs.indexOf(E.cid) < 0) E.cid = cs[0];
   const mal = G().mercadoPuede(E.cid);
-  const polis = !!(G().polis && G().polis()); if (polis && E.tab === 'senado') E.tab = 'prod';   // PL4d: en partida de polis no hay Senado romano (usuario «2A»)
-  const cuerpo = E.tab === 'prod' ? vistaProductos(mal) : E.tab === 'rutas' ? vistaRutas(mal) : vistaSenado();
+  const polis = !!(G().polis && G().polis()); if (polis && E.tab === 'senado') E.tab = 'prod'; if (!polis && E.tab === 'emporio') E.tab = 'senado';   // PL4d: en partida de polis no hay Senado romano (usuario «2A»); PL5: su pestaña es «Emporio y aduanas»
+  const cuerpo = E.tab === 'prod' ? vistaProductos(mal) : E.tab === 'rutas' ? vistaRutas(mal) : E.tab === 'emporio' ? vistaAduanas(true) : vistaSenado();
   const h = host.querySelector('.mu-cuerpo'), st = h ? h.scrollTop : 0;
   host.innerHTML = '<div class="mu-hoja" role="dialog" aria-label="Mercado"><div class="mu-cab"><h2>Mercado</h2><button type="button" class="mu-x" data-m="cerrar" aria-label="Cerrar el mercado">×</button></div>' +
     '<div class="mu-ciud">' + cs.map(c => '<button type="button" class="mu-chip' + (c === E.cid ? ' on' : '') + '" data-m="ciudad" data-v="' + c + '">' + esc(nomC(c)) + '</button>').join('') + '</div>' +
-    '<div class="mu-tabs">' + [['prod', 'Productos'], ['rutas', 'Rutas y viajes']].concat(polis ? [] : [['senado', 'Senado y aduanas']]).map(t => '<button type="button" class="mu-tab' + (E.tab === t[0] ? ' on' : '') + '" data-m="tab" data-v="' + t[0] + '">' + t[1] + '</button>').join('') + '</div>' +
+    '<div class="mu-tabs">' + [['prod', 'Productos'], ['rutas', 'Rutas y viajes']].concat(polis ? [['emporio', 'Emporio y aduanas']] : [['senado', 'Senado y aduanas']]).map(t => '<button type="button" class="mu-tab' + (E.tab === t[0] ? ' on' : '') + '" data-m="tab" data-v="' + t[0] + '">' + t[1] + '</button>').join('') + '</div>' +
     '<div class="mu-cuerpo">' + cuerpo + '</div></div>';
   const n = host.querySelector('.mu-cuerpo'); if (n) n.scrollTop = st;
 }
@@ -238,7 +244,7 @@ function montar() {
 export function abrirMercado(cid, tab) {
   if (!S() || !G().mercadoPuede) return; montar();
   const cs = mias(); E.cid = cs.indexOf(cid) >= 0 ? cid : (cs.indexOf(E.cid) >= 0 ? E.cid : cs.find(c => !G().mercadoPuede(c)) || cs[0]);
-  E.tab = tab === 'rutas' || (tab === 'senado' && !(G().polis && G().polis())) ? tab : 'prod'; E.prod = null; E.abierto = true; host.hidden = false; document.body.classList.add('mu-abierto'); pinta();
+  { const pol = !!(G().polis && G().polis()); E.tab = tab === 'rutas' || (tab === 'senado' && !pol) || (tab === 'emporio' && pol) ? tab : 'prod'; } E.prod = null; E.abierto = true; host.hidden = false; document.body.classList.add('mu-abierto'); pinta();
 }
 export function cerrarMercado() { if (!host) return; E.abierto = false; host.hidden = true; document.body.classList.remove('mu-abierto'); if (window.UI) window.UI.dirty = true; }
 export const mercadoAbierto = () => E.abierto;

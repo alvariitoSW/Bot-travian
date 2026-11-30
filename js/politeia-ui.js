@@ -1,19 +1,22 @@
 /* AQVILA — PL3 Politeia: la ciudad de pie (390x844). Una sola pantalla, sin menús: la polis pintada en vertical, siete medallones de lugar,
    un pergamino con lo que se puede hacer allí y «Pasar» siempre abajo. Solo usa la API de js/politeia.js (nueva, acciones, jugar, pasar, resumen).
-   Provisional: solo hay Atenas (594 a.C.). Guardado en localStorage['aqvila-politeia-v1'] = P. Ver gobierno/specs/PL3.md. */
+   Provisional: solo hay Atenas (594 a.C.). Guardado en localStorage['aqvila-politeia-v1'] = P. Ver gobierno/specs/PL3.md.
+   PL5 (30/11, usuario: «menos texto y más imagen», «versión más artística griega»): los dibujos son de js/politeia-arte.js (cerámica de
+   figuras negras y rojas). Cada lugar abre con su friso, las acciones son teselas con icono, los jueces van dibujados y la vasija
+   cuenta el año por estaciones; tocar una escena dice su frase. */
 (function (root) {
   'use strict';
   const GUARDA = 'aqvila-politeia-v1', VASIJAS = 'aqvila-politeia-vasijas-v1', RUTA = 'assets/politeia/';
   const MUNDO = { w: 390, h: 1500 };
   // Lugares: posición del medallón en la ciudad (px del dibujo), nombre y qué se hace allí
   const LUGARES = [
-    { id: 'santuario', n: 'Santuario', x: 195, y: 306, que: 'Las ofrendas ganan voluntades. El oráculo habla a medias, y hay quien le hace regalos.' },
-    { id: 'asamblea', n: 'Asamblea', x: 292, y: 540, que: 'El pueblo vota en la colina. Aquí se habla, se compra apoyo y se pregunta.' },
-    { id: 'consejo', n: 'Consejo', x: 96, y: 636, que: 'Aquí se decide qué asuntos llegan al pueblo. Empuja los que te convienen.' },
-    { id: 'tribunal', n: 'Tribunal', x: 296, y: 826, que: 'Los jueces del pueblo. Aquí se rinden cuentas y se defiende tu nombre.' },
-    { id: 'agora', n: 'Ágora', x: 150, y: 952, que: 'La plaza: se murmura, se escucha y se espía a las casas.' },
-    { id: 'casa', n: 'Tu casa', x: 290, y: 1160, que: 'Tu mesa y tus invitados. Un banquete gana amigos y suelta lenguas.' },
-    { id: 'puerto', n: 'Puerto', x: 130, y: 1318, que: 'Llegan barcos y noticias. Enviados, huéspedes de otras polis y bodas que atan casas.' }
+    { id: 'santuario', n: 'Santuario', x: 195, y: 306, que: 'Ofrendas, oráculo y regalos.' },
+    { id: 'asamblea', n: 'Asamblea', x: 292, y: 540, que: 'El pueblo vota en la colina.' },
+    { id: 'consejo', n: 'Consejo', x: 96, y: 636, que: 'Aquí se elige qué se vota.' },
+    { id: 'tribunal', n: 'Tribunal', x: 296, y: 826, que: 'Aquí se rinden cuentas.' },
+    { id: 'agora', n: 'Ágora', x: 150, y: 952, que: 'Se murmura y se espía.' },
+    { id: 'casa', n: 'Tu casa', x: 290, y: 1160, que: 'Tu mesa gana amigos.' },
+    { id: 'puerto', n: 'Puerto', x: 130, y: 1318, que: 'Barcos, huéspedes y bodas.' }
   ];
   // Dónde se dibuja cada hito en la ciudad (px del dibujo, centro)
   const HITO_POS = { deudas: [64, 420], esclavitud: [330, 690], salamina: [58, 1236], aceite: [236, 1392], pozos: [212, 1058], censo: [62, 536], apelacion: [200, 880], entierros: [338, 1010] };
@@ -35,6 +38,11 @@
   const emblema = id => '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + EMBLEMA[id] + '"/></svg>';
 
   let UI = null;   // estado de la pantalla abierta
+  const ARTE = () => root.POLITEIA_ARTE;
+  // Nombre corto de cada acción para su tesela (el nombre entero va en aria-label y en la cabecera al elegir objetivo)
+  const CORTO = { hablar: 'Hablar', favor: 'Pedir favor', pagar: 'Pagar apoyo', banquete: 'Banquete', rumor: 'Rumor', espiar: 'Espiar', enviado: 'Enviado', ofrenda: 'Ofrenda', oraculo: 'Oráculo', inclinar: 'Regalo',
+    huesped: 'Huésped', boda: 'Boda', discurso: 'Discurso', orador: 'Orador', convencer: 'Convencer', comprar: 'Comprar votos', negar: 'Negar', pagar_jueces: 'Pagar jueces', contraatacar: 'Contraatacar', testigo: 'Testigo',
+    dar_cuentas: 'Dar cuentas', ceder_cargo: 'Ceder cargo', ostracismo: 'Ostracismo', preguntar: 'Preguntar', verdad: 'Verdad', callar: 'Callar', mentir: 'Mentir' };
 
   // ---------- Traducción a frases llanas ----------
   const REG = () => root.POLITEIA, DAT = () => root.POLITEIA.DATOS;
@@ -96,16 +104,16 @@
     return LUGARES.map(l => '<button type="button" class="pt-medallon" data-lugar="' + l.id + '" style="left:' + (l.x / MUNDO.w * 100).toFixed(2) + '%;top:' + l.y + 'px" aria-label="' + l.n + '">'
       + '<span class="pt-med-disco">' + emblema(l.id) + '<i class="pt-med-n"></i></span><span class="pt-med-nombre">' + l.n + '</span></button>').join('');
   }
-  const figura = (cls, x, y, d, t, col) => '<span class="pt-fig ' + cls + '" style="left:' + x + 'px;top:' + y + 'px;--d:' + d + 'px;--t:' + t + 's"><svg viewBox="0 0 12 22" width="12" height="22" aria-hidden="true"><circle cx="6" cy="4" r="3" fill="' + col + '"/><path d="M2.5 8h7l2 12h-11z" fill="' + col + '"/></svg></span>';
+  const figura = (cls, x, y, d, t, col) => '<span class="pt-fig ' + cls + '" style="left:' + x + 'px;top:' + y + 'px;--d:' + d + 'px;--t:' + t + 's"><svg viewBox="-10 -56 22 56" width="13" height="32" aria-hidden="true">' + ARTE().fig(0, { m: d < 0 ? -1 : 1, col: col, inc: '#cf6a34', sinBarba: col !== '#1b1210' }) + '</svg></span>';
   const nube = (y, t, delay, w) => '<span class="pt-nube" style="top:' + y + 'px;--t:' + t + 's;animation-delay:' + delay + 's;width:' + w + 'px"><svg viewBox="0 0 80 24" width="100%" aria-hidden="true"><path d="M6 20q-6 0-5-6q1-5 8-4q3-8 14-6q8 1 9 6q10-3 14 4q10-4 14 4q8 0 8 6z" fill="#fbf1d8" opacity=".85"/></svg></span>';
   const humo = (x, y, d) => '<span class="pt-humo" style="left:' + x + 'px;top:' + y + 'px;animation-delay:' + d + 's"></span>';
   function construye() {
     const d = root.document, el = d.createElement('div'); el.id = 'pt-raiz'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'La política de la polis');
-    el.innerHTML = '<div id="pt-cifras"><div id="pt-cifras-txt"></div><button type="button" id="pt-vasija">Vasija</button><button type="button" id="pt-salir">Salir</button></div>'
+    el.innerHTML = ARTE().DEFS + '<div id="pt-cifras"><div id="pt-cifras-txt"></div><button type="button" id="pt-vasija">' + ARTE().vasijaMini(20) + '<span>Vasija</span></button><button type="button" id="pt-salir">Salir</button></div>'
       + '<div id="pt-escena"><div id="pt-scroll"><div id="pt-mundo" style="height:' + MUNDO.h + 'px"><img id="pt-fondo" src="' + RUTA + 'ciudad.svg" alt="La ciudad" width="' + MUNDO.w + '" height="' + MUNDO.h + '" draggable="false">'
       + '<div id="pt-hitos"></div>' + nube(70, 70, -10, 90) + nube(150, 95, -55, 70) + nube(40, 120, -90, 110)
       + humo(264, 232, 0) + humo(300, 1186, -1.5) + humo(60, 790, -.8)
-      + figura('pt-anda', 90, 910, 70, 11, '#1c120c') + figura('pt-anda', 230, 1012, -90, 14, '#7a1f1f') + figura('pt-anda', 60, 1100, 120, 18, '#1c120c')
+      + figura('pt-anda', 90, 910, 70, 11, '#1b1210') + figura('pt-anda', 230, 1012, -90, 14, '#8e2a22') + figura('pt-anda', 60, 1100, 120, 18, '#1b1210')
       + '<span class="pt-brilla" style="top:1262px"></span><span class="pt-brilla b2" style="top:1400px"></span>'
       + medallones() + '</div><div id="pt-mar"></div></div>'
       + '<div id="pt-cinta" hidden></div><div id="pt-pergamino" hidden></div><div id="pt-vas" hidden></div><div id="pt-fin" hidden></div></div>'
@@ -114,10 +122,10 @@
   }
 
   function pintaCifras() {
-    const P = UI.P, t = P.casas.tuya, e = Math.min(P.estacion, 3);
-    let marcas = ''; for (let i = 0; i < 6; i++) marcas += '<i class="' + (i < P.discordia ? 'on' : '') + '"></i>';
+    const P = UI.P, t = P.casas.tuya, e = Math.min(P.estacion, 3), A = ARTE();
+        const chip = (id, n, pal) => '<span class="pt-chip" aria-label="' + pal + ' ' + n + '">' + A.mini(id, 17) + '<b>' + n + '</b><small>' + pal + '</small></span>';
     UI.q('#pt-cifras-txt').innerHTML = '<b>Atenas · ' + (-P.anio) + ' a.C.</b> · ' + ESTACION_NOMBRE[e]
-      + '<br><span>pasos <b>' + P.pasos + '</b> · plata <b>' + t.plata + '</b> · fama <b>' + t.fama + '</b></span> <span class="pt-disc" title="Discordia ' + P.discordia + ' de 6">discordia ' + marcas + '</span>';
+      + '<div class="pt-chips">' + chip('pasos', P.pasos, 'pasos') + chip('plata', t.plata, 'plata') + chip('fama', t.fama, 'fama') + '<span class="pt-chip pt-disc' + (P.discordia >= 4 ? ' alta' : '') + '" title="Discordia ' + P.discordia + ' de 6" aria-label="discordia ' + P.discordia + ' de 6">' + A.mini('discordia', 17) + '<b>' + P.discordia + '/6</b></span></div>';
   }
   // Hitos: lo aprobado este año y lo guardado de otros años, dibujado en su sitio con una cinta con su nombre
   function pintaHitos() {
@@ -151,7 +159,8 @@
   // ---------- Cámara ----------
   function enfoca(id, zoom) {
     const l = LUGARES.find(x => x.id === id), sc = UI.q('#pt-scroll'), mu = UI.q('#pt-mundo'); if (!l) return;
-    const hc = sc.clientHeight || 600, top = Math.max(0, Math.min(MUNDO.h + hc * 0.5 - hc, l.y - hc * (zoom ? 0.2 : 0.4)));
+    const hc = sc.clientHeight || 600; let top = Math.max(0, Math.min(MUNDO.h + hc * 0.5 - hc, l.y - hc * (zoom ? 0.2 : 0.4)));
+    if (!zoom && top > 250 && top < 432) top = 432;   // PL5: que no asome arriba un recorte de la roca de la acrópolis
     if (zoom) { sc.classList.add('zoom'); sc.scrollTop = top; mu.style.transformOrigin = (l.x) + 'px ' + (l.y) + 'px'; mu.classList.add('cerca'); }
     else sc.scrollTop = top;
   }
@@ -169,101 +178,89 @@
     pintaPergamino(); pintaMedallones();
   }
   function cabecera(titulo, extra) { return '<div class="pt-perg-cab"><b class="pt-perg-titulo">' + esc(titulo) + '</b>' + (extra || '') + '<button type="button" class="pt-cerrar" data-x="cerrar">Cerrar</button></div>'; }
-  const AYUDA = { hablar: 'elige un asunto', favor: 'elige una casa y un asunto', pagar: 'elige un asunto', banquete: 'elige una casa', rumor: 'elige una casa', espiar: 'elige una casa', convencer: 'elige una casa', ostracismo: 'elige una casa', orador: 'elige a quién sube', preguntar: 'elige qué preguntar', contraatacar: 'elige un secreto', huesped: 'elige de qué polis viene', boda: 'elige una casa' };
-  function botonAccion(a, pend) {
-    const sub = a.objetivos ? (AYUDA[a.id] || 'elige una opción') : fraseCoste(a.coste);
-    return '<button type="button" class="pt-accion" data-id="' + a.id + '"><span class="pt-a-n">' + esc(a.nombre) + '</span><span class="pt-a-c">' + esc(a.objetivos ? fraseCoste(a.coste) + ' · ' + sub : sub) + '</span></button>';
+  // Coste en iconos: «30 [plata] 1 [fama] [huella]». El paso va solo con su huella.
+  function chipsCoste(c) {
+    c = c || {}; const A = ARTE(), N = A.COL.negro, t = [];
+    if (c.plata) t.push('<span class="pt-cz">' + c.plata + A.mini('plata', 15, N) + '</span>'); if (c.fama) t.push('<span class="pt-cz">' + c.fama + A.mini('fama', 15, N) + '</span>'); if (c.favor) t.push('<span class="pt-cz">' + c.favor + A.mini('favor', 15, N) + '</span>');
+    if (c.pasos) t.push('<span class="pt-cz">' + A.mini('pasos', 15, N) + '</span>');
+    return t.join('');
   }
+  function botonAccion(a) {
+    return '<button type="button" class="pt-accion" data-id="' + a.id + '" aria-label="' + esc(a.nombre + ' · ' + fraseCoste(a.coste)) + '">' + ARTE().icono(a.id, 54) + '<span class="pt-a-n">' + esc(CORTO[a.id] || a.nombre) + '</span><span class="pt-a-c">' + chipsCoste(a.coste) + '</span></button>';
+  }
+  // Dibujo que acompaña a cada objetivo: el escudo de la casa, el hito del asunto, la nave de la polis vecina…
+  function iconoObjetivo(P, accion, obj) {
+    const A = ARTE(); obj = String(obj);
+    const hito = id => '<img class="pt-o-hito" src="' + RUTA + 'hito-' + id + '.svg" alt="" width="34" height="34">';
+    if (obj.indexOf('>') > 0) return A.casa(obj.split('>')[0], 36);
+    if (/:[+-]$/.test(obj)) return (asuntoDe(P, obj.slice(0, -2)) ? hito(obj.slice(0, -2)) : '') + A.piedras(1, obj.slice(-1) === '+');
+    if (DAT().VECINAS[obj]) return A.icono(A.ICONOS.includes(obj) ? obj : 'huesped', 36);
+    if (obj === 'aire') return A.icono('rumor', 36);
+    if (obj === 'grieta' || obj.indexOf('sec:') === 0) return A.icono('espiar', 36);
+    if (asuntoDe(P, obj)) return hito(obj);
+    if (P.casas[obj]) return A.casa(obj, 36);
+    return A.icono('orador', 36);
+  }
+  const RESP_T = { verdad: 'verdad', callar: 'calló', mentir: 'mintió' }, RESP_YO = { verdad: 'verdad', callar: 'callaste', mentir: 'mentiste' };
   function htmlDuelo() {
-    const P = UI.P, D = P.duelo, A = asuntoDe(P, D.id), propio = D.lado === 'si' ? 'a favor' : 'en contra';
-    const piedras = (n, c) => { let s = ''; const k = Math.max(0, Math.min(8, Math.abs(n))); for (let i = 0; i < k; i++) s += '<i></i>'; return '<span class="pt-piedras ' + c + (n < 0 ? ' neg' : '') + '">' + s + '</span> <b>' + (n > 0 ? '+' : '') + n + '</b>'; };
-    let h = cabecera('El debate: «' + A.nombre + '»');
-    h += '<p class="pt-linea">Defiendes el «' + (D.lado === 'si' ? 'sí' : 'no') + '» (' + propio + '). Te responde ' + casaTxt(P, D.rival) + '.</p>';
-    h += '<div class="pt-balanza"><div>Tus piedras ' + piedras(D.mov.tuya, 'mia') + '</div><div>Las suyas ' + piedras(D.mov.rival, 'suya') + '</div></div>';
-    if (D.log.length) h += '<ul class="pt-log">' + D.log.map(e => '<li>' + esc(fraseLog(P, e)) + '</li>').join('') + '</ul>';
-    if (D.pend) h += '<p class="pt-pend">' + esc(Mayus(casaTxt(P, D.rival)) + ' ' + D.pend.texto + '.') + ' ¿Qué respondes?</p>';
-    else if (D.fase === 'tuya') h += '<p class="pt-pend">' + (2 - D.q === 1 ? 'Te queda 1 pregunta' : 'Te quedan 2 preguntas') + ' para ' + casaTxt(P, D.rival) + '.</p>';
+    const P = UI.P, D = P.duelo, A = ARTE(), As = asuntoDe(P, D.id), si = D.lado === 'si';
+    const lado = (id, n, claro, pie) => '<div class="pt-d-lado">' + A.casa(id, 50) + '<span class="pt-d-pie">' + pie + '</span><span class="pt-d-piedras" aria-label="' + n + ' piedras">' + A.piedras(1, claro) + '<b>' + (n > 0 ? '+' : n < 0 ? '−' : '') + Math.abs(n) + '</b><small>piedras</small></span></div>';
+    let h = cabecera('El debate');
+    h += '<p class="pt-lema">«' + esc(As.nombre) + '»</p>';
+    h += '<div class="pt-duelo">' + lado('tuya', D.mov.tuya, si, 'Tú · ' + (si ? 'sí' : 'no'))
+      + '<svg class="pt-d-escena" viewBox="0 0 72 60" width="108" height="90" role="img" aria-label="Defiendes el «' + (si ? 'sí' : 'no') + '». Te responde ' + esc(casaTxt(P, D.rival)) + '.">' + A.escena('debate') + '</svg>'
+      + lado(D.rival, D.mov.rival, !si, esc(P.casas[D.rival].nombre) + ' · ' + (si ? 'no' : 'sí')) + '</div>';
+    if (D.log.length) h += '<ul class="pt-log pt-turnos">' + D.log.map(e => { const mia = e.q === 'tuya';
+      return '<li aria-label="' + esc(fraseLog(P, e)) + '" title="' + esc(fraseLog(P, e)) + '">' + A.casa(mia ? 'tuya' : D.rival, 30) + '<i aria-hidden="true">' + (mia ? 'preguntas a' : 'te pregunta') + '</i>' + A.casa(mia ? D.rival : 'tuya', 30) + A.icono(e.resp, 34) + '<b>' + (mia ? RESP_T[e.resp] : RESP_YO[e.resp]) + '</b></li>'; }).join('') + '</ul>';
+    if (D.pend) h += '<p class="pt-pend">' + A.casa(D.rival, 30) + '<span>' + (D.pend.obj === 'aire' ? 'Te pregunta sin pruebas.' : esc('Te pregunta ' + frasePregunta(P, D.pend.obj, 'tuya') + '.')) + ' ¿Qué respondes?</span></p>';
+    else if (D.fase === 'tuya') h += '<p class="pt-pend"><span>' + (2 - D.q === 1 ? 'Te queda 1 pregunta.' : 'Te quedan 2 preguntas.') + '</span></p>';
     return h;
   }
   // Dos cargos con el mismo texto se dicen una vez, con «×2» (PL4b).
   function cuenta(l) { const o = []; for (const t of l) { const u = o.find(x => x.t === t); if (u) u.n++; else o.push({ t, n: 1 }); } return o.map(u => u.n > 1 ? u.t + ' ×' + u.n : u.t); }
   function htmlJuicio() {
-    const P = UI.P, J = P.juicio; if (!J) return '';
+    const P = UI.P, J = P.juicio, A = ARTE(); if (!J) return '';
     const cargos = cuenta(J.cargos.map(i => { const s = P.secretos.find(x => x.id === i); return '«' + (s ? s.t : '…') + '»'; })).join(', ');
-    return '<p class="pt-linea">' + esc(Mayus(casaTxt(P, J.acusador))) + ' te acusa de ' + esc(cargos) + '.</p>'
-      + '<b class="pt-sub">Los cinco jueces</b><ul class="pt-jueces">' + J.jueces.map(j => '<li class="' + (j.inc > 0 ? 'amigo' : j.inc < 0 ? 'hostil' : '') + '"><b>' + esc(j.nombre) + '</b><span>' + (j.inc > 0 ? 'te mira bien' : j.inc < 0 ? 'te mira mal' : 'te mira regular') + '</span></li>').join('') + '</ul>'
-      + (P.huesped ? '<p class="pt-linea"><small>Tu huésped de ' + esc(DAT().VECINAS[P.huesped.polis].nombre) + (P.testigo ? ' ya habló por ti.' : ' puede hablar por ti como testigo.') + '</small></p>' : '');
+    const mira = j => j.inc > 0 ? 'bien' : j.inc < 0 ? 'mal' : 'regular';
+    return '<p class="pt-linea pt-cargo">' + A.casa(J.acusador, 38) + '<span>' + esc(Mayus(casaTxt(P, J.acusador))) + ' te acusa de ' + esc(cargos) + '.</span></p>'
+      + '<ul class="pt-jueces" aria-label="Los cinco jueces">' + J.jueces.map(j => '<li class="' + (j.inc > 0 ? 'amigo' : j.inc < 0 ? 'hostil' : '') + '" aria-label="' + esc(j.nombre) + ' te mira ' + mira(j) + '">' + A.juez(j.inc, 58) + '<b>' + esc(j.nombre) + '</b><span>' + mira(j) + '</span></li>').join('') + '</ul>'
+      + (P.huesped ? '<p class="pt-estado">' + A.icono('testigo', 30) + '<span>Tu huésped de ' + esc(DAT().VECINAS[P.huesped.polis].nombre) + (P.testigo ? ' ya habló por ti.' : ' puede ser tu testigo.') + '</span></p>' : '');
   }
   function htmlSantuario() {
-    const P = UI.P; return P.oraculo ? '<blockquote class="pt-oraculo">«' + esc(P.oraculo.frase) + '»<small>El oráculo de Delfos, este año' + (P.oraculo.pista ? ' · te dice algo de ' + casaTxt(P, P.oraculo.casa) : ' · sin pista') + '</small></blockquote>' : '';
+    const P = UI.P; return P.oraculo ? '<blockquote class="pt-oraculo">' + ARTE().icono('oraculo', 44) + '<span>' + (/«/.test(P.oraculo.frase) ? esc(P.oraculo.frase.replace(/^Dice: /, '')) : '«' + esc(P.oraculo.frase) + '»') + '<small>' + (P.oraculo.pista ? 'Habla de ' + casaTxt(P, P.oraculo.casa) + '.' : 'El oráculo, este año: sin pista.') + '</small></span></blockquote>' : '';
   }
   function htmlPuerto() {
-    const P = UI.P, t = [];
-    if (P.huesped) t.push('Tu huésped viene de ' + DAT().VECINAS[P.huesped.polis].nombre + '.');
-    if (P.boda) t.push('Hay boda concertada con ' + casaTxt(P, P.boda.casa) + '.');
-    return t.length ? '<p class="pt-linea"><small>' + esc(t.join(' ')) + '</small></p>' : '';
+    const P = UI.P, A = ARTE(), t = [];
+    if (P.huesped) t.push('<p class="pt-estado">' + A.icono('huesped', 30) + '<span>Tu huésped viene de ' + esc(DAT().VECINAS[P.huesped.polis].nombre) + '.</span></p>');
+    if (P.boda) t.push('<p class="pt-estado">' + A.casa(P.boda.casa, 30) + '<span>Boda concertada con ' + esc(casaTxt(P, P.boda.casa)) + '.</span></p>');
+    return t.join('');
   }
-  // La vasija: el año contado en bandas, una por escena. «v» puede ser un año guardado.
-  // PL4c: las escenas se pintan EN la vasija (figura negra sobre barro, una banda por escena con su número y su figura);
-  // debajo, el texto agrupado por estación, con un rótulo que dice qué pasó («Agenda», «Rumor», «Votación»…). Arte de relleno.
-  const ROTULO = { voto: 'Votación', juicio: 'Acusación', veredicto: 'Sentencia', fin: 'Final', tuya: 'Tu casa', rival: 'Rival', ciudad: 'La ciudad' };
-  const ROT_TXT = [[/^Atenas, año/, 'Empieza el año'], [/ presenta «/, 'Agenda'], [/agita la calle/, 'Discordia'], [/^Debate de/, 'Debate'], [/oráculo/i, 'Oráculo'],
-    [/huésped/i, 'Huésped'], [/boda/i, 'Boda'], [/testigo/i, 'Testigo'], [/banquete/i, 'Banquete'], [/rumor/i, 'Rumor'], [/espía|espías/i, 'Espías'], [/ofrenda/i, 'Ofrenda'],
-    [/ostracismo|óstraco/i, 'Ostracismo'], [/Nadie te acusa/, 'Sin juicio']];
-  const rotulo = x => { if (/^(voto|veredicto|fin|juicio)$/.test(x.tipo)) return ROTULO[x.tipo]; for (const r of ROT_TXT) if (r[0].test(x.texto)) return r[1]; return ROTULO[x.tipo] || ''; };
-  // Figuras de cada banda, en una caja de 60x22 (trazos negros)
-  const persona = (x, y, s, br) => '<circle cx="' + x + '" cy="' + (y + 3 * s) + '" r="' + 2.6 * s + '"/><path d="M' + (x - 3 * s) + ' ' + (y + 6 * s) + 'h' + 6 * s + 'l' + 2 * s + ' ' + 12 * s + 'h-' + 10 * s + 'z"/>' + (br ? '<path d="M' + x + ' ' + (y + 8 * s) + 'l' + br * 7 * s + ' -' + 5 * s + '" stroke="#2b1c0a" stroke-width="' + 1.8 * s + '" stroke-linecap="round"/>' : '');
-  const FIGURA = {
-    ciudad: persona(16, 2, 1) + persona(30, 2, 1) + persona(44, 2, 1),
-    tuya: persona(14, 2, 1, 1) + persona(36, 3, .9) + persona(48, 3, .9),
-    rival: persona(18, 2, 1, 1) + persona(42, 2, 1, -1) + '<path d="M26 6l8 8M34 6l-8 8" stroke="#2b1c0a" stroke-width="1.6"/>',
-    voto: '<path d="M22 6h16l-2 14H24z"/><path d="M20 6h20" stroke="#2b1c0a" stroke-width="2"/><circle cx="12" cy="18" r="2.2"/><circle cx="17" cy="16" r="2.2"/><circle cx="44" cy="18" r="2.2"/><circle cx="49" cy="17" r="2.2"/>',
-    juicio: persona(14, 2, 1, 1) + persona(46, 2, 1) + '<path d="M22 9h14" stroke="#2b1c0a" stroke-width="1.8" stroke-dasharray="3 2"/>',
-    veredicto: '<path d="M30 2v18M20 20h20M14 6h32" stroke="#2b1c0a" stroke-width="2" fill="none"/><path d="M14 6l-5 9h10zM46 6l-5 9h10z"/>',
-    fin: '<path d="M30 20c-10 0-16-7-16-16M30 20c10 0 16-7 16-16" stroke="#2b1c0a" stroke-width="2" fill="none"/><path d="M15 8l-4-2M17 13l-5 0M45 8l4-2M43 13l5 0"/><circle cx="30" cy="9" r="3"/>'
-  };
-  let vasN = 0;
-  function svgVasija(E) {
-    const id = 'ptv' + (++vasN), top = 64, bot = 244, n = Math.max(1, E.length), hb = (bot - top) / n;
-    const cuerpo = 'M70 46c-12 18-44 34-44 92 0 62 32 100 74 100s74-38 74-100c0-58-32-74-44-92z';
-    let b = '';
-    E.forEach((x, k) => {
-      const y = top + k * hb, sc = Math.min(1.25, (hb - 4) / 22), w = 60 * sc;
-      b += '<rect x="0" y="' + y.toFixed(1) + '" width="200" height="' + hb.toFixed(1) + '" fill="' + (k % 2 ? '#e2834a' : '#d9703a') + '"/>'
-        + '<path d="M0 ' + y.toFixed(1) + 'h200" stroke="#2b1c0a" stroke-width="2.4"/>'
-        + '<g fill="#2b1c0a" transform="translate(' + (106 - w / 2).toFixed(1) + ' ' + (y + (hb - 22 * sc) / 2).toFixed(1) + ') scale(' + sc.toFixed(3) + ')">' + (FIGURA[x.tipo] || FIGURA.ciudad) + '</g>'
-        + '<circle cx="58" cy="' + (y + hb / 2).toFixed(1) + '" r="' + Math.min(8, hb / 2 - 1.5).toFixed(1) + '" fill="#2b1c0a"/><text x="58" y="' + (y + hb / 2 + 3.6).toFixed(1) + '" text-anchor="middle" font-size="' + Math.min(11, hb * 0.5).toFixed(1) + '" font-weight="bold" fill="#f0dfb8">' + (k + 1) + '</text>';
-    });
-    return '<svg class="pt-vasija-img" viewBox="0 0 200 270" width="200" height="270" role="img" aria-label="Vasija con ' + E.length + ' escenas del año">'
-      + '<defs><clipPath id="' + id + '"><path d="' + cuerpo + '"/></clipPath></defs><ellipse cx="100" cy="258" rx="62" ry="8" fill="#000" opacity=".25"/>'
-      + '<path d="M78 238h44l8 16H70z" fill="#7a3a1a" stroke="#2b1c0a" stroke-width="3" stroke-linejoin="round"/><path d="M74 20h52l-4 26H78z" fill="#c4572b" stroke="#2b1c0a" stroke-width="3" stroke-linejoin="round"/>'
-      + '<path d="' + cuerpo + '" fill="#2b1c0a"/><g clip-path="url(#' + id + ')">' + b + '<path d="M0 ' + bot + 'h200" stroke="#2b1c0a" stroke-width="2.4"/><rect x="0" y="' + bot + '" width="200" height="30" fill="#2b1c0a"/><rect x="0" y="40" width="200" height="' + (top - 40) + '" fill="#2b1c0a"/><path d="M20 55h160" stroke="#d9703a" stroke-width="2.4" stroke-dasharray="7 5"/></g>'
-      + '<path d="' + cuerpo + '" fill="none" stroke="#2b1c0a" stroke-width="3" stroke-linejoin="round"/>'
-      + '<path d="M70 46q-24 6-32 28M130 46q24 6 32 28" fill="none" stroke="#2b1c0a" stroke-width="5" stroke-linecap="round"/><path d="M74 30q-28 0-28 20 0 14 18 16M126 30q28 0 28 20 0 14-18 16" fill="none" stroke="#2b1c0a" stroke-width="6" stroke-linecap="round"/></svg>';
+  // La vasija: un ánfora de figuras negras con una banda por estación y una escena por cada cosa que pasó (js/politeia-arte.js).
+  // PL5: ya no hay una tarjeta de texto por escena. Se toca una escena (o las flechas) y debajo sale su frase, una sola.
+  function htmlBloqueVasija(clave) {
+    const B = UI.vb[clave], A = ARTE(), E = B.E, n = E.length; if (!n) return '';
+    const k = Math.max(0, Math.min(n - 1, B.sel)), x = E[k], e = Math.min(x.estacion, 3);
+    return A.vasija(E, k, { rotulos: E.map(y => ESTACION_NOMBRE[Math.min(y.estacion, 3)] + ': ' + A.rotuloEscena(y)) })
+      + '<div class="pt-leyenda"><button type="button" class="pt-flecha" data-esc-paso="-1" aria-label="Escena anterior"' + (k <= 0 ? ' disabled' : '') + '>‹</button>'
+      + '<div class="pt-ley-txt"><b class="pt-est-n">' + ESTACION_NOMBRE[e] + ' · ' + esc(A.rotuloEscena(x)) + '</b><p class="pt-banda ' + esc(x.tipo) + '">' + esc(x.texto) + '</p><small>' + (k + 1) + ' de ' + n + '</small></div>'
+      + '<button type="button" class="pt-flecha" data-esc-paso="1" aria-label="Escena siguiente"' + (k >= n - 1 ? ' disabled' : '') + '>›</button></div>';
   }
-  // «sinRepetir»: en el final, las bandas de votación, sentencia y final ya están escritas arriba y no se repiten.
-  function htmlVasija(titulo, v, sinRepetir) {
-    let E = v ? v.escenas : REG().escenas(UI.P); const H = v ? (v.hitos || []) : REG().hitos(UI.P);
-    if (sinRepetir) { const r = E.filter(x => !/^(voto|veredicto|fin)$/.test(x.tipo)); if (r.length) E = r; }
-    let txt = '', est = -1;
-    E.forEach((x, k) => { const e = Math.min(x.estacion, 3);
-      if (e !== est) { txt += (est >= 0 ? '</div>' : '') + '<div class="pt-est"><b class="pt-est-n">' + ESTACION_NOMBRE[e] + '</b>'; est = e; }
-      txt += '<div class="pt-banda ' + esc(x.tipo) + '"><i><span class="pt-banda-n">' + (k + 1) + '</span>' + esc(rotulo(x)) + '</i><p>' + esc(x.texto) + '</p></div>'; });
-    if (est >= 0) txt += '</div>';
-    return '<b class="pt-perg-titulo pt-vasija-tit">' + esc(titulo) + '</b><div class="pt-vasija-caja">' + svgVasija(E) + '</div>'
-      + '<div class="pt-bandas">' + txt + '</div>'
-      + (H.length ? '<p class="pt-linea"><small>Dejó en la ciudad: ' + esc(H.map(h => h.cinta).join(', ')) + '.</small></p>' : '');
+  function htmlVasija(titulo, v, clave) {
+    const E = v ? v.escenas : REG().escenas(UI.P), H = v ? (v.hitos || []) : REG().hitos(UI.P);
+    const ant = UI.vb[clave]; UI.vb[clave] = { E, sel: ant && ant.E.length === E.length && ant.id === (v ? v.n : 0) ? ant.sel : 0, id: v ? v.n : 0 };
+    return (titulo ? '<b class="pt-perg-titulo pt-vasija-tit">' + esc(titulo) + '</b>' : '') + '<div class="pt-vasija-caja" data-vb="' + clave + '">' + htmlBloqueVasija(clave) + '</div>'
+      + (H.length ? '<div class="pt-dejo" aria-label="Lo que deja en la ciudad">' + H.map(h => '<span><img src="' + RUTA + 'hito-' + h.id + '.svg" alt="" width="30" height="30">' + esc(h.cinta) + '</span>').join('') + '</div>' : '');
   }
   // Fila pequeña de vasijas pasadas. «menos» quita las últimas (en el final, la del año que acaba de guardarse).
   function htmlVasijasPasadas(menos) {
     const l = leeVasijas(), k = l.length - (menos || 0); if (k <= 0) return '';
-    return '<b class="pt-sub">Vasijas de otros años</b><div class="pt-fila-vasijas">' + l.slice(0, k).map((v, i) => '<button type="button" class="pt-mini' + (UI.vasPas === i ? ' sel' : '') + '" data-pas="' + i + '" aria-label="Vasija del año ' + (v.n || i + 1) + '"><img src="' + RUTA + 'vasija.svg" alt="" width="30" height="38"><span>Año ' + (v.n || i + 1) + '</span></button>').join('') + '</div>';
+    return '<b class="pt-sub">Vasijas de otros años</b><div class="pt-fila-vasijas">' + l.slice(0, k).map((v, i) => '<button type="button" class="pt-mini' + (UI.vasPas === i ? ' sel' : '') + '" data-pas="' + i + '" aria-label="Vasija del año ' + (v.n || i + 1) + '">' + ARTE().vasijaMini(30) + '<span>Año ' + (v.n || i + 1) + '</span></button>').join('') + '</div>';
   }
   function pintaVasija() {
     const el = UI.q('#pt-vas'); if (!UI.vasOn) { el.hidden = true; return; }
     const pas = UI.vasPas != null ? leeVasijas()[UI.vasPas] : null;
-    el.innerHTML = '<div class="pt-fin-caja"><div class="pt-perg-cab">' + '<b class="pt-perg-titulo">La vasija</b><button type="button" class="pt-cerrar" data-x="cerrar-vasija">Cerrar</button></div>'
-      + htmlVasija(pas ? 'La vasija del año ' + (pas.n || UI.vasPas + 1) : 'La vasija de este año', pas) + htmlVasijasPasadas() + '</div>';
+    el.innerHTML = '<div class="pt-fin-caja"><div class="pt-perg-cab">' + '<b class="pt-perg-titulo">' + (pas ? 'La vasija del año ' + (pas.n || UI.vasPas + 1) : 'La vasija de este año') + '</b><button type="button" class="pt-cerrar" data-x="cerrar-vasija">Cerrar</button></div>'
+      + htmlVasija('', pas, 'vas') + htmlVasijasPasadas() + '</div>';
     el.hidden = false; el.scrollTop = 0;
   }
   function pintaPergamino() {
@@ -284,37 +281,38 @@
     let h = '';
     if (UI.paso) {
       const a = UI.paso;
-      h = cabecera(a.nombre, '') + '<p class="pt-linea">' + (a.id === 'preguntar' ? '¿Con qué prueba preguntas? ' : a.id === 'contraatacar' ? '¿Con qué secreto? ' : '¿A quién o a qué? ') + '<small>' + esc(fraseCoste(a.coste)) + '</small></p>'
-        + '<div class="pt-lista">' + a.objetivos.map(o => '<button type="button" class="pt-objetivo" data-o="' + esc(o) + '">' + esc(fraseObjetivo(P, a.id, o)) + '</button>').join('') + '</div>'
-        + '<button type="button" class="pt-atras" data-x="atras">Elegir otra cosa</button>';
+      h = cabecera(a.nombre, '') + '<p class="pt-linea pt-elige">' + ARTE().icono(a.id, 40) + '<span>' + (a.id === 'preguntar' ? '¿Con qué prueba?' : a.id === 'contraatacar' ? '¿Con qué secreto?' : '¿A quién o a qué?') + '</span><span class="pt-a-c" aria-label="' + esc(fraseCoste(a.coste)) + '">' + chipsCoste(a.coste) + '</span></p>'
+        + '<div class="pt-lista">' + a.objetivos.map(o => '<button type="button" class="pt-objetivo" data-o="' + esc(o) + '"><span class="pt-o-ico">' + iconoObjetivo(P, a.id, o) + '</span><span class="pt-o-txt">' + esc(fraseObjetivo(P, a.id, o)) + '</span></button>').join('') + '</div>'
+        + '<button type="button" class="pt-atras" data-x="atras"><b aria-hidden="true">‹</b> Elegir otra cosa</button>';
     } else {
       if (duelo) h += htmlDuelo(); else {
-        h += cabecera(l.n) + (juicio ? '' : '<div class="pt-perg-vineta"><img src="' + RUTA + 'vineta-' + id + '.svg" alt="" width="200" height="120"><p class="pt-linea">' + esc(l.que) + '</p></div>');
+        h += cabecera(l.n) + (juicio ? '' : '<div class="pt-friso-caja">' + ARTE().friso(id, l.n + ': ' + l.que) + '</div><p class="pt-lema">' + esc(l.que) + '</p>');
         if (id === 'tribunal') h += htmlJuicio();
         if (id === 'santuario') h += htmlSantuario();
         if (id === 'puerto') h += htmlPuerto();
       }
       if (UI.msg && UI.msgLugar === id && !(id === 'santuario' && P.oraculo && /^Consultas el oráculo/.test(UI.msg))) h += '<p class="pt-resultado">' + esc(UI.msg) + '</p>';
-      if (lista.length) h += '<div class="pt-lista">' + lista.map(a => botonAccion(a)).join('') + '</div>';
-      else if (!duelo) h += '<p class="pt-vacio">Aquí no hay nada que hacer en esta estación.</p>';
+      if (lista.length) h += '<div class="pt-lista pt-rejilla n' + (lista.length <= 4 ? lista.length : 3) + '">' + lista.map(a => botonAccion(a)).join('') + '</div>';
+      else if (!duelo) h += '<p class="pt-vacio">Nada que hacer aquí en esta estación.</p>';
     }
     pg.innerHTML = h; pg.scrollTop = 0;
   }
 
   // ---------- Fin del año ----------
   const FIN_TXT = { sigue: 'El año acaba y sigues en Atenas con tu casa en pie.', desterrado: 'Los jueces te condenan y te destierran diez años. Tu casa se queda sin cabeza.', revuelta: 'El pueblo pierde la paciencia y se alza en la ciudad. El año acaba en revuelta.' };
-  const VEREDICTO = { limpio: 'Los jueces te absuelven y tu acusador queda en ridículo.', multa: 'Te condenan a una multa.', cargo: 'Te condenan y pierdes el cargo del año.', destierro: 'Te condenan al destierro.', ninguno: 'Nadie te acusó: no hubo juicio.' };
+  const VEREDICTO = { limpio: 'Los jueces te absuelven.', multa: 'Te condenan a una multa.', cargo: 'Pierdes el cargo del año.', destierro: 'Te condenan al destierro.', ninguno: 'Nadie te acusó.' };
   function pintaFin() {
-    const P = UI.P, el = UI.q('#pt-fin'); if (!P.fin) { el.hidden = true; return; }
+    const P = UI.P, el = UI.q('#pt-fin'), A = ARTE(); if (!P.fin) { el.hidden = true; return; }
     if (!P.vasijaGuardada) { P.vasijaGuardada = true; guardaVasija(P); guarda(); pintaHitos(); }
-    const t = P.casas.tuya, v = P.veredicto;
-    let h = '<div class="pt-fin-caja"><b class="pt-perg-titulo">Fin del año</b><p class="pt-resultado">' + esc(FIN_TXT[P.fin.resultado] || P.fin.cronica || 'El año ha terminado.') + '</p>'
-      + '<p class="pt-linea">Plata <b>' + t.plata + '</b> · fama <b>' + t.fama + '</b> · discordia <b>' + P.discordia + '/6</b></p>';
-    // PL4b: primero lo votado y el tribunal; luego la vasija, que hace de crónica (ya no hay lista aparte).
-    if (P.votos.length) h += '<b class="pt-sub">Lo votado</b><ul class="pt-log">' + P.votos.map(x => { const a = asuntoDe(P, x.asunto); return '<li>«' + esc(a ? a.nombre : x.asunto) + '»: ' + (x.resultado === 'si' ? 'se aprueba' : 'se rechaza') + ' (' + x.piedras.si + ' a ' + x.piedras.no + ' piedras).</li>'; }).join('') + '</ul>';
-    h += '<b class="pt-sub">El tribunal</b><p class="pt-linea">' + esc(v ? (VEREDICTO[v.tipo] || '') + (v.de ? ' (' + v.culpables + ' de ' + v.de + ' jueces te hallan culpable)' : '') : 'No llegaste al invierno: no hubo juicio.') + '</p>';
-    h += '<b class="pt-sub">La vasija del año</b>' + htmlVasija('El año en una vasija', null, true) + htmlVasijasPasadas(1)
-      + '<div class="pt-fin-botones"><button type="button" id="pt-otro" class="pt-accion">Otro año</button><button type="button" id="pt-fin-salir" class="pt-cerrar">Salir</button></div></div>';
+    const t = P.casas.tuya, v = P.veredicto, N = A.COL.negro;
+    let h = '<div class="pt-fin-caja"><div class="pt-perg-cab"><b class="pt-perg-titulo">Fin del año</b></div><div class="pt-fin-emblema">' + A.emblemaFin(P.fin.resultado) + '</div><p class="pt-resultado">' + esc(FIN_TXT[P.fin.resultado] || P.fin.cronica || 'El año ha terminado.') + '</p>'
+      + '<p class="pt-linea pt-fin-cifras"><span class="pt-cz" aria-label="plata ' + t.plata + '">' + A.mini('plata', 20, N) + '<b>' + t.plata + '</b></span><span class="pt-cz" aria-label="fama ' + t.fama + '">' + A.mini('fama', 20, N) + '<b>' + t.fama + '</b></span><span class="pt-cz" aria-label="discordia ' + P.discordia + ' de 6">' + A.mini('discordia', 20) + '<b>' + P.discordia + '/6</b></span></p>';
+    // Lo votado: el hito de cada asunto, sus piedras blancas y negras y un sello de sí o no. El tribunal: una piedra por juez.
+    if (P.votos.length) h += '<b class="pt-sub">Lo votado</b><ul class="pt-votos">' + P.votos.map(x => { const a = asuntoDe(P, x.asunto), si = x.resultado === 'si';
+      return '<li class="' + (si ? 'si' : 'no') + '" aria-label="«' + esc(a ? a.nombre : x.asunto) + '»: ' + (si ? 'se aprueba' : 'se rechaza') + ' (' + x.piedras.si + ' a ' + x.piedras.no + ' piedras)"><img src="' + RUTA + 'hito-' + esc(x.asunto) + '.svg" alt="" width="34" height="34"><span class="pt-v-n">' + esc(a ? a.nombre : x.asunto) + '</span><span class="pt-v-p">' + A.piedras(1, true) + '<b>' + x.piedras.si + '</b>' + A.piedras(1, false) + '<b>' + x.piedras.no + '</b></span><i>' + (si ? 'Sí' : 'No') + '</i></li>'; }).join('') + '</ul>';
+    h += '<b class="pt-sub">El tribunal</b><p class="pt-linea pt-tribunal-fin">' + (v && v.de ? '<span aria-label="' + v.culpables + ' de ' + v.de + ' jueces te hallan culpable">' + A.piedras(v.culpables, false) + A.piedras(v.de - v.culpables, true) + '</span>' : A.icono('dar_cuentas', 30)) + '<span>' + esc(v ? (VEREDICTO[v.tipo] || '') : 'No llegaste al invierno.') + '</span></p>';
+    h += '<b class="pt-sub">La vasija del año</b>' + htmlVasija('', null, 'fin') + htmlVasijasPasadas(1)
+      + '<div class="pt-fin-botones"><button type="button" id="pt-otro" class="pt-otro">Otro año</button><button type="button" id="pt-fin-salir" class="pt-cerrar">Salir</button></div></div>';
     el.innerHTML = h; el.hidden = false; el.scrollTop = 0;
     UI.q('#pt-pergamino').hidden = true; alejaCamara();
   }
@@ -359,6 +357,10 @@
     enfoca(ESTACION_INICIO[0], false);
   }
   function clic(e) {
+    const es = e.target.closest('[data-esc], [data-esc-paso]');
+    if (es) { const caja = es.closest('[data-vb]'), B = caja && UI.vb[caja.getAttribute('data-vb')]; if (!B) return;
+      B.sel = es.hasAttribute('data-esc') ? +es.getAttribute('data-esc') : Math.max(0, Math.min(B.E.length - 1, B.sel + (+es.getAttribute('data-esc-paso'))));
+      caja.innerHTML = htmlBloqueVasija(caja.getAttribute('data-vb')); return; }
     const t = e.target.closest('button'); if (!t) return;
     if (t.id === 'pt-salir' || t.id === 'pt-fin-salir') return cerrar();
     if (t.id === 'pt-pasar') return pasa();
@@ -380,11 +382,11 @@
 
   // ---------- API pública ----------
   function abrir(op) {
-    op = op || {}; if (!root.POLITEIA) throw new Error('Falta js/politeia.js'); cerrar(true);
+    op = op || {}; if (!root.POLITEIA) throw new Error('Falta js/politeia.js'); if (!root.POLITEIA_ARTE) throw new Error('Falta js/politeia-arte.js'); cerrar(true);
     const d = root.document, polis = op.polis || 'atenas';
     const P = carga(polis) || root.POLITEIA.nueva({ polis, semilla: op.semilla == null ? (Math.floor(Math.random() * 1e6) + 1) : op.semilla });
     const el = construye(); d.body.appendChild(el);
-    UI = { el, P, polis, alSalir: op.alSalir, lugar: null, paso: null, msg: '', msgLugar: null, acc: {}, hitos: [], vasOn: false, vasPas: null, estabaDuelo: !!P.duelo, juicioVisto: false, q: s => el.querySelector(s) };
+    UI = { el, P, polis, alSalir: op.alSalir, lugar: null, paso: null, msg: '', msgLugar: null, acc: {}, hitos: [], vasOn: false, vasPas: null, vb: {}, estabaDuelo: !!P.duelo, juicioVisto: false, q: s => el.querySelector(s) };
     el.addEventListener('click', clic);
     pintaCifras(); pintaHitos(); UI.acc = accionesPorLugar(); pintaMedallones(); pintaPasar(); pintaFin();
     if (P.duelo) { UI.lugar = 'asamblea'; enfoca('asamblea', true); pintaPergamino(); pintaMedallones(); }

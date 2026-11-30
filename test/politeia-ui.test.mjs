@@ -12,7 +12,7 @@ const SEMILLA = 4242, T0 = Date.now();
 const fallos = [], ok = (c, t) => { if (!c) fallos.push(t); console.log((c ? 'bien  ' : 'MAL   ') + t); };
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css', '.svg': 'image/svg+xml', '.json': 'application/json', '.png': 'image/png', '.glb': 'model/gltf-binary', '.mp3': 'audio/mpeg', '.webmanifest': 'application/manifest+json' };
 const PAGINA = `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>prueba politeia</title><link rel="stylesheet" href="/css/politeia.css">
-<style>body{margin:0;background:#222}</style></head><body><script src="/js/politeia-datos.js"></script><script src="/js/politeia.js"></script><script src="/js/politeia-ui.js"></script></body></html>`;
+<style>body{margin:0;background:#222}</style></head><body><script src="/js/politeia-datos.js"></script><script src="/js/politeia.js"></script><script src="/js/politeia-arte.js"></script><script src="/js/politeia-ui.js"></script></body></html>`;
 const srv = createServer((req, res) => {
   const u = decodeURIComponent(req.url.split('?')[0]);
   if (u === '/__pt.html') { res.writeHead(200, { 'content-type': MIME['.html'] }); return res.end(PAGINA); }
@@ -100,7 +100,8 @@ try {
     await p.click('#pt-pergamino .pt-accion[data-id="preguntar"]'); await p.waitForTimeout(100);
     ok(await p.locator('.pt-objetivo').count() > 0, 'preguntar ofrece objetivos');
     await p.locator('.pt-objetivo').last().click(); await p.waitForTimeout(100);
-    ok(/Preguntaste a/.test(await p.locator('#pt-pergamino').innerText()), 'el debate cuenta lo dicho en frases');
+    { const t = await p.evaluate(() => [...document.querySelectorAll('#pt-pergamino .pt-turnos li')].map(li => ({ a: li.getAttribute('aria-label') || '', ico: li.querySelectorAll('svg').length, b: (li.querySelector('b') || {}).innerText || '' })));
+      ok(t.length >= 1 && t.every(x => /^Preguntaste a|te preguntó/.test(x.a) && x.ico >= 3 && /verdad|call|minti|mentiste/.test(x.b)), 'PL5 el debate cuenta lo dicho con dibujos: quién pregunta, a quién y qué respondió (' + JSON.stringify(t.slice(0, 1)) + ')'); }
   }
   await foto(p, '06-debate');
   // responder de verdad cuando toca
@@ -182,13 +183,14 @@ try {
     if (Pj) {
       await abre(pc, Pj); await pc.click('.pt-medallon[data-lugar="tribunal"]'); await pc.waitForTimeout(450);
       const nj = await pc.locator('.pt-jueces li').count(), tj = await pc.locator('.pt-jueces').innerText();
-      ok(nj === 5 && (tj.match(/te mira (bien|regular|mal)/g) || []).length === 5, 'PL4 el tribunal enseña cinco jueces con nombre y si te miran bien, regular o mal');
+      { const lj = await pc.evaluate(() => [...document.querySelectorAll('.pt-jueces li')].map(li => ({ a: li.getAttribute('aria-label') || '', img: li.querySelectorAll('svg.pt-juez-img').length, w: Math.round((li.querySelector('svg') || li).getBoundingClientRect().width), n: (li.querySelector('b') || {}).innerText || '', m: (li.querySelector('span') || {}).innerText || '' })));
+        ok(nj === 5 && lj.every(j => /te mira (bien|regular|mal)$/.test(j.a) && j.img === 1 && j.w >= 52 && j.n.length > 2 && /^(bien|regular|mal)$/.test(j.m)) && tj.length > 20, 'PL4/PL5 el tribunal enseña cinco jueces dibujados, con nombre y si te miran bien, regular o mal (' + JSON.stringify(lj[0]) + ')'); }
       ok(/te acusa de/.test(await pc.locator('#pt-pergamino').innerText()), 'PL4 el tribunal enseña los cargos');
       { const g = await pc.evaluate(() => { const pg = document.querySelector('#pt-pergamino'), b = pg.querySelector('.pt-accion[data-id="testigo"]'), r = b && b.getBoundingClientRect(), rp = pg.getBoundingClientRect(), pa = document.querySelector('#pt-pasar').getBoundingClientRect();
           return { hay: !!b, st: pg.scrollTop, dentro: !!b && r.top >= rp.top && r.bottom <= rp.bottom - 2 && r.bottom <= pa.top, b: r && Math.round(r.bottom), p: Math.round(Math.min(rp.bottom, pa.top)) }; });
         ok(g.hay && g.st === 0 && g.dentro, 'PL4c el botón del testigo se ve entero sin desplazar, por encima de «Pasar» (' + JSON.stringify(g) + ')'); }
       { const f = await pc.evaluate(() => [...document.querySelectorAll('.pt-jueces li, .pt-jueces li span, .pt-jueces li b')].map(e => parseFloat(getComputedStyle(e).fontSize)));
-        ok(f.length === 15 && Math.min(...f) >= 15, 'PL4c la letra de los jueces mide al menos 15 px (' + Math.min(...f) + ' px)'); }
+        ok(f.length === 15 && Math.min(...f) >= 12, 'PL5 los jueces van dibujados; su nombre y su palabra miden al menos 12 px (' + Math.min(...f) + ' px)'); }
       await jpg(pc, '04-juicio-jueces'); await jpgc(pc, '01-juicio-testigo');
       // PL4b: un cargo con el mismo texto que otro se dice una vez con «×2»
       await pc.evaluate(() => { const P = POLITEIA_UI._estado(), s = P.secretos.find(x => x.id === P.juicio.cargos[0]); const c = JSON.parse(JSON.stringify(s)); c.id = s.id + '-b'; P.secretos.push(c); P.juicio.cargos.push(c.id); });
@@ -231,12 +233,17 @@ try {
       await pd.click('#pt-vasija'); await pd.waitForTimeout(250);
       const nb = await pd.locator('#pt-vas .pt-banda').count();
       ok(await visible(pd, '#pt-vas') && nb >= 1 && nb <= 8 && await pd.locator('#pt-vas .pt-vasija-img').count() === 1, 'PL4 la vasija se abre con su dibujo y escenas en bandas (' + nb + ')');
-      { const v = await pd.evaluate(() => { const r = document.querySelector('#pt-vas .pt-vasija-img'), cards = [...document.querySelectorAll('#pt-vas .pt-banda i')].map(i => i.innerText.replace(/^\d+\s*/, '').trim());
-          let tres = 0; for (let i = 2; i < cards.length; i++) if (cards[i] === cards[i - 1] && cards[i] === cards[i - 2]) tres++;
-          return { w: Math.round(r.getBoundingClientRect().width), pint: r.querySelectorAll('g[transform]').length, nums: r.querySelectorAll('text').length, cards: cards.length, tres, estN: document.querySelectorAll('#pt-vas .pt-est-n').length,
-            est: new Set([...document.querySelectorAll('#pt-vas .pt-est-n')].map(e => e.innerText)).size, conEst: cards.filter(c => /Primavera|Verano|Otoño|Invierno/.test(c)).length, txt: cards.join('|') }; });
-        ok(v.w >= 180 && v.pint === v.cards && v.nums === v.cards, 'PL4c la vasija es grande y lleva pintada una banda numerada por escena (' + v.w + ' px, ' + v.pint + ' de ' + v.cards + ')');
-        ok(v.tres === 0 && v.conEst === 0 && v.estN === v.est, 'PL4c los rótulos no repiten «Primavera · Ciudad»: estación una vez por grupo y rótulo de lo que pasó (' + v.txt + ')'); }
+      // PL5: la vasija es un ánfora grande con una escena pintada por cada cosa que pasó; debajo, una sola frase (la de la escena tocada)
+      { const v = await pd.evaluate(() => { const r = document.querySelector('#pt-vas .pt-vasija-img'), E = POLITEIA.escenas(POLITEIA_UI._estado()), tipos = E.map(POLITEIA_ARTE.tipoEscena);
+          const esc = [...r.querySelectorAll('.pt-esc')], ley = () => (document.querySelector('#pt-vas .pt-ley-txt') || {}).innerText || '', l0 = ley();
+          const mx = Math.max(...Object.values(tipos.reduce((o, t) => (o[t] = (o[t] || 0) + 1, o), {})));
+          return { w: Math.round(r.getBoundingClientRect().width), esc: esc.length, n: E.length, dist: new Set(tipos).size, mx, tipos: tipos.join(','), l0, frases: document.querySelectorAll('#pt-vas .pt-banda').length, sinDibujo: tipos.filter(t => !POLITEIA_ARTE.ESCENAS.includes(t)).length }; });
+        ok(v.w >= 280 && v.esc === v.n && v.sinDibujo === 0, 'PL5 la vasija es grande y lleva pintada una escena por cada cosa que pasó (' + v.w + ' px, ' + v.esc + ' de ' + v.n + ')');
+        ok(v.dist >= Math.min(4, v.n) && v.mx <= 3, 'PL5 las escenas de la vasija son dibujos distintos, no las mismas tres figuras (' + v.tipos + ')');
+        ok(v.frases === 1 && /Primavera|Verano|Otoño|Invierno/.test(v.l0), 'PL5 debajo de la vasija hay una sola frase, con su estación (' + v.l0.replace(/\s+/g, ' ').slice(0, 60) + ')');
+        if (v.n > 1) { await pd.locator('#pt-vas .pt-esc').last().click(); await pd.waitForTimeout(80); const l1 = await pd.locator('#pt-vas .pt-ley-txt').innerText();
+          await pd.click('#pt-vas [data-esc-paso="-1"]'); await pd.waitForTimeout(80); const l2 = await pd.locator('#pt-vas .pt-ley-txt').innerText();
+          ok(l1 !== v.l0 && l2 !== l1 && await pd.locator('#pt-vas .pt-esc.on').count() === 1, 'PL5 tocar una escena de la vasija (o las flechas) cambia la frase y marca la escena'); } }
       await jpg(pd, '05-vasija'); await jpgc(pd, '03-vasija');
       await pd.click('#pt-vas [data-x="cerrar-vasija"]'); await pd.waitForTimeout(100);
       ok(!(await visible(pd, '#pt-vas')), 'PL4 la vasija se cierra');
@@ -314,7 +321,17 @@ try {
         const vig = JSON.stringify((Game.state.mercado || {}).contratos || {}); MercadoUI.cerrar();
         return { cap, tabs, senado: /Senado|censores|publicanos/i.test(txt), pro, k: k.ok, k2: k2.ok, motivo: k.motivo, pu: pu.ok, vig };
       });
-      ok(r.tabs.length === 2 && !r.tabs.some(t => /Senado/i.test(t)) && !r.senado && r.pro === 0, 'PL4d partida de polis: el mercado no trae la pestaña «Senado y aduanas» ni contratos del Senado, aunque se pida (' + JSON.stringify(r.tabs) + ')');
+      ok(r.tabs.length === 3 && !r.tabs.some(t => /Senado/i.test(t)) && !r.senado && r.pro === 0, 'PL4d partida de polis: el mercado no trae la pestaña «Senado y aduanas» ni contratos del Senado, aunque se pida (' + JSON.stringify(r.tabs) + ')');
+      // PL5 (usuario «2A», 30/11): aduanas, casas rivales y sucesos vuelven en una pestaña griega, sin nada romano
+      { const e = await pg.evaluate(() => { const cap = Game.myCities()[0]; MercadoUI.abrir(cap, 'emporio'); const h = document.getElementById('mu'), on = (h.querySelector('.mu-tab.on') || {}).innerText || '', txt = h.innerText;
+          const mas = h.querySelector('[data-m="tasa"][data-d="1"]'), antes = (Game.aduanasVer()[0] || {}).tasa; if (mas) mas.click(); const despues = (Game.aduanasVer()[0] || {}).tasa;
+          const tw = [...h.querySelectorAll('.mu-tab')].every(b => b.scrollWidth <= b.clientWidth + 1); MercadoUI.cerrar();
+          UI.dirty = true; return { on: on.trim(), txt, antes, despues, tw }; });
+        await pg.waitForTimeout(600); const btn = await pg.evaluate(() => (document.querySelector('[data-act="mercadoui"]') || {}).innerText || '');
+        ok(/^Emporio y aduanas$/i.test(e.on) && /ADUANA DEL EMPORIO/i.test(e.txt) && /CASAS RIVALES/i.test(e.txt) && /SUCESOS DEL MES/i.test(e.txt), 'PL5 partida de polis: la pestaña «Emporio y aduanas» trae la aduana, las casas rivales y los sucesos del mes (' + e.on + ')');
+        ok(!/Senado|censor|publican|portori|Roma\b|cónsul/i.test(e.txt), 'PL5 la pestaña del emporio no dice nada romano');
+        ok(e.despues > e.antes && e.tw, 'PL5 la aduana del emporio se sube con «+» y las tres pestañas caben a 390 px (' + e.antes + ' → ' + e.despues + ')');
+        ok(!btn || !/Senado/i.test(btn), 'PL5 el botón del mercado en la ficha de la polis no dice «Senado» (' + btn + ')'); }
       ok(!r.k && !r.k2 && !r.pu && /polis/i.test(r.motivo), 'PL4d partida de polis: proponer un contrato al Senado o pujar con los censores se niega (' + r.motivo + ')');
       await pg.evaluate(() => { const b = document.createElement('button'); b.dataset.act = 'menu'; document.body.appendChild(b); b.click(); b.remove(); }); await pg.waitForTimeout(800);
       const m = await pg.evaluate(() => (document.querySelector('#menu .mprogt') || {}).innerText || '');
