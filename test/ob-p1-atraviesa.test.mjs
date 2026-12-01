@@ -13,20 +13,22 @@ const RAIZ = new URL('../', import.meta.url).pathname, PUERTO = 8518, BASE = `ht
 const { chromium } = createRequire(RAIZ + 'x.js')('playwright');
 const TECHO_F = new URL('./ob-p1-atraviesa.techo.json', import.meta.url).pathname, GUARDA = process.argv.includes('--guarda-techo');
 const MOMENTOS = ['quieto', 'rojo', 'verde', 'choque', 'caidos', 'cede', 'huida'];
+/* OB-P1v7: también el choque de 30 s seguido, congelado en cuatro segundos (choque, empuje, caídos, huida), con la cámara de cine y arriba */
+const TOMAS = [...MOMENTOS.map(m => [m, 'momento=' + m + '&vista=oficial', ['oficial', 'arriba']]), ...[10, 14, 19, 27].map(t => ['c30-' + t, 'choque30=1&t=' + t, ['cine', 'arriba']])];
 const HAY = existsSync(TECHO_F), techo = HAY ? JSON.parse(readFileSync(TECHO_F, 'utf8')) : {};
 const srv = spawn('python3', ['-m', 'http.server', String(PUERTO), '--bind', '127.0.0.1'], { cwd: RAIZ, stdio: 'ignore' });
 await new Promise(r => setTimeout(r, 900));
 const br = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const medido = {}; let errores = 0, mal = 0;
 try {
-  for (const m of MOMENTOS) {
+  for (const [m, q, vistas] of TOMAS) {
     const pg = await br.newPage({ viewport: { width: 844, height: 390 } });
     pg.on('console', x => { if (x.type() === 'error') { errores++; console.log('  [consola]', m, x.text().slice(0, 200)); } });
     pg.on('pageerror', e => { errores++; console.log('  [error]', m, String(e).slice(0, 200)); });
-    await pg.goto(BASE + 'gobierno/maquetas/muro/?momento=' + m + '&vista=oficial', { waitUntil: 'load' });
+    await pg.goto(BASE + 'gobierno/maquetas/muro/?' + q, { waitUntil: 'load' });
     await pg.waitForFunction(() => window.__muro && window.__muro.listo, null, { timeout: 120000 });
     await pg.waitForTimeout(800);
-    for (const v of ['oficial', 'arriba']) {
+    for (const v of vistas) {
       const R = await pg.evaluate(async v => { window.__muro.vista(v); await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))); const R = await window.__muro.choques(); return { hombres: R.hombres, astas: R.astas, cuenta: R.cuenta, ej: R.choques.slice(0, 3) }; }, v);
       console.log(`${m} · ${v}: ${R.hombres} hombres pintados, ${R.astas} lanzas; choques ${JSON.stringify(R.cuenta)}`);
       for (const e of R.ej) console.log('     p. ej.', JSON.stringify(e));

@@ -157,13 +157,16 @@ const faseDe = t => { let f = FASES[0]; for (const x of FASES) if (t >= x[0]) f 
 /* la cámara de cine: claves [segundo, posición (a la derecha, alto, adelante), mira (lo mismo)] respecto al punto de choque */
 const CINE = [[0, [13, 3.0, -2], [0, 1.1, 0]], [6, [9, 2.5, -2.5], [-0.5, 1.2, 0]], [9, [4.6, 2.1, -2.6], [-1.2, 1.25, 0.4]],
   [16, [5.2, 2.5, -3.6], [-1.6, 1.15, 0]], [20.5, [7, 7.5, -7], [-1.5, 0, -0.5]], [25, [4, 11, -10], [0, 0, -3]], [30, [3, 13, -12], [0, 0, -6]]];
+/* en vertical, de 3/4 por detrás de tu muro y alto: las filas de los dos muros se apilan a lo alto de la pantalla (se ve lo hondo) */
+const CINE_V = [[0, [3.5, 6.5, -15], [0, 0.6, 0]], [6, [3, 5, -11], [0, 0.8, 0]], [9, [2.4, 4.2, -7.5], [0, 0.9, 0.8]],
+  [16, [2.8, 4.6, -8.5], [-0.5, 0.8, 0.5]], [20.5, [3.5, 10, -11], [-0.5, 0, -0.5]], [25, [2.5, 14, -12], [0, 0, -3]], [30, [2, 16, -13], [0, 0, -6]]];
 function camCine(p, m) {
   const a = B.bloque('a'), o = B.bloque('b'), F = [Math.sin(a.yaw), -Math.cos(a.yaw)], R = [Math.cos(a.yaw), Math.sin(a.yaw)];
   let dz = o.z - a.z, dx = o.x - a.x; const l = Math.hypot(dx, dz), k0 = l > 12 ? 12 / l : 1; const cx = a.x + dx * k0 / 2, cz = a.z + dz * k0 / 2;
-  const t = Math.min(30, B.t); let i = 0; while (i < CINE.length - 2 && t > CINE[i + 1][0]) i++;
-  const [t0, p0, m0] = CINE[i], [t1, p1, m1] = CINE[i + 1], w = suave(t0, t1, t), L = (u, v) => u.map((x, j) => x + (v[j] - x) * w);
-  const v = vertical ? 1.45 : 1, P = L(p0, p1), M = L(m0, m1);
-  p.set(cx + R[0] * P[0] * v + F[0] * P[2] * v, P[1] * (vertical ? 1.25 : 1), cz + R[1] * P[0] * v + F[1] * P[2] * v);
+  const K = vertical ? CINE_V : CINE, t = Math.min(30, B.t); let i = 0; while (i < K.length - 2 && t > K[i + 1][0]) i++;
+  const [t0, p0, m0] = K[i], [t1, p1, m1] = K[i + 1], w = suave(t0, t1, t), L = (u, v) => u.map((x, j) => x + (v[j] - x) * w);
+  const P = L(p0, p1), M = L(m0, m1);
+  p.set(cx + R[0] * P[0] + F[0] * P[2], P[1], cz + R[1] * P[0] + F[1] * P[2]);
   m.set(cx + R[0] * M[0] + F[0] * M[2], M[1], cz + R[1] * M[0] + F[1] * M[2]);
 }
 
@@ -246,7 +249,7 @@ let tBanda = 0;
 function banda() {
   const a = B.bloque('a'), b = B.bloque('b'), yo = B.tu.hombre();
   $('mTu').firstChild.style.width = Math.round(a.moral * 100) + '%'; $('mSu').firstChild.style.width = Math.round(b.moral * 100) + '%';
-  if (GUION) { const t = Math.min(30, B.t), s = Math.floor(t); $('obj').textContent = '0:' + String(s).padStart(2, '0') + ' · ' + (B.t > 30 && fin ? fin : faseDe(t)[1]); }
+  if (GUION) { const t = Math.min(30, B.t + 0.01), s = Math.floor(t); $('obj').textContent = '0:' + String(s).padStart(2, '0') + ' · ' + (B.t > 30 && fin ? fin : faseDe(t)[1]); }
   else $('obj').textContent = fin || 'Haz huir a los hoplitas de Argos';
   const de = (x, nom) => nom + ': ' + (x.roto ? 'huye' : CAUSA[x.causa] || x.causa);
   $('est').textContent = (vista === 'arriba' ? '' : yo ? 'Tu hombre: ' + (yo.vida > 0.7 ? 'entero' : yo.vida > 0.4 ? 'herido' : 'muy herido') + ' · ' : '') + de(a, 'Tu muro') + ' · ' + de(b, 'Argos');
