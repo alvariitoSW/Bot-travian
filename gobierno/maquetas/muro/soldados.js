@@ -46,10 +46,10 @@ function hazTabla(nv, MOV, huesos36, AG) {
    · seis de cada diez llevan yelmo CORINTIO: la cara se pinta de bronce menos los ojos y la raja de la boca (Heródoto 4.180; los vasos);
    · los demás, cara abierta con la SOMBRA del casco sobre la frente y los ojos, y barba casi todos;
    · la piel es mate (sin brillo de plástico) y va de trigueña a muy morena. vCara = sitio del punto en la cabeza en reposo (m) y su peso. */
-const CARA_CAB = 'varying vec4 vCara; float obPiel = 0.0; float obBronce = 0.0;\n';
+const CARA_CAB = 'varying vec4 vCara; varying vec4 vRep; varying float vFila; uniform float uMasa; float obPiel = 0.0; float obBronce = 0.0;\n';
 const CARA = `{ vec4 mk2 = uHayMasc > 0.5 ? texture2D(uMasc, vMapUv) : vec4(0.0); float piel2 = mk2.g * (1.0 - smoothstep(0.2, 0.6, mk2.r)) * (1.0 - smoothstep(0.2, 0.6, mk2.b)); obPiel = piel2;
     float enCara = smoothstep(0.5, 0.9, vCara.w) * smoothstep(0.035, 0.06, vCara.z) * step(vCara.y, 0.135), ax = abs(vCara.x);
-    float corintio = step(fract(vVar.w * 5.3 + vVar.y * 3.1), 0.6);
+    float corintio = step(fract(vVar.w * 5.3 + vVar.y * 3.1), 0.8);
     float ojo = (1.0 - smoothstep(0.011, 0.017, abs(vCara.y - 0.086))) * smoothstep(0.006, 0.012, ax) * (1.0 - smoothstep(0.046, 0.054, ax));
     float raja = (1.0 - smoothstep(0.010, 0.015, ax)) * (1.0 - smoothstep(0.040, 0.050, vCara.y));
     float bronce = enCara * corintio * piel2 * (1.0 - max(ojo, raja)); obBronce = bronce;
@@ -57,25 +57,38 @@ const CARA = `{ vec4 mk2 = uHayMasc > 0.5 ? texture2D(uMasc, vMapUv) : vec4(0.0)
     diffuseColor.rgb = mix(diffuseColor.rgb, metal, bronce);
     /* lo que asoma por los huecos del corintio, en sombra; la cara abierta, con la sombra del casco de la frente a la nariz */
     float sombra = enCara * piel2 * mix(0.25 + 0.55 * smoothstep(0.02, 0.10, vCara.y), 0.72, corintio * max(ojo, raja));
-    diffuseColor.rgb *= 1.0 - sombra * (1.0 - bronce); }`;
+    diffuseColor.rgb *= 1.0 - sombra * (1.0 - bronce);
+    /* vuelta 6 · MÁS BRONCE Y HOMBRES DISTINTOS (sin arte de fuera; panoplias mezcladas: Snodgrass 1967, cap. 3; Jarva, Archaiologia on Archaic Greek Body Armour, 1995):
+       · cuatro de cada diez llevan CORAZA DE BRONCE (de campana) en vez de lino: el torso se pinta de metal, con el reborde de la cintura y la raya del pecho;
+       · la cimera cambia: uno de cada cuatro no lleva, y las hay blancas y negras además de las del color del bando */
+    float s6 = fract(vVar.x * 7.7 + vVar.z * 3.3), propio = step(vRep.w, 0.5) * (1.0 - piel2);
+    float torso = propio * smoothstep(1.015, 1.035, vRep.y) * (1.0 - smoothstep(1.39, 1.41, vRep.y)) * (1.0 - smoothstep(0.25, 0.275, abs(vRep.x))) * step(s6, 0.36);
+    float rb2 = ruido(vObj * 17.0 + vVar.y * 5.0), surco = 1.0 - 0.35 * (1.0 - smoothstep(0.0, 0.012, abs(vRep.x))) * step(0.0, vRep.z) - 0.3 * (1.0 - smoothstep(0.0, 0.02, abs(vRep.y - 1.05))) - 0.22 * (1.0 - smoothstep(0.0, 0.015, abs(vRep.y - 1.27))) * step(0.0, vRep.z) * smoothstep(0.02, 0.06, abs(vRep.x));
+    diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.56, 0.38, 0.17) * (0.70 + 0.5 * rb2) * surco * (0.8 + 0.5 * smoothstep(1.0, 1.45, vRep.y)), torso); obBronce = max(obBronce, torso);
+    float cim = propio * smoothstep(1.795, 1.80, vRep.y) * (1.0 - smoothstep(0.03, 0.04, abs(vRep.x))), s7 = fract(vVar.w * 3.7 + vVar.x * 9.1);
+    if (cim > 0.5 && s7 < 0.24) discard;
+    diffuseColor.rgb = mix(diffuseColor.rgb, s7 < 0.5 ? vec3(0.86, 0.82, 0.72) * (0.6 + 0.5 * rb2) : vec3(0.07, 0.06, 0.06), cim * step(0.24, s7) * step(s7, 0.62));
+    /* las filas de detrás van a la sombra de los de delante (sol bajo): el cuerpo se oscurece de los hombros para abajo y arriba quedan, al sol, yelmos, cimeras y lanzas */
+    diffuseColor.rgb *= mix(1.0, mix(1.0 - 0.5 * min(vFila, 2.0) * 0.5, 1.0, smoothstep(1.05, 1.6, vObj.y)), step(0.5, vFila) * uMasa); }`;
 /* el material del nivel: lee la tabla de captura, funde una tercera fila (el movimiento de antes) y gira la cabeza de cada hombre.
    userData.huesos lo lee la medida de choques (bloque/fisica.js) */
+const U_MASA = { value: 1 };   /* cuánta sombra llevan las filas de detrás (1 a pie; 0 desde arriba, donde manda el color de cada bando) */
 function conHuesos(mat, tex) {
   const m = mat.clone(), ob = mat.onBeforeCompile;
-  m.onBeforeCompile = (sh, r) => { ob(sh, r); sh.uniforms.uHuesos = { value: tex };
-    sh.vertexShader = 'attribute vec2 aMez; attribute vec2 aGesto; varying vec4 vCara;\n' + sh.vertexShader
+  m.onBeforeCompile = (sh, r) => { ob(sh, r); sh.uniforms.uHuesos = { value: tex }; sh.uniforms.uMasa = U_MASA;
+    sh.vertexShader = 'attribute vec2 aMez; attribute vec2 aGesto; attribute float aFila; varying vec4 vCara; varying vec4 vRep; varying float vFila;\n' + sh.vertexShader
       .replace('sk = sk * (1.0 - aCuadro.z) + s2 * aCuadro.z; }', 'sk = sk * (1.0 - aCuadro.z) + s2 * aCuadro.z; }\n  if (aMez.y > 0.001) sk = sk * (1.0 - aMez.y) + piel(int(aMez.x + 0.5)) * aMez.y;')
-      .replace('float gira = ', '{ float gy = aGesto.x * wc, gx = aGesto.y * wc, cy = cos(gy), sy = sin(gy), cx = cos(gx), sx = sin(gx); vec3 q = pcab - uCab.xyz; q = vec3(q.x, q.y * cx - q.z * sx, q.y * sx + q.z * cx); q = vec3(q.x * cy + q.z * sy, q.y, q.z * cy - q.x * sy); pcab = uCab.xyz + q; }\n  vCara = vec4(position - uCab.xyz, wc);\n  float gira = ');
+      .replace('float gira = ', '{ float gy = aGesto.x * wc, gx = aGesto.y * wc, cy = cos(gy), sy = sin(gy), cx = cos(gx), sx = sin(gx); vec3 q = pcab - uCab.xyz; q = vec3(q.x, q.y * cx - q.z * sx, q.y * sx + q.z * cx); q = vec3(q.x * cy + q.z * sy, q.y, q.z * cy - q.x * sy); pcab = uCab.xyz + q; }\n  vCara = vec4(position - uCab.xyz, wc); vRep = vec4(position, aSet); vFila = aFila;\n  float gira = ');
     sh.fragmentShader = CARA_CAB + sh.fragmentShader.replace('{ float alto = vObj.y;', CARA + '\n  { float alto = vObj.y;').replace('smoothstep(0.25, 0.95, h2) * 0.75', 'smoothstep(0.02, 0.45, h2) * 0.95')
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n  roughnessFactor = mix(mix(roughnessFactor, 0.94, obPiel), 0.46, obBronce);').replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\n  metalnessFactor = mix(mix(metalnessFactor, 0.0, obPiel), 0.92, obBronce);');
     /* luz de borde (el sol bajo de la tarde recorta a cada hombre): un filo cálido donde la figura se vuelve canto */
     sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', '{ float fb = pow(1.0 - saturate(dot(normal, normalize(vViewPosition))), 3.0); outgoingLight += vec3(1.0, 0.80, 0.56) * fb * 0.30 * (0.35 + 0.65 * saturate(normal.y * 0.5 + 0.6)); }\n#include <opaque_fragment>'); };
-  const k0 = mat.customProgramCacheKey; m.customProgramCacheKey = () => k0() + '-ob-captura5'; m.userData.huesos = tex.image.data; return m;
+  const k0 = mat.customProgramCacheKey; m.customProgramCacheKey = () => k0() + '-ob-captura6c'; m.userData.huesos = tex.image.data; return m;
 }
 
 export const COLORES = { a: '#2f5fb0', b: '#a8392a' };
 /* piel de trigueña a muy morena (el sol del Peloponeso), pelo y barba oscuros: que no haya dos caras iguales ni rosadas */
-const GRIEGO = Object.assign({}, PUEBLOS.griego, { piel: [[0.93, 0.76, 0.62], [0.50, 0.36, 0.27]], pelo: [[0.22, 0.19, 0.17], [0.80, 0.62, 0.48]], barba: [0.06, 0.045, 0.035] });
+const GRIEGO = Object.assign({}, PUEBLOS.griego, { piel: [[0.80, 0.63, 0.48], [0.46, 0.32, 0.23]], pelo: [[0.22, 0.19, 0.17], [0.80, 0.62, 0.48]], barba: [0.06, 0.045, 0.035] });
 /* la túnica de lino del hoplita es blanca en la textura (la máscara de equipo solo tiñe escudo y mangas): para que tu muro se lea azul desde
    arriba, se tiñe lo claro y poco saturado de tu bando (como bloque/escena.js azulea, FU3b). La piel, el bronce y el cuero se quedan */
 function tine(mat, color, clave) {
@@ -112,9 +125,9 @@ export async function crearHoplitas({ escena, cap = 96 }) {
   if (AG) for (const S0 of [sa, sb]) S0.niveles.forEach((nv, i) => { if (i > 0 && !nv.geo.userData.puno) { nv.geo.userData.puno = true; cierraMalla(nv, sa.niveles[0], AG.K); } });
   const tablas = sa.niveles.map((nv, i) => hazTabla(nv, MOV, huesos36, i === 0 ? AG : null));
   const S = { a: sa, b: sb }, T = { a: [], b: [] };
-  const masAtributos = (t, n) => { const g = t.malla.geometry, mz = new THREE.InstancedBufferAttribute(new Float32Array(n * 2), 2), ge = new THREE.InstancedBufferAttribute(new Float32Array(n * 2), 2); mz.setUsage(THREE.DynamicDrawUsage); ge.setUsage(THREE.DynamicDrawUsage); g.setAttribute('aMez', mz); g.setAttribute('aGesto', ge); };
+  const masAtributos = (t, n) => { const g = t.malla.geometry, mz = new THREE.InstancedBufferAttribute(new Float32Array(n * 2), 2), ge = new THREE.InstancedBufferAttribute(new Float32Array(n * 2), 2); mz.setUsage(THREE.DynamicDrawUsage); ge.setUsage(THREE.DynamicDrawUsage); g.setAttribute('aMez', mz); g.setAttribute('aGesto', ge); const fi = new THREE.InstancedBufferAttribute(new Float32Array(n), 1); fi.setUsage(THREE.DynamicDrawUsage); g.setAttribute('aFila', fi); };
   for (const b of ['a', 'b']) S[b].niveles.forEach((nv, i) => {
-    const n = i === 0 ? CERCA.n + 4 : cap, t = tropa(nv, n); masAtributos(t, n); t.malla.material = conHuesos(nv.mat, tablas[i].tex); tine(t.malla.material, b === 'a' ? '#3a6cc8' : '#93301f', b === 'a' ? 'azul' : 'rojo'); t.tabla = tablas[i]; t.nivel = i; escena.add(t.malla); T[b].push(t);
+    const n = i === 0 ? CERCA.n + 4 : cap, t = tropa(nv, n); masAtributos(t, n); t.malla.material = conHuesos(nv.mat, tablas[i].tex); tine(t.malla.material, b === 'a' ? '#3a6cc8' : '#7c2417', b === 'a' ? 'azul' : 'rojo'); t.tabla = tablas[i]; t.nivel = i; escena.add(t.malla); T[b].push(t);
   });
   /* el manto (clámide), en los dos niveles cercanos */
   const CAPAS = { a: [], b: [] }, COL_CAPA = { a: '#2c4470', b: '#74332a' };
@@ -213,7 +226,7 @@ export async function crearHoplitas({ escena, cap = 96 }) {
       const mu = !h.vivo && c.suelta != null && t - h.muerto.t > c.suelta ? 4 : 5;   /* el caído suelta la lanza al llegar al suelo (no cruza a otros caídos) */
       g.aCuadro.setXYZ(i, c.ini + a, c.ini + b, w); g.aCuadro.needsUpdate = true; g.aMuestra.setX(i, mu); g.aMuestra.needsUpdate = true;
       let mf = 0, mw = 0; if (V.pk) { mf = C[V.pk].ini + Math.round(V.pf); mw = 1 - ss((t - V.desde) / V.dur); }
-      g.aMez.setXY(i, mf, mw); g.aMez.needsUpdate = true; g.aGesto.setXY(i, V.gy, V.gx); g.aGesto.needsUpdate = true;
+      g.aMez.setXY(i, mf, mw); g.aMez.needsUpdate = true; g.aGesto.setXY(i, V.gy, V.gx); g.aGesto.needsUpdate = true; g.aFila.setX(i, h.vivo && !h.huye ? h.fila : 0); g.aFila.needsUpdate = true;
       if (n < 2 && azar(h.semilla, 13) > 0.3) { const vF = h.vivo ? h.vx * Math.sin(h.yaw) - h.vz * Math.cos(h.yaw) : 0, vL = h.vivo ? h.vx * Math.cos(h.yaw) + h.vz * Math.sin(h.yaw) : 0; CAPAS[h.bando][n].pon(M4.elements, c.ini + a, c.ini + b, w, mf, mw, vL, vF, h.semilla); }
       if (resalta && resalta.h === h) { const ts = SIL[h.bando], k = ts.sig(), gs = ts.malla.geometry.attributes; ts.matriz(k, M4.elements); ts.vars(k, var4); gs.aCuadro.setXYZ(k, c.ini + a, c.ini + b, w); gs.aCuadro.needsUpdate = true; gs.aMuestra.setX(k, mu); gs.aMuestra.needsUpdate = true; gs.aMez.setXY(k, mf, mw); gs.aMez.needsUpdate = true; gs.aGesto.setXY(k, V.gy, V.gx); gs.aGesto.needsUpdate = true; }
     }
@@ -265,5 +278,5 @@ export async function crearHoplitas({ escena, cap = 96 }) {
       if (rad < propio.rr - 0.02 && pen > 0.025) out.push({ id: h.id, fila: h.fila, clip: V.k, cuanto: Math.round(pen * 100) / 100 }); }
     return out;
   }
-  return { pinta, tira, cabezaEscudo, lanzaDe, vis, resalta: ponResalta, T, S, clips: C, mallas: () => [...T.a, ...T.b].map(t => t.malla), zancada: C.andarG.zancada };
+  return { pinta, tira, cabezaEscudo, lanzaDe, vis, masa: v => { U_MASA.value = v; }, resalta: ponResalta, T, S, clips: C, mallas: () => [...T.a, ...T.b].map(t => t.malla), zancada: C.andarG.zancada };
 }

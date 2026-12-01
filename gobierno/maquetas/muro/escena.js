@@ -38,12 +38,35 @@ const lienzo = $('lienzo'), renderer = new THREE.WebGLRenderer({ canvas: lienzo,
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2)); prepararLuz(THREE, renderer);
 const escena = new THREE.Scene(); escena.background = new THREE.Color(MUNDO.horiz); escena.fog = new THREE.FogExp2(MUNDO.bruma, brumaPara(40));
 const camara = new THREE.PerspectiveCamera(60, 1, 0.08, 12000);
-const SOL = new THREE.Vector3(...MUNDO.sol).normalize();
-const hemi = new THREE.HemisphereLight(...MUNDO.cielo); hemi.intensity *= 0.72; escena.add(hemi);   /* OB-P1 v5: tarde baja: menos luz del cielo, más sol y más cálido, sombras largas */
-const luz = new THREE.DirectionalLight(MUNDO.colSol, MUNDO.fuerzaSol * 1.22); luz.color.lerp(new THREE.Color('#ff9a4a'), 0.38); luz.position.copy(SOL).multiplyScalar(40); escena.add(luz);
+/* OB-P1 v6 · LA TARDE BAJA (imágenes 1 y 2 del usuario): el sol a unos 11 grados, delante y a la derecha; cielo de oro junto al horizonte y azul hondo
+   arriba; sombras largas. Se hace AQUÍ, en la escena de la maqueta: js/gfx/campo-mando.js no se toca (pase a Gráficos en el parte) */
+const SOL = new THREE.Vector3(0.60, 0.195, -0.78).normalize();
+function cieloTarde(tCielo) {
+  return new THREE.Mesh(new THREE.SphereGeometry(9000, 40, 20), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false,
+    uniforms: { uCielo: { value: tCielo }, uSol: { value: SOL }, uH: { value: new THREE.Color('#e9b06c') } },
+    vertexShader: 'varying vec3 vD; void main(){ vD = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: `varying vec3 vD; uniform sampler2D uCielo; uniform vec3 uSol, uH;
+    void main(){ vec3 d = normalize(vD); float e = asin(clamp(d.y, -1.0, 1.0)), s = max(dot(d, uSol), 0.0), az = max(dot(normalize(d.xz + 1e-5), normalize(uSol.xz)), 0.0);
+      vec3 c = texture2D(uCielo, vec2(fract((atan(d.z, d.x) - atan(uSol.z, uSol.x)) / 6.2831853 + 0.1), clamp((e + 0.0733) / 1.6441, 0.002, 0.998))).rgb; c = pow(c, vec3(1.3));
+      float lum = dot(c, vec3(0.3, 0.59, 0.11)), nube = smoothstep(0.50, 0.85, lum);
+      /* el azul se hace hondo y algo violeta arriba; junto al horizonte, oro; hacia el sol, naranja */
+      vec3 alto = vec3(0.13, 0.22, 0.46), medio = vec3(0.40, 0.52, 0.72), bajo = mix(vec3(0.93, 0.66, 0.40), vec3(1.0, 0.60, 0.26), az * az);
+      vec3 fondo = mix(bajo, mix(medio, alto, smoothstep(0.25, 0.9, e)), smoothstep(0.02, 0.13 + 0.10 * az * az, e));
+      /* las nubes, encendidas por debajo: rosa y oro del lado del sol, gris malva del otro */
+      vec3 nub = mix(vec3(0.56, 0.47, 0.50), vec3(1.0, 0.74, 0.50), 0.35 + 0.65 * az) * (0.55 + 0.75 * lum);
+      c = mix(fondo, nub, nube * 0.9);
+      c = mix(uH * mix(0.9, 1.12, az), c, smoothstep(-0.01, 0.07, e));
+      c += vec3(1.0, 0.62, 0.30) * (pow(s, 6.0) * 0.55 + pow(s, 60.0) * 1.0) + vec3(1.0, 0.93, 0.80) * smoothstep(0.9992, 0.9997, s) * 6.0;
+      gl_FragColor = vec4(c, 1.0);
+      #include <tonemapping_fragment>
+      #include <colorspace_fragment>
+    }` }));
+}
+const hemi = new THREE.HemisphereLight(0x9fb0d8, 0x6a4c2e, MUNDO.cielo[2] * 0.56); escena.add(hemi);   /* OB-P1 v5: tarde baja: menos luz del cielo, más sol y más cálido, sombras largas */
+const luz = new THREE.DirectionalLight(MUNDO.colSol, MUNDO.fuerzaSol * 1.22); luz.color.lerp(new THREE.Color('#ff8a3a'), 0.55); luz.intensity *= 1.12; escena.background.set('#e9b06c'); escena.fog.color.set('#cf9e6a'); luz.position.copy(SOL).multiplyScalar(40); escena.add(luz);
 const relleno = new THREE.DirectionalLight(MUNDO.relleno[0], MUNDO.relleno[1]); relleno.position.set(MUNDO.relleno[2], MUNDO.relleno[3], MUNDO.relleno[4]); escena.add(relleno);
 const texCielo = new THREE.TextureLoader().load('gobierno/maquetas/testudo-luz-campo/arte/cielo.jpg'); texCielo.colorSpace = THREE.SRGBColorSpace; texCielo.wrapS = THREE.RepeatWrapping; texCielo.generateMipmaps = false; texCielo.minFilter = THREE.LinearFilter;
-escena.add(crearCielo(THREE, texCielo, SOL));
+escena.add(cieloTarde(texCielo));
 let vertical = false;
 function medir() { const w = innerWidth, h = innerHeight; vertical = h > w; renderer.setSize(w, h, false); camara.aspect = w / h; camara.fov = vertical ? 74 : 58; camara.updateProjectionMatrix(); }
 addEventListener('resize', medir); medir();
@@ -53,7 +76,7 @@ const sombras = (() => {
   const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), r = g.createRadialGradient(32, 32, 0, 32, 32, 32);
   r.addColorStop(0, 'rgba(0,0,0,.8)'); r.addColorStop(0.55, 'rgba(0,0,0,.4)'); r.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64);
   const geo = new THREE.PlaneGeometry(1.1, 1.1); geo.rotateX(-Math.PI / 2);
-  const m = new THREE.InstancedMesh(geo, new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, color: 0x1a1208, opacity: 0.42, polygonOffset: true, polygonOffsetFactor: -2 }), 260);
+  const m = new THREE.InstancedMesh(geo, new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, color: 0x1a1208, opacity: 0.5, polygonOffset: true, polygonOffsetFactor: -2 }), 260);
   m.frustumCulled = false; m.count = 0; m.renderOrder = 1; escena.add(m); return m;
 })();
 /* la raya del primer choque: tierra pisada y oscura donde se encontraron los dos muros. No es un rótulo: es el suelo. Quien la deja atrás, gana;
@@ -163,9 +186,10 @@ function pinta() {
   const yo = B.tu.hombre();
   const r0 = yo && yo.vivo && vista !== 'arriba' ? (yo.rival || B.rivalDe(yo)) : null, f0 = r0 && r0.d.fase;
   HO.resalta(r0 && (f0 === 'arma' || f0 === 'golpe' || f0 === 'abierto') ? r0 : null, f0 === 'abierto' ? '#6fd44e' : '#ff4a2e');
+  HO.masa(vista === 'arriba' ? 0 : 1);
   HO.pinta(B.hombres, camara, B.t, { oculta: vista === 'arriba' ? null : yo, lejosCam: vista === 'arriba' ? 0 : 0.85, ver, H, adel: pausa ? 0 : Math.min(acum, 1 / 30) });
   let n = 0; for (const h of B.hombres) { if (h.fuera || n >= 260) continue;
-    if (h.vivo) { const sx = h.x - SOMBRA.dx * 0.95, sz = h.z - SOMBRA.dz * 0.95; QD.setFromAxisAngle(EJE_Y, SOMBRA.giro); PD.set(sx, H(sx, sz) + 0.03, sz); ED.set(0.8, 1, 2.9); M4.compose(PD, QD, ED); sombras.setMatrixAt(n++, M4); continue; }   /* sol bajo: la sombra, larga y hacia el otro lado */
+    if (h.vivo) { const sx = h.x - SOMBRA.dx * 2.35, sz = h.z - SOMBRA.dz * 2.35; QD.setFromAxisAngle(EJE_Y, SOMBRA.giro); PD.set(sx, H(sx, sz) + 0.03, sz); ED.set(0.72, 1, 5.4); M4.compose(PD, QD, ED); sombras.setMatrixAt(n++, M4); continue; }   /* sol bajo: la sombra, larga y hacia el otro lado */
     /* el caído: tierra pisada y oscura bajo su cuerpo, a lo largo (que se lea entre la hierba) */
     const m = h.muerto, k = Math.min(1, (B.t - m.t) / 1.2), cx = m.x + m.dx * 0.65 * k, cz = m.z + m.dz * 0.65 * k;
     QD.setFromAxisAngle(EJE_Y, Math.atan2(m.dx, m.dz)); PD.set(cx, H(cx, cz) + 0.035, cz); ED.set(1.0, 1, 1 + 1.1 * k); M4.compose(PD, QD, ED); sombras.setMatrixAt(n++, M4); }
