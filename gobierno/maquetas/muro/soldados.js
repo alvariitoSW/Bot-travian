@@ -255,24 +255,47 @@ export async function crearHoplitas({ escena, cap = 96 }) {
     /* v8: lo que separa cada bloque del enemigo más cercano (de primera fila a primera fila): a ~6 m se bajan las lanzas */
     const gap = new Map(); for (const h of hombres) if (h.bloque && !gap.has(h.bloque)) gap.set(h.bloque, 99);
     for (const b of gap.keys()) for (const o of gap.keys()) if (o.bando !== b.bando && !o.roto) gap.set(b, Math.min(gap.get(b), Math.hypot(o.x - b.x, o.z - b.z)));
+    /* al caído lo apartan los pies de los que pasan (v6; v8c: también girado, y desde donde se PINTA cada vivo; otra = segunda pasada, tras el paso atrás de las filas) */
+    const RV = 0.78, ponCaido = (h, viv, otra) => { const m = h.muerto, O = m.ap || (m.ap = { x: 0, z: 0, a: 0 });
+        /* v8c: además de correrse, el caído puede quedar algo girado en el suelo (hasta 0,9 rad): entre dos vivos a veces no cabe recto */
+        const dir = (q, oa) => { const g = (oa && oa.a) || 0, c = Math.cos(g), s = Math.sin(g); return [q.dx * c - q.dz * s, q.dx * s + q.dz * c]; };
+        /* lo que se pisan: empuje (px, pz) y lo más hondo que entra (res) */
+        /* v8c: la lanza que aún lleva en la mano otro que cae (a ras de suelo) tampoco pasa por su cuerpo */
+        const astas = []; for (const o of hombres) { if (o.vivo || o.fuera || o === h || !o.muerto) continue; const W = vis.get(o.id); if (!W || W.k == null || !W.m16 || t - o.muerto.t > (C[W.k].suelta ?? 9)) continue;
+          const lz = lanzaDe(o); if (lz) for (let q = 0; q <= 16; q++) { const u = q / 16, y = lz.regaton[1] + (lz.punta[1] - lz.regaton[1]) * u; if (y < 0.6) astas.push([lz.regaton[0] + (lz.punta[0] - lz.regaton[0]) * u, lz.regaton[2] + (lz.punta[2] - lz.regaton[2]) * u]); } }
+        /* y la suya, si aún la lleva, no pasa por otro caído: sus puntos bajos, en el cuerpo del caído (a lo largo, de lado), para moverlos con él */
+        const mia = []; { const W = vis.get(h.id); if (W && W.k != null && W.m16 && m.pdx != null && t - m.t <= (C[W.k].suelta ?? 9)) { const lz = lanzaDe(h), px0 = W.m16[12], pz0 = W.m16[14];
+          if (lz) for (let q = 0; q <= 16; q++) { const u = q / 16, y = lz.regaton[1] + (lz.punta[1] - lz.regaton[1]) * u; if (y >= 0.6) continue; const ex = lz.regaton[0] + (lz.punta[0] - lz.regaton[0]) * u - px0, ez = lz.regaton[2] + (lz.punta[2] - lz.regaton[2]) * u - pz0; mia.push([ex * m.pdx + ez * m.pdz, -ex * m.pdz + ez * m.pdx]); } } }
+        const empuje = () => { let px = 0, pz = 0, res = 0; const [mx, mz] = dir(m, O);
+          /* v8: los otros caídos también estorban (un cuerpo no cae dentro de otro): su tronco, como un punto */
+          for (const o of hombres) { if (o.vivo || o.fuera || o === h || !o.muerto) continue; const q = o.muerto, oa = q.ap || { x: 0, z: 0 }, [qx, qz] = dir(q, oa);
+            for (const s1 of [0.3, 1.05]) for (const s2 of [0.3, 1.05]) { const ex = q.x + oa.x + qx * s2 - (m.x + O.x + mx * s1), ez = q.z + oa.z + qz * s2 - (m.z + O.z + mz * s1), dd = Math.hypot(ex, ez); if (dd < 0.62 && dd > 1e-3) { px -= ex / dd * (0.62 - dd) * 0.5; pz -= ez / dd * (0.62 - dd) * 0.5; res = Math.max(res, 0.62 - dd); } } }
+          for (const o of hombres) { if (!o.vivo || o.fuera) continue; const [ox, oz] = viv(o), ex = ox - (m.x + O.x), ez = oz - (m.z + O.z); if (ex * ex + ez * ez > 6.3) continue;
+            const a = Math.max(-0.45, Math.min(1.75, ex * mx + ez * mz)), qx = ex - mx * a, qz = ez - mz * a, dd = Math.hypot(qx, qz); if (dd < RV && dd > 1e-3) { px -= qx / dd * (RV - dd); pz -= qz / dd * (RV - dd); res = Math.max(res, RV - dd); } }
+          for (const [ax, az] of astas) { const ex = ax - (m.x + O.x), ez = az - (m.z + O.z), a = Math.max(-0.45, Math.min(1.75, ex * mx + ez * mz)), qx = ex - mx * a, qz = ez - mz * a, dd = Math.hypot(qx, qz); if (dd < 0.45 && dd > 1e-3) { px -= qx / dd * (0.45 - dd); pz -= qz / dd * (0.45 - dd); res = Math.max(res, 0.45 - dd); } }
+          if (mia.length) for (const o of hombres) { if (o.vivo || o.fuera || o === h || !o.muerto) continue; const q = o.muerto, oa = q.ap || { x: 0, z: 0 }, [qx, qz] = dir(q, oa);
+            for (const [al, la] of mia) { const wx = m.x + O.x + al * mx - la * mz, wz = m.z + O.z + al * mz + la * mx, ex = wx - (q.x + oa.x), ez = wz - (q.z + oa.z), a = Math.max(-0.45, Math.min(1.75, ex * qx + ez * qz)), rx = ex - qx * a, rz = ez - qz * a, dd = Math.hypot(rx, rz);
+              if (dd < 0.45 && dd > 1e-3) { px += rx / dd * (0.45 - dd); pz += rz / dd * (0.45 - dd); res = Math.max(res, 0.45 - dd); } } }
+          return [px, pz, res]; };
+        const relaja = N => { for (let it = 0; it < N; it++) { const [px, pz] = empuje(), pl = Math.hypot(px, pz), paso = dt > 0 ? Math.min(pl, 0.6 * dt) : pl * 0.7; if (pl <= 1e-4) break;
+            O.x += px / pl * paso; O.z += pz / pl * paso; const ol = Math.hypot(O.x, O.z); if (ol > 0.6) { O.x *= 0.6 / ol; O.z *= 0.6 / ol; } } return empuje()[2]; };
+        if (t - m.t > 0.3 && (otra || !(dt === 0 && m.apT === t))) {
+          if (dt > 0) { if (otra) return; relaja(1); const a0 = O.a || 0, r0 = empuje()[2]; if (r0 > 0) { let mejor = [r0, a0]; for (const da of [-0.05, 0.05]) { O.a = Math.max(-0.9, Math.min(0.9, a0 + da)); const r = empuje()[2]; if (r < mejor[0] - 1e-3) mejor = [r, O.a]; } O.a = a0 + Math.max(-0.4 * dt, Math.min(0.4 * dt, mejor[1] - a0)); } }
+          else { const a0 = O.a || 0, x0 = O.x, z0 = O.z; let mejor = null;
+            for (const da of [0, -0.3, 0.3, -0.6, 0.6, -0.9, 0.9]) { O.a = Math.max(-0.9, Math.min(0.9, a0 + da)); O.x = x0; O.z = z0; const r = relaja(60); if (!mejor || r < mejor.r - 0.01) mejor = { r, a: O.a, x: O.x, z: O.z }; }
+            O.a = mejor.a; O.x = mejor.x; O.z = mejor.z; m.apT = t; } }
+      [m.pdx, m.pdz] = dir(m, O); };
     for (const h of hombres) {
       if (h.fuera) continue; let x = h.vivo ? h.x + (h.vx || 0) * adel : h.muerto.x, z = h.vivo ? h.z + (h.vz || 0) * adel : h.muerto.z;
       /* vuelta 6: al caído lo apartan los pies de los que pasan (nadie queda de pie DENTRO de un caído): se corre, despacio y como mucho 0,45 m */
       /* v6b: con el reloj parado (momento congelado, dt = 0) se aparta DEL TODO en el primer cuadro y ya no se mueve: lo que se pinta y lo que se mide no depende de cuántos cuadros se hayan pintado antes */
-      if (!h.vivo) { const m = h.muerto, O = m.ap || (m.ap = { x: 0, z: 0 }); if (t - m.t > 0.8 && !(dt === 0 && m.apT === t)) {
-          for (let it = 0, N = dt > 0 ? 1 : 60; it < N; it++) { let px = 0, pz = 0;
-            /* v8: los otros caídos también estorban (un cuerpo no cae dentro de otro): su tronco, como un punto */
-            for (const o of hombres) { if (o.vivo || o.fuera || o === h || !o.muerto) continue; const q = o.muerto, oa = q.ap || { x: 0, z: 0 };
-              for (const s1 of [0.3, 1.05]) for (const s2 of [0.3, 1.05]) { const ex = q.x + oa.x + q.dx * s2 - (m.x + O.x + m.dx * s1), ez = q.z + oa.z + q.dz * s2 - (m.z + O.z + m.dz * s1), dd = Math.hypot(ex, ez); if (dd < 0.62 && dd > 1e-3) { px -= ex / dd * (0.62 - dd) * 0.5; pz -= ez / dd * (0.62 - dd) * 0.5; } } }
-            for (const o of hombres) { if (!o.vivo || o.fuera) continue; const ex = o.x - (m.x + O.x), ez = o.z - (m.z + O.z); if (ex * ex + ez * ez > 6.3) continue;
-              const a = Math.max(-0.45, Math.min(1.75, ex * m.dx + ez * m.dz)), qx = ex - m.dx * a, qz = ez - m.dz * a, dd = Math.hypot(qx, qz); if (dd < 0.78 && dd > 1e-3) { px -= qx / dd * (0.78 - dd); pz -= qz / dd * (0.78 - dd); } }
-            const pl = Math.hypot(px, pz), paso = dt > 0 ? Math.min(pl, 0.6 * dt) : pl * 0.7; if (pl <= 1e-4) break; O.x += px / pl * paso; O.z += pz / pl * paso; const ol = Math.hypot(O.x, O.z); if (ol > 0.6) { O.x *= 0.6 / ol; O.z *= 0.6 / ol; } }
-          if (dt === 0) m.apT = t; }
-        x += O.x; z += O.z; }
+      if (!h.vivo) { const m = h.muerto; ponCaido(h, o => { const W = vis.get(o.id); return W && W.m16 && W.pintado != null ? [W.m16[12], W.m16[14]] : [o.x, o.z]; }, false); x += m.ap.x; z += m.ap.z; }
       const d2 = (x - cx) ** 2 + (z - cz) ** 2;
       /* cada hombre lleva su reloj aunque no se pinte (si no, al entrar en cuadro saltaría) */
       if (!vis.has(h.id)) vis.set(h.id, { paso: azar(h.semilla, 3), reposo: 0, sem: h.semilla, rit: 0.82 + 0.36 * azar(h.semilla, 5), k: null, f: 0, v: 0, fam: null, pk: null, pf: 0, pv: 0, desde: -9, dur: 0.2, gy: 0, gx: 0, giro: (azar(h.semilla, 9) - 0.5) * 0.06 });
       const V = vis.get(h.id); V.gap = h.bloque ? gap.get(h.bloque) : 99; const r = elige(h, t, V, dt);
+      /* v8c: la cabeza no se mete en su propio aspis: un cuadro del clip en que entraría se cambia por el más cercano que no */
+      if (h.vivo) { const c = C[r.k], f0 = Math.round(r.f); if (mete(c.ini + f0)) { for (let q = 1; q < c.n; q++) { const g = [f0 - q, f0 + q].find(g => g >= 0 && g < c.n && !mete(c.ini + g)); if (g != null) { r.f = g; break; } } } }
       if (V.k !== null && r.k !== V.k) {
         const dur = FUNDE[r.fam] || 0.25;
         V.pk = V.k; V.pf = V.f; V.pv = V.v; V.desde = t; V.dur = dur;
@@ -291,10 +314,21 @@ export async function crearHoplitas({ escena, cap = 96 }) {
     /* dónde se pinta cada hombre (antes de apartarlo): en el muro nadie se revira más de 0,2 rad respecto a su bloque (vuelta 6: si no, el regatón barre al de detrás) */
     for (const [, h, x, z, V] of lista) {
       const dy = h.vivo && !h.huye && h.bloque ? Math.atan2(Math.sin(h.yaw - h.bloque.yaw), Math.cos(h.yaw - h.bloque.yaw)) : 0, yawP = h.vivo && !h.huye && h.bloque && Math.abs(dy) > 0.2 ? h.bloque.yaw + Math.sign(dy) * 0.2 : h.yaw;
-      V.giroP = h.vivo ? Math.PI - yawP + V.giro : Math.atan2(-h.muerto.dx, -h.muerto.dz); V.tl = 0.97 + 0.06 * h.semilla; V.sx = 0; V.sz = 0;
+      V.giroP = h.vivo ? Math.PI - yawP + V.giro : Math.atan2(-(h.muerto.pdx ?? h.muerto.dx), -(h.muerto.pdz ?? h.muerto.dz)); V.tl = 0.97 + 0.06 * h.semilla; V.sx = 0; V.sz = 0;
       P.set(x, H ? H(x, z) : 0, z); Q.setFromAxisAngle(Y, V.giroP); E.set(V.tl, V.tl, V.tl); M4.compose(P, Q, E); (V.m16 || (V.m16 = new Float32Array(16))).set(M4.elements); V.pintado = ahora;
     }
     aparta(lista, dt);
+    /* v8c: con el reloj parado, el caído se vuelve a apartar de donde quedó cada vivo tras el paso atrás de su fila */
+    if (dt === 0) { const pos = new Map(); for (const e of lista) if (e[1].vivo) pos.set(e[1], [e[4].m16[12], e[4].m16[14]]);
+      for (const e of lista) { const h = e[1]; if (h.vivo || !h.muerto.ap || h.muerto.apT2 === t) continue; const m = h.muerto; m.apT2 = t; ponCaido(h, o => pos.get(o) || [o.x, o.z], true);
+        e[2] = m.x + m.ap.x; e[3] = m.z + m.ap.z; const V = e[4]; V.giroP = Math.atan2(-m.pdx, -m.pdz); V.m16[12] = e[2]; V.m16[14] = e[3]; }
+      /* y el de la 1.ª fila que aún tiene un caído a los pies (entre las dos líneas no cabe más) da un paso corto atrás, hasta 0,2 m, si no se echa encima de los suyos */
+      const ten = lista.filter(e => !e[1].vivo && e[1].muerto.pdx != null).map(e => ({ x: e[2], z: e[3], dx: e[1].muerto.pdx, dz: e[1].muerto.pdz })), aC = (c, x, z) => { const ex = x - c.x, ez = z - c.z, a = Math.max(-0.45, Math.min(1.75, ex * c.dx + ez * c.dz)); return Math.hypot(ex - c.dx * a, ez - c.dz * a); };
+      if (ten.length) for (const e of lista) { const h = e[1], V = e[4]; if (!h.vivo || h.fila !== 0 || h.huye || !h.bloque) continue; const x0 = V.m16[12], z0 = V.m16[14], cerca = ten.filter(c => aC(c, x0, z0) < 0.78); if (!cerca.length) continue;
+        const Fx = Math.sin(h.bloque.yaw), Fz = -Math.cos(h.bloque.yaw), suyos = lista.filter(o => o[1] !== h && o[1].vivo && o[1].bando === h.bando).map(o => [o[4].m16[12], o[4].m16[14]]);
+        const def = p => Math.max(...cerca.map(c => 0.78 - aC(c, x0 - Fx * p, z0 - Fz * p))), libre = p => suyos.every(([x, z]) => Math.hypot(x - x0 + Fx * p, z - z0 + Fz * p) >= Math.min(0.72, Math.hypot(x - x0, z - z0)));
+        let mejor = [def(0), 0]; for (const p of [0.05, 0.1, 0.15, 0.2]) { if (!libre(p)) break; const d = def(p); if (d < mejor[0] - 1e-3) mejor = [d, p]; if (d <= 0) break; }
+        if (mejor[1]) { V.m16[12] = x0 - Fx * mejor[1]; V.m16[14] = z0 - Fz * mejor[1]; V.sx += -Fx * mejor[1]; V.sz += -Fz * mejor[1]; } } }
     for (const [d2, h, x0, z0, V] of lista) {
       const d = Math.sqrt(d2), n = usados[h.bando][0] < CERCA.n && d < CERCA.d[0] ? 0 : d < CERCA.d[1] ? 1 : d < CERCA.d[2] ? 2 : 3;
       const tr = T[h.bando][n], i = tr.sig(); if (i < 0) { V.pintado = null; continue; } usados[h.bando][n]++;
@@ -348,7 +382,7 @@ export async function crearHoplitas({ escena, cap = 96 }) {
     return o;
   }
   function aparta(lista, dt) {
-    const filas = new Map(), hechos = { a: [], b: [] }, todos = [], tendidos = lista.filter(e => !e[1].vivo).map(e => ({ x: e[2], z: e[3], dx: e[1].muerto.dx, dz: e[1].muerto.dz }));
+    const filas = new Map(), hechos = { a: [], b: [] }, todos = [], tendidos = lista.filter(e => !e[1].vivo).map(e => ({ x: e[2], z: e[3], dx: e[1].muerto.pdx ?? e[1].muerto.dx, dz: e[1].muerto.pdz ?? e[1].muerto.dz }));
     /* lo que separa un punto del cuerpo de un caído (de los pies a la cabeza, como lo aparta la regla de los caídos) */
     const aCaido = (c, x, z) => { const ex = x - c.x, ez = z - c.z, a = Math.max(-0.45, Math.min(1.75, ex * c.dx + ez * c.dz)); return Math.hypot(ex - c.dx * a, ez - c.dz * a); };
     for (const [, h, , , V] of lista) { if (!h.vivo) continue; const e = { h, V, x0: V.m16[12], z0: V.m16[14] }; todos.push(e);
@@ -371,7 +405,12 @@ export async function crearHoplitas({ escena, cap = 96 }) {
             return def; };
           let mejor = null; for (const p of PASOS) { if (p < acum) continue; const d = falta(p); if (!mejor || d < mejor.d - 1e-3) mejor = { p, d }; if (d <= 0) break; }
           s = mejor ? mejor.p : acum; acum = s; if (window.__dbgAparta) for (const e of fila) e.V.dbg = { s, d: mejor && +mejor.d.toFixed(2), d0: +falta(acum0).toFixed(2), acum0 }; }
-        for (const e of fila) { e.V.m16[12] = e.x0 - Fx * s; e.V.m16[14] = e.z0 - Fz * s; ya.push({ x: e.V.m16[12], z: e.V.m16[14], pts: muestras(e.h) }); } }); }
+        for (const e of fila) { e.V.m16[12] = e.x0 - Fx * s; e.V.m16[14] = e.z0 - Fz * s; }
+        /* v8c: de la 2.ª fila atrás, dos vecinos de fila no quedan a menos de 0,84 m de lado (escudo con escudo, Polibio 18.29): se abren lo justo, como mucho 0,1 m cada uno */
+        if (k > 0 && fila.length > 1) { const Lx = -Fz, Lz = Fx, u = e => e.V.m16[12] * Lx + e.V.m16[14] * Lz, f = e => e.V.m16[12] * Fx + e.V.m16[14] * Fz, mov = new Map(), ord = [...fila].sort((p, q) => u(p) - u(q));
+          for (let it = 0; it < 4; it++) for (let i = 1; i < ord.length; i++) { const p = ord[i - 1], q = ord[i], du = u(q) - u(p); if (du >= 0.84 || Math.abs(f(q) - f(p)) > 0.5) continue;
+            for (const [e, sg] of [[p, -1], [q, 1]]) { const ya0 = mov.get(e) || 0, dd = Math.max(-0.1, Math.min(0.1, ya0 + sg * (0.84 - du) / 2)) - ya0; mov.set(e, ya0 + dd); e.V.m16[12] += Lx * dd; e.V.m16[14] += Lz * dd; } } }
+        for (const e of fila) ya.push({ x: e.V.m16[12], z: e.V.m16[14], pts: muestras(e.h) }); }); }
     /* andando, el paso se da poco a poco (no a saltos); con el reloj parado (momento congelado), entero */
     const k = dt > 0 ? Math.min(1, dt * 8) : 1;
     for (const { V, x0, z0 } of todos) { const tx = V.m16[12] - x0, tz = V.m16[14] - z0;
@@ -383,6 +422,13 @@ export async function crearHoplitas({ escena, cap = 96 }) {
       return [m[0] * x + m[4] * y + m[8] * z + m[12], m[1] * x + m[5] * y + m[9] * z + m[13], m[2] * x + m[6] * y + m[10] * z + m[14]]; };
     const punta = pt(asta.punta), regaton = pt(asta.regaton); return { punta, regaton, L: Math.hypot(punta[0] - regaton[0], punta[1] - regaton[1], punta[2] - regaton[2]) };
   }
+  /* v8c: los cuadros (de toda la tabla) en que la cabeza entraría en su propio aspis (la misma cuenta que cabezaEscudo, con 0,5 cm de margen) */
+  let METE = null;
+  function mete(f) { if (!METE) { METE = new Set(); const nF = MOV.T.length / (36 * 12), pt = (f, h, p) => { const b = (f * 36 + h) * 12, M = MOV.T; return [M[b] * p[0] + M[b + 1] * p[1] + M[b + 2] * p[2] + M[b + 3], M[b + 4] * p[0] + M[b + 5] * p[1] + M[b + 6] * p[2] + M[b + 7], M[b + 8] * p[0] + M[b + 9] * p[1] + M[b + 10] * p[2] + M[b + 11]]; };
+      for (let g = 0; g < nF; g++) { const c = pt(g, propio.iw, propio.ce), c2 = pt(g, propio.iw, [propio.ce[0] + propio.nor[0], propio.ce[1] + propio.nor[1], propio.ce[2] + propio.nor[2]]), p = pt(g, propio.ih, propio.cab);
+        const n = [c2[0] - c[0], c2[1] - c[1], c2[2] - c[2]], d = [p[0] - c[0], p[1] - c[1], p[2] - c[2]], a = d[0] * n[0] + d[1] * n[1] + d[2] * n[2], rad = Math.hypot(d[0] - n[0] * a, d[1] - n[1] * a, d[2] - n[2] * a);
+        if (rad < propio.rr - 0.015 && 0.10 - Math.abs(a) > 0.02) METE.add(g); } }
+    return METE.has(f); }
   function cabezaEscudo(hombres) {
     const out = [], pt = (f, h, p) => { const b = (f * 36 + h) * 12, M = MOV.T; return [M[b] * p[0] + M[b + 1] * p[1] + M[b + 2] * p[2] + M[b + 3], M[b + 4] * p[0] + M[b + 5] * p[1] + M[b + 6] * p[2] + M[b + 7], M[b + 8] * p[0] + M[b + 9] * p[1] + M[b + 10] * p[2] + M[b + 11]]; };
     for (const h of hombres) { const V = vis.get(h.id); if (!V || !h.vivo || h.fuera || V.k == null) continue;

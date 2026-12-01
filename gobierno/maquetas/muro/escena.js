@@ -249,8 +249,8 @@ function pinta() {
   let n = 0; for (const h of B.hombres) { if (h.fuera || n >= 260) continue;
     if (h.vivo) { const sx = h.x - SOMBRA.dx * 2.35, sz = h.z - SOMBRA.dz * 2.35; QD.setFromAxisAngle(EJE_Y, SOMBRA.giro); PD.set(sx, H(sx, sz) + 0.03, sz); ED.set(0.72, 1, 5.4); M4.compose(PD, QD, ED); sombras.setMatrixAt(n++, M4); continue; }   /* sol bajo: la sombra, larga y hacia el otro lado */
     /* el caído: tierra pisada y oscura bajo su cuerpo, a lo largo (que se lea entre la hierba) */
-    const m = h.muerto, k = Math.min(1, (B.t - m.t) / 1.2), cx = m.x + m.dx * 0.65 * k, cz = m.z + m.dz * 0.65 * k;
-    QD.setFromAxisAngle(EJE_Y, Math.atan2(m.dx, m.dz)); PD.set(cx, H(cx, cz) + 0.035, cz); ED.set(1.0, 1, 1 + 1.1 * k); M4.compose(PD, QD, ED); sombras.setMatrixAt(n++, M4); }
+    const m = h.muerto, k = Math.min(1, (B.t - m.t) / 1.2), mdx = m.pdx ?? m.dx, mdz = m.pdz ?? m.dz, ap = m.ap || { x: 0, z: 0 }, cx = m.x + ap.x + mdx * 0.65 * k, cz = m.z + ap.z + mdz * 0.65 * k;
+    QD.setFromAxisAngle(EJE_Y, Math.atan2(mdx, mdz)); PD.set(cx, H(cx, cz) + 0.035, cz); ED.set(1.0, 1, 1 + 1.1 * k); M4.compose(PD, QD, ED); sombras.setMatrixAt(n++, M4); }
   sombras.count = n; sombras.instanceMatrix.needsUpdate = true;
   if (!raya.visible) { const a = B.bloque('a'), o = B.bloque('b'); if (a.xC != null && o.xC != null) { const x = (a.xC + o.xC) / 2, z = (a.zC + o.zC) / 2; raya.position.set(x, H(x, z) + 0.025, z); raya.rotation.y = -a.yaw; raya.visible = true; } }
   /* el aro del rival */
