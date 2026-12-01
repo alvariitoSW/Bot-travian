@@ -614,8 +614,10 @@ Lo hecho, con su commit y su parte, está en `TABLERO.md`.
 - 01/12 · Usuario: «Por qué si me meto en un cuadro de mando que hice hace días no está actualizado?» → «1A»: el vigía republica el cuadro cada vez que pase algo (decisión en el chat, sesión abierta o cerrada, subida). Regla en `VIGIA.md` §3. Sin vuelta automática.
 - 01/12 · Usuario «1A 2B 3A 4A 5A»: guerra civil como castigo del juicio, después de la 1.0; muro de hoplitas sigue ya con Opus (OB-P1v8, tope 6 M: que el choque cuente su guion, lanzas a la estocada, filas que empujan); Politeia: la revuelta puede acabar el año en verano (raro); tu casa se llama «Lechuza» por defecto y se puede cambiar; retoque de la ciudad ya (CV1d: sin halos verdes, árboles verde oliva). Pregunta: «¿cuál es el paso 2?» (OB-P2, mandar la batalla).
 - 01/12 (cuadro) · Usuario: AR3 «A» (armas griegas de gamekorp, CC0, y pino y ciprés de OpenGameArt) → AR3b en cola tras OB-P1v8 y CV1d; abre **CR20 · Críticas a la 1.0** (sesión de debate `session_01QiKC38HzHQQKNwzD7M1vYa`); botón «Subir»: ya estaba subida la v180, lo siguiente sube con CV1d.
+- 01/12 · CV1d cerrada (`cv1d-retoque` 18a2705, 0,97 M): árboles verde oliva seco; los halos verdes eran la pista de «barrio contento» (`js/barrio-ui.js`), ahora en ocre en la polis. SB30 abierta para subir la v181. Pase a Arte: franja de hierba pintada al pie de los edificios de 0 A.D.
 ## Esperando algo del usuario
 Regla del 18/11 (`OBJETIVOS.md`): el cuadro enseña **solo las tres primeras**; las demás esperan en cola sin enseñarse. Solo lo que verá el jugador; lo técnico lo decide el director y lo apunta. Forma: `**Título**: pregunta (A) opción [recomendado]; (B) opción. Por qué: una frase.`
+- **Ciudad griega: barrio contento**: las manchas que marcan un barrio contento en la polis, (A) en ocre discreto, como está ahora [recomendado]; (B) en verde oliva apagado. Por qué: el ocre casa con la tierra y deja de parecer hierba.
 
 
 ## Propuestas por aprobar
