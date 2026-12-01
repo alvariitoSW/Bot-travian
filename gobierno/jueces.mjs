@@ -213,9 +213,11 @@ async function navegador() {
       return { ok: modelos, detalle: modelos ? 'modelos listos en ' + ((Date.now() - t) / 1000).toFixed(0) + ' s' : 'los modelos 3D no llegaron a cargar en 90 s', captura: await foto('menu') };
     });
 
+    /* MN5c: en la portada nueva, Escaramuzas se abre con la losa «Batallas» */
+    const BATALLAS = '#menu .pa-losa[data-act="hoja"][data-v="escaramuza"]';
     /* GM43f: Escaramuzas lleva a la escena «Testudo a pie» (página aparte) y su «Salir» vuelve al juego */
     await paso('Escaramuzas: «Testudo a pie» abre la escena y vuelve', 'batallas', async () => {
-      await page.click('#menu .mesc'); await espera(800);
+      await page.click(BATALLAS); await espera(800);
       const a = page.locator('#hoja a.esc-testudo');
       if (!(await a.count())) return { ok: false, detalle: 'no está la entrada «Testudo a pie» en Escaramuzas', captura: await foto('escaramuzas') };
       await a.scrollIntoViewIfNeeded(); await espera(300);
@@ -234,7 +236,7 @@ async function navegador() {
 
     /* TP7a + FA7: «Falange a pie» es un botón que despliega «Elige rival» (cuatro enlaces con ?rival=); se abre uno, carga sin errores y «Salir» vuelve */
     await paso('Escaramuzas: «Falange a pie» abre la escena y vuelve', 'batallas', async () => {
-      await page.click('#menu .mesc'); await espera(800);
+      await page.click(BATALLAS); await espera(800);
       const b = page.locator('#hoja button.esc-falange');
       if (!(await b.count())) return { ok: false, detalle: 'no está el botón «Falange a pie» en Escaramuzas', captura: await foto('escaramuzas') };
       await b.scrollIntoViewIfNeeded(); await espera(300);
@@ -264,7 +266,7 @@ async function navegador() {
     await paso('Escaramuzas: batalla nueva con mando en vivo', 'batallas', async () => {
       await page.setViewportSize({ width: 844, height: 390 }); await espera(500);
       const guardada = await estado(() => localStorage.getItem('aqvila-save-v1'));
-      if (!(await page.locator('#hoja .esc').count())) { await page.click('#menu .mesc'); await espera(800); }
+      if (!(await page.locator('#hoja .esc').count())) { await page.click(BATALLAS); await espera(800); }
       await page.click('[data-act="escempieza"]'); await page.waitForSelector('#br-el [data-k="vivo"]', { timeout: 20000 }).then(() => estado(() => document.querySelector('#br-el [data-k="vivo"]').click())).catch(() => { });   // CG7 (CDe4): «Al combate» pregunta vivo, rápida o resolver: se elige «Jugar en vivo»
       await page.waitForFunction(() => window.__mn && window.__mn.lista === true, null, { timeout: 180000 }).catch(() => { });
       if (!(await estado(() => !!(window.__mn && window.__mn.lista)))) return { ok: false, detalle: 'la pantalla de mando no llegó a estar lista', captura: await foto('escaramuza-carga') };
@@ -302,7 +304,7 @@ async function navegador() {
     } });
     async function bajarApie() {
       /* el menú se toca en vertical; tras el paso anterior la hoja del resultado (.esc-fin) sigue en la página, así que se mira el botón */
-      if (!(await page.locator('[data-act="escempieza"]').count())) { await page.click('#menu .mesc'); await espera(800); }
+      if (!(await page.locator('[data-act="escempieza"]').count())) { await page.click(BATALLAS); await espera(800); }
       await page.setViewportSize({ width: 844, height: 390 }); await espera(500);
       await page.click('[data-act="escempieza"]'); await page.waitForSelector('#br-el [data-k="vivo"]', { timeout: 20000 }).then(() => estado(() => document.querySelector('#br-el [data-k="vivo"]').click())).catch(() => { });   // CG7 (CDe4): «Al combate» pregunta vivo, rápida o resolver: se elige «Jugar en vivo»
       await page.waitForFunction(() => window.__mn && window.__mn.lista === true, null, { timeout: 180000 }).catch(() => { });

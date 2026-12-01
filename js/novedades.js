@@ -4,6 +4,12 @@
 (function (root) {
   'use strict';
   const NOVEDADES = [
+    { v: 182, fecha: '01/12/2026', cosas: [
+      'Portada nueva: AQVILA · Vida en la Antigüedad.',
+      'Arriba, «Continuar» y «Crea tu ciudad»; debajo, «Vive la historia» con Batallas y Politeia.',
+      'Una barra te dice cuánto falta para la versión 1.0.',
+      'Al pie tienes la versión, las novedades, las opciones y los créditos.',
+      'El fondo de la portada cambia según tu partida.'] },
     { v: 181, fecha: '01/12/2026', cosas: [
       'La ciudad griega ya no tiene manchas verdes junto a las casas y el ágora.',
       'En una polis, el barrio contento se marca ahora en ocre, y la leyenda de barrios enseña ese color.',

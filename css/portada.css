@@ -140,3 +140,80 @@ body.portada #menu .pn-volver { width: 100%; min-height: 48px; margin-top: 8px; 
   body.portada #menu .pn-fig, body.portada #menu .pn-ret { height: 110px; }
   body.portada #menu .pn-cab { margin: 2px 0 4px; }
 }
+
+/* ===== MN5b · portada «Cuadro vivo» (maqueta A, usuario 01/12; gobierno/maquetas/mn5/A-portada-cuadro.html) =====
+   Sistema de diseño MN5: Cinzel en títulos y botones grandes, letra del sistema en lo demás; noche, oro y papiro.
+   Letra mínima 14 px y toque mínimo 48 px (regla de «enano»: < 14 px o < 44 px). La pinta ui.js (showMenu); sus vistas, js/portada.js. */
+body.portada #menu { --pa-noche: #0d1117; --pa-noche2: rgba(22, 28, 37, .9); --pa-oro: #e2b65a; --pa-papiro: #efe3c8; --pa-papiro2: #c9bc9f;
+  --pa-sis: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; background: var(--pa-noche); align-items: stretch; }
+body.portada #menu .pa-fondo { background: var(--pa-noche); }
+body.portada #menu .pa-fondo img { object-position: 50% 55%; }
+body.portada #menu .pa-fondo > .pa-gr, body.portada #menu .pa-fondo > .pa-ro { position: absolute; inset: 0; display: block; }
+body.portada #menu .pa-fondo > picture > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+body.portada #menu .pa-fondo[data-tipo="ro"] img { object-position: 50% 35%; }
+body.portada #menu .pa-fondo::after { background: linear-gradient(180deg, rgba(13, 17, 23, .82) 0%, rgba(13, 17, 23, .3) 20%, rgba(13, 17, 23, 0) 34%, rgba(13, 17, 23, .55) 56%, rgba(13, 17, 23, .92) 76%, var(--pa-noche) 100%); }
+/* sin partida: los dos cuadros se alternan (Grecia y Roma), 9 s cada uno */
+body.portada #menu .pa-fondo[data-tipo="dos"] > .pa-gr { animation: pa-alterna 18s ease-in-out infinite; }
+@keyframes pa-alterna { 0%, 42% { opacity: 0; } 50%, 92% { opacity: 1; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { body.portada #menu .pa-fondo[data-tipo="dos"] > .pa-gr { animation: none; opacity: 0; } }
+
+body.portada #menu .mtop { margin-top: 28px; padding: 0; }
+body.portada #menu .mtop h1 { font-size: 46px; letter-spacing: .1em; padding-left: .1em; color: var(--pa-papiro); text-shadow: 0 2px 18px rgba(0, 0, 0, .7), 0 1px 2px #000; }
+body.portada #menu .mtop .sub { margin: 8px 0 0; font: 700 15px/1.2 'Cinzel', Georgia, serif; letter-spacing: .14em; text-transform: uppercase; color: var(--pa-oro); text-shadow: 0 1px 3px #000, 0 0 14px rgba(0, 0, 0, .9); }
+body.portada #menu .mtop .sub::before { display: none; }
+
+body.portada #menu .pa-home { margin-top: auto; width: 100%; display: grid; gap: 10px; text-align: left; font: 16px/1.3 var(--pa-sis); color: var(--pa-papiro); }
+body.portada #menu .pa-home .ico { width: 26px; height: 26px; flex: none; fill: none; stroke: var(--pa-oro); stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+body.portada #menu .pa-home button { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+body.portada #menu .pa-home button:active:not(:disabled) { filter: brightness(.9); transform: translateY(1px); }
+body.portada #menu .pa-seguir { display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 6px 16px; border-radius: 14px; text-align: left;
+  background: rgba(22, 28, 37, .88); border: 1px solid rgba(226, 182, 90, .5); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+body.portada #menu .pa-seguir b { display: block; font: 700 17px/1.2 'Cinzel', Georgia, serif; color: var(--pa-papiro); }
+body.portada #menu .pa-seguir small { display: block; font-size: 14px; color: var(--pa-papiro2); }
+body.portada #menu .pa-seguir .mchev { margin-left: auto; width: 9px; height: 9px; border-color: var(--pa-oro); opacity: .8; }
+body.portada #menu .pa-crea { display: grid; gap: 10px; padding: 12px; border-radius: 14px; background: var(--pa-noche2); }
+body.portada #menu .pa-crea h2 { margin: 0; display: flex; align-items: center; gap: 10px; font: 700 17px/1.2 'Cinzel', Georgia, serif; color: var(--pa-papiro); }
+body.portada #menu .pa-dos { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+body.portada #menu .pa-dos button { position: relative; overflow: clip; min-height: 60px; border: 0; border-radius: 12px; display: grid; place-items: center; padding: 6px;
+  font: 700 16px/1.15 'Cinzel', Georgia, serif; color: #fff; text-shadow: 0 1px 6px #000, 0 0 2px #000; background: #222; box-shadow: inset 0 0 0 1.5px rgba(226, 182, 90, .7); }
+body.portada #menu .pa-dos button::before { content: ''; position: absolute; inset: 0; background: var(--img) center/cover; filter: brightness(.6); }
+body.portada #menu .pa-dos span { position: relative; }
+body.portada #menu .pa-dos .pa-gr { --img: url(../assets/politeia/escena-agora.webp); }
+body.portada #menu .pa-dos .pa-ro { --img: url(../assets/laminas/portada-h.webp); }
+body.portada #menu .pa-rej { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+body.portada #menu .pa-losa { min-height: 88px; border: 0; border-radius: 14px; background: var(--pa-noche2); display: grid; justify-items: center; align-content: center; gap: 6px; padding: 6px 4px;
+  text-align: center; font: 700 14px/1.2 'Cinzel', Georgia, serif; letter-spacing: .02em; color: var(--pa-papiro); box-shadow: inset 0 0 0 1px rgba(226, 182, 90, .25); }
+body.portada #menu .pa-losa .ico { width: 28px; height: 28px; }
+body.portada #menu .pa-amigos { min-height: 48px; border-radius: 14px; border: 1px dashed rgba(239, 227, 200, .35); background: rgba(13, 17, 23, .5); display: flex; align-items: center; justify-content: center; gap: 10px;
+  font-size: 15px; color: var(--pa-papiro2); opacity: .75; cursor: default !important; }
+body.portada #menu .pa-amigos .ico { stroke: var(--pa-papiro2); }
+
+body.portada #menu .pa-avance { width: 100%; margin: 4px 0 0; display: flex; align-items: center; gap: 10px; font: 14px/1.2 var(--pa-sis); color: var(--pa-papiro2); }
+body.portada #menu .pa-avance .mprog { flex: 1; height: 6px; margin: 0; border-radius: 3px; background: rgba(239, 227, 200, .16); }
+body.portada #menu .pa-avance .mprog i { background: var(--pa-oro); }
+body.portada #menu .pa-avance b { color: var(--pa-oro); font-weight: 700; }
+body.portada #menu .pa-pie { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+body.portada #menu .pa-pie button { min-height: 48px; margin: 0; padding: 0 2px; border: 0; background: none; font: 14px var(--pa-sis); letter-spacing: 0; color: var(--pa-papiro2);
+  text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+body.portada #menu .pn-oculta { display: none !important; }
+/* las vistas de js/portada.js y la tarjeta de «Vive la historia», sobre el cuadro */
+body.portada #menu .pn-propia, body.portada #menu .mcarta.mnueva { margin: 16px 0 0; width: 100%; }
+
+/* horizontal (844×390): a la izquierda el nombre, el avance y el pie; a la derecha, la portada */
+@media (orientation: landscape) and (max-height: 520px) {
+  body.portada #menu { grid-template-columns: minmax(0, 1fr) minmax(340px, 440px); grid-template-rows: auto 1fr auto auto; row-gap: 4px; align-content: stretch; }
+  body.portada #menu .pa-fondo::after { background: linear-gradient(180deg, rgba(13, 17, 23, .6) 0, transparent 30%, transparent 62%, rgba(13, 17, 23, .92) 100%), linear-gradient(90deg, rgba(13, 17, 23, .35) 0, rgba(13, 17, 23, .1) 35%, rgba(13, 17, 23, .8) 55%, rgba(13, 17, 23, .94) 100%); }
+  body.portada #menu .pa-fondo > img.pa-gr { object-position: 50% 30%; }
+  body.portada #menu .mtop { grid-column: 1; grid-row: 1; margin-top: 14px; }
+  body.portada #menu .mtop h1 { font-size: 40px; }
+  body.portada #menu .pa-home { grid-column: 2; grid-row: 1 / span 4; margin: 0; align-self: center; gap: 8px; }
+  body.portada #menu .pa-seguir { min-height: 56px; }
+  body.portada #menu .pa-crea { padding: 8px 10px; gap: 6px; }
+  body.portada #menu .pa-dos button { min-height: 52px; }
+  body.portada #menu .pa-losa { min-height: 64px; grid-auto-flow: row; gap: 3px; }
+  body.portada #menu .pa-losa .ico { width: 24px; height: 24px; }
+  body.portada #menu .pa-avance { grid-column: 1; grid-row: 3; max-width: 340px; align-self: end; text-shadow: 0 1px 3px #000; }
+  body.portada #menu .pa-pie { grid-column: 1; grid-row: 4; max-width: 340px; }
+  body.portada #menu .pa-pie button { color: var(--pa-papiro); text-shadow: 0 1px 3px #000; }
+  body.portada #menu .pn-propia, body.portada #menu .mcarta.mnueva { grid-column: 2; grid-row: 1 / span 4; margin: 0; }
+}
