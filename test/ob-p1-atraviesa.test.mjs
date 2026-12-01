@@ -14,7 +14,7 @@ const { chromium } = createRequire(RAIZ + 'x.js')('playwright');
 const TECHO_F = new URL('./ob-p1-atraviesa.techo.json', import.meta.url).pathname, GUARDA = process.argv.includes('--guarda-techo');
 const MOMENTOS = ['quieto', 'rojo', 'verde', 'choque', 'caidos', 'cede', 'huida'];
 /* OB-P1v7: también el choque de 30 s seguido, congelado en cuatro segundos (choque, empuje, caídos, huida), con la cámara de cine y arriba */
-const TOMAS = [...MOMENTOS.map(m => [m, 'momento=' + m + '&vista=oficial', ['oficial', 'arriba']]), ...[10, 14, 19, 27].map(t => ['c30-' + t, 'choque30=1&t=' + t, ['cine', 'arriba']])];
+const TOMAS = [...MOMENTOS.map(m => [m, 'momento=' + m + '&vista=oficial', ['oficial', 'arriba']]), ...[10, 14, 19, 27].map(t => ['c30-' + t, 'choque30=1&t=' + t, ['cine', 'arriba']])].filter(t => !process.env.SOLO || process.env.SOLO.split(',').includes(t[0]));
 const HAY = existsSync(TECHO_F), techo = HAY ? JSON.parse(readFileSync(TECHO_F, 'utf8')) : {};
 const srv = spawn('python3', ['-m', 'http.server', String(PUERTO), '--bind', '127.0.0.1'], { cwd: RAIZ, stdio: 'ignore' });
 await new Promise(r => setTimeout(r, 900));
