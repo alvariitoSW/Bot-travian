@@ -4,6 +4,13 @@
 (function (root) {
   'use strict';
   const NOVEDADES = [
+    { v: 180, fecha: '01/12/2026', cosas: [
+      'Con una polis, la barra trae «Politeia» en lugar del Senado, y el mercado cambia los contratos del Senado por «Emporio y aduanas».',
+      'Cada lugar de Politeia es ahora una escena pintada a pantalla completa: el Consejo, tu casa, el tribunal, el santuario, el puerto y más.',
+      'En el santuario consultas al oráculo de Delfos; en el puerto acoges a un huésped o concertas una boda; en el tribunal ves a tus cinco jueces.',
+      'Cada año queda pintado en un ánfora, y lo que apruebas se dibuja en la ciudad: tócalo y te cuenta qué es.',
+      'La ciudad griega en 3D se ve con luz de tarde, su suelo de polis y un gran templo desde el principio.',
+      'Las naves griegas llevan ahora vela cuadrada.'] },
     { v: 179, fecha: '28/11/2026', cosas: [
       'Con una polis, la ficha del ágora trae «La política de la polis»: la Atenas de Solón pintada de pie, con sus siete lugares.',
       'Tocas un lugar, sube un pergamino con lo que puedes hacer, y «Pasar» siempre a mano hasta el final del año.'] },

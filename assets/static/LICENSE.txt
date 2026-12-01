@@ -30,3 +30,8 @@ props_vase_rome_1, props_wrld_hay_a y props_wrld_sack): proceden de 0 A.D. (Wild
 cesto, sacos, vasija, caja, cajas y paja). Aligerados con meshoptimizer (MIT); se regeneran con tools/piezas_propias.mjs (lista tools/piezas_maqueta.txt).
 
 Esta licencia se aplica solo al contenido de assets/static/. El código del juego es independiente.
+
+Nave griega grie_nave (CV1c, puerto de la polis): es la trirreme de 0 A.D. grie_trirreme (Wildfire Games, CC BY-SA 3.0, actor
+structures/hellenes/trireme.xml, con su espolón, remos y ojo pintado) más una vela cuadrada con su verga y dos escotas hechas desde cero
+por el proyecto AQVILA (tools/nave_griega.mjs). La textura de la vela, nave_vela.webp, la pinta por código tools/nave_griega_vela.py
+(lino con costuras y cabos de cargar). Como obra derivada, la nave entera y su vela se publican bajo CC BY-SA 3.0.
