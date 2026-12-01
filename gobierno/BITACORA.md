@@ -624,11 +624,9 @@ Lo hecho, con su commit y su parte, está en `TABLERO.md`.
 - 01/12 · PL7 plan hecho (`pl7-politeia-sentido` 0ab6d69, 1,05 M): crisis o paz cada año, remedio y quién paga, medidas Concordia/Bonanza/Lazos; modo «Una época» (Solón, Pisístrato, Pericles, Corcira, Siracusa) con turnos de medio año y finales buenos y malos. Página https://claude.ai/artifact/PiZtw9LDncMqLccTaZwhwA. Construir ≈ 4,3 M tras su «sí».
 - 01/12 · Usuario «Sí a lo recomendado» (PL7): primera época Atenas de Solón; quién paga el remedio lo eliges tú (bolsa, rico o pueblo); batallas contadas hasta que llegue el motor. Se construye PL7a+b+e (≈ 4,3 M, tope 8,6), sesión `session_01QiKC3A7hTwU1r89XiAfLBF`.
 - 01/12 · MN5 hecha (solo portada; `mn5-portada-menus`; 1,69 M, tope 2): dos maquetas, 0 enanos (hoy 49 de 103 textos son enanos); arte útil: escenas de PL6 y lámina CD0b; los concursos K son capturas con botones (solo idea de estilo). Página https://claude.ai/artifact/H7ScN1jDS4EqmkuAs1ZHFr
+- 01/12 · Usuario «Sí a todo lo recomendado» (portada): «Cuadro vivo», subtítulo «Vida en la Antigüedad», fondo = cuadro de tu partida. Se construye MN5b (`session_01QiKC39hZQfbcLYAEjyjAHU`, tope 4 M; única «de paso» en ui.js/index.html/style.css).
 ## Esperando algo del usuario
 Regla del 18/11 (`OBJETIVOS.md`): el cuadro enseña **solo las tres primeras**; las demás esperan en cola sin enseñarse. Solo lo que verá el jugador; lo técnico lo decide el director y lo apunta. Forma: `**Título**: pregunta (A) opción [recomendado]; (B) opción. Por qué: una frase.`
-- **Portada nueva**: (A) «Cuadro vivo»: cuadro grande de tu ciudad, Continuar, Crea tu ciudad (polis o Roma), tres losas y Con amigos [recomendado]; (B) «Dos mundos»: pantalla partida Grecia | Roma y lista. Por qué: tu ciudad es la protagonista. Capturas `MN5-maqueta-A/B.jpg`.
-- **Subtítulo**: (A) «Vida en la Antigüedad» [recomendado]; (B) «Crea tu ciudad, vive la historia».
-- **Cuadro de fondo**: (A) el de tu partida (polis o Roma; sin partida, alternan) [recomendado]; (B) siempre el mismo.
 
 
 ## Propuestas por aprobar
