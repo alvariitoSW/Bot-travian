@@ -4,6 +4,10 @@
 (function (root) {
   'use strict';
   const NOVEDADES = [
+    { v: 181, fecha: '01/12/2026', cosas: [
+      'La ciudad griega ya no tiene manchas verdes junto a las casas y el ágora.',
+      'En una polis, el barrio contento se marca ahora en ocre, y la leyenda de barrios enseña ese color.',
+      'Los árboles de la polis son de verde oliva seco, como en pleno verano.'] },
     { v: 180, fecha: '01/12/2026', cosas: [
       'Con una polis, la barra trae «Politeia» en lugar del Senado, y el mercado cambia los contratos del Senado por «Emporio y aduanas».',
       'Cada lugar de Politeia es ahora una escena pintada a pantalla completa: el Consejo, tu casa, el tribunal, el santuario, el puerto y más.',
