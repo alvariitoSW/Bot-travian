@@ -503,7 +503,7 @@
   function construyeEp() {
     const d = root.document, el = d.createElement('div'); el.id = 'pt-raiz'; el.className = 'pt-ep'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Politeia: una época');
     el.innerHTML = ARTE().DEFS + '<div id="pt-ep-barra" class="pt-ep-barra"></div><div class="pt-ep-cuerpo"><div class="pt-ep-escena" id="pt-ep-escena"></div><div id="pt-ep-sucesoc" class="pt-ep-sucesoc"></div><div class="pt-ep-panel"><div id="pt-ep-casas" class="pt-ep-casas"></div><div id="pt-ep-cartas" class="pt-ep-cartas"></div></div></div>'
-      + '<button type="button" id="pt-ep-pasar" class="pt-ep-pasar" data-ep="pasar">Acabar el medio año</button><div id="pt-ep-cinta" class="pt-ep-cinta" hidden></div><div id="pt-ep-hoja" class="pt-ep-hoja" hidden></div><div id="pt-ep-fin" class="pt-ep-fin" hidden></div>';
+      + '<button type="button" id="pt-ep-pasar" class="pt-ep-pasar" data-ep="pasar">Acabar el medio año</button><div id="pt-ep-cinta" class="pt-ep-cinta" hidden></div><div id="pt-ep-hoja" class="pt-ep-hoja" hidden></div><div id="pt-ep-res" class="pt-ep-res" hidden></div><div id="pt-ep-fin" class="pt-ep-fin" hidden></div>';
     return el;
   }
   function pintaEp() {
@@ -516,9 +516,55 @@
     UI.q('#pt-ep-casas').innerHTML = htmlCasasEp(R0, E);
     UI.q('#pt-ep-cartas').innerHTML = htmlCartasEp(R0, E);
     const hoja = UI.q('#pt-ep-hoja'); if (UI.hoja) { hoja.innerHTML = htmlHojaEp(); hoja.hidden = !hoja.innerHTML; if (hoja.hidden) UI.hoja = null; } else hoja.hidden = true;
-    const f = UI.q('#pt-ep-fin');
-    if (E.fin) { f.hidden = false; f.innerHTML = '<div class="pt-ep-fin-caja ' + (E.fin.bueno ? 'bueno' : E.fin.malo ? 'malo' : '') + '"><b>' + esc(E.fin.nombre) + '</b><p>' + esc(E.fin.texto) + '</p><small>' + esc(E.fin.fuente) + '</small><div class="pt-ep-fin-bot"><button type="button" data-ep="otra">Otra partida</button><button type="button" id="pt-salir">Salir</button></div></div>'; } else f.hidden = true;
+    const rs = UI.q('#pt-ep-res'), f = UI.q('#pt-ep-fin'), cola = UI.cola && UI.cola.length;
+    rs.hidden = !cola; rs.innerHTML = cola ? (UI.cola[0].tipo === 'bat' ? htmlBatallaEp(UI.cola[0]) : htmlResultadoEp(UI.cola[0])) : '';
+    if (E.fin && !cola) { f.hidden = false; f.innerHTML = htmlFinEp(E); } else { f.hidden = true; f.innerHTML = ''; }
     UI.q('#pt-ep-pasar').disabled = !!E.fin;
+  }
+  // ---------- PL7b (2.ª mitad): tarjeta entre turnos, batalla contada y finales ----------
+  const AVISO_CORTO = { salamina: 'Mégara arma sus naves' };
+  function leyNecesita() { try { return root.POLITEIA.DATOS.EPOCAS.solon.P.leyVotos || 4; } catch (e) { return 4; } }
+  // Lo que se cuenta al acabar el medio año: primero la tarjeta de resultado, luego la batalla (si la hubo)
+  function colaEp(E, pre) {
+    const cola = [], filas = [], R1 = EP().resumen(E);
+    if (pre.id === 'paz') filas.push({ k: 'paz', id: 'paz', nombre: 'Medio año en paz' });
+    else if (pre.id !== 'guerra') filas.push(pre.fuerza > 0 ? { k: 'aprieta', id: pre.id, nombre: pre.nombre, n: pre.fuerza } : { k: 'ataja', id: pre.id, nombre: pre.nombre });
+    if (pre.mitad === 'lluvias' && UI.ley && UI.ley.turno === pre.turno) filas.push({ k: 'asamblea', ok: UI.ley.ok, votos: UI.ley.votos, need: leyNecesita() });
+    if (E.aviso && !E.fin) filas.push({ k: 'aviso', id: E.aviso.id, texto: AVISO_CORTO[E.aviso.id] || E.aviso.texto });
+    if (filas.length) cola.push({ tipo: 'res', pre, conc: R1.concordia, filas });
+    if (E.batallas.length > pre.nBat) cola.push({ tipo: 'bat', b: E.batallas[E.batallas.length - 1] });
+    return cola;
+  }
+  function htmlResultadoEp(c) {
+    const A = ARTE(), fila = (ico, cls, cuerpo) => '<div class="pt-ep-res-fila ' + cls + '">' + ico + '<div class="pt-ep-res-d">' + cuerpo + '</div></div>';
+    let h = '<div class="pt-ep-res-caja" role="dialog" aria-label="Resultado del medio año"><div class="pt-ep-res-cab">' + A.epMini(c.pre.mitad === 'sol' ? 'sol' : 'lluvia', 28, '#e3a548') + '<b>Así acabó el medio año</b><span>' + c.pre.anio + ' a.C.</span></div><div class="pt-ep-res-filas">';
+    for (const f of c.filas) {
+      if (f.k === 'aprieta') h += fila(A.epIcono(f.id, 62, '#ffb59a'), 'mal', '<b>' + esc(f.nombre) + ' apretó</b><span class="pt-ep-res-llamas" aria-label="' + f.n + ' llamas">' + A.llamas(f.n, f.n, 28) + '</span><em class="mal">' + A.epMini('concordia', 22, '#ffb59a') + '−' + f.n + ' concordia</em>');
+      else if (f.k === 'ataja' || f.k === 'paz') h += fila(A.epIcono('paz', 62, '#b8d070'), 'bien', '<b>' + esc(f.k === 'paz' ? f.nombre : f.nombre + ': atajada') + '</b><em class="bien">' + A.epMini('concordia', 22, '#b8d070') + '+1 concordia</em>');
+      else if (f.k === 'asamblea') h += fila(A.epIcono('ley', 62, f.ok ? '#b8d070' : '#ffb59a'), f.ok ? 'bien' : 'mal', '<b>' + (f.ok ? 'La asamblea aprueba la ley' : 'La asamblea rechaza la ley') + '</b><span class="pt-ep-res-votos" aria-label="' + f.votos + ' votos de ' + f.need + '">' + (f.votos ? A.piedras(f.votos, true, 8) : '') + (f.votos < f.need ? A.piedras(-(f.need - f.votos), false, 8) : '') + '</span><em class="' + (f.ok ? 'bien' : 'mal') + '">' + f.votos + ' de ' + f.need + ' votos</em>');
+      else if (f.k === 'aviso') h += fila(A.epIcono('guerra', 62, '#ffd27a'), 'aviso', '<b>' + esc(f.texto) + '</b><em>Guerra en el próximo medio año</em>');
+    }
+    const d = Math.round((c.conc - c.pre.conc) * 10) / 10;
+    h += '</div><div class="pt-ep-res-conc ' + (d > 0 ? 'bien' : d < 0 ? 'mal' : '') + '" aria-label="Concordia de ' + c.pre.conc + ' a ' + c.conc + '">' + A.epMini('concordia', 26, '#f4e7c8') + '<b>' + c.pre.conc + '</b><i aria-hidden="true">→</i><b>' + c.conc + '</b></div>'
+      + '<button type="button" class="pt-ep-seguir" data-ep="seguir">Seguir</button></div>';
+    return h;
+  }
+  function htmlBatallaEp(c) {
+    const A = ARTE(), b = c.b, MOT = [['leva', 'Leva', 'leva', '+2'], ['aliados', 'Aliados', 'lazos', '+1'], ['el Gallo', 'Gallo', null, '+1'], ['suerte', 'Suerte', 'suerte', '+1']];
+    const mot = MOT.map(m => { const on = (b.por || []).indexOf(m[0]) >= 0; return '<span class="pt-ep-mot' + (on ? ' on' : '') + '" aria-label="' + m[1] + (on ? ' sumó ' + m[3] : ' no sumó') + '">' + (m[2] ? A.epIcono(m[2], 50) : A.casa('gallo', 50)) + (on ? '<i>' + m[3] + '</i>' : '') + '<small>' + m[1] + '</small></span>'; }).join('');
+    return '<div class="pt-ep-res-caja pt-ep-bat ' + (b.gana ? 'gana' : 'pierde') + '" role="dialog" aria-label="Batalla de Salamina"><div class="pt-ep-bat-img">' + A.escenaBatalla(b.gana) + '<b class="pt-ep-bat-cinta">' + (b.gana ? 'Victoria' : 'Derrota') + '</b></div>'
+      + '<div class="pt-ep-bat-cuerpo"><div class="pt-ep-bat-tit"><b>Salamina</b><span>Atenas <u>' + b.poder + '</u> contra Mégara <u>' + b.rival + '</u></span></div><div class="pt-ep-mots">' + mot + '</div>'
+      + '<p>' + esc(b.texto) + '</p><p>Solón animó a recuperar la isla con su elegía «Salamina».</p><small>' + esc(b.fuente) + '</small>'
+      + '<button type="button" class="pt-ep-seguir" data-ep="seguir">Seguir</button></div></div>';
+  }
+  function htmlFinEp(E) {
+    const A = ARTE(), F = E.fin, R1 = EP().resumen(E), tipo = F.bueno ? 'bueno' : F.malo ? 'malo' : 'neutro', col = tipo === 'malo' ? '#ffb59a' : '#e3a548';
+    const med = (id, nom, n) => '<span class="pt-ep-fin-m" aria-label="' + nom + ' ' + n + '">' + A.epMini(id, 34, col) + '<b>' + n + '</b><small>' + nom + '</small></span>';
+    return '<div class="pt-ep-fin-lleno ' + tipo + '" role="dialog" aria-label="Final: ' + esc(F.nombre) + '"><div class="pt-ep-fin-vasija" aria-hidden="true">' + A.vasija([], null) + '</div>'
+      + '<div class="pt-ep-fin-escena">' + A.escenaFin(F.id) + '</div>'
+      + '<div class="pt-ep-fin-panel"><div class="pt-ep-fin-cab">' + A.selloFin(tipo, 54) + '<b class="pt-ep-fin-tit">' + esc(F.nombre) + '</b></div><p class="pt-ep-fin-txt">' + esc(F.texto) + '</p><small class="pt-ep-fin-fuente">' + esc(F.fuente) + '</small>'
+      + '<div class="pt-ep-fin-meds">' + med('concordia', 'Concordia', R1.concordia) + med('bonanza', 'Bonanza', R1.bonanza) + med('lazos', 'Lazos', R1.lazos) + '</div>'
+      + '<div class="pt-ep-fin-bot"><button type="button" class="pt-ep-fin-otra" data-ep="otra">Otra partida</button><button type="button" id="pt-salir">Salir</button></div></div></div>';
   }
   function cintaEp(txt) {
     const c = UI.q('#pt-ep-cinta'); c.textContent = txt; c.hidden = false; c.classList.remove('sube'); void c.offsetWidth; c.classList.add('sube');
@@ -526,6 +572,7 @@
   }
   function jugarEp(id, paga, obj) {
     const E = UI.P, frase = EP().jugar(E, id, { paga, obj }); UI.hoja = null;
+    if (frase && id === 'ley') { const m = /\((\d+) votos\)/.exec(frase); UI.ley = { turno: E.turno, ok: !!E.ley, votos: m ? +m[1] : 0 }; }
     if (frase) { guardaEpoca(); cintaEp(frase); }
     pintaEp();
   }
@@ -542,7 +589,12 @@
     if (x === 'obj') { UI.hoja.obj = t.getAttribute('data-o'); return pintaEp(); }
     if (x === 'paga') return jugarEp(UI.hoja.id, t.getAttribute('data-p'), UI.hoja.obj);
     if (x === 'cerrar') { UI.hoja = null; return pintaEp(); }
-    if (x === 'pasar') { const antes = E.suceso.id; UI.hoja = null; UI.sucAbierto = false; const r = EP().pasar(E); guardaEpoca(); if (r && !E.fin) cintaEp(E.cronica.length ? E.cronica[E.cronica.length - 1].texto : r); return pintaEp(); }
+    if (x === 'seguir') { UI.cola.shift(); return pintaEp(); }
+    if (x === 'pasar') {
+      const R0 = EP().resumen(E), pre = { turno: E.turno, anio: R0.anio, mitad: R0.mitad, id: R0.suceso.id, nombre: R0.suceso.nombre, fuerza: R0.suceso.fuerza, conc: R0.concordia, nBat: E.batallas.length };
+      UI.hoja = null; UI.sucAbierto = false; UI.q('#pt-ep-cinta').hidden = true; EP().pasar(E); guardaEpoca();
+      UI.cola = colaEp(E, pre); return pintaEp();
+    }
     if (x === 'otra') { const sem = Math.floor(Math.random() * 1e6) + 1, al = UI.alSalir; return abrirEpoca({ nueva: true, semilla: sem, alSalir: al }); }
   }
   function abrirEpoca(op) {
@@ -550,7 +602,7 @@
     const guardada = op.semilla == null && !op.nueva ? leeEpoca() : null;
     const E = guardada || EP().nueva({ epoca: 'solon', semilla: op.semilla == null ? (Math.floor(Math.random() * 1e6) + 1) : op.semilla });
     const el = construyeEp(); root.document.body.appendChild(el);
-    UI = { el, P: E, ep: true, polis: 'atenas', alSalir: op.alSalir, hoja: null, sucAbierto: false, fuerzaIni: {}, q: s => el.querySelector(s) };
+    UI = { el, P: E, ep: true, polis: 'atenas', alSalir: op.alSalir, hoja: null, sucAbierto: false, fuerzaIni: {}, cola: [], ley: null, q: s => el.querySelector(s) };
     el.addEventListener('click', clicEp); pintaEp(); guardaEpoca();
     return el;
   }

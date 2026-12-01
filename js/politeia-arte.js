@@ -316,5 +316,72 @@
   // Vasijita clara para la barra negra (la mitad que se pinta va por CSS)
   const vasita = (c, t) => '<svg viewBox="0 0 40 52" width="' + (t || 18) + '" height="' + f1((t || 18) * 1.3) + '" aria-hidden="true"><path d="M14 2h12l-1.6 3.4L25 12c8 3 11 9 11 15c0 9-7 17-11 20h2v3H13v-3h2C11 44 4 36 4 27c0-6 3-12 11-15l.6-6.6z" fill="' + c + '"/><path d="M5.6 22h28.8v8H5.6z" fill="' + N + '" opacity=".45"/></svg>';
 
-  root.POLITEIA_ARTE = { COL, DEFS, fig, escena, tipoEscena, rotuloEscena, friso, banda, icono, mini, casa, juez, piedras, emblemaFin, vasija, vasijaMini, meandro, epIcono, epMini, cara, llamas, vasita, ESCENAS: Object.keys(ESC), ICONOS: Object.keys(ICO), ANIMALES: Object.keys(ANIMAL), OBJ };
+  // ---------- PL7b (2.ª mitad): escenas de la batalla y de los finales (viewBox propio, mismo estilo de figuras negras) ----------
+  EPI.suerte = c => '<rect x="-12" y="-12" width="24" height="24" rx="4.5" fill="' + c + '"/>' + [[-6, -6], [6, -6], [0, 0], [-6, 6], [6, 6]].map(p => '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="2.3" fill="' + N + '"/>').join('');
+  const FOND = (w, h) => '<rect width="' + w + '" height="' + h + '" fill="' + T + '"/><rect width="' + w + '" height="' + h + '" fill="url(#pt-barro)" opacity=".55"/>';
+  const lineaSuelo = (y, w) => '<rect x="0" y="' + y + '" width="' + w + '" height="' + (110 - y > 0 ? 110 - y : 6) + '" fill="' + N + '"/>';
+  // Hoplita: figura con escudo redondo y lanza; mira a la derecha (m = 1) o a la izquierda (m = -1)
+  function hop(x, y, k, m, o) {
+    o = o || {}; const q = k || 1, d = m || 1;
+    return fig(x, Object.assign({ y, k: q, m: d, b: 'punta' }, o.fig || {}))
+      + '<path d="M' + f1(x + d * 8 * q) + ' ' + f1(y - 36 * q) + 'L' + f1(x + d * 44 * q) + ' ' + f1(y - 50 * q) + '" stroke="' + N + '" stroke-width="' + f1(1.7 * q) + '" stroke-linecap="round"/><path d="M' + f1(x + d * 47 * q) + ' ' + f1(y - 51 * q) + 'l' + f1(-d * 7 * q) + ' ' + f1(-1.8 * q) + 'l' + f1(d * .4 * q) + ' ' + f1(4.6 * q) + 'z" fill="' + N + '"/>'
+      + '<circle cx="' + f1(x + d * 7 * q) + '" cy="' + f1(y - 28 * q) + '" r="' + f1(10 * q) + '" fill="' + N + '" stroke="' + T + '" stroke-width="' + f1(1.1 * q) + '"/><circle cx="' + f1(x + d * 7 * q) + '" cy="' + f1(y - 28 * q) + '" r="' + f1(6 * q) + '" fill="none" stroke="' + (o.esc || R) + '" stroke-width="' + f1(1.4 * q) + '"/>';
+  }
+  const barco = (x, y, k, m, c) => en(x, y, OBJ.nave(c || N, T), k, m);
+  // Batalla de Salamina: naves en el mar y hoplitas en la orilla. gana: los de Atenas (izquierda) vencen
+  function escenaBatalla(gana) {
+    let s = FOND(320, 140) + '<g transform="translate(160 22)">' + OBJ.sol(O) + '</g>';
+    s += '<rect y="62" width="320" height="46" fill="' + N + '" opacity=".16"/>' + [70, 84, 98].map((y, i) => en(i % 2 ? 40 : 4, y, OBJ.olas(N, 320), 1)).join('');
+    const arde = (x, y, k) => en(x, y - 32 * k, OBJ.llama(), 1.5 * k) + en(x + 12 * k, y - 28 * k, OBJ.llama(), 1 * k);
+    const aten = [[40, 100, .86], [100, 88, .72], [64, 80, .6]], meg = [[280, 100, .86], [222, 88, .72], [256, 80, .6]];
+    for (const a of aten) { s += gana ? barco(a[0], a[1], a[2], 1) : '<g transform="rotate(14 ' + a[0] + ' ' + a[1] + ')">' + barco(a[0], a[1], a[2], 1) + '</g>' + arde(a[0], a[1], a[2]); }
+    for (const a of meg) { s += gana ? '<g transform="rotate(-16 ' + a[0] + ' ' + a[1] + ')">' + barco(a[0], a[1], a[2], -1) + '</g>' + arde(a[0], a[1], a[2]) : barco(a[0], a[1], a[2], -1); }
+    s += '<rect y="124" width="320" height="16" fill="' + N + '"/><path d="M0 124h320" stroke="' + R + '" stroke-width="1.6"/>';
+    [[26, 1], [58, 1], [90, 1]].forEach((p, i) => { s += hop(p[0], 124, .58, 1, { fig: { sinBarba: i === 1 } }); });
+    [[294, -1], [262, -1], [230, -1]].forEach((p, i) => { s += hop(p[0], 124, .58, -1, { fig: { sinBarba: i === 0 }, esc: O }); });
+    if (gana) s += en(160, 112, OBJ.olivo(N, 1), 1.2); else s += en(160, 116, OBJ.llama(), 1.6);
+    return '<svg class="pt-bat-esc" viewBox="0 0 320 140" role="img" aria-label="' + (gana ? 'Victoria en Salamina' : 'Derrota en Salamina') + '">' + s + '<rect x="1" y="1" width="318" height="138" fill="none" stroke="' + N + '" stroke-width="2"/></svg>';
+  }
+  // Escenas de los finales (viewBox 200x110, suelo en y=92)
+  const SU = 92, pie = (w) => '<rect x="0" y="' + SU + '" width="' + w + '" height="' + (110 - SU) + '" fill="' + N + '"/><path d="M0 ' + SU + 'h' + w + '" stroke="' + R + '" stroke-width="1.4"/>';
+  const daga = (x, y, m) => '<path d="M' + f1(x) + ' ' + f1(y) + 'l' + f1(m * 12) + ' ' + f1(-3) + 'l' + f1(-m * 11) + ' ' + f1(6) + 'z" fill="' + C + '" stroke="' + N + '" stroke-width=".9"/>';
+  const FIN = {
+    guerra_civil: () => en(14, SU, OBJ.columna(N, T), 1.6) + en(186, SU, OBJ.columna(N, T), 1.6) + hop(62, SU, 1.15, 1, { fig: {} }) + hop(138, SU, 1.15, -1, { fig: { sinBarba: 1 }, esc: O })
+      + en(100, SU - 8, OBJ.llama(), 2.6) + en(86, SU - 4, OBJ.llama(), 1.4) + en(114, SU - 4, OBJ.llama(), 1.4) + en(100, 22, OBJ.humo(N), 2) + en(70, 30, OBJ.humo(N), 1.4),
+    destierro: () => en(30, SU - 6, OBJ.ostrakon(N, T), 2.2) + en(58, SU - 4, OBJ.ostrakon(N, T), 1.8, -1)
+      + en(100, SU - 8, OBJ.ostrakon(N, T) + '<text x="-8.4" y="-9.2" font-size="4.3" font-weight="bold" fill="' + O + '" font-family="Georgia,serif">ΣΟΛΩΝ</text><path d="M-7 -6l12 -2" stroke="' + O + '" stroke-width=".7"/>', 4.2)
+      + fig(158, { y: SU, k: 1.15, baston: 1, gorro: 1, b: 'bajo' }) + en(138, SU, OBJ.saco(N), 1.1) + en(182, SU, OBJ.olas(N, 24), 1),
+    tirano: () => '<path d="M0 ' + SU + 'h200" stroke="' + R + '" stroke-width="1.4"/>' + fig(100, { y: SU, k: 1.2, b: 'alto' }) + en(124, SU - 20, OBJ.cetro(N), 1.5) + en(100, SU - 71, OBJ.corona(O, 7), 1)
+      + fig(50, { y: SU, k: 1.12, b: 'punta' }) + daga(50 + 19 * 1.12, SU - 40 * 1.12, 1) + fig(150, { y: SU, k: 1.12, m: -1, sinBarba: 1, b: 'punta' }) + daga(150 - 19 * 1.12, SU - 40 * 1.12, -1)
+      + en(100, SU - 30, '<path d="M-3 -4q3 8 0 14q-3 -6 0 -14z" fill="' + R + '"/>', 1),
+    polis_cae: () => barco(30, SU - 2, 1.3, 1) + barco(76, SU - 6, .9, 1) + en(28, SU + 4, OBJ.olas(N, 76), 1) + '<rect x="108" y="46" width="84" height="' + (SU - 46) + '" fill="' + N + '"/>'
+      + [112, 126, 140, 154, 168, 182].map(x => '<rect x="' + x + '" y="40" width="8" height="8" fill="' + N + '"/>').join('') + '<path d="M138 ' + SU + 'V66q12 -14 24 0V' + SU + 'z" fill="' + T2 + '"/><path d="M138 ' + SU + 'V66q12 -14 24 0" fill="none" stroke="' + R + '" stroke-width="1.6"/>'
+      + '<path d="M138 ' + SU + 'L126 88V60l12 6z" fill="' + T + '" stroke="' + N + '" stroke-width="1.2"/><path d="M162 ' + SU + 'L174 88V60l-12 6z" fill="' + T + '" stroke="' + N + '" stroke-width="1.2"/>'
+      + en(118, 46, OBJ.llama(), 2) + en(184, 46, OBJ.llama(), 1.6) + en(150, 24, OBJ.humo(N), 2) + hop(104, SU, .8, 1, {}) + hop(92, SU, .8, 1, { fig: { sinBarba: 1 } }),
+    legislador: () => en(28, SU, OBJ.tabla(N, T), 1.9) + en(52, SU, OBJ.tabla(N, T), 1.9) + en(76, SU, OBJ.tabla(N, T), 1.5) + barco(146, SU - 4, 1.9, 1) + fig(150, { y: SU - 26, k: .85, baston: 1, gorro: 1, b: 'alto' })
+      + en(146, SU + 2, OBJ.olas(N, 120), 1) + en(104, SU, OBJ.olivo(N, 1), 1.3),
+    oro: () => en(100, 20, OBJ.sol(O), 1.8) + '<path d="M14 ' + SU + 'V54h64V' + SU + 'z" fill="' + N + '"/><path d="M8 54L46 30L84 54z" fill="' + N + '" stroke="' + R + '" stroke-width="1.4"/><path d="M36 ' + SU + 'V68h20V' + SU + 'z" fill="' + T2 + '"/><path d="M20 62h10M62 62h10" stroke="' + T + '" stroke-width="1.4"/>'
+      + en(94, SU, OBJ.saco(N), 1.5) + en(108, SU, OBJ.saco(N), 1.3) + barco(158, SU - 8, 1.5, 1) + en(158, SU, OBJ.olas(N, 74), 1) + fig(126, { y: SU, k: 1, b: 'alto' }) + en(142, SU - 56, OBJ.copa(N, T), .9) + en(120, SU, OBJ.antorcha(N), 1.3),
+    paz_honrosa: () => en(100, 40, '<circle r="14" fill="' + N + '" stroke="' + T + '" stroke-width="1.4"/><circle r="10" fill="none" stroke="' + R + '" stroke-width="1.4"/><path d="M-5 5L0 -6L5 5M-3 1h6" stroke="' + O + '" stroke-width="2" fill="none" stroke-linecap="round"/>', 1.1)
+      + '<g transform="translate(78 70) rotate(78) scale(2.5)">' + OBJ.mano(N) + '</g><g transform="translate(122 70) rotate(-78) scale(2.5)">' + OBJ.mano(N) + '</g>'
+      + en(26, SU, OBJ.olivo(N, 1), 2) + en(174, SU, OBJ.olivo(N, 1), 2, -1) + '<path d="M70 88q30 -10 60 0" stroke="' + N + '" stroke-width="2" fill="none"/>',
+    aguantas: () => en(100, 20, OBJ.sol(O), 1.5) + '<path d="M44 52h112l-56 -22z" fill="' + N + '"/><rect x="40" y="52" width="120" height="6" fill="' + N + '"/>' + [52, 76, 100, 124, 148].map(x => en(x, SU, OBJ.columna(N, T), 1.1)).join('')
+      + '<rect x="0" y="76" width="34" height="16" fill="' + N + '"/><rect x="166" y="76" width="34" height="16" fill="' + N + '"/>' + en(14, SU, OBJ.olivo(N, 1), 1.6) + en(188, SU, OBJ.olivo(N, 1), 1.6, -1) + fig(100, { y: SU, k: .8, b: 'alto' })
+  };
+  function escenaFin(id) {
+    const f = FIN[id] || FIN.aguantas;
+    return '<svg class="pt-fin-esc" viewBox="0 0 200 110" role="img" aria-label="Escena del final" preserveAspectRatio="xMidYMid slice">' + FOND(200, 110) + f() + pie(200) + '<rect x="1" y="1" width="198" height="108" fill="none" stroke="' + N + '" stroke-width="2"/></svg>';
+  }
+  // Sello del final: laurel (bueno), tejo roto (malo) u olivo (neutro)
+  let ns = 0;
+  function selloFin(tipo, tam) {
+    const t = tam || 48, id = 'ptsf' + (++ns);
+    let d;
+    if (tipo === 'bueno') d = '<g transform="rotate(180)">' + OBJ.corona(O, 17) + '</g>' + en(0, 6, OBJ.olivo(O, 1), .7);
+    else if (tipo === 'malo') d = '<defs><clipPath id="' + id + 'a"><path d="M-30 -30H2L-2 -8L3 6L-1 30H-30z"/></clipPath><clipPath id="' + id + 'b"><path d="M30 -30H2L-2 -8L3 6L-1 30H30z"/></clipPath></defs><g clip-path="url(#' + id + 'a)" transform="translate(-3 1) rotate(-6)">' + en(0, 8, OBJ.ostrakon(O, N), 1.7) + '</g><g clip-path="url(#' + id + 'b)" transform="translate(3 -1) rotate(7)">' + en(0, 8, OBJ.ostrakon(O, N), 1.7) + '</g>';
+    else d = en(0, 14, OBJ.olivo(O, 1), 1.3);
+    return '<svg class="pt-sello" viewBox="-28 -28 56 56" width="' + t + '" height="' + t + '" aria-hidden="true"><circle r="27" fill="' + N + '"/><circle r="24.4" fill="none" stroke="' + (tipo === 'malo' ? '#e0654f' : O) + '" stroke-width="1.3"/><circle r="27" fill="none" stroke="' + R + '" stroke-width="1.6"/>' + d + '</svg>';
+  }
+
+  root.POLITEIA_ARTE = { COL, DEFS, fig, escena, tipoEscena, rotuloEscena, friso, banda, icono, mini, casa, juez, piedras, emblemaFin, vasija, vasijaMini, meandro, epIcono, epMini, cara, llamas, vasita, escenaBatalla, escenaFin, selloFin, ESCENAS: Object.keys(ESC), ICONOS: Object.keys(ICO), ANIMALES: Object.keys(ANIMAL), OBJ };
 })(typeof self !== 'undefined' ? self : globalThis);
