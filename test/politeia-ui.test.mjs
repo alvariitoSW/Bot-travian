@@ -341,6 +341,8 @@ try {
       await pg.evaluate(() => { const b = document.querySelector('#menu [data-act="continue"]'); if (b) b.click(); }); await pg.waitForTimeout(1500); await cierraModal(pg); }
     await jpg(pg, '01-barra-politeia');
     await bt.click(); await pg.waitForTimeout(500);
+    ok(await visible(pg, '.pt-ep-tarj[data-ep="modo-anio"]') && await visible(pg, '.pt-ep-tarj[data-ep="modo-epoca"]'), 'PL7b sin partida a medias, el botón de la barra enseña la elección (Una época / Un año suelto)');
+    await pg.click('.pt-ep-tarj[data-ep="modo-anio"]'); await pg.waitForTimeout(500);
     ok(await visible(pg, '#pt-raiz') && await visible(pg, '#pt-pasar'), 'PL3b el botón de la barra abre Politeia');
     await pg.click('#pt-salir'); await pg.waitForTimeout(200);
     ok(await pg.locator('#pt-raiz').count() === 0 && await bt.count() === 1, 'PL3b al salir de Politeia se vuelve al juego con el botón en la barra');
@@ -354,6 +356,53 @@ try {
     ok(await pr.evaluate(() => { const b = document.querySelector('#tabs3 [data-v="senado"]'); return !!b && !!b.offsetParent && /^senado$/i.test(b.innerText.trim()); }), 'PL4c partida romana: la barra sigue con «Senado»');
     await pr.close();
   }
+
+  // ---------- 1c. PL7b: el modo «Una época» entero, de pie (390×844) y tumbado (844×390) ----------
+  for (const [W, H, nom] of [[390, 844, 'de pie'], [844, 390, 'tumbado']]) {
+    const e0 = errores.length, pe = await pagina(); await pe.setViewportSize({ width: W, height: H });
+    await pe.goto(URL0 + '/__pt.html');
+    await pe.evaluate(() => { try { localStorage.clear(); } catch (e) {} POLITEIA_UI.abrir({}); }); await pe.waitForTimeout(200);
+    ok(await visible(pe, '.pt-ep-tarj[data-ep="modo-epoca"]') && await visible(pe, '.pt-ep-tarj[data-ep="modo-anio"]'), 'PL7b ' + nom + ': sin partida, Politeia enseña la elección con dos tarjetas');
+    await pe.click('.pt-ep-tarj[data-ep="modo-epoca"]'); await pe.waitForTimeout(400);
+    ok(await visible(pe, '.pt-ep-barra') && await pe.locator('.pt-ep-casa').count() === 4 && await pe.locator('.pt-ep-carta').count() >= 1, 'PL7b ' + nom + ': la época abre con barra, cuatro casas y cartas');
+    if (W > H) { const w = await pe.evaluate(() => Math.round(document.querySelector('#pt-raiz').getBoundingClientRect().width)); ok(w >= W - 2, 'PL7b tumbado: la pantalla usa todo el ancho (' + w + ' de ' + W + ')'); }
+    ok(await pe.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1 && document.querySelector('#pt-raiz').scrollWidth <= innerWidth + 1), 'PL7b ' + nom + ': sin desplazamiento horizontal');
+    // juega una carta pagando un rico (si ninguna lo admite, paga con la bolsa)
+    let jugada = false, conRico = false, conCero = false; const n0 = await pe.locator('.pt-ep-carta').count();
+    for (let i = 0; i < n0 && !jugada; i++) {
+      const c = pe.locator('.pt-ep-carta:not([disabled]):not(.hecha)').nth(i); if (!(await c.count())) break;
+      await c.click(); await pe.waitForTimeout(150);
+      if (await visible(pe, '.pt-ep-hoja-caja')) {
+        const r = pe.locator('.pt-ep-hoja-caja [data-p^="rico:"]:not([disabled])');
+        if (await r.count()) { await r.first().click(); jugada = true; conRico = true; }
+        else { const t = pe.locator('.pt-ep-hoja-caja [data-p="tu"]:not([disabled])'); if (await t.count() && i === n0 - 1) { await t.first().click(); jugada = true; } else await pe.click('.pt-ep-hoja-caja [data-ep="cerrar"]').catch(() => {}); }
+      } else conCero = true;
+      await pe.waitForTimeout(150);
+    }
+    ok(conRico, 'PL7b ' + nom + ': se juega una carta pagando un rico (' + (conRico ? 'pagando un rico' : 'sin rico posible: ' + (conCero ? 'gratis' : 'nada')) + ')');
+    await pe.click('#pt-ep-pasar'); await pe.waitForTimeout(300);
+    ok(await visible(pe, '.pt-ep-res-caja') && await visible(pe, '.pt-ep-seguir') && /Seguir/.test(await pe.locator('.pt-ep-seguir').first().innerText()), 'PL7b ' + nom + ': «Acabar el medio año» enseña la tarjeta de resultado con «Seguir»');
+    ok(await pe.locator('.pt-ep-res-fila').count() >= 1 && await pe.locator('.pt-ep-res-fila svg').count() >= 1, 'PL7b ' + nom + ': la tarjeta lleva dibujo en cada fila');
+    let vueltas = 0, batalla = false;
+    while (vueltas++ < 40 && !(await visible(pe, '.pt-ep-fin-lleno'))) {
+      if (await visible(pe, '.pt-ep-seguir')) { if (await visible(pe, '.pt-ep-bat')) { batalla = true; ok(await visible(pe, '.pt-ep-bat-cinta') && await pe.locator('.pt-ep-mot').count() === 4, 'PL7b ' + nom + ': la batalla de Salamina se cuenta con escena, Victoria/Derrota y cuatro motivos'); } await pe.click('.pt-ep-seguir'); }
+      else await pe.click('#pt-ep-pasar');
+      await pe.waitForTimeout(80);
+    }
+    ok(await visible(pe, '.pt-ep-fin-lleno'), 'PL7b ' + nom + ': se llega a un final a pantalla completa (' + vueltas + ' pasos' + (batalla ? ', con batalla' : '') + ')');
+    const fin = await pe.evaluate(() => { const f = document.querySelector('.pt-ep-fin-lleno'), r = f.getBoundingClientRect(); return { w: Math.round(r.width), h: Math.round(r.height), esc: !!f.querySelector('.pt-fin-esc'), tit: (f.querySelector('.pt-ep-fin-tit') || {}).innerText, meds: f.querySelectorAll('.pt-ep-fin-m').length, bot: [...f.querySelectorAll('.pt-ep-fin-bot button')].map(b => b.innerText.trim()), fuera: [...f.querySelectorAll('.pt-ep-fin-bot button, .pt-ep-fin-tit')].some(b => { const q = b.getBoundingClientRect(); return q.bottom > innerHeight + 1 || q.right > innerWidth + 1; }) }; });
+    ok(fin.esc && !!fin.tit && fin.meds === 3 && fin.bot.join('|') === 'Otra partida|Salir' && fin.w >= W - 2 && fin.h >= H - 2 && !fin.fuera, 'PL7b ' + nom + ': el final trae escena, título «' + fin.tit + '», tres medidas y los botones, sin salirse (' + JSON.stringify(fin).slice(0, 120) + ')');
+    await pe.click('.pt-ep-fin-bot [data-ep="otra"]'); await pe.waitForTimeout(300);
+    ok(await visible(pe, '.pt-ep-barra') && !(await visible(pe, '.pt-ep-fin-lleno')), 'PL7b ' + nom + ': «Otra partida» empieza otra época');
+    await pe.click('#pt-salir'); await pe.waitForTimeout(100);
+    ok(await pe.locator('#pt-raiz').count() === 0, 'PL7b ' + nom + ': «Salir» quita la pantalla');
+    const mal7 = errores.slice(e0).filter(x => !/Failed to load resource|favicon/i.test(x));
+    ok(mal7.length === 0, 'PL7b ' + nom + ': sin errores de consola (' + mal7.slice(0, 3).join(' / ') + ')');
+    await pe.close();
+  }
+  { const pa = await pagina(); await pa.goto(URL0 + '/__pt.html');
+    const r = await pa.evaluate(() => { const A = POLITEIA_ARTE, ids = Object.keys(POLITEIA_DATOS.FINALES); return { ids, ok: ids.every(i => /<svg/.test(A.escenaFin(i))), bat: /<svg/.test(A.escenaBatalla(true)) && /<svg/.test(A.escenaBatalla(false)), sello: ['bueno', 'malo', 'neutro'].every(t => /<svg/.test(A.selloFin(t, 40))) }; });
+    ok(r.ids.length === 8 && r.ok && r.bat && r.sello, 'PL7b hay una escena pintada por cada uno de los 8 finales, la batalla (victoria y derrota) y los sellos laurel / tejo roto'); await pa.close(); }
 
   // ---------- 2. El juego entero ----------
   const errAntes = errores.length;

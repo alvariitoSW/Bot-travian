@@ -271,5 +271,196 @@
   // Textura de barro (granos) y defs comunes: se pone una vez en la pantalla
   const DEFS = '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><pattern id="pt-barro" width="23" height="19" patternUnits="userSpaceOnUse"><circle cx="3" cy="4" r=".9" fill="#f6c08a" opacity=".5"/><circle cx="14" cy="11" r=".7" fill="#7a3414" opacity=".4"/><circle cx="19" cy="3" r=".6" fill="#f6c08a" opacity=".4"/><circle cx="8" cy="16" r=".8" fill="#7a3414" opacity=".3"/><path d="M0 9q6 -2 11 0t12 0" stroke="#e8a06a" stroke-width=".5" fill="none" opacity=".35"/></pattern></defs></svg>';
 
-  root.POLITEIA_ARTE = { COL, DEFS, fig, escena, tipoEscena, rotuloEscena, friso, banda, icono, mini, casa, juez, piedras, emblemaFin, vasija, vasijaMini, meandro, ESCENAS: Object.keys(ESC), ICONOS: Object.keys(ICO), ANIMALES: Object.keys(ANIMAL), OBJ };
+  // ---------- PL7b: iconos del modo «Una época» (mismo estilo: figura roja sobre negro) ----------
+  const XO = {
+    cadena: c => '<ellipse cx="-9" cy="0" rx="7.5" ry="4.6" fill="none" stroke="' + c + '" stroke-width="2.6"/><ellipse cx="2" cy="0" rx="7.5" ry="4.6" fill="none" stroke="' + c + '" stroke-width="2.6" transform="rotate(90 2 0)"/><ellipse cx="11" cy="0" rx="7" ry="4.6" fill="none" stroke="' + c + '" stroke-width="2.6"/>',
+    espigaVacia: c => { let s = '<path d="M0 14V-14" stroke="' + c + '" stroke-width="1.8" stroke-linecap="round"/>'; for (let k = 0; k < 4; k++) { const y = 8 - k * 7; s += '<ellipse cx="-5" cy="' + (y - 2) + '" rx="2.2" ry="4" transform="rotate(-35 -5 ' + (y - 2) + ')" fill="none" stroke="' + c + '" stroke-width="1.5"/><ellipse cx="5" cy="' + (y - 2) + '" rx="2.2" ry="4" transform="rotate(35 5 ' + (y - 2) + ')" fill="none" stroke="' + c + '" stroke-width="1.5"/>'; } return s; },
+    calavera: (c, i) => '<path d="M-11 -1q-2 -15 11 -15t11 15q0 5 -4 7v6h-14v-6q-4 -2 -4 -7z" fill="' + c + '"/><circle cx="-4.4" cy="-3" r="3.2" fill="' + i + '"/><circle cx="4.4" cy="-3" r="3.2" fill="' + i + '"/><path d="M0 2l-1.6 4h3.2zM-4.5 12v-4M0 12v-4M4.5 12v-4" stroke="' + i + '" stroke-width="1.3"/>',
+    casco: (c, i) => '<path d="M-14 6q-2 -19 14 -19t14 19h-5v6h-18v-6z" fill="' + c + '"/><path d="M-2 -13q4 -10 12 -5" stroke="' + R + '" stroke-width="3.4" fill="none" stroke-linecap="round"/><path d="M-8 3h16v4h-16z" fill="' + i + '"/><path d="M0 7v5" stroke="' + i + '" stroke-width="1.6"/>',
+    escudo: (c, i) => '<circle r="12" fill="' + c + '"/><circle r="8.6" fill="none" stroke="' + i + '" stroke-width="1.3"/><circle r="3.2" fill="' + i + '"/>',
+    nube: c => '<path d="M-14 4q-5 0 -5 -5t6 -5q2 -8 10 -7q7 0 9 6q8 -1 9 5q0 6 -7 6z" fill="' + c + '"/>',
+    gota: c => '<path d="M-9 10l-3 7M0 10l-3 7M9 10l-3 7" stroke="' + c + '" stroke-width="2.2" stroke-linecap="round"/>',
+    columnaCaida: c => '<path d="M-7 1l18 -4l1 4l-18 4z" fill="' + c + '"/><path d="M-9 -4l2 8M12 -7l2 8" stroke="' + c + '" stroke-width="2"/>',
+    pueblo: c => fig(-11, { y: 15, k: .5, col: c }) + fig(0, { y: 17, k: .56, col: c, mujer: 1 }) + fig(11, { y: 15, k: .5, m: -1, col: c })
+  };
+  const tres = (c, i) => en(-14, 11, ANIMAL.caballo(c, i), .46) + en(0, 12, ANIMAL.delfin(c, i), .5) + en(14, 11, ANIMAL.gallo(c, i), .46);
+  const EPI = {
+    deudas: c => en(0, 2, XO.cadena(c), 1.25), hambre: c => en(0, 2, XO.espigaVacia(c), 1.3), peste: c => en(0, 4, XO.calavera(c, N), 1.25),
+    guerra: c => en(-5, 5, XO.casco(c, N), 1.05) + en(11, 8, XO.escudo(c, N), .8), bandos: c => tres(c, N), paz: c => en(0, 14, OBJ.olivo(c, 1), 1.25),
+    grano: c => en(0, 12, OBJ.saco(c), 2.1), obras: c => en(0, 20, OBJ.columna(c, N), .9), fiesta: c => en(0, 12, OBJ.copa(c, N), 1.7) + en(-1, -9, OBJ.antorcha(c), .45),
+    tratado: c => en(0, 14, OBJ.nave(c, N), .72) + en(0, 17, OBJ.olas(c, 36), 1), leva: c => en(-3, 0, OBJ.lanza(c), 1.1) + en(9, 12, XO.escudo(c, N), .55),
+    arbitraje: c => en(0, 14, OBJ.balanza(c), 1.1), purificacion: c => en(-8, 18, OBJ.antorcha(c), 1.1) + en(8, 4, OBJ.humo(c), .9), banquete: c => en(0, 12, OBJ.copa(c, N), 1.7),
+    guardia: c => en(-9, 0, OBJ.lanza(c), 1) + en(9, 0, OBJ.lanza(c), 1, -1), ley: c => en(0, 14, OBJ.tabla(c, N), 1.4), nopagar: c => en(0, 14, OBJ.mano(c), 1.5),
+    concordia: c => en(-9, 16, OBJ.columna(c, N), .62) + en(9, 16, OBJ.columna(c, N), .62), bonanza: c => en(0, 12, OBJ.saco(c), 2), lazos: c => en(0, 14, OBJ.nave(c, N), .72) + en(0, 17, OBJ.olas(c, 36), 1),
+    sol: c => en(0, 0, OBJ.sol(c), 1.4), lluvia: c => en(0, -4, XO.nube(c), 1.1) + XO.gota(c),
+    tu: c => en(-6, 5, OBJ.lingote(c, N), 1.5) + en(7, 8, OBJ.lingote(c, N), 1.3) + en(0, -4, OBJ.lingote(c, N), 1.4), rico: c => en(0, 0, OBJ.corona(c, 14), 1) + en(0, 16, ANIMAL.caballo(c, N), .55), pueblo: c => XO.pueblo(c)
+  };
+  function epIcono(id, tam, color) {
+    const c = color || T2, t = tam || 56, d = (EPI[id] || EPI.paz)(c);
+    return '<svg class="pt-ico" viewBox="-28 -28 56 56" width="' + t + '" height="' + t + '" aria-hidden="true"><circle r="27" fill="' + N + '"/><circle r="24.4" fill="none" stroke="' + c + '" stroke-width="1.1"/><circle r="27" fill="none" stroke="' + R + '" stroke-width="1.6"/>' + d + '</svg>';
+  }
+  // Icono suelto, sin disco (para barras y chips)
+  const epMini = (id, tam, color) => '<svg class="pt-mini-ico" viewBox="-28 -28 56 56" width="' + (tam || 18) + '" height="' + (tam || 18) + '" aria-hidden="true">' + (EPI[id] || EPI.paz)(color || C) + '</svg>';
+  // Cara de una casa según su trato: bien, serio o mal
+  function cara(tipo, tam) {
+    const bien = tipo === 'bien', mal = tipo === 'mal', col = bien ? '#9bb84a' : mal ? '#e0654f' : O;
+    const boca = bien ? '<path d="M-6 3q6 7 12 0" stroke="' + N + '" stroke-width="2.2" fill="none" stroke-linecap="round"/>' : mal ? '<path d="M-6 8q6 -6 12 0" stroke="' + N + '" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M-9 -9l6 3M9 -9l-6 3" stroke="' + N + '" stroke-width="2.2" stroke-linecap="round"/>' : '<path d="M-5 6h10" stroke="' + N + '" stroke-width="2.2" stroke-linecap="round"/>';
+    return '<svg class="pt-cara" viewBox="-14 -14 28 28" width="' + (tam || 22) + '" height="' + (tam || 22) + '" aria-hidden="true"><circle r="13" fill="' + col + '" stroke="' + N + '" stroke-width="1.6"/><circle cx="-4.4" cy="-3" r="1.8" fill="' + N + '"/><circle cx="4.4" cy="-3" r="1.8" fill="' + N + '"/>' + boca + '</svg>';
+  }
+  // Llamas de fuerza de la crisis: encendidas (rojo) y apagadas (contorno gris)
+  function llamas(n, max, tam) {
+    let s = ''; const t = tam || 20;
+    for (let k = 0; k < max; k++) s += '<svg class="pt-llama' + (k < n ? ' on' : '') + '" viewBox="-9 -14 18 24" width="' + t * .8 + '" height="' + t + '" aria-hidden="true">' + (k < n ? '<path d="M0 9q-8 -1 -6 -10q1 3 3 3q-2 -8 3 -13q0 6 3 8q4 4 1 9q-1 3 -4 3z" fill="' + R + '" stroke="' + N + '" stroke-width="1"/><path d="M0 9q-3 -2 0 -8q3 5 0 8z" fill="' + O + '"/>' : '<path d="M0 9q-8 -1 -6 -10q1 3 3 3q-2 -8 3 -13q0 6 3 8q4 4 1 9q-1 3 -4 3z" fill="none" stroke="#8a7b66" stroke-width="1.2" stroke-dasharray="2 2"/>') + '</svg>';
+    return s;
+  }
+  // Vasijita clara para la barra negra (la mitad que se pinta va por CSS)
+  const vasita = (c, t) => '<svg viewBox="0 0 40 52" width="' + (t || 18) + '" height="' + f1((t || 18) * 1.3) + '" aria-hidden="true"><path d="M14 2h12l-1.6 3.4L25 12c8 3 11 9 11 15c0 9-7 17-11 20h2v3H13v-3h2C11 44 4 36 4 27c0-6 3-12 11-15l.6-6.6z" fill="' + c + '"/><path d="M5.6 22h28.8v8H5.6z" fill="' + N + '" opacity=".45"/></svg>';
+
+  // ---------- PL7b (2.ª mitad): escenas de la batalla y de los finales (viewBox propio, mismo estilo de figuras negras) ----------
+  EPI.suerte = c => '<rect x="-12" y="-12" width="24" height="24" rx="4.5" fill="' + c + '"/>' + [[-6, -6], [6, -6], [0, 0], [-6, 6], [6, 6]].map(p => '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="2.3" fill="' + N + '"/>').join('');
+  const FOND = (w, h) => '<rect width="' + w + '" height="' + h + '" fill="' + T + '"/><rect width="' + w + '" height="' + h + '" fill="url(#pt-barro)" opacity=".55"/>';
+  const lineaSuelo = (y, w) => '<rect x="0" y="' + y + '" width="' + w + '" height="' + (110 - y > 0 ? 110 - y : 6) + '" fill="' + N + '"/>';
+  // Hoplita: figura con escudo redondo y lanza; mira a la derecha (m = 1) o a la izquierda (m = -1)
+  function hop(x, y, k, m, o) {
+    o = o || {}; const q = k || 1, d = m || 1;
+    return fig(x, Object.assign({ y, k: q, m: d, b: 'punta' }, o.fig || {}))
+      + '<path d="M' + f1(x + d * 8 * q) + ' ' + f1(y - 36 * q) + 'L' + f1(x + d * 44 * q) + ' ' + f1(y - 50 * q) + '" stroke="' + N + '" stroke-width="' + f1(1.7 * q) + '" stroke-linecap="round"/><path d="M' + f1(x + d * 47 * q) + ' ' + f1(y - 51 * q) + 'l' + f1(-d * 7 * q) + ' ' + f1(-1.8 * q) + 'l' + f1(d * .4 * q) + ' ' + f1(4.6 * q) + 'z" fill="' + N + '"/>'
+      + '<circle cx="' + f1(x + d * 7 * q) + '" cy="' + f1(y - 28 * q) + '" r="' + f1(10 * q) + '" fill="' + N + '" stroke="' + T + '" stroke-width="' + f1(1.1 * q) + '"/><circle cx="' + f1(x + d * 7 * q) + '" cy="' + f1(y - 28 * q) + '" r="' + f1(6 * q) + '" fill="none" stroke="' + (o.esc || R) + '" stroke-width="' + f1(1.4 * q) + '"/>';
+  }
+  const barco = (x, y, k, m, c) => en(x, y, OBJ.nave(c || N, T), k, m);
+  // Batalla de Salamina: naves en el mar y hoplitas en la orilla. gana: los de Atenas (izquierda) vencen
+  function escenaBatalla(gana) {
+    let s = FOND(320, 140) + '<g transform="translate(160 22)">' + OBJ.sol(O) + '</g>';
+    s += '<rect y="62" width="320" height="46" fill="' + N + '" opacity=".16"/>' + [70, 84, 98].map((y, i) => en(i % 2 ? 40 : 4, y, OBJ.olas(N, 320), 1)).join('');
+    const arde = (x, y, k) => en(x, y - 32 * k, OBJ.llama(), 1.5 * k) + en(x + 12 * k, y - 28 * k, OBJ.llama(), 1 * k);
+    const aten = [[40, 100, .86], [100, 88, .72], [64, 80, .6]], meg = [[280, 100, .86], [222, 88, .72], [256, 80, .6]];
+    for (const a of aten) { s += gana ? barco(a[0], a[1], a[2], 1) : '<g transform="rotate(14 ' + a[0] + ' ' + a[1] + ')">' + barco(a[0], a[1], a[2], 1) + '</g>' + arde(a[0], a[1], a[2]); }
+    for (const a of meg) { s += gana ? '<g transform="rotate(-16 ' + a[0] + ' ' + a[1] + ')">' + barco(a[0], a[1], a[2], -1) + '</g>' + arde(a[0], a[1], a[2]) : barco(a[0], a[1], a[2], -1); }
+    s += '<rect y="124" width="320" height="16" fill="' + N + '"/><path d="M0 124h320" stroke="' + R + '" stroke-width="1.6"/>';
+    [[26, 1], [58, 1], [90, 1]].forEach((p, i) => { s += hop(p[0], 124, .58, 1, { fig: { sinBarba: i === 1 } }); });
+    [[294, -1], [262, -1], [230, -1]].forEach((p, i) => { s += hop(p[0], 124, .58, -1, { fig: { sinBarba: i === 0 }, esc: O }); });
+    if (gana) s += en(160, 112, OBJ.olivo(N, 1), 1.2); else s += en(160, 116, OBJ.llama(), 1.6);
+    return '<svg class="pt-bat-esc" viewBox="0 0 320 140" role="img" aria-label="' + (gana ? 'Victoria en Salamina' : 'Derrota en Salamina') + '">' + s + '<rect x="1" y="1" width="318" height="138" fill="none" stroke="' + N + '" stroke-width="2"/></svg>';
+  }
+  // Escenas de los finales (viewBox 200x110, suelo en y=92)
+  const SU = 92, pie = (w) => '<rect x="0" y="' + SU + '" width="' + w + '" height="' + (110 - SU) + '" fill="' + N + '"/><path d="M0 ' + SU + 'h' + w + '" stroke="' + R + '" stroke-width="1.4"/>';
+  const daga = (x, y, m) => '<path d="M' + f1(x) + ' ' + f1(y) + 'l' + f1(m * 12) + ' ' + f1(-3) + 'l' + f1(-m * 11) + ' ' + f1(6) + 'z" fill="' + C + '" stroke="' + N + '" stroke-width=".9"/>';
+  const FIN = {
+    guerra_civil: () => en(14, SU, OBJ.columna(N, T), 1.6) + en(186, SU, OBJ.columna(N, T), 1.6) + hop(62, SU, 1.15, 1, { fig: {} }) + hop(138, SU, 1.15, -1, { fig: { sinBarba: 1 }, esc: O })
+      + en(100, SU - 8, OBJ.llama(), 2.6) + en(86, SU - 4, OBJ.llama(), 1.4) + en(114, SU - 4, OBJ.llama(), 1.4) + en(100, 22, OBJ.humo(N), 2) + en(70, 30, OBJ.humo(N), 1.4),
+    destierro: () => en(30, SU - 6, OBJ.ostrakon(N, T), 2.2) + en(58, SU - 4, OBJ.ostrakon(N, T), 1.8, -1)
+      + en(100, SU - 8, OBJ.ostrakon(N, T) + '<text x="-8.4" y="-9.2" font-size="4.3" font-weight="bold" fill="' + O + '" font-family="Georgia,serif">ΣΟΛΩΝ</text><path d="M-7 -6l12 -2" stroke="' + O + '" stroke-width=".7"/>', 4.2)
+      + fig(158, { y: SU, k: 1.15, baston: 1, gorro: 1, b: 'bajo' }) + en(138, SU, OBJ.saco(N), 1.1) + en(182, SU, OBJ.olas(N, 24), 1),
+    tirano: () => '<path d="M0 ' + SU + 'h200" stroke="' + R + '" stroke-width="1.4"/>' + fig(100, { y: SU, k: 1.2, b: 'alto' }) + en(124, SU - 20, OBJ.cetro(N), 1.5) + en(100, SU - 71, OBJ.corona(O, 7), 1)
+      + fig(50, { y: SU, k: 1.12, b: 'punta' }) + daga(50 + 19 * 1.12, SU - 40 * 1.12, 1) + fig(150, { y: SU, k: 1.12, m: -1, sinBarba: 1, b: 'punta' }) + daga(150 - 19 * 1.12, SU - 40 * 1.12, -1)
+      + en(100, SU - 30, '<path d="M-3 -4q3 8 0 14q-3 -6 0 -14z" fill="' + R + '"/>', 1),
+    polis_cae: () => barco(30, SU - 2, 1.3, 1) + barco(76, SU - 6, .9, 1) + en(28, SU + 4, OBJ.olas(N, 76), 1) + '<rect x="108" y="46" width="84" height="' + (SU - 46) + '" fill="' + N + '"/>'
+      + [112, 126, 140, 154, 168, 182].map(x => '<rect x="' + x + '" y="40" width="8" height="8" fill="' + N + '"/>').join('') + '<path d="M138 ' + SU + 'V66q12 -14 24 0V' + SU + 'z" fill="' + T2 + '"/><path d="M138 ' + SU + 'V66q12 -14 24 0" fill="none" stroke="' + R + '" stroke-width="1.6"/>'
+      + '<path d="M138 ' + SU + 'L126 88V60l12 6z" fill="' + T + '" stroke="' + N + '" stroke-width="1.2"/><path d="M162 ' + SU + 'L174 88V60l-12 6z" fill="' + T + '" stroke="' + N + '" stroke-width="1.2"/>'
+      + en(118, 46, OBJ.llama(), 2) + en(184, 46, OBJ.llama(), 1.6) + en(150, 24, OBJ.humo(N), 2) + hop(104, SU, .8, 1, {}) + hop(92, SU, .8, 1, { fig: { sinBarba: 1 } }),
+    legislador: () => en(28, SU, OBJ.tabla(N, T), 1.9) + en(52, SU, OBJ.tabla(N, T), 1.9) + en(76, SU, OBJ.tabla(N, T), 1.5) + barco(146, SU - 4, 1.9, 1) + fig(150, { y: SU - 26, k: .85, baston: 1, gorro: 1, b: 'alto' })
+      + en(146, SU + 2, OBJ.olas(N, 120), 1) + en(104, SU, OBJ.olivo(N, 1), 1.3),
+    oro: () => en(100, 20, OBJ.sol(O), 1.8) + '<path d="M14 ' + SU + 'V54h64V' + SU + 'z" fill="' + N + '"/><path d="M8 54L46 30L84 54z" fill="' + N + '" stroke="' + R + '" stroke-width="1.4"/><path d="M36 ' + SU + 'V68h20V' + SU + 'z" fill="' + T2 + '"/><path d="M20 62h10M62 62h10" stroke="' + T + '" stroke-width="1.4"/>'
+      + en(94, SU, OBJ.saco(N), 1.5) + en(108, SU, OBJ.saco(N), 1.3) + barco(158, SU - 8, 1.5, 1) + en(158, SU, OBJ.olas(N, 74), 1) + fig(126, { y: SU, k: 1, b: 'alto' }) + en(142, SU - 56, OBJ.copa(N, T), .9) + en(120, SU, OBJ.antorcha(N), 1.3),
+    paz_honrosa: () => en(100, 40, '<circle r="14" fill="' + N + '" stroke="' + T + '" stroke-width="1.4"/><circle r="10" fill="none" stroke="' + R + '" stroke-width="1.4"/><path d="M-5 5L0 -6L5 5M-3 1h6" stroke="' + O + '" stroke-width="2" fill="none" stroke-linecap="round"/>', 1.1)
+      + '<g transform="translate(78 70) rotate(78) scale(2.5)">' + OBJ.mano(N) + '</g><g transform="translate(122 70) rotate(-78) scale(2.5)">' + OBJ.mano(N) + '</g>'
+      + en(26, SU, OBJ.olivo(N, 1), 2) + en(174, SU, OBJ.olivo(N, 1), 2, -1) + '<path d="M70 88q30 -10 60 0" stroke="' + N + '" stroke-width="2" fill="none"/>',
+    aguantas: () => en(100, 20, OBJ.sol(O), 1.5) + '<path d="M44 52h112l-56 -22z" fill="' + N + '"/><rect x="40" y="52" width="120" height="6" fill="' + N + '"/>' + [52, 76, 100, 124, 148].map(x => en(x, SU, OBJ.columna(N, T), 1.1)).join('')
+      + '<rect x="0" y="76" width="34" height="16" fill="' + N + '"/><rect x="166" y="76" width="34" height="16" fill="' + N + '"/>' + en(14, SU, OBJ.olivo(N, 1), 1.6) + en(188, SU, OBJ.olivo(N, 1), 1.6, -1) + fig(100, { y: SU, k: .8, b: 'alto' })
+  };
+  function escenaFin(id) {
+    const f = FIN[id] || FIN.aguantas;
+    return '<svg class="pt-fin-esc" viewBox="0 0 200 110" role="img" aria-label="Escena del final">' + FOND(200, 110) + f() + pie(200) + '<rect x="1" y="1" width="198" height="108" fill="none" stroke="' + N + '" stroke-width="2"/></svg>';
+  }
+  // Sello del final: laurel (bueno), tejo roto (malo) u olivo (neutro)
+  let ns = 0;
+  function selloFin(tipo, tam) {
+    const t = tam || 48, id = 'ptsf' + (++ns);
+    let d;
+    if (tipo === 'bueno') d = '<g transform="rotate(180)">' + OBJ.corona(O, 17) + '</g>' + en(0, 6, OBJ.olivo(O, 1), .7);
+    else if (tipo === 'malo') d = '<defs><clipPath id="' + id + 'a"><path d="M-30 -30H2L-2 -8L3 6L-1 30H-30z"/></clipPath><clipPath id="' + id + 'b"><path d="M30 -30H2L-2 -8L3 6L-1 30H30z"/></clipPath></defs><g clip-path="url(#' + id + 'a)" transform="translate(-3 1) rotate(-6)">' + en(0, 8, OBJ.ostrakon(O, N), 1.7) + '</g><g clip-path="url(#' + id + 'b)" transform="translate(3 -1) rotate(7)">' + en(0, 8, OBJ.ostrakon(O, N), 1.7) + '</g>';
+    else d = en(0, 14, OBJ.olivo(O, 1), 1.3);
+    return '<svg class="pt-sello" viewBox="-28 -28 56 56" width="' + t + '" height="' + t + '" aria-hidden="true"><circle r="27" fill="' + N + '"/><circle r="24.4" fill="none" stroke="' + (tipo === 'malo' ? '#e0654f' : O) + '" stroke-width="1.3"/><circle r="27" fill="none" stroke="' + R + '" stroke-width="1.6"/>' + d + '</svg>';
+  }
+
+  // ---------- PL7f: capas de la ciudad pintada que se ven con Lazos, Bonanza y Pueblo (solo imagen, sin texto) ----------
+  // Cada capa es un SVG absoluto anclado por su pie (x, y en % de la escena). Escalones:
+  //   Lazos 0-1 puerto oscuro y vacío + un barco varado; 2-4 un barco; 5-8 tres; 9-13 cinco con gallardetes; 14+ siete y estandartes en el muelle.
+  //   Bonanza 0-1 campos pardos y puestos pelados; 2-3 un puesto y un saco; 4-5 campos verdes, dos puestos; 6-7 tres, montones y guirnalda; 8+ campos dorados, fiesta.
+  //   Pueblo 0-2 corrillo con puños y antorchas; 3-5 dos vecinos; 6+ gente en el ágora, con brazos en alto si pasa de 7.
+  function capasEp(R0) {
+    const L = R0.lazos | 0, B = R0.bonanza | 0, Pu = R0.pueblo | 0, K = '#3a2418';
+    const cap = (cls, x, y, w, h, vb, inner) => '<svg class="pt-ep-cap ' + cls + '" style="left:' + x + '%;top:' + y + '%;margin:' + (-h) + 'px 0 0 ' + (-w / 2) + 'px" viewBox="' + vb + '" width="' + w + '" height="' + h + '" aria-hidden="true">' + inner + '</svg>';
+    let s = '';
+    // ----- Lazos: el puerto -----
+    const veil = L <= 0 ? .82 : L <= 1 ? .66 : L <= 3 ? .3 : 0;
+    if (veil) s += '<i class="pt-ep-bruma" style="opacity:' + veil + '"></i>';
+    const barco = (x, y, vela, k, m, gall) => cap('pt-ep-barco', x, y, 70 * k, 51 * k, '-30 -40 60 44',
+      '<g transform="scale(' + (m || 1) + ' 1)"><path d="M-24 -6q2 9 10 10h24q8 -1 14 -10z" fill="' + K + '"/><path d="M-24 -6l-3 -4l5 1z" fill="' + K + '"/><path d="M0 -6v-30" stroke="' + K + '" stroke-width="2"/><path d="M2 -34q16 10 14 26h-14z" fill="' + vela + '" stroke="' + K + '" stroke-width="1.2"/>'
+      + '<path d="M2 -24q9 4 13 9M2 -18q8 3 12 7" stroke="#f4e7c8" stroke-width="1.4" fill="none" opacity=".7"/>' + (gall ? '<path d="M0 -36l-9 2.4l9 2.6z" fill="' + gall + '" stroke="' + K + '" stroke-width=".6"/>' : '') + '</g>');
+    if (L <= 1) {
+      s += cap('', 74, 50, 70, 34, '-35 -22 70 34', '<g transform="rotate(-9)"><path d="M-26 -4q2 8 10 9h26q10 -1 16 -9z" fill="' + K + '"/><path d="M-20 -3h36M-18 1h32" stroke="#6a5038" stroke-width=".8"/></g><path d="M-8 -6L10 -20M-2 -9L16 -17" stroke="' + K + '" stroke-width="1.6"/><path d="M-30 6q10 -3 20 0" stroke="#e3a548" stroke-width="1.2" fill="none" opacity=".7"/>');
+      s += cap('', 14, 52, 18, 22, '-9 -22 18 22', '<path d="M-3 0v-18h6v18z" fill="' + K + '"/><path d="M-3 -14q-6 3 -5 9" stroke="#c9b48a" stroke-width="1" fill="none"/>');
+    } else {
+      const flota = [['#e3a548', 12, 64, 1], ['#b9392b', 46, 61, 1, -1], ['#3f6f9a', 72, 68, 1.05], ['#f4e7c8', 28, 70, .95, -1, '#b9392b'], ['#4f8a4a', 58, 70, 1, 1, '#e3a548'], ['#8a3f8a', 88, 62, .9, -1, '#f4e7c8'], ['#d9772b', 38, 62, .9, 1, '#3f6f9a']];
+      const n = L <= 4 ? 1 : L <= 8 ? 3 : L <= 13 ? 5 : 7;
+      for (let k = 0; k < n; k++) { const b = flota[k]; s += barco(b[1], b[2], b[0], b[3], b[4], L >= 9 ? b[5] || '#b9392b' : null).replace('style="', 'style="animation-delay:' + (-k * 1.3) + 's;'); }
+      if (L >= 14) [[8, 48, '#b9392b'], [22, 47, '#3f6f9a'], [36, 47, '#e3a548'], [50, 47, '#4f8a4a'], [64, 47, '#8a3f8a']].forEach(p => { s += cap('pt-ep-banda', p[0], p[1], 16, 40, '-8 -40 16 40', '<path d="M0 0v-38" stroke="' + K + '" stroke-width="1.8"/><path d="M0 -37h12l-3 5l3 5h-12z" fill="' + p[2] + '" stroke="' + K + '" stroke-width=".8"/><circle cy="-38" r="1.6" fill="#e3a548"/>'); });
+    }
+    // ----- Bonanza: campos -----
+    const pal = B <= 1 ? ['#7b5c3c', '#68492f', '#3c2a1c'] : B <= 3 ? ['#b59a5e', '#9c8350', '#6a5636'] : B <= 5 ? ['#7fa645', '#6a9138', '#3f5f22'] : B <= 7 ? ['#b9b440', '#a39a35', '#5e6a22'] : ['#e0b23e', '#cf9b2c', '#7a5a1a'];
+    const campo = (x, y, w) => {
+      let c = '';
+      for (let r = 0; r < 4; r++) { const yy = 6 + r * 11; c += '<path d="M' + (6 - r * 2) + ' ' + yy + 'L' + (100 - r * 2) + ' ' + (yy - 6) + 'v9L' + (4 - r * 2) + ' ' + (yy + 4) + 'z" fill="' + pal[r % 2] + '" stroke="' + pal[2] + '" stroke-width=".7"/>'; }
+      if (B <= 1) c += '<path d="M20 12l5 3M40 8l-4 4M62 4l4 4M30 28l5 -3M52 22l4 3M74 14l-3 4" stroke="' + pal[2] + '" stroke-width="1.2"/><path d="M14 20q2 -5 4 0M46 30q2 -5 4 0" stroke="#a88a58" stroke-width="1.2" fill="none"/>';
+      else { for (let r = 0; r < 4; r++) for (let q = 0; q < 9; q++) { const px = 12 + q * 9.5 - r * 2, py = 8 + r * 11 - q * .6; c += '<path d="M' + f1(px) + ' ' + f1(py + 2) + 'v-' + (B >= 6 ? 4 : B >= 4 ? 3 : 2) + '" stroke="' + pal[2] + '" stroke-width="1.2" stroke-linecap="round"/>'; } }
+      if (B >= 8) c += '<path d="M30 6l3 -7l3 7zM64 0l3 -7l3 7z" fill="#f2d27a" stroke="#7a5a1a" stroke-width=".8"/>';
+      return cap('', x, y, w, w * .5, '0 -8 104 54', c);
+    };
+    s += campo(12, 34, 84);
+    if (B >= 4) s += campo(10, 43, 70);
+    // ----- Bonanza: el mercado en el ágora -----
+    const puesto = (x, y, k, estado) => {   // estado 0 pelado, 1 con toldo, 2 con toldo y géneros
+      let c = '<path d="M-20 0v-26M20 0v-26" stroke="' + K + '" stroke-width="2.2"/><path d="M-22 -6h44v4h-44z" fill="' + K + '"/>';
+      if (estado) { c += '<path d="M-24 -26l4 -10h40l4 10q-3 5 -6 0q-3 5 -6 0q-3 5 -6 0q-3 5 -6 0q-3 5 -6 0q-3 5 -6 0q-3 5 -6 0z" fill="#b9392b" stroke="' + K + '" stroke-width=".9"/><path d="M-12 -36l-2 10M0 -36v10M12 -36l2 10" stroke="#f4e7c8" stroke-width="2.6"/>'; }
+      else c += '<path d="M-20 -26q8 5 14 0" stroke="#9a8a6a" stroke-width="1.3" fill="none"/>';
+      if (estado > 1) c += '<circle cx="-12" cy="-9" r="3.4" fill="#cf6a34" stroke="' + K + '" stroke-width=".7"/><circle cx="-5" cy="-9" r="3.4" fill="#8a9a3a" stroke="' + K + '" stroke-width=".7"/><circle cx="2" cy="-9" r="3.4" fill="#e3a548" stroke="' + K + '" stroke-width=".7"/><path d="M10 -6l3 -9h5l3 9z" fill="#cf6a34" stroke="' + K + '" stroke-width=".7"/>';
+      return cap('', x, y, 62 * k, 52 * k, '-26 -38 52 40', c);
+    };
+    const e1 = B <= 1 ? 0 : B <= 3 ? 1 : 2;
+    s += puesto(24, 40, 1, B <= 1 ? 0 : 1) + puesto(44, 41, 1, B <= 1 ? 0 : B <= 3 ? 0 : 2);
+    if (B >= 6) s += puesto(63, 40, 1, 2);
+    if (B >= 4 && B <= 5) s += puesto(63, 40, 1, 0);
+    // sacos y ánforas apilados, por escalones
+    const saco = (x, y, c) => '<path d="M' + (x - 5) + ' ' + y + 'q-3 -1 -3 -5q0 -4 4 -5h8q4 1 4 5q0 4 -3 5z" fill="' + c + '" stroke="' + K + '" stroke-width=".9"/><path d="M' + (x - 3) + ' ' + (y - 10) + 'h6" stroke="' + K + '" stroke-width="1.2"/>';
+    const anf = (x, y) => '<path d="M' + (x - 2) + ' ' + y + 'l-3 -2q-3 -4 0 -9l1 -3h8l1 3q3 5 0 9l-3 2z" fill="#cf6a34" stroke="' + K + '" stroke-width=".9"/><path d="M' + (x - 4) + ' ' + (y - 8) + 'h8" stroke="' + K + '" stroke-width=".8"/>';
+    if (B >= 2) {
+      let m = saco(12, 0, '#e3a548');
+      if (B >= 3) m += saco(26, 0, '#d9a24a');
+      if (B >= 4) m += saco(19, -9, '#e3a548') + anf(40, 0);
+      if (B >= 5) m += anf(50, 0) + anf(45, -11);
+      if (B >= 6) m += saco(33, -9, '#d9a24a') + saco(26, -18, '#e3a548') + anf(60, 0);
+      if (B >= 7) m += anf(70, 0) + anf(65, -11) + anf(55, -11) + saco(5, -9, '#d9a24a');
+      s += cap('', 78, 47, 100, 44, '0 -24 76 26', m);
+    }
+    // fiesta: guirnaldas con gallardetes de punta a punta del ágora
+    if (B >= 7) {
+      const gu = (x, y, w) => { let c = '<path d="M0 0Q' + w / 2 + ' ' + (B >= 8 ? 16 : 11) + ' ' + w + ' 0" stroke="' + K + '" stroke-width="1.6" fill="none"/>'; const col = ['#b9392b', '#e3a548', '#3f6f9a', '#f4e7c8', '#4f8a4a']; for (let q = 1; q < (B >= 8 ? 9 : 6); q++) { const t = q / (B >= 8 ? 9 : 6), px = w * t, py = 2 * (B >= 8 ? 16 : 11) * t * (1 - t) * .5 * 1; c += '<path d="M' + f1(px - 3) + ' ' + f1(py * 1.0 + .5) + 'h8l-4 9z" fill="' + col[q % 5] + '" stroke="' + K + '" stroke-width=".5"/>'; } return cap('', x, y, w, 30, '0 -2 ' + w + ' 24', c); };
+      s += gu(15, 33, 250);
+      if (B >= 8) s += gu(24, 38, 200);
+    }
+    // ----- Pueblo -----
+    const gente = (x, y, o) => cap('', x, y, 40, 46, '-16 -56 36 58', fig(0, Object.assign({ y: 0 }, o)));
+    const tor = (x, y, k) => cap('', x, y, 20 * k, 42 * k, '-5 -36 10 38', OBJ.antorcha(N));
+    if (Pu <= 2) {
+      s += gente(34, 46, { b: 'alto' }) + gente(41, 47, { m: -1, b: 'alto', sinBarba: 1 }) + gente(48, 46, { b: 'alto' }) + gente(55, 47, { m: -1, b: 'punta' }) + gente(44, 45, { m: -1, sinBarba: 1 });
+      s += tor(37, 40, .85) + tor(52, 40, .85) + tor(45, 42, .7);
+    } else if (Pu <= 5) {
+      s += gente(36, 46, { b: 'frente' }) + gente(52, 47, { m: -1, mujer: 1 });
+    } else {
+      [[30, 46, {}], [38, 47, { m: -1, mujer: 1 }], [46, 46, { sinBarba: 1 }], [54, 47, { m: -1 }], [62, 46, { mujer: 1 }]].forEach((g, i) => { s += gente(g[0], g[1], Object.assign(g[2], Pu >= 8 ? { b: 'alto' } : {})); });
+    }
+    return s;
+  }
+  root.POLITEIA_ARTE = { COL, DEFS, fig, escena, tipoEscena, rotuloEscena, friso, banda, icono, mini, casa, juez, piedras, emblemaFin, vasija, vasijaMini, meandro, epIcono, epMini, cara, llamas, vasita, escenaBatalla, escenaFin, selloFin, capasEp, ESCENAS: Object.keys(ESC), ICONOS: Object.keys(ICO), ANIMALES: Object.keys(ANIMAL), OBJ };
 })(typeof self !== 'undefined' ? self : globalThis);

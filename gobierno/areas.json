@@ -663,7 +663,8 @@
       "taller": [],
       "juez": {
         "logica": [
-          "test/politeia.test.mjs"
+          "test/politeia.test.mjs",
+          "test/politeia-epoca.test.mjs"
         ],
         "navegador": [
           "test/politeia-ui.test.mjs"
