@@ -137,8 +137,64 @@ son demasiado fáciles (98 %): el ajuste de verdad apunta a 70–85 %. Guiones: 
 | PL7d · Examen | Cinco minutos y examen por otra sesión; capturas; móvil del usuario | ≈ 0,4 M |
 Lo que **no** se hace ahora: más lugares, más casas, regímenes nuevos, guerra civil (después de la 1.0), viajes en barco (solo el hueco).
 
-## 6. Las tres preguntas (la página del móvil las enseña con imagen)
-1. **¿Cómo pasa el tiempo?** (A, recomendada) Años encadenados: la polis sigue y las casas recuerdan. · (B) Un año suelto cada vez, como hoy.
+## 6. Añadido del usuario (01/12, por el vigía 5): una época histórica, medio año y finales
+Manda sobre lo anterior donde choque. Literal: «desde el menú principal esté tan bien diseñado que puedas incluso tener una partida
+durante una época histórica y puedas jugar durante la política de esa ciudad con batallas que pasaron y que ya esté la ciudad hecha
+y pases a lo mejor unos años, rollo durante un periodo, y en vez de ser estaciones son cada medio año para no hacer las partidas
+largas y aburridas. Y el fin es hasta que te derrocan por guerra civil y pierdes, o la cagas tanto, tienes tan descontenta a la
+población, que te condenan al ostracismo, y habría que pensar alguna que otra más para darle más juego y vidilla».
+
+**Qué cambia en el plan.**
+- **Modo «Una época»** desde la portada (la entrada la pone MN5; aquí solo se define): eliges una polis real en un periodo real,
+  con la **ciudad ya hecha** (las escenas pintadas de PL6 y la ciudad griega de CV1), y juegas **5–6 años**. Sus crisis son las de
+  la historia (en orden fijo o barajadas, ver pregunta 1) y sus batallas, las que pasaron.
+- **Turnos de medio año**: dos por año. *Medio año del sol* (primavera y verano: agenda, intrigas, campaña) y *medio año de las
+  lluvias* (otoño e invierno: asamblea, juicio y cuentas). Tres pasos por turno. Una época = 10–12 turnos (≈ 20–30 minutos).
+- **El fin sigue siendo gobernar bien** (concordia, bonanza, lazos), pero **se puede perder**. Al acabar el periodo hay un veredicto
+  según cómo dejas la polis.
+- El modo libre (tu ciudad de construir) sigue siendo la meta del puente de la pregunta antigua 3 (PL7c); va después del modo época.
+
+**Épocas candidatas** (ciudad hecha · crisis · batallas reales):
+| Época | Crisis de la historia | Batallas que pasaron | Fuente |
+|---|---|---|---|
+| **Atenas de Solón, 594–589 a.C.** (ya hecha: datos, casas y escenas) | deudas y esclavitud por deudas; tres bandos por comarca | Salamina contra Mégara (hacia 600–590) | *Const. Aten.* 5–13; Plutarco, *Solón* 8–10 |
+| Atenas de Pisístrato, 561–546 | golpes, dos destierros, vuelta | Palene (546) | Heródoto 1.59–64; *Const. Aten.* 14–15 |
+| **Atenas de Pericles, 432–427** | guerra con Esparta; peste (430); Mitilene se rebela (428–427) | Potidea (432), Sibota (433, naval), Platea sitiada (429–427) | Tucídides I–III |
+| Corcira, 427 | la *stasis*: demócratas contra oligarcas | luchas en la ciudad y el puerto | Tucídides III 70–85 |
+| Siracusa, 415–413 | la gran expedición ateniense | asedio de Siracusa, batalla del puerto (413) | Tucídides VI–VII |
+
+**Las batallas.** Cuando la historia trae una batalla, Politeia la anuncia un turno antes (leva, aliados, quién manda). Hoy se
+resuelve con una escena pintada y un resultado que depende de lo que preparaste (licencia de juego: la suerte pesa poco); cuando el
+motor de guerra esté listo, el mismo aviso abre la batalla jugable y su resultado vuelve a Politeia (el general que gana trae fama;
+el que pierde, al tribunal). El enlace es el de `ARQUITECTURA`: Politeia entrega dos ejércitos y recibe bajas y vencedor.
+
+**Finales** (cada uno con su escena en la vasija; los marcados con ⚔ cortan la partida):
+| Final | Cuándo | Historia |
+|---|---|---|
+| ⚔ **Derrocado por guerra civil** | la concordia toca fondo dos veces y una casa enfadada tiene hombres armados | *stasis* de Corcira (Tucídides III 81–84); propuesta del usuario del juicio (después de la 1.0, aquí ya como final) |
+| ⚔ **Condenado al ostracismo** | el pueblo muy descontento varios turnos y en la asamblea sale tu nombre en los tejos | Temístocles (hacia 471), Arístides (482): *Const. Aten.* 22; en épocas antes de 487 es **destierro** (licencia de juego) |
+| ⚔ **Desterrado por el tribunal** | ya existe (juicio) | Pisístrato, dos veces desterrado (Heródoto 1.60–61) |
+| ⚔ **Matan al tirano** | gobiernas con guardia y te odian dos casas: conjura | Hiparco, 514 (Tucídides VI 54–59) |
+| ⚔ **La polis cae** | pierdes la guerra exterior con la concordia baja: rendición | Mitilene, 427 (Tucídides III 27–50) |
+| **El legislador se marcha** (bueno) | concordia alta y una ley grande aprobada: te vas diez años con tus leyes en pie | Solón (*Const. Aten.* 11; Heródoto 1.29) |
+| **Edad de oro** (bueno) | bonanza máxima y lazos altos al acabar el periodo | la Atenas de Pericles (Tucídides II 65; Plutarco, *Pericles* 12–14) |
+| **Paz honrosa** (bueno) | acabas una guerra con un tratado y la polis entera | Paz de Nicias, 421 (Tucídides V 17–19) |
+| **Aguantas la época** (normal) | llegas al final sin romperte | — |
+
+**Prueba con bots, con medio año y derrotas** (`gobierno/estudios/pl7/juguete-medio-ano.cjs`, juguete, 5 años, 50 semillas):
+quien no hace nada acaba en **guerra civil 46 de 50**; los tres estilos acaban el periodo en pie 49–50 de 50 (un ostracismo del
+aristócrata, que carga al pueblo). La forma se mantiene; las crisis siguen demasiado fáciles para quien juega y el ajuste real
+tendrá que dar finales malos también a quien juega mal (meta: 15–30 % de derrotas jugando con un estilo, ≥ 80 % sin jugar).
+
+**Cómo se construiría ahora** (sustituye a §5): PL7a reglas con medio año, sucesos, quién paga, memoria y finales (≈ 1,6 M) · PL7b
+pantalla con barra de tres medidas, cartas y finales en la vasija (≈ 1,5 M) · PL7e la época de Solón completa con Salamina
+contada (≈ 0,8 M) · PL7d examen (≈ 0,4 M). Total ≈ 4,3 M. Después: la época de Pericles, el puente con la ciudad (PL7c) y las
+batallas jugables cuando esté el motor.
+
+## 7. Las tres preguntas (la página del móvil las enseña con imagen)
+1. **¿Qué época primero?** (A, recomendada) Atenas de Solón (594–589): la ciudad, las casas y las escenas ya están; se añaden crisis,
+   medio año y finales. · (B) Atenas de Pericles (432–427): más guerra, peste y batallas, pero hay que hacerla casi de cero (≈ +2 M).
 2. **¿Quién paga los remedios?** (A, recomendada) Eliges tú: tu bolsa, un rico o el pueblo; quien paga se acuerda. · (B) Pagas siempre tú.
-3. **¿Se une con la ciudad que construyes?** (A, recomendada) Sí: el grano, los barrios y la guerra de tu ciudad entran en Politeia y lo
-   que decides vuelve a ella. · (B) No: Politeia sigue con su ciudad pintada aparte.
+3. **¿Cómo entran las batallas mientras no esté el motor?** (A, recomendada) Contadas con una escena y un resultado que depende de lo
+   que preparaste; jugables cuando esté el motor. · (B) Sin batallas hasta que el motor esté listo.
+Los años encadenados y unir Politeia con tu ciudad de construir ya no se preguntan: la época trae años seguidos y la ciudad hecha.
