@@ -84,6 +84,11 @@ Detalle, enlaces y plan en `estudios/BG1-estudio-rome2-batalla-grande.md` (§2 y
 | Asedio en línea 3 contra 3 de un youtuber (archive.org/details/youtube-qjygv9S_d4I, 28:16) | **Se juega casi siempre desde arriba**: un bosque de estandartes de asta alta sobre manchas de tropa; a ras de suelo, segundos cada dos o tres minutos; muchas torres de asedio a la vez; lucha por las calles; marcador final con las tarjetas de los dos ejércitos | Primero clavar la vista de águila y el estandarte; el plano de cerca es el premio | CG8a, CG4b (marcador) | El asedio entero (después de la 1.0) |
 
 
+**Partida real medida por IR1 (1/12, buscada por el director; bajada de Internet Archive por trozos y borrada; sin sonido)** — detalle en `estudios/IR1-tropas-rome2-cifras.md`.
+| Vídeo | Qué se ve | Idea que se toma | Tarea | Se dice y no se promete |
+|---|---|---|---|---|
+| «Quick Look» de Giant Bomb (archive.org/details/gb-2300-7974-ID5GPK3, 42 min): batallas de Génova y del Nilo jugadas por una persona | Batalla de unos 4 minutos: avance 80 s, salva de pila y choque, melé 80 s, huida y persecución 60 s; se huye con el 50–75 % de bajas; los bloques pierden la forma en 10 s; elefantes que barren a los tiradores y acaban desbocados; cámara alta el 80 % del tiempo y 2–4 órdenes por minuto | El ritmo como vara; huir más tarde; pocas órdenes y bien leídas | P189 | Velocidades y alcances no se pudieron medir (la cámara no para) |
+
 **Láminas de la polis que enseñó el usuario (30/11, para PL6; no son de batalla, se apuntan aquí por la regla de CLAUDE.md §7; no se guardan en el repositorio)**
 | Lámina | Qué se ve | Idea que se toma | Tarea | Se dice y no se promete |
 |---|---|---|---|---|

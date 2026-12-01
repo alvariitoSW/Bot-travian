@@ -619,6 +619,7 @@ Regla del 18/11 (`OBJETIVOS.md`): el cuadro enseña **solo las tres primeras**; 
 
 
 ## Propuestas por aprobar
+- **P189 Vara externa para las tropas** (1/12, estudio `estudios/IR1-tropas-rome2-cifras.md`, pedido del usuario con la skill `ingenieria-reversa`): nuestro modelo de 12 datos por tropa ya es como el de Rome II; falta medirlo contra pruebas publicadas. Juez de duelos (`test/duelos-referencia.mjs`), munición real por arma (jabalina 7 y fuerte), caballería que no arrolla de frente y sí alcanza a los honderos, y decidir si se huye con el 50–60 % de bajas en vez del 30–40 %. Mínima: el juez y la jabalina (0,8 M). Por la regla de la 1.0, entra sacando otra o va después.
 - Fuera el 24/11, ya decididas: P185 (aprobada, «1A»: es TH1); P183 (después de la 1.0, «2A»: en pausa en el tablero); P158 (su primera pieza es GM22, «3B»; el resto, después de la 1.0, en el orden de `estudios/GM42-guerra-como-rome2.md`); P166, P168 a P172, P176 y P178 a P182 (cerradas, «1A»).
 
 ## Después de la 1.0 (nevera: ideas nuevas sin estudio ni maqueta; no se abren hasta la 1.0)
