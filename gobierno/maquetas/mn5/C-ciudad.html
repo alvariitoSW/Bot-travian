@@ -1,0 +1,65 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MN5 · Maqueta C · Ciudad minimalista</title><link rel="stylesheet" href="comun.css">
+<style>
+.mapa { position: absolute; inset: 0; background: url(img/ciudad-fondo.jpg) center/cover; }
+.arriba { position: relative; z-index: 2; margin: 12px var(--m) 0; display: flex; align-items: center; gap: 6px; background: rgba(13,17,23,.86); border-radius: 14px; padding: 4px 4px 4px 12px; }
+.rec { display: flex; align-items: center; gap: 6px; font: 600 16px var(--texto); font-variant-numeric: tabular-nums; min-height: 48px; padding-right: 8px; }
+.rec .ico { width: 20px; height: 20px; color: var(--oro); }
+.fecha { margin-left: auto; font-size: 14px; color: var(--papiro2); text-align: right; line-height: 1.2; }
+.redondo { width: 48px; height: 48px; border-radius: 12px; display: grid; place-items: center; }
+.hoja { position: absolute; z-index: 2; left: 0; right: 0; bottom: 80px; background: var(--noche); border-radius: 20px 20px 0 0; padding: 8px var(--m) 8px; box-shadow: 0 -8px 30px rgba(0,0,0,.5); }
+.hoja header { display: flex; align-items: center; min-height: 48px; }
+.hoja h2 { font: 700 19px var(--titulo); }
+.hoja header .redondo { margin-left: auto; margin-right: -8px; }
+.edif { display: grid; grid-template-columns: 56px 1fr auto; gap: 12px; align-items: center; min-height: 72px; border-top: 1px solid rgba(239,227,200,.1); }
+.edif img { width: 56px; height: 56px; border-radius: 10px; object-fit: cover; }
+.edif b { font: 700 16px var(--titulo); display: block; } .edif small { font-size: 14px; color: var(--papiro2); }
+.edif .btn-oro { min-height: 48px; font-size: 15px; padding: 0 14px; }
+.barra { position: absolute; z-index: 3; left: 0; right: 0; bottom: 0; height: 80px; background: var(--noche2); display: grid; grid-template-columns: repeat(5, 1fr); padding: 0 4px; }
+.barra button { display: grid; justify-items: center; align-content: center; gap: 4px; font-size: 14px; color: var(--papiro2); min-height: 64px; }
+.barra .ico { width: 26px; height: 26px; }
+.barra .on { color: var(--oro); }
+.aviso { position: relative; z-index: 2; margin: 8px var(--m) 0; align-self: flex-start; background: var(--aviso); color: #fff; border-radius: 999px; min-height: 48px; display: flex; align-items: center; padding: 0 14px; font-size: 14px; font-weight: 600; }
+</style></head><body><svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="i-ciudad" viewBox="0 0 24 24"><path d="M3 21h18M5 21V10l7-5 7 5v11M9 21v-6h6v6"/></symbol>
+ <symbol id="i-rollo" viewBox="0 0 24 24"><path d="M6 4h11a3 3 0 0 1 0 6H8M6 4a2 2 0 0 0 0 4h2v10a2 2 0 0 1-2 2h11a2 2 0 0 0 2-2V10"/></symbol>
+ <symbol id="i-espada" viewBox="0 0 24 24"><path d="M14 4h6v6L9 21l-6-6zM6 14l4 4M3 21l2-2"/></symbol>
+ <symbol id="i-urna" viewBox="0 0 24 24"><path d="M8 3h8M9 3c0 3-4 5-4 10a7 7 0 0 0 14 0c0-5-4-7-4-10M5 12h14"/></symbol>
+ <symbol id="i-amigos" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6M15 14.5c3 0 6 1.8 6 5.5"/></symbol>
+ <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+ <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></symbol>
+ <symbol id="i-ajustes" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></symbol>
+ <symbol id="i-martillo" viewBox="0 0 24 24"><path d="M13 7l4 4M4 20l9-9M11 5l3-3 8 8-3 3z"/></symbol>
+ <symbol id="i-columna" viewBox="0 0 24 24"><path d="M4 6h16M5 3h14v3M7 6v13M12 6v13M17 6v13M4 19h16v2H4z"/></symbol>
+ <symbol id="i-casco" viewBox="0 0 24 24"><path d="M4 15a8 8 0 0 1 16 0v3h-6v-5H10v5H4z"/><path d="M12 3v4"/></symbol>
+ <symbol id="i-mapa" viewBox="0 0 24 24"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15M15 6v15"/></symbol>
+ <symbol id="i-mas" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></symbol>
+ <symbol id="i-grano" viewBox="0 0 24 24"><path d="M12 21V9M12 9c-3 0-4-3-4-5 2 0 4 1 4 5zM12 9c3 0 4-3 4-5-2 0-4 1-4 5zM12 15c-3 0-4-3-4-5 2 0 4 1 4 5zM12 15c3 0 4-3 4-5-2 0-4 1-4 5z"/></symbol>
+ <symbol id="i-moneda" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/></symbol>
+ <symbol id="i-gente" viewBox="0 0 24 24"><circle cx="12" cy="7" r="3"/><path d="M6 21c0-4 2.7-7 6-7s6 3 6 7"/></symbol>
+ <symbol id="i-cerrar" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+</svg>
+<main class="pant">
+ <div class="mapa" aria-hidden="true"></div>
+ <div class="arriba">
+  <span class="rec"><svg class="ico"><use href="#i-grano"/></svg>600</span>
+  <span class="rec"><svg class="ico"><use href="#i-moneda"/></svg>600</span>
+  <span class="rec"><svg class="ico"><use href="#i-gente"/></svg>300</span>
+  <span class="fecha">Invierno<br>280 a.C.</span>
+  <button class="redondo" aria-label="Opciones"><svg class="ico"><use href="#i-ajustes"/></svg></button>
+ </div>
+ <button class="aviso">Falta el foro · tócalo</button>
+ <section class="hoja">
+  <header><h2>Construir</h2><button class="redondo" aria-label="Cerrar"><svg class="ico"><use href="#i-cerrar"/></svg></button></header>
+  <div class="edif"><img src="img/tropas.webp" alt=""><span><b>Foro</b><small>Nivel 1 · 120 madera · 2 días</small></span><button class="btn-oro">Construir</button></div>
+  <div class="edif"><img src="img/escena-agora.webp" alt=""><span><b>Mercado</b><small>Nivel 2 · 200 piedra · 3 días</small></span><button class="btn-oro">Mejorar</button></div>
+  <div class="edif"><img src="img/escena-santuario.webp" alt=""><span><b>Templo</b><small>Falta: 1 plata</small></span><button class="btn-oro" disabled style="opacity:.45">Construir</button></div>
+ </section>
+ <nav class="barra">
+  <button class="on"><svg class="ico"><use href="#i-martillo"/></svg>Construir</button>
+  <button><svg class="ico"><use href="#i-columna"/></svg>Gobierno</button>
+  <button><svg class="ico"><use href="#i-casco"/></svg>Ejército</button>
+  <button><svg class="ico"><use href="#i-mapa"/></svg>Mapa</button>
+  <button><svg class="ico"><use href="#i-mas"/></svg>Más</button>
+ </nav>
+</main></body></html>
