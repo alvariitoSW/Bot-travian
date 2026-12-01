@@ -52,6 +52,7 @@ function humo(E) {
   for (const e of E.edificios) if (e.tipo === 'taller' && !e.obra && !e.ruina) cols.push({ x: e.x, z: e.z, y: 11, f: 1.7, col: [0.36, 0.33, 0.31], op: 1 });
   for (const q of fijos) cols.push({ x: q.x, z: q.z, y: q.y || 7, f: 0.33, col: [0.86, 0.83, 0.78], op: 0.55 });      // CD5b: humo de hornos
   for (const h of extras) cols.push(h);
+  for (const q of brasL) cols.push({ x: q.x, z: q.z, y: q.y, f: 0.2, col: [1.7, 0.6, 0.1], op: 1.4, fuego: 1 }, { x: q.x + 0.3, z: q.z - 0.2, y: q.y + 0.3, f: 0.15, col: [1.9, 0.9, 0.25], op: 1.3, fuego: 1 }, { x: q.x, z: q.z, y: q.y + 2.5, f: 0.42, col: [0.6, 0.56, 0.54], op: 0.5 });
   quitaHumo(); if (!cols.length) return;
   const n = cols.length * NP, geo = new THREE.InstancedBufferGeometry(), pl = new THREE.PlaneGeometry(1, 1); geo.index = pl.index; geo.setAttribute('position', pl.attributes.position); geo.setAttribute('uv', pl.attributes.uv);
   const a = new Float32Array(n * 4), b = new Float32Array(n * 3), cc = new Float32Array(n * 3); let i = 0;
@@ -176,7 +177,14 @@ const VIVA_CAM = 1100, VIVA_MAX = 200, VIVA_EXTRA = 70, VIVA_CARROS_MAX = 12;
 /* PN3b2: los aldeanos son los modelos de Meshy (assets/personajes, CC BY-SA 3.0): pocos (cada uno tiene ~10.000 triángulos), repartidos en 4 mallas instanciadas, de 3,8 de alto (la casa mide ~15) */
 const ALD_MAX = 24, ALD_ALTO = 3.8, ALD_CAM = 900;
 const TUNICAS = ['#f0e4c4', '#e0b050', '#c85a40', '#5a86a8', '#7fa04c', '#d04a3a', '#e8e0c0', '#a8784a', '#d8c8a0', '#8a5a9a'];      // túnicas claras: se leen sobre el suelo desde arriba
-let viva = null, gentioL = [], fijos = [];
+let viva = null, gentioL = [], fijos = [], corrL = [], mas = false;
+/* CV1: corrillos de vecinos quietos (en el ágora de la polis) y más gente por las calles de la aldea de la polis */
+export function corrillos(lista) { corrL = lista || []; }
+/* CV1: braseros encendidos (fuego y un hilo de humo). No los borra reiniciar(): los pone y los quita la ciudad */
+const CERCA_MAS = 240;      // los vecinos de más solo se dibujan de cerca (de lejos son puntos y cada uno pesa ~10.000 triángulos)
+let brasL = []; export function braseros(lista) { brasL = lista || []; sucio = true; }
+export function colorGuarnicion(c) { if (C && c && c !== C.colorGuarn) { C.colorGuarn = c; guQuita(); } }      // CV1: la guarnición de la polis, con el color de su polis
+export function masGente(b) { b = !!b; if (b !== mas) { mas = b; if (viva) viva.rev = -1; } }
 export function gentio(lista) { gentioL = lista || []; }
 export function humosFijos(lista) { const f = (lista || []).map(q => `${Math.round(q.x)},${Math.round(q.z)}`).join('|'); if (f === fijos.f) return; fijos = (lista || []).slice(); fijos.f = f; sucio = true; }
 function mezcla(partes) {
@@ -224,18 +232,19 @@ export function calleViva(E, camD, t, dt, listo) {
   const ver = VIDA_GENTE && E && E.vias && camD < VIVA_CAM && listo; if (!ver) { if (viva) { viva.gM.count = 0; viva.hM.count = 0; viva.cM.count = 0; viva.pM.forEach(m => { m.count = 0; }); } return; }
   if (!viva) creaViva();
   if (viva.fE !== E || viva.rev !== E.rev) { viva.fE = E; viva.rev = E.rev; viva.rutas = rutasDe(E); viva.dest = destinos(E); const rnd = C.azar(E.vias.length * 5 + 3); viva.rnd = rnd; viva.g = []; viva.c = [];
-    if (viva.rutas.length) { const hayM = viva.pM.length > 0, n = hayM ? (E.urbe ? ALD_MAX : Math.min(14, 5 + E.parcelas.length)) : E.urbe ? VIVA_MAX : Math.min(60, 10 + E.parcelas.length * 2), nc = Math.min(VIVA_CARROS_MAX, E.urbe ? 11 : 2);
+    if (viva.rutas.length) { const hayM = viva.pM.length > 0, n = hayM ? (E.urbe ? ALD_MAX : mas ? Math.min(18, 8 + E.parcelas.length) : Math.min(14, 5 + E.parcelas.length)) : E.urbe ? VIVA_MAX : Math.min(60, 10 + E.parcelas.length * 2), nc = Math.min(VIVA_CARROS_MAX, E.urbe ? 11 : 2);
       for (let i = 0; i < n; i++) { const w = { vel: 3 + rnd() * 1.8, e: 1.7 + rnd() * 0.3, fase: rnd() * 6 }; if (nuevoViaje(w, viva.rutas, viva.dest, rnd, false)) viva.g.push(w); }
       for (let i = 0; i < nc; i++) { const w = { vel: 2.4 + rnd() * 0.8, e: 1.5 }; if (nuevoViaje(w, viva.rutas, viva.dest, rnd, true)) viva.c.push(w); } } }
   const A = viva.gM.instanceMatrix.array, B = viva.cM.instanceMatrix.array, hayM = viva.pM.length > 0 && camD < ALD_CAM, cnt = viva.pM.map(() => 0);
   const mv = (w, i, M, esCarro) => { w.s += w.dir * w.vel * dt; if (w.s < 0 || w.s > w.r.L) { nuevoViaje(w, viva.rutas, viva.dest, viva.rnd, esCarro); w.s = w.dir > 0 ? 0 : w.r.L; }
     const p = enRuta(w.r, Math.max(0, Math.min(w.r.L, w.s))), a = w.dir > 0 ? p.ang : p.ang + Math.PI, x = p.x - Math.sin(p.ang) * w.lat, z = p.z + Math.cos(p.ang) * w.lat;
-    if (viva.pM.length && !esCarro) { if (hayM) ponAld(i, x, C.altura(x, z) + 0.05 + Math.abs(Math.sin(t * 7 + w.fase)) * 0.12, z, Math.PI / 2 - a); return; }
+    if (viva.pM.length && !esCarro) { if (hayM && (i < 14 || camD < CERCA_MAS)) ponAld(i, x, C.altura(x, z) + 0.05 + Math.abs(Math.sin(t * 7 + w.fase)) * 0.12, z, Math.PI / 2 - a); return; }
     matriz(x, C.altura(x, z) + 0.05, z, esCarro ? -a : 0, w.e).toArray(M, i * 16); };
   const ponAld = (i, x, y, z, yaw) => { const mi = i % viva.pM.length, m = viva.pM[mi], j = cnt[mi]; if (j >= ALD_MAX) return; cnt[mi]++; matriz(x, y + m.userData.dy, z, yaw, m.userData.k).toArray(m.instanceMatrix.array, j * 16); };
   viva.g.forEach((w, i) => mv(w, i, A, false)); viva.c.forEach((w, i) => mv(w, i, B, true));
   let n = viva.g.length;
   if (viva.pM.length) { if (hayM) for (let k = 0; k < gentioL.length && k < ALD_MAX; k++) { const q = gentioL[k], j = Math.sin(t * 6 + k * 1.7) * 0.5; ponAld(viva.g.length + k, q.x + j, C.altura(q.x, q.z) + 0.05 + Math.abs(Math.sin(t * 5 + k)) * 0.5, q.z - j, k); }
+    if (hayM && camD < CERCA_MAS) for (let k = 0; k < corrL.length; k++) { const q = corrL[k]; ponAld(viva.g.length + gentioL.length + k, q.x, C.altura(q.x, q.z) + 0.05, q.z, q.yaw + Math.sin(t * 0.6 + q.f) * 0.18); }
     viva.pM.forEach((m, mi) => { m.count = cnt[mi]; m.instanceMatrix.needsUpdate = true; }); n = 0; }
   else for (let k = 0; k < gentioL.length && n < VIVA_MAX + VIVA_EXTRA; k++, n++) { const q = gentioL[k], j = Math.sin(t * 6 + k * 1.7) * 0.5; matriz(q.x + j, C.altura(q.x, q.z) + 0.05 + Math.abs(Math.sin(t * 5 + k)) * 0.5, q.z - j, k, 2.0).toArray(A, n * 16); }
   viva.gM.count = n; viva.hM.count = n; viva.cM.count = viva.c.length; viva.gM.instanceMatrix.needsUpdate = true; viva.cM.instanceMatrix.needsUpdate = true;
