@@ -24,7 +24,9 @@
   const VIDA = {
     ciudad: [['agua', 0, 70, 100, 30], ['aves', 0, 10, 0], ['aves', 0, 22, 14], ['humo', 46, 52, .6], ['humo', 78, 60, .5]], consejo: [['lechuza', 48.8, 58.4, 6.5], ['fuego', 50.3, 62, .8], ['humo', 50.5, 59, .7], ['polvo', 47, 38]],
     asamblea: [['aves', 0, 8, 0], ['fuego', 73.6, 53.5, .6], ['humo', 73.6, 51, .8]],
-    tribunal: [['polvo', 52, 44], ['polvo', 30, 56], ['tela', 74, 21, 16, 22]], agora: [], santuario: [], casa: [], puerto: []
+    tribunal: [['polvo', 52, 44], ['polvo', 30, 56], ['tela', 74, 21, 16, 22]], agora: [], puerto: [],
+    santuario: [['fuego', 82.6, 47.5, 1], ['fuego', 4.7, 55.6, .8], ['fuego', 36, 60.5, .5], ['fuego', 47.5, 57, .4], ['humo', 82.6, 45, .7], ['aves', 0, 7, 3]],
+    casa: [['fuego', 19.3, 78.6, .8], ['humo', 19.3, 76, .7], ['fuego', 94, 40, .9], ['fuego', 81.6, 49.6, .8]]
   };
   const ESTACION_INICIO = ['consejo', 'casa', 'asamblea', 'tribunal'];
   const ESTACION_NOMBRE = ['Primavera', 'Verano', 'Otoño', 'Invierno'];
