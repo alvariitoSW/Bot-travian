@@ -63,7 +63,13 @@ if (process.argv[1] && process.argv[1].endsWith('tropas-precios.mjs')) {
   for (const p of Object.keys(PUEBLOS).filter(x => x !== 'roma')) {
     let lo = 0.5, hi = 2;
     for (let i = 0; i < 8; i++) { const f = (lo + hi) / 2; const g = tasa([romaTip, ejTip(p, f)], ['roma', p], 16); if (g >= 0.5) lo = f; else hi = f; }   // más precio = menos hombres = menos victorias
-    FACT[p] = (lo + hi) / 2; console.log('factor', p, FACT[p].toFixed(2));
+    /* El redondeo a 50 hace la curva a saltos: se prueban factores cerca del corte y se queda el que más se acerca al empate */
+    let mejor = (lo + hi) / 2, dist = Infinity, tm = 0;
+    for (let f = Math.round((lo - 0.1) * 40) / 40; f <= hi + 0.1; f += 0.025) {
+      const g = tasa([romaTip, ejTip(p, f)], ['roma', p], 16), d = Math.abs(g - 0.5) + Math.abs(f - (lo + hi) / 2) / 100;
+      if (d < dist) { dist = d; mejor = f; tm = g; }
+    }
+    FACT[p] = mejor; console.log('factor', p, FACT[p].toFixed(2), '(gana ' + Math.round(tm * 16) + ' de 16)');
   }
   for (const p in PUEBLOS) { PP[p] = {}; for (const t of PUEBLOS[p]) PP[p][t] = pr(t, FACT[p] || 1); }
   const coste = p => Object.entries(TIPICO[p]).reduce((a, [k, m]) => a + m * PP[p][k], 0);
@@ -81,8 +87,9 @@ if (process.argv[1] && process.argv[1].endsWith('tropas-precios.mjs')) {
     const pp = '{\n' + Object.entries(PP).map(([p, o]) => '    ' + p + ': { ' + Object.entries(o).map(([k, v]) => k + ': ' + v).join(', ') + ' }').join(',\n') + '\n  }';
     const re = /(\/\* Precio de un manípulo[\s\S]*?\*\/\s*)?const PRECIO = \{[^;]*\};/;
     if (!re.test(s)) throw new Error('no encuentro PRECIO');
+    s = s.replace(/\n[ \t]*\/\* Precio final por pueblo[\s\S]*?const PRECIO_PUEBLO = \{[\s\S]*?\n  \};/, '');   /* quita el viejo antes de escribir el nuevo */
     s = s.replace(re, () => bloque + '\n  /* Precio final por pueblo (medido): el precio base por un factor (' + Object.entries(FACT).map(([p, v]) => p + ' ' + v.toFixed(2)).join(', ') + ') para que, con el mismo dinero, su ejército típico empate con el romano. */\n  const PRECIO_PUEBLO = ' + pp + ';');
-    s = s.replace(/\/\* Precio final por pueblo[\s\S]*?\};\n(?=[\s\S]*\/\* Precio final por pueblo)/, '');
+
     s = s.replace(/const BOLSAS = \{[^}]*\};/, 'const BOLSAS = ' + bolsas + ';');
     fs.writeFileSync(f, s);
     console.log('escrito en js/tropas.js');

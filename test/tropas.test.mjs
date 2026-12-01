@@ -21,11 +21,115 @@ t('las 20 tropas tienen los 12 campos', () => {
   }
   assert.strictEqual(Tropas.CAMPOS.length, 12);
 });
-t('veterano sube acierto, defensa y moral; no vida ni armadura', () => {
-  const c = Tropas.datos('hastati', 'roma', 'curtido'), v = Tropas.datos('hastati', 'roma', 'veterano'), no = Tropas.datos('hastati', 'roma', 'novato');
-  assert.ok(v.acierto > c.acierto && v.defensa > c.defensa && v.moral > c.moral);
-  assert.ok(no.acierto < c.acierto && no.moral < c.moral);
-  assert.strictEqual(v.vida, c.vida); assert.strictEqual(v.armadura, c.armadura);
+t('veteranía: novato −1, veterano +1, élite +2; no toca vida ni armadura', () => {
+  const [no, c, v, el] = Tropas.NIVELES.map(n => Tropas.datos('hastati', 'roma', n));
+  assert.deepStrictEqual(Tropas.NIVELES, ['novato', 'curtido', 'veterano', 'elite']);
+  assert.ok(v.acierto === c.acierto + 1 && v.defensa === c.defensa + 1 && v.moral === c.moral + 5);
+  assert.ok(no.acierto === c.acierto - 1 && no.defensa === c.defensa - 1 && no.moral === c.moral - 5);
+  assert.ok(el.acierto === c.acierto + 2 && el.defensa === c.defensa + 2 && el.moral === c.moral + 10);
+  for (const x of [no, v, el]) { assert.strictEqual(x.vida, c.vida); assert.strictEqual(x.armadura, c.armadura); }
+  assert.deepStrictEqual(Tropas.NIVELES.map(n => Tropas.VET[n].n), ['Novatos', 'Curtidos', 'Veteranos', 'Élite']);
+});
+t('de novato a élite: +3 acierto, +3 defensa, +15 moral; precio 0,9 → 1,2', () => {
+  for (const id of LISTA) {
+    const a = Tropas.datos(id, null, 'novato'), b = Tropas.datos(id, null, 'elite');
+    if (b.moral < 100) assert.strictEqual(b.moral - a.moral, 15, id);
+    assert.strictEqual(b.acierto - a.acierto, 3, id); assert.strictEqual(b.defensa - a.defensa, 3, id);
+    assert.strictEqual(b.vida, a.vida, id); assert.strictEqual(b.armadura, a.armadura, id);
+  }
+  assert.deepStrictEqual(Tropas.NIVELES.map(n => Tropas.VET[n].precio), [0.9, 1, 1.1, 1.2]);
+});
+
+/* DU0a: piezas. Copia de las cifras de CG9 (24/11) antes de las piezas, para comprobar que no se mueven más de ±1. */
+const HOY = {
+  hastati: [9, 9, 1, 4, 10, 4, 8, 9, 60, 60, 1.6],
+  velites: [6, 5, 1, 2, 9, 1, 3, 6, 45, 55, 2],
+  principes: [11, 10, 1, 5, 10, 6, 8, 11, 70, 65, 1.5],
+  triarii: [10, 10, 2, 4, 10, 7, 8, 15, 85, 75, 1.4],
+  equites: [11, 10, 2, 14, 14, 4, 5, 9, 65, 70, 3.6],
+  vigiles: [6, 6, 0, 2, 10, 1, 4, 7, 50, 55, 1.5],
+  milicia: [5, 6, 0, 2, 10, 1, 4, 5, 40, 50, 1.5],
+  hoplitas: [8, 9, 1, 4, 10, 5, 8, 12, 65, 70, 1.4],
+  falange: [9, 10, 3, 4, 10, 5, 2, 17, 75, 85, 1.3],
+  peltastas: [6, 5, 1, 2, 9, 1, 3, 6, 45, 55, 2],
+  honderos: [4, 3, 3, 1, 9, 0, 0, 5, 45, 60, 2],
+  libios: [9, 9, 1, 4, 10, 6, 8, 10, 60, 85, 1.5],
+  iberos: [11, 10, 2, 5, 10, 2, 4, 8, 60, 60, 1.7],
+  galos: [13, 14, 1, 6, 10, 0, 6, 6, 45, 30, 1.8],
+  sagrada: [12, 12, 2, 4, 10, 7, 8, 14, 90, 80, 1.4],
+  jinetes: [9, 9, 1, 12, 14, 2, 4, 7, 60, 65, 3.4],
+  numidas: [8, 6, 1, 10, 13, 0, 2, 9, 60, 75, 4],
+  tesalios: [12, 11, 2, 16, 14, 6, 5, 10, 75, 70, 3.4],
+  elefantes: [10, 14, 4, 28, 90, 6, 0, 6, 50, 25, 2.1],
+  general: [17, 14, 2, 10, 20, 8, 6, 16, 100, 90, 3.2],
+};
+const CASILLA = {
+  espada: { ligera: ['milicia', 'vigiles', 'galos'], media: ['hastati', 'iberos'], pesada: ['principes', 'libios'], muy_pesada: ['sagrada'] },
+  lanza: { media: ['hoplitas'], pesada: ['triarii'] }, pica: { pesada: ['falange'] },
+  tiro: { muy_ligera: ['velites', 'honderos'], ligera: ['peltastas'] },
+  caballeria: { muy_ligera: ['numidas'], ligera: ['jinetes'], media: ['equites'], pesada: ['tesalios'] },
+  elefante: { muy_pesada: ['elefantes'] }, heroe: { pesada: ['general'] } };
+const CALIDAD = { triarii: 'elite', sagrada: 'elite', general: 'elite', principes: 'veterano', milicia: 'novato', vigiles: 'novato', velites: 'novato' };
+const ALIADOS = ['numidas', 'iberos', 'galos', 'tesalios', 'libios', 'jinetes'];
+t('cada tropa declara rama, peso, calidad y origen, y está en su casilla', () => {
+  assert.deepStrictEqual(Object.keys(Tropas.RAMA), ['espada', 'lanza', 'pica', 'tiro', 'caballeria', 'elefante', 'heroe']);
+  assert.deepStrictEqual(Object.keys(Tropas.PESO), ['muy_ligera', 'ligera', 'media', 'pesada', 'muy_pesada']);
+  let vistos = 0;
+  for (const r in CASILLA) for (const p in CASILLA[r]) for (const id of CASILLA[r][p]) {
+    const b = Tropas.DATOS[id]; vistos++;
+    assert.strictEqual(b.rama, r, id); assert.strictEqual(b.peso, p, id);
+    assert.strictEqual(b.calidad, CALIDAD[id] || 'curtido', id); assert.strictEqual(Tropas.nivelInicial(id), b.calidad, id);
+    assert.strictEqual(b.origen, ALIADOS.includes(id) ? 'aliado' : 'ciudadano', id);
+    const d = Tropas.datos(id); assert.ok(d.rama === r && d.peso === p && d.origen === b.origen && d.calidad === b.calidad, id + ' datos()');
+  }
+  assert.strictEqual(vistos, 20); assert.strictEqual(Object.keys(Tropas.DATOS).length, 20);
+});
+t('cifras curtidas = rama + peso + retoque, y a ±1 de las de hoy (moral ±5, velocidad ±0,1)', () => {
+  for (const id of LISTA) {
+    const b = Tropas.DATOS[id], d = Tropas.datos(id);
+    NUM.forEach((k, i) => {
+      const suma = Tropas.RAMA[b.rama][k] + Tropas.PESO[b.peso][k] + (b.retoque[k] || 0);
+      assert.ok(Math.abs(b[k] - suma) < 1e-9, id + '.' + k + ' no sale de las piezas');
+      const tol = k === 'moral' ? 5 : k === 'velocidad' ? 0.1 + 1e-9 : 1;
+      assert.ok(Math.abs(d[k] - HOY[id][i]) <= tol, id + '.' + k + ' ' + HOY[id][i] + ' → ' + d[k]);
+    });
+  }
+  assert.deepStrictEqual(Tropas.datos('velites').tiro, { alc: 30, dano: 5, perfora: 2, mun: 40 });
+  assert.deepStrictEqual(Tropas.datos('honderos').tiro, { alc: 60, dano: 2, perfora: 1, mun: 40 });
+  assert.deepStrictEqual(Tropas.datos('numidas').tiro, { alc: 30, dano: 5, perfora: 2, mun: 40 });
+});
+t('retoques pocos: media ≤ 3 campos por tropa', () => {
+  const total = LISTA.reduce((a, id) => a + Object.keys(Tropas.DATOS[id].retoque).length, 0);
+  assert.ok(total / LISTA.length <= 3, 'media ' + total / LISTA.length);
+});
+t('aguante 0,30 / 0,26 / 0,22 / 0,17 según nivel; datos() sin nivel da curtido', () => {
+  assert.deepStrictEqual(Tropas.NIVELES.map(n => Tropas.datos('hastati', 'roma', n).aguante), [0.30, 0.26, 0.22, 0.17]);
+  assert.strictEqual(Tropas.datos('triarii').vet, 'curtido'); assert.strictEqual(Tropas.datos('triarii').aguante, 0.26);
+  assert.strictEqual(Tropas.datos('galos', 'galos').aguante, 0.26);
+});
+const MERC = Object.assign({}, Tropas.DATOS.hastati, { id: 'merc_prueba', origen: 'mercenario', calidad: 'veterano' });
+t('mercenario de prueba: aguante entre 0,35 y 0,40 en todo nivel, y no sube', () => {
+  for (const n of Tropas.NIVELES) { const a = Tropas.datos(MERC, null, n).aguante; assert.ok(a >= 0.35 && a <= 0.40, n + ' ' + a); }
+  assert.deepStrictEqual(Tropas.ORIGEN.mercenario, { aguante: 0.38, sube: false });
+  let r = { tropa: MERC, nivel: 'veterano', xp: 0 };
+  for (let i = 0; i < 10; i++) r = Tropas.trasBatalla(r, { lucho: true, quedan: 50 });
+  assert.strictEqual(r.nivel, 'veterano'); assert.strictEqual(r.xp, 0);
+});
+t('trasBatalla: sube con la experiencia y nunca baja', () => {
+  let r = Tropas.trasBatalla(null, {});
+  assert.deepStrictEqual(r, { tropa: null, nivel: 'curtido', xp: 0 });
+  r = Tropas.trasBatalla({ tropa: 'velites' }, { lucho: false, quedan: 100 });
+  assert.deepStrictEqual(r, { tropa: 'velites', nivel: 'novato', xp: 0 });
+  const r0 = r;
+  r = Tropas.trasBatalla(r, { lucho: true, quedan: 80 }); assert.ok(r.nivel === 'curtido' && r.xp === 1 && r0.xp === 0, 'curtido con 1');
+  r = Tropas.trasBatalla(r, { lucho: true, quedan: 0 }); assert.strictEqual(r.xp, 1, 'sin supervivientes no suma');
+  r = Tropas.trasBatalla(r, { lucho: true, quedan: 5 }); r = Tropas.trasBatalla(r, { lucho: true, quedan: 5 });
+  assert.ok(r.nivel === 'veterano' && r.xp === 3, 'veterano con 3');
+  for (let i = 0; i < 3; i++) r = Tropas.trasBatalla(r, { lucho: true, quedan: 5 });
+  assert.ok(r.nivel === 'elite' && r.xp === 6, 'élite con 6');
+  assert.strictEqual(Tropas.trasBatalla({ tropa: 'hastati', nivel: 'elite', xp: 0 }, { lucho: true, quedan: 9 }).nivel, 'elite', 'no baja');
+  assert.strictEqual(Tropas.trasBatalla({ tropa: 'triarii', nivel: 'novato', xp: 0 }, {}).nivel, 'elite', 'no baja de su nivel inicial');
+  assert.strictEqual(Tropas.trasBatalla({ tropa: 'principes', xp: 0 }, {}).nivel, 'veterano');
 });
 t('el pueblo retoca: libios de Cartago más armadura; elefantes de Epiro con tiro', () => {
   assert.ok(Tropas.datos('libios', 'cartago').armadura > Tropas.datos('libios', 'roma').armadura);
@@ -40,7 +144,7 @@ t('no se contaminan los datos base y se memoriza', () => {
 });
 t('tropa desconocida usa los de milicia', () => assert.strictEqual(Tropas.datos('xyz').acierto, Tropas.datos('milicia').acierto));
 t('barras entre 0 y 1', () => {
-  for (const id of LISTA) for (const v of ['novato', 'curtido', 'veterano']) {
+  for (const id of LISTA) for (const v of Tropas.NIVELES) {
     const b = Tropas.barras(id, 'roma', v);
     for (const k of ['ataque', 'armadura', 'vida', 'moral']) assert.ok(b[k] >= 0 && b[k] <= 1, id + k);
   }

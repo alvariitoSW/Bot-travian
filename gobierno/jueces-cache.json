@@ -95,9 +95,9 @@
   "fecha": "2026-12-01T02:19:59.348Z"
  },
  "area:test/guerra.test.mjs": {
-  "huella": "87ae1c6c6ee021ba",
+  "huella": "3e83d7684fc0eb72",
   "ok": true,
-  "fecha": "2026-11-25T04:45:55.294Z"
+  "fecha": "2026-12-01T18:23:32.454Z"
  },
  "area:test/guerra-juego.test.mjs": {
   "huella": "80348fa5ac5e7f4e",
@@ -125,29 +125,29 @@
   "fecha": "2026-11-25T04:48:12.835Z"
  },
  "area:test/falange.test.mjs": {
-  "huella": "9417151d052bc418",
+  "huella": "70425a0236a13f89",
   "ok": true,
-  "fecha": "2026-11-25T03:55:02.523Z"
+  "fecha": "2026-12-01T18:22:04.115Z"
  },
  "area:test/falange-rivales.test.mjs": {
-  "huella": "b5d6c7f62a0cb55b",
+  "huella": "bffe87ce8c97a8b3",
   "ok": true,
-  "fecha": "2026-11-24T22:50:35.617Z"
+  "fecha": "2026-12-01T18:20:21.016Z"
  },
  "area:test/bloque.test.mjs": {
-  "huella": "07c2b640e1c780a3",
+  "huella": "5e3fe1fb00273815",
   "ok": true,
-  "fecha": "2026-11-24T22:50:36.401Z"
+  "fecha": "2026-12-01T18:18:48.124Z"
  },
  "area:test/bloque-ia.test.mjs": {
-  "huella": "b1dac633126e7e9f",
+  "huella": "6a4d35853b608129",
   "ok": true,
-  "fecha": "2026-11-25T03:55:20.977Z"
+  "fecha": "2026-12-01T18:18:47.294Z"
  },
  "area:test/fisica-batalla.test.mjs": {
-  "huella": "123d33a287456873",
+  "huella": "98096c1a25d9ce01",
   "ok": true,
-  "fecha": "2026-11-25T03:56:58.377Z"
+  "fecha": "2026-12-01T18:23:32.276Z"
  },
  "area:test/batalla-rapida.test.mjs": {
   "huella": "f11ec6a960bdf5da",
@@ -170,9 +170,9 @@
   "fecha": "2026-11-25T04:52:47.172Z"
  },
  "area:gobierno/juez-guerra.mjs": {
-  "huella": "6612415c65a6bce7",
+  "huella": "1d50a9ae501ab405",
   "ok": true,
-  "fecha": "2026-11-25T05:50:41.161Z"
+  "fecha": "2026-12-01T18:27:26.742Z"
  },
  "area:test/fu3-falange.test.mjs": {
   "huella": "8a76adac61c1b454",
@@ -240,9 +240,9 @@
   "fecha": "2026-11-25T04:48:16.650Z"
  },
  "area:test/combate-bloque.test.mjs": {
-  "huella": "4b01ffc743948385",
+  "huella": "ad6494dab1709520",
   "ok": true,
-  "fecha": "2026-11-25T04:45:53.841Z"
+  "fecha": "2026-12-01T18:19:43.200Z"
  },
  "area:test/combate-poses.test.mjs": {
   "huella": "e665d4acc977ce06",
@@ -250,9 +250,9 @@
   "fecha": "2026-11-25T04:45:53.882Z"
  },
  "area:test/combate.test.mjs": {
-  "huella": "e29385211d8f2c4c",
+  "huella": "fbfe7988e739b253",
   "ok": true,
-  "fecha": "2026-11-25T04:45:55.093Z"
+  "fecha": "2026-12-01T18:19:44.354Z"
  },
  "area:test/mapa.test.mjs": {
   "huella": "d0f0962282f28908",

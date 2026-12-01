@@ -31,8 +31,8 @@ if (process.argv[1].endsWith('precios.test.mjs')) t('PRECIO tiene las 17 tropas 
   assert.strictEqual(TROPAS.length, 17);   /* los 20 puestos de los pueblos repiten falange, peltastas, tesalios, elefantes, honderos, iberos, jinetes */
 });
 if (process.argv[1].endsWith('precios.test.mjs')) t('precio aplica la veteranía', () => {
-  const [a, b, c] = ['novato', 'curtido', 'veterano'].map(v => Tropas.precio('hastati', 'roma', v));
-  assert.ok(c > b && b > a, a + ' ' + b + ' ' + c);
+  const [a, b, c, d] = ['novato', 'curtido', 'veterano', 'elite'].map(v => Tropas.precio('hastati', 'roma', v));
+  assert.ok(d > c && c > b && b > a, a + ' ' + b + ' ' + c + ' ' + d);
   assert.strictEqual(b, Tropas.PRECIO.hastati);
 });
 if (process.argv[1].endsWith("precios.test.mjs")) {
