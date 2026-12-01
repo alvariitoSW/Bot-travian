@@ -28,7 +28,7 @@ function medir() {
   }
   return { ntextos: txt.size, nclic, letra, toque };
 }
-for (const [f, n] of [['A-portada-cuadro', 'A'], ['B-portada-dos-mundos', 'B'], ['C-ciudad', 'C-ciudad'], ['C-escaramuzas', 'C-batallas']]) {
+for (const [f, n] of [['A-portada-cuadro', 'A'], ['B-portada-dos-mundos', 'B']]) {
   await page.goto('file://' + join(RAIZ, 'gobierno/maquetas/mn5', f + '.html')); await page.waitForTimeout(800);
   await page.screenshot({ path: join(RAIZ, 'gobierno/capturas-tarea', 'MN5-maqueta-' + n + '.jpg'), type: 'jpeg', quality: 80 });
   const m = await page.evaluate(medir);

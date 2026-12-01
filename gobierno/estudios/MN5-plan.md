@@ -1,4 +1,7 @@
-# MN5 · Portada y menús minimalistas · plan (01/12/2026)
+# MN5 · Portada nueva · plan (01/12/2026)
+
+**Cambio de alcance (usuario vía vigía 5, 01/12, «2B»)**: ahora **solo la portada**. Ciudad, escaramuzas y campaña quedan para después;
+lo visto de ellas va apuntado abajo, sin maqueta. Presupuesto rebajado a 1 M (tope 2 M).
 
 Sesión MN5 (Músculo + taller de Arte). Encargo: `PROMPT-politeia-y-menus.md`, «Encargo B» con las «Correcciones del usuario (01/12)».
 Esta fase es **solo plan y maquetas**: no se ha tocado el juego (`js/`, `index.html`, `css/`, `sw.js`).
@@ -90,14 +93,13 @@ romana), «Vive la historia», «Batallas», «Politeia» y «Con amigos · pró
     fotos (Polis griega · Ciudad romana), tres losas (Vive la historia, Batallas, Politeia) y «Con amigos · próximamente».
   - **B · Dos mundos** (`B-portada-dos-mundos.html`): la pantalla partida, Grecia a un lado y Roma al otro; tocas un lado para crear
     tu ciudad; debajo una lista sobria.
-  - **C · Por dentro** (`C-ciudad.html`, `C-escaramuzas.html`): la ciudad con tres recursos arriba, una hoja «Construir» con filas de
-    72 px y barra de cinco botones grandes; y el menú de Batallas (escaramuzas) con carrusel de batallas, tamaño y dificultad.
-  - **Resultado: 0 textos enanos y 0 botones enanos en las cuatro pantallas** (antes, 69 % de letra enana).
+  - (Ciudad y Batallas se esbozaron antes del cambio de alcance y se retiraron; quedan para después.)
+  - **Resultado: 0 textos enanos y 0 botones enanos en las dos portadas** (la portada de hoy: 49 de 103 textos enanos en vertical, 47 de 89 en horizontal; 0 botones).
 - **Juez de aspecto** (`gobierno/juez-aspecto.mjs`) con ficha de objetivo: se usará en la fase de construir sobre las pantallas rehechas.
 
 ## 4. Qué demostrará que está bien (sin que lo juzgue quien lo hizo)
 
-1. `MN5-enanos.mjs` da **0 enanos** en las pantallas rehechas (portada, Partida nueva, Batallas, ciudad y su barra), en vertical y horizontal.
+1. `MN5-enanos.mjs` da **0 enanos** en la portada y sus vistas, en vertical y horizontal.
 2. **Capturas antes/después** de cada pantalla, una al lado de otra.
 3. **Examen de una sesión que no lo construyó**, con el juez de aspecto: nota ≥ 8,5.
 4. Jueces completos en APTO (una sola pasada, en la sesión de subida).
@@ -108,12 +110,16 @@ romana), «Vive la historia», «Batallas», «Politeia» y «Con amigos · pró
 1. **Portada.** (A) «Cuadro vivo»: un cuadro grande con tu ciudad y botones en losas **(recomendada: todo cabe en una pantalla y
    el fondo puede ser tu propia ciudad)**. (B) «Dos mundos»: pantalla partida Grecia | Roma y una lista debajo.
 2. **Subtítulo.** (A) «Vida en la Antigüedad» **(recomendada: corto y dice qué es)**. (B) «Crea tu ciudad, vive la historia».
-3. **Barra de la ciudad.** (A) Cinco botones grandes con nombre (Construir, Gobierno, Ejército, Mapa, Más) y lo raro dentro de
-   «Más» **(recomendada)**. (B) Mantener las seis pestañas de hoy (Ciudad, Senado, Saber, Tropas, Mapa, Imperio) y solo agrandar la letra.
+3. **Cuadro de fondo.** (A) El de tu partida: polis si juegas polis, Roma si juegas Roma; sin partida, alternan **(recomendada)**.
+   (B) Siempre el mismo cuadro.
+
+## Para después (visto, sin maqueta)
+- Ciudad: 14 de 14 textos enanos; propuesta en estudio: barra de cinco botones grandes (Construir, Gobierno, Ejército, Mapa, Más).
+- Tropas 49/52, Senado 37/47, Mapa 44/44 textos y 15/23 botones enanos (etiquetas de 26 px de alto).
+- Escaramuzas y campaña: una pantalla con carrusel de batallas, tamaño y dificultad en botones de 48 px.
 
 ## Después del «sí» (fase de construir, otra sesión)
 
-- Portada nueva en `js/portada.js` + `css/portada.css`; ciudad y barra en `js/ui.js` + `css/style.css` (sesión única «de paso» en los comunes).
-- Letra mínima 14 px en todo el juego (cambiar la talla 12 por 14 en las reglas base; revisar que nada se desborde a 390 px).
+- Portada nueva en `js/portada.js` + `css/portada.css` (y `index.html` si hace falta, como sesión «de paso»).
 - Créditos largos a su pantalla; la licencia CC BY-SA 3.0 sigue citada.
 - Cuadro romano pintado a `assets/laminas/` con su `LICENSE.txt` y lista sin conexión en `sw.js`.
