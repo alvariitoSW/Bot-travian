@@ -94,9 +94,9 @@ t('cifras curtidas = rama + peso + retoque, y a ±1 de las de hoy (moral ±5, ve
       assert.ok(Math.abs(d[k] - HOY[id][i]) <= tol, id + '.' + k + ' ' + HOY[id][i] + ' → ' + d[k]);
     });
   }
-  assert.deepStrictEqual(Tropas.datos('velites').tiro, { alc: 30, dano: 5, perfora: 2, mun: 40 });
-  assert.deepStrictEqual(Tropas.datos('honderos').tiro, { alc: 60, dano: 2, perfora: 1, mun: 40 });
-  assert.deepStrictEqual(Tropas.datos('numidas').tiro, { alc: 30, dano: 5, perfora: 2, mun: 40 });
+  assert.deepStrictEqual(Tropas.datos('velites').tiro, { arma: 'jabalina', alc: 30, dano: 8, perfora: 2, mun: 7 });
+  assert.deepStrictEqual(Tropas.datos('honderos').tiro, { arma: 'honda', alc: 60, dano: 2, perfora: 1, mun: 25 });
+  assert.deepStrictEqual(Tropas.datos('numidas').tiro, { arma: 'jabalina', alc: 30, dano: 8, perfora: 2, mun: 7 });
 });
 t('retoques pocos: media ≤ 3 campos por tropa', () => {
   const total = LISTA.reduce((a, id) => a + Object.keys(Tropas.DATOS[id].retoque).length, 0);
@@ -162,4 +162,13 @@ t('el archivo no usa Math.random, Date ni process', () => {
   assert.ok(!/Math\.random|\bDate\b|\bprocess\b/.test(s));
 });
 t('carga como módulo ES', async () => { await import('../js/tropas.js'); });
+/* DU1 · CA2: munición por arma en proporción 7 / 25 / 15 (jabalina / honda / arco, Rome II, estudio IR1) y jabalina casi como la espada */
+t('DU1: munición 7 / 25 / 15 por arma y jabalina con daño ≥ 0,8 × espada', () => {
+  const mun = { jabalina: new Set(), honda: new Set(), arco: new Set() };
+  for (const id of LISTA) for (const p of [null, 'roma', 'cartago', 'epiro', 'macedonia', 'galos', 'iberos']) { const r = Tropas.datos(id, p).tiro; if (r) { assert.ok(mun[r.arma], id + ': arma ' + r.arma); mun[r.arma].add(r.mun); } }
+  assert.deepStrictEqual([...mun.jabalina], [7]); assert.deepStrictEqual([...mun.honda], [25]); assert.deepStrictEqual([...mun.arco], [15]);
+  const espada = Tropas.datos('hastati').dano;
+  for (const id of ['velites', 'peltastas', 'numidas']) assert.ok(Tropas.datos(id).tiro.dano >= 0.8 * espada, id + ': ' + Tropas.datos(id).tiro.dano + ' frente a ' + espada);
+});
+
 console.log(mal ? 'FALLOS: ' + mal : 'TODO BIEN (' + n + ')'); process.exit(mal ? 1 : 0);

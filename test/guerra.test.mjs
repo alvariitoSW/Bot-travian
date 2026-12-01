@@ -38,8 +38,8 @@ t('tiroDe: honderos tiran más lejos; la tropa sin ficha, jabalinas a 30 m', () 
 t('el simulador lee estas mismas tablas (no copias que se desvíen): honderos que hieren más, más bajas romanas', () => {
   const Sm = require('../js/simulador.js'), EJ = [{ hastati: 240, principes: 240, triarii: 120 }, { galos: 500, honderos: 300 }];
   const juega = () => { const S = Sm.crear({ semilla: 3, ejercitos: EJ }); Sm.avanzar(S, 400); assert.strictEqual(S.fase, 'fin'); return Sm.resumen(S).bajasTotal[0]; };
-  const antes = juega(), tiro = R.TIRO.honderos.tiro;
-  R.TIRO.honderos.tiro = tiro * 6; let fuerte; try { fuerte = juega(); } finally { R.TIRO.honderos.tiro = tiro; }
+  const antes = juega(), tiro = R.TIRO.honderos.acierto;   /* DU1: con Tropas, el ritmo sale del acierto de su arma */
+  R.TIRO.honderos.acierto = tiro * 6; let fuerte; try { fuerte = juega(); } finally { R.TIRO.honderos.acierto = tiro; }
   assert.ok(fuerte > antes, antes + ' → ' + fuerte); assert.strictEqual(juega(), antes, 'vuelve igual al restaurar');
 });
 

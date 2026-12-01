@@ -21,7 +21,7 @@ function media(tipo, cuerpos, orden = 'tirar', semillas = 60) {
 t('la tabla trae las cifras del estudio', () => {
   assert.deepStrictEqual([TIRADORES.honderos.alcance, TIRADORES.arqueros.alcance, TIRADORES.velites.alcance], [60, 80, 25]);
   assert.deepStrictEqual([TIRADORES.honderos.maximo, TIRADORES.arqueros.maximo, TIRADORES.velites.maximo], [75, 100, 25]);
-  assert.deepStrictEqual([TIRADORES.honderos.municion, TIRADORES.arqueros.municion, TIRADORES.velites.municion], [20, 24, 7]);
+  assert.deepStrictEqual([TIRADORES.honderos.municion, TIRADORES.arqueros.municion, TIRADORES.velites.municion], [25, 15, 7]);
   assert.deepStrictEqual([TIRADORES.honderos.cadencia, TIRADORES.arqueros.cadencia, TIRADORES.velites.cadencia], [6, 5, 6]);
   for (const k in TIRADORES) assert.strictEqual(TIRADORES[k].hombres, 40);
 });

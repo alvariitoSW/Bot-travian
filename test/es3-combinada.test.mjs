@@ -82,7 +82,7 @@ t('fuego amigo: con el blanco trabado con los tuyos caen algunos tuyos', () => {
   assert.ok(propias > 0, 'fuego amigo ' + propias); assert.ok(aviso, 'avisó «trabados»');
 });
 t('arqueros y vélites también montan su cuerpo (munición y proyectil de su tipo)', () => {
-  for (const [tp, mun, pr] of [['arqueros', 24, 'flecha'], ['velites', 7, 'jabalina']]) { const { X } = nueva(tp); assert.strictEqual(X.T.municion, mun); assert.strictEqual(TIRADORES[tp].proyectil, pr); }
+  for (const [tp, mun, pr] of [['arqueros', 15, 'flecha'], ['velites', 7, 'jabalina']]) { const { X } = nueva(tp); assert.strictEqual(X.T.municion, mun); assert.strictEqual(TIRADORES[tp].proyectil, pr); }
 });
 t('el frente de «Todos» los pone 20 m detrás de la raya', () => {
   const { C, M, X } = nueva('honderos', 8); M.elige('todos'); M.dibujaFrente({ x: -10, z: -20 }, { x: 10, z: -20 }); pasos(C, 40);

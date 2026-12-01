@@ -44,6 +44,7 @@ una línea de hastati. Los honderos y arqueros duran más tirando. En la ficha d
 | Vuelta | M gastados | CA cumplidos | Qué falta |
 |---|---|---|---|
 | 1 | 0 | 0/4 | todo |
+| 2 | 1,4 | 4/4 | ficha que enseñe los proyectiles (pantalla, pase a Batallas); hoplitas contra hastati: aclarar IR1 |
 
 ## Referencias
 `gobierno/estudios/IR1-tropas-rome2-cifras.md` (§3 proporciones, §4 duelos, §6 propuesta) · `test/tropas-precios.mjs` (cómo se monta un duelo) · `js/tropas.js`, `js/tiro.js`, `js/simulador.js`.

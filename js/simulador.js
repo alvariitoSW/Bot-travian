@@ -35,6 +35,12 @@
   const CARACTER = (G && G.CARACTER) || {}, GENERICO = (G && G.GENERICO) || { cal: 1, cansa: 1, mente: 'media' };
   const POSTURAS = (G && G.POSTURAS) || { escudos: { recibe: 0.42, cansa: 1 / 90 }, testudo: { recibe: 0.1, cansa: 1 / 40 } };
   const tiroDe = (G && G.tiroDe) || (() => ({ arma: 'jabalinas', alc: 30, tiro: 0.032, mun: 15 }));
+  /* DU1: munición por arma. Con js/tropas.js, los segundos de munición salen de los proyectiles que lleva (tiro.mun) × la cadencia (Guerra.TIRO cad),
+     y las bajas por proyectil, de su daño real (daño + perfora) × el acierto (Guerra.TIRO acierto): pocas jabalinas fuertes hacen daño al principio
+     y se acaban pronto. Proporción 7 / 25 / 15 (jabalina / honda / arco), la de Rome II (estudio IR1 §3): licencia de juego. Vélites con 7 jabalinas: Livio 26.4.
+     Sin js/tropas.js (o sin cad), la reserva de siempre: los segundos y el ritmo de Guerra.TIRO. */
+  const armaDe = u => { const d = dd(u), p = tiroDe(u.tropa); return d && d.tiro && p.cad ? { t: d.tiro, p } : null; };
+  const segMun = u => { const a = armaDe(u); return a ? a.t.mun * a.p.cad : tiroDe(u.tropa).mun; };
 
   /* ---------- copiado de js/guerra.js (mismos nombres y cifras; allí no se exportan) ---------- */
   const K_BAJAS = 1.55;             /* hombres por segundo que causa una fuerza de 1 */
@@ -162,8 +168,9 @@
       forma, luego: null, cambio: 0, moral: m.moral !== undefined ? m.moral : 1, fatiga: m.fatiga || 0, estado: 'firme',
       orden: 'quieto', dest: null, obj: -1, postura: 'aguantar', tPost: 0, mando: m.mando || 'tribuno', ala: m.ala !== undefined ? m.ala : 1,
       linea: m.linea !== undefined ? m.linea : (esTiro(t) ? 0 : esCab(t) ? 4 : 1), tras: m.tras !== undefined ? m.tras : -1,
-      impulso: 0, frenada: 0, golpe: 0, relevo: 0, con: -1, carga: false, pila: !ARROJA[t], mun: esTiro(t) ? tiroDe(t).mun : 0,
+      impulso: 0, frenada: 0, golpe: 0, relevo: 0, con: -1, carga: false, pila: !ARROJA[t], mun: 0,
       fuego: -9, lucha: 0, rival: -1, flanqueado: false, tirando: -1, desboque: false, dicho: {} };
+    if (esTiro(t)) u.mun = segMun(u);   /* DU1: segundos de munición, de los proyectiles que lleva */
     S.man.push(u); return u;
   }
 
@@ -631,9 +638,9 @@
     if (u.tirando !== b.id) { u.tirando = b.id; ev(S, 'tiro', u, u.nom + ' lanzan sus ' + A.arma + ' sobre ' + b.nom, { con: b.id, arma: A.arma }); }
     u.mun -= dt;
     const F = FORMAS[b.forma];
-    /* CG9: el daño del tirador cuenta (daño + perfora, contra el de los vélites, que son la referencia de las jabalinas) */
-    let kd = 1; const T = TR(); if (T) { const d = T.datos(u.tropa, u.pueblo, u.vet), r = T.datos('velites', u.pueblo, u.vet); if (d.tiro && r.tiro) kd = (d.tiro.dano + d.tiro.perfora) / (r.tiro.dano + r.tiro.perfora); }
-    const n = u.n * A.tiro * kd * dt * (0.85 + 0.3 * rnd(S)) * kTiro(u, b) * F.tiro * kMod(S, b);
+    /* DU1: bajas por tirador y segundo = daño real del proyectil (daño + perfora) × acierto de su arma ÷ cadencia; sin datos, el ritmo de Guerra.TIRO */
+    const W = armaDe(u), ritmo = W ? (W.t.dano + W.t.perfora) * W.p.acierto / W.p.cad : A.tiro;
+    const n = u.n * ritmo * dt * (0.85 + 0.3 * rnd(S)) * kTiro(u, b) * F.tiro * kMod(S, b);
     b.fuego = S.t; quitar(S, b, n / (TR() ? 1 : (VIDA[b.tropa] || 1)), 0.3);
     b.moral -= morMul(b) * (n / b.n0 * 1.5 + (F.tiro >= 1 ? SUSTO : 0) * dt);
   }

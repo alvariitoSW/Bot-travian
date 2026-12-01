@@ -36,13 +36,16 @@
     escudos: { paso: 1.3,  recibe: 0.42, cansa: 1 / 90, aprieta: 0.82 },
     testudo: { paso: 0.35, recibe: 0.1,  cansa: 1 / 40, aprieta: 0.62 }
   };
-  /* Tiradores: arma, alcance (m), bajas por tirador y segundo contra tropa sin cubrir, segundos de munición, cuánto se adelantan y a qué paso */
+  /* Tiradores: arma, alcance (m), bajas por tirador y segundo contra tropa sin cubrir, segundos de munición, cuánto se adelantan y a qué paso.
+     DU1: con js/tropas.js, el simulador no usa tiro ni mun: los segundos de munición son los proyectiles que lleva (tiro.mun de la tropa) × cad
+     (segundos por proyectil) y las bajas por segundo, su daño real (daño + perfora) × acierto (bajas por proyectil y punto de daño) ÷ cad.
+     Jabalina: 7 proyectiles a 1 s, fuertes y pronto acabados; honda: 25 a 1 s, con la cifra de antes (0,15 × 3/7 por segundo). Licencia de juego. */
   const TIRO = {
-    velites:   { arma: 'jabalinas', alc: 30, tiro: 0.032, mun: 15, adelanto: 34, marcha: 3.6 },
-    peltastas: { arma: 'jabalinas', alc: 30, tiro: 0.032, mun: 15, adelanto: 34, marcha: 3.6 },
-    honderos:  { arma: 'piedras',   alc: 80, tiro: 0.15,  mun: 24, adelanto: 34, marcha: 3.0 }
+    velites:   { arma: 'jabalinas', alc: 30, tiro: 0.032, mun: 15, cad: 1, acierto: 0.006,  adelanto: 34, marcha: 3.6 },
+    peltastas: { arma: 'jabalinas', alc: 30, tiro: 0.032, mun: 15, cad: 1, acierto: 0.006,  adelanto: 34, marcha: 3.6 },
+    honderos:  { arma: 'piedras',   alc: 80, tiro: 0.15,  mun: 24, cad: 1, acierto: 0.0214, adelanto: 34, marcha: 3.0 }
   };
-  const TIRO_GEN = { arma: 'jabalinas', alc: 30, tiro: 0.032, mun: 15, adelanto: 34, marcha: 3.4 };
+  const TIRO_GEN = { arma: 'jabalinas', alc: 30, tiro: 0.032, mun: 15, cad: 1, acierto: 0.006, adelanto: 34, marcha: 3.4 };
   const tiroDe = t => TIRO[t] || TIRO_GEN;
 
   const Guerra = { CARACTER, GENERICO, POSTURAS, TIRO, tiroDe };

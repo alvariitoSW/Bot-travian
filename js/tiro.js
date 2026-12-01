@@ -11,12 +11,12 @@
 
 /* Cada tipo: hombres 40 (Polibio 6.21: 1.200 vélites por legión = 40 por manípulo, histórico). Alcances comprimidos a la escala del
    campo (~150 m): licencia de juego (Vegecio 2.23 da 600 pies ≈ 180 m de práctica, histórico). Alcance de la jabalina 20–30 m: probable.
-   Munición: vélites 7 (Livio 26.4, histórico, a cotejar); honderos 20 y arqueros 24: licencia de juego. Cadencias y daños: licencia.
+   Munición: vélites 7 (Livio 26.4, histórico, a cotejar); honderos 25 y arqueros 15: proporción 7/25/15 de Rome II (estudio IR1, DU1), licencia de juego. Cadencias y daños: licencia.
    Honderos baleares (Diodoro 5.18) y arqueros cretenses de Pirro (Plutarco, Pirro 15.1): histórico. */
 export const TIRADORES = {
-  honderos: { nombre: 'Honderos', corto: 'Hond.', hombres: 40, proyectil: 'piedra',   alcance: 60, maximo: 75,  municion: 20, cadencia: 6, modos: ['directo', 'parabola'], cerca: 0,
+  honderos: { nombre: 'Honderos', corto: 'Hond.', hombres: 40, proyectil: 'piedra',   alcance: 60, maximo: 75,  municion: 25, cadencia: 6, modos: ['directo', 'parabola'], cerca: 0,
               dano: 1.3, bueno: { ligera: 1.4, arqueros: 1.4, honderos: 1.4, caballeria: 1.2 }, flojo: { falange: 0.8, manipulo: 0.8 }, vel: 3.8 },
-  arqueros: { nombre: 'Arqueros', corto: 'Arq.', hombres: 40, proyectil: 'flecha',   alcance: 80, maximo: 100, municion: 24, cadencia: 5, modos: ['parabola', 'directo'], cerca: 30,
+  arqueros: { nombre: 'Arqueros', corto: 'Arq.', hombres: 40, proyectil: 'flecha',   alcance: 80, maximo: 100, municion: 15, cadencia: 5, modos: ['parabola', 'directo'], cerca: 30,
               dano: 1.0, bueno: { ligera: 1.5, velites: 1.5, arqueros: 1.4, honderos: 1.4 }, flojo: { manipulo: 0.6, falange: 0.8 }, vel: 3.6 },
   velites:  { nombre: 'Vélites', corto: 'Vél.', hombres: 40, proyectil: 'jabalina', alcance: 25, maximo: 25,  municion: 7,  cadencia: 6, modos: ['directo'], cerca: 0,
               dano: 1.2, bueno: { manipulo: 1.2, falange: 1.2, ligera: 1.3, arqueros: 1.3 }, flojo: {}, vel: 4.2 },

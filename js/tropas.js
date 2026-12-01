@@ -30,7 +30,9 @@
     for (const k of NUM) r[k] = Math.round((RAMA[rama][k] + PESO[peso][k] + (retoque[k] || 0)) * 10) / 10;
     return Object.assign(r, ex || {});
   };
-  const jab = { alc: 30, dano: 5, perfora: 2, mun: 40 };
+  /* DU1: munición por arma en proporción 7 / 25 / 15 (jabalina / honda / arco), la de Rome II (estudio IR1 §3): licencia de juego.
+     Vélites con 7 jabalinas: Livio 26.4 («siete jabalinas»). La jabalina pega casi como la espada (8 frente a 9): pocas y fuertes. */
+  const jab = { arma: 'jabalina', alc: 30, dano: 8, perfora: 2, mun: 7 };
 
   const DATOS = {
     hastati: T('espada', 'media', 'curtido', 'ciudadano', {}, null, {
@@ -79,7 +81,7 @@
       lleva: 'Lleva jabalinas, espada y escudo ligero (oval o en media luna); casco sencillo y sin coraza.',
       fuente: 'Sekunda 1996; Livio 44.41 (caetrati, cotejado). El nombre es licencia de juego.',
       licencia: 'Todas las cifras.' }),
-    honderos: T('tiro', 'muy_ligera', 'curtido', 'ciudadano', { acierto: -2, perfora: 2, escudo: -3 }, { alc: 60, dano: 2, perfora: 1, mun: 40 }, {
+    honderos: T('tiro', 'muy_ligera', 'curtido', 'ciudadano', { acierto: -2, perfora: 2, escudo: -3 }, { arma: 'honda', alc: 60, dano: 2, perfora: 1, mun: 25 }, {
       lleva: 'Lleva tres hondas (en la cabeza, a la cintura y en la mano) y tira piedras grandes. Sin escudo ni armadura.',
       fuente: 'Diodoro 5.18; Livio 28.37 (cotejados).',
       licencia: 'Cifras de alcance, daño y munición.' }),
@@ -104,7 +106,7 @@
       lleva: 'Lleva lanza, jabalinas o espada, escudo redondo y casco; coraza según su pueblo y su riqueza.',
       fuente: 'Ninguna concreta: licencia de juego.',
       licencia: 'Toda la tropa y las cifras.' }),
-    numidas: T('caballeria', 'muy_ligera', 'curtido', 'aliado', {}, { alc: 30, dano: 5, perfora: 2, mun: 40 }, {
+    numidas: T('caballeria', 'muy_ligera', 'curtido', 'aliado', {}, jab, {
       lleva: 'Lleva un haz de jabalinas y escudo redondo pequeño; monta sin silla ni freno. Sin armadura.',
       fuente: 'Livio 35.11 (cotejado); el escudo: Connolly 1998, probable.',
       licencia: 'Cifras.' }),
@@ -130,7 +132,7 @@
       iberos: { armadura: 0 }
     },
     epiro: {
-      elefantes: { moral: 5, tiro: { alc: 12, dano: 3, perfora: 1, mun: 30 } }  // torre con arqueros (Plutarco, Pirro 33; probable)
+      elefantes: { moral: 5, tiro: { arma: 'arco', alc: 12, dano: 3, perfora: 1, mun: 15 } }  // torre con arqueros (Plutarco, Pirro 33; probable). Munición de arco 15 (DU1, licencia de juego)
     },
     macedonia: {
       falange: { resistencia: 5 }
@@ -252,15 +254,15 @@
   /* Lo rellena el bot de precios (CG9 pieza C). */
   /* Precio de un manípulo (curtido). Medido el 2026-12-01 con test/tropas-precios.mjs: 12 semillas; por bisección, hombres que empatan contra 4 manípulos de hastati (480)
      y, para caballería y tiradores, también contra 3 hastati + 1 velites + 1 equites (media). Precio = 700 × valor por hombre × hombres del manípulo / 120, a 50; mínimo 150. */
-  const PRECIO = { hastati: 700, principes: 800, triarii: 800, velites: 700, equites: 800, libios: 900, honderos: 1200, numidas: 300, elefantes: 600, iberos: 600, sagrada: 1300, falange: 1700, hoplitas: 800, peltastas: 700, tesalios: 900, galos: 600, jinetes: 400 };
-  /* Precio final por pueblo (medido): el precio base por un factor (cartago 1.47, epiro 0.95, macedonia 0.98, galos 1.02, iberos 1.65) para que, con el mismo dinero, su ejército típico empate con el romano. */
+  const PRECIO = { hastati: 700, principes: 800, triarii: 800, velites: 600, equites: 750, libios: 900, honderos: 1250, numidas: 300, elefantes: 600, iberos: 600, sagrada: 1300, falange: 1700, hoplitas: 800, peltastas: 600, tesalios: 850, galos: 600, jinetes: 400 };
+  /* Precio final por pueblo (medido): el precio base por un factor (cartago 1.42, epiro 0.90, macedonia 0.95, galos 0.88, iberos 1.50) para que, con el mismo dinero, su ejército típico empate con el romano. */
   const PRECIO_PUEBLO = {
-    roma: { hastati: 700, principes: 800, triarii: 800, velites: 700, equites: 800 },
-    cartago: { libios: 1350, honderos: 1750, numidas: 450, elefantes: 900, iberos: 900, sagrada: 1900 },
-    epiro: { falange: 1600, hoplitas: 750, peltastas: 650, tesalios: 850, elefantes: 550 },
-    macedonia: { falange: 1650, peltastas: 700, tesalios: 900 },
-    galos: { galos: 600, jinetes: 400 },
-    iberos: { iberos: 1000, honderos: 2000, jinetes: 650 }
+    roma: { hastati: 700, principes: 800, triarii: 800, velites: 600, equites: 750 },
+    cartago: { libios: 1300, honderos: 1800, numidas: 450, elefantes: 850, iberos: 850, sagrada: 1850 },
+    epiro: { falange: 1550, hoplitas: 700, peltastas: 550, tesalios: 750, elefantes: 550 },
+    macedonia: { falange: 1600, peltastas: 550, tesalios: 800 },
+    galos: { galos: 550, jinetes: 350 },
+    iberos: { iberos: 900, honderos: 1850, jinetes: 600 }
   };
   /* Bolsas de denarios para Escaramuzas. Cuenta (CG9, 24/11): ejército típico de 16 manípulos por pueblo con estos precios:
      roma 11450, cartago 20350, epiro 15100, macedonia 18750, galos 9000, iberos 26500; media 16858 → mediana 17000 (≈16 manípulos),
