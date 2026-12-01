@@ -616,9 +616,9 @@ Lo hecho, con su commit y su parte, está en `TABLERO.md`.
 - 01/12 (cuadro) · Usuario: AR3 «A» (armas griegas de gamekorp, CC0, y pino y ciprés de OpenGameArt) → AR3b en cola tras OB-P1v8 y CV1d; abre **CR20 · Críticas a la 1.0** (sesión de debate `session_01QiKC38HzHQQKNwzD7M1vYa`); botón «Subir»: ya estaba subida la v180, lo siguiente sube con CV1d.
 - 01/12 · CV1d cerrada (`cv1d-retoque` 18a2705, 0,97 M): árboles verde oliva seco; los halos verdes eran la pista de «barrio contento» (`js/barrio-ui.js`), ahora en ocre en la polis. SB30 abierta para subir la v181. Pase a Arte: franja de hierba pintada al pie de los edificios de 0 A.D.
 - 01/12 · **Subida v181**: SB30 APTO 51 (2.ª pasada; la 1.ª cayó por el tope de 180 s de «Politeia de pie» bajo carga: va a 147 s, vigilar) en `sb30-v181` f800fc2; rama del juego y `main` en 79009398 (caché aqvila-v181): retoque de la ciudad griega (CV1d).
+- 01/12 · Usuario «1A»: el barrio contento de la ciudad griega se queda en ocre discreto (como en la v181).
 ## Esperando algo del usuario
 Regla del 18/11 (`OBJETIVOS.md`): el cuadro enseña **solo las tres primeras**; las demás esperan en cola sin enseñarse. Solo lo que verá el jugador; lo técnico lo decide el director y lo apunta. Forma: `**Título**: pregunta (A) opción [recomendado]; (B) opción. Por qué: una frase.`
-- **Ciudad griega: barrio contento**: las manchas que marcan un barrio contento en la polis, (A) en ocre discreto, como está ahora [recomendado]; (B) en verde oliva apagado. Por qué: el ocre casa con la tierra y deja de parecer hierba.
 
 
 ## Propuestas por aprobar
