@@ -1,6 +1,6 @@
 # Especificación · DU0 Base de tropas por piezas
 
-**Estado**: borrador
+**Estado**: aprobada
 **Sirve a**: OBJETIVOS → Corazón (camino de las armas; una sola batalla)
 **Área**: combate
 **Rama**: la que asigne la sesión
@@ -30,8 +30,8 @@ mejoran poco: sobre todo aguantan más antes de huir. En Grecia hay tropas nueva
 - Árbol de investigación en pantalla: DU0c.
 
 ## Por aclarar
-- [POR ACLARAR] ¿Los porcentajes de D2 son hombres que quedan en pie? (A) Sí, los que quedan [recomendado]; (B) No, son bajas. Por qué: del revés, la élite huiría la primera.
-- [POR ACLARAR] ¿Las tropas griegas nuevas entran ya con el modelo de una tropa parecida, o esperan a tener su arte? (A) Entran ya con figura prestada [recomendado]; (B) Esperan al arte. Por qué: sin arte nuevo, tureóforos y hoplitas se verían iguales.
+- P: ¿Los porcentajes de D2 son hombres que quedan en pie? → R: «1Si» (1/12): sí, los que quedan.
+- P: ¿Las tropas griegas nuevas entran ya con la figura de una tropa parecida? → R: «2Si» (1/12): entran ya con figura prestada.
 
 ## Plan y presupuesto
 | Pieza | Quién | Modelo | M decl. (esperable) |
