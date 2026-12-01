@@ -44,4 +44,6 @@ Eres la sesión **MN5 · Menús minimalistas**. Quiero los menús **más limpios
 - **Corrección «2B» (01/12)**: ahora solo la portada; los menús de escaramuzas, campaña y ciudad, después.
 - **Encargo B ampliado** (sustituido por «2B»): rehace la **portada entera** con la visión nueva: «Crea tu ciudad» (griega o romana), «Vive la historia», «Batallas», «Politeia» y «Con amigos (próximamente)»; más los menús de escaramuzas, de campaña y de la ciudad, minimalistas, con el arte de los concursos rescatado. Primero plan y maquetas.
 
+- **Añadido a PL7 (01/12)**: modo «época histórica» elegible desde la portada (ciudad real ya construida, unos años de un periodo, con las batallas que pasaron); turnos de medio año en vez de estaciones (partidas cortas); se puede perder: derrocado por guerra civil, ostracismo por pueblo descontento, y 2–4 finales más por proponer.
+
 Reglas comunes: Opus; una sola pasada de jueces y solo al construir; capturas en `gobierno/capturas-tarea/<ID>-*.jpg`; parte con gasto (`node gobierno/gasto.mjs`); commit y push a la rama propia; sin PR; avisar al vigía con `send_message`.
