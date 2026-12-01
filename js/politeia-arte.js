@@ -383,5 +383,84 @@
     return '<svg class="pt-sello" viewBox="-28 -28 56 56" width="' + t + '" height="' + t + '" aria-hidden="true"><circle r="27" fill="' + N + '"/><circle r="24.4" fill="none" stroke="' + (tipo === 'malo' ? '#e0654f' : O) + '" stroke-width="1.3"/><circle r="27" fill="none" stroke="' + R + '" stroke-width="1.6"/>' + d + '</svg>';
   }
 
-  root.POLITEIA_ARTE = { COL, DEFS, fig, escena, tipoEscena, rotuloEscena, friso, banda, icono, mini, casa, juez, piedras, emblemaFin, vasija, vasijaMini, meandro, epIcono, epMini, cara, llamas, vasita, escenaBatalla, escenaFin, selloFin, ESCENAS: Object.keys(ESC), ICONOS: Object.keys(ICO), ANIMALES: Object.keys(ANIMAL), OBJ };
+  // ---------- PL7f: capas de la ciudad pintada que se ven con Lazos, Bonanza y Pueblo (solo imagen, sin texto) ----------
+  // Cada capa es un SVG absoluto anclado por su pie (x, y en % de la escena). Escalones:
+  //   Lazos 0-1 puerto oscuro y vacío + un barco varado; 2-4 un barco; 5-8 tres; 9-13 cinco con gallardetes; 14+ siete y estandartes en el muelle.
+  //   Bonanza 0-1 campos pardos y puestos pelados; 2-3 un puesto y un saco; 4-5 campos verdes, dos puestos; 6-7 tres, montones y guirnalda; 8+ campos dorados, fiesta.
+  //   Pueblo 0-2 corrillo con puños y antorchas; 3-5 dos vecinos; 6+ gente en el ágora, con brazos en alto si pasa de 7.
+  function capasEp(R0) {
+    const L = R0.lazos | 0, B = R0.bonanza | 0, Pu = R0.pueblo | 0, K = '#3a2418';
+    const cap = (cls, x, y, w, h, vb, inner) => '<svg class="pt-ep-cap ' + cls + '" style="left:' + x + '%;top:' + y + '%;margin:' + (-h) + 'px 0 0 ' + (-w / 2) + 'px" viewBox="' + vb + '" width="' + w + '" height="' + h + '" aria-hidden="true">' + inner + '</svg>';
+    let s = '';
+    // ----- Lazos: el puerto -----
+    const veil = L <= 0 ? .82 : L <= 1 ? .66 : L <= 3 ? .3 : 0;
+    if (veil) s += '<i class="pt-ep-bruma" style="opacity:' + veil + '"></i>';
+    const barco = (x, y, vela, k, m, gall) => cap('pt-ep-barco', x, y, 70 * k, 51 * k, '-30 -40 60 44',
+      '<g transform="scale(' + (m || 1) + ' 1)"><path d="M-24 -6q2 9 10 10h24q8 -1 14 -10z" fill="' + K + '"/><path d="M-24 -6l-3 -4l5 1z" fill="' + K + '"/><path d="M0 -6v-30" stroke="' + K + '" stroke-width="2"/><path d="M2 -34q16 10 14 26h-14z" fill="' + vela + '" stroke="' + K + '" stroke-width="1.2"/>'
+      + '<path d="M2 -24q9 4 13 9M2 -18q8 3 12 7" stroke="#f4e7c8" stroke-width="1.4" fill="none" opacity=".7"/>' + (gall ? '<path d="M0 -36l-9 2.4l9 2.6z" fill="' + gall + '" stroke="' + K + '" stroke-width=".6"/>' : '') + '</g>');
+    if (L <= 1) {
+      s += cap('', 74, 50, 70, 34, '-35 -22 70 34', '<g transform="rotate(-9)"><path d="M-26 -4q2 8 10 9h26q10 -1 16 -9z" fill="' + K + '"/><path d="M-20 -3h36M-18 1h32" stroke="#6a5038" stroke-width=".8"/></g><path d="M-8 -6L10 -20M-2 -9L16 -17" stroke="' + K + '" stroke-width="1.6"/><path d="M-30 6q10 -3 20 0" stroke="#e3a548" stroke-width="1.2" fill="none" opacity=".7"/>');
+      s += cap('', 14, 52, 18, 22, '-9 -22 18 22', '<path d="M-3 0v-18h6v18z" fill="' + K + '"/><path d="M-3 -14q-6 3 -5 9" stroke="#c9b48a" stroke-width="1" fill="none"/>');
+    } else {
+      const flota = [['#e3a548', 12, 64, 1], ['#b9392b', 46, 61, 1, -1], ['#3f6f9a', 72, 68, 1.05], ['#f4e7c8', 28, 70, .95, -1, '#b9392b'], ['#4f8a4a', 58, 70, 1, 1, '#e3a548'], ['#8a3f8a', 88, 62, .9, -1, '#f4e7c8'], ['#d9772b', 38, 62, .9, 1, '#3f6f9a']];
+      const n = L <= 4 ? 1 : L <= 8 ? 3 : L <= 13 ? 5 : 7;
+      for (let k = 0; k < n; k++) { const b = flota[k]; s += barco(b[1], b[2], b[0], b[3], b[4], L >= 9 ? b[5] || '#b9392b' : null).replace('style="', 'style="animation-delay:' + (-k * 1.3) + 's;'); }
+      if (L >= 14) [[8, 48, '#b9392b'], [22, 47, '#3f6f9a'], [36, 47, '#e3a548'], [50, 47, '#4f8a4a'], [64, 47, '#8a3f8a']].forEach(p => { s += cap('pt-ep-banda', p[0], p[1], 16, 40, '-8 -40 16 40', '<path d="M0 0v-38" stroke="' + K + '" stroke-width="1.8"/><path d="M0 -37h12l-3 5l3 5h-12z" fill="' + p[2] + '" stroke="' + K + '" stroke-width=".8"/><circle cy="-38" r="1.6" fill="#e3a548"/>'); });
+    }
+    // ----- Bonanza: campos -----
+    const pal = B <= 1 ? ['#7b5c3c', '#68492f', '#3c2a1c'] : B <= 3 ? ['#b59a5e', '#9c8350', '#6a5636'] : B <= 5 ? ['#7fa645', '#6a9138', '#3f5f22'] : B <= 7 ? ['#b9b440', '#a39a35', '#5e6a22'] : ['#e0b23e', '#cf9b2c', '#7a5a1a'];
+    const campo = (x, y, w) => {
+      let c = '';
+      for (let r = 0; r < 4; r++) { const yy = 6 + r * 11; c += '<path d="M' + (6 - r * 2) + ' ' + yy + 'L' + (100 - r * 2) + ' ' + (yy - 6) + 'v9L' + (4 - r * 2) + ' ' + (yy + 4) + 'z" fill="' + pal[r % 2] + '" stroke="' + pal[2] + '" stroke-width=".7"/>'; }
+      if (B <= 1) c += '<path d="M20 12l5 3M40 8l-4 4M62 4l4 4M30 28l5 -3M52 22l4 3M74 14l-3 4" stroke="' + pal[2] + '" stroke-width="1.2"/><path d="M14 20q2 -5 4 0M46 30q2 -5 4 0" stroke="#a88a58" stroke-width="1.2" fill="none"/>';
+      else { for (let r = 0; r < 4; r++) for (let q = 0; q < 9; q++) { const px = 12 + q * 9.5 - r * 2, py = 8 + r * 11 - q * .6; c += '<path d="M' + f1(px) + ' ' + f1(py + 2) + 'v-' + (B >= 6 ? 4 : B >= 4 ? 3 : 2) + '" stroke="' + pal[2] + '" stroke-width="1.2" stroke-linecap="round"/>'; } }
+      if (B >= 8) c += '<path d="M30 6l3 -7l3 7zM64 0l3 -7l3 7z" fill="#f2d27a" stroke="#7a5a1a" stroke-width=".8"/>';
+      return cap('', x, y, w, w * .5, '0 -8 104 54', c);
+    };
+    s += campo(12, 34, 84);
+    if (B >= 4) s += campo(10, 43, 70);
+    // ----- Bonanza: el mercado en el ágora -----
+    const puesto = (x, y, k, estado) => {   // estado 0 pelado, 1 con toldo, 2 con toldo y géneros
+      let c = '<path d="M-20 0v-26M20 0v-26" stroke="' + K + '" stroke-width="2.2"/><path d="M-22 -6h44v4h-44z" fill="' + K + '"/>';
+      if (estado) { c += '<path d="M-24 -26l4 -10h40l4 10q-3 5 -6 0q-3 5 -6 0q-3 5 -6 0q-3 5 -6 0q-3 5 -6 0q-3 5 -6 0q-3 5 -6 0z" fill="#b9392b" stroke="' + K + '" stroke-width=".9"/><path d="M-12 -36l-2 10M0 -36v10M12 -36l2 10" stroke="#f4e7c8" stroke-width="2.6"/>'; }
+      else c += '<path d="M-20 -26q8 5 14 0" stroke="#9a8a6a" stroke-width="1.3" fill="none"/>';
+      if (estado > 1) c += '<circle cx="-12" cy="-9" r="3.4" fill="#cf6a34" stroke="' + K + '" stroke-width=".7"/><circle cx="-5" cy="-9" r="3.4" fill="#8a9a3a" stroke="' + K + '" stroke-width=".7"/><circle cx="2" cy="-9" r="3.4" fill="#e3a548" stroke="' + K + '" stroke-width=".7"/><path d="M10 -6l3 -9h5l3 9z" fill="#cf6a34" stroke="' + K + '" stroke-width=".7"/>';
+      return cap('', x, y, 62 * k, 52 * k, '-26 -38 52 40', c);
+    };
+    const e1 = B <= 1 ? 0 : B <= 3 ? 1 : 2;
+    s += puesto(24, 40, 1, B <= 1 ? 0 : 1) + puesto(44, 41, 1, B <= 1 ? 0 : B <= 3 ? 0 : 2);
+    if (B >= 6) s += puesto(63, 40, 1, 2);
+    if (B >= 4 && B <= 5) s += puesto(63, 40, 1, 0);
+    // sacos y ánforas apilados, por escalones
+    const saco = (x, y, c) => '<path d="M' + (x - 5) + ' ' + y + 'q-3 -1 -3 -5q0 -4 4 -5h8q4 1 4 5q0 4 -3 5z" fill="' + c + '" stroke="' + K + '" stroke-width=".9"/><path d="M' + (x - 3) + ' ' + (y - 10) + 'h6" stroke="' + K + '" stroke-width="1.2"/>';
+    const anf = (x, y) => '<path d="M' + (x - 2) + ' ' + y + 'l-3 -2q-3 -4 0 -9l1 -3h8l1 3q3 5 0 9l-3 2z" fill="#cf6a34" stroke="' + K + '" stroke-width=".9"/><path d="M' + (x - 4) + ' ' + (y - 8) + 'h8" stroke="' + K + '" stroke-width=".8"/>';
+    if (B >= 2) {
+      let m = saco(12, 0, '#e3a548');
+      if (B >= 3) m += saco(26, 0, '#d9a24a');
+      if (B >= 4) m += saco(19, -9, '#e3a548') + anf(40, 0);
+      if (B >= 5) m += anf(50, 0) + anf(45, -11);
+      if (B >= 6) m += saco(33, -9, '#d9a24a') + saco(26, -18, '#e3a548') + anf(60, 0);
+      if (B >= 7) m += anf(70, 0) + anf(65, -11) + anf(55, -11) + saco(5, -9, '#d9a24a');
+      s += cap('', 78, 47, 100, 44, '0 -24 76 26', m);
+    }
+    // fiesta: guirnaldas con gallardetes de punta a punta del ágora
+    if (B >= 7) {
+      const gu = (x, y, w) => { let c = '<path d="M0 0Q' + w / 2 + ' ' + (B >= 8 ? 16 : 11) + ' ' + w + ' 0" stroke="' + K + '" stroke-width="1.6" fill="none"/>'; const col = ['#b9392b', '#e3a548', '#3f6f9a', '#f4e7c8', '#4f8a4a']; for (let q = 1; q < (B >= 8 ? 9 : 6); q++) { const t = q / (B >= 8 ? 9 : 6), px = w * t, py = 2 * (B >= 8 ? 16 : 11) * t * (1 - t) * .5 * 1; c += '<path d="M' + f1(px - 3) + ' ' + f1(py * 1.0 + .5) + 'h8l-4 9z" fill="' + col[q % 5] + '" stroke="' + K + '" stroke-width=".5"/>'; } return cap('', x, y, w, 30, '0 -2 ' + w + ' 24', c); };
+      s += gu(15, 33, 250);
+      if (B >= 8) s += gu(24, 38, 200);
+    }
+    // ----- Pueblo -----
+    const gente = (x, y, o) => cap('', x, y, 40, 46, '-16 -56 36 58', fig(0, Object.assign({ y: 0 }, o)));
+    const tor = (x, y, k) => cap('', x, y, 20 * k, 42 * k, '-5 -36 10 38', OBJ.antorcha(N));
+    if (Pu <= 2) {
+      s += gente(34, 46, { b: 'alto' }) + gente(41, 47, { m: -1, b: 'alto', sinBarba: 1 }) + gente(48, 46, { b: 'alto' }) + gente(55, 47, { m: -1, b: 'punta' }) + gente(44, 45, { m: -1, sinBarba: 1 });
+      s += tor(37, 40, .85) + tor(52, 40, .85) + tor(45, 42, .7);
+    } else if (Pu <= 5) {
+      s += gente(36, 46, { b: 'frente' }) + gente(52, 47, { m: -1, mujer: 1 });
+    } else {
+      [[30, 46, {}], [38, 47, { m: -1, mujer: 1 }], [46, 46, { sinBarba: 1 }], [54, 47, { m: -1 }], [62, 46, { mujer: 1 }]].forEach((g, i) => { s += gente(g[0], g[1], Object.assign(g[2], Pu >= 8 ? { b: 'alto' } : {})); });
+    }
+    return s;
+  }
+  root.POLITEIA_ARTE = { COL, DEFS, fig, escena, tipoEscena, rotuloEscena, friso, banda, icono, mini, casa, juez, piedras, emblemaFin, vasija, vasijaMini, meandro, epIcono, epMini, cara, llamas, vasita, escenaBatalla, escenaFin, selloFin, capasEp, ESCENAS: Object.keys(ESC), ICONOS: Object.keys(ICO), ANIMALES: Object.keys(ANIMAL), OBJ };
 })(typeof self !== 'undefined' ? self : globalThis);

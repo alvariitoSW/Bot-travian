@@ -422,14 +422,9 @@
     const A = ARTE(), O = ARTE().OBJ, N = '#1b1210';
     let s = '<img class="pt-ep-fondo" src="' + RUTA + 'escena-ciudad.webp" alt="La ciudad" draggable="false">';
     const sv = (cls, st, vb, w, h, inner) => '<svg class="pt-ep-cap ' + cls + '" style="' + st + '" viewBox="' + vb + '" width="' + w + '" height="' + h + '" aria-hidden="true">' + inner + '</svg>';
-    s += '<div class="pt-ep-capas" aria-hidden="true">';
+    s += '<div class="pt-ep-capas" aria-hidden="true">' + A.capasEp(R0);
     if (R0.concordia <= 3) s += '<i class="pt-ep-fuego" style="left:44%;top:30%"></i><i class="pt-ep-fuego" style="left:66%;top:42%;--s:.8"></i>' + [0, 1, 2].map(k => '<i class="pt-ep-humo" style="left:46%;top:24%;animation-delay:' + (-k * 2.3) + 's"></i>').join('');
     else if (R0.concordia <= 5) s += '<i class="pt-ep-humo" style="left:66%;top:36%"></i>';
-    const nS = Math.min(5, Math.floor(R0.bonanza / 1.5));
-    for (let k = 0; k < nS; k++) s += sv('', 'left:' + (8 + k * 8) + '%;top:' + (34 + (k % 2) * 4) + '%', '-7 -13 14 14', 26, 26, '<path d="M-5 5q-5 -1 -4 -6q1 -3 4 -4l-2 -3h6l-2 3q3 1 4 4q1 5 -4 6z" fill="#e3a548" stroke="#1b1210" stroke-width="1"/>');
-    if (R0.bonanza >= 4) s += sv('', 'left:68%;top:30%', '-30 -12 60 24', 60, 24, '<path d="M-26 6l6 -16h40l6 16z" fill="#8e2a22"/><path d="M-14 6l3 -16M0 6v-16M14 6l-3 -16" stroke="#f4e7c8" stroke-width="2"/>');
-    const nB = Math.min(5, Math.ceil(R0.lazos / 3));
-    for (let k = 0; k < nB; k++) s += sv('pt-ep-barco', 'left:' + (6 + k * 18) + '%;top:' + (72 + (k % 2) * 12) + '%;animation-delay:' + (-k * 1.3) + 's', '-30 -40 60 44', 58, 42, '<path d="M-24 -6q2 9 10 10h24q8 -1 14 -10z" fill="#3a2418"/><path d="M0 -6v-30" stroke="#3a2418" stroke-width="2"/><path d="M2 -34q16 10 14 26h-14z" fill="#e3a548" stroke="#3a2418" stroke-width="1.2"/>');
     if (R0.suceso.id === 'guerra') for (let k = 0; k < 6; k++) s += sv('', 'left:' + (6 + k * 15) + '%;top:46%', '-14 -14 28 28', 30, 30, '<circle r="12" fill="#8e2a22" stroke="#1b1210" stroke-width="2"/><circle r="7" fill="none" stroke="#e3a548" stroke-width="1.4"/><circle r="2.6" fill="#e3a548"/>');
     if (R0.suceso.id === 'peste') s += '<i class="pt-ep-velo"></i>';
     s += '</div>';
@@ -450,14 +445,14 @@
       + '<span class="pt-ep-turno" aria-label="turno ' + (turno + 1) + ' de ' + R0.turnos + '">' + vs + '<small>' + (Math.min(turno + 1, R0.turnos)) + '/' + R0.turnos + '</small></span><button type="button" id="pt-salir">Salir</button></div>'
       + '<div class="pt-ep-fila2"><span class="pt-ep-med concordia" aria-label="Concordia ' + R0.concordia + '">' + cols + '<b>' + R0.concordia + '</b></span>'
       + med('bonanza', R0.bonanza + ' bonanza', R0.bonanza / 8 * 100, 'bien') + med('lazos', R0.lazos + ' lazos', R0.lazos / 18 * 100, 'azul')
-      + '<span class="pt-ep-rec" aria-label="plata ' + R0.plata + '">' + A.mini('plata', 18) + '<b>' + R0.plata + '</b></span><span class="pt-ep-rec" aria-label="pasos ' + R0.pasos + '">' + A.mini('pasos', 18) + '<b>' + R0.pasos + '</b></span></div>';
+      + '<span class="pt-ep-rec pt-ep-pue ' + (R0.pueblo <= 2 ? 'mal' : R0.pueblo >= 6 ? 'bien' : '') + '" aria-label="Ánimo del pueblo ' + R0.pueblo + ' de 8" title="Pueblo: ' + R0.pueblo + ' de 8">' + A.epMini('pueblo', 18, R0.pueblo <= 2 ? '#ffb59a' : '#e3a548') + '<b>' + R0.pueblo + '</b></span><span class="pt-ep-rec" aria-label="plata ' + R0.plata + '">' + A.mini('plata', 18) + '<b>' + R0.plata + '</b></span><span class="pt-ep-rec" aria-label="pasos ' + R0.pasos + '">' + A.mini('pasos', 18) + '<b>' + R0.pasos + '</b></span></div>';
   }
   function htmlSucesoEp(R0) {
     const A = ARTE(), s = R0.suceso, abierto = UI.sucAbierto, paz = s.id === 'paz', max = Math.max(s.fuerza, UI.fuerza0 || 0, 3);
     const ini = (UI.fuerzaIni || {})[R0.turno] != null ? UI.fuerzaIni[R0.turno] : s.fuerza;
     return '<button type="button" class="pt-ep-suceso ' + s.id + '" data-ep="suceso" aria-expanded="' + !!abierto + '">' + A.epIcono(s.id, 54) + '<span class="pt-ep-suc-txt"><b>' + esc(s.nombre) + (s.sigue ? ' <em>sigue</em>' : '') + '</b>'
-      + (paz ? '<span class="pt-ep-llamas paz">Sin crisis</span>' : '<span class="pt-ep-llamas" aria-label="fuerza ' + s.fuerza + '">' + A.llamas(s.fuerza, Math.max(ini, s.fuerza), 22) + '</span>') + '<small>' + esc(R0.aviso ? R0.aviso.texto : s.texto) + '</small>'
-      + (abierto ? '<small class="pt-ep-mas">' + esc(s.etiqueta === 'histórico' ? 'Histórico. ' : s.etiqueta === 'probable' ? 'Probable. ' : 'Licencia de juego. ') + 'Fuente: ' + esc(s.fuente) + '</small>' : '') + '</span></button>';
+      + (paz ? '<span class="pt-ep-llamas paz">Sin crisis</span>' : s.fuerza <= 0 ? '<span class="pt-ep-llamas atajada"><i class="pt-ep-sello">Atajada</i>' + A.llamas(0, Math.max(ini, 1), 18) + '</span>' : '<span class="pt-ep-llamas" aria-label="fuerza ' + s.fuerza + '">' + A.llamas(s.fuerza, Math.max(ini, s.fuerza), 22) + '</span>') + '<small>' + esc(R0.aviso ? R0.aviso.texto : s.texto) + '</small>'
+      + (abierto ? '' : '<em class="pt-ep-info">ⓘ fuente</em>') + (abierto ? '<small class="pt-ep-mas">' + esc(s.etiqueta === 'histórico' ? 'Histórico. ' : s.etiqueta === 'probable' ? 'Probable. ' : 'Licencia de juego. ') + 'Fuente: ' + esc(s.fuente) + '</small>' : '') + '</span></button>';
   }
   function htmlCasasEp(R0, E) {
     const A = ARTE(), RM = DAT().REMEDIOS;
@@ -472,10 +467,14 @@
   function htmlDaEp(id, suceso) {
     const A = ARTE(), r = DAT().REMEDIOS[id] || {}, ic = [];
     if (suceso !== 'paz' && r.crisis && r.crisis[suceso] > 0) ic.push('<span class="pt-ep-da ata">' + A.epMini(suceso, 16, '#ffb59a') + '<b>−' + r.crisis[suceso] + '</b></span>');
-    const b = suceso === 'paz' ? r.bonPaz : r.bonCrisis; if (b) ic.push('<span class="pt-ep-da">' + A.epMini('bonanza', 16, '#e3a548') + '<b>+' + b + '</b></span>');
-    if (r.concordia > 0) ic.push('<span class="pt-ep-da">' + A.epMini('concordia', 16, '#f4e7c8') + '<b>+' + r.concordia + '</b></span>');
-    if (r.lazos) ic.push('<span class="pt-ep-da">' + A.epMini('lazos', 16, '#9fb3c4') + '<b>+' + r.lazos + '</b></span>');
-    if (r.pueblo) ic.push('<span class="pt-ep-da">' + A.epMini('pueblo', 16, r.pueblo > 0 ? '#e3a548' : '#e0654f') + '<b>' + (r.pueblo > 0 ? '+' : '−') + '</b></span>');
+    const b = suceso === 'paz' ? r.bonPaz : r.bonCrisis; if (b) ic.push('<span class="pt-ep-da">' + A.epMini('bonanza', 16, '#e3a548') + '<b>+' + b + ' bonanza</b></span>');
+    if (r.concordia > 0) ic.push('<span class="pt-ep-da">' + A.epMini('concordia', 16, '#f4e7c8') + '<b>+' + r.concordia + ' concordia</b></span>');
+    if (r.lazos) ic.push('<span class="pt-ep-da">' + A.epMini('lazos', 16, '#9fb3c4') + '<b>+' + r.lazos + ' lazos</b></span>');
+    if (r.pueblo) ic.push('<span class="pt-ep-da" title="Ánimo del pueblo">' + A.epMini('pueblo', 16, r.pueblo > 0 ? '#e3a548' : '#e0654f') + '<b>' + (r.pueblo > 0 ? '+' : '−') + Math.abs(r.pueblo) + ' pueblo</b></span>');
+    if (id === 'ley' && r.deudas) ic.push('<span class="pt-ep-da ata">' + A.epMini('deudas', 16, '#ffb59a') + '<b>−' + r.deudas + '</b></span>');
+    if (r.battle) ic.push('<span class="pt-ep-da" title="Suma en la batalla de Salamina">' + A.epMini('guerra', 16, '#f4e7c8') + '<b>+' + r.battle + ' Salamina</b></span>');
+    const tr = id === 'banquete' ? r.tratoObj : id === 'leva' ? r.gallo : id === 'guardia' ? r.tratoTodas : 0;
+    if (tr) ic.push('<span class="pt-ep-da" title="Trato con la casa: cómo te mira">' + A.cara(tr > 0 ? 'bien' : 'mal', 16) + '<b>' + (tr > 0 ? '+' : '−') + Math.abs(tr) + ' trato' + (id === 'guardia' ? ' (todas)' : id === 'leva' ? ' Gallo' : '') + '</b></span>');
     return ic.join('');
   }
   function htmlCartasEp(R0, E) {
@@ -528,10 +527,10 @@
   function colaEp(E, pre) {
     const cola = [], filas = [], R1 = EP().resumen(E);
     if (pre.id === 'paz') filas.push({ k: 'paz', id: 'paz', nombre: 'Medio año en paz' });
-    else if (pre.id !== 'guerra') filas.push(pre.fuerza > 0 ? { k: 'aprieta', id: pre.id, nombre: pre.nombre, n: pre.fuerza } : { k: 'ataja', id: pre.id, nombre: pre.nombre });
+    else if (pre.id !== 'guerra') filas.push(pre.fuerza > 0 ? { k: 'aprieta', id: pre.id, nombre: pre.nombre, apreto: pre.apreto, n: pre.fuerza } : { k: 'ataja', id: pre.id, nombre: pre.nombre });
     if (pre.mitad === 'lluvias' && UI.ley && UI.ley.turno === pre.turno) filas.push({ k: 'asamblea', ok: UI.ley.ok, votos: UI.ley.votos, need: leyNecesita() });
     if (E.aviso && !E.fin) filas.push({ k: 'aviso', id: E.aviso.id, texto: AVISO_CORTO[E.aviso.id] || E.aviso.texto });
-    if (filas.length) cola.push({ tipo: 'res', pre, conc: R1.concordia, filas });
+    if (filas.length) cola.push({ tipo: 'res', pre, conc: R1.concordia, filas, libro: JSON.parse(JSON.stringify(E.libro || {})) });
     if (E.batallas.length > pre.nBat) cola.push({ tipo: 'bat', b: E.batallas[E.batallas.length - 1] });
     return cola;
   }
@@ -539,13 +538,17 @@
     const A = ARTE(), fila = (ico, cls, cuerpo) => '<div class="pt-ep-res-fila ' + cls + '">' + ico + '<div class="pt-ep-res-d">' + cuerpo + '</div></div>';
     let h = '<div class="pt-ep-res-caja" role="dialog" aria-label="Resultado del medio año"><div class="pt-ep-res-cab">' + A.epMini(c.pre.mitad === 'sol' ? 'sol' : 'lluvia', 28, '#e3a548') + '<b>Así acabó el medio año</b><span>' + c.pre.anio + ' a.C.</span></div><div class="pt-ep-res-filas">';
     for (const f of c.filas) {
-      if (f.k === 'aprieta') h += fila(A.epIcono(f.id, 62, '#ffb59a'), 'mal', '<b>' + esc(f.nombre) + ' apretó</b><span class="pt-ep-res-llamas" aria-label="' + f.n + ' llamas">' + A.llamas(f.n, f.n, 28) + '</span><em class="mal">' + A.epMini('concordia', 22, '#ffb59a') + '−' + f.n + ' concordia</em>');
-      else if (f.k === 'ataja' || f.k === 'paz') h += fila(A.epIcono('paz', 62, '#b8d070'), 'bien', '<b>' + esc(f.k === 'paz' ? f.nombre : f.nombre + ': atajada') + '</b><em class="bien">' + A.epMini('concordia', 22, '#b8d070') + '+1 concordia</em>');
-      else if (f.k === 'asamblea') h += fila(A.epIcono('ley', 62, f.ok ? '#b8d070' : '#ffb59a'), f.ok ? 'bien' : 'mal', '<b>' + (f.ok ? 'La asamblea aprueba la ley' : 'La asamblea rechaza la ley') + '</b><span class="pt-ep-res-votos" aria-label="' + f.votos + ' votos de ' + f.need + '">' + (f.votos ? A.piedras(f.votos, true, 8) : '') + (f.votos < f.need ? A.piedras(-(f.need - f.votos), false, 8) : '') + '</span><em class="' + (f.ok ? 'bien' : 'mal') + '">' + f.votos + ' de ' + f.need + ' votos</em>');
+      if (f.k === 'aprieta') h += fila(A.epIcono(f.id, 62, '#ffb59a'), 'mal', '<b>' + esc(f.apreto) + '</b><span class="pt-ep-res-llamas" aria-label="' + f.n + ' llamas">' + A.llamas(f.n, f.n, 28) + '</span>');
+      else if (f.k === 'ataja' || f.k === 'paz') h += fila(A.epIcono('paz', 62, '#b8d070'), 'bien', '<b>' + esc(f.k === 'paz' ? f.nombre : f.nombre + ': atajada') + '</b>');
+      else if (f.k === 'asamblea') h += fila(A.epIcono('ley', 62, f.ok ? '#b8d070' : '#ffb59a'), f.ok ? 'bien' : 'mal', '<b>' + (f.ok ? 'La asamblea aprueba la ley' : 'La asamblea rechaza la ley') + '</b><span class="pt-ep-res-votos" aria-label="' + f.votos + ' votos de ' + f.need + ' necesarios">' + (f.votos ? A.piedras(f.votos, true, 8) : '') + (f.votos < f.need ? A.piedras(-(f.need - f.votos), false, 8) : '') + '</span><em class="' + (f.ok ? 'bien' : 'mal') + '">' + f.votos + ' votos de ' + f.need + ' necesarios</em>');
       else if (f.k === 'aviso') h += fila(A.epIcono('guerra', 62, '#ffd27a'), 'aviso', '<b>' + esc(f.texto) + '</b><em>Guerra en el próximo medio año</em>');
     }
     const d = Math.round((c.conc - c.pre.conc) * 10) / 10;
-    h += '</div><div class="pt-ep-res-conc ' + (d > 0 ? 'bien' : d < 0 ? 'mal' : '') + '" aria-label="Concordia de ' + c.pre.conc + ' a ' + c.conc + '">' + A.epMini('concordia', 26, '#f4e7c8') + '<b>' + c.pre.conc + '</b><i aria-hidden="true">→</i><b>' + c.conc + '</b></div>'
+    const CAUSA = { crisis: c.pre.id === 'paz' ? 'Crisis' : esc(c.pre.nombre), pueblo: 'Pueblo enfadado', armadas: 'Casas armadas', atajada: 'Crisis atajada', paz: 'Medio año en paz', salamina: 'Salamina', stasis: 'Stasis: la ciudad se parte', tope: 'Tope', 'año': 'Año nuevo' };
+    const MED = [['concordia', 'Concordia', '#f4e7c8'], ['bonanza', 'Bonanza', '#e3a548'], ['pueblo', 'Pueblo', '#e3a548']], lb = c.libro || {};
+    let cu = ''; for (const m of MED) for (const l of (lb[m[0]] || [])) { if (!l.n) continue; cu += '<li class="' + (l.n > 0 ? 'bien' : 'mal') + '">' + A.epMini(m[0], 18, m[2]) + '<b>' + (l.n > 0 ? '+' : '−') + Math.abs(l.n) + '</b> ' + m[1].toLowerCase() + ' <small>' + (CAUSA[l.c] || l.c) + '</small></li>'; }
+    h += '</div>' + (cu ? '<ul class="pt-ep-res-cuentas" aria-label="Las cuentas del medio año">' + cu + '</ul>' : '');
+    h += '<div class="pt-ep-res-conc ' + (d > 0 ? 'bien' : d < 0 ? 'mal' : '') + '" aria-label="Concordia de ' + c.pre.conc + ' a ' + c.conc + '">' + A.epMini('concordia', 26, '#f4e7c8') + '<b>' + c.pre.conc + '</b><i aria-hidden="true">→</i><b>' + c.conc + '</b></div>'
       + '<button type="button" class="pt-ep-seguir" data-ep="seguir">Seguir</button></div>';
     return h;
   }
@@ -562,7 +565,7 @@
     const med = (id, nom, n) => '<span class="pt-ep-fin-m" aria-label="' + nom + ' ' + n + '">' + A.epMini(id, 34, col) + '<b>' + n + '</b><small>' + nom + '</small></span>';
     return '<div class="pt-ep-fin-lleno ' + tipo + '" role="dialog" aria-label="Final: ' + esc(F.nombre) + '"><div class="pt-ep-fin-vasija" aria-hidden="true">' + A.vasija([], null) + '</div>'
       + '<div class="pt-ep-fin-escena">' + A.escenaFin(F.id) + '</div>'
-      + '<div class="pt-ep-fin-panel"><div class="pt-ep-fin-cab">' + A.selloFin(tipo, 54) + '<b class="pt-ep-fin-tit">' + esc(F.nombre) + '</b></div><p class="pt-ep-fin-txt">' + esc(F.texto) + '</p><small class="pt-ep-fin-fuente">' + esc(F.fuente) + '</small>'
+      + '<div class="pt-ep-fin-panel"><div class="pt-ep-fin-cab">' + A.selloFin(tipo, 54) + '<b class="pt-ep-fin-tit">' + esc(F.nombre) + '</b></div><p class="pt-ep-fin-por">' + esc(R1.porque) + '</p><p class="pt-ep-fin-txt">' + esc(F.texto) + '</p><small class="pt-ep-fin-fuente">' + esc(F.fuente) + '</small>'
       + '<div class="pt-ep-fin-meds">' + med('concordia', 'Concordia', R1.concordia) + med('bonanza', 'Bonanza', R1.bonanza) + med('lazos', 'Lazos', R1.lazos) + '</div>'
       + '<div class="pt-ep-fin-bot"><button type="button" class="pt-ep-fin-otra" data-ep="otra">Otra partida</button><button type="button" id="pt-salir">Salir</button></div></div></div>';
   }
@@ -591,7 +594,7 @@
     if (x === 'cerrar') { UI.hoja = null; return pintaEp(); }
     if (x === 'seguir') { UI.cola.shift(); return pintaEp(); }
     if (x === 'pasar') {
-      const R0 = EP().resumen(E), pre = { turno: E.turno, anio: R0.anio, mitad: R0.mitad, id: R0.suceso.id, nombre: R0.suceso.nombre, fuerza: R0.suceso.fuerza, conc: R0.concordia, nBat: E.batallas.length };
+      const R0 = EP().resumen(E), pre = { turno: E.turno, anio: R0.anio, mitad: R0.mitad, id: R0.suceso.id, nombre: R0.suceso.nombre, apreto: DAT().EPOCAS.solon.sucesos[R0.suceso.id].apreto, fuerza: R0.suceso.fuerza, conc: R0.concordia, nBat: E.batallas.length };
       UI.hoja = null; UI.sucAbierto = false; UI.q('#pt-ep-cinta').hidden = true; EP().pasar(E); guardaEpoca();
       UI.cola = colaEp(E, pre); return pintaEp();
     }

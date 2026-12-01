@@ -89,6 +89,19 @@ ok(BUENOS.filter(f => todos[f] >= 1).length >= 2, '6. finales buenos (≥ 2 de 3
   for (const [k, v] of Object.entries(DA.FINALES)) if (!f(v)) fal.push('final ' + k);
   for (const v of DA.TIERRAS) if (!f(v)) fal.push('tierra ' + v.id);
   ok(!fal.length, '8. todo tiene etiqueta y fuente' + (fal.length ? ': falta ' + fal.join(', ') : '')); }
+// 9. Cuentas que cuadran: la suma de las líneas del libro = el cambio real de cada medida, en todos los medios años
+{ let malc = 0, n = 0, conFin = 0, sinFrase = 0;
+  for (const b of ['demagogo', 'aristocrata', 'torpe', 'pasivo']) for (const s of SEM.slice(0, 25)) {
+    const E = EP.nueva({ epoca: 'solon', semilla: s }), r = rngB(s * 7919 + 13), u = {};
+    while (!E.fin && E.turno < 30) { juegaTurno(E, b, r, u); const antes = { concordia: E.concordia, pueblo: E.pueblo, bonanza: E.bonanza }; EP.pasar(E);
+      for (const m of ['concordia', 'pueblo', 'bonanza']) { const suma = Math.round(E.libro[m].reduce((x, l) => x + l.n, 0) * 10) / 10, real = Math.round((E[m] - antes[m]) * 10) / 10; n++; if (Math.abs(suma - real) > 0.01) malc++; } }
+    if (E.fin) { conFin++; if (!EP.porque(E) || EP.porque(E).length < 15) sinFrase++; } }
+  ok(malc === 0, `9. las líneas de la tarjeta suman el cambio real (${n} cuentas, ${malc} mal)`);
+  ok(conFin > 0 && sinFrase === 0, `9. cada final trae su porqué en una frase (${conFin} finales, ${sinFrase} sin frase)`);
+  // el caso de la captura: concordia 2, crisis 3 sin atajar → baja a 0, stasis a 3; las líneas lo dicen
+  const E = EP.nueva({ epoca: 'solon', semilla: 3 }); E.concordia = 2; E.suceso.fuerza = 3; EP.pasar(E);
+  const L = E.libro.concordia; ok(L[0].c === 'crisis' && L[0].n === -3 && L.some(l => l.c === 'stasis' && l.n === 3), '9. caso −3 con concordia 2: crisis −3, tope y stasis +3 a la vista: ' + JSON.stringify(L));
+  const pl = x => x.nombre ? x : x; ok(DA.EPOCAS.solon.sucesos.deudas.apreto === 'Las deudas apretaron' && /^el hambre creciera$/.test(DA.EPOCAS.solon.sucesos.hambre.crece), '9. concordancia: «Las deudas apretaron», «el hambre creciera»'); }
 // Extra: el azar solo sale de E.rng (misma semilla, mismo resultado) y el modo «un año» sigue ahí
 ok(EP.firma(partida('mercader', 9).E) === EP.firma(partida('mercader', 9).E), 'misma semilla, misma época');
 ok(typeof PO.nueva === 'function' && typeof PO.pasar === 'function', 'el modo «Un año» sigue exportado');

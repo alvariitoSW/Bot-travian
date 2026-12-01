@@ -251,6 +251,7 @@
 .pt-ep-fondo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 92%; user-select: none; pointer-events: none; }
 .pt-ep-capas { position: absolute; inset: 0; pointer-events: none; }
 .pt-ep-cap { position: absolute; }
+.pt-ep-bruma { position: absolute; left: 0; right: 0; top: 36%; bottom: 0; background: linear-gradient(#26364400, #263644d0 22%, #1c2832f2 60%); }
 .pt-ep-barco { animation: pt-ep-mece 5s ease-in-out infinite alternate; }
 @keyframes pt-ep-mece { to { transform: translateY(3px) rotate(2deg); } }
 .pt-ep-fuego { position: absolute; width: 80px; height: 80px; margin: -40px 0 0 -40px; border-radius: 50%; background: radial-gradient(#ffb04ae6, #e0502a99 40%, #e0502a00 70%); mix-blend-mode: screen; transform: scale(var(--s, 1)); animation: pt-v-fuego 1.1s ease-in-out infinite alternate; }
@@ -417,3 +418,16 @@
   .pt-ep-ric { min-height: 40px; } .pt-ep-ric em { max-width: 70px; font-size: 11px; }
   .pt-ep-tarjetas { grid-template-columns: 1.5fr 1fr; grid-template-rows: 100%; }
 }
+
+/* PL7f: cuentas, porqué del final, pueblo, sello de crisis atajada */
+.pt-ep-res-cuentas { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 3px; }
+.pt-ep-res-cuentas li { display: flex; align-items: center; gap: 6px; font-size: 14px; color: var(--n); }
+.pt-ep-res-cuentas li b { font-size: 17px; } .pt-ep-res-cuentas li.mal b { color: #b3261e; } .pt-ep-res-cuentas li.bien b { color: #4f6a1f; }
+.pt-ep-res-cuentas li small { color: #5a4a3a; font-size: 12px; margin-left: auto; text-align: right; }
+.pt-ep-res-cuentas .pt-mini-ico { background: var(--n); border-radius: 50%; }
+.pt-ep-fin-por { margin: 0 0 4px; font-size: 18px; line-height: 1.25; font-weight: 700; color: var(--n); }
+.pt-ep-pue.mal b { color: #ff8a73; } .pt-ep-pue.bien b { color: #b8d070; }
+.pt-ep-info { font-size: 10.5px; color: #d2bf96; font-style: normal; letter-spacing: 0; font-variant: normal; }
+.pt-ep-llamas.atajada { display: inline-flex; align-items: center; gap: 6px; }
+.pt-ep-sello { font-style: normal; font-weight: 700; font-size: 12px; letter-spacing: .5px; text-transform: uppercase; color: #b8d070; border: 2px solid #b8d070; border-radius: 6px; padding: 0 6px; transform: rotate(-4deg); }
+@media (max-height: 500px) { .pt-ep-fin-por { font-size: 14px; } .pt-ep-res-cuentas li { font-size: 12px; } .pt-ep-res-cuentas li b { font-size: 14px; } }

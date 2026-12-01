@@ -174,12 +174,12 @@
     solon: {
       id: 'solon', nombre: 'Atenas de Solón', desde: 594, hasta: 589, turnos: 10, pasos: 3, etiqueta: 'histórico', fuente: 'Const. Aten. 5–13; Plutarco, Solón',
       sucesos: {
-        paz: { nombre: 'Un respiro', texto: 'La ciudad respira. Es tiempo de crecer.', etiqueta: LJ, fuente: 'Pausa entre crisis: licencia de juego' },
-        deudas: { nombre: 'Las deudas', texto: 'Los pobres venden a sus hijos y sus campos por deudas.', etiqueta: 'histórico', fuente: 'Const. Aten. 2, 5–6; Plutarco, Solón 13–15' },
-        hambre: { nombre: 'Mala cosecha', texto: 'El grano no llega y el pan sube.', etiqueta: LJ, fuente: 'Atica pobre en trigo: Plutarco, Solón 22 (fecha: licencia)' },
-        guerra: { nombre: 'Salamina', texto: 'Mégara tiene la isla de Salamina. Hay que recuperarla.', etiqueta: 'probable', fuente: 'Plutarco, Solón 8–10 (fecha: licencia de juego)' },
-        peste: { nombre: 'El miasma', texto: 'La ciudad está manchada. Epiménides de Creta puede purificarla.', etiqueta: 'probable', fuente: 'Plutarco, Solón 12 (fecha: licencia de juego)' },
-        bandos: { nombre: 'Los tres bandos', texto: 'Llanura, Costa y Monte se disputan la ciudad. Sin arconte.', etiqueta: 'histórico', fuente: 'Const. Aten. 13' }
+        paz: { apreto: '', crece: '', nombre: 'Un respiro', texto: 'La ciudad respira. Es tiempo de crecer.', etiqueta: LJ, fuente: 'Pausa entre crisis: licencia de juego' },
+        deudas: { apreto: 'Las deudas apretaron', crece: 'las deudas crecieran', nombre: 'Las deudas', texto: 'Los pobres venden a sus hijos y sus campos por deudas.', etiqueta: 'histórico', fuente: 'Const. Aten. 2, 5–6; Plutarco, Solón 13–15' },
+        hambre: { apreto: 'La mala cosecha apretó', crece: 'el hambre creciera', nombre: 'Mala cosecha', texto: 'El grano no llega y el pan sube.', etiqueta: LJ, fuente: 'Atica pobre en trigo: Plutarco, Solón 22 (fecha: licencia)' },
+        guerra: { apreto: 'Salamina apretó', crece: 'la guerra creciera', nombre: 'Salamina', texto: 'Mégara tiene la isla de Salamina. Hay que recuperarla.', etiqueta: 'probable', fuente: 'Plutarco, Solón 8–10 (fecha: licencia de juego)' },
+        peste: { apreto: 'El miasma apretó', crece: 'el miasma creciera', nombre: 'El miasma', texto: 'La ciudad está manchada. Epiménides de Creta puede purificarla.', etiqueta: 'probable', fuente: 'Plutarco, Solón 12 (fecha: licencia de juego)' },
+        bandos: { apreto: 'Los tres bandos apretaron', crece: 'los bandos crecieran', nombre: 'Los tres bandos', texto: 'Llanura, Costa y Monte se disputan la ciudad. Sin arconte.', etiqueta: 'histórico', fuente: 'Const. Aten. 13' }
       },
       batallas: { salamina: { nombre: 'Salamina', rival: 7, etiqueta: 'probable', fuente: 'Plutarco, Solón 8–10. Solón y su poema; Pisístrato o Solón, según la fuente; fecha: licencia de juego',
         textoGana: 'Salamina es ateniense. Solón recita su poema y los hoplitas cruzan de noche.', textoPierde: 'Mégara resiste en Salamina. Atenas vuelve herida y dividida.' } },
