@@ -94,6 +94,11 @@ export function remedioBarrio(D, b) {
 /* ---------- aspecto ---------- */
 export const COL_NEC = { alimento: '#d9a21b', agua: '#2f8fe0', limpieza: '#1fa89a', salud: '#d6568a', trabajo: '#e0762a', cultura: '#8a63c9', culto: '#5c6bc0', orden: '#5f7d8c' };
 export const COL_ESTADO = { bien: '#4fa94a', falta: '#e9a919', mal: '#d4382f' };
+/* CV1d (usuario, 01/12, «5A»): en la partida de polis, el barrio contento se pinta en el suelo de ocre oscuro discreto, no verde
+   (desde arriba se leía como halos verdosos junto a las casas). Sigue siendo la pista de «bien»; la leyenda lo muestra igual. */
+const COL_BIEN_POLIS = '#a8874c';
+const esPolisG = () => { const G = window.Game; if (!G || !G.state || !G.state.polis || !G.ciudadE) return false; const E = G.ciudadE((window.UI && window.UI.city) || 'roma'); return !!(E && E.cultura === 'grie'); };
+const colMancha = e => e === 'bien' && esPolisG() ? COL_BIEN_POLIS : COL_ESTADO[e];
 const TXT_ESTADO = { bien: 'Bien', falta: 'Falta algo', mal: 'Mal' };
 const TXT_NEC = { cubierta: 'Bien', falta: 'Falta', mal: 'Mal' };
 const ST = 'fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"';
@@ -230,7 +235,7 @@ function pintarManchas(D) {
     const t = lienzo(W, H), g = t.getContext('2d'), br = bolita(), pon = (x, z, rad) => g.drawImage(br, (x - r.x0) * k - rad, (z - r.z0) * k - rad, rad * 2, rad * 2);
     for (const c of D.casas) if (c.barrio === b.i) pon(c.x, c.z, R);
     pon(b.x, b.z, R * 1.3);
-    tintar(cv, t, COL_ESTADO[b.estado], 0.36, 0.7);
+    tintar(cv, t, colMancha(b.estado), 0.36, 0.7);
   }
   return cv;
 }
@@ -353,7 +358,7 @@ export function montarBarrioUI(vista, ctx) {
     if (abrir) { cerrarFicha(); pintaLey(); pintaFila(); colocaBoton(); } else if (est.capa) { est.capa = null; pintarCapas(); }
   }
   function pintaLey() {
-    ley.innerHTML = ['bien', 'falta', 'mal'].map(e => '<span><i style="background:' + COL_ESTADO[e] + '"></i>' + TXT_ESTADO[e] + '</span>').join('') + '<span><i class="g" style="background:#d4382f"></i>Sin llegar</span>';
+    ley.innerHTML = ['bien', 'falta', 'mal'].map(e => '<span><i style="background:' + colMancha(e) + '"></i>' + TXT_ESTADO[e] + '</span>').join('') + '<span><i class="g" style="background:#d4382f"></i>Sin llegar</span>';
   }
   btn.addEventListener('click', () => alternaFila(!filaAbierta));
   fila.addEventListener('click', e => { const t = e.target.closest('[data-n]'); if (!t) return; const n = t.dataset.n; if (!n || n === est.capa) { if (!n) alternaFila(false); else ponerCapa(null); } else ponerCapa(n); });

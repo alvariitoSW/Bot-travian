@@ -45,14 +45,14 @@
   "fecha": "2026-11-30T17:08:12.224Z"
  },
  "fichas": {
-  "huella": "4540140777f57035",
+  "huella": "21a8ed147e58e6b2",
   "ok": true,
-  "fecha": "2026-12-01T02:13:30.021Z"
+  "fecha": "2026-12-01T17:24:27.232Z"
  },
  "mapa": {
-  "huella": "8d078eff5e0bc825",
+  "huella": "49227073b7db46b5",
   "ok": true,
-  "fecha": "2026-12-01T02:13:30.443Z"
+  "fecha": "2026-12-01T17:24:27.830Z"
  },
  "saber": {
   "huella": "0b5d25f5d4c8c30d",
@@ -85,14 +85,14 @@
   "fecha": "2026-11-25T16:12:12.650Z"
  },
  "guerra-jugada": {
-  "huella": "4540140777f57035",
+  "huella": "21a8ed147e58e6b2",
   "ok": true,
-  "fecha": "2026-12-01T02:17:56.893Z"
+  "fecha": "2026-12-01T17:29:43.444Z"
  },
  "navegador": {
-  "huella": "2d919bc840dce3fb",
+  "huella": "11a38fccd9e5cea2",
   "ok": true,
-  "fecha": "2026-12-01T02:19:59.348Z"
+  "fecha": "2026-12-01T17:31:31.147Z"
  },
  "area:test/guerra.test.mjs": {
   "huella": "87ae1c6c6ee021ba",
@@ -355,14 +355,14 @@
   "fecha": "2026-11-25T17:51:57.210Z"
  },
  "navegador-cerebro": {
-  "huella": "1704e695aed7bc7c",
+  "huella": "5b03f0bda064a855",
   "ok": true,
-  "fecha": "2026-11-30T21:36:28.453Z"
+  "fecha": "2026-12-01T17:11:35.222Z"
  },
  "area:gobierno/jueces.mjs --area cerebro": {
-  "huella": "7cb2568bbeb9ea62",
+  "huella": "5b03f0bda064a855",
   "ok": true,
-  "fecha": "2026-11-30T21:36:28.469Z"
+  "fecha": "2026-12-01T17:11:35.243Z"
  },
  "sim-liga": {
   "huella": "abc9da41782883d4",
@@ -385,9 +385,9 @@
   "fecha": "2026-11-25T16:04:15.444Z"
  },
  "porcentajes": {
-  "huella": "18a0aa026c8a8a07",
+  "huella": "635b1ddd273bb22d",
   "ok": true,
-  "fecha": "2026-12-01T02:13:29.960Z"
+  "fecha": "2026-12-01T17:24:27.084Z"
  },
  "area:test/comarca.test.mjs": {
   "huella": "cbc43232cc487707",
@@ -395,9 +395,9 @@
   "fecha": "2026-11-30T21:35:32.974Z"
  },
  "polis": {
-  "huella": "9fdc46e63d4358c7",
+  "huella": "0675ec8939c75543",
   "ok": true,
-  "fecha": "2026-12-01T02:14:33.680Z",
+  "fecha": "2026-12-01T17:25:50.203Z",
   "archivos": [
    "assets/edificios-griegos/curia.glb",
    "assets/edificios-griegos/templo.glb",
@@ -764,8 +764,8 @@
   "fecha": "2026-12-01T01:13:13.822Z"
  },
  "politeia-ui": {
-  "huella": "a17876b33a5b4867",
+  "huella": "56c7bad7e4f36d50",
   "ok": true,
-  "fecha": "2026-12-01T02:15:46.805Z"
+  "fecha": "2026-12-01T17:26:54.067Z"
  }
 }
