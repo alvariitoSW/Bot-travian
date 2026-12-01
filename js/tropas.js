@@ -119,8 +119,79 @@
     general: T('heroe', 'pesada', 'elite', 'ciudadano', {}, null, {
       lleva: 'Un mismo modelo para todos los generales: caballo, coraza y escolta.',
       fuente: 'Genérica.',
-      licencia: 'Toda la tropa y las cifras.' })
+      licencia: 'Toda la tropa y las cifras.' }),
+
+    /* DU0b: tropas de la polis griega. Fuentes y dictámenes en gobierno/historia/DU0b-tropas-grecia.md. figura = tropa vieja que presta su modelo. */
+    tureoforos: T('espada', 'media', 'curtido', 'ciudadano', {}, null, {
+      arroja: { dano: 4, perfora: 5, alc: 14 }, figura: 'hastati', dictamen: 'probable',
+      lleva: 'Lleva escudo oval (thureos), lanza, jabalinas y espada; casco y sin coraza.',
+      fuente: 'Plutarco, Filopemén 9.1 (cotejado): escudo ligero y estrecho, lanzas cortas. El nombre: Sekunda 2001.',
+      licencia: 'Todas las cifras.' }),
+    toracitas: T('espada', 'pesada', 'veterano', 'ciudadano', {}, null, {
+      arroja: { dano: 4, perfora: 5, alc: 14 }, figura: 'principes', dictamen: 'probable',
+      lleva: 'Lleva lo del tureóforo y además coraza: escudo oval, lanza, jabalinas, espada y casco.',
+      fuente: 'Polibio 10.29.6 (cotejado): tropa ligera con coraza y escudo (209 a.C.).',
+      licencia: 'Cifras. Que la coraza sea cota de malla: licencia de juego.' }),
+    escogidos: T('lanza', 'pesada', 'veterano', 'ciudadano', {}, null, {
+      contra: { cab: 1.5 }, figura: 'hoplitas', dictamen: 'historico',
+      lleva: 'Ciudadanos escogidos y mejor armados: escudo redondo, lanza larga, casco, coraza y grebas.',
+      fuente: 'Polibio 2.65.3 y 5.91.6-7 (cotejados): 3.000 infantes escogidos aqueos. El equipo: probable.',
+      licencia: 'Cifras y el bono contra caballería.' }),
+    falangitas: T('pica', 'pesada', 'curtido', 'ciudadano', { moral: -5 }, null, {
+      contra: { cab: 1.5 }, figura: 'falange', dictamen: 'historico',
+      lleva: 'Lleva sarisa larga a dos manos, escudo pesado, casco, coraza y grebas, como la falange macedonia.',
+      fuente: 'Plutarco, Filopemén 9.2 (cotejado): Filopemén arma a los aqueos con pica larga y escudo pesado. Polibio 18.29.',
+      licencia: 'Cifras; algo menos de moral que la falange de un rey (milicia ciudadana).' }),
+    jabalineros: T('tiro', 'muy_ligera', 'novato', 'ciudadano', { dano: 2, resistencia: -5 }, jab, {
+      figura: 'velites', dictamen: 'probable',
+      lleva: 'Lleva un haz de jabalinas y escudo pequeño o ninguno; sin coraza.',
+      fuente: 'Polibio 10.29.5; Livio 37.41 (cotejados): tiradores de jabalina.',
+      licencia: 'Cifras (las del vélite).' }),
+    honderos_rodios: T('tiro', 'muy_ligera', 'curtido', 'ciudadano', { perfora: 2, escudo: -3 }, { alc: 60, dano: 2, perfora: 1, mun: 40 }, {
+      figura: 'honderos', dictamen: 'licencia de juego',
+      lleva: 'Lleva honda y bolsa de piedras redondas; sin escudo ni coraza. Tira lejos y con tino.',
+      fuente: 'Livio 38.29 (cotejado): honderos de Egio, Patras y Dime, mejores que los baleares (189 a.C.). Rodios: Jenofonte, 401 a.C.',
+      licencia: 'El nombre «rodios» (de 401 a.C.; propuesto «aqueos») y las cifras.' }),
+    arqueros_cretenses: T('tiro', 'ligera', 'curtido', 'aliado', {}, { alc: 55, dano: 3, perfora: 2, mun: 30 }, {
+      figura: 'honderos', dictamen: 'historico',
+      lleva: 'Lleva arco, escudo pequeño y espada; sin coraza. Buenos en emboscada, flojos en el choque.',
+      fuente: 'Polibio 4.8.12; Livio 37.41 (cotejados): arqueros cretenses, también a sueldo.',
+      licencia: 'Cifras de alcance, daño y munición.' }),
+    tarentinos: T('caballeria', 'muy_ligera', 'curtido', 'aliado', {}, jab, {
+      figura: 'numidas', dictamen: 'historico',
+      lleva: 'Jinete ligero con jabalinas y escudo pequeño; sin coraza. A menudo a sueldo, sea o no de Tarento.',
+      fuente: 'Polibio 11.12-13 (Mantinea, 207 a.C.), 4.77.7 (cotejados). El equipo: Connolly 1998, probable.',
+      licencia: 'Cifras.' }),
+    jinetes_polis: T('caballeria', 'ligera', 'curtido', 'ciudadano', { escudo: 2, velocidad: -0.3 }, null, {
+      figura: 'jinetes', dictamen: 'probable',
+      lleva: 'Lleva lanza, escudo redondo y casco; coraza si es rico.',
+      fuente: 'Polibio 2.65.3 y 5.91.6 (cotejados): 300 jinetes aqueos.',
+      licencia: 'Cifras (las del jinete aliado).' }),
+    estratego: T('heroe', 'pesada', 'elite', 'ciudadano', {}, null, {
+      figura: 'general', dictamen: 'historico',
+      lleva: 'General elegido cada año por la Liga: a caballo, con coraza y escolta.',
+      fuente: 'Polibio 2.43.1-2 (cotejado): la Liga Aquea pasa a un solo estratego (255 a.C.).',
+      licencia: 'Las cifras (las del general).' })
   };
+
+  /* DU0b: la polis griega. inicio = con las que se empieza; investiga = cada investigación y las tropas que abre.
+     El estratego viene con la polis (no se investiga). Pasa a D.SABER en la sesión de paso (data.js es común). */
+  const GRECIA = {
+    inicio: ['hoplitas', 'jabalineros', 'jinetes_polis'],
+    conPolis: ['estratego'],
+    investiga: {
+      hondayarco: { n: 'Honda y arco', abre: ['honderos_rodios', 'arqueros_cretenses'], pide: [], fuente: 'Livio 38.29; Polibio 4.55.5, 4.61.2 (cotejados).', dictamen: 'probable' },
+      tropaligera: { n: 'Tropa ligera', abre: ['peltastas'], pide: [], fuente: 'Polibio 4.64.6 (cotejado). Como investigación: licencia de juego.', dictamen: 'licencia de juego' },
+      escudooval: { n: 'Escudo oval', abre: ['tureoforos'], pide: [], fuente: 'Plutarco, Filopemén 9.1 (cotejado); Sekunda 2001.', dictamen: 'probable' },
+      cotamalla: { n: 'Cota de malla', abre: ['toracitas'], pide: ['escudooval'], fuente: 'Polibio 10.29.6 (cotejado): dice coraza, no malla.', dictamen: 'licencia de juego' },
+      sarisa: { n: 'Sarisa', abre: ['falangitas'], pide: [], fuente: 'Plutarco, Filopemén 9.2 (cotejado).', dictamen: 'historico' },
+      escogidos: { n: 'Cuerpo de escogidos', abre: ['escogidos'], pide: [], fuente: 'Polibio 2.65.3, 5.91.6 (cotejados).', dictamen: 'historico' },
+      montatarentina: { n: 'Monta tarentina', abre: ['tarentinos'], pide: [], fuente: 'Polibio 11.12 (cotejado).', dictamen: 'probable' },
+      alianzatesalia: { n: 'Alianza tesalia', abre: ['tesalios'], pide: [], fuente: 'Livio 33.14 (cotejado): tesalios con Macedonia.', dictamen: 'licencia de juego' },
+      elefantesoriente: { n: 'Elefantes de Oriente', abre: ['elefantes'], pide: [], fuente: 'Plutarco, Pirro 15 (CG9). Ninguna polis los tuvo: de reyes.', dictamen: 'licencia de juego' }
+    }
+  };
+  const DICTAMENES = ['historico', 'probable', 'licencia de juego', 'por cotejar'];
 
   /* Retoques por pueblo (suma sobre la base). Pocos y con su razón. */
   const PUEBLO = {
@@ -274,7 +345,7 @@
     return Math.round(base * VET[v].precio / 50) * 50;
   }
 
-  const Tropas = { DATOS, RAMA, PESO, PUEBLO, VET, NIVELES, ORIGEN, XP, CAMPOS, nivelInicial, trasBatalla, PRECIO, PRECIO_PUEBLO, BOLSAS, datos, barras, precio };
+  const Tropas = { DATOS, GRECIA, DICTAMENES, RAMA, PESO, PUEBLO, VET, NIVELES, ORIGEN, XP, CAMPOS, nivelInicial, trasBatalla, PRECIO, PRECIO_PUEBLO, BOLSAS, datos, barras, precio };
   root.Tropas = Tropas;
   if (typeof module !== 'undefined' && module.exports) module.exports = Tropas;
 })(typeof window !== 'undefined' ? window : globalThis);

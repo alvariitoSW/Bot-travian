@@ -82,7 +82,7 @@ t('cada tropa declara rama, peso, calidad y origen, y está en su casilla', () =
     assert.strictEqual(b.origen, ALIADOS.includes(id) ? 'aliado' : 'ciudadano', id);
     const d = Tropas.datos(id); assert.ok(d.rama === r && d.peso === p && d.origen === b.origen && d.calidad === b.calidad, id + ' datos()');
   }
-  assert.strictEqual(vistos, 20); assert.strictEqual(Object.keys(Tropas.DATOS).length, 20);
+  assert.strictEqual(vistos, 20); assert.strictEqual(Object.keys(Tropas.DATOS).length, 30);   // 20 de CG9 + 10 griegas (DU0b)
 });
 t('cifras curtidas = rama + peso + retoque, y a ±1 de las de hoy (moral ±5, velocidad ±0,1)', () => {
   for (const id of LISTA) {
@@ -157,6 +157,64 @@ t('coherencia: galos menos armadura que príncipes; triarios y falange contra ca
   assert.ok(Tropas.datos('velites').contra.ele > 1);
 });
 t('BOLSAS y PRECIO', () => { for (const k of ['pequena', 'mediana', 'grande']) assert.ok(Tropas.BOLSAS[k] > 0, k); assert.ok(Tropas.BOLSAS.pequena < Tropas.BOLSAS.mediana && Tropas.BOLSAS.mediana < Tropas.BOLSAS.grande); assert.ok(Object.keys(Tropas.PRECIO).length >= 17 && Object.values(Tropas.PRECIO).every(v => v >= 150)); });
+/* DU0b: tropas de la polis griega, con su casilla, su investigación y su fuente. */
+const GR = Tropas.GRECIA;
+const GRIEGAS = { tureoforos: ['espada', 'media'], toracitas: ['espada', 'pesada'], hoplitas: ['lanza', 'media'], escogidos: ['lanza', 'pesada'],
+  falangitas: ['pica', 'pesada'], jabalineros: ['tiro', 'muy_ligera'], honderos_rodios: ['tiro', 'muy_ligera'], peltastas: ['tiro', 'ligera'],
+  arqueros_cretenses: ['tiro', 'ligera'], tarentinos: ['caballeria', 'muy_ligera'], jinetes_polis: ['caballeria', 'ligera'], tesalios: ['caballeria', 'pesada'],
+  elefantes: ['elefante', 'muy_pesada'], estratego: ['heroe', 'pesada'] };
+const NUEVAS = Object.keys(Tropas.DATOS).filter(id => !LISTA.includes(id));
+t('Grecia: cada tropa existe y está en la casilla del diagrama', () => {
+  assert.deepStrictEqual(NUEVAS.sort(), Object.keys(GRIEGAS).filter(id => !LISTA.includes(id)).sort());
+  for (const id in GRIEGAS) {
+    const b = Tropas.DATOS[id]; assert.ok(b, id + ' no existe');
+    assert.strictEqual(b.rama, GRIEGAS[id][0], id); assert.strictEqual(b.peso, GRIEGAS[id][1], id);
+    assert.ok(Tropas.RAMA[b.rama] && Tropas.PESO[b.peso], id + ' casilla');
+    assert.ok(Tropas.NIVELES.includes(b.calidad) && Tropas.ORIGEN[b.origen], id + ' calidad/origen');
+  }
+});
+t('Grecia: las nuevas sacan sus cifras de las piezas, con figura vieja, fuente, dictamen y lleva ≤ 140', () => {
+  for (const id of NUEVAS) {
+    const b = Tropas.DATOS[id], d = Tropas.datos(id);
+    assert.ok(/^[a-z_]+$/.test(id), id + ' id');
+    NUM.forEach(k => assert.ok(Math.abs(b[k] - (Tropas.RAMA[b.rama][k] + Tropas.PESO[b.peso][k] + (b.retoque[k] || 0))) < 1e-9, id + '.' + k));
+    assert.ok(Object.keys(b.retoque).length <= 2, id + ' retoques');
+    assert.ok(LISTA.includes(b.figura), id + ' figura ' + b.figura);
+    assert.ok(b.fuente && b.licencia && b.lleva && b.lleva.length <= 140, id + ' textos');
+    assert.ok(Tropas.DICTAMENES.includes(b.dictamen), id + ' dictamen ' + b.dictamen);
+    for (const k of NUM) assert.ok(Number.isFinite(d[k]), id + '.' + k);
+    assert.ok(d.tiro === null || ['alc', 'dano', 'perfora', 'mun'].every(k => Number.isFinite(d.tiro[k])), id + '.tiro');
+    if (b.rama === 'tiro') assert.ok(d.tiro, id + ' tira');
+  }
+});
+t('Grecia: cada investigación abre tropas que existen, su «pide» existe y tiene fuente y dictamen', () => {
+  const inv = GR.investiga;
+  assert.strictEqual(Object.keys(inv).length, 9);
+  for (const k in inv) {
+    const x = inv[k];
+    assert.ok(/^[a-z]+$/.test(k) && x.n, k);
+    assert.ok(x.abre.length >= 1 && x.abre.every(id => GRIEGAS[id]), k + ' abre');
+    assert.ok(Array.isArray(x.pide) && x.pide.every(p => inv[p] && p !== k), k + ' pide');
+    assert.ok(x.fuente && Tropas.DICTAMENES.includes(x.dictamen), k + ' fuente/dictamen');
+  }
+  assert.deepStrictEqual(inv.cotamalla.pide, ['escudooval']);
+  assert.deepStrictEqual(inv.hondayarco.abre, ['honderos_rodios', 'arqueros_cretenses']);
+});
+t('Grecia: tres iniciales sin investigar; ninguna se queda sin camino; el estratego viene con la polis', () => {
+  const abiertas = Object.values(GR.investiga).flatMap(x => x.abre);
+  assert.deepStrictEqual(GR.inicio, ['hoplitas', 'jabalineros', 'jinetes_polis']);
+  for (const id of GR.inicio) assert.ok(!abiertas.includes(id), id + ' se investiga');
+  assert.deepStrictEqual(GR.conPolis, ['estratego']);
+  assert.strictEqual(new Set(abiertas).size, abiertas.length, 'una tropa abierta dos veces');
+  for (const id in GRIEGAS) assert.ok(GR.inicio.includes(id) || GR.conPolis.includes(id) || abiertas.includes(id), id + ' sin camino');
+  for (const id of [...GR.inicio, ...GR.conPolis, ...abiertas]) assert.ok(GRIEGAS[id], id + ' no es griega');
+});
+t('Grecia: coherencia de pesos', () => {
+  assert.ok(Tropas.datos('toracitas').armadura > Tropas.datos('tureoforos').armadura);
+  assert.ok(Tropas.datos('escogidos').armadura > Tropas.datos('hoplitas').armadura);
+  assert.ok(Tropas.datos('tarentinos').velocidad > Tropas.datos('jinetes_polis').velocidad);
+  assert.ok(Tropas.datos('falangitas').contra.cab > 1 && Tropas.datos('escogidos').contra.cab > 1);
+});
 t('el archivo no usa Math.random, Date ni process', () => {
   const s = readFileSync(new URL('../js/tropas.js', import.meta.url), 'utf8');
   assert.ok(!/Math\.random|\bDate\b|\bprocess\b/.test(s));
