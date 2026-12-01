@@ -1,0 +1,196 @@
+<title>Politeia con sentido</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Alegreya+Sans:wght@400;500;700&display=swap">
+<style>
+/* Una sola mirada, de noche y de vasija: barniz negro, figura roja, pergamino. Columna única de 390 px. */
+:root{
+  --barniz:#17110d; --barniz2:#231a14; --arcilla:#c8643a; --arcilla2:#e08a5a;
+  --pergamino:#f1e4c8; --tinta:#2a1c12; --bronce:#c9a45c; --texto:#efe2cc; --tenue:#b8a68c;
+  --bien:#7fae6a; --mal:#d0574a;
+  --titulo:"Cinzel",Georgia,serif; --cuerpo:"Alegreya Sans",system-ui,sans-serif;
+  color-scheme:dark;
+}
+body{background:var(--barniz);color:var(--texto);font:17px/1.5 var(--cuerpo);}
+.pag{max-width:560px;margin:0 auto;padding-block:20px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:30px}
+h1,h2{font-family:var(--titulo);letter-spacing:.04em;text-wrap:balance;margin:0}
+h1{font-size:30px;color:var(--pergamino)}
+h2{font-size:19px;color:var(--bronce);text-transform:uppercase;letter-spacing:.08em}
+p{margin:0}
+.greca{height:10px;background:repeating-linear-gradient(90deg,var(--arcilla) 0 6px,transparent 6px 12px);opacity:.7;border-radius:2px}
+.lede{color:var(--tenue)}
+section{display:flex;flex-direction:column;gap:12px}
+.dos{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+figure{margin:0;display:flex;flex-direction:column;gap:6px;min-width:0}
+figure img{border-radius:8px;border:1px solid #3a2c20;display:block}
+figcaption{font-size:14px;color:var(--tenue)}
+.dato{display:flex;gap:10px;align-items:baseline}
+.dato>b{font-family:var(--titulo);color:var(--arcilla2);font-size:22px;min-width:2.2em}
+.barras{display:flex;flex-direction:column;gap:8px;font-variant-numeric:tabular-nums}
+.fila{display:grid;grid-template-columns:118px 1fr 44px;gap:8px;align-items:center;font-size:15px}
+.pista{height:16px;background:#2e231b;border-radius:3px;overflow:hidden}
+.pista i{display:block;height:100%;background:var(--bronce)}
+.pista i.ojo{background:var(--mal)}
+.pista i.ok{background:var(--bien)}
+.fila span:last-child{text-align:right}
+.nota{font-size:14px;color:var(--tenue)}
+.bucle{background:var(--barniz2);border:1px solid #3a2c20;border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:6px}
+.bucle svg{width:100%;height:auto;display:block}
+.bucle .et{font-family:var(--titulo);font-size:14px;color:var(--bronce);letter-spacing:.06em}
+.frase{font-size:19px;color:var(--pergamino);border-left:3px solid var(--arcilla);padding-left:12px}
+/* maqueta del juego */
+.movil{background:#000;border-radius:14px;overflow:hidden;border:1px solid #3a2c20}
+.barra{display:flex;justify-content:space-between;gap:6px;padding:8px 10px;background:#140e0a;border-bottom:2px solid var(--arcilla);font-size:13px}
+.med{display:flex;flex-direction:column;align-items:center;flex:1;gap:3px}
+.med .n{font-family:var(--titulo);font-size:12px;color:var(--bronce);letter-spacing:.05em}
+.med .v{height:7px;width:100%;background:#2e231b;border-radius:4px;overflow:hidden}
+.med .v i{display:block;height:100%}
+.escena{position:relative;aspect-ratio:390/300;max-width:100%;background:url(antes-ciudad.jpg) center 35%/cover}
+.augurio{position:absolute;left:10px;right:10px;top:10px;background:rgba(23,17,13,.88);border:1px solid var(--mal);border-radius:8px;padding:8px 10px;font-size:15px}
+.augurio b{color:var(--arcilla2)}
+.reloj{display:flex;gap:4px;margin-top:6px}
+.reloj i{width:22px;height:6px;border-radius:3px;background:var(--mal)}
+.reloj i.f{background:#4a3a2c}
+.carta{background:var(--pergamino);color:var(--tinta);padding:12px;display:flex;flex-direction:column;gap:8px}
+.carta h3{margin:0;font-family:var(--titulo);font-size:18px}
+.carta .ef{font-size:15px}
+.pagan{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.pagan div{border:2px solid var(--tinta);border-radius:8px;padding:8px 4px;text-align:center;font-size:14px;line-height:1.25;min-height:44px}
+.pagan div b{display:block;font-size:15px}
+.pagan div.sel{background:var(--tinta);color:var(--pergamino)}
+.recuerdo{font-size:14px;font-style:italic;color:#6a4a32}
+/* preguntas */
+.preg{background:var(--barniz2);border:1px solid #3a2c20;border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.preg h3{margin:0;font-size:18px;color:var(--pergamino)}
+.op{display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:start;padding:10px;border-radius:8px;border:1px solid #3a2c20}
+.op.rec{border-color:var(--bronce);background:#2c2117}
+.op .l{font-family:var(--titulo);font-size:20px;color:var(--bronce);text-align:center}
+.op .t{min-width:0}
+.op .t b{color:var(--pergamino)}
+.sello{display:inline-block;margin-left:6px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;background:var(--bronce);color:var(--barniz);border-radius:4px;padding:1px 6px;vertical-align:2px}
+.mini{width:100%;height:auto;display:block}
+.pie{font-size:14px;color:var(--tenue)}
+</style>
+
+<main class="pag">
+  <header style="display:flex;flex-direction:column;gap:10px">
+    <div class="greca"></div>
+    <h1>Politeia con sentido</h1>
+    <p class="lede">Plan de PL7 para que la política de tu polis tenga un porqué. Sin victoria por política: el fin es que la polis <b>aguante las crisis</b>, <b>prospere en la paz</b> y <b>se lleve bien con otras tierras</b>. No he tocado el juego.</p>
+  </header>
+
+  <section>
+    <h2>Lo que hay hoy</h2>
+    <div class="dos">
+      <figure><img src="antes-ciudad.jpg" alt="Politeia hoy: la ciudad pintada con siete lugares y arriba solo pasos, plata, fama y discordia"><figcaption>Arriba solo plata, fama y discordia. Nada de grano ni de barrios.</figcaption></figure>
+      <figure><img src="antes-fin.jpg" alt="Fin del año: sigues en Atenas con tu casa en pie"><figcaption>El año acaba: «sigues con tu casa en pie». Y se empieza de cero.</figcaption></figure>
+    </div>
+    <p>He jugado un año y he puesto a cuatro bots a jugar 50 partidas cada uno. Lo que sale:</p>
+    <div class="barras" role="img" aria-label="Plata al final del año por estilo de bot">
+      <div class="fila"><span>Demagogo</span><div class="pista"><i style="width:40%"></i></div><span>60</span></div>
+      <div class="fila"><span>Aristócrata</span><div class="pista"><i style="width:13%"></i></div><span>19</span></div>
+      <div class="fila"><span>Mercader</span><div class="pista"><i style="width:14%"></i></div><span>21</span></div>
+      <div class="fila"><span><b>No hacer nada</b></span><div class="pista"><i class="ojo" style="width:100%"></i></div><span>149</span></div>
+    </div>
+    <p class="nota">Plata al acabar el año, media de 50 partidas. Quien no hace nada acaba en pie igual (46 de 50) y con más plata que nadie.</p>
+    <div class="dato"><b>1</b><p><b>No jugar es lo mejor.</b> Hacer cosas cuesta y casi no da.</p></div>
+    <div class="dato"><b>2</b><p><b>Es una isla.</b> No mira tu ciudad ni le cambia nada.</p></div>
+    <div class="dato"><b>3</b><p><b>Un año y se acaba.</b> No hay crisis que pasar ni nadie que se acuerde de ti.</p></div>
+  </section>
+
+  <section>
+    <h2>El bucle, antes y después</h2>
+    <div class="bucle">
+      <span class="et">Antes · una línea que se acaba</span>
+      <svg viewBox="0 0 360 70" aria-label="Antes: Consejo, intrigas, debate, juicio y fin">
+        <g font-family="Alegreya Sans,sans-serif" font-size="13" fill="#efe2cc" text-anchor="middle">
+          <rect x="2" y="20" width="62" height="30" rx="6" fill="#2e231b"/><text x="33" y="40">Consejo</text>
+          <rect x="74" y="20" width="62" height="30" rx="6" fill="#2e231b"/><text x="105" y="40">Intrigas</text>
+          <rect x="146" y="20" width="62" height="30" rx="6" fill="#2e231b"/><text x="177" y="40">Debate</text>
+          <rect x="218" y="20" width="62" height="30" rx="6" fill="#2e231b"/><text x="249" y="40">Juicio</text>
+          <rect x="290" y="20" width="66" height="30" rx="6" fill="#5a2a22"/><text x="323" y="40">Fin</text>
+        </g>
+        <g stroke="#b8a68c" stroke-width="2"><path d="M64 35h10M136 35h10M208 35h10M280 35h10"/></g>
+      </svg>
+    </div>
+    <div class="bucle">
+      <span class="et">Después · un círculo que da la vuelta cada año</span>
+      <svg viewBox="0 0 360 250" aria-label="Después: suceso del año, eliges remedio y quién paga, se ve en la ciudad, las casas lo recuerdan, siguiente año">
+        <circle cx="180" cy="125" r="88" fill="none" stroke="#c8643a" stroke-width="2.5" stroke-dasharray="6 5"/>
+        <g font-family="Alegreya Sans,sans-serif" font-size="13" text-anchor="middle">
+          <rect x="115" y="8" width="130" height="44" rx="8" fill="#5a2a22"/><text x="180" y="27" fill="#f1e4c8" font-weight="700">Llega el año</text><text x="180" y="44" fill="#efe2cc">crisis o paz</text>
+          <rect x="250" y="102" width="108" height="46" rx="8" fill="#2e231b"/><text x="304" y="121" fill="#f1e4c8" font-weight="700">Remedio</text><text x="304" y="138" fill="#efe2cc">y quién paga</text>
+          <rect x="115" y="198" width="130" height="44" rx="8" fill="#2e231b"/><text x="180" y="217" fill="#f1e4c8" font-weight="700">Se ve en la ciudad</text><text x="180" y="234" fill="#efe2cc">grano, barrios, puerto</text>
+          <rect x="2" y="102" width="108" height="46" rx="8" fill="#2e231b"/><text x="56" y="121" fill="#f1e4c8" font-weight="700">Te recuerdan</text><text x="56" y="138" fill="#efe2cc">casas y pueblo</text>
+          <text x="180" y="118" fill="#c9a45c" font-family="Cinzel,serif" font-size="14">Concordia</text>
+          <text x="180" y="136" fill="#c9a45c" font-family="Cinzel,serif" font-size="14">Bonanza</text>
+          <text x="180" y="154" fill="#c9a45c" font-family="Cinzel,serif" font-size="14">Lazos</text>
+        </g>
+      </svg>
+    </div>
+    <p class="frase">La polis atraviesa un año de crisis o de paz; tú decides quién carga con cada remedio; se ve en la ciudad y te lo recuerdan al año siguiente.</p>
+  </section>
+
+  <section>
+    <h2>Cómo se vería</h2>
+    <p class="nota">Maqueta dibujada sobre la escena de hoy. No es el juego.</p>
+    <div class="movil">
+      <div class="barra">
+        <div class="med"><span class="n">Concordia</span><span class="v"><i style="width:45%;background:var(--mal)"></i></span></div>
+        <div class="med"><span class="n">Bonanza</span><span class="v"><i style="width:30%;background:var(--bronce)"></i></span></div>
+        <div class="med"><span class="n">Lazos</span><span class="v"><i style="width:55%;background:var(--bien)"></i></span></div>
+      </div>
+      <div class="escena">
+        <div class="augurio"><b>Año de hambre.</b> La cosecha del Ática ha sido mala. Cada estación sin remedio, la plaza se calienta.
+          <div class="reloj" aria-label="Quedan dos de cuatro estaciones"><i></i><i></i><i class="f"></i><i class="f"></i></div></div>
+      </div>
+      <div class="carta">
+        <h3>Repartir grano</h3>
+        <p class="ef">Calma el hambre y sube la concordia. Baja el granero de tu ciudad.</p>
+        <div class="pagan">
+          <div><b>Tu bolsa</b>−20 plata</div>
+          <div class="sel"><b>Un rico</b>el Caballo paga y gana honor</div>
+          <div><b>El pueblo</b>impuesto: barrios peor</div>
+        </div>
+        <p class="recuerdo">El Caballo apunta: «Pagué el trigo en 594». Te lo cobrará.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Prueba pequeña con bots</h2>
+    <p>Un prototipo de papel puesto en código: seis años con crisis y paz, 50 semillas. Números de juguete; mide la forma.</p>
+    <div class="barras" role="img" aria-label="Crisis aguantadas por estilo de bot con el bucle nuevo">
+      <div class="fila"><span>Demagogo</span><div class="pista"><i class="ok" style="width:99%"></i></div><span>99 %</span></div>
+      <div class="fila"><span>Aristócrata</span><div class="pista"><i class="ok" style="width:98%"></i></div><span>98 %</span></div>
+      <div class="fila"><span>Mercader</span><div class="pista"><i class="ok" style="width:100%"></i></div><span>100 %</span></div>
+      <div class="fila"><span><b>No hacer nada</b></span><div class="pista"><i class="ojo" style="width:4%"></i></div><span>4 %</span></div>
+    </div>
+    <p class="nota">Crisis que la polis aguanta sin romperse. Ahora no hacer nada sí pierde. Las crisis de verdad serán más duras (meta: 70–85 %).</p>
+    <p>Y si pagas siempre tú, la bonanza se hunde de 17 a 2 de media y los bots vuelven a pasar turno un 30 % de las veces: se queda sin plata. Por eso la pregunta 2.</p>
+  </section>
+
+  <section>
+    <h2>Tres preguntas</h2>
+
+    <div class="preg">
+      <h3>1. ¿Cómo pasa el tiempo en Politeia?</h3>
+      <svg class="mini" viewBox="0 0 340 40" aria-hidden="true"><g font-family="Cinzel,serif" font-size="12" fill="#efe2cc" text-anchor="middle"><rect x="0" y="8" width="60" height="24" rx="5" fill="#2e231b"/><text x="30" y="25">594</text><rect x="70" y="8" width="60" height="24" rx="5" fill="#2e231b"/><text x="100" y="25">593</text><rect x="140" y="8" width="60" height="24" rx="5" fill="#2e231b"/><text x="170" y="25">592</text><text x="230" y="25" fill="#c9a45c">… sigue</text></g><path d="M60 20h10M130 20h10M200 20h10" stroke="#c8643a" stroke-width="2"/></svg>
+      <div class="op rec"><span class="l">A</span><div class="t"><b>Años encadenados</b><span class="sello">recomendada</span><br>La polis sigue año tras año y las casas recuerdan lo que les hiciste.</div></div>
+      <div class="op"><span class="l">B</span><div class="t"><b>Un año suelto</b><br>Como hoy: cada vez empiezas de cero.</div></div>
+    </div>
+
+    <div class="preg">
+      <h3>2. ¿Quién paga los remedios?</h3>
+      <div class="op rec"><span class="l">A</span><div class="t"><b>Eliges tú</b><span class="sello">recomendada</span><br>Tu bolsa, un rico (gana honor y te lo cobra) o el pueblo (impuesto, barrios peor). Quien paga se acuerda.</div></div>
+      <div class="op"><span class="l">B</span><div class="t"><b>Pagas siempre tú</b><br>Más sencillo. En la prueba, la plata se acaba y vuelve a ganar pasar turno.</div></div>
+    </div>
+
+    <div class="preg">
+      <h3>3. ¿Se une con la ciudad que construyes?</h3>
+      <svg class="mini" viewBox="0 0 340 54" aria-hidden="true"><g font-family="Alegreya Sans,sans-serif" font-size="13" text-anchor="middle"><rect x="0" y="6" width="120" height="42" rx="6" fill="#2e231b"/><text x="60" y="25" fill="#f1e4c8" font-weight="700">Tu ciudad</text><text x="60" y="41" fill="#b8a68c">grano · barrios · guerra</text><rect x="220" y="6" width="120" height="42" rx="6" fill="#5a2a22"/><text x="280" y="32" fill="#f1e4c8" font-weight="700">Politeia</text></g><path d="M126 20h88M206 14l8 6-8 6" stroke="#c9a45c" stroke-width="2" fill="none"/><path d="M214 36h-88M134 30l-8 6 8 6" stroke="#c8643a" stroke-width="2" fill="none"/></svg>
+      <div class="op rec"><span class="l">A</span><div class="t"><b>Sí, unidas</b><span class="sello">recomendada</span><br>El grano, los barrios y la guerra de tu ciudad entran en Politeia, y lo que decides vuelve a ella (grano, una obra, el contento de cada clase).</div></div>
+      <div class="op"><span class="l">B</span><div class="t"><b>No, aparte</b><br>Politeia sigue con su ciudad pintada, sin tocar la que construyes.</div></div>
+    </div>
+    <p class="pie">Contesta con «1A 2A 3A» o lo que prefieras. Hasta tu «sí» no se construye nada. Lo que vendría después (unos 4,4 M en cuatro tareas): reglas nuevas con bots, la pantalla, el puente con la ciudad y un examen por otra sesión. Los viajes en barco a otras ciudades quedan previstos para más adelante.</p>
+  </section>
+</main>
