@@ -150,8 +150,8 @@ function guion() {
   if (!GUION || !B) return; const t = B.t, una = (k, s, fn) => { if (t >= s && !hecho[k]) { hecho[k] = 1; fn(); } };
   una('cansa', 15, () => B.forzar.cansa('b', [5, 6, 7], 0.85));
   una('mata', 17, () => { for (const c of [5, 6]) { const h = B.bloque('b').cols[c].ids[0]; if (h && h.vivo) B.forzar.mata(h, B.rivalDe(h)); } });
-  una('cede', 20, () => { B.forzar.moral('b', 0.33, 'cede terreno'); B.orden('b', { avance: -0.5 }); });
-  una('rompe', 25, () => B.forzar.moral('b', 0.05, 'bajas'));
+  una('cede', 20, () => { B.forzar.moral('b', 0.4, 'cede terreno'); B.orden('b', { avance: -0.5 }); });
+  una('rompe', 25, () => B.forzar.moral('b', 1, 'bajas'));   /* forzada RESTA de la moral (motor.js): 1 la hunde */
 }
 const faseDe = t => { let f = FASES[0]; for (const x of FASES) if (t >= x[0]) f = x; return f; };
 /* la cámara de cine: claves [segundo, posición (a la derecha, alto, adelante), mira (lo mismo)] respecto al punto de choque */
