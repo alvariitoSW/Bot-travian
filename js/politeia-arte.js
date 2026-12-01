@@ -370,7 +370,7 @@
   };
   function escenaFin(id) {
     const f = FIN[id] || FIN.aguantas;
-    return '<svg class="pt-fin-esc" viewBox="0 0 200 110" role="img" aria-label="Escena del final" preserveAspectRatio="xMidYMid slice">' + FOND(200, 110) + f() + pie(200) + '<rect x="1" y="1" width="198" height="108" fill="none" stroke="' + N + '" stroke-width="2"/></svg>';
+    return '<svg class="pt-fin-esc" viewBox="0 0 200 110" role="img" aria-label="Escena del final">' + FOND(200, 110) + f() + pie(200) + '<rect x="1" y="1" width="198" height="108" fill="none" stroke="' + N + '" stroke-width="2"/></svg>';
   }
   // Sello del final: laurel (bueno), tejo roto (malo) u olivo (neutro)
   let ns = 0;

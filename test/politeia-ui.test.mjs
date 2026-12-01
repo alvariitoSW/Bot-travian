@@ -368,7 +368,7 @@ try {
     if (W > H) { const w = await pe.evaluate(() => Math.round(document.querySelector('#pt-raiz').getBoundingClientRect().width)); ok(w >= W - 2, 'PL7b tumbado: la pantalla usa todo el ancho (' + w + ' de ' + W + ')'); }
     ok(await pe.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1 && document.querySelector('#pt-raiz').scrollWidth <= innerWidth + 1), 'PL7b ' + nom + ': sin desplazamiento horizontal');
     // juega una carta pagando un rico (si ninguna lo admite, paga con la bolsa)
-    let jugada = false, conRico = false; const n0 = await pe.locator('.pt-ep-carta').count();
+    let jugada = false, conRico = false, conCero = false; const n0 = await pe.locator('.pt-ep-carta').count();
     for (let i = 0; i < n0 && !jugada; i++) {
       const c = pe.locator('.pt-ep-carta:not([disabled]):not(.hecha)').nth(i); if (!(await c.count())) break;
       await c.click(); await pe.waitForTimeout(150);
@@ -376,10 +376,10 @@ try {
         const r = pe.locator('.pt-ep-hoja-caja [data-p^="rico:"]:not([disabled])');
         if (await r.count()) { await r.first().click(); jugada = true; conRico = true; }
         else { const t = pe.locator('.pt-ep-hoja-caja [data-p="tu"]:not([disabled])'); if (await t.count() && i === n0 - 1) { await t.first().click(); jugada = true; } else await pe.click('.pt-ep-hoja-caja [data-ep="cerrar"]').catch(() => {}); }
-      } else jugada = true;
+      } else conCero = true;
       await pe.waitForTimeout(150);
     }
-    ok(jugada, 'PL7b ' + nom + ': se juega una carta (' + (conRico ? 'pagando un rico' : 'sin rico posible con esta semilla') + ')');
+    ok(conRico, 'PL7b ' + nom + ': se juega una carta pagando un rico (' + (conRico ? 'pagando un rico' : 'sin rico posible: ' + (conCero ? 'gratis' : 'nada')) + ')');
     await pe.click('#pt-ep-pasar'); await pe.waitForTimeout(300);
     ok(await visible(pe, '.pt-ep-res-caja') && await visible(pe, '.pt-ep-seguir') && /Seguir/.test(await pe.locator('.pt-ep-seguir').first().innerText()), 'PL7b ' + nom + ': «Acabar el medio año» enseña la tarjeta de resultado con «Seguir»');
     ok(await pe.locator('.pt-ep-res-fila').count() >= 1 && await pe.locator('.pt-ep-res-fila svg').count() >= 1, 'PL7b ' + nom + ': la tarjeta lleva dibujo en cada fila');
