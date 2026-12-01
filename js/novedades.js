@@ -4,6 +4,12 @@
 (function (root) {
   'use strict';
   const NOVEDADES = [
+    { v: 183, fecha: '01/12/2026', cosas: [
+      'Politeia tiene un modo nuevo, «Una época»: gobiernas la Atenas de Solón durante 10 medios años.',
+      'Cada turno llega una crisis o un tiempo de paz: eliges el remedio y quién lo paga.',
+      'La Concordia, la Bonanza y los Lazos de tu polis se ven en la ciudad pintada.',
+      'Hay 8 finales distintos, buenos y malos.',
+      'La pantalla de carga dice ahora «Vida en la Antigüedad».'] },
     { v: 182, fecha: '01/12/2026', cosas: [
       'Portada nueva: AQVILA · Vida en la Antigüedad.',
       'Arriba, «Continuar» y «Crea tu ciudad»; debajo, «Vive la historia» con Batallas y Politeia.',
