@@ -431,6 +431,34 @@ partidas avanzadas griegas de la liga llegan con PN3.
 **Riesgos**: ES20 cambia la economía entera y el guardado (re-equilibrar con la liga); los comunes (`game.js`, `data.js`,
 `ui.js`) son el cuello de botella; la comarca aleatoria es técnica nueva; el mapa vivo pesa en la descarga (tope ~80 MB).
 
+### Revisión de M1 contra su estándar (01/12, sobre la rama del juego `c5bba35`, v180)
+Pedido del usuario: «Y que implica terminar m1?» y «Ok» a revisar primero las 18 cosas del estándar, sin tocar el juego.
+Página: https://claude.ai/artifact/1teQSwcXozaKBe8mZmVVoz. Resultado: **8 aprobadas, 3 a medias, 3 suspendidas, 4 sin medir**.
+- Aprobadas: menú, mapa vivo (8,5), Departamento de Arte de Mapas, comarca (comarca.test 19/19), arranque, solo
+  estaciones, se entiende el turno, jueces rápidos (8–10 min; SB29 51/51).
+- A medias: elegir polis (polis.test 23/23, pero Corinto y Tebas no sobreviven siempre); ver construir y entrenar
+  (andamios en `js/gfx/city3d.js` y hasta 3 obreros por obra en `js/gfx/trajin.js` ya existen; faltan reclutas en el
+  cuartel, tropa formada al pasar y la obra a medias, sin prueba antes/después); aspecto arcaico (8,3–8,4; vara 8,5).
+- Suspendidas: dos vistas (cinco opciones en `js/ui.js:1302`); recursos en el mapa (AM3 sin hacer); la polis aguanta
+  30 años: **medido por primera vez**, bot de polis (`test/polis-bot.js`, solo se defiende), 10 semillas × 30 años:
+  Argos, Mileto y Calcis 10/10; Esparta y Mégara 9/10; Atenas 8/10; **Corinto 6/10 y Tebas 6/10** (caen entre 789 y
+  780 a.C.); total 68/80.
+- Sin medir: primeros minutos (no existe el bot «jugador nuevo»), fluidez con 5 obras y 3 tropas, críticas a la 1.0
+  (buzón vacío), prueba en su móvil (última, 13/11).
+
+**Decisiones del usuario (01/12, literal «1A 3A 2-a»)**:
+1. **«1A»**: recursos por zonas y lujo solo por comercio o conquista (AM3) **salen de M1 y pasan a M3**.
+2. **«2-a»**: **Corinto y Tebas se ajustan** hasta aguantar 30 años en 8 de 10 con el bot de polis, sin tocar las otras seis.
+3. **«3A»**: el templo grande de mármol se queda **como decorado**; el aspecto arcaico de M1 se juzga sin él.
+
+**Para cerrar M1 queda** (estándar sin la fila de recursos: 17 cosas):
+- Construir: VI1 dos vistas (quitar «Ciudad entera», «Calle» y «Tropas»); VI2 reclutas en el cuartel, tropa formada
+  al pasar y obra de 2 estaciones a medias (andamios y obreros ya existen); EQ1 ajustar Corinto y Tebas.
+- Medir: bot «jugador nuevo» (≥ 5 cosas en 10 min, nadie pasa hambre); prueba con capturas antes y después de «Pasar
+  estación»; la medida de 30 años en la liga, con cifras en el cuadro; aspecto arcaico ≥ 8,5 sin el templo.
+- El usuario: jugar la v180 en el móvil (fluida y sin red), críticas literales y su «Bien».
+Hasta el lunes rige «una sola sesión a la vez» (usuario, 01/12): estas tareas van en cola, no en paralelo.
+
 ## 5. Lo que queda fuera de la 2.0
 **Añadido el 25/11 (usuario, «Después de la 2.0 (Recomendado)»)**: batallas navales jugables en directo (trirremes, espolón, abordaje); en la 2.0 se simulan. Primera candidata a meta de la 3.0.
 **Añadido el 25/11 (usuario)**: los caminos de victoria por comercio, política, ciudad y ciencia (en la 2.0 solo se gana por armas).
