@@ -45,14 +45,14 @@
   "fecha": "2026-11-30T17:08:12.224Z"
  },
  "fichas": {
-  "huella": "2ceded0ecfd87d63",
+  "huella": "4540140777f57035",
   "ok": true,
-  "fecha": "2026-12-01T01:13:18.701Z"
+  "fecha": "2026-12-01T02:13:30.021Z"
  },
  "mapa": {
-  "huella": "b6804000d200a795",
+  "huella": "8d078eff5e0bc825",
   "ok": true,
-  "fecha": "2026-12-01T01:13:19.687Z"
+  "fecha": "2026-12-01T02:13:30.443Z"
  },
  "saber": {
   "huella": "0b5d25f5d4c8c30d",
@@ -85,14 +85,14 @@
   "fecha": "2026-11-25T16:12:12.650Z"
  },
  "guerra-jugada": {
-  "huella": "e316f7d2933c8ca5",
+  "huella": "4540140777f57035",
   "ok": true,
-  "fecha": "2026-11-28T14:42:06.160Z"
+  "fecha": "2026-12-01T02:17:56.893Z"
  },
  "navegador": {
-  "huella": "ac6b2f93bb573b52",
+  "huella": "2d919bc840dce3fb",
   "ok": true,
-  "fecha": "2026-11-28T14:44:03.684Z"
+  "fecha": "2026-12-01T02:19:59.348Z"
  },
  "area:test/guerra.test.mjs": {
   "huella": "87ae1c6c6ee021ba",
@@ -375,9 +375,9 @@
   "fecha": "2026-11-25T14:30:58.640Z"
  },
  "aspecto": {
-  "huella": "d90ef6e3218214df",
+  "huella": "6843e8dedb5dc6b6",
   "ok": true,
-  "fecha": "2026-12-01T01:13:19.733Z"
+  "fecha": "2026-12-01T02:13:30.511Z"
  },
  "liga-mitad": {
   "huella": "78d7368d934d2cc4",
@@ -385,9 +385,9 @@
   "fecha": "2026-11-25T16:04:15.444Z"
  },
  "porcentajes": {
-  "huella": "13e4125b3501d1a5",
+  "huella": "18a0aa026c8a8a07",
   "ok": true,
-  "fecha": "2026-12-01T01:13:18.648Z"
+  "fecha": "2026-12-01T02:13:29.960Z"
  },
  "area:test/comarca.test.mjs": {
   "huella": "cbc43232cc487707",
@@ -395,9 +395,9 @@
   "fecha": "2026-11-30T21:35:32.974Z"
  },
  "polis": {
-  "huella": "256818531d642804",
+  "huella": "9fdc46e63d4358c7",
   "ok": true,
-  "fecha": "2026-11-28T14:37:17.878Z",
+  "fecha": "2026-12-01T02:14:33.680Z",
   "archivos": [
    "assets/edificios-griegos/curia.glb",
    "assets/edificios-griegos/templo.glb",
@@ -430,6 +430,7 @@
    "assets/personajes/artesano.glb",
    "assets/personajes/plebeya.glb",
    "assets/personajes/plebeyo.glb",
+   "assets/politeia/icono-politeia.svg",
    "assets/sonido/aclamacion1.mp3",
    "assets/sonido/caida1.mp3",
    "assets/sonido/caida2.mp3",
@@ -523,12 +524,14 @@
    "assets/static/grie_casa_c.bin",
    "assets/static/grie_casa_d.bin",
    "assets/static/grie_casa_e.bin",
+   "assets/static/grie_nave.bin",
    "assets/static/grie_templo.bin",
    "assets/static/grie_trirreme.bin",
    "assets/static/iber_centro.bin",
    "assets/static/mercado.bin",
    "assets/static/mina.bin",
    "assets/static/muro.bin",
+   "assets/static/nave_vela.webp",
    "assets/static/null_black.webp",
    "assets/static/olivo.bin",
    "assets/static/pino.bin",
@@ -550,6 +553,7 @@
    "assets/static/props_hele_tile_c.webp",
    "assets/static/props_horse_hair_black.webp",
    "assets/static/props_rome_cc_statues.webp",
+   "assets/static/props_ship_shrouds.webp",
    "assets/static/props_vase_rome_1.webp",
    "assets/static/props_wood_a.webp",
    "assets/static/props_wood_c.webp",
@@ -590,6 +594,7 @@
    "assets/static/structural_ao_rome_workshop.webp",
    "assets/static/structural_hele_struct.webp",
    "assets/static/structural_hele_struct_b.webp",
+   "assets/static/structural_hele_trireme_big.webp",
    "assets/static/structural_kart_struct.webp",
    "assets/static/structural_rome_struct.webp",
    "assets/static/structural_rome_struct_2.webp",
@@ -719,6 +724,7 @@
    "js/necesidades.js",
    "js/novedades.js",
    "js/plan-senado.js",
+   "js/politeia-arte.js",
    "js/politeia-datos.js",
    "js/politeia-ui.js",
    "js/politeia.js",
@@ -758,8 +764,8 @@
   "fecha": "2026-12-01T01:13:13.822Z"
  },
  "politeia-ui": {
-  "huella": "8acb82942358e6e2",
+  "huella": "a17876b33a5b4867",
   "ok": true,
-  "fecha": "2026-12-01T01:14:59.070Z"
+  "fecha": "2026-12-01T02:15:46.805Z"
  }
 }
