@@ -603,7 +603,7 @@ function edificios() {
   for (const k in por) if (L[k]) L[k].poner(por[k]);
 }
 function arboles() { const n = E.arboles.reduce((s, a) => s + (a.talado ? 1 : 0), 0), fa = ANDAMIO_NUEVO ? obrasF.filter(o => !o.pausa).map(o => o.x + ',' + o.z).join('|') : ''; if (n === nTalados && fa === firmaArb) return; nTalados = n; firmaArb = fa; const act = ANDAMIO_NUEVO ? obrasF.filter(o => !o.pausa) : []; const arb = {}, te = LUZ_ESTACIONAL ? tintesEstacion(estK, estQ / 8).arbol : [1, 1, 1];      // te: tinte de la estación (multiplica el color de cada árbol)
-  const polT = esPolis(); for (const a of [...E.arboles, ...Campos.arbolesExtra(), ...arbolesP]) { if (a.talado) continue; if (act.length && act.some(o => Math.hypot(a.x - o.x, a.z - o.z) < 3.5)) continue; if (rellenoC && rellenoC.has(Math.floor((a.z - CI.Z0) / CI.C) * CI.N + Math.floor((a.x - CI.X0) / CI.C))) continue; if (Campos.tapa(a.x, a.z)) continue; const pz = polT && (a.pieza === 'algarrobo' || a.pieza === 'pino') ? (a.tono < 0.2 ? 'cipres' : 'olivo') : a.pieza, y = altura(a.x, a.z), v = 0.62 + 0.3 * a.tono, col = pz === 'olivo' ? [v * 1.7, v * 1.7, v * 1.5] : pz === 'cipres' ? [v * 1.5, v * 1.5, v * 1.2] : [v * 1.9, v * 1.75, v * 1.25]; (arb[pz] = arb[pz] || []).push({ m: matriz(a.x, y - 0.3, a.z, a.ang, a.esc, a.esc * (0.9 + 0.3 * a.tono), a.esc), muro: [col[0] * te[0], col[1] * te[1], col[2] * te[2]] }); }
+  const polT = esPolis(); for (const a of [...E.arboles, ...Campos.arbolesExtra(), ...arbolesP]) { if (a.talado) continue; if (act.length && act.some(o => Math.hypot(a.x - o.x, a.z - o.z) < 3.5)) continue; if (rellenoC && rellenoC.has(Math.floor((a.z - CI.Z0) / CI.C) * CI.N + Math.floor((a.x - CI.X0) / CI.C))) continue; if (Campos.tapa(a.x, a.z)) continue; const pz = polT && (a.pieza === 'algarrobo' || a.pieza === 'pino') ? (a.tono < 0.2 ? 'cipres' : 'olivo') : a.pieza, y = altura(a.x, a.z), v = 0.62 + 0.3 * a.tono, col = polT ? (pz === 'olivo' ? [v * 1.78, v * 1.58, v * 1.32] : [v * 1.5, v * 1.38, v * 1.1]) : pz === 'olivo' ? [v * 1.7, v * 1.7, v * 1.5] : pz === 'cipres' ? [v * 1.5, v * 1.5, v * 1.2] : [v * 1.9, v * 1.75, v * 1.25];      /* CV1d: en la polis, verde oliva seco de verano */ (arb[pz] = arb[pz] || []).push({ m: matriz(a.x, y - 0.3, a.z, a.ang, a.esc, a.esc * (0.9 + 0.3 * a.tono), a.esc), muro: [col[0] * te[0], col[1] * te[1], col[2] * te[2]] }); }
   for (const k in L.arbol) L.arbol[k].poner(arb[k] || []);
   copas(te); }
 /* CV1: en plano cada árbol lleva una copa redonda plana (disco con borde oscuro) sobre su cartel; solo se ve en plano */
@@ -618,14 +618,17 @@ function texCopa() {
   const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
 const VERDES = [[0.20, 0.42, 0.13], [0.26, 0.50, 0.16], [0.17, 0.36, 0.14], [0.32, 0.50, 0.14], [0.14, 0.34, 0.20]];
+/* CV1d (usuario, 01/12, «5A»): en la polis, copas en plano de verde oliva seco y gris, no verde vivo (color final, sin multiplicar) */
+const VERDES_P = [[0.40, 0.46, 0.27], [0.46, 0.50, 0.30], [0.35, 0.42, 0.27], [0.45, 0.48, 0.27], [0.33, 0.40, 0.29]];
 function copas(te) {
   if (!copasM) { const g = new THREE.PlaneGeometry(2, 2); g.rotateX(-Math.PI / 2);
     copasM = new THREE.InstancedMesh(g, new THREE.MeshLambertMaterial({ map: texCopa(), alphaTest: 0.45, transparent: true, opacity: 0 }), 9000); copasM.count = 0; copasM.visible = false; copasM.frustumCulled = false; copasM.renderOrder = 3; scene.add(copasM); }
-  const col = new THREE.Color(), m4 = new THREE.Matrix4(); let n = 0;
+  const col = new THREE.Color(), m4 = new THREE.Matrix4(), pol = esPolis(); let n = 0;
   for (const a of [...E.arboles, ...Campos.arbolesExtra()]) { if (n >= 9000) break; if (a.talado || Campos.tapa(a.x, a.z)) continue; if (rellenoC && rellenoC.has(Math.floor((a.z - CI.Z0) / CI.C) * CI.N + Math.floor((a.x - CI.X0) / CI.C))) continue;
     const st = pieza(a.pieza); if (!st) continue; const b = st.bb, r = Math.max(b[3] - b[0], b[5] - b[2]) * 0.5 * a.esc * 0.8, y = altura(a.x, a.z) + (b[4] - b[1]) * a.esc * 0.8;
     copasM.setMatrixAt(n, m4.compose(new THREE.Vector3(a.x, y, a.z), _q.identity(), new THREE.Vector3(r, 1, r))); const v = 0.9 + 0.25 * a.tono, vc = VERDES[Math.floor(((a.tono * 7.3 + a.x * 0.013 + a.z * 0.007) % 1 + 1) % 1 * VERDES.length)];
-    copasM.setColorAt(n, col.setRGB(vc[0] * v * te[0] * 1.6, vc[1] * v * te[1] * 1.3, vc[2] * v * te[2] * 1.4)); n++; }
+    const pv = pol ? VERDES_P[Math.floor(((a.tono * 7.3 + a.x * 0.013 + a.z * 0.007) % 1 + 1) % 1 * VERDES_P.length)] : null;
+    copasM.setColorAt(n, pv ? col.setRGB(pv[0] * v * te[0], pv[1] * v * te[1], pv[2] * v * te[2]) : col.setRGB(vc[0] * v * te[0] * 1.6, vc[1] * v * te[1] * 1.3, vc[2] * v * te[2] * 1.4)); n++; }
   copasM.count = n; copasM.instanceMatrix.needsUpdate = true; if (copasM.instanceColor) copasM.instanceColor.needsUpdate = true; ambientePlano(); }
 /* UR1 (usuario, 20/11: «muralla de madera que la ciudad se la ha comido»): con la urbe grande a la vista (E.urbe, plano 3) la muralla se DIBUJA por el borde
    de fuera, abrazando todas las casas, y no por el surco de dentro. Solo vista: la fase, las puertas del juego y «dentro o fuera» siguen saliendo de ciudad.js.
