@@ -67,7 +67,7 @@ export function crearBatalla({ semilla = 1, bloques = [], tu = null } = {}) {
     if (col.comp > 0 && h.fila >= 1) f -= (MURO.hueco1 - MURO.fondo) * Math.min(1, col.comp * 3);
     /* y se corre medio hombre a su derecha: su lanza pasa ENTRE los dos de delante y su regatón, entre los dos de detrás (Polibio 18.29: las puntas
        de las filas de detrás salen entre los hombres de la primera) */
-    const u1 = col.comp > 0 && h.fila === 1 ? u + 0.47 * lado(b) * Math.min(1, col.comp * 3) : u;   /* la 2.ª fila se queda a un paso largo: lleva la lanza por encima del hombro */
+    const u1 = col.comp > 0 && h.fila === 1 ? u + 0.5 * lado(b) * Math.min(1, col.comp * 3) : u;   /* la 2.ª fila se queda a un paso largo: lleva la lanza por encima del hombro */
     if (col.comp > 0) for (let k = 3; k <= h.fila; k++) f += (MURO.fondo - MURO.aprieta) * Math.max(0, Math.min(1, col.comp * 4 - (k - 3) * 0.6));   /* desde el 3.er hueco: la 2.ª fila lleva la lanza por encima del hombro y su regatón sale atrás */
     if (h.recula > B.t) f -= 0.55;                                                   /* herido: recula un paso */
     if (!b.roto && b.moral < MURO.vacila && h.fila >= b.filas - 2 && h.fila === col.ids.length - 1) f -= 0.9 * (MURO.vacila - b.moral) / MURO.vacila;   /* la última fila vacila */
@@ -167,7 +167,7 @@ export function crearBatalla({ semilla = 1, bloques = [], tu = null } = {}) {
   function enFila() {
     for (const b of BL) { if (b.roto) continue; const [Fx, Fz] = fr(b.yaw);
       for (const col of b.cols) for (let k = 1; k < col.ids.length; k++) { const p = col.ids[k - 1], h = col.ids[k]; if (!p.vivo || !h.vivo || p.huye || h.huye) continue;
-        const a = (p.x - h.x) * Fx + (p.z - h.z) * Fz, min = k === 1 ? MURO.enFila + 0.2 : MURO.enFila; if (a < min) { h.x -= Fx * (min - a); h.z -= Fz * (min - a); } } }
+        const a = (p.x - h.x) * Fx + (p.z - h.z) * Fz, min = k === 1 ? MURO.enFila + 0.36 : MURO.enFila; if (a < min) { h.x -= Fx * (min - a); h.z -= Fz * (min - a); } } }
   }
   function separa() {
     for (const h of H) {

@@ -32,7 +32,7 @@ async function cargarMovimientos() {
      se pasa de un movimiento al otro respecto al pecho (spine01). Las dos primeras filas, un abanico de puntas hacia el enemigo.
    · «incl»: el que empuja en la 3.ª y 4.ª fila con la lanza INCLINADA hacia delante (unos 60°): se gira la muñeca sobre el puño.
    · los que empujan van AGACHADOS tras el escudo: el tronco se inclina hacia delante sobre la cadera (Tirteo fr. 11: «hombro contra escudo»).
-   Lado del modelo: +z es su frente, +y arriba (como lo coloca pinta). Matrices 3×4 por filas, como la tabla. */
+   Lado del modelo: +z es su frente, +y arriba, +x su izquierda (como lo coloca pinta): lat < 0 abre la punta a su derecha. Matrices 3×4 por filas, como la tabla. */
 const ap3 = (M, p) => [M[0] * p[0] + M[1] * p[1] + M[2] * p[2] + M[3], M[4] * p[0] + M[5] * p[1] + M[6] * p[2] + M[7], M[8] * p[0] + M[9] * p[1] + M[10] * p[2] + M[11]];
 function giroEje(ax, a) { const l = Math.hypot(...ax) || 1, [x, y, z] = ax.map(v => v / l), c = Math.cos(a), s = Math.sin(a), t = 1 - c;
   return [t * x * x + c, t * x * y - s * z, t * x * z + s * y, t * x * y + s * z, t * y * y + c, t * y * z - s * x, t * x * z - s * y, t * y * z + s * x, t * z * z + c]; }
@@ -40,10 +40,10 @@ const sobre = (R, g) => { const o = []; for (let r = 0; r < 3; r++) o.push(R[r *
 const de2 = (u, v) => { const ax = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], s = Math.hypot(...ax), c = u[0] * v[0] + u[1] * v[1] + u[2] * v[2]; return s < 1e-6 ? [1, 0, 0, 0, 1, 0, 0, 0, 1] : giroEje(ax, Math.atan2(s, c)); };
 export const POSTURAS = {
   /* 1.ª fila trabada: armada por encima del hombro, la punta algo alta (pasa por encima del aspis rival: Tirteo fr. 11) y hacia
-     su derecha, para que el regatón salga hacia la izquierda, lejos del de la 2.ª fila */
-  estocaQ: { base: 'empujeQA', brazo: 'lanzada1', inclina: 6, elev: 10, lat: 0.25 }, estocaM: { base: 'empujeA', brazo: 'lanzada1', inclina: 6, elev: 10, lat: 0.25 },
+     su derecha, para que el regatón salga por su izquierda, lejos del de la 2.ª fila (corrido a la derecha) */
+  estocaQ: { base: 'empujeQA', brazo: 'lanzada1', inclina: 6, elev: 10, lat: -0.2 }, estocaM: { base: 'empujeA', brazo: 'lanzada1', inclina: 6, elev: 10, lat: -0.2 },
   /* 2.ª fila trabada: también por encima del hombro; el motor la corre medio hombre a la derecha y su lanza pasa entre los dos de delante */
-  estoca2Q: { base: 'empujeQA', brazo: 'lanzada1', inclina: 8, elev: 2, lat: 0 }, estoca2M: { base: 'empujeA', brazo: 'lanzada1', inclina: 8, elev: 2, lat: 0 },
+  estoca2Q: { base: 'empujeQA', brazo: 'lanzada1', inclina: 8, elev: 5, lat: -0.15 }, estoca2M: { base: 'empujeA', brazo: 'lanzada1', inclina: 8, elev: 5, lat: -0.15 },
   /* las dos al acercarse (a unos 6 m): bajadas, casi paralelas */
   estocaW: { base: 'andarA', brazo: 'lanzada1', inclina: 4, elev: -2, lat: 0 },
   inclQ: { base: 'empujeQA', inclina: 12, elev: 60, lat: 0 }, inclM: { base: 'empujeA', inclina: 10, elev: 60, lat: 0 } };
@@ -216,7 +216,7 @@ export async function crearHoplitas({ escena, cap = 96 }) {
         if (!(riv && riv.vivo)) { riv = null; let m = 2.7 * 2.7; const fx = Math.sin(h.yaw), fz = -Math.cos(h.yaw); for (const o of porId.values()) { if (o.bando === h.bando || !o.vivo || o.fuera) continue; const ex = o.x - h.x, ez = o.z - h.z, d2 = ex * ex + ez * ez; if (d2 < m && ex * fx + ez * fz > 0.8 * Math.sqrt(d2)) { m = d2; riv = o; } } }
         if (riv && al) { const D = Math.hypot(riv.x - h.x, riv.z - h.z), f0 = Math.round(r.f);
           /* lo que le falta a un cuadro para valer: 0 si la punta no llega a entrar en el rival o si el asta le pasa por encima del yelmo */
-          const falta = f => { const q = f * 4, gr = al[q], gy = al[q + 1], tr = al[q + 2], ty = al[q + 3]; return tr <= D - 0.10 ? 0 : Math.max(0, 1.9 - (gy + (ty - gy) * (D - gr) / Math.max(0.05, tr - gr))); };
+          const falta = f => { const q = f * 4, gr = al[q], gy = al[q + 1], tr = al[q + 2], ty = al[q + 3]; return tr <= D - 0.18 ? 0 : Math.max(0, 1.9 - (gy + (ty - gy) * (D - gr) / Math.max(0.05, tr - gr))); };
           if (falta(f0) > 0) { let g = f0, mf = falta(f0); for (let q = 1; q < c.n && mf > 0; q++) for (const f of [f0 - q, f0 + q]) if (f >= 0 && f < c.n && mf > 0) { const x = falta(f); if (x < mf - 1e-4) { mf = x; g = f; } } if (g !== f0) { r.f = g; r.v = 0; } } }
         return r;
       }
@@ -256,10 +256,11 @@ export async function crearHoplitas({ escena, cap = 96 }) {
       if (!h.vivo) { const m = h.muerto, O = m.ap || (m.ap = { x: 0, z: 0 }); if (t - m.t > 0.8 && !(dt === 0 && m.apT === t)) {
           for (let it = 0, N = dt > 0 ? 1 : 60; it < N; it++) { let px = 0, pz = 0;
             /* v8: los otros caídos también estorban (un cuerpo no cae dentro de otro): su tronco, como un punto */
-            for (const o of hombres) { if (o.vivo || o.fuera || o === h || !o.muerto) continue; const q = o.muerto, oa = q.ap || { x: 0, z: 0 }, ex = q.x + oa.x + q.dx * 0.7 - (m.x + O.x + m.dx * 0.7), ez = q.z + oa.z + q.dz * 0.7 - (m.z + O.z + m.dz * 0.7), dd = Math.hypot(ex, ez); if (dd < 0.75 && dd > 1e-3) { px -= ex / dd * (0.75 - dd) * 0.5; pz -= ez / dd * (0.75 - dd) * 0.5; } }
+            for (const o of hombres) { if (o.vivo || o.fuera || o === h || !o.muerto) continue; const q = o.muerto, oa = q.ap || { x: 0, z: 0 };
+              for (const s1 of [0.3, 1.05]) for (const s2 of [0.3, 1.05]) { const ex = q.x + oa.x + q.dx * s2 - (m.x + O.x + m.dx * s1), ez = q.z + oa.z + q.dz * s2 - (m.z + O.z + m.dz * s1), dd = Math.hypot(ex, ez); if (dd < 0.62 && dd > 1e-3) { px -= ex / dd * (0.62 - dd) * 0.5; pz -= ez / dd * (0.62 - dd) * 0.5; } } }
             for (const o of hombres) { if (!o.vivo || o.fuera) continue; const ex = o.x - (m.x + O.x), ez = o.z - (m.z + O.z); if (ex * ex + ez * ez > 6.3) continue;
               const a = Math.max(-0.45, Math.min(1.75, ex * m.dx + ez * m.dz)), qx = ex - m.dx * a, qz = ez - m.dz * a, dd = Math.hypot(qx, qz); if (dd < 0.78 && dd > 1e-3) { px -= qx / dd * (0.78 - dd); pz -= qz / dd * (0.78 - dd); } }
-            const pl = Math.hypot(px, pz), paso = dt > 0 ? Math.min(pl, 0.6 * dt) : pl * 0.7; if (pl <= 1e-4) break; O.x += px / pl * paso; O.z += pz / pl * paso; const ol = Math.hypot(O.x, O.z); if (ol > 0.45) { O.x *= 0.45 / ol; O.z *= 0.45 / ol; } }
+            const pl = Math.hypot(px, pz), paso = dt > 0 ? Math.min(pl, 0.6 * dt) : pl * 0.7; if (pl <= 1e-4) break; O.x += px / pl * paso; O.z += pz / pl * paso; const ol = Math.hypot(O.x, O.z); if (ol > 0.6) { O.x *= 0.6 / ol; O.z *= 0.6 / ol; } }
           if (dt === 0) m.apT = t; }
         x += O.x; z += O.z; }
       const d2 = (x - cx) ** 2 + (z - cz) ** 2;
