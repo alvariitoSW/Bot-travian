@@ -34,7 +34,7 @@ POSES = {
 }
 def dibuja(p, W, H):
   im = Image.new('RGB', (W, H), (238, 228, 206)); d = ImageDraw.Draw(im)
-  esc = H / 2.6; ox, oy = W * 0.48, H * 0.86
+  esc = H / 3.3; ox, oy = W * 0.5, H * 0.9
   P = lambda q: (ox + q[0] * esc, oy - q[1] * esc)
   d.line([(0, oy), (W, oy)], fill=(150, 130, 100), width=2)
   neg, gro = (28, 22, 18), max(3, int(esc * 0.05))
@@ -61,7 +61,9 @@ for n in sorted(os.listdir(CAP)):
   if not n.startswith('OB-P1v7-') or not n.endswith('.jpg') or 'vertical' in n or '-ref-' in n or 'arriba' in n or 'silueta' in n: continue
   partes = n[:-4].split('-'); seg, fase = partes[2], partes[3]
   if fase not in POSES: continue
-  esc = Image.open(os.path.join(CAP, n)).convert('RGB'); W, H = esc.size; rw = int(H * 0.62)
+  esc = Image.open(os.path.join(CAP, n)).convert('RGB'); W0, H0 = esc.size
+  esc = esc.crop((int(W0 * 0.2), int(H0 * 0.12), int(W0 * 0.8), H0)).resize((int(W0 * 0.6 * 1.14), int(H0 * 0.88 * 1.14)))   # el centro del choque, más cerca
+  W, H = esc.size; rw = int(H * 0.62)
   ref = dibuja(POSES[fase], rw, H - 46)
   out = Image.new('RGB', (W + rw, H), (20, 16, 12)); out.paste(esc, (0, 0)); out.paste(ref, (W, 0))
   d = ImageDraw.Draw(out); f1, f2 = fuente(15), fuente(11)

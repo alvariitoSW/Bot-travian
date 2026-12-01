@@ -215,7 +215,7 @@ function apunta(dt) {
 }
 /* ?silueta=1 (OB-P1v7): solo los soldados (capa 1 de la cámara: sin campo, cielo, polvo ni luces), sobre blanco. La captura lo pasa a negro puro */
 const SILUETA = Q.has('silueta');
-if (SILUETA) { camara.layers.set(1); escena.background = new THREE.Color('#ffffff'); }
+if (SILUETA) { document.body.classList.add('tira'); camara.layers.set(1); escena.background = new THREE.Color('#ffffff'); }
 
 /* ---------- el dibujo de cada cuadro ---------- */
 const SOMBRA = (() => { const l = Math.hypot(SOL.x, SOL.z) || 1; return { dx: SOL.x / l, dz: SOL.z / l, giro: Math.atan2(SOL.x, SOL.z) }; })();
