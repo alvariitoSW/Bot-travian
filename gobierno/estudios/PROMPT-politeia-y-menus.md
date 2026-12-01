@@ -38,4 +38,9 @@ Eres la sesión **MN5 · Menús minimalistas**. Quiero los menús **más limpios
 
 ---
 
+## Correcciones del usuario (01/12, «1A, 2A, 3A, 4A»)
+- **Visión**: AQVILA ya no es «un juego de Roma»: es **un simulador de la vida en la Antigüedad** («te creas tu ciudad y vives la historia desde la política hasta las batallas hasta sentir viva la ciudad»). Nombre: **AQVILA** con subtítulo nuevo (tipo «Vida en la Antigüedad»). Jugar con otros: se estudia más adelante (en la portada, solo «Con amigos · próximamente»).
+- **Politeia NO se gana por política** (literal): «el fin es mantener la estabilidad en tiempos de crisis y conseguir bonanza en tiempos de paz y mejoras diplomáticas con otras tierras, y poder ir en barco a otras ciudades a verlas, pero eso más adelante». Por tanto, en el encargo A: fuera «meta de victoria» y «formas de perder» como fin; el bucle es **gobernar bien**: atravesar crisis (hambre, peste, guerra, revuelta) sin que la polis se rompa, hacer crecer la bonanza en paz y mejorar las relaciones con otras tierras. La prueba de los bots mide eso: en cuántas semillas la polis aguanta las crisis, cuánta bonanza logra en paz, y que no haya una sola forma de lograrlo (ninguna acción > 40 %). Los viajes en barco a otras ciudades: solo se dejan previstos, no se diseñan aún.
+- **Encargo B ampliado**: rehace la **portada entera** con la visión nueva: «Crea tu ciudad» (griega o romana), «Vive la historia», «Batallas», «Politeia» y «Con amigos (próximamente)»; más los menús de escaramuzas, de campaña y de la ciudad, minimalistas, con el arte de los concursos rescatado. Primero plan y maquetas.
+
 Reglas comunes: Opus; una sola pasada de jueces y solo al construir; capturas en `gobierno/capturas-tarea/<ID>-*.jpg`; parte con gasto (`node gobierno/gasto.mjs`); commit y push a la rama propia; sin PR; avisar al vigía con `send_message`.
