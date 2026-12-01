@@ -45,14 +45,14 @@
   "fecha": "2026-11-30T17:08:12.224Z"
  },
  "fichas": {
-  "huella": "c50c6332fbc4d77c",
+  "huella": "2ceded0ecfd87d63",
   "ok": true,
-  "fecha": "2026-11-30T18:14:57.766Z"
+  "fecha": "2026-12-01T01:13:18.701Z"
  },
  "mapa": {
-  "huella": "81867e27141e8a53",
+  "huella": "b6804000d200a795",
   "ok": true,
-  "fecha": "2026-11-30T18:14:58.438Z"
+  "fecha": "2026-12-01T01:13:19.687Z"
  },
  "saber": {
   "huella": "0b5d25f5d4c8c30d",
@@ -275,9 +275,9 @@
   "fecha": "2026-11-25T21:40:14.537Z"
  },
  "area:gobierno/arte.mjs": {
-  "huella": "c50c6332fbc4d77c",
+  "huella": "2ceded0ecfd87d63",
   "ok": true,
-  "fecha": "2026-11-30T18:14:53.407Z"
+  "fecha": "2026-12-01T01:13:14.119Z"
  },
  "area:gobierno/fichas.mjs": {
   "huella": "d26f42cb6f5454b6",
@@ -375,9 +375,9 @@
   "fecha": "2026-11-25T14:30:58.640Z"
  },
  "aspecto": {
-  "huella": "f97d49012aad82df",
+  "huella": "d90ef6e3218214df",
   "ok": true,
-  "fecha": "2026-11-30T18:14:58.487Z"
+  "fecha": "2026-12-01T01:13:19.733Z"
  },
  "liga-mitad": {
   "huella": "78d7368d934d2cc4",
@@ -385,9 +385,9 @@
   "fecha": "2026-11-25T16:04:15.444Z"
  },
  "porcentajes": {
-  "huella": "47d8d49a458c822f",
+  "huella": "13e4125b3501d1a5",
   "ok": true,
-  "fecha": "2026-11-30T18:14:57.714Z"
+  "fecha": "2026-12-01T01:13:18.648Z"
  },
  "area:test/comarca.test.mjs": {
   "huella": "a5a0180c1971455a",
@@ -753,13 +753,13 @@
   "fecha": "2026-11-30T15:01:14.305Z"
  },
  "area:test/politeia-ui.test.mjs": {
-  "huella": "10ed021153396ea7",
+  "huella": "8acb82942358e6e2",
   "ok": true,
-  "fecha": "2026-11-30T18:14:52.771Z"
+  "fecha": "2026-12-01T01:13:13.822Z"
  },
  "politeia-ui": {
-  "huella": "10ed021153396ea7",
+  "huella": "8acb82942358e6e2",
   "ok": true,
-  "fecha": "2026-11-30T18:16:32.954Z"
+  "fecha": "2026-12-01T01:14:59.070Z"
  }
 }
