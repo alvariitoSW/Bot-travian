@@ -65,7 +65,8 @@ Ya tenemos el mismo modelo (12 datos por tropa, CG9). No hay que rehacer nada: h
 1. **Juez de duelos** (`test/duelos-referencia.mjs`): los duelos de §4 con el resultado de Rome II como respuesta correcta.
 2. **Munición por arma** (`js/tropas.js`, `js/tiro.js`): jabalina 7 y fuerte; honda 25; arco 15. Arregla vélites contra hastati.
 3. **Caballería** (`js/simulador.js`, `js/carga.js`): la carga se apaga en 20 s; de frente contra formados, pierde; alcanza a los honderos.
-4. **Aguante** (decide el usuario): huir con el 50–60 % de bajas en vez del 30–40 %. Melés más largas y más tiempo para maniobrar.
+4. **Aguante por tropa** (decidido por el usuario el 1/12; lectura: hombres que quedan): la élite huye cuando queda el 15–20 %, la tropa
+   media el 20–30 % y los mercenarios (aún no existen) el 35–40 %. Hoy huyen quedando el 60–70 %. Melés más largas.
 5. **Después**: escudo que no cubre la derecha ni la espalda; cansancio en cuatro escalones; velocidades y masa cuando haya cifras.
 
 ## 7. Coste, riesgo y versión mínima
