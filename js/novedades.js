@@ -4,6 +4,13 @@
 (function (root) {
   'use strict';
   const NOVEDADES = [
+    { v: 180, fecha: '28/11/2026', cosas: [
+      'Con una polis, la barra trae «Politeia» en lugar del Senado, y el mercado cambia los contratos del Senado por «Emporio y aduanas».',
+      'En el santuario consultas al oráculo de Delfos o le haces un regalo; en el puerto acoges a un huésped o concertas una boda.',
+      'Politeia se pinta como la cerámica griega: frisos de figuras negras, grecas e iconos en vez de botones de texto.',
+      'En el tribunal ves dibujados a tus cinco jueces y si te miran bien o mal; tu huésped puede hablar por ti.',
+      'Cada año queda pintado en un ánfora, una banda por estación: toca una escena y te dice qué pasó.',
+      'Lo que apruebas se dibuja en la ciudad: tócalo y te cuenta qué es.'] },
     { v: 179, fecha: '28/11/2026', cosas: [
       'Con una polis, la ficha del ágora trae «La política de la polis»: la Atenas de Solón pintada de pie, con sus siete lugares.',
       'Tocas un lugar, sube un pergamino con lo que puedes hacer, y «Pasar» siempre a mano hasta el final del año.'] },

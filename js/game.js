@@ -3611,6 +3611,7 @@
     return { ok: r.ok, motivo: r.motivo, viaje: r.viaje };
   };
   G.contratoProponer = function (id, op) {
+    if (G.polis()) return { ok: false, aprobado: false, motivo: 'En una polis no hay Senado: los contratos del Senado son de Roma' };   // PL4d (usuario «2A»)
     const M = merc(), s = G.state; if (!M || !s) return { ok: false, aprobado: false, motivo: 'El mercado nuevo no está disponible' };
     const r = M.contratoProponer(s, id, op, G.mercadoAyuda());
     if (r.ok) { G.log(r.aprobado ? '📜 El Senado aprueba: ' + M.CONTRATOS[id].n + '.' : '📜 El Senado rechaza: ' + M.CONTRATOS[id].n + '.', r.aprobado ? 'good' : 'bad'); emit('dirty'); }
@@ -3621,6 +3622,7 @@
   G.rivalesVer = () => { const M = merc(), s = G.state; return M && s && M.rivalesVer ? M.rivalesVer(s, G.mercadoAyuda()) : []; };
   G.aduanasVer = () => { const M = merc(), s = G.state; return M && s && M.aduanasVer ? M.aduanasVer(s, G.mercadoAyuda()) : []; };
   G.publicanoPujar = function (id) {
+    if (G.polis()) return { ok: false, motivo: 'En una polis no hay censores romanos que saquen contratos' };   // PL4d: los publicanos son de Roma
     const M = merc(), s = G.state; if (!M || !s || !M.publicanoAceptar) return { ok: false, motivo: 'El mercado nuevo no está disponible' };
     const r = M.publicanoAceptar(s, id, G.mercadoAyuda()); if (r.ok) { aplicaDelta(s, r.delta); G.log('📜 Aceptas un contrato de los censores: dejas la fianza.', 'good'); emit('dirty'); } return r;
   };
