@@ -22,6 +22,16 @@ Tú eres el **director**. Una sesión, una tarea. No se empieza otra aunque sobr
    copia `gobierno/plantillas/especificacion.md` a `gobierno/specs/<ID>.md`. Pon el punto 5 en «Qué verá el jugador», las
    decisiones del usuario **literales** (D1…; también las dichas en el chat) y criterios comprobables (CA1…, cada uno con
    «Se comprueba:»). Las dudas (máx. 3) se preguntan ahora, en (A)/(B), no al final.
+7. **Más hondo, no más grande** (usuario, 01/12/2026). Antes de repartir, responde por escrito (en la spec o, si no hay,
+   en el chat), una línea cada una:
+   1. Qué haría aquí un **profesional de primera** de este oficio que no se ha pedido.
+   2. El **material más en bruto** del que partiría (nuestros archivos, medidas, capturas a 390 px, fuentes primarias), en
+      vez de lo ya digerido (resúmenes, partes, publicidad, la opinión de otra sesión).
+   3. Los **métodos y herramientas** concretos que usaría.
+   4. Qué, **aparte de ti o del usuario**, demostraría que está bien: un juez, una medida con cifra, el examen de otra
+      sesión o una prueba a ciegas.
+   Después **reescribe el encargo** en una o dos frases que pidan exactamente eso. Ese encargo reescrito es el que reciben
+   los agentes, y la respuesta 4 se convierte en criterios CA. Si profundizar agranda la tarea, se recorta: más hondo, no más grande.
 
 ## 2. Presupuesto antes de gastar (obligatorio)
 Unidad: **M** = millones de tokens equivalentes, lo que imprime `node gobierno/gasto.mjs`. Referencia medida: montar
@@ -51,8 +61,8 @@ falla dos veces; entonces se para y se pregunta antes de subir de modelo. Haiku 
 - La descripción de cada agente empieza por la clave entre corchetes (`[B8] Constructor`): así `gasto.mjs` dice qué gastó cada uno.
 - Encargos de **una pieza** y con tope de pasos. Di qué apartado leer; un agente que relee todo lo vuelve a pagar.
 - **Sesión corta**: una tarea por sesión. Una conversación larga del director es el gasto más tonto (medido: 0,5 M en charla).
-- Al **constructor** se le da: la tarea literal, los archivos que puede tocar y los que no, y el criterio de hecho.
-- Al **verificador** no se le cuenta cómo se hizo: solo qué debe verse. Mira las capturas a 390 px.
+- Al **constructor** se le da: la tarea literal, el encargo reescrito (§1.7), los archivos que puede tocar y los que no, y el criterio de hecho.
+- Al **verificador** no se le cuenta cómo se hizo: solo qué debe verse y la prueba externa (§1.7, respuesta 4). Mira las capturas a 390 px.
 - Al **revisor** se le da el diff (`git diff`), no las conclusiones del constructor.
 - Lo que digan se comprueba: un agente puede equivocarse con el mismo aplomo con el que acierta.
 - Si verificador o revisor encuentran fallos, vuelve al constructor **una vez**. Si sigue mal, para y apúntalo.
