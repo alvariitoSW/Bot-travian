@@ -1,0 +1,53 @@
+{
+ "medidas": [
+  {
+   "o": "v",
+   "k": "sin",
+   "ntextos": 14,
+   "nclic": 8,
+   "letra": [],
+   "toque": []
+  },
+  {
+   "o": "v",
+   "k": "polis",
+   "ntextos": 17,
+   "nclic": 9,
+   "letra": [],
+   "toque": []
+  },
+  {
+   "o": "v",
+   "k": "roma",
+   "ntextos": 17,
+   "nclic": 9,
+   "letra": [],
+   "toque": []
+  },
+  {
+   "o": "h",
+   "k": "sin",
+   "ntextos": 14,
+   "nclic": 8,
+   "letra": [],
+   "toque": []
+  },
+  {
+   "o": "h",
+   "k": "polis",
+   "ntextos": 17,
+   "nclic": 9,
+   "letra": [],
+   "toque": []
+  },
+  {
+   "o": "h",
+   "k": "roma",
+   "ntextos": 17,
+   "nclic": 9,
+   "letra": [],
+   "toque": []
+  }
+ ],
+ "fallos": []
+}

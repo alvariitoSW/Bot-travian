@@ -1,0 +1,1806 @@
+[
+ {
+  "pantalla": "portada",
+  "orient": "v",
+  "ntextos": 14,
+  "nclic": 4,
+  "letra": [
+   {
+    "px": 11.5,
+    "el": "div.sub",
+    "t": "El ascenso de Roma · 280–146 a.C."
+   },
+   {
+    "px": 12.5,
+    "el": "small",
+    "t": "Una batalla suelta, sin campaña"
+   },
+   {
+    "px": 12.5,
+    "el": "small",
+    "t": "Sonido, fluidez y copias de la partida"
+   },
+   {
+    "px": 13.5,
+    "el": "p",
+    "t": "Hacia la 1.0:"
+   },
+   {
+    "px": 13.5,
+    "el": "b",
+    "t": "100 % hecho"
+   },
+   {
+    "px": 12.5,
+    "el": "button.mver",
+    "t": "Versión v181 · Novedades"
+   },
+   {
+    "px": 11,
+    "el": "div.mcred",
+    "t": "Láminas del menú y miniaturas de edifici"
+   }
+  ],
+  "toque": []
+ },
+ {
+  "pantalla": "partida-nueva",
+  "orient": "v",
+  "ntextos": 37,
+  "nclic": 9,
+  "letra": [
+   {
+    "px": 11.5,
+    "el": "div.sub",
+    "t": "Grecia · elige tu polis"
+   },
+   {
+    "px": 13,
+    "el": "small",
+    "t": "Plata del Laurion y la flota del Pireo"
+   },
+   {
+    "px": 12.5,
+    "el": "span.pn-lujo",
+    "t": "Plata"
+   },
+   {
+    "px": 13,
+    "el": "small",
+    "t": "Soldados desde niños; moneda de hierro"
+   },
+   {
+    "px": 12.5,
+    "el": "span.pn-lujo",
+    "t": "Púrpura"
+   },
+   {
+    "px": 13,
+    "el": "small",
+    "t": "Ciudad de dos mares y del díolkos"
+   },
+   {
+    "px": 12.5,
+    "el": "span.pn-lujo",
+    "t": "Cerámica fina"
+   },
+   {
+    "px": 13,
+    "el": "small",
+    "t": "El Hereo y la llanura de caballos"
+   },
+   {
+    "px": 12.5,
+    "el": "span.pn-lujo",
+    "t": "Caballos"
+   },
+   {
+    "px": 13,
+    "el": "small",
+    "t": "Llanura de Beocia y caballería"
+   },
+   {
+    "px": 12.5,
+    "el": "span.pn-lujo",
+    "t": "Manjares del lago"
+   },
+   {
+    "px": 13,
+    "el": "small",
+    "t": "Madre de colonias y viajes por mar"
+   },
+   {
+    "px": 12.5,
+    "el": "span.pn-lujo",
+    "t": "Sal"
+   },
+   {
+    "px": 13,
+    "el": "small",
+    "t": "Calles en damero y lana fina"
+   },
+   {
+    "px": 12.5,
+    "el": "span.pn-lujo",
+    "t": "Lana fina"
+   },
+   {
+    "px": 13,
+    "el": "small",
+    "t": "Bronce y hierro de Eubea"
+   },
+   {
+    "px": 12.5,
+    "el": "span.pn-lujo",
+    "t": "Bronce"
+   }
+  ],
+  "toque": []
+ },
+ {
+  "pantalla": "ficha-polis",
+  "orient": "v",
+  "ntextos": 28,
+  "nclic": 1,
+  "letra": [
+   {
+    "px": 11.5,
+    "el": "div.sub",
+    "t": "Grecia · elige tu polis"
+   },
+   {
+    "px": 11,
+    "el": "figcaption",
+    "t": "El Pireo · Render de 0 A.D. · CC BY-SA 3"
+   },
+   {
+    "px": 11,
+    "el": "figcaption",
+    "t": "Peltastas tracios"
+   },
+   {
+    "px": 12,
+    "el": "dt",
+    "t": "Rasgo"
+   },
+   {
+    "px": 10.5,
+    "el": "span.pn-lic",
+    "t": "licencia de juego"
+   },
+   {
+    "px": 12,
+    "el": "dt",
+    "t": "Edificio propio"
+   },
+   {
+    "px": 10.5,
+    "el": "span.pn-lic",
+    "t": "licencia de juego"
+   },
+   {
+    "px": 12,
+    "el": "dt",
+    "t": "Tropa propia"
+   },
+   {
+    "px": 10.5,
+    "el": "span.pn-lic",
+    "t": "licencia de juego"
+   },
+   {
+    "px": 12,
+    "el": "dt",
+    "t": "Lujo"
+   },
+   {
+    "px": 10.5,
+    "el": "span.pn-lic",
+    "t": "licencia de juego"
+   },
+   {
+    "px": 12,
+    "el": "dt",
+    "t": "Historia"
+   },
+   {
+    "px": 13.5,
+    "el": "p.pn-aviso",
+    "t": "Tu comarca en Grecia llega en la próxima"
+   }
+  ],
+  "toque": []
+ },
+ {
+  "pantalla": "campana",
+  "orient": "v",
+  "ntextos": 24,
+  "nclic": 8,
+  "letra": [
+   {
+    "px": 11.5,
+    "el": "div.sub",
+    "t": "El ascenso de Roma · 280–146 a.C."
+   },
+   {
+    "px": 11,
+    "el": "span.pn-pausa",
+    "t": "En pausa"
+   },
+   {
+    "px": 13,
+    "el": "label.mlab",
+    "t": "Tu general"
+   },
+   {
+    "px": 13,
+    "el": "p.mlab",
+    "t": "Dificultad de la ciudad"
+   },
+   {
+    "px": 12,
+    "el": "small",
+    "t": "Casi sin incendios ni hambre"
+   },
+   {
+    "px": 12,
+    "el": "small",
+    "t": "Como se pensó el juego"
+   },
+   {
+    "px": 12,
+    "el": "small",
+    "t": "Más incendios, crecidas y hambre"
+   },
+   {
+    "px": 13.5,
+    "el": "small",
+    "t": "Te avisa de lo que falta"
+   },
+   {
+    "px": 12.5,
+    "el": "small",
+    "t": "Una batalla suelta, sin campaña"
+   },
+   {
+    "px": 12.5,
+    "el": "small",
+    "t": "Sonido, fluidez y copias de la partida"
+   },
+   {
+    "px": 13.5,
+    "el": "p",
+    "t": "Hacia la 1.0:"
+   },
+   {
+    "px": 13.5,
+    "el": "b",
+    "t": "100 % hecho"
+   }
+  ],
+  "toque": []
+ },
+ {
+  "pantalla": "ciudad-aviso",
+  "orient": "v",
+  "ntextos": 4,
+  "nclic": 1,
+  "letra": [
+   {
+    "px": 13,
+    "el": "div.yr",
+    "t": "280 A.C."
+   }
+  ],
+  "toque": []
+ },
+ {
+  "pantalla": "ciudad",
+  "orient": "v",
+  "ntextos": 14,
+  "nclic": 12,
+  "letra": [
+   {
+    "px": 13,
+    "el": "span",
+    "t": "Foro"
+   },
+   {
+    "px": 12,
+    "el": "b",
+    "t": "600"
+   },
+   {
+    "px": 12,
+    "el": "b",
+    "t": "600"
+   },
+   {
+    "px": 12,
+    "el": "b",
+    "t": "1,2k"
+   },
+   {
+    "px": 10.5,
+    "el": "span#date",
+    "t": "Invierno · 280 a.C."
+   },
+   {
+    "px": 12,
+    "el": "button#l-ok",
+    "t": "Entendido"
+   },
+   {
+    "px": 10,
+    "el": "b",
+    "t": "Construir"
+   },
+   {
+    "px": 9.5,
+    "el": "b",
+    "t": "Calles"
+   },
+   {
+    "px": 10,
+    "el": "span",
+    "t": "Ciudad"
+   },
+   {
+    "px": 10,
+    "el": "span",
+    "t": "Senado"
+   },
+   {
+    "px": 10,
+    "el": "span",
+    "t": "Saber"
+   },
+   {
+    "px": 10,
+    "el": "span",
+    "t": "Tropas"
+   },
+   {
+    "px": 10,
+    "el": "span",
+    "t": "Mapa"
+   },
+   {
+    "px": 10,
+    "el": "span",
+    "t": "Imperio"
+   }
+  ],
+  "toque": [
+   {
+    "w": 71,
+    "h": 30,
+    "el": "button.mal",
+    "t": "Foro"
+   }
+  ]
+ },
+ {
+  "pantalla": "barra-ciudad",
+  "orient": "v",
+  "ntextos": 14,
+  "nclic": 12,
+  "letra": [
+   {
+    "px": 13,
+    "el": "span",
+    "t": "Foro"
+   },
+   {
+    "px": 12,
+    "el": "b",
+    "t": "600"
+   },
+   {
+    "px": 12,
+    "el": "b",
+    "t": "600"
+   },
+   {
+    "px": 12,
+    "el": "b",
+    "t": "1,2k"
+   },
+   {
+    "px": 10.5,
+    "el": "span#date",
+    "t": "Invierno · 280 a.C."
+   },
+   {
+    "px": 12,
+    "el": "button#l-ok",
+    "t": "Entendido"
+   },
+   {
+    "px": 10,
+    "el": "b",
+    "t": "Construir"
+   },
+   {
+    "px": 9.5,
+    "el": "b",
+    "t": "Calles"
+   },
+   {
+    "px": 10,
+    "el": "span",
+    "t": "Ciudad"
+   },
+   {
+    "px": 10,
+    "el": "span",
+    "t": "Senado"
+   },
+   {
+    "px": 10,
+    "el": "span",
+    "t": "Saber"
+   },
+   {
+    "px": 10,
+    "el": "span",
+    "t": "Tropas"
+   },
+   {
+    "px": 10,
+    "el": "span",
+    "t": "Mapa"
+   },
+   {
+    "px": 10,
+    "el": "span",
+    "t": "Imperio"
+   }
+  ],
+  "toque": [
+   {
+    "w": 71,
+    "h": 30,
+    "el": "button.mal",
+    "t": "Foro"
+   }
+  ]
+ },
+ {
+  "pantalla": "barra-senado",
+  "orient": "v",
+  "ntextos": 47,
+  "nclic": 18,
+  "letra": [
+   {
+    "px": 12,
+    "el": "b",
+    "t": "600"
+   },
+   {
+    "px": 12,
+    "el": "b",
+    "t": "600"
+   },
+   {
+    "px": 12,
+    "el": "b",
+    "t": "1,2k"
+   },
+   {
+    "px": 10.5,
+    "el": "span#date",
+    "t": "Invierno · 280 a.C."
+   },
+   {
+    "px": 10,
+    "el": "button.on",
+    "t": "Hoy se vota"
+   },
+   {
+    "px": 10,
+    "el": "button",
+    "t": "Bandos"
+   },
+   {
+    "px": 10,
+    "el": "button",
+    "t": "Tu carrera"
+   },
+   {
+    "px": 10,
+    "el": "button",
+    "t": "Fiestas"
+   },
+   {
+    "px": 10,
+    "el": "button",
+    "t": "Plan"
+   },
+   {
+    "px": 10,
+    "el": "button",
+    "t": "Ministros"
+   },
+   {
+    "px": 13,
+    "el": "span",
+    "t": "Senado"
+   },
+   {
+    "px": 13,
+    "el": "span",
+    "t": "Pueblo"
+   },
+   {
+    "px": 11,
+    "el": "small",
+    "t": "Propone el Senado"
+   },
+   {
+    "px": 13,
+    "el": "button.btn",
+    "t": "Cambiar ley"
+   },
+   {
+    "px": 13.5,
+    "el": "p",
+    "t": "Pirro ha vencido en Heraclea. El Senado "
+   },
+   {
+    "px": 12,
+    "el": "div.sn2-fu",
+    "t": "Plutarco, Pirro 17; Eutropio 2.11 · hist"
+   },
+   {
+    "px": 13,
+    "el": "div.sn2-cuenta",
+    "t": "·"
+   },
+   {
+    "px": 13,
+    "el": "em",
+    "t": "· hacen falta 16"
+   },
+   {
+    "px": 12.5,
+    "el": "span",
+    "t": "Fabios · terratenientes · 14 esc."
+   },
+   {
+    "px": 12,
+    "el": "s.dud",
+    "t": "Dudoso"
+   },
+   {
+    "px": 13,
+    "el": "span.sn2-tx",
+    "t": "Te dan"
+   },
+   {
+    "px": 13,
+    "el": "b",
+    "t": "3 votos"
+   },
+   {
+    "px": 12.5,
+    "el": "span",
+    "t": "Emilios · mercaderes · 9 esc."
+   },
+   {
+    "px": 12,
+    "el": "s.dud",
+    "t": "Dudoso"
+   },
+   {
+    "px": 13,
+    "el": "span.sn2-tx",
+    "t": "Te dan"
+   },
+   {
+    "px": 13,
+    "el": "b",
+    "t": "1 voto"
+   },
+   {
+    "px": 12.5,
+    "el": "span",
+    "t": "Escipiones · militares · 4 esc."
+   },
+   {
+    "px": 12,
+    "el": "s.fav",
+    "t": "Ya votan sí"
+   },
+   {
+    "px": 11,
+    "el": "b",
+    "t": "Tribuno de la plebe"
+   },
+   {
+    "px": 13,
+    "el": "div.sn2-tri",
+    "t": "No veta: esta ley no daña a la plebe."
+   },
+   {
+    "px": 13,
+    "el": "span",
+    "t": "Saldría que no: 13 de 16"
+   },
+   {
+    "px": 10,
+    "el": "span",
+    "t": "Ciudad"
+   },
+   {
+    "px": 10,
+    "el": "span",
+    "t": "Senado"
+   },
+   {
+    "px": 10,
+    "el": "span",
+    "t": "Saber"
+   },
+   {
+    "px": 10,
+    "el": "span",
+    "t": "Tropas"
+   },
+   {
+    "px": 10,
+    "el": "span",
+    "t": "Mapa"
+   },
+   {
+    "px": 10,
+    "el": "span",
+    "t": "Imperio"
+   }
+  ],
+  "toque": [
+   {
+    "w": 42,
+    "h": 48,
+    "el": "button",
+    "t": "Fiestas"
+   },
+   {
+    "w": 28,
+    "h": 48,
+    "el": "button",
+    "t": "Plan"
+   },
+   {
+    "w": 113,
+    "h": 32,
+    "el": "button.btn",
+    "t": "Cambiar ley"
+   }
+  ]
+ },
+ {
+  "pantalla": "barra-saber",
+  "orient": "v",
+  "ntextos": 34,
+  "nclic": 8,
+  "letra": [
+   {
+    "px": 12,
+    "el": "b",
+    "t": "600"
+   },
+   {
+    "px": 12,
+    "el": "b",
+    "t": "600"
+   },
+   {
+    "px": 12,
+    "el": "b",
+    "t": "1,2k"
+   },
+   {
+    "px": 10.5,
+    "el": "span#date",
+    "t": "Invierno · 280 a.C."
+   },
+   {
+    "px": 11,
+    "el": "figcaption",
+    "t": "Render de 0 A.D. · CC BY-SA 3.0"
+   },
+   {
+    "px": 13,
+    "el": "span.sv-r",
+    "t": "Campo"
+   },
+   {
+    "px": 13,
+    "el": "span.sv-r",
+    "t": "Oficios"
+   },
+   {
+    "px": 13,
+    "el": "span.sv-r",
+    "t": "Guerra"
+   },
+   {
+    "px": 13,
+    "el": "span.sv-r",
+    "t": "Mar"
+   },
+   {
+    "px": 13,
+    "el": "span.sv-ch",
+    "t": "2 saberes"
+   },
+   {
+    "px": 13,
+    "el": "span.sv-ch",
+    "t": "Foro 1"
+   },
+   {
+    "px": 13,
+    "el": "span.sv-ch",
+    "t": "2 ciudades"
+   },
+   {
+    "px": 13,
+    "el": "span.sv-ch",
+    "t": "100"
+   },
+   {
+    "px": 13,
+    "el": "span.sv-ch",
+    "t": "300"
+   },
+   {
+    "px": 13,
+    "el": "span.sv-ch",
+    "t": "60"
+   },
+   {
+    "px": 10,
+    "el": "span",
+    "t": "Ciudad"
+   },
+   {
+    "px": 10,
+    "el": "span",
+    "t": "Senado"
+   },
+   {
+    "px": 10,
+    "el": "span",
+    "t": "Saber"
+   },
+   {
+    "px": 10,
+    "el": "span",
+    "t": "Tropas"
+   },
+   {
+    "px": 10,
+    "el": "span",
+    "t": "Mapa"
+   },
+   {
+    "px": 10,
+    "el": "span",
+    "t": "Imperio"
+   }
+  ],
+  "toque": []
+ },
+ {
+  "pantalla": "barra-tropas",
+  "orient": "v",
+  "ntextos": 52,
+  "nclic": 12,
+  "letra": [
+   {
+    "px": 12,
+    "el": "b",
+    "t": "600"
+   },
+   {
+    "px": 12,
+    "el": "b",
+    "t": "600"
+   },
+   {
+    "px": 12,
+    "el": "b",
+    "t": "1,2k"
+   },
+   {
+    "px": 10.5,
+    "el": "span#date",
+    "t": "Invierno · 280 a.C."
+   },
+   {
+    "px": 11,
+    "el": "figcaption",
+    "t": "Render de 0 A.D. · CC BY-SA 3.0"
+   },
+   {
+    "px": 12,
+    "el": "div.sec",
+    "t": "Guarnición de Roma · 170 hombres"
+   },
+   {
+    "px": 11,
+    "el": "em",
+    "t": "110"
+   },
+   {
+    "px": 10.5,
+    "el": "b",
+    "t": "Hastati"
+   },
+   {
+    "px": 11,
+    "el": "em",
+    "t": "60"
+   },
+   {
+    "px": 10.5,
+    "el": "b",
+    "t": "Vélites"
+   },
+   {
+    "px": 11.5,
+    "el": "span.stat",
+    "t": "Población"
+   },
+   {
+    "px": 11.5,
+    "el": "b",
+    "t": "300"
+   },
+   {
+    "px": 11.5,
+    "el": "span.stat",
+    "t": "Reclutas disponibles"
+   },
+   {
+    "px": 11.5,
+    "el": "b",
+    "t": "250"
+   },
+   {
+    "px": 11.5,
+    "el": "span.stat",
+    "t": "⛏️ Mano de obra:"
+   },
+   {
+    "px": 11.5,
+    "el": "b",
+    "t": "152"
+   },
+   {
+    "px": 11.5,
+    "el": "span.stat",
+    "t": "🧂 Bien de la ciudad:"
+   },
+   {
+    "px": 11.5,
+    "el": "b",
+    "t": "Sal"
+   },
+   {
+    "px": 12,
+    "el": "div.bn",
+    "t": "· nivel 1 de 4"
+   },
+   {
+    "px": 12,
+    "el": "div.bf",
+    "t": "Para ser Villa falta esperar unas estaci"
+   },
+   {
+    "px": 12,
+    "el": "span.bniv",
+    "t": "I"
+   },
+   {
+    "px": 12,
+    "el": "span.bnom",
+    "t": "Foro"
+   },
+   {
+    "px": 12,
+    "el": "span.bfalta",
+    "t": "lo tiene todo"
+   },
+   {
+    "px": 11,
+    "el": "button.chip",
+    "t": "Techar barrio ·"
+   },
+   {
+    "px": 13,
+    "el": "button.chip",
+    "t": "Ver clases"
+   },
+   {
+    "px": 12,
+    "el": "span.cn",
+    "t": "Ciudadanos"
+   },
+   {
+    "px": 12,
+    "el": "b.cv",
+    "t": "0"
+   },
+   {
+    "px": 12,
+    "el": "span.ca",
+    "t": "😐 58"
+   },
+   {
+    "px": 12,
+    "el": "span.cn",
+    "t": "Plebeyos"
+   },
+   {
+    "px": 12,
+    "el": "b.cv",
+    "t": "300"
+   },
+   {
+    "px": 12,
+    "el": "span.ca",
+    "t": "😊 63"
+   },
+   {
+    "px": 12,
+    "el": "span.cn",
+    "t": "Esclavos"
+   },
+   {
+    "px": 12,
+    "el": "b.cv",
+    "t": "0"
+   },
+   {
+    "px": 12,
+    "el": "span.ca",
+    "t": "😐 53"
+   },
+   {
+    "px": 12,
+    "el": "div.bf",
+    "t": "Las clases están conformes."
+   },
+   {
+    "px": 13,
+    "el": "button.btn",
+    "t": "Dar ciudadanía (60 🪙)"
+   },
+   {
+    "px": 10.5,
+    "el": "small",
+    "t": "Pide barrio Villa"
+   },
+   {
+    "px": 11.5,
+    "el": "span.stat",
+    "t": "😊 Felicidad"
+   },
+   {
+    "px": 11.5,
+    "el": "b",
+    "t": "60"
+   },
+   {
+    "px": 11,
+    "el": "button.chip",
+    "t": "Impuestos bajos"
+   },
+   {
+    "px": 11,
+    "el": "button.chip",
+    "t": "Impuestos normales"
+   },
+   {
+    "px": 11,
+    "el": "button.chip",
+    "t": "Impuestos altos"
+   },
+   {
+    "px": 12.5,
+    "el": "div.empty",
+    "t": "Por estación · 🌾 Consumo de todas tus t"
+   },
+   {
+    "px": 10,
+    "el": "span",
+    "t": "Ciudad"
+   },
+   {
+    "px": 10,
+    "el": "span",
+    "t": "Senado"
+   },
+   {
+    "px": 10,
+    "el": "span",
+    "t": "Saber"
+   },
+   {
+    "px": 10,
+    "el": "span",
+    "t": "Tropas"
+   },
+   {
+    "px": 10,
+    "el": "span",
+    "t": "Mapa"
+   },
+   {
+    "px": 10,
+    "el": "span",
+    "t": "Imperio"
+   }
+  ],
+  "toque": [
+   {
+    "w": 125,
+    "h": 22,
+    "el": "button.chip",
+    "t": "Techar barrio · 90"
+   },
+   {
+    "w": 94,
+    "h": 34,
+    "el": "button.chip",
+    "t": "Ver clases"
+   },
+   {
+    "w": 107,
+    "h": 27,
+    "el": "button.chip",
+    "t": "Impuestos bajos"
+   },
+   {
+    "w": 111,
+    "h": 27,
+    "el": "button.chip",
+    "t": "Impuestos normales"
+   },
+   {
+    "w": 107,
+    "h": 27,
+    "el": "button.chip",
+    "t": "Impuestos altos"
+   }
+  ]
+ },
+ {
+  "pantalla": "barra-mapa",
+  "orient": "v",
+  "ntextos": 44,
+  "nclic": 23,
+  "letra": [
+   {
+    "px": 12.5,
+    "el": "span",
+    "t": "Roma"
+   },
+   {
+    "px": 10.5,
+    "el": "em",
+    "t": "🦅 170"
+   },
+   {
+    "px": 12,
+    "el": "b.marca",
+    "t": "⚔"
+   },
+   {
+    "px": 12.5,
+    "el": "span",
+    "t": "Volsinii"
+   },
+   {
+    "px": 10.5,
+    "el": "em",
+    "t": "130"
+   },
+   {
+    "px": 12.5,
+    "el": "span",
+    "t": "Mediolanum"
+   },
+   {
+    "px": 10.5,
+    "el": "em",
+    "t": "300"
+   },
+   {
+    "px": 12,
+    "el": "b.marca",
+    "t": "⚔"
+   },
+   {
+    "px": 12.5,
+    "el": "span",
+    "t": "Panormus"
+   },
+   {
+    "px": 12,
+    "el": "b.marca",
+    "t": "⚔"
+   },
+   {
+    "px": 12.5,
+    "el": "span",
+    "t": "Lilybaeum"
+   },
+   {
+    "px": 10.5,
+    "el": "em",
+    "t": "1200"
+   },
+   {
+    "px": 12,
+    "el": "b.marca",
+    "t": "⚔"
+   },
+   {
+    "px": 12.5,
+    "el": "span",
+    "t": "Perusia"
+   },
+   {
+    "px": 10.5,
+    "el": "em",
+    "t": "120"
+   },
+   {
+    "px": 12,
+    "el": "b.marca",
+    "t": "⚔"
+   },
+   {
+    "px": 12.5,
+    "el": "span",
+    "t": "Clusium"
+   },
+   {
+    "px": 10.5,
+    "el": "em",
+    "t": "110"
+   },
+   {
+    "px": 12,
+    "el": "b.marca",
+    "t": "⚔"
+   },
+   {
+    "px": 12,
+    "el": "b.marca",
+    "t": "⚔"
+   },
+   {
+    "px": 12.5,
+    "el": "span",
+    "t": "Neapolis"
+   },
+   {
+    "px": 11,
+    "el": "span",
+    "t": "Cosa"
+   },
+   {
+    "px": 10.5,
+    "el": "em",
+    "t": "273 a.C."
+   },
+   {
+    "px": 11,
+    "el": "span",
+    "t": "Ariminum"
+   },
+   {
+    "px": 10.5,
+    "el": "em",
+    "t": "268 a.C."
+   },
+   {
+    "px": 11,
+    "el": "span",
+    "t": "Placentia"
+   },
+   {
+    "px": 10.5,
+    "el": "em",
+    "t": "218 a.C."
+   },
+   {
+    "px": 11,
+    "el": "span",
+    "t": "Cremona"
+   },
+   {
+    "px": 10.5,
+    "el": "em",
+    "t": "218 a.C."
+   },
+   {
+    "px": 11,
+    "el": "span",
+    "t": "Bononia"
+   },
+   {
+    "px": 10.5,
+    "el": "em",
+    "t": "189 a.C."
+   },
+   {
+    "px": 11,
+    "el": "span",
+    "t": "Aesernia"
+   },
+   {
+    "px": 10.5,
+    "el": "em",
+    "t": "263 a.C."
+   },
+   {
+    "px": 12,
+    "el": "b",
+    "t": "600"
+   },
+   {
+    "px": 12,
+    "el": "b",
+    "t": "600"
+   },
+   {
+    "px": 12,
+    "el": "b",
+    "t": "1,2k"
+   },
+   {
+    "px": 10.5,
+    "el": "span#date",
+    "t": "Invierno · 280 a.C."
+   },
+   {
+    "px": 10,
+    "el": "span",
+    "t": "Ciudad"
+   },
+   {
+    "px": 10,
+    "el": "span",
+    "t": "Senado"
+   },
+   {
+    "px": 10,
+    "el": "span",
+    "t": "Saber"
+   },
+   {
+    "px": 10,
+    "el": "span",
+    "t": "Tropas"
+   },
+   {
+    "px": 10,
+    "el": "span",
+    "t": "Mapa"
+   },
+   {
+    "px": 10,
+    "el": "span",
+    "t": "Imperio"
+   },
+   {
+    "px": 13,
+    "el": "span",
+    "t": "Marchas"
+   }
+  ],
+  "toque": [
+   {
+    "w": 111,
+    "h": 26,
+    "el": "button.mlabel",
+    "t": "Roma\n🦅 170"
+   },
+   {
+    "w": 132,
+    "h": 26,
+    "el": "button.mlabel",
+    "t": "⚔\nVolsinii\n130"
+   },
+   {
+    "w": 97,
+    "h": 26,
+    "el": "button.mlabel",
+    "t": "Capua\n60"
+   },
+   {
+    "w": 167,
+    "h": 26,
+    "el": "button.mlabel",
+    "t": "⚔\nMediolanum\n300"
+   },
+   {
+    "w": 146,
+    "h": 26,
+    "el": "button.mlabel",
+    "t": "⚔\nPanormus\n821"
+   },
+   {
+    "w": 153,
+    "h": 26,
+    "el": "button.mlabel",
+    "t": "⚔\nLilybaeum\n1200"
+   },
+   {
+    "w": 128,
+    "h": 26,
+    "el": "button.mlabel",
+    "t": "⚔\nPerusia\n120"
+   },
+   {
+    "w": 131,
+    "h": 26,
+    "el": "button.mlabel",
+    "t": "⚔\nClusium\n110"
+   },
+   {
+    "w": 139,
+    "h": 26,
+    "el": "button.mlabel",
+    "t": "⚔\nNeapolis\n140"
+   },
+   {
+    "w": 102,
+    "h": 21,
+    "el": "button.mlabel",
+    "t": "Cosa\n273 a.C."
+   },
+   {
+    "w": 128,
+    "h": 21,
+    "el": "button.mlabel",
+    "t": "Ariminum\n268 a.C."
+   },
+   {
+    "w": 123,
+    "h": 21,
+    "el": "button.mlabel",
+    "t": "Placentia\n218 a.C."
+   },
+   {
+    "w": 122,
+    "h": 21,
+    "el": "button.mlabel",
+    "t": "Cremona\n218 a.C."
+   },
+   {
+    "w": 117,
+    "h": 21,
+    "el": "button.mlabel",
+    "t": "Bononia\n189 a.C."
+   },
+   {
+    "w": 123,
+    "h": 21,
+    "el": "button.mlabel",
+    "t": "Aesernia\n263 a.C."
+   }
+  ]
+ },
+ {
+  "pantalla": "barra-imperio",
+  "orient": "v",
+  "ntextos": 51,
+  "nclic": 16,
+  "letra": [
+   {
+    "px": 12,
+    "el": "b",
+    "t": "600"
+   },
+   {
+    "px": 12,
+    "el": "b",
+    "t": "600"
+   },
+   {
+    "px": 12,
+    "el": "b",
+    "t": "1,2k"
+   },
+   {
+    "px": 10.5,
+    "el": "span#date",
+    "t": "Invierno · 280 a.C."
+   },
+   {
+    "px": 11,
+    "el": "figcaption",
+    "t": "Render de 0 A.D. · CC BY-SA 3.0"
+   },
+   {
+    "px": 13,
+    "el": "span",
+    "t": "Ganas con 3 de 4"
+   },
+   {
+    "px": 11,
+    "el": "div.cam-nom",
+    "t": "Armas"
+   },
+   {
+    "px": 12,
+    "el": "span.cam-marca",
+    "t": "0%"
+   },
+   {
+    "px": 11,
+    "el": "div.cam-nom",
+    "t": "Comercio"
+   },
+   {
+    "px": 12,
+    "el": "span.cam-marca",
+    "t": "0%"
+   },
+   {
+    "px": 11,
+    "el": "div.cam-nom",
+    "t": "Política"
+   },
+   {
+    "px": 12,
+    "el": "span.cam-marca",
+    "t": "33%"
+   },
+   {
+    "px": 11,
+    "el": "div.cam-nom",
+    "t": "Ciudad"
+   },
+   {
+    "px": 12,
+    "el": "span.cam-marca",
+    "t": "0%"
+   },
+   {
+    "px": 13,
+    "el": "span",
+    "t": "población"
+   },
+   {
+    "px": 13,
+    "el": "span",
+    "t": "ánimo medio"
+   },
+   {
+    "px": 13,
+    "el": "span",
+    "t": "en obras"
+   },
+   {
+    "px": 13,
+    "el": "span",
+    "t": "sin obra"
+   },
+   {
+    "px": 11,
+    "el": "small",
+    "t": "cuentas y tributo"
+   },
+   {
+    "px": 10,
+    "el": "span",
+    "t": "Ciudad"
+   },
+   {
+    "px": 10,
+    "el": "span",
+    "t": "Senado"
+   },
+   {
+    "px": 10,
+    "el": "span",
+    "t": "Saber"
+   },
+   {
+    "px": 10,
+    "el": "span",
+    "t": "Tropas"
+   },
+   {
+    "px": 10,
+    "el": "span",
+    "t": "Mapa"
+   },
+   {
+    "px": 10,
+    "el": "span",
+    "t": "Imperio"
+   }
+  ],
+  "toque": []
+ },
+ {
+  "pantalla": "portada",
+  "orient": "h",
+  "ntextos": 12,
+  "nclic": 4,
+  "letra": [
+   {
+    "px": 10.5,
+    "el": "div.sub",
+    "t": "El ascenso de Roma · 280–146 a.C."
+   },
+   {
+    "px": 12,
+    "el": "p.ro-rubrica",
+    "t": "Bienvenido"
+   },
+   {
+    "px": 13.5,
+    "el": "p.mmeta",
+    "t": "Aún no hay partida guardada."
+   },
+   {
+    "px": 12.5,
+    "el": "b",
+    "t": "Escaramuzas"
+   },
+   {
+    "px": 12.5,
+    "el": "b",
+    "t": "Opciones"
+   },
+   {
+    "px": 13.5,
+    "el": "p",
+    "t": "Hacia la 1.0:"
+   },
+   {
+    "px": 13.5,
+    "el": "b",
+    "t": "100 % hecho"
+   },
+   {
+    "px": 12.5,
+    "el": "button.mver",
+    "t": "Versión v181 · Novedades"
+   },
+   {
+    "px": 9.5,
+    "el": "div.mcred",
+    "t": "Láminas del menú y miniaturas de edifici"
+   }
+  ],
+  "toque": []
+ },
+ {
+  "pantalla": "partida-nueva",
+  "orient": "h",
+  "ntextos": 38,
+  "nclic": 10,
+  "letra": [
+   {
+    "px": 10.5,
+    "el": "div.sub",
+    "t": "Grecia · elige tu polis"
+   },
+   {
+    "px": 12,
+    "el": "p.ro-rubrica",
+    "t": "Partida nueva"
+   },
+   {
+    "px": 12,
+    "el": "small",
+    "t": "Plata del Laurion y la flota del Pireo"
+   },
+   {
+    "px": 12.5,
+    "el": "span.pn-lujo",
+    "t": "Plata"
+   },
+   {
+    "px": 12,
+    "el": "small",
+    "t": "Soldados desde niños; moneda de hierro"
+   },
+   {
+    "px": 12.5,
+    "el": "span.pn-lujo",
+    "t": "Púrpura"
+   },
+   {
+    "px": 12,
+    "el": "small",
+    "t": "Ciudad de dos mares y del díolkos"
+   },
+   {
+    "px": 12.5,
+    "el": "span.pn-lujo",
+    "t": "Cerámica fina"
+   },
+   {
+    "px": 12,
+    "el": "small",
+    "t": "El Hereo y la llanura de caballos"
+   },
+   {
+    "px": 12.5,
+    "el": "span.pn-lujo",
+    "t": "Caballos"
+   },
+   {
+    "px": 12,
+    "el": "small",
+    "t": "Llanura de Beocia y caballería"
+   },
+   {
+    "px": 12.5,
+    "el": "span.pn-lujo",
+    "t": "Manjares del lago"
+   },
+   {
+    "px": 12,
+    "el": "small",
+    "t": "Madre de colonias y viajes por mar"
+   },
+   {
+    "px": 12.5,
+    "el": "span.pn-lujo",
+    "t": "Sal"
+   },
+   {
+    "px": 12,
+    "el": "small",
+    "t": "Calles en damero y lana fina"
+   },
+   {
+    "px": 12.5,
+    "el": "span.pn-lujo",
+    "t": "Lana fina"
+   },
+   {
+    "px": 12,
+    "el": "small",
+    "t": "Bronce y hierro de Eubea"
+   },
+   {
+    "px": 12.5,
+    "el": "span.pn-lujo",
+    "t": "Bronce"
+   }
+  ],
+  "toque": []
+ },
+ {
+  "pantalla": "ficha-polis",
+  "orient": "h",
+  "ntextos": 21,
+  "nclic": 1,
+  "letra": [
+   {
+    "px": 10.5,
+    "el": "div.sub",
+    "t": "Grecia · elige tu polis"
+   },
+   {
+    "px": 12,
+    "el": "p.ro-rubrica",
+    "t": "Tu polis"
+   },
+   {
+    "px": 11,
+    "el": "figcaption",
+    "t": "El Pireo · Render de 0 A.D. · CC BY-SA 3"
+   },
+   {
+    "px": 11,
+    "el": "figcaption",
+    "t": "Peltastas tracios"
+   },
+   {
+    "px": 12,
+    "el": "dt",
+    "t": "Rasgo"
+   },
+   {
+    "px": 10.5,
+    "el": "span.pn-lic",
+    "t": "licencia de juego"
+   },
+   {
+    "px": 12,
+    "el": "dt",
+    "t": "Edificio propio"
+   },
+   {
+    "px": 10.5,
+    "el": "span.pn-lic",
+    "t": "licencia de juego"
+   },
+   {
+    "px": 12,
+    "el": "dt",
+    "t": "Tropa propia"
+   },
+   {
+    "px": 10.5,
+    "el": "span.pn-lic",
+    "t": "licencia de juego"
+   }
+  ],
+  "toque": []
+ },
+ {
+  "pantalla": "campana",
+  "orient": "h",
+  "ntextos": 18,
+  "nclic": 6,
+  "letra": [
+   {
+    "px": 10.5,
+    "el": "div.sub",
+    "t": "El ascenso de Roma · 280–146 a.C."
+   },
+   {
+    "px": 12,
+    "el": "p.ro-rubrica",
+    "t": "Nueva campaña"
+   },
+   {
+    "px": 11,
+    "el": "span.pn-pausa",
+    "t": "En pausa"
+   },
+   {
+    "px": 13.5,
+    "el": "p.mmeta",
+    "t": "De 280 a 146 a.C., por todo el Mediterrá"
+   },
+   {
+    "px": 13,
+    "el": "label.mlab",
+    "t": "Tu general"
+   },
+   {
+    "px": 13,
+    "el": "p.mlab",
+    "t": "Dificultad de la ciudad"
+   },
+   {
+    "px": 12,
+    "el": "small",
+    "t": "Casi sin incendios ni hambre"
+   },
+   {
+    "px": 12,
+    "el": "small",
+    "t": "Como se pensó el juego"
+   },
+   {
+    "px": 12,
+    "el": "small",
+    "t": "Más incendios, crecidas y hambre"
+   },
+   {
+    "px": 13.5,
+    "el": "small",
+    "t": "Te avisa de lo que falta"
+   }
+  ],
+  "toque": []
+ }
+]
