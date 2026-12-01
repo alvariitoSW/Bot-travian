@@ -94,8 +94,8 @@ const GRIEGO = Object.assign({}, PUEBLOS.griego, { piel: [[0.80, 0.63, 0.48], [0
 function tine(mat, color, clave) {
   const antes = mat.onBeforeCompile, u = { value: new THREE.Color(color) };
   mat.onBeforeCompile = (sh, r) => { antes(sh, r); sh.uniforms.uTinte = u;
-    sh.fragmentShader = 'uniform vec3 uTinte;\n' + sh.fragmentShader.replace('{ float alto = vObj.y;', '{ float lm = dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11)), sa = max(diffuseColor.r, max(diffuseColor.g, diffuseColor.b)) - min(diffuseColor.r, min(diffuseColor.g, diffuseColor.b)); float piel = smoothstep(0.14, 0.24, diffuseColor.r - diffuseColor.b) * step(diffuseColor.b, diffuseColor.g + 0.01); float kl = 0.8 * smoothstep(0.12, 0.35, lm) * (1.0 - smoothstep(0.16, 0.4, sa)) * (1.0 - piel) * (1.0 - smoothstep(1.4, 1.48, vObj.y)); diffuseColor.rgb = mix(diffuseColor.rgb, uTinte * (0.55 + 1.1 * lm), kl);\n float alto = vObj.y;'); };
-  const k0 = mat.customProgramCacheKey; mat.customProgramCacheKey = () => k0() + '-' + clave; return mat;
+    sh.fragmentShader = 'uniform vec3 uTinte;\n' + sh.fragmentShader.replace('{ float alto = vObj.y;', '{ float lm = dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11)), sa = max(diffuseColor.r, max(diffuseColor.g, diffuseColor.b)) - min(diffuseColor.r, min(diffuseColor.g, diffuseColor.b)); float piel = smoothstep(0.14, 0.24, diffuseColor.r - diffuseColor.b) * step(diffuseColor.b, diffuseColor.g + 0.01); float kl = 0.8 * smoothstep(0.12, 0.35, lm) * (1.0 - smoothstep(0.16, 0.4, sa)) * (1.0 - piel) * (1.0 - smoothstep(1.4, 1.48, vObj.y)); diffuseColor.rgb = mix(diffuseColor.rgb, uTinte * (0.55 + 1.1 * lm), kl);\n /* v6b · DESDE ARRIBA (uMasa = 0): manda el color del bando. Todo lo que no es piel (lino, coraza, cimera, yelmo) va a su color, por la máscara del modelo y no por el tono (con la luz de tarde el lino del soldado fino pasaba por piel y salía naranja); el bronce conserva algo de su brillo */\n { float zona = (1.0 - smoothstep(0.26, 0.29, abs(vRep.x))) * smoothstep(0.74, 0.80, vRep.y) * (1.0 - smoothstep(1.42, 1.47, vRep.y)) * step(vRep.w, 0.5); float arr = 1.0 - uMasa, l2 = dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11)); diffuseColor.rgb = mix(diffuseColor.rgb, uTinte * (0.50 + 1.25 * l2), arr * mix(0.86, 0.5, obBronce) * (1.0 - obPiel * (1.0 - zona))); }\n float alto = vObj.y;'); };
+  const k0 = mat.customProgramCacheKey; mat.customProgramCacheKey = () => k0() + '-' + clave + '-arr2'; return mat;
 }
 /* el aviso del rival que tienes delante (rojo: arma el golpe; verde: abierto). No es un contorno dibujado: es él mismo, pintado otra vez
    encima como LUZ (se suma): un filo de color donde su figura se vuelve canto y su lanza encendida. No cuenta en la medida de choques */
@@ -107,6 +107,7 @@ function silueta(mat, u) {
   m.side = THREE.FrontSide; m.transparent = true; m.blending = THREE.AdditiveBlending; m.depthWrite = false; m.polygonOffset = true; m.polygonOffsetFactor = -1; m.polygonOffsetUnits = -2; m.fog = false;
   m.customProgramCacheKey = () => 'ob-p1-aviso-luz'; return m;
 }
+const REGATON = 0.40;   /* m: lo cerca que puede quedar el regatón del eje del hombre de detrás */
 const DORY = 0.23;   /* m que se adelanta la lanza en la mano (agarre por el tercio de atrás; manos.js) */
 export const CERCA = { n: 22, d: [13, 32, 80] };   /* cuántos con el nivel fino y hasta qué distancia (m) cada nivel */
 /* cuánto dura la mezcla al entrar en cada movimiento (s) */
@@ -190,10 +191,13 @@ export async function crearHoplitas({ escena, cap = 96 }) {
     for (const h of hombres) {
       if (h.fuera) continue; let x = h.vivo ? h.x + (h.vx || 0) * adel : h.muerto.x, z = h.vivo ? h.z + (h.vz || 0) * adel : h.muerto.z;
       /* vuelta 6: al caído lo apartan los pies de los que pasan (nadie queda de pie DENTRO de un caído): se corre, despacio y como mucho 0,45 m */
-      if (!h.vivo) { const m = h.muerto, O = m.ap || (m.ap = { x: 0, z: 0 }); if (t - m.t > 0.8) { let px = 0, pz = 0;
-          for (const o of hombres) { if (!o.vivo || o.fuera) continue; const ex = o.x - (m.x + O.x), ez = o.z - (m.z + O.z); if (ex * ex + ez * ez > 6.3) continue;
-            const a = Math.max(-0.45, Math.min(1.75, ex * m.dx + ez * m.dz)), qx = ex - m.dx * a, qz = ez - m.dz * a, dd = Math.hypot(qx, qz); if (dd < 0.78 && dd > 1e-3) { px -= qx / dd * (0.78 - dd); pz -= qz / dd * (0.78 - dd); } }
-          const pl = Math.hypot(px, pz), paso = dt > 0 ? Math.min(pl, 0.6 * dt) : pl * 0.7; if (pl > 1e-4) { O.x += px / pl * paso; O.z += pz / pl * paso; const ol = Math.hypot(O.x, O.z); if (ol > 0.45) { O.x *= 0.45 / ol; O.z *= 0.45 / ol; } } }
+      /* v6b: con el reloj parado (momento congelado, dt = 0) se aparta DEL TODO en el primer cuadro y ya no se mueve: lo que se pinta y lo que se mide no depende de cuántos cuadros se hayan pintado antes */
+      if (!h.vivo) { const m = h.muerto, O = m.ap || (m.ap = { x: 0, z: 0 }); if (t - m.t > 0.8 && !(dt === 0 && m.apT === t)) {
+          for (let it = 0, N = dt > 0 ? 1 : 60; it < N; it++) { let px = 0, pz = 0;
+            for (const o of hombres) { if (!o.vivo || o.fuera) continue; const ex = o.x - (m.x + O.x), ez = o.z - (m.z + O.z); if (ex * ex + ez * ez > 6.3) continue;
+              const a = Math.max(-0.45, Math.min(1.75, ex * m.dx + ez * m.dz)), qx = ex - m.dx * a, qz = ez - m.dz * a, dd = Math.hypot(qx, qz); if (dd < 0.78 && dd > 1e-3) { px -= qx / dd * (0.78 - dd); pz -= qz / dd * (0.78 - dd); } }
+            const pl = Math.hypot(px, pz), paso = dt > 0 ? Math.min(pl, 0.6 * dt) : pl * 0.7; if (pl <= 1e-4) break; O.x += px / pl * paso; O.z += pz / pl * paso; const ol = Math.hypot(O.x, O.z); if (ol > 0.45) { O.x *= 0.45 / ol; O.z *= 0.45 / ol; } }
+          if (dt === 0) m.apT = t; }
         x += O.x; z += O.z; }
       const d2 = (x - cx) ** 2 + (z - cz) ** 2;
       /* cada hombre lleva su reloj aunque no se pinte (si no, al entrar en cuadro saltaría) */
@@ -220,7 +224,11 @@ export async function crearHoplitas({ escena, cap = 96 }) {
       /* vuelta 6: en el muro nadie se revira más de 0,2 rad respecto a su bloque (si no, el regatón barre al de detrás) */
       const dy = h.vivo && !h.huye && h.bloque ? Math.atan2(Math.sin(h.yaw - h.bloque.yaw), Math.cos(h.yaw - h.bloque.yaw)) : 0, yawP = h.vivo && !h.huye && h.bloque && Math.abs(dy) > 0.2 ? h.bloque.yaw + Math.sign(dy) * 0.2 : h.yaw;
       const giro = h.vivo ? Math.PI - yawP + V.giro : Math.atan2(-h.muerto.dx, -h.muerto.dz);
-      P.set(x, H ? H(x, z) : 0, z); Q.setFromAxisAngle(Y, giro); const tl = 0.97 + 0.06 * h.semilla; E.set(tl, tl, tl); M4.compose(P, Q, E); tr.matriz(i, M4.elements); (V.m16 || (V.m16 = new Float32Array(16))).set(M4.elements);
+      P.set(x, H ? H(x, z) : 0, z); Q.setFromAxisAngle(Y, giro); const tl = 0.97 + 0.06 * h.semilla; E.set(tl, tl, tl); M4.compose(P, Q, E); tr.matriz(i, M4.elements); (V.m16 || (V.m16 = new Float32Array(16))).set(M4.elements); V.pintado = ahora;
+      /* v6b: el regatón no se mete en el compañero de detrás: si a este cuadro va por debajo del hombro (1,4 m) y a menos de REGATON de él, el hombre se pinta ese poco más adelante (hasta 0,15 m) */
+      if (h.vivo && !h.huye && h.bloque) { const o = h.bloque.cols[h.col].ids[h.fila + 1], lz = o && o !== h && o.vivo ? lanzaDe(h) : null;
+        if (lz && lz.regaton[1] < 1.4) { const dd = Math.hypot(lz.regaton[0] - o.x - (o.vx || 0) * adel, lz.regaton[2] - o.z - (o.vz || 0) * adel);
+          if (dd < REGATON) { const e = Math.min(0.15, REGATON - dd); P.x += Math.sin(yawP) * e; P.z -= Math.cos(yawP) * e; M4.compose(P, Q, E); tr.matriz(i, M4.elements); V.m16.set(M4.elements); } } }
       const var4 = [azar(h.semilla, 1), azar(h.semilla, 2), azar(h.semilla, 3), azar(h.semilla, 4)]; tr.vars(i, var4);
       const c = C[V.k], g = tr.malla.geometry.attributes, a = Math.floor(V.f), b = Math.min(a + 1, c.n - 1), w = V.f - a;
       const mu = !h.vivo && c.suelta != null && t - h.muerto.t > c.suelta ? 4 : 5;   /* el caído suelta la lanza al llegar al suelo (no cruza a otros caídos) */

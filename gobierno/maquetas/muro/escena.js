@@ -101,7 +101,7 @@ function nueva({ za = 9, zb = -9, filasB = 8, semilla = SEMILLA } = {}) {
   B.orden('b', { avance: 1 }); fin = null; raya.visible = false; if (PO) PO.limpia(); $('bRepite').hidden = true; window.__muro.B = B;
 }
 const quietos = () => { for (const h of B.hombres) h.d = { fase: 'guardia', sig: 1e9 }; };
-const correr = (s, fn) => { for (let i = 0; i < Math.round(s * 30); i++) { const e = B.paso(1 / 30); eventos(e, true); if (fn) fn(e); if (PO) { polvoChoque(1 / 30); PO.paso(1 / 30, camara); } } };
+const correr = (s, fn) => { for (let i = 0; i < Math.round(s * 30); i++) { const e = B.paso(1 / 30); guion(); eventos(e, true); if (fn) fn(e); if (PO) { polvoChoque(1 / 30); PO.paso(1 / 30, camara); } } };
 /* polvo donde se tocan las columnas (también al simular un momento) */
 function polvoChoque(dt) { if (fin || !PO) return; for (const b of B.bloques) for (const c of b.cols) if (c.nEmp && c.ids[0] && Math.random() < dt * 1.2) { const h = c.ids[0]; PO.sopla(h.x + Math.sin(b.yaw) * 0.85, H(h.x, h.z), h.z - Math.cos(b.yaw) * 0.85, 0.45); } }
 /* los momentos de las capturas: se simulan al cargar y se congelan */
@@ -134,6 +134,39 @@ function momento(m) {
   pausa = !Q.has('vivo');   /* &vivo=1: el momento sigue andando (para los vídeos) */
 }
 
+/* ---------- OB-P1v7 · EL CHOQUE DE 30 s, SEGUIDO (?choque30=1; &t=N lo congela en el segundo N) ----------
+   Guion de gobierno/estudios/OB-P1v7-plan.md: acercarse al paso (Tucídides 5.70) · bajar lanzas · choque · empuje y golpes (Jenofonte,
+   Helénicas 4.3.19: «chocaron los escudos, empujaban, luchaban, mataban, morían») · caídos · el ala derecha de Argos cede · huida.
+   Las reglas son las del motor; el guion solo da las órdenes y empuja la moral en su segundo, y lleva la cámara de cine. */
+const LEJOS = () => vista === 'arriba' || vista === 'cine';   /* sin tu hombre oculto ni aro: las vistas de fuera */
+const GUION = Q.has('choque30'), T_GUION = Q.has('t') ? +Q.get('t') : null;
+const FASES = [[0, 'Se acercan al paso'], [6, 'Bajan las lanzas'], [8, 'Escudo contra escudo'], [10, 'Empujan y golpean'], [17, 'Caen los primeros'], [21, 'Argos cede por su derecha'], [25, 'Argos se rompe y huye']];
+let hecho = {};
+function guionInicia() {
+  hecho = {}; nueva({ za: 9.6, zb: -9.6, semilla: SEMILLA }); B.orden('a', { avance: 1 }); B.orden('b', { avance: 1 }); B.tu.auto = true;
+}
+/* las órdenes en su segundo (por el reloj de la batalla: lo mismo a tiempo real que simulado) */
+function guion() {
+  if (!GUION || !B) return; const t = B.t, una = (k, s, fn) => { if (t >= s && !hecho[k]) { hecho[k] = 1; fn(); } };
+  una('cansa', 15, () => B.forzar.cansa('b', [5, 6, 7], 0.85));
+  una('mata', 17, () => { for (const c of [5, 6]) { const h = B.bloque('b').cols[c].ids[0]; if (h && h.vivo) B.forzar.mata(h, B.rivalDe(h)); } });
+  una('cede', 20, () => { B.forzar.moral('b', 0.33, 'cede terreno'); B.orden('b', { avance: -0.5 }); });
+  una('rompe', 25, () => B.forzar.moral('b', 0.05, 'bajas'));
+}
+const faseDe = t => { let f = FASES[0]; for (const x of FASES) if (t >= x[0]) f = x; return f; };
+/* la cámara de cine: claves [segundo, posición (a la derecha, alto, adelante), mira (lo mismo)] respecto al punto de choque */
+const CINE = [[0, [13, 3.0, -2], [0, 1.1, 0]], [6, [9, 2.5, -2.5], [-0.5, 1.2, 0]], [9, [4.6, 2.1, -2.6], [-1.2, 1.25, 0.4]],
+  [16, [5.2, 2.5, -3.6], [-1.6, 1.15, 0]], [20.5, [7, 7.5, -7], [-1.5, 0, -0.5]], [25, [4, 11, -10], [0, 0, -3]], [30, [3, 13, -12], [0, 0, -6]]];
+function camCine(p, m) {
+  const a = B.bloque('a'), o = B.bloque('b'), F = [Math.sin(a.yaw), -Math.cos(a.yaw)], R = [Math.cos(a.yaw), Math.sin(a.yaw)];
+  let dz = o.z - a.z, dx = o.x - a.x; const l = Math.hypot(dx, dz), k0 = l > 12 ? 12 / l : 1; const cx = a.x + dx * k0 / 2, cz = a.z + dz * k0 / 2;
+  const t = Math.min(30, B.t); let i = 0; while (i < CINE.length - 2 && t > CINE[i + 1][0]) i++;
+  const [t0, p0, m0] = CINE[i], [t1, p1, m1] = CINE[i + 1], w = suave(t0, t1, t), L = (u, v) => u.map((x, j) => x + (v[j] - x) * w);
+  const v = vertical ? 1.45 : 1, P = L(p0, p1), M = L(m0, m1);
+  p.set(cx + R[0] * P[0] * v + F[0] * P[2] * v, P[1] * (vertical ? 1.25 : 1), cz + R[1] * P[0] * v + F[1] * P[2] * v);
+  m.set(cx + R[0] * M[0] + F[0] * M[2], M[1], cz + R[1] * M[0] + F[1] * M[2]);
+}
+
 /* ---------- lo que pasa: sonido, polvo, parón y sacudida ---------- */
 const pan = (x, z) => { const dx = x - camara.position.x, dz = z - camara.position.z, R = new THREE.Vector3(1, 0, 0).applyQuaternion(camara.quaternion); return Math.max(-1, Math.min(1, (dx * R.x + dz * R.z) / 6)); };
 function eventos(L, callado = false) {
@@ -158,10 +191,11 @@ const camP = new THREE.Vector3(), camM = new THREE.Vector3(); let camLista = fal
 function apunta(dt) {
   const yo = B.tu.hombre() || B.hombres.find(h => h.bloque.id === 'a' && h.vivo), b = B.bloque('a'), F = [Math.sin(b.yaw), -Math.cos(b.yaw)], R = [Math.cos(b.yaw), Math.sin(b.yaw)];
   let p, m;
-  if (vista === 'arriba') {
+  if (vista === 'cine') { p = new THREE.Vector3(); m = new THREE.Vector3(); camCine(p, m); }
+  else if (vista === 'arriba') {
     const o = B.bloque('b'), cx = (b.x + o.x) / 2, cz = (b.z + o.z) / 2;
-    p = new THREE.Vector3(cx - F[0] * 2.0 + R[0] * 9.5, 9.5, cz - F[1] * 2.0 + R[1] * 9.5); m = new THREE.Vector3(cx + F[0] * 0.4 - R[0] * 0.6, 0.3, cz + F[1] * 0.4 - R[1] * 0.6);   /* v5: desde el flanco y alto, mirando A LO LARGO de la línea del choque: se ve la comba y quién cede respecto a la raya pisada */
-    if (vertical) { p.set(cx - F[0] * 13 - R[0] * 4, 10, cz - F[1] * 13 - R[1] * 4); m.set(cx + F[0] * 1, 0, cz + F[1] * 1); }
+    p = new THREE.Vector3(cx - F[0] * 0.4 + R[0] * 4.0, 13.5, cz - F[1] * 0.4 + R[1] * 4.0); m = new THREE.Vector3(cx - R[0] * 0.3, 0.3, cz - R[1] * 0.3);   /* v5: desde el flanco y alto, mirando A LO LARGO de la línea del choque: se ve la comba y quién cede respecto a la raya pisada */
+    if (vertical) { p.set(cx - F[0] * 6.5, 18.5, cz - F[1] * 6.5); m.set(cx - F[0] * 0.5, 0, cz - F[1] * 0.5); }
   } else {
     /* sobre el hombro derecho de tu hombre (solo él: es la punta derecha), algo por encima del yelmo; mira a tu rival y al muro de Argos */
     const x = yo.vivo ? yo.x : yo.muerto.x, z = yo.vivo ? yo.z : yo.muerto.z, yy = H(x, z), atr = vertical ? 1.15 : 1.3, lad = vertical ? 0.5 : 0.78;
@@ -174,7 +208,11 @@ function apunta(dt) {
   camara.position.copy(camP);
   if (sacude > 0) { const s = sacude * sacude * 0.06; camara.position.x += (Math.random() - 0.5) * s; camara.position.y += (Math.random() - 0.5) * s; }
   camara.lookAt(camM); ajustaBruma(escena, camara);
+  if (SILUETA && escena.fog) { if ('density' in escena.fog) escena.fog.density = 0; else { escena.fog.near = 1e4; escena.fog.far = 1e5; } }
 }
+/* ?silueta=1 (OB-P1v7): solo los soldados (capa 1 de la cámara: sin campo, cielo, polvo ni luces), sobre blanco. La captura lo pasa a negro puro */
+const SILUETA = Q.has('silueta');
+if (SILUETA) { camara.layers.set(1); escena.background = new THREE.Color('#ffffff'); }
 
 /* ---------- el dibujo de cada cuadro ---------- */
 const SOMBRA = (() => { const l = Math.hypot(SOL.x, SOL.z) || 1; return { dx: SOL.x / l, dz: SOL.z / l, giro: Math.atan2(SOL.x, SOL.z) }; })();
@@ -184,10 +222,10 @@ function pinta() {
   PM.multiplyMatrices(camara.projectionMatrix, camara.matrixWorldInverse); frustum.setFromProjectionMatrix(PM);
   const ver = (x, z) => frustum.containsPoint(V3.set(x, H(x, z) + 0.9, z)) || frustum.containsPoint(V3.set(x, H(x, z) + 2.2, z)) || frustum.containsPoint(V3.set(x, H(x, z), z));
   const yo = B.tu.hombre();
-  const r0 = yo && yo.vivo && vista !== 'arriba' ? (yo.rival || B.rivalDe(yo)) : null, f0 = r0 && r0.d.fase;
+  const r0 = yo && yo.vivo && !LEJOS() ? (yo.rival || B.rivalDe(yo)) : null, f0 = r0 && r0.d.fase;
   HO.resalta(r0 && (f0 === 'arma' || f0 === 'golpe' || f0 === 'abierto') ? r0 : null, f0 === 'abierto' ? '#6fd44e' : '#ff4a2e');
   HO.masa(vista === 'arriba' ? 0 : 1);
-  HO.pinta(B.hombres, camara, B.t, { oculta: vista === 'arriba' ? null : yo, lejosCam: vista === 'arriba' ? 0 : 0.85, ver, H, adel: pausa ? 0 : Math.min(acum, 1 / 30) });
+  HO.pinta(B.hombres, camara, B.t, { oculta: LEJOS() ? null : yo, lejosCam: LEJOS() ? 0 : 0.85, ver, H, adel: pausa ? 0 : Math.min(acum, 1 / 30) });
   let n = 0; for (const h of B.hombres) { if (h.fuera || n >= 260) continue;
     if (h.vivo) { const sx = h.x - SOMBRA.dx * 2.35, sz = h.z - SOMBRA.dz * 2.35; QD.setFromAxisAngle(EJE_Y, SOMBRA.giro); PD.set(sx, H(sx, sz) + 0.03, sz); ED.set(0.72, 1, 5.4); M4.compose(PD, QD, ED); sombras.setMatrixAt(n++, M4); continue; }   /* sol bajo: la sombra, larga y hacia el otro lado */
     /* el caído: tierra pisada y oscura bajo su cuerpo, a lo largo (que se lea entre la hierba) */
@@ -196,7 +234,7 @@ function pinta() {
   sombras.count = n; sombras.instanceMatrix.needsUpdate = true;
   if (!raya.visible) { const a = B.bloque('a'), o = B.bloque('b'); if (a.xC != null && o.xC != null) { const x = (a.xC + o.xC) / 2, z = (a.zC + o.zC) / 2; raya.position.set(x, H(x, z) + 0.025, z); raya.rotation.y = -a.yaw; raya.visible = true; } }
   /* el aro del rival */
-  const r = yo && yo.vivo && vista !== 'arriba' ? (yo.rival || B.rivalDe(yo)) : null, f = r && r.d.fase;
+  const r = yo && yo.vivo && !LEJOS() ? (yo.rival || B.rivalDe(yo)) : null, f = r && r.d.fase;
   aro.visible = !!r && (f === 'arma' || f === 'golpe' || f === 'abierto');
   if (aro.visible) { aro.position.set(r.x, H(r.x, r.z) + 0.04, r.z); aro.material.color.set(f === 'abierto' ? 0x7cc65e : 0xe0533c); }
   $('bEscudo').classList.toggle('lee', !!r && (f === 'arma' || f === 'golpe')); $('bGolpe').classList.toggle('ok', !!r && f === 'abierto');
@@ -208,14 +246,15 @@ let tBanda = 0;
 function banda() {
   const a = B.bloque('a'), b = B.bloque('b'), yo = B.tu.hombre();
   $('mTu').firstChild.style.width = Math.round(a.moral * 100) + '%'; $('mSu').firstChild.style.width = Math.round(b.moral * 100) + '%';
-  $('obj').textContent = fin || 'Haz huir a los hoplitas de Argos';
+  if (GUION) { const t = Math.min(30, B.t), s = Math.floor(t); $('obj').textContent = '0:' + String(s).padStart(2, '0') + ' · ' + (B.t > 30 && fin ? fin : faseDe(t)[1]); }
+  else $('obj').textContent = fin || 'Haz huir a los hoplitas de Argos';
   const de = (x, nom) => nom + ': ' + (x.roto ? 'huye' : CAUSA[x.causa] || x.causa);
   $('est').textContent = (vista === 'arriba' ? '' : yo ? 'Tu hombre: ' + (yo.vida > 0.7 ? 'entero' : yo.vida > 0.4 ? 'herido' : 'muy herido') + ' · ' : '') + de(a, 'Tu muro') + ' · ' + de(b, 'Argos');
-  $('bRepite').hidden = !fin;
+  $('bRepite').hidden = GUION ? B.t < 30 : !fin;
   const p = B.recarga('a'), bf = $('bFalange'); bf.classList.toggle('on', a.postura === 'falange'); $('bFalange2').classList.toggle('on', a.postura === 'falange');
   $('espF').style.setProperty('--p', (p < 0 ? Math.round(-p * 100) : 0) + '%');
 }
-function ponVista(v) { vista = v; document.body.classList.toggle('arriba', v === 'arriba'); $('bVista').textContent = v === 'arriba' ? 'Oficial' : 'Arriba'; $('of').hidden = v === 'arriba'; $('ordenes').hidden = v !== 'arriba'; B.tu.auto = v === 'arriba' || Q.has('auto'); camLista = false; }
+function ponVista(v) { vista = v; document.body.classList.toggle('arriba', v === 'arriba'); $('bVista').textContent = v === 'arriba' ? 'Oficial' : 'Arriba'; $('of').hidden = v === 'arriba'; $('ordenes').hidden = v !== 'arriba'; B.tu.auto = v === 'arriba' || GUION || Q.has('auto'); if (GUION) { $('of').hidden = true; $('ordenes').hidden = true; $('bVista').textContent = v === 'arriba' ? 'Cerca' : 'Arriba'; } camLista = false; }
 
 /* ---------- los dedos ---------- */
 const pal = $('palanca'), pomo = $('pomo'); let palId = null; const D = { gx: 0, gy: 0 };
@@ -231,8 +270,8 @@ bE.addEventListener('pointerdown', e => { e.preventDefault(); bE.setPointerCaptu
 for (const t of ['pointerup', 'pointercancel']) bE.addEventListener(t, () => { B.tu.escudo(false); bE.classList.remove('on'); });
 for (const id of ['bFalange', 'bFalange2']) $(id).addEventListener('click', () => { B.habilidad('a'); });
 $('ordenes').addEventListener('click', e => { const o = e.target.closest('[data-o]'); if (!o) return; B.orden('a', { avance: +o.dataset.o, giro: 0 }); for (const x of $('ordenes').querySelectorAll('[data-o]')) x.classList.toggle('on', x === o); });
-$('bVista').addEventListener('click', () => ponVista(vista === 'arriba' ? 'oficial' : 'arriba'));
-$('bRepite').addEventListener('click', () => { nueva(); ponVista(vista); });
+$('bVista').addEventListener('click', () => ponVista(vista === 'arriba' ? (GUION ? 'cine' : 'oficial') : 'arriba'));
+$('bRepite').addEventListener('click', () => { if (GUION) { guionInicia(); pausa = false; } else nueva(); ponVista(vista); });
 addEventListener('pointerdown', () => { try { Son.inicia(); } catch (e) { /* sin sonido */ } }, { once: true });
 
 /* ---------- el bucle ---------- */
@@ -243,7 +282,7 @@ function avanza(dtR) {
   if (B && HO) {
     if (!pausa) {
       let esc = 1; if (paron > 0) { paron -= dtR; esc = 0.12; }
-      acum += dtR * esc; while (acum >= 1 / 30) { acum -= 1 / 30; eventos(B.paso(1 / 30)); }
+      acum += dtR * esc; while (acum >= 1 / 30) { acum -= 1 / 30; const e = B.paso(1 / 30); guion(); eventos(e); }
       tSon += dtR; if (tSon > 0.5) { tSon = 0; const k = B.bloques[0].cols.filter(c => c.nEmp).length / 8; try { Son.lucha(k); } catch (e) { /* sin sonido */ } }
       polvoChoque(dtR);
       PO.paso(dtR, camara);
@@ -267,13 +306,14 @@ async function arranca() {
   const [campo] = await Promise.all([
     crearCampo(escena, { H: H0, SOL, cine, sueloCine, BRUMA: escena.fog.color }).catch(e => { console.warn('Sin campo', e); return null; }),
     loadStaticIndex().then(() => loadStatic('grie_templo')).then(() => { const t = staticMesh('grie_templo'); if (!t) return; const x = -34, z = -128; t.position.set(x, H(x, z) - 0.2, z); t.rotation.y = 0.35; t.scale.setScalar(1.1); escena.add(t); }).catch(e => console.warn('Sin templo', e)),
-    crearHoplitas({ escena }).then(h => { HO = h; })
+    crearHoplitas({ escena: { add: o => { escena.add(o); o.layers.enable(1); } } }).then(h => { HO = h; })
   ]);
   PO = crearPolvo(escena, { color: '#d8bb90' });
   pisaHierba();
   window.__muro.campo = !!campo;
   if (TIRA) { document.body.classList.add('tira'); for (const id of ['of', 'ordenes', 'bVista', 'bRepite']) if ($(id)) $(id).hidden = true; nueva(); $('carga').classList.add('fuera'); window.__muro.listo = true; return; }
-  if (MOMENTO) momento(MOMENTO); else nueva();
+  if (GUION) { document.body.classList.add('guion'); guionInicia(); vista = vista || 'cine'; if (T_GUION != null) { correr(T_GUION); pausa = true; } }
+  else if (MOMENTO) momento(MOMENTO); else nueva();
   ponVista(vista || 'oficial');
   apunta(0); pinta(); banda(); renderer.compile(escena, camara);
   $('carga').classList.add('fuera'); window.__muro.listo = true; window.__muro.momento = MOMENTO;
@@ -290,7 +330,9 @@ function pisaHierba() {
 /* para las pruebas: la medida de «nada atraviesa nada» (bloque/fisica.js medirChoques, lo que SE PINTA) y el estado */
 window.__muro.choques = async (o = {}) => {
   const { medirChoques } = await import('../bloque/fisica.js'); pinta(); escena.updateMatrixWorld();
-  const figs = B.hombres.filter(h => !h.fuera).map(h => ({ x: h.vivo ? h.x : h.muerto.x + (h.muerto.ap ? h.muerto.ap.x : 0), z: h.vivo ? h.z : h.muerto.z + (h.muerto.ap ? h.muerto.ap.z : 0), bando: h.bando, clip: h.vivo ? '' : 'morir', h: { vivo: h.vivo, fila: h.fila, col: h.col }, t: h.vivo ? 0 : B.t - h.muerto.t }));
+  /* v6b: cada figura, DONDE SE PINTA (el regatón puede adelantar a un hombre unos centímetros): si no, la medida no lo casa y deja de contarlo */
+  const donde = (h, k) => { const V = HO.vis.get(h.id); return V && V.m16 && V.pintado === B.t ? V.m16[k] : null; };
+  const figs = B.hombres.filter(h => !h.fuera).map(h => ({ x: donde(h, 12) ?? (h.vivo ? h.x : h.muerto.x + (h.muerto.ap ? h.muerto.ap.x : 0)), z: donde(h, 14) ?? (h.vivo ? h.z : h.muerto.z + (h.muerto.ap ? h.muerto.ap.z : 0)), bando: h.bando, clip: h.vivo ? '' : 'morir', h: { vivo: h.vivo, fila: h.fila, col: h.col }, t: h.vivo ? 0 : B.t - h.muerto.t }));
   const R = medirChoques(escena, Object.assign({ figs }, o));
   /* 1) la regla escrita deja que la PUNTA toque al rival hasta 0,45 m (MARGEN.puntaRival), pero la medida toma por punta el extremo que le sale
         segundo, y en el hoplita ese es el regatón: aquí se cuenta desde la punta de verdad (lo hondo que entra la lanza en el rival).
