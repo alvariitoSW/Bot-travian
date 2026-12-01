@@ -228,7 +228,7 @@ export async function crearHoplitas({ escena, cap = 96 }) {
       /* v6b: el regatón no se mete en el compañero de detrás: si a este cuadro va por debajo del hombro (1,4 m) y a menos de REGATON de él, el hombre se pinta ese poco más adelante (hasta 0,15 m) */
       if (h.vivo && !h.huye && h.bloque) { const o = h.bloque.cols[h.col].ids[h.fila + 1], lz = o && o !== h && o.vivo ? lanzaDe(h) : null;
         if (lz && lz.regaton[1] < 1.4) { const dd = Math.hypot(lz.regaton[0] - o.x - (o.vx || 0) * adel, lz.regaton[2] - o.z - (o.vz || 0) * adel);
-          if (dd < REGATON) { const e = Math.min(0.25, REGATON - dd); P.x += Math.sin(yawP) * e; P.z -= Math.cos(yawP) * e; M4.compose(P, Q, E); tr.matriz(i, M4.elements); V.m16.set(M4.elements); } } }
+          if (dd < REGATON) { const e = Math.min(0.15, REGATON - dd); P.x += Math.sin(yawP) * e; P.z -= Math.cos(yawP) * e; M4.compose(P, Q, E); tr.matriz(i, M4.elements); V.m16.set(M4.elements); } } }
       const var4 = [azar(h.semilla, 1), azar(h.semilla, 2), azar(h.semilla, 3), azar(h.semilla, 4)]; tr.vars(i, var4);
       const c = C[V.k], g = tr.malla.geometry.attributes, a = Math.floor(V.f), b = Math.min(a + 1, c.n - 1), w = V.f - a;
       const mu = !h.vivo && c.suelta != null && t - h.muerto.t > c.suelta ? 4 : 5;   /* el caído suelta la lanza al llegar al suelo (no cruza a otros caídos) */
