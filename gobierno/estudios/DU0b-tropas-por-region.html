@@ -1,0 +1,181 @@
+<title>Tropas de cada tierra</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Idea: la misma lápida que la «Base de tropas»; cada región es una losa, y la tropa única lleva su ventaja y su precio a la vista. */
+:root{
+  --piedra:#e9ebe6; --losa:#f7f8f5; --tinta:#1f2623; --gris:#5c6661; --raya:#c5cbc4;
+  --purpura:#6b2346; --bronce:#8a6420; --bien:#2f6b3a; --mal:#9a3324; --azul:#2f5673;
+  --tit:'Cinzel','Times New Roman',serif; --txt:'Inter',system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --piedra:#171b19; --losa:#212724; --tinta:#e8ece8; --gris:#a2ada6; --raya:#3a433e;
+  --purpura:#d98bb0; --bronce:#d9b062; --bien:#8fcf98; --mal:#f0a08f; --azul:#8fbbdc; color-scheme:dark } }
+:root[data-theme="dark"]{
+  --piedra:#171b19; --losa:#212724; --tinta:#e8ece8; --gris:#a2ada6; --raya:#3a433e;
+  --purpura:#d98bb0; --bronce:#d9b062; --bien:#8fcf98; --mal:#f0a08f; --azul:#8fbbdc; color-scheme:dark }
+body{background:var(--piedra);color:var(--tinta);font-family:var(--txt);font-size:15px;line-height:1.5;
+  padding-block:20px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+main{max-width:720px;margin:0 auto;display:flex;flex-direction:column;gap:26px}
+h1{font-family:var(--tit);font-size:26px;line-height:1.15;margin:0;letter-spacing:.02em;text-wrap:balance}
+h2{font-family:var(--tit);font-size:17px;margin:0;letter-spacing:.04em;text-wrap:balance}
+p{margin:0;max-width:65ch} .nota{color:var(--gris);font-size:13px}
+section{display:flex;flex-direction:column;gap:10px}
+.regiones{display:flex;flex-direction:column;gap:10px}
+.reg{background:var(--losa);padding:12px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.reg h3{font-family:var(--tit);font-size:15px;margin:0;color:var(--purpura);letter-spacing:.04em}
+.reg .ciu{font-size:12px;color:var(--gris)}
+.reg .lista{font-size:13px}
+.unica{border-left:3px solid var(--bronce);padding:6px 0 6px 10px;display:flex;flex-direction:column;gap:4px}
+.unica b{font-weight:600}
+.casilla{font-size:12px;color:var(--gris)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:12px;font-weight:600;padding:2px 8px;border-radius:3px;border:1px solid currentColor}
+.mas{color:var(--bien)} .menos{color:var(--mal)}
+.dic{font-size:11px;text-transform:uppercase;letter-spacing:.06em;font-weight:600;padding:1px 6px;border-radius:3px;background:var(--piedra)}
+.d-h{color:var(--bien)} .d-p{color:var(--azul)} .d-l{color:var(--mal)}
+table{border-collapse:collapse;width:100%;background:var(--losa);font-size:14px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--raya);vertical-align:top}
+th{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--gris);font-weight:600}
+.preg{background:var(--losa);padding:12px;display:flex;flex-direction:column;gap:6px;border-top:4px solid var(--purpura)}
+.preg h3{font-family:var(--tit);font-size:15px;margin:0}
+.rec{font-size:14px}.rec b{color:var(--bien)}
+</style>
+<main>
+<header style="display:flex;flex-direction:column;gap:10px">
+  <h1>Tropas de cada tierra</h1>
+  <p>Cada ciudad recluta lo que usaba su pueblo entre 280 y 146 a.C. Algunas tienen una <b>tropa única</b>: mejor en una cosa y peor en otra. No es élite: cuesta como las normales y sirve para un trabajo concreto.</p>
+  <div class="chips"><span class="chip mas">+ en lo que destaca</span><span class="chip menos">− su punto flaco</span></div>
+  <div class="chips"><span class="dic d-h">histórico</span><span class="dic d-p">probable</span><span class="dic d-l">licencia de juego</span></div>
+  <p class="nota">Las cifras de todas las tropas son licencia de juego: las fuentes dicen cómo luchaban, no dan números.</p>
+</header>
+
+<section>
+  <h2>Italia y Sicilia</h2>
+  <div class="regiones">
+    <div class="reg"><h3>Lacio</h3><span class="ciu">Roma</span>
+      <span class="lista">Hastati, vélites, príncipes, triarios, équites, milicia.</span>
+      <p class="nota">Su seña es la legión de manípulos. No lleva tropa única.</p></div>
+    <div class="reg"><h3>Campania</h3><span class="ciu">Capua</span>
+      <span class="lista">Milicia, hoplitas, jinetes.</span>
+      <div class="unica"><b>Caballería campana</b><span class="casilla">Caballería media</span>
+        <div class="chips"><span class="chip mas">+ acierto</span><span class="chip menos">− escudo</span><span class="dic d-h">histórico</span></div>
+        <span class="nota">En 211 a.C. ganaba casi siempre a la romana; Roma la venció con vélites que saltaban de la grupa con jabalinas (Livio 26.4).</span></div></div>
+    <div class="reg"><h3>Magna Grecia</h3><span class="ciu">Tarentum, Neapolis</span>
+      <span class="lista">Hoplitas, peltastas, jinetes.</span>
+      <div class="unica"><b>Jinetes tarentinos</b><span class="casilla">Caballería muy ligera, con jabalinas</span>
+        <div class="chips"><span class="chip mas">+ no se cansan</span><span class="chip menos">− carga floja</span><span class="dic d-h">histórico</span></div>
+        <span class="nota">Cada uno llevaba dos caballos de remuda (Livio 35.28).</span></div></div>
+    <div class="reg"><h3>Epiro</h3><span class="ciu">Ambracia, y Tarentum con Pirro hasta 272</span>
+      <span class="lista">Falange, peltastas, tesalios.</span>
+      <div class="unica"><b>Elefantes de Pirro</b><span class="casilla">Elefante muy pesado</span>
+        <div class="chips"><span class="chip mas">+ carga</span><span class="chip menos">− más lentos</span><span class="dic d-h">histórico</span></div>
+        <span class="nota">Indios, mayores que los africanos de Cartago, que les temían (Polibio 5.84).</span></div></div>
+    <div class="reg"><h3>Estrecho</h3><span class="ciu">Messana</span>
+      <span class="lista">Milicia, hoplitas, peltastas.</span>
+      <div class="unica"><b>Mamertinos</b><span class="casilla">Espada media · mercenarios</span>
+        <div class="chips"><span class="chip mas">+ acierto</span><span class="chip menos">− huyen antes (38 %)</span><span class="dic d-h">histórico</span></div>
+        <span class="nota">Mercenarios campanos de Agatocles que se quedaron con Mesina (Polibio 1.7).</span></div></div>
+    <div class="reg"><h3>Sicilia griega</h3><span class="ciu">Syracusae, Agrigentum</span>
+      <span class="lista">Hoplitas, peltastas, jinetes.</span>
+      <div class="unica"><b>Tiradores de muralla</b> <span class="casilla">(solo Syracusae) · tirador ligero</span>
+        <div class="chips"><span class="chip mas">+ alcance</span><span class="chip menos">− moral en campo abierto</span><span class="dic d-l">licencia de juego</span></div>
+        <span class="nota">Arquímedes llenó las troneras de tiradores (Polibio 8.5–7). Como tropa propia, es invento nuestro.</span></div></div>
+    <div class="reg"><h3>Etruria</h3><span class="ciu">Volsinii, Perusia, Clusium, Rusellae</span>
+      <span class="lista">Hoplitas, milicia, peltastas.</span>
+      <p class="nota">Sin tropa única: no hay fuente de una tropa etrusca propia en el periodo.</p></div>
+  </div>
+</section>
+
+<section>
+  <h2>Galia e Hispania</h2>
+  <div class="regiones">
+    <div class="reg"><h3>Galia Cisalpina</h3><span class="ciu">Mediolanum</span>
+      <span class="lista">Guerreros galos, jinetes.</span>
+      <div class="unica"><b>Gesatos</b><span class="casilla">Espada ligera · mercenarios</span>
+        <div class="chips"><span class="chip mas">+ choque</span><span class="chip menos">− sin armadura</span><span class="dic d-h">histórico</span></div>
+        <span class="nota">Iban desnudos en primera fila en Telamón (225); el escudo no les cubría y las flechas los destrozaron (Polibio 2.28–30).</span></div></div>
+    <div class="reg"><h3>Hispania</h3><span class="ciu">Saguntum, Tarraco, Carthago Nova</span>
+      <span class="lista">Íberos, honderos, jinetes.</span>
+      <div class="unica"><b>Celtíberos</b><span class="casilla">Espada media</span>
+        <div class="chips"><span class="chip mas">+ rápidos</span><span class="chip menos">− flojos en orden cerrado</span><span class="dic d-h">histórico</span></div>
+        <span class="nota">Escudo largo y costumbre de escaramucear; en terreno quebrado eso no les sirvió (Livio 28.2).</span></div></div>
+    <div class="reg"><h3>Colonias griegas</h3><span class="ciu">Massalia, Emporion</span>
+      <span class="lista">Hoplitas, peltastas, milicia. Sin tropa única.</span></div>
+  </div>
+</section>
+
+<section>
+  <h2>Cartago y África</h2>
+  <div class="regiones">
+    <div class="reg"><h3>Ciudades púnicas</h3><span class="ciu">Panormus, Lilybaeum, Carales, Gades, Hadrumetum</span>
+      <span class="lista">Libios, íberos, honderos baleares, númidas.</span>
+      <p class="nota">Ya tienen las suyas: <b>honderos baleares</b> (piedra grande, menos alcance) y <b>númidas</b> (muy rápidos, frágiles).</p></div>
+    <div class="reg"><h3>Carthago</h3><span class="ciu">La capital</span>
+      <span class="lista">Todo lo púnico, elefantes africanos y ciudadanos de Cartago (este último, licencia de juego).</span></div>
+  </div>
+</section>
+
+<section>
+  <h2>Macedonia y Grecia</h2>
+  <div class="regiones">
+    <div class="reg"><h3>Macedonia</h3><span class="ciu">Pella</span>
+      <span class="lista">Falange, peltastas, tesalios (hasta 196).</span>
+      <div class="unica"><b>Escudos de bronce</b><span class="casilla">Piquero pesado</span>
+        <div class="chips"><span class="chip mas">+ defensa</span><span class="chip menos">− más lentos</span><span class="dic d-h">histórico</span></div>
+        <span class="nota">Los «de escudo de bronce» de Selasia (222) y Pidna (168) (Polibio 2.66; Plutarco, Emilio Paulo 18).</span></div>
+      <div class="unica"><b>Tracios</b><span class="casilla">Espada media · aliados</span>
+        <div class="chips"><span class="chip mas">+ atraviesan coraza</span><span class="chip menos">− defensa</span><span class="dic d-h">histórico</span></div>
+        <span class="nota">En Pidna abrían el ataque con armas de hierro pesadas al hombro (Plutarco, Emilio Paulo 18).</span></div></div>
+    <div class="reg"><h3>Acaya</h3><span class="ciu">Corinthus, cuando pasa a la Liga Aquea</span>
+      <span class="lista">Hoplitas, peltastas, jinetes, toracitas.</span>
+      <div class="unica"><b>Honderos aqueos</b><span class="casilla">Tirador muy ligero</span>
+        <div class="chips"><span class="chip mas">+ alcance</span><span class="chip menos">− menos munición</span><span class="dic d-h">histórico</span></div>
+        <span class="nota">De Egio, Patras y Dime; tiraban más lejos y con más tino que los baleares (Livio 38.29).</span></div></div>
+  </div>
+</section>
+
+<section>
+  <h2>Partida de polis</h2>
+  <p>Cada polis empieza con hoplitas, jabalineros y jinetes. Su tropa propia, que hoy es solo un nombre, pasa a tener su más y su menos.</p>
+  <table>
+    <tr><th>Polis</th><th>Tropa propia</th><th>Más · menos</th></tr>
+    <tr><td>Esparta</td><td>Espartiatas</td><td><span class="mas">moral</span> · <span class="menos">lentos</span></td></tr>
+    <tr><td>Argos</td><td>Los Mil</td><td><span class="mas">moral</span> · <span class="menos">lentos</span></td></tr>
+    <tr><td>Tebas</td><td>Caballería beocia</td><td><span class="mas">carga</span> · <span class="menos">escudo</span></td></tr>
+    <tr><td>Calcis</td><td>Hipóbotas</td><td><span class="mas">armadura</span> · <span class="menos">lentos</span></td></tr>
+    <tr><td>Atenas</td><td>Peltastas tracios</td><td><span class="mas">munición</span> · <span class="menos">mercenarios</span></td></tr>
+    <tr><td>Corinto, Mégara, Mileto</td><td>Como hoy</td><td>sin cambio</td></tr>
+  </table>
+  <p class="nota">Todas estas, licencia de juego (Calcis, probable).</p>
+</section>
+
+<section>
+  <h2>Investigar para desbloquear</h2>
+  <table>
+    <tr><th>Investigación</th><th>Abre</th></tr>
+    <tr><td>Honda y arco <span class="nota">nueva</span></td><td>Arqueros cretenses <span class="mas">+ emboscada</span> <span class="menos">− de frente</span>; honderos aqueos</td></tr>
+    <tr><td>Escudo oval <span class="nota">nueva</span></td><td>Tureóforos</td></tr>
+    <tr><td>Coraza y cota <span class="nota">nueva, pide hierro</span></td><td>Toracitas</td></tr>
+    <tr><td>Sarisa a dos manos <span class="nota">nueva</span></td><td>Falangitas (Esparta la adoptó en 227)</td></tr>
+    <tr><td>Alianza tesalia <span class="nota">nueva</span></td><td>Tesalios</td></tr>
+    <tr><td>Campamento y disciplina <span class="nota">ya existe</span></td><td>Escogidos</td></tr>
+    <tr><td>Máquinas de Arquímedes <span class="nota">ya existe</span></td><td>Tiradores de muralla</td></tr>
+  </table>
+  <p class="nota">Lo demás se abre como hoy: nivel del cuartel o del establo, y los bienes especiales (caballos abre la caballería campana y los tarentinos; hierro, los toracitas). La tropa única se abre al tomar su ciudad.</p>
+</section>
+
+<section>
+  <h2>Tres preguntas</h2>
+  <div class="preg"><h3>1. ¿Dónde se recluta la tropa única?</h3>
+    <p>(A) Solo en su ciudad y en las de su región. (B) En todas tus ciudades, en cuanto tienes esa ciudad.</p>
+    <p class="rec">Recomiendo <b>(A)</b>: así el mapa importa y cada conquista cambia tu ejército.</p></div>
+  <div class="preg"><h3>2. ¿Entran ya los mercenarios?</h3>
+    <p>Mamertinos, gesatos, arqueros cretenses y peltastas tracios son mercenarios: huyen con el 38 % en pie y no suben de nivel. Estaban en la nevera. (A) Entran ahora solo como estas cuatro tropas. (B) Siguen en la nevera y estas cuatro van como aliadas.</p>
+    <p class="rec">Recomiendo <b>(A)</b>: la regla ya está hecha y es justo lo que las hace distintas.</p></div>
+  <div class="preg"><h3>3. Dos cambios a la lista que aprobaste</h3>
+    <p>Honderos de Rodas pasan a ser honderos aqueos (los de Rodas son de un libro del 401 a.C.; los aqueos, de 189 a.C., dentro de la época). Y los elefantes salen de las polis griegas, que no los tuvieron; se quedan en Epiro y Cartago. (A) Sí a los dos. (B) Dejarlo como estaba, marcado como licencia de juego.</p>
+    <p class="rec">Recomiendo <b>(A)</b>.</p></div>
+  <p class="nota">Cuando respondas (por ejemplo «1A 2A 3A»), otra sesión lo construye en dos tandas: primero Grecia, luego el resto. Las tropas nuevas salen con la figura de una parecida; los cretenses tirarán como jabalineros hasta que haya arquero.</p>
+</section>
+</main>
