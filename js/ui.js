@@ -1298,12 +1298,17 @@ function renderCity3D() {
   if (UI.cityV) UI.cityV.meta = m;
   const hayCapas = !!(window.BarrioUI && window.BarrioUI.hayCapas), capasOn = !!(window.BarrioUI && window.BarrioUI.capasAbiertas);   // CDe3: un solo botón de vista; sus opciones salen en un menú
   const vo = (act, v, t, on) => '<button class="vo' + (on ? ' on' : '') + '" role="menuitem" data-act="' + act + '"' + (v ? ' data-v="' + v + '"' : '') + '>' + t + '</button>';
-  $('ctop').innerHTML = '<button class="vb" data-act="cvistas" aria-label="Vista de la ciudad: abrir las opciones" aria-expanded="' + !!UI.vistas + '" title="Vista de la ciudad">' + ICO_VER + '</button>' +
+  /* VI1 (usuario, 25/11: «la de desde arriba, la de poder moverte por la ciudad»): en la polis, dos vistas a un toque y «Necesidades» encima; Roma sigue con su menú */
+  $('ctop').classList.toggle('dos', !!G.polisFicha());
+  if (G.polisFicha()) { const arr = !!(UI.cityV && UI.cityV.enPlano), vd = (on, t) => '<button class="vd' + (on ? ' on' : '') + '"' + (on ? '' : ' data-act="cplano"') + ' aria-pressed="' + on + '">' + t + '</button>';
+    $('ctop').innerHTML = '<div class="vdos" role="group" aria-label="Vista de la ciudad">' + vd(arr, 'Desde arriba') + vd(!arr, 'En la ciudad') + '</div>' + (hayCapas ? '<button class="vnec' + (capasOn ? ' on' : '') + '" data-act="capas" aria-pressed="' + capasOn + '">Necesidades</button>' : ''); UI.vistas = false; }
+  else $('ctop').innerHTML = '<button class="vb" data-act="cvistas" aria-label="Vista de la ciudad: abrir las opciones" aria-expanded="' + !!UI.vistas + '" title="Vista de la ciudad">' + ICO_VER + '</button>' +
     (UI.vistas ? '<div class="vmenu" role="menu">' + vo('cplano', '', UI.cityV && UI.cityV.enPlano ? 'De cerca' : 'Desde arriba') + vo('cview', 'ciudad', 'Ciudad entera') + vo('cview', 'calle', 'Calle') + vo('cview', 'ejercito', 'Tropas') + (hayCapas ? vo('capas', '', capasOn ? 'Ocultar necesidades' : 'Ver necesidades', capasOn) : '') + '</div>' : '');
   const fb = $('fichab'), sd = UI.bsel ? selDe(c) : null; if (UI.bsel && !sd) UI.bsel = null; if (sd) { fb.hidden = false; fb.innerHTML = fichaHtml(c, sd); } else { fb.hidden = true; fb.innerHTML = ''; }
   cityPantalla(); pintaLinea();
   if (UI.cityV) UI.cityV.fichaTop = UI.bsel ? fb.getBoundingClientRect().top : 0;
 }
+document.addEventListener('click', e => { if (UI.tab === 'city' && e.target.closest && e.target.closest('#bui-fila')) setTimeout(renderCity3D, 0); });   // VI1: al cerrar las necesidades desde su fila, el botón «Necesidades» se apaga
 /* gestos de la bandeja: tocar una ficha, o arrastrarla hacia arriba (≥16 px) para llevar el edificio 70 px sobre el dedo */
 function initBandeja() {
   let arr = null; const b = $('bandeja');
@@ -1997,7 +2002,7 @@ document.addEventListener('click', function (e) {
     case 'barra': if (v === 'senado') UI.senT = 'hoy'; UI.codice = null; UI.vistas = false; UI.bsel = null; UI.cityList = false; setTab({ ciudad: 'city', senado: 'senado', saber: 'saber', tropas: 'army', mapa: 'map', imperio: 'imperio' }[v] || 'city'); break;
     case 'cplano': if (UI.cityV && UI.cityV.listo) { UI.cityV.plano(!UI.cityV.enPlano); UI.vistas = false; renderCity3D(); } break;
     case 'cvistas': UI.vistas = !UI.vistas; renderCity3D(); break;
-    case 'capas': UI.vistas = false; renderCity3D(); if (window.BarrioUI) window.BarrioUI.alternaFila(!window.BarrioUI.capasAbiertas); break;   // CDe3: las capas de barrio, desde el botón de vista
+    case 'capas': UI.vistas = false; if (window.BarrioUI) window.BarrioUI.alternaFila(!window.BarrioUI.capasAbiertas); renderCity3D(); break;   // CDe3: las capas de barrio, desde el botón de vista
     case 'cbuild': construir3(); break;
     case 'fundar': closeModal(); UI.abrirFundar(v, G.fundando() ? alFundarModo : undefined); break;
     case 'colonos': { const r = G.enviarColonos(el.dataset.from, el.dataset.to); if (r.ok) toast('🏛️ Los colonos parten hacia ' + G.lugar(el.dataset.to).n + '.', 'good'); else toast(r.motivo, 'bad'); UI.sheetKey = ''; renderSheet(); break; }

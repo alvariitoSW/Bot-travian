@@ -273,6 +273,11 @@ canvas.gl { position: absolute; inset: 0; width: 100% !important; height: 100% !
 #ctop { top: calc(100px + env(safe-area-inset-top)); align-items: flex-end; gap: 6px; }
 #ctop .vb { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--glass); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border: 1px solid rgba(184, 134, 43, .6); }
 #ctop .vb .ico { width: 22px; height: 22px; stroke: var(--gold); }
+#ctop .vdos { display: flex; padding: 3px; gap: 2px; border-radius: 22px; background: rgba(14, 20, 29, .9); border: 1px solid rgba(184, 134, 43, .6); }
+#ctop .vd { height: 38px; padding: 0 12px; border-radius: 18px; color: #e8d9b5; font-size: 14px; font-weight: 600; white-space: nowrap; }
+#ctop .vd.on { color: #2a1d10; background: linear-gradient(#e8c46a, #b8862b); }
+#ctop .vnec { height: 42px; padding: 0 16px; border-radius: 21px; background: rgba(14, 20, 29, .9); border: 1px solid rgba(184, 134, 43, .6); color: var(--gold); font-size: 14px; font-weight: 600; }
+#ctop .vnec.on { color: #2a1d10; background: linear-gradient(#e8c46a, #b8862b); }
 #ctop .vo { height: 40px; padding: 0 14px; border-radius: 20px; background: var(--glass); border: 1px solid rgba(184, 134, 43, .6); color: var(--gold); font-size: 14px; font-weight: 600; white-space: nowrap; }
 /* consejo y ficha */
 .bmain { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 16px; border-radius: 12px; font-size: 15px; font-weight: 700; background: linear-gradient(#c13c27, #8f2415); color: #fff4e0; border: 1px solid #5a130a; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3), 0 2px 4px rgba(0, 0, 0, .35); }
@@ -1959,3 +1964,5 @@ body.conhojaest #turno { display: none !important; }
 #tabs3[data-n="7"], body.aspecto #tabs3[data-n="7"] { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 1px; padding-left: 3px; padding-right: 3px; }
 #tabs3[data-n="7"] button, body.aspecto #tabs3[data-n="7"] button { font-size: 10px; letter-spacing: 0; }
 @media (orientation: landscape) { #tabs3[data-n="7"], body.aspecto #tabs3[data-n="7"] { grid-template-columns: 1fr; grid-template-rows: repeat(7, minmax(40px, 1fr)); } }
+/* VI1: en la polis, las dos vistas y «Necesidades» van debajo del aviso de lección, sin taparlo */
+#app #ctop.dos { top: calc(124px + env(safe-area-inset-top)); }
