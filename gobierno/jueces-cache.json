@@ -95,9 +95,9 @@
   "fecha": "2026-12-01T02:19:59.348Z"
  },
  "area:test/guerra.test.mjs": {
-  "huella": "c5d08007c999d5c3",
+  "huella": "5d87d97c857b91b5",
   "ok": true,
-  "fecha": "2026-12-01T20:55:32.650Z"
+  "fecha": "2026-12-01T21:11:05.398Z"
  },
  "area:test/guerra-juego.test.mjs": {
   "huella": "80348fa5ac5e7f4e",
@@ -125,9 +125,9 @@
   "fecha": "2026-11-25T04:48:12.835Z"
  },
  "area:test/falange.test.mjs": {
-  "huella": "b9aba482ad821f3a",
+  "huella": "c8dff748a47c94c2",
   "ok": true,
-  "fecha": "2026-12-01T20:53:56.639Z"
+  "fecha": "2026-12-01T21:09:28.902Z"
  },
  "area:test/falange-rivales.test.mjs": {
   "huella": "bffe87ce8c97a8b3",
@@ -145,9 +145,9 @@
   "fecha": "2026-12-01T18:18:47.294Z"
  },
  "area:test/fisica-batalla.test.mjs": {
-  "huella": "ef5afbd4d89a4cc8",
+  "huella": "32459e6c8848f29e",
   "ok": true,
-  "fecha": "2026-12-01T20:55:32.459Z"
+  "fecha": "2026-12-01T21:11:05.212Z"
  },
  "area:test/batalla-rapida.test.mjs": {
   "huella": "f11ec6a960bdf5da",
@@ -240,9 +240,9 @@
   "fecha": "2026-11-25T04:48:16.650Z"
  },
  "area:test/combate-bloque.test.mjs": {
-  "huella": "d0fd43c5c707fb20",
+  "huella": "49272f2cea503df3",
   "ok": true,
-  "fecha": "2026-12-01T20:52:02.347Z"
+  "fecha": "2026-12-01T21:07:40.554Z"
  },
  "area:test/combate-poses.test.mjs": {
   "huella": "e665d4acc977ce06",
