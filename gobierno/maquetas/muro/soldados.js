@@ -331,7 +331,7 @@ export async function crearHoplitas({ escena, cap = 96 }) {
     for (let f = 0; f < c.n; f++) { const b = ((c.ini + f) * 36 + asta.iw) * 12, M = MOV.T, P3 = p => [M[b] * p[0] + M[b + 1] * p[1] + M[b + 2] * p[2] + M[b + 3], M[b + 4] * p[0] + M[b + 5] * p[1] + M[b + 6] * p[2] + M[b + 7], M[b + 8] * p[0] + M[b + 9] * p[1] + M[b + 10] * p[2] + M[b + 11]], g = P3(mano), t2 = P3(pu); a.set([Math.hypot(g[0], g[2]), g[1], Math.hypot(t2[0], t2[2]), t2[1]], f * 4); } }
   /* v8b · NADA ATRAVIESA NADA EN EL MURO: con la lanza por encima del hombro, el regatón del de delante sale atrás a la altura de la cabeza del de
      detrás, y la lanza del de detrás pasa junto al hombro del de delante. Si a alguno de una fila le pasa una lanza de los suyos a menos de LIBRE de
-     su eje (o la suya, del eje de uno de delante), TODA la fila da un paso corto atrás (hasta 0,6 m), y con ella las de detrás: la fila guarda su
+     su eje (o la suya, del eje de uno de delante), TODA la fila (sin echarse encima de nadie ni de un caído) da un paso corto atrás (hasta 0,6 m), y con ella las de detrás: la fila guarda su
      forma (nadie se mete en el escudo del vecino) y las filas, su hueco. La 1.ª fila no se mueve. No cambia las reglas del motor (la batalla es la
      misma): solo dónde se pinta cada uno. */
   const LIBRE = 0.55, PASOS = [0, 0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.35, 0.4, 0.45, 0.5, 0.55, 0.6];
@@ -341,7 +341,9 @@ export async function crearHoplitas({ escena, cap = 96 }) {
     return o;
   }
   function aparta(lista, dt) {
-    const filas = new Map(), hechos = { a: [], b: [] }, todos = [];
+    const filas = new Map(), hechos = { a: [], b: [] }, todos = [], tendidos = lista.filter(e => !e[1].vivo).map(e => ({ x: e[2], z: e[3], dx: e[1].muerto.dx, dz: e[1].muerto.dz }));
+    /* lo que separa un punto del cuerpo de un caído (de los pies a la cabeza, como lo aparta la regla de los caídos) */
+    const aCaido = (c, x, z) => { const ex = x - c.x, ez = z - c.z, a = Math.max(-0.45, Math.min(1.75, ex * c.dx + ez * c.dz)); return Math.hypot(ex - c.dx * a, ez - c.dz * a); };
     for (const [, h, , , V] of lista) { if (!h.vivo) continue; const e = { h, V, x0: V.m16[12], z0: V.m16[14] }; todos.push(e);
       if (h.huye || !h.bloque) { hechos[h.bando].push({ x: e.x0, z: e.z0, pts: muestras(h) }); continue; }
       let F = filas.get(h.bloque); if (!F) filas.set(h.bloque, F = []); (F[h.fila] || (F[h.fila] = [])).push(e); }
@@ -352,9 +354,13 @@ export async function crearHoplitas({ escena, cap = 96 }) {
           const pares = fila.map(e => { const mios = muestras(e.h), suyas = [], mias = [];
             for (const o of ya) { if ((o.x - e.x0) ** 2 + (o.z - e.z0) ** 2 > 6.3) continue; for (const p of o.pts) if ((p[0] - e.x0) ** 2 + (p[1] - e.z0) ** 2 < 2) suyas.push(p);
               for (const p of mios) if ((p[0] - o.x) ** 2 + (p[1] - o.z) ** 2 < 2) mias.push([p[0] - o.x, p[1] - o.z]); }
-            return { e, suyas, mias }; });
+            /* y los cuerpos: de los de delante y de los caídos no se acerca más de lo que ya estaba (ni a menos de 0,78 m) */
+            const cuerpos = []; for (const o of ya) { const d0 = Math.hypot(o.x - e.x0, o.z - e.z0); if (d0 < 1.4) cuerpos.push([o.x, o.z, Math.min(0.78, d0)]); }
+            for (const c of tendidos) { const d0 = aCaido(c, e.x0, e.z0); if (d0 < 1.4) cuerpos.push([c, null, Math.min(0.78, d0)]); }
+            return { e, suyas, mias, cuerpos }; });
           const falta = at => { let def = 0, sx = -Fx * at, sz = -Fz * at;
-            for (const { e, suyas, mias } of pares) { for (const p of suyas) def = Math.max(def, LIBRE - Math.hypot(p[0] - e.x0 - sx, p[1] - e.z0 - sz)); for (const p of mias) def = Math.max(def, LIBRE - Math.hypot(p[0] + sx, p[1] + sz)); }
+            for (const { e, suyas, mias, cuerpos } of pares) { for (const p of suyas) def = Math.max(def, LIBRE - Math.hypot(p[0] - e.x0 - sx, p[1] - e.z0 - sz)); for (const p of mias) def = Math.max(def, LIBRE - Math.hypot(p[0] + sx, p[1] + sz));
+              for (const [ox, oz, lim] of cuerpos) def = Math.max(def, lim - (oz === null ? aCaido(ox, e.x0 + sx, e.z0 + sz) : Math.hypot(ox - e.x0 - sx, oz - e.z0 - sz))); }
             return def; };
           let mejor = null; for (const p of PASOS) { if (p < acum) continue; const d = falta(p); if (!mejor || d < mejor.d - 1e-3) mejor = { p, d }; if (d <= 0) break; }
           s = mejor ? mejor.p : acum; acum = s; }

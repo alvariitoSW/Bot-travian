@@ -201,10 +201,11 @@ export function crearBatalla({ semilla = 1, bloques = [], tu = null } = {}) {
   /* ---------- el duelo ---------- */
   function matar(h, atk) {
     h.vivo = false; h.d = { fase: 'muerto' }; h.escudo.alzado = false; h.bloque.muertos++;
-    /* cae hacia donde le empujan: el golpe (del que le hiere a él) y el empuje de su columna, con algo de azar para que no caigan en fila */
+    /* cae hacia donde le empujan: el golpe (del que le hiere a él) y el empuje de su columna, con algo de azar para que no caigan en fila.
+       v8b: todos se tuercen hacia el mismo lado (antes, a un lado las columnas pares y al otro las impares: dos vecinos caían uno encima del otro) */
     let dx = h.x - atk.x, dz = h.z - atk.z; const L = Math.hypot(dx, dz) || 1; dx /= L; dz /= L;
     const col = h.bloque.cols[h.col], [Fx, Fz] = fr(h.bloque.yaw), e = col.nEmp ? col.empuje / col.nEmp : 0;
-    dx += Fx * e * 2; dz += Fz * e * 2; const g = (rnd() - 0.5) * 1.1 + (h.col % 2 ? 0.35 : -0.35), c = Math.cos(g), s = Math.sin(g); [dx, dz] = [dx * c - dz * s, dx * s + dz * c];
+    dx += Fx * e * 2; dz += Fz * e * 2; const g = (rnd() - 0.5) * 0.4 + 0.3, c = Math.cos(g), s = Math.sin(g); [dx, dz] = [dx * c - dz * s, dx * s + dz * c];
     const L2 = Math.hypot(dx, dz) || 1; h.muerto = { t: B.t, x: h.x, z: h.z, dx: dx / L2, dz: dz / L2, yaw: h.yaw };
     colocar(h.bloque);
     ev({ tipo: 'cae', id: h.id, de: atk.id, x: h.x, z: h.z, bando: h.bando });
