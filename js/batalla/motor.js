@@ -29,6 +29,7 @@ export const MURO = {
   muelle: 0.35,                                 /* lo que une una columna a sus vecinas (más bajo: la línea se comba más) */
   rompe: 0.2, vacila: 0.4, cadaFila: 0.5,       /* moral con la que se rompe y con la que la última fila vacila; s entre fila y fila al huir */
   falange: { dura: 14, recarga: 9, empuje: 1.3, defensa: 12 },
+  aprieta: 0.9, hueco1: 1.3, enFila: 0.86,                                /* m entre filas cuando la columna empuja trabada (ōthismos) */
   relevo: 0.45                                  /* vida por debajo de la que el de la primera fila pide relevo */
 };
 const ANG = Math.PI / 180;
@@ -61,9 +62,16 @@ export function crearBatalla({ semilla = 1, bloques = [], tu = null } = {}) {
   function puesto(h) {
     const b = h.bloque, [Fx, Fz] = fr(b.yaw), [Rx, Rz] = de(b.yaw), col = b.cols[h.col], u = (h.col - (b.frente - 1) / 2) * lado(b);
     let f = col.d - h.fila * MURO.fondo;
+    /* OB-P1v8 · ŌTHISMOS: trabada la columna, las filas de detrás se aprietan contra la de delante (hombro contra escudo: Tirteo fr. 11; Tuc. 4.96).
+       La onda va de delante atrás: el hueco k se cierra un poco después que el k−1 */
+    if (col.comp > 0 && h.fila >= 1) f -= (MURO.hueco1 - MURO.fondo) * Math.min(1, col.comp * 3);
+    /* y se corre medio hombre a su derecha: su lanza pasa ENTRE los dos de delante y su regatón, entre los dos de detrás (Polibio 18.29: las puntas
+       de las filas de detrás salen entre los hombres de la primera) */
+    const u1 = col.comp > 0 && h.fila === 1 ? u + 0.47 * lado(b) * Math.min(1, col.comp * 3) : u;   /* la 2.ª fila se queda a un paso largo: lleva la lanza por encima del hombro */
+    if (col.comp > 0) for (let k = 3; k <= h.fila; k++) f += (MURO.fondo - MURO.aprieta) * Math.max(0, Math.min(1, col.comp * 4 - (k - 3) * 0.6));   /* desde el 3.er hueco: la 2.ª fila lleva la lanza por encima del hombro y su regatón sale atrás */
     if (h.recula > B.t) f -= 0.55;                                                   /* herido: recula un paso */
     if (!b.roto && b.moral < MURO.vacila && h.fila >= b.filas - 2 && h.fila === col.ids.length - 1) f -= 0.9 * (MURO.vacila - b.moral) / MURO.vacila;   /* la última fila vacila */
-    return [b.x + Rx * u + Fx * f, b.z + Rz * u + Fz * f];
+    return [b.x + Rx * u1 + Fx * f, b.z + Rz * u1 + Fz * f];
   }
 
   /* ---------- rejilla para buscar vecinos ---------- */
@@ -97,7 +105,7 @@ export function crearBatalla({ semilla = 1, bloques = [], tu = null } = {}) {
 
   /* ---------- el bloque: columnas, empuje, giro ---------- */
   function mueveBloques(dt) {
-    for (const b of BL) for (const col of b.cols) { col.trabada = null; col.empuje = 0; col.nEmp = 0; }
+    for (const b of BL) for (const col of b.cols) { col.comp = (col.comp || 0) + ((col.nEmp && !b.roto ? 1 : 0) - (col.comp || 0)) * Math.min(1, dt * 1.2); col.trabada = null; col.empuje = 0; col.nEmp = 0; }
     /* columnas trabadas: su primer hombre tiene a un rival en su carril a distancia de contacto */
     for (const b of BL) { if (b.roto) continue; b.cols.forEach((col, c) => {
       const cab = col.ids[0]; if (!cab) return; const [o, d] = delanteDe(cab);
@@ -112,10 +120,10 @@ export function crearBatalla({ semilla = 1, bloques = [], tu = null } = {}) {
       const vel = (b.postura === 'falange' ? MURO.vFalange : MURO.vAndar) * b.orden.avance;
       b.cols.forEach(col => {
         if (b.roto) return;
-        if (col.nEmp) { trabadas++; col.d += (col.empuje / col.nEmp + (b.orden.avance < -0.1 ? 0.3 * b.orden.avance : 0)) * dt; return; }
+        if (col.nEmp) { trabadas++; col.d += (col.empuje / col.nEmp + (b.orden.avance < -0.1 ? 0.3 * b.orden.avance : 0) - (col.cede || 0)) * dt; return; }
         col.tChoque = null; let v = vel; const cab = col.ids[0];
         if (cab && v > 0) { const [o, d] = delanteDe(cab); if (o) v = Math.min(v, Math.max(0, (d - MURO.contacto) * 1.5)); }
-        col.d += v * dt;
+        col.d += (v - (col.cede || 0)) * dt;
       });
       /* la columna que se ha quedado atrás o adelante de sus hombres (los empujan) no se va: el puesto no se aleja más de 0,8 m del primero */
       b.cols.forEach((col, c) => { const cab = col.ids[0]; if (!cab || b.roto) return; const p = puesto(cab), dd = (cab.x - p[0]) * Fx + (cab.z - p[1]) * Fz; if (dd < -0.8) col.d += (dd + 0.8); else if (dd > 0.8) col.d += (dd - 0.8); });
@@ -145,7 +153,7 @@ export function crearBatalla({ semilla = 1, bloques = [], tu = null } = {}) {
       const a = Math.min(1, 6 * dt); h.vx += (dx - h.vx) * a; h.vz += (dz - h.vz) * a; h.x += h.vx * dt; h.z += h.vz * dt;
       if (h.huye && Math.hypot(h.x - b.x, h.z - b.z) > 45) h.fuera = true;
     }
-    for (let it = 0; it < 2; it++) { rejilla(); separa(); } apartaDeCaidos();
+    for (let it = 0; it < 2; it++) { rejilla(); separa(); } enFila(); apartaDeCaidos();
     /* hacia dónde mira: su bloque; trabado, a su rival (poco); huyendo, hacia donde corre */
     for (const h of H) {
       if (!h.vivo || h.fuera) continue; let y = h.bloque.yaw;
@@ -153,6 +161,13 @@ export function crearBatalla({ semilla = 1, bloques = [], tu = null } = {}) {
       else if (h.rival && h.rival.vivo) { const r = Math.atan2(h.rival.x - h.x, -(h.rival.z - h.z)); y = h.bloque.yaw + Math.max(-0.45, Math.min(0.45, angDif(r, h.bloque.yaw))); }
       const d = angDif(y, h.yaw), m = 3.2 * dt; h.yaw += Math.max(-m, Math.min(m, d));
     }
+  }
+  /* OB-P1v8: en su columna nadie se mete encima del de delante (de frente, no solo de pies): la lanza en alto del de delante sale atrás por su regatón.
+     La 2.ª fila, a un paso largo; las demás, al menos a MURO.enFila */
+  function enFila() {
+    for (const b of BL) { if (b.roto) continue; const [Fx, Fz] = fr(b.yaw);
+      for (const col of b.cols) for (let k = 1; k < col.ids.length; k++) { const p = col.ids[k - 1], h = col.ids[k]; if (!p.vivo || !h.vivo || p.huye || h.huye) continue;
+        const a = (p.x - h.x) * Fx + (p.z - h.z) * Fz, min = k === 1 ? MURO.enFila + 0.2 : MURO.enFila; if (a < min) { h.x -= Fx * (min - a); h.z -= Fz * (min - a); } } }
   }
   function separa() {
     for (const h of H) {
@@ -233,7 +248,7 @@ export function crearBatalla({ semilla = 1, bloques = [], tu = null } = {}) {
     const r = porId.get(h.d.rival), t = B.t; h.golpes++; h.cansancio = Math.min(1, h.cansancio + ARMAS.hasta.cansa);
     if (!r || !r.vivo || r.huye || Math.hypot(r.x - h.x, r.z - h.z) > h.tropa.alcance + 0.4) { h.d = { fase: 'recupera', hasta: t + DUELO.recupera }; ev({ tipo: 'golpe', de: h.id, a: r ? r.id : null, res: 'aire' }); return; }
     h.cargaK = h.bloque.cols[h.col].cargaba && h.bloque.cols[h.col].tChoque != null && t - h.bloque.cols[h.col].tChoque < 10 ? h.tropa.carga / 100 * (1 - (t - h.bloque.cols[h.col].tChoque) / 10) : 0;
-    const R = impacto(h, r, rnd); ev({ tipo: 'golpe', de: h.id, a: r.id, res: R.res, dano: Math.round(R.dano * 1000) / 1000, tu: !!h.d.tu, contraTi: r === B.tu.h });
+    const R = h.mortal === r.id ? { res: 'muerte', dano: 1 } : impacto(h, r, rnd); h.mortal = null; ev({ tipo: 'golpe', de: h.id, a: r.id, res: R.res, dano: Math.round(R.dano * 1000) / 1000, tu: !!h.d.tu, contraTi: r === B.tu.h });
     if (R.res === 'parada') { h.d = { fase: 'abierto', hasta: t + DUELO.abierto }; r.cansancio = Math.min(1, r.cansancio + 0.015); return; }
     h.d = { fase: 'recupera', hasta: t + DUELO.recupera };
     if (R.res === 'bloqueo') { r.cansancio = Math.min(1, r.cansancio + 0.03); return; }
@@ -286,7 +301,14 @@ export function crearBatalla({ semilla = 1, bloques = [], tu = null } = {}) {
     cansa(id, cols, k) { const b = bloque(id); for (const c of cols) for (const h of b.cols[c].ids) h.cansancio = k; },
     vacia(id, cols, deja) { const b = bloque(id); for (const c of cols) { const col = b.cols[c]; while (col.ids.length > deja) { const h = col.ids[col.ids.length - 1]; h.vivo = false; h.fuera = true; h.muerto = { t: B.t, x: h.x, z: h.z, dx: 0, dz: 1, yaw: h.yaw }; b.muertos++; col.ids.pop(); if (B.tu.h === h) relevaJugador(h); } } },
     moral(id, m, causa) { const b = bloque(id); b.forzada = m; b.causaForzada = causa || null; },
-    mata(h, atk) { matar(h, atk || { x: h.x, z: h.z + 1, id: '?' }); }
+    mata(h, atk) { matar(h, atk || { x: h.x, z: h.z + 1, id: '?' }); },
+    /* OB-P1v8: el rival que tiene delante arma la lanzada y esta vez mata (se ve venir: armar → golpe → cae). → el que golpea, o null si no hay nadie */
+    lanzada(h) { if (!h || !h.vivo) return null; let r = null, dm = 9; for (const o of H) { if (o.bando === h.bando || !o.vivo || o.huye || o.fila !== 0) continue; const d = Math.hypot(o.x - h.x, o.z - h.z); if (d < dm && d < o.tropa.alcance + 0.3) { dm = d; r = o; } }
+      if (!r || r === B.tu.h && !auto) return null; if (r.d.fase === 'golpe') return null; r.d = { fase: 'arma', t0: B.t, fin: B.t + DUELO.arma, rival: h.id }; r.mortal = h.id; h.plan = null; alzar(h, B.t, false); ev({ tipo: 'arma', de: r.id, a: h.id }); return r; },
+    /* por columna, m/s que retrocede además de lo que le empujan (la parte de la línea que cede) */
+    cede(id, porCol) { const b = bloque(id); for (const [c, v] of Object.entries(porCol)) b.cols[c].cede = v; },
+    /* un hombre echa a correr antes que su bloque (los de la última fila, cuando la moral flaquea: Tuc. 5.72; Arquíloco fr. 5) */
+    huye(h) { if (!h || !h.vivo || h.huye) return; h.huye = true; h.tHuye = B.t; h.bloque.huidos++; h.plan = null; colocar(h.bloque); ev({ tipo: 'huye', id: h.id, fila: h.fila }); if (B.tu.h === h) relevaJugador(h); }
   };
   B.huella = () => H.map(h => [h.id, h.vivo ? 1 : 0, h.huye ? 1 : 0, Math.round(h.x * 100), Math.round(h.z * 100), Math.round(h.vida * 100)].join(',')).join(';') + '|' + BL.map(b => b.id + ':' + Math.round(b.moral * 1000) + ':' + b.causa).join(';');
   return B;

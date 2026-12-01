@@ -143,25 +143,40 @@ const GUION = Q.has('choque30'), T_GUION = Q.has('t') ? +Q.get('t') : null;
 const FASES = [[0, 'Se acercan al paso'], [6, 'Bajan las lanzas'], [8, 'Escudo contra escudo'], [10, 'Empujan y golpean'], [17, 'Caen los primeros'], [21, 'Argos cede por su derecha'], [25, 'Argos se rompe y huye']];
 let hecho = {};
 function guionInicia() {
-  hecho = {}; nueva({ za: 9.6, zb: -9.6, semilla: SEMILLA }); B.orden('a', { avance: 1 }); B.orden('b', { avance: 1 }); B.tu.auto = true;
+  hecho = {}; muere = {}; nueva({ za: 9.6, zb: -9.6, semilla: SEMILLA }); B.orden('a', { avance: 1 }); B.orden('b', { avance: 1 }); B.tu.auto = true;
 }
 /* las órdenes en su segundo (por el reloj de la batalla: lo mismo a tiempo real que simulado) */
 function guion() {
   if (!GUION || !B) return; const t = B.t, una = (k, s, fn) => { if (t >= s && !hecho[k]) { hecho[k] = 1; fn(); } };
-  una('cansa', 15, () => B.forzar.cansa('b', [5, 6, 7], 0.85));
+  /* OB-P1v8 · que cada rótulo sea verdad en la imagen (examen 3): caen hombres en el choque y en el empuje (el rival arma la lanzada y mata: se
+     ve venir), Argos se comba por su derecha a los 21 s, y la huida empieza por sus últimas filas antes de que el muro se rompa */
+  const cab = (b, c) => { const h = B.bloque(b).cols[c].ids[0]; return h && h.vivo && h !== B.tu.hombre() ? h : null; };
+  const cae = (k, s, b, c) => { una(k, s, () => { const h = cab(b, c); if (h) { muere[h.id] = s + 1.4; B.forzar.lanzada(h); } }); };
+  /* el que no cayó a la lanzada (se la paró el de al lado o se movió) cae igual poco después: el guion manda. Cada muerto, en otra columna o
+     cuando la línea ya se ha movido (si no, los cuerpos caen unos sobre otros) */
+  for (const id in muere) if (t >= muere[id]) { const h = B.porId(id); delete muere[id]; if (h && h.vivo) B.forzar.mata(h, B.rivalDe(h)); }
+  cae('m1', 9.2, 'b', 3); cae('m3', 11.5, 'b', 6); cae('m4', 13.2, 'b', 1); cae('m6', 15.6, 'b', 5);
+  una('cansa', 15, () => B.forzar.cansa('b', [4, 5, 6, 7], 0.85));
   /* a los 16 tu muro se para y ya no avanza: nadie pisa a los caídos, y no se persigue lejos (Tucídides 5.73: los espartanos no persiguen mucho) */
   una('alto', 16, () => B.orden('a', { avance: 0 }));
-  una('mata', 17, () => { for (const c of [5]) { const h = B.bloque('b').cols[c].ids[0]; if (h && h.vivo) B.forzar.mata(h, B.rivalDe(h)); } });
-  una('cede', 20, () => { B.forzar.moral('b', 0.4, 'cede terreno'); B.orden('b', { avance: -0.5 }); });
+  /* 17–21: caen los primeros de su ala derecha, uno tras otro */
+  cae('m7', 17.0, 'b', 7); cae('m8', 17.7, 'b', 4); cae('m10', 18.6, 'b', 2); cae('m11', 19.4, 'a', 6); cae('m12', 20.2, 'b', 6);
+  /* 21: cede por su derecha (columnas 4–7 de Argos, la más abierta la que más) y tu ala izquierda le sigue: la línea se comba */
+  una('cede', 20.6, () => { B.forzar.moral('b', 0.22, 'cede terreno'); B.orden('b', { avance: -0.4 }); B.forzar.cede('b', { 3: 0.1, 4: 0.3, 5: 0.55, 6: 0.75, 7: 0.9 }); B.orden('a', { avance: 0.7 }); });
+  cae('m13', 22.0, 'b', 7); cae('m14', 23.0, 'b', 5);
+  /* 23–25: se ve venir: los de la última fila de su derecha miran atrás y echan a correr, uno y luego otro */
+  for (const [k, s, c, q] of [['h1', 23.2, 7, 0], ['h2', 23.7, 6, 0], ['h3', 24.2, 7, 1], ['h4', 24.6, 5, 0]]) una(k, s, () => { const ids = B.bloque('b').cols[c].ids; B.forzar.huye(ids[ids.length - 1 - q] || null); });
   una('rompe', 25, () => B.forzar.moral('b', 1, 'bajas'));   /* forzada RESTA de la moral (motor.js): 1 la hunde */
 }
+let muere = {};
 const faseDe = t => { let f = FASES[0]; for (const x of FASES) if (t >= x[0]) f = x; return f; };
 /* la cámara de cine: claves [segundo, posición (a la derecha, alto, adelante), mira (lo mismo)] respecto al punto de choque */
 const CINE = [[0, [13, 3.0, -2], [0, 1.1, 0]], [6, [9, 2.5, -2.5], [-0.5, 1.2, 0]], [9, [7.5, 2.4, -2.5], [-1.2, 1.2, 0.3]],
-  [16, [8, 3.0, -3.5], [-1.6, 1.1, 0]], [20.5, [7, 7.5, -7], [-1.5, 0, -0.5]], [25, [4, 11, -10], [0, 0, -3]], [30, [3, 13, -12], [0, 0, -6]]];
+  [15, [6.5, 3.0, -5], [-1.6, 1.0, 0]], [18.5, [-6, 5.0, -7], [-3.2, 0.4, 0.4]], [21.5, [-10, 6.5, -5], [-4.2, 0.2, -0.8]], [25, [-8, 10, -9], [-3, 0, -3]], [30, [-4, 13, -12], [0, 0, -6]]];
+/* OB-P1v8: de los 15 s en adelante la cámara se pasa a TU IZQUIERDA (la derecha de Argos), por detrás de tu muro: ahí caen sus hombres y ahí se comba */
 /* en vertical, de 3/4 por detrás de tu muro y alto: las filas de los dos muros se apilan a lo alto de la pantalla (se ve lo hondo) */
 const CINE_V = [[0, [3.5, 6.5, -15], [0, 0.6, 0]], [6, [3, 5, -11], [0, 0.8, 0]], [9, [2.4, 4.2, -7.5], [0, 0.9, 0.8]],
-  [16, [2.8, 4.6, -8.5], [-0.5, 0.8, 0.5]], [20.5, [3.5, 10, -11], [-0.5, 0, -0.5]], [25, [2.5, 14, -12], [0, 0, -3]], [30, [2, 16, -13], [0, 0, -6]]];
+  [15, [1.5, 4.6, -8.5], [-0.8, 0.8, 0.5]], [19, [-2.5, 5.5, -9], [-2.2, 0.4, 0]], [21.5, [-4, 9, -10.5], [-2.2, 0, -0.8]], [25, [-3, 14, -12], [-0.5, 0, -3]], [30, [-2, 16, -13], [0, 0, -6]]];
 function camCine(p, m) {
   const a = B.bloque('a'), o = B.bloque('b'), F = [Math.sin(a.yaw), -Math.cos(a.yaw)], R = [Math.cos(a.yaw), Math.sin(a.yaw)];
   let dz = o.z - a.z, dx = o.x - a.x; const l = Math.hypot(dx, dz), k0 = l > 12 ? 12 / l : 1; const cx = a.x + dx * k0 / 2, cz = a.z + dz * k0 / 2;
