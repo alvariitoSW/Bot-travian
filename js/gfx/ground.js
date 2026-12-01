@@ -248,7 +248,7 @@ export function crearSuelo3(texs, U, bosquetes) {
   const Cj = juego(true, 11), Pj = juego(false, 23);
   /* mapa de calor */
   const cc = document.createElement('canvas'); cc.width = cc.height = N_CALOR; const cg = cc.getContext('2d'), tCal = new THREE.CanvasTexture(cc); tCal.colorSpace = THREE.NoColorSpace; tCal.flipY = false; tCal.magFilter = tCal.minFilter = THREE.LinearFilter; tCal.generateMipmaps = false;
-  const uCal = { value: 0 }, uEst = { value: new THREE.Vector3(1, 1, 1) }, uTer = { value: new THREE.Vector3(1, 1, 1) };
+  const uCal = { value: 0 }, uPol = { value: 0 }, uEst = { value: new THREE.Vector3(1, 1, 1) }, uTer = { value: new THREE.Vector3(1, 1, 1) };
   /* malla: densa en el centro, se estira hacia fuera (igual que ciudad2, algo más densa cerca) */
   const NN = 128, pos = new Float32Array((NN + 1) * (NN + 1) * 3), idx = [], f = u => Math.sign(u) * (Math.abs(u) * 520 + Math.pow(Math.abs(u), 3.2) * 3300);
   for (let j = 0; j <= NN; j++) for (let i = 0; i <= NN; i++) { const x = f(i / NN * 2 - 1), z = f(j / NN * 2 - 1) + CZ, o = (j * (NN + 1) + i) * 3; pos[o] = x; pos[o + 1] = altura(x, z); pos[o + 2] = z; }
@@ -256,9 +256,9 @@ export function crearSuelo3(texs, U, bosquetes) {
   const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setIndex(idx); geo.computeVertexNormals();
   const mat = new THREE.MeshLambertMaterial({ color: '#ffffff' });
   mat.onBeforeCompile = sh => {
-    Object.assign(sh.uniforms, { uMC: { value: Cj.m }, uTC: { value: Cj.t }, uMP: { value: Pj.m }, uTP: { value: Pj.t }, uCalor: { value: tCal }, uCal, tDry: { value: texs.terr_grass }, tGreen: { value: texs.terr_dry }, tDirt: { value: texs.terr_dirt }, tPav: { value: texs.terr_paving }, uRuido: U.uRuido, uTiempo: U.uTiempo, uEst, uTer, uPlano: U.uPlano || { value: 0 } });
+    Object.assign(sh.uniforms, { uMC: { value: Cj.m }, uTC: { value: Cj.t }, uMP: { value: Pj.m }, uTP: { value: Pj.t }, uCalor: { value: tCal }, uCal, tDry: { value: texs.terr_grass }, tGreen: { value: texs.terr_dry }, tDirt: { value: texs.terr_dirt }, tPav: { value: texs.terr_paving }, uRuido: U.uRuido, uTiempo: U.uTiempo, uEst, uTer, uPol, uPlano: U.uPlano || { value: 0 } });
     sh.vertexShader = 'varying vec3 vWP;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n vWP = (modelMatrix * vec4(transformed, 1.0)).xyz;');
-    sh.fragmentShader = `varying vec3 vWP; uniform sampler2D uMC, uTC, uMP, uTP, uCalor, tDry, tGreen, tDirt, tPav; uniform float uCal, uPlano; uniform vec3 uEst, uTer;\n${GLSL_NUBES}\n` + sh.fragmentShader.replace('#include <map_fragment>', `
+    sh.fragmentShader = `varying vec3 vWP; uniform sampler2D uMC, uTC, uMP, uTP, uCalor, tDry, tGreen, tDirt, tPav; uniform float uCal, uPlano, uPol; uniform vec3 uEst, uTer;\n${GLSL_NUBES}\n` + sh.fragmentShader.replace('#include <map_fragment>', `
       vec2 uc = (vWP.xz - vec2(0.0, ${CZ.toFixed(1)})) / ${(EC * 2).toFixed(1)} + 0.5, up = clamp(vWP.xz / ${(EP * 2).toFixed(1)} + 0.5, 0.002, 0.998);
       vec2 dc = abs(uc - 0.5); float kc = 1.0 - smoothstep(0.42, 0.495, max(dc.x, dc.y));
       vec3 mc = texture2D(uMC, uc).rgb, mp = texture2D(uMP, up).rgb, tc = texture2D(uTC, uc).rgb, tp = texture2D(uTP, up).rgb;
@@ -290,6 +290,10 @@ export function crearSuelo3(texs, U, bosquetes) {
       float kCalle = max(smoothstep(0.35, 0.75, tierra), smoothstep(0.4, 0.7, losa)); float lp = dot(col, vec3(0.3, 0.5, 0.2));
       vec3 prado = mix(vec3(lp), col, 1.4) * vec3(0.92, 1.02, 0.66); prado = mix(prado, mix(vec3(0.50, 0.50, 0.24), vec3(0.34, 0.45, 0.19), clamp(verde * 1.2 + g2 - 0.45, 0.0, 1.0)) * (0.55 + 1.1 * lp), 0.5);
       vec3 calle = mix(col, vec3(0.84, 0.76, 0.58) * (0.6 + 0.8 * lp), 0.6);
+      /* CV1b: en la polis (atardecer cálido) el plano es tierra ocre con hierba seca y caminos de piedra clara, no prado verde limón. Roma: uPol = 0, igual que antes */
+      vec3 pradoP = mix(vec3(0.62, 0.46, 0.28), vec3(0.53, 0.47, 0.28), clamp(verde * 1.2 + g2 - 0.45, 0.0, 1.0)) * (0.6 + 0.75 * lp) * (0.9 + 0.2 * g6);
+      vec3 calleP = mix(col, vec3(0.86, 0.82, 0.74) * (0.7 + 0.7 * lp), 0.8);
+      prado = mix(prado, pradoP, uPol); calle = mix(calle, calleP, uPol);
       col = mix(col, mix(prado, calle, kCalle), uPlano * (1.0 - ca.a * uCal));
       diffuseColor.rgb = col * mix(uEst, vec3(1.0), uPlano * 0.6) * uTer * mix(nubes(vWP), 1.0, uPlano);`);
   };
@@ -301,7 +305,8 @@ export function crearSuelo3(texs, U, bosquetes) {
     terreno(t) { uTer.value.set(...(TINTE_TERRENO[t] || [1, 1, 1])); },
     estacion(k, f) { uEst.value.set(...tintesEstacion(k, f).suelo); },
     /* repinta lo construido sobre el terreno base */
-    pintar(E) { const fb = E.edificios.map(e => e.tipo === 'granja' ? (e.obra ? 'o' : e.ruina ? 'r' : 'g') : '').join('') + '|' + E.vias.length + '|' + E.vias.filter(v => v.emp).length + '|' + E.muralla.fase + '|' + !!E.foro, basto = fb !== this.fb; this.fb = fb;
+    pintar(E) { uPol.value = E.cultura === 'grie' && typeof window !== 'undefined' && window.Game && window.Game.state && window.Game.state.polis ? 1 : 0;      // CV1b: suelo de tarde en la partida de polis
+      const fb = E.edificios.map(e => e.tipo === 'granja' ? (e.obra ? 'o' : e.ruina ? 'r' : 'g') : '').join('') + '|' + E.vias.length + '|' + E.vias.filter(v => v.emp).length + '|' + E.muralla.fase + '|' + !!E.foro, basto = fb !== this.fb; this.fb = fb;
       for (const J of basto ? [Cj, Pj] : [Cj]) { for (const [g, b] of [[J.M, J.bM], [J.T, J.bT]]) { g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'copy'; g.drawImage(b, 0, 0); g.globalCompositeOperation = 'source-over'; } J.pon(); pintarCiudad3(J.M, J.T, E, J.fino); J.m.needsUpdate = J.t.needsUpdate = true; } },
     /* notas (Float32Array N_CALOR²) o null para apagar */
     calor(notas) { if (!notas) { uCal.value = 0; return; } const im = cg.createImageData(N_CALOR, N_CALOR), d = im.data;

@@ -14,6 +14,7 @@ Cómo se trabaja cada sesión: §7 (gobierno).
 - Referencias de lo que quiere: batallas y mapa «tipo Total War», ciudad y economía «tipo Travian/Ikariam».
   Se toman **ideas**, nunca su código ni su arte.
 - Decide él: reglas, arquitectura, quitar cosas, cambios de aspecto grandes. Lo pequeño y obvio, se hace.
+- **Toda pregunta sobre cómo queda algo va con lo que hay que valorar a la vista** (usuario, 30/11): capturas enviadas o un enlace que se abra en el móvil, en el mismo mensaje que la pregunta. Sin imagen o enlace, no se pregunta.
 
 ## 2. Arquitectura (no reabrir sin preguntar)
 - **Dos sistemas separados**: campaña/ciudad (`js/game.js`, `js/data.js`) y guerra (`js/battle.js`). La batalla recibe
@@ -78,6 +79,7 @@ Guía de una página: `gobierno/LEEME.md`. Lo esencial:
   `gobierno/estudios/REF-batallas-referencias.md` antes de cerrar; quien diseñe batallas la lee primero y no le pide que repita.
 - **Mirar fuera**: skills `ingenieria-reversa` (una mecánica de otro juego) y `radar` (arte libre, técnica, historia).
   Ideas sí; código y arte de juegos comerciales, nunca.
+- **Contexto** (usuario, 30/11): ninguna conversación pasa del **45–50 % de contexto**. Al acercarse, la sesión deja un parte de relevo (estado, archivos, qué falta, gasto) y se cierra; sigue otra sesión nueva desde ese parte. Vale también para el vigía.
 - **Gasto** (usuario 28/11, «vale»): cada tarea declara su presupuesto antes de empezar; su **tope es el doble**. Si va a pasarse, para y avisa al usuario, que decide si sigue. Se mide con `node gobierno/gasto.mjs` y se apunta en el parte. El director no construye.
   **Sin Fable** (usuario, 18/11: «hay que dejar de usar Fable 5.2»): dirige, diseña y construye **Opus**. Excepción (usuario, 25/11, «Fable diseña y construye»): AM1 y AM2 del mapa vivo, con gasto medido. La skill
   `ahorro` revisa los partes y propone recortes.

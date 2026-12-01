@@ -240,7 +240,7 @@ function infoGuardada() {
     const cs = st.cities || {}, ids = Object.keys(cs), mias = ids.filter(k => cs[k] && cs[k].owner === 'roma');
     let hombres = 0; for (const k of mias) for (const u in (cs[k].units || {})) hombres += cs[k].units[u] || 0;
     for (const m of (st.marches || [])) if (m.owner === 'roma') for (const u in (m.units || {})) hombres += m.units[u] || 0;
-    return { fecha: G.dateStr(st.t, st.anio0), gen: st.hero && st.hero.name || '', mias: mias.length, total: ids.length, hombres, fin: !!st.over };
+    return { fecha: G.dateStr(st.t, st.anio0), gen: st.hero && st.hero.name || '', mias: mias.length, total: ids.length, hombres, fin: !!st.over, polis: st.polis && D.POLIS[st.polis] ? D.POLIS[st.polis].n : '' };   // PL4d: en partida de polis, la portada no habla de Roma
   } catch (e) { return null; }
 }
 function subGuardada() { const i = infoGuardada(); return i ? i.fecha : ''; }
@@ -258,7 +258,7 @@ function showMenu() {
       '<button class="btn ro-sello mcont" data-act="new"><span class="msello"></span>Empezar la campaña</button></section>'
     : '<section class="mcarta ro-papiro"><p class="ro-rubrica">Tu campaña</p><p class="mtit">' + esc(inf.fecha) + '</p>' +
       '<p class="mmeta">' + (inf.gen ? esc(inf.gen) + ' · ' : '') + inf.mias + (inf.mias === 1 ? ' ciudad' : ' ciudades') + ' · ' + milesTxt(inf.hombres) + ' soldados' + (inf.fin ? ' · <b>terminada</b>' : '') + '</p>' +
-      '<div class="mprog"><i style="width:' + Math.round(100 * inf.mias / Math.max(1, inf.total)) + '%"></i></div><p class="mprogt"><span>Ciudades de Roma</span><b>' + inf.mias + ' de ' + inf.total + '</b></p>' +
+      '<div class="mprog"><i style="width:' + Math.round(100 * inf.mias / Math.max(1, inf.total)) + '%"></i></div><p class="mprogt"><span>' + (inf.polis ? 'Ciudades de ' + esc(inf.polis) : 'Ciudades de Roma') + '</span><b>' + inf.mias + ' de ' + inf.total + '</b></p>' +
       '<button class="btn ro-sello mcont" data-act="continue"><span class="msello"></span>Continuar</button></section>';
   $('menu').innerHTML = MFONDO +
     '<header class="mtop">' + AGUILA + '<div><h1>AQVILA</h1><div class="sub">El ascenso de Roma · 280–146 a.C.</div></div></header>' + tarjeta +
@@ -381,7 +381,7 @@ function hojaEstHtml(h, mas) {
   const res = D.RES.map(r => { const a = (h.entra && h.entra[r]) || { recogido: 0, gastado: 0, perdido: 0, ahora: G.reserva(r) };
     return '<div class="he-r"><span class="he-ri">' + D.RES_ICON[r] + '<b>' + fmt(a.ahora) + '</b></span><span class="he-rn">' + esc(RES_NOM[r] || r) + '</span><small>+' + fmt(a.recogido) + (a.gastado - (a.ordenado || 0) >= 1 ? ' · −' + fmt(a.gastado - (a.ordenado || 0)) : '') + '</small>' + (a.ordenado >= 1 ? '<small class="ord">−' + fmt(a.ordenado) + ' en obras y tropas</small>' : '') + (a.perdido > 0 ? '<small class="mal">−' + fmt(a.perdido) + ' sin sitio</small>' : '') + '</div>'; }).join('');
   const hayMas = Object.keys(HE_CORTO).some(k => L[k].length > HE_CORTO[k]);
-  const sen = D.SENADO.sala && G.senadoSala() ? '<button class="btn ro-bronce" data-act="inf-senado" id="inf-senado">Ir al Senado</button>' : '';   // SN2
+  const sen = D.SENADO.sala && !G.polis() && G.senadoSala() ? '<button class="btn ro-bronce" data-act="inf-senado" id="inf-senado">Ir al Senado</button>' : '';   // SN2
   return '<i class="inf-sello">' + RO_LACRE + '</i><div class="inf-t">' + esc(h.titulo || G.dateStr(S().t)) + '</div><div class="he-cu">' +
     '<div class="he-s he-entra"><b class="he-st">Entra</b><div class="he-rs">' + res + '</div></div>' +
     sec('acaba', 'Se acaba', 'Nada terminó esta estación.') + sec('siguiente', 'La próxima estación', 'Nada termina la próxima estación.') + sec('pasa', 'Pasa', '') + sec('avisos', 'Consejo', '') + '</div>' +
@@ -414,7 +414,7 @@ function setTxt(id, v) { const e = $(id); if (e && e.dataset.k !== v) { e.datase
 /* MN1: barra de seis (Ciudad · Senado · Saber · Tropas · Mapa · Imperio). Sin modos: cada pestaña marca su botón */
 const BARRA_DE = { city: 'ciudad', senado: 'senado', saber: 'saber', army: 'tropas', map: 'mapa', imperio: 'imperio', hero: 'imperio' };
 function hudDock() {
-  musicaPantalla();
+  musicaPantalla(); barraPolis();
   const s = S(); if (!s || G.fundando()) return; cityOk(); const nm = s.marches.filter(m => m.owner === 'roma').length;
   const t3 = UI.tab === 'city' && UI.cityList && UI.cityV ? '' : (BARRA_DE[UI.tab] || '');
   document.querySelectorAll('#tabs3 button').forEach(b => { const on = b.dataset.v === t3; b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); }); $('app').dataset.tab = t3; $('app').dataset.vista = UI.tab; $('app').toggleAttribute('data-sala', UI.tab === 'senado' && (UI.senT || 'hoy') === 'hoy' && !!G.senadoSala());   // MN2: solo en la pestaña «Hoy se vota»   // SN2: en la sala, Votar y Dejar pasar van abajo y «Pasar estación» sube a la tira
@@ -459,6 +459,7 @@ function volverAlMapa() { UI.deMapa = false; setTab('map'); if (UI.map) UI.map.r
 
 /* ---------- paneles ---------- */
 function setTab(t) {
+  if (t === 'senado' && G.polis()) t = 'city';   // PL4c (usuario 2A): en la partida de polis no se entra al Senado romano por ningún sitio
   if (UI.cityV && UI.cityV.enCalles) UI.cityV.calles(false); document.body.classList.remove('encalles');   // CD2a: al cambiar de pestaña se sale del modo calles
   if (window.MINISTROS_UI) MINISTROS_UI.cerrar();   // CDe1: la hoja de ministros no sobrevive al cambio de pestaña
   if (UI.fundar) cerrarFundar(true);
@@ -586,6 +587,7 @@ function render() {
   if (UI.tab === 'city' && UI.cityV && !UI.cityList) { renderCity3D(); tickUI(); return; }
   if (UI.tab === 'saber' && UI.svDown) { UI.dirty = true; return; }   // no repintar entre pulsar y soltar: se perderían los toques
   const v = $('view'), st = v.scrollTop;
+  if (UI.tab === 'senado' && G.polis()) UI.tab = 'city';   // PL4c (2A)
   v.innerHTML = UI.tab === 'imperio' ? viewImperio() : UI.tab === 'city' ? viewCity() : UI.tab === 'army' ? viewArmy() : UI.tab === 'hero' ? viewHero() : UI.tab === 'senado' ? viewSenado() : UI.tab === 'saber' ? viewSaber() : viewLog();
   if (UI.tab === 'senado' && window.MINISTROS_UI && $('mn-aqui')) abreMinistros($('mn-aqui'));   // CDe3
   if (UI.tab !== 'army') tintaDom(v);   // MR2c: iconos de tinta en los menús (la guerra no se toca)
@@ -709,7 +711,7 @@ function marketHtml() {
   const r2 = rate * (UI.mt === 'hierro' ? D.HIERRO_COMPRA : 1);   // CE2: el hierro comprado rinde menos (escasea fuera de las vetas)
   const pr = G.previsionCierre(), sobra = D.RES.filter(r => r !== 'denarios' && pr[r].perdera >= 1), b = G.bienes(), ks = Object.keys(D.BIENES).filter(k => (b[k] || 0) >= 1);
   const sinVeta = !G.myCities().some(id => G.vetaHierro(id));
-  return '<div class="market mar mar-merc"><div class="btns"><button class="btn" data-act="mercadoui">Abrir el mercado (precios, rutas y Senado)</button></div><div class="tt">⚖️ Mercado · cambio ' + Math.round(rate * 100) + ' %</div><div class="mrow"><span>Doy</span>' + chips('mfrom', UI.mf) + '</div><div class="mrow"><span>Recibo</span>' + chips('mto', UI.mt) + '</div>' +
+  return '<div class="market mar mar-merc"><div class="btns"><button class="btn" data-act="mercadoui">Abrir el mercado (precios, rutas y ' + (G.polis() ? 'aduanas' : 'Senado') + ')</button></div><div class="tt">⚖️ Mercado · cambio ' + Math.round(rate * 100) + ' %</div><div class="mrow"><span>Doy</span>' + chips('mfrom', UI.mf) + '</div><div class="mrow"><span>Recibo</span>' + chips('mto', UI.mt) + '</div>' +
     '<div class="btns" style="flex-direction:row">' + [100, 500, 2000].map(n => '<button class="btn" data-act="trade" data-n="' + n + '" data-need=\'' + JSON.stringify({ [UI.mf]: n }) + '\'>' + n + ' ' + D.RES_ICON[UI.mf] + ' → ' + Math.floor(n * r2) + ' ' + D.RES_ICON[UI.mt] + '</button>').join('') + '</div>' +
     (UI.mt === 'hierro' ? '<div class="mnota">El hierro comprado sale caro: rinde el ' + Math.round(D.HIERRO_COMPRA * 100) + ' % del cambio.' + (sinVeta ? ' Solo hay vetas en Etruria y en Hispania.' : '') + '</div>' : '') +
     (sobra.length ? '<div class="mrow msob"><span>Sobra</span>' + sobra.map(r => '<button class="btn" data-act="cuvender" data-v="' + r + '">Vender lo que sobra · ' + D.RES_ICON[r] + ' ' + pr[r].perdera + '</button>').join('') + '</div>' : '') +
@@ -1034,9 +1036,18 @@ function mismoModal(id, pz, nueva) {
   document.addEventListener('pointerup', fin); document.addEventListener('pointercancel', fin);
   document.addEventListener('click', e => { if (UI.swipeT && Date.now() - UI.swipeT < 400 && e.target.closest('.imp-fila')) { e.stopPropagation(); e.preventDefault(); UI.swipeT = 0; } }, true);
 })();
+// PL3b: en una partida de polis la barra lleva un séptimo botón «Politeia» (abre la política de la polis); en una romana no hay botón ni hueco
+function barraPolis() {
+  const b = $('tabs3'); if (!b) return; const hay = !!(G.polis() && window.POLITEIA_UI), esta = !!b.querySelector('[data-act="politeia"]');
+  if (hay && !esta) b.insertAdjacentHTML('beforeend', '<button data-act="politeia" data-v="politeia" title="Politeia" aria-label="Politeia"><i><img src="assets/politeia/icono-politeia.svg" alt=""></i><span>Politeia</span></button>');
+  else if (!hay && esta) b.querySelector('[data-act="politeia"]').remove();
+  // PL4c (usuario «1B»): en la partida de polis no sale «Senado»: su sala es la romana (cónsules, tribuno, Pirro) y la política griega es Politeia
+  const sen = b.querySelector('[data-v="senado"]'); if (sen) sen.style.display = G.polis() ? 'none' : '';
+  b.dataset.n = String(b.querySelectorAll('button:not([style*="none"])').length);
+}
 function buildTabs() {
   const ICO_SAB = svgIco('<path d="M6 4h11a2 2 0 0 1 0 4H6M6 4a2 2 0 0 0 0 4v12h11a2 2 0 0 0 0-4H8M9 11h6M9 14h4"/>');
-  $('tabs3').innerHTML = [['ciudad', 'nav-ciudad', 'Ciudad'], ['senado', 'nav-senado', 'Senado'], ['saber', 'nav-saber', 'Saber'], ['tropas', 'nav-tropas', 'Tropas'], ['mapa', 'nav-mapa', 'Mapa'], ['imperio', 'nav-imperio', 'Imperio']].map(t => '<button data-act="barra" data-v="' + t[0] + '" title="' + t[2] + '" aria-label="' + t[2] + '"><i><img src="assets/iconos/' + t[1] + '.svg" alt=""></i><span>' + t[2] + '</span></button>').join('');
+  $('tabs3').innerHTML = [['ciudad', 'nav-ciudad', 'Ciudad'], ['senado', 'nav-senado', 'Senado'], ['saber', 'nav-saber', 'Saber'], ['tropas', 'nav-tropas', 'Tropas'], ['mapa', 'nav-mapa', 'Mapa'], ['imperio', 'nav-imperio', 'Imperio']].map(t => '<button data-act="barra" data-v="' + t[0] + '" title="' + t[2] + '" aria-label="' + t[2] + '"><i><img src="assets/iconos/' + t[1] + '.svg" alt=""></i><span>' + t[2] + '</span></button>').join(''); barraPolis();
   $('bpest').innerHTML = [['yo', 'Lo hago yo'], ['encargar', 'Encargar'], ['gobernador', 'Gobernador']].map((t, i) => '<button role="tab" data-act="bpest" data-v="' + t[0] + '"' + (i && !(t[0] === 'gobernador' && window.GOBERNADOR && window.GobernadorUI) ? ' class="off" aria-disabled="true"' : i ? '' : ' class="on" aria-selected="true"') + '>' + t[1] + '</button>').join('');   // MN1: «Encargar» (CE8) y «Gobernador» (MN3), aún huecos
 }
 /* ---------- consejo y piezas (CN4): el consejo habla de piezas, no de niveles de edificio ---------- */

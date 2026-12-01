@@ -15,7 +15,7 @@ import * as Civicas from './civicas.js';          // CN15d: dique, arca del foro
 import * as trajin from './trajin.js';              // CN15b: cuadrilla de obra y recuas (lo escribe otro encargo)
 import * as Fachadas from './fachadas.js';           // CN15a: puestos, toldos y ropa de la plaza y los barrios (lo escribe otro encargo)
 import { crearRio, crearCielo, texturaRuido, texturasMundo, loadGroundTextures, crearSuelo3, GLSL_NUBES, tintesEstacion, OPC_SUELO } from './ground.js';
-import { altura, RIO, NIVEL_RIO, azar, distRio, ponMar } from './mundo.js';
+import { altura, RIO, NIVEL_RIO, azar, distRio, ponMar, ARX, zRio } from './mundo.js';
 import * as CI from '../ciudad.js';
 import * as Calles from '../calles.js';           // CD2a: calles con el dedo y el arquitecto (reglas)
 import * as Calles3d from './calles3d.js';
@@ -170,7 +170,9 @@ const TINTE_O = { galos: { m: [0.97, 1.03, 0.94], t: [0.96, 1.02, 0.95] }, ibero
 let cul = 'roma', tinteO = null;
 function tinteBase(a, b) {                               // muro y teja por cultura (grie y cart: la función tinte() de gobierno/maquetas/ciudad2)
   const v = 0.9 + 0.2 * ((a * 7.13) % 1), cx = familia() === CASAS_C.roma ? 'roma' : cul;
-  if (cx === 'grie') { const muro = a < 0.7 ? lerp3([1.12, 1.06, 0.94], [1.04, 0.95, 0.80], a / 0.7) : [0.98, 0.84, 0.64], teja = b < 0.5 ? [1.12, 1.02, 0.92] : b < 0.85 ? [0.98, 0.94, 0.88] : [0.8, 0.76, 0.72]; return { muro: muro.map(x => x * v), teja: [...teja, a < 0.7 ? 0.85 : 0.4] }; }
+  if (cx === 'grie') { let muro = a < 0.7 ? lerp3([1.12, 1.06, 0.94], [1.04, 0.95, 0.80], a / 0.7) : [0.98, 0.84, 0.64], teja = b < 0.5 ? [1.12, 1.02, 0.92] : b < 0.85 ? [0.98, 0.94, 0.88] : [0.8, 0.76, 0.72];
+    if (esPolis()) { muro = lerp3(muro, [1.14, 1.1, 1.02], 0.4); teja = lerp3(teja, [1.24, 0.8, 0.62], 0.55); }      // CV1: en la polis, muro más claro y teja rojiza
+    return { muro: muro.map(x => x * v), teja: [...teja, a < 0.7 ? 0.85 : 0.4] }; }
   if (cx === 'cart') { const muro = a < 0.3 ? [0.98, 0.92, 0.80] : a < 0.8 ? lerp3([0.98, 0.84, 0.60], [0.88, 0.72, 0.52], (a - 0.3) / 0.5) : [0.82, 0.66, 0.50]; return { muro: muro.map(x => x * v), teja: [0.9, 0.86, 0.8, a < 0.3 ? 0.7 : 0.25] }; }
   const r = tinte(a, b); if (!tinteO) return r; return { muro: r.muro.map((x, i) => x * tinteO.m[i]), teja: [r.teja[0] * tinteO.t[0], r.teja[1] * tinteO.t[1], r.teja[2] * tinteO.t[2], r.teja[3]] };
 }
@@ -249,11 +251,12 @@ const SOL_P = new THREE.Vector3(-0.90, 0.60, 0.36).normalize(), _dirP = new THRE
 const PLANO_LUZ = { exposicion: 0.08, hemi: 0.7, sol: 0.12, sombra: 0.42 }, _solC = new THREE.Color('#ffdfb4'), _hemC = new THREE.Color('#b6c6de'), _hemG = new THREE.Color('#927252'), LUZ_PLANO = { sol: new THREE.Color('#ffd49c'), cielo: new THREE.Color('#f7e6cc'), suelo: new THREE.Color('#b09a70') }, AZUL_RIO = new THREE.Color('#2a8cc4'), _rio0 = new THREE.Color('#3f8fb8');
 function ambientePlano() {
   const k = Math.max(0, Math.min(1, (1 - nieblaK) / 0.98)); scene.fog.density = nieblaBase * nieblaK;
-  hemi.intensity = hemiBase * (1 + PLANO_LUZ.hemi * k); sol.intensity = solBase * (1 + PLANO_LUZ.sol * k); renderer.toneMappingExposure = 1.02 + PLANO_LUZ.exposicion * k;
+  const pol = esPolis(); hemi.intensity = hemiBase * (1 + PLANO_LUZ.hemi * k); sol.intensity = solBase * (1 + PLANO_LUZ.sol * k); renderer.toneMappingExposure = (1.02 + PLANO_LUZ.exposicion * k) * (pol ? 1.06 - 0.14 * k : 1);
   /* CV4a: en plano la luz es clara y neutra (sin el tinte frío o dorado de la estación en tejados y suelo) y las sombras, más suaves; de cerca no cambia nada */
-  U.uPlano.value = k; sol.color.copy(_solC).lerp(LUZ_PLANO.sol, k * 0.85); hemi.color.copy(_hemC).lerp(LUZ_PLANO.cielo, k * 0.85); hemi.groundColor.copy(_hemG).lerp(LUZ_PLANO.suelo, k * 0.85); if (sol.shadow) sol.shadow.intensity = 1 - PLANO_LUZ.sombra * k;
+  const kn = k * (pol ? 0.35 : 0.85);      // CV1: en la polis, la vista de arriba conserva buena parte del atardecer
+  U.uPlano.value = k; sol.color.copy(_solC).lerp(LUZ_PLANO.sol, kn); hemi.color.copy(_hemC).lerp(LUZ_PLANO.cielo, kn); hemi.groundColor.copy(_hemG).lerp(LUZ_PLANO.suelo, kn); if (sol.shadow) sol.shadow.intensity = 1 - PLANO_LUZ.sombra * k;
   { const kq = Math.round(k * 20) / 20; if (kq !== kqLuz) { kqLuz = kq; _dirP.copy(SOL).lerp(SOL_P, kq).normalize(); sol.position.set(0, 0, -70).addScaledVector(_dirP, 1500); const sc = sol.shadow && sol.shadow.camera; if (sc) { const RS = 600 + 340 * kq; sc.left = -RS; sc.right = RS; sc.top = RS; sc.bottom = -RS; sc.updateProjectionMatrix(); } sombraPend = true; } }
-  if (rio && rio.material) rio.material.color.copy(_rio0).lerp(AZUL_RIO, k);
+  if (rio && rio.material) rio.material.color.copy(pol ? MAR_VINO : _rio0).lerp(pol ? MAR_PLANO : AZUL_RIO, k);      // CV1: en la polis, mar color vino
   if (copasM) { copasM.visible = k > 0.02 && copasM.count > 0; copasM.material.opacity = k; }
 }
 function luz() {
@@ -261,14 +264,144 @@ function luz() {
   const u = t / 3, a = u - 0.5, i0 = Math.floor(a), f = _sm(a - i0), A = ANCLAS[((i0 + 3) % 4 + 4) % 4], B = ANCLAS[((i0 + 4) % 4 + 4) % 4], ks = ((Math.floor(u) + 3) % 4 + 4) % 4; estK = ((i0 + 3) % 4 + 4) % 4; estF = f; Campos.estacion(estK, estF);
   const fm = t - Math.floor(t), oro = DIA_NOCHE ? Math.min(1, _sm((fm - 0.7) / 0.25) + 1 - _sm(fm / 0.12)) : 0;          // tarde dorada: sube al final del mes y baja al empezar el siguiente
   noche = DIA_NOCHE ? Math.min(1, _sm((fm - 0.85) / 0.12) + 1 - _sm(fm / 0.08)) : 0;
-  if (ks !== estSol) { estSol = ks; SOL.copy(ANCLAS[ks].dir); sol.position.set(0, 0, -70).addScaledVector(SOL, 1500); if (cieloU) cieloU.uSol.value.copy(SOL); sombraPend = true; }
+  const at = esPolis() ? ATARDECER : null, kd = ks + (at ? 10 : 0);      // CV1: en la polis, sol bajo de atardecer
+  if (kd !== estSolD) { estSolD = kd; estSol = ks; SOL.copy(at ? at.dir : ANCLAS[ks].dir); sol.position.set(0, 0, -70).addScaledVector(SOL, 1500); if (cieloU) cieloU.uSol.value.copy(SOL); sombraPend = true; }
   _solC.copy(A.sol).lerp(B.sol, f).lerp(ORO.sol, oro * 0.75); solBase = (A.si + (B.si - A.si) * f) * (1 - 0.3 * oro);
   _hemC.copy(A.hc).lerp(B.hc, f).lerp(ORO.hc, oro * 0.45); _hemG.copy(A.hg).lerp(B.hg, f); hemiBase = (A.hi + (B.hi - A.hi) * f) * (1 - 0.18 * oro);
-  _c1.copy(A.h).lerp(B.h, f).lerp(ORO.h, oro * 0.5); scene.background.copy(_c1); scene.fog.color.copy(_c1); nieblaBase = A.fog + (B.fog - A.fog) * f; ambientePlano();
+  _c1.copy(A.h).lerp(B.h, f).lerp(ORO.h, oro * 0.5); nieblaBase = A.fog + (B.fog - A.fog) * f;
+  if (at) { _solC.lerp(at.sol, 0.85); solBase = at.si; _hemC.lerp(at.hc, 0.8); _hemG.lerp(at.hg, 0.7); hemiBase = at.hi; _c1.lerp(at.h, 0.85); nieblaBase = at.fog; }
+  scene.background.copy(_c1); scene.fog.color.copy(_c1); ambientePlano();
   if (cieloU) for (const c of cieloU.uH) c.copy(_c1);
 }
 const sol = new THREE.DirectionalLight('#ffdfb4', 3.3), hemi = new THREE.HemisphereLight('#b6c6de', '#927252', 1.45);
 function ponerLuz() { const RS = 600; sol.position.set(0, 0, -70).addScaledVector(SOL, 1500); sol.target.position.set(0, 0, -70); sol.castShadow = true; const s = sol.shadow; s.mapSize.set(2048, 2048); s.camera.left = -RS; s.camera.right = RS; s.camera.top = RS; s.camera.bottom = -RS; s.camera.near = 500; s.camera.far = 2600; s.bias = -0.0006; s.normalBias = 0.5; s.radius = 2.2; s.camera.updateProjectionMatrix(); scene.add(sol, sol.target, hemi); }
+
+/* ---------- CV1 (usuario, 30/11, «1A y C» y «2B»): la ciudad de la polis con el ambiente de las láminas de la Politeia ----------
+   Solo en la partida de polis (Game.state.polis y ciudad griega): Roma y sus ciudades no cambian. Todo es vista; no toca reglas ni datos.
+   Atardecer dorado, cielo de tarde con nubes encendidas, mar color vino, acrópolis en la colina con un templo grande (licencia de juego, «2B»),
+   naves junto a un muelle, cipreses y olivos, estandartes con el emblema de cada polis (la lechuza solo en Atenas), braseros con humo y corrillos
+   en el ágora. El arte es el de siempre (0 A.D., CC BY-SA 3.0: templo, naves y árboles) y figuras por código. POLIS_AMBIENTE = false lo apaga. */
+export const POLIS_AMBIENTE = true;
+const esPolis = () => POLIS_AMBIENTE && cul === 'grie' && !!(window.Game && window.Game.state && window.Game.state.polis);
+const ATARDECER = { dir: new THREE.Vector3(-0.9, 0.2, -0.38).normalize(), sol: new THREE.Color('#ffc088'), si: 3.5, hc: new THREE.Color('#cdbab6'), hg: new THREE.Color('#7e5c46'), hi: 1.55, h: new THREE.Color('#e9a676'), fog: 0.00019 };
+const MAR_VINO = new THREE.Color('#4a3f70'), MAR_PLANO = new THREE.Color('#4a4a82'), MAR_BRILLO = new THREE.Color('#e09a58'), MONTES_P = ['#4c3a50', '#6c5068', '#8e6c78'];
+/* emblema y color de cada polis: Atenas, la lechuza; las demás, el signo de sus monedas (Corinto la qoppa, Tebas el escudo beocio, Calcis la rueda,
+   Mileto la estrella del león). Licencia de juego: las polis no llevaban estandartes así; es para reconocer la ciudad de un vistazo */
+const EMBLEMA = { atenas: ['#2c5aa0', 'lechuza'], esparta: ['#a3342a', 'Λ'], corinto: ['#6e4a86', 'Ϙ'], argos: ['#8a6a24', 'Α'], tebas: ['#3f6e46', 'escudo'], megara: ['#2a7480', 'ΜΕ'], mileto: ['#b0602a', 'estrella'], calcis: ['#555a72', 'rueda'] };
+let puertoP = null; export const polisVista = () => ({ acro, puerto: puertoP, polis: esPolis() });      // para capturas y pruebas
+let estSolD = -1, cieloP = null, cieloG = null, polisM = null, polisFuegos = [], banderas = [], polisFirma = '', acro = null, arbolesP = [];
+const matBandera = new Map();
+function texEmblema(id) {
+  const [col, sig] = EMBLEMA[id] || ['#6a5a4a', ''], c = document.createElement('canvas'); c.width = 128; c.height = 256; const g = c.getContext('2d'), claro = '#f3e8cc';
+  g.fillStyle = col; g.fillRect(0, 0, 128, 256); g.fillStyle = 'rgba(0,0,0,0.18)'; for (let x = 0; x < 128; x += 16) g.fillRect(x, 0, 3, 256);      // pliegues
+  g.fillStyle = claro; g.fillRect(0, 10, 128, 7); g.fillRect(0, 222, 128, 7); for (let x = 3; x < 128; x += 12) g.fillRect(x, 236, 6, 20);         // cenefas y flecos
+  g.fillStyle = claro; g.strokeStyle = claro; g.lineWidth = 7; const cx = 64, cy = 120;
+  if (sig === 'lechuza') {          // la lechuza de las monedas de Atenas, de frente: cuerpo, cabeza con orejas, ojos grandes y pico
+    g.beginPath(); g.ellipse(cx, cy + 22, 30, 42, 0, 0, 6.29); g.fill(); g.beginPath(); g.arc(cx, cy - 24, 27, 0, 6.29); g.fill();
+    g.beginPath(); g.moveTo(cx - 26, cy - 34); g.lineTo(cx - 22, cy - 60); g.lineTo(cx - 8, cy - 46); g.fill(); g.beginPath(); g.moveTo(cx + 26, cy - 34); g.lineTo(cx + 22, cy - 60); g.lineTo(cx + 8, cy - 46); g.fill();
+    g.fillStyle = col; for (const s of [-1, 1]) { g.beginPath(); g.arc(cx + s * 12, cy - 26, 10, 0, 6.29); g.fill(); } g.fillStyle = claro; for (const s of [-1, 1]) { g.beginPath(); g.arc(cx + s * 12, cy - 26, 4, 0, 6.29); g.fill(); }
+    g.fillStyle = col; g.beginPath(); g.moveTo(cx - 4, cy - 14); g.lineTo(cx + 4, cy - 14); g.lineTo(cx, cy - 4); g.fill();
+    g.strokeStyle = col; g.lineWidth = 3; for (let k = 0; k < 3; k++) { g.beginPath(); g.arc(cx, cy + 4 + k * 14, 16 - k * 3, 0.5, 2.64); g.stroke(); }      // plumas del pecho
+    g.beginPath(); g.moveTo(cx - 28, cy + 6); g.quadraticCurveTo(cx - 34, cy + 40, cx - 16, cy + 60); g.stroke(); g.beginPath(); g.moveTo(cx + 28, cy + 6); g.quadraticCurveTo(cx + 34, cy + 40, cx + 16, cy + 60); g.stroke();
+    g.fillStyle = claro; g.fillRect(cx - 18, cy + 64, 36, 5);      // la rama donde se posa
+  } else if (sig === 'escudo') { g.beginPath(); g.ellipse(cx, cy, 34, 50, 0, 0, 6.29); g.fill(); g.fillStyle = col; for (const s of [-1, 1]) { g.beginPath(); g.ellipse(cx + s * 34, cy, 12, 9, 0, 0, 6.29); g.fill(); } g.lineWidth = 3; g.strokeStyle = col; g.beginPath(); g.ellipse(cx, cy, 24, 38, 0, 0, 6.29); g.stroke(); }
+  else if (sig === 'rueda') { g.beginPath(); g.arc(cx, cy, 38, 0, 6.29); g.stroke(); g.beginPath(); g.arc(cx, cy, 8, 0, 6.29); g.fill(); for (let k = 0; k < 4; k++) { const a = k * Math.PI / 4; g.beginPath(); g.moveTo(cx + Math.cos(a) * 38, cy + Math.sin(a) * 38); g.lineTo(cx - Math.cos(a) * 38, cy - Math.sin(a) * 38); g.stroke(); } }
+  else if (sig === 'estrella') { g.beginPath(); for (let k = 0; k < 16; k++) { const a = k * Math.PI / 8 - Math.PI / 2, r = k % 2 ? 15 : 42; g.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r); } g.closePath(); g.fill(); }
+  else if (sig) { g.font = 'bold ' + (sig.length > 1 ? 64 : 96) + 'px serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(sig, cx, cy + 4); }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
+}
+function materialBandera(id) {
+  if (matBandera.has(id)) return matBandera.get(id);
+  const m = new THREE.MeshLambertMaterial({ map: texEmblema(id), side: THREE.DoubleSide });
+  m.onBeforeCompile = sh => { sh.uniforms.uTiempo = U.uTiempo; sh.vertexShader = 'uniform float uTiempo;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n float cvV = 1.0 - uv.y; transformed.z += sin(uTiempo * 2.3 + cvV * 3.6 + position.x * 0.9 + modelMatrix[3][0] * 0.17) * 0.42 * cvV;'); };
+  matBandera.set(id, m); return m;
+}
+const geoBandera = new THREE.PlaneGeometry(4.6, 9.5, 4, 10).translate(0, -4.75, 0);
+/* cielo de la tarde (solo en la polis): naranja en el horizonte, rosa y violeta arriba, el sol bajo con su halo y nubes encendidas que se mueven despacio */
+function crearCieloPolis() {
+  const m = new THREE.Mesh(new THREE.SphereGeometry(8800, 32, 16), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, uniforms: { uSol: { value: ATARDECER.dir.clone() }, uH: { value: new THREE.Color(ATARDECER.h) }, uRuido: U.uRuido, uTiempo: U.uTiempo },
+    vertexShader: 'varying vec3 vD; void main(){ vD = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: `varying vec3 vD; uniform vec3 uSol, uH; uniform sampler2D uRuido; uniform float uTiempo; void main(){ vec3 d = normalize(vD); float h = clamp(d.y, 0.0, 1.0);
+      vec3 c = mix(uH, vec3(0.98, 0.52, 0.22), smoothstep(0.0, 0.03, h)); c = mix(c, vec3(0.78, 0.40, 0.38), smoothstep(0.03, 0.11, h)); c = mix(c, vec3(0.30, 0.27, 0.48), smoothstep(0.1, 0.45, h));
+      float s = max(dot(d, uSol), 0.0); c += vec3(1.0, 0.6, 0.26) * (pow(s, 5.0) * 0.32 + pow(s, 48.0) * 0.55); c = mix(c, vec3(1.0, 0.95, 0.78), smoothstep(0.9988, 0.9994, s));
+      vec2 p = d.xz / max(d.y, 0.05) * 0.16 + vec2(uTiempo * 0.0015, 0.0); float n = texture2D(uRuido, p).r * 0.62 + texture2D(uRuido, p * 2.7 + 0.31).g * 0.38;
+      float cl = smoothstep(0.42, 0.7, n) * smoothstep(0.012, 0.07, h) * (1.0 - smoothstep(0.4, 0.75, h));
+      vec3 cc = mix(vec3(0.52, 0.32, 0.36), vec3(1.0, 0.74, 0.40), clamp(pow(s, 3.0) * 1.2 + 0.12, 0.0, 1.0)); c = mix(c, cc, cl * 0.88);
+      gl_FragColor = vec4(c, 1.0);
+ #include <tonemapping_fragment>
+ #include <colorspace_fragment>
+ }` }));
+  m.renderOrder = -10; m.visible = false; return m;
+}
+/* una roca: icosaedro abollado (cada una distinta), con normales suaves */
+function geoRoca(rnd) { const g = new THREE.IcosahedronGeometry(1, 1), p = g.attributes.position, v = new THREE.Vector3(), sem = rnd() * 97, h = (x, y, z) => { const q = Math.sin(x * 12.99 + y * 78.23 + z * 37.71 + sem) * 43758.55; return q - Math.floor(q); };      // el abollado depende del punto: los vértices repetidos se mueven igual
+  for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); const k = 0.7 + 0.45 * h(Math.round(v.x * 100), Math.round(v.y * 100), Math.round(v.z * 100)); p.setXYZ(i, v.x * k, Math.min(v.y * k, 0.5), v.z * k); } g.computeVertexNormals(); return g; }
+/* la cumbre de la colina del oeste (ARX de mundo.js): allí va la acrópolis, si la ciudad no ha llegado a ella */
+function cumbre() {      // el alto más cercano al ágora entre 150 y 300 m (en la Ática sale en la colina del oeste, ARX de mundo.js), libre de casas
+  const f = E.foro || { x: ARX[0], z: ARX[1] }; let b = null;
+  for (let dx = -300; dx <= 300; dx += 6) for (let dz = -300; dz <= 300; dz += 6) { const x = f.x + dx, z = f.z + dz, r = Math.hypot(dx, dz); if (r < 150 || r > 300) continue; const y = altura(x, z); if (y < 12) continue;
+    const v = y - 0.05 * Math.abs(r - 190); if (!b || v > b.v) b = { x, z, y, v }; }
+  if (!b) return null; let m = b; for (let dx = -12; dx <= 12; dx += 3) for (let dz = -12; dz <= 12; dz += 3) { const y = altura(b.x + dx, b.z + dz); if (y > m.y) m = { x: b.x + dx, z: b.z + dz, y }; } return m; }
+function acropolisLibre(c) {
+  if (E.foro && Math.hypot(E.foro.x - c.x, E.foro.z - c.z) < 80) return false;
+  for (const e of E.edificios || []) if (Math.hypot(e.x - c.x, e.z - c.z) < 50) return false;
+  for (const l of E.parcelas || []) if (l.casa && Math.hypot(l.x - c.x, l.z - c.z) < 46) return false;
+  return true;
+}
+const cercaDeAlgo = (x, z, r) => (E.parcelas || []).some(l => l.casa && Math.abs(l.x - x) < r && Math.abs(l.z - z) < r) || (E.edificios || []).some(e => Math.abs(e.x - x) < r + 8 && Math.abs(e.z - z) < r + 8) || (E.foro && Math.abs(E.foro.x - x) < (E.foro.w || 40) + r && Math.abs(E.foro.z - z) < (E.foro.w || 40) + r);
+/* el puerto: el punto de la costa más cerca del ágora */
+function costa() { const f = E.foro; if (!f || !E || E.terreno !== 'costa') return null; let b = null; for (let x = f.x - 200; x <= f.x + 200; x += 6) { const z = zRio(x), d = Math.hypot(x - f.x, z - f.z); if (!b || d < b.d) b = { x, z, d }; } if (!b) return null;
+  const t = [zRio(b.x + 8) - zRio(b.x - 8), 16], l = Math.hypot(t[0], t[1]); b.tx = 16 / l; b.tz = t[0] / l; b.nx = b.tz; b.nz = -b.tx; if (b.nz > 0) { b.nx = -b.nx; b.nz = -b.nz; } return b; }      // n: hacia el mar (al norte)
+function polisDecor() {
+  const pol = esPolis(); polisFuegos = []; for (const b of banderas) { scene.remove(b); } banderas = []; arbolesP = []; acro = null;
+  if (polisM) { scene.remove(polisM); polisM.geometry.dispose(); polisM = null; }
+  if (L.acro) L.acro.poner([]); if (L.barco) L.barco.poner([]); if (L.trirreme) L.trirreme.poner([]); vida.corrillos([]); vida.braseros([]); vida.masGente(pol); vida.colorGuarnicion(pol && E && EMBLEMA[window.Game.state.polis] ? EMBLEMA[window.Game.state.polis][0] : D.FACTIONS.roma.col);
+  if (!pol || !E) return;
+  const B = new Bulto(), rnd = azar(E.semilla ? E.semilla * 7 + 11 : 4242), R = (a, b) => a + (b - a) * rnd(), id = window.Game.state.polis;
+  const mastil = (x, z, giro, alto = 15) => { const y = altura(x, z), c = Math.cos(giro), s = Math.sin(giro); B.caja(0.42, alto, 0.42, x, y + alto / 2 - 0.3, z, '#5a4430'); B.caja(5.4, 0.34, 0.34, x, y + alto - 0.6, z, '#5a4430', -giro); B.cono(0.5, 1.3, 6, x, y + alto + 0.3, z, '#c8a040');
+    const m = new THREE.Mesh(geoBandera, materialBandera(id)); m.position.set(x, y + alto - 0.75, z); m.rotation.y = -giro; m.castShadow = true; scene.add(m); banderas.push(m); void c; void s; };
+  const brasero = (x, z) => { const y = altura(x, z); for (let k = 0; k < 3; k++) { const a = k * 2.094; B.caja(0.24, 3.4, 0.24, x + Math.cos(a) * 0.55, y + 1.6, z + Math.sin(a) * 0.55, '#6a4a28', 0, Math.sin(a) * 0.22, -Math.cos(a) * 0.22); }
+    B.add(new THREE.CylinderGeometry(1.05, 0.55, 0.75, 9), '#9a6a30', new THREE.Matrix4().makeTranslation(x, y + 3.4, z)); B.add(new THREE.CylinderGeometry(0.88, 0.88, 0.12, 9), '#3a2014', new THREE.Matrix4().makeTranslation(x, y + 3.75, z));
+    polisFuegos.push({ x, z, y: 3.7 }); };
+  /* ágora: estandartes en las esquinas, dos braseros y corrillos de vecinos */
+  const f = E.foro; if (f) { const c = Math.cos(f.ang || 0), s = Math.sin(f.ang || 0), w = Math.min(40, (f.w || 40) - 4), d = Math.min(30, (f.d || 30) - 3), en = (u, v) => [f.x + u * c - v * s, f.z + u * s + v * c];
+    for (const [u, v] of [[-w, -d], [w, -d], [-w, d], [w, d]]) { const p = en(u, v); mastil(p[0], p[1], (f.ang || 0) + (u < 0 ? 0.3 : -0.3)); }
+    for (const [u, v] of [[-w * 0.55, d * 0.82], [w * 0.55, d * 0.82]]) { const p = en(u, v); brasero(p[0], p[1]); }
+    const cor = []; for (const [u, v, n] of [[-w * 0.5, -d * 0.35, 4], [w * 0.45, d * 0.1, 3], [-w * 0.1, d * 0.55, 3]]) { const q = en(u, v); for (let k = 0; k < n; k++) { const a = k / n * 6.283 + R(-0.3, 0.3), r = R(2.6, 3.6); cor.push({ x: q[0] + Math.cos(a) * r, z: q[1] + Math.sin(a) * r, yaw: Math.PI / 2 - a + Math.PI, f: R(0, 6) }); } }
+    vida.corrillos(cor); }
+  /* acrópolis: roca clara, muro de sillares, basamento y templo grande; cipreses y olivos por la ladera */
+  const cb = cumbre(); if (cb && L.acro && acropolisLibre(cb)) { acro = cb; const st = pieza(L.acro.clave), bb = st.bb, lx = bb[3] - bb[0], lz = bb[5] - bb[2], k = 50 / Math.max(lx, lz), f0 = E.foro || cb, ux = cb.x - f0.x, uz = cb.z - f0.z, ax = -uz, az = ux, gT = lx >= lz ? Math.atan2(-az, ax) : Math.atan2(ax, az), ky = k * 0.8;      // de costado a la ciudad, para que se vea su columnata; algo más bajo que el modelo      // licencia: un templo grande en lo alto («2B»)      // el templo mira a levante (eje este-oeste)
+    const yB = cb.y + 2.2, wP = Math.max(lx, lz) * k * 1.1, dP = Math.min(lx, lz) * k * 1.22;
+    const gP = Math.atan2(-az, ax); B.caja(wP, 10, dP, cb.x, yB - 5, cb.z, '#d9cdb0', gP); B.caja(wP + 3, 1.2, dP + 3, cb.x, yB - 2.4, cb.z, '#cbbd9c', gP);
+    { const ox = (bb[0] + bb[3]) / 2 * k, oz = (bb[2] + bb[5]) / 2 * k, cg = Math.cos(gT), sg = Math.sin(gT); L.acro.poner([{ m: matriz(cb.x - (ox * cg + oz * sg), yB - bb[1] * ky, cb.z - (-ox * sg + oz * cg), gT, k, ky, k), muro: [1.12, 1.08, 1.0], teja: [1, 1, 1, 0] }]); }
+    for (let i = 0; i < 44; i++) { const a = i / 44 * 6.283, rx = 46, rz = 40, x0 = cb.x + Math.cos(a) * rx, z0 = cb.z + Math.sin(a) * rz, a1 = (i + 1) / 44 * 6.283, x1 = cb.x + Math.cos(a1) * rx, z1 = cb.z + Math.sin(a1) * rz;
+      if (Math.abs(Math.atan2(Math.sin(a), Math.cos(a))) < 0.16) { if (i % 2 === 0) B.caja(3, 9, 3, x0, altura(x0, z0) + 3.5, z0, '#d6cab0'); continue; }       // la entrada, a levante
+      const xm = (x0 + x1) / 2, zm = (z0 + z1) / 2, ym = Math.min(altura(x0, z0), altura(x1, z1)); B.caja(Math.hypot(x1 - x0, z1 - z0) + 0.8, 7, 2.2, xm, ym + 1.6, zm, i % 3 ? '#cdbf9e' : '#c2b392', -Math.atan2(z1 - z0, x1 - x0)); }
+    const roca = (x, z, sx, sy, sz, col) => B.add(geoRoca(rnd), col, new THREE.Matrix4().compose(new THREE.Vector3(x, altura(x, z) - sy * 0.55, z), _q.setFromEuler(_e.set(R(0, 3), R(0, 6), R(0, 3))), new THREE.Vector3(sx, sy, sz)));
+    for (let i = 0; i < 46; i++) { const a = i / 46 * 6.283 + R(-0.08, 0.08), q = R(50, 60), x = cb.x + Math.cos(a) * q, z = cb.z + Math.sin(a) * q * 0.88; roca(x, z, R(7, 12), R(2.5, 4.5), R(6, 10), ['#b3a586', '#a39476', '#bfb192'][i % 3]); }
+    for (let i = 0; i < 12; i++) { const a = R(0, 6.283), q = R(62, 95), x = cb.x + Math.cos(a) * q, z = cb.z + Math.sin(a) * q * 0.88; if (!cercaDeAlgo(x, z, 10)) roca(x, z, R(4, 8), R(2, 4), R(3, 6), ['#a29272', '#948466'][i % 2]); }
+    { const lu = Math.hypot(ux, uz) || 1, fx = -ux / lu, fz = -uz / lu, en = (fr, lat) => [cb.x + fx * fr + fz * lat, cb.z + fz * fr - fx * lat];      // ante la fachada larga que mira a la ciudad
+      for (const l of [-9, 9]) brasero(...en(dP / 2 + 9, l)); for (const l of [-18, 18]) { const q = en(dP / 2 + 5, l); mastil(q[0], q[1], Math.atan2(-fz, fx) + Math.PI / 2, 18); } }
+    for (let i = 0; i < 70; i++) { const a = R(0, 6.283), q = R(54, 125), x = cb.x + Math.cos(a) * q, z = cb.z + Math.sin(a) * q * 0.88; if (cercaDeAlgo(x, z, 9) || altura(x, z) < NIVEL_RIO + 1) continue; arbolesP.push({ x, z, pieza: q < 90 || rnd() < 0.6 ? 'cipres' : 'olivo', esc: R(0.85, 1.25), tono: rnd(), ang: R(0, 6.28) }); } }
+  /* el puerto: un muelle de tablas y naves fondeadas */
+  const P = costa(); puertoP = P; if (P && L.barco) { const ang = Math.atan2(P.nz, P.nx), y = NIVEL_RIO + 1.7; let u = -8; for (; u < 40; u += 1.4) { const x = P.x + P.nx * u, z = P.z + P.nz * u; B.caja(1.3, 0.4, 7, x, y, z, u % 2.8 < 1.4 ? '#7a6044' : '#6a5238', -ang); }
+    for (let u2 = -2; u2 < 40; u2 += 6) for (const l of [-3.2, 3.2]) { const x = P.x + P.nx * u2 - P.nz * l, z = P.z + P.nz * u2 + P.nx * l; B.caja(0.6, 9, 0.6, x, y - 4, z, '#4e3c2a'); }
+    const nave = (u, l, giro) => matriz(P.x + P.nx * u - P.nz * l, NIVEL_RIO - 0.2, P.z + P.nz * u + P.nx * l, -ang + giro, 1.15);
+    const fond = []; if (acro) { let b = null; for (let x = acro.x - 60; x <= acro.x + 260; x += 8) { const z = zRio(x), d = Math.hypot(x - acro.x, z - acro.z) + 0.4 * Math.hypot(x - E.foro.x, z - E.foro.z); if (!b || d < b.d) b = { x, z, d }; }      // y en la costa bajo la acrópolis, a la vista al entrar
+      if (b) for (const [dx, dz, g] of [[0, -55, 0.3], [40, -85, -0.4]]) if (altura(b.x + dx, b.z + dz) < NIVEL_RIO - 3) fond.push({ m: matriz(b.x + dx, NIVEL_RIO - 0.2, b.z + dz, g, 1.15) }); }
+    const ab = L.barco.clave === 'grie_nave' ? 17 : 13; L.barco.poner([{ m: nave(24, ab, Math.PI / 2) }, { m: nave(34, -ab - 1, -Math.PI / 2 + 0.1) }, ...fond.slice(0, 1)]); if (L.trirreme) L.trirreme.poner([{ m: nave(78, 32, 0.5) }, ...fond.slice(1)]); }
+  vida.braseros(polisFuegos); polisM = new THREE.Mesh(B.geo(), matBulto); polisM.castShadow = polisM.receiveShadow = true; scene.add(polisM);
+  nTalados = -1; sombraPend = true; pedirReparto = true;
+}
+/* CV1: al entrar, la cámara mira hacia la acrópolis y el mar (si hay acrópolis); si no, al norte como siempre */
+function azPolis(x, z) { if (!acro || !esPolis()) return 0; let fx = acro.x - x, fz = acro.z - z; const l = Math.hypot(fx, fz) || 1; fx /= l; fz = fz / l - 0.38; return Math.atan2(-fx, -fz); }
+/* firma de lo que mueve la decoración: polis, sitio del ágora y lo construido cerca de la acrópolis */
+function polisAlDia() { const pol = esPolis(); const f = pol && E ? [window.Game.state.polis, E.foro ? Math.round(E.foro.x) + ',' + Math.round(E.foro.z) : '', (E.edificios || []).length, (E.parcelas || []).filter(l => l.casa).length].join('|') : ''; if (f === polisFirma) return; polisFirma = f; polisDecor(); }
+function polisAmbiente() {
+  const pol = esPolis(); if (cieloP) cieloP.visible = pol; if (cieloG) { cieloG.children[0].visible = !pol; cieloG.children.slice(1).forEach((m, i) => { const u = m.material.uniforms && m.material.uniforms.uC; if (!u) return; if (!m.userData.c0) m.userData.c0 = u.value.clone(); u.value.copy(pol ? new THREE.Color(MONTES_P[i] || MONTES_P[2]) : m.userData.c0); }); }
+  if (rio && rio.material) { rio.material.specular.set(pol ? MAR_BRILLO : '#e0d2b8'); rio.material.shininess = pol ? 48 : 60; }
+  luzT = NaN; estSolD = -1; polisFirma = '#';
+}
 
 /* ---------- piezas del juego ---------- */
 /* tipo -> [pieza, escala, giro de fachada, hundido] */
@@ -288,10 +421,10 @@ const tNace = new Map(), firma = new Map();
 const ahora = () => performance.now() / 1000;
 
 export async function montar() {
-  const claves = ['casa', 'almacen', 'aserradero', 'mercado', 'foro', 'vesta', 'templo', 'granja', 'puerto', 'cantera', 'mina', 'cuartel', 'establo', 'muro', 'torre', 'puerta', 'cipres', 'olivo', 'pino', 'algarrobo', 'casa_b', 'casa_c', 'casa_d', 'prop_paja', 'prop_pozo', 'prop_carreta', 'prop_mesa', 'prop_cesto', 'prop_sacos', 'prop_vaso', 'prop_caja', 'prop_cajas', 'prop_paja_grande', 'prop_puesto_cart', 'arco', 'termas', 'acueducto', ...CASAS_C.grie, ...CASAS_C.cart, 'grie_templo', 'cart_templo'];
+  const claves = ['casa', 'almacen', 'aserradero', 'mercado', 'foro', 'vesta', 'templo', 'granja', 'puerto', 'cantera', 'mina', 'cuartel', 'establo', 'muro', 'torre', 'puerta', 'cipres', 'olivo', 'pino', 'algarrobo', 'casa_b', 'casa_c', 'casa_d', 'prop_paja', 'prop_pozo', 'prop_carreta', 'prop_mesa', 'prop_cesto', 'prop_sacos', 'prop_vaso', 'prop_caja', 'prop_cajas', 'prop_paja_grande', 'prop_puesto_cart', 'arco', 'termas', 'acueducto', ...CASAS_C.grie, ...CASAS_C.cart, 'grie_templo', 'cart_templo', 'barco', 'grie_trirreme', 'grie_nave'];
   await Promise.all([preloadStatic(claves), cargarGriegas(), loadGroundTextures(), UN.preload(['ciudadana', 'sacerdote'])]);
   const T = texturasMundo();
-  U.uRuido.value = texturaRuido(); ponerCamara(); ponerLuz(); { const cl = crearCielo(SOL, HORIZ, U); cieloU = cl.userData.luz; scene.add(cl); }
+  U.uRuido.value = texturaRuido(); ponerCamara(); ponerLuz(); { const cl = crearCielo(SOL, HORIZ, U); cieloU = cl.userData.luz; scene.add(cl); cieloG = cl; cieloP = crearCieloPolis(); scene.add(cieloP); cieloU.uH.push(cieloP.material.uniforms.uH.value); }      // CV1: cielo de tarde de la polis
   G.T = T;
   /* CI1: atlas pintado por código y lotes de las piezas romanas de su siglo */
   texs.set(RS.ATLAS, RS.atlas()); L.rs_templo = lote('rs_templo', 12); L.rs_dique = lote('rs_dique', 12, { sinTeja: true }); L.rs_tabernas = lote('rs_tabernas', 4); L.rs_insula = lote('rs_insula', 220); L.rs_dom = lote('rs_dom', 260); L.rs_taber = lote('rs_taber', RS.CUPO.taber);
@@ -306,7 +439,7 @@ export async function montar() {
   for (const k of ['grie_templo', 'cart_templo']) if (pieza(k)) L[k] = lote(k, 4, tris1(k) > 4000 ? { ligeras: [[0, 0.012]], cortes: [0.12] } : {});
   for (const t in PZ) { const k = PZ[t][0]; if (!L[k]) L[k] = lote(k, t === 'fuente' ? 24 : 12, tris1(k) > 4000 ? { ligeras: [[0, 0.012]], cortes: [0.12], sinTeja: t === 'fuente' } : { sinTeja: t === 'fuente' }); }
   L.muro = lote('muro', 48, { sinTeja: true, ligeras: [[3, 0], [4, 0]], cortes: [0.11, 0.06] }); L.torre = lote('torre', 40, { sinTeja: true, ligeras: [[3, 0], [4, 0]], cortes: [0.11, 0.06] }); L.puerta = lote('puerta', 10, { sinTeja: true, ligeras: [[3, 0], [4, 0]], cortes: [0.11, 0.06] });
-  L.arbol = {}; for (const k of ['cipres', 'olivo', 'pino', 'algarrobo']) L.arbol[k] = lote(k, 3200, { arbol: true, cartel: true, cortes: [0.05] });
+  L.arbol = {}; for (const k of ['cipres', 'olivo', 'pino', 'algarrobo']) L.arbol[k] = lote(k, k === 'olivo' || k === 'cipres' ? 4800 : 3200, { arbol: true, cartel: true, cortes: [0.05] });
   /* chozas y tiendas de nivel I (por código) */
   { /* choza: cabaña oval de adobe con techo de paja (texturas reales de 0 A.D.: paja y tierra); tienda: lona por código */
     const une = (gs) => { const g = new THREE.BufferGeometry(); for (const n of ['position', 'normal', 'uv', 'color']) { const is = n === 'uv' ? 2 : 3, a = new Float32Array(gs.reduce((t, x) => t + x.attributes[n].count * is, 0)); let o = 0; for (const x of gs) { a.set(x.attributes[n].array, o); o += x.attributes[n].count * is; } g.setAttribute(n, new THREE.BufferAttribute(a, is)); } return g; };
@@ -317,7 +450,11 @@ export async function montar() {
     chozaM = [new THREE.InstancedMesh(muro, mMuro, 220), new THREE.InstancedMesh(techo, mTecho, 220)];
     const t = new Bulto(); t.cono(5.2, 4.6, 4, 0, 2.3, 0, '#d8ccb0', 1, Math.PI / 4, 1.15, 0.8); t.caja(0.25, 5.6, 0.25, 0, 2.8, 0, '#5a4632'); t.caja(1.6, 0.7, 1.2, 4.6, 0.35, 1.5, '#8a6a48');
     tiendaM = new THREE.InstancedMesh(t.geo(), matBulto, 40); for (const m of [...chozaM, tiendaM]) { m.count = 0; m.castShadow = m.receiveShadow = true; m.frustumCulled = false; m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); scene.add(m); } }
-  L.paja = lote('prop_paja', 90, { sinTeja: true }); L.carreta = lote('prop_carreta', 8, { sinTeja: true });
+  L.paja = lote('prop_paja', 90, { sinTeja: true });
+  L.carreta = lote('prop_carreta', 8, { sinTeja: true });
+  /* CV1: acrópolis y puerto de la polis. CV1c: las naves son la nave griega con vela cuadrada (grie_nave); si falta, las de antes */
+  { const kT = pieza('grie_templo_m') ? 'grie_templo_m' : 'grie_templo'; if (pieza(kT)) L.acro = lote(kT, 1); }
+  { const kN = pieza('grie_nave') ? 'grie_nave' : null, kB = kN || 'barco', kR = kN || 'grie_trirreme'; if (pieza(kB)) L.barco = lote(kB, 3, { sinTeja: true }); if (pieza(kR)) L.trirreme = lote(kR, 2, { sinTeja: true }); }
   const aldeanos = ['ald_plebeyo', 'ald_plebeya', 'ald_artesano', 'ald_artesana'].map(k => griegas.get(k)).filter(Boolean).map(g => ({ geo: g.parts[0].geo, tex: g.parts[0].tex, alto: Math.max(0.01, g.bb[4] - g.bb[1]), y0: g.bb[1] }));
   vida.iniciar({ aldeanos, scene, colorGuarn: D.FACTIONS.roma.col, U, HORIZ, altura, azar, carros: L.carreta, pedirReparto: () => { pedirReparto = true; } });
   trajin.iniciar({ scene, colorGuarn: D.FACTIONS.roma.col, U, HORIZ, altura, azar, pieza, lote, matriz, Bulto, matBulto, pedirReparto: () => { pedirReparto = true; } });
@@ -360,7 +497,7 @@ export function mundo(estado) {
     gromaM = new THREE.Mesh(b.geo(), matBulto); gromaM.visible = false; scene.add(gromaM);
     const pg = new THREE.ConeGeometry(2.6, 6, 4).rotateX(Math.PI).translate(0, 3, 0); pinM = new THREE.Mesh(pg, new THREE.MeshBasicMaterial({ color: '#ffffff', fog: false })); pinM.visible = false; pinM.renderOrder = 4; scene.add(pinM); }
   if (!E) vaciar();
-  sombraPend = true; sincronizar(true);
+  polisAmbiente(); sombraPend = true; sincronizar(true);
 }
 /* ciudad sin estado (no es nuestra o no hay módulo): solo queda el terreno vacío */
 function vaciar() { for (const l of lotes) l.poner([]); for (const m of [...chozaM, tiendaM]) { m.count = 0; m.instanceMatrix.needsUpdate = true; } nTalados = -1; if (surcoM) surcoM.visible = false; }
@@ -466,7 +603,7 @@ function edificios() {
   for (const k in por) if (L[k]) L[k].poner(por[k]);
 }
 function arboles() { const n = E.arboles.reduce((s, a) => s + (a.talado ? 1 : 0), 0), fa = ANDAMIO_NUEVO ? obrasF.filter(o => !o.pausa).map(o => o.x + ',' + o.z).join('|') : ''; if (n === nTalados && fa === firmaArb) return; nTalados = n; firmaArb = fa; const act = ANDAMIO_NUEVO ? obrasF.filter(o => !o.pausa) : []; const arb = {}, te = LUZ_ESTACIONAL ? tintesEstacion(estK, estQ / 8).arbol : [1, 1, 1];      // te: tinte de la estación (multiplica el color de cada árbol)
-  for (const a of [...E.arboles, ...Campos.arbolesExtra()]) { if (a.talado) continue; if (act.length && act.some(o => Math.hypot(a.x - o.x, a.z - o.z) < 3.5)) continue; if (rellenoC && rellenoC.has(Math.floor((a.z - CI.Z0) / CI.C) * CI.N + Math.floor((a.x - CI.X0) / CI.C))) continue; if (Campos.tapa(a.x, a.z)) continue; const y = altura(a.x, a.z), v = 0.62 + 0.3 * a.tono, col = a.pieza === 'olivo' ? [v * 1.7, v * 1.7, v * 1.5] : a.pieza === 'cipres' ? [v * 1.5, v * 1.5, v * 1.2] : [v * 1.9, v * 1.75, v * 1.25]; (arb[a.pieza] = arb[a.pieza] || []).push({ m: matriz(a.x, y - 0.3, a.z, a.ang, a.esc, a.esc * (0.9 + 0.3 * a.tono), a.esc), muro: [col[0] * te[0], col[1] * te[1], col[2] * te[2]] }); }
+  const polT = esPolis(); for (const a of [...E.arboles, ...Campos.arbolesExtra(), ...arbolesP]) { if (a.talado) continue; if (act.length && act.some(o => Math.hypot(a.x - o.x, a.z - o.z) < 3.5)) continue; if (rellenoC && rellenoC.has(Math.floor((a.z - CI.Z0) / CI.C) * CI.N + Math.floor((a.x - CI.X0) / CI.C))) continue; if (Campos.tapa(a.x, a.z)) continue; const pz = polT && (a.pieza === 'algarrobo' || a.pieza === 'pino') ? (a.tono < 0.2 ? 'cipres' : 'olivo') : a.pieza, y = altura(a.x, a.z), v = 0.62 + 0.3 * a.tono, col = pz === 'olivo' ? [v * 1.7, v * 1.7, v * 1.5] : pz === 'cipres' ? [v * 1.5, v * 1.5, v * 1.2] : [v * 1.9, v * 1.75, v * 1.25]; (arb[pz] = arb[pz] || []).push({ m: matriz(a.x, y - 0.3, a.z, a.ang, a.esc, a.esc * (0.9 + 0.3 * a.tono), a.esc), muro: [col[0] * te[0], col[1] * te[1], col[2] * te[2]] }); }
   for (const k in L.arbol) L.arbol[k].poner(arb[k] || []);
   copas(te); }
 /* CV1: en plano cada árbol lleva una copa redonda plana (disco con borde oscuro) sobre su cartel; solo se ve en plano */
@@ -620,7 +757,7 @@ let revAgro = '';
 export function sincronizar(forzar) {
   const kAgro = Campos.claveDatos();   // CDe3-F2c: si el jugador planta o mejora un campo, la vega se rehace
   if (!E || (!forzar && E.rev === revVista && kAgro === revAgro) || ahora() < esperaSurco) return; revVista = E.rev; revAgro = kAgro;
-  sueloJ.pintar(E); if (Campos.poner(E, estK, estF)) nTalados = -1; edificios(); rellenoVista(); arboles(); dinamico(); plazas();
+  sueloJ.pintar(E); if (Campos.poner(E, estK, estF)) nTalados = -1; polisAlDia(); edificios(); rellenoVista(); arboles(); dinamico(); plazas();
   if (surcoM) surcoM.visible = E.muralla.fase < 2 && !(E.urbe && E.muralla.fase >= 1);      /* CV4a: con muralla por fuera, la cinta del surco no deja un anillo dentro del caserío */
   if (casas(ahora())) animHasta = Math.max(animHasta, ahora() + 2.6);
   sombraPend = true; pedirReparto = true;
@@ -968,7 +1105,7 @@ export class CityView3D {
         let k = 0, dm = 1e9; p.forEach((q, i) => { const dd = Math.hypot(q[0] - sx, q[1] - sz); if (dd < dm) { dm = dd; k = i; } }); const i0 = Math.max(0, k - 2), i1 = Math.min(p.length - 1, k + 2), a = p[i0], b = p[k]; cam.tx = b[0]; cam.tz = b[1]; cam.az = Math.atan2(-(p[i1][0] - a[0]), -(p[i1][1] - a[1])); } else { cam.tx = f ? f.x : 0; cam.tz = f ? f.z + 20 : 0; cam.az = 0.25; }
       cam.d = 70; cam.elF = 0.3; }
     else if (name === 'ejercito') { const g = this.guarn || (f ? { x: f.x, z: f.z + 46 } : { x: 0, z: 0 }); cam.tx = g.x; cam.tz = g.z; cam.d = 90; cam.az = 0.35; cam.elF = 0.3; }
-    else if (this.aldea()) { const A = this.aldea(); cam.tx = A.cx; cam.tz = A.cz; cam.az = 0; cam.d = Math.max(85, A.r * (vert ? 2.3 : 1.7)); }      // PN3b: la aldea de cerca, más cerca que antes (se cuentan las casas)
+    else if (this.aldea()) { const A = this.aldea(); cam.tx = A.cx; cam.tz = A.cz; cam.az = azPolis(A.cx, A.cz); cam.d = Math.max(85, A.r * (vert ? 2.3 : 1.7)); if (acro && esPolis()) { cam.d *= vert ? 1.35 : 1.5; cam.elF = vert ? 0.27 : 0.12; cam.tx -= Math.cos(cam.az) * 45; cam.tz += Math.sin(cam.az) * 45; } }      // CV1: algo más baja, para ver la acrópolis y el cielo      // PN3b: la aldea de cerca, más cerca que antes (se cuentan las casas)
     else { let cx = f ? f.x : 0, cz = f ? f.z - 10 : -20, r = 120; if (E && E.surco && E.surco.length) { cx = cz = 0; for (const p of E.surco) { cx += p[0]; cz += p[1]; } cx /= E.surco.length; cz /= E.surco.length; r = 0; for (const p of E.surco) r = Math.max(r, Math.hypot(p[0] - cx, p[1] - cz)); r = Math.max(r, 120); } cam.tx = cx; cam.tz = cz; cam.az = 0; cam.d = Math.max(260, r * (vert ? 3.6 : 2.8)); }
     ponerCamara();
   }
