@@ -622,11 +622,9 @@ Lo hecho, con su commit y su parte, está en `TABLERO.md`.
 - 01/12 · Usuario corrige: «2B perdón que me confundí» → MN5 hace **solo la portada** ahora (plan y maquetas, tope 2 M); los menús de escaramuzas, campaña y ciudad, después.
 - 01/12 · Usuario sobre Politeia (añadido a PL7): «desde el menú principal … puedas incluso tener una partida durante una época histórica y puedas jugar durante la política de esa ciudad con batallas que pasaron y que ya esté la ciudad hecha y pases a lo mejor unos años … en vez de ser estaciones son cada medio año para no hacer las partidas largas y aburridas. Y el fin es hasta que te derrocan por guerra civil y pierdes o … tienes tan descontenta a la población que te condenan al ostracismo, y habría que pensar alguna que otra más para darle más juego y vidilla». → modo «época histórica» desde la portada, turnos de medio año, finales: guerra civil, ostracismo y otros por proponer.
 - 01/12 · PL7 plan hecho (`pl7-politeia-sentido` 0ab6d69, 1,05 M): crisis o paz cada año, remedio y quién paga, medidas Concordia/Bonanza/Lazos; modo «Una época» (Solón, Pisístrato, Pericles, Corcira, Siracusa) con turnos de medio año y finales buenos y malos. Página https://claude.ai/artifact/PiZtw9LDncMqLccTaZwhwA. Construir ≈ 4,3 M tras su «sí».
+- 01/12 · Usuario «Sí a lo recomendado» (PL7): primera época Atenas de Solón; quién paga el remedio lo eliges tú (bolsa, rico o pueblo); batallas contadas hasta que llegue el motor. Se construye PL7a+b+e (≈ 4,3 M, tope 8,6), sesión `session_01QiKC3A7hTwU1r89XiAfLBF`.
 ## Esperando algo del usuario
 Regla del 18/11 (`OBJETIVOS.md`): el cuadro enseña **solo las tres primeras**; las demás esperan en cola sin enseñarse. Solo lo que verá el jugador; lo técnico lo decide el director y lo apunta. Forma: `**Título**: pregunta (A) opción [recomendado]; (B) opción. Por qué: una frase.`
-- **Politeia, época primero**: (A) Atenas de Solón 594–589, ya hecha [recomendado]; (B) Atenas de Pericles, casi de cero (≈ +2 M). Por qué: Solón ya está construida; se estrena antes.
-- **Politeia, quién paga los remedios**: (A) eliges tú: tu bolsa, un rico o el pueblo [recomendado]; (B) pagas siempre tú. Por qué: elegir quién paga es la política; pagando tú solo, la bonanza cae de 17 a 2.
-- **Politeia, batallas antes del motor**: (A) contadas con escena y resultado según lo preparado, jugables cuando llegue el motor [recomendado]; (B) esperar al motor. Por qué: así la época se juega ya.
 
 
 ## Propuestas por aprobar
