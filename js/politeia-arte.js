@@ -271,5 +271,50 @@
   // Textura de barro (granos) y defs comunes: se pone una vez en la pantalla
   const DEFS = '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><pattern id="pt-barro" width="23" height="19" patternUnits="userSpaceOnUse"><circle cx="3" cy="4" r=".9" fill="#f6c08a" opacity=".5"/><circle cx="14" cy="11" r=".7" fill="#7a3414" opacity=".4"/><circle cx="19" cy="3" r=".6" fill="#f6c08a" opacity=".4"/><circle cx="8" cy="16" r=".8" fill="#7a3414" opacity=".3"/><path d="M0 9q6 -2 11 0t12 0" stroke="#e8a06a" stroke-width=".5" fill="none" opacity=".35"/></pattern></defs></svg>';
 
-  root.POLITEIA_ARTE = { COL, DEFS, fig, escena, tipoEscena, rotuloEscena, friso, banda, icono, mini, casa, juez, piedras, emblemaFin, vasija, vasijaMini, meandro, ESCENAS: Object.keys(ESC), ICONOS: Object.keys(ICO), ANIMALES: Object.keys(ANIMAL), OBJ };
+  // ---------- PL7b: iconos del modo «Una época» (mismo estilo: figura roja sobre negro) ----------
+  const XO = {
+    cadena: c => '<ellipse cx="-9" cy="0" rx="7.5" ry="4.6" fill="none" stroke="' + c + '" stroke-width="2.6"/><ellipse cx="2" cy="0" rx="7.5" ry="4.6" fill="none" stroke="' + c + '" stroke-width="2.6" transform="rotate(90 2 0)"/><ellipse cx="11" cy="0" rx="7" ry="4.6" fill="none" stroke="' + c + '" stroke-width="2.6"/>',
+    espigaVacia: c => { let s = '<path d="M0 14V-14" stroke="' + c + '" stroke-width="1.8" stroke-linecap="round"/>'; for (let k = 0; k < 4; k++) { const y = 8 - k * 7; s += '<ellipse cx="-5" cy="' + (y - 2) + '" rx="2.2" ry="4" transform="rotate(-35 -5 ' + (y - 2) + ')" fill="none" stroke="' + c + '" stroke-width="1.5"/><ellipse cx="5" cy="' + (y - 2) + '" rx="2.2" ry="4" transform="rotate(35 5 ' + (y - 2) + ')" fill="none" stroke="' + c + '" stroke-width="1.5"/>'; } return s; },
+    calavera: (c, i) => '<path d="M-11 -1q-2 -15 11 -15t11 15q0 5 -4 7v6h-14v-6q-4 -2 -4 -7z" fill="' + c + '"/><circle cx="-4.4" cy="-3" r="3.2" fill="' + i + '"/><circle cx="4.4" cy="-3" r="3.2" fill="' + i + '"/><path d="M0 2l-1.6 4h3.2zM-4.5 12v-4M0 12v-4M4.5 12v-4" stroke="' + i + '" stroke-width="1.3"/>',
+    casco: (c, i) => '<path d="M-14 6q-2 -19 14 -19t14 19h-5v6h-18v-6z" fill="' + c + '"/><path d="M-2 -13q4 -10 12 -5" stroke="' + R + '" stroke-width="3.4" fill="none" stroke-linecap="round"/><path d="M-8 3h16v4h-16z" fill="' + i + '"/><path d="M0 7v5" stroke="' + i + '" stroke-width="1.6"/>',
+    escudo: (c, i) => '<circle r="12" fill="' + c + '"/><circle r="8.6" fill="none" stroke="' + i + '" stroke-width="1.3"/><circle r="3.2" fill="' + i + '"/>',
+    nube: c => '<path d="M-14 4q-5 0 -5 -5t6 -5q2 -8 10 -7q7 0 9 6q8 -1 9 5q0 6 -7 6z" fill="' + c + '"/>',
+    gota: c => '<path d="M-9 10l-3 7M0 10l-3 7M9 10l-3 7" stroke="' + c + '" stroke-width="2.2" stroke-linecap="round"/>',
+    columnaCaida: c => '<path d="M-7 1l18 -4l1 4l-18 4z" fill="' + c + '"/><path d="M-9 -4l2 8M12 -7l2 8" stroke="' + c + '" stroke-width="2"/>',
+    pueblo: c => fig(-11, { y: 15, k: .5, col: c }) + fig(0, { y: 17, k: .56, col: c, mujer: 1 }) + fig(11, { y: 15, k: .5, m: -1, col: c })
+  };
+  const tres = (c, i) => en(-14, 11, ANIMAL.caballo(c, i), .46) + en(0, 12, ANIMAL.delfin(c, i), .5) + en(14, 11, ANIMAL.gallo(c, i), .46);
+  const EPI = {
+    deudas: c => en(0, 2, XO.cadena(c), 1.25), hambre: c => en(0, 2, XO.espigaVacia(c), 1.3), peste: c => en(0, 4, XO.calavera(c, N), 1.25),
+    guerra: c => en(-5, 5, XO.casco(c, N), 1.05) + en(11, 8, XO.escudo(c, N), .8), bandos: c => tres(c, N), paz: c => en(0, 14, OBJ.olivo(c, 1), 1.25),
+    grano: c => en(0, 12, OBJ.saco(c), 2.1), obras: c => en(0, 20, OBJ.columna(c, N), .9), fiesta: c => en(0, 12, OBJ.copa(c, N), 1.7) + en(-1, -9, OBJ.antorcha(c), .45),
+    tratado: c => en(0, 14, OBJ.nave(c, N), .72) + en(0, 17, OBJ.olas(c, 36), 1), leva: c => en(-3, 0, OBJ.lanza(c), 1.1) + en(9, 12, XO.escudo(c, N), .55),
+    arbitraje: c => en(0, 14, OBJ.balanza(c), 1.1), purificacion: c => en(-8, 18, OBJ.antorcha(c), 1.1) + en(8, 4, OBJ.humo(c), .9), banquete: c => en(0, 12, OBJ.copa(c, N), 1.7),
+    guardia: c => en(-9, 0, OBJ.lanza(c), 1) + en(9, 0, OBJ.lanza(c), 1, -1), ley: c => en(0, 14, OBJ.tabla(c, N), 1.4), nopagar: c => en(0, 14, OBJ.mano(c), 1.5),
+    concordia: c => en(-9, 16, OBJ.columna(c, N), .62) + en(9, 16, OBJ.columna(c, N), .62), bonanza: c => en(0, 12, OBJ.saco(c), 2), lazos: c => en(0, 14, OBJ.nave(c, N), .72) + en(0, 17, OBJ.olas(c, 36), 1),
+    sol: c => en(0, 0, OBJ.sol(c), 1.4), lluvia: c => en(0, -4, XO.nube(c), 1.1) + XO.gota(c),
+    tu: c => en(-6, 5, OBJ.lingote(c, N), 1.5) + en(7, 8, OBJ.lingote(c, N), 1.3) + en(0, -4, OBJ.lingote(c, N), 1.4), rico: c => en(0, 0, OBJ.corona(c, 14), 1) + en(0, 16, ANIMAL.caballo(c, N), .55), pueblo: c => XO.pueblo(c)
+  };
+  function epIcono(id, tam, color) {
+    const c = color || T2, t = tam || 56, d = (EPI[id] || EPI.paz)(c);
+    return '<svg class="pt-ico" viewBox="-28 -28 56 56" width="' + t + '" height="' + t + '" aria-hidden="true"><circle r="27" fill="' + N + '"/><circle r="24.4" fill="none" stroke="' + c + '" stroke-width="1.1"/><circle r="27" fill="none" stroke="' + R + '" stroke-width="1.6"/>' + d + '</svg>';
+  }
+  // Icono suelto, sin disco (para barras y chips)
+  const epMini = (id, tam, color) => '<svg class="pt-mini-ico" viewBox="-28 -28 56 56" width="' + (tam || 18) + '" height="' + (tam || 18) + '" aria-hidden="true">' + (EPI[id] || EPI.paz)(color || C) + '</svg>';
+  // Cara de una casa según su trato: bien, serio o mal
+  function cara(tipo, tam) {
+    const bien = tipo === 'bien', mal = tipo === 'mal', col = bien ? '#9bb84a' : mal ? '#e0654f' : O;
+    const boca = bien ? '<path d="M-6 3q6 7 12 0" stroke="' + N + '" stroke-width="2.2" fill="none" stroke-linecap="round"/>' : mal ? '<path d="M-6 8q6 -6 12 0" stroke="' + N + '" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M-9 -9l6 3M9 -9l-6 3" stroke="' + N + '" stroke-width="2.2" stroke-linecap="round"/>' : '<path d="M-5 6h10" stroke="' + N + '" stroke-width="2.2" stroke-linecap="round"/>';
+    return '<svg class="pt-cara" viewBox="-14 -14 28 28" width="' + (tam || 22) + '" height="' + (tam || 22) + '" aria-hidden="true"><circle r="13" fill="' + col + '" stroke="' + N + '" stroke-width="1.6"/><circle cx="-4.4" cy="-3" r="1.8" fill="' + N + '"/><circle cx="4.4" cy="-3" r="1.8" fill="' + N + '"/>' + boca + '</svg>';
+  }
+  // Llamas de fuerza de la crisis: encendidas (rojo) y apagadas (contorno gris)
+  function llamas(n, max, tam) {
+    let s = ''; const t = tam || 20;
+    for (let k = 0; k < max; k++) s += '<svg class="pt-llama' + (k < n ? ' on' : '') + '" viewBox="-9 -14 18 24" width="' + t * .8 + '" height="' + t + '" aria-hidden="true">' + (k < n ? '<path d="M0 9q-8 -1 -6 -10q1 3 3 3q-2 -8 3 -13q0 6 3 8q4 4 1 9q-1 3 -4 3z" fill="' + R + '" stroke="' + N + '" stroke-width="1"/><path d="M0 9q-3 -2 0 -8q3 5 0 8z" fill="' + O + '"/>' : '<path d="M0 9q-8 -1 -6 -10q1 3 3 3q-2 -8 3 -13q0 6 3 8q4 4 1 9q-1 3 -4 3z" fill="none" stroke="#8a7b66" stroke-width="1.2" stroke-dasharray="2 2"/>') + '</svg>';
+    return s;
+  }
+  // Vasijita clara para la barra negra (la mitad que se pinta va por CSS)
+  const vasita = (c, t) => '<svg viewBox="0 0 40 52" width="' + (t || 18) + '" height="' + f1((t || 18) * 1.3) + '" aria-hidden="true"><path d="M14 2h12l-1.6 3.4L25 12c8 3 11 9 11 15c0 9-7 17-11 20h2v3H13v-3h2C11 44 4 36 4 27c0-6 3-12 11-15l.6-6.6z" fill="' + c + '"/><path d="M5.6 22h28.8v8H5.6z" fill="' + N + '" opacity=".45"/></svg>';
+
+  root.POLITEIA_ARTE = { COL, DEFS, fig, escena, tipoEscena, rotuloEscena, friso, banda, icono, mini, casa, juez, piedras, emblemaFin, vasija, vasijaMini, meandro, epIcono, epMini, cara, llamas, vasita, ESCENAS: Object.keys(ESC), ICONOS: Object.keys(ICO), ANIMALES: Object.keys(ANIMAL), OBJ };
 })(typeof self !== 'undefined' ? self : globalThis);
