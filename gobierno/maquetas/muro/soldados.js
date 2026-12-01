@@ -42,8 +42,9 @@ export const POSTURAS = {
   /* 1.ª fila trabada: armada por encima del hombro, la punta algo alta (pasa por encima del aspis rival: Tirteo fr. 11) y hacia
      su derecha, para que el regatón salga por su izquierda, lejos del de la 2.ª fila (corrido a la derecha) */
   estocaQ: { base: 'empujeQA', brazo: 'lanzada1', inclina: 6, elev: 10, lat: -0.2 }, estocaM: { base: 'empujeA', brazo: 'lanzada1', inclina: 6, elev: 10, lat: -0.2 },
-  /* 2.ª fila trabada: también por encima del hombro; el motor la corre medio hombre a la derecha y su lanza pasa entre los dos de delante */
-  estoca2Q: { base: 'empujeQA', brazo: 'lanzada1', inclina: 8, elev: 5, lat: -0.15 }, estoca2M: { base: 'empujeA', brazo: 'lanzada1', inclina: 8, elev: 5, lat: -0.15 },
+  /* 2.ª fila trabada: también por encima del hombro; el motor la corre medio hombre a la derecha y su lanza pasa entre los dos de delante
+     (v8b: lat +0,15, la punta hacia el hueco y no hacia el de delante de su columna) */
+  estoca2Q: { base: 'empujeQA', brazo: 'lanzada1', inclina: 8, elev: 5, lat: 0.15 }, estoca2M: { base: 'empujeA', brazo: 'lanzada1', inclina: 8, elev: 5, lat: 0.15 },
   /* las dos al acercarse (a unos 6 m): bajadas, casi paralelas */
   estocaW: { base: 'andarA', brazo: 'lanzada1', inclina: 4, elev: -2, lat: 0 },
   inclQ: { base: 'empujeQA', inclina: 12, elev: 60, lat: 0 }, inclM: { base: 'empujeA', inclina: 10, elev: 60, lat: 0 } };
@@ -214,8 +215,14 @@ export async function crearHoplitas({ escena, cap = 96 }) {
         let riv = porId.get(d.rival) || h.rival; const al = ALC[k];
         if (!(riv && riv.vivo)) { riv = null; let m = 2.7 * 2.7; const fx = Math.sin(h.yaw), fz = -Math.cos(h.yaw); for (const o of porId.values()) { if (o.bando === h.bando || !o.vivo || o.fuera) continue; const ex = o.x - h.x, ez = o.z - h.z, d2 = ex * ex + ez * ez; if (d2 < m && ex * fx + ez * fz > 0.8 * Math.sqrt(d2)) { m = d2; riv = o; } } }
         if (riv && al) { const D = Math.hypot(riv.x - h.x, riv.z - h.z), f0 = Math.round(r.f);
-          /* lo que le falta a un cuadro para valer: 0 si la punta no llega a entrar en el rival o si el asta le pasa por encima del yelmo */
-          const falta = f => { const q = f * 4, gr = al[q], gy = al[q + 1], tr = al[q + 2], ty = al[q + 3]; return tr <= D - 0.18 ? 0 : Math.max(0, 1.9 - (gy + (ty - gy) * (D - gr) / Math.max(0.05, tr - gr))); };
+          /* lo que le falta a un cuadro para valer (v8b: con el tamaño de cada hombre, y la punta a 0,3 m de su eje): 0 si la punta no llega a entrar en el rival o si el asta le pasa por encima del yelmo */
+          const tl = 0.97 + 0.06 * h.semilla, dy = Math.atan2(Math.sin(h.yaw - h.bloque.yaw), Math.cos(h.yaw - h.bloque.yaw)), yawP = Math.abs(dy) > 0.2 ? h.bloque.yaw + Math.sign(dy) * 0.2 : h.yaw, gi = Math.PI - yawP + V.giro, cg = Math.cos(gi), sg = Math.sin(gi);
+          /* v8b: la punta, en el mundo (girada como se pinta), no entra a menos de 0,4 m del eje de NINGÚN rival (no solo del de su duelo), salvo
+             que el asta pase por encima del yelmo del de su duelo */
+          const ene = []; for (const o of porId.values()) if (o.bando !== h.bando && o.vivo && !o.fuera && (o.x - h.x) ** 2 + (o.z - h.z) ** 2 < 12) ene.push(o);
+          const falta = f => { const q = f * 6, gr = al[q] * tl, gy = al[q + 1] * tl, tr = al[q + 2] * tl, ty = al[q + 3] * tl, lx = al[q + 4] * tl, lz = al[q + 5] * tl, wx = h.x + lx * cg + lz * sg, wz = h.z - lx * sg + lz * cg;
+            let m = 0; for (const o of ene) m = Math.max(m, 0.4 - Math.hypot(wx - o.x, wz - o.z)); if (tr > D - 0.3) m = Math.max(m, tr - D + 0.3);
+            return m <= 0 ? 0 : 1.9 - (gy + (ty - gy) * (D - gr) / Math.max(0.05, tr - gr)) > 0 ? m : 0; };
           if (falta(f0) > 0) { let g = f0, mf = falta(f0); for (let q = 1; q < c.n && mf > 0; q++) for (const f of [f0 - q, f0 + q]) if (f >= 0 && f < c.n && mf > 0) { const x = falta(f); if (x < mf - 1e-4) { mf = x; g = f; } } if (g !== f0) { r.f = g; r.v = 0; } } }
         return r;
       }
@@ -326,9 +333,9 @@ export async function crearHoplitas({ escena, cap = 96 }) {
     const ve = de(n => n === 'escudo_frenteb'), ce = media(ve), cd = media(de(n => n === 'escudo_dorso')), cf = media(de(n => n === 'escudo_frente')); let rr = 0; for (const v of ve) rr = Math.max(rr, Math.hypot(po.getX(v) - ce[0], po.getY(v) - ce[1], po.getZ(v) - ce[2]));
     const nl = Math.hypot(cf[0] - cd[0], cf[1] - cd[1], cf[2] - cd[2]) || 1, nor = [(cf[0] - cd[0]) / nl, (cf[1] - cd[1]) / nl, (cf[2] - cd[2]) / nl], ih = j.huesos.indexOf('head'), vh = de(n => n === 'piel').filter(v => si.getX(v) === ih && sw.getX(v) > 0.9);
     return { ce, nor, rr, cab: media(vh), ih: huesos36.indexOf('head'), iw: huesos36.indexOf('wrist.L') }; })();
-  /* por cuadro de cada lanzada, en planta desde el hombre y en alto: dónde va el puño y dónde la punta (m): [rPuño, yPuño, rPunta, yPunta] */
-  for (const k of Object.keys(C)) if (k.startsWith('lanzada')) { const c = C[k], a = ALC[k] = new Float32Array(c.n * 4), pu = asta.punta, re = asta.regaton, mano = [0, 1, 2].map(q => re[q] + (pu[q] - re[q]) * 0.29);
-    for (let f = 0; f < c.n; f++) { const b = ((c.ini + f) * 36 + asta.iw) * 12, M = MOV.T, P3 = p => [M[b] * p[0] + M[b + 1] * p[1] + M[b + 2] * p[2] + M[b + 3], M[b + 4] * p[0] + M[b + 5] * p[1] + M[b + 6] * p[2] + M[b + 7], M[b + 8] * p[0] + M[b + 9] * p[1] + M[b + 10] * p[2] + M[b + 11]], g = P3(mano), t2 = P3(pu); a.set([Math.hypot(g[0], g[2]), g[1], Math.hypot(t2[0], t2[2]), t2[1]], f * 4); } }
+  /* por cuadro de cada lanzada, en planta desde el hombre y en alto: dónde va el puño y dónde la punta (m): [rPuño, yPuño, rPunta, yPunta, xPunta, zPunta] */
+  for (const k of Object.keys(C)) if (k.startsWith('lanzada')) { const c = C[k], a = ALC[k] = new Float32Array(c.n * 6), pu = asta.punta, re = asta.regaton, mano = [0, 1, 2].map(q => re[q] + (pu[q] - re[q]) * 0.29);
+    for (let f = 0; f < c.n; f++) { const b = ((c.ini + f) * 36 + asta.iw) * 12, M = MOV.T, P3 = p => [M[b] * p[0] + M[b + 1] * p[1] + M[b + 2] * p[2] + M[b + 3], M[b + 4] * p[0] + M[b + 5] * p[1] + M[b + 6] * p[2] + M[b + 7], M[b + 8] * p[0] + M[b + 9] * p[1] + M[b + 10] * p[2] + M[b + 11]], g = P3(mano), t2 = P3(pu); a.set([Math.hypot(g[0], g[2]), g[1], Math.hypot(t2[0], t2[2]), t2[1], t2[0], t2[2]], f * 6); } }
   /* v8b · NADA ATRAVIESA NADA EN EL MURO: con la lanza por encima del hombro, el regatón del de delante sale atrás a la altura de la cabeza del de
      detrás, y la lanza del de detrás pasa junto al hombro del de delante. Si a alguno de una fila le pasa una lanza de los suyos a menos de LIBRE de
      su eje (o la suya, del eje de uno de delante), TODA la fila (sin echarse encima de nadie ni de un caído) da un paso corto atrás (hasta 0,6 m), y con ella las de detrás: la fila guarda su
@@ -348,7 +355,7 @@ export async function crearHoplitas({ escena, cap = 96 }) {
       if (h.huye || !h.bloque) { hechos[h.bando].push({ x: e.x0, z: e.z0, pts: muestras(h) }); continue; }
       let F = filas.get(h.bloque); if (!F) filas.set(h.bloque, F = []); (F[h.fila] || (F[h.fila] = [])).push(e); }
     for (const [b, F] of filas) { const Fx = Math.sin(b.yaw), Fz = -Math.cos(b.yaw), ya = hechos[b.bando]; let acum = 0;
-      F.forEach((fila, k) => { if (!fila) return; let s = acum;
+      F.forEach((fila, k) => { if (!fila) return; let s = acum; const acum0 = acum;
         if (k > 0) {
           /* lo que puede tocarse (a menos de 1,4 m): sus lanzas contra mi eje, mi lanza contra su eje */
           const pares = fila.map(e => { const mios = muestras(e.h), suyas = [], mias = [];
@@ -363,7 +370,7 @@ export async function crearHoplitas({ escena, cap = 96 }) {
               for (const [ox, oz, lim] of cuerpos) def = Math.max(def, lim - (oz === null ? aCaido(ox, e.x0 + sx, e.z0 + sz) : Math.hypot(ox - e.x0 - sx, oz - e.z0 - sz))); }
             return def; };
           let mejor = null; for (const p of PASOS) { if (p < acum) continue; const d = falta(p); if (!mejor || d < mejor.d - 1e-3) mejor = { p, d }; if (d <= 0) break; }
-          s = mejor ? mejor.p : acum; acum = s; }
+          s = mejor ? mejor.p : acum; acum = s; if (window.__dbgAparta) for (const e of fila) e.V.dbg = { s, d: mejor && +mejor.d.toFixed(2), d0: +falta(acum0).toFixed(2), acum0 }; }
         for (const e of fila) { e.V.m16[12] = e.x0 - Fx * s; e.V.m16[14] = e.z0 - Fz * s; ya.push({ x: e.V.m16[12], z: e.V.m16[14], pts: muestras(e.h) }); } }); }
     /* andando, el paso se da poco a poco (no a saltos); con el reloj parado (momento congelado), entero */
     const k = dt > 0 ? Math.min(1, dt * 8) : 1;
