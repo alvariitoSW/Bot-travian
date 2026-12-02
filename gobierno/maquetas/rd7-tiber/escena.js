@@ -139,7 +139,7 @@ function brillo(x, y, z, tam, hex) {
 }
 
 // ---------- terreno ----------
-const matSuelo = new THREE.MeshLambertMaterial({ vertexColors: true, emissive: 0x2e2218, side: THREE.DoubleSide });
+const matSuelo = new THREE.MeshLambertMaterial({ vertexColors: true, emissive: 0x4a3826, side: THREE.DoubleSide });
 function colorSuelo(x, z, y, dd, out) {
   const c = new THREE.Color();
   const pasto = c.setRGB(0.2, 0.23, 0.1, THREE.SRGBColorSpace).clone();
@@ -206,14 +206,14 @@ void main(){
   vec2 p = vW.xz;
   float dist = length(vW - cameraPosition);
   vec2 g = vec2(0.0);
-  g += ola(p, normalize(vec2(0.2, 1.0)), 0.9, 0.05, 1.1);
-  g += ola(p, normalize(vec2(-0.6, 0.8)), 1.7, 0.035, 1.5);
-  g += ola(p, normalize(vec2(0.8, 0.5)), 2.9, 0.022, 1.9);
-  g += ola(p, normalize(vec2(-0.3, 1.0)), 5.3, 0.012, 2.4);
+  g += ola(p, normalize(vec2(0.2, 1.0)), 0.9, 0.1, 1.1);
+  g += ola(p, normalize(vec2(-0.6, 0.8)), 1.7, 0.07, 1.5);
+  g += ola(p, normalize(vec2(0.8, 0.5)), 2.9, 0.045, 1.9);
+  g += ola(p, normalize(vec2(-0.3, 1.0)), 5.3, 0.025, 2.4);
   float e = 0.12; vec2 q = p * 2.4 + vec2(0.0, uT * 0.6);
   float n0 = vn(q);
-  g += vec2(vn(q + vec2(e,0.0)) - n0, vn(q + vec2(0.0,e)) - n0) / e * 0.045;
-  g *= 1.0 / (1.0 + dist * 0.025);
+  g += vec2(vn(q + vec2(e,0.0)) - n0, vn(q + vec2(0.0,e)) - n0) / e * 0.09;
+  g *= 1.0 / (1.0 + dist * 0.016);
   vec3 N = normalize(vec3(-g.x, 1.0, -g.y));
   vec3 V = normalize(cameraPosition - vW);
   vec3 R = reflect(-V, N); R.y = abs(R.y) + 0.01; R = normalize(R);
@@ -230,10 +230,10 @@ void main(){
       vec2 rel = p - L.xz;
       float al = dot(rel, dir); float la = rel.x * dir.y - rel.y * dir.x;
       la += sin(al * 1.9 - uT * 2.2) * 0.22 + (vn(vec2(al * 0.7, uT * 0.8 + float(i))) - 0.5) * 0.5;
-      float w = 0.35 + 0.05 * max(al, 0.0);
+      float w = 0.5 + 0.07 * max(al, 0.0);
       float len = 3.0 + L.y * 5.0;
       float s = exp(-la * la / (w * w)) * smoothstep(-0.6, 0.8, al) * exp(-max(al, 0.0) / len);
-      col += uGlCol * s * L.w * 0.9;
+      col += uGlCol * s * L.w * 1.6;
     }
   }
   // orilla: oscurece, espuma
@@ -241,10 +241,10 @@ void main(){
   d = min(d, vW.z + 224.0);
   col = mix(col, vec3(0.02, 0.03, 0.025), (1.0 - smoothstep(0.0, 4.5, d)) * 0.5);
   float rz = vn(p * 1.6 + vec2(uT * 0.2, -uT * 0.15));
-  float banda = (1.0 - smoothstep(0.0, 3.2, d + (rz - 0.5) * 1.6)) * (0.55 + 0.45 * rz);
-  float linea = 1.0 - smoothstep(0.08, 0.5, d + (rz - 0.5) * 0.45 + sin(uT * 1.2 + vW.z * 0.7) * 0.12);
-  vec3 esp = mix(vec3(0.62, 0.56, 0.5), uHor * 1.1, 0.45);
-  col = mix(col, esp, clamp(banda * 0.75 + linea * 0.9, 0.0, 0.95));
+  float banda = (1.0 - smoothstep(0.0, 4.6, d + (rz - 0.5) * 2.2 + sin(uT * 0.9 + vW.z * 0.35) * 0.5)) * (0.6 + 0.4 * rz);
+  float linea = 1.0 - smoothstep(0.08, 0.5, d + (rz - 0.5) * 0.45 + sin(uT * 1.2 + vW.z * 0.7) * 0.25 + sin(uT * 2.3 + vW.z * 1.9) * 0.1);
+  vec3 esp = mix(vec3(0.85, 0.78, 0.7), uHor * 1.2, 0.35);
+  col = mix(col, esp, clamp(banda * 0.95 + linea * 1.0, 0.0, 0.97));
   float f = 1.0 - exp(-uFogD * uFogD * dist * dist);
   col = mix(col, uFog, f);
   gl_FragColor = vec4(col, 1.0);
@@ -273,7 +273,7 @@ scene.add(agua);
 const uTiempoCanas = { value: 0 };
 (function canas() {
   const geo = new THREE.ConeGeometry(0.045, 1.7, 4); geo.translate(0, 0.85, 0);
-  const mat = new THREE.MeshLambertMaterial({ color: 0xffffff });
+  const mat = new THREE.MeshLambertMaterial({ color: 0xffffff, emissive: 0x3a3418 });
   mat.onBeforeCompile = (sh) => {
     sh.uniforms.uTime = uTiempoCanas;
     sh.vertexShader = 'uniform float uTime;\n' + sh.vertexShader.replace('#include <begin_vertex>',
@@ -349,13 +349,13 @@ const matTemploEmi = [];
 const torresRoma = [];
 (function roma() {
   const ZW = -236;
-  const piedra = new THREE.MeshLambertMaterial({ color: 0xb09c80, emissive: 0x3a2412 });
+  const piedra = new THREE.MeshLambertMaterial({ color: 0xb09c80, emissive: 0x4a3018 });
   // murallas
   for (let x = -66; x <= 66; x += 4.2) {
     if (Math.abs(x) < 3) continue;
     const y = suelo(x, ZW);
-    const w = new THREE.Mesh(new THREE.BoxGeometry(4.3, 9, 3), piedra);
-    w.position.set(x, y + 3, ZW); scene.add(w);
+    const w = new THREE.Mesh(new THREE.BoxGeometry(4.3, 6, 3), piedra);
+    w.position.set(x, y + 1.5, ZW); scene.add(w);
   }
   const hueco = new THREE.Mesh(new THREE.BoxGeometry(6, 7, 2.4), new THREE.MeshBasicMaterial({ color: 0x120c08 }));
   hueco.position.set(0, suelo(0, ZW) + 2, ZW + 0.7); scene.add(hueco);
@@ -363,26 +363,26 @@ const torresRoma = [];
   let k = 0; const m = new THREE.Matrix4();
   for (let x = -66; x <= 66 && k < 90; x += 2.8) {
     if (Math.abs(x) < 3.5) continue;
-    m.makeTranslation(x, suelo(x, ZW) + 8.1, ZW); almenas.setMatrixAt(k++, m);
+    m.makeTranslation(x, suelo(x, ZW) + 4.6, ZW); almenas.setMatrixAt(k++, m);
   }
   almenas.count = k; scene.add(almenas);
   for (const x of [-56, -36, -14, -5, 5, 14, 36, 56]) {
     const y = suelo(x, ZW);
-    const t = new THREE.Mesh(new THREE.BoxGeometry(5, 13, 5), piedra);
-    t.position.set(x, y + 5, ZW + 0.2); scene.add(t);
-    if (Math.abs(x) < 20) torresRoma.push(antorcha(x, y + 11.6, ZW + 2.9, 7));
+    const t = new THREE.Mesh(new THREE.BoxGeometry(5, 10, 5), piedra);
+    t.position.set(x, y + 3.5, ZW + 0.2); scene.add(t);
+    if (Math.abs(x) < 20) torresRoma.push(antorcha(x, y + 8.6, ZW + 2.9, 7));
   }
   // casas de bloques en la ladera
-  const N = 150, casas = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshLambertMaterial({ color: 0xffffff, emissive: 0x2a1c12 }), N);
+  const N = 150, casas = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshLambertMaterial({ color: 0xffffff, emissive: 0x5a3c24 }), N);
   const techos = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshLambertMaterial({ color: 0xffffff }), N);
   const vent = new THREE.InstancedMesh(new THREE.PlaneGeometry(0.55, 0.8), romaVentanas, N * 2);
   const paleta = [0xb9a58a, 0xa8805f, 0xc9b79a, 0x9c7a5c, 0xb59470], tej = [0xa04a2e, 0x8a3e28, 0xb25a36];
   let n = 0, nv = 0; const c = new THREE.Color();
-  for (const z0 of [-245, -253, -263, -275, -289, -303]) {
+  for (const z0 of [-243, -250, -258, -266, -275, -289, -303]) {
     for (let x0 = -72; x0 <= 72 && n < N; x0 += 6.4) {
       const x = x0 + (rnd() - 0.5) * 2.4, z = z0 + (rnd() - 0.5) * 2;
       if (x > 8 && x < 38 && z < -250 && z > -276) continue; // hueco del templo
-      const w = 4 + rnd() * 2.2, d = 3.4 + rnd() * 1.8, h = 3.2 + rnd() * 3.5;
+      const w = 4 + rnd() * 2.2, d = 3.4 + rnd() * 1.8, h = 4.5 + rnd() * 4;
       const y = suelo(x, z) - 1;
       m.compose(new THREE.Vector3(x, y + h / 2, z), new THREE.Quaternion(), new THREE.Vector3(w, h, d)); casas.setMatrixAt(n, m);
       casas.setColorAt(n, c.set(paleta[(rnd() * paleta.length) | 0]));
@@ -426,7 +426,7 @@ const remero = {};
   const N = 17, pos = [], idx = [];
   for (let i = 0; i < N; i++) {
     const z = lerp(-2.9, 2.9, i / (N - 1)), t = Math.abs(z) / 2.9;
-    const w = 0.82 * (1 - Math.pow(t, 3)) + 0.02, top = 0.62 + 0.55 * t * t;
+    const w = 0.82 * (1 - Math.pow(t, 3)) + 0.02, top = 0.62 + (z < 0 ? 1.0 : 0.45) * t * t;
     pos.push(-w, top, z, -w * 0.72, 0.08, z, 0, -0.06, z, w * 0.72, 0.08, z, w, top, z);
   }
   for (let i = 0; i < N - 1; i++) for (let j = 0; j < 4; j++) {
@@ -435,6 +435,16 @@ const remero = {};
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
   barca.add(new THREE.Mesh(g, new THREE.MeshLambertMaterial({ color: 0x8a5c36, emissive: 0x2a1a0e, side: THREE.DoubleSide })));
   const tabla = new THREE.MeshLambertMaterial({ color: 0x8a6440 });
+  const borda = new THREE.MeshLambertMaterial({ color: 0xe0b878, emissive: 0x3a2a14 }), banda = new THREE.MeshLambertMaterial({ color: 0xb03a28, emissive: 0x2a0c08 });
+  for (let i = 0; i < N - 1; i++) {
+    const za = lerp(-2.9, 2.9, i / (N - 1)), zb = lerp(-2.9, 2.9, (i + 1) / (N - 1));
+    const f = (z) => { const t = Math.abs(z) / 2.9; return [0.82 * (1 - Math.pow(t, 3)) + 0.02, 0.62 + (z < 0 ? 1.0 : 0.45) * t * t]; };
+    const [wa, ya] = f(za), [wb, yb] = f(zb), len = Math.hypot(zb - za, yb - ya) + 0.03, ang = Math.atan2(yb - ya, zb - za);
+    for (const s of [-1, 1]) {
+      const b = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.08, len), borda); b.position.set(s * (wa + wb) / 2, (ya + yb) / 2 + 0.03, (za + zb) / 2); b.rotation.x = -ang; barca.add(b);
+      const bb = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.1, len), banda); bb.position.set(s * ((wa + wb) / 2 + 0.01), (ya + yb) / 2 - 0.15, (za + zb) / 2); bb.rotation.x = -ang; barca.add(bb);
+    }
+  }
   for (const z of [-1.2, 0.9]) { const b = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.08, 0.3), tabla); b.position.set(0, 0.5, z); barca.add(b); }
   // remero (de cajas), mira a popa (+z)
   const tunica = new THREE.MeshLambertMaterial({ color: 0xb04a32, emissive: 0x2a1008 }), piel = new THREE.MeshLambertMaterial({ color: 0xd2a07a });
@@ -449,7 +459,7 @@ const remero = {};
     const a = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.12, 0.62), tunica); a.position.z = 0.3; br.add(a); remero.brazos.push(br);
     const rg = new THREE.Group(); rg.position.set(s * 0.95, 0.88, 0.2); barca.add(rg);
     const vara = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.07, 0.07), tabla); vara.position.x = s * 0.7; rg.add(vara);
-    const pala = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.04, 0.34), tabla); pala.position.x = s * 2.0; rg.add(pala);
+    const pala = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.05, 0.4), borda); pala.position.x = s * 2.0; rg.add(pala);
     remos.push(rg);
   }
   remero.remos = remos;
@@ -595,7 +605,7 @@ function render(ahora) {
 
   // luz del sol y ambiente
   solLuz.position.copy(cielo.dir).multiplyScalar(100); solLuz.color.copy(cielo.sol); solLuz.intensity = lerp(2.2, 0.9, k);
-  hemi.color.copy(cielo.mid).lerp(cielo.zen, 0.4); hemi.intensity = lerp(2.8, 2.1, k);
+  hemi.color.copy(cielo.mid).lerp(cielo.zen, 0.4); hemi.intensity = lerp(3.0, 2.8, k);
   relleno.intensity = lerp(1.7, 1.4, k);
 
   // antorchas
@@ -624,7 +634,7 @@ function render(ahora) {
   luces5[0].set(jetty.t1.x, 1.0, jetty.t1.z, (0.15 + 0.85 * rJ) * flick(t, 1.3));
   luces5[1].set(jetty.t2.x, 1.0, jetty.t2.z, (0.1 + 0.6 * rJ) * flick(t, 2.2));
   luces5[2].set(cabana.x, 1.0, cabana.z, (0.15 + 0.8 * rH) * flick(t, 4.1));
-  luces5[3].set(lx, 0.6, lz, 0.9 * ff);
+  luces5[3].set(lx, 1.2, lz, 1.4 * ff);
   luces5[4].set(muelleRoma.a.x, 1.2, muelleRoma.a.z, (0.15 + 0.9 * rR) * flick(t, 8.7));
   aguaMat.uniforms.uT.value = t; uTiempoCanas.value = t; lucierPts.material.uniforms.uT.value = t;
   matTemploEmi.forEach((m) => { m.emissiveIntensity = 0.1 + 0.5 * rCiudad; });
@@ -635,15 +645,15 @@ function render(ahora) {
   barca.position.set(bs.x, 0.05 + Math.sin(t * 1.3) * 0.04, bs.z);
   barca.rotation.set(Math.sin(t * 0.8) * 0.015, bs.yaw, Math.sin(t * 1.1) * 0.03, 'YXZ');
   const ph = t * 2.6;
-  remero.torso.rotation.x = Math.sin(ph) * 0.28;
-  remero.brazos.forEach((b) => { b.rotation.x = -0.5 + Math.sin(ph) * 0.35; });
+  remero.torso.rotation.x = Math.sin(ph) * 0.4;
+  remero.brazos.forEach((b) => { b.rotation.x = -0.6 + Math.sin(ph) * 0.6; });
   remero.remos.forEach((r, i) => { r.rotation.y = Math.sin(ph + (i ? 0 : 0)) * 0.42; r.rotation.z = Math.cos(ph) * 0.12; });
 
   actualizarAves(t, bs.z);
 
   // cámara con muelle amortiguado
   const hor = window.innerWidth / window.innerHeight < 1;
-  const cs = Math.sin(bs.yaw), cc = Math.cos(bs.yaw), dBack = hor ? 9.5 : 8.2, alt = hor ? 3.0 : 3.4;
+  const cs = Math.sin(bs.yaw), cc = Math.cos(bs.yaw), dBack = hor ? 8.2 : 6.0, alt = hor ? 2.6 : 2.3;
   posTmp.set(bs.x + cs * dBack, alt, bs.z + cc * dBack);
   if (cam.snap) { cam.p.copy(posTmp); cam.v.set(0, 0, 0); cam.snap = false; }
   else {
@@ -656,7 +666,7 @@ function render(ahora) {
   if (!arrastre) { const r = Math.exp(-dt * 1.6); cam.yaw *= r; cam.pit *= r; }
   camera.position.copy(cam.p);
   camera.position.y += Math.sin(t * 0.9) * 0.05;
-  mira.set(bs.x - cs * 16, hor ? 1.6 : 0.9, bs.z - cc * 16);
+  mira.set(bs.x - cs * 16, hor ? 1.6 : 7.5, bs.z - cc * 16);
   camera.lookAt(mira);
   camera.rotation.y += cam.yaw; camera.rotation.x += cam.pit;
   skyMesh.position.copy(camera.position);
