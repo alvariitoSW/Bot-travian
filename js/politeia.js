@@ -467,6 +467,9 @@
     const X = DATOS.EPOCAS, R = DATOS.REMEDIOS, FIN = DATOS.FINALES, TIERRAS = DATOS.TIERRAS.map(t => t.id);
     const CASAS = ['caballo', 'delfin', 'carnero', 'gallo'], NOM = { caballo: 'Caballo', delfin: 'Delfín', carnero: 'Carnero', gallo: 'Gallo' };
     const cl = (v, a, b) => Math.max(a, Math.min(b, v)), r1 = v => Math.round(v * 10) / 10;
+    // Cifras en pantalla: enteras o con coma, y con el signo menos de verdad (nunca punto decimal).
+    const fm = v => { const x = r1(v); return (x < 0 ? '−' : '') + String(Math.abs(x)).replace('.', ','); };
+    const CAE = 3, PIERDE = 2, LAZO_BAT = 3; // la polis cae si, tras perder Salamina (−2), la concordia queda en 3 o menos
     const ep = E => X[E.epoca], anioDe = t => 594 - Math.floor(t / 2);
     const nom = id => (DATOS.TIERRAS.find(t => t.id === id) || {}).nombre || NOM[id] || id;
     const nota = (E, texto) => { E.cronica.push({ t: E.turno, texto }); if (E.cronica.length > 40) E.cronica.shift(); };
@@ -503,7 +506,7 @@
       if (E.pend && !p.ancla) E.suceso = { id: E.pend.id, fuerza: Math.min(7, E.pend.fuerza + 1), ini: E.pend.ini, sigue: true };
       else E.suceso = { id: p.id, fuerza: p.fuerza, ini: E.turno };
       E.pend = null; E.usadas = []; E.pasos = ep(E).pasos;
-      E.aviso = E.turno === E.guerraT - 1 ? { id: 'salamina', en: E.turno + 1, texto: 'Mégara se arma: el próximo medio año habrá guerra por Salamina.' } : null;
+      E.aviso = E.turno === E.guerraT - 1 ? { id: 'salamina', en: E.turno + 1, texto: 'Mégara se arma: el próximo medio año habrá guerra por Salamina.', corto: 'Se acerca: Mégara se arma' } : null;
       E.hist.push({ t: E.turno, id: E.suceso.id, f: E.suceso.fuerza, c: r1(E.concordia), p: E.pueblo, q: CASAS.map(k => E.casas[k].trato).join('') });
       E.ofertas = ofrece(E);
     }
@@ -571,14 +574,14 @@
       // quién paga
       if (c > 0) {
         if (paga === 'tu') { E.plata -= c; }
-        else if (paga === 'pueblo') { if (c >= 2) { E.pueblo = cl(E.pueblo - 1, 0, 8); E.impuestos++; E.cuentas.pueblo++; txt.push('El pueblo paga y lo recuerda.'); } else txt.push('El pueblo paga.'); }
+        else if (paga === 'pueblo') { if (c >= 2) { E.pueblo = cl(E.pueblo - 1, 0, 8); E.impuestos++; E.cuentas.pueblo++; txt.push('El pueblo paga, se enfada y lo recuerda: −1 pueblo.'); } else txt.push('El pueblo paga.'); }
         else { const k = paga.split(':')[1], K = E.casas[k]; txt.push('La casa del ' + NOM[k] + ' paga.');
           if (c >= 2 && des !== k) { K.trato = cl(K.trato - 1, -3, 3); mem(E, k, -1, 'le hiciste pagar ' + r.nombre.toLowerCase()); K.pagoAnio = true; txt.push('No lo olvidará.'); }
           else if (des === k) txt.push('Era su deseo: lo agradece.'); else if (c >= 1) mem(E, k, 0, 'le hiciste pagar ' + r.nombre.toLowerCase()); }
       }
       // efectos
       const s = E.suceso, at = atajaDe(E, id, obj);
-      if (at > 0) { const antes = s.fuerza; s.fuerza = Math.max(0, s.fuerza - at); txt.push('La crisis afloja (' + antes + ' a ' + s.fuerza + ').'); }
+      if (at > 0) { const antes = s.fuerza; s.fuerza = Math.max(0, s.fuerza - at); if (antes > s.fuerza) txt.push('La crisis afloja (de ' + antes + ' a ' + s.fuerza + ').'); }
       if (r.bonPaz != null || r.bonCrisis != null) { const b = s.id === 'paz' ? (r.bonPaz || 0) : (r.bonCrisis || 0); if (b) { E.bonanza += b; txt.push('Bonanza +' + b + '.'); } }
       if (r.pueblo) E.pueblo = cl(E.pueblo + r.pueblo, 0, 8);
       if (r.hito) { E.hitos.push({ anio: anioDe(E.turno), id: 'obras', texto: 'Obras públicas', etiqueta: r.etiqueta, fuente: r.fuente }); }
@@ -589,14 +592,14 @@
         E.casas[bajo].trato = cl(E.casas[bajo].trato + 2, -3, 3); if (alto !== bajo) E.casas[alto].trato = cl(E.casas[alto].trato - 1, -3, 3);
         txt.push('La casa del ' + NOM[bajo] + ' gana el pleito; la del ' + NOM[alto] + ' cede.'); }
       if (id === 'banquete') { E.casas[obj].trato = cl(E.casas[obj].trato + r.tratoObj, -3, 3); }
-      if (id === 'guardia') { E.guardia = true; E.concordia = cl(E.concordia + r.concordia, 0, 10); for (const k of CASAS) E.casas[k].trato = cl(E.casas[k].trato + r.tratoTodas, -3, 3); txt.push('Concordia +2; todas las casas te miran mal.'); }
+      if (id === 'guardia') { E.guardia = true; E.concordia = cl(E.concordia + r.concordia, 0, 10); for (const k of CASAS) E.casas[k].trato = cl(E.casas[k].trato + r.tratoTodas, -3, 3); txt.push('Concordia +2; todas las casas te miran peor (−1 trato). Las casas enemigas se arman y, si dos te odian, te matan.'); }
       if (id === 'ley') {
         let si = 0; for (const k of CASAS) { let v = k === 'caballo' ? E.casas[k].trato >= 2 : E.casas[k].trato >= 0; if (agravios(E, k) >= 2) v = false; if (v) si++; }
         si += E.pueblo >= 6 ? 2 : E.pueblo >= 4 ? 1 : 0;
         if (si >= ep(E).P.leyVotos) { E.ley = true; if (s.id === 'deudas') s.fuerza = Math.max(0, s.fuerza - r.deudas); E.concordia = cl(E.concordia + r.concordia, 0, 10);
           E.casas.caballo.trato = cl(E.casas.caballo.trato + r.caballo, -3, 3); mem(E, 'caballo', -1, 'la ley de Solón le quitó los créditos');
           txt.push('La asamblea aprueba la seisáchtheia (perdón de deudas) (' + si + ' votos). Los acreedores no lo olvidarán.'); }
-        else { E.concordia = cl(E.concordia - 1, 0, 10); txt.push('La asamblea la rechaza (' + si + ' votos). Concordia -1.'); }
+        else { E.concordia = cl(E.concordia - 1, 0, 10); txt.push('La asamblea la rechaza (' + si + ' votos). Concordia −1.'); }
       }
       E.usadas.push(id); E.pasos--; E.hechos.push({ t: E.turno, id, paga: paga || '-', obj: obj || '' });
       const frase = txt.join(' '); nota(E, frase); return frase;
@@ -610,12 +613,12 @@
     function batalla(E) {
       const B = ep(E).batallas.salamina, PP = ep(E).P, por = []; let pod = PP.baseBatalla;
       if (E.leva) { pod += 2; por.push('leva'); }
-      if (Math.max(...TIERRAS.map(t => E.lazos[t])) >= 3) { pod += 1; por.push('aliados'); }
+      if (Math.max(...TIERRAS.map(t => E.lazos[t])) >= LAZO_BAT) { pod += 1; por.push('aliados'); }
       if (E.casas.gallo.trato >= 1) { pod += 1; por.push('el Gallo'); }
       if (az(E) < 0.5) { pod += 1; por.push('suerte'); }
       const gana = pod >= B.rival;
       E.batallas.push({ id: 'salamina', anio: anioDe(E.turno), gana, por, poder: pod, rival: B.rival, texto: gana ? B.textoGana : B.textoPierde, ejercitos: null, etiqueta: B.etiqueta, fuente: B.fuente });
-      if (gana) { mv(E, 'concordia', 'salamina', 1); cota(E, 'concordia', 0, 10); mv(E, 'bonanza', 'salamina', 1); E.casas.gallo.fama++; } else { mv(E, 'concordia', 'salamina', -2); cota(E, 'concordia', 0, 10); }
+      if (gana) { mv(E, 'concordia', 'salamina', 1); cota(E, 'concordia', 0, 10); mv(E, 'bonanza', 'salamina', 1); E.casas.gallo.fama++; } else { mv(E, 'concordia', 'salamina', -PIERDE); cota(E, 'concordia', 0, 10); }
       nota(E, (gana ? 'Victoria. ' : 'Derrota. ') + (gana ? B.textoGana : B.textoPierde) + ' (' + pod + ' contra ' + B.rival + ')');
       return gana;
     }
@@ -636,13 +639,13 @@
       if (crisis && rem > 0 && s.id !== 'guerra') E.pend = { id: s.id, fuerza: rem, ini: s.ini };
       cota(E, 'concordia', 0, 10);
       let perdida = false;
-      if (s.id === 'guerra') { const g = batalla(E); perdida = !g; if (perdida && E.concordia <= 3) setFin(E, 'polis_cae'); }
+      if (s.id === 'guerra') { const g = batalla(E); perdida = !g; if (perdida && E.concordia <= CAE) setFin(E, 'polis_cae'); }
       if (!E.fin && E.concordia <= 0) {
         if (E.rotos >= 1 && CASAS.some(c => armada(E, c))) setFin(E, 'guerra_civil');
-        else { E.rotos++; mv(E, 'concordia', 'stasis', 3 - E.concordia); mv(E, 'bonanza', 'stasis', -Math.min(3, E.bonanza)); nota(E, 'Stasis: la ciudad se parte en bandos. Concordia 3, bonanza -3.'); }
+        else { E.rotos++; const caida = Math.min(3, E.bonanza); mv(E, 'concordia', 'stasis', 3 - E.concordia); mv(E, 'bonanza', 'stasis', -caida); nota(E, 'Stasis: la ciudad se parte en bandos. La concordia se rehace a 3' + (caida ? ' y la bonanza cae ' + caida : '') + '.'); }
       }
       if (E.guardia) for (const c of CASAS) if (E.casas[c].trato <= -2) E.casas[c].trato = cl(E.casas[c].trato - 1, -3, 3); // con guardia, las casas armadas conspiran
-      if (!E.fin && E.guardia && CASAS.filter(c => E.casas[c].trato <= -3).length >= 2) setFin(E, 'tirano');
+      if (!E.fin && E.guardia && CASAS.filter(c => E.casas[c].trato <= -3).length >= 2) { setFin(E, 'tirano'); E.fin.enemigas = CASAS.filter(c => E.casas[c].trato <= -3).map(c => NOM[c]); }
       if (!E.fin && lluvias) { // asamblea de las lluvias
         E.enfado = E.pueblo <= ep(E).P.destierroPueblo ? E.enfado + 1 : 0; if (E.enfado >= 2) setFin(E, 'destierro'); }
       if (lluvias) { // año nuevo
@@ -675,22 +678,49 @@
       switch (E.fin.id) {
         case 'guerra_civil': return peor && c.sin[peor] >= 2 ? 'Dejaste ' + art[peor] + ' sin atajar ' + veces(c.sin[peor]) + ' y la concordia se rompió dos veces.' : 'La concordia llegó a cero dos veces y ' + CASAS.filter(k => armada(E, k)).length + ' casas ya tenían hombres armados.';
         case 'destierro': return 'El pueblo pagó ' + (c.pueblo === 1 ? 'una vez' : c.pueblo + ' veces') + ' y se levantó: ' + E.pueblo + ' de 8 de ánimo dos asambleas seguidas.';
-        case 'tirano': return 'Tomaste guardia y ' + CASAS.filter(k => E.casas[k].trato <= -3).length + ' casas te tenían por enemigo.';
-        case 'polis_cae': return 'Perdiste Salamina' + (sal ? ' (' + sal.poder + ' contra ' + sal.rival + ')' : '') + ' con la concordia en ' + r1(E.concordia) + '.';
-        case 'legislador': return 'Aprobaste la ley de Solón y la concordia llegó a ' + r1(E.concordia) + '.';
+        case 'tirano': { const en = (E.fin.enemigas || []).filter(Boolean); return en.length >= 2 ? 'Tomaste guardia y ' + en.length + ' casas (' + en.slice(0, -1).join(', ') + ' y ' + en[en.length - 1] + ') te tenían por enemigo.' : 'Tomaste guardia y las casas se armaron contra ti.'; }
+        case 'polis_cae': return 'Perdiste Salamina' + (sal ? ' (' + sal.poder + ' contra ' + sal.rival + ')' : '') + ' con la concordia en ' + fm(E.concordia) + '.';
+        case 'legislador': return 'Aprobaste la ley de Solón y la concordia llegó a ' + fm(E.concordia) + '.';
         case 'oro': return 'La bonanza llegó a ' + E.bonanza + ' y los lazos a ' + sumaLazos(E) + (sal && sal.gana ? '; además ganaste Salamina.' : '.');
         case 'paz_honrosa': return 'Hiciste un tratado con Esparta, que arbitró' + (sal ? (sal.gana ? ' y ganaste Salamina.' : ' aunque perdiste Salamina.') : '.');
-        default: return (E.ley ? '' : 'No diste la ley de Solón; ') + 'concordia ' + r1(E.concordia) + ', bonanza ' + E.bonanza + ' y lazos ' + sumaLazos(E) + ' no bastaron para más.';
+        default: return (E.ley ? '' : 'No diste la ley de Solón; ') + 'concordia ' + fm(E.concordia) + ', bonanza ' + E.bonanza + ' y lazos ' + sumaLazos(E) + ' no bastaron para más.';
       }
+    }
+
+    // Cuánto suma cada cosa en Salamina (las mismas cuentas que batalla(), sin la suerte)
+    function fuerzaSal(E) {
+      const PP = ep(E).P, B = ep(E).batallas.salamina, lz = Math.max(...TIERRAS.map(t => E.lazos[t]));
+      const partes = [{ id: 'base', n: PP.baseBatalla }, { id: 'leva', n: E.leva ? 2 : 0 }, { id: 'lazos', n: lz >= LAZO_BAT ? 1 : 0 }, { id: 'gallo', n: E.casas.gallo.trato >= 1 ? 1 : 0 }];
+      return { partes, tu: partes.reduce((n, p) => n + p.n, 0), rival: B.rival, suerte: 1, lazoMin: LAZO_BAT, cae: CAE + PIERDE, pierde: PIERDE, caeTras: CAE };
+    }
+    // Una línea del libro de cuentas, lista para pintar: num (con signo y coma, vacío en la stasis de la concordia), causa y tono.
+    const TOPES = { concordia: [0, 10], pueblo: [0, 8] };
+    function lineaLibro(m, l, nombreCrisis) {
+      const n = l.n, up = n > 0, sg = (up ? '+' : '−') + fm(Math.abs(n));
+      if (l.c === 'stasis' && m === 'concordia') return { num: '', causa: 'Stasis: la ciudad se parte; la concordia se rehace a 3', tono: 'mal' };
+      let causa;
+      switch (l.c) {
+        case 'crisis': causa = m === 'pueblo' ? 'El pueblo sufre con la crisis' : (nombreCrisis || 'Crisis'); break;
+        case 'pueblo': causa = 'El pueblo está muy abatido (2 o menos)'; break;
+        case 'armadas': causa = 'Casas armadas (−0,5 por casa)'; break;
+        case 'atajada': causa = 'Crisis atajada'; break;
+        case 'paz': causa = 'Medio año en paz'; break;
+        case 'salamina': causa = up ? 'Ganaste Salamina' : 'Perdiste Salamina'; break;
+        case 'stasis': causa = 'Stasis: la ciudad se parte'; break;
+        case 'tope': { const t = TOPES[m] || [0, 10]; causa = up ? 'No baja de ' + t[0] : (m === 'pueblo' ? 'El pueblo no sube más de ' : 'No pasa de ') + t[1]; break; }
+        case 'año': causa = 'Año nuevo: el pueblo respira'; break;
+        default: causa = l.c;
+      }
+      return { num: sg, causa, tono: up ? 'bien' : 'mal' };
     }
 
     function resumen(E) {
       const s = E.suceso, S = ep(E).sucesos[s.id];
       return { epoca: ep(E).nombre, anio: anioDe(E.turno), mitad: E.turno % 2 ? 'lluvias' : 'sol', turno: E.turno, turnos: ep(E).turnos, pasos: E.pasos, plata: E.plata, pueblo: E.pueblo,
         concordia: r1(E.concordia), bonanza: E.bonanza, lazos: sumaLazos(E), lazosPor: Object.assign({}, E.lazos), rutas: E.rutas.slice(), ley: E.ley, guardia: E.guardia, rotos: E.rotos,
-        suceso: { id: s.id, nombre: S.nombre, texto: S.texto, fuerza: s.fuerza, sigue: !!s.sigue, etiqueta: S.etiqueta, fuente: S.fuente },
+        suceso: { id: s.id, nombre: S.nombre, texto: S.texto, g: S.g || 'm', pl: !!S.pl, fuerza: s.fuerza, sigue: !!s.sigue, etiqueta: S.etiqueta, fuente: S.fuente },
         aviso: E.aviso, casas: CASAS.map(c => { const k = E.casas[c], m = k.memoria[k.memoria.length - 1]; return { id: c, nombre: NOM[c], trato: k.trato, deseo: k.deseo, memoria: m ? m.t : null, armada: armada(E, c) }; }),
-        batallas: E.batallas, hitos: E.hitos, fin: E.fin, libro: E.libro, porque: porque(E), cronica: E.cronica.slice(-6) };
+        batallas: E.batallas, hitos: E.hitos, fin: E.fin, libro: E.libro, salamina: fuerzaSal(E), porque: porque(E), cronica: E.cronica.slice(-6) };
     }
     function firma(E) {
       return E.hist.map(h => h.id.slice(0, 2) + h.f + '/' + h.c + '/' + h.p + '/' + h.q).join(',') + '|' + E.hechos.map(h => h.t + h.id + (h.obj ? ':' + h.obj : '') + (h.paga === 'tu' ? '$' : h.paga === '-' ? '' : h.paga === 'pueblo' ? 'P' : 'R' + h.paga.slice(5, 7))).join(',') +
@@ -703,7 +733,7 @@
       for (const c of CASAS) if (E.casas && E.casas[c]) { const k = E.casas[c]; if (!k.memoria) k.memoria = []; if (k.fama == null) k.fama = 0; if (k.cumplido == null) k.cumplido = false; if (k.pagoAnio == null) k.pagoAnio = false; }
       E.v = 1; return E;
     }
-    return { nueva, acciones, jugar, pasar, resumen, firma, migra, porque };
+    return { nueva, acciones, jugar, pasar, resumen, firma, migra, porque, fm, lineaLibro };
   })();
 
   const POLITEIA = { nueva, acciones, jugar, pasar, resumen, firma, escenas, hitos, migra, epoca: EPOCA, DATOS };

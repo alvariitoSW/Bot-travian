@@ -431,3 +431,12 @@
 .pt-ep-llamas.atajada { display: inline-flex; align-items: center; gap: 6px; }
 .pt-ep-sello { font-style: normal; font-weight: 700; font-size: 12px; letter-spacing: .5px; text-transform: uppercase; color: #b8d070; border: 2px solid #b8d070; border-radius: 6px; padding: 0 6px; transform: rotate(-4deg); }
 @media (max-height: 500px) { .pt-ep-fin-por { font-size: 14px; } .pt-ep-res-cuentas li { font-size: 12px; } .pt-ep-res-cuentas li b { font-size: 14px; } }
+
+/* PL7h: avisos antes de los golpes, riesgo de Guardia, explicación de «trato» y suma de Salamina */
+.pt-ep-suc-txt .pt-ep-aviso, .pt-ep-suc-txt .pt-ep-sal { display: flex; align-items: center; gap: 3px; font-size: 11px; line-height: 1.2; color: #ffd27a; }
+.pt-ep-suc-txt .pt-ep-sal { color: #e6d7b4; } .pt-ep-suc-txt .pt-ep-sal.mal { color: #ffb59a; }
+.pt-ep-da.riesgo { flex-basis: 100%; justify-content: center; text-align: center; font-size: 10px; line-height: 1.15; color: #ffb59a; }
+.pt-ep-da.riesgo b { color: #ffb59a; font-weight: normal; }
+.pt-ep-trato { display: block; margin: 0 0 4px; font-size: 12px; color: #d2bf96; text-align: center; }
+.pt-ep-suma { margin: 2px 0 4px; font-size: 13px; color: #f4e7c8; font-weight: bold; }
+@media (orientation: landscape) and (max-height: 500px) { .pt-ep-suc-txt .pt-ep-sal, .pt-ep-suc-txt .pt-ep-aviso { font-size: 10px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: clip; } }
