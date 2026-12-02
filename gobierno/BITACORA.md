@@ -650,6 +650,8 @@ Regla del 18/11 (`OBJETIVOS.md`): el cuadro enseña **solo las tres primeras**; 
 
 
 ## Propuestas por aprobar
+- P189 **Cielo calculado y hierba viva, ideas de «sky-islands»** (pedido del usuario, 02/12; estudio `estudios/IR-sky-islands.md`): una tabla de cielo de la que salen sol, bruma y luz ambiente (tres horas del día sin fotos nuevas), un anillo pequeño de hierba que sigue a la cámara con rachas de viento, y gotas por fórmula. Solo ideas: el repositorio no declara licencia y no se leyó su código. Las nubes con volumen no caben en móvil.
+  Primer paso si se aprueba: maqueta con enlace para el móvil y contador de fluidez (≈2 M). Sin decidir: si entra antes de la 1.0 (sacando otra) o va a la nevera.
 - Fuera el 24/11, ya decididas: P185 (aprobada, «1A»: es TH1); P183 (después de la 1.0, «2A»: en pausa en el tablero); P158 (su primera pieza es GM22, «3B»; el resto, después de la 1.0, en el orden de `estudios/GM42-guerra-como-rome2.md`); P166, P168 a P172, P176 y P178 a P182 (cerradas, «1A»).
 
 ## Después de la 1.0 (nevera: ideas nuevas sin estudio ni maqueta; no se abren hasta la 1.0)
