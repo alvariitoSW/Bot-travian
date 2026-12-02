@@ -275,7 +275,7 @@ const sMeg = rotulo('Megacles'); sMeg.center.set(0.5, 0); sMeg.position.set(MEG.
 // ---------- estado ----------
 const st = { plata: 6, con: 5, bon: 4, laz: 2, k: 0.1, kObj: 0.1, mapa: false, hablado: false, finMostrada: false };
 const jug1 = { x: 5, z: -8, yaw: 0, dest: null };
-const cam = { yaw: Math.PI, pit: 0.6, dist: 24, snap: true, tx: 0, ty: 0, tz: 0 };
+const cam = { yaw: Math.PI, pit: 0.66, dist: 24, snap: true, tx: 0, ty: 0, tz: 0 };
 let dentro = new Set();
 const inicial = () => { for (const [id, l] of Object.entries(LUGARES)) if (Math.hypot(jug1.x - l.x, jug1.z - l.z) < l.r) dentro.add(id); };
 if (ESCENA === 'megacles') { jug1.x = 1; jug1.z = -7.5; cam.yaw = Math.PI + 0.3; cam.dist = 20; cam.pit = 0.55; }
@@ -437,6 +437,9 @@ function render(ahora) {
   const vert = camera.aspect < 1, esc = (vert ? 0.06 : 0.075) * (st.mapa ? 1.1 : 1);
   const vp = new THREE.Vector3();
   for (const { id, s } of rotulos) { vp.copy(s.position).project(camera); s.visible = vp.z < 1 && Math.abs(vp.x) < 0.9 && vp.y < 1 - 2 * 62 / innerHeight && vp.y > -0.92; s.scale.set(esc * 3.33, esc, 1); s.material.opacity = id === 'casa' && noche > 0.3 ? 1 : 0.95; }
+  { const vis = rotulos.filter((r) => r.s.visible).map((r) => ({ r, p: r.s.position.clone().project(camera), d: r.s.position.distanceTo(camera.position) }));
+    for (let i = 0; i < vis.length; i++) for (let j = i + 1; j < vis.length; j++) { const A = vis[i], B = vis[j]; if (!A.r.s.visible || !B.r.s.visible) continue;
+      if (Math.abs(A.p.x - B.p.x) * innerWidth / 2 < 110 && Math.abs(A.p.y - B.p.y) * innerHeight / 2 < 34) (A.d > B.d ? A : B).r.s.visible = false; } }
   sMeg.scale.set(esc * 3.33 * 0.9, esc * 0.9, 1);
   marcasMapa.visible = st.mapa; marcaJug.position.set(jug1.x, altura(jug1.x, jug1.z) + 2, jug1.z); anilloJ.visible = !st.mapa;
   // cámara
@@ -445,7 +448,8 @@ function render(ahora) {
   if (st.mapa) { const alto = vert ? 170 : 112; cp.set(0, alto, 12); } else cp.set(cam.tx + Math.sin(cam.yaw) * Math.cos(cam.pit) * cam.dist, cam.ty + Math.sin(cam.pit) * cam.dist, cam.tz + Math.cos(cam.yaw) * Math.cos(cam.pit) * cam.dist);
   if (!st.mapa) cp.y = Math.max(cp.y, altura(cp.x, cp.z) + 2);
   if (cam.snap) camera.position.copy(cp); else camera.position.lerp(cp, Math.min(1, dt * (st.mapa ? 3 : 6)));
-  mira.set(cam.tx, cam.ty, cam.tz); camera.lookAt(mira); cam.snap = false;
+  if (st.mapa || !vert) mira.set(cam.tx, cam.ty, cam.tz); else { const fx = cam.tx - Math.sin(cam.yaw) * 34, fz = cam.tz - Math.cos(cam.yaw) * 34; mira.set(fx, Math.max(altura(fx, fz), 0) + 1, fz); }
+  camera.lookAt(mira); cam.snap = false;
   cielo.position.copy(camera.position);
   renderer.render(scene, camera);
 }
