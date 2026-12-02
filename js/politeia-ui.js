@@ -442,16 +442,26 @@
     const med = (id, txt, pct, cl) => '<span class="pt-ep-med ' + id + '" aria-label="' + txt + '">' + A.epMini(id, 20) + '<b>' + txt.split(' ')[0] + '</b><i class="pt-ep-bar"><u class="' + (cl || '') + '" style="width:' + Math.max(4, pct) + '%"></u></i></span>';
     const cc = R0.concordia <= 3 ? 'mal' : R0.concordia >= 7 ? 'bien' : '';
     return '<div class="pt-ep-fila1"><b class="pt-ep-tit">Atenas · ' + R0.anio + ' a.C.</b><span class="pt-ep-mitad" title="' + (R0.mitad === 'sol' ? 'Medio año del sol' : 'Medio año de las lluvias') + '">' + A.epMini(R0.mitad === 'sol' ? 'sol' : 'lluvia', 26, R0.mitad === 'sol' ? '#e3a548' : '#9fb3c4') + '</span>'
-      + '<span class="pt-ep-turno" aria-label="turno ' + (turno + 1) + ' de ' + R0.turnos + '">' + vs + '<small>' + (Math.min(turno + 1, R0.turnos)) + '/' + R0.turnos + '</small></span><button type="button" id="pt-salir">Salir</button></div>'
-      + '<div class="pt-ep-fila2"><span class="pt-ep-med concordia" aria-label="Concordia ' + R0.concordia + '">' + cols + '<b>' + R0.concordia + '</b></span>'
+      + '<span class="pt-ep-turno" aria-label="turno ' + (turno + 1) + ' de ' + R0.turnos + '">' + vs + '<small>' + (Math.min(turno + 1, R0.turnos)) + '/' + R0.turnos + '</small></span><button type="button" id="pt-ayuda" data-ep="ayuda" aria-label="Cómo se lee">?</button><button type="button" id="pt-salir">Salir</button></div>'
+      + '<div class="pt-ep-fila2"><span class="pt-ep-med concordia" aria-label="Concordia ' + EP().fm(R0.concordia) + '">' + cols + '<b>' + EP().fm(R0.concordia) + '</b></span>'
       + med('bonanza', R0.bonanza + ' bonanza', R0.bonanza / 8 * 100, 'bien') + med('lazos', R0.lazos + ' lazos', R0.lazos / 18 * 100, 'azul')
       + '<span class="pt-ep-rec pt-ep-pue ' + (R0.pueblo <= 2 ? 'mal' : R0.pueblo >= 6 ? 'bien' : '') + '" aria-label="Ánimo del pueblo ' + R0.pueblo + ' de 8" title="Pueblo: ' + R0.pueblo + ' de 8">' + A.epMini('pueblo', 18, R0.pueblo <= 2 ? '#ffb59a' : '#e3a548') + '<b>' + R0.pueblo + '</b></span><span class="pt-ep-rec" aria-label="plata ' + R0.plata + '">' + A.mini('plata', 18) + '<b>' + R0.plata + '</b></span><span class="pt-ep-rec" aria-label="pasos ' + R0.pasos + '">' + A.mini('pasos', 18) + '<b>' + R0.pasos + '</b></span></div>';
+  }
+  // Concordancia de género y número para «sigue», «atajada» y «Atajada»
+  const concuerda = s => ({ sigue: s.pl ? 'siguen' : 'sigue', ataja: (s.g === 'f' ? 'atajada' : 'atajado') + (s.pl ? 's' : ''), sello: s.pl ? (s.g === 'f' ? 'Atajadas' : 'Atajados') : (s.g === 'f' ? 'Atajada' : 'Atajado') });
+  // Salamina, avisada antes: cuánto suma cada cosa y cuándo cae la polis
+  function htmlSalaminaEp(R0) {
+    const sl = R0.salamina, A = ARTE(); if (!sl || R0.fin || !(R0.aviso || R0.suceso.id === 'guerra')) return '';
+    const NOMP = { base: 'base', leva: 'leva', lazos: 'lazo de ' + sl.lazoMin + ' o más', gallo: 'el Gallo' };
+    const partes = sl.partes.filter(p => p.n > 0).map(p => NOMP[p.id] + ' +' + p.n).join(', ');
+    return '<small class="pt-ep-sal">' + A.epMini('guerra', 14, '#ffd27a') + ' Tienes ' + sl.tu + ' contra ' + sl.rival + ' de Mégara (' + partes + '; la suerte da +' + sl.suerte + ').</small>'
+      + '<small class="pt-ep-sal mal">Si pierdes con la concordia en ' + sl.cae + ' o menos, la polis cae (perder quita ' + sl.pierde + ').</small>';
   }
   function htmlSucesoEp(R0) {
     const A = ARTE(), s = R0.suceso, abierto = UI.sucAbierto, paz = s.id === 'paz', max = Math.max(s.fuerza, UI.fuerza0 || 0, 3);
     const ini = (UI.fuerzaIni || {})[R0.turno] != null ? UI.fuerzaIni[R0.turno] : s.fuerza;
-    return '<button type="button" class="pt-ep-suceso ' + s.id + '" data-ep="suceso" aria-expanded="' + !!abierto + '">' + A.epIcono(s.id, 54) + '<span class="pt-ep-suc-txt"><b>' + esc(s.nombre) + (s.sigue ? ' <em>sigue</em>' : '') + '</b>'
-      + (paz ? '<span class="pt-ep-llamas paz">Sin crisis</span>' : s.fuerza <= 0 ? '<span class="pt-ep-llamas atajada"><i class="pt-ep-sello">Atajada</i>' + A.llamas(0, Math.max(ini, 1), 18) + '</span>' : '<span class="pt-ep-llamas" aria-label="fuerza ' + s.fuerza + '">' + A.llamas(s.fuerza, Math.max(ini, s.fuerza), 22) + '</span>') + '<small>' + esc(R0.aviso ? R0.aviso.texto : s.texto) + '</small>'
+    return '<button type="button" class="pt-ep-suceso ' + s.id + '" data-ep="suceso" aria-expanded="' + !!abierto + '">' + A.epIcono(s.id, 54) + '<span class="pt-ep-suc-txt"><b>' + esc(s.nombre) + (s.sigue ? ' <em>' + concuerda(s).sigue + '</em>' : '') + '</b>'
+      + (paz ? '<span class="pt-ep-llamas paz">Sin crisis</span>' : s.fuerza <= 0 ? '<span class="pt-ep-llamas atajada"><i class="pt-ep-sello">' + concuerda(s).sello + '</i>' + A.llamas(0, Math.max(ini, 1), 18) + '</span>' : '<span class="pt-ep-llamas" aria-label="fuerza ' + s.fuerza + '">' + A.llamas(s.fuerza, Math.max(ini, s.fuerza), 22) + '</span>') + '<small>' + esc(s.texto) + '</small>' + (R0.aviso ? '<small class="pt-ep-aviso">' + A.epMini('guerra', 14, '#ffd27a') + ' ' + esc(R0.aviso.corto || R0.aviso.texto) + '</small>' : '') + htmlSalaminaEp(R0)
       + (abierto ? '' : '<em class="pt-ep-info">ⓘ fuente</em>') + (abierto ? '<small class="pt-ep-mas">' + esc(s.etiqueta === 'histórico' ? 'Histórico. ' : s.etiqueta === 'probable' ? 'Probable. ' : 'Licencia de juego. ') + 'Fuente: ' + esc(s.fuente) + '</small>' : '') + '</span></button>';
   }
   function htmlCasasEp(R0, E) {
@@ -468,13 +478,15 @@
     const A = ARTE(), r = DAT().REMEDIOS[id] || {}, ic = [];
     if (suceso !== 'paz' && r.crisis && r.crisis[suceso] > 0) ic.push('<span class="pt-ep-da ata">' + A.epMini(suceso, 16, '#ffb59a') + '<b>−' + r.crisis[suceso] + '</b></span>');
     const b = suceso === 'paz' ? r.bonPaz : r.bonCrisis; if (b) ic.push('<span class="pt-ep-da">' + A.epMini('bonanza', 16, '#e3a548') + '<b>+' + b + ' bonanza</b></span>');
+    if (id === 'guardia') ic.push('<span class="pt-ep-da riesgo" title="Las casas con trato bajo se arman: cada una quita 0,5 de concordia cada medio año. Si dos casas te odian, te matan.">' + A.epMini('guardia', 16, '#ffb59a') + '<b>⚠ −0,5 por casa armada</b></span><span class="pt-ep-da riesgo"><b>2 enemigas: te matan</b></span>');
     if (r.concordia > 0) ic.push('<span class="pt-ep-da">' + A.epMini('concordia', 16, '#f4e7c8') + '<b>+' + r.concordia + ' concordia</b></span>');
     if (r.lazos) ic.push('<span class="pt-ep-da">' + A.epMini('lazos', 16, '#9fb3c4') + '<b>+' + r.lazos + ' lazos</b></span>');
     if (r.pueblo) ic.push('<span class="pt-ep-da" title="Ánimo del pueblo">' + A.epMini('pueblo', 16, r.pueblo > 0 ? '#e3a548' : '#e0654f') + '<b>' + (r.pueblo > 0 ? '+' : '−') + Math.abs(r.pueblo) + ' pueblo</b></span>');
     if (id === 'ley' && r.deudas) ic.push('<span class="pt-ep-da ata">' + A.epMini('deudas', 16, '#ffb59a') + '<b>−' + r.deudas + '</b></span>');
+    if (id === 'tratado') ic.push('<span class="pt-ep-da" title="Con un solo lazo de 3 o más con una tierra, sumas +1 en Salamina. Dos lazos de 2 no suman.">' + A.epMini('guerra', 16, '#f4e7c8') + '<b>3 lazos con una tierra: +1 en Salamina</b></span>');
     if (r.battle) ic.push('<span class="pt-ep-da" title="Suma en la batalla de Salamina">' + A.epMini('guerra', 16, '#f4e7c8') + '<b>+' + r.battle + ' Salamina</b></span>');
     const tr = id === 'banquete' ? r.tratoObj : id === 'leva' ? r.gallo : id === 'guardia' ? r.tratoTodas : 0;
-    if (tr) ic.push('<span class="pt-ep-da" title="Trato con la casa: cómo te mira">' + A.cara(tr > 0 ? 'bien' : 'mal', 16) + '<b>' + (tr > 0 ? '+' : '−') + Math.abs(tr) + ' trato' + (id === 'guardia' ? ' (todas)' : id === 'leva' ? ' Gallo' : '') + '</b></span>');
+    if (tr) ic.push('<span class="pt-ep-da" title="Trato: cómo te mira esa casa">' + A.cara(tr > 0 ? 'bien' : 'mal', 16) + '<b>' + (tr > 0 ? '+' : '−') + Math.abs(tr) + ' trato' + (id === 'guardia' ? ' (todas)' : id === 'leva' ? ' Gallo' : '') + '</b></span>');
     return ic.join('');
   }
   function htmlCartasEp(R0, E) {
@@ -493,16 +505,16 @@
     const quien = k => { const K = E.casas[k]; if (K.deseo === h.id && !K.cumplido && (h.id !== 'banquete' || h.obj === k)) return ['+1, es su deseo', 'bien']; return a.coste >= 2 ? ['−1 trato', 'mal'] : ['sin queja', '']; };
     const tu = a.paga.includes('tu'), pue = a.paga.includes('pueblo'), ricos = a.paga.filter(x => x.indexOf('rico:') === 0).map(x => x.slice(5));
     return '<div class="pt-ep-hoja-caja" role="dialog" aria-label="¿Quién paga?"><div class="pt-ep-hoja-cab">' + A.epIcono(h.id, 40) + '<b>¿Quién paga?</b><span>' + esc(CORTO_EP[h.id] || r.nombre) + ' · ' + a.coste + '</span><button type="button" class="pt-ep-x" data-ep="cerrar">Cerrar</button></div>' + obj
-      + '<div class="pt-ep-pagan">'
+      + '<small class="pt-ep-trato">Trato: cómo te mira esa casa</small><div class="pt-ep-pagan">'
       + '<button type="button" class="pt-ep-paga" data-ep="paga" data-p="tu"' + (tu ? '' : ' disabled') + '>' + A.epIcono('tu', 50) + '<b>Tu bolsa</b><em>' + (tu ? '−' + a.coste + ' plata' : 'sin plata') + '</em></button>'
       + '<div class="pt-ep-paga rico' + (ricos.length ? '' : ' off') + '">' + A.epIcono('rico', 50) + '<b>Un rico</b>' + (ricos.length ? '<span class="pt-ep-ricos">' + ricos.map(k => { const q = quien(k); return '<button type="button" class="pt-ep-ric ' + q[1] + '" data-ep="paga" data-p="rico:' + k + '" aria-label="Paga la casa del ' + NOM[k] + '">' + A.casa(k, 38) + '<em>' + q[0] + '</em></button>'; }).join('') + '</span>' : '<em>nadie puede</em>') + '</div>'
-      + '<button type="button" class="pt-ep-paga" data-ep="paga" data-p="pueblo"' + (pue ? '' : ' disabled') + '>' + A.epIcono('pueblo', 50) + '<b>El pueblo</b><em class="' + (a.coste >= 2 ? 'mal' : '') + '">' + (a.coste >= 2 ? 'el pueblo se enfada' : 'el pueblo paga') + '</em></button></div></div>';
+      + '<button type="button" class="pt-ep-paga" data-ep="paga" data-p="pueblo"' + (pue ? '' : ' disabled') + '>' + A.epIcono('pueblo', 50) + '<b>El pueblo</b><em class="' + (a.coste >= 2 ? 'mal' : '') + '">' + (a.coste >= 2 ? 'el pueblo se enfada: −1 pueblo' : 'el pueblo paga') + '</em></button></div></div>';
   }
 
   function construyeEp() {
     const d = root.document, el = d.createElement('div'); el.id = 'pt-raiz'; el.className = 'pt-ep'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Politeia: una época');
     el.innerHTML = ARTE().DEFS + '<div id="pt-ep-barra" class="pt-ep-barra"></div><div class="pt-ep-cuerpo"><div class="pt-ep-escena" id="pt-ep-escena"></div><div id="pt-ep-sucesoc" class="pt-ep-sucesoc"></div><div class="pt-ep-panel"><div id="pt-ep-casas" class="pt-ep-casas"></div><div id="pt-ep-cartas" class="pt-ep-cartas"></div></div></div>'
-      + '<button type="button" id="pt-ep-pasar" class="pt-ep-pasar" data-ep="pasar">Acabar el medio año</button><div id="pt-ep-cinta" class="pt-ep-cinta" hidden></div><div id="pt-ep-hoja" class="pt-ep-hoja" hidden></div><div id="pt-ep-res" class="pt-ep-res" hidden></div><div id="pt-ep-fin" class="pt-ep-fin" hidden></div>';
+      + '<button type="button" id="pt-ep-pasar" class="pt-ep-pasar" data-ep="pasar">Acabar el medio año</button><div id="pt-ep-cinta" class="pt-ep-cinta" hidden></div><div id="pt-ep-hoja" class="pt-ep-hoja" hidden></div><div id="pt-ep-res" class="pt-ep-res" hidden></div><div id="pt-ep-fin" class="pt-ep-fin" hidden></div><div id="pt-ep-ayuda" class="pt-ep-hoja pt-ep-ayuda" hidden></div><div id="pt-ep-guia" class="pt-gu" hidden></div>';
     return el;
   }
   function pintaEp() {
@@ -530,8 +542,12 @@
     else if (pre.id !== 'guerra') filas.push(pre.fuerza > 0 ? { k: 'aprieta', id: pre.id, nombre: pre.nombre, apreto: pre.apreto, n: pre.fuerza } : { k: 'ataja', id: pre.id, nombre: pre.nombre });
     if (pre.mitad === 'lluvias' && UI.ley && UI.ley.turno === pre.turno) filas.push({ k: 'asamblea', ok: UI.ley.ok, votos: UI.ley.votos, need: leyNecesita() });
     if (E.aviso && !E.fin) filas.push({ k: 'aviso', id: E.aviso.id, texto: AVISO_CORTO[E.aviso.id] || E.aviso.texto });
+    const hayBat = E.batallas.length > pre.nBat, bat = hayBat ? E.batallas[E.batallas.length - 1] : null;
+    if (hayBat) filas.push({ k: 'salamina', gana: bat.gana });
+    if (((E.libro || {}).concordia || []).some(l => l.c === 'stasis')) filas.push({ k: 'stasis' });
+    // primero la batalla contada y después sus cuentas (la concordia que baja por perder Salamina sale con su línea)
+    if (hayBat) cola.push({ tipo: 'bat', b: bat });
     if (filas.length) cola.push({ tipo: 'res', pre, conc: R1.concordia, filas, libro: JSON.parse(JSON.stringify(E.libro || {})) });
-    if (E.batallas.length > pre.nBat) cola.push({ tipo: 'bat', b: E.batallas[E.batallas.length - 1] });
     return cola;
   }
   function htmlResultadoEp(c) {
@@ -539,24 +555,27 @@
     let h = '<div class="pt-ep-res-caja" role="dialog" aria-label="Resultado del medio año"><div class="pt-ep-res-cab">' + A.epMini(c.pre.mitad === 'sol' ? 'sol' : 'lluvia', 28, '#e3a548') + '<b>Así acabó el medio año</b><span>' + c.pre.anio + ' a.C.</span></div><div class="pt-ep-res-filas">';
     for (const f of c.filas) {
       if (f.k === 'aprieta') h += fila(A.epIcono(f.id, 62, '#ffb59a'), 'mal', '<b>' + esc(f.apreto) + '</b><span class="pt-ep-res-llamas" aria-label="' + f.n + ' llamas">' + A.llamas(f.n, f.n, 28) + '</span>');
-      else if (f.k === 'ataja' || f.k === 'paz') h += fila(A.epIcono('paz', 62, '#b8d070'), 'bien', '<b>' + esc(f.k === 'paz' ? f.nombre : f.nombre + ': atajada') + '</b>');
+      else if (f.k === 'ataja' || f.k === 'paz') h += fila(A.epIcono('paz', 62, '#b8d070'), 'bien', '<b>' + esc(f.k === 'paz' ? f.nombre : f.nombre + ': ' + concuerda(c.pre).ataja) + '</b>');
+      else if (f.k === 'salamina') h += fila(A.epIcono('guerra', 62, f.gana ? '#b8d070' : '#ffb59a'), f.gana ? 'bien' : 'mal', '<b>' + (f.gana ? 'Ganaste Salamina' : 'Perdiste Salamina') + '</b>');
+      else if (f.k === 'stasis') h += fila(A.epIcono('bandos', 62, '#ffb59a'), 'mal', '<b>Stasis: la ciudad se parte en bandos</b><em class="mal">Un golpe: la concordia se rehace a 3 y la bonanza cae</em>');
       else if (f.k === 'asamblea') h += fila(A.epIcono('ley', 62, f.ok ? '#b8d070' : '#ffb59a'), f.ok ? 'bien' : 'mal', '<b>' + (f.ok ? 'La asamblea aprueba la ley' : 'La asamblea rechaza la ley') + '</b><span class="pt-ep-res-votos" aria-label="' + f.votos + ' votos de ' + f.need + ' necesarios">' + (f.votos ? A.piedras(f.votos, true, 8) : '') + (f.votos < f.need ? A.piedras(-(f.need - f.votos), false, 8) : '') + '</span><em class="' + (f.ok ? 'bien' : 'mal') + '">' + f.votos + ' votos de ' + f.need + ' necesarios</em>');
       else if (f.k === 'aviso') h += fila(A.epIcono('guerra', 62, '#ffd27a'), 'aviso', '<b>' + esc(f.texto) + '</b><em>Guerra en el próximo medio año</em>');
     }
-    const d = Math.round((c.conc - c.pre.conc) * 10) / 10;
-    const CAUSA = { crisis: c.pre.id === 'paz' ? 'Crisis' : esc(c.pre.nombre), pueblo: 'Pueblo enfadado', armadas: 'Casas armadas', atajada: 'Crisis atajada', paz: 'Medio año en paz', salamina: 'Salamina', stasis: 'Stasis: la ciudad se parte', tope: 'Tope', 'año': 'Año nuevo' };
+    const d = Math.round((c.conc - c.pre.conc) * 10) / 10, golpe = c.filas.some(f => f.k === 'stasis');
     const MED = [['concordia', 'Concordia', '#f4e7c8'], ['bonanza', 'Bonanza', '#e3a548'], ['pueblo', 'Pueblo', '#e3a548']], lb = c.libro || {};
-    let cu = ''; for (const m of MED) for (const l of (lb[m[0]] || [])) { if (!l.n) continue; cu += '<li class="' + (l.n > 0 ? 'bien' : 'mal') + '">' + A.epMini(m[0], 18, m[2]) + '<b>' + (l.n > 0 ? '+' : '−') + Math.abs(l.n) + '</b> ' + m[1].toLowerCase() + ' <small>' + (CAUSA[l.c] || l.c) + '</small></li>'; }
+    let cu = ''; for (const m of MED) for (const l of (lb[m[0]] || [])) { if (!l.n) continue; const ln = EP().lineaLibro(m[0], l, c.pre.id === 'paz' ? 'Crisis' : c.pre.nombre); cu += '<li class="' + ln.tono + '">' + A.epMini(m[0], 18, m[2]) + (ln.num ? '<b>' + ln.num + '</b> ' + m[1].toLowerCase() + ' <small>' + esc(ln.causa) + '</small>' : '<b>' + esc(ln.causa) + '</b>') + '</li>'; }
     h += '</div>' + (cu ? '<ul class="pt-ep-res-cuentas" aria-label="Las cuentas del medio año">' + cu + '</ul>' : '');
-    h += '<div class="pt-ep-res-conc ' + (d > 0 ? 'bien' : d < 0 ? 'mal' : '') + '" aria-label="Concordia de ' + c.pre.conc + ' a ' + c.conc + '">' + A.epMini('concordia', 26, '#f4e7c8') + '<b>' + c.pre.conc + '</b><i aria-hidden="true">→</i><b>' + c.conc + '</b></div>'
+    h += '<div class="pt-ep-res-conc ' + (golpe ? 'mal' : d > 0 ? 'bien' : d < 0 ? 'mal' : '') + '" aria-label="Concordia de ' + EP().fm(c.pre.conc) + ' a ' + EP().fm(c.conc) + '">' + A.epMini('concordia', 26, '#f4e7c8') + '<b>' + EP().fm(c.pre.conc) + '</b><i aria-hidden="true">→</i><b>' + EP().fm(c.conc) + '</b></div>'
       + '<button type="button" class="pt-ep-seguir" data-ep="seguir">Seguir</button></div>';
     return h;
   }
   function htmlBatallaEp(c) {
-    const A = ARTE(), b = c.b, MOT = [['leva', 'Leva', 'leva', '+2'], ['aliados', 'Aliados', 'lazos', '+1'], ['el Gallo', 'Gallo', null, '+1'], ['suerte', 'Suerte', 'suerte', '+1']];
+    const A = ARTE(), b = c.b, MOT = [['leva', 'Leva', 'leva', '+2'], ['aliados', 'Lazos', 'lazos', '+1'], ['el Gallo', 'Gallo', null, '+1'], ['suerte', 'Suerte', 'suerte', '+1']];
     const mot = MOT.map(m => { const on = (b.por || []).indexOf(m[0]) >= 0; return '<span class="pt-ep-mot' + (on ? ' on' : '') + '" aria-label="' + m[1] + (on ? ' sumó ' + m[3] : ' no sumó') + '">' + (m[2] ? A.epIcono(m[2], 50) : A.casa('gallo', 50)) + (on ? '<i>' + m[3] + '</i>' : '') + '<small>' + m[1] + '</small></span>'; }).join('');
+    const SN = { leva: ['leva', 2], aliados: ['lazos', 1], 'el Gallo': ['el Gallo', 1], suerte: ['suerte', 1] }, ps = (b.por || []).map(k => SN[k]).filter(Boolean), base = b.poder - ps.reduce((n, p) => n + p[1], 0);
+    const suma = 'Tú: base ' + base + ps.map(p => ' + ' + p[0] + ' ' + p[1]).join('') + ' = ' + b.poder;
     return '<div class="pt-ep-res-caja pt-ep-bat ' + (b.gana ? 'gana' : 'pierde') + '" role="dialog" aria-label="Batalla de Salamina"><div class="pt-ep-bat-img">' + A.escenaBatalla(b.gana) + '<b class="pt-ep-bat-cinta">' + (b.gana ? 'Victoria' : 'Derrota') + '</b></div>'
-      + '<div class="pt-ep-bat-cuerpo"><div class="pt-ep-bat-tit"><b>Salamina</b><span>Atenas <u>' + b.poder + '</u> contra Mégara <u>' + b.rival + '</u></span></div><div class="pt-ep-mots">' + mot + '</div>'
+      + '<div class="pt-ep-bat-cuerpo"><div class="pt-ep-bat-tit"><b>Salamina</b><span>Atenas <u>' + b.poder + '</u> contra Mégara <u>' + b.rival + '</u></span></div><p class="pt-ep-suma">' + suma + ' contra ' + b.rival + ' de Mégara</p><div class="pt-ep-mots">' + mot + '</div>'
       + '<p>' + esc(b.texto) + '</p><p>Solón animó a recuperar la isla con su elegía «Salamina».</p><small>' + esc(b.fuente) + '</small>'
       + '<button type="button" class="pt-ep-seguir" data-ep="seguir">Seguir</button></div></div>';
   }
@@ -566,7 +585,7 @@
     return '<div class="pt-ep-fin-lleno ' + tipo + '" role="dialog" aria-label="Final: ' + esc(F.nombre) + '"><div class="pt-ep-fin-vasija" aria-hidden="true">' + A.vasija([], null) + '</div>'
       + '<div class="pt-ep-fin-escena">' + A.escenaFin(F.id) + '</div>'
       + '<div class="pt-ep-fin-panel"><div class="pt-ep-fin-cab">' + A.selloFin(tipo, 54) + '<b class="pt-ep-fin-tit">' + esc(F.nombre) + '</b></div><p class="pt-ep-fin-por">' + esc(R1.porque) + '</p><p class="pt-ep-fin-txt">' + esc(F.texto) + '</p><small class="pt-ep-fin-fuente">' + esc(F.fuente) + '</small>'
-      + '<div class="pt-ep-fin-meds">' + med('concordia', 'Concordia', R1.concordia) + med('bonanza', 'Bonanza', R1.bonanza) + med('lazos', 'Lazos', R1.lazos) + '</div>'
+      + '<div class="pt-ep-fin-meds">' + med('concordia', 'Concordia', EP().fm(R1.concordia)) + med('bonanza', 'Bonanza', R1.bonanza) + med('lazos', 'Lazos', R1.lazos) + '</div>'
       + '<div class="pt-ep-fin-bot"><button type="button" class="pt-ep-fin-otra" data-ep="otra">Otra partida</button><button type="button" id="pt-salir">Salir</button></div></div></div>';
   }
   function cintaEp(txt) {
@@ -583,6 +602,11 @@
     const t = e.target.closest('button'); if (!t) return;
     if (t.id === 'pt-salir') return cerrar();
     const x = t.getAttribute('data-ep'), E = UI.P; if (!x) return;
+    if (x === 'ayuda') return abreAyuda();
+    if (x === 'ayuda-cerrar') return cierraAyuda();
+    if (x === 'ayuda-guia') return abreGuia(0);
+    if (x === 'guia-sig') { const n = pasosGuia(EP().resumen(E)).length; if (UI.guia.i >= n - 1) return cierraGuia(); UI.guia.i++; return pintaGuia(); }
+    if (x === 'guia-saltar') return cierraGuia();
     if (x === 'suceso') { UI.sucAbierto = !UI.sucAbierto; return pintaEp(); }
     if (x === 'carta') {
       const id = t.getAttribute('data-id'), a = EP().acciones(E).find(y => y.id === id); if (!a) return;
@@ -594,12 +618,94 @@
     if (x === 'cerrar') { UI.hoja = null; return pintaEp(); }
     if (x === 'seguir') { UI.cola.shift(); return pintaEp(); }
     if (x === 'pasar') {
-      const R0 = EP().resumen(E), pre = { turno: E.turno, anio: R0.anio, mitad: R0.mitad, id: R0.suceso.id, nombre: R0.suceso.nombre, apreto: DAT().EPOCAS.solon.sucesos[R0.suceso.id].apreto, fuerza: R0.suceso.fuerza, conc: R0.concordia, nBat: E.batallas.length };
+      const R0 = EP().resumen(E), pre = { turno: E.turno, anio: R0.anio, mitad: R0.mitad, id: R0.suceso.id, nombre: R0.suceso.nombre, apreto: DAT().EPOCAS.solon.sucesos[R0.suceso.id].apreto, fuerza: R0.suceso.fuerza, g: R0.suceso.g, pl: R0.suceso.pl, conc: R0.concordia, nBat: E.batallas.length };
       UI.hoja = null; UI.sucAbierto = false; UI.q('#pt-ep-cinta').hidden = true; EP().pasar(E); guardaEpoca();
       UI.cola = colaEp(E, pre); return pintaEp();
     }
     if (x === 'otra') { const sem = Math.floor(Math.random() * 1e6) + 1, al = UI.alSalir; return abrirEpoca({ nueva: true, semilla: sem, alSalir: al }); }
   }
+  // ---------- PL7h-2: guía del primer medio año y hoja «Cómo se lee» (menos texto, más dibujo) ----------
+  const GUIA_CLAVE = 'aqvila-politeia-guia-v1';
+  function guiaVista() { try { return root.localStorage.getItem(GUIA_CLAVE) === '1'; } catch (e) { return false; } }
+  function guiaMarca() { try { root.localStorage.setItem(GUIA_CLAVE, '1'); } catch (e) { /* se juega igual */ } }
+  // Leyenda corta: dibujo + palabra + media línea
+  const leyGu = l => '<span class="pt-gu-ley">' + l.map(x => '<span class="pt-gu-it"><i>' + x[0] + '</i><b>' + x[1] + '</b><em>' + x[2] + '</em></span>').join('') + '</span>';
+  function pasosGuia(R0) {
+    const A = ARTE(), m = (id, t, c) => A.epMini(id, t || 22, c);
+    return [
+      { sel: ['.pt-ep-tit', '.pt-ep-turno'], html: '<p><b>Eres Solón, arconte de Atenas.</b> ' + (R0.turnos === 10 ? 'Diez' : R0.turnos) + ' medios años (las vasijas).</p><p>No se gana: llega al final sin que la ciudad se rompa.</p>' },
+      { sel: ['.pt-ep-med.concordia', '.pt-ep-med.bonanza', '.pt-ep-med.lazos'], html: leyGu([[m('concordia'), 'Concordia', 'a 0, la ciudad se parte'], [m('bonanza'), 'Bonanza', 'la riqueza'], [m('lazos'), 'Lazos', 'amigos fuera']]) },
+      { sel: ['.pt-ep-pue', '.pt-ep-rec[aria-label^="plata"]', '.pt-ep-rec[aria-label^="pasos"]', '.pt-ep-mitad', '.pt-ep-turno'], html: leyGu([[m('pueblo'), 'Pueblo', 'su ánimo'], [A.mini('plata', 22), 'Plata', 'para pagar cartas'], [A.mini('pasos', 22), 'Pasos', 'cartas que te quedan'], [m('sol') + m('lluvia'), 'Sol y lluvia', 'el medio año'], [A.vasita('#f4e7c8', 15), 'Vasijas', 'los medios años']]) },
+      { sel: ['.pt-ep-suceso'], html: '<p><b>Esto amenaza a la ciudad.</b></p><p>Cada llama le quita concordia. Apágalas con cartas.</p>' },
+      { sel: ['.pt-ep-casas'], html: '<p><b>Las cuatro casas ricas.</b></p><p>Su cara dice cómo te miran (trato).</p>' + leyGu([[A.cara('bien', 22), 'Bien', 'te ayuda'], [A.cara('serio', 22), 'Regular', 'espera'], [A.cara('mal', 22), 'Mal', 'te estorba']]) },
+      { sel: ['.pt-ep-carta'], html: '<p>Arriba lo que cuesta (plata), abajo lo que hace.</p><p>Tócala y eliges quién paga: tú, un rico o el pueblo.</p>' },
+      { sel: ['#pt-ep-pasar'], html: '<p><b>Cuando acabes, pásalo.</b></p><p>Verás qué cambió y pulsas «Seguir».</p>' }
+    ];
+  }
+  function abreGuia(i) {
+    if (!UI || !UI.ep || !UI.P || !UI.q('#pt-ep-guia')) return;
+    UI.ayuda = false; UI.q('#pt-ep-ayuda').hidden = true; UI.hoja = null; UI.q('#pt-ep-hoja').hidden = true;
+    UI.guia = { i: i || 0 };
+    if (!UI.guiaRe) { UI.guiaRe = () => { clearTimeout(UI.tguia); UI.tguia = setTimeout(pintaGuia, 120); }; root.addEventListener('resize', UI.guiaRe); root.addEventListener('orientationchange', UI.guiaRe); }
+    pintaGuia();
+  }
+  function cierraGuia() {
+    if (!UI) return; guiaMarca(); UI.guia = null; clearTimeout(UI.tguia);
+    if (UI.guiaRe) { root.removeEventListener('resize', UI.guiaRe); root.removeEventListener('orientationchange', UI.guiaRe); UI.guiaRe = null; }
+    const g = UI.q('#pt-ep-guia'); if (g) { g.hidden = true; g.innerHTML = ''; }
+  }
+  function pintaGuia() {
+    if (!UI || !UI.guia) return; const g = UI.q('#pt-ep-guia'); if (!g) return;
+    const pasos = pasosGuia(EP().resumen(UI.P)), n = pasos.length, i = Math.min(UI.guia.i, n - 1), p = pasos[i], ult = i === n - 1;
+    g.hidden = false; g.innerHTML = '<div class="pt-gu-velo"></div><div class="pt-gu-bub" role="dialog" aria-label="Guía, paso ' + (i + 1) + ' de ' + n + '"><i class="pt-gu-fl"></i><div class="pt-gu-txt">' + p.html + '</div><div class="pt-gu-pie"><span class="pt-gu-pts" aria-label="' + (i + 1) + ' de ' + n + '">' + pasos.map((x, k) => '<u class="' + (k === i ? 'on' : k < i ? 'ya' : '') + '"></u>').join('') + '<small>' + (i + 1) + '/' + n + '</small></span><button type="button" class="pt-gu-sal" data-ep="guia-saltar">Saltar guía</button><button type="button" class="pt-gu-sig" data-ep="guia-sig">' + (ult ? '¡A jugar!' : 'Siguiente') + '</button></div></div>';
+    const H0 = g.getBoundingClientRect(), W = Math.round(H0.width), H = Math.round(H0.height), M = 8, AR = 16;
+    const rs = []; let U = null;
+    for (const s of p.sel || []) {
+      const x = UI.el.querySelector(s); if (!x) continue;
+      if (x.closest('.pt-ep-panel')) { try { x.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (e) { /* nada */ } }
+      const r = x.getBoundingClientRect(); if (r.width < 2 || r.height < 2) continue;
+      const q = { l: Math.max(2, r.left - H0.left - 4), t: Math.max(2, r.top - H0.top - 3), r: Math.min(W - 2, r.right - H0.left + 4), b: Math.min(H - 2, r.bottom - H0.top + 3) };
+      if (q.r <= q.l || q.b <= q.t) continue; rs.push(q);
+      U = U ? { l: Math.min(U.l, q.l), t: Math.min(U.t, q.t), r: Math.max(U.r, q.r), b: Math.max(U.b, q.b) } : Object.assign({}, q);
+    }
+    const hoyos = rs.map(q => '<rect x="' + q.l + '" y="' + q.t + '" width="' + (q.r - q.l) + '" height="' + (q.b - q.t) + '" rx="9" fill="#000"/>').join('');
+    g.querySelector('.pt-gu-velo').innerHTML = '<svg width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '" aria-hidden="true"><defs><mask id="pt-gu-m"><rect width="' + W + '" height="' + H + '" fill="#fff"/>' + hoyos + '</mask></defs><rect width="' + W + '" height="' + H + '" fill="#0b0605" fill-opacity=".72" mask="url(#pt-gu-m)"/>'
+      + rs.map(q => '<rect class="pt-gu-aro" x="' + q.l + '" y="' + q.t + '" width="' + (q.r - q.l) + '" height="' + (q.b - q.t) + '" rx="9" fill="none" stroke="#ffd27a" stroke-width="3"/>').join('') + '</svg>';
+    const b = g.querySelector('.pt-gu-bub'), fl = b.querySelector('.pt-gu-fl'), bw = b.offsetWidth, bh = b.offsetHeight;
+    const cl = (v, a, z) => Math.max(a, Math.min(z, v));
+    let L, T, lado = '';
+    if (!U) { L = (W - bw) / 2; T = (H - bh) / 2; }
+    else {
+      const cx = (U.l + U.r) / 2, cy = (U.t + U.b) / 2;
+      const ab = { k: 'ab', T: U.b + AR, L: cl(cx - bw / 2, M, W - M - bw), ok: U.b + AR + bh <= H - M }, ar = { k: 'ar', T: U.t - AR - bh, L: cl(cx - bw / 2, M, W - M - bw), ok: U.t - AR - bh >= M };
+      const iz = { k: 'iz', L: U.l - AR - bw, T: cl(cy - bh / 2, M, H - M - bh), ok: U.l - AR - bw >= M }, de = { k: 'de', L: U.r + AR, T: cl(cy - bh / 2, M, H - M - bh), ok: U.r + AR + bw <= W - M };
+      const orden = cy < H / 2 ? [ab, ar, de, iz] : [ar, ab, iz, de];
+      const el = orden.find(o => o.ok);
+      if (el) { L = el.L; T = el.T; lado = el.k; if (lado === 'ab') fl.style.left = cl(cx - L - 9, 14, bw - 32) + 'px'; else if (lado === 'ar') fl.style.left = cl(cx - L - 9, 14, bw - 32) + 'px'; else fl.style.top = cl(cy - T - 9, 14, bh - 32) + 'px'; }
+      else { L = cl(cx - bw / 2, M, W - M - bw); T = cl(U.t > H - U.b ? M : H - M - bh, M, H - M - bh); }
+    }
+    b.style.left = Math.round(L) + 'px'; b.style.top = Math.round(T) + 'px'; b.className = 'pt-gu-bub' + (lado ? ' l-' + lado : ' l-no');
+    const sig = g.querySelector('.pt-gu-sig'); if (sig && sig.focus) { try { sig.focus({ preventScroll: true }); } catch (e) { /* nada */ } }
+  }
+  // Hoja «Cómo se lee»: cada fila = dibujo + palabra + media línea
+  function htmlAyudaEp() {
+    const A = ARTE(), f = (ic, pal, txt) => '<p class="pt-ay-f"><span class="pt-ay-i">' + ic + '</span><span><b>' + pal + '</b> · ' + txt + '</span></p>', m = (id, t, c) => A.epMini(id, t || 26, c);
+    return '<div class="pt-ep-hoja-caja pt-ay" role="dialog" aria-label="Cómo se lee"><div class="pt-ep-hoja-cab"><b>Cómo se lee</b><span>Qué es cada dibujo</span><button type="button" class="pt-ep-x" data-ep="ayuda-cerrar">Cerrar</button></div>'
+      + '<h3>La barra</h3>'
+      + f(m('concordia'), 'Concordia', 'columnas en pie. Si llega a 0, la ciudad se parte.') + f(m('bonanza'), 'Bonanza', 'la riqueza de la ciudad.') + f(m('lazos'), 'Lazos', 'amigos fuera de Atenas.')
+      + f(m('pueblo'), 'Pueblo', 'su ánimo, de 0 a 8.') + f(A.mini('plata', 26), 'Plata', 'con ella pagas las cartas.') + f(A.mini('pasos', 26), 'Pasos', 'cartas que aún puedes jugar.')
+      + f(m('sol') + m('lluvia'), 'Sol y lluvia', 'el medio año que corre.') + f(A.vasita('#f4e7c8', 17), 'Vasijas', 'los medios años: iluminadas, ya pasaron.')
+      + '<h3>La crisis</h3>' + f(A.llamas(2, 2, 20), 'Llamas', 'cada una quita concordia al acabar el medio año.') + f(A.epIcono('hambre', 38), 'Crisis', 'hambre, deudas, peste, guerra o bandos.')
+      + '<h3>Las casas</h3>' + f(A.cara('bien', 28), 'Bien', 'te mira con buen trato.') + f(A.cara('serio', 28), 'Regular', 'ni te ayuda ni te estorba.') + f(A.cara('mal', 28), 'Mal', 'te estorba y puede armarse.')
+      + f(m('guardia', 26, '#ffb59a'), 'Lanza', 'casa armada: quita concordia.') + f(A.epIcono('nopagar', 38), 'Deseo', 'lo que quiere; si se lo das, +1 trato.')
+      + '<h3>Las cartas</h3>' + f(A.mini('plata', 26), 'Coste', 'arriba, en plata. Tócala y eliges quién paga.')
+      + f(m('hambre', 26, '#ffb59a'), 'Llamas −', 'baja la fuerza de la crisis.') + f(m('concordia'), 'Concordia', 'sube las columnas.') + f(m('bonanza'), 'Bonanza', 'más riqueza.') + f(m('lazos'), 'Lazos', 'más amigos fuera.')
+      + f(m('pueblo'), 'Pueblo', 'sube o baja su ánimo.') + f(m('guerra'), 'Salamina', 'suma para la batalla contra Mégara.') + f(A.cara('bien', 28), 'Trato', 'cambia cómo te mira una casa.')
+      + '<h3>El final</h3><p class="pt-ay-fin">No se gana: llegas al medio año 10 sin que la ciudad se rompa.</p>'
+      + '<button type="button" class="pt-ay-guia" data-ep="ayuda-guia">Ver la guía otra vez</button></div>';
+  }
+  function abreAyuda() { UI.ayuda = true; const h = UI.q('#pt-ep-ayuda'); h.innerHTML = htmlAyudaEp(); h.hidden = false; const c = h.querySelector('.pt-ep-hoja-caja'); if (c) c.scrollTop = 0; }
+  function cierraAyuda() { UI.ayuda = false; const h = UI.q('#pt-ep-ayuda'); h.hidden = true; h.innerHTML = ''; }
   function abrirEpoca(op) {
     op = op || {}; if (!root.POLITEIA || !root.POLITEIA.epoca) throw new Error('Falta js/politeia.js (epoca)'); if (!root.POLITEIA_ARTE) throw new Error('Falta js/politeia-arte.js'); cerrar(true);
     const guardada = op.semilla == null && !op.nueva ? leeEpoca() : null;
@@ -607,6 +713,7 @@
     const el = construyeEp(); root.document.body.appendChild(el);
     UI = { el, P: E, ep: true, polis: 'atenas', alSalir: op.alSalir, hoja: null, sucAbierto: false, fuerzaIni: {}, cola: [], ley: null, q: s => el.querySelector(s) };
     el.addEventListener('click', clicEp); pintaEp(); guardaEpoca();
+    if (!guardada && !guiaVista()) abreGuia(0);
     return el;
   }
   // Elección al abrir sin partida a medias: dos tarjetas pintadas
@@ -644,7 +751,7 @@
   }
   function cerrar(silencio) {
     const viejo = root.document.getElementById('pt-raiz'); if (viejo) viejo.remove();
-    const u = UI; UI = null; if (u && u.tcinta) clearTimeout(u.tcinta);
+    const u = UI; UI = null; if (u && u.tcinta) clearTimeout(u.tcinta); if (u && u.guiaRe) { clearTimeout(u.tguia); root.removeEventListener('resize', u.guiaRe); root.removeEventListener('orientationchange', u.guiaRe); }
     if (!silencio && u && typeof u.alSalir === 'function') { try { u.alSalir(); } catch (e) { /* nada */ } }
   }
   root.POLITEIA_UI = { abrir, abrirEpoca, cerrar, _estado: () => UI && UI.P };

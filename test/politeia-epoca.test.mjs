@@ -102,6 +102,24 @@ ok(BUENOS.filter(f => todos[f] >= 1).length >= 2, '6. finales buenos (≥ 2 de 3
   const E = EP.nueva({ epoca: 'solon', semilla: 3 }); E.concordia = 2; E.suceso.fuerza = 3; EP.pasar(E);
   const L = E.libro.concordia; ok(L[0].c === 'crisis' && L[0].n === -3 && L.some(l => l.c === 'stasis' && l.n === 3), '9. caso −3 con concordia 2: crisis −3, tope y stasis +3 a la vista: ' + JSON.stringify(L));
   const pl = x => x.nombre ? x : x; ok(DA.EPOCAS.solon.sucesos.deudas.apreto === 'Las deudas apretaron' && /^el hambre creciera$/.test(DA.EPOCAS.solon.sucesos.hambre.crece), '9. concordancia: «Las deudas apretaron», «el hambre creciera»'); }
+// 10. PL7h: causas que no se contradicen, cifras con coma y stasis sin «+»
+{ const textos = new Set(), stasis = [], tiranos = [];
+  const mira = E => { for (const c of E.cronica) textos.add(c.texto); const R = EP.resumen(E);
+    if (R.aviso) textos.add(R.aviso.texto + ' ' + (R.aviso.corto || '')); textos.add(R.suceso.texto);
+    for (const m of ['concordia', 'pueblo', 'bonanza']) for (const l of E.libro[m]) { const ln = EP.lineaLibro(m, l, R.suceso.nombre); const t = (ln.num ? ln.num + ' ' + m + ' · ' : '') + ln.causa; textos.add(t); if (l.c === 'stasis') stasis.push(t); } };
+  for (const b of ['demagogo', 'aristocrata', 'mercader', 'torpe', 'pasivo']) for (const s of SEM.slice(0, 30)) {
+    const E = EP.nueva({ epoca: 'solon', semilla: s }), r = rngB(s * 7919 + 13), u = {};
+    while (!E.fin && E.turno < 30) { juegaTurno(E, b, r, u); EP.pasar(E); mira(E); }
+    if (E.fin) { textos.add(EP.porque(E)); textos.add(E.fin.texto); if (E.fin.id === 'tirano') tiranos.push(EP.porque(E)); } }
+  // el final del tirano forzado: dos casas enemigas con guardia, aunque luego el año nuevo las suavice
+  for (const s of [1, 2, 3]) { const E = EP.nueva({ epoca: 'solon', semilla: s }); E.guardia = true; E.casas.caballo.trato = -3; E.casas.delfin.trato = -3; E.turno = 1; E.suceso = { id: 'paz', fuerza: 0, ini: 1 }; EP.pasar(E); if (E.fin) tiranos.push(EP.porque(E)); }
+  ok(tiranos.length >= 3 && tiranos.every(t => !/\b0 casas/.test(t) && /casas/.test(t)), '10. «Matan al tirano» nunca dice «0 casas»: ' + (tiranos[tiranos.length - 1] || ''));
+  const conPunto = [...textos].filter(t => /\d\.\d/.test(t));
+  ok(conPunto.length === 0, `10. ${textos.size} textos de época sin número con punto decimal` + (conPunto.length ? ': ' + conPunto[0] : ''));
+  ok(stasis.length > 0 && stasis.every(t => !/\+/.test(t)), '10. ninguna línea de stasis lleva «+» (' + stasis.length + ' vistas): ' + (stasis[0] || ''));
+  ok(EP.fm(-0.5) === '−0,5' && EP.fm(3.5) === '3,5' && EP.fm(4) === '4', '10. fm: −0,5 · 3,5 · 4');
+  const tp = EP.lineaLibro('concordia', { c: 'tope', n: 1.5 }); ok(/No baja de 0/.test(tp.causa) && !/Tope/.test(tp.causa), '10. «Tope» se explica: ' + tp.causa);
+  const sa = EP.resumen(EP.nueva({ epoca: 'solon', semilla: 4 })).salamina; ok(sa && sa.cae === 5 && sa.tu >= 1 && sa.rival === 7, '10. Salamina: la polis cae con concordia ≤ ' + sa.cae + ' al llegar; tú ' + sa.tu + ' contra ' + sa.rival); }
 // Extra: el azar solo sale de E.rng (misma semilla, mismo resultado) y el modo «un año» sigue ahí
 ok(EP.firma(partida('mercader', 9).E) === EP.firma(partida('mercader', 9).E), 'misma semilla, misma época');
 ok(typeof PO.nueva === 'function' && typeof PO.pasar === 'function', 'el modo «Un año» sigue exportado');
