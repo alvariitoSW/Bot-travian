@@ -43,3 +43,4 @@ Ninguna, salvo esperar su «hecho» del conector Weir.
 - Pendiente: estudio de https://starknightt.github.io/fjord-flight/ (pedido del usuario 20:08); falta permitir ese host en la red (la petición se cortó por un reinicio).
 - 20:25 · EX-OBP1e: **8,3** conjunto / **8,0** duelo (a4ca844). No cierra. Enseñado al usuario con 4 capturas; preguntas «vuelta 10» y «Fjord Flight» en la bitácora.
 - 20:34 · El usuario (vía vigía 6): la página de RD6 «ni me carga» en su móvil; el vigía 6 le mandó capturas. Refuerza RD6 «A1» (solo láminas fijas en taller tras la 1.0); si quiere medir fluidez, haría falta una versión ligera de la página.
+- 20:41 · RD6b cerró (abccea9, ≈0,55 M): rama unida (solo gobierno/); enseñado con 3 capturas; pregunta de usos en la bitácora. Sesión `session_01QiKC36h3KEmhiUVFuCNkh8` por archivar.
