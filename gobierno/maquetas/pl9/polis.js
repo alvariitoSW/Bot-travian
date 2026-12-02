@@ -209,7 +209,7 @@ for (const [dx, dz] of [[-3.2, -3], [3.4, -3.2]]) poner('cipres', LUG.puerta.x +
 poner('prop_mesa', LUG.consejo.x, LUG.consejo.z + 4.5, 0.2, 0.56); poner('prop_mesa', LUG.consejo.x + 2.8, LUG.consejo.z + 5.2, -0.3, 0.56);
 
 /* puerto: playa del Falero con mercantes varados y otro al ancla */
-poner('grie_nave', -15, 29.2, Math.PI / 2 + 0.12, 0.3, 0.42, 0.0); poner('grie_nave', 14.5, 30.2, -Math.PI / 2 + 0.1, 0.27, 0.4, 0.0); poner('grie_nave', -6, 47, 0.5, 0.3, 0.55, 0.0);
+poner('barco', -15, 29.2, Math.PI / 2 + 0.12, 0.4, 0.8, 0.0); poner('barco', 14.5, 30.2, -Math.PI / 2 + 0.1, 0.36, 0.75, 0.0); poner('barco', -6, 47, 0.5, 0.4, 0.9, 0.0);
 for (const [dx, dz, c] of [[-6, -3.4, 'prop_cesto'], [-4.5, -3.0, 'prop_vaso'], [-3.6, -3.9, 'prop_sacos'], [3, -3.5, 'prop_cajas'], [4.4, -3.6, 'prop_sacos'], [5.2, -2.7, 'prop_vaso'], [0.5, -2.2, 'prop_caja']]) poner(c, LUG.puerto.x + dx, LUG.puerto.z + dz + 2.5, azar() * 6, 0.7);
 
 /* árboles */
@@ -246,6 +246,78 @@ const nm = new THREE.Vector3();
 for (const o of cercanas) for (let i = 0; i < 9; i++) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: humoTex, transparent: true, depthWrite: false, opacity: 0, fog: true })); sp.renderOrder = 5; scene.add(sp); humos.push({ sp, x: o.c.x + 0.6, z: o.c.z - 0.3, y: o.c.y + 4.3 * o.c.k, t: i / 9 * 7, vida: 7 }); }
 function actualizarHumo(t, dt) { for (const h of humos) { h.t += dt; if (h.t > h.vida) h.t -= h.vida; const u = h.t / h.vida; h.sp.position.set(h.x + u * 4.5 + Math.sin(u * 5 + h.x) * 0.5, h.y + u * 9, h.z - u * 1.5); h.sp.scale.setScalar(0.9 + u * 4.2); h.sp.material.opacity = Math.sin(Math.min(1, u * 1.15) * Math.PI) * 0.55; } }
 
+/* ---------------- cargador mínimo de .glb (copiado de js/clases-ui.js) ---------------- */
+const COMP = { 5120: ['getInt8', 1, 127], 5121: ['getUint8', 1, 255], 5122: ['getInt16', 2, 32767], 5123: ['getUint16', 2, 65535], 5125: ['getUint32', 4, 4294967295], 5126: ['getFloat32', 4, 0] };
+const NCOMP = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4, MAT4: 16 };
+async function leerGLB(url) {
+  const r = await fetch(url); if (!r.ok) throw new Error('No hay ' + url);
+  const buf = await r.arrayBuffer(), dvGLB = new DataView(buf);
+  if (dvGLB.getUint32(0, true) !== 0x46546C67) throw new Error('No es un .glb');
+  let off = 12, json = null, binOff = 0;
+  while (off + 8 <= buf.byteLength) {
+    const len = dvGLB.getUint32(off, true), tipo = dvGLB.getUint32(off + 4, true);
+    if (tipo === 0x4E4F534A) json = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, off + 8, len)));
+    else if (tipo === 0x004E4942 && !binOff) binOff = off + 8;
+    off += 8 + len;
+  }
+  if (!json) throw new Error('.glb sin JSON');
+  const mal = (json.extensionsRequired || []).filter(x => x !== 'KHR_mesh_quantization');   // la cuantización la cubre el lector de accesores
+  if (mal.length) throw new Error('Extensiones no admitidas: ' + mal.join(','));
+  const acc = (i, indices) => {
+    const a = json.accessors[i], n = NCOMP[a.type], [fn, tam, max] = COMP[a.componentType], out = indices ? new Uint32Array(a.count * n) : new Float32Array(a.count * n);   // los atributos siempre en flotantes (ya sin cuantizar)
+    if (a.bufferView === undefined) return { arr: out, n };
+    const v = json.bufferViews[a.bufferView], ini = binOff + (v.byteOffset || 0) + (a.byteOffset || 0), paso = v.byteStride || tam * n;
+    for (let k = 0; k < a.count; k++) for (let c = 0; c < n; c++) { let x = dvGLB[fn](ini + k * paso + c * tam, true); if (a.normalized && max) x = Math.max(x / max, -1); out[k * n + c] = x; }
+    return { arr: out, n };
+  };
+  const imagen = async i => {
+    const im = json.images[i]; let blob;
+    if (im.bufferView !== undefined) { const v = json.bufferViews[im.bufferView]; blob = new Blob([new Uint8Array(buf, binOff + (v.byteOffset || 0), v.byteLength)], { type: im.mimeType || 'image/png' }); }
+    else if (im.uri) blob = await (await fetch(im.uri.indexOf('data:') === 0 ? im.uri : url.replace(/[^/]*$/, '') + im.uri)).blob();
+    else return null;
+    return createImageBitmap(blob);
+  };
+  const texCache = new Map(), materiales = [];
+  for (const m of (json.materials || [])) {
+    const p = m.pbrMetallicRoughness || {}, f = p.baseColorFactor || [1, 1, 1, 1], mat = new THREE.MeshLambertMaterial({ color: new THREE.Color(f[0], f[1], f[2]), side: THREE.DoubleSide });
+    const ti = p.baseColorTexture && p.baseColorTexture.index;
+    if (ti !== undefined && json.textures && json.textures[ti] && json.textures[ti].source !== undefined) {
+      const src = json.textures[ti].source;
+      if (!texCache.has(src)) { let t = null; try { const bm = await imagen(src); if (bm) { t = new THREE.Texture(bm); t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; t.needsUpdate = true; } } catch (e) { t = null; } texCache.set(src, t); }
+      const t = texCache.get(src); if (t) { mat.map = t; mat.color.set(0xffffff); }
+    }
+    materiales.push(mat);
+  }
+  const porDefecto = new THREE.MeshLambertMaterial({ color: 0xc8b090, side: THREE.DoubleSide });
+  const grupoGLB = new THREE.Group(), M4 = new THREE.Matrix4();
+  const nodo = (i, padre) => {
+    const nd = json.nodes[i], L = new THREE.Matrix4();
+    if (nd.matrix) L.fromArray(nd.matrix); else L.compose(new THREE.Vector3(...(nd.translation || [0, 0, 0])), new THREE.Quaternion(...(nd.rotation || [0, 0, 0, 1])), new THREE.Vector3(...(nd.scale || [1, 1, 1])));
+    const W = new THREE.Matrix4().multiplyMatrices(padre, L);
+    if (nd.mesh !== undefined) {
+      for (const pr of json.meshes[nd.mesh].primitives) {
+        if (pr.mode !== undefined && pr.mode !== 4) continue;
+        const g = new THREE.BufferGeometry(), P = acc(pr.attributes.POSITION);
+        g.setAttribute('position', new THREE.BufferAttribute(P.arr, 3));
+        if (pr.attributes.NORMAL !== undefined) g.setAttribute('normal', new THREE.BufferAttribute(acc(pr.attributes.NORMAL).arr, 3));
+        if (pr.attributes.TEXCOORD_0 !== undefined) g.setAttribute('uv', new THREE.BufferAttribute(acc(pr.attributes.TEXCOORD_0).arr, 2));
+        if (pr.indices !== undefined) g.setIndex(new THREE.BufferAttribute(acc(pr.indices, true).arr, 1));
+        if (pr.attributes.NORMAL === undefined) g.computeVertexNormals();
+        if (nd.skin === undefined) g.applyMatrix4(W);   // con huesos, la malla ya viene en la postura de reposo: se ignora la matriz del nodo
+        grupoGLB.add(new THREE.Mesh(g, (pr.material !== undefined && materiales[pr.material]) || porDefecto));
+      }
+    }
+    for (const h of (nd.children || [])) nodo(h, W);
+  };
+  const esc0 = json.scenes && json.scenes[json.scene || 0]; for (const i of ((esc0 && esc0.nodes) || [])) nodo(i, M4.identity());
+  if (!grupoGLB.children.length) throw new Error('.glb sin mallas');
+  /* de pie sobre y=0, centrado y de 1,8 de alto */
+  const caja = new THREE.Box3().setFromObject(grupoGLB), alto = caja.max.y - caja.min.y || 1, e = 1.8 / alto, c = caja.getCenter(new THREE.Vector3());
+  const pivote = new THREE.Group(); grupoGLB.scale.setScalar(e); grupoGLB.position.set(-c.x * e, -caja.min.y * e, -c.z * e); pivote.add(grupoGLB);
+  return pivote;
+}
+const glbs = {};
+
 /* ---------------- personas con animación horneada ---------------- */
 const grupos = new Map();
 function grupo(clave, color, cap) {
@@ -256,6 +328,8 @@ function grupo(clave, color, cap) {
 const sombraTex = discoTex('20,14,6', 0.55); const sombraMat = new THREE.MeshBasicMaterial({ map: sombraTex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
 const gente = [];
 function persona(clave, color, x, z, k, nombre) {
+  if (clave.startsWith('glb:')) { const o = glbs[clave.slice(4)].clone(true); o.traverse((m) => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = false; } }); scene.add(o);
+    const p = { obj: o, x, z, yaw: Math.PI, k, vel: 0, objetivo: null, ruta: [], espera: 1, fase: azar() * 3, nombre, sombra: new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), sombraMat), anda: false }; p.sombra.scale.setScalar(k * 3.4); p.sombra.renderOrder = 2; scene.add(p.sombra); gente.push(p); return p; }
   const g = grupo(clave, color, 12); if (!g) return null;
   const p = { g, i: g.n++, x, z, yaw: Math.PI, k, vel: 0, objetivo: null, ruta: [], espera: 1 + azar() * 4, fase: azar() * 3, nombre, sombra: new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), sombraMat), anda: false };
   p.sombra.scale.setScalar(k * 3.4); p.sombra.renderOrder = 2; scene.add(p.sombra); gente.push(p); return p;
@@ -263,6 +337,7 @@ function persona(clave, color, x, z, k, nombre) {
 const dm = new THREE.Matrix4(), dq = new THREE.Quaternion(), dv = new THREE.Vector3(), dsc = new THREE.Vector3(), ejeY = new THREE.Vector3(0, 1, 0);
 function pintarGente(t) {
   for (const p of gente) {
+    if (p.obj) { const y = H(p.x, p.z), b = p.anda ? Math.abs(Math.sin(t * 6.2)) * 0.03 : 0; p.obj.position.set(p.x, y + b, p.z); p.obj.rotation.set(0, p.yaw, p.anda ? Math.sin(t * 6.2) * 0.05 : 0); p.obj.scale.setScalar(p.k); p.sombra.position.set(p.x, y + 0.07, p.z); continue; }
     dq.setFromAxisAngle(ejeY, p.yaw); dsc.setScalar(p.k); const y = H(p.x, p.z);
     dm.compose(dv.set(p.x, y + 0.04, p.z), dq, dsc); p.g.m.setMatrixAt(p.i, dm);
     p.g.a[p.i] = UN.frameOf(p.anda ? p.g.u.clips.walk : p.g.u.clips.idle, (p.anda ? t * (0.55 + p.vel * 0.42) : t) + p.fase);
@@ -287,7 +362,7 @@ function pasear(p, dt) {
 }
 
 /* ---------------- los protagonistas ---------------- */
-let solon, megacles, sacerdote;
+let solon, megacles, sacerdote; const MODS = { solon: 'plebeyo', meg: 'artesano' };
 const MEG = { x: A.x - 1.8, z: A.z + 1.6 };
 const aro = new THREE.Mesh(new THREE.RingGeometry(0.95, 1.2, 64).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffcf3a, transparent: true, opacity: 1, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }));
 const aro2 = new THREE.Mesh(new THREE.RingGeometry(1.45, 1.55, 64).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffe69a, transparent: true, opacity: 0.8, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }));
@@ -300,8 +375,8 @@ const estado = { congelado: false, hablando: null, destino: null, queHablar: nul
 const NP = [[LUG.agora.x - 7.9, LUG.agora.z - 0.8, 'ciudadana', '#e8d9b0'], [LUG.agora.x - 6.2, LUG.agora.z - 6.3, 'ciudadana', '#a4442a'], [LUG.agora.x + 9.2, LUG.agora.z - 4.0, 'ciudadana', '#f0ead8'],
   [LUG.puerto.x - 3, LUG.puerto.z - 5, 'ciudadana', '#4a6aa0'], [-12, 4, 'ciudadana', '#c9a24a'], [14, -8, 'ciudadana', '#7d8a45'], [-8, -16, 'ciudadana', '#b9824a'], [22, 5, 'ciudadana', '#ece2c6']];
 function crear() {
-  solon = persona('sacerdote', '#233f86', LUG.agora.x + 3.5, LUG.agora.z + 11, 0.46, 'Solón'); solon.yaw = Math.PI;
-  megacles = persona('sacerdote', '#a3252b', MEG.x, MEG.z, 0.47, 'Megacles'); megacles.yaw = 0.9; megacles.estatico = true;
+  solon = persona('glb:' + MODS.solon, '', LUG.agora.x + 3.5, LUG.agora.z + 11, 1.0, 'Solón'); solon.yaw = Math.PI;
+  megacles = persona('glb:' + MODS.meg, '', MEG.x, MEG.z, 1.0, 'Megacles'); megacles.yaw = 0.9; megacles.estatico = true;
   sacerdote = persona('sacerdote', '#f2ecd6', LUG.santuario.x + 5, LUG.santuario.z + 8, 0.46, 'Sacerdote'); sacerdote.estatico = true; sacerdote.yaw = -0.4;
   NP.forEach(([x, z, c, col], i) => { const p = persona(c, col, x + (azar() - 0.5), z + (azar() - 0.5), 0.43 + azar() * 0.05, 'Vecina'); if (i < 3) { p.estatico = true; p.yaw = azar() * 6; } else p.espera = azar() * 3; });
 }
@@ -389,7 +464,7 @@ function paso(dt, t) {
   cam.mapaT = lerp(cam.mapaT, cam.mapa ? 1 : 0, 1 - Math.exp(-dt * 4)); cam.hablaT = lerp(cam.hablaT || 0, cam.voy, 1 - Math.exp(-dt * 4));
   const hb = cam.hablaT || 0; let az = cam.az, el = cam.el, d = cam.d, tx = cam.tx, tz = cam.tz;
   if (hb > 0.001 && cam.hx !== undefined) { const da = Math.atan2(Math.sin(cam.hAz - az), Math.cos(cam.hAz - az)); az += da * hb; el = lerp(el, 0.17, hb); d = lerp(d, innerWidth < innerHeight ? 11.5 : 6.4, hb); tx = lerp(tx, cam.hx, hb); tz = lerp(tz, cam.hz, hb); }
-  const ty = H(tx, tz) + lerp(1.35, 1.3, hb);
+  const ty = H(tx, tz) + lerp(1.35, 1.3, hb) + (cam.dy || 0);
   if (cam.mapaT > 0.002) {
     const ar = innerWidth / innerHeight, hh = Math.max(96 / 0.93, 78 / (0.93 * ar)), hm = Math.min(hh, 340);
     qpos.set(2, hm + 14, -16 + 0.001); camera.position.lerpVectors(new THREE.Vector3(tx + Math.sin(az) * Math.cos(el) * d, ty + Math.sin(el) * d, tz + Math.cos(az) * Math.cos(el) * d), qpos, sstep(0, 1, cam.mapaT));
@@ -419,7 +494,7 @@ function bucle(ahora) {
   requestAnimationFrame(bucle);
 }
 async function cargar() {
-  await Promise.all([preloadStatic(['grie_casa', 'grie_casa_b', 'grie_casa_c', 'grie_casa_d', 'grie_casa_e', 'grie_templo', 'grie_nave', 'olivo', 'cipres', 'pino', 'prop_mesa', 'prop_cesto', 'prop_sacos', 'prop_vaso', 'prop_caja', 'prop_cajas', 'prop_carreta', 'prop_pozo']), UN.preload(['ciudadana', 'sacerdote'])]);
+  await Promise.all([preloadStatic(['grie_casa', 'grie_casa_b', 'grie_casa_c', 'grie_casa_d', 'grie_casa_e', 'grie_templo', 'barco', 'olivo', 'cipres', 'pino', 'prop_mesa', 'prop_cesto', 'prop_sacos', 'prop_vaso', 'prop_caja', 'prop_cajas', 'prop_carreta', 'prop_pozo']), UN.preload(['ciudadana', 'sacerdote']), ...[...new Set(Object.values(MODS))].map(async (id) => { glbs[id] = await leerGLB('assets/personajes/' + id + '.glb'); })]);
   for (const [k, m] of Object.entries(listas)) {
     const g = staticInstances(k, m); if (!g) { console.warn('Falta la pieza', k); continue; }
     g.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } }); scene.add(g);
@@ -428,10 +503,10 @@ async function cargar() {
   /* tomas fijas para capturas */
   const pon = (p, x, z, yaw) => { p.x = x; p.z = z; p.yaw = yaw; };
   if (ESCENA) { estado.congelado = true; $('fundido').style.opacity = 0; }
-  if (ESCENA === 'andar') { pon(solon, -0.6, 16, Math.PI); solon.anda = true; solon.vel = 3.1; cam.az = -0.3; cam.el = 0.4; cam.d = 13; cam.tx = solon.x; cam.tz = solon.z; }
+  if (ESCENA === 'andar') { pon(solon, 0.4, 13.5, Math.PI); solon.anda = true; solon.vel = 3.1; cam.az = -0.1; cam.el = 0.07; cam.d = 4.4; cam.dy = 1.05; cam.tx = solon.x; cam.tz = solon.z; }
   else if (ESCENA === 'hablar') { pon(solon, MEG.x + 0.6, MEG.z + 2.7, Math.PI); cam.az = 0; cam.tx = solon.x; cam.tz = solon.z; hablar(megacles); cam.hablaT = 1; }
   else if (ESCENA === 'mapa') { pon(solon, 3.5, 11, Math.PI); cam.tx = solon.x; cam.tz = solon.z; ponerMapa(true); cam.mapaT = 1; }
-  else if (ESCENA === 'tumbado') { pon(solon, 8.5, -11, 0.3); solon.anda = true; solon.vel = 3.1; cam.az = Math.PI * 0.82; cam.el = 0.3; cam.d = 9; cam.tx = solon.x; cam.tz = solon.z; }
+  else if (ESCENA === 'tumbado') { pon(solon, 3, -7, 0.3); solon.anda = true; solon.vel = 3.1; cam.az = Math.PI * 0.97; cam.el = 0.4; cam.d = 9.5; cam.dy = 0.9; cam.tx = solon.x; cam.tz = solon.z; }
   else { cam.tx = solon.x; cam.tz = solon.z; }
   if (!ESCENA) pista.textContent = 'Toca el suelo para andar · mantén el dedo sobre Megacles para hablar'; else if (ESCENA === 'andar') pista.textContent = 'Toca el suelo para andar · mantén el dedo sobre Megacles para hablar'; else pista.style.display = 'none';
   paso(0.016, 3.0); paso(0.016, 3.0);
