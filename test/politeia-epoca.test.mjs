@@ -154,7 +154,7 @@ ok(BUENOS.filter(f => todos[f] >= 1).length >= 2, '6. finales buenos (≥ 2 de 3
   ok(cv.respuestas.some(r => r.id === 'prometo'), 'B. la casa ofrece prometer');
   // votos: siempre 21
   let suma = true; for (const b of ['pueblo', 'torpe', 'casas']) for (const s of [1, 2, 3, 4, 5, 6]) partida(b, s, E2 => { const v = EP.votos(E2); if (v.si + v.no + v.duda !== 21 || v.grupos.reduce((n, g) => n + g.votos, 0) !== 21 || v.grupos.length !== 5 || v.grupos.some(g => !g.porque || g.porque.length > 40)) suma = false; });
-  ok(suma, 'C. votos(E) suma 21 (12 de las casas + 9 del pueblo) y cada grupo dice por qué');
+  ok(suma, 'C. votos(E) suma 21 (16 de las casas + 5 del pueblo) y cada grupo dice por qué');
   // promesa: sus votos pasan a Sí
   const F = EP.nueva({ epoca: 'solon', semilla: 3 }); F.casas.delfin.trato = -3; const antesV = EP.votos(F).grupos.find(g => g.id === 'delfin').voto;
   EP.jugar(F, 'casa:delfin', { resp: 'prometo' }); const gd = EP.votos(F).grupos.find(g => g.id === 'delfin');

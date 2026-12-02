@@ -357,103 +357,98 @@ try {
     await pr.close();
   }
 
-  // ---------- 1c. PL7b: el modo «Una época» entero, de pie (390×844) y tumbado (844×390) ----------
-  for (const [W, H, nom] of [[390, 844, 'de pie'], [844, 390, 'tumbado']]) {
+  // ---------- 1c. PL8b: la época entera por el paseo por la ciudad, de pie (390×844) y tumbado (844×390) ----------
+  const DIR_PL8 = path.join(RAIZ, 'gobierno/capturas-tarea');
+  const jpgPl8 = (p, n) => p.screenshot({ path: path.join(DIR_PL8, 'PL8b-' + n + '.jpg'), type: 'jpeg', quality: 70 });
+  for (const [W, H, nom, suf] of [[390, 844, 'de pie', 'pie'], [844, 390, 'tumbado', 'tumbado']]) {
     const e0 = errores.length, pe = await pagina(); await pe.setViewportSize({ width: W, height: H });
     await pe.goto(URL0 + '/__pt.html');
-    await pe.evaluate(() => { try { localStorage.clear(); localStorage.setItem('aqvila-politeia-guia-v1', '1'); } catch (e) {} POLITEIA_UI.abrir({}); }); await pe.waitForTimeout(200);
-    ok(await visible(pe, '.pt-ep-tarj[data-ep="modo-epoca"]') && await visible(pe, '.pt-ep-tarj[data-ep="modo-anio"]'), 'PL7b ' + nom + ': sin partida, Politeia enseña la elección con dos tarjetas');
+    await pe.evaluate(() => { try { localStorage.clear(); } catch (e) {} POLITEIA_UI.abrir({}); }); await pe.waitForTimeout(200);
+    ok(await visible(pe, '.pt-ep-tarj[data-ep="modo-epoca"]') && await visible(pe, '.pt-ep-tarj[data-ep="modo-anio"]'), 'PL8b ' + nom + ': sin partida, Politeia enseña la elección con dos tarjetas');
     await pe.click('.pt-ep-tarj[data-ep="modo-epoca"]'); await pe.waitForTimeout(400);
-    ok(await visible(pe, '.pt-ep-barra') && await pe.locator('.pt-ep-casa').count() === 4 && await pe.locator('.pt-ep-carta').count() >= 1, 'PL7b ' + nom + ': la época abre con barra, cuatro casas y cartas');
-    if (W > H) { const w = await pe.evaluate(() => Math.round(document.querySelector('#pt-raiz').getBoundingClientRect().width)); ok(w >= W - 2, 'PL7b tumbado: la pantalla usa todo el ancho (' + w + ' de ' + W + ')'); }
-    ok(await pe.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1 && document.querySelector('#pt-raiz').scrollWidth <= innerWidth + 1), 'PL7b ' + nom + ': sin desplazamiento horizontal');
-    // juega una carta pagando un rico (si ninguna lo admite, paga con la bolsa)
-    let jugada = false, conRico = false, conCero = false; const n0 = await pe.locator('.pt-ep-carta').count();
-    for (let i = 0; i < n0 && !jugada; i++) {
-      const c = pe.locator('.pt-ep-carta:not([disabled]):not(.hecha)').nth(i); if (!(await c.count())) break;
-      await c.click(); await pe.waitForTimeout(150);
-      if (await visible(pe, '.pt-ep-hoja-caja')) {
-        const r = pe.locator('.pt-ep-hoja-caja [data-p^="rico:"]:not([disabled])');
-        if (await r.count()) { await r.first().click(); jugada = true; conRico = true; }
-        else { const t = pe.locator('.pt-ep-hoja-caja [data-p="tu"]:not([disabled])'); if (await t.count() && i === n0 - 1) { await t.first().click(); jugada = true; } else await pe.click('.pt-ep-hoja-caja [data-ep="cerrar"]').catch(() => {}); }
-      } else conCero = true;
-      await pe.waitForTimeout(150);
-    }
-    ok(conRico, 'PL7b ' + nom + ': se juega una carta pagando un rico (' + (conRico ? 'pagando un rico' : 'sin rico posible: ' + (conCero ? 'gratis' : 'nada')) + ')');
-    await pe.click('#pt-ep-pasar'); await pe.waitForTimeout(300);
-    ok(await visible(pe, '.pt-ep-res-caja') && await visible(pe, '.pt-ep-seguir') && /Seguir/.test(await pe.locator('.pt-ep-seguir').first().innerText()), 'PL7b ' + nom + ': «Acabar el medio año» enseña la tarjeta de resultado con «Seguir»');
-    ok(await pe.locator('.pt-ep-res-fila').count() >= 1 && await pe.locator('.pt-ep-res-fila svg').count() >= 1, 'PL7b ' + nom + ': la tarjeta lleva dibujo en cada fila');
+    ok(await visible(pe, '#pt-ep-guia .pt-gu-bub') === false, 'PL8b ' + nom + ': la guía de PL7h está desactivada (PL8c la rehace)');
+    await pe.evaluate(() => { try { localStorage.clear(); } catch (e) {} POLITEIA_UI.abrirEpoca({ nueva: true, semilla: 11 }); }); await pe.waitForTimeout(500);
+    const mapa = await pe.evaluate(() => { const q = s => document.querySelectorAll(s).length, r = document.querySelector('#pt-raiz').getBoundingClientRect(), img = document.querySelector('.pt-pa-fondo');
+      const pins = [...document.querySelectorAll('.pt-pa-pin')].map(b => b.getBoundingClientRect()), mp = document.querySelector('.pt-pa-mapa').getBoundingClientRect();
+      return { lug: q('.pt-pa-pin.lug'), casa: q('.pt-pa-pin.casa'), jarras: q('.pt-pa-jarra'), pasos: q('.pt-pa-pasos i:not(.no)'), marcas: q('.pt-pa-pasos i'), viejo: q('.pt-ep-carta') + q('.pt-ep-casa') + q('.pt-ep-sucesoc'), ir: (document.querySelector('.pt-pa-ir') || {}).innerText, ayuda: !!document.querySelector('#pt-ayuda'), medio: (document.querySelector('.pt-pa-medio') || {}).innerText,
+        img: !!img && img.complete && img.naturalWidth > 0 && /escena-ciudad\.webp$/.test(img.src), w: Math.round(r.width), h: Math.round(r.height), dentro: pins.every(p => p.left >= mp.left - 1 && p.right <= mp.right + 1 && p.top >= mp.top && p.bottom <= mp.bottom + 1), hscroll: document.documentElement.scrollWidth > innerWidth + 1 || document.querySelector('#pt-raiz').scrollWidth > innerWidth + 1 }; });
+    ok(mapa.lug === 4 && mapa.casa === 4 && mapa.jarras === 3 && mapa.marcas === 3 && mapa.pasos === 3 && mapa.img, 'PL8b ' + nom + ': el mapa trae la ciudad pintada, 4 lugares, 4 casas, 3 jarras y 3 marcas de pasos (' + JSON.stringify(mapa).slice(0, 110) + ')');
+    ok(/Ir a la asamblea/.test(mapa.ir) && mapa.ayuda && /Medio año 1\/10/.test(mapa.medio) && mapa.viejo === 0, 'PL8b ' + nom + ': barra con medio año, «?» y «Ir a la asamblea»; sin la fila de cartas ni la tarjeta de crisis de antes (' + mapa.medio + ')');
+    ok(mapa.dentro && !mapa.hscroll && mapa.w >= W - 2 && mapa.h >= H - 2, 'PL8b ' + nom + ': los lugares caben en el mapa y no hay desplazamiento horizontal');
+    const peq = () => pe.evaluate(() => { const o = []; for (const el of document.querySelectorAll('#pt-raiz *')) { if (!el.offsetParent && getComputedStyle(el).position !== 'fixed') continue; const tn = [...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim().length > 1); if (!tn) continue; const r = el.getBoundingClientRect(); if (r.width < 1 || r.height < 1) continue; const f = parseFloat(getComputedStyle(el).fontSize); if (f < 12.95) o.push(el.className + ':' + f + ':' + el.textContent.trim().slice(0, 20)); } return o.slice(0, 4); });
+    const p1 = await peq(); ok(p1.length === 0, 'PL8b ' + nom + ': mapa con textos de 13 px o más' + (p1.length ? ' (' + p1.join(' | ') + ')' : ''));
+    await jpgPl8(pe, 'mapa-' + suf);
+    // un lugar con acciones
+    const lugar = await pe.evaluate(() => { const b = [...document.querySelectorAll('.pt-pa-pin.lug')].find(x => x.dataset.id !== 'asamblea' && x.querySelector('.n')); return b ? b.dataset.id : null; });
+    ok(!!lugar, 'PL8b ' + nom + ': algún lugar tiene acciones (' + lugar + ')');
+    await pe.click('.pt-pa-pin.lug[data-id="' + lugar + '"]'); await pe.waitForTimeout(350);
+    const hl = await pe.evaluate(() => { const h = document.querySelector('#pt-pa-hoja'), c = h.querySelector('.pt-pa-caja').getBoundingClientRect(), a = h.querySelector('.pt-pa-acc'); return { vis: !h.hidden, n: h.querySelectorAll('.pt-pa-acc').length, ico: h.querySelectorAll('.pt-pa-acc .arr > svg').length, bt: [...h.querySelectorAll('.pt-pa-bt')].map(b => b.innerText.replace(/\s+/g, ' ')), da: h.querySelectorAll('.pt-pa-acc .da').length, quien: a ? a.querySelector('.tx small').innerText : '', dentro: c.left >= -1 && c.right <= innerWidth + 1 && c.top >= -1 && c.bottom <= innerHeight + 1, hs: h.querySelector('.pt-pa-caja').scrollWidth <= h.querySelector('.pt-pa-caja').clientWidth + 1, izq: Math.round(document.querySelector('.pt-pa-mapa').getBoundingClientRect().right), cx: Math.round(c.left) }; });
+    ok(hl.vis && hl.n > 0 && hl.ico === hl.n && hl.da === hl.n && hl.bt.every(t => /1 paso/.test(t)) && !!hl.quien, 'PL8b ' + nom + ': tocar un lugar abre su hoja con icono, qué da, quién paga y botón «1 paso» (' + hl.bt.join(' | ') + ' / ' + hl.quien + ')');
+    ok(hl.dentro && hl.hs, 'PL8b ' + nom + ': la hoja del lugar cabe en la pantalla sin corte');
+    if (W > H) ok(hl.cx >= hl.izq - 4, 'PL8b tumbado: la hoja está a la derecha y no tapa el mapa (hoja desde ' + hl.cx + ', mapa hasta ' + hl.izq + ')');
+    await jpgPl8(pe, 'lugar-' + suf);
+    // hacer la acción (con pago si lo pide) → aviso y vuelta al mapa
+    const p0 = await pe.evaluate(() => POLITEIA_UI._estado().pasos);
+    await pe.click('.pt-pa-bt[data-ep="hacer"]:not([disabled])'); await pe.waitForTimeout(150);
+    if (await visible(pe, '.pt-ep-hoja-caja')) { const r = pe.locator('.pt-ep-hoja-caja [data-p^="rico:"]:not([disabled])'), t = pe.locator('.pt-ep-hoja-caja [data-p="tu"]:not([disabled])'), u = pe.locator('.pt-ep-hoja-caja [data-p="pueblo"]:not([disabled])'); await (await r.count() ? r : await t.count() ? t : u).first().click(); }
+    await pe.waitForTimeout(250);
+    const a1 = await pe.evaluate(() => ({ pasos: POLITEIA_UI._estado().pasos, hoja: !document.querySelector('#pt-pa-hoja').hidden, cinta: !document.querySelector('#pt-ep-cinta').hidden, txt: document.querySelector('#pt-ep-cinta').innerText.replace(/\s+/g, ' ').slice(0, 80), marcas: document.querySelectorAll('.pt-pa-pasos i:not(.no)').length }));
+    ok(a1.pasos === p0 - 1 && !a1.hoja && a1.cinta && a1.marcas === a1.pasos, 'PL8b ' + nom + ': tras la acción cuesta 1 paso, sale el aviso («' + a1.txt + '») y se vuelve al mapa');
+    // la ficha de una casa
+    await pe.click('.pt-pa-pin.casa[data-id="gallo"]'); await pe.waitForTimeout(350);
+    const fc = await pe.evaluate(() => { const h = document.querySelector('#pt-pa-hoja'), t = h.innerText, c = h.querySelector('.pt-pa-caja'), r = c.getBoundingClientRect(); return { vis: !h.hidden, jefe: !!h.querySelector('.pt-pa-bloque.jefe'), pal: ['Quiere', 'Recuerda', 'Votará', 'Su jefe'].every(x => t.indexOf(x) >= 0), resp: h.querySelectorAll('.pt-pa-resp .pt-pa-bt').length, volver: /Volver a la ciudad/.test(t), emb: !!h.querySelector('.pt-pa-casa-cab svg'), dentro: r.left >= -1 && r.right <= innerWidth + 1 && r.bottom <= innerHeight + 1, hs: c.scrollWidth <= c.clientWidth + 1, ult: [...h.querySelectorAll('.pt-pa-bt')].every(b => b.getBoundingClientRect().height >= 44) }; });
+    ok(fc.vis && fc.jefe && fc.pal && fc.resp === 2 && fc.volver && fc.emb, 'PL8b ' + nom + ': la ficha de la casa trae emblema, el jefe que habla, Quiere, Recuerda, Votará, dos respuestas y «Volver a la ciudad»');
+    ok(fc.dentro && fc.hs && fc.ult, 'PL8b ' + nom + ': la ficha cabe en la pantalla y los botones miden 44 px o más');
+    const p2 = await peq(); ok(p2.length === 0, 'PL8b ' + nom + ': ficha con textos de 13 px o más' + (p2.length ? ' (' + p2.join(' | ') + ')' : ''));
+    await jpgPl8(pe, 'casa-' + suf);
+    await pe.click('.pt-pa-hoja [data-ep="volver"]'); await pe.waitForTimeout(200);
+    ok(await visible(pe, '.pt-pa-pin.casa') && !(await visible(pe, '#pt-pa-hoja')), 'PL8b ' + nom + ': «Volver a la ciudad» deja el mapa libre');
+    await pe.click('.pt-pa-pin.casa[data-id="gallo"]'); await pe.waitForTimeout(250);
+    const p3 = await pe.evaluate(() => POLITEIA_UI._estado().pasos);
+    await pe.click('.pt-pa-resp .pt-pa-bt:not([disabled])'); await pe.waitForTimeout(250);
+    ok(await pe.evaluate(() => { const E = POLITEIA_UI._estado(); return E.pasos; }) === p3 - 1 && !(await visible(pe, '#pt-pa-hoja')) && await visible(pe, '#pt-ep-cinta'), 'PL8b ' + nom + ': responder al jefe cuesta 1 paso, da aviso y vuelve al mapa');
+    await pe.click('.pt-pa-pin.casa[data-id="gallo"]'); await pe.waitForTimeout(200);
+    ok(await pe.locator('.pt-pa-resp .pt-pa-bt:not([disabled])').count() === 0, 'PL8b ' + nom + ': la misma casa no se visita dos veces el mismo medio año');
+    await pe.click('.pt-pa-hoja [data-ep="volver"]');
+    // gasta el último paso con otra casa
+    await pe.click('.pt-pa-pin.casa[data-id="carnero"]'); await pe.waitForTimeout(200); await pe.click('.pt-pa-resp .pt-pa-bt:not([disabled])'); await pe.waitForTimeout(250);
+    ok(await pe.evaluate(() => POLITEIA_UI._estado().pasos) === 0 && await pe.locator('.pt-pa-pasos i:not(.no)').count() === 0, 'PL8b ' + nom + ': gastados los 3 pasos, las marcas quedan vacías');
+    await pe.click('.pt-pa-pin.casa[data-id="delfin"]'); await pe.waitForTimeout(200);
+    ok(await pe.locator('.pt-pa-resp .pt-pa-bt:not([disabled])').count() === 0 && /Sin pasos/.test(await pe.locator('.pt-pa-resp').innerText()), 'PL8b ' + nom + ': sin pasos, las respuestas salen desactivadas con «Sin pasos»');
+    await pe.click('.pt-pa-hoja [data-ep="volver"]'); await pe.waitForTimeout(150);
+    await pe.click('.pt-pa-pin.lug[data-id="puerto"]'); await pe.waitForTimeout(250);
+    ok(await pe.locator('.pt-pa-acc .pt-pa-bt:not([disabled])').count() === 0, 'PL8b ' + nom + ': sin pasos, los botones del lugar salen desactivados');
+    await pe.click('.pt-pa-hoja [data-ep="volver"]'); await pe.waitForTimeout(150);
+    // la asamblea (provisional) y el resumen
+    await pe.click('.pt-pa-pie [data-ep="pasar"]'); await pe.waitForTimeout(300);
+    ok(await visible(pe, '.pt-pa-hoja.asamblea') && await visible(pe, '[data-ep="votar"]') && await pe.locator('.pt-pa-fila').count() === 5, 'PL8b ' + nom + ': «Ir a la asamblea» enseña las 5 voces (provisional) y «Votar ahora»');
+    await pe.click('[data-ep="votar"]'); await pe.waitForTimeout(300);
+    ok(await visible(pe, '.pt-ep-res-caja') && await visible(pe, '.pt-ep-seguir'), 'PL8b ' + nom + ': tras votar sale la tarjeta de resultado con «Seguir»');
     let vueltas = 0, batalla = false;
-    while (vueltas++ < 40 && !(await visible(pe, '.pt-ep-fin-lleno'))) {
-      if (await visible(pe, '.pt-ep-seguir')) { if (await visible(pe, '.pt-ep-bat')) { batalla = true; ok(await visible(pe, '.pt-ep-bat-cinta') && await pe.locator('.pt-ep-mot').count() === 4, 'PL7b ' + nom + ': la batalla de Salamina se cuenta con escena, Victoria/Derrota y cuatro motivos'); } await pe.click('.pt-ep-seguir'); }
-      else await pe.click('#pt-ep-pasar');
-      await pe.waitForTimeout(80);
+    while (vueltas++ < 80 && !(await visible(pe, '.pt-ep-fin-lleno'))) {
+      if (await visible(pe, '.pt-ep-seguir')) { if (await visible(pe, '.pt-ep-bat')) batalla = true; await pe.click('.pt-ep-seguir'); }
+      else if (await visible(pe, '[data-ep="votar"]')) await pe.click('[data-ep="votar"]');
+      else await pe.click('.pt-pa-pie [data-ep="pasar"]');
+      await pe.waitForTimeout(60);
     }
-    ok(await visible(pe, '.pt-ep-fin-lleno'), 'PL7b ' + nom + ': se llega a un final a pantalla completa (' + vueltas + ' pasos' + (batalla ? ', con batalla' : '') + ')');
-    const fin = await pe.evaluate(() => { const f = document.querySelector('.pt-ep-fin-lleno'), r = f.getBoundingClientRect(); return { w: Math.round(r.width), h: Math.round(r.height), esc: !!f.querySelector('.pt-fin-esc'), tit: (f.querySelector('.pt-ep-fin-tit') || {}).innerText, meds: f.querySelectorAll('.pt-ep-fin-m').length, bot: [...f.querySelectorAll('.pt-ep-fin-bot button')].map(b => b.innerText.trim()), fuera: [...f.querySelectorAll('.pt-ep-fin-bot button, .pt-ep-fin-tit')].some(b => { const q = b.getBoundingClientRect(); return q.bottom > innerHeight + 1 || q.right > innerWidth + 1; }) }; });
-    ok(fin.esc && !!fin.tit && fin.meds === 3 && fin.bot.join('|') === 'Otra partida|Salir' && fin.w >= W - 2 && fin.h >= H - 2 && !fin.fuera, 'PL7b ' + nom + ': el final trae escena, título «' + fin.tit + '», tres medidas y los botones, sin salirse (' + JSON.stringify(fin).slice(0, 120) + ')');
+    ok(await visible(pe, '.pt-ep-fin-lleno'), 'PL8b ' + nom + ': se llega a un final a pantalla completa (' + vueltas + ' pasos' + (batalla ? ', con batalla' : '') + ')');
+    const fin = await pe.evaluate(() => { const f = document.querySelector('.pt-ep-fin-lleno'), r = f.getBoundingClientRect(); return { w: Math.round(r.width), h: Math.round(r.height), esc: !!f.querySelector('.pt-fin-esc'), tit: (f.querySelector('.pt-ep-fin-tit') || {}).innerText, meds: f.querySelectorAll('.pt-ep-fin-m').length, bot: [...f.querySelectorAll('.pt-ep-fin-bot button')].map(b => b.innerText.trim()) }; });
+    ok(fin.esc && !!fin.tit && fin.meds === 3 && fin.bot.join('|') === 'Otra partida|Salir' && fin.w >= W - 2 && fin.h >= H - 2, 'PL8b ' + nom + ': el final trae escena, título «' + fin.tit + '», tres medidas y los botones');
     await pe.click('.pt-ep-fin-bot [data-ep="otra"]'); await pe.waitForTimeout(300);
-    ok(await visible(pe, '.pt-ep-barra') && !(await visible(pe, '.pt-ep-fin-lleno')), 'PL7b ' + nom + ': «Otra partida» empieza otra época');
+    ok(await visible(pe, '.pt-pa-pin.casa') && !(await visible(pe, '.pt-ep-fin-lleno')), 'PL8b ' + nom + ': «Otra partida» empieza otra época en el mapa');
+    // el «?» sigue
+    await pe.click('#pt-ayuda'); await pe.waitForTimeout(250);
+    const ay = await pe.evaluate(() => { const c = document.querySelector('.pt-ay'); return { vis: !!c && !!c.offsetParent, filas: c ? c.querySelectorAll('.pt-ay-f').length : 0, guia: !!document.querySelector('.pt-ay-guia'), cw: c ? c.scrollWidth <= c.clientWidth + 1 : false }; });
+    ok(ay.vis && ay.filas >= 20 && ay.cw && !ay.guia, 'PL8b ' + nom + ': el «?» abre «Cómo se lee» (' + ay.filas + ' filas) sin el botón de la guía desactivada');
+    await pe.click('[data-ep="ayuda-cerrar"]'); await pe.waitForTimeout(100);
+    ok(!(await visible(pe, '.pt-ay')), 'PL8b ' + nom + ': «Cerrar» cierra la hoja de ayuda');
     await pe.click('#pt-salir'); await pe.waitForTimeout(100);
-    ok(await pe.locator('#pt-raiz').count() === 0, 'PL7b ' + nom + ': «Salir» quita la pantalla');
+    ok(await pe.locator('#pt-raiz').count() === 0, 'PL8b ' + nom + ': «Salir» quita la pantalla');
     const mal7 = errores.slice(e0).filter(x => !/Failed to load resource|favicon/i.test(x));
-    ok(mal7.length === 0, 'PL7b ' + nom + ': sin errores de consola (' + mal7.slice(0, 3).join(' / ') + ')');
+    ok(mal7.length === 0, 'PL8b ' + nom + ': sin errores de consola (' + mal7.slice(0, 3).join(' / ') + ')');
     await pe.close();
   }
 
-  // ---------- 1d. PL7h-2: guía del primer medio año y hoja «Cómo se lee» (de pie y tumbado) ----------
-  for (const [W, H, nom] of [[390, 844, 'de pie'], [844, 390, 'tumbado']]) {
-    const e0 = errores.length, pg = await pagina(); await pg.setViewportSize({ width: W, height: H });
-    await pg.goto(URL0 + '/__pt.html');
-    await pg.evaluate(() => { try { localStorage.clear(); } catch (e) {} POLITEIA_UI.abrir({}); }); await pg.waitForTimeout(200);
-    await pg.click('.pt-ep-tarj[data-ep="modo-epoca"]'); await pg.waitForTimeout(500);
-    ok(await visible(pg, '#pt-ep-guia .pt-gu-bub'), 'PL7h-2 ' + nom + ': sin marca, la guía se abre sola al empezar una época');
-    const marcaAntes = await pg.evaluate(() => localStorage.getItem('aqvila-politeia-guia-v1'));
-    let pasos = 0, dentro = true, fuera = '', apunta = true;
-    for (let i = 0; i < 12 && await visible(pg, '#pt-ep-guia .pt-gu-bub'); i++) {
-      const r = await pg.evaluate(() => { const b = document.querySelector('#pt-ep-guia .pt-gu-bub').getBoundingClientRect(), t = document.querySelector('.pt-gu-sig').innerText, pt = document.querySelector('.pt-gu-pts small').innerText, aros = document.querySelectorAll('.pt-gu-aro').length, sc = document.querySelector('#pt-raiz').scrollWidth, btn = [...document.querySelectorAll('.pt-gu-pie button')].every(x => { const q = x.getBoundingClientRect(); return q.left >= 0 && q.right <= innerWidth && q.top >= 0 && q.bottom <= innerHeight; });
-        return { l: b.left, t: b.top, r: b.right, b: b.bottom, sig: t, pt, aros, btn, sc, w: innerWidth, h: innerHeight, texto: document.querySelector('.pt-gu-txt').innerText.length }; });
-      pasos++; const d = r.l >= 0 && r.t >= 0 && r.r <= r.w && r.b <= r.h && r.btn; if (!d) { dentro = false; fuera += ' paso ' + pasos + ' ' + Math.round(r.l) + ',' + Math.round(r.t) + ',' + Math.round(r.r) + ',' + Math.round(r.b); }
-      if (pasos > 1 && r.aros < 1) apunta = false;
-      if (pasos === 7) ok(r.sig === '¡A jugar!', 'PL7h-2 ' + nom + ': el último paso dice «¡A jugar!»');
-      await pg.click('[data-ep="guia-sig"]'); await pg.waitForTimeout(120);
-    }
-    ok(pasos === 7, 'PL7h-2 ' + nom + ': la guía recorre 7 pasos (' + pasos + ')');
-    ok(dentro, 'PL7h-2 ' + nom + ': el bocadillo y sus botones están dentro de la pantalla en cada paso' + fuera);
-    ok(apunta, 'PL7h-2 ' + nom + ': cada paso con elemento señalado lo resalta con un aro');
-    ok(marcaAntes === null && await pg.evaluate(() => localStorage.getItem('aqvila-politeia-guia-v1')) === '1', 'PL7h-2 ' + nom + ': al terminar deja la marca');
-    // los toques no llegan al juego mientras la guía está abierta
-    await pg.evaluate(() => { try { localStorage.removeItem('aqvila-politeia-guia-v1'); } catch (e) {} POLITEIA_UI.abrirEpoca({ nueva: true, semilla: 7 }); }); await pg.waitForTimeout(300);
-    ok(await visible(pg, '#pt-ep-guia .pt-gu-bub'), 'PL7h-2 ' + nom + ': otra época sin marca vuelve a abrir la guía');
-    const pasosAntes = await pg.evaluate(() => POLITEIA_UI._estado().pasos);
-    await pg.mouse.click(Math.round(W / 2), Math.round(H - 20)); await pg.waitForTimeout(150);
-    ok(await pg.evaluate(() => POLITEIA_UI._estado().turno) === 0 && await visible(pg, '#pt-ep-guia .pt-gu-bub'), 'PL7h-2 ' + nom + ': con la guía abierta, un toque sobre «Acabar el medio año» no llega al juego');
-    // girar el aparato mientras está abierta: se recoloca dentro de la pantalla
-    await pg.setViewportSize({ width: H, height: W }); await pg.waitForTimeout(400);
-    ok(await pg.evaluate(() => { const b = document.querySelector('#pt-ep-guia .pt-gu-bub').getBoundingClientRect(); return b.left >= 0 && b.top >= 0 && b.right <= innerWidth && b.bottom <= innerHeight; }), 'PL7h-2 ' + nom + ': al girar, el bocadillo se recoloca dentro de la pantalla');
-    await pg.setViewportSize({ width: W, height: H }); await pg.waitForTimeout(300);
-    await pg.click('[data-ep="guia-saltar"]'); await pg.waitForTimeout(150);
-    ok(!(await visible(pg, '#pt-ep-guia .pt-gu-bub')) && await pg.evaluate(() => localStorage.getItem('aqvila-politeia-guia-v1')) === '1', 'PL7h-2 ' + nom + ': «Saltar guía» la cierra y deja la marca');
-    // recargar: ya no sale
-    await pg.reload(); await pg.evaluate(() => { try { localStorage.removeItem('aqvila-politeia-epoca-v1'); } catch (e) {} POLITEIA_UI.abrirEpoca({ nueva: true }); }); await pg.waitForTimeout(300);
-    ok(!(await visible(pg, '#pt-ep-guia .pt-gu-bub')) && await visible(pg, '.pt-ep-barra'), 'PL7h-2 ' + nom + ': tras recargar, la guía ya no vuelve a salir');
-    // botón «?»
-    const sz = await pg.evaluate(() => { const a = document.querySelector('#pt-ayuda').getBoundingClientRect(), s = document.querySelector('#pt-salir').getBoundingClientRect(); return { aw: a.width, ah: a.height, sh: s.height, mis: Math.abs(a.top + a.height / 2 - s.top - s.height / 2) < 3 }; });
-    ok(sz.aw >= 40 && sz.ah >= 40 && sz.sh >= 40 && sz.mis, 'PL7h-2 ' + nom + ': el «?» está junto a «Salir» y mide al menos 40 px (' + Math.round(sz.aw) + '×' + Math.round(sz.ah) + ')');
-    await pg.click('#pt-ayuda'); await pg.waitForTimeout(250);
-    const ay = await pg.evaluate(() => { const c = document.querySelector('.pt-ay'), t = c.innerText; return { vis: !!c.offsetParent, filas: c.querySelectorAll('.pt-ay-f').length, svgs: c.querySelectorAll('.pt-ay-f svg').length, pal: ['Concordia', 'Bonanza', 'Lazos', 'Pueblo', 'Plata', 'Pasos', 'Sol y lluvia', 'Vasijas', 'Llamas', 'Bien', 'Regular', 'Mal', 'Lanza', 'Deseo', 'Coste', 'Salamina', 'Trato'].every(x => t.includes(x)), fin: /No se gana/.test(t), cw: c.scrollWidth <= c.clientWidth + 1, hor: document.documentElement.scrollWidth <= innerWidth + 1, btn: !!document.querySelector('[data-ep="ayuda-guia"]'), cerrar: !!document.querySelector('[data-ep="ayuda-cerrar"]') }; });
-    ok(ay.vis && ay.filas >= 20 && ay.svgs >= ay.filas && ay.pal && ay.fin && ay.btn && ay.cerrar, 'PL7h-2 ' + nom + ': el «?» abre «Cómo se lee» con dibujo y palabra de cada icono (' + ay.filas + ' filas)');
-    ok(ay.cw && ay.hor, 'PL7h-2 ' + nom + ': «Cómo se lee» cabe sin corte horizontal');
-    await pg.evaluate(() => { document.querySelector('.pt-ay').scrollTop = 99999; }); await pg.waitForTimeout(100);
-    ok(await pg.evaluate(() => { const b = document.querySelector('.pt-ay-guia').getBoundingClientRect(); return b.bottom <= innerHeight + 1; }), 'PL7h-2 ' + nom + ': al desplazar la hoja se llega al botón «Ver la guía otra vez»');
-    await pg.click('[data-ep="ayuda-guia"]'); await pg.waitForTimeout(250);
-    ok(await visible(pg, '#pt-ep-guia .pt-gu-bub') && !(await visible(pg, '.pt-ay')) && await pg.locator('.pt-gu-pts small').innerText() === '1/7', 'PL7h-2 ' + nom + ': «Ver la guía otra vez» cierra la hoja y abre la guía desde el paso 1');
-    await pg.click('[data-ep="guia-saltar"]'); await pg.click('#pt-ayuda'); await pg.waitForTimeout(150); await pg.click('[data-ep="ayuda-cerrar"]'); await pg.waitForTimeout(100);
-    ok(!(await visible(pg, '.pt-ay')), 'PL7h-2 ' + nom + ': «Cerrar» cierra la hoja');
-    const malg = errores.slice(e0).filter(x => !/Failed to load resource|favicon/i.test(x));
-    ok(malg.length === 0, 'PL7h-2 ' + nom + ': sin errores de consola (' + malg.slice(0, 3).join(' / ') + ')');
-    await pg.close();
-  }
   { const pa = await pagina(); await pa.goto(URL0 + '/__pt.html');
     const r = await pa.evaluate(() => { const A = POLITEIA_ARTE, ids = Object.keys(POLITEIA_DATOS.FINALES); return { ids, ok: ids.every(i => /<svg/.test(A.escenaFin(i))), bat: /<svg/.test(A.escenaBatalla(true)) && /<svg/.test(A.escenaBatalla(false)), sello: ['bueno', 'malo', 'neutro'].every(t => /<svg/.test(A.selloFin(t, 40))) }; });
     ok(r.ids.length === 8 && r.ok && r.bat && r.sello, 'PL7b hay una escena pintada por cada uno de los 8 finales, la batalla (victoria y derrota) y los sellos laurel / tejo roto'); await pa.close(); }

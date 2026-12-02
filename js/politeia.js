@@ -568,8 +568,8 @@
       return out;
     }
 
-    // ---- PL8a · asamblea de 21 votos: 3 por casa (12) y 9 del pueblo. Mayoría: 11. ----
-    const D = DATOS.EPOCAS.solon.dialogo, MAYORIA = 11, VOTOS_CASA = 3, VOTOS_PUEBLO = 9;
+    // ---- PL8a · asamblea de 21 votos: 4 por casa (16) y 5 del pueblo. Mayoría: 11. ----
+    const D = DATOS.EPOCAS.solon.dialogo, MAYORIA = 11, VOTOS_CASA = 4, VOTOS_PUEBLO = 5;
     const jefeDe = c => D.jefes[c];
     const asuntoObj = E => DATOS.polis.atenas.asuntos.find(a => a.id === E.asunto);
     function asuntoDeSuceso(E) { const m = ep(E).asuntoDe, l = m[E.suceso.id]; return Array.isArray(l) ? l[ent(E, l.length)] : l; }

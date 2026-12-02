@@ -480,3 +480,119 @@
 .pt-ay-fin { margin: 4px 0 8px; font-size: 14px; font-weight: bold; color: var(--n); }
 .pt-ay-guia { display: block; width: 100%; min-height: 46px; margin-top: 6px; border: 2.5px solid var(--n); border-radius: 12px; background: var(--r); color: var(--c); font-size: 16px; }
 @media (orientation: landscape) and (max-height: 520px) { .pt-gu-bub { width: min(420px, calc(100% - 16px)); padding: 6px 10px 6px; } .pt-gu-txt p { font-size: 13px; margin-bottom: 2px; } .pt-gu-pie { margin-top: 4px; } .pt-gu-pie button { min-height: 36px; } .pt-ay-f { padding: 2px 0; } }
+
+/* ===== PL8b · Paseo por la ciudad: el mapa a pantalla, lugares y casas encima, hojas desde abajo ===== */
+.pt-pa { position: relative; flex: 1; min-height: 0; overflow: clip; background: #14100f; color: var(--c); }
+.pt-pa-mapa { position: absolute; inset: 0; overflow: clip; }
+.pt-pa-fondo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 40% 50%; user-select: none; -webkit-user-drag: none; pointer-events: none; }
+.pt-pa-velo { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(#1b121099 0, #1b121000 22%, #1b121000 58%, #1b1210e8 100%); }
+.pt-pa-barra { position: absolute; left: 0; right: 0; top: 0; z-index: 5; padding: 6px 8px 8px; padding-top: calc(6px + env(safe-area-inset-top)); background: linear-gradient(#1b1210f4 78%, #1b121000); }
+.pt-pa-f1 { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.pt-pa-f1 .pt-ep-tit { flex: 1; min-width: 0; font-size: 16px; }
+.pt-pa-medio { flex: none; display: inline-flex; align-items: center; gap: 4px; font-size: 14px; }
+.pt-pa-barra #pt-salir { min-width: 48px; min-height: 40px; font-size: 13px; }
+.pt-pa-barra #pt-ayuda { flex: none; display: flex; align-items: center; justify-content: center; min-width: 40px; min-height: 40px; padding: 0; border: 2px solid var(--o); border-radius: 50%; background: var(--n); color: var(--o); font-size: 20px; font-weight: bold; line-height: 1; }
+.pt-pa-f2 { display: flex; align-items: center; gap: 6px; margin-top: 5px; }
+.pt-pa-jarra { flex: 1 1 0; min-width: 0; display: flex; align-items: center; gap: 5px; }
+.pt-pa-jarra .j { position: relative; flex: none; width: 20px; height: 28px; border: 2px solid var(--c); border-radius: 7px 7px 10px 10px; overflow: clip; background: #0007; }
+.pt-pa-jarra .j i { position: absolute; left: 0; right: 0; bottom: 0; display: block; }
+.pt-pa-jarra small { display: block; font-size: 13px; line-height: 1.05; color: #e6d7b4; }
+.pt-pa-jarra b { font-size: 17px; line-height: 1.05; }
+.pt-pa-pasos { flex: none; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.pt-pa-pasos small { font-size: 13px; line-height: 1; color: #e6d7b4; }
+.pt-pa-pasos span { display: flex; gap: 4px; }
+.pt-pa-pasos i { display: block; width: 14px; height: 14px; border-radius: 50%; background: var(--o); border: 2px solid var(--c); }
+.pt-pa-pasos i.no { background: transparent; opacity: .45; }
+.pt-pa-pins { position: absolute; left: 0; right: 0; top: 104px; bottom: 178px; z-index: 3; pointer-events: none; }
+.pt-pa-pin { position: absolute; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 0; border: 0; background: none; color: var(--c); pointer-events: auto; }
+.pt-pa-pin .ro { position: relative; display: grid; place-items: center; width: 58px; height: 58px; border-radius: 50%; border: 3px solid var(--c); background: #1b1210d8; overflow: clip; box-shadow: 0 2px 8px #000a; }
+.pt-pa-pin .ro img { width: 64px; height: 38px; object-fit: cover; display: block; }
+.pt-pa-pin .et { padding: 2px 8px; border-radius: 8px; background: #1b1210e6; font-size: 14px; line-height: 1.2; white-space: nowrap; }
+.pt-pa-pin .n { position: absolute; top: -4px; right: -6px; min-width: 22px; height: 22px; padding: 0 4px; border-radius: 11px; background: var(--r); border: 2px solid var(--o); color: var(--c); font-style: normal; font-size: 13px; font-weight: bold; line-height: 18px; text-align: center; }
+.pt-pa-pin.vota .ro { border-color: var(--o); box-shadow: 0 0 0 4px #e3a54866, 0 0 18px #ffd56a; }
+.pt-pa-pin.casa .ro { border-color: #8c7b66; }
+.pt-pa-pin.casa.si .ro { border-color: #8fb04a; } .pt-pa-pin.casa.no .ro { border-color: #d6483a; } .pt-pa-pin.casa.duda .ro { border-color: #c9b99a; }
+.pt-pa-pin.hecha .ro { opacity: .8; }
+.pt-pa-pin .cara { position: absolute; top: -8px; right: -12px; z-index: 2; }
+.pt-pa-pin .vt { position: absolute; top: 28px; left: -2px; z-index: 2; width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--c); background: #5b4c3c; color: var(--c); font-style: normal; font-size: 13px; font-weight: bold; line-height: 18px; text-align: center; }
+.pt-pa-pin.si .vt { background: #6f8a35; } .pt-pa-pin.no .vt { background: #b3261e; }
+.pt-pa-pin:active .ro { transform: scale(.94); }
+/* el problema y el botón de abajo */
+.pt-pa-lado { display: contents; }
+.pt-pa-pie { position: absolute; left: 0; right: 0; bottom: 0; z-index: 4; display: flex; flex-direction: column; gap: 6px; padding: 8px 10px calc(8px + env(safe-area-inset-bottom)); background: linear-gradient(#1b121000, #1b1210ee 22%); }
+.pt-pa-prob { display: flex; align-items: center; gap: 10px; padding: 7px 10px; border: 2px solid var(--o); border-radius: 12px; background: #2a1a12f0; }
+.pt-pa-prob > svg { flex: none; border-radius: 50%; }
+.pt-pa-prob .t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.pt-pa-prob b { font-size: 17px; line-height: 1.15; }
+.pt-pa-prob .l { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; font-size: 14px; }
+.pt-pa-prob .l em { font-style: normal; color: #e6d7b4; } .pt-pa-prob .l em.av { color: #ffd27a; }
+.pt-pa-ir { display: block; width: 100%; min-height: 52px; border: 2px solid var(--o); border-radius: 12px; background: var(--r); color: var(--c); font-size: 19px; font-variant: small-caps; letter-spacing: 1px; }
+.pt-pa-pista { margin: 0; text-align: center; font-size: 13px; color: #e6d7b4; }
+/* hojas: de lugar (desde abajo), ficha de casa (a pantalla) y asamblea provisional */
+.pt-pa-hoja { position: absolute; inset: 0; z-index: 7; display: flex; align-items: flex-end; justify-content: center; background: #000a; }
+.pt-pa-hoja[hidden] { display: none; }
+.pt-pa-caja { width: 100%; max-height: 82%; overflow-y: auto; overscroll-behavior: contain; padding: 0 10px 12px; border-top: 3px solid var(--t); border-radius: 12px 12px 0 0; background: #241712; color: var(--c); animation: pt-sube .25s ease-out; }
+.pt-pa-hoja.casa, .pt-pa-hoja.asamblea { background: #1b1210; align-items: stretch; }
+.pt-pa-hoja.casa .pt-pa-caja, .pt-pa-hoja.asamblea .pt-pa-caja { max-height: none; height: 100%; border: 0; border-radius: 0; }
+.pt-pa-hoja.casa .pt-pa-caja { background: linear-gradient(#1b121000 0, #1b1210 190px), url(../assets/politeia/escena-casa.webp) center top / 100% 190px no-repeat, #1b1210; padding-top: 70px; }
+.pt-pa-cab { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 8px; margin: 0 -10px 8px; padding: 6px 10px 15px; background: var(--greca) repeat-x left bottom / 16px 10px, var(--n); }
+.pt-pa-cab img { flex: none; width: 52px; height: 31px; border-radius: 6px; object-fit: cover; }
+.pt-pa-cab b { font-size: 19px; } .pt-pa-cab span { flex: 1; min-width: 0; font-size: 13px; color: #e6d7b4; }
+.pt-pa-acc { padding: 8px 0 10px; border-bottom: 1px solid #f4e7c82a; }
+.pt-pa-acc .arr { display: flex; align-items: center; gap: 10px; margin-bottom: 7px; }
+.pt-pa-acc .arr > svg { flex: none; }
+.pt-pa-acc .tx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.pt-pa-acc .tx b { font-size: 17px; line-height: 1.15; } .pt-pa-acc .tx small { font-size: 13px; color: #e6d7b4; }
+.pt-pa-acc .da { display: flex; flex-wrap: wrap; gap: 2px 8px; }
+.pt-pa-acc .pt-ep-da { color: var(--c); font-size: 13px; } .pt-pa-acc .pt-ep-da b { font-size: 13px; }
+.pt-pa-bt { display: block; width: 100%; min-height: 52px; padding: 6px 10px; border: 2px solid var(--o); border-radius: 12px; background: var(--r); color: var(--c); font-size: 17px; line-height: 1.2; }
+.pt-pa-bt.sec { background: #2a1a12; border-color: #8c7b66; }
+.pt-pa-bt small { display: block; font-size: 13px; opacity: .88; }
+.pt-pa-bt:disabled { opacity: .5; }
+.pt-pa-vacio { margin: 16px 0; text-align: center; font-size: 15px; }
+.pt-pa-bloque { display: flex; align-items: center; gap: 10px; margin-top: 8px; padding: 9px 11px; border-radius: 12px; background: #2f1d14; font-size: 16px; line-height: 1.25; }
+.pt-pa-bloque .k { display: block; font-size: 13px; font-variant: small-caps; letter-spacing: .5px; color: #d2bf96; }
+.pt-pa-bloque .ic { flex: none; display: inline-flex; }
+.pt-pa-bloque > div { flex: 1; min-width: 0; }
+.pt-pa-bloque.jefe { background: #3a2418; border-left: 4px solid var(--o); font-size: 17px; }
+.pt-pa-dos { display: grid; grid-template-columns: 100%; }
+.pt-pa-trato { display: inline-flex; gap: 3px; vertical-align: middle; margin-left: 4px; }
+.pt-pa-trato i { display: block; width: 14px; height: 9px; border-radius: 3px; background: #f4e7c833; } .pt-pa-trato i.m { background: #b3261e; } .pt-pa-trato i.b { background: #6f8a35; }
+.pt-pa-voto { flex: none; min-width: 58px; padding: 4px 8px; border-radius: 8px; background: #5b4c3c; color: var(--c); text-align: center; font-size: 15px; font-weight: bold; }
+.pt-pa-voto.si { background: #6f8a35; } .pt-pa-voto.no { background: #b3261e; }
+.pt-pa-resp { display: grid; gap: 8px; margin-top: 12px; }
+.pt-pa-casa-cab { display: flex; align-items: flex-end; gap: 12px; margin-top: 4px; }
+.pt-pa-casa-cab .emb { flex: none; display: inline-flex; filter: drop-shadow(0 2px 6px #000); }
+.pt-pa-casa-cab > div { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.pt-pa-casa-cab h2 { margin: 0; font-size: 23px; line-height: 1.1; } .pt-pa-casa-cab span { font-size: 14px; color: #e6d7b4; }
+.pt-pa-casa-cab .pt-ep-x { align-self: flex-start; position: absolute; top: 8px; right: 10px; z-index: 3; background: #1b1210ee; }
+.pt-pa-cuenta { display: flex; align-items: baseline; justify-content: center; flex-wrap: wrap; gap: 4px 16px; margin: 8px 0 2px; font-size: 16px; }
+.pt-pa-cuenta b { font-size: 21px; } .pt-pa-cuenta .si b { color: #b6d36a; } .pt-pa-cuenta .no b { color: #ff8a70; } .pt-pa-cuenta small { flex: 1 0 100%; text-align: center; font-size: 13px; color: #e6d7b4; }
+.pt-pa-fila { display: flex; align-items: center; gap: 10px; padding: 7px 0; border-bottom: 1px solid #f4e7c82a; }
+.pt-pa-fila .nm { flex: 1; min-width: 0; font-size: 15px; line-height: 1.2; } .pt-pa-fila .nm small { display: block; font-size: 13px; color: #e6d7b4; }
+.pt-pa-mini { flex: none; min-height: 46px; padding: 0 10px; border: 2px solid var(--o); border-radius: 10px; background: #2a1a12; color: var(--c); font-size: 14px; line-height: 1.1; } .pt-pa-mini small { display: block; font-size: 13px; }
+.pt-pa-hoja .pt-pa-ir { margin-top: 12px; }
+.pt-pa .pt-ep-cinta { top: 118px; padding: 7px 12px; font-size: 15px; } .pt-pa .pt-ep-cinta b { display: block; font-weight: bold; } .pt-pa .pt-ep-cinta span { display: block; margin-top: 2px; font-size: 14px; color: #ffd27a; }
+.pt-pa .pt-ep-hoja { z-index: 9; } .pt-pa .pt-ep-hoja-caja { max-height: 92%; }
+/* tumbado: el mapa a la izquierda; a la derecha, el problema y las hojas */
+@media (orientation: landscape) and (max-height: 520px) {
+  .pt-pa { display: grid; grid-template-columns: 52% minmax(0, 1fr); }
+  .pt-pa-mapa { position: relative; inset: auto; grid-area: 1 / 1; }
+  .pt-pa-lado { display: flex; position: relative; grid-area: 1 / 2; flex-direction: column; justify-content: center; background: #1b1210 var(--greca) repeat-y left top / 10px 16px; padding-left: 10px; }
+  .pt-pa-pie { position: static; background: none; padding: 8px 12px; gap: 10px; }
+  .pt-pa-hoja { position: absolute; inset: 0; z-index: 7; background: #1b1210; align-items: stretch; }
+  .pt-pa-caja { max-height: none; height: 100%; border: 0; border-radius: 0; padding: 0 10px 10px 14px; animation: none; }
+  .pt-pa-hoja.casa .pt-pa-caja { padding-top: 40px; background-size: 100% 110px; }
+  .pt-pa-barra { padding: 4px 8px 6px; } .pt-pa-f2 { margin-top: 2px; }
+  .pt-pa-jarra .j { width: 18px; height: 24px; } .pt-pa-jarra b { font-size: 16px; }
+  .pt-pa-pins { top: 96px; bottom: 26px; }
+  .pt-pa-dos { grid-template-columns: 1fr 1fr; gap: 0 8px; } .pt-pa-bloque .ic svg { width: 28px; height: 28px; } .pt-pa-resp { margin-top: 8px; gap: 6px; }
+  .pt-pa-pin .ro { width: 44px; height: 44px; } .pt-pa-pin .ro svg.pt-casa { width: 40px; height: 40px; } .pt-pa-pin .ro img { width: 52px; height: 31px; }
+  .pt-pa-pin .vt { top: 20px; } .pt-pa-pin .et { font-size: 13px; padding: 1px 6px; }
+  .pt-pa-ir { min-height: 46px; font-size: 18px; }
+  .pt-pa .pt-ep-cinta { top: 84px; left: 8px; right: 50%; font-size: 14px; }
+  .pt-pa-casa-cab .emb svg { width: 56px; height: 56px; } .pt-pa-casa-cab h2 { font-size: 20px; }
+  .pt-pa-bloque { margin-top: 5px; padding: 6px 10px; font-size: 15px; } .pt-pa-bloque.jefe { font-size: 16px; }
+  .pt-pa-bt { min-height: 46px; font-size: 16px; padding: 4px 10px; }
+  .pt-pa-casa-cab .pt-ep-x { top: 4px; }
+}

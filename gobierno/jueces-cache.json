@@ -757,18 +757,23 @@
   "fecha": "2026-12-02T19:34:26.522Z"
  },
  "area:test/politeia.test.mjs": {
-  "huella": "0d0d4f74b2113c9f",
+  "huella": "b37b4be3b9ebd8f9",
   "ok": true,
-  "fecha": "2026-11-30T15:01:14.305Z"
+  "fecha": "2026-12-02T19:46:13.194Z"
  },
  "area:test/politeia-ui.test.mjs": {
-  "huella": "8acb82942358e6e2",
+  "huella": "370562d84a73cb11",
   "ok": true,
-  "fecha": "2026-12-01T01:13:13.822Z"
+  "fecha": "2026-12-02T19:47:36.518Z"
  },
  "politeia-ui": {
   "huella": "158ea4bade35e9ff",
   "ok": true,
   "fecha": "2026-12-02T19:35:58.486Z"
+ },
+ "area:test/politeia-epoca.test.mjs": {
+  "huella": "6985a8cdfda9ab78",
+  "ok": true,
+  "fecha": "2026-12-02T19:46:13.490Z"
  }
 }
