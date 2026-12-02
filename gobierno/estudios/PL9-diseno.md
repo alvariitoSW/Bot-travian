@@ -1,287 +1,456 @@
-# PL9 · Politeia nueva: «El gobernador del momento» · documento de diseño · 02/12/2026
+# PL9 · Politeia nueva · documento de diseño · versión 2 · 02/12/2026
 
-Sesión PL9 (diseño; no construye el juego). Sirve a `OBJETIVOS.md`, órgano **Cerebro** («se pueden lograr los caminos del
-comercio y la política; descuidar a una clase social tiene consecuencias que se ven»). Es trabajo para **después de la 1.0**
-salvo que el usuario lo meta sacando otra tarea.
+**Manda** `gobierno/estudios/POLITEIA-objetivo-final.md` (aprobado por el usuario: «1A»; el mar con su propio
+departamento: «2A»). Este documento lo desarrolla. Está ordenado igual que el objetivo: proyecto, gameplay,
+jugabilidad, diseño gráfico y el mar. La versión 1 (PL9, misma fecha) queda sustituida. Lo que sirve de ella se queda.
 
-Escrito a dos voces, como pidió el usuario («diseña como un profesional, aparte de un historiador que es creador de
-videojuegos»):
-- **DIS** · el diseñador de videojuegos: bucle, ritmo, interfaz de móvil, qué hace el jugador cada minuto.
-- **HIS** · el historiador (skill `historia`): Grecia arcaica y clásica, personas reales, instituciones, vida diaria y mar.
-Cuando no están de acuerdo, se dice y se deja la decisión al usuario (§11).
+Lo escriben dos papeles, como pidió el usuario («como un profesional, aparte de un historiador»):
+- **DIS** · diseñador de videojuegos: qué hace el jugador cada minuto, ritmo, controles y cómo se lee la pantalla.
+- **HIS** · historiador (skill `historia`): personas, fechas e instituciones reales, cada dato con su fuente y su dictamen.
 
-Fuentes de la visión: bitácora del 02/12, ~20:40, ~20:45, ~21:08, ~21:11 y ~21:20. Base: «Paseo por la ciudad» (PL8, rama
-`pl8-politeia-paseo`) y su examen PL8d (nota 7,7). Paisaje: FF1 (Fjord Flight, MIT) y RD7 (Tíber en barca). Maquetas: §12.
+Cuando discrepan, se dice (§9) y decide el usuario. Etiquetas: `histórico` (con fuente), `probable` (reconstrucción
+razonada) y `licencia de juego` (cambiado para poder jugar, con el motivo).
+
+Sirve a `OBJETIVOS.md`, órgano **Cerebro** («se pueden lograr los caminos del comercio y la política; descuidar a una
+clase social tiene consecuencias que se ven»). Es trabajo para **después de la 1.0**, salvo que el usuario lo meta
+sacando otra tarea.
 
 ---
 
-## 0. La visión en una frase
-**Eres el que gobierna tu polis en este momento de su historia: una persona real, de una casa real, con su biografía.
-Andas por tu ciudad en la montaña, hablas con la gente, sales al monte a caballo y al mar en barco; las estaciones pasan,
-envejeces, y cuando caes, otro toma tu sitio. Al final, la historia compara tu vida con la del personaje de verdad.**
+## 0. PL9 (versión 1) frente al objetivo, punto por punto
+| Punto del objetivo | PL9 v1 | Qué hace la v2 |
+|---|---|---|
+| Vivir la época desde dentro, andando | ✔ ciudad andable, sin botones de acción | Se queda (§3) |
+| Tierra y mar, dos mitades del mundo | ◐ el mar era un minijuego de 2–4 días | **El mar es medio juego** con su departamento (§5) |
+| Partidas de 30 a 60 minutos por época | ✘ decía 1 hora por vida y 3–4 horas por época | **Una época = 40–50 min**: se juegan 12 estaciones clave con saltos de años entre ellas (§2.2) |
+| Decidir *dónde* ocurren las cosas | ◐ lugares sí, pero sin decir qué se decide en cada uno | Tabla de lugares y decisiones (§2.3) |
+| Crisis: hambre, deudas, guerra, revuelta, peste | ◐ sueltas, sin reglas | Cada una con su señal en el mundo, su lugar y su salida (§2.4) |
+| **La guerra civil se lucha y se puede ganar** | ✘ la guerra civil solo te tumbaba | **Stasis por barrios**: política, dinero o tropas (§2.5) |
+| Envejecer, enfermar, morir; te sucede otro | ✔ | Se queda y se aclara cuándo es derrota y cuándo sucesión (§2.6) |
+| **11 formas de perder** | ✘ solo 3 causas de caída y «no se pierde la partida» (lo contradice) | Las 11, cada una con aviso, salida y ejemplo de la época (§2.7) |
+| **10 finales con crónica** | ✘ solo «lo que hizo él / lo que hiciste tú» | Los 10, cada uno con su condición, su crónica y su nota de legado (§2.8) |
+| Varios jugadores, solo pensado | ✘ no estaba | §2.9 |
+| Controles: tocar, mantener, arrastrar, mapa; barco con timón; ordenador | ◐ móvil sí; barco tocando islas; sin ordenador | Tabla completa (§3.1) |
+| Se aprende jugando, sin manual | ◐ | La primera estación enseña los cuatro gestos (§3.3) |
+| **Nítido y con detalle** | ✘ maquetas con casas de juguete y figuras de cajas | Maquetas rehechas con el arte de 0 A.D. (§8) |
+| **La información en el mundo, no en cifras** | ✘ arriba: tres jarras con números y plata | Tabla «qué pasa → qué se ve» (§4.2). Arriba solo estación, año, nombre y edad |
+| Misma paleta en ciudad, monte y mar | ◐ | §4.1 |
+| Egeo con islas reales, estaciones, viento, víveres, tripulación, piratas, tormentas, colonias, trirremes | ◐ víveres, peces y una isla | Todo (§5) |
+| Historia correcta | ◐ las láminas de PL6 pintan un Partenón en 594 a.C. | Las láminas no se usan hasta repintarlas; cada edificio lleva su año (§4.3) |
 
-> **DIS**: el gancho no es «gestionar»: es **ser alguien**. El jugador no pulsa «pasar turno»; vive una jornada por
-> estación y la estación se acaba cuando vuelve a casa a dormir. El sistema de política de PL8 (casas, jefes, promesas,
-> asamblea, jarras) se queda entero; lo que cambia es **cómo llegas a él**: andando, no por menús.
+---
+
+## 1. Proyecto
+**Vives una época real de una ciudad griega, desde dentro, en la piel de quien la gobierna.** No pulsas botones para
+pasar turno: estás allí. Andas por tu ciudad, hablas con la gente, subes al santuario, bajas al puerto y sales al mar.
+Pasan las estaciones, envejeces y te sucede otro. Al final, la época se cierra con **una página de crónica**, como la
+escribiría un historiador antiguo, que compara lo que hiciste con lo que pasó de verdad.
+
+- **Primera época propuesta: Atenas, del 594 al 479 a.C.**, de Solón a Salamina y Platea. Es la mejor conocida, la de
+  PL8, y lleva sola la historia del mar: empieza con mercantes y acaba con 200 trirremes (Heródoto 7.144).
+- **Dos mitades del mundo**: la **tierra** (la ciudad en su colina y la comarca) y el **mar** (el golfo Sarónico y el
+  Egeo, con islas y puertos reales).
+- **Se aprende jugando**: cada persona, ley y suceso es real o lleva su etiqueta. La crónica final cuenta la historia de
+  verdad junto a la tuya.
+- **Se entra** desde la portada de AQVILA, en «Vive la historia». Queda **aparte** de la campaña romana (280–146 a.C.)
+  porque es anterior: no se cruzan las reglas.
+
+> **DIS**: el gancho es **ser alguien en un sitio**, no gestionar cifras. Todo lo que el jugador sabe lo sabe mirando:
+> el humo de las casas, el ágora llena o vacía, los barcos del puerto.
 >
-> **HIS**: y el personaje no es inventado. Cada polis empieza con quien la gobernó de verdad, en su año. Lo que el
-> jugador aprende es el contraste: «Solón se marchó diez años de viaje; tú te quedaste y te hicieron tirano».
+> **HIS**: 594–479 es el siglo en que Atenas pasa de la deuda y la tiranía a la democracia y al mar. Hay fuentes para
+> casi cada año: Heródoto, Aristóteles (*Constitución de los atenienses*), Plutarco (*Solón*, *Temístocles*,
+> *Arístides*) y Tucídides.
 
 ---
 
-## 1. Qué haces en los primeros 5 minutos
+## 2. Gameplay (qué haces y cómo responde el mundo)
+
+### 2.1 Los primeros 5 minutos (la primera estación)
 | Minuto | Qué ves | Qué haces |
 |---|---|---|
-| 0:00 | Portada: un mar al amanecer y seis polis sobre una carta | Tocas una polis (Atenas, 594 a.C.) |
-| 0:20 | **Intro del personaje**: lámina de Solón, su casa, su año. Tres frases de biografía. «Lo que hizo él» y una línea: «Tú puedes hacerlo igual, mejor o peor» | Deslizas para seguir (sin botón «Empezar») |
-| 1:00 | La ciudad pequeña en su colina, a vista de cámara de cine (bajando del cielo, como FF1). Tu figura en la puerta de tu casa | Tocas el suelo: andas hacia allí |
-| 1:30 | Primera persona en la calle: Megacles, jefe del Caballo, junto al ágora. Bocadillo con lo que quiere | Te acercas: el bocadillo se abre con 2–3 respuestas escritas como frases tuyas |
-| 2:30 | El sol se ha movido. Arriba: «Primavera · año 1 · Solón, 44 años» y las tres jarras de PL8 | Andas al puerto. Un mercader de Egina pide un tratado |
-| 3:30 | Tocas el medallón del **mapa**: la ciudad se ve desde arriba, con los lugares rotulados | Tocas «Santuario»: apareces allí (salto) |
-| 4:30 | Atardece. Tu casa brilla | Vuelves a casa: **la estación se cierra**. Resumen de una pantalla: qué cambió y por qué |
-| 5:00 | Verano. La ciudad tiene una casa más en la ladera (crece) | Sigues |
+| 0:00 | Portada: el golfo Sarónico al amanecer. Atenas en su colina, Egina y Salamina en el mar | Tocas «Atenas, 594 a.C.» |
+| 0:20 | Solón en el umbral de su casa, de cerca. Tres frases: «Los pobres deben tanto que los venden como esclavos. Los ricos temen perderlo todo. Ambos te han elegido árbitro» | Deslizas para seguir |
+| 0:50 | La ciudad de mañana. Humo en las casas. En el ágora, gente. Megacles, de los del Caballo, con un aro dorado a sus pies | **Tocas el suelo**: Solón anda hasta allí. Un rótulo pequeño enseña el gesto una vez |
+| 1:30 | Megacles, de cerca, con su bocadillo: «Hace tiempo que nadie nos invita a cenar, Solón.» | **Mantienes el dedo** sobre él y eliges una de tres frases |
+| 2:30 | Junto a la fuente, un campesino con una piedra de deuda en su campo (los *horoi*) | Hablas: te cuenta su deuda. Es la crisis de esta estación |
+| 3:15 | Tocas el botón del **mapa**: la ciudad desde arriba, con los lugares rotulados y un aro donde alguien te espera | Tocas «Colina del consejo»: apareces allí |
+| 4:00 | La asamblea en la Pnix, en piedra y gente | Propones **la ley de esta estación**: «se cancelan las deudas» (la *seisáchtheia*) u otra de dos |
+| 4:45 | Atardece. Vuelves a casa | **Se cierra la estación**. Una página: qué cambió, contado como un cronista y con imágenes (campos, gente, barcos), sin cifras |
 
-> **DIS**: cinco minutos = **una estación**. Cuatro estaciones = un año. Un gobierno dura de 3 a 15 años según cómo lo
-> hagas; una partida corta (una vida) dura ≈ 1 hora; una «época» (tres o cuatro gobernadores) ≈ 3–4 horas en ratos.
-
----
-
-## 2. El bucle
-**Bucle corto (una estación, 3–5 min)**: salir de casa → andar o saltar a 2–4 sitios → hablar, prometer, ver → volver
-a casa → resumen.
-**Bucle medio (un año)**: primavera (siembra, asamblea), verano (mar abierto, guerras), otoño (cosecha, cuentas, fiestas),
-invierno (mar cerrado, intrigas en casa, frío). Cada estación **cambia qué se puede hacer**: no hay viajes por mar en
-invierno; la cosecha se recoge en otoño; las guerras son de verano.
-**Bucle largo (una vida)**: envejeces un año cada cuatro estaciones. A ciertas edades salta un suceso (enfermedad,
-heredero, rival que crece). Caes por vejez, por asesinato, por destierro o por guerra civil. **Te sucede otro**: el
-siguiente gobernador histórico si la historia sigue su curso, o el que tus actos hayan hecho subir (tu hijo, un rival,
-un tirano).
-**Bucle de época**: la polis crece de núcleo pequeño a ciudad; al final, la **crónica** compara tu época con la real.
-
-> **DIS** · el tiempo: **no hay reloj que corra solo**. El sol avanza **cuando haces algo** (andar un trecho, hablar,
-> mirar un sitio): unas 3–4 cosas por estación. Así nadie pierde la estación por dejar el móvil en la mesa, y el ritmo lo
-> marca el jugador. Es el «tiempo por acciones» de los juegos de gestión con día, no el turno vacío.
+> **DIS**: en cinco minutos el jugador ha usado los cuatro gestos, ha conocido a dos personas y ha tomado una decisión
+> que cambia el mundo. No ha leído un manual.
 >
-> **HIS** · el año griego no empieza en enero: el ático empezaba en verano (Hecatombeón). Para el jugador, **cuatro
-> estaciones** se entienden mejor; se marca como licencia de juego. Lo que sí es real y se respeta: el mar cerrado en
-> invierno (Hesíodo, *Trabajos y días* 618–694, aconseja navegar solo a finales del verano), la cosecha del grano a
-> comienzos del verano y la del olivo a finales de otoño, y la guerra de verano.
+> **HIS**: la cancelación de las deudas y los *horoi* son históricos (Aristóteles, *Const. Aten.* 6 y 12.4; Plutarco,
+> *Solón* 15). Megacles, de los Alcmeónidas, aparece en Heródoto 1.59–61 (hacia el 560); ponerlo ya en 594 como jefe de
+> casa es `probable` (Heródoto 6.125–131: su padre Alcmeón ya era rico y poderoso).
 
----
+### 2.2 El bucle y el tiempo
+- **Bucle corto, una estación (3–5 min)**: sales de casa, vas a 2–4 sitios, hablas, decides, vuelves a casa y lees la página.
+- **El sol avanza cuando haces algo** (andar un trecho, hablar o decidir), no con un reloj. Cada estación tiene 4 o 5
+  «ratos». Nadie pierde la estación por dejar el móvil en la mesa.
+- **Las estaciones mandan**: primavera, asamblea y siembra; verano, mar abierto y guerra; otoño, cosecha, cuentas y
+  fiestas; invierno, mar cerrado e intrigas en casa.
+- **Una época son unas 12 estaciones jugadas (40–50 min)**. Entre ellas el tiempo **salta** 1 a 15 años. El salto se ve:
+  una imagen de la ciudad crecida y una línea de crónica («Pasan seis años. Solón se va de viaje y vuelven las peleas»).
+  Las estaciones jugadas son los momentos en que la historia de verdad se decidió.
+- La partida **se guarda sola** al cerrar cada estación y al salir.
 
-## 3. Cómo te mueves (sin botones de acción)
-Dos formas, como pidió el usuario:
-1. **Andando**: tocas el suelo y tu figura va hasta allí por las calles. Arrastras con un dedo para girar la cámara;
-   pellizcas para acercar. Al llegar junto a una persona o un lugar, **se abre su bocadillo** (nada de botones «Hablar»).
-2. **El mapa (salto)**: un medallón redondo arriba a la derecha (el único botón fijo). Abre la ciudad vista desde arriba
-   con los lugares rotulados y quién te espera en cada uno; tocas uno y **apareces allí** (cuesta lo mismo que andar:
-   el sol avanza un poco).
-
-**Hablar** no es un menú de verbos: el bocadillo de la persona dice lo que quiere, y debajo salen **2–3 frases tuyas**
-(«Te daré la cena que pides», «Hoy no, Megacles», «¿Y qué me das tú?»). Tocar una frase es decirla. Cada frase lleva su
-coste o su efecto pequeño debajo, en palabras.
-
-**Salir de la ciudad**: la puerta de la muralla. Andando hasta ella, se ofrece el caballo («Salir al monte a caballo»):
-la cámara se abre a la comarca (granjas del Carnero, el santuario de la frontera, el lindero con Mégara). El puerto ofrece
-el barco (§6).
-
-> **DIS** · por qué «tocar para andar» y no una palanca virtual: el móvil va **de pie** y con una mano. La palanca tapa
-> media pantalla y cansa. Tocar el destino es lo de los juegos de ciudad de móvil y deja libre la vista. La palanca
-> queda solo para el caballo y el barco, donde moverse es el juego.
->
-> **DIS** · lo que **no** se quita: el resumen de la estación y la asamblea siguen siendo pantallas (son momentos, no
-> sitios). «Sin botones» quiere decir **sin botones de acción en la ciudad**, no sin ninguna pantalla.
-
-**Pantalla de pie (390×844)**: arriba una línea (estación · año · nombre y edad · tres jarras · plata). Abajo, el
-bocadillo cuando hay conversación. Nada más. **Tumbado (844×390)**: la ciudad a lo ancho, el bocadillo a la derecha.
-
----
-
-## 4. Cómo se gana y cómo se pierde
-- **No hay «perder la partida» al caer**. Pierdes **tu vida**, no la polis. El siguiente gobernador hereda la ciudad tal
-  como la dejaste (con sus deudas, enemigos y obras). Es la regla de PL8 «destierro y vuelta» ampliada a generaciones
-  (POLITEIA.md §5, ◐ «si caes, sigue tu heredero»).
-- **Se pierde la época** si la polis se rompe: guerra civil dos veces seguidas, ciudad tomada por un vecino, o el pueblo
-  pasa hambre tres estaciones. Pantalla de final con la causa en una línea (como PL8, que el examen puntuó 9,0).
-- **Se gana la época** si llegas al año final (Atenas: de 594 a 508) con la polis entera. La nota no es «ganar o perder»
-  sino **la crónica**: para cada gobernador, **«Lo que hizo él / Lo que hiciste tú»** y un sello: *igual*, *mejor*, *peor*.
-- **Caminos** (enlazan con la 1.0): **comercio** (rutas abiertas por mar, §6), **política** (leyes, concordia entre casas)
-  y, en el juego grande, **armas** (lo manda a la batalla).
-
-> **HIS**: el sello no juzga si fue «bueno», sino qué pasó con la polis: Solón dejó leyes y se fue; Pisístrato trajo
-> calma y obras pero fue tirano. El texto final lo dice con fuente.
->
-> **DIS**: y una regla de ritmo que pide el examen de PL8: **la partida mala no puede acabar en dos toques**. Con
-> estaciones, una mala racha tarda al menos un año en romper la polis y se avisa antes (las jarras tiemblan).
-
----
-
-## 5. La ciudad que crece en la montaña
-Empiezas en **un núcleo pequeño**: la roca con el santuario arriba, unas veinte casas, el ágora de tierra, un camino al
-puerto o a la playa. Cada estación, según tus obras y la bonanza, se añaden casas en la ladera; las obras públicas
-(fuente, pórtico, templo, murallas) aparecen **cuando el jugador las paga y en su época**.
-Los edificios salen **del city builder actual** (modelos de 0 A.D., griegos de la facción helena, CC BY-SA 3.0) colocados
-en una montaña hecha con fórmulas (como FF1: sin modelos de terreno). Luz de hora dorada, bruma del color del cielo.
-
-Lugares (los seis de POLITEIA.md §4, colocados en la ladera, de abajo arriba): **puerto · ágora · tu casa · tribunal ·
-consejo · santuario**, más los **jardines** (huertos y olivos junto a la fuente) y **la puerta** (al monte).
-
-> **HIS** · cuidado con lo que se pinta por año. En 594 en Atenas **no hay Partenón** (447–432), ni moneda ateniense
-> acuñada (≈ 550–520, las «Wappenmünzen»), ni ágora de piedra con pórticos (la Estoa Real es de ≈ 550–500; la
-> Poikile, ≈ 460). Arriba hay un templo arcaico de Atenea de madera y piedra, abajo un espacio abierto de tierra. La
-> fuente de las Nueve Bocas (Eneacruno) es de Pisístrato. **La ciudad crece con la historia**: el jugador ve aparecer lo
-> que construye él o su sucesor. Pausanias 1.14; Tucídides 2.15; Camp, *The Athenian Agora* (1986).
->
-> **DIS** · por eso «crece» funciona tan bien: es la recompensa que se ve. Cada estación, algo nuevo en la ladera.
-
----
-
-## 6. El viaje por mar (minijuego)
-Para **abrir una ruta** de comercio o hacer **diplomacia** con otra polis, sales del puerto en barco. Pantalla propia,
-con el paisaje de FF1: cielo, bruma y agua de una sola función de color, islas en el horizonte, cámara de cine.
-- **Días en el mar**: cada día dura ≈ 30–40 s de juego. De noche no se navega: se **varan en una playa** o en una isla.
-- **Víveres**: agua y pan (bajan cada día). **Pescar** (tocar el banco de peces que salta) repone comida o llena la bodega
-  para **vender pescado** en salazón.
-- **Rumbo**: tocas la isla a la que quieres ir; el barco gira hacia ella. Arrastrar el dedo a izquierda o derecha corrige
-  (timón). El viento sopla de un lado: ir contra él es lento.
-- **Sucesos**: calma chicha, temporal, piratas tirrenos o samios, un barco amigo, una isla con agua.
-- **Al llegar**: una escena corta en el puerto de la isla con su gobernante real (Polícrates en Samos, Periandro en
-  Corinto, Pítaco en Mitilene): un tratado, un regalo, una ruta. Lo que traes cambia la bonanza de tu polis.
-
-> **HIS** · cómo se navegaba de verdad: **cabotaje**, de cabo en cabo y de isla en isla, con la costa a la vista; de día;
-> se dormía en tierra. El mercante arcaico era un barco ancho de vela cuadrada y pocos remos; la pentecóntera (50 remos)
-> era de guerra y de los foceos (Heródoto 1.163). La carga típica de Atenas: **aceite** en ánforas (las «SOS», siglos
-> VII–VI); de fuera venía **grano** (Mar Negro, Egipto). El pescado salado (tarichos) se comerciaba mucho. Solón viajó
-> diez años tras sus leyes, a Egipto y a Chipre (Heródoto 1.29–30; Plutarco, *Solón* 25–26): el viaje es historia, no invento.
-> Mar cerrado de noviembre a marzo: licencia de juego cerrarlo «en invierno», Hesíodo dice incluso menos.
->
-> **DIS** · el viaje es un **premio y un riesgo**, no una obligación: dura 2–4 días (1,5–3 min), se hace una o dos veces
-> por año (verano) y deja la ciudad sin ti esa estación (las casas intrigan en tu ausencia). Esa es la tensión.
-
----
-
-## 7. Personajes reales por polis (intro y sucesión)
-Seis polis con un gobernante real al empezar y una cadena de sucesores reales. El jugador puede seguir la cadena o
-romperla. Etiquetas del Ministerio de Historia: `histórico` (con fuente), `probable` (reconstrucción razonada),
-`licencia de juego` (cambiado para jugar).
-
-| Polis | Año de inicio | Empiezas siendo | Casa | Quién le sigue en la historia | Fuente | Dictamen |
-|---|---|---|---|---|---|---|
-| **Atenas** | 594 | **Solón**, arconte y árbitro, 44 años aprox. | Medóntidas (linaje de Codro) | Anarquía 590 y 586; **Damasias** (582–580, no quiso dejar el cargo); **Pisístrato** (561, tres veces); **Hipias** (527–510); **Clístenes** (508) | Aristóteles, *Const. Aten.* 5–14, 20; Plutarco, *Solón*; Heródoto 1.29–30, 1.59–64, 5.66 | histórico; la edad de Solón, probable (nació ≈ 638–630) |
-| **Corinto** | 627 | **Periandro**, tirano, hijo de Cípselo | Cipsélidas (antes, Baquíadas) | Psamético (Cípselo II), muerto a los 3 años (≈ 584); después, oligarquía | Heródoto 3.48–53, 5.92; Aristóteles, *Pol.* 1315b; Nicolás de Damasco F 57–60 | histórico; las fechas exactas, probable (baja cronología ≈ 600) |
-| **Mégara** | 640 | **Teágenes**, tirano | (desconocida: se le da la casa del pueblo) | Caída de Teágenes; «democracia desbocada» y vuelta de los ricos (Teognis) | Aristóteles, *Pol.* 1305a; Tucídides 1.126; Pausanias 1.40.1 (su fuente) | histórico el personaje; su casa, licencia de juego |
-| **Mitilene** (Lesbos) | 590 | **Pítaco**, «esimneta» elegido por el pueblo durante diez años | (padre tracio, Hirras) | Deja el cargo a los diez años; vuelven los nobles (Alceo, su enemigo) | Aristóteles, *Pol.* 1285a; Diógenes Laercio 1.74–81; Alceo, frag. | histórico; diálogos con Alceo, licencia de juego |
-| **Mileto** | 600 | **Trasíbulo**, tirano | (desconocida) | Luchas civiles entre «Plutis» y «Quiromaca» (los ricos y los de las manos) | Heródoto 1.20–22, 5.92ζ; Plutarco, *Cuest. griegas* 32 | histórico; la casa, licencia de juego |
-| **Samos** | 538 | **Polícrates**, tirano y señor del mar | Hijo de Éaces | Meandrio (522); Silosonte, puesto por Persia | Heródoto 3.39–60, 3.120–149 | histórico |
-
-> **HIS**: Atenas es la que mejor se conoce y la que ya usa PL8 (Solón, 594, las cuatro casas). Es la primera.
-> Mitilene y Samos son **islas**: perfectas para el viaje por mar como destino. Corinto y Mégara son vecinas de
-> Atenas (Salamina). Todas están en el mundo griego antiguo de los que habla `OBJETIVOS.md` («un mundo antiguo, griego y
-> romano»); van **antes** del 280 a.C. de la campaña romana, como el Politeia de PL8.
->
-> **DIS**: la intro de cada polis es **una lámina pintada fija y nítida** (las `assets/politeia/escena-*.webp` de PL6, CC BY-SA;
-> o un óleo del estudio RD6c, «solo lo quieto»). Si se le da vida, solo capas pequeñas encima (luz de farol, humo) que no la
-> emborronen: el usuario rechazó la «lámina viva» de CT1 por borrosa (vigía 7, 02/12). Tres frases de
-> biografía, «lo que hizo él» en una línea y la frase del usuario: «Tú puedes hacerlo igual, mejor o peor». Se desliza.
-> Las casas de PL8 (Caballo, Delfín, Carnero, Gallo, Lechuza) se quedan para Atenas: son el reparto de la política.
-> Megacles sigue siendo `probable` (Alcmeónida, Heródoto 6.125).
-
-**Cómo cae y cómo le sucede otro**
-| Causa | Cuándo | Quién sucede |
-|---|---|---|
-| Vejez | De 60 años en adelante, cada año más probable | Tu heredero (si lo preparaste) o el siguiente histórico |
-| Destierro | Si la concordia cae y una casa enemiga tiene la mayoría | El jefe de esa casa |
-| Asesinato | Si tienes tres casas enemigas y no hay guardia | Quien lo mandó, o la anarquía |
-| Guerra civil | Concordia a 0 dos estaciones | Un tirano (si alguno tiene hombres) o la anarquía un año |
-| Marcharte | Puedes irte tú (como Solón) cuando las leyes estén hechas | El siguiente histórico; la crónica lo premia |
-
-> **HIS**: «anarquía» es literal en Atenas: años sin arconte (590/589 y 586/585, *Const. Aten.* 13.1). Sirve de
-> estación vacía con la ciudad en tensión.
-
----
-
-## 8. Qué se reaprovecha de «Paseo por la ciudad» (PL8)
-| De PL8 | Se queda | Cambia |
-|---|---|---|
-| `js/politeia.js` (reglas puras en Node: casas, jefes, promesas, asamblea, jarras, finales) | **Casi todo**. Es el motor | «Medio año» pasa a «estación»; «3 pasos» pasa al sol que avanza; se añaden edad, sucesión y crónica |
-| `js/politeia-datos.js` (casas de Atenas, personas, asuntos con fuente) | Todo | Más polis y sus sucesores (§7) |
-| Jefe que habla, qué quiere, qué recuerda, promesa con plazo (examen 8,5) | Sí | Pasa a bocadillo en la calle |
-| Asamblea con hemiciclo de 21 votos (examen 8,5) | Sí, como pantalla-momento | Se llega andando a la colina del consejo |
-| Finales a toda pantalla con la causa (examen 9,0) | Sí | Final de cada vida y final de la época |
-| Mapa con lugares rotulados (examen 8,5) | Sí: es el **mapa de salto** | De pintura a vista desde arriba de la ciudad 3D |
-| Resumen del medio año (examen **6,0**) | Sí, **arreglado**: que diga la verdad, cifras que cuadren, cada promesa en su línea | Resumen de estación |
-| Promesas imposibles (fallo del examen) | — | Solo se puede prometer lo que existe esa estación |
-| Plata escondida (fallo del examen) | — | Plata arriba siempre |
-
-Los tres arreglos del examen PL8d se hacen **antes** de montar nada nuevo: son baratos y el motor los necesita.
-
----
-
-## 9. Controles de móvil (resumen)
-| Gesto | Qué hace |
-|---|---|
-| Tocar el suelo | Andar hasta allí |
-| Tocar una persona o un lugar | Andar hasta él; al llegar se abre su bocadillo |
-| Tocar una frase del bocadillo | Decirla |
-| Arrastrar un dedo | Girar la cámara alrededor de ti |
-| Pellizcar | Acercar o alejar |
-| Medallón del mapa | Ver la ciudad desde arriba; tocar un lugar = aparecer allí |
-| Tu casa (al atardecer) | Cerrar la estación |
-| Puerta de la muralla / muelle | Caballo al monte / barco |
-| En el barco: tocar una isla · arrastrar | Rumbo · timón |
-| En el barco: tocar los peces | Pescar |
-
----
-
-## 10. Riesgos
-1. **Rendimiento**: una ciudad 3D andable con modelos de 0 A.D. en la montaña pesa. Remedio: pocos edificios
-   (núcleo pequeño al empezar), sin sombras en tiempo real (sombra de montes horneada de FF1), calidad que baja sola
-   (como RD7). **Hay que medirlo en el móvil del usuario** con la maqueta B antes de construir.
-2. **«Sin botones» que se vuelve confuso**: si el jugador no sabe adónde ir, se aburre. Remedio: quien te espera
-   **brilla** en la calle y en el mapa; la guía de 3 bocadillos de PL8 (examen: «se lee sin ayuda»).
-3. **Tiempo lento = partida larga en el móvil**: guardar al cerrar cada estación y al salir; cada estación se juega
-   en 3–5 min.
-4. **Alcance**: tres juegos en uno (ciudad andable, caballo, barco). Remedio: por tandas; el caballo al final.
-5. **Arte**: las láminas de la intro necesitan pintura con licencia libre (estudio RD6c); los edificios, 0 A.D.
-6. **Historia**: que la ciudad pinte lo que no existía (Partenón en 594). Remedio: cada edificio con su año mínimo.
-   **Ya pasa en las láminas**: `escena-ciudad.webp` y `escena-casa.webp` (PL6), que usa la maqueta A, pintan un templo
-   tipo Partenón sobre la acrópolis en 594 a.C. (HIS: NO APTO para el juego; vale para la maqueta). Antes de PL9b hay
-   que repintarlas con un templo arcaico pequeño (y sin columnata de mármol en la casa).
-7. **La 1.0**: esto no está en el Carril V. Construirlo antes de la 1.0 exige que el usuario saque otra tarea.
-
----
-
-## 11. Donde el diseñador y el historiador no están de acuerdo
-| Punto | DIS | HIS | Lo decide el usuario |
+**Las estaciones de la época 594–479 (el esqueleto; tus actos lo tuercen)**
+| Estación | Año | Qué está en juego | Fuente |
 |---|---|---|---|
-| Duración de un gobierno | Corta (3–15 años, 1 h por vida) para que la sucesión se vea pronto | Solón gobernó un año; Pisístrato, 30 años en tres veces. Que dure lo que diga la historia, con atajos | Pregunta 2 |
-| Polis del principio | Una sola, Atenas, muy bien hecha | Dos: Atenas y una isla (Mitilene), para que el barco tenga destino real desde el inicio | Pregunta 4 |
-| Moverse | Tocar para andar (una mano, de pie) | — (sin objeción) | Pregunta 1 |
-| Cómo pasa el tiempo | Por acciones (el sol avanza al hacer cosas) | Por estaciones con su calendario de faenas | Los dos a la vez: ya está en §2 |
+| 1 | 594 primavera | Deudas y esclavitud por deudas: la ley de Solón | *Const. Aten.* 5–12 |
+| 2 | 594 verano | Salamina, disputada con Mégara (primer viaje por mar) | Plutarco, *Solón* 8–10 |
+| 3 | 590 | Año sin arconte (*anarquía*); te vas o te quedas | *Const. Aten.* 13.1 |
+| 4 | 561 | Pisístrato llega herido y pide guardia | Heródoto 1.59 |
+| 5 | 546 | **Stasis**: Llanura, Costa y Montaña; batalla de Palene | Heródoto 1.59–64 |
+| 6 | 514 | Las Panateneas: la conjura contra Hiparco | Tucídides 6.54–59 |
+| 7 | 508 | Clístenes contra Iságoras y el rey espartano Cleómenes en la acrópolis | Heródoto 5.66–73 |
+| 8 | 506 | Guerra con Beocia y Calcis; colonos en Eubea | Heródoto 5.77 |
+| 9 | 490 | Maratón | Heródoto 6.102–117 |
+| 10 | 483 | Plata del Laurión: ¿repartirla o hacer barcos? | Heródoto 7.144; *Const. Aten.* 22.7 |
+| 11 | 480 verano | Las Termópilas, Artemisio y la ciudad evacuada | Heródoto 7–8 |
+| 12 | 480 otoño | **Salamina** (batalla en el mar) | Heródoto 8.40–96 |
+| final | 479 | Platea: se cierra la época y se escribe la crónica | Heródoto 9 |
+
+> **DIS**: 12 estaciones de 3–5 minutos dan 40–60 minutos: lo que pide el objetivo. Si el jugador se aparta de la
+> historia (no hay tiranía de Pisístrato porque la impidió), la estación 5 cambia de dueño pero no desaparece: siempre
+> hay una crisis a esa altura. El esqueleto no es un guion, es un calendario de tormentas.
+>
+> **HIS**: las fechas de Pisístrato son discutidas (Aristóteles da cifras que no cuadran del todo, *Const. Aten.*
+> 14–17). Se usa la cronología habitual (561, 556 y 546) y se dice en la crónica.
+
+### 2.3 Dónde se decide cada cosa
+Cada lugar es un sitio de la ciudad al que llegas andando o con el mapa. Las decisiones no están en menús.
+| Lugar | Qué decides allí | Con quién |
+|---|---|---|
+| **Asamblea** (la Pnix) | Leyes, guerra o paz, ostracismo | El pueblo; votan las casas y sus seguidores |
+| **Consejo** (en el ágora) | Qué llega a la asamblea, cuentas | Los Cuatrocientos, que creó Solón (*Const. Aten.* 8.4) |
+| **Ágora** | Mercado, rumores, ganarte a la gente | Mercaderes, artesanos y extranjeros |
+| **Casas nobles** | Pactos, bodas, préstamos y conjuras | Jefes de las casas (de noche, en sus cenas) |
+| **Santuario** (la acrópolis) | Ofrendas, juramentos, la consulta a Delfos | Sacerdotes |
+| **Tu casa** | Cerrar la estación, tu familia, tu heredero | Tu mujer, tus hijos y tus esclavos |
+| **Puerto** (el Falero; el Pireo desde 493) | Viajes, comercio, flota y colonias | Armadores, remeros y capitanes |
+| **La puerta** (al monte) | Campos, minas del Laurión y frontera | Campesinos y pastores |
+
+> **HIS**: en 594 el puerto de Atenas es la playa del **Falero**; el Pireo se fortifica con Temístocles en el 493
+> (Tucídides 1.93). La Pnix como lugar de asamblea es posterior a Clístenes (hacia el 500, por la arqueología:
+> Thompson, *The Pnyx*, 1982). Antes del 508 la asamblea se reunía en el ágora: `licencia de juego` llamarla «la
+> asamblea» en el mismo sitio toda la partida.
+
+### 2.4 Las crisis
+| Crisis | Cómo se ve en el mundo | Dónde se afronta | Salidas |
+|---|---|---|---|
+| **Hambre** | Campos secos, ágora vacía, colas en la fuente, niños flacos | Puerto (traer grano), asamblea (prohibir sacar grano) | Comprar grano por mar, repartir, colonia para los que sobran |
+| **Deudas** | Piedras de deuda en los campos, gente atada en el mercado de esclavos | Asamblea, casas nobles | Cancelar deudas (pierdes a los ricos), prestar, esperar |
+| **Guerra** | Hoplitas en las calles, fuegos en la frontera, barcos enemigos en el horizonte | Asamblea, puerto, batalla | Pactar, pagar, luchar en tierra (Corazón) o en el mar |
+| **Revuelta** | Corrillos que se callan al pasar, pintadas, puertas cerradas | Casas, ágora | Ceder, comprar a los jefes o pasar a la stasis (§2.5) |
+| **Peste o sacrilegio** | Humo de piras, cuervos, el santuario cerrado | Santuario | Purificar (Epiménides, *Const. Aten.* 1; Plutarco, *Solón* 12), desterrar al culpable |
+
+### 2.5 La guerra civil se lucha y se puede ganar
+Cuando la ciudad se parte (concordia rota o una casa que se alza), empieza la **stasis**. Se juega en el mapa de
+Ática dividido en sus tres bandos reales: **Llanura** (los nobles de la tierra), **Costa** (los del mar y el comercio) y
+**Montaña** (los pobres del interior). Heródoto 1.59 los llama así. Tú tienes uno; los otros dos están contra ti o
+pueden pasarse.
+
+Cada estación de stasis, en cada barrio o comarca, eliges una de tres armas:
+- **Política**: hablar con el jefe del barrio, prometer una ley o una boda. Lento y barato; puede pasar al bando.
+- **Dinero**: pagar mercenarios o comprar a los jefes. Rápido y caro. Pisístrato volvió con dinero del Pangeo y
+  mercenarios de Argos (Heródoto 1.61–64; *Const. Aten.* 15.2).
+- **Tropas**: los hoplitas de tu bando contra los del otro. Es una **batalla corta del Corazón** (motor de batallas),
+  con las tropas que tengas. Palene, 546: Pisístrato atacó a mediodía mientras el otro bando comía y dormía (Heródoto 1.63).
+
+**Ganas** si tienes la acrópolis y dos de los tres bandos al final de una estación. **Pierdes** (derrota 4) si te
+quitan la acrópolis y tu bando se queda solo. Entre medias, cada estación cambia el mapa y la ciudad lo enseña:
+casas quemadas, calles vacías, gente que se va.
+
+> **DIS**: tres armas que se cruzan. La política es barata pero lenta; el dinero, rápido pero te deja sin flota; las
+> tropas son la batalla, pero cada muerto es de tu ciudad y la ciudad lo recuerda.
+>
+> **HIS**: la stasis ateniense fue sobre todo de golpes y destierros; batallas en campo abierto hubo pocas (Palene es la
+> excepción). Por eso la batalla es una de las tres armas y no la única. La de Corcira (Tucídides 3.70–85) es más
+> sangrienta y sirve para otras épocas.
+
+### 2.6 Envejecer, enfermar, morir y quién te sucede
+- Envejeces con los saltos de tiempo. A partir de los 60, cada salto puede traer una enfermedad (lo ves: andas más
+  despacio, la gente pregunta por tu salud).
+- **Muerte natural o te retiras: sigue la partida.** Te sucede el heredero de tu casa si lo preparaste (casarlo,
+  educarlo, presentarlo en la asamblea). Si no, uno de **otra casa aliada**, y juegas con él.
+- **Caída violenta o política: se acaba la partida** con su derrota (§2.7). Puedes volver al principio de la estación.
+- Tu casa en la primera época: **Solón** (de la casa de Codro, *Const. Aten.* 5.3; Plutarco, *Solón* 1). Le siguen,
+  según tus actos, un pariente tuyo o los jefes reales de cada momento: **Pisístrato** (pariente lejano de Solón por la
+  madre; Plutarco, *Solón* 1, `probable`), **Clístenes** y **Temístocles**.
+
+> **DIS**: así la regla es clara. Morir de viejo no es perder; que te maten o te destierren sí. Y no se vuelve a empezar
+> la época entera: solo esa estación.
+
+### 2.7 Formas de perder (11)
+Cada derrota **se avisa en el mundo al menos una estación antes** y tiene salida. Nunca se pierde en dos toques. Al
+perder: página de crónica de la derrota, como la escribiría un historiador antiguo, y el botón «Volver al principio de
+la estación».
+| # | Derrota | Te avisa (en el mundo) | Cómo se evita | En esta época | Fuente |
+|---|---|---|---|---|---|
+| 1 | **Ostracismo** | Óstraka con tu nombre en el suelo del ágora | Ganarte a la Costa y a la Montaña; que salga otro | Desde 487 (Hiparco, hijo de Carmo; Arístides en 482) | *Const. Aten.* 22; Plutarco, *Arístides* 7 |
+| 2 | **Asesinato o conjura** | Hombres con puñal bajo el manto; tu guardia murmura | Guardia, castigar a tiempo o deshacer la ofensa | Hiparco, 514 | Tucídides 6.54–59; Heródoto 5.55 |
+| 3 | **Golpe de un tirano** | Hombres armados subiendo a la acrópolis; una guardia de porras | Negar la guardia en la asamblea; tener tú la acrópolis | Cilón, h. 632; Pisístrato, 561 | Heródoto 1.59, 5.71; Tucídides 1.126 |
+| 4 | **Derrota en la guerra civil** | Barrios con fuegos y bandas | Ganarla (§2.5) | Palene, 546 | Heródoto 1.62–64 |
+| 5 | **Conquista o asedio** | Ejército enemigo en la frontera; refugiados en las calles | Alianzas, murallas, batalla, evacuar a tiempo | Atenas tomada por Persia, 480 | Heródoto 8.50–55 |
+| 6 | **Hambre y despoblación** | Campos secos, casas cerradas, barcos que se van llenos de gente | Grano por mar, colonia, repartir | Sequía de Tera y Cirene, h. 631 (ejemplo de otra polis) | Heródoto 4.151 |
+| 7 | **Bancarrota** | Remeros sentados en el muelle sin cobrar; barcos podridos en la playa | Comercio, minas, impuestos, menos flota | Plata del Laurión, 483 | Heródoto 7.144 |
+| 8 | **Juicio y condena** | Te citan en el tribunal; testigos en contra | Amigos en el tribunal, devolver lo perdido | Milcíades, 489: multa de 50 talentos | Heródoto 6.136 |
+| 9 | **Sacrilegio o peste** | Cuervos, malos presagios, santuario cerrado | Purificar, desterrar al culpable, Delfos | Maldición de los Alcmeónidas (por Cilón) | Heródoto 5.70–72; Tucídides 1.126 |
+| 10 | **Desastre naval** | Tormenta a la vista; flota mal pagada; enemigo más grande | No zarpar con mal tiempo; escoger el estrecho | Atenas pierde cuatro naves ante Egina, h. 490 | Heródoto 6.93 |
+| 11 | **Tu casa se extingue** | Tu gobernante viejo, sin heredero presentado | Casarlo, adoptar, preparar un heredero | Caso general (Pisistrátidas expulsados en 510) | Heródoto 5.65 |
+
+> **HIS**: los ejemplos de Melos (416), Sicilia (413), Egospótamos (405) y la peste (430) del objetivo son
+> **posteriores** a esta época; valen para la segunda época (Atenas de Pericles). Aquí se usan los de 594–479.
+
+### 2.8 Finales (10)
+Al llegar a 479, la época se cierra con **una página de crónica** escrita como la de un cronista antiguo: título,
+cuatro o cinco párrafos sobre tus gobernantes, «lo que pasó de verdad» al lado, y **una nota de legado**: qué queda de ti
+en la ciudad (una ley, un templo, una ruta o una colonia). La nota se guarda y se ve en la portada.
+| # | Final | Condición | Modelo histórico |
+|---|---|---|---|
+| 1 | **El legislador** | Tus leyes siguen en pie al final (al menos 3 de 5) | Solón (*Const. Aten.* 7–12) |
+| 2 | **La dinastía** | Tu casa gobierna en tres generaciones | Pisístrato e hijos (Heródoto 1.64; 5.55–65) |
+| 3 | **El padre de la democracia** | La asamblea manda; tribus nuevas | Clístenes (Heródoto 5.66–69; *Const. Aten.* 20–21) |
+| 4 | **La hegemonía** | Encabezas una liga de islas por mar | Liga de Delos, 478 (Tucídides 1.96) |
+| 5 | **El salvador** | Ganas la gran batalla contra Persia | Temístocles en Salamina (Heródoto 8.83–96) |
+| 6 | **La metrópoli** | Fundas 2 colonias al otro lado del mar | Corinto y Siracusa (Tucídides 6.3) |
+| 7 | **El señor del comercio** | Tus rutas llegan a Egipto, el mar Negro y el oeste | Náucratis (Heródoto 2.178) |
+| 8 | **La edad de oro** | Templos, teatro y sabios en tu ciudad | Pisístrato y las Panateneas; la Atenas de Pericles después |
+| 9 | **El retiro sabio** | Te vas por tu propio pie, en paz, con la ciudad entera | Solón y sus diez años de viaje (Heródoto 1.29) |
+| 10 | **La ciudad libre** | Llegas a 479 independiente | Platea (Heródoto 9) |
+
+> **DIS**: un final por partida, el más alto que alcances, y en la crónica salen los otros que rozaste («pudiste ser
+> el salvador: te faltaron 20 naves»). Eso da ganas de repetir.
+
+### 2.9 Varios jugadores (solo pensado, para más adelante)
+- Cada jugador lleva **una casa de la misma ciudad** (las cuatro casas de PL8) o **una ciudad del mismo mar** (Atenas,
+  Egina, Corinto, Samos).
+- **Por estaciones y a ratos**: cada uno juega su estación cuando puede; la estación se cierra cuando todos han jugado
+  o pasan 24 horas. No hace falta estar a la vez: va bien en el móvil.
+- La asamblea vota **con votos de verdad** y el mar es compartido: rutas, piratas y ligas.
+- No se construye nada de esto ahora. Solo se deja el estado de la partida en JSON por jugador para no cerrarle la puerta.
 
 ---
 
-## 12. Maquetas (fuera del juego, `gobierno/maquetas/pl9/`)
+## 3. Jugabilidad (cómo se maneja y cómo se siente)
+
+### 3.1 Controles
+| Dónde | Móvil (una mano, de pie) | Ordenador |
+|---|---|---|
+| Andar | **Tocar el suelo**: vas allí andando | W A S D o clic en el suelo |
+| Hablar, entrar | **Mantener el dedo** sobre una persona o un edificio | Clic sobre ella |
+| Mirar alrededor | **Arrastrar**; pellizcar para acercar | Ratón con el botón derecho; rueda para acercar |
+| Saltar de sitio | Botón fijo de **mapa** (arriba a la derecha); tocas un lugar | Tecla M |
+| Responder | Tocar una de las 2–3 frases del bocadillo | Clic o teclas 1, 2 y 3 |
+| Barco: timón | **Deslizar** el dedo a izquierda o derecha | A y D, o flechas |
+| Barco: vela | **Tocar la vela** para izarla o arriarla | Espacio |
+| Barco: remos | Botón de remos (solo en naves de remo) | Mayúsculas |
+| Barco: carta | El mismo botón de mapa: la carta del Egeo | Tecla M |
+
+> **DIS**: tocar para andar deja la vista libre y se hace con una mano. La palanca virtual tapa media pantalla.
+> **Alternativa**, si al usuario le gusta más: palanca a la izquierda (pregunta de la página).
+
+### 3.2 Ritmo
+Pausado, pero **cada 20–40 segundos hay algo que mirar o decidir**: alguien que te llama, una ola, un rumor. Una
+estación dura de 3 a 5 minutos, y una época de 40 a 50. Se puede dejar en cualquier momento.
+
+### 3.3 Aprender sin manual
+La primera estación enseña los cuatro gestos, uno cada vez, con una mano dibujada que se va sola. La primera travesía
+enseña el timón y la vela. Nada más.
+
+### 3.4 Pantalla
+- **De pie (390×844)**: arriba, una línea pequeña («Primavera · 594 a.C. · Solón, 44 años»); a la derecha, el botón de
+  mapa. Abajo, el bocadillo solo cuando hablas. Nada más.
+- **Tumbado (844×390)**: el mundo a lo ancho; el bocadillo, a la derecha.
+
+---
+
+## 4. Diseño gráfico (cómo se ve)
+
+### 4.1 Aspecto
+- La luz cálida del Mediterráneo de las láminas del usuario, **nítida y con detalle**: nada borroso, sin efectos que
+  emborronen (la lección de CT1).
+- La misma paleta en la ciudad, el monte y el mar: ocre, cal, verde oliva y azul del Egeo.
+- La ciudad en su colina, con **las casas griegas, el templo, los olivos y los barcos de 0 A.D.** (CC BY-SA 3.0), como
+  en las maquetas nuevas (§8).
+- Personas con cara, ropa y oficio de su época. **Falta arte**: 0 A.D. trae ciudadanas y sacerdotes romanos y soldados
+  atenienses, pero no griegos de a pie con manto (himation). Es un pase al taller de Arte (§7).
+- Fluido en un móvil medio: pocas piezas a la vez, sombras sencillas y calidad que baja sola.
+
+### 4.2 La información está en el mundo
+Arriba solo hay estación, año, nombre y edad. Lo demás se ve:
+| Qué pasa | Qué se ve |
+|---|---|
+| La gente está contenta | Ágora llena, música, niños jugando |
+| Hay hambre | Campos secos, fuente con cola, puestos vacíos |
+| Hay deudas | Piedras de deuda clavadas en los campos |
+| Hay dinero | Barcos en el puerto, ánforas en los muelles, obras con andamios |
+| No hay dinero | Remeros sentados sin cobrar, barcos varados y podridos |
+| Una casa te odia | Sus hombres te dan la espalda; su puerta, cerrada |
+| Viene la guerra | Hoplitas en las calles, fuegos en la frontera |
+| La ciudad crece | Casas nuevas en la ladera tras cada salto de años |
+| Peligro para ti | Óstraka en el suelo, hombres con puñal, cuervos |
+| El tiempo en el mar | Color del cielo, olas, nubes de tormenta, el viento en la vela |
+
+Se permite **un toque para saber más**: mantener el dedo sobre la cosa (los campos, el muelle) dice en una frase qué
+significa. Nunca un cuadro de cifras.
+
+### 4.3 Historia en lo que se pinta
+Cada edificio lleva su **año mínimo** y no sale antes:
+| Pieza | Desde | Fuente |
+|---|---|---|
+| Templo de Atenea de piedra en la acrópolis (pequeño, arcaico) | h. 570–560 (antes, uno más sencillo) | Hurwit, *The Athenian Acropolis* (1999) |
+| Fuente de las Nueve Bocas | Pisístrato, h. 530 | Tucídides 2.15 |
+| Pnix como lugar de asamblea | h. 500 | Thompson, *The Pnyx* (1982) |
+| Pireo fortificado | 493 | Tucídides 1.93 |
+| Trirremes atenienses | 483 | Heródoto 7.144 |
+| Moneda ateniense | h. 550–520 | Kroll y Waggoner, *AJA* 88 (1984) |
+| Partenón | 447 | fuera de esta época |
+
+Las láminas `escena-ciudad.webp` y `escena-casa.webp` de PL6 pintan un templo tipo Partenón: **no se usan** hasta que se
+repinten.
+
+---
+
+## 5. El mar (la otra mitad del mundo)
+
+### 5.1 Qué es
+El mar no es un minijuego: es **la mitad del mundo**. Se sale del puerto en barco y se navega de verdad por el golfo
+Sarónico y el Egeo: tú llevas el timón y la vela, el viento y la estación mandan, y a bordo hay que cuidar el agua, el pan
+y la gente.
+
+**La carta del Egeo** (el mapa del mar), con islas y puertos reales, en tres anillos:
+- **Cerca** (un día): Salamina, Egina, Mégara, Corinto (Lequeo y Cencreas), Eubea (Calcis y Eretria).
+- **Medio** (2–4 días): Ceos, Andros, Naxos, **Delos**, Paros, Melos, Tera, Esciros.
+- **Lejos** (5–10 días): Lesbos (Mitilene), Quíos, **Samos**, Mileto, **Rodas**, **Creta**, Chipre y Egipto (Náucratis);
+  al norte, el Helesponto, camino del grano del mar Negro.
+
+### 5.2 Estaciones y viento
+- **En invierno no se navega**: el puerto está cerrado y los barcos, varados. Hesíodo, *Trabajos y días* 618–694:
+  navegar en los cincuenta días después del solsticio de verano. `histórico`; cerrar «el invierno entero» es `licencia de juego`.
+- **En verano sopla el viento del norte**, los etesios (Heródoto 6.140; Aristóteles, *Meteorológicos* 2.5): ir al sur es
+  fácil y volver cuesta. La vela solo sirve con el viento a favor; contra él, remos o esperar.
+- Se navega **de día y de costa en costa**. De noche se vara en una playa o se entra en un puerto.
+
+### 5.3 A bordo
+| Qué | Cómo se ve | Qué pasa si falta |
+|---|---|---|
+| **Agua** | Ánforas en cubierta que se van vaciando | Hay que parar en una isla; sin agua, la gente enferma |
+| **Pan** | Sacos en la bodega | La tripulación se queja y rema peor |
+| **Tripulación** | Remeros en sus bancos, contentos o callados | Si no cobra, se queda en puerto o se amotina |
+| **Carga** | Ánforas de aceite y vino de ida; grano, madera o metal de vuelta | Es el dinero de la ciudad |
+| **Ganancias** | La bodega llena al volver y la ciudad que lo nota (§4.2) | — |
+
+### 5.4 Lo que pasa en el mar
+- **Tormentas**: el cielo se oscurece y el mar se levanta. Decides: buscar playa, aguantar o tirar carga. La flota persa
+  perdió cientos de barcos en el Athos (492) y en Eubea (480): Heródoto 6.44 y 7.188–191.
+- **Piratas**: velas en el horizonte. Huir, pagar o luchar al espolón. Polícrates de Samos vivía también del saqueo
+  (Heródoto 3.39); Tucídides 1.5 lo cuenta como algo normal antes.
+- **Islas por descubrir**: la carta empieza con la niebla de lo que no conoces; al llegar se aclara.
+- **Puertos donde comerciar**: cada isla compra y vende cosas distintas (aceite ateniense, vino de Quíos, cerámica de
+  Corinto, grano de Egipto y del mar Negro).
+- **Colonias**: llevas colonos en barco; antes consultas a Delfos. Tera fundó Cirene tras siete años de sequía y un
+  oráculo (Heródoto 4.150–158). Atenas puso colonos en Calcis (Heródoto 5.77) y en Salamina.
+- **Diplomacia**: en cada puerto, su gobernante real (Polícrates en Samos, Periandro en Corinto, Pítaco en Mitilene).
+
+### 5.5 Los barcos (y cuándo aparecen)
+| Barco | Para qué | Desde | Fuente |
+|---|---|---|---|
+| **Mercante de vela** (ancho, vela cuadrada) | Comercio y colonos | Siempre | `probable`: Casson, *Ships and Seamanship in the Ancient World* (1971) |
+| **Pentecóntera** (50 remeros) | Guerra, viajes largos y piratas | Siempre | Heródoto 1.163 (los foceos) |
+| **Trirreme** (170 remeros, 200 a bordo) | Flota de guerra y batalla al espolón | Atenas: **483**, con la plata del Laurión | Heródoto 7.144; Tucídides 1.13–14 |
+
+**Batalla al espolón** (con el Corazón, motor de batallas): embestir al enemigo, romperle los remos o pasar entre su
+línea (*diekplous*: Heródoto 6.12, Lade 494). La tripulación entrenada gana. Es la estación 12 (Salamina).
+
+> **DIS**: el mar tiene su bucle propio de 3–5 minutos: zarpar, leer el viento, decidir en la tormenta o ante el
+> pirata, llegar y comerciar. Igual que la ciudad: un sitio donde estar, no un menú de rutas.
+>
+> **HIS**: antes del 483 Atenas no tiene una flota de verdad: en la guerra con Egina pidió 20 naves prestadas a Corinto
+> (Heródoto 6.89). El jugador vive ese cambio: de pedir barcos a tener 200. Es la mejor lección de la época.
+
+### 5.6 El Departamento del Mar
+Lo pidió el usuario («2A»). Su guía: `.claude/skills/departamento-mar/SKILL.md`. Es dueño de la carta del Egeo, la
+travesía, la vida a bordo, los sucesos del mar, los barcos y la colonización. La batalla al espolón la hace con
+Combate (motor) y Jugabilidad y mando; el arte de barcos e islas, con Arte y Arte de Mapas; la historia, con `historia`.
+
+---
+
+## 6. Personajes reales (primera época)
+| Persona | Papel en el juego | Fechas | Fuente | Dictamen |
+|---|---|---|---|---|
+| **Solón** | Primer gobernante (tú) | arconte 594; n. h. 638–630 | *Const. Aten.* 5–12; Plutarco, *Solón*; Heródoto 1.29–30 | histórico; la edad, probable |
+| **Megacles** (Alcmeónida) | Jefe de la Costa; aliado o rival | activo h. 560–545 | Heródoto 1.59–61, 6.125–131 | histórico; en 594, probable |
+| **Licurgo** (no el espartano) | Jefe de la Llanura | h. 560 | Heródoto 1.59 | histórico |
+| **Pisístrato** | Jefe de la Montaña; tirano o sucesor | 561–527 | Heródoto 1.59–64; *Const. Aten.* 14–17 | histórico; fechas discutidas |
+| **Hipias** e **Hiparco** | Hijos de Pisístrato | 527–510; Hiparco muere en 514 | Tucídides 6.54–59; Heródoto 5.55–65 | histórico |
+| **Harmodio** y **Aristogitón** | La conjura de 514 | 514 | Tucídides 6.54–59 | histórico |
+| **Iságoras** | Rival de Clístenes | 508 | Heródoto 5.66–74 | histórico |
+| **Cleómenes I** | Rey de Esparta en la acrópolis | 508 | Heródoto 5.72 | histórico |
+| **Clístenes** | Sucesor posible; la democracia | 508 | Heródoto 5.66–69; *Const. Aten.* 20–21 | histórico |
+| **Milcíades** | Maratón; juicio | 490–489 | Heródoto 6.103–136 | histórico |
+| **Temístocles** | Flota y Salamina | 493–480 | Heródoto 7.143–144, 8; Plutarco, *Temístocles* | histórico |
+| **Arístides** | Rival; ostracizado en 482 | 490–479 | Plutarco, *Arístides* 7 | histórico |
+| **Polícrates** | Señor de Samos (en el mar) | h. 538–522 | Heródoto 3.39–60 | histórico |
+| **Periandro** | Tirano de Corinto (en el mar) | h. 627–587 | Heródoto 3.48–53, 5.92 | histórico; fechas, probable |
+| **Pítaco** | Gobernante de Mitilene (en el mar) | h. 590–580 | Aristóteles, *Política* 1285a | histórico |
+| Gente de la calle (campesino endeudado, remero, mercader de Egina) | Crisis y pistas | — | Tipos de la época | licencia de juego (nombres inventados) |
+
+Las cuatro casas de PL8 (Caballo, Delfín, Carnero y Lechuza) siguen siendo el reparto de la política, cruzadas con los
+tres bandos de Heródoto (§2.5). En PL8 Megacles es el jefe del Caballo; aquí se queda así y el Caballo pasa a ser la casa
+de la Costa, como dice Heródoto 1.59 (`licencia de juego`: el nombre de la casa es nuestro).
+
+---
+
+## 7. Tamaño en sesiones y orden de construcción
+Dirige Opus; construye Sonnet. Una sesión de unos 1,5 M de gasto, salvo que se diga.
+| Orden | Tanda | Qué | Sesiones |
+|---|---|---|---|
+| 1 | **PL10 · motor** (Node, con bots) | Estaciones, ratos, saltos de años, las 11 derrotas, los 10 finales, la crónica; los 3 arreglos del examen PL8d | 2 |
+| 2 | **PL11 · ciudad andable** | La colina de la maqueta nueva, tocar para andar, mantener para hablar, mapa para saltar, bocadillos, la información en el mundo | 3 |
+| 3 | Examen de jugabilidad (quien no la construyó) | Estaciones 1–3 jugadas en el móvil | 1 |
+| 4 | **PL12 · stasis** | Ática en tres bandos; política, dinero y tropas; batalla corta con el Corazón | 2 |
+| 5 | **MAR1 · travesía** (Departamento del Mar) | Barco con timón y vela, viento, día y noche, a bordo, Salamina y Egina | 2 |
+| 6 | **MAR2 · carta del Egeo** | Islas reales, puertos, comercio, piratas y tormentas | 2 |
+| 7 | **MAR3 · flota y espolón** (con Combate) | Trirremes desde 483, batalla de Salamina | 3 |
+| 8 | **MAR4 · colonias** | Delfos, colonos y fundar | 1 |
+| 9 | **PL13 · crónica y finales a toda pantalla** | Las páginas de crónica y la nota de legado en la portada | 1 |
+| 10 | Arte (pase) | Griegos con manto (himation) y las láminas repintadas sin Partenón | 2 |
+| 11 | Examen final de la época | Partida entera, 40–50 min, en el móvil | 1 |
+| **Total** | | | **≈ 20 sesiones, ≈ 30 M** |
+
+Varios jugadores: no entra. Se piensa cuando la época de un jugador esté terminada.
+
+---
+
+## 8. Maquetas (fuera del juego, `gobierno/maquetas/pl9/`)
+Rehechas con el arte de 0 A.D. del juego (casas y templo griegos, olivos, cipreses, barcos y personas), sin borrones:
 | Maqueta | Qué enseña | Capturas |
 |---|---|---|
-| **A · Intro del personaje** (`intro.html`) | Seis polis; lámina de Solón con biografía, «lo que hizo él», «tú puedes hacerlo igual, mejor o peor»; deslizar para empezar | `PL9-A-*.jpg` |
-| **B · Ciudad en la montaña** (`ciudad.html`) | Núcleo pequeño en una colina sobre el mar; tocar para andar; persona que te espera con bocadillo; medallón del mapa con salto; sol que avanza; puerta al monte | `PL9-B-*.jpg` |
-| **C · Viaje por mar** (`barco.html`) | Cielo, bruma y agua de una pieza (idea FF1); islas en el horizonte; días, víveres, peces, rumbo tocando una isla | `PL9-C-*.jpg` |
+| **La ciudad andable** (`polis.html`) | Atenas en su colina sobre el Falero, en 594: casas en terrazas, templo arcaico pequeño, ágora de tierra con puestos, humo, campos verdes y secos, mercantes en la playa. Tocar para andar, mantener para hablar con Megacles, mapa para saltar | `PL9b-polis-*.jpg` |
+| **Un trozo de mar** (`mar.html`) | De Salamina a Egina con el mercante: timón, vela, viento del norte, ánforas de agua en cubierta, y una **decisión a bordo**: se acerca una tormenta | `PL9b-mar-*.jpg` |
 
-Todo con formas sencillas hechas en código y nuestro three.js 0.170; sin arte nuevo ni de terceros.
+Las maquetas de PL9 v1 (`intro.html`, `ciudad.html`, `barco.html`) quedan como estaban, para comparar.
 
 ---
 
-## 13. Tamaño en sesiones (estimación; construyen Sonnet, dirige Opus)
-| Tanda | Qué | Gasto |
-|---|---|---|
-| PL9a | Los 3 arreglos de PL8d + motor por estaciones, edad, sucesión y crónica (Node, con bots) | ≈ 1,5 M |
-| PL9b | Intro del personaje (Atenas) y final de vida «él / tú» | ≈ 0,8 M |
-| PL9c | Ciudad andable en la montaña (núcleo pequeño, 0 A.D., tocar para andar, bocadillos, mapa de salto) | ≈ 3 M |
-| PL9d | La ciudad crece por estaciones y obras, con su año mínimo | ≈ 1 M |
-| PL9e | Viaje por mar (una ruta: Atenas → Egina → Samos o Mitilene) | ≈ 2 M |
-| PL9f | Caballo al monte (comarca pequeña) | ≈ 1 M |
-| Exámenes | Uno por tanda jugable (b, c, e), por quien no construyó | ≈ 1,5 M |
-| **Total** | | **≈ 10–11 M**, en 9–10 sesiones |
+## 9. Donde el diseñador y el historiador no están de acuerdo
+| Punto | DIS | HIS | Propuesta |
+|---|---|---|---|
+| Duración de una época | 40–50 min: 12 estaciones con saltos | Que se vean los años, no solo los momentos famosos | Saltos con imagen de la ciudad crecida y una línea de crónica (§2.2) |
+| Trirremes | Desde el principio: lucen | En Atenas, no antes de 483 | Mercante y pentecóntera al principio; la trirreme es el premio de la estación 10 |
+| Guerra civil | Batalla siempre: es lo emocionante | En Atenas fue de golpes y destierros, poca batalla | Tres armas: política, dinero y tropas (§2.5) |
+| Al caer por política | Volver a la estación, sin castigo | La caída es parte de la historia | Se acaba la partida con su crónica; puedes volver al principio de la estación (pregunta 3) |
+| Personas | Con caras y ropas ricas ya | Los romanos de 0 A.D. llevan ropa romana | Se usan ya en las maquetas y se marca; el arte griego es un pase (§4.1) |
 
-Orden recomendado: a → b → c (y examen) → e → d → f.
+---
+
+## 10. Dictamen histórico
+**APTO CON NOTAS.** Fechas, personas y sucesos de 594–479 con fuente antigua (§2.2, §2.7, §6). Anacronismos que se evitan:
+Partenón, trirremes antes de 483, Pireo antes de 493, Pnix antes de h. 500 y moneda antes de h. 550. Licencias de
+juego: cuatro estaciones (el año ático empezaba en verano), el invierno entero sin navegar, la asamblea en el mismo
+lugar toda la época, los nombres de la gente de la calle y Megacles como jefe ya en 594. Avisos: las láminas de PL6, NO
+APTAS hasta que se repinten; las figuras de 0 A.D. visten a la romana (provisional).
