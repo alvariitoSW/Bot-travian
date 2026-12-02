@@ -661,6 +661,7 @@ Lo hecho, con su commit y su parte, está en `TABLERO.md`.
 - 01/12 · Usuario «Sí a todo lo recomendado» (portada): «Cuadro vivo», subtítulo «Vida en la Antigüedad», fondo = cuadro de tu partida. Se construye MN5b (`session_01QiKC39hZQfbcLYAEjyjAHU`, tope 4 M; única «de paso» en ui.js/index.html/style.css).
 ## Esperando algo del usuario
 Regla del 18/11 (`OBJETIVOS.md`): el cuadro enseña **solo las tres primeras**; las demás esperan en cola sin enseñarse. Solo lo que verá el jugador; lo técnico lo decide el director y lo apunta. Forma: `**Título**: pregunta (A) opción [recomendado]; (B) opción. Por qué: una frase.`
+- **Politeia nueva, diseño PL9b (https://claude.ai/artifact/H7TicK9hSYyDQvBpymzaE6)**: (1) primera época (A) Atenas 594–479 [recomendado] / (B) 594–508; (2) andar (A) tocar el suelo [recomendado] / (B) palanca; (3) si te matan o derrocan (A) fin con crónica y repetir la estación [recomendado] / (B) sigue el heredero; (4) orden (A) reglas y ciudad, luego el mar [recomendado] / (B) el mar primero. Construirlo: ≈20 sesiones.
 
 
 ## Propuestas por aprobar
