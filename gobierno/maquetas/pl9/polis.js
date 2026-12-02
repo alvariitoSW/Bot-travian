@@ -482,7 +482,7 @@ function paso(dt, t) {
   actualizarHumo(t, dt); pintarGente(t); aguaN.offset.set(t * 0.004, t * 0.0025);
   // rótulos
   if (cam.mapaT > 0.9) { for (const [id, l] of Object.entries(LUG)) { const [x, y, ok] = proyectar(new THREE.Vector3(l.x, H(l.x, l.z) + (id === 'agora' ? 0 : 4), l.z)); const r = rots[id]; r.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-100%)`; r.style.visibility = ok ? 'visible' : 'hidden'; } rotMeg.style.display = 'none'; }
-  else { const [x, y, ok] = proyectar(posGente(megacles, 2.5)); rotMeg.style.display = ok && cam.mapaT < 0.1 ? 'block' : 'none'; rotMeg.style.transform = `translate(${clamp(x, 52, innerWidth - 52).toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-100%)`; for (const r of Object.values(rots)) r.style.display = 'none'; if (cam.mapaT > 0.1) for (const r of Object.values(rots)) r.style.display = 'block', r.style.visibility = 'hidden'; }
+  else { const [x, y, ok] = proyectar(posGente(megacles, 1.75)); rotMeg.style.display = ok && cam.mapaT < 0.1 ? 'block' : 'none'; rotMeg.style.transform = `translate(${clamp(x, 52, innerWidth - 52).toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-100%)`; for (const r of Object.values(rots)) r.style.display = 'none'; if (cam.mapaT > 0.1) for (const r of Object.values(rots)) r.style.display = 'block', r.style.visibility = 'hidden'; }
 }
 
 /* ---------------- arranque ---------------- */
