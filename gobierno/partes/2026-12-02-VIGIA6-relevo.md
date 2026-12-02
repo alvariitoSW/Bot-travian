@@ -41,3 +41,4 @@ Ninguna, salvo esperar su «hecho» del conector Weir.
 - 20:15 · RD6 cerró (estudio del óleo; MIT/CC0, recomendado como pincel de taller tras la 1.0): rama `rd6-oleo-patch` unida (solo gobierno/). Preguntas al usuario hechas por el vigía 6; su respuesta va a «Después de la 1.0».
 - 20:15 · PL8d cerró con **7,7** (no sube). Abierta **PL8e** arreglos (`session_01QiKC36KR4VoTKopq3e7nYY`, rama `pl8-politeia-paseo`, ≈1,2 M, tope 2,4). Luego re-examen y, si llega a 8,5, enseñar y SB33.
 - Pendiente: estudio de https://starknightt.github.io/fjord-flight/ (pedido del usuario 20:08); falta permitir ese host en la red (la petición se cortó por un reinicio).
+- 20:25 · EX-OBP1e: **8,3** conjunto / **8,0** duelo (a4ca844). No cierra. Enseñado al usuario con 4 capturas; preguntas «vuelta 10» y «Fjord Flight» en la bitácora.

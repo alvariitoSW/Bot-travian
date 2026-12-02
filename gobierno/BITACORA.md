@@ -649,6 +649,8 @@ Lo hecho, con su commit y su parte, está en `TABLERO.md`.
 - 01/12 · Usuario «Sí a todo lo recomendado» (portada): «Cuadro vivo», subtítulo «Vida en la Antigüedad», fondo = cuadro de tu partida. Se construye MN5b (`session_01QiKC39hZQfbcLYAEjyjAHU`, tope 4 M; única «de paso» en ui.js/index.html/style.css).
 ## Esperando algo del usuario
 Regla del 18/11 (`OBJETIVOS.md`): el cuadro enseña **solo las tres primeras**; las demás esperan en cola sin enseñarse. Solo lo que verá el jugador; lo técnico lo decide el director y lo apunta. Forma: `**Título**: pregunta (A) opción [recomendado]; (B) opción. Por qué: una frase.`
+- **Muro de hoplitas, vuelta 10**: el examen da 8,3 (antes 8,0) y duelo 8,0 (antes 7,0); falta poco para 8,5. ¿Otra vuelta? (A) Sí: chispas visibles al parar y lanza de aviso roja, un vídeo corto del duelo, silueta del escudo al chocar y cielo a contraluz [recomendado]; (B) Dar el muro por bueno con 8,3 y pasar al paso 2 del plan de batallas. Por qué: está muy cerca y lo que falta es concreto.
+- **Estudiar Fjord Flight** (https://starknightt.github.io/fjord-flight/): para abrir la sesión hay que dejar entrar ese sitio en la red; la petición se cortó dos veces. (A) Te la vuelvo a pedir y abro el estudio (≈1 M) [recomendado]; (B) Lo dejamos para después de la 1.0. Por qué: lo pediste tú.
 
 
 ## Propuestas por aprobar
