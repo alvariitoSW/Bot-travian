@@ -47,10 +47,15 @@ export const POSTURAS = {
   estoca2Q: { base: 'empujeQA', brazo: 'lanzada1', inclina: 8, elev: 5, lat: 0.15 }, estoca2M: { base: 'empujeA', brazo: 'lanzada1', inclina: 8, elev: 5, lat: 0.15 },
   /* las dos al acercarse (a unos 6 m): bajadas, casi paralelas */
   estocaW: { base: 'andarA', brazo: 'lanzada1', inclina: 4, elev: -2, lat: 0 },
-  inclQ: { base: 'empujeQA', inclina: 12, elev: 60, lat: 0 }, inclM: { base: 'empujeA', inclina: 10, elev: 60, lat: 0 } };
+  inclQ: { base: 'empujeQA', inclina: 12, elev: 60, lat: 0 }, inclM: { base: 'empujeA', inclina: 10, elev: 60, lat: 0 },
+  /* v9 · ABIERTO (le has parado el golpe): se lee por el cuerpo y no por un color. Trastabilla medio paso atrás, el brazo del aspis se le va
+     hacia fuera y abajo (el pecho queda al descubierto), el tronco gira hacia su izquierda y se echa atrás. abre = [hacia fuera, hacia abajo] en grados,
+     gira = el tronco sobre la cadera, atras = m del medio paso; todo entra en los primeros «rampa» cuadros del clip */
+  abiertoX: { base: 'abierto', abre: [30, 58], gira: 22, inclina: -15, atras: 0.3, rampa: 9 } };
 function sintetiza(MOV, asta, nombres) {
   const C = MOV.clips, NB = 36, T0 = MOV.T, F = MOV.j.cuadros, iH = n => nombres.indexOf(n);
   const brazo = ['clavicle.R', 'shoulder01.R', 'upperarm01.R', 'upperarm02.R', 'lowerarm01.R', 'lowerarm02.R', 'wrist.R'].map(iH), pecho = iH('spine01'), wr = iH('wrist.R'), cad = iH('spine05');
+  const brazoI = ['upperarm01.L', 'upperarm02.L', 'lowerarm01.L', 'lowerarm02.L', 'wrist.L'].map(iH).filter(i => i >= 0), hI = iH('upperarm01.L'), HOMBRO = [0.19, 1.4, 0], G = Math.PI / 180;
   const arriba = nombres.map((n, i) => /^(root|pelvis|upperleg|lowerleg|foot)/.test(n) ? -1 : i).filter(i => i >= 0);
   const mano = [0, 1, 2].map(q => asta.regaton[q] + (asta.punta[q] - asta.regaton[q]) * 0.29);
   const fila = (f, h) => Array.from(T0.subarray((f * NB + h) * 12, (f * NB + h) * 12 + 12));
@@ -60,7 +65,11 @@ function sintetiza(MOV, asta, nombres) {
     for (let f = 0; f < b.n; f++) {
       const M = []; for (let h = 0; h < NB; h++) M.push(fila(b.ini + f, h));
       if (fb >= 0) { const K = mul(M[pecho], inv(fila(fb, pecho))); for (const h of brazo) M[h] = mul(K, fila(fb, h)); }
-      if (P.inclina) { const piv = ap3(M[cad], [0, 0.98, 0]), R = sobre(giroEje([1, 0, 0], P.inclina * Math.PI / 180), piv); for (const h of arriba) M[h] = mul(R, M[h]); }
+      const e = P.rampa ? ss(f / P.rampa) : 1;
+      if (P.abre && hI >= 0) { const piv = ap3(M[hI], HOMBRO), R = mul(sobre(giroEje([0, 1, 0], P.abre[0] * e * G), piv), sobre(giroEje([1, 0, 0], P.abre[1] * e * G), piv)); for (const h of brazoI) M[h] = mul(R, M[h]); }
+      if (P.gira) { const piv = ap3(M[cad], [0, 0.98, 0]), R = sobre(giroEje([0, 1, 0], P.gira * e * G), piv); for (const h of arriba) M[h] = mul(R, M[h]); }
+      if (P.inclina) { const piv = ap3(M[cad], [0, 0.98, 0]), R = sobre(giroEje([1, 0, 0], P.inclina * e * Math.PI / 180), piv); for (const h of arriba) M[h] = mul(R, M[h]); }
+      if (P.atras) for (let h = 0; h < NB; h++) M[h][11] -= P.atras * e;
       if (P.elev != null) { const pu = ap3(M[wr], asta.punta), re = ap3(M[wr], asta.regaton), u = pu.map((v, q) => v - re[q]), lu = Math.hypot(...u), e = P.elev * Math.PI / 180;
         const obj = [P.lat || 0, Math.sin(e), Math.cos(e)], lo = Math.hypot(...obj);
         M[wr] = mul(sobre(de2(u.map(v => v / lu), obj.map(v => v / lo)), ap3(M[wr], mano)), M[wr]); }
@@ -142,15 +151,16 @@ function tine(mat, color, clave) {
     sh.fragmentShader = 'uniform vec3 uTinte;\n' + sh.fragmentShader.replace('{ float alto = vObj.y;', '{ float lm = dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11)), sa = max(diffuseColor.r, max(diffuseColor.g, diffuseColor.b)) - min(diffuseColor.r, min(diffuseColor.g, diffuseColor.b)); float piel = smoothstep(0.14, 0.24, diffuseColor.r - diffuseColor.b) * step(diffuseColor.b, diffuseColor.g + 0.01); float kl = 0.8 * smoothstep(0.12, 0.35, lm) * (1.0 - smoothstep(0.16, 0.4, sa)) * (1.0 - piel) * (1.0 - smoothstep(1.4, 1.48, vObj.y)); diffuseColor.rgb = mix(diffuseColor.rgb, uTinte * (0.55 + 1.1 * lm), kl);\n /* v6b · DESDE ARRIBA (uMasa = 0): manda el color del bando. Todo lo que no es piel (lino, coraza, cimera, yelmo) va a su color, por la máscara del modelo y no por el tono (con la luz de tarde el lino del soldado fino pasaba por piel y salía naranja); el bronce conserva algo de su brillo */\n { float zona = (1.0 - smoothstep(0.26, 0.29, abs(vRep.x))) * smoothstep(0.74, 0.80, vRep.y) * (1.0 - smoothstep(1.42, 1.47, vRep.y)) * step(vRep.w, 0.5); float arr = 1.0 - uMasa, l2 = dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11)); diffuseColor.rgb = mix(diffuseColor.rgb, uTinte * (0.50 + 1.25 * l2), arr * mix(0.86, 0.5, obBronce) * (1.0 - obPiel * (1.0 - zona))); }\n float alto = vObj.y;'); };
   const k0 = mat.customProgramCacheKey; mat.customProgramCacheKey = () => k0() + '-' + clave + '-arr2'; return mat;
 }
-/* el aviso del rival que tienes delante (rojo: arma el golpe; verde: abierto). No es un contorno dibujado: es él mismo, pintado otra vez
-   encima como LUZ (se suma): un filo de color donde su figura se vuelve canto y su lanza encendida. No cuenta en la medida de choques */
+/* el aviso del rival que tienes delante mientras ARMA el golpe (v9): solo su ARMA avisa. Es él mismo pintado otra vez encima como LUZ (se
+   suma), pero del cuerpo no queda nada (se descarta): solo la lanza, punta y asta, con un brillo cálido rojo-naranja. Ni tinte ni brillo de
+   cuerpo entero. Lo «abierto» (verde) ya no lleva luz: se lee por su postura (abiertoX). No cuenta en la medida de choques */
 function silueta(mat, u) {
   const m = mat.clone(), ob = mat.onBeforeCompile;
   m.onBeforeCompile = (sh, r) => { ob(sh, r); sh.uniforms.uSil = u;
-    sh.vertexShader = 'varying float vArma;\n' + sh.vertexShader.replace('#include <project_vertex>', 'vArma = abs(aSet - 1.0) < 0.5 ? 1.0 : 0.0; transformed += normalize(objectNormal) * (0.006 + 0.012 * vArma);\n#include <project_vertex>');
-    sh.fragmentShader = 'uniform vec3 uSil; varying float vArma;\n' + sh.fragmentShader.replace(/}\s*$/, ' float fs = pow(1.0 - saturate(dot(normal, normalize(vViewPosition))), 1.8); gl_FragColor = vec4(uSil * (fs * 1.9 + vArma * 1.3 + 0.16) + vec3(1.0, 0.85, 0.6) * (pow(fs, 3.0) * 0.9 + vArma * 0.55) * step(uSil.g, uSil.r), 1.0);\n}'); };
+    sh.vertexShader = 'varying float vArma;\n' + sh.vertexShader.replace('#include <project_vertex>', 'vArma = abs(aSet - 1.0) < 0.5 ? 1.0 : 0.0; transformed += normalize(objectNormal) * 0.016 * vArma;\n#include <project_vertex>');
+    sh.fragmentShader = 'uniform vec3 uSil; varying float vArma;\n' + sh.fragmentShader.replace(/}\s*$/, ' if (vArma < 0.5) discard; float fs = pow(1.0 - saturate(dot(normal, normalize(vViewPosition))), 1.5); gl_FragColor = vec4(uSil * (1.25 + 1.2 * fs) + vec3(1.0, 0.45, 0.16) * (0.6 + 0.6 * fs), 1.0);\n}'); };
   m.side = THREE.FrontSide; m.transparent = true; m.blending = THREE.AdditiveBlending; m.depthWrite = false; m.polygonOffset = true; m.polygonOffsetFactor = -1; m.polygonOffsetUnits = -2; m.fog = false;
-  m.customProgramCacheKey = () => 'ob-p1-aviso-luz'; return m;
+  m.customProgramCacheKey = () => 'ob-p1-aviso-arma'; return m;
 }
 const DORY = 0.23;   /* m que se adelanta la lanza en la mano (agarre por el tercio de atrás; manos.js) */
 export const CERCA = { n: 22, d: [13, 32, 80] };   /* cuántos con el nivel fino y hasta qué distancia (m) cada nivel */
@@ -226,7 +236,7 @@ export async function crearHoplitas({ escena, cap = 96 }) {
           if (falta(f0) > 0) { let g = f0, mf = falta(f0); for (let q = 1; q < c.n && mf > 0; q++) for (const f of [f0 - q, f0 + q]) if (f >= 0 && f < c.n && mf > 0) { const x = falta(f); if (x < mf - 1e-4) { mf = x; g = f; } } if (g !== f0) { r.f = g; r.v = 0; } } }
         return r;
       }
-      if (d.fase === 'abierto') { const r = en('abierto', ahora - (d.hasta - DUELO.abierto)); r.fam = 'abierto'; return r; }
+      if (d.fase === 'abierto') { const r = en('abiertoX', ahora - (d.hasta - DUELO.abierto)); r.fam = 'abierto'; return r; }
     }
     if (h.recula > ahora && h.recula - ahora < 0.9) { const r = en(azar(sem, 15) < 0.5 ? 'encaja' : 'encaja2', 0.9 - (h.recula - ahora)); r.fam = 'encaja'; return r; }
     /* v8: a unos 6 m del enemigo las dos primeras filas bajan la lanza a la estocada, cada uno a su hora (Tuc. 5.70; plan v7, s. 6–8); trabados, la 3.ª y
@@ -247,6 +257,8 @@ export async function crearHoplitas({ escena, cap = 96 }) {
   }
   let tAnt = null; const porId = new Map(), ALC = {};
   /* adel: segundos que el dibujo va por delante del último paso de las reglas (para que nadie ande a saltos de 1/30 s) */
+  /* v9 · el tirón: cuando tu golpe entra, el herido se va hacia atrás un palmo y vuelve (0,42 s). Solo dónde se pinta; el motor no cambia */
+  const TIRON = new Map(), tiron = (h, dx, dz, t) => { const l = Math.hypot(dx, dz) || 1; TIRON.set(h.id, { dx: dx / l, dz: dz / l, t }); };
   function pinta(hombres, camara, ahora, { oculta = null, lejosCam = 0.8, ver = () => true, H = null, adel = 0 } = {}) {
     const t = ahora + adel, dt = tAnt == null ? 0 : Math.min(0.1, Math.max(0, t - tAnt)); tAnt = t;
     for (const b of ['a', 'b']) { for (const tr of T[b]) tr.limpiar(); SIL[b].limpiar(); for (const c of CAPAS[b]) c.limpiar(t); }
@@ -346,7 +358,8 @@ export async function crearHoplitas({ escena, cap = 96 }) {
     for (const [d2, h, x0, z0, V] of lista) {
       const d = Math.sqrt(d2), n = usados[h.bando][0] < CERCA.n && d < CERCA.d[0] ? 0 : d < CERCA.d[1] ? 1 : d < CERCA.d[2] ? 2 : 3;
       const tr = T[h.bando][n], i = tr.sig(); if (i < 0) { V.pintado = null; continue; } usados[h.bando][n]++;
-      const x = x0 + V.sx, z = z0 + V.sz;
+      let x = x0 + V.sx, z = z0 + V.sz;
+      const ti = TIRON.get(h.id); if (ti) { const u = (ahora - ti.t) / 0.42; if (u < 0 || u >= 1 || !h.vivo) TIRON.delete(h.id); else { const k = 0.26 * (u < 0.18 ? ss(u / 0.18) : 1 - ss((u - 0.18) / 0.82)); x += ti.dx * k; z += ti.dz * k; } }
       P.set(x, H ? H(x, z) : 0, z); Q.setFromAxisAngle(Y, V.giroP); E.set(V.tl, V.tl, V.tl); M4.compose(P, Q, E); tr.matriz(i, M4.elements); V.m16.set(M4.elements);
       const var4 = [azar(h.semilla, 1), azar(h.semilla, 2), azar(h.semilla, 3), azar(h.semilla, 4)]; tr.vars(i, var4);
       const c = C[V.k], g = tr.malla.geometry.attributes, a = Math.floor(V.f), b = Math.min(a + 1, c.n - 1), w = V.f - a;
@@ -451,5 +464,5 @@ export async function crearHoplitas({ escena, cap = 96 }) {
       if (rad < propio.rr - 0.02 && pen > 0.025) out.push({ id: h.id, fila: h.fila, clip: V.k, cuanto: Math.round(pen * 100) / 100 }); }
     return out;
   }
-  return { pinta, tira, cabezaEscudo, lanzaDe, vis, ALC, masa: v => { U_MASA.value = v; }, resalta: ponResalta, T, S, clips: C, mallas: () => [...T.a, ...T.b].map(t => t.malla), zancada: C.andarG.zancada };
+  return { pinta, tira, cabezaEscudo, lanzaDe, vis, ALC, masa: v => { U_MASA.value = v; }, resalta: ponResalta, tiron, T, S, clips: C, mallas: () => [...T.a, ...T.b].map(t => t.malla), zancada: C.andarG.zancada };
 }

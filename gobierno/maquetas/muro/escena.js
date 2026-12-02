@@ -13,6 +13,7 @@ import { crearBatalla, MURO } from '../../../js/batalla/motor.js';
 import { DUELO } from '../../../js/batalla/duelo.js';
 import { crearHoplitas } from './soldados.js';
 import { crearPolvo } from './polvo.js';
+import { crearChispas } from './chispas.js';
 import * as Son from '../a-pie/sonido.js';
 
 const $ = id => document.getElementById(id), Q = new URLSearchParams(location.search);
@@ -87,11 +88,12 @@ const raya = (() => { const c = document.createElement('canvas'); c.width = 256;
   const lado = g.createLinearGradient(0, 0, 256, 0); lado.addColorStop(0, 'rgba(0,0,0,1)'); lado.addColorStop(0.08, 'rgba(0,0,0,0)'); lado.addColorStop(0.92, 'rgba(0,0,0,0)'); lado.addColorStop(1, 'rgba(0,0,0,1)'); g.globalCompositeOperation = 'destination-out'; g.fillStyle = lado; g.fillRect(0, 0, 256, 32);
   const m = new THREE.Mesh(new THREE.PlaneGeometry(12, 2.4).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3 }));
   m.renderOrder = 0; m.visible = false; escena.add(m); return m; })();
-/* el aro del rival que tienes delante: rojo mientras arma el golpe, verde mientras está abierto. En el suelo, no encima de nadie */
-const aro = new THREE.Mesh(new THREE.RingGeometry(0.5, 0.62, 40).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xe0533c, transparent: true, opacity: 0.85, depthWrite: false, fog: false }));
+/* el aro del rival que tienes delante: rojo mientras arma el golpe, verde apagado mientras está abierto. En el suelo, fino y discreto, no encima de nadie */
+const aro = new THREE.Mesh(new THREE.RingGeometry(0.54, 0.6, 40).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xe0533c, transparent: true, opacity: 0.5, depthWrite: false, fog: false }));
 aro.renderOrder = 3; aro.visible = false; escena.add(aro);
 
 /* ---------- la batalla (las reglas) ---------- */
+const CH = crearChispas(escena);   /* v9: las chispas de bronce de tus paradas */
 let B = null, HO = null, PO = null, pausa = false, vista = Q.get('vista') || null, sacude = 0, paron = 0, fin = null, acum = 0;
 const TU = { col: 7 };   /* tu hombre: la primera fila, la punta derecha (el sitio del jefe en la falange griega: Tucídides 5.71; Heródoto 6.111) */
 function nueva({ za = 9, zb = -9, filasB = 8, semilla = SEMILLA } = {}) {
@@ -199,6 +201,9 @@ function eventos(L, callado = false) {
       if (callado) continue;
       if (e.res === 'parada' || e.res === 'bloqueo') { Son.madera(cerca ? 1 : 0.5, pan(mx, mz)); if (e.res === 'parada') Son.hierro(pan(mx, mz), 0.02, cerca ? 0.9 : 0.4); }
       else if (e.res === 'herida' || e.res === 'muerte') { Son.hierro(pan(mx, mz), 0, cerca ? 1 : 0.5); Son.herido(pan(mx, mz), 0.08); }
+      /* v9: tu parada suelta chispas de bronce en el aspis del que para; tu golpe que entra echa atrás al rival (tirón) */
+      if (cerca && (e.res === 'parada' || e.res === 'bloqueo')) { const dx = a.x - b.x, dz = a.z - b.z, l = Math.hypot(dx, dz) || 1, ex = b.x + dx / l * 0.42, ez = b.z + dz / l * 0.42; CH.salta(ex, H(ex, ez) + 1.12, ez, dx, dz, e.res === 'parada' ? 14 : 9); }
+      if (a === yo && (e.res === 'herida' || e.res === 'muerte')) HO.tiron(b, b.x - a.x, b.z - a.z, B.t);
       if (cerca && e.res !== 'falla' && e.res !== 'aire') { paron = e.res === 'muerte' ? 0.14 : 0.09; sacude = Math.max(sacude, e.res === 'herida' || e.res === 'muerte' ? 0.55 : 0.35); }
     } else if (e.tipo === 'arma' && !callado && e.a === (yo && yo.id)) Son.esfuerzo(pan(B.porId(e.de).x, B.porId(e.de).z), 0.6);
     else if (e.tipo === 'cae' && PO) PO.sopla(e.x, H(e.x, e.z), e.z, 1);
@@ -243,7 +248,7 @@ function pinta() {
   const ver = (x, z) => frustum.containsPoint(V3.set(x, H(x, z) + 0.9, z)) || frustum.containsPoint(V3.set(x, H(x, z) + 2.2, z)) || frustum.containsPoint(V3.set(x, H(x, z), z));
   const yo = B.tu.hombre();
   const r0 = yo && yo.vivo && !LEJOS() ? (yo.rival || B.rivalDe(yo)) : null, f0 = r0 && r0.d.fase;
-  HO.resalta(r0 && (f0 === 'arma' || f0 === 'golpe' || f0 === 'abierto') ? r0 : null, f0 === 'abierto' ? '#6fd44e' : '#ff4a2e');
+  HO.resalta(r0 && (f0 === 'arma' || f0 === 'golpe') ? r0 : null, '#ff4a2e');   /* v9: solo su lanza avisa, y solo mientras arma; abierto se lee por su postura */
   HO.masa(vista === 'arriba' ? 0 : 1);
   HO.pinta(B.hombres, camara, B.t, { oculta: LEJOS() ? null : yo, lejosCam: LEJOS() ? 0 : 0.85, ver, H, adel: pausa ? 0 : Math.min(acum, 1 / 30) });
   let n = 0; for (const h of B.hombres) { if (h.fuera || n >= 260) continue;
@@ -256,7 +261,7 @@ function pinta() {
   /* el aro del rival */
   const r = yo && yo.vivo && !LEJOS() ? (yo.rival || B.rivalDe(yo)) : null, f = r && r.d.fase;
   aro.visible = !!r && (f === 'arma' || f === 'golpe' || f === 'abierto');
-  if (aro.visible) { aro.position.set(r.x, H(r.x, r.z) + 0.04, r.z); aro.material.color.set(f === 'abierto' ? 0x7cc65e : 0xe0533c); }
+  if (aro.visible) { aro.position.set(r.x, H(r.x, r.z) + 0.04, r.z); aro.material.color.set(f === 'abierto' ? 0x5f8a4c : 0xe0533c); }
   $('bEscudo').classList.toggle('lee', !!r && (f === 'arma' || f === 'golpe')); $('bGolpe').classList.toggle('ok', !!r && f === 'abierto');
 }
 
@@ -305,7 +310,7 @@ function avanza(dtR) {
       acum += dtR * esc; while (acum >= 1 / 30) { acum -= 1 / 30; const e = B.paso(1 / 30); guion(); eventos(e); }
       tSon += dtR; if (tSon > 0.5) { tSon = 0; const k = B.bloques[0].cols.filter(c => c.nEmp).length / 8; try { Son.lucha(k); } catch (e) { /* sin sonido */ } }
       polvoChoque(dtR);
-      PO.paso(dtR, camara);
+      PO.paso(dtR, camara); CH.paso(dtR);
     }
     sacude = Math.max(0, sacude - dtR * 2.2);
     apunta(dtR); pinta(); tBanda += dtR; if (tBanda > 0.2) { tBanda = 0; banda(); }
