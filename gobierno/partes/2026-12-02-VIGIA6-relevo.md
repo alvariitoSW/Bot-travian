@@ -33,3 +33,8 @@ Ninguna, salvo esperar su «hecho» del conector Weir.
 2. `send_message` a PL8d, OB-P1v9 y RD6: que desde ahora avisen a tu sesión.
 3. Preséntate al usuario en una frase, con lo que está en marcha.
 4. Vigila tu contexto: al 45 %, relevo igual.
+
+## Vigía 7 (20:06)
+- Tarea del botón: `trig_01SCk7JxNV78tZXNcBw64QBt` (la del 6, desactivada). Cuadro publicado (versión 500).
+- OB-P1v9 cerró (b8c01dc, página v7, gasto ≈2,6 M; la sesión quedó archivada). Abierto **EX-OBP1e** (`session_01QiKC3ApeZy7PaGpbKmGDJ5`, rama `ob-p1-muro-hoplitas`) para su examen.
+- PL8d y RD6 avisados de que escriban al vigía 7.
