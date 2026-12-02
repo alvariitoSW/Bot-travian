@@ -38,3 +38,6 @@ Ninguna, salvo esperar su «hecho» del conector Weir.
 - Tarea del botón: `trig_01SCk7JxNV78tZXNcBw64QBt` (la del 6, desactivada). Cuadro publicado (versión 500).
 - OB-P1v9 cerró (b8c01dc, página v7, gasto ≈2,6 M; la sesión quedó archivada). Abierto **EX-OBP1e** (`session_01QiKC3ApeZy7PaGpbKmGDJ5`, rama `ob-p1-muro-hoplitas`) para su examen.
 - PL8d y RD6 avisados de que escriban al vigía 7.
+- 20:15 · RD6 cerró (estudio del óleo; MIT/CC0, recomendado como pincel de taller tras la 1.0): rama `rd6-oleo-patch` unida (solo gobierno/). Preguntas al usuario hechas por el vigía 6; su respuesta va a «Después de la 1.0».
+- 20:15 · PL8d cerró con **7,7** (no sube). Abierta **PL8e** arreglos (`session_01QiKC36KR4VoTKopq3e7nYY`, rama `pl8-politeia-paseo`, ≈1,2 M, tope 2,4). Luego re-examen y, si llega a 8,5, enseñar y SB33.
+- Pendiente: estudio de https://starknightt.github.io/fjord-flight/ (pedido del usuario 20:08); falta permitir ese host en la red (la petición se cortó por un reinicio).
