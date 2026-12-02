@@ -328,7 +328,21 @@ export async function crearHoplitas({ escena, cap = 96 }) {
         const Fx = Math.sin(h.bloque.yaw), Fz = -Math.cos(h.bloque.yaw), suyos = lista.filter(o => o[1] !== h && o[1].vivo && o[1].bando === h.bando).map(o => [o[4].m16[12], o[4].m16[14]]);
         const def = p => Math.max(...cerca.map(c => 0.78 - aC(c, x0 - Fx * p, z0 - Fz * p))), libre = p => suyos.every(([x, z]) => Math.hypot(x - x0 + Fx * p, z - z0 + Fz * p) >= Math.min(0.72, Math.hypot(x - x0, z - z0)));
         let mejor = [def(0), 0]; for (const p of [0.05, 0.1, 0.15, 0.2]) { if (!libre(p)) break; const d = def(p); if (d < mejor[0] - 1e-3) mejor = [d, p]; if (d <= 0) break; }
-        if (mejor[1]) { V.m16[12] = x0 - Fx * mejor[1]; V.m16[14] = z0 - Fz * mejor[1]; V.sx += -Fx * mejor[1]; V.sz += -Fz * mejor[1]; } } }
+        if (mejor[1]) { V.m16[12] = x0 - Fx * mejor[1]; V.m16[14] = z0 - Fz * mejor[1]; V.sx += -Fx * mejor[1]; V.sz += -Fz * mejor[1]; } }
+      /* v8d: retoque final de lado (reloj parado): el de la 2.ª fila atrás que aún queda pegado a uno de una fila de delante (< 0,78 m) o a su lanza
+         (< LIBRE del eje) se corre de lado, como mucho 0,4 m, si no se echa encima de nadie ni de un caído. Nadie más se mueve */
+      const vivos = lista.filter(e => e[1].vivo && !e[1].huye && e[1].bloque).sort((p, q) => p[1].fila - q[1].fila);
+      for (const e of vivos) { const h = e[1], V = e[4]; if (h.fila < 1) continue; const x0 = V.m16[12], z0 = V.m16[14], Lx = Math.cos(h.bloque.yaw), Lz = Math.sin(h.bloque.yaw);
+        const delante = vivos.filter(o => o[1] !== h && o[1].bando === h.bando && o[1].fila < h.fila && Math.hypot(o[4].m16[12] - x0, o[4].m16[14] - z0) < 2.4), mios = muestras(h);
+        const pts = []; for (const o of delante) for (const p of muestras(o[1])) if (Math.hypot(p[0] - x0, p[1] - z0) < 1.4) pts.push(p);
+        const def = (sx, sz) => { let d = 0; for (const o of delante) { const ox = o[4].m16[12], oz = o[4].m16[14]; d = Math.max(d, 0.78 - Math.hypot(ox - x0 - sx, oz - z0 - sz));
+            for (const p of mios) d = Math.max(d, LIBRE - Math.hypot(p[0] + sx - ox, p[1] + sz - oz)); }
+          for (const p of pts) d = Math.max(d, LIBRE - Math.hypot(p[0] - x0 - sx, p[1] - z0 - sz)); return d; };
+        const d0 = def(0, 0); if (d0 <= 0) continue;
+        const otros = lista.filter(o => o[1] !== h && o[1].vivo).map(o => [o[4].m16[12], o[4].m16[14], o[1].bando === h.bando ? 0.84 : 0.72]);
+        const libre = (sx, sz) => otros.every(([x, z, r]) => Math.hypot(x - x0 - sx, z - z0 - sz) >= Math.min(r, Math.hypot(x - x0, z - z0))) && ten.every(c => aC(c, x0 + sx, z0 + sz) >= Math.min(0.78, aC(c, x0, z0)));
+        let mejor = [d0, 0]; for (const p of [0.05, -0.05, 0.1, -0.1, 0.15, -0.15, 0.2, -0.2, 0.25, -0.25, 0.3, -0.3, 0.35, -0.35, 0.4, -0.4]) { const sx = Lx * p, sz = Lz * p; if (!libre(sx, sz)) continue; const d = def(sx, sz); if (d < mejor[0] - 1e-3) mejor = [d, p]; if (d <= 0) break; }
+        if (mejor[1]) { const sx = Lx * mejor[1], sz = Lz * mejor[1]; V.m16[12] += sx; V.m16[14] += sz; V.sx += sx; V.sz += sz; } } }
     for (const [d2, h, x0, z0, V] of lista) {
       const d = Math.sqrt(d2), n = usados[h.bando][0] < CERCA.n && d < CERCA.d[0] ? 0 : d < CERCA.d[1] ? 1 : d < CERCA.d[2] ? 2 : 3;
       const tr = T[h.bando][n], i = tr.sig(); if (i < 0) { V.pintado = null; continue; } usados[h.bando][n]++;
