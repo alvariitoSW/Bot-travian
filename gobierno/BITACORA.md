@@ -657,6 +657,7 @@ Lo hecho, con su commit y su parte, está en `TABLERO.md`.
 - 01/12 · Usuario «Sí a todo lo recomendado» (portada): «Cuadro vivo», subtítulo «Vida en la Antigüedad», fondo = cuadro de tu partida. Se construye MN5b (`session_01QiKC39hZQfbcLYAEjyjAHU`, tope 4 M; única «de paso» en ui.js/index.html/style.css).
 ## Esperando algo del usuario
 Regla del 18/11 (`OBJETIVOS.md`): el cuadro enseña **solo las tres primeras**; las demás esperan en cola sin enseñarse. Solo lo que verá el jugador; lo técnico lo decide el director y lo apunta. Forma: `**Título**: pregunta (A) opción [recomendado]; (B) opción. Por qué: una frase.`
+- **Lámina viva (CT1, https://claude.ai/artifact/21tqgu7uxJsDDjic4gQoSW)**: el gist «Casa Tropical» no tiene licencia (solo ideas) y en el móvil iría a 1–5 cuadros/s; nuestra prueba rehace tus láminas con ~950 manchas a 24–32 cuadros/s y ≈50 KB. (1) (A) fondo vivo [recomendado] / (B) lámina fija; (2) (A) después de la 1.0 [recomendado] / (B) ya, dentro de PL9; (3) usar el método para que el juez de aspecto compare con tus láminas (A) sí [recomendado] / (B) no.
 
 
 ## Propuestas por aprobar

@@ -50,3 +50,4 @@ Ninguna, salvo esperar su «hecho» del conector Weir.
 - 21:12 · Usuario «sí a lo recomendado» (óleo 1A 2A 3A, FF1 5A, 7A): apuntado. Abierta CT1 (gist «Casa Tropical»). Recordatorio PL9 actualizado con FF1.
 - 21:26 · OB-P1m cerró (4fa65a8, 6ef5f33; ≈1,2 M): causa base href fuera del Artifact + sin aviso sin WebGL2; arreglado, vídeos de respaldo; página del muro v8. Archivada. Contexto del vigía 7: 32 %.
 - 21:38 · PL9 abierta ya («1C» vía vigía 6); recordatorio del lunes borrado.
+- 21:40 · CT1 cerró (≈0,9 M), rama unida (solo gobierno/), archivada; enseñado con 3 capturas; aviso a PL9 de la ruta real de las láminas (assets/politeia/escena-*.webp).
