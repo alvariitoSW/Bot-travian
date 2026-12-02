@@ -187,7 +187,7 @@ ok(BUENOS.filter(f => todos[f] >= 1).length >= 2, '6. finales buenos (≥ 2 de 3
   ok(A.medio.votacion.aprobado && A.medio.ley && A.medio.ley.crisis === 'Las deudas' && A.medio.ley.despues === A.medio.ley.antes - 2 && !A.medio.ley.rechazada, 'P8e. aprobar con crisis guarda medio.ley: ' + JSON.stringify(A.medio.ley));
   ok(A.casas.caballo.memoria.concat(A.casas.delfin.memoria, A.casas.carnero.memoria, A.casas.gallo.memoria).every(m => !/crecieran/.test(m.t)), 'P8e. aprobar la ley no deja el recuerdo «crecieran»');
   ok(/^La ley baja las deudas de \d a \d/.test(A.medio.frase) && /^Las deudas bajaron a \d, pero siguen: atájalas en el paseo\.$/.test(A.medio.viene), 'P8e. frase y viene: «' + A.medio.frase + '» / «' + A.medio.viene + '»');
-  ok(A.libro.concordia.some(l => l.c === 'crisis' && l.ley && l.queda > 0 && /^Lo que queda de las deudas \(\d\)$/.test(EP.lineaLibro('concordia', l, 'Las deudas').causa)), 'P8e. libro: «Lo que queda de las deudas (n)»');
+  ok(A.libro.concordia.some(l => l.c === 'crisis' && l.ley && l.queda > 0 && /^Lo que queda de las deudas \(\d\); sin la ley, −\d+$/.test(EP.lineaLibro('concordia', l, 'Las deudas').causa)), 'P8e. libro: «Lo que queda de las deudas (n)»');
   const Rj = mk(3, E => { E.pueblo = 0; for (const c of ['caballo', 'delfin', 'carnero', 'gallo']) E.casas[c].trato = -3; EP.pasar(E); EP.jugar(E, 'votar'); });
   ok(!Rj.medio.votacion.aprobado && Rj.medio.ley.rechazada && Rj.medio.ley.despues === Rj.medio.ley.antes && /^Sin ley, las deudas siguen igual \(\d\)\.$/.test(Rj.medio.frase) && /^Rechazada: si no la atajas/.test(Rj.medio.viene), 'P8e. rechazada: «' + Rj.medio.frase + '» / «' + Rj.medio.viene + '»');
   // cumplir antes de votar mantiene el Sí

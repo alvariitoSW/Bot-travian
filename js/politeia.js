@@ -733,7 +733,7 @@
       const s = E.suceso, PP = ep(E).P, t = E.turno, lluvias = t % 2 === 1;
       // la crisis aprieta
       let rem = s.fuerza; const crisis = s.id !== 'paz';
-      if (crisis && s.id !== 'guerra' && rem > 0) { mv(E, 'concordia', 'crisis', -rem); E.libro.concordia[E.libro.concordia.length - 1].queda = rem; if (leyOk) E.libro.concordia[E.libro.concordia.length - 1].ley = true; E.cuentas.sin[s.id] = (E.cuentas.sin[s.id] || 0) + 1; nota(E, 'La crisis sin atajar (' + rem + ') quita concordia.'); if (rem >= 3 && (s.id === 'hambre' || s.id === 'peste' || s.id === 'deudas')) { mv(E, 'pueblo', 'crisis', -1); cota(E, 'pueblo', 0, 8); nota(E, 'El pueblo sufre: pueblo -1.'); } const c = CASAS[ent(E, 4)]; if (rem >= 2 && !leyOk) { E.casas[c].trato = cl(E.casas[c].trato - 1, -3, 3); mem(E, c, -1, 'dejaste que ' + ep(E).sucesos[s.id].crece); } }
+      if (crisis && s.id !== 'guerra' && rem > 0) { mv(E, 'concordia', 'crisis', -rem); E.libro.concordia[E.libro.concordia.length - 1].queda = rem; if (leyOk) { E.libro.concordia[E.libro.concordia.length - 1].ley = true; E.libro.concordia[E.libro.concordia.length - 1].sin = rem + PP.leyFuerza; } E.cuentas.sin[s.id] = (E.cuentas.sin[s.id] || 0) + 1; nota(E, 'La crisis sin atajar (' + rem + ') quita concordia.'); if (rem >= 3 && (s.id === 'hambre' || s.id === 'peste' || s.id === 'deudas')) { mv(E, 'pueblo', 'crisis', -1); cota(E, 'pueblo', 0, 8); nota(E, 'El pueblo sufre: pueblo -1.'); } const c = CASAS[ent(E, 4)]; if (rem >= 2 && !leyOk) { E.casas[c].trato = cl(E.casas[c].trato - 1, -3, 3); mem(E, c, -1, 'dejaste que ' + ep(E).sucesos[s.id].crece); } }
       if (E.pueblo <= 2) mv(E, 'concordia', 'pueblo', -1);
       mv(E, 'concordia', 'armadas', -0.5 * CASAS.filter(c => E.casas[c].trato <= -2).length);
       if (!crisis || (rem === 0 && s.id !== 'guerra')) mv(E, 'concordia', crisis ? 'atajada' : 'paz', 1);
@@ -809,7 +809,7 @@
       if (l.c === 'stasis' && m === 'concordia') return { num: '', causa: 'Stasis: la ciudad se parte; la concordia se rehace a 3', tono: 'mal' };
       let causa;
       switch (l.c) {
-        case 'crisis': causa = m === 'pueblo' ? 'El pueblo sufre con la crisis' : l.ley && l.queda ? 'Lo que queda de ' + (nombreCrisis ? (/^Salamina$/.test(nombreCrisis) ? nombreCrisis : nombreCrisis.toLowerCase()) : 'la crisis') + ' (' + l.queda + ')' : (nombreCrisis || 'Crisis'); break;
+        case 'crisis': causa = m === 'pueblo' ? 'El pueblo sufre con la crisis' : l.ley && l.queda ? 'Lo que queda de ' + (nombreCrisis ? (/^Salamina$/.test(nombreCrisis) ? nombreCrisis : nombreCrisis.toLowerCase()) : 'la crisis') + ' (' + l.queda + ')' + (l.sin ? '; sin la ley, −' + l.sin : '') : (nombreCrisis || 'Crisis'); break;
         case 'accion': causa = l.a || 'Tu paseo'; break;
         case 'impuesto': causa = 'El pueblo paga y se enfada'; break;
         case 'pueblo': causa = 'El pueblo está muy abatido (2 o menos)'; break;
