@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FF1 · prueba de cielo, bruma y sombra</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #0d1520; overflow: hidden; font: 14px system-ui, sans-serif; color: #f2e6d8; }
+  #barra { position: fixed; left: 8px; right: 8px; bottom: 8px; display: flex; gap: 6px; flex-wrap: wrap; }
+  #barra button { flex: 1; min-width: 100px; padding: 10px 6px; border: 0; border-radius: 8px; background: #2b3a55; color: inherit; font: inherit; }
+  #barra button.si { background: #8a3b2a; }
+  #nota { position: fixed; left: 8px; top: 8px; right: 8px; text-shadow: 0 1px 2px #000; }
+</style>
+</head>
+<body>
+<div id="nota">FF1 · prueba de estudio (no es el juego). <span id="ms"></span></div>
+<div id="barra">
+  <button id="bAtm" class="si">Atmósfera única: sí</button>
+  <button id="bSom" class="si">Sombra de montes: sí</button>
+  <button id="bAgua" class="si">Agua con brillo: sí</button>
+</div>
+<script type="module">
+/* Prueba FF1 (estudio, 02/12). Ideas tomadas de «Fjord Flight» (StarKnightt, MIT), escritas de nuevo en WebGL:
+   1) Atmósfera única: el cielo y la bruma usan la MISMA función de color, que mira hacia el sol; lo lejano se funde
+      exactamente con el cielo que tiene detrás. Más una bruma baja que se acumula en los valles.
+   2) Sombra de montes horneada: al crear el relieve se guarda en cada vértice «a qué altura está el horizonte mirando
+      al sol». En el sombreador, si el sol está más bajo que ese horizonte, el vértice queda en sombra. Cero coste por cuadro.
+   3) Agua: espejo barato (color del cielo según el ángulo, Fresnel) y un camino de brillos bajo el sol. */
+import * as THREE from '../../../js/vendor/three.module.min.js';
+
+const q = new URLSearchParams(location.search);
+const opt = { atm: q.get('atm') !== '0', som: q.get('som') !== '0', agua: q.get('agua') !== '0' };
+const sol = new THREE.Vector3(Math.sin(0.5), 0.09, Math.cos(0.5)).normalize();   // sol bajo, de mañana
+
+const r = new THREE.WebGLRenderer({ antialias: true });
+r.setPixelRatio(Math.min(devicePixelRatio || 1, 1.75));
+r.setSize(innerWidth, innerHeight);
+r.toneMapping = THREE.ACESFilmicToneMapping;
+document.body.prepend(r.domElement);
+const sc = new THREE.Scene();
+const cam = new THREE.PerspectiveCamera(55, innerWidth / innerHeight, 1, 30000);
+
+/* --- relieve: valle con mar en medio (ruido sencillo con semilla) --- */
+function hash(x, y) { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return s - Math.floor(s); }
+function ruido(x, y) {
+  const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi, u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf);
+  const a = hash(xi, yi), b = hash(xi + 1, yi), c = hash(xi, yi + 1), d = hash(xi + 1, yi + 1);
+  return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
+}
+function fbm(x, y) { let s = 0, a = 1, f = 1; for (let i = 0; i < 5; i++) { s += a * ruido(x * f, y * f); a *= 0.5; f *= 2.1; } return s / 1.94; }
+const T = 6000, N = 160;
+function alto(x, z) {
+  const curva = Math.sin(z / 1400) * 450;
+  const dx = Math.abs(x - curva);
+  const ladera = Math.max(0, dx - 260) / 900;
+  const h = Math.pow(Math.min(ladera, 1.6), 1.4) * 900 * (0.55 + 0.9 * fbm(x / 700 + 3, z / 700));
+  return h - 60 + 140 * fbm(x / 260, z / 260) * Math.min(1, ladera * 2);
+}
+const geo = new THREE.PlaneGeometry(T, T * 2, N, N * 2); geo.rotateX(-Math.PI / 2);
+const P = geo.attributes.position, cnt = P.count, hz = new Float32Array(cnt);
+for (let i = 0; i < cnt; i++) P.setY(i, alto(P.getX(i), P.getZ(i)));
+geo.computeVertexNormals();
+/* horneado: subir por la dirección del sol (en planta) y guardar la mayor pendiente al horizonte (tangente) */
+const sx = sol.x / Math.hypot(sol.x, sol.z), sz = sol.z / Math.hypot(sol.x, sol.z);
+for (let i = 0; i < cnt; i++) {
+  const x = P.getX(i), y = P.getY(i) + 2, z = P.getZ(i); let m = -1;
+  for (let d = 40; d < 4000; d *= 1.18) { const t = (alto(x + sx * d, z + sz * d) - y) / d; if (t > m) m = t; }
+  hz[i] = m;
+}
+geo.setAttribute('aHz', new THREE.BufferAttribute(hz, 1));
+
+/* --- la función de bruma compartida (cielo, relieve y agua la llaman igual) --- */
+const comun = {
+  uSol: { value: sol }, uAtm: { value: opt.atm ? 1 : 0 }, uSom: { value: opt.som ? 1 : 0 }, uAgua: { value: opt.agua ? 1 : 0 },
+  uT: { value: 0 },
+};
+const BRUMA = /* glsl */`
+  uniform vec3 uSol; uniform float uAtm;
+  vec3 cieloDir(vec3 d) {                     // color del cielo en la dirección d
+    float hacia = pow(max(dot(normalize(vec3(d.x, 0.0, d.z)), normalize(vec3(uSol.x, 0.0, uSol.z))), 0.0), 3.0);
+    vec3 horizonte = mix(vec3(0.55, 0.62, 0.72), vec3(1.0, 0.72, 0.48), hacia * uAtm);
+    vec3 cenit = vec3(0.18, 0.32, 0.55);
+    vec3 c = mix(horizonte, cenit, smoothstep(0.0, 0.45, d.y));
+    c += vec3(1.0, 0.8, 0.55) * pow(max(dot(d, uSol), 0.0), 400.0) * 3.0 * uAtm;   // disco suave del sol
+    c += vec3(1.0, 0.7, 0.45) * pow(max(dot(d, uSol), 0.0), 8.0) * 0.35 * uAtm;     // resplandor
+    return c;
+  }
+  vec3 bruma(vec3 col, vec3 pos, vec3 cam) {
+    vec3 rd = pos - cam; float dist = length(rd); rd /= dist;
+    if (uAtm < 0.5) {                          // la bruma de siempre: un color fijo y lineal
+      float f = smoothstep(2500.0, 9000.0, dist); return mix(col, vec3(0.55, 0.62, 0.72), f);
+    }
+    // aire: exponencial con la distancia; valle: bruma baja que pesa más cerca del agua (integrada a ojo)
+    float aire = 1.0 - exp(-dist * 0.00009);
+    float bajo = exp(-max(pos.y, 0.0) / 90.0);
+    float valle = (1.0 - exp(-dist * 0.00035)) * bajo * smoothstep(200.0, 1500.0, dist);
+    float f = clamp(aire + valle * 0.55, 0.0, 0.97);
+    return mix(col, cieloDir(vec3(rd.x, max(rd.y, 0.0) * 0.3, rd.z)), f);
+  }`;
+
+/* cielo */
+const cielo = new THREE.Mesh(new THREE.SphereGeometry(20000, 32, 16), new THREE.ShaderMaterial({
+  side: THREE.BackSide, depthWrite: false, uniforms: comun,
+  vertexShader: `varying vec3 vD; void main(){ vD = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
+  fragmentShader: BRUMA + `varying vec3 vD; void main(){ vec3 d = normalize(vD);
+    gl_FragColor = vec4(uAtm > 0.5 ? cieloDir(d) : mix(vec3(0.55,0.62,0.72), vec3(0.18,0.32,0.55), smoothstep(0.0,0.45,d.y)), 1.0); }`,
+}));
+sc.add(cielo);
+
+/* relieve */
+const tierra = new THREE.Mesh(geo, new THREE.ShaderMaterial({
+  uniforms: comun,
+  vertexShader: `attribute float aHz; varying float vHz; varying vec3 vN; varying vec3 vP;
+    void main(){ vHz = aHz; vN = normal; vP = (modelMatrix * vec4(position,1.0)).xyz; gl_Position = projectionMatrix * viewMatrix * vec4(vP,1.0); }`,
+  fragmentShader: BRUMA + `uniform float uSom; varying float vHz; varying vec3 vN; varying vec3 vP;
+    void main(){
+      vec3 n = normalize(vN);
+      float roca = smoothstep(0.55, 0.8, 1.0 - n.y);
+      vec3 base = mix(vec3(0.20, 0.27, 0.12), vec3(0.36, 0.33, 0.29), roca);
+      base = mix(base, vec3(0.85, 0.86, 0.9), smoothstep(650.0, 820.0, vP.y + 60.0 * n.x));
+      base = mix(base, vec3(0.62, 0.56, 0.42), 1.0 - smoothstep(2.0, 14.0, vP.y));
+      float tanSol = uSol.y / length(uSol.xz);
+      float luz = uSom > 0.5 ? smoothstep(-0.02, 0.02, tanSol - vHz) : 1.0;   // ¿asoma el sol por encima del monte?
+      float dif = max(dot(n, uSol), 0.0) * luz;
+      vec3 col = base * (vec3(1.0, 0.78, 0.55) * 2.6 * dif + vec3(0.32, 0.4, 0.55) * (0.45 + 0.35 * n.y));
+      gl_FragColor = vec4(bruma(col, vP, cameraPosition), 1.0);
+    }`,
+}));
+sc.add(tierra);
+
+/* agua */
+const agua = new THREE.Mesh(new THREE.PlaneGeometry(T, T * 2, 1, 1).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({
+  uniforms: comun,
+  vertexShader: `varying vec3 vP; void main(){ vP = (modelMatrix * vec4(position,1.0)).xyz; gl_Position = projectionMatrix * viewMatrix * vec4(vP,1.0); }`,
+  fragmentShader: BRUMA + `uniform float uAgua, uT; varying vec3 vP;
+    float h2(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+    void main(){
+      vec3 v = normalize(cameraPosition - vP);
+      if (uAgua < 0.5) { gl_FragColor = vec4(bruma(vec3(0.10, 0.22, 0.30), vP, cameraPosition), 1.0); return; }
+      // olas: dos ondas que se cruzan inclinan la normal un poco
+      vec2 w = vP.xz;
+      float a1 = dot(w, vec2(0.031, 0.047)) + uT * 1.3, a2 = dot(w, vec2(-0.071, 0.052)) - uT * 1.7, a3 = dot(w, vec2(0.13, -0.11)) + uT * 2.3;
+      vec3 n = normalize(vec3(0.020 * cos(a1) * 0.031 / 0.031 - 0.016 * cos(a2) + 0.010 * cos(a3), 1.0, 0.024 * cos(a1) + 0.012 * cos(a2) - 0.009 * cos(a3)));
+      vec3 rf = reflect(-v, n); rf.y = abs(rf.y);
+      float fres = 0.04 + 0.96 * pow(1.0 - max(dot(v, n), 0.0), 5.0);
+      vec3 col = mix(vec3(0.03, 0.09, 0.12), cieloDir(rf), fres);
+      // brillos: camino de chispas bajo el sol que parpadean
+      float spec = pow(max(dot(rf, uSol), 0.0), 220.0);
+      float chispa = step(0.82, h2(floor(w * 0.25) + floor(uT * 4.0)));
+      col += vec3(1.0, 0.85, 0.6) * spec * (0.6 + 6.0 * chispa);
+      gl_FragColor = vec4(bruma(col, vP, cameraPosition), 1.0);
+    }`,
+}));
+agua.position.y = 0.5;
+sc.add(agua);
+
+/* cámara: vuela despacio sobre el agua, como un barco o un ave */
+let z = -4200, ult = performance.now(), cuadros = 0, acum = 0;
+function pinta(t) {
+  const dt = Math.min(0.05, (t - ult) / 1000); ult = t;
+  if (!q.get('quieto')) { z += dt * 60; if (z > 3500) z = -4200; }
+  const x = Math.sin(z / 1400) * 450;
+  cam.position.set(x, 120, z);
+  cam.lookAt(Math.sin((z + 900) / 1400) * 450, 90, z + 900);
+  comun.uT.value = t / 1000;
+  cielo.position.copy(cam.position);
+  r.render(sc, cam);
+  cuadros++; acum += dt; if (acum > 1) { document.getElementById('ms').textContent = Math.round(cuadros / acum) + ' cuadros/s'; cuadros = 0; acum = 0; }
+  requestAnimationFrame(pinta);
+}
+requestAnimationFrame(pinta);
+if (q.get('z')) z = +q.get('z');
+
+addEventListener('resize', () => { cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); r.setSize(innerWidth, innerHeight); });
+const pon = (id, k, nombre) => { const b = document.getElementById(id); const pinta = () => { b.classList.toggle('si', opt[k]); b.textContent = nombre + (opt[k] ? ': sí' : ': no'); };
+  b.onclick = () => { opt[k] = !opt[k]; comun['u' + k[0].toUpperCase() + k.slice(1)].value = opt[k] ? 1 : 0; pinta(); }; pinta(); };
+pon('bAtm', 'atm', 'Atmósfera única'); pon('bSom', 'som', 'Sombra de montes'); pon('bAgua', 'agua', 'Agua con brillo');
+if (q.get('quieto')) { z = +q.get('quieto'); }
+window.FF1_LISTO = true;
+</script>
+</body>
