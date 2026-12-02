@@ -52,3 +52,4 @@ Ninguna, salvo esperar su «hecho» del conector Weir.
 - 21:38 · PL9 abierta ya («1C» vía vigía 6); recordatorio del lunes borrado.
 - 21:40 · CT1 cerró (≈0,9 M), rama unida (solo gobierno/), archivada; enseñado con 3 capturas; aviso a PL9 de la ruta real de las láminas (assets/politeia/escena-*.webp).
 - 21:42 · Usuario rechaza CT1 («basura»). Fuera de la bitácora; PL9 avisada.
+- 22:01 · PL9 no llegó a pararse: terminó igual (rama pl9-politeia-diseno, ≈2,0 M; página https://claude.ai/artifact/YKZNfYRgvdGpZ61E41eyF6; ≈10–11 M para construir). Archivada; NO unida ni enseñada hasta que el usuario cierre el objetivo final (POLITEIA-objetivo-final.md).
