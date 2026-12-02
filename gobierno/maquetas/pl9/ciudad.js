@@ -12,7 +12,7 @@ const sstep = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t 
 
 // ---------- terreno por fórmula (mar al sur, +z; montaña al norte, -z) ----------
 function altura(x, z) {
-  const colina = 38 * Math.exp(-(x * x / 2600 + (z + 58) * (z + 58) / 3200));
+  const colina = 38 * Math.exp(-(x * x / 1800 + (z + 58) * (z + 58) / 3200));
   const llano = -3 + 4.6 * sstep(34, 14, z) + 0.03 * Math.max(0, -z - 20);
   const montes = 30 * Math.exp(-((x - 105) ** 2 / 3200 + (z + 120) ** 2 / 4000)) + 34 * Math.exp(-((x + 110) ** 2 / 3200 + (z + 115) ** 2 / 4000));
   const ruido = 0.3 * Math.sin(x * 0.11) * Math.cos(z * 0.13) + 0.18 * Math.sin(x * 0.31 + z * 0.23);
@@ -53,7 +53,7 @@ function distCamino(x, z) {
 const lienzo = $('lienzo');
 const renderer = new THREE.WebGLRenderer({ canvas: lienzo, antialias: false, powerPreference: 'high-performance' });
 const scene = new THREE.Scene();
-scene.fog = new THREE.Fog(0xe8c9a0, 70, 420);
+scene.fog = new THREE.Fog(0xe8c9a0, 150, 520);
 const camera = new THREE.PerspectiveCamera(70, 1, 0.3, 1200);
 const hemi = new THREE.HemisphereLight(0xffe8c8, 0x6b5a40, 1.5);
 const sol = new THREE.DirectionalLight(0xffe0b0, 2.6);
@@ -80,13 +80,13 @@ const tg = new THREE.PlaneGeometry(TX, TZ, Math.round(TX / PASO), Math.round(TZ 
 tg.rotateX(-Math.PI / 2); tg.translate(0, 0, -50);
 {
   const p = tg.attributes.position, col = new Float32Array(p.count * 3), c = new THREE.Color();
-  const arena = new THREE.Color(0xd9c79a), hierba = new THREE.Color(0x9a9a58), seco = new THREE.Color(0x8c8452), roca = new THREE.Color(0x8d8070), tierra = new THREE.Color(0xb48a56);
+  const arena = new THREE.Color(0xd9c79a), hierba = new THREE.Color(0x7c8a44), seco = new THREE.Color(0x8e8a4c), roca = new THREE.Color(0x908874), tierra = new THREE.Color(0xb59560);
   const ag = LUGARES.agora;
   for (let i = 0; i < p.count; i++) {
     const x = p.getX(i), z = p.getZ(i), h = altura(x, z); p.setY(i, h);
     const ru = 0.5 + 0.5 * Math.sin(x * 0.7) * Math.sin(z * 0.6);
     c.copy(hierba).lerp(seco, 0.35 + 0.4 * ru);
-    c.lerp(roca, sstep(14, 34, h));
+    c.lerp(roca, sstep(16, 32, h));
     c.lerp(arena, sstep(2.2, 0.6, h));
     const dc = distCamino(x, z); c.lerp(tierra, sstep(1.6, 0.8, dc) * 0.95);
     const da = Math.hypot(x - ag.x, z - ag.z); c.lerp(tierra, sstep(7, 5, da));
@@ -100,7 +100,7 @@ scene.add(terreno);
 // mar con brillo barato (sin espejo)
 const marMat = new THREE.ShaderMaterial({
   fog: false, transparent: false,
-  uniforms: { uT: { value: 0 }, uSol: { value: new THREE.Vector3(0, 1, 0) }, uSolCol: { value: new THREE.Color() }, uHor: { value: new THREE.Color() }, uFog: { value: new THREE.Color() }, uProf: { value: new THREE.Color(0x24607a) }, uSomero: { value: new THREE.Color(0x4f9a9a) } },
+  uniforms: { uT: { value: 0 }, uSol: { value: new THREE.Vector3(0, 1, 0) }, uSolCol: { value: new THREE.Color() }, uHor: { value: new THREE.Color() }, uFog: { value: new THREE.Color() }, uProf: { value: new THREE.Color(0x2f7a90) }, uSomero: { value: new THREE.Color(0x4f9a9a) } },
   vertexShader: 'varying vec3 vP; void main(){ vec4 w=modelMatrix*vec4(position,1.0); vP=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }',
   fragmentShader: `varying vec3 vP; uniform float uT; uniform vec3 uSol,uSolCol,uHor,uFog,uProf,uSomero;
     void main(){
@@ -114,7 +114,7 @@ const marMat = new THREE.ShaderMaterial({
       vec3 c=mix(base,uHor,fr*0.8);
       c+=uSolCol*(pow(s,40.0)*0.8+pow(s,400.0)*2.5);
       float d=length(vP-cameraPosition);
-      c=mix(c,uFog,smoothstep(70.0,420.0,d));
+      c=mix(c,uFog,smoothstep(150.0,520.0,d));
       gl_FragColor=vec4(c,1.0); }`,
 });
 const mar = new THREE.Mesh(new THREE.PlaneGeometry(2000, 2000).rotateX(-Math.PI / 2), marMat);
@@ -150,6 +150,7 @@ for (let intento = 0; intento < 4000 && pos.length < 21; intento++) {
   if (h < 1.6 || h > 26) continue;
   if (Object.values(LUGARES).some((l) => Math.hypot(x - l.x, z - l.z) < (l === LUGARES.agora ? 13 : 9))) continue;
   if (distCamino(x, z) < 3.4) continue;
+  if (z < -4 && z > -44 && Math.abs(x - 5) < 9) continue; // corredor de la cámara de inicio
   if (pos.some((p) => Math.hypot(p[0] - x, p[1] - z) < 8)) continue;
   pos.push([x, z]);
   casa(x, z, 3 + azar() * 1.2, 2.6 + azar() * 0.8, 1.8 + azar() * 0.5, paredes[(azar() * 4) | 0], tejas[(azar() * 4) | 0], Math.round(azar() * 4) * Math.PI / 2 + (azar() - 0.5) * 0.4);
@@ -273,12 +274,12 @@ const sMeg = rotulo('Megacles'); sMeg.center.set(0.5, 0); sMeg.position.set(MEG.
 
 // ---------- estado ----------
 const st = { plata: 6, con: 5, bon: 4, laz: 2, k: 0.1, kObj: 0.1, mapa: false, hablado: false, finMostrada: false };
-const jug1 = { x: 3, z: 14, yaw: 0, dest: null };
-const cam = { yaw: 0.1, pit: 0.5, dist: 27, snap: true, tx: 0, ty: 0, tz: 0 };
+const jug1 = { x: 5, z: -8, yaw: 0, dest: null };
+const cam = { yaw: Math.PI, pit: 0.6, dist: 24, snap: true, tx: 0, ty: 0, tz: 0 };
 let dentro = new Set();
 const inicial = () => { for (const [id, l] of Object.entries(LUGARES)) if (Math.hypot(jug1.x - l.x, jug1.z - l.z) < l.r) dentro.add(id); };
-if (ESCENA === 'megacles') { jug1.x = 2.5; jug1.z = 2.5; cam.yaw = 0.55; cam.dist = 17; cam.pit = 0.42; }
-if (ESCENA === 'atardecer') { jug1.x = 9; jug1.z = -10; cam.yaw = 0.25; cam.pit = 0.5; cam.dist = 24; st.k = st.kObj = 0.92; st.hablado = true; }
+if (ESCENA === 'megacles') { jug1.x = 1; jug1.z = -7.5; cam.yaw = Math.PI + 0.3; cam.dist = 20; cam.pit = 0.55; }
+if (ESCENA === 'atardecer') { jug1.x = 17; jug1.z = -37; cam.yaw = Math.PI + 0.25; cam.pit = 0.55; cam.dist = 26; st.k = st.kObj = 0.92; st.hablado = true; }
 if (ESCENA === 'mapa') { st.mapa = true; }
 inicial();
 jug.position.set(jug1.x, altura(jug1.x, jug1.z), jug1.z);
@@ -324,7 +325,7 @@ lienzo.addEventListener('pointerdown', (e) => { lienzo.setPointerCapture(e.point
 lienzo.addEventListener('pointermove', (e) => {
   const p = ptrs.get(e.pointerId); if (!p) return;
   const dx = e.clientX - p[0], dy = e.clientY - p[1]; p[0] = e.clientX; p[1] = e.clientY;
-  if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; const d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pinch0 > 0) cam.dist = clamp(dist0 * pinch0 / d, 6, 40); mov = 99; return; }
+  if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; const d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pinch0 > 0) cam.dist = clamp(dist0 * pinch0 / d, 8, 70); mov = 99; return; }
   mov += Math.abs(dx) + Math.abs(dy);
   if (mov > 8 && !st.mapa) { cam.yaw -= dx * 0.007; cam.pit = clamp(cam.pit + dy * 0.004, 0.12, 1.2); }
 });
@@ -333,7 +334,7 @@ function fin(e) {
   if (habia && e.type === 'pointerup' && ptrs.size === 0 && mov < 9 && performance.now() - t0 < 600) tocar(e.clientX, e.clientY);
 }
 lienzo.addEventListener('pointerup', fin); lienzo.addEventListener('pointercancel', fin);
-lienzo.addEventListener('wheel', (e) => { e.preventDefault(); cam.dist = clamp(cam.dist * (1 + Math.sign(e.deltaY) * 0.1), 6, 40); }, { passive: false });
+lienzo.addEventListener('wheel', (e) => { e.preventDefault(); cam.dist = clamp(cam.dist * (1 + Math.sign(e.deltaY) * 0.1), 8, 70); }, { passive: false });
 function tocar(cx, cy) {
   if (st.mapa) {
     let mejor = null, md = 60;
@@ -358,7 +359,7 @@ const C = (h) => new THREE.Color(h);
 const PAL = [ // k = 0 mañana, 0.5 mediodía, 1 atardecer
   { top: C(0x78aadc), hor: C(0xf4dcc2), sol: C(0xffe2b0), hl: C(0xfff0dc), hs: 1.5, ds: 2.4, fog: C(0xf1d9bc) },
   { top: C(0x5b9be4), hor: C(0xd2e4f2), sol: C(0xfff4dd), hl: C(0xf0f6ff), hs: 1.7, ds: 2.9, fog: C(0xd8e6ef) },
-  { top: C(0x4a5d9e), hor: C(0xffa464), sol: C(0xff8a3c), hl: C(0xffc08a), hs: 1.3, ds: 2.6, fog: C(0xf2a878) },
+  { top: C(0x4f64a8), hor: C(0xf0bb7c), sol: C(0xffb45a), hl: C(0x93a8dc), hs: 1.6, ds: 2.4, fog: C(0xe0b88c) },
 ];
 const ca = { top: new THREE.Color(), hor: new THREE.Color(), sol: new THREE.Color(), hl: new THREE.Color(), fog: new THREE.Color() };
 function actualizarCielo(k) {
@@ -434,7 +435,8 @@ function render(ahora) {
   brilloCasa.scale.setScalar(0.01 + noche * (6 + late * 1.5)); ventanaCasa.material.color.setHex(noche > 0.3 ? 0xffc060 : 0x6a5a40);
   // rótulos y mapa
   const vert = camera.aspect < 1, esc = (vert ? 0.06 : 0.075) * (st.mapa ? 1.1 : 1);
-  for (const { id, s } of rotulos) { s.scale.set(esc * 3.33, esc, 1); s.material.opacity = id === 'casa' && noche > 0.3 ? 1 : 0.95; }
+  const vp = new THREE.Vector3();
+  for (const { id, s } of rotulos) { vp.copy(s.position).project(camera); s.visible = vp.z < 1 && Math.abs(vp.x) < 0.9 && vp.y < 1 - 2 * 62 / innerHeight && vp.y > -0.92; s.scale.set(esc * 3.33, esc, 1); s.material.opacity = id === 'casa' && noche > 0.3 ? 1 : 0.95; }
   sMeg.scale.set(esc * 3.33 * 0.9, esc * 0.9, 1);
   marcasMapa.visible = st.mapa; marcaJug.position.set(jug1.x, altura(jug1.x, jug1.z) + 2, jug1.z); anilloJ.visible = !st.mapa;
   // cámara
