@@ -36,3 +36,4 @@ Una fila por examen. Lo juzga una sesión que **no** construyó la tarea, mirand
 
 | Fecha | Tarea | Quién juzga | Nota | Cierra | Capturas |
 |---|---|---|---|---|---|
+| 02/12/2026 | RD7b | examinador independiente (agente `verificador`, Opus), que no construyó | 8,1 | no | gobierno/capturas-tarea/RD7b-tiber-1.jpg gobierno/capturas-tarea/RD7b-tiber-4.jpg gobierno/capturas-tarea/RD7b-tiber-5.jpg |
