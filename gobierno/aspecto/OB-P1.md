@@ -38,3 +38,4 @@ Una fila por examen. Lo juzga una sesión que **no** construyó la tarea, mirand
 | 30/11/2026 | OB-P1 vuelta 4 (Fable) | Examen independiente (sesión EX-OBP1, no la construyó) | 7,0 (duelo 6,5) | no | gobierno/capturas-tarea/EX-OBP1-*.jpg · partes/2026-11-30-OB-P1-examen.md |
 | 30/11/2026 | OB-P1 vuelta 5 (Fable) | Examen independiente (sesión EX-OBP1b, no la construyó) | 7,5 (duelo 7,0) | no | gobierno/capturas-tarea/EX-OBP1b-*.jpg · partes/2026-11-30-OB-P1-examen2.md |
 | 02/12/2026 | OB-P1 vuelta 8 (Opus; choque de 30 s) | Examen independiente (sesión EX-OBP1d, no la construyó) | 8,0 (duelo 7,0) | no | gobierno/capturas-tarea/EX-OBP1d-*.jpg · partes/2026-12-02-EX-OBP1d.md |
+| 02/12/2026 | OB-P1 vuelta 9 (Opus; duelo sin fantasma, cámara de cine) | Examen independiente (sesión EX-OBP1e, no la construyó) | 8,3 (duelo 8,0) | no | gobierno/capturas-tarea/EX-OBP1e-*.jpg · partes/2026-12-02-EX-OBP1e.md |
