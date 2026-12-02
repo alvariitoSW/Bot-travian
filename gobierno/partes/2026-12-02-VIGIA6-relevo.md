@@ -42,3 +42,4 @@ Ninguna, salvo esperar su «hecho» del conector Weir.
 - 20:15 · PL8d cerró con **7,7** (no sube). Abierta **PL8e** arreglos (`session_01QiKC36KR4VoTKopq3e7nYY`, rama `pl8-politeia-paseo`, ≈1,2 M, tope 2,4). Luego re-examen y, si llega a 8,5, enseñar y SB33.
 - Pendiente: estudio de https://starknightt.github.io/fjord-flight/ (pedido del usuario 20:08); falta permitir ese host en la red (la petición se cortó por un reinicio).
 - 20:25 · EX-OBP1e: **8,3** conjunto / **8,0** duelo (a4ca844). No cierra. Enseñado al usuario con 4 capturas; preguntas «vuelta 10» y «Fjord Flight» en la bitácora.
+- 20:34 · El usuario (vía vigía 6): la página de RD6 «ni me carga» en su móvil; el vigía 6 le mandó capturas. Refuerza RD6 «A1» (solo láminas fijas en taller tras la 1.0); si quiere medir fluidez, haría falta una versión ligera de la página.
