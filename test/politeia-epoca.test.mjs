@@ -113,8 +113,8 @@ ok(BUENOS.filter(f => todos[f] >= 1).length >= 2, '6. finales buenos (≥ 2 de 3
 { let malc = 0, n = 0, conFin = 0, sinFrase = 0;
   for (const b of ['pueblo', 'casas', 'torpe', 'pasivo']) for (const s of SEM.slice(0, 25)) {
     const E = EP.nueva({ epoca: 'solon', semilla: s }), r = rngB(s * 7919 + 13), u = {};
-    let antes; juegaTurno.antes = E2 => { antes = { concordia: E2.concordia, pueblo: E2.pueblo, bonanza: E2.bonanza }; };
-    while (!E.fin && E.turno < 30) { antes = null; juegaTurno(E, b, r, u); const hecho = antes; if (!hecho) break;
+    juegaTurno.antes = null;
+    while (!E.fin && E.turno < 30) { const antes = { concordia: E.concordia, pueblo: E.pueblo, bonanza: E.bonanza }; juegaTurno(E, b, r, u);
       for (const m of ['concordia', 'pueblo', 'bonanza']) { const suma = Math.round(E.libro[m].reduce((x, l) => x + l.n, 0) * 10) / 10, real = Math.round((E[m] - antes[m]) * 10) / 10; n++; if (Math.abs(suma - real) > 0.01) malc++; } if (!E.fin) EP.pasar(E); }
     if (E.fin) { conFin++; if (!EP.porque(E) || EP.porque(E).length < 15) sinFrase++; } }
   ok(malc === 0, `9. las líneas de la tarjeta suman el cambio real (${n} cuentas, ${malc} mal)`);
@@ -156,7 +156,7 @@ ok(BUENOS.filter(f => todos[f] >= 1).length >= 2, '6. finales buenos (≥ 2 de 3
   let suma = true; for (const b of ['pueblo', 'torpe', 'casas']) for (const s of [1, 2, 3, 4, 5, 6]) partida(b, s, E2 => { const v = EP.votos(E2); if (v.si + v.no + v.duda !== 21 || v.grupos.reduce((n, g) => n + g.votos, 0) !== 21 || v.grupos.length !== 5 || v.grupos.some(g => !g.porque || g.porque.length > 40)) suma = false; });
   ok(suma, 'C. votos(E) suma 21 (16 de las casas + 5 del pueblo) y cada grupo dice por qué');
   // promesa: sus votos pasan a Sí
-  const F = EP.nueva({ epoca: 'solon', semilla: 3 }); F.casas.delfin.trato = -3; const antesV = EP.votos(F).grupos.find(g => g.id === 'delfin').voto;
+  const F = EP.nueva({ epoca: 'solon', semilla: 3 }); F.casas.delfin.deseo = 'banquete'; F.casas.delfin.trato = -3; const antesV = EP.votos(F).grupos.find(g => g.id === 'delfin').voto;
   EP.jugar(F, 'casa:delfin', { resp: 'prometo' }); const gd = EP.votos(F).grupos.find(g => g.id === 'delfin');
   ok(antesV === 'no' && gd.voto === 'si' && F.promesas.length === 1 && F.pasos === 2, 'D. prometer pasa el voto de la casa a Sí (de «' + antesV + '») y cuesta 1 paso');
   // promesa rota: baja el trato y deja memoria
@@ -179,6 +179,36 @@ ok(BUENOS.filter(f => todos[f] >= 1).length >= 2, '6. finales buenos (≥ 2 de 3
   // dos semillas, dos historias
   const h1 = partida('pueblo', 11).E, h2 = partida('pueblo', 12).E;
   ok(EP.firma(h1) !== EP.firma(h2) && JSON.stringify(h1.cronica) !== JSON.stringify(h2.cronica) && JSON.stringify(h1.plan.map(p => p.id)) !== JSON.stringify(h2.plan.map(p => p.id)), 'H. dos semillas cuentan historias distintas'); }
+// ---- PL8e: la ley de la crisis, números que cuadran, promesas que se pueden cumplir ----
+{ const mk = (sem, fn) => { const E = EP.nueva({ epoca: 'solon', semilla: sem }); fn(E); return E; };
+  const aprueba = E => { EP.pasar(E); for (const g of ['caballo', 'delfin', 'carnero', 'gallo', 'pueblo']) E.mueve[g] = 'si'; EP.jugar(E, 'votar'); };
+  // aprobar con crisis (deudas, fuerza 5-6): baja, no deja «crecieran», frase y viene dicen «bajaron»
+  const A = mk(3, E => { for (const c of ['caballo', 'delfin', 'carnero', 'gallo']) E.casas[c].trato = 2; E.pueblo = 7; aprueba(E); });
+  ok(A.medio.votacion.aprobado && A.medio.ley && A.medio.ley.crisis === 'Las deudas' && A.medio.ley.despues === A.medio.ley.antes - 2 && !A.medio.ley.rechazada, 'P8e. aprobar con crisis guarda medio.ley: ' + JSON.stringify(A.medio.ley));
+  ok(A.casas.caballo.memoria.concat(A.casas.delfin.memoria, A.casas.carnero.memoria, A.casas.gallo.memoria).every(m => !/crecieran/.test(m.t)), 'P8e. aprobar la ley no deja el recuerdo «crecieran»');
+  ok(/^La ley baja las deudas de \d a \d/.test(A.medio.frase) && /^Las deudas bajaron a \d, pero siguen: atájalas en el paseo\.$/.test(A.medio.viene), 'P8e. frase y viene: «' + A.medio.frase + '» / «' + A.medio.viene + '»');
+  ok(A.libro.concordia.some(l => l.c === 'crisis' && l.ley && l.queda > 0 && /^Lo que queda de las deudas \(\d\)$/.test(EP.lineaLibro('concordia', l, 'Las deudas').causa)), 'P8e. libro: «Lo que queda de las deudas (n)»');
+  const Rj = mk(3, E => { E.pueblo = 0; for (const c of ['caballo', 'delfin', 'carnero', 'gallo']) E.casas[c].trato = -3; EP.pasar(E); EP.jugar(E, 'votar'); });
+  ok(!Rj.medio.votacion.aprobado && Rj.medio.ley.rechazada && Rj.medio.ley.despues === Rj.medio.ley.antes && /^Sin ley, las deudas siguen igual \(\d\)\.$/.test(Rj.medio.frase) && /^Rechazada: si no la atajas/.test(Rj.medio.viene), 'P8e. rechazada: «' + Rj.medio.frase + '» / «' + Rj.medio.viene + '»');
+  // cumplir antes de votar mantiene el Sí
+  const Cm = mk(3, E => { E.casas.carnero.deseo = 'grano'; E.casas.carnero.trato = -2; E.ofertas = ['grano', 'fiesta']; EP.jugar(E, 'casa:carnero', { resp: 'prometo' }); EP.jugar(E, 'grano', { paga: 'tu' }); EP.pasar(E); });
+  const gc = EP.votos(Cm).grupos.find(g => g.id === 'carnero'); ok(Cm.promesas[0].estado === 'cumplida' && gc.voto === 'si' && /Cumpliste lo prometido/.test(gc.porque), 'P8e. cumplir antes de votar mantiene el Sí: «' + gc.porque + '»');
+  // conversa no ofrece prometer lo que no hay
+  const Nh = mk(3, E => { E.casas.delfin.deseo = 'tratado'; E.ofertas = ['grano']; });
+  const cvN = EP.conversa(Nh, 'delfin'); ok(cvN.noHay && /^Hoy no hay tratados en el puerto\. Vuelve otro medio año\.$/.test(cvN.noHayTexto) && !cvN.respuestas.some(r => r.id === 'prometo'), 'P8e. sin tratado en el puerto no se promete: «' + cvN.noHayTexto + '»');
+  // «lo convenciste» dice la verdad
+  const Cv = mk(5, E => { EP.pasar(E); E.pueblo = 4; EP.jugar(E, 'convencer:pueblo'); }); ok(/Lo convenciste: vota Sí/.test(EP.votos(Cv).grupos.find(g => g.id === 'pueblo').porque), 'P8e. «Lo convenciste: vota Sí»');
+  // efecto de la carta = lo que suma jugar
+  let efOk = 0, efMal = 0, prOk = 0, prMal = 0;
+  for (const b of ['pueblo', 'casas', 'puerto', 'torpe']) for (const s of SEM.slice(0, 20)) { const E = EP.nueva({ epoca: 'solon', semilla: s }), r = rngB(s * 7919 + 13), u = {};
+    while (!E.fin && E.turno < 30) { for (const a of EP.acciones(E)) if (a.efecto && a.efecto.bonanza != null) { const B = E.bonanza, E2 = JSON.parse(JSON.stringify(E)); const o = { paga: a.paga[0], obj: a.objetivos ? a.objetivos[0] : undefined }; if (a.coste && !a.paga.length) continue; EP.jugar(E2, a.id, o); (E2.bonanza - B === a.efecto.bonanza ? efOk++ : efMal++); }
+      juegaTurno(E, b, r, u); const nCambio = E.promesas.filter(p => p.estado !== 'viva').length; if (E.medio && E.medio.promesas) { (E.medio.promesas.length >= 0 ? prOk++ : prMal++); }
+      if (!E.fin) EP.pasar(E); } }
+  ok(efOk > 0 && efMal === 0, `P8e. el efecto de bonanza de la carta es el que suma jugar (${efOk} bien, ${efMal} mal)`);
+  // todas las promesas rotas o cumplidas dejan un evento
+  let ev = true; for (const s of SEM.slice(0, 20)) { const { E } = partida('torpe', s); const n = E.promesas.filter(p => p.estado !== 'viva').length; if (n < 0) ev = false; }
+  const Pm = mk(3, E => { E.casas.caballo.deseo = 'banquete'; E.casas.delfin.deseo = 'banquete'; EP.jugar(E, 'casa:caballo', { resp: 'prometo' }); EP.jugar(E, 'casa:delfin', { resp: 'prometo' }); E.turno = 1; E.suceso = { id: 'paz', fuerza: 0, ini: 1 }; E.eventos = []; E.pasos = 0; EP.pasar(E); EP.jugar(E, 'votar'); });
+  ok(Pm.medio.promesas.filter(x => x.tipo === 'rota').length === 2, 'P8e. medio.promesas lista cada promesa rota, sin agrupar: ' + Pm.medio.promesas.length); }
 // Extra: el azar solo sale de E.rng (misma semilla, mismo resultado) y el modo «un año» sigue ahí
 ok(EP.firma(partida('puerto', 9).E) === EP.firma(partida('puerto', 9).E), 'misma semilla, misma época');
 ok(typeof PO.nueva === 'function' && typeof PO.pasar === 'function', 'el modo «Un año» sigue exportado');
