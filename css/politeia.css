@@ -237,7 +237,8 @@
 .pt-ep-vs i.m2 { clip-path: inset(0 0 0 50%); }
 .pt-ep-vs i.hecha { opacity: 1; }
 .pt-ep-vs i.ahora { opacity: .95; animation: pt-late 1.4s ease-in-out infinite; }
-.pt-ep-barra #pt-salir { min-width: 48px; min-height: 36px; font-size: 12px; }
+.pt-ep-barra #pt-salir { min-width: 48px; min-height: 40px; font-size: 12px; }
+.pt-ep-barra #pt-ayuda { flex: none; display: flex; align-items: center; justify-content: center; min-width: 40px; min-height: 40px; padding: 0; border: 2px solid var(--o); border-radius: 50%; background: var(--n); color: var(--o); font-size: 20px; font-weight: bold; line-height: 1; }
 .pt-ep-med { flex: 1 1 0; min-width: 0; overflow: clip; display: inline-flex; align-items: center; gap: 3px; color: var(--c); }
 .pt-ep-med b { font-size: 15px; min-width: 14px; }
 .pt-ep-med.concordia { flex: 1.5 1 0; gap: 1px; }
@@ -440,3 +441,42 @@
 .pt-ep-trato { display: block; margin: 0 0 4px; font-size: 12px; color: #d2bf96; text-align: center; }
 .pt-ep-suma { margin: 2px 0 4px; font-size: 13px; color: #f4e7c8; font-weight: bold; }
 @media (orientation: landscape) and (max-height: 500px) { .pt-ep-suc-txt .pt-ep-sal, .pt-ep-suc-txt .pt-ep-aviso { font-size: 10px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: clip; } }
+
+/* PL7h-2: guía del primer medio año (capa con resalte, flecha y bocadillo) y hoja «Cómo se lee» */
+.pt-gu { position: absolute; inset: 0; z-index: 30; touch-action: none; overflow: clip; }
+.pt-gu[hidden], .pt-ep-ayuda[hidden] { display: none; }
+.pt-gu-velo { position: absolute; inset: 0; }
+.pt-gu-velo svg { display: block; }
+.pt-gu-aro { animation: pt-gu-pulso 1.4s ease-in-out infinite; }
+@keyframes pt-gu-pulso { 50% { stroke-opacity: .45; } }
+.pt-gu-bub { position: absolute; width: min(344px, calc(100% - 16px)); padding: 10px 12px 8px; border: 2.5px solid var(--o); border-radius: 12px; background: var(--n); color: var(--c); box-shadow: 0 4px 18px #000a; }
+.pt-gu-txt p { margin: 0 0 3px; font-size: 14px; line-height: 1.3; }
+.pt-gu-txt b { color: var(--o); }
+.pt-gu-ley { display: flex; flex-wrap: wrap; gap: 6px 10px; margin: 2px 0 4px; }
+.pt-gu-txt .pt-gu-ley:first-child { margin-top: 0; }
+.pt-gu-it { display: inline-flex; align-items: center; gap: 4px; font-size: 12.5px; line-height: 1.15; }
+.pt-gu-it i { display: inline-flex; align-items: center; line-height: 0; }
+.pt-gu-it b { color: var(--o); font-size: 13px; }
+.pt-gu-it em { font-style: normal; color: #e6d7b4; }
+.pt-gu-pie { display: flex; align-items: center; gap: 6px; margin-top: 6px; }
+.pt-gu-pts { flex: 1; display: flex; align-items: center; gap: 4px; min-width: 0; }
+.pt-gu-pts u { display: block; width: 7px; height: 7px; border-radius: 50%; background: #5a4538; text-decoration: none; }
+.pt-gu-pts u.ya { background: #a8854e; } .pt-gu-pts u.on { background: var(--o); box-shadow: 0 0 0 2px #e3a54855; }
+.pt-gu-pts small { margin-left: 3px; font-size: 11px; color: #d2bf96; }
+.pt-gu-pie button { min-height: 40px; padding: 0 12px; border-radius: 9px; font-size: 14px; }
+.pt-gu-sal { border: 1.5px solid #8a6a4a; background: transparent; color: #d2bf96; }
+.pt-gu-sig { border: 2px solid var(--o); background: var(--r); color: var(--c); font-weight: bold; }
+.pt-gu-fl { position: absolute; width: 16px; height: 16px; background: var(--n); border: 0 solid var(--o); }
+.pt-gu-bub.l-ab .pt-gu-fl { top: -10px; border-width: 2.5px 0 0 2.5px; transform: rotate(45deg); }
+.pt-gu-bub.l-ar .pt-gu-fl { bottom: -10px; border-width: 0 2.5px 2.5px 0; transform: rotate(45deg); }
+.pt-gu-bub.l-de .pt-gu-fl { left: -10px; border-width: 0 0 2.5px 2.5px; transform: rotate(45deg); }
+.pt-gu-bub.l-iz .pt-gu-fl { right: -10px; border-width: 2.5px 2.5px 0 0; transform: rotate(45deg); }
+.pt-gu-bub.l-no .pt-gu-fl { display: none; }
+.pt-ep-ayuda { z-index: 12; }
+.pt-ay h3 { margin: 10px 0 3px; font-size: 14px; font-variant: small-caps; letter-spacing: .8px; color: var(--r); border-bottom: 1.5px solid #cdbfa6; }
+.pt-ay-f { display: flex; align-items: center; gap: 9px; margin: 0; padding: 3px 0; font-size: 14px; line-height: 1.25; color: var(--n); }
+.pt-ay-f > span:last-child { min-width: 0; }
+.pt-ay-i { flex: none; display: flex; align-items: center; justify-content: center; gap: 1px; width: 56px; height: 38px; border-radius: 19px; background: var(--n); line-height: 0; overflow: clip; }
+.pt-ay-fin { margin: 4px 0 8px; font-size: 14px; font-weight: bold; color: var(--n); }
+.pt-ay-guia { display: block; width: 100%; min-height: 46px; margin-top: 6px; border: 2.5px solid var(--n); border-radius: 12px; background: var(--r); color: var(--c); font-size: 16px; }
+@media (orientation: landscape) and (max-height: 520px) { .pt-gu-bub { width: min(420px, calc(100% - 16px)); padding: 6px 10px 6px; } .pt-gu-txt p { font-size: 13px; margin-bottom: 2px; } .pt-gu-pie { margin-top: 4px; } .pt-gu-pie button { min-height: 36px; } .pt-ay-f { padding: 2px 0; } }
