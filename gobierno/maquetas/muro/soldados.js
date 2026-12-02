@@ -100,7 +100,7 @@ function hazTabla(nv, MOV, huesos36, AG) {
    · seis de cada diez llevan yelmo CORINTIO: la cara se pinta de bronce menos los ojos y la raja de la boca (Heródoto 4.180; los vasos);
    · los demás, cara abierta con la SOMBRA del casco sobre la frente y los ojos, y barba casi todos;
    · la piel es mate (sin brillo de plástico) y va de trigueña a muy morena. vCara = sitio del punto en la cabeza en reposo (m) y su peso. */
-const CARA_CAB = 'varying vec4 vCara; varying vec4 vRep; varying float vFila; uniform float uMasa; float obPiel = 0.0; float obBronce = 0.0;\n';
+const CARA_CAB = 'varying vec4 vCara; varying vec4 vRep; varying float vFila; uniform float uMasa; float obPiel = 0.0; float obBronce = 0.0; float obVol = 1.0; float obSk = 0.0;\n';
 const CARA = `{ vec4 mk2 = uHayMasc > 0.5 ? texture2D(uMasc, vMapUv) : vec4(0.0); float piel2 = mk2.g * (1.0 - smoothstep(0.2, 0.6, mk2.r)) * (1.0 - smoothstep(0.2, 0.6, mk2.b)); obPiel = piel2;
     float enCara = smoothstep(0.5, 0.9, vCara.w) * smoothstep(0.035, 0.06, vCara.z) * step(vCara.y, 0.135), ax = abs(vCara.x);
     float corintio = step(fract(vVar.w * 5.3 + vVar.y * 3.1), 0.8);
@@ -122,22 +122,33 @@ const CARA = `{ vec4 mk2 = uHayMasc > 0.5 ? texture2D(uMasc, vMapUv) : vec4(0.0)
     float cim = propio * smoothstep(1.795, 1.80, vRep.y) * (1.0 - smoothstep(0.03, 0.04, abs(vRep.x))), s7 = fract(vVar.w * 3.7 + vVar.x * 9.1);
     if (cim > 0.5 && s7 < 0.24) discard;
     diffuseColor.rgb = mix(diffuseColor.rgb, s7 < 0.5 ? vec3(0.86, 0.82, 0.72) * (0.6 + 0.5 * rb2) : vec3(0.07, 0.06, 0.06), cim * step(0.24, s7) * step(s7, 0.62));
+    /* v9c · PIEL CURTIDA, CON VOLUMEN, Y GREBAS (examen OBP1d: «detrás, brazos y piernas lisos y anaranjados»). Sin arte de fuera:
+       · la piel pierde naranja y saturación (curtida, mediterránea); en el nivel fino, a medias, para no cambiar al de delante;
+       · volumen: más oscura abajo (por la altura en reposo, vRep.y) y en los cantos (por la normal, al final del sombreador);
+       · grebas (cnémides) de bronce en las espinillas, de 0,12 a 0,46 m del cuerpo en reposo: el hoplita las llevaba (Snodgrass 1967, cap. 3) */
+    { float pk = obPiel * (1.0 - obBronce), lp = dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11));
+      vec3 curt = mix(vec3(lp), diffuseColor.rgb, 0.45) * vec3(1.0, 0.92, 0.82) * 0.95;
+      diffuseColor.rgb = mix(diffuseColor.rgb, curt, pk * (obNiv > 0.5 ? 1.0 : 0.45));
+      float greba = obPiel * smoothstep(0.10, 0.14, vRep.y) * (1.0 - smoothstep(0.42, 0.47, vRep.y)) * step(vRep.w, 0.5);
+      vec3 bz = vec3(0.72, 0.51, 0.25) * (0.70 + 0.5 * rb2) * (0.78 + 0.45 * smoothstep(0.12, 0.45, vRep.y));
+      diffuseColor.rgb = mix(diffuseColor.rgb, bz, greba); obBronce = max(obBronce, greba);
+      obSk = pk * (1.0 - greba) * (obNiv > 0.5 ? 1.0 : 0.6); obVol = 0.60 + 0.40 * smoothstep(0.05, 1.35, vRep.y); }
     /* las filas de detrás van a la sombra de los de delante (sol bajo): el cuerpo se oscurece de los hombros para abajo y arriba quedan, al sol, yelmos, cimeras y lanzas */
     diffuseColor.rgb *= mix(1.0, mix(1.0 - 0.5 * min(vFila, 2.0) * 0.5, 1.0, smoothstep(1.05, 1.6, vObj.y)), step(0.5, vFila) * uMasa); }`;
 /* el material del nivel: lee la tabla de captura, funde una tercera fila (el movimiento de antes) y gira la cabeza de cada hombre.
    userData.huesos lo lee la medida de choques (bloque/fisica.js) */
 const U_MASA = { value: 1 };   /* cuánta sombra llevan las filas de detrás (1 a pie; 0 desde arriba, donde manda el color de cada bando) */
-function conHuesos(mat, tex) {
+function conHuesos(mat, tex, nivel = 0) {
   const m = mat.clone(), ob = mat.onBeforeCompile;
   m.onBeforeCompile = (sh, r) => { ob(sh, r); sh.uniforms.uHuesos = { value: tex }; sh.uniforms.uMasa = U_MASA;
     sh.vertexShader = 'attribute vec2 aMez; attribute vec2 aGesto; attribute float aFila; varying vec4 vCara; varying vec4 vRep; varying float vFila;\n' + sh.vertexShader
       .replace('sk = sk * (1.0 - aCuadro.z) + s2 * aCuadro.z; }', 'sk = sk * (1.0 - aCuadro.z) + s2 * aCuadro.z; }\n  if (aMez.y > 0.001) sk = sk * (1.0 - aMez.y) + piel(int(aMez.x + 0.5)) * aMez.y;')
       .replace('float gira = ', '{ float gy = aGesto.x * wc, gx = aGesto.y * wc, cy = cos(gy), sy = sin(gy), cx = cos(gx), sx = sin(gx); vec3 q = pcab - uCab.xyz; q = vec3(q.x, q.y * cx - q.z * sx, q.y * sx + q.z * cx); q = vec3(q.x * cy + q.z * sy, q.y, q.z * cy - q.x * sy); pcab = uCab.xyz + q; }\n  vCara = vec4(position - uCab.xyz, wc); vRep = vec4(position, aSet); vFila = aFila;\n  float gira = ');
-    sh.fragmentShader = CARA_CAB + sh.fragmentShader.replace('{ float alto = vObj.y;', CARA + '\n  { float alto = vObj.y;').replace('smoothstep(0.25, 0.95, h2) * 0.75', 'smoothstep(0.02, 0.45, h2) * 0.95')
+    sh.fragmentShader = 'const float obNiv = ' + (nivel | 0) + '.0;\n' + CARA_CAB + sh.fragmentShader.replace('{ float alto = vObj.y;', CARA + '\n  { float alto = vObj.y;').replace('smoothstep(0.25, 0.95, h2) * 0.75', 'smoothstep(0.02, 0.45, h2) * 0.95')
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n  roughnessFactor = mix(mix(roughnessFactor, 0.94, obPiel), 0.46, obBronce);').replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\n  metalnessFactor = mix(mix(metalnessFactor, 0.0, obPiel), 0.92, obBronce);');
     /* luz de borde (el sol bajo de la tarde recorta a cada hombre): un filo cálido donde la figura se vuelve canto */
-    sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', '{ float fb = pow(1.0 - saturate(dot(normal, normalize(vViewPosition))), 3.0); outgoingLight += vec3(1.0, 0.80, 0.56) * fb * 0.30 * (0.35 + 0.65 * saturate(normal.y * 0.5 + 0.6)); }\n#include <opaque_fragment>'); };
-  const k0 = mat.customProgramCacheKey; m.customProgramCacheKey = () => k0() + '-ob-captura6c'; m.userData.huesos = tex.image.data; return m;
+    sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', '{ float ed = pow(1.0 - saturate(abs(dot(normal, normalize(vViewPosition)))), 1.5); outgoingLight *= mix(1.0, obVol * (1.0 - 0.40 * ed), obSk); }\n{ float fb = pow(1.0 - saturate(dot(normal, normalize(vViewPosition))), 3.0); outgoingLight += vec3(1.0, 0.80, 0.56) * fb * 0.30 * (1.0 - 0.5 * obSk) * (0.35 + 0.65 * saturate(normal.y * 0.5 + 0.6)); }\n#include <opaque_fragment>'); };
+  const k0 = mat.customProgramCacheKey; m.customProgramCacheKey = () => k0() + '-ob-captura9c-' + (nivel | 0); m.userData.huesos = tex.image.data; return m;
 }
 
 export const COLORES = { a: '#2f5fb0', b: '#a8392a' };
@@ -190,7 +201,7 @@ export async function crearHoplitas({ escena, cap = 96 }) {
   const S = { a: sa, b: sb }, T = { a: [], b: [] };
   const masAtributos = (t, n) => { const g = t.malla.geometry, mz = new THREE.InstancedBufferAttribute(new Float32Array(n * 2), 2), ge = new THREE.InstancedBufferAttribute(new Float32Array(n * 2), 2); mz.setUsage(THREE.DynamicDrawUsage); ge.setUsage(THREE.DynamicDrawUsage); g.setAttribute('aMez', mz); g.setAttribute('aGesto', ge); const fi = new THREE.InstancedBufferAttribute(new Float32Array(n), 1); fi.setUsage(THREE.DynamicDrawUsage); g.setAttribute('aFila', fi); };
   for (const b of ['a', 'b']) S[b].niveles.forEach((nv, i) => {
-    const n = i === 0 ? CERCA.n + 4 : cap, t = tropa(nv, n); masAtributos(t, n); t.malla.material = conHuesos(nv.mat, tablas[i].tex); tine(t.malla.material, b === 'a' ? '#3a6cc8' : '#7c2417', b === 'a' ? 'azul' : 'rojo'); t.tabla = tablas[i]; t.nivel = i; escena.add(t.malla); T[b].push(t);
+    const n = i === 0 ? CERCA.n + 4 : cap, t = tropa(nv, n); masAtributos(t, n); t.malla.material = conHuesos(nv.mat, tablas[i].tex, i); tine(t.malla.material, b === 'a' ? '#3a6cc8' : '#7c2417', b === 'a' ? 'azul' : 'rojo'); t.tabla = tablas[i]; t.nivel = i; escena.add(t.malla); T[b].push(t);
   });
   /* el manto (clámide), en los dos niveles cercanos */
   const CAPAS = { a: [], b: [] }, COL_CAPA = { a: '#2c4470', b: '#74332a' };
