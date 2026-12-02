@@ -47,3 +47,4 @@ Ninguna, salvo esperar su «hecho» del conector Weir.
 - 20:43 · PL8e cerró (0a1405f8, ≈2,0 M; leyConcordia sigue en 0). PL8 total ≈6,6 M > tope 6,4: re-examen (PL8f) pendiente del usuario. Sesión archivada.
 - 20:56 · Usuario «2A, 4A, 5A», 1 y 3 pendientes (ver BITACORA). Abiertas OB-P1m, FF1 y RD6c; PL9 el lunes (send_later trig_01ThqdJouqcMQQvUGqoHXw4b).
 - 21:05 · RD6c (≈0,8 M) y FF1 (≈0,6 M) cerradas, ramas unidas (solo gobierno/), archivadas; enseñado con 5 capturas; sus preguntas en la bitácora. Abierta solo OB-P1m.
+- 21:12 · Usuario «sí a lo recomendado» (óleo 1A 2A 3A, FF1 5A, 7A): apuntado. Abierta CT1 (gist «Casa Tropical»). Recordatorio PL9 actualizado con FF1.
