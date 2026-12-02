@@ -184,8 +184,22 @@
       batallas: { salamina: { nombre: 'Salamina', rival: 7, etiqueta: 'probable', fuente: 'Plutarco, Solón 8–10. Solón y su poema; Pisístrato o Solón, según la fuente; fecha: licencia de juego',
         textoGana: 'Salamina es ateniense. Solón recita su poema y los hoplitas cruzan de noche.', textoPierde: 'Mégara resiste en Salamina. Atenas vuelve herida y dividida.' } },
       casas: { caballo: { deseos: ['banquete', 'nopagar'], rica: true }, delfin: { deseos: ['tratado', 'obras'], rica: true }, carnero: { deseos: ['arbitraje', 'grano', 'ley'], rica: false }, gallo: { deseos: ['leva', 'fiesta'], rica: true } },
+      // PL8a: qué se vota en la asamblea de cada medio año (un asunto de polis.atenas.asuntos); en paz, uno de la lista
+      asuntoDe: { deudas: 'deudas', hambre: 'pozos', guerra: 'salamina', peste: 'entierros', bandos: 'apelacion', paz: ['esclavitud', 'aceite', 'censo'] },
+      // PL8a: conversaciones con el jefe de cada casa (frases cortas, ≤ 70 caracteres). Licencia de juego: los jefes son inventados salvo Megacles (probable).
+      dialogo: {
+        etiqueta: LJ, fuente: 'Diálogos inventados para jugar; las casas y sus jefes: ver polis.atenas.personas',
+        jefes: { caballo: 'Megacles', delfin: 'Hipónico', carnero: 'Lico', gallo: 'Aristón' },
+        pide: { banquete: 'Hace tiempo que nadie nos invita a cenar.', nopagar: 'Que no nos toquen más la bolsa este año.', tratado: 'Sin amigos en otros puertos, mis barcos se pudren.',
+          obras: 'Mis muelles necesitan obras. ¿Las harás?', arbitraje: 'Tengo un pleito viejo. Un juez justo me vendría bien.', grano: 'En el monte no hay pan. Que llegue grano.',
+          ley: 'Queremos una ley que nos saque de la deuda.', leva: 'Si hay guerra, que se arme a los hoplitas.', fiesta: 'Un sacrificio y una fiesta, y mis hombres cantan.' },
+        prometo: { banquete: 'Prometo una cena en tu casa.', nopagar: 'Prometo no hacerte pagar.', tratado: 'Prometo un tratado con otro puerto.', obras: 'Prometo obras en tu muelle.',
+          arbitraje: 'Prometo juzgar tu pleito.', grano: 'Prometo grano para el monte.', ley: 'Prometo apoyar la ley de las deudas.', leva: 'Prometo armar a los hoplitas.', fiesta: 'Prometo una fiesta con sacrificio.' },
+        recuerda: { rota: 'Me prometiste y no cumpliste. Lo recuerdo.', mal: 'No olvido lo que nos hiciste. Habla poco.', bien: 'Cumpliste lo dicho. Eso se agradece.', prometido: 'lo prometido es deuda' },
+        banquete: 'Brindemos: una cena a mi costa (1 plata).', hoyNo: 'Hoy no. Otro día hablamos.'
+      },
       // números provisionales (licencia de juego)
-      P: { plata0: 5, ingreso: 2, leyVotos: 4, destierroPueblo: 2, concordia0: 6, pueblo0: 5, bonanzaOro: 6, lazosOro: 7, rivalGuerra: 7, baseBatalla: 2 }
+      P: { leyFuerza: 2, leyConcordia: 0, grieta: 2, plata0: 5, ingreso: 1, leyVotos: 4, destierroPueblo: 2, concordia0: 6, pueblo0: 5, bonanzaOro: 6, lazosOro: 7, rivalGuerra: 7, baseBatalla: 2 }
     }
   };
   DATOS.FINALES = {

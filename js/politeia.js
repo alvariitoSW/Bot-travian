@@ -483,7 +483,7 @@
       o = o || {}; const X0 = X[o.epoca || 'solon'], PP = X0.P;
       const E = { v: 1, modo: 'epoca', epoca: X0.id, rng: (o.semilla == null ? 1 : o.semilla) | 0, turno: 0, pasos: X0.pasos, plata: PP.plata0, pueblo: PP.pueblo0, concordia: PP.concordia0, bonanza: 0,
         lazos: {}, casas: {}, suceso: null, aviso: null, ley: false, guardia: false, rotos: 0, tejos: 0, batallas: [], hechos: [], cronica: [], fin: null,
-        plan: [], ofertas: [], usadas: [], impuestos: 0, enfado: 0, leva: false, arbitro: false, rutas: [], hitos: [], hist: [], anual: [], pend: null, guerraT: 0, libro: { concordia: [], pueblo: [], bonanza: [] }, cuentas: { sin: {}, pueblo: 0, tope: 0 } };
+        fase: 'paseo', asunto: null, mueve: {}, promesas: [], votaciones: [], eventos: [], ini: null, medio: null, plan: [], ofertas: [], usadas: [], impuestos: 0, enfado: 0, leva: false, arbitro: false, rutas: [], hitos: [], hist: [], anual: [], pend: null, guerraT: 0, libro: { concordia: [], pueblo: [], bonanza: [] }, cuentas: { sin: {}, pueblo: 0, tope: 0 } };
       az(E); az(E);
       for (const t of TIERRAS) E.lazos[t] = 0;
       for (const c of CASAS) E.casas[c] = { trato: ent(E, 3) - 1, memoria: [], deseo: null, cumplido: false, pagoAnio: false, fama: 0 };
@@ -505,7 +505,8 @@
       const p = E.plan[E.turno];
       if (E.pend && !p.ancla) E.suceso = { id: E.pend.id, fuerza: Math.min(7, E.pend.fuerza + 1), ini: E.pend.ini, sigue: true };
       else E.suceso = { id: p.id, fuerza: p.fuerza, ini: E.turno };
-      E.pend = null; E.usadas = []; E.pasos = ep(E).pasos;
+      E.pend = null; E.usadas = []; E.pasos = ep(E).pasos; E.fase = 'paseo'; E.mueve = {}; E.eventos = []; E.medio = null;
+      E.asunto = asuntoDeSuceso(E); E.ini = { concordia: r1(E.concordia), bonanza: E.bonanza, lazos: sumaLazos(E), pueblo: E.pueblo };
       E.aviso = E.turno === E.guerraT - 1 ? { id: 'salamina', en: E.turno + 1, texto: 'Mégara se arma: el próximo medio año habrá guerra por Salamina.', corto: 'Se acerca: Mégara se arma' } : null;
       E.hist.push({ t: E.turno, id: E.suceso.id, f: E.suceso.fuerza, c: r1(E.concordia), p: E.pueblo, q: CASAS.map(k => E.casas[k].trato).join('') });
       E.ofertas = ofrece(E);
@@ -515,7 +516,7 @@
       const r = R[id]; if (!r) return false;
       if (!sinUsadas && E.usadas.includes(id)) return false;
       if (id === 'leva') return !E.leva && E.turno <= E.guerraT;
-      if (id === 'ley') return E.turno % 2 === 1 && !E.ley;
+      if (id === 'ley' || id === 'banquete') return false; // PL8a: la ley la decide la asamblea; el banquete es una respuesta en la casa
       if (id === 'guardia') return !E.guardia;
       if (id === 'purificacion') return E.suceso.id === 'peste';
       if (id === 'tratado') return TIERRAS.some(t => E.lazos[t] < 6);
@@ -527,7 +528,6 @@
       const s = E.suceso, of = [];
       const ata = s.id === 'paz' ? [] : Object.keys(R).filter(id => disponible(E, id, true) && (R[id].crisis || {})[s.id] > 0).sort((a, b) => R[b].crisis[s.id] - R[a].crisis[s.id]).slice(0, 3);
       of.push(...ata);
-      if (disponible(E, 'ley', true) && !of.includes('ley')) of.push('ley');
       if (disponible(E, 'leva', true) && E.turno >= E.guerraT - 2 && !of.includes('leva')) of.push('leva');
       const pool = baraja(E, Object.keys(R).filter(id => !of.includes(id) && disponible(E, id, true) && id !== 'purificacion' && id !== 'ley' && !(id === 'leva' && E.turno < E.guerraT - 2) && !(id === 'guardia' && !(s.id !== 'paz' && az(E) < 0.6))));
       while (of.length < 4 && pool.length) of.push(pool.shift());
@@ -550,12 +550,103 @@
       if (id === 'tratado') { const l = obj ? [obj] : objetivos(E, id); return Math.max(0, ...l.map(t => s.id === 'guerra' && t === 'esparta' ? 2 : s.id === 'hambre' && t === 'egipto' ? 1 : 0)); }
       return (r.crisis || {})[s.id] || 0;
     }
+    // PL8a · lugares de la ciudad: cada remedio vive en un lugar; las casas se visitan con «casa:<id>» (hablar con su jefe).
+    const LUGAR = { grano: 'puerto', tratado: 'puerto', obras: 'agora', fiesta: 'santuario', purificacion: 'santuario', arbitraje: 'agora', guardia: 'agora', leva: 'casa:gallo' };
+    const GRUPOS = CASAS.concat('pueblo'), NG = g => g === 'pueblo' ? 'El pueblo' : 'Casa del ' + NOM[g];
     function acciones(E) {
       if (E.fin) return [];
       const out = [];
-      for (const id of E.ofertas) { if (!disponible(E, id)) continue; const r = R[id];
-        out.push({ id, nombre: r.nombre, coste: r.c, paga: pagadores(E, id), objetivos: objetivos(E, id), da: r.da, molesta: r.molesta, ataja: atajaDe(E, id), etiqueta: r.etiqueta, fuente: r.fuente }); }
+      if (E.fase === 'paseo') {
+        if (E.pasos <= 0) return out;
+        for (const id of E.ofertas) { if (!disponible(E, id) || !LUGAR[id]) continue; const r = R[id];
+          out.push({ id, lugar: LUGAR[id], paso: 1, nombre: r.nombre, coste: r.c, paga: pagadores(E, id), objetivos: objetivos(E, id), da: r.da, molesta: r.molesta, ataja: atajaDe(E, id), etiqueta: r.etiqueta, fuente: r.fuente }); }
+        for (const c of CASAS) if (!E.usadas.includes('casa:' + c)) out.push({ id: 'casa:' + c, lugar: 'casa:' + c, paso: 1, nombre: 'Hablar con ' + jefeDe(c), coste: 0, paga: [], ataja: 0, da: 'Una conversación: puedes prometer o dejarlo', molesta: 'a nadie', conversacion: conversa(E, c) });
+      } else if (E.fase === 'asamblea') {
+        if (E.pasos > 0) for (const g of GRUPOS) if (convencible(E, g)) out.push({ id: 'convencer:' + g, lugar: 'asamblea', paso: 1, nombre: 'Convencer a ' + (g === 'pueblo' ? 'el pueblo' : 'la casa del ' + NOM[g]), coste: 0, paga: [], ataja: 0, da: 'Una Duda pasa a Sí; un No, a Duda', molesta: 'a nadie' });
+        out.push({ id: 'votar', lugar: 'asamblea', paso: 0, nombre: 'Votar', coste: 0, paga: [], ataja: 0, da: 'Se cuentan los 21 votos', molesta: 'a nadie' });
+      }
       return out;
+    }
+
+    // ---- PL8a · asamblea de 21 votos: 3 por casa (12) y 9 del pueblo. Mayoría: 11. ----
+    const D = DATOS.EPOCAS.solon.dialogo, MAYORIA = 11, VOTOS_CASA = 3, VOTOS_PUEBLO = 9;
+    const jefeDe = c => D.jefes[c];
+    const asuntoObj = E => DATOS.polis.atenas.asuntos.find(a => a.id === E.asunto);
+    function asuntoDeSuceso(E) { const m = ep(E).asuntoDe, l = m[E.suceso.id]; return Array.isArray(l) ? l[ent(E, l.length)] : l; }
+    const promesaViva = (E, c) => E.promesas.find(p => p.casa === c && p.estado === 'viva');
+    function votoBase(E, g, a) {
+      if (g === 'pueblo') { const p = E.pueblo;
+        if (a.pueblo === 'si') return p >= 6 ? { voto: 'si', porque: 'Lo quiere y confía en ti' } : p >= 4 ? { voto: 'duda', porque: 'Lo quiere, pero duda de ti' } : { voto: 'no', porque: 'Está harto de ti' };
+        return p >= 7 ? { voto: 'duda', porque: 'No lo quiere, pero confía en ti' } : { voto: 'no', porque: 'No lo quiere' }; }
+      const K = E.casas[g], pr = E.promesas.find(x => x.casa === g && x.estado === 'viva' && x.hecha === E.turno);
+      if (pr) return { voto: 'si', porque: 'Se lo prometiste: ' + D.recuerda.prometido };
+      const pro = a.pro.includes(g), con = a.contra.includes(g), sc = K.trato + (pro ? 2 : con ? -2 : 0) - (agravios(E, g) >= 2 ? 1 : 0);
+      const porque = sc >= 1 ? (pro ? 'Le conviene y te aprecia' : 'Te aprecia') : sc <= -1 ? (con ? 'Le perjudica' : 'Te guarda rencor') : (con ? 'Le perjudica, pero te tolera' : 'No sabe qué pensar');
+      return { voto: sc >= 1 ? 'si' : sc <= -1 ? 'no' : 'duda', porque };
+    }
+    function votos(E) {
+      const a = asuntoObj(E); let si = 0, no = 0, duda = 0; const grupos = [];
+      for (const g of GRUPOS) {
+        let v = votoBase(E, g, a); if (E.mueve && E.mueve[g]) v = { voto: E.mueve[g], porque: 'Lo convenciste' };
+        const n = g === 'pueblo' ? VOTOS_PUEBLO : VOTOS_CASA; grupos.push({ id: g, nombre: NG(g), votos: n, voto: v.voto, porque: v.porque });
+        if (v.voto === 'si') si += n; else if (v.voto === 'no') no += n; else duda += n; }
+      return { grupos, si, no, duda, mayoria: MAYORIA, total: VOTOS_CASA * 4 + VOTOS_PUEBLO };
+    }
+    function convencible(E, g) {
+      if (E.fase !== 'asamblea' || E.pasos <= 0 || (E.mueve && E.mueve[g])) return false;
+      const v = votos(E).grupos.find(x => x.id === g).voto; if (v === 'si') return false;
+      if (v === 'duda') return true; return g === 'pueblo' ? E.pueblo >= 2 : E.casas[g].trato >= 0;
+    }
+    function convencer(E, g) {
+      if (!convencible(E, g)) return null;
+      const v = votos(E).grupos.find(x => x.id === g).voto; E.mueve[g] = v === 'duda' ? 'si' : 'duda'; E.pasos--; E.hechos.push({ t: E.turno, id: 'convencer:' + g, paga: '-', obj: '' });
+      const f = 'Convences a ' + (g === 'pueblo' ? 'el pueblo' : 'la casa del ' + NOM[g]) + ': ' + (E.mueve[g] === 'si' ? 'vota Sí.' : 'pasa a dudar.'); nota(E, f); return f;
+    }
+    // Conversación con el jefe de una casa: una frase (su memoria, o su deseo) y dos respuestas.
+    function conversa(E, c) {
+      const K = E.casas[c], m = K.memoria[K.memoria.length - 1], puede = !K.cumplido && !promesaViva(E, c) && !!D.prometo[K.deseo];
+      const frase = m && m.s < 0 ? (/promesa/.test(m.t) ? D.recuerda.rota : D.recuerda.mal) : m && m.s > 0 && K.cumplido ? D.recuerda.bien : D.pide[K.deseo];
+      const resp = []; if (puede) resp.push({ id: 'prometo', texto: D.prometo[K.deseo], promesa: K.deseo });
+      if (E.plata >= 1) resp.push({ id: 'banquete', texto: D.banquete, coste: 1 }); resp.push({ id: 'hoy_no', texto: D.hoyNo });
+      return { casa: c, jefe: jefeDe(c), frase, deseo: K.deseo, trato: K.trato, promesa: promesaViva(E, c) || null, respuestas: resp.slice(0, 2) };
+    }
+    function hablar(E, c, resp) {
+      const cv = conversa(E, c), r = cv.respuestas.find(x => x.id === resp); if (!r) return null; const K = E.casas[c]; let f;
+      if (r.id === 'prometo') { E.promesas.push({ casa: c, deseo: K.deseo, hecha: E.turno, hasta: E.turno + 1, estado: 'viva', pagado: false }); f = jefeDe(c) + ': «' + r.texto.replace(/\.$/, '') + '». Su casa votará Sí hoy.'; }
+      else if (r.id === 'banquete') { E.plata -= 1; K.trato = cl(K.trato + R.banquete.tratoObj, -3, 3); cumpleDeseo(E, 'banquete', c); cumplePromesa(E, 'banquete', c); mem(E, c, 1, 'le diste una cena'); f = 'Cena con la casa del ' + NOM[c] + ': más trato (−1 plata).'; }
+      else f = 'Hablas con ' + jefeDe(c) + ' y lo dejas para otro día.';
+      E.usadas.push('casa:' + c); E.pasos--; E.hechos.push({ t: E.turno, id: 'casa:' + c, paga: '-', obj: r.id }); nota(E, f); return f;
+    }
+    function cumplePromesa(E, id, obj) {
+      for (const p of E.promesas) { if (p.estado !== 'viva' || p.deseo !== id || id === 'nopagar') continue; if (id === 'banquete' && obj !== p.casa) continue;
+        p.estado = 'cumplida'; E.casas[p.casa].trato = cl(E.casas[p.casa].trato + 1, -3, 3); mem(E, p.casa, 1, 'cumpliste tu promesa'); E.eventos.push({ t: E.turno, tipo: 'cumplida', casa: p.casa, texto: 'Cumpliste tu promesa a la casa del ' + NOM[p.casa] + ': +1 trato.' }); }
+    }
+    function venceP(E) { // al acabar el medio año: las promesas que ya no tienen plazo
+      for (const p of E.promesas) { if (p.estado !== 'viva' || E.turno < p.hasta) continue;
+        if (p.deseo === 'nopagar' && !p.pagado) { p.estado = 'cumplida'; E.casas[p.casa].trato = cl(E.casas[p.casa].trato + 1, -3, 3); mem(E, p.casa, 1, 'cumpliste tu promesa'); E.eventos.push({ t: E.turno, tipo: 'cumplida', casa: p.casa, texto: 'No le hiciste pagar: cumpliste tu promesa a la casa del ' + NOM[p.casa] + '.' }); }
+        else { p.estado = 'rota'; E.casas[p.casa].trato = cl(E.casas[p.casa].trato - 2, -3, 3); mem(E, p.casa, -1, 'rompiste tu promesa'); E.eventos.push({ t: E.turno, tipo: 'rota', casa: p.casa, texto: 'Rompiste tu promesa a la casa del ' + NOM[p.casa] + ': −2 trato.' }); nota(E, 'La casa del ' + NOM[p.casa] + ' no olvida que rompiste tu promesa.'); } }
+    }
+    // Se cuenta la asamblea. Aprobada: la crisis afloja (como hacía la ley); rechazada: la ciudad se agrieta. Luego cierra el medio año.
+    function votar(E) {
+      if (E.fase !== 'asamblea') return null;
+      E.libro = { concordia: [], pueblo: [], bonanza: [] };
+      const v = votos(E), a = asuntoObj(E), s = E.suceso, P2 = ep(E).P, ok = v.si >= MAYORIA, crisis = s.id !== 'paz'; let f;
+      if (ok) {
+        if (crisis) s.fuerza = Math.max(0, s.fuerza - P2.leyFuerza); mv(E, 'concordia', 'asamblea', crisis ? P2.leyConcordia : 0); if (!crisis) mv(E, 'bonanza', 'asamblea', 1);
+        for (const c of a.contra) { E.casas[c].trato = cl(E.casas[c].trato - 1, -3, 3); mem(E, c, -1, 'votaron «' + a.nombre.toLowerCase() + '» contra él'); }
+        if (a.id === 'deudas') E.ley = true; if (a.pro.includes('carnero')) cumpleDeseo(E, 'ley'); cumplePromesa(E, 'ley', null);
+        if (a.hito) E.hitos.push({ anio: anioDe(E.turno), id: a.id, texto: a.hito.texto, cinta: a.hito.cinta, etiqueta: a.hito.etiqueta, fuente: a.hito.fuente });
+        f = 'La asamblea aprueba «' + a.nombre + '» (' + v.si + ' votos Sí).';
+      } else {
+        if (crisis) mv(E, 'concordia', 'grieta', -P2.grieta); if (a.pueblo === 'si' && crisis) mv(E, 'pueblo', 'asamblea', -1); cota(E, 'pueblo', 0, 8);
+        f = 'La asamblea rechaza «' + a.nombre + '» (' + v.si + ' votos Sí de ' + MAYORIA + ' necesarios).' + (crisis ? ' La ciudad se agrieta.' : '');
+      }
+      E.votaciones.push({ t: E.turno, asunto: a.id, si: v.si, no: v.no, duda: v.duda, aprobado: ok }); nota(E, f);
+      cierraMedio(E); E.fase = 'resumen';
+      E.medio = { votacion: { asunto: a.nombre, si: v.si, no: v.no, duda: v.duda, aprobado: ok, texto: f }, antes: E.ini, despues: { concordia: r1(E.concordia), bonanza: E.bonanza, lazos: sumaLazos(E), pueblo: E.pueblo } };
+      E.medio.promesas = E.eventos.slice(); E.medio.recuerdan = CASAS.map(c => { const m = E.casas[c].memoria[E.casas[c].memoria.length - 1]; return m ? { casa: c, nombre: NOM[c], jefe: jefeDe(c), s: m.s, texto: jefeDe(c) + ' recuerda: ' + m.t + '.' } : null; }).filter(Boolean);
+      E.medio.viene = E.fin ? '' : E.pend ? 'Si no la atajas, ' + ep(E).sucesos[E.pend.id].nombre.toLowerCase() + (ep(E).sucesos[E.pend.id].pl ? ' siguen y crecen.' : ' sigue y crece.') : E.aviso ? E.aviso.texto : 'Nada grave a la vista… por ahora.';
+      return f;
     }
 
     function cumpleDeseo(E, id, obj) {
@@ -565,7 +656,11 @@
     }
 
     function jugar(E, id, o) {
-      o = o || {}; if (E.fin || E.pasos <= 0) return null;
+      o = o || {}; if (E.fin) return null;
+      if (id === 'votar') return votar(E);
+      if (E.fase === 'asamblea') return id.indexOf('convencer:') === 0 ? convencer(E, id.slice(10)) : null;
+      if (E.fase !== 'paseo' || E.pasos <= 0) return null;
+      if (id.indexOf('casa:') === 0) return hablar(E, id.slice(5), o.resp);
       const a = acciones(E).find(x => x.id === id); if (!a) return null;
       const r = R[id], c = r.c; let paga = o.paga || null, obj = o.obj;
       if (a.objetivos) { if (obj == null) obj = a.objetivos[0]; if (!a.objetivos.includes(obj)) return null; }
@@ -576,7 +671,7 @@
         if (paga === 'tu') { E.plata -= c; }
         else if (paga === 'pueblo') { if (c >= 2) { E.pueblo = cl(E.pueblo - 1, 0, 8); E.impuestos++; E.cuentas.pueblo++; txt.push('El pueblo paga, se enfada y lo recuerda: −1 pueblo.'); } else txt.push('El pueblo paga.'); }
         else { const k = paga.split(':')[1], K = E.casas[k]; txt.push('La casa del ' + NOM[k] + ' paga.');
-          if (c >= 2 && des !== k) { K.trato = cl(K.trato - 1, -3, 3); mem(E, k, -1, 'le hiciste pagar ' + r.nombre.toLowerCase()); K.pagoAnio = true; txt.push('No lo olvidará.'); }
+          if (c >= 2 && des !== k) { K.trato = cl(K.trato - 1, -3, 3); mem(E, k, -1, 'le hiciste pagar ' + r.nombre.toLowerCase()); K.pagoAnio = true; for (const p of E.promesas) if (p.casa === k) p.pagado = true; txt.push('No lo olvidará.'); }
           else if (des === k) txt.push('Era su deseo: lo agradece.'); else if (c >= 1) mem(E, k, 0, 'le hiciste pagar ' + r.nombre.toLowerCase()); }
       }
       // efectos
@@ -593,14 +688,7 @@
         txt.push('La casa del ' + NOM[bajo] + ' gana el pleito; la del ' + NOM[alto] + ' cede.'); }
       if (id === 'banquete') { E.casas[obj].trato = cl(E.casas[obj].trato + r.tratoObj, -3, 3); }
       if (id === 'guardia') { E.guardia = true; E.concordia = cl(E.concordia + r.concordia, 0, 10); for (const k of CASAS) E.casas[k].trato = cl(E.casas[k].trato + r.tratoTodas, -3, 3); txt.push('Concordia +2; todas las casas te miran peor (−1 trato). Las casas enemigas se arman y, si dos te odian, te matan.'); }
-      if (id === 'ley') {
-        let si = 0; for (const k of CASAS) { let v = k === 'caballo' ? E.casas[k].trato >= 2 : E.casas[k].trato >= 0; if (agravios(E, k) >= 2) v = false; if (v) si++; }
-        si += E.pueblo >= 6 ? 2 : E.pueblo >= 4 ? 1 : 0;
-        if (si >= ep(E).P.leyVotos) { E.ley = true; if (s.id === 'deudas') s.fuerza = Math.max(0, s.fuerza - r.deudas); E.concordia = cl(E.concordia + r.concordia, 0, 10);
-          E.casas.caballo.trato = cl(E.casas.caballo.trato + r.caballo, -3, 3); mem(E, 'caballo', -1, 'la ley de Solón le quitó los créditos');
-          txt.push('La asamblea aprueba la seisáchtheia (perdón de deudas) (' + si + ' votos). Los acreedores no lo olvidarán.'); }
-        else { E.concordia = cl(E.concordia - 1, 0, 10); txt.push('La asamblea la rechaza (' + si + ' votos). Concordia −1.'); }
-      }
+      cumplePromesa(E, id, obj);
       E.usadas.push(id); E.pasos--; E.hechos.push({ t: E.turno, id, paga: paga || '-', obj: obj || '' });
       const frase = txt.join(' '); nota(E, frase); return frase;
     }
@@ -626,9 +714,7 @@
     // El libro de cuentas del medio año: cada cambio de concordia, pueblo y bonanza deja una línea; la suma es el cambio real.
     function mv(E, m, causa, n) { if (!n) return; E[m] += n; E.libro[m].push({ c: causa, n: r1(n) }); }
     function cota(E, m, lo, hi) { const v = cl(E[m], lo, hi); if (v !== E[m]) { E.libro[m].push({ c: 'tope', n: r1(v - E[m]) }); E[m] = v; } }
-    function pasar(E) {
-      if (E.fin) return null;
-      E.libro = { concordia: [], pueblo: [], bonanza: [] };
+    function cierraMedio(E) {
       const s = E.suceso, PP = ep(E).P, t = E.turno, lluvias = t % 2 === 1;
       // la crisis aprieta
       let rem = s.fuerza; const crisis = s.id !== 'paz';
@@ -656,6 +742,14 @@
         E.anual.push({ anio: anioDe(t), c: r1(E.concordia), b: E.bonanza, l: sumaLazos(E) });
         sorteaDeseos(E);
       }
+      venceP(E);
+    }
+    // PL8a: pasar avanza una fase: paseo → asamblea → (se vota) → resumen → siguiente medio año.
+    function pasar(E) {
+      if (E.fin) return null;
+      if (E.fase === 'paseo') { E.fase = 'asamblea'; E.mueve = {}; return 'Asamblea'; }
+      if (E.fase === 'asamblea') { votar(E); return E.fin ? E.fin.nombre : 'Resumen'; }
+      const PP = ep(E).P;
       E.plata += PP.ingreso;
       E.turno++;
       if (!E.fin && E.turno >= ep(E).turnos) {
@@ -708,6 +802,8 @@
         case 'salamina': causa = up ? 'Ganaste Salamina' : 'Perdiste Salamina'; break;
         case 'stasis': causa = 'Stasis: la ciudad se parte'; break;
         case 'tope': { const t = TOPES[m] || [0, 10]; causa = up ? 'No baja de ' + t[0] : (m === 'pueblo' ? 'El pueblo no sube más de ' : 'No pasa de ') + t[1]; break; }
+        case 'asamblea': causa = m === 'pueblo' ? (up ? 'El pueblo celebra la ley' : 'El pueblo se enfría: la asamblea fracasó') : m === 'bonanza' ? 'La asamblea aprueba una buena ley' : 'La asamblea aprueba el remedio'; break;
+        case 'grieta': causa = 'La asamblea fracasa: la ciudad se agrieta'; break;
         case 'año': causa = 'Año nuevo: el pueblo respira'; break;
         default: causa = l.c;
       }
@@ -719,21 +815,23 @@
       return { epoca: ep(E).nombre, anio: anioDe(E.turno), mitad: E.turno % 2 ? 'lluvias' : 'sol', turno: E.turno, turnos: ep(E).turnos, pasos: E.pasos, plata: E.plata, pueblo: E.pueblo,
         concordia: r1(E.concordia), bonanza: E.bonanza, lazos: sumaLazos(E), lazosPor: Object.assign({}, E.lazos), rutas: E.rutas.slice(), ley: E.ley, guardia: E.guardia, rotos: E.rotos,
         suceso: { id: s.id, nombre: S.nombre, texto: S.texto, g: S.g || 'm', pl: !!S.pl, fuerza: s.fuerza, sigue: !!s.sigue, etiqueta: S.etiqueta, fuente: S.fuente },
-        aviso: E.aviso, casas: CASAS.map(c => { const k = E.casas[c], m = k.memoria[k.memoria.length - 1]; return { id: c, nombre: NOM[c], trato: k.trato, deseo: k.deseo, memoria: m ? m.t : null, armada: armada(E, c) }; }),
-        batallas: E.batallas, hitos: E.hitos, fin: E.fin, libro: E.libro, salamina: fuerzaSal(E), porque: porque(E), cronica: E.cronica.slice(-6) };
+        aviso: E.aviso, casas: CASAS.map(c => { const k = E.casas[c], m = k.memoria[k.memoria.length - 1]; return { id: c, nombre: NOM[c], jefe: jefeDe(c), trato: k.trato, deseo: k.deseo, memoria: m ? m.t : null, armada: armada(E, c) }; }),
+        fase: E.fase, asunto: asuntoObj(E) ? { id: E.asunto, nombre: asuntoObj(E).nombre, pro: asuntoObj(E).pro, contra: asuntoObj(E).contra, pueblo: asuntoObj(E).pueblo } : null, votos: E.fase === 'paseo' || E.fase === 'asamblea' ? votos(E) : null, promesas: E.promesas.filter(p => p.estado === 'viva'), medio: E.medio, batallas: E.batallas, hitos: E.hitos, fin: E.fin, libro: E.libro, salamina: fuerzaSal(E), porque: porque(E), cronica: E.cronica.slice(-6) };
     }
     function firma(E) {
       return E.hist.map(h => h.id.slice(0, 2) + h.f + '/' + h.c + '/' + h.p + '/' + h.q).join(',') + '|' + E.hechos.map(h => h.t + h.id + (h.obj ? ':' + h.obj : '') + (h.paga === 'tu' ? '$' : h.paga === '-' ? '' : h.paga === 'pueblo' ? 'P' : 'R' + h.paga.slice(5, 7))).join(',') +
-        '|' + E.anual.map(a => a.c + '/' + a.b + '/' + a.l).join(',') + '|' + (E.fin ? E.fin.id : '-');
+        '|' + E.votaciones.map(v => v.si + (v.aprobado ? 'a' : 'r')).join(',') + E.promesas.map(p => p.casa[0] + p.estado[0]).join('') + '|' + E.anual.map(a => a.c + '/' + a.b + '/' + a.l).join(',') + '|' + (E.fin ? E.fin.id : '-');
     }
     function migra(E) {
       if (!E || E.modo !== 'epoca') return E;
       const d = { v: 1, rutas: [], hist: [], anual: [], usadas: [], hitos: [], impuestos: 0, enfado: 0, leva: false, arbitro: false, batallas: [], hechos: [], cronica: [], ofertas: [], pend: null, rotos: 0, tejos: 0, aviso: null, ley: false, guardia: false, fin: null, libro: { concordia: [], pueblo: [], bonanza: [] }, cuentas: { sin: {}, pueblo: 0, tope: 0 } };
+      d.fase = 'paseo'; d.mueve = {}; d.promesas = []; d.votaciones = []; d.eventos = []; d.medio = null; d.ini = null;
       for (const k of Object.keys(d)) if (E[k] === undefined) E[k] = d[k];
+      if (!E.asunto && E.suceso) E.asunto = asuntoDeSuceso(E);
       for (const c of CASAS) if (E.casas && E.casas[c]) { const k = E.casas[c]; if (!k.memoria) k.memoria = []; if (k.fama == null) k.fama = 0; if (k.cumplido == null) k.cumplido = false; if (k.pagoAnio == null) k.pagoAnio = false; }
       E.v = 1; return E;
     }
-    return { nueva, acciones, jugar, pasar, resumen, firma, migra, porque, fm, lineaLibro };
+    return { nueva, acciones, jugar, pasar, resumen, firma, migra, porque, fm, lineaLibro, votos, conversa };
   })();
 
   const POLITEIA = { nueva, acciones, jugar, pasar, resumen, firma, escenas, hitos, migra, epoca: EPOCA, DATOS };
