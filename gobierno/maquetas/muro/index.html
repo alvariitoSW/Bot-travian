@@ -109,8 +109,8 @@ body.arriba .banda{background:linear-gradient(rgba(18,14,10,.55),rgba(18,14,10,0
   function listo(){return !!(window.__muro&&window.__muro.listo);}
   /* abre el panel: con motivo (algo falló) o sin él (el botón «Ver en vídeo» de Momentos) */
   window.__respaldo=function(motivo,pista){
-    if(motivo){if(listo()&&!/memoria/.test(motivo))return;hecho=true;document.getElementById('rMotivo').textContent=motivo;document.getElementById('rPor').textContent=pista||'';R.classList.remove('viendo');}
-    else{R.classList.add('viendo');if(!V.src)pon(false);V.play().catch(function(){});}
+    if(motivo){if(listo()&&!/memoria/.test(motivo))return;hecho=true;document.getElementById('rMotivo').textContent=motivo;document.getElementById('rPor').textContent=pista||'';R.classList.remove('viendo');document.getElementById('rVer').hidden=false;}
+    else{R.classList.add('viendo');document.getElementById('rVer').hidden=true;if(!V.src)pon(false);V.play().catch(function(){});}
     document.getElementById('rCierra').hidden=!listo();R.hidden=false;
   };
   document.getElementById('rVer').onclick=function(){R.classList.add('viendo');document.getElementById('rVer').hidden=true;elige(cual);};
