@@ -105,7 +105,7 @@ function nueva({ za = 9, zb = -9, filasB = 8, semilla = SEMILLA } = {}) {
 const quietos = () => { for (const h of B.hombres) h.d = { fase: 'guardia', sig: 1e9 }; };
 const correr = (s, fn) => { for (let i = 0; i < Math.round(s * 30); i++) { const e = B.paso(1 / 30); guion(); eventos(e, true); if (fn) fn(e); if (PO) { polvoChoque(1 / 30); PO.paso(1 / 30, camara); } } };
 /* polvo donde se tocan las columnas (también al simular un momento) */
-function polvoChoque(dt) { if (fin || !PO) return; for (const b of B.bloques) for (const c of b.cols) if (c.nEmp && c.ids[0] && Math.random() < dt * 1.2) { const h = c.ids[0]; PO.sopla(h.x + Math.sin(b.yaw) * 0.85, H(h.x, h.z), h.z - Math.cos(b.yaw) * 0.85, 0.45); } }
+function polvoChoque(dt) { if (PO) PO.calma = GUION ? suave(16, 18.5, B.t) : 0; if (fin || !PO) return; for (const b of B.bloques) for (const c of b.cols) if (c.nEmp && c.ids[0] && Math.random() < dt * 1.2) { const h = c.ids[0]; PO.sopla(h.x + Math.sin(b.yaw) * 0.85, H(h.x, h.z), h.z - Math.cos(b.yaw) * 0.85, 0.45); } }
 /* los momentos de las capturas: se simulan al cargar y se congelan */
 function momento(m) {
   const C = MURO.contacto / 2;
@@ -177,8 +177,9 @@ const CINE = [[0, [13, 3.0, -2], [0, 1.1, 0]], [6, [9, 2.5, -2.5], [-0.5, 1.2, 0
   [15, [6.5, 3.0, -5], [-1.6, 1.0, 0]], [18.5, [-6, 5.0, -7], [-3.2, 0.4, 0.4]], [21.5, [-10, 6.5, -5], [-4.2, 0.2, -0.8]], [25, [-8, 10, -9], [-3, 0, -3]], [30, [-4, 13, -12], [0, 0, -6]]];
 /* OB-P1v8: de los 15 s en adelante la cámara se pasa a TU IZQUIERDA (la derecha de Argos), por detrás de tu muro: ahí caen sus hombres y ahí se comba */
 /* en vertical, de 3/4 por detrás de tu muro y alto: las filas de los dos muros se apilan a lo alto de la pantalla (se ve lo hondo) */
-const CINE_V = [[0, [3.5, 6.5, -15], [0, 0.6, 0]], [6, [3, 5, -11], [0, 0.8, 0]], [9, [2.4, 4.2, -7.5], [0, 0.9, 0.8]],
-  [15, [1.5, 4.6, -8.5], [-0.8, 0.8, 0.5]], [19, [-2.5, 5.5, -9], [-2.2, 0.4, 0]], [21.5, [-4, 9, -10.5], [-2.2, 0, -0.8]], [25, [-3, 14, -12], [-0.5, 0, -3]], [30, [-2, 16, -13], [0, 0, -6]]];
+/* OB-P1v9: entre 9 y 15 s, más alta y corrida a tu derecha: la línea del choque se ve como una raya entre los dos muros */
+const CINE_V = [[0, [3.5, 6.5, -15], [0, 0.6, 0]], [6, [3, 5, -11], [0, 0.8, 0]], [9, [4.2, 5.6, -7], [0.2, 0.7, 0.8]],
+  [15, [3.4, 5.8, -8], [-0.6, 0.7, 0.5]], [19, [-2.5, 5.5, -9], [-2.2, 0.4, 0]], [21.5, [-4, 9, -10.5], [-2.2, 0, -0.8]], [25, [-3, 14, -12], [-0.5, 0, -3]], [30, [-2, 16, -13], [0, 0, -6]]];
 function camCine(p, m) {
   const a = B.bloque('a'), o = B.bloque('b'), F = [Math.sin(a.yaw), -Math.cos(a.yaw)], R = [Math.cos(a.yaw), Math.sin(a.yaw)];
   let dz = o.z - a.z, dx = o.x - a.x; const l = Math.hypot(dx, dz), k0 = l > 12 ? 12 / l : 1; const cx = a.x + dx * k0 / 2, cz = a.z + dz * k0 / 2;
@@ -187,6 +188,32 @@ function camCine(p, m) {
   const P = L(p0, p1), M = L(m0, m1);
   p.set(cx + R[0] * P[0] + F[0] * P[2], P[1], cz + R[1] * P[0] + F[1] * P[2]);
   m.set(cx + R[0] * M[0] + F[0] * M[2], M[1], cz + R[1] * M[0] + F[1] * M[2]);
+  /* OB-P1v9 (examen OB-P1d): la mira sigue lo que dice el rótulo en vez de un punto fijo. Se mezcla con la clave poco a poco (sin saltos;
+     apunta() además hace lerp). Solo depende del estado de la batalla en ese segundo: congelada (&t=N) da el mismo encuadre que andando */
+  if (PO) PO.despeja = null;
+  if (!GUION) return;
+  /* 16,5–23 s · «Caen los primeros»: cámara baja y cerca, por el flanco donde están los caídos de Argos y algo por detrás de tu muro; mira al
+     centro de los caídos, con sus compañeros vivos detrás */
+  const wC = suave(16.3, 18.3, t) * (1 - suave(21, 23.5, t));
+  if (wC > 0) {
+    /* pesan más los caídos que se ven: los que quedaron en el hueco entre los muros (lejos de los vivos de Argos), no los pisados por su fila */
+    const vb = B.hombres.filter(h => h.vivo && h.bloque.id === 'b');
+    let n = 0, x = 0, z = 0; for (const h of B.hombres) if (!h.vivo && h.muerto && h.bloque.id === 'b') { let d = 9; for (const o of vb) d = Math.min(d, Math.hypot(o.x - h.muerto.x, o.z - h.muerto.z)); const q = 0.15 + suave(0.4, 0.9, d); n += q; x += h.muerto.x * q; z += h.muerto.z * q; }
+    if (n) {
+      x /= n; z /= n; const lado = Math.sign((x - cx) * R[0] + (z - cz) * R[1]) || -1;
+      const [ol, oa, oy] = vertical ? [3.6, -3.4, 6.0] : [6.0, -1.0, 3.3];   /* al lado (por fuera del flanco), atrás (de tu lado), alto */
+      const px = x + R[0] * lado * ol + F[0] * oa, pz = z + R[1] * lado * ol + F[1] * oa, av = vertical ? 0.3 : 0.9, mx = x + F[0] * av, mz = z + F[1] * av;
+      p.lerp(new THREE.Vector3(px, H(px, pz) + oy, pz), wC); m.lerp(new THREE.Vector3(mx, H(mx, mz) + 0.45, mz), wC);
+      if (PO) PO.despeja = { x, z, k: wC };   /* el polvo se aparta de la línea entre la cámara y los caídos */
+    }
+  }
+  /* 24,5 s en adelante · «Argos se rompe y huye»: el plano de la clave se corre entero hasta centrar a los de Argos que quedan (los que huyen
+     pesan el doble): la huida en el centro, tu muro abajo */
+  const wH = suave(24.3, 26.5, t);
+  if (wH > 0) {
+    let n = 0, x = 0, z = 0; for (const h of B.hombres) if (h.vivo && !h.fuera && h.bloque.id === 'b') { const q = h.huye ? 2 : 1; n += q; x += h.x * q; z += h.z * q; }
+    if (n) { const dx = (x / n - m.x) * wH, dz = (z / n - m.z) * wH; p.x += dx; p.z += dz; m.x += dx; m.z += dz; }
+  }
 }
 
 /* ---------- lo que pasa: sonido, polvo, parón y sacudida ---------- */
