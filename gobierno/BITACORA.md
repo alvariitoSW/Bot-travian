@@ -653,6 +653,8 @@ Lo hecho, con su commit y su parte, está en `TABLERO.md`.
 - 01/12 · Usuario «Sí a todo lo recomendado» (portada): «Cuadro vivo», subtítulo «Vida en la Antigüedad», fondo = cuadro de tu partida. Se construye MN5b (`session_01QiKC39hZQfbcLYAEjyjAHU`, tope 4 M; única «de paso» en ui.js/index.html/style.css).
 ## Esperando algo del usuario
 Regla del 18/11 (`OBJETIVOS.md`): el cuadro enseña **solo las tres primeras**; las demás esperan en cola sin enseñarse. Solo lo que verá el jugador; lo técnico lo decide el director y lo apunta. Forma: `**Título**: pregunta (A) opción [recomendado]; (B) opción. Por qué: una frase.`
+- **Óleo (RD6c, https://claude.ai/artifact/WsZaxaN2NuC4QnpMtgh38Q)**: pincel (A) óleo grueso con foco [recomendado] / (B) fresco; qué se pinta (A) solo lo quieto: portada, carga, foto al acabar la batalla, sucesos [recomendado] / (B) también la ciudad en vivo; Politeia (A) no repintar, ya es pintura [recomendado] / (B) sí. Todo después de la 1.0 (portada ≈0,3 M, foto ≈0,8 M, sucesos ≈0,15 M c/u).
+- **Fjord Flight (FF1, https://claude.ai/artifact/3qN1xUDcY5yxLd7gLsMB3V)**: demo MIT de Prasenjit Nayak, solo PC (WebGPU); 4 ideas reescritas para móvil (cielo, bruma y agua de una pieza; sombra de montes; bruma de valle; agua con brillo). (A) «Cielo y luz del mapa» (~2 sesiones) después de la 1.0 [recomendado] / (B) ya, sacando otra; agua (A) brillo barato [recomendado] / (B) espejo real (doble coste); ¿se nota la mejora? (A) sí / (B) no.
 
 
 ## Propuestas por aprobar
