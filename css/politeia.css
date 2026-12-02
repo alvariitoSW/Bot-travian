@@ -436,10 +436,10 @@
 /* PL7h: avisos antes de los golpes, riesgo de Guardia, explicación de «trato» y suma de Salamina */
 .pt-ep-suc-txt .pt-ep-aviso, .pt-ep-suc-txt .pt-ep-sal { display: flex; align-items: center; gap: 3px; font-size: 11px; line-height: 1.2; color: #ffd27a; }
 .pt-ep-suc-txt .pt-ep-sal { color: #e6d7b4; } .pt-ep-suc-txt .pt-ep-sal.mal { color: #ffb59a; }
-.pt-ep-da.riesgo { flex-basis: 100%; justify-content: center; text-align: center; font-size: 10px; line-height: 1.15; color: #ffb59a; }
-.pt-ep-da.riesgo b { color: #ffb59a; font-weight: normal; }
-.pt-ep-trato { display: block; margin: 0 0 4px; font-size: 12px; color: #d2bf96; text-align: center; }
-.pt-ep-suma { margin: 2px 0 4px; font-size: 13px; color: #f4e7c8; font-weight: bold; }
+.pt-ep-da.riesgo { flex-basis: 100%; justify-content: center; text-align: center; font-size: 11px; line-height: 1.15; color: #8e2a22; }
+.pt-ep-da.riesgo b { color: #8e2a22; font-weight: bold; }
+.pt-ep-trato { display: block; margin: 0 0 4px; font-size: 13px; font-weight: bold; color: #3a2a1e; text-align: center; }
+.pt-ep-suma { margin: 2px 0 4px; font-size: 13px; color: #2a1a14; font-weight: bold; }
 @media (orientation: landscape) and (max-height: 500px) { .pt-ep-suc-txt .pt-ep-sal, .pt-ep-suc-txt .pt-ep-aviso { font-size: 10px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: clip; } }
 
 /* PL7h-2: guía del primer medio año (capa con resalte, flecha y bocadillo) y hoja «Cómo se lee» */
@@ -474,7 +474,7 @@
 .pt-gu-bub.l-no .pt-gu-fl { display: none; }
 .pt-ep-ayuda { z-index: 12; }
 .pt-ay h3 { margin: 10px 0 3px; font-size: 14px; font-variant: small-caps; letter-spacing: .8px; color: var(--r); border-bottom: 1.5px solid #cdbfa6; }
-.pt-ay-f { display: flex; align-items: center; gap: 9px; margin: 0; padding: 3px 0; font-size: 14px; line-height: 1.25; color: var(--n); }
+.pt-ay-f { display: flex; align-items: center; gap: 9px; margin: 0; padding: 4px 0; border-bottom: 1px solid #cdbfa6; font-size: 14px; line-height: 1.25; color: var(--n); }
 .pt-ay-f > span:last-child { min-width: 0; }
 .pt-ay-i { flex: none; display: flex; align-items: center; justify-content: center; gap: 1px; width: 56px; height: 38px; border-radius: 19px; background: var(--n); line-height: 0; overflow: clip; }
 .pt-ay-fin { margin: 4px 0 8px; font-size: 14px; font-weight: bold; color: var(--n); }

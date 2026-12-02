@@ -478,12 +478,12 @@
     const A = ARTE(), r = DAT().REMEDIOS[id] || {}, ic = [];
     if (suceso !== 'paz' && r.crisis && r.crisis[suceso] > 0) ic.push('<span class="pt-ep-da ata">' + A.epMini(suceso, 16, '#ffb59a') + '<b>−' + r.crisis[suceso] + '</b></span>');
     const b = suceso === 'paz' ? r.bonPaz : r.bonCrisis; if (b) ic.push('<span class="pt-ep-da">' + A.epMini('bonanza', 16, '#e3a548') + '<b>+' + b + ' bonanza</b></span>');
-    if (id === 'guardia') ic.push('<span class="pt-ep-da riesgo" title="Las casas con trato bajo se arman: cada una quita 0,5 de concordia cada medio año. Si dos casas te odian, te matan.">' + A.epMini('guardia', 16, '#ffb59a') + '<b>−0,5 concordia por casa armada · si 2 te odian, te matan</b></span>');
+    if (id === 'guardia') ic.push('<span class="pt-ep-da riesgo" title="Las casas con trato bajo se arman: cada una quita 0,5 de concordia cada medio año. Si dos casas te odian, te matan.">' + A.epMini('guardia', 16, '#ffb59a') + '<b>⚠ −0,5 por casa armada</b></span><span class="pt-ep-da riesgo"><b>2 enemigas: te matan</b></span>');
     if (r.concordia > 0) ic.push('<span class="pt-ep-da">' + A.epMini('concordia', 16, '#f4e7c8') + '<b>+' + r.concordia + ' concordia</b></span>');
     if (r.lazos) ic.push('<span class="pt-ep-da">' + A.epMini('lazos', 16, '#9fb3c4') + '<b>+' + r.lazos + ' lazos</b></span>');
     if (r.pueblo) ic.push('<span class="pt-ep-da" title="Ánimo del pueblo">' + A.epMini('pueblo', 16, r.pueblo > 0 ? '#e3a548' : '#e0654f') + '<b>' + (r.pueblo > 0 ? '+' : '−') + Math.abs(r.pueblo) + ' pueblo</b></span>');
     if (id === 'ley' && r.deudas) ic.push('<span class="pt-ep-da ata">' + A.epMini('deudas', 16, '#ffb59a') + '<b>−' + r.deudas + '</b></span>');
-    if (id === 'tratado') ic.push('<span class="pt-ep-da" title="Con un solo lazo de 3 o más con una tierra, sumas +1 en Salamina. Dos lazos de 2 no suman.">' + A.epMini('guerra', 16, '#f4e7c8') + '<b>lazo de 3: +1 Salamina</b></span>');
+    if (id === 'tratado') ic.push('<span class="pt-ep-da" title="Con un solo lazo de 3 o más con una tierra, sumas +1 en Salamina. Dos lazos de 2 no suman.">' + A.epMini('guerra', 16, '#f4e7c8') + '<b>3 lazos con una tierra: +1 en Salamina</b></span>');
     if (r.battle) ic.push('<span class="pt-ep-da" title="Suma en la batalla de Salamina">' + A.epMini('guerra', 16, '#f4e7c8') + '<b>+' + r.battle + ' Salamina</b></span>');
     const tr = id === 'banquete' ? r.tratoObj : id === 'leva' ? r.gallo : id === 'guardia' ? r.tratoTodas : 0;
     if (tr) ic.push('<span class="pt-ep-da" title="Trato: cómo te mira esa casa">' + A.cara(tr > 0 ? 'bien' : 'mal', 16) + '<b>' + (tr > 0 ? '+' : '−') + Math.abs(tr) + ' trato' + (id === 'guardia' ? ' (todas)' : id === 'leva' ? ' Gallo' : '') + '</b></span>');
@@ -689,7 +689,7 @@
   }
   // Hoja «Cómo se lee»: cada fila = dibujo + palabra + media línea
   function htmlAyudaEp() {
-    const A = ARTE(), f = (ic, pal, txt) => '<p class="pt-ay-f"><span class="pt-ay-i">' + ic + '</span><span><b>' + pal + '</b> ' + txt + '</span></p>', m = (id, t, c) => A.epMini(id, t || 26, c);
+    const A = ARTE(), f = (ic, pal, txt) => '<p class="pt-ay-f"><span class="pt-ay-i">' + ic + '</span><span><b>' + pal + '</b> · ' + txt + '</span></p>', m = (id, t, c) => A.epMini(id, t || 26, c);
     return '<div class="pt-ep-hoja-caja pt-ay" role="dialog" aria-label="Cómo se lee"><div class="pt-ep-hoja-cab"><b>Cómo se lee</b><span>Qué es cada dibujo</span><button type="button" class="pt-ep-x" data-ep="ayuda-cerrar">Cerrar</button></div>'
       + '<h3>La barra</h3>'
       + f(m('concordia'), 'Concordia', 'columnas en pie. Si llega a 0, la ciudad se parte.') + f(m('bonanza'), 'Bonanza', 'la riqueza de la ciudad.') + f(m('lazos'), 'Lazos', 'amigos fuera de Atenas.')
