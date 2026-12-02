@@ -462,7 +462,7 @@
 .pt-gu-pts { flex: 1; display: flex; align-items: center; gap: 4px; min-width: 0; }
 .pt-gu-pts u { display: block; width: 7px; height: 7px; border-radius: 50%; background: #5a4538; text-decoration: none; }
 .pt-gu-pts u.ya { background: #a8854e; } .pt-gu-pts u.on { background: var(--o); box-shadow: 0 0 0 2px #e3a54855; }
-.pt-gu-pts small { margin-left: 3px; font-size: 11px; color: #d2bf96; }
+.pt-gu-pts small { margin-left: 3px; font-size: 13px; color: #d2bf96; }
 .pt-gu-pie button { min-height: 40px; padding: 0 12px; border-radius: 9px; font-size: 14px; }
 .pt-gu-sal { border: 1.5px solid #8a6a4a; background: transparent; color: #d2bf96; }
 .pt-gu-sig { border: 2px solid var(--o); background: var(--r); color: var(--c); font-weight: bold; }
@@ -520,7 +520,8 @@
 /* el problema y el botón de abajo */
 .pt-pa-lado { display: contents; }
 .pt-pa-pie { position: absolute; left: 0; right: 0; bottom: 0; z-index: 4; display: flex; flex-direction: column; gap: 6px; padding: 8px 10px calc(8px + env(safe-area-inset-bottom)); background: linear-gradient(#1b121000, #1b1210ee 22%); }
-.pt-pa-prob { display: flex; align-items: center; gap: 10px; padding: 7px 10px; border: 2px solid var(--o); border-radius: 12px; background: #2a1a12f0; }
+.pt-pa-prob { padding: 7px 10px; border: 2px solid var(--o); border-radius: 12px; background: #2a1a12f0; }
+.pt-pa-prob .r1 { display: flex; align-items: center; gap: 10px; }
 .pt-pa-prob > svg { flex: none; border-radius: 50%; }
 .pt-pa-prob .t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
 .pt-pa-prob b { font-size: 17px; line-height: 1.15; }
@@ -595,4 +596,93 @@
   .pt-pa-bloque { margin-top: 5px; padding: 6px 10px; font-size: 15px; } .pt-pa-bloque.jefe { font-size: 16px; }
   .pt-pa-bt { min-height: 46px; font-size: 16px; padding: 4px 10px; }
   .pt-pa-casa-cab .pt-ep-x { top: 4px; }
+}
+
+/* ===== PL8c · Asamblea (hemiciclo de 21 votos), resumen del medio año, ficha de casa y guía ===== */
+.pt-pa-prob .vota { display: flex; align-items: center; gap: 8px; margin-top: 6px; padding-top: 5px; border-top: 1px solid #f4e7c82e; font-size: 14px; line-height: 1.2; }
+.pt-pa-prob .vota .mh { display: none; }
+.pt-pa-prob .vota .tx { flex: 1; min-width: 0; }
+.pt-pa-prob .vota b { color: var(--o); font-weight: bold; }
+.pt-pa-prob .vota em { font-style: normal; font-weight: bold; white-space: nowrap; }
+.pt-pa-prob .vota i.sep { font-style: normal; }
+.pt-hemi { display: block; width: 100%; height: auto; }
+.pt-hemi circle { transition: fill .25s; }
+.pt-hemi circle.mv { animation: pt-as-salta .5s ease-out; transform-box: fill-box; transform-origin: center; }
+@keyframes pt-as-salta { 40% { transform: scale(1.35); } }
+.pt-as { position: absolute; inset: 0; z-index: 6; display: flex; flex-direction: column; overflow-y: auto; overflow-x: clip; background: #1b1210; color: var(--c); }
+.pt-as[hidden] { display: none; }
+.pt-as-izq { flex: none; background: linear-gradient(#1b121099, #1b1210 200px), url(../assets/politeia/escena-asamblea.webp) center top / 100% 200px no-repeat, #1b1210; }
+.pt-as .pt-pa-barra { position: relative; z-index: 1; background: none; }
+.pt-as-asunto { padding: 4px 12px 0; text-align: center; }
+.pt-as-asunto .k { display: block; font-size: 13px; font-variant: small-caps; letter-spacing: .6px; color: #e6d7b4; }
+.pt-as-asunto b { display: block; font-size: 20px; line-height: 1.15; text-shadow: 0 1px 6px #000; }
+.pt-as-hemi { width: min(330px, 92%); margin: 6px auto 0; }
+.pt-as-cuenta { padding: 2px 12px 8px; text-align: center; }
+.pt-as-cuenta .g { display: flex; align-items: baseline; justify-content: center; gap: 10px; }
+.pt-as-cuenta .g b { font-size: 30px; line-height: 1.1; color: #b6d36a; } .pt-as-cuenta .g b.ya { color: #d9f08a; }
+.pt-as-cuenta .g span { font-size: 19px; }
+.pt-as-cuenta .s { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 14px; font-size: 14px; }
+.pt-as-cuenta .d { color: #e8c778; } .pt-as-cuenta .n { color: #ff8a70; } .pt-as-cuenta small { font-size: 13px; color: #e6d7b4; }
+.pt-as-der { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 0 10px calc(10px + env(safe-area-inset-bottom)); }
+.pt-as-filas { display: flex; flex-direction: column; }
+.pt-as-fila { display: flex; align-items: center; gap: 9px; padding: 6px 0 6px 8px; border-bottom: 1px solid #f4e7c82a; border-left: 5px solid #5b4c3c; }
+.pt-as-fila.si { border-left-color: #8fb04a; } .pt-as-fila.no { border-left-color: #d6483a; } .pt-as-fila.duda { border-left-color: #d9a441; }
+.pt-as-fila > svg { flex: none; }
+.pt-as-fila .nm { flex: 1; min-width: 0; font-size: 15px; line-height: 1.2; } .pt-as-fila .nm b { display: block; font-weight: bold; }
+.pt-as-fila .nm small { display: block; font-size: 13px; color: #e6d7b4; line-height: 1.2; }
+.pt-as-fila.mv { background: #8fb04a22; }
+.pt-as-fila .pt-pa-voto.duda { background: #9a7424; }
+.pt-as-fila .pt-pa-mini { min-width: 96px; } .pt-as-fila .pt-pa-mini:disabled { opacity: .5; }
+.pt-as-votar { margin-top: 10px; flex: none; }
+.pt-as .pt-as-votar { min-height: 54px; }
+.pt-rs-sello { margin: 10px auto 0; width: max-content; max-width: 90%; padding: 6px 22px 8px; border: 4px double; border-radius: 10px; text-align: center; transform: rotate(-4deg); background: #1b1210cc; }
+.pt-rs-sello b { display: block; font-size: 34px; line-height: 1.1; font-variant: small-caps; letter-spacing: 1.5px; }
+.pt-rs-sello span { display: block; font-size: 14px; color: var(--c); }
+.pt-rs-sello.ok { color: #b6d36a; border-color: #8fb04a; } .pt-rs-sello.no { color: #ff8a70; border-color: #d6483a; }
+.pt-rs-jarras { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px 6px; padding: 14px 10px 12px; }
+.pt-rs-j { display: flex; align-items: center; justify-content: center; gap: 7px; }
+.pt-rs-j .j { position: relative; flex: none; width: 28px; height: 44px; border: 3px solid var(--c); border-radius: 9px 9px 13px 13px; overflow: clip; background: #0007; }
+.pt-rs-j .j i { position: absolute; left: 0; right: 0; bottom: 0; display: block; }
+.pt-rs-j .tx { display: flex; flex-direction: column; min-width: 0; line-height: 1.15; }
+.pt-rs-j small { font-size: 13px; color: #e6d7b4; }
+.pt-rs-j b { font-size: 19px; white-space: nowrap; } .pt-rs-j b u { text-decoration: none; margin: 0 2px; font-size: 16px; opacity: .8; }
+.pt-rs-j em { font-style: normal; font-size: 14px; font-weight: bold; }
+.pt-rs-j.sube b, .pt-rs-j.sube em { color: #b6d36a; } .pt-rs-j.baja b, .pt-rs-j.baja em { color: #ff8a70; }
+.pt-rs-j:nth-child(4) { grid-column: 1 / -1; }
+.pt-rs-lineas { display: flex; flex-direction: column; gap: 8px; padding-top: 12px; }
+.pt-rs-l { display: flex; align-items: center; gap: 10px; margin: 0; padding: 8px 10px; border-radius: 12px; background: #2f1d14; font-size: 16px; line-height: 1.25; }
+.pt-rs-l i { flex: none; display: inline-flex; } .pt-rs-l span { flex: 1; min-width: 0; }
+.pt-rs-l.bien { border-left: 4px solid #8fb04a; } .pt-rs-l.mal { border-left: 4px solid #d6483a; } .pt-rs-l.viene { border: 2px solid var(--o); background: #2a1a12; }
+.pt-as.resumen .pt-as-der { justify-content: space-between; }
+.pt-as.resumen .pt-as-votar { margin-top: 14px; }
+/* ficha de casa: los botones al pie y la promesa a la vista */
+.pt-pa-hoja.casa .pt-pa-caja { display: flex; flex-direction: column; }
+.pt-pa-hoja.casa .pt-pa-resp { margin-top: auto; padding-top: 12px; }
+.pt-pa-bloque.prom { background: #2a2417; border-left: 4px solid #8fb04a; }
+@media (orientation: portrait) {
+  .pt-pa-pins { bottom: 196px; }
+  .pt-pa-hoja.casa .pt-pa-caja { background: linear-gradient(#1b121000 0, #1b1210 300px), url(../assets/politeia/escena-casa.webp) center top / 100% 300px no-repeat, #1b1210; padding-top: 150px; }
+  .pt-pa-hoja.casa .pt-pa-bloque { padding: 12px 12px; margin-top: 10px; }
+  .pt-pa-hoja.casa .pt-pa-bt { min-height: 60px; }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  .pt-pa-prob .vota { flex-direction: column; align-items: stretch; gap: 2px; margin-top: 8px; }
+  .pt-pa-prob .vota .mh { display: block; width: 190px; align-self: center; }
+  .pt-pa-prob .vota .tx { text-align: center; font-size: 15px; } .pt-pa-prob .vota em { display: block; font-size: 22px; color: #b6d36a; } .pt-pa-prob .vota i.sep { display: none; }
+  .pt-as { display: grid; grid-template-columns: 52% minmax(0, 1fr); overflow: clip; }
+  .pt-as-izq { background: linear-gradient(#1b1210cc, #1b1210f0), url(../assets/politeia/escena-asamblea.webp) center / cover no-repeat, #1b1210; display: flex; flex-direction: column; min-height: 0; }
+  .pt-as .pt-pa-barra { padding: 4px 8px 6px; }
+  .pt-as-asunto { padding-top: 0; } .pt-as-asunto b { font-size: 18px; }
+  .pt-as-hemi { width: min(250px, 60%); margin-top: 2px; }
+  .pt-as-cuenta { padding-bottom: 4px; } .pt-as-cuenta .g b { font-size: 26px; } .pt-as-cuenta .g span { font-size: 17px; }
+  .pt-as-der { background: #1b1210 var(--greca) repeat-y left top / 10px 16px; padding: 4px 10px 6px 16px; overflow-y: auto; }
+  .pt-as-fila { padding: 3px 0 3px 8px; gap: 8px; } .pt-as-fila > svg { width: 34px; height: 34px; }
+  .pt-as-fila .pt-pa-mini { min-height: 40px; }
+  .pt-as-votar { margin-top: 6px; min-height: 44px; } .pt-as .pt-as-votar { min-height: 46px; font-size: 18px; }
+  .pt-rs-sello { margin-top: 6px; } .pt-rs-sello b { font-size: 28px; } 
+  .pt-rs-jarras { padding: 6px 8px; gap: 4px; grid-template-columns: repeat(2, 1fr); } .pt-rs-j:nth-child(3) { grid-column: auto; }
+  .pt-rs-j .j { width: 22px; height: 34px; } .pt-rs-j b { font-size: 17px; }
+  .pt-rs-lineas { padding-top: 6px; gap: 6px; } .pt-rs-l { font-size: 15px; padding: 6px 8px; }
+  .pt-as.resumen .pt-as-der { justify-content: center; gap: 0; }
+  .pt-pa-hoja.casa .pt-pa-resp { margin-top: 8px; }
 }

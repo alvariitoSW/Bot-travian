@@ -366,8 +366,7 @@ try {
     await pe.evaluate(() => { try { localStorage.clear(); } catch (e) {} POLITEIA_UI.abrir({}); }); await pe.waitForTimeout(200);
     ok(await visible(pe, '.pt-ep-tarj[data-ep="modo-epoca"]') && await visible(pe, '.pt-ep-tarj[data-ep="modo-anio"]'), 'PL8b ' + nom + ': sin partida, Politeia enseña la elección con dos tarjetas');
     await pe.click('.pt-ep-tarj[data-ep="modo-epoca"]'); await pe.waitForTimeout(400);
-    ok(await visible(pe, '#pt-ep-guia .pt-gu-bub') === false, 'PL8b ' + nom + ': la guía de PL7h está desactivada (PL8c la rehace)');
-    await pe.evaluate(() => { try { localStorage.clear(); } catch (e) {} POLITEIA_UI.abrirEpoca({ nueva: true, semilla: 11 }); }); await pe.waitForTimeout(500);
+    await pe.evaluate(() => { try { localStorage.clear(); localStorage.setItem('aqvila-politeia-guia-v2', '1'); } catch (e) {} POLITEIA_UI.abrirEpoca({ nueva: true, semilla: 11 }); }); await pe.waitForTimeout(500);
     const mapa = await pe.evaluate(() => { const q = s => document.querySelectorAll(s).length, r = document.querySelector('#pt-raiz').getBoundingClientRect(), img = document.querySelector('.pt-pa-fondo');
       const pins = [...document.querySelectorAll('.pt-pa-pin')].map(b => b.getBoundingClientRect()), mp = document.querySelector('.pt-pa-mapa').getBoundingClientRect();
       return { lug: q('.pt-pa-pin.lug'), casa: q('.pt-pa-pin.casa'), jarras: q('.pt-pa-jarra'), pasos: q('.pt-pa-pasos i:not(.no)'), marcas: q('.pt-pa-pasos i'), viejo: q('.pt-ep-carta') + q('.pt-ep-casa') + q('.pt-ep-sucesoc'), ir: (document.querySelector('.pt-pa-ir') || {}).innerText, ayuda: !!document.querySelector('#pt-ayuda'), medio: (document.querySelector('.pt-pa-medio') || {}).innerText,
@@ -421,12 +420,13 @@ try {
     await pe.click('.pt-pa-hoja [data-ep="volver"]'); await pe.waitForTimeout(150);
     // la asamblea (provisional) y el resumen
     await pe.click('.pt-pa-pie [data-ep="pasar"]'); await pe.waitForTimeout(300);
-    ok(await visible(pe, '.pt-pa-hoja.asamblea') && await visible(pe, '[data-ep="votar"]') && await pe.locator('.pt-pa-fila').count() === 5, 'PL8b ' + nom + ': «Ir a la asamblea» enseña las 5 voces (provisional) y «Votar ahora»');
+    ok(await visible(pe, '.pt-as.asamblea') && await visible(pe, '[data-ep="votar"]') && await pe.locator('.pt-as-fila').count() === 5, 'PL8b ' + nom + ': «Ir a la asamblea» enseña las 5 voces y «Votar»');
     await pe.click('[data-ep="votar"]'); await pe.waitForTimeout(300);
-    ok(await visible(pe, '.pt-ep-res-caja') && await visible(pe, '.pt-ep-seguir'), 'PL8b ' + nom + ': tras votar sale la tarjeta de resultado con «Seguir»');
+    ok(await visible(pe, '.pt-rs-sello') && await visible(pe, '[data-ep="siguiente"]') || await visible(pe, '.pt-ep-bat'), 'PL8b ' + nom + ': tras votar sale el resumen con «Siguiente medio año» (o antes la batalla)');
     let vueltas = 0, batalla = false;
     while (vueltas++ < 80 && !(await visible(pe, '.pt-ep-fin-lleno'))) {
       if (await visible(pe, '.pt-ep-seguir')) { if (await visible(pe, '.pt-ep-bat')) batalla = true; await pe.click('.pt-ep-seguir'); }
+      else if (await visible(pe, '[data-ep="siguiente"]')) await pe.click('[data-ep="siguiente"]');
       else if (await visible(pe, '[data-ep="votar"]')) await pe.click('[data-ep="votar"]');
       else await pe.click('.pt-pa-pie [data-ep="pasar"]');
       await pe.waitForTimeout(60);
@@ -439,13 +439,92 @@ try {
     // el «?» sigue
     await pe.click('#pt-ayuda'); await pe.waitForTimeout(250);
     const ay = await pe.evaluate(() => { const c = document.querySelector('.pt-ay'); return { vis: !!c && !!c.offsetParent, filas: c ? c.querySelectorAll('.pt-ay-f').length : 0, guia: !!document.querySelector('.pt-ay-guia'), cw: c ? c.scrollWidth <= c.clientWidth + 1 : false }; });
-    ok(ay.vis && ay.filas >= 20 && ay.cw && !ay.guia, 'PL8b ' + nom + ': el «?» abre «Cómo se lee» (' + ay.filas + ' filas) sin el botón de la guía desactivada');
+    ok(ay.vis && ay.filas >= 20 && ay.cw && ay.guia, 'PL8b ' + nom + ': el «?» abre «Cómo se lee» (' + ay.filas + ' filas) con «Ver la guía otra vez»');
     await pe.click('[data-ep="ayuda-cerrar"]'); await pe.waitForTimeout(100);
     ok(!(await visible(pe, '.pt-ay')), 'PL8b ' + nom + ': «Cerrar» cierra la hoja de ayuda');
     await pe.click('#pt-salir'); await pe.waitForTimeout(100);
     ok(await pe.locator('#pt-raiz').count() === 0, 'PL8b ' + nom + ': «Salir» quita la pantalla');
     const mal7 = errores.slice(e0).filter(x => !/Failed to load resource|favicon/i.test(x));
     ok(mal7.length === 0, 'PL8b ' + nom + ': sin errores de consola (' + mal7.slice(0, 3).join(' / ') + ')');
+    await pe.close();
+  }
+
+  // ---------- 1d. PL8c: guía de 3 bocadillos, asamblea con hemiciclo, resumen del medio año ----------
+  const jpgPl8c = (p, n) => p.screenshot({ path: path.join(DIR_PL8, 'PL8c-' + n + '.jpg'), type: 'jpeg', quality: 70 });
+  const pequeno = p => p.evaluate(() => { const o = []; for (const el of document.querySelectorAll('#pt-raiz *')) { if (!el.offsetParent && getComputedStyle(el).position !== 'fixed') continue; if (el.closest('svg')) continue; const tn = [...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim().length > 1); if (!tn) continue; const r = el.getBoundingClientRect(); if (r.width < 1 || r.height < 1) continue; const f = parseFloat(getComputedStyle(el).fontSize); if (f < 12.95) o.push(el.className + ':' + f + ':' + el.textContent.trim().slice(0, 20)); } return o.slice(0, 4); });
+  for (const [W, H, nom, suf] of [[390, 844, 'de pie', 'pie'], [844, 390, 'tumbado', 'tumbado']]) {
+    const e0 = errores.length, pe = await pagina(); await pe.setViewportSize({ width: W, height: H });
+    await pe.goto(URL0 + '/__pt.html');
+    const abre = (sem) => pe.evaluate(s => { POLITEIA_UI.abrirEpoca({ nueva: true, semilla: s }); }, sem || 11);
+    const guia = () => pe.evaluate(() => { const g = document.querySelector('#pt-ep-guia'), b = g && g.querySelector('.pt-gu-bub'); if (!b || g.hidden) return null; const r = b.getBoundingClientRect(); return { txt: b.querySelector('.pt-gu-txt').innerText, aros: g.querySelectorAll('.pt-gu-aro').length, dentro: r.left >= -1 && r.right <= innerWidth + 1 && r.top >= -1 && r.bottom <= innerHeight + 1, botones: [...b.querySelectorAll('button')].map(x => x.innerText.trim()), solapa: (() => { const a = g.querySelector('.pt-gu-aro'); if (!a) return false; const q = a.getBoundingClientRect(); return !(r.right < q.left || r.left > q.right || r.bottom < q.top || r.top > q.bottom); })() }; });
+    await pe.evaluate(() => { try { localStorage.clear(); } catch (e) {} }); await abre(); await pe.waitForTimeout(500);
+    // guía: 3 bocadillos
+    let g = await guia();
+    ok(g && /árbitro de Atenas 5 años/.test(g.txt) && /tres jarras/.test(g.txt) && g.aros === 3 && g.dentro && !g.solapa && g.botones.join('|') === 'Saltar|Siguiente', 'PL8c ' + nom + ': la guía abre con el fin («' + (g && g.txt.slice(0, 40)) + '»), señala las 3 jarras, cabe y no tapa lo señalado');
+    await jpgPl8c(pe, 'guia1-' + suf);
+    await pe.click('[data-ep="guia-sig"]'); await pe.waitForTimeout(200); g = await guia();
+    ok(g && /Tienes 3 pasos/.test(g.txt) && /casa o un lugar/.test(g.txt) && g.aros === 1 && g.dentro && !g.solapa, 'PL8c ' + nom + ': segundo bocadillo: los pasos, señalando una casa');
+    await jpgPl8c(pe, 'guia2-' + suf);
+    await pe.click('[data-ep="guia-sig"]'); await pe.waitForTimeout(200); g = await guia();
+    ok(g && /asamblea/.test(g.txt) && /el Sí/.test(g.txt) && g.aros === 1 && g.dentro && g.botones.join('|') === 'Saltar|¡A jugar!', 'PL8c ' + nom + ': tercer bocadillo: la asamblea, señalando el botón');
+    ok((await pequeno(pe)).length === 0, 'PL8c ' + nom + ': la guía con textos de 13 px o más');
+    await jpgPl8c(pe, 'guia3-' + suf);
+    await pe.click('[data-ep="guia-sig"]'); await pe.waitForTimeout(150);
+    ok(!(await guia()) && await pe.evaluate(() => localStorage.getItem('aqvila-politeia-guia-v2')) === '1', 'PL8c ' + nom + ': al acabar la guía se marca como vista');
+    await abre(); await pe.waitForTimeout(300);
+    ok(!(await guia()), 'PL8c ' + nom + ': no vuelve a salir');
+    // «Ver la guía otra vez» desde el «?»
+    await pe.click('#pt-ayuda'); await pe.waitForTimeout(150);
+    ok(/Ver la guía otra vez/.test(await pe.locator('.pt-ay-guia').innerText()), 'PL8c ' + nom + ': el «?» ofrece «Ver la guía otra vez»');
+    await pe.click('.pt-ay-guia'); await pe.waitForTimeout(250); g = await guia();
+    ok(g && /árbitro/.test(g.txt) && !(await visible(pe, '.pt-ay')), 'PL8c ' + nom + ': «Ver la guía otra vez» la abre de nuevo');
+    await pe.click('[data-ep="guia-saltar"]'); await pe.waitForTimeout(150);
+    ok(!(await guia()), 'PL8c ' + nom + ': «Saltar» la cierra');
+    await pe.evaluate(() => { try { localStorage.clear(); } catch (e) {} }); await abre(); await pe.waitForTimeout(300);
+    await pe.click('[data-ep="guia-saltar"]'); await pe.waitForTimeout(150);
+    ok(!(await guia()) && await pe.evaluate(() => localStorage.getItem('aqvila-politeia-guia-v2')) === '1', 'PL8c ' + nom + ': «Saltar» en el primer bocadillo cierra y marca la guía');
+    // mapa: la línea de lo que se vota
+    const mp = await pe.evaluate(() => { const v = document.querySelector('.pt-pa-prob .vota'), t = v ? v.innerText.replace(/\s+/g, ' ') : '', mh = document.querySelector('.pt-pa-prob .vota .mh'), r = v ? v.getBoundingClientRect() : { left: 0, right: 0, bottom: 0 }; return { t, mh: !!mh && mh.offsetParent !== null && mh.querySelectorAll('circle').length === 21, dentro: r.left >= 0 && r.right <= innerWidth + 1 && r.bottom <= innerHeight, hs: document.documentElement.scrollWidth <= innerWidth + 1 }; });
+    ok(/Hoy se vota: .+ (· )?Sí \d+ de 11/.test(mp.t) && mp.dentro && mp.hs && (W < H || mp.mh), 'PL8c ' + nom + ': el mapa dice lo que se vota y la cuenta («' + mp.t + '»)' + (W > H ? ' con el mini-hemiciclo de 21 votos' : ''));
+    ok((await pequeno(pe)).length === 0, 'PL8c ' + nom + ': mapa con textos de 13 px o más');
+    await jpgPl8c(pe, 'mapa-' + suf);
+    // la ficha de casa trae la promesa / lo que ganas
+    await pe.click('.pt-pa-pin.casa[data-id="carnero"]'); await pe.waitForTimeout(300);
+    const fc = await pe.evaluate(() => { const b = document.querySelector('.pt-pa-bloque.prom'), r = [...document.querySelectorAll('.pt-pa-resp .pt-pa-bt')].map(x => x.getBoundingClientRect()); return { prom: b ? b.innerText.replace(/\s+/g, ' ') : '', fuera: r.some(x => x.bottom > innerHeight + 1 || x.right > innerWidth + 1) }; });
+    ok(/ganas al pactar/i.test(fc.prom) && (W > H || !fc.fuera), 'PL8c ' + nom + ': la ficha de casa explica lo que ganas al pactar («' + fc.prom.slice(0, 50) + '»)');
+    await pe.click('.pt-pa-hoja [data-ep="volver"]'); await pe.waitForTimeout(100);
+    // gasta 2 pasos (dos casas) y deja 1 para convencer
+    for (const c of ['gallo', 'carnero']) { await pe.click('.pt-pa-pin.casa[data-id="' + c + '"]'); await pe.waitForTimeout(150); await pe.click('.pt-pa-resp .pt-pa-bt:last-child'); await pe.waitForTimeout(150); }
+    ok(await pe.evaluate(() => POLITEIA_UI._estado().pasos) === 1, 'PL8c ' + nom + ': quedan 1 paso para la asamblea');
+    await pe.click('.pt-pa-pie [data-ep="pasar"]'); await pe.waitForTimeout(300);
+    const as0 = await pe.evaluate(() => { const o = s => document.querySelectorAll(s).length, c = x => document.querySelectorAll('.pt-hemi circle.' + x).length; return { fase: document.querySelector('#pt-raiz').dataset.fase, c: o('.pt-hemi circle'), si: c('si'), no: c('no'), duda: c('duda'), filas: o('.pt-as-fila'), conv: o('.pt-as-fila .pt-pa-mini:not([disabled])'), cuenta: document.querySelector('.pt-as-cuenta .g').innerText.replace(/\s+/g, ' '), asunto: (document.querySelector('.pt-as-asunto b') || {}).innerText, votar: (document.querySelector('.pt-as-votar') || {}).innerText }; });
+    ok(as0.fase === 'asamblea' && as0.c === 21 && as0.si + as0.no + as0.duda === 21 && as0.filas === 5 && !!as0.asunto && /Sí \d+/.test(as0.cuenta) && as0.votar === 'Votar', 'PL8c ' + nom + ': asamblea con asunto, hemiciclo de 21 votos (' + as0.si + ' Sí, ' + as0.duda + ' Duda, ' + as0.no + ' No), cuenta «' + as0.cuenta + '», 5 filas y «Votar»');
+    ok(as0.conv > 0, 'PL8c ' + nom + ': hay grupos que se pueden convencer con 1 paso (' + as0.conv + ')');
+    // convencer: el hemiciclo cambia al momento y cuesta un paso
+    await pe.click('.pt-as-fila .pt-pa-mini:not([disabled])'); await pe.waitForTimeout(120);
+    const as1 = await pe.evaluate(() => { const c = x => document.querySelectorAll('.pt-hemi circle.' + x).length; return { si: c('si'), no: c('no'), duda: c('duda'), pasos: POLITEIA_UI._estado().pasos, marcas: document.querySelectorAll('.pt-pa-pasos i:not(.no)').length, mv: document.querySelectorAll('.pt-hemi circle.mv').length, dis: [...document.querySelectorAll('.pt-as-fila .pt-pa-mini')].map(b => b.disabled + ':' + b.innerText.replace(/\s+/g, ' ')) }; });
+    ok((as1.si !== as0.si || as1.duda !== as0.duda) && as1.pasos === 0 && as1.marcas === 0 && as1.mv > 0, 'PL8c ' + nom + ': convencer cambia el hemiciclo al momento (Sí ' + as0.si + '→' + as1.si + ') y gasta el paso');
+    ok(as1.dis.every(x => /^true:.*Sin pasos/.test(x)), 'PL8c ' + nom + ': sin pasos, los demás «Convencer» salen apagados con «Sin pasos» (' + as1.dis.join(' | ') + ')');
+    const lay = await pe.evaluate(() => { const a = document.querySelector('.pt-as'), b = document.querySelector('.pt-as-votar').getBoundingClientRect(), h = document.querySelector('.pt-as-hemi').getBoundingClientRect(), f = document.querySelector('.pt-as-filas').getBoundingClientRect(); return { sinScroll: a.scrollHeight <= a.clientHeight + 1 && a.scrollWidth <= a.clientWidth + 1, votar: b.bottom <= innerHeight + 1 && b.height >= 44, hemiIzq: h.right <= f.left + 4 || h.bottom <= f.top + 4 }; });
+    ok(lay.sinScroll && lay.votar, 'PL8c ' + nom + ': la asamblea cabe sin desplazar y «Votar» se alcanza');
+    if (W > H) ok(lay.hemiIzq, 'PL8c tumbado: el hemiciclo queda a la izquierda y las filas a la derecha');
+    ok((await pequeno(pe)).length === 0, 'PL8c ' + nom + ': asamblea con textos de 13 px o más');
+    await jpgPl8c(pe, 'asamblea-' + suf);
+    // votar → resumen
+    const voto = await pe.evaluate(() => { const v = POLITEIA_UI._estado(); return v.concordia; });
+    await pe.click('.pt-as-votar'); await pe.waitForTimeout(300);
+    if (await visible(pe, '.pt-ep-bat')) { await pe.click('.pt-ep-seguir'); await pe.waitForTimeout(150); }
+    const rs = await pe.evaluate(() => { const a = document.querySelector('.pt-as'), s = document.querySelector('.pt-rs-sello'), ls = [...document.querySelectorAll('.pt-rs-l')]; return { fase: document.querySelector('#pt-raiz').dataset.fase, sello: s ? s.querySelector('b').innerText : '', jarras: document.querySelectorAll('.pt-rs-j').length, flechas: [...document.querySelectorAll('.pt-rs-j b')].every(b => /→/.test(b.innerText)), lineas: ls.length, viene: !!document.querySelector('.pt-rs-l.viene'), sig: (document.querySelector('[data-ep="siguiente"]') || {}).innerText, sinScroll: a.scrollHeight <= a.clientHeight + 1 && a.scrollWidth <= a.clientWidth + 1, boton: document.querySelector('[data-ep="siguiente"]').getBoundingClientRect().bottom <= innerHeight + 1 }; });
+    ok(rs.fase === 'resumen' && /^(Aprobada|Rechazada)$/i.test(rs.sello) && rs.jarras >= 3 && rs.flechas && rs.lineas >= 1 && rs.lineas <= 3 && rs.viene && rs.sig === 'Siguiente medio año', 'PL8c ' + nom + ': resumen con sello «' + rs.sello + '», ' + rs.jarras + ' jarras con antes→después, ' + rs.lineas + ' líneas y «Siguiente medio año»');
+    ok(rs.sinScroll && rs.boton, 'PL8c ' + nom + ': el resumen cabe sin desplazar');
+    ok((await pequeno(pe)).length === 0, 'PL8c ' + nom + ': resumen con textos de 13 px o más');
+    await jpgPl8c(pe, 'resumen-' + suf);
+    await pe.click('[data-ep="siguiente"]'); await pe.waitForTimeout(300);
+    const sg = await pe.evaluate(() => { const E = POLITEIA_UI._estado(); return { fase: E.fase, turno: E.turno, pasos: E.pasos, pins: document.querySelectorAll('.pt-pa-pin').length, medio: (document.querySelector('.pt-pa-medio') || {}).innerText }; });
+    ok(sg.fase === 'paseo' && sg.turno === 1 && sg.pasos === 3 && sg.pins === 8 && /Medio año 2\/10/.test(sg.medio), 'PL8c ' + nom + ': «Siguiente medio año» vuelve al mapa en el medio año 2 con 3 pasos');
+    await pe.click('#pt-salir'); await pe.waitForTimeout(100);
+    const malc = errores.slice(e0).filter(x => !/Failed to load resource|favicon/i.test(x));
+    ok(malc.length === 0, 'PL8c ' + nom + ': sin errores de consola (' + malc.slice(0, 3).join(' / ') + ')');
     await pe.close();
   }
 

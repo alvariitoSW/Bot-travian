@@ -557,12 +557,12 @@
       if (E.fin) return [];
       const out = [];
       if (E.fase === 'paseo') {
-        if (E.pasos <= 0) return out;
+        const sinPasos = E.pasos <= 0;   // PL8c: sin pasos se listan igual (apagadas, con sinPasos) para poder enseñarlas
         for (const id of E.ofertas) { if (!disponible(E, id) || !LUGAR[id]) continue; const r = R[id];
-          out.push({ id, lugar: LUGAR[id], paso: 1, nombre: r.nombre, coste: r.c, paga: pagadores(E, id), objetivos: objetivos(E, id), da: r.da, molesta: r.molesta, ataja: atajaDe(E, id), etiqueta: r.etiqueta, fuente: r.fuente }); }
-        for (const c of CASAS) if (!E.usadas.includes('casa:' + c)) out.push({ id: 'casa:' + c, lugar: 'casa:' + c, paso: 1, nombre: 'Hablar con ' + jefeDe(c), coste: 0, paga: [], ataja: 0, da: 'Una conversación: puedes prometer o dejarlo', molesta: 'a nadie', conversacion: conversa(E, c) });
+          out.push({ sinPasos, id, lugar: LUGAR[id], paso: 1, nombre: r.nombre, coste: r.c, paga: pagadores(E, id), objetivos: objetivos(E, id), da: r.da, molesta: r.molesta, ataja: atajaDe(E, id), etiqueta: r.etiqueta, fuente: r.fuente }); }
+        for (const c of CASAS) if (!E.usadas.includes('casa:' + c)) out.push({ sinPasos, id: 'casa:' + c, lugar: 'casa:' + c, paso: 1, nombre: 'Hablar con ' + jefeDe(c), coste: 0, paga: [], ataja: 0, da: 'Una conversación: puedes prometer o dejarlo', molesta: 'a nadie', conversacion: conversa(E, c) });
       } else if (E.fase === 'asamblea') {
-        if (E.pasos > 0) for (const g of GRUPOS) if (convencible(E, g)) out.push({ id: 'convencer:' + g, lugar: 'asamblea', paso: 1, nombre: 'Convencer a ' + (g === 'pueblo' ? 'el pueblo' : 'la casa del ' + NOM[g]), coste: 0, paga: [], ataja: 0, da: 'Una Duda pasa a Sí; un No, a Duda', molesta: 'a nadie' });
+        for (const g of GRUPOS) if (convencible(E, g, true)) out.push({ sinPasos: E.pasos <= 0, id: 'convencer:' + g, lugar: 'asamblea', paso: 1, nombre: 'Convencer a ' + (g === 'pueblo' ? 'el pueblo' : 'la casa del ' + NOM[g]), coste: 0, paga: [], ataja: 0, da: 'Una Duda pasa a Sí; un No, a Duda', molesta: 'a nadie' });
         out.push({ id: 'votar', lugar: 'asamblea', paso: 0, nombre: 'Votar', coste: 0, paga: [], ataja: 0, da: 'Se cuentan los 21 votos', molesta: 'a nadie' });
       }
       return out;
@@ -592,8 +592,8 @@
         if (v.voto === 'si') si += n; else if (v.voto === 'no') no += n; else duda += n; }
       return { grupos, si, no, duda, mayoria: MAYORIA, total: VOTOS_CASA * 4 + VOTOS_PUEBLO };
     }
-    function convencible(E, g) {
-      if (E.fase !== 'asamblea' || E.pasos <= 0 || (E.mueve && E.mueve[g])) return false;
+    function convencible(E, g, sinPasos) {   // sinPasos: ignora los pasos que quedan (para enseñar el botón apagado)
+      if (E.fase !== 'asamblea' || (!sinPasos && E.pasos <= 0) || (E.mueve && E.mueve[g])) return false;
       const v = votos(E).grupos.find(x => x.id === g).voto; if (v === 'si') return false;
       if (v === 'duda') return true; return g === 'pueblo' ? E.pueblo >= 2 : E.casas[g].trato >= 0;
     }
