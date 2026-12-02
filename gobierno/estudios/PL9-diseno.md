@@ -244,6 +244,9 @@ Los tres arreglos del examen PL8d se hacen **antes** de montar nada nuevo: son b
 4. **Alcance**: tres juegos en uno (ciudad andable, caballo, barco). Remedio: por tandas; el caballo al final.
 5. **Arte**: las láminas de la intro necesitan pintura con licencia libre (estudio RD6c); los edificios, 0 A.D.
 6. **Historia**: que la ciudad pinte lo que no existía (Partenón en 594). Remedio: cada edificio con su año mínimo.
+   **Ya pasa en las láminas**: `escena-ciudad.webp` y `escena-casa.webp` (PL6), que usa la maqueta A, pintan un templo
+   tipo Partenón sobre la acrópolis en 594 a.C. (HIS: NO APTO para el juego; vale para la maqueta). Antes de PL9b hay
+   que repintarlas con un templo arcaico pequeño (y sin columnata de mármol en la casa).
 7. **La 1.0**: esto no está en el Carril V. Construirlo antes de la 1.0 exige que el usuario saque otra tarea.
 
 ---
