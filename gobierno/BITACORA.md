@@ -8,6 +8,7 @@ todo el trabajo que se está haciendo»). El texto entero de antes sigue en git:
 Lo hecho, con su commit y su parte, está en `TABLERO.md`.
 
 ## Decisiones del usuario (literal o casi)
+- 03/12 — **RD11, dirección de las historias**, usuario «1 A,b,c,d y más / 2 A / 3A / 4a y b»: (1) a la historia le faltaba TODO: mundo vivo en 3D que cambia con tus leyes, personajes con cara y gestos, más juego (recursos, rivales, partidas largas) «y más»: nada de historias en texto y láminas quietas; (2) historias pequeñas y trama en la crónica entran ya en el Carril PN, contadas en el mundo 3D; (3) Roma: tarjetas y arco del héroe después de la 1.0; (4) personajes reales e inventados, los dos (con etiqueta). Estudio `estudios/RD11-historias.md`.
 - 03/12 — **RD11**: «La balanza de Solón» v2 (con láminas PL6) → usuario **2/10**. RD11 cerrada (≈1,6 M de tope 2). Lección: las maquetas de texto y láminas no le llegan; pregunta de dirección abierta (¿qué faltaba?).
 - 03/12 — **RD11**: al usuario la primera maqueta de tarjetas le pareció «meh» (en el chat de RD11); RD11 hizo una pieza jugable de ~10 min, «La balanza de Solón» (https://claude.ai/artifact/NPGUscLiymAE5sn52LYuJ2, `rd11-historias` 734d52b, ≈1,0 M en total). Las tres preguntas siguen abiertas.
 - 03/12 — Usuario «3A, 4A, 5A»: (PN0) sales tú con el timón y al volver el barco atraca solo en la bocana; (RD10b) `bx_audit` obligatorio antes de meter cualquier modelo, leído con la tabla falso/mirar/arreglar, sin exigir PASS (ya en la skill `arte`); restos ocultos bajo el tejado del templo (≈12 % de triángulos) se quitan después de la 1.0.
@@ -675,13 +676,13 @@ Lo hecho, con su commit y su parte, está en `TABLERO.md`.
 - 01/12 · Usuario «Sí a todo lo recomendado» (portada): «Cuadro vivo», subtítulo «Vida en la Antigüedad», fondo = cuadro de tu partida. Se construye MN5b (`session_01QiKC39hZQfbcLYAEjyjAHU`, tope 4 M; única «de paso» en ui.js/index.html/style.css).
 ## Esperando algo del usuario
 Regla del 18/11 (`OBJETIVOS.md`): el cuadro enseña **solo las tres primeras**; las demás esperan en cola sin enseñarse. Solo lo que verá el jugador; lo técnico lo decide el director y lo apunta. Forma: `**Título**: pregunta (A) opción [recomendado]; (B) opción. Por qué: una frase.`
-- **RD11 historias** (https://claude.ai/artifact/NqehoMoG1bJnmigNh96x9i): (1) Politeia: (A) historias pequeñas y trama en la crónica ya, dentro del plan (+1 sesión, ≈1,5 M) [recomendado]; (B) cuando Politeia esté entera. (2) Roma: (A) tarjetas y arco del héroe después de la 1.0 (6 sesiones, ≈8 M) [recomendado]; (B) en la 1.0 sacando otra línea. (3) Personajes: (A) reales y de la calle mezclados, con etiqueta [recomendado]; (B) solo inventados.
 
 
 ## Propuestas por aprobar
 - Fuera el 24/11, ya decididas: P185 (aprobada, «1A»: es TH1); P183 (después de la 1.0, «2A»: en pausa en el tablero); P158 (su primera pieza es GM22, «3B»; el resto, después de la 1.0, en el orden de `estudios/GM42-guerra-como-rome2.md`); P166, P168 a P172, P176 y P178 a P182 (cerradas, «1A»).
 
 ## Después de la 1.0 (nevera: ideas nuevas sin estudio ni maqueta; no se abren hasta la 1.0)
+- Roma: historias de partida (tarjetas de suceso en el mundo, personajes que vuelven, arco del héroe que marca la partida); ≈6 sesiones, ≈8 M (RD11, usuario 03/12 «3A»).
 - Templo: quitar los restos ocultos bajo el tejado (≈12 % de triángulos; RD10b, usuario 03/12 «5A»). Área arte.
 - (02/12, usuario «2a») En esa sesión del taller de arte se pueden ejecutar en Blender mcp-for-blender y EL4CTEO (plan en `estudios/RD5b-repos-blender-a-fondo.md`).
 - (01/12, usuario «1A») **3dviz-pro-max** (kits MIT de three.js: árboles, rocas, puente, mercado, luz) e **Infinigen** (relieve y rocas procedurales, BSD) como herramientas de arte. Estudio `estudios/RD5-repos-blender-tuit.md` y RD5b. PL7h: arreglos del re-examen de Politeia (causas que se contradicen, finales sin aviso, textos) y enlazar «Vive la historia» a la época de Solón.

@@ -277,6 +277,7 @@ Empieza el lunes 7/12 (límite semanal). Dirige Opus, construye Sonnet; ≈1,5 M
 - [ ] PN20 · Arte: griegos con himation; mercante griego.
 - [ ] PN21 · Arte: láminas de PL6 repintadas sin Partenón.
 - [ ] PN21b · Arte: árboles de la polis con ez-tree (olivo, ciprés, pino, encina; ~1 000 triángulos; RD8 1A). Mar: espuma por pendiente, viento Beaufort y calma→tormenta lenta (RD8 2A, Departamento del Mar, va con las tareas del mar). Cielo propio con la idea de FF1 (RD8 3A).
+- [ ] PN21c · Historias de Politeia (RD11, usuario 03/12): sucesos encadenados, personajes reales e inventados que vuelven, con cara y gestos, y trama del héroe en la crónica final; **contadas en el mundo 3D** (la ciudad cambia con tus leyes), nunca en texto y láminas quietas (la maqueta de texto sacó 2/10). +1 sesión ≈1,5 M, repartida en las tareas de reglas y crónica.
 - [ ] PN22 · Examen final de la época (40–50 min, en móvil).
 
 ## Carril A — Guerra (tipo Total War)
