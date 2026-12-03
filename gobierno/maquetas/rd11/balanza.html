@@ -2,384 +2,272 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Alegreya:ital,wght@0,400;0,500;0,700;1,400&display=swap">
 <style>
-/* Pieza jugable: una noche de Atenas, 594 a.C. Fondo de noche, hoja de papiro en el centro, balanza de bronce. Un solo aspecto oscuro, a propósito. */
+/* Cada pantalla es una lámina pintada a casi toda la pantalla, con una o dos frases encima y botones cortos debajo. Un solo aspecto oscuro, a propósito. */
 :root {
-  --noche: #120e0a; --cera: #241b12; --linea: #4f3d29;
-  --papiro: #ecdcb0; --papiro2: #dcc48e; --tinta: #2a1e11; --tinta2: #5d4b33;
-  --minio: #9b2a1a; --bronce: #c08a3e; --oro: #e2b65a; --verde: #4b6a33; --claro: #efe3c6; --suave: #b5a17c;
+  --noche: #100c08; --cera: #221910; --linea: #4f3d29;
+  --papiro: #ecdcb0; --tinta: #2a1e11; --tinta2: #5d4b33;
+  --minio: #a8301e; --bronce: #c08a3e; --oro: #e8bd5e; --verde: #5d8240; --claro: #f3e8cc; --suave: #bba783;
   --titulo: 'Cinzel', 'Trajan Pro', Georgia, serif;
   --texto: 'Alegreya', Georgia, 'Noto Serif', serif;
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
-body { background: radial-gradient(ellipse at 50% -10%, #2b2015 0%, var(--noche) 60%) fixed, var(--noche); color: var(--claro); font-family: var(--texto); font-size: 17.5px; line-height: 1.5;
-  padding-left: max(14px, env(safe-area-inset-left, 0px)); padding-right: max(14px, env(safe-area-inset-right, 0px)); padding-block: 14px 40px; min-height: 100%; }
-main { max-width: 460px; margin: 0 auto; display: grid; gap: 14px; }
-h1, h2, h3 { font-family: var(--titulo); margin: 0; text-wrap: balance; letter-spacing: .02em; }
+html, body { background: var(--noche); }
+body { color: var(--claro); font-family: var(--texto); font-size: 18px; line-height: 1.4; margin: 0;
+  padding-left: max(0px, env(safe-area-inset-left, 0px)); padding-right: max(0px, env(safe-area-inset-right, 0px)); padding-block: 0 28px; }
+main { max-width: 480px; margin: 0 auto; display: grid; gap: 12px; }
+h1, h2 { font-family: var(--titulo); margin: 0; text-wrap: balance; letter-spacing: .02em; }
 p { margin: 0; }
 button { font: inherit; color: inherit; }
 
-.barra { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-family: var(--titulo); font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--suave); }
-.barra b { color: var(--oro); font-weight: 500; }
-.sellos { display: flex; flex-wrap: wrap; gap: 6px; min-height: 0; }
-.sello { font-size: 13.5px; line-height: 1.2; border: 1px solid var(--bronce); color: var(--oro); border-radius: 999px; padding: 3px 9px; background: rgba(192,138,62,.08); }
-.sello.rota { border-color: var(--minio); color: #f0a08f; text-decoration: line-through; background: rgba(155,42,26,.15); }
-.sello.cumple { border-color: var(--verde); color: #b9d79b; background: rgba(75,106,51,.18); }
+.lamina { position: relative; overflow: hidden; aspect-ratio: 3 / 4; max-height: 74vh; width: 100%; max-width: 100%; background: #000; margin: 0; animation: entra .45s ease both; }
+.lamina img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.lamina::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(10,7,4,.55) 0%, rgba(10,7,4,0) 22%, rgba(10,7,4,0) 45%, rgba(10,7,4,.92) 100%); }
+.lamina.noche img { filter: brightness(.55) saturate(.8); }
+.encima { position: absolute; z-index: 1; left: 0; right: 0; bottom: 0; padding: 0 18px 16px; display: grid; gap: 8px; }
+.arriba { position: absolute; z-index: 1; top: 0; left: 0; right: 0; padding: 12px 16px; display: flex; justify-content: space-between; gap: 10px; font-family: var(--titulo); font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--oro); text-shadow: 0 1px 3px #000; }
+.encima h2 { font-size: 25px; color: var(--claro); text-shadow: 0 2px 6px #000; }
+.encima .linea { color: var(--claro); text-shadow: 0 1px 4px #000; }
+.bocadillo { background: var(--papiro); color: var(--tinta); border-radius: 14px 14px 14px 3px; padding: 9px 13px; font-style: italic; font-size: 17.5px; justify-self: start; max-width: 92%; box-shadow: 0 4px 14px rgba(0,0,0,.5); }
+.bocadillo b { font-style: normal; font-family: var(--titulo); font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--minio); display: block; }
+@keyframes entra { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .lamina { animation: none; } .brazo, .platillo { transition: none !important; } }
 
-.hoja { background: var(--papiro); color: var(--tinta); border-radius: 6px; padding: 20px 18px 18px; display: grid; gap: 12px;
-  box-shadow: 0 0 0 1px #b99a5c inset, 0 10px 30px rgba(0,0,0,.55); animation: entra .35s ease both; }
-@keyframes entra { from { opacity: .3; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-@media (prefers-reduced-motion: reduce) { .hoja { animation: none; } .brazo, .platillo { transition: none !important; } }
-.eti { font-family: var(--titulo); font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--minio); display: flex; justify-content: space-between; gap: 8px; }
-.hoja h2 { font-size: 23px; color: var(--tinta); }
-.quien { display: flex; gap: 12px; align-items: center; }
-.cara { flex: none; width: 48px; height: 48px; border-radius: 50%; background: var(--papiro2); border: 2px solid var(--tinta2); display: grid; place-items: center; font-family: var(--titulo); font-weight: 700; font-size: 19px; }
-.quien b { font-size: 17.5px; display: block; line-height: 1.2; }
-.quien small { font-size: 14.5px; color: var(--tinta2); line-height: 1.25; display: block; }
-.dice { font-style: italic; border-left: 3px solid var(--bronce); padding-left: 12px; }
-.aparte { font-size: 15px; color: var(--tinta2); }
-.ops { display: grid; gap: 9px; margin-top: 4px; }
-.op { text-align: left; border: 1.5px solid var(--tinta2); border-radius: 6px; padding: 11px 13px; background: #f5e9c8; cursor: pointer; display: grid; gap: 2px; color: var(--tinta); }
-.op b { font-size: 17px; font-weight: 700; }
-.op span { font-size: 14.5px; color: var(--tinta2); }
-.op:hover, .op:focus-visible { border-color: var(--minio); box-shadow: 0 0 0 2px var(--minio); outline: none; }
-.op.prom b::after { content: " · promesa"; font-family: var(--titulo); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--minio); }
-.op[disabled] { opacity: .45; cursor: default; box-shadow: none; border-color: var(--tinta2); }
+.zona { display: grid; gap: 10px; padding-left: max(14px, env(safe-area-inset-left, 0px)); padding-right: max(14px, env(safe-area-inset-right, 0px)); }
+.sellos { display: flex; flex-wrap: wrap; gap: 6px; }
+.sello { display: inline-flex; align-items: center; gap: 5px; font-size: 14px; line-height: 1.2; border: 1px solid var(--bronce); color: var(--oro); border-radius: 999px; padding: 3px 10px 3px 4px; background: rgba(192,138,62,.1); }
+.sello i { width: 18px; height: 18px; border-radius: 50%; background: var(--minio); display: inline-block; box-shadow: inset 0 0 0 2px #d8574a; }
+.sello.rota { border-color: var(--minio); color: #f2a493; text-decoration: line-through; }
+.sello.rota i { background: #333; box-shadow: inset 0 0 0 2px #777; }
+.sello.cumple { border-color: var(--verde); color: #c4e0a6; }
+.sello.cumple i { background: var(--verde); box-shadow: inset 0 0 0 2px #8fbf6a; }
 
-.rumor { display: grid; gap: 4px; padding: 12px 14px; border: 1px dashed var(--linea); border-radius: 6px; }
-.rumor .t { font-family: var(--titulo); font-size: 11.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--suave); }
-.rumor p { font-style: italic; color: var(--claro); }
+.ops { display: grid; gap: 8px; }
+.op { text-align: left; border: 0; border-radius: 8px; padding: 12px 14px; background: var(--papiro); color: var(--tinta); cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 10px; font-weight: 700; font-size: 17.5px; box-shadow: 0 2px 0 #9c7f4a; }
+.op small { font-weight: 400; font-size: 14px; color: var(--tinta2); text-align: right; flex: none; max-width: 45%; line-height: 1.2; }
+.op .sl { flex: none; width: 20px; height: 20px; border-radius: 50%; background: var(--minio); box-shadow: inset 0 0 0 2px #d8574a; }
+.op:focus-visible, .ley:focus-visible, .siguiente:focus-visible { outline: 3px solid var(--oro); outline-offset: 2px; }
+.siguiente { font-family: var(--titulo); font-size: 15px; letter-spacing: .1em; text-transform: uppercase; background: var(--minio); color: var(--papiro); border: 0; border-radius: 8px; padding: 14px 16px; cursor: pointer; }
+.rumor { display: flex; gap: 10px; align-items: baseline; font-style: italic; color: var(--suave); font-size: 16px; }
+.rumor b { font-style: normal; font-family: var(--titulo); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--bronce); flex: none; }
 
-/* la balanza */
-.balanza { width: 100%; max-width: 100%; height: auto; display: block; }
+.mesa { background: var(--papiro); color: var(--tinta); border-radius: 10px; padding: 8px 10px 12px; display: grid; gap: 8px; }
+.balanza { width: 100%; height: auto; display: block; }
 .brazo { transition: transform .7s cubic-bezier(.3,1.4,.5,1); transform-origin: 160px 46px; }
 .platillo { transition: transform .7s cubic-bezier(.3,1.4,.5,1); }
-.leyenda { display: flex; justify-content: space-between; font-family: var(--titulo); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--tinta2); padding: 0 4px; }
+.veredicto { text-align: center; font-size: 15.5px; color: var(--tinta2); font-style: italic; }
+.leyes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.ley { position: relative; border: 2px solid #b99a5c; border-radius: 8px; background: #f6ebcc; padding: 6px 4px 8px; display: grid; justify-items: center; align-content: start; gap: 2px; cursor: pointer; color: var(--tinta); }
+.ley img, .ley svg { width: 64px; height: 64px; }
+.ley span { font-size: 13.5px; line-height: 1.15; text-align: center; font-weight: 700; }
+.ley[aria-pressed="false"] img, .ley[aria-pressed="false"] svg { filter: grayscale(1) opacity(.45); }
+.ley[aria-pressed="false"] span { color: var(--tinta2); font-weight: 500; }
+.ley[aria-pressed="true"] { border-color: var(--minio); background: #fbf2da; box-shadow: 0 0 0 2px var(--minio); }
+.ley .rompe { position: absolute; top: -7px; right: -6px; width: 22px; height: 22px; border-radius: 50%; background: #333; border: 2px solid var(--papiro); box-shadow: 0 0 0 2px var(--minio); }
 
-.clausula { text-align: left; display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 4px 10px; align-items: start; border: 1.5px solid var(--tinta2); border-radius: 6px; padding: 10px 12px; background: #f5e9c8; cursor: pointer; color: var(--tinta); }
-.clausula .caja { width: 22px; height: 22px; border: 2px solid var(--tinta2); border-radius: 4px; margin-top: 2px; display: grid; place-items: center; font-weight: 700; color: var(--papiro); }
-.clausula[aria-pressed="true"] { border-color: var(--minio); background: #f8eed3; }
-.clausula[aria-pressed="true"] .caja { background: var(--minio); border-color: var(--minio); }
-.clausula[aria-pressed="true"] .caja::after { content: "✓"; font-size: 15px; }
-.clausula b { font-size: 16.5px; }
-.clausula small { grid-column: 2; font-size: 14px; color: var(--tinta2); line-height: 1.3; }
-.clausula .aviso { grid-column: 2; font-size: 13.5px; color: var(--minio); font-weight: 500; }
-
-.siguiente { justify-self: stretch; font-family: var(--titulo); font-size: 15px; letter-spacing: .1em; text-transform: uppercase; background: var(--minio); color: var(--papiro); border: 0; border-radius: 6px; padding: 13px 16px; cursor: pointer; }
-.siguiente:focus-visible { outline: 3px solid var(--oro); outline-offset: 2px; }
-
-.portada { display: grid; gap: 14px; padding-top: 8px; }
-.portada h1 { font-size: 34px; color: var(--oro); line-height: 1.1; }
-.portada .sub { color: var(--suave); }
-.portada .gancho { color: var(--claro); font-size: 19px; }
-.cronica { font-style: italic; }
-.cronica p + p { margin-top: 10px; }
-.verdad { background: var(--cera); border: 1px solid var(--linea); border-radius: 6px; padding: 14px 16px; display: grid; gap: 8px; color: var(--suave); font-size: 15.5px; }
-.verdad h3 { font-size: 14px; letter-spacing: .1em; text-transform: uppercase; color: var(--oro); }
-.verdad b { color: var(--claro); font-weight: 500; }
-.trama { font-family: var(--titulo); font-size: 15px; color: var(--minio); letter-spacing: .06em; text-transform: uppercase; }
-.notas { font-size: 14px; color: var(--suave); display: grid; gap: 6px; }
-.notas b { color: var(--claro); font-weight: 500; }
+.cronica { font-style: italic; color: var(--claro); display: grid; gap: 8px; }
+.trama { font-family: var(--titulo); font-size: 16px; color: var(--oro); letter-spacing: .08em; text-transform: uppercase; }
+details { background: var(--cera); border: 1px solid var(--linea); border-radius: 8px; padding: 10px 14px; color: var(--suave); font-size: 15px; }
+details summary { cursor: pointer; font-family: var(--titulo); font-size: 13px; letter-spacing: .1em; text-transform: uppercase; color: var(--oro); }
+details p { margin-top: 8px; }
+details b { color: var(--claro); font-weight: 500; }
+.portada h1 { font-size: 36px; color: var(--oro); text-shadow: 0 2px 8px #000; line-height: 1.05; }
+.credito { font-size: 12.5px; color: #8d7c5f; max-width: 480px; margin: 14px auto 0; padding-inline: max(14px, env(safe-area-inset-left, 0px)); }
 </style>
 
 <main id="app" aria-live="polite"></main>
+<p class="credito">Láminas y dibujos: arte de AQVILA (CC BY-SA 3.0). Maqueta de estudio; no está en el juego.</p>
 
 <script>
 (function () {
   'use strict';
   const app = document.getElementById('app');
-
-  /* ---------- estado ---------- */
   let S;
   function nuevo() {
-    S = { noches: 3, vistos: [], prom: [], fuga: false, mintio: false, pisis: false, alcmPacto: false,
-      ley: { deudas: false, cuerpo: false, vuelta: false, tierra: false, clases: false, grano: false, tribunal: false },
-      perdona: null, tirania: null, rumores: [] };
+    S = { noches: 3, vistos: [], prom: [], fuga: false, mintio: false, pisis: false, perdona: null, tirania: null, rumor: '', leyHecha: false,
+      ley: { deudas: false, cuerpo: false, tierra: false, clases: false, grano: false, tribunal: false } };
   }
   const prometer = (quien, clave, texto) => S.prom.push({ quien, clave, texto });
-  const rumor = t => S.rumores.push(t);
-
-  /* qué rompe cada promesa (según la ley escrita) */
-  const ROMPE = {
-    'no-deudas': L => L.deudas, 'no-tierra': L => L.tierra,
-    'deudas': L => !L.deudas, 'tierra': L => !L.tierra, 'hijo': L => !L.vuelta, 'cuerpo': L => !L.cuerpo
-  };
+  const ROMPE = { 'no-deudas': L => L.deudas, 'no-tierra': L => L.tierra, deudas: L => !L.deudas, tierra: L => !L.tierra, hermano: L => !L.cuerpo };
   const rota = p => ROMPE[p.clave] ? ROMPE[p.clave](S.ley) : false;
 
-  /* las cláusulas: peso para los de arriba (ricos) y los de abajo (pobres) */
+  /* el campo con mojón: dibujo propio y sencillo (no hay uno de «repartir la tierra» en el juego) */
+  const TIERRA = '<svg viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="32" cy="52" rx="26" ry="6" fill="#d9c79c"/><path d="M8 50 L22 26 L58 30 L52 52 Z" fill="#9db35f" stroke="#5d4b33" stroke-width="1.5"/><path d="M33 28 L30 51 M15 38 L55 41" stroke="#5d4b33" stroke-width="1.5" stroke-dasharray="3 2"/><rect x="31" y="16" width="4" height="14" fill="#7a5a2c"/><path d="M35 16 l9 3 -9 3z" fill="#a8301e"/></svg>';
   const CL = [
-    { id: 'deudas', n: 'Cancelar todas las deudas', d: 'Se arrancan las piedras de los campos. Lo debido no se paga.', a: -2, b: 2 },
-    { id: 'cuerpo', n: 'Nadie dará su cuerpo en prenda', d: 'Se acaba la esclavitud por deudas, para siempre.', a: -1, b: 1 },
-    { id: 'vuelta', n: 'Traer a los vendidos fuera', d: 'La ciudad compra y trae de vuelta a los atenienses esclavos en otras tierras.', a: 0, b: 1 },
-    { id: 'tierra', n: 'Repartir la tierra de los ricos', d: 'Lotes iguales para todos los ciudadanos.', a: -3, b: 3 },
-    { id: 'clases', n: 'Mandar según lo que cosechas', d: 'Los cargos, por la riqueza de cada uno y no por la sangre. Un rico nuevo puede mandar.', a: 1, b: 0 },
-    { id: 'grano', n: 'Prohibir vender grano fuera', d: 'Solo el aceite sale del Ática. El pan se queda en casa.', a: -1, b: 1 },
-    { id: 'tribunal', n: 'Cualquiera puede apelar al pueblo', d: 'Las sentencias de los magistrados se pueden llevar ante un tribunal del pueblo.', a: -1, b: 1 }
+    { id: 'deudas', n: 'Romper las deudas', ic: '<img src="img/hito-deudas.svg" alt="">', a: -2, b: 2 },
+    { id: 'cuerpo', n: 'Nadie esclavo por deudas', ic: '<img src="img/hito-esclavitud.svg" alt="">', a: -1, b: 2 },
+    { id: 'tierra', n: 'Repartir la tierra', ic: TIERRA, a: -3, b: 3 },
+    { id: 'clases', n: 'Mandar según la cosecha', ic: '<img src="img/hito-censo.svg" alt="">', a: 1, b: 0 },
+    { id: 'grano', n: 'Solo sale el aceite', ic: '<img src="img/hito-aceite.svg" alt="">', a: -1, b: 1 },
+    { id: 'tribunal', n: 'Apelar al pueblo', ic: '<img src="img/hito-apelacion.svg" alt="">', a: -1, b: 1 }
   ];
-  /* lo que quiere cada lado: los de abajo, todo; los de arriba, nada (salvo mandar por riqueza) */
   function medir() {
     let a = 0, b = 0; for (const c of CL) if (S.ley[c.id]) { a += c.a; b += c.b; }
-    const desAbajo = 10 - b;                          // 10 = todo lo que pide la Montaña
-    const desArriba = -a + (S.ley.clases ? 0 : 1);     // lo que pierden los ricos
-    return { desArriba, desAbajo, inclina: desArriba - desAbajo };   // >0: pesa contra los ricos
+    const desAbajo = 9 - b, desArriba = -a + (S.ley.clases ? 0 : 1);
+    return { desArriba, desAbajo, inclina: desArriba - desAbajo };
   }
 
-  /* ---------- dibujo ---------- */
-  const h = (s) => s;   // los textos son nuestros: van tal cual
-  function barra(rato) {
-    const ps = S.prom.map(p => {
-      let cls = 'sello'; if (S.leyHecha) cls += rota(p) ? ' rota' : (ROMPE[p.clave] ? ' cumple' : '');
-      return '<span class="' + cls + '">' + p.quien + ': ' + p.texto + '</span>';
-    }).join('');
-    return '<div class="barra"><span>Atenas · 594 a.C.</span><b>' + rato + '</b></div>' +
-      (S.prom.length ? '<div class="sellos" aria-label="Tus promesas">' + ps + '</div>' : '');
+  function sellos() {
+    if (!S.prom.length) return '';
+    return '<div class="sellos" aria-label="Tus promesas">' + S.prom.map(p => {
+      let c = 'sello'; if (S.leyHecha && ROMPE[p.clave]) c += rota(p) ? ' rota' : ' cumple';
+      return '<span class="' + c + '"><i></i>' + p.quien + ': ' + p.texto + '</span>';
+    }).join('') + '</div>';
   }
-  function rumorHTML() {
-    if (!S.rumores.length) return '';
-    return '<div class="rumor"><span class="t">En el ágora dicen</span><p>«' + S.rumores[S.rumores.length - 1] + '»</p></div>';
+  function lamina(img, sitio, cuando, h2, linea, quien, dice, noche) {
+    return '<figure class="lamina' + (noche ? ' noche' : '') + '"><img src="img/' + img + '.jpg" alt="">' +
+      '<div class="arriba"><span>' + sitio + '</span><span>' + cuando + '</span></div>' +
+      '<div class="encima">' + (h2 ? '<h2>' + h2 + '</h2>' : '') + (linea ? '<p class="linea">' + linea + '</p>' : '') +
+      (dice ? '<p class="bocadillo"><b>' + quien + '</b>' + dice + '</p>' : '') + '</div></figure>';
   }
-  function balanzaSVG(inc) {
-    const ang = Math.max(-16, Math.min(16, -inc * 3));   // grados: baja el platillo del lado que más pierde (izquierda, los de arriba; derecha, los de abajo)
-    const r = ang * Math.PI / 180, dx = 120 * Math.cos(r), dy = 120 * Math.sin(r);
-    const L = { x: 160 - dx, y: 46 - dy }, R = { x: 160 + dx, y: 46 + dy };
-    // izquierda: los de arriba; derecha: los de abajo. Baja el platillo del lado que más pierde.
-    const pl = (p, lab) => '<g class="platillo" style="transform:translate(' + p.x.toFixed(1) + 'px,' + p.y.toFixed(1) + 'px)">' +
-      '<line x1="0" y1="0" x2="-30" y2="52" stroke="#7a5a2c" stroke-width="1.5"/><line x1="0" y1="0" x2="30" y2="52" stroke="#7a5a2c" stroke-width="1.5"/>' +
-      '<path d="M-40 52 Q0 76 40 52 Z" fill="#c08a3e" stroke="#7a5a2c" stroke-width="1.5"/>' +
-      '<text x="0" y="96" text-anchor="middle" font-family="Cinzel, Georgia, serif" font-size="12" fill="#5d4b33" letter-spacing="1">' + lab + '</text></g>';
-    return '<svg class="balanza" viewBox="-24 0 368 196" role="img" aria-label="Balanza de la ley">' +
-      '<rect x="150" y="50" width="20" height="120" fill="#8a6430"/><path d="M118 182 L202 182 L186 166 L134 166 Z" fill="#7a5a2c"/>' +
-      '<g class="brazo" style="transform:rotate(' + ang.toFixed(1) + 'deg)"><rect x="36" y="42" width="248" height="8" rx="4" fill="#c08a3e" stroke="#7a5a2c"/></g>' +
-      '<circle cx="160" cy="46" r="9" fill="#e2b65a" stroke="#7a5a2c" stroke-width="2"/>' +
-      pl(L, 'LOS DE ARRIBA') + pl(R, 'LOS DE ABAJO') + '</svg>';
+  function rumorHTML() { return S.rumor ? '<p class="rumor"><b>El ágora</b>«' + S.rumor + '»</p>' : ''; }
+  function pinta(top, zona) { app.innerHTML = top + '<div class="zona">' + zona + '</div>'; window.scrollTo({ top: 0 }); }
+  function escena(top, ops, extra) {
+    pinta(top, sellos() + '<div class="ops">' + ops.map((o, i) => '<button class="op" data-i="' + i + '">' + (o.prom ? '<span class="sl" title="promesa"></span>' : '') + '<span style="flex:1">' + o.t + '</span>' + (o.s ? '<small>' + o.s + '</small>' : '') + '</button>').join('') + '</div>' + (extra || ''));
+    app.querySelectorAll('.op').forEach(b => b.addEventListener('click', () => ops[+b.dataset.i].f()));
   }
+  function seguir(top, txt, f) { pinta(top, sellos() + rumorHTML() + '<button class="siguiente" id="sig">' + txt + '</button>'); document.getElementById('sig').addEventListener('click', f); }
+  const nochN = () => 'Noche ' + (3 - S.noches) + ' de 3';
+  const vuelta = (img, h, l, q, d, n) => seguir(lamina(img, h, nochN(), '', l, q, d, n), 'Volver a casa', noche);
 
-  function pinta(rato, html, pie) {
-    app.innerHTML = barra(rato) + '<article class="hoja">' + html + '</article>' + (pie || '');
-    window.scrollTo({ top: 0 });
-    const b = app.querySelector('button'); if (b && document.activeElement && document.activeElement.tagName === 'BUTTON') b.focus({ preventScroll: true });
-  }
-  function opciones(lista) {
-    return '<div class="ops">' + lista.map((o, i) => '<button class="op' + (o.prom ? ' prom' : '') + '" data-i="' + i + '"' + (o.off ? ' disabled' : '') + '><b>' + o.t + '</b>' + (o.s ? '<span>' + o.s + '</span>' : '') + '</button>').join('') + '</div>';
-  }
-  function escena(rato, cuerpo, lista, pie) {
-    pinta(rato, cuerpo + opciones(lista), pie);
-    app.querySelectorAll('.op').forEach(btn => btn.addEventListener('click', () => { const o = lista[+btn.dataset.i]; if (o.off) return; o.f(); }));
-  }
-  const cara = (ini, n, q) => '<div class="quien"><div class="cara">' + ini + '</div><div><b>' + n + '</b><small>' + q + '</small></div></div>';
-
-  /* ---------- portada ---------- */
   function portada() {
     nuevo();
-    app.innerHTML = '<section class="portada">' +
-      '<span class="barra"><span>Vive la historia · una noche</span><b>Atenas, 594 a.C.</b></span>' +
-      '<h1>La balanza de Solón</h1>' +
-      '<p class="gancho">Los pobres deben tanto que los venden como esclavos. Los ricos temen perderlo todo. Los dos bandos te han elegido árbitro.</p>' +
-      '<p class="sub">Aquí no hay cifras. Solo lo que prometes, a quién se lo prometes, y lo que dice la ciudad de ti. Tienes tres noches para escuchar y un día para dar la ley.</p>' +
-      '<p class="sub">No ganarás contentando a todos. Nadie lo ha logrado nunca.</p>' +
-      '<button class="siguiente" id="emp">Empezar</button></section>';
+    app.innerHTML = '<figure class="lamina portada"><img src="img/ciudad.jpg" alt="Atenas al atardecer">' +
+      '<div class="arriba"><span>Vive la historia</span><span>Atenas · 594 a.C.</span></div>' +
+      '<div class="encima"><h1>La balanza de Solón</h1><p class="linea">Ricos y pobres te han elegido árbitro. No contentarás a nadie.</p></div></figure>' +
+      '<div class="zona"><button class="siguiente" id="emp">Empezar</button></div>';
     document.getElementById('emp').addEventListener('click', noche);
   }
 
-  /* ---------- las tres noches ---------- */
-  const VISITAS = {
-    alcmeon: { n: 'La casa de Alcmeón', s: 'El hombre más rico de la Costa. Su familia carga una maldición.', f: visitaAlcmeon },
-    eudemo: { n: 'El campo de Eudemo', s: 'Un campesino de Acarnas. Hay una piedra clavada en su tierra.', f: visitaEudemo },
-    clinias: { n: 'Cena con Clinias', s: 'Tu amigo desde niños. Quiere hablar «de lo de mañana».', f: visitaClinias },
-    pisis: { n: 'El joven Pisístrato', s: 'Tu pariente. Valiente, simpático y con prisa.', f: visitaPisistrato }
+  const PUERTAS = {
+    alcmeon: { t: 'Alcmeón, el rico', s: 'la Costa', f: visitaAlcmeon },
+    eudemo: { t: 'Eudemo, el campesino', s: 'el monte', f: visitaEudemo },
+    clinias: { t: 'Clinias, tu amigo', s: 'una cena', f: visitaClinias },
+    pisis: { t: 'Pisístrato, tu primo', s: 'el puerto', f: visitaPisis }
   };
   function noche() {
     if (S.noches === 0) return amanecer();
     const n = 4 - S.noches;
-    const lista = Object.keys(VISITAS).filter(k => !S.vistos.includes(k)).map(k => ({ t: VISITAS[k].n, s: VISITAS[k].s, f: () => { S.vistos.push(k); S.noches--; VISITAS[k].f(); } }));
-    escena('Noche ' + n + ' de 3',
-      '<div class="eti"><span>Tu casa</span><span>' + ['Primera', 'Segunda', 'Tercera'][n - 1] + ' noche</span></div>' +
-      '<h2>' + (n === 1 ? '¿A quién escuchas esta noche?' : n === 2 ? 'Otra noche. Otra puerta.' : 'La última noche antes de la ley') + '</h2>' +
-      '<p>' + (n === 1 ? 'Solo hay tiempo para tres visitas. A quien no vayas a ver, lo sabrá.' : n === 2 ? 'Tu esclavo enciende la lámpara. Fuera ladran los perros del barrio.' : 'Mañana subes a hablar ante todos. Queda una visita.') + '</p>',
-      lista, rumorHTML());
+    escena(lamina('casa', 'Tu casa', 'Noche ' + n + ' de 3', ['Tres noches. Cuatro puertas.', 'Otra noche', 'La última noche'][n - 1], n === 1 ? 'A quien no vayas a ver, lo sabrá.' : ''),
+      Object.keys(PUERTAS).filter(k => !S.vistos.includes(k)).map(k => ({ t: PUERTAS[k].t, s: PUERTAS[k].s, f: () => { S.vistos.push(k); S.noches--; PUERTAS[k].f(); } })), rumorHTML());
   }
-
   function visitaAlcmeon() {
-    escena('Noche ' + (3 - S.noches) + ' de 3',
-      '<div class="eti"><span>Casa de los Alcmeónidas</span><span>La Costa</span></div>' +
-      cara('A', 'Alcmeón, hijo de Megacles', 'Rico, general de Atenas. Su familia mató a los seguidores de Cilón en el altar.') +
-      '<p>Te recibe en un patio con olivos. No te ofrece vino: te ofrece un asiento frente a él, a su altura.</p>' +
-      '<p class="dice">«Sé lo que piensan los del monte: que mi familia está maldita y que mis campos son robados. Los campos los compré. Las deudas son contratos.»</p>' +
-      '<p class="dice">«No te pido que no hagas nada. Te pido que no toques la tierra. Si me das tu palabra, la Costa votará contigo.»</p>',
-      [
-        { t: 'La tierra no se tocará', s: 'Tienes a la Costa. Y una deuda con él.', prom: true, f: () => { prometer('Alcmeón', 'no-tierra', 'la tierra no se toca'); S.alcmPacto = true; rumor('El arconte cenó con Alcmeón. Ya sabemos de qué lado está.'); resultado('Alcmeón te acompaña a la puerta con la mano en tu hombro. Sus esclavos lo ven. Mañana lo sabrá medio barrio.'); } },
-        { t: 'Ni deudas ni tierra se tocarán', s: 'Lo que de verdad quiere oír. Mucho más difícil de cumplir.', prom: true, f: () => { prometer('Alcmeón', 'no-deudas', 'las deudas se pagan'); prometer('Alcmeón', 'no-tierra', 'la tierra no se toca'); S.alcmPacto = true; rumor('Dicen que Alcmeón ha comprado al arconte. Que la ley ya está escrita en su casa.'); resultado('Alcmeón sonríe por primera vez. «Sabía que eras de los nuestros, Solón.»'); } },
-        { t: '«No prometo nada a nadie»', s: 'Te vas con las manos libres. Y sin la Costa.', f: () => { rumor('Alcmeón salió de la reunión de mal humor. Algo es algo.'); resultado('«Un árbitro que no promete», dice. «Ya veremos cuánto dura.» No se levanta para despedirte.'); } }
-      ]);
+    const L = 'consejo', H = 'Casa de Alcmeón';
+    escena(lamina(L, H, nochN(), '', 'El más rico de la Costa. Su familia lleva una maldición.', 'Alcmeón', '«No toques la tierra, y la Costa votará contigo.»'), [
+      { t: 'La tierra no se tocará', prom: true, f: () => { prometer('Alcmeón', 'no-tierra', 'la tierra no se toca'); S.rumor = 'El arconte cenó con Alcmeón. Ya sabemos de qué lado está.'; vuelta(L, H, '', 'Alcmeón', '«Sabía que eras razonable.»'); } },
+      { t: 'Ni deudas ni tierra', s: 'lo que quiere oír', prom: true, f: () => { prometer('Alcmeón', 'no-deudas', 'las deudas se pagan'); prometer('Alcmeón', 'no-tierra', 'la tierra no se toca'); S.rumor = 'Alcmeón ha comprado al arconte.'; vuelta(L, H, '', 'Alcmeón', '«Eres de los nuestros.»'); } },
+      { t: '«No prometo nada»', f: () => { S.rumor = 'Alcmeón salió de mal humor. Algo es algo.'; vuelta(L, H, '', 'Alcmeón', '«Un árbitro que no promete. Ya veremos.»'); } }
+    ]);
   }
-
   function visitaEudemo() {
-    escena('Noche ' + (3 - S.noches) + ' de 3',
-      '<div class="eti"><span>Acarnas</span><span>El monte</span></div>' +
-      cara('E', 'Eudemo de Acarnas', 'Campesino. Paga la sexta parte de su cosecha a un señor. Este año no llega.') +
-      '<p>En el centro de su campo hay una piedra con letras. Dice el nombre del acreedor. El campo ya no es suyo.</p>' +
-      '<p class="dice">«A mi hermano lo vendieron el invierno pasado. Dicen que está en Egina, o en Corinto, o muerto. En la cosecha me toca a mí. O a mi hijo.»</p>' +
-      '<p class="dice">«Los del monte queremos dos cosas, arconte: que se rompan las deudas y que se reparta la tierra. Prométemelo y te seguirán.»</p>',
-      [
-        { t: 'Se romperán las deudas', s: 'Lo puedes cumplir. Lo de la tierra, no lo dices.', prom: true, f: () => { prometer('Eudemo', 'deudas', 'se rompen las deudas'); rumor('En el monte dicen que el arconte se sentó en la tierra con un campesino. Eso no lo había hecho nadie.'); resultado('Eudemo arranca una espiga y te la da. No sabe qué más darte.'); } },
-        { t: 'Deudas rotas y tierra repartida', s: 'El monte entero contigo. Si cumples.', prom: true, f: () => { prometer('Eudemo', 'deudas', 'se rompen las deudas'); prometer('Eudemo', 'tierra', 'tierra para todos'); rumor('¡El arconte va a repartir la tierra! Lo dicen en todos los pozos del monte.'); resultado('Eudemo llora. Sus vecinos se asoman. Alguien grita tu nombre en la oscuridad.'); } },
-        { t: 'Tu hermano volverá a casa', s: 'Una promesa pequeña, solo para él.', prom: true, f: () => { prometer('Eudemo', 'hijo', 'traer a su hermano'); rumor('El arconte ha jurado traer a los vendidos. Nadie sabe cómo.'); resultado('«¿Lo juras por Zeus?» Lo juras. Él te mira como si fueras a traerlo esta misma noche.'); } }
-      ]);
+    const L = 'agora', H = 'Junto a la fuente';
+    escena(lamina(L, H, nochN(), '', 'En su campo han clavado una piedra: ya es del acreedor.', 'Eudemo de Acarnas', '«A mi hermano lo vendieron en Egina. En la cosecha me toca a mí.»'), [
+      { t: 'Se romperán las deudas', prom: true, f: () => { prometer('Eudemo', 'deudas', 'deudas rotas'); S.rumor = 'El arconte se sentó en la tierra con un campesino.'; vuelta(L, H, '', 'Eudemo', '«Que los dioses te lo paguen.»'); } },
+      { t: 'Deudas rotas y tierra', s: 'el monte entero', prom: true, f: () => { prometer('Eudemo', 'deudas', 'deudas rotas'); prometer('Eudemo', 'tierra', 'tierra para todos'); S.rumor = '¡El arconte va a repartir la tierra!'; vuelta(L, H, 'Alguien grita tu nombre en la oscuridad.', 'Eudemo', '«¡Tierra!»'); } },
+      { t: 'Tu hermano volverá', s: 'solo para él', prom: true, f: () => { prometer('Eudemo', 'hermano', 'su hermano vuelve'); S.rumor = 'El arconte ha jurado traer a los vendidos.'; vuelta(L, H, '', 'Eudemo', '«¿Lo juras por Zeus?»'); } }
+    ]);
   }
-
   function visitaClinias() {
-    escena('Noche ' + (3 - S.noches) + ' de 3',
-      '<div class="eti"><span>Casa de Clinias</span><span>La ciudad</span></div>' +
-      cara('C', 'Clinias', 'Tu amigo desde niños. Con él estudiaste a Homero y te emborrachaste por primera vez.') +
-      '<p>Cenáis tumbados, como siempre. Hay también dos amigos suyos, Conón e Hipónico. Al tercer vaso, Clinias baja la voz.</p>' +
-      '<p class="dice">«Solón. Somos nosotros. ¿Vas a romper las deudas o no? Solo dímelo a mí. No se lo diré a nadie.»</p>',
-      [
-        { t: 'Decirle la verdad: sí, las romperé', s: 'Es tu amigo. ¿Qué puede pasar?', f: () => { S.fuga = true; rumor('Clinias y sus amigos andan pidiendo plata prestada por toda la ciudad. ¿Para qué?'); resultado('Clinias te abraza. Conón e Hipónico se miran. Esa misma noche salen antes que tú.'); } },
-        { t: 'Mentirle: no las tocaré', s: 'Proteges el secreto. Pero le mientes a un amigo.', f: () => { S.mintio = true; rumor('Clinias va diciendo que la ley no tocará las deudas. Él debe de saberlo.'); resultado('Clinias asiente, aliviado. Le has mentido mirándole a los ojos.'); } },
-        { t: '«Lo sabrás mañana, con todos»', s: 'La respuesta de un árbitro. A tu amigo le duele.', f: () => { rumor('Ni sus amigos saben lo que va a hacer el arconte.'); resultado('«Antes no eras así», dice Clinias. Bebéis el último vaso en silencio.'); } }
-      ]);
+    const L = 'casa', H = 'Casa de Clinias';
+    escena(lamina(L, H, nochN(), '', 'Tu amigo de la infancia. Al tercer vaso, baja la voz.', 'Clinias', '«¿Vas a romper las deudas? Solo dímelo a mí.»'), [
+      { t: 'Decirle la verdad', s: 'es tu amigo', f: () => { S.fuga = true; S.rumor = 'Clinias pide plata prestada por toda la ciudad. ¿Para qué?'; vuelta(L, H, 'Sus amigos se miran. Salen antes que tú.', 'Clinias', '«Gracias, Solón.»', true); } },
+      { t: 'Mentirle', s: '«no las tocaré»', f: () => { S.mintio = true; S.rumor = 'Clinias dice que la ley no tocará las deudas.'; vuelta(L, H, 'Le has mentido mirándole a los ojos.', '', '', true); } },
+      { t: '«Mañana, con todos»', f: () => { S.rumor = 'Ni sus amigos saben qué hará el arconte.'; vuelta(L, H, '', 'Clinias', '«Antes no eras así.»', true); } }
+    ]);
+  }
+  function visitaPisis() {
+    const L = 'puerto', H = 'El puerto';
+    escena(lamina(L, H, nochN(), '', 'Joven y valiente. Los del monte lo adoran.', 'Pisístrato', '«Dame hombres, primo, y te traigo Salamina.»'), [
+      { t: 'Darle el mando', s: 'un buen soldado', f: () => { S.pisis = true; S.rumor = 'Pisístrato ya manda hombres. Dicen que es de los suyos.'; vuelta(L, H, '', 'Pisístrato', '«No te arrepentirás, primo.»'); } },
+      { t: '«Todavía no»', f: () => { S.rumor = 'El arconte no se fía ni de su familia.'; vuelta(L, H, 'Se ríe, pero no con los ojos.', 'Pisístrato', '«Hay tiempo.»'); } }
+    ]);
   }
 
-  function visitaPisistrato() {
-    escena('Noche ' + (3 - S.noches) + ' de 3',
-      '<div class="eti"><span>El gimnasio</span><span>Tu familia</span></div>' +
-      cara('P', 'Pisístrato', 'Pariente tuyo por la madre. Joven, valiente, todos lo quieren.') +
-      '<p>Lo encuentras rodeado de muchachos del monte que se ríen de sus bromas. Se separa de ellos y te coge del brazo.</p>' +
-      '<p class="dice">«Primo. Mañana darás la ley y alguien tendrá que defenderla. Mégara sigue en Salamina. Dame hombres y te traigo la isla.»</p>' +
-      '<p class="aparte">Te fijas en cómo lo miran los del monte. Como miran los perros a quien les da de comer.</p>',
-      [
-        { t: 'Darle el mando de los voluntarios', s: 'Un buen soldado. Y muy querido.', f: () => { S.pisis = true; rumor('El joven Pisístrato manda ya hombres. Los del monte dicen que es de los suyos.'); resultado('Pisístrato te besa en la frente, delante de todos. «No te arrepentirás, primo.»'); } },
-        { t: '«Todavía no. Aprende primero»', s: 'Lo frenas. No le gusta que lo frenen.', f: () => { rumor('Dicen que el arconte no se fía ni de su familia.'); resultado('Pisístrato se ríe, pero no con los ojos. «Como quieras. Hay tiempo.»'); } }
-      ]);
-  }
-
-  function resultado(txt) {
-    pinta('Noche ' + (3 - S.noches) + ' de 3', '<p>' + txt + '</p><button class="siguiente" id="sig">Volver a casa</button>', rumorHTML());
-    document.getElementById('sig').addEventListener('click', noche);
-  }
-
-  /* ---------- la ley ---------- */
   function amanecer() {
-    const falta = Object.keys(VISITAS).find(k => !S.vistos.includes(k));
-    const quejas = { alcmeon: 'Alcmeón ha hecho saber que no lo visitaste. La Costa espera tu ley con los brazos cruzados.', eudemo: 'No fuiste al monte. Allí dicen que el arconte solo cena con los ricos.', clinias: 'Clinias no ha venido a desearte suerte.', pisis: 'Pisístrato ha pasado la noche en el ágora, hablando con los del monte. De ti.' };
-    pinta('El día de la ley',
-      '<div class="eti"><span>El ágora</span><span>Amanecer</span></div><h2>Toda Atenas ha venido</h2>' +
-      '<p>Ricos con mantos limpios a un lado. Gente del monte, descalza, al otro. En medio, una tabla de madera en blanco y tú.</p>' +
-      '<p class="aparte">' + quejas[falta] + '</p>' +
-      '<p>Escribe tu ley. Cada cláusula pesa en la balanza. Verás qué promesas cumples y cuáles rompes.</p>' +
-      '<button class="siguiente" id="sig">Escribir la ley</button>', rumorHTML());
-    document.getElementById('sig').addEventListener('click', ley);
+    const falta = Object.keys(PUERTAS).find(k => !S.vistos.includes(k));
+    const q = { alcmeon: 'Alcmeón no olvida que no fuiste a verle.', eudemo: 'En el monte dicen que solo cenas con ricos.', clinias: 'Clinias no ha venido a desearte suerte.', pisis: 'Pisístrato pasó la noche hablando de ti con los del monte.' };
+    seguir(lamina('asamblea', 'La asamblea', 'Amanecer', 'Toda Atenas ha venido', q[falta]), 'Escribir la ley', ley);
   }
-
   function ley() {
-    const m = medir();
-    const avisos = c => S.prom.filter(p => ROMPE[p.clave] && (ROMPE[p.clave](Object.assign({}, S.ley, { [c.id]: !S.ley[c.id] })) && !rota(p))).map(p => (S.ley[c.id] ? 'Si la quitas, rompes tu palabra a ' : 'Si la pones, rompes tu palabra a ') + p.quien);
-    const lista = CL.map(c => {
-      const av = avisos(c);
-      return '<button class="clausula" data-id="' + c.id + '" aria-pressed="' + S.ley[c.id] + '"><span class="caja"></span><b>' + c.n + '</b><small>' + c.d + '</small>' + (av.length ? '<span class="aviso">' + av.join(' · ') + '</span>' : '') + '</button>';
-    }).join('');
     S.leyHecha = true;
-    pinta('El día de la ley',
-      '<div class="eti"><span>La ley de Solón</span><span>Tabla de madera</span></div>' +
-      balanzaSVG(m.inclina) +
-      '<p class="aparte" style="text-align:center">' + lecturaBalanza(m) + '</p>' +
-      '<div class="ops">' + lista + '</div>' +
+    const m = medir();
+    const rompeSi = c => S.prom.some(p => ROMPE[p.clave] && rota(p) && !ROMPE[p.clave](Object.assign({}, S.ley, { [c.id]: !S.ley[c.id] })));   // sello negro: esta cláusula, tal como está, rompe una promesa
+    pinta('', '<p class="trama" style="padding-top:14px">Tu ley</p>' + sellos() + '<div class="mesa">' + balanzaSVG(m.inclina) + '<p class="veredicto">' + veredicto(m) + '</p>' +
+      '<div class="leyes">' + CL.map(c => '<button class="ley" data-id="' + c.id + '" aria-pressed="' + S.ley[c.id] + '">' + (rompeSi(c) ? '<i class="rompe" title="Rompe una promesa"></i>' : '') + c.ic + '<span>' + c.n + '</span></button>').join('') + '</div></div>' +
+      '<p class="rumor"><b>Toca</b>cada dibujo para ponerlo o quitarlo. Sello negro: rompes una promesa.</p>' +
       '<button class="siguiente" id="sig">Leer la ley ante todos</button>');
-    app.querySelectorAll('.clausula').forEach(b => b.addEventListener('click', () => { S.ley[b.dataset.id] = !S.ley[b.dataset.id]; const y = window.scrollY; ley(); window.scrollTo({ top: y }); }));
+    app.querySelectorAll('.ley').forEach(b => b.addEventListener('click', () => { S.ley[b.dataset.id] = !S.ley[b.dataset.id]; const y = window.scrollY; ley(); window.scrollTo({ top: y }); }));
     document.getElementById('sig').addEventListener('click', lectura);
   }
-  function lecturaBalanza(m) {
-    if (m.desArriba === 1 && m.desAbajo === 10) return 'La tabla está en blanco. Los de abajo lo pierden todo esperando.';
-    if (Math.abs(m.inclina) <= 1) return 'La balanza casi se equilibra. Los dos lados perderán algo.';
-    if (m.inclina > 1) return 'Los de arriba pierden mucho más. Ya se oyen murmullos en los mantos limpios.';
-    return 'Los de abajo pierden mucho más. Los del monte se miran entre ellos.';
+  function veredicto(m) {
+    if (Object.values(S.ley).every(v => !v)) return 'La tabla está en blanco.';
+    if (Math.abs(m.inclina) <= 1) return 'Casi en equilibrio: los dos lados pierden algo.';
+    return m.inclina > 1 ? 'Los ricos pierden mucho más.' : 'Los pobres pierden mucho más.';
+  }
+  function balanzaSVG(inc) {
+    const ang = Math.max(-16, Math.min(16, -inc * 3)), r = ang * Math.PI / 180, dx = 120 * Math.cos(r), dy = 120 * Math.sin(r);
+    const pl = (x, y, lab) => '<g class="platillo" style="transform:translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px)"><line x1="0" y1="0" x2="-30" y2="52" stroke="#7a5a2c" stroke-width="1.5"/><line x1="0" y1="0" x2="30" y2="52" stroke="#7a5a2c" stroke-width="1.5"/><path d="M-40 52 Q0 76 40 52 Z" fill="#c08a3e" stroke="#7a5a2c" stroke-width="1.5"/><text x="0" y="96" text-anchor="middle" font-family="Cinzel, Georgia, serif" font-size="14" fill="#5d4b33" letter-spacing="1">' + lab + '</text></g>';
+    return '<svg class="balanza" viewBox="-24 0 368 196" role="img" aria-label="Balanza de la ley"><rect x="150" y="50" width="20" height="120" fill="#8a6430"/><path d="M118 182 L202 182 L186 166 L134 166 Z" fill="#7a5a2c"/><g class="brazo" style="transform:rotate(' + ang.toFixed(1) + 'deg)"><rect x="36" y="42" width="248" height="8" rx="4" fill="#c08a3e" stroke="#7a5a2c"/></g><circle cx="160" cy="46" r="9" fill="#e8bd5e" stroke="#7a5a2c" stroke-width="2"/>' + pl(160 - dx, 46 - dy, 'RICOS') + pl(160 + dx, 46 + dy, 'POBRES') + '</svg>';
   }
 
-  /* ---------- consecuencias ---------- */
   function lectura() {
-    const m = medir(), rotas = S.prom.filter(rota);
-    let t = '<div class="eti"><span>La asamblea</span><span>Mediodía</span></div><h2>Lees la ley en voz alta</h2>';
-    if (m.inclina > 1) t += '<p>Cuando dices «se reparte la tierra» o «se rompen las deudas», en el lado de los mantos limpios nadie habla. Es peor que si gritaran.</p>';
-    else if (m.inclina < -1) t += '<p>Cuando terminas, los del monte esperan algo más. No llega. Un viejo escupe en el suelo y se marcha. Lo siguen cien.</p>';
-    else t += '<p>Nadie aplaude. Los ricos tuercen el gesto. Los pobres también. Es la señal de que lo has hecho bien, aunque hoy no lo parezca.</p>';
-    if (rotas.length) t += '<p>Buscas caras entre la gente. ' + [...new Set(rotas.map(p => p.quien))].map(q => q === 'Alcmeón' ? 'Alcmeón te sostiene la mirada sin pestañear.' : 'Eudemo no te mira. Mira la tabla, como si no supiera leer lo que dice.').join(' ') + '</p>';
-    else if (S.prom.length) t += '<p>Has cumplido todo lo que prometiste. Es raro. La gente lo nota.</p>';
-    pinta('El día de la ley', t + '<button class="siguiente" id="sig">Seguir</button>');
-    document.getElementById('sig').addEventListener('click', S.fuga && S.ley.deudas ? escandalo : oferta);
+    const m = medir(), rotas = [...new Set(S.prom.filter(rota).map(p => p.quien))];
+    let h2 = 'Nadie aplaude', linea = 'Ricos y pobres tuercen el gesto. Buena señal.';
+    if (m.inclina > 1) { h2 = 'Silencio en los mantos limpios'; linea = 'Es peor que si gritaran.'; }
+    else if (m.inclina < -1) { h2 = 'El monte se marcha'; linea = 'Un viejo escupe en el suelo. Lo siguen cien.'; }
+    const quien = rotas.includes('Alcmeón') ? 'Alcmeón' : rotas.includes('Eudemo') ? 'Eudemo' : '';
+    const dice = quien === 'Alcmeón' ? '«Me diste tu palabra.»' : quien === 'Eudemo' ? '«Me lo prometiste…»' : '';
+    seguir(lamina('asamblea', 'La asamblea', 'Mediodía', h2, linea, quien, dice), 'Seguir', S.fuga && S.ley.deudas ? escandalo : oferta);
   }
-
   function escandalo() {
-    escena('Días después',
-      '<div class="eti"><span>Escándalo</span><span>Los «cortadeudas»</span></div><h2>Tus amigos lo sabían</h2>' +
-      '<p>Clinias, Conón e Hipónico pidieron plata prestada la noche que cenaste con ellos. Compraron tierras. Tu ley acaba de borrar sus deudas: las tierras les han salido gratis.</p>' +
-      '<p>En el ágora los llaman «los cortadeudas». Y a ti, el que se lo dijo.</p>' +
-      '<p class="dice">Clinias, en tu puerta: «Solón, yo no sabía que estaba mal. Tú me lo contaste.»</p>',
-      [
-        { t: 'Perdonar tú el primero lo que te deben', s: 'Tú habías prestado cinco talentos. Los pierdes delante de todos.', f: () => { S.perdona = 'yo'; rumor('El arconte ha perdonado cinco talentos suyos. Un ladrón no hace eso.'); oferta(); } },
-        { t: 'Obligar a tus amigos a devolver las tierras', s: 'Justo. Te quedas sin amigos.', f: () => { S.perdona = 'amigos'; rumor('El arconte ha humillado a sus amigos de la infancia. Es de piedra.'); oferta(); } },
-        { t: 'No hacer nada. La ley es la ley', s: 'La ciudad sacará sus conclusiones.', f: () => { S.perdona = 'nada'; rumor('Todos los arcontes son iguales. Este también se ha hecho rico.'); oferta(); } }
-      ]);
+    escena(lamina('tribunal', 'El consejo', 'Días después', 'Los «cortadeudas»', 'Tus amigos pidieron prestado, compraron tierras… y tu ley borró sus deudas.', 'Clinias', '«Tú me lo contaste.»'), [
+      { t: 'Perdonar tú lo tuyo', s: 'pierdes 5 talentos', f: () => { S.perdona = 'yo'; S.rumor = 'Un ladrón no perdona cinco talentos suyos.'; oferta(); } },
+      { t: 'Que devuelvan las tierras', s: 'te quedas sin amigos', f: () => { S.perdona = 'amigos'; S.rumor = 'El arconte es de piedra.'; oferta(); } },
+      { t: 'No hacer nada', f: () => { S.perdona = 'nada'; S.rumor = 'Este también se ha hecho rico.'; oferta(); } }
+    ]);
   }
-
   function oferta() {
-    const quien = S.pisis ? 'Pisístrato' : (S.fuga && S.perdona !== 'amigos') ? 'Clinias' : 'Tus amigos';
-    escena('Esa noche',
-      '<div class="eti"><span>Tu casa</span><span>La oferta</span></div><h2>«Hazte tirano»</h2>' +
-      '<p>' + quien + ' viene de noche, sin lámpara. Habla deprisa.</p>' +
-      '<p class="dice">«Mañana los ricos querrán cambiar tu ley, y los pobres también. Solo durará si la guardas tú. Coge la acrópolis. Ponte guardia. El pueblo te quiere. Hazte tirano, por el bien de la ley.»</p>' +
-      '<p class="aparte">Tiene razón en una cosa: todos vendrán a pedirte que cambies algo.</p>',
-      [
-        { t: 'Aceptar. Guardar la ley con la espada', s: 'La acrópolis será tuya. Y tú, de la acrópolis.', f: () => { S.tirania = 'si'; final(); } },
-        { t: 'Rechazar y quedarte de árbitro', s: 'Escucharás quejas cada día, durante años.', f: () => { S.tirania = 'queda'; final(); } },
-        { t: 'Rechazar y marcharte diez años', s: 'Que la ciudad pruebe la ley sin ti.', f: () => { S.tirania = 'viaje'; final(); } }
-      ]);
+    const quien = S.pisis ? 'Pisístrato' : 'Tus amigos';
+    escena(lamina('santuario', 'La acrópolis', 'Esa noche', 'Hazte tirano', 'Todos vendrán a pedirte que cambies algo.', quien, '«Coge la acrópolis y guarda tu ley con la espada.»'), [
+      { t: 'Aceptar', s: 'la acrópolis es tuya', f: () => { S.tirania = 'si'; final(); } },
+      { t: 'Rechazar y quedarme', f: () => { S.tirania = 'queda'; final(); } },
+      { t: 'Rechazar y marcharme', s: 'diez años', f: () => { S.tirania = 'viaje'; final(); } }
+    ], rumorHTML());
   }
 
-  /* ---------- final: la crónica ---------- */
   function final() {
-    const m = medir(), rotas = S.prom.filter(rota), cumplidas = S.prom.filter(p => ROMPE[p.clave] && !rota(p));
-    const P = [], L = S.ley;
-    const puesto = [L.deudas && 'arrancó las piedras de los campos', L.cuerpo && 'prohibió que nadie diera su cuerpo en prenda', L.vuelta && 'trajo de vuelta a los vendidos', L.tierra && 'repartió la tierra de los ricos', L.clases && 'dio el mando según la cosecha de cada uno', L.grano && 'prohibió vender el grano fuera', L.tribunal && 'dejó que cualquiera apelara al pueblo'].filter(Boolean);
-    P.push('En el arcontado de Solón, Atenas estaba partida en dos. ' + (puesto.length ? 'Solón ' + (puesto.length > 1 ? puesto.slice(0, -1).join(', ') + ' y ' + puesto[puesto.length - 1] : puesto[0]) + '.' : 'Solón no escribió nada en la tabla, y la ciudad lo recuerda como el árbitro que no arbitró.'));
-    if (S.vistos.includes('eudemo') && L.vuelta && S.prom.some(p => p.clave === 'hijo')) P.push('Cuentan que entre los que volvieron de Egina venía el hermano de un campesino de Acarnas, y que el arconte fue a verlos desembarcar.');
-    if (rotas.length) P.push('Pero había dado su palabra en las casas, de noche, y la rompió de día: ' + [...new Set(rotas.map(p => p.quien))].map(q => q === 'Alcmeón' ? 'Alcmeón no se lo perdonó nunca' : 'en el monte, Eudemo dejó de decir su nombre').join('; ') + '.');
-    else if (cumplidas.length) P.push('Se dice que cumplió todo lo que prometió de noche. Pocos gobernantes pueden decirlo.');
-    if (S.fuga && L.deudas) P.push(S.perdona === 'yo' ? 'Sus amigos se aprovecharon de un secreto suyo; él pagó la vergüenza con su propio dinero, y eso lo salvó.' : S.perdona === 'amigos' ? 'Obligó a sus amigos a devolver lo que habían ganado con su secreto, y se quedó solo.' : 'Sus amigos se hicieron ricos con un secreto suyo, y la ciudad nunca creyó que él no hubiera ganado nada.');
-    if (S.mintio) P.push('Mintió a su mejor amigo para guardar la ley. Clinias lo supo al día siguiente.');
-
-    let trama, cierre;
-    const roto = Math.abs(m.inclina) > 2 || m.desAbajo >= 9;
+    const m = medir(), rotas = [...new Set(S.prom.filter(rota).map(p => p.quien))];
+    const roto = Math.abs(m.inclina) > 2 || m.desAbajo >= 8;
+    let trama, img, h2, cierre;
     if (S.tirania === 'si') {
-      trama = (rotas.length || (S.fuga && S.perdona === 'nada')) ? 'Tragedia' : 'De pobre a rico (la dinastía)';
-      cierre = trama === 'Tragedia' ? 'Tomó la acrópolis para salvar su ley, y la ley murió con la primera sentencia que dictó con guardia. Los que lo habían elegido árbitro se juntaron contra el tirano.' : 'Tomó la acrópolis y guardó su ley con la espada. Gobernó bien, y su casa siguió mandando después de él. Nadie volvió a llamarlo árbitro.';
+      const malo = rotas.length || S.perdona === 'nada';
+      trama = malo ? 'Tragedia' : 'La dinastía'; img = 'santuario'; h2 = 'Solón, tirano de Atenas';
+      cierre = malo ? 'Guardó su ley con la espada, y la ley murió con su primera sentencia.' : 'Gobernó bien. Su casa mandó después de él. Nadie volvió a llamarlo árbitro.';
     } else if (roto) {
-      trama = 'Tragedia';
-      cierre = m.inclina > 2 ? 'Los ricos no aceptaron la ley. Se armaron en sus casas, y la ciudad entró en guerra civil.' : 'Los del monte se sintieron traicionados. Buscaron a otro que les diera lo que el árbitro no les dio' + (S.pisis ? ', y lo encontraron: era su primo Pisístrato.' : '.');
+      trama = 'Tragedia'; img = 'tribunal'; h2 = m.inclina > 2 ? 'Guerra en las calles' : 'El monte busca a otro';
+      cierre = m.inclina > 2 ? 'Los ricos se armaron en sus casas. La ciudad se partió.' : 'Los pobres buscaron a quien les diera lo que el árbitro no dio' + (S.pisis ? ': su primo Pisístrato.' : '.');
     } else if (S.tirania === 'viaje') {
-      trama = 'Viaje y regreso';
-      cierre = 'Hizo jurar a todos que no cambiarían la ley y se marchó diez años, a Egipto y a Lidia. ' + (S.pisis ? 'Cuando volvió, viejo, su primo Pisístrato tenía guardia y la acrópolis. Su ley seguía escrita. Mandaba otro.' : 'Cuando volvió, la ciudad había peleado mucho, pero su ley seguía en pie.');
+      trama = 'Viaje y regreso'; img = 'puerto'; h2 = 'Diez años lejos';
+      cierre = S.pisis ? 'Volvió viejo. Su ley seguía escrita, pero mandaba su primo Pisístrato.' : 'Volvió viejo. Habían peleado mucho, pero su ley seguía en pie.';
     } else {
-      trama = 'Vencer al monstruo (que era la discordia)';
-      cierre = 'Se quedó. Cada día alguien venía a pedirle que cambiara una cláusula. Unos años no hubo ni arconte, de tanta pelea. ' + (S.pisis ? 'Y su primo Pisístrato crecía en el monte.' : 'Pero la ley aguantó.');
+      trama = 'Vencer al monstruo'; img = 'ciudad'; h2 = 'El árbitro se queda';
+      cierre = 'Cada día alguien venía a pedirle un cambio. La ley aguantó' + (S.pisis ? '; su primo, en el monte, también crecía.' : '.');
     }
-    P.push(cierre);
-
-    const equil = Math.abs(m.inclina);
-    const nota = equil <= 1 && !roto ? 'Decepcionaste a los dos lados casi por igual. Eso, en Atenas, es lo más parecido a ganar.' : 'La balanza se te fue hacia un lado. Uno de los dos bandos no volverá a confiar en ti.';
-
-    pinta('La crónica',
-      '<div class="eti"><span>Crónica</span><span>Escrita años después</span></div><h2>Solón, hijo de Execéstides</h2>' +
-      '<div class="cronica">' + P.map(p => '<p>' + p + '</p>').join('') + '</div>' +
-      '<p class="trama">Tu historia: ' + trama + '</p>' +
-      balanzaSVG(m.inclina) + '<p class="aparte" style="text-align:center">' + nota + '</p>' +
-      '<button class="siguiente" id="otra">Volver a empezar</button>',
-      '<section class="verdad"><h3>Lo que pasó de verdad</h3>' +
-      '<p><b>La ley.</b> Solón rompió las deudas (la <i>seisáchtheia</i>), prohibió prestar con el cuerpo en prenda, trajo de vuelta a vendidos fuera, repartió los cargos por la cosecha, prohibió vender fuera todo menos el aceite y dio la apelación al pueblo. <b>No repartió la tierra</b>, y los pobres se sintieron engañados (Aristóteles, <i>Const. Aten.</i> 6–12; Plutarco, <i>Solón</i> 15–24).</p>' +
-      '<p><b>Los cortadeudas.</b> Sus amigos Conón, Clinias e Hipónico supieron la ley antes de tiempo, pidieron prestado y compraron tierras. Solón, que había prestado cinco talentos, fue el primero en perdonarlos (Plutarco, <i>Solón</i> 15).</p>' +
-      '<p><b>La tiranía.</b> Se la ofrecieron y la rechazó. Dijo que la tiranía es un lugar hermoso, pero sin salida (Plutarco, <i>Solón</i> 14). Se marchó diez años (Heródoto 1.29; <i>Const. Aten.</i> 11).</p>' +
-      '<p><b>El final.</b> Siguieron años sin arconte (<i>Const. Aten.</i> 13), y su pariente Pisístrato se hizo tirano en 561 (Heródoto 1.59). Solón escribió que ningún lado quedó contento: se puso entre los dos «con un escudo fuerte» (Solón, fr. 5, en <i>Const. Aten.</i> 12).</p>' +
-      '</section>' +
-      '<section class="notas"><p><b>Inventado para jugar</b> (licencia de juego): Eudemo y su hermano; las palabras de cada persona; las tres noches; que Pisístrato pida mando esa noche (estuvo en la guerra con Mégara, Heródoto 1.59, pero la fecha es otra). <b>Probable</b>: Alcmeón en 594 (fue general hacia el 590, Plutarco, <i>Solón</i> 11).</p></section>');
+    const frases = [];
+    if (rotas.length) frases.push('Prometió de noche y rompió de día: ' + rotas.join(' y ') + ' no lo olvidaron.');
+    else if (S.prom.length) frases.push('Cumplió todo lo que prometió de noche.');
+    if (S.fuga && S.ley.deudas) frases.push(S.perdona === 'yo' ? 'Pagó el escándalo de sus amigos con su dinero.' : S.perdona === 'amigos' ? 'Humilló a sus amigos y se quedó solo.' : 'Nadie creyó que él no se hubiera hecho rico.');
+    frases.push(cierre);
+    const nota = Math.abs(m.inclina) <= 1 && !roto ? 'Decepcionaste a ricos y pobres casi por igual. En Atenas, eso es ganar.' : 'La balanza se te fue a un lado.';
+    pinta(lamina(img, 'Crónica', 'Años después', h2, '', '', ''),
+      '<p class="trama">Tu historia: ' + trama + '</p><div class="cronica">' + frases.map(f => '<p>' + f + '</p>').join('') + '</div>' +
+      '<div class="mesa">' + balanzaSVG(m.inclina) + '<p class="veredicto">' + nota + '</p></div>' +
+      '<button class="siguiente" id="otra">Jugar otra vez</button>' +
+      '<details><summary>Lo que pasó de verdad</summary>' +
+      '<p><b>La ley.</b> Solón rompió las deudas, acabó con la esclavitud por deudas y trajo a vendidos fuera; repartió los cargos por la cosecha, solo dejó sacar aceite y dio la apelación al pueblo. <b>No repartió la tierra</b> (Aristóteles, <i>Const. Aten.</i> 6–12; Plutarco, <i>Solón</i> 15–24).</p>' +
+      '<p><b>Los cortadeudas.</b> Sus amigos supieron la ley antes, pidieron prestado y compraron tierras. Él perdonó el primero sus cinco talentos (Plutarco, <i>Solón</i> 15).</p>' +
+      '<p><b>La tiranía.</b> Se la ofrecieron: «un lugar hermoso, pero sin salida» (Plutarco, <i>Solón</i> 14). Se marchó diez años (Heródoto 1.29). Su pariente Pisístrato fue tirano en 561 (Heródoto 1.59).</p>' +
+      '<p><b>Inventado para jugar</b>: Eudemo y su hermano, las palabras de cada uno, las tres noches. <b>Probable</b>: Alcmeón en 594 (Plutarco, <i>Solón</i> 11). Las láminas llevan un templo que en 594 aún no existía (licencia aprobada para estas escenas).</p></details>');
     document.getElementById('otra').addEventListener('click', portada);
   }
 
