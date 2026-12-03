@@ -664,6 +664,10 @@ Lo hecho, con su commit y su parte, está en `TABLERO.md`.
 - 01/12 · Usuario «Sí a todo lo recomendado» (portada): «Cuadro vivo», subtítulo «Vida en la Antigüedad», fondo = cuadro de tu partida. Se construye MN5b (`session_01QiKC39hZQfbcLYAEjyjAHU`, tope 4 M; única «de paso» en ui.js/index.html/style.css).
 ## Esperando algo del usuario
 Regla del 18/11 (`OBJETIVOS.md`): el cuadro enseña **solo las tres primeras**; las demás esperan en cola sin enseñarse. Solo lo que verá el jugador; lo técnico lo decide el director y lo apunta. Forma: `**Título**: pregunta (A) opción [recomendado]; (B) opción. Por qué: una frase.`
+- **RD8 árboles**: ¿árboles de la Politeia? (A) hechos con ez-tree: olivo, ciprés, pino y encina, rebajados a ~1 000 triángulos [recomendado]; (B) los de 0 A.D. Por qué: el ciprés y el olivo de ez-tree se ven mucho mejor.
+- **RD8 mar**: (A) tres ideas de ABYSSAL para nuestro mar: espuma en las crestas, fuerza del viento por grados, paso lento de calma a tormenta [recomendado]; (B) nada. Por qué: ABYSSAL entero va a 2–4 cuadros/s, pero sus ideas son baratas.
+- **RD8 cielo**: (A) cielo propio con la idea de FF1 [recomendado]; (B) three-geospatial. Por qué: el físico tarda 86 s en calcularse.
+- **RD8 rocas**: (A) dejar foliage-mass (no se pudo ejecutar) [recomendado]; (B) permitir ejecutarlo. Por qué: su licencia es no comercial.
 
 
 ## Propuestas por aprobar
