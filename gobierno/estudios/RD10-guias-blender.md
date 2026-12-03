@@ -54,3 +54,32 @@ un fallo (se aclara con `--ground 0`).
 ## Propuesta para `MINISTERIOS.md` (no tocado; decide el vigía)
 - En el taller común de Arte, una línea: «Revisión de modelos con `bx_audit` (skill `scenario-blender-expert`) antes de
   `arte.mjs`; guías de Blender por departamento en cada skill».
+
+## Prueba RD10b (03/12, con permiso del usuario «1A»)
+Corrió sin bloqueo. Blender 5.3 del taller (`blender-py`). Modelos copiados al scratchpad; `assets/` sin tocar.
+**Arreglo necesario**: con Blender como módulo, `bmesh` solo existe después de `import bpy`; el guion falla si se llama
+a pelo. Orden que funciona (va en la skill `arte`):
+`/opt/aqvila-taller/blender-py -c "import bpy,runpy,sys; sys.argv=sys.argv[1:]; runpy.run_path(sys.argv[0],run_name='__main__')" .claude/skills/scenario-blender-expert/scripts/bx_audit.py -- --deliverable --import <pieza>.glb`
+
+**Los cinco dan `DELIVERABLE FAIL`. Mirados uno a uno, ninguno tiene un fallo que se vea en el juego**:
+| Modelo (origen) | Lo que marca | ¿Real en AQVILA? |
+|---|---|---|
+| `templo` (Meshy) | 125 pares de caras dobles, 35 caras hacia dentro, 35 trozos sueltos (289 caras), 76 aristas «de 3 caras» | **Real pero invisible**: casi todo es una capa de restos **bajo el tejado** (captura `capturas-tarea/RD10b-templo-tejado.jpg`). Sobran ≈420 de 3 432 triángulos (≈12 %). No se ve desde fuera. |
+| `curia` (Meshy) | 24 pares dobles, 4 caras hacia dentro, 57 aristas de 3 caras | Falso en la práctica: puntos sueltos dentro del edificio. |
+| `mercado` (NVIDIA, kit de 10 piezas) | Cesta «del revés», cuenco y pan «parpadean», uvas con 7 bolitas dentro | Casi todo falso: el `.glb` trae **todas las piezas juntas en el origen** y el juego las coloca una a una; los choques entre piezas no existen en la partida. Lo de las uvas (bolitas tapadas) es real y no se ve. |
+| `consul`, `dama` (Meshy) | «Escala sin aplicar 0,9», 17–18 pares dobles, aristas de 3 caras | Falso: la escala 0,9 es la del modelo cuantizado (`KHR_mesh_quantization`) y el juego la aplica al cargar. Las caras dobles son puntos sueltos dentro del cuerpo. |
+
+Por qué tantos falsos: el juego pinta estos modelos **por las dos caras** (`DoubleSide` en `city3d.js` y `clases-ui.js`),
+así que «caras hacia dentro» no dejan agujeros; y las mallas de Meshy aligeradas con meshoptimizer siempre traen aristas
+raras y puntos dobles que no se ven. El audit está pensado para motores que borran la cara de atrás.
+
+**Exportación de prueba** (`scenario-blender-export`, preset `web`, reimportada y comparada; `round_trip` no va con el
+módulo y se hizo lo mismo a mano en un solo proceso): `consul` y `templo` vuelven **idénticos** (tamaño, triángulos,
+textura). Dos trampas: (1) el preset pide compresión meshopt, pero **el Blender del taller no la trae** y la salta sin
+avisar en `skipped_settings` (solo un «ERROR MeshOptimizer» en el registro); (2) el `consul` pasa de 241 a 382 KB porque
+pierde la cuantización. Para entregar al juego, nuestros `tools/aligerar_*.mjs` hacen archivos más pequeños.
+
+**Veredicto: ayuda, a medias.** Sirve como **lupa**: encuentra lo escondido (el tejado del templo, geometría tapada) y la
+ida y vuelta confirma que una exportación no rompe nada. **No sirve como aprobado automático**: si exigimos
+`DELIVERABLE PASS`, ningún modelo actual entraría, y por razones que en nuestro juego no se ven. Queda obligatorio
+**correrlo y leerlo** con la tabla de la skill `arte`, no aprobarlo.
