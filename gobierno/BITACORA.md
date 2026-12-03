@@ -673,6 +673,7 @@ Lo hecho, con su commit y su parte, está en `TABLERO.md`.
 - 01/12 · Usuario «Sí a todo lo recomendado» (portada): «Cuadro vivo», subtítulo «Vida en la Antigüedad», fondo = cuadro de tu partida. Se construye MN5b (`session_01QiKC39hZQfbcLYAEjyjAHU`, tope 4 M; única «de paso» en ui.js/index.html/style.css).
 ## Esperando algo del usuario
 Regla del 18/11 (`OBJETIVOS.md`): el cuadro enseña **solo las tres primeras**; las demás esperan en cola sin enseñarse. Solo lo que verá el jugador; lo técnico lo decide el director y lo apunta. Forma: `**Título**: pregunta (A) opción [recomendado]; (B) opción. Por qué: una frase.`
+- **RD11 historias** (https://claude.ai/artifact/NqehoMoG1bJnmigNh96x9i): (1) Politeia: (A) historias pequeñas y trama en la crónica ya, dentro del plan (+1 sesión, ≈1,5 M) [recomendado]; (B) cuando Politeia esté entera. (2) Roma: (A) tarjetas y arco del héroe después de la 1.0 (6 sesiones, ≈8 M) [recomendado]; (B) en la 1.0 sacando otra línea. (3) Personajes: (A) reales y de la calle mezclados, con etiqueta [recomendado]; (B) solo inventados.
 
 
 ## Propuestas por aprobar
