@@ -46,7 +46,7 @@ window.addEventListener('resize', redimensionar);
 const col = (h) => new THREE.Color(h);
 const U = {
   uZen: { value: col('#1f2760') }, uMid: { value: col('#b55a7c') }, uHSun: { value: col('#ffb04e') }, uHAway: { value: col('#a35878') },
-  uSunDir: { value: new THREE.Vector3(0.09, 0.026, -1).normalize() }, uSunCol: { value: col('#ffbf6e') },
+  uSunDir: { value: new THREE.Vector3(0.04, 0.012, -1).normalize() }, uSunCol: { value: col('#ffbf6e') },
   uT: { value: 0 }, uFogL: { value: 0.00165 },
 };
 const GLSL_CIELO = `
@@ -250,10 +250,10 @@ const aguaMat = new THREE.ShaderMaterial({
         col += uFuegoCol * s * L.w * 1.5;
       }
     }
-    col = mix(col, col * vec3(0.38, 0.52, 0.72), malo * 0.9);          // brazos malos: más oscuros y fríos, también de lejos
+    col = mix(col, col * vec3(0.22, 0.34, 0.55) * 0.7, malo * 0.97);          // brazos malos: más oscuros y fríos, también de lejos
     // bruma: el agua lejana se funde con el cielo (la misma función)
-    float fg = (1.0 - exp(-pow(dist * 0.0021, 2.0))) * (1.0 - 0.85 * malo);
-    col = mix(col, skyBase(normalize(vec3(-V.x, 0.9 / max(dist, 5.0), -V.z))), fg);
+    float fg = 1.0 - exp(-pow(dist * 0.0021, 2.0));
+    col = mix(col, mix(skyBase(normalize(vec3(-V.x, 0.9 / max(dist, 5.0), -V.z))), vec3(0.05, 0.08, 0.13), malo * 0.92), fg);
     float alfa = 1.0 - smoothstep(-1.7, 0.4, sd);          // orilla sin costura: la transparencia sigue la profundidad
     gl_FragColor = vec4(enc(tm(col)), alfa);
   }`,
@@ -336,8 +336,8 @@ function hoguera(x, z, tam) {
   M.en(x, y - 0.1, z);
   for (let i = 0; i < 6; i++) { const a = i / 6 * 6.283; M.caja(Math.cos(a) * 0.75, 0, Math.sin(a) * 0.75, 0.5, 0.35, 0.5, '#4d4640', 1); }
   M.caja(0, 0.1, 0, 1.2, 0.3, 0.2, '#3c2616', 1); M.caja(0, 0.15, 0, 0.2, 0.3, 1.2, '#3c2616', 1);
-  luz(1, x, y + 0.25, z, 0.9 * tam, 1.9 * tam, [1, 0.78, 0.35]);
-  luz(0, x, y + 1.3, z, 17 * tam, 12 * tam, FUEGO);
+  luz(1, x, y + 0.25, z, 1.5 * tam, 3.2 * tam, [1, 0.78, 0.35]);
+  luz(0, x, y + 1.6, z, 26 * tam, 18 * tam, FUEGO);
 }
 for (const f of R.fuegos) hoguera(f.x, f.z, 1);
 
@@ -351,20 +351,20 @@ function barcaza(b) {
   M.cil(0, 1.2, -3.6, 0.12, 6, 5, '#4a3622', 0.1); M.caja(0, 6.4, -3.6, 4.6, 0.12, 0.12, '#4a3622', 1);   // mástil y verga (vela cuadrada recogida)
   M.caja(0, 5.7, -3.6, 4.0, 0.7, 0.3, '#b9a67c', 1);
   luz(0, b.x, 2.2, b.z, 6, 5, [0.9, 0.5, 0.2]);
-  // la sirga: de la proa a los hombres, apuntando río arriba
-  const pr = [b.proa.x, 2.4, b.proa.z];
-  let prev = pr;
-  for (const h of b.hombres) { const pt = [h.x, 1.45, h.z]; M.viga(prev, pt, 0.08, '#8c7448'); prev = pt; }
+  // la sirga: del mástil a los hombres, clara y tensa, apuntando río arriba
+  const mx = b.x + Math.sin(b.rumbo) * 3.6, mz = b.z - Math.cos(b.rumbo) * 3.6;
+  let prev = [mx, 6.6, mz];
+  for (const h of b.hombres) { const pt = [h.x, altura(h.x, h.z) + 2.0, h.z]; M.viga(prev, pt, 0.11, '#ead8a0'); prev = pt; }
   for (const h of b.hombres) hombre(h);
 }
 function hombre(h) {
-  const y = altura(h.x, h.z);
-  const tunica = ['#9a6a3e', '#7a4a35', '#b9a077', '#8a5a40'][(rnd() * 4) | 0];
+  const y = altura(h.x, h.z), S = 2.2;
+  const tunica = ['#7a4a35', '#5d3a2c', '#6e4a30', '#4f3626'][(rnd() * 4) | 0];       // siluetas oscuras contra el agua brillante
   M.en(h.x, y, h.z, -h.rumbo);
-  M.caja(-0.13, 0, 0.18, 0.16, 0.8, 0.18, '#5a4332', 1, 0.28); M.caja(0.13, 0, -0.1, 0.16, 0.8, 0.18, '#5a4332', 1, -0.22);       // piernas
-  M.caja(0, 0.72, 0, 0.42, 0.7, 0.26, tunica, 1, 0.42);                                                                          // torso inclinado hacia delante
-  M.caja(0, 1.34, -0.28, 0.24, 0.26, 0.24, '#c19a73', 1);                                                                        // cabeza
-  M.caja(0.0, 1.2, -0.55, 0.1, 0.1, 0.55, '#c19a73', 1);                                                                         // brazo hacia la cuerda
+  M.caja(-0.13 * S, 0, 0.18 * S, 0.2 * S, 0.8 * S, 0.22 * S, '#2f241c', 1, 0.3); M.caja(0.13 * S, 0, -0.1 * S, 0.2 * S, 0.8 * S, 0.22 * S, '#2f241c', 1, -0.25);
+  M.caja(0, 0.72 * S, 0, 0.5 * S, 0.72 * S, 0.3 * S, tunica, 1, 0.5);
+  M.caja(0, 1.36 * S, -0.34 * S, 0.28 * S, 0.3 * S, 0.28 * S, '#6b4c36', 1);
+  M.caja(0, 1.2 * S, -0.7 * S, 0.12 * S, 0.12 * S, 0.7 * S, '#6b4c36', 1);
 }
 for (const b of R.barcazas) barcaza(b);
 
@@ -380,10 +380,10 @@ for (const b of R.barcazas) barcaza(b);
   for (let i = 0; i < 16; i++) {
     const hx = -TW / 2 + 9 + (i % 4) * 13 + rr(-1.5, 1.5), hz = -TD / 2 + 7.5 + ((i / 4) | 0) * 8.2 + rr(-1, 1), w = rr(6, 8), d = rr(4.5, 6), h = rr(3, 4.4);
     M.caja(hx, 0, hz, w, h, d, ['#b39c76', '#a98e68', '#bfa882'][i % 3], 1);
-    M.techo(hx, h, hz, w, d, 1.5, ['#a84e2c', '#b45a34', '#9c4628'][i % 3], 0.5);
+    M.techo(hx, h, hz, w, d, 1.5, ['#9a5c3c', '#a8693f', '#8e5538'][i % 3], 0.5);
     if (rnd() < 0.7) VEN.caja(hx + rr(-2, 2), 1.2, hz + d / 2 + 0.03, 0.8, 1.0, 0.05, '#ffb55a', 1);
   }
-  M.caja(-5, 0, 0, 3.2, 7.5, 3.2, '#9b8d6a', 1); M.techo(-5, 7.5, 0, 3.2, 3.2, 1.3, '#a84e2c', 0.5);
+  M.caja(-5, 0, 0, 3.2, 7.5, 3.2, '#9b8d6a', 1); M.techo(-5, 7.5, 0, 3.2, 3.2, 1.3, '#9a5c3c', 0.5);
   hoguera(cx - 34, cz + 6, 1.0); hoguera(cx - 34, cz - 6, 0.8);
   luz(0, cx, 6, cz, 70, 30, [0.9, 0.45, 0.16]);
   // embarcadero de madera y barcas de pesca
@@ -416,7 +416,7 @@ function temploPequeno(x, y, z, ry, W, D, hc) {
   M.caja(0, 1.2, -D * 0.2, W * 0.8, hc, D * 0.55, '#c9b088', 1);
   for (let i = 0; i < 4; i++) columna(-W * 0.35 + i * W * 0.23, 1.2, D * 0.32, hc, 0.38);
   M.caja(0, 1.2 + hc, 0, W + 0.8, 0.5, D + 0.8, '#a98a5c', 1);
-  M.en(x, y, z, ry + Math.PI / 2); M.techo(0, 1.7 + hc, 0, D + 1.2, W + 1.6, 2.2, '#a9502c', 0.8);
+  M.en(x, y, z, ry + Math.PI / 2); M.techo(0, 1.7 + hc, 0, D + 1.2, W + 2.4, 1.5, '#9a5a3a', 0.8);
 }
 (function roma() {
   // Pons Sublicius: puente de madera sin hierro sobre pilotes
@@ -454,7 +454,7 @@ function temploPequeno(x, y, z, ry, W, D, hc) {
       M.en(x, wy(x, z) - 0.8, z, -ang); M.caja(0, 0, 0, 3.0, 8.6, L / n + 0.5, '#9a8a66', 1);
     }
     for (const [tx, tz] of [[x0, z0], [x1, z1]]) {
-      const y = wy(tx, tz) - 0.8; M.en(tx, y, tz, 0); M.caja(0, 0, 0, 6.5, 12.5, 6.5, '#a39370', 1); M.techo(0, 12.5, 0, 6.5, 6.5, 2, '#a54c2b', 0.8);
+      const y = wy(tx, tz) - 0.8; M.en(tx, y, tz, 0); M.caja(0, 0, 0, 6.5, 12.5, 6.5, '#a39370', 1); M.techo(0, 12.5, 0, 6.5, 6.5, 2, '#9a5a3a', 0.8);
       if (rnd() < 0.8) { VEN.caja(tx, y + 8.5, tz + 3.3, 0.9, 1.2, 0.05, '#ffb050', 1); luz(0, tx, y + 9.5, tz + 4, 7, 5, [1, 0.55, 0.2]); }
     }
   }
@@ -466,14 +466,14 @@ function temploPequeno(x, y, z, ry, W, D, hc) {
   M.caja(0, -6, 0, 46, 6.2, 44, '#7d6c4c', 1);
   const K = 1.2, W = 33, D = 30;
   M.caja(0, 0, 0, W + 4, 1.2, D + 4, '#8a7a5a', 1); M.caja(0, 1.2, 0, W + 2, 1.2, D + 2, '#8f7f5e', 1);
-  const yb = 2.4, ch = 9.5;
+  const yb = 2.4, ch = 6.6;
   M.caja(0, yb, -D * 0.2, W * 0.85, ch, D * 0.5, '#d4be94', 1);
   for (let i = 0; i < 6; i++) for (const zz of [D * 0.34, D * 0.14]) columna(-W * 0.4 + i * W * 0.16, yb, zz, ch, 0.8);
   for (const xx of [-W * 0.4, W * 0.4]) columna(xx, yb, -D * 0.08, ch, 0.8);
   M.caja(0, yb + ch, 0, W + 1.4, 1.2, D + 1.4, '#b08a58', 1);
-  M.en(cx, cy, cz, 0.12 + Math.PI / 2); M.techo(0, yb + ch + 1.2, 0, D + 3, W + 2, 6.2, '#a9502c', 2.6); M.en(cx, cy, cz, 0.12);
-  for (let i = -8; i <= 8; i++) M.caja(i * 2, yb + ch + 0.4, D / 2 + 1.7, 0.7, 0.7, 0.3, '#c2623a', 1);                // antefijas de terracota
-  M.caja(0, yb + ch + 7.4, 0, 3.2, 1.3, 1.6, '#b0683e', 1); for (const dx of [-1.4, -0.5, 0.5, 1.4]) M.caja(dx, yb + ch + 8.6, 0.5, 0.5, 1.6, 0.8, '#b0683e', 1);   // cuadriga
+  M.en(cx, cy, cz, 0.12 + Math.PI / 2); M.techo(0, yb + ch + 1.2, 0, D + 3, W + 4, 3.4, '#9a5a3a', 3.4); M.en(cx, cy, cz, 0.12);
+  for (let i = -8; i <= 8; i++) M.caja(i * 2, yb + ch + 0.4, D / 2 + 1.7, 0.7, 0.7, 0.3, '#a8693f', 1);                // antefijas de terracota
+  M.caja(0, yb + ch + 4.6, 0, 3.2, 1.3, 1.6, '#a8693f', 1); for (const dx of [-1.4, -0.5, 0.5, 1.4]) M.caja(dx, yb + ch + 5.8, 0.5, 0.5, 1.6, 0.8, '#a8693f', 1);   // cuadriga
   luz(0, cx, cy + 12, cz + 6, 60, 24, [1, 0.62, 0.28]);
   // casas con tejados de terracota en las colinas
   const zonas = [[SITIOS.aventino.x, SITIOS.aventino.z, 75, 110, 70], [SITIOS.palatino.x, SITIOS.palatino.z, 70, 70, 50], [SITIOS.capitolio.x, SITIOS.capitolio.z, 90, 66, 60], [SITIOS.janiculo.x, SITIOS.janiculo.z, 100, 90, 85], [-60, -1440, 80, 60, 30], [-30, -1480, 70, 70, 20]];
@@ -482,7 +482,7 @@ function temploPequeno(x, y, z, ry, W, D, hc) {
     if (R.consulta(x, z).sd < 6 || (Math.hypot(x - cx, z - cz) < 34) || (x > 10 && x < 100 && z > -1420 && z < -1350) || (z > -1425 && z < -1405 && Math.abs(x) < 40)) continue;
     const w = rr(4.5, 7), d = rr(4, 6), h = rr(3, 5.2), y = altura(x, z) - 0.5, ang = rr(-0.5, 0.5);
     M.en(x, y, z, ang); M.caja(0, 0, 0, w, h, d, ['#b59a74', '#a98d68', '#bfa77f', '#a38660'][(rnd() * 4) | 0], 1);
-    M.techo(0, h, 0, w, d, rr(1.2, 2.0), ['#a84e2c', '#b45a34', '#9c4628'][(rnd() * 3) | 0], 0.4);
+    M.techo(0, h, 0, w, d, rr(1.2, 2.0), ['#9a5c3c', '#a8693f', '#8e5538'][(rnd() * 3) | 0], 0.4);
     if (rnd() < 0.75) { VEN.en(x, y, z, ang); VEN.caja(rr(-1, 1), h * 0.35, d / 2 + 0.04, 0.7, 0.9, 0.05, rnd() < 0.5 ? '#ffb552' : '#ffa23e', 1); }
     if (rnd() < 0.16) luz(0, x, y + h + 1.5, z, 5.5, 4.5, [1, 0.58, 0.22]);
   }
@@ -710,7 +710,7 @@ if (T_PARAM === null || T_PARAM === 0) {
 } else {
   cuando(0.8, () => { texto('lugar', lugarInicial === 'Valle del Tíber' ? '' : lugarInicial, lugarInicial !== 'Valle del Tíber'); }); cuando(5, () => texto('lugar', null, false)); ultimoLugar = lugarInicial;
 }
-cuando(2, () => { if (T_PARAM === null || T_PARAM === 0) { ayudaOn = true; texto('ayuda', tactil ? 'Arrastra el dedo a un lado para girar' : 'Gira con A y D, o con las flechas', true); } });
+cuando(2, () => { if (T_PARAM === null || T_PARAM === 0) { ayudaOn = true; texto('ayuda', tactil ? 'Arrastra el dedo para girar' : 'Gira con A y D, o con las flechas', true); } });
 function ciclo(ahoraMs) {
   if (!primeroMs) primeroMs = ahoraMs;
   return (ahoraMs - primeroMs) / 1000;
@@ -747,7 +747,7 @@ function cuadro(ahoraMs) {
   const entrada = Math.abs(dedo) > Math.abs(teclas) ? dedo : teclas, giro = AUTO ? R.pilotoAuto(barca) : entrada;
   if (!pausa) barca.paso(dt, giro);
   if (Math.abs(giro) > 0.3 && !AUTO) giroTotal += dt;
-  if (ayudaOn && (giroTotal > 2.2 || seg > 16)) { ayudaOn = false; ayudaGastada = true; texto('ayuda', null, false); }
+  if (ayudaOn && (Math.abs(giro) > 0.25 || seg > 8)) { ayudaOn = false; ayudaGastada = true; texto('ayuda', null, false); }
   if (ayudaGastada && barca.bloqueado > 2.4 && !pausa) texto('ayuda', 'Las cañas cierran el paso: gira para volver al cauce', true);
   else if (ayudaGastada && barca.bloqueado < 0.3 && $('ayuda').classList.contains('on')) texto('ayuda', null, false);
   // lugar
@@ -759,7 +759,7 @@ function cuadro(ahoraMs) {
   }
   const W = window.TIBER; W.progreso = prog; W.llegado = barca.llegado; W.desvios = barca.desvios; W.segundos = barca.t; W.lugar = lugar; W.listo = true;
   // cámara baja tras la proa; se inclina un poco hacia Roma para que la meta quede a la vista
-  const ahead = R.puntoEn(barca.s + 90), aMeta = Math.atan2(ahead.x - barca.x, -(ahead.z - barca.z)), lean = clamp(R.envolver(aMeta - barca.rumbo) * 0.6, -0.35, 0.35);
+  const ahead = R.puntoEn(barca.s + 90), aMeta = Math.atan2(ahead.x - barca.x, -(ahead.z - barca.z)), lean = clamp(R.envolver(aMeta - barca.rumbo) * 0.4, -0.1, 0.1);
   psi += R.envolver(barca.rumbo + lean - psi) * Math.min(1, dt * 3.2);
   const bob = 0.05 * Math.sin(t * 1.7) + 0.03 * Math.sin(t * 2.9 + 1);
   barcaGrupo.position.set(barca.x, bob - 0.05, barca.z); barcaGrupo.rotation.set(0.01 * Math.sin(t * 1.3), -barca.rumbo, -barca.gv * 0.12, 'YXZ');

@@ -114,7 +114,7 @@
   // ---------- hogueras de los sirgadores, barcazas y hombres (todo en la orilla buena) ----------
   const ladoEn = (s) => (s - R.sIni < 330 ? 1 : s - R.sIni < 1020 ? -1 : 1);   // orilla por la que se tira de la sirga
   R.fuegos = [];
-  for (let s = R.sIni + 70; s < R.sMeta - 30; s += 42) {
+  for (let s = R.sIni + 70; s < R.sMeta - 30; s += 32) {
     const p = R.puntoEn(s), lado = ladoEn(s);
     for (let desp = 1.5; desp < 9; desp += 0.8) {
       const x = p.x + p.nx * lado * (p.hw + desp), z = p.z + p.nz * lado * (p.hw + desp);
@@ -122,13 +122,13 @@
     }
   }
   R.barcazas = [];
-  for (const sb of [215, 505, 770, 1105, 1290].map(v => v + R.sIni)) {
+  for (const sb of [215, 545, 770, 1105, 1330].map(v => v + R.sIni)) {
     const lado = ladoEn(sb), p = R.puntoEn(sb), q = R.puntoEn(sb + 7);
     const hombres = [];
-    for (let k = 0; k < 6; k++) {
-      const h = R.puntoEn(sb + 20 + k * 3.4);
+    for (let k = 0; k < 4; k++) {
+      const h = R.puntoEn(sb + 16 + k * 3.2);
       let x = 0, z = 0;
-      for (let desp = 2.4; desp < 12; desp += 0.8) {
+      for (let desp = 1.6; desp < 12; desp += 0.8) {
         x = h.x + h.nx * lado * (h.hw + desp); z = h.z + h.nz * lado * (h.hw + desp);
         if (R.consulta(x, z).sd > 0.8) break;
       }
@@ -139,6 +139,9 @@
       rumbo: p.rumbo, proa: { x: q.x + q.nx * lado * (q.hw - 5.5), z: q.z + q.nz * lado * (q.hw - 5.5) }, hombres,
     });
   }
+
+  // la hoguera no tapa a los hombres: se quita la que cae pegada a un grupo de sirga
+  R.fuegos = R.fuegos.filter(f => !R.barcazas.some(b => Math.hypot(f.x - b.hombres[1].x, f.z - b.hombres[1].z) < 20));
 
   // ---------- campo de distancias (para el agua y el terreno) ----------
   /* Dos canales de 8 bits: R = distancia con signo a la orilla (-6..26 m), G = cuánto es «brazo malo» (0..1). */

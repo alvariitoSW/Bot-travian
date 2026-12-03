@@ -2,20 +2,20 @@
  "1": {
   "ancho": 390,
   "alto": 844,
-  "claro_x": 0.69,
-  "claro_y": 0.49,
-  "claro_valor": 224,
-  "cielo_tercio_superior": 103,
-  "agua_lejana": 178.4,
-  "agua_cercana": 117,
-  "lejana_sobre_cielo": 1.73,
+  "claro_x": 0.68,
+  "claro_y": 0.41,
+  "claro_valor": 219,
+  "cielo_tercio_superior": 102.7,
+  "agua_lejana": 132.7,
+  "agua_cercana": 90.1,
+  "lejana_sobre_cielo": 1.29,
   "paleta": [
-   "#a3645e (22%)",
-   "#532f3b (22%)",
-   "#c28542 (18%)",
-   "#eba055 (18%)",
-   "#d89050 (12%)",
-   "#f6c06c (9%)"
+   "#8d6a39 (24%)",
+   "#87594d (19%)",
+   "#522e3a (18%)",
+   "#aa7151 (14%)",
+   "#c18453 (13%)",
+   "#edb46b (12%)"
   ],
   "nota": "salida de Ostia",
   "consulta": "t=0",
@@ -31,20 +31,20 @@
  "2": {
   "ancho": 390,
   "alto": 844,
-  "claro_x": 0.25,
-  "claro_y": 0.31,
-  "claro_valor": 205,
-  "cielo_tercio_superior": 137.1,
-  "agua_lejana": 82.7,
-  "agua_cercana": 109.4,
-  "lejana_sobre_cielo": 0.6,
+  "claro_x": 0.37,
+  "claro_y": 0.23,
+  "claro_valor": 202,
+  "cielo_tercio_superior": 136.9,
+  "agua_lejana": 81.4,
+  "agua_cercana": 110.3,
+  "lejana_sobre_cielo": 0.59,
   "paleta": [
-   "#9d7439 (23%)",
-   "#7e632e (22%)",
-   "#936841 (18%)",
-   "#e4b067 (13%)",
+   "#9e7439 (25%)",
+   "#7f632e (21%)",
+   "#946841 (17%)",
+   "#e2ad64 (14%)",
    "#b58145 (12%)",
-   "#603b32 (11%)"
+   "#613c33 (11%)"
   ],
   "nota": "agua cerca",
   "consulta": "t=0.15&mirar=abajo",
@@ -60,20 +60,20 @@
  "3": {
   "ancho": 390,
   "alto": 844,
-  "claro_x": 0.81,
+  "claro_x": 0.73,
   "claro_y": 0.38,
-  "claro_valor": 216,
-  "cielo_tercio_superior": 101.1,
-  "agua_lejana": 178.5,
-  "agua_cercana": 118.4,
-  "lejana_sobre_cielo": 1.77,
+  "claro_valor": 218,
+  "cielo_tercio_superior": 101.7,
+  "agua_lejana": 142.2,
+  "agua_cercana": 81.1,
+  "lejana_sobre_cielo": 1.4,
   "paleta": [
-   "#cd8b4a (23%)",
-   "#e79f54 (19%)",
-   "#91565e (18%)",
-   "#512d3a (18%)",
-   "#b36d61 (12%)",
-   "#f2ba67 (10%)"
+   "#816635 (26%)",
+   "#4e2c37 (18%)",
+   "#7f554a (17%)",
+   "#a26b51 (15%)",
+   "#bc8058 (13%)",
+   "#eab068 (12%)"
   ],
   "nota": "tramo abierto con horizonte",
   "consulta": "t=0.30",
@@ -89,25 +89,25 @@
  "4": {
   "ancho": 390,
   "alto": 844,
-  "claro_x": 0.59,
-  "claro_y": 0.35,
-  "claro_valor": 208,
-  "cielo_tercio_superior": 102.3,
-  "agua_lejana": 109.9,
-  "agua_cercana": 76.4,
-  "lejana_sobre_cielo": 1.07,
+  "claro_x": 0.67,
+  "claro_y": 0.36,
+  "claro_valor": 210,
+  "cielo_tercio_superior": 101.3,
+  "agua_lejana": 134,
+  "agua_cercana": 77.5,
+  "lejana_sobre_cielo": 1.32,
   "paleta": [
-   "#63502b (25%)",
-   "#894e60 (24%)",
-   "#4c2b31 (16%)",
-   "#7f5e3f (16%)",
-   "#d69c6d (11%)",
-   "#8f6947 (8%)"
+   "#72602c (28%)",
+   "#7a4f4a (17%)",
+   "#986255 (16%)",
+   "#47282e (16%)",
+   "#9f704c (12%)",
+   "#dba06a (11%)"
   ],
   "nota": "bifurcación de la Isla Tiberina, hogueras guiando",
-  "consulta": "t=0.885",
+  "consulta": "t=0.86",
   "tiber": {
-   "progreso": 0.885,
+   "progreso": 0.86,
    "llegado": false,
    "desvios": 0,
    "segundos": 0,
@@ -118,19 +118,19 @@
  "5": {
   "ancho": 390,
   "alto": 844,
-  "claro_x": 0.68,
-  "claro_y": 0.33,
-  "claro_valor": 214,
-  "cielo_tercio_superior": 106.9,
-  "agua_lejana": 139.3,
-  "agua_cercana": 71.5,
-  "lejana_sobre_cielo": 1.3,
+  "claro_x": 0.71,
+  "claro_y": 0.34,
+  "claro_valor": 208,
+  "cielo_tercio_superior": 106.1,
+  "agua_lejana": 141.1,
+  "agua_cercana": 71.1,
+  "lejana_sobre_cielo": 1.33,
   "paleta": [
-   "#5c4c2b (22%)",
+   "#5c4c2a (22%)",
    "#82485f (19%)",
-   "#412322 (17%)",
+   "#402322 (17%)",
    "#775d3a (15%)",
-   "#e4a173 (14%)",
+   "#e3a071 (14%)",
    "#a06e56 (13%)"
   ],
   "nota": "llegada a Roma: isla, puente, Capitolio",
@@ -147,20 +147,20 @@
  "6": {
   "ancho": 844,
   "alto": 390,
-  "claro_x": 0.8,
-  "claro_y": 0.26,
+  "claro_x": 0.81,
+  "claro_y": 0.27,
   "claro_valor": 157,
-  "cielo_tercio_superior": 116,
-  "agua_lejana": 117.8,
-  "agua_cercana": 92.8,
-  "lejana_sobre_cielo": 1.02,
+  "cielo_tercio_superior": 115.1,
+  "agua_lejana": 119.2,
+  "agua_cercana": 92.3,
+  "lejana_sobre_cielo": 1.04,
   "paleta": [
-   "#7f6437 (23%)",
-   "#9f6956 (18%)",
-   "#482a29 (18%)",
-   "#7f534b (16%)",
-   "#b67a59 (14%)",
-   "#db9f63 (11%)"
+   "#7c6238 (24%)",
+   "#9f6856 (19%)",
+   "#452827 (17%)",
+   "#7e524b (16%)",
+   "#b47a57 (13%)",
+   "#dda062 (11%)"
   ],
   "nota": "horizontal a media ruta",
   "consulta": "t=0.5",
@@ -175,17 +175,17 @@
  },
  "fps": {
   "fluidez": {
-   "media": 17.942794260084167,
-   "peor": 15.000937558597382
+   "media": 18.683597964276004,
+   "peor": 14
   },
   "info": {
    "llamadas": 33,
-   "triangulos": 56072
+   "triangulos": 55736
   },
-  "progreso": 0.09057789870413523,
-  "textoInfo": "llamadas 33 · triángulos 56072 · 18 img/s · pr 1.00"
+  "progreso": 0.09081969837586056,
+  "textoInfo": "llamadas 33 · triángulos 55736 · 19 img/s · pr 1.00"
  },
  "resumen": {
-  "silueta: lo más claro está en la franja del horizonte (28–64 % de la altura)": "5 de 6"
+  "silueta: lo más claro está en la franja del horizonte (28–64 % de la altura)": "4 de 6"
  }
 }

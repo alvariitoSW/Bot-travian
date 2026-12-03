@@ -22,7 +22,7 @@ const tomas = [
   { n: 1, w: 390, h: 844, q: 't=0', nota: 'salida de Ostia', espera: 5000 },
   { n: 2, w: 390, h: 844, q: 't=0.15&mirar=abajo', nota: 'agua cerca', espera: 2500 },
   { n: 3, w: 390, h: 844, q: 't=0.30', nota: 'tramo abierto con horizonte', espera: 2500 },
-  { n: 4, w: 390, h: 844, q: 't=0.885', nota: 'bifurcación de la Isla Tiberina, hogueras guiando', espera: 2500 },
+  { n: 4, w: 390, h: 844, q: 't=0.86', nota: 'bifurcación de la Isla Tiberina, hogueras guiando', espera: 2500 },
   { n: 5, w: 390, h: 844, q: 't=0.97', nota: 'llegada a Roma: isla, puente, Capitolio', espera: 2800 },
   { n: 6, w: 844, h: 390, q: 't=0.5', nota: 'horizontal a media ruta', espera: 2500 },
 ];
