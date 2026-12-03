@@ -59,6 +59,15 @@ la ciudad (`js/politeia.js`, `js/politeia-datos.js`) son de la Mesa de la Polis:
 | Lo que el mar cambia en la ciudad (grano, plata, colonos) | Mesa de la Polis (`mesa-polis`) |
 | Fechas, fuentes y dictamen | Historia (`historia`) |
 
+## Herramientas de Blender: cuándo usar cuál
+Guías con guiones probados de Scenario Inc. (MIT, RD10), solo para el taller: se lanzan con `/opt/aqvila-taller/blender-py <guion>.py -- args` y empiezan por `scenario-blender-expert` (el protocolo: construir de lo grande a lo pequeño y medir en cada paso). Las de arjun988 (`asset-optimization`, `export-pipeline`…) son solo texto: ideas, no medidas.
+- **Barcos** (casco, espolón, remos, mástil): `scenario-blender-hard-surface`; los remos en fila, `curve_array_tree` de
+  `scenario-blender-geometry-nodes`.
+- **Vela, timón y remos que se mueven**: rig mecánico con `scenario-blender-rigging` (`hinge`) y ciclo con
+  `scenario-blender-animation`.
+- **Antes de meterlo**: `bx_audit.deliverable()` (`scenario-blender-expert`) y exportar con `scenario-blender-export`.
+  Las piezas del barco van juntas: el audit avisa si alguna queda flotando.
+
 ## Reglas del departamento
 - Dirige Opus; construyen Sonnet o Haiku. Gasto declarado antes; tope, el doble. Si se va a pasar, parar y avisar.
 - **La información está en el mundo**: ánforas que se vacían, remeros callados y nubes que llegan. Solo una línea arriba.

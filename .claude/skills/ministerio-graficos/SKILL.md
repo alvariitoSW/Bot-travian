@@ -72,6 +72,14 @@ Capturas en `gobierno/capturas-tarea/GR<n>-*.jpg`. **Míralas**: muchos fallos s
 - Común (`sw.js`, `registro.js` con la ficha de una textura): pase en el parte.
 - Decisión del usuario: no pares; lo recomendado y la pregunta en el parte (`MINISTERIOS.md` R2). Idea: línea «Idea:».
 
+## Herramientas de Blender: cuándo usar cuál
+Guías con guiones probados de Scenario Inc. (MIT, RD10), solo para el taller: se lanzan con `/opt/aqvila-taller/blender-py <guion>.py -- args` y empiezan por `scenario-blender-expert` (el protocolo: construir de lo grande a lo pequeño y medir en cada paso). Las de arjun988 (`asset-optimization`, `export-pipeline`…) son solo texto: ideas, no medidas.
+- La escena de batalla la pinta three.js, no Blender. Blender sirve para **láminas de objetivo** y pruebas de luz:
+  `scenario-blender-lighting-rendering` (`outdoor_sun_sky`, `color_audit`, juicio de valores y AgX) y `bx_review` de
+  `scenario-blender-expert` (hoja con vistas para comparar contra la ficha de objetivo).
+- Materiales del campo, polvo o paños que lean bien de lejos: `scenario-blender-texturing-shading`, y hornear con
+  `scenario-blender-uv-baking` para que el móvil no calcule nada.
+
 ## Cierre
 Parte en `gobierno/partes/<fecha>-<ID>.md` con **qué cosas de la ficha mueve**, nota del examen, llamadas y triángulos
 medidos, **Pases**, **Ideas** y **Decide el usuario**. Juez de área APTO, capturas vistas, commit y push. Avisa al vigía.

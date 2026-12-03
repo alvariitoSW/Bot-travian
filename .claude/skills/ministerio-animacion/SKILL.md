@@ -77,6 +77,13 @@ Capturas en `gobierno/capturas-tarea/AN<n>-*.jpg`. **Míralas**: el movimiento s
 - Común (`sw.js` con archivos nuevos, `registro.js` con la ficha de un clip): pase en el parte.
 - Decisión del usuario: no pares; lo recomendado y la pregunta en el parte (`MINISTERIOS.md` R2). Idea: línea «Idea:».
 
+## Herramientas de Blender: cuándo usar cuál
+Guías con guiones probados de Scenario Inc. (MIT, RD10), solo para el taller: se lanzan con `/opt/aqvila-taller/blender-py <guion>.py -- args` y empiezan por `scenario-blender-expert` (el protocolo: construir de lo grande a lo pequeño y medir en cada paso). Las de arjun988 (`asset-optimization`, `export-pipeline`…) son solo texto: ideas, no medidas.
+- **Movimientos** (andar, correr, golpe, caída, lanzar el pilum): `scenario-blender-animation`. `bx_anim.foot_slip` y
+  `foot_contacts` (pies que patinan), `rotation_flips` (giros que saltan), `balance_report`, `ballistic_fit` (arco del pilum).
+- **Huesos y pesos** antes de animar: `scenario-blender-rigging` (`weight_report`, `apply_pose_as_rest`, `clean_weights`).
+- **Sacar el clip**: `scenario-blender-export` (glb con sus acciones) y `bx_audit` de `scenario-blender-expert` sobre la malla.
+
 ## Cierre
 Parte en `gobierno/partes/<fecha>-<ID>.md` con **qué cosas de la ficha mueve**, nota del examen, **Pases**, **Ideas** y
 **Decide el usuario**. Juez de área APTO, capturas vistas, commit y push a tu rama. Tablero y bitácora: avisa al vigía.
