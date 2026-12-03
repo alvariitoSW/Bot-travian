@@ -8,6 +8,7 @@ todo el trabajo que se está haciendo»). El texto entero de antes sigue en git:
 Lo hecho, con su commit y su parte, está en `TABLERO.md`.
 
 ## Decisiones del usuario (literal o casi)
+- 03/12 — **RD11**: «La balanza de Solón» v2 (con láminas PL6) → usuario **2/10**. RD11 cerrada (≈1,6 M de tope 2). Lección: las maquetas de texto y láminas no le llegan; pregunta de dirección abierta (¿qué faltaba?).
 - 03/12 — **RD11**: al usuario la primera maqueta de tarjetas le pareció «meh» (en el chat de RD11); RD11 hizo una pieza jugable de ~10 min, «La balanza de Solón» (https://claude.ai/artifact/NPGUscLiymAE5sn52LYuJ2, `rd11-historias` 734d52b, ≈1,0 M en total). Las tres preguntas siguen abiertas.
 - 03/12 — Usuario «3A, 4A, 5A»: (PN0) sales tú con el timón y al volver el barco atraca solo en la bocana; (RD10b) `bx_audit` obligatorio antes de meter cualquier modelo, leído con la tabla falso/mirar/arreglar, sin exigir PASS (ya en la skill `arte`); restos ocultos bajo el tejado del templo (≈12 % de triángulos) se quitan después de la 1.0.
 - 03/12 — **PN0 puerto**, usuario «1A 2a»: el Pireo en la misma bahía bajo la ciudad (licencia de juego; el real está a 7 km); se embarca con el botón «Embarcar» junto al barco. Pasa al Carril PN (PN3–5, PN10–12, PN14, PN6).
