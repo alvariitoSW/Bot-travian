@@ -8,6 +8,7 @@ todo el trabajo que se está haciendo»). El texto entero de antes sigue en git:
 Lo hecho, con su commit y su parte, está en `TABLERO.md`.
 
 ## Decisiones del usuario (literal o casi)
+- 03/12 — Usuario «3A, 4A, 5A»: (PN0) sales tú con el timón y al volver el barco atraca solo en la bocana; (RD10b) `bx_audit` obligatorio antes de meter cualquier modelo, leído con la tabla falso/mirar/arreglar, sin exigir PASS (ya en la skill `arte`); restos ocultos bajo el tejado del templo (≈12 % de triángulos) se quitan después de la 1.0.
 - 03/12 — **PN0 puerto**, usuario «1A 2a»: el Pireo en la misma bahía bajo la ciudad (licencia de juego; el real está a 7 km); se embarca con el botón «Embarcar» junto al barco. Pasa al Carril PN (PN3–5, PN10–12, PN14, PN6).
 - 03/12 — **RD11 historias**, usuario: «quiero que abras una sesión que estudie las 7 historias base que se suelen contar en el cine como el camino del héroe y eso, para estudiar como meter una historia dramática o el camino del héroe o meter historias dentro del juego para jugar y darle amplitud y relleno a la historia del juego en cada partida». Abierta **RD11** (`session_01QiKC3AMxDnNdwsLvCtKNpG`, rama `rd11-historias`, ≈1 M, tope 2): siete tramas (Booker), camino del héroe, arco dramático; cómo lo hacen otros juegos (solo ideas); propuesta para la campaña de Roma y Politeia con ejemplos de tarjetas de suceso en página para el móvil.
 - 03/12 — **RD10** hecha (10 guías de Blender de Scenario, MIT, unidas a Arte, Arte de Mapas, Animación, Gráficos y Mar; sin probar: el control de permisos bloqueó Blender). Usuario «1A 2A»: (1A) se permite a la sesión de arte ejecutar el Blender del taller para probarlas → abierta **RD10b** (`session_01QiKC38ijKLZhewLskQ7mR7`, rama `rd10b-prueba-blender`, ≈0,6 M, tope 1,2); (2A) si ayuda, `bx_audit` obligatorio antes de meter cualquier modelo. El vigía no pudo escribir la regla de permiso en `.claude/settings.json` (bloqueado); si RD10b se bloquea, el usuario lo confirma en su chat.
@@ -672,15 +673,13 @@ Lo hecho, con su commit y su parte, está en `TABLERO.md`.
 - 01/12 · Usuario «Sí a todo lo recomendado» (portada): «Cuadro vivo», subtítulo «Vida en la Antigüedad», fondo = cuadro de tu partida. Se construye MN5b (`session_01QiKC39hZQfbcLYAEjyjAHU`, tope 4 M; única «de paso» en ui.js/index.html/style.css).
 ## Esperando algo del usuario
 Regla del 18/11 (`OBJETIVOS.md`): el cuadro enseña **solo las tres primeras**; las demás esperan en cola sin enseñarse. Solo lo que verá el jugador; lo técnico lo decide el director y lo apunta. Forma: `**Título**: pregunta (A) opción [recomendado]; (B) opción. Por qué: una frase.`
-- **PN0 salir y volver**: (A) timón tuyo y atraque solo en la bocana [recomendado]; (B) fundido corto. Página https://claude.ai/artifact/AU6zsUiQZpaRBapQZZiYKx.
-- **RD10b revisión**: (A) `bx_audit` obligatorio y leído con la tabla falso/mirar/arreglar, sin exigir PASS [recomendado]; (B) opcional. Por qué: en 5 modelos no halló fallos visibles, pero sí 12 % de triángulos ocultos bajo el tejado del templo.
-- **RD10b templo**: restos ocultos bajo el tejado (A) quitarlos después de la 1.0 [recomendado]; (B) ahora. Por qué: no se ven en el juego; solo pesan.
 
 
 ## Propuestas por aprobar
 - Fuera el 24/11, ya decididas: P185 (aprobada, «1A»: es TH1); P183 (después de la 1.0, «2A»: en pausa en el tablero); P158 (su primera pieza es GM22, «3B»; el resto, después de la 1.0, en el orden de `estudios/GM42-guerra-como-rome2.md`); P166, P168 a P172, P176 y P178 a P182 (cerradas, «1A»).
 
 ## Después de la 1.0 (nevera: ideas nuevas sin estudio ni maqueta; no se abren hasta la 1.0)
+- Templo: quitar los restos ocultos bajo el tejado (≈12 % de triángulos; RD10b, usuario 03/12 «5A»). Área arte.
 - (02/12, usuario «2a») En esa sesión del taller de arte se pueden ejecutar en Blender mcp-for-blender y EL4CTEO (plan en `estudios/RD5b-repos-blender-a-fondo.md`).
 - (01/12, usuario «1A») **3dviz-pro-max** (kits MIT de three.js: árboles, rocas, puente, mercado, luz) e **Infinigen** (relieve y rocas procedurales, BSD) como herramientas de arte. Estudio `estudios/RD5-repos-blender-tuit.md` y RD5b. PL7h: arreglos del re-examen de Politeia (causas que se contradicen, finales sin aviso, textos) y enlazar «Vive la historia» a la época de Solón.
 - (01/12, usuario) **Guerra civil (stasis) como castigo del juicio en Politeia**: si pierdes, una facción se independiza y alza un ejército a las puertas; se gestiona en política, economía y batalla. Área: Política + Batallas.
