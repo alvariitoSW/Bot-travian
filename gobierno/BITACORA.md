@@ -670,6 +670,8 @@ Lo hecho, con su commit y su parte, está en `TABLERO.md`.
 - 01/12 · Usuario «Sí a todo lo recomendado» (portada): «Cuadro vivo», subtítulo «Vida en la Antigüedad», fondo = cuadro de tu partida. Se construye MN5b (`session_01QiKC39hZQfbcLYAEjyjAHU`, tope 4 M; única «de paso» en ui.js/index.html/style.css).
 ## Esperando algo del usuario
 Regla del 18/11 (`OBJETIVOS.md`): el cuadro enseña **solo las tres primeras**; las demás esperan en cola sin enseñarse. Solo lo que verá el jugador; lo técnico lo decide el director y lo apunta. Forma: `**Título**: pregunta (A) opción [recomendado]; (B) opción. Por qué: una frase.`
+- **RD10b revisión**: (A) `bx_audit` obligatorio y leído con la tabla falso/mirar/arreglar, sin exigir PASS [recomendado]; (B) opcional. Por qué: en 5 modelos no halló fallos visibles, pero sí 12 % de triángulos ocultos bajo el tejado del templo.
+- **RD10b templo**: restos ocultos bajo el tejado (A) quitarlos después de la 1.0 [recomendado]; (B) ahora. Por qué: no se ven en el juego; solo pesan.
 
 
 ## Propuestas por aprobar
