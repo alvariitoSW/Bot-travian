@@ -33,6 +33,18 @@ barco, no cómo se mueve. Vino de Combate (que lo tuvo desde el 24/11). Ficha: `
 - **Juez**: `node gobierno/juez-area.mjs arte` (`arte.mjs`, `fichas.mjs`): licencia limpia, peso medido, variedad (PLAN-2.0).
   Cada pieza nueva se enseña junto a un soldado de hoy, a 390 px, y pasa el examen de otra sesión antes de enseñarla al usuario.
 
+## Herramientas de Blender: cuándo usar cuál
+Guías con guiones probados de Scenario Inc. (MIT, RD10), solo para el taller: se lanzan con `/opt/aqvila-taller/blender-py <guion>.py -- args` y empiezan por `scenario-blender-expert` (el protocolo: construir de lo grande a lo pequeño y medir en cada paso). Las de arjun988 (`asset-optimization`, `export-pipeline`…) son solo texto: ideas, no medidas.
+| Para… | Skill | Lo que mide o hace |
+|---|---|---|
+| Revisar un modelo antes de meterlo en el juego | `scenario-blender-expert` | `bx_audit.deliverable()`: piezas flotando, caras superpuestas (parpadeo), normales al revés, escala sin aplicar, sin UV |
+| Sacar el `.glb` para three.js | `scenario-blender-export` | preset `gltf` (o `web`: WebP + meshopt, solo si `js/` lo lee); `glb_summary` cuenta triángulos e imágenes |
+| Aligerar una pieza a su tope de `arte.json` | `scenario-blender-retopology` | `quadriflow`, auditoría de la malla; antes de hornear |
+| Atlas y horneado (normal, AO) | `scenario-blender-uv-baking` | `uv_qa`, `texel_density`, `bake_high_to_low` |
+| Material que lea bien a 390 px | `scenario-blender-texturing-shading` | PBR, desgaste, suciedad; luego se hornea |
+| Escudos, armas, cascos, barcos | `scenario-blender-hard-surface` | biseles, booleanos, `game_version` y `tri_count` |
+| Pesos y huesos de un soldado | `scenario-blender-rigging` | `weight_report` (espejo izquierda/derecha), `apply_pose_as_rest` |
+
 ## Reglas
 1. **Licencia antes que píxeles.** Solo entra arte con licencia libre comprobada en su fuente. Hoy todo es de 0 A.D. (Wildfire Games, CC BY-SA 3.0). Otra fuente: decide el usuario. **Decidido el 16/11/2026**: se admite arte externo solo si una tarea lo pide, de Kenney y Quaternius (CC0, primero) y de OpenGameArt con licencia CC0, CC-BY, CC-BY-SA 3.0 u OGA-BY. Se descartan GPL, CC-BY-SA 4.0 y toda obra de licencia poco clara. Cada obra: ficha en `js/registro.js`, licencia y enlace de su página, y crédito. Textos de las licencias en `gobierno/repositorios.md`.
 2. **CC BY-SA obliga a tres cosas**: citar a Wildfire Games, enlazar la licencia y compartir ese arte (y lo que se derive de él) con la misma licencia. El crédito va en `assets/*/LICENSE.txt`, en el README y en el menú del juego. El código del juego es aparte.
@@ -47,6 +59,6 @@ Está en `gobierno/arte.json`: descarga total, triángulos por unidad y por edif
 1. Apunta la fuente y la licencia exactas antes de convertir.
 2. Convierte con `tools/` (hace falta un clon parcial de `0ad/0ad`; ver README). No edites a mano los `.bin`.
 3. Actualiza el índice (`units.json` o `static.json`), el `LICENSE.txt` si cambia la fuente, y `sw.js` si hay archivos nuevos que deban ir en la caché.
-4. `node gobierno/arte.mjs` y `node gobierno/jueces.mjs`: los dos APTO.
+4. **Revisión del modelo** (si sale de Blender o se retoca): `/opt/aqvila-taller/blender-py .claude/skills/scenario-blender-expert/scripts/bx_audit.py -- --deliverable --import <pieza>.glb` debe decir `DELIVERABLE PASS`; si falla, se arregla o se apunta por qué no importa (si el permiso de la sesión bloquea correrlo, se dice en el parte). Luego `node gobierno/arte.mjs` y `node gobierno/jueces.mjs`: los dos APTO.
 5. Mira las capturas: escala junto a un soldado, color junto al resto, lectura a 390 px.
 6. En el parte: piezas añadidas, megas que suma y triángulos de la mayor.
