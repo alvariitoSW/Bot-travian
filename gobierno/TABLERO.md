@@ -273,6 +273,7 @@ Empieza el lunes 7/12 (límite semanal). Dirige Opus, construye Sonnet; ≈1,5 M
 - [ ] PN17 · MAR4 colonias: Delfos, colonos, fundar.
 - [ ] PN18 · Examen tras el mar (añadido por el vigía, «5A»).
 - [ ] PN19 · Crónica y finales a pantalla completa; legado en la portada.
+- [ ] PN0 · Estudio del puerto (Falero/Pireo) y la salida en barca, con maqueta (usuario 03/12, «2B»). En marcha.
 - [ ] PN20 · Arte: griegos con himation; mercante griego.
 - [ ] PN21 · Arte: láminas de PL6 repintadas sin Partenón.
 - [ ] PN21b · Arte: árboles de la polis con ez-tree (olivo, ciprés, pino, encina; ~1 000 triángulos; RD8 1A). Mar: espuma por pendiente, viento Beaufort y calma→tormenta lenta (RD8 2A, Departamento del Mar, va con las tareas del mar). Cielo propio con la idea de FF1 (RD8 3A).
