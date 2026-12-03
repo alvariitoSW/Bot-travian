@@ -8,6 +8,7 @@ todo el trabajo que se está haciendo»). El texto entero de antes sigue en git:
 Lo hecho, con su commit y su parte, está en `TABLERO.md`.
 
 ## Decisiones del usuario (literal o casi)
+- 03/12 — **RD8 (árboles, mar y cielo para Politeia)**, usuario «Sí a todo lo recomendado»: (1A) olivo, ciprés, pino y encina con ez-tree (MIT), rebajados a ~1 000 triángulos; (2A) tres ideas de ABYSSAL para nuestro mar (espuma por pendiente, viento por grados Beaufort, calma→tormenta lenta), sin usar ABYSSAL; (3A) cielo propio con la idea de FF1, sin three-geospatial; (4A) foliage-mass descartado. Entra en el Carril PN (árboles con el arte de la ciudad; mar con el Departamento del Mar). Estudio: `estudios/RD8-arboles-mar.md`. (5A) el usuario pide al vigía 7 que cree la tarea del botón para el vigía 8.
 - 03/12 (vía vigía 6): sobre 4 repos (ez-tree MIT, ABYSSAL/natural-disasters MIT, three-geospatial MIT, foliage-mass-prototype: software no comercial, lo generado libre), «1b» → **RD8** estudio a fondo ya (rama `rd8-arboles-mar`, 1,5 M, tope 3), orientado a la Politeia nueva (árboles mediterráneos, mar y tormentas). Avisa al vigía.
 - 03/12 (vigía 7): pidió el detalle de las 20 sesiones y el porqué; luego «si a todo lo recomendado» → plan de 22 sesiones (≈33 M) con dos exámenes más (tras la guerra civil y tras el mar), en el tablero como **Carril PN**; empieza el **lunes 7/12** (recordatorio programado).
 - 03/12 (vigía 7): «Si a lo recomendado» sobre PL9b → primera época **Atenas 594–479 a.C.**; andar **tocando el suelo**; si te matan o derrocan, **fin con crónica y repetir la estación**; se construyen primero **las reglas y la ciudad, luego el mar**. Diseño: `estudios/PL9-diseno.md` v2 (≈20 sesiones). Pendiente: cuándo empezar a construir.
@@ -664,10 +665,6 @@ Lo hecho, con su commit y su parte, está en `TABLERO.md`.
 - 01/12 · Usuario «Sí a todo lo recomendado» (portada): «Cuadro vivo», subtítulo «Vida en la Antigüedad», fondo = cuadro de tu partida. Se construye MN5b (`session_01QiKC39hZQfbcLYAEjyjAHU`, tope 4 M; única «de paso» en ui.js/index.html/style.css).
 ## Esperando algo del usuario
 Regla del 18/11 (`OBJETIVOS.md`): el cuadro enseña **solo las tres primeras**; las demás esperan en cola sin enseñarse. Solo lo que verá el jugador; lo técnico lo decide el director y lo apunta. Forma: `**Título**: pregunta (A) opción [recomendado]; (B) opción. Por qué: una frase.`
-- **RD8 árboles**: ¿árboles de la Politeia? (A) hechos con ez-tree: olivo, ciprés, pino y encina, rebajados a ~1 000 triángulos [recomendado]; (B) los de 0 A.D. Por qué: el ciprés y el olivo de ez-tree se ven mucho mejor.
-- **RD8 mar**: (A) tres ideas de ABYSSAL para nuestro mar: espuma en las crestas, fuerza del viento por grados, paso lento de calma a tormenta [recomendado]; (B) nada. Por qué: ABYSSAL entero va a 2–4 cuadros/s, pero sus ideas son baratas.
-- **RD8 cielo**: (A) cielo propio con la idea de FF1 [recomendado]; (B) three-geospatial. Por qué: el físico tarda 86 s en calcularse.
-- **RD8 rocas**: (A) dejar foliage-mass (no se pudo ejecutar) [recomendado]; (B) permitir ejecutarlo. Por qué: su licencia es no comercial.
 
 
 ## Propuestas por aprobar
