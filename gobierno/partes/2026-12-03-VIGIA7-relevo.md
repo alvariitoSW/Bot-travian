@@ -26,3 +26,6 @@ El vigía 7 (`session_01QiKC39ksaR4KM5TnpNRkAx`) se cierra por la norma del cont
 2. `send_later` para el **lunes 7/12 14:05 UTC**: «Empieza el Carril PN: abre PN1 (Reglas I) según TABLERO y `estudios/PL9-diseno.md` §7, Opus dirige y Sonnet construye, ≈1,5 M, tope 3; una tanda a la vez; examen donde lo dice el tablero.»
 3. Preséntate al usuario en una frase.
 4. Vigila tu contexto: al 45 %, relevo igual.
+
+## Añadido 11:41
+- **RD8** abierta por el vigía 6 (rama `rd8-arboles-mar`): estudio de ez-tree, ABYSSAL, three-geospatial y foliage-mass para PN (Carril PN). Cuando acabe: unir (solo gobierno/), enseñar con capturas juzgadas y apuntar qué entra en PN.

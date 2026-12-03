@@ -8,6 +8,7 @@ todo el trabajo que se está haciendo»). El texto entero de antes sigue en git:
 Lo hecho, con su commit y su parte, está en `TABLERO.md`.
 
 ## Decisiones del usuario (literal o casi)
+- 03/12 (vía vigía 6): sobre 4 repos (ez-tree MIT, ABYSSAL/natural-disasters MIT, three-geospatial MIT, foliage-mass-prototype: software no comercial, lo generado libre), «1b» → **RD8** estudio a fondo ya (rama `rd8-arboles-mar`, 1,5 M, tope 3), orientado a la Politeia nueva (árboles mediterráneos, mar y tormentas). Avisa al vigía.
 - 03/12 (vigía 7): pidió el detalle de las 20 sesiones y el porqué; luego «si a todo lo recomendado» → plan de 22 sesiones (≈33 M) con dos exámenes más (tras la guerra civil y tras el mar), en el tablero como **Carril PN**; empieza el **lunes 7/12** (recordatorio programado).
 - 03/12 (vigía 7): «Si a lo recomendado» sobre PL9b → primera época **Atenas 594–479 a.C.**; andar **tocando el suelo**; si te matan o derrocan, **fin con crónica y repetir la estación**; se construyen primero **las reglas y la ciudad, luego el mar**. Diseño: `estudios/PL9-diseno.md` v2 (≈20 sesiones). Pendiente: cuándo empezar a construir.
 - 02/12 ~22:05 (vigía 7): «1A 2A 3A» → **objetivo final de Politeia aprobado** (`estudios/POLITEIA-objetivo-final.md`, enlazado en OBJETIVOS.md); **Departamento del Mar** propio (MINISTERIOS.md §4e); el diseño lo hacen un diseñador profesional y un historiador partiendo del objetivo → **PL9b** (revisar PL9 contra el objetivo y maquetas).
