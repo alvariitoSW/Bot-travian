@@ -252,6 +252,31 @@ Meta cerrada: nada nuevo entra aquí salvo un fallo que rompa el juego; lo nuevo
   - Pasan a «después de la 1.0», en pausa y con su texto intacto: RM1 a RM7 (Roma 3D), C14 (mapa libre) y GM-K6a a GM-K6d (sellos y franja de mando).
 - ✅ V10b **Tu prueba en el móvil, arreglos y publicar la 1.0** — publicada el 25/11 (v171 en main, SB7 APTO 43/43). Tu prueba y sus críticas siguen en CR20 (2.0).
 
+## Carril PN — Politeia nueva (aprobado por el usuario el 03/12/2026: «sí a todo lo recomendado»; objetivo `estudios/POLITEIA-objetivo-final.md`, diseño `estudios/PL9-diseno.md` v2)
+Empieza el lunes 7/12 (límite semanal). Dirige Opus, construye Sonnet; ≈1,5 M por sesión; examen por otra sesión donde se dice. Total ≈22 sesiones, ≈33 M.
+- [ ] PN1 · Reglas I: estaciones, años, envejecer, enfermar, morir, sucesión; crisis (Node, con bots). (rama `pl10-motor`)
+- [ ] PN2 · Reglas II: 11 derrotas, 10 finales, crónica; arreglos de PL8d.
+- [ ] PN3 · Ciudad: la colina de Atenas, tocar para andar, cámara, mapa para saltar.
+- [ ] PN4 · Ciudad: mantener para hablar, frases, decidir en su sitio (asamblea, casas, santuario, puerto).
+- [ ] PN5 · Ciudad: la información en el mundo; primera estación que enseña.
+- [ ] PN6 · Examen de jugabilidad (estaciones 1–3, en móvil, otra sesión). Enseñar al usuario.
+- [ ] PN7 · Stasis: tres bandos (Heródoto 1.59), política y dinero.
+- [ ] PN8 · Stasis con tropas: batalla corta con el motor de batallas.
+- [ ] PN9 · Examen tras la guerra civil (añadido por el vigía, «5A»).
+- [ ] PN10 · MAR1a barco: timón, vela, viento, día y noche (Departamento del Mar).
+- [ ] PN11 · MAR1b a bordo: agua, pan, tripulación, carga; Salamina y Egina.
+- [ ] PN12 · MAR2a carta del Egeo: islas, puertos, comercio.
+- [ ] PN13 · MAR2b sucesos: piratas, tormentas, islas.
+- [ ] PN14 · MAR3a flota de trirremes (ley naval de 483).
+- [ ] PN15 · MAR3b batalla al espolón (con Combate).
+- [ ] PN16 · MAR3c Salamina, 480 a.C.
+- [ ] PN17 · MAR4 colonias: Delfos, colonos, fundar.
+- [ ] PN18 · Examen tras el mar (añadido por el vigía, «5A»).
+- [ ] PN19 · Crónica y finales a pantalla completa; legado en la portada.
+- [ ] PN20 · Arte: griegos con himation; mercante griego.
+- [ ] PN21 · Arte: láminas de PL6 repintadas sin Partenón.
+- [ ] PN22 · Examen final de la época (40–50 min, en móvil).
+
 ## Carril A — Guerra (tipo Total War)
 - ✅ A1 Formaciones de verdad: absorbida por N7 (12/11).
 - ✅ A2 Absorbida por N8 (12/11): posturas «listo» y «relajado», falange inclinada, testudo bajo, por código.
