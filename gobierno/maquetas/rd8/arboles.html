@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<base href="/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RD8 · Árboles de ez-tree frente a los de 0 A.D.</title>
+<style>
+  html,body{margin:0;height:100%;background:#9fb8cf;overflow:hidden;font-family:system-ui,sans-serif}
+  canvas{position:fixed;inset:0;width:100%;height:100%}
+  #info{position:fixed;left:6px;right:6px;top:6px;padding:5px 8px;border-radius:10px;background:rgba(20,14,8,.66);color:#f3e6d0;font-size:12px;line-height:1.3}
+  .rot{position:fixed;transform:translate(-50%,-100%);font-size:11px;font-weight:700;color:#fff;text-shadow:0 1px 3px #000,0 0 5px #000;white-space:nowrap;pointer-events:none}
+</style>
+<script type="importmap">{"imports":{"three":"/js/vendor/three.module.min.js"}}</script>
+</head>
+<body>
+<div id="info">Cargando…</div>
+<script type="module">
+/* RD8 · estudio, fuera del juego. ez-tree (MIT, Daniel Greenheck) genera olivo, ciprés y pino piñonero
+   con nuestra three 0.170; a su lado, los árboles de 0 A.D. que ya usamos y casas griegas reales. */
+import * as THREE from 'three';
+import { Tree, TreeType, Billboard } from '/eztree/index.js';
+import { GLTFExporter } from '/ext/exporters/GLTFExporter.js';
+import { loadStatic, staticMesh } from '/js/gfx/statics.js';
+
+const P = new URLSearchParams(location.search);
+const VISTA = P.get('vista') || 'ciudad', DET = P.get('det') || 'movil';
+
+/* --- Texturas propias en lienzo (no hay arte de terceros): hoja de olivo, escama de ciprés, mechón de pino, corteza --- */
+function lienzo(n, dib) { const c = document.createElement('canvas'); c.width = c.height = n; const g = c.getContext('2d'); dib(g, n); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }
+let s = 7; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+const hojaOlivo = lienzo(128, (g, n) => { for (let i = 0; i < 34; i++) { const x = 20 + rnd() * 88, y = 20 + rnd() * 88, a = rnd() * 6.3; g.save(); g.translate(x, y); g.rotate(a);
+  g.fillStyle = rnd() < .5 ? '#7d8d5c' : '#a7b28c'; g.beginPath(); g.ellipse(0, 0, 15, 3.2, 0, 0, 6.3); g.fill(); g.restore(); } });
+const hojaCipres = lienzo(128, (g, n) => { for (let i = 0; i < 260; i++) { const r = 54 * Math.sqrt(rnd()), a = rnd() * 6.3; const x = 64 + Math.cos(a) * r, y = 64 + Math.sin(a) * r;
+  g.fillStyle = ['#23391f', '#2f4a27', '#3c5a2c'][i % 3]; g.beginPath(); g.arc(x, y, 3 + rnd() * 3, 0, 6.3); g.fill(); } });
+const hojaPino = lienzo(128, (g, n) => { g.lineCap = 'round'; for (let i = 0; i < 90; i++) { const a = rnd() * 6.3, l = 30 + rnd() * 30; g.strokeStyle = ['#3d5a2a', '#55743a', '#2f4a22'][i % 3]; g.lineWidth = 2;
+  g.beginPath(); g.moveTo(64, 64); g.lineTo(64 + Math.cos(a) * l, 64 + Math.sin(a) * l); g.stroke(); } });
+const corteza = lienzo(64, (g, n) => { g.fillStyle = '#6a5a48'; g.fillRect(0, 0, n, n); for (let i = 0; i < 60; i++) { g.fillStyle = rnd() < .5 ? '#4d4033' : '#857462'; g.fillRect(rnd() * n, 0, 1 + rnd() * 3, n); } });
+corteza.wrapS = corteza.wrapT = THREE.RepeatWrapping;
+
+/* --- Recetas (opciones de ez-tree) --- */
+function base(o) { const t = new Tree(); const op = t.options; op.bark.maps.color = corteza; op.bark.textured = true; op.leaves.billboard = Billboard.Double; Object.assign(op, { seed: o.seed });
+  op.type = o.type; Object.assign(op.branch, o.branch); Object.assign(op.leaves, o.leaves); op.bark.tint = o.tint || 0xffffff; return t; }
+const RECETAS = {
+  olivo: { alto: 8, seed: 31, type: TreeType.Deciduous, tint: 0xb0a090,
+    branch: { levels: 3, angle: { 1: 55, 2: 50, 3: 45 }, children: { 0: 5, 1: 4, 2: 3 }, length: { 0: 7, 1: 8, 2: 4, 3: 1.5 }, radius: { 0: 1.4, 1: 0.6, 2: 0.6, 3: 0.6 },
+      gnarliness: { 0: 0.45, 1: 0.35, 2: 0.3, 3: 0.1 }, start: { 1: 0.45, 2: 0.3, 3: 0.3 }, sections: { 0: 8, 1: 6, 2: 4, 3: 3 }, segments: { 0: 7, 1: 5, 2: 3, 3: 3 },
+      taper: { 0: 0.6, 1: 0.7, 2: 0.7, 3: 0.7 }, twist: { 0: 0.3, 1: 0, 2: 0, 3: 0 }, force: { direction: { x: 0, y: 1, z: 0 }, strength: 0.0 } },
+    leaves: { map: hojaOlivo, count: 6, size: 2.6, sizeVariance: 0.5, angle: 30, start: 0.2, tint: 0xffffff, alphaTest: 0.5 } },
+  cipres: { alto: 12, seed: 5, type: TreeType.Evergreen,
+    branch: { levels: 1, angle: { 1: 20, 2: 30, 3: 30 }, children: { 0: 60, 1: 3, 2: 3 }, length: { 0: 30, 1: 4.5, 2: 2, 3: 1 }, radius: { 0: 0.8, 1: 0.2, 2: 0.2, 3: 0.2 },
+      gnarliness: { 0: 0.02, 1: 0.05, 2: 0, 3: 0 }, start: { 1: 0.03, 2: 0.2, 3: 0.3 }, sections: { 0: 8, 1: 3, 2: 3, 3: 3 }, segments: { 0: 6, 1: 3, 2: 3, 3: 3 },
+      taper: { 0: 0.9, 1: 0.7, 2: 0.7, 3: 0.7 }, twist: { 0: 0, 1: 0, 2: 0, 3: 0 }, force: { direction: { x: 0, y: 1, z: 0 }, strength: 0.03 } },
+    leaves: { map: hojaCipres, count: 4, size: 3.2, sizeVariance: 0.3, angle: 10, start: 0.1, tint: 0xffffff, alphaTest: 0.45 } },
+  pino: { alto: 14, seed: 77, type: TreeType.Deciduous, tint: 0xc09070,
+    branch: { levels: 3, angle: { 1: 40, 2: 55, 3: 50 }, children: { 0: 6, 1: 4, 2: 4 }, length: { 0: 30, 1: 12, 2: 5, 3: 2 }, radius: { 0: 1.1, 1: 0.5, 2: 0.6, 3: 0.6 },
+      gnarliness: { 0: 0.08, 1: 0.15, 2: 0.2, 3: 0.05 }, start: { 1: 0.72, 2: 0.35, 3: 0.3 }, sections: { 0: 8, 1: 6, 2: 4, 3: 3 }, segments: { 0: 7, 1: 5, 2: 3, 3: 3 },
+      taper: { 0: 0.7, 1: 0.7, 2: 0.7, 3: 0.7 }, twist: { 0: 0, 1: 0, 2: 0, 3: 0 }, force: { direction: { x: 0, y: 1, z: 0 }, strength: -0.01 } },
+    leaves: { map: hojaPino, count: 5, size: 3.4, sizeVariance: 0.4, angle: 70, start: 0.3, tint: 0xffffff, alphaTest: 0.5 } },
+};
+/* Detalle: «pc» = lo que sale por defecto; «movil» = recorte con las propias opciones de detalle de ez-tree */
+const DETALLE = { pc: {}, movil: { sectionStride: 2, segmentFactor: 0.6, leafStride: 2, leafScale: 1.35, billboard: Billboard.Single } };
+
+const tris = g => (g.index ? g.index.count : g.attributes.position.count) / 3;
+async function glbBytes(obj) { return new Promise((ok, mal) => new GLTFExporter().parse(obj, r => ok(r.byteLength), mal, { binary: true })); }
+
+const medidas = {}; const arboles = {};
+for (const [k, r] of Object.entries(RECETAS)) {
+  const t = base(r); t.generate();
+  for (const [dn, d] of Object.entries(DETALLE)) {
+    const geo = t.createGeometry(d);
+    const m = new THREE.Group(); m.add(new THREE.Mesh(geo.branches, t.branchesMesh.material), new THREE.Mesh(geo.leaves, t.leavesMesh.material));
+    // solo geometría en el glb (texturas aparte): así se compara con los .bin de 0 A.D.
+    const sinTex = new THREE.Group(); sinTex.add(new THREE.Mesh(geo.branches, new THREE.MeshStandardMaterial()), new THREE.Mesh(geo.leaves, new THREE.MeshStandardMaterial()));
+    medidas[k + '_' + dn] = { tronco: tris(geo.branches), hojas: tris(geo.leaves), total: tris(geo.branches) + tris(geo.leaves), glbKB: +((await glbBytes(sinTex)) / 1024).toFixed(1) };
+    if (dn === DET) { const bb = new THREE.Box3().setFromObject(m); const e = r.alto / (bb.max.y - bb.min.y); m.scale.setScalar(e); m.position.y = -bb.min.y * e; arboles[k] = m; }
+  }
+}
+window.__medidas = medidas;
+
+/* --- Escena: ladera, casas griegas reales y templo; a la izquierda 0 A.D., a la derecha ez-tree --- */
+const ren = new THREE.WebGLRenderer({ antialias: true }); ren.setPixelRatio(Math.min(devicePixelRatio, 2)); ren.setSize(innerWidth, innerHeight);
+ren.outputColorSpace = THREE.SRGBColorSpace; document.body.prepend(ren.domElement);
+const esc = new THREE.Scene(); esc.background = new THREE.Color('#a9c3da'); esc.fog = new THREE.Fog('#b7c9d8', 90, 260);
+esc.add(new THREE.HemisphereLight('#dfeaff', '#7a6a4a', 1.4)); const sol = new THREE.DirectionalLight('#fff1d6', 2.2); sol.position.set(40, 60, 25); esc.add(sol);
+const suelo = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), new THREE.MeshLambertMaterial({ color: '#a8a070' })); suelo.rotation.x = -Math.PI / 2; esc.add(suelo);
+const cam = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, 0.5, 600);
+
+await Promise.all(['olivo', 'pino', 'cipres', 'grie_casa', 'grie_casa_b', 'grie_templo'].map(loadStatic));
+function pon(o, x, z, ry = 0, e = 1) { o.position.x = x; o.position.z = z; o.rotation.y = ry; if (e !== 1) o.scale.multiplyScalar(e); esc.add(o); return o; }
+const rotulos = [];
+function rot(txt, o, y) { const d = document.createElement('div'); d.className = 'rot'; d.textContent = txt; document.body.append(d); rotulos.push({ d, o, y }); }
+const am = (k) => { const m = staticMesh(k); return m; };
+pon(am('grie_templo'), 0, -38, 0);
+pon(am('grie_casa'), -20, -14, 0.2); pon(am('grie_casa_b'), 20, -14, -0.2);
+if (VISTA === 'ciudad') {
+  // fila de comparación: 0 A.D. (izquierda) y ez-tree (derecha), mismo orden
+  [['olivo', -30], ['cipres', -21], ['pino', -11]].forEach(([k, x]) => { const o = pon(am(k), x, 6, 0, 0.7); rot('0 A.D. ' + k, o, k === 'pino' ? 15 : 10); });
+  [['olivo', 11], ['cipres', 21], ['pino', 31]].forEach(([k, x]) => { const o = pon(arboles[k], x, 6); rot('ez-tree ' + k, o, RECETAS[k].alto + 1); });
+  // y un bosquecillo de olivos ez-tree para ver el conjunto
+  for (let i = 0; i < 8; i++) { const c = arboles.olivo.clone(); pon(c, -40 + i * 11 + (i % 2) * 3, -62 - (i % 3) * 6, i); }
+  for (let i = 0; i < 6; i++) { const c = arboles.cipres.clone(); pon(c, -48 + i * 19, -50, i); }
+  const lj = innerWidth < innerHeight ? 1.9 : 1; cam.position.set(0, 16 * lj, 46 * lj); cam.lookAt(0, 5, -8);
+} else {
+  pon(arboles.olivo, -7, 6); pon(arboles.cipres, 0, -2); pon(arboles.pino, 9, -8);
+  rot('olivo', arboles.olivo, RECETAS.olivo.alto + 1); rot('ciprés', arboles.cipres, RECETAS.cipres.alto + 1); rot('pino piñonero', arboles.pino, RECETAS.pino.alto + 1);
+  const lej = innerWidth < innerHeight ? 52 : 26; cam.position.set(0, 7, lej); cam.lookAt(0, 6, 0);
+}
+cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix();
+const v = new THREE.Vector3();
+let n = 0, t0 = 0; window.__fps = null;
+function bucle(t) {
+  ren.render(esc, cam);
+  for (const r of rotulos) { r.o.getWorldPosition(v); v.y += r.y; v.project(cam); r.d.style.left = (v.x * .5 + .5) * innerWidth + 'px'; r.d.style.top = (-v.y * .5 + .5) * innerHeight + 'px'; }
+  if (!t0) t0 = t; n++; if (t - t0 > 3000 && window.__fps === null) window.__fps = +(n * 1000 / (t - t0)).toFixed(1);
+  requestAnimationFrame(bucle);
+}
+requestAnimationFrame(bucle);
+const mm = medidas;
+document.getElementById('info').innerHTML = `<b>ez-tree (${DET === 'movil' ? 'recortado para móvil' : 'detalle completo'})</b> · triángulos: olivo ${mm['olivo_' + DET].total}, ciprés ${mm['cipres_' + DET].total}, pino ${mm['pino_' + DET].total}<br>0 A.D.: olivo 119, ciprés 268, pino 1064 · tope de la ciudad: 300 000`;
+window.__listo = true;
+</script>
+</body>
+</html>
