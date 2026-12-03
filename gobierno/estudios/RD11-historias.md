@@ -160,3 +160,19 @@ tormento de Régulo. **Licencia de juego**: Cornelia y el collar, Apio Claudio c
 Egina, todas las cifras y que la caída le pase a tu general. Fuera de época: Cincinato.
 Nota: las fuentes son de memoria del director, con libro y capítulo; antes de escribir tarjetas de verdad, la skill
 `historia` las comprueba una a una.
+
+---
+
+## 6. Segunda pieza: «La balanza de Solón» (jugable, 03/12)
+El usuario vio la primera maqueta («meh, sin más») y pidió ver una historia política de nivel profesional, divertida,
+de nicho y única. Respuesta: una pieza **jugable** de unos 10 minutos, no tarjetas sueltas.
+`gobierno/maquetas/rd11/balanza.html` · https://claude.ai/artifact/NPGUscLiymAE5sn52LYuJ2
+
+**El núcleo que la hace distinta**: no se gana contentando a todos; se gana **decepcionando a cada lado lo justo**
+(Solón, fr. 5: ningún bando quedó contento). Tres reglas:
+1. **Las promesas son objetos**: lo que prometes de noche queda como un sello arriba de la pantalla. Al escribir la ley, cada cláusula dice qué palabra rompes. Los sellos se ponen verdes o rojos.
+2. **Sin cifras**: la información es lo que dice el ágora (un rumor tras cada visita) y una balanza de bronce que se inclina.
+3. **La historia real es la trampa**: los «cortadeudas» (Plutarco, *Solón* 15), la tiranía ofrecida (*Solón* 14) y el primo Pisístrato salen de las fuentes. Quien conozca la historia juega distinto. La crónica final se escribe con tus actos, nombra tu trama y pone al lado «lo que pasó de verdad».
+
+Estructura: tres noches (cuatro puertas: a quien no visitas, lo sabe) → la ley en la balanza → la lectura → el escándalo
+(si contaste el secreto) → la oferta de tiranía → crónica. Unas 12 crónicas distintas según lo que hagas.
