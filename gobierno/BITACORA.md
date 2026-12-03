@@ -8,6 +8,7 @@ todo el trabajo que se está haciendo»). El texto entero de antes sigue en git:
 Lo hecho, con su commit y su parte, está en `TABLERO.md`.
 
 ## Decisiones del usuario (literal o casi)
+- 03/12 (vigía 7): «Si a lo recomendado» sobre PL9b → primera época **Atenas 594–479 a.C.**; andar **tocando el suelo**; si te matan o derrocan, **fin con crónica y repetir la estación**; se construyen primero **las reglas y la ciudad, luego el mar**. Diseño: `estudios/PL9-diseno.md` v2 (≈20 sesiones). Pendiente: cuándo empezar a construir.
 - 02/12 ~22:05 (vigía 7): «1A 2A 3A» → **objetivo final de Politeia aprobado** (`estudios/POLITEIA-objetivo-final.md`, enlazado en OBJETIVOS.md); **Departamento del Mar** propio (MINISTERIOS.md §4e); el diseño lo hacen un diseñador profesional y un historiador partiendo del objetivo → **PL9b** (revisar PL9 contra el objetivo y maquetas).
 - 02/12 ~21:50 (vigía 7), sobre el objetivo de Politeia: «1B» — la guerra civil no es perder: se lucha y se puede ganar; ostracismo sí; «busca al menos 8» formas de perder y «10 finales diferentes», y pensar el multijugador; móvil: «piénsalo tú, qué es lo mejor» (tocar, mantener, mover); «El mar es como otra parte del mundo, tiene que ser algo muy tocho»; «2 A B C» (sentir: ser un personaje real, mantener la ciudad a flote y explorar). «Tienes que tener definidas también esas 4 partes»: proyecto, diseño gráfico, jugabilidad y gameplay. → Borrador `gobierno/estudios/POLITEIA-objetivo-final.md` (11 formas de perder, 10 finales, controles, mar), pendiente de su visto bueno.
 - 02/12 ~21:45 (vigía 7): «vamos a parar todo […] de la politeía y vamos a definir bien las cosas. […] explícame tú el objetivo final de la politeía […] no sé si estás entendiendo lo que quiero que crees». → **PL9 parada** (sesión `session_01QiKC3AWJG1RYx5nzwungmo` interrumpida). Nada de Politeia hasta fijar con él el objetivo final.
@@ -660,8 +661,8 @@ Lo hecho, con su commit y su parte, está en `TABLERO.md`.
 - 01/12 · MN5 hecha (solo portada; `mn5-portada-menus`; 1,69 M, tope 2): dos maquetas, 0 enanos (hoy 49 de 103 textos son enanos); arte útil: escenas de PL6 y lámina CD0b; los concursos K son capturas con botones (solo idea de estilo). Página https://claude.ai/artifact/H7ScN1jDS4EqmkuAs1ZHFr
 - 01/12 · Usuario «Sí a todo lo recomendado» (portada): «Cuadro vivo», subtítulo «Vida en la Antigüedad», fondo = cuadro de tu partida. Se construye MN5b (`session_01QiKC39hZQfbcLYAEjyjAHU`, tope 4 M; única «de paso» en ui.js/index.html/style.css).
 ## Esperando algo del usuario
+- **Construir la Politeia nueva (≈20 sesiones)**: (A) empezar el lunes 7/12, cuando el límite semanal salga del aviso, con un plan por tandas en el tablero y examen de otra sesión en cada tanda [recomendado]; (B) empezar ya. Por qué: esta semana la cuenta va justa y PL9b ya se pasó del tope.
 Regla del 18/11 (`OBJETIVOS.md`): el cuadro enseña **solo las tres primeras**; las demás esperan en cola sin enseñarse. Solo lo que verá el jugador; lo técnico lo decide el director y lo apunta. Forma: `**Título**: pregunta (A) opción [recomendado]; (B) opción. Por qué: una frase.`
-- **Politeia nueva, diseño PL9b (https://claude.ai/artifact/H7TicK9hSYyDQvBpymzaE6)**: (1) primera época (A) Atenas 594–479 [recomendado] / (B) 594–508; (2) andar (A) tocar el suelo [recomendado] / (B) palanca; (3) si te matan o derrocan (A) fin con crónica y repetir la estación [recomendado] / (B) sigue el heredero; (4) orden (A) reglas y ciudad, luego el mar [recomendado] / (B) el mar primero. Construirlo: ≈20 sesiones.
 
 
 ## Propuestas por aprobar
