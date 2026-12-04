@@ -12,11 +12,28 @@ export function cerrar() { if (actual) actual.cerrar(); }
 const HTML = `<canvas id="pc-lienzo"></canvas><div id="pc-rotulos"></div><div id="pc-linea">Primavera · 594 a.C. · Solón, 44 años</div>
 <button id="pc-salir" type="button">Salir</button><button id="pc-saltar" type="button" hidden>Saltar guía</button>
 <button id="pc-mapa" type="button" aria-label="Ver el mapa de la ciudad"><svg viewBox="0 0 28 28" fill="none" stroke="#f1dca6" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M3 6l7-3 8 3 7-3v19l-7 3-8-3-7 3z"/><path d="M10 3v19M18 6v19"/></svg></button>
-<div id="pc-avisos"></div><div id="pc-frase"></div><div id="pc-pista"></div><div id="pc-guia"></div><div id="pc-bocadillo"></div><div id="pc-pagina"><div class="pc-caja"></div></div><div id="pc-fundido">LA CIUDAD</div>`;
+<div id="pc-avisos"></div><div id="pc-frase"></div><div id="pc-pista"></div><div id="pc-guia"></div><div id="pc-bocadillo"></div><div id="pc-pagina"><div class="pc-caja"></div></div><div id="pc-intro" hidden><div class="pc-intro-caja"><p class="pc-quien"><b>Solón</b><span class="pc-etq">personaje real · 40 años</span></p><p class="pc-intro-frase"></p><p class="pc-intro-pie"><span class="pc-intro-puntos"></span> Toca o desliza para seguir</p></div></div><div id="pc-fundido">LA CIUDAD</div>`;
+
+/* PN7: estilos nuevos (línea de arriba con los ratos, presentación de Solón y «Saltar guía» junto a la guía), sin tocar css/ */
+const CSS_PN7 = `#pc-linea{font-size:12px;line-height:1.25;text-align:center;padding:6px 12px;white-space:nowrap}
+#pc-linea .pc-l2{display:block;font-size:13px;letter-spacing:.02em;color:#ffe08a}#pc-linea .pc-lsep{display:none}
+#pc-linea .pc-l2 i{font-style:normal;color:#ffd23f;letter-spacing:.08em;text-shadow:0 0 4px #ffb40088}
+@media (orientation:landscape){#pc-linea .pc-l2{display:inline;font-size:12px}#pc-linea .pc-lsep{display:inline}}
+#pc-saltar{top:auto;left:50%;transform:translateX(-50%);bottom:calc(max(18px,env(safe-area-inset-bottom)) + 62px);font-size:12px;background:rgba(28,19,10,.45);border-color:rgba(217,189,126,.6)}
+@media (orientation:landscape){#pc-saltar{left:auto;right:10px;transform:none;bottom:calc(max(18px,env(safe-area-inset-bottom)) + 46px)}}
+#pc-intro{position:absolute;inset:0;z-index:7;display:block;touch-action:none;cursor:pointer}#pc-intro[hidden]{display:none}
+#pc-intro .pc-intro-caja{position:absolute;left:10px;right:10px;bottom:max(12px,env(safe-area-inset-bottom));max-width:560px;margin:0 auto;padding:12px 16px 10px;border-radius:16px;color:#33200c;background:linear-gradient(#f3e6c3,#e3d0a0);border:2px solid #86642f;box-shadow:0 4px 18px #000a}
+#pc-intro .pc-quien{margin:0 0 6px;display:flex;align-items:baseline;gap:8px}#pc-intro .pc-quien b{font:700 17px Cinzel,Georgia,serif;color:#6a1c14}
+#pc-intro .pc-etq{font:italic 12px/1 Georgia,serif;color:#6b4a22;background:rgba(134,100,47,.16);border-radius:8px;padding:2px 7px}
+#pc-intro .pc-intro-frase{margin:0 0 8px;font:18px/1.35 Georgia,serif;min-height:3.9em}
+#pc-intro .pc-intro-pie{margin:0;font:13px/1 Georgia,serif;color:#6b4a22;display:flex;align-items:center;gap:10px}
+#pc-intro .pc-intro-puntos{letter-spacing:4px;color:#6a1c14;font-size:15px}
+@media (orientation:landscape){#pc-intro .pc-intro-caja{left:10px;right:auto;width:46%;max-width:420px;margin:0}#pc-intro .pc-intro-frase{font-size:16px;min-height:0}}`;
 
 export function abrir(opciones) {
   cerrar();
   if (!document.querySelector('link[data-pc-css]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'css/politeia-ciudad.css'; l.dataset.pcCss = '1'; document.head.appendChild(l); }
+  if (!document.getElementById('pc-css-pn7')) { const st = document.createElement('style'); st.id = 'pc-css-pn7'; st.textContent = CSS_PN7; document.head.appendChild(st); }
   const R = document.createElement('div'); R.id = 'pc-ciudad'; R.innerHTML = HTML; document.body.appendChild(R);
   const o = crearCiudad(opciones || {}, R); actual = o; return o;
 }
@@ -505,7 +522,9 @@ function crearCiudad(opciones, R) {
 
   /* ---------------- los protagonistas ---------------- */
   let solon, megacles, sacerdote, capitan; const vecinosNP = [], corrillo = []; const MODS = { solon: 'plebeyo', meg: 'censor', a: 'esclavo', b: 'liberto', c: 'artesana', cons: 'censor', merc: 'cuestor', esp: 'dama' };
-  const MEG = { x: LUG.nobles.x + 4.5, z: LUG.nobles.z + 4.5 };
+  const MEG = { x: -29.8, z: -19.2 };   // PN7: ante las casas nobles, en sitio despejado (antes pegado a una pared, PN6-9)
+  /* PN7: Solón empieza en el umbral de su casa; Timón le espera cerca, junto a su piedra de deuda (horos) */
+  const TIMON = { x: 13.4, z: -22.6 }, UMBRAL = { x: 15.3, z: -18.0, yaw: -Math.PI / 2 }, aTimon = (x, z) => Math.atan2(TIMON.x - x, TIMON.z - z);   // UMBRAL.yaw: de espaldas a su puerta
   const aro = new THREE.Mesh(new THREE.RingGeometry(0.95, 1.2, 64).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffcf3a, transparent: true, opacity: 1, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }));
   const aro2 = new THREE.Mesh(new THREE.RingGeometry(1.45, 1.55, 64).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffe69a, transparent: true, opacity: 0.8, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }));
   aro.renderOrder = aro2.renderOrder = 4; scene.add(aro, aro2);
@@ -517,13 +536,13 @@ function crearCiudad(opciones, R) {
 
   /* ---------------- cámara, mando, diálogo ---------------- */
   let LINEA = 'Primavera · 594 a.C. · Solón, 44 años';
-  const cam = { az: 0, el: 0.36, d: 8.2, tx: 0, ty: 0, tz: 0, voy: 0, mapa: false, mapaT: 0 };
+  const cam = { az: 0, el: 0.3, d: 5.4, tx: 0, ty: 0, tz: 0, voy: 0, mapa: false, mapaT: 0, hombro: 0.75 };   // PN7: cámara al hombro (antes 8,2 m y más alta)
   const estado = { congelado: false, hablando: null, destino: null, queHablar: null, t: 0, fotos: 0 };
   const NP = [[LUG.agora.x - 7.9, LUG.agora.z - 0.8, 'ciudadana', '#e8d9b0'], [LUG.agora.x - 6.2, LUG.agora.z - 6.3, 'ciudadana', '#a4442a'], [LUG.agora.x + 9.2, LUG.agora.z - 4.0, 'ciudadana', '#f0ead8'],
     [LUG.puerto.x - 3, LUG.puerto.z - 5, 'ciudadana', '#4a6aa0'], [-12, 4, 'ciudadana', '#c9a24a'], [14, -8, 'ciudadana', '#7d8a45'], [-8, -16, 'ciudadana', '#b9824a'], [22, 5, 'ciudadana', '#ece2c6']];
   function crear() {
-    solon = persona('glb:' + MODS.solon, '', LUG.agora.x + 3.5, LUG.agora.z + 11, 1.0, 'Solón'); solon.yaw = Math.PI;
-    megacles = persona('glb:' + MODS.meg, '', MEG.x, MEG.z, 1.0, 'Megacles'); megacles.yaw = 0.9; megacles.estatico = true; megacles.voz = 'nobles';
+    solon = persona('glb:' + MODS.solon, '', UMBRAL.x, UMBRAL.z, 1.0, 'Solón'); solon.yaw = UMBRAL.yaw;
+    megacles = persona('glb:' + MODS.meg, '', MEG.x, MEG.z, 1.0, 'Megacles'); megacles.yaw = 0.2; megacles.estatico = true; megacles.voz = 'nobles';
     sacerdote = persona('sacerdote', '#f2ecd6', LUG.santuario.x + 5, LUG.santuario.z + 8, 0.46, 'Sacerdote'); sacerdote.estatico = true; sacerdote.yaw = -0.4; sacerdote.voz = 'santuario';
     /* gente del puerto: estibadores en el muelle, mujeres en el mercadillo, un capitán junto a tu barco */
     for (const [x, z, c, col, est] of [[-3.2, 35, 'ciudadana', '#c9a24a', 1], [-2.6, 43, 'ciudadana', '#4a6aa0', 0], [6, 24, 'ciudadana', '#a4442a', 1], [12, 23.6, 'ciudadana', '#ece2c6', 1], [-10.5, 24, 'ciudadana', '#7d8a45', 1], [-26, 20, 'ciudadana', '#b9824a', 1], [2, 28, 'ciudadana', '#e8d9b0', 0]]) {
@@ -536,8 +555,8 @@ function crearCiudad(opciones, R) {
       const p = persona('ciudadana', colsA[i], x, z, 0.45, 'Ciudadano'); if (p) { p.estatico = true; p.yaw = Math.atan2(As.x - x, As.z - 3.5 - z) + (i % 4 === 1 ? 1.1 : (azar() - 0.5) * 0.7); } }
     const orador = persona('glb:liberto', '', As.x, As.z - 3.5, 0.98, 'Orador'); orador.estatico = true; orador.dy = 1.5; orador.yaw = 0; orador.voz = 'asamblea';
     /* el resto de interlocutores: un consejero ante su mesa, un mercader en el ágora, tu esposa en casa y un campesino a la puerta */
-    for (const [clave, voz, x, z, yaw, nom] of [['cons', 'consejo', LUG.consejo.x - 2.4, LUG.consejo.z + 6.2, 2.9, 'Consejero'], ['merc', 'agora', LUG.agora.x + 5.6, LUG.agora.z - 0.6, 1.9, 'Mercader'],
-      ['esp', 'casa', LUG.casa.x + 0.6, LUG.casa.z + 4.6, 3.4, 'Esposa'], ['a', 'puerta', LUG.puerta.x - 3.2, LUG.puerta.z + 2.4, 4.4, 'Campesino']]) {
+    for (const [clave, voz, x, z, yaw, nom] of [['cons', 'consejo', LUG.consejo.x - 2.2, LUG.consejo.z + 8.8, 2.9, 'Consejero'], ['merc', 'agora', LUG.agora.x + 5.6, LUG.agora.z - 0.6, 1.9, 'Mercader'],
+      ['esp', 'casa', 15.0, -14.4, 3.6, 'Esposa'], ['a', 'puerta', TIMON.x, TIMON.z, 1.0, 'Timón']]) {
       const p = persona('glb:' + MODS[clave], '', x, z, 0.98, nom); p.estatico = true; p.yaw = yaw; p.voz = voz; }
     /* corrillo enfadado: cuatro vecinos juntos junto al ágora; solo se ven mientras haya un bando o una revuelta enfadados */
     for (let i = 0; i < 4; i++) { const th = i / 4 * 6.283 + 0.4, x = LUG.agora.x + 2 + Math.sin(th) * 1.1, z = LUG.agora.z + 13 + Math.cos(th) * 1.1; const p = persona('ciudadana', '#8f3a28', x, z, 0.45, 'Vecino enfadado'); if (!p) continue; p.estatico = true; p.oculta = true; p.yaw = Math.atan2(LUG.agora.x + 2 - x, LUG.agora.z + 13 - z); p.sgest = 0.4 * i; corrillo.push(p); }
@@ -569,33 +588,81 @@ function crearCiudad(opciones, R) {
   const elegir = (l) => (l && l.length ? l[nDlg++ % l.length] : '');
   const pistaCoste = (a) => { if (a.id === 'cerrar') return 'pasa a la estación siguiente'; const c = a.coste || {}, t = []; if (c.plata) t.push(c.plata + ' de plata'); if (c.grano) t.push(c.grano + ' de grano'); return t.length ? 'cuesta ' + t.join(' y ') : 'no cuesta nada'; };
   const cabecera = (v) => `<p class="pc-quien"><b>${html(v.nombre)}</b><span class="pc-etq">${v.real ? 'personaje real' : 'inventado'}</span></p>`;
+  /* ---------- PN7: encuadre de los primeros planos (CA27) ----------
+     La cámara se pone delante de la cara (de frente o de tres cuartos), sin casa ni árbol entre ella y la cara, y con al menos
+     1,2 m libres detrás de la cabeza. Si delante no hay hueco, el que habla se gira hacia un lado libre y Solón se coloca enfrente. */
+  const dichas = new Set(), solidos = [], rc = new THREE.Raycaster(), vO = new THREE.Vector3(), vD = new THREE.Vector3();
+  const cabeza = (p) => Hp(p.x, p.z) + (p.dy || 0) + 1.62;
+  const difAng = (a, b) => Math.atan2(Math.sin(a - b), Math.cos(a - b));
+  function rayo(cx, cy, cz, p) {   // qué hay entre la cámara y la cara (delante) y a cuánto queda lo primero detrás de la cara (detras, en m)
+    const hy = cabeza(p); vO.set(cx, cy, cz); vD.set(p.x - cx, hy - cy, p.z - cz); const dc = vD.length(); vD.normalize();
+    rc.set(vO, vD); rc.near = 0.05; rc.far = dc + 6; let delante = 0, detras = Infinity;
+    for (const h of rc.intersectObjects(solidos, true)) { if (h.distance < dc - 0.35) delante++; else if (h.distance > dc + 0.05) detras = Math.min(detras, h.distance - dc); }
+    const lx = -vD.z, lz = vD.x, ll = Math.hypot(lx, lz) || 1;   // y también junto a la cabeza (a los lados y encima): lo que se ve detrás de la cara
+    for (const [ox, oy] of [[0.4, 0], [-0.4, 0], [0, 0.35]]) { const px = p.x + lx / ll * ox, py = hy + oy, pz = p.z + lz / ll * ox, d2 = Math.hypot(px - cx, py - cy, pz - cz);
+      rc.set(vO.set(cx, cy, cz), new THREE.Vector3(px - cx, py - cy, pz - cz).normalize()); rc.far = d2 + 6;
+      for (const h of rc.intersectObjects(solidos, true)) if (h.distance > d2 + 0.05) { detras = Math.min(detras, h.distance - d2); break; } }
+    vD.set(p.x - cx, hy - cy, p.z - cz).normalize();
+    for (let i = 1; i <= 8; i++) { const t = i / 8; if (H(cx + (p.x - cx) * t, cz + (p.z - cz) * t) > cy + (hy - cy) * t - 0.1) delante++; }
+    for (let k = 1; k <= 15; k++) { const t = dc + k * 0.2; if (H(cx + vD.x * t, cz + vD.z * t) > cy + vD.y * t) { detras = Math.min(detras, k * 0.2); break; } }
+    return { delante, detras, dc };
+  }
+  const HUECO = 1.2;   // m libres detrás de la cara (CA27 pide ≥ 1; se deja margen)
+  function probar(p, az, hd) { const cx = p.x + Math.sin(az) * hd, cz = p.z + Math.cos(az) * hd, cy = cabeza(p) + Math.sin(0.1) * hd; if (obst.some((o) => Math.hypot(cx - o.x, cz - o.z) < o.r * 0.8)) return { delante: 9, detras: 0 }; return rayo(cx, cy, cz, p); }
+  let hueco = HUECO; const bueno = (r) => r.delante === 0 && r.detras >= hueco;
+  function encuadre(p, conSolon, hd = 2.7, h = HUECO) {
+    hueco = h;
+    const cara = p.yaw;   // hacia dónde mira quien habla
+    let az = null, peor = null, pm = Infinity;
+    for (const hh of [Math.max(h, 2.4), h]) { hueco = hh; for (const k of [0.35, -0.35, 0.6, -0.6, 0.15, -0.15, 0.85, -0.85]) { const a = cara + k, r = probar(p, a, hd); if (bueno(r)) { az = a; break; } const m = r.delante * 10 + Math.max(0, h - r.detras); if (m < pm) { pm = m; peor = a; } } if (az !== null) break; }   /* primero con fondo holgado (2,4 m); si no, con el mínimo */
+    hueco = h;
+    if (az === null) {   // delante no hay hueco: se gira hacia el lado más abierto
+      for (let i = 0; i < 24 && az === null; i++) { const a = cara + Math.PI * (i % 2 ? 1 : -1) * Math.ceil(i / 2) / 12; if (!bueno(probar(p, a, hd))) continue;
+        const nueva = a + 0.35, sx = p.x + Math.sin(nueva) * 2.6, sz = p.z + Math.cos(nueva) * 2.6;
+        if (conSolon && (obst.some((o) => Math.hypot(sx - o.x, sz - o.z) < o.r + 0.4) || Hp(sx, sz) < 0.5)) continue;
+        az = a; p.yaw = nueva; if (conSolon) { solon.x = sx; solon.z = sz; solon.yaw = Math.atan2(p.x - sx, p.z - sz); } }
+    }
+    if (az === null) az = peor;
+    if (!conSolon) p.yaw = az - 0.2 * Math.sign(difAng(az, cara) || 1);   // sin interlocutor (Solón se presenta), mira a la cámara
+    cam.hx = p.x; cam.hz = p.z; cam.hd = hd; cam.hAz = az; cam.hdy = (p.dy || 0) + 0.38; cam.voy = 1;
+  }
+  /* para la prueba de navegador: cómo ha quedado el primer plano con la cámara de verdad */
+  function holgura(x, z, n = 16) {   // distancia media y mínima a lo sólido alrededor de (x, z), a la altura de la cabeza (para elegir sitios)
+    const y = H(x, z) + 1.6, ds = []; for (let i = 0; i < n; i++) { const a = i / n * 6.2832; rc.set(vO.set(x, y, z), vD.set(Math.sin(a), 0, Math.cos(a))); rc.near = 0; rc.far = 30; const h = rc.intersectObjects(solidos, true)[0]; ds.push(h ? h.distance : 30); }
+    return { min: Math.min(...ds), med: ds.reduce((a, b) => a + b, 0) / n, ds };
+  }
+  function planoInfo() {
+    const p = estado.hablando; if (!p) return null; camera.updateMatrixWorld(); const c = camera.position, dx = c.x - p.x, dz = c.z - p.z, dl = Math.hypot(dx, dz) || 1;
+    const r = rayo(c.x, c.y, c.z, p), q = new THREE.Vector3(p.x, cabeza(p), p.z).project(camera);
+    return { quien: p.nombre, frente: +((Math.sin(p.yaw) * dx + Math.cos(p.yaw) * dz) / dl).toFixed(2), delante: r.delante, detras: r.detras === Infinity ? 99 : +r.detras.toFixed(2), cara: [+((q.x + 1) / 2).toFixed(2), +((1 - q.y) / 2).toFixed(2)], asentada: (cam.hablaT || 0) > 0.98, alto: +(c.y - cabeza(p)).toFixed(2) };
+  }
   function hablar(p) {
-    quitarFoco(); if (guiaPaso === 'a' || guiaPaso === 'b') guiaVa('c'); estado.hablando = p; solon.anda = false; estado.destino = null; pista.style.opacity = 0; clearTimeout(tCierre);
+    quitarFoco(); guiaHabla(p); estado.hablando = p; solon.anda = false; estado.destino = null; pista.style.opacity = 0; clearTimeout(tCierre);
     const dx = p.x - solon.x, dz = p.z - solon.z, M = ultM, V = voces(), v = p.voz && V && V.LUGARES[p.voz];
-    solon.yaw = Math.atan2(dx, dz); const fr = !!(v && M && p.voz === 'nobles' && fria(M)); p.yaw = fr ? Math.atan2(dx, dz) : Math.atan2(-dx, -dz);   // frío: te da la espalda
+    solon.yaw = Math.atan2(dx, dz); p.yaw = Math.atan2(-dx, -dz);   // PN7 (CA27): en la conversación siempre te mira; el frío se ve en el gesto y en lo que dice, y fuera de ella, de espaldas
     if (v && M) {
       const sal = v.saludo, clave = claveSaludo(M, p.voz), acts = M.fin ? [] : accionesLugar(p.voz);
       dialogo = { p, v, id: p.voz, acts };
       const pr = acts.length ? porAccion(v.propone, acts[0].id) : null, crisisAjena = (clave === 'hambre' || clave === 'deudas' || clave === 'frio') && !(acts[0] && acts[0].id.startsWith('atender_')), propone = pr;   /* el saludo es lo que propone la primera acción; si hay hambre, deudas o frío que ella no atiende, manda el estado */
-      decir(cabecera(v) + `<p class="pc-frase">«${html(propone && !crisisAjena && !M.fin ? propone : elegir(sal[clave] || sal.defecto))}»</p><div class="pc-frases">` +
-        acts.map((a, i) => `<button type="button" data-i="${i}"><b>${html(a.texto)}</b><small>${pistaCoste(a)}</small></button>`).join('') +
+      const primera = v.primera && !M.fin && !dichas.has(p.voz) ? v.primera : null; if (primera) dichas.add(p.voz);   // PN7: la primera vez, su frase de presentación (Timón, Megacles)
+      if (fria(M) && p.voz === 'nobles') p.gest = { tipo: 'brazos', t0: estado.t, dur: 1.6 };
+      decir(cabecera(v) + `<p class="pc-frase">«${html(primera || (propone && !crisisAjena && !M.fin ? propone : elegir(sal[clave] || sal.defecto)))}»</p><div class="pc-frases">` +
+        acts.map((a, i) => `<button type="button" data-i="${i}"><b>${html(a.texto.replace(/\s*\([^)]*nivel[^)]*\)/, ''))}</b><small>${pistaCoste(a)}</small></button>`).join('') +
         (M.fin ? '' : '<button type="button" data-i="-1" class="pc-no"><b>Ahora no</b></button>') + '</div>');
       if (M.fin) { p.gest = { tipo: 'asiente', t0: estado.t, dur: 1.4 }; tCierre = setTimeout(cerrarDialogo, 3000); }
     } else decir(`<p class="pc-quien"><b>Vecina de la ciudad</b><span class="pc-etq">inventado</span></p><p class="pc-frase">«Buen día, Solón. Dicen que el pueblo espera tus leyes.»</p><div class="pc-frases"><button type="button" data-i="-1" class="pc-no"><b>Ahora no</b></button></div>`);
-    /* cámara: desde el hombro de Solón, de tres cuartos, para ver la cara del otro */
-    cam.hx = p.x; cam.hz = p.z; cam.hd = 2.7;   // plano de conversación: a ~2,5 m, a la altura de los ojos, apuntando a su cabeza
-    const base = Math.atan2(-dx, -dz), malo = (az) => { let n = 0; for (let i = 1; i <= 10; i++) { const x = cam.hx + Math.sin(az) * cam.hd * i / 10, z = cam.hz + Math.cos(az) * cam.hd * i / 10; if (Hp(x, z) < Hp(cam.hx, cam.hz) - 0.5) n += 4; for (const o of obst) { const R = o.r > 2.5 ? o.r * 1.05 : o.r + 0.5; if (o.r > 1.6 && Math.hypot(cam.hx - o.x, cam.hz - o.z) > R && Math.hypot(x - o.x, z - o.z) < R) n++; } } return n; };   /* un obstáculo que ya rodea a quien habla no cuenta; si ningún ángulo queda limpio se elige el menos malo, no uno cualquiera */
-    const ang = [0.45, -0.45, 0.9, -0.9, 1.4, -1.4, 2.2, -2.2, 3.1, 0, 1.9, -1.9, 2.7, -2.7].map((k) => base + k); let mj = ang[0], mn = Infinity; for (const a of ang) { const n = malo(a); if (n < mn) { mn = n; mj = a; if (!n) break; } }
-    cam.hAz = mj;
-    cam.hdy = (p.dy || 0) + 0.38; cam.voy = 1;                              // el ángulo elegido es el primero sin casa ni mesa por medio
+    encuadre(p, true);   /* PN7 (CA27): primer plano de frente, sin casa por medio ni muro a menos de 1 m detrás de la cara */
   }
   /* responder(i): toca la respuesta i; el interlocutor reacciona con una frase y un gesto, y el bocadillo se cierra solo */
   function responder(i) {
     const d = dialogo, G = globalThis.POLITEIA_MOTOR; if (!d || !G) return false;
     if (i < 0 || i >= d.acts.length) { cerrarDialogo(); return true; }
-    const a = d.acts[i], M = ultM, r = d.v.reaccion, r0 = G.resumen(M), ini0 = ini, est0 = M.estacion, anio0 = M.anio, n0 = M.cronica.length; G.jugar(M, a.id); aplicarMotor(M); if (opciones.alCambiar) opciones.alCambiar(M);
-    if (a.id === 'cerrar' || M.fin) { guiaFin(); cerrarDialogo(); finEstacion(M, a, ini0, est0, anio0); return true; }
-    cambioPalabras(M, a, r0, n0); if (guiaPaso && guiaPaso !== 'f') guiaVa('f');
+    const a = d.acts[i], M = ultM, r = d.v.reaccion, r0 = G.resumen(M), ini0 = ini, est0 = M.estacion, anio0 = M.anio, n0 = M.cronica.length; G.jugar(M, a.id);
+    const cerro = a.id === 'cerrar' || !!M.fin || M.estacion !== est0 || M.anio !== anio0;   // PN7: también al gastar el último rato
+    if (cerro) lineaFija = lineaTxt(r0, 0);   // CA2: mientras se lee el cierre, arriba sigue la estación que acaba, ya sin ratos
+    aplicarMotor(M); if (opciones.alCambiar) opciones.alCambiar(M);
+    if (cerro) { guiaFin(); cerrarDialogo(); finEstacion(M, a, ini0, est0, anio0); return true; }
+    cambioPalabras(M, a, r0, n0); guiaDecide(d.id);
     let clave = a.id === 'cerrar' ? 'cerrar' : 'gracias', gst = 'asiente';
     if (a.id.startsWith('ley_')) { const n = M.cronica.slice().reverse().find((c) => c.tipo === 'ley'), no = !!(n && /rechaza/.test(n.texto)); clave = no ? 'rechazado' : 'aprobado'; gst = no ? 'brazos' : 'asiente'; }
     else if (a.id.startsWith('atender_') || a.id.startsWith('favor_')) gst = 'brazos';
@@ -666,9 +733,9 @@ function ponEn(id) {   // teletransporta al gobernante y encuadra el lugar (para
   return true;
 }
 function irALugar(id) {
-    const l = LUG[id]; if (!l || !solon) return false; if (guiaPaso === 'd' && id === 'asamblea') guiaVa('e');
+    const l = LUG[id]; if (!l || !solon) return false; if (guiaPaso === 'd' && id === 'nobles') guiaVa('e');
     const dz = { santuario: 6, asamblea: 9, puerto: 2 }[id] ?? 3;
-    solon.x = l.x + (id === 'agora' ? 3 : 0); solon.z = l.z + dz; solon.yaw = Math.PI; solon.anda = false; estado.destino = null; ponerMapa(false); cam.az = 0; cam.tx = solon.x; cam.tz = solon.z; return true;
+    solon.x = id === 'nobles' ? MEG.x + 0.8 : l.x + (id === 'agora' ? 3 : 0); solon.z = id === 'nobles' ? MEG.z + 4.6 : l.z + dz; solon.yaw = Math.PI; solon.anda = false; estado.destino = null; ponerMapa(false); cam.az = 0; cam.tx = solon.x; cam.tz = solon.z; return true;
   }
   for (const [id, l] of Object.entries(LUG)) { const b = document.createElement('div'); b.className = 'pc-rot pc-btn' + (id === 'agora' ? ' pc-espera' : ''); b.textContent = l.n; b.setAttribute('role', 'button'); b.dataset.id = id; rotDiv.appendChild(b); rots[id] = b;
     b.addEventListener('click', () => irALugar(id)); }
@@ -681,6 +748,7 @@ function irALugar(id) {
   function tamano() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
   onW('resize', tamano); tamano();
   const fuerza = new THREE.Vector3(); const mirar = new THREE.Vector3(); const qpos = new THREE.Vector3();
+  const hb0 = (hb) => hb > 0.02;
   function paso(dt, t) {
     estado.t = t;
     if (!estado.congelado) {
@@ -697,7 +765,9 @@ function irALugar(id) {
     cam.tx = lerp(cam.tx, objX, 1 - Math.exp(-dt * (cam.mapa ? 5 : 8))); cam.tz = lerp(cam.tz, objZ, 1 - Math.exp(-dt * (cam.mapa ? 5 : 8)));
     cam.mapaT = lerp(cam.mapaT, cam.mapa ? 1 : 0, 1 - Math.exp(-dt * 4)); cam.hablaT = lerp(cam.hablaT || 0, cam.voy, 1 - Math.exp(-dt * 4));
     const hb = cam.hablaT || 0; const hor = innerWidth > innerHeight;   // en horizontal, la cámara más baja y más lejos
+    if (solon.anda && !(g0 && g0.mov) && !cam.mapa && !hb0(hb)) cam.az += difAng(solon.yaw + Math.PI, cam.az) * (1 - Math.exp(-dt * 1.6));   // PN7: al andar, la cámara vuelve poco a poco detrás de él
     let az = cam.az, el = hor ? cam.el * 0.8 : cam.el, d = hor ? cam.d * 1.25 : cam.d, tx = cam.tx, tz = cam.tz;
+    { const k = (cam.hombro || 0) * (1 - hb) * (1 - cam.mapaT); tx += Math.cos(az) * k; tz -= Math.sin(az) * k; }   // PN7 (CA31): al hombro, Solón a la izquierda del centro
     if (hb > 0.001 && cam.hx !== undefined) { const da = Math.atan2(Math.sin(cam.hAz - az), Math.cos(cam.hAz - az)); az += da * hb; el = lerp(el, 0.1, hb); d = lerp(d, cam.hd || 5, hb); tx = lerp(tx, cam.hx, hb); tz = lerp(tz, cam.hz, hb); }
     const ty = Hp(tx, tz) + lerp(1.35, 1.3, hb) + (cam.dy || 0) + hb * (cam.hdy || 0);
     if (cam.mapaT > 0.002) {
@@ -706,7 +776,7 @@ function irALugar(id) {
       mirar.set(lerp(tx, 2, cam.mapaT), lerp(ty, 14, cam.mapaT), lerp(tz, -16, cam.mapaT)); camera.up.set(0, 1, 0).lerp(new THREE.Vector3(0, 0, -1), sstep(0.5, 1, cam.mapaT)).normalize(); camera.lookAt(mirar);
     } else {
       camera.position.set(tx + Math.sin(az) * Math.cos(el) * d, ty + Math.sin(el) * d, tz + Math.cos(az) * Math.cos(el) * d);
-      { let tm = 1; const cx = camera.position.x, cy = camera.position.y, cz = camera.position.z;   // si hay una casa entre el gobernante y la cámara, la cámara se acerca y sube un poco
+      if (hb < 0.5) { let tm = 1; const cx = camera.position.x, cy = camera.position.y, cz = camera.position.z;   // si hay una casa entre el gobernante y la cámara, la cámara se acerca y sube un poco (en el primer plano no: su encuadre ya busca hueco, PN7)
         for (let i = 1; i <= 16 && tm === 1; i++) { const t = i / 16, x = tx + (cx - tx) * t, z = tz + (cz - tz) * t, y = ty + (cy - ty) * t;
           for (const o of obst) if (o.r > 2.5 && Math.hypot(x - o.x, z - o.z) < o.r * 1.05 && Math.hypot(tx - o.x, tz - o.z) > o.r * 1.05 && y < H(o.x, o.z) + 1.7 * o.r + 1) { tm = Math.max(0.2, (i - 2) / 16); break; } }
         if (tm < 1) camera.position.set(tx + (cx - tx) * tm, cy + (1 - tm) * 3 + 0.5, tz + (cz - tz) * tm); }
@@ -721,13 +791,13 @@ function irALugar(id) {
     secoU.value += (secoMeta - secoU.value) * (1 - Math.exp(-dt * 1.5));
     if (enfado) for (const p of corrillo) if (!p.gest && t >= (p.sgest || 0)) { p.gest = { tipo: 'brazos', t0: t, dur: 1.4 }; p.sgest = t + 1.8 + azar() * 1.6; }
     { const on = guiaPaso === 'a' && !!guiaPunto && !cam.mapa; aroSuelo.visible = on; if (on) { aroSuelo.position.set(guiaPunto.x, Hp(guiaPunto.x, guiaPunto.z) + 0.12, guiaPunto.z); aroSuelo.scale.setScalar(1.3 + 0.14 * Math.sin(t * 3.2)); } }
-    for (const p of gente) if (p.voz) { const a = aroDe(p), on = (esperanIds.includes(p.voz) || p === guiaAro) && estado.hablando !== p && !cam.mapa; a.visible = on; if (on) { a.position.set(p.x, Hp(p.x, p.z) + (p.dy || 0) + 0.1, p.z); a.scale.setScalar(1 + 0.12 * Math.sin(t * 3.2 + p.fase)); } }
-    { const ocu = cam.mapa || bocadillo.classList.contains('pc-abierto'); if (ocu !== avOculto) { avOculto = ocu; $('avisos').style.display = ocu || !avisosL.length ? 'none' : ''; if (ocu) $('frase').style.opacity = 0; } }
+    for (const p of gente) if (p.voz) { const a = aroDe(p), on = (esperanIds.includes(p.voz) || p === guiaAro) && estado.hablando !== p && !cam.mapa; a.visible = on; if (on) { a.position.set(p.x, Hp(p.x, p.z) + (p.dy || 0) + 0.1, p.z); a.scale.setScalar((p === guiaAro ? 1.45 : 1) * (1 + 0.12 * Math.sin(t * 3.2 + p.fase))); } }
+    { const ocu = cam.mapa || bocadillo.classList.contains('pc-abierto') || !!guiaPaso || introI >= 0; if (ocu !== avOculto) { avOculto = ocu; $('avisos').style.display = ocu || !avisosL.length ? 'none' : ''; if (ocu) $('frase').style.opacity = 0; } }
     guiaTick(); actualizarHumo(t, dt); pintarGente(t); aguaMat.uniforms.uT.value = t;
     // rótulos
     if (cam.mapaT > 0.9) {
       const col = [];
-      for (const [id, l] of Object.entries(LUG)) { const [x, y, ok] = proyectar(new THREE.Vector3(l.x, H(l.x, l.z) + (id === 'agora' ? 0 : 4), l.z)); const r = rots[id], mw = (r.offsetWidth || 90) / 2 + 4; col.push({ r, mw, x: clamp(x, mw, innerWidth - mw), y: clamp(y, 40, innerHeight - 8), ok }); }
+      for (const [id, l] of Object.entries(LUG)) { const [x, y, ok] = proyectar(new THREE.Vector3(l.x, H(l.x, l.z) + (id === 'agora' ? 0 : 4), l.z)); const r = rots[id], mw = (r.offsetWidth || 90) / 2 + 4; col.push({ r, mw, x: clamp(x, mw, innerWidth - mw), y: clamp(y, innerWidth > innerHeight ? 78 : 96, innerHeight - 8), ok }); }
       col.sort((a, b) => a.y - b.y);                                  // empuje vertical: el que pisa a otro más arriba baja debajo de él
       for (let i = 1; i < col.length; i++) for (let j = 0; j < i; j++) if (Math.abs(col[i].x - col[j].x) < col[i].mw + col[j].mw && Math.abs(col[i].y - col[j].y) < 36) col[i].y = col[j].y + 36;
       for (const c of col) { c.r.style.transform = `translate(${c.x.toFixed(1)}px,${Math.min(c.y, innerHeight - 6).toFixed(1)}px) translate(-50%,-100%)`; c.r.style.visibility = c.ok ? 'visible' : 'hidden'; }
@@ -752,6 +822,7 @@ function irALugar(id) {
   { let n = 0; for (const c of CAMPOS) for (const [u, v] of [[-1, -1], [1, -1], [-1, 1], [1, 1], [0, -1], [0, 1], [-0.5, 1], [0.5, -1]]) {
       const dx = u * (c.w / 2 - 0.5), dz = v * (c.h / 2 - 0.5), co = Math.cos(c.r), si = Math.sin(c.r), x = c.x + dx * co - dz * si, z = c.z + dx * si + dz * co;
       horoi.setMatrixAt(n++, new THREE.Matrix4().compose(new THREE.Vector3(x, H(x, z) + 0.42, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(0.05 * (n % 3 - 1), azar() * 6, 0.07 * (n % 2 ? 1 : -1))), new THREE.Vector3(1, 1, 1))); }
+    { const f = Math.atan2(UMBRAL.x - TIMON.x, UMBRAL.z - TIMON.z), x = TIMON.x - Math.sin(f) * 0.9 + Math.cos(f) * 0.55, z = TIMON.z - Math.cos(f) * 0.9 - Math.sin(f) * 0.55; horoi.setMatrixAt(n++, new THREE.Matrix4().compose(new THREE.Vector3(x, H(x, z) + 0.42, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(0.04, 0.5, -0.06)), new THREE.Vector3(1.15, 1.15, 1.15))); }   // PN7: la piedra de deuda de Timón
     horoi.count = n; horoi.castShadow = true; horoi.receiveShadow = true; horoi.frustumCulled = false; scene.add(horoi); }
   const generoGrupos = [], cargaGrupos = [], plataGrupos = [], barcos = []; let nExtra = 0, varadosAhora = false;
   function colocarBarcos(varados) {
@@ -764,14 +835,14 @@ function irALugar(id) {
   const AV_DERROTA = { d1: ['Te amenaza el destierro', 'Quieren desterrarte por ostracismo.', 'agora'], d8: ['Te llevan a juicio', 'Te citan ante el tribunal.', 'asamblea'], d2: ['Hay puñales entre los nobles', 'Tu guardia murmura: alguien prepara un golpe.', 'nobles'], d7: ['Sin plata', 'La plata se acaba y los remeros no cobran.', 'muelle'], d10: ['La flota se pierde', 'Media flota se ha perdido.', 'muelle'], d11: ['Falta un heredero', 'Envejeces y nadie podrá sucederte.', 'casa'] };
   /* con quién hablar: los interlocutores cuyas acciones resuelven el aviso (por salidas o por crisis) */
   const DONDE = { campos: 'los campos', agora: 'el ágora', nobles: 'las casas nobles', muelle: 'el puerto', asamblea: 'la asamblea', santuario: 'el santuario', casa: 'tu casa', puerta: 'la puerta' };
-  const conArticulo = (n) => /^Tu /.test(n) ? n.charAt(0).toLowerCase() + n.slice(1) : /^[A-ZÁÉÍÓÚ][a-záéíóúñ]+$/.test(n) && n === 'Megacles' ? n : 'el ' + n.charAt(0).toLowerCase() + n.slice(1);   /* «el armador del Falero», «tu esposa», «Megacles» */
+  const conArticulo = (n) => /^Tu /.test(n) ? n.charAt(0).toLowerCase() + n.slice(1) : /^(Megacles|Timón)$/.test(n) ? n : 'el ' + n.charAt(0).toLowerCase() + n.slice(1);   /* «el armador del Falero», «tu esposa», «Megacles» */
   function conQuien(M, ids) {
     const G = globalThis.POLITEIA_MOTOR, V = voces(), mapa = (V && V.LUGAR_MOTOR) || {}, vs = [];
     try { for (const a of G.acciones(M)) if (ids.some((i) => i === a.id || (i.endsWith('*') && a.id.startsWith(i.slice(0, -1))))) { const v = mapa[a.lugar] || a.lugar, n0 = V && V.LUGARES[v] && V.LUGARES[v].nombre, n = n0 && conArticulo(n0); if (n && !vs.includes(n)) vs.push(n); } } catch (e) { /* sin motor */ }
     return vs.slice(0, 2);
   }
   function construirAvisos(M, r, hambre, sal) {
-    const L = [], ya = new Set(), poner1 = (txt, frase, foco, ids) => { if (ya.has(txt)) return; ya.add(txt); const q = conQuien(M, ids || []); L.push({ txt, frase: frase + (q.length ? ' Habla con ' + q.join(' o con ') + '.' : ' Ve a ' + (DONDE[foco] || 'la ciudad') + '.'), foco }); };
+    const L = [], ya = new Set(), poner1 = (txt, frase, foco, ids) => { if (ya.has(txt)) return; ya.add(txt); const q = conQuien(M, ids || []); L.push({ txt, frase: frase + (q.length ? ' Habla con ' + q.join(' o con ') + '.' : ' Ve ' + ((DONDE[foco] || '').startsWith('el ') ? 'al ' + DONDE[foco].slice(3) : 'a ' + (DONDE[foco] || 'la ciudad')) + '.'), foco }); };
     for (const a of r.amenazas) { const s0 = a.salidas[0] || '', tipo = s0.startsWith('atender_') ? s0.split(':')[1] : null, d = tipo && CRISIS_AV[tipo] || AV_DERROTA[a.derrota] || [a.texto, a.texto, 'agora']; poner1(d[0], d[1], d[2], a.salidas); }
     for (const c of r.crisis.slice().sort((a, b) => b.nivel - a.nivel)) { const d = CRISIS_AV[c.tipo]; if (d) poner1(d[0], d[1], d[2], ['atender_a:' + c.tipo, 'atender_b:' + c.tipo]); }
     if (hambre) poner1('Hay hambre', 'El grano se acaba.', 'campos', ['atender_a:hambre', 'atender_b:hambre']);
@@ -788,17 +859,29 @@ function irALugar(id) {
     const c = $('avisos'); if (!c) return; c.innerHTML = ''; avOculto = false; c.style.display = avisosL.length ? '' : 'none';
     avisosL.forEach((a, i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = a.txt; b.addEventListener('click', () => tocarAviso(i)); c.appendChild(b); });
   }
+  /* PN7 (CA2): la línea de arriba dice estación, año, quién eres, tu edad y los ratos que quedan, un sol por rato.
+     «Primavera · 594 a.C. · Solón, 40 · ☀☀☀☀ 4 ratos». De pie, los ratos van en una segunda línea. */
+  let lineaFija = null;
+  function lineaTxt(r, ratos) {
+    const est = r.estacion || 'primavera', n = Math.max(0, ratos == null ? (r.ratos ?? 4) : ratos);
+    return [est.charAt(0).toUpperCase() + est.slice(1) + ' · ' + Math.abs(r.anio) + ' a.C. · ' + r.gobernante + ', ' + r.edad, (n ? '☀'.repeat(n) + ' ' : '') + n + (n === 1 ? ' rato' : ' ratos')];
+  }
+  function pintaLinea(l) {
+    LINEA = l[0] + ' · ' + l[1]; const n = l[1].replace(/[^☀]/g, '').length, el = $('linea');
+    el.innerHTML = '<span class="pc-l1">' + html(l[0]) + '</span><span class="pc-lsep"> · </span><span class="pc-l2"><i>' + '☀'.repeat(n) + '</i>' + html(l[1].slice(n)) + '</span>';
+    el.setAttribute('aria-label', LINEA);
+  }
   function aplicarMotor(M) {
     if (M) ultM = M; M = ultM; const G = globalThis.POLITEIA_MOTOR; if (!M || !G) return;
     const r = G.resumen(M), est = r.estacion || 'primavera';
-    LINEA = est.charAt(0).toUpperCase() + est.slice(1) + ' · ' + Math.abs(r.anio) + ' a.C. · ' + r.gobernante + ', ' + r.edad + ' años'; $('linea').textContent = LINEA;
+    pintaLinea(lineaFija || lineaTxt(r));
     luz(est);
     const cu = M.ciudad, hambre = cu.grano < 20 || M.crisis.some((c) => c.tipo === 'hambre');
     nExtra = Math.min(3, Math.floor((cu.naves || 0) / 25));            // naves: un barco más en el muelle cada 25
     colocarBarcos(est === 'invierno');                                  // el puerto cierra en invierno: los barcos, varados en la arena
     for (const g of generoGrupos) g.visible = !hambre;                  // hambre: los puestos del ágora, sin género
     const nv = clamp(Math.round(2 + cu.concordia / 100 * 6), 2, 8); vecinosNP.forEach((p, i) => { p.oculta = i >= nv; });   // concordia: más o menos vecinos en el ágora
-    if (megacles && estado.hablando !== megacles) megacles.yaw = fria(M) ? Math.atan2(MEG.x - LUG.agora.x, MEG.z - LUG.agora.z) : 0.9;   // sin apoyo de la Costa, Megacles te da la espalda
+    if (megacles && estado.hablando !== megacles) megacles.yaw = fria(M) ? Math.atan2(MEG.x - LUG.agora.x, MEG.z - LUG.agora.z) : 0.2;   // sin apoyo de la Costa, Megacles te da la espalda
     horoi.visible = !(r.leyes && r.leyes.seisactia === 'en_pie');       // sin seisactia, las piedras de deuda siguen en los campos
     /* más estado en el mundo */
     secoMeta = hambre ? 1 : 0; humos.forEach((h, i) => { h.off = hambre && i % 2 === 1; });
@@ -817,17 +900,25 @@ function irALugar(id) {
   const marcaVista = () => { try { return !!localStorage.getItem(MARCA); } catch (e) { return false; } };
   const marcarVista = () => { try { localStorage.setItem(MARCA, '1'); } catch (e) { /* sin almacenamiento */ } };
   const guiaDe = (v) => gente.find((p) => p.voz === v) || null;
-  const GUIA_TXT = { a: 'Toca el suelo junto al aro dorado para andar', b: 'Mantén el dedo sobre él para hablar', c: 'Toca el mapa para ir a otro sitio', e: 'Habla con el heraldo y propón una ley' };
+  /* PN7: la guía lleva a Timón (paso b), a Megacles por el mapa (c, d, e), al heraldo de la Asamblea (f) y de vuelta a casa (g) */
+  const GUIA_TXT = { a: 'Toca el suelo junto al aro dorado para andar', b: 'Mantén el dedo sobre Timón para hablar con él', c: 'Megacles te espera en su casa. Toca el mapa', e: 'Mantén el dedo sobre Megacles para hablar con él', f: 'El heraldo te espera en la Asamblea. Ve andando o por el mapa' };
   function guiaTexto() {
-    if (!guiaPaso) return ''; if (guiaPaso === 'd') return cam.mapa ? 'Toca la Asamblea' : 'Abre el mapa y toca la Asamblea';
-    if (guiaPaso === 'f') return 'Vuelve a casa y habla con tu esposa para cerrar ' + (ultM && ultM.estacion === 'primavera' ? 'la primavera' : 'la estación');
+    if (!guiaPaso) return ''; if (guiaPaso === 'd') return cam.mapa ? 'Toca «Casas nobles»' : 'Abre el mapa y toca «Casas nobles»';
+    if (guiaPaso === 'g') return 'Vuelve a casa y habla con tu esposa para cerrar ' + (ultM && ultM.estacion === 'primavera' ? 'la primavera' : 'la estación');
     return GUIA_TXT[guiaPaso] || '';
   }
   function rotEspera() { for (const [id, b] of Object.entries(rots)) b.classList.toggle('pc-espera', guiaPaso ? id === guiaRot : id === 'agora'); }
   function guiaVa(n) {
-    if (n !== 'a' && guiaCam0) { cam.el = guiaCam0.el; cam.d = guiaCam0.d; guiaCam0 = null; }
-    guiaPaso = n; guiaAro = n === 'b' ? guiaObj : n === 'e' ? guiaDe('asamblea') : n === 'f' ? guiaDe('casa') : null;
-    guiaRot = n === 'd' ? 'asamblea' : n === 'f' ? 'casa' : null; rotEspera(); $('mapa').classList.toggle('pc-pulsa', n === 'c');
+    guiaPaso = n; guiaAro = n === 'b' ? guiaObj : n === 'e' ? guiaDe('nobles') : n === 'f' ? guiaDe('asamblea') : n === 'g' ? guiaDe('casa') : null;
+    guiaRot = n === 'd' ? 'nobles' : n === 'f' ? 'asamblea' : n === 'g' ? 'casa' : null; rotEspera(); $('mapa').classList.toggle('pc-pulsa', n === 'c');
+  }
+  function guiaHabla(p) {   // al abrir una conversación
+    if (guiaPaso === 'a' || guiaPaso === 'b') guiaVa('c');
+    else if ((guiaPaso === 'c' || guiaPaso === 'd' || guiaPaso === 'e') && p.voz === 'nobles') guiaVa('f');
+  }
+  function guiaDecide(id) {   // tras una decisión en el lugar id
+    if (!guiaPaso || guiaPaso === 'g') return;
+    if (id === 'asamblea') guiaVa('g'); else if (id === 'nobles' && 'abcde'.includes(guiaPaso)) guiaVa('f');
   }
   /* punto libre para el aro del paso a: entre 2,5 y 6 m de Solón, que proyecte entre el 27 % y el 68 % de la altura y 20-80 % del ancho; gusta lejos y hacia el interlocutor que espera */
   const guiaPuntua = (x, z) => { const q = aPantalla(x, z); return Math.abs(q[1] / innerHeight - 0.47) + Math.abs(q[0] / innerWidth - 0.5) * 0.5; };
@@ -835,7 +926,7 @@ function irALugar(id) {
     camera.updateMatrixWorld(); const a0 = Math.atan2(obj.x - solon.x, obj.z - solon.z); let mejor = null, mp = Infinity, rescate = null, rp = Infinity;
     for (const r of [6, 5.5, 5, 4.5, 4, 3.5, 3, 2.5]) for (let k = 0; k < 36; k++) {
       const a = a0 + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 0.17, x = solon.x + Math.sin(a) * r, z = solon.z + Math.cos(a) * r;
-      if (H(x, z) < 1.2 || pend(x, z) > 0.45 || !libre(x, z, 0.6, 1.4)) continue;
+      if (H(x, z) < 1.2 || pend(x, z) > 0.62 || obst.some((o) => Math.hypot(o.x - x, o.z - z) < o.r + 0.5) || Math.hypot(x - TIMON.x, z - TIMON.z) < 1.6) continue;   // PN7: junto a casa también vale (la cámara va al hombro)
       const q = aPantalla(x, z), f = q[1] / innerHeight, w = q[0] / innerWidth, sc = Math.ceil(k / 2) * 0.17 * 2 + (6 - r) * 0.3;
       if (f >= 0.27 && f <= 0.68 && w >= 0.2 && w <= 0.8 && sc < mp) { mp = sc; mejor = { x, z }; }
       const pu = guiaPuntua(x, z); if (pu < rp) { rp = pu; rescate = { x, z }; }
@@ -845,11 +936,11 @@ function irALugar(id) {
   function guiaIniciar() {
     if (!ultM || ultM.paso !== 0 || ultM.fin || marcaVista() || !solon) return;
     let mejor = megacles, md = Infinity; for (const p of gente) if (p.voz && esperanIds.includes(p.voz)) { const d = Math.hypot(p.x - solon.x, p.z - solon.z); if (d < md) { md = d; mejor = p; } }
-    guiaObj = mejor; $('saltar').hidden = false; pista.textContent = ''; pista.style.display = 'none'; guiaVa('a');
-    guiaPunto = { x: solon.x, z: solon.z + 3 }; guiaOk = false; guiaCam0 = { el: cam.el, d: cam.d }; cam.el = 0.95; cam.d = 21;   /* cámara más alta y lejana mientras dura el paso a: así el suelo a 5-6 m entra en cuadro y las casas no la tapan */
+    guiaObj = guiaDe('puerta') || mejor; $('saltar').hidden = false; pista.textContent = ''; pista.style.display = 'none'; guiaVa('a');
+    guiaPunto = { x: solon.x, z: solon.z + 3 }; guiaOk = false;   /* PN7: la cámara sigue al hombro (antes subía casi a vista de pájaro, PN6-1) */
       /* el punto del aro se elige en el primer cuadro, con la cámara ya puesta; el aro del paso a va en el suelo, a unos 5-6 m de Solón, hacia el interlocutor; la cámara no se mueve */
   }
-  function guiaFin() { if (guiaCam0) { cam.el = guiaCam0.el; cam.d = guiaCam0.d; guiaCam0 = null; } if (guiaPaso) marcarVista(); guiaPunto = null; guiaPaso = null; guiaAro = guiaRot = null; $('saltar').hidden = true; $('mapa').classList.remove('pc-pulsa'); rotEspera(); }
+  function guiaFin() { if (guiaPaso) marcarVista(); guiaPunto = null; guiaPaso = null; guiaAro = guiaRot = null; $('saltar').hidden = true; $('mapa').classList.remove('pc-pulsa'); rotEspera(); }
   $('saltar').addEventListener('click', () => guiaFin());
   function guiaTick() {
     const g = $('guia'); if (!g || !solon) return;
@@ -862,11 +953,14 @@ function irALugar(id) {
     g.style.display = txt && !pagAbierta ? 'block' : 'none'; g.classList.toggle('pc-alto', alto);
   }
   /* qué cambió al decidir: una o dos líneas en palabras, sin cifras */
+  /* PN7 (PN6, punto 6): los bandos, dichos con quién son. Heródoto 1.59 y Aristóteles, Const. Aten. 13.4: la Llanura (los nobles
+     con tierras, Licurgo), la Costa (Megacles; gente de mar y de comercio, «probable») y la Montaña (los más pobres, luego Pisístrato). */
+  const BANDO_TXT = { llanura: 'Los nobles de la Llanura', costa: 'Los mercaderes de la Costa', montana: 'Los pobres de la Montaña' };
   function cambioPalabras(M, a, r0, n0) {
     const G = globalThis.POLITEIA_MOTOR, r1 = G.resumen(M), L = [];
     if (a.id.startsWith('ley_')) { const nl = M.cronica.slice(n0).find((c) => c.tipo === 'ley'), m = nl && nl.texto.match(/«([^»]+)»/); L.push(nl && /rechaza/.test(nl.texto) ? 'La ley no pasó' : 'Ley aprobada: ' + (m ? m[1] : 'la propuesta')); }
-    const NB = { llanura: 'La Llanura', costa: 'La Costa', montana: 'La Montaña' }, bs = r1.bandos.map((b, i) => ({ id: b.id, d: b.apoyo - r0.bandos[i].apoyo })).filter((b) => Math.abs(b.d) >= 2).sort((x, y) => Math.abs(y.d) - Math.abs(x.d));
-    for (const b of bs) L.push(NB[b.id] + ' te aprecia ' + (b.d > 0 ? 'más' : 'menos'));
+    const NB = BANDO_TXT, bs = r1.bandos.map((b, i) => ({ id: b.id, d: b.apoyo - r0.bandos[i].apoyo })).filter((b) => Math.abs(b.d) >= 2).sort((x, y) => Math.abs(y.d) - Math.abs(x.d));
+    for (const b of bs) L.push(NB[b.id] + ' te aprecian ' + (b.d > 0 ? 'más' : 'menos'));
     const c0 = r0.ciudad, c1 = r1.ciudad;
     if (Math.abs(c1.grano - c0.grano) >= 2) L.push((c1.grano > c0.grano ? 'Más' : 'Menos') + ' grano en la ciudad');
     if (Math.abs(c1.concordia - c0.concordia) >= 2) L.push((c1.concordia > c0.concordia ? 'Más' : 'Menos') + ' concordia');
@@ -880,7 +974,7 @@ function irALugar(id) {
       '<div class="pc-bots">' + o.botones.map((b) => { pagFns[b.id] = b.fn; return `<button type="button" data-b="${b.id}"${b.id === 'seguir' || b.id === 'repetir' ? ' class="pc-prim"' : ''}>${html(b.txt)}</button>`; }).join('') + '</div>';
     pagAbierta = true; c.classList.remove('pc-abierto'); void c.offsetWidth; c.classList.add('pc-abierto');
   }
-  function pagCerrar() { pagAbierta = false; $('pagina').classList.remove('pc-abierto'); }
+  function pagCerrar() { pagAbierta = false; $('pagina').classList.remove('pc-abierto'); if (lineaFija) { lineaFija = null; aplicarMotor(); } }
   const pagClic = (id) => { const b = $('pagina').querySelector('button[data-b="' + id + '"]'); if (!b || !pagAbierta) return false; b.click(); return true; };
   $('pagina').addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('button[data-b]'); if (b && pagFns[b.dataset.b]) pagFns[b.dataset.b](); });
   function finEstacion(M, a, ini0, est0, anio0) {
@@ -893,8 +987,8 @@ function irALugar(id) {
     for (const c of M.cronica) if (c.estacion === est0 && c.anio === anio0 && ['ley', 'crisis', 'cosecha'].includes(c.tipo)) { const t = c.texto.replace(/\s*\([^)]*\)/g, '').trim(); if (t && !/\d/.test(t) && !F.includes(t)) F.push(/[.!?]$/.test(t) ? t : t + '.'); }
     const P = F.slice(0, 2);
     if (r0) {
-      const NB = { llanura: 'La Llanura', costa: 'La Costa', montana: 'La Montaña' }, bs = r1.bandos.map((b, i) => ({ id: b.id, d: b.apoyo - r0.bandos[i].apoyo })).filter((b) => Math.abs(b.d) >= 3).sort((x, y) => Math.abs(y.d) - Math.abs(x.d));
-      if (bs.length) P.push(NB[bs[0].id] + ' te aprecia ' + (bs[0].d > 0 ? 'más' : 'menos') + ' que al empezar.');
+      const NB = BANDO_TXT, bs = r1.bandos.map((b, i) => ({ id: b.id, d: b.apoyo - r0.bandos[i].apoyo })).filter((b) => Math.abs(b.d) >= 3).sort((x, y) => Math.abs(y.d) - Math.abs(x.d));
+      if (bs.length) P.push(NB[bs[0].id] + ' te aprecian ' + (bs[0].d > 0 ? 'más' : 'menos') + ' que al empezar.');
       const dg = r1.ciudad.grano - r0.ciudad.grano, dc = r1.ciudad.concordia - r0.ciudad.concordia, dp = r1.ciudad.plata - r0.ciudad.plata;
       if (Math.abs(dg) >= 4) P.push(dg > 0 ? 'Los graneros acabaron la estación más llenos.' : 'El grano escaseó más que al empezar.');
       if (Math.abs(dc) >= 3) P.push(dc > 0 ? 'Hay más concordia en las calles.' : 'Hay más rencor en las calles.');
@@ -905,11 +999,67 @@ function irALugar(id) {
     pagAbrir({ titulo: 'Fin ' + (est0 === 'primavera' ? 'de la ' : 'del ') + est0 + ', ' + Math.abs(anio0) + ' a.C.', frases: P.slice(0, 4), espera: am ? am.texto : '', botones: [{ id: 'seguir', txt: 'Seguir: ' + sig, fn: pagCerrar }] });
   }
 
+  /* ---------------- PN7·E2: Solón se presenta en el umbral de su casa (CA1) ----------------
+     Tres frases de su vida, de cerca y de frente; se pasan tocando o deslizando, o solas cada 6,5 s (3 × 6,5 < 20 s).
+     Fuentes: Aristóteles, Const. Aten. 2.2 (los pobres, esclavos de los ricos con sus hijos), 5.1–2 (los dos bandos eligen a Solón
+     mediador y arconte); Plutarco, Solón 14 (los ricos lo aceptan por rico, los pobres por honrado). Dictamen: histórico. */
+  const INTRO = ['Soy Solón, de Atenas. Los pobres deben tanto que los ricos los venden como esclavos, a ellos y a sus hijos.',
+    'Los ricos tienen miedo: si el pueblo se alza, perderán sus tierras, y quizá la vida.',
+    'Unos y otros me han elegido árbitro y arconte. Tengo un año para que Atenas no se rompa.'];
+  let introI = -1, tIntro = 0, introX = 0;
+  const debeIntro = () => !!(ultM && ultM.paso === 0 && !ultM.fin && !marcaVista());
+  function alHombro() {   // CA31: detrás del hombro, Solón grande; si detrás hay una casa, la cámara se va de lado (sin subir a vista de pájaro)
+    cam.el = 0.22; cam.d = 5.2; cam.voy = 0; let mejor = solon.yaw + Math.PI;
+    for (const k of [0, 0.35, -0.35, 0.7, -0.7, 1.05, -1.05, 1.4, -1.4, 1.75, -1.75]) { const a = solon.yaw + Math.PI + k, dh = Math.cos(0.22) * 5.2, cx = solon.x + Math.sin(a) * dh, cz = solon.z + Math.cos(a) * dh, cy = cabeza(solon) + Math.sin(0.22) * 5.2;
+      if (obst.some((o) => Math.hypot(cx - o.x, cz - o.z) < o.r)) continue; const r = rayo(cx, cy, cz, solon); if (r.delante !== 0) continue;
+      let bordes = 0; for (const sg of [-1, 1]) for (const ad of [0, 3]) { const fx = -Math.sin(a), fz = -Math.cos(a), lx = solon.x + fx * ad + Math.cos(a) * ((cam.hombro || 0) + sg * (1.0 + ad * 0.25)), lz = solon.z + fz * ad - Math.sin(a) * ((cam.hombro || 0) + sg * (1.0 + ad * 0.25)), ly = Hp(solon.x, solon.z) + 0.9, dx = lx - cx, dy = ly - cy, dz = lz - cz, dl = Math.hypot(dx, dy, dz); rc.set(vO.set(cx, cy, cz), vD.set(dx / dl, dy / dl, dz / dl)); rc.near = 0; rc.far = dl; if (rc.intersectObjects(solidos, true).length) bordes++; }   /* rayos a los bordes del cuadro, junto a Solón y un poco más allá */
+      if (!bordes) { mejor = a; break; } if (mejor === solon.yaw + Math.PI && k === 0) mejor = a; }   /* sin pared pegada a los lados del cuadro; si no hay, la primera libre */
+    cam.az = mejor;
+  }
+  function introVa(i) {
+    clearTimeout(tIntro); introI = i; if (i >= INTRO.length) return introFin();
+    const c = $('intro'); c.querySelector('.pc-intro-frase').textContent = '«' + INTRO[i] + '»'; c.querySelector('.pc-intro-puntos').textContent = INTRO.map((_, k) => (k === i ? '●' : '○')).join('');
+    if (i > 0) solon.gest = { tipo: i === 1 ? 'brazos' : 'asiente', t0: estado.t, dur: 1.4 };
+    tIntro = setTimeout(() => introVa(introI + 1), API.introMs);
+  }
+  function introIniciar() {
+    cerrarDialogo(); quitarFoco(); ponerMapa(false); solon.x = UMBRAL.x; solon.z = UMBRAL.z; solon.yaw = UMBRAL.yaw; solon.anda = false; estado.destino = null; cam.tx = solon.x; cam.tz = solon.z;
+    estado.hablando = solon; encuadre(solon, false, 2.6, 3); pista.style.opacity = 0; $('intro').hidden = false; introVa(0);
+  }
+  function introFin() { clearTimeout(tIntro); introI = -1; $('intro').hidden = true; if (estado.hablando === solon) estado.hablando = null; solon.yaw = aTimon(solon.x, solon.z); alHombro(); guiaIniciar(); }   // se vuelve hacia Timón, que le espera
+  $('intro').addEventListener('pointerdown', (e) => { introX = e.clientX; e.preventDefault(); });
+  $('intro').addEventListener('pointerup', (e) => { e.preventDefault(); if (introI >= 0) introVa(introI + 1); void introX; });
+
+  /* ---------------- PN7: escenas directas para el examinador (E2–E6) y para las capturas ---------------- */
+  function escena(id) {
+    const G = globalThis.POLITEIA_MOTOR; if (!G || !solon) return false;
+    try { localStorage.removeItem(MARCA); } catch (e) { /* sin almacenamiento */ }
+    clearTimeout(tIntro); introI = -1; $('intro').hidden = true; pagCerrar(); lineaFija = null; dichas.clear(); cerrarDialogo(); guiaPaso = null;
+    const M = G.nueva({ semilla: 7 }); aplicarMotor(M); if (opciones.alCambiar) opciones.alCambiar(M);
+    solon.x = UMBRAL.x; solon.z = UMBRAL.z; solon.yaw = aTimon(UMBRAL.x, UMBRAL.z); cam.tx = solon.x; cam.tz = solon.z; alHombro();
+    if (id === 'E2') { introIniciar(); return true; }
+    guiaIniciar();
+    if (id === 'E3') return true;
+    if (id === 'E4') { guiaVa('b'); return hablarCon('puerta'); }
+    if (id === 'E5') { guiaVa('e'); irALugar('nobles'); return hablarCon('nobles'); }
+    if (id === 'E6') {   // una decisión con Megacles (un rato menos) y la guía lleva a la Asamblea: aro dorado bajo el heraldo
+      guiaVa('e'); hablarCon('nobles'); responder(0); cerrarDialogo(); guiaVa('f');
+      const h = guiaDe('asamblea'); solon.x = h.x + 1.6; solon.z = h.z + 7.2; solon.yaw = Math.atan2(h.x - solon.x, h.z - solon.z); solon.anda = false; estado.destino = null; cam.tx = solon.x; cam.tz = solon.z; alHombro(); return true;
+    }
+    return false;
+  }
+  /* cuánto mide Solón en la pantalla (CA31) y qué botones fijos hay (CA33: solo mapa y salir) */
+  function altoGobernante() { camera.updateMatrixWorld(); const y = Hp(solon.x, solon.z), a = new THREE.Vector3(solon.x, y, solon.z).project(camera), b = new THREE.Vector3(solon.x, y + 1.8, solon.z).project(camera); return Math.round(Math.abs(a.y - b.y) / 2 * innerHeight); }
+  function botonesFijos() {
+    return [...R.querySelectorAll('button, [role="button"]')].filter((b) => { if (b.closest('#pc-bocadillo, #pc-pagina, #pc-intro') || b.id === 'pc-saltar') return false; const r = b.getBoundingClientRect(), cs = getComputedStyle(b); return r.width > 0 && r.height > 0 && cs.visibility !== 'hidden' && cs.display !== 'none' && b.offsetParent !== null && getComputedStyle(b.parentElement).display !== 'none'; })
+      .map((b) => b.getAttribute('aria-label') || b.textContent.trim());
+  }
+
   /* ---------------- arranque ---------------- */
   let ult = performance.now(), cuadros = 0, tFps = ult;
-  const gobernante = () => ({ x: solon.x, z: solon.z, anda: !!solon.anda });
+  const gobernante = () => ({ x: solon.x, z: solon.z, anda: !!solon.anda, yaw: solon.yaw });
   const aPantalla = (x, z) => { const q = new THREE.Vector3(x, Hp(x, z) + 0.2, z).project(camera); return [(q.x + 1) / 2 * innerWidth, (1 - q.y) / 2 * innerHeight]; };
-  const API = window.__pciudad = { reaccionMs: 5000, listo: false, fps: 0, dtMax: 0.1, estado, irA: (id) => irALugar(id), ponEn, mapa: (on) => ponerMapa(!!on), gobernante, aPantalla, lugares: LUG, hablarCon, responder, interlocutores: {}, obst, cam, genero: () => generoGrupos.map((g) => g.visible), avisos: () => avisosL.map((a) => a.txt), frase: () => $('frase').textContent, tocarAviso, motor: () => ultM, guia: () => guiaPaso, aroGuia: () => (guiaPaso === 'a' && guiaPunto ? { x: guiaPunto.x, z: guiaPunto.z, visible: aroSuelo.visible } : null), saltarGuia: () => guiaFin(), pagina: () => (pagAbierta ? $('pagina').innerText : null), seguir: () => pagClic('seguir'), repetir: () => pagClic('repetir'), esperan: () => esperanIds.slice(), camposSecos: () => secoMeta > 0.5, corrillo: () => corrillo.filter((p) => !p.oculta).length, muelle: () => ({ carga: cargaGrupos.every((g) => g.visible) && cargaGrupos.length > 0, plata: plataGrupos.length > 0 && plataGrupos.every((g) => g.visible) }), humoActivo: () => humos.filter((h) => !h.off).length + '/' + humos.length };
+  const API = window.__pciudad = { reaccionMs: 5000, introMs: 6500, escena, planoInfo, holgura, pend: (x, z) => pend(x, z), alturaSuelo: (x, z) => H(x, z), altoGobernante, botonesFijos, linea: () => LINEA, intro: () => (introI >= 0 ? introI : null), saltarIntro: () => { if (introI >= 0) introFin(); }, introFrases: INTRO, aros: () => Object.entries(arosEsp).filter(([, m]) => m.visible).map(([k]) => k), timon: TIMON, introSigue: () => (introI >= 0 ? (introVa(introI + 1), true) : false), introVuelve: () => (introI >= 0 ? (introVa(0), true) : false), listo: false, fps: 0, dtMax: 0.1, estado, irA: (id) => irALugar(id), ponEn, mapa: (on) => ponerMapa(!!on), gobernante, aPantalla, lugares: LUG, hablarCon, responder, interlocutores: {}, obst, cam, genero: () => generoGrupos.map((g) => g.visible), avisos: () => avisosL.map((a) => a.txt), frase: () => $('frase').textContent, tocarAviso, motor: () => ultM, guia: () => guiaPaso, aroGuia: () => (guiaPaso === 'a' && guiaPunto ? { x: guiaPunto.x, z: guiaPunto.z, visible: aroSuelo.visible } : null), saltarGuia: () => guiaFin(), pagina: () => (pagAbierta ? $('pagina').innerText : null), seguir: () => pagClic('seguir'), repetir: () => pagClic('repetir'), esperan: () => esperanIds.slice(), camposSecos: () => secoMeta > 0.5, corrillo: () => corrillo.filter((p) => !p.oculta).length, muelle: () => ({ carga: cargaGrupos.every((g) => g.visible) && cargaGrupos.length > 0, plata: plataGrupos.length > 0 && plataGrupos.every((g) => g.visible) }), humoActivo: () => humos.filter((h) => !h.off).length + '/' + humos.length };
   function bucle(ahora) {
     if (muerto) return;
     const dt = Math.min(API.dtMax, (ahora - ult) / 1000); ult = ahora; paso(dt, ahora / 1000);
@@ -922,14 +1072,14 @@ function irALugar(id) {
     if (muerto) return;
     for (const [k, m] of Object.entries(listas)) {
       const g = staticInstances(k, m); if (!g) { console.warn('Falta la pieza', k); continue; }
-      g.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } }); scene.add(g);
+      g.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } }); scene.add(g); solidos.push(g);
     }
-    for (const [dic, lista] of [[cargaL, cargaGrupos], [plataL, plataGrupos]]) for (const [k, m] of Object.entries(dic)) { const g = staticInstances(k, m); if (!g) continue; g.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } }); scene.add(g); lista.push(g); }
-    for (const [k, m] of Object.entries(genero)) { const g = staticInstances(k, m); if (!g) continue; g.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } }); scene.add(g); generoGrupos.push(g); }
-    for (const b of BARCOS) { const obj = staticMesh('barco'); obj.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } }); scene.add(obj); barcos.push({ obj, m: b.m, a: b.a, ex: b.ex || 0 }); }
+    for (const [dic, lista] of [[cargaL, cargaGrupos], [plataL, plataGrupos]]) for (const [k, m] of Object.entries(dic)) { const g = staticInstances(k, m); if (!g) continue; g.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } }); scene.add(g); lista.push(g); solidos.push(g); }
+    for (const [k, m] of Object.entries(genero)) { const g = staticInstances(k, m); if (!g) continue; g.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } }); scene.add(g); generoGrupos.push(g); solidos.push(g); }
+    for (const b of BARCOS) { const obj = staticMesh('barco'); obj.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } }); scene.add(obj); solidos.push(obj); barcos.push({ obj, m: b.m, a: b.a, ex: b.ex || 0 }); }
     crear();
-    cam.tx = solon.x; cam.tz = solon.z; pista.textContent = 'Toca el suelo para andar · arrastra para girar · pellizca para acercar';
-    aplicarMotor(); guiaIniciar();
+    cam.tx = solon.x; cam.tz = solon.z; alHombro(); pista.textContent = 'Toca el suelo para andar · arrastra para girar · pellizca para acercar';
+    aplicarMotor(); if (debeIntro()) introIniciar(); else guiaIniciar();
     paso(0.016, 3.0); paso(0.016, 3.0);
     tPista = setTimeout(() => { pista.style.opacity = 0; }, 9000);
     $('fundido').style.opacity = 0; setTimeout(() => { const f = $('fundido'); if (f) f.remove(); }, 700);
@@ -939,7 +1089,7 @@ function irALugar(id) {
   cargar().catch((e) => { console.error('Falló la carga de la ciudad', e); });
 
   function cerrarCiudad() {
-    if (muerto) return; muerto = true; cancelAnimationFrame(raf); clearTimeout(tPista); clearTimeout(tFrase); clearTimeout(tCambio);
+    if (muerto) return; muerto = true; cancelAnimationFrame(raf); clearTimeout(tPista); clearTimeout(tFrase); clearTimeout(tCambio); clearTimeout(tIntro);
     for (const [t, f] of ev) removeEventListener(t, f);
     const libera = (m) => { for (const k in m) { const v = m[k]; if (v && v.isTexture) v.dispose(); } if (m.uniforms) for (const k in m.uniforms) { const v = m.uniforms[k].value; if (v && v.isTexture) v.dispose(); } m.dispose(); };
     scene.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material) [].concat(o.material).forEach(libera); });

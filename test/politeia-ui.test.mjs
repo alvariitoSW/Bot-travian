@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 const AQUI = path.dirname(fileURLToPath(import.meta.url)), RAIZ = path.resolve(AQUI, '..');
-const CAP = process.argv.includes('--capturas'), DIR_CAP = path.join(RAIZ, 'gobierno/capturas/pl3'), DIR_PL4 = path.join(RAIZ, 'gobierno/capturas-tarea');
+const CAP7 = process.argv.includes('--pn7'), CAP = process.argv.includes('--capturas'), DIR_CAP = path.join(RAIZ, 'gobierno/capturas/pl3'), DIR_PL4 = path.join(RAIZ, 'gobierno/capturas-tarea');
 const SEMILLA = 4242, T0 = Date.now();
 const fallos = [], ok = (c, t) => { if (!c) fallos.push(t); console.log((c ? 'bien  ' : 'MAL   ') + t); };
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css', '.svg': 'image/svg+xml', '.json': 'application/json', '.png': 'image/png', '.glb': 'model/gltf-binary', '.mp3': 'audio/mpeg', '.webmanifest': 'application/manifest+json' };
@@ -27,7 +27,7 @@ const br = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftsh
 if (CAP) fs.mkdirSync(DIR_CAP, { recursive: true });
 const errores = [];
 async function pagina() {
-  const ctx = await br.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, hasTouch: true, serviceWorkers: 'block' });
+  const ctx = await br.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: CAP7 ? 2 : 1, hasTouch: true, serviceWorkers: 'block' });
   const p = await ctx.newPage();
   p.on('pageerror', e => errores.push('pageerror: ' + e.message));
   p.on('console', m => { if (m.type() === 'error') errores.push('consola: ' + m.text()); });
@@ -342,7 +342,7 @@ try {
     await jpg(pg, '01-barra-politeia');
     await bt.click(); await pg.waitForTimeout(500);
     ok(await visible(pg, '.pt-ep-tarj[data-ep="modo-anio"]') && await visible(pg, '.pt-ep-tarj[data-ep="modo-epoca"]'), 'PL7b sin partida a medias, el botón de la barra enseña la elección (Una época / Un año suelto)');
-    ok(await visible(pg, '.pt-ep-tarj[data-ep="modo-pasear"]'), 'PN4 la elección enseña la tarjeta «Pasear por Atenas»');
+    ok(await visible(pg, '.pt-ep-tarj[data-ep="modo-pasear"]') && /Atenas, 594 a\.C\./.test(await pg.locator('.pt-ep-tarj[data-ep="modo-pasear"] b').innerText()), 'PN7 la elección enseña la tarjeta «Atenas, 594 a.C.»');
     await pg.click('.pt-ep-tarj[data-ep="modo-anio"]'); await pg.waitForTimeout(500);
     ok(await visible(pg, '#pt-raiz') && await visible(pg, '#pt-pasar'), 'PL3b el botón de la barra abre Politeia');
     await pg.click('#pt-salir'); await pg.waitForTimeout(200);
@@ -364,6 +364,10 @@ try {
     await pe.goto(URL0 + '/__pt.html');
     await pe.evaluate(() => { try { localStorage.clear(); } catch (e) {} POLITEIA_UI.abrir({}); }); await pe.waitForTimeout(200);
     ok(await visible(pe, '.pt-ep-tarj[data-ep="modo-epoca"]') && await visible(pe, '.pt-ep-tarj[data-ep="modo-anio"]'), 'PL7b ' + nom + ': sin partida, Politeia enseña la elección con dos tarjetas');
+    { const c = await pe.evaluate(() => [...document.querySelectorAll('#pt-raiz .pt-ep-tarj')].map(b => { const r = b.getBoundingClientRect(), t = b.querySelector('b').textContent, y = Math.min(r.bottom - 4, innerHeight - 1), e = document.elementFromPoint(r.left + r.width / 2, y);
+      return { t, dentro: r.top >= 0 && r.left >= 0 && r.bottom <= innerHeight && r.right <= innerWidth && r.height >= 80, tocable: !!e && b.contains(e) }; }));
+      ok(c.length === 3 && c.every(x => x.dentro && x.tocable) && c[0].t === 'Atenas, 594 a.C.', 'CA30 ' + nom + ': las 3 tarjetas caben enteras sin desplazar y se pueden tocar (' + c.map(x => x.t + (x.dentro && x.tocable ? '' : ' FUERA')).join(' · ') + ')');
+      if (CAP7) { await pe.waitForTimeout(800); await pe.screenshot({ path: path.join(DIR_PL4, W > H ? 'POL-02-entrada-tumbado.jpg' : 'POL-01-entrada.jpg'), type: 'jpeg', quality: 88 }); } }
     await pe.click('.pt-ep-tarj[data-ep="modo-epoca"]'); await pe.waitForTimeout(400);
     ok(await visible(pe, '.pt-ep-barra') && await pe.locator('.pt-ep-casa').count() === 4 && await pe.locator('.pt-ep-carta').count() >= 1, 'PL7b ' + nom + ': la época abre con barra, cuatro casas y cartas');
     if (W > H) { const w = await pe.evaluate(() => Math.round(document.querySelector('#pt-raiz').getBoundingClientRect().width)); ok(w >= W - 2, 'PL7b tumbado: la pantalla usa todo el ancho (' + w + ' de ' + W + ')'); }
@@ -415,6 +419,14 @@ try {
   ok(/case 'politeia'/.test(uiSrc) && /data-act="politeia"/.test(uiSrc), 'js/ui.js trae el botón y el case «politeia» (no se arranca una partida de polis entera: sería lento y frágil)');
   const sw = fs.readFileSync(path.join(RAIZ, 'sw.js'), 'utf8');
   ok(['js/politeia-ui.js', 'css/politeia.css', 'assets/politeia/ciudad.svg'].every(f => sw.includes(f)), 'sw.js lista los archivos nuevos');
+  { // PN7 E1→E2: index.html?pol=E1 abre la elección; tocar «Atenas, 594 a.C.» abre la ciudad 3D y Solón se presenta
+    const e1 = await pagina(); await e1.goto(URL0 + '/index.html?pol=E1', { waitUntil: 'load' }); await e1.waitForSelector('.pt-ep-tarj[data-ep="modo-pasear"]', { timeout: 20000 }).catch(() => {});
+    const b = e1.locator('.pt-ep-tarj[data-ep="modo-pasear"]'); ok(await b.count() === 1, 'PN7 index.html?pol=E1 abre la elección de Politeia');
+    if (await b.count()) { const bb = await b.boundingBox(); await e1.touchscreen.tap(bb.x + bb.width / 2, bb.y + bb.height / 2);
+      await e1.waitForFunction(() => window.__pciudad && window.__pciudad.listo, null, { timeout: 60000 }).catch(() => {});
+      const r = await e1.evaluate(() => window.__pciudad ? { i: window.__pciudad.intro(), t: document.querySelector('#pc-intro .pc-intro-frase').textContent } : null);
+      ok(r && r.i === 0 && /Solón/.test(r.t), 'CA1 E1→E2: tocar «Atenas, 594 a.C.» abre la ciudad y Solón se presenta («' + (r && r.t || '').slice(0, 50) + '…»)'); }
+    await e1.close(); }
   const mal = errores.slice(errAntes).filter(x => !/Failed to load resource|favicon|manifest|service ?worker/i.test(x));
   ok(mal.length === 0, 'sin errores de consola en index.html (' + mal.slice(0, 3).join(' / ') + ')');
 } catch (err) { ok(false, 'la prueba se rompió: ' + (err && err.stack || err)); }

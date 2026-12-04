@@ -1,6 +1,6 @@
 /* PN3·E1 Politeia: prueba de navegador de la ciudad 3D andable (js/politeia-ciudad.js). Uso: node test/politeia-ciudad.test.mjs [--capturas]
    Página mínima propia: motor de Politeia + abrir({ motor }). Comprueba la línea de arriba, andar al tocar, el mapa con 8 rótulos y el viaje por rótulo.
-   Con --capturas deja gobierno/capturas-tarea/PN3-<n>.jpg. Sale con código 1 si algo falla. */
+   Con --capturas deja gobierno/capturas-tarea/PN3-<n>.jpg; con --pn7, POL-03…07 (solo esas: --solo=99 --pn7). Sale con código 1 si algo falla. */
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
@@ -28,7 +28,7 @@ const br = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftsh
 if (CAP) fs.mkdirSync(DIR, { recursive: true });
 const errores = [];
 const foto = async (p, n) => { if (CAP && quiere(parseInt(n))) await p.screenshot({ path: path.join(DIR, 'PN3-' + n + '.jpg'), type: 'jpeg', quality: 88 }); };
-async function abrirPagina(w, h, dsf = 2) {
+async function abrirPagina(w, h, dsf = 2, conIntro = false) {
   const ctx = await br.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: dsf, hasTouch: true, serviceWorkers: 'block' });
   const p = await ctx.newPage();
   p.on('pageerror', e => errores.push('pageerror: ' + e.message));
@@ -36,6 +36,7 @@ async function abrirPagina(w, h, dsf = 2) {
   await p.goto(URL0 + '/__pc.html');
   await p.waitForFunction(() => window.__pciudad && window.__pciudad.listo, null, { timeout: 40000 });
   await p.evaluate(() => { window.__pciudad.dtMax = 0.6; });   // por software va a ~1 fps: se sube el tope para que el tiempo de juego avance
+  if (!conIntro) await p.evaluate(() => window.__pciudad.saltarIntro());   // PN7: la presentación de Solón se prueba aparte
   await p.waitForTimeout(1500);
   return p;
 }
@@ -51,8 +52,9 @@ try {
   if (p) {
   ok(await p.evaluate(() => !!document.querySelector('#pc-ciudad canvas#pc-lienzo')), 'se abre #pc-ciudad con su canvas');
   const linea = (await p.locator('#pc-linea').innerText()).trim();
-  const esperada = await p.evaluate(() => { const r = POLITEIA_MOTOR.resumen(window.__M); return r.estacion.charAt(0).toUpperCase() + r.estacion.slice(1) + ' · ' + Math.abs(r.anio) + ' a.C. · ' + r.gobernante + ', ' + r.edad + ' años'; });
-  ok(linea === esperada && /Primavera.*594 a\.C\..*Solón/.test(linea), 'la línea de arriba dice estación, año y gobernante del motor: «' + linea + '»');
+  const esperada = await p.evaluate(() => { const r = POLITEIA_MOTOR.resumen(window.__M); return r.estacion.charAt(0).toUpperCase() + r.estacion.slice(1) + ' · ' + Math.abs(r.anio) + ' a.C. · ' + r.gobernante + ', ' + r.edad + ' · ' + '☀'.repeat(r.ratos) + ' ' + r.ratos + ' ratos'; });
+  const lineaTxt = await p.evaluate(() => document.querySelector('#pc-linea').textContent);
+  ok(lineaTxt === esperada && lineaTxt === 'Primavera · 594 a.C. · Solón, 40 · ☀☀☀☀ 4 ratos', 'PN7 la línea de arriba dice estación, año, gobernante, edad y ratos del motor: «' + lineaTxt + '»');
   ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'sin desplazamiento horizontal');
   ok(await p.locator('#pc-salir').isVisible(), 'botón «Salir» visible');
   const fps = await p.evaluate(() => window.__pciudad.fps); console.log('      fps (por software): ' + fps);
@@ -141,15 +143,21 @@ try {
       ok(ar && ar.v && ar.fy >= 0.25 && ar.fy <= 0.7 && ar.fx >= 0.05 && ar.fx <= 0.95, 'paso a: el aro va en el suelo y proyecta dentro de la pantalla (' + (ar ? Math.round(ar.fx * 100) + '% ancho, ' + Math.round(ar.fy * 100) + '% alto' : 'sin aro') + ')'); }
     ok(await P(() => window.__pciudad.esperan().length > 0 && getComputedStyle(document.querySelector('#pc-saltar')).display !== 'none'), 'hay aro dorado y el botón «Saltar guía»');
     await esperar(g, 5000); if (CAP3) { fs.mkdirSync(CAP3, { recursive: true }); await g.screenshot({ path: path.join(CAP3, 'e3-guia.jpg'), type: 'jpeg', quality: 85 }); }
-    let llego = false; for (const id of Object.keys(await P(() => window.__pciudad.lugares))) { await P(id => window.__pciudad.irA(id), id); await esperar(g, 700); if (await P(() => window.__pciudad.guia()) === 'b') { llego = true; break; } }
-    console.log('      paso b alcanzado al llegar junto al aro: ' + llego);
-    await P(() => { window.__pciudad.reaccionMs = 60000; window.__pciudad.hablarCon('nobles'); });
-    ok(await P(() => window.__pciudad.guia()) === 'c', 'al hablar la guía pasa al paso c (mapa)');
+    let llego = false; { const A = await P(() => window.__pciudad.aroGuia()); if (A) { await P(([x, z]) => { const G = window.__pciudad; G.estado.destino = { x, z }; }, [A.x, A.z]); for (let i = 0; i < 20 && !llego; i++) { await esperar(g, 700); llego = await P(() => window.__pciudad.guia()) === 'b'; } } }
+    ok(llego, 'PN7 paso a: al llegar junto al aro, paso b (Timón)');
+    ok(/Timón/.test(await P(() => document.querySelector('#pc-guia').innerText)) && await P(() => window.__pciudad.aros().includes('puerta')), 'PN7 paso b: la pista nombra a Timón y él tiene el aro dorado');
+    await P(() => { window.__pciudad.reaccionMs = 60000; window.__pciudad.hablarCon('puerta'); });
+    ok(await P(() => window.__pciudad.guia()) === 'c', 'al hablar con Timón la guía pasa al paso c (mapa)');
     await P(() => window.__pciudad.responder(-1)); await esperar(g, 600);
-    ok(await P(() => document.querySelector('#pc-mapa').classList.contains('pc-pulsa') && document.querySelector('#pc-guia').innerText.length > 0), 'paso c: el botón del mapa pulsa y la pista lo pide');
+    ok(await P(() => document.querySelector('#pc-mapa').classList.contains('pc-pulsa') && /Megacles/.test(document.querySelector('#pc-guia').innerText)), 'paso c: el botón del mapa pulsa y la pista dice que Megacles espera');
     await P(() => window.__pciudad.mapa(true)); await esperar(g, 500);
-    ok(await P(() => window.__pciudad.guia()) === 'd' && await P(() => document.querySelector('.pc-rot[data-id="asamblea"]').classList.contains('pc-espera') && !document.querySelector('.pc-rot[data-id="agora"]').classList.contains('pc-espera')), 'al abrir el mapa: paso d, la Asamblea resaltada');
-    await P(() => window.__pciudad.irA('asamblea')); ok(await P(() => window.__pciudad.guia()) === 'e', 'al ir a la Asamblea: paso e');
+    ok(await P(() => window.__pciudad.guia()) === 'd' && await P(() => document.querySelector('.pc-rot[data-id="nobles"]').classList.contains('pc-espera') && !document.querySelector('.pc-rot[data-id="agora"]').classList.contains('pc-espera')), 'al abrir el mapa: paso d, las Casas nobles resaltadas');
+    await P(() => window.__pciudad.irA('nobles')); ok(await P(() => window.__pciudad.guia()) === 'e' && await P(() => window.__pciudad.aros().includes('nobles')), 'al ir a las Casas nobles: paso e, aro bajo Megacles');
+    await P(() => window.__pciudad.hablarCon('nobles')); await esperar(g, 300);
+    ok(await P(() => window.__pciudad.guia()) === 'f', 'al hablar con Megacles: paso f (la Asamblea)');
+    await P(() => window.__pciudad.responder(0)); await P(() => window.__pciudad.responder(-1)); await esperar(g, 300);
+    ok(await P(() => window.__pciudad.aros().includes('asamblea') && /☀☀☀ 3 ratos/.test(document.querySelector('#pc-linea').textContent)), 'PN7 E6: tras decidir con Megacles, aro dorado en la Asamblea y arriba «☀☀☀ 3 ratos»');
+    await P(() => window.__pciudad.irA('asamblea'));
     await P(() => window.__pciudad.hablarCon('asamblea')); await esperar(g, 300);
     const botones = await P(() => [...document.querySelectorAll('#pc-bocadillo button[data-i]')].map(e => e.innerText.replace(/\n/g, ' | ')));
     console.log('      botones del heraldo: ' + botones.join(' // '));
@@ -157,7 +165,7 @@ try {
     await P(i => window.__pciudad.responder(i), iAcc); await esperar(g, 300);
     const cam1 = await P(() => document.querySelector('#pc-guia').innerText);
     console.log('      línea de cambios: «' + cam1 + '»');
-    ok(cam1.length > 0 && !/\d/.test(cam1) && await P(() => window.__pciudad.guia()) === 'f', 'tras decidir: línea de cambios en palabras sin cifras y paso f');
+    ok(cam1.length > 0 && !/\d/.test(cam1) && await P(() => window.__pciudad.guia()) === 'g', 'tras decidir: línea de cambios en palabras sin cifras y paso g (a casa)');
     await P(() => window.__pciudad.responder(-1)); await esperar(g, 5600);
     ok(/esposa/.test(await P(() => document.querySelector('#pc-guia').innerText)), 'a los 5 s la pista pasa a «vuelve a casa y habla con tu esposa»');
     await P(() => window.__pciudad.hablarCon('casa')); await esperar(g, 300);
@@ -185,6 +193,77 @@ try {
     console.log('      frases de avisos: ' + frases.join(' | '));
     ok(frases.length > 0 && frases.every(f => !/con [A-ZÁÉÍÓÚ][a-z]+ (de|del) /.test(f)) && frases.some(f => /Habla con (el|tu|[A-Z])/.test(f)), 'los avisos nombran con artículo («con el campesino endeudado»)');
     await g.close();
+  }
+
+  // ---------- PN7: los tres primeros minutos (CA1, CA2, CA27, CA31, CA33), de pie 390×844 ----------
+  if (!SOLO.length) {
+    const g = await abrirPagina(390, 844, 1, true), P = (f, ...a) => g.evaluate(f, ...a);
+    // CA1: Solón se presenta de cerca en su puerta con 3 frases de ≤ 25 palabras; se pasan tocando
+    const i0 = await P(() => { const r = { i: window.__pciudad.intro(), F: window.__pciudad.introFrases, ms: window.__pciudad.introMs, txt: document.querySelector('#pc-intro .pc-intro-frase').textContent }; window.__pciudad.introMs = 600000; window.__pciudad.introSigue(); window.__pciudad.introVuelve(); return r; });   // por software va lento: aquí no pasan solas
+    ok(i0.i === 0 && i0.F.length === 3 && i0.F.every(f => f.split(/\s+/).length <= 25), 'CA1 al entrar, Solón se presenta: 3 frases de ≤ 25 palabras (' + i0.F.map(f => f.split(/\s+/).length).join(', ') + ' palabras)');
+    ok(/pobres/.test(i0.F[0]) && /venden/.test(i0.F[0]) && /ricos/.test(i0.F[1]) && /miedo/.test(i0.F[1]) && /elegido árbitro/.test(i0.F[2]), 'CA1 las frases: los pobres vendidos por deudas, los ricos con miedo, «me han elegido árbitro»');
+    ok(i0.ms * 3 <= 20000, 'CA1 sin tocar, las tres pasan solas en ≤ 20 s (' + (i0.ms * 3 / 1000) + ' s)');
+    await asentada(g);
+    const pi = await P(() => window.__pciudad.planoInfo());
+    ok(pi && pi.quien === 'Solón' && pi.frente >= 0.5 && pi.delante === 0 && pi.detras >= 1 && pi.alto <= 1.2, 'CA1 de cerca y de frente, sin nada delante ni muro a < 1 m detrás (' + JSON.stringify(pi) + ')');
+    for (let k = 0; k < 3; k++) { const b = await g.locator('#pc-intro').boundingBox(); await g.touchscreen.tap(b.x + b.width / 2, b.y + b.height * 0.3); await esperar(g, 250); }
+    ok(await P(() => window.__pciudad.intro() === null && window.__pciudad.guia() === 'a'), 'CA1 tres toques pasan la presentación y empieza la guía');
+    // CA31 y CA33: el primer paso, al hombro y con solo dos botones fijos
+    await esperar(g, 6000);
+    const h = await P(() => { const G = window.__pciudad; return { alto: G.altoGobernante(), bot: G.botonesFijos(), az: G.cam.az, yaw: G.gobernante().yaw }; });
+    const espalda = Math.cos(h.az - (h.yaw + Math.PI));
+    ok(h.alto >= 90, 'CA31 en el primer paso Solón mide ' + h.alto + ' px de alto (≥ 90 a 390×844)');
+    ok(espalda >= 0.3, 'CA31 la cámara está detrás de él, al hombro (coseno con su espalda ' + espalda.toFixed(2) + ')');
+    ok(h.bot.length <= 2 && h.bot.every(t => /Salir|mapa/i.test(t)), 'CA33 en la ciudad solo hay botones fijos de mapa y salir: ' + h.bot.join(' · '));
+    // CA27: ningún primer plano de espaldas ni con muro a < 1 m detrás de la cara, con los 8 interlocutores
+    await P(() => { window.__pciudad.saltarGuia(); window.__pciudad.reaccionMs = 600000; });
+    for (const id of ['puerta', 'nobles', 'asamblea', 'consejo', 'agora', 'santuario', 'casa', 'puerto']) {
+      await P(id => { window.__pciudad.responder(-1); window.__pciudad.hablarCon(id); }, id); await asentada(g);
+      const r = await P(() => window.__pciudad.planoInfo());
+      ok(r && r.frente >= 0.5 && r.delante === 0 && r.detras >= 1 && r.alto <= 1.2, 'CA27 primer plano de ' + (r && r.quien) + ': de frente y con hueco detrás (' + JSON.stringify(r) + ')');
+    }
+    const fr = await P(() => { const G = window.__pciudad; G.escena('E4'); const a = document.querySelector('#pc-bocadillo').innerText; G.escena('E5'); const b = document.querySelector('#pc-bocadillo').innerText; G.responder(-1); G.saltarGuia(); return [a, b]; });
+    ok(/Timón/.test(fr[0]) && /Si no pago en otoño, me venden a mí y a mi hijo/.test(fr[0]), 'E4 Timón, junto a su piedra: «Si no pago en otoño, me venden a mí y a mi hijo»');
+    ok(/Megacles/.test(fr[1]) && /Quitar las deudas es robarnos\. Hazlo y no cuentes con mi casa/.test(fr[1]), 'E5 Megacles: «Quitar las deudas es robarnos. Hazlo y no cuentes con mi casa»');
+    // CA2: cada acción baja un sol en la línea de arriba, en 50 acciones seguidas
+    const c2 = await P(() => {
+      const G = window.__pciudad, soles = () => (document.querySelector('#pc-linea').textContent.match(/☀/g) || []).length, num = () => +(document.querySelector('#pc-linea').textContent.match(/(\d+) ratos?$/) || [0, -1])[1];
+      const forma = /^(Primavera|Verano|Otoño|Invierno) · \d+ a\.C\. · [A-ZÁÉÍÓÚ][\wáéíóúñ]+, \d+ · (☀+ )?\d+ ratos?$/;
+      let bien = 0, mal = [], n = 0, cierres = 0, vueltas = 0; const nuevas = [];
+      const ids = ['asamblea', 'nobles', 'agora', 'consejo', 'santuario', 'puerto', 'casa'];
+      while (n < 50 && vueltas++ < 400) {
+        if (G.pagina()) { if (!G.seguir()) G.repetir(); nuevas.push(document.querySelector('#pc-linea').textContent); continue; }
+        G.responder(-1); const id = ids[vueltas % ids.length]; G.hablarCon(id);
+        const bs = [...document.querySelectorAll('#pc-bocadillo button[data-i]')].filter(b => +b.dataset.i >= 0 && !/cerrar la estación|Retirarte/i.test(b.innerText));
+        if (!bs.length) continue;
+        const a0 = soles(), t0 = document.querySelector('#pc-linea').textContent; G.responder(+bs[0].dataset.i); n++;
+        const a1 = soles(), t1 = document.querySelector('#pc-linea').textContent, cerro = !!G.pagina();
+        if (cerro) cierres++;
+        if (a1 === a0 - 1 && num() === a1 && forma.test(t1) && t1.split(' · ').slice(0, 2).join() === t0.split(' · ').slice(0, 2).join()) bien++; else mal.push(t0 + ' → ' + t1);
+      }
+      return { n, bien, mal: mal.slice(0, 3), cierres, nuevas };
+    });
+    ok(c2.n === 50 && c2.bien === 50, 'CA2 en ' + c2.n + ' acciones la línea de arriba baja un sol cada vez: ' + c2.bien + '/' + c2.n + ' (' + c2.cierres + ' cierres de estación' + (c2.mal.length ? '; mal: ' + c2.mal.join(' | ') : '') + ')');
+    ok(c2.nuevas.length > 0 && c2.nuevas.every(t => /☀☀☀☀ 4 ratos$/.test(t)), 'CA2 tras cada cierre, la estación nueva empieza con cuatro soles (' + c2.nuevas.length + ' veces; p. ej. «' + c2.nuevas[c2.nuevas.length - 1] + '»)');
+    // las escenas se abren directas (para el examinador)
+    const es = await P(() => { const G = window.__pciudad, o = {}; o.E2 = G.escena('E2') && G.intro() === 0; o.E3 = G.escena('E3') && G.guia() === 'a'; o.E4 = G.escena('E4') && /Timón/.test(document.querySelector('#pc-bocadillo').innerText); o.E5 = G.escena('E5') && /Megacles/.test(document.querySelector('#pc-bocadillo').innerText);
+      o.E6 = G.escena('E6') && /☀☀☀ 3 ratos$/.test(document.querySelector('#pc-linea').textContent) && G.aros().includes('asamblea'); return o; });
+    ok(Object.values(es).every(Boolean), 'PN7 las escenas E2–E6 se abren directas con __pciudad.escena(): ' + JSON.stringify(es));
+    await g.close();
+  }
+
+  // ---------- PN7: capturas POL-03…07 (--pn7), a 2× y JPEG 88 en gobierno/capturas-tarea ----------
+  if (process.argv.includes('--pn7')) {
+    fs.mkdirSync(DIR, { recursive: true });
+    const cap7 = (pg, nombre) => pg.screenshot({ path: path.join(DIR, 'POL-' + nombre + '.jpg'), type: 'jpeg', quality: 88 });
+    const C = await abrirPagina(390, 844, 2, true), PC = (f, ...a) => C.evaluate(f, ...a);
+    await PC(() => { window.__pciudad.introMs = 600000; window.__pciudad.reaccionMs = 600000; window.__pciudad.introVuelve(); });
+    await asentada(C); await esperar(C, 4000); await cap7(C, '03-intro-solon');
+    await PC(() => window.__pciudad.escena('E3')); await esperar(C, 12000); await cap7(C, '04-primer-paso');
+    await PC(() => window.__pciudad.escena('E4')); await asentada(C); await esperar(C, 3000); await cap7(C, '05-timon');
+    await PC(() => window.__pciudad.escena('E5')); await asentada(C); await esperar(C, 3000); await cap7(C, '06-megacles');
+    await PC(() => window.__pciudad.escena('E6')); await esperar(C, 12000); await cap7(C, '07-ratos');
+    await C.close(); console.log('      capturas POL-03…07 hechas en ' + DIR);
   }
 
   // ---------- PN5: capturas finales (--pn5): JPEG nítidos a escala 1 en gobierno/capturas-tarea/PN5-*.jpg ----------

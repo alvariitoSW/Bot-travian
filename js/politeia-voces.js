@@ -45,6 +45,7 @@
       reaccion: { aprobado: ['Bien visto, arconte.'], rechazado: ['Una pena, arconte.'], gracias: ['Trato hecho, arconte.', 'El mercado te lo agradece.'], ahoraNo: ['Aquí estaré, arconte.'], cerrar: ['Buenas noches, arconte.'] } },
     nobles: { nombre: 'Megacles', papel: 'alcmeónida, cabeza de las casas de la Costa', etiqueta: 'probable', real: true,
       fuente: 'Heródoto 1.59–61 (los alcmeónidas y la Costa); en 594 su presencia es probable, no segura',
+      primera: 'Quitar las deudas es robarnos. Hazlo y no cuentes con mi casa.',   // PN7·E5 (spec POLITEIA, Historia 1: «Quitar las deudas es robar a quien prestó»)
       saludo: {
         defecto: ['Hace tiempo que nadie nos invita a cenar.', 'Los nobles te observamos, Solón.'],
         hambre: ['Mis graneros no son los de la ciudad, Solón.', 'El hambre te cuesta apoyos entre nosotros.'],
@@ -91,8 +92,9 @@
         fin: ['Buen viento, arconte. Siempre.']
       },
       reaccion: { aprobado: ['Zarparemos en cuanto amaine.'], rechazado: ['Sin esa ley, nada cambia.'], gracias: ['Trato hecho, arconte.', 'Las naves estarán listas.'], ahoraNo: ['Aquí estaremos.'], cerrar: ['Buen descanso, arconte.'] } },
-    puerta: { nombre: 'Campesino endeudado', papel: 'hectémoro, que paga la sexta parte de su cosecha', etiqueta: LJ, real: false,
-      fuente: 'Aristóteles, Const. Aten. 2 (los hectémoros y las deudas); el campesino es inventado',
+    puerta: { nombre: 'Timón', papel: 'campesino endeudado de la Llanura; paga la sexta parte de su cosecha', etiqueta: LJ, real: false,
+      fuente: 'Aristóteles, Const. Aten. 2 (los hectémoros y las deudas: si no pagaban, los vendían con sus hijos); Timón es inventado (politeia-motor-datos.js)',
+      primera: 'Si no pago en otoño, me venden a mí y a mi hijo.',   // PN7·E4
       saludo: {
         defecto: ['Arconte, mi tierra tiene piedras de deuda.', 'Pago la sexta parte y aún debo.'],
         hambre: ['Mis hijos llevan días sin pan.', 'La cosecha fue mala. Ayúdanos, arconte.'],
