@@ -262,7 +262,7 @@ Empezó el 04/12 (usuario «2A»). Estudios congelados hasta PN6 (usuario «1A»
 - [x] PN6 · Examen de jugabilidad (estaciones 1–3, en móvil, otra sesión). Enseñar al usuario. Hecho 04/12: **5,0/10** (no llega a 8; entender 5,5, decidir 4,5, mundo 6, personajes 6, ganas 4). Página https://claude.ai/artifact/7oxoPWLpGfqinNQvA9EtmK. Espera decisión del usuario.
 - [x] PN0 · Estudio del puerto (Falero/Pireo) y la salida en barca, con maqueta (usuario 03/12, «2B»). Hecho (≈1,35 M): reparto en PN3–5, PN6, PN10–12, PN14; `estudios/PN0-puerto.md`.
 - **Desde PN7, el plan es `gobierno/specs/POLITEIA.md` v2** (aprobada por el usuario el 04/12, «sí a lo recomendado»; plantilla `plantillas/objetivo-final.md` v2). Cada tarea: presupuesto 3 M, tope 6 M; encargo = bloque «Encargo para cada sesión constructora» de la spec. Aprobado solo hasta PN13 (tope 39 M).
-- [ ] PN7 · Vuelta A: los 3 primeros minutos de verdad (E1–E6; CA1, CA2, CA27, CA30, CA31, CA33). **En marcha 04/12** (`session_01QiKC374UufyQbFcSi3BsJD`).
+- [ ] PN7 · Vuelta A: los 3 primeros minutos de verdad (E1–E6; CA1, CA2, CA27, CA30, CA31, CA33). Cerrada sin terminar 04/12 (`pl10-motor` b96e46e, 5,96 M = tope 6; examen corto 6,1; CA31 ✘: cámara cenital tras el primer paso, aros fuera de pantalla). Pregunta al usuario: PN7b.
 - [ ] PN8 · Vuelta A: la primavera de 594 entera, dilema 1, crisis que no vuelven (E7, E11, E12).
 - [ ] PN9 · Vuelta A: el tiempo contado, saltos y relevos en el mundo; mapa tumbado (E17).
 - [ ] PN10 · Vuelta A: la ley de Solón votada en la Asamblea; Epiménides (E8–E10).

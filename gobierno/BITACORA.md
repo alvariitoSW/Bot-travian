@@ -682,6 +682,8 @@ Lo hecho, con su commit y su parte, está en `TABLERO.md`.
 - 01/12 · Usuario «Sí a todo lo recomendado» (portada): «Cuadro vivo», subtítulo «Vida en la Antigüedad», fondo = cuadro de tu partida. Se construye MN5b (`session_01QiKC39hZQfbcLYAEjyjAHU`, tope 4 M; única «de paso» en ui.js/index.html/style.css).
 ## Esperando algo del usuario
 Regla del 18/11 (`OBJETIVOS.md`): el cuadro enseña **solo las tres primeras**; las demás esperan en cola sin enseñarse. Solo lo que verá el jugador; lo técnico lo decide el director y lo apunta. Forma: `**Título**: pregunta (A) opción [recomendado]; (B) opción. Por qué: una frase.`
+- **PN7b**: (A) tarea corta ≈1,5 M para la cámara tras el primer paso y los aros, con examen en vivo [recomendado]; (B) pasa a PN8. **Tu casa**: (A) mover la casa de Solón al borde del ágora [recomendado]; (B) dejarla y que la guía lleve antes al ágora.
+- **Batallas (spec)**: objetivo `specs/BATALLAS.md` (A) vale [recomendado] / (B) cambiar. Muro: (A) vuelta 10 corta ≈3 M contra 5 criterios y su nota [recomendado] / (B) hasta 8,5.
 
 
 ## Propuestas por aprobar
