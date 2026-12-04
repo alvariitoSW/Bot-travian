@@ -112,6 +112,11 @@
       { paso: 3, texto: 'Pisístrato, ya hombre, se muestra herido y pide una guardia al pueblo.', siMuerto: 'Pisístrato ya no está: la Montaña busca un nuevo jefe y otros recuerdan su guardia.' }] }
   ];
 
+  // Los hilos de la gente de la calle, contados por el cronista (tercera persona). Se casan por id de hilo y número de etapa.
+  const HILOS_CRONISTA = { campesino: ['Timón, un campesino endeudado de la Llanura, esperaba a la puerta del arconte con sus hijos.', 'Un nieto de Timón marchó como hoplita hacia Maratón.'],
+    megacles: ['Megacles, jefe de la Costa, medía al arconte desde el fondo de la asamblea.', 'Megacles se alió con Licurgo contra Pisístrato.'],
+    pisistrato: ['El joven Pisístrato, pariente del arconte, escuchaba todo lo que se decía en la asamblea.', 'Pisístrato, ya hombre, se mostró herido y pidió una guardia al pueblo.'] };
+  HILOS.forEach(h => h.etapas.forEach((e, i) => { e.cronista = HILOS_CRONISTA[h.id][i]; }));
   // Textos de crónica. Marcas {n}, {nombre}, {edad}, {tipo} las rellena el motor.
   const TEXTOS = {
     salto: 'Pasan {n} años.',
@@ -213,6 +218,41 @@
     avisoD8: 'Te citan en el tribunal; hay testigos en contra.',
     avisoD10: 'Se pierde media flota; otro desastre dejará a la ciudad sin mar.'
   });
-  const DATOS = { EXTRA, DERIVA, CALENDARIO, CIERRE, ESTACION, PERSONAS, NOMBRES, CASAS_INV, CRISIS, ACCIONES, CERRAR, HILOS, TEXTOS, LEYES, OBRAS, RUTAS, COLONIAS, ISLAS, EXPEDICION: { botin: 25, perdida: 10, prob: 0.5 }, FLOTA: { cadaNaves: 25 }, DESASTRE: { base: 0.15, pocas: 0.2, pobre: 0.2 }, OSTRACISMO: { desdePaso: 9, apoyo: 30 }, JUICIO: { prestamos: 3 }, VOTO: { minApoyo: 45, minSi: 2 }, DEROGA: { concordia: 30, prob: 0.3, probSucesion: 0.5 } };
+  // ---- PN2, encargo 3: finales y tramas (PL10-PN2 §6–7; PL9-diseno §2.8). Orden = prioridad. Las condiciones viven en el motor. ----
+  // `etiqueta`: la condición del final es licencia de juego; `modelo` y `fuente` son el caso histórico en que se inspira.
+  const FINALES = [
+    { id: 'salvador', nombre: 'El salvador', legado: 'Las naves de Salamina', modelo: 'Temístocles en Salamina', fuente: 'Heródoto 8.83–96', etiqueta: LJ,
+      texto: 'Cuando los persas llegaron, las naves del arconte los esperaban en el estrecho. Atenas se salvó en el mar y su nombre pasó a los cantos.' },
+    { id: 'democracia', nombre: 'El padre de la democracia', legado: 'Las diez tribus', modelo: 'Clístenes y las diez tribus', fuente: 'Heródoto 5.66–69; Aristóteles, Const. Aten. 20–21', etiqueta: LJ,
+      texto: 'El arconte dio la ciudad al pueblo y repartió a los hombres en diez tribus nuevas. Desde entonces manda la asamblea y no queda sitio para un tirano.' },
+    { id: 'legislador', nombre: 'El legislador', legado: 'Tus leyes, en tablas de madera', modelo: 'Solón y sus leyes', fuente: 'Aristóteles, Const. Aten. 7–12', etiqueta: LJ,
+      texto: 'Sus leyes se escribieron en tablas de madera y la ciudad las respetó. Mucho después se seguía citando lo que ordenó.' },
+    { id: 'hegemonia', nombre: 'La hegemonía', legado: 'Una liga de islas', modelo: 'La Liga de Delos, 478 a.C.', fuente: 'Tucídides 1.96', etiqueta: LJ,
+      texto: 'Las islas del mar acudieron a él y pusieron sus naves bajo su mando. Atenas dejó de ser una ciudad para ser la cabeza de una liga.' },
+    { id: 'dinastia', nombre: 'La dinastía', legado: 'Tu casa', modelo: 'Pisístrato y sus hijos', fuente: 'Heródoto 1.64; 5.55–65', etiqueta: LJ,
+      texto: 'Su hijo y su nieto heredaron el gobierno sin que nadie lo discutiera. Su casa se asentó en la ciudad como un olivo viejo.' },
+    { id: 'edad_oro', nombre: 'La edad de oro', legado: 'Las obras de tu tiempo', modelo: 'Pisístrato y las Panateneas; la Atenas de Pericles, después', fuente: 'Aristóteles, Const. Aten. 16; Tucídides 2.15', etiqueta: LJ,
+      texto: 'Se levantaron templos, hubo teatro y vinieron sabios a hablar en el ágora. Atenas se hizo famosa por lo que construyó y por lo que pensó.' },
+    { id: 'metropoli', nombre: 'La metrópoli', legado: 'Las colonias', modelo: 'Corinto y Siracusa', fuente: 'Tucídides 6.3', etiqueta: LJ,
+      texto: 'Sus colonos cruzaron el mar y fundaron ciudades nuevas. En ellas se habló griego y se honró a los dioses de Atenas.' },
+    { id: 'comercio', nombre: 'El señor del comercio', legado: 'Rutas al Ponto, Egipto y el oeste', modelo: 'Náucratis', fuente: 'Heródoto 2.178', etiqueta: LJ,
+      texto: 'Sus barcos llegaron al mar Negro, a Egipto y a Occidente. Las bodegas del Pireo nunca habían estado tan llenas.' },
+    { id: 'retiro_sabio', nombre: 'El retiro sabio', legado: 'Un retiro en paz', modelo: 'Solón y sus diez años de viaje', fuente: 'Heródoto 1.29', etiqueta: LJ,
+      texto: 'Cedió el mando a tiempo y con la ciudad en paz. Se marchó a ver mundo, como se cuenta de Solón, sin que nadie lo echara.' },
+    { id: 'ciudad_libre', nombre: 'La ciudad libre', legado: 'Atenas, libre', modelo: 'Platea', fuente: 'Heródoto 9', etiqueta: LJ,
+      texto: 'Atenas llegó a 479 en pie y libre. Recordará a quienes la gobernaron, aunque no dé a ninguno un nombre aparte.' }
+  ];
+  // Las siete tramas (Booker, vía RD11). `plantilla`: la línea de la crónica; {fin} = el final o la derrota en minúsculas. La asignación a cada final es del motor.
+  const TRAMA_FUENTE = 'Booker, The Seven Basic Plots (2004), vía RD11';
+  const TRAMAS = [
+    { id: 'tragedia', nombre: 'Tragedia', plantilla: 'Fue una tragedia: todo acabó en {fin}.' },
+    { id: 'renacimiento', nombre: 'Renacimiento', plantilla: 'Fue un renacimiento: caíste y volviste a levantarte hasta ser {fin}.' },
+    { id: 'monstruo', nombre: 'Vencer al monstruo', plantilla: 'Fue la lucha contra un monstruo: la amenaza era enorme, la ciudad la venció y tú fuiste {fin}.' },
+    { id: 'pobre_rico', nombre: 'De pobre a rico', plantilla: 'Fue de pobre a rico: una casa con poco llegó a ser {fin}.' },
+    { id: 'viaje', nombre: 'Viaje y regreso', plantilla: 'Fue un viaje y un regreso: saliste a lo desconocido y volviste como {fin}.' },
+    { id: 'busqueda', nombre: 'La búsqueda', plantilla: 'Fue una búsqueda: perseguiste una meta lejana y la alcanzaste como {fin}.' },
+    { id: 'comedia', nombre: 'Comedia', plantilla: 'Fue una comedia: muchos enredos y un pacto final te hicieron {fin}.' }
+  ].map(t => Object.assign({ etiqueta: LJ, fuente: TRAMA_FUENTE }, t));
+  const DATOS = { FINALES, TRAMAS, EXTRA, DERIVA, CALENDARIO, CIERRE, ESTACION, PERSONAS, NOMBRES, CASAS_INV, CRISIS, ACCIONES, CERRAR, HILOS, TEXTOS, LEYES, OBRAS, RUTAS, COLONIAS, ISLAS, EXPEDICION: { botin: 25, perdida: 10, prob: 0.5 }, FLOTA: { cadaNaves: 25 }, DESASTRE: { base: 0.15, pocas: 0.2, pobre: 0.2 }, OSTRACISMO: { desdePaso: 9, apoyo: 30 }, JUICIO: { prestamos: 3 }, VOTO: { minApoyo: 45, minSi: 2 }, DEROGA: { concordia: 30, prob: 0.3, probSucesion: 0.5 } };
   if (typeof module !== 'undefined' && module.exports) module.exports = DATOS; else root.POLITEIA_MOTOR_DATOS = DATOS;
 })(typeof self !== 'undefined' ? self : this);

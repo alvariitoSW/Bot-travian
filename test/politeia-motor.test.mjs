@@ -119,6 +119,48 @@ const joven = M => { M.anio = MO.datos.CALENDARIO[M.paso].anio; M.personas.find(
 { const M = MO.nueva({ semilla: 3 }); M.paso = 3; joven(M); M.crisis = [{ tipo: 'revuelta', nivel: 2, max: 2, aviso: false, desde: 2, atend: false }]; MO.cerrar(M);
   ok(M.avisos.d4 != null && M.avisos.d3 != null, 'revuelta al avisar apunta d3 y d4'); }
 
+// ---- PN2, encargo 3: los 10 finales, su orden y la crónica. ----
+const fin11 = (mod, sem) => { const M = MO.nueva({ semilla: sem || 3 }); M.paso = 11; joven(M); M.crisis = []; mod(M); MO.cerrar(M); return M; };
+const LEY3 = M => { for (const l of ['seisactia', 'clases', 'heliea']) M.leyes[l] = 'en_pie'; };
+const FIN = {
+  salvador: M => { M.logros.salamina = true; M.ciudad.naves = 100; },
+  democracia: M => { M.leyes.tribus = 'en_pie'; M.ciudad.concordia = 60; },
+  legislador: LEY3,
+  hegemonia: M => { M.islas = ['ceos', 'naxos', 'citnos']; },
+  dinastia: M => { M.linaje = [{ id: 'solon', nombre: 'Solón', casa: 'codro', desde: -594, hasta: -560, como: 'inicio' }, { id: 'focilo', nombre: 'Fócilo', casa: 'codro', desde: -560, hasta: -520, como: 'heredero' }, { id: 'solon', nombre: 'Nieto', casa: 'codro', desde: -520, hasta: null, como: 'heredero' }]; },
+  edad_oro: M => { M.obras = ['panateneas', 'olimpieo', 'tragedia']; },
+  metropoli: M => { M.colonias = ['sigeo', 'lemnos']; },
+  comercio: M => { M.rutas = ['ponto', 'egipto', 'occidente']; },
+  retiro_sabio: M => { M.logros.retiroSabio = true; },
+  ciudad_libre: () => {}
+};
+for (const f of MO.datos.FINALES) {
+  const M = fin11(FIN[f.id]);
+  ok(M.fin && M.fin.clase === 'final' && M.fin.id === f.id && M.fin.nombre === f.nombre && M.fin.anio === -479 && M.fin.legado && M.fin.texto === f.texto && Array.isArray(M.fin.rozados), 'final «' + f.id + '»: sale al cerrar el paso 11 (' + (M.fin && M.fin.id) + ')');
+  ok(M.linaje[M.linaje.length - 1].hasta === -479, 'final «' + f.id + '»: el último tramo del linaje queda cerrado en 479');
+}
+{ const M = fin11(M => { FIN.salvador(M); LEY3(M); });
+  const r = M.fin.rozados.find(x => x.id === 'legislador');
+  ok(M.fin.id === 'salvador' && r && r.cumplido, 'prioridad: con salvador y legislador a la vez gana salvador y legislador sale en rozados');
+  const N = fin11(M => { M.ciudad.naves = 70; LEY3(M); }), s = N.fin.rozados.find(x => x.id === 'salvador');
+  ok(N.fin.id === 'legislador' && s && s.falta === 'te faltaron 30 naves', 'rozado: «' + (s && s.falta) + '» (legislador gana, salvador a 70 naves)');
+  const H = fin11(M => { M.islas = ['ceos', 'naxos', 'citnos']; M.leyes.seisactia = 'en_pie'; M.leyes.clases = 'en_pie'; }), l = H.fin.rozados.find(x => x.id === 'legislador');
+  ok(H.fin.id === 'hegemonia' && l && l.falta === 'te faltó una ley', 'rozado: «' + (l && l.falta) + '»');
+  const I = fin11(M => { LEY3(M); M.islas = ['ceos']; }); ok(I.fin.id === 'legislador' && !I.fin.rozados.some(x => x.id === 'hegemonia'), 'sin progreso ≥ 0,5 (1 de 3 islas) no sale rozado'); }
+{ const M = fin11(M => { LEY3(M); M.rutas = ['ponto', 'egipto']; M.logros.crisisVencidas = 2; M.logros.nivel3Vencidas = 1; }), c = MO.cronica(M);
+  ok(c.clase === 'final' && c.id === 'legislador' && c.parrafos.length >= 4 && c.parrafos.length <= 5 && c.parrafos.every(p => p.length > 20), 'crónica de final: 4–5 párrafos (' + c.parrafos.length + ')');
+  ok(c.trama.id === 'viaje' && c.trama.nombre === 'Viaje y regreso' && c.trama.linea.includes('legislador') && c.titulo === 'Crónica de Atenas, 594–479 a.C.', 'crónica de final: trama «' + c.trama.id + '» y título');
+  ok(c.deVerdad.length === 13 && c.deVerdad.every(d => d.texto && d.fuente) && c.legado === M.fin.legado && c.rozados.length === M.fin.rozados.length, 'crónica de final: lo que pasó de verdad (12 pasos y cierre), legado y rozados');
+  ok(c.personajes.some(p => !p.real && p.etiqueta === 'licencia de juego') && c.personajes.some(p => p.real && p.etiqueta !== 'licencia de juego'), 'crónica: personajes con etiqueta (inventados dicen licencia de juego)');
+  { const t = c.parrafos.join(' ').replace(/de \d+ a (\d+ a\.C\.)/g, '').replace(/\d+ a\.C\./g, '').replace(/\d+ (leyes|crisis|estuvieron|años)/g, ''); ok(!/\d/.test(t) && !/concordia/i.test(t), 'crónica: sin cifras de juego crudas'); }
+  const sv = fin11(M => { M.logros.salamina = true; M.ciudad.naves = 100; }), r = fin11(FIN.ciudad_libre); r.cuenta.repeticiones = 1;
+  ok(MO.cronica(sv).trama.id === 'monstruo' && MO.cronica(fin11(FIN.dinastia)).trama.id === 'pobre_rico' && MO.cronica(fin11(FIN.democracia)).trama.id === 'comedia' && MO.cronica(fin11(FIN.comercio)).trama.id === 'busqueda' && MO.cronica(r).trama.id === 'renacimiento', 'tramas: salvador, dinastía, democracia, comercio y renacimiento tras repetir');
+  const nl = fin11(FIN.ciudad_libre); nl.logros.nivel3Vencidas = 1; ok(MO.cronica(nl).trama.id === 'monstruo' && MO.cronica(fin11(FIN.ciudad_libre)).trama.id === 'viaje', 'ciudad_libre: monstruo si venció una crisis de nivel 3, si no viaje y regreso'); }
+{ let Dm = null; for (let s = 1; s <= 60 && !Dm; s++) { const M = MO.nueva({ semilla: s }); let n = 0; while (!M.fin && n++ < 200) MO.jugar(M, 'cerrar'); if (M.fin && M.fin.clase === 'derrota') Dm = M; }
+  const c = MO.cronica(Dm);
+  ok(Dm.fin.nombre && c.clase === 'derrota' && c.id === Dm.fin.id && c.trama.id === 'tragedia' && c.parrafos.length >= 4 && c.parrafos.length <= 5 && c.titulo === 'Crónica de Atenas, 594–' + Math.abs(Dm.fin.anio) + ' a.C.' && c.deVerdad.length >= 1 && c.deVerdad.length <= 12, 'crónica de derrota (' + Dm.fin.id + '): nombre en fin, tragedia, 4–5 párrafos, título con el año');
+  const M0 = MO.nueva({ semilla: 5 }), c0 = MO.cronica(M0); ok(c0.clase === 'curso' && c0.parrafos.length >= 4 && c0.deVerdad.length === 1 && c0.id === null, 'crónica en curso (fin = null): sirve y trae 1 paso'); }
+
 // ---- Bots y metas (gobierno/specs/PL10-PN1.md). 200 semillas por bot. ----
 const rngB = s => () => { s = (s + 0x6D2B79F5) | 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 const util = (M, a) => a.id !== 'cerrar';
@@ -186,5 +228,8 @@ ok((T.listo.der.d11 || 0) > 0 && (T.listo.der.d11 || 0) / T.listo.N < 0.10, 'ext
 ok(T.listo.susto / T.listo.N >= 0.30, 'el listo pasa por una crisis de nivel 3 en ≥ 30 % de partidas (' + Math.round(100 * T.listo.susto / T.listo.N) + ' %)');
 { const a = partidaBot('listo', 11).M, b = partidaBot('listo', 12).M, ta = a.cronica.map(x => x.texto).join('|'), tb = b.cronica.map(x => x.texto).join('|');
   ok(ta !== tb, 'criterio de oro: dos semillas cuentan crónicas distintas'); }
+{ const a = MO.cronica(partidaBot('listo', 11).M), b = MO.cronica(partidaBot('listo', 12).M);
+  ok(a.parrafos.join('|') !== b.parrafos.join('|') && a.parrafos.length >= 4, 'dos semillas del bot listo dan crónicas de párrafos distintos');
+  console.log('\n===== CRÓNICA, bot listo, semilla 11 =====\n' + a.titulo + ' [' + a.clase + ': ' + a.id + '] trama: ' + a.trama.nombre + ' — ' + a.trama.linea + '\n\n' + a.parrafos.join('\n\n') + '\n\nLegado: ' + a.legado + '\nRozados: ' + a.rozados.map(r => r.nombre + ' (' + r.falta + ')').join('; ') + '\nLo que pasó de verdad: ' + a.deVerdad.map(d => d.fecha + ' ' + d.texto).join(' | ') + '\nPersonajes: ' + a.personajes.map(p => p.nombre + (p.real ? '' : ' [' + p.etiqueta + ']')).join(', ') + '\n'); }
 console.log(mal ? '\n' + mal + ' fallo(s)' : '\nTodo bien');
 process.exit(mal ? 1 : 0);

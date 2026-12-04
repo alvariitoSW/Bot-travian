@@ -192,7 +192,7 @@
 
   function derrota(M, id) {
     const d = D.TEXTOS.derrota[id];
-    M.fin = { clase: 'derrota', id, texto: d.texto, anio: M.anio };
+    M.fin = { clase: 'derrota', id, nombre: d.nombre, texto: d.texto, anio: M.anio };
     M.cuenta.derrotas[id] = (M.cuenta.derrotas[id] || 0) + 1;
     nota(M, 'derrota', d.nombre + '. ' + d.texto);
   }
@@ -296,7 +296,7 @@
     salto(M, ultimo ? D.CIERRE.anio : D.CALENDARIO[sig].anio);
     if (M.fin) return M;
     M.paso = sig;
-    if (ultimo) { nota(M, 'epoca', D.CIERRE.linea); M.fin = { clase: 'final', id: 'ciudad_libre', texto: D.TEXTOS.final.ciudad_libre, anio: M.anio }; return M; }
+    if (ultimo) { nota(M, 'epoca', D.CIERRE.linea); M.fin = finalDe(M); return M; }
     entrar(M);
     return M;
   }
@@ -337,6 +337,88 @@
     return (h >>> 0).toString(16).padStart(8, '0');
   }
 
-  const API = { amenazas, nueva, acciones, jugar, cerrar, repetir, resumen, firma, edad, foto2, dif, datos: D };
+  // ---- PN2, encargo 3: finales y crónica (PL10-PN2 §6–7). ----
+  const enPie = M => D.LEYES.filter(l => M.leyes[l.id] === 'en_pie');
+  const faltan = (n, uno, varios) => n === 1 ? 'te faltó ' + uno : 'te faltaron ' + n + ' ' + varios;
+  const lcPrim = s => s.charAt(0).toLowerCase() + s.slice(1);
+  const iguales = M => { const u = M.linaje.slice(-3), c = u[u.length - 1].casa; return u.filter(x => x.casa === c).length; };
+  // Condición, progreso (0–1) y falta en palabras de cada final. null = sin progreso (no se roza).
+  const CONDS = {
+    salvador: { ok: M => !!M.logros.salamina, prog: M => M.ciudad.naves / 100, falta: M => M.ciudad.naves < 100 ? faltan(100 - M.ciudad.naves, 'una nave', 'naves') : 'no ganaste la guerra de Salamina con tus naves' },
+    democracia: { ok: M => M.leyes.tribus === 'en_pie' && M.ciudad.concordia >= 50, prog: M => (M.leyes.tribus === 'en_pie' ? 0.5 : 0) + M.ciudad.concordia / 100,
+      falta: M => { const t = M.leyes.tribus !== 'en_pie', c = M.ciudad.concordia < 50; return t && c ? 'te faltaron la ley de las diez tribus y más concordia en la ciudad' : t ? 'te faltó la ley de las diez tribus' : 'te faltó concordia en la ciudad'; } },
+    legislador: { ok: M => enPie(M).length >= 3, prog: M => enPie(M).length / 3, falta: M => faltan(3 - enPie(M).length, 'una ley', 'leyes') },
+    hegemonia: { ok: M => M.islas.length >= 3, prog: M => M.islas.length / 3, falta: M => faltan(3 - M.islas.length, 'una isla', 'islas') },
+    dinastia: { ok: M => M.linaje.length >= 3 && iguales(M) === 3, prog: M => iguales(M) / 3, falta: M => faltan(3 - iguales(M), 'una generación de tu casa', 'generaciones de tu casa') },
+    edad_oro: { ok: M => M.obras.length >= 3, prog: M => M.obras.length / 3, falta: M => faltan(3 - M.obras.length, 'una obra', 'obras') },
+    metropoli: { ok: M => M.colonias.length >= 2, prog: M => M.colonias.length / 2, falta: M => faltan(2 - M.colonias.length, 'una colonia', 'colonias') },
+    comercio: { ok: M => M.rutas.length >= 3, prog: M => M.rutas.length / 3, falta: M => faltan(3 - M.rutas.length, 'una ruta', 'rutas') },
+    retiro_sabio: { ok: M => !!M.logros.retiroSabio, prog: null },
+    ciudad_libre: { ok: () => true, prog: null }
+  };
+  const nombresDe = (arr, tab) => arr.map(id => tab.find(x => x.id === id).nombre);
+  const unir = a => a.length < 2 ? (a[0] || '') : a.slice(0, -1).join(', ') + ' y ' + a[a.length - 1];
+  const legadoDe = (M, id) => {
+    if (id === 'edad_oro' && M.obras.length) return 'La obra primera: ' + nombresDe(M.obras, D.OBRAS)[0];
+    if (id === 'metropoli' && M.colonias.length) return 'Las colonias de ' + unir(nombresDe(M.colonias, D.COLONIAS));
+    return D.FINALES.find(f => f.id === id).legado;
+  };
+  // Elige el final más alto que se cumple y apunta los rozados.
+  function finalDe(M) {
+    const t = M.linaje[M.linaje.length - 1]; if (t && t.hasta == null) t.hasta = M.anio;
+    const elegido = D.FINALES.find(f => CONDS[f.id].ok(M)), rozados = [];
+    for (const f of D.FINALES) { const c = CONDS[f.id]; if (f === elegido || !c.prog || c.prog(M) < 0.5) continue; const ok = c.ok(M); rozados.push({ id: f.id, nombre: f.nombre, falta: ok ? 'también lo lograste, pero pesó más ' + lcPrim(elegido.nombre) : c.falta(M), cumplido: ok }); }
+    return { clase: 'final', id: elegido.id, nombre: elegido.nombre, texto: elegido.texto, anio: M.anio, legado: legadoDe(M, elegido.id), rozados };
+  }
+
+  const aC = a => Math.abs(a) + ' a.C.';
+  const trama = M => {
+    const f = M.fin, fin = f ? f.nombre : 'cronista sin final';
+    let id;
+    if (f && f.clase === 'derrota') id = 'tragedia';
+    else if (f && M.cuenta.repeticiones > 0) id = 'renacimiento';
+    else if (f) id = { salvador: 'monstruo', dinastia: 'pobre_rico', legislador: 'viaje', retiro_sabio: 'viaje', hegemonia: 'busqueda', metropoli: 'busqueda', comercio: 'busqueda', edad_oro: 'busqueda', democracia: 'comedia', ciudad_libre: M.logros.nivel3Vencidas > 0 ? 'monstruo' : 'viaje' }[f.id];
+    else id = M.logros.nivel3Vencidas > 0 ? 'monstruo' : 'viaje';
+    const t = D.TRAMAS.find(x => x.id === id);
+    return { id, nombre: t.nombre, linea: fmt(t.plantilla, { fin: lcPrim(fin) }), etiqueta: t.etiqueta, fuente: t.fuente };
+  };
+  const COMO = { inicio: 'abrió la época', heredero: 'heredó el cargo', bando: 'llegó al poder con el apoyo de un bando', retiro: 'recibió el cargo de quien se retiraba' };
+  // Crónica de la época: solo texto, hecho con lo que pasó en la partida (no usa el azar y no toca M).
+  function cronica(M) {
+    const f = M.fin, fa = f && f.clase === 'final', fd = f && f.clase === 'derrota', hoy = f ? f.anio : M.anio, P = [];
+    const g0 = pers(M, M.linaje[0].id), caso = (f && f.clase) || 'curso';
+    P.push('En ' + aC(M.linaje[0].desde) + ' ' + g0.nombre + ', de la casa de ' + M.linaje[0].casa.replace(/^./, c => c.toUpperCase()) + ', empezó a gobernar Atenas. Las deudas ahogaban a los campesinos y la ciudad pedía una mano firme.');
+    const L = M.linaje.slice(0, 5).map((x, i) => { const sg = M.linaje[i + 1], p = pers(M, x.id); let h = x.hasta == null ? hoy : x.hasta; if (p && p.murio != null && p.murio >= x.desde && p.murio < h && !(sg && sg.como === 'retiro')) h = p.murio; return x.nombre + (p && p.casa !== M.linaje[0].casa ? ' (casa de ' + p.casa.replace(/^./, c => c.toUpperCase()) + ')' : '') + (x.hasta == null && !f ? ' gobierna desde ' + aC(x.desde) : ' gobernó de ' + Math.abs(x.desde) + ' a ' + aC(h)) + ' y ' + (COMO[x.como] || 'llegó al poder') + '.'; });
+    P.push(L.join(' ') + (M.linaje.length > 5 ? ' Después vinieron otros ' + (M.linaje.length - 5) + '.' : ''));
+    const h3 = [], leyes = enPie(M).map(l => l.nombre), der = D.LEYES.filter(l => M.leyes[l.id] === 'derogada').map(l => l.nombre);
+    if (leyes.length) h3.push('La asamblea aprobó ' + (leyes.length === 1 ? 'una ley' : leyes.length + ' leyes') + ' que seguían en pie: ' + unir(leyes.map(n => '«' + n + '»')) + '.');
+    if (der.length) h3.push('Cayeron las leyes ' + unir(der.map(n => '«' + n + '»')) + '.');
+    if (M.obras.length) h3.push('Se alzaron ' + unir(nombresDe(M.obras, D.OBRAS).map(lcPrim)) + '.');
+    if (M.rutas.length) h3.push('Los barcos abrieron ' + unir(nombresDe(M.rutas, D.RUTAS).map(lcPrim)) + '.');
+    if (M.colonias.length) h3.push('Salieron colonos hacia ' + unir(nombresDe(M.colonias, D.COLONIAS)) + '.');
+    if (M.islas.length) h3.push('Se aliaron con Atenas ' + unir(nombresDe(M.islas, D.ISLAS)) + '.');
+    if (M.logros.crisisVencidas) h3.push((M.logros.crisisVencidas === 1 ? 'La ciudad venció una crisis' : 'La ciudad venció ' + M.logros.crisisVencidas + ' crisis') + (M.logros.nivel3Vencidas ? ', y ' + (M.logros.nivel3Vencidas === 1 ? 'una estuvo' : M.logros.nivel3Vencidas + ' estuvieron') + ' a punto de hundirla.' : '.'));
+    P.push(h3.length ? h3.join(' ') : 'De aquellos años no quedó ley, obra ni ruta que mereciera una tabla de bronce.');
+    const h4 = M.hilos.flatMap(h => D.HILOS.find(x => x.id === h.id).etapas.slice(0, h.paso).map(e => e.cronista)).slice(0, 4);
+    const idsGob = M.linaje.map(x => x.id), mu = M.cronica.filter(c => c.tipo === 'muerte' && (idsGob.includes(c.quien) || (pers(M, c.quien) || {}).real)).slice(0, 4).map(c => aC(c.anio).replace(/^/, 'En ') + ', ' + c.texto.replace(' muere a los ', ' murió a los '));
+    P.push((h4.length ? h4.join(' ') + ' ' : 'En la calle se habló poco de ti. ') + (mu.length ? mu.join(' ') : 'Ningún hombre ilustre murió en aquellos años.'));
+    if (fa) P.push(f.nombre + '. ' + f.texto + ' El legado: «' + f.legado + '». ' + (f.rozados.length ? f.rozados.map(r => 'Pudiste ser ' + lcPrim(r.nombre) + ': ' + r.falta + '.').join(' ') : 'Ningún otro nombre estuvo cerca.'));
+    else if (fd) P.push('En ' + aC(f.anio) + ' llegó el fin: ' + f.nombre + '. ' + f.texto + (legadoCurso(M) ? ' Quedó de ti ' + legadoCurso(M) + '.' : ' De ti no quedó obra ni ley.'));
+    else P.push('La crónica sigue abierta en ' + aC(M.anio) + ', estación ' + (M.paso + 1) + ' de 12. Aún no se sabe qué quedará de ti.');
+    const dv = [];
+    for (let i = 0; i < D.CALENDARIO.length && i <= M.paso; i++) { const c = D.CALENDARIO[i]; dv.push({ anio: c.anio, fecha: aC(c.anio), texto: c.deVerdad.texto, fuente: c.deVerdad.fuente }); }
+    if (fa || M.paso >= D.CALENDARIO.length) dv.push({ anio: D.CIERRE.anio, fecha: aC(D.CIERRE.anio), texto: D.CIERRE.deVerdad.texto, fuente: D.CIERRE.deVerdad.fuente });
+    const ids = new Set(idsGob);
+    const personajes = M.personas.filter(p => p.apariciones > 0 || ids.has(p.id)).map(p => ({ nombre: p.nombre, real: !!p.real, etiqueta: p.etiqueta, fuente: p.fuente, apariciones: p.apariciones }));
+    return { titulo: 'Crónica de Atenas, 594–' + (fa ? '479' : Math.abs(hoy)) + ' a.C.', clase: caso, id: f ? f.id : null, trama: trama(M), parrafos: P, deVerdad: dv, legado: fa ? f.legado : legadoCurso(M), rozados: fa ? f.rozados : [], personajes };
+  }
+  // Lo que queda de ti si no hay final: una frase con lo que hiciste, o ''.
+  function legadoCurso(M) {
+    const a = [], l = enPie(M).length;
+    if (l) a.push(l === 1 ? 'una ley' : l + ' leyes'); if (M.obras.length) a.push(M.obras.length === 1 ? 'una obra' : M.obras.length + ' obras'); if (M.rutas.length) a.push(M.rutas.length === 1 ? 'una ruta' : M.rutas.length + ' rutas'); if (M.colonias.length) a.push(M.colonias.length === 1 ? 'una colonia' : M.colonias.length + ' colonias'); if (M.islas.length) a.push(M.islas.length === 1 ? 'una isla aliada' : M.islas.length + ' islas aliadas');
+    return unir(a);
+  }
+
+  const API = { finalDe, cronica, amenazas, nueva, acciones, jugar, cerrar, repetir, resumen, firma, edad, foto2, dif, datos: D };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.POLITEIA_MOTOR = API;
 })(typeof self !== 'undefined' ? self : this);
