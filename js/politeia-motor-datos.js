@@ -130,20 +130,23 @@
       peste: 'La peste lo invade todo: si no se atiende, se hablará de castigo divino.'
     },
     derrota: {
+      d1: { nombre: 'Ostracismo', texto: 'La asamblea escribe tu nombre en los óstraka y te destierra diez años. Dejas Atenas.' },
       d2: { nombre: 'Asesinato', texto: 'Un bando abandonado por completo te hace asesinar. Tu gobierno termina en sangre.' },
       d3: { nombre: 'Golpe de un tirano', texto: 'Un hombre fuerte aprovecha el desorden y toma la ciudad. Dejas de gobernar.' },
       d4: { nombre: 'Guerra civil', texto: 'Sin concordia, los bandos toman las armas y la ciudad se parte.' },
       d5: { nombre: 'Conquista', texto: 'El enemigo entra en la ciudad. Atenas deja de ser libre.' },
       d6: { nombre: 'Hambre y despoblación', texto: 'Sin grano, las familias se marchan. La ciudad se vacía.' },
       d7: { nombre: 'Bancarrota', texto: 'La ciudad no puede pagar lo que debe. Los acreedores toman el mando.' },
+      d8: { nombre: 'Juicio y condena', texto: 'El tribunal te declara culpable y te impone una multa que no puedes pagar. Tu nombre cae en desgracia.' },
       d9: { nombre: 'Peste y sacrilegio', texto: 'La peste se lleva a la mitad de la gente y se te culpa de haber ofendido a los dioses.' },
+      d10: { nombre: 'Desastre naval', texto: 'Otra flota se hunde y Atenas se queda sin mar. Sin naves, la ciudad no tiene defensa ni comercio.' },
       d11: { nombre: 'Casa extinguida', texto: 'No queda quien te suceda. Tu casa se extingue y otra gobernará Atenas.' }
     },
     final: { ciudad_libre: 'Llegas a 479 con la ciudad en pie y libre. Atenas recordará a quienes la gobernaron.' }
   };
 
   // Deriva por cierre y por salto de años. `apoyo`: hacia donde tira el apoyo de los bandos en cada salto (provisional).
-  const DERIVA = { apoyo: 36, piedad: 3, concordiaMal: -8, concordiaBien: 2 };
+  const DERIVA = { apoyo: 46, piedad: 3, concordiaMal: -8, concordiaBien: 2 };
   // Segunda crisis al azar al llegar a una estación (licencia de juego): probabilidad, tipos y probabilidad de nivel 2.
   const EXTRA = { n: 3, prob: 0.6, alto: 0.5, tipos: ['hambre', 'deudas', 'guerra', 'revuelta', 'peste'] };
   // ---- PN2 (gobierno/specs/PL10-PN2.md). Todos los números son provisionales. ----
@@ -203,8 +206,13 @@
     guia: 'La época dura 12 estaciones, de 594 a 479 a.C. Pierdes si una crisis llega a lo más alto sin atender, si te destierran, te condenan, te matan o tu casa se queda sin sucesor. Morir de viejo no es perder.',
     juicioExpedicion: 'La expedición fracasa y los rivales te citan en el tribunal. Hay testigos en contra.',
     botin: 'La expedición vuelve con botín.',
-    deroga: 'Cae la ley «{nombre}».'
+    deroga: 'Cae la ley «{nombre}».',
+    avisoD1: 'Óstraka con tu nombre en el suelo del ágora.',
+    avisoD2: 'Hombres con puñal bajo el manto; tu guardia murmura.',
+    avisoD7: 'Remeros sentados en el muelle sin cobrar.',
+    avisoD8: 'Te citan en el tribunal; hay testigos en contra.',
+    avisoD10: 'Se pierde media flota; otro desastre dejará a la ciudad sin mar.'
   });
-  const DATOS = { EXTRA, DERIVA, CALENDARIO, CIERRE, ESTACION, PERSONAS, NOMBRES, CASAS_INV, CRISIS, ACCIONES, CERRAR, HILOS, TEXTOS, LEYES, OBRAS, RUTAS, COLONIAS, ISLAS, EXPEDICION: { botin: 25, perdida: 10, prob: 0.5 }, FLOTA: { cadaNaves: 25 }, VOTO: { minApoyo: 45, minSi: 2 }, DEROGA: { concordia: 30, prob: 0.3, probSucesion: 0.5 } };
+  const DATOS = { EXTRA, DERIVA, CALENDARIO, CIERRE, ESTACION, PERSONAS, NOMBRES, CASAS_INV, CRISIS, ACCIONES, CERRAR, HILOS, TEXTOS, LEYES, OBRAS, RUTAS, COLONIAS, ISLAS, EXPEDICION: { botin: 25, perdida: 10, prob: 0.5 }, FLOTA: { cadaNaves: 25 }, DESASTRE: { base: 0.15, pocas: 0.2, pobre: 0.2 }, OSTRACISMO: { desdePaso: 9, apoyo: 30 }, JUICIO: { prestamos: 3 }, VOTO: { minApoyo: 45, minSi: 2 }, DEROGA: { concordia: 30, prob: 0.3, probSucesion: 0.5 } };
   if (typeof module !== 'undefined' && module.exports) module.exports = DATOS; else root.POLITEIA_MOTOR_DATOS = DATOS;
 })(typeof self !== 'undefined' ? self : this);

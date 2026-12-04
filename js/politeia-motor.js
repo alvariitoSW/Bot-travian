@@ -11,6 +11,8 @@
   const ent = (M, n) => Math.floor(az(M) * n);
   const fmt = (s, o) => s.replace(/\{(\w+)\}/g, (_, k) => o[k]);
   const nota = (M, tipo, texto, quien) => M.cronica.push({ anio: M.anio, estacion: M.estacion, tipo, texto, quien: quien || null });
+  // Aviso de una derrota: línea de crónica y, la primera vez, el paso en M.avisos.
+  function avisar(M, id, texto, quien) { if (M.avisos[id] == null) M.avisos[id] = M.paso; nota(M, 'aviso', texto, quien); }
   const pers = (M, id) => M.personas.find(p => p.id === id);
   const vive = (M, p) => p.murio == null && p.nacio <= M.anio;
   const edadDe = (M, p) => (p.murio != null ? p.murio : M.anio) - p.nacio;
@@ -56,8 +58,9 @@
     let c = M.crisis.find(x => x.tipo === tipo);
     if (c) { if (nivel > c.nivel) { c.nivel = nivel; c.desde = M.paso; c.atend = false; } } else { c = { tipo, nivel, max: nivel, aviso: false, desde: M.paso, atend: false }; M.crisis.push(c); }
     c.max = Math.max(c.max || 0, c.nivel);
-    if (c.nivel >= 3 && !c.aviso) { c.aviso = true; nota(M, 'aviso', D.TEXTOS.aviso3[tipo]); }
+    if (c.nivel >= 3 && !c.aviso) { c.aviso = true; avisarCrisis(M, tipo); }
   }
+  function avisarCrisis(M, tipo) { const t = D.TEXTOS.aviso3[tipo]; avisar(M, D.CRISIS[tipo].derrota, t); if (tipo === 'revuelta') M.avisos.d4 = M.avisos.d4 == null ? M.paso : M.avisos.d4; }
 
   function crear(M, o) {
     const p = Object.assign({ id: 'p' + (M.sig++), real: false, etiqueta: 'licencia de juego', fuente: 'Invención del juego (nombre inventado)', muerteHist: null, murio: null, enfermo: false, preparado: 0, hechos: [], apariciones: 0, bando: null }, o);
@@ -126,9 +129,18 @@
     const g = pers(M, M.gobernante), fam = casaViva(M).filter(p => p.id !== g.id);
     if (id.startsWith('atender_')) {
       const [k, tipo] = id.slice(8).split(':'), c = M.crisis.find(y => y.tipo === tipo);
-      aplica(M, D.CRISIS[tipo][k].ef);
-      if (k === 'b' && tipo === 'guerra' && M.paso === 11 && M.ciudad.naves >= 100) M.logros.salamina = true;
-      c.atend = true; bajaCrisis(M, c);
+      const riesgo = k === 'b' && tipo === 'guerra' ? D.DESASTRE.base + D.DESASTRE.pocas * (M.ciudad.naves < 20 * c.nivel) + D.DESASTRE.pobre * (M.ciudad.plata < 0) : 0;
+      if (riesgo > 0 && az(M) < riesgo) {
+        M.ciudad.naves = Math.floor(M.ciudad.naves / 2);
+        if (M.paso === 11) M.logros.salamina = false;
+        if (M.naufragio == null) { M.naufragio = M.paso; avisar(M, 'd10', D.TEXTOS.avisoD10); }
+        else if (M.paso > M.naufragio) { M.d10 = true; nota(M, 'aviso', D.TEXTOS.avisoD10); }
+        else nota(M, 'aviso', D.TEXTOS.avisoD10);
+      } else {
+        aplica(M, D.CRISIS[tipo][k].ef);
+        if (k === 'b' && tipo === 'guerra' && M.paso === 11 && M.ciudad.naves >= 100) M.logros.salamina = true;
+        c.atend = true; bajaCrisis(M, c);
+      }
     } else if (id === 'boda') {
       const h = crear(M, { nombre: nombreNuevo(M), nacio: M.anio, casa: M.casa, hechos: ['casado'], preparado: 1 });
       nota(M, 'casa', 'Concertada la boda, nace ' + h.nombre + ' en tu casa.', h.id);
@@ -252,7 +264,7 @@
     for (const c of M.crisis.slice()) {
       if (c.desde === M.paso || c.atend) continue;
       if (c.nivel >= 3) { const d = D.CRISIS[c.tipo].derrota; return derrota(M, c.tipo === 'revuelta' && cu.concordia < 25 ? 'd4' : d), M; }
-      c.nivel++; c.max = Math.max(c.max || 0, c.nivel); if (c.nivel === 3) M.cuenta.susto = true; if (c.nivel === 3 && !c.aviso) { c.aviso = true; nota(M, 'aviso', D.TEXTOS.aviso3[c.tipo]); }
+      c.nivel++; c.max = Math.max(c.max || 0, c.nivel); if (c.nivel === 3) M.cuenta.susto = true; if (c.nivel === 3 && !c.aviso) { c.aviso = true; avisarCrisis(M, c.tipo); }
     }
     for (const c of M.crisis) c.atend = false;
     if (cu.grano < 25) poner(M, 'hambre', 1); else if (cu.grano >= 50) { const h = M.crisis.find(c => c.tipo === 'hambre'); if (h) M.crisis.splice(M.crisis.indexOf(h), 1); }
@@ -264,11 +276,21 @@
     cu.concordia = clamp(cu.concordia + (bajos >= 2 ? D.DERIVA.concordiaMal : D.DERIVA.concordiaBien), 0, 100);
     if (cu.concordia < D.DEROGA.concordia) { const fuerte = BANDOS.slice().sort((a, b) => M.bandos[b].apoyo - M.bandos[a].apoyo)[0]; derogaContra(M, fuerte, D.DEROGA.prob); }
     if (BANDOS.some(b => M.bajo[b] >= 2)) return derrota(M, 'd2'), M;
+    if (BANDOS.some(b => M.bajo[b] === 1)) avisar(M, 'd2', D.TEXTOS.avisoD2);
+    if (M.paso >= D.OSTRACISMO.desdePaso && BANDOS.filter(b => M.bandos[b].apoyo < D.OSTRACISMO.apoyo).length >= 2) {
+      if (M.ostraka != null && M.ostraka < M.paso) return derrota(M, 'd1'), M;
+      if (M.ostraka == null) { M.ostraka = M.paso; avisar(M, 'd1', D.TEXTOS.avisoD1); }
+    } else M.ostraka = null;
+    if (!M.juicio && M.prestamos >= D.JUICIO.prestamos) { M.juicio = { desde: M.paso, causa: 'deudas' }; avisar(M, 'd8', D.TEXTOS.avisoD8); }
+    if (M.juicio && M.paso > M.juicio.desde) return derrota(M, 'd8'), M;
+    if (M.d10) return derrota(M, 'd10'), M;
+    if (M.ciudad.naves >= 40) M.naufragio = null;
     M.negativos = cu.plata < 0 ? M.negativos + 1 : 0;
+    if (M.negativos === 1) avisar(M, 'd7', D.TEXTOS.avisoD7);
     if (M.negativos >= 2) return derrota(M, 'd7'), M;
     // Aviso de sucesión.
     const g = pers(M, M.gobernante);
-    if (edadDe(M, g) >= 60 && !listo(M, g) && !M.aviso) { M.aviso = true; nota(M, 'aviso', D.TEXTOS.avisoSucesion, g.id); }
+    if (edadDe(M, g) >= 60 && !listo(M, g) && !M.aviso) { M.aviso = true; avisar(M, 'd11', D.TEXTOS.avisoSucesion, g.id); }
     // Siguiente paso del calendario.
     const sig = M.paso + 1, ultimo = sig >= D.CALENDARIO.length;
     salto(M, ultimo ? D.CIERRE.anio : D.CALENDARIO[sig].anio);
@@ -289,11 +311,24 @@
     return N;
   }
 
+  // Toda amenaza con su derrota, cuándo cae y las acciones que la evitan (§5.2).
+  function amenazas(M) {
+    const r = [], g = pers(M, M.gobernante), orden = BANDOS.slice().sort((a, b) => M.bandos[a].apoyo - M.bandos[b].apoyo);
+    for (const c of M.crisis) if (c.nivel >= 2) r.push({ derrota: c.tipo === 'revuelta' && M.ciudad.concordia < 25 ? 'd4' : D.CRISIS[c.tipo].derrota, texto: D.TEXTOS.aviso3[c.tipo], cuando: c.nivel >= 3 && c.desde !== M.paso ? 'al cerrar' : 'pronto', salidas: ['atender_a:' + c.tipo, 'atender_b:' + c.tipo] });
+    if (M.ostraka != null) r.push({ derrota: 'd1', texto: D.TEXTOS.avisoD1, cuando: 'al cerrar', salidas: ['favor_' + orden[0], 'discurso'] });
+    if (M.juicio) r.push({ derrota: 'd8', texto: D.TEXTOS.avisoD8, cuando: M.paso > M.juicio.desde ? 'al cerrar' : 'pronto', salidas: ['juicio_amigos', 'juicio_pagar'] });
+    if (M.naufragio != null) r.push({ derrota: 'd10', texto: D.TEXTOS.avisoD10, cuando: 'pronto', salidas: ['naves'] });
+    if (M.ciudad.plata < 0) r.push({ derrota: 'd7', texto: D.TEXTOS.avisoD7, cuando: M.negativos >= 1 ? 'al cerrar' : 'pronto', salidas: ['gravar', 'prestamo'] });
+    for (const b of orden) if (M.bandos[b].apoyo < 10) r.push({ derrota: 'd2', texto: D.TEXTOS.avisoD2, cuando: M.bajo[b] >= 1 ? 'al cerrar' : 'pronto', salidas: ['favor_' + b] });
+    if (edadDe(M, g) >= 60 && !listo(M, g)) r.push({ derrota: 'd11', texto: D.TEXTOS.avisoSucesion, cuando: 'pronto', salidas: ['boda', 'educar', 'presentar'] });
+    return r;
+  }
+
   function resumen(M) {
     const g = pers(M, M.gobernante);
     return { anio: M.anio, estacion: M.estacion, ratos: M.ratos, paso: M.paso, gobernante: g.nombre, edad: edadDe(M, g), enfermo: g.enfermo, casa: M.casa, ciudad: Object.assign({}, M.ciudad),
       bandos: BANDOS.map(b => ({ id: b, apoyo: M.bandos[b].apoyo })), crisis: M.crisis.map(c => ({ tipo: c.tipo, nivel: c.nivel })), fin: M.fin,
-      plata: M.ciudad.plata, naves: M.ciudad.naves, estacionN: M.paso + 1, de: 12, amenazas: [], leyes: Object.assign({}, M.leyes), guia: D.TEXTOS.guia };
+      plata: M.ciudad.plata, naves: M.ciudad.naves, estacionN: M.paso + 1, de: 12, amenazas: amenazas(M), leyes: Object.assign({}, M.leyes), guia: D.TEXTOS.guia };
   }
 
   function firma(M) {
@@ -302,6 +337,6 @@
     return (h >>> 0).toString(16).padStart(8, '0');
   }
 
-  const API = { nueva, acciones, jugar, cerrar, repetir, resumen, firma, edad, foto2, dif, datos: D };
+  const API = { amenazas, nueva, acciones, jugar, cerrar, repetir, resumen, firma, edad, foto2, dif, datos: D };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.POLITEIA_MOTOR = API;
 })(typeof self !== 'undefined' ? self : this);

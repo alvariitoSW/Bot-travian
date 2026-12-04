@@ -89,6 +89,36 @@ const muereG = (mod) => { const M = MO.nueva({ semilla: 6 }); M.paso = 3; M.anio
   ok(r.guia.includes('12 estaciones') && r.estacionN === 1 && r.de === 12 && r.naves === 20 && r.plata === 40 && Array.isArray(r.amenazas), 'resumen trae guia, estacionN, plata y naves');
   ok(M.v === 2 && M.linaje.length === 1 && M.linaje[0].como === 'inicio' && M.linaje[0].desde === -594, 'estado v2 con linaje de Solón'); }
 
+const joven = M => { M.anio = MO.datos.CALENDARIO[M.paso].anio; M.personas.find(p => p.id === 'solon').nacio = M.anio - 40; };
+// ---- PN2, encargo 2: derrotas d1, d8, d10, avisos y amenazas. ----
+{ const M = MO.nueva({ semilla: 3 }); M.paso = 9; M.anio = -489; M.crisis = []; joven(M); M.bandos.llanura.apoyo = 20; M.bandos.costa.apoyo = 20; M.bandos.montana.apoyo = 60;
+  MO.cerrar(M); const nl = M.fin;
+  ok(!nl && M.avisos.d1 === 9 && M.ostraka === 9 && M.cronica.some(c => c.tipo === 'aviso' && c.texto.includes('Óstraka')), 'd1: primer cierre con dos bandos < 35 avisa (ostraka)');
+  ok(MO.amenazas(M).some(a => a.derrota === 'd1' && a.salidas.includes('discurso')), 'd1: amenaza con salida');
+  M.bandos.llanura.apoyo = 20; M.bandos.costa.apoyo = 20; MO.cerrar(M);
+  ok(M.fin && M.fin.id === 'd1', 'd1: derrota en el cierre siguiente (' + (M.fin && M.fin.id) + ')'); }
+{ const M = MO.nueva({ semilla: 3 }); M.paso = 5; M.anio = -514; M.crisis = []; joven(M); M.prestamos = 3; MO.cerrar(M);
+  ok(!M.fin && M.juicio && M.juicio.desde === 5 && M.avisos.d8 === 5, 'd8: con 3 préstamos nace juicio con aviso, sin derrota ese cierre');
+  M.crisis = []; joven(M); MO.cerrar(M); ok(M.fin && M.fin.id === 'd8', 'd8: juicio sin resolver, derrota al cierre siguiente (' + (M.fin && M.fin.id) + ')'); }
+{ let hecho = false;
+  for (let s = 1; s <= 80 && !hecho; s++) { const A = MO.nueva({ semilla: s }); A.paso = 6; A.crisis = [{ tipo: 'guerra', nivel: 3, max: 3, aviso: true, desde: 6, atend: false }]; joven(A); A.ciudad.naves = 12; A.ciudad.plata = 90; A.estacion = 'verano'; A.ratos = 9;
+    MO.jugar(A, 'atender_b:guerra'); if (A.naufragio === 6) { hecho = true;
+      ok(A.ciudad.naves <= 6 && A.crisis.length === 1 && A.crisis[0].nivel === 3 && A.avisos.d10 === 6, 'd10: primer desastre, naves a la mitad, la crisis no baja, aviso');
+      ok(MO.amenazas(A).some(a => a.derrota === 'd10' && a.salidas.includes('naves')), 'd10: amenaza naufragio con salida');
+      A.paso = 7; A.ciudad.naves = 12; A.ciudad.plata = 90; A.crisis = [{ tipo: 'guerra', nivel: 3, max: 3, aviso: true, desde: 7, atend: false }]; A.ratos = 9;
+      let t = 0; while (!A.d10 && t++ < 60) { A.crisis = [{ tipo: 'guerra', nivel: 3, max: 3, aviso: true, desde: 7, atend: false }]; A.ciudad.naves = 12; A.ciudad.plata = 90; MO.jugar(A, 'atender_b:guerra'); }
+      ok(A.d10 === true, 'd10: segundo desastre en otro paso marca d10'); A.crisis = []; MO.cerrar(A); ok(A.fin && A.fin.id === 'd10', 'd10: derrota al cerrar (' + (A.fin && A.fin.id) + ')'); } }
+  ok(hecho, 'd10: algún desastre salió en 80 semillas');
+  const N = MO.nueva({ semilla: 4 }); N.naufragio = 3; N.ciudad.naves = 45; N.crisis = []; joven(N); MO.cerrar(N); ok(N.naufragio === null, 'naufragio se borra con naves ≥ 40'); }
+{ const M = MO.nueva({ semilla: 3 }); M.paso = 3; M.crisis = []; joven(M); M.bandos.costa.apoyo = 5; M.bajo.costa = 0; const am = MO.amenazas(M); MO.cerrar(M);
+  ok(M.bajo.costa === 1 && M.avisos.d2 === 3 && M.cronica.some(c => c.tipo === 'aviso' && c.texto.includes('puñal')), 'd2: aviso la primera vez que un bando baja de 10');
+  ok(am.some(a => a.derrota === 'd2' && a.salidas[0] === 'favor_costa'), 'd2: amenaza con favor_costa'); }
+{ const M = MO.nueva({ semilla: 3 }); M.paso = 3; M.crisis = []; joven(M); M.ciudad.plata = -200; const a = MO.amenazas(M).find(x => x.derrota === 'd7'), pres = a && a.salidas.every(id => MO.acciones(M).some(y => y.id === id)); MO.cerrar(M);
+  ok(M.avisos.d7 === 3 && M.cronica.some(c => c.tipo === 'aviso' && c.texto.includes('Remeros')), 'd7: aviso con la primera plata negativa en un cierre');
+  ok(a && pres, 'd7: amenaza con salidas gravar/prestamo presentes'); }
+{ const M = MO.nueva({ semilla: 3 }); M.paso = 3; joven(M); M.crisis = [{ tipo: 'revuelta', nivel: 2, max: 2, aviso: false, desde: 2, atend: false }]; MO.cerrar(M);
+  ok(M.avisos.d4 != null && M.avisos.d3 != null, 'revuelta al avisar apunta d3 y d4'); }
+
 // ---- Bots y metas (gobierno/specs/PL10-PN1.md). 200 semillas por bot. ----
 const rngB = s => () => { s = (s + 0x6D2B79F5) | 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 const util = (M, a) => a.id !== 'cerrar';
