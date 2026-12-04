@@ -59,3 +59,7 @@ El vigía 9 (`session_01QiKC36wPXBxakgFE1oNCa3`) lo abrió el vigía 8, no el us
 `create_session`, `create_trigger` y `send_later`. No puede encadenar Politeia ni lanzar batallas ni dejar el aviso de las 8:00.
 PN7b y OB-MURO también están a profundidad 8: tampoco pueden abrir sesiones. Hace falta un vigía abierto **por el usuario desde la app**
 (profundidad 0), que haga todo lo de este relevo. El vigía 9 se queda quieto para no gastar; el nuevo puede archivarlo.
+- 21:10 · OB-MURO **cerrada, unida (solo gobierno/) y archivada**. `specs/MURO.md` listo: tareas OB-P1v10a–d + OB-P1x (≈12 M, tope 24).
+  Toca **abrir ya la directora de batallas empezando por OB-P1v10a** (entorno `env_01CJEDdinXvGa5FE4zimPosh`) y corregir
+  `encargos/BATALLAS-terminar.md` §5 (dice 4 M para el muro; MURO.md dice 12 M, tope 24). Página: https://claude.ai/artifact/Ho7FhThAs1cbL9EHsx7gKj.
+  Pregunta al usuario (no bloquea): nota de cierre del muro (A) su nota ≥ 7 tras examen ≥ 8,5 [rec] / (B) solo el 8,5.
