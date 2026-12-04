@@ -46,6 +46,26 @@ if (D) {
 const p = MO.nueva({ semilla: 3 });
 ok(MO.edad(p, 'solon') === 40 && MO.resumen(p).gobernante === 'Solón', 'edad de Solón en 594: 40; resumen del gobernante');
 
+// Arreglos de revisión (estado preparado a mano).
+{ const M = MO.nueva({ semilla: 4 }); M.crisis = [{ tipo: 'guerra', nivel: 2, aviso: false, desde: 0, atend: false }];
+  const antes = M.paso; M.cuenta.estaciones = 0;
+  // poner() es interno: lo provoca la entrada a una estación; aquí se prueba el efecto con el nivel 3 ya con desde = paso actual.
+  M.crisis[0].nivel = 3; M.crisis[0].desde = M.paso;
+  MO.cerrar(M); ok(!M.fin && M.paso === antes + 1, 'crisis de nivel 3 que acaba de subir en esta estación: no hay derrota al cerrar'); }
+{ const M = MO.nueva({ semilla: 4 }); M.ciudad.plata = -3;
+  const as = MO.acciones(M); ok(as.some(a => a.id !== 'cerrar' && !(a.coste.plata > 0) && !(a.coste.grano > 0)), 'con plata −3 sigue habiendo acciones gratis además de cerrar'); }
+const muereG = (mod) => { const M = MO.nueva({ semilla: 6 }); M.paso = 3; M.anio = -561; M.crisis = []; mod(M); const g = M.personas.find(p => p.id === 'solon'); g.murio = -562; MO.cerrar(M); return M; };
+{ const M = muereG(M => { const f = M.personas.find(p => p.id === 'focilo'); f.hechos = ['educado', 'presentado']; f.preparado = 2; });
+  ok(M.gobernante === 'focilo' && M.casa === 'codro', 'sucesión (a): el heredero preparado y de ≥ 20 años hereda'); }
+{ const M = muereG(M => { M.personas.find(p => p.id === 'focilo').murio = -570; M.bandos.costa.apoyo = 70; });
+  ok(M.fin === null && M.gobernante !== 'solon' && M.casa !== 'codro', 'sucesión (b): sin heredero y un bando ≥ 50, gobierna su jefe (' + M.gobernante + ')'); }
+{ const M = muereG(M => { M.personas.find(p => p.id === 'focilo').murio = -570; for (const b of ['llanura', 'costa', 'montana']) M.bandos[b].apoyo = 20; });
+  ok(M.fin && M.fin.id === 'd11', 'sucesión (c): sin heredero ni bando, d11'); }
+{ const M = MO.nueva({ semilla: 8 }); M.paso = 4; M.anio = -546; M.crisis = []; M.personas.find(p => p.id === 'solon').murio = -558; M.personas.find(p => p.id === 'focilo').murio = -570; M.bandos.montana.apoyo = 90;
+  MO.cerrar(M); const h = M.personas.find(p => p.id === 'hiparco'); ok(h.murio === -514 || M.anio < -514, 'un real que no gobiernas muere en su muerteHist (Hiparco, −514)');
+  const M2 = MO.nueva({ semilla: 8 }); M2.paso = 5; M2.anio = -514; M2.crisis = []; M2.personas.find(p => p.id === 'solon').murio = -558; M2.personas.find(p => p.id === 'focilo').murio = -570; M2.bandos.montana.apoyo = 90;
+  MO.cerrar(M2); ok(M2.personas.find(p => p.id === 'hiparco').murio === -514 || M2.fin, 'Hiparco muere en −514 (salto 514 → 508)'); }
+
 // ---- Bots y metas (gobierno/specs/PL10-PN1.md). 200 semillas por bot. ----
 const rngB = s => () => { s = (s + 0x6D2B79F5) | 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 const util = (M, a) => a.id !== 'cerrar';

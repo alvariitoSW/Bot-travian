@@ -3,15 +3,15 @@
    Provisional: todos los números (costes, efectos, rentas) se ajustan aquí, no en las reglas. */
 (function (root) {
   'use strict';
-  const LJ = 'licencia de juego', INV = 'Invención del juego (nombre inventado)';
+  const SIN_CASA = 'sin casa', LJ = 'licencia de juego', INV = 'Invención del juego (nombre inventado)';
 
   // 12 estaciones jugadas + cierre en 479. `linea` = lo que cuenta la crónica al llegar. La estación de cada paso es licencia de juego salvo nota.
   const CALENDARIO = [
-    { anio: -594, estacion: 'primavera', nombre: 'Arcontado de Solón', crisis: [{ tipo: 'deudas', nivel: 1 }, { tipo: 'deudas', nivel: 1 }, { tipo: 'hambre', nivel: 1 }, { tipo: 'revuelta', nivel: 1 }], etiqueta: 'histórico', fuente: 'Aristóteles, Const. Aten. 5–6; Plutarco, Solón 14–15',
+    { anio: -594, estacion: 'primavera', nombre: 'Arcontado de Solón', crisis: [{ tipo: 'deudas', nivel: 1 }, { tipo: 'deudas', nivel: 1 }, { tipo: 'hambre', nivel: 2 }, { tipo: 'revuelta', nivel: 2 }], etiqueta: 'histórico', fuente: 'Aristóteles, Const. Aten. 5–6; Plutarco, Solón 14–15',
       linea: 'Atenas, 594 a.C. Eres arconte y las deudas ahogan a los campesinos.' },
     { anio: -594, estacion: 'verano', nombre: 'Salamina', crisis: { tipo: 'guerra', nivel: 1 }, etiqueta: 'probable', fuente: 'Plutarco, Solón 8–10',
       linea: 'Megara sigue dueña de Salamina. La ciudad pide una decisión.' },
-    { anio: -590, estacion: 'invierno', nombre: 'Tras las reformas', crisis: [{ tipo: 'guerra', nivel: 1 }, { tipo: 'guerra', nivel: 1 }, { tipo: 'hambre', nivel: 1 }, { tipo: 'peste', nivel: 1 }], etiqueta: 'probable', fuente: 'Aristóteles, Const. Aten. 13',
+    { anio: -590, estacion: 'invierno', nombre: 'Tras las reformas', crisis: [{ tipo: 'guerra', nivel: 2 }, { tipo: 'guerra', nivel: 1 }, { tipo: 'hambre', nivel: 1 }, { tipo: 'peste', nivel: 2 }], etiqueta: 'probable', fuente: 'Aristóteles, Const. Aten. 13',
       linea: 'Las reformas no contentan a nadie del todo. En el puerto, cerrado por el invierno, se murmura.' },
     { anio: -561, estacion: 'verano', nombre: 'Pisístrato pide guardia', crisis: { tipo: 'revuelta', nivel: 1 }, etiqueta: 'histórico', fuente: 'Heródoto 1.59–60; Aristóteles, Const. Aten. 14',
       linea: 'Pisístrato se presenta herido ante la asamblea y pide una guardia.' },
@@ -54,7 +54,7 @@
     { id: 'milciades', nombre: 'Milcíades', nacio: -550, muerteHist: -489, casa: 'filaidas', bando: 'llanura', real: true, etiqueta: 'histórico', fuente: 'Heródoto 6.103–136' },
     { id: 'aristides', nombre: 'Arístides', nacio: -530, muerteHist: -467, casa: 'aristides', bando: 'llanura', real: true, etiqueta: 'probable', fuente: 'Plutarco, Arístides 1–7 (fechas aproximadas)' },
     { id: 'temistocles', nombre: 'Temístocles', nacio: -524, muerteHist: -459, casa: 'temistocles', bando: 'costa', real: true, etiqueta: 'probable', fuente: 'Heródoto 7.143–144, 8; Plutarco, Temístocles 1–3 (fechas aproximadas)' },
-    { id: 'timon', nombre: 'Timón', nacio: -620, muerteHist: null, casa: 'sin casa', bando: 'llanura', real: false, etiqueta: LJ, fuente: INV + '; el campesino endeudado de la época' }
+    { id: 'timon', nombre: 'Timón', nacio: -620, muerteHist: null, casa: SIN_CASA, bando: 'llanura', real: false, etiqueta: LJ, fuente: INV + '; el campesino endeudado de la época' }
   ];
 
   // Nombres inventados para hijos y sucesores (licencia de juego). Casas nobles inventadas para sucesores del bando.
@@ -109,7 +109,7 @@
       { paso: 3, texto: 'Megacles se alía con Licurgo contra Pisístrato.', siMuerto: 'Los alcmeónidas, sin su viejo jefe Megacles, se alían con Licurgo contra Pisístrato.' }] },
     { id: 'pisistrato', persona: 'pisistrato', etiqueta: 'histórico', fuente: 'Plutarco, Solón 1; Heródoto 1.59–60', etapas: [
       { paso: 0, texto: 'El joven Pisístrato, pariente tuyo, escucha todo lo que dices en la asamblea.' },
-      { paso: 3, texto: 'Pisístrato, ya hombre, se muestra herido y pide una guardia al pueblo.', siMuerto: 'Otro Pisístrato nunca fue: sin él, la Montaña busca un nuevo jefe.' }] }
+      { paso: 3, texto: 'Pisístrato, ya hombre, se muestra herido y pide una guardia al pueblo.', siMuerto: 'Pisístrato ya no está: la Montaña busca un nuevo jefe y otros recuerdan su guardia.' }] }
   ];
 
   // Textos de crónica. Marcas {n}, {nombre}, {edad}, {tipo} las rellena el motor.

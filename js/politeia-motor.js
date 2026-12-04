@@ -51,7 +51,7 @@
 
   function poner(M, tipo, nivel) {
     let c = M.crisis.find(x => x.tipo === tipo);
-    if (c) c.nivel = Math.max(c.nivel, nivel); else { c = { tipo, nivel, aviso: false, desde: M.paso, atend: false }; M.crisis.push(c); }
+    if (c) { if (nivel > c.nivel) { c.nivel = nivel; c.desde = M.paso; c.atend = false; } } else { c = { tipo, nivel, aviso: false, desde: M.paso, atend: false }; M.crisis.push(c); }
     if (c.nivel >= 3 && !c.aviso) { c.aviso = true; nota(M, 'aviso', D.TEXTOS.aviso3[tipo]); }
   }
 
@@ -72,7 +72,7 @@
     return true;
   }
   function listo(M, g) { return casaViva(M).filter(p => p.id !== g.id && edadDe(M, p) >= 20 && p.hechos.length >= 2).sort((a, b) => a.nacio - b.nacio)[0]; }
-  function paga(M, c) { return M.ciudad.plata >= (c.plata || 0) && M.ciudad.grano >= (c.grano || 0); }
+  function paga(M, c) { return (!(c.plata > 0) || M.ciudad.plata >= c.plata) && (!(c.grano > 0) || M.ciudad.grano >= c.grano); }
   function acciones(M) {
     if (M.fin) return [];
     const a = [], inv = M.estacion === 'invierno';
@@ -126,7 +126,7 @@
   }
 
   function gobernar(M, p) {
-    M.gobernante = p.id; M.casa = p.casa; p.apariciones++; M.cuenta.sucesiones++;
+    M.gobernante = p.id; M.casa = p.casa; M.aviso = false; p.apariciones++; M.cuenta.sucesiones++;
     nota(M, 'sucesion', fmt(D.TEXTOS.sucesion, { nombre: p.nombre }), p.id);
   }
 
@@ -151,7 +151,7 @@
     for (const y of anios) for (const p of M.personas) {
       if (p.murio != null || p.nacio > y) continue;
       const e = y - p.nacio, sobre = Math.max(0, e - 60), real = p.real && p.muerteHist != null && p.id !== g0;
-      const muere = () => { p.murio = y; p.enfermo = false; M.anio = y; if (p.real || p.casa === M.casa || p.id === g0) nota(M, 'muerte', fmt(D.TEXTOS.muerte, { nombre: p.nombre, edad: e }), p.id); if (p.id === g0) M.cuenta.muertesGob++; };
+      const muere = () => { p.murio = real ? p.muerteHist : y; p.enfermo = false; M.anio = y; if (p.real || p.casa === M.casa || p.id === g0) nota(M, 'muerte', fmt(D.TEXTOS.muerte, { nombre: p.nombre, edad: e }), p.id); if (p.id === g0) M.cuenta.muertesGob++; };
       if (real) { if (y >= p.muerteHist) muere(); continue; }
       if (p.enfermo) { if (az(M) < (0.12 + 0.01 * sobre) * peste) muere(); else if (az(M) < 0.25) p.enfermo = false; }
       else { if (e >= 60 && az(M) < (0.03 + 0.012 * sobre) * peste) { p.enfermo = true; if (p.id === g0) nota(M, 'salud', fmt(D.TEXTOS.enferma, { nombre: p.nombre }), p.id); } else if (az(M) < 0.004 * peste) muere(); }

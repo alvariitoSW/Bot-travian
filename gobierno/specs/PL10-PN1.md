@@ -41,7 +41,7 @@ Estación manda: verano y otoño se navega; en invierno el puerto está cerrado 
 **Envejecer y enfermar.** Riesgo por año saltado (al menos 1 por estación): a partir de 60 años, enfermar
 `0,03 + 0,012·(edad−60)`; enfermo, morir `0,12 + 0,01·(edad−60)`; sano cualquiera edad, morir `0,004`. Peste activa
 dobla los riesgos. Santuario («ofrenda por la salud») cura con probabilidad. Las personas reales que no gobiernas mueren
-en su `muerteHist` (licencia de juego: la historia sigue su curso si tú no la tuerces).
+en su `muerteHist` (licencia de juego: la historia sigue su curso si tú no la tuerces). El real que gobiernas no muere en su `muerteHist`, sino por las reglas de edad (licencia de juego: tus actos tuercen la historia).
 
 **Sucesión.** Muere tu gobernante (o se retira, acción en casa con heredero listo): sigue la partida.
 1. Heredero de tu casa con `preparado ≥ 2` y edad ≥ 20 → gobierna.
