@@ -7,6 +7,7 @@
 
 **Plantilla**: objetivo-final v2
 **Estado**: aclarada (D10: el usuario delega «con el resto de opciones piensa las cosas tú»; queda P1 sobre su propia nota)
+**Ojo (04/12 ~21:15)**: el usuario puso **6,5** y pide llegar a **su 9** con encargo definitivo → esta spec la rehace OB-MURO9 antes de construir (bitácora).
 **Sirve a**: `OBJETIVOS.md`, órgano Corazón: «se puede ganar por las armas; hay una sola batalla» (OB1, paso 1)
 **Área**: batallas (con combate, animacion, graficos, arte y sonido; `MINISTERIOS.md` §4d)
 **Rama base**: `ob-p1-muro-hoplitas` (vuelta 9 `b8c01dc` + página v8 `4fa65a80`) · **Creada**: 04/12/2026 · **Prefijo de capturas**: `MUR`

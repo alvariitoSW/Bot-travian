@@ -63,3 +63,4 @@ PN7b y OB-MURO también están a profundidad 8: tampoco pueden abrir sesiones. H
   Toca **abrir ya la directora de batallas empezando por OB-P1v10a** (entorno `env_01CJEDdinXvGa5FE4zimPosh`) y corregir
   `encargos/BATALLAS-terminar.md` §5 (dice 4 M para el muro; MURO.md dice 12 M, tope 24). Página: https://claude.ai/artifact/Ho7FhThAs1cbL9EHsx7gKj.
   Pregunta al usuario (no bloquea): nota de cierre del muro (A) su nota ≥ 7 tras examen ≥ 8,5 [rec] / (B) solo el 8,5.
+- 21:15 · Usuario: muro **6,5**; quiere **su 9** con «prompt definitivo» → primero OB-MURO9 (rehacer `specs/MURO.md` para el 9), luego construir. Abre él el vigía 10.
