@@ -23,11 +23,15 @@
 #pc-bocadillo{position:absolute;left:8px;right:8px;bottom:max(8px,env(safe-area-inset-bottom));max-width:560px;margin:0 auto;
   padding:12px 14px;border-radius:16px;color:#33200c;background:linear-gradient(#f3e6c3,#e3d0a0);border:2px solid #86642f;box-shadow:0 4px 18px #000a;display:none;z-index:6}
 #pc-bocadillo.pc-abierto{display:block}
-#pc-bocadillo .pc-quien{font:17px/1.35 Georgia,serif;margin:0 0 10px}
+#pc-bocadillo .pc-quien{margin:0 0 4px;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
 #pc-bocadillo .pc-quien b{font-family:Cinzel,Georgia,serif;font-size:15px;color:#6a1c14}
+#pc-bocadillo .pc-etq{font:italic 12px/1 Georgia,serif;color:#6b4a22;background:rgba(134,100,47,.16);border-radius:8px;padding:2px 7px}
+#pc-bocadillo .pc-frase{font:17px/1.3 Georgia,serif;margin:0 0 9px}
+#pc-bocadillo button.pc-no{background:transparent;border-style:dashed}
+#pc-bocadillo button.pc-no b{font-size:15px;font-weight:600}
 #pc-bocadillo .pc-frases{display:flex;flex-direction:column;gap:7px}
 #pc-bocadillo button{font:inherit;text-align:left;color:#2c1a08;background:rgba(255,250,232,.85);border:1.5px solid #86642f;border-radius:11px;padding:9px 12px;cursor:pointer}
 #pc-bocadillo button b{display:block;font-size:17px;font-weight:700;line-height:1.25}
 #pc-bocadillo button small{display:block;font-size:14px;color:#6b4a22;margin-top:2px;line-height:1.25}
 #pc-fundido{position:absolute;inset:0;background:#2a2014;display:grid;place-items:center;font:700 18px Cinzel,Georgia,serif;letter-spacing:.1em;color:#eed9a8;transition:opacity .6s;z-index:9;pointer-events:none}
-@media (orientation:landscape){#pc-bocadillo{max-width:520px}}
+@media (orientation:landscape){#pc-bocadillo{left:8px;right:auto;width:46%;max-width:420px;margin:0;max-height:92%;overflow:auto;padding:8px 10px}#pc-bocadillo button{padding:6px 10px}#pc-bocadillo button b{font-size:15px}#pc-bocadillo button small{font-size:13px}#pc-bocadillo .pc-frase{font-size:15px;margin-bottom:6px}}

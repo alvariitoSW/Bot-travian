@@ -232,10 +232,10 @@ function crearCiudad(opciones, R) {
   /* ---------------- colocación de piezas reales ---------------- */
   const S = 0.5;                                                          // escala de las piezas de 0 A.D.
   const obst = [];                                                        // círculos que no se atraviesan
-  const listas = {};
-  function poner(clave, x, z, yaw, k, dy = 0, y = null) {
+  const listas = {}, genero = {};                                        // genero: mercancía de los puestos del ágora (se quita con el hambre)
+  function poner(clave, x, z, yaw, k, dy = 0, y = null, dest = listas) {
     const m = new THREE.Matrix4().compose(new THREE.Vector3(x, (y === null ? H(x, z) : y) + dy, z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), yaw), new THREE.Vector3(k, k, k));
-    (listas[clave] ||= []).push(m);
+    (dest[clave] ||= []).push(m);
   }
   function libre(x, z, mCam, mObs) { if (distCamino(x, z) < mCam) return false; if (Math.hypot(x - LUG.asamblea.x, z - LUG.asamblea.z) < 9.8) return false; if (enCampo(x, z, 2)) return false; for (const o of obst) if (Math.hypot(o.x - x, o.z - z) < o.r + mObs) return false; return true; }
   const pend = (x, z) => Math.hypot(H(x + 1.5, z) - H(x - 1.5, z), H(x, z + 1.5) - H(x, z - 1.5)) / 3;
@@ -271,7 +271,7 @@ function crearCiudad(opciones, R) {
   function puesto(x, z, yaw, y0, i) {
     poner('prop_mesa', x, z, yaw, 0.56, 0, y0); obst.push({ x, z, r: 1.7 });
     const c = Math.cos(yaw), s = Math.sin(yaw);
-    const sobre = (clave, a, b, k, dy = 0, g = 0) => poner(clave, x + a * c + b * s, z - a * s + b * c, g + azar() * 6, k, dy, y0);
+    const sobre = (clave, a, b, k, dy = 0, g = 0) => poner(clave, x + a * c + b * s, z - a * s + b * c, g + azar() * 6, k, dy, y0, genero);
     if (i % 3 === 0) { sobre('prop_cesto', -0.7, 0.1, 0.55, 0.9); sobre('prop_cesto', 0.4, -0.1, 0.5, 0.9); sobre('prop_cesto', 0.95, 0.2, 0.5, 0.9); }
     else if (i % 3 === 1) { sobre('prop_vaso', -0.8, 0, 0.42, 0.9); sobre('prop_vaso', 0, 0.1, 0.5, 0.9); sobre('prop_vaso', 0.8, -0.1, 0.42, 0.9); }
     else { sobre('prop_cesto', -0.8, 0, 0.5, 0.9); sobre('prop_vaso', 0.3, 0, 0.45, 0.9); sobre('prop_cesto', 1.0, 0.1, 0.45, 0.9); }
@@ -328,6 +328,9 @@ function crearCiudad(opciones, R) {
     { m: { x: -8.3, z: 44, yaw: Math.PI + 0.03, k: 0.4, y: -0.4 }, a: { x: 18.5, z: 26.8, yaw: 0.3, k: 0.4 } },
     { m: { x: -19, z: 29.6, yaw: Math.PI / 2 + 0.14, k: 0.38, y: 0.78 }, a: { x: -15.5, z: 25.2, yaw: Math.PI / 2 + 0.1, k: 0.38 } },
     { m: { x: 15.5, z: 37.5, yaw: 0.08, k: 0.36, y: -0.35 }, a: { x: 25, z: 25.8, yaw: -0.2, k: 0.36 } },
+    { ex: 1, m: { x: 8, z: 46, yaw: 0.05, k: 0.34, y: -0.4 }, a: { x: 10.5, z: 26.2, yaw: 0.15, k: 0.34 } },   // los que llegan con las naves: uno más cada 25
+    { ex: 2, m: { x: -20.5, z: 41, yaw: Math.PI / 2 + 0.1, k: 0.34, y: -0.2 }, a: { x: -20.5, z: 27, yaw: Math.PI / 2, k: 0.34 } },
+    { ex: 3, m: { x: 22, z: 44, yaw: -0.05, k: 0.34, y: -0.4 }, a: { x: 30, z: 26.5, yaw: -0.3, k: 0.34 } },
   ];
   /* carga en el muelle: ánforas, sacos y cajas */
   for (const [x, z, c, k] of [[-3.9, 30, 'prop_vaso', 0.62], [-2.3, 30.6, 'prop_vaso', 0.62], [-3.7, 31.6, 'prop_vaso', 0.6], [-2.4, 33.6, 'prop_sacos', 0.68], [-3.8, 39, 'prop_cajas', 0.55], [-2.2, 46.5, 'prop_vaso', 0.6], [-3.9, 47.4, 'prop_vaso', 0.6], [-2.6, 48.6, 'prop_sacos', 0.65]]) sobreMuelle(c, x, z, azar() * 6, k);
@@ -456,17 +459,26 @@ function crearCiudad(opciones, R) {
   const gente = [];
   function persona(clave, color, x, z, k, nombre) {
     if (clave.startsWith('glb:')) { const o = glbs[clave.slice(4)].clone(true); o.traverse((m) => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = false; } }); scene.add(o);
-      const p = { obj: o, x, z, yaw: Math.PI, k, vel: 0, objetivo: null, ruta: [], espera: 1, fase: azar() * 3, nombre, sombra: new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), sombraMat), anda: false }; p.sombra.scale.setScalar(k * 3.4); p.sombra.renderOrder = 2; scene.add(p.sombra); gente.push(p); return p; }
+      o.rotation.order = 'YXZ'; const p = { obj: o, x, z, yaw: Math.PI, k, vel: 0, objetivo: null, ruta: [], espera: 1, fase: azar() * 3, nombre, sombra: new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), sombraMat), anda: false }; p.sombra.scale.setScalar(k * 3.4); p.sombra.renderOrder = 2; scene.add(p.sombra); gente.push(p); return p; }
     const g = grupo(clave, color, 12); if (!g) return null;
     const p = { g, i: g.n++, x, z, yaw: Math.PI, k, vel: 0, objetivo: null, ruta: [], espera: 1 + azar() * 4, fase: azar() * 3, nombre, sombra: new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), sombraMat), anda: false };
     p.sombra.scale.setScalar(k * 3.4); p.sombra.renderOrder = 2; scene.add(p.sombra); gente.push(p); return p;
   }
   const dm = new THREE.Matrix4(), dq = new THREE.Quaternion(), dv = new THREE.Vector3(), dsc = new THREE.Vector3(), ejeY = new THREE.Vector3(0, 1, 0);
+  const eul = new THREE.Euler(0, 0, 0, 'YXZ');
+  /* gestos procedurales (los modelos son rígidos): hablando se inclina y balancea; «asiente» cabecea; «brazos» se agita */
+  function gesto(p, t) {
+    let tilt = 0, roll = 0, dy = 0;
+    if (estado.hablando === p) { const s = Math.sin(t * 5.3 + p.fase); tilt = 0.05 + 0.035 * s; roll = 0.04 * Math.sin(t * 2.9); dy = 0.015 * Math.abs(s); }
+    const g = p.gest; if (g) { const u = (t - g.t0) / g.dur; if (u >= 1) p.gest = null; else if (g.tipo === 'asiente') tilt += 0.3 * Math.sin(u * Math.PI * 2.5) * (1 - u * 0.5); else { roll += 0.16 * Math.sin(u * Math.PI * 4) * (1 - u); tilt += 0.06 * Math.sin(u * Math.PI); dy += 0.08 * Math.sin(u * Math.PI); } }
+    return [tilt, roll, dy];
+  }
   function pintarGente(t) {
     for (const p of gente) {
-      if (p.obj) { const y = Hp(p.x, p.z) + (p.dy || 0), b = p.anda ? Math.abs(Math.sin(t * 6.2)) * 0.03 : 0; p.obj.position.set(p.x, y + b, p.z); p.obj.rotation.set(0, p.yaw, p.anda ? Math.sin(t * 6.2) * 0.05 : 0); p.obj.scale.setScalar(p.k); p.sombra.position.set(p.x, y + 0.07, p.z); continue; }
-      dq.setFromAxisAngle(ejeY, p.yaw); dsc.setScalar(p.k); const y = Hp(p.x, p.z);
-      dm.compose(dv.set(p.x, y + 0.04, p.z), dq, dsc); p.g.m.setMatrixAt(p.i, dm);
+      const [tl, rl, gy] = gesto(p, t);
+      if (p.obj) { p.obj.visible = p.sombra.visible = !p.oculta; if (p.oculta) continue; const y = Hp(p.x, p.z) + (p.dy || 0), b = p.anda ? Math.abs(Math.sin(t * 6.2)) * 0.03 : 0; p.obj.position.set(p.x, y + b + gy, p.z); p.obj.rotation.set(tl, p.yaw, rl + (p.anda ? Math.sin(t * 6.2) * 0.05 : 0)); p.obj.scale.setScalar(p.k); p.sombra.position.set(p.x, y + 0.07, p.z); continue; }
+      eul.set(tl, p.yaw, rl); dq.setFromEuler(eul); dsc.setScalar(p.oculta ? 0.0001 : p.k); p.sombra.visible = !p.oculta; const y = Hp(p.x, p.z);
+      dm.compose(dv.set(p.x, y + 0.04 + gy, p.z), dq, dsc); p.g.m.setMatrixAt(p.i, dm);
       p.g.a[p.i] = UN.frameOf(p.anda ? p.g.u.clips.walk : p.g.u.clips.idle, (p.anda ? t * (0.55 + p.vel * 0.42) : t) + p.fase);
       p.sombra.position.set(p.x, y + 0.07, p.z);
     }
@@ -489,7 +501,7 @@ function crearCiudad(opciones, R) {
   }
 
   /* ---------------- los protagonistas ---------------- */
-  let solon, megacles, sacerdote, capitan; const MODS = { solon: 'plebeyo', meg: 'artesano', a: 'esclavo', b: 'liberto', c: 'artesana' };
+  let solon, megacles, sacerdote, capitan; const vecinosNP = []; const MODS = { solon: 'plebeyo', meg: 'artesano', a: 'esclavo', b: 'liberto', c: 'artesana', cons: 'censor', merc: 'cuestor', esp: 'dama' };
   const MEG = { x: LUG.nobles.x + 4.5, z: LUG.nobles.z + 4.5 };
   const aro = new THREE.Mesh(new THREE.RingGeometry(0.95, 1.2, 64).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffcf3a, transparent: true, opacity: 1, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }));
   const aro2 = new THREE.Mesh(new THREE.RingGeometry(1.45, 1.55, 64).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffe69a, transparent: true, opacity: 0.8, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }));
@@ -504,40 +516,88 @@ function crearCiudad(opciones, R) {
     [LUG.puerto.x - 3, LUG.puerto.z - 5, 'ciudadana', '#4a6aa0'], [-12, 4, 'ciudadana', '#c9a24a'], [14, -8, 'ciudadana', '#7d8a45'], [-8, -16, 'ciudadana', '#b9824a'], [22, 5, 'ciudadana', '#ece2c6']];
   function crear() {
     solon = persona('glb:' + MODS.solon, '', LUG.agora.x + 3.5, LUG.agora.z + 11, 1.0, 'Solón'); solon.yaw = Math.PI;
-    megacles = persona('glb:' + MODS.meg, '', MEG.x, MEG.z, 1.0, 'Megacles'); megacles.yaw = 0.9; megacles.estatico = true;
-    sacerdote = persona('sacerdote', '#f2ecd6', LUG.santuario.x + 5, LUG.santuario.z + 8, 0.46, 'Sacerdote'); sacerdote.estatico = true; sacerdote.yaw = -0.4;
+    megacles = persona('glb:' + MODS.meg, '', MEG.x, MEG.z, 1.0, 'Megacles'); megacles.yaw = 0.9; megacles.estatico = true; megacles.voz = 'nobles';
+    sacerdote = persona('sacerdote', '#f2ecd6', LUG.santuario.x + 5, LUG.santuario.z + 8, 0.46, 'Sacerdote'); sacerdote.estatico = true; sacerdote.yaw = -0.4; sacerdote.voz = 'santuario';
     /* gente del puerto: estibadores en el muelle, mujeres en el mercadillo, un capitán junto a tu barco */
     for (const [x, z, c, col, est] of [[-3.2, 35, 'ciudadana', '#c9a24a', 1], [-2.6, 43, 'ciudadana', '#4a6aa0', 0], [6, 24, 'ciudadana', '#a4442a', 1], [12, 23.6, 'ciudadana', '#ece2c6', 1], [-10.5, 24, 'ciudadana', '#7d8a45', 1], [-26, 20, 'ciudadana', '#b9824a', 1], [2, 28, 'ciudadana', '#e8d9b0', 0]]) {
       const p = persona(c, col, x, z, 0.45, 'Vecina'); if (!p) continue; if (est) { p.estatico = true; p.yaw = azar() * 6; } }
     for (const [id, x, z, yaw] of [['esclavo', -2.2, 31.5, 2.2], ['liberto', -3.9, 41, 0.6], ['esclavo', -24.5, 23, 1.2], ['artesana', 4.6, 23, 2.8]]) { const p = persona('glb:' + id, '', x, z, 0.98, 'Vecino'); p.estatico = true; p.yaw = yaw; }
-    capitan = persona('glb:liberto', '', -1.6, 40.5, 1.0, 'Capitán'); capitan.estatico = true; capitan.yaw = -1.6;
+    capitan = persona('glb:liberto', '', -1.6, 40.5, 1.0, 'Capitán'); capitan.estatico = true; capitan.yaw = -1.6; capitan.voz = 'puerto';
     /* asamblea: la tribuna con su orador y el pueblo de pie delante, mirando hacia ella */
     const As = LUG.asamblea, colsA = ['#e8d9b0', '#a4442a', '#f0ead8', '#4a6aa0', '#c9a24a', '#7d8a45', '#b9824a', '#ece2c6', '#e8d9b0', '#a4442a'];
     for (let i = 0; i < 10; i++) { const th = (i / 9 - 0.5) * 2.5 + (azar() - 0.5) * 0.35, r = 5 + azar() * 4.2, x = As.x + Math.sin(th) * r, z = As.z - 3.5 + Math.cos(th) * r;   // semicírculo irregular ante la tribuna
       const p = persona('ciudadana', colsA[i], x, z, 0.45, 'Ciudadano'); if (p) { p.estatico = true; p.yaw = Math.atan2(As.x - x, As.z - 3.5 - z) + (i % 4 === 1 ? 1.1 : (azar() - 0.5) * 0.7); } }
-    const orador = persona('glb:liberto', '', As.x, As.z - 3.5, 0.98, 'Orador'); orador.estatico = true; orador.dy = 1.5; orador.yaw = 0;
-    NP.forEach(([x, z, c, col], i) => { const p = persona(c, col, x + (azar() - 0.5), z + (azar() - 0.5), 0.43 + azar() * 0.05, 'Vecina'); if (i < 3) { p.estatico = true; p.yaw = azar() * 6; } else p.espera = azar() * 3; });
+    const orador = persona('glb:liberto', '', As.x, As.z - 3.5, 0.98, 'Orador'); orador.estatico = true; orador.dy = 1.5; orador.yaw = 0; orador.voz = 'asamblea';
+    /* el resto de interlocutores: un consejero ante su mesa, un mercader en el ágora, tu esposa en casa y un campesino a la puerta */
+    for (const [clave, voz, x, z, yaw, nom] of [['cons', 'consejo', LUG.consejo.x - 2.4, LUG.consejo.z + 6.2, 2.9, 'Consejero'], ['merc', 'agora', LUG.agora.x + 5.6, LUG.agora.z - 0.6, 1.9, 'Mercader'],
+      ['esp', 'casa', LUG.casa.x + 0.6, LUG.casa.z + 4.6, 3.4, 'Esposa'], ['a', 'puerta', LUG.puerta.x - 3.2, LUG.puerta.z + 2.4, 4.4, 'Campesino']]) {
+      const p = persona('glb:' + MODS[clave], '', x, z, 0.98, nom); p.estatico = true; p.yaw = yaw; p.voz = voz; }
+    NP.forEach(([x, z, c, col], i) => { const p = persona(c, col, x + (azar() - 0.5), z + (azar() - 0.5), 0.43 + azar() * 0.05, 'Vecina'); vecinosNP.push(p); if (i < 3) { p.estatico = true; p.yaw = azar() * 6; } else p.espera = azar() * 3; });
   }
 
   const bocadillo = $('bocadillo'), pista = $('pista');
   function decir(html) { bocadillo.innerHTML = html; bocadillo.classList.add('pc-abierto'); }
-  function cerrarDialogo() { bocadillo.classList.remove('pc-abierto'); estado.hablando = null; cam.voy = 0; }
-  window.__pcCerrar = cerrarDialogo;
+  let tCierre = 0, dialogo = null, nDlg = 0;
+  function cerrarDialogo() { clearTimeout(tCierre); dialogo = null; bocadillo.classList.remove('pc-abierto'); estado.hablando = null; cam.voy = 0; }
+  const html = (t) => String(t).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+  const voces = () => globalThis.POLITEIA_VOCES;
+  const fria = (M) => !!(M && M.bandos && M.bandos.costa && M.bandos.costa.apoyo < 30);
+  /* las respuestas de un lugar son las acciones del motor de ese lugar: crisis primero, como mucho 3 (y «cerrar» en tu casa) */
+  function accionesLugar(id) {
+    const G = globalThis.POLITEIA_MOTOR, V = voces(); if (!G || !ultM) return [];
+    const mapa = (V && V.LUGAR_MOTOR) || {}, todas = G.acciones(ultM).filter((a) => (mapa[a.lugar] || a.lugar) === id);
+    const cerrar = todas.find((a) => a.id === 'cerrar'), resto = todas.filter((a) => a.id !== 'cerrar').sort((a, b) => (b.id.startsWith('atender_') ? 1 : 0) - (a.id.startsWith('atender_') ? 1 : 0)).slice(0, 3);
+    if (cerrar && id === 'casa') resto.push(cerrar); return resto;
+  }
+  function claveSaludo(M, id) {
+    if (M.fin) return 'fin'; if (id === 'nobles' && fria(M)) return 'frio';
+    const c = M.ciudad; if (c.grano < 20 || M.crisis.some((x) => x.tipo === 'hambre')) return 'hambre'; if (M.crisis.some((x) => x.tipo === 'deudas')) return 'deudas';
+    if (M.estacion === 'invierno') return 'invierno'; return c.concordia >= 70 ? 'contento' : 'defecto';
+  }
+  const elegir = (l) => (l && l.length ? l[nDlg++ % l.length] : '');
+  const pistaCoste = (a) => { if (a.id === 'cerrar') return 'pasa a la estación siguiente'; const c = a.coste || {}, t = []; if (c.plata) t.push(c.plata + ' de plata'); if (c.grano) t.push(c.grano + ' de grano'); return t.length ? 'cuesta ' + t.join(' y ') : 'no cuesta nada'; };
+  const cabecera = (v) => `<p class="pc-quien"><b>${html(v.nombre)}</b><span class="pc-etq">${v.real ? 'personaje real' : 'inventado'}</span></p>`;
   function hablar(p) {
-    estado.hablando = p; solon.anda = false; estado.destino = null; pista.style.opacity = 0;
-    const dx = p.x - solon.x, dz = p.z - solon.z; solon.yaw = Math.atan2(dx, dz); p.yaw = Math.atan2(-dx, -dz);
-    if (p === megacles) decir(`<p class="pc-quien"><b>Megacles, de los del Caballo:</b> «Hace tiempo que nadie nos invita a cenar, Solón.»</p><div class="pc-frases">
-      <button onclick="__pcCerrar()"><b>«Te daré la cena que pides»</b><small>te cuesta plata · los del Caballo te deberán una</small></button>
-      <button onclick="__pcCerrar()"><b>«Hoy no, Megacles»</b><small>los del Caballo se enfrían</small></button>
-      <button onclick="__pcCerrar()"><b>«¿Y qué me das tú?»</b><small>quiere saber tu precio</small></button></div>`);
-    else decir(`<p class="pc-quien"><b>${p.nombre === 'Sacerdote' ? 'Sacerdote de Atenea' : 'Vecina de la ciudad'}:</b> «${p.nombre === 'Sacerdote' ? 'Que la diosa te guarde, Solón.' : 'Buen día, Solón. Dicen que el pueblo espera tus leyes.'}»</p><div class="pc-frases"><button onclick="__pcCerrar()"><b>«Que los dioses te acompañen»</b></button></div>`);
-    const mx = (solon.x + p.x) / 2, mz = (solon.z + p.z) / 2; let nx = -dz, nz = dx; if (nz < 0) { nx = -nx; nz = -nz; }
-    cam.hAz = Math.atan2(nx, nz); cam.hx = mx; cam.hz = mz; cam.voy = 1;
+    estado.hablando = p; solon.anda = false; estado.destino = null; pista.style.opacity = 0; clearTimeout(tCierre);
+    const dx = p.x - solon.x, dz = p.z - solon.z, M = ultM, V = voces(), v = p.voz && V && V.LUGARES[p.voz];
+    solon.yaw = Math.atan2(dx, dz); const fr = !!(v && M && p.voz === 'nobles' && fria(M)); p.yaw = fr ? Math.atan2(dx, dz) : Math.atan2(-dx, -dz);   // frío: te da la espalda
+    if (v && M) {
+      const sal = v.saludo, clave = claveSaludo(M, p.voz), acts = M.fin ? [] : accionesLugar(p.voz);
+      dialogo = { p, v, id: p.voz, acts };
+      decir(cabecera(v) + `<p class="pc-frase">«${html(elegir(sal[clave] || sal.defecto))}»</p><div class="pc-frases">` +
+        acts.map((a, i) => `<button type="button" data-i="${i}"><b>${html(a.texto)}</b><small>${pistaCoste(a)}</small></button>`).join('') +
+        (M.fin ? '' : '<button type="button" data-i="-1" class="pc-no"><b>Ahora no</b></button>') + '</div>');
+      if (M.fin) { p.gest = { tipo: 'asiente', t0: estado.t, dur: 1.4 }; tCierre = setTimeout(cerrarDialogo, 3000); }
+    } else decir(`<p class="pc-quien"><b>Vecina de la ciudad</b><span class="pc-etq">inventado</span></p><p class="pc-frase">«Buen día, Solón. Dicen que el pueblo espera tus leyes.»</p><div class="pc-frases"><button type="button" data-i="-1" class="pc-no"><b>Ahora no</b></button></div>`);
+    /* cámara: desde el hombro de Solón, de tres cuartos, para ver la cara del otro */
+    cam.hx = p.x - dx * 0.1; cam.hz = p.z - dz * 0.1; cam.hd = innerWidth < innerHeight ? 5.4 : 4.6;
+    const base = Math.atan2(-dx, -dz), libre = (az) => { for (let i = 1; i <= 10; i++) { const x = cam.hx + Math.sin(az) * cam.hd * i / 10, z = cam.hz + Math.cos(az) * cam.hd * i / 10; for (const o of obst) if (o.r > 1.6 && Math.hypot(x - o.x, z - o.z) < o.r + 0.5) return false; } return true; };
+    cam.hAz = [0.5, -0.5, 1.0, -1.0, 1.5, -1.5, 2.2, -2.2, 3.1].map((k) => base + k).find(libre) ?? base + 0.5;   // el primer ángulo sin casa ni mesa por medio cam.hdy = (p.dy || 0) + (p.obj ? 0.25 : 0.1); cam.voy = 1;
+  }
+  /* responder(i): toca la respuesta i; el interlocutor reacciona con una frase y un gesto, y el bocadillo se cierra solo */
+  function responder(i) {
+    const d = dialogo, G = globalThis.POLITEIA_MOTOR; if (!d || !G) return false;
+    if (i < 0 || i >= d.acts.length) { cerrarDialogo(); return true; }
+    const a = d.acts[i], M = ultM, r = d.v.reaccion; G.jugar(M, a.id); aplicarMotor(M); if (opciones.alCambiar) opciones.alCambiar(M);
+    let clave = a.id === 'cerrar' ? 'cerrar' : 'gracias', gst = 'asiente';
+    if (a.id.startsWith('ley_')) { const n = M.cronica.slice().reverse().find((c) => c.tipo === 'ley'), no = !!(n && /rechaza/.test(n.texto)); clave = no ? 'rechazado' : 'aprobado'; gst = no ? 'brazos' : 'asiente'; }
+    else if (a.id.startsWith('atender_') || a.id.startsWith('favor_')) gst = 'brazos';
+    if (d.id === 'nobles' && fria(M) && clave !== 'rechazado') clave = 'frio';
+    const frase = M.fin ? elegir(d.v.saludo.fin) : elegir(r[clave] || r.gracias);
+    d.p.gest = { tipo: gst, t0: estado.t, dur: 1.4 }; d.acts = [];
+    decir(cabecera(d.v) + `<p class="pc-frase">«${html(frase)}»</p>`); clearTimeout(tCierre); tCierre = setTimeout(cerrarDialogo, 3000);
+    return true;
+  }
+  bocadillo.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('button[data-i]'); if (b) responder(parseInt(b.dataset.i, 10)); });
+  function hablarCon(id) {                                                 // para pruebas: abre el diálogo del interlocutor de ese lugar sin andar
+    const p = gente.find((q) => q.voz === id); if (!p || !solon) return false;
+    const d = Math.hypot(p.x - solon.x, p.z - solon.z); if (d > 3.6 || d < 1.5) { const k = d || 1; solon.x = p.x + (solon.x - p.x) / k * 3.0; solon.z = p.z + (solon.z - p.z) / k * 3.0; if (!d) solon.z = p.z + 3; }
+    cam.tx = solon.x; cam.tz = solon.z; ponerMapa(false); hablar(p); return true;
   }
   const posGente = (p, hy) => new THREE.Vector3(p.x, Hp(p.x, p.z) + hy, p.z);
   function personaEn(sx, sy, r) {
     let mejor = null, md = r; const v = new THREE.Vector3();
-    for (const p of gente) { if (p === solon) continue; v.copy(posGente(p, 1.0)).project(camera); const x = (v.x + 1) / 2 * innerWidth, y = (1 - v.y) / 2 * innerHeight; const d = Math.hypot(x - sx, y - sy); if (v.z < 1 && d < md) { md = d; mejor = p; } }
+    for (const p of gente) { if (p === solon || p.oculta) continue; v.copy(posGente(p, 1.0)).project(camera); const x = (v.x + 1) / 2 * innerWidth, y = (1 - v.y) / 2 * innerHeight; const d = Math.hypot(x - sx, y - sy); if (v.z < 1 && d < md) { md = d; mejor = p; } }
     return mejor;
   }
   function suelo(sx, sy) {                                                 // el rayo baja hasta tocar el relieve
@@ -613,7 +673,7 @@ function irALugar(id) {
       if (estado.destino && !estado.hablando) {
         solon.vel = 0; const llego = andarHacia(solon, estado.destino.x, estado.destino.z, dt, 3.1); solon.anda = !llego; if (llego) { estado.destino = null; solon.anda = false; if (estado.queHablar) { hablar(estado.queHablar); estado.queHablar = null; } }
       } else if (!estado.hablando) solon.anda = false;
-      for (const p of gente) { if (p === solon) continue; if (p.estatico || p === estado.hablando) { p.anda = false; continue; } if (estado.hablando === p) continue; pasear(p, dt); }
+      for (const p of gente) { if (p === solon) continue; if (p.estatico || p.oculta || p === estado.hablando) { p.anda = false; continue; } if (estado.hablando === p) continue; pasear(p, dt); }
     }
     // cámara de seguimiento
     const objX = cam.mapa ? 2 : cam.fija ? cam.tx : solon.x, objZ = cam.mapa ? -16 : cam.fija ? cam.tz : solon.z;
@@ -621,8 +681,8 @@ function irALugar(id) {
     cam.mapaT = lerp(cam.mapaT, cam.mapa ? 1 : 0, 1 - Math.exp(-dt * 4)); cam.hablaT = lerp(cam.hablaT || 0, cam.voy, 1 - Math.exp(-dt * 4));
     const hb = cam.hablaT || 0; const hor = innerWidth > innerHeight;   // en horizontal, la cámara más baja y más lejos
     let az = cam.az, el = hor ? cam.el * 0.8 : cam.el, d = hor ? cam.d * 1.25 : cam.d, tx = cam.tx, tz = cam.tz;
-    if (hb > 0.001 && cam.hx !== undefined) { const da = Math.atan2(Math.sin(cam.hAz - az), Math.cos(cam.hAz - az)); az += da * hb; el = lerp(el, 0.17, hb); d = lerp(d, innerWidth < innerHeight ? 11.5 : 6.4, hb); tx = lerp(tx, cam.hx, hb); tz = lerp(tz, cam.hz, hb); }
-    const ty = Hp(tx, tz) + lerp(1.35, 1.3, hb) + (cam.dy || 0);
+    if (hb > 0.001 && cam.hx !== undefined) { const da = Math.atan2(Math.sin(cam.hAz - az), Math.cos(cam.hAz - az)); az += da * hb; el = lerp(el, 0.1, hb); d = lerp(d, cam.hd || 5, hb); tx = lerp(tx, cam.hx, hb); tz = lerp(tz, cam.hz, hb); }
+    const ty = Hp(tx, tz) + lerp(1.35, 1.3, hb) + (cam.dy || 0) + hb * (cam.hdy || 0);
     if (cam.mapaT > 0.002) {
       const ar = innerWidth / innerHeight, hh = Math.max(96 / 0.93, 78 / (0.93 * ar)), hm = Math.min(hh, 340);
       qpos.set(2, hm + 14, -16 + 0.001); camera.position.lerpVectors(new THREE.Vector3(tx + Math.sin(az) * Math.cos(el) * d, ty + Math.sin(el) * d, tz + Math.cos(az) * Math.cos(el) * d), qpos, sstep(0, 1, cam.mapaT));
@@ -635,7 +695,7 @@ function irALugar(id) {
         if (tm < 1) camera.position.set(tx + (cx - tx) * tm, cy + (1 - tm) * 3 + 0.5, tz + (cz - tz) * tm); }
       const hs = H(camera.position.x, camera.position.z) + 1.5; if (camera.position.y < hs) camera.position.y = hs; camera.up.set(0, 1, 0); camera.lookAt(tx, ty, tz);
     }
-    camera.setViewOffset(innerWidth, innerHeight, 0, hb * innerHeight * (innerWidth > innerHeight ? 0.2 : 0.15), innerWidth, innerHeight);
+    camera.setViewOffset(innerWidth, innerHeight, hor ? -hb * innerWidth * 0.2 : 0, hor ? 0 : hb * innerHeight * 0.2, innerWidth, innerHeight);
     sol.target.position.set(cam.mapa ? 2 : tx, 0, cam.mapa ? -16 : tz); sol.target.position.y = cam.mapa ? 10 : ty; sol.position.copy(sol.target.position).addScaledVector(SOLDIR, 110); sol.target.updateMatrixWorld();
     // anillo de Megacles y destino
     const my = H(megacles.x, megacles.z) + 0.1, pulso = 1 + 0.06 * Math.sin(t * 3), mm = cam.mapaT > 0.5 ? 2.6 : 1;
@@ -671,28 +731,31 @@ function irALugar(id) {
       const dx = u * (c.w / 2 - 0.5), dz = v * (c.h / 2 - 0.5), co = Math.cos(c.r), si = Math.sin(c.r), x = c.x + dx * co - dz * si, z = c.z + dx * si + dz * co;
       horoi.setMatrixAt(n++, new THREE.Matrix4().compose(new THREE.Vector3(x, H(x, z) + 0.42, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(0.05 * (n % 3 - 1), azar() * 6, 0.07 * (n % 2 ? 1 : -1))), new THREE.Vector3(1, 1, 1))); }
     horoi.count = n; horoi.castShadow = true; horoi.receiveShadow = true; horoi.frustumCulled = false; scene.add(horoi); }
-  const barcos = [];
+  const generoGrupos = [], barcos = []; let nExtra = 0, varadosAhora = false;
   function colocarBarcos(varados) {
-    for (const b of barcos) { const p = varados ? b.a : b.m, y = varados ? H(p.x, p.z) + 0.5 : p.y; b.obj.position.set(p.x, y, p.z); b.obj.rotation.set(0, p.yaw, 0); b.obj.scale.setScalar(p.k); }
+    varadosAhora = varados;
+    for (const b of barcos) { b.obj.visible = !b.ex || b.ex <= nExtra; const p = varados ? b.a : b.m, y = varados ? H(p.x, p.z) + 0.5 : p.y; b.obj.position.set(p.x, y, p.z); b.obj.rotation.set(0, p.yaw, 0); b.obj.scale.setScalar(p.k); }
   }
   function aplicarMotor(M) {
     if (M) ultM = M; M = ultM; const G = globalThis.POLITEIA_MOTOR; if (!M || !G) return;
     const r = G.resumen(M), est = r.estacion || 'primavera';
     LINEA = est.charAt(0).toUpperCase() + est.slice(1) + ' · ' + Math.abs(r.anio) + ' a.C. · ' + r.gobernante + ', ' + r.edad + ' años'; $('linea').textContent = LINEA;
     luz(est);
+    const cu = M.ciudad, hambre = cu.grano < 20 || M.crisis.some((c) => c.tipo === 'hambre');
+    nExtra = Math.min(3, Math.floor((cu.naves || 0) / 25));            // naves: un barco más en el muelle cada 25
     colocarBarcos(est === 'invierno');                                  // el puerto cierra en invierno: los barcos, varados en la arena
+    for (const g of generoGrupos) g.visible = !hambre;                  // hambre: los puestos del ágora, sin género
+    const nv = clamp(Math.round(2 + cu.concordia / 100 * 6), 2, 8); vecinosNP.forEach((p, i) => { p.oculta = i >= nv; });   // concordia: más o menos vecinos en el ágora
+    if (megacles && estado.hablando !== megacles) megacles.yaw = fria(M) ? Math.atan2(MEG.x - LUG.agora.x, MEG.z - LUG.agora.z) : 0.9;   // sin apoyo de la Costa, Megacles te da la espalda
     horoi.visible = !(r.leyes && r.leyes.seisactia === 'en_pie');       // sin seisactia, las piedras de deuda siguen en los campos
-    // Ganchos para lo que viene (RD11, «la ciudad cambia con tus leyes»):
-    //   hambre (r.ciudad.grano bajo / crisis 'hambre')  -> vaciar los puestos del ágora (quitar las mesas con género);
-    //   naves (r.naves)                                 -> más barcos en el muelle cada 25 naves (D.FLOTA.cadaNaves);
-    //   obras / leyes / casa                            -> casas nuevas, estatuas, otra fachada en las casas nobles.
+    // Pendiente (RD11): obras / leyes / casa -> casas nuevas, estatuas, otra fachada en las casas nobles.
   }
 
   /* ---------------- arranque ---------------- */
   let ult = performance.now(), cuadros = 0, tFps = ult;
   const gobernante = () => ({ x: solon.x, z: solon.z, anda: !!solon.anda });
   const aPantalla = (x, z) => { const q = new THREE.Vector3(x, Hp(x, z) + 0.2, z).project(camera); return [(q.x + 1) / 2 * innerWidth, (1 - q.y) / 2 * innerHeight]; };
-  const API = window.__pciudad = { listo: false, fps: 0, dtMax: 0.1, estado, irA: (id) => irALugar(id), ponEn, mapa: (on) => ponerMapa(!!on), gobernante, aPantalla, lugares: LUG };
+  const API = window.__pciudad = { listo: false, fps: 0, dtMax: 0.1, estado, irA: (id) => irALugar(id), ponEn, mapa: (on) => ponerMapa(!!on), gobernante, aPantalla, lugares: LUG, hablarCon, responder, interlocutores: {}, obst };
   function bucle(ahora) {
     if (muerto) return;
     const dt = Math.min(API.dtMax, (ahora - ult) / 1000); ult = ahora; paso(dt, ahora / 1000);
@@ -700,19 +763,22 @@ function irALugar(id) {
     raf = requestAnimationFrame(bucle);
   }
   async function cargar() {
+    await new Promise((ok) => { if (voces()) return ok(); const sc = document.createElement('script'); sc.src = 'js/politeia-voces.js'; sc.onload = sc.onerror = () => ok(); document.head.appendChild(sc); });   // las voces (datos puros)
     await Promise.all([preloadStatic(['grie_casa', 'grie_casa_b', 'grie_casa_c', 'grie_casa_d', 'grie_casa_e', 'grie_templo', 'barco', 'aserradero', 'olivo', 'cipres', 'pino', 'prop_mesa', 'prop_cesto', 'prop_sacos', 'prop_vaso', 'prop_caja', 'prop_cajas', 'prop_carreta', 'prop_pozo']), UN.preload(['ciudadana', 'sacerdote']), ...[...new Set(Object.values(MODS))].map(async (id) => { glbs[id] = await leerGLB('assets/personajes/' + id + '.glb'); })]);
     if (muerto) return;
     for (const [k, m] of Object.entries(listas)) {
       const g = staticInstances(k, m); if (!g) { console.warn('Falta la pieza', k); continue; }
       g.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } }); scene.add(g);
     }
-    for (const b of BARCOS) { const obj = staticMesh('barco'); obj.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } }); scene.add(obj); barcos.push({ obj, m: b.m, a: b.a }); }
+    for (const [k, m] of Object.entries(genero)) { const g = staticInstances(k, m); if (!g) continue; g.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } }); scene.add(g); generoGrupos.push(g); }
+    for (const b of BARCOS) { const obj = staticMesh('barco'); obj.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } }); scene.add(obj); barcos.push({ obj, m: b.m, a: b.a, ex: b.ex || 0 }); }
     crear();
     cam.tx = solon.x; cam.tz = solon.z; pista.textContent = 'Toca el suelo para andar · arrastra para girar · pellizca para acercar';
     aplicarMotor();
     paso(0.016, 3.0); paso(0.016, 3.0);
     tPista = setTimeout(() => { pista.style.opacity = 0; }, 9000);
     $('fundido').style.opacity = 0; setTimeout(() => { const f = $('fundido'); if (f) f.remove(); }, 700);
+    for (const p of gente) if (p.voz) API.interlocutores[p.voz] = true;
     API.listo = true; raf = requestAnimationFrame(bucle);
   }
   cargar().catch((e) => { console.error('Falló la carga de la ciudad', e); });
