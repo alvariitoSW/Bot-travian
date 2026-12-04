@@ -12,7 +12,7 @@ export function cerrar() { if (actual) actual.cerrar(); }
 const HTML = `<canvas id="pc-lienzo"></canvas><div id="pc-rotulos"></div><div id="pc-linea">Primavera · 594 a.C. · Solón, 44 años</div>
 <button id="pc-salir" type="button">Salir</button>
 <button id="pc-mapa" type="button" aria-label="Ver el mapa de la ciudad"><svg viewBox="0 0 28 28" fill="none" stroke="#f1dca6" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M3 6l7-3 8 3 7-3v19l-7 3-8-3-7 3z"/><path d="M10 3v19M18 6v19"/></svg></button>
-<div id="pc-pista"></div><div id="pc-bocadillo"></div><div id="pc-fundido">LA CIUDAD</div>`;
+<div id="pc-avisos"></div><div id="pc-frase"></div><div id="pc-pista"></div><div id="pc-bocadillo"></div><div id="pc-fundido">LA CIUDAD</div>`;
 
 export function abrir(opciones) {
   cerrar();
@@ -139,11 +139,12 @@ function crearCiudad(opciones, R) {
   const SX = 150, SZ0 = -168, SZ1 = 96, NX = 300, NZ = Math.round(SZ1 - SZ0);
   const tg = new THREE.PlaneGeometry(2 * SX, SZ1 - SZ0, NX, NZ).rotateX(-Math.PI / 2); tg.translate(0, 0, (SZ0 + SZ1) / 2);
   { const p = tg.attributes.position; for (let i = 0; i < p.count; i++) p.setY(i, H(p.getX(i), p.getZ(i))); tg.computeVertexNormals(); }
+  const secoU = { value: 0 }; let secoMeta = 0;   /* 0 = campos verdes, 1 = secos (hambre) */
   const terrMat = new THREE.MeshLambertMaterial({ color: 0xffffff });
   terrMat.onBeforeCompile = (sh) => {
-    Object.assign(sh.uniforms, { uM1: { value: mascara(cv1) }, uM2: { value: mascara(cv2) }, uGrass: { value: T.grass }, uDry: { value: T.dry }, uDirt: { value: T.dirt }, uPav: { value: T.paving }, uSand: { value: T.sand }, uFarm: { value: T.farm } });
+    Object.assign(sh.uniforms, { uM1: { value: mascara(cv1) }, uM2: { value: mascara(cv2) }, uGrass: { value: T.grass }, uDry: { value: T.dry }, uDirt: { value: T.dirt }, uPav: { value: T.paving }, uSand: { value: T.sand }, uFarm: { value: T.farm }, uSeco: secoU });
     sh.vertexShader = 'varying vec3 vWP;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vWP = (modelMatrix * vec4(position,1.0)).xyz;');
-    sh.fragmentShader = `varying vec3 vWP; uniform sampler2D uM1,uM2,uGrass,uDry,uDirt,uPav,uSand,uFarm;\n` + sh.fragmentShader.replace('#include <map_fragment>', `
+    sh.fragmentShader = `varying vec3 vWP; uniform float uSeco; uniform sampler2D uM1,uM2,uGrass,uDry,uDirt,uPav,uSand,uFarm;\n` + sh.fragmentShader.replace('#include <map_fragment>', `
       vec2 p = vWP.xz; vec2 mu = vec2((p.x - (${MX0}.0)) / ${MXW}.0, (p.y - (${MZ0}.0)) / ${MZW}.0);
       vec4 m1 = texture2D(uM1, mu), m2 = texture2D(uM2, mu);
       float macro = 0.78 + 0.5 * texture2D(uDry, p / 37.0).g;
@@ -160,7 +161,7 @@ function crearCiudad(opciones, R) {
       col = mix(san * vec3(1.0, 0.96, 0.88), col, smoothstep(0.35, 1.7, h));
       col = mix(col * vec3(0.7, 0.72, 0.7), col, smoothstep(-1.5, 0.1, h));
       float surco = 0.8 + 0.2 * sin(dot(p, vec2(0.994, 0.1)) * 5.2);
-      col = mix(col, gra * vec3(0.7, 1.12, 0.45) * surco * 1.15, m2.r);
+      col = mix(col, mix(gra * vec3(0.7, 1.12, 0.45) * 1.15, dry * vec3(1.25, 1.0, 0.5), uSeco) * surco, m2.r);
       col = mix(col, fm * vec3(1.05, 0.95, 0.8) * surco, m2.g);
       col = mix(col, dirt, clamp(m1.r * 1.15, 0.0, 1.0));
       col = mix(col, pav, clamp(m1.g * 1.2, 0.0, 1.0));
@@ -322,7 +323,8 @@ function crearCiudad(opciones, R) {
       pil.castShadow = true; scene.add(pil);
     }
   }
-  const sobreMuelle = (clave, x, z, yaw, k) => poner(clave, x, z, yaw, k, 0, Hp(x, z));
+  const cargaL = {}, plataL = {};   /* carga del muelle (se vacía con plata < 0) y más género (plata alta) */
+  const sobreMuelle = (clave, x, z, yaw, k, dest) => poner(clave, x, z, yaw, k, 0, Hp(x, z), dest);
   /* mercantes: uno atracado a cada lado del muelle grande y uno varado en la arena */
   const BARCOS = [   // m: en el muelle · a: varado en la arena (invierno, el puerto cierra). Se crean al cargar los modelos.
     { m: { x: -8.3, z: 44, yaw: Math.PI + 0.03, k: 0.4, y: -0.4 }, a: { x: 18.5, z: 26.8, yaw: 0.3, k: 0.4 } },
@@ -333,8 +335,9 @@ function crearCiudad(opciones, R) {
     { ex: 3, m: { x: 22, z: 44, yaw: -0.05, k: 0.34, y: -0.4 }, a: { x: 30, z: 26.5, yaw: -0.3, k: 0.34 } },
   ];
   /* carga en el muelle: ánforas, sacos y cajas */
-  for (const [x, z, c, k] of [[-3.9, 30, 'prop_vaso', 0.62], [-2.3, 30.6, 'prop_vaso', 0.62], [-3.7, 31.6, 'prop_vaso', 0.6], [-2.4, 33.6, 'prop_sacos', 0.68], [-3.8, 39, 'prop_cajas', 0.55], [-2.2, 46.5, 'prop_vaso', 0.6], [-3.9, 47.4, 'prop_vaso', 0.6], [-2.6, 48.6, 'prop_sacos', 0.65]]) sobreMuelle(c, x, z, azar() * 6, k);
-  for (const [dx, dz, c] of [[-6, -3.4, 'prop_cesto'], [-4.5, -3.0, 'prop_vaso'], [-3.6, -3.9, 'prop_sacos'], [3, -3.5, 'prop_cajas'], [4.4, -3.6, 'prop_sacos'], [5.2, -2.7, 'prop_vaso']]) poner(c, LUG.puerto.x + dx, LUG.puerto.z + dz + 2.5, azar() * 6, 0.7);
+  for (const [x, z, c, k] of [[-3.9, 30, 'prop_vaso', 0.62], [-2.3, 30.6, 'prop_vaso', 0.62], [-3.7, 31.6, 'prop_vaso', 0.6], [-2.4, 33.6, 'prop_sacos', 0.68], [-3.8, 39, 'prop_cajas', 0.55], [-2.2, 46.5, 'prop_vaso', 0.6], [-3.9, 47.4, 'prop_vaso', 0.6], [-2.6, 48.6, 'prop_sacos', 0.65]]) sobreMuelle(c, x, z, azar() * 6, k, cargaL);
+  for (const [x, z, c, k] of [[-3.4, 36.5, 'prop_cajas', 0.6], [-2.1, 37.6, 'prop_vaso', 0.62], [-3.9, 43.3, 'prop_sacos', 0.68], [-2.3, 42.2, 'prop_cajas', 0.55], [-3.1, 45.2, 'prop_vaso', 0.6], [-2.2, 34.8, 'prop_vaso', 0.6]]) sobreMuelle(c, x, z, azar() * 6, k, plataL);
+  for (const [dx, dz, c] of [[-6, -3.4, 'prop_cesto'], [-4.5, -3.0, 'prop_vaso'], [-3.6, -3.9, 'prop_sacos'], [3, -3.5, 'prop_cajas'], [4.4, -3.6, 'prop_sacos'], [5.2, -2.7, 'prop_vaso']]) poner(c, LUG.puerto.x + dx, LUG.puerto.z + dz + 2.5, azar() * 6, 0.7, 0, null, cargaL);
   /* mercadillo del puerto: pescado, grano y vino */
   [[5.5, 21.5, 0.15], [12.5, 21, -0.1], [-10, 22, 0.2]].forEach(([x, z, yaw], i) => { puesto(x, z, yaw, H(x, z), i + 2); });
   /* astillero de playa: el taller y un casco en grada sobre maderos */
@@ -374,7 +377,7 @@ function crearCiudad(opciones, R) {
   const cercanas = casasPos.map((c) => ({ c, d: Math.hypot(c.x - 4, c.z - 6) })).filter((o) => o.d > 12).sort((a, b) => a.d - b.d).slice(0, 4);
   const nm = new THREE.Vector3();
   for (const o of cercanas) for (let i = 0; i < 9; i++) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: humoTex, transparent: true, depthWrite: false, opacity: 0, fog: true })); sp.renderOrder = 5; scene.add(sp); humos.push({ sp, x: o.c.x + 0.6, z: o.c.z - 0.3, y: o.c.y + 4.3 * o.c.k, t: i / 9 * 7, vida: 7 }); }
-  function actualizarHumo(t, dt) { for (const h of humos) { h.t += dt; if (h.t > h.vida) h.t -= h.vida; const u = h.t / h.vida; h.sp.position.set(h.x + u * 4.5 + Math.sin(u * 5 + h.x) * 0.5, h.y + u * 9, h.z - u * 1.5); h.sp.scale.setScalar(0.9 + u * 4.2); h.sp.material.opacity = Math.sin(Math.min(1, u * 1.15) * Math.PI) * 0.55; } }
+  function actualizarHumo(t, dt) { for (const h of humos) { if (h.off) { h.sp.material.opacity = 0; continue; } h.t += dt; if (h.t > h.vida) h.t -= h.vida; const u = h.t / h.vida; h.sp.position.set(h.x + u * 4.5 + Math.sin(u * 5 + h.x) * 0.5, h.y + u * 9, h.z - u * 1.5); h.sp.scale.setScalar(0.9 + u * 4.2); h.sp.material.opacity = Math.sin(Math.min(1, u * 1.15) * Math.PI) * 0.55; } }
 
   /* ---------------- cargador mínimo de .glb (copiado de js/clases-ui.js) ---------------- */
   const COMP = { 5120: ['getInt8', 1, 127], 5121: ['getUint8', 1, 255], 5122: ['getInt16', 2, 32767], 5123: ['getUint16', 2, 65535], 5125: ['getUint32', 4, 4294967295], 5126: ['getFloat32', 4, 0] };
@@ -501,11 +504,14 @@ function crearCiudad(opciones, R) {
   }
 
   /* ---------------- los protagonistas ---------------- */
-  let solon, megacles, sacerdote, capitan; const vecinosNP = []; const MODS = { solon: 'plebeyo', meg: 'censor', a: 'esclavo', b: 'liberto', c: 'artesana', cons: 'censor', merc: 'cuestor', esp: 'dama' };
+  let solon, megacles, sacerdote, capitan; const vecinosNP = [], corrillo = []; const MODS = { solon: 'plebeyo', meg: 'censor', a: 'esclavo', b: 'liberto', c: 'artesana', cons: 'censor', merc: 'cuestor', esp: 'dama' };
   const MEG = { x: LUG.nobles.x + 4.5, z: LUG.nobles.z + 4.5 };
   const aro = new THREE.Mesh(new THREE.RingGeometry(0.95, 1.2, 64).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffcf3a, transparent: true, opacity: 1, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }));
   const aro2 = new THREE.Mesh(new THREE.RingGeometry(1.45, 1.55, 64).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffe69a, transparent: true, opacity: 0.8, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }));
   aro.renderOrder = aro2.renderOrder = 4; scene.add(aro, aro2);
+  /* aro dorado bajo cada interlocutor que te espera (resuelve una amenaza o una crisis) */
+  const arosEsp = {}; let esperanIds = []; const aroGeo = new THREE.RingGeometry(0.9, 1.2, 48).rotateX(-Math.PI / 2);
+  function aroDe(p) { return arosEsp[p.voz] ||= (() => { const m = new THREE.Mesh(aroGeo, new THREE.MeshBasicMaterial({ color: 0xffcf3a, transparent: true, opacity: 0.95, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 })); m.renderOrder = 4; m.visible = false; scene.add(m); return m; })(); }
   const marcaDestino = new THREE.Mesh(new THREE.RingGeometry(0.3, 0.42, 32).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, depthWrite: false })); marcaDestino.renderOrder = 4; scene.add(marcaDestino);
 
   /* ---------------- cámara, mando, diálogo ---------------- */
@@ -532,6 +538,8 @@ function crearCiudad(opciones, R) {
     for (const [clave, voz, x, z, yaw, nom] of [['cons', 'consejo', LUG.consejo.x - 2.4, LUG.consejo.z + 6.2, 2.9, 'Consejero'], ['merc', 'agora', LUG.agora.x + 5.6, LUG.agora.z - 0.6, 1.9, 'Mercader'],
       ['esp', 'casa', LUG.casa.x + 0.6, LUG.casa.z + 4.6, 3.4, 'Esposa'], ['a', 'puerta', LUG.puerta.x - 3.2, LUG.puerta.z + 2.4, 4.4, 'Campesino']]) {
       const p = persona('glb:' + MODS[clave], '', x, z, 0.98, nom); p.estatico = true; p.yaw = yaw; p.voz = voz; }
+    /* corrillo enfadado: cuatro vecinos juntos junto al ágora; solo se ven mientras haya un bando o una revuelta enfadados */
+    for (let i = 0; i < 4; i++) { const th = i / 4 * 6.283 + 0.4, x = LUG.agora.x + 2 + Math.sin(th) * 1.1, z = LUG.agora.z + 13 + Math.cos(th) * 1.1; const p = persona('ciudadana', '#8f3a28', x, z, 0.45, 'Vecino enfadado'); if (!p) continue; p.estatico = true; p.oculta = true; p.yaw = Math.atan2(LUG.agora.x + 2 - x, LUG.agora.z + 13 - z); p.sgest = 0.4 * i; corrillo.push(p); }
     NP.forEach(([x, z, c, col], i) => { const p = persona(c, col, x + (azar() - 0.5), z + (azar() - 0.5), 0.43 + azar() * 0.05, 'Vecina'); vecinosNP.push(p); if (i < 3) { p.estatico = true; p.yaw = azar() * 6; } else p.espera = azar() * 3; });
   }
 
@@ -561,7 +569,7 @@ function crearCiudad(opciones, R) {
   const pistaCoste = (a) => { if (a.id === 'cerrar') return 'pasa a la estación siguiente'; const c = a.coste || {}, t = []; if (c.plata) t.push(c.plata + ' de plata'); if (c.grano) t.push(c.grano + ' de grano'); return t.length ? 'cuesta ' + t.join(' y ') : 'no cuesta nada'; };
   const cabecera = (v) => `<p class="pc-quien"><b>${html(v.nombre)}</b><span class="pc-etq">${v.real ? 'personaje real' : 'inventado'}</span></p>`;
   function hablar(p) {
-    estado.hablando = p; solon.anda = false; estado.destino = null; pista.style.opacity = 0; clearTimeout(tCierre);
+    quitarFoco(); estado.hablando = p; solon.anda = false; estado.destino = null; pista.style.opacity = 0; clearTimeout(tCierre);
     const dx = p.x - solon.x, dz = p.z - solon.z, M = ultM, V = voces(), v = p.voz && V && V.LUGARES[p.voz];
     solon.yaw = Math.atan2(dx, dz); const fr = !!(v && M && p.voz === 'nobles' && fria(M)); p.yaw = fr ? Math.atan2(dx, dz) : Math.atan2(-dx, -dz);   // frío: te da la espalda
     if (v && M) {
@@ -611,7 +619,7 @@ function crearCiudad(opciones, R) {
     for (let t = 0.5; t < 400; t += t < 40 ? 0.4 : 1.5) { const x = o.x + d.x * t, y = o.y + d.y * t, z = o.z + d.z * t; if (y < Hp(x, z)) return { x, z }; }
     return null;
   }
-  function irA(x, z, hablarCon) { estado.destino = { x, z }; estado.queHablar = hablarCon || null; marcaDestino.position.set(x, Hp(x, z) + 0.1, z); marcaDestino.material.opacity = 1; marcaDestino.scale.setScalar(1); if (estado.hablando) cerrarDialogo(); pista.style.opacity = 0; }
+  function irA(x, z, hablarCon) { quitarFoco(); estado.destino = { x, z }; estado.queHablar = hablarCon || null; marcaDestino.position.set(x, Hp(x, z) + 0.1, z); marcaDestino.material.opacity = 1; marcaDestino.scale.setScalar(1); if (estado.hablando) cerrarDialogo(); pista.style.opacity = 0; }
 
   /* gestos */
   const punt = new Map(); let g0 = null, holdT = 0, pinch0 = 0;
@@ -681,7 +689,7 @@ function irALugar(id) {
       for (const p of gente) { if (p === solon) continue; if (p.estatico || p.oculta || p === estado.hablando) { p.anda = false; continue; } if (estado.hablando === p) continue; pasear(p, dt); }
     }
     // cámara de seguimiento
-    const objX = cam.mapa ? 2 : cam.fija ? cam.tx : solon.x, objZ = cam.mapa ? -16 : cam.fija ? cam.tz : solon.z;
+    const fo = cam.foco, objX = cam.mapa ? 2 : fo ? fo.x : cam.fija ? cam.tx : solon.x, objZ = cam.mapa ? -16 : fo ? fo.z : cam.fija ? cam.tz : solon.z;
     cam.tx = lerp(cam.tx, objX, 1 - Math.exp(-dt * (cam.mapa ? 5 : 8))); cam.tz = lerp(cam.tz, objZ, 1 - Math.exp(-dt * (cam.mapa ? 5 : 8)));
     cam.mapaT = lerp(cam.mapaT, cam.mapa ? 1 : 0, 1 - Math.exp(-dt * 4)); cam.hablaT = lerp(cam.hablaT || 0, cam.voy, 1 - Math.exp(-dt * 4));
     const hb = cam.hablaT || 0; const hor = innerWidth > innerHeight;   // en horizontal, la cámara más baja y más lejos
@@ -706,6 +714,10 @@ function irALugar(id) {
     const my = H(megacles.x, megacles.z) + 0.1, pulso = 1 + 0.06 * Math.sin(t * 3), mm = cam.mapaT > 0.5 ? 2.6 : 1;
     aro.position.set(megacles.x, my, megacles.z); aro.scale.setScalar(pulso * mm); aro2.position.set(megacles.x, my + 0.01, megacles.z); aro2.scale.setScalar((1 + 0.12 * Math.sin(t * 3 + 1)) * mm); aro.visible = aro2.visible = false;
     if (marcaDestino.material.opacity > 0) { marcaDestino.material.opacity = Math.max(0, marcaDestino.material.opacity - dt * 0.7); marcaDestino.scale.setScalar(1 + (1 - marcaDestino.material.opacity) * 1.2); if (!estado.destino) marcaDestino.material.opacity = Math.max(0, marcaDestino.material.opacity - dt * 3); }
+    secoU.value += (secoMeta - secoU.value) * (1 - Math.exp(-dt * 1.5));
+    if (enfado) for (const p of corrillo) if (!p.gest && t >= (p.sgest || 0)) { p.gest = { tipo: 'brazos', t0: t, dur: 1.4 }; p.sgest = t + 1.8 + azar() * 1.6; }
+    for (const p of gente) if (p.voz) { const a = aroDe(p), on = esperanIds.includes(p.voz) && estado.hablando !== p && !cam.mapa; a.visible = on; if (on) { a.position.set(p.x, Hp(p.x, p.z) + (p.dy || 0) + 0.1, p.z); a.scale.setScalar(1 + 0.12 * Math.sin(t * 3.2 + p.fase)); } }
+    { const ocu = cam.mapa || bocadillo.classList.contains('pc-abierto'); if (ocu !== avOculto) { avOculto = ocu; $('avisos').style.display = ocu || !avisosL.length ? 'none' : ''; if (ocu) $('frase').style.opacity = 0; } }
     actualizarHumo(t, dt); pintarGente(t); aguaMat.uniforms.uT.value = t;
     // rótulos
     if (cam.mapaT > 0.9) {
@@ -736,10 +748,38 @@ function irALugar(id) {
       const dx = u * (c.w / 2 - 0.5), dz = v * (c.h / 2 - 0.5), co = Math.cos(c.r), si = Math.sin(c.r), x = c.x + dx * co - dz * si, z = c.z + dx * si + dz * co;
       horoi.setMatrixAt(n++, new THREE.Matrix4().compose(new THREE.Vector3(x, H(x, z) + 0.42, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(0.05 * (n % 3 - 1), azar() * 6, 0.07 * (n % 2 ? 1 : -1))), new THREE.Vector3(1, 1, 1))); }
     horoi.count = n; horoi.castShadow = true; horoi.receiveShadow = true; horoi.frustumCulled = false; scene.add(horoi); }
-  const generoGrupos = [], barcos = []; let nExtra = 0, varadosAhora = false;
+  const generoGrupos = [], cargaGrupos = [], plataGrupos = [], barcos = []; let nExtra = 0, varadosAhora = false;
   function colocarBarcos(varados) {
     varadosAhora = varados;
     for (const b of barcos) { b.obj.visible = !b.ex || b.ex <= nExtra; const p = varados ? b.a : b.m, y = varados ? H(p.x, p.z) + 0.5 : p.y; b.obj.position.set(p.x, y, p.z); b.obj.rotation.set(0, p.yaw, 0); b.obj.scale.setScalar(p.k); }
+  }
+  let enfado = false, avOculto = false, avisosL = [], tFrase = 0;
+  const FOCOS = { campos: { x: CAMPOS[0].x, z: CAMPOS[0].z }, agora: { x: LUG.agora.x, z: LUG.agora.z + 8 }, nobles: { x: MEG.x, z: MEG.z + 2 }, muelle: { x: -3, z: 38 }, asamblea: { x: LUG.asamblea.x, z: LUG.asamblea.z + 4 }, santuario: { x: LUG.santuario.x, z: LUG.santuario.z + 6 }, casa: { x: LUG.casa.x, z: LUG.casa.z + 4 }, puerta: { x: LUG.puerta.x, z: LUG.puerta.z + 3 } };
+  const CRISIS_AV = { hambre: ['Hay hambre', 'El grano se acaba.', 'campos'], deudas: ['Deudas en los campos', 'Los campesinos pierden sus tierras por deudas.', 'campos'], revuelta: ['El pueblo se revuelve', 'La gente se amotina en el ágora.', 'agora'], guerra: ['Amenaza de guerra', 'Se acerca una guerra.', 'puerta'], peste: ['Hay peste', 'La peste corre por la ciudad.', 'santuario'] };
+  const AV_DERROTA = { d1: ['Te amenaza el destierro', 'Quieren desterrarte por ostracismo.', 'agora'], d8: ['Te llevan a juicio', 'Te citan ante el tribunal.', 'asamblea'], d2: ['Hay puñales entre los nobles', 'Tu guardia murmura: alguien prepara un golpe.', 'nobles'], d7: ['Sin plata', 'La plata se acaba y los remeros no cobran.', 'muelle'], d10: ['La flota se pierde', 'Media flota se ha perdido.', 'muelle'], d11: ['Falta un heredero', 'Envejeces y nadie podrá sucederte.', 'casa'] };
+  /* con quién hablar: los interlocutores cuyas acciones resuelven el aviso (por salidas o por crisis) */
+  function conQuien(M, ids) {
+    const G = globalThis.POLITEIA_MOTOR, V = voces(), mapa = (V && V.LUGAR_MOTOR) || {}, vs = [];
+    try { for (const a of G.acciones(M)) if (ids.some((i) => i === a.id || (i.endsWith('*') && a.id.startsWith(i.slice(0, -1))))) { const v = mapa[a.lugar] || a.lugar, n = V && V.LUGARES[v] && V.LUGARES[v].nombre; if (n && !vs.includes(n)) vs.push(n); } } catch (e) { /* sin motor */ }
+    return vs.slice(0, 2);
+  }
+  function construirAvisos(M, r, hambre, sal) {
+    const L = [], ya = new Set(), poner1 = (txt, frase, foco, ids) => { if (ya.has(txt)) return; ya.add(txt); const q = conQuien(M, ids || []); L.push({ txt, frase: frase + (q.length ? ' Habla con ' + q.join(' o con ') + '.' : ''), foco }); };
+    for (const a of r.amenazas) { const s0 = a.salidas[0] || '', tipo = s0.startsWith('atender_') ? s0.split(':')[1] : null, d = tipo && CRISIS_AV[tipo] || AV_DERROTA[a.derrota] || [a.texto, a.texto, 'agora']; poner1(d[0], d[1], d[2], a.salidas); }
+    for (const c of r.crisis.slice().sort((a, b) => b.nivel - a.nivel)) { const d = CRISIS_AV[c.tipo]; if (d) poner1(d[0], d[1], d[2], ['atender_a:' + c.tipo, 'atender_b:' + c.tipo]); }
+    if (hambre) poner1('Hay hambre', 'El grano se acaba.', 'campos', ['atender_a:hambre', 'atender_b:hambre']);
+    if (fria(M)) poner1('La Costa te da la espalda', 'La Costa ya no te apoya.', 'nobles', ['favor_costa']);
+    if ((M.ciudad.plata ?? 0) < 10) poner1('Sin plata', 'La plata se acaba.', 'muelle', ['gravar', 'prestamo']);
+    return L.slice(0, 3);
+  }
+  function quitarFoco() { clearTimeout(tFrase); cam.foco = null; $('frase').style.opacity = 0; }
+  function tocarAviso(i) {
+    const a = avisosL[i]; if (!a) return false; clearTimeout(tFrase); cerrarDialogo(); cam.foco = FOCOS[a.foco] || FOCOS.agora; if (cam.mapa) ponerMapa(false);
+    const fr = $('frase'); fr.textContent = a.frase; fr.style.opacity = 1; tFrase = setTimeout(quitarFoco, 6000); return true;
+  }
+  function pintarAvisos() {
+    const c = $('avisos'); if (!c) return; c.innerHTML = ''; avOculto = false; c.style.display = avisosL.length ? '' : 'none';
+    avisosL.forEach((a, i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = a.txt; b.addEventListener('click', () => tocarAviso(i)); c.appendChild(b); });
   }
   function aplicarMotor(M) {
     if (M) ultM = M; M = ultM; const G = globalThis.POLITEIA_MOTOR; if (!M || !G) return;
@@ -753,6 +793,13 @@ function irALugar(id) {
     const nv = clamp(Math.round(2 + cu.concordia / 100 * 6), 2, 8); vecinosNP.forEach((p, i) => { p.oculta = i >= nv; });   // concordia: más o menos vecinos en el ágora
     if (megacles && estado.hablando !== megacles) megacles.yaw = fria(M) ? Math.atan2(MEG.x - LUG.agora.x, MEG.z - LUG.agora.z) : 0.9;   // sin apoyo de la Costa, Megacles te da la espalda
     horoi.visible = !(r.leyes && r.leyes.seisactia === 'en_pie');       // sin seisactia, las piedras de deuda siguen en los campos
+    /* más estado en el mundo */
+    secoMeta = hambre ? 1 : 0; humos.forEach((h, i) => { h.off = hambre && i % 2 === 1; });
+    const plata = cu.plata ?? r.plata ?? 0; for (const g of cargaGrupos) g.visible = plata >= 0; for (const g of plataGrupos) g.visible = plata >= 60;
+    enfado = r.bandos.some((b) => b.apoyo < 30) || r.crisis.some((c) => c.tipo === 'revuelta'); for (const p of corrillo) { p.oculta = !enfado; if (!enfado) p.gest = null; }
+    const sal = new Set(); for (const a of r.amenazas) for (const x of a.salidas) sal.add(x);
+    esperanIds = []; if (r.amenazas.length || r.crisis.length) { const ids = new Set(); for (const p of gente) if (p.voz) ids.add(p.voz); for (const v of ids) { let acs = []; try { acs = accionesLugar(v); } catch (e) { acs = []; } if (acs.some((a) => a.id.startsWith('atender_') || sal.has(a.id))) esperanIds.push(v); } }
+    avisosL = construirAvisos(M, r, hambre, sal); pintarAvisos();
     // Pendiente (RD11): obras / leyes / casa -> casas nuevas, estatuas, otra fachada en las casas nobles.
   }
 
@@ -760,7 +807,7 @@ function irALugar(id) {
   let ult = performance.now(), cuadros = 0, tFps = ult;
   const gobernante = () => ({ x: solon.x, z: solon.z, anda: !!solon.anda });
   const aPantalla = (x, z) => { const q = new THREE.Vector3(x, Hp(x, z) + 0.2, z).project(camera); return [(q.x + 1) / 2 * innerWidth, (1 - q.y) / 2 * innerHeight]; };
-  const API = window.__pciudad = { reaccionMs: 5000, listo: false, fps: 0, dtMax: 0.1, estado, irA: (id) => irALugar(id), ponEn, mapa: (on) => ponerMapa(!!on), gobernante, aPantalla, lugares: LUG, hablarCon, responder, interlocutores: {}, obst, cam, genero: () => generoGrupos.map((g) => g.visible) };
+  const API = window.__pciudad = { reaccionMs: 5000, listo: false, fps: 0, dtMax: 0.1, estado, irA: (id) => irALugar(id), ponEn, mapa: (on) => ponerMapa(!!on), gobernante, aPantalla, lugares: LUG, hablarCon, responder, interlocutores: {}, obst, cam, genero: () => generoGrupos.map((g) => g.visible), avisos: () => avisosL.map((a) => a.txt), frase: () => $('frase').textContent, tocarAviso, esperan: () => esperanIds.slice(), camposSecos: () => secoMeta > 0.5, corrillo: () => corrillo.filter((p) => !p.oculta).length, muelle: () => ({ carga: cargaGrupos.every((g) => g.visible) && cargaGrupos.length > 0, plata: plataGrupos.length > 0 && plataGrupos.every((g) => g.visible) }), humoActivo: () => humos.filter((h) => !h.off).length + '/' + humos.length };
   function bucle(ahora) {
     if (muerto) return;
     const dt = Math.min(API.dtMax, (ahora - ult) / 1000); ult = ahora; paso(dt, ahora / 1000);
@@ -775,6 +822,7 @@ function irALugar(id) {
       const g = staticInstances(k, m); if (!g) { console.warn('Falta la pieza', k); continue; }
       g.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } }); scene.add(g);
     }
+    for (const [dic, lista] of [[cargaL, cargaGrupos], [plataL, plataGrupos]]) for (const [k, m] of Object.entries(dic)) { const g = staticInstances(k, m); if (!g) continue; g.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } }); scene.add(g); lista.push(g); }
     for (const [k, m] of Object.entries(genero)) { const g = staticInstances(k, m); if (!g) continue; g.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } }); scene.add(g); generoGrupos.push(g); }
     for (const b of BARCOS) { const obj = staticMesh('barco'); obj.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } }); scene.add(obj); barcos.push({ obj, m: b.m, a: b.a, ex: b.ex || 0 }); }
     crear();
@@ -789,7 +837,7 @@ function irALugar(id) {
   cargar().catch((e) => { console.error('Falló la carga de la ciudad', e); });
 
   function cerrarCiudad() {
-    if (muerto) return; muerto = true; cancelAnimationFrame(raf); clearTimeout(tPista);
+    if (muerto) return; muerto = true; cancelAnimationFrame(raf); clearTimeout(tPista); clearTimeout(tFrase);
     for (const [t, f] of ev) removeEventListener(t, f);
     const libera = (m) => { for (const k in m) { const v = m[k]; if (v && v.isTexture) v.dispose(); } if (m.uniforms) for (const k in m.uniforms) { const v = m.uniforms[k].value; if (v && v.isTexture) v.dispose(); } m.dispose(); };
     scene.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material) [].concat(o.material).forEach(libera); });
