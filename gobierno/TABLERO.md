@@ -260,25 +260,16 @@ Empezó el 04/12 (usuario «2A»). Estudios congelados hasta PN6 (usuario «1A»
 - [x] PN4 · Ciudad: mantener para hablar, frases, decidir en su sitio (asamblea, casas, santuario, puerto). Hecha 04/12 (`pl10-motor`, ≈3,9 M: se pasó del tope 3; página https://claude.ai/artifact/F8aKyUbLBvVgGSdgiooNDi). Pases: sw.js (voces, ciudad, css), areas.json (politeia-ciudad), PN20 (heraldo y armador comparten modelo; cara de Megacles con picos).
 - [x] PN5 · Ciudad: la información en el mundo; primera estación que enseña. Hecha 04/12 (`pl10-motor`, ≈3,7 M de tope 4; página https://claude.ai/artifact/5FJWj7j1KdqETE37QGYtHt): estado en la ciudad, avisos en palabras, guía de 6 pasos, fin de estación, repetir estación; Megacles con cara limpia.
 - [x] PN6 · Examen de jugabilidad (estaciones 1–3, en móvil, otra sesión). Enseñar al usuario. Hecho 04/12: **5,0/10** (no llega a 8; entender 5,5, decidir 4,5, mundo 6, personajes 6, ganas 4). Página https://claude.ai/artifact/7oxoPWLpGfqinNQvA9EtmK. Espera decisión del usuario.
-- [ ] PN7 · Stasis: tres bandos (Heródoto 1.59), política y dinero. **Sustituido** desde aquí por `specs/POLITEIA.md` (usuario 04/12 «1A»): vuelta A (PN7–PN12 nuevos + examen PN13, ≈19,5 M), tras PO-DIVINO.
-- [ ] PN8 · Stasis con tropas: batalla corta con el motor de batallas.
-- [ ] PN9 · Examen tras la guerra civil (añadido por el vigía, «5A»).
-- [ ] PN10 · MAR1a barco: timón, vela, viento, día y noche (Departamento del Mar).
-- [ ] PN11 · MAR1b a bordo: agua, pan, tripulación, carga; Salamina y Egina.
-- [ ] PN12 · MAR2a carta del Egeo: islas, puertos, comercio.
-- [ ] PN13 · MAR2b sucesos: piratas, tormentas, islas.
-- [ ] PN14 · MAR3a flota de trirremes (ley naval de 483).
-- [ ] PN15 · MAR3b batalla al espolón (con Combate).
-- [ ] PN16 · MAR3c Salamina, 480 a.C.
-- [ ] PN17 · MAR4 colonias: Delfos, colonos, fundar.
-- [ ] PN18 · Examen tras el mar (añadido por el vigía, «5A»).
-- [ ] PN19 · Crónica y finales a pantalla completa; legado en la portada.
 - [x] PN0 · Estudio del puerto (Falero/Pireo) y la salida en barca, con maqueta (usuario 03/12, «2B»). Hecho (≈1,35 M): reparto en PN3–5, PN6, PN10–12, PN14; `estudios/PN0-puerto.md`.
-- [ ] PN20 · Arte: griegos con himation; mercante griego.
-- [ ] PN21 · Arte: láminas de PL6 repintadas sin Partenón.
-- [ ] PN21b · Arte: árboles de la polis con ez-tree (olivo, ciprés, pino, encina; ~1 000 triángulos; RD8 1A). Mar: espuma por pendiente, viento Beaufort y calma→tormenta lenta (RD8 2A, Departamento del Mar, va con las tareas del mar). Cielo propio con la idea de FF1 (RD8 3A).
-- [ ] PN21c · Historias de Politeia (RD11, usuario 03/12): sucesos encadenados, personajes reales e inventados que vuelven, con cara y gestos, y trama del héroe en la crónica final; **contadas en el mundo 3D** (la ciudad cambia con tus leyes), nunca en texto y láminas quietas (la maqueta de texto sacó 2/10). +1 sesión ≈1,5 M, repartida en las tareas de reglas y crónica.
-- [ ] PN22 · Examen final de la época (40–50 min, en móvil).
+- **Desde PN7, el plan es `gobierno/specs/POLITEIA.md` v2** (aprobada por el usuario el 04/12, «sí a lo recomendado»; plantilla `plantillas/objetivo-final.md` v2). Cada tarea: presupuesto 3 M, tope 6 M; encargo = bloque «Encargo para cada sesión constructora» de la spec. Aprobado solo hasta PN13 (tope 39 M).
+- [ ] PN7 · Vuelta A: los 3 primeros minutos de verdad (E1–E6; CA1, CA2, CA27, CA30, CA31, CA33).
+- [ ] PN8 · Vuelta A: la primavera de 594 entera, dilema 1, crisis que no vuelven (E7, E11, E12).
+- [ ] PN9 · Vuelta A: el tiempo contado, saltos y relevos en el mundo; mapa tumbado (E17).
+- [ ] PN10 · Vuelta A: la ley de Solón votada en la Asamblea; Epiménides (E8–E10).
+- [ ] PN11 · Vuelta A: Salamina 594, la elegía y las naves (E13).
+- [ ] PN12 · Vuelta A: el año sin arconte y el salto a 561; Solón viejo contra la guardia de Pisístrato (E14–E16).
+- [ ] PN13 · Examen de la vuelta A (otra sesión, con la rúbrica): puerta ≥ 8 para seguir.
+- [ ] PN14–PN29 · Vueltas B (stasis, PN14–PN16), C (mar, PN17–PN25) y D (crónica, arte, examen final, PN26–PN29): ver la spec; se abren solo con su «sí» tras PN13. (Viejos PN7–PN22 → nuevos, tabla «De los IDs viejos a los nuevos» de la spec; PN21 láminas, fuera.)
 
 ## Carril A — Guerra (tipo Total War)
 - ✅ A1 Formaciones de verdad: absorbida por N7 (12/11).

@@ -44,3 +44,5 @@ no construye. Preguntas (A)/(B). Gasto medido.
 ## Tamaño
 Tarea pequeña: spec corta (Qué verá, D, 2–4 CA, una tarea). Estudios y conversaciones (EB1, GP1): la spec es su plan; sus
 tareas con ID salen en la tabla «Tareas» y el vigía las mete en el tablero con su «sí».
+
+**04/12 (usuario, D24)**: la plantilla `plantillas/objetivo-final.md` v2 es obligatoria en toda tarea grande (Politeia, mar, batallas); `especificacion.md` queda para tareas pequeñas.

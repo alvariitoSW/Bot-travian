@@ -98,4 +98,5 @@ Guía de una página: `gobierno/LEEME.md`. Lo esencial:
   Motor de guerra (`ministerio-combate`), Animación (`ministerio-animacion`), Gráficos (`ministerio-graficos`), Arte de soldados (`arte`)
   y Sonido (`sonido`). Animación y Gráficos: juez de aspecto (`gobierno/juez-aspecto.mjs`, nota ≥ 8,5 y ficha de objetivo). Nada de batalla
   se enseña al usuario sin **examen de jugabilidad** de una sesión que no lo construyó.
+- **Objetivos finales** (usuario, 04/12): toda tarea grande se define antes con `gobierno/plantillas/objetivo-final.md` (escenas, criterios Dado/Cuando/Entonces con captura, «Esto NO vale», rúbrica 4/6/8/10) en `gobierno/specs/<ID>.md`; la sesión recibe el bloque «Encargo» de su spec.
 - **Cuadro de mando** (Artifact para el móvil del usuario): dirección en `gobierno/cuadro.json`; skill `cuadro-de-mando`.
