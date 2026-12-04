@@ -546,9 +546,12 @@ function crearCiudad(opciones, R) {
   function accionesLugar(id) {
     const G = globalThis.POLITEIA_MOTOR, V = voces(); if (!G || !ultM) return [];
     const mapa = (V && V.LUGAR_MOTOR) || {}, todas = G.acciones(ultM).filter((a) => (mapa[a.lugar] || a.lugar) === id);
-    const cerrar = todas.find((a) => a.id === 'cerrar'), resto = todas.filter((a) => a.id !== 'cerrar').sort((a, b) => (b.id.startsWith('atender_') ? 1 : 0) - (a.id.startsWith('atender_') ? 1 : 0)).slice(0, 3);
+    const ord = (V && V.LUGARES[id] && V.LUGARES[id].orden) || [], rg = (a) => a.id.startsWith('atender_') ? -1 : ord.indexOf(a.id) < 0 ? 99 : ord.indexOf(a.id);
+    const cerrar = todas.find((a) => a.id === 'cerrar'), resto = todas.filter((a) => a.id !== 'cerrar').sort((a, b) => rg(a) - rg(b)).slice(0, 3);
     if (cerrar && id === 'casa') resto.push(cerrar); return resto;
   }
+  /* frase de una decisión: por id exacto, por id sin crisis (`atender_a`) o por prefijo (`ley_`) */
+  const porAccion = (t, id) => { if (!t) return null; const k = [id, id.split(':')[0], id.split('_')[0] + '_'].find((x) => t[x]); return k ? t[k] : null; };
   function claveSaludo(M, id) {
     if (M.fin) return 'fin'; if (id === 'nobles' && fria(M)) return 'frio';
     const c = M.ciudad; if (c.grano < 20 || M.crisis.some((x) => x.tipo === 'hambre')) return 'hambre'; if (M.crisis.some((x) => x.tipo === 'deudas')) return 'deudas';
@@ -564,7 +567,8 @@ function crearCiudad(opciones, R) {
     if (v && M) {
       const sal = v.saludo, clave = claveSaludo(M, p.voz), acts = M.fin ? [] : accionesLugar(p.voz);
       dialogo = { p, v, id: p.voz, acts };
-      decir(cabecera(v) + `<p class="pc-frase">«${html(elegir(sal[clave] || sal.defecto))}»</p><div class="pc-frases">` +
+      const pr = acts.length ? porAccion(v.propone, acts[0].id) : null, crisisAjena = (clave === 'hambre' || clave === 'deudas' || clave === 'frio') && !(acts[0] && acts[0].id.startsWith('atender_')), propone = pr;   /* el saludo es lo que propone la primera acción; si hay hambre, deudas o frío que ella no atiende, manda el estado */
+      decir(cabecera(v) + `<p class="pc-frase">«${html(propone && !crisisAjena && !M.fin ? propone : elegir(sal[clave] || sal.defecto))}»</p><div class="pc-frases">` +
         acts.map((a, i) => `<button type="button" data-i="${i}"><b>${html(a.texto)}</b><small>${pistaCoste(a)}</small></button>`).join('') +
         (M.fin ? '' : '<button type="button" data-i="-1" class="pc-no"><b>Ahora no</b></button>') + '</div>');
       if (M.fin) { p.gest = { tipo: 'asiente', t0: estado.t, dur: 1.4 }; tCierre = setTimeout(cerrarDialogo, 3000); }
@@ -584,7 +588,7 @@ function crearCiudad(opciones, R) {
     if (a.id.startsWith('ley_')) { const n = M.cronica.slice().reverse().find((c) => c.tipo === 'ley'), no = !!(n && /rechaza/.test(n.texto)); clave = no ? 'rechazado' : 'aprobado'; gst = no ? 'brazos' : 'asiente'; }
     else if (a.id.startsWith('atender_') || a.id.startsWith('favor_')) gst = 'brazos';
     if (d.id === 'nobles' && fria(M) && clave !== 'rechazado') clave = 'frio';
-    const frase = M.fin ? elegir(d.v.saludo.fin) : elegir(r[clave] || r.gracias);
+    const tr = (clave === 'gracias' || clave === 'cerrar') ? porAccion(d.v.tras, a.id) : null, frase = M.fin ? elegir(d.v.saludo.fin) : (tr && !(d.id === 'nobles' && fria(M)) ? elegir(tr) : elegir(r[clave] || r.gracias));
     d.p.gest = { tipo: gst, t0: estado.t, dur: 1.4 }; d.acts = [];
     decir(cabecera(d.v) + `<p class="pc-frase">«${html(frase)}»</p>`); clearTimeout(tCierre); tCierre = setTimeout(cerrarDialogo, API.reaccionMs);
     return true;

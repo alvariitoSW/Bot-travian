@@ -104,6 +104,51 @@
       },
       reaccion: { aprobado: ['Que los dioses te bendigan.'], rechazado: ['Seguiremos esperando, arconte.'], gracias: ['Gracias, arconte.'], ahoraNo: ['Que los dioses te acompañen.'], cerrar: ['Vuelve pronto.'] } }
   };
+  /* PN5: frases que casan con la decisión. `propone`: lo que dice el personaje cuando esa acción es la primera que ofrece;
+     `tras`: su reacción al elegirla. La clave es el id exacto, o su prefijo (`atender_a:hambre`, `atender_a`, `ley_`, `ruta_`...).
+     `orden`: ids que van primero en sus respuestas. Las leyes usan además `reaccion.aprobado/rechazado`. */
+  const ESTAS = {
+    asamblea: {
+      propone: { discurso: 'El pueblo espera tu palabra, arconte.', presentar: 'Que el pueblo conozca a tu heredero, arconte.',
+        'atender_a:deudas': 'Los deudores piden que canceles lo que deben.', 'atender_a:revuelta': 'Los descontentos quieren hablar. Escúchalos, arconte.',
+        ley_: 'Si hay ley que proponer, la asamblea la votará.' },
+      tras: { discurso: ['Tus palabras han corrido por la colina.'], presentar: ['El pueblo ya sabe quién te sucederá.'],
+        'atender_a:deudas': ['¡Las deudas caen! El pueblo te aclama.'], 'atender_a:revuelta': ['Los oíste. Hoy se calman, arconte.'] } },
+    consejo: {
+      propone: { 'atender_b:hambre': 'Los graneros nobles están llenos. Podríamos requisarlos.', 'atender_a:guerra': 'Hay que armar a los ciudadanos, arconte.' },
+      tras: { 'atender_b:hambre': ['Se requisará el grano. Los nobles protestarán.'], 'atender_a:guerra': ['La leva queda convocada, arconte.'] } },
+    agora: {
+      propone: { gravar: 'Un impuesto sobre los puestos, arconte... duele, pero llena el tesoro.', 'atender_b:revuelta': 'El pueblo calla si come. Reparte pan, arconte.',
+        'atender_b:peste': 'Si cierras el mercado, el contagio se frena.', obra_: 'El ágora podría tener una obra digna, arconte.',
+        juicio_amigos: 'Tus amigos hablarían por ti ante los jueces.', juicio_pagar: 'Paga la multa y el juicio se cierra.' },
+      tras: { gravar: ['Pagaremos, arconte. Pero no nos hará gracia.'], 'atender_b:revuelta': ['El pan ha calmado la plaza.'], 'atender_b:peste': ['Cerramos los puestos. Sin ventas, pero sanos.'],
+        obra_: ['La obra dará lustre al ágora.'], juicio_amigos: ['Tus amigos han hablado bien.'], juicio_pagar: ['Multa pagada. El asunto queda cerrado.'] } },
+    nobles: {
+      orden: ['favor_costa', 'prestamo', 'favor_llanura', 'favor_montana'],
+      propone: { favor_costa: 'Honra a las casas de la Costa, Solón. Lo recordaremos.', favor_llanura: '¿Honrar a los de Licurgo? La Costa lo verá.',
+        favor_montana: '¿Honrar a la Montaña? Los míos tomarán nota, Solón.', prestamo: 'Una casa podría prestarte plata. A su precio, Solón.',
+        boda: 'Una boda uniría casas. Hablemos, Solón.', devolver: 'Las casas esperan que devuelvas lo prestado, Solón.',
+        'atender_b:deudas': 'Pacta plazos con nosotros y las deudas se aliviarán.' },
+      tras: { favor_costa: ['Los alcmeónidas no olvidan favores.', 'Está bien. Te debemos una.'], favor_llanura: ['Licurgo estará contento. Nosotros, no tanto.'],
+        favor_montana: ['Honras a los pobres. Veremos cuánto dura.'], prestamo: ['Toma la plata. Y recuerda de quién viene.'],
+        boda: ['Que la boda sea larga y las casas, amigas.'], devolver: ['Cuentas claras. Eso lo respetamos.'], 'atender_b:deudas': ['Plazos pactados. Los acreedores respiran.'] } },
+    santuario: {
+      propone: { ofrenda: 'Una ofrenda, arconte, y la diosa te mirará bien.', salud: 'Ofrece por tu salud, Solón. Se te nota cansado.',
+        'atender_a:peste': 'La peste pide un sacrificio por la ciudad.', obra_: 'Atenea merece fiestas y obras, arconte.' },
+      tras: { ofrenda: ['La diosa ha visto tu ofrenda.'], salud: ['Que Atenea te devuelva las fuerzas.'], 'atender_a:peste': ['El humo sube. Que la diosa aparte el mal.'], obra_: ['Atenea recibirá su fiesta. Bien hecho.'] } },
+    casa: {
+      propone: { educar: 'Tu heredero debe aprender de ti, Solón.', retirar: '¿Y si dejaras el gobierno a tu heredero?', cerrar: 'Estás cansado. ¿Cerramos el día?' },
+      tras: { educar: ['El muchacho aprende. Se parece a ti.'], retirar: ['Descansarás al fin, Solón.'] } },
+    puerto: {
+      propone: { comerciar: 'Hay grano del Ponto, si hay plata, arconte.', naves: 'Veinte naves harían de Atenas una potencia.', expedicion: 'Una incursión por mar puede dar botín. O naufragio.',
+        'atender_a:hambre': 'Traeré pan del Ponto, arconte. Dame plata.', 'atender_b:guerra': 'Las naves de guerra zarparán si las pagas.',
+        ruta_: 'Una ruta nueva traería renta fija, arconte.', colonia_: 'Colonos y naves: así crece una polis.', isla_: 'Hay islas que se ganarían con naves, arconte.' },
+      tras: { comerciar: ['El grano llegará con la primera nave.'], naves: ['El astillero trabajará día y noche.'], expedicion: ['Zarpamos al alba. Que los dioses ayuden.'],
+        'atender_a:hambre': ['El grano viene en camino, arconte.'], 'atender_b:guerra': ['Las naves de guerra están listas.'], ruta_: ['La ruta queda abierta. Buen viento.'],
+        colonia_: ['Los colonos zarpan. Atenas crece.'], isla_: ['Las naves parten hacia la isla.'] } },
+    puerta: { propone: {}, tras: {} }
+  };
+  for (const k in ESTAS) Object.assign(LUGARES[k], ESTAS[k]);
   /* Qué lugar de la ciudad atiende cada `lugar` del motor (los demás coinciden). */
   const LUGAR_MOTOR = { 'ágora': 'agora', casas: 'nobles' };
   const VOCES = { LUGARES, LUGAR_MOTOR };
