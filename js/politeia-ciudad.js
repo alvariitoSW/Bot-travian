@@ -584,8 +584,9 @@ function crearCiudad(opciones, R) {
     } else decir(`<p class="pc-quien"><b>Vecina de la ciudad</b><span class="pc-etq">inventado</span></p><p class="pc-frase">«Buen día, Solón. Dicen que el pueblo espera tus leyes.»</p><div class="pc-frases"><button type="button" data-i="-1" class="pc-no"><b>Ahora no</b></button></div>`);
     /* cámara: desde el hombro de Solón, de tres cuartos, para ver la cara del otro */
     cam.hx = p.x; cam.hz = p.z; cam.hd = 2.7;   // plano de conversación: a ~2,5 m, a la altura de los ojos, apuntando a su cabeza
-    const base = Math.atan2(-dx, -dz), libre = (az) => { for (let i = 1; i <= 10; i++) { const x = cam.hx + Math.sin(az) * cam.hd * i / 10, z = cam.hz + Math.cos(az) * cam.hd * i / 10; if (Hp(x, z) < Hp(cam.hx, cam.hz) - 0.5) return false; for (const o of obst) if (o.r > 1.6 && Math.hypot(x - o.x, z - o.z) < o.r + 0.5) return false; } return true; };   // y nunca sobre el agua si el otro está en el muelle
-    cam.hAz = [0.45, -0.45, 0.9, -0.9, 1.4, -1.4, 2.2, -2.2, 3.1].map((k) => base + k).find(libre) ?? base + 0.45;
+    const base = Math.atan2(-dx, -dz), malo = (az) => { let n = 0; for (let i = 1; i <= 10; i++) { const x = cam.hx + Math.sin(az) * cam.hd * i / 10, z = cam.hz + Math.cos(az) * cam.hd * i / 10; if (Hp(x, z) < Hp(cam.hx, cam.hz) - 0.5) n += 4; for (const o of obst) { const R = o.r > 2.5 ? o.r * 1.05 : o.r + 0.5; if (o.r > 1.6 && Math.hypot(cam.hx - o.x, cam.hz - o.z) > R && Math.hypot(x - o.x, z - o.z) < R) n++; } } return n; };   /* un obstáculo que ya rodea a quien habla no cuenta; si ningún ángulo queda limpio se elige el menos malo, no uno cualquiera */
+    const ang = [0.45, -0.45, 0.9, -0.9, 1.4, -1.4, 2.2, -2.2, 3.1, 0, 1.9, -1.9, 2.7, -2.7].map((k) => base + k); let mj = ang[0], mn = Infinity; for (const a of ang) { const n = malo(a); if (n < mn) { mn = n; mj = a; if (!n) break; } }
+    cam.hAz = mj;
     cam.hdy = (p.dy || 0) + 0.38; cam.voy = 1;                              // el ángulo elegido es el primero sin casa ni mesa por medio
   }
   /* responder(i): toca la respuesta i; el interlocutor reacciona con una frase y un gesto, y el bocadillo se cierra solo */
