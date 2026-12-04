@@ -107,6 +107,27 @@ try {
   const h0 = await p.evaluate(() => window.__pciudad.genero().every(v => v));
   const h1 = await p.evaluate(() => { const M = JSON.parse(JSON.stringify(window.__M)); M.ciudad.grano = 5; window.__o.aplicarMotor(M); const v = window.__pciudad.genero(); return v.length > 0 && v.every(x => !x); });
   ok(h0 && h1, 'con hambre se vacían los puestos del ágora');
+  // PN5: más estado en el mundo y la franja de avisos
+  const e1 = await p.evaluate(() => { const M = JSON.parse(JSON.stringify(window.__M)); M.ciudad.grano = 5; M.ciudad.plata = 80; M.crisis = [{ tipo: 'hambre', nivel: 2, max: 2, aviso: false, desde: M.paso, atend: false }]; window.__o.aplicarMotor(M); const P = window.__pciudad; return { secos: P.camposSecos(), av: P.avisos(), espera: P.esperan(), muelle: P.muelle() }; });
+  ok(e1.secos && e1.av.some(t => /hambre/i.test(t)), 'con hambre, campos secos y el aviso «Hay hambre» en la franja (' + e1.av.join(' | ') + ')');
+  ok(e1.av.length <= 3 && e1.av.every(t => !/\d|[^\w\sáéíóúñü,.¿?¡!«»-]/i.test(t)), 'la franja tiene como mucho 3 avisos, en palabras');
+  ok(e1.espera.length > 0, 'con una crisis, algún interlocutor que la resuelve tiene el aro dorado (' + e1.espera.join(',') + ')');
+  ok(e1.muelle.plata && e1.muelle.carga, 'con plata alta, más carga en el muelle');
+  const e2 = await p.evaluate(() => { const M = JSON.parse(JSON.stringify(window.__M)); M.ciudad.plata = -5; M.ciudad.grano = 70; M.bandos.costa.apoyo = 10; window.__o.aplicarMotor(M); const P = window.__pciudad; return { secos: P.camposSecos(), muelle: P.muelle(), corr: P.corrillo(), av: P.avisos(), espera: P.esperan(), humo: P.humoActivo() }; });
+  ok(!e2.secos && !e2.muelle.carga && !e2.muelle.plata && e2.corr === 4, 'sin hambre campos verdes; plata < 0 vacía el muelle; bando enfadado, corrillo de 4 (' + JSON.stringify(e2) + ')');
+  ok(e2.av.some(t => /destierro|Costa|Sin plata/i.test(t)), 'avisos de amenaza: ' + e2.av.join(' | '));
+  const e3 = await p.evaluate(() => window.__pciudad.humoActivo()); await p.evaluate(() => { const M = JSON.parse(JSON.stringify(window.__M)); M.ciudad.grano = 3; window.__o.aplicarMotor(M); });
+  const e4 = await p.evaluate(() => window.__pciudad.humoActivo()); const [a3, b3] = e3.split('/').map(Number), [a4] = e4.split('/').map(Number); ok(a4 < a3 && a4 === Math.ceil(b3 / 2), 'con hambre, la mitad del humo (' + e3 + ' -> ' + e4 + ')');
+  const cam0 = await p.evaluate(() => { const P = window.__pciudad; P.mapa(false); const c = { x: P.cam.tx, z: P.cam.tz }; const i = P.avisos().findIndex(t => /hambre/i.test(t)); P.tocarAviso(i); return c; });
+  await esperar(p, 2500);
+  const cam1 = await p.evaluate(() => { const P = window.__pciudad; return { x: P.cam.tx, z: P.cam.tz, foco: !!P.cam.foco, frase: P.frase(), vis: getComputedStyle(document.querySelector('#pc-frase')).opacity }; });
+  ok(cam1.foco && Math.hypot(cam1.x - cam0.x, cam1.z - cam0.z) > 3 && /grano|Habla con/.test(cam1.frase), 'tocar el aviso lleva la cámara y sale la frase: «' + cam1.frase + '»');
+  const caben = await p.evaluate(() => { const a = document.querySelector('#pc-avisos').getBoundingClientRect(); return a.right <= innerWidth && a.left >= 0; });
+  ok(caben, 'la franja cabe en 390 px');
+  await foto4(p, 'e2-hambre');
+  await p.evaluate(() => { window.__pciudad.hablarCon('nobles'); });
+  ok(await p.evaluate(() => getComputedStyle(document.querySelector('#pc-avisos')).display === 'none'), 'con el bocadillo abierto, la franja se oculta');
+  await p.evaluate(() => { window.__pciudad.responder(-1); window.__o.aplicarMotor(window.__M); });
   await p.close(); }
 
   // ---------- horizontal 844x390 ----------
