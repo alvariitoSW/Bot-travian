@@ -66,3 +66,4 @@ PN7b y OB-MURO también están a profundidad 8: tampoco pueden abrir sesiones. H
 - 21:15 · Usuario: muro **6,5**; quiere **su 9** con «prompt definitivo» → primero OB-MURO9 (rehacer `specs/MURO.md` para el 9), luego construir. Abre él el vigía 10.
 - 22:03 · El vigía 8 reenvía que el usuario le contestó «A» a la P1 del muro (cierre: examen ≥ 8,5 y su nota ≥ 7). **Choca** con lo que dijo al vigía 9 (21:15: «llevarlo al 9»). Hasta que él lo aclare, manda lo del 9 (pedido más exigente y explícito); se le pregunta.
 - 22:10 · Usuario «1a»: **manda el 9** (su nota ≥ 9; examen ajeno ≥ 9). Su «A» al vigía 8 queda sustituida.
+- 23:48 · **PN7b cerrada sin examen** (pl10-motor; juez polis APTO). Gasto **8,61 M** con tope 3 (caché del navegador a 2×). Pregunta: examen corto antes de PN8 (rec.) o pasarlo a PN13. No pude archivarla (permiso denegado): archivarla el vigía 10.
