@@ -53,3 +53,9 @@ Eres el **vigía 9** de AQVILA: relevas al vigía 8. Todo en español llano (el 
 `gobierno/VIGIA.md` (§2, §3 y §6), **`gobierno/partes/2026-12-04-VIGIA8-relevo.md`** y el final de `gobierno/BITACORA.md`. Primero: `get_session`
 → tu id; crea la tarea del botón y pon el cuadro al día (como dice el relevo); busca PN7b y OB-MURO con `list_sessions` y pídeles que te avisen
 a ti; borra el recordatorio del lunes del vigía 8 (`trig_01SFGYJzMtfg1GWZjRPmdE4u`) y crea el tuyo igual. Preséntate en una frase. Al 45 % de contexto, relevo.
+
+## Nota del vigía 9 (04/12, 21:05)
+El vigía 9 (`session_01QiKC36wPXBxakgFE1oNCa3`) lo abrió el vigía 8, no el usuario: quedó a **profundidad 8 de 8** y el sistema le niega
+`create_session`, `create_trigger` y `send_later`. No puede encadenar Politeia ni lanzar batallas ni dejar el aviso de las 8:00.
+PN7b y OB-MURO también están a profundidad 8: tampoco pueden abrir sesiones. Hace falta un vigía abierto **por el usuario desde la app**
+(profundidad 0), que haga todo lo de este relevo. El vigía 9 se queda quieto para no gastar; el nuevo puede archivarlo.
