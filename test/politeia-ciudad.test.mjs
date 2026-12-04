@@ -28,8 +28,8 @@ const br = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftsh
 if (CAP) fs.mkdirSync(DIR, { recursive: true });
 const errores = [];
 const foto = async (p, n) => { if (CAP && quiere(parseInt(n))) await p.screenshot({ path: path.join(DIR, 'PN3-' + n + '.jpg'), type: 'jpeg', quality: 88 }); };
-async function abrirPagina(w, h) {
-  const ctx = await br.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 2, hasTouch: true, serviceWorkers: 'block' });
+async function abrirPagina(w, h, dsf = 2) {
+  const ctx = await br.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: dsf, hasTouch: true, serviceWorkers: 'block' });
   const p = await ctx.newPage();
   p.on('pageerror', e => errores.push('pageerror: ' + e.message));
   p.on('console', m => { if (m.type() === 'error') errores.push('consola: ' + m.text()); });
@@ -137,6 +137,8 @@ try {
     ok(await P(() => window.__pciudad.guia()) === 'a', 'la guía arranca en el paso a');
     const t0 = await P(() => document.querySelector('#pc-guia').innerText);
     ok(/aro dorado/.test(t0) && t0.split(/\s+/).length <= 12 && await P(() => getComputedStyle(document.querySelector('#pc-guia')).display !== 'none'), 'paso a: línea corta con el aro («' + t0 + '»)');
+    { const ar = await P(() => { const A = window.__pciudad.aroGuia(); if (!A) return null; const [sx, sy] = window.__pciudad.aPantalla(A.x, A.z); return { v: A.visible, fx: sx / innerWidth, fy: sy / innerHeight }; });
+      ok(ar && ar.v && ar.fy >= 0.25 && ar.fy <= 0.7 && ar.fx >= 0.05 && ar.fx <= 0.95, 'paso a: el aro va en el suelo y proyecta dentro de la pantalla (' + (ar ? Math.round(ar.fx * 100) + '% ancho, ' + Math.round(ar.fy * 100) + '% alto' : 'sin aro') + ')'); }
     ok(await P(() => window.__pciudad.esperan().length > 0 && getComputedStyle(document.querySelector('#pc-saltar')).display !== 'none'), 'hay aro dorado y el botón «Saltar guía»');
     await esperar(g, 5000); if (CAP3) { fs.mkdirSync(CAP3, { recursive: true }); await g.screenshot({ path: path.join(CAP3, 'e3-guia.jpg'), type: 'jpeg', quality: 85 }); }
     let llego = false; for (const id of Object.keys(await P(() => window.__pciudad.lugares))) { await P(id => window.__pciudad.irA(id), id); await esperar(g, 700); if (await P(() => window.__pciudad.guia()) === 'b') { llego = true; break; } }
@@ -183,6 +185,40 @@ try {
     console.log('      frases de avisos: ' + frases.join(' | '));
     ok(frases.length > 0 && frases.every(f => !/con [A-ZÁÉÍÓÚ][a-z]+ (de|del) /.test(f)) && frases.some(f => /Habla con (el|tu|[A-Z])/.test(f)), 'los avisos nombran con artículo («con el campesino endeudado»)');
     await g.close();
+  }
+
+  // ---------- PN5: capturas finales (--pn5): JPEG nítidos a escala 1 en gobierno/capturas-tarea/PN5-*.jpg ----------
+  if (process.argv.includes('--pn5') || (process.argv.find(a => a.startsWith('--pn5=')))) {
+    fs.mkdirSync(DIR, { recursive: true });
+    const cap5 = (pg, nombre) => pg.screenshot({ path: path.join(DIR, 'PN5-' + nombre + '.jpg'), type: 'jpeg', quality: 80 });
+    const C = await abrirPagina(390, 844, 1), PC = (f, ...a) => C.evaluate(f, ...a);
+    await esperar(C, 10000); await cap5(C, '1-guia-andar');
+    await PC(() => { window.__pciudad.reaccionMs = 60000; window.__pciudad.hablarCon(window.__pciudad.esperan()[0] || 'nobles'); }); await asentada(C); await cap5(C, '2-guia-hablar');
+    await PC(() => window.__pciudad.responder(-1)); await PC(() => window.__pciudad.saltarGuia());
+    /* hambre: campos secos, puestos vacíos, franja y frase */
+    await PC(() => { const M = POLITEIA_MOTOR.nueva({ semilla: 7 }); M.crisis = [{ tipo: 'hambre', nivel: 2, max: 2, aviso: false, desde: M.paso, atend: false }]; window.__o.aplicarMotor(M); window.__pciudad.ponEn('agora'); window.__pciudad.mapa(false); });
+    await esperar(C, 9000); await PC(() => window.__pciudad.tocarAviso(0)); await esperar(C, 4500); await cap5(C, '3-avisos-hambre');
+    /* cambio: votar una ley en la asamblea */
+    await PC(() => { window.__o.aplicarMotor(POLITEIA_MOTOR.nueva({ semilla: 7 })); window.__pciudad.ponEn('asamblea'); window.__pciudad.hablarCon('asamblea'); }); await esperar(C, 800);
+    const bt = await PC(() => [...document.querySelectorAll('#pc-bocadillo button[data-i]')].map(e => e.innerText));
+    const iL = bt.findIndex(t => /cargas|clases|apelación/i.test(t)); await PC(i => window.__pciudad.responder(i), iL >= 0 ? iL : 0); await esperar(C, 1500);
+    console.log('      PN5-4 línea: «' + await PC(() => document.querySelector('#pc-guia').innerText) + '»'); await cap5(C, '4-cambio');
+    await PC(() => window.__pciudad.responder(-1));
+    /* fin de primavera */
+    await PC(() => { window.__pciudad.ponEn('casa'); window.__pciudad.hablarCon('casa'); }); await esperar(C, 500);
+    { const n = await PC(() => document.querySelectorAll('#pc-bocadillo button[data-i]').length); await PC(i => window.__pciudad.responder(i), n - 2); } await esperar(C, 2500); await cap5(C, '5-fin-primavera'); await PC(() => window.__pciudad.seguir());
+    /* derrota */
+    await PC(() => { const M2 = POLITEIA_MOTOR.nueva({ semilla: 3 }); M2.crisis = [{ tipo: 'hambre', nivel: 3, max: 3, aviso: true, desde: -1, atend: false }]; window.__o.aplicarMotor(M2); window.__pciudad.hablarCon('casa'); }); await esperar(C, 500);
+    { const n = await PC(() => document.querySelectorAll('#pc-bocadillo button[data-i]').length); await PC(i => window.__pciudad.responder(i), n - 2); } await esperar(C, 2500); await cap5(C, '6-derrota');
+    await PC(() => window.__pciudad.repetir()); await esperar(C, 500);
+    /* Megacles de cerca */
+    await PC(() => { window.__pciudad.hablarCon('nobles'); }); await asentada(C); await cap5(C, '7-megacles'); await C.close();
+    /* horizontal */
+    const D = await abrirPagina(844, 390, 1), PD = (f, ...a) => D.evaluate(f, ...a);
+    await esperar(D, 10000); await cap5(D, '8-horizontal-guia'); await PD(() => window.__pciudad.saltarGuia());
+    await PD(() => { window.__pciudad.hablarCon('casa'); }); await esperar(D, 500);
+    { const n = await PD(() => document.querySelectorAll('#pc-bocadillo button[data-i]').length); await PD(i => window.__pciudad.responder(i), n - 2); } await esperar(D, 2500); await cap5(D, '9-horizontal-fin'); await D.close();
+    console.log('      capturas PN5 hechas en ' + DIR);
   }
 
   // ---------- horizontal 844x390 ----------
