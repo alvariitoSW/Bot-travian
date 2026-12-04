@@ -142,6 +142,8 @@
     final: { ciudad_libre: 'Llegas a 479 con la ciudad en pie y libre. Atenas recordará a quienes la gobernaron.' }
   };
 
-  const DATOS = { CALENDARIO, CIERRE, ESTACION, PERSONAS, NOMBRES, CASAS_INV, CRISIS, ACCIONES, CERRAR, HILOS, TEXTOS };
+  // Deriva por cierre y por salto de años. `apoyo`: hacia donde tira el apoyo de los bandos en cada salto (provisional).
+  const DERIVA = { apoyo: 42, piedad: 3, concordiaMal: -8, concordiaBien: 2 };
+  const DATOS = { DERIVA, CALENDARIO, CIERRE, ESTACION, PERSONAS, NOMBRES, CASAS_INV, CRISIS, ACCIONES, CERRAR, HILOS, TEXTOS };
   if (typeof module !== 'undefined' && module.exports) module.exports = DATOS; else root.POLITEIA_MOTOR_DATOS = DATOS;
 })(typeof self !== 'undefined' ? self : this);

@@ -158,7 +158,7 @@
     M.anio = dest >= M.anio ? dest : M.anio;
     if (n >= 1) nota(M, 'salto', fmt(D.TEXTOS.salto, { n }));
     for (const b of BANDOS) {
-      M.bandos[b].apoyo = Math.round(M.bandos[b].apoyo + (50 - M.bandos[b].apoyo) * 0.3);
+      M.bandos[b].apoyo = Math.round(M.bandos[b].apoyo + (D.DERIVA.apoyo - M.bandos[b].apoyo) * 0.3);
       let j = pers(M, M.bandos[b].jefe);
       if (!j || !vive(M, j) || edadDe(M, j) < 20) { j = M.personas.find(p => p.real && p.bando === b && vive(M, p) && edadDe(M, p) >= 20); M.bandos[b].jefe = j ? j.id : null; }
     }
@@ -183,12 +183,12 @@
     }
     for (const c of M.crisis) c.atend = false;
     if (cu.grano < 25) poner(M, 'hambre', 1); else if (cu.grano >= 50) { const h = M.crisis.find(c => c.tipo === 'hambre'); if (h) M.crisis.splice(M.crisis.indexOf(h), 1); }
-    cu.piedad = clamp(cu.piedad - 3, 0, 100);
+    cu.piedad = clamp(cu.piedad - D.DERIVA.piedad, 0, 100);
     if (cu.piedad < 30 && az(M) < 0.1) poner(M, 'peste', 1);
     // Bandos y concordia.
     let bajos = 0;
     for (const b of BANDOS) { const a = M.bandos[b].apoyo; if (a < 30) bajos++; M.bajo[b] = a < 10 ? M.bajo[b] + 1 : 0; }
-    cu.concordia = clamp(cu.concordia + (bajos >= 2 ? -8 : 2), 0, 100);
+    cu.concordia = clamp(cu.concordia + (bajos >= 2 ? D.DERIVA.concordiaMal : D.DERIVA.concordiaBien), 0, 100);
     if (BANDOS.some(b => M.bajo[b] >= 2)) return derrota(M, 'd2'), M;
     M.negativos = cu.plata < 0 ? M.negativos + 1 : 0;
     if (M.negativos >= 2) return derrota(M, 'd7'), M;
