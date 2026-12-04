@@ -7,6 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 const AQUI = path.dirname(fileURLToPath(import.meta.url)), RAIZ = path.resolve(AQUI, '..');
+const SOLO = (process.argv.find(a => a.startsWith('--solo=')) || '').slice(7).split(',').filter(Boolean).map(Number), quiere = n => !SOLO.length || SOLO.includes(n);   // --solo=5,6: solo esas capturas
 const CAP = process.argv.includes('--capturas'), DIR = path.join(RAIZ, 'gobierno/capturas-tarea'), T0 = Date.now();
 const fallos = [], ok = (c, t) => { if (!c) fallos.push(t); console.log((c ? 'bien  ' : 'MAL   ') + t); };
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css', '.svg': 'image/svg+xml', '.json': 'application/json', '.png': 'image/png', '.webp': 'image/webp', '.glb': 'model/gltf-binary', '.woff2': 'font/woff2' };
@@ -26,7 +27,7 @@ let chromium; try { chromium = createRequire(import.meta.url)('playwright').chro
 const br = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 if (CAP) fs.mkdirSync(DIR, { recursive: true });
 const errores = [];
-const foto = async (p, n) => { if (CAP) await p.screenshot({ path: path.join(DIR, 'PN3-' + n + '.jpg'), type: 'jpeg', quality: 88 }); };
+const foto = async (p, n) => { if (CAP && quiere(parseInt(n))) await p.screenshot({ path: path.join(DIR, 'PN3-' + n + '.jpg'), type: 'jpeg', quality: 88 }); };
 async function abrirPagina(w, h) {
   const ctx = await br.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 2, hasTouch: true, serviceWorkers: 'block' });
   const p = await ctx.newPage();
@@ -44,7 +45,8 @@ const andar = async (p, x, z, ms = 5500) => { const [sx, sy] = await p.evaluate(
 const esperar = (p, ms) => p.waitForTimeout(ms);
 try {
   // ---------- vertical 390x844 ----------
-  const p = await abrirPagina(390, 844);
+  const p = SOLO.length ? null : await abrirPagina(390, 844);
+  if (p) {
   ok(await p.evaluate(() => !!document.querySelector('#pc-ciudad canvas#pc-lienzo')), 'se abre #pc-ciudad con su canvas');
   const linea = (await p.locator('#pc-linea').innerText()).trim();
   const esperada = await p.evaluate(() => { const r = POLITEIA_MOTOR.resumen(window.__M); return r.estacion.charAt(0).toUpperCase() + r.estacion.slice(1) + ' · ' + Math.abs(r.anio) + ' a.C. · ' + r.gobernante + ', ' + r.edad + ' años'; });
@@ -78,16 +80,17 @@ try {
   // invierno: la luz cambia y los barcos se varan; con seisactia en pie no hay piedras de deuda
   const inv = await p.evaluate(() => { const M = JSON.parse(JSON.stringify(window.__M)); M.estacion = 'invierno'; M.leyes.seisactia = 'en_pie'; window.__o.aplicarMotor(M); return document.querySelector('#pc-linea').textContent; });
   ok(/^Invierno/.test(inv), 'aplicarMotor en invierno cambia la línea: «' + inv + '»');
-  await p.close();
+  await p.close(); }
 
   // ---------- horizontal 844x390 ----------
   const q = await abrirPagina(844, 390);
   await q.evaluate(() => window.__pciudad.ponEn('santuario')); await esperar(q, 3000); await foto(q, '4-santuario-tumbado');
   await q.evaluate(() => window.__pciudad.ponEn('asamblea')); await esperar(q, 3000); await foto(q, '5-asamblea-tumbado');
-  await q.evaluate(() => { window.__pciudad.ponEn('puerto'); const M = JSON.parse(JSON.stringify(window.__M)); M.estacion = 'invierno'; window.__o.aplicarMotor(M); }); await esperar(q, 3000); await foto(q, '6-invierno-tumbado');
+  await q.evaluate(() => { window.__pciudad.ponEn('playa'); const M = JSON.parse(JSON.stringify(window.__M)); M.estacion = 'invierno'; window.__o.aplicarMotor(M); }); await esperar(q, 3000); await foto(q, '6-invierno-tumbado');
   await q.evaluate(() => window.__pciudad.irA('asamblea')); await esperar(q, 500);
   const gq = await gob(q); ok(dist(gq, await q.evaluate(() => window.__pciudad.lugares.asamblea)) < 11, 'en horizontal también se llega a la asamblea');
   const h = await q.evaluate(() => document.documentElement.scrollWidth <= innerWidth); ok(h, 'horizontal: sin desplazamiento');
+  if (SOLO.length) { await br.close(); srv.close(); console.log(fallos.length ? 'MAL' : 'solo=' + SOLO + ': capturas hechas'); process.exit(fallos.length ? 1 : 0); }
   await q.evaluate(() => window.__pciudad.mapa(true)); await q.waitForFunction(() => [...document.querySelectorAll('.pc-rot.pc-btn')].every(e => e.style.display === 'block' && e.style.visibility === 'visible'), null, { timeout: 30000 }).catch(() => {});
   const fuera = await q.evaluate(() => [...document.querySelectorAll('.pc-rot.pc-btn')].filter(e => { const b = e.getBoundingClientRect(); return !(b.left >= 0 && b.right <= innerWidth && b.top >= 0 && b.bottom <= innerHeight); }).map(e => e.textContent + ' ' + Math.round(e.getBoundingClientRect().top) + '..' + Math.round(e.getBoundingClientRect().bottom)).join(' | '));
   ok(!fuera, 'horizontal: los 8 rótulos caben' + (fuera ? ' (fuera: ' + fuera + ')' : ''));

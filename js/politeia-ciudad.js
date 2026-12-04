@@ -109,11 +109,11 @@ function crearCiudad(opciones, R) {
   scene.add(hemi, sol, sol.target);
 
   const cieloMat = new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false,
-    uniforms: { uSol: { value: SOLDIR.clone() } },
+    uniforms: { uSol: { value: SOLDIR.clone() }, uGris: { value: 0 } },
     vertexShader: 'varying vec3 vD; void main(){ vD=normalize(position); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }',
-    fragmentShader: `varying vec3 vD; uniform vec3 uSol; void main(){ vec3 d=normalize(vD); float h=clamp(d.y,0.0,1.0);
+    fragmentShader: `varying vec3 vD; uniform vec3 uSol; uniform float uGris; void main(){ vec3 d=normalize(vD); float h=clamp(d.y,0.0,1.0);
       vec3 c=mix(vec3(0.84,0.91,0.95),vec3(0.27,0.55,0.86),pow(h,0.5)); float s=max(dot(d,normalize(uSol)),0.0);
-      c+=vec3(1.0,0.92,0.7)*(pow(s,8.0)*0.22+smoothstep(0.99982,0.99992,s)*1.6); c=mix(c,vec3(0.84,0.91,0.95),smoothstep(0.0,-0.1,d.y)); gl_FragColor=vec4(c,1.0); }` });
+      c+=vec3(1.0,0.92,0.7)*(pow(s,8.0)*0.22+smoothstep(0.99982,0.99992,s)*1.6); c=mix(c,vec3(0.84,0.91,0.95),smoothstep(0.0,-0.1,d.y)); c=mix(c,vec3(dot(c,vec3(0.3,0.59,0.11)))*vec3(0.9,0.95,1.02),uGris); gl_FragColor=vec4(c,1.0); }` });
   const cielo = new THREE.Mesh(new THREE.SphereGeometry(1200, 24, 14), cieloMat); cielo.renderOrder = -10; cielo.frustumCulled = false; scene.add(cielo);
 
   /* texturas reales de 0 A.D. */
@@ -576,13 +576,17 @@ function crearCiudad(opciones, R) {
   const rotDiv = $('rotulos'); const rots = {};
   const VISTAS = {   // gobernante (dx, dz respecto al lugar) y cámara (az, el, d) de cada encuadre
   agora: { x: 1, z: 6.5, az: 0.55, el: 0.3, d: 8.5 }, puerto: { px: 1.2, pz: 19, az: Math.PI - 0.12, el: 0.3, d: 9.5, dy: 0.6 },
-  asamblea: { x: 3.5, z: 4, az: 1.0, el: 0.26, d: 10.5 }, santuario: { x: 0, z: 8, az: 0.3, el: 0.3, d: 12 }, consejo: { x: 0, z: 5, az: 0.2, el: 0.3, d: 9 },
+  asamblea: { x: 4.5, z: 8, az: 0.5, el: 0.28, d: 14, dy: 2.4 }, playa: { px: 12, pz: 26, az: -1.9, el: 0.25, d: 9, dy: 0.5 }, santuario: { x: 0, z: 8, az: 0.3, el: 0.3, d: 12 }, consejo: { x: 0, z: 5, az: 0.2, el: 0.3, d: 9 },
   nobles: { x: 3, z: 6, az: 0.3, el: 0.3, d: 10 }, casa: { x: 0, z: 5, az: 0.3, el: 0.3, d: 9 }, puerta: { x: 0, z: 4, az: 0.3, el: 0.3, d: 9 },
 };
 function ponEn(id) {   // teletransporta al gobernante y encuadra el lugar (para pruebas y capturas)
-  const l = LUG[id], v = VISTAS[id]; if (!l || !v || !solon) return false;
+  const l = LUG[id] || { x: 0, z: 0 }, v = VISTAS[id]; if (!v || !solon) return false;
   solon.x = v.px ?? l.x + v.x; solon.z = v.pz ?? l.z + v.z; solon.yaw = Math.PI; solon.anda = false; estado.destino = null; ponerMapa(false); cerrarDialogo();
-  cam.az = v.az; cam.el = v.el; cam.d = v.d; cam.dy = v.dy || 0; cam.tx = solon.x; cam.tz = solon.z; return true;
+  cam.az = v.az; cam.el = v.el; cam.d = v.d; cam.dy = v.dy || 0; cam.tx = solon.x; cam.tz = solon.z;
+  const dh = innerWidth > innerHeight ? 1.25 : 1, bx = Math.sin(v.az) * v.d * dh, bz = Math.cos(v.az) * v.d * dh, L2 = bx * bx + bz * bz;   // aparta a los vecinos de la línea gobernante–cámara
+  for (const p of gente) { if (p === solon || p.nombre === 'Orador' || p.nombre === 'Ciudadano') continue; const rx = p.x - solon.x, rz = p.z - solon.z, t = clamp((rx * bx + rz * bz) / L2, 0, 1), px = rx - bx * t, pz = rz - bz * t, d = Math.hypot(px, pz);
+    if (d < 4.5) { const k = d > 0.01 ? 6 / d : 1; p.x = solon.x + bx * t + (d > 0.01 ? px * k : 6); p.z = solon.z + bz * t + (d > 0.01 ? pz * k : 0); p.ruta = []; p.espera = 30; } }
+  return true;
 }
 function irALugar(id) {
     const l = LUG[id]; if (!l || !solon) return false;
@@ -651,15 +655,15 @@ function irALugar(id) {
 
   /* ---------------- las estaciones, las leyes y el motor ---------------- */
   const LUCES = {   // estación -> luz (invierno más fría y baja, otoño dorada, verano fuerte)
-    primavera: { sol: 0xfff0d0, is: 2.7, hemi: 1.25, hc: 0xdcecff, dir: [-0.55, 0.78, 0.42], niebla: 0xd6e6ee },
-    verano: { sol: 0xfff7e2, is: 3.3, hemi: 1.3, hc: 0xe6f2ff, dir: [-0.35, 0.95, 0.3], niebla: 0xdfeaee },
-    otono: { sol: 0xffc47a, is: 2.5, hemi: 1.1, hc: 0xf0d6b0, dir: [-0.8, 0.5, 0.4], niebla: 0xe6d3b0 },
-    invierno: { sol: 0xd2e0f2, is: 1.9, hemi: 1.0, hc: 0xc2d4ec, dir: [-0.6, 0.34, 0.5], niebla: 0xc8d5de },
+    primavera: { sol: 0xfff0d0, is: 2.7, hemi: 1.25, hc: 0xdcecff, dir: [-0.55, 0.78, 0.42], niebla: 0xd6e6ee, gris: 0 },
+    verano: { sol: 0xfff7e2, is: 3.3, hemi: 1.3, hc: 0xe6f2ff, dir: [-0.35, 0.95, 0.3], niebla: 0xdfeaee, gris: 0 },
+    otono: { sol: 0xffc47a, is: 2.5, hemi: 1.1, hc: 0xf0d6b0, dir: [-0.8, 0.5, 0.4], niebla: 0xe6d3b0, gris: 0.12 },
+    invierno: { sol: 0xbfd4f0, is: 1.6, hemi: 0.95, hc: 0xb4c8e6, dir: [-0.6, 0.28, 0.5], niebla: 0xb9c6d2, gris: 0.55 },
   };
   function luz(est) {
     const k = String(est || 'primavera').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(), l = LUCES[k] || LUCES.primavera;
     sol.color.set(l.sol); sol.intensity = l.is; hemi.intensity = l.hemi; hemi.color.set(l.hc); SOLDIR.set(l.dir[0], l.dir[1], l.dir[2]).normalize();
-    scene.fog.color.set(l.niebla); cieloMat.uniforms.uSol.value.copy(SOLDIR); aguaMat.uniforms.uSol.value.copy(SOLDIR);
+    scene.fog.color.set(l.niebla); cieloMat.uniforms.uGris.value = l.gris; cieloMat.uniforms.uSol.value.copy(SOLDIR); aguaMat.uniforms.uSol.value.copy(SOLDIR);
   }
   /* piedras de deuda (horoi): estelas pequeñas de piedra en los campos mientras la seisactia no esté en pie */
   const horoi = new THREE.InstancedMesh(new THREE.BoxGeometry(0.34, 1.05, 0.24), new THREE.MeshLambertMaterial({ color: 0xa39d90 }), 16);
