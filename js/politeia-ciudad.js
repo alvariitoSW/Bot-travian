@@ -501,7 +501,7 @@ function crearCiudad(opciones, R) {
   }
 
   /* ---------------- los protagonistas ---------------- */
-  let solon, megacles, sacerdote, capitan; const vecinosNP = []; const MODS = { solon: 'plebeyo', meg: 'artesano', a: 'esclavo', b: 'liberto', c: 'artesana', cons: 'censor', merc: 'cuestor', esp: 'dama' };
+  let solon, megacles, sacerdote, capitan; const vecinosNP = []; const MODS = { solon: 'plebeyo', meg: 'censor', a: 'esclavo', b: 'liberto', c: 'artesana', cons: 'censor', merc: 'cuestor', esp: 'dama' };
   const MEG = { x: LUG.nobles.x + 4.5, z: LUG.nobles.z + 4.5 };
   const aro = new THREE.Mesh(new THREE.RingGeometry(0.95, 1.2, 64).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffcf3a, transparent: true, opacity: 1, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }));
   const aro2 = new THREE.Mesh(new THREE.RingGeometry(1.45, 1.55, 64).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffe69a, transparent: true, opacity: 0.8, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }));
