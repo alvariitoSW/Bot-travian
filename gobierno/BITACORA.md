@@ -8,6 +8,7 @@ todo el trabajo que se está haciendo»). El texto entero de antes sigue en git:
 Lo hecho, con su commit y su parte, está en `TABLERO.md`.
 
 ## Decisiones del usuario (literal o casi)
+- 04/12 — Gasto del Carril PN, usuario «1A»: abrir PN5 con presupuesto realista 3 M (tope 4); tras el examen PN6, el usuario decide si sigue el resto del plan. Abierta PN5 (`session_01QiKC38h6qMTRBy2vvLJzLd`).
 - 04/12 — Carril PN: PN1 1,85 M, PN2 3,40 M, PN3 ≈2,7 M, PN4 ≈3,9 M (se pasó del tope 3; paró sola). Media ≈3 M por sesión frente a 1,5 declarado: el plan de 33 M iría a ≈60 M. Se pregunta al usuario antes de abrir PN5.
 - 04/12 — PN2 llegó a su tope (2,84 de 3 M); el usuario, en el chat de PN2, «A»: seguir ≈0,6 M hasta APTO. Cerrada con 3,40 M. Pase pendiente al unir `pl10-motor`: `test/politeia-motor.test.mjs` en `areas.json` (polis).
 - 04/12 — Usuario: «Como va el juego porque vamos tan retrasados?????». Diagnóstico: 1.0 publicada (25/11), main en v183 (01/12); en 10 días 54 sesiones, casi la mitad estudios; Politeia rediseñada tres veces; muro 9 vueltas (8,3). Usuario «1A, 2A, 3A»: (1) **estudios congelados hasta PN6**: lo nuevo va a «Después de la 1.0» o a la nevera, solo se construye; (2) **PN1 arranca hoy** (`session_01QiKC3ANfdNAMc3GtJfQMYn`, rama `pl10-motor`, ≈1,5 M, tope 3), una tarea PN detrás de otra; recordatorio del lunes borrado; (3) el usuario mira ahora el vídeo del muro y decide.
