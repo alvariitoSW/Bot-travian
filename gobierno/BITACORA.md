@@ -680,6 +680,8 @@ Lo hecho, con su commit y su parte, está en `TABLERO.md`.
 - 01/12 · Usuario «Sí a todo lo recomendado» (portada): «Cuadro vivo», subtítulo «Vida en la Antigüedad», fondo = cuadro de tu partida. Se construye MN5b (`session_01QiKC39hZQfbcLYAEjyjAHU`, tope 4 M; única «de paso» en ui.js/index.html/style.css).
 ## Esperando algo del usuario
 Regla del 18/11 (`OBJETIVOS.md`): el cuadro enseña **solo las tres primeras**; las demás esperan en cola sin enseñarse. Solo lo que verá el jugador; lo técnico lo decide el director y lo apunta. Forma: `**Título**: pregunta (A) opción [recomendado]; (B) opción. Por qué: una frase.`
+- **PN6 5,0/10**: (A) vuelta de arreglos (≈2 tareas) y examen corto antes de PN7 [recomendado]; (B) seguir con PN7; (C) parar Politeia. Y: adelantar las historias de la época (PN21c) a esa vuelta (A) sí [recomendado] / (B) no.
+- **Batallas**: lanzar `encargos/BATALLAS-terminar.md` (A) lunes 7/12 15:00 en paralelo [recomendado] / (B) ya / (C) tras PN6. Muro: (A) el usuario ve el vídeo v8 y dice [recomendado] / (B) vuelta 10.
 
 
 ## Propuestas por aprobar
