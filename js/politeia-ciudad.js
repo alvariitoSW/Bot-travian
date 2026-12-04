@@ -808,6 +808,82 @@ function irALugar(id) {
     // Pendiente (RD11): obras / leyes / casa -> casas nuevas, estatuas, otra fachada en las casas nobles.
   }
 
+  /* ---------------- PN5·E3: guía de la primera estación, qué cambió y páginas de cierre ---------------- */
+  let guiaPaso = null, guiaAro = null, guiaObj = null, guiaRot = null, ini = null, tCambio = 0, cambioTxt = '', pagAbierta = false, guiaPuesto = null, pagFns = {};
+  const MARCA = 'aqvila-politeia-guia-v1';
+  const marcaVista = () => { try { return !!localStorage.getItem(MARCA); } catch (e) { return false; } };
+  const marcarVista = () => { try { localStorage.setItem(MARCA, '1'); } catch (e) { /* sin almacenamiento */ } };
+  const guiaDe = (v) => gente.find((p) => p.voz === v) || null;
+  const GUIA_TXT = { a: 'Toca el suelo junto al aro dorado para andar', b: 'Mantén el dedo sobre él para hablar', c: 'Toca el mapa para ir a otro sitio', e: 'Habla con el heraldo y propón una ley' };
+  function guiaTexto() {
+    if (!guiaPaso) return ''; if (guiaPaso === 'd') return cam.mapa ? 'Toca la Asamblea' : 'Abre el mapa y toca la Asamblea';
+    if (guiaPaso === 'f') return 'Vuelve a casa y habla con tu esposa para cerrar ' + (ultM && ultM.estacion === 'primavera' ? 'la primavera' : 'la estación');
+    return GUIA_TXT[guiaPaso] || '';
+  }
+  function rotEspera() { for (const [id, b] of Object.entries(rots)) b.classList.toggle('pc-espera', guiaPaso ? id === guiaRot : id === 'agora'); }
+  function guiaVa(n) {
+    guiaPaso = n; guiaAro = (n === 'a' || n === 'b') ? guiaObj : n === 'e' ? guiaDe('asamblea') : n === 'f' ? guiaDe('casa') : null;
+    guiaRot = n === 'd' ? 'asamblea' : n === 'f' ? 'casa' : null; rotEspera(); $('mapa').classList.toggle('pc-pulsa', n === 'c');
+  }
+  function guiaIniciar() {
+    if (!ultM || ultM.paso !== 0 || ultM.fin || marcaVista() || !solon) return;
+    let mejor = megacles, md = Infinity; for (const p of gente) if (p.voz && esperanIds.includes(p.voz)) { const d = Math.hypot(p.x - solon.x, p.z - solon.z); if (d < md) { md = d; mejor = p; } }
+    guiaObj = mejor; $('saltar').hidden = false; pista.textContent = ''; pista.style.display = 'none'; guiaVa('a');
+    const dx = mejor.x - solon.x, dz = mejor.z - solon.z; if (Math.hypot(dx, dz) > 4) { cam.foco = { x: solon.x + dx * 0.55, z: solon.z + dz * 0.55 }; cam.d = clamp(Math.hypot(dx, dz) * 1.5, 8.2, 20); clearTimeout(tFrase); tFrase = setTimeout(quitarFoco, 5000); }   /* la cámara enseña a Solón y al aro un momento */
+  }
+  function guiaFin() { if (guiaPaso) marcarVista(); guiaPaso = null; guiaAro = guiaRot = null; $('saltar').hidden = true; $('mapa').classList.remove('pc-pulsa'); rotEspera(); }
+  $('saltar').addEventListener('click', () => guiaFin());
+  function guiaTick() {
+    const g = $('guia'); if (!g || !solon) return;
+    if (guiaPaso === 'a' && guiaObj && Math.hypot(guiaObj.x - solon.x, guiaObj.z - solon.z) < 5) guiaVa('b');
+    const alto = bocadillo.classList.contains('pc-abierto'); let txt = cambioTxt || guiaTexto(); if (!cambioTxt && alto) txt = '';
+    if (txt !== guiaPuesto) { guiaPuesto = txt; g.textContent = txt; }
+    g.style.display = txt && !pagAbierta ? 'block' : 'none'; g.classList.toggle('pc-alto', alto);
+  }
+  /* qué cambió al decidir: una o dos líneas en palabras, sin cifras */
+  function cambioPalabras(M, a, r0, n0) {
+    const G = globalThis.POLITEIA_MOTOR, r1 = G.resumen(M), L = [];
+    if (a.id.startsWith('ley_')) { const nl = M.cronica.slice(n0).find((c) => c.tipo === 'ley'), m = nl && nl.texto.match(/«([^»]+)»/); L.push(nl && /rechaza/.test(nl.texto) ? 'La ley no pasó' : 'Ley aprobada: ' + (m ? m[1] : 'la propuesta')); }
+    const NB = { llanura: 'La Llanura', costa: 'La Costa', montana: 'La Montaña' }, bs = r1.bandos.map((b, i) => ({ id: b.id, d: b.apoyo - r0.bandos[i].apoyo })).filter((b) => Math.abs(b.d) >= 2).sort((x, y) => Math.abs(y.d) - Math.abs(x.d));
+    for (const b of bs) L.push(NB[b.id] + ' te aprecia ' + (b.d > 0 ? 'más' : 'menos'));
+    const c0 = r0.ciudad, c1 = r1.ciudad;
+    if (Math.abs(c1.grano - c0.grano) >= 2) L.push((c1.grano > c0.grano ? 'Más' : 'Menos') + ' grano en la ciudad');
+    if (Math.abs(c1.concordia - c0.concordia) >= 2) L.push((c1.concordia > c0.concordia ? 'Más' : 'Menos') + ' concordia');
+    if (Math.abs(c1.plata - c0.plata) >= 2) L.push((c1.plata > c0.plata ? 'Más' : 'Menos') + ' plata');
+    if (!L.length) return; cambioTxt = L.slice(0, 2).join(' · '); clearTimeout(tCambio); tCambio = setTimeout(() => { cambioTxt = ''; }, 5000);
+  }
+  /* páginas a pantalla: fin de estación, derrota y finales */
+  function pagAbrir(o) {
+    const c = $('pagina'), caja = c.firstChild; pagFns = {};
+    caja.innerHTML = `<h2>${html(o.titulo)}</h2>` + o.frases.map((f) => `<p>${html(f)}</p>`).join('') + (o.espera ? `<p class="pc-espera-l"><b>Lo que te espera:</b> ${html(o.espera)}</p>` : '') +
+      '<div class="pc-bots">' + o.botones.map((b) => { pagFns[b.id] = b.fn; return `<button type="button" data-b="${b.id}"${b.id === 'seguir' || b.id === 'repetir' ? ' class="pc-prim"' : ''}>${html(b.txt)}</button>`; }).join('') + '</div>';
+    pagAbierta = true; c.classList.remove('pc-abierto'); void c.offsetWidth; c.classList.add('pc-abierto');
+  }
+  function pagCerrar() { pagAbierta = false; $('pagina').classList.remove('pc-abierto'); }
+  const pagClic = (id) => { const b = $('pagina').querySelector('button[data-b="' + id + '"]'); if (!b || !pagAbierta) return false; b.click(); return true; };
+  $('pagina').addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('button[data-b]'); if (b && pagFns[b.dataset.b]) pagFns[b.dataset.b](); });
+  function finEstacion(M, a, ini0, est0, anio0) {
+    const G = globalThis.POLITEIA_MOTOR, fin = M.fin, salir = { id: 'salir', txt: 'Salir', fn: () => $('salir').click() };
+    if (fin && fin.clase === 'derrota') {
+      pagAbrir({ titulo: 'Te han derrocado', frases: [fin.nombre + '. ' + fin.texto], botones: [{ id: 'repetir', txt: 'Repetir la estación', fn: () => { const N = G.repetir(ultM); if (N.fin) return; pagCerrar(); aplicarMotor(N); if (opciones.alCambiar) opciones.alCambiar(N); } }, salir] }); return;
+    }
+    if (fin) { pagAbrir({ titulo: fin.nombre || 'Fin', frases: [fin.linea || fin.texto || ''], botones: [salir] }); return; }
+    const r1 = G.resumen(M), r0 = ini0 && ini0.r, F = [];
+    for (const c of M.cronica) if (c.estacion === est0 && c.anio === anio0 && ['ley', 'crisis', 'cosecha'].includes(c.tipo)) { const t = c.texto.replace(/\s*\([^)]*\)/g, '').trim(); if (t && !/\d/.test(t) && !F.includes(t)) F.push(/[.!?]$/.test(t) ? t : t + '.'); }
+    const P = F.slice(0, 2);
+    if (r0) {
+      const NB = { llanura: 'La Llanura', costa: 'La Costa', montana: 'La Montaña' }, bs = r1.bandos.map((b, i) => ({ id: b.id, d: b.apoyo - r0.bandos[i].apoyo })).filter((b) => Math.abs(b.d) >= 3).sort((x, y) => Math.abs(y.d) - Math.abs(x.d));
+      if (bs.length) P.push(NB[bs[0].id] + ' te aprecia ' + (bs[0].d > 0 ? 'más' : 'menos') + ' que al empezar.');
+      const dg = r1.ciudad.grano - r0.ciudad.grano, dc = r1.ciudad.concordia - r0.ciudad.concordia, dp = r1.ciudad.plata - r0.ciudad.plata;
+      if (Math.abs(dg) >= 4) P.push(dg > 0 ? 'Los graneros acabaron la estación más llenos.' : 'El grano escaseó más que al empezar.');
+      if (Math.abs(dc) >= 3) P.push(dc > 0 ? 'Hay más concordia en las calles.' : 'Hay más rencor en las calles.');
+      if (Math.abs(dp) >= 4) P.push(dp > 0 ? 'La plata de la ciudad creció.' : 'La plata se resintió.');
+    }
+    if (P.length < 2) P.push('La ciudad respiró hasta la estación siguiente.');
+    const am = r1.amenazas.slice().sort((x, y) => (y.cuando === 'al cerrar') - (x.cuando === 'al cerrar'))[0], sig = M.estacion;
+    pagAbrir({ titulo: 'Fin ' + (est0 === 'primavera' ? 'de la ' : 'del ') + est0 + ', ' + Math.abs(anio0) + ' a.C.', frases: P.slice(0, 4), espera: am ? am.texto : '', botones: [{ id: 'seguir', txt: 'Seguir: ' + sig, fn: pagCerrar }] });
+  }
+
   /* ---------------- arranque ---------------- */
   let ult = performance.now(), cuadros = 0, tFps = ult;
   const gobernante = () => ({ x: solon.x, z: solon.z, anda: !!solon.anda });

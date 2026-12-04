@@ -130,6 +130,61 @@ try {
   await p.evaluate(() => { window.__pciudad.responder(-1); window.__o.aplicarMotor(window.__M); });
   await p.close(); }
 
+  // ---------- PN5·E3: guía de la primera estación, cambios en palabras, páginas de cierre y derrota (390x844) ----------
+  if (!SOLO.length) {
+    const g = await abrirPagina(390, 844), P = (f, ...a) => g.evaluate(f, ...a), CAP3 = (process.argv.find(a => a.startsWith('--e3=')) || '').slice(5);
+    const ult = () => P(() => { const b = [...document.querySelectorAll('#pc-bocadillo button[data-i]')].map(e => e.dataset.i); return b.length; });
+    ok(await P(() => window.__pciudad.guia()) === 'a', 'la guía arranca en el paso a');
+    const t0 = await P(() => document.querySelector('#pc-guia').innerText);
+    ok(/aro dorado/.test(t0) && t0.split(/\s+/).length <= 12 && await P(() => getComputedStyle(document.querySelector('#pc-guia')).display !== 'none'), 'paso a: línea corta con el aro («' + t0 + '»)');
+    ok(await P(() => window.__pciudad.esperan().length > 0 && getComputedStyle(document.querySelector('#pc-saltar')).display !== 'none'), 'hay aro dorado y el botón «Saltar guía»');
+    await esperar(g, 5000); if (CAP3) { fs.mkdirSync(CAP3, { recursive: true }); await g.screenshot({ path: path.join(CAP3, 'e3-guia.jpg'), type: 'jpeg', quality: 85 }); }
+    let llego = false; for (const id of Object.keys(await P(() => window.__pciudad.lugares))) { await P(id => window.__pciudad.irA(id), id); await esperar(g, 700); if (await P(() => window.__pciudad.guia()) === 'b') { llego = true; break; } }
+    console.log('      paso b alcanzado al llegar junto al aro: ' + llego);
+    await P(() => { window.__pciudad.reaccionMs = 60000; window.__pciudad.hablarCon('nobles'); });
+    ok(await P(() => window.__pciudad.guia()) === 'c', 'al hablar la guía pasa al paso c (mapa)');
+    await P(() => window.__pciudad.responder(-1)); await esperar(g, 600);
+    ok(await P(() => document.querySelector('#pc-mapa').classList.contains('pc-pulsa') && document.querySelector('#pc-guia').innerText.length > 0), 'paso c: el botón del mapa pulsa y la pista lo pide');
+    await P(() => window.__pciudad.mapa(true)); await esperar(g, 500);
+    ok(await P(() => window.__pciudad.guia()) === 'd' && await P(() => document.querySelector('.pc-rot[data-id="asamblea"]').classList.contains('pc-espera') && !document.querySelector('.pc-rot[data-id="agora"]').classList.contains('pc-espera')), 'al abrir el mapa: paso d, la Asamblea resaltada');
+    await P(() => window.__pciudad.irA('asamblea')); ok(await P(() => window.__pciudad.guia()) === 'e', 'al ir a la Asamblea: paso e');
+    await P(() => window.__pciudad.hablarCon('asamblea')); await esperar(g, 300);
+    const botones = await P(() => [...document.querySelectorAll('#pc-bocadillo button[data-i]')].map(e => e.innerText.replace(/\n/g, ' | ')));
+    console.log('      botones del heraldo: ' + botones.join(' // '));
+    const iLey = botones.findIndex(t => /cargas|clases|apelación/i.test(t)), iAcc = iLey >= 0 ? iLey : 0;
+    await P(i => window.__pciudad.responder(i), iAcc); await esperar(g, 300);
+    const cam1 = await P(() => document.querySelector('#pc-guia').innerText);
+    console.log('      línea de cambios: «' + cam1 + '»');
+    ok(cam1.length > 0 && !/\d/.test(cam1) && await P(() => window.__pciudad.guia()) === 'f', 'tras decidir: línea de cambios en palabras sin cifras y paso f');
+    await P(() => window.__pciudad.responder(-1)); await esperar(g, 5600);
+    ok(/esposa/.test(await P(() => document.querySelector('#pc-guia').innerText)), 'a los 5 s la pista pasa a «vuelve a casa y habla con tu esposa»');
+    await P(() => window.__pciudad.hablarCon('casa')); await esperar(g, 300);
+    const nb = await ult();
+    await P(i => window.__pciudad.responder(i), nb - 2);   // «Volver a casa y cerrar la estación» es la última acción (la de antes de «Ahora no»)
+    const pag = await P(() => window.__pciudad.pagina());
+    console.log('      página: ' + String(pag).replace(/\n+/g, ' / '));
+    ok(/Fin de la primavera, 594 a\.C\./.test(pag || '') && /Seguir: verano/.test(pag || ''), 'cerrar la estación abre la página «Fin de la primavera, 594 a.C.» con «Seguir: verano»');
+    ok(!/\d/.test((pag || '').replace('594', '')), 'la página no lleva cifras salvo el año');
+    ok(await P(() => window.__pciudad.guia()) === null && await P(() => !!localStorage.getItem('aqvila-politeia-guia-v1')), 'al cerrar la estación la guía se marca como vista');
+    const caja = await P(() => { const b = document.querySelector('#pc-pagina .pc-caja').getBoundingClientRect(); return b.left >= 0 && b.right <= innerWidth && b.bottom <= innerHeight; });
+    ok(caja, 'la página cabe en 390 px');
+    await esperar(g, 1200); if (CAP3) await g.screenshot({ path: path.join(CAP3, 'e3-pagina.jpg'), type: 'jpeg', quality: 85 });
+    await P(() => window.__pciudad.seguir()); await esperar(g, 300);
+    ok(await P(() => window.__pciudad.motor().estacion === 'verano' && window.__pciudad.pagina() === null), '«Seguir» pasa al verano y cierra la página');
+    // derrota: una crisis a nivel 3 sin atender hace caer al cerrar
+    await P(() => { const M2 = POLITEIA_MOTOR.nueva({ semilla: 3 }); M2.crisis = [{ tipo: 'hambre', nivel: 3, max: 3, aviso: true, desde: -1, atend: false }]; window.__o.aplicarMotor(M2); window.__pciudad.hablarCon('casa'); });
+    const nb2 = await ult(); await P(i => window.__pciudad.responder(i), nb2 - 2);
+    const pd = await P(() => window.__pciudad.pagina());
+    ok(/Te han derrocado/.test(pd || '') && /Repetir la estación/.test(pd || '') && await P(() => window.__pciudad.motor().fin.clase) === 'derrota', 'una derrota abre «Te han derrocado» con «Repetir la estación»');
+    await P(() => window.__pciudad.repetir()); await esperar(g, 300);
+    ok(await P(() => { const M = window.__pciudad.motor(); return !M.fin && M.paso === 0 && M.estacion === 'primavera' && window.__pciudad.pagina() === null; }), '«Repetir la estación» vuelve a la primavera sin final y cierra la página');
+    ok(await P(() => { window.__pciudad.responder(-1); const el = document.querySelector('#pc-avisos'); return !!el; }), 'la ciudad sigue viva tras repetir');
+    const frases = await P(() => { const M = JSON.parse(JSON.stringify(window.__pciudad.motor())); M.crisis = [{ tipo: 'hambre', nivel: 2, max: 2, aviso: false, desde: M.paso, atend: false }]; window.__o.aplicarMotor(M); const P = window.__pciudad; const out = []; P.mapa(false); for (let i = 0; i < P.avisos().length; i++) { P.tocarAviso(i); out.push(P.frase()); } return out; });
+    console.log('      frases de avisos: ' + frases.join(' | '));
+    ok(frases.length > 0 && frases.every(f => !/con [A-ZÁÉÍÓÚ][a-z]+ (de|del) /.test(f)) && frases.some(f => /Habla con (el|tu|[A-Z])/.test(f)), 'los avisos nombran con artículo («con el campesino endeudado»)');
+    await g.close();
+  }
+
   // ---------- horizontal 844x390 ----------
   const q = await abrirPagina(844, 390);
   await q.evaluate(() => window.__pciudad.ponEn('santuario')); await esperar(q, 3000); await foto(q, '4-santuario-tumbado');
@@ -139,6 +194,10 @@ try {
   await q.evaluate(() => window.__pciudad.irA('asamblea')); await esperar(q, 500);
   const gq = await gob(q); ok(dist(gq, await q.evaluate(() => window.__pciudad.lugares.asamblea)) < 11, 'en horizontal también se llega a la asamblea');
   const h = await q.evaluate(() => document.documentElement.scrollWidth <= innerWidth); ok(h, 'horizontal: sin desplazamiento');
+  await q.evaluate(() => { const M = POLITEIA_MOTOR.nueva({ semilla: 5 }); window.__o.aplicarMotor(M); window.__pciudad.hablarCon('casa'); }); await esperar(q, 300);
+  { const n = await q.evaluate(() => document.querySelectorAll('#pc-bocadillo button[data-i]').length); await q.evaluate(i => window.__pciudad.responder(i), n - 2); await esperar(q, 900);
+    const c = await q.evaluate(() => { const b = document.querySelector('#pc-pagina .pc-caja').getBoundingClientRect(); return { ok: b.top >= 0 && b.bottom <= innerHeight && b.right <= innerWidth, pag: !!window.__pciudad.pagina() }; });
+    ok(c.pag && c.ok, 'horizontal: la página de fin de estación cabe en 844×390'); await q.evaluate(() => window.__pciudad.seguir()); }
   if (SOLO.length) { await br.close(); srv.close(); console.log(fallos.length ? 'MAL' : 'solo=' + SOLO + ': capturas hechas'); process.exit(fallos.length ? 1 : 0); }
   await q.evaluate(() => window.__pciudad.mapa(true)); await q.waitForFunction(() => [...document.querySelectorAll('.pc-rot.pc-btn')].every(e => e.style.display === 'block' && e.style.visibility === 'visible'), null, { timeout: 30000 }).catch(() => {});
   const fuera = await q.evaluate(() => [...document.querySelectorAll('.pc-rot.pc-btn')].filter(e => { const b = e.getBoundingClientRect(); return !(b.left >= 0 && b.right <= innerWidth && b.top >= 0 && b.bottom <= innerHeight); }).map(e => e.textContent + ' ' + Math.round(e.getBoundingClientRect().top) + '..' + Math.round(e.getBoundingClientRect().bottom)).join(' | '));
