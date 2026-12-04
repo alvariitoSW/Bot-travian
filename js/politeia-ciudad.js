@@ -811,7 +811,7 @@ function irALugar(id) {
   }
 
   /* ---------------- PN5·E3: guía de la primera estación, qué cambió y páginas de cierre ---------------- */
-  let guiaPunto = null, guiaCands = [], guiaOk = false, guiaPaso = null, guiaAro = null, guiaObj = null, guiaRot = null, ini = null, tCambio = 0, cambioTxt = '', pagAbierta = false, guiaPuesto = null, pagFns = {};
+  let guiaCam0 = null, guiaPunto = null, guiaOk = false, guiaPaso = null, guiaAro = null, guiaObj = null, guiaRot = null, ini = null, tCambio = 0, cambioTxt = '', pagAbierta = false, guiaPuesto = null, pagFns = {};
   const MARCA = 'aqvila-politeia-guia-v1';
   const marcaVista = () => { try { return !!localStorage.getItem(MARCA); } catch (e) { return false; } };
   const marcarVista = () => { try { localStorage.setItem(MARCA, '1'); } catch (e) { /* sin almacenamiento */ } };
@@ -824,29 +824,36 @@ function irALugar(id) {
   }
   function rotEspera() { for (const [id, b] of Object.entries(rots)) b.classList.toggle('pc-espera', guiaPaso ? id === guiaRot : id === 'agora'); }
   function guiaVa(n) {
+    if (n !== 'a' && guiaCam0) { cam.el = guiaCam0.el; cam.d = guiaCam0.d; guiaCam0 = null; }
     guiaPaso = n; guiaAro = n === 'b' ? guiaObj : n === 'e' ? guiaDe('asamblea') : n === 'f' ? guiaDe('casa') : null;
     guiaRot = n === 'd' ? 'asamblea' : n === 'f' ? 'casa' : null; rotEspera(); $('mapa').classList.toggle('pc-pulsa', n === 'c');
   }
-  /* puntos libres a 5-6 m de Solón, ordenados por cercanía a la dirección del interlocutor que espera */
-  function guiaCandidatos(obj) {
-    const a0 = Math.atan2(obj.x - solon.x, obj.z - solon.z), L = [];
-    for (const r of [5.5, 5, 6]) for (let k = 0; k < 24; k++) { const da = Math.abs(((k * 15 + 180) % 360) - 180) * Math.PI / 180, sg = k % 2 ? 1 : -1, a = a0 + sg * Math.ceil(k / 2) * 0.26, x = solon.x + Math.sin(a) * r, z = solon.z + Math.cos(a) * r;
-      if (H(x, z) < 1.2 || pend(x, z) > 0.45 || !libre(x, z, 0.6, 1.4)) continue; L.push({ x, z, k: Math.ceil(k / 2) * 10 + (r === 5.5 ? 0 : 1), da }); }
-    return L.sort((p, q) => p.k - q.k);
+  /* punto libre para el aro del paso a: entre 2,5 y 6 m de Solón, que proyecte entre el 27 % y el 68 % de la altura y 20-80 % del ancho; gusta lejos y hacia el interlocutor que espera */
+  const guiaPuntua = (x, z) => { const q = aPantalla(x, z); return Math.abs(q[1] / innerHeight - 0.47) + Math.abs(q[0] / innerWidth - 0.5) * 0.5; };
+  function guiaElegir(obj) {
+    camera.updateMatrixWorld(); const a0 = Math.atan2(obj.x - solon.x, obj.z - solon.z); let mejor = null, mp = Infinity, rescate = null, rp = Infinity;
+    for (const r of [6, 5.5, 5, 4.5, 4, 3.5, 3, 2.5]) for (let k = 0; k < 36; k++) {
+      const a = a0 + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 0.17, x = solon.x + Math.sin(a) * r, z = solon.z + Math.cos(a) * r;
+      if (H(x, z) < 1.2 || pend(x, z) > 0.45 || !libre(x, z, 0.6, 1.4)) continue;
+      const q = aPantalla(x, z), f = q[1] / innerHeight, w = q[0] / innerWidth, sc = Math.ceil(k / 2) * 0.17 * 2 + (6 - r) * 0.3;
+      if (f >= 0.27 && f <= 0.68 && w >= 0.2 && w <= 0.8 && sc < mp) { mp = sc; mejor = { x, z }; }
+      const pu = guiaPuntua(x, z); if (pu < rp) { rp = pu; rescate = { x, z }; }
+    }
+    return mejor || rescate || { x: solon.x, z: solon.z + 3 };
   }
-  const fracAlto = (x, z) => aPantalla(x, z)[1] / innerHeight;
   function guiaIniciar() {
     if (!ultM || ultM.paso !== 0 || ultM.fin || marcaVista() || !solon) return;
     let mejor = megacles, md = Infinity; for (const p of gente) if (p.voz && esperanIds.includes(p.voz)) { const d = Math.hypot(p.x - solon.x, p.z - solon.z); if (d < md) { md = d; mejor = p; } }
     guiaObj = mejor; $('saltar').hidden = false; pista.textContent = ''; pista.style.display = 'none'; guiaVa('a');
-    guiaCands = guiaCandidatos(mejor); guiaPunto = guiaCands[0] || { x: solon.x, z: solon.z + 5.5 }; guiaOk = false;   /* el aro del paso a va en el suelo, a unos 5-6 m de Solón, hacia el interlocutor; la cámara no se mueve */
+    guiaPunto = { x: solon.x, z: solon.z + 3 }; guiaOk = false; guiaCam0 = { el: cam.el, d: cam.d }; cam.el = 0.95; cam.d = 21;   /* cámara más alta y lejana mientras dura el paso a: así el suelo a 5-6 m entra en cuadro y las casas no la tapan */
+      /* el punto del aro se elige en el primer cuadro, con la cámara ya puesta; el aro del paso a va en el suelo, a unos 5-6 m de Solón, hacia el interlocutor; la cámara no se mueve */
   }
-  function guiaFin() { if (guiaPaso) marcarVista(); guiaPunto = null; guiaPaso = null; guiaAro = guiaRot = null; $('saltar').hidden = true; $('mapa').classList.remove('pc-pulsa'); rotEspera(); }
+  function guiaFin() { if (guiaCam0) { cam.el = guiaCam0.el; cam.d = guiaCam0.d; guiaCam0 = null; } if (guiaPaso) marcarVista(); guiaPunto = null; guiaPaso = null; guiaAro = guiaRot = null; $('saltar').hidden = true; $('mapa').classList.remove('pc-pulsa'); rotEspera(); }
   $('saltar').addEventListener('click', () => guiaFin());
   function guiaTick() {
     const g = $('guia'); if (!g || !solon) return;
     if (guiaPaso === 'a' && guiaPunto) {
-      if (!guiaOk) { camera.updateMatrixWorld(); const buenos = guiaCands.filter((c) => { const f = fracAlto(c.x, c.z); return f >= 0.3 && f <= 0.68; }); if (buenos.length) guiaPunto = buenos[0]; guiaOk = true; }   /* el aro tiene que caer entre el 25 % y el 70 % de la altura de pantalla */
+      if (!guiaOk) { guiaPunto = guiaElegir(guiaObj); guiaOk = true; }
       if (Math.hypot(guiaPunto.x - solon.x, guiaPunto.z - solon.z) < 2.2) guiaVa('b');
     }
     const alto = bocadillo.classList.contains('pc-abierto'); let txt = cambioTxt || guiaTexto(); if (!cambioTxt && alto) txt = '';
