@@ -258,8 +258,8 @@ Empezó el 04/12 (usuario «2A»). Estudios congelados hasta PN6 (usuario «1A»
 - [x] PN2 · Reglas II: 11 derrotas, 10 finales, crónica; arreglos de PL8d. Recibe de PN1 las derrotas 1, 8 y 10, los finales y la crónica. Hecha 04/12 (`pl10-motor` 39c74cd5, 3,40 M con el «A» del usuario para pasar de 3; juez polis APTO; derrota 11 → PN7; `cronica(M)` lista para PN19).
 - [x] PN3 · Ciudad: la colina de Atenas, tocar para andar, cámara, mapa para saltar. Hecha 04/12 (`pl10-motor` 40da089e, ≈2,7 M; página https://claude.ai/artifact/GT2roAX1Q1LiLH68bUEtvb). Pases a la subida: `test/politeia-ciudad.test.mjs` y `politeia-motor` en areas.json; sw.js con sus 2 archivos.
 - [x] PN4 · Ciudad: mantener para hablar, frases, decidir en su sitio (asamblea, casas, santuario, puerto). Hecha 04/12 (`pl10-motor`, ≈3,9 M: se pasó del tope 3; página https://claude.ai/artifact/F8aKyUbLBvVgGSdgiooNDi). Pases: sw.js (voces, ciudad, css), areas.json (politeia-ciudad), PN20 (heraldo y armador comparten modelo; cara de Megacles con picos).
-- [ ] PN5 · Ciudad: la información en el mundo; primera estación que enseña. **En marcha 04/12** (presupuesto 3 M, tope 4; usuario «1A»).
-- [ ] PN6 · Examen de jugabilidad (estaciones 1–3, en móvil, otra sesión). Enseñar al usuario.
+- [x] PN5 · Ciudad: la información en el mundo; primera estación que enseña. Hecha 04/12 (`pl10-motor`, ≈3,7 M de tope 4; página https://claude.ai/artifact/5FJWj7j1KdqETE37QGYtHt): estado en la ciudad, avisos en palabras, guía de 6 pasos, fin de estación, repetir estación; Megacles con cara limpia.
+- [ ] PN6 · Examen de jugabilidad (estaciones 1–3, en móvil, otra sesión). Enseñar al usuario. **En marcha 04/12.**
 - [ ] PN7 · Stasis: tres bandos (Heródoto 1.59), política y dinero.
 - [ ] PN8 · Stasis con tropas: batalla corta con el motor de batallas.
 - [ ] PN9 · Examen tras la guerra civil (añadido por el vigía, «5A»).
