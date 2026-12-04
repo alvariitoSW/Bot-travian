@@ -610,16 +610,29 @@
     return el;
   }
   // Elección al abrir sin partida a medias: dos tarjetas pintadas
+  /* Pasear por Atenas: carga el motor y las voces si faltan y abre la ciudad en 3D; la partida del motor se guarda aparte */
+  function pasearAtenas(op) {
+    const CL = 'aqvila-politeia-pn-v1', d = root.document, cargaJs = src => new Promise((ok, ko) => { if (d.querySelector('script[data-pn="' + src + '"]')) return ok(); const s = d.createElement('script'); s.src = src; s.setAttribute('data-pn', src); s.onload = ok; s.onerror = ko; d.head.appendChild(s); });
+    cerrar(true);
+    const lista = [['POLITEIA_MOTOR_DATOS', 'js/politeia-motor-datos.js'], ['POLITEIA_MOTOR', 'js/politeia-motor.js'], ['POLITEIA_VOCES', 'js/politeia-voces.js']];
+    return lista.reduce((p, [g, f]) => p.then(() => root[g] ? null : cargaJs(f)), Promise.resolve()).then(() => import('./politeia-ciudad.js')).then(mod => {
+      let M = null; try { const t = root.localStorage.getItem(CL); if (t) M = JSON.parse(t); } catch (e) { M = null; }
+      if (!M || !M.ciudad) M = root.POLITEIA_MOTOR.nueva({ semilla: Math.floor(Math.random() * 1e9) });
+      const guarda = m => { try { root.localStorage.setItem(CL, JSON.stringify(m)); } catch (e) {} };
+      return mod.abrir({ motor: M, alCambiar: guarda, alSalir: () => { if (op && op.alSalir) op.alSalir(); else abrirEleccion(op || {}); } });
+    }).catch(e => { console.error('No se pudo abrir Atenas en 3D', e); abrirEleccion(op || {}); });
+  }
   function abrirEleccion(op) {
     cerrar(true); const d = root.document, el = d.createElement('div'); el.id = 'pt-raiz'; el.className = 'pt-ep pt-ep-elige'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Politeia: elige modo');
     const A = ARTE();
     el.innerHTML = A.DEFS + '<div class="pt-ep-elige-cab"><b>Politeia</b><button type="button" id="pt-salir">Salir</button></div><div class="pt-ep-tarjetas">'
       + '<button type="button" class="pt-ep-tarj grande" data-ep="modo-epoca" style="--img:url(../' + RUTA + 'escena-ciudad.webp)"><span class="pt-ep-tarj-ico">' + A.epIcono('deudas', 46) + A.epIcono('ley', 46) + A.epIcono('paz', 46) + '</span><b>Una época</b><small>Atenas de Solón, 594–589 a.C.</small></button>'
-      + '<button type="button" class="pt-ep-tarj" data-ep="modo-anio" style="--img:url(../' + RUTA + 'escena-agora.webp)"><span class="pt-ep-tarj-ico">' + A.epIcono('vasija', 40) + '</span><b>Un año suelto</b><small>Un año de intrigas en la ciudad</small></button></div>';
+      + '<button type="button" class="pt-ep-tarj" data-ep="modo-anio" style="--img:url(../' + RUTA + 'escena-agora.webp)"><span class="pt-ep-tarj-ico">' + A.epIcono('vasija', 40) + '</span><b>Un año suelto</b><small>Un año de intrigas en la ciudad</small></button>'
+      + '<button type="button" class="pt-ep-tarj" data-ep="modo-pasear" style="--img:url(../' + RUTA + 'escena-agora.webp)"><b>Pasear por Atenas</b><small>Nuevo · 594 a.C., en 3D</small></button></div>';
     root.document.body.appendChild(el);
     UI = { el, ep: true, eleccion: true, alSalir: op.alSalir, q: s => el.querySelector(s) };
     el.addEventListener('click', e => { const t = e.target.closest('button'); if (!t) return; if (t.id === 'pt-salir') return cerrar();
-      const x = t.getAttribute('data-ep'); if (x === 'modo-epoca') return abrirEpoca({ nueva: true, alSalir: op.alSalir }); if (x === 'modo-anio') return abrirAnio(Object.assign({}, op, { anio: true })); });
+      const x = t.getAttribute('data-ep'); if (x === 'modo-epoca') return abrirEpoca({ nueva: true, alSalir: op.alSalir }); if (x === 'modo-anio') return abrirAnio(Object.assign({}, op, { anio: true })); if (x === 'modo-pasear') return pasearAtenas(op); });
     return el;
   }
   // ---------- API pública ----------

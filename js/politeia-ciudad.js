@@ -522,7 +522,7 @@ function crearCiudad(opciones, R) {
     for (const [x, z, c, col, est] of [[-3.2, 35, 'ciudadana', '#c9a24a', 1], [-2.6, 43, 'ciudadana', '#4a6aa0', 0], [6, 24, 'ciudadana', '#a4442a', 1], [12, 23.6, 'ciudadana', '#ece2c6', 1], [-10.5, 24, 'ciudadana', '#7d8a45', 1], [-26, 20, 'ciudadana', '#b9824a', 1], [2, 28, 'ciudadana', '#e8d9b0', 0]]) {
       const p = persona(c, col, x, z, 0.45, 'Vecina'); if (!p) continue; if (est) { p.estatico = true; p.yaw = azar() * 6; } }
     for (const [id, x, z, yaw] of [['esclavo', -2.2, 31.5, 2.2], ['liberto', -3.9, 41, 0.6], ['esclavo', -24.5, 23, 1.2], ['artesana', 4.6, 23, 2.8]]) { const p = persona('glb:' + id, '', x, z, 0.98, 'Vecino'); p.estatico = true; p.yaw = yaw; }
-    capitan = persona('glb:liberto', '', -1.6, 40.5, 1.0, 'Capitán'); capitan.estatico = true; capitan.yaw = -1.6; capitan.voz = 'puerto';
+    capitan = persona('glb:liberto', '', -2.5, 40.5, 1.0, 'Capitán'); capitan.estatico = true; capitan.yaw = -1.6; capitan.voz = 'puerto';
     /* asamblea: la tribuna con su orador y el pueblo de pie delante, mirando hacia ella */
     const As = LUG.asamblea, colsA = ['#e8d9b0', '#a4442a', '#f0ead8', '#4a6aa0', '#c9a24a', '#7d8a45', '#b9824a', '#ece2c6', '#e8d9b0', '#a4442a'];
     for (let i = 0; i < 10; i++) { const th = (i / 9 - 0.5) * 2.5 + (azar() - 0.5) * 0.35, r = 5 + azar() * 4.2, x = As.x + Math.sin(th) * r, z = As.z - 3.5 + Math.cos(th) * r;   // semicírculo irregular ante la tribuna
@@ -571,7 +571,7 @@ function crearCiudad(opciones, R) {
     } else decir(`<p class="pc-quien"><b>Vecina de la ciudad</b><span class="pc-etq">inventado</span></p><p class="pc-frase">«Buen día, Solón. Dicen que el pueblo espera tus leyes.»</p><div class="pc-frases"><button type="button" data-i="-1" class="pc-no"><b>Ahora no</b></button></div>`);
     /* cámara: desde el hombro de Solón, de tres cuartos, para ver la cara del otro */
     cam.hx = p.x; cam.hz = p.z; cam.hd = 2.7;   // plano de conversación: a ~2,5 m, a la altura de los ojos, apuntando a su cabeza
-    const base = Math.atan2(-dx, -dz), libre = (az) => { for (let i = 1; i <= 10; i++) { const x = cam.hx + Math.sin(az) * cam.hd * i / 10, z = cam.hz + Math.cos(az) * cam.hd * i / 10; for (const o of obst) if (o.r > 1.6 && Math.hypot(x - o.x, z - o.z) < o.r + 0.5) return false; } return true; };
+    const base = Math.atan2(-dx, -dz), libre = (az) => { for (let i = 1; i <= 10; i++) { const x = cam.hx + Math.sin(az) * cam.hd * i / 10, z = cam.hz + Math.cos(az) * cam.hd * i / 10; if (Hp(x, z) < Hp(cam.hx, cam.hz) - 0.5) return false; for (const o of obst) if (o.r > 1.6 && Math.hypot(x - o.x, z - o.z) < o.r + 0.5) return false; } return true; };   // y nunca sobre el agua si el otro está en el muelle
     cam.hAz = [0.45, -0.45, 0.9, -0.9, 1.4, -1.4, 2.2, -2.2, 3.1].map((k) => base + k).find(libre) ?? base + 0.45;
     cam.hdy = (p.dy || 0) + 0.38; cam.voy = 1;                              // el ángulo elegido es el primero sin casa ni mesa por medio
   }
@@ -586,7 +586,7 @@ function crearCiudad(opciones, R) {
     if (d.id === 'nobles' && fria(M) && clave !== 'rechazado') clave = 'frio';
     const frase = M.fin ? elegir(d.v.saludo.fin) : elegir(r[clave] || r.gracias);
     d.p.gest = { tipo: gst, t0: estado.t, dur: 1.4 }; d.acts = [];
-    decir(cabecera(d.v) + `<p class="pc-frase">«${html(frase)}»</p>`); clearTimeout(tCierre); tCierre = setTimeout(cerrarDialogo, 3000);
+    decir(cabecera(d.v) + `<p class="pc-frase">«${html(frase)}»</p>`); clearTimeout(tCierre); tCierre = setTimeout(cerrarDialogo, API.reaccionMs);
     return true;
   }
   bocadillo.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('button[data-i]'); if (b) responder(parseInt(b.dataset.i, 10)); });
@@ -756,7 +756,7 @@ function irALugar(id) {
   let ult = performance.now(), cuadros = 0, tFps = ult;
   const gobernante = () => ({ x: solon.x, z: solon.z, anda: !!solon.anda });
   const aPantalla = (x, z) => { const q = new THREE.Vector3(x, Hp(x, z) + 0.2, z).project(camera); return [(q.x + 1) / 2 * innerWidth, (1 - q.y) / 2 * innerHeight]; };
-  const API = window.__pciudad = { listo: false, fps: 0, dtMax: 0.1, estado, irA: (id) => irALugar(id), ponEn, mapa: (on) => ponerMapa(!!on), gobernante, aPantalla, lugares: LUG, hablarCon, responder, interlocutores: {}, obst, cam, genero: () => generoGrupos.map((g) => g.visible) };
+  const API = window.__pciudad = { reaccionMs: 5000, listo: false, fps: 0, dtMax: 0.1, estado, irA: (id) => irALugar(id), ponEn, mapa: (on) => ponerMapa(!!on), gobernante, aPantalla, lugares: LUG, hablarCon, responder, interlocutores: {}, obst, cam, genero: () => generoGrupos.map((g) => g.visible) };
   function bucle(ahora) {
     if (muerto) return;
     const dt = Math.min(API.dtMax, (ahora - ult) / 1000); ult = ahora; paso(dt, ahora / 1000);

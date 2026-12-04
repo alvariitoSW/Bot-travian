@@ -342,6 +342,7 @@ try {
     await jpg(pg, '01-barra-politeia');
     await bt.click(); await pg.waitForTimeout(500);
     ok(await visible(pg, '.pt-ep-tarj[data-ep="modo-anio"]') && await visible(pg, '.pt-ep-tarj[data-ep="modo-epoca"]'), 'PL7b sin partida a medias, el botón de la barra enseña la elección (Una época / Un año suelto)');
+    ok(await visible(pg, '.pt-ep-tarj[data-ep="modo-pasear"]'), 'PN4 la elección enseña la tarjeta «Pasear por Atenas»');
     await pg.click('.pt-ep-tarj[data-ep="modo-anio"]'); await pg.waitForTimeout(500);
     ok(await visible(pg, '#pt-raiz') && await visible(pg, '#pt-pasar'), 'PL3b el botón de la barra abre Politeia');
     await pg.click('#pt-salir'); await pg.waitForTimeout(200);

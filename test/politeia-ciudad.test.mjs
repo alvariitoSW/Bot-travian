@@ -94,11 +94,14 @@ try {
   }
   ok(Object.keys(await p.evaluate(() => window.__pciudad.interlocutores)).length === 8, 'hay 8 interlocutores');
   const antes = await p.evaluate(() => { window.__pciudad.hablarCon('asamblea'); return JSON.stringify({ c: window.__M.cronica.length, l: window.__M.libro.length, r: window.__M.ratos }); });
+  await p.evaluate(() => { window.__pciudad.reaccionMs = 60000; });   // por software las capturas tardan: el diálogo no se cierra solo
+  await asentada(p);   // la cámara ya está en primer plano del que habla cuando él reacciona
   await p.evaluate(() => window.__pciudad.responder(0)); await esperar(p, 400);
   const desp = await p.evaluate(() => JSON.stringify({ c: window.__M.cronica.length, l: window.__M.libro.length, r: window.__M.ratos }));
   ok(antes !== desp, 'responder(0) en la asamblea cambia el motor (' + antes + ' → ' + desp + ')');
   ok(await p.evaluate(() => document.querySelector('#pc-bocadillo').classList.contains('pc-abierto') && !document.querySelector('#pc-bocadillo button')), 'tras decidir el personaje reacciona (sin botones)');
-  await foto4(p, '5-reaccion'); await esperar(p, 3500);
+  ok(await p.evaluate(() => window.__pciudad.cam.voy === 1 && window.__pciudad.cam.hablaT > 0.9), 'la cámara sigue en primer plano mientras reacciona');
+  await foto4(p, '5-reaccion'); await p.evaluate(() => { window.__pciudad.reaccionMs = 5000; window.__pciudad.responder(-1); }); await esperar(p, 500);
   ok(await p.evaluate(() => !document.querySelector('#pc-bocadillo').classList.contains('pc-abierto')), 'el bocadillo se cierra solo');
   // hambre: los puestos del ágora pierden la mercancía
   const h0 = await p.evaluate(() => window.__pciudad.genero().every(v => v));
