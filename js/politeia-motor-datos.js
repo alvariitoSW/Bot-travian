@@ -146,6 +146,65 @@
   const DERIVA = { apoyo: 36, piedad: 3, concordiaMal: -8, concordiaBien: 2 };
   // Segunda crisis al azar al llegar a una estación (licencia de juego): probabilidad, tipos y probabilidad de nivel 2.
   const EXTRA = { n: 3, prob: 0.6, alto: 0.5, tipos: ['hambre', 'deudas', 'guerra', 'revuelta', 'peste'] };
-  const DATOS = { EXTRA, DERIVA, CALENDARIO, CIERRE, ESTACION, PERSONAS, NOMBRES, CASAS_INV, CRISIS, ACCIONES, CERRAR, HILOS, TEXTOS };
+  // ---- PN2 (gobierno/specs/PL10-PN2.md). Todos los números son provisionales. ----
+  // Acciones nuevas sueltas; `req` lo comprueba el motor (naves, expedicion, devolver, juicio_amigos, juicio_pagar).
+  ACCIONES.push(
+    { id: 'naves', lugar: 'puerto', texto: 'Encargar veinte naves al astillero', coste: { plata: 15 }, etiqueta: LJ, fuente: 'Heródoto 7.144 (la flota de Temístocles); la cuenta de naves es licencia de juego', ef: { ciudad: { naves: 20 } } },
+    { id: 'expedicion', lugar: 'puerto', texto: 'Mandar una expedición de saqueo por mar', coste: { plata: 5 }, req: 'expedicion', etiqueta: 'histórico', fuente: 'Heródoto 6.132–136 (la expedición de Milcíades a Paros, que acabó en juicio)', ef: {} },
+    { id: 'devolver', lugar: 'casas', texto: 'Devolver un préstamo a las casas nobles', coste: { plata: 18 }, req: 'devolver', ef: {} },
+    { id: 'juicio_amigos', lugar: 'ágora', texto: 'Pedir a tus amigos que hablen en tu juicio', coste: {}, req: 'juicio_amigos', etiqueta: 'histórico', fuente: 'Heródoto 6.136 (Milcíades, juzgado tras Paros)', ef: {} },
+    { id: 'juicio_pagar', lugar: 'ágora', texto: 'Pagar la multa y cerrar el juicio', coste: { plata: 20 }, req: 'juicio_pagar', etiqueta: 'histórico', fuente: 'Heródoto 6.136 (la multa de cincuenta talentos)', ef: {} }
+  );
+  // Leyes: se votan en la asamblea (pasa si 2 de 3 bandos tienen apoyo ≥ 45). `contra`: el bando que la odia.
+  const LEYES = [
+    { id: 'seisactia', nombre: 'Quitar las cargas', accion: 'Proponer quitar las cargas (las deudas por la persona)', pasos: [0, 1], coste: { plata: 5 }, ef: { bandos: { montana: 8, llanura: -8 } }, bajaDeudas: true, contra: 'llanura', etiqueta: 'histórico', fuente: 'Aristóteles, Const. Aten. 6; Plutarco, Solón 15' },
+    { id: 'clases', nombre: 'Las cuatro clases por renta', accion: 'Proponer las cuatro clases por renta', pasos: [0, 2], coste: {}, ef: { bandos: { llanura: 4, montana: -2 } }, contra: 'montana', etiqueta: 'histórico', fuente: 'Aristóteles, Const. Aten. 7' },
+    { id: 'heliea', nombre: 'Apelar al tribunal del pueblo', accion: 'Proponer la apelación al tribunal del pueblo', pasos: [0, 4], coste: {}, ef: { bandos: { montana: 5 } }, contra: 'llanura', etiqueta: 'histórico', fuente: 'Aristóteles, Const. Aten. 9' },
+    { id: 'tribus', nombre: 'Las diez tribus', accion: 'Proponer las diez tribus', pasos: [6, 8], coste: {}, ef: { ciudad: { concordia: 5 }, bandos: { costa: 6, llanura: -6 } }, contra: 'llanura', etiqueta: 'histórico', fuente: 'Heródoto 5.66–69; Aristóteles, Const. Aten. 21' },
+    { id: 'naval', nombre: 'La plata del Laurión, a las naves', accion: 'Proponer gastar la plata del Laurión en naves', pasos: [9, 10], coste: {}, ef: { ciudad: { naves: 100 }, bandos: { costa: 8, montana: 4, llanura: -6 } }, contra: 'llanura', etiqueta: 'histórico', fuente: 'Heródoto 7.144; Aristóteles, Const. Aten. 22.7' }
+  ];
+  // Obras públicas (para «edad de oro»): plata 15, piedad +5, concordia +3.
+  const OBRA_EF = { coste: { plata: 15 }, ef: { ciudad: { piedad: 5, concordia: 3 } } };
+  const OBRAS = [
+    { id: 'panateneas', nombre: 'La fiesta de las Panateneas', accion: 'Instituir la fiesta mayor de las Panateneas', lugar: 'santuario', desde: 3, etiqueta: 'probable', fuente: 'Eusebio, Crónica; escolio a Elio Arístides (tradición tardía, h. 566)' },
+    { id: 'olimpieo', nombre: 'Templo de Zeus Olímpico', accion: 'Levantar el templo de Zeus Olímpico', lugar: 'ágora', desde: 4, etiqueta: 'histórico', fuente: 'Aristóteles, Política 1313b' },
+    { id: 'tragedia', nombre: 'El concurso de tragedia', accion: 'Abrir el concurso de tragedia de Tespis', lugar: 'ágora', desde: 4, etiqueta: 'probable', fuente: 'Marmor Parium A43' },
+    { id: 'eneacruno', nombre: 'La fuente de nueve caños', accion: 'Construir la fuente de nueve caños', lugar: 'santuario', desde: 4, etiqueta: 'probable', fuente: 'Tucídides 2.15' }
+  ].map(o => Object.assign({}, OBRA_EF, o));
+  const RUTAS = [
+    { id: 'ponto', nombre: 'La ruta del mar Negro', accion: 'Abrir la ruta del grano del mar Negro', coste: { plata: 10 }, renta: 2, etiqueta: 'probable', fuente: 'Heródoto 7.147 (el grano del Ponto llegaba a Atenas); la renta es licencia de juego' },
+    { id: 'egipto', nombre: 'La ruta de Náucratis', accion: 'Abrir la ruta a Náucratis, en Egipto', coste: { plata: 10 }, renta: 2, etiqueta: 'probable', fuente: 'Heródoto 2.178 (Náucratis, puerto de los griegos); la renta es licencia de juego' },
+    { id: 'occidente', nombre: 'La ruta de Sicilia e Italia', accion: 'Abrir la ruta de Sicilia e Italia', coste: { plata: 10 }, renta: 2, etiqueta: LJ, fuente: 'Comercio con Occidente: licencia de juego' }
+  ];
+  const COLONIAS = [
+    { id: 'sigeo', nombre: 'Sigeo', accion: 'Enviar colonos a Sigeo', coste: { plata: 12, grano: 10 }, desde: 2, ef: { ciudad: { concordia: 2 } }, etiqueta: 'histórico', fuente: 'Heródoto 5.94–95' },
+    { id: 'quersoneso', nombre: 'El Quersoneso', accion: 'Enviar colonos al Quersoneso', coste: { plata: 12, grano: 10 }, desde: 2, ef: { ciudad: { concordia: 2 } }, etiqueta: 'histórico', fuente: 'Heródoto 6.34–36 (Milcíades el Viejo)' },
+    { id: 'lemnos', nombre: 'Lemnos', accion: 'Enviar colonos a Lemnos', coste: { plata: 12, grano: 10 }, desde: 2, ef: { ciudad: { concordia: 2 } }, etiqueta: 'histórico', fuente: 'Heródoto 6.137–140' }
+  ];
+  const ISLAS = ['ceos:Ceos', 'naxos:Naxos', 'citnos:Citnos', 'serifos:Serifos', 'sifnos:Sifnos', 'melos:Melos'].map(x => { const [id, nombre] = x.split(':'); return { id, nombre, accion: 'Ganar la alianza de ' + nombre, coste: { plata: 10 }, desde: 8, naves: 50, etiqueta: 'histórico', fuente: 'Heródoto 8.46 (islas con naves en Salamina); que se alíe contigo es licencia de juego' }; });
+  // «Lo que pasó de verdad» en cada paso (una línea corta y su fuente).
+  const DEVERDAD = [
+    ['Solón cancela las deudas y reparte a los ciudadanos en cuatro clases.', 'Aristóteles, Const. Aten. 6–7'],
+    ['Atenas gana Salamina a Megara.', 'Plutarco, Solón 8–10 (probable)'],
+    ['Solón se va diez años de viaje y vuelven las peleas, con años sin arconte.', 'Heródoto 1.29; Aristóteles, Const. Aten. 11, 13'],
+    ['Pisístrato pide guardia y toma la acrópolis.', 'Heródoto 1.59'],
+    ['Pisístrato vence en Palene y gobierna hasta su muerte, en 527.', 'Heródoto 1.62–64'],
+    ['Harmodio y Aristogitón matan a Hiparco.', 'Tucídides 6.54–59'],
+    ['Clístenes crea las diez tribus y Cleómenes es expulsado.', 'Heródoto 5.66–72'],
+    ['Atenas vence a beocios y calcidios el mismo día.', 'Heródoto 5.77'],
+    ['Maratón: los atenienses vencen a los persas con Milcíades.', 'Heródoto 6.102–117'],
+    ['La plata del Laurión se gasta en naves.', 'Heródoto 7.144'],
+    ['Atenas se evacúa a Trecén, Egina y Salamina.', 'Heródoto 8.40–41'],
+    ['Victoria griega en Salamina.', 'Heródoto 8.83–96']
+  ];
+  CALENDARIO.forEach((c, i) => { c.deVerdad = { texto: DEVERDAD[i][0], fuente: DEVERDAD[i][1] }; });
+  CIERRE.deVerdad = { texto: 'Los griegos vencen en Platea y en Mícale.', fuente: 'Heródoto 9' };
+  Object.assign(TEXTOS, {
+    guia: 'La época dura 12 estaciones, de 594 a 479 a.C. Pierdes si una crisis llega a lo más alto sin atender, si te destierran, te condenan, te matan o tu casa se queda sin sucesor. Morir de viejo no es perder.',
+    juicioExpedicion: 'La expedición fracasa y los rivales te citan en el tribunal. Hay testigos en contra.',
+    botin: 'La expedición vuelve con botín.',
+    deroga: 'Cae la ley «{nombre}».'
+  });
+  const DATOS = { EXTRA, DERIVA, CALENDARIO, CIERRE, ESTACION, PERSONAS, NOMBRES, CASAS_INV, CRISIS, ACCIONES, CERRAR, HILOS, TEXTOS, LEYES, OBRAS, RUTAS, COLONIAS, ISLAS, EXPEDICION: { botin: 25, perdida: 10, prob: 0.5 }, FLOTA: { cadaNaves: 25 }, VOTO: { minApoyo: 45, minSi: 2 }, DEROGA: { concordia: 30, prob: 0.3, probSucesion: 0.5 } };
   if (typeof module !== 'undefined' && module.exports) module.exports = DATOS; else root.POLITEIA_MOTOR_DATOS = DATOS;
 })(typeof self !== 'undefined' ? self : this);

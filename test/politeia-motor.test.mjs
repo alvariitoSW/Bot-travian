@@ -66,6 +66,29 @@ const muereG = (mod) => { const M = MO.nueva({ semilla: 6 }); M.paso = 3; M.anio
   const M2 = MO.nueva({ semilla: 8 }); M2.paso = 5; M2.anio = -514; M2.crisis = []; M2.personas.find(p => p.id === 'solon').murio = -558; M2.personas.find(p => p.id === 'focilo').murio = -570; M2.bandos.montana.apoyo = 90;
   MO.cerrar(M2); ok(M2.personas.find(p => p.id === 'hiparco').murio === -514 || M2.fin, 'Hiparco muere en −514 (salto 514 → 508)'); }
 
+// ---- PN2, encargo 1: leyes, libro, expedición, resumen. ----
+{ const M = MO.nueva({ semilla: 9 }); M.bandos.llanura.apoyo = 60; M.bandos.costa.apoyo = 60; M.bandos.montana.apoyo = 20;
+  const plata0 = M.ciudad.plata; MO.jugar(M, 'ley_seisactia');
+  const l = M.cronica.filter(c => c.tipo === 'ley').pop();
+  ok(M.leyes.seisactia === 'en_pie' && l && l.texto.includes('aprueba') && l.texto.includes('Sí: Llanura y Costa; No: Montaña') && M.ciudad.plata === plata0 - 5, 'ley aprobada: en pie, cuesta 5 y la crónica dice el voto («' + (l && l.texto) + '»)');
+  const N = MO.nueva({ semilla: 9 }); N.bandos.llanura.apoyo = 60; N.bandos.costa.apoyo = 30; N.bandos.montana.apoyo = 30; const p0 = N.ciudad.plata; MO.jugar(N, 'ley_seisactia');
+  const l2 = N.cronica.filter(c => c.tipo === 'ley').pop();
+  ok(!N.leyes.seisactia && l2.texto.includes('rechaza') && l2.texto.includes('Sí: Llanura; No: Costa y Montaña') && N.ciudad.plata === p0 && N.ratos === 3, 'ley rechazada: no se paga, gasta un rato y la crónica dice el voto («' + l2.texto + '»)'); }
+{ let malos = 0, llam = 0; const cn = o => JSON.stringify(Object.keys(o).sort().map(k => [k, o[k]]));
+  for (let s = 1; s <= 30; s++) { let q0 = 0; const M = MO.nueva({ semilla: s }); let q = s * 7919; const r = () => { q = (q + 0x6D2B79F5) | 0; let t = q; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; let n = 0;
+    while (!M.fin && n++ < 200) { const as = MO.acciones(M), id = as[Math.floor(r() * as.length)].id, a0 = MO.foto2(M), ratos = M.ratos, nl = M.libro.length, np = M.libroPrev;
+      MO.jugar(M, id); llam++;
+      if (id === 'cerrar' || ratos > 1) { const e = (id === 'cerrar' ? M.libroPrev : M.libro).slice(-1)[0], real = MO.dif(a0, MO.foto2(M)); if (!e || e.que !== id || JSON.stringify(e.cambios) !== JSON.stringify(real)) malos++; }
+      else { const L = M.libroPrev, e1 = L[L.length - 2], e2 = L[L.length - 1], sum = {}; for (const e of [e1, e2]) for (const k in e.cambios) sum[k] = (sum[k] || 0) + e.cambios[k]; for (const k in sum) if (sum[k] === 0) delete sum[k]; if (e1.que !== id || e2.que !== 'cerrar' || cn(sum) !== cn(MO.dif(a0, MO.foto2(M)))) malos++; } } }
+  ok(malos === 0, 'el libro cuadra en 30 partidas al azar (' + llam + ' llamadas, ' + malos + ' desajustes)'); }
+{ let M = null;
+  for (let s = 1; s <= 60 && !M; s++) { const A = MO.nueva({ semilla: s }); A.paso = 5; A.estacion = 'verano'; A.ciudad.naves = 40; A.ciudad.plata = 40; const B = JSON.parse(JSON.stringify(A)); MO.jugar(B, 'expedicion'); if (B.juicio) M = B; }
+  ok(M && M.juicio.causa === 'expedicion' && M.juicio.desde === 5 && M.avisos.d8 === 5 && M.ciudad.naves === 30 && M.cronica.some(c => c.tipo === 'aviso' && c.texto.includes('tribunal')), 'expedición fallida: abre juicio, avisa, naves −10');
+  if (M) { M.bandos.llanura.apoyo = 60; ok(MO.acciones(M).some(a => a.id === 'juicio_amigos') && MO.acciones(M).some(a => a.id === 'juicio_pagar'), 'con juicio hay salidas (amigos y pagar)'); MO.jugar(M, 'juicio_pagar'); ok(M.juicio === null && M.prestamos === 0, 'pagar cierra el juicio'); } }
+{ const M = MO.nueva({ semilla: 2 }), r = MO.resumen(M);
+  ok(r.guia.includes('12 estaciones') && r.estacionN === 1 && r.de === 12 && r.naves === 20 && r.plata === 40 && Array.isArray(r.amenazas), 'resumen trae guia, estacionN, plata y naves');
+  ok(M.v === 2 && M.linaje.length === 1 && M.linaje[0].como === 'inicio' && M.linaje[0].desde === -594, 'estado v2 con linaje de Solón'); }
+
 // ---- Bots y metas (gobierno/specs/PL10-PN1.md). 200 semillas por bot. ----
 const rngB = s => () => { s = (s + 0x6D2B79F5) | 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 const util = (M, a) => a.id !== 'cerrar';
