@@ -260,7 +260,7 @@ Empezó el 04/12 (usuario «2A»). Estudios congelados hasta PN6 (usuario «1A»
 - [x] PN4 · Ciudad: mantener para hablar, frases, decidir en su sitio (asamblea, casas, santuario, puerto). Hecha 04/12 (`pl10-motor`, ≈3,9 M: se pasó del tope 3; página https://claude.ai/artifact/F8aKyUbLBvVgGSdgiooNDi). Pases: sw.js (voces, ciudad, css), areas.json (politeia-ciudad), PN20 (heraldo y armador comparten modelo; cara de Megacles con picos).
 - [x] PN5 · Ciudad: la información en el mundo; primera estación que enseña. Hecha 04/12 (`pl10-motor`, ≈3,7 M de tope 4; página https://claude.ai/artifact/5FJWj7j1KdqETE37QGYtHt): estado en la ciudad, avisos en palabras, guía de 6 pasos, fin de estación, repetir estación; Megacles con cara limpia.
 - [x] PN6 · Examen de jugabilidad (estaciones 1–3, en móvil, otra sesión). Enseñar al usuario. Hecho 04/12: **5,0/10** (no llega a 8; entender 5,5, decidir 4,5, mundo 6, personajes 6, ganas 4). Página https://claude.ai/artifact/7oxoPWLpGfqinNQvA9EtmK. Espera decisión del usuario.
-- [ ] PN7 · Stasis: tres bandos (Heródoto 1.59), política y dinero.
+- [ ] PN7 · Stasis: tres bandos (Heródoto 1.59), política y dinero. **Sustituido** desde aquí por `specs/POLITEIA.md` (usuario 04/12 «1A»): vuelta A (PN7–PN12 nuevos + examen PN13, ≈19,5 M), tras PO-DIVINO.
 - [ ] PN8 · Stasis con tropas: batalla corta con el motor de batallas.
 - [ ] PN9 · Examen tras la guerra civil (añadido por el vigía, «5A»).
 - [ ] PN10 · MAR1a barco: timón, vela, viento, día y noche (Departamento del Mar).
