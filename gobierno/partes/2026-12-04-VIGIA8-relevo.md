@@ -1,0 +1,44 @@
+# Relevo del vigía 8 → vigía 9 (04/12, ~21:00)
+
+El vigía 8 (`session_01QiKC38mVzvLP4U6YLws1Hr`) se cierra por la norma del contexto (~42 %). **No archivar** su sesión ni las del usuario.
+
+**Ojo, linaje**: el vigía 8 está a profundidad 7 de 8. Un vigía 9 abierto por él quedaría a 8 y **sus hijas pasarían del límite**.
+Por eso el vigía 9 lo abre **el usuario** desde la app (sesión nueva en el repo `bot-travian`, rama de trabajo), con el texto de abajo.
+
+## Botón del cuadro
+Sigue apuntando al vigía 7 (`trig_01SCk7JxNV78tZXNcBw64QBt`): el sistema de permisos no me dejó crear la tarea (dos intentos, también con el «1A» del usuario).
+El vigía 9: `create_trigger` (persistent_session_id = él, sin cron, prompt «Vuelta del vigía: …VIGIA.md §2.»), id en `cuadro.json` → `vigia` y VIGIA.md §1,
+desactivar `trig_01SCk7JxNV78tZXNcBw64QBt`, regenerar y publicar el cuadro. Si también se le bloquea, que el usuario se lo pida al vigía 7 en su chat.
+
+## Reglas vivas nuevas (además de CLAUDE.md, VIGIA.md y relevos 6–7)
+- **Estudios congelados** hasta el examen de la vuelta A de Politeia (usuario 04/12, «1A»); solo se construye.
+- **Plantilla obligatoria** `plantillas/objetivo-final.md` v2 en toda tarea grande (CLAUDE.md §7, METODO.md): cada sesión recibe el bloque «Encargo» de su spec.
+- El usuario delega: «con el resto de opciones piensa las cosas tú con el prompt perfecto» → decide lo técnico y lo recomendado; pregunta solo gusto o reglas, con imagen.
+- `bx_audit` obligatorio para modelos nuevos o cambiados (skill `arte`). Regla de permiso de Blender en `.claude/settings.json`.
+- Cuadro: tras `node gobierno/cuadro.mjs`, parchear el veredicto (`Jueces: apto · 51 de 51 (SB32 v183, 1 dic)`) y copiar del cuadro vivo la línea «Recorrido de los jueces» (en el publish rechazado te dan el archivo vivo; línea con «Recorrido de los jueces»). Publicado el 04/12 (v510).
+
+## En marcha
+| Qué | Sesión | Rama | Al acabar |
+|---|---|---|---|
+| PN7b cámara, aros, casa de Solón | `session_01QiKC37XGE5upxCCdtCFcib` | `pl10-motor` | archivar; si examen ≥ 8 → abrir PN8 con el «Encargo» de `specs/POLITEIA.md` (fila PN8); si no, preguntar |
+| OB-MURO spec del muro | `session_01QiKC38zMR1x6qpNmiu9iHk` | `ob-muro-spec` | unir (solo gobierno/), enseñar página, archivar |
+| Lanzar batallas | recordatorio `trig_01SFGYJzMtfg1GWZjRPmdE4u` lunes 7/12 14:00 UTC | — | sesión directora con `encargos/BATALLAS-terminar.md`, que empiece por `specs/MURO.md`; entorno `env_01CJEDdinXvGa5FE4zimPosh` |
+
+**El recordatorio del lunes despierta al vigía 8** (persistent_session_id). Si el vigía 9 ya está, que lo borre y cree el suyo.
+
+## Politeia (Carril PN, `specs/POLITEIA.md` v2)
+PN1–PN5 hechas (pl10-motor), PN6 examen 5,0, PN7 6,1 (5,96 M). Vuelta A: PN8–PN12 y examen PN13 (puerta ≥ 8). Gasto acumulado ≈24 M; aprobado hasta PN13 (tope 39 M).
+Pases pendientes para la subida: `test/politeia-motor.test.mjs` y `test/politeia-ciudad.test.mjs` en `areas.json` (polis) — solo cuando se una `pl10-motor`;
+`sw.js` con los archivos nuevos de Politeia; ficha `gobierno/aspecto/politeia-ciudad.md` y que `juez-aspecto.mjs` la acepte (CA25, PN12).
+Pases de PN7 a otras áreas: arte (manto de Solón, manos de Megacles, pelo de las mujeres), historia (Megacles joven en 594).
+
+## Hecho por el vigía 8 (03–04/12)
+RD8 (árboles/mar/cielo, decidido), RD9 vork (descartado), RD10/RD10b (guías de Blender de Scenario, bx_audit obligatorio), PN0 (puerto),
+RD11 (historias; 2/10 la maqueta de texto → historias en el mundo 3D), PN-OBJ y PO-DIVINO (plantilla v2, `specs/POLITEIA.md`, `specs/BATALLAS.md`),
+`encargos/BATALLAS-terminar.md`. Todo en la bitácora.
+
+## Texto para abrir el vigía 9 (lo pega el usuario en una sesión nueva)
+Eres el **vigía 9** de AQVILA: relevas al vigía 8. Todo en español llano (el usuario es médico). Lee, en este orden: `CLAUDE.md`,
+`gobierno/VIGIA.md` (§2, §3 y §6), **`gobierno/partes/2026-12-04-VIGIA8-relevo.md`** y el final de `gobierno/BITACORA.md`. Primero: `get_session`
+→ tu id; crea la tarea del botón y pon el cuadro al día (como dice el relevo); busca PN7b y OB-MURO con `list_sessions` y pídeles que te avisen
+a ti; borra el recordatorio del lunes del vigía 8 (`trig_01SFGYJzMtfg1GWZjRPmdE4u`) y crea el tuyo igual. Preséntate en una frase. Al 45 % de contexto, relevo.
