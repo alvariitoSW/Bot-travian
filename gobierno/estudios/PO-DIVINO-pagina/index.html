@@ -1,0 +1,167 @@
+<meta charset="utf-8">
+<title>Cómo se pide ahora</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: un protocolo clínico para pedir cosas grandes a una IA
+   IDEA la hoja de protocolo: criterio con «Dado / Cuando / Entonces» y una escala anclada como la de Glasgow
+   PICTURE la ficha de un criterio, antes y después, con la captura que lo prueba
+   COLOUR blanco, tinta, azul egeo #1f4fa0 que manda, terracota #c4512b para «esto no vale», verde #2f7d4f para «vale»
+   TYPE Source Serif 4 600 + Inter
+   LAYOUT portátil: título arriba y las dos fichas lado a lado; móvil: título, ficha nueva, ficha vieja */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#10161f);--ink:light-dark(#16181d,#e9edf3);--soft:light-dark(#5a6270,#a7b0bd);--line:light-dark(#d9dee6,#2a3441);--blue:light-dark(#1f4fa0,#7fa8ee);--blueF:light-dark(#eaf0fa,#172338);--red:light-dark(#c4512b,#f08a66);--redF:light-dark(#fbeee8,#2b1a14);--green:light-dark(#2f7d4f,#6fcf97);--greenF:light-dark(#e9f5ee,#13261b)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1100px;margin:0 auto}
+h1,h2{font-family:"Source Serif 4",Georgia,serif;letter-spacing:-.02em;line-height:1.08;margin:0 0 .4em}
+h1{font-size:clamp(32px,6vw,48px)}
+h2{font-size:clamp(24px,3.6vw,32px)}
+p{margin:0 0 .8em;max-width:68ch}
+.lead{font-size:18px;color:var(--soft)}
+.duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:18px;margin-top:22px}
+.card{border:1px solid var(--line);border-radius:10px;padding:16px;background:var(--bg)}
+.card.old{background:var(--redF);border-color:color-mix(in srgb,var(--red) 35%,transparent)}
+.card.new{background:var(--blueF);border-color:color-mix(in srgb,var(--blue) 40%,transparent)}
+.tag{display:inline-block;font-weight:600;font-size:14px;padding:2px 10px;border-radius:99px;margin-bottom:10px}
+.old .tag{background:var(--red);color:#fff}
+.new .tag{background:var(--blue);color:#fff}
+.old blockquote{margin:0;font-size:16px}
+.old .why{margin-top:12px;font-size:15px;color:var(--soft)}
+.row{display:grid;grid-template-columns:5.6em minmax(0,1fr);gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+.row:first-of-type{border-top:0}
+.row b{color:var(--blue)}
+.shot{display:grid;grid-template-columns:120px minmax(0,1fr);gap:12px;margin-top:10px;align-items:start}
+.shot img{width:120px;border-radius:6px;border:2px solid var(--red)}
+.shot small{font-size:14px;color:var(--soft)}
+.no{color:var(--red);font-weight:600}
+.list{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:14px;margin-top:16px}
+.item{border-top:3px solid var(--blue);padding-top:10px}
+.item h3{margin:0 0 4px;font-size:17px}
+.item p{font-size:15px;margin:0}
+.item .fix{display:block;margin-top:6px;font-size:14px;color:var(--red)}
+.scale{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin-top:16px;border-radius:10px;overflow:hidden;border:1px solid var(--line)}
+.step{padding:14px 12px}
+.step .n{font-family:"Source Serif 4",Georgia,serif;font-size:34px;font-weight:700;line-height:1}
+.step p{font-size:15px;margin:6px 0 0}
+.s4{background:var(--redF)}.s4 .n{color:var(--red)}
+.s6{background:color-mix(in srgb,var(--redF) 45%,var(--bg))}
+.s8{background:color-mix(in srgb,var(--greenF) 60%,var(--bg))}
+.s10{background:var(--greenF)}.s10 .n{color:var(--green)}
+.done{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:16px}
+.nums{display:flex;flex-wrap:wrap;gap:8px 18px;margin:8px 0 10px}
+.nums span{white-space:nowrap}
+.nums b{font-family:"Source Serif 4",Georgia,serif;font-size:26px;color:var(--blue);margin-right:4px}
+.q{border-left:4px solid var(--blue);padding:4px 0 4px 14px;margin-top:18px}
+.q h3{margin:0 0 6px;font-size:18px}
+.opt{margin:4px 0;font-size:16px}
+.rec{color:var(--green);font-weight:600}
+.muro{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
+.muro img{width:100%;border-radius:8px}
+.ask{font-family:"Source Serif 4",Georgia,serif;font-size:24px;margin-top:22px}
+a{color:var(--blue)}
+.foot{font-size:14px;color:var(--soft)}
+@media(max-width:700px){.duo,.done,.muro{grid-template-columns:minmax(0,1fr)}.new{order:-1}.scale{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+
+<section class="band"><div class="in">
+<h1>Así se piden ahora las cosas grandes</h1>
+<p class="lead">Una sola hoja, como un protocolo: cada cosa que pides se escribe de forma que una IA la construya bien a la primera y otra la examine sin dudas.</p>
+<div class="duo">
+  <div class="card old">
+    <span class="tag">Antes</span>
+    <blockquote>«Cada salto de más de 1 año abre una escena en el mundo 3D.»</blockquote>
+    <div class="shot">
+      <img src="antes-pn6-6.jpg" alt="Captura del examen PN6: de repente eres Pisístrato en 561 sin que nadie lo cuente">
+      <small><span class="no">Esto pasó:</span> tras «Fin del invierno, 590» eras de golpe «Pisístrato, 39 años, 561». Nadie lo contó. Nota del examen: 5 sobre 10.</small>
+    </div>
+    <p class="why">Decía <i>qué</i>, pero no desde dónde se prueba, qué se ve exactamente ni qué foto lo demuestra.</p>
+  </div>
+  <div class="card new">
+    <span class="tag">Ahora</span>
+    <div class="row"><b>Dado</b><span>la partida llega a 561 (29 años después)</span></div>
+    <div class="row"><b>Cuando</b><span>se cierra la estación</span></div>
+    <div class="row"><b>Entonces</b><span>la ciudad crece delante de ti, ves «Pasan 29 años» y sigues siendo Solón, con canas y bastón</span></div>
+    <div class="row"><b>Cifra</b><span>100 % de los saltos con su escena; como mucho 3 líneas</span></div>
+    <div class="row"><b>Foto</b><span>POL-16-salto-561.jpg, a doble nitidez</span></div>
+    <div class="row"><b>Lo juzga</b><span>una prueba automática y una IA que no lo construyó, jugando en vivo</span></div>
+    <div class="row"><b>No vale</b><span class="no">la foto de «Antes»</span></div>
+  </div>
+</div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="in">
+<h2>Siete piezas nuevas, cada una por un fallo de verdad</h2>
+<div class="list">
+  <div class="item"><h3>La experiencia y sus pilares</h3><p>Una frase y 3–5 promesas («cada decisión duele y se queda hecha»). Si hay duda en obra, gana el pilar.</p><span class="fix">Por PN6: había técnica, faltaba juego.</span></div>
+  <div class="item"><h3>El juego minuto a minuto</h3><p>Escenas numeradas (E1, E2…), cada una con su foto. Toda escena tiene una sesión que la deja hecha.</p><span class="fix">Por los saltos de años sin contar.</span></div>
+  <div class="item"><h3>Dado / Cuando / Entonces</h3><p>Cada criterio dice desde dónde se prueba, qué haces, qué se ve, con qué cifra y con qué foto.</p><span class="fix">Por los «que quede bien» que nadie podía comprobar.</span></div>
+  <div class="item"><h3>«Esto NO vale»</h3><p>Fotos y descripciones de lo que falla aunque pase las pruebas: texto sobre láminas, manchas, lo resuelto que vuelve.</p><span class="fix">Por las maquetas de 2/10 y «una basura».</span></div>
+  <div class="item"><h3>Tus palabras, numeradas</h3><p>Lo que dices se copia literal (D1, D2…) y cada frase tiene su criterio. Lo que digas en un chat se copia ese mismo día; un comprobador avisa si falta.</p><span class="fix">Por «te dije…» que se perdió.</span></div>
+  <div class="item"><h3>Nítido antes de enseñar</h3><p>Seis síes antes de mandarte nada: doble nitidez, nada tapado, lo que se mueve en vídeo, la página abre en un móvil.</p><span class="fix">Por la página del muro que se te quedaba colgada.</span></div>
+  <div class="item"><h3>El encargo, ya escrito</h3><p>Cada sesión recibe el mismo bloque: qué leer, qué criterios le tocan, cómo prueba, cuánto gasta y cuándo para.</p><span class="fix">Por sesiones que se salían de su tarea.</span></div>
+</div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="in">
+<h2>Notas con anclas, como la escala de Glasgow</h2>
+<p>Cada nota describe algo que se ve, con un ejemplo real. Así un 8 de una IA es el mismo 8 de otra. Ejemplo: «Decidir», en Politeia.</p>
+<div class="scale">
+  <div class="step s4"><div class="n">4</div><p>Pulsar lo primero siempre vale y lo resuelto vuelve (así estaba en PN6).</p></div>
+  <div class="step s6"><div class="n">6</div><p>Hay elección, pero una salida es claramente la buena.</p></div>
+  <div class="step s8"><div class="n">8</div><p>Cada decisión duele a alguien y se ve a quién; lo resuelto no vuelve.</p></div>
+  <div class="step s10"><div class="n">10</div><p>Dudas de verdad y te acuerdas de una decisión tres estaciones después.</p></div>
+</div>
+<p style="margin-top:14px">Un 8 sin la foto que lo prueba no cuenta. Si el examinador no pudo verlo, pone «no lo sé».</p>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="in">
+<h2>Tres frenos al gasto</h2>
+<div class="list">
+  <div class="item"><h3>Presupuesto con lo medido</h3><p>Unos 3 M por sesión, que es lo que de verdad se gasta. El tope sigue siendo el doble.</p></div>
+  <div class="item"><h3>Control a mitad</h3><p>Si a mitad lleva más del 60 % gastado y menos de la mitad hecho, recorta y lo dice.</p></div>
+  <div class="item"><h3>Freno por pendiente</h3><p>Si una vuelta sube menos de medio punto, se para y se te pregunta. Con él, el muro de hoplitas (7,5 → 8,0 → 8,3) se habría parado a preguntarte ahora, no tras otra vuelta a ciegas.</p></div>
+</div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="in">
+<h2>Ya aplicado a Politeia y a las batallas</h2>
+<div class="done">
+  <div class="card">
+    <h3 style="margin:0">Politeia</h3>
+    <div class="nums"><span><b>20</b>escenas</span><span><b>49</b>criterios</span><span><b>26</b>frases tuyas</span></div>
+    <p>En 561 sigues con Solón, viejo, contra la guardia de Pisístrato; al morir, su funeral y su hijo. La primera vuelta (≈19,5 M) va ahora por rebanadas: primero los 3 primeros minutos perfectos, luego la primavera entera, luego el tiempo y las historias. Cada sesión deja algo que se juega.</p>
+  </div>
+  <div class="card">
+    <h3 style="margin:0">Batallas</h3>
+    <div class="nums"><span><b>20</b>escenas</span><span><b>36</b>criterios</span><span><b>19</b>sesiones</span></div>
+    <p>Lo aprobado el 30/11 (una sola batalla, el muro, el mando de la maqueta 5), con cada paso partido en sesiones de 3 M. La sesión de batallas lo usa desde el lunes.</p>
+  </div>
+</div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="in">
+<h2>Dos preguntas</h2>
+<div class="q">
+  <h3>1 · El objetivo de las batallas</h3>
+  <p class="opt">(A) Vale así: lo usa la sesión de batallas el lunes. <span class="rec">[recomendado]</span></p>
+  <p class="opt">(B) Quiero cambiar algo antes (dime qué).</p>
+</div>
+<div class="q">
+  <h3>2 · ¿Cómo se cierra el muro de hoplitas?</h3>
+  <div class="muro">
+    <div>
+      <p>Lleva 9 vueltas: 8,3 de conjunto. El duelo ya se lee por el cuerpo (foto), pero la lanza de aviso sale dorada, las chispas casi no se ven y los dos muros se juntan en una mancha al chocar.</p>
+      <p class="opt">(A) Una última vuelta corta (≈3 M) con cinco cosas concretas: lanza roja, chispas que se vean, peso del golpe en vídeo, muros que se distingan y sol a contraluz. Si están las cinco, tú le pones nota y se pasa a mandar la batalla. <span class="rec">[recomendado]</span></p>
+      <p class="opt">(B) Seguir con vueltas hasta que el examen dé 8,5.</p>
+      <p><a href="https://claude.ai/artifact/PPPhJLeBHpetKbjzPVS1um">Ver el muro en tu móvil</a></p>
+    </div>
+    <img src="muro-v9-abierto.jpg" alt="Duelo del muro, vuelta 9: el rival queda abierto, con el escudo de canto y el pecho al aire">
+  </div>
+</div>
+<p class="ask">Dime los números y las letras, por ejemplo «1A 2A».</p>
+<p class="foot">Las ideas de fuera (solo ideas, nada copiado): guías de Anthropic para agentes, spec-kit, criterios «Dado / Cuando / Entonces», pilares de diseño de juego y escalas con anclas. Fotos: capturas del juego (PN6 y muro, vuelta 9).</p>
+</div></section>
