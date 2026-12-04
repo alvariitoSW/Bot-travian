@@ -68,6 +68,7 @@ tu oficial y aguantas el choque escudo con escudo; ganas cuando el rival huye.
 - **D16** (18/11, bitácora): «puedo ser o el romano de la fila o el centurión de la unidad, por ejemplo si el centurión cae y le estaba controlando paso a ser otro soldado de la fila».
 - **D17** (25/11, parte BT1, críticas 3–6 y 8, resumidas en OB1 §2): falange sin muñecos ni lanzas que vuelan; testudo como sus imágenes 4–5; tropas de tiro jugables; vista del oficial sin mil picas.
 - **D18** (04/12, «Si a lo recomendado», P2 «A»): la plantilla de objetivo final es obligatoria también en batallas.
+- **D19** (04/12, bitácora, a P1): «No, el muro hoplitas tienes que hacer 2 cosas, 1) generar el promt perfecto para hacer la tarea con un éxito del 100% Y con el resto de opciones piensa la cosas tú con el promt perfecto» → el paso 1 va por `specs/MURO.md` (CA35 para el muro: su rúbrica).
 
 ## Lo que ya hay
 | Pieza | Estado | Por qué (examen, captura) |
@@ -106,6 +107,8 @@ tu oficial y aguantas el choque escudo con escudo; ganas cuando el rival huye.
      ≤ 15 s para lo que se mueve. ⛩ = puerta. Los URL `?choque30=1`, `?momento=…&vivo=1&manual=1`, `vista=oficial` son los
      de la maqueta del muro; el paso 2 y 3 dejan los suyos para el examinador. -->
 ### A · Paso 1 · El muro de hoplitas, de cerca
+<!-- 04/12 (OB-MURO, D19): el paso 1 se construye y se examina con `specs/MURO.md` (22 CA, rúbrica con la regla del 8,5,
+     tareas OB-P1v10a–d y OB-P1x). Estos CA1–CA12 quedan como resumen; si chocan, manda MURO.md. -->
 - **CA1** (de D7, D9) · Dado el muro de cerca (`vista=oficial`) · Cuando se mira la primera fila · Entonces sale el soldado fino con bronce, cimera y manto · Cifra: 100 % de los ≤ 40 cercanos en nivel fino · Captura: `BAT-05-rojo.jpg` · Se comprueba: `node test/ob-p1-muro.test.mjs` + examen.
 - **CA2** ⛩ (de D8, D17) · Dado el choque de 30 s (`?choque30=1`) · Cuando se cuentan cruces en cuatro pasadas · Entonces ninguna lanza, escudo, brazo o caído atraviesa nada · Cifra: 0 cruces en 4 de 4 pasadas (techo que solo baja) · Captura: `BAT-02-choque.jpg` · Se comprueba: `node test/ob-p1-atraviesa.test.mjs`.
 - **CA3** (de D6, D9) · Dado la marcha y el paso de andar a golpear · Cuando se graba 10 s · Entonces los pies no patinan y no hay saltos · Cifra: deslizamiento de pie ≤ 3 cm por paso; 0 saltos de postura > 1 cuadro · Captura: `BAT-21-marcha.mp4` · Se comprueba: vídeo + examen.
@@ -210,24 +213,24 @@ Caballería jugable; muñeco de trapo al caer; más de mil por bando con cartone
 supervivencia y naval como modos propios (siguen, D2); el mar de Politeia (`specs/MAR.md`). OB1 §7.
 
 ## Por aclarar
-- [POR ACLARAR] P1: El muro lleva 9 vueltas: 8,3 de conjunto y 8,0 de duelo, y sube menos de medio punto por vuelta. ¿Cómo se cierra? (A) Una vuelta 10 corta (≈3 M) contra cinco criterios con captura o vídeo (CA4 lanza roja, CA5 chispas, CA6 peso, CA9 silueta, CA10 contraluz), examen en vídeo, y si los cinco están, el paso 1 se cierra con tu nota en el móvil y se pasa al paso 2 [recomendado] · (B) Seguir dando vueltas hasta que el examen dé 8,5. Por qué: el freno nuevo para cuando una vuelta sube < 0,5; con (A) se sabe qué falta y cuándo se acaba. Mirar: https://claude.ai/artifact/PPPhJLeBHpetKbjzPVS1um
+- Aclarado P1 (04/12, «No, […] generar el promt perfecto»): ni vuelta corta ni vueltas a ciegas; el paso 1 se cierra con `specs/MURO.md` (D19). Su nota de cierre se pregunta allí (P1 de MURO.md).
 
 ## Plan y presupuesto
 <!-- Medido: ≈3 M por sesión de construcción; examen ≈1 M (EX-OBP1d 0,6; EX-OBP1e ≈1). Muro: vuelta 9 ≈2,6 M. -->
 | Tramo | Sesiones | M (medido) | Tope |
 |---|---|---|---|
-| Paso 1 · cierre del muro (OB-P1v10) + examen | 1 + 1 | 3 + 1 = 4 | 8 |
+| Paso 1 · cierre del muro (`specs/MURO.md`: OB-P1v10a–d) + examen OB-P1x | 4 + 1 | 11 + 1 = 12 | 24 |
 | Paso 2 · mandar la batalla (OB-P2a–f) + examen | 6 + 1 | 18 + 1,5 = 19,5 | 39 (OB1 aprobó 35, tope 70) |
 | Paso 3 · una sola batalla (OB-P3a–i) + examen | 9 + 1 | 27 + 2 = 29 | 58 (OB1 aprobó 40, tope 80) |
-| **Total** | **19** | **≈52,5 M** | — |
+| **Total** | **22** | **≈60,5 M** | — |
 Frenos: gasto a mitad de cada sesión; tope 6 M por sesión; aviso al vigía cada 10 M; si una vuelta sube < 0,5 la nota o dos
 vueltas no suben, se para y se pregunta (OB1 ya tenía: dos vueltas con el duelo < 7, parar).
 
 ## Tareas
 | Tarea | Qué se puede jugar al acabar | Escenas | Cumple | Capturas | M |
 |---|---|---|---|---|---|
-| OB-P1v10 | El duelo con lanza roja, chispas y peso; muros que se distinguen; contraluz; página que abre en su móvil | E5, E6 | CA4, CA5, CA6, CA9, CA10, CA12 (D11, D12, D17) | `BAT-05`, `BAT-06`, `BAT-22`, `BAT-23` | 3 |
-| OB-P1x | Examen del paso 1 en vivo y en vídeo (otra sesión); el usuario pone su nota | E1–E7 | CA1, CA2, CA3, CA7, CA8, CA11 (D7, D8, D9, D10, D5, D16) | `BAT-01`–`BAT-04`, `BAT-07`, `BAT-21` | 1 |
+| OB-P1v10a–d | Ver `specs/MURO.md` «Tareas»: duelo que se siente, como su imagen, hombres no muñecos, arriba y página | E1, E2, E3, E4, E5, E6, E7 | CA1, CA2, CA3, CA4, CA5, CA6, CA7, CA8, CA9, CA10, CA11, CA12 (detallados en MURO.md; D5, D7–D12, D16, D19) | `BAT-01`–`BAT-07`, `BAT-21`–`BAT-23` (en MURO.md, `MUR-*`) | 3 |
+| OB-P1x | Examen del paso 1 con la rúbrica de MURO.md; el usuario pone su nota | E1–E7 | CA35 para el paso 1 (D13, D14, D19) | todas las `MUR-*` | 1 |
 | OB-P2a | Una batalla pequeña entera: 3 contra 3 hoplitas con banda superior, cuatro órdenes y la propia, fichas en tira; se gana por huida | E8, E14 | CA13, CA14, CA15, CA16, CA23 (D3, D5, D17) | `BAT-08`, `BAT-14` | 3 |
 | OB-P2b | Dibujar el frente, tocar para atacar, bajar al oficial y volver; si cae, otro de la fila | E9, E13 | CA17, CA18 (D5, D16) | `BAT-09`, `BAT-13` | 3 |
 | OB-P2c | Carga, flanco, huida que se contagia; el rival maniobra | E10 | CA19, CA22 (D17) | `BAT-10` | 3 |
@@ -277,7 +280,7 @@ fila en «Convergencia»; commit y push a la rama del paso; aviso al vigía.
 ```
 
 ## Convergencia
-**Tope: 105 M** (≈52,5 M × 2) en total; cada sesión, tope 6 M. Aviso al usuario al pasar el tope de una sesión, si una
+**Tope: 121 M** (≈60,5 M × 2) en total; cada sesión, tope 6 M. Aviso al usuario al pasar el tope de una sesión, si una
 vuelta sube < 0,5 o si un examen de paso no llega a 8,5.
 | Vuelta | M gastados | CA cumplidos | Nota examen | Qué falta |
 |---|---|---|---|---|
