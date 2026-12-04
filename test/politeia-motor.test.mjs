@@ -163,27 +163,72 @@ for (const f of MO.datos.FINALES) {
 
 // ---- Bots y metas (gobierno/specs/PL10-PN1.md). 200 semillas por bot. ----
 const rngB = s => () => { s = (s + 0x6D2B79F5) | 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
-const util = (M, a) => a.id !== 'cerrar';
+const sorted = M => Object.keys(M.bandos).sort((x, y) => M.bandos[x].apoyo - M.bandos[y].apoyo);
+// Lo urgente: bando hundido, crisis y amenazas nuevas (MO.amenazas). `nivel`: desde qué nivel de crisis se atiende.
+function urgente(M, as, nivel, prev) {
+  const ids = as.map(a => a.id), crisis = M.crisis.slice().sort((x, y) => y.nivel - x.nivel), bajo = sorted(M)[0];
+  if (M.bandos[bajo].apoyo < 20 && ids.includes('favor_' + bajo) && !crisis.some(c => c.nivel >= 3)) return 'favor_' + bajo;
+  const atiende = niv => { for (const c of crisis) if (c.nivel >= niv) for (const k of ['a', 'b']) { const id = 'atender_' + k + ':' + c.tipo; if (ids.includes(id)) return id; } return null; };
+  const cr = atiende(Math.max(nivel, 2)); if (cr) return cr;
+  if (prev && M.ciudad.piedad < 28 && ids.includes('ofrenda')) return 'ofrenda';
+  if (prev && M.ciudad.grano < 25 && ids.includes('comerciar')) return 'comerciar';
+  if (prev && M.paso >= 8 && Object.values(M.bandos).filter(b => b.apoyo < 40).length >= 2 && ids.includes('favor_' + bajo)) return 'favor_' + bajo;
+  for (const am of MO.amenazas(M)) {
+    if (am.derrota === 'd1' && Object.values(M.bandos).filter(b => b.apoyo < 35).length >= 2) { const f = 'favor_' + bajo; if (ids.includes(f)) return f; if (ids.includes('discurso')) return 'discurso'; }
+    if (am.derrota === 'd8') { if (ids.includes('juicio_amigos')) return 'juicio_amigos'; if (ids.includes('juicio_pagar')) return 'juicio_pagar'; if (ids.includes('gravar')) return 'gravar'; }
+    if (am.derrota === 'd7') { if (ids.includes('gravar')) return 'gravar'; if (ids.includes('prestamo')) return 'prestamo'; }
+  }
+  return atiende(nivel);
+}
+function resto(M, as, retiro) {
+  const ids = as.map(a => a.id);
+  for (const id of ['boda', 'educar', 'presentar']) if (ids.includes(id) && !(id === 'boda' && MO.edad(M, M.gobernante) > 50)) return id;
+  if (ids.includes('salud')) return 'salud';
+  const b = sorted(M)[0];
+  if (M.bandos[b].apoyo < 45 && ids.includes('favor_' + b)) return 'favor_' + b;
+  if (M.ciudad.piedad < 40 && ids.includes('ofrenda')) return 'ofrenda';
+  if (M.ciudad.grano < 35 && ids.includes('comerciar')) return 'comerciar';
+  if (M.ciudad.plata < 25 && ids.includes('gravar')) return 'gravar';
+  if (ids.includes('retirar') && MO.edad(M, M.gobernante) >= (retiro || 62)) return 'retirar';
+  return 'cerrar';
+}
+const primero = (ids, lista) => lista.find(id => ids.includes(id)) || null;
+const apoya = (M, ids) => { const b = sorted(M); return M.bandos[b[1]].apoyo < 46 && ids.includes('favor_' + b[1]) ? 'favor_' + b[1] : null; };
+// Metas: qué hace cada bot cuando no hay crisis de nivel ≥ 2 ni amenaza. Devuelve una acción o null.
+const META = {
+  legislador: (M, ids) => { const l = primero(ids, ['ley_seisactia', 'ley_clases', 'ley_heliea']); return l && (apoya(M, ids) || l); },
+  democracia: (M, ids) => { if (ids.includes('ley_tribus')) return apoya(M, ids) || 'ley_tribus'; if (M.paso >= 6 && M.ciudad.concordia < 56 && ids.includes('discurso')) return 'discurso'; return null; },
+  salvador: (M, ids) => {
+    if (M.paso >= 9 && ids.includes('ley_naval')) return apoya(M, ids) || 'ley_naval';
+    if (M.paso >= 6 && M.ciudad.naves < 100 && ids.includes('naves') && M.ciudad.plata >= 30) return 'naves'; return null; },
+  hegemonia: (M, ids) => { const i = ids.find(x => x.startsWith('isla_')); if (i) return i; if (M.paso >= 6 && M.ciudad.naves < 50 && ids.includes('naves')) return 'naves'; return null; },
+  dinastia: (M, ids) => primero(ids, ['boda', 'educar', 'presentar']) || (ids.includes('retirar') && MO.edad(M, M.gobernante) >= 50 ? 'retirar' : null),
+  edad_oro: (M, ids) => ids.find(x => x.startsWith('obra_')) || null,
+  metropoli: (M, ids) => ids.find(x => x.startsWith('colonia_')) || null,
+  comercio: (M, ids) => ids.find(x => x.startsWith('ruta_')) || null,
+  retiro_sabio: (M, ids) => {
+    const ok = M.ciudad.concordia >= 60 && Object.values(M.bandos).every(b => b.apoyo >= 40), bajo = sorted(M)[0];
+    if (ids.includes('retirar')) return ok ? 'retirar' : (M.ciudad.concordia < 60 && ids.includes('discurso') ? 'discurso' : (M.bandos[bajo].apoyo < 40 && ids.includes('favor_' + bajo) ? 'favor_' + bajo : null));
+    return primero(ids, ['boda', 'educar', 'presentar']); }
+};
 const BOT = {
   pasivo: () => 'cerrar',
   azar: (M, as, r) => as[Math.floor(r() * as.length)].id,
-  listo: (M, as) => {
-    const ids = as.map(a => a.id), crisis = M.crisis.slice().sort((x, y) => y.nivel - x.nivel);
-    const bajo = Object.keys(M.bandos).sort((x, y) => M.bandos[x].apoyo - M.bandos[y].apoyo)[0];
-    if (M.bandos[bajo].apoyo < 20 && ids.includes('favor_' + bajo) && !crisis.some(c => c.nivel >= 3)) return 'favor_' + bajo;
-    for (const c of crisis) for (const k of ['a', 'b']) { const id = 'atender_' + k + ':' + c.tipo; if (ids.includes(id)) return id; }
-    for (const id of ['boda', 'educar', 'presentar']) if (ids.includes(id) && !(id === 'boda' && MO.edad(M, M.gobernante) > 50)) return id;
-    if (ids.includes('salud')) return 'salud';
-    const b = Object.keys(M.bandos).sort((x, y) => M.bandos[x].apoyo - M.bandos[y].apoyo)[0];
-    if (M.bandos[b].apoyo < 45 && ids.includes('favor_' + b)) return 'favor_' + b;
-    if (M.ciudad.piedad < 40 && ids.includes('ofrenda')) return 'ofrenda';
-    if (M.ciudad.grano < 35 && ids.includes('comerciar')) return 'comerciar';
-    if (M.ciudad.plata < 25 && ids.includes('gravar')) return 'gravar';
-    if (ids.includes('retirar') && MO.edad(M, M.gobernante) >= 62) return 'retirar';
-    return 'cerrar';
-  }
+  // Listo: primero lo grave (crisis ≥ 2, amenazas), luego la casa (boda, educar, presentar), luego las crisis menores.
+  listo: (M, as) => urgente(M, as, 2) || primero(as.map(a => a.id), ['boda', 'educar', 'presentar']) || urgente(M, as, 0) || resto(M, as),
+  // Temerario: zarpa siempre con la salida b de la guerra y pide préstamos para pagarla.
+  temerario: (M, as) => { const ids = as.map(a => a.id); for (const c of M.crisis) if (c.tipo === 'guerra' && ids.includes('atender_b:guerra')) return 'atender_b:guerra'; if (M.ciudad.plata < 25 && ids.includes('prestamo')) return 'prestamo'; return urgente(M, as, 0) || (ids.includes('naves') && M.ciudad.naves < 60 && M.ciudad.plata >= 30 ? 'naves' : resto(M, as)); }
 };
-function partidaBot(nombre, sem, repite) {
+// Antes de lo urgente: Salamina (paso 11) se atiende con naves y con ≥ 100 de ellas; si faltan, se encargan.
+const PRE = { salvador: (M, ids) => { if (M.paso !== 11 || !M.crisis.some(c => c.tipo === 'guerra')) return null; if (M.ciudad.naves < 100 && ids.includes('naves')) return 'naves'; return ids.includes('atender_b:guerra') ? 'atender_b:guerra' : null; } };
+for (const f of Object.keys(META)) BOT['meta_' + f] = (M, as) => (PRE[f] && PRE[f](M, as.map(a => a.id))) || urgente(M, as, 3, true) || (M.crisis.filter(c => c.nivel >= 2).length <= 1 && META[f](M, as.map(a => a.id))) || urgente(M, as, 2, true) || META[f](M, as.map(a => a.id)) || urgente(M, as, 0) || resto(M, as, f === 'dinastia' ? 50 : 62);
+const META_BOTS = Object.keys(META).map(f => 'meta_' + f);
+const cn2 = o => JSON.stringify(Object.keys(o).sort().map(k => [k, o[k]]));
+const AUD = { amen: 0, sinSalida: 0, libroMal: 0, libroN: 0 };
+function audita(M, as) {
+  for (const am of MO.amenazas(M)) { AUD.amen++; if (!am.salidas.some(s => as.some(a => a.id === s)) && !as.some(a => a.id === 'gravar' || a.id === 'prestamo')) AUD.sinSalida++; }
+}
+function partidaBot(nombre, sem, repite, aud) {
   let M = MO.nueva({ semilla: sem }), n = 0; const r = rngB(sem * 7 + 3), rep = {}; let reps = 0;
   while (n++ < 400) {
     if (M.fin) {
@@ -191,29 +236,35 @@ function partidaBot(nombre, sem, repite) {
       break;
     }
     const as = MO.acciones(M); if (!as.length) { M.vacia = true; break; }
-    // Al repetir una estación, el jugador prueba otra táctica: parte de sus acciones las elige al azar.
+    if (aud) audita(M, as);
     const tantea = repite && (rep[M.paso] || 0) > 0 && r() < 0.8;
-    MO.jugar(M, tantea ? (as.length > 1 ? as.filter(a => a.id !== 'cerrar') : as)[Math.floor(r() * Math.max(1, as.length - 1))].id : BOT[nombre](M, as, r));
+    const id = tantea ? (as.length > 1 ? as.filter(a => a.id !== 'cerrar') : as)[Math.floor(r() * Math.max(1, as.length - 1))].id : BOT[nombre](M, as, r);
+    if (aud && !repite) {
+      const a0 = MO.foto2(M), ratos = M.ratos; MO.jugar(M, id);
+      if (id !== 'cerrar' && ratos > 1) { AUD.libroN++; const e = M.libro.slice(-1)[0]; if (!e || e.que !== id || cn2(e.cambios) !== cn2(MO.dif(a0, MO.foto2(M)))) AUD.libroMal++; }
+    } else MO.jugar(M, id);
   }
   return { M, reps, n };
 }
+const AVISO = { malos: 0, tot: 0, d11: 0 };
 function corre(nombre, repite) {
-  const t = { susto: 0, final: 0, der: {}, muertes: 0, suc: 0, est: 0, reps: 0, sinSuc: 0, llamadas: 0, vacias: 0, noacaba: 0, N: 200 };
+  const t = { susto: 0, final: 0, der: {}, fin: {}, muertes: 0, suc: 0, est: 0, reps: 0, sinSuc: 0, llamadas: 0, vacias: 0, noacaba: 0, N: 200 };
   for (let s = 1; s <= 200; s++) {
-    const { M, reps, n } = partidaBot(nombre, s, repite);
+    const { M, reps, n } = partidaBot(nombre, s, repite, !repite);
     if (M.cuenta.susto) t.susto++;
     if (M.vacia) t.vacias++; if (!M.fin) t.noacaba++;
     if (M.cuenta.llamadas > 200 && !repite) t.llamadas++;
-    if (M.fin && M.fin.clase === 'final') { t.final++; if (M.cuenta.muertesGob + M.cuenta.retiros < 1) t.sinSuc++; }
-    else if (M.fin) t.der[M.fin.id] = (t.der[M.fin.id] || 0) + 1;
+    if (M.fin && M.fin.clase === 'final') { t.final++; t.fin[M.fin.id] = (t.fin[M.fin.id] || 0) + 1; if (M.cuenta.muertesGob + M.cuenta.retiros < 1) t.sinSuc++; }
+    else if (M.fin) { t.der[M.fin.id] = (t.der[M.fin.id] || 0) + 1; AVISO.tot++; if (M.fin.id === 'd11') AVISO.d11++; else if (!(M.avisos[M.fin.id] < M.paso)) AVISO.malos++; }
     t.muertes += M.cuenta.muertesGob; t.suc += M.cuenta.sucesiones; t.est += M.cuenta.estaciones; t.reps += reps;
   }
   t.pct = 100 * t.final / t.N; return t;
 }
-const T = { pasivo: corre('pasivo'), azar: corre('azar'), listo: corre('listo'), listoRep: corre('listo', true) };
+const T = { pasivo: corre('pasivo'), azar: corre('azar'), listo: corre('listo'), listoRep: corre('listo', true), temerario: corre('temerario') };
+for (const m of META_BOTS) T[m] = corre(m);
 // listo sin repetir: ¿llega sin repetir? (misma cifra que T.listo)
-console.log('\nbot            %final  derrotas                                  muertes/p  suces/p  estac/p  repet/p  susto%');
-for (const [k, t] of Object.entries(T)) console.log(k.padEnd(14), (t.pct.toFixed(1) + '%').padStart(7), ' ', JSON.stringify(t.der).padEnd(40), (t.muertes / t.N).toFixed(2).padStart(9), (t.suc / t.N).toFixed(2).padStart(8), (t.est / t.N).toFixed(1).padStart(8), (t.reps / t.N).toFixed(2).padStart(8), Math.round(100 * t.susto / t.N));
+console.log('\nbot               %final  derrotas                                  finales que salen                          muert/p  susto%');
+for (const [k, t] of Object.entries(T)) console.log(k.padEnd(18), (t.pct.toFixed(1) + '%').padStart(6), ' ', JSON.stringify(t.der).padEnd(40), JSON.stringify(t.fin).padEnd(42), (t.muertes / t.N).toFixed(2).padStart(7), Math.round(100 * t.susto / t.N).toString().padStart(6));
 ok(T.pasivo.pct === 0, 'pasivo: 0 % llega al final (' + T.pasivo.pct + ' %)');
 ok(T.azar.pct < 15, 'azar: < 15 % llega al final (' + T.azar.pct + ' %)');
 ok(T.listo.pct >= 50 && T.listo.pct <= 85, 'listo sin repetir: entre 50 % y 85 % (' + T.listo.pct + ' %)');
@@ -226,6 +277,16 @@ ok(tipos.size >= 5, 'al menos 5 tipos de derrota distintos entre los tres bots (
 ok(T.listoRep.sinSuc / Math.max(1, T.listoRep.final) <= 0.05 && T.listo.sinSuc / Math.max(1, T.listo.final) <= 0.05, 'el gobernante muere o se retira al menos una vez en ≥ 95 % de épocas completas');
 ok((T.listo.der.d11 || 0) > 0 && (T.listo.der.d11 || 0) / T.listo.N < 0.10, 'extinción (d11): le pasa al listo alguna vez y < 10 % (' + (100 * (T.listo.der.d11 || 0) / T.listo.N) + ' %)');
 ok(T.listo.susto / T.listo.N >= 0.30, 'el listo pasa por una crisis de nivel 3 en ≥ 30 % de partidas (' + Math.round(100 * T.listo.susto / T.listo.N) + ' %)');
+// ---- PN2, encargo 4: metas del §8 con todos los bots. ----
+{ const todasDer = new Set(), todosFin = new Set();
+  for (const t of Object.values(T)) { for (const k of Object.keys(t.der)) todasDer.add(k); for (const k of Object.keys(t.fin)) todosFin.add(k); }
+  const faltD = Array.from({ length: 11 }, (_, i) => 'd' + (i + 1)).filter(d => !todasDer.has(d)), faltF = MO.datos.FINALES.map(f => f.id).filter(f => !todosFin.has(f));
+  ok(faltD.length === 0, 'cada una de las 11 derrotas sale al menos una vez entre todos los bots (faltan: ' + (faltD.join(' ') || 'ninguna') + ')');
+  ok(faltF.length === 0, 'cada uno de los 10 finales sale al menos una vez entre todos los bots (faltan: ' + (faltF.join(' ') || 'ninguno') + ')'); }
+ok(AVISO.tot > 0 && AVISO.malos / (AVISO.tot - AVISO.d11 || 1) <= 0.05, '≥ 95 % de derrotas avisadas en un paso anterior (' + AVISO.malos + ' sin aviso de ' + (AVISO.tot - AVISO.d11) + '; d11 excusada: ' + AVISO.d11 + ')');
+ok(AUD.libroMal === 0 && AUD.libroN > 1000, 'el libro cuadra en los bots (' + AUD.libroN + ' llamadas, ' + AUD.libroMal + ' desajustes)');
+ok(AUD.amen > 0 && AUD.sinSalida === 0, 'toda amenaza tiene salida en acciones o gravar/prestamo en todos los estados de los bots (' + AUD.amen + ' amenazas, ' + AUD.sinSalida + ' sin salida)');
+for (const m of META_BOTS) { const f = m.slice(5); ok((T[m].fin[f] || 0) / T[m].N >= 0.30, m + ' llega a SU final «' + f + '» en ≥ 30 % (' + (100 * (T[m].fin[f] || 0) / T[m].N).toFixed(1) + ' %)'); }
 { const a = partidaBot('listo', 11).M, b = partidaBot('listo', 12).M, ta = a.cronica.map(x => x.texto).join('|'), tb = b.cronica.map(x => x.texto).join('|');
   ok(ta !== tb, 'criterio de oro: dos semillas cuentan crónicas distintas'); }
 { const a = MO.cronica(partidaBot('listo', 11).M), b = MO.cronica(partidaBot('listo', 12).M);

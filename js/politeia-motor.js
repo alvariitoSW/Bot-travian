@@ -197,9 +197,9 @@
     nota(M, 'derrota', d.nombre + '. ' + d.texto);
   }
 
-  function gobernar(M, p, como) {
-    const t = M.linaje[M.linaje.length - 1]; if (t && t.hasta == null) t.hasta = M.anio;
-    M.linaje.push({ id: p.id, nombre: p.nombre, casa: p.casa, desde: M.anio, hasta: null, como: como || 'heredero' });
+  function gobernar(M, p, como, anio) {
+    const y = anio != null ? anio : M.anio, t = M.linaje[M.linaje.length - 1]; if (t && t.hasta == null) t.hasta = y;
+    M.linaje.push({ id: p.id, nombre: p.nombre, casa: p.casa, desde: y, hasta: null, como: como || 'heredero' });
     M.gobernante = p.id; M.casa = p.casa; M.aviso = false; p.apariciones++; M.cuenta.sucesiones++;
     nota(M, 'sucesion', fmt(D.TEXTOS.sucesion, { nombre: p.nombre }), p.id);
   }
@@ -207,14 +207,14 @@
   // Sucesión: heredero preparado, si no jefe del bando que más te apoya (≥ 50), si no extinción.
   function sucede(M, g) {
     const h = listo(M, g);
-    if (h) return gobernar(M, h, 'heredero');
+    if (h) return gobernar(M, h, 'heredero', g.murio);
     const orden = BANDOS.slice().sort((a, b) => M.bandos[b].apoyo - M.bandos[a].apoyo), b = orden[0];
     if (M.bandos[b].apoyo < 50) return derrota(M, 'd11');
     let j = pers(M, M.bandos[b].jefe);
     if (!j || !vive(M, j) || edadDe(M, j) < 20) j = M.personas.find(p => p.real && p.bando === b && vive(M, p) && edadDe(M, p) >= 20 && p.id !== g.id);
     if (!j) { j = crear(M, { nombre: nombreNuevo(M), nacio: M.anio - 30 - ent(M, 15), casa: D.CASAS_INV[ent(M, D.CASAS_INV.length)], bando: b }); }
     M.bandos[b].jefe = j.id;
-    gobernar(M, j, 'bando');
+    gobernar(M, j, 'bando', g.murio);
     if (j.casa !== g.casa) derogaContra(M, b, D.DEROGA.probSucesion);
   }
 

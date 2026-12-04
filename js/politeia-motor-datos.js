@@ -36,8 +36,8 @@
 
   // Efecto de cada estación al cerrar: grano (cosecha en otoño, consumo mayor en invierno) y renta base. Provisional.
   const ESTACION = {
-    primavera: { grano: -8, plata: 5 }, verano: { grano: -8, plata: 5 },
-    otoño: { grano: 16, plata: 6, mala: 0.3, malaGrano: -24 }, invierno: { grano: -12, plata: 5 }
+    primavera: { grano: -8, plata: 9 }, verano: { grano: -8, plata: 9 },
+    otoño: { grano: 16, plata: 10, mala: 0.3, malaGrano: -24 }, invierno: { grano: -12, plata: 9 }
   };
 
   // Personas. `bando`: llanura | costa | montana | null. `muerteHist`: año histórico si se conoce (null: sin dato, vale el riesgo por edad).
@@ -66,15 +66,15 @@
   const CRISIS = {
     hambre: { nombre: 'Hambre', derrota: 'd6', etiqueta: LJ, fuente: 'Heródoto 7.147; Aristóteles, Const. Aten. 16 (la escasez de grano era un riesgo real)',
       a: { lugar: 'puerto', texto: 'Comprar grano a los mercaderes del Ponto', coste: { plata: 16 }, ef: { ciudad: { grano: 25 }, bandos: { costa: 4 } } },
-      b: { lugar: 'consejo', texto: 'Requisar grano de los graneros nobles', coste: {}, ef: { ciudad: { grano: 15, concordia: -2 }, bandos: { llanura: -8, montana: 5 } } } },
+      b: { lugar: 'consejo', texto: 'Requisar grano de los graneros nobles', coste: {}, ef: { ciudad: { grano: 15, concordia: -2 }, bandos: { llanura: -5, montana: 5 } } } },
     deudas: { nombre: 'Deudas', derrota: 'd3', etiqueta: 'histórico', fuente: 'Aristóteles, Const. Aten. 2, 5–6; Plutarco, Solón 13–15',
-      a: { lugar: 'asamblea', texto: 'Cancelar las deudas ante la asamblea', coste: { plata: 5 }, ef: { ciudad: { concordia: 2 }, bandos: { montana: 10, llanura: -10 } } },
+      a: { lugar: 'asamblea', texto: 'Cancelar las deudas ante la asamblea', coste: { plata: 5 }, ef: { ciudad: { concordia: 2 }, bandos: { montana: 8, llanura: -6 } } },
       b: { lugar: 'casas', texto: 'Pactar plazos con los acreedores', coste: { plata: 16 }, ef: { bandos: { costa: 4, montana: 2 } } } },
     guerra: { nombre: 'Guerra', derrota: 'd5', etiqueta: 'histórico', fuente: 'Heródoto 5.74–77, 6.102–117, 8.40–96',
       a: { lugar: 'consejo', texto: 'Armar la leva de los ciudadanos', coste: { plata: 11, grano: 9 }, ef: { bandos: { montana: 5, costa: -3 } } },
       b: { lugar: 'puerto', texto: 'Fletar naves de guerra', coste: { plata: 15 }, ef: { bandos: { costa: 8, montana: -2 } } } },
     revuelta: { nombre: 'Revuelta', derrota: 'd3', etiqueta: 'histórico', fuente: 'Aristóteles, Const. Aten. 13–14; Heródoto 1.59–60',
-      a: { lugar: 'asamblea', texto: 'Escuchar a los descontentos en la asamblea', coste: { plata: 5 }, ef: { ciudad: { concordia: 3 }, bandos: { montana: 6, llanura: -6 } } },
+      a: { lugar: 'asamblea', texto: 'Escuchar a los descontentos en la asamblea', coste: { plata: 5 }, ef: { ciudad: { concordia: 3 }, bandos: { montana: 5, llanura: -4 } } },
       b: { lugar: 'ágora', texto: 'Repartir pan en el ágora', coste: { grano: 12 }, ef: { bandos: { montana: 3 } } } },
     peste: { nombre: 'Peste', derrota: 'd9', etiqueta: LJ, fuente: 'Tucídides 2.47–54 (la peste de 430 sirve de modelo; no consta en estas fechas)',
       a: { lugar: 'santuario', texto: 'Sacrificio por la ciudad en el santuario', coste: { plata: 10 }, ef: { ciudad: { piedad: 15 } } },
@@ -151,9 +151,9 @@
   };
 
   // Deriva por cierre y por salto de años. `apoyo`: hacia donde tira el apoyo de los bandos en cada salto (provisional).
-  const DERIVA = { apoyo: 46, piedad: 3, concordiaMal: -8, concordiaBien: 2 };
+  const DERIVA = { apoyo: 50, piedad: 3, concordiaMal: -8, concordiaBien: 2 };
   // Segunda crisis al azar al llegar a una estación (licencia de juego): probabilidad, tipos y probabilidad de nivel 2.
-  const EXTRA = { n: 3, prob: 0.6, alto: 0.5, tipos: ['hambre', 'deudas', 'guerra', 'revuelta', 'peste'] };
+  const EXTRA = { n: 3, prob: 0.9, alto: 0.6, tipos: ['hambre', 'deudas', 'guerra', 'revuelta', 'peste'] };
   // ---- PN2 (gobierno/specs/PL10-PN2.md). Todos los números son provisionales. ----
   // Acciones nuevas sueltas; `req` lo comprueba el motor (naves, expedicion, devolver, juicio_amigos, juicio_pagar).
   ACCIONES.push(
@@ -253,6 +253,6 @@
     { id: 'busqueda', nombre: 'La búsqueda', plantilla: 'Fue una búsqueda: perseguiste una meta lejana y la alcanzaste como {fin}.' },
     { id: 'comedia', nombre: 'Comedia', plantilla: 'Fue una comedia: muchos enredos y un pacto final te hicieron {fin}.' }
   ].map(t => Object.assign({ etiqueta: LJ, fuente: TRAMA_FUENTE }, t));
-  const DATOS = { FINALES, TRAMAS, EXTRA, DERIVA, CALENDARIO, CIERRE, ESTACION, PERSONAS, NOMBRES, CASAS_INV, CRISIS, ACCIONES, CERRAR, HILOS, TEXTOS, LEYES, OBRAS, RUTAS, COLONIAS, ISLAS, EXPEDICION: { botin: 25, perdida: 10, prob: 0.5 }, FLOTA: { cadaNaves: 25 }, DESASTRE: { base: 0.15, pocas: 0.2, pobre: 0.2 }, OSTRACISMO: { desdePaso: 9, apoyo: 30 }, JUICIO: { prestamos: 3 }, VOTO: { minApoyo: 45, minSi: 2 }, DEROGA: { concordia: 30, prob: 0.3, probSucesion: 0.5 } };
+  const DATOS = { FINALES, TRAMAS, EXTRA, DERIVA, CALENDARIO, CIERRE, ESTACION, PERSONAS, NOMBRES, CASAS_INV, CRISIS, ACCIONES, CERRAR, HILOS, TEXTOS, LEYES, OBRAS, RUTAS, COLONIAS, ISLAS, EXPEDICION: { botin: 25, perdida: 10, prob: 0.5 }, FLOTA: { cadaNaves: 25 }, DESASTRE: { base: 0.15, pocas: 0.2, pobre: 0.2 }, OSTRACISMO: { desdePaso: 9, apoyo: 35 }, JUICIO: { prestamos: 3 }, VOTO: { minApoyo: 45, minSi: 2 }, DEROGA: { concordia: 30, prob: 0.3, probSucesion: 0.5 } };
   if (typeof module !== 'undefined' && module.exports) module.exports = DATOS; else root.POLITEIA_MOTOR_DATOS = DATOS;
 })(typeof self !== 'undefined' ? self : this);
