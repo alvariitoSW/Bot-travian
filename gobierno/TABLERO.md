@@ -254,8 +254,8 @@ Meta cerrada: nada nuevo entra aquí salvo un fallo que rompa el juego; lo nuevo
 
 ## Carril PN — Politeia nueva (aprobado por el usuario el 03/12/2026: «sí a todo lo recomendado»; objetivo `estudios/POLITEIA-objetivo-final.md`, diseño `estudios/PL9-diseno.md` v2)
 Empezó el 04/12 (usuario «2A»). Estudios congelados hasta PN6 (usuario «1A»). Dirige Opus, construye Sonnet; ≈1,5 M por sesión; examen por otra sesión donde se dice. Total ≈22 sesiones, ≈33 M.
-- [ ] PN1 · Reglas I: estaciones, años, envejecer, enfermar, morir, sucesión; crisis (Node, con bots). (rama `pl10-motor`) **En marcha desde el 04/12** (`session_01QiKC3ANfdNAMc3GtJfQMYn`).
-- [ ] PN2 · Reglas II: 11 derrotas, 10 finales, crónica; arreglos de PL8d.
+- [x] PN1 · Reglas I: estaciones, años, envejecer, enfermar, morir, sucesión; crisis (Node, con bots). (rama `pl10-motor`) Hecha 04/12 (`pl10-motor` 2280dfc, 1,85 M; bots: pasivo 0 %, listo 82,5 %, 7 derrotas, sin bucles).
+- [ ] PN2 · Reglas II: 11 derrotas, 10 finales, crónica; arreglos de PL8d. Recibe de PN1 las derrotas 1, 8 y 10, los finales y la crónica. **En marcha 04/12.**
 - [ ] PN3 · Ciudad: la colina de Atenas, tocar para andar, cámara, mapa para saltar.
 - [ ] PN4 · Ciudad: mantener para hablar, frases, decidir en su sitio (asamblea, casas, santuario, puerto).
 - [ ] PN5 · Ciudad: la información en el mundo; primera estación que enseña.
