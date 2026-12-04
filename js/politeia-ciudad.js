@@ -35,7 +35,7 @@ function crearCiudad(opciones, R) {
   /* ---------------- terreno por fórmula: mar al sur (+z), colina del santuario al norte (-z) ---------------- */
   const LUG = {
     puerto: { n: 'Puerto', x: -3, z: 32 }, agora: { n: 'Ágora', x: 4, z: 0 }, casa: { n: 'Tu casa', x: 15, z: -22 }, consejo: { n: 'Consejo', x: -12, z: -20 }, asamblea: { n: 'Asamblea', x: -22, z: -2 },
-    santuario: { n: 'Santuario', x: 0, z: -57 }, nobles: { n: 'Casas nobles', x: -27, z: -14 }, puerta: { n: 'Puerta', x: 32, z: 6 },
+    santuario: { n: 'Santuario', x: 0, z: -57 }, nobles: { n: 'Casas nobles', x: -37, z: -28 }, puerta: { n: 'Puerta', x: 32, z: 6 },
   };
   function alturaBruta(x, z) {
     const colina = 28 * Math.tanh(1.6 * Math.exp(-(x * x / 2300 + (z + 62) * (z + 62) / 1500)));
@@ -58,7 +58,7 @@ function crearCiudad(opciones, R) {
 
   /* ---------------- caminos (con ligera sinuosidad); los vecinos andan por ellos ---------------- */
   const CAM0 = [
-    [[0, 24], [1, 14], [4, 5], [4, 0]], [[0, 24], [-2, 28], [-3, 33]], [[4, 0], [-10, -4], [-20, -9], [-27, -14]], [[4, 0], [9, -10], [13, -17], [15, -22]], [[4, 0], [-8, 0], [-16, -1], [-22, -2]],
+    [[0, 24], [1, 14], [4, 5], [4, 0]], [[0, 24], [-2, 28], [-3, 33]], [[4, 0], [-10, -4], [-22, -14], [-30, -21], [-37, -28]], [[4, 0], [9, -10], [13, -17], [15, -22]], [[4, 0], [-8, 0], [-16, -1], [-22, -2]],
     [[4, 0], [-1, -9], [-7, -14], [-12, -20]], [[-12, -20], [-10, -34], [-5, -46], [0, -57]], [[4, 0], [15, 5], [24, 7], [32, 6]], [[15, -22], [3, -28], [-10, -34]],
   ];
   const nodos = [], ady = [];
@@ -513,7 +513,8 @@ function crearCiudad(opciones, R) {
     capitan = persona('glb:liberto', '', -1.6, 40.5, 1.0, 'Capitán'); capitan.estatico = true; capitan.yaw = -1.6;
     /* asamblea: la tribuna con su orador y el pueblo de pie delante, mirando hacia ella */
     const As = LUG.asamblea, colsA = ['#e8d9b0', '#a4442a', '#f0ead8', '#4a6aa0', '#c9a24a', '#7d8a45', '#b9824a', '#ece2c6', '#e8d9b0', '#a4442a'];
-    for (let i = 0; i < 10; i++) { const fila = i < 5 ? 0 : 1, k = i % 5, p = persona('ciudadana', colsA[i], As.x - 4.2 + k * 2.1 + fila + (azar() - 0.5) * 0.5, As.z + 1.3 + fila * 1.9 + (azar() - 0.5) * 0.4, 0.45, 'Ciudadano'); if (p) { p.estatico = true; p.yaw = Math.PI + (azar() - 0.5) * 0.5; } }
+    for (let i = 0; i < 10; i++) { const th = (i / 9 - 0.5) * 2.5 + (azar() - 0.5) * 0.35, r = 5 + azar() * 4.2, x = As.x + Math.sin(th) * r, z = As.z - 3.5 + Math.cos(th) * r;   // semicírculo irregular ante la tribuna
+      const p = persona('ciudadana', colsA[i], x, z, 0.45, 'Ciudadano'); if (p) { p.estatico = true; p.yaw = Math.atan2(As.x - x, As.z - 3.5 - z) + (i % 4 === 1 ? 1.1 : (azar() - 0.5) * 0.7); } }
     const orador = persona('glb:liberto', '', As.x, As.z - 3.5, 0.98, 'Orador'); orador.estatico = true; orador.dy = 1.5; orador.yaw = 0;
     NP.forEach(([x, z, c, col], i) => { const p = persona(c, col, x + (azar() - 0.5), z + (azar() - 0.5), 0.43 + azar() * 0.05, 'Vecina'); if (i < 3) { p.estatico = true; p.yaw = azar() * 6; } else p.espera = azar() * 3; });
   }
@@ -573,7 +574,17 @@ function crearCiudad(opciones, R) {
 
   /* mapa: vista cenital con lugares rotulados */
   const rotDiv = $('rotulos'); const rots = {};
-  function irALugar(id) {
+  const VISTAS = {   // gobernante (dx, dz respecto al lugar) y cámara (az, el, d) de cada encuadre
+  agora: { x: 1, z: 6.5, az: 0.55, el: 0.3, d: 8.5 }, puerto: { px: 1.2, pz: 19, az: Math.PI - 0.12, el: 0.3, d: 9.5, dy: 0.6 },
+  asamblea: { x: 3.5, z: 4, az: 1.0, el: 0.26, d: 10.5 }, santuario: { x: 0, z: 8, az: 0.3, el: 0.3, d: 12 }, consejo: { x: 0, z: 5, az: 0.2, el: 0.3, d: 9 },
+  nobles: { x: 3, z: 6, az: 0.3, el: 0.3, d: 10 }, casa: { x: 0, z: 5, az: 0.3, el: 0.3, d: 9 }, puerta: { x: 0, z: 4, az: 0.3, el: 0.3, d: 9 },
+};
+function ponEn(id) {   // teletransporta al gobernante y encuadra el lugar (para pruebas y capturas)
+  const l = LUG[id], v = VISTAS[id]; if (!l || !v || !solon) return false;
+  solon.x = v.px ?? l.x + v.x; solon.z = v.pz ?? l.z + v.z; solon.yaw = Math.PI; solon.anda = false; estado.destino = null; ponerMapa(false); cerrarDialogo();
+  cam.az = v.az; cam.el = v.el; cam.d = v.d; cam.dy = v.dy || 0; cam.tx = solon.x; cam.tz = solon.z; return true;
+}
+function irALugar(id) {
     const l = LUG[id]; if (!l || !solon) return false;
     const dz = { santuario: 6, asamblea: 9, puerto: 2 }[id] ?? 3;
     solon.x = l.x + (id === 'agora' ? 3 : 0); solon.z = l.z + dz; solon.yaw = Math.PI; solon.anda = false; estado.destino = null; ponerMapa(false); cam.az = 0; cam.tx = solon.x; cam.tz = solon.z; return true;
@@ -614,7 +625,11 @@ function crearCiudad(opciones, R) {
       mirar.set(lerp(tx, 2, cam.mapaT), lerp(ty, 14, cam.mapaT), lerp(tz, -16, cam.mapaT)); camera.up.set(0, 1, 0).lerp(new THREE.Vector3(0, 0, -1), sstep(0.5, 1, cam.mapaT)).normalize(); camera.lookAt(mirar);
     } else {
       camera.position.set(tx + Math.sin(az) * Math.cos(el) * d, ty + Math.sin(el) * d, tz + Math.cos(az) * Math.cos(el) * d);
-      const hs = H(camera.position.x, camera.position.z) + 0.9; if (camera.position.y < hs) camera.position.y = hs; camera.up.set(0, 1, 0); camera.lookAt(tx, ty, tz);
+      { let tm = 1; const cx = camera.position.x, cy = camera.position.y, cz = camera.position.z;   // si hay una casa entre el gobernante y la cámara, la cámara se acerca y sube un poco
+        for (let i = 1; i <= 16 && tm === 1; i++) { const t = i / 16, x = tx + (cx - tx) * t, z = tz + (cz - tz) * t, y = ty + (cy - ty) * t;
+          for (const o of obst) if (o.r > 2.5 && Math.hypot(x - o.x, z - o.z) < o.r * 1.05 && Math.hypot(tx - o.x, tz - o.z) > o.r * 1.05 && y < H(o.x, o.z) + 1.7 * o.r + 1) { tm = Math.max(0.2, (i - 2) / 16); break; } }
+        if (tm < 1) camera.position.set(tx + (cx - tx) * tm, cy + (1 - tm) * 3 + 0.5, tz + (cz - tz) * tm); }
+      const hs = H(camera.position.x, camera.position.z) + 1.5; if (camera.position.y < hs) camera.position.y = hs; camera.up.set(0, 1, 0); camera.lookAt(tx, ty, tz);
     }
     camera.setViewOffset(innerWidth, innerHeight, 0, hb * innerHeight * (innerWidth > innerHeight ? 0.2 : 0.15), innerWidth, innerHeight);
     sol.target.position.set(cam.mapa ? 2 : tx, 0, cam.mapa ? -16 : tz); sol.target.position.y = cam.mapa ? 10 : ty; sol.position.copy(sol.target.position).addScaledVector(SOLDIR, 110); sol.target.updateMatrixWorld();
@@ -624,7 +639,13 @@ function crearCiudad(opciones, R) {
     if (marcaDestino.material.opacity > 0) { marcaDestino.material.opacity = Math.max(0, marcaDestino.material.opacity - dt * 0.7); marcaDestino.scale.setScalar(1 + (1 - marcaDestino.material.opacity) * 1.2); if (!estado.destino) marcaDestino.material.opacity = Math.max(0, marcaDestino.material.opacity - dt * 3); }
     actualizarHumo(t, dt); pintarGente(t); aguaMat.uniforms.uT.value = t;
     // rótulos
-    if (cam.mapaT > 0.9) { for (const [id, l] of Object.entries(LUG)) { const [x, y, ok] = proyectar(new THREE.Vector3(l.x, H(l.x, l.z) + (id === 'agora' ? 0 : 4), l.z)); const r = rots[id]; const mw = (r.offsetWidth || 90) / 2 + 4; r.style.transform = `translate(${clamp(x, mw, innerWidth - mw).toFixed(1)}px,${clamp(y, 40, innerHeight - 8).toFixed(1)}px) translate(-50%,-100%)`; r.style.visibility = ok ? 'visible' : 'hidden'; } rotMeg.style.display = 'none'; }
+    if (cam.mapaT > 0.9) {
+      const col = [];
+      for (const [id, l] of Object.entries(LUG)) { const [x, y, ok] = proyectar(new THREE.Vector3(l.x, H(l.x, l.z) + (id === 'agora' ? 0 : 4), l.z)); const r = rots[id], mw = (r.offsetWidth || 90) / 2 + 4; col.push({ r, mw, x: clamp(x, mw, innerWidth - mw), y: clamp(y, 40, innerHeight - 8), ok }); }
+      col.sort((a, b) => a.y - b.y);                                  // empuje vertical: el que pisa a otro más arriba baja debajo de él
+      for (let i = 1; i < col.length; i++) for (let j = 0; j < i; j++) if (Math.abs(col[i].x - col[j].x) < col[i].mw + col[j].mw && Math.abs(col[i].y - col[j].y) < 36) col[i].y = col[j].y + 36;
+      for (const c of col) { c.r.style.transform = `translate(${c.x.toFixed(1)}px,${Math.min(c.y, innerHeight - 6).toFixed(1)}px) translate(-50%,-100%)`; c.r.style.visibility = c.ok ? 'visible' : 'hidden'; }
+      rotMeg.style.display = 'none'; }
     else { const [x, y, ok] = proyectar(posGente(megacles, 1.75)); rotMeg.style.display = 'none'; rotMeg.style.transform = `translate(${clamp(x, 52, innerWidth - 52).toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-100%)`; for (const r of Object.values(rots)) r.style.display = 'none'; if (cam.mapaT > 0.1) for (const r of Object.values(rots)) r.style.display = 'block', r.style.visibility = 'hidden'; }
   }
 
@@ -667,7 +688,7 @@ function crearCiudad(opciones, R) {
   let ult = performance.now(), cuadros = 0, tFps = ult;
   const gobernante = () => ({ x: solon.x, z: solon.z, anda: !!solon.anda });
   const aPantalla = (x, z) => { const q = new THREE.Vector3(x, Hp(x, z) + 0.2, z).project(camera); return [(q.x + 1) / 2 * innerWidth, (1 - q.y) / 2 * innerHeight]; };
-  const API = window.__pciudad = { listo: false, fps: 0, dtMax: 0.1, estado, irA: (id) => irALugar(id), mapa: (on) => ponerMapa(!!on), gobernante, aPantalla, lugares: LUG };
+  const API = window.__pciudad = { listo: false, fps: 0, dtMax: 0.1, estado, irA: (id) => irALugar(id), ponEn, mapa: (on) => ponerMapa(!!on), gobernante, aPantalla, lugares: LUG };
   function bucle(ahora) {
     if (muerto) return;
     const dt = Math.min(API.dtMax, (ahora - ult) / 1000); ult = ahora; paso(dt, ahora / 1000);

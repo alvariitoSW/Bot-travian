@@ -52,7 +52,8 @@ try {
   ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'sin desplazamiento horizontal');
   ok(await p.locator('#pc-salir').isVisible(), 'botón «Salir» visible');
   const fps = await p.evaluate(() => window.__pciudad.fps); console.log('      fps (por software): ' + fps);
-  await foto(p, '1-agora-pie');
+  await p.evaluate(() => window.__pciudad.ponEn('agora')); await esperar(p, 3000); await foto(p, '1-agora-pie');
+  await p.evaluate(() => window.__pciudad.irA('agora')); await esperar(p, 800);
 
   // tocar el suelo (un punto del camino proyectado) mueve al gobernante
   const g0 = await gob(p);
@@ -72,9 +73,7 @@ try {
   await p.locator('.pc-rot.pc-btn[data-id="puerto"]').click(); await esperar(p, 1500);
   const g2 = await gob(p), lug = await p.evaluate(() => window.__pciudad.lugares.puerto);
   ok(dist(g2, lug) < 6 && !(await p.evaluate(() => document.querySelector('.pc-rot.pc-btn').style.display === 'block')), 'tocar el rótulo «Puerto» lleva allí y cierra el mapa (' + dist(g2, lug).toFixed(1) + ' m)');
-  await p.evaluate(() => { window.__pciudad.irA('agora'); }); await esperar(p, 400);
-  await andar(p, 1, 20, 9000);                                        // bajar al muelle
-  await esperar(p, 800); await foto(p, '3-puerto-pie');
+  await p.evaluate(() => window.__pciudad.ponEn('puerto')); await esperar(p, 3000); await foto(p, '3-puerto-pie');
 
   // invierno: la luz cambia y los barcos se varan; con seisactia en pie no hay piedras de deuda
   const inv = await p.evaluate(() => { const M = JSON.parse(JSON.stringify(window.__M)); M.estacion = 'invierno'; M.leyes.seisactia = 'en_pie'; window.__o.aplicarMotor(M); return document.querySelector('#pc-linea').textContent; });
@@ -83,8 +82,10 @@ try {
 
   // ---------- horizontal 844x390 ----------
   const q = await abrirPagina(844, 390);
-  await q.evaluate(() => window.__pciudad.irA('santuario')); await esperar(q, 1800); await foto(q, '4-santuario-tumbado');
-  await q.evaluate(() => window.__pciudad.irA('asamblea')); await esperar(q, 1800); await foto(q, '5-asamblea-tumbado');
+  await q.evaluate(() => window.__pciudad.ponEn('santuario')); await esperar(q, 3000); await foto(q, '4-santuario-tumbado');
+  await q.evaluate(() => window.__pciudad.ponEn('asamblea')); await esperar(q, 3000); await foto(q, '5-asamblea-tumbado');
+  await q.evaluate(() => { window.__pciudad.ponEn('puerto'); const M = JSON.parse(JSON.stringify(window.__M)); M.estacion = 'invierno'; window.__o.aplicarMotor(M); }); await esperar(q, 3000); await foto(q, '6-invierno-tumbado');
+  await q.evaluate(() => window.__pciudad.irA('asamblea')); await esperar(q, 500);
   const gq = await gob(q); ok(dist(gq, await q.evaluate(() => window.__pciudad.lugares.asamblea)) < 11, 'en horizontal también se llega a la asamblea');
   const h = await q.evaluate(() => document.documentElement.scrollWidth <= innerWidth); ok(h, 'horizontal: sin desplazamiento');
   await q.evaluate(() => window.__pciudad.mapa(true)); await q.waitForFunction(() => [...document.querySelectorAll('.pc-rot.pc-btn')].every(e => e.style.display === 'block' && e.style.visibility === 'visible'), null, { timeout: 30000 }).catch(() => {});
