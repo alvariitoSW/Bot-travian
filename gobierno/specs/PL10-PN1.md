@@ -76,14 +76,20 @@ de crónica con `quien`, `apariciones++`. Se cuentan en el 3D en PN4/PN21c; aqu�
 
 ## Bots y metas (`test/politeia-motor.test.mjs`, 200 semillas cada uno)
 - **pasivo** (cierra cada estación sin hacer nada): **0 %** llega al final.
-- **azar** (acción al azar): llega al final menos que el listo.
-- **listo** (atiende la peor crisis, prepara heredero, cuida al bando más bajo): **≥ 45 %** llega al final sin repetir;
-  con hasta 3 repeticiones por estación, **≥ 80 %**.
+- **azar** (acción al azar, con su propio rng): **< 15 %** llega al final.
+- **listo** (atiende la crisis de mayor nivel, prepara heredero, cuida al bando más bajo): entre **50 % y 85 %** llega al final
+  sin repetir; con hasta 3 repeticiones por estación, **≥ 90 %**.
+- Ninguna derrota pasa del **70 %** del total de derrotas del pasivo, del azar ni del listo; al menos **5 tipos** de derrota
+  distintos entre los tres bots.
+- Extinción (d11): le pasa al listo alguna vez, **< 10 %**.
+- El listo pasa por una crisis de nivel 3 en **≥ 30 %** de partidas (sustos).
 - Ningún bucle muerto: toda partida acaba en ≤ 200 llamadas; `acciones` nunca vacía sin `fin`.
 - Cada gobernante muere o se retira al menos una vez en ≥ 95 % de las épocas completas (115 años).
-- La extinción (11) pasa alguna vez al azar y < 10 % al listo.
 - Mismo estado con misma semilla (`firma`); dos semillas cuentan crónicas distintas (criterio de oro).
 - `JSON.parse(JSON.stringify(M))` sigue jugando igual a mitad de estación.
-- Imprime una tabla: % final, derrotas por tipo, muertes y sucesiones por partida, estaciones medias.
+- Imprime una tabla: % final, derrotas por tipo, muertes y sucesiones por partida, estaciones medias, repeticiones, sustos.
+
+Reglas añadidas en PN1-ajuste: cada paso del calendario elige su crisis entre varias (la histórica pesa doble); hasta 3 crisis
+extra al azar por estación (`EXTRA`); mala cosecha al azar en otoño (`ESTACION.otoño.mala`); la deriva sale de `DERIVA`.
 
 Todos los números son **provisionales** (se ajustan en datos, no las metas).

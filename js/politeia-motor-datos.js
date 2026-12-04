@@ -7,27 +7,27 @@
 
   // 12 estaciones jugadas + cierre en 479. `linea` = lo que cuenta la crónica al llegar. La estación de cada paso es licencia de juego salvo nota.
   const CALENDARIO = [
-    { anio: -594, estacion: 'primavera', nombre: 'Arcontado de Solón', crisis: { tipo: 'deudas', nivel: 2 }, etiqueta: 'histórico', fuente: 'Aristóteles, Const. Aten. 5–6; Plutarco, Solón 14–15',
+    { anio: -594, estacion: 'primavera', nombre: 'Arcontado de Solón', crisis: [{ tipo: 'deudas', nivel: 1 }, { tipo: 'deudas', nivel: 1 }, { tipo: 'hambre', nivel: 1 }, { tipo: 'revuelta', nivel: 1 }], etiqueta: 'histórico', fuente: 'Aristóteles, Const. Aten. 5–6; Plutarco, Solón 14–15',
       linea: 'Atenas, 594 a.C. Eres arconte y las deudas ahogan a los campesinos.' },
     { anio: -594, estacion: 'verano', nombre: 'Salamina', crisis: { tipo: 'guerra', nivel: 1 }, etiqueta: 'probable', fuente: 'Plutarco, Solón 8–10',
       linea: 'Megara sigue dueña de Salamina. La ciudad pide una decisión.' },
-    { anio: -590, estacion: 'invierno', nombre: 'Tras las reformas', crisis: { tipo: 'revuelta', nivel: 1 }, etiqueta: 'probable', fuente: 'Aristóteles, Const. Aten. 13',
+    { anio: -590, estacion: 'invierno', nombre: 'Tras las reformas', crisis: [{ tipo: 'guerra', nivel: 1 }, { tipo: 'guerra', nivel: 1 }, { tipo: 'hambre', nivel: 1 }, { tipo: 'peste', nivel: 1 }], etiqueta: 'probable', fuente: 'Aristóteles, Const. Aten. 13',
       linea: 'Las reformas no contentan a nadie del todo. En el puerto, cerrado por el invierno, se murmura.' },
     { anio: -561, estacion: 'verano', nombre: 'Pisístrato pide guardia', crisis: { tipo: 'revuelta', nivel: 1 }, etiqueta: 'histórico', fuente: 'Heródoto 1.59–60; Aristóteles, Const. Aten. 14',
       linea: 'Pisístrato se presenta herido ante la asamblea y pide una guardia.' },
-    { anio: -546, estacion: 'otoño', nombre: 'Pisístrato, tirano', crisis: { tipo: 'revuelta', nivel: 2 }, etiqueta: 'histórico', fuente: 'Heródoto 1.62–64; Aristóteles, Const. Aten. 15',
+    { anio: -546, estacion: 'otoño', nombre: 'Pisístrato, tirano', crisis: [{ tipo: 'revuelta', nivel: 1 }, { tipo: 'revuelta', nivel: 1 }, { tipo: 'deudas', nivel: 1 }, { tipo: 'hambre', nivel: 1 }], etiqueta: 'histórico', fuente: 'Heródoto 1.62–64; Aristóteles, Const. Aten. 15',
       linea: 'Pisístrato vuelve por tercera vez y la ciudad queda dividida.' },
     { anio: -514, estacion: 'verano', nombre: 'La conjura de las Panateneas', crisis: { tipo: 'revuelta', nivel: 1 }, etiqueta: 'histórico', fuente: 'Tucídides 6.54–59; Aristóteles, Const. Aten. 18',
       linea: 'En las Panateneas, Harmodio y Aristogitón matan a Hiparco.' },
-    { anio: -508, estacion: 'otoño', nombre: 'Clístenes e Iságoras', crisis: { tipo: 'guerra', nivel: 1 }, etiqueta: 'histórico', fuente: 'Heródoto 5.66–72; Aristóteles, Const. Aten. 20',
+    { anio: -508, estacion: 'otoño', nombre: 'Clístenes e Iságoras', crisis: [{ tipo: 'revuelta', nivel: 1 }, { tipo: 'revuelta', nivel: 1 }, { tipo: 'guerra', nivel: 1 }, { tipo: 'peste', nivel: 1 }], etiqueta: 'histórico', fuente: 'Heródoto 5.66–72; Aristóteles, Const. Aten. 20',
       linea: 'Clístenes e Iságoras se disputan la ciudad. Cleómenes de Esparta se acerca.' },
     { anio: -506, estacion: 'primavera', nombre: 'Beocios y calcidios', crisis: { tipo: 'guerra', nivel: 1 }, etiqueta: 'histórico', fuente: 'Heródoto 5.74–77',
       linea: 'Beocios y calcidios atacan a la vez. Atenas se defiende como ciudad libre.' },
-    { anio: -490, estacion: 'otoño', nombre: 'Maratón', crisis: { tipo: 'guerra', nivel: 1 }, etiqueta: 'histórico', fuente: 'Heródoto 6.102–117',
+    { anio: -490, estacion: 'otoño', nombre: 'Maratón', crisis: [{ tipo: 'revuelta', nivel: 2 }, { tipo: 'revuelta', nivel: 2 }, { tipo: 'guerra', nivel: 2 }, { tipo: 'hambre', nivel: 2 }], etiqueta: 'histórico', fuente: 'Heródoto 6.102–117',
       linea: 'Los persas desembarcan en Maratón.' },
     { anio: -483, estacion: 'primavera', nombre: 'La veta de plata', crisis: { tipo: 'deudas', nivel: 1 }, etiqueta: 'histórico', fuente: 'Heródoto 7.144; Aristóteles, Const. Aten. 22',
       linea: 'Aparece plata en las minas del Laurión y todos discuten qué hacer con ella.' },
-    { anio: -480, estacion: 'verano', nombre: 'La flota', crisis: { tipo: 'guerra', nivel: 2 }, etiqueta: 'histórico', fuente: 'Heródoto 7.139–144, 8.40–41',
+    { anio: -480, estacion: 'verano', nombre: 'La flota', crisis: [{ tipo: 'revuelta', nivel: 1 }, { tipo: 'revuelta', nivel: 1 }, { tipo: 'deudas', nivel: 1 }, { tipo: 'peste', nivel: 1 }], etiqueta: 'histórico', fuente: 'Heródoto 7.139–144, 8.40–41',
       linea: 'Jerjes avanza. Temístocles pide confiar en las naves.' },
     { anio: -480, estacion: 'otoño', nombre: 'Salamina', crisis: { tipo: 'guerra', nivel: 3 }, etiqueta: 'histórico', fuente: 'Heródoto 8.56–96',
       linea: 'La ciudad está evacuada y la flota espera en Salamina.' }
@@ -36,8 +36,8 @@
 
   // Efecto de cada estación al cerrar: grano (cosecha en otoño, consumo mayor en invierno) y renta base. Provisional.
   const ESTACION = {
-    primavera: { grano: -8, plata: 10 }, verano: { grano: -8, plata: 10 },
-    otoño: { grano: 16, plata: 10 }, invierno: { grano: -12, plata: 10 }
+    primavera: { grano: -8, plata: 5 }, verano: { grano: -8, plata: 5 },
+    otoño: { grano: 16, plata: 6, mala: 0.3, malaGrano: -24 }, invierno: { grano: -12, plata: 5 }
   };
 
   // Personas. `bando`: llanura | costa | montana | null. `muerteHist`: año histórico si se conoce (null: sin dato, vale el riesgo por edad).
@@ -65,20 +65,20 @@
   // derrota: id de la derrota que nace si llega a nivel 3 sin atender (revuelta: d4 si concordia < 25, si no d3).
   const CRISIS = {
     hambre: { nombre: 'Hambre', derrota: 'd6', etiqueta: LJ, fuente: 'Heródoto 7.147; Aristóteles, Const. Aten. 16 (la escasez de grano era un riesgo real)',
-      a: { lugar: 'puerto', texto: 'Comprar grano a los mercaderes del Ponto', coste: { plata: 10 }, ef: { ciudad: { grano: 25 }, bandos: { costa: 4 } } },
+      a: { lugar: 'puerto', texto: 'Comprar grano a los mercaderes del Ponto', coste: { plata: 16 }, ef: { ciudad: { grano: 25 }, bandos: { costa: 4 } } },
       b: { lugar: 'consejo', texto: 'Requisar grano de los graneros nobles', coste: {}, ef: { ciudad: { grano: 15, concordia: -2 }, bandos: { llanura: -8, montana: 5 } } } },
     deudas: { nombre: 'Deudas', derrota: 'd3', etiqueta: 'histórico', fuente: 'Aristóteles, Const. Aten. 2, 5–6; Plutarco, Solón 13–15',
-      a: { lugar: 'asamblea', texto: 'Cancelar las deudas ante la asamblea', coste: {}, ef: { ciudad: { concordia: 2 }, bandos: { montana: 10, llanura: -10 } } },
-      b: { lugar: 'casas', texto: 'Pactar plazos con los acreedores', coste: { plata: 10 }, ef: { bandos: { costa: 4, montana: 2 } } } },
+      a: { lugar: 'asamblea', texto: 'Cancelar las deudas ante la asamblea', coste: { plata: 5 }, ef: { ciudad: { concordia: 2 }, bandos: { montana: 10, llanura: -10 } } },
+      b: { lugar: 'casas', texto: 'Pactar plazos con los acreedores', coste: { plata: 16 }, ef: { bandos: { costa: 4, montana: 2 } } } },
     guerra: { nombre: 'Guerra', derrota: 'd5', etiqueta: 'histórico', fuente: 'Heródoto 5.74–77, 6.102–117, 8.40–96',
-      a: { lugar: 'consejo', texto: 'Armar la leva de los ciudadanos', coste: { plata: 8, grano: 6 }, ef: { bandos: { montana: 5, costa: -3 } } },
-      b: { lugar: 'puerto', texto: 'Fletar naves de guerra', coste: { plata: 14 }, ef: { bandos: { costa: 8, montana: -2 } } } },
+      a: { lugar: 'consejo', texto: 'Armar la leva de los ciudadanos', coste: { plata: 11, grano: 9 }, ef: { bandos: { montana: 5, costa: -3 } } },
+      b: { lugar: 'puerto', texto: 'Fletar naves de guerra', coste: { plata: 15 }, ef: { bandos: { costa: 8, montana: -2 } } } },
     revuelta: { nombre: 'Revuelta', derrota: 'd3', etiqueta: 'histórico', fuente: 'Aristóteles, Const. Aten. 13–14; Heródoto 1.59–60',
-      a: { lugar: 'asamblea', texto: 'Escuchar a los descontentos en la asamblea', coste: {}, ef: { ciudad: { concordia: 3 }, bandos: { montana: 6, llanura: -6 } } },
-      b: { lugar: 'ágora', texto: 'Repartir pan en el ágora', coste: { grano: 8 }, ef: { bandos: { montana: 3 } } } },
+      a: { lugar: 'asamblea', texto: 'Escuchar a los descontentos en la asamblea', coste: { plata: 5 }, ef: { ciudad: { concordia: 3 }, bandos: { montana: 6, llanura: -6 } } },
+      b: { lugar: 'ágora', texto: 'Repartir pan en el ágora', coste: { grano: 12 }, ef: { bandos: { montana: 3 } } } },
     peste: { nombre: 'Peste', derrota: 'd9', etiqueta: LJ, fuente: 'Tucídides 2.47–54 (la peste de 430 sirve de modelo; no consta en estas fechas)',
-      a: { lugar: 'santuario', texto: 'Sacrificio por la ciudad en el santuario', coste: { plata: 6 }, ef: { ciudad: { piedad: 15 } } },
-      b: { lugar: 'ágora', texto: 'Cerrar el mercado para frenar el contagio', coste: { plata: 4 }, ef: { ciudad: { concordia: -3, piedad: 5 } } } }
+      a: { lugar: 'santuario', texto: 'Sacrificio por la ciudad en el santuario', coste: { plata: 10 }, ef: { ciudad: { piedad: 15 } } },
+      b: { lugar: 'ágora', texto: 'Cerrar el mercado para frenar el contagio', coste: { plata: 7 }, ef: { ciudad: { concordia: -3, piedad: 5 } } } }
   };
 
   // Acciones sueltas. `req` lo comprueba el motor. `ef`: efecto sobre la ciudad y los bandos.
@@ -89,9 +89,9 @@
     { id: 'ofrenda', lugar: 'santuario', texto: 'Hacer una ofrenda a los dioses', coste: { plata: 4 }, ef: { ciudad: { piedad: 10 } } },
     { id: 'salud', lugar: 'santuario', texto: 'Ofrenda por la salud del gobernante', coste: { plata: 5 }, req: 'enfermo', ef: { ciudad: { piedad: 3 } } },
     { id: 'discurso', lugar: 'asamblea', texto: 'Hablar ante la asamblea', coste: {}, ef: { ciudad: { concordia: 3 }, bandos: { llanura: 2, costa: 2, montana: 2 } } },
-    { id: 'favor_llanura', lugar: 'casas', texto: 'Honrar a las casas de la Llanura', coste: { plata: 6 }, ef: { bandos: { llanura: 12, costa: -2, montana: -2 } } },
-    { id: 'favor_costa', lugar: 'casas', texto: 'Honrar a las casas de la Costa', coste: { plata: 6 }, ef: { bandos: { costa: 12, llanura: -2, montana: -2 } } },
-    { id: 'favor_montana', lugar: 'casas', texto: 'Honrar a las casas de la Montaña', coste: { plata: 6 }, ef: { bandos: { montana: 12, llanura: -2, costa: -2 } } },
+    { id: 'favor_llanura', lugar: 'casas', texto: 'Honrar a las casas de la Llanura', coste: { plata: 5 }, ef: { bandos: { llanura: 12, costa: -2, montana: -2 } } },
+    { id: 'favor_costa', lugar: 'casas', texto: 'Honrar a las casas de la Costa', coste: { plata: 5 }, ef: { bandos: { costa: 12, llanura: -2, montana: -2 } } },
+    { id: 'favor_montana', lugar: 'casas', texto: 'Honrar a las casas de la Montaña', coste: { plata: 5 }, ef: { bandos: { montana: 12, llanura: -2, costa: -2 } } },
     { id: 'boda', lugar: 'casas', texto: 'Concertar una boda con una casa noble', coste: { plata: 10 }, req: 'boda', ef: { bandos: {} } },
     { id: 'educar', lugar: 'casa', texto: 'Educar al heredero', coste: { plata: 4 }, req: 'educar', ef: {} },
     { id: 'presentar', lugar: 'asamblea', texto: 'Presentar al heredero en la asamblea', coste: {}, req: 'presentar', ef: {} },
@@ -143,7 +143,9 @@
   };
 
   // Deriva por cierre y por salto de años. `apoyo`: hacia donde tira el apoyo de los bandos en cada salto (provisional).
-  const DERIVA = { apoyo: 42, piedad: 3, concordiaMal: -8, concordiaBien: 2 };
-  const DATOS = { DERIVA, CALENDARIO, CIERRE, ESTACION, PERSONAS, NOMBRES, CASAS_INV, CRISIS, ACCIONES, CERRAR, HILOS, TEXTOS };
+  const DERIVA = { apoyo: 36, piedad: 3, concordiaMal: -8, concordiaBien: 2 };
+  // Segunda crisis al azar al llegar a una estación (licencia de juego): probabilidad, tipos y probabilidad de nivel 2.
+  const EXTRA = { n: 3, prob: 0.6, alto: 0.5, tipos: ['hambre', 'deudas', 'guerra', 'revuelta', 'peste'] };
+  const DATOS = { EXTRA, DERIVA, CALENDARIO, CIERRE, ESTACION, PERSONAS, NOMBRES, CASAS_INV, CRISIS, ACCIONES, CERRAR, HILOS, TEXTOS };
   if (typeof module !== 'undefined' && module.exports) module.exports = DATOS; else root.POLITEIA_MOTOR_DATOS = DATOS;
 })(typeof self !== 'undefined' ? self : this);

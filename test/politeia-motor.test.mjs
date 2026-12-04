@@ -54,6 +54,8 @@ const BOT = {
   azar: (M, as, r) => as[Math.floor(r() * as.length)].id,
   listo: (M, as) => {
     const ids = as.map(a => a.id), crisis = M.crisis.slice().sort((x, y) => y.nivel - x.nivel);
+    const bajo = Object.keys(M.bandos).sort((x, y) => M.bandos[x].apoyo - M.bandos[y].apoyo)[0];
+    if (M.bandos[bajo].apoyo < 20 && ids.includes('favor_' + bajo) && !crisis.some(c => c.nivel >= 3)) return 'favor_' + bajo;
     for (const c of crisis) for (const k of ['a', 'b']) { const id = 'atender_' + k + ':' + c.tipo; if (ids.includes(id)) return id; }
     for (const id of ['boda', 'educar', 'presentar']) if (ids.includes(id) && !(id === 'boda' && MO.edad(M, M.gobernante) > 50)) return id;
     if (ids.includes('salud')) return 'salud';
@@ -74,14 +76,17 @@ function partidaBot(nombre, sem, repite) {
       break;
     }
     const as = MO.acciones(M); if (!as.length) { M.vacia = true; break; }
-    MO.jugar(M, BOT[nombre](M, as, r));
+    // Al repetir una estación, el jugador prueba otra táctica: parte de sus acciones las elige al azar.
+    const tantea = repite && (rep[M.paso] || 0) > 0 && r() < 0.8;
+    MO.jugar(M, tantea ? (as.length > 1 ? as.filter(a => a.id !== 'cerrar') : as)[Math.floor(r() * Math.max(1, as.length - 1))].id : BOT[nombre](M, as, r));
   }
   return { M, reps, n };
 }
 function corre(nombre, repite) {
-  const t = { final: 0, der: {}, muertes: 0, suc: 0, est: 0, reps: 0, sinSuc: 0, llamadas: 0, vacias: 0, noacaba: 0, N: 200 };
+  const t = { susto: 0, final: 0, der: {}, muertes: 0, suc: 0, est: 0, reps: 0, sinSuc: 0, llamadas: 0, vacias: 0, noacaba: 0, N: 200 };
   for (let s = 1; s <= 200; s++) {
     const { M, reps, n } = partidaBot(nombre, s, repite);
+    if (M.cuenta.susto) t.susto++;
     if (M.vacia) t.vacias++; if (!M.fin) t.noacaba++;
     if (M.cuenta.llamadas > 200 && !repite) t.llamadas++;
     if (M.fin && M.fin.clase === 'final') { t.final++; if (M.cuenta.muertesGob + M.cuenta.retiros < 1) t.sinSuc++; }
@@ -92,18 +97,20 @@ function corre(nombre, repite) {
 }
 const T = { pasivo: corre('pasivo'), azar: corre('azar'), listo: corre('listo'), listoRep: corre('listo', true) };
 // listo sin repetir: ¿llega sin repetir? (misma cifra que T.listo)
-console.log('\nbot            %final  derrotas                                  muertes/p  suces/p  estac/p  repet/p');
-for (const [k, t] of Object.entries(T)) console.log(k.padEnd(14), (t.pct.toFixed(1) + '%').padStart(7), ' ', JSON.stringify(t.der).padEnd(40), (t.muertes / t.N).toFixed(2).padStart(9), (t.suc / t.N).toFixed(2).padStart(8), (t.est / t.N).toFixed(1).padStart(8), (t.reps / t.N).toFixed(2).padStart(8));
+console.log('\nbot            %final  derrotas                                  muertes/p  suces/p  estac/p  repet/p  susto%');
+for (const [k, t] of Object.entries(T)) console.log(k.padEnd(14), (t.pct.toFixed(1) + '%').padStart(7), ' ', JSON.stringify(t.der).padEnd(40), (t.muertes / t.N).toFixed(2).padStart(9), (t.suc / t.N).toFixed(2).padStart(8), (t.est / t.N).toFixed(1).padStart(8), (t.reps / t.N).toFixed(2).padStart(8), Math.round(100 * t.susto / t.N));
 ok(T.pasivo.pct === 0, 'pasivo: 0 % llega al final (' + T.pasivo.pct + ' %)');
-ok(T.azar.pct < T.listo.pct, 'azar llega menos que el listo (' + T.azar.pct + ' < ' + T.listo.pct + ')');
-ok(T.listo.pct >= 45, 'listo sin repetir: ≥ 45 % (' + T.listo.pct + ' %)');
-ok(T.listoRep.pct >= 80, 'listo con hasta 3 repeticiones por estación: ≥ 80 % (' + T.listoRep.pct + ' %)');
+ok(T.azar.pct < 15, 'azar: < 15 % llega al final (' + T.azar.pct + ' %)');
+ok(T.listo.pct >= 50 && T.listo.pct <= 85, 'listo sin repetir: entre 50 % y 85 % (' + T.listo.pct + ' %)');
+ok(T.listoRep.pct >= 90, 'listo con hasta 3 repeticiones por estación: ≥ 90 % (' + T.listoRep.pct + ' %)');
 ok(Object.values(T).every(t => t.vacias === 0 && t.noacaba === 0), 'ningún bucle muerto: todas acaban y acciones nunca vacía');
 ok(T.pasivo.llamadas + T.azar.llamadas + T.listo.llamadas === 0, 'toda partida sin repetir acaba en ≤ 200 llamadas');
-const comp = Math.max(1, T.listo.final + T.azar.final + T.listoRep.final);
+for (const k of ['pasivo', 'azar', 'listo']) { const v = Object.values(T[k].der), tot = v.reduce((x, y) => x + y, 0), m = Math.max(0, ...v); ok(tot === 0 || m / tot <= 0.7, k + ': ninguna derrota pasa del 70 % de sus derrotas (' + (tot ? Math.round(100 * m / tot) : 0) + ' %)'); }
+const tipos = new Set([...Object.keys(T.pasivo.der), ...Object.keys(T.azar.der), ...Object.keys(T.listo.der)]);
+ok(tipos.size >= 5, 'al menos 5 tipos de derrota distintos entre los tres bots (' + tipos.size + ': ' + [...tipos].join(' ') + ')');
 ok(T.listoRep.sinSuc / Math.max(1, T.listoRep.final) <= 0.05 && T.listo.sinSuc / Math.max(1, T.listo.final) <= 0.05, 'el gobernante muere o se retira al menos una vez en ≥ 95 % de épocas completas');
-ok((T.azar.der.d11 || 0) + (T.pasivo.der.d11 || 0) + (T.listo.der.d11 || 0) > 0, 'la extinción (d11) ocurre alguna vez');
-ok((T.listo.der.d11 || 0) / T.listo.N < 0.10, 'la extinción es < 10 % para el listo (' + ((T.listo.der.d11 || 0) / 2) + ' %)');
+ok((T.listo.der.d11 || 0) > 0 && (T.listo.der.d11 || 0) / T.listo.N < 0.10, 'extinción (d11): le pasa al listo alguna vez y < 10 % (' + (100 * (T.listo.der.d11 || 0) / T.listo.N) + ' %)');
+ok(T.listo.susto / T.listo.N >= 0.30, 'el listo pasa por una crisis de nivel 3 en ≥ 30 % de partidas (' + Math.round(100 * T.listo.susto / T.listo.N) + ' %)');
 { const a = partidaBot('listo', 11).M, b = partidaBot('listo', 12).M, ta = a.cronica.map(x => x.texto).join('|'), tb = b.cronica.map(x => x.texto).join('|');
   ok(ta !== tb, 'criterio de oro: dos semillas cuentan crónicas distintas'); }
 console.log(mal ? '\n' + mal + ' fallo(s)' : '\nTodo bien');

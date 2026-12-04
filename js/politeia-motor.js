@@ -21,7 +21,7 @@
     o = o || {};
     const M = { v: 1, rng: (o.semilla == null ? 1 : o.semilla) | 0, epoca: 'atenas-594-479', paso: 0, anio: D.CALENDARIO[0].anio, estacion: D.CALENDARIO[0].estacion, ratos: 4,
       ciudad: { grano: 50, plata: 40, concordia: 60, piedad: 50 }, bandos: {}, personas: [], gobernante: 'solon', casa: 'codro', crisis: [], hilos: [], cronica: [], fin: null, foto: null,
-      cuenta: { llamadas: 0, estaciones: 0, muertesGob: 0, retiros: 0, sucesiones: 0, repeticiones: 0, derrotas: {} }, sig: 1, bajo: { llanura: 0, costa: 0, montana: 0 }, negativos: 0, aviso: false };
+      cuenta: { llamadas: 0, estaciones: 0, muertesGob: 0, retiros: 0, sucesiones: 0, repeticiones: 0, susto: false, derrotas: {} }, sig: 1, bajo: { llanura: 0, costa: 0, montana: 0 }, negativos: 0, aviso: false };
     az(M); az(M);
     M.personas = D.PERSONAS.map(p => Object.assign({}, p, { murio: null, enfermo: false, preparado: 0, hechos: [], apariciones: 0 }));
     for (const b of BANDOS) M.bandos[b] = { apoyo: 50, jefe: null };
@@ -36,7 +36,8 @@
     const c = D.CALENDARIO[M.paso];
     M.anio = c.anio; M.estacion = c.estacion; M.ratos = 4;
     nota(M, 'epoca', c.linea);
-    if (c.crisis) poner(M, c.crisis.tipo, c.crisis.nivel);
+    if (c.crisis) { const o = Array.isArray(c.crisis) ? c.crisis[ent(M, c.crisis.length)] : c.crisis; poner(M, o.tipo, o.nivel); }
+    for (let k = 0; k < D.EXTRA.n; k++) if (M.paso > 0 && M.paso < D.CALENDARIO.length - 1 && az(M) < D.EXTRA.prob) poner(M, D.EXTRA.tipos[ent(M, D.EXTRA.tipos.length)], 1 + (az(M) < D.EXTRA.alto ? 1 : 0));
     for (const h of M.hilos) {
       const def = D.HILOS.find(x => x.id === h.id), et = def.etapas[h.paso];
       if (!et || M.paso < et.paso) continue;
@@ -174,12 +175,13 @@
     const es = D.ESTACION[M.estacion], cu = M.ciudad;
     M.cuenta.estaciones++;
     cu.plata += es.plata; cu.grano = clamp(cu.grano + es.grano, 0, 200);
+    if (es.mala && az(M) < es.mala) { cu.grano = clamp(cu.grano + es.malaGrano, 0, 200); nota(M, 'cosecha', 'La cosecha sale mala.'); }
     for (const c of M.crisis) if (c.tipo === 'guerra' || c.tipo === 'deudas') cu.plata -= 3 * c.nivel;
     // Crisis sin atender suben; nivel 3 sin atender = derrota (nunca en la estación en que aparece).
     for (const c of M.crisis.slice()) {
       if (c.desde === M.paso || c.atend) continue;
       if (c.nivel >= 3) { const d = D.CRISIS[c.tipo].derrota; return derrota(M, c.tipo === 'revuelta' && cu.concordia < 25 ? 'd4' : d), M; }
-      c.nivel++; if (c.nivel === 3 && !c.aviso) { c.aviso = true; nota(M, 'aviso', D.TEXTOS.aviso3[c.tipo]); }
+      c.nivel++; if (c.nivel === 3) M.cuenta.susto = true; if (c.nivel === 3 && !c.aviso) { c.aviso = true; nota(M, 'aviso', D.TEXTOS.aviso3[c.tipo]); }
     }
     for (const c of M.crisis) c.atend = false;
     if (cu.grano < 25) poner(M, 'hambre', 1); else if (cu.grano >= 50) { const h = M.crisis.find(c => c.tipo === 'hambre'); if (h) M.crisis.splice(M.crisis.indexOf(h), 1); }
