@@ -12,7 +12,7 @@ const CAP = process.argv.includes('--capturas'), DIR = path.join(RAIZ, 'gobierno
 const fallos = [], ok = (c, t) => { if (!c) fallos.push(t); console.log((c ? 'bien  ' : 'MAL   ') + t); };
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css', '.svg': 'image/svg+xml', '.json': 'application/json', '.png': 'image/png', '.webp': 'image/webp', '.glb': 'model/gltf-binary', '.woff2': 'font/woff2' };
 const PAGINA = `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>prueba ciudad</title><style>body{margin:0;background:#222}</style></head><body>
-<script src="/js/politeia-motor-datos.js"></script><script src="/js/politeia-motor.js"></script>
+<script src="/js/politeia-motor-datos.js"></script><script src="/js/politeia-motor.js"></script><script src="/js/politeia-voces.js"></script>
 <script type="module">import { abrir } from '/js/politeia-ciudad.js'; window.__ab = abrir; window.__M = POLITEIA_MOTOR.nueva({ semilla: 7 }); window.__o = abrir({ motor: window.__M });</script></body></html>`;
 const srv = createServer((req, res) => {
   const u = decodeURIComponent(req.url.split('?')[0]);
@@ -39,6 +39,8 @@ async function abrirPagina(w, h) {
   await p.waitForTimeout(1500);
   return p;
 }
+const asentada = async (p) => { await p.waitForFunction(() => window.__pciudad.cam.hablaT > 0.985, null, { timeout: 60000 }).catch(() => {}); await p.waitForTimeout(2500); };   // espera a que la cámara llegue (por software y a 2× va a 1 imagen cada pocos s)
+const foto4 = async (p, n) => { if (CAP) await p.screenshot({ path: path.join(DIR, 'PN4-' + n + '.jpg'), type: 'jpeg', quality: 85 }); };
 const gob = p => p.evaluate(() => window.__pciudad.gobernante());
 const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 const andar = async (p, x, z, ms = 5500) => { const [sx, sy] = await p.evaluate(([x, z]) => window.__pciudad.aPantalla(x, z), [x, z]); await p.touchscreen.tap(sx, sy); await p.waitForTimeout(ms); };
@@ -80,6 +82,28 @@ try {
   // invierno: la luz cambia y los barcos se varan; con seisactia en pie no hay piedras de deuda
   const inv = await p.evaluate(() => { const M = JSON.parse(JSON.stringify(window.__M)); M.estacion = 'invierno'; M.leyes.seisactia = 'en_pie'; window.__o.aplicarMotor(M); return document.querySelector('#pc-linea').textContent; });
   ok(/^Invierno/.test(inv), 'aplicarMotor en invierno cambia la línea: «' + inv + '»');
+
+  // PN4: hablar con el interlocutor de cada lugar
+  await p.evaluate(() => window.__o.aplicarMotor(window.__M));   // vuelve al motor real (la prueba de invierno usó una copia)
+  for (const id of ['nobles', 'asamblea', 'consejo', 'agora', 'santuario', 'casa', 'puerto', 'puerta']) {
+    const r = await p.evaluate(id => { window.__pciudad.responder(-1); const ok = window.__pciudad.hablarCon(id); const b = document.querySelector('#pc-bocadillo'); return { ok, abierto: b.classList.contains('pc-abierto'), alto: b.getBoundingClientRect().height / innerHeight, txt: b.innerText.slice(0, 40) }; }, id);
+    ok(r.ok && r.abierto && /Ahora no|«/.test(r.txt + '«'), 'diálogo abierto en «' + id + '» (' + r.txt.replace(/\n/g, ' ') + ')');
+    ok(r.alto <= 0.42, 'el bocadillo de «' + id + '» no pasa del 40 % de la altura (' + (r.alto * 100).toFixed(0) + ' %)');
+    const n = { nobles: 1, asamblea: 2, santuario: 3, puerto: 4 }[id];
+    if (n && CAP) { await asentada(p); await foto4(p, n + (id === 'nobles' ? '-megacles' : id === 'asamblea' ? '-heraldo' : id === 'santuario' ? '-sacerdote' : '-armador')); }
+  }
+  ok(Object.keys(await p.evaluate(() => window.__pciudad.interlocutores)).length === 8, 'hay 8 interlocutores');
+  const antes = await p.evaluate(() => { window.__pciudad.hablarCon('asamblea'); return JSON.stringify({ c: window.__M.cronica.length, l: window.__M.libro.length, r: window.__M.ratos }); });
+  await p.evaluate(() => window.__pciudad.responder(0)); await esperar(p, 400);
+  const desp = await p.evaluate(() => JSON.stringify({ c: window.__M.cronica.length, l: window.__M.libro.length, r: window.__M.ratos }));
+  ok(antes !== desp, 'responder(0) en la asamblea cambia el motor (' + antes + ' → ' + desp + ')');
+  ok(await p.evaluate(() => document.querySelector('#pc-bocadillo').classList.contains('pc-abierto') && !document.querySelector('#pc-bocadillo button')), 'tras decidir el personaje reacciona (sin botones)');
+  await foto4(p, '5-reaccion'); await esperar(p, 3500);
+  ok(await p.evaluate(() => !document.querySelector('#pc-bocadillo').classList.contains('pc-abierto')), 'el bocadillo se cierra solo');
+  // hambre: los puestos del ágora pierden la mercancía
+  const h0 = await p.evaluate(() => window.__pciudad.genero().every(v => v));
+  const h1 = await p.evaluate(() => { const M = JSON.parse(JSON.stringify(window.__M)); M.ciudad.grano = 5; window.__o.aplicarMotor(M); const v = window.__pciudad.genero(); return v.length > 0 && v.every(x => !x); });
+  ok(h0 && h1, 'con hambre se vacían los puestos del ágora');
   await p.close(); }
 
   // ---------- horizontal 844x390 ----------
@@ -87,6 +111,7 @@ try {
   await q.evaluate(() => window.__pciudad.ponEn('santuario')); await esperar(q, 3000); await foto(q, '4-santuario-tumbado');
   await q.evaluate(() => window.__pciudad.ponEn('asamblea')); await esperar(q, 3000); await foto(q, '5-asamblea-tumbado');
   await q.evaluate(() => { window.__pciudad.ponEn('playa'); const M = JSON.parse(JSON.stringify(window.__M)); M.estacion = 'invierno'; window.__o.aplicarMotor(M); }); await esperar(q, 3000); await foto(q, '6-invierno-tumbado');
+  await q.evaluate(() => { window.__pciudad.hablarCon('nobles'); }); await asentada(q); await foto4(q, '6-megacles-tumbado'); await q.evaluate(() => window.__pciudad.responder(-1));
   await q.evaluate(() => window.__pciudad.irA('asamblea')); await esperar(q, 500);
   const gq = await gob(q); ok(dist(gq, await q.evaluate(() => window.__pciudad.lugares.asamblea)) < 11, 'en horizontal también se llega a la asamblea');
   const h = await q.evaluate(() => document.documentElement.scrollWidth <= innerWidth); ok(h, 'horizontal: sin desplazamiento');

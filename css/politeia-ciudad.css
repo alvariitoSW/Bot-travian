@@ -35,3 +35,14 @@
 #pc-bocadillo button small{display:block;font-size:14px;color:#6b4a22;margin-top:2px;line-height:1.25}
 #pc-fundido{position:absolute;inset:0;background:#2a2014;display:grid;place-items:center;font:700 18px Cinzel,Georgia,serif;letter-spacing:.1em;color:#eed9a8;transition:opacity .6s;z-index:9;pointer-events:none}
 @media (orientation:landscape){#pc-bocadillo{left:8px;right:auto;width:46%;max-width:420px;margin:0;max-height:92%;overflow:auto;padding:8px 10px}#pc-bocadillo button{padding:6px 10px}#pc-bocadillo button b{font-size:15px}#pc-bocadillo button small{font-size:13px}#pc-bocadillo .pc-frase{font-size:15px;margin-bottom:6px}}
+
+/* PN4: bocadillo bajo (≤ 40 % de la altura): respuesta en una línea con el coste a la derecha en pequeño */
+#pc-bocadillo{padding:8px 10px;max-height:40vh;overflow:auto}
+#pc-bocadillo .pc-frase{font-size:15px;margin:0 0 6px}
+#pc-bocadillo .pc-frases{gap:5px}
+#pc-bocadillo button{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px}
+#pc-bocadillo button b{font-size:14.5px;line-height:1.2;flex:1}
+#pc-bocadillo button small{font-size:11.5px;margin:0;text-align:right;max-width:36%;flex:none}
+#pc-bocadillo button.pc-no{padding:4px 10px;justify-content:center}
+#pc-bocadillo button.pc-no b{font-size:13px;flex:none}
+@media (orientation:landscape){#pc-bocadillo{max-height:92%}#pc-bocadillo button b{font-size:13.5px}}

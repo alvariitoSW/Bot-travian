@@ -469,8 +469,8 @@ function crearCiudad(opciones, R) {
   /* gestos procedurales (los modelos son rígidos): hablando se inclina y balancea; «asiente» cabecea; «brazos» se agita */
   function gesto(p, t) {
     let tilt = 0, roll = 0, dy = 0;
-    if (estado.hablando === p) { const s = Math.sin(t * 5.3 + p.fase); tilt = 0.05 + 0.035 * s; roll = 0.04 * Math.sin(t * 2.9); dy = 0.015 * Math.abs(s); }
-    const g = p.gest; if (g) { const u = (t - g.t0) / g.dur; if (u >= 1) p.gest = null; else if (g.tipo === 'asiente') tilt += 0.3 * Math.sin(u * Math.PI * 2.5) * (1 - u * 0.5); else { roll += 0.16 * Math.sin(u * Math.PI * 4) * (1 - u); tilt += 0.06 * Math.sin(u * Math.PI); dy += 0.08 * Math.sin(u * Math.PI); } }
+    if (estado.hablando === p) { const s = Math.sin(t * 5.3 + p.fase); tilt = 0.07 + 0.05 * s; roll = 0.06 * Math.sin(t * 2.9); dy = 0.02 * Math.abs(s); }
+    const g = p.gest; if (g) { const u = (t - g.t0) / g.dur; if (u >= 1) p.gest = null; else if (g.tipo === 'asiente') tilt += 0.4 * Math.sin(u * Math.PI * 2.5) * (1 - u * 0.5); else { roll += 0.26 * Math.sin(u * Math.PI * 4) * (1 - u); tilt += 0.1 * Math.sin(u * Math.PI); dy += 0.12 * Math.sin(u * Math.PI); } }
     return [tilt, roll, dy];
   }
   function pintarGente(t) {
@@ -570,9 +570,10 @@ function crearCiudad(opciones, R) {
       if (M.fin) { p.gest = { tipo: 'asiente', t0: estado.t, dur: 1.4 }; tCierre = setTimeout(cerrarDialogo, 3000); }
     } else decir(`<p class="pc-quien"><b>Vecina de la ciudad</b><span class="pc-etq">inventado</span></p><p class="pc-frase">«Buen día, Solón. Dicen que el pueblo espera tus leyes.»</p><div class="pc-frases"><button type="button" data-i="-1" class="pc-no"><b>Ahora no</b></button></div>`);
     /* cámara: desde el hombro de Solón, de tres cuartos, para ver la cara del otro */
-    cam.hx = p.x - dx * 0.1; cam.hz = p.z - dz * 0.1; cam.hd = innerWidth < innerHeight ? 5.4 : 4.6;
+    cam.hx = p.x; cam.hz = p.z; cam.hd = 2.7;   // plano de conversación: a ~2,5 m, a la altura de los ojos, apuntando a su cabeza
     const base = Math.atan2(-dx, -dz), libre = (az) => { for (let i = 1; i <= 10; i++) { const x = cam.hx + Math.sin(az) * cam.hd * i / 10, z = cam.hz + Math.cos(az) * cam.hd * i / 10; for (const o of obst) if (o.r > 1.6 && Math.hypot(x - o.x, z - o.z) < o.r + 0.5) return false; } return true; };
-    cam.hAz = [0.5, -0.5, 1.0, -1.0, 1.5, -1.5, 2.2, -2.2, 3.1].map((k) => base + k).find(libre) ?? base + 0.5;   // el primer ángulo sin casa ni mesa por medio cam.hdy = (p.dy || 0) + (p.obj ? 0.25 : 0.1); cam.voy = 1;
+    cam.hAz = [0.45, -0.45, 0.9, -0.9, 1.4, -1.4, 2.2, -2.2, 3.1].map((k) => base + k).find(libre) ?? base + 0.45;
+    cam.hdy = (p.dy || 0) + 0.38; cam.voy = 1;                              // el ángulo elegido es el primero sin casa ni mesa por medio
   }
   /* responder(i): toca la respuesta i; el interlocutor reacciona con una frase y un gesto, y el bocadillo se cierra solo */
   function responder(i) {
@@ -695,7 +696,7 @@ function irALugar(id) {
         if (tm < 1) camera.position.set(tx + (cx - tx) * tm, cy + (1 - tm) * 3 + 0.5, tz + (cz - tz) * tm); }
       const hs = H(camera.position.x, camera.position.z) + 1.5; if (camera.position.y < hs) camera.position.y = hs; camera.up.set(0, 1, 0); camera.lookAt(tx, ty, tz);
     }
-    camera.setViewOffset(innerWidth, innerHeight, hor ? -hb * innerWidth * 0.2 : 0, hor ? 0 : hb * innerHeight * 0.2, innerWidth, innerHeight);
+    camera.setViewOffset(innerWidth, innerHeight, hor ? -hb * innerWidth * 0.2 : 0, hb * innerHeight * (hor ? 0.14 : 0.34), innerWidth, innerHeight);
     sol.target.position.set(cam.mapa ? 2 : tx, 0, cam.mapa ? -16 : tz); sol.target.position.y = cam.mapa ? 10 : ty; sol.position.copy(sol.target.position).addScaledVector(SOLDIR, 110); sol.target.updateMatrixWorld();
     // anillo de Megacles y destino
     const my = H(megacles.x, megacles.z) + 0.1, pulso = 1 + 0.06 * Math.sin(t * 3), mm = cam.mapaT > 0.5 ? 2.6 : 1;
@@ -755,7 +756,7 @@ function irALugar(id) {
   let ult = performance.now(), cuadros = 0, tFps = ult;
   const gobernante = () => ({ x: solon.x, z: solon.z, anda: !!solon.anda });
   const aPantalla = (x, z) => { const q = new THREE.Vector3(x, Hp(x, z) + 0.2, z).project(camera); return [(q.x + 1) / 2 * innerWidth, (1 - q.y) / 2 * innerHeight]; };
-  const API = window.__pciudad = { listo: false, fps: 0, dtMax: 0.1, estado, irA: (id) => irALugar(id), ponEn, mapa: (on) => ponerMapa(!!on), gobernante, aPantalla, lugares: LUG, hablarCon, responder, interlocutores: {}, obst };
+  const API = window.__pciudad = { listo: false, fps: 0, dtMax: 0.1, estado, irA: (id) => irALugar(id), ponEn, mapa: (on) => ponerMapa(!!on), gobernante, aPantalla, lugares: LUG, hablarCon, responder, interlocutores: {}, obst, cam, genero: () => generoGrupos.map((g) => g.visible) };
   function bucle(ahora) {
     if (muerto) return;
     const dt = Math.min(API.dtMax, (ahora - ult) / 1000); ult = ahora; paso(dt, ahora / 1000);
