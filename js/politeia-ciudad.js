@@ -12,7 +12,7 @@ export function cerrar() { if (actual) actual.cerrar(); }
 const HTML = `<canvas id="pc-lienzo"></canvas><div id="pc-rotulos"></div><div id="pc-linea">Primavera · 594 a.C. · Solón, 44 años</div>
 <button id="pc-salir" type="button">Salir</button><button id="pc-saltar" type="button" hidden>Saltar guía</button>
 <button id="pc-mapa" type="button" aria-label="Ver el mapa de la ciudad"><svg viewBox="0 0 28 28" fill="none" stroke="#f1dca6" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M3 6l7-3 8 3 7-3v19l-7 3-8-3-7 3z"/><path d="M10 3v19M18 6v19"/></svg></button>
-<div id="pc-avisos"></div><div id="pc-frase"></div><div id="pc-pista"></div><div id="pc-guia"></div><div id="pc-bocadillo"></div><div id="pc-pagina"><div class="pc-caja"></div></div><div id="pc-intro" hidden><div class="pc-intro-caja"><p class="pc-quien"><b>Solón</b><span class="pc-etq">personaje real · 40 años</span></p><p class="pc-intro-frase"></p><p class="pc-intro-pie"><span class="pc-intro-puntos"></span> Toca o desliza para seguir</p></div></div><div id="pc-fundido">LA CIUDAD</div>`;
+<div id="pc-avisos"></div><div id="pc-frase"></div><div id="pc-pista"></div><div id="pc-guia"></div><div id="pc-flecha" aria-hidden="true"><span>➤</span></div><div id="pc-bocadillo"></div><div id="pc-pagina"><div class="pc-caja"></div></div><div id="pc-intro" hidden><div class="pc-intro-caja"><p class="pc-quien"><b>Solón</b><span class="pc-etq">personaje real · 40 años</span></p><p class="pc-intro-frase"></p><p class="pc-intro-pie"><span class="pc-intro-puntos"></span> Toca o desliza para seguir</p></div></div><div id="pc-fundido">LA CIUDAD</div>`;
 
 /* PN7: estilos nuevos (línea de arriba con los ratos, presentación de Solón y «Saltar guía» junto a la guía), sin tocar css/ */
 const CSS_PN7 = `#pc-linea{font-size:12px;line-height:1.25;text-align:center;padding:6px 12px;white-space:nowrap}
@@ -28,7 +28,8 @@ const CSS_PN7 = `#pc-linea{font-size:12px;line-height:1.25;text-align:center;pad
 #pc-intro .pc-intro-frase{margin:0 0 8px;font:18px/1.35 Georgia,serif;min-height:3.9em}
 #pc-intro .pc-intro-pie{margin:0;font:13px/1 Georgia,serif;color:#6b4a22;display:flex;align-items:center;gap:10px}
 #pc-intro .pc-intro-puntos{letter-spacing:4px;color:#6a1c14;font-size:15px}
-@media (orientation:landscape){#pc-intro .pc-intro-caja{left:10px;right:auto;width:46%;max-width:420px;margin:0}#pc-intro .pc-intro-frase{font-size:16px;min-height:0}}`;
+@media (orientation:landscape){#pc-intro .pc-intro-caja{left:10px;right:auto;width:46%;max-width:420px;margin:0}#pc-intro .pc-intro-frase{font-size:16px;min-height:0}}
+#pc-flecha{position:absolute;left:0;top:0;width:50px;height:50px;margin:-25px 0 0 -25px;border-radius:50%;background:rgba(28,19,10,.8);border:2px solid #ffcf3a;color:#ffcf3a;display:none;align-items:center;justify-content:center;font-size:26px;line-height:1;pointer-events:none;z-index:5;box-shadow:0 0 14px #ffcf3a99}#pc-flecha span{display:block}`;   /* PN7b: flecha al borde que apunta al aro de la guía cuando no se ve */
 
 export function abrir(opciones) {
   cerrar();
@@ -51,7 +52,7 @@ function crearCiudad(opciones, R) {
 
   /* ---------------- terreno por fórmula: mar al sur (+z), colina del santuario al norte (-z) ---------------- */
   const LUG = {
-    puerto: { n: 'Puerto', x: -3, z: 32 }, agora: { n: 'Ágora', x: 4, z: 0 }, casa: { n: 'Tu casa', x: 15, z: -22 }, consejo: { n: 'Consejo', x: -12, z: -20 }, asamblea: { n: 'Asamblea', x: -22, z: -2 },
+    puerto: { n: 'Puerto', x: -3, z: 32 }, agora: { n: 'Ágora', x: 4, z: 0 }, casa: { n: 'Tu casa', x: 18, z: 0 }, consejo: { n: 'Consejo', x: -12, z: -20 }, asamblea: { n: 'Asamblea', x: -22, z: -2 },
     santuario: { n: 'Santuario', x: 0, z: -57 }, nobles: { n: 'Casas nobles', x: -37, z: -28 }, puerta: { n: 'Puerta', x: 32, z: 6 },
   };
   function alturaBruta(x, z) {
@@ -75,8 +76,8 @@ function crearCiudad(opciones, R) {
 
   /* ---------------- caminos (con ligera sinuosidad); los vecinos andan por ellos ---------------- */
   const CAM0 = [
-    [[0, 24], [1, 14], [4, 5], [4, 0]], [[0, 24], [-2, 28], [-3, 33]], [[4, 0], [-10, -4], [-22, -14], [-30, -21], [-37, -28]], [[4, 0], [9, -10], [13, -17], [15, -22]], [[4, 0], [-8, 0], [-16, -1], [-22, -2]],
-    [[4, 0], [-1, -9], [-7, -14], [-12, -20]], [[-12, -20], [-10, -34], [-5, -46], [0, -57]], [[4, 0], [15, 5], [24, 7], [32, 6]], [[15, -22], [3, -28], [-10, -34]],
+    [[0, 24], [1, 14], [4, 5], [4, 0]], [[0, 24], [-2, 28], [-3, 33]], [[4, 0], [-10, -4], [-22, -14], [-30, -21], [-37, -28]], [[4, 0], [10, -1], [17.6, 0.2]], [[4, 0], [-8, 0], [-16, -1], [-22, -2]],
+    [[4, 0], [-1, -9], [-7, -14], [-12, -20]], [[-12, -20], [-10, -34], [-5, -46], [0, -57]], [[4, 0], [15, 5], [24, 7], [32, 6]], [[4, 0], [9, -10], [13, -17], [3, -28], [-10, -34]],
   ];
   const nodos = [], ady = [];
   const idNodo = (x, z) => { let i = nodos.findIndex((n) => Math.hypot(n[0] - x, n[1] - z) < 0.6); if (i < 0) { nodos.push([x, z]); ady.push([]); i = nodos.length - 1; } return i; };
@@ -268,13 +269,14 @@ function crearCiudad(opciones, R) {
     let ym = 0; for (const [a, b] of [[-2.6, -2.6], [2.6, -2.6], [-2.6, 2.6], [2.6, 2.6]]) ym += H(x + a, z + b); ym /= 4;
     poner(tipo, x, z, yaw, S * k, 0.15, ym); obst.push({ x, z, r: 3.9 * k }); casasPos.push({ x, z, y: ym, k });
   }
-  casa(LUG.casa.x + 5.2, LUG.casa.z + 1.5, 1.2, 'grie_casa_c');                                       // tu casa, algo mayor
+  /* PN7b: tu casa, algo mayor, al borde del ágora (antes en un patio cerrado en la ladera): desde su puerta se ve el ágora con gente y humo (E3) */
+  const CASA_C = { x: LUG.casa.x + 5.5, z: LUG.casa.z - 5 }; casa(CASA_C.x, CASA_C.z, 1.2, 'grie_casa_c');
   casa(LUG.consejo.x - 5, LUG.consejo.z + 1, 1.35, 'grie_casa_e'); casa(LUG.consejo.x + 5.5, LUG.consejo.z + 1.5, 1.2, 'grie_casa_b');
   casa(LUG.nobles.x - 3, LUG.nobles.z + 2, 1.55, 'grie_casa_e'); casa(LUG.nobles.x + 6.5, LUG.nobles.z - 1, 1.4, 'grie_casa_c'); casa(LUG.nobles.x + 0.5, LUG.nobles.z - 8, 1.45, 'grie_casa_d');   // la de Megacles y sus iguales
   for (let i = 0, n = 0; n < 31 && i < 6000; i++) {
     const x = -46 + azar() * 92, z = -48 + azar() * 66, h = H(x, z);
     if (h < 2.2 || pend(x, z) > 0.55 || !libre(x, z, 4.6, 5.4) || Math.hypot(x - LUG.agora.x, z - LUG.agora.z) < 12.5 || Math.hypot(x - LUG.santuario.x, z - LUG.santuario.z) < 17) continue;
-    if (Math.hypot(x - 0, z - 26) < 8 || Math.hypot(x - LUG.consejo.x, z - LUG.consejo.z) < 8 || Math.hypot(x - LUG.casa.x, z - LUG.casa.z) < 8 || Math.hypot(x - LUG.nobles.x, z - LUG.nobles.z) < 14) continue;
+    if (Math.hypot(x - 0, z - 26) < 8 || Math.hypot(x - LUG.consejo.x, z - LUG.consejo.z) < 8 || Math.hypot(x - LUG.casa.x - 2, z - LUG.casa.z) < 11 || Math.hypot(x - LUG.nobles.x, z - LUG.nobles.z) < 14) continue;
     if (Math.abs(x) > 42 - (z + 48) * 0.1) continue;
     casa(x, z, 0.9 + azar() * 0.22, CASAS[n % 5]); n++;
   }
@@ -300,6 +302,7 @@ function crearCiudad(opciones, R) {
   PUESTOS.forEach(([dx, dz], i) => puesto(A.x + dx, A.z + dz, Math.atan2(-dx, -dz) + Math.PI / 2, Hag, i));
   poner('prop_pozo', A.x + 0.5, A.z + 0.5, 0.4, 0.6, 0, Hag); obst.push({ x: A.x + 0.5, z: A.z + 0.5, r: 1.6 });
   poner('prop_carreta', A.x - 9.5, A.z + 6.2, 0.7, 0.6, 0, H(A.x - 9.5, A.z + 6.2)); poner('prop_sacos', A.x - 8.3, A.z + 7.1, 1.2, 0.7); poner('prop_carreta', A.x + 3.6, A.z + 8.6, -0.5, 0.58);
+  poner('prop_carreta', LUG.puerta.x + 2.2, LUG.puerta.z - 0.6, 0.4, 0.58); poner('prop_sacos', LUG.puerta.x + 1.0, LUG.puerta.z - 2.0, 2.0, 0.7); obst.push({ x: LUG.puerta.x + 2.2, z: LUG.puerta.z - 0.6, r: 1.4 });   // PN7b: el carro del campesino a la puerta
   poner('prop_pozo', LUG.nobles.x + 1, LUG.nobles.z + 6.5, 0.7, 0.6); obst.push({ x: LUG.nobles.x + 1, z: LUG.nobles.z + 6.5, r: 1.6 });
   for (const [dx, dz] of [[-9, -3], [10, 4], [-8, 7], [11, -8]]) poner('cipres', LUG.nobles.x + dx, LUG.nobles.z + dz, azar() * 6, 0.62 + azar() * 0.15);
   for (const [dx, dz] of [[-3.2, -3], [3.4, -3.2]]) poner('cipres', LUG.puerta.x + dx, LUG.puerta.z + dz, 0, 0.8);
@@ -381,9 +384,10 @@ function crearCiudad(opciones, R) {
     g.fillStyle = '#' + col.getHexString(); for (let i = 0; i < 128; i += 16) g.fillRect(i, 0, 8, 64); g.fillStyle = 'rgba(0,0,0,.12)'; for (let i = 0; i < 64; i += 3) g.fillRect(0, i, 128, 1);
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; }
   const lona = new THREE.PlaneGeometry(3.7, 2.7);
+  const toldoMallas = [];   // PN7b: la cámara al hombro tampoco se mete bajo un toldo
   for (const t of toldos) {
     const m = new THREE.Mesh(lona, new THREE.MeshLambertMaterial({ map: lonaTex(t.col), side: THREE.DoubleSide })); m.castShadow = m.receiveShadow = true;
-    m.position.set(t.x, t.y + 2.35, t.z); m.rotation.order = 'YXZ'; m.rotation.y = t.yaw; m.rotation.x = -Math.PI / 2 + 0.25; m.rotateY(Math.PI); scene.add(m);
+    m.position.set(t.x, t.y + 2.35, t.z); m.rotation.order = 'YXZ'; m.rotation.y = t.yaw; m.rotation.x = -Math.PI / 2 + 0.25; m.rotateY(Math.PI); scene.add(m); toldoMallas.push(m);
   }
   const poste = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.05, 0.06, 1, 6), new THREE.MeshLambertMaterial({ color: 0x6a4a2c }), postes.length); poste.castShadow = true;
   postes.forEach((p, i) => { poste.setMatrixAt(i, new THREE.Matrix4().compose(new THREE.Vector3(p.x, p.y + 1.15, p.z), new THREE.Quaternion(), new THREE.Vector3(1, 2.3, 1))); }); scene.add(poste);
@@ -393,6 +397,7 @@ function crearCiudad(opciones, R) {
   const humos = [];
   const cercanas = casasPos.map((c) => ({ c, d: Math.hypot(c.x - 4, c.z - 6) })).filter((o) => o.d > 12).sort((a, b) => a.d - b.d).slice(0, 4);
   const nm = new THREE.Vector3();
+  cercanas.push({ c: { x: A.x - 9.2, z: A.z + 0.4, y: Hag - 3.6, k: 1 } });   // PN7b: el fogón de un puesto del ágora: humo a la vista desde la puerta de tu casa (E3)
   for (const o of cercanas) for (let i = 0; i < 9; i++) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: humoTex, transparent: true, depthWrite: false, opacity: 0, fog: true })); sp.renderOrder = 5; scene.add(sp); humos.push({ sp, x: o.c.x + 0.6, z: o.c.z - 0.3, y: o.c.y + 4.3 * o.c.k, t: i / 9 * 7, vida: 7 }); }
   function actualizarHumo(t, dt) { for (const h of humos) { if (h.off) { h.sp.material.opacity = 0; continue; } h.t += dt; if (h.t > h.vida) h.t -= h.vida; const u = h.t / h.vida; h.sp.position.set(h.x + u * 4.5 + Math.sin(u * 5 + h.x) * 0.5, h.y + u * 9, h.z - u * 1.5); h.sp.scale.setScalar(0.9 + u * 4.2); h.sp.material.opacity = Math.sin(Math.min(1, u * 1.15) * Math.PI) * 0.55; } }
 
@@ -524,7 +529,7 @@ function crearCiudad(opciones, R) {
   let solon, megacles, sacerdote, capitan; const vecinosNP = [], corrillo = []; const MODS = { solon: 'plebeyo', meg: 'censor', a: 'esclavo', b: 'liberto', c: 'artesana', cons: 'censor', merc: 'cuestor', esp: 'dama' };
   const MEG = { x: -29.8, z: -19.2 };   // PN7: ante las casas nobles, en sitio despejado (antes pegado a una pared, PN6-9)
   /* PN7: Solón empieza en el umbral de su casa; Timón le espera cerca, junto a su piedra de deuda (horos) */
-  const TIMON = { x: 13.4, z: -22.6 }, UMBRAL = { x: 15.3, z: -18.0, yaw: -Math.PI / 2 }, aTimon = (x, z) => Math.atan2(TIMON.x - x, TIMON.z - z);   // UMBRAL.yaw: de espaldas a su puerta
+  const TIMON = { x: 11.6, z: -0.4 }, UMBRAL = { x: 17.6, z: 0.2, yaw: -0.8 }, aTimon = (x, z) => Math.atan2(TIMON.x - x, TIMON.z - z);   // UMBRAL.yaw: de espaldas a su puerta
   const aro = new THREE.Mesh(new THREE.RingGeometry(0.95, 1.2, 64).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffcf3a, transparent: true, opacity: 1, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }));
   const aro2 = new THREE.Mesh(new THREE.RingGeometry(1.45, 1.55, 64).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffe69a, transparent: true, opacity: 0.8, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }));
   aro.renderOrder = aro2.renderOrder = 4; scene.add(aro, aro2);
@@ -538,8 +543,8 @@ function crearCiudad(opciones, R) {
   let LINEA = 'Primavera · 594 a.C. · Solón, 44 años';
   const cam = { az: 0, el: 0.3, d: 5.4, tx: 0, ty: 0, tz: 0, voy: 0, mapa: false, mapaT: 0, hombro: 0.75 };   // PN7: cámara al hombro (antes 8,2 m y más alta)
   const estado = { congelado: false, hablando: null, destino: null, queHablar: null, t: 0, fotos: 0 };
-  const NP = [[LUG.agora.x - 7.9, LUG.agora.z - 0.8, 'ciudadana', '#e8d9b0'], [LUG.agora.x - 6.2, LUG.agora.z - 6.3, 'ciudadana', '#a4442a'], [LUG.agora.x + 9.2, LUG.agora.z - 4.0, 'ciudadana', '#f0ead8'],
-    [LUG.puerto.x - 3, LUG.puerto.z - 5, 'ciudadana', '#4a6aa0'], [-12, 4, 'ciudadana', '#c9a24a'], [14, -8, 'ciudadana', '#7d8a45'], [-8, -16, 'ciudadana', '#b9824a'], [22, 5, 'ciudadana', '#ece2c6']];
+  const NP = [[LUG.agora.x - 7.9, LUG.agora.z - 0.8, 'ciudadana', '#e8d9b0'], [LUG.agora.x - 6.2, LUG.agora.z - 6.3, 'ciudadana', '#a4442a'], [LUG.agora.x + 2.5, LUG.agora.z - 3.5, 'ciudadana', '#f0ead8'],
+    [LUG.puerto.x - 3, LUG.puerto.z - 5, 'ciudadana', '#4a6aa0'], [-12, 4, 'ciudadana', '#c9a24a'], [9, 3.5, 'ciudadana', '#7d8a45'], [-8, -16, 'ciudadana', '#b9824a'], [22, 5, 'ciudadana', '#ece2c6']];
   function crear() {
     solon = persona('glb:' + MODS.solon, '', UMBRAL.x, UMBRAL.z, 1.0, 'Solón'); solon.yaw = UMBRAL.yaw;
     megacles = persona('glb:' + MODS.meg, '', MEG.x, MEG.z, 1.0, 'Megacles'); megacles.yaw = 0.2; megacles.estatico = true; megacles.voz = 'nobles';
@@ -556,8 +561,10 @@ function crearCiudad(opciones, R) {
     const orador = persona('glb:liberto', '', As.x, As.z - 3.5, 0.98, 'Orador'); orador.estatico = true; orador.dy = 1.5; orador.yaw = 0; orador.voz = 'asamblea';
     /* el resto de interlocutores: un consejero ante su mesa, un mercader en el ágora, tu esposa en casa y un campesino a la puerta */
     for (const [clave, voz, x, z, yaw, nom] of [['cons', 'consejo', LUG.consejo.x - 2.2, LUG.consejo.z + 8.8, 2.9, 'Consejero'], ['merc', 'agora', LUG.agora.x + 5.6, LUG.agora.z - 0.6, 1.9, 'Mercader'],
-      ['esp', 'casa', 15.0, -14.4, 3.6, 'Esposa'], ['a', 'puerta', TIMON.x, TIMON.z, 1.0, 'Timón']]) {
+      ['esp', 'casa', 19.8, -2.8, -1.9, 'Esposa'], ['a', 'puerta', TIMON.x, TIMON.z, 1.0, 'Timón']]) {
       const p = persona('glb:' + MODS[clave], '', x, z, 0.98, nom); p.estatico = true; p.yaw = yaw; p.voz = voz; }
+    /* PN7b: Timón está ahora junto a tu casa; a la puerta de la ciudad llega un campesino con su carro (el rótulo «Puerta» vuelve a llevar a alguien) */
+    { const p = persona('glb:' + MODS.a, '', LUG.puerta.x - 0.6, LUG.puerta.z + 0.8, 0.98, 'Campesino'); if (p) { p.estatico = true; p.yaw = 0.15; } }
     /* corrillo enfadado: cuatro vecinos juntos junto al ágora; solo se ven mientras haya un bando o una revuelta enfadados */
     for (let i = 0; i < 4; i++) { const th = i / 4 * 6.283 + 0.4, x = LUG.agora.x + 2 + Math.sin(th) * 1.1, z = LUG.agora.z + 13 + Math.cos(th) * 1.1; const p = persona('ciudadana', '#8f3a28', x, z, 0.45, 'Vecino enfadado'); if (!p) continue; p.estatico = true; p.oculta = true; p.yaw = Math.atan2(LUG.agora.x + 2 - x, LUG.agora.z + 13 - z); p.sgest = 0.4 * i; corrillo.push(p); }
     NP.forEach(([x, z, c, col], i) => { const p = persona(c, col, x + (azar() - 0.5), z + (azar() - 0.5), 0.43 + azar() * 0.05, 'Vecina'); vecinosNP.push(p); if (i < 3) { p.estatico = true; p.yaw = azar() * 6; } else p.espera = azar() * 3; });
@@ -650,7 +657,7 @@ function crearCiudad(opciones, R) {
         acts.map((a, i) => `<button type="button" data-i="${i}"><b>${html(a.texto.replace(/\s*\([^)]*nivel[^)]*\)/, ''))}</b><small>${pistaCoste(a)}</small></button>`).join('') +
         (M.fin ? '' : '<button type="button" data-i="-1" class="pc-no"><b>Ahora no</b></button>') + '</div>');
       if (M.fin) { p.gest = { tipo: 'asiente', t0: estado.t, dur: 1.4 }; tCierre = setTimeout(cerrarDialogo, 3000); }
-    } else decir(`<p class="pc-quien"><b>Vecina de la ciudad</b><span class="pc-etq">inventado</span></p><p class="pc-frase">«Buen día, Solón. Dicen que el pueblo espera tus leyes.»</p><div class="pc-frases"><button type="button" data-i="-1" class="pc-no"><b>Ahora no</b></button></div>`);
+    } else decir(`<p class="pc-quien"><b>${p.nombre === 'Campesino' ? 'Campesino de la Llanura' : 'Vecina de la ciudad'}</b><span class="pc-etq">inventado</span></p><p class="pc-frase">«Buen día, Solón. Dicen que el pueblo espera tus leyes.»</p><div class="pc-frases"><button type="button" data-i="-1" class="pc-no"><b>Ahora no</b></button></div>`);
     encuadre(p, true);   /* PN7 (CA27): primer plano de frente, sin casa por medio ni muro a menos de 1 m detrás de la cara */
   }
   /* responder(i): toca la respuesta i; el interlocutor reacciona con una frase y un gesto, y el bocadillo se cierra solo */
@@ -695,7 +702,7 @@ function crearCiudad(opciones, R) {
   /* gestos */
   const punt = new Map(); let g0 = null, holdT = 0, pinch0 = 0;
   lienzo.addEventListener('pointerdown', (e) => {
-    if (cam.mapa) return; lienzo.setPointerCapture(e.pointerId); punt.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (cam.mapa) return; try { lienzo.setPointerCapture(e.pointerId); } catch (er) { /* puntero sin captura (eventos sintéticos de las pruebas) */ } punt.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (punt.size === 1) { g0 = { x: e.clientX, y: e.clientY, t: performance.now(), mov: false, held: false }; clearTimeout(holdT);
       holdT = setTimeout(() => { if (g0 && !g0.mov) { const p = personaEn(g0.x, g0.y, 70); if (p) { g0.held = true; const d = Math.hypot(p.x - solon.x, p.z - solon.z); if (d > 5.5) irA(p.x + (solon.x - p.x) / d * 3.2, p.z + (solon.z - p.z) / d * 3.2, p); else hablar(p); } } }, 400); }
     else { g0 && (g0.mov = true); const a = [...punt.values()]; pinch0 = Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y); }
@@ -704,7 +711,7 @@ function crearCiudad(opciones, R) {
     const q = punt.get(e.pointerId); if (!q) return; const dx = e.clientX - q.x, dy = e.clientY - q.y; q.x = e.clientX; q.y = e.clientY;
     if (punt.size === 2) { const a = [...punt.values()], d = Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y); if (pinch0 > 0) cam.d = clamp(cam.d * pinch0 / d, 3.2, 26); pinch0 = d; return; }
     if (g0 && !g0.mov && Math.hypot(e.clientX - g0.x, e.clientY - g0.y) > 8) g0.mov = true;
-    if (g0 && g0.mov) { cam.az -= dx * 0.0065; cam.el = clamp(cam.el + dy * 0.004, 0.08, 1.2); }
+    if (g0 && g0.mov) { cam.az -= dx * 0.0065; cam.el = clamp(cam.el + dy * 0.004, 0.08, 1.2); cam.tocado = performance.now(); }
   });
   const fin = (e) => { punt.delete(e.pointerId); pinch0 = 0; clearTimeout(holdT);
     if (g0 && punt.size === 0 && !g0.mov && !g0.held && performance.now() - g0.t < 400) { const p = personaEn(g0.x, g0.y, 38); if (p && Math.hypot(p.x - solon.x, p.z - solon.z) > 0) irA(p.x + (solon.x - p.x) * 0.0, p.z, null); else { const s = suelo(g0.x, g0.y); if (s) irA(s.x, s.z); } }
@@ -714,7 +721,7 @@ function crearCiudad(opciones, R) {
   lienzo.addEventListener('contextmenu', (e) => e.preventDefault());
   const teclas = {}; onW('keydown', (e) => { teclas[e.code] = true; }); onW('keyup', (e) => { teclas[e.code] = false; });
   let ratonDown = false; lienzo.addEventListener('mousedown', (e) => { if (e.button === 2) ratonDown = true; }); onW('mouseup', () => { ratonDown = false; });
-  onW('mousemove', (e) => { if (ratonDown) { cam.az -= e.movementX * 0.005; cam.el = clamp(cam.el + e.movementY * 0.004, 0.08, 1.2); } });
+  onW('mousemove', (e) => { if (ratonDown) { cam.az -= e.movementX * 0.005; cam.el = clamp(cam.el + e.movementY * 0.004, 0.08, 1.2); cam.tocado = performance.now(); } });
 
   /* mapa: vista cenital con lugares rotulados */
   const rotDiv = $('rotulos'); const rots = {};
@@ -734,7 +741,7 @@ function ponEn(id) {   // teletransporta al gobernante y encuadra el lugar (para
 }
 function irALugar(id) {
     const l = LUG[id]; if (!l || !solon) return false; if (guiaPaso === 'd' && id === 'nobles') guiaVa('e');
-    const dz = { santuario: 6, asamblea: 9, puerto: 2 }[id] ?? 3;
+    const dz = { santuario: 6, asamblea: 9, puerto: 2, puerta: 5 }[id] ?? 3;
     solon.x = id === 'nobles' ? MEG.x + 0.8 : l.x + (id === 'agora' ? 3 : 0); solon.z = id === 'nobles' ? MEG.z + 4.6 : l.z + dz; solon.yaw = Math.PI; solon.anda = false; estado.destino = null; ponerMapa(false); cam.az = 0; cam.tx = solon.x; cam.tz = solon.z; return true;
   }
   for (const [id, l] of Object.entries(LUG)) { const b = document.createElement('div'); b.className = 'pc-rot pc-btn' + (id === 'agora' ? ' pc-espera' : ''); b.textContent = l.n; b.setAttribute('role', 'button'); b.dataset.id = id; rotDiv.appendChild(b); rots[id] = b;
@@ -749,6 +756,85 @@ function irALugar(id) {
   onW('resize', tamano); tamano();
   const fuerza = new THREE.Vector3(); const mirar = new THREE.Vector3(); const qpos = new THREE.Vector3();
   const hb0 = (hb) => hb > 0.02;
+  /* PN7b (CA31): la cámara al hombro nunca se mete en una casa ni queda tapada. Rayos en los dos sentidos (desde dentro de una casa
+     no se ve su pared) y al relieve. Si detrás de Solón hay algo, gira hacia el lado libre más cercano y, si no, se acerca; nunca sube a vista de pájaro. */
+  const vA = new THREE.Vector3(), vB = new THREE.Vector3();
+  function tapa(x0, y0, z0, x1, y1, z1, margen = 0.05) {
+    const dx = x1 - x0, dy = y1 - y0, dz = z1 - z0, L = Math.hypot(dx, dy, dz); if (L < 0.05) return false;
+    rc.near = 0.05; rc.far = Math.max(0.06, L - margen);
+    const ss = solidos.concat(toldoMallas);
+    rc.set(vA.set(x0, y0, z0), vB.set(dx / L, dy / L, dz / L)); if (rc.intersectObjects(ss, true).length) return true;
+    rc.set(vA.set(x1, y1, z1), vB.set(-dx / L, -dy / L, -dz / L)); if (rc.intersectObjects(ss, true).length) return true;
+    for (let i = 1; i < 10; i++) { const t = i / 10; if (Hp(x0 + dx * t, z0 + dz * t) > y0 + dy * t - 0.05) return true; }
+    return false;
+  }
+  function poseHombro(az, d, el) {   // dónde queda la cámara de seguimiento para ese giro (mismas cuentas que paso())
+    const hor = innerWidth > innerHeight, e = hor ? el * 0.8 : el, dd = hor ? d * 1.25 : d, k = cam.hombro || 0;
+    const tx = solon.x + Math.cos(az) * k, tz = solon.z - Math.sin(az) * k, ty = Hp(tx, tz) + 1.35 + (cam.dy || 0);
+    return { tx, ty, tz, x: tx + Math.sin(az) * Math.cos(e) * dd, y: ty + Math.sin(e) * dd, z: tz + Math.cos(az) * Math.cos(e) * dd };
+  }
+  function camLibre(az, d, el, bordes) {
+    const c = poseHombro(az, d, el), y0 = Hp(solon.x, solon.z); if (c.y < H(c.x, c.z) + 0.6) return false;
+    if (tapa(solon.x, y0 + 1.55, solon.z, c.x, c.y, c.z) || tapa(solon.x, y0 + 0.7, solon.z, c.x, c.y, c.z) || tapa(c.tx, c.ty, c.tz, c.x, c.y, c.z)) return false;
+    { const f = Math.atan2(c.tx - c.x, c.tz - c.z), up = Math.tan(camera.fov * Math.PI / 360) * 0.8; rc.near = 0.05; rc.far = 3; rc.set(vA.set(c.x, c.y, c.z), vB.set(Math.sin(f), up, Math.cos(f)).normalize()); if (rc.intersectObjects(toldoMallas, false).length) return false; }   // sin toldo pegado encima del cuadro
+    if (!bordes) return true;
+    /* y sin pared pegada a los lados del cuadro (tumbado se ve mucho de lado: PN7b) */
+    const hf = Math.atan(Math.tan(camera.fov * Math.PI / 360) * innerWidth / innerHeight) * 0.85, f = Math.atan2(c.tx - c.x, c.tz - c.z);
+    for (const sg of [-1, 1]) { const a = f + sg * hf; rc.near = 0.05; rc.far = 4.5; rc.set(vA.set(c.x, c.y - 0.3, c.z), vB.set(Math.sin(a), -0.05, Math.cos(a)).normalize()); if (rc.intersectObjects(solidos, true).length) return false; }
+    return true;
+  }
+  const GIROS = [0, 0.2, -0.2, 0.4, -0.4, 0.6, -0.6, 0.85, -0.85, 1.1, -1.1, 1.4, -1.4, 1.75, -1.75, 2.1, -2.1, 2.5, -2.5, 2.9, -2.9];
+  function buscarHombro(az0, d, el, fijo) {
+    if (fijo) { for (const dk of [1, 0.78, 0.6, 0.45, 0.35]) if (camLibre(az0, d * dk, el)) return { az: az0, dk }; return { az: az0, dk: 0.35 }; }   // mientras arrastras: tu giro manda; solo se acerca
+    for (const k of GIROS.slice(0, 13)) if (camLibre(az0 + k, d, el, true)) return { az: az0 + k, dk: 1 };   // primero, cuadro limpio sin girar demasiado
+    for (const dk of [1, 0.78, 0.6, 0.45]) { if (d * dk < 2.2 && dk < 1) break; for (const k of GIROS) if (camLibre(az0 + k, d * dk, el)) return { az: az0 + k, dk }; }
+    return null;
+  }
+  /* a quién manda buscar la guía: la cámara se orienta para dejarlo ver (Timón, luego Megacles, el heraldo, tu esposa) */
+  function guiaMira() {
+    if (!guiaPaso) return null; if (guiaPaso === 'a') return guiaObj || null;
+    if (guiaAro) return guiaAro; return null;
+  }
+  /* dónde va el aro dorado de alguien: a sus pies; si está subido en la tribuna, en el suelo delante de los escalones (si no, lo tapa el muro) */
+  function sitioAro(p) {
+    if ((p.dy || 0) > 0.3) { const x = p.x + Math.sin(p.yaw) * 3.1, z = p.z + Math.cos(p.yaw) * 3.1; return { x, y: Hp(x, z) + 0.1, z }; }
+    return { x: p.x, y: Hp(p.x, p.z) + (p.dy || 0) + 0.1, z: p.z };
+  }
+  /* el aro que pide la guía ahora mismo: el del suelo (paso a) o el del interlocutor */
+  function aroObjetivo() {
+    if (!guiaPaso || cam.mapa) return null;
+    if (guiaPaso === 'a' && guiaPunto) return { x: guiaPunto.x, y: Hp(guiaPunto.x, guiaPunto.z) + 0.12, z: guiaPunto.z };
+    if (guiaAro && estado.hablando !== guiaAro) return sitioAro(guiaAro);
+    return null;
+  }
+  const flecha = $('flecha'); let tFlecha = 0; const vistaAro = { hay: false, dentro: false, tapado: false, flecha: false, x: 0, y: 0 };
+  function zonaLibre() {   // la parte de la pantalla donde un aro se ve: sin la línea de arriba ni la caja de la guía
+    const top = innerWidth > innerHeight ? 64 : 92, g = $('guia'), rg = g && g.style.display !== 'none' ? g.getBoundingClientRect() : null;
+    const sb = $('saltar'), rs = sb && !sb.hidden ? sb.getBoundingClientRect() : null, bottom = Math.min(rg && rg.height ? rg.top - 10 : innerHeight - 14, rs && rs.height ? rs.top - 8 : innerHeight);   // tumbado, la caja de la guía va abajo a la derecha: se quita la franja de abajo
+    return { l: 14, r: innerWidth - 14, t: top, b: Math.max(top + 120, bottom) };
+  }
+  function mirarAro(dt) {
+    tFlecha -= dt; if (tFlecha > 0) return; tFlecha = 0.15;
+    const o = aroObjetivo(); vistaAro.hay = !!o;
+    if (!o || bocadillo.classList.contains('pc-abierto') || introI >= 0 || pagAbierta) { vistaAro.flecha = false; flecha.style.display = 'none'; return; }
+    camera.updateMatrixWorld(); const q = new THREE.Vector3(o.x, o.y, o.z).project(camera), detras = q.z > 1, Z = zonaLibre();
+    let sx = (q.x + 1) / 2 * innerWidth, sy = (1 - q.y) / 2 * innerHeight; if (detras) { sx = innerWidth - sx; sy = innerHeight - sy; }
+    const dentro = !detras && sx >= Z.l && sx <= Z.r && sy >= Z.t && sy <= Z.b;
+    const cp = camera.position; let vis = 0; for (const [ax, az] of [[0, 0], [1.5, 0], [-1.5, 0], [0, 1.5], [0, -1.5]]) if (!tapa(cp.x, cp.y, cp.z, o.x + ax, o.y + 0.08, o.z + az, 0.15)) vis++;
+    const tapado = vis === 0;
+    Object.assign(vistaAro, { dentro, tapado, x: sx, y: sy });
+    if (dentro && !tapado) { vistaAro.flecha = false; flecha.style.display = 'none'; return; }
+    /* flecha en el borde, en la dirección del aro (si está detrás de la cámara o tapado, hacia donde queda en el suelo) */
+    const cx = (Z.l + Z.r) / 2, cy = (Z.t + Z.b) / 2; let dx = sx - cx, dy = sy - cy;
+    if (tapado && dentro) {   // en pantalla pero detrás de algo: la flecha encima de donde está, apuntando hacia abajo
+      const fx = clamp(sx, Z.l + 30, Z.r - 30), fy = clamp(sy - 46, Z.t + 30, Z.b - 30); flecha.style.display = 'flex'; flecha.style.transform = `translate(${fx.toFixed(1)}px,${fy.toFixed(1)}px)`; flecha.firstChild.style.transform = 'rotate(1.571rad)'; Object.assign(vistaAro, { flecha: true, fx, fy }); return;
+    }
+    if (Math.hypot(dx, dy) < 1) dy = -1;
+    const m = 30, kx = dx ? ((dx > 0 ? Z.r - m : Z.l + m) - cx) / dx : Infinity, ky = dy ? ((dy > 0 ? Z.b - m : Z.t + m) - cy) / dy : Infinity, k = Math.min(Math.abs(kx), Math.abs(ky));
+    const fx = clamp(cx + dx * k, Z.l + m, Z.r - m), fy = clamp(cy + dy * k, Z.t + m, Z.b - m);
+    flecha.style.display = 'flex'; flecha.style.transform = `translate(${fx.toFixed(1)}px,${fy.toFixed(1)}px)`; flecha.firstChild.style.transform = `rotate(${Math.atan2(dy, dx).toFixed(3)}rad)`;
+    Object.assign(vistaAro, { flecha: true, fx, fy });
+  }
   function paso(dt, t) {
     estado.t = t;
     if (!estado.congelado) {
@@ -766,7 +852,17 @@ function irALugar(id) {
     cam.mapaT = lerp(cam.mapaT, cam.mapa ? 1 : 0, 1 - Math.exp(-dt * 4)); cam.hablaT = lerp(cam.hablaT || 0, cam.voy, 1 - Math.exp(-dt * 4));
     const hb = cam.hablaT || 0; const hor = innerWidth > innerHeight;   // en horizontal, la cámara más baja y más lejos
     if (solon.anda && !(g0 && g0.mov) && !cam.mapa && !hb0(hb)) cam.az += difAng(solon.yaw + Math.PI, cam.az) * (1 - Math.exp(-dt * 1.6));   // PN7: al andar, la cámara vuelve poco a poco detrás de él
-    let az = cam.az, el = hor ? cam.el * 0.8 : cam.el, d = hor ? cam.d * 1.25 : cam.d, tx = cam.tx, tz = cam.tz;
+    if (!cam.mapa && cam.mapaT < 0.05 && hb < 0.05 && !cam.foco) {   // PN7b: cámara al hombro siempre, libre de casas y mirando a quien busca la guía
+      const arrastra = !!(g0 && g0.mov) || ratonDown, quieto = !arrastra && performance.now() - (cam.tocado || 0) > 2500;
+      if (quieto && (solon.anda || guiaPaso)) { cam.el += (clamp(cam.el, 0.12, 0.42) - cam.el) * (1 - Math.exp(-dt * 2)); if (cam.d > 9) cam.d += (9 - cam.d) * (1 - Math.exp(-dt * 2)); }
+      const ob = quieto && !solon.anda ? guiaMira() : null;
+      if (ob && Math.hypot(ob.x - solon.x, ob.z - solon.z) < 45 && Math.hypot(ob.x - solon.x, ob.z - solon.z) > 0.5) cam.az += difAng(Math.atan2(solon.x - ob.x, solon.z - ob.z), cam.az) * (1 - Math.exp(-dt * 1.5));
+      cam.tLibre = (cam.tLibre || 0) - dt;
+      if (cam.tLibre <= 0 || cam.libre === undefined) { cam.tLibre = 0.25; cam.libre = buscarHombro(cam.az, cam.d, cam.el, arrastra); }
+      if (cam.libre && !arrastra) cam.az += difAng(cam.libre.az, cam.az) * (1 - Math.exp(-dt * 7));
+      cam.dk = lerp(cam.dk || 1, cam.libre ? cam.libre.dk : 0.45, 1 - Math.exp(-dt * 5));
+    } else cam.dk = lerp(cam.dk || 1, 1, 1 - Math.exp(-dt * 5));
+    let az = cam.az, el = hor ? cam.el * 0.8 : cam.el, d = (hor ? cam.d * 1.25 : cam.d) * (cam.dk || 1), tx = cam.tx, tz = cam.tz;
     { const k = (cam.hombro || 0) * (1 - hb) * (1 - cam.mapaT); tx += Math.cos(az) * k; tz -= Math.sin(az) * k; }   // PN7 (CA31): al hombro, Solón a la izquierda del centro
     if (hb > 0.001 && cam.hx !== undefined) { const da = Math.atan2(Math.sin(cam.hAz - az), Math.cos(cam.hAz - az)); az += da * hb; el = lerp(el, 0.1, hb); d = lerp(d, cam.hd || 5, hb); tx = lerp(tx, cam.hx, hb); tz = lerp(tz, cam.hz, hb); }
     const ty = Hp(tx, tz) + lerp(1.35, 1.3, hb) + (cam.dy || 0) + hb * (cam.hdy || 0);
@@ -776,10 +872,7 @@ function irALugar(id) {
       mirar.set(lerp(tx, 2, cam.mapaT), lerp(ty, 14, cam.mapaT), lerp(tz, -16, cam.mapaT)); camera.up.set(0, 1, 0).lerp(new THREE.Vector3(0, 0, -1), sstep(0.5, 1, cam.mapaT)).normalize(); camera.lookAt(mirar);
     } else {
       camera.position.set(tx + Math.sin(az) * Math.cos(el) * d, ty + Math.sin(el) * d, tz + Math.cos(az) * Math.cos(el) * d);
-      if (hb < 0.5) { let tm = 1; const cx = camera.position.x, cy = camera.position.y, cz = camera.position.z;   // si hay una casa entre el gobernante y la cámara, la cámara se acerca y sube un poco (en el primer plano no: su encuadre ya busca hueco, PN7)
-        for (let i = 1; i <= 16 && tm === 1; i++) { const t = i / 16, x = tx + (cx - tx) * t, z = tz + (cz - tz) * t, y = ty + (cy - ty) * t;
-          for (const o of obst) if (o.r > 2.5 && Math.hypot(x - o.x, z - o.z) < o.r * 1.05 && Math.hypot(tx - o.x, tz - o.z) > o.r * 1.05 && y < H(o.x, o.z) + 1.7 * o.r + 1) { tm = Math.max(0.2, (i - 2) / 16); break; } }
-        if (tm < 1) camera.position.set(tx + (cx - tx) * tm, cy + (1 - tm) * 3 + 0.5, tz + (cz - tz) * tm); }
+      /* PN7b: ya no se acerca y sube cuando hay una casa detrás (eso la dejaba cenital, PN7-ex-4): la busca libre buscarHombro() */
       const hs = H(camera.position.x, camera.position.z) + 1.5; if (camera.position.y < hs) camera.position.y = hs; camera.up.set(0, 1, 0); camera.lookAt(tx, ty, tz);
     }
     camera.setViewOffset(innerWidth, innerHeight, hor ? -hb * innerWidth * 0.2 : 0, hb * innerHeight * (hor ? 0.14 : 0.34), innerWidth, innerHeight);
@@ -791,9 +884,9 @@ function irALugar(id) {
     secoU.value += (secoMeta - secoU.value) * (1 - Math.exp(-dt * 1.5));
     if (enfado) for (const p of corrillo) if (!p.gest && t >= (p.sgest || 0)) { p.gest = { tipo: 'brazos', t0: t, dur: 1.4 }; p.sgest = t + 1.8 + azar() * 1.6; }
     { const on = guiaPaso === 'a' && !!guiaPunto && !cam.mapa; aroSuelo.visible = on; if (on) { aroSuelo.position.set(guiaPunto.x, Hp(guiaPunto.x, guiaPunto.z) + 0.12, guiaPunto.z); aroSuelo.scale.setScalar(1.3 + 0.14 * Math.sin(t * 3.2)); } }
-    for (const p of gente) if (p.voz) { const a = aroDe(p), on = (esperanIds.includes(p.voz) || p === guiaAro) && estado.hablando !== p && !cam.mapa; a.visible = on; if (on) { a.position.set(p.x, Hp(p.x, p.z) + (p.dy || 0) + 0.1, p.z); a.scale.setScalar((p === guiaAro ? 1.45 : 1) * (1 + 0.12 * Math.sin(t * 3.2 + p.fase))); } }
+    for (const p of gente) if (p.voz) { const a = aroDe(p), on = (esperanIds.includes(p.voz) || p === guiaAro) && estado.hablando !== p && !cam.mapa; a.visible = on; if (on) { const sa = sitioAro(p); a.position.set(sa.x, sa.y, sa.z); a.scale.setScalar((p === guiaAro ? 1.45 : 1) * (1 + 0.12 * Math.sin(t * 3.2 + p.fase))); } }
     { const ocu = cam.mapa || bocadillo.classList.contains('pc-abierto') || !!guiaPaso || introI >= 0; if (ocu !== avOculto) { avOculto = ocu; $('avisos').style.display = ocu || !avisosL.length ? 'none' : ''; if (ocu) $('frase').style.opacity = 0; } }
-    guiaTick(); actualizarHumo(t, dt); pintarGente(t); aguaMat.uniforms.uT.value = t;
+    dtG = dt; guiaTick(); mirarAro(dt); actualizarHumo(t, dt); pintarGente(t); aguaMat.uniforms.uT.value = t;
     // rótulos
     if (cam.mapaT > 0.9) {
       const col = [];
@@ -895,7 +988,7 @@ function irALugar(id) {
   }
 
   /* ---------------- PN5·E3: guía de la primera estación, qué cambió y páginas de cierre ---------------- */
-  let guiaCam0 = null, guiaPunto = null, guiaOk = false, guiaPaso = null, guiaAro = null, guiaObj = null, guiaRot = null, ini = null, tCambio = 0, cambioTxt = '', pagAbierta = false, guiaPuesto = null, pagFns = {};
+  let guiaT0 = 0, guiaQuieto = 0, guiaCerca = 0, dtG = 0, guiaCam0 = null, guiaPunto = null, guiaOk = false, guiaPaso = null, guiaAro = null, guiaObj = null, guiaRot = null, ini = null, tCambio = 0, cambioTxt = '', pagAbierta = false, guiaPuesto = null, pagFns = {};
   const MARCA = 'aqvila-politeia-guia-v1';
   const marcaVista = () => { try { return !!localStorage.getItem(MARCA); } catch (e) { return false; } };
   const marcarVista = () => { try { localStorage.setItem(MARCA, '1'); } catch (e) { /* sin almacenamiento */ } };
@@ -909,7 +1002,7 @@ function irALugar(id) {
   }
   function rotEspera() { for (const [id, b] of Object.entries(rots)) b.classList.toggle('pc-espera', guiaPaso ? id === guiaRot : id === 'agora'); }
   function guiaVa(n) {
-    guiaPaso = n; guiaAro = n === 'b' ? guiaObj : n === 'e' ? guiaDe('nobles') : n === 'f' ? guiaDe('asamblea') : n === 'g' ? guiaDe('casa') : null;
+    guiaPaso = n; guiaT0 = estado.t; guiaQuieto = 0; guiaCerca = 0; guiaAro = n === 'b' ? guiaObj : n === 'e' ? guiaDe('nobles') : n === 'f' ? guiaDe('asamblea') : n === 'g' ? guiaDe('casa') : null;
     guiaRot = n === 'd' ? 'nobles' : n === 'f' ? 'asamblea' : n === 'g' ? 'casa' : null; rotEspera(); $('mapa').classList.toggle('pc-pulsa', n === 'c');
   }
   function guiaHabla(p) {   // al abrir una conversación
@@ -924,6 +1017,17 @@ function irALugar(id) {
   const guiaPuntua = (x, z) => { const q = aPantalla(x, z); return Math.abs(q[1] / innerHeight - 0.47) + Math.abs(q[0] / innerWidth - 0.5) * 0.5; };
   function guiaElegir(obj) {
     camera.updateMatrixWorld(); const a0 = Math.atan2(obj.x - solon.x, obj.z - solon.z); let mejor = null, mp = Infinity, rescate = null, rp = Infinity;
+    /* PN7b: primero, un sitio a 2,6-3,2 m de quien espera, de cara a él y a la vista (al llegar, te habla); que obligue a andar al menos 2,4 m */
+    if (obj && Math.hypot(obj.x - solon.x, obj.z - solon.z) < 14) {
+      const b0 = Math.atan2(solon.x - obj.x, solon.z - obj.z), cp = camera.position;
+      for (const r of [2.9, 2.6, 3.2]) for (let k = 0; k < 15; k++) {
+        const a = b0 + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 0.2, x = obj.x + Math.sin(a) * r, z = obj.z + Math.cos(a) * r;
+        if (Math.hypot(x - solon.x, z - solon.z) < 2.4 || H(x, z) < 1.2 || pend(x, z) > 0.62 || obst.some((o) => Math.hypot(o.x - x, o.z - z) < o.r + 0.5)) continue;
+        const q = aPantalla(x, z), f = q[1] / innerHeight, w = q[0] / innerWidth; if (f < 0.27 || f > 0.68 || w < 0.15 || w > 0.85) continue;
+        if (tapa(cp.x, cp.y, cp.z, x, Hp(x, z) + 0.15, z, 0.15)) continue;
+        return { x, z };
+      }
+    }
     for (const r of [6, 5.5, 5, 4.5, 4, 3.5, 3, 2.5]) for (let k = 0; k < 36; k++) {
       const a = a0 + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 0.17, x = solon.x + Math.sin(a) * r, z = solon.z + Math.cos(a) * r;
       if (H(x, z) < 1.2 || pend(x, z) > 0.62 || obst.some((o) => Math.hypot(o.x - x, o.z - z) < o.r + 0.5) || Math.hypot(x - TIMON.x, z - TIMON.z) < 1.6) continue;   // PN7: junto a casa también vale (la cámara va al hombro)
@@ -945,8 +1049,15 @@ function irALugar(id) {
   function guiaTick() {
     const g = $('guia'); if (!g || !solon) return;
     if (guiaPaso === 'a' && guiaPunto) {
-      if (!guiaOk) { guiaPunto = guiaElegir(guiaObj); guiaOk = true; }
+      if (!guiaOk && (cam.hablaT || 0) < 0.03 && cam.mapaT < 0.05) { guiaPunto = guiaElegir(guiaObj); guiaOk = true; }   // PN7b: se elige con la cámara ya al hombro (antes, aún en el primer plano de la presentación: quedaba fuera, PN7-ex-3)
       if (Math.hypot(guiaPunto.x - solon.x, guiaPunto.z - solon.z) < 2.2) guiaVa('b');
+    }
+    /* PN7b: la guía no se atasca si Timón (o quien espere) no llega a abrirse: al acercarte te habla él; y si pasa medio minuto, sigue */
+    if ((guiaPaso === 'b' || guiaPaso === 'e') && guiaAro && !estado.hablando && !pagAbierta && introI < 0 && !cam.mapa) {
+      guiaCerca = !solon.anda && !estado.destino && performance.now() - (cam.tocado || 0) > 2500 && Math.hypot(guiaAro.x - solon.x, guiaAro.z - solon.z) < 3.6 ? guiaCerca + dtG : 0;
+      if (guiaCerca > API.guiaCercaS) { guiaCerca = 0; hablar(guiaAro); }   // si llevas 8 s a su lado sin mantener el dedo, te habla él
+      guiaQuieto = !solon.anda && !estado.destino && performance.now() - (cam.tocado || 0) > 2500 ? guiaQuieto + dtG : guiaQuieto;   // cuenta solo el rato parado, sin andar ni girar
+      if (guiaPaso === 'b' && guiaQuieto > API.guiaEsperaS) guiaVa('c');
     }
     const alto = bocadillo.classList.contains('pc-abierto'); let txt = cambioTxt || guiaTexto(); if (!cambioTxt && alto) txt = '';
     if (txt !== guiaPuesto) { guiaPuesto = txt; g.textContent = txt; }
@@ -1059,7 +1170,10 @@ function irALugar(id) {
   let ult = performance.now(), cuadros = 0, tFps = ult;
   const gobernante = () => ({ x: solon.x, z: solon.z, anda: !!solon.anda, yaw: solon.yaw });
   const aPantalla = (x, z) => { const q = new THREE.Vector3(x, Hp(x, z) + 0.2, z).project(camera); return [(q.x + 1) / 2 * innerWidth, (1 - q.y) / 2 * innerHeight]; };
-  const API = window.__pciudad = { reaccionMs: 5000, introMs: 6500, escena, planoInfo, holgura, pend: (x, z) => pend(x, z), alturaSuelo: (x, z) => H(x, z), altoGobernante, botonesFijos, linea: () => LINEA, intro: () => (introI >= 0 ? introI : null), saltarIntro: () => { if (introI >= 0) introFin(); }, introFrases: INTRO, aros: () => Object.entries(arosEsp).filter(([, m]) => m.visible).map(([k]) => k), timon: TIMON, introSigue: () => (introI >= 0 ? (introVa(introI + 1), true) : false), introVuelve: () => (introI >= 0 ? (introVa(0), true) : false), listo: false, fps: 0, dtMax: 0.1, estado, irA: (id) => irALugar(id), ponEn, mapa: (on) => ponerMapa(!!on), gobernante, aPantalla, lugares: LUG, hablarCon, responder, interlocutores: {}, obst, cam, genero: () => generoGrupos.map((g) => g.visible), avisos: () => avisosL.map((a) => a.txt), frase: () => $('frase').textContent, tocarAviso, motor: () => ultM, guia: () => guiaPaso, aroGuia: () => (guiaPaso === 'a' && guiaPunto ? { x: guiaPunto.x, z: guiaPunto.z, visible: aroSuelo.visible } : null), saltarGuia: () => guiaFin(), pagina: () => (pagAbierta ? $('pagina').innerText : null), seguir: () => pagClic('seguir'), repetir: () => pagClic('repetir'), esperan: () => esperanIds.slice(), camposSecos: () => secoMeta > 0.5, corrillo: () => corrillo.filter((p) => !p.oculta).length, muelle: () => ({ carga: cargaGrupos.every((g) => g.visible) && cargaGrupos.length > 0, plata: plataGrupos.length > 0 && plataGrupos.every((g) => g.visible) }), humoActivo: () => humos.filter((h) => !h.off).length + '/' + humos.length };
+  const API = window.__pciudad = { reaccionMs: 5000, guiaEsperaS: 30, guiaCercaS: 8, introMs: 6500, escena, planoInfo, holgura, pend: (x, z) => pend(x, z), alturaSuelo: (x, z) => H(x, z), altoGobernante, botonesFijos, linea: () => LINEA, intro: () => (introI >= 0 ? introI : null), saltarIntro: () => { if (introI >= 0) introFin(); }, introFrases: INTRO, aros: () => Object.entries(arosEsp).filter(([, m]) => m.visible).map(([k]) => k), timon: TIMON, introSigue: () => (introI >= 0 ? (introVa(introI + 1), true) : false), introVuelve: () => (introI >= 0 ? (introVa(0), true) : false), listo: false, fps: 0, dtMax: 0.1, estado, irA: (id) => irALugar(id), ponEn, mapa: (on) => ponerMapa(!!on), gobernante, aPantalla, lugares: LUG, hablarCon, responder, interlocutores: {}, obst, cam, genero: () => generoGrupos.map((g) => g.visible), avisos: () => avisosL.map((a) => a.txt), frase: () => $('frase').textContent, tocarAviso, motor: () => ultM, guia: () => guiaPaso, aroGuia: () => (guiaPaso === 'a' && guiaPunto ? { x: guiaPunto.x, z: guiaPunto.z, visible: aroSuelo.visible } : null), saltarGuia: () => guiaFin(), pagina: () => (pagAbierta ? $('pagina').innerText : null), seguir: () => pagClic('seguir'), repetir: () => pagClic('repetir'), esperan: () => esperanIds.slice(), camposSecos: () => secoMeta > 0.5, corrillo: () => corrillo.filter((p) => !p.oculta).length, muelle: () => ({ carga: cargaGrupos.every((g) => g.visible) && cargaGrupos.length > 0, plata: plataGrupos.length > 0 && plataGrupos.every((g) => g.visible) }), humoActivo: () => humos.filter((h) => !h.off).length + '/' + humos.length,
+    /* PN7b: para la prueba del recorrido real: dónde queda el aro de la guía (en pantalla, tapado) y si hay flecha; a cuánto queda la cámara; quién está en pantalla */
+    vistaAro: () => ({ ...vistaAro }), hayPersona: (x, y, r = 90) => !!personaEn(x, y, r), campesino: () => gente.some((q) => q.nombre === 'Campesino' && Math.hypot(q.x - LUG.puerta.x, q.z - LUG.puerta.z) < 8), elevacion: () => { const c = camera.position, dx = c.x - solon.x, dz = c.z - solon.z; return Math.atan2(c.y - cabeza(solon), Math.hypot(dx, dz)); },
+    enPantalla: (voz) => { const q = gente.find((g) => g.voz === voz); if (!q) return null; camera.updateMatrixWorld(); const a = posGente(q, 0.1).project(camera), b = posGente(q, 1.7).project(camera), sx = (a.x + 1) / 2 * innerWidth, y0 = (1 - a.y) / 2 * innerHeight, y1 = (1 - b.y) / 2 * innerHeight; return { x: sx, y0, y1, dentro: a.z < 1 && sx > 0 && sx < innerWidth && y1 > 0 && y0 < innerHeight, alto: Math.abs(y0 - y1), tapado: tapa(camera.position.x, camera.position.y, camera.position.z, q.x, Hp(q.x, q.z) + 1.2, q.z, 0.3) }; } };
   function bucle(ahora) {
     if (muerto) return;
     const dt = Math.min(API.dtMax, (ahora - ult) / 1000); ult = ahora; paso(dt, ahora / 1000);

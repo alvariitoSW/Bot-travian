@@ -1,6 +1,6 @@
 /* PN3·E1 Politeia: prueba de navegador de la ciudad 3D andable (js/politeia-ciudad.js). Uso: node test/politeia-ciudad.test.mjs [--capturas]
    Página mínima propia: motor de Politeia + abrir({ motor }). Comprueba la línea de arriba, andar al tocar, el mapa con 8 rótulos y el viaje por rótulo.
-   Con --capturas deja gobierno/capturas-tarea/PN3-<n>.jpg; con --pn7, POL-03…07 (solo esas: --solo=99 --pn7). Sale con código 1 si algo falla. */
+   Con --capturas deja gobierno/capturas-tarea/PN3-<n>.jpg; con --pn7, POL-03…07 y las PN7b-1…5 del recorrido real (solo esas: --solo=7 --pn7). Sale con código 1 si algo falla. */
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
@@ -63,7 +63,7 @@ try {
 
   // tocar el suelo (un punto del camino proyectado) mueve al gobernante
   const g0 = await gob(p);
-  await andar(p, g0.x - 1.5, g0.z - 7, 3500);
+  { const az = await p.evaluate(() => window.__pciudad.cam.az); await andar(p, g0.x - Math.sin(az) * 7, g0.z - Math.cos(az) * 7, 3500); }   // PN7b: un punto delante de la cámara (la cámara al hombro gira hacia quien busca la guía)
   const g1 = await gob(p);
   ok(dist(g0, g1) > 2, 'tocar el suelo mueve al gobernante (' + dist(g0, g1).toFixed(1) + ' m)');
 
@@ -250,6 +250,95 @@ try {
       o.E6 = G.escena('E6') && /☀☀☀ 3 ratos$/.test(document.querySelector('#pc-linea').textContent) && G.aros().includes('asamblea'); return o; });
     ok(Object.values(es).every(Boolean), 'PN7 las escenas E2–E6 se abren directas con __pciudad.escena(): ' + JSON.stringify(es));
     await g.close();
+  }
+
+  // ---------- PN7b: el recorrido REAL, desde la portada y con gestos de verdad (de pie 390×844 y tumbado 844×390) ----------
+  /* portada → «Politeia» → tarjeta «Atenas, 594 a.C.» → pasar la presentación tocando → tocar el suelo junto al aro → Timón (mantener el dedo)
+     → mapa → «Casas nobles» → Megacles (mantener el dedo, decidir) → mapa → «Asamblea». En cada parada: Solón ≥ 90 px (CA31), cámara baja
+     (no cenital), el aro de la guía en pantalla y sin tapar o una flecha al borde que apunta a él, y quien busca la guía en pantalla. */
+  if (!SOLO.length || SOLO.includes(7)) for (const [W, Hh, suf] of [[390, 844, ''], [844, 390, '-tumbado']]) {
+    const PN7B = process.argv.includes('--pn7'), dsf = PN7B ? 2 : 1, nom = W > Hh ? 'tumbado' : 'de pie';
+    const ctx = await br.newContext({ viewport: { width: W, height: Hh }, deviceScaleFactor: dsf, hasTouch: true, serviceWorkers: 'block' });
+    const g = await ctx.newPage(), P = (f, ...a) => g.evaluate(f, ...a);
+    g.on('pageerror', e => errores.push('pageerror: ' + e.message)); g.on('console', m => { if (m.type() === 'error') errores.push('consola: ' + m.text()); }); g.on('dialog', d => d.accept());
+    const capB = async (n) => { if (PN7B) { fs.mkdirSync(DIR, { recursive: true }); await g.screenshot({ path: path.join(DIR, 'PN7b-' + n + suf + '.jpg'), type: 'jpeg', quality: 88 }); } };
+    const toca = async (sel) => { const b = await g.locator(sel).first().boundingBox(); if (!b) return false; await g.touchscreen.tap(b.x + b.width / 2, b.y + b.height / 2); return true; };
+    const fijo = async (voz) => { let a = await P(v => window.__pciudad.enPantalla(v), voz); for (let i = 0; i < 20; i++) { await esperar(g, 800); const b = await P(v => window.__pciudad.enPantalla(v), voz); if (b && a && Math.abs(b.x - a.x) < 4 && Math.abs(b.y1 - a.y1) < 4) return b; a = b; } return a; };   // espera a que la cámara deje de girar
+    /* mantener el dedo y arrastrar: con el puntero real de Playwright (a escala 1). A 2× (capturas) cada imagen tarda 3-4 s por software y el
+       navegador entrega tarde los movimientos: el gesto se hace con eventos de puntero dentro de la página, en orden, sobre el mismo lienzo */
+    const sint = (pasos) => P(async (ps) => { const L = document.getElementById('pc-lienzo'), ev = (t, x, y) => L.dispatchEvent(new PointerEvent(t, { pointerId: 7, pointerType: 'touch', isPrimary: true, clientX: x, clientY: y, bubbles: true }));
+      for (const [t, x, y, ms] of ps) { ev(t, x, y); if (ms) await new Promise(r => setTimeout(r, ms)); } }, pasos);
+    const mantener = async (x, y) => { if (dsf > 1) return sint([['pointerdown', x, y, 1500], ['pointerup', x, y, 0]]); await g.mouse.move(x, y); await g.mouse.down(); await esperar(g, 2500); await g.mouse.up(); };
+    const arrastrar = async (x, y, dx, n) => { const X = (i) => Math.max(4, Math.min(W - 4, x + i * dx)); if (dsf > 1) return sint([['pointerdown', x, y, 0], ...Array.from({ length: n }, (_, i) => ['pointermove', X(i + 1), y, 0])]); await g.mouse.move(x, y); await g.mouse.down(); for (let i = 1; i <= n; i++) { await g.mouse.move(X(i), y); await esperar(g, 60); } };
+    const soltar = async (x, y) => { if (dsf > 1) return sint([['pointerup', x, y, 0]]); await g.mouse.up(); };   // por software cada imagen tarda ~1 s: se mantiene 2,5 s para que la página vea el gesto   // mantener el dedo (puntero real sobre el lienzo)
+    const vista = () => P(() => { const G = window.__pciudad; return { alto: G.altoGobernante(), el: G.elevacion(), aro: G.vistaAro(), guia: G.guia() }; });
+    const aroBien = (v) => v.aro.hay && ((v.aro.dentro && !v.aro.tapado) || v.aro.flecha);
+    const quieto = async () => { for (let i = 0; i < 40; i++) { await esperar(g, 700); if (await P(() => !window.__pciudad.gobernante().anda && !window.__pciudad.estado.destino)) break; } await esperar(g, 2500); };   // por software va a ~1 imagen/s: deja asentarse la cámara
+    await g.goto(URL0 + '/index.html', { waitUntil: 'load' });
+    await g.evaluate(() => { try { localStorage.removeItem('aqvila-politeia-guia-v1'); } catch (e) { /* sin almacenamiento */ } });
+    await g.waitForSelector('#menu [data-act="politeia"]', { timeout: 30000 }); await esperar(g, 1200);
+    ok(await toca('#menu [data-act="politeia"]'), 'PN7b ' + nom + ': en la portada se toca «Politeia»');
+    await g.waitForSelector('.pt-ep-tarj[data-ep="modo-pasear"]', { timeout: 20000 }).catch(() => {});
+    ok(await toca('.pt-ep-tarj[data-ep="modo-pasear"]'), 'PN7b ' + nom + ': se toca la tarjeta «Atenas, 594 a.C.»');
+    await g.waitForFunction(() => window.__pciudad && window.__pciudad.listo, null, { timeout: 60000 });
+    await P(d => { window.__pciudad.dtMax = 0.6; window.__pciudad.reaccionMs = 2500 * d; window.__pciudad.guiaEsperaS = 30 * d * d; window.__pciudad.guiaCercaS = 8 * d * d; }, dsf);   // a 2× todo va 3-4 veces más lento
+    for (let k = 0; k < 4 && await P(() => window.__pciudad.intro() !== null); k++) { await toca('#pc-intro'); await esperar(g, 400); }
+    ok(await P(() => window.__pciudad.intro() === null && window.__pciudad.guia() === 'a'), 'PN7b ' + nom + ': tocando se pasa la presentación y empieza la guía');
+    await g.waitForFunction(() => (window.__pciudad.cam.hablaT || 0) < 0.03 && window.__pciudad.aroGuia(), null, { timeout: 60000 }).catch(() => {}); await esperar(g, 5000);
+    // 1 · a la puerta de casa: el aro del primer paso en pantalla y sin tapar; el ágora con gente y humo delante
+    const v1 = await vista(), A1 = await P(() => window.__pciudad.aroGuia());
+    ok(v1.aro.hay && v1.aro.dentro && !v1.aro.tapado, 'PN7b ' + nom + ': a la puerta, el aro del primer paso está en pantalla y sin tapar (' + JSON.stringify({ x: Math.round(v1.aro.x), y: Math.round(v1.aro.y), tapado: v1.aro.tapado }) + ')');
+    ok(v1.alto >= 90 && v1.el < 0.6, 'PN7b ' + nom + ': a la puerta, Solón ' + v1.alto + ' px y cámara baja (elevación ' + v1.el.toFixed(2) + ' rad)');
+    const ag = await P(() => { const G = window.__pciudad, mer = G.enPantalla('agora'); return { mer, humo: G.humoActivo() }; });
+    ok(ag.mer && ag.mer.dentro, 'PN7b ' + nom + ': desde la puerta se ve el ágora (el mercader en pantalla) y hay humo (' + ag.humo + ')');
+    await capB('1-salir-casa');
+    // 2 · el primer paso: tocar el suelo junto al aro (toque real en la pantalla)
+    { const [sx, sy] = await P(([x, z]) => window.__pciudad.aPantalla(x, z), [A1.x, A1.z]); await g.touchscreen.tap(sx + 6, sy + 4); }
+    await quieto();
+    const v2 = await vista(), t2 = await P(() => window.__pciudad.enPantalla('puerta'));
+    ok(v2.guia === 'b', 'PN7b ' + nom + ': tras el primer paso, la guía pide hablar con Timón (paso ' + v2.guia + ')');
+    ok(v2.alto >= 90, 'PN7b ' + nom + ' CA31: tras el primer paso Solón mide ' + v2.alto + ' px (≥ 90)');
+    ok(v2.el < 0.6, 'PN7b ' + nom + ': tras el primer paso la cámara no es cenital (elevación ' + v2.el.toFixed(2) + ' rad, < 0,6)');
+    ok(t2 && t2.dentro && !t2.tapado, 'PN7b ' + nom + ': Timón está en pantalla y sin tapar (' + JSON.stringify(t2 && { x: Math.round(t2.x), alto: Math.round(t2.alto) }) + ')');
+    ok(aroBien(v2), 'PN7b ' + nom + ': el aro de Timón se ve o hay flecha (' + JSON.stringify(v2.aro) + ')');
+    await capB('2-timon-a-la-vista');
+    // 3 · si giras la cámara y el aro se sale, una flecha al borde apunta a él; al soltar, la cámara vuelve a enseñar a Timón
+    { let cx = W / 2, cy = Hh * 0.45; for (const [fx, fy] of [[0.7, 0.45], [0.75, 0.6], [0.7, 0.35], [0.8, 0.3], [0.5, 0.45], [0.6, 0.75]]) if (!await P(([x, y]) => window.__pciudad.hayPersona(x, y), [W * fx, Hh * fy])) { cx = W * fx; cy = Hh * fy; break; }   // el arrastre empieza donde no hay nadie (si no, por software se toma por «mantener el dedo»)
+      await arrastrar(cx, cy, -16, 16); await esperar(g, dsf > 1 ? 6000 : 1500);
+      const v3 = await vista(); ok(v3.aro.flecha || (v3.aro.dentro && !v3.aro.tapado), 'PN7b ' + nom + ': girando la cámara, si el aro sale de la pantalla aparece la flecha (' + (v3.aro.flecha ? 'flecha' : 'aro a la vista') + ')');
+      await capB('3-aro-o-flecha'); await soltar(Math.max(4, cx - 16 * 16), cy); }
+    let t3 = null; for (let i = 0; i < 20 * dsf && !(t3 && t3.dentro); i++) { await esperar(g, 800); t3 = await P(() => window.__pciudad.enPantalla('puerta')); }
+    ok(t3 && t3.dentro, 'PN7b ' + nom + ': al soltar, la cámara vuelve a dejar ver a Timón');
+    // 4 · mantener el dedo sobre Timón
+    { const t = await fijo('puerta'); await mantener(t.x, (t.y0 + t.y1) / 2); await esperar(g, 1500); }
+    ok(/Timón/.test(await P(() => document.querySelector('#pc-bocadillo').innerText)) && await P(() => window.__pciudad.guia()) === 'c', 'PN7b ' + nom + ': manteniendo el dedo, Timón habla y la guía manda al mapa');
+    await g.locator('#pc-bocadillo button[data-i]').last().click(); await esperar(g, 2500);
+    // 5 · el mapa y las Casas nobles
+    await toca('#pc-mapa'); await esperar(g, 5000);
+    await g.waitForFunction(() => { const e = document.querySelector('.pc-rot.pc-btn[data-id="nobles"]'); return e && e.style.visibility === 'visible'; }, null, { timeout: 30000 }).catch(() => {});
+    await toca('.pc-rot.pc-btn[data-id="nobles"]'); await quieto();
+    const v5 = await vista(), m5 = await P(() => window.__pciudad.enPantalla('nobles'));
+    ok(v5.guia === 'e' && m5 && m5.dentro && !m5.tapado, 'PN7b ' + nom + ': en las Casas nobles, Megacles en pantalla y sin tapar (paso ' + v5.guia + ')');
+    ok(v5.alto >= 90 && v5.el < 0.6 && aroBien(v5), 'PN7b ' + nom + ': Solón ' + v5.alto + ' px, cámara baja (' + v5.el.toFixed(2) + ') y el aro de Megacles a la vista o con flecha');
+    await capB('4-megacles');
+    { const t = await fijo('nobles'); await mantener(t.x, (t.y0 + t.y1) / 2); await esperar(g, 1500); }
+    { const tb = await P(() => document.querySelector('#pc-bocadillo').classList.contains('pc-abierto') ? document.querySelector('#pc-bocadillo').innerText : '(cerrado)'); ok(/Megacles/.test(tb), 'PN7b ' + nom + ': manteniendo el dedo, Megacles habla (' + tb.slice(0, 40).replace(/\n/g, ' ') + ')'); if (!/Megacles/.test(tb)) await P(() => { window.__pciudad.responder(-1); window.__pciudad.hablarCon('nobles'); }); }
+    await g.locator('#pc-bocadillo button[data-i="0"]').click(); await esperar(g, 4500);
+    if (await P(() => !!window.__pciudad.pagina())) { await P(() => window.__pciudad.seguir()); await esperar(g, 1000); }
+    if (await P(() => document.querySelector('#pc-bocadillo').classList.contains('pc-abierto') && !!document.querySelector('#pc-bocadillo button[data-i]'))) { await g.locator('#pc-bocadillo button[data-i]').last().click(); await esperar(g, 800); }
+    ok(await P(() => window.__pciudad.guia()) === 'f' && /☀☀☀ 3 ratos/.test(await P(() => document.querySelector('#pc-linea').textContent)), 'PN7b ' + nom + ': tras decidir con Megacles, la guía lleva a la Asamblea y arriba quedan 3 ratos');
+    // 6 · la Asamblea por el mapa: el aro del heraldo a la vista (delante de la tribuna, no detrás del muro) o con flecha
+    await toca('#pc-mapa'); await esperar(g, 5000);
+    await g.waitForFunction(() => { const e = document.querySelector('.pc-rot.pc-btn[data-id="asamblea"]'); return e && e.style.visibility === 'visible'; }, null, { timeout: 30000 }).catch(() => {});
+    await toca('.pc-rot.pc-btn[data-id="asamblea"]'); await quieto();
+    const v6 = await vista();
+    ok(v6.aro.hay && v6.aro.dentro && !v6.aro.tapado, 'PN7b ' + nom + ': en la Asamblea el aro del heraldo está en pantalla y sin tapar (' + JSON.stringify({ x: Math.round(v6.aro.x), y: Math.round(v6.aro.y), tapado: v6.aro.tapado, flecha: v6.aro.flecha }) + ')');
+    ok(v6.alto >= 90 && v6.el < 0.6, 'PN7b ' + nom + ': en la Asamblea Solón ' + v6.alto + ' px y cámara baja (' + v6.el.toFixed(2) + ')');
+    await capB('5-asamblea-aro');
+    // 7 · la puerta de la ciudad vuelve a llevar a alguien
+    await toca('#pc-mapa'); await esperar(g, 4000); await toca('.pc-rot.pc-btn[data-id="puerta"]'); await esperar(g, 2500);
+    ok(await P(() => { const G = window.__pciudad, s = G.gobernante(), L = G.lugares.puerta; return Math.hypot(s.x - L.x, s.z - L.z) < 8; }) && await P(() => window.__pciudad.campesino()), 'PN7b ' + nom + ': el rótulo «Puerta» lleva a la puerta de la ciudad, donde espera un campesino');
+    await ctx.close();
   }
 
   // ---------- PN7: capturas POL-03…07 (--pn7), a 2× y JPEG 88 en gobierno/capturas-tarea ----------
