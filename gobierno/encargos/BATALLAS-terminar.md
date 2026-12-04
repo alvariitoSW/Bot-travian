@@ -21,6 +21,8 @@ y desde arriba. Tres pasos, en orden, cada uno con su ficha de 10–11 cosas que
 Al cerrar OB-P3, la sesión de subida lo lleva al juego (fin del «1 B»: hasta entonces **nada de esto se sube al juego**).
 
 ## 2. Lee antes de empezar
+**Primero `gobierno/specs/BATALLAS.md`** (objetivo final con la plantilla v2, PO-DIVINO 04/12): escenas, criterios Dado/Cuando/Entonces,
+rúbrica con anclas, tareas OB-P1v10 → OB-P3x y el encargo de cada sesión constructora. Lo que diga la spec manda sobre §3 y §5 de este texto.
 `CLAUDE.md`; `gobierno/LEEME.md`; `gobierno/MINISTERIOS.md` §4d (seis departamentos de batalla); `gobierno/estudios/OB1-objetivo-final-batallas.md`;
 `gobierno/estudios/REF-batallas-referencias.md` (lo que el usuario enseñó; no le pidas que lo repita); el Carril «2.0 · Batallas» del
 tablero; los partes del muro (`gobierno/partes/*OB-P1*`, `*EX-OBP1*`); y el último relevo de batallas si lo hay (`gobierno/partes/*BATALLAS-relevo*`).

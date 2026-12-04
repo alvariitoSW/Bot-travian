@@ -179,7 +179,7 @@ function analizarSpec(ref, enLote) {
   const txt = leer(ref), nom = basename(ref), L = txt.split('\n');
   const sec = t => { const i = L.findIndex(l => new RegExp('^## ' + t, 'i').test(l)); if (i < 0) return null; const out = []; for (let j = i + 1; j < L.length && !/^## /.test(L[j]); j++) out.push({ l: L[j], n: j + 1 }); return out; };
   const estado = ((txt.match(/\*\*Estado\*\*:[ \t]*([^<\n]+)/) || [])[1] || '?').trim();
-  const aprobada = /aprobad|en obra|convergiendo|cerrad/i.test(estado);
+  const aprobada = /^(aprobad|en obra|convergiendo|cerrad)/i.test(estado);   // la primera palabra manda («borrador … aprobado el 30/11» no lo es)
   for (const s of ['Qué verá el jugador', 'Decisiones del usuario', 'Criterios de aceptación', 'Tareas', 'Convergencia'])
     if (!sec(s)) h('ALTO', 'spec incompleta', nom, `falta la sección «${s}»`, 'copiarla de gobierno/plantillas/especificacion.md');
   const dec = (sec('Decisiones del usuario') || []).filter(x => /^- \*\*D\d+\*\*/.test(x.l));
@@ -196,10 +196,8 @@ function analizarSpec(ref, enLote) {
     if (!/Se comprueba:/i.test(c.l)) h('ALTO', 'criterio sin prueba', `${nom}:${c.n}`, `${id} no dice cómo se comprueba`, 'comando, juez, ficha de aspecto o examen');
     if (!tar.some(t => new RegExp('\\b' + id + '\\b').test(t.l))) h('CRÍTICO', 'criterio sin tarea', `${nom}:${c.n}`, `${id} no lo cumple ninguna tarea`, 'añadirlo a la columna «Cumple» de una tarea');
   }
-  for (const t of tar) {
-    const id = t.l.split('|')[1].trim();
-    if (aprobada && /^[A-Z]{1,4}\d{1,3}[a-z]?$/.test(id) && !enTablero(id)) h('ALTO', 'tarea fuera del tablero', `${nom}:${t.n}`, `${id} está en la spec aprobada y no en el tablero`, 'el vigía la mete');
-  }
+  const fuera = tar.map(t => t.l.split('|')[1].trim()).filter(id => aprobada && /^[A-Z]{1,4}\d{1,3}[a-z]?$/.test(id) && !enTablero(id));
+  if (fuera.length) h('ALTO', 'tarea fuera del tablero', nom, `${fuera.length} tareas de la spec aprobada no están en el tablero: ${fuera.slice(0, 8).join(', ')}${fuera.length > 8 ? '…' : ''}`, 'el vigía las mete');
   const dudas = (txt.match(/\[POR ACLARAR/g) || []).length;
   if (dudas > 3) h('ALTO', 'demasiadas dudas', nom, `${dudas} marcas [POR ACLARAR] (máximo 3)`, 'aclarar con el usuario o decidir lo pequeño');
   if (dudas && aprobada) h('CRÍTICO', 'aprobada con dudas', nom, `estado «${estado}» con ${dudas} [POR ACLARAR]`, 'aclarar antes de construir');
@@ -209,7 +207,72 @@ function analizarSpec(ref, enLote) {
   const vueltas = [...conv.matchAll(/^\|\s*\d+\s*\|\s*(\d+(?:,\d+)?)\s*\|/gm)].map(m => num(m[1]));
   const gastado = vueltas.reduce((a, b) => a + b, 0);
   if (tope && gastado > num(tope[1])) h('CRÍTICO', 'tope pasado', nom, `${vueltas.length} vueltas, ${String(gastado).replace('.', ',')} M de ${tope[1]}`, 'parar y preguntar al usuario: seguir, recortar o dejarlo');
+  if (/\*\*Plantilla\*\*:\s*objetivo-final v2/i.test(txt)) analizarObjetivo(txt, L, sec, nom, dec, cas, tar);
   if (!enLote) console.log(`Spec ${nom}: ${dec.length} decisiones · ${cas.length} criterios · ${tar.length} tareas · ${dudas} dudas · estado ${estado}${tope ? ' · tope ' + tope[1] + ' M, gastado ' + String(gastado).replace('.', ',') + ' M' : ''}`);
+}
+
+/* Plantilla «objetivo final» v2 (PO-DIVINO, 04/12): pilares, escenas, Dado/Cuando/Entonces, anclas, encargo, chat */
+function analizarObjetivo(txt, L, sec, nom, dec, cas, tar) {
+  for (const s of ['Esto NO vale', 'Contenido escrito', 'Techo honrado', 'Vara de aspecto', 'Rúbrica del examen', 'Plan y presupuesto', 'Hecho quiere decir', 'Encargo', 'Lista del vigía'])
+    if (!sec(s)) h('ALTO', 'objetivo incompleto', nom, `falta la sección «${s}»`, 'copiarla de gobierno/plantillas/objetivo-final.md');
+  const ver = (sec('Qué verá el jugador') || []);
+  if (!ver.some(x => /\*\*En una frase\*\*:\s*\S{3,}/.test(x.l) && !/…|<la experiencia/.test(x.l))) h('ALTO', 'sin experiencia', nom, 'falta «En una frase»', 'la experiencia en ≤ 30 palabras');
+  const pil = ver.filter(x => /^- \*\*P\d+ ·/.test(x.l));
+  if (pil.length < 3 || pil.length > 5) h('ALTO', 'pilares', nom, `${pil.length} pilares (3–5)`, 'escribir 3–5 pilares con «Se nota cuando» y «Gana a»');
+  for (const p of pil) if (!/Se nota cuando:/.test(p.l) || !/Gana a:/.test(p.l)) h('MEDIO', 'pilar sin uso', `${nom}:${p.n}`, corto(p.l, 60), 'añadir «Se nota cuando» y «Gana a»');
+  const esc = ver.filter(x => /^\|\s*E\d+\s*\|/.test(x.l)).map(x => ({ id: x.l.match(/E\d+/)[0], n: x.n, l: x.l }));
+  if (esc.length < 8) h('ALTO', 'pocas escenas', nom, `${esc.length} escenas E (mínimo 8: primeros minutos, primera vuelta, primera hora)`, 'escribir el minuto a minuto con ID E');
+  const tarTxt = tar.map(t => t.l).join('\n');
+  const enRango = (id, t) => { const k = +id.slice(1); return [...t.matchAll(/\bE(\d+)[–-]E?(\d+)\b/g)].some(m => +m[1] <= k && k <= +m[2]); };
+  for (const e of esc) {
+    if (!new RegExp('\\b' + e.id + '\\b').test(tarTxt) && !enRango(e.id, tarTxt)) h('CRÍTICO', 'escena sin tarea', `${nom}:${e.n}`, `${e.id} no la deja hecha ninguna tarea`, 'ponerla en la columna «Escenas» de una tarea');
+    if (!/\.jpg|\.mp4|\.webm/.test(e.l)) h('MEDIO', 'escena sin captura', `${nom}:${e.n}`, `${e.id} sin captura con nombre`, 'nombrar la captura que la prueba');
+  }
+  for (const c of cas) {
+    const id = c.l.match(/CA\d+/)[0];
+    const falta = ['Dado', 'Cuando', 'Entonces'].filter(w => !new RegExp('· ' + w + ' ').test(c.l));
+    if (falta.length) h('ALTO', 'criterio sin escenario', `${nom}:${c.n}`, `${id} sin ${falta.join('/')}`, 'escribirlo como Dado / Cuando / Entonces');
+    const cifra = (c.l.match(/Cifra:([^·]*)/) || [])[1] || '';
+    if (!/\d/.test(cifra)) h('ALTO', 'criterio sin cifra', `${nom}:${c.n}`, `${id} sin número en «Cifra»`, 'umbral medible: %, s, px, casos, nota');
+    if (!/Captura:/.test(c.l)) h('MEDIO', 'criterio sin captura', `${nom}:${c.n}`, `${id} no dice su captura (o «—»)`, 'nombrar la captura');
+    if (/\b(bonito|que quede bien|agradable|adecuad[ao])\b/i.test(c.l)) h('MEDIO', 'criterio vago', `${nom}:${c.n}`, `${id} usa una palabra sin medida`, 'cambiarla por algo que se vea y se cuente');
+  }
+  const caTxt = cas.map(c => c.l).join('\n');
+  if (cas.length && dec.length && cas.length / dec.length < 1) h('BAJO', 'pocos criterios', nom, `${cas.length} CA para ${dec.length} D`, 'cada decisión, al menos un criterio');
+  for (const x of (sec('Esto NO vale') || []).filter(x => /^- ✘/.test(x.l)))
+    if (!/CA\d+/.test(x.l)) h('MEDIO', 'contraejemplo suelto', `${nom}:${x.n}`, corto(x.l, 60), 'decir qué CA protege');
+  const rub = (sec('Rúbrica del examen') || []).map(x => x.l);
+  const cab = rub.find(l => /^\|\s*Apartado/.test(l)) || '';
+  if (!['4', '6', '8', '10'].every(n => new RegExp('\\|\\s*' + n + '\\b').test(cab))) h('ALTO', 'rúbrica sin anclas', nom, 'la rúbrica no tiene columnas 4, 6, 8 y 10', 'anclas con lo que se ve en cada nota');
+  if (rub.filter(l => /^\|\s*\*?\*?[A-ZÁÉÍÓÚ]/.test(l) && !/^\|\s*Apartado/.test(l)).length < 3) h('ALTO', 'rúbrica corta', nom, 'menos de 3 apartados', 'un apartado por pilar, más «ganas de seguir»');
+  /* capturas: las que piden los CA salen en alguna tarea (por su código PRE-NN) */
+  const codigos = [...new Set([...caTxt.matchAll(/`([A-Z][A-Z0-9]*-\d{2})[-\w]*\.jpg`/g)].map(m => m[1]))];
+  const sinTarea = codigos.filter(k => !tarTxt.includes(k) && !/\btodas\b/i.test(tarTxt));
+  if (sinTarea.length) h('MEDIO', 'captura sin tarea', nom, `${sinTarea.length} capturas de los CA no salen en «Tareas»: ${sinTarea.slice(0, 6).join(', ')}`, 'ponerlas en la columna «Capturas»');
+  /* tareas: tamaño y criterios por sesión */
+  for (const t of tar) {
+    const celdas = t.l.split('|').map(s => s.trim());
+    const m = num(celdas[celdas.length - 2]);
+    const nca = new Set(t.l.match(/CA\d+/g) || []).size;
+    if (m > 4) h('MEDIO', 'tarea grande', `${nom}:${t.n}`, `${celdas[1]}: ${celdas[celdas.length - 2]} M en una sesión (medido ≈3)`, 'partirla');
+    if (nca > 7) h('MEDIO', 'tarea con muchos CA', `${nom}:${t.n}`, `${celdas[1]}: ${nca} CA (≤ 6 por sesión)`, 'partirla o pasar CA a otra');
+  }
+  if (!/```[\s\S]*Eres la sesión[\s\S]*```/.test((sec('Encargo') || []).map(x => x.l).join('\n'))) h('ALTO', 'sin encargo', nom, 'falta el bloque de encargo para copiar', 'copiarlo de la plantilla');
+  /* lo dicho después de crear la spec: decisiones nuevas de la bitácora con sus palabras y sin copiar en D */
+  const pal = ((txt.match(/\*\*Palabras de la bitácora\*\*:\s*([^\n]+)/) || [])[1] || '').split(/[,;]/).map(s => s.trim().toLowerCase()).filter(s => s.length > 2 && !/^</.test(s));
+  if (!pal.length) { h('MEDIO', 'sin palabras', nom, 'falta «Palabras de la bitácora»', 'poner 4–8 palabras para cruzar con la bitácora'); return; }
+  const cre = txt.match(/\*\*Creada\*\*:\s*(\d{1,2})\/(\d{1,2})/);
+  if (!cre) return;
+  const desdeK = +cre[2] * 100 + +cre[1];
+  const decTxt = dec.map(d => d.l).join('\n');
+  let bit = []; try { bit = leer('gobierno/BITACORA.md').split('\n'); } catch { return; }
+  bit.forEach((l, i) => {
+    const m = l.match(/^- (\d{1,2})\/(\d{1,2})\b/);
+    if (!m || +m[2] * 100 + +m[1] < desdeK) return;
+    if (!/[Uu]suario|«/.test(l) || !pal.some(p => l.toLowerCase().includes(p))) return;
+    const fecha = String(+m[1]).padStart(2, '0') + '/' + String(+m[2]).padStart(2, '0');
+    if (!decTxt.includes(fecha)) h('ALTO', 'dicho y no copiado', `BITACORA:${i + 1}`, `decisión del ${fecha} con palabras de ${nom} sin D de esa fecha: ${corto(l, 70)}`, 'copiarla literal como D y casarla con un CA');
+  });
 }
 
 function informe() {
