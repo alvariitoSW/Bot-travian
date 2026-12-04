@@ -8,6 +8,7 @@ todo el trabajo que se está haciendo»). El texto entero de antes sigue en git:
 Lo hecho, con su commit y su parte, está en `TABLERO.md`.
 
 ## Decisiones del usuario (literal o casi)
+- 04/12 — Sobre el examen PN6 (5,0/10), preguntas 1 y 2: «revisa como crear el promt perfecto para definir objetivos finales ultra específicos y así poder completar de manera perfecta la tarea de politeia». Abierta **PN-OBJ** (`session_01QiKC36yhRNrur5ESgziRxp`, rama `pn-obj-politeia`, ≈1,5 M, tope 3): plantilla reutilizable `plantillas/objetivo-final.md` (mejora SK1 con la ficha de OB1: observable, medible, examinable, rúbrica, contraejemplos) y `specs/POLITEIA.md` aplicada (arreglos de PN6, historias de la época ya: ley de Solón en la Asamblea, Salamina, año sin arconte; dilemas escritos; plan reordenado desde PN7). Construcción de Politeia en pausa hasta que el usuario apruebe la especificación.
 - 04/12 — Gasto del Carril PN, usuario «1A»: abrir PN5 con presupuesto realista 3 M (tope 4); tras el examen PN6, el usuario decide si sigue el resto del plan. Abierta PN5 (`session_01QiKC38h6qMTRBy2vvLJzLd`).
 - 04/12 — Carril PN: PN1 1,85 M, PN2 3,40 M, PN3 ≈2,7 M, PN4 ≈3,9 M (se pasó del tope 3; paró sola). Media ≈3 M por sesión frente a 1,5 declarado: el plan de 33 M iría a ≈60 M. Se pregunta al usuario antes de abrir PN5.
 - 04/12 — PN2 llegó a su tope (2,84 de 3 M); el usuario, en el chat de PN2, «A»: seguir ≈0,6 M hasta APTO. Cerrada con 3,40 M. Pase pendiente al unir `pl10-motor`: `test/politeia-motor.test.mjs` en `areas.json` (polis).
@@ -680,7 +681,6 @@ Lo hecho, con su commit y su parte, está en `TABLERO.md`.
 - 01/12 · Usuario «Sí a todo lo recomendado» (portada): «Cuadro vivo», subtítulo «Vida en la Antigüedad», fondo = cuadro de tu partida. Se construye MN5b (`session_01QiKC39hZQfbcLYAEjyjAHU`, tope 4 M; única «de paso» en ui.js/index.html/style.css).
 ## Esperando algo del usuario
 Regla del 18/11 (`OBJETIVOS.md`): el cuadro enseña **solo las tres primeras**; las demás esperan en cola sin enseñarse. Solo lo que verá el jugador; lo técnico lo decide el director y lo apunta. Forma: `**Título**: pregunta (A) opción [recomendado]; (B) opción. Por qué: una frase.`
-- **PN6 5,0/10**: (A) vuelta de arreglos (≈2 tareas) y examen corto antes de PN7 [recomendado]; (B) seguir con PN7; (C) parar Politeia. Y: adelantar las historias de la época (PN21c) a esa vuelta (A) sí [recomendado] / (B) no.
 - **Batallas**: lanzar `encargos/BATALLAS-terminar.md` (A) lunes 7/12 15:00 en paralelo [recomendado] / (B) ya / (C) tras PN6. Muro: (A) el usuario ve el vídeo v8 y dice [recomendado] / (B) vuelta 10.
 
 
