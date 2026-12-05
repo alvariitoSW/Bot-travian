@@ -61,7 +61,7 @@ function cieloTarde(tCielo) {
       c = mix(fondo, nub, nube * 0.85);
       c = mix(mix(vec3(0.30, 0.34, 0.42), uH, az * az) * mix(0.9, 1.15, az), c, smoothstep(-0.01, 0.06, e));
       /* el halo: un brillo ancho que dora medio cielo, otro medio y el núcleo blanco */
-      c += vec3(1.0, 0.58, 0.24) * (pow(s, 5.0) * 0.20 + pow(s, 14.0) * 0.50 + pow(s, 90.0) * 0.20) + vec3(1.0, 0.80, 0.50) * pow(s, 1500.0) * 1.2 + vec3(1.0, 0.94, 0.80) * smoothstep(0.99955, 0.9998, s) * 6.0;   /* disco pequeño blanco-dorado */
+      c += vec3(1.0, 0.58, 0.24) * (pow(s, 5.0) * 0.20 + pow(s, 14.0) * 0.50 + pow(s, 90.0) * 0.20) + vec3(1.0, 0.80, 0.50) * pow(s, 1500.0) * 0.8 + vec3(1.0, 0.94, 0.80) * smoothstep(0.99955, 0.9998, s) * 6.0;   /* disco pequeño blanco-dorado */
       gl_FragColor = vec4(c, 1.0);
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
