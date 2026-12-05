@@ -61,7 +61,7 @@ function cieloTarde(tCielo) {
       c = mix(fondo, nub, nube * 0.85);
       c = mix(mix(vec3(0.30, 0.34, 0.42), uH, az * az) * mix(0.9, 1.15, az), c, smoothstep(-0.01, 0.06, e));
       /* el halo: un brillo ancho que dora medio cielo, otro medio y el núcleo blanco */
-      c += vec3(1.0, 0.58, 0.24) * (pow(s, 5.0) * 0.20 + pow(s, 14.0) * 0.50 + pow(s, 90.0) * 0.32) + vec3(1.0, 0.80, 0.50) * pow(s, 1500.0) * 1.2 + vec3(1.0, 0.94, 0.80) * smoothstep(0.99955, 0.9998, s) * 6.0;   /* disco pequeño blanco-dorado */
+      c += vec3(1.0, 0.58, 0.24) * (pow(s, 5.0) * 0.20 + pow(s, 14.0) * 0.50 + pow(s, 90.0) * 0.20) + vec3(1.0, 0.80, 0.50) * pow(s, 1500.0) * 1.2 + vec3(1.0, 0.94, 0.80) * smoothstep(0.99955, 0.9998, s) * 6.0;   /* disco pequeño blanco-dorado */
       gl_FragColor = vec4(c, 1.0);
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
@@ -78,11 +78,11 @@ const cielo = cieloTarde(texCielo); escena.add(cielo);
 const halo = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), r = g.createRadialGradient(64, 64, 0, 64, 64, 64);
   r.addColorStop(0, 'rgba(255,190,110,.7)'); r.addColorStop(0.08, 'rgba(255,160,80,.45)'); r.addColorStop(0.3, 'rgba(255,135,60,.25)'); r.addColorStop(0.6, 'rgba(230,120,50,.1)'); r.addColorStop(1, 'rgba(240,130,60,0)'); g.fillStyle = r; g.fillRect(0, 0, 128, 128);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
-  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, depthTest: true, fog: false, opacity: 0.5, toneMapped: false }));
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, depthTest: true, fog: false, opacity: 0.4, toneMapped: false }));
   s.scale.setScalar(110); s.renderOrder = 6; s.frustumCulled = false; escena.add(s); return s; })();
 const BRUMA_SOL = new THREE.Color('#f4cf98'), BRUMA_ESP = new THREE.Color('#bcae96'), V_ADEL = new THREE.Vector3();
 /* cada cuadro: el halo sigue a la cámara y la bruma se dora cuando miras hacia el sol (dispersión hacia delante) */
-function luzDelSol() { ajustaBruma(escena, camara); halo.position.copy(camara.position).addScaledVector(SOL, 95); camara.getWorldDirection(V_ADEL); const f = Math.max(0, V_ADEL.x * SOL.x + V_ADEL.z * SOL.z) / Math.hypot(SOL.x, SOL.z); escena.fog.color.copy(BRUMA_ESP).lerp(BRUMA_SOL, 0.35 + 0.65 * f * f); escena.fog.density = Math.max(escena.fog.density, 0.0022 + 0.0028 * f * f); }   /* perspectiva aérea: lo lejano se funde en bruma clara y cálida, más hacia el sol */
+function luzDelSol() { ajustaBruma(escena, camara); halo.position.copy(camara.position).addScaledVector(SOL, 95); camara.getWorldDirection(V_ADEL); const f = Math.max(0, V_ADEL.x * SOL.x + V_ADEL.z * SOL.z) / Math.hypot(SOL.x, SOL.z); escena.fog.color.copy(BRUMA_ESP).lerp(BRUMA_SOL, 0.35 + 0.65 * f * f); escena.fog.density = Math.max(escena.fog.density, 0.0022 + 0.0016 * f * f); }   /* perspectiva aérea: lo lejano se funde en bruma clara y cálida, más hacia el sol */
 let vertical = false;
 function medir() { const w = innerWidth, h = innerHeight; vertical = h > w; renderer.setSize(w, h, false); camara.aspect = w / h; camara.fov = vertical ? 74 : 58; camara.updateProjectionMatrix(); }
 addEventListener('resize', medir); medir();
@@ -210,7 +210,9 @@ const faseDe = t => { let f = FASES[0]; for (const x of FASES) if (t >= x[0]) f 
 /* la cámara de cine: claves [segundo, posición (a la derecha, alto, adelante), mira (lo mismo)] respecto al punto de choque */
 /* v10b: de 0 a 15 s la cámara va a tu derecha y algo detrás de tu muro, mirando en diagonal hacia Argos y el sol (contraluz) */
 const CINE = [[0, [12, 3.0, -6], [0, 2.1, 1.5]], [6, [9, 2.6, -5.5], [-0.5, 2.0, 1.2]], [9, [7.5, 2.4, -4.5], [-1.2, 1.9, 1.0]],
-  [15, [6.5, 3.0, -5], [-1.6, 1.0, 0]], [18.5, [-6, 5.0, -7], [-3.2, 0.4, 0.4]], [21.5, [-10, 6.5, -5], [-4.2, 0.2, -0.8]], [25, [-8, 10, -9], [-3, 0, -3]], [30, [-4, 13, -12], [0, 0, -6]]];
+  /* v10b-3 (imagen 2): de 11 a 15 s, a la altura de un hombre, por tu flanco derecho y casi a lo largo del contacto: los dos muros de lado,
+     fugando en diagonal, las lanzas de la 1.ª fila recortadas contra el halo y el sol en el borde, detrás de Argos */
+  [11.5, [5.4, 1.75, -1.4], [-7, 1.3, 0.4]], [15, [5.2, 1.85, -1.3], [-7, 1.25, 0.4]], [18.5, [-6, 5.0, -7], [-3.2, 0.4, 0.4]], [21.5, [-10, 6.5, -5], [-4.2, 0.2, -0.8]], [25, [-8, 10, -9], [-3, 0, -3]], [30, [-4, 13, -12], [0, 0, -6]]];
 /* OB-P1v8: de los 15 s en adelante la cámara se pasa a TU IZQUIERDA (la derecha de Argos), por detrás de tu muro: ahí caen sus hombres y ahí se comba */
 /* en vertical, de 3/4 por detrás de tu muro y alto: las filas de los dos muros se apilan a lo alto de la pantalla (se ve lo hondo) */
 /* OB-P1v9: entre 9 y 15 s, más alta y corrida a tu derecha: la línea del choque se ve como una raya entre los dos muros */

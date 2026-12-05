@@ -15,7 +15,7 @@ const SAL = arg('sal', '/tmp/mide-luz/').replace(/\/?$/, '/'), DPR = process.arg
 mkdirSync(SAL, { recursive: true });
 /* [nombre, segundo, ancho, alto, medidas, captura] */
 const TOMAS = [['c3', 3, 844, 390, 'ca6 ca7', 'MUR-00-avanzan'], ['c9', 9, 844, 390, 'ca6 ca7', 'MUR-01-muros'], ['c9v', 9, 390, 844, 'ca6', 'MUR-01-muros-v'],
-  ['c13', 13, 844, 390, 'ca9', 'MUR-02-contacto'], ['c13v', 13, 390, 844, 'ca6 ca9', 'MUR-02-contacto-v'], ['c19', 19, 844, 390, 'ca9', 'MUR-03-caidos'],
+  ['c13', 13, 844, 390, 'ca7 ca9', 'MUR-02-contacto'], ['c13v', 13, 390, 844, 'ca6 ca9', 'MUR-02-contacto-v'], ['c19', 19, 844, 390, 'ca9', 'MUR-03-caidos'],
   ['c19v', 19, 390, 844, 'ca9', 'MUR-03-caidos-v'], ['dh', -1, 844, 390, 'ca6 ca10', 'MUR-04-duelo'], ['dv', -1, 390, 844, 'ca6 ca10', 'MUR-04-duelo-v']]
   .filter(x => !SOLO || SOLO.split(',').includes(x[0]));
 
