@@ -144,7 +144,20 @@ const CARA = `{ vec4 mk2 = uHayMasc > 0.5 ? texture2D(uMasc, vMapUv) : vec4(0.0)
    el bronce), hombros y bordes de escudo. directionalLights[0] es el sol de la escena (la primera luz direccional que se añade) */
 const RIM_SOL = '#if NUM_DIR_LIGHTS > 0\n{ vec3 vv = normalize(vViewPosition), Ls = directionalLights[0].direction; float tr = pow(saturate(dot(-vv, Ls)), 1.3), fr = pow(1.0 - saturate(dot(normal, vv)), 2.2);\n  vec3 rim = directionalLights[0].color * fr * tr * smoothstep(-0.45, 0.25, dot(normal, Ls)) * (0.9 + 1.6 * obBronce);\n  outgoingLight = min(outgoingLight, diffuseColor.rgb * 1.3 + 0.03) + min(rim, diffuseColor.rgb * 0.7 + 0.22); }   /* v10b-2: a contraluz nada se quema: base ≤ 1,3× su color y el filo con tope */\n#endif\n';
 const U_MASA = { value: 1 };   /* cuánta sombra llevan las filas de detrás (1 a pie; 0 desde arriba, donde manda el color de cada bando) */
-function conHuesos(mat, tex, nivel = 0) {
+/* v10c2 · CA12: LA IK DE LAS PIERNAS EN LA GPU. Sin atributos nuevos (el sombreador ya va en 16, el tope de WebGL): una textura de datos por tropa
+   (niveles 0 y 1), una fila por instancia (gl_InstanceID) con seis matrices 3×4 de corrección (muslo, espinilla y pie de cada lado, en el espacio
+   del modelo). Al hueso de la tabla se le antepone su corrección: muslo = upperleg01/02, espinilla = lowerleg01/02, pie = foot. Sin IK, identidad */
+const IK_GLSL = `uniform sampler2D uIK;
+mat4 huesoIK(float h, int f) { mat4 m = hueso(h, f); int ih = int(h + 0.5); if (ih < 2 || ih > 12 || ih == 7) return m;
+  int s = ih < 7 ? (ih < 4 ? 0 : ih < 6 ? 1 : 2) : (ih < 10 ? 3 : ih < 12 ? 4 : 5), x = s * 3;
+  vec4 a = texelFetch(uIK, ivec2(x, gl_InstanceID), 0), b = texelFetch(uIK, ivec2(x + 1, gl_InstanceID), 0), c = texelFetch(uIK, ivec2(x + 2, gl_InstanceID), 0);
+  return mat4(vec4(a.x, b.x, c.x, 0.0), vec4(a.y, b.y, c.y, 0.0), vec4(a.z, b.z, c.z, 0.0), vec4(a.w, b.w, c.w, 1.0)) * m; }
+`;
+function texIK(cap) { const d = new Float32Array(cap * 18 * 4), tex = new THREE.DataTexture(d, 18, cap, THREE.RGBAFormat, THREE.FloatType); tex.minFilter = tex.magFilter = THREE.NearestFilter; tex.generateMipmaps = false;
+  const fila = (i, C) => { const o = i * 72; if (!C) { for (let s = 0; s < 6; s++) d.set(ID12, o + s * 12); } else d.set(C, o); tex.needsUpdate = true; };
+  return { tex, fila, limpia: () => { for (let i = 0; i < cap; i++) fila(i, null); } }; }
+const ID12 = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0];
+function conHuesos(mat, tex, nivel = 0, ik = null) {
   const m = mat.clone(), ob = mat.onBeforeCompile;
   m.onBeforeCompile = (sh, r) => { ob(sh, r); sh.uniforms.uHuesos = { value: tex }; sh.uniforms.uMasa = U_MASA;
     sh.vertexShader = 'attribute vec4 aMez; attribute float aFila; attribute float aViejo; varying vec4 vCara; varying vec4 vRep; varying float vFila; varying float vYelmo;\n' + sh.vertexShader
@@ -154,9 +167,11 @@ function conHuesos(mat, tex, nivel = 0) {
       .replace('float gira = ', '{ float gy = aMez.z * wc, gx = aMez.w * wc, cy = cos(gy), sy = sin(gy), cx = cos(gx), sx = sin(gx); vec3 q = pcab - uCab.xyz; q = vec3(q.x, q.y * cx - q.z * sx, q.y * sx + q.z * cx); q = vec3(q.x * cy + q.z * sy, q.y, q.z * cy - q.x * sy); pcab = uCab.xyz + q; }\n  vCara = vec4(position - uCab.xyz, wc); vRep = vec4(position, aSet); vFila = aFila - 100.0 * step(50.0, aFila);\n  float gira = ');
     sh.fragmentShader = 'const float obNiv = ' + (nivel | 0) + '.0;\n' + CARA_CAB + sh.fragmentShader.replace('{ float alto = vObj.y;', CARA + '\n  { float alto = vObj.y;').replace('smoothstep(0.25, 0.95, h2) * 0.75', 'smoothstep(0.02, 0.45, h2) * 0.95')
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n  roughnessFactor = mix(mix(roughnessFactor, 0.94, obPiel), 0.46, obBronce);').replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\n  metalnessFactor = mix(mix(metalnessFactor, 0.0, obPiel), 0.92, obBronce);');
+    if (ik) { sh.uniforms.uIK = { value: ik }; const i0 = sh.vertexShader.indexOf('mat4 piel(int f) {'), i1 = sh.vertexShader.indexOf('\n', i0);
+      sh.vertexShader = sh.vertexShader.slice(0, i0) + IK_GLSL + sh.vertexShader.slice(i0, i1).replace(/hueso\(aSkinI/g, 'huesoIK(aSkinI') + sh.vertexShader.slice(i1); }
     /* luz de borde (el sol bajo de la tarde recorta a cada hombre): un filo cálido donde la figura se vuelve canto */
     sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', '{ float ed = pow(1.0 - saturate(abs(dot(normal, normalize(vViewPosition)))), 1.5); outgoingLight *= mix(1.0, obVol * (1.0 - 0.40 * ed), obSk); }\n{ float fb = pow(1.0 - saturate(dot(normal, normalize(vViewPosition))), 3.0); outgoingLight += vec3(1.0, 0.80, 0.56) * fb * 0.30 * (1.0 - 0.5 * obSk) * (0.35 + 0.65 * saturate(normal.y * 0.5 + 0.6)); }\n' + RIM_SOL + '#include <opaque_fragment>'); };
-  const k0 = mat.customProgramCacheKey; m.customProgramCacheKey = () => k0() + '-ob-captura10d-' + (nivel | 0); m.userData.huesos = tex.image.data; return m;
+  const k0 = mat.customProgramCacheKey; m.customProgramCacheKey = () => k0() + '-ob-captura10d-' + (nivel | 0) + (ik ? '-ik' : ''); m.userData.huesos = tex.image.data; return m;
 }
 
 export const COLORES = { a: '#2f5fb0', b: '#a8392a' };
@@ -185,7 +200,8 @@ const DORY = 0.23;   /* m que se adelanta la lanza en la mano (agarre por el ter
 export const CERCA = { n: 22, d: [13, 32, 80] };   /* cuántos con el nivel fino y hasta qué distancia (m) cada nivel */
 /* cuánto dura la mezcla al entrar en cada movimiento (s) */
 const OFS = false;   /* v10c: arranque de los que empujan por su sitio en la fila (apagado: subía los cruces de los momentos del duelo) */
-const FUNDE = { caer: 0.12, lanzada: 0.14, encaja: 0.1, abierto: 0.12, cubre: 0.16, huir: 0.3, empuje: 0.35, andar: 0.28, quieto: 0.38 };
+const SUAVE = { andar: 1, empuje: 1, quieto: 1, cubre: 1 };
+const FUNDE = { caer: 0.12, lanzada: 0.14, encaja: 0.3, abierto: 0.12, cubre: 0.16, huir: 0.3, empuje: 0.35, andar: 0.28, quieto: 0.38 };
 const azar = (s, k) => { const v = Math.sin(s * 127.1 + k * 311.7) * 43758.5453; return v - Math.floor(v); };
 
 /* v10d · CA13: lo que el yelmo necesita de cada nivel: sus piezas (vértices), qué vértices son del yelmo viejo y el pivote de la cabeza (como js/gfx/soldado.js) */
@@ -224,7 +240,7 @@ export async function crearHoplitas({ escena, cap = 96 }) {
     /* v10d: el sombreador del soldado ya iba en 16 atributos (el tope de WebGL): la mezcla (xy) y el gesto de la cabeza (zw) van juntos en aMez; quién lleva el corintio, en aFila (+100) */
     const mz = new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4); mz.setUsage(THREE.DynamicDrawUsage); g.setAttribute('aMez', mz); const fi = new THREE.InstancedBufferAttribute(new Float32Array(n), 1); fi.setUsage(THREE.DynamicDrawUsage); g.setAttribute('aFila', fi); };
   for (const b of ['a', 'b']) S[b].niveles.forEach((nv, i) => {
-    const n = i === 0 ? CERCA.n + 4 : cap, t = tropa(nv, n); masAtributos(t, n); t.malla.material = conHuesos(nv.mat, tablas[i].tex, i); tine(t.malla.material, b === 'a' ? '#3a6cc8' : '#7c2417', b === 'a' ? 'azul' : 'rojo'); t.tabla = tablas[i]; t.nivel = i; escena.add(t.malla); T[b].push(t);
+    const n = i === 0 ? CERCA.n + 4 : cap, t = tropa(nv, n); masAtributos(t, n); if (i < 2) t.ik = texIK(n); t.malla.material = conHuesos(nv.mat, tablas[i].tex, i, t.ik && t.ik.tex); tine(t.malla.material, b === 'a' ? '#3a6cc8' : '#7c2417', b === 'a' ? 'azul' : 'rojo'); t.tabla = tablas[i]; t.nivel = i; escena.add(t.malla); T[b].push(t);
   });
   /* el manto (clámide), en los dos niveles cercanos */
   const CAPAS = { a: [], b: [] }, COL_CAPA = { a: '#2c4470', b: '#74332a' };
@@ -286,8 +302,8 @@ export async function crearHoplitas({ escena, cap = 96 }) {
     /* la 2.ª fila arma por encima del hombro solo cuando el motor ya la ha corrido medio hombre (pasa entre los dos de delante); si no, inclinada */
     const corrido = col && (col.comp || 0) > 0.6, incl = traba && (h.fila === 2 || h.fila === 3) && !h.bloque.roto;
     if (vel > 0.15) {   /* se mueve: la fase avanza lo que anda (empujando o andando) */
-      const k = esto ? (h.fila && !corrido ? 'inclM' : junto ? (h.fila ? 'estoca2M' : 'estocaM') : 'estocaW') : incl ? 'inclM' : traba && h.fila < 4 ? 'empuje' + tE : 'andar' + tipo, c = C[k]; V.paso += anda * dt / c.zancada;
-      const r = ciclo(k, V.paso); r.fam = traba ? 'empuje' : 'andar'; r.v = anda / c.zancada * (c.n - 1); return r;
+      const k = esto ? (h.fila && !corrido ? 'inclM' : junto ? (h.fila ? 'estoca2M' : 'estocaM') : 'estocaW') : incl ? 'inclM' : traba && h.fila < 4 ? 'empuje' + tE : 'andar' + tipo, c = C[k], va = Math.sign(anda) * Math.min(Math.abs(anda) / c.zancada, 1.3 * c.fps / (c.n - 1)); V.paso += va * dt;   /* v10c2 · CA12: como mucho a 1,3 veces su ritmo (la IK clava los pies; si no, la zancada de empujar iba al doble y los pies volaban a saltos) */
+      const r = ciclo(k, V.paso); r.fam = traba ? 'empuje' : 'andar'; r.v = va * (c.n - 1); return r;
     }
     V.reposo += dt * V.rit;
     const quieto = (k, ofs) => { const c = C[k], r = { k, f: (V.reposo * c.fps + (ofs && OFS ? V.ofs * (c.n - 1) : sem * 97)) % (c.n - 1), v: c.fps * V.rit }; return r; };   /* v10c: los que empujan, con el arranque de su sitio en la fila (CA23) */
@@ -299,10 +315,10 @@ export async function crearHoplitas({ escena, cap = 96 }) {
   let tAnt = null, NCUADRO = 0; const porId = new Map(), ALC = {};
   /* adel: segundos que el dibujo va por delante del último paso de las reglas (para que nadie ande a saltos de 1/30 s) */
   /* v9 · el tirón: cuando tu golpe entra, el herido se va hacia atrás un palmo y vuelve (0,42 s). Solo dónde se pinta; el motor no cambia */
-  const PASOATRAS = new Map(), TIRON = new Map(), TIRADO = new Map(), tiron = (h, dx, dz, t) => { const l = Math.hypot(dx, dz) || 1; TIRON.set(h.id, { dx: dx / l, dz: dz / l, t }); };
+  const PASOATRAS = new Map(), PASOV = new Map(), TIRON = new Map(), TIRADO = new Map(), tiron = (h, dx, dz, t) => { const l = Math.hypot(dx, dz) || 1; TIRON.set(h.id, { dx: dx / l, dz: dz / l, t }); };
   function pinta(hombres, camara, ahora, { oculta = null, lejosCam = 0.8, ver = () => true, H = null, adel = 0 } = {}) {
     const t = ahora + adel, dt = tAnt == null ? 0 : Math.min(0.1, Math.max(0, t - tAnt)); tAnt = t; NCUADRO++;
-    for (const b of ['a', 'b']) { for (const tr of T[b]) tr.limpiar(); SIL[b].limpiar(); for (const c of CAPAS[b]) c.limpiar(t); for (const y of YELMOS[b]) y.limpiar(); }
+    for (const b of ['a', 'b']) { for (const tr of T[b]) { tr.limpiar(); if (tr.ik) tr.ik.limpia(); } SIL[b].limpiar(); for (const c of CAPAS[b]) c.limpiar(t); for (const y of YELMOS[b]) y.limpiar(); }
     if (porId.size !== hombres.length) { porId.clear(); for (const h of hombres) porId.set(h.id, h); }
     const cx = camara.position.x, cz = camara.position.z, lista = [];
     /* v8: lo que separa cada bloque del enemigo más cercano (de primera fila a primera fila): a ~6 m se bajan las lanzas */
@@ -353,6 +369,10 @@ export async function crearHoplitas({ escena, cap = 96 }) {
       if (h.vivo && !C[r.k].bucle && r.k === V.k && Math.round(r.f) === V.lf && t - (V.mov ?? t) > 1.0 && Math.sin(t * 3.1 + V.sem * 7) > 0) r.f = Math.max(0, r.f - 1);
       /* v8c: la cabeza no se mete en su propio aspis: un cuadro del clip en que entraría se cambia por el más cercano que no */
       if (h.vivo) { const c = C[r.k], f0 = Math.round(r.f); if (mete(c.ini + f0)) { for (let q = 1; q < c.n; q++) { const g = [f0 - q, f0 + q].find(g => g >= 0 && g < c.n && !mete(c.ini + g)); if (g != null) { r.f = g; break; } } } }
+      /* v10c2 · CA12 (salto de postura): mientras se funde un cambio de movimiento, otro cambio entre andar, empujar, guardia o cubrirse espera a que
+         acabe (si no, la mezcla empieza de nuevo desde una postura que no es la que se pinta: saltos de hasta 1 m en los pies). Sigue con el suyo */
+      if (h.vivo && dt > 0 && V.k !== null && r.k !== V.k && V.pk && t - V.desde < V.dur && SUAVE[r.fam] && SUAVE[V.fam]) { const c = C[V.k], n1 = c.n - 1; let f = V.f + V.v * dt;
+        f = c.bucle ? ((f % n1) + n1) % n1 : Math.min(Math.max(0, f), n1); if (c.bucle) V.paso += V.v * dt / n1; r.k = V.k; r.f = f; r.v = V.v; r.fam = V.fam; }
       if (V.k !== null && r.k !== V.k) {
         /* v10c2 · CA12 (salto de postura): si la mano del arma va lejos entre una postura y otra (de la estocada por encima del hombro a la
            lanzada ya extendida: 62 cm), la mezcla dura lo que tarda en llegar a 1,6 m/s, no 0,14 s */
@@ -418,14 +438,17 @@ export async function crearHoplitas({ escena, cap = 96 }) {
       let x = x0 + V.sx, z = z0 + V.sz;
       const ti = TIRON.get(h.id); if (ti) { const u = (ahora - ti.t) / 0.42; if (u < 0 || u >= 1 || !h.vivo) { TIRON.delete(h.id); TIRADO.set(h.id, 0); } else { const k = 0.3 * (u < 0.12 ? ss(u / 0.12) : 1 - ss((u - 0.12) / 0.88)); x += ti.dx * k; z += ti.dz * k; TIRADO.set(h.id, k); } }   /* v10a: tirón de 0,30 m que llega a su punto en 0,05 s (antes 0,26 m en 0,076 s); TIRADO lo lee la medida */
       /* v10a · MEDIO PASO ATRÁS: el que queda abierto (le pararon el golpe) se echa atrás ~0,5 m (se mide ≈ 0,3 m en lo pintado), rápido, y vuelve despacio al guardia: solo se pinta, el motor no se entera */
-      { const ab = h.vivo && h.d && h.d.fase === 'abierto', k0 = PASOATRAS.get(h.id) || 0, k1 = k0 + ((ab ? 0.5 : 0) - k0) * Math.min(1, dt * (ab ? 14 : 3.5)); PASOATRAS.set(h.id, Math.abs(k1) < 0.003 ? 0 : k1); if (k1) { x -= Math.sin(h.yaw) * k1; z += Math.cos(h.yaw) * k1; } }
+      { const ab = h.vivo && h.d && h.d.fase === 'abierto', k0 = PASOATRAS.get(h.id) || 0, w0 = ab ? 14 : 5, v0 = PASOV.get(h.id) || 0, v1 = v0 + (w0 * w0 * ((ab ? 0.5 : 0) - k0) - 2 * w0 * v0) * dt, k1 = k0 + v1 * dt;   /* v10c2 · CA12: con muelle (sin el salto de 23 cm del primer cuadro) */
+        PASOV.set(h.id, Math.abs(k1) < 0.003 && !ab ? 0 : v1); PASOATRAS.set(h.id, Math.abs(k1) < 0.003 && !ab ? 0 : k1); if (k1) { x -= Math.sin(h.yaw) * k1; z += Math.cos(h.yaw) * k1; } }
       P.set(x, H ? H(x, z) : 0, z); Q.setFromAxisAngle(Y, V.giroP); E.set(V.tl, V.tl, V.tl); M4.compose(P, Q, E); tr.matriz(i, M4.elements); V.m16.set(M4.elements);
       const var4 = [azar(h.semilla, 1), azar(h.semilla, 2), azar(h.semilla, 3), azar(h.semilla, 4)]; tr.vars(i, var4);
       const c = C[V.k], g = tr.malla.geometry.attributes, a = Math.floor(V.f), b = Math.min(a + 1, c.n - 1), w = V.f - a;
       const mu = !h.vivo && c.suelta != null && t - h.muerto.t > c.suelta ? 4 : 5;   /* el caído suelta la lanza al llegar al suelo (no cruza a otros caídos) */
       g.aCuadro.setXYZ(i, c.ini + a, c.ini + b, w); g.aCuadro.needsUpdate = true; g.aMuestra.setX(i, mu); g.aMuestra.needsUpdate = true;
       let mf = 0, mw = 0; if (V.pk) { mf = C[V.pk].ini + Math.round(V.pf); mw = 1 - ss((t - V.desde) / V.dur); }
-      V.cu = [c.ini + a, c.ini + b, w, mf, mw]; V.cuT = ahora; V.cuN = NCUADRO; g.aMez.setXYZW(i, mf, mw, V.gy, V.gx); g.aMez.needsUpdate = true; g.aFila.setX(i, h.vivo && !h.huye ? h.fila : 0); g.aFila.needsUpdate = true;
+      V.cu = [c.ini + a, c.ini + b, w, mf, mw]; V.cuT = ahora; V.cuN = NCUADRO;
+      /* v10c2 · CA12: los pies clavados (IK de las piernas), solo de cerca (niveles 0 y 1), vivos, sin huir ni tirón, con el reloj en marcha */
+      { const C6 = piesIK(h, V, t, dt, n < 2 && h.vivo && !h.huye && !(TIRADO.get(h.id) > 0) && V.fam !== 'caer'); if (tr.ik) tr.ik.fila(i, C6); } g.aMez.setXYZW(i, mf, mw, V.gy, V.gx); g.aMez.needsUpdate = true; g.aFila.setX(i, h.vivo && !h.huye ? h.fila : 0); g.aFila.needsUpdate = true;
       /* v10d · CA13: el corintio nuevo lo llevan toda la 1.ª fila de Argos y los 40 más cercanos a la cámara (de los dos bandos), en los niveles 0 y 1 */
       const lleva = n < 2 && (rk < YELMO_N || (h.bando === 'b' && h.fila === 0)); V.niv = n; V.yelmo = lleva; V.rk = rk;
       g.aFila.setX(i, (h.vivo && !h.huye ? h.fila : 0) + (lleva ? 100 : 0)); g.aFila.needsUpdate = true; if (lleva) YELMOS[h.bando][n].pon(M4.elements, c.ini + a, c.ini + b, w, mf, mw, V.gy, V.gx, var4);
@@ -437,7 +460,7 @@ export async function crearHoplitas({ escena, cap = 96 }) {
   }
   /* hoja de contactos: ocho hombres con el clip k en ocho instantes seguidos (t = reloj, para verlo andar). Los clips separados por comas, uno por bando */
   function tira(ks, t, H, n = 8) {
-    for (const b of ['a', 'b']) { for (const tr of T[b]) tr.limpiar(); SIL[b].limpiar(); for (const c of CAPAS[b]) c.limpiar(t); for (const y of YELMOS[b]) y.limpiar(); }
+    for (const b of ['a', 'b']) { for (const tr of T[b]) { tr.limpiar(); if (tr.ik) tr.ik.limpia(); } SIL[b].limpiar(); for (const c of CAPAS[b]) c.limpiar(t); for (const y of YELMOS[b]) y.limpiar(); }
     ks.split(',').slice(0, 2).forEach((k, q) => { const c = C[k]; if (!c) return; const b = q ? 'b' : 'a', tr = T[b][0], dur = (c.n - 1) / c.fps;
       for (let i = 0; i < n; i++) {
         const x = i * 0.92, z = q ? -2.2 : 0, j = tr.sig(), sem = 0.11 + 0.1 * i; let tc = dur * i / (c.bucle ? n : n - 1) + t; tc = c.bucle ? tc % dur : Math.min(tc % (dur + 1.2), dur);
@@ -553,6 +576,108 @@ export async function crearHoplitas({ escena, cap = 96 }) {
       const vs = []; Q.forEach((q, i) => { const y0 = Math.min(...fr.map(e => e[i][1])); for (let f = 1; f < c.n; f++) if (fr[f][i][1] < y0 + 0.015 && fr[f - 1][i][1] < y0 + 0.015) vs.push(fr[f - 1][i][2] - fr[f][i][2]); });
       vs.sort((a, b) => a - b); const med = vs.length > 6 ? vs[vs.length >> 1] : 0;
       if (med > 0) ZR[k] = { z: med * (c.n - 1) }; } }
+  /* v10c2 · CA12 · LOS PIES NO RESBALAN: IK DE DOS HUESOS POR PIERNA (decisión del usuario, 05/12). La raíz y el tronco se pintan como antes;
+     solo cambian muslo, espinilla y pie. Cada pie tiene su ancla en el mundo:
+     · CLAVADO: mientras la animación lo tiene en el suelo (talón o punta cerca de lo más bajo que llega en ese movimiento), el punto que apoya
+       (talón o punta, el más bajo) no se mueve del mundo; la IK lleva el tobillo donde toca. Si la animación rueda el pie del talón a la punta, el
+       ancla pasa a la punta donde está (sin salto).
+     · SUELTO: al levantarlo la animación, lo que lo separaba de ella se funde a 0 (0,1–0,25 s); al volver a apoyar, el ancla nueva es donde cae.
+     · PASO CORTO: si el ancla se queda a más de 20 cm de donde la animación pondría el pie (o la pierna no llega), el pie se suelta y vuela al
+       sitio nuevo en 0,25 s, levantándose 7 cm, un poco por delante si el hombre se mueve; luego se vuelve a clavar.
+     Las correcciones (espacio del modelo) van a la textura de la tropa (texIK); HO.cuerpo las aplica igual que el sombreador. */
+  let IK = null; const ikDatos = () => IK || (IK = (() => {
+    const TT = MOV.T, NF = MOV.j.cuadros, NB = 36, fila = (f, b) => TT.subarray((f * NB + b) * 12, (f * NB + b) * 12 + 12);
+    /* la articulación entre dos huesos: el punto (en reposo) que los dos llevan al mismo sitio en todos los cuadros (mínimos cuadrados) */
+    const piv = (a, b) => { const N = [0, 0, 0, 0, 0, 0, 0, 0, 0], r = [0, 0, 0];
+      for (let f = 0; f < NF; f += 2) { const A = fila(f, a), B = fila(f, b);
+        for (let i = 0; i < 3; i++) { const row = [A[i * 4] - B[i * 4], A[i * 4 + 1] - B[i * 4 + 1], A[i * 4 + 2] - B[i * 4 + 2]], d = B[i * 4 + 3] - A[i * 4 + 3];
+          for (let p = 0; p < 3; p++) { r[p] += row[p] * d; for (let q = 0; q < 3; q++) N[p * 3 + q] += row[p] * row[q]; } } }
+      const Mi = inv3([N[0], N[1], N[2], 0, N[3], N[4], N[5], 0, N[6], N[7], N[8], 0]); return [0, 1, 2].map(i => Mi[i * 4] * r[0] + Mi[i * 4 + 1] * r[1] + Mi[i * 4 + 2] * r[2]); };
+    const P = pts(), po = sa.niveles[0].geo.attributes.position, rv = v => [po.getX(v), po.getY(v), po.getZ(v)], o = {};
+    for (const [L, b0] of [['L', 1], ['R', 7]]) {
+      const lado = { hb: [b0 + 1, b0 + 2, b0 + 3, b0 + 4, b0 + 5], cad: piv(b0, b0 + 1), rod: piv(b0 + 2, b0 + 3), tob: piv(b0 + 4, b0 + 5), talon: rv(P['talon' + L]), punta: rv(P['punta' + L]), min: {} };
+      /* lo más bajo que llegan talón y punta en cada movimiento (espacio del modelo) */
+      for (const [k, c] of Object.entries(C)) { let mt = 9, mp = 9; for (let f = 0; f < c.n; f++) { const F = fila(c.ini + f, b0 + 5); mt = Math.min(mt, ap3(F, lado.talon)[1]); mp = Math.min(mp, ap3(F, lado.punta)[1]); } lado.min[k] = [mt, mp]; }
+      const de = Object.entries(lado.min).filter(([k]) => !/^(caer|huir|morir)/.test(k)).map(e => e[1]); lado.gmin = [Math.min(...de.map(v => v[0])), Math.min(...de.map(v => v[1]))];
+      o[L] = lado; }
+    return o; })());
+  const IKMI = new THREE.Matrix4();
+  const nrm = v => { const l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l]; }, resta = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+  /* la mezcla de cuadros que pinta el sombreador (aCuadro y aMez), de un hueso de la tabla de captura */
+  const mezcla = (cu, b) => { const [fa, fb, w, mf, mw] = cu, o = new Array(12).fill(0), TT = MOV.T;
+    for (const [f, k] of [[fa, (1 - w) * (1 - mw)], [fb, w * (1 - mw)], [mf, mw]]) { if (k <= 0) continue; const s = (f * 36 + b) * 12; for (let q = 0; q < 12; q++) o[q] += k * TT[s + q]; } return o; };
+  /* IK de dos huesos (espacio del modelo): lleva el tobillo a obj con la rodilla hacia donde la pone la animación. → [muslo, espinilla, pie] (3×4) y lo que falta para llegar (m) */
+  function dosHuesos(lado, B, obj) {
+    const H = ap3(B[0], lado.cad), K = ap3(B[1], lado.rod), A = ap3(B[3], lado.tob), l1 = Math.hypot(...resta(K, H)), l2 = Math.hypot(...resta(A, K));
+    const D = resta(obj, H), d0 = Math.hypot(...D), d = Math.min(Math.max(d0, Math.abs(l1 - l2) + 0.02), (l1 + l2) * 0.999), u = nrm(D), Tc = [H[0] + u[0] * d, H[1] + u[1] * d, H[2] + u[2] * d];
+    const a = (l1 * l1 - l2 * l2 + d * d) / (2 * d), hk = Math.sqrt(Math.max(0, l1 * l1 - a * a)), pk = resta(K, H), pu = pk[0] * u[0] + pk[1] * u[1] + pk[2] * u[2];
+    let n = [pk[0] - u[0] * pu, pk[1] - u[1] * pu, pk[2] - u[2] * pu]; if (Math.hypot(...n) < 1e-4) n = [0, 0, 1]; n = nrm(n);
+    const K2 = [H[0] + u[0] * a + n[0] * hk, H[1] + u[1] * a + n[1] * hk, H[2] + u[2] * a + n[2] * hk];
+    const C1 = sobre(de2(nrm(pk), nrm(resta(K2, H))), H), A1 = ap3(C1, A), C2 = mul(sobre(de2(nrm(resta(A1, K2)), nrm(resta(Tc, K2))), K2), C1);
+    return { C: [C1, C2, [1, 0, 0, Tc[0] - A[0], 0, 1, 0, Tc[1] - A[1], 0, 0, 1, Tc[2] - A[2]]], falta: d0 - d, Tc }; }
+  const IK_SUELTA = 0.05, IK_CLAVA = 0.035, IK_LEJOS = 0.2, IK_PASO = 0.25, IK_ALTO = 0.07;
+  /* → las seis matrices (Float32Array 72) o null (sin IK: identidad) */
+  const rotY = (v, a) => { const c = Math.cos(a), s = Math.sin(a); return [v[0] * c + v[2] * s, v[1], -v[0] * s + v[2] * c]; }, vuelta = a => Math.atan2(Math.sin(a), Math.cos(a));
+  /* suelta un pie: vuela de donde se pinta a donde lo pone la animación (más dE), levantándose «alto», en «dur» s */
+  /* al clavarse, el pie que llega corriendo a más de 7 cm por cuadro no se para de golpe: se desliza lo que le sobra, el 70 % cada cuadro */
+  const llega = (st, Aw) => { st.g = null; if (!st.pa) return; const v = [Aw[0] + st.d[0] - st.pa[0], Aw[2] + st.d[2] - st.pa[1]], l = Math.hypot(v[0], v[1]); if (l > 0.07) { const k = (l - 0.07) / 0.7 / l; st.g = [v[0] * k, 0, v[1] * k]; } };
+  /* suelta un pie: vuela en «dur» s de donde se pinta (en el mundo) a donde lo pone la animación (más dE), levantándose «alto» en arco */
+  const suelta = (st, t, dur, alto, dE) => { st.modo = 'paso'; st.t0 = t; st.dur = dur; st.alto = alto; st.d0 = st.d.slice(); st.P0 = st.pa ? st.pa.slice() : null; st.D0 = st.D; st.dE = dE; };
+  /* → las seis matrices (Float32Array 72) o null (sin IK: identidad) */
+  function piesIK(h, V, t, dt, ok) {
+    if (dt <= 0) { V.ik = null; V.ikC = null; return null; }   /* reloj parado: todo como antes */
+    if (!ok && !V.ik) { V.ikC = null; return null; }
+    const nuevo = () => ({ modo: 'suelto', d: [0, 0, 0], D: 0, D0: 0, t0: -9 });
+    const S = V.ik || (V.ik = { L: nuevo(), R: nuevo(), C: new Float32Array(72) });
+    const m = V.m16; IKMI.fromArray(m).invert(); const mi = IKMI.elements;
+    const W = p => [m[0] * p[0] + m[4] * p[1] + m[8] * p[2] + m[12], m[1] * p[0] + m[5] * p[1] + m[9] * p[2] + m[13], m[2] * p[0] + m[6] * p[1] + m[10] * p[2] + m[14]];
+    const Mo = p => [mi[0] * p[0] + mi[4] * p[1] + mi[8] * p[2] + mi[12], mi[1] * p[0] + mi[5] * p[1] + mi[9] * p[2] + mi[13], mi[2] * p[0] + mi[6] * p[1] + mi[10] * p[2] + mi[14]];
+    const vx = S.px != null ? (m[12] - S.px) / dt : 0, vz = S.px != null ? (m[14] - S.pz) / dt : 0; S.px = m[12]; S.pz = m[14];
+    let alguno = false;
+    for (const L of ['L', 'R']) {
+      const lado = ikDatos()[L], st = S[L], otro = S[L === 'L' ? 'R' : 'L'], B = lado.hb.map(b => mezcla(V.cu, b)), mw = V.cu[4], m1 = lado.min[V.k] || lado.gmin, m0 = (V.pk && lado.min[V.pk]) || m1, mn = [0, 1].map(q => Math.min(0.045, Math.max(0, m1[q] * (1 - mw) + m0[q] * mw)));
+      const Am = ap3(B[3], lado.tob), Aw = W(Am), tw = W(ap3(B[4], lado.talon)), pw = W(ap3(B[4], lado.punta)), lat = [m[0] * B[4][0] + m[4] * B[4][4] + m[8] * B[4][8], m[2] * B[4][0] + m[6] * B[4][4] + m[10] * B[4][8]], psi = Math.atan2(lat[0], lat[1]);   /* el rumbo del pie, por su eje de lado (no se pierde de puntillas) */
+      /* lo que talón y punta (de la animación) se levantan de lo más bajo que llegan en este movimiento (entre el suelo y 4,5 cm: de puntillas, el talón no apoya) */
+      const hT = (tw[1] - m[13]) / V.tl - mn[0], hP = (pw[1] - m[13]) / V.tl - mn[1], baja = Math.min(hT, hP);
+      const vy = st.hT != null ? Math.abs(hT <= hP ? hT - st.hT : hP - st.hP) / dt : 0; st.hT = hT; st.hP = hP;
+      const enSuelo = ok && baja < (st.modo === 'clavado' || st.modo === 'paso' ? IK_SUELTA : IK_CLAVA);
+      /* dónde se pinta un punto del pie: el tobillo de la animación más d, y el pie girado D sobre la vertical (rumbo clavado) */
+      const pinta = p => { const r = rotY([p[0] - Aw[0], p[1] - Aw[1], p[2] - Aw[2]], st.D); return [Aw[0] + st.d[0] + r[0], Aw[1] + st.d[1] + r[1], Aw[2] + st.d[2] + r[2]]; };
+      const clavar = () => { st.modo = 'clavado'; st.tC = t; st.dC = null; st.punto = hT <= hP ? 'talon' : 'punta'; st.A = pinta(st.punto === 'talon' ? tw : pw); st.psiA = psi + st.D; llega(st, Aw); };
+      if (st.modo === 'clavado') {
+        if (!enSuelo) { const l = Math.hypot(st.d[0], st.d[2]); suelta(st, t, Math.min(0.25, Math.max(0.12, l / 0.9)), Math.min(IK_ALTO, 0.02 + 0.5 * l), [0, 0, 0]); }
+        else {
+          /* rueda del talón a la punta (o al revés): el ancla pasa al punto que apoya, donde se pinta ahora */
+          /* el punto que apoya no se mueve del mundo ni gira; la altura la lleva la animación */
+          const clava = () => { const c = st.punto === 'talon' ? tw : pw; st.D = vuelta(st.psiA - psi); const r = rotY([Aw[0] - c[0], 0, Aw[2] - c[2]], st.D); st.d = [st.A[0] + r[0] - Aw[0], 0, st.A[2] + r[2] - Aw[2]]; };
+          if (st.g) { st.A[0] += st.g[0] * 0.7; st.A[2] += st.g[2] * 0.7; st.g[0] *= 0.3; st.g[2] *= 0.3; if (Math.hypot(st.g[0], st.g[2]) < 0.002) st.g = null; }
+          clava(); if (!st.dC) st.dC = st.d.slice(); const usa = st.punto === 'talon' ? (hT > hP + 0.012 ? 'punta' : 'talon') : (hP > hT + 0.012 ? 'talon' : 'punta');
+          if (usa !== st.punto) { st.A = pinta(usa === 'talon' ? tw : pw); st.punto = usa; clava(); } } }
+      if (st.modo === 'paso') {   /* (también el cuadro en que se suelta: sale de donde se pintaba) */
+        /* en planta, de donde estaba EN EL MUNDO a donde lo pone la animación (más dE); en alto, sobre la animación, con el arco */
+        const u = Math.min(1, (t - st.t0) / st.dur), e = ss(u), q0 = st.P0 ? [st.P0[0] - Aw[0], st.P0[1] - Aw[2]] : [st.d0[0], st.d0[2]];
+        st.d = [q0[0] * (1 - e) + st.dE[0] * e, st.d0[1] * (1 - e) + st.alto * Math.sin(Math.PI * u) * V.tl, q0[1] * (1 - e) + st.dE[2] * e]; st.D = st.D0 * (1 - e);
+        if (u >= 1) { st.modo = 'suelto'; st.d0 = [st.dE[0], 0, st.dE[2]]; st.P0 = null; st.D0 = 0; st.t0 = t; st.dur = 0.15; st.d = st.d0.slice(); st.D = 0;
+          if (enSuelo) clavar(); } }   /* cae al suelo: se clava donde cae (lo que va por delante de la animación se queda) */
+      else if (st.modo === 'suelto') { const u = Math.min(1, (t - st.t0) / (st.dur || 0.1)), e = 1 - ss(u); st.d = [(st.d0 || [0, 0, 0])[0] * e, 0, (st.d0 || [0, 0, 0])[2] * e]; st.D = (st.D0 || 0) * e; if (enSuelo) clavar(); }
+      /* la IK: el tobillo, donde lo pone la animación más d */
+      const obj = Mo([Aw[0] + st.d[0], Aw[1] + st.d[1], Aw[2] + st.d[2]]), r = dosHuesos(lado, B, obj);
+      /* demasiado lejos de la animación, o la pierna no llega: paso corto (un poco por delante si el hombre se mueve; no los dos pies a la vez) */
+      const lejos = Math.hypot(st.d[0], st.d[2]);
+      if (st.modo === 'clavado' && (lejos > IK_LEJOS || r.falta > 0.012) && (otro.modo !== 'paso' || lejos > IK_LEJOS * 1.4)) {
+        /* el paso corto va (en el mundo) adonde irá el pie de la animación al acabarlo y un poco más allá (hasta 15 cm): así tarda en volver a desfasarse */
+        const vl = Math.hypot(vx, vz), k = vl > 0.05 ? Math.min(0.12, vl * 0.15) / vl : 0; suelta(st, t, IK_PASO, IK_ALTO, [vx * k, 0, vz * k]); }   /* un poco por delante si el hombre se mueve */
+      const hay = lejos > 1e-4 || Math.abs(st.d[1]) > 1e-4 || Math.abs(st.D) > 1e-4; if (hay) alguno = true;
+      /* el pie: girado D sobre la vertical por el tobillo de la animación y llevado adonde llega la IK */
+      if (hay) { const c = Math.cos(st.D), s = Math.sin(st.D), Tc = r.Tc, R = [c, 0, s, 0, 1, 0, -s, 0, c], RA = [R[0] * Am[0] + R[2] * Am[2], Am[1], R[6] * Am[0] + R[8] * Am[2]];
+        r.C[2] = [c, 0, s, Tc[0] - RA[0], 0, 1, 0, Tc[1] - RA[1], -s, 0, c, Tc[2] - RA[2]]; }
+      const pa = [Aw[0] + st.d[0], Aw[2] + st.d[2]]; st.vel = st.pa ? [(pa[0] - st.pa[0]) / dt, (pa[1] - st.pa[1]) / dt] : [0, 0]; st.pa = pa; st.falta = r.falta;
+      const o = L === 'L' ? 0 : 36; for (let q = 0; q < 3; q++) S.C.set(hay ? r.C[q] : ID12, o + q * 12);
+    }
+    if (!ok && !alguno && S.L.modo === 'suelto' && S.R.modo === 'suelto') { V.ik = null; V.ikC = null; return null; }
+    if (!ok) for (const L of ['L', 'R']) if (S[L].modo === 'clavado') suelta(S[L], t, 0.15, 0.02, [0, 0, 0]);
+    V.ikC = alguno ? S.C : null; V.ikT = V.cuT; return V.ikC;
+  }
   /* OB-P1v10c · PRUEBA (CA12): talón y punta de cada pie, cabeza y muñeca derecha EN EL MUNDO como se pintan (la misma mezcla de cuadros que el
      sombreador: aCuadro y aMez), y el giro del pecho (3×3). null si no se pinta este cuadro. Lo lee test/ob-p1-pies.test.mjs */
   function cuerpo(h) {
@@ -560,12 +685,17 @@ export async function crearHoplitas({ escena, cap = 96 }) {
     const P = pts(), nb = sa.niveles[0].j.huesos.length, M = tablas[0].T;
     const [fa, fb, w, mf, mw] = V.cu, pesos = [[fa, (1 - w) * (1 - mw)], [fb, w * (1 - mw)], [mf, mw]], m = V.m16, o = {};
     const mundo = (x, y, z) => [m[0] * x + m[4] * y + m[8] * z + m[12], m[1] * x + m[5] * y + m[9] * z + m[13], m[2] * x + m[6] * y + m[10] * z + m[14]];
-    for (const [k, v] of Object.entries(P)) { if (k === 'pecho') continue; const q = [0, 0, 0];
-      for (const [f, pf] of pesos) { if (pf <= 0) continue; const e = enCuadro(v, f); for (let r = 0; r < 3; r++) q[r] += pf * e[r]; }
+    /* v10c2 · CA12: con la IK de las piernas, como el sombreador: a cada hueso de pierna se le antepone su corrección (V.ikC) */
+    const g0 = sa.niveles[0].geo.attributes, si = g0.aSkinI, sw = g0.aSkinW, po = g0.position, C6 = V.ikC && V.ikT === V.cuT ? V.ikC : null;
+    const corr = b => { if (!C6 || b < 2 || b > 12 || b === 7) return null; const s = b < 7 ? (b < 4 ? 0 : b < 6 ? 1 : 2) : (b < 10 ? 3 : b < 12 ? 4 : 5); return Array.from(C6.subarray(s * 12, s * 12 + 12)); };
+    for (const [k, v] of Object.entries(P)) { if (k === 'pecho') continue; const q = [0, 0, 0], p0 = [po.getX(v), po.getY(v), po.getZ(v)];
+      for (let n = 0; n < 4; n++) { const wk = sw.getComponent(v, n); if (wk <= 0) continue; const b = si.getComponent(v, n); let Bm = new Array(12).fill(0);
+        for (const [f, pf] of pesos) { if (pf <= 0) continue; const s = (f * nb + b) * 12; for (let r = 0; r < 12; r++) Bm[r] += pf * M[s + r]; }
+        const Cb = corr(b); if (Cb) Bm = mul(Cb, Bm); const e = ap3(Bm, p0); for (let r = 0; r < 3; r++) q[r] += wk * e[r]; }
       o[k] = mundo(q[0], q[1], q[2]); }
     const R = new Array(9).fill(0); for (const [f, pf] of pesos) { if (pf <= 0) continue; const b = (f * nb + P.pecho) * 12; for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) R[r * 3 + c] += pf * M[b + r * 4 + c]; }
     const W = new Array(9).fill(0); for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) for (let k = 0; k < 3; k++) W[r * 3 + c] += m[k * 4 + r] / V.tl * R[k * 3 + c];
-    o.pecho = W; o.raiz = [m[12], m[13], m[14]]; o.f = +V.f.toFixed(2); o.k = V.k; o.fam = V.fam; o.t = V.cuT; o.mez = +mw.toFixed(3); return o;
+    o.pecho = W; o.raiz = [m[12], m[13], m[14]]; o.f = +V.f.toFixed(2); o.k = V.k; o.fam = V.fam; o.t = V.cuT; o.mez = +mw.toFixed(3); o.dbg = V.ik ? ['L', 'R'].map(L => V.ik[L].modo[0] + (V.ik[L].punto || '-')[0] + Math.round(Math.hypot(V.ik[L].d[0], V.ik[L].d[2]) * 100) + '/' + (V.ik[L].hT != null ? Math.round(Math.min(V.ik[L].hT, V.ik[L].hP) * 1000) : '') + (V.ik[L].falta > 0.001 ? 'F' + Math.round(V.ik[L].falta * 100) : '') ).join(' ') + (C6 ? '' : ' sinC') : null; return o;
   }
   /* OB-P1v10c · PRUEBA (CA23, la fila viva): los n más cercanos a la cámara de cada bando, con su movimiento (clip = variante), su grupo
      (estocada, empuje u otro), dónde va de su ciclo (s) y cuánto lleva sin cambiar de postura (s); y cada par de vecinos (< 1,3 m, mismo bando)
@@ -653,5 +783,5 @@ export async function crearHoplitas({ escena, cap = 96 }) {
         dedosR: +(cierre('R') ?? NaN).toFixed(1), dedosL: +(cierre('L') ?? NaN).toFixed(1), aspis, antilabe, antilabeEscudo: M0.antilabeEscudo == null ? null : +(M0.antilabeEscudo * 100).toFixed(1), yelmo: !!V.yelmo });
     }
   }
-  return { pinta, fila, cuerpo, manos, mideMano, manoDe, aspis: ASPIS, zancadas: () => Object.fromEntries(Object.entries(ZR).map(([k, v]) => [k, [+v.z.toFixed(3), C[k].zancada]])), tira, cabezaEscudo, lanzaDe, vis, ALC, masa: v => { U_MASA.value = v; }, resalta: ponResalta, tiron, tirado: id => TIRADO.get(id) || 0, T, S, clips: C, mallas: () => [...T.a, ...T.b].map(t => t.malla), zancada: C.andarG.zancada };
+  return { ikDatos: () => ikDatos(), pinta, fila, cuerpo, manos, mideMano, manoDe, aspis: ASPIS, zancadas: () => Object.fromEntries(Object.entries(ZR).map(([k, v]) => [k, [+v.z.toFixed(3), C[k].zancada]])), tira, cabezaEscudo, lanzaDe, vis, ALC, masa: v => { U_MASA.value = v; }, resalta: ponResalta, tiron, tirado: id => TIRADO.get(id) || 0, T, S, clips: C, mallas: () => [...T.a, ...T.b].map(t => t.malla), zancada: C.andarG.zancada };
 }

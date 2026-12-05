@@ -453,7 +453,7 @@ si el examen calibrado no llega a 9 o si su nota sube < 0,5.
 | Vuelta | M gastados | CA cumplidos | Nota examen | Qué falta |
 |---|---|---|---|---|
 | 0 (v1–v9, antes de esta spec) | ≈ 45 (no cuenta contra este tope) | 3/28 (CA3, CA10, CA20 a medias) | 8,3 con la vara vieja; ≈ 6,8 con esta rúbrica · **su nota 6,5** | todo lo de «Lo que ya hay» con ◐ y los CA nuevos |
-| v10c2 (pies, salto de tu hombre) | ≈ 1,9 | CA14 se mantiene; salto de tu hombre suavizado (mano ≤ 10 cm/cuadro) | — | CA12 ✘: el pie clavado por código no basta (P5: IK de piernas o dejarlo) |
+| v10c2 (pies, salto de tu hombre) | ≈ 4,7 | CA14 se mantiene; salto de tu hombre suavizado (mano ≤ 10 cm/cuadro) | — | CA12 casi: IK de piernas, 2 pasos patinan (de 201), 16 saltos (de 74); relevo |
 
 ## Lista del vigía antes de abrir una sesión
 - [ ] `node gobierno/analizar.mjs --spec gobierno/specs/MURO.md --estricto`: 0 CRÍTICO y 0 ALTO.
