@@ -139,7 +139,7 @@ const CARA = `{ vec4 mk2 = uHayMasc > 0.5 ? texture2D(uMasc, vMapUv) : vec4(0.0)
    userData.huesos lo lee la medida de choques (bloque/fisica.js) */
 /* v10b · CONTRALUZ: con el sol detrás del hombre (frente a la cámara), su canto se enciende con la luz del sol: filo de oro en cascos (más en
    el bronce), hombros y bordes de escudo. directionalLights[0] es el sol de la escena (la primera luz direccional que se añade) */
-const RIM_SOL = '#if NUM_DIR_LIGHTS > 0\n{ vec3 vv = normalize(vViewPosition), Ls = directionalLights[0].direction; float tr = pow(saturate(dot(-vv, Ls)), 1.3), fr = pow(1.0 - saturate(dot(normal, vv)), 2.2);\n  outgoingLight += directionalLights[0].color * fr * tr * smoothstep(-0.45, 0.25, dot(normal, Ls)) * (0.9 + 1.6 * obBronce); }\n#endif\n';
+const RIM_SOL = '#if NUM_DIR_LIGHTS > 0\n{ vec3 vv = normalize(vViewPosition), Ls = directionalLights[0].direction; float tr = pow(saturate(dot(-vv, Ls)), 1.3), fr = pow(1.0 - saturate(dot(normal, vv)), 2.2);\n  vec3 rim = directionalLights[0].color * fr * tr * smoothstep(-0.45, 0.25, dot(normal, Ls)) * (0.9 + 1.6 * obBronce);\n  outgoingLight = min(outgoingLight, diffuseColor.rgb * 1.3 + 0.03) + min(rim, diffuseColor.rgb * 0.7 + 0.22); }   /* v10b-2: a contraluz nada se quema: base ≤ 1,3× su color y el filo con tope */\n#endif\n';
 const U_MASA = { value: 1 };   /* cuánta sombra llevan las filas de detrás (1 a pie; 0 desde arriba, donde manda el color de cada bando) */
 function conHuesos(mat, tex, nivel = 0) {
   const m = mat.clone(), ob = mat.onBeforeCompile;

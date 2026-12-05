@@ -49,6 +49,10 @@ function enPagina(que) {
       cascos.push({ id: h.id, n, claro, max: Math.round(max), lit: claro >= 3 }); }
     r.cascos = { n: cascos.length, encendidos: cascos.filter(c => c.lit).length, pct: cascos.length ? Math.round(100 * cascos.filter(c => c.lit).length / cascos.length) : 0, detalle: cascos.map(c => c.max).join(',') };
     void R1;
+    /* el sol no es una mancha blanca: radio equivalente de los píxeles quemados (L ≥ 250) a ≤ 150 px del sol; y el primer plano izquierdo sin quemar */
+    let nb = 0; for (let y = Math.max(0, Math.round(s.y - 150)); y < Math.min(Hh, s.y + 150); y++) for (let x = Math.max(0, Math.round(s.x - 150)); x < Math.min(W, s.x + 150); x++) if (Math.hypot(x - s.x, y - s.y) <= 150 && lum(at(A, x, y)) >= 250) nb++;
+    let nq = 0, nt = 0; for (let y = Math.round(Hh / 2); y < Hh; y++) for (let x = 0; x < W / 2; x++) { nt++; if (lum(at(A, x, y)) >= 250) nq++; }
+    r.quemado = { radioSol: +(Math.sqrt(nb / Math.PI) / (W / 844)).toFixed(1), primerPlano: +(100 * nq / nt).toFixed(2) };
   }
   if (que.includes('ca9')) {
     PO.malla.visible = false; const vel = raya.userData.velo, vv = vel.visible; vel.visible = false; const S = lee(); PO.malla.visible = true; vel.visible = vv;
@@ -93,7 +97,7 @@ try {
     if (duelo) await pg.evaluate(() => window.__muro.cuadro(1 / 30));
     const r = { dom: await pg.evaluate(dom, duelo) };
     if (!duelo && /ca7|ca9/.test(que)) Object.assign(r, await pg.evaluate(enPagina, que));
-    await pg.screenshot({ path: SAL + cap + '.jpg', type: 'jpeg', quality: 84 });
+    await pg.screenshot({ path: SAL + cap + '.jpg', type: 'jpeg', quality: 88 });
     todo[nom] = r; console.log(nom, cap, JSON.stringify(r)); await pg.close();
   }
 } finally { await br.close(); srv.kill(); }
@@ -104,6 +108,7 @@ for (const [k, r] of Object.entries(todo)) {
   if (k.startsWith('c') && r.dom.marcador) ok(false, `CA6 ${k}: el marcador se ve en el choque`);
   if (r.sol) ok(r.sol.dentro && r.sol.ladoArgos && r.sol.encimaArgos && r.sol.alturaGrados <= 15, `CA7 ${k}: sol en (${r.sol.x},${r.sol.y}) dentro=${r.sol.dentro} lado de Argos=${r.sol.ladoArgos} encima=${r.sol.encimaArgos} altura ${r.sol.alturaGrados}°`);
   if (r.cielo) ok(r.cielo.razon >= 1.3, `CA7 ${k}: cielo lado Argos ${r.cielo.ladoArgos} / otro ${r.cielo.otroLado} = ${r.cielo.razon}×`);
+  if (r.quemado) ok(r.quemado.radioSol <= 40 && r.quemado.primerPlano < 2, `CA7b ${k}: mancha blanca del sol, radio ${r.quemado.radioSol} px (≤ 40 a 844); quemado abajo a la izquierda ${r.quemado.primerPlano} % (< 2)`);
   if (r.cascos) ok(r.cascos.pct >= 50, `CA7 ${k}: cascos de la 1.ª fila de Argos con borde encendido ${r.cascos.encendidos}/${r.cascos.n} (${r.cascos.pct} %)`);
   if (r.polvo) ok(r.polvo.fila.pct >= 70 && r.polvo.caidos.pct === 100, `CA9 ${k}: 1.ª fila visible ${r.polvo.fila.pct} % (${r.polvo.fila.n}); caídos ${r.polvo.caidos.pct} % (${r.polvo.caidos.n})`);
   if (r.dom.mando) { const m = r.dom.mando; ok(m.palancaIzq && m.botonesDer && m.botones.length <= 3 && m.centro.length === 0, `CA10 ${k}: palanca izq=${m.palancaIzq}; botones ${m.botones.join('/')} a la derecha=${m.botonesDer}; en el tercio central ${m.centro.length} ${m.centro.join(',')}`); }

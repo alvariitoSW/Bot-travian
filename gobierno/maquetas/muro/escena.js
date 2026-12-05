@@ -61,7 +61,7 @@ function cieloTarde(tCielo) {
       c = mix(fondo, nub, nube * 0.85);
       c = mix(mix(vec3(0.30, 0.34, 0.42), uH, az * az) * mix(0.9, 1.15, az), c, smoothstep(-0.01, 0.06, e));
       /* el halo: un brillo ancho que dora medio cielo, otro medio y el núcleo blanco */
-      c += vec3(1.0, 0.62, 0.28) * (pow(s, 5.0) * 0.20 + pow(s, 14.0) * 0.60 + pow(s, 90.0) * 0.75 + pow(s, 900.0) * 2.0) + vec3(1.0, 0.95, 0.84) * smoothstep(0.9990, 0.9996, s) * 8.0;
+      c += vec3(1.0, 0.58, 0.24) * (pow(s, 5.0) * 0.20 + pow(s, 14.0) * 0.50 + pow(s, 90.0) * 0.32) + vec3(1.0, 0.80, 0.50) * pow(s, 1500.0) * 1.2 + vec3(1.0, 0.94, 0.80) * smoothstep(0.99955, 0.9998, s) * 6.0;   /* disco pequeño blanco-dorado */
       gl_FragColor = vec4(c, 1.0);
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
@@ -70,18 +70,19 @@ function cieloTarde(tCielo) {
 const hemi = new THREE.HemisphereLight(0x9fb0d8, 0x6a4c2e, MUNDO.cielo[2] * 0.56); escena.add(hemi);   /* OB-P1 v5: tarde baja: menos luz del cielo, más sol y más cálido, sombras largas */
 const luz = new THREE.DirectionalLight(MUNDO.colSol, MUNDO.fuerzaSol * 1.22); luz.color.lerp(new THREE.Color('#ff8a3a'), 0.55); luz.intensity *= 1.12; escena.background.set('#e9b06c'); escena.fog.color.set('#cf9e6a'); luz.position.copy(SOL).multiplyScalar(40); escena.add(luz);
 const relleno = new THREE.DirectionalLight(MUNDO.relleno[0], MUNDO.relleno[1]); relleno.position.set(MUNDO.relleno[2], MUNDO.relleno[3], MUNDO.relleno[4]); escena.add(relleno);
+relleno.intensity *= 0.6; relleno.color.lerp(new THREE.Color('#ffc890'), 0.4);   /* v10b-2: a contraluz tu muro queda en penumbra cálida (el rebote, más flojo y más cálido) */
 const texCielo = new THREE.TextureLoader().load('gobierno/maquetas/testudo-luz-campo/arte/cielo.jpg'); texCielo.colorSpace = THREE.SRGBColorSpace; texCielo.wrapS = THREE.RepeatWrapping; texCielo.generateMipmaps = false; texCielo.minFilter = THREE.LinearFilter;
 const cielo = cieloTarde(texCielo); escena.add(cielo);
 /* v10b · el resplandor del sol: un brillo aditivo grande a ~95 m hacia el sol. Lo tapan los hombres y el suelo cercano (prueba de hondura):
    dora el aire y la loma lejana, sin velo sobre nadie */
 const halo = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), r = g.createRadialGradient(64, 64, 0, 64, 64, 64);
-  r.addColorStop(0, 'rgba(255,226,170,1)'); r.addColorStop(0.08, 'rgba(255,196,120,.8)'); r.addColorStop(0.3, 'rgba(255,150,70,.32)'); r.addColorStop(0.6, 'rgba(230,120,50,.1)'); r.addColorStop(1, 'rgba(240,130,60,0)'); g.fillStyle = r; g.fillRect(0, 0, 128, 128);
+  r.addColorStop(0, 'rgba(255,190,110,.7)'); r.addColorStop(0.08, 'rgba(255,160,80,.45)'); r.addColorStop(0.3, 'rgba(255,135,60,.25)'); r.addColorStop(0.6, 'rgba(230,120,50,.1)'); r.addColorStop(1, 'rgba(240,130,60,0)'); g.fillStyle = r; g.fillRect(0, 0, 128, 128);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
-  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, depthTest: true, fog: false, opacity: 0.6, toneMapped: false }));
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, depthTest: true, fog: false, opacity: 0.5, toneMapped: false }));
   s.scale.setScalar(110); s.renderOrder = 6; s.frustumCulled = false; escena.add(s); return s; })();
-const BRUMA_SOL = new THREE.Color('#ecb878'), BRUMA_ESP = new THREE.Color('#a9a69c'), V_ADEL = new THREE.Vector3();
+const BRUMA_SOL = new THREE.Color('#f4cf98'), BRUMA_ESP = new THREE.Color('#bcae96'), V_ADEL = new THREE.Vector3();
 /* cada cuadro: el halo sigue a la cámara y la bruma se dora cuando miras hacia el sol (dispersión hacia delante) */
-function luzDelSol() { halo.position.copy(camara.position).addScaledVector(SOL, 95); camara.getWorldDirection(V_ADEL); const f = Math.max(0, V_ADEL.x * SOL.x + V_ADEL.z * SOL.z) / Math.hypot(SOL.x, SOL.z); escena.fog.color.copy(BRUMA_ESP).lerp(BRUMA_SOL, 0.35 + 0.65 * f * f); }
+function luzDelSol() { ajustaBruma(escena, camara); halo.position.copy(camara.position).addScaledVector(SOL, 95); camara.getWorldDirection(V_ADEL); const f = Math.max(0, V_ADEL.x * SOL.x + V_ADEL.z * SOL.z) / Math.hypot(SOL.x, SOL.z); escena.fog.color.copy(BRUMA_ESP).lerp(BRUMA_SOL, 0.35 + 0.65 * f * f); escena.fog.density = Math.max(escena.fog.density, 0.0022 + 0.0028 * f * f); }   /* perspectiva aérea: lo lejano se funde en bruma clara y cálida, más hacia el sol */
 let vertical = false;
 function medir() { const w = innerWidth, h = innerHeight; vertical = h > w; renderer.setSize(w, h, false); camara.aspect = w / h; camara.fov = vertical ? 74 : 58; camara.updateProjectionMatrix(); }
 addEventListener('resize', medir); medir();
@@ -433,6 +434,9 @@ async function arranca() {
     crearHoplitas({ escena: { add: o => { escena.add(o); o.layers.enable(1); } } }).then(h => { HO = h; })
   ]);
   PO = crearPolvo(escena, { color: '#d8bb90', sol: SOL });
+  /* v10b-2 · perspectiva aérea: los montes lejanos del campo (pintados sin niebla) se tiñen pardo-dorados y se funden en la bruma de la escena,
+     la misma que se dora hacia el sol (se comparte el color: cambia con él cada cuadro) */
+  escena.traverse(o => { const u = o.material && o.material.uniforms; if (!u || !u.uB || !u.uBruma || !u.uC) return; u.uB.value = escena.fog.color; u.uC.value.lerp(new THREE.Color('#8a6e4c'), 0.75); u.uBruma.value = Math.min(0.85, u.uBruma.value + 0.35); });
   pisaHierba();
   window.__muro.campo = !!campo;
   if (TIRA) { document.body.classList.add('tira'); for (const id of ['of', 'ordenes', 'bVista', 'bRepite']) if ($(id)) $(id).hidden = true; nueva(); $('carga').classList.add('fuera'); window.__muro.listo = true; return; }
