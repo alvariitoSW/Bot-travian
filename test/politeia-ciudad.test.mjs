@@ -418,6 +418,21 @@ try {
       console.log('      PN7f Timón ' + rt.bien + '/20 · Megacles ' + rm.bien + '/6' + (rt.mal.length + rm.mal.length ? ' (fallos:\n        ' + rt.mal.concat(rm.mal).join('\n        ') + ')' : ''));
       ok(rt.bien >= 19, 'PN7f tocando a Timón (de pie y tumbado, cerca y lejos) se abre su conversación ' + rt.bien + '/20 (≥ 19)');
       ok(rm.bien === 6, 'PN7f tocando a Megacles se abre su conversación ' + rm.bien + '/6');
+      /* PN7g: el heraldo, subido en la tribuna, se alcanza siempre: tocarle desde varios puntos alrededor de la Asamblea abre su charla,
+         y tocar su aro dorado (al pie de los escalones) también, aunque un vecino pise el aro */
+      const rh = await ronda('asamblea', [[P_, Q_, 5, 6], [P_, Q_, 9, 8], [P_, Q_, 13, 9], [P_, Q_, 18, 12], [Q_, P_, 5, 6], [Q_, P_, 10, 8], [Q_, P_, 14, 10], [Q_, P_, 18, 12]]);
+      let ra = 0; const raMal = [];
+      for (const [W, Hh, d, camD] of [[P_, Q_, 6, 7], [P_, Q_, 11, 9], [P_, Q_, 16, 12], [Q_, P_, 6, 7], [Q_, P_, 11, 9], [Q_, P_, 16, 12]]) {
+        const vp = T.viewportSize(); if (vp.width !== W) { await T.setViewportSize({ width: W, height: Hh }); await esperar(T, 1200); }
+        await poner('asamblea', d, camD); await PT(() => window.__pciudad.esperaAro('asamblea')); await esperar(T, 400);
+        const t = await PT(() => { const s = window.__pciudad.aroEn('asamblea'); if (!s) return null; const L = document.getElementById('pc-lienzo');
+          for (const ty of ['pointerdown', 'pointerup']) L.dispatchEvent(new PointerEvent(ty, { pointerId: 9, pointerType: 'touch', isPrimary: true, clientX: s[0], clientY: s[1], bubbles: true })); return s.map(Math.round); });
+        const r = t ? await quien() : 'fuera'; if (r === 'asamblea') ra++; else raMal.push((W > Hh ? 'tumbado' : 'de pie') + ' d=' + d + ' → ' + r + ' ' + JSON.stringify(t) + ' ' + JSON.stringify(await PT(() => window.__pciudad.diag())));
+        await cerrarNo(); }
+      console.log('      PN7g heraldo tocándole ' + rh.bien + '/8 · tocando su aro ' + ra + '/6' + (rh.mal.length + raMal.length ? ' (fallos:\n        ' + rh.mal.concat(raMal).join('\n        ') + ')' : ''));
+      ok(rh.bien === 8, 'PN7g tocando al heraldo (de pie y tumbado, alrededor de la Asamblea) se abre su charla ' + rh.bien + '/8');
+      ok(ra === 6, 'PN7g tocando el aro dorado del heraldo se abre su charla ' + ra + '/6');
+      ok(!/Orador/.test(await PT(() => document.body.innerText)), 'PN7g ningún texto llama «Orador» al heraldo');
       /* arrastrar sobre Timón no elige a nadie */
       await T.setViewportSize({ width: 390, height: 844 }); await esperar(T, 1200); await poner('puerta', 6, 5.4);
       { const s = await PT(() => window.__pciudad.cuerpo('puerta', 1.0)); await ev([['pointerdown', s[0], s[1]], ...Array.from({ length: 12 }, (_, i) => ['pointermove', s[0] - (i + 1) * 9, s[1]]), ['pointerup', s[0] - 108, s[1]]]); await esperar(T, 2000);

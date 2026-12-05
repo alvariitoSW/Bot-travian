@@ -533,6 +533,8 @@ function crearCiudad(opciones, R) {
   function pasear(p, dt) {
     if (!p.objetivo && !p.ruta.length) { p.espera -= dt; p.anda = false; if (p.espera > 0) return; const d = DESTINOS[Math.floor(azar() * DESTINOS.length)]; p.ruta = ruta(nodoCerca(p.x, p.z), d).map((n) => [n[0] + (azar() - 0.5) * 1.6, n[1] + (azar() - 0.5) * 1.6]); p.espera = 3 + azar() * 7; }
     const w = p.ruta[0]; if (!w) { p.anda = false; return; } p.anda = true; if (andarHacia(p, w[0], w[1], dt, 1.5)) p.ruta.shift();
+    const ax = LUG.asamblea.x, az = LUG.asamblea.z - 0.4, dx = p.x - ax, dz = p.z - az, d = Math.hypot(dx, dz);   // PN7g: quien pasea no pisa el aro del heraldo
+    if (d < 2.4 && d > 0.01) { p.x = ax + dx * 2.4 / d; p.z = az + dz * 2.4 / d; }
   }
 
   /* ---------------- los protagonistas ---------------- */
@@ -571,7 +573,9 @@ function crearCiudad(opciones, R) {
     const As = LUG.asamblea, colsA = ['#e8d9b0', '#a4442a', '#f0ead8', '#4a6aa0', '#c9a24a', '#7d8a45', '#b9824a', '#ece2c6', '#e8d9b0', '#a4442a'];
     for (let i = 0; i < 10; i++) { const th = (i / 9 - 0.5) * 2.5 + (azar() - 0.5) * 0.35, r = 5 + azar() * 4.2, x = As.x + Math.sin(th) * r, z = As.z - 3.5 + Math.cos(th) * r;   // semicírculo irregular ante la tribuna
       const p = persona('ciudadana', colsA[i], x, z, 0.45, 'Ciudadano'); if (p) { p.estatico = true; p.yaw = Math.atan2(As.x - x, As.z - 3.5 - z) + (i % 4 === 1 ? 1.1 : (azar() - 0.5) * 0.7); } }
-    const orador = persona('glb:liberto', '', As.x, As.z - 3.5, 0.98, 'Orador'); orador.estatico = true; orador.dy = 1.5; orador.yaw = 0; orador.voz = 'asamblea';
+    const orador = persona('glb:liberto', '', As.x, As.z - 3.5, 0.98, 'Heraldo');   // PN7g: un solo nombre de cara al jugador, «el heraldo»
+ orador.estatico = true; orador.dy = 1.5; orador.yaw = 0; orador.voz = 'asamblea';
+    { const ax = As.x, az = As.z - 0.4; for (const p of gente) if (p.nombre === 'Ciudadano') { const dx = p.x - ax, dz = p.z - az, d = Math.hypot(dx, dz); if (d < 2.8) { const k = d > 0.01 ? 2.8 / d : 1; p.x = ax + (d > 0.01 ? dx * k : 2.8); p.z = az + (d > 0.01 ? dz * k : 0); } } }   // PN7g: nadie del pueblo dentro del aro del heraldo (3,1 m delante de él)
     /* el resto de interlocutores: un consejero ante su mesa, un mercader en el ágora, tu esposa en casa y un campesino a la puerta */
     for (const [clave, voz, x, z, yaw, nom] of [['cons', 'consejo', LUG.consejo.x - 2.2, LUG.consejo.z + 8.8, 2.9, 'Consejero'], ['merc', 'agora', LUG.agora.x + 5.6, LUG.agora.z - 0.6, 1.9, 'Mercader'],
       ['esp', 'casa', 19.8, -2.8, -1.9, 'Esposa'], ['a', 'puerta', TIMON.x, TIMON.z, 1.0, 'Timón']]) {
@@ -603,8 +607,8 @@ function crearCiudad(opciones, R) {
   function accionesTimon() {
     const G = globalThis.POLITEIA_MOTOR; if (!G || !ultM) return []; const todas = G.acciones(ultM);
     const a = todas.find((x) => x.id.startsWith('atender_') && x.lugar === 'asamblea'), b = todas.find((x) => x.id === 'favor_montana');
-    if (a) return [{ ...a, textoTimon: 'Prometerle llevar su caso a la Asamblea', pistaTimon: pistaCoste(a) + ', no gasta rato y enfada a los nobles de la Llanura' }];
-    if (b) return [{ ...b, textoTimon: 'Ponerte de parte de los pobres de la Montaña', pistaTimon: pistaCoste(b) + ', no gasta rato y enfada a las otras casas' }];
+    if (a) return [{ ...a, textoTimon: 'Prometerle llevar su caso a la Asamblea', pistaTimon: pistaCoste(a, true) + ', no gasta rato y enfada a los nobles de la Llanura' }];
+    if (b) return [{ ...b, textoTimon: 'Ponerte de parte de los pobres de la Montaña', pistaTimon: pistaCoste(b, true) + ', no gasta rato y enfada a las otras casas' }];
     return [];
   }
   /* frase de una decisión: por id exacto, por id sin crisis (`atender_a`) o por prefijo (`ley_`) */
@@ -615,7 +619,7 @@ function crearCiudad(opciones, R) {
     if (M.estacion === 'invierno') return 'invierno'; return c.concordia >= 70 ? 'contento' : 'defecto';
   }
   const elegir = (l) => (l && l.length ? l[nDlg++ % l.length] : '');
-  const pistaCoste = (a) => { if (a.id === 'cerrar') return 'pasa a la estación siguiente'; const c = a.coste || {}, t = []; if (c.plata) t.push(c.plata + ' de plata'); if (c.grano) t.push(c.grano + ' de grano'); return t.length ? 'cuesta ' + t.join(' y ') : 'no cuesta nada'; };
+  const pistaCoste = (a, sinRato) => { if (a.id === 'cerrar') return 'pasa a la estación siguiente'; const c = a.coste || {}, t = []; if (c.plata) t.push(c.plata + ' de plata'); if (c.grano) t.push(c.grano + ' de grano'); if (sinRato) return t.length ? 'cuesta ' + t.join(' y ') : 'no cuesta plata ni grano'; return (t.length ? 'cuesta ' + t.join(' y ') + ' y ' : '') + 'gasta 1\u00a0rato\u00a0☀'; };   // PN7g: toda decisión gasta un rato (un sol), salvo la promesa a Timón
   const cabecera = (v) => `<p class="pc-quien"><b>${html(v.nombre)}</b><span class="pc-etq">${v.real ? 'personaje real' : 'inventado'}</span></p>`;
   /* ---------- PN7: encuadre de los primeros planos (CA27) ----------
      La cámara se pone delante de la cara (de frente o de tres cuartos), sin casa ni árbol entre ella y la cara, y con al menos
@@ -731,6 +735,10 @@ function crearCiudad(opciones, R) {
       if (p === solon || p.oculta) continue; const m = medirToque(p, sx, sy);
       if (m && m.d < Math.max(r, m.medio + 24, m.alto < 60 ? 44 : 0)) c.push({ p, ...m });   // figuras pequeñas (< 60 px): margen ≥ 44 px
     }
+    /* PN7g: tocar (o casi) el aro dorado de quien espera es tocarle a él, salvo que el toque caiga en el cuerpo de otro
+       interlocutor que está fuera del aro (un vecino o un ciudadano que tape el aro no se lo lleva; Timón junto al aro del mercader, sí) */
+    const sA = arosVisibles(); if (sA.length) { const s = suelo(sx, sy); let mA = null, oA = null, dA = 1.9; if (s) for (const p of sA) { const o = sitioAro(p), d = Math.hypot(s.x - o.x, s.z - o.z); if (d < dA) { dA = d; mA = p; oA = o; } }
+      if (mA && !c.some((q) => q.p !== mA && q.p.voz && q.dentro && Math.hypot(q.p.x - oA.x, q.p.z - oA.z) > 1.4)) { diagEl = { toque: [Math.round(sx), Math.round(sy)], guia: guiaPaso, aro: mA.voz || mA.nombre, elegido: mA.voz || mA.nombre }; return mA; } }
     /* el blanco preferido: el de la guía, el último con quien se habló o a quien se fue (Timón tras «Ahora no» sigue esperando) y quien espera con aro */
     const pref = (q) => q.p === g || q.p === estado.ultimo || (q.p.voz && esperanIds.includes(q.p.voz));
     let el = null; const pc = c.filter(pref).sort((a, b) => (b.p === g) - (a.p === g) || (b.p === estado.ultimo) - (a.p === estado.ultimo) || a.d - b.d)[0];
@@ -740,6 +748,7 @@ function crearCiudad(opciones, R) {
     diagEl = { toque: [Math.round(sx), Math.round(sy)], guia: guiaPaso, blancoGuia: nm(g), ultimo: nm(estado.ultimo), cands: c.map((q) => [nm(q.p), Math.round(q.d), Math.round(q.medio), Math.round(q.alto), q.dentro]), elegido: nm(el && el.p) };
     return el ? el.p : null;
   }
+  const arosVisibles = () => gente.filter((p) => p.voz && !cam.mapa && estado.hablando !== p && (esperanIds.includes(p.voz) || p === guiaAro));
   function suelo(sx, sy) {                                                 // el rayo baja hasta tocar el relieve
     const rc = new THREE.Raycaster(); rc.setFromCamera(new THREE.Vector2(sx / innerWidth * 2 - 1, -(sy / innerHeight) * 2 + 1), camera);
     const o = rc.ray.origin, d = rc.ray.direction;
@@ -779,11 +788,17 @@ function crearCiudad(opciones, R) {
   function irAHablar(p) {
     if (estado.hablando) cerrarDialogo(); estado.intentos = 0; estado.probados = []; estado.porCamino = false; estado.ultimo = p; diagFin = null;
     if (Math.hypot(p.x - solon.x, p.z - solon.z) <= 2.5) { estado.destino = null; estado.queHablar = null; hablar(p); return; }
+    if ((p.dy || 0) > 0.3) {   // PN7g: subido (el heraldo en la tribuna): a ≤ 6 m habla ya; si no, va al aro al pie de los escalones
+      if (Math.hypot(p.x - solon.x, p.z - solon.z) <= 6) { estado.destino = null; estado.queHablar = null; hablar(p); return; }
+      const o = sitioAro(p); irA(o.x, o.z, p); return; }
     const q = puntoJunto(p, Math.atan2(solon.x - p.x, solon.z - p.z)); if (q) irA(q.x, q.z, p); else noLlego(p);
   }
   function llegarA(p, dest) {
     const dd = Math.hypot(p.x - solon.x, p.z - solon.z); diagFin = { dist: Math.round(dd * 10) / 10, intentos: estado.intentos || 0, atasco: !!solon.atasco, porCamino: !!estado.porCamino };
     if (dd <= 4) { hablar(p); return; }
+    if ((p.dy || 0) > 0.3) {   // PN7g: al heraldo nunca «No llego»: cerca del aro (≤ 8 m) o del heraldo (≤ 6 m) habla; si no, rodea por los caminos una vez y habla
+      const o = sitioAro(p); if (dd <= 6 || Math.hypot(o.x - solon.x, o.z - solon.z) <= 8 || estado.porCamino) { hablar(p); return; }
+      estado.porCamino = true; estado.intentos = 1; irA(o.x, o.z, p); estado.ruta = ruta(nodoCerca(solon.x, solon.z), nodoCerca(o.x, o.z)).map((n) => [n[0], n[1]]); return; }
     if (dest) (estado.probados ||= []).push(dest);
     if (dest && !estado.porCamino) { estado.porCamino = true; estado.intentos = (estado.intentos || 0) + 1; irA(dest.x, dest.z, p); estado.ruta = ruta(nodoCerca(solon.x, solon.z), nodoCerca(dest.x, dest.z)).map((n) => [n[0], n[1]]); return; }   // primero, por los caminos
     if ((estado.intentos = (estado.intentos || 0) + 1) <= 8) { const q = puntoJunto(p, Math.atan2(solon.x - p.x, solon.z - p.z), estado.probados); if (q) { irA(q.x, q.z, p); return; } }
@@ -793,7 +808,7 @@ function crearCiudad(opciones, R) {
   function noLlego(p) {
     diagFin = { ...(diagFin || {}), noLlego: true };
     estado.sel = null; estado.destino = null; estado.queHablar = null; solon.anda = false; solon.vel = 0; marcaDestino.material.opacity = 0;
-    const fr = $('frase'); clearTimeout(tFrase); fr.textContent = 'No llego hasta ' + (p.nombre || 'allí'); fr.style.opacity = 1; tFrase = setTimeout(() => { fr.style.opacity = 0; }, 4000);
+    const fr = $('frase'); clearTimeout(tFrase); fr.textContent = 'No llego hasta ' + (p.nombre === 'Heraldo' ? 'el heraldo' : p.nombre || 'allí'); fr.style.opacity = 1; tFrase = setTimeout(() => { fr.style.opacity = 0; }, 4000);
   }
   lienzo.addEventListener('wheel', (e) => { e.preventDefault(); cam.d = clamp(cam.d * (1 + Math.sign(e.deltaY) * 0.1), 3.2, 26); }, { passive: false });
   lienzo.addEventListener('contextmenu', (e) => e.preventDefault());
@@ -813,7 +828,7 @@ function ponEn(id) {   // teletransporta al gobernante y encuadra el lugar (para
   solon.x = v.px ?? l.x + v.x; solon.z = v.pz ?? l.z + v.z; solon.yaw = Math.PI; solon.anda = false; estado.destino = null; ponerMapa(false); cerrarDialogo();
   cam.az = v.az; cam.el = v.el; cam.d = v.d; cam.dy = v.dy || 0; cam.tx = solon.x; cam.tz = solon.z;
   const dh = innerWidth > innerHeight ? 1.25 : 1, bx = Math.sin(v.az) * v.d * dh, bz = Math.cos(v.az) * v.d * dh, L2 = bx * bx + bz * bz;   // aparta a los vecinos de la línea gobernante–cámara
-  for (const p of gente) { if (p === solon || p.nombre === 'Orador' || p.nombre === 'Ciudadano') continue; const rx = p.x - solon.x, rz = p.z - solon.z, t = clamp((rx * bx + rz * bz) / L2, 0, 1), px = rx - bx * t, pz = rz - bz * t, d = Math.hypot(px, pz);
+  for (const p of gente) { if (p === solon || p.nombre === 'Heraldo' || p.nombre === 'Ciudadano') continue; const rx = p.x - solon.x, rz = p.z - solon.z, t = clamp((rx * bx + rz * bz) / L2, 0, 1), px = rx - bx * t, pz = rz - bz * t, d = Math.hypot(px, pz);
     if (d < 4.5) { const k = d > 0.01 ? 6 / d : 1; p.x = solon.x + bx * t + (d > 0.01 ? px * k : 6); p.z = solon.z + bz * t + (d > 0.01 ? pz * k : 0); p.ruta = []; p.espera = 30; } }
   return true;
 }
@@ -1139,7 +1154,7 @@ function irALugar(id) {
     const puede = o && !estado.hablando && !pagAbierta && introI < 0 && !cam.mapa && !bocadillo.classList.contains('pc-abierto') && !solon.anda && !estado.destino && !g0 && Math.hypot(o.x - solon.x, o.z - solon.z) < 9;
     ayudaT = puede && performance.now() - (cam.tocado || 0) > 1500 ? ayudaT + dtG : 0;
     let ver = false;
-    if (puede && ayudaT > API.guiaAyudaS) { camera.updateMatrixWorld(); const n = 'Toca a ' + (o.nombre || 'él'); if (tocaE.lastChild.textContent !== n) tocaE.lastChild.textContent = n;
+    if (puede && ayudaT > API.guiaAyudaS) { camera.updateMatrixWorld(); const n = o.nombre === 'Heraldo' ? 'Toca al heraldo' : 'Toca a ' + (o.nombre || 'él'); if (tocaE.lastChild.textContent !== n) tocaE.lastChild.textContent = n;
       const q = posGente(o, 1.95 + (o.dy || 0)).project(camera), sb = cajaDe(solon), hw = (tocaE.lastChild.offsetWidth || 130) / 2 + 4; let sx = (q.x + 1) / 2 * innerWidth, sy = (1 - q.y) / 2 * innerHeight - 8;   /* la etiqueta encima de la cabeza */
       if (sx + hw > sb.x0 && sx - hw < sb.x1 && sy > sb.y0 && sy - 34 < sb.y1) sx = sx >= (sb.x0 + sb.x1) / 2 ? sb.x1 + hw + 4 : sb.x0 - hw - 4;   /* si cae sobre Solón, se aparta hacia el lado libre */
       sx = clamp(sx, hw + 4, innerWidth - hw - 4); sy = Math.max(sy, 120);
@@ -1300,7 +1315,10 @@ function irALugar(id) {
         solon.x = x; solon.z = z; solon.anda = false; solon.yaw = Math.atan2(p.x - x, p.z - z); cam.tx = x; cam.tz = z; cam.az = Math.atan2(x - p.x, z - p.z) + 0.3; cam.d = camD; cam.el = 0.3; cam.tocado = performance.now(); cam.libre = undefined; return true; }
       return false; },
     diag: () => ({ eleccion: diagEl, fin: diagFin, solon: { x: Math.round(solon.x * 10) / 10, z: Math.round(solon.z * 10) / 10, atasco: !!solon.atasco } }), elegida: () => (estado.sel ? estado.sel.voz || estado.sel.nombre : null), hablandoCon: () => (estado.hablando ? estado.hablando.voz || estado.hablando.nombre : null),
-    frase: () => (+$('frase').style.opacity > 0 ? $('frase').textContent : ''), elegir: (voz) => { const p = gente.find((q) => q.voz === voz); if (p) irAHablar(p); return !!p; } });
+    frase: () => (+$('frase').style.opacity > 0 ? $('frase').textContent : ''), elegir: (voz) => { const p = gente.find((q) => q.voz === voz); if (p) irAHablar(p); return !!p; },
+    /* PN7g (pruebas): poner a esperar a alguien con su aro, y dónde cae su aro en pantalla */
+    esperaAro: (voz) => { if (!esperanIds.includes(voz)) esperanIds.push(voz); return true; },
+    aroEn: (voz) => { const p = gente.find((q) => q.voz === voz); if (!p) return null; camera.updateMatrixWorld(); const o = sitioAro(p), v = new THREE.Vector3(o.x, o.y, o.z).project(camera); return v.z < 1 ? [(v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight] : null; } });
   function bucle(ahora) {
     if (muerto) return;
     const dt = Math.min(API.dtMax, (ahora - ult) / 1000); ult = ahora; paso(dt, ahora / 1000);
