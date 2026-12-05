@@ -86,7 +86,7 @@ try {
     if (R.ahora - Math.max(R.ult, tReinicio) > 12 || R.ahora - tReinicio > 50) { tReinicio = R.ahora; semilla++; await pg.evaluate(sem => window.__muro.reinicia(sem), semilla); }   /* se acabaron los de delante de Argos: otro duelo (otra semilla), el registro sigue */
   }
   await pg.evaluate(() => window.__muro.corre(25));   /* deja acabar el último parón y el último tirón */
-  const REG = await pg.evaluate(() => ({ eventos: window.__muro.eventos, sonidos: window.__muro.sonidos, parones: window.__muro.parones, tirones: window.__muro.tirones, fases: window.__muro.fases }));
+  const REG = await pg.evaluate(() => ({ eventos: window.__muro.eventos, sonidos: window.__muro.sonidos, parones: window.__muro.parones, tirones: window.__muro.tirones, fases: window.__muro.fases, cam: window.__muro.cam }));
   await pg.close();
   console.log(`  simulados ${cuadros} cuadros (${(cuadros / 30).toFixed(0)} s de duelo); paradas tuyas ${paradas.length}, golpes tuyos que hieren ${REG.eventos.filter(e => e.mio && (e.res === 'herida' || e.res === 'muerte')).length} (${REG.eventos.filter(e => e.mio && e.res === 'herida').length} heridas, el resto matan)`);
 
@@ -113,7 +113,9 @@ try {
   }
   console.log('   ' + ven.map((v, i) => `parada ${i + 1}: ventana ofrecida ${v.nominal.toFixed(2)} s, abierto hasta ${Number.isNaN(v.real) ? '—' : v.real.toFixed(2)} s (cuando lo golpeas)`).join('\n   '));
   console.log(`   el rival pintado se aleja ${rec.length ? mediana(rec).toFixed(2) : '—'} m (mediana) mientras está abierto`);
-  fila('CA3', ven.length >= N && ven.every(v => v.nominal >= 0.6 && v.nominal <= 1.2) && mediana(rec) >= 0.25, `ventana abierta ${Math.min(...ven.map(v => v.nominal)).toFixed(2)}–${Math.max(...ven.map(v => v.nominal)).toFixed(2)} s en ${ven.length} paradas (0,6–1,2); 0 tintes de cuerpo entero (el aviso solo pinta la lanza: CA1); medio paso atrás medido en lo pintado: ${rec.length ? mediana(rec).toFixed(2) : '—'} m (≥ 0,25, mediana); aspis de canto y pecho al aire: mírese en MUR-07-parada.mp4`);
+  const cm = REG.cam, pv = 100 * cm.visto / Math.max(1, cm.abierto);
+  console.log(`   cámara: distancia mínima al yelmo ${cm.min.toFixed(2)} m en ${cm.n} cuadros; rival abierto a la vista en ${cm.visto} de ${cm.abierto} cuadros de ventana (${pv.toFixed(0)} %; fuera de encuadre ${cm.fuera || 0}, tapado por el yelmo ${cm.tapado || 0})`);
+  fila('CA3', ven.length >= N && ven.every(v => v.nominal >= 0.6 && v.nominal <= 1.2) && mediana(rec) >= 0.25 && cm.min >= 1.1 && pv >= 90, `ventana abierta ${Math.min(...ven.map(v => v.nominal)).toFixed(2)}–${Math.max(...ven.map(v => v.nominal)).toFixed(2)} s en ${ven.length} paradas (0,6–1,2); 0 tintes de cuerpo entero (el aviso solo pinta la lanza: CA1); medio paso atrás medido en lo pintado: ${rec.length ? mediana(rec).toFixed(2) : '—'} m (≥ 0,25, mediana); cámara ≥ 1,1 m del yelmo (mín. ${cm.min.toFixed(2)}) y rival abierto a la vista ${pv.toFixed(0)} % de la ventana (≥ 90); aspis de canto y pecho al aire: mírese en MUR-07-parada.mp4`);
 
   /* ================= CA4 ================= */
   console.log('\nCA4 · el peso');

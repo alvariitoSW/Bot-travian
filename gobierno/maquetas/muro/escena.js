@@ -98,11 +98,12 @@ const CH = crearChispas(escena);   /* v9: las chispas de bronce de tus paradas *
 let PILOTO = null, B = null, HO = null, PO = null, pausa = false, vista = Q.get('vista') || null, sacude = 0, paron = 0, fin = null, acum = 0;
 /* v10a · lo medible: todo lo que pasa en el duelo queda apuntado en window.__muro (lo lee mide-duelo.mjs y lo mezcla graba-mur.mjs) */
 let reloj = 0, tCuadro = 0, nEv = 0, oculta = false, pintar = true, sinAviso = false, modoCH = 0, parDe = null;
-const REG = { sonidos: [], eventos: [], parones: [], tirones: [], fases: [], chispas: [] };
+const REG = { sonidos: [], eventos: [], parones: [], tirones: [], fases: [], chispas: [], cam: { min: 99, n: 0, abierto: 0, visto: 0 } };
 window.__muro = Object.assign({ listo: false, errores: [] }, REG);
 const VARIANTES = { hierro: 4, madera: 4, clava: 2, herido: 5, esfuerzo: 3 };
 /* sue: apunta un sonido (para el vídeo) y lo toca de verdad (en la página). rol: 'clang' (la parada), 'sordo' (la herida), 'apoyo' */
 function sue(rol, grupo, v, pan, ev, vivo) { const i = rol === 'clang' ? 2 + (ev || 0) % 2 : 1 + (REG.sonidos.length * 7 + (ev || 0)) % VARIANTES[grupo];   /* el «clang»: solo las dos variantes de hierro que empiezan de golpe */ REG.sonidos.push({ t: tCuadro, grupo, muestra: grupo + i, rol, v, pan: +pan.toFixed(2), ev: ev || 0 }); if (vivo) try { vivo(); } catch (e) { /* sin sonido */ } }
+const CAM_MIN = 1.25;   /* m mínimos entre la cámara del hombro y el yelmo de tu hombre */
 const TU = { col: 7 };   /* tu hombre: la primera fila, la punta derecha (el sitio del jefe en la falange griega: Tucídides 5.71; Heródoto 6.111) */
 function nueva({ za = 9, zb = -9, filasB = 8, semilla = SEMILLA } = {}) {
   B = crearBatalla({ semilla, bloques: [
@@ -249,7 +250,7 @@ function eventos(L, callado = false) {
         sue('apoyo', 'herido', cerca ? 0.45 : 0.15, pn, id, () => Son.herido(pn, 0.08));
       }
       /* v10a · el chispazo de bronce: en el borde del aspis del que para (tu parada a tiempo; el bloqueo, menos) */
-      if (cerca && (e.res === 'parada' || e.res === 'bloqueo')) { const par = b, atk = a, dx = atk.x - par.x, dz = atk.z - par.z, l = Math.hypot(dx, dz) || 1, ex = par.x + dx / l * 0.46, ez = par.z + dz / l * 0.46; REG.chispas.push({ id, t: tCuadro, parada: e.res === 'parada', mia }); CH.salta(ex, H(ex, ez) + 1.12, ez, dx, dz, e.res === 'parada' ? 1 : 0.5); }
+      if (cerca && (e.res === 'parada' || e.res === 'bloqueo')) { const par = b, atk = a, dx = atk.x - par.x, dz = atk.z - par.z, l = Math.hypot(dx, dz) || 1, yw = par.bloque.yaw, lx = -Math.cos(yw), lz = -Math.sin(yw), ex = par.x + dx / l * 0.5 + lx * 0.3, ez = par.z + dz / l * 0.5 + lz * 0.3;   /* el borde del aspis: delante y a la izquierda del que para (el escudo cuelga del antebrazo izquierdo) */ REG.chispas.push({ id, t: tCuadro, parada: e.res === 'parada', mia }); CH.salta(ex, H(ex, ez) + 1.12, ez, dx, dz, e.res === 'parada' ? 1 : 0.5); }
       if (a === yo && (e.res === 'herida' || e.res === 'muerte')) { HO.tiron(b, b.x - a.x, b.z - a.z, B.t); REG.tirones.push({ id, t0: tCuadro, quien: b.id, res: e.res, m: [] }); }
       if (cerca && e.res !== 'falla' && e.res !== 'aire') {
         /* v10a · el parón: tu golpe que hiere para la imagen 60–120 ms (antes, la muerte la paraba 140). La parada y lo que recibes, algo menos */
@@ -275,14 +276,20 @@ function apunta(dt) {
     if (vertical) { p.set(cx - F[0] * 6.5, 18.5, cz - F[1] * 6.5); m.set(cx - F[0] * 0.5, 0, cz - F[1] * 0.5); }
   } else {
     /* sobre el hombro derecho de tu hombre (solo él: es la punta derecha), algo por encima del yelmo; mira a tu rival y al muro de Argos */
-    const x = yo.vivo ? yo.x : yo.muerto.x, z = yo.vivo ? yo.z : yo.muerto.z, yy = H(x, z), atr = vertical ? 1.15 : 1.3, lad = vertical ? 0.5 : 0.78;
-    p = new THREE.Vector3(x - F[0] * atr + R[0] * lad, yy + (vertical ? 2.3 : 2.12), z - F[1] * atr + R[1] * lad);   /* algo más atrás y a la derecha: el duelo se ve entero (su lanza, su brazo) y entra el cielo */
+    const x = yo.vivo ? yo.x : yo.muerto.x, z = yo.vivo ? yo.z : yo.muerto.z, yy = H(x, z), atr = vertical ? 1.15 : 1.3, lad = vertical ? 0.5 : 1.0;
+    p = new THREE.Vector3(x - F[0] * atr + R[0] * lad, yy + (vertical ? 2.3 : 2.3), z - F[1] * atr + R[1] * lad);   /* algo más atrás y a la derecha: el duelo se ve entero (su lanza, su brazo) y entra el cielo */
     const r = yo.vivo && (yo.rival || B.rivalDe(yo)), rx = r ? r.x : x + F[0] * 1.6, rz = r ? r.z : z + F[1] * 1.6;
     const iz = vertical ? 1.0 : 1.9; m = new THREE.Vector3(rx * 0.6 + (x + F[0] * 5 - R[0] * iz) * 0.4, yy + (vertical ? 0.95 : 1.2), rz * 0.6 + (z + F[1] * 5 - R[1] * iz) * 0.4);
   }
   if (CAM) { p = new THREE.Vector3(CAM[0], CAM[1], CAM[2]); m = new THREE.Vector3(CAM[3], CAM[4], CAM[5]); }   /* ?cam=x,y,z,mx,my,mz: una cámara fija para mirar de cerca (pruebas) */
-  const k = camLista ? Math.min(1, dt * 5) : 1; camP.lerp(p, k); camM.lerp(m, k); if (!camLista) { camP.copy(p); camM.copy(m); camLista = true; }
-  camara.position.copy(camP);
+  /* v10a · la cámara del hombro SIGUE a tu hombre con un desvío suavizado (si él retrocede herido o empujado, la cámara va con él) y NUNCA entra en su cabeza:
+     distancia mínima CAM_MIN a su yelmo (se aparta a un lado y hacia arriba, sin bandazos: es un empuje, no un salto) */
+  const hx = yo.vivo ? yo.x : yo.muerto.x, hz = yo.vivo ? yo.z : yo.muerto.z, k = camLista ? Math.min(1, dt * 5) : 1, rel = vista === 'oficial' || vista == null;
+  if (rel && !CAM) { p.x -= hx; p.z -= hz; }
+  camP.lerp(p, k); camM.lerp(m, k); if (!camLista) { camP.copy(p); camM.copy(m); camLista = true; }
+  camara.position.copy(camP); if (rel && !CAM) { camara.position.x += hx; camara.position.z += hz; }
+  if (rel && !CAM && yo.vivo) { const cy = H(hx, hz) + 1.72, dx = camara.position.x - hx, dy = camara.position.y - cy, dz = camara.position.z - hz, dd = Math.hypot(dx, dy, dz);
+    if (dd < CAM_MIN) { const q = CAM_MIN / Math.max(dd, 1e-3), ux = dd < 1e-3 ? R[0] : dx, uz = dd < 1e-3 ? R[1] : dz, uy = dd < 1e-3 ? 0.3 : dy, ul = Math.hypot(ux, uy, uz) || 1; camara.position.set(hx + ux / ul * CAM_MIN, cy + uy / ul * CAM_MIN, hz + uz / ul * CAM_MIN); } }
   if (sacude > 0) { const s = sacude * sacude * 0.06, az = k => { const v = Math.sin(reloj * 91.7 + k * 17.3) * 43758.5453; return v - Math.floor(v); }; camara.position.x += (az(1) - 0.5) * s; camara.position.y += (az(2) - 0.5) * s; }   /* determinista: la misma sacudida cada vez que se pinta el mismo cuadro */
   camara.lookAt(camM); ajustaBruma(escena, camara);
   if (SILUETA && escena.fog) { if ('density' in escena.fog) escena.fog.density = 0; else { escena.fog.near = 1e4; escena.fog.far = 1e5; } }
@@ -378,6 +385,13 @@ function registra(dtR) {
   const yo = B.tu.hombre(), r = yo && yo.vivo && (yo.rival || B.rivalDe(yo)), f = r ? r.d.fase : null, key = r ? r.id + ':' + f : null;
   if (key !== faseAnt) { faseAnt = key; REG.fases.push({ t: tCuadro, tB: B.t, id: r ? r.id : null, fase: f, hasta: r && r.d.hasta != null ? r.d.hasta : null, fin: r && r.d.fin != null ? r.d.fin : null, x: r ? r.x : 0, z: r ? r.z : 0 }); }
   if (f === 'abierto') { const V = HO.vis.get(r.id), q = REG.fases[REG.fases.length - 1]; if (V && V.m16) (q.dist = q.dist || []).push([+(tCuadro - q.t).toFixed(3), +Math.hypot(V.m16[12] - yo.x, V.m16[14] - yo.z).toFixed(3)]); }
+  /* v10a · lo que se mide de la cámara: distancia al yelmo de tu hombre y, mientras el rival está abierto, si se le ve (torso dentro del encuadre y no detrás de tu yelmo) */
+  if (yo && yo.vivo && !LEJOS() && (vista === 'oficial' || vista == null)) {
+    const cy = H(yo.x, yo.z) + 1.72, d = Math.hypot(camara.position.x - yo.x, camara.position.y - cy, camara.position.z - yo.z); REG.cam.min = Math.min(REG.cam.min, d); REG.cam.n++;
+    if (f === 'abierto') { const T = new THREE.Vector3(r.x, H(r.x, r.z) + 1.25, r.z).project(camara), Hd = new THREE.Vector3(yo.x, cy, yo.z).project(camara), w = innerWidth, h = innerHeight,
+        pxd = Math.hypot((T.x - Hd.x) * w / 2, (T.y - Hd.y) * h / 2), rad = 0.2 / Math.max(d, 0.1) * (h / 2) / Math.tan(camara.fov * Math.PI / 360), dentro = Math.abs(T.x) < 0.95 && Math.abs(T.y) < 0.95 && T.z < 1;
+      REG.cam.abierto++; if (dentro && pxd > rad) REG.cam.visto++; else if (!dentro) REG.cam.fuera = (REG.cam.fuera || 0) + 1; else REG.cam.tapado = (REG.cam.tapado || 0) + 1; }
+  }
   for (const q of REG.tirones) { if (q.fin) continue; const dt = tCuadro - q.t0; if (dt > 0.7) { q.fin = true; continue; } const h = B.porId(q.quien); q.m.push([+dt.toFixed(4), +HO.tirado(q.quien).toFixed(4)]); }
 }
 function bucle(ahora) {
