@@ -7,6 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 const AQUI = path.dirname(fileURLToPath(import.meta.url)), RAIZ = path.resolve(AQUI, '..');
+const VIEJAS = process.argv.includes('--capturas-viejas'), SOLO_F = process.argv.includes('--pn7f');   // PN7f: las capturas PN7b/PN7c/POL (2×) solo se rehacen a propósito
 const SOLO = (process.argv.find(a => a.startsWith('--solo=')) || '').slice(7).split(',').filter(Boolean).map(Number), quiere = n => !SOLO.length || SOLO.includes(n);   // --solo=5,6: solo esas capturas
 const CAP = process.argv.includes('--capturas'), DIR = path.join(RAIZ, 'gobierno/capturas-tarea'), T0 = Date.now();
 const fallos = [], ok = (c, t) => { if (!c) fallos.push(t); console.log((c ? 'bien  ' : 'MAL   ') + t); };
@@ -253,22 +254,22 @@ try {
   }
 
   // ---------- PN7b: el recorrido REAL, desde la portada y con gestos de verdad (de pie 390×844 y tumbado 844×390) ----------
-  /* portada → «Politeia» → tarjeta «Atenas, 594 a.C.» → pasar la presentación tocando → tocar el suelo junto al aro → Timón (mantener el dedo)
-     → mapa → «Casas nobles» → Megacles (mantener el dedo, decidir) → mapa → «Asamblea». En cada parada: Solón ≥ 90 px (CA31), cámara baja
+  /* portada → «Politeia» → tarjeta «Atenas, 594 a.C.» → pasar la presentación tocando → tocar el suelo junto al aro → Timón (tocarle)
+     → mapa → «Casas nobles» → Megacles (tocarle, decidir) → mapa → «Asamblea». En cada parada: Solón ≥ 90 px (CA31), cámara baja
      (no cenital), el aro de la guía en pantalla y sin tapar o una flecha al borde que apunta a él, y quien busca la guía en pantalla. */
-  if (!SOLO.length || SOLO.includes(7)) for (const [W, Hh, suf] of [[390, 844, ''], [844, 390, '-tumbado']]) {
-    const PN7B = process.argv.includes('--pn7'), dsf = PN7B ? 2 : 1, nom = W > Hh ? 'tumbado' : 'de pie';
+  if ((!SOLO.length || SOLO.includes(7)) && !SOLO_F) for (const [W, Hh, suf] of [[390, 844, ''], [844, 390, '-tumbado']]) {
+    const PN7B = process.argv.includes('--pn7'), dsf = 1, nom = W > Hh ? 'tumbado' : 'de pie';
     const ctx = await br.newContext({ viewport: { width: W, height: Hh }, deviceScaleFactor: dsf, hasTouch: true, serviceWorkers: 'block' });
     const g = await ctx.newPage(), P = (f, ...a) => g.evaluate(f, ...a);
     g.on('pageerror', e => errores.push('pageerror: ' + e.message)); g.on('console', m => { if (m.type() === 'error') errores.push('consola: ' + m.text()); }); g.on('dialog', d => d.accept());
-    const capB = async (n) => { if (PN7B) { fs.mkdirSync(DIR, { recursive: true }); await g.screenshot({ path: path.join(DIR, 'PN7b-' + n + suf + '.jpg'), type: 'jpeg', quality: 88 }); } };
+    const capB = async (n) => { if (PN7B && VIEJAS) { fs.mkdirSync(DIR, { recursive: true }); await g.screenshot({ path: path.join(DIR, 'PN7b-' + n + suf + '.jpg'), type: 'jpeg', quality: 88 }); } };
     const toca = async (sel) => { const b = await g.locator(sel).first().boundingBox(); if (!b) return false; await g.touchscreen.tap(b.x + b.width / 2, b.y + b.height / 2); return true; };
     const fijo = async (voz) => { let a = await P(v => window.__pciudad.enPantalla(v), voz); for (let i = 0; i < 20; i++) { await esperar(g, 800); const b = await P(v => window.__pciudad.enPantalla(v), voz); if (b && a && Math.abs(b.x - a.x) < 4 && Math.abs(b.y1 - a.y1) < 4) return b; a = b; } return a; };   // espera a que la cámara deje de girar
     /* mantener el dedo y arrastrar: con el puntero real de Playwright (a escala 1). A 2× (capturas) cada imagen tarda 3-4 s por software y el
        navegador entrega tarde los movimientos: el gesto se hace con eventos de puntero dentro de la página, en orden, sobre el mismo lienzo */
     const sint = (pasos) => P(async (ps) => { const L = document.getElementById('pc-lienzo'), ev = (t, x, y) => L.dispatchEvent(new PointerEvent(t, { pointerId: 7, pointerType: 'touch', isPrimary: true, clientX: x, clientY: y, bubbles: true }));
       for (const [t, x, y, ms] of ps) { ev(t, x, y); if (ms) await new Promise(r => setTimeout(r, ms)); } }, pasos);
-    const mantener = async (x, y) => { if (dsf > 1) return sint([['pointerdown', x, y, 1500], ['pointerup', x, y, 0]]); await g.mouse.move(x, y); await g.mouse.down(); await esperar(g, 2500); await g.mouse.up(); };
+    const tocar = async (x, y) => { await sint([['pointerdown', x, y, 0], ['pointerup', x, y, 0]]); for (let i = 0; i < 40; i++) { await esperar(g, 700); if (await P(() => document.querySelector('#pc-bocadillo').classList.contains('pc-abierto'))) break; } };   // PN7f: hablar es tocar (abajo y arriba); si está lejos, Solón va y habla al llegar
     const arrastrar = async (x, y, dx, n) => { const X = (i) => Math.max(4, Math.min(W - 4, x + i * dx)); if (dsf > 1) return sint([['pointerdown', x, y, 0], ...Array.from({ length: n }, (_, i) => ['pointermove', X(i + 1), y, 0])]); await g.mouse.move(x, y); await g.mouse.down(); for (let i = 1; i <= n; i++) { await g.mouse.move(X(i), y); await esperar(g, 60); } };
     const soltar = async (x, y) => { if (dsf > 1) return sint([['pointerup', x, y, 0]]); await g.mouse.up(); };   // por software cada imagen tarda ~1 s: se mantiene 2,5 s para que la página vea el gesto   // mantener el dedo (puntero real sobre el lienzo)
     const vista = () => P(() => { const G = window.__pciudad; return { alto: G.altoGobernante(), el: G.elevacion(), aro: G.vistaAro(), guia: G.guia() }; });
@@ -281,7 +282,7 @@ try {
     await g.waitForSelector('.pt-ep-tarj[data-ep="modo-pasear"]', { timeout: 20000 }).catch(() => {});
     ok(await toca('.pt-ep-tarj[data-ep="modo-pasear"]'), 'PN7b ' + nom + ': se toca la tarjeta «Atenas, 594 a.C.»');
     await g.waitForFunction(() => window.__pciudad && window.__pciudad.listo, null, { timeout: 60000 });
-    await P(d => { window.__pciudad.dtMax = 0.6; window.__pciudad.reaccionMs = 2500 * d; window.__pciudad.guiaEsperaS = 30 * d * d; window.__pciudad.guiaCercaS = 25 * d * d; window.__pciudad.guiaAyudaS = 6 * d; window.__pciudad.introMs = 600000; window.__pciudad.introVuelve(); }, dsf); await esperar(g, 1600);   // a 2× todo va 3-4 veces más lento
+    await P(d => { window.__pciudad.dtMax = 0.6; window.__pciudad.reaccionMs = 2500 * d; window.__pciudad.guiaEsperaS = 30 * d * d; window.__pciudad.guiaCercaS = 25 * d * d; window.__pciudad.guiaAyudaS = 6 * d; window.__pciudad.introMs = 600000; window.__pciudad.introVuelve(); }, 2); await esperar(g, 1600);   /* PN7f: tiempos de la guía como a 2× aunque el navegador vaya a 1× */   // a 2× todo va 3-4 veces más lento
     // PN7c (fallo 7): un toque avanza exactamente una frase
     { const i0 = await P(() => window.__pciudad.intro()); await toca('#pc-intro'); await esperar(g, 900); const i1 = await P(() => window.__pciudad.intro());
       ok(i0 === 0 && i1 === 1, 'PN7c ' + nom + ': en la presentación, un toque pasa de la frase ' + (i0 + 1) + ' a la ' + (i1 === null ? 'fin' : i1 + 1) + ' (una sola)'); }
@@ -298,7 +299,7 @@ try {
     const hu = await P(() => window.__pciudad.humoEnPantalla()), pl = await P(() => window.__pciudad.paredLado()), m3 = (v) => v === null || v >= 3;
     ok(hu.n >= 1 && hu.op >= 0.6 && hu.ancho >= 20, 'PN7d ' + nom + ': en el primer paso hay humo en pantalla, opaco y ancho (' + hu.n + ' bocanadas, opacidad ' + hu.op + ', ' + hu.ancho + ' px)');
     ok(m3(pl.izq) && m3(pl.der), 'PN7d ' + nom + ': en el primer paso no hay ningún sólido a < 3 m en los tercios laterales (izq ' + (pl.izq ?? '> 8') + ' m, der ' + (pl.der ?? '> 8') + ' m)');
-    await capB('1-salir-casa'); if (PN7B) await g.screenshot({ path: path.join(DIR, 'PN7c-1-humo' + suf + '.jpg'), type: 'jpeg', quality: 88 });
+    await capB('1-salir-casa'); if (PN7B && VIEJAS) await g.screenshot({ path: path.join(DIR, 'PN7c-1-humo' + suf + '.jpg'), type: 'jpeg', quality: 88 });
     // 2 · el primer paso: tocar el suelo junto al aro (toque real en la pantalla)
     { const [sx, sy] = await P(([x, z]) => window.__pciudad.aPantalla(x, z), [A1.x, A1.z]); await g.touchscreen.tap(sx + 6, sy + 4); }
     await quieto();
@@ -322,24 +323,24 @@ try {
       /* una vecina (sin voz): «Ahora no» la cierra al momento y vuelve la pista de la guía */
       await P(() => window.__pciudad.hablarVecina()); await esperar(g, 600); const ab = await P(() => document.querySelector('#pc-bocadillo').classList.contains('pc-abierto'));
       await g.locator('#pc-bocadillo button[data-i="-1"]').click(); await esperar(g, 500);
-      ok(ab && await P(() => !document.querySelector('#pc-bocadillo').classList.contains('pc-abierto') && window.__pciudad.guia() === 'b' && document.querySelector('#pc-guia').style.display !== 'none' && /Timón/.test(document.querySelector('#pc-guia').textContent)), 'PN7c ' + nom + ': con una vecina, «Ahora no» cierra al momento y vuelve la guía «Mantén el dedo sobre Timón»');
+      ok(ab && await P(() => !document.querySelector('#pc-bocadillo').classList.contains('pc-abierto') && window.__pciudad.guia() === 'b' && document.querySelector('#pc-guia').style.display !== 'none' && /Timón/.test(document.querySelector('#pc-guia').textContent)), 'PN7c ' + nom + ': con una vecina, «Ahora no» cierra al momento y vuelve la guía «Toca a Timón»');
       t3 = null; for (let i = 0; i < 20 && !(t3 && t3.dentro); i++) { await esperar(g, 800); t3 = await P(() => window.__pciudad.enPantalla('puerta')); } }
-    // PN7c (fallo 5): sin hacer nada, a los ~6 s sale sobre Timón la ayuda «Mantén el dedo» (y Timón no ha hablado solo)
-    { let vis = false; for (let i = 0; i < 30 * dsf && !vis; i++) { await esperar(g, 700); vis = await P(() => window.__pciudad.ayudaDedo()); }
-      const tx = await P(() => document.querySelector('#pc-dedo b').textContent), cerrado = await P(() => !document.querySelector('#pc-bocadillo').classList.contains('pc-abierto'));
-      ok(vis && cerrado && /Mantén el dedo sobre Timón/.test(tx), 'PN7c ' + nom + ': parado junto a Timón aparece la ayuda del gesto («' + tx + '») y él no habla solo');
+    // PN7c (fallo 5): sin hacer nada, a los ~6 s sale sobre Timón la etiqueta «Toca a Timón» (y Timón no ha hablado solo)
+    { let vis = false; for (let i = 0; i < 60 && !vis; i++) { await esperar(g, 700); vis = await P(() => window.__pciudad.ayudaToca()); }
+      const tx = await P(() => document.querySelector('#pc-toca b').textContent), cerrado = await P(() => !document.querySelector('#pc-bocadillo').classList.contains('pc-abierto'));
+      ok(vis && cerrado && /Toca a Timón/.test(tx), 'PN7c ' + nom + ': parado junto a Timón aparece la ayuda del gesto («' + tx + '») y él no habla solo');
       /* PN7d: el círculo va encima de la cabeza de Timón y no pisa a Solón */
-      const dc = await P(() => window.__pciudad.dedoCaja()), sc = await P(() => window.__pciudad.cajaSolon()), tt = await P(() => window.__pciudad.enPantalla('puerta'));
+      const dc = await P(() => window.__pciudad.tocaCaja()), sc = await P(() => window.__pciudad.cajaSolon()), tt = await P(() => window.__pciudad.enPantalla('puerta'));
       const solapa = dc && !(dc.x1 <= sc.x0 || dc.x0 >= sc.x1 || dc.y1 <= sc.y0 || dc.y0 >= sc.y1);
       ok(dc && !solapa && (dc.y0 + dc.y1) / 2 < tt.y1, 'PN7d ' + nom + ': el círculo de ayuda está sobre la cabeza de Timón y sin tapar a Solón (' + JSON.stringify(dc && { x: Math.round((dc.x0 + dc.x1) / 2), y: Math.round((dc.y0 + dc.y1) / 2), cabezaTimon: Math.round(tt.y1), solon: [Math.round(sc.x0), Math.round(sc.x1)] }) + ')');
-      if (PN7B && !suf) await g.screenshot({ path: path.join(DIR, 'PN7c-2-ayuda-dedo.jpg'), type: 'jpeg', quality: 88 }); }
-    // 4 · mantener el dedo sobre Timón
-    { const t = await fijo('puerta'); await mantener(t.x, (t.y0 + t.y1) / 2); await esperar(g, 1500); }
-    ok(/Timón/.test(await P(() => document.querySelector('#pc-bocadillo').innerText)) && await P(() => window.__pciudad.guia()) === 'c', 'PN7b ' + nom + ': manteniendo el dedo, Timón habla y la guía manda al mapa');
+      if (PN7B && VIEJAS && !suf) await g.screenshot({ path: path.join(DIR, 'PN7c-2-ayuda-dedo.jpg'), type: 'jpeg', quality: 88 }); }
+    // 4 · tocar a Timón
+    { const t = await fijo('puerta'); await tocar(t.x, (t.y0 + t.y1) / 2); await esperar(g, 1500); }
+    ok(/Timón/.test(await P(() => document.querySelector('#pc-bocadillo').innerText)) && await P(() => window.__pciudad.guia()) === 'c', 'PN7b ' + nom + ': tocándole, Timón habla y la guía manda al mapa');
     { const tb = await P(() => document.querySelector('#pc-bocadillo').innerText), bts = await P(() => [...document.querySelectorAll('#pc-bocadillo button[data-i]')].map((b) => b.innerText.replace(/\n/g, ' · ')));
       ok(/me venden a mí y a mi hijo/.test(tb), 'PN7c ' + nom + ' (fallo 6): la primera frase de Timón es la de la spec E4');
       ok(bts.length >= 2 && bts.some((t) => /Asamblea|Montaña/.test(t) && /cuesta \d/.test(t)), 'PN7c ' + nom + ' (fallo 4): Timón ofrece una respuesta con peso además de «Ahora no»: ' + bts.join(' | '));
-      if (PN7B && !suf) await g.screenshot({ path: path.join(DIR, 'PN7c-3-timon-respuestas.jpg'), type: 'jpeg', quality: 88 }); }
+      if (PN7B && VIEJAS && !suf) await g.screenshot({ path: path.join(DIR, 'PN7c-3-timon-respuestas.jpg'), type: 'jpeg', quality: 88 }); }
     await g.locator('#pc-bocadillo button[data-i]').last().click(); await esperar(g, 2500);
     // 5 · el mapa y las Casas nobles
     await toca('#pc-mapa'); await esperar(g, 5000);
@@ -349,8 +350,8 @@ try {
     ok(v5.guia === 'e' && m5 && m5.dentro && !m5.tapado, 'PN7b ' + nom + ': en las Casas nobles, Megacles en pantalla y sin tapar (paso ' + v5.guia + ')');
     ok(v5.alto >= 90 && v5.el < 0.6 && aroBien(v5), 'PN7b ' + nom + ': Solón ' + v5.alto + ' px, cámara baja (' + v5.el.toFixed(2) + ') y el aro de Megacles a la vista o con flecha');
     await capB('4-megacles');
-    { const t = await fijo('nobles'); await mantener(t.x, (t.y0 + t.y1) / 2); await esperar(g, 1500); }
-    { const tb = await P(() => document.querySelector('#pc-bocadillo').classList.contains('pc-abierto') ? document.querySelector('#pc-bocadillo').innerText : '(cerrado)'); ok(/Megacles/.test(tb), 'PN7b ' + nom + ': manteniendo el dedo, Megacles habla (' + tb.slice(0, 40).replace(/\n/g, ' ') + ')'); if (!/Megacles/.test(tb)) await P(() => { window.__pciudad.responder(-1); window.__pciudad.hablarCon('nobles'); }); }
+    { const t = await fijo('nobles'); await tocar(t.x, (t.y0 + t.y1) / 2); await esperar(g, 1500); }
+    { const tb = await P(() => document.querySelector('#pc-bocadillo').classList.contains('pc-abierto') ? document.querySelector('#pc-bocadillo').innerText : '(cerrado)'); ok(/Megacles/.test(tb), 'PN7b ' + nom + ': tocándole, Megacles habla (' + tb.slice(0, 40).replace(/\n/g, ' ') + ')'); if (!/Megacles/.test(tb)) await P(() => { window.__pciudad.responder(-1); window.__pciudad.hablarCon('nobles'); }); }
     await g.locator('#pc-bocadillo button[data-i="0"]').click(); await esperar(g, 4500);
     if (await P(() => !!window.__pciudad.pagina())) { await P(() => window.__pciudad.seguir()); await esperar(g, 1000); }
     if (await P(() => document.querySelector('#pc-bocadillo').classList.contains('pc-abierto') && !!document.querySelector('#pc-bocadillo button[data-i]'))) { await g.locator('#pc-bocadillo button[data-i]').last().click(); await esperar(g, 800); }
@@ -370,10 +371,10 @@ try {
   }
 
   // ---------- PN7: capturas POL-03…07 (--pn7), a 2× y JPEG 88 en gobierno/capturas-tarea ----------
-  if (process.argv.includes('--pn7')) {
+  if (process.argv.includes('--pn7') && !SOLO_F) {
     fs.mkdirSync(DIR, { recursive: true });
-    const cap7 = (pg, nombre) => pg.screenshot({ path: path.join(DIR, 'POL-' + nombre + '.jpg'), type: 'jpeg', quality: 88 });
-    const C = await abrirPagina(390, 844, 2, true), PC = (f, ...a) => C.evaluate(f, ...a);
+    const cap7 = (pg, nombre) => !VIEJAS ? null : pg.screenshot({ path: path.join(DIR, 'POL-' + nombre + '.jpg'), type: 'jpeg', quality: 88 });
+    const C = await abrirPagina(390, 844, 1, true), PC = (f, ...a) => C.evaluate(f, ...a);
     await PC(() => { window.__pciudad.introMs = 600000; window.__pciudad.reaccionMs = 600000; window.__pciudad.introVuelve(); });
     await asentada(C); await esperar(C, 4000); await cap7(C, '03-intro-solon');
     await PC(() => window.__pciudad.escena('E3')); await esperar(C, 12000); await cap7(C, '04-primer-paso');
@@ -389,6 +390,49 @@ try {
     await PC(() => window.__pciudad.escena('E5')); await asentada(C); await esperar(C, 3000); await cap7(C, '06-megacles');
     await PC(() => window.__pciudad.escena('E6')); await esperar(C, 12000); await cap7(C, '07-ratos');
     await C.close(); console.log('      capturas POL-03…07 hechas en ' + DIR);
+  }
+  if (process.argv.includes('--pn7') || SOLO_F) {
+    /* PN7f: hablar es TOCAR. Toques reales (pointerdown + pointerup en el lienzo) en un punto al azar del cuerpo (pies, pecho o cabeza, ±10 px),
+       de pie y tumbado, cerca y lejos, antes y después de andar y tras «Ahora no»; se mira con quién se abre la conversación */
+    { const T = await abrirPagina(390, 844, 1), PT = (f, ...a) => T.evaluate(f, ...a); let sem = 11; const az = () => (sem = (sem * 16807) % 2147483647) / 2147483647;
+      await PT(() => { const G = window.__pciudad; G.saltarGuia(); G.dtMax = 0.6; G.reaccionMs = 600000; });
+      const cerrarNo = async () => { await PT(() => { const b = document.querySelector('#pc-bocadillo button[data-i="-1"]'); if (b) b.click(); else window.__pciudad.responder(-1); }); await esperar(T, 500); };
+      const asentar = async (voz) => { let a = null; for (let i = 0; i < 14; i++) { await esperar(T, 500); const b = await PT(v => window.__pciudad.enPantalla(v), voz); if (b && a && b.dentro && Math.abs(b.x - a.x) < 3 && Math.abs(b.y1 - a.y1) < 3) return b; a = b; } return a; };
+      const ev = (ps) => PT((ps) => { const L = document.getElementById('pc-lienzo'); for (const [t, x, y] of ps) L.dispatchEvent(new PointerEvent(t, { pointerId: 9, pointerType: 'touch', isPrimary: true, clientX: x, clientY: y, bubbles: true })); }, ps);
+      const toque = (voz, fijo) => { let h = [0.15, 1.0, 1.65][Math.floor(az() * 3)], ox = az() * 20 - 10, oy = az() * 20 - 10; if (fijo) { h = 1.0; ox = oy = 0; }   // fijo: en el pecho (para la captura)   /* se calcula y se toca en la misma llamada: la cámara no se mueve entre medias */
+        return PT(([voz, h, ox, oy]) => { const s = window.__pciudad.cuerpo(voz, h); if (!s) return null; const x = s[0] + ox, y = s[1] + oy, L = document.getElementById('pc-lienzo');
+          for (const t of ['pointerdown', 'pointerup']) L.dispatchEvent(new PointerEvent(t, { pointerId: 9, pointerType: 'touch', isPrimary: true, clientX: x, clientY: y, bubbles: true })); return { x: Math.round(x), y: Math.round(y), h }; }, [voz, h, ox, oy]); };
+      const quien = async () => { for (let i = 0; i < 80; i++) { const se = await PT(() => ({ ...window.__pciudad.solonEstado(), sel: window.__pciudad.elegida(), h: window.__pciudad.hablandoCon() })); if (se.h) return se.h; if (i > 1 && !se.anda && !se.destino && !se.sel) return 'nadie'; await esperar(T, 500); } return 'tarde'; };   // en una sola lectura: si no, entre dos lecturas Solón llega y habla y se contaría «nadie»
+      const poner = async (voz, d, camD) => { for (let k = 0; k < 6; k++) { await PT(([v, d, g, c]) => window.__pciudad.ponSolon(v, d, g, c), [voz, d, az() * 6.283, camD]); const b = await asentar(voz); if (b && b.dentro && !b.tapado) return true; } return false; };
+      const ronda = async (voz, casos) => { let bien = 0; const mal = [];
+        for (const [W, Hh, d, camD] of casos) {
+          const vp = T.viewportSize(); if (vp.width !== W) { await T.setViewportSize({ width: W, height: Hh }); await esperar(T, 1200); }
+          if (d) await poner(voz, d, camD); else await asentar(voz);   // d = 0: sin moverle (tras andar y cerrar con «Ahora no»)
+          const t = await toque(voz), r = t ? await quien() : 'fuera'; if (r === voz) bien++; else mal.push((W > Hh ? 'tumbado' : 'de pie') + ' d=' + d + ' → ' + r + ' ' + JSON.stringify(t) + ' ' + JSON.stringify(await PT(() => window.__pciudad.diag())));
+          await cerrarNo(); }
+        return { bien, mal }; };
+      const P_ = 390, Q_ = 844;
+      const rt = await ronda('puerta', [[P_, Q_, 3, 5.4], [P_, Q_, 0], [P_, Q_, 12, 5.4], [P_, Q_, 0], [P_, Q_, 18, 9], [P_, Q_, 25, 14], [P_, Q_, 0], [P_, Q_, 10, 20], [P_, Q_, 3.5, 8], [P_, Q_, 22, 6],
+        [Q_, P_, 3, 5.4], [Q_, P_, 0], [Q_, P_, 14, 5.4], [Q_, P_, 0], [Q_, P_, 20, 9], [Q_, P_, 25, 12], [Q_, P_, 0], [Q_, P_, 10, 18], [Q_, P_, 3.2, 7], [Q_, P_, 16, 6]]);
+      const rm = await ronda('nobles', [[P_, Q_, 3, 5.4], [P_, Q_, 14, 6], [P_, Q_, 22, 10], [Q_, P_, 3, 5.4], [Q_, P_, 15, 6], [Q_, P_, 24, 12]]);
+      console.log('      PN7f Timón ' + rt.bien + '/20 · Megacles ' + rm.bien + '/6' + (rt.mal.length + rm.mal.length ? ' (fallos:\n        ' + rt.mal.concat(rm.mal).join('\n        ') + ')' : ''));
+      ok(rt.bien >= 19, 'PN7f tocando a Timón (de pie y tumbado, cerca y lejos) se abre su conversación ' + rt.bien + '/20 (≥ 19)');
+      ok(rm.bien === 6, 'PN7f tocando a Megacles se abre su conversación ' + rm.bien + '/6');
+      /* arrastrar sobre Timón no elige a nadie */
+      await T.setViewportSize({ width: 390, height: 844 }); await esperar(T, 1200); await poner('puerta', 6, 5.4);
+      { const s = await PT(() => window.__pciudad.cuerpo('puerta', 1.0)); await ev([['pointerdown', s[0], s[1]], ...Array.from({ length: 12 }, (_, i) => ['pointermove', s[0] - (i + 1) * 9, s[1]]), ['pointerup', s[0] - 108, s[1]]]); await esperar(T, 2000);
+        const r = await PT(() => ({ h: window.__pciudad.hablandoCon(), sel: window.__pciudad.elegida(), ab: document.querySelector('#pc-bocadillo').classList.contains('pc-abierto') }));
+        ok(!r.h && !r.sel && !r.ab, 'PN7f un arrastre largo sobre Timón gira la cámara y no abre nada (' + JSON.stringify(r) + ')'); }
+      /* captura: Solón andando hacia Timón, con el aro sobre él */
+      await poner('puerta', 16, 6); { await toque('puerta', true); let sel = null; for (let i = 0; i < 6 && sel !== 'puerta'; i++) { await esperar(T, 500); sel = await PT(() => window.__pciudad.elegida()); }
+        await T.screenshot({ path: path.join(DIR, 'PN7f-1-andando-a-timon.jpg'), type: 'jpeg', quality: 88 }); ok(sel === 'puerta', 'PN7f al tocar a Timón de lejos, Solón va hacia él con el aro puesto (' + sel + ')'); await quien(); await cerrarNo(); }
+      /* destino inalcanzable: Solón no puede avanzar; tras rodear, se rinde, avisa «No llego hasta Timón» y no queda andando */
+      await poner('puerta', 12, 6); await PT(() => { window.__pciudad.bloqueo = true; }); await toque('puerta');
+      { let fr = '', se = null; for (let i = 0; i < 90; i++) { await esperar(T, 500); fr = await PT(() => window.__pciudad.frase()); if (/No llego/.test(fr)) break; }
+        await esperar(T, 300); se = await PT(() => ({ ...window.__pciudad.solonEstado(), sel: window.__pciudad.elegida(), h: window.__pciudad.hablandoCon() }));
+        await T.screenshot({ path: path.join(DIR, 'PN7f-2-no-llego.jpg'), type: 'jpeg', quality: 88 });
+        ok(/No llego hasta Timón/.test(fr) && !se.anda && !se.destino && !se.sel && !se.h, 'PN7f destino inalcanzable: aviso «' + fr + '», Solón parado y sin aro (' + JSON.stringify({ anda: se.anda, destino: se.destino, sel: se.sel }) + ')'); }
+      await PT(() => { window.__pciudad.bloqueo = false; }); await T.close(); }
   }
 
   // ---------- PN5: capturas finales (--pn5): JPEG nítidos a escala 1 en gobierno/capturas-tarea/PN5-*.jpg ----------
