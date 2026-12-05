@@ -8,6 +8,7 @@ todo el trabajo que se está haciendo»). El texto entero de antes sigue en git:
 Lo hecho, con su commit y su parte, está en `TABLERO.md`.
 
 ## Decisiones del usuario (literal o casi)
+- 05/12 — Usuario a PN7b: «A» → examen corto en vivo hecho: **7,2** (Entender 8, Decidir 6, Historias 6, Mundo 7, Personajes 7,5, Móvil 8, Ganas 7). Gasto total PN7b 9,81 M. Pendiente: PN7c corta (≈1 M) o seguir con PN8.
 - 04/12 ~23:55 — Usuario al vigía 9, sobre PN7b (8,61 M con tope 3): «Si a lo recomendsdo» → (1A) examen corto de PN7b en sesión nueva que no construyó (≈1,5 M) antes de PN8; (2A) **regla de gasto**: las sesiones con navegador iteran a 1× y solo las capturas finales van a 2×.
 - 04/12 ~22:10 — Usuario al vigía 9: «1a» → el muro se cierra con **su nota ≥ 9** (examen ajeno ≥ 9 antes de enseñárselo). Sustituye a su «A» al vigía 8 (examen 8,5 + su 7). Lo rehace OB-MURO9 en `specs/MURO.md`.
 - 04/12 ~21:15 — Usuario al vigía 9: «Mándame el texto y abro la sesión» (abre él el vigía 10, que sí puede abrir sesiones). Muro: «le doy al muro un 6,5 y buscate el promt perfecto para llevarlo al 9 con los obj ricos finales super bien definidos y tiene que ser el promt definitivo». → Su nota actual del muro: **6,5**. Meta nueva: **su nota 9** (sustituye a la P1 de `specs/MURO.md` y a su «techo» de 8,6–8,8). Antes de construir, una sesión corta **OB-MURO9** rehace `specs/MURO.md` como encargo definitivo para el 9 (qué le faltó en su 6,5, criterios y rúbrica con el 9 como puerta, freno si el techo técnico no da); luego OB-P1v10a–d y examen.
