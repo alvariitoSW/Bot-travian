@@ -230,7 +230,7 @@ export async function crearHoplitas({ escena, cap = 96 }) {
     if (h.fila === 0) {
       if (d.fase === 'arma' || d.fase === 'golpe' || d.fase === 'recupera') {
         if (d.fase === 'arma' && V.tArma !== d.t0) { V.tArma = d.t0; V.nLanz = (V.nLanz || 0) + 1; }
-        const k = 'lanzada' + (1 + ((V.nLanz || 0) + (sem > 0.5 ? 1 : 0)) % 2), c = C[k], tA = Math.max(0.1, c.golpe - DUELO.golpe);
+        /* v10c · CA23: dos vecinos de la primera fila nunca arman la misma lanzada */ const k = 'lanzada' + (1 + (h.col | 0) % 2), c = C[k], tA = Math.max(0.1, c.golpe - DUELO.golpe);
         let t; if (d.fase === 'arma') { const p = Math.min(1, Math.max(0, (ahora - d.t0) / Math.max(0.05, d.fin - d.t0))); t = tA * (0.35 * p + 0.65 * p * p); }
         else if (d.fase === 'golpe') t = tA + Math.min(DUELO.golpe, ahora - d.fin);
         else t = c.golpe + (ahora - (d.hasta - DUELO.recupera));
@@ -247,7 +247,10 @@ export async function crearHoplitas({ escena, cap = 96 }) {
           const falta = f => { const q = f * 6, gr = al[q] * tl, gy = al[q + 1] * tl, tr = al[q + 2] * tl, ty = al[q + 3] * tl, lx = al[q + 4] * tl, lz = al[q + 5] * tl, wx = h.x + lx * cg + lz * sg, wz = h.z - lx * sg + lz * cg;
             let m = 0; for (const o of ene) m = Math.max(m, 0.4 - Math.hypot(wx - o.x, wz - o.z)); if (tr > D - 0.3) m = Math.max(m, tr - D + 0.3);
             return m <= 0 ? 0 : 1.9 - (gy + (ty - gy) * (D - gr) / Math.max(0.05, tr - gr)) > 0 ? m : 0; };
-          if (falta(f0) > 0) { let g = f0, mf = falta(f0); for (let q = 1; q < c.n && mf > 0; q++) for (const f of [f0 - q, f0 + q]) if (f >= 0 && f < c.n && mf > 0) { const x = falta(f); if (x < mf - 1e-4) { mf = x; g = f; } } if (g !== f0) { r.f = g; r.v = 0; } } }
+          if (falta(f0) > 0) { let g = f0, mf = falta(f0); for (let q = 1; q < c.n && mf > 0; q++) for (const f of [f0 - q, f0 + q]) if (f >= 0 && f < c.n && mf > 0) { const x = falta(f); if (x < mf - 1e-4) { mf = x; g = f; } } if (g !== f0) { r.f = g; r.v = 0;
+            /* v10c · CA23: el que se queda con la lanzada parada en el rival no se congela: la recoge y la vuelve a meter un poco (0–3 cuadros
+               atrás, como quien tantea), solo hacia cuadros que tampoco pasan del rival */
+            const o = Math.round(1.5 + 1.5 * Math.sin(ahora * 3.1 + sem * 7)), g2 = Math.max(0, g - o); if (falta(g2) <= mf + 1e-4) r.f = g2; } } }
         return r;
       }
       if (d.fase === 'abierto') { const r = en('abiertoX', ahora - (d.hasta - DUELO.abierto)); r.fam = 'abierto'; return r; }
@@ -263,7 +266,7 @@ export async function crearHoplitas({ escena, cap = 96 }) {
       const r = ciclo(k, V.paso); r.fam = traba ? 'empuje' : 'andar'; r.v = anda / c.zancada * (c.n - 1); return r;
     }
     V.reposo += dt * V.rit;
-    const quieto = k => { const c = C[k], r = { k, f: (V.reposo * c.fps + sem * 97) % (c.n - 1), v: c.fps * V.rit }; return r; };
+    const quieto = k => { const c = C[k], r = { k, f: (V.reposo * c.fps + V.ofs * (c.n - 1)) % (c.n - 1), v: c.fps * V.rit }; return r; };
     if (h.fila === 0 && (h.escudo.alzado || h.bloque.postura === 'falange')) { const r = quieto('cubre'); r.fam = 'cubre'; return r; }
     if (esto || incl) { const r = quieto(esto ? (h.fila && !corrido ? 'inclQ' : !junto ? 'estocaW' : h.fila ? 'estoca2Q' : 'estocaQ') : 'inclQ'); r.fam = 'empuje'; return r; }
     if (traba && h.fila < 4) { const r = quieto('empujeQ' + tE); r.fam = 'empuje'; return r; }
@@ -318,8 +321,12 @@ export async function crearHoplitas({ escena, cap = 96 }) {
       if (!h.vivo) { const m = h.muerto; ponCaido(h, o => { const W = vis.get(o.id); return W && W.m16 && W.pintado != null ? [W.m16[12], W.m16[14]] : [o.x, o.z]; }, false); x += m.ap.x; z += m.ap.z; }
       const d2 = (x - cx) ** 2 + (z - cz) ** 2;
       /* cada hombre lleva su reloj aunque no se pinte (si no, al entrar en cuadro saltaría) */
-      if (!vis.has(h.id)) vis.set(h.id, { paso: azar(h.semilla, 3), reposo: 0, sem: h.semilla, rit: 0.82 + 0.36 * azar(h.semilla, 5), k: null, f: 0, v: 0, fam: null, pk: null, pf: 0, pv: 0, desde: -9, dur: 0.2, gy: 0, gx: 0, giro: (azar(h.semilla, 9) - 0.5) * 0.06 });
+      /* OB-P1v10c · CA23: cada hombre arranca su ciclo en otro punto que sus vecinos (de lado, la razón áurea; de fila a fila, 0,29 de vuelta): nadie va en coro */
+      if (!vis.has(h.id)) { const ofs = (((h.col | 0) * 0.618 + (h.fila | 0) * 0.29 + 0.06 * azar(h.semilla, 3)) % 1 + 1) % 1; vis.set(h.id, { ofs, paso: ofs, reposo: 0, sem: h.semilla, rit: 0.82 + 0.36 * azar(h.semilla, 5), k: null, f: 0, v: 0, fam: null, pk: null, pf: 0, pv: 0, desde: -9, dur: 0.2, gy: 0, gx: 0, giro: (azar(h.semilla, 9) - 0.5) * 0.06 }); }
       const V = vis.get(h.id); V.gap = h.bloque ? gap.get(h.bloque) : 99; const r = elige(h, t, V, dt);
+      /* v10c · CA23: nadie se queda clavado en un cuadro de un movimiento de una vez (la lanzada parada en el rival, el final de un gesto): pasado 1 s
+         sin cambiar, respira: un cuadro atrás y adelante */
+      if (h.vivo && !C[r.k].bucle && r.k === V.k && Math.round(r.f) === V.lf && t - (V.mov ?? t) > 1.0 && Math.sin(t * 3.1 + V.sem * 7) > 0) r.f = Math.max(0, r.f - 1);
       /* v8c: la cabeza no se mete en su propio aspis: un cuadro del clip en que entraría se cambia por el más cercano que no */
       if (h.vivo) { const c = C[r.k], f0 = Math.round(r.f); if (mete(c.ini + f0)) { for (let q = 1; q < c.n; q++) { const g = [f0 - q, f0 + q].find(g => g >= 0 && g < c.n && !mete(c.ini + g)); if (g != null) { r.f = g; break; } } } }
       if (V.k !== null && r.k !== V.k) {
@@ -327,6 +334,8 @@ export async function crearHoplitas({ escena, cap = 96 }) {
         V.pk = V.k; V.pf = V.f; V.pv = V.v; V.desde = t; V.dur = dur;
       }
       V.k = r.k; V.f = r.f; V.v = r.v; V.fam = r.fam;
+      /* OB-P1v10c · CA23: desde cuándo no cambia su postura (clip y cuadro) */
+      if (V.k !== V.lk || Math.round(V.f) !== V.lf) { V.lk = V.k; V.lf = Math.round(V.f); V.mov = t; }
       if (V.pk) { const c = C[V.pk]; V.pf += V.pv * dt; V.pf = c.bucle ? ((V.pf % (c.n - 1)) + (c.n - 1)) % (c.n - 1) : Math.min(Math.max(0, V.pf), c.n - 1); if (t - V.desde >= V.dur) V.pk = null; }
       /* la cabeza: los de atrás miran a los lados; el de delante, a su rival. En el golpe, en el suelo y huyendo, quieta */
       const libre = h.vivo && !h.huye && (r.fam === 'quieto' || r.fam === 'andar'), s = h.semilla * 40;
@@ -336,6 +345,12 @@ export async function crearHoplitas({ escena, cap = 96 }) {
       if (!ver(x, z)) continue;
       lista.push([d2, h, x, z, V]);
     }
+    /* OB-P1v10c · CA23: dos vecinos (< 1,3 m) que andan o empujan con el mismo ciclo no van al compás: si sus pasos se acercan a menos de 0,35 s,
+       el de detrás en la lista adelanta el suyo poco a poco (como mucho cuadro y medio por cuadro), o de una vez si acaba de entrar en ese ciclo */
+    if (dt > 0) for (let i = 0; i < lista.length; i++) { const [, h, x, z, V] = lista[i], c = C[V.k]; if (!h.vivo || !c.bucle || !(c.zancada > 0.2) || !(Math.abs(V.v) > 0.2)) continue;
+      for (let j = 0; j < i; j++) { const [, o, ox, oz, W] = lista[j]; if (o.bando !== h.bando || W.k !== V.k || Math.hypot(ox - x, oz - z) > 1.3) continue;
+        const m = c.n - 1, fps = (Math.abs(V.v) + Math.max(1, Math.abs(W.v))) / 2; let df = ((V.f - W.f) % m + m) % m; const lejos = Math.min(df, m - df) / fps; if (lejos >= 0.35) continue;
+        const sube = Math.min(V.desde === t ? m : 1.5, (0.35 - lejos) * fps) * (df <= m / 2 ? 1 : -1);   /* al entrar en el ciclo (se funde con el de antes) se coloca de una vez */ V.paso += sube / m; V.f = ((V.f + sube) % m + m) % m; } }
     lista.sort((p, q) => p[0] - q[0]); const usados = { a: [0, 0, 0, 0], b: [0, 0, 0, 0] };
     /* dónde se pinta cada hombre (antes de apartarlo): en el muro nadie se revira más de 0,2 rad respecto a su bloque (vuelta 6: si no, el regatón barre al de detrás) */
     for (const [, h, x, z, V] of lista) {
@@ -520,5 +535,19 @@ export async function crearHoplitas({ escena, cap = 96 }) {
     const W = new Array(9).fill(0); for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) for (let k = 0; k < 3; k++) W[r * 3 + c] += m[k * 4 + r] / V.tl * R[k * 3 + c];
     o.pecho = W; o.k = V.k; o.fam = V.fam; o.t = V.cuT; o.mez = +mw.toFixed(3); return o;
   }
-  return { pinta, cuerpo, zancadas: () => Object.fromEntries(Object.entries(ZR).map(([k, v]) => [k, [+v.z.toFixed(3), C[k].zancada]])), tira, cabezaEscudo, lanzaDe, vis, ALC, masa: v => { U_MASA.value = v; }, resalta: ponResalta, tiron, tirado: id => TIRADO.get(id) || 0, T, S, clips: C, mallas: () => [...T.a, ...T.b].map(t => t.malla), zancada: C.andarG.zancada };
+  /* OB-P1v10c · PRUEBA (CA23, la fila viva): los n más cercanos a la cámara de cada bando, con su movimiento (clip = variante), su grupo
+     (estocada, empuje u otro), dónde va de su ciclo (s) y cuánto lleva sin cambiar de postura (s); y cada par de vecinos (< 1,3 m, mismo bando)
+     con su desfase: ∞ si hacen movimientos distintos o el mismo a otro compás (ritmos que difieren > 25 %); si no, la distancia en segundos entre sus cuadros (en la vuelta, si es ciclo) */
+  function fila(hombres, camara, ahora, n = 6) {
+    const cx = camara.position.x, cz = camara.position.z, sel = [];
+    for (const b of ['a', 'b']) sel.push(...hombres.filter(h => h.bando === b && h.vivo && !h.fuera && !h.huye && vis.get(h.id) && vis.get(h.id).pintado != null).sort((p, q) => Math.hypot(p.x - cx, p.z - cz) - Math.hypot(q.x - cx, q.z - cz)).slice(0, n));
+    const grupo = k => /^(estoca|lanzada)/.test(k) ? 'estocada' : /^(empuje|incl)/.test(k) ? 'empuje' : /^encaja/.test(k) ? 'rehace' : 'otro';
+    const H = sel.map(h => { const V = vis.get(h.id), c = C[V.k], fps = Math.max(1, Math.abs(V.v) || c.fps); return { id: h.id, bando: h.bando, fila: h.fila, col: h.col, x: h.x, z: h.z, k: V.k, grupo: grupo(V.k), f: V.f, fps, bucle: !!c.bucle, n: c.n, quieto: +(ahora - (V.mov ?? ahora)).toFixed(2) }; });
+    const pares = []; for (let i = 0; i < H.length; i++) for (let j = i + 1; j < H.length; j++) { const p = H[i], q = H[j]; if (p.bando !== q.bando || Math.hypot(p.x - q.x, p.z - q.z) > 1.3) continue;
+      let d = Infinity; if (p.k === q.k && Math.abs(p.fps - q.fps) <= 0.25 * (p.fps + q.fps) / 2) { let df = Math.abs(p.f - q.f); if (p.bucle) df = Math.min(df, p.n - 1 - df); d = df / ((p.fps + q.fps) / 2); }
+      pares.push({ a: p.id, b: q.id, k: p.k === q.k ? p.k : p.k + '|' + q.k, desfase: d }); }
+    const vari = g => new Set(H.filter(e => e.grupo === g).map(e => e.k)).size;
+    return { hombres: H, pares, estocadas: vari('estocada'), empujes: vari('empuje'), maxQuieto: Math.max(0, ...H.map(e => e.quieto)) };
+  }
+  return { pinta, fila, cuerpo, zancadas: () => Object.fromEntries(Object.entries(ZR).map(([k, v]) => [k, [+v.z.toFixed(3), C[k].zancada]])), tira, cabezaEscudo, lanzaDe, vis, ALC, masa: v => { U_MASA.value = v; }, resalta: ponResalta, tiron, tirado: id => TIRADO.get(id) || 0, T, S, clips: C, mallas: () => [...T.a, ...T.b].map(t => t.malla), zancada: C.andarG.zancada };
 }

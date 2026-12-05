@@ -125,7 +125,7 @@ export function crearBatalla({ semilla = 1, bloques = [], tu = null } = {}) {
         if (cab && v > 0) { const [o, d] = delanteDe(cab); if (o) v = Math.min(v, Math.max(0, (d - MURO.contacto) * 1.5)); }
         /* OB-P1v10c · CIERRA EL HUECO: si cae el de enfrente y el que da el paso al frente se queda tras el cuerpo, la columna parada (sin orden de
            retirarse) da medio paso hasta tener al nuevo rival al alcance de la lanza: el duelo sigue con él. No persigue: el rival no huye ni está roto */
-        else if (cab && b.orden.avance >= 0 && !rivalDe(cab)) { const [o, d] = delanteDe(cab); if (o && !o.bloque.roto && d < MURO.contacto + 2.6) v = Math.max(v, MURO.vCierra); }
+        else if (cab && b.orden.avance >= 0 && !rivalDe(cab)) { const [o, d] = delanteDe(cab); if (o && !o.bloque.roto && d < MURO.contacto + 2.6 && o.bloque.cols[o.col].tCae != null && B.t - o.bloque.cols[o.col].tCae < 30) v = Math.max(v, MURO.vCierra); }
         col.d += (v - (col.cede || 0)) * dt;
       });
       /* la columna que se ha quedado atrás o adelante de sus hombres (los empujan) no se va: el puesto no se aleja más de 0,8 m del primero */
@@ -210,6 +210,7 @@ export function crearBatalla({ semilla = 1, bloques = [], tu = null } = {}) {
     const col = h.bloque.cols[h.col], [Fx, Fz] = fr(h.bloque.yaw), e = col.nEmp ? col.empuje / col.nEmp : 0;
     dx += Fx * e * 2; dz += Fz * e * 2; const g = (rnd() - 0.5) * 0.4 + 0.3, c = Math.cos(g), s = Math.sin(g); [dx, dz] = [dx * c - dz * s, dx * s + dz * c];
     const L2 = Math.hypot(dx, dz) || 1; h.muerto = { t: B.t, x: h.x, z: h.z, dx: dx / L2, dz: dz / L2, yaw: h.yaw };
+    if (h.fila === 0) h.bloque.cols[h.col].tCae = B.t;   /* v10c: cayó el de delante de esta columna (el rival puede cerrar el hueco) */
     colocar(h.bloque);
     ev({ tipo: 'cae', id: h.id, de: atk.id, x: h.x, z: h.z, bando: h.bando });
     if (B.tu.h === h) relevaJugador(h);

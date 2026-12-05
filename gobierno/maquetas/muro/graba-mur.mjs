@@ -22,7 +22,10 @@ const DSF = X1 ? 1 : 2, W = VERT ? 390 : 844, Hh = VERT ? 844 : 390;
 const CLIPS = {
   parada: { nombre: 'MUR-07-parada', evento: 'parada', n: 2, antes: 1.45, dura: 5.0 },
   golpe: { nombre: 'MUR-08-golpe', evento: 'golpe', n: 2, antes: 1.9, dura: 5.0 },
-  prueba: { nombre: 'MUR-prueba', evento: 'parada', n: 1, antes: 1.0, dura: 3.0 }
+  prueba: { nombre: 'MUR-prueba', evento: 'parada', n: 1, antes: 1.0, dura: 3.0 },
+  /* OB-P1v10c: clips del choque de 30 s, con su propia URL y su segundo fijo (desde, s) en vez de un evento del piloto */
+  marcha: { nombre: 'MUR-10-marcha', param: 'choque30=1&manual=1&cam=13,0.5,0,0,1,0', desde: 0, dura: 10.0 },   /* CA12: de lado, a ras de suelo */
+  fila: { nombre: 'MUR-13-fila-viva', param: 'choque30=1&manual=1&vista=oficial', desde: 8, dura: 7.0 }          /* CA23: el plano del hombro */
 };
 const lista = PIDE.length ? PIDE : ['prueba'];
 const SALIDA = (OPC.find(o => o.startsWith('--sal=')) || '').slice(6);
@@ -31,10 +34,10 @@ const srv = spawn('python3', ['-m', 'http.server', String(PUERTO), '--bind', '12
 await new Promise(r => setTimeout(r, 900));
 const br = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 mkdirSync(SAL, { recursive: true }); let errores = 0, mal = 0;
-const nueva = async () => {
+const nueva = async (param = PARAM) => {
   const pg = await br.newPage({ viewport: { width: W, height: Hh }, deviceScaleFactor: DSF, isMobile: true, hasTouch: true });
   pg.on('pageerror', e => { errores++; console.log('  [error]', String(e).slice(0, 300)); });
-  await pg.goto(BASE + 'gobierno/maquetas/muro/?' + PARAM, { waitUntil: 'load' });
+  await pg.goto(BASE + 'gobierno/maquetas/muro/?' + param, { waitUntil: 'load' });
   await pg.waitForFunction(() => window.__muro && window.__muro.listo, null, { timeout: 180000 });
   await pg.addStyleTag({ content: '#momentos,#respaldo{display:none!important}' }); await pg.waitForTimeout(900);
   return pg;
@@ -66,17 +69,17 @@ try {
   for (const id of lista) {
     const C = CLIPS[id]; if (!C) { console.log('clip desconocido:', id); mal++; continue; }
     /* 1.ª pasada (sin pintar): en qué cuadro cae el evento. El motor es determinista (misma semilla), así que la 2.ª pasada lo repite igual */
-    let pg = await nueva(); await pg.evaluate(() => window.__muro.pintar(false));
-    let t0 = null;
+    let pg = C.desde != null ? null : await nueva(); if (pg) await pg.evaluate(() => window.__muro.pintar(false));
+    let t0 = C.desde != null ? Math.round(C.desde * FPS) : null;
     for (let i = 0; i < 240 && t0 == null; i++) {
       await pg.evaluate(() => window.__muro.corre(30));
       const ev = await pg.evaluate(() => window.__muro.eventos);
       const L = ev.filter(e => C.evento === 'parada' ? (e.res === 'parada' && e.mia) : (e.mio && (e.res === 'herida' || e.res === 'muerte')));
       if (L.length >= C.n) t0 = Math.max(0, Math.round((L[C.n - 1].t - C.antes) * FPS));
     }
-    await pg.close(); if (t0 == null) { console.log(id, ': el piloto no llegó al evento'); mal++; continue; }
+    if (pg) await pg.close(); if (t0 == null) { console.log(id, ': el piloto no llegó al evento'); mal++; continue; }
     /* 2.ª pasada: se simula sin pintar hasta el cuadro t0 y se graba cuadro a cuadro */
-    pg = await nueva(); await pg.evaluate(() => window.__muro.pintar(false));
+    pg = await nueva(C.param); await pg.evaluate(() => window.__muro.pintar(false));
     await pg.evaluate(n => window.__muro.corre(n), t0); await pg.evaluate(() => window.__muro.pintar(true));
     const dir = mkdtempSync(tmpdir() + '/mur-'), n = Math.round(C.dura * FPS), hashes = [], inicio = await pg.evaluate(() => window.__muro.reloj());
     const tRel = Date.now();

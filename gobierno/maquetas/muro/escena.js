@@ -489,10 +489,11 @@ window.__muro.choques = async (o = {}) => {
   R.cuenta = {}; for (const c of R.choques) R.cuenta[c.tipo] = (R.cuenta[c.tipo] || 0) + 1; R.total = R.choques.length; return R;
 };
 window.__muro.estado = () => ({ t: B.t, vista, pausa, tu: B.tu.hombre() && B.tu.hombre().id, bloques: B.bloques.map(b => ({ id: b.id, moral: +b.moral.toFixed(2), causa: b.causa, roto: b.roto, muertos: b.muertos, terreno: +b.terreno.toFixed(2) })), llamadas: renderer.info.render.calls, triangulos: renderer.info.render.triangles });
+window.__muro.fila = (n = 6) => HO.fila(B.hombres, camara, B.t, n);   /* OB-P1v10c · CA23: la fila viva (fase y variante por hombre; soldados.js) */
 window.__muro.vista = v => ponVista(v);
 let MUERE_YO = Q.has('muere') ? +Q.get('muere') : null;
 /* CA15 · para la prueba y el vídeo del relevo: mata a tu hombre (a manos de su rival) y di quién eres */
-window.__muro.matarYo = () => { const yo = B.tu.hombre(); if (!yo || !yo.vivo) return null; B.forzar.mata(yo, yo.rival || B.rivalDe(yo) || { x: yo.x, z: yo.z - 1, id: '?' }); const n = B.tu.hombre(); return n ? n.id : null; };
+window.__muro.matarYo = () => { const yo = B.tu.hombre(); if (!yo || !yo.vivo) return null; B.forzar.mata(yo, yo.rival || B.rivalDe(yo) || { x: yo.x, z: yo.z - 1, id: '?' }); const n = B.tu.hombre(); REG.relevos.push({ t: B.t, reloj, antes: yo.id, ahora: n ? n.id : null, porque: 'cae', tCam: null });   /* el evento «tu» de B.forzar se pierde fuera de B.paso */ return n ? n.id : null; };
 /* CA16 · los caídos: id, bando, la caída que se le pintó (clip), si su cuerpo cae dentro de la imagen y si está en el centro (|x| < 0,5 de la pantalla) */
 window.__muro.caidos = () => { camara.updateMatrixWorld(); const V = new THREE.Vector3(); return B.hombres.filter(h => !h.vivo && h.muerto && !h.fuera).map(h => { const m = h.muerto, ap = m.ap || { x: 0, z: 0 }, x = m.x + ap.x + m.dx * 0.5, z = m.z + ap.z + m.dz * 0.5; V.set(x, H(x, z) + 0.25, z).project(camara); const vis = HO && HO.vis.get(h.id) || {};
   return { id: h.id, bando: h.bando, clip: vis.k || null, t: +(B.t - m.t).toFixed(2), enPantalla: Math.abs(V.x) < 0.95 && Math.abs(V.y) < 0.95 && V.z < 1, centro: Math.abs(V.x) < 0.5, sx: +V.x.toFixed(2), sy: +V.y.toFixed(2) }; }); };
