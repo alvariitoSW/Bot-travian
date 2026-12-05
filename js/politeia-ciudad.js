@@ -34,7 +34,7 @@ const CSS_PN7 = `#pc-linea{font-size:12px;line-height:1.25;text-align:center;pad
 #pc-dedo svg{width:64px;height:64px;transform:rotate(-90deg);filter:drop-shadow(0 0 6px #ffcf3acc)}
 #pc-dedo .pc-dedo-f{fill:rgba(255,207,58,.18);stroke:rgba(28,19,10,.55);stroke-width:7}
 #pc-dedo .pc-dedo-a{fill:none;stroke:#ffcf3a;stroke-width:6;stroke-linecap:round;stroke-dasharray:164;stroke-dashoffset:164;animation:pc-llena 1.8s ease-in infinite}
-#pc-dedo b{position:absolute;top:70px;left:50%;transform:translateX(-50%);white-space:nowrap;font:700 14px Georgia,serif;color:#ffe08a;background:rgba(28,19,10,.82);border:1px solid #ffcf3a;border-radius:10px;padding:4px 10px}
+#pc-dedo b{position:absolute;bottom:68px;left:50%;transform:translateX(-50%);white-space:nowrap;font:700 14px Georgia,serif;color:#ffe08a;background:rgba(28,19,10,.82);border:1px solid #ffcf3a;border-radius:10px;padding:4px 10px}
 @keyframes pc-llena{0%{stroke-dashoffset:164}75%{stroke-dashoffset:0}100%{stroke-dashoffset:0;opacity:.2}}`;   /* PN7c: ayuda del gesto «mantén el dedo»: un círculo que se llena sobre el personaje */   /* PN7b: flecha al borde que apunta al aro de la guía cuando no se ve */
 
 export function abrir(opciones) {
@@ -399,13 +399,13 @@ function crearCiudad(opciones, R) {
   postes.forEach((p, i) => { poste.setMatrixAt(i, new THREE.Matrix4().compose(new THREE.Vector3(p.x, p.y + 1.15, p.z), new THREE.Quaternion(), new THREE.Vector3(1, 2.3, 1))); }); scene.add(poste);
 
   function discoTex(rgb, a) { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'); const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, `rgba(${rgb},${a})`); gr.addColorStop(0.55, `rgba(${rgb},${a * 0.5})`); gr.addColorStop(1, `rgba(${rgb},0)`); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); }
-  const humoTex = discoTex('96,90,84', 0.95); humoTex.colorSpace = THREE.SRGBColorSpace;   // PN7c (fallo 8): humo de leña gris oscuro y más denso, que se distinga del cielo claro
+  const humoTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), gr = g.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(58,54,50,1)'); gr.addColorStop(0.6, 'rgba(58,54,50,.85)'); gr.addColorStop(1, 'rgba(58,54,50,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })(); humoTex.colorSpace = THREE.SRGBColorSpace;   /* PN7d: más oscuro y con el núcleo lleno: se distingue del cielo, de la piedra y de la ladera */   // PN7c (fallo 8): humo de leña gris oscuro y más denso, que se distinga del cielo claro
   const humos = [];
   const cercanas = casasPos.map((c) => ({ c, d: Math.hypot(c.x - 4, c.z - 6) })).filter((o) => o.d > 12).sort((a, b) => a.d - b.d).slice(0, 4);
   const nm = new THREE.Vector3();
-  cercanas.push({ c: { x: A.x - 9.2, z: A.z + 0.4, y: Hag - 2.0, k: 1 } }, { c: { x: A.x + 7.5, z: A.z - 6.5, y: Hag - 2.0, k: 1 } }, { c: { x: A.x - 2.5, z: A.z + 9.5, y: Hag - 2.0, k: 1 } });   // PN7c: tres fogones en el ágora; el humo nace por encima de las cabezas (no tapa caras)   // PN7b: el fogón de un puesto del ágora: humo a la vista desde la puerta de tu casa (E3)
-  for (const o of cercanas) for (let i = 0; i < 11; i++) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: humoTex, transparent: true, depthWrite: false, opacity: 0, fog: false })); sp.renderOrder = 5; scene.add(sp); humos.push({ sp, x: o.c.x + 0.6, z: o.c.z - 0.3, y: o.c.y + 4.3 * o.c.k, t: i / 11 * 9, vida: 9 }); }
-  function actualizarHumo(t, dt) { for (const h of humos) { if (h.off) { h.sp.material.opacity = 0; continue; } h.t += dt; if (h.t > h.vida) h.t -= h.vida; const u = h.t / h.vida; h.sp.position.set(h.x + u * 5 + Math.sin(u * 5 + h.x) * 0.6, h.y + u * 15, h.z - u * 1.8); h.sp.scale.setScalar(1.3 + u * 6); h.sp.material.opacity = Math.sin(Math.min(1, u * 1.1) * Math.PI) * 0.8; } }   // PN7c: columnas más altas, anchas y opacas
+  cercanas.push({ c: { x: A.x - 9.2, z: A.z + 0.4, y: Hag - 2.0, k: 1 } }, { c: { x: A.x + 7.5, z: A.z - 6.5, y: Hag - 2.0, k: 1 } }, { c: { x: A.x - 2.5, z: A.z + 9.5, y: Hag - 2.0, k: 1 } }, { c: { x: 3.4, z: -8.3, y: H(4, -8) - 3.1, k: 1 }, ancho: 1.1 });   /* PN7d: el fogón del primer paso: su columna sube en el centro-fondo del cuadro, detrás de los puestos (de pie y tumbado) */   // PN7c: tres fogones en el ágora; el humo nace por encima de las cabezas (no tapa caras)   // PN7b: el fogón de un puesto del ágora: humo a la vista desde la puerta de tu casa (E3)
+  for (const o of cercanas) for (let i = 0; i < 11; i++) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: humoTex, transparent: true, depthWrite: false, opacity: 0, fog: false })); sp.renderOrder = 5; scene.add(sp); humos.push({ sp, x: o.c.x + 0.6, z: o.c.z - 0.3, y: o.c.y + 4.3 * o.c.k, t: i / 11 * 9, vida: 9, k: o.ancho || 1 }); }
+  function actualizarHumo(t, dt) { for (const h of humos) { if (h.off) { h.sp.material.opacity = 0; continue; } h.t += dt; if (h.t > h.vida) h.t -= h.vida; const u = h.t / h.vida; h.sp.position.set(h.x + u * 5 + Math.sin(u * 5 + h.x) * 0.6, h.y + u * 15, h.z - u * 1.8); h.sp.scale.setScalar((2.2 + u * 5.5) * h.k); h.sp.material.opacity = 0.92 * Math.min(1, u / 0.05) * Math.pow(1 - u, 0.6); } }   // PN7c: columnas más altas, anchas y opacas. PN7d: densa desde la base (≥ 0,6 casi al nacer), 2-3 m de ancho abajo, y se deshace arriba
 
   /* ---------------- cargador mínimo de .glb (copiado de js/clases-ui.js) ---------------- */
   const COMP = { 5120: ['getInt8', 1, 127], 5121: ['getUint8', 1, 255], 5122: ['getInt16', 2, 32767], 5123: ['getUint16', 2, 65535], 5125: ['getUint32', 4, 4294967295], 5126: ['getFloat32', 4, 0] };
@@ -535,7 +535,7 @@ function crearCiudad(opciones, R) {
   let solon, megacles, sacerdote, capitan; const vecinosNP = [], corrillo = []; const MODS = { solon: 'plebeyo', meg: 'censor', a: 'esclavo', b: 'liberto', c: 'artesana', cons: 'censor', merc: 'cuestor', esp: 'dama' };
   const MEG = { x: -29.8, z: -19.2 };   // PN7: ante las casas nobles, en sitio despejado (antes pegado a una pared, PN6-9)
   /* PN7: Solón empieza en el umbral de su casa; Timón le espera cerca, junto a su piedra de deuda (horos) */
-  const TIMON = { x: 11.6, z: -0.4 }, UMBRAL = { x: 17.6, z: 0.2, yaw: -0.8 }, aTimon = (x, z) => Math.atan2(TIMON.x - x, TIMON.z - z);   // UMBRAL.yaw: de espaldas a su puerta
+  const TIMON = { x: 11.6, z: -0.4 }, UMBRAL = { x: 17.6, z: 0.2, yaw: -0.8 }, ARRANQUE = { x: 16.8, z: 3.6 }, aTimon = (x, z) => Math.atan2(TIMON.x - x, TIMON.z - z);   // UMBRAL.yaw: de espaldas a su puerta. PN7d: tras presentarse, Solón da unos pasos hasta ARRANQUE, fuera del alero: desde allí la cámara al hombro no tiene su casa pegada al lado (tumbado)
   const aro = new THREE.Mesh(new THREE.RingGeometry(0.95, 1.2, 64).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffcf3a, transparent: true, opacity: 1, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }));
   const aro2 = new THREE.Mesh(new THREE.RingGeometry(1.45, 1.55, 64).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffe69a, transparent: true, opacity: 0.8, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }));
   aro.renderOrder = aro2.renderOrder = 4; scene.add(aro, aro2);
@@ -800,7 +800,7 @@ function irALugar(id) {
     if (!bordes) return true;
     /* y sin pared pegada a los lados del cuadro (tumbado se ve mucho de lado: PN7b) */
     const hf = Math.atan(Math.tan(camera.fov * Math.PI / 360) * innerWidth / innerHeight) * 0.85, f = Math.atan2(c.tx - c.x, c.tz - c.z);
-    for (const sg of [-1, 1]) { const a = f + sg * hf; rc.near = 0.05; rc.far = 4.5; rc.set(vA.set(c.x, c.y - 0.3, c.z), vB.set(Math.sin(a), -0.05, Math.cos(a)).normalize()); if (rc.intersectObjects(solidos, true).length) return false; }
+    for (const sg of [-1, 1]) for (const fa of [0.45, 0.7, 1]) for (const up of [-0.15, 0.12, 0.4]) { const a = f + sg * hf * fa / 0.85; rc.near = 0.05; rc.far = 7; rc.set(vA.set(c.x, c.y - 0.3, c.z), vB.set(Math.sin(a), up, Math.cos(a)).normalize()); if (rc.intersectObjects(solidos, true).length) return false; }   /* PN7d: todo el tercio lateral (antes un rayo por lado), a 7 m: la casa de Solón ya no queda pegada a la derecha tumbado */
     return true;
   }
   const GIROS = [0, 0.2, -0.2, 0.4, -0.4, 0.6, -0.6, 0.85, -0.85, 1.1, -1.1, 1.4, -1.4, 1.75, -1.75, 2.1, -2.1, 2.5, -2.5, 2.9, -2.9];
@@ -1069,20 +1069,26 @@ function irALugar(id) {
   /* PN7c (fallo 5): tras ~6 s parado cerca de quien espera (Timón, Megacles) sin mantener el dedo, sale sobre él un círculo que se llena
      y «Mantén el dedo sobre …»; se va al tocar la pantalla o al abrir la conversación */
   let ayudaT = 0, ayudaVis = false; const dedoE = $('dedo');
+  function cajaDe(p) {   /* PN7d: la caja de alguien en pantalla (pies a coronilla, ancho ~ un tercio del alto) */
+    const y = Hp(p.x, p.z), a = new THREE.Vector3(p.x, y, p.z).project(camera), b = new THREE.Vector3(p.x, y + 1.8, p.z).project(camera), sx = (a.x + 1) / 2 * innerWidth, y0 = (1 - a.y) / 2 * innerHeight, y1 = (1 - b.y) / 2 * innerHeight, w = Math.abs(y0 - y1) * 0.3;
+    return { x0: sx - w, x1: sx + w, y0: Math.min(y0, y1), y1: Math.max(y0, y1) }; }
   function ayudaDedo() {
     const o = (guiaPaso === 'b' || guiaPaso === 'e') ? guiaAro : null;
     const puede = o && !estado.hablando && !pagAbierta && introI < 0 && !cam.mapa && !bocadillo.classList.contains('pc-abierto') && !solon.anda && !estado.destino && !g0 && Math.hypot(o.x - solon.x, o.z - solon.z) < 9;
     ayudaT = puede && performance.now() - (cam.tocado || 0) > 1500 ? ayudaT + dtG : 0;
     let ver = false;
-    if (puede && ayudaT > API.guiaAyudaS) { camera.updateMatrixWorld(); const q = posGente(o, 1.15).project(camera), sx = (q.x + 1) / 2 * innerWidth, sy = (1 - q.y) / 2 * innerHeight;
+    if (puede && ayudaT > API.guiaAyudaS) { camera.updateMatrixWorld(); const q = posGente(o, 1.95).project(camera), sb = cajaDe(solon); let sx = (q.x + 1) / 2 * innerWidth, sy = (1 - q.y) / 2 * innerHeight - 40;   /* PN7d: encima de la cabeza de Timón (no en el pecho) */
+      if (sx + 34 > sb.x0 && sx - 34 < sb.x1 && sy + 34 > sb.y0 && sy - 34 < sb.y1) sx = sx >= (sb.x0 + sb.x1) / 2 ? sb.x1 + 38 : sb.x0 - 38;   /* si cae sobre Solón, se aparta hacia el lado libre */
+      sx = clamp(sx, 36, innerWidth - 36); sy = Math.max(sy, 120);
       if (q.z < 1 && sx > 30 && sx < innerWidth - 30 && sy > 60 && sy < innerHeight - 90) { ver = true; dedoE.style.transform = `translate(${sx.toFixed(1)}px,${sy.toFixed(1)}px)`; const n = 'Mantén el dedo sobre ' + (o.nombre || 'él'); if (dedoE.lastChild.textContent !== n) dedoE.lastChild.textContent = n; } }
     if (ver !== ayudaVis) { ayudaVis = ver; dedoE.style.display = ver ? 'block' : 'none'; }
   }
   function guiaTick() {
     const g = $('guia'); if (!g || !solon) return;
     if (guiaPaso === 'a' && guiaPunto) {
-      if (!guiaOk && (cam.hablaT || 0) < 0.03 && cam.mapaT < 0.05) { guiaPunto = guiaElegir(guiaObj); guiaOk = true; }   // PN7b: se elige con la cámara ya al hombro (antes, aún en el primer plano de la presentación: quedaba fuera, PN7-ex-3)
-      if (Math.hypot(guiaPunto.x - solon.x, guiaPunto.z - solon.z) < 2.2) guiaVa('b');
+      if (!guiaOk && !solon.anda && !estado.destino && Math.abs(difAng(aTimon(solon.x, solon.z), solon.yaw)) > 0.08) solon.yaw += difAng(aTimon(solon.x, solon.z), solon.yaw) * (1 - Math.exp(-dtG * 5));   /* PN7d: al llegar a ARRANQUE se vuelve hacia Timón */
+      else if (!guiaOk && (cam.hablaT || 0) < 0.03 && cam.mapaT < 0.05 && !solon.anda && !estado.destino) { guiaPunto = guiaElegir(guiaObj); guiaOk = true; }   // PN7b: se elige con la cámara ya al hombro (antes, aún en el primer plano de la presentación: quedaba fuera, PN7-ex-3)
+      if (guiaOk && Math.hypot(guiaPunto.x - solon.x, guiaPunto.z - solon.z) < 2.2) guiaVa('b');
     }
     /* PN7b: la guía no se atasca si Timón (o quien espere) no llega a abrirse: al acercarte te habla él; y si pasa medio minuto, sigue */
     if ((guiaPaso === 'b' || guiaPaso === 'e') && guiaAro && !estado.hablando && !pagAbierta && introI < 0 && !cam.mapa) {
@@ -1170,7 +1176,7 @@ function irALugar(id) {
     cerrarDialogo(); quitarFoco(); ponerMapa(false); solon.x = UMBRAL.x; solon.z = UMBRAL.z; solon.yaw = UMBRAL.yaw; solon.anda = false; estado.destino = null; cam.tx = solon.x; cam.tz = solon.z;
     estado.hablando = solon; encuadre(solon, false, 2.6, 3); pista.style.opacity = 0; $('intro').hidden = false; introVa(0);
   }
-  function introFin() { clearTimeout(tIntro); introI = -1; $('intro').hidden = true; if (estado.hablando === solon) estado.hablando = null; solon.yaw = aTimon(solon.x, solon.z); alHombro(); guiaIniciar(); }   // se vuelve hacia Timón, que le espera
+  function introFin() { clearTimeout(tIntro); introI = -1; $('intro').hidden = true; if (estado.hablando === solon) estado.hablando = null; solon.yaw = aTimon(solon.x, solon.z); estado.destino = { x: ARRANQUE.x, z: ARRANQUE.z }; estado.queHablar = null; alHombro(); guiaIniciar(); }   // se vuelve hacia Timón, que le espera, y sale unos pasos de su puerta
   /* PN7c (fallo 7): un toque avanza UNA frase: cuenta solo si el dedo bajó en la presentación (no el toque de la tarjeta) y no justo
      después de otro cambio (doble disparo, o la frase acaba de pasar sola) */
   $('intro').addEventListener('pointerdown', (e) => { introX = e.clientX; introAbajo = true; e.preventDefault(); });
@@ -1183,7 +1189,7 @@ function irALugar(id) {
     try { localStorage.removeItem(MARCA); } catch (e) { /* sin almacenamiento */ }
     clearTimeout(tIntro); introI = -1; $('intro').hidden = true; pagCerrar(); lineaFija = null; dichas.clear(); cerrarDialogo(); guiaPaso = null;
     const M = G.nueva({ semilla: 7 }); aplicarMotor(M); if (opciones.alCambiar) opciones.alCambiar(M);
-    solon.x = UMBRAL.x; solon.z = UMBRAL.z; solon.yaw = aTimon(UMBRAL.x, UMBRAL.z); cam.tx = solon.x; cam.tz = solon.z; alHombro();
+    solon.x = ARRANQUE.x; solon.z = ARRANQUE.z; solon.yaw = aTimon(ARRANQUE.x, ARRANQUE.z); cam.tx = solon.x; cam.tz = solon.z; alHombro();
     if (id === 'E2') { introIniciar(); return true; }
     guiaIniciar();
     if (id === 'E3') return true;
@@ -1206,10 +1212,23 @@ function irALugar(id) {
   let ult = performance.now(), cuadros = 0, tFps = ult;
   const gobernante = () => ({ x: solon.x, z: solon.z, anda: !!solon.anda, yaw: solon.yaw });
   const aPantalla = (x, z) => { const q = new THREE.Vector3(x, Hp(x, z) + 0.2, z).project(camera); return [(q.x + 1) / 2 * innerWidth, (1 - q.y) / 2 * innerHeight]; };
-  const API = window.__pciudad = { reaccionMs: 5000, guiaEsperaS: 30, guiaCercaS: 25, guiaAyudaS: 6, ayudaDedo: () => ayudaVis, hablarVecina: () => { const p = gente.find((q) => !q.voz && !q.oculta && q !== solon && q.nombre === 'Vecina'); if (p) hablar(p); return !!p; }, introMs: 6500, escena, planoInfo, holgura, pend: (x, z) => pend(x, z), alturaSuelo: (x, z) => H(x, z), altoGobernante, botonesFijos, linea: () => LINEA, intro: () => (introI >= 0 ? introI : null), saltarIntro: () => { if (introI >= 0) introFin(); }, introFrases: INTRO, aros: () => Object.entries(arosEsp).filter(([, m]) => m.visible).map(([k]) => k), timon: TIMON, introSigue: () => (introI >= 0 ? (introVa(introI + 1), true) : false), introVuelve: () => (introI >= 0 ? (introVa(0), true) : false), listo: false, fps: 0, dtMax: 0.1, estado, irA: (id) => irALugar(id), ponEn, mapa: (on) => ponerMapa(!!on), gobernante, aPantalla, lugares: LUG, hablarCon, responder, interlocutores: {}, obst, cam, genero: () => generoGrupos.map((g) => g.visible), avisos: () => avisosL.map((a) => a.txt), frase: () => $('frase').textContent, tocarAviso, motor: () => ultM, guia: () => guiaPaso, aroGuia: () => (guiaPaso === 'a' && guiaPunto ? { x: guiaPunto.x, z: guiaPunto.z, visible: aroSuelo.visible } : null), saltarGuia: () => guiaFin(), pagina: () => (pagAbierta ? $('pagina').innerText : null), seguir: () => pagClic('seguir'), repetir: () => pagClic('repetir'), esperan: () => esperanIds.slice(), camposSecos: () => secoMeta > 0.5, corrillo: () => corrillo.filter((p) => !p.oculta).length, muelle: () => ({ carga: cargaGrupos.every((g) => g.visible) && cargaGrupos.length > 0, plata: plataGrupos.length > 0 && plataGrupos.every((g) => g.visible) }), humoActivo: () => humos.filter((h) => !h.off).length + '/' + humos.length,
+  const API = window.__pciudad = { reaccionMs: 5000, guiaEsperaS: 30, guiaCercaS: 25, guiaAyudaS: 6, ayudaDedo: () => ayudaVis, hablarVecina: () => { const p = gente.find((q) => !q.voz && !q.oculta && q !== solon && q.nombre === 'Vecina'); if (p) hablar(p); return !!p; }, introMs: 6500, escena, planoInfo, holgura, pend: (x, z) => pend(x, z), alturaSuelo: (x, z) => H(x, z), altoGobernante, botonesFijos, linea: () => LINEA, intro: () => (introI >= 0 ? introI : null), saltarIntro: () => { if (introI >= 0) introFin(); }, introFrases: INTRO, aros: () => Object.entries(arosEsp).filter(([, m]) => m.visible).map(([k]) => k), timon: TIMON, introSigue: () => (introI >= 0 ? (introVa(introI + 1), true) : false), introVuelve: () => (introI >= 0 ? (introVa(0), true) : false), listo: false, fps: 0, dtMax: 0.1, estado, irA: (id) => irALugar(id), ponEn, mapa: (on) => ponerMapa(!!on), gobernante, aPantalla, lugares: LUG, hablarCon, responder, interlocutores: {}, obst, cam, genero: () => generoGrupos.map((g) => g.visible), avisos: () => avisosL.map((a) => a.txt), frase: () => $('frase').textContent, tocarAviso, motor: () => ultM, guia: () => guiaPaso, aroGuia: () => (guiaPaso === 'a' && guiaPunto && guiaOk ? { x: guiaPunto.x, z: guiaPunto.z, visible: aroSuelo.visible } : null), saltarGuia: () => guiaFin(), pagina: () => (pagAbierta ? $('pagina').innerText : null), seguir: () => pagClic('seguir'), repetir: () => pagClic('repetir'), esperan: () => esperanIds.slice(), camposSecos: () => secoMeta > 0.5, corrillo: () => corrillo.filter((p) => !p.oculta).length, muelle: () => ({ carga: cargaGrupos.every((g) => g.visible) && cargaGrupos.length > 0, plata: plataGrupos.length > 0 && plataGrupos.every((g) => g.visible) }), humoActivo: () => humos.filter((h) => !h.off).length + '/' + humos.length,
     /* PN7b: para la prueba del recorrido real: dónde queda el aro de la guía (en pantalla, tapado) y si hay flecha; a cuánto queda la cámara; quién está en pantalla */
     vistaAro: () => ({ ...vistaAro }), hayPersona: (x, y, r = 90) => !!personaEn(x, y, r), campesino: () => gente.some((q) => q.nombre === 'Campesino' && Math.hypot(q.x - LUG.puerta.x, q.z - LUG.puerta.z) < 8), elevacion: () => { const c = camera.position, dx = c.x - solon.x, dz = c.z - solon.z; return Math.atan2(c.y - cabeza(solon), Math.hypot(dx, dz)); },
     enPantalla: (voz) => { const q = gente.find((g) => g.voz === voz); if (!q) return null; camera.updateMatrixWorld(); const a = posGente(q, 0.1).project(camera), b = posGente(q, 1.7).project(camera), sx = (a.x + 1) / 2 * innerWidth, y0 = (1 - a.y) / 2 * innerHeight, y1 = (1 - b.y) / 2 * innerHeight; return { x: sx, y0, y1, dentro: a.z < 1 && sx > 0 && sx < innerWidth && y1 > 0 && y0 < innerHeight, alto: Math.abs(y0 - y1), tapado: tapa(camera.position.x, camera.position.y, camera.position.z, q.x, Hp(q.x, q.z) + 1.2, q.z, 0.3) }; } };
+  /* PN7d: para el recorrido de pruebas. paredLado(): lo más cerca que hay un sólido (en m) en cada tercio lateral del cuadro (rayos desde
+     la cámara). humoEnPantalla(): cuántos humos activos y bien opacos caen dentro de la pantalla, con la mayor opacidad y el ancho en px.
+     cajaSolon(): su caja en pantalla. dedoCaja(): la del círculo de ayuda (si se ve). */
+  Object.assign(API, {
+    paredLado: () => { camera.updateMatrixWorld(); camera.updateProjectionMatrix(); const r = { izq: Infinity, der: Infinity }, rr = new THREE.Raycaster(), ss = solidos.concat(toldoMallas);
+      for (const nx of [-0.98, -0.8, -0.6, -0.4, 0.4, 0.6, 0.8, 0.98]) for (const ny of [-0.6, -0.2, 0.2, 0.6, 0.9]) { rr.setFromCamera(new THREE.Vector2(nx, ny), camera); rr.near = 0.05; rr.far = 8; const h = rr.intersectObjects(ss, true)[0]; if (h) { const k = nx < 0 ? 'izq' : 'der'; r[k] = Math.min(r[k], Math.round(h.distance * 100) / 100); } }
+      return r; },
+    humoEnPantalla: () => { camera.updateMatrixWorld(); let n = 0, op = 0, ancho = 0; const pts = [], v = new THREE.Vector3();
+      for (const h of humos) { if (h.off || h.sp.material.opacity < 0.35) continue; v.copy(h.sp.position).project(camera); if (v.z > 1 || Math.abs(v.x) > 0.95 || Math.abs(v.y) > 0.95) continue;
+        const w = h.sp.scale.x / (camera.position.distanceTo(h.sp.position) * 2 * Math.tan(camera.fov * Math.PI / 360)) * innerHeight; n++; op = Math.max(op, h.sp.material.opacity); ancho = Math.max(ancho, w); pts.push([Math.round((v.x + 1) / 2 * innerWidth), Math.round((1 - v.y) / 2 * innerHeight), Math.round(w), Math.round(h.sp.material.opacity * 100) / 100]); }
+      return { n, op: Math.round(op * 100) / 100, ancho: Math.round(ancho), pts }; },
+    cajaSolon: () => { camera.updateMatrixWorld(); return cajaDe(solon); },
+    dedoCaja: () => { if (!ayudaVis) return null; const r = dedoE.querySelector('svg').getBoundingClientRect(); return { x0: r.left, x1: r.right, y0: r.top, y1: r.bottom }; } });
   function bucle(ahora) {
     if (muerto) return;
     const dt = Math.min(API.dtMax, (ahora - ult) / 1000); ult = ahora; paso(dt, ahora / 1000);

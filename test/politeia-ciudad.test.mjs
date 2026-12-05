@@ -294,6 +294,10 @@ try {
     ok(v1.alto >= 90 && v1.el < 0.6, 'PN7b ' + nom + ': a la puerta, Solón ' + v1.alto + ' px y cámara baja (elevación ' + v1.el.toFixed(2) + ' rad)');
     const ag = await P(() => { const G = window.__pciudad, mer = G.enPantalla('agora'); return { mer, humo: G.humoActivo() }; });
     ok(ag.mer && ag.mer.dentro, 'PN7b ' + nom + ': desde la puerta se ve el ágora (el mercader en pantalla) y hay humo (' + ag.humo + ')');
+    /* PN7d: humo de verdad en el cuadro (opaco y ancho) y ninguna pared pegada a los tercios laterales (antes la casa de Solón, tumbado) */
+    const hu = await P(() => window.__pciudad.humoEnPantalla()), pl = await P(() => window.__pciudad.paredLado()), m3 = (v) => v === null || v >= 3;
+    ok(hu.n >= 1 && hu.op >= 0.6 && hu.ancho >= 20, 'PN7d ' + nom + ': en el primer paso hay humo en pantalla, opaco y ancho (' + hu.n + ' bocanadas, opacidad ' + hu.op + ', ' + hu.ancho + ' px)');
+    ok(m3(pl.izq) && m3(pl.der), 'PN7d ' + nom + ': en el primer paso no hay ningún sólido a < 3 m en los tercios laterales (izq ' + (pl.izq ?? '> 8') + ' m, der ' + (pl.der ?? '> 8') + ' m)');
     await capB('1-salir-casa'); if (PN7B) await g.screenshot({ path: path.join(DIR, 'PN7c-1-humo' + suf + '.jpg'), type: 'jpeg', quality: 88 });
     // 2 · el primer paso: tocar el suelo junto al aro (toque real en la pantalla)
     { const [sx, sy] = await P(([x, z]) => window.__pciudad.aPantalla(x, z), [A1.x, A1.z]); await g.touchscreen.tap(sx + 6, sy + 4); }
@@ -324,6 +328,10 @@ try {
     { let vis = false; for (let i = 0; i < 30 * dsf && !vis; i++) { await esperar(g, 700); vis = await P(() => window.__pciudad.ayudaDedo()); }
       const tx = await P(() => document.querySelector('#pc-dedo b').textContent), cerrado = await P(() => !document.querySelector('#pc-bocadillo').classList.contains('pc-abierto'));
       ok(vis && cerrado && /Mantén el dedo sobre Timón/.test(tx), 'PN7c ' + nom + ': parado junto a Timón aparece la ayuda del gesto («' + tx + '») y él no habla solo');
+      /* PN7d: el círculo va encima de la cabeza de Timón y no pisa a Solón */
+      const dc = await P(() => window.__pciudad.dedoCaja()), sc = await P(() => window.__pciudad.cajaSolon()), tt = await P(() => window.__pciudad.enPantalla('puerta'));
+      const solapa = dc && !(dc.x1 <= sc.x0 || dc.x0 >= sc.x1 || dc.y1 <= sc.y0 || dc.y0 >= sc.y1);
+      ok(dc && !solapa && (dc.y0 + dc.y1) / 2 < tt.y1, 'PN7d ' + nom + ': el círculo de ayuda está sobre la cabeza de Timón y sin tapar a Solón (' + JSON.stringify(dc && { x: Math.round((dc.x0 + dc.x1) / 2), y: Math.round((dc.y0 + dc.y1) / 2), cabezaTimon: Math.round(tt.y1), solon: [Math.round(sc.x0), Math.round(sc.x1)] }) + ')');
       if (PN7B && !suf) await g.screenshot({ path: path.join(DIR, 'PN7c-2-ayuda-dedo.jpg'), type: 'jpeg', quality: 88 }); }
     // 4 · mantener el dedo sobre Timón
     { const t = await fijo('puerta'); await mantener(t.x, (t.y0 + t.y1) / 2); await esperar(g, 1500); }
