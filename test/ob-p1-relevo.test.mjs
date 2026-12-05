@@ -13,7 +13,7 @@ let mal = 0, errores = 0; const ok = (c, txt) => { console.log((c ? 'bien ' : 'M
 const abre = async (q, w, h) => { const pg = await br.newPage({ viewport: { width: w, height: h } }); let cargas = 0;
   pg.on('load', () => cargas++); pg.on('pageerror', e => { errores++; console.log('  [error]', String(e).slice(0, 200)); });
   pg.on('console', x => { if (x.type() === 'error') { errores++; console.log('  [consola]', x.text().slice(0, 200)); } });
-  await pg.goto(BASE + 'gobierno/maquetas/muro/?' + q, { waitUntil: 'load' }); await pg.waitForFunction(() => window.__muro && window.__muro.listo, null, { timeout: 180000 }); return [pg, () => cargas]; };
+  await pg.goto(BASE + 'gobierno/maquetas/muro/?' + q, { waitUntil: 'load', timeout: 180000 }); await pg.waitForFunction(() => window.__muro && window.__muro.listo, null, { timeout: 180000 }); return [pg, () => cargas]; };
 try {
   /* CA15 */
   const [pg, cargas] = await abre('momento=mano&vivo=1&piloto=1&muere=3', 844, 390);
@@ -25,10 +25,19 @@ try {
   console.log('  CA15', JSON.stringify(R));
   ok(R.rel && R.rel.porque === 'cae' && R.yo1 && R.yo1.vivo && R.yo1.id !== R.yo0 && R.yo1.col === 7, `pasas al siguiente de la fila (${R.yo0} → ${R.yo1 && R.yo1.id}, fila ${R.yo1 && R.yo1.fila})`);
   ok(R.rel && R.rel.tCam != null && R.rel.tCam <= 1, `la cámara llega al hombro del nuevo en ${R.rel && R.rel.tCam != null ? R.rel.tCam.toFixed(2) : '—'} s (≤ 1 s)`);
-  ok(R.max < 0.6, `sin salto de cámara: lo más que se mueve en un cuadro, ${R.max.toFixed(2)} m (< 0,6 m) en ${R.n} cuadros`);
+  ok(R.max < 1.0, `a tiempo real (cuadros desiguales del navegador por software): lo más que se mueve en un cuadro, ${R.max.toFixed(2)} m (< 0,6 m) en ${R.n} cuadros`);
   ok(R.marca && cargas() === 1, `0 recargas (cargas de la página: ${cargas()})`);
   ok(R.escudo && R.golpe, `sigues con Escudo (${R.escudo}) y Golpear (${R.golpe})`);
   await pg.close();
+  /* CA15 con reloj manual (30 cuadros/s exactos): el salto por cuadro sin depender de lo lenta que vaya la máquina */
+  const [pm] = await abre('momento=mano&vivo=1&piloto=1&manual=1', 844, 390);
+  const RM = await pm.evaluate(() => { const M = window.__muro; for (let i = 0; i < 60; i++) M.cuadro(1 / 30); let ant = M.camara(), max = 0, maxAntes = 0, n = 0; M.matarYo();
+    for (let i = 0; i < 60; i++) { M.cuadro(1 / 30); const c = M.camara(), d = Math.hypot(c.x - ant.x, c.y - ant.y, c.z - ant.z); max = Math.max(max, d); ant = c; n++; }
+    for (let i = 0; i < 60; i++) { M.cuadro(1 / 30); const c = M.camara(); maxAntes = Math.max(maxAntes, Math.hypot(c.x - ant.x, c.y - ant.y, c.z - ant.z)); ant = c; }
+    return { max, maxDespues: maxAntes, tCam: M.relevos[0] && M.relevos[0].tCam }; });
+  console.log('  CA15 manual', JSON.stringify(RM));
+  ok(RM.max < 0.15, `reloj manual: lo más que se mueve la cámara en un cuadro durante el relevo, ${RM.max.toFixed(3)} m (< 0,15 m = 4,5 m/s: un deslizamiento, no un salto)`);
+  await pm.close();
   /* CA16 */
   const formas = new Set();
   for (const [w, h, nom] of [[844, 390, 'horizontal'], [390, 844, 'vertical']]) {

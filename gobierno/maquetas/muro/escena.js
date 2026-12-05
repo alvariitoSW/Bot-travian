@@ -292,7 +292,7 @@ function eventos(L, callado = false) {
 }
 
 /* ---------- la cámara: el hombro del oficial, o arriba ---------- */
-const camP = new THREE.Vector3(), camM = new THREE.Vector3(); let camLista = false; const RELEVO = { id: null, x: 0, z: 0, t0: -9, de: [0, 0], hecho: true }, REL_T = 0.8;
+const camP = new THREE.Vector3(), camM = new THREE.Vector3(); let camLista = false; const RELEVO = { id: null, x: 0, z: 0, t0: -9, de: [0, 0], hecho: true }, REL_T = 0.6, REL_COLA = 0.3, camAnt = new THREE.Vector3();
 function apunta(dt) {
   const yo = B.tu.hombre() || B.hombres.find(h => h.bloque.id === 'a' && h.vivo), b = B.bloque('a'), F = [Math.sin(b.yaw), -Math.cos(b.yaw)], R = [Math.cos(b.yaw), Math.sin(b.yaw)];
   let p, m;
@@ -317,13 +317,15 @@ function apunta(dt) {
   if (!camLista || !RELEVO.id) { RELEVO.id = yo.id; RELEVO.x = hx; RELEVO.z = hz; RELEVO.t0 = -9; }
   else if (RELEVO.id !== yo.id) { RELEVO.de = [RELEVO.x, RELEVO.z]; RELEVO.id = yo.id; RELEVO.t0 = reloj; }
   if (reloj - RELEVO.t0 < REL_T) { const u = suave(0, 1, (reloj - RELEVO.t0) / REL_T); hx = RELEVO.de[0] + (hx - RELEVO.de[0]) * u; hz = RELEVO.de[1] + (hz - RELEVO.de[1]) * u; }
-  else if (RELEVO.t0 > 0 && !RELEVO.hecho) { RELEVO.hecho = true; REG.relevos.length && (REG.relevos[REG.relevos.length - 1].tCam = reloj - RELEVO.t0); }
-  RELEVO.x = hx; RELEVO.z = hz; if (reloj - RELEVO.t0 < REL_T) RELEVO.hecho = false;
+  else if (RELEVO.t0 > 0 && !RELEVO.hecho && reloj - RELEVO.t0 >= REL_T + REL_COLA) { RELEVO.hecho = true; REG.relevos.length && (REG.relevos[REG.relevos.length - 1].tCam = reloj - RELEVO.t0); }
+  RELEVO.x = hx; RELEVO.z = hz; if (reloj - RELEVO.t0 < REL_T + REL_COLA) RELEVO.hecho = false;
   if (rel && !CAM) { p.x -= hx; p.z -= hz; }
   camP.lerp(p, k); camM.lerp(m, k); if (!camLista) { camP.copy(p); camM.copy(m); camLista = true; }
   camara.position.copy(camP); if (rel && !CAM) { camara.position.x += hx; camara.position.z += hz; }
   if (rel && !CAM && yo.vivo) { const cy = H(hx, hz) + 1.72, dx = camara.position.x - hx, dy = camara.position.y - cy, dz = camara.position.z - hz, dd = Math.hypot(dx, dy, dz);
     if (dd < CAM_MIN) { const q = CAM_MIN / Math.max(dd, 1e-3), ux = dd < 1e-3 ? R[0] : dx, uz = dd < 1e-3 ? R[1] : dz, uy = dd < 1e-3 ? 0.3 : dy, ul = Math.hypot(ux, uy, uz) || 1; camara.position.set(hx + ux / ul * CAM_MIN, cy + uy / ul * CAM_MIN, hz + uz / ul * CAM_MIN); } }
+  /* durante el relevo (y REL_COLA s después) la cámara no salta aunque el nuevo hombre la aparte al pasar (CAM_MIN): se acerca a su sitio poco a poco */
+  if (rel && !CAM && reloj - RELEVO.t0 < REL_T + REL_COLA) camara.position.lerpVectors(camAnt, camara.position, Math.min(1, dt * 7)); camAnt.copy(camara.position);
   if (sacude > 0) { const s = sacude * sacude * 0.06, az = k => { const v = Math.sin(reloj * 91.7 + k * 17.3) * 43758.5453; return v - Math.floor(v); }; camara.position.x += (az(1) - 0.5) * s; camara.position.y += (az(2) - 0.5) * s; }   /* determinista: la misma sacudida cada vez que se pinta el mismo cuadro */
   camara.lookAt(camM); ajustaBruma(escena, camara);
   if (SILUETA && escena.fog) { if ('density' in escena.fog) escena.fog.density = 0; else { escena.fog.near = 1e4; escena.fog.far = 1e5; } }
