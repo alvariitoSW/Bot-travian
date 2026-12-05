@@ -32,7 +32,7 @@ try {
       const cerca = B.hombres.filter(h => h.vivo && !h.fuera).map(h => [Math.hypot(h.x - cam.x, h.z - cam.z), h]).sort((a, b) => a[0] - b[0]).slice(0, N);
       for (const [, h] of cerca) { const o = HO.cuerpo(h); if (!o || Math.abs(o.t - B.t) > 1e-6) continue; const s = S[h.id] || (S[h.id] = []);
         const suelo = p => +(p[1] - G.H(p[0], p[2])).toFixed(4);
-        s.push({ i, t: +B.t.toFixed(3), k: o.k, fam: o.fam, mez: o.mez, tiron: HO.tirado(h.id) > 0, vivo: h.vivo, p: ['talonL', 'puntaL', 'talonR', 'puntaR', 'cadera', 'cabeza'].map(k => [o[k][0], o[k][2], suelo(o[k])]), R: o.pecho }); }
+        s.push({ i, t: +B.t.toFixed(3), k: o.k, fam: o.fam, mez: o.mez, tiron: HO.tirado(h.id) > 0, vivo: h.vivo, p: ['talonL', 'puntaL', 'talonR', 'puntaR', 'cadera', 'cabeza'].map(k => [o[k][0], o[k][2], suelo(o[k])]), R: o.pecho, raiz: [o.raiz[0], o.raiz[2]], f: o.f, dbg: o.dbg, mov: [h.x, h.z] }); }
     }
     return S;
   }, { n: Math.round(SEG * FPS), N });

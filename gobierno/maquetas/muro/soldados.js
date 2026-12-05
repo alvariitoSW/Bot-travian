@@ -264,11 +264,12 @@ export async function crearHoplitas({ escena, cap = 96 }) {
         if (!(riv && riv.vivo)) { riv = null; let m = 2.7 * 2.7; const fx = Math.sin(h.yaw), fz = -Math.cos(h.yaw); for (const o of porId.values()) { if (o.bando === h.bando || !o.vivo || o.fuera) continue; const ex = o.x - h.x, ez = o.z - h.z, d2 = ex * ex + ez * ez; if (d2 < m && ex * fx + ez * fz > 0.8 * Math.sqrt(d2)) { m = d2; riv = o; } } }
         if (riv && al) { const D = Math.hypot(riv.x - h.x, riv.z - h.z), f0 = Math.round(r.f);
           /* lo que le falta a un cuadro para valer (v8b: con el tamaño de cada hombre, y la punta a 0,3 m de su eje): 0 si la punta no llega a entrar en el rival o si el asta le pasa por encima del yelmo */
+          /* v10c2 · CA12: la punta se mide desde donde se PINTA (el pie clavado deja la raíz a V.e del sitio del motor) */
           const tl = 0.97 + 0.06 * h.semilla, dy = Math.atan2(Math.sin(h.yaw - h.bloque.yaw), Math.cos(h.yaw - h.bloque.yaw)), yawP = Math.abs(dy) > 0.2 ? h.bloque.yaw + Math.sign(dy) * 0.2 : h.yaw, gi = Math.PI - yawP + V.giro, cg = Math.cos(gi), sg = Math.sin(gi);
           /* v8b: la punta, en el mundo (girada como se pinta), no entra a menos de 0,4 m del eje de NINGÚN rival (no solo del de su duelo), salvo
              que el asta pase por encima del yelmo del de su duelo */
           const ene = []; for (const o of porId.values()) if (o.bando !== h.bando && o.vivo && !o.fuera && (o.x - h.x) ** 2 + (o.z - h.z) ** 2 < 12) ene.push(o);
-          const falta = f => { const q = f * 6, gr = al[q] * tl, gy = al[q + 1] * tl, tr = al[q + 2] * tl, ty = al[q + 3] * tl, lx = al[q + 4] * tl, lz = al[q + 5] * tl, wx = h.x + lx * cg + lz * sg, wz = h.z - lx * sg + lz * cg;
+          const falta = f => { const q = f * 6, gr = al[q] * tl, gy = al[q + 1] * tl, tr = al[q + 2] * tl, ty = al[q + 3] * tl, lx = al[q + 4] * tl, lz = al[q + 5] * tl, wx = h.x - (V.eX || 0) + lx * cg + lz * sg, wz = h.z - (V.eZ || 0) - lx * sg + lz * cg;
             let m = 0; for (const o of ene) m = Math.max(m, 0.4 - Math.hypot(wx - o.x, wz - o.z)); if (tr > D - 0.3) m = Math.max(m, tr - D + 0.3);
             return m <= 0 ? 0 : 1.9 - (gy + (ty - gy) * (D - gr) / Math.max(0.05, tr - gr)) > 0 ? m : 0; };
           if (falta(f0) > 0) { let g = f0, mf = falta(f0); for (let q = 1; q < c.n && mf > 0; q++) for (const f of [f0 - q, f0 + q]) if (f >= 0 && f < c.n && mf > 0) { const x = falta(f); if (x < mf - 1e-4) { mf = x; g = f; } } if (g !== f0) { r.f = g; r.v = 0;
@@ -282,12 +283,18 @@ export async function crearHoplitas({ escena, cap = 96 }) {
     if (h.recula > ahora && h.recula - ahora < 0.9) { const r = en(azar(sem, 15) < 0.5 ? 'encaja' : 'encaja2', 0.9 - (h.recula - ahora)); r.fam = 'encaja'; return r; }
     /* v8: a unos 6 m del enemigo las dos primeras filas bajan la lanza a la estocada, cada uno a su hora (Tuc. 5.70; plan v7, s. 6–8); trabados, la 3.ª y
        la 4.ª la llevan inclinada sobre los de delante */
+    /* v10c2 · CA12 · PASO CORTO: el pie clavado deja la raíz pintada atrás del sitio del motor; si se aleja más de PASO_UMB, el hombre da
+       unos pasos (su ciclo de andar, hacia delante o atrás, a 0,6 m/s) hasta volver a su sitio con los dos pies en el suelo. Lo decide pinta (V.corr) */
+    if (V.corr && vel <= 0.15) { const k = 'andar' + tipo, c = C[k], dir = Math.abs(V.eF || 0) > 0.04 ? Math.sign(V.eF) : 1; V.paso += dir * 0.6 * dt / c.zancada;
+      const r = ciclo(k, V.paso); r.fam = 'andar'; r.v = dir * 0.6 / c.zancada * (c.n - 1); return r; }
     const esto = h.fila <= 1 && !h.bloque.roto && (traba || (V.gap || 99) < 6 + 1.3 * azar(sem, 17)), junto = traba || (V.gap || 99) < 2.6;
     /* la 2.ª fila arma por encima del hombro solo cuando el motor ya la ha corrido medio hombre (pasa entre los dos de delante); si no, inclinada */
     const corrido = col && (col.comp || 0) > 0.6, incl = traba && (h.fila === 2 || h.fila === 3) && !h.bloque.roto;
     if (vel > 0.15) {   /* se mueve: la fase avanza lo que anda (empujando o andando) */
-      const k = esto ? (h.fila && !corrido ? 'inclM' : junto ? (h.fila ? 'estoca2M' : 'estocaM') : 'estocaW') : incl ? 'inclM' : traba && h.fila < 4 ? 'empuje' + tE : 'andar' + tipo, c = C[k]; V.paso += anda * dt / c.zancada;
-      const r = ciclo(k, V.paso); r.fam = traba ? 'empuje' : 'andar'; r.v = anda / c.zancada * (c.n - 1); return r;
+      const k = esto ? (h.fila && !corrido ? 'inclM' : junto ? (h.fila ? 'estoca2M' : 'estocaM') : 'estocaW') : incl ? 'inclM' : traba && h.fila < 4 ? 'empuje' + tE : 'andar' + tipo, c = C[k];
+      /* v10c2 · CA12: el pie clavado mueve la raíz lo que da el ciclo; si se queda atrás (o se pasa) del motor, el paso se aviva o se frena (0,6–1,5) */
+      const mul = Math.max(0.6, Math.min(1.5, 1 + 2 * (V.eF || 0) * Math.sign(anda || 1))); V.paso += anda * mul * dt / c.zancada;
+      const r = ciclo(k, V.paso); r.fam = traba ? 'empuje' : 'andar'; r.v = anda * mul / c.zancada * (c.n - 1); return r;
     }
     V.reposo += dt * V.rit;
     const quieto = (k, ofs) => { const c = C[k], r = { k, f: (V.reposo * c.fps + (ofs && OFS ? V.ofs * (c.n - 1) : sem * 97)) % (c.n - 1), v: c.fps * V.rit }; return r; };   /* v10c: los que empujan, con el arranque de su sitio en la fila (CA23) */
@@ -416,12 +423,13 @@ export async function crearHoplitas({ escena, cap = 96 }) {
       const ti = TIRON.get(h.id); if (ti) { const u = (ahora - ti.t) / 0.42; if (u < 0 || u >= 1 || !h.vivo) { TIRON.delete(h.id); TIRADO.set(h.id, 0); } else { const k = 0.3 * (u < 0.12 ? ss(u / 0.12) : 1 - ss((u - 0.12) / 0.88)); x += ti.dx * k; z += ti.dz * k; TIRADO.set(h.id, k); } }   /* v10a: tirón de 0,30 m que llega a su punto en 0,05 s (antes 0,26 m en 0,076 s); TIRADO lo lee la medida */
       /* v10a · MEDIO PASO ATRÁS: el que queda abierto (le pararon el golpe) se echa atrás ~0,5 m (se mide ≈ 0,3 m en lo pintado), rápido, y vuelve despacio al guardia: solo se pinta, el motor no se entera */
       { const ab = h.vivo && h.d && h.d.fase === 'abierto', k0 = PASOATRAS.get(h.id) || 0, k1 = k0 + ((ab ? 0.5 : 0) - k0) * Math.min(1, dt * (ab ? 14 : 3.5)); PASOATRAS.set(h.id, Math.abs(k1) < 0.003 ? 0 : k1); if (k1) { x -= Math.sin(h.yaw) * k1; z += Math.cos(h.yaw) * k1; } }
+      const c = C[V.k], g = tr.malla.geometry.attributes, a = Math.floor(V.f), b = Math.min(a + 1, c.n - 1), w = V.f - a;
+      let mf = 0, mw = 0; if (V.pk) { mf = C[V.pk].ini + Math.round(V.pf); mw = 1 - ss((t - V.desde) / V.dur); }
+      [x, z] = clava(h, V, x, z, n < 2 && !ti && dt > 0, dt, [[c.ini + a, (1 - w) * (1 - mw)], [c.ini + b, w * (1 - mw)], [mf, mw]]);
       P.set(x, H ? H(x, z) : 0, z); Q.setFromAxisAngle(Y, V.giroP); E.set(V.tl, V.tl, V.tl); M4.compose(P, Q, E); tr.matriz(i, M4.elements); V.m16.set(M4.elements);
       const var4 = [azar(h.semilla, 1), azar(h.semilla, 2), azar(h.semilla, 3), azar(h.semilla, 4)]; tr.vars(i, var4);
-      const c = C[V.k], g = tr.malla.geometry.attributes, a = Math.floor(V.f), b = Math.min(a + 1, c.n - 1), w = V.f - a;
       const mu = !h.vivo && c.suelta != null && t - h.muerto.t > c.suelta ? 4 : 5;   /* el caído suelta la lanza al llegar al suelo (no cruza a otros caídos) */
       g.aCuadro.setXYZ(i, c.ini + a, c.ini + b, w); g.aCuadro.needsUpdate = true; g.aMuestra.setX(i, mu); g.aMuestra.needsUpdate = true;
-      let mf = 0, mw = 0; if (V.pk) { mf = C[V.pk].ini + Math.round(V.pf); mw = 1 - ss((t - V.desde) / V.dur); }
       V.cu = [c.ini + a, c.ini + b, w, mf, mw]; V.cuT = ahora; V.cuN = NCUADRO; g.aMez.setXYZW(i, mf, mw, V.gy, V.gx); g.aMez.needsUpdate = true; g.aFila.setX(i, h.vivo && !h.huye ? h.fila : 0); g.aFila.needsUpdate = true;
       /* v10d · CA13: el corintio nuevo lo llevan toda la 1.ª fila de Argos y los 40 más cercanos a la cámara (de los dos bandos), en los niveles 0 y 1 */
       const lleva = n < 2 && (rk < YELMO_N || (h.bando === 'b' && h.fila === 0)); V.niv = n; V.yelmo = lleva; V.rk = rk;
@@ -431,6 +439,40 @@ export async function crearHoplitas({ escena, cap = 96 }) {
     }
     for (const b of ['a', 'b']) SIL[b].malla.visible = SIL[b].malla.count > 0;
     for (const b of ['a', 'b']) for (const tr of T[b]) tr.malla.visible = tr.malla.count > 0;
+  }
+  /* v10c2 · CA12 · PIE CLAVADO. Solo dónde se pinta; el motor no cambia. (x, z): el sitio objetivo (el de siempre). pesos: la mezcla de cuadros que
+     pinta el sombreador. Devuelve la raíz que se pinta.
+     · El punto de apoyo es el más bajo de las cuatro suelas (talón y punta de cada pie, giradas y escaladas como se pintan), con 1 cm de histéresis.
+       Su sitio en el mundo (el ancla) no se mueve mientras siga siendo el apoyo: la raíz = ancla − el punto. Al cambiar de apoyo, el ancla nueva es
+       donde está ahora el punto nuevo (sin salto), corrida de lado como mucho LAT (lo único lateral que se corrige).
+     · V.e = objetivo − raíz pintada (y V.eF / V.eL, delante y de lado). Si pasa de PASO_UMB, V.corr: elige le hace dar un paso corto.
+     · En gestos que no se cortan (lanzada, abierto, encaja) no hay paso: si pasa de 0,35 m, se deja deslizar hasta 0,35 m.
+     · Sin clavar (lejos, tirón, huye, caído, reloj parado): la raíz vuelve al objetivo, a 0,5 m/s (con el reloj parado, de una vez) */
+  const SUELA = ['talonL', 'puntaL', 'talonR', 'puntaR'], PASO_UMB = 0.20, GESTO = { lanzada: 1, abierto: 1, encaja: 1 };
+  function clava(h, V, x, z, puede, dt, pesos) {
+    if (!(puede && h.vivo && !h.huye)) { V.pin = null; V.corr = false; let ex = V.eX || 0, ez = V.eZ || 0; const l = Math.hypot(ex, ez);
+      if (dt <= 0 || l < 1e-4) ex = ez = 0; else { const k = Math.max(0, 1 - 0.5 * dt / l); ex *= k; ez *= k; }
+      V.eX = ex; V.eZ = ez; V.eF = V.eL = 0; return [x - ex, z - ez]; }
+    const Pp = pts(), cg = Math.cos(V.giroP), sg = Math.sin(V.giroP);
+    const su = SUELA.map(k => { let qx = 0, qy = 0, qz = 0; for (const [f, pf] of pesos) { if (pf <= 0) continue; const e = enCuadro(Pp[k], f); qx += pf * e[0]; qy += pf * e[1]; qz += pf * e[2]; }
+      return [V.tl * (cg * qx + sg * qz), qy, V.tl * (-sg * qx + cg * qz)]; });
+    let j = 0; for (let q = 1; q < 4; q++) if (su[q][1] < su[j][1]) j = q;
+    const Fx = sg, Fz = cg, Lx = cg, Lz = -sg; let pin = V.pin; const ant = V.su; V.su = su;
+    if (!pin) { const rx = x - (V.eX || 0), rz = z - (V.eZ || 0); pin = V.pin = { j, ax: rx + su[j][0], az: rz + su[j][2] }; }
+    else {
+      /* el apoyo pasa a otro punto si está más bajo (1 cm de histéresis) y, además, se mueve como el de ahora (< 3 cm de diferencia este cuadro:
+         el talón que aún llega no vale); a la fuerza, si el de ahora ya se ha levantado 3 cm */
+      if (pin.j !== j) { const vd = ant ? Math.hypot(su[j][0] - ant[j][0] - su[pin.j][0] + ant[pin.j][0], su[j][2] - ant[j][2] - su[pin.j][2] + ant[pin.j][2]) : 0;
+        if (su[pin.j][1] < su[j][1] + (vd < 0.03 ? 0.01 : 0.03)) j = pin.j; }
+      if (pin.j !== j) { const rx = pin.ax - su[pin.j][0], rz = pin.az - su[pin.j][2], eL = (x - rx) * Lx + (z - rz) * Lz, LAT = V.corr ? 0.04 : 0.02, dl = Math.max(-LAT, Math.min(LAT, eL));
+        pin.j = j; pin.ax = rx + su[j][0] + Lx * dl; pin.az = rz + su[j][2] + Lz * dl; } }
+    let rx = pin.ax - su[j][0], rz = pin.az - su[j][2], ex = x - rx, ez = z - rz; const l = Math.hypot(ex, ez), gesto = GESTO[V.fam];
+    if (gesto && l > 0.35) { const k = (l - 0.35) / l; pin.ax += ex * k; pin.az += ez * k; rx += ex * k; rz += ez * k; ex -= ex * k; ez -= ez * k; }
+    V.eX = ex; V.eZ = ez; V.eF = ex * Fx + ez * Fz; V.eL = ex * Lx + ez * Lz;
+    /* el paso corto: empieza lejos del sitio; acaba cerca y con los dos pies en el suelo */
+    const pieL = Math.min(su[0][1], su[1][1]), pieR = Math.min(su[2][1], su[3][1]);
+    if (gesto) V.corr = false; else if (!V.corr && l > PASO_UMB) V.corr = true; else if (V.corr && Math.abs(V.eF) < 0.06 && Math.abs(V.eL) < 0.08 && Math.abs(pieL - pieR) < 0.025) V.corr = false;
+    return [rx, rz];
   }
   /* hoja de contactos: ocho hombres con el clip k en ocho instantes seguidos (t = reloj, para verlo andar). Los clips separados por comas, uno por bando */
   function tira(ks, t, H, n = 8) {
@@ -562,7 +604,7 @@ export async function crearHoplitas({ escena, cap = 96 }) {
       o[k] = mundo(q[0], q[1], q[2]); }
     const R = new Array(9).fill(0); for (const [f, pf] of pesos) { if (pf <= 0) continue; const b = (f * nb + P.pecho) * 12; for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) R[r * 3 + c] += pf * M[b + r * 4 + c]; }
     const W = new Array(9).fill(0); for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) for (let k = 0; k < 3; k++) W[r * 3 + c] += m[k * 4 + r] / V.tl * R[k * 3 + c];
-    o.pecho = W; o.k = V.k; o.fam = V.fam; o.t = V.cuT; o.mez = +mw.toFixed(3); return o;
+    o.pecho = W; o.raiz = [m[12], m[13], m[14]]; o.f = +V.f.toFixed(2); o.dbg = [+(V.eX || 0).toFixed(3), +(V.eZ || 0).toFixed(3), V.pin ? V.pin.j : -1, V.corr ? 1 : 0, V.niv]; o.k = V.k; o.fam = V.fam; o.t = V.cuT; o.mez = +mw.toFixed(3); return o;
   }
   /* OB-P1v10c · PRUEBA (CA23, la fila viva): los n más cercanos a la cámara de cada bando, con su movimiento (clip = variante), su grupo
      (estocada, empuje u otro), dónde va de su ciclo (s) y cuánto lleva sin cambiar de postura (s); y cada par de vecinos (< 1,3 m, mismo bando)
@@ -650,5 +692,5 @@ export async function crearHoplitas({ escena, cap = 96 }) {
         dedosR: +(cierre('R') ?? NaN).toFixed(1), dedosL: +(cierre('L') ?? NaN).toFixed(1), aspis, antilabe, antilabeEscudo: M0.antilabeEscudo == null ? null : +(M0.antilabeEscudo * 100).toFixed(1), yelmo: !!V.yelmo });
     }
   }
-  return { pinta, fila, cuerpo, manos, mideMano, manoDe, aspis: ASPIS, zancadas: () => Object.fromEntries(Object.entries(ZR).map(([k, v]) => [k, [+v.z.toFixed(3), C[k].zancada]])), tira, cabezaEscudo, lanzaDe, vis, ALC, masa: v => { U_MASA.value = v; }, resalta: ponResalta, tiron, tirado: id => TIRADO.get(id) || 0, T, S, clips: C, mallas: () => [...T.a, ...T.b].map(t => t.malla), zancada: C.andarG.zancada };
+  return { suelas: k => { const c = C[k], Pp = pts(); return Array.from({ length: c.n }, (_, f) => SUELA.map(q => enCuadro(Pp[q], c.ini + f).map(v => +v.toFixed(3)))); }, pinta, fila, cuerpo, manos, mideMano, manoDe, aspis: ASPIS, zancadas: () => Object.fromEntries(Object.entries(ZR).map(([k, v]) => [k, [+v.z.toFixed(3), C[k].zancada]])), tira, cabezaEscudo, lanzaDe, vis, ALC, masa: v => { U_MASA.value = v; }, resalta: ponResalta, tiron, tirado: id => TIRADO.get(id) || 0, T, S, clips: C, mallas: () => [...T.a, ...T.b].map(t => t.malla), zancada: C.andarG.zancada };
 }
