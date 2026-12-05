@@ -14,7 +14,7 @@ Publicar: `publish_files` slug `1b212582-7fe0-4b51-a9e3-69a909c89e4f`, `shared_l
 La tira «Recorrido de los jueces» se perdió (no hay capturas locales); vuelve con los próximos jueces completos.
 
 ## OJO: límite semanal
-La sesión PN7f vio `allowed_warning` en el límite de 7 días (se restablece el lunes 07/12 ~15:20 UTC). Regla del relevo 8:
+La sesión PN7f vio `allowed_warning` en el límite de 7 días (se restablece el lunes 07/12 a las 14:00 UTC). Regla del relevo 8:
 **si da aviso, parar batallas antes que Politeia y decírselo**. No se ha parado OB-P1v10d (ya estaba en marcha). Pregúntale al usuario
 antes de abrir la siguiente de batallas.
 
