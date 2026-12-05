@@ -119,7 +119,7 @@ aro.renderOrder = 3; aro.visible = false; escena.add(aro);
 
 /* ---------- la batalla (las reglas) ---------- */
 const CH = crearChispas(escena);   /* v9: las chispas de bronce de tus paradas */
-let PILOTO = null, B = null, HO = null, PO = null, pausa = false, vista = Q.get('vista') || null, sacude = 0, paron = 0, fin = null, acum = 0;
+let escParon = 1, PILOTO = null, B = null, HO = null, PO = null, pausa = false, vista = Q.get('vista') || null, sacude = 0, paron = 0, fin = null, acum = 0;
 /* v10a · lo medible: todo lo que pasa en el duelo queda apuntado en window.__muro (lo lee mide-duelo.mjs y lo mezcla graba-mur.mjs) */
 let reloj = 0, tCuadro = 0, nEv = 0, oculta = false, pintar = true, sinAviso = false, modoCH = 0, parDe = null;
 const REG = { relevos: [], sonidos: [], eventos: [], parones: [], tirones: [], fases: [], chispas: [], cam: { min: 99, n: 0, abierto: 0, visto: 0 } };
@@ -414,7 +414,9 @@ function avanza(dtR) {
     if (!pausa) {
       if (MUERE_YO != null && B.t >= MUERE_YO) { MUERE_YO = null; window.__muro.matarYo(); }   /* ?muere=N: tu hombre cae al segundo N (vídeo y prueba del relevo) */
       if (PILOTO) PILOTO.paso();   /* v10a: el piloto juega tu hombre (&piloto=1) */
-      let esc = 1; if (paron > 0) { paron -= dtR; esc = 0.12; if (parDe) parDe.real += dtR; }   /* parón REAL: lo que dura de verdad la imagen casi parada (cuadros de reloj) */
+      if (paron > 0) { paron -= dtR; if (parDe) parDe.real += dtR; }   /* parón REAL: lo que dura de verdad el parón (cuadros de reloj) */
+      /* v10c3 · el parón entra y sale en rampa (de 1 a 0,12 en ~0,07 s y vuelta): de golpe, el pie que iba a 17 cm por cuadro frenaba en seco (salto de postura, CA12) */
+      escParon += Math.max(-dtR / 0.07 * 0.88, Math.min(dtR / 0.07 * 0.88, (paron > 0 ? 0.12 : 1) - escParon)); const esc = escParon;
       acum += dtR * esc; while (acum >= 1 / 30) { acum -= 1 / 30; const e = B.paso(1 / 30); guion(); eventos(e); }
       tSon += dtR; if (tSon > 0.5) { tSon = 0; const k = B.bloques[0].cols.filter(c => c.nEmp).length / 8; try { Son.lucha(k); } catch (e) { /* sin sonido */ } }
       polvoChoque(dtR);

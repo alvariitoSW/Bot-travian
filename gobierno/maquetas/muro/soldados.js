@@ -640,6 +640,16 @@ export async function crearHoplitas({ escena, cap = 96 }) {
   const llega = (st, Aw) => { st.g = null; if (!st.pa) return; const v = [Aw[0] + st.d[0] - st.pa[0], Aw[2] + st.d[2] - st.pa[1]], l = Math.hypot(v[0], v[1]); if (l > 0.07) { const k = (l - 0.07) / 0.7 / l; st.g = [v[0] * k, 0, v[1] * k]; } };
   /* suelta un pie: vuela en «dur» s de donde se pinta (en el mundo) a donde lo pone la animación (más dE), levantándose «alto» en arco */
   const suelta = (st, t, dur, alto, dE) => { st.modo = 'paso'; st.t0 = t; st.dur = dur; st.alto = alto; st.d0 = st.d.slice(); st.P0 = st.pa ? st.pa.slice() : null; st.D0 = st.D; st.dE = dE; };
+  /* v10c3 · CA12: la mezcla lineal de dos cuadros con el pie girado distinto lo encoge (hasta 4 cm la punta, encaja2 desde lanzada2) y la punta
+     se arrastra hacia el talón clavado. Al pie clavado se le pone el ortonormal (descomposición polar), con el tobillo en su sitio; .encoge si cambia algo.
+     Solo clavado (k = 1); al soltarse vuelve a la mezcla en 0,2 s (k baja): en el aire, el ortonormal de dos giros muy distintos gira de golpe (saltos) */
+  function ortoPie(M, tob, k = 1) {
+    if (k <= 0) return Object.assign(M.slice(), { encoge: false });
+    let R = [M[0], M[1], M[2], M[4], M[5], M[6], M[8], M[9], M[10]];
+    for (let it = 0; it < 6; it++) { const I = inv3([R[0], R[1], R[2], 0, R[3], R[4], R[5], 0, R[6], R[7], R[8], 0]); R = R.map((x, i) => 0.5 * (x + I[(i % 3) * 4 + ((i / 3) | 0)])); }
+    let dif = 0; for (let i = 0; i < 9; i++) dif = Math.max(dif, Math.abs(R[i] - M[(i / 3 | 0) * 4 + i % 3]));
+    const A = ap3(M, tob), o = [R[0], R[1], R[2], 0, R[3], R[4], R[5], 0, R[6], R[7], R[8], 0]; for (let r = 0; r < 3; r++) o[r * 4 + 3] = A[r] - (o[r * 4] * tob[0] + o[r * 4 + 1] * tob[1] + o[r * 4 + 2] * tob[2]);
+    if (dif < 0.01) return Object.assign(M.slice(), { encoge: false }); return Object.assign(o.map((x, i) => M[i] + (x - M[i]) * k), { encoge: true }); }
   /* → las seis matrices (Float32Array 72) o null (sin IK: identidad) */
   function piesIK(h, V, t, dt, ok) {
     if (dt <= 0) { V.ik = null; V.ikC = null; return null; }   /* reloj parado: todo como antes */
@@ -652,8 +662,8 @@ export async function crearHoplitas({ escena, cap = 96 }) {
     const vx = S.px != null ? (m[12] - S.px) / dt : 0, vz = S.px != null ? (m[14] - S.pz) / dt : 0; S.px = m[12]; S.pz = m[14];
     let alguno = false;
     for (const L of ['L', 'R']) {
-      const lado = ikDatos()[L], st = S[L], otro = S[L === 'L' ? 'R' : 'L'], B = lado.hb.map(b => mezcla(V.cu, b)), mw = V.cu[4], m1 = lado.min[V.k] || lado.gmin, m0 = (V.pk && lado.min[V.pk]) || m1, mn = [0, 1].map(q => Math.min(0.045, Math.max(0, m1[q] * (1 - mw) + m0[q] * mw)));
-      const Am = ap3(B[3], lado.tob), Aw = W(Am), tw = W(ap3(B[4], lado.talon)), pw = W(ap3(B[4], lado.punta)), lat = [m[0] * B[4][0] + m[4] * B[4][4] + m[8] * B[4][8], m[2] * B[4][0] + m[6] * B[4][4] + m[10] * B[4][8]], psi = Math.atan2(lat[0], lat[1]);   /* el rumbo del pie, por su eje de lado (no se pierde de puntillas) */
+      const lado = ikDatos()[L], st = S[L], otro = S[L === 'L' ? 'R' : 'L'], B = lado.hb.map(b => mezcla(V.cu, b)), B4m = B[4], B4o = ortoPie(B4m, lado.tob, st.ko = st.modo === 'clavado' ? 1 : Math.max(0, (st.ko || 0) - dt / 0.2)), mw = V.cu[4], m1 = lado.min[V.k] || lado.gmin, m0 = (V.pk && lado.min[V.pk]) || m1, mn = [0, 1].map(q => Math.min(0.045, Math.max(0, m1[q] * (1 - mw) + m0[q] * mw)));
+      B[4] = B4o; const Am = ap3(B[3], lado.tob), Aw = W(Am), tw = W(ap3(B[4], lado.talon)), pw = W(ap3(B[4], lado.punta)), lat = [m[0] * B[4][0] + m[4] * B[4][4] + m[8] * B[4][8], m[2] * B[4][0] + m[6] * B[4][4] + m[10] * B[4][8]], psi = Math.atan2(lat[0], lat[1]);   /* el rumbo del pie, por su eje de lado (no se pierde de puntillas) */
       /* lo que talón y punta (de la animación) se levantan de lo más bajo que llegan en este movimiento (entre el suelo y 4,5 cm: de puntillas, el talón no apoya) */
       const hT = (tw[1] - m[13]) / V.tl - mn[0], hP = (pw[1] - m[13]) / V.tl - mn[1], baja = Math.min(hT, hP);
       const vy = st.hT != null ? Math.abs(hT <= hP ? hT - st.hT : hP - st.hP) / dt : 0; st.hT = hT; st.hP = hP;
@@ -685,10 +695,13 @@ export async function crearHoplitas({ escena, cap = 96 }) {
       if (st.modo === 'clavado' && (lejos + crece * IK_ANTES > IK_LEJOS || r.falta + fcrece * IK_ANTES > 0.012) && (otro.modo !== 'paso' || lejos > IK_LEJOS * 1.4)) {
         /* el paso corto va (en el mundo) adonde irá el pie de la animación al acabarlo y un poco más allá (hasta 15 cm): así tarda en volver a desfasarse */
         const vl = Math.hypot(vx, vz), k = vl > 0.05 ? Math.min(0.12, vl * 0.15) / vl : 0; suelta(st, t, IK_PASO, IK_ALTO, [vx * k, 0, vz * k]); }   /* un poco por delante si el hombre se mueve */
-      const hay = lejos > 1e-4 || Math.abs(st.d[1]) > 1e-4 || Math.abs(st.D) > 1e-4; if (hay) alguno = true;
+      const hay0 = lejos > 1e-4 || Math.abs(st.d[1]) > 1e-4 || Math.abs(st.D) > 1e-4, hay = hay0 || B4o.encoge; if (hay) alguno = true;
       /* el pie: girado D sobre la vertical por el tobillo de la animación y llevado adonde llega la IK */
-      if (hay) { const c = Math.cos(st.D), s = Math.sin(st.D), Tc = r.Tc, R = [c, 0, s, 0, 1, 0, -s, 0, c], RA = [R[0] * Am[0] + R[2] * Am[2], Am[1], R[6] * Am[0] + R[8] * Am[2]];
-        r.C[2] = [c, 0, s, Tc[0] - RA[0], 0, 1, 0, Tc[1] - RA[1], -s, 0, c, Tc[2] - RA[2]]; }
+      if (!hay0 && hay) r.C = [ID12, ID12, mul(B4o, inv3(B4m))];
+      else if (hay) { const c = Math.cos(st.D), s = Math.sin(st.D), Tc = r.Tc, R = [c, 0, s, 0, 1, 0, -s, 0, c], RA = [R[0] * Am[0] + R[2] * Am[2], Am[1], R[6] * Am[0] + R[8] * Am[2]];
+        r.C[2] = [c, 0, s, Tc[0] - RA[0], 0, 1, 0, Tc[1] - RA[1], -s, 0, c, Tc[2] - RA[2]];
+        /* v10c3 · y al pie de la mezcla (que encoge) se le pone el ortonormal: C·B4m = (giro D por el tobillo, llevado a Tc)·B4o */
+        if (B4o.encoge) { const G = r.C[2], Mf = mul(mul(G, B4o), inv3(B4m)); r.C[2] = Mf; } }
       const pa = [Aw[0] + st.d[0], Aw[2] + st.d[2]]; st.vel = st.pa ? [(pa[0] - st.pa[0]) / dt, (pa[1] - st.pa[1]) / dt] : [0, 0]; st.pa = pa; st.falta = r.falta;
       const o = L === 'L' ? 0 : 36; for (let q = 0; q < 3; q++) S.C.set(hay ? r.C[q] : ID12, o + q * 12);
     }
