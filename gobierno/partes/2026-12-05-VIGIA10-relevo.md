@@ -37,7 +37,12 @@ partes previos, `graba-mur.mjs`, constructores `model: "opus"` (v10a corrió con
 ## Última hora (19:04)
 **OB-P1v10d parada por gasto** (5,76 M de 6; `0bbbc87c`; archivada; parte `partes/2026-12-05-OB-P1v10d.md`): yelmo corintio ✔ (CA13); dedos ✔ pero el escudo va agarrado con la mano, no en el antebrazo (CA24 ◐); CA17 (huida) y CA18 (arriba) sin empezar; causa del salto de postura sin hallar. Tramo 1 ≈20,9 M de 29. Preguntas P5 y P6 abajo. **No abras más del muro sin la respuesta del usuario** (límite semanal).
 
-## Preguntas abiertas al usuario (bitácora → «Esperando algo del usuario»)
+## Respuestas del usuario (19:17): «1A, 2A, 3B, 4A, 5B»
+- Muro: solo lo que él diga hasta el lunes; Politeia sigue. **OB-P1v10c2** abierta (`session_01QiKC39A6YecMAruAU7Pc8J`: pies clavados y salto; 2,5 M, tope 5); te avisará a ti.
+- Escudo en la mano (P5 = B). Huida, vista de arriba y toma de manos (resto de v10d): sesión nueva ~2 M **después del lunes 07/12 14:00 UTC** (P6 = A). Luego v10p y examen OB-P1x.
+- Ya contestadas P4, P5, P6. Siguen: P1 y P2.
+
+## Preguntas abiertas al usuario (antes de las respuestas) (bitácora → «Esperando algo del usuario»)
 - P4 · pies que patinan: (A) tarea corta (≈2–3 M) [rec.] / (B) dejarlo. Enviados captura y vídeo MUR-10.
 - P1 · qué le pesó en su 6,5 (sin respuesta: orden por defecto).
 - P5 · escudo en el antebrazo: (A) atarlo en el modelo ≈1,5 M / (B) dejarlo.
