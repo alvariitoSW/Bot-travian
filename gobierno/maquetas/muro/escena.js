@@ -213,7 +213,7 @@ const faseDe = t => { let f = FASES[0]; for (const x of FASES) if (t >= x[0]) f 
 const CINE = [[0, [12, 3.0, -6], [0, 2.1, 1.5]], [6, [9, 2.6, -5.5], [-0.5, 2.0, 1.2]], [9, [7.5, 2.4, -4.5], [-1.2, 1.9, 1.0]],
   /* v10b-3 (imagen 2): de 11 a 15 s, a la altura de un hombre, por tu flanco derecho y casi a lo largo del contacto: los dos muros de lado,
      fugando en diagonal, las lanzas de la 1.ª fila recortadas contra el halo y el sol en el borde, detrás de Argos */
-  [11.5, [5.4, 1.75, -1.4], [-7, 1.3, 0.4]], [15, [5.2, 1.85, -1.3], [-7, 1.25, 0.4]], [18.5, [-6, 5.0, -7], [-3.2, 0.4, 0.4]], [21.5, [-10, 6.5, -5], [-4.2, 0.2, -0.8]], [25, [-8, 10, -9], [-3, 0, -3]], [30, [-4, 13, -12], [0, 0, -6]]];
+  [11.5, [5.4, 1.75, -1.4], [-7, 1.3, 0.4]], [15, [5.2, 1.85, -1.3], [-7, 1.25, 0.4]], [18.5, [-6, 5.0, -7], [-3.2, 0.4, 0.4]], [21.5, [-10, 6.5, -5], [-4.2, 0.2, -0.8]], [25, [-2.5, 4.6, -10], [-1.5, 0.8, 8]], [30, [-1.5, 4.2, -9], [-1, 0.6, 10]]];   /* OB-P1v10e · CA17: de 25 s en adelante, baja y por detrás de tu muro: tus hombres de espaldas en primer término y Argos huyendo al fondo (nada de cenital) */
 /* OB-P1v8: de los 15 s en adelante la cámara se pasa a TU IZQUIERDA (la derecha de Argos), por detrás de tu muro: ahí caen sus hombres y ahí se comba */
 /* en vertical, de 3/4 por detrás de tu muro y alto: las filas de los dos muros se apilan a lo alto de la pantalla (se ve lo hondo) */
 /* OB-P1v9: entre 9 y 15 s, más alta y corrida a tu derecha: la línea del choque se ve como una raya entre los dos muros */
@@ -246,12 +246,12 @@ function camCine(p, m) {
       if (PO) PO.despeja = { x, z, k: wC };   /* el polvo se aparta de la línea entre la cámara y los caídos */
     }
   }
-  /* 24,5 s en adelante · «Argos se rompe y huye»: el plano de la clave se corre entero hasta centrar a los de Argos que quedan (los que huyen
+  /* 24,5 s en adelante · «Argos se rompe y huye»: la mira se corre a medias hacia los de Argos que quedan (v10e: la cámara no; los que huyen
      pesan el doble): la huida en el centro, tu muro abajo */
   const wH = suave(24.3, 26.5, t);
   if (wH > 0) {
     let n = 0, x = 0, z = 0; for (const h of B.hombres) if (h.vivo && !h.fuera && h.bloque.id === 'b') { const q = h.huye ? 2 : 1; n += q; x += h.x * q; z += h.z * q; }
-    if (n) { const dx = (x / n - m.x) * wH, dz = (z / n - m.z) * wH; p.x += dx; p.z += dz; m.x += dx; m.z += dz; }
+    if (n) { const dx = (x / n - m.x) * wH * 0.5, dz = (z / n - m.z) * wH * 0.5; m.x += dx; m.z += dz; }   /* OB-P1v10e: solo la mira, a medias; la cámara se queda detrás de tu muro */
   }
 }
 
