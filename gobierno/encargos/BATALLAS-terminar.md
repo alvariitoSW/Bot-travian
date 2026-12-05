@@ -12,9 +12,10 @@ el móvil (390 px, la batalla en horizontal) y **juzga por lo que ve**.
 Terminar las batallas según `gobierno/estudios/OB1-objetivo-final-batallas.md` (aprobado por el usuario el 30/11): **una sola
 batalla en todo el juego**, sobre un motor único (`js/batalla/`), con el mando de la maqueta 5, que se ve y se juega bien de cerca
 y desde arriba. Tres pasos, en orden, cada uno con su ficha de 10–11 cosas que se tienen que ver (OB1 §5):
-1. **OB-P1 · El muro de hoplitas, de cerca.** Va por la vuelta 9 (rama `ob-p1-muro-hoplitas`; examen 8,3 conjunto, duelo 8,0; página
-   https://claude.ai/artifact/PPPhJLeBHpetKbjzPVS1um). **Primero mira lo que el usuario dijo del vídeo v8** (bitácora, 04/12) y cierra
-   con lo que pida; si no dijo nada, una vuelta 10 corta y con gasto dicho antes (chispas, silueta del escudo, contraluz) y a examen.
+1. **OB-P1 · El muro de hoplitas, de cerca.** Lo manda **`gobierno/specs/MURO.md`** (rehecha por OB-MURO9, 05/12): el usuario le dio
+   **6,5** y el muro se cierra solo con **su nota ≥ 9**, tras un **examen calibrado ≥ 9** (D17). Tareas OB-P1v10a → v10d, v10p, examen
+   OB-P1x; tramo 2 (v10e, v10f, x2) solo si el examen no llega y él dice «A» a P2. Cada sesión recibe su bloque de «Encargo» de MURO.md,
+   no este texto. Rama `ob-p1-muro-hoplitas`; página https://claude.ai/artifact/PPPhJLeBHpetKbjzPVS1um.
 2. **OB-P2 · Mandar la batalla.** Varios bloques por bando, mando de la maqueta 5 entero, tropas de tiro jugables (peltastas, arqueros).
 3. **OB-P3 · Una sola batalla en todo el juego.** Roma con testudo, falange de sarisas, elefantes y caballería, galos y cartagineses
    con su modelo; se entra desde la campaña y Escaramuzas; **se quita lo viejo**; ajustes de calidad; bajas a la campaña; sin conexión.
@@ -22,7 +23,7 @@ Al cerrar OB-P3, la sesión de subida lo lleva al juego (fin del «1 B»: hasta 
 
 ## 2. Lee antes de empezar
 **Primero `gobierno/specs/BATALLAS.md`** (objetivo final con la plantilla v2, PO-DIVINO 04/12): escenas, criterios Dado/Cuando/Entonces,
-rúbrica con anclas, tareas OB-P1v10 → OB-P3x y el encargo de cada sesión constructora. Lo que diga la spec manda sobre §3 y §5 de este texto.
+rúbrica con anclas, tareas OB-P1v10 → OB-P3x y el encargo de cada sesión constructora. Lo que diga la spec manda sobre §3 y §5 de este texto; del muro (OB-P1) manda `gobierno/specs/MURO.md` (vara: su 9, freno y examen calibrado propios).
 `CLAUDE.md`; `gobierno/LEEME.md`; `gobierno/MINISTERIOS.md` §4d (seis departamentos de batalla); `gobierno/estudios/OB1-objetivo-final-batallas.md`;
 `gobierno/estudios/REF-batallas-referencias.md` (lo que el usuario enseñó; no le pidas que lo repita); el Carril «2.0 · Batallas» del
 tablero; los partes del muro (`gobierno/partes/*OB-P1*`, `*EX-OBP1*`); y el último relevo de batallas si lo hay (`gobierno/partes/*BATALLAS-relevo*`).
@@ -52,7 +53,8 @@ Skills de cada departamento: `ministerio-batallas` (jugabilidad, mando y examen)
 ## 5. Gasto (regla del usuario: presupuesto declarado, tope = el doble; si vas a pasarte, paras y avisas)
 | Paso | Presupuesto | Tope |
 |---|---|---|
-| OB-P1 cierre (vuelta 10 + examen) | 4 M | 8 M |
+| OB-P1 cierre: ver `specs/MURO.md` «Plan y presupuesto» (tramo 1 · 6 sesiones) | 14,5 M | 29 M |
+| OB-P1 tramo 2 (solo si el examen < 9 y el usuario dice «A» a P2) | 7,5 M | 15 M |
 | OB-P2 | 35 M | 70 M |
 | OB-P3 | 40 M | 80 M |
 Avisa al vigía (`send_message`) **cada 10 M** y al cerrar cada paso: veredicto en una línea, nota del examen, enlace de la página, gasto y
@@ -65,4 +67,4 @@ gasto acumulado, preguntas abiertas), commit y push, avisa al vigía y para. El 
 ## 7. Cierre de cada paso
 Parte `gobierno/partes/<fecha>-OB-P<n>.md` (qué se ve ya de la ficha, nota del examen y del usuario, gasto, pases a otros departamentos,
 ideas), capturas en `gobierno/capturas-tarea/OB-P<n>-*.jpg`, commit y push a la rama del paso (`ob-p1-muro-hoplitas`, luego `ob-p2-mando`,
-`ob-p3-una-batalla`, cada una desde la anterior) y aviso al vigía 8 (`session_01QiKC38mVzvLP4U6YLws1Hr`).
+`ob-p3-una-batalla`, cada una desde la anterior) y aviso al vigía 10 (`session_01QiKC39aBtyzLm6FLtU7vN8`).
