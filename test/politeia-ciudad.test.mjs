@@ -378,6 +378,14 @@ try {
     await asentada(C); await esperar(C, 4000); await cap7(C, '03-intro-solon');
     await PC(() => window.__pciudad.escena('E3')); await esperar(C, 12000); await cap7(C, '04-primer-paso');
     await PC(() => window.__pciudad.escena('E4')); await asentada(C); await esperar(C, 3000); await cap7(C, '05-timon');
+    /* PN7e: el dedo sobre la cabeza o el pecho de Timón elige a Timón; Solón rodea un puesto y nunca queda andando en el sitio; la promesa a Timón no gasta rato */
+    { await PC(() => window.__pciudad.responder(-1)); const q = await PC(() => { const G = window.__pciudad, bx = G.enPantalla('puerta'); return [G.quienEn(bx.x, bx.y1 + 6), G.quienEn(bx.x, (bx.y0 + bx.y1) / 2), G.quienEn(bx.x, bx.y0 - 6)]; });   /* en una sola llamada: la cámara se mueve entre una y otra */
+      ok(q.every((v) => v === 'puerta'), 'PN7e el dedo sobre la cabeza, el pecho y los pies de Timón elige a Timón: ' + q.join(', '));
+      await PC(() => window.__pciudad.pruebaAtasco()); let se = null; for (let i = 0; i < 30; i++) { await esperar(C, 1500); se = await PC(() => window.__pciudad.solonEstado()); if (!se.anda && !se.destino) break; }   /* por software van pocas imágenes por s: se espera a que termine (con dtMax 0,6 s son < 15 imágenes) */
+      
+      ok(!se.anda && !se.destino, 'PN7e Solón mandado tras un puesto llega o se rinde (no queda andando; ' + JSON.stringify(se) + ')');
+      const rt = await PC(() => { const G = window.__pciudad; const r0 = window.__M.ratos; G.hablarCon('puerta'); const b = document.querySelector('#pc-bocadillo button[data-i="0"]'); if (!b || /Ahora no/.test(b.innerText)) return { r0, r1: r0, sinBoton: true }; G.responder(0); return { r0, r1: window.__M.ratos }; });
+      ok(rt.sinBoton || rt.r1 === rt.r0, 'PN7e la promesa a Timón no gasta rato (' + JSON.stringify(rt) + ')'); await PC(() => window.__pciudad.responder(-1)); }
     await PC(() => window.__pciudad.escena('E5')); await asentada(C); await esperar(C, 3000); await cap7(C, '06-megacles');
     await PC(() => window.__pciudad.escena('E6')); await esperar(C, 12000); await cap7(C, '07-ratos');
     await C.close(); console.log('      capturas POL-03…07 hechas en ' + DIR);
