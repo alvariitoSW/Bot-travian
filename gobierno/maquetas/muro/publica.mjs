@@ -13,7 +13,7 @@ const copia = f => { mkdirSync(dirname(SAL + '/' + f), { recursive: true }); cop
 const lista = JSON.parse(readFileSync(RAIZ + 'gobierno/maquetas/muro/archivos.json', 'utf8')).archivos.filter(f => !f.endsWith('/index.html'));
 const CAP = 'gobierno/capturas-tarea/';
 const capturas = ['EX-OBP1d-c13-v.jpg', 'EX-OBP1d-m-verde.jpg', 'OB-P1v9-c13-v.jpg', 'OB-P1v9-c19.jpg', 'OB-P1v9-c28.jpg', 'OB-P1v9-m-rojo.jpg', 'OB-P1v9-m-verde.jpg'].map(f => CAP + f);
-const videos = readdirSync(RAIZ + CAP).filter(f => /^OB-P1m-.*\.mp4$/.test(f)).map(f => CAP + f);
+const videos = readdirSync(RAIZ + CAP).filter(f => /^(OB-P1m|MUR)-.*\.mp4$/.test(f)).map(f => CAP + f);   /* OB-P1v10a: también los vídeos nítidos MUR-* */
 for (const f of [...lista, ...capturas, ...videos]) copia(f);
 const MOMENTOS = `<style>
 #momentos{position:fixed;left:50%;transform:translateX(-50%);bottom:6px;z-index:50;display:flex;gap:6px;flex-wrap:wrap;justify-content:center;max-width:96vw}
@@ -27,7 +27,7 @@ body.guion #momentos{bottom:auto;top:64px}
 (function(){const n=document.getElementById('momentos'),q=new URLSearchParams(location.search),g=q.has('choque30');
 if(!g){const a=document.createElement('a');a.className='ver';a.href='?choque30=1';a.textContent='▶ Ver el choque entero (30 s)';n.insertBefore(a,n.firstChild);}
 const vid=document.createElement('a');vid.href='#';vid.textContent='🎬 Ver en vídeo';vid.onclick=e=>{e.preventDefault();n.classList.add('cerrado');window.__respaldo&&window.__respaldo();};n.appendChild(vid);
-const L=[['novedades.html','Qué cambió (versión 7)'],['?','Jugar'],['?choque30=1','Choque 30 s'],['?choque30=1&vista=arriba','Choque desde arriba'],['?momento=quieto','Quieto'],['?momento=rojo','Rojo'],['?momento=verde','Verde'],['?momento=choque','Choque'],['?momento=caidos','Caídos'],['?momento=cede','Cede'],['?momento=huida','Huida']];
+const L=[['gobierno/capturas-tarea/MUR-07-parada.mp4','🎬 Duelo nuevo: parar'],['gobierno/capturas-tarea/MUR-08-golpe.mp4','🎬 Duelo nuevo: golpear'],['?momento=mano','Jugar el duelo'],['novedades.html','Qué cambió (versión 7)'],['?','Jugar'],['?choque30=1','Choque 30 s'],['?choque30=1&vista=arriba','Choque desde arriba'],['?momento=quieto','Quieto'],['?momento=rojo','Rojo'],['?momento=verde','Verde'],['?momento=choque','Choque'],['?momento=caidos','Caídos'],['?momento=cede','Cede'],['?momento=huida','Huida']];
 for(const[h,t]of L){const a=document.createElement('a');a.href=h;a.textContent=t;if(location.search===h.replace(/^\\?$/,''))a.className='si';n.appendChild(a);}
 document.getElementById('mtog').onclick=e=>{e.preventDefault();n.classList.toggle('cerrado');};})();
 </script>

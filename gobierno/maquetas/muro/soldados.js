@@ -162,15 +162,15 @@ function tine(mat, color, clave) {
     sh.fragmentShader = 'uniform vec3 uTinte;\n' + sh.fragmentShader.replace('{ float alto = vObj.y;', '{ float lm = dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11)), sa = max(diffuseColor.r, max(diffuseColor.g, diffuseColor.b)) - min(diffuseColor.r, min(diffuseColor.g, diffuseColor.b)); float piel = smoothstep(0.14, 0.24, diffuseColor.r - diffuseColor.b) * step(diffuseColor.b, diffuseColor.g + 0.01); float kl = 0.8 * smoothstep(0.12, 0.35, lm) * (1.0 - smoothstep(0.16, 0.4, sa)) * (1.0 - piel) * (1.0 - smoothstep(1.4, 1.48, vObj.y)); diffuseColor.rgb = mix(diffuseColor.rgb, uTinte * (0.55 + 1.1 * lm), kl);\n /* v6b · DESDE ARRIBA (uMasa = 0): manda el color del bando. Todo lo que no es piel (lino, coraza, cimera, yelmo) va a su color, por la máscara del modelo y no por el tono (con la luz de tarde el lino del soldado fino pasaba por piel y salía naranja); el bronce conserva algo de su brillo */\n { float zona = (1.0 - smoothstep(0.26, 0.29, abs(vRep.x))) * smoothstep(0.74, 0.80, vRep.y) * (1.0 - smoothstep(1.42, 1.47, vRep.y)) * step(vRep.w, 0.5); float arr = 1.0 - uMasa, l2 = dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11)); diffuseColor.rgb = mix(diffuseColor.rgb, uTinte * (0.50 + 1.25 * l2), arr * mix(0.86, 0.5, obBronce) * (1.0 - obPiel * (1.0 - zona))); }\n float alto = vObj.y;'); };
   const k0 = mat.customProgramCacheKey; mat.customProgramCacheKey = () => k0() + '-' + clave + '-arr2'; return mat;
 }
-/* el aviso del rival que tienes delante mientras ARMA el golpe (v9): solo su ARMA avisa. Es él mismo pintado otra vez encima como LUZ (se
+/* el aviso del rival que tienes delante mientras ARMA el golpe (v9; v10a: color propio, no suma de luz): solo su ARMA avisa. Es él mismo pintado otra vez encima como LUZ (se
    suma), pero del cuerpo no queda nada (se descarta): solo la lanza, punta y asta, con un brillo cálido rojo-naranja. Ni tinte ni brillo de
    cuerpo entero. Lo «abierto» (verde) ya no lleva luz: se lee por su postura (abiertoX). No cuenta en la medida de choques */
 function silueta(mat, u) {
   const m = mat.clone(), ob = mat.onBeforeCompile;
   m.onBeforeCompile = (sh, r) => { ob(sh, r); sh.uniforms.uSil = u;
-    sh.vertexShader = 'varying float vArma;\n' + sh.vertexShader.replace('#include <project_vertex>', 'vArma = abs(aSet - 1.0) < 0.5 ? 1.0 : 0.0; transformed += normalize(objectNormal) * 0.016 * vArma;\n#include <project_vertex>');
-    sh.fragmentShader = 'uniform vec3 uSil; varying float vArma;\n' + sh.fragmentShader.replace(/}\s*$/, ' if (vArma < 0.5) discard; float fs = pow(1.0 - saturate(dot(normal, normalize(vViewPosition))), 1.5); gl_FragColor = vec4(uSil * (1.25 + 1.2 * fs) + vec3(1.0, 0.45, 0.16) * (0.6 + 0.6 * fs), 1.0);\n}'); };
-  m.side = THREE.FrontSide; m.transparent = true; m.blending = THREE.AdditiveBlending; m.depthWrite = false; m.polygonOffset = true; m.polygonOffsetFactor = -1; m.polygonOffsetUnits = -2; m.fog = false;
+    sh.vertexShader = 'varying float vArma;\n' + sh.vertexShader.replace('#include <project_vertex>', 'vArma = abs(aSet - 1.0) < 0.5 ? 1.0 : 0.0; transformed += normalize(objectNormal) * 0.022 * vArma;\n#include <project_vertex>');
+    sh.fragmentShader = 'uniform vec3 uSil; varying float vArma;\n' + sh.fragmentShader.replace(/}\s*$/, ' if (vArma < 0.5) discard; float fs = pow(1.0 - saturate(dot(normal, normalize(vViewPosition))), 1.5); vec3 rn = vec3(1.0, 0.33, 0.06) * min(1.0, 0.62 + 0.5 * fs) * uSil.r; gl_FragColor = vec4(rn, 0.93);   /* v10a: color PROPIO (rojo-naranja, tono ≈ 10°) con mezcla normal; sumado sobre el bronce daba oro */\n}'); };
+  m.side = THREE.FrontSide; m.transparent = true; m.blending = THREE.NormalBlending; m.depthWrite = false; m.polygonOffset = true; m.polygonOffsetFactor = -1; m.polygonOffsetUnits = -2; m.fog = false;
   m.customProgramCacheKey = () => 'ob-p1-aviso-arma'; return m;
 }
 const DORY = 0.23;   /* m que se adelanta la lanza en la mano (agarre por el tercio de atrás; manos.js) */
@@ -269,7 +269,7 @@ export async function crearHoplitas({ escena, cap = 96 }) {
   let tAnt = null; const porId = new Map(), ALC = {};
   /* adel: segundos que el dibujo va por delante del último paso de las reglas (para que nadie ande a saltos de 1/30 s) */
   /* v9 · el tirón: cuando tu golpe entra, el herido se va hacia atrás un palmo y vuelve (0,42 s). Solo dónde se pinta; el motor no cambia */
-  const TIRON = new Map(), tiron = (h, dx, dz, t) => { const l = Math.hypot(dx, dz) || 1; TIRON.set(h.id, { dx: dx / l, dz: dz / l, t }); };
+  const PASOATRAS = new Map(), TIRON = new Map(), TIRADO = new Map(), tiron = (h, dx, dz, t) => { const l = Math.hypot(dx, dz) || 1; TIRON.set(h.id, { dx: dx / l, dz: dz / l, t }); };
   function pinta(hombres, camara, ahora, { oculta = null, lejosCam = 0.8, ver = () => true, H = null, adel = 0 } = {}) {
     const t = ahora + adel, dt = tAnt == null ? 0 : Math.min(0.1, Math.max(0, t - tAnt)); tAnt = t;
     for (const b of ['a', 'b']) { for (const tr of T[b]) tr.limpiar(); SIL[b].limpiar(); for (const c of CAPAS[b]) c.limpiar(t); }
@@ -370,7 +370,9 @@ export async function crearHoplitas({ escena, cap = 96 }) {
       const d = Math.sqrt(d2), n = usados[h.bando][0] < CERCA.n && d < CERCA.d[0] ? 0 : d < CERCA.d[1] ? 1 : d < CERCA.d[2] ? 2 : 3;
       const tr = T[h.bando][n], i = tr.sig(); if (i < 0) { V.pintado = null; continue; } usados[h.bando][n]++;
       let x = x0 + V.sx, z = z0 + V.sz;
-      const ti = TIRON.get(h.id); if (ti) { const u = (ahora - ti.t) / 0.42; if (u < 0 || u >= 1 || !h.vivo) TIRON.delete(h.id); else { const k = 0.26 * (u < 0.18 ? ss(u / 0.18) : 1 - ss((u - 0.18) / 0.82)); x += ti.dx * k; z += ti.dz * k; } }
+      const ti = TIRON.get(h.id); if (ti) { const u = (ahora - ti.t) / 0.42; if (u < 0 || u >= 1 || !h.vivo) { TIRON.delete(h.id); TIRADO.set(h.id, 0); } else { const k = 0.3 * (u < 0.12 ? ss(u / 0.12) : 1 - ss((u - 0.12) / 0.88)); x += ti.dx * k; z += ti.dz * k; TIRADO.set(h.id, k); } }   /* v10a: tirón de 0,30 m que llega a su punto en 0,05 s (antes 0,26 m en 0,076 s); TIRADO lo lee la medida */
+      /* v10a · MEDIO PASO ATRÁS: el que queda abierto (le pararon el golpe) se echa atrás ~0,5 m (se mide ≈ 0,3 m en lo pintado), rápido, y vuelve despacio al guardia: solo se pinta, el motor no se entera */
+      { const ab = h.vivo && h.d && h.d.fase === 'abierto', k0 = PASOATRAS.get(h.id) || 0, k1 = k0 + ((ab ? 0.5 : 0) - k0) * Math.min(1, dt * (ab ? 14 : 3.5)); PASOATRAS.set(h.id, Math.abs(k1) < 0.003 ? 0 : k1); if (k1) { x -= Math.sin(h.yaw) * k1; z += Math.cos(h.yaw) * k1; } }
       P.set(x, H ? H(x, z) : 0, z); Q.setFromAxisAngle(Y, V.giroP); E.set(V.tl, V.tl, V.tl); M4.compose(P, Q, E); tr.matriz(i, M4.elements); V.m16.set(M4.elements);
       const var4 = [azar(h.semilla, 1), azar(h.semilla, 2), azar(h.semilla, 3), azar(h.semilla, 4)]; tr.vars(i, var4);
       const c = C[V.k], g = tr.malla.geometry.attributes, a = Math.floor(V.f), b = Math.min(a + 1, c.n - 1), w = V.f - a;
@@ -475,5 +477,5 @@ export async function crearHoplitas({ escena, cap = 96 }) {
       if (rad < propio.rr - 0.02 && pen > 0.025) out.push({ id: h.id, fila: h.fila, clip: V.k, cuanto: Math.round(pen * 100) / 100 }); }
     return out;
   }
-  return { pinta, tira, cabezaEscudo, lanzaDe, vis, ALC, masa: v => { U_MASA.value = v; }, resalta: ponResalta, tiron, T, S, clips: C, mallas: () => [...T.a, ...T.b].map(t => t.malla), zancada: C.andarG.zancada };
+  return { pinta, tira, cabezaEscudo, lanzaDe, vis, ALC, masa: v => { U_MASA.value = v; }, resalta: ponResalta, tiron, tirado: id => TIRADO.get(id) || 0, T, S, clips: C, mallas: () => [...T.a, ...T.b].map(t => t.malla), zancada: C.andarG.zancada };
 }

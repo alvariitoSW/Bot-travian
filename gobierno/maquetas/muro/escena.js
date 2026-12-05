@@ -14,6 +14,7 @@ import { DUELO } from '../../../js/batalla/duelo.js';
 import { crearHoplitas } from './soldados.js';
 import { crearPolvo } from './polvo.js';
 import { crearChispas } from './chispas.js';
+import { crearPiloto } from './piloto.js';
 import * as Son from '../a-pie/sonido.js';
 
 const $ = id => document.getElementById(id), Q = new URLSearchParams(location.search);
@@ -94,13 +95,21 @@ aro.renderOrder = 3; aro.visible = false; escena.add(aro);
 
 /* ---------- la batalla (las reglas) ---------- */
 const CH = crearChispas(escena);   /* v9: las chispas de bronce de tus paradas */
-let B = null, HO = null, PO = null, pausa = false, vista = Q.get('vista') || null, sacude = 0, paron = 0, fin = null, acum = 0;
+let PILOTO = null, B = null, HO = null, PO = null, pausa = false, vista = Q.get('vista') || null, sacude = 0, paron = 0, fin = null, acum = 0;
+/* v10a · lo medible: todo lo que pasa en el duelo queda apuntado en window.__muro (lo lee mide-duelo.mjs y lo mezcla graba-mur.mjs) */
+let reloj = 0, tCuadro = 0, nEv = 0, oculta = false, pintar = true, sinAviso = false, modoCH = 0, parDe = null;
+const REG = { sonidos: [], eventos: [], parones: [], tirones: [], fases: [], chispas: [] };
+window.__muro = Object.assign({ listo: false, errores: [] }, REG);
+const VARIANTES = { hierro: 4, madera: 4, clava: 2, herido: 5, esfuerzo: 3 };
+/* sue: apunta un sonido (para el vídeo) y lo toca de verdad (en la página). rol: 'clang' (la parada), 'sordo' (la herida), 'apoyo' */
+function sue(rol, grupo, v, pan, ev, vivo) { const i = rol === 'clang' ? 2 + (ev || 0) % 2 : 1 + (REG.sonidos.length * 7 + (ev || 0)) % VARIANTES[grupo];   /* el «clang»: solo las dos variantes de hierro que empiezan de golpe */ REG.sonidos.push({ t: tCuadro, grupo, muestra: grupo + i, rol, v, pan: +pan.toFixed(2), ev: ev || 0 }); if (vivo) try { vivo(); } catch (e) { /* sin sonido */ } }
 const TU = { col: 7 };   /* tu hombre: la primera fila, la punta derecha (el sitio del jefe en la falange griega: Tucídides 5.71; Heródoto 6.111) */
 function nueva({ za = 9, zb = -9, filasB = 8, semilla = SEMILLA } = {}) {
   B = crearBatalla({ semilla, bloques: [
     { id: 'a', bando: 'a', tropa: 'hoplita', frente: 8, filas: 8, x: 0, z: za, yaw: 0 },
     { id: 'b', bando: 'b', tropa: 'hoplita', frente: 8, filas: filasB, x: 0, z: zb, yaw: Math.PI }], tu: { bloque: 'a', col: TU.col } });
   B.orden('b', { avance: 1 }); fin = null; raya.visible = false; if (PO) PO.limpia(); $('bRepite').hidden = true; window.__muro.B = B;
+  PILOTO = Q.has('piloto') ? crearPiloto(B) : null;
 }
 const quietos = () => { for (const h of B.hombres) h.d = { fase: 'guardia', sig: 1e9 }; };
 const correr = (s, fn) => { for (let i = 0; i < Math.round(s * 30); i++) { const e = B.paso(1 / 30); guion(); eventos(e, true); if (fn) fn(e); if (PO) { polvoChoque(1 / 30); PO.paso(1 / 30, camara); } } };
@@ -115,6 +124,8 @@ function momento(m) {
     if (r && m === 'rojo') { r.d = { fase: 'arma', t0: B.t - DUELO.arma * 0.75, fin: B.t + DUELO.arma * 0.25, rival: yo.id }; }
     if (r && m === 'verde') { r.d = { fase: 'abierto', hasta: B.t + 0.75 }; B.tu.escudo(true); yo.d = { fase: 'guardia', sig: 1e9 }; }
     if (r && (m === 'rojo' || m === 'verde')) { const w = B.paso(1 / 30); if (m === 'verde') r.d = { fase: 'abierto', hasta: B.t + 0.6 }; else r.d.fin = B.t + DUELO.arma * 0.2; yo.rival = r; }
+  } else if (m === 'mano') {       /* v10a · el duelo a mano: tu hombre sin auto, Argos ataca cuando le toca (lo juega el jugador, o el piloto con &piloto=1) */
+    nueva({ za: C, zb: -C, semilla: window.__muro.semilla || SEMILLA }); B.orden('b', { avance: 0 }); correr(1.0);
   } else if (m === 'duelo') {      /* trabados y luchando solos (para el vídeo del duelo de cerca) */
     nueva({ za: C, zb: -C }); B.orden('b', { avance: 0 }); B.tu.auto = true; correr(1.0);
   } else if (m === 'marcha') {     /* los dos muros andan uno contra otro (para el vídeo del choque) */
@@ -223,16 +234,30 @@ function eventos(L, callado = false) {
   for (const e of L) {
     if (e.tipo === 'golpe') {
       const a = B.porId(e.de), b = e.a && B.porId(e.a); if (!a || !b) continue;
-      const mx = (a.x + b.x) / 2, mz = (a.z + b.z) / 2, cerca = a === yo || b === yo;
+      const mx = (a.x + b.x) / 2, mz = (a.z + b.z) / 2, cerca = a === yo || b === yo, pn = pan(mx, mz);
       if (PO && e.res !== 'aire' && e.res !== 'falla') PO.sopla(mx, H(mx, mz), mz, e.res === 'muerte' ? 1 : 0.5);
       if (callado) continue;
-      if (e.res === 'parada' || e.res === 'bloqueo') { Son.madera(cerca ? 1 : 0.5, pan(mx, mz)); if (e.res === 'parada') Son.hierro(pan(mx, mz), 0.02, cerca ? 0.9 : 0.4); }
-      else if (e.res === 'herida' || e.res === 'muerte') { Son.hierro(pan(mx, mz), 0, cerca ? 1 : 0.5); Son.herido(pan(mx, mz), 0.08); }
-      /* v9: tu parada suelta chispas de bronce en el aspis del que para; tu golpe que entra echa atrás al rival (tirón) */
-      if (cerca && (e.res === 'parada' || e.res === 'bloqueo')) { const dx = a.x - b.x, dz = a.z - b.z, l = Math.hypot(dx, dz) || 1, ex = b.x + dx / l * 0.42, ez = b.z + dz / l * 0.42; CH.salta(ex, H(ex, ez) + 1.12, ez, dx, dz, e.res === 'parada' ? 14 : 9); }
-      if (a === yo && (e.res === 'herida' || e.res === 'muerte')) HO.tiron(b, b.x - a.x, b.z - a.z, B.t);
-      if (cerca && e.res !== 'falla' && e.res !== 'aire') { paron = e.res === 'muerte' ? 0.14 : 0.09; sacude = Math.max(sacude, e.res === 'herida' || e.res === 'muerte' ? 0.55 : 0.35); }
-    } else if (e.tipo === 'arma' && !callado && e.a === (yo && yo.id)) Son.esfuerzo(pan(B.porId(e.de).x, B.porId(e.de).z), 0.6);
+      const id = ++nEv, mia = b === yo, mio = a === yo;
+      if (cerca && e.res !== 'falla' && e.res !== 'aire') REG.eventos.push({ id, t: tCuadro, tB: B.t, res: e.res, mia, mio, de: e.de, a: e.a });
+      if (e.res === 'parada' || e.res === 'bloqueo') {
+        /* v10a · bronce contra bronce: UN «clang» por parada (el rol 'clang' es el que se cuenta); la madera del aspis va debajo, más suave */
+        sue(cerca && e.res === 'parada' ? 'clang' : 'apoyo', 'hierro', cerca ? 0.95 : 0.16, pn, id, () => Son.hierro(pn, 0, cerca ? 1.55 : 0.55));
+        sue('apoyo', 'madera', cerca ? 0.36 : 0.12, pn, id, () => Son.madera(cerca ? 0.42 : 0.35, pn));
+      } else if (e.res === 'herida' || e.res === 'muerte') {
+        /* UN golpe sordo por herida (la punta en la carne y el escudo: 'clava'), y debajo el quejido */
+        sue(cerca ? 'sordo' : 'apoyo', 'clava', cerca ? 1 : 0.2, pn, id, () => Son.madera(cerca ? 0.6 : 0.3, pn));
+        sue('apoyo', 'herido', cerca ? 0.45 : 0.15, pn, id, () => Son.herido(pn, 0.08));
+      }
+      /* v10a · el chispazo de bronce: en el borde del aspis del que para (tu parada a tiempo; el bloqueo, menos) */
+      if (cerca && (e.res === 'parada' || e.res === 'bloqueo')) { const par = b, atk = a, dx = atk.x - par.x, dz = atk.z - par.z, l = Math.hypot(dx, dz) || 1, ex = par.x + dx / l * 0.46, ez = par.z + dz / l * 0.46; REG.chispas.push({ id, t: tCuadro, parada: e.res === 'parada', mia }); CH.salta(ex, H(ex, ez) + 1.12, ez, dx, dz, e.res === 'parada' ? 1 : 0.5); }
+      if (a === yo && (e.res === 'herida' || e.res === 'muerte')) { HO.tiron(b, b.x - a.x, b.z - a.z, B.t); REG.tirones.push({ id, t0: tCuadro, quien: b.id, res: e.res, m: [] }); }
+      if (cerca && e.res !== 'falla' && e.res !== 'aire') {
+        /* v10a · el parón: tu golpe que hiere para la imagen 60–120 ms (antes, la muerte la paraba 140). La parada y lo que recibes, algo menos */
+        const heri = e.res === 'herida' || e.res === 'muerte', dur = heri ? (mio ? 0.09 : 0.08) : 0.07;
+        const pe = { id, t0: tCuadro, dur, res: e.res, mio, mia, real: 0, cede: false }; REG.parones.push(pe); if (dur > paron) { paron = dur; parDe = pe; } else pe.cede = true;   /* si ya hay un parón más largo en marcha, este cede */
+        sacude = Math.max(sacude, heri ? 0.55 : 0.35);
+      }
+    } else if (e.tipo === 'arma' && !callado && e.a === (yo && yo.id)) { const q = B.porId(e.de); sue('apoyo', 'esfuerzo', 0.3, pan(q.x, q.z), 0, () => Son.esfuerzo(pan(q.x, q.z), 0.6)); }
     else if (e.tipo === 'cae' && PO) PO.sopla(e.x, H(e.x, e.z), e.z, 1);
     else if (e.tipo === 'rompe') fin = e.bloque === 'b' ? '¡Argos huye! Has roto su muro' : 'Tu muro se rompe';
   }
@@ -258,7 +283,7 @@ function apunta(dt) {
   if (CAM) { p = new THREE.Vector3(CAM[0], CAM[1], CAM[2]); m = new THREE.Vector3(CAM[3], CAM[4], CAM[5]); }   /* ?cam=x,y,z,mx,my,mz: una cámara fija para mirar de cerca (pruebas) */
   const k = camLista ? Math.min(1, dt * 5) : 1; camP.lerp(p, k); camM.lerp(m, k); if (!camLista) { camP.copy(p); camM.copy(m); camLista = true; }
   camara.position.copy(camP);
-  if (sacude > 0) { const s = sacude * sacude * 0.06; camara.position.x += (Math.random() - 0.5) * s; camara.position.y += (Math.random() - 0.5) * s; }
+  if (sacude > 0) { const s = sacude * sacude * 0.06, az = k => { const v = Math.sin(reloj * 91.7 + k * 17.3) * 43758.5453; return v - Math.floor(v); }; camara.position.x += (az(1) - 0.5) * s; camara.position.y += (az(2) - 0.5) * s; }   /* determinista: la misma sacudida cada vez que se pinta el mismo cuadro */
   camara.lookAt(camM); ajustaBruma(escena, camara);
   if (SILUETA && escena.fog) { if ('density' in escena.fog) escena.fog.density = 0; else { escena.fog.near = 1e4; escena.fog.far = 1e5; } }
 }
@@ -275,7 +300,7 @@ function pinta() {
   const ver = (x, z) => frustum.containsPoint(V3.set(x, H(x, z) + 0.9, z)) || frustum.containsPoint(V3.set(x, H(x, z) + 2.2, z)) || frustum.containsPoint(V3.set(x, H(x, z), z));
   const yo = B.tu.hombre();
   const r0 = yo && yo.vivo && !LEJOS() ? (yo.rival || B.rivalDe(yo)) : null, f0 = r0 && r0.d.fase;
-  HO.resalta(r0 && (f0 === 'arma' || f0 === 'golpe') ? r0 : null, '#ff4a2e');   /* v9: solo su lanza avisa, y solo mientras arma; abierto se lee por su postura */
+  HO.resalta(!sinAviso && r0 && (f0 === 'arma' || f0 === 'golpe') ? r0 : null, '#ff4a2e');   /* v9: solo su lanza avisa, y solo mientras arma; abierto se lee por su postura */
   HO.masa(vista === 'arriba' ? 0 : 1);
   HO.pinta(B.hombres, camara, B.t, { oculta: LEJOS() ? null : yo, lejosCam: LEJOS() ? 0 : 0.85, ver, H, adel: pausa ? 0 : Math.min(acum, 1 / 30) });
   let n = 0; for (const h of B.hombres) { if (h.fuera || n >= 260) continue;
@@ -330,20 +355,30 @@ addEventListener('pointerdown', () => { try { Son.inicia(); } catch (e) { /* sin
 let tAnt = performance.now(), tSon = 0, tTira = 0;
 const MANUAL = Q.has('manual');   /* &manual=1: el reloj lo lleva quien graba (window.__muro.cuadro(dt)): vídeos cuadro a cuadro, sin depender de la máquina */
 function avanza(dtR) {
+  tCuadro = reloj; reloj += dtR; CH.oculta = oculta; CH.modo = modoCH; CH.px = renderer.getPixelRatio(); CH.malla.visible = CH.vivas > 0 && !oculta;
   if (TIRA && HO) { tTira += Q.has('vivo') ? dtR : 0; HO.tira(TIRA, tTira, H); camara.position.set(CAM ? CAM[0] : 3.2, CAM ? CAM[1] : 1.35, CAM ? CAM[2] : 3.3); camara.lookAt(CAM ? CAM[3] : 3.2, CAM ? CAM[4] : 0.95, CAM ? CAM[5] : 0); ajustaBruma(escena, camara); renderer.render(escena, camara); return; }
   if (B && HO) {
     if (!pausa) {
-      let esc = 1; if (paron > 0) { paron -= dtR; esc = 0.12; }
+      if (PILOTO) PILOTO.paso();   /* v10a: el piloto juega tu hombre (&piloto=1) */
+      let esc = 1; if (paron > 0) { paron -= dtR; esc = 0.12; if (parDe) parDe.real += dtR; }   /* parón REAL: lo que dura de verdad la imagen casi parada (cuadros de reloj) */
       acum += dtR * esc; while (acum >= 1 / 30) { acum -= 1 / 30; const e = B.paso(1 / 30); guion(); eventos(e); }
       tSon += dtR; if (tSon > 0.5) { tSon = 0; const k = B.bloques[0].cols.filter(c => c.nEmp).length / 8; try { Son.lucha(k); } catch (e) { /* sin sonido */ } }
       polvoChoque(dtR);
       PO.paso(dtR, camara); CH.paso(dtR);
     }
     sacude = Math.max(0, sacude - dtR * 2.2);
-    apunta(dtR); pinta(); tBanda += dtR; if (tBanda > 0.2) { tBanda = 0; banda(); }
+    apunta(dtR); pinta(); registra(dtR); tBanda += dtR; if (tBanda > 0.2) { tBanda = 0; banda(); }
     if (PO && pausa) PO.paso(0, camara);
   }
-  renderer.render(escena, camara);
+  if (pintar) renderer.render(escena, camara);
+}
+/* v10a · cada cuadro apunta lo que se mide: la fase del rival y el desplazamiento de los que reciben el tirón */
+let faseAnt = null;
+function registra(dtR) {
+  const yo = B.tu.hombre(), r = yo && yo.vivo && (yo.rival || B.rivalDe(yo)), f = r ? r.d.fase : null, key = r ? r.id + ':' + f : null;
+  if (key !== faseAnt) { faseAnt = key; REG.fases.push({ t: tCuadro, tB: B.t, id: r ? r.id : null, fase: f, hasta: r && r.d.hasta != null ? r.d.hasta : null, fin: r && r.d.fin != null ? r.d.fin : null, x: r ? r.x : 0, z: r ? r.z : 0 }); }
+  if (f === 'abierto') { const V = HO.vis.get(r.id), q = REG.fases[REG.fases.length - 1]; if (V && V.m16) (q.dist = q.dist || []).push([+(tCuadro - q.t).toFixed(3), +Math.hypot(V.m16[12] - yo.x, V.m16[14] - yo.z).toFixed(3)]); }
+  for (const q of REG.tirones) { if (q.fin) continue; const dt = tCuadro - q.t0; if (dt > 0.7) { q.fin = true; continue; } const h = B.porId(q.quien); q.m.push([+dt.toFixed(4), +HO.tirado(q.quien).toFixed(4)]); }
 }
 function bucle(ahora) {
   const dtR = Math.min(0.1, (ahora - tAnt) / 1000); tAnt = ahora;
@@ -352,7 +387,6 @@ function bucle(ahora) {
 }
 
 /* ---------- arranque ---------- */
-window.__muro = { listo: false, errores: [] };
 async function arranca() {
   const H0 = H;
   const [campo] = await Promise.all([
@@ -405,6 +439,14 @@ window.__muro.estado = () => ({ t: B.t, vista, pausa, tu: B.tu.hombre() && B.tu.
 window.__muro.vista = v => ponVista(v);
 Object.defineProperty(window.__muro, 'HO', { get: () => HO });
 window.__muro.cuadro = dt => { avanza(dt); return B ? B.t : 0; };
+window.__muro.reloj = () => reloj;
+window.__muro.reinicia = sem => { window.__muro.semilla = sem; momento('mano'); pausa = false; };   /* otro duelo con otra semilla (la medida junta varios: los de delante de Argos se acaban) */
+window.__muro.corre = (n, dt = 1 / 30) => { for (let i = 0; i < n; i++) avanza(dt); return reloj; };   /* n cuadros seguidos (sin pintar si pintar(false)) */
+window.__muro.pintar = p => { pintar = !!p; };            /* false: simula sin pintar (para medir deprisa) */
+window.__muro.sinChispas = o => { oculta = o === true; modoCH = typeof o === 'string' ? o : 0; };   /* true: ninguna; 'chispas' o 'destello': solo eso */
+window.__muro.sinAviso = o => { sinAviso = !!o; };      /* para medir qué píxeles son el aviso de la lanza (CA1) */       /* para medir qué píxeles son de las chispas */
+window.__muro.rival = () => { const yo = B.tu.hombre(), r = yo && (yo.rival || B.rivalDe(yo)); return r ? { id: r.id, fase: r.d.fase, x: r.x, z: r.z, vida: r.vida } : null; };
 window.__muro.pausa = p => { pausa = !!p; };
+window.__muro.piloto = () => PILOTO;
 requestAnimationFrame(bucle);
 arranca().catch(e => { console.error('OB-P1: no arranca', e); $('carga').textContent = 'No se pudo formar el muro'; });

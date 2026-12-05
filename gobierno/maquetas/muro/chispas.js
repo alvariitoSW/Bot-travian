@@ -1,43 +1,54 @@
-/* OB-P1 · vuelta 9 · CHISPAS DE BRONCE: cuando paras un golpe con el aspis saltan unas pocas chispas en el punto del escudo (≈0,2 s).
-   Barato: un solo Points con pocas partículas, que se suman como luz. No es una InstancedMesh: la medida de choques no la cuenta. */
+/* OB-P1 · v10a · CHISPAS DE BRONCE: cuando paras un golpe con el aspis saltan chispas en el borde del escudo (≈0,25 s) y un destello.
+   Licencia de juego: MÁS GRANDES DE LO REAL para que se lean en el móvil (el bronce sobre bronce da una chispa corta y pobre: dictamen de la spec).
+   El tamaño va en PÍXELES DE PANTALLA (no en metros: a 0,045 m eran seis cuadraditos invisibles), cada chispa es un disco redondo con núcleo claro
+   y se suma como luz. Un solo Points con sombreador propio; no es una InstancedMesh: la medida de choques no la cuenta. */
 import { THREE } from '../../../js/gfx/models.js';
 
-const N = 48, VIDA = 0.22;
+const N = 36, VIDA = 0.27, NDEST = 1;   /* chispas + 1 destello en el último puesto */
 
 export function crearChispas(escena) {
-  const pos = new Float32Array(N * 3), col = new Float32Array(N * 3), vel = new Float32Array(N * 3), vida = new Float32Array(N), dura = new Float32Array(N);
+  const T = N + NDEST, pos = new Float32Array(T * 3), col = new Float32Array(T * 3), tam = new Float32Array(T), tv = new Float32Array(T), vel = new Float32Array(T * 3), vida = new Float32Array(T), dura = new Float32Array(T), t0 = new Float32Array(T);
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-  geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
-  const mat = new THREE.PointsMaterial({ size: 0.045, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false });
+  geo.setAttribute('aCol', new THREE.BufferAttribute(col, 3));
+  geo.setAttribute('aTam', new THREE.BufferAttribute(tv, 1));   /* tv = tam según el modo (para medir) */
+  const mat = new THREE.ShaderMaterial({
+    uniforms: { uPx: { value: 1 } }, transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending, fog: false,
+    vertexShader: 'attribute vec3 aCol; attribute float aTam; uniform float uPx; varying vec3 vC; void main(){ vC = aCol; gl_PointSize = aTam * uPx; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: 'varying vec3 vC; void main(){ float d = length(gl_PointCoord - 0.5) * 2.0; if (d > 1.0) discard; float a = 1.0 - smoothstep(0.62, 1.0, d); float nuc = 1.0 - smoothstep(0.0, 0.5, d); gl_FragColor = vec4(vC * a + vec3(1.0, 0.92, 0.7) * nuc * 0.55 * (vC.r), 1.0); }'
+  });
   const malla = new THREE.Points(geo, mat);
-  malla.frustumCulled = false; malla.renderOrder = 5; malla.visible = false; malla.userData.nivel = null; escena.add(malla);
-  let sig = 0;
-  /* salta(x, y, z, dx, dz): una rociada en (x, y, z), abierta sobre todo hacia (dx, dz) (de donde vino el golpe) */
-  function salta(x, y, z, dx = 0, dz = 0, n = 12) {
-    const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l;
+  malla.frustumCulled = false; malla.renderOrder = 6; malla.visible = false; malla.userData.nivel = null; escena.add(malla);
+  const api = { malla, oculta: false, modo: 0, px: 1, vivas: 0 };   /* modo: 0 todo, 'chispas' solo los discos, 'destello' solo el destello (para medir qué píxeles son de cada cosa) */
+  let sig = 0, cuenta = 0;
+  /* salta(x, y, z, dx, dz, fuerza): una rociada en (x, y, z), abierta sobre todo hacia (dx, dz) (de donde vino el golpe). fuerza 1 = parada a tiempo (18 chispas y destello grande), 0,5 = bloqueo */
+  function salta(x, y, z, dx = 0, dz = 0, fuerza = 1) {
+    const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l; const n = Math.round(18 * Math.min(1, fuerza));
     for (let q = 0; q < n; q++) {
       const i = sig; sig = (sig + 1) % N;
       pos[i * 3] = x; pos[i * 3 + 1] = y; pos[i * 3 + 2] = z;
-      const v = 1.6 + 2.4 * Math.random(), ax = (Math.random() - 0.5) * 2, ay = 0.2 + Math.random() * 0.9, az = (Math.random() - 0.5) * 2;
-      vel[i * 3] = (dx * 0.9 + ax * 0.7) * v; vel[i * 3 + 1] = ay * v; vel[i * 3 + 2] = (dz * 0.9 + az * 0.7) * v;
-      dura[i] = vida[i] = VIDA * (0.6 + 0.6 * Math.random());
+      const v = 1.3 + 2.4 * Math.random(), ax = (Math.random() - 0.5) * 2, ay = 0.15 + Math.random() * 0.95, az = (Math.random() - 0.5) * 2;
+      vel[i * 3] = (dx * 0.7 + ax * 0.9) * v; vel[i * 3 + 1] = ay * v; vel[i * 3 + 2] = (dz * 0.7 + az * 0.9) * v;
+      dura[i] = vida[i] = VIDA * (0.78 + 0.22 * Math.random()); tam[i] = 6 + 5 * Math.random();
     }
-    malla.visible = true;
+    /* el destello: un disco grande y suave que se apaga en ≈0,13 s */
+    const d = N; pos[d * 3] = x; pos[d * 3 + 1] = y; pos[d * 3 + 2] = z; vel[d * 3] = vel[d * 3 + 1] = vel[d * 3 + 2] = 0; dura[d] = vida[d] = 0.14; tam[d] = 70 * (0.6 + 0.4 * fuerza);
+    cuenta += n; malla.visible = !api.oculta;
   }
   /* paso(dt): mueve y apaga (al sumarse como luz, oscurecer el color es desvanecer) */
   function paso(dt) {
-    if (!malla.visible) return; let vivas = 0;
-    for (let i = 0; i < N; i++) {
-      if (vida[i] <= 0) { col[i * 3] = col[i * 3 + 1] = col[i * 3 + 2] = 0; continue; }
+    mat.uniforms.uPx.value = api.px; let vivas = 0;
+    for (let i = 0; i < T; i++) {
+      if (vida[i] <= 0) { col[i * 3] = col[i * 3 + 1] = col[i * 3 + 2] = 0; tam[i] = 0; continue; }
       vida[i] -= dt; vivas++;
-      vel[i * 3 + 1] -= 9 * dt;
-      pos[i * 3] += vel[i * 3] * dt; pos[i * 3 + 1] += vel[i * 3 + 1] * dt; pos[i * 3 + 2] += vel[i * 3 + 2] * dt;
       const k = Math.max(0, vida[i] / dura[i]);
-      col[i * 3] = 1.0 * k; col[i * 3 + 1] = 0.72 * k * k; col[i * 3 + 2] = 0.32 * k * k * k;   /* bronce caliente que se enfría */
+      if (i < N) { vel[i * 3 + 1] -= 7 * dt; pos[i * 3] += vel[i * 3] * dt; pos[i * 3 + 1] += vel[i * 3 + 1] * dt; pos[i * 3 + 2] += vel[i * 3 + 2] * dt;
+        col[i * 3] = 1.0 * Math.min(1, k * 1.6 + 0.15); col[i * 3 + 1] = 0.74 * k; col[i * 3 + 2] = 0.34 * k * k; if (k < 0.35) tam[i] = Math.max(3.2, tam[i] * (0.9 + 0.1 * k)); }   /* bronce caliente que se enfría; nunca baja de 3 px mientras vive */
+      else { col[i * 3] = 1.0 * k; col[i * 3 + 1] = 0.7 * k; col[i * 3 + 2] = 0.3 * k * k; }
     }
-    geo.attributes.position.needsUpdate = true; geo.attributes.color.needsUpdate = true;
-    if (!vivas) malla.visible = false;
+    for (let i = 0; i < T; i++) tv[i] = (i < N ? api.modo === 'destello' : api.modo === 'chispas') ? 0 : tam[i];
+    geo.attributes.position.needsUpdate = true; geo.attributes.aCol.needsUpdate = true; geo.attributes.aTam.needsUpdate = true;
+    api.vivas = vivas; malla.visible = vivas > 0 && !api.oculta;
   }
-  return { salta, paso, malla };
+  return Object.assign(api, { salta, paso });
 }
