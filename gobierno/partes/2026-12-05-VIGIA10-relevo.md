@@ -34,9 +34,14 @@ v10c ≈5,0 M (0 cruces, relevo, fila sin coro; ✘ CA12 pies, ✘ CA16 vertical
 A los encargos del muro añade siempre: spec nueva de la rama de trabajo (`git checkout origin/claude/roman-strategy-mobile-game-bx9oq2 -- gobierno/specs/MURO.md`),
 partes previos, `graba-mur.mjs`, constructores `model: "opus"` (v10a corrió con Sonnet), navegador 1×.
 
+## Última hora (19:04)
+**OB-P1v10d parada por gasto** (5,76 M de 6; `0bbbc87c`; archivada; parte `partes/2026-12-05-OB-P1v10d.md`): yelmo corintio ✔ (CA13); dedos ✔ pero el escudo va agarrado con la mano, no en el antebrazo (CA24 ◐); CA17 (huida) y CA18 (arriba) sin empezar; causa del salto de postura sin hallar. Tramo 1 ≈20,9 M de 29. Preguntas P5 y P6 abajo. **No abras más del muro sin la respuesta del usuario** (límite semanal).
+
 ## Preguntas abiertas al usuario (bitácora → «Esperando algo del usuario»)
 - P4 · pies que patinan: (A) tarea corta (≈2–3 M) [rec.] / (B) dejarlo. Enviados captura y vídeo MUR-10.
 - P1 · qué le pesó en su 6,5 (sin respuesta: orden por defecto).
+- P5 · escudo en el antebrazo: (A) atarlo en el modelo ≈1,5 M / (B) dejarlo.
+- P6 · lo que queda de v10d (huida, vista de arriba, toma de manos): (A) sesión nueva ≈2 M / (B) al examen.
 - P2 · 4 movimientos CMU si no llega al 9 (solo hace falta tras el examen).
 
 ## Texto para abrir el vigía 11 (lo pega el usuario)
