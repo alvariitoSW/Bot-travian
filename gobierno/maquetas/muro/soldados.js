@@ -16,6 +16,7 @@ import { agarres, cierraMalla, adelantaLanza, brazoEnAspis } from './manos.js';
 import { hazYelmo, puntosCabeza, viejos, crearYelmos } from './yelmo.js';
 
 const ss = t => { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t); };
+const REMAP_A = 2.5;   /* v10c3 · CA12: cuánto se re-muestrea el ciclo de empujar (0 = nada) */
 const SOLD = new URL('../../../assets/soldados/', import.meta.url).href;
 /* matrices 3×4 por filas (12 números), como las de la textura de huesos */
 const mul = (A, B) => { const o = new Array(12); for (let r = 0; r < 3; r++) { const a = A[r * 4], b = A[r * 4 + 1], c = A[r * 4 + 2]; o[r * 4] = a * B[0] + b * B[4] + c * B[8]; o[r * 4 + 1] = a * B[1] + b * B[5] + c * B[9]; o[r * 4 + 2] = a * B[2] + b * B[6] + c * B[10]; o[r * 4 + 3] = a * B[3] + b * B[7] + c * B[11] + A[r * 4 + 3]; } return o; };
@@ -26,6 +27,17 @@ async function cargarMovimientos() {
   const j = await (await fetch(SOLD + 'movimientos_ob.json')).json(), buf = await (await fetch(SOLD + j.anim + '.bin')).arrayBuffer();
   const c = new Uint16Array(buf), T = new Float32Array(c.length), h2f = THREE.DataUtils.fromHalfFloat; for (let i = 0; i < T.length; i++) T[i] = h2f(c[i]);
   if (T.length !== j.cuadros * j.huesos * 12) throw new Error('movimientos_ob: tamaño');
+  /* v10c3 · CA12: el ciclo de empujar (empujeA; de él salen estocaM, inclM y estoca2M) da su paso de golpe al final (hasta 9 cm de pie por cuadro,
+     cuadros 55–62). Se re-muestrea su tiempo: cada tramo dura en proporción a lo que corren los pies (suavizado), elevado a REMAP_A; el paso va más
+     lento y lo quieto algo más rápido. El ciclo dura los mismos cuadros y sigue cerrando (primero y último no cambian). Antes de sintetizar: lo ven
+     igual el sombreador, HO.cuerpo y la IK */
+  for (const [k, A] of [['empujeA', REMAP_A]]) { const c = j.clips[k]; if (!c || !c.bucle || !(A > 0)) continue;
+    const NB = j.huesos, n1 = c.n - 1, pos = (f, b) => { const o = ((c.ini + f) * NB + b) * 12; return [T[o + 3], T[o + 7], T[o + 11]]; }, v = [];
+    for (let f = 0; f < n1; f++) { let m = 0; for (const b of [5, 6, 11, 12]) { const a = pos(f, b), z = pos(f + 1, b); m = Math.max(m, Math.hypot(a[0] - z[0], a[1] - z[1], a[2] - z[2])); } v.push(m); }
+    const cm = v.reduce((a, b) => a + b) / n1, w = v.map((x, i) => ((v[(i - 1 + n1) % n1] + 2 * x + v[(i + 1) % n1]) / 4 + cm) ** A), W = [0]; for (const x of w) W.push(W[W.length - 1] + x);
+    const T0 = T.slice((c.ini) * NB * 12, (c.ini + c.n) * NB * 12);
+    for (let q = 1; q < n1; q++) { const tg = q / n1 * W[n1]; let i = 0; while (i < n1 - 1 && W[i + 1] < tg) i++; const fr = (tg - W[i]) / w[i];
+      for (let r = 0; r < NB * 12; r++) T[(c.ini + q) * NB * 12 + r] = T0[i * NB * 12 + r] * (1 - fr) + T0[(i + 1) * NB * 12 + r] * fr; } }
   return { j, T, clips: j.clips };
 }
 /* OB-P1v8 · POSTURAS NUEVAS DEL CHOQUE, hechas aquí con los huesos de la captura (sin arte de fuera):
@@ -306,7 +318,7 @@ export async function crearHoplitas({ escena, cap = 96 }) {
       const r = ciclo(k, V.paso); r.fam = traba ? 'empuje' : 'andar'; r.v = va * (c.n - 1); return r;
     }
     V.reposo += dt * V.rit;
-    const quieto = (k, ofs) => { const c = C[k], r = { k, f: (V.reposo * c.fps + (ofs && OFS ? V.ofs * (c.n - 1) : sem * 97)) % (c.n - 1), v: c.fps * V.rit }; return r; };   /* v10c: los que empujan, con el arranque de su sitio en la fila (CA23) */
+    const quieto = (k, ofs) => { const c = C[k], s = k === 'inclQ' ? 0.92 : 1, r = { k, f: (V.reposo * c.fps * s + (ofs && OFS ? V.ofs * (c.n - 1) : sem * 97)) % (c.n - 1), v: c.fps * V.rit * s }; return r; };   /* v10c3 · CA12: inclQ al 80 % (su pecho giraba 0,16 rad por cuadro) */   /* v10c: los que empujan, con el arranque de su sitio en la fila (CA23) */
     if (h.fila === 0 && (h.escudo.alzado || h.bloque.postura === 'falange')) { const r = quieto('cubre'); r.fam = 'cubre'; return r; }
     if (esto || incl) { const r = quieto(esto ? (h.fila && !corrido ? 'inclQ' : !junto ? 'estocaW' : h.fila ? 'estoca2Q' : 'estocaQ') : 'inclQ', 1); r.fam = 'empuje'; return r; }
     if (traba && h.fila < 4) { const r = quieto('empujeQ' + tE, 1); r.fam = 'empuje'; return r; }
@@ -377,8 +389,13 @@ export async function crearHoplitas({ escena, cap = 96 }) {
         /* v10c2 · CA12 (salto de postura): si la mano del arma va lejos entre una postura y otra (de la estocada por encima del hombro a la
            lanzada ya extendida: 62 cm), la mezcla dura lo que tarda en llegar a 1,6 m/s, no 0,14 s */
         let dur = FUNDE[r.fam] || 0.25; if (h.vivo && r.fam !== 'caer') { const P = pts(), m0 = enCuadro(P.mano, C[V.k].ini + Math.round(V.f)), m1 = enCuadro(P.mano, C[r.k].ini + Math.round(r.f));
-          dur = Math.max(dur, Math.min(0.45, Math.hypot(m1[0] - m0[0], m1[1] - m0[1], m1[2] - m0[2]) / 1.6)); }
+          dur = Math.max(dur, Math.min(0.45, Math.hypot(m1[0] - m0[0], m1[1] - m0[1], m1[2] - m0[2]) / 1.6));
+          /* v10c3 · CA12: y lo que tardan los pies en llegar a 1,5 m/s (de estocaM a otra postura, el pie barría 30 cm por cuadro y se paraba de golpe) */
+          if (r.fam !== 'andar' && V.fam !== 'andar') for (const q of ['talonL', 'talonR']) { const p0 = enCuadro(P[q], C[V.k].ini + Math.round(V.f)), p1 = enCuadro(P[q], C[r.k].ini + Math.round(r.f)); dur = Math.max(dur, Math.min(0.6, Math.hypot(p1[0] - p0[0], p1[2] - p0[2]) / 1.5)); } }
         V.pk = V.k; V.pf = V.f; V.pv = V.v; V.desde = t; V.dur = dur;
+        /* v10c3 · CA12: de la marcha con la lanza armada (estocaW) a trabarse, el paso de andar que se funde se queda quieto (si sigue andando
+           dentro de la mezcla, su pie barre 20–25 cm por cuadro mientras se apaga y el paso corto de la IK lo persigue) */
+        if (V.k === 'estocaW' && r.fam !== 'caer') V.pv = 0;
       }
       V.k = r.k; V.f = r.f; V.v = r.v; V.fam = r.fam;
       /* OB-P1v10c · CA23: desde cuándo no cambia su postura (clip y cuadro) */
@@ -615,7 +632,7 @@ export async function crearHoplitas({ escena, cap = 96 }) {
     const K2 = [H[0] + u[0] * a + n[0] * hk, H[1] + u[1] * a + n[1] * hk, H[2] + u[2] * a + n[2] * hk];
     const C1 = sobre(de2(nrm(pk), nrm(resta(K2, H))), H), A1 = ap3(C1, A), C2 = mul(sobre(de2(nrm(resta(A1, K2)), nrm(resta(Tc, K2))), K2), C1);
     return { C: [C1, C2, [1, 0, 0, Tc[0] - A[0], 0, 1, 0, Tc[1] - A[1], 0, 0, 1, Tc[2] - A[2]]], falta: d0 - d, Tc }; }
-  const IK_SUELTA = 0.05, IK_CLAVA = 0.035, IK_LEJOS = 0.2, IK_PASO = 0.25, IK_ALTO = 0.07;
+  const IK_SUELTA = 0.05, IK_CLAVA = 0.035, IK_LEJOS = 0.2, IK_PASO = 0.25, IK_ALTO = 0.07, IK_ANTES = 0.05;
   /* → las seis matrices (Float32Array 72) o null (sin IK: identidad) */
   const rotY = (v, a) => { const c = Math.cos(a), s = Math.sin(a); return [v[0] * c + v[2] * s, v[1], -v[0] * s + v[2] * c]; }, vuelta = a => Math.atan2(Math.sin(a), Math.cos(a));
   /* suelta un pie: vuela de donde se pinta a donde lo pone la animación (más dE), levantándose «alto», en «dur» s */
@@ -663,8 +680,9 @@ export async function crearHoplitas({ escena, cap = 96 }) {
       /* la IK: el tobillo, donde lo pone la animación más d */
       const obj = Mo([Aw[0] + st.d[0], Aw[1] + st.d[1], Aw[2] + st.d[2]]), r = dosHuesos(lado, B, obj);
       /* demasiado lejos de la animación, o la pierna no llega: paso corto (un poco por delante si el hombre se mueve; no los dos pies a la vez) */
-      const lejos = Math.hypot(st.d[0], st.d[2]);
-      if (st.modo === 'clavado' && (lejos > IK_LEJOS || r.falta > 0.012) && (otro.modo !== 'paso' || lejos > IK_LEJOS * 1.4)) {
+      const lejos = Math.hypot(st.d[0], st.d[2]), crece = st.lej != null ? Math.max(0, lejos - st.lej) / dt : 0, fcrece = st.falta != null ? Math.max(0, r.falta - st.falta) / dt : 0; st.lej = lejos;
+      /* v10c3 · CA12: se adelanta a lo que se va a desfasar en IK_ANTES s (el que trastabilla hacia atrás no espera a que la pierna se quede corta) */
+      if (st.modo === 'clavado' && (lejos + crece * IK_ANTES > IK_LEJOS || r.falta + fcrece * IK_ANTES > 0.012) && (otro.modo !== 'paso' || lejos > IK_LEJOS * 1.4)) {
         /* el paso corto va (en el mundo) adonde irá el pie de la animación al acabarlo y un poco más allá (hasta 15 cm): así tarda en volver a desfasarse */
         const vl = Math.hypot(vx, vz), k = vl > 0.05 ? Math.min(0.12, vl * 0.15) / vl : 0; suelta(st, t, IK_PASO, IK_ALTO, [vx * k, 0, vz * k]); }   /* un poco por delante si el hombre se mueve */
       const hay = lejos > 1e-4 || Math.abs(st.d[1]) > 1e-4 || Math.abs(st.D) > 1e-4; if (hay) alguno = true;
@@ -695,7 +713,7 @@ export async function crearHoplitas({ escena, cap = 96 }) {
       o[k] = mundo(q[0], q[1], q[2]); }
     const R = new Array(9).fill(0); for (const [f, pf] of pesos) { if (pf <= 0) continue; const b = (f * nb + P.pecho) * 12; for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) R[r * 3 + c] += pf * M[b + r * 4 + c]; }
     const W = new Array(9).fill(0); for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) for (let k = 0; k < 3; k++) W[r * 3 + c] += m[k * 4 + r] / V.tl * R[k * 3 + c];
-    o.pecho = W; o.raiz = [m[12], m[13], m[14]]; o.f = +V.f.toFixed(2); o.k = V.k; o.fam = V.fam; o.t = V.cuT; o.mez = +mw.toFixed(3); o.dbg = V.ik ? ['L', 'R'].map(L => V.ik[L].modo[0] + (V.ik[L].punto || '-')[0] + Math.round(Math.hypot(V.ik[L].d[0], V.ik[L].d[2]) * 100) + '/' + (V.ik[L].hT != null ? Math.round(Math.min(V.ik[L].hT, V.ik[L].hP) * 1000) : '') + (V.ik[L].falta > 0.001 ? 'F' + Math.round(V.ik[L].falta * 100) : '') ).join(' ') + (C6 ? '' : ' sinC') : null; return o;
+    o.pecho = W; o.raiz = [m[12], m[13], m[14]]; o.f = +V.f.toFixed(2); o.k = V.k; o.fam = V.fam; o.t = V.cuT; o.mez = +mw.toFixed(3); o.dbg = V.ik ? ['L', 'R'].map(L => V.ik[L].modo[0] + (V.ik[L].punto || '-')[0] + Math.round(Math.hypot(V.ik[L].d[0], V.ik[L].d[2]) * 100) + '/' + (V.ik[L].hT != null ? Math.round(Math.min(V.ik[L].hT, V.ik[L].hP) * 1000) : '') + (V.ik[L].falta > 0.001 ? 'F' + Math.round(V.ik[L].falta * 100) : '') ).join(' ') + (C6 ? '' : ' sinC') + (V.pk ? ' <' + V.pk + Math.round(V.pf) + '/' + (V.dur || 0).toFixed(2) : '') : null; return o;
   }
   /* OB-P1v10c · PRUEBA (CA23, la fila viva): los n más cercanos a la cámara de cada bando, con su movimiento (clip = variante), su grupo
      (estocada, empuje u otro), dónde va de su ciclo (s) y cuánto lleva sin cambiar de postura (s); y cada par de vecinos (< 1,3 m, mismo bando)
