@@ -8,6 +8,7 @@ todo el trabajo que se está haciendo»). El texto entero de antes sigue en git:
 Lo hecho, con su commit y su parte, está en `TABLERO.md`.
 
 ## Decisiones del usuario (literal o casi)
+- 05/12 — Usuario al vigía 9: «1a 2a» → **PN7c** corta (≈1 M, tope 2, pl10-motor) para llevar PN7b del 7,2 al 8 (Decidir e Historias: dilema de Megacles con coste, Timón con más respuestas; Vecina tumbado; habla a los 8 s; humo; piedra de deuda → pase a Arte), luego PN8. El usuario abre el vigía 10.
 - 05/12 — Usuario a PN7b: «A» → examen corto en vivo hecho: **7,2** (Entender 8, Decidir 6, Historias 6, Mundo 7, Personajes 7,5, Móvil 8, Ganas 7). Gasto total PN7b 9,81 M. Pendiente: PN7c corta (≈1 M) o seguir con PN8.
 - 04/12 ~23:55 — Usuario al vigía 9, sobre PN7b (8,61 M con tope 3): «Si a lo recomendsdo» → (1A) examen corto de PN7b en sesión nueva que no construyó (≈1,5 M) antes de PN8; (2A) **regla de gasto**: las sesiones con navegador iteran a 1× y solo las capturas finales van a 2×.
 - 04/12 ~22:10 — Usuario al vigía 9: «1a» → el muro se cierra con **su nota ≥ 9** (examen ajeno ≥ 9 antes de enseñárselo). Sustituye a su «A» al vigía 8 (examen 8,5 + su 7). Lo rehace OB-MURO9 en `specs/MURO.md`.

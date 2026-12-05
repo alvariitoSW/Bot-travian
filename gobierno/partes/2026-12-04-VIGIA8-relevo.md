@@ -69,3 +69,4 @@ PN7b y OB-MURO también están a profundidad 8: tampoco pueden abrir sesiones. H
 - 23:48 · **PN7b cerrada sin examen** (pl10-motor; juez polis APTO). Gasto **8,61 M** con tope 3 (caché del navegador a 2×). Pregunta: examen corto antes de PN8 (rec.) o pasarlo a PN13. No pude archivarla (permiso denegado): archivarla el vigía 10.
 - 23:55 · Usuario «sí a lo recomendado»: **examen corto PN7b** (sesión nueva, ≈1,5 M) antes de PN8; regla: navegador a 1× al iterar, 2× solo capturas finales (meterla en todo encargo).
 - 01:45 · PN7b examen en vivo **7,2** (pide 8). Gasto total 9,81 M. Pregunta: PN7c corta ≈1 M (rec.) o PN8. Fallos: piedra de deuda lisa, dilema de Megacles sin coste, «Vecina» no se cierra tumbado, Timón solo «Ahora no», habla a los 8 s, humo invisible.
+- ~02:00 · Usuario «1a 2a»: **PN7c** corta (≈1 M, tope 2) antes de PN8; abre él el vigía 10. Orden para el vigía 10: PN7c y OB-MURO9 a la vez (archivos distintos).
