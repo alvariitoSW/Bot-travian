@@ -148,7 +148,8 @@
       tras: { comerciar: ['El grano llegará con la primera nave.'], naves: ['El astillero trabajará día y noche.'], expedicion: ['Zarpamos al alba. Que los dioses ayuden.'],
         'atender_a:hambre': ['El grano viene en camino, arconte.'], 'atender_b:guerra': ['Las naves de guerra están listas.'], ruta_: ['La ruta queda abierta. Buen viento.'],
         colonia_: ['Los colonos zarpan. Atenas crece.'], isla_: ['Las naves parten hacia la isla.'] } },
-    puerta: { propone: {}, tras: {} }
+    /* PN7c: Timón no tiene acciones propias en el motor; en su puerta se ofrece la de la Asamblea que atiende la crisis (o ponerse de parte de la Montaña) */
+    puerta: { propone: {}, tras: { atender_: ['¿De verdad, arconte? Allí estaré, con mi hijo.'], favor_montana: ['Por fin alguien mira a los de la Montaña.'] } }
   };
   for (const k in ESTAS) Object.assign(LUGARES[k], ESTAS[k]);
   /* Qué lugar de la ciudad atiende cada `lugar` del motor (los demás coinciden). */

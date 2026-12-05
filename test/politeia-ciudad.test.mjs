@@ -281,8 +281,11 @@ try {
     await g.waitForSelector('.pt-ep-tarj[data-ep="modo-pasear"]', { timeout: 20000 }).catch(() => {});
     ok(await toca('.pt-ep-tarj[data-ep="modo-pasear"]'), 'PN7b ' + nom + ': se toca la tarjeta «Atenas, 594 a.C.»');
     await g.waitForFunction(() => window.__pciudad && window.__pciudad.listo, null, { timeout: 60000 });
-    await P(d => { window.__pciudad.dtMax = 0.6; window.__pciudad.reaccionMs = 2500 * d; window.__pciudad.guiaEsperaS = 30 * d * d; window.__pciudad.guiaCercaS = 8 * d * d; }, dsf);   // a 2× todo va 3-4 veces más lento
-    for (let k = 0; k < 4 && await P(() => window.__pciudad.intro() !== null); k++) { await toca('#pc-intro'); await esperar(g, 400); }
+    await P(d => { window.__pciudad.dtMax = 0.6; window.__pciudad.reaccionMs = 2500 * d; window.__pciudad.guiaEsperaS = 30 * d * d; window.__pciudad.guiaCercaS = 25 * d * d; window.__pciudad.guiaAyudaS = 6 * d; window.__pciudad.introMs = 600000; window.__pciudad.introVuelve(); }, dsf); await esperar(g, 1600);   // a 2× todo va 3-4 veces más lento
+    // PN7c (fallo 7): un toque avanza exactamente una frase
+    { const i0 = await P(() => window.__pciudad.intro()); await toca('#pc-intro'); await esperar(g, 900); const i1 = await P(() => window.__pciudad.intro());
+      ok(i0 === 0 && i1 === 1, 'PN7c ' + nom + ': en la presentación, un toque pasa de la frase ' + (i0 + 1) + ' a la ' + (i1 === null ? 'fin' : i1 + 1) + ' (una sola)'); }
+    for (let k = 0; k < 8 && await P(() => window.__pciudad.intro() !== null); k++) { await toca('#pc-intro'); await esperar(g, 700); }
     ok(await P(() => window.__pciudad.intro() === null && window.__pciudad.guia() === 'a'), 'PN7b ' + nom + ': tocando se pasa la presentación y empieza la guía');
     await g.waitForFunction(() => (window.__pciudad.cam.hablaT || 0) < 0.03 && window.__pciudad.aroGuia(), null, { timeout: 60000 }).catch(() => {}); await esperar(g, 5000);
     // 1 · a la puerta de casa: el aro del primer paso en pantalla y sin tapar; el ágora con gente y humo delante
@@ -291,7 +294,7 @@ try {
     ok(v1.alto >= 90 && v1.el < 0.6, 'PN7b ' + nom + ': a la puerta, Solón ' + v1.alto + ' px y cámara baja (elevación ' + v1.el.toFixed(2) + ' rad)');
     const ag = await P(() => { const G = window.__pciudad, mer = G.enPantalla('agora'); return { mer, humo: G.humoActivo() }; });
     ok(ag.mer && ag.mer.dentro, 'PN7b ' + nom + ': desde la puerta se ve el ágora (el mercader en pantalla) y hay humo (' + ag.humo + ')');
-    await capB('1-salir-casa');
+    await capB('1-salir-casa'); if (PN7B) await g.screenshot({ path: path.join(DIR, 'PN7c-1-humo' + suf + '.jpg'), type: 'jpeg', quality: 88 });
     // 2 · el primer paso: tocar el suelo junto al aro (toque real en la pantalla)
     { const [sx, sy] = await P(([x, z]) => window.__pciudad.aPantalla(x, z), [A1.x, A1.z]); await g.touchscreen.tap(sx + 6, sy + 4); }
     await quieto();
@@ -309,9 +312,26 @@ try {
       await capB('3-aro-o-flecha'); await soltar(Math.max(4, cx - 16 * 16), cy); }
     let t3 = null; for (let i = 0; i < 20 * dsf && !(t3 && t3.dentro); i++) { await esperar(g, 800); t3 = await P(() => window.__pciudad.enPantalla('puerta')); }
     ok(t3 && t3.dentro, 'PN7b ' + nom + ': al soltar, la cámara vuelve a dejar ver a Timón');
+    // PN7c (fallo 3): dedo quieto 0,6 s sobre Timón y luego arrastrar: era un arrastre, no queda conversación abierta y la guía sigue en «Timón»
+    if (dsf === 1) { const t = await fijo('puerta'), y = (t.y0 + t.y1) / 2; await g.mouse.move(t.x, y); await g.mouse.down(); await esperar(g, 700); for (let i = 1; i <= 12; i++) { await g.mouse.move(t.x - i * 8, y); await esperar(g, 60); } await g.mouse.up(); await esperar(g, 1200);
+      ok(await P(() => !document.querySelector('#pc-bocadillo').classList.contains('pc-abierto') && window.__pciudad.guia() === 'b'), 'PN7c ' + nom + ': pararse y arrastrar no deja una conversación abierta y la guía sigue pidiendo a Timón');
+      /* una vecina (sin voz): «Ahora no» la cierra al momento y vuelve la pista de la guía */
+      await P(() => window.__pciudad.hablarVecina()); await esperar(g, 600); const ab = await P(() => document.querySelector('#pc-bocadillo').classList.contains('pc-abierto'));
+      await g.locator('#pc-bocadillo button[data-i="-1"]').click(); await esperar(g, 500);
+      ok(ab && await P(() => !document.querySelector('#pc-bocadillo').classList.contains('pc-abierto') && window.__pciudad.guia() === 'b' && document.querySelector('#pc-guia').style.display !== 'none' && /Timón/.test(document.querySelector('#pc-guia').textContent)), 'PN7c ' + nom + ': con una vecina, «Ahora no» cierra al momento y vuelve la guía «Mantén el dedo sobre Timón»');
+      t3 = null; for (let i = 0; i < 20 && !(t3 && t3.dentro); i++) { await esperar(g, 800); t3 = await P(() => window.__pciudad.enPantalla('puerta')); } }
+    // PN7c (fallo 5): sin hacer nada, a los ~6 s sale sobre Timón la ayuda «Mantén el dedo» (y Timón no ha hablado solo)
+    { let vis = false; for (let i = 0; i < 30 * dsf && !vis; i++) { await esperar(g, 700); vis = await P(() => window.__pciudad.ayudaDedo()); }
+      const tx = await P(() => document.querySelector('#pc-dedo b').textContent), cerrado = await P(() => !document.querySelector('#pc-bocadillo').classList.contains('pc-abierto'));
+      ok(vis && cerrado && /Mantén el dedo sobre Timón/.test(tx), 'PN7c ' + nom + ': parado junto a Timón aparece la ayuda del gesto («' + tx + '») y él no habla solo');
+      if (PN7B && !suf) await g.screenshot({ path: path.join(DIR, 'PN7c-2-ayuda-dedo.jpg'), type: 'jpeg', quality: 88 }); }
     // 4 · mantener el dedo sobre Timón
     { const t = await fijo('puerta'); await mantener(t.x, (t.y0 + t.y1) / 2); await esperar(g, 1500); }
     ok(/Timón/.test(await P(() => document.querySelector('#pc-bocadillo').innerText)) && await P(() => window.__pciudad.guia()) === 'c', 'PN7b ' + nom + ': manteniendo el dedo, Timón habla y la guía manda al mapa');
+    { const tb = await P(() => document.querySelector('#pc-bocadillo').innerText), bts = await P(() => [...document.querySelectorAll('#pc-bocadillo button[data-i]')].map((b) => b.innerText.replace(/\n/g, ' · ')));
+      ok(/me venden a mí y a mi hijo/.test(tb), 'PN7c ' + nom + ' (fallo 6): la primera frase de Timón es la de la spec E4');
+      ok(bts.length >= 2 && bts.some((t) => /Asamblea|Montaña/.test(t) && /cuesta \d/.test(t)), 'PN7c ' + nom + ' (fallo 4): Timón ofrece una respuesta con peso además de «Ahora no»: ' + bts.join(' | '));
+      if (PN7B && !suf) await g.screenshot({ path: path.join(DIR, 'PN7c-3-timon-respuestas.jpg'), type: 'jpeg', quality: 88 }); }
     await g.locator('#pc-bocadillo button[data-i]').last().click(); await esperar(g, 2500);
     // 5 · el mapa y las Casas nobles
     await toca('#pc-mapa'); await esperar(g, 5000);
