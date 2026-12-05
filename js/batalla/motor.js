@@ -23,7 +23,7 @@ import { DUELO, armar, escudo as alzar, impacto, espera, planDefensa } from './d
 
 export const MURO = {
   lado: 0.95, ladoFalange: 0.84, fondo: 1.15,   /* m entre hombres de una fila y entre filas (Polibio 18.29: 3 pies con escudos cerrados) */
-  dMismo: 0.72, dRival: 1.3, dCaido: 0.5,       /* nadie se mete en nadie: pies a pies con los suyos, con un rival, con un caído */
+  dMismo: 0.72, dRival: 1.3, dCaido: 0.5, vCierra: 0.45,       /* nadie se mete en nadie: pies a pies con los suyos, con un rival, con un caído */
   cuela: 0.9, contacto: 1.5,                                /* m entre las primeras filas cuando se traban (a distancia de lanza) */
   vAndar: 1.1, vFalange: 0.7, vEmpuje: 0.5, vCorre: 3.4, vHombre: 1.5,
   muelle: 0.35,                                 /* lo que une una columna a sus vecinas (más bajo: la línea se comba más) */
@@ -123,6 +123,9 @@ export function crearBatalla({ semilla = 1, bloques = [], tu = null } = {}) {
         if (col.nEmp) { trabadas++; col.d += (col.empuje / col.nEmp + (b.orden.avance < -0.1 ? 0.3 * b.orden.avance : 0) - (col.cede || 0)) * dt; return; }
         col.tChoque = null; let v = vel; const cab = col.ids[0];
         if (cab && v > 0) { const [o, d] = delanteDe(cab); if (o) v = Math.min(v, Math.max(0, (d - MURO.contacto) * 1.5)); }
+        /* OB-P1v10c · CIERRA EL HUECO: si cae el de enfrente y el que da el paso al frente se queda tras el cuerpo, la columna parada (sin orden de
+           retirarse) da medio paso hasta tener al nuevo rival al alcance de la lanza: el duelo sigue con él. No persigue: el rival no huye ni está roto */
+        else if (cab && b.orden.avance >= 0 && !rivalDe(cab)) { const [o, d] = delanteDe(cab); if (o && !o.bloque.roto && d < MURO.contacto + 2.6) v = Math.max(v, MURO.vCierra); }
         col.d += (v - (col.cede || 0)) * dt;
       });
       /* la columna que se ha quedado atrás o adelante de sus hombres (los empujan) no se va: el puesto no se aleja más de 0,8 m del primero */
