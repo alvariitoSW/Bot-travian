@@ -4,8 +4,8 @@
    pintan, medidos con las matrices que se pintan (tabla de huesos y mezcla de cuadros; soldados.js mideMano):
    · el duelo (?momento=rojo&vivo=1&manual=1), 10 s;   · el choque de 30 s (?choque30=1&manual=1), entero.
    Cifras (vivos con la lanza en la mano): palma derecha–eje del asta ≤ 2 cm en el 100 % de las muestras (0 astas sin mano); dedos cerrados
-   ≥ 60° en las dos manos (índice, corazón y anular, respecto a la mano abierta); el aspis en el antebrazo: la abrazadera (porpax) a ≤ 5 cm del
-   eje del antebrazo y la palma izquierda a ≤ 3 cm de la antilabé. CA13: de esos 40, todos los de los niveles 0 y 1 llevan el corintio nuevo,
+   ≥ 60° en las dos manos (índice, corazón y anular, respecto a la mano abierta); el aspis AGARRADO CON LA MANO (usuario, P5 = B, 05/12):
+   la palma izquierda a ≤ 3 cm de la antilabé. La abrazadera (porpax) en el antebrazo ya no cuenta para APTO: se informa su cifra como dato. CA13: de esos 40, todos los de los niveles 0 y 1 llevan el corintio nuevo,
    y toda la 1.ª fila de Argos que se pinta en esos niveles. */
 import { createRequire } from 'node:module';
 import { spawn } from 'node:child_process';
@@ -50,10 +50,10 @@ for (const [nom, o] of Object.entries(R)) {
   console.log(`${nom}: ${o.muestras} muestras, ${o.hombres} hombres·muestra vivos medidos (niveles ${JSON.stringify(o.niveles)})`);
   console.log(`  CA24 · palma–asta ≤ 2 cm: ${pc(o.sinMano.length, o.hombres)} (peor ${o.peor.palma} cm; astas sin mano ${o.sinMano.length})`);
   console.log(`  CA24 · dedos ≥ 60° en las dos manos: ${pc(o.dedosMal.length, o.hombres)} (peor: derecha ${o.peor.dedosR}°, izquierda ${o.peor.dedosL}°)`);
-  console.log(`  CA24 · aspis en el antebrazo (porpax ≤ 5 cm del eje): ${pc(o.aspisMal.length, o.hombres)} (peor ${o.peor.aspis} cm); mano izquierda en la antilabé (≤ 3 cm): ${pc(o.antiMal.length, o.hombres)} (peor ${o.peor.antilabe} cm)`);
+  console.log(`  dato (no cuenta, P5 = B) · porpax ≤ 5 cm del eje del antebrazo: ${pc(o.aspisMal.length, o.hombres)} (peor ${o.peor.aspis} cm) · CA24 · aspis agarrado: mano izquierda en la antilabé (≤ 3 cm): ${pc(o.antiMal.length, o.hombres)} (peor ${o.peor.antilabe} cm)`);
   console.log(`  CA13 · corintio en los cercanos (niveles 0 y 1): ${o.yelmoCerca}/${o.yelmoCerca + o.sinYelmo.length}; 1.ª fila de Argos: ${o.argos - o.argosSin.length}/${o.argos}`);
-  for (const [k, L] of [['sin mano', o.sinMano], ['dedos', o.dedosMal], ['aspis', o.aspisMal], ['antilabé', o.antiMal], ['sin yelmo', o.sinYelmo], ['Argos sin yelmo', o.argosSin]]) if (L.length) console.log(`    ${k}: ${L.length}; p. ej.`, JSON.stringify(L.slice(0, 3)));
-  ok = ok && o.hombres > 0 && !o.sinMano.length && !o.dedosMal.length && !o.aspisMal.length && !o.antiMal.length && !o.sinYelmo.length && !o.argosSin.length;
+  for (const [k, L] of [['sin mano', o.sinMano], ['dedos', o.dedosMal], ['antilabé', o.antiMal], ['sin yelmo', o.sinYelmo], ['Argos sin yelmo', o.argosSin]]) if (L.length) console.log(`    ${k}: ${L.length}; p. ej.`, JSON.stringify(L.slice(0, 3)));
+  ok = ok && o.hombres > 0 && !o.sinMano.length && !o.dedosMal.length && !o.antiMal.length && !o.sinYelmo.length && !o.argosSin.length;
 }
 console.log(errores ? `${errores} errores de consola` : 'sin errores de consola');
 console.log(ok ? 'APTO · CA24 (y CA13)' : 'NO APTO · CA24 (y CA13)');
