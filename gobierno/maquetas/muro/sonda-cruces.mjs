@@ -14,7 +14,7 @@ await Promise.all(qs.map(async q => {
   await pg.waitForTimeout(800);
   const out = await pg.evaluate(async () => {
     const lines = []; const B = window.__muro.B || null;
-    for (const v of ['arriba']) { window.__muro.vista(v); await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+    for (const v of (window.__SV||['arriba'])) { window.__muro.vista(v); await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
       const R = await window.__muro.choques(); const HO = window.__muro.HO;
       const qe = t => { const m = /fila (\d+) col (\d+) (\w)@(-?[\d.]+),(-?[\d.]+)/.exec(t || ''); return m ? { fila: +m[1], col: +m[2], bando: m[3], x: +m[4], z: +m[5], caido: /caído/.test(t) } : null; };
       const hs = window.__muro.hombres ? window.__muro.hombres() : null;

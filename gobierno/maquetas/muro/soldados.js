@@ -382,7 +382,7 @@ export async function crearHoplitas({ escena, cap = 96 }) {
       const mu = !h.vivo && c.suelta != null && t - h.muerto.t > c.suelta ? 4 : 5;   /* el caído suelta la lanza al llegar al suelo (no cruza a otros caídos) */
       g.aCuadro.setXYZ(i, c.ini + a, c.ini + b, w); g.aCuadro.needsUpdate = true; g.aMuestra.setX(i, mu); g.aMuestra.needsUpdate = true;
       let mf = 0, mw = 0; if (V.pk) { mf = C[V.pk].ini + Math.round(V.pf); mw = 1 - ss((t - V.desde) / V.dur); }
-      g.aMez.setXY(i, mf, mw); g.aMez.needsUpdate = true; g.aGesto.setXY(i, V.gy, V.gx); g.aGesto.needsUpdate = true; g.aFila.setX(i, h.vivo && !h.huye ? h.fila : 0); g.aFila.needsUpdate = true;
+      V.cu = [c.ini + a, c.ini + b, w, mf, mw]; V.cuT = ahora; g.aMez.setXY(i, mf, mw); g.aMez.needsUpdate = true; g.aGesto.setXY(i, V.gy, V.gx); g.aGesto.needsUpdate = true; g.aFila.setX(i, h.vivo && !h.huye ? h.fila : 0); g.aFila.needsUpdate = true;
       if (n < 2 && azar(h.semilla, 13) > 0.3) { const vF = h.vivo ? h.vx * Math.sin(h.yaw) - h.vz * Math.cos(h.yaw) : 0, vL = h.vivo ? h.vx * Math.cos(h.yaw) + h.vz * Math.sin(h.yaw) : 0; CAPAS[h.bando][n].pon(M4.elements, c.ini + a, c.ini + b, w, mf, mw, vL, vF, h.semilla); }
       if (resalta && resalta.h === h) { const ts = SIL[h.bando], k = ts.sig(), gs = ts.malla.geometry.attributes; ts.matriz(k, M4.elements); ts.vars(k, var4); gs.aCuadro.setXYZ(k, c.ini + a, c.ini + b, w); gs.aCuadro.needsUpdate = true; gs.aMuestra.setX(k, mu); gs.aMuestra.needsUpdate = true; gs.aMez.setXY(k, mf, mw); gs.aMez.needsUpdate = true; gs.aGesto.setXY(k, V.gy, V.gx); gs.aGesto.needsUpdate = true; }
     }
@@ -480,5 +480,45 @@ export async function crearHoplitas({ escena, cap = 96 }) {
       if (rad < propio.rr - 0.02 && pen > 0.025) out.push({ id: h.id, fila: h.fila, clip: V.k, cuanto: Math.round(pen * 100) / 100 }); }
     return out;
   }
-  return { pinta, tira, cabezaEscudo, lanzaDe, vis, ALC, masa: v => { U_MASA.value = v; }, resalta: ponResalta, tiron, tirado: id => TIRADO.get(id) || 0, T, S, clips: C, mallas: () => [...T.a, ...T.b].map(t => t.malla), zancada: C.andarG.zancada };
+  /* OB-P1v10c · PRUEBA (CA12): talón y punta de cada pie, cabeza y muñeca derecha EN EL MUNDO como se pintan (la misma mezcla de cuadros que el
+     sombreador: aCuadro y aMez), y el giro del pecho (3×3). null si no se pinta con el nivel fino este cuadro. Lo lee test/ob-p1-pies.test.mjs */
+  let PTS = null;
+  /* los vértices que se miden: talón y punta de cada pie (lo más bajo de la suela), cabeza, muñeca derecha y cadera; y el hueso del pecho */
+  function pts() {
+    if (PTS) return PTS; const nv = sa.niveles[0], j = nv.j, si = nv.geo.attributes.aSkinI, sw = nv.geo.attributes.aSkinW, po = nv.geo.attributes.position; PTS = {};
+    for (const lado of ['L', 'R']) { const ib = j.huesos.indexOf('foot.' + lado), vs = []; for (let i = 0; i < po.count; i++) if (si.getX(i) === ib && sw.getX(i) > 0.9) vs.push(i);
+      const y0 = Math.min(...vs.map(i => po.getY(i))), bajos = vs.filter(i => po.getY(i) < y0 + 0.03);
+      PTS['talon' + lado] = bajos.reduce((m, i) => po.getZ(i) < po.getZ(m) ? i : m); PTS['punta' + lado] = bajos.reduce((m, i) => po.getZ(i) > po.getZ(m) ? i : m); }
+    for (const [k, nom, alto] of [['cabeza', 'head', 1], ['mano', 'wrist.R', 0], ['cadera', 'spine05', 0]]) { const ib = j.huesos.indexOf(nom); let m = -1; for (let i = 0; i < po.count; i++) if (si.getX(i) === ib && sw.getX(i) > 0.9 && (m < 0 || (alto && po.getY(i) > po.getY(m)))) m = i; PTS[k] = m; }
+    PTS.pecho = j.huesos.indexOf('spine03'); return PTS;
+  }
+  /* un vértice del nivel fino en el cuadro f de la tabla (espacio del modelo) */
+  const enCuadro = (v, f) => { const nv = sa.niveles[0], nb = nv.j.huesos.length, M = tablas[0].T, si = nv.geo.attributes.aSkinI, sw = nv.geo.attributes.aSkinW, po = nv.geo.attributes.position, p = [po.getX(v), po.getY(v), po.getZ(v)], q = [0, 0, 0];
+    for (let n = 0; n < 4; n++) { const wk = sw.getComponent(v, n); if (wk <= 0) continue; const b = (f * nb + si.getComponent(v, n)) * 12; for (let r = 0; r < 3; r++) q[r] += wk * (M[b + r * 4] * p[0] + M[b + r * 4 + 1] * p[1] + M[b + r * 4 + 2] * p[2] + M[b + r * 4 + 3]); }
+    return q; };
+  /* OB-P1v10c · PRUEBA (CA12): la zancada de cada ciclo medida en la suela que se pinta (lo que el pie apoyado se va hacia atrás en una vuelta),
+     para compararla con la del horneado (C[k].zancada). Solo se mide: elige sigue con la del horneado */
+  const ZR = {};
+  { const P = pts(), Q = ['talonL', 'puntaL', 'talonR', 'puntaR'];
+    for (const [k, c] of Object.entries(C)) { if (!c.bucle || !(c.zancada > 0.2)) continue;
+      const fr = []; for (let f = 0; f < c.n; f++) fr.push(Q.map(q => enCuadro(P[q], c.ini + f)));
+      /* cada punto de la suela, en los cuadros en que está en el suelo (a < 1,5 cm de lo más bajo que llega): cuánto se va hacia atrás por cuadro */
+      const vs = []; Q.forEach((q, i) => { const y0 = Math.min(...fr.map(e => e[i][1])); for (let f = 1; f < c.n; f++) if (fr[f][i][1] < y0 + 0.015 && fr[f - 1][i][1] < y0 + 0.015) vs.push(fr[f - 1][i][2] - fr[f][i][2]); });
+      vs.sort((a, b) => a - b); const med = vs.length > 6 ? vs[vs.length >> 1] : 0;
+      if (med > 0) ZR[k] = { z: med * (c.n - 1) }; } }
+  /* OB-P1v10c · PRUEBA (CA12): talón y punta de cada pie, cabeza y muñeca derecha EN EL MUNDO como se pintan (la misma mezcla de cuadros que el
+     sombreador: aCuadro y aMez), y el giro del pecho (3×3). null si no se pinta este cuadro. Lo lee test/ob-p1-pies.test.mjs */
+  function cuerpo(h) {
+    const V = vis.get(h.id); if (!V || !V.m16 || !V.cu || V.pintado == null) return null;
+    const P = pts(), nb = sa.niveles[0].j.huesos.length, M = tablas[0].T;
+    const [fa, fb, w, mf, mw] = V.cu, pesos = [[fa, (1 - w) * (1 - mw)], [fb, w * (1 - mw)], [mf, mw]], m = V.m16, o = {};
+    const mundo = (x, y, z) => [m[0] * x + m[4] * y + m[8] * z + m[12], m[1] * x + m[5] * y + m[9] * z + m[13], m[2] * x + m[6] * y + m[10] * z + m[14]];
+    for (const [k, v] of Object.entries(P)) { if (k === 'pecho') continue; const q = [0, 0, 0];
+      for (const [f, pf] of pesos) { if (pf <= 0) continue; const e = enCuadro(v, f); for (let r = 0; r < 3; r++) q[r] += pf * e[r]; }
+      o[k] = mundo(q[0], q[1], q[2]); }
+    const R = new Array(9).fill(0); for (const [f, pf] of pesos) { if (pf <= 0) continue; const b = (f * nb + P.pecho) * 12; for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) R[r * 3 + c] += pf * M[b + r * 4 + c]; }
+    const W = new Array(9).fill(0); for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) for (let k = 0; k < 3; k++) W[r * 3 + c] += m[k * 4 + r] / V.tl * R[k * 3 + c];
+    o.pecho = W; o.k = V.k; o.fam = V.fam; o.t = V.cuT; o.mez = +mw.toFixed(3); return o;
+  }
+  return { pinta, cuerpo, zancadas: () => Object.fromEntries(Object.entries(ZR).map(([k, v]) => [k, [+v.z.toFixed(3), C[k].zancada]])), tira, cabezaEscudo, lanzaDe, vis, ALC, masa: v => { U_MASA.value = v; }, resalta: ponResalta, tiron, tirado: id => TIRADO.get(id) || 0, T, S, clips: C, mallas: () => [...T.a, ...T.b].map(t => t.malla), zancada: C.andarG.zancada };
 }

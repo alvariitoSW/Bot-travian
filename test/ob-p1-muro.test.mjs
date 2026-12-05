@@ -120,5 +120,18 @@ t('9. una batalla entera acaba: el bloque más profundo hace huir al otro en men
   assert.ok(rompe && rompe.bloque === 'b');
 });
 
+t('10. duelo largo: si cae el de Argos de enfrente, el de detrás da el paso al frente y el duelo sigue con él (OB-P1v10c)', () => {
+  let bien = 0; const L = [];
+  for (const sem of [1, 2, 3, 4]) {
+    const C = MURO.contacto / 2, B = crearBatalla({ semilla: sem, bloques: [
+      { id: 'a', bando: 'a', tropa: 'hoplita', frente: 8, filas: 8, x: 0, z: C, yaw: 0 }, { id: 'b', bando: 'b', tropa: 'hoplita', frente: 8, filas: 8, x: 0, z: -C, yaw: Math.PI }], tu: { bloque: 'a', col: 7 } });
+    B.orden('b', { avance: 0 }); corre(B, 1);
+    const yo = B.tu.hombre(), r = B.rivalDe(yo), col = r.bloque.cols[r.col]; B.forzar.mata(r, yo); const sig = col.ids[0];
+    let con = 0; corre(B, 4, () => { const x = B.rivalDe(yo); if (x && x.bloque === r.bloque) con++; });
+    L.push(`${sem}: sigue ${sig.id} (fila ${sig.fila}), ${(con / 120 * 100).toFixed(0)} % del tiempo con rival`); if (sig.fila === 0 && con / 120 > 0.8) bien++;
+  }
+  console.log('   ' + L.join(' · ')); assert.strictEqual(bien, 4, 'en algún duelo nadie ocupa el sitio del caído');
+});
+
 console.log(`\n${n} bien, ${mal} mal`);
 process.exit(mal ? 1 : 0);

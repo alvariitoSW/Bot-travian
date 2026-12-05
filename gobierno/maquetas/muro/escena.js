@@ -121,7 +121,7 @@ const CH = crearChispas(escena);   /* v9: las chispas de bronce de tus paradas *
 let PILOTO = null, B = null, HO = null, PO = null, pausa = false, vista = Q.get('vista') || null, sacude = 0, paron = 0, fin = null, acum = 0;
 /* v10a · lo medible: todo lo que pasa en el duelo queda apuntado en window.__muro (lo lee mide-duelo.mjs y lo mezcla graba-mur.mjs) */
 let reloj = 0, tCuadro = 0, nEv = 0, oculta = false, pintar = true, sinAviso = false, modoCH = 0, parDe = null;
-const REG = { sonidos: [], eventos: [], parones: [], tirones: [], fases: [], chispas: [], cam: { min: 99, n: 0, abierto: 0, visto: 0 } };
+const REG = { relevos: [], sonidos: [], eventos: [], parones: [], tirones: [], fases: [], chispas: [], cam: { min: 99, n: 0, abierto: 0, visto: 0 } };
 window.__muro = Object.assign({ listo: false, errores: [] }, REG);
 const VARIANTES = { hierro: 4, madera: 4, clava: 2, herido: 5, esfuerzo: 3 };
 /* sue: apunta un sonido (para el vídeo) y lo toca de verdad (en la página). rol: 'clang' (la parada), 'sordo' (la herida), 'apoyo' */
@@ -259,6 +259,7 @@ const pan = (x, z) => { const dx = x - camara.position.x, dz = z - camara.positi
 function eventos(L, callado = false) {
   const yo = B.tu.hombre();
   for (const e of L) {
+    if (e.tipo === 'tu') REG.relevos.push({ t: B.t, reloj, antes: e.antes, ahora: e.ahora, porque: e.porque, tCam: null });   /* CA15: el relevo de tu hombre */
     if (e.tipo === 'golpe') {
       const a = B.porId(e.de), b = e.a && B.porId(e.a); if (!a || !b) continue;
       const mx = (a.x + b.x) / 2, mz = (a.z + b.z) / 2, cerca = a === yo || b === yo, pn = pan(mx, mz);
@@ -291,7 +292,7 @@ function eventos(L, callado = false) {
 }
 
 /* ---------- la cámara: el hombro del oficial, o arriba ---------- */
-const camP = new THREE.Vector3(), camM = new THREE.Vector3(); let camLista = false;
+const camP = new THREE.Vector3(), camM = new THREE.Vector3(); let camLista = false; const RELEVO = { id: null, x: 0, z: 0, t0: -9, de: [0, 0], hecho: true }, REL_T = 0.8;
 function apunta(dt) {
   const yo = B.tu.hombre() || B.hombres.find(h => h.bloque.id === 'a' && h.vivo), b = B.bloque('a'), F = [Math.sin(b.yaw), -Math.cos(b.yaw)], R = [Math.cos(b.yaw), Math.sin(b.yaw)];
   let p, m;
@@ -310,7 +311,14 @@ function apunta(dt) {
   if (CAM) { p = new THREE.Vector3(CAM[0], CAM[1], CAM[2]); m = new THREE.Vector3(CAM[3], CAM[4], CAM[5]); }   /* ?cam=x,y,z,mx,my,mz: una cámara fija para mirar de cerca (pruebas) */
   /* v10a · la cámara del hombro SIGUE a tu hombre con un desvío suavizado (si él retrocede herido o empujado, la cámara va con él) y NUNCA entra en su cabeza:
      distancia mínima CAM_MIN a su yelmo (se aparta a un lado y hacia arriba, sin bandazos: es un empuje, no un salto) */
-  const hx = yo.vivo ? yo.x : yo.muerto.x, hz = yo.vivo ? yo.z : yo.muerto.z, k = camLista ? Math.min(1, dt * 5) : 1, rel = vista === 'oficial' || vista == null;
+  let hx = yo.vivo ? yo.x : yo.muerto.x, hz = yo.vivo ? yo.z : yo.muerto.z; const k = camLista ? Math.min(1, dt * 5) : 1, rel = vista === 'oficial' || vista == null;
+  /* OB-P1v10c · CA15 · RELEVO: si tu hombre cae y pasas al siguiente de la fila, la cámara del hombro DESLIZA del sitio del caído al hombro del nuevo
+     en REL_T s (suave al salir y al llegar), sin corte ni negro. El ancla es el sitio del hombre que sigue; al cambiar de hombre, se funde */
+  if (!camLista || !RELEVO.id) { RELEVO.id = yo.id; RELEVO.x = hx; RELEVO.z = hz; RELEVO.t0 = -9; }
+  else if (RELEVO.id !== yo.id) { RELEVO.de = [RELEVO.x, RELEVO.z]; RELEVO.id = yo.id; RELEVO.t0 = reloj; }
+  if (reloj - RELEVO.t0 < REL_T) { const u = suave(0, 1, (reloj - RELEVO.t0) / REL_T); hx = RELEVO.de[0] + (hx - RELEVO.de[0]) * u; hz = RELEVO.de[1] + (hz - RELEVO.de[1]) * u; }
+  else if (RELEVO.t0 > 0 && !RELEVO.hecho) { RELEVO.hecho = true; REG.relevos.length && (REG.relevos[REG.relevos.length - 1].tCam = reloj - RELEVO.t0); }
+  RELEVO.x = hx; RELEVO.z = hz; if (reloj - RELEVO.t0 < REL_T) RELEVO.hecho = false;
   if (rel && !CAM) { p.x -= hx; p.z -= hz; }
   camP.lerp(p, k); camM.lerp(m, k); if (!camLista) { camP.copy(p); camM.copy(m); camLista = true; }
   camara.position.copy(camP); if (rel && !CAM) { camara.position.x += hx; camara.position.z += hz; }
@@ -393,6 +401,7 @@ function avanza(dtR) {
   if (TIRA && HO) { tTira += Q.has('vivo') ? dtR : 0; HO.tira(TIRA, tTira, H); camara.position.set(CAM ? CAM[0] : 3.2, CAM ? CAM[1] : 1.35, CAM ? CAM[2] : 3.3); camara.lookAt(CAM ? CAM[3] : 3.2, CAM ? CAM[4] : 0.95, CAM ? CAM[5] : 0); ajustaBruma(escena, camara); renderer.render(escena, camara); return; }
   if (B && HO) {
     if (!pausa) {
+      if (MUERE_YO != null && B.t >= MUERE_YO) { MUERE_YO = null; window.__muro.matarYo(); }   /* ?muere=N: tu hombre cae al segundo N (vídeo y prueba del relevo) */
       if (PILOTO) PILOTO.paso();   /* v10a: el piloto juega tu hombre (&piloto=1) */
       let esc = 1; if (paron > 0) { paron -= dtR; esc = 0.12; if (parDe) parDe.real += dtR; }   /* parón REAL: lo que dura de verdad la imagen casi parada (cuadros de reloj) */
       acum += dtR * esc; while (acum >= 1 / 30) { acum -= 1 / 30; const e = B.paso(1 / 30); guion(); eventos(e); }
@@ -481,6 +490,14 @@ window.__muro.choques = async (o = {}) => {
 };
 window.__muro.estado = () => ({ t: B.t, vista, pausa, tu: B.tu.hombre() && B.tu.hombre().id, bloques: B.bloques.map(b => ({ id: b.id, moral: +b.moral.toFixed(2), causa: b.causa, roto: b.roto, muertos: b.muertos, terreno: +b.terreno.toFixed(2) })), llamadas: renderer.info.render.calls, triangulos: renderer.info.render.triangles });
 window.__muro.vista = v => ponVista(v);
+let MUERE_YO = Q.has('muere') ? +Q.get('muere') : null;
+/* CA15 · para la prueba y el vídeo del relevo: mata a tu hombre (a manos de su rival) y di quién eres */
+window.__muro.matarYo = () => { const yo = B.tu.hombre(); if (!yo || !yo.vivo) return null; B.forzar.mata(yo, yo.rival || B.rivalDe(yo) || { x: yo.x, z: yo.z - 1, id: '?' }); const n = B.tu.hombre(); return n ? n.id : null; };
+/* CA16 · los caídos: id, bando, la caída que se le pintó (clip), si su cuerpo cae dentro de la imagen y si está en el centro (|x| < 0,5 de la pantalla) */
+window.__muro.caidos = () => { camara.updateMatrixWorld(); const V = new THREE.Vector3(); return B.hombres.filter(h => !h.vivo && h.muerto && !h.fuera).map(h => { const m = h.muerto, ap = m.ap || { x: 0, z: 0 }, x = m.x + ap.x + m.dx * 0.5, z = m.z + ap.z + m.dz * 0.5; V.set(x, H(x, z) + 0.25, z).project(camara); const vis = HO && HO.vis.get(h.id) || {};
+  return { id: h.id, bando: h.bando, clip: vis.k || null, t: +(B.t - m.t).toFixed(2), enPantalla: Math.abs(V.x) < 0.95 && Math.abs(V.y) < 0.95 && V.z < 1, centro: Math.abs(V.x) < 0.5, sx: +V.x.toFixed(2), sy: +V.y.toFixed(2) }; }); };
+window.__muro.yo = () => { const h = B.tu.hombre(); return h ? { id: h.id, fila: h.fila, col: h.col, vivo: h.vivo, x: h.x, z: h.z } : null; };
+window.__muro.camara = () => ({ x: camara.position.x, y: camara.position.y, z: camara.position.z });
 Object.defineProperty(window.__muro, 'HO', { get: () => HO });
 window.__muro.cuadro = dt => { avanza(dt); return B ? B.t : 0; };
 window.__muro.reloj = () => reloj;
