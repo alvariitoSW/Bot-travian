@@ -4,6 +4,12 @@ Arte propio de esta carpeta
 - capa.js: el manto corto (clámide) del hoplita, hecho por código en el proyecto AQVILA (geometría, pesos y color
   calculados al cargar; sin imagen ni modelo de fuera). Se comparte con la misma licencia que el arte de los soldados
   al que va atado (CC BY-SA 3.0), para no mezclar licencias en la misma figura.
+- yelmo.js: el yelmo corintio, hecho por código en el proyecto AQVILA (OB-P1v10d): la malla (cúpula, carrilleras, nasal, nuca
+  acampanada y cimera de crin), los ojos y la raja recortados en el sombreador y el bronce con sus golpes se calculan al cargar, medidos
+  sobre la cabeza del propio soldado; sin imagen ni modelo de fuera. Se comparte con la misma licencia que el arte de los soldados al que va
+  atado (CC BY-SA 3.0), como capa.js. Fuente: yelmos corintios de Olimpia (s. VI–V a.C.); Snodgrass, Early Greek Armour and Weapons (1964).
+- manos.js: el agarre de los dedos y el antebrazo metido en la abrazadera del aspis son cuentas sobre la malla y los movimientos que ya hay;
+  no añaden arte.
 - polvo.js: las bocanadas de polvo (un degradado dibujado por código), arte propio, misma licencia.
 - Las posturas de brazos (soldados.js) son cuentas sobre los movimientos que ya hay; no añaden arte.
 

@@ -6,13 +6,14 @@
    · NIVEL POR DISTANCIA: los más cercanos a la cámara, el soldado fino ('' = 74 huesos, ~14 000 triángulos); luego '_lejos', '_muylejos', '_fondo'.
    · PIES ATADOS A LA ZANCADA: la fase de andar, empujar y huir avanza lo que anda el hombre (zancada medida al hornear), no el reloj.
    · SIN SALTOS: al cambiar de movimiento, el de antes SIGUE andando mientras se funde con el nuevo (tres filas de huesos: aCuadro + aMez).
-   · CADA HOMBRE, EL SUYO: otra toma, otro ritmo y otro punto del ciclo; la cabeza mira a los lados por su cuenta (aGesto); talla y giro propios.
+   · CADA HOMBRE, EL SUYO: otra toma, otro ritmo y otro punto del ciclo; la cabeza mira a los lados por su cuenta (aGesto; desde v10d, aMez.zw); talla y giro propios.
    Arte: cuerpo de MakeHuman (CC0), equipo hecho por código; movimientos de CMU (libres). Licencias en assets/soldados/LICENSE.txt. */
 import { THREE } from '../../../js/gfx/models.js';
 import { cargarSoldado, tropa, PUEBLOS, gama } from '../../../js/gfx/soldado.js';
 import { DUELO } from '../../../js/batalla/duelo.js';
 import { crearCapa } from './capa.js';
-import { agarres, cierraMalla, adelantaLanza } from './manos.js';
+import { agarres, cierraMalla, adelantaLanza, brazoEnAspis } from './manos.js';
+import { hazYelmo, puntosCabeza, viejos, crearYelmos } from './yelmo.js';
 
 const ss = t => { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t); };
 const SOLD = new URL('../../../assets/soldados/', import.meta.url).href;
@@ -100,10 +101,10 @@ function hazTabla(nv, MOV, huesos36, AG) {
    · seis de cada diez llevan yelmo CORINTIO: la cara se pinta de bronce menos los ojos y la raja de la boca (Heródoto 4.180; los vasos);
    · los demás, cara abierta con la SOMBRA del casco sobre la frente y los ojos, y barba casi todos;
    · la piel es mate (sin brillo de plástico) y va de trigueña a muy morena. vCara = sitio del punto en la cabeza en reposo (m) y su peso. */
-const CARA_CAB = 'varying vec4 vCara; varying vec4 vRep; varying float vFila; uniform float uMasa; float obPiel = 0.0; float obBronce = 0.0; float obVol = 1.0; float obSk = 0.0;\n';
+const CARA_CAB = 'varying vec4 vCara; varying vec4 vRep; varying float vFila; varying float vYelmo; uniform float uMasa; float obPiel = 0.0; float obBronce = 0.0; float obVol = 1.0; float obSk = 0.0;\n';
 const CARA = `{ vec4 mk2 = uHayMasc > 0.5 ? texture2D(uMasc, vMapUv) : vec4(0.0); float piel2 = mk2.g * (1.0 - smoothstep(0.2, 0.6, mk2.r)) * (1.0 - smoothstep(0.2, 0.6, mk2.b)); obPiel = piel2;
     float enCara = smoothstep(0.5, 0.9, vCara.w) * smoothstep(0.035, 0.06, vCara.z) * step(vCara.y, 0.135), ax = abs(vCara.x);
-    float corintio = step(fract(vVar.w * 5.3 + vVar.y * 3.1), 0.8);
+    float corintio = step(fract(vVar.w * 5.3 + vVar.y * 3.1), 0.8) * (1.0 - vYelmo);   /* v10d: quien lleva el corintio de verdad (yelmo.js) ya no lleva la cara pintada */
     float ojo = (1.0 - smoothstep(0.011, 0.017, abs(vCara.y - 0.086))) * smoothstep(0.006, 0.012, ax) * (1.0 - smoothstep(0.046, 0.054, ax));
     float raja = (1.0 - smoothstep(0.010, 0.015, ax)) * (1.0 - smoothstep(0.040, 0.050, vCara.y));
     float bronce = enCara * corintio * piel2 * (1.0 - max(ojo, raja)); obBronce = bronce;
@@ -112,6 +113,8 @@ const CARA = `{ vec4 mk2 = uHayMasc > 0.5 ? texture2D(uMasc, vMapUv) : vec4(0.0)
     /* lo que asoma por los huecos del corintio, en sombra; la cara abierta, con la sombra del casco de la frente a la nariz */
     float sombra = enCara * piel2 * mix(0.25 + 0.55 * smoothstep(0.02, 0.10, vCara.y), 0.72, corintio * max(ojo, raja));
     diffuseColor.rgb *= 1.0 - sombra * (1.0 - bronce);
+    /* v10d · CA13: bajo el corintio de verdad, lo que asoma por los ojos y la raja (cara, ojos, barba) va en sombra honda */
+    diffuseColor.rgb *= 1.0 - 0.86 * vYelmo * smoothstep(0.5, 0.9, vCara.w) * smoothstep(0.02, 0.05, vCara.z) * step(vCara.y, 0.15);
     /* vuelta 6 · MÁS BRONCE Y HOMBRES DISTINTOS (sin arte de fuera; panoplias mezcladas: Snodgrass 1967, cap. 3; Jarva, Archaiologia on Archaic Greek Body Armour, 1995):
        · cuatro de cada diez llevan CORAZA DE BRONCE (de campana) en vez de lino: el torso se pinta de metal, con el reborde de la cintura y la raya del pecho;
        · la cimera cambia: uno de cada cuatro no lleva, y las hay blancas y negras además de las del color del bando */
@@ -144,14 +147,16 @@ const U_MASA = { value: 1 };   /* cuánta sombra llevan las filas de detrás (1 
 function conHuesos(mat, tex, nivel = 0) {
   const m = mat.clone(), ob = mat.onBeforeCompile;
   m.onBeforeCompile = (sh, r) => { ob(sh, r); sh.uniforms.uHuesos = { value: tex }; sh.uniforms.uMasa = U_MASA;
-    sh.vertexShader = 'attribute vec2 aMez; attribute vec2 aGesto; attribute float aFila; varying vec4 vCara; varying vec4 vRep; varying float vFila;\n' + sh.vertexShader
+    sh.vertexShader = 'attribute vec4 aMez; attribute float aFila; attribute float aViejo; varying vec4 vCara; varying vec4 vRep; varying float vFila; varying float vYelmo;\n' + sh.vertexShader
+      /* v10d · CA13: a quien lleva el corintio nuevo (aFila ≥ 100) se le pliega el yelmo viejo del modelo (aViejo) dentro de la cabeza: no hay dos yelmos */
+      .replace('vVar = aVar; vObj = transformed;', 'vYelmo = step(50.0, aFila); if (vYelmo > 0.5 && aViejo > 0.5) transformed = (sk * vec4(uCab.xyz, 1.0)).xyz; vVar = aVar; vObj = transformed;')
       .replace('sk = sk * (1.0 - aCuadro.z) + s2 * aCuadro.z; }', 'sk = sk * (1.0 - aCuadro.z) + s2 * aCuadro.z; }\n  if (aMez.y > 0.001) sk = sk * (1.0 - aMez.y) + piel(int(aMez.x + 0.5)) * aMez.y;')
-      .replace('float gira = ', '{ float gy = aGesto.x * wc, gx = aGesto.y * wc, cy = cos(gy), sy = sin(gy), cx = cos(gx), sx = sin(gx); vec3 q = pcab - uCab.xyz; q = vec3(q.x, q.y * cx - q.z * sx, q.y * sx + q.z * cx); q = vec3(q.x * cy + q.z * sy, q.y, q.z * cy - q.x * sy); pcab = uCab.xyz + q; }\n  vCara = vec4(position - uCab.xyz, wc); vRep = vec4(position, aSet); vFila = aFila;\n  float gira = ');
+      .replace('float gira = ', '{ float gy = aMez.z * wc, gx = aMez.w * wc, cy = cos(gy), sy = sin(gy), cx = cos(gx), sx = sin(gx); vec3 q = pcab - uCab.xyz; q = vec3(q.x, q.y * cx - q.z * sx, q.y * sx + q.z * cx); q = vec3(q.x * cy + q.z * sy, q.y, q.z * cy - q.x * sy); pcab = uCab.xyz + q; }\n  vCara = vec4(position - uCab.xyz, wc); vRep = vec4(position, aSet); vFila = aFila - 100.0 * step(50.0, aFila);\n  float gira = ');
     sh.fragmentShader = 'const float obNiv = ' + (nivel | 0) + '.0;\n' + CARA_CAB + sh.fragmentShader.replace('{ float alto = vObj.y;', CARA + '\n  { float alto = vObj.y;').replace('smoothstep(0.25, 0.95, h2) * 0.75', 'smoothstep(0.02, 0.45, h2) * 0.95')
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n  roughnessFactor = mix(mix(roughnessFactor, 0.94, obPiel), 0.46, obBronce);').replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\n  metalnessFactor = mix(mix(metalnessFactor, 0.0, obPiel), 0.92, obBronce);');
     /* luz de borde (el sol bajo de la tarde recorta a cada hombre): un filo cálido donde la figura se vuelve canto */
     sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', '{ float ed = pow(1.0 - saturate(abs(dot(normal, normalize(vViewPosition)))), 1.5); outgoingLight *= mix(1.0, obVol * (1.0 - 0.40 * ed), obSk); }\n{ float fb = pow(1.0 - saturate(dot(normal, normalize(vViewPosition))), 3.0); outgoingLight += vec3(1.0, 0.80, 0.56) * fb * 0.30 * (1.0 - 0.5 * obSk) * (0.35 + 0.65 * saturate(normal.y * 0.5 + 0.6)); }\n' + RIM_SOL + '#include <opaque_fragment>'); };
-  const k0 = mat.customProgramCacheKey; m.customProgramCacheKey = () => k0() + '-ob-captura10b-' + (nivel | 0); m.userData.huesos = tex.image.data; return m;
+  const k0 = mat.customProgramCacheKey; m.customProgramCacheKey = () => k0() + '-ob-captura10d-' + (nivel | 0); m.userData.huesos = tex.image.data; return m;
 }
 
 export const COLORES = { a: '#2f5fb0', b: '#a8392a' };
@@ -183,6 +188,13 @@ const OFS = false;   /* v10c: arranque de los que empujan por su sitio en la fil
 const FUNDE = { caer: 0.12, lanzada: 0.14, encaja: 0.1, abierto: 0.12, cubre: 0.16, huir: 0.3, empuje: 0.35, andar: 0.28, quieto: 0.38 };
 const azar = (s, k) => { const v = Math.sin(s * 127.1 + k * 311.7) * 43758.5453; return v - Math.floor(v); };
 
+/* v10d · CA13: lo que el yelmo necesita de cada nivel: sus piezas (vértices), qué vértices son del yelmo viejo y el pivote de la cabeza (como js/gfx/soldado.js) */
+const YELMO_N = 40;
+function piezasDe(nv) { const idx = nv.idx0 || nv.geo.index.array, o = {}; let t = 0; for (const [nom, k] of Object.entries(nv.j.piezas || {})) { const s = new Set(); for (let q = t * 3; q < (t + k) * 3; q++) s.add(idx[q]); o[nom] = [...s]; t += k; } return o; }
+function viejoDe(nv) { return nv.geo.userData.viejo || (nv.geo.userData.viejo = viejos(nv.geo.attributes.position.count, piezasDe(nv))); }
+function cabezaDe(nv) { const ic = nv.j.huesos.indexOf('head'), g = nv.geo.attributes, si = g.aSkinI, sw = g.aSkinW, po = g.position; let y0 = 9, z0 = 9, z1 = -9;
+  for (let i = 0; i < po.count; i++) if (si.getX(i) === ic && sw.getX(i) > 0.9) { y0 = Math.min(y0, po.getY(i)); z0 = Math.min(z0, po.getZ(i)); z1 = Math.max(z1, po.getZ(i)); }
+  return new THREE.Vector4(0, y0 + 0.03, (z0 + z1) / 2 - 0.02, ic); }
 /* carga los dos bandos. → { pinta(hombres, camara, ahora, op), resalta, mallas, clips } */
 export async function crearHoplitas({ escena, cap = 96 }) {
   const [sa, sb, MOV] = await Promise.all([cargarSoldado('hoplita', gama(COLORES.a, GRIEGO)), cargarSoldado('hoplita', gama(COLORES.b, GRIEGO)), cargarMovimientos()]);
@@ -201,15 +213,26 @@ export async function crearHoplitas({ escena, cap = 96 }) {
     let a0 = 1e9, a1 = -1e9; for (const v of vs) { const a = (po.getX(v) - c[0]) * u[0] + (po.getY(v) - c[1]) * u[1] + (po.getZ(v) - c[2]) * u[2]; a0 = Math.min(a0, a); a1 = Math.max(a1, a); }
     return { punta: c.map((x, k) => x + u[k] * a1), regaton: c.map((x, k) => x + u[k] * a0), iw: huesos36.indexOf('wrist.R') }; })();
   sintetiza(MOV, asta, huesos36);   /* v8: posturas nuevas del choque (lanza a la estocada, lanza inclinada, cuerpo agachado tras el escudo) */
+  /* v10d · CA24 · EL ASPIS EN EL ANTEBRAZO, A PRUEBA (solo con &aspis=1): el modelo lleva el aspis cogido por un asa CENTRAL con la mano (como un
+     escudo de mano), no por la abrazadera del antebrazo y la antilabé del borde. Para meter el antebrazo en la abrazadera hay que girar y correr
+     cada escudo (hasta 44 cm en el canto, en todas las posturas): cambia el muro entero y sube un cruce en la huida. Lo decide el director
+     (Animación / Arte de soldados); por defecto, apagado. Ver manos.js brazoEnAspis */
+  const ASPIS = /[?&]aspis=1/.test(location.search) ? brazoEnAspis(MOV.T, 36, huesos36, sa.niveles[0], C) : null;
   const tablas = sa.niveles.map((nv, i) => hazTabla(nv, MOV, huesos36, i === 0 ? AG : null));
   const S = { a: sa, b: sb }, T = { a: [], b: [] };
-  const masAtributos = (t, n) => { const g = t.malla.geometry, mz = new THREE.InstancedBufferAttribute(new Float32Array(n * 2), 2), ge = new THREE.InstancedBufferAttribute(new Float32Array(n * 2), 2); mz.setUsage(THREE.DynamicDrawUsage); ge.setUsage(THREE.DynamicDrawUsage); g.setAttribute('aMez', mz); g.setAttribute('aGesto', ge); const fi = new THREE.InstancedBufferAttribute(new Float32Array(n), 1); fi.setUsage(THREE.DynamicDrawUsage); g.setAttribute('aFila', fi); };
+  const masAtributos = (t, n) => { const g = t.malla.geometry; g.setAttribute('aViejo', new THREE.BufferAttribute(viejoDe(t.s), 1));
+    /* v10d: el sombreador del soldado ya iba en 16 atributos (el tope de WebGL): la mezcla (xy) y el gesto de la cabeza (zw) van juntos en aMez; quién lleva el corintio, en aFila (+100) */
+    const mz = new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4); mz.setUsage(THREE.DynamicDrawUsage); g.setAttribute('aMez', mz); const fi = new THREE.InstancedBufferAttribute(new Float32Array(n), 1); fi.setUsage(THREE.DynamicDrawUsage); g.setAttribute('aFila', fi); };
   for (const b of ['a', 'b']) S[b].niveles.forEach((nv, i) => {
     const n = i === 0 ? CERCA.n + 4 : cap, t = tropa(nv, n); masAtributos(t, n); t.malla.material = conHuesos(nv.mat, tablas[i].tex, i); tine(t.malla.material, b === 'a' ? '#3a6cc8' : '#7c2417', b === 'a' ? 'azul' : 'rojo'); t.tabla = tablas[i]; t.nivel = i; escena.add(t.malla); T[b].push(t);
   });
   /* el manto (clámide), en los dos niveles cercanos */
   const CAPAS = { a: [], b: [] }, COL_CAPA = { a: '#2c4470', b: '#74332a' };
   for (const b of ['a', 'b']) for (let i = 0; i < 2; i++) { const c = crearCapa(S[b].niveles[i], tablas[i].tex, COL_CAPA[b], i === 0 ? CERCA.n + 4 : cap); escena.add(c.malla); CAPAS[b].push(c); }
+  /* v10d · CA13 · EL YELMO CORINTIO (yelmo.js), medido sobre la cabeza del soldado fino; en los dos niveles cercanos de cada bando */
+  const YG = (() => { const nv = sa.niveles[0], po = nv.geo.attributes.position, si = nv.geo.attributes.aSkinI; return hazYelmo(puntosCabeza(v => [po.getX(v), po.getY(v), po.getZ(v)], piezasDe(nv), v => si.getX(v), nv.j.huesos)); })();
+  const YELMOS = { a: [], b: [] }, COL_CIM = { a: '#2a4a8a', b: '#8a2418' };
+  for (const b of ['a', 'b']) for (let i = 0; i < 2; i++) { const y = crearYelmos(THREE, { tex: tablas[i].tex, uCab: cabezaDe(S[b].niveles[i]), cap: i === 0 ? CERCA.n + 4 : cap, color: COL_CIM[b], geo: YG, rim: RIM_SOL }); escena.add(y.malla); YELMOS[b].push(y); }
   /* la silueta: una tropa más del nivel fino de cada bando, con un solo hombre */
   const uSil = { value: new THREE.Color('#ff4a2e') }, SIL = {};
   for (const b of ['a', 'b']) { const nv = S[b].niveles[0], t = tropa(nv, 2); masAtributos(t, 2); t.malla.material = silueta(conHuesos(nv.mat, tablas[0].tex), uSil); t.malla.userData.nivel = null; t.malla.renderOrder = 4; escena.add(t.malla); SIL[b] = t; }
@@ -273,13 +296,13 @@ export async function crearHoplitas({ escena, cap = 96 }) {
     if (traba && h.fila < 4) { const r = quieto('empujeQ' + tE, 1); r.fam = 'empuje'; return r; }
     const r = quieto(tipo === 'G' ? (sem < 0.5 ? 'guardia1' : 'guardia2') : tipo === 'S' ? 'segunda' : (azar(sem, 7) < 0.5 ? 'alta1' : 'alta2')); r.fam = 'quieto'; return r;
   }
-  let tAnt = null; const porId = new Map(), ALC = {};
+  let tAnt = null, NCUADRO = 0; const porId = new Map(), ALC = {};
   /* adel: segundos que el dibujo va por delante del último paso de las reglas (para que nadie ande a saltos de 1/30 s) */
   /* v9 · el tirón: cuando tu golpe entra, el herido se va hacia atrás un palmo y vuelve (0,42 s). Solo dónde se pinta; el motor no cambia */
   const PASOATRAS = new Map(), TIRON = new Map(), TIRADO = new Map(), tiron = (h, dx, dz, t) => { const l = Math.hypot(dx, dz) || 1; TIRON.set(h.id, { dx: dx / l, dz: dz / l, t }); };
   function pinta(hombres, camara, ahora, { oculta = null, lejosCam = 0.8, ver = () => true, H = null, adel = 0 } = {}) {
-    const t = ahora + adel, dt = tAnt == null ? 0 : Math.min(0.1, Math.max(0, t - tAnt)); tAnt = t;
-    for (const b of ['a', 'b']) { for (const tr of T[b]) tr.limpiar(); SIL[b].limpiar(); for (const c of CAPAS[b]) c.limpiar(t); }
+    const t = ahora + adel, dt = tAnt == null ? 0 : Math.min(0.1, Math.max(0, t - tAnt)); tAnt = t; NCUADRO++;
+    for (const b of ['a', 'b']) { for (const tr of T[b]) tr.limpiar(); SIL[b].limpiar(); for (const c of CAPAS[b]) c.limpiar(t); for (const y of YELMOS[b]) y.limpiar(); }
     if (porId.size !== hombres.length) { porId.clear(); for (const h of hombres) porId.set(h.id, h); }
     const cx = camara.position.x, cz = camara.position.z, lista = [];
     /* v8: lo que separa cada bloque del enemigo más cercano (de primera fila a primera fila): a ~6 m se bajan las lanzas */
@@ -385,8 +408,9 @@ export async function crearHoplitas({ escena, cap = 96 }) {
         const libre = (sx, sz) => otros.every(([x, z, r]) => Math.hypot(x - x0 - sx, z - z0 - sz) >= Math.min(r, Math.hypot(x - x0, z - z0))) && ten.every(c => aC(c, x0 + sx, z0 + sz) >= Math.min(0.78, aC(c, x0, z0)));
         let mejor = [d0, 0]; for (const p of [0.05, -0.05, 0.1, -0.1, 0.15, -0.15, 0.2, -0.2, 0.25, -0.25, 0.3, -0.3, 0.35, -0.35, 0.4, -0.4]) { const sx = Lx * p, sz = Lz * p; if (!libre(sx, sz)) continue; const d = def(sx, sz); if (d < mejor[0] - 1e-3) mejor = [d, p]; if (d <= 0) break; }
         if (mejor[1]) { const sx = Lx * mejor[1], sz = Lz * mejor[1]; V.m16[12] += sx; V.m16[14] += sz; V.sx += sx; V.sz += sz; } } }
+    let rk = -1;
     for (const [d2, h, x0, z0, V] of lista) {
-      const d = Math.sqrt(d2), n = usados[h.bando][0] < CERCA.n && d < CERCA.d[0] ? 0 : d < CERCA.d[1] ? 1 : d < CERCA.d[2] ? 2 : 3;
+      rk++; const d = Math.sqrt(d2), n = usados[h.bando][0] < CERCA.n && d < CERCA.d[0] ? 0 : d < CERCA.d[1] ? 1 : d < CERCA.d[2] ? 2 : 3;
       const tr = T[h.bando][n], i = tr.sig(); if (i < 0) { V.pintado = null; continue; } usados[h.bando][n]++;
       let x = x0 + V.sx, z = z0 + V.sz;
       const ti = TIRON.get(h.id); if (ti) { const u = (ahora - ti.t) / 0.42; if (u < 0 || u >= 1 || !h.vivo) { TIRON.delete(h.id); TIRADO.set(h.id, 0); } else { const k = 0.3 * (u < 0.12 ? ss(u / 0.12) : 1 - ss((u - 0.12) / 0.88)); x += ti.dx * k; z += ti.dz * k; TIRADO.set(h.id, k); } }   /* v10a: tirón de 0,30 m que llega a su punto en 0,05 s (antes 0,26 m en 0,076 s); TIRADO lo lee la medida */
@@ -398,22 +422,26 @@ export async function crearHoplitas({ escena, cap = 96 }) {
       const mu = !h.vivo && c.suelta != null && t - h.muerto.t > c.suelta ? 4 : 5;   /* el caído suelta la lanza al llegar al suelo (no cruza a otros caídos) */
       g.aCuadro.setXYZ(i, c.ini + a, c.ini + b, w); g.aCuadro.needsUpdate = true; g.aMuestra.setX(i, mu); g.aMuestra.needsUpdate = true;
       let mf = 0, mw = 0; if (V.pk) { mf = C[V.pk].ini + Math.round(V.pf); mw = 1 - ss((t - V.desde) / V.dur); }
-      V.cu = [c.ini + a, c.ini + b, w, mf, mw]; V.cuT = ahora; g.aMez.setXY(i, mf, mw); g.aMez.needsUpdate = true; g.aGesto.setXY(i, V.gy, V.gx); g.aGesto.needsUpdate = true; g.aFila.setX(i, h.vivo && !h.huye ? h.fila : 0); g.aFila.needsUpdate = true;
+      V.cu = [c.ini + a, c.ini + b, w, mf, mw]; V.cuT = ahora; V.cuN = NCUADRO; g.aMez.setXYZW(i, mf, mw, V.gy, V.gx); g.aMez.needsUpdate = true; g.aFila.setX(i, h.vivo && !h.huye ? h.fila : 0); g.aFila.needsUpdate = true;
+      /* v10d · CA13: el corintio nuevo lo llevan toda la 1.ª fila de Argos y los 40 más cercanos a la cámara (de los dos bandos), en los niveles 0 y 1 */
+      const lleva = n < 2 && (rk < YELMO_N || (h.bando === 'b' && h.fila === 0)); V.niv = n; V.yelmo = lleva; V.rk = rk;
+      g.aFila.setX(i, (h.vivo && !h.huye ? h.fila : 0) + (lleva ? 100 : 0)); g.aFila.needsUpdate = true; if (lleva) YELMOS[h.bando][n].pon(M4.elements, c.ini + a, c.ini + b, w, mf, mw, V.gy, V.gx, var4);
       if (n < 2 && azar(h.semilla, 13) > 0.3) { const vF = h.vivo ? h.vx * Math.sin(h.yaw) - h.vz * Math.cos(h.yaw) : 0, vL = h.vivo ? h.vx * Math.cos(h.yaw) + h.vz * Math.sin(h.yaw) : 0; CAPAS[h.bando][n].pon(M4.elements, c.ini + a, c.ini + b, w, mf, mw, vL, vF, h.semilla); }
-      if (resalta && resalta.h === h) { const ts = SIL[h.bando], k = ts.sig(), gs = ts.malla.geometry.attributes; ts.matriz(k, M4.elements); ts.vars(k, var4); gs.aCuadro.setXYZ(k, c.ini + a, c.ini + b, w); gs.aCuadro.needsUpdate = true; gs.aMuestra.setX(k, mu); gs.aMuestra.needsUpdate = true; gs.aMez.setXY(k, mf, mw); gs.aMez.needsUpdate = true; gs.aGesto.setXY(k, V.gy, V.gx); gs.aGesto.needsUpdate = true; }
+      if (resalta && resalta.h === h) { const ts = SIL[h.bando], k = ts.sig(), gs = ts.malla.geometry.attributes; ts.matriz(k, M4.elements); ts.vars(k, var4); gs.aCuadro.setXYZ(k, c.ini + a, c.ini + b, w); gs.aCuadro.needsUpdate = true; gs.aMuestra.setX(k, mu); gs.aMuestra.needsUpdate = true; gs.aMez.setXYZW(k, mf, mw, V.gy, V.gx); gs.aMez.needsUpdate = true; }
     }
     for (const b of ['a', 'b']) SIL[b].malla.visible = SIL[b].malla.count > 0;
     for (const b of ['a', 'b']) for (const tr of T[b]) tr.malla.visible = tr.malla.count > 0;
   }
   /* hoja de contactos: ocho hombres con el clip k en ocho instantes seguidos (t = reloj, para verlo andar). Los clips separados por comas, uno por bando */
   function tira(ks, t, H, n = 8) {
-    for (const b of ['a', 'b']) { for (const tr of T[b]) tr.limpiar(); SIL[b].limpiar(); for (const c of CAPAS[b]) c.limpiar(t); }
+    for (const b of ['a', 'b']) { for (const tr of T[b]) tr.limpiar(); SIL[b].limpiar(); for (const c of CAPAS[b]) c.limpiar(t); for (const y of YELMOS[b]) y.limpiar(); }
     ks.split(',').slice(0, 2).forEach((k, q) => { const c = C[k]; if (!c) return; const b = q ? 'b' : 'a', tr = T[b][0], dur = (c.n - 1) / c.fps;
       for (let i = 0; i < n; i++) {
         const x = i * 0.92, z = q ? -2.2 : 0, j = tr.sig(), sem = 0.11 + 0.1 * i; let tc = dur * i / (c.bucle ? n : n - 1) + t; tc = c.bucle ? tc % dur : Math.min(tc % (dur + 1.2), dur);
         P.set(x, H ? H(x, z) : 0, z); Q.setFromAxisAngle(Y, Math.PI / 2 * 0.72); E.set(1, 1, 1); M4.compose(P, Q, E); tr.matriz(j, M4.elements); tr.vars(j, [azar(sem, 1), azar(sem, 2), azar(sem, 3), azar(sem, 4)]);
         const f = tc * c.fps, a = Math.floor(f), g = tr.malla.geometry.attributes; g.aCuadro.setXYZ(j, c.ini + a, c.ini + Math.min(a + 1, c.n - 1), f - a); g.aCuadro.needsUpdate = true; g.aMuestra.setX(j, c.suelta != null && tc > c.suelta ? 4 : 5); g.aMuestra.needsUpdate = true;
-        g.aMez.setXY(j, 0, 0); g.aMez.needsUpdate = true; g.aGesto.setXY(j, 0, 0); g.aGesto.needsUpdate = true; CAPAS[b][0].pon(M4.elements, c.ini + a, c.ini + Math.min(a + 1, c.n - 1), f - a, 0, 0, 0, c.zancada && c.bucle ? c.zancada / dur : 0, sem);
+        g.aMez.setXYZW(j, 0, 0, 0, 0); g.aMez.needsUpdate = true; CAPAS[b][0].pon(M4.elements, c.ini + a, c.ini + Math.min(a + 1, c.n - 1), f - a, 0, 0, 0, c.zancada && c.bucle ? c.zancada / dur : 0, sem);
+        g.aFila.setX(j, 100); g.aFila.needsUpdate = true; YELMOS[b][0].pon(M4.elements, c.ini + a, c.ini + Math.min(a + 1, c.n - 1), f - a, 0, 0, 0, 0, [azar(sem, 1), azar(sem, 2), azar(sem, 3), azar(sem, 4)]);
       } });
     for (const b of ['a', 'b']) { SIL[b].malla.visible = false; for (const tr of T[b]) tr.malla.visible = tr.malla.count > 0; }
   }
@@ -550,5 +578,77 @@ export async function crearHoplitas({ escena, cap = 96 }) {
     const vari = g => new Set(H.filter(e => e.grupo === g).map(e => e.k)).size;
     return { hombres: H, pares, estocadas: vari('estocada'), empujes: vari('empuje'), maxQuieto: Math.max(0, ...H.map(e => e.quieto)) };
   }
-  return { pinta, fila, cuerpo, zancadas: () => Object.fromEntries(Object.entries(ZR).map(([k, v]) => [k, [+v.z.toFixed(3), C[k].zancada]])), tira, cabezaEscudo, lanzaDe, vis, ALC, masa: v => { U_MASA.value = v; }, resalta: ponResalta, tiron, tirado: id => TIRADO.get(id) || 0, T, S, clips: C, mallas: () => [...T.a, ...T.b].map(t => t.malla), zancada: C.andarG.zancada };
+  /* OB-P1v10d · PRUEBA (CA24): LAS MANOS, MEDIDAS con las matrices que se pintan (la tabla de huesos de su nivel y la misma mezcla de cuadros que
+     el sombreador: aCuadro y aMez). Por hombre (los n más cercanos a la cámara que se pintan este cuadro):
+     · palma–asta: lo que separa del eje del asta la palma derecha (media de sus 6 puntos más cercanos al eje), en cm; asta con mano = ≤ 2 cm;
+     · dedos: cuánto se cierran índice, corazón y anular respecto a la mano abierta del modelo (grados, media), en cada mano. En los niveles sin
+       dedos se mide sobre la malla cerrada por cierraMalla (manos.js): el vértice que hace de punta de cada dedo;
+     · aspis: lo que separa la abrazadera (porpax, «escudo_asa») del eje del antebrazo izquierdo (cm), y la palma izquierda de la antilabé (cm) */
+  const MANO = [];
+  function manoDe(i) {
+    if (MANO[i]) return MANO[i];
+    const nv = sa.niveles[i], j = nv.j, g = nv.geo.attributes, po = g.position, si = g.aSkinI, sw = g.aSkinW, pz = piezasDe(nv), fino = sa.niveles[0], pzf = piezasDe(fino), gf = fino.geo.attributes;
+    const P = v => [po.getX(v), po.getY(v), po.getZ(v)], Pf = v => [gf.position.getX(v), gf.position.getY(v), gf.position.getZ(v)], ih = n => j.huesos.indexOf(n);
+    const med = vs => { const c = [0, 0, 0]; for (const p of vs) for (let k = 0; k < 3; k++) c[k] += p[k] / vs.length; return c; };
+    const pesos = v => { const o = []; for (let k = 0; k < 4; k++) { const w = sw.getComponent(v, k); if (w > 0) o.push([si.getComponent(v, k), w]); } return o; };
+    const dom = v => { let m = -1, h = -1; for (const [b, w] of pesos(v)) if (w > m) { m = w; h = b; } return h; };
+    /* el asta en reposo (después de adelantar la lanza): su eje y su radio */
+    const ast = (() => { const a = med(pzf.lanza_regaton.map(Pf)), b = med(pzf.lanza_punta.map(Pf)), u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], l = Math.hypot(...u); return { a, u: u.map(x => x / l) }; })();
+    const aEje = (p, a, u) => { const q = [p[0] - a[0], p[1] - a[1], p[2] - a[2]], t = q[0] * u[0] + q[1] * u[1] + q[2] * u[2]; return Math.hypot(q[0] - u[0] * t, q[1] - u[1] * t, q[2] - u[2] * t); };
+    let rs = 0; for (const v of pzf.lanza_asta) rs = Math.max(rs, aEje(Pf(v), ast.a, ast.u));
+    const o = { i, nb: j.huesos.length, wR: ih('wrist.R'), wL: ih('wrist.L'), codoL: ih('lowerarm01.L'), ast, rs, dedos: {} };
+    /* la palma de cada mano: piel cuyo hueso es la muñeca o un metacarpo de ese lado, cerca del cilindro que agarra (en reposo) */
+    for (const L of ['R', 'L']) {
+      const hs = new Set(j.huesos.map((n, k) => (n === 'wrist.' + L || n.startsWith('metacarpal') && n.endsWith('.' + L)) ? k : -1).filter(k => k >= 0));
+      const cil = L === 'R' ? { a: ast.a, u: ast.u } : AG && { a: AG.cil.L.c0, u: AG.cil.L.u };
+      if (!cil) continue;
+      const cand = pz.piel.filter(v => hs.has(dom(v))).map(v => [v, aEje(P(v), cil.a, cil.u)]);
+      cand.sort((x, y) => x[1] - y[1]); o['palma' + L] = cand.slice(0, 6).map(x => x[0]); o['cil' + L] = cil;
+      /* los dedos índice, corazón y anular: nudillo y punta abiertos (fino, en reposo); la punta que se mide: el hueso de la última falange
+         (fino) o el vértice de la malla cerrada más cercano a donde la deja el agarre (sin dedos) */
+      if (AG && AG.dedos[L]) o.dedos[L] = [1, 2, 3].map(n => { const f = AG.dedos[L][n], j1 = f.pts[0], tip = f.pts[3];
+        if (i === 0) return { j1, tip, b: f.b[2] };
+        const K = AG.K.get(f.b[2]), ce = [K[0] * tip[0] + K[1] * tip[1] + K[2] * tip[2] + K[3], K[4] * tip[0] + K[5] * tip[1] + K[6] * tip[2] + K[7], K[8] * tip[0] + K[9] * tip[1] + K[10] * tip[2] + K[11]];
+        let m = 1e9, vm = -1; for (let v = 0; v < po.count; v++) { const hv = dom(v); if (hv !== ih('wrist.' + L)) continue; const d = (po.getX(v) - ce[0]) ** 2 + (po.getY(v) - ce[1]) ** 2 + (po.getZ(v) - ce[2]) ** 2; if (d < m) { m = d; vm = v; } }
+        return { j1, tip, v: vm, err: Math.sqrt(m) }; });
+    }
+    /* la abrazadera (porpax) y el antebrazo izquierdo: del codo a la muñeca (las juntas, donde la piel se reparte entre los dos huesos) */
+    const junta = (a, b) => { const vs = pz.piel.filter(v => { let wa = 0, wb = 0; for (const [h, w] of pesos(v)) { if (h === a) wa += w; if (h === b) wb += w; } return wa > 0.15 && wb > 0.15; }); return vs.length >= 3 ? med(vs.map(P)) : null; };
+    o.porpax = pz.escudo_asa ? med(pz.escudo_asa.map(P)) : (pzf.escudo_asa ? med(pzf.escudo_asa.map(Pf)) : null);
+    o.codo = junta(ih('upperarm02.L'), ih('lowerarm01.L')) || junta(ih('upperarm01.L'), ih('lowerarm01.L')); o.muneca = junta(ih('lowerarm02.L'), ih('wrist.L')) || junta(ih('lowerarm01.L'), ih('wrist.L'));
+    o.antilabeEscudo = AG ? Math.min(...pzf.escudo_dorso.map(v => Math.hypot(...Pf(v).map((x, k) => x - AG.cil.L.c0[k])))) : null;
+    o.pesos = pesos; o.P = P;
+    return MANO[i] = o;
+  }
+  const inv3 = A => { const [a, b, c, d, e, f, g, h, i] = [A[0], A[1], A[2], A[4], A[5], A[6], A[8], A[9], A[10]], k = 1 / (a * (e * i - f * h) - b * (d * i - f * g) + c * (d * h - e * g));
+    const o = [(e * i - f * h) * k, (c * h - b * i) * k, (b * f - c * e) * k, 0, (f * g - d * i) * k, (a * i - c * g) * k, (c * d - a * f) * k, 0, (d * h - e * g) * k, (b * g - a * h) * k, (a * e - b * d) * k, 0];
+    for (let r = 0; r < 3; r++) o[r * 4 + 3] = -(o[r * 4] * A[3] + o[r * 4 + 1] * A[7] + o[r * 4 + 2] * A[11]); return o; };
+  function manos(hombres, camara, n = 40) {
+    /* los que se pintaron en el último cuadro, por su distancia a la cámara (el mismo orden con que pinta reparte niveles y yelmos) */
+    const sel = hombres.filter(h => !h.fuera && vis.get(h.id) && vis.get(h.id).cuN === NCUADRO && vis.get(h.id).niv != null).sort((p, q) => vis.get(p.id).rk - vis.get(q.id).rk).slice(0, n);
+    return sel.map(mideMano);
+  }
+  function mideMano(h) {
+    { const V = vis.get(h.id); if (!V || V.pintado == null || !V.cu || V.niv == null) return null; }
+    {
+      const V = vis.get(h.id), M0 = manoDe(V.niv), T = tablas[V.niv].T, nb = M0.nb, [fa, fb, w, mf, mw] = V.cu, pf = [[fa, (1 - w) * (1 - mw)], [fb, w * (1 - mw)], [mf, mw]].filter(x => x[1] > 0), m = V.m16;
+      const hueso = b => { const R = new Array(12).fill(0); for (const [f, k] of pf) { const o = (f * nb + b) * 12; for (let q = 0; q < 12; q++) R[q] += k * T[o + q]; } return R; };
+      const ap = (A, p) => [A[0] * p[0] + A[1] * p[1] + A[2] * p[2] + A[3], A[4] * p[0] + A[5] * p[1] + A[6] * p[2] + A[7], A[8] * p[0] + A[9] * p[1] + A[10] * p[2] + A[11]];
+      const mundo = p => [m[0] * p[0] + m[4] * p[1] + m[8] * p[2] + m[12], m[1] * p[0] + m[5] * p[1] + m[9] * p[2] + m[13], m[2] * p[0] + m[6] * p[1] + m[10] * p[2] + m[14]];
+      const piel = v => { const p = M0.P(v), q = [0, 0, 0]; for (const [b, wk] of M0.pesos(v)) { const r = ap(hueso(b), p); for (let k = 0; k < 3; k++) q[k] += wk * r[k]; } return q; };
+      const eje = (p, a, b) => { const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], l = Math.hypot(...u), q = [p[0] - a[0], p[1] - a[1], p[2] - a[2]], t = (q[0] * u[0] + q[1] * u[1] + q[2] * u[2]) / (l * l); return { d: Math.hypot(q[0] - u[0] * t, q[1] - u[1] * t, q[2] - u[2] * t), t }; };
+      const WR = hueso(M0.wR), WL = hueso(M0.wL), A0 = mundo(ap(WR, M0.ast.a)), A1 = mundo(ap(WR, M0.ast.a.map((x, k) => x + M0.ast.u[k])));
+      const pRw = (M0.palmaR || []).map(v => mundo(piel(v))), pR = pRw.map(p => eje(p, A0, A1).d), palma = pRw.length ? [0, 1, 2].map(k => pRw.reduce((a, p) => a + p[k], 0) / pRw.length) : null, palmaAsta = pR.length ? pR.reduce((a, b) => a + b, 0) / pR.length : null;
+      /* el cierre: la punta del dedo vista desde la muñeca (deshecho el giro de la muñeca) contra la misma punta con la mano abierta */
+      const cierre = L => { const D = M0.dedos[L]; if (!D) return null; const W = L === 'R' ? WR : WL, iW = inv3(W);   /* la inversa de verdad: mezclada, la matriz ya no es un giro puro */
+        const ang = D.map(d => { const t = d.b != null ? ap(hueso(d.b), d.tip) : piel(d.v), tr = ap(iW, t), a = [d.tip[0] - d.j1[0], d.tip[1] - d.j1[1], d.tip[2] - d.j1[2]], b = [tr[0] - d.j1[0], tr[1] - d.j1[1], tr[2] - d.j1[2]];
+          return Math.acos(Math.max(-1, Math.min(1, (a[0] * b[0] + a[1] * b[1] + a[2] * b[2]) / (Math.hypot(...a) * Math.hypot(...b))))) * 180 / Math.PI; });
+        return ang.reduce((a, b) => a + b, 0) / ang.length; };
+      let aspis = null; if (M0.porpax && M0.codo && M0.muneca) { const pp = mundo(ap(WL, M0.porpax)), e0 = mundo(ap(hueso(M0.codoL), M0.codo)), e1 = mundo(ap(WL, M0.muneca)), r = eje(pp, e0, e1); aspis = { cm: +(r.d * 100).toFixed(1), aLo: +r.t.toFixed(2) }; }
+      let antilabe = null; if (M0.cilL && M0.palmaL) { const c0 = mundo(ap(WL, M0.cilL.a)), c1 = mundo(ap(WL, M0.cilL.a.map((x, k) => x + M0.cilL.u[k]))), d = M0.palmaL.map(v => eje(mundo(piel(v)), c0, c1).d); antilabe = +(d.reduce((a, b) => a + b, 0) / d.length * 100).toFixed(1); }
+      return ({ id: h.id, palma, bando: h.bando, fila: h.fila, vivo: h.vivo, nivel: V.niv, k: V.k, palmaAsta: palmaAsta == null ? null : +(palmaAsta * 100).toFixed(2), conMano: palmaAsta != null && palmaAsta <= 0.02, radioAsta: +(M0.rs * 100).toFixed(2),
+        dedosR: +(cierre('R') ?? NaN).toFixed(1), dedosL: +(cierre('L') ?? NaN).toFixed(1), aspis, antilabe, antilabeEscudo: M0.antilabeEscudo == null ? null : +(M0.antilabeEscudo * 100).toFixed(1), yelmo: !!V.yelmo });
+    }
+  }
+  return { pinta, fila, cuerpo, manos, mideMano, manoDe, aspis: ASPIS, zancadas: () => Object.fromEntries(Object.entries(ZR).map(([k, v]) => [k, [+v.z.toFixed(3), C[k].zancada]])), tira, cabezaEscudo, lanzaDe, vis, ALC, masa: v => { U_MASA.value = v; }, resalta: ponResalta, tiron, tirado: id => TIRADO.get(id) || 0, T, S, clips: C, mallas: () => [...T.a, ...T.b].map(t => t.malla), zancada: C.andarG.zancada };
 }

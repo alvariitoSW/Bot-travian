@@ -456,6 +456,7 @@ si el examen calibrado no llega a 9 o si su nota sube < 0,5.
 | OB-P1v10a (05/12) | 6,07 (tope 6) | +6: CA1, CA2, CA3, CA4, CA5, CA25 | examen corto 7,5 antes del arreglo de cámara | B, C, D, página v9, examen calibrado |
 | OB-P1v10b (05/12) | 4,06 (tope 6) | +5: CA6, CA7, CA8, CA9, CA10 · CA11 ✘ (2/3 tiras; freno 2, pregunta P3) | examen corto: «Como su imagen» 7,5, «Mando y pantalla limpia» 8 | CA11 (P3), C, D, página v9, examen calibrado |
 | OB-P1v10c (05/12) | ≈ 5,0 (tope 6) | +3: CA14, CA15, CA23 · CA12 ✘ (freno, P4) · CA16 ✘ en vertical | examen corto: «Se mueve como un hombre» 6, «Nada atraviesa» 7,5, «Guion» 6,5 | CA12 (P4), CA16 v, salto de tu hombre, D, página v9, examen calibrado |
+| OB-P1v10d (05/12, relevo por gasto) | ≈ 5,9 (tope 6) | +1: CA13 · CA24 ◐ (manos ✔, aspis en el antebrazo ✘, 1 intento) · CA17, CA18 sin empezar | sin examen corto (gasto) | CA24 aspis (P5), CA17, CA18, MUR-14-manos otra toma, D, página v9, examen calibrado |
 
 ## Lista del vigía antes de abrir una sesión
 - [ ] `node gobierno/analizar.mjs --spec gobierno/specs/MURO.md --estricto`: 0 CRÍTICO y 0 ALTO.

@@ -19,6 +19,7 @@ import * as Son from '../a-pie/sonido.js';
 
 const $ = id => document.getElementById(id), Q = new URLSearchParams(location.search);
 const TIRA = Q.get('tira');   /* ?tira=clip: ocho hombres con el mismo movimiento en ocho instantes seguidos (hoja de contactos; &vivo=1 lo anima) */
+const PLANO = Q.get('plano') || '', PLANO_D = (Q.get('pd') || '0.75,0.45,0.05,-0.25,0.5,-0.05').split(',').map(Number);   /* v10d: &plano=manos|yelmo; &pd= ajusta el plano de las manos (lado, delante, alto; y adónde mira) */
 const CAM = Q.get('cam') ? Q.get('cam').split(',').map(Number) : null, MOMENTO = Q.get('momento') || '', SEMILLA = +(Q.get('semilla') || 7);
 const suave = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 /* el suelo: llano donde se lucha (los hombres pisan y = H), la loma detrás de Argos y ondas suaves lejos */
@@ -308,10 +309,17 @@ function apunta(dt) {
     const r = yo.vivo && (yo.rival || B.rivalDe(yo)), rx = r ? r.x : x + F[0] * 1.6, rz = r ? r.z : z + F[1] * 1.6;
     const iz = vertical ? 1.0 : 1.9; m = new THREE.Vector3(rx * 0.6 + (x + F[0] * 5 - R[0] * iz) * 0.4, yy + (vertical ? 0.95 : 1.2), rz * 0.6 + (z + F[1] * 5 - R[1] * iz) * 0.4);
   }
-  if (CAM) { p = new THREE.Vector3(CAM[0], CAM[1], CAM[2]); m = new THREE.Vector3(CAM[3], CAM[4], CAM[5]); }   /* ?cam=x,y,z,mx,my,mz: una cámara fija para mirar de cerca (pruebas) */
+  if (CAM) { p = new THREE.Vector3(CAM[0], CAM[1], CAM[2]); m = new THREE.Vector3(CAM[3], CAM[4], CAM[5]); }
+  /* OB-P1v10d · E14 · PLANOS CORTOS (&plano=manos | yelmo): la cámara pegada a lo que se mide, con los puntos del cuerpo como se pintan (soldados.js cuerpo).
+     manos: de lado y algo por delante de tu hombre, a la altura de su mano derecha en el asta, con su aspis y el rival detrás; yelmo: el rival de cerca, de tres cuartos */
+  let plano = false;
+  if (PLANO && yo.vivo && HO) { const r = yo.rival || B.rivalDe(yo), cy = HO.cuerpo(yo), cr = r && HO.cuerpo(r);
+    if (PLANO === 'yelmo' && cr) { const c = cr.cabeza; p = new THREE.Vector3(c[0] - F[0] * 0.95 + R[0] * 0.45, c[1] - 0.16, c[2] - F[1] * 0.95 + R[1] * 0.45); m = new THREE.Vector3(c[0], c[1] - 0.26, c[2]); plano = true; }   /* a más de 0,85 m: más cerca no se pinta (nadie se ve desde dentro de otro) */
+    else if ((PLANO === 'manos' || PLANO === 'escudo') && cy) { const mm = HO.mideMano(yo), c = PLANO === 'escudo' ? cy.cadera : mm && mm.palma ? mm.palma : cy.mano, d = PLANO_D;   /* escudo: lo mismo, desde la cadera de tu hombre */ p = new THREE.Vector3(c[0] + R[0] * d[0] + F[0] * d[1], c[1] + d[2], c[2] + R[1] * d[0] + F[1] * d[1]); m = new THREE.Vector3(c[0] + R[0] * d[3] + F[0] * d[4], c[1] + d[5], c[2] + R[1] * d[3] + F[1] * d[4]); plano = true; }
+    if (plano) { const fv = +(Q.get('fov') || (PLANO === 'yelmo' ? 26 : 34)); if (camara.fov !== fv) { camara.fov = fv; camara.updateProjectionMatrix(); } } }   /* ?cam=x,y,z,mx,my,mz: una cámara fija para mirar de cerca (pruebas) */
   /* v10a · la cámara del hombro SIGUE a tu hombre con un desvío suavizado (si él retrocede herido o empujado, la cámara va con él) y NUNCA entra en su cabeza:
      distancia mínima CAM_MIN a su yelmo (se aparta a un lado y hacia arriba, sin bandazos: es un empuje, no un salto) */
-  let hx = yo.vivo ? yo.x : yo.muerto.x, hz = yo.vivo ? yo.z : yo.muerto.z; const k = camLista ? Math.min(1, dt * 5) : 1, rel = vista === 'oficial' || vista == null;
+  let hx = yo.vivo ? yo.x : yo.muerto.x, hz = yo.vivo ? yo.z : yo.muerto.z; const k = camLista && !plano ? Math.min(1, dt * 5) : 1, rel = !plano && (vista === 'oficial' || vista == null);
   /* OB-P1v10c · CA15 · RELEVO: si tu hombre cae y pasas al siguiente de la fila, la cámara del hombro DESLIZA del sitio del caído al hombro del nuevo
      en REL_T s (suave al salir y al llegar), sin corte ni negro. El ancla es el sitio del hombre que sigue; al cambiar de hombre, se funde */
   if (!camLista || !RELEVO.id) { RELEVO.id = yo.id; RELEVO.x = hx; RELEVO.z = hz; RELEVO.t0 = -9; }
@@ -340,7 +348,8 @@ const QD = new THREE.Quaternion(), PD = new THREE.Vector3(), ED = new THREE.Vect
 const M4 = new THREE.Matrix4(), V3 = new THREE.Vector3(), frustum = new THREE.Frustum(), PM = new THREE.Matrix4();
 function pinta() {
   PM.multiplyMatrices(camara.projectionMatrix, camara.matrixWorldInverse); frustum.setFromProjectionMatrix(PM);
-  const ver = (x, z) => frustum.containsPoint(V3.set(x, H(x, z) + 0.9, z)) || frustum.containsPoint(V3.set(x, H(x, z) + 2.2, z)) || frustum.containsPoint(V3.set(x, H(x, z), z));
+  const ESF = new THREE.Sphere(new THREE.Vector3(), 1.25);
+  const ver = (x, z) => (PLANO && frustum.intersectsSphere(ESF.set(V3.set(x, H(x, z) + 1.1, z), 1.25))) || frustum.containsPoint(V3.set(x, H(x, z) + 0.9, z)) || frustum.containsPoint(V3.set(x, H(x, z) + 2.2, z)) || frustum.containsPoint(V3.set(x, H(x, z), z));
   const yo = B.tu.hombre();
   const r0 = yo && yo.vivo && !LEJOS() ? (yo.rival || B.rivalDe(yo)) : null, f0 = r0 && r0.d.fase;
   HO.resalta(!sinAviso && r0 && (f0 === 'arma' || f0 === 'golpe') ? r0 : null, '#ff4a2e');   /* v9: solo su lanza avisa, y solo mientras arma; abierto se lee por su postura */
@@ -491,7 +500,8 @@ window.__muro.choques = async (o = {}) => {
   R.cuenta = {}; for (const c of R.choques) R.cuenta[c.tipo] = (R.cuenta[c.tipo] || 0) + 1; R.total = R.choques.length; return R;
 };
 window.__muro.estado = () => ({ t: B.t, vista, pausa, tu: B.tu.hombre() && B.tu.hombre().id, bloques: B.bloques.map(b => ({ id: b.id, moral: +b.moral.toFixed(2), causa: b.causa, roto: b.roto, muertos: b.muertos, terreno: +b.terreno.toFixed(2) })), llamadas: renderer.info.render.calls, triangulos: renderer.info.render.triangles });
-window.__muro.fila = (n = 6) => HO.fila(B.hombres, camara, B.t, n);   /* OB-P1v10c · CA23: la fila viva (fase y variante por hombre; soldados.js) */
+window.__muro.fila = (n = 6) => HO.fila(B.hombres, camara, B.t, n);
+window.__muro.manos = (n = 40) => HO.manos(B.hombres, camara, n);   /* OB-P1v10d · CA24: las manos medidas (palma–asta, dedos, aspis; soldados.js) */   /* OB-P1v10c · CA23: la fila viva (fase y variante por hombre; soldados.js) */
 window.__muro.vista = v => ponVista(v);
 let MUERE_YO = Q.has('muere') ? +Q.get('muere') : null;
 /* CA15 · para la prueba y el vídeo del relevo: mata a tu hombre (a manos de su rival) y di quién eres */
