@@ -22,7 +22,8 @@ button:focus-visible{outline:2px solid var(--oro);outline-offset:2px}
 body.tira .banda,body.tira #of,body.tira #ordenes{display:none}
 body.arriba .banda{background:linear-gradient(rgba(18,14,10,.55),rgba(18,14,10,0))}
 .obj{font:700 12.5px/1.2 Cinzel,Georgia,serif;color:var(--oro);white-space:nowrap;overflow:clip;text-overflow:ellipsis;min-width:0}
-.est{font:600 11.5px/1.25 system-ui,sans-serif;white-space:nowrap;overflow:clip;text-overflow:ellipsis;min-width:0;color:#e8dcc0}
+.rot{font:600 12px/1.25 system-ui,sans-serif;white-space:nowrap;overflow:clip;text-overflow:ellipsis;min-width:0;color:#f3e6c8}
+#rot{display:none}body.guion #rot{display:block}body.guion .marc{display:none}
 .marc{display:flex;gap:5px;align-items:center;font:600 10.5px system-ui;grid-column:1;min-width:0}.marc i{flex:0 0 72px}
 .marc i{display:block;height:5px;background:rgba(60,48,36,.9);position:relative;overflow:clip}.marc i u{position:absolute;top:0;bottom:0}
 #mTu u{right:0;background:var(--azul)}#mSu u{left:0;background:var(--rojoB)}
@@ -57,7 +58,7 @@ body.arriba .banda{background:linear-gradient(rgba(18,14,10,.55),rgba(18,14,10,0
 <canvas id="lienzo" aria-label="Muro de hoplitas"></canvas>
 <header class="banda">
   <div class="obj" id="obj">Haz huir a los hoplitas de Argos</div>
-  <div class="est" id="est">Tu muro: firme · Argos: firme</div>
+  <div class="rot" id="rot"></div>
   <div class="marc" aria-label="Moral de los dos muros"><span>Tú</span><i id="mTu"><u style="width:100%"></u></i><i id="mSu"><u style="width:100%"></u></i><span>Argos</span></div>
   <div class="ctl"><button type="button" id="bRepite" hidden>Otra vez</button><button type="button" id="bVista">Arriba</button></div>
 </header>

@@ -137,6 +137,9 @@ const CARA = `{ vec4 mk2 = uHayMasc > 0.5 ? texture2D(uMasc, vMapUv) : vec4(0.0)
     diffuseColor.rgb *= mix(1.0, mix(1.0 - 0.5 * min(vFila, 2.0) * 0.5, 1.0, smoothstep(1.05, 1.6, vObj.y)), step(0.5, vFila) * uMasa); }`;
 /* el material del nivel: lee la tabla de captura, funde una tercera fila (el movimiento de antes) y gira la cabeza de cada hombre.
    userData.huesos lo lee la medida de choques (bloque/fisica.js) */
+/* v10b · CONTRALUZ: con el sol detrás del hombre (frente a la cámara), su canto se enciende con la luz del sol: filo de oro en cascos (más en
+   el bronce), hombros y bordes de escudo. directionalLights[0] es el sol de la escena (la primera luz direccional que se añade) */
+const RIM_SOL = '#if NUM_DIR_LIGHTS > 0\n{ vec3 vv = normalize(vViewPosition), Ls = directionalLights[0].direction; float tr = pow(saturate(dot(-vv, Ls)), 1.3), fr = pow(1.0 - saturate(dot(normal, vv)), 2.2);\n  outgoingLight += directionalLights[0].color * fr * tr * smoothstep(-0.45, 0.25, dot(normal, Ls)) * (0.9 + 1.6 * obBronce); }\n#endif\n';
 const U_MASA = { value: 1 };   /* cuánta sombra llevan las filas de detrás (1 a pie; 0 desde arriba, donde manda el color de cada bando) */
 function conHuesos(mat, tex, nivel = 0) {
   const m = mat.clone(), ob = mat.onBeforeCompile;
@@ -147,8 +150,8 @@ function conHuesos(mat, tex, nivel = 0) {
     sh.fragmentShader = 'const float obNiv = ' + (nivel | 0) + '.0;\n' + CARA_CAB + sh.fragmentShader.replace('{ float alto = vObj.y;', CARA + '\n  { float alto = vObj.y;').replace('smoothstep(0.25, 0.95, h2) * 0.75', 'smoothstep(0.02, 0.45, h2) * 0.95')
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n  roughnessFactor = mix(mix(roughnessFactor, 0.94, obPiel), 0.46, obBronce);').replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\n  metalnessFactor = mix(mix(metalnessFactor, 0.0, obPiel), 0.92, obBronce);');
     /* luz de borde (el sol bajo de la tarde recorta a cada hombre): un filo cálido donde la figura se vuelve canto */
-    sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', '{ float ed = pow(1.0 - saturate(abs(dot(normal, normalize(vViewPosition)))), 1.5); outgoingLight *= mix(1.0, obVol * (1.0 - 0.40 * ed), obSk); }\n{ float fb = pow(1.0 - saturate(dot(normal, normalize(vViewPosition))), 3.0); outgoingLight += vec3(1.0, 0.80, 0.56) * fb * 0.30 * (1.0 - 0.5 * obSk) * (0.35 + 0.65 * saturate(normal.y * 0.5 + 0.6)); }\n#include <opaque_fragment>'); };
-  const k0 = mat.customProgramCacheKey; m.customProgramCacheKey = () => k0() + '-ob-captura9c-' + (nivel | 0); m.userData.huesos = tex.image.data; return m;
+    sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', '{ float ed = pow(1.0 - saturate(abs(dot(normal, normalize(vViewPosition)))), 1.5); outgoingLight *= mix(1.0, obVol * (1.0 - 0.40 * ed), obSk); }\n{ float fb = pow(1.0 - saturate(dot(normal, normalize(vViewPosition))), 3.0); outgoingLight += vec3(1.0, 0.80, 0.56) * fb * 0.30 * (1.0 - 0.5 * obSk) * (0.35 + 0.65 * saturate(normal.y * 0.5 + 0.6)); }\n' + RIM_SOL + '#include <opaque_fragment>'); };
+  const k0 = mat.customProgramCacheKey; m.customProgramCacheKey = () => k0() + '-ob-captura10b-' + (nivel | 0); m.userData.huesos = tex.image.data; return m;
 }
 
 export const COLORES = { a: '#2f5fb0', b: '#a8392a' };

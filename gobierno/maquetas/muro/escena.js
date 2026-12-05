@@ -42,7 +42,9 @@ const escena = new THREE.Scene(); escena.background = new THREE.Color(MUNDO.hori
 const camara = new THREE.PerspectiveCamera(60, 1, 0.08, 12000);
 /* OB-P1 v6 · LA TARDE BAJA (imágenes 1 y 2 del usuario): el sol a unos 11 grados, delante y a la derecha; cielo de oro junto al horizonte y azul hondo
    arriba; sombras largas. Se hace AQUÍ, en la escena de la maqueta: js/gfx/campo-mando.js no se toca (pase a Gráficos en el parte) */
-const SOL = new THREE.Vector3(0.60, 0.195, -0.78).normalize();
+/* OB-P1v10b · CONTRALUZ (imagen 1 del usuario): el sol bajo, a ~9 grados, DETRÁS de Argos y a la izquierda de su muro (hacia −x, −z): la cámara de
+   cine lo mira de frente, Argos queda a contraluz con un filo de luz en cascos y escudos, y las sombras largas vienen hacia ti */
+const SOL = new THREE.Vector3(-0.70, 0.16, -0.70).normalize();
 function cieloTarde(tCielo) {
   return new THREE.Mesh(new THREE.SphereGeometry(9000, 40, 20), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false,
     uniforms: { uCielo: { value: tCielo }, uSol: { value: SOL }, uH: { value: new THREE.Color('#e9b06c') } },
@@ -51,14 +53,15 @@ function cieloTarde(tCielo) {
     void main(){ vec3 d = normalize(vD); float e = asin(clamp(d.y, -1.0, 1.0)), s = max(dot(d, uSol), 0.0), az = max(dot(normalize(d.xz + 1e-5), normalize(uSol.xz)), 0.0);
       vec3 c = texture2D(uCielo, vec2(fract((atan(d.z, d.x) - atan(uSol.z, uSol.x)) / 6.2831853 + 0.1), clamp((e + 0.0733) / 1.6441, 0.002, 0.998))).rgb; c = pow(c, vec3(1.3));
       float lum = dot(c, vec3(0.3, 0.59, 0.11)), nube = smoothstep(0.50, 0.85, lum);
-      /* el azul se hace hondo y algo violeta arriba; junto al horizonte, oro; hacia el sol, naranja */
-      vec3 alto = vec3(0.13, 0.22, 0.46), medio = vec3(0.40, 0.52, 0.72), bajo = mix(vec3(0.93, 0.66, 0.40), vec3(1.0, 0.60, 0.26), az * az);
-      vec3 fondo = mix(bajo, mix(medio, alto, smoothstep(0.25, 0.9, e)), smoothstep(0.02, 0.13 + 0.10 * az * az, e));
-      /* las nubes, encendidas por debajo: rosa y oro del lado del sol, gris malva del otro */
-      vec3 nub = mix(vec3(0.56, 0.47, 0.50), vec3(1.0, 0.74, 0.50), 0.35 + 0.65 * az) * (0.55 + 0.75 * lum);
-      c = mix(fondo, nub, nube * 0.9);
-      c = mix(uH * mix(0.9, 1.12, az), c, smoothstep(-0.01, 0.07, e));
-      c += vec3(1.0, 0.62, 0.30) * (pow(s, 6.0) * 0.55 + pow(s, 60.0) * 1.0) + vec3(1.0, 0.93, 0.80) * smoothstep(0.9992, 0.9997, s) * 6.0;
+      /* v10b: azul hondo y limpio lejos del sol (arriba y a la espalda); junto al horizonte, oro solo hacia el sol; del otro lado, gris azulado */
+      vec3 alto = vec3(0.03, 0.09, 0.30), medio = vec3(0.09, 0.20, 0.48), bajo = mix(vec3(0.20, 0.28, 0.44), mix(vec3(0.98, 0.74, 0.46), vec3(1.0, 0.66, 0.30), az), az * az);
+      vec3 fondo = mix(bajo, mix(medio, alto, smoothstep(0.04, 0.42, e)), smoothstep(0.01, 0.09 + 0.16 * az * az, e));
+      /* las nubes: blancas con sombra azulada lejos del sol; doradas y encendidas cerca de él */
+      vec3 nub = mix(vec3(0.42, 0.46, 0.56), vec3(1.0, 0.80, 0.55), az * az) * (0.55 + 0.6 * lum);
+      c = mix(fondo, nub, nube * 0.85);
+      c = mix(mix(vec3(0.30, 0.34, 0.42), uH, az * az) * mix(0.9, 1.15, az), c, smoothstep(-0.01, 0.06, e));
+      /* el halo: un brillo ancho que dora medio cielo, otro medio y el núcleo blanco */
+      c += vec3(1.0, 0.62, 0.28) * (pow(s, 5.0) * 0.20 + pow(s, 14.0) * 0.60 + pow(s, 90.0) * 0.75 + pow(s, 900.0) * 2.0) + vec3(1.0, 0.95, 0.84) * smoothstep(0.9990, 0.9996, s) * 8.0;
       gl_FragColor = vec4(c, 1.0);
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
@@ -68,7 +71,17 @@ const hemi = new THREE.HemisphereLight(0x9fb0d8, 0x6a4c2e, MUNDO.cielo[2] * 0.56
 const luz = new THREE.DirectionalLight(MUNDO.colSol, MUNDO.fuerzaSol * 1.22); luz.color.lerp(new THREE.Color('#ff8a3a'), 0.55); luz.intensity *= 1.12; escena.background.set('#e9b06c'); escena.fog.color.set('#cf9e6a'); luz.position.copy(SOL).multiplyScalar(40); escena.add(luz);
 const relleno = new THREE.DirectionalLight(MUNDO.relleno[0], MUNDO.relleno[1]); relleno.position.set(MUNDO.relleno[2], MUNDO.relleno[3], MUNDO.relleno[4]); escena.add(relleno);
 const texCielo = new THREE.TextureLoader().load('gobierno/maquetas/testudo-luz-campo/arte/cielo.jpg'); texCielo.colorSpace = THREE.SRGBColorSpace; texCielo.wrapS = THREE.RepeatWrapping; texCielo.generateMipmaps = false; texCielo.minFilter = THREE.LinearFilter;
-escena.add(cieloTarde(texCielo));
+const cielo = cieloTarde(texCielo); escena.add(cielo);
+/* v10b · el resplandor del sol: un brillo aditivo grande a ~95 m hacia el sol. Lo tapan los hombres y el suelo cercano (prueba de hondura):
+   dora el aire y la loma lejana, sin velo sobre nadie */
+const halo = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), r = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+  r.addColorStop(0, 'rgba(255,226,170,1)'); r.addColorStop(0.08, 'rgba(255,196,120,.8)'); r.addColorStop(0.3, 'rgba(255,150,70,.32)'); r.addColorStop(0.6, 'rgba(230,120,50,.1)'); r.addColorStop(1, 'rgba(240,130,60,0)'); g.fillStyle = r; g.fillRect(0, 0, 128, 128);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, depthTest: true, fog: false, opacity: 0.6, toneMapped: false }));
+  s.scale.setScalar(110); s.renderOrder = 6; s.frustumCulled = false; escena.add(s); return s; })();
+const BRUMA_SOL = new THREE.Color('#ecb878'), BRUMA_ESP = new THREE.Color('#a9a69c'), V_ADEL = new THREE.Vector3();
+/* cada cuadro: el halo sigue a la cámara y la bruma se dora cuando miras hacia el sol (dispersión hacia delante) */
+function luzDelSol() { halo.position.copy(camara.position).addScaledVector(SOL, 95); camara.getWorldDirection(V_ADEL); const f = Math.max(0, V_ADEL.x * SOL.x + V_ADEL.z * SOL.z) / Math.hypot(SOL.x, SOL.z); escena.fog.color.copy(BRUMA_ESP).lerp(BRUMA_SOL, 0.35 + 0.65 * f * f); }
 let vertical = false;
 function medir() { const w = innerWidth, h = innerHeight; vertical = h > w; renderer.setSize(w, h, false); camara.aspect = w / h; camara.fov = vertical ? 74 : 58; camara.updateProjectionMatrix(); }
 addEventListener('resize', medir); medir();
@@ -83,12 +96,21 @@ const sombras = (() => {
 })();
 /* la raya del primer choque: tierra pisada y oscura donde se encontraron los dos muros. No es un rótulo: es el suelo. Quien la deja atrás, gana;
    quien se queda detrás de ella, cede; y la comba se lee contra ella */
-const raya = (() => { const c = document.createElement('canvas'); c.width = 256; c.height = 32; const g = c.getContext('2d'), gr = g.createLinearGradient(0, 0, 0, 32);
-  gr.addColorStop(0, 'rgba(40,26,14,0)'); gr.addColorStop(0.5, 'rgba(34,22,12,.95)'); gr.addColorStop(1, 'rgba(40,26,14,0)'); g.fillStyle = gr; g.fillRect(0, 0, 256, 32);
-  for (let i = 0; i < 240; i++) { g.fillStyle = 'rgba(' + (60 + Math.random() * 60 | 0) + ',' + (40 + Math.random() * 40 | 0) + ',20,' + (0.25 * Math.random()) + ')'; g.fillRect(Math.random() * 256, 6 + Math.random() * 20, 2 + Math.random() * 5, 1 + Math.random() * 2); }
-  const lado = g.createLinearGradient(0, 0, 256, 0); lado.addColorStop(0, 'rgba(0,0,0,1)'); lado.addColorStop(0.08, 'rgba(0,0,0,0)'); lado.addColorStop(0.92, 'rgba(0,0,0,0)'); lado.addColorStop(1, 'rgba(0,0,0,1)'); g.globalCompositeOperation = 'destination-out'; g.fillStyle = lado; g.fillRect(0, 0, 256, 32);
-  const m = new THREE.Mesh(new THREE.PlaneGeometry(12, 2.4).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3 }));
-  m.renderOrder = 0; m.visible = false; escena.add(m); return m; })();
+/* v10b: la raya ya no es tierra oscura: es la LUZ del contacto. Polvo dorado a contraluz a ras de suelo entre los dos muros (aditivo, bajo,
+   fino): marca dónde acaba uno y empieza el otro sin mover a nadie */
+const raya = (() => { const c = document.createElement('canvas'); c.width = 256; c.height = 64; const g = c.getContext('2d'), gr = g.createLinearGradient(0, 0, 0, 64);
+  gr.addColorStop(0, 'rgba(255,190,110,0)'); gr.addColorStop(0.5, 'rgba(255,214,150,1)'); gr.addColorStop(1, 'rgba(255,190,110,0)'); g.fillStyle = gr; g.fillRect(0, 0, 256, 64);
+  const lado = g.createLinearGradient(0, 0, 256, 0); lado.addColorStop(0, 'rgba(0,0,0,1)'); lado.addColorStop(0.1, 'rgba(0,0,0,0)'); lado.addColorStop(0.9, 'rgba(0,0,0,0)'); lado.addColorStop(1, 'rgba(0,0,0,1)'); g.globalCompositeOperation = 'destination-out'; g.fillStyle = lado; g.fillRect(0, 0, 256, 64);
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(13, 1.6).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.45, fog: false, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -3 }));
+  /* el velo de polvo que sube del contacto, de pie: bajo (1,3 m), tenue, y lo tapan los de delante */
+  const c2 = document.createElement('canvas'); c2.width = 256; c2.height = 64; const g2 = c2.getContext('2d'), v = g2.createLinearGradient(0, 64, 0, 0);
+  v.addColorStop(0, 'rgba(255,200,120,1)'); v.addColorStop(0.35, 'rgba(255,190,110,.45)'); v.addColorStop(1, 'rgba(255,180,100,0)'); g2.fillStyle = v; g2.fillRect(0, 0, 256, 64);
+  g2.globalCompositeOperation = 'destination-out'; g2.fillStyle = lado; g2.fillRect(0, 0, 256, 64);
+  const t2 = new THREE.CanvasTexture(c2); t2.colorSpace = THREE.SRGBColorSpace;
+  const velo = new THREE.Mesh(new THREE.PlaneGeometry(13, 1.3).translate(0, 0.65, 0), new THREE.MeshBasicMaterial({ map: t2, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.10, fog: false, toneMapped: false, side: THREE.DoubleSide }));
+  m.add(velo); m.userData.velo = velo;
+  m.renderOrder = 4; m.visible = false; escena.add(m); return m; })();
 /* el aro del rival que tienes delante: rojo mientras arma el golpe, verde apagado mientras está abierto. En el suelo, fino y discreto, no encima de nadie */
 const aro = new THREE.Mesh(new THREE.RingGeometry(0.54, 0.6, 40).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xe0533c, transparent: true, opacity: 0.5, depthWrite: false, fog: false }));
 aro.renderOrder = 3; aro.visible = false; escena.add(aro);
@@ -154,7 +176,7 @@ function momento(m) {
    Las reglas son las del motor; el guion solo da las órdenes y empuja la moral en su segundo, y lleva la cámara de cine. */
 const LEJOS = () => vista === 'arriba' || vista === 'cine';   /* sin tu hombre oculto ni aro: las vistas de fuera */
 const GUION = Q.has('choque30'), T_GUION = Q.has('t') ? +Q.get('t') : null;
-const FASES = [[0, 'Se acercan al paso'], [6, 'Bajan las lanzas'], [8, 'Escudo contra escudo'], [10, 'Empujan y golpean'], [17, 'Caen los primeros'], [21, 'Argos cede por su derecha'], [25, 'Argos se rompe y huye']];
+const FASES = [[0, 'Avanzan'], [8, 'Escudo contra escudo'], [16, 'Caen los primeros'], [24, 'Se rompe y huye']];   /* v10b: cuatro rótulos cortos (CA6) */
 let hecho = {};
 function guionInicia() {
   hecho = {}; muere = {}; nueva({ za: 9.6, zb: -9.6, semilla: SEMILLA }); B.orden('a', { avance: 1 }); B.orden('b', { avance: 1 }); B.tu.auto = true;
@@ -185,7 +207,8 @@ function guion() {
 let muere = {};
 const faseDe = t => { let f = FASES[0]; for (const x of FASES) if (t >= x[0]) f = x; return f; };
 /* la cámara de cine: claves [segundo, posición (a la derecha, alto, adelante), mira (lo mismo)] respecto al punto de choque */
-const CINE = [[0, [13, 3.0, -2], [0, 1.1, 0]], [6, [9, 2.5, -2.5], [-0.5, 1.2, 0]], [9, [7.5, 2.4, -2.5], [-1.2, 1.2, 0.3]],
+/* v10b: de 0 a 15 s la cámara va a tu derecha y algo detrás de tu muro, mirando en diagonal hacia Argos y el sol (contraluz) */
+const CINE = [[0, [12, 3.0, -6], [0, 2.1, 1.5]], [6, [9, 2.6, -5.5], [-0.5, 2.0, 1.2]], [9, [7.5, 2.4, -4.5], [-1.2, 1.9, 1.0]],
   [15, [6.5, 3.0, -5], [-1.6, 1.0, 0]], [18.5, [-6, 5.0, -7], [-3.2, 0.4, 0.4]], [21.5, [-10, 6.5, -5], [-4.2, 0.2, -0.8]], [25, [-8, 10, -9], [-3, 0, -3]], [30, [-4, 13, -12], [0, 0, -6]]];
 /* OB-P1v8: de los 15 s en adelante la cámara se pasa a TU IZQUIERDA (la derecha de Argos), por detrás de tu muro: ahí caen sus hombres y ahí se comba */
 /* en vertical, de 3/4 por detrás de tu muro y alto: las filas de los dos muros se apilan a lo alto de la pantalla (se ve lo hondo) */
@@ -317,6 +340,8 @@ function pinta() {
     QD.setFromAxisAngle(EJE_Y, Math.atan2(mdx, mdz)); PD.set(cx, H(cx, cz) + 0.035, cz); ED.set(1.0, 1, 1 + 1.1 * k); M4.compose(PD, QD, ED); sombras.setMatrixAt(n++, M4); }
   sombras.count = n; sombras.instanceMatrix.needsUpdate = true;
   if (!raya.visible) { const a = B.bloque('a'), o = B.bloque('b'); if (a.xC != null && o.xC != null) { const x = (a.xC + o.xC) / 2, z = (a.zC + o.zC) / 2; raya.position.set(x, H(x, z) + 0.025, z); raya.rotation.y = -a.yaw; raya.visible = true; } }
+  /* v10b: la raya de luz marca el contacto mientras los muros están pegados; cuando caen los primeros y la línea se mueve, se apaga */
+  { const k = GUION ? 1 - suave(15, 17.5, B.t) : 1; raya.material.opacity = 0.45 * k; raya.userData.velo.material.opacity = 0.10 * k; }
   /* el aro del rival */
   const r = yo && yo.vivo && !LEJOS() ? (yo.rival || B.rivalDe(yo)) : null, f = r && r.d.fase;
   aro.visible = !!r && (f === 'arma' || f === 'golpe' || f === 'abierto');
@@ -330,15 +355,14 @@ let tBanda = 0;
 function banda() {
   const a = B.bloque('a'), b = B.bloque('b'), yo = B.tu.hombre();
   $('mTu').firstChild.style.width = Math.round(a.moral * 100) + '%'; $('mSu').firstChild.style.width = Math.round(b.moral * 100) + '%';
-  if (GUION) { const t = Math.min(30, B.t + 0.01), s = Math.floor(t); $('obj').textContent = '0:' + String(s).padStart(2, '0') + ' · ' + (B.t > 30 && fin ? fin : faseDe(t)[1]); }
-  else $('obj').textContent = fin || 'Haz huir a los hoplitas de Argos';
-  const de = (x, nom) => nom + ': ' + (x.roto ? 'huye' : CAUSA[x.causa] || x.causa);
-  $('est').textContent = (vista === 'arriba' ? '' : yo ? 'Tu hombre: ' + (yo.vida > 0.7 ? 'entero' : yo.vida > 0.4 ? 'herido' : 'muy herido') + ' · ' : '') + de(a, 'Tu muro') + ' · ' + de(b, 'Argos');
+  /* v10b (CA6): arriba solo el objetivo y, en el choque, el rótulo del guion con su reloj. Sin texto de estado (lo dicen los hombres) */
+  $('obj').textContent = fin || 'Haz huir a los hoplitas de Argos';
+  if (GUION) { const t = Math.min(30, B.t + 0.01), s = Math.floor(t); $('rot').textContent = '0:' + String(s).padStart(2, '0') + ' · ' + faseDe(t)[1]; }
   $('bRepite').hidden = GUION ? B.t < 30 : !fin;
   const p = B.recarga('a'), bf = $('bFalange'); bf.classList.toggle('on', a.postura === 'falange'); $('bFalange2').classList.toggle('on', a.postura === 'falange');
   $('espF').style.setProperty('--p', (p < 0 ? Math.round(-p * 100) : 0) + '%');
 }
-function ponVista(v) { vista = v; document.body.classList.toggle('arriba', v === 'arriba'); $('bVista').textContent = v === 'arriba' ? 'Oficial' : 'Arriba'; $('of').hidden = v === 'arriba'; $('ordenes').hidden = v !== 'arriba'; B.tu.auto = v === 'arriba' || GUION || Q.has('auto'); if (GUION) { $('of').hidden = true; $('ordenes').hidden = true; $('bVista').textContent = v === 'arriba' ? 'Cerca' : 'Arriba'; } camLista = false; }
+function ponVista(v) { vista = v; document.body.classList.toggle('arriba', v === 'arriba'); $('bVista').textContent = v === 'arriba' ? 'Cerca' : 'Arriba'; $('of').hidden = v === 'arriba'; $('ordenes').hidden = v !== 'arriba'; B.tu.auto = v === 'arriba' || GUION || Q.has('auto'); if (GUION) { $('of').hidden = true; $('ordenes').hidden = true; $('bVista').textContent = v === 'arriba' ? 'Cerca' : 'Arriba'; } camLista = false; }
 
 /* ---------- los dedos ---------- */
 const pal = $('palanca'), pomo = $('pomo'); let palId = null; const D = { gx: 0, gy: 0 };
@@ -377,7 +401,7 @@ function avanza(dtR) {
     apunta(dtR); pinta(); registra(dtR); tBanda += dtR; if (tBanda > 0.2) { tBanda = 0; banda(); }
     if (PO && pausa) PO.paso(0, camara);
   }
-  if (pintar) renderer.render(escena, camara);
+  luzDelSol(); if (pintar) renderer.render(escena, camara);
 }
 /* v10a · cada cuadro apunta lo que se mide: la fase del rival y el desplazamiento de los que reciben el tirón */
 let faseAnt = null;
@@ -408,7 +432,7 @@ async function arranca() {
     loadStaticIndex().then(() => loadStatic('grie_templo')).then(() => { const t = staticMesh('grie_templo'); if (!t) return; const x = -34, z = -128; t.position.set(x, H(x, z) - 0.2, z); t.rotation.y = 0.35; t.scale.setScalar(1.1); escena.add(t); }).catch(e => console.warn('Sin templo', e)),
     crearHoplitas({ escena: { add: o => { escena.add(o); o.layers.enable(1); } } }).then(h => { HO = h; })
   ]);
-  PO = crearPolvo(escena, { color: '#d8bb90' });
+  PO = crearPolvo(escena, { color: '#d8bb90', sol: SOL });
   pisaHierba();
   window.__muro.campo = !!campo;
   if (TIRA) { document.body.classList.add('tira'); for (const id of ['of', 'ordenes', 'bVista', 'bRepite']) if ($(id)) $(id).hidden = true; nueva(); $('carga').classList.add('fuera'); window.__muro.listo = true; return; }
@@ -462,5 +486,7 @@ window.__muro.sinAviso = o => { sinAviso = !!o; };      /* para medir qué píxe
 window.__muro.rival = () => { const yo = B.tu.hombre(), r = yo && (yo.rival || B.rivalDe(yo)); return r ? { id: r.id, fase: r.d.fase, x: r.x, z: r.z, vida: r.vida } : null; };
 window.__muro.pausa = p => { pausa = !!p; };
 window.__muro.piloto = () => PILOTO;
+/* v10b · para medir la luz (mide-luz.mjs): la escena, la cámara, el sol y el cielo */
+window.__muro.g = { THREE, escena, camara, renderer, SOL, cielo, halo, raya, H, PO: () => PO, B: () => B, pinta: () => { luzDelSol(); renderer.render(escena, camara); } };
 requestAnimationFrame(bucle);
 arranca().catch(e => { console.error('OB-P1: no arranca', e); $('carga').textContent = 'No se pudo formar el muro'; });
