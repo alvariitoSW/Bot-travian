@@ -44,6 +44,7 @@ Z. **Siempre, aunque falle algo**: `estado/vigia` → `{trabajando: false, termi
 
 ## 3. Entre vueltas (el usuario te habla directamente)
 **Regla del usuario (01/12, «1A»): el cuadro siempre al día.** Cada vez que pase algo (una decisión del usuario en el chat, abrir o cerrar una sesión, una subida a su móvil) el vigía regenera (`node gobierno/cuadro.mjs`) y vuelve a publicar el cuadro (§2 paso 5) en ese mismo turno, y marca como `aplicado` en `pedidos` lo que el usuario ya contestó por el chat. Nada de esperar a la siguiente «Vuelta».
+**Regla del usuario (05/12, «delegado»; MANDA sobre la de abajo): no le preguntes.** Decide con la opción recomendada, ábrela y cuéntale en dos líneas qué hiciste. Solo pregunta si una tarea va a gastar más del doble de lo previsto o si hay que quitar algo que él pidió. Al acabar una tarea, abre la siguiente de la cadena sin esperar. Los encargos a las sesiones dicen «no preguntes al usuario».
 **Regla del usuario (23/11, «Dímelo siempre en preguntas»)**: lo que haya que decidir o hacer, díselo SIEMPRE como preguntas numeradas con opciones (A)/(B) y [recomendado], una línea de «por qué»; al final, «dime los números y las letras, por ejemplo 1A, 2A». Sin párrafos largos de estado.
 
 Responde en llano, con frases cortas, enseña capturas, di qué decide él y recomienda una opción marcada **[recomendado]**. Las preguntas
