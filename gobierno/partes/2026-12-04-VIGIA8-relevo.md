@@ -71,3 +71,4 @@ PN7b y OB-MURO también están a profundidad 8: tampoco pueden abrir sesiones. H
 - 01:45 · PN7b examen en vivo **7,2** (pide 8). Gasto total 9,81 M. Pregunta: PN7c corta ≈1 M (rec.) o PN8. Fallos: piedra de deuda lisa, dilema de Megacles sin coste, «Vecina» no se cierra tumbado, Timón solo «Ahora no», habla a los 8 s, humo invisible.
 - ~02:00 · Usuario «1a 2a»: **PN7c** corta (≈1 M, tope 2) antes de PN8; abre él el vigía 10. Orden para el vigía 10: PN7c y OB-MURO9 a la vez (archivos distintos).
 - 03:24 · PN7c la hace **la propia sesión PN7b** (sin abrir otra; 1 M, tope 2; luego examen en vivo). Arregla los fallos 3–8; fuera: piedra de deuda (Arte) y dilema de Megacles sin coste (pasa a PN8). El vigía 10 no abre PN7c: espera su cierre y abre PN8.
+- 05:16 · PN7c y PN7d hechas en la sesión PN7b (gasto total 14,25 M). Falta examen en vivo ≈0,9 M (pregunta al usuario). Relevo en partes/2026-12-04-PN7b.md.
