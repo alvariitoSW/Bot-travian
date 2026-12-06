@@ -62,6 +62,9 @@ VIVA-1 (≈4,0 M de tope 5): batalla con sonido completo, cámara que anda, caí
 ## Última hora (11:22): PN12c 6,5 → PN12d (último relevo)
 PN12c (`e9084d7`, 1,74 M, pasó el tope de 1,6): examen 6,5 (otro examinador más duro; PN12b dio 7,92). Abierta **PN12d** (etiqueta tarea:PN12d; 0,8 M, tope 1,6) con examinador CALIBRADO contra PN11. Si sigue < 8: no abrir PN12e; llevar lo que falte a PN13 y decírselo al usuario en dos líneas.
 
+## Última hora (12:01): PN12d 7,6 → PN13 abierta
+PN12d (1,61 M, en el tope): calibrado 8,0 vs 8,17; nota 7,6 (Personajes 6,5: caras de cerca, venda, Fócilo en 546 sin escena). Sin más relevos: abierto **PN13**, examen de puerta de la vuelta A (etiqueta tarea:PN13; 1,5 M, tope 3). Tras PN13: contárselo al usuario con capturas (vuelta A ≈ 65 M de ~70) y, si no pasa, sus tareas de arreglo en cadena.
+
 ## Politeia (cadena PN8 → PN12, examen PN13, en `pl10-motor`)
 PN7g 7,5 (4,05 M, pasó el doble del tope: avisado); PN8 **8,2** (4,19 M); PN9 **8,1** (5,10 M); PN10 en marcha. Vuelta A ≈ 39 M de ~70.
 Leve que arrastra tres tareas: tocar con la cámara girando elige al de al lado (en PN10 con prioridad).
