@@ -68,7 +68,7 @@ bronce, tu golpe pesa, tus vecinos empujan cada uno a su ritmo, y arriba su muro
 ### Escenas (el jugador minuto a minuto)
 <!-- Todo en horizontal 844×390 salvo «-v» (vertical 390×844). URL de prueba de la maqueta `gobierno/maquetas/muro/`:
      `?choque30=1` (choque de 30 s), `&t=N` (congelado en el segundo N), `&vista=arriba|oficial`,
-     `?momento=rojo|verde|duelo|…&vivo=1&manual=1` (duelo de cerca jugado a mano), `?silueta=1`. -->
+     `?momento=rojo|verde|duelo|…&vivo=1` (duelo de cerca; `?momento=mano&vivo=1` jugado a mano; `&manual=1` solo para grabar: para el reloj y lo lleva el grabador), `?silueta=1`. -->
 | # | Cuándo | Qué se ve (palabras de pantalla) | Qué hace el jugador | Qué siente | Captura |
 |---|---|---|---|---|---|
 | E1 | Choque 0:00–0:07 (oficial y cine) | Dos muros al paso; el sol bajo y su halo detrás de Argos; cascos con borde de luz; polvo dorado | Mira | Calma tensa | `MUR-01-muros.jpg` |
@@ -162,7 +162,7 @@ bronce, tu golpe pesa, tus vecinos empujan cada uno a su ritmo, y arriba su muro
      sonido si el CA lo pide. «Medida» = un número que saca un programa de la maqueta (`window.__muro`) o de la captura;
      el constructor decide cómo. CA1–CA22 vienen de la spec del 04/12 (CA21 y CA22 cambian a 9); CA23–CA29 son nuevos. -->
 ### A · El duelo se siente (OB-P1v10a)
-- **CA1** ⛩ (de D8, D10) · Dado el duelo `?momento=rojo&vivo=1&manual=1` · Cuando el rival arma la lanzada · Entonces su lanza (asta y punta) brilla roja-naranja y el resto de su cuerpo conserva sus colores · Cifra: tono medio de los píxeles encendidos 0–30°, saturación ≥ 0,6, ≥ 150 píxeles a 844×390 · Captura: `MUR-06-rojo.jpg` · Se comprueba: medida automática del color sobre la captura + examen.
+- **CA1** ⛩ (de D8, D10) · Dado el duelo `?momento=rojo&vivo=1` (en vivo; `&manual=1` congela el reloj y solo sirve para grabar) · Cuando el rival arma la lanzada · Entonces su lanza (asta y punta) brilla roja-naranja y el resto de su cuerpo conserva sus colores · Cifra: tono medio de los píxeles encendidos 0–30°, saturación ≥ 0,6, ≥ 150 píxeles a 844×390 · Captura: `MUR-06-rojo.jpg` · Se comprueba: medida automática del color sobre la captura + examen.
 - **CA2** ⛩ (de D10) · Dado el duelo jugado a mano · Cuando para a tiempo con Escudo · Entonces salta un chispazo de bronce en el borde del aspis, con destello · Cifra: ≥ 12 chispas de ≥ 3 px y redondas, destello de ≥ 20 px, visibles 0,15–0,35 s (≥ 5 cuadros a 30/s), en 10 de 10 paradas · Captura: `MUR-07-chispas.jpg`, `MUR-07-parada.mp4` · Se comprueba: medida automática en el cuadro de la parada + vídeo.
 - **CA3** (de D8) · Dado el duelo · Cuando para a tiempo · Entonces el rival queda abierto por el cuerpo (medio paso atrás, aspis de canto, pecho al aire) el tiempo justo para golpear · Cifra: ventana abierta 0,6–1,2 s; 0 tintes de cuerpo entero · Captura: `MUR-07-parada.mp4` · Se comprueba: medida en `__muro` + vídeo.
 - **CA4** ⛩ (de D1, D10) · Dado el rival abierto · Cuando su golpe hiere · Entonces pesa: la imagen se para un instante y el rival da un tirón atrás · Cifra: parón 60–120 ms; tirón ≥ 0,2 m en ≤ 0,15 s · Captura: `MUR-08-golpe.mp4` · Se comprueba: medida en `__muro` + vídeo a velocidad real.
@@ -268,7 +268,7 @@ bronce, tu golpe pesa, tus vecinos empujan cada uno a su ritmo, y arriba su muro
 ## Rúbrica del examen
 <!-- EN LA ESCALA DEL USUARIO. Para una sesión que NO construyó: (0) CALIBRA (CA26): antes de abrir nada nuevo, puntúa con esta
      tabla los vídeos «antes» OB-P1m-choque30-h.mp4 y OB-P1m-duelo-h.mp4; debe dar 6,0–7,0 (él dio 6,5); si no, para y dilo.
-     (1) Mira capturas y vídeos MUR-* ANTES de leer partes; (2) juega en vivo el duelo (`?momento=rojo&vivo=1&manual=1`, 10 paradas
+     (1) Mira capturas y vídeos MUR-* ANTES de leer partes; (2) juega en vivo el duelo (`?momento=mano&vivo=1`, 10 paradas
      y 10 golpes) y ve el choque de 30 s entero de cerca, de cine y arriba, en horizontal y vertical, y los vídeos a pantalla completa
      de un móvil emulado; (3) apunta cada duda o «muñeco» con su segundo; (4) nota por apartado con la captura o el segundo de vídeo que
      la prueba, o «no lo sé»; (5) al final escribe qué recuerda sin mirar y si lo confundiría con un juego comercial de 2015 en un móvil.
