@@ -321,7 +321,7 @@ async function tramoPN11a() {
       ok(s4.flotas === 1 && (res === 'hoguera' ? m4.hoguera && !m4.velas : m4.velas >= 3 && !m4.hoguera), `${et}: después, en el mundo queda ${res === 'hoguera' ? 'la hoguera' : 'las velas'} (hoguera ${m4.hoguera}, velas ${m4.velas}, barcos en el puerto ${m4.barcosPuerto})`);
       await esperar(g, 2500); const m5 = (await S()).mundo || {}, cv = await P(() => window.__pciudad.camVista());   /* PN11: al cerrar, al hombro de Solón en el muelle, con la isla en cuadro */
       ok((res === 'hoguera' ? m5.hogueraVis : m5.velasVis > 0) && cv.sobre > 1.5 && cv.delante === 0 && cv.muelle, `${et}: tras cerrar, Solón en el muelle (${cv.muelle}), cámara ${cv.sobre} m sobre el agua sin nada delante (${cv.delante}), ${res === 'hoguera' ? 'hoguera en cuadro ' + m5.hogueraVis : 'velas en cuadro ' + m5.velasVis}`);
-      if (res === 'hoguera') await cap('POL-14-salamina-despues'); }
+      await cap(res === 'hoguera' ? 'POL-14-salamina-despues' : 'POL-14-salamina-despues-velas'); }
     await g.context().close();
   }
   await caso(390, 844, 'hoguera', false); await caso(390, 844, 'velas', false); await caso(844, 390, 'hoguera', true);
@@ -430,7 +430,7 @@ async function tramoPN12b() {
       ok(await P((x) => window.__pciudad.escena(x), id), `${et}: ${id} abre la salida «${sid}»`); await esperar(g, 2000);
       await P(() => window.__pciudad.salSaltar()); await espera((n) => { const v = window.__pciudad.guaVista(); return v.fase === n && (v.porrasVis >= 8 || v.armasVis); }, f2); await esperar(g, 2500); v = await V();
       if (sid === 'dar') ok(v.fase === 'acropolis' && v.porrasVis >= 8, `${et}: ${v.porrasVis}/10 porras en la acrópolis en cuadro · «${v.titulo}»`);
-      else if (sid === 'negar') ok(v.fase === 'armas' && v.armasVis && v.solonVis, `${et}: Solón y sus armas a la puerta en cuadro (${v.armasVis}) · «${v.titulo}»`);
+      else if (sid === 'negar') ok(v.fase === 'armas' && v.armasVis && v.solonVis && v.toldoTapa <= 0.12, `${et}: Solón y sus armas a la puerta en cuadro (${v.armasVis}), sin toldo delante (tapa ${Math.round(v.toldoTapa * 100)} % del cuadro) · «${v.titulo}»`);
       else ok(v.fase === 'acropolis' && v.porrasVis >= 8 && v.hoplitasVis >= 6, `${et}: ${v.porrasVis} porras y ${v.hoplitasVis}/8 hoplitas enfrente en cuadro · «${v.titulo}»`);
       if (pie || sid === 'negar') await cap(pie ? nom : nom + '-tumbado');
       if (sid === 'negar') { await P(() => window.__pciudad.salSaltar()); await espera(() => window.__pciudad.guaVista().corrilloVis >= 4, null); await esperar(g, 2000); v = await V();
