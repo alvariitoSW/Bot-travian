@@ -133,16 +133,16 @@ function bordeAspis(par, atk, ux, uz) {
     const d = Math.hypot(q[0] - P[0], q[1] - P[1], q[2] - P[2]), sp = hd ? scr(q) : null, dp = sp ? (sp[1] < hd[1] ? Math.abs(sp[0] - hd[0]) : Math.hypot(sp[0] - hd[0], sp[1] - hd[1])) : 1e9;   /* lejos del yelmo y del cuerpo que cuelga de él (lo que tapa su espalda) */
     if (w > 0.5 || q[1] > c.cabeza[1] - 0.3) continue;   /* del canto de arriba, como mucho a las «dos» o las «diez» del reloj: nunca a la altura del yelmo */
     if (dp >= lejos && (!mejor || d < mejor[0])) mejor = [d, q]; if (!sobra || dp > sobra[0]) sobra = [dp, q]; }
-  const q = (mejor || sobra || [0, null])[1], r2 = v => v && v.slice(0, 2).map(n => Math.round(n)); bordeAspis.pant = q && { borde: r2(scr(q)), yelmo: r2(hd), centro: r2(scr(C)), punta: r2(scr(P)) };   /* en px desde el centro de la pantalla (para medir) */
+  const q = (mejor || sobra || [0, null])[1], r2 = v => v && v.slice(0, 2).map(n => Math.round(n)); bordeAspis.pant = q && { borde: r2(scr(q)), yelmo: r2(hd), centro: r2(scr(C)), punta: r2(scr(P)) }; bordeAspis.fuera = q && [q[0] - C[0], q[1] - C[1], q[2] - C[2]];   /* CERCA-1: hacia fuera del canto */   /* en px desde el centro de la pantalla (para medir) */
   return q;
 }
 const CH = crearChispas(escena);   /* v9: las chispas de bronce de tus paradas */
 let escParon = 1, PILOTO = null, B = null, HO = null, PO = null, pausa = false, vista = Q.get('vista') || null, sacude = 0, paron = 0, fin = null, acum = 0;
 /* v10a · lo medible: todo lo que pasa en el duelo queda apuntado en window.__muro (lo lee mide-duelo.mjs y lo mezcla graba-mur.mjs) */
 let reloj = 0, tCuadro = 0, nEv = 0, oculta = false, pintar = true, sinAviso = false, modoCH = 0, parDe = null;
-const REG = { caen: [], relevos: [], sonidos: [], eventos: [], parones: [], tirones: [], fases: [], chispas: [], cam: { min: 99, n: 0, abierto: 0, visto: 0 } };
+const REG = { resp: [], caen: [], relevos: [], sonidos: [], eventos: [], parones: [], tirones: [], fases: [], chispas: [], cam: { min: 99, n: 0, abierto: 0, visto: 0 } };
 window.__muro = Object.assign({ listo: false, errores: [] }, REG);
-const VARIANTES = { hierro: 4, madera: 4, clava: 2, herido: 5, esfuerzo: 3 };
+const VARIANTES = { hierro: 4, madera: 4, clava: 2, herido: 5, esfuerzo: 3, escudo: 4 };
 /* sue: apunta un sonido (para el vídeo) y lo toca de verdad (en la página). rol: 'clang' (la parada), 'sordo' (la herida), 'apoyo' */
 function sue(rol, grupo, v, pan, ev, vivo) { const i = rol === 'clang' ? 2 + (ev || 0) % 2 : 1 + (REG.sonidos.length * 7 + (ev || 0)) % VARIANTES[grupo];   /* el «clang»: solo las dos variantes de hierro que empiezan de golpe */ REG.sonidos.push({ t: tCuadro, grupo, muestra: grupo + i, rol, v, pan: +pan.toFixed(2), ev: ev || 0 }); if (PT.az) PT.ultimo = Math.max(PT.ultimo, tCuadro); if (vivo) try { vivo(); } catch (e) { /* sin sonido */ } }
 /* ---------- VIVA-1 · LA PARTITURA DEL CHOQUE DE 30 s (solo con ?choque30=1) ----------
@@ -372,7 +372,12 @@ function eventos(L, callado = false) {
       if (callado) continue;
       const id = ++nEv, mia = b === yo, mio = a === yo;
       if (cerca && e.res !== 'falla' && e.res !== 'aire') REG.eventos.push({ id, t: tCuadro, tB: B.t, res: e.res, mia, mio, de: e.de, a: e.a });
-      if (e.res === 'parada' || e.res === 'bloqueo') {
+      const cu = e.contraTi && mia ? e.cuando : null; if (cerca || a.fila === 0) REG.resp.push({ t: tCuadro, tipo: e.resp || e.res, cuando: cu, mia, mio });
+      if (cu === 'pronto' && (e.res === 'parada' || e.res === 'bloqueo')) {
+        /* CERCA-1 · alzaste PRONTO: bloqueo sordo (el aspis lo aguanta sin chispa) y el escudo tiembla (sacudida corta) */
+        sue('pronto', 'escudo', 0.8, pn, id, () => { try { window.Sonido.muestra('escudo', { v: 0.8, pan: pn }); } catch (er) { Son.madera(0.5, pn); } });
+        sue('apoyo', 'madera', 0.4, pn, id, () => Son.madera(0.4, pn)); sacude = Math.max(sacude, 0.5);
+      } else if (e.res === 'parada' || e.res === 'bloqueo') {
         /* v10a · bronce contra bronce: UN «clang» por parada (el rol 'clang' es el que se cuenta); la madera del aspis va debajo, más suave */
         sue(cerca && e.res === 'parada' ? 'clang' : 'apoyo', 'hierro', cerca ? 0.95 : 0.16, pn, id, () => Son.hierro(pn, 0, cerca ? 1.55 : 0.55));
         sue('apoyo', 'madera', cerca ? 0.36 : 0.12, pn, id, () => Son.madera(cerca ? 0.42 : 0.35, pn));
@@ -382,7 +387,7 @@ function eventos(L, callado = false) {
         sue('apoyo', 'herido', cerca ? 0.45 : 0.15, pn, id, () => Son.herido(pn, 0.08));
       }
       /* v10a · el chispazo de bronce: en el borde del aspis del que para (tu parada a tiempo; el bloqueo, menos) */
-      if (cerca && (e.res === 'parada' || e.res === 'bloqueo')) { const par = b, atk = a, dx = atk.x - par.x, dz = atk.z - par.z, l = Math.hypot(dx, dz) || 1, yw = par.bloque.yaw, lx = -Math.cos(yw), lz = -Math.sin(yw), ex = par.x + dx / l * 0.5 + lx * 0.3, ez = par.z + dz / l * 0.5 + lz * 0.3, bo = bordeAspis(par, atk, dx / l, dz / l);   /* el borde del aspis: donde la punta rival toca el bronce (v10f); si no hay cuerpo pintado, delante y a la izquierda del que para */ REG.chispas.push({ id, t: tCuadro, parada: e.res === 'parada', mia, pant: bo && bordeAspis.pant }); if (bo) CH.salta(bo[0], bo[1], bo[2], dx, dz, e.res === 'parada' ? 1 : 0.5); else CH.salta(ex, H(ex, ez) + 1.12, ez, dx, dz, e.res === 'parada' ? 1 : 0.5); }
+      if (cerca && cu !== 'pronto' && (e.res === 'parada' || e.res === 'bloqueo')) { const par = b, atk = a, dx = atk.x - par.x, dz = atk.z - par.z, l = Math.hypot(dx, dz) || 1, yw = par.bloque.yaw, lx = -Math.cos(yw), lz = -Math.sin(yw), ex = par.x + dx / l * 0.5 + lx * 0.3, ez = par.z + dz / l * 0.5 + lz * 0.3, bo = bordeAspis(par, atk, dx / l, dz / l);   /* el borde del aspis: donde la punta rival toca el bronce (v10f); si no hay cuerpo pintado, delante y a la izquierda del que para */ REG.chispas.push({ id, t: tCuadro, parada: e.res === 'parada', mia, pant: bo && bordeAspis.pant }); if (bo) CH.salta(bo[0], bo[1], bo[2], dx, dz, e.res === 'parada' ? 1 : 0.5, bordeAspis.fuera); else CH.salta(ex, H(ex, ez) + 1.12, ez, dx, dz, e.res === 'parada' ? 1 : 0.5); }
       if (a === yo && (e.res === 'herida' || e.res === 'muerte')) { HO.tiron(b, b.x - a.x, b.z - a.z, B.t); REG.tirones.push({ id, t0: tCuadro, quien: b.id, res: e.res, m: [] }); }
       if (cerca && e.res !== 'falla' && e.res !== 'aire') {
         /* v10a · el parón: tu golpe que hiere para la imagen 60–120 ms (antes, la muerte la paraba 140). La parada y lo que recibes, algo menos */
@@ -391,6 +396,8 @@ function eventos(L, callado = false) {
         sacude = Math.max(sacude, heri ? 0.55 : 0.35);
       }
     } else if (e.tipo === 'arma' && !callado && e.a === (yo && yo.id)) { const q = B.porId(e.de); sue('apoyo', 'esfuerzo', 0.3, pan(q.x, q.z), 0, () => Son.esfuerzo(pan(q.x, q.z), 0.6)); }
+    else if ((e.tipo === 'amago' || e.tipo === 'tantea') && !callado && yo && (e.a === yo.id || e.de === yo.id || (B.porId(e.de) || {}).fila === 0)) REG.resp.push({ t: tCuadro, tipo: e.tipo, mia: e.a === yo.id });
+    else if (e.tipo === 'tarde' && !callado) { REG.resp.push({ t: tCuadro, tipo: 'tarde', mia: true }); const q = yo ? pan(yo.x, yo.z) : 0; sue('fallo', 'esfuerzo', 0.55, q, 0, () => Son.esfuerzo(q, 0.7)); }   /* CERCA-1 · alzaste TARDE: el golpe ya entró; un resoplido de fallo */
     else if (e.tipo === 'cae') { if (PO) PO.sopla(e.x, H(e.x, e.z), e.z, 1); if (!callado) { REG.caen.push({ t: tCuadro, tB: B.t, id: e.id, bando: e.bando }); caeSuena(e); } }
     else if (e.tipo === 'rompe') fin = e.bloque === 'b' ? '¡Argos huye! Has roto su muro' : 'Tu muro se rompe';
   }
@@ -399,6 +406,12 @@ function eventos(L, callado = false) {
 /* ---------- la cámara: el hombro del oficial, o arriba ---------- */
 const camP = new THREE.Vector3(), camM = new THREE.Vector3(); let camLista = false; const RELEVO = { id: null, x: 0, z: 0, t0: -9, de: [0, 0], hecho: true }, REL_T = 1.0, REL_COLA = 0.3, camAnt = new THREE.Vector3();
 const ANDA = { B: null };   /* VIVA-1: el paso y el choque de la cámara del hombro */
+/* CERCA-1 · a quién mira la cámara: al cambiar de rival, la mira pasa de uno a otro en MIRA_T s (suave), sin salto de un cuadro */
+const MIRA = { B: null, id: null, x: 0, z: 0, de: [0, 0], t0: -9 }, MIRA_T = 0.35, ABRE = { k: 0, d: +(Q.get('abre') || 0.6) };
+function mira(r, fx, fz) { const id = r ? r.id : null, tx = r ? r.x : fx, tz = r ? r.z : fz;
+  if (MIRA.B !== B) Object.assign(MIRA, { B, id, x: tx, z: tz, t0: -9 }); else if (id !== MIRA.id) { MIRA.de = [MIRA.x, MIRA.z]; MIRA.id = id; MIRA.t0 = reloj; }
+  let x = tx, z = tz; const u = (reloj - MIRA.t0) / MIRA_T; if (u < 1) { const w = suave(0, 1, u); x = MIRA.de[0] + (tx - MIRA.de[0]) * w; z = MIRA.de[1] + (tz - MIRA.de[1]) * w; }
+  MIRA.x = x; MIRA.z = z; return [x, z]; }
 function apunta(dt) {
   const yo = B.tu.hombre() || B.hombres.find(h => h.bloque.id === 'a' && h.vivo), b = B.bloque('a'), F = [Math.sin(b.yaw), -Math.cos(b.yaw)], R = [Math.cos(b.yaw), Math.sin(b.yaw)];
   let p, m;
@@ -411,11 +424,14 @@ function apunta(dt) {
     /* sobre el hombro derecho de tu hombre (solo él: es la punta derecha), algo por encima del yelmo; mira a tu rival y al muro de Argos */
     const x = yo.vivo ? yo.x : yo.muerto.x, z = yo.vivo ? yo.z : yo.muerto.z, yy = H(x, z), atr = vertical ? 1.15 : 1.3, lad = vertical ? 0.5 : 1.0;
     p = new THREE.Vector3(x - F[0] * atr + R[0] * lad, yy + (vertical ? 2.3 : 2.3), z - F[1] * atr + R[1] * lad);   /* algo más atrás y a la derecha: el duelo se ve entero (su lanza, su brazo) y entra el cielo */
-    const r = yo.vivo && (yo.rival || B.rivalDe(yo)), rx = r ? r.x : x + F[0] * 1.6, rz = r ? r.z : z + F[1] * 1.6;
+    const r = yo.vivo && (yo.rival || B.rivalDe(yo)), [rx, rz] = mira(r, x + F[0] * 1.6, z + F[1] * 1.6);
     const iz = vertical ? 1.0 : 1.9; m = new THREE.Vector3(rx * 0.6 + (x + F[0] * 5 - R[0] * iz) * 0.4, yy + (vertical ? 0.95 : 1.2), rz * 0.6 + (z + F[1] * 5 - R[1] * iz) * 0.4);
     /* OB-P1v10f · EL DUELO DE CERCA (momentos rojo, mano y duelo, en horizontal): la cámara mira al pecho del rival y cierra el plano (58° → 40°) para que
        ocupe bastante más; algo más a la derecha de tu hombre, para que su yelmo no lo tape. Los botones van a los lados: el rival queda en el tercio central */
+    /* CERCA-1 · el rival ABIERTO a la vista: la cámara se aparta (con muelle, sin salto) hacia la derecha y algo arriba, para que tu hombre no lo tape */
+    ABRE.k += ((r && r.d && r.d.fase === 'abierto' ? 1 : 0) - ABRE.k) * Math.min(1, dt * 7); const ak = ABRE.k * ABRE.k * (3 - 2 * ABRE.k);
     if (DUELO_CERCA && !vertical && r) { p.set(x - F[0] * 1.15 + R[0] * 1.15, yy + 2.15, z - F[1] * 1.15 + R[1] * 1.15); m.set(rx * 0.88 + (x + F[0] * 5 - R[0] * 0.6) * 0.12, yy + 1.12, rz * 0.88 + (z + F[1] * 5 - R[1] * 0.6) * 0.12); }
+    p.x += R[0] * ABRE.d * ak; p.z += R[1] * ABRE.d * ak; p.y += 0.2 * ak;
   }
   if (CAM) { p = new THREE.Vector3(CAM[0], CAM[1], CAM[2]); m = new THREE.Vector3(CAM[3], CAM[4], CAM[5]); }
   /* OB-P1v10d · E14 · PLANOS CORTOS (&plano=manos | yelmo): la cámara pegada a lo que se mide, con los puntos del cuerpo como se pintan (soldados.js cuerpo).

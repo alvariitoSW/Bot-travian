@@ -218,8 +218,8 @@ function tine(mat, color, clave) {
 function silueta(mat, u) {
   const m = mat.clone(), ob = mat.onBeforeCompile;
   m.onBeforeCompile = (sh, r) => { ob(sh, r); sh.uniforms.uSil = u;
-    sh.vertexShader = 'varying float vArma;\n' + sh.vertexShader.replace('#include <project_vertex>', 'vArma = abs(aSet - 1.0) < 0.5 ? 1.0 : 0.0; transformed += normalize(objectNormal) * 0.004 * vArma;\n#include <project_vertex>');
-    sh.fragmentShader = 'uniform vec3 uSil; varying float vArma;\n' + sh.fragmentShader.replace(/}\s*$/, ' if (vArma < 0.5) discard; float fs = pow(1.0 - saturate(dot(normal, normalize(vViewPosition))), 1.5); float mt = smoothstep(0.25, 0.5, abs(diffuseColor.r - diffuseColor.b) + diffuseColor.g * 0.4); vec3 rn = mix(vec3(0.95, 0.30, 0.05), vec3(1.0, 0.46, 0.12), mt) * (0.62 + 0.38 * (1.0 - fs)) * uSil.r; gl_FragColor = vec4(rn, 0.95);   /* v10f: el asta y la punta con su forma (casi pegado a la malla, 4 mm; el centro claro y los cantos oscuros como un cilindro; el metal de la punta algo más amarillo) */   /* v10a: color PROPIO (rojo-naranja, tono ≈ 10°) con mezcla normal; sumado sobre el bronce daba oro */\n}'); };
+    sh.vertexShader = 'varying float vArma;\n' + sh.vertexShader.replace('#include <project_vertex>', 'vArma = abs(aSet - 1.0) < 0.5 ? 1.0 : 0.0; transformed += normalize(objectNormal) * 0.011 * vArma;\n#include <project_vertex>');
+    sh.fragmentShader = 'uniform vec3 uSil; varying float vArma;\n' + sh.fragmentShader.replace(/}\s*$/, ' if (vArma < 0.5) discard; float fs = pow(1.0 - saturate(dot(normal, normalize(vViewPosition))), 1.5); float mt = smoothstep(0.25, 0.5, abs(diffuseColor.r - diffuseColor.b) + diffuseColor.g * 0.4); vec3 rn = mix(vec3(0.95, 0.30, 0.05), vec3(1.0, 0.62, 0.2), mt) * (0.7 + 0.3 * (1.0 - fs) + 0.35 * mt) * uSil.r;   /* CERCA-1: asta encendida (11 mm de grosor) y la punta que brilla */ gl_FragColor = vec4(rn, 0.95);   /* v10f: el asta y la punta con su forma (casi pegado a la malla, 4 mm; el centro claro y los cantos oscuros como un cilindro; el metal de la punta algo más amarillo) */   /* v10a: color PROPIO (rojo-naranja, tono ≈ 10°) con mezcla normal; sumado sobre el bronce daba oro */\n}'); };
   m.side = THREE.FrontSide; m.transparent = true; m.blending = THREE.NormalBlending; m.depthWrite = false; m.polygonOffset = true; m.polygonOffsetFactor = -1; m.polygonOffsetUnits = -2; m.fog = false;
   m.customProgramCacheKey = () => 'ob-p1-aviso-arma'; return m;
 }
@@ -228,6 +228,7 @@ export const CERCA = { n: 22, d: [13, 32, 80] };   /* cuántos con el nivel fino
 /* cuánto dura la mezcla al entrar en cada movimiento (s) */
 const OFS = false;   /* v10c: arranque de los que empujan por su sitio en la fila (apagado: subía los cruces de los momentos del duelo) */
 const HUIDAS = ['huir', 'huirB'];   /* OB-P1v10g: huirA (16_55) fuera: su lanza baja cruzaba al compañero de delante */
+const RECULA_CUBRE = false;   /* CERCA-1: el recula con «cubre» (escudo al frente) subía los cruces de escudo de «cede» en ob-p1-atraviesa: retirado; recula usa encaja */
 const SUAVE = { andar: 1, empuje: 1, quieto: 1, cubre: 1 };
 const FUNDE = { caer: 0.12, lanzada: 0.14, encaja: 0.3, abierto: 0.12, cubre: 0.16, huir: 0.3, empuje: 0.35, andar: 0.28, quieto: 0.38 };
 const azar = (s, k) => { const v = Math.sin(s * 127.1 + k * 311.7) * 43758.5453; return v - Math.floor(v); };
@@ -288,6 +289,7 @@ export async function crearHoplitas({ escena, cap = 96 }) {
 
   /* qué movimiento toca a un hombre ahora. → { k: clip, f: cuadro (con decimales) dentro del clip, v: cuadros por segundo, fam: familia (para la mezcla) } */
   function elige(h, ahora, V, dt) {
+    const quieto0 = (k, t) => { const c = C[k]; return { k, f: (Math.max(0, t) * c.fps) % (c.n - 1), v: c.fps }; };
     const sem = V.sem, en = (k, t) => { const c = C[k]; return { k, f: Math.min(Math.max(0, t) * c.fps, c.n - 1), v: c.fps }; };
     const ciclo = (k, fase) => { const c = C[k]; return { k, f: (((fase % 1) + 1) % 1) * (c.n - 1), v: 0 }; };
     if (!h.vivo) { const r = en('caer' + (1 + Math.floor(sem * 2.999)), ahora - h.muerto.t); r.fam = 'caer'; return r; }
@@ -304,7 +306,8 @@ export async function crearHoplitas({ escena, cap = 96 }) {
       if (d.fase === 'arma' || d.fase === 'golpe' || d.fase === 'recupera') {
         if (d.fase === 'arma' && V.tArma !== d.t0) { V.tArma = d.t0; V.nLanz = (V.nLanz || 0) + 1; }
         /* v10c · CA23: dos vecinos de la primera fila nunca arman la misma lanzada */ const k = 'lanzada' + (1 + (h.col | 0) % 2), c = C[k], tA = Math.max(0.1, c.golpe - DUELO.golpe);
-        let t; if (d.fase === 'arma') { const p = Math.min(1, Math.max(0, (ahora - d.t0) / Math.max(0.05, d.fin - d.t0))); t = tA * (0.35 * p + 0.65 * p * p); }
+        let t; if (d.fase === 'arma' && d.amago) { const p = Math.min(1, Math.max(0, (ahora - d.t0) / Math.max(0.05, d.corta - d.t0))); t = tA * 0.55 * Math.sin(Math.PI * Math.min(1, p * 1.15)); }   /* CERCA-1 · el amago: media lanzada que se recoge antes de llegar */
+        else if (d.fase === 'arma') { const p = Math.min(1, Math.max(0, (ahora - d.t0) / Math.max(0.05, d.fin - d.t0))); t = tA * (0.35 * p + 0.65 * p * p); }
         else if (d.fase === 'golpe') t = tA + Math.min(DUELO.golpe, ahora - d.fin);
         else t = c.golpe + (ahora - (d.hasta - DUELO.recupera));
         const r = en(k, t); r.fam = 'lanzada';
@@ -328,6 +331,7 @@ export async function crearHoplitas({ escena, cap = 96 }) {
       }
       if (d.fase === 'abierto' && ABIERTO) { const r = en('abiertoX', ahora - (d.hasta - DUELO.abierto)); r.fam = 'abierto'; return r; }
     }
+    if (RECULA_CUBRE && h.recula > ahora && h.reculaPaso === 0.5 && h.recula - ahora < 0.45) { const r = quieto0('cubre', 0.45 - (h.recula - ahora)); r.fam = 'cubre'; return r; }   /* CERCA-1 · recula: medio paso atrás tras el escudo (el golpe se queda corto) */
     if (h.recula > ahora && h.recula - ahora < 0.9) { const r = en(azar(sem, 15) < 0.5 ? 'encaja' : 'encaja2', 0.9 - (h.recula - ahora)); r.fam = 'encaja'; return r; }
     /* v8: a unos 6 m del enemigo las dos primeras filas bajan la lanza a la estocada, cada uno a su hora (Tuc. 5.70; plan v7, s. 6–8); trabados, la 3.ª y
        la 4.ª la llevan inclinada sobre los de delante */
@@ -348,7 +352,7 @@ export async function crearHoplitas({ escena, cap = 96 }) {
   let tAnt = null, NCUADRO = 0; const porId = new Map(), ALC = {};
   /* adel: segundos que el dibujo va por delante del último paso de las reglas (para que nadie ande a saltos de 1/30 s) */
   /* v9 · el tirón: cuando tu golpe entra, el herido se va hacia atrás un palmo y vuelve (0,42 s). Solo dónde se pinta; el motor no cambia */
-  const PASOATRAS = new Map(), PASOV = new Map(), TIRON = new Map(), TIRADO = new Map(), tiron = (h, dx, dz, t) => { const l = Math.hypot(dx, dz) || 1; TIRON.set(h.id, { dx: dx / l, dz: dz / l, t }); };
+  const TANTEO = new Map(), PASOATRAS = new Map(), PASOV = new Map(), TIRON = new Map(), TIRADO = new Map(), tiron = (h, dx, dz, t) => { const l = Math.hypot(dx, dz) || 1; TIRON.set(h.id, { dx: dx / l, dz: dz / l, t }); };
   function pinta(hombres, camara, ahora, { oculta = null, lejosCam = 0.8, ver = () => true, H = null, adel = 0 } = {}) {
     const t = ahora + adel, dt = tAnt == null ? 0 : Math.min(0.1, Math.max(0, t - tAnt)); tAnt = t; NCUADRO++;
     for (const b of ['a', 'b']) { for (const tr of T[b]) { tr.limpiar(); if (tr.ik) tr.ik.limpia(); } SIL[b].limpiar(); for (const c of CAPAS[b]) c.limpiar(t); for (const y of YELMOS[b]) y.limpiar(); }
@@ -481,6 +485,8 @@ export async function crearHoplitas({ escena, cap = 96 }) {
       /* OB-P1v10f · LA HUIDA SE ABRE: el que huye corre a su velocidad (0,8–1,2×) y con su desvío (±12°) desde que echó a correr; solo se pinta */
       if (h.vivo && h.huye && h.tHuye != null) { const e = Math.min(6, Math.max(0, t - h.tHuye)), fH = 1 + 0.04 * ((h.fila | 0) - 3) + 0.08 * (azar(h.semilla, 31) - 0.5), dv = -0.06 * ((h.col | 0) - 3.5) + 0.06 * (azar(h.semilla, 32) - 0.5), k = e * Math.min(1, e / 1.5);   /* los de atrás (huyeron antes) más deprisa y cada columna hacia su lado: se abren sin cruzarse */
         x += ((fH - 1) * h.vx - h.vz * dv) * k; z += ((fH - 1) * h.vz + h.vx * dv) * k; }
+      /* CERCA-1 · el tanteo: medio paso de lado (0,12 m) mientras busca el hueco, y vuelve; solo se pinta, suave (sin salto) */
+      { const ob = h.vivo && h.d && h.d.fase === 'tantea' ? (h.d.lado || 1) * 0.12 : 0, k0 = TANTEO.get(h.id) || 0, k1 = k0 + (ob - k0) * Math.min(1, dt * 7); if (Math.abs(k1) > 1e-3 || ob) { TANTEO.set(h.id, k1); const yw = h.bloque.yaw; x += Math.cos(yw) * k1; z += Math.sin(yw) * k1; } else TANTEO.delete(h.id); }
       const ti = TIRON.get(h.id); if (ti) { const u = (ahora - ti.t) / 0.42; if (u < 0 || u >= 1 || !h.vivo) { TIRON.delete(h.id); TIRADO.set(h.id, 0); } else { const k = 0.3 * (u < 0.12 ? ss(u / 0.12) : 1 - ss((u - 0.12) / 0.88)); x += ti.dx * k; z += ti.dz * k; TIRADO.set(h.id, k); } }   /* v10a: tirón de 0,30 m que llega a su punto en 0,05 s (antes 0,26 m en 0,076 s); TIRADO lo lee la medida */
       /* v10a · MEDIO PASO ATRÁS: el que queda abierto (le pararon el golpe) se echa atrás ~0,5 m (se mide ≈ 0,3 m en lo pintado), rápido, y vuelve despacio al guardia: solo se pinta, el motor no se entera */
       { const ab = ABIERTO && h.vivo && h.d && h.d.fase === 'abierto', k0 = PASOATRAS.get(h.id) || 0, w0 = ab ? 14 : 5, v0 = PASOV.get(h.id) || 0, v1 = v0 + (w0 * w0 * ((ab ? 0.5 : 0) - k0) - 2 * w0 * v0) * dt, k1 = k0 + v1 * dt;   /* v10c2 · CA12: con muelle (sin el salto de 23 cm del primer cuadro) */
