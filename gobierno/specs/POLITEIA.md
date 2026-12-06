@@ -474,6 +474,7 @@ pasar el tope de una tarea, si una vuelta sube < 0,5 o si un examen de puerta (P
 | B · PN8 | 4,19 (tope 6) | CA3, CA8, CA9, CA10, CA12, CA48 ✔ (más CA11 en motor) | 8,2 (examen corto PN8, en vivo; pasa) | toque con cámara girando 2/3; el vuelo final no pasa por la Asamblea; «Lo que te espera» igual siempre; humo tumbado; Timón con una salida |
 | B · PN9 | 5,10 (tope 6) | CA4, CA5, CA7, CA13, CA29, CA32 ✔ | 8,1 (examen corto PN9, en vivo; pasa tras reexamen; 1.ª pasada 7,7) | toque con cámara girando; humo como manchas; Megacles con la misma cara en 561; postura de lamento; juez de aspecto sin pasar |
 | B · PN10 | 5,85 (tope 6) | CA15, CA26, CA28 ✔; CA14 ✔ en motor (pantalla solo dilema 1); CA16, CA23 ◐ (motor sí, en vivo no se ven) | 7,0 (examen corto PN10, en vivo; no pasa) | brazos alzados como porras; la cámara no ve caer los horoi; axon sin letras; guía vieja en el paseo; relevo PN10b ≈ 1,5 M |
+| B · PN10b | 3,05 (tope 3; pasado 0,05) | CA14 ✔ pantalla (8/8 ofrecidos y con efecto; 2–8 sin escena 3D); CA15 ✔; CA16 ✔ (cámara ve caer los horoi, barco con 5); CA23 ✔ (axones con letras, 5/5) | 7,75 (examen corto PN10b, en vivo; no pasa) | brazo alzado de otro tono; recuento desfasado; campesinas sin postura de empujar; relevo PN10c ≈ 0,8 M |
 
 ## Lista del vigía antes de abrir una sesión
 - [ ] `node gobierno/analizar.mjs --spec gobierno/specs/POLITEIA.md --estricto`: 0 CRÍTICO y 0 ALTO (salvo «tarea fuera del tablero» antes de reescribir el Carril PN).
