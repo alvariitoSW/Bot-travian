@@ -39,11 +39,20 @@ const CSS_PN7 = `#pc-linea{font-size:12px;line-height:1.25;text-align:center;pad
 @media (orientation:landscape){#pc-pagina.pc-mundo{padding:0 10px 8px}#pc-pagina.pc-mundo .pc-caja{width:min(100%,600px);display:grid;grid-template-columns:1fr auto;column-gap:12px;align-items:end;padding:7px 12px}#pc-pagina.pc-mundo .pc-caja>*:not(.pc-bots){grid-column:1}#pc-pagina.pc-mundo .pc-bots{grid-column:2;grid-row:1/span 4;margin:0}#pc-pagina.pc-mundo p{font-size:13.5px;margin:0 0 2px}#pc-pagina.pc-mundo h2{font-size:14px}}
 #pc-toca b{position:absolute;bottom:0;left:0;transform:translateX(-50%);white-space:nowrap;font:700 15px Georgia,serif;color:#ffe08a;background:rgba(28,19,10,.85);border:1px solid #ffcf3a;border-radius:10px;padding:5px 11px;box-shadow:0 0 10px #ffcf3a88}`;   /* PN7f: ayuda «Toca a …» sobre quien te espera (hablar es tocarle; ya no se mantiene el dedo) */   /* PN7b: flecha al borde que apunta al aro de la guía cuando no se ve */
 
+/* PN9 (CA4): el salto de años sobre la ciudad: título grande arriba y una línea; la capa tapa los toques mientras dura (unos segundos) */
+const CSS_PN9 = `#pc-salto{position:absolute;inset:0;z-index:8;pointer-events:auto;touch-action:none}#pc-salto[hidden]{display:none}
+#pc-salto .pc-salto-caja{position:absolute;left:8px;right:8px;top:calc(13% + env(safe-area-inset-top));margin:0 auto;max-width:560px;padding:14px 14px 16px;text-align:center;color:#fff6dc;text-shadow:0 2px 5px #000,0 0 12px #000;background:radial-gradient(ellipse at center,rgba(22,14,6,.62) 0%,rgba(22,14,6,.38) 55%,rgba(22,14,6,0) 75%)}
+#pc-salto b{display:block;font:700 31px/1.15 Cinzel,Georgia,serif;letter-spacing:.03em;color:#ffe7a8}
+#pc-salto p{margin:10px auto 0;font:19px/1.35 Georgia,serif}#pc-salto p:empty{display:none}
+#pc-salto .pc-ent{animation:pcSaltoEnt .7s ease-out}@keyframes pcSaltoEnt{from{opacity:0;transform:translateY(8px)}}
+@media (orientation:landscape){#pc-salto .pc-salto-caja{top:54px;padding:8px 14px 10px}#pc-salto b{font-size:25px}#pc-salto p{font-size:17px;margin-top:5px}}`;
+
 export function abrir(opciones) {
   cerrar();
   if (!document.querySelector('link[data-pc-css]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'css/politeia-ciudad.css'; l.dataset.pcCss = '1'; document.head.appendChild(l); }
   if (!document.getElementById('pc-css-pn7')) { const st = document.createElement('style'); st.id = 'pc-css-pn7'; st.textContent = CSS_PN7; document.head.appendChild(st); }
-  const R = document.createElement('div'); R.id = 'pc-ciudad'; R.innerHTML = HTML; document.body.appendChild(R);
+  if (!document.getElementById('pc-css-pn9')) { const st = document.createElement('style'); st.id = 'pc-css-pn9'; st.textContent = CSS_PN9; document.head.appendChild(st); }
+  const R = document.createElement('div'); R.id = 'pc-ciudad'; R.innerHTML = HTML + '<div id="pc-salto" hidden><div class="pc-salto-caja"><b></b><p></p></div></div>'; document.body.appendChild(R);
   const o = crearCiudad(opciones || {}, R); actual = o; return o;
 }
 
@@ -509,7 +518,7 @@ function crearCiudad(opciones, R) {
   function pintarGente(t) {
     for (const p of gente) {
       const [tl, rl, gy] = gesto(p, t);
-      if (p.obj) { p.obj.visible = p.sombra.visible = !p.oculta; if (p.oculta) continue; const y = Hp(p.x, p.z) + (p.dy || 0), b = p.anda ? Math.abs(Math.sin(t * 6.2)) * 0.03 : 0; p.obj.position.set(p.x, y + b + gy, p.z); p.obj.rotation.set(tl, p.yaw, rl + (p.anda ? Math.sin(t * 6.2) * 0.05 : 0)); p.obj.scale.setScalar(p.k); p.sombra.position.set(p.x, y + 0.07, p.z); continue; }
+      if (p.obj) { p.obj.visible = p.sombra.visible = !p.oculta; if (p.oculta) continue; const y = Hp(p.x, p.z) + (p.dy || 0), b = p.anda ? Math.abs(Math.sin(t * 6.2)) * 0.03 : 0; p.obj.position.set(p.x, y + b + gy, p.z); p.obj.rotation.set(tl + (p.encorva || 0), p.yaw, rl + (p.anda ? Math.sin(t * 6.2) * 0.05 : 0)); p.obj.scale.setScalar(p.k); p.sombra.position.set(p.x, y + 0.07, p.z); if (p === solon && edadVis.u) edadVis.u.y.value = p.obj.position.y + edadVis.yRel * p.k; continue; }
       eul.set(tl, p.yaw, rl); dq.setFromEuler(eul); dsc.setScalar(p.oculta ? 0.0001 : p.k); p.sombra.visible = !p.oculta; const y = Hp(p.x, p.z);
       dm.compose(dv.set(p.x, y + 0.04 + gy, p.z), dq, dsc); p.g.m.setMatrixAt(p.i, dm);
       p.g.a[p.i] = UN.frameOf(p.anda ? p.g.u.clips.walk : p.g.u.clips.idle, (p.anda ? t * (0.55 + p.vel * 0.42) : t) + p.fase);
@@ -596,6 +605,52 @@ function crearCiudad(opciones, R) {
     for (let i = 0; i < 4; i++) { const th = i / 4 * 6.283 + 0.4, x = LUG.agora.x + 2 + Math.sin(th) * 1.1, z = LUG.agora.z + 13 + Math.cos(th) * 1.1; const p = persona('ciudadana', '#8f3a28', x, z, 0.45, 'Vecino enfadado'); if (!p) continue; p.estatico = true; p.oculta = true; p.yaw = Math.atan2(LUG.agora.x + 2 - x, LUG.agora.z + 13 - z); p.sgest = 0.4 * i; corrillo.push(p); }
     NP.forEach(([x, z, c, col], i) => { const p = persona(c, col, x + (azar() - 0.5), z + (azar() - 0.5), 0.43 + azar() * 0.05, 'Vecina'); vecinosNP.push(p); if (i < 3) { p.estatico = true; p.yaw = azar() * 6; } else p.espera = azar() * 3; });
   }
+
+  /* ---------------- PN9 · CA29: el gobernante envejece. Tres etapas: hasta 54, como siempre; de 55, canas (pelo y barba grises);
+     de 65, además bastón en la mano, algo encorvado y paso más lento. La edad sale del motor (resumen().edad del gobernante en su año). ---------------- */
+  const edadVis = { edad: 40, etapa: 0, u: null, baston: null, yRel: 1.5 };
+  const VEL_EDAD = [1, 0.85, 0.58];   // m/s relativos: 3,1 → 2,6 → 1,8
+  function prepararEdad() {
+    solon.obj.position.set(0, 0, 0); solon.obj.rotation.set(0, 0, 0); solon.obj.scale.setScalar(1); solon.obj.updateMatrixWorld(true);
+    const caja = new THREE.Box3().setFromObject(solon.obj, true), alto = caja.max.y - caja.min.y; edadVis.yRel = caja.min.y + alto * 0.835;   // de la barbilla para arriba
+    const u = { canas: { value: 0 }, y: { value: 99 } }; edadVis.u = u;
+    solon.obj.traverse((m) => { if (!m.isMesh) return; m.material = m.material.clone();
+      m.material.onBeforeCompile = (sh) => { sh.uniforms.uCanas = u.canas; sh.uniforms.uCanasY = u.y;
+        sh.vertexShader = 'varying float vCanasY;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n vCanasY = (modelMatrix * vec4(transformed, 1.0)).y;');
+        sh.fragmentShader = 'uniform float uCanas; uniform float uCanasY; varying float vCanasY;\n' + sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+ { float lum = dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114)); float zona = smoothstep(uCanasY - 0.03, uCanasY + 0.03, vCanasY);
+   float pelo = 1.0 - smoothstep(0.17, 0.29, lum); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.74, 0.73, 0.70) * (0.78 + lum * 0.6), uCanas * zona * pelo); }`); };
+      m.material.customProgramCacheKey = () => 'pc-canas'; });
+    /* el bastón: una vara de olivo con el puño doblado, en la mano derecha (el modelo mira a +z: su derecha es -x) */
+    const mb = new THREE.MeshLambertMaterial({ color: 0x6e4b2a }), b = new THREE.Group(), largo = alto * 0.56;
+    const palo = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.03, largo, 8), mb); palo.position.y = largo / 2; b.add(palo);
+    const puno = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.026, 0.16, 8), mb); puno.rotation.x = Math.PI / 2; puno.position.set(0, largo, 0.06); b.add(puno);
+    b.traverse((o) => { if (o.isMesh) o.castShadow = true; }); b.position.set(caja.min.x * 0 - alto * 0.165, caja.min.y, alto * 0.1); b.rotation.set(-0.08, 0, 0.1); b.visible = false; solon.obj.add(b); edadVis.baston = b;
+    ponEdad(edadVis.edad);
+  }
+  function ponEdad(edad) {
+    edadVis.edad = edad = +edad || 40; edadVis.etapa = edad >= 65 ? 2 : edad >= 55 ? 1 : 0; if (!edadVis.u) return;
+    edadVis.u.canas.value = [0, 0.85, 1][edadVis.etapa]; edadVis.baston.visible = edadVis.etapa === 2; solon.encorva = [0, 0.03, 0.09][edadVis.etapa];
+  }
+
+  /* ---------------- PN9 · CA4: lo que la ciudad gana en el salto largo. Casas nuevas en la ladera (el barrio sube hacia la acrópolis) y
+     el templo de piedra de Atenea en la acrópolis, desde h. 566, con las Panateneas mayores (Hurwit, The Athenian Acropolis, 1999; dictamen: la fecha, probable) ---------------- */
+  const obras = [];
+  function prepararObras() {
+    let s = 566; const az2 = () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }, ok = [];   // azar propio: no cambia el de la ciudad
+    for (let i = 0; i < 5000 && ok.length < 9; i++) { const x = -36 + az2() * 72, z = -52 + az2() * 26, h = H(x, z);
+      if (h < 3 || pend(x, z) > 0.6 || !libre(x, z, 4.2, 5.2) || Math.hypot(x - LUG.santuario.x, z - LUG.santuario.z) < 16 || Math.hypot(x - LUG.nobles.x, z - LUG.nobles.z) < 12 || Math.abs(x) > 42 - (z + 48) * 0.1 || ok.some((q) => Math.hypot(q.x - x, q.z - z) < 7.6)) continue;
+      ok.push({ x, z }); }
+    ok.sort((a, b) => b.z - a.z).forEach((q, i) => {   // de abajo arriba: crece ladera arriba
+      const { x, z } = q, k = 0.92 + az2() * 0.2, gx = H(x - 1, z) - H(x + 1, z), gz = H(x, z - 1) - H(x, z + 1), yaw = Math.atan2(gx * 6, gz * 6 + 1) * 0.7 + FRENTE;
+      let ym = 0; for (const [a, b] of [[-2.6, -2.6], [2.6, -2.6], [-2.6, 2.6], [2.6, 2.6]]) ym += H(x + a, z + b); ym /= 4;
+      const obj = staticMesh(CASAS[(i + 2) % 5]); if (!obj) return; obj.position.set(x, ym + 0.15, z); obj.rotation.y = yaw; obj.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+      obj.visible = false; scene.add(obj); obras.push({ obj, x, z, r: 3.9 * k, k: S * k, desde: -575, tanda: Math.min(2, Math.floor(i / 3)), puesta: false }); });
+    { const x = LUG.santuario.x - 13, z = LUG.santuario.z - 2; let ym = 99; for (const [a, b] of [[-5, -3], [5, -3], [-5, 3], [5, 3], [0, 0]]) ym = Math.min(ym, H(x + a, z + b));
+      const obj = staticMesh('grie_templo'); if (obj) { obj.position.set(x, ym + 0.05, z); obj.rotation.y = FRENTE; obj.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } }); obj.visible = false; scene.add(obj); obras.push({ obj, x, z, r: 6.5, k: 0.5, desde: -566, tanda: 3, puesta: false, templo: true }); } }
+    obrasPorAnio(ultM ? ultM.anio : -594);
+  }
+  function obrasPorAnio(anio) { for (const o of obras) { const v = anio >= o.desde; o.obj.visible = v; o.obj.scale.setScalar(o.k); if (v && !o.puesta) { o.puesta = true; obst.push({ x: o.x, z: o.z, r: o.r }); } } }
 
   const bocadillo = $('bocadillo'), pista = $('pista');
   function decir(html) { bocadillo.innerHTML = html; bocadillo.classList.add('pc-abierto'); }
@@ -964,7 +1019,7 @@ function irALugar(id) {
       if ((f || s) && !cam.mapa) { const a = cam.az + Math.PI; const dx = -Math.sin(cam.az) * f + Math.cos(cam.az) * s, dz = -Math.cos(cam.az) * f - Math.sin(cam.az) * s; estado.destino = { x: solon.x + dx * 3, z: solon.z + dz * 3 }; if (estado.hablando) cerrarDialogo(); void a; }
       if (estado.destino && !estado.hablando) {
         solon.vel = 0; const R = estado.ruta; while (R && R.length && Math.hypot(R[0][0] - solon.x, R[0][1] - solon.z) < 1) R.shift(); const w = R && R[0];   /* PN7f: por los caminos, si hace falta rodear */
-        const llego = andarHacia(solon, w ? w[0] : estado.destino.x, w ? w[1] : estado.destino.z, dt, API.bloqueo ? 0 : 3.1);
+        const llego = andarHacia(solon, w ? w[0] : estado.destino.x, w ? w[1] : estado.destino.z, dt, API.bloqueo ? 0 : 3.1 * VEL_EDAD[edadVis.etapa]);
         if (w) { solon.anda = true; if (llego) { if (solon.atasco) estado.ruta = null; else R.shift(); } }
         else { solon.anda = !llego; if (llego) { const dest = estado.destino; estado.destino = null; solon.anda = false; const q = estado.queHablar; estado.queHablar = null; if (q) llegarA(q, dest); else estado.sel = null; } }   /* PN7f: al llegar (o atascado) a por quien se tocó: habla, rodea o avisa */
       } else if (!estado.hablando) solon.anda = false;
@@ -974,6 +1029,7 @@ function irALugar(id) {
     if (cam.vuelo) { const V = cam.vuelo; V.tt += dt; const i = Math.min(V.paradas.length - 1, Math.floor(V.tt * 1000 / V.ms)), q = V.paradas[i];   // en tiempo de juego: cada parada se ve aunque vaya a tirones
       cam.foco = q; cam.az += dt * 0.07; if (V.i < 0) { cam.d = q.d; cam.el = q.el; } if (i !== V.i) { V.i = i; if (q.az !== undefined) cam.az = cam.az + difAng(q.az, cam.az) * 0.6; }
       cam.d += ((q.d || 15) - cam.d) * (1 - Math.exp(-dt * 1.2)); cam.el += ((q.el || 0.5) - cam.el) * (1 - Math.exp(-dt * 1.2)); }
+    if (cam.salto) pasoSalto(dt);   // PN9 (CA4): el salto de años mueve la cámara
     // cámara de seguimiento
     const fo = cam.foco, objX = cam.mapa ? 2 : fo ? fo.x : cam.fija ? cam.tx : solon.x, objZ = cam.mapa ? -16 : fo ? fo.z : cam.fija ? cam.tz : solon.z;
     cam.tx = lerp(cam.tx, objX, 1 - Math.exp(-dt * (cam.mapa ? 5 : 8))); cam.tz = lerp(cam.tz, objZ, 1 - Math.exp(-dt * (cam.mapa ? 5 : 8)));
@@ -1012,14 +1068,14 @@ function irALugar(id) {
     secoU.value += (secoMeta - secoU.value) * (1 - Math.exp(-dt * 1.5));
     if (enfado) for (const p of corrillo) if (!p.gest && t >= (p.sgest || 0)) { p.gest = { tipo: 'brazos', t0: t, dur: 1.4 }; p.sgest = t + 1.8 + azar() * 1.6; }
     { const on = guiaPaso === 'a' && !!guiaPunto && !cam.mapa; aroSuelo.visible = on; if (on) { aroSuelo.position.set(guiaPunto.x, Hp(guiaPunto.x, guiaPunto.z) + 0.12, guiaPunto.z); aroSuelo.scale.setScalar(1.3 + 0.14 * Math.sin(t * 3.2)); } }
-    for (const p of gente) if (p.voz) { const a = aroDe(p), on = (esperanIds.includes(p.voz) || p === guiaAro) && estado.hablando !== p && !cam.mapa; a.visible = on; if (on) { const sa = sitioAro(p); a.position.set(sa.x, sa.y, sa.z); a.scale.setScalar((p === guiaAro ? 1.45 : 1) * (1 + 0.12 * Math.sin(t * 3.2 + p.fase))); } }
+    for (const p of gente) if (p.voz) { const a = aroDe(p), on = (esperanIds.includes(p.voz) || p === guiaAro) && estado.hablando !== p && !cam.mapa && !cam.salto; a.visible = on; if (on) { const sa = sitioAro(p); a.position.set(sa.x, sa.y, sa.z); a.scale.setScalar((p === guiaAro ? 1.45 : 1) * (1 + 0.12 * Math.sin(t * 3.2 + p.fase))); } }
     { const s = estado.sel, on = !!s && !estado.hablando && !cam.mapa; aroSel.visible = aroCab.visible = on; if (on) { const sa = sitioAro(s), k = 1 + 0.15 * Math.sin(t * 5); aroSel.position.set(sa.x, sa.y + 0.03, sa.z); aroSel.scale.setScalar(k); aroCab.position.set(s.x, Hp(s.x, s.z) + (s.dy || 0) + 2.25, s.z); aroCab.quaternion.copy(camera.quaternion); aroCab.scale.setScalar(k * Math.max(1, camera.position.distanceTo(aroCab.position) / 8)); } }
-    { const ocu = cam.mapa || bocadillo.classList.contains('pc-abierto') || !!guiaPaso || introI >= 0 || !!cam.vuelo; if (ocu !== avOculto) { avOculto = ocu; $('avisos').style.display = ocu || !avisosL.length ? 'none' : ''; if (ocu) $('frase').style.opacity = 0; } }
+    { const ocu = cam.mapa || bocadillo.classList.contains('pc-abierto') || !!guiaPaso || introI >= 0 || !!cam.vuelo || !!cam.salto; if (ocu !== avOculto) { avOculto = ocu; $('avisos').style.display = ocu || !avisosL.length ? 'none' : ''; if (ocu) $('frase').style.opacity = 0; } }
     dtG = dt; guiaTick(); mirarAro(dt); actualizarHumo(t, dt); pintarGente(t); aguaMat.uniforms.uT.value = t;
     // rótulos
     if (cam.mapaT > 0.9) {
-      const col = [];
-      for (const [id, l] of Object.entries(LUG)) { const [x, y, ok] = proyectar(new THREE.Vector3(l.x, H(l.x, l.z) + (id === 'agora' ? 0 : 4), l.z)); const r = rots[id], mw = (r.offsetWidth || 90) / 2 + 4; col.push({ r, mw, x: clamp(x, mw, innerWidth - mw), y: clamp(y, innerWidth > innerHeight ? 78 : 96, innerHeight - 8), ok }); }
+      const col = [], tope = $('linea').getBoundingClientRect().bottom + 6;   // PN9 (CA32): ningún rótulo sube a la línea de arriba (de pie ni tumbado)
+      for (const [id, l] of Object.entries(LUG)) { const [x, y, ok] = proyectar(new THREE.Vector3(l.x, H(l.x, l.z) + (id === 'agora' ? 0 : 4), l.z)); const r = rots[id], mw = (r.offsetWidth || 90) / 2 + 4; col.push({ r, mw, x: clamp(x, mw, innerWidth - mw), y: clamp(y, Math.max(innerWidth > innerHeight ? 78 : 96, tope + (r.offsetHeight || 30)), innerHeight - 8), ok }); }
       col.sort((a, b) => a.y - b.y);                                  // empuje vertical: el que pisa a otro más arriba baja debajo de él
       for (let i = 1; i < col.length; i++) for (let j = 0; j < i; j++) if (Math.abs(col[i].x - col[j].x) < col[i].mw + col[j].mw && Math.abs(col[i].y - col[j].y) < 36) col[i].y = col[j].y + 36;
       for (const c of col) { c.r.style.transform = `translate(${c.x.toFixed(1)}px,${Math.min(c.y, innerHeight - 6).toFixed(1)}px) translate(-50%,-100%)`; c.r.style.visibility = c.ok ? 'visible' : 'hidden'; }
@@ -1097,7 +1153,7 @@ function irALugar(id) {
     if (M) ultM = M; M = ultM; const G = globalThis.POLITEIA_MOTOR; if (!M || !G) return;
     const r = G.resumen(M), est = r.estacion || 'primavera';
     pintaLinea(lineaFija || lineaTxt(r));
-    luz(est);
+    luz(est); ponEdad(r.edad); if (obras.length && !cam.salto) obrasPorAnio(r.anio);   // PN9: canas y bastón según la edad; casas y templo según el año
     const cu = M.ciudad, hambre = cu.grano < 20 || M.crisis.some((c) => c.tipo === 'hambre');
     nExtra = Math.min(3, Math.floor((cu.naves || 0) / 25));            // naves: un barco más en el muelle cada 25
     colocarBarcos(est === 'invierno');                                  // el puerto cierra en invierno: los barcos, varados en la arena
@@ -1267,7 +1323,65 @@ function irALugar(id) {
     if (bajaNoble) paradas.push({ ...FOCOS.nobles, d: 20, el: 0.7 }); paradas.push({ x: UMBRAL.x, z: UMBRAL.z, az: UMBRAL.yaw, d: 16, el: 0.55 });   // y acaba en tu casa: Solón en su puerta, de frente
     cerrarDialogo(); ponerMapa(false); solon.x = UMBRAL.x; solon.z = UMBRAL.z; solon.yaw = UMBRAL.yaw; solon.anda = false; estado.destino = null; estado.queHablar = null; estado.sel = null;
     cam.vuelo = { paradas, tt: 0, ms: API.vueloMs, i: -1 };
-    pagAbrir({ mundo: true, titulo: 'Fin ' + (est0 === 'primavera' ? 'de la ' : 'del ') + est0 + ', ' + Math.abs(anio0) + ' a.C.', frases: P.slice(0, am ? 2 : 3), espera: am ? am.texto : '', botones: [{ id: 'seguir', txt: 'Seguir: ' + sig, fn: pagCerrar }] });
+    /* PN9 (CA4): si la estación nueva viene de un salto de más de un año, «Seguir» abre la escena del salto en la ciudad */
+    const nS = M.anio - anio0, S = nS > 1 ? datosSalto(r1, nS, M.anio, anio0) : null;
+    pagAbrir({ mundo: true, titulo: 'Fin ' + (est0 === 'primavera' ? 'de la ' : 'del ') + est0 + ', ' + Math.abs(anio0) + ' a.C.', frases: P.slice(0, am ? 2 : 3), espera: am ? am.texto : '', botones: [{ id: 'seguir', txt: 'Seguir: ' + sig, fn: S ? () => { pagCerrar(); iniciarSalto(S); } : pagCerrar }] });
+  }
+
+  /* ---------------- PN9 · CA4: el salto de años en el mundo (Historia 4 de la spec) ----------------
+     Corto (2–9 años, ~6,5 s): la cámara sube sobre la ciudad 4 s con «Pasan cuatro años» y una línea, y baja a tu casa, con tu personaje algo mayor.
+     Largo (10 o más, ~14 s): sube, la ciudad crece delante (casas en la ladera, luego el templo de piedra), tres líneas una a una, y baja a
+     tu gobernante a su puerta. Nunca más de 3 líneas a la vez; sin página quieta. El tiempo es de juego: a tirones, se ven todas las etapas. */
+  const NUM = ['cero', 'un', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve', 'diez', 'once', 'doce', 'trece', 'catorce', 'quince', 'dieciséis', 'diecisiete', 'dieciocho', 'diecinueve', 'veinte',
+    'veintiún', 'veintidós', 'veintitrés', 'veinticuatro', 'veinticinco', 'veintiséis', 'veintisiete', 'veintiocho', 'veintinueve', 'treinta'];
+  const anosTxt = (n) => (n === 1 ? 'Pasa un año' : 'Pasan ' + (NUM[n] || n) + ' años');
+  /* líneas de reserva si el motor no trae resumen().salto. 561: Const. Aten. 13–14; Heródoto 1.59 (histórico) */
+  const SALTO_CORTO = ['Las tablas de tus leyes siguen en el ágora; los bandos, también.'];
+  const SALTO_561 = ['Solón volvió de su viaje.', 'Damasias quiso quedarse de arconte y lo echaron.', 'Ahora tres bandos se reparten la ciudad: la Llanura de Licurgo, la Costa de Megacles y la Montaña de Pisístrato.'];
+  const SALTO_LARGO = ['La ciudad creció mientras tanto: casas nuevas suben por la ladera.'];
+  function datosSalto(r1, n, anio, anio0) {
+    const s = r1.salto && r1.salto.n > 1 ? r1.salto : null, largo = s ? !!s.largo : n >= 10;
+    const lineas = [...(s && s.lineas && s.lineas.length ? s.lineas : largo ? (anio === -561 ? SALTO_561 : SALTO_LARGO) : SALTO_CORTO)].slice(0, largo ? 3 : 1);
+    for (let i = 0; i < lineas.length; i++) lineas[i] = lineas[i].replace(/^Pasan? [^.]*años?\.\s*/, '') || lineas[i];
+    return { n: s ? s.n : n, largo, lineas, anio, anio0, gob: r1.gobernante, edad: r1.edad, estacion: r1.estacion };
+  }
+  const CENTRO = { x: 2, z: -10 }, LADERA = { x: 0, z: -30 }, ALTO = { x: -4, z: -44 };
+  function saltoTexto(t, l) { const c = $('salto'), b = c.querySelector('b'), p = c.querySelector('p');
+    if (b.textContent !== t) { b.textContent = t; b.classList.remove('pc-ent'); void b.offsetWidth; b.classList.add('pc-ent'); }
+    if (p.textContent !== l) { p.textContent = l; p.classList.remove('pc-ent'); void p.offsetWidth; p.classList.add('pc-ent'); } }
+  function iniciarSalto(S) {
+    cerrarDialogo(); quitarFoco(); ponerMapa(false); solon.x = UMBRAL.x; solon.z = UMBRAL.z; solon.yaw = UMBRAL.yaw; solon.anda = false; estado.destino = null; estado.queHablar = null; estado.sel = null;
+    const nuevas = obras.filter((o) => S.anio >= o.desde && !(S.anio0 >= o.desde));
+    for (const o of nuevas) o.obj.visible = false;   // la ciudad de antes: lo nuevo crece delante
+    cam.salto = { ...S, tt: 0, dur: S.largo ? API.saltoLargoS : API.saltoCortoS, az0: cam.az, d0: cam.d, el0: cam.el, nuevas, vistas: 0 };
+    $('salto').hidden = false; saltoTexto(anosTxt(S.n), '');
+  }
+  function pasoSalto(dt) {
+    const Z = cam.salto; Z.tt += dt; if (API.saltoAlto != null && Z.tt > API.saltoAlto) Z.tt = API.saltoAlto;   // pruebas y capturas: la escena se detiene en ese segundo
+    const t = Z.tt, ab = (a, b, x, y) => lerp(x, y, sstep(a, b, t)), dur = Z.dur, baja = dur - (Z.largo ? 3.2 : 2.6), fin = dur - 0.9;
+    const arr = Z.largo ? LADERA : CENTRO, alto = Z.largo ? 72 : 62, elA = Z.largo ? 0.78 : 0.82, azA = Z.largo ? 0.12 : Z.az0 + 0.5;
+    let fx, fz, d, el, az;
+    if (t < baja) {   // sube (y, en el largo, mira crecer la ladera hacia la acrópolis)
+      const u = Z.largo ? 2.6 : 3.6; fx = ab(0, u, UMBRAL.x, arr.x); fz = ab(0, u, UMBRAL.z, arr.z); d = ab(0, u, Z.d0, alto); el = ab(0, u, Z.el0, elA); az = Z.az0 + difAng(azA, Z.az0) * sstep(0, u, t) + t * 0.03;
+      if (Z.largo) { fx = lerp(fx, ALTO.x, sstep(u, baja, t)); fz = lerp(fz, ALTO.z, sstep(u, baja, t)); d -= 12 * sstep(u, baja, t); az -= 0.25 * sstep(u, baja, t); }
+      Z.az1 = az; Z.fx1 = fx; Z.fz1 = fz; Z.d1 = d; Z.el1 = el;
+    } else {   // baja a su puerta, de frente, por la mañana
+      const k = sstep(baja, fin, t); fx = lerp(Z.fx1, UMBRAL.x, k); fz = lerp(Z.fz1, UMBRAL.z, k); d = lerp(Z.d1, 5.6, k); el = lerp(Z.el1, 0.2, k); az = Z.az1 + difAng(UMBRAL.yaw + 0.35, Z.az1) * k;
+    }
+    cam.foco = { x: fx, z: fz }; cam.d = d; cam.el = el; cam.az = az;
+    if (Z.largo) for (const o of Z.nuevas) {   // crecen por tandas: casas de abajo arriba, luego el templo
+      const t0 = 3.0 + o.tanda * 1.8, k = sstep(t0, t0 + 1.3, t); o.obj.visible = k > 0.01; o.obj.scale.set(o.k, o.k * Math.max(0.02, k), o.k);
+      if (k >= 1 && !o.puesta) { o.puesta = true; obst.push({ x: o.x, z: o.z, r: o.r }); } }
+    /* rótulo: corto, el título y su línea mientras sube; largo, una línea por pantalla; al bajar, quién eres y cuántos años tienes */
+    if (t >= baja) saltoTexto(Z.gob + ', ' + Z.edad + ' años', (Z.estacion ? Z.estacion.charAt(0).toUpperCase() + Z.estacion.slice(1) + ' de ' : '') + Math.abs(Z.anio) + ' a.C.');
+    else if (!Z.largo) saltoTexto(anosTxt(Z.n), t > 0.5 ? Z.lineas[0] || '' : '');
+    else { const L = Z.lineas, w = (baja - 2.4) / Math.max(1, L.length), i = t < 2.4 ? -1 : Math.min(L.length - 1, Math.floor((t - 2.4) / w)); saltoTexto(anosTxt(Z.n), i >= 0 ? L[i] : ''); Z.vistas = Math.max(Z.vistas, i + 1); }
+    if (t >= dur) finSalto();
+  }
+  function finSalto() {
+    const Z = cam.salto; cam.salto = null; cam.foco = null; $('salto').hidden = true; obrasPorAnio(Z.anio);
+    solon.x = UMBRAL.x; solon.z = UMBRAL.z; solon.yaw = aTimon(UMBRAL.x, UMBRAL.z); cam.tx = solon.x; cam.tz = solon.z; alHombro(); estado.destino = { x: ARRANQUE.x, z: ARRANQUE.z };   // sale de su puerta: se ve su paso
+    API.saltosVistos = (API.saltosVistos || 0) + 1;
   }
 
   /* ---------------- PN7·E2: Solón se presenta en el umbral de su casa (CA1) ----------------
@@ -1308,7 +1422,7 @@ function irALugar(id) {
   function escena(id) {
     const G = globalThis.POLITEIA_MOTOR; if (!G || !solon) return false;
     try { localStorage.removeItem(MARCA); } catch (e) { /* sin almacenamiento */ }
-    clearTimeout(tIntro); introI = -1; $('intro').hidden = true; pagCerrar(); lineaFija = null; dichas.clear(); cerrarDialogo(); guiaPaso = null;
+    clearTimeout(tIntro); introI = -1; $('intro').hidden = true; pagCerrar(); lineaFija = null; if (cam.salto) { cam.salto = null; cam.foco = null; $('salto').hidden = true; } dichas.clear(); cerrarDialogo(); guiaPaso = null;
     const M = G.nueva({ semilla: 7 }); aplicarMotor(M); if (opciones.alCambiar) opciones.alCambiar(M);
     solon.x = ARRANQUE.x; solon.z = ARRANQUE.z; solon.yaw = aTimon(ARRANQUE.x, ARRANQUE.z); cam.tx = solon.x; cam.tz = solon.z; alHombro();
     if (id === 'E2') { introIniciar(); return true; }
@@ -1323,6 +1437,15 @@ function irALugar(id) {
     /* PN8: E7, ante el heraldo con su dilema abierto; E11, queda 1 rato (el aviso, en el diálogo de Megacles); E12, fin de estación en el mundo */
     if (id === 'E7') { guiaVa('e'); hablarCon('nobles'); responder(0); cerrarDialogo(); guiaVa('f'); return hablarCon('asamblea'); }
     if (id === 'E11') { guiaVa('e'); hablarCon('nobles'); responder(0); cerrarDialogo(); guiaFin(); ultM.ratos = 1; aplicarMotor(); irALugar('nobles'); return hablarCon('nobles'); }
+    /* PN9: S590, salto corto (cierra el verano de 594 → invierno de 590); E15, salto largo (cierra el invierno de 590 → verano de 561, Solón 73). En marcha */
+    if (id === 'S590' || id === 'E15') {
+      guiaFin(); const M2 = ultM, meta = id === 'S590' ? [-594, 'verano'] : [-590, 'invierno'];
+      const gastar = () => { for (let k = 0; k < 5 && M2.ratos > 1; k++) { const a = G.acciones(M2).filter((x) => x.id !== 'cerrar' && x.posible !== false), e0 = M2.estacion; if (!a.length) break; G.jugar(M2, a[0].id); if (M2.estacion !== e0) break; } };
+      for (let k = 0; k < 8 && !M2.fin && !(M2.anio === meta[0] && M2.estacion === meta[1]); k++) { const e0 = M2.estacion, a0 = M2.anio; gastar(); if (M2.estacion === e0 && M2.anio === a0) G.jugar(M2, 'cerrar'); }
+      if (M2.fin) return false; gastar(); aplicarMotor(M2); if (opciones.alCambiar) opciones.alCambiar(M2);
+      hablarCon('casa'); const i = dialogo ? dialogo.acts.findIndex((a) => a.id === 'cerrar') : -1; if (i < 0 || !responder(i)) return false;
+      return pagClic('seguir') && !!cam.salto;
+    }
     if (id === 'E12') { guiaVa('e'); hablarCon('nobles'); responder(0); cerrarDialogo(); hablarCon('casa'); const i = dialogo ? dialogo.acts.findIndex((a) => a.id === 'cerrar') : -1; return i >= 0 && responder(i) && !!cam.vuelo; }
     return false;
   }
@@ -1337,7 +1460,17 @@ function irALugar(id) {
   let ult = performance.now(), cuadros = 0, tFps = ult;
   const gobernante = () => ({ x: solon.x, z: solon.z, anda: !!solon.anda, yaw: solon.yaw });
   const aPantalla = (x, z) => { const q = new THREE.Vector3(x, Hp(x, z) + 0.2, z).project(camera); return [(q.x + 1) / 2 * innerWidth, (1 - q.y) / 2 * innerHeight]; };
-  const API = window.__pciudad = { quienEn: (x, y, r = 40) => { const p = personaEn(x, y, r); return p ? (p.voz || p.nombre) : null }, responder, pruebaAtasco: () => { /* PN7e: Solón detrás de un puesto, mandado al otro lado */ const o = obst.filter((q) => q.r < 4)[0]; solon.x = o.x - o.r - 2.2; solon.z = o.z; solon.atasco = false; irA(o.x + o.r + 2.2, o.z); return { x: solon.x, z: solon.z }; }, solonEstado: () => ({ anda: !!solon.anda, destino: !!estado.destino, x: solon.x, z: solon.z }), reaccionMs: 5000, guiaEsperaS: 30, guiaCercaS: 25, guiaAyudaS: 6, ayudaToca: () => ayudaVis, bloqueo: false, hablarVecina: () => { const p = gente.find((q) => !q.voz && !q.oculta && q !== solon && q.nombre === 'Vecina'); if (p) hablar(p); return !!p; }, introMs: 6500, vueloMs: 4500, vuelo: () => (cam.vuelo ? { parada: cam.vuelo.i, de: cam.vuelo.paradas.length } : null), escena, planoInfo, holgura, pend: (x, z) => pend(x, z), alturaSuelo: (x, z) => H(x, z), altoGobernante, botonesFijos, linea: () => LINEA, intro: () => (introI >= 0 ? introI : null), saltarIntro: () => { if (introI >= 0) introFin(); }, introFrases: INTRO, aros: () => Object.entries(arosEsp).filter(([, m]) => m.visible).map(([k]) => k), timon: TIMON, introSigue: () => (introI >= 0 ? (introVa(introI + 1), true) : false), introVuelve: () => (introI >= 0 ? (introVa(0), true) : false), listo: false, fps: 0, dtMax: 0.1, estado, irA: (id) => irALugar(id), ponEn, mapa: (on) => ponerMapa(!!on), gobernante, aPantalla, lugares: LUG, hablarCon, responder, interlocutores: {}, obst, cam, genero: () => generoGrupos.map((g) => g.visible), avisos: () => avisosL.map((a) => a.txt), frase: () => $('frase').textContent, tocarAviso, motor: () => ultM, guia: () => guiaPaso, aroGuia: () => (guiaPaso === 'a' && guiaPunto && guiaOk ? { x: guiaPunto.x, z: guiaPunto.z, visible: aroSuelo.visible } : null), saltarGuia: () => guiaFin(), pagina: () => (pagAbierta ? $('pagina').innerText : null), seguir: () => pagClic('seguir'), repetir: () => pagClic('repetir'), esperan: () => esperanIds.slice(), camposSecos: () => secoMeta > 0.5, corrillo: () => corrillo.filter((p) => !p.oculta).length, muelle: () => ({ carga: cargaGrupos.every((g) => g.visible) && cargaGrupos.length > 0, plata: plataGrupos.length > 0 && plataGrupos.every((g) => g.visible) }), humoActivo: () => humos.filter((h) => !h.off).length + '/' + humos.length,
+  const API = window.__pciudad = { quienEn: (x, y, r = 40) => { const p = personaEn(x, y, r); return p ? (p.voz || p.nombre) : null }, responder, pruebaAtasco: () => { /* PN7e: Solón detrás de un puesto, mandado al otro lado */ const o = obst.filter((q) => q.r < 4)[0]; solon.x = o.x - o.r - 2.2; solon.z = o.z; solon.atasco = false; irA(o.x + o.r + 2.2, o.z); return { x: solon.x, z: solon.z }; }, solonEstado: () => ({ anda: !!solon.anda, destino: !!estado.destino, x: solon.x, z: solon.z }), reaccionMs: 5000, guiaEsperaS: 30, guiaCercaS: 25, guiaAyudaS: 6, ayudaToca: () => ayudaVis, bloqueo: false, hablarVecina: () => { const p = gente.find((q) => !q.voz && !q.oculta && q !== solon && q.nombre === 'Vecina'); if (p) hablar(p); return !!p; }, introMs: 6500, vueloMs: 4500, vuelo: () => (cam.vuelo ? { parada: cam.vuelo.i, de: cam.vuelo.paradas.length } : null), escena, planoInfo, holgura, pend: (x, z) => pend(x, z), alturaSuelo: (x, z) => H(x, z), altoGobernante, botonesFijos, linea: () => LINEA, intro: () => (introI >= 0 ? introI : null), saltarIntro: () => { if (introI >= 0) introFin(); }, introFrases: INTRO, aros: () => Object.entries(arosEsp).filter(([, m]) => m.visible).map(([k]) => k), timon: TIMON, introSigue: () => (introI >= 0 ? (introVa(introI + 1), true) : false), introVuelve: () => (introI >= 0 ? (introVa(0), true) : false), listo: false, fps: 0, dtMax: 0.1, estado, irA: (id) => irALugar(id), ponEn, mapa: (on) => ponerMapa(!!on), gobernante, aPantalla, lugares: LUG, hablarCon, responder, interlocutores: {}, obst, cam, genero: () => generoGrupos.map((g) => g.visible), avisos: () => avisosL.map((a) => a.txt), frase: () => $('frase').textContent, tocarAviso, motor: () => ultM, guia: () => guiaPaso, aroGuia: () => (guiaPaso === 'a' && guiaPunto && guiaOk ? { x: guiaPunto.x, z: guiaPunto.z, visible: aroSuelo.visible } : null), saltarGuia: () => guiaFin(), pagina: () => (pagAbierta ? $('pagina').innerText : null), seguir: () => pagClic('seguir'),
+    /* PN9: el salto en marcha (null si no), la edad que se ve, poner una edad (pruebas) y los rótulos del mapa contra la línea de arriba */
+    salto: () => { const Z = cam.salto; if (!Z) return null; const c = $('salto'); return { tt: Math.round(Z.tt * 100) / 100, dur: Z.dur, largo: Z.largo, n: Z.n, vistas: Z.vistas, titulo: c.querySelector('b').textContent, linea: c.querySelector('p').textContent,
+      lineasVis: [c.querySelector('b'), c.querySelector('p')].filter((e) => e.textContent.trim()).length + (pagAbierta ? $('pagina').querySelectorAll('.pc-caja p, .pc-caja h2').length : 0), nuevas: Z.nuevas.length, crecidas: Z.nuevas.filter((o) => o.obj.visible && o.obj.scale.y >= o.k * 0.99).length }; },
+    edad: () => ({ edad: edadVis.edad, etapa: edadVis.etapa, canas: edadVis.u ? edadVis.u.canas.value : 0, baston: !!(edadVis.baston && edadVis.baston.visible), vel: Math.round(3.1 * VEL_EDAD[edadVis.etapa] * 100) / 100, encorva: solon ? solon.encorva || 0 : 0 }),
+    ponEdad: (e) => { ponEdad(e); return API.edad(); },
+    obras: () => obras.map((o) => ({ templo: !!o.templo, visible: o.obj.visible, desde: o.desde })),
+    rotSolapes: () => { const L = $('linea').getBoundingClientRect(), V = [...$('rotulos').querySelectorAll('.pc-rot')].filter((r) => r.style.display !== 'none' && r.style.visibility !== 'hidden').map((r) => r.getBoundingClientRect()).filter((b) => b.width > 0);
+      const cruza = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+      return { n: V.length, solapes: V.filter((b) => cruza(b, L)).length, cortados: V.filter((b) => b.left < 0 || b.top < 0 || b.right > innerWidth || b.bottom > innerHeight).length, linea: Math.round(L.bottom), arriba: V.length ? Math.round(Math.min(...V.map((b) => b.top))) : null }; },
+    saltoCortoS: 6.5, saltoLargoS: 14, repetir: () => pagClic('repetir'), esperan: () => esperanIds.slice(), camposSecos: () => secoMeta > 0.5, corrillo: () => corrillo.filter((p) => !p.oculta).length, muelle: () => ({ carga: cargaGrupos.every((g) => g.visible) && cargaGrupos.length > 0, plata: plataGrupos.length > 0 && plataGrupos.every((g) => g.visible) }), humoActivo: () => humos.filter((h) => !h.off).length + '/' + humos.length,
     /* PN7b: para la prueba del recorrido real: dónde queda el aro de la guía (en pantalla, tapado) y si hay flecha; a cuánto queda la cámara; quién está en pantalla */
     vistaAro: () => ({ ...vistaAro }), hayPersona: (x, y, r = 90) => !!personaEn(x, y, r), campesino: () => gente.some((q) => q.nombre === 'Campesino' && Math.hypot(q.x - LUG.puerta.x, q.z - LUG.puerta.z) < 8), elevacion: () => { const c = camera.position, dx = c.x - solon.x, dz = c.z - solon.z; return Math.atan2(c.y - cabeza(solon), Math.hypot(dx, dz)); },
     enPantalla: (voz) => { const q = gente.find((g) => g.voz === voz); if (!q) return null; camera.updateMatrixWorld(); const a = posGente(q, 0.1).project(camera), b = posGente(q, 1.7).project(camera), sx = (a.x + 1) / 2 * innerWidth, y0 = (1 - a.y) / 2 * innerHeight, y1 = (1 - b.y) / 2 * innerHeight; return { x: sx, y0, y1, dentro: a.z < 1 && sx > 0 && sx < innerWidth && y1 > 0 && y0 < innerHeight, alto: Math.abs(y0 - y1), tapado: tapa(camera.position.x, camera.position.y, camera.position.z, q.x, Hp(q.x, q.z) + 1.2, q.z, 0.3) }; } };
@@ -1383,7 +1516,7 @@ function irALugar(id) {
     for (const [dic, lista] of [[cargaL, cargaGrupos], [plataL, plataGrupos]]) for (const [k, m] of Object.entries(dic)) { const g = staticInstances(k, m); if (!g) continue; g.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } }); scene.add(g); lista.push(g); solidos.push(g); }
     for (const [k, m] of Object.entries(genero)) { const g = staticInstances(k, m); if (!g) continue; g.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } }); scene.add(g); generoGrupos.push(g); solidos.push(g); }
     for (const b of BARCOS) { const obj = staticMesh('barco'); obj.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } }); scene.add(obj); solidos.push(obj); barcos.push({ obj, m: b.m, a: b.a, ex: b.ex || 0 }); }
-    crear();
+    crear(); prepararEdad(); prepararObras();
     cam.tx = solon.x; cam.tz = solon.z; alHombro(); pista.textContent = 'Toca el suelo para andar · arrastra para girar · pellizca para acercar';
     aplicarMotor(); if (debeIntro()) introIniciar(); else guiaIniciar();
     paso(0.016, 3.0); paso(0.016, 3.0);

@@ -27,7 +27,7 @@ const URL0 = 'http://127.0.0.1:' + srv.address().port;
 let chromium; try { chromium = createRequire(import.meta.url)('playwright').chromium; } catch (e) { console.log('MAL   no hay playwright: ' + e.message); process.exit(1); }
 const br = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 if (CAP) fs.mkdirSync(DIR, { recursive: true });
-const errores = [];
+const errores = [], PN9 = process.argv.includes('--pn9');   // PN9: solo el tramo del salto de años, la edad y el mapa tumbado (≈ 4 min)
 const foto = async (p, n) => { if (CAP && quiere(parseInt(n))) await p.screenshot({ path: path.join(DIR, 'PN3-' + n + '.jpg'), type: 'jpeg', quality: 88 }); };
 async function abrirPagina(w, h, dsf = 2, conIntro = false) {
   const ctx = await br.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: dsf, hasTouch: true, serviceWorkers: 'block' });
@@ -47,7 +47,51 @@ const gob = p => p.evaluate(() => window.__pciudad.gobernante());
 const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 const andar = async (p, x, z, ms = 5500) => { const [sx, sy] = await p.evaluate(([x, z]) => window.__pciudad.aPantalla(x, z), [x, z]); await p.touchscreen.tap(sx, sy); await p.waitForTimeout(ms); };
 const esperar = (p, ms) => p.waitForTimeout(ms);
+/* ---------- PN9: salto corto (S590) y largo (E15) en la ciudad, edad visible (CA29) y mapa tumbado sin rótulos bajo la línea (CA32) ----------
+   Capturas (siempre, 2×, JPEG 90): POL-16-salto-corto.jpg, POL-16-salto-561.jpg, POL-30-mapa-tumbado.jpg */
+async function tramoPN9() {
+  fs.mkdirSync(DIR, { recursive: true });
+  const cap = (p, nom) => p.screenshot({ path: path.join(DIR, nom), type: 'jpeg', quality: 90 });
+  /* sigue la escena hasta que acaba; para en el segundo «alto» (si se da), hace la captura y la suelta */
+  async function seguirSalto(p, alto, nom) {
+    const o = { maxLineas: 0, titulos: new Set(), lineas: new Set(), vistas: 0, nuevas: 0, crecidas: 0, muestras: 0 };
+    if (alto != null) await p.evaluate((a) => { window.__pciudad.saltoAlto = a; }, alto);
+    const t0 = Date.now();
+    while (Date.now() - t0 < 240000) {
+      const s = await p.evaluate(() => window.__pciudad.salto()); if (!s) break; o.muestras++; o.largo = s.largo; o.n = s.n;
+      o.maxLineas = Math.max(o.maxLineas, s.lineasVis); o.titulos.add(s.titulo); if (s.linea) o.lineas.add(s.linea); o.vistas = Math.max(o.vistas, s.vistas); o.nuevas = s.nuevas; o.crecidas = Math.max(o.crecidas, s.crecidas);
+      if (alto != null && s.tt >= alto) { await p.waitForTimeout(2500); if (nom) await cap(p, nom); alto = null; await p.evaluate(() => { window.__pciudad.saltoAlto = null; }); }
+      await p.waitForTimeout(500);
+    }
+    o.titulos = [...o.titulos]; o.lineas = [...o.lineas]; return o;
+  }
+  const g = await abrirPagina(390, 844), P = (f, a) => g.evaluate(f, a);
+  await P(() => { window.__pciudad.dtMax = 0.3; });
+  ok(await P(() => window.__pciudad.escena('S590')), 'PN9 S590: al cerrar el verano de 594 y pulsar «Seguir», arranca el salto en la ciudad');
+  const c = await seguirSalto(g, 3.2, 'POL-16-salto-corto.jpg');
+  const e1 = await P(() => ({ ...window.__pciudad.edad(), vistos: window.__pciudad.saltosVistos, linea: document.querySelector('#pc-linea').textContent }));
+  ok(!c.largo && c.n === 4 && c.titulos.includes('Pasan cuatro años') && c.lineas.length === 2 && !/^Pasan/.test(c.lineas[0]) && c.maxLineas <= 3 && e1.vistos === 1, 'PN9 CA4 salto corto: «Pasan cuatro años», 1 línea, ≤ 3 líneas a la vez, la escena acaba sola (' + JSON.stringify(c) + ')');
+  ok(c.titulos.includes('Solón, 44 años') && e1.edad === 44 && /Invierno · 590 a\.C\. · Solón, 44/.test(e1.linea), 'PN9 salto corto: baja a Solón, ahora con 44 años (' + JSON.stringify(e1) + ')');
+  ok(await P(() => window.__pciudad.escena('E15')), 'PN9 E15: al cerrar el invierno de 590 y pulsar «Seguir», arranca el salto largo');
+  const L = await seguirSalto(g, 13.0, 'POL-16-salto-561.jpg');
+  const e2 = await P(() => ({ ...window.__pciudad.edad(), vistos: window.__pciudad.saltosVistos, obras: window.__pciudad.obras(), anio: window.__pciudad.motor().anio }));
+  ok(L.largo && L.n === 29 && L.titulos.includes('Pasan veintinueve años') && L.vistas === 3 && L.lineas.length === 4 && L.maxLineas <= 3, 'PN9 CA4 salto largo: «Pasan veintinueve años», 3 líneas una por pantalla, ≤ 3 a la vez (' + JSON.stringify({ ...L, titulos: L.titulos.length }) + ')');
+  ok(L.nuevas >= 5 && L.crecidas === L.nuevas && e2.obras.every((o) => o.visible) && e2.obras.some((o) => o.templo), 'PN9 salto largo: la ciudad crece delante (casas nuevas y templo de piedra, ' + L.nuevas + ' obras)');
+  ok(e2.anio === -561 && e2.edad === 73 && e2.etapa === 2 && e2.baston && e2.canas === 1 && L.titulos.includes('Solón, 73 años') && L.lineas.includes('Verano de 561 a.C.'), 'PN9 salto largo: baja a Solón, 73 años, con canas y bastón (' + JSON.stringify(e2).slice(0, 160) + ')');
+  const et = await P(() => [40, 58, 70].map((e) => window.__pciudad.ponEdad(e)));
+  ok(et[0].etapa === 0 && !et[0].canas && !et[0].baston && et[1].etapa === 1 && et[1].canas > 0 && !et[1].baston && et[2].etapa === 2 && et[2].baston && et[2].vel < et[1].vel && et[1].vel < et[0].vel, 'PN9 CA29: tres etapas de edad (40, 55+ canas, 65+ bastón y paso más lento): ' + et.map((e) => e.edad + ':' + e.etapa + '/' + e.vel + ' m/s').join(' · '));
+  /* E12 sigue igual (fin de estación sin salto) */
+  const e12 = await P(() => { const G = window.__pciudad; const a = G.escena('E12') && !!G.vuelo() && /Seguir: verano/.test(G.pagina() || ''); G.seguir(); return a && !G.salto() && G.motor().estacion === 'verano'; });
+  ok(e12, 'PN9: el fin de estación sin salto (E12) sigue cerrando sin escena de años');
+  /* CA32: el mapa, de pie y tumbado: 0 rótulos sobre la línea de arriba, 0 cortados */
+  const mapa = async (p) => { await p.locator('#pc-mapa').click(); await p.waitForFunction(() => window.__pciudad.cam.mapaT > 0.97, null, { timeout: 60000 }); await p.waitForTimeout(3000); return p.evaluate(() => window.__pciudad.rotSolapes()); };
+  const m1 = await mapa(g); await g.close();
+  const t = await abrirPagina(844, 390); const m2 = await mapa(t); await cap(t, 'POL-30-mapa-tumbado.jpg'); await t.close();
+  ok(m1.n >= 8 && m1.solapes === 0 && m1.cortados === 0, 'PN9 CA32 mapa de pie: 0 rótulos sobre la línea de arriba, 0 cortados (' + JSON.stringify(m1) + ')');
+  ok(m2.n >= 8 && m2.solapes === 0 && m2.cortados === 0, 'PN9 CA32 mapa tumbado (844×390): 0 rótulos sobre la línea de arriba, 0 cortados (' + JSON.stringify(m2) + ')');
+}
 try {
+  if (PN9) await tramoPN9(); else {
   // ---------- vertical 390x844 ----------
   const p = SOLO.length ? null : await abrirPagina(390, 844);
   if (p) {
@@ -531,6 +575,7 @@ try {
   ok(await q.evaluate(() => !document.querySelector('#pc-ciudad') && !window.__pciudad), 'Salir quita el contenedor y limpia __pciudad');
   await q.close();
 
+  }
   const mal = errores.filter(x => !/Failed to load resource|favicon/i.test(x));
   ok(mal.length === 0, 'sin errores de consola ni pageerror (' + mal.slice(0, 3).join(' / ') + ')');
 } catch (err) { ok(false, 'la prueba se rompió: ' + (err && err.stack || err)); }
