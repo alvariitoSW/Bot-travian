@@ -43,8 +43,8 @@
 
   // Personas. `bando`: llanura | costa | montana | null. `muerteHist`: año histórico si se conoce (null: sin dato, vale el riesgo por edad).
   const PERSONAS = [
-    { id: 'solon', nombre: 'Solón', nacio: -634, muerteHist: -558, casa: 'codro', bando: null, real: true, etiqueta: 'histórico', fuente: 'Plutarco, Solón 1, 32; Diógenes Laercio 1.62 (fechas aproximadas)' },
-    { id: 'focilo', nombre: 'Fócilo', nacio: -614, muerteHist: null, casa: 'codro', bando: null, real: false, etiqueta: LJ, fuente: INV + '; hijo de Solón, que no consta en las fuentes' },
+    { id: 'solon', nombre: 'Solón', nacio: -634, muerteHist: -560, casa: 'codro', bando: null, real: true, etiqueta: 'histórico', fuente: 'Plutarco, Solón 1, 32 (muere h. 560/559, poco después del golpe de Pisístrato); Diógenes Laercio 1.62 (fechas aproximadas)' },
+    { id: 'focilo', nombre: 'Fócilo', nacio: -606, muerteHist: null, casa: 'codro', bando: null, real: false, etiqueta: LJ, fuente: INV + '; hijo de Solón, que no consta en las fuentes' },
     { id: 'megacles', nombre: 'Megacles', nacio: -624, muerteHist: null, casa: 'alcmeonidas', bando: 'costa', real: true, etiqueta: 'probable', fuente: 'Heródoto 1.59–61, 6.125–131 (el de 594 es probable)' },
     { id: 'licurgo', nombre: 'Licurgo', nacio: -620, muerteHist: null, casa: 'boutadas', bando: 'llanura', real: true, etiqueta: 'histórico', fuente: 'Heródoto 1.59; Aristóteles, Const. Aten. 13' },
     { id: 'pisistrato', nombre: 'Pisístrato', nacio: -600, muerteHist: -527, casa: 'pisistratidas', bando: 'montana', real: true, etiqueta: 'histórico', fuente: 'Heródoto 1.59–64; Aristóteles, Const. Aten. 14–17 (fechas discutidas)' },
@@ -262,6 +262,11 @@
     ['Victoria griega en Salamina.', 'Heródoto 8.83–96']
   ];
   CALENDARIO.forEach((c, i) => { c.deVerdad = { texto: DEVERDAD[i][0], fuente: DEVERDAD[i][1] }; });
+  // PN12 (CA19): id de la escena 3D de la ciudad que enseña el suceso de cada estación (null: solo texto). Las fuentes, en cada estación y en DEVERDAD.
+  // ley: la Asamblea vota las leyes de Solón · salamina: la bahía · anarquia: el año sin arconte (dilema 3) · guardia: Pisístrato pide guardia (dilema 6)
+  // porras: Pisístrato con sus porreros en la acrópolis (Heródoto 1.59, 1.64) · maraton: los hoplitas salen por la puerta (Heródoto 6.103).
+  const ESCENAS = ['ley', 'salamina', 'anarquia', 'guardia', 'porras', null, null, null, 'maraton', null, null, null];
+  CALENDARIO.forEach((c, i) => { c.escena = ESCENAS[i] || null; });
   CIERRE.deVerdad = { texto: 'Los griegos vencen en Platea y en Mícale.', fuente: 'Heródoto 9' };
   Object.assign(TEXTOS, {
     guia: 'La época dura 12 estaciones, de 594 a 479 a.C. Pierdes si una crisis llega a lo más alto sin atender, si te destierran, te condenan, te matan o tu casa se queda sin sucesor. Morir de viejo no es perder.',
@@ -348,14 +353,14 @@
     { id: 'pisistrato', nombre: 'Pisístrato', bando: 'montana', postura: 'favor', frase: 'El hombre libre no se vende.', etiqueta: LJ, fuente: 'Plutarco, Solón 29 (pariente y amigo de Solón; nació h. 600: joven en 594, licencia de juego)' }
   ] };
   // Marcas de mundo. `estacion`: duran solo la estación en que nacen. `cuenta`: estaciones que faltan (bajan al llegar a una nueva).
-  const MUNDO = { inicio: { horoi: 'en_pie', rescatados: false, timonVendido: false }, estacion: ['rescatados', 'procesion', 'fiestaPlata', 'naveSalamina'], cuenta: ['megaclesFuera', 'embajadores'] };
+  const MUNDO = { inicio: { horoi: 'en_pie', rescatados: false, timonVendido: false }, estacion: ['rescatados', 'procesion', 'fiestaPlata', 'naveSalamina', 'navesPerdidas'], cuenta: ['megaclesFuera', 'embajadores'] };
   const SENALES = { axon: { etiqueta: 'histórico', fuente: 'Plutarco, Solón 25 (las leyes de Solón, en tablas de madera giratorias: axones)' },
     estela: { etiqueta: 'probable', fuente: 'IG I³ 1 (decreto de Salamina, h. 510–500): las leyes de después se grababan en piedra' } };
   // Dilemas 2–8 (el 1 son las tres leyes de las deudas). pasos: estaciones del calendario en que se ofrecen; salida.mundo: lo que se ve.
   const DILEMAS = [
     { id: 'deudas', n: 1, nombre: 'Las deudas', leyes: ['seisactia', 'reparto', 'intereses'] },
     { id: 'salamina', n: 2, nombre: 'Salamina', pasos: [1, 1], lugar: 'puerto', etiqueta: 'probable', fuente: 'Plutarco, Solón 8–10 (la fecha, licencia de juego)', salidas: [
-      { id: 'zarpar', accion: 'Salamina: romper la prohibición y zarpar (gana la Costa; riesgo de perder naves)', coste: { plata: 4 }, ef: { bandos: { costa: 8, llanura: -2 } }, riesgo: 0.35, mundo: { salamina: 'hoguera', naveSalamina: true }, mundoMal: { salamina: 'velas_megarenses' }, etiqueta: 'histórico' },
+      { id: 'zarpar', accion: 'Salamina: romper la prohibición y zarpar (gana la Costa; riesgo de perder naves)', coste: { plata: 4 }, ef: { bandos: { costa: 8, llanura: -2 } }, riesgo: 0.35, mundo: { salamina: 'hoguera', naveSalamina: true }, mundoMal: { salamina: 'velas_megarenses', naveSalamina: true, navesPerdidas: true }, etiqueta: 'histórico' },
       { id: 'arbitraje', accion: 'Salamina: pedir a Esparta que arbitre (lento; la Costa se impacienta)', coste: { plata: 6 }, ef: { bandos: { costa: -4 } }, mundo: { salamina: 'de_nadie', embajadores: 2 }, etiqueta: 'probable' },
       { id: 'renunciar', accion: 'Salamina: renunciar a la isla (paz con Mégara; la Costa pierde; el grano sube)', coste: {}, ef: { ciudad: { grano: -10, concordia: 3 }, bandos: { costa: -8 } }, mundo: { salamina: 'megara', granoCaro: true }, etiqueta: LJ }
     ] },
@@ -390,6 +395,6 @@
       { id: 'mitad', accion: 'La plata del Laurión, mitad y mitad: cien naves (unos y otros, a medias)', coste: {}, ef: { ciudad: { naves: 50, concordia: 2 }, bandos: { costa: 3, llanura: -3 } }, mundo: { astillero: 'medio' }, etiqueta: LJ }
     ] }
   ];
-  const DATOS = { VOTO, ARGUMENTOS, ORADORES, MUNDO, SENALES, DILEMAS, SALTOS, NUM_LETRA, FINALES, TRAMAS, EXTRA, DERIVA, CALENDARIO, CIERRE, ESTACION, PERSONAS, NOMBRES, CASAS_INV, CRISIS, ACCIONES, CERRAR, HILOS, VARIANTE, TEXTOS, LEYES, OBRAS, RUTAS, COLONIAS, ISLAS, EXPEDICION: { botin: 25, perdida: 10, prob: 0.5 }, FLOTA: { cadaNaves: 25 }, DESASTRE: { base: 0.15, pocas: 0.2, pobre: 0.2 }, OSTRACISMO: { desdePaso: 9, apoyo: 35 }, JUICIO: { prestamos: 3 }, DEROGA: { concordia: 30, prob: 0.3, probSucesion: 0.5 } };
+  const DATOS = { VOTO, ARGUMENTOS, ORADORES, MUNDO, SENALES, DILEMAS, SALTOS, NUM_LETRA, FINALES, TRAMAS, EXTRA, DERIVA, CALENDARIO, CIERRE, ESTACION, PERSONAS, NOMBRES, CASAS_INV, CRISIS, ACCIONES, CERRAR, HILOS, VARIANTE, TEXTOS, LEYES, OBRAS, RUTAS, COLONIAS, ISLAS, EXPEDICION: { botin: 25, perdida: 10, prob: 0.5 }, FLOTA: { cadaNaves: 25 }, DESASTRE: { base: 0.15, pocas: 0.2, pobre: 0.2 }, OSTRACISMO: { desdePaso: 9, apoyo: 33 }, JUICIO: { prestamos: 3 }, DEROGA: { concordia: 30, prob: 0.3, probSucesion: 0.5 } };
   if (typeof module !== 'undefined' && module.exports) module.exports = DATOS; else root.POLITEIA_MOTOR_DATOS = DATOS;
 })(typeof self !== 'undefined' ? self : this);

@@ -6,6 +6,7 @@
   'use strict';
   const D = (typeof module !== 'undefined' && module.exports) ? require('./politeia-motor-datos.js') : root.POLITEIA_MOTOR_DATOS;
   const BANDOS = ['llanura', 'costa', 'montana'];
+  const P561 = D.CALENDARIO.findIndex(c => c.anio === -561); // PN12 (CA47): estación de la guardia de Pisístrato
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   function az(M) { M.rng = (M.rng + 0x6D2B79F5) | 0; let t = M.rng; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }
   const ent = (M, n) => Math.floor(az(M) * n);
@@ -70,7 +71,7 @@
     const w = W(M);
     for (const k of D.MUNDO.estacion) if (w[k]) w[k] = false;
     for (const k of D.MUNDO.cuenta) if (w[k] > 0) w[k]--;
-    if (w.salamina === 'de_nadie' && !(w.embajadores > 0)) { w.salamina = 'ateniense'; nota(M, 'dilema', 'Esparta arbitra: Salamina queda para Atenas.'); }
+    if (w.salamina === 'de_nadie' && !(w.embajadores > 0)) { w.salamina = 'ateniense'; w.banderaAtenas = true; nota(M, 'dilema', 'Esparta arbitra: Salamina queda para Atenas.'); }
   }
   // PN10 (CA15): votación por grupos. Cada bando pone sus votantes en el corro; cada uno vota según el apoyo del bando,
   // lo que la ley le da o le quita, el argumento de quien propone y un poco de azar (de la semilla).
@@ -137,7 +138,7 @@
     if (req === 'boda') return edadDe(M, g) <= 65 && casaViva(M).length < 4;
     if (req === 'educar') return fam.some(p => edadDe(M, p) >= 6 && !p.hechos.includes('educado'));
     if (req === 'presentar') return fam.some(p => edadDe(M, p) >= 18 && !p.hechos.includes('presentado'));
-    if (req === 'retirar') return edadDe(M, g) >= 50 && !!listo(M, g);
+    if (req === 'retirar') return edadDe(M, g) >= 50 && !!listo(M, g) && !(g.id === 'solon' && M.paso <= P561); // CA47: Solón no se retira antes de 561
     if (req === 'expedicion') return (M.estacion === 'verano' || M.estacion === 'otoño') && M.ciudad.naves >= 20;
     if (req === 'devolver') return M.prestamos >= 1;
     if (req === 'juicio_amigos') return !!M.juicio && (BANDOS.some(b => M.bandos[b].apoyo >= 55) || M.leyes.heliea === 'en_pie');
@@ -282,8 +283,9 @@
   const BANDO_N = { llanura: 'la Llanura', costa: 'la Costa', montana: 'la Montaña' };
   const casaN = c => 'de la casa ' + String(c || '').replace(/^./, x => x.toUpperCase());
   function relevo(M, v, p, como, y) {
-    const causa = como === 'retiro' ? 'retiro' : como === 'golpe' ? 'golpe' : 'muerte', ea = edadDe(M, p), ev = edadDe(M, v), b = BANDOS.find(k => M.bandos[k].jefe === p.id);
-    const quien = como === 'heredero' && p.casa === v.casa && ev - ea >= 15 ? 'hijo de ' + v.nombre : casaN(p.casa);
+    const causa = como === 'retiro' ? 'retiro' : como === 'golpe' ? 'golpe' : 'muerte', ea = (y != null ? y : M.anio) - p.nacio, // PN12: edad en el año del relevo, no tras el salto
+      ev = edadDe(M, v), b = BANDOS.find(k => M.bandos[k].jefe === p.id);
+    const quien = como === 'heredero' && p.casa === v.casa && p.nacio - v.nacio >= 15 ? 'hijo de ' + v.nombre : casaN(p.casa);
     const comoMurio = M.crisis.some(c => c.tipo === 'peste') ? 'murió en la peste' : v.enfermo ? 'murió tras su enfermedad' : 'murió en paz';
     const porque = causa === 'retiro' ? v.nombre + ' se retiró a su casa y te dejó el gobierno; los bandos te miran.'
       : causa === 'golpe' ? 'Tus hombres tomaron la acrópolis y ' + v.nombre + ' tuvo que irse.'
@@ -302,13 +304,14 @@
 
   // Sucesión: heredero preparado, si no jefe del bando que más te apoya (≥ 50), si no extinción.
   function sucede(M, g) {
-    const h = listo(M, g);
+    // PN12 (CA47): a Solón le sucede su hijo Fócilo si vive y tiene edad, aunque no esté preparado; si no, la regla general.
+    const f = g.id === 'solon' ? pers(M, 'focilo') : null, h = (f && vive(M, f) && edadDe(M, f) >= 20 ? f : null) || listo(M, g);
     if (h) return gobernar(M, h, 'heredero', g.murio);
     const orden = BANDOS.slice().sort((a, b) => M.bandos[b].apoyo - M.bandos[a].apoyo), b = orden[0];
     if (M.bandos[b].apoyo < 50) return derrota(M, 'd11');
     let j = pers(M, M.bandos[b].jefe);
     if (!j || !vive(M, j) || edadDe(M, j) < 20) j = M.personas.find(p => p.real && p.bando === b && vive(M, p) && edadDe(M, p) >= 20 && p.id !== g.id);
-    if (!j) { j = crear(M, { nombre: nombreNuevo(M), nacio: M.anio - 30 - ent(M, 15), casa: D.CASAS_INV[ent(M, D.CASAS_INV.length)], bando: b }); }
+    if (!j) { j = crear(M, { nombre: nombreNuevo(M), nacio: (g.murio != null ? g.murio : M.anio) - 30 - ent(M, 15), casa: D.CASAS_INV[ent(M, D.CASAS_INV.length)], bando: b }); }
     M.bandos[b].jefe = j.id;
     gobernar(M, j, 'bando', g.murio);
     if (j.casa !== g.casa) derogaContra(M, b, D.DEROGA.probSucesion);
@@ -319,8 +322,15 @@
     const n = dest - M.anio, anios = [];
     if (n >= 1) for (let y = M.anio + 1; y <= dest; y++) anios.push(y); else anios.push(M.anio);
     const peste = M.crisis.some(c => c.tipo === 'peste') ? 2 : 1, g0 = M.gobernante;
+    // PN12 (CA47, D25): Solón llega vivo a 561 (licencia de juego: no enferma ni muere antes) y muere al cerrar esa estación
+    // (Plutarco, Solón 32: h. 560/559; histórico). Su muerte abre el relevo a su hijo Fócilo (inventado, licencia de juego).
+    // Fócilo tampoco enferma ni muere antes de heredar en 561 (licencia de juego: el relevo de D25 siempre pasa al hijo).
+    // Quien acaba de llegar al gobierno en esta estación (retiro) no muere en el salto que la cierra: su relevo se ve entero (licencia de juego).
+    const nuevo = !!(M.relevo && M.relevo.paso === M.paso && M.relevo.a.id === g0);
+    const sol = pers(M, 'solon'), guarda = M.paso < P561, finSolon = M.paso === P561 && g0 === 'solon' && sol && sol.murio == null;
+    if (finSolon) { sol.murio = sol.muerteHist; sol.enfermo = false; nota(M, 'muerte', fmt(D.TEXTOS.muerte, { nombre: sol.nombre, edad: edadDe(M, sol) }), sol.id); M.cuenta.muertesGob++; }
     for (const y of anios) for (const p of M.personas) {
-      if (p.murio != null || p.nacio > y) continue;
+      if (p.murio != null || p.nacio > y || (guarda && p.id === 'solon') || (p.id === 'focilo' && (guarda || finSolon)) || (nuevo && p.id === g0)) continue;
       const e = y - p.nacio, sobre = Math.max(0, e - 60), real = p.real && p.muerteHist != null && p.id !== g0;
       const muere = () => { p.murio = real ? p.muerteHist : y; p.enfermo = false; M.anio = y; if (p.real || p.casa === M.casa || p.id === g0) nota(M, 'muerte', fmt(D.TEXTOS.muerte, { nombre: p.nombre, edad: e }), p.id); if (p.id === g0) M.cuenta.muertesGob++; };
       if (real) { if (y >= p.muerteHist) muere(); continue; }
@@ -442,9 +452,11 @@
     return { anio: M.anio, estacion: M.estacion, ratos: M.ratos, paso: M.paso, gobernante: g.nombre, edad: edadDe(M, g), enfermo: g.enfermo, casa: M.casa, ciudad: Object.assign({}, M.ciudad),
       bandos: BANDOS.map(b => ({ id: b, apoyo: M.bandos[b].apoyo })), crisis: M.crisis.map(c => ({ tipo: c.tipo, nivel: c.nivel })), fin: M.fin,
       plata: M.ciudad.plata, naves: M.ciudad.naves, descuido: M.descuido || 0, estacionN: M.paso + 1, de: 12, amenazas: amenazas(M), leyes: Object.assign({}, M.leyes), guia: D.TEXTOS.guia,
-      relevo: M.relevo || null, salto: M.salto || null, votacion: M.votacion || null, dilemas: Object.assign({}, DL(M)), mundo: mundoDe(M), timon: timonDe(M) };
+      relevo: M.relevo || null, salto: M.salto || null, suceso: sucesoDe(M), votacion: M.votacion || null, dilemas: Object.assign({}, DL(M)), mundo: mundoDe(M), timon: timonDe(M) };
   }
 
+  // PN12 (CA19): el suceso histórico de la estación en curso, con su fuente y la escena 3D que lo enseña (o null).
+  function sucesoDe(M) { const c = D.CALENDARIO[M.paso]; return c ? { nombre: c.nombre, linea: c.linea, etiqueta: c.etiqueta, fuente: c.fuente, escena: c.escena || null, deVerdad: c.deVerdad } : null; }
   // PN11 (CA20): Timón vuelve a tu puerta. null hasta que vuelve; `vuelve` es true solo en la estación en que vuelve.
   function timonDe(M) { const h = M.hilos.find(x => x.id === 'campesino'), t = h && h.vuelta; return t ? { vuelve: t.paso === M.paso, estado: t.estado, frase: t.frase, paso: t.paso } : null; }
   // PN10 (CA16, CA23): marcas para la ciudad 3D; una señal por ley aprobada (axones de madera las de Solón, estelas después).

@@ -208,7 +208,7 @@ const META = {
   metropoli: (M, ids) => ids.find(x => x.startsWith('colonia_')) || null,
   comercio: (M, ids) => ids.find(x => x.startsWith('ruta_')) || null,
   retiro_sabio: (M, ids) => {
-    const ok = M.ciudad.concordia >= 60 && Object.values(M.bandos).every(b => b.apoyo >= 40), bajo = sorted(M)[0];
+    const ok = M.ciudad.concordia >= 60 && Object.values(M.bandos).every(b => b.apoyo >= 40) && !M.crisis.some(c => c.nivel >= 2), bajo = sorted(M)[0];
     if (ids.includes('retirar')) return ok ? 'retirar' : (M.ciudad.concordia < 60 && ids.includes('discurso') ? 'discurso' : (M.bandos[bajo].apoyo < 40 && ids.includes('favor_' + bajo) ? 'favor_' + bajo : null));
     return primero(ids, ['boda', 'educar', 'presentar']); }
 };
@@ -493,5 +493,46 @@ for (const m of META_BOTS) { const f = m.slice(5); ok((T[m].fin[f] || 0) >= 1 &&
   const v = (w, pl) => { const M = MO.nueva({ semilla: 7 }); M.paso = 1; M.mundo = Object.assign(M.mundo, w); M.ciudad.plata = pl; M.crisis = []; MO.cerrar(M); return M.fin ? null : MO.resumen(M).timon; };
   const a = v({ horoi: 'arrancados', timonVendido: false }, 40), b = v({ timonVendido: true }, 40), c = v({ timonVendido: true }, 5);
   ok(a && b && c && a.estado === 'libre' && b.estado === 'rescatado' && c.estado === 'perdido' && a.vuelve && /Mi campo ya es mío/.test(a.frase), 'CA20: Timón libre (horoi arrancados), rescatado (vendido, plata ≥ 30) o perdido (habla su hijo)'); }
+// ---- PN12 (CA47, D25): Solón vivo en 561 y su muerte al cerrar esa estación, con relevo a su hijo Fócilo. ----
+{ const P = MO.datos.CALENDARIO.findIndex(c => c.anio === -561); let llegan = 0, vivo = 0, jefes = 0, cierran = 0, focilo = 0, otros = [];
+  const bots = ['listo', 'pasivo', 'azar', 'tirano', 'temerario', 'marino', 'descuidado', 'primera', 'meta_dinastia', 'meta_retiro_sabio'];
+  for (const b of bots) for (let s = 1; s <= 20; s++) {
+    const M = MO.nueva({ semilla: s }), r = rngB(s * 7 + 3); let n = 0, visto = false;
+    while (!M.fin && n++ < 400 && M.paso <= P) {
+      if (M.paso === P && !visto) { visto = true; llegan++; const R = MO.resumen(M), sol = M.personas.find(p => p.id === 'solon');
+        if (M.gobernante === 'solon' && sol.murio == null && R.edad === 73) vivo++;
+        if (['llanura', 'costa', 'montana'].some(k => M.bandos[k].jefe === M.gobernante)) jefes++; }
+      MO.jugar(M, BOT[b](M, MO.acciones(M), r));
+    }
+    if (visto && M.paso === P + 1 && !M.fin) { cierran++; const rv = M.relevo;
+      if (M.gobernante === 'focilo' && rv && rv.causa === 'muerte' && rv.de.id === 'solon' && /^Ahora eres Fócilo, hijo de Solón, 46 años\./.test(rv.frase) && MO.resumen(M).relevo === rv) focilo++;
+      else otros.push(b + ':' + s + ':' + M.gobernante + ':' + (rv && rv.como)); }
+  }
+  ok(llegan >= 100 && vivo === llegan && jefes === 0, 'CA47: Solón vivo en 561 en ' + vivo + ' de ' + llegan + ' partidas que llegan (73 años); ' + jefes + ' jefes de bando');
+  ok(cierran > 0 && focilo >= 0.95 * cierran && otros.every(o => /:bando$|:heredero$/.test(o)), 'CA47: al cerrar 561 Solón muere; relevo a Fócilo (46 años) con causa «muerte» en ' + focilo + ' de ' + cierran + (otros.length ? ' (Fócilo ya muerto: ' + otros.length + ', relevo con su porqué)' : ''));
+  const M = MO.nueva({ semilla: 3 }); M.paso = 2; M.anio = -590; M.crisis = []; M.personas.find(p => p.id === 'focilo').murio = -570; M.bandos.costa.apoyo = 80; MO.cerrar(M); M.crisis = []; MO.cerrar(M);
+  ok(M.relevo && M.relevo.como === 'bando' && /te puso a ti, su jefe/.test(M.relevo.frase), 'CA47: sin Fócilo, el jefe del bando hereda con su porqué («' + (M.relevo && M.relevo.frase) + '»)'); }
+// ---- PN12: dilemas 3 y 6 y Salamina dejan sus marcas en resumen().mundo (lo que lee la ciudad en aplicarMotor). ----
+{ const marcas = (paso, anio, id) => { const M = MO.nueva({ semilla: 5 }); M.paso = paso - 1; M.anio = anio; M.crisis = []; MO.cerrar(M); M.ciudad.plata = 100;
+    const ofrece = MO.acciones(M).filter(a => a.id.startsWith('dil_' + id + '_')).length; const out = {};
+    for (const sid of MO.datos.DILEMAS.find(d => d.id === id).salidas.map(x => x.id)) { const C = JSON.parse(JSON.stringify(M)); MO.jugar(C, 'dil_' + id + '_' + sid); out[sid] = MO.resumen(C).mundo; }
+    return { ofrece, out }; };
+  const g = marcas(3, -590, 'guardia');
+  ok(g.ofrece === 3 && g.out.dar.porrasAcropolis === 50 && g.out.negar.corrilloArmado && g.out.negar.solonArmas && g.out.vigilada.porrasAcropolis === 50 && g.out.vigilada.hoplitasEnfrente,
+    'dilema 6 en 561: 3 salidas; dar → porrasAcropolis 50; negar → corrilloArmado y solonArmas; vigilada → porrasAcropolis y hoplitasEnfrente');
+  const a = marcas(2, -594, 'anarquia');
+  ok(a.ofrece === 3 && a.out.viaje.solonViaje && a.out.tirano.guardiaPorras && a.out.diez.diezSillas, 'dilema 3 en 590: 3 salidas; viaje → solonViaje; tirano → guardiaPorras; diez → diezSillas');
+  let mal = null; for (let s = 1; s < 200 && !mal; s++) { const M = MO.nueva({ semilla: s }); M.paso = 0; M.crisis = []; MO.cerrar(M); M.ciudad.plata = 100; MO.jugar(M, 'dil_salamina_zarpar'); if (M.mundo.salamina === 'velas_megarenses') mal = MO.resumen(M).mundo; }
+  ok(mal && mal.naveSalamina && mal.navesPerdidas, 'Salamina: zarpar y salir mal deja naveSalamina y navesPerdidas');
+  const E = MO.nueva({ semilla: 5 }); E.paso = 0; E.crisis = []; MO.cerrar(E); E.ciudad.plata = 100; MO.jugar(E, 'dil_salamina_arbitraje'); for (let i = 0; i < 2 && !E.fin; i++) { E.crisis = []; MO.cerrar(E); }
+  ok(E.fin || (MO.resumen(E).mundo.salamina === 'ateniense' && MO.resumen(E).mundo.banderaAtenas), 'Salamina: Esparta da la isla a Atenas → banderaAtenas en el mundo'); }
+// ---- PN12 (CA19): cada una de las 12 estaciones con su suceso, fuente y (≥ 6) escena 3D. ----
+{ const C = MO.datos.CALENDARIO, conF = C.filter(c => c.fuente && c.etiqueta && c.nombre && c.linea).length, conE = C.filter(c => c.escena).length;
+  ok(C.length === 12 && conF === 12 && conE >= 6, 'CA19: ' + conF + ' de 12 con fuente; ' + conE + ' con escena (' + C.filter(c => c.escena).map(c => c.escena).join(', ') + ')');
+  let N = 0, todas = 0;
+  for (let s = 1; s <= 20; s++) { const M = MO.nueva({ semilla: s }); let n = 0; const vistos = new Set(), r = rngB(s);
+    while (!M.fin && n++ < 400) { const R = MO.resumen(M), c = C[M.paso]; if (R.suceso && R.suceso.nombre === c.nombre && R.suceso.fuente === c.fuente && R.suceso.escena === (c.escena || null) && M.cronica.some(x => x.tipo === 'epoca' && x.texto === c.linea)) vistos.add(M.paso); MO.jugar(M, BOT.listo(M, MO.acciones(M), r)); }
+    if (M.fin && M.fin.clase === 'final') { N++; if (vistos.size === 12) todas++; } }
+  ok(N > 0 && todas === N, 'CA19: el bot listo recorre las 12 estaciones y cada una muestra su suceso con fuente en ' + todas + ' de ' + N + ' épocas enteras'); }
 console.log(mal ? '\n' + mal + ' fallo(s)' : '\nTodo bien');
 process.exit(mal ? 1 : 0);
