@@ -102,12 +102,24 @@ async function tramoPN9b() {
   const gls = await P(() => { const G = window.__pciudad; G.escena('E3'); const a = G.glosa('La Costa y la Llanura'), b = G.glosa('La Costa y la Llanura'); G.escena('E5'); const boc = document.querySelector('#pc-bocadillo').textContent; return { a, b, n: G.glosas().length, boc: boc.slice(0, 160) }; });
   ok(/Costa \(los del mar/.test(gls.a) && /Llanura \(/.test(gls.a) && gls.b === 'La Costa y la Llanura', 'PN9 CA7: la glosa sale la 1.ª vez y no la 2.ª («' + gls.a + '» → «' + gls.b + '»)');
   ok(gls.n >= 1, 'PN9 CA7: las palabras glosadas se guardan en la partida (' + gls.n + '); bocadillo: ' + gls.boc);
+  /* PN9 (examen 7,7): glosa en los costes, Megacles de 561 sin deudas, «Pactar plazos» no se repite */
+  const meg = await P(() => { const G = window.__pciudad; G.escena('E3'); window.__M.glosas = []; G.responder(-1); G.hablarCon('nobles'); const b = document.querySelector('#pc-bocadillo');
+    return { txt: b.textContent, botones: [...b.querySelectorAll('button')].map((x) => x.textContent) }; });
+  const primeraGlosada = (t, w) => { const i = t.indexOf(w); return i < 0 || t.slice(i + w.length, i + w.length + 2) === ' ('; };
+  ok(['Llanura', 'Montaña', 'Costa'].every((w) => primeraGlosada(meg.txt, w)) && /Llanura|Montaña/.test(meg.txt), 'PN9 CA7: 1.er diálogo con Megacles, Llanura/Montaña/Costa glosadas en su 1.ª aparición, también en los costes (' + meg.botones.join(' · ').slice(0, 260) + ')');
+  const pac = await P(() => { const G = window.__pciudad; G.reaccionMs = 60000; const b0 = [...document.querySelectorAll('#pc-bocadillo button')], i = b0.findIndex((x) => /Pactar/.test(x.textContent)); if (i < 0) return { i };
+    const est = window.__M.anio + window.__M.estacion; G.responder(i); G.responder(-1); G.hablarCon('nobles'); const est2 = window.__M.anio + window.__M.estacion;
+    return { i, mismo: est === est2, despues: [...document.querySelectorAll('#pc-bocadillo button')].map((x) => x.textContent) }; });
+  ok(pac.i >= 0 && pac.mismo && !pac.despues.some((t) => /Pactar/.test(t)), 'PN9: «Pactar plazos» hecho no vuelve a ofrecerse en la misma estación (' + JSON.stringify(pac).slice(0, 220) + ')');
+  const m561 = await P(() => { const G = window.__pciudad; G.reaccionMs = 5000; G.responder(-1); G.escena('E3'); const M2 = POLITEIA_MOTOR.nueva({ semilla: 3 }); M2.anio = -561; M2.paso = 30; M2.estacion = 'verano'; window.__o.aplicarMotor(M2); G.hablarCon('nobles'); const f = document.querySelector('#pc-bocadillo .pc-frase').textContent; G.responder(-1);
+    const V = window.POLITEIA_VOCES, v = V.vozDe('nobles', { anio: -561, paso: 30 }); return { f, todas: [v.primera, ...Object.values(v.saludo).flat()].join(' ') }; });
+  ok(!/deud/i.test(m561.f) && !/deud/i.test(m561.todas) && /Pisístrato/.test(m561.todas), 'PN9: Megacles en 561 no habla de deudas, sí de Pisístrato («' + m561.f + '»)');
   /* E17: el cortejo en marcha; se para a los 6 s para la captura */
   await P(() => { window.__pciudad.relevoAlto = 6; });
   ok(await P(() => window.__pciudad.escena('E17')), 'PN9 E17: arranca el relevo (Solón muere; Fócilo hereda)');
   await espera(() => { const r = window.__pciudad.relevo(); return r && r.tt >= 6; }); await g.waitForTimeout(2500);
   const r1 = await P(() => window.__pciudad.relevo());
-  ok(r1 && r1.causa === 'muerte' && r1.lecho && r1.personas >= 5 && r1.inclinadas >= 3 && r1.brazos === 0 && /Solón ha muerto/.test(r1.titulo) && r1.figura === 'ecuestre' && r1.nombre === 'Fócilo', 'PN9 CA5 E17: cortejo con lecho, ' + (r1 && r1.personas) + ' personas, mujeres inclinadas hacia el lecho en lamento, el heredero de pie (' + JSON.stringify(r1) + ')');
+  ok(r1 && r1.causa === 'muerte' && r1.lecho && r1.personas >= 5 && r1.inclinadas >= 3 && r1.brazos === 0 && /Solón ha muerto/.test(r1.titulo) && r1.figura === 'ecuestre' && r1.nombre === 'Fócilo' && r1.canasDifunto >= 0.85, 'PN9 CA5 E17: cortejo con lecho, ' + (r1 && r1.personas) + ' personas, mujeres inclinadas hacia el lecho en lamento, el heredero de pie (' + JSON.stringify(r1) + ')');
   await cap(g, 'POL-17-relevo.jpg');
   await P(() => { window.__pciudad.relevoAlto = null; }); await espera(() => { const r = window.__pciudad.relevo(); return r && r.fase === 'cara'; });
   await P(() => { window.__pciudad.relevoAlto = 2.5; }); await espera(() => { const r = window.__pciudad.relevo(); return r && r.tt >= 2.5; }); await g.waitForTimeout(2500);

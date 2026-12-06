@@ -204,6 +204,26 @@
     for (const h of hall) { const fin = h.i + h.f.length; t = t.slice(0, fin) + ' (' + GLOSARIO[h.k].glosa + ')' + t.slice(fin); v.add(h.k); }
     return t;
   }
-  const VOCES = { LUGARES, LUGAR_MOTOR, GLOSARIO, glosar };
+  /* PN9 (examen): las voces dependen de la época. Pasado el dilema de las deudas (paso > 2 o después de 590 a.C.) nadie vuelve a hablar
+     de deudas: se quitan esas frases y, si el personaje tiene `tarde`, se usa su presentación y sus saludos de esa época. */
+  const TARDE = {
+    nobles: { primera: 'Pisístrato pide guardia. Quien tiene guardia, quiere ser tirano.',   // Heródoto 1.59: Megacles, jefe de la Costa, rival de Pisístrato (histórico)
+      saludo: { defecto: ['La Costa no se arrodillará ante Pisístrato.', 'Pisístrato tiene garrotes a su lado. Vigílalo, Solón.'] } },
+    puerta: { primera: 'Mi campo ya es mío. Ahora temo otra guerra.',   // Timón (inventado): tras la seisáchtheia ya no debe
+      saludo: { defecto: ['Mi campo ya es libre, arconte.', 'Pago lo mío y nadie me vende.'] } }
+  };
+  const tarde = (M) => !!M && ((M.paso | 0) > 2 || (M.anio != null && M.anio > -590));
+  const sinDeudas = (l) => (l || []).filter((f) => !/deud/i.test(f));
+  function vozDe(id, M) {
+    const v = LUGARES[id]; if (!v || !tarde(M)) return v;
+    const t = TARDE[id] || {}, saludo = {};
+    for (const k in v.saludo) { const l = k === 'deudas' ? [] : sinDeudas(v.saludo[k]); if (l.length) saludo[k] = l; }
+    for (const k in t.saludo || {}) saludo[k] = t.saludo[k].concat(saludo[k] && k !== 'defecto' ? saludo[k] : []);
+    if (!saludo.defecto) saludo.defecto = ['Buen día, arconte.'];
+    saludo.deudas = saludo.defecto;
+    const primera = t.primera || (v.primera && !/deud/i.test(v.primera) ? v.primera : null);
+    return Object.assign({}, v, { saludo, primera, tarde: true });
+  }
+  const VOCES = { LUGARES, LUGAR_MOTOR, GLOSARIO, glosar, vozDe, TARDE };
   if (typeof module !== 'undefined' && module.exports) module.exports = VOCES; else root.POLITEIA_VOCES = VOCES;
 })(typeof self !== 'undefined' ? self : this);

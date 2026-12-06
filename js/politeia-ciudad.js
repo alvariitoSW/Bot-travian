@@ -666,8 +666,11 @@ function crearCiudad(opciones, R) {
     const mapa = (V && V.LUGAR_MOTOR) || {}, todas = G.acciones(ultM).filter((a) => (mapa[a.lugar] || a.lugar) === id);
     const ord = (V && V.LUGARES[id] && V.LUGARES[id].orden) || [], rg = (a) => a.id.startsWith('atender_') ? -1 : ord.indexOf(a.id) < 0 ? 99 : ord.indexOf(a.id);
     const cerrar = todas.find((a) => a.id === 'cerrar'), resto = todas.filter((a) => a.id !== 'cerrar').sort((a, b) => rg(a) - rg(b)).slice(0, 3);
-    if (cerrar && id === 'casa') resto.push(cerrar); return resto;
+    if (cerrar && id === 'casa') resto.push(cerrar); return resto.filter((a) => !hechaYa(id, a.id));
   }
+  /* PN9 (examen): lo ya hecho en esta estación con un interlocutor no se le vuelve a ofrecer («Pactar plazos» dos veces seguidas) */
+  const hechas = new Set(), claveHecha = (id, aid) => ultM ? ultM.anio + '|' + ultM.estacion + '|' + id + '|' + aid : '';
+  const hechaYa = (id, aid) => aid !== 'cerrar' && hechas.has(claveHecha(id, aid));
   /* PN7c (fallo 4): a Timón se le puede prometer algo que cuesta. Son acciones que ya da el motor (no hay reglas nuevas): la que atiende
      la crisis ante la Asamblea (revuelta o deudas: plata, un rato y los nobles de la Llanura en contra) o, si no hay, ponerse de parte de la Montaña */
   function accionesTimon() {
@@ -677,7 +680,7 @@ function crearCiudad(opciones, R) {
     if (a) out.push({ ...a, textoTimon: 'Prometerle llevar su caso a la Asamblea', pistaTimon: pistaCoste(a, true) });
     else if (b) out.push({ ...b, textoTimon: 'Ponerte de parte de los pobres de la Montaña', pistaTimon: pistaCoste(b, true) });
     if (c) out.push({ ...c, textoTimon: 'Prestarle plata de tu bolsa', pistaTimon: pistaCoste(c, true) });
-    return out;
+    return out.filter((a) => !hechaYa('puerta', a.id));
   }
   /* frase de una decisión: por id exacto, por id sin crisis (`atender_a`) o por prefijo (`ley_`) */
   const porAccion = (t, id) => { if (!t) return null; const k = [id, id.split(':')[0], id.split('_')[0] + '_'].find((x) => t[x]); return k ? t[k] : null; };
@@ -751,7 +754,7 @@ function crearCiudad(opciones, R) {
   }
   function hablar(p) {
     quitarFoco(); guiaHabla(p); estado.sel = null; estado.hablando = p; if (p.voz) estado.ultimo = p; solon.anda = false; estado.destino = null; pista.style.opacity = 0; clearTimeout(tCierre);
-    const dx = p.x - solon.x, dz = p.z - solon.z, M = ultM, V = voces(), v = p.voz && V && V.LUGARES[p.voz];
+    const dx = p.x - solon.x, dz = p.z - solon.z, M = ultM, V = voces(), v = p.voz && V && (V.vozDe ? V.vozDe(p.voz, M) : V.LUGARES[p.voz]);
     solon.yaw = Math.atan2(dx, dz); p.yaw = Math.atan2(-dx, -dz);   // PN7 (CA27): en la conversación siempre te mira; el frío se ve en el gesto y en lo que dice, y fuera de ella, de espaldas
     if (v && M) {
       const sal = v.saludo, clave = claveSaludo(M, p.voz), acts = M.fin ? [] : p.voz === 'puerta' ? accionesTimon() : accionesLugar(p.voz);
@@ -762,7 +765,7 @@ function crearCiudad(opciones, R) {
       if (fria(M) && p.voz === 'nobles') p.gest = { tipo: 'brazos', t0: estado.t, dur: 1.6 };
       const ultimo = M.ratos === 1 && !M.fin && acts.length ? '<p class="pc-ultimo">☀ Último rato: luego vuelves a casa</p>' : '';   // PN8 (CA3 · E11): nunca se cierra la estación sin este aviso
       decir(cabecera(v) + ultimo + `<p class="pc-frase">«${html(gl(primera || (propone && !crisisAjena && !M.fin ? propone : elegir(sal[clave] || sal.defecto))))}»</p><div class="pc-frases">` +
-        acts.map((a, i) => `<button type="button" data-i="${i}"><b>${html(gl(a.textoTimon || a.texto.replace(/\s*\([^)]*nivel[^)]*\)/, '')))}</b><small>${a.pistaTimon || pistaCoste(a)}</small></button>`).join('') +
+        acts.map((a, i) => `<button type="button" data-i="${i}"><b>${html(gl(a.textoTimon || a.texto.replace(/\s*\([^)]*nivel[^)]*\)/, '')))}</b><small>${html(gl(a.pistaTimon || pistaCoste(a)))}</small></button>`).join('') +
         (M.fin ? '' : '<button type="button" data-i="-1" class="pc-no"><b>Ahora no</b></button>') + '</div>');
       if (M.fin) { p.gest = { tipo: 'asiente', t0: estado.t, dur: 1.4 }; tCierre = setTimeout(cerrarDialogo, 3000); }
     } else { dialogo = { p, v: null, id: null, acts: [], t0: performance.now() }; decir(`<p class="pc-quien"><b>${p.nombre === 'Campesino' ? 'Campesino de la Llanura' : 'Vecina de la ciudad'}</b><span class="pc-etq">inventado</span></p><p class="pc-frase">«Buen día, Solón. Dicen que el pueblo espera tus leyes.»</p><div class="pc-frases"><button type="button" data-i="-1" class="pc-no"><b>Ahora no</b></button></div>`); }   // PN7c: también con quien no tiene voz hay diálogo, y «Ahora no» lo cierra (antes no había y la vecina se quedaba abierta)
@@ -773,7 +776,7 @@ function crearCiudad(opciones, R) {
     const d = dialogo, G = globalThis.POLITEIA_MOTOR; if (!d) { if (bocadillo.classList.contains('pc-abierto')) { cerrarDialogo(); return true; } return false; }
     if (i < 0 || i >= d.acts.length) { if (d.primera) dichas.add(d.id); cerrarDialogo(); return true; }   // «Ahora no» cierra siempre, al momento
     if (!G) return false; if (d.primera) dichas.add(d.id);
-    const a = d.acts[i], M = ultM, r = d.v.reaccion, r0 = G.resumen(M), ini0 = ini, est0 = M.estacion, anio0 = M.anio, n0 = M.cronica.length, rt0 = M.ratos; G.jugar(M, a.id); if (d.id === 'puerta' && !a.id.startsWith('cerrar') && M.ratos === rt0 - 1 && M.ratos > 0) M.ratos++;   /* PN7e: la promesa a Timón no gasta rato (el caso se lleva en la Asamblea): a ella se llega con 3 */
+    const a = d.acts[i], M = ultM, r = d.v.reaccion, r0 = G.resumen(M), ini0 = ini, est0 = M.estacion, anio0 = M.anio, n0 = M.cronica.length, rt0 = M.ratos; hechas.add(claveHecha(d.id, a.id)); G.jugar(M, a.id); if (d.id === 'puerta' && !a.id.startsWith('cerrar') && M.ratos === rt0 - 1 && M.ratos > 0) M.ratos++;   /* PN7e: la promesa a Timón no gasta rato (el caso se lleva en la Asamblea): a ella se llega con 3 */
     const cerro = a.id === 'cerrar' || !!M.fin || M.estacion !== est0 || M.anio !== anio0;   // PN7: también al gastar el último rato
     if (cerro) lineaFija = lineaTxt(r0, 0);   // CA2: mientras se lee el cierre, arriba sigue la estación que acaba, ya sin ratos
     aplicarMotor(M); if (opciones.alCambiar) opciones.alCambiar(M);
@@ -1424,13 +1427,27 @@ function irALugar(id) {
   }
   const RELEVO_TXT = { muerte: (de) => [de.nombre + ' ha muerto', 'A los ' + de.edad + ' años. Las mujeres lo lloran ante su casa.'], retiro: (de) => [de.nombre + ' se retira', 'Se va por mar. Ya no gobernará.'], golpe: (de) => ['Golpe en la acrópolis', 'Hombres con porras echan a ' + de.nombre + '.'] };
   function fraseCorta(f) { const fr = String(f || '').match(/[^.]+\.?/g) || []; let s = ''; for (const x of fr) { if (s && (s + x).length > 110) break; s += x; } return s.trim(); }   // ≤ 3 líneas
+  /* PN9 (examen E17): el difunto conserva sus canas. Copia propia de los materiales con la máscara de ponEdad, pero medida en el espacio
+     del propio cuerpo (tumbado en el lecho, la altura del mundo ya no separa la cabeza del resto) */
+  function canasCuerpo(obj, yRel, canas) {
+    const u = { canas: { value: canas }, y: { value: yRel }, inv: { value: new THREE.Matrix4() } };
+    obj.traverse((m) => { if (!m.isMesh) return; m.material = Array.isArray(m.material) ? m.material.map((x) => x.clone()) : m.material.clone();
+      m.onBeforeRender = () => { u.inv.value.copy(obj.matrixWorld).invert(); };
+      for (const mt of [].concat(m.material)) { mt.onBeforeCompile = (sh) => { sh.uniforms.uCanas = u.canas; sh.uniforms.uCanasY = u.y; sh.uniforms.uCanasInv = u.inv;
+        sh.vertexShader = 'uniform mat4 uCanasInv; varying float vCanasY;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n vCanasY = (uCanasInv * modelMatrix * vec4(transformed, 1.0)).y;');
+        sh.fragmentShader = 'uniform float uCanas; uniform float uCanasY; varying float vCanasY;\n' + sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+ { float lum = dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114)); float zona = smoothstep(uCanasY - 0.03, uCanasY + 0.03, vCanasY);
+   float pelo = 1.0 - smoothstep(0.05, 0.11, lum); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.74, 0.73, 0.70) * (0.78 + lum * 0.6), uCanas * zona * pelo); }`); };
+        mt.customProgramCacheKey = () => 'pc-canas-cuerpo'; } });
+    obj.userData.canas = canas;
+  }
   function iniciarRelevo(rv) {
     const G = globalThis.POLITEIA_MOTOR; ultM.relevoVisto = claveRelevo(rv); if (opciones.alCambiar) opciones.alCambiar(ultM);
     cerrarDialogo(); quitarFoco(); ponerMapa(false); estado.destino = null; estado.queHablar = null; estado.sel = null; estado.hablando = null; solon.anda = false;
-    const cuerpo = solon.obj.clone(true); cambiarFigura(rv.a.nombre); ponEdad(rv.a.edad);   // a la vista: el viejo se queda en el lecho (o en el barco), el nuevo de pie
+    const eDe = rv.de && rv.de.edad, cuerpo = solon.obj.clone(true), canasDe = eDe ? [0, 0.85, 1][eDe >= 65 ? 2 : eDe >= 55 ? 1 : 0] : edadVis.u ? edadVis.u.canas.value : 0, yRelDe = edadVis.yRel; canasCuerpo(cuerpo, yRelDe, canasDe); cambiarFigura(rv.a.nombre); ponEdad(rv.a.edad);   // a la vista: el viejo se queda en el lecho (o en el barco), el nuevo de pie
     const grupo = new THREE.Group(); scene.add(grupo); const brazos = [], yaw = UMBRAL.yaw, dir = [Math.sin(yaw), Math.cos(yaw)], perp = [Math.cos(yaw), -Math.sin(yaw)];
     const causa = RELEVO_TXT[rv.causa] ? rv.causa : 'muerte', [tit, lin] = RELEVO_TXT[causa](rv.de);
-    const Z = { rv, causa, tt: 0, fase: 'mundo', durMundo: API.relevoMundoS, durCara: API.relevoCaraS, grupo, brazos, frase: gl(fraseCorta(rv.frase || 'Ahora eres ' + rv.a.nombre + ', ' + rv.a.edad + ' años.')), personas: 0 };
+    const Z = { rv, causa, tt: 0, fase: 'mundo', durMundo: API.relevoMundoS, durCara: API.relevoCaraS, grupo, brazos, frase: gl(fraseCorta(rv.frase || 'Ahora eres ' + rv.a.nombre + ', ' + rv.a.edad + ' años.')), personas: 0, canasDifunto: canasDe };
     if (causa === 'muerte') {
       const C = { x: UMBRAL.x + dir[0] * 3.4, z: UMBRAL.z + dir[1] * 3.4 }, W = (lx, lz) => ({ x: C.x + perp[0] * lx + dir[0] * lz, z: C.z + perp[1] * lx + dir[1] * lz });
       const l = lecho(); l.g.position.set(C.x, Hp(C.x, C.z), C.z); l.g.rotation.y = yaw; grupo.add(l.g);
@@ -1516,7 +1533,7 @@ function irALugar(id) {
   function escena(id) {
     const G = globalThis.POLITEIA_MOTOR; if (!G || !solon) return false;
     try { localStorage.removeItem(MARCA); } catch (e) { /* sin almacenamiento */ }
-    clearTimeout(tIntro); introI = -1; $('intro').hidden = true; pagCerrar(); lineaFija = null; if (cam.salto) { cam.salto = null; cam.foco = null; $('salto').hidden = true; } if (cam.relevo) finRelevo(); dichas.clear(); cerrarDialogo(); guiaPaso = null;
+    clearTimeout(tIntro); introI = -1; $('intro').hidden = true; pagCerrar(); lineaFija = null; if (cam.salto) { cam.salto = null; cam.foco = null; $('salto').hidden = true; } if (cam.relevo) finRelevo(); dichas.clear(); hechas.clear(); cerrarDialogo(); guiaPaso = null;
     const M = G.nueva({ semilla: 7 }); aplicarMotor(M); if (opciones.alCambiar) opciones.alCambiar(M);
     solon.x = ARRANQUE.x; solon.z = ARRANQUE.z; solon.yaw = aTimon(ARRANQUE.x, ARRANQUE.z); cam.tx = solon.x; cam.tz = solon.z; alHombro();
     if (id === 'E2') { introIniciar(); return true; }
@@ -1571,7 +1588,7 @@ function irALugar(id) {
       lineasVis: [c.querySelector('b'), c.querySelector('p')].filter((e) => e.textContent.trim()).length + (pagAbierta ? $('pagina').querySelectorAll('.pc-caja p, .pc-caja h2').length : 0), nuevas: Z.nuevas.length, crecidas: Z.nuevas.filter((o) => o.obj.visible && o.obj.scale.y >= o.k * 0.99).length }; },
     /* PN9 (CA5 · E17): el relevo en marcha (null si no), cuántos se han visto, el glosario y las salidas de Timón */
     relevoMundoS: 7.5, relevoCaraS: 6.5, relevoAlto: null, relevosVistos: 0,
-    relevo: () => { const Z = cam.relevo; if (!Z) return null; const c = $('salto'); return { tt: Math.round(Z.tt * 100) / 100, fase: Z.fase, causa: Z.causa, lecho: !!Z.lecho, personas: Z.personas, brazos: Z.brazos.length, inclinadas: Z.inclinadas || 0, titulo: c.querySelector('b').textContent, linea: c.querySelector('p').textContent, figura: solon.figura || MODS.solon, nombre: solon.nombre }; },
+    relevo: () => { const Z = cam.relevo; if (!Z) return null; const c = $('salto'); return { tt: Math.round(Z.tt * 100) / 100, fase: Z.fase, causa: Z.causa, lecho: !!Z.lecho, personas: Z.personas, brazos: Z.brazos.length, inclinadas: Z.inclinadas || 0, canasDifunto: Z.canasDifunto, titulo: c.querySelector('b').textContent, linea: c.querySelector('p').textContent, figura: solon.figura || MODS.solon, nombre: solon.nombre }; },
     figura: () => ({ figura: solon.figura || MODS.solon, nombre: solon.nombre, linea: $('linea').textContent }),
     glosa: (t) => gl(t), glosas: () => (ultM && ultM.glosas ? ultM.glosas.slice() : []),
     timon: () => accionesTimon().map((a) => ({ id: a.id, txt: a.textoTimon, coste: a.pistaTimon })),
