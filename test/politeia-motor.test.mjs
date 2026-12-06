@@ -265,7 +265,9 @@ const sin = (as, f) => as.filter(a => !f(a.id));
 BOT.tirano = (M, as) => { const ids = as.map(a => a.id); if (M.juicio && ids.includes('juicio_pagar')) return 'juicio_pagar'; if (ids.includes('prestamo')) return 'prestamo'; for (const c of M.crisis) if (c.tipo === 'hambre') for (const k of ['a', 'b']) if (ids.includes('atender_' + k + ':hambre')) return 'atender_' + k + ':hambre'; if (ids.includes('favor_montana')) return 'favor_montana'; if (ids.includes('gravar')) return 'gravar'; if (ids.includes('prestamo')) return 'prestamo'; return 'cerrar'; };
 BOT.marino = (M, as) => { const ids = as.map(a => a.id); if (M.crisis.some(c => c.tipo === 'guerra') && ids.includes('atender_b:guerra')) return 'atender_b:guerra'; return BOT.listo(M, sin(as, id => id === 'prestamo' || id.startsWith('isla_'))); };
 BOT.descuidado = (M, as) => { const r = BOT.listo(M, sin(as, id => ['boda', 'educar', 'presentar', 'retirar'].includes(id) || id.startsWith('favor_'))); return r === 'cerrar' && as.some(a => a.id === 'gravar') ? 'gravar' : r; };
-const T = { pasivo: corre('pasivo'), azar: corre('azar'), listo: corre('listo'), listoRep: corre('listo', true), temerario: corre('temerario'), tirano: corre('tirano'), marino: corre('marino'), descuidado: corre('descuidado') };
+// CA9: siempre la primera acción que da el motor.
+BOT.primera = (M, as) => as[0].id;
+const T = { primera: corre('primera'), pasivo: corre('pasivo'), azar: corre('azar'), listo: corre('listo'), listoRep: corre('listo', true), temerario: corre('temerario'), tirano: corre('tirano'), marino: corre('marino'), descuidado: corre('descuidado') };
 for (const m of META_BOTS) T[m] = corre(m);
 // listo sin repetir: ¿llega sin repetir? (misma cifra que T.listo)
 console.log('\nbot               %final  derrotas                                  finales que salen                          muert/p  susto%');
@@ -328,8 +330,7 @@ for (const m of META_BOTS) { const f = m.slice(5); ok((T[m].fin[f] || 0) >= 1 &&
   ok(vistas.size >= 10 && sinBaja.size === 0, 'CA8: 100 % de las acciones de dilema, atender o ley ofrecidas bajan algún bando o recurso (' + vistas.size + ' distintas; sin bajada: ' + ([...sinBaja].join(' ') || 'ninguna') + ')');
 
   // CA9: «siempre la primera» ≤ 40 %; listo 50–90 %; diferencia ≥ 30 puntos.
-  let pri = 0; for (let s = 1; s <= 200; s++) { const r = juega(s, 400); if (r.M.fin && r.M.fin.clase === 'final') pri++; }
-  const pPri = 100 * pri / 200;
+  const pPri = T.primera.pct;
   ok(pPri <= 40 && T.listo.pct >= 50 && T.listo.pct <= 90 && T.listo.pct - pPri >= 30, 'CA9: siempre la primera ' + pPri + ' % (≤ 40), listo ' + T.listo.pct + ' % (50–90), diferencia ' + (T.listo.pct - pPri) + ' puntos (≥ 30)');
 
   // CA10 y CA11: por cada paso de estación, crisis atendidas que vuelven sin causa y crisis nuevas.

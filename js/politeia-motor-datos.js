@@ -84,7 +84,7 @@
 
   // Acciones sueltas. `req` lo comprueba el motor. `ef`: efecto sobre la ciudad y los bandos.
   const ACCIONES = [
-    { id: 'gravar', lugar: 'ágora', texto: 'Gravar el comercio del ágora', coste: {}, ef: { ciudad: { plata: 12 }, bandos: { costa: -5, montana: 2 } } },
+    { id: 'gravar', lugar: 'ágora', texto: 'Gravar el comercio del ágora', coste: {}, ef: { ciudad: { plata: 12 }, bandos: { costa: -8, montana: 2 } } },
     { id: 'prestamo', lugar: 'casas', texto: 'Pedir un préstamo a una casa noble', coste: {}, ef: { ciudad: { plata: 15, concordia: -4 }, bandos: { llanura: 3 } } },
     { id: 'comerciar', lugar: 'puerto', texto: 'Comerciar grano del Ponto', coste: { plata: 8 }, ef: { ciudad: { grano: 14 } } },
     { id: 'ofrenda', lugar: 'santuario', texto: 'Hacer una ofrenda a los dioses', coste: { plata: 4 }, ef: { ciudad: { piedad: 10 } } },
@@ -164,7 +164,7 @@
   // Deriva por cierre y por salto de años. `apoyo`: hacia donde tira el apoyo de los bandos en cada salto (provisional).
   const DERIVA = { apoyo: 50, piedad: 3, concordiaMal: -8, concordiaBien: 2, descuido: 4 };
   // Segunda crisis al azar al llegar a una estación (licencia de juego): probabilidad, tipos y probabilidad de nivel 2.
-  const EXTRA = { n: 3, prob: 0.9, alto: 0.6, max: 2, tipos: ['hambre', 'deudas', 'guerra', 'revuelta', 'peste'] };
+  const EXTRA = { n: 3, prob: 0.9, alto: 0.8, max: 2, tipos: ['hambre', 'deudas', 'guerra', 'revuelta', 'peste'] };
   // ---- PN2 (gobierno/specs/PL10-PN2.md). Todos los números son provisionales. ----
   // Acciones nuevas sueltas; `req` lo comprueba el motor (naves, expedicion, devolver, juicio_amigos, juicio_pagar).
   ACCIONES.push(
@@ -267,6 +267,6 @@
     { id: 'busqueda', nombre: 'La búsqueda', plantilla: 'Fue una búsqueda: perseguiste una meta lejana y la alcanzaste como {fin}.' },
     { id: 'comedia', nombre: 'Comedia', plantilla: 'Fue una comedia: muchos enredos y un pacto final te hicieron {fin}.' }
   ].map(t => Object.assign({ etiqueta: LJ, fuente: TRAMA_FUENTE }, t));
-  const DATOS = { FINALES, TRAMAS, EXTRA, DERIVA, CALENDARIO, CIERRE, ESTACION, PERSONAS, NOMBRES, CASAS_INV, CRISIS, ACCIONES, CERRAR, HILOS, TEXTOS, LEYES, OBRAS, RUTAS, COLONIAS, ISLAS, EXPEDICION: { botin: 25, perdida: 10, prob: 0.5 }, FLOTA: { cadaNaves: 25 }, DESASTRE: { base: 0.15, pocas: 0.2, pobre: 0.2 }, OSTRACISMO: { desdePaso: 9, apoyo: 38 }, JUICIO: { prestamos: 3 }, VOTO: { minApoyo: 45, minSi: 2 }, DEROGA: { concordia: 30, prob: 0.3, probSucesion: 0.5 } };
+  const DATOS = { FINALES, TRAMAS, EXTRA, DERIVA, CALENDARIO, CIERRE, ESTACION, PERSONAS, NOMBRES, CASAS_INV, CRISIS, ACCIONES, CERRAR, HILOS, TEXTOS, LEYES, OBRAS, RUTAS, COLONIAS, ISLAS, EXPEDICION: { botin: 25, perdida: 10, prob: 0.5 }, FLOTA: { cadaNaves: 25 }, DESASTRE: { base: 0.15, pocas: 0.2, pobre: 0.2 }, OSTRACISMO: { desdePaso: 9, apoyo: 35 }, JUICIO: { prestamos: 3 }, VOTO: { minApoyo: 45, minSi: 2 }, DEROGA: { concordia: 30, prob: 0.3, probSucesion: 0.5 } };
   if (typeof module !== 'undefined' && module.exports) module.exports = DATOS; else root.POLITEIA_MOTOR_DATOS = DATOS;
 })(typeof self !== 'undefined' ? self : this);
