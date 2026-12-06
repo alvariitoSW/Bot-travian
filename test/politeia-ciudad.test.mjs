@@ -359,10 +359,41 @@ async function tramoPN11b() {
   console.log('      PN11b en ' + Math.round((Date.now() - t0) / 1000) + ' s');
   ok(errores.length === e0, 'PN11b: 0 errores de consola (' + errores.slice(e0).join(' | ').slice(0, 300) + ')');
 }
+/* PN12a (CA18 · E14): el año sin arconte (invierno de 590). E14 → en cuadro el sillón vacío y los 3 corrillos (el de la Montaña, vuelto
+   hacia Solón), puestos cerrados, y el barco esperando en el Falero. E14a/b/c → cada salida con su escena: el barco se aleja con Solón;
+   guardia de porras a tu puerta (y se queda); diez sillas en el ágora y los corrillos se deshacen. Al cerrar, cámara sobre el suelo sin
+   nada delante. Uso: node test/politeia-ciudad.test.mjs --pn12a [--capturas] (a 2×: POL-15-anarquia[-tumbado], POL-15-irse, -tirano, -diez);
+   PN12_VER=<carpeta> deja las mismas a 1× para mirar mientras se construye */
+async function tramoPN12a() {
+  const e0 = errores.length, t0 = Date.now();
+  for (const [W, Hh] of [[390, 844], [844, 390]]) {
+    const g = await abrirPagina(W, Hh, CAP ? 2 : 1), P = (f, a) => g.evaluate(f, a), V = () => P(() => window.__pciudad.anqVista()), pie = W < Hh, et = 'PN12a ' + (pie ? 'de pie' : 'tumbado');
+    const cap = (n) => CAP || process.env.PN12_VER ? g.screenshot({ path: path.join(CAP ? DIR : process.env.PN12_VER, n + '.jpg'), type: 'jpeg', quality: 90 }) : null;
+    await P(() => { window.__pciudad.saltarGuia(); window.__pciudad.salAlto = 6.5; });   // cada fase se para a los 6,5 s (ya llegó la guardia y salieron las sillas) hasta que la prueba la pasa
+    ok(await P(() => window.__pciudad.escena('E14')), et + ': E14 abre el invierno de 590 en el ágora'); await esperar(g, 4000);
+    let v = await V(); ok(v && v.activo && v.sillonVis && v.corrillosVis === 3 && v.callan >= 1 && v.telas === 6 && v.barco, `${et}: sillón vacío en cuadro (${v && v.sillonVis}), ${v && v.corrillosVis}/3 corrillos en cuadro (${v && v.callan} vuelto a Solón), ${v && v.telas} puestos cerrados, barco en el Falero (${v && v.barco})`);
+    await cap(pie ? 'POL-15-anarquia' : 'POL-15-anarquia-tumbado');
+    for (const [id, sid, nom] of [['E14a', 'viaje', 'irse'], ['E14b', 'tirano', 'tirano'], ['E14c', 'diez', 'diez']]) {
+      ok(await P((x) => window.__pciudad.escena(x), id), `${et}: ${id} abre la salida «${sid}»`); await esperar(g, 1500);
+      if (sid === 'viaje') { await P(() => window.__pciudad.salSaltar()); await esperar(g, 2500); v = await V(); const d1 = v.barcoDist; await esperar(g, 2500); v = await V();
+        ok(v.fase === 'zarpa' && v.barcoVis && v.barcoDist > d1 && v.solonOculto, `${et}: Solón a bordo y el barco se aleja en cuadro (${d1} → ${v.barcoDist} m) · «${v.titulo}»`); }
+      else if (sid === 'tirano') { await g.waitForFunction(() => window.__pciudad.anqVista().guardiaVis >= 4, null, { timeout: 25000, polling: 500 }).catch(() => {}); await esperar(g, 1500); v = await V(); ok(v.fase === 'guardia' && v.guardiaVis >= 3, `${et}: guardia de porras a tu puerta, ${v.guardiaVis}/${v.guardia} en cuadro · «${v.titulo}»`); }
+      else { await g.waitForFunction(() => window.__pciudad.anqVista().sillasVis >= 10, null, { timeout: 25000, polling: 500 }).catch(() => {}); await esperar(g, 1500); v = await V(); ok(v.fase === 'sillas' && v.sillasVis >= 8 && !v.sillon, `${et}: ${v.sillasVis}/10 sillas en cuadro, sin sillón único · «${v.titulo}»`); }
+      if (pie) await cap('POL-15-' + nom);
+      await P(() => window.__pciudad.salSaltar()); await g.waitForFunction(() => !window.__pciudad.anqVista().fase, null, { timeout: 20000, polling: 400 }).catch(() => {}); await esperar(g, 2500);
+      v = await V(); const cv = await P(() => window.__pciudad.camVista());
+      const queda = sid === 'viaje' ? !v.barco && v.corrillos === 3 : sid === 'tirano' ? v.guardia === 4 && v.guardiaVis >= 2 : v.sillas === 10 && v.corrillos === 0;
+      ok(!v.fase && queda && cv.sobre > 1.5 && cv.delante === 0, `${et}: tras «${sid}» queda ${sid === 'viaje' ? 'sin barco' : sid === 'tirano' ? 'la guardia (' + v.guardiaVis + ' en cuadro)' : 'las diez sillas, sin corrillos'}; cámara ${cv.sobre} m sobre el suelo, nada delante (${cv.delante})`);
+    }
+    await g.context().close();
+  }
+  console.log('      PN12a en ' + Math.round((Date.now() - t0) / 1000) + ' s');
+  ok(errores.length === e0, 'PN12a: 0 errores de consola (' + errores.slice(e0).join(' | ').slice(0, 300) + ')');
+}
 const PN9B = process.argv.includes('--pn9b');
 const PN10A = process.argv.includes('--pn10a'), PN10B = process.argv.includes('--pn10b');   // PN9b: solo el relevo, la glosa y Timón (≈ 3 min); --pn9 pasa los dos tramos
 try {
-  if (process.argv.includes('--pn11b')) await tramoPN11b(); else if (process.argv.includes('--pn11a')) await tramoPN11a(); else if (process.argv.includes('--pn10d')) await tramoPN10d(); else if (process.argv.includes('--pn10c')) await tramoPN10c(); else if (PN10B) await tramoPN10b(); else if (PN10A) await tramoPN10a(); else if (PN9B) await tramoPN9b(); else if (PN9) { await tramoPN9(); await tramoPN9b(); } else {
+  if (process.argv.includes('--pn12a')) await tramoPN12a(); else if (process.argv.includes('--pn11b')) await tramoPN11b(); else if (process.argv.includes('--pn11a')) await tramoPN11a(); else if (process.argv.includes('--pn10d')) await tramoPN10d(); else if (process.argv.includes('--pn10c')) await tramoPN10c(); else if (PN10B) await tramoPN10b(); else if (PN10A) await tramoPN10a(); else if (PN9B) await tramoPN9b(); else if (PN9) { await tramoPN9(); await tramoPN9b(); } else {
   // ---------- vertical 390x844 ----------
   const p = SOLO.length ? null : await abrirPagina(390, 844);
   if (p) {

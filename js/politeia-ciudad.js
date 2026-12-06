@@ -743,7 +743,9 @@ function crearCiudad(opciones, R) {
      1,2 m libres detrás de la cabeza. Si delante no hay hueco, el que habla se gira hacia un lado libre y Solón se coloca enfrente. */
   /* PN11 (CA17): en la ciudad, las tres salidas de Salamina con texto corto (el motor guarda el largo): qué haces y, en ≤ 8 palabras, quién gana o pierde */
   const SAL_CORTO = { dil_salamina_zarpar: ['Zarpar a Salamina', '4 plata · gana la Costa; arriesgas naves'], dil_salamina_arbitraje: ['Pedir a Esparta que arbitre', '6 plata · lento; la Costa se impacienta'],
-    dil_salamina_renunciar: ['Renunciar a la isla', 'Paz con Mégara; pierde la Costa, grano caro'] };
+    dil_salamina_renunciar: ['Renunciar a la isla', 'Paz con Mégara; pierde la Costa, grano caro'],
+    dil_anarquia_viaje: ['Irte de viaje diez años', 'Tus leyes siguen; los bandos se enconan'], dil_anarquia_tirano: ['Quedarte como tirano', 'Aplaude la Montaña; Llanura y Costa conspiran'],
+    dil_anarquia_diez: ['Pactar diez arcontes', '6 plata · hay concordia; nadie del todo contento'] };   /* PN12 (CA18): el año sin arconte */
   const dichas = new Set(), solidos = [], rc = new THREE.Raycaster(), vO = new THREE.Vector3(), vD = new THREE.Vector3();
   const cabeza = (p) => Hp(p.x, p.z) + (p.dy || 0) + 1.62;
   const difAng = (a, b) => Math.atan2(Math.sin(a - b), Math.cos(a - b));
@@ -815,7 +817,8 @@ function crearCiudad(opciones, R) {
     if (i < 0 || i >= d.acts.length) { if (d.primera) dichas.add(d.id); cerrarDialogo(); return true; }   // «Ahora no» cierra siempre, al momento
     if (!G) return false; if (d.primera) dichas.add(d.id);
     const a = d.acts[i];
-    if (enMundo === true && a.id.startsWith('dil_salamina_') && !ultM.fin && !cam.sal) { iniciarFlota(d, a); return true; }   /* PN11 (CA17): Salamina se decide en el diálogo y se ve en la bahía */
+    if (enMundo === true && a.id.startsWith('dil_salamina_') && !ultM.fin && !cam.sal) { iniciarFlota(d, a); return true; }
+    if (enMundo === true && a.id.startsWith('dil_anarquia_') && !ultM.fin && !cam.sal) { iniciarAnq(d, a); return true; }   /* PN12 (CA18): cada salida del año sin arconte, con su escena */   /* PN11 (CA17): Salamina se decide en el diálogo y se ve en la bahía */
     if (enMundo === true && d.id === 'asamblea' && a.id.startsWith('ley_') && !ultM.fin && !cam.asam) { iniciarAsamblea(d, a); return true; }   /* PN10b (CA15): tocada en pantalla, la ley se vota en el mundo; API.responder(i) sigue siendo el atajo directo de las pruebas */
     const M = ultM, rt0 = M.ratos, pre = { r0: G.resumen(M), ini0: ini, est0: M.estacion, anio0: M.anio, n0: M.cronica.length }; hechas.add(claveHecha(d.id, a.id)); G.jugar(M, a.id); if (d.id === 'puerta' && !a.id.startsWith('cerrar') && M.ratos === rt0 - 1 && M.ratos > 0) M.ratos++;   /* PN7e: la promesa a Timón no gasta rato (el caso se lleva en la Asamblea): a ella se llega con 3 */
     return trasDecidir(d, a, pre);
@@ -1105,7 +1108,7 @@ function irALugar(id) {
       cam.foco = q; if (P.i !== i) { P.i = i; cam.az = q.az; cam.d = q.d; cam.el = q.el; P.parada = q.nombre || ''; if (q.ini) q.ini(); } if (q.cada) q.cada(P.tt - t0, dt); if (!q.quieta) cam.az += dt * 0.05;
       if (P.tt >= t0 + dur(q) && i === P.par.length - 1 && !P.fija) { cam.paseo = null; cam.foco = null; P.sigue(); } }
     for (const m of axPrismas) m.rotation.y += dt * 0.25;
-    if (cam.salto) pasoSalto(dt); else if (cam.relevo) pasoRelevo(dt); else if (cam.asam) pasoAsam(dt); else if (cam.sal) pasoSal(dt); pasoSalMundo(dt); pasoCrisisMundo(dt);   // PN11: Salamina, la peste y la guerra   // PN9 (CA5): el relevo   // PN9 (CA4): el salto de años mueve la cámara
+    if (cam.salto) pasoSalto(dt); else if (cam.relevo) pasoRelevo(dt); else if (cam.asam) pasoAsam(dt); else if (cam.sal) pasoSal(dt); pasoSalMundo(dt); pasoCrisisMundo(dt); pasoAnq(dt);   // PN11: Salamina, la peste y la guerra   // PN9 (CA5): el relevo   // PN9 (CA4): el salto de años mueve la cámara
     // cámara de seguimiento
     const fo = cam.foco, objX = cam.mapa ? 2 : fo ? fo.x : cam.fija ? cam.tx : solon.x, objZ = cam.mapa ? -16 : fo ? fo.z : cam.fija ? cam.tz : solon.z;
     cam.tx = lerp(cam.tx, objX, 1 - Math.exp(-dt * (cam.mapa ? 5 : 8))); cam.tz = lerp(cam.tz, objZ, 1 - Math.exp(-dt * (cam.mapa ? 5 : 8)));
@@ -1313,7 +1316,7 @@ function irALugar(id) {
     const nv = clamp(Math.round(2 + cu.concordia / 100 * 6), 2, 8); vecinosNP.forEach((p, i) => { p.oculta = i >= nv; });   // concordia: más o menos vecinos en el ágora
     if (megacles && estado.hablando !== megacles) megacles.yaw = fria(M) ? Math.atan2(MEG.x - LUG.agora.x, MEG.z - LUG.agora.z) : 0.2;   // sin apoyo de la Costa, Megacles te da la espalda
     const mu = r.mundo || {}, fuera = mu.horoi === 'arrancados' || !!(r.leyes && r.leyes.seisactia === 'en_pie');   // PN10c: los horoi según el mundo del motor (también con el reparto)
-    if (!caida) horoi.visible = !fuera; if (barcoRes) barcoRes.visible = !!mu.rescatados; for (const p of rescatados) p.oculta = !mu.rescatados; ponerSenales(mu.senales || []); salMundoDe(mu); crisisMundoDe(r); timonDeVuelta(r);   // PN11: Salamina en la bahía
+    if (!caida) horoi.visible = !fuera; if (barcoRes) barcoRes.visible = !!mu.rescatados; for (const p of rescatados) p.oculta = !mu.rescatados; ponerSenales(mu.senales || []); salMundoDe(mu); crisisMundoDe(r); timonDeVuelta(r); anqMundoDe(r);   // PN11: Salamina en la bahía
     /* más estado en el mundo */
     secoMeta = hambre ? 1 : 0; humos.forEach((h, i) => { h.off = hambre && i % 2 === 1; });
     const plata = cu.plata ?? r.plata ?? 0; for (const g of cargaGrupos) g.visible = plata >= 0; for (const g of plataGrupos) g.visible = plata >= 60;
@@ -2073,6 +2076,118 @@ function irALugar(id) {
     if (f.cada) f.cada(Z.tt, dt);
     if (Z.tt >= f.s) { Z.fi++; Z.tt = 0; const g = Z.fases[Z.fi]; if (!g) { Z.fin(); return; } if (g.ini) g.ini(); }
   }
+  /* ---------------- PN12 (CA18 · E14): el año sin arconte (invierno de 590) ----------------
+     En el ágora, el sillón del arconte vacío (piedra, sobre un escalón, en el lado norte mirando al ágora); tres corrillos de los bandos
+     (Llanura, Costa y Montaña, 4 cada uno) que se callan y se vuelven hacia Solón cuando pasa; los puestos cerrados con una tela encima;
+     y en el Falero un barco que espera. El Dilema 3 se decide en tu casa (lo dice el motor) y cada salida tiene su escena:
+     irse (Solón embarca y el barco se aleja), tirano (guardia de porras a tu puerta, que se queda mientras dure) y diez arcontes
+     (diez sillas en el ágora; los corrillos se deshacen). Solo se lee el motor: mundo.solonViaje, guardiaPorras, diezSillas.
+     Historia: en 590 no hubo arconte por la discordia (Aristóteles, Const. Aten. 13.1 · histórico); Solón se fue diez años de viaje
+     (Heródoto 1.29; Const. Aten. 11.1 · histórico). Los diez arcontes de todas las clases fueron h. 580 (Const. Aten. 13.2): en 590,
+     licencia de juego. Guardia de porras (korynephoroi): la de Pisístrato, Heródoto 1.59 · aquí, licencia de juego. */
+  const ANQ = { sillon: { x: LUG.agora.x + 1.5, z: LUG.agora.z - 4.6 }, centro: { x: LUG.agora.x + 0.5, z: LUG.agora.z + 0.5 },
+    corros: [{ b: 'Llanura', x: LUG.agora.x - 3.6, z: LUG.agora.z - 0.8, m: ['censor', 'dama', 'cuestor', 'matrona'] }, { b: 'Costa', x: LUG.agora.x + 5.4, z: LUG.agora.z - 0.6, m: ['liberto', 'artesana', 'cuestor', 'plebeya'] },
+      { b: 'Montaña', x: LUG.agora.x + 0.7, z: LUG.agora.z + 4.4, m: ['esclavo', 'plebeyo', 'esclavo', 'plebeya'] }], barco: { x: -8.3, z: 44, yaw: Math.PI + 0.03 } };
+  const PIEDRA = new THREE.MeshLambertMaterial({ color: 0xd9ccb0 }), TELA = new THREE.MeshLambertMaterial({ color: 0x8c7650 }), MADERA = new THREE.MeshLambertMaterial({ color: 0x7a5434 });
+  let anqM = null;
+  function silla(piedra, k) {   // asiento con respaldo: el sillón (piedra, con brazos y escalón) o una silla de madera
+    const g = new THREE.Group(), m = piedra ? PIEDRA : MADERA, caja = (w, h, d, x, y, z) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); b.position.set(x, y, z); b.castShadow = true; b.receiveShadow = true; g.add(b); return b; };
+    if (piedra) { caja(2.4, 0.3, 2.2, 0, 0.15, 0); caja(1.2, 0.55, 1.0, 0, 0.58, 0); caja(1.2, 1.5, 0.22, 0, 1.1, -0.42); caja(0.16, 0.4, 0.9, -0.6, 1.05, 0.02); caja(0.16, 0.4, 0.9, 0.6, 1.05, 0.02); }
+    else { caja(0.6, 0.08, 0.55, 0, 0.48, 0); caja(0.6, 0.6, 0.07, 0, 0.8, -0.25); for (const [a, b] of [[-0.26, -0.24], [0.26, -0.24], [-0.26, 0.24], [0.26, 0.24]]) caja(0.06, 0.46, 0.06, a, 0.23, b); }
+    g.scale.setScalar(k); return g;
+  }
+  function crearAnq() {
+    if (anqM || !solon || !glbs.plebeyo || !barcos[0]) return anqM; const g = new THREE.Group(), A = ANQ; scene.add(g);
+    const sillon = silla(true, 1.15); sillon.position.set(A.sillon.x, Hp(A.sillon.x, A.sillon.z), A.sillon.z); sillon.rotation.y = Math.atan2(A.centro.x - A.sillon.x, A.centro.z - A.sillon.z); g.add(sillon);
+    const corros = A.corros.map((c, ci) => ({ ...c, figs: c.m.map((k, i) => { const th = i / c.m.length * 6.2832 + ci, x = c.x + Math.sin(th) * 0.85, z = c.z + Math.cos(th) * 0.85, yaw = Math.atan2(c.x - x, c.z - z), o = figuraQuieta(k, x, z, yaw, 0.95); g.add(o); return { o, x, z, x0: x, z0: z, yaw0: yaw, yaw, fase: i * 1.7 + ci }; }), calla: 0 }));
+    const sillas = []; for (let i = 0; i < 10; i++) { const th = Math.PI - 1.25 + 2.5 * i / 9, x = A.centro.x + Math.sin(th) * 4.4, z = A.centro.z + Math.cos(th) * 4.4, s = silla(false, 1.25); s.position.set(x, Hp(x, z), z); s.rotation.y = Math.atan2(A.centro.x - x, A.centro.z - z); s.visible = false; g.add(s); sillas.push(s); }
+    const telas = []; for (const [dx, dz] of PUESTOS) { const x = LUG.agora.x + dx, z = LUG.agora.z + dz, yaw = Math.atan2(-dx, -dz) + Math.PI / 2, t = new THREE.Group(); t.position.set(x, Hag, z); t.rotation.y = yaw; g.add(t);
+      const pano = new THREE.Mesh(new THREE.BoxGeometry(3.3, 0.9, 1.7), TELA); pano.position.y = 0.75; pano.castShadow = true; t.add(pano);
+      for (const r of [0.5, -0.5]) { const tb = new THREE.Mesh(new THREE.BoxGeometry(0.22, 2.2, 0.06), MADERA); tb.position.set(0, 0.95, 0.9); tb.rotation.z = r; t.add(tb); } telas.push(t); }   /* tela encima y dos tablas en aspa: el puesto, cerrado */
+    /* el barco que espera: hecho por código (casco, cubierta, mástil y vela blanca) para que Solón pise su cubierta */
+    const barco = new THREE.Group(), casco = new THREE.Mesh(new THREE.SphereGeometry(1, 16, 10), new THREE.MeshLambertMaterial({ color: 0x5e3d22 })); casco.scale.set(1.6, 0.95, 5.6); casco.castShadow = true; barco.add(casco);
+    const cubierta = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.14, 8.4), MADERA); cubierta.position.y = 0.55; barco.add(cubierta);
+    const mastil = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.13, 7, 6), MADERA), vela = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 3.6), new THREE.MeshLambertMaterial({ color: 0xeee4cc, side: THREE.DoubleSide }));
+    mastil.position.set(0, 4, 0.8); vela.position.set(0, 5, 0.85); vela.rotation.y = 0.55; mastil.castShadow = vela.castShadow = true; barco.add(mastil, vela); scene.add(barco);
+    barco.position.set(A.barco.x, -0.4, A.barco.z); barco.rotation.y = A.barco.yaw; barco.visible = false; barco.userData.off = { x: 0, z: 0 };
+    const marinero = figuraQuieta('liberto', -4.9, 44.5, -Math.PI / 2, 0.95); scene.add(marinero); marinero.visible = false;   /* el patrón, en el muelle, junto al barco */
+    const guardia = []; const ux = Math.sin(UMBRAL.yaw), uz = Math.cos(UMBRAL.yaw); for (let i = 0; i < 4; i++) { const l = (i - 1.5) * 1.25, x = UMBRAL.x + ux * 1.4 + uz * l, z = UMBRAL.z + uz * 1.4 - ux * l, o = figuraQuieta(i % 2 ? 'esclavo' : 'plebeyo', x, z, UMBRAL.yaw, 1.0);
+      const al = o.userData.alto || 1.8, porra = new THREE.Mesh(new THREE.CylinderGeometry(al * 0.035, al * 0.015, al * 0.5, 6), PORRA); porra.position.set(al * 0.2, al * 0.62, al * 0.06); porra.rotation.z = -0.25; porra.castShadow = true; o.add(porra);
+      o.visible = false; g.add(o); guardia.push({ o, x, z }); }
+    anqM = { g, sillon, corros, sillas, telas, barco, marinero, guardia, activo: false, mu: {}, rot: false }; return anqM;
+  }
+  function anqMundoDe(r) {   // desde aplicarMotor: qué se ve según la estación (paso 2 = invierno de 590) y lo que quedó del dilema
+    if (!crearAnq()) return; const Q = anqM, M = ultM, mu = r.mundo || {}, dil = (M && M.dilemas || {}).anarquia, ano = !!M && M.paso === 2 && !M.fin;
+    Q.activo = ano; Q.mu = mu; const diez = !!mu.diezSillas;
+    Q.sillon.visible = ano && !diez; for (const c of Q.corros) for (const f of c.figs) f.o.visible = ano && !diez;
+    for (const s of Q.sillas) s.visible = diez; for (const t of Q.telas) t.visible = ano && !diez;
+    if (ano && !diez) { for (const g of generoGrupos) g.visible = false; vecinosNP.forEach((p) => { p.oculta = true; }); }   // y los vecinos de paseo no están: en el ágora solo los corrillos   // los mercaderes cierran: sin género a la vista
+    Q.barco.visible = Q.marinero.visible = ano && !dil; for (const q of Q.guardia) q.o.visible = !!mu.guardiaPorras;
+  }
+  function centroBarco() { const b = anqM.barco, of = b.userData.off, r = b.rotation.y; return { x: b.position.x + of.x * Math.cos(r) + of.z * Math.sin(r), z: b.position.z - of.x * Math.sin(r) + of.z * Math.cos(r) }; }
+  function pasoAnq(dt) {
+    if (!anqM) { if (crearAnq() && ultM) aplicarMotor(); return; } const Q = anqM, t = estado.t;
+    if (!Q.activo) return;
+    for (const c of Q.corros) { if (!c.figs[0].o.visible || cam.anq) continue; const d = Math.hypot(solon.x - c.x, solon.z - c.z); c.calla += ((d < 7 ? 1 : 0) - c.calla) * Math.min(1, dt * 3);   /* Solón cerca: se callan y se vuelven hacia él */
+      for (const f of c.figs) { const quiere = c.calla > 0.5 ? Math.atan2(solon.x - f.x, solon.z - f.z) : f.yaw0; f.yaw += difAng(quiere, f.yaw) * Math.min(1, dt * 4); f.o.rotation.y = f.yaw; f.o.rotation.x = (1 - c.calla) * 0.05 * Math.sin(t * 3.1 + f.fase); } }   /* hablando: cabecean un poco */
+    Q.barco.position.y = -0.4 + 0.15 * Math.sin(t * 1.3); Q.barco.rotation.z = 0.02 * Math.sin(t * 1.1);
+    if (!Q.rot && Math.hypot(solon.x - ANQ.centro.x, solon.z - ANQ.centro.z) < 12 && !cam.anq && !dialogo) { Q.rot = true; rotuloPaseo('Nadie ocupa el sillón del arconte'); clearTimeout(tDil); tDil = setTimeout(() => { if (!cam.paseo) rotuloPaseo(''); }, 6000); }
+  }
+  /* la escena de cada salida (con la franja de abajo y la cámara del dilema de Salamina) */
+  function iniciarAnq(d, a) {
+    const G = globalThis.POLITEIA_MOTOR, M = ultM; cerrarDialogo(); quitarFoco(); ponerMapa(false); estado.destino = null; estado.queHablar = null; estado.hablando = null; solon.anda = false;
+    const pre = { r0: G.resumen(M), ini0: ini, est0: M.estacion, anio0: M.anio, n0: M.cronica.length }; hechas.add(claveHecha(d.id, a.id)); crearAnq();
+    G.jugar(M, a.id); const sid = a.id.split('_').pop(), Q = anqM; let fases, viajero = null;
+    if (sid === 'viaje') {
+      const nave = { x: ANQ.barco.x, z: ANQ.barco.z }; viajero = figuraQuieta('plebeyo', 0, 0, 0, 0.95); viajero.visible = false; scene.add(viajero);
+      const P0 = { x: -3.2, z: 41 }, P1 = { x: -4.6, z: 44.2 };   /* Solón anda por el espigón hasta el barco y sube */
+      fases = [{ n: 'embarca', s: API.anqFaseS, ini: () => { solon.x = P0.x; solon.z = P0.z; solon.dy = 0; ponerGorro(true); Q.marinero.visible = true; asamTexto('Solón se va de viaje', 'Diez años: Egipto, Chipre. Tus leyes se quedan.'); },
+          cada: (t, dt) => { const u = sstep(0, API.anqFaseS * 0.8, t); solon.x = P0.x + (P1.x - P0.x) * u; solon.z = P0.z + (P1.z - P0.z) * u; solon.anda = u < 1; solon.yaw = Math.atan2(P1.x - P0.x, P1.z - P0.z); salCam({ x: -5.5, z: 43.5 }, 15, 0.3, 0.9, dt); } },
+        { n: 'zarpa', s: API.anqFaseS, ini: () => { solon.oculta = true; solon.anda = false; viajero.visible = true; cam.az = SAL_AZ + API.anqIrseAz; cam.d = API.anqIrseD; cam.el = 0.38;   /* corte de plano: sin girar media vuelta */ asamTexto('El barco se aleja del Falero', 'Sin Solón, los bandos se enconan.'); },
+          cada: (t, dt) => { const u = sstep(0, API.anqFaseS, t) * 0.9 + t * 0.015, x = nave.x + salDir.x * u * 30, z = nave.z + salDir.z * u * 30; Q.barco.position.set(x, -0.4 + 0.15 * Math.sin(t * 1.3), z); Q.barco.rotation.y = Math.atan2(salDir.x, salDir.z) * Math.min(1, u * 4) + ANQ.barco.yaw * (1 - Math.min(1, u * 4));
+            const c = centroBarco(); viajero.position.set(c.x, Q.barco.position.y + 0.62, c.z); viajero.rotation.y = Q.barco.rotation.y + Math.PI; salCam({ x, z }, API.anqIrseD, 0.38, SAL_AZ + API.anqIrseAz, dt); } }];   /* desde el mar, por delante y a un lado: el barco con Solón y, detrás, el Falero que se queda */
+    } else if (sid === 'tirano') {
+      for (const q of Q.guardia) { q.o.visible = true; }
+      const foco = { x: UMBRAL.x + Math.sin(UMBRAL.yaw) * 1.6, z: UMBRAL.z + Math.cos(UMBRAL.yaw) * 1.6 };
+      fases = [{ n: 'guardia', s: API.anqFaseS * 1.4, ini: () => { solon.x = UMBRAL.x + Math.sin(UMBRAL.yaw) * 4.2; solon.z = UMBRAL.z + Math.cos(UMBRAL.yaw) * 4.2; solon.yaw = UMBRAL.yaw + Math.PI; solon.dy = 0; $('asam').classList.add('pa-no'); asamTexto('Te quedas como tirano', 'Hombres con porra guardan tu puerta. La Montaña aplaude.'); },
+        cada: (t, dt) => { const u = sstep(0, API.anqFaseS * 0.9, t); for (const [i, q] of Q.guardia.entries()) { const de = 6 + i * 1.5, x = q.x + Math.sin(UMBRAL.yaw) * de * (1 - u), z = q.z + Math.cos(UMBRAL.yaw) * de * (1 - u); q.o.position.set(x, Hp(x, z) + (u < 1 ? Math.abs(Math.sin(t * 6 + i)) * 0.05 : 0), z); q.o.rotation.y = u < 1 ? UMBRAL.yaw + Math.PI : UMBRAL.yaw; }
+          salCam(foco, API.anqTiranoD, 0.32, API.anqTiranoAz, dt); } }];
+    } else {
+      fases = [{ n: 'sillas', s: API.anqFaseS * 1.4, ini: () => { for (const s of Q.sillas) { s.visible = true; s.scale.setScalar(0.001); } $('asam').classList.add('pa-si'); asamTexto('Diez arcontes', 'Nobles, campesinos y artesanos se reparten el cargo.'); },
+        cada: (t, dt) => { Q.sillas.forEach((s, i) => { s.scale.setScalar(1.25 * Math.max(0.001, sstep(i * 0.35, i * 0.35 + 0.6, t))); });
+          for (const c of Q.corros) { const u = sstep(1, API.anqFaseS * 1.2, t); c.figs.forEach((f, i) => { const a = Math.atan2(f.x0 - c.x, f.z0 - c.z), x = f.x0 + Math.sin(a) * u * 9, z = f.z0 + Math.cos(a) * u * 9; f.o.position.set(x, Hp(x, z) + (u > 0 && u < 1 ? Math.abs(Math.sin(t * 6 + i)) * 0.04 : 0), z); f.o.rotation.y = a; f.o.rotation.x = 0; if (u >= 1) f.o.visible = false; }); }   /* los corrillos se deshacen: cada uno a lo suyo */
+          Q.sillon.visible = t < 1; salCam(ANQ.centro, API.anqDiezD, 0.5, API.anqDiezAz, dt); } }];
+    }
+    const Z = { tipo: 'anarquia', sid, d, a, pre, fases, fin: finAnq, viajero }; salEmpezar(Z); cam.anq = Z; return Z;
+  }
+  function anqReponer(Z) {   // todo a su sitio tras la escena (o si una escena directa la corta)
+    const Q = anqM; cam.anq = null; solon.oculta = false; solon.dy = 0; solon.anda = false; estado.destino = null; estado.hablando = null; if (!Q) return;
+    for (const c of Q.corros) for (const f of c.figs) { f.o.position.set(f.x0, Hp(f.x0, f.z0), f.z0); f.yaw = f.yaw0; f.o.rotation.set(0, f.yaw0, 0); }
+    for (const s of Q.sillas) s.scale.setScalar(1.25); for (const q of Q.guardia) { q.o.position.set(q.x, Hp(q.x, q.z), q.z); q.o.rotation.y = UMBRAL.yaw; }
+    Q.barco.position.set(ANQ.barco.x, -0.4, ANQ.barco.z); Q.barco.rotation.set(0, ANQ.barco.yaw, 0); if (Z && Z.viajero) scene.remove(Z.viajero);
+  }
+  function finAnq() {
+    const Z = cam.sal; quitarSal(); anqReponer(Z);
+    API.anqVistas = (API.anqVistas || 0) + 1; API.anqUltima = Z.sid; aplicarMotor(); guiaDecide(Z.d.id);
+    /* dónde queda Solón y la cámara: en tierra firme y al hombro (alHombro evita tejados); en el viaje, en el espigón mirando al mar por donde se fue el barco */
+    const P = Z.sid === 'viaje' ? { x: SAL_MUELLE.x, z: SAL_MUELLE.z - 4, yaw: Math.atan2(salDir.x, salDir.z) } : Z.sid === 'tirano' ? { x: UMBRAL.x + Math.sin(UMBRAL.yaw) * 4.2, z: UMBRAL.z + Math.cos(UMBRAL.yaw) * 4.2, yaw: UMBRAL.yaw + Math.PI } : { x: ANQ.centro.x + 1, z: ANQ.centro.z + 8.5, yaw: Math.PI };
+    solon.x = P.x; solon.z = P.z; solon.yaw = P.yaw; ponerGorro(Z.sid === 'viaje'); cam.tx = solon.x; cam.tz = solon.z; cam.dy = 0; cam.hablaT = 0; alHombro(); cam.foco = { x: solon.x, z: solon.z };
+    dialogo = { p: Z.d.p, v: Z.d.v, id: Z.d.id, acts: Z.d.acts, t0: performance.now() }; trasDecidir(dialogo, Z.a, Z.pre);
+  }
+  /* para el examinador y las pruebas: qué cae en cuadro (sin nada delante) */
+  function anqVista() {
+    const Q = anqM; if (!Q) return null; camera.updateMatrixWorld(); const v = new THREE.Vector3(), fr = cam.sal ? $('asam').querySelector('.pa-abajo').getBoundingClientRect().top : innerHeight, lin = $('linea').getBoundingClientRect().bottom;
+    const dentro = (x, y, z) => { v.set(x, y, z).project(camera); const sx = (v.x + 1) / 2 * innerWidth, sy = (1 - v.y) / 2 * innerHeight; if (!(v.z < 1 && sx > 4 && sx < innerWidth - 4 && sy > lin && sy < fr)) return false;
+      vD.set(x, y, z).sub(camera.position); const dl = vD.length(); rc.set(vO.copy(camera.position), vD.normalize()); rc.near = 0; rc.far = Math.max(0.1, dl - 1.2); return !rc.intersectObjects(solidos, true).length; };
+    const S = ANQ.sillon, wp = new THREE.Vector3();
+    return { activo: Q.activo, fase: cam.sal && cam.anq ? cam.sal.fases[cam.sal.fi].n : null, sid: cam.anq ? cam.anq.sid : API.anqUltima || null, vistas: API.anqVistas || 0, titulo: $('asam').querySelector('.pa-franja b').textContent,
+      sillon: Q.sillon.visible, sillonVis: Q.sillon.visible && dentro(S.x, Hp(S.x, S.z) + 1.2, S.z),
+      corrillos: Q.corros.filter((c) => c.figs.some((f) => f.o.visible)).length, corrillosVis: Q.corros.filter((c) => c.figs.filter((f) => f.o.visible && dentro(f.o.position.x, f.o.position.y + 1.2, f.o.position.z)).length >= 2).length,
+      callan: Q.corros.filter((c) => c.calla > 0.5).length, telas: Q.telas.filter((t) => t.visible).length, telasVis: Q.telas.filter((t) => t.visible && dentro(t.position.x, t.position.y + 1, t.position.z)).length,
+      barco: Q.barco.visible, barcoVis: Q.barco.visible && dentro(Q.barco.position.x, 2, Q.barco.position.z), barcoDist: +Math.hypot(Q.barco.position.x - ANQ.barco.x, Q.barco.position.z - ANQ.barco.z).toFixed(1),
+      guardia: Q.guardia.filter((q) => q.o.visible).length, guardiaVis: Q.guardia.filter((q) => q.o.visible && dentro(q.o.getWorldPosition(wp).x, wp.y + 1.1, wp.z)).length,
+      sillas: Q.sillas.filter((s) => s.visible).length, sillasVis: Q.sillas.filter((s) => s.visible && s.scale.x > 1 && dentro(s.position.x, s.position.y + 0.7, s.position.z)).length, solonOculto: !!solon.oculta, barcoCaja: (() => { const b = new THREE.Box3().setFromObject(Q.barco); return [b.min.x, b.min.y, b.min.z, b.max.x, b.max.y, b.max.z].map((n) => +n.toFixed(1)).concat([+Q.barco.position.x.toFixed(1), +Q.barco.position.z.toFixed(1), Q.barco.children.length]); })(), cerca: (() => { let n = 0; const ray = new THREE.Raycaster(); for (let i = 0; i < 5; i++) for (let j = 0; j < 5; j++) { ray.setFromCamera(new THREE.Vector2(-0.8 + i * 0.4, -0.8 + j * 0.4), camera); ray.far = 9; if (ray.intersectObjects(solidos, true).length) n++; } return n; })() };   /* cerca: de 25 rayos de la pantalla, cuántos dan en una pared o tejado a menos de 9 m */
+  }
   /* CA7: los textos que ve el jugador pasan por el glosario; las palabras ya glosadas se guardan en la partida (M.glosas) */
   function gl(t) { const V = voces(); if (!V || !V.glosar || !ultM || !t) return t; const s = new Set(ultM.glosas || []), n = s.size, o = V.glosar(t, s); if (s.size !== n) ultM.glosas = [...s]; return o; }
 
@@ -2115,7 +2230,7 @@ function irALugar(id) {
     const G = globalThis.POLITEIA_MOTOR; if (!G || !solon) return false;
     try { localStorage.removeItem(MARCA); } catch (e) { /* sin almacenamiento */ }
     clearTimeout(tIntro); introI = -1; $('intro').hidden = true; pagCerrar(); lineaFija = null; if (cam.salto) { cam.salto = null; cam.foco = null; $('salto').hidden = true; } if (cam.relevo) finRelevo(); dichas.clear(); hechas.clear(); cerrarDialogo(); guiaPaso = null;
-    if (cam.asam) quitarAsamblea(); if (cam.sal) { const Zs = quitarSal(); for (const n of Zs.naves || []) for (const f of n.gente) scene.remove(f); } if (cam.paseo) { cam.paseo = null; cam.foco = null; R.classList.remove('pa-on'); rotuloPaseo(''); } const M = G.nueva({ semilla: semilla || 7 }); aplicarMotor(M); if (opciones.alCambiar) opciones.alCambiar(M);
+    if (cam.asam) quitarAsamblea(); if (cam.sal) { const Zs = quitarSal(); for (const n of Zs.naves || []) for (const f of n.gente) scene.remove(f); } if (cam.anq) anqReponer(cam.anq); if (anqM) anqM.rot = false; ponerGorro(false); if (cam.paseo) { cam.paseo = null; cam.foco = null; R.classList.remove('pa-on'); rotuloPaseo(''); } const M = G.nueva({ semilla: semilla || 7 }); aplicarMotor(M); if (opciones.alCambiar) opciones.alCambiar(M);
     solon.x = ARRANQUE.x; solon.z = ARRANQUE.z; solon.yaw = aTimon(ARRANQUE.x, ARRANQUE.z); cam.tx = solon.x; cam.tz = solon.z; alHombro();
     if (id === 'E2') { introIniciar(); return true; }
     guiaIniciar();
@@ -2166,6 +2281,13 @@ function irALugar(id) {
       API.planoCrisis = pl; solon.anda = false; estado.destino = null; cam.tx = foco.x; cam.tz = foco.z; cam.voy = 0; cam.hablaT = 0; cam.foco = foco; cam.az = pl.az; cam.d = pl.d; cam.el = pl.el; cam.dy = 0; return true; }   /* plano abierto: el humo y el cielo; la patrulla y los montes */
     if (id === 'E05') { guiaFin(); const M2 = ultM; for (let k = 0; k < 8 && !M2.fin && M2.paso < 2; k++) G.jugar(M2, 'cerrar');
       if (M2.fin || M2.paso !== 2) return false; aplicarMotor(M2); if (opciones.alCambiar) opciones.alCambiar(M2); return hablarCon('puerta'); }
+    /* PN12 (E14 · CA18): invierno de 590; Solón entra en el ágora por el sur: el corrillo de la Montaña se vuelve hacia él, el sillón vacío al
+       fondo, los otros dos corrillos a los lados y los puestos cerrados. E14a/E14b/E14c: lo mismo y, en tu casa, irse / tirano / diez arcontes, con su escena */
+    if (/^E14[abc]?$/.test(id)) { guiaFin(); const M2 = ultM; for (let k = 0; k < 8 && !M2.fin && M2.paso < 2; k++) G.jugar(M2, 'cerrar');
+      if (M2.fin || M2.paso !== 2) return false; aplicarMotor(M2); if (opciones.alCambiar) opciones.alCambiar(M2);
+      if (id === 'E14') { const C = ANQ.centro; solon.x = C.x + 0.4; solon.z = C.z + 9.5; solon.yaw = Math.PI; solon.anda = false; estado.destino = null; cam.tx = solon.x; cam.tz = solon.z; cam.voy = 0; cam.hablaT = 0; cam.dy = 0;
+        const tb = innerWidth > innerHeight; cam.foco = { x: C.x, z: C.z + 0.5 }; cam.az = tb ? API.anqAzT : API.anqAz; cam.d = tb ? API.anqDT : API.anqD; cam.el = API.anqEl; return true; }
+      if (!hablarCon('casa') || !dialogo) return false; const i = dialogo.acts.findIndex((a) => a.id === 'dil_anarquia_' + { E14a: 'viaje', E14b: 'tirano', E14c: 'diez' }[id]); return i >= 0 && responder(i, true) && !!cam.anq; }
     if (id === 'E12') { guiaVa('e'); hablarCon('nobles'); responder(0); cerrarDialogo(); hablarCon('casa'); const i = dialogo ? dialogo.acts.findIndex((a) => a.id === 'cerrar') : -1; return i >= 0 && responder(i) && !!cam.vuelo; }
     return false;
   }
@@ -2192,6 +2314,8 @@ function irALugar(id) {
     mundoVis: () => ({ horoi: horoi.visible ? horoi.count : 0, caida: caida ? +caida.t.toFixed(2) : null, paseo: !!cam.paseo, barco: !!(barcoRes && barcoRes.visible), rescatados: rescatados.filter((p) => !p.oculta).length,
       campesinos: campesinos.filter((p) => !p.oculta).length, axones: axGrupo.children.filter((g) => g.userData.tipo === 'axon').length, estelas: axGrupo.children.filter((g) => g.userData.tipo === 'estela').length }),
     salRecitaD: 19, salLeyS: 4.5, salVersoS: 5, salZarpaS: 9, salVueltaS: 8, salZarpaD: 58, salLejosD: 95, salCubierta: 1.1, salAlto: null, salForzar: null,   // PN11 (E13): Salamina
+    anqFaseS: 6, anqIrseD: 30, anqIrseAz: -1.3, anqTiranoD: 13, anqTiranoAz: -0.35, anqDiezD: 19, anqDiezAz: 0.15, anqAz: 0.15, anqD: 21, anqEl: 0.45, anqAzT: 0.15, anqDT: 15, anqMirar: (az, d, el) => { cam.foco = { x: ANQ.centro.x, z: ANQ.centro.z + 1.5 }; cam.az = az; cam.d = d; cam.el = el; return anqVista(); }, anqVista, anqActs: () => (dialogo ? dialogo.acts.map((a) => a.id) : []),   // PN12 (E14): el año sin arconte
+    anqElegir: (sid) => { const i = dialogo ? dialogo.acts.findIndex((a) => a.id === 'dil_anarquia_' + sid) : -1; return i >= 0 && responder(i, true) && !!cam.anq; },
     salaminaPrueba: (r) => { API.salForzar = r; return true; }, salSaltar: () => { const Z = cam.sal; if (!Z) return false; Z.salta = true; Z.tt = Z.fases[Z.fi].s; return true; },
     salElegir: (sid) => { const i = dialogo ? dialogo.acts.findIndex((a) => a.id === 'dil_salamina_' + sid) : -1; return i >= 0 && responder(i, true) && !!cam.sal; },
     salActs: () => (dialogo ? dialogo.acts.map((a) => a.id) : []),
