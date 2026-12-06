@@ -126,7 +126,15 @@ const CARA = `{ vec4 mk2 = uHayMasc > 0.5 ? texture2D(uMasc, vMapUv) : vec4(0.0)
     float sombra = enCara * piel2 * mix(0.25 + 0.55 * smoothstep(0.02, 0.10, vCara.y), 0.72, corintio * max(ojo, raja));
     diffuseColor.rgb *= 1.0 - sombra * (1.0 - bronce);
     /* v10d · CA13: bajo el corintio de verdad, lo que asoma por los ojos y la raja (cara, ojos, barba) va en sombra honda */
-    diffuseColor.rgb *= 1.0 - 0.86 * vYelmo * smoothstep(0.5, 0.9, vCara.w) * smoothstep(0.02, 0.05, vCara.z) * step(vCara.y, 0.15);
+    /* v10f · la cara bajo el yelmo (examen OB-P1x: «cara vacía»): piel en sombra media, cuencas y ojos oscuros con un brillo, y barba (de cada hombre) bajo la raja */
+    { float bajo = vYelmo * smoothstep(0.5, 0.9, vCara.w) * smoothstep(0.02, 0.05, vCara.z) * step(vCara.y, 0.15);
+      float cuenca = (1.0 - smoothstep(0.016, 0.026, abs(vCara.y - 0.086))) * smoothstep(0.004, 0.010, ax) * (1.0 - smoothstep(0.048, 0.058, ax));
+      float pupila = (1.0 - smoothstep(0.006, 0.010, abs(vCara.y - 0.084))) * (1.0 - smoothstep(0.007, 0.012, abs(ax - 0.031)));
+      float barba = (1.0 - smoothstep(0.040, 0.056, vCara.y)) * (1.0 - smoothstep(0.004, 0.010, abs(ax - 0.0) - 0.05)) * step(0.15, fract(vVar.x * 4.3 + vVar.w * 1.7));
+      vec3 cb = mix(vec3(0.07, 0.05, 0.035), vec3(0.20, 0.13, 0.08), fract(vVar.z * 6.1)) * (0.7 + 0.6 * ruido(vec3(vCara.x * 900.0, vCara.y * 260.0, vVar.y * 9.0)));
+      vec3 f = diffuseColor.rgb * 0.55 * (1.0 - 0.55 * cuenca);
+      f = mix(f, cb, barba * piel2); f = mix(f, vec3(0.025, 0.02, 0.018), pupila * 0.9);
+      diffuseColor.rgb = mix(diffuseColor.rgb, f, bajo); }
     /* vuelta 6 · MÁS BRONCE Y HOMBRES DISTINTOS (sin arte de fuera; panoplias mezcladas: Snodgrass 1967, cap. 3; Jarva, Archaiologia on Archaic Greek Body Armour, 1995):
        · cuatro de cada diez llevan CORAZA DE BRONCE (de campana) en vez de lino: el torso se pinta de metal, con el reborde de la cintura y la raya del pecho;
        · la cimera cambia: uno de cada cuatro no lleva, y las hay blancas y negras además de las del color del bando */
@@ -142,12 +150,19 @@ const CARA = `{ vec4 mk2 = uHayMasc > 0.5 ? texture2D(uMasc, vMapUv) : vec4(0.0)
        · volumen: más oscura abajo (por la altura en reposo, vRep.y) y en los cantos (por la normal, al final del sombreador);
        · grebas (cnémides) de bronce en las espinillas, de 0,12 a 0,46 m del cuerpo en reposo: el hoplita las llevaba (Snodgrass 1967, cap. 3) */
     { float pk = obPiel * (1.0 - obBronce), lp = dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11));
-      vec3 curt = mix(vec3(lp), diffuseColor.rgb, 0.45) * vec3(1.0, 0.92, 0.82) * 0.95;
-      diffuseColor.rgb = mix(diffuseColor.rgb, curt, pk * (obNiv > 0.5 ? 1.0 : 0.45));
+      /* v10f (examen OB-P1x: «brazos rosados lisos»): curtida en los dos niveles, menos rojo y azul (pardo, no rosa), y cada hombre su tono */
+      vec3 curt = mix(vec3(lp), diffuseColor.rgb, 0.42) * vec3(0.97, 0.84, 0.68) * (0.80 + 0.22 * fract(vVar.y * 3.7 + vVar.x * 1.3));
+      diffuseColor.rgb = mix(diffuseColor.rgb, curt, pk);
+      /* polvo y mugre: piernas (más abajo, más) y antebrazos/manos (lejos del eje en reposo); manchas por ruido, cuánto, de cada hombre */
+      float pierna = 1.0 - smoothstep(0.55, 0.95, vRep.y), brazo = smoothstep(0.21, 0.27, abs(vRep.x)) * (1.0 - smoothstep(1.25, 1.35, vRep.y));
+      float rp = ruido(vObj * 9.0 + vVar.z * 17.0), rm = ruido(vObj * 31.0 + vVar.x * 5.0);
+      float polvo = pk * max(pierna * (0.55 + 0.45 * (1.0 - smoothstep(0.0, 0.5, vRep.y))), brazo * 0.7) * (0.30 + 0.55 * vVar.z) * smoothstep(0.25, 0.75, rp);
+      diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.50, 0.43, 0.33) * (0.85 + 0.3 * rm), polvo);
+      diffuseColor.rgb *= 1.0 - pk * 0.22 * smoothstep(0.55, 0.9, rm) * (0.4 + vVar.w);
       float greba = obPiel * smoothstep(0.10, 0.14, vRep.y) * (1.0 - smoothstep(0.42, 0.47, vRep.y)) * step(vRep.w, 0.5);
       vec3 bz = vec3(0.72, 0.51, 0.25) * (0.70 + 0.5 * rb2) * (0.78 + 0.45 * smoothstep(0.12, 0.45, vRep.y));
       diffuseColor.rgb = mix(diffuseColor.rgb, bz, greba); obBronce = max(obBronce, greba);
-      obSk = pk * (1.0 - greba) * (obNiv > 0.5 ? 1.0 : 0.6); obVol = 0.60 + 0.40 * smoothstep(0.05, 1.35, vRep.y); }
+      obSk = pk * (1.0 - greba); obVol = 0.50 + 0.50 * smoothstep(0.05, 1.35, vRep.y); }
     /* las filas de detrás van a la sombra de los de delante (sol bajo): el cuerpo se oscurece de los hombros para abajo y arriba quedan, al sol, yelmos, cimeras y lanzas */
     diffuseColor.rgb *= mix(1.0, mix(1.0 - 0.5 * min(vFila, 2.0) * 0.5, 1.0, smoothstep(1.05, 1.6, vObj.y)), step(0.5, vFila) * uMasa); }`;
 /* el material del nivel: lee la tabla de captura, funde una tercera fila (el movimiento de antes) y gira la cabeza de cada hombre.
@@ -182,7 +197,7 @@ function conHuesos(mat, tex, nivel = 0, ik = null) {
     if (ik) { sh.uniforms.uIK = { value: ik }; const i0 = sh.vertexShader.indexOf('mat4 piel(int f) {'), i1 = sh.vertexShader.indexOf('\n', i0);
       sh.vertexShader = sh.vertexShader.slice(0, i0) + IK_GLSL + sh.vertexShader.slice(i0, i1).replace(/hueso\(aSkinI/g, 'huesoIK(aSkinI') + sh.vertexShader.slice(i1); }
     /* luz de borde (el sol bajo de la tarde recorta a cada hombre): un filo cálido donde la figura se vuelve canto */
-    sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', '{ float ed = pow(1.0 - saturate(abs(dot(normal, normalize(vViewPosition)))), 1.5); outgoingLight *= mix(1.0, obVol * (1.0 - 0.40 * ed), obSk); }\n{ float fb = pow(1.0 - saturate(dot(normal, normalize(vViewPosition))), 3.0); outgoingLight += vec3(1.0, 0.80, 0.56) * fb * 0.30 * (1.0 - 0.5 * obSk) * (0.35 + 0.65 * saturate(normal.y * 0.5 + 0.6)); }\n' + RIM_SOL + '#include <opaque_fragment>'); };
+    sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', '{ float ed = pow(1.0 - saturate(abs(dot(normal, normalize(vViewPosition)))), 1.5); outgoingLight *= mix(1.0, obVol * (1.0 - 0.45 * ed) * (0.62 + 0.38 * saturate(normal.y * 0.7 + 0.55)), obSk); }\n{ float fb = pow(1.0 - saturate(dot(normal, normalize(vViewPosition))), 3.0); outgoingLight += vec3(1.0, 0.80, 0.56) * fb * 0.30 * (1.0 - 0.5 * obSk) * (0.35 + 0.65 * saturate(normal.y * 0.5 + 0.6)); }\n' + RIM_SOL + '#include <opaque_fragment>'); };
   const k0 = mat.customProgramCacheKey; m.customProgramCacheKey = () => k0() + '-ob-captura10d-' + (nivel | 0) + (ik ? '-ik' : ''); m.userData.huesos = tex.image.data; return m;
 }
 
