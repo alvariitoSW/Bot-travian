@@ -1,12 +1,12 @@
 # Encargo · VIVA-6 · «La batalla viva» entra en el juego
 
-Solo se abre si el usuario contesta (A) a la pregunta P1 de `gobierno/specs/BATALLA-VIVA.md` y VIVA-X ha pasado.
+El usuario contestó (A) a P1 el 06/12 (D16 de `gobierno/specs/BATALLA-VIVA.md`). Se abre cuando VIVA-X haya pasado.
 Primer mensaje de la sesión. Se pega entero, sin añadidos.
 
 ```
 Eres la sesión VIVA-6 de AQVILA: la sesión de subida de «La batalla viva». Español llano. NO PREGUNTES AL USUARIO.
 El usuario dijo (A) a P1: la batalla nueva entra ya en el juego, en Escaramuzas → «Muro hoplita», sin quitar nada.
-Copia su «A» literal y con fecha como D nueva en gobierno/specs/BATALLA-VIVA.md (cambia D4).
+Está en la spec como D16 (cambia D4).
 
 LEE: CLAUDE.md (§4 y §5), de la spec «Qué verá el jugador», E12, CA28, CA30 y «Hecho quiere decir»; skills plan-socialista
 (renovada) y ministerio-batallas. Mira cómo abre hoy el juego las pruebas a pie: `js/ui-escaramuza.js` (≈ líneas 218–226)

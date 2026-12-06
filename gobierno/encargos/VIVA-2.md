@@ -23,6 +23,8 @@ E5, E8, E10 y E11, tus criterios CA6 a CA11, los «Esto NO vale» que los proteg
 decir» y tu fila de «Tareas». Más CLAUDE.md y las skills plan-socialista (renovada el 06/12: sus diez lecciones mandan) y
 ministerio-batallas y ministerio-combate. Lo demás de la spec es de otras sesiones: no lo construyas. No releas la spec del muro entera.
 
+(Los caídos quietos, CA34, los arregla CERCA-1, que va antes que tú: compruébalo en la batalla larga y sigue.)
+
 AL ACABAR SE PUEDE JUGAR: una batalla entera de 2–4 minutos: avanzas, chocas, empujas a oleadas, ganas o pierdes, y «Otra vez» sale distinta.
 
 QUÉ HAY YA (no lo rehagas):
