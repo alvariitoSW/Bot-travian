@@ -49,8 +49,9 @@ const CSS_PN9 = `#pc-salto{position:absolute;inset:0;z-index:8;pointer-events:au
 @media (orientation:landscape){#pc-salto .pc-salto-caja{top:54px;padding:8px 14px 10px}#pc-salto b{font-size:25px}#pc-salto p{font-size:17px;margin-top:5px}}`;
 
 /* PN10b (CA15 · E8–E9): la votación en el mundo. Franja abajo (quién habla y su frase, ≤ 2 líneas), contador encima y los tres argumentos */
-const HTML_PN10 = '<div id="pc-asam" hidden><div class="pa-abajo"><div class="pa-cuenta"></div><div class="pa-franja"><b></b><p></p></div><div class="pa-args"></div></div></div>';
+const HTML_PN10 = '<div id="pc-paseo-rot" hidden></div><div id="pc-asam" hidden><div class="pa-abajo"><div class="pa-cuenta"></div><div class="pa-franja"><b></b><p></p></div><div class="pa-args"></div></div></div>';
 const CSS_PN10 = `#pc-ciudad.pa-on :is(#pc-guia,#pc-flecha,#pc-saltar,#pc-toca,#pc-pista,#pc-frase,#pc-rotulos,#pc-avisos){display:none!important}
+#pc-paseo-rot{position:absolute;left:12px;right:12px;top:calc(56px + env(safe-area-inset-top));z-index:9;margin:0 auto;max-width:520px;text-align:center;background:rgba(26,17,8,.84);border:1px solid #c9a24a;border-radius:12px;padding:9px 12px;color:#ffe08a;font:700 18px/1.3 Georgia,serif;pointer-events:none}#pc-paseo-rot[hidden]{display:none}
 #pc-asam{position:absolute;inset:0;z-index:8;pointer-events:auto;touch-action:none}#pc-asam[hidden]{display:none}
 #pc-asam .pa-abajo{position:absolute;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));max-width:560px;margin:0 auto}
 #pc-asam .pa-franja{background:rgba(26,17,8,.84);border:1px solid #c9a24a;border-radius:12px;padding:8px 12px 9px;color:#fff6dc}
@@ -628,10 +629,10 @@ function crearCiudad(opciones, R) {
     /* PN7b: Timón está ahora junto a tu casa; a la puerta de la ciudad llega un campesino con su carro (el rótulo «Puerta» vuelve a llevar a alguien) */
     { const p = persona('glb:' + MODS.a, '', LUG.puerta.x - 0.6, LUG.puerta.z + 0.8, 0.98, 'Campesino'); if (p) { p.estatico = true; p.yaw = 0.15; } }
     /* PN10c (E10 · CA16): campesinos junto a las piedras de deuda (solo mientras se arrancan) y deudores rescatados en el muelle (la estación de la ley) */
-    for (let i = 0; i < 4; i++) { const b = horoiBase[i * 2 + (i > 1 ? 1 : 0)]; if (!b) break; const c = CAMPOS[0], dx = c.x - b.p.x, dz = c.z - b.p.z, dl = Math.hypot(dx, dz) || 1, x = b.p.x + dx / dl * 0.75, z = b.p.z + dz / dl * 0.75;
-      const p = persona('ciudadana', '#8a6a3a', x, z, 0.45, 'Campesino'); if (!p) continue; p.estatico = true; p.oculta = true; p.inclina = 0.45; p.yaw = Math.atan2(b.p.x - x, b.p.z - z); campesinos.push(p); }
+    for (const hi of [2, 6, 5]) { const b = horoiBase[hi]; if (!b) break; const c = CAMPOS[0], dx = c.x - b.p.x, dz = c.z - b.p.z, dl = Math.hypot(dx, dz) || 1, x = b.p.x + dx / dl * 0.75, z = b.p.z + dz / dl * 0.75;
+      const p = persona('ciudadana', '#8a6a3a', x, z, 0.45, 'Campesino'); if (!p) continue; p.estatico = true; p.oculta = true; p.inclina = 0.45; p.yaw = Math.atan2(b.p.x - x, b.p.z - z); p.hi = hi; p.x0 = x; p.z0 = z; b.cae = [-dx / dl, -dz / dl]; campesinos.push(p); }
     for (const [x, z, yaw] of [[-3.4, 36.6, Math.PI], [-2.3, 37.9, Math.PI + 0.3], [-3.7, 39.2, Math.PI - 0.2], [-1.9, 42.2, Math.PI + 0.9], [-1.4, 43.4, Math.PI + 1.3]]) {
-      const p = persona('ciudadana', '#6b5a48', x, z, 0.45, 'Rescatado'); if (!p) continue; p.estatico = true; p.oculta = true; p.yaw = yaw; rescatados.push(p); }
+      const p = persona('ciudadana', '#6b5a48', x, z, 0.45, 'Rescatado'); if (!p) continue; p.estatico = true; p.oculta = true; p.yaw = yaw; p.x0 = x; p.z0 = z; rescatados.push(p); }
     /* corrillo enfadado: cuatro vecinos juntos junto al ágora; solo se ven mientras haya un bando o una revuelta enfadados */
     for (let i = 0; i < 4; i++) { const th = i / 4 * 6.283 + 0.4, x = LUG.agora.x + 2 + Math.sin(th) * 1.1, z = LUG.agora.z + 13 + Math.cos(th) * 1.1; const p = persona('ciudadana', '#8f3a28', x, z, 0.45, 'Vecino enfadado'); if (!p) continue; p.estatico = true; p.oculta = true; p.yaw = Math.atan2(LUG.agora.x + 2 - x, LUG.agora.z + 13 - z); p.sgest = 0.4 * i; corrillo.push(p); }
     NP.forEach(([x, z, c, col], i) => { const p = persona(c, col, x + (azar() - 0.5), z + (azar() - 0.5), 0.43 + azar() * 0.05, 'Vecina'); vecinosNP.push(p); if (i < 3) { p.estatico = true; p.yaw = azar() * 6; } else p.espera = azar() * 3; });
@@ -1090,8 +1091,11 @@ function irALugar(id) {
       cam.foco = q; cam.az += dt * 0.07; if (V.i < 0) { cam.d = q.d; cam.el = q.el; } if (i !== V.i) { V.i = i; if (q.az !== undefined) cam.az = cam.az + difAng(q.az, cam.az) * 0.6; }
       cam.d += ((q.d || 15) - cam.d) * (1 - Math.exp(-dt * 1.2)); cam.el += ((q.el || 0.5) - cam.el) * (1 - Math.exp(-dt * 1.2)); }
     if (caida) pasoCaida(dt);
-    if (cam.paseo) { const P = cam.paseo; if (!P.fija && !(caida && API.caidaAlto != null && caida.t >= API.caidaAlto)) P.tt += dt; const i = Math.min(P.par.length - 1, Math.floor(P.tt / API.paseoS)), q = P.par[i];
-      cam.foco = q; if (P.i !== i) { P.i = i; cam.az = q.az; cam.d = q.d; cam.el = q.el; } cam.az += dt * 0.05; if (P.tt >= API.paseoS * P.par.length) { cam.paseo = null; cam.foco = null; P.sigue(); } }
+    if (cam.paseo) { const P = cam.paseo; if (!P.fija && !API.paseoPausa && !(caida && API.caidaAlto != null && caida.t >= API.caidaAlto)) P.tt += dt;   // PN10b (paseoPausa: para las pruebas): cada parada con su duración (s), lo que pasa al llegar (ini) y mientras (cada)
+      let i = 0, t0 = 0; const dur = (q) => q.s || API.paseoS; while (i < P.par.length - 1 && P.tt >= t0 + dur(P.par[i])) { t0 += dur(P.par[i]); i++; } const q = P.par[i];
+      cam.foco = q; if (P.i !== i) { P.i = i; cam.az = q.az; cam.d = q.d; cam.el = q.el; P.parada = q.nombre || ''; if (q.ini) q.ini(); } if (q.cada) q.cada(P.tt - t0, dt); if (!q.quieta) cam.az += dt * 0.05;
+      if (P.tt >= t0 + dur(q) && i === P.par.length - 1 && !P.fija) { cam.paseo = null; cam.foco = null; P.sigue(); } }
+    for (const m of axPrismas) m.rotation.y += dt * 0.25;
     if (cam.salto) pasoSalto(dt); else if (cam.relevo) pasoRelevo(dt); else if (cam.asam) pasoAsam(dt);   // PN9 (CA5): el relevo   // PN9 (CA4): el salto de años mueve la cámara
     // cámara de seguimiento
     const fo = cam.foco, objX = cam.mapa ? 2 : fo ? fo.x : cam.fija ? cam.tx : solon.x, objZ = cam.mapa ? -16 : fo ? fo.z : cam.fija ? cam.tz : solon.z;
@@ -1163,22 +1167,54 @@ function irALugar(id) {
   const axGrupo = new THREE.Group(); scene.add(axGrupo);
   const matMad = new THREE.MeshLambertMaterial({ color: 0x7a4e2c }), matTabla = new THREE.MeshLambertMaterial({ color: 0xc89a62 }), matPiedra = new THREE.MeshLambertMaterial({ color: 0xd6cfbf });
   function caja(g, mat, w, h, d, x, y, z) { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; g.add(m); return m; }
-  function ponerSenales(ss) {   // una por ley, en fila al fondo del ágora: axon (tabla de madera sobre su eje) o estela (losa de piedra). Las derogadas se quitan
-    const v = ss.filter((q) => !q.derogada), f = v.map((q) => q.ley + ':' + q.tipo).join(); if (f === axFirma) return; axFirma = f; axGrupo.clear();
+  /* PN10b (CA23): el axon se lee como ley: prisma de madera clara sobre su eje, con renglones de letras griegas arcaicas grabadas
+     (bustrofedon: un renglón a la derecha, el siguiente al revés). Textura hecha por código; gira despacio. Fuente: Plutarco, Solón 25.1
+     (las leyes en axones de madera que giraban en sus marcos); Aristóteles, Const. Aten. 7.1. Las letras son de adorno (no es un texto real). */
+  let texAxon = null; const axPrismas = [];
+  function texturaAxon() { if (texAxon || typeof document === 'undefined') return texAxon; const W = 256, Hc = 384, c = document.createElement('canvas'); c.width = W; c.height = Hc; const x = c.getContext('2d');
+    x.fillStyle = '#d9b47c'; x.fillRect(0, 0, W, Hc); let r = 11; const az = () => (r = (r * 16807) % 2147483647) / 2147483647;
+    for (let i = 0; i < 46; i++) { x.strokeStyle = `rgba(${120 + az() * 30 | 0},${78 + az() * 20 | 0},40,${0.12 + az() * 0.18})`; x.lineWidth = 1 + az() * 2; x.beginPath(); const y0 = az() * Hc; x.moveTo(0, y0); for (let u = 0; u <= W; u += 32) x.lineTo(u, y0 + Math.sin(u * 0.03 + i) * 3); x.stroke(); }
+    x.strokeStyle = 'rgba(70,40,18,.7)'; x.lineWidth = 6; x.strokeRect(3, 3, W - 6, Hc - 6);
+    const L = 'ΑΒΓΔΕϜΖΗΘΙΚΛΜΝΟΠϘΡΣΤΥΦΧ'; x.font = 'bold 27px serif'; x.textBaseline = 'middle';
+    for (let f = 0; f < 10; f++) { const y = 26 + f * 35; let t = ''; for (let k = 0; k < 11; k++) t += L[az() * L.length | 0]; x.save(); if (f % 2) { x.translate(W, 0); x.scale(-1, 1); }
+      x.fillStyle = 'rgba(255,236,190,.55)'; x.fillText(t, 15, y + 1.5); x.fillStyle = '#3a200c'; x.fillText(t, 14, y); x.restore();
+      x.strokeStyle = 'rgba(90,55,25,.35)'; x.lineWidth = 1; x.beginPath(); x.moveTo(10, y + 17); x.lineTo(W - 10, y + 17); x.stroke(); }
+    texAxon = new THREE.CanvasTexture(c); if ('colorSpace' in texAxon) texAxon.colorSpace = THREE.SRGBColorSpace; texAxon.anisotropy = 4; return texAxon; }
+  function ponerSenales(ss) {   // una por ley, en fila al fondo del ágora: axon (prisma de madera con letras, sobre su eje) o estela (losa de piedra). Las derogadas se quitan
+    const v = ss.filter((q) => !q.derogada), f = v.map((q) => q.ley + ':' + q.tipo).join(); if (f === axFirma) return; axFirma = f; axGrupo.clear(); axPrismas.length = 0;
     v.forEach((q, i) => { const x = LUG.agora.x - 3 + i * 1.6, z = LUG.agora.z + 7.2, g = new THREE.Group(); g.userData.tipo = q.tipo; g.position.set(x, H(x, z), z);
       if (q.tipo === 'estela') { caja(g, matPiedra, 0.9, 0.16, 0.45, 0, 0.08, 0); caja(g, matPiedra, 0.62, 1.7, 0.18, 0, 1.0, 0); }
-      else { caja(g, matMad, 0.5, 0.12, 0.5, 0, 0.06, 0); caja(g, matMad, 0.14, 1.9, 0.14, 0, 1.0, 0); caja(g, matTabla, 0.8, 1.05, 0.1, 0, 1.35, 0.1); caja(g, matMad, 0.9, 0.08, 0.16, 0, 1.9, 0.1); caja(g, matMad, 0.9, 0.08, 0.16, 0, 0.8, 0.1); }
+      else { caja(g, matMad, 1.1, 0.14, 0.7, 0, 0.07, 0); caja(g, matMad, 0.12, 1.95, 0.12, -0.5, 1.0, 0); caja(g, matMad, 0.12, 1.95, 0.12, 0.5, 1.0, 0); caja(g, matMad, 1.2, 0.12, 0.16, 0, 1.98, 0);
+        caja(g, matMad, 0.05, 1.7, 0.05, 0, 1.05, 0);   // el eje
+        const t = texturaAxon(), mL = t ? new THREE.MeshLambertMaterial({ map: t }) : matTabla, pr = new THREE.Mesh(new THREE.BoxGeometry(0.66, 1.3, 0.66), [mL, mL, matTabla, matTabla, mL, mL]);
+        pr.position.set(0, 1.05, 0); pr.rotation.y = i * 0.5; pr.castShadow = true; pr.receiveShadow = true; g.add(pr); axPrismas.push(pr); }
       axGrupo.add(g); });
   }
-  function iniciarCaida() { caida = { t: 0 }; horoi.visible = true; for (const p of campesinos) p.oculta = false; }
+  function iniciarCaida(retardo = 0) { caida = { t: -retardo }; horoi.visible = true; for (const p of campesinos) { p.oculta = false; p.x = p.x0; p.z = p.z0; } }
   const qX = new THREE.Quaternion(), ejeX = new THREE.Vector3(1, 0, 0), mC = new THREE.Matrix4(), vC = new THREE.Vector3(), qC = new THREE.Quaternion();
-  function pasoCaida(dt) {   // cada piedra se tumba (1,6 s) y luego se hunde (1,8 s), una tras otra; al final, ninguna
-    const C = caida; if (API.caidaAlto == null || C.t < API.caidaAlto) C.t += dt; const fin = C.t >= API.caidaS;
-    horoiBase.forEach((b, i) => { const u = sstep(0, 1, (C.t - 0.6 - i * 0.1) / 1.6), w = sstep(0, 1, (C.t - 2.4 - i * 0.06) / 1.8);
-      qC.copy(b.q).multiply(qX.setFromAxisAngle(ejeX, fin ? 0 : u * 1.45)); vC.copy(b.p); if (!fin) vC.y -= u * 0.3 + w * 1.2; horoi.setMatrixAt(i, mC.compose(vC, qC, b.s)); });
-    horoi.instanceMatrix.needsUpdate = true; for (const p of campesinos) p.inclina = 0.45 + 0.2 * Math.max(0, Math.sin(C.t * 4 + p.fase));
+  function pasoCaida(dt) {   // cada piedra se tumba hacia fuera, empujada (1,6 s), y luego se hunde (1,8 s), una tras otra; al final, ninguna
+    const C = caida; if (!API.paseoPausa && (API.caidaAlto == null || C.t < API.caidaAlto)) C.t += dt; const fin = C.t >= API.caidaS;
+    horoiBase.forEach((b, i) => { const u = sstep(0, 1, (C.t - 0.6 - i * 0.1) / 1.6), w = sstep(0, 1, (C.t - 2.4 - i * 0.06) / 1.8), cae = b.cae || [0, 1];
+      qC.copy(qX.setFromAxisAngle(ejeX.set(cae[1], 0, -cae[0]), fin ? 0 : u * 1.45)).multiply(b.q); vC.copy(b.p); if (!fin) { vC.y -= u * 0.3 + w * 1.2; vC.x += cae[0] * u * 0.35; vC.z += cae[1] * u * 0.35; } horoi.setMatrixAt(i, mC.compose(vC, qC, b.s)); });
+    horoi.instanceMatrix.needsUpdate = true;
+    for (const p of campesinos) { const i = p.hi, u = sstep(0, 1, (C.t - 0.6 - i * 0.1) / 1.6), b = horoiBase[i], k = C.t < 0 ? 0 : 1;   // se agachan, empujan (avanzan tras la piedra) y se enderezan
+      p.inclina = k * (u < 1 ? 0.55 + 0.3 * Math.max(0, Math.sin(C.t * 7 + i)) : 0.15); if (b && b.cae) { p.x = p.x0 + b.cae[0] * u * 0.4; p.z = p.z0 + b.cae[1] * u * 0.4; } }
     if (fin) { caida = null; horoi.visible = false; for (const p of campesinos) p.oculta = true; }
   }
+  /* PN10b (CA16): elige el giro de la cámara con menos casas entre ella y las piedras (raycast contra los sólidos) */
+  function azLibre(fx, fz, d, el, pts, az0) { const hor = innerWidth > innerHeight, e = hor ? el * 0.8 : el, dd = hor ? d * 1.25 : d, ty = Hp(fx, fz) + 1.35 + (cam.dy || 0), cp = camera.clone(), v = new THREE.Vector3(); let mejor = az0, mp = -1;
+    for (let k = 0; k < 49; k++) { const az = az0 + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 0.13; cp.position.set(fx + Math.sin(az) * Math.cos(e) * dd, ty + Math.sin(e) * dd, fz + Math.cos(az) * Math.cos(e) * dd); cp.lookAt(fx, ty, fz); cp.updateMatrixWorld(); let libres = 0;
+      for (const p of pts) { v.set(p.x, p.y, p.z).project(cp); if (!(v.z < 1 && Math.abs(v.x) < 0.85 && Math.abs(v.y) < 0.85)) continue; vD.set(p.x, p.y, p.z).sub(cp.position); const dist = vD.length(); rc.set(vO.copy(cp.position), vD.normalize()); rc.near = 0; rc.far = Math.max(0.1, dist - 0.4); if (!rc.intersectObjects(solidos, true).length) libres++; }
+      if (libres > mp) { mp = libres; mejor = az; if (libres === pts.length) break; } }
+    return mejor; }
+  /* qué se ve de verdad: cuántos puntos caen en el cuadro y cuántos de esos tapa una casa */
+  function enCuadro(pts) { camera.updateMatrixWorld(); const v = new THREE.Vector3(); let dentro = 0, tapados = 0;
+    for (const p of pts) { v.set(p.x, p.y, p.z).project(camera); if (!(v.z < 1 && Math.abs(v.x) < 0.95 && Math.abs(v.y) < 0.95)) continue; dentro++; vD.set(p.x, p.y, p.z).sub(camera.position); const dist = vD.length();
+      rc.set(vO.copy(camera.position), vD.normalize()); rc.near = 0; rc.far = Math.max(0.1, dist - 0.4); if (rc.intersectObjects(solidos, true).length) tapados++; }
+    return { total: pts.length, dentro, tapados }; }
+  const ptsHoroi = () => campesinos.map((p) => horoiBase[p.hi]).filter(Boolean).map((b) => ({ x: b.p.x, y: b.p.y + 0.1, z: b.p.z }));
+  const ptsSenales = () => axGrupo.children.map((g) => ({ x: g.position.x, y: g.position.y + 1.1, z: g.position.z }));
+  function rotuloPaseo(t) { const e = $('paseo-rot'); if (e) { e.textContent = t || ''; e.hidden = !t; } }
   /* piedras de deuda (horoi): estelas pequeñas de piedra en los campos mientras la seisactia no esté en pie */
   const horoi = new THREE.InstancedMesh(new THREE.BoxGeometry(0.34, 1.05, 0.24), new THREE.MeshLambertMaterial({ color: 0xa39d90 }), 16);
   { let n = 0; for (const c of CAMPOS) for (const [u, v] of [[-1, -1], [1, -1], [-1, 1], [1, 1], [0, -1], [0, 1], [-0.5, 1], [0.5, -1]]) {
@@ -1745,7 +1781,17 @@ function irALugar(id) {
     const Z = quitarAsamblea(); if (!Z) return; API.asambleasVistas = (API.asambleasVistas || 0) + 1; if (!Z.v) return; guiaDecide(Z.d.id);   // PN10b: votada la ley, la guía ya no manda al heraldo
     const sigue = () => { alHombro(); dialogo = { p: Z.d.p, v: Z.d.v, id: Z.d.id, acts: Z.d.acts, t0: performance.now() }; estado.hablando = Z.d.p; encuadre(Z.d.p, true); trasDecidir(dialogo, Z.a, Z.pre); };
     const mu = (G0() || {}).mundo || {};   // PN10c: si salió la ley de los horoi, la cámara pasa por los campos (piedras cayendo) y por el muelle (rescatados) antes de devolver el control
-    if (Z.v.sale && mu.horoi === 'arrancados') { iniciarCaida(); const cx = campesinos.reduce((a, p) => a + p.x, 0) / (campesinos.length || 1), cz = campesinos.reduce((a, p) => a + p.z, 0) / (campesinos.length || 1), par = [{ x: cx, z: cz, az: Math.PI / 2 + CAMPOS[0].r, d: 12, el: 0.62 }];   /* de cerca: los campesinos y sus piedras */ if (mu.rescatados) par.push({ x: -0.5, z: 40, az: Math.PI - 0.5, d: 17, el: 0.6 }); R.classList.add('pa-on'); cam.paseo = { par, tt: 0, i: -1, sigue: () => { if (!cam.asam) R.classList.remove('pa-on'); sigue(); } }; return; }   /* sin guía ni avisos durante el paseo */
+    /* PN10b (CA16 · CA23): 1) los campos: la cámara llega, se para, y entonces los campesinos tumban las piedras; 2) el muelle: atraca el barco
+       y bajan los cinco rescatados; 3) la primera vez, el ágora con la ley en su axon. Sin guía ni avisos durante el paseo */
+    ponerSenales(mu.senales || []); const par = [], axNuevo = Z.v.sale && axGrupo.children.some((g) => g.userData.tipo === 'axon') && !(ultM && (ultM.glosas || []).includes('rotulo:axones'));
+    if (Z.v.sale && mu.horoi === 'arrancados' && campesinos.length) { const pts = ptsHoroi(), fx = pts.reduce((a, p) => a + p.x, 0) / pts.length, fz = pts.reduce((a, p) => a + p.z, 0) / pts.length;
+      iniciarCaida(1.2); const dC = innerWidth > innerHeight ? 9 : 15;   /* tumbado cabe más a lo ancho: más cerca */ par.push({ x: fx, z: fz, az: azLibre(fx, fz, dC, 0.5, pts, -Math.PI / 2 - CAMPOS[0].r + 0.2), d: dC, el: 0.5, s: 1.2 + API.caidaS + 0.3, quieta: true, nombre: 'campos' }); }
+    if (Z.v.sale && mu.rescatados && barcoRes) par.push({ x: 0.3, z: 42, az: azLibre(0.3, 42, 19, 0.62, [{ x: 2.3, y: 1, z: 44 }, { x: 2.3, y: 1, z: 46 }].concat(rescatados.map((p) => ({ x: p.x0, y: 1, z: p.z0 }))), Math.PI - 0.6), d: 19, el: 0.62, s: 6, quieta: true, nombre: 'muelle',
+      ini: () => { barcoRes.visible = true; for (const p of rescatados) p.oculta = true; rotuloPaseo('Vuelven 5 atenienses vendidos como esclavos'); },
+      cada: (t) => { barcoRes.position.z = 44 + 9 * (1 - sstep(0, 1, t / 2.6)); rescatados.forEach((p, i) => { const u = sstep(0, 1, (t - 2.6 - i * 0.4) / 1.1); p.oculta = u <= 0; p.x = lerp(1.0, p.x0, u); p.z = lerp(44 - i * 0.4, p.z0, u); }); } });
+    if (axNuevo) { const g = axGrupo.children.find((g) => g.userData.tipo === 'axon'); par.push({ x: g.position.x, z: g.position.z, az: 0.25, d: 3.6, el: 0.22, dy: 0, s: 4.5, quieta: true, nombre: 'axon',
+      ini: () => { rotuloPaseo('Las leyes de Solón, en tablas de madera (axones)'); if (ultM) ultM.glosas = [...(ultM.glosas || []), 'rotulo:axones']; } }); }
+    if (par.length) { R.classList.add('pa-on'); const hombro = cam.hombro; cam.hombro = 0; cam.paseo = { par, tt: 0, i: -1, sigue: () => { cam.hombro = hombro; rotuloPaseo(''); if (barcoRes) barcoRes.position.z = 44; for (const p of rescatados) { p.x = p.x0; p.z = p.z0; } if (!cam.asam) R.classList.remove('pa-on'); sigue(); } }; return; }
     sigue();
   }
   /* CA7: los textos que ve el jugador pasan por el glosario; las palabras ya glosadas se guardan en la partida (M.glosas) */
@@ -1790,7 +1836,7 @@ function irALugar(id) {
     const G = globalThis.POLITEIA_MOTOR; if (!G || !solon) return false;
     try { localStorage.removeItem(MARCA); } catch (e) { /* sin almacenamiento */ }
     clearTimeout(tIntro); introI = -1; $('intro').hidden = true; pagCerrar(); lineaFija = null; if (cam.salto) { cam.salto = null; cam.foco = null; $('salto').hidden = true; } if (cam.relevo) finRelevo(); dichas.clear(); hechas.clear(); cerrarDialogo(); guiaPaso = null;
-    if (cam.asam) quitarAsamblea(); if (cam.paseo) { cam.paseo = null; cam.foco = null; R.classList.remove('pa-on'); } const M = G.nueva({ semilla: semilla || 7 }); aplicarMotor(M); if (opciones.alCambiar) opciones.alCambiar(M);
+    if (cam.asam) quitarAsamblea(); if (cam.paseo) { cam.paseo = null; cam.foco = null; R.classList.remove('pa-on'); rotuloPaseo(''); } const M = G.nueva({ semilla: semilla || 7 }); aplicarMotor(M); if (opciones.alCambiar) opciones.alCambiar(M);
     solon.x = ARRANQUE.x; solon.z = ARRANQUE.z; solon.yaw = aTimon(ARRANQUE.x, ARRANQUE.z); cam.tx = solon.x; cam.tz = solon.z; alHombro();
     if (id === 'E2') { introIniciar(); return true; }
     guiaIniciar();
@@ -1844,7 +1890,10 @@ function irALugar(id) {
     salto: () => { const Z = cam.salto; if (!Z) return null; const c = $('salto'); return { tt: Math.round(Z.tt * 100) / 100, dur: Z.dur, largo: Z.largo, n: Z.n, vistas: Z.vistas, titulo: c.querySelector('b').textContent, linea: c.querySelector('p').textContent,
       lineasVis: [c.querySelector('b'), c.querySelector('p')].filter((e) => e.textContent.trim()).length + (pagAbierta ? $('pagina').querySelectorAll('.pc-caja p, .pc-caja h2').length : 0), nuevas: Z.nuevas.length, crecidas: Z.nuevas.filter((o) => o.obj.visible && o.obj.scale.y >= o.k * 0.99).length }; },
     /* PN9 (CA5 · E17): el relevo en marcha (null si no), cuántos se han visto, el glosario y las salidas de Timón */
-    caidaS: 4.8, caidaAlto: null, paseoS: 3.5, mirarLeyes: (si = true) => { cam.paseo = si ? { par: [{ x: LUG.agora.x - 4.2, z: LUG.agora.z + 7.4, az: 0.3, d: 7, el: 0.3 }], tt: 0, i: -1, fija: true, sigue: () => {} } : null; if (!si) cam.foco = null; }, aplicar: (M) => aplicarMotor(M),   // PN10c
+    caidaS: 4.8, caidaAlto: null, paseoPausa: false, paseoS: 3.5, mirarLeyes: (si = true, cerca = false) => { const ch = axGrupo.children, g0 = ch[0], cx = ch.length ? ch.reduce((a, g) => a + g.position.x, 0) / ch.length : LUG.agora.x, cz = g0 ? g0.position.z : LUG.agora.z + 7.2;   // PN10b: de cerca, el primer axon; si no, todas las señales
+      if (si && cam.hombro) { API.hombroLeyes = cam.hombro; cam.hombro = 0; } else if (!si && API.hombroLeyes) { cam.hombro = API.hombroLeyes; API.hombroLeyes = 0; }
+      R.classList.toggle('pa-on', si); cam.paseo = si ? { par: [cerca && g0 ? { x: g0.position.x, z: g0.position.z, az: 0.25, d: 3.6, el: 0.22, quieta: true } : { x: cx, z: cz, az: 0.05, d: 4 + ch.length * 2.6, el: 0.3, quieta: true }], tt: 0, i: -1, fija: true, sigue: () => {} } : null; if (!si) cam.foco = null; },
+    vista: () => ({ parada: cam.paseo ? cam.paseo.parada : null, horoi: enCuadro(ptsHoroi()), barco: barcoRes ? Object.assign(enCuadro([{ x: barcoRes.position.x, y: 0.6, z: barcoRes.position.z }]), { z: +barcoRes.position.z.toFixed(2) }) : null, senales: enCuadro(ptsSenales()), rotulo: ($('paseo-rot') || {}).hidden === false ? $('paseo-rot').textContent : '', guia: ['guia', 'flecha', 'frase', 'avisos', 'toca'].filter((k) => { const e = $(k); return e && getComputedStyle(e).display !== 'none' && e.textContent.trim(); }) }), aplicar: (M) => aplicarMotor(M),   // PN10c
     mundoVis: () => ({ horoi: horoi.visible ? horoi.count : 0, caida: caida ? +caida.t.toFixed(2) : null, paseo: !!cam.paseo, barco: !!(barcoRes && barcoRes.visible), rescatados: rescatados.filter((p) => !p.oculta).length,
       campesinos: campesinos.filter((p) => !p.oculta).length, axones: axGrupo.children.filter((g) => g.userData.tipo === 'axon').length, estelas: axGrupo.children.filter((g) => g.userData.tipo === 'estela').length }),
     asamD: 18, asamCercaD: null, asamCorroS: 3, asamOradorS: 5, asamSolonS: 3.5, asamGrupoS: 3.2, asamResultadoS: 5, asamAlto: null, rngVoto: null, asambleasVistas: 0, asamArg: (a) => elegirArg(a),

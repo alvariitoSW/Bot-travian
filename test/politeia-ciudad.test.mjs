@@ -226,24 +226,43 @@ async function tramoPN10b() {
 /* PN10c (E10 · CA16 · CA23): tras la ley que sale, las piedras de deuda caen y no vuelven; barco con rescatados; un axon en el ágora.
    Uso: node test/politeia-ciudad.test.mjs --pn10c [--capturas] (con --capturas, a 2×: POL-11-horoi-fuera, POL-24-leyes) */
 async function tramoPN10c() {
-  const e0 = errores.length, t0 = Date.now(), g = await abrirPagina(390, 844, CAP ? 2 : 1), P = (f, a) => g.evaluate(f, a), V = () => P(() => window.__pciudad.mundoVis());
-  const cap2 = (n) => CAP ? g.screenshot({ path: path.join(DIR, n + '.jpg'), type: 'jpeg', quality: 90 }) : null;
-  await P(() => window.__pciudad.saltarGuia()); const v0 = await V();
-  ok(v0.horoi > 0 && !v0.barco && v0.axones === 0, `PN10c antes: ${v0.horoi} horoi, barco ${v0.barco}, ${v0.axones} axones`);
-  ok(await P(() => window.__pciudad.escena('E8')), 'PN10c: E8 abre la Asamblea');
-  await g.waitForFunction(() => { const a = window.__pciudad.asam(); if (a && a.fase !== 'argumento') window.__pciudad.asamSaltar(); return a && a.fase === 'argumento'; }, null, { timeout: 90000, polling: 400 });
-  const rng = await P(() => { for (let r = 1; r < 400; r++) { const v = window.__pciudad.asamPrueba('pobres', r * 7919); if (v && v.sale) return r * 7919; } return null; });
-  await P(([r, c]) => { window.__pciudad.rngVoto = r; window.__pciudad.caidaAlto = c ? 1.9 : null; }, [rng, CAP]);
-  await P(() => document.querySelector('#pc-asam .pa-args button[data-arg="pobres"]').click()); await P(() => { window.__pciudad.rngVoto = null; });
-  await g.waitForFunction(() => { if (window.__pciudad.asam()) window.__pciudad.asamSaltar(); return !window.__pciudad.asam(); }, null, { timeout: 90000, polling: 400 });
-  const v1 = await V(); ok(v1.caida != null && v1.paseo && v1.campesinos >= 3, `PN10c: sale la ley; caen las piedras (${v1.horoi}), ${v1.campesinos} campesinos, la cámara pasea`);
-  if (CAP) { await g.waitForFunction(() => window.__pciudad.mundoVis().caida >= 1.9, null, { timeout: 30000 }); await g.waitForTimeout(2500); await cap2('POL-11-horoi-fuera'); await P(() => { window.__pciudad.caidaAlto = null; }); }
-  await g.waitForFunction(() => { const v = window.__pciudad.mundoVis(); return v.caida == null && !v.paseo; }, null, { timeout: 60000 });
-  const v2 = await V(); ok(v2.horoi === 0 && v2.campesinos === 0 && v2.barco && v2.rescatados >= 4 && v2.axones === 1, `PN10c después: ${v2.horoi} horoi, barco ${v2.barco} con ${v2.rescatados} rescatados, ${v2.axones} axon`);
-  if (CAP) { await P(() => window.__pciudad.mirarLeyes()); await g.waitForTimeout(3000); await cap2('POL-24-leyes'); await P(() => window.__pciudad.mirarLeyes(false)); }
-  await P(() => { const M = window.__pciudad.motor(); POLITEIA_MOTOR.jugar(M, 'cerrar'); window.__pciudad.aplicar(M); });
-  const v3 = await V(); ok(v3.horoi === 0 && !v3.barco && v3.axones === 1, `PN10c estación siguiente: ${v3.horoi} horoi, barco ${v3.barco}, ${v3.axones} axon`);
-  await g.close(); console.log('      PN10c en ' + Math.round((Date.now() - t0) / 1000) + ' s');
+  const e0 = errores.length, t0 = Date.now();
+  async function flujo(W, Hh, tumbado) {   // PN10b: E8 → sale la seisactía → campos (piedras cayendo), muelle (barco), ágora (axon)
+    const g = await abrirPagina(W, Hh, CAP ? 2 : 1), P = (f, a) => g.evaluate(f, a), V = () => P(() => window.__pciudad.mundoVis()), VI = () => P(() => window.__pciudad.vista()), et = tumbado ? 'PN10c tumbado' : 'PN10c';
+    const cap2 = (n) => CAP ? g.screenshot({ path: path.join(DIR, n + '.jpg'), type: 'jpeg', quality: 90 }) : null;
+    await P(() => window.__pciudad.saltarGuia()); const v0 = await V();
+    ok(v0.horoi > 0 && !v0.barco && v0.axones === 0, `${et} antes: ${v0.horoi} horoi, barco ${v0.barco}, ${v0.axones} axones`);
+    ok(await P(() => window.__pciudad.escena('E8')), et + ': E8 abre la Asamblea');
+    await g.waitForFunction(() => { const a = window.__pciudad.asam(); if (a && a.fase !== 'argumento') window.__pciudad.asamSaltar(); return a && a.fase === 'argumento'; }, null, { timeout: 90000, polling: 400 });
+    const rng = await P(() => { for (let r = 1; r < 400; r++) { const v = window.__pciudad.asamPrueba('pobres', r * 7919); if (v && v.sale) return r * 7919; } return null; });
+    await P(([r, c]) => { window.__pciudad.rngVoto = r; window.__pciudad.caidaAlto = c ? 1.45 : null; }, [rng, CAP]);
+    await P(() => document.querySelector('#pc-asam .pa-args button[data-arg="pobres"]').click()); await P(() => { window.__pciudad.rngVoto = null; });
+    await g.waitForFunction(() => { if (window.__pciudad.asam()) window.__pciudad.asamSaltar(); return !window.__pciudad.asam(); }, null, { timeout: 90000, polling: 400 });
+    const v1 = await V(); ok(v1.caida != null && v1.paseo && v1.campesinos === 3, `${et}: sale la ley; ${v1.campesinos} campesinos junto a las piedras, la cámara pasea`);
+    const c0 = await VI(); ok(c0.parada === 'campos' && (v1.caida == null || v1.caida <= 0.3), `${et}: la cámara va a los campos antes de que caigan (parada ${c0.parada}, caída ${v1.caida})`);
+    await g.waitForFunction(() => { const s = window.__pciudad.mundoVis().caida >= 1.0; if (s) window.__pciudad.paseoPausa = true; return s; }, null, { timeout: 30000, polling: 50 });
+    const c1 = await VI(); ok(c1.parada === 'campos' && c1.horoi.dentro === c1.horoi.total && c1.horoi.total >= 3 && c1.horoi.tapados === 0, `${et}: al caer, la cámara mira los horoi: ${c1.horoi.dentro}/${c1.horoi.total} en cuadro, ${c1.horoi.tapados} tapados`);
+    ok(c1.guia.length === 0, `${et}: sin guía vieja en el paseo (${c1.guia.join(',') || 'nada'})`); await P(() => { window.__pciudad.paseoPausa = false; });
+    if (CAP) { await g.waitForFunction(() => window.__pciudad.mundoVis().caida >= 1.45, null, { timeout: 30000 }); await g.waitForTimeout(2500); await cap2(tumbado ? 'PN10b-B-horoi-tumbado' : 'POL-11-horoi-fuera'); await P(() => { window.__pciudad.caidaAlto = null; }); }
+    await g.waitForFunction(() => { const v = window.__pciudad.vista(); const s = v.parada === 'muelle' && v.barco.z < 44.2 && window.__pciudad.mundoVis().rescatados === 5; if (s) window.__pciudad.paseoPausa = true; return s; }, null, { timeout: 30000, polling: 50 });
+    const c2 = await VI(); ok(c2.barco.dentro === 1 && c2.barco.tapados === 0 && /5 atenienses/.test(c2.rotulo) && c2.guia.length === 0, `${et}: barco atracado en cuadro (${c2.barco.dentro}, tapado ${c2.barco.tapados}), 5 rescatados, rótulo «${c2.rotulo}»`);
+    if (CAP && !tumbado) { await P(() => { window.__pciudad.paseoPausa = false; }); await g.waitForTimeout(1200); await P(() => { window.__pciudad.paseoPausa = true; }); await g.waitForTimeout(800); await cap2('PN10b-B-barco'); }
+    await P(() => { window.__pciudad.paseoPausa = false; });
+    await g.waitForFunction(() => { const s = window.__pciudad.vista().parada === 'axon'; if (s) window.__pciudad.paseoPausa = true; return s; }, null, { timeout: 30000, polling: 50 });
+    const c3 = await VI(); ok(/axones/.test(c3.rotulo) && c3.senales.dentro === 1 && c3.senales.tapados === 0, `${et}: la primera vez, el axon de cerca con rótulo «${c3.rotulo}»`); await P(() => { window.__pciudad.paseoPausa = false; });
+    await g.waitForFunction(() => { const v = window.__pciudad.mundoVis(); return v.caida == null && !v.paseo; }, null, { timeout: 60000 });
+    const v2 = await V(); ok(v2.horoi === 0 && v2.campesinos === 0 && v2.barco && v2.rescatados === 5 && v2.axones === 1 && !(await VI()).rotulo, `${et} después: ${v2.horoi} horoi, barco ${v2.barco} con ${v2.rescatados} rescatados, ${v2.axones} axon, sin rótulo`);
+    if (CAP && !tumbado) { await P(() => window.__pciudad.mirarLeyes(true, true)); await g.waitForTimeout(3000); await cap2('POL-24-leyes'); await P(() => window.__pciudad.mirarLeyes(false)); }
+    if (tumbado) { await g.close(); return; }
+    await P(() => { const M = window.__pciudad.motor(); POLITEIA_MOTOR.jugar(M, 'cerrar'); window.__pciudad.aplicar(M); });
+    const v3 = await V(); ok(v3.horoi === 0 && !v3.barco && v3.axones === 1, `${et} estación siguiente: ${v3.horoi} horoi, barco ${v3.barco}, ${v3.axones} axon`);
+    const n5 = await P(() => { const M = window.__pciudad.motor(); for (const l of POLITEIA_MOTOR_DATOS.LEYES) if (!l.dilema || l.id === 'seisactia') M.leyes[l.id] = 'en_pie';   /* una ley por dilema: las cinco que pueden salir juntas */ window.__pciudad.aplicar(M); return POLITEIA_MOTOR.resumen(M).mundo.senales.length; });
+    await P(() => window.__pciudad.mirarLeyes()); await g.waitForTimeout(2500); const c4 = await VI(), v4 = await V();
+    ok(n5 === 5 && v4.axones + v4.estelas === n5 && c4.senales.dentro === n5 && c4.senales.tapados === 0, `${et}: ${n5} leyes, ${v4.axones} axones y ${v4.estelas} estelas; en pantalla ${c4.senales.dentro}/${n5}, ${c4.senales.tapados} tapadas`);
+    await P(() => window.__pciudad.mirarLeyes(false)); await g.close();
+  }
+  await flujo(390, 844, false); if (CAP) await flujo(844, 390, true);
+  console.log('      PN10c en ' + Math.round((Date.now() - t0) / 1000) + ' s');
   ok(errores.length === e0, 'PN10c: 0 errores de consola (' + errores.slice(e0).join(' | ').slice(0, 300) + ')');
 }
 const PN9B = process.argv.includes('--pn9b');
