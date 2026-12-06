@@ -152,7 +152,7 @@ bronce, tu golpe pesa, tus vecinos empujan cada uno a su ritmo, y arriba su muro
 7. Ningún rótulo de estado («firme»); nada cortado en vertical.
 8. Los pies pisan sin patinar, en vídeo a velocidad real.
 9. Los hombres de la fila no se mueven en coro: cada uno a su tiempo.
-10. De cerca, los dedos rodean el asta y el aspis cuelga del antebrazo.
+10. De cerca, los dedos rodean el asta y la otra mano agarra el aspis (usuario 05/12, P5 = B: el escudo en la mano).
 11. La 1.ª fila de Argos lleva yelmo corintio de bronce con forma, no cara pintada.
 12. Nada atraviesa nada; caen, cede y huyen como hoy; desde arriba azules y rojos limpios.
 
@@ -186,7 +186,7 @@ bronce, tu golpe pesa, tus vecinos empujan cada uno a su ritmo, y arriba su muro
 
 ### D · De cerca: manos, yelmo, huida y arriba (OB-P1v10d)
 - **CA13** (de D14, D3) · Dado la 1.ª fila de Argos y los 40 más cercanos · Cuando se mira de cerca · Entonces llevan yelmo corintio de bronce con forma (carrilleras, nasal, cimera), no cara pintada · Cifra: 100 % de los cercanos; ≤ 600 triángulos por yelmo; `arte.mjs` APTO sin subir el tope · Captura: `MUR-07-chispas.jpg` · Se comprueba: `bx_audit` leído (skill `arte`) + `node gobierno/arte.mjs` + captura.
-- **CA24** ⛩ (de D2, D6) · Dado el duelo y el choque, los 40 hombres más cercanos · Cuando se mira el plano corto de las manos · Entonces los dedos rodean el asta y el aspis cuelga del antebrazo por su abrazadera · Cifra: distancia palma–asta ≤ 2 cm en el 100 % de los cuadros; dedos cerrados ≥ 60° en las dos manos que empuñan; 0 astas sin mano · Captura: `MUR-14-manos.jpg` · Se comprueba: medida en `__muro` + captura a 2×.
+- **CA24** ⛩ (de D2, D6) · Dado el duelo y el choque, los 40 hombres más cercanos · Cuando se mira el plano corto de las manos · Entonces los dedos rodean el asta y la otra mano agarra el aspis (usuario 05/12, P5 = B) · Cifra: distancia palma–asta ≤ 2 cm en el 100 % de los cuadros; dedos cerrados ≥ 60° en las dos manos que empuñan; 0 astas sin mano · Captura: `MUR-14-manos.jpg` · Se comprueba: medida en `__muro` + captura a 2×.
 - **CA17** (de D7) · Dado el choque, segundo 28 · Cuando se mira de cine · Entonces los de atrás de Argos corren y tus hombres salen en primer término · Cifra: ≥ 10 de tus hombres en el plano; ≥ 8 de Argos corriendo · Captura: `MUR-04-huida.jpg` · Se comprueba: recuento en `__muro` + examen.
 - **CA18** (de D5) · Dado el choque, segundo 22, `&vista=arriba` · Cuando se mira desde arriba · Entonces azules y rojos no se mezclan, la línea de Argos se comba por su derecha y los caídos se ven entre los muros · Cifra: comba ≥ 2 m; 0 hombres de un color dentro del otro bloque; ≥ 3 caídos visibles · Captura: `MUR-05-arriba.jpg` · Se comprueba: medida en `__muro` + captura.
 
