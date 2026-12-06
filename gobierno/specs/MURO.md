@@ -453,7 +453,7 @@ si el examen calibrado no llega a 9 o si su nota sube < 0,5.
 | Vuelta | M gastados | CA cumplidos | Nota examen | Qué falta |
 |---|---|---|---|---|
 | 0 (v1–v9, antes de esta spec) | ≈ 45 (no cuenta contra este tope) | 3/28 (CA3, CA10, CA20 a medias) | 8,3 con la vara vieja; ≈ 6,8 con esta rúbrica · **su nota 6,5** | todo lo de «Lo que ya hay» con ◐ y los CA nuevos |
-| OB-P1v10e (06/12; vigía 11) | ver parte | +5: CA24 (P5 = B), CA17, CA18, CA19 (falta su cifra), CA20 | sin examen (OB-P1x) | examen calibrado; texto de CA24 a P5 = B |
+| OB-P1v10e (06/12; vigía 11) | 1,82 | +5: CA24 (P5 = B), CA17, CA18, CA19 (falta su cifra), CA20 | sin examen (OB-P1x) | examen calibrado; texto de CA24 a P5 = B |
 
 ## Lista del vigía antes de abrir una sesión
 - [ ] `node gobierno/analizar.mjs --spec gobierno/specs/MURO.md --estricto`: 0 CRÍTICO y 0 ALTO.

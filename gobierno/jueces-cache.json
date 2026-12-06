@@ -160,19 +160,19 @@
   "fecha": "2026-11-30T21:27:28.771Z"
  },
  "navegador-batallas": {
-  "huella": "f468deea4ae11f01",
+  "huella": "10e0f2f85126e515",
   "ok": true,
-  "fecha": "2026-12-05T23:32:04.046Z"
+  "fecha": "2026-12-06T00:02:41.306Z"
  },
  "area:gobierno/jueces.mjs --area batallas": {
-  "huella": "f468deea4ae11f01",
+  "huella": "10e0f2f85126e515",
   "ok": true,
-  "fecha": "2026-12-05T23:32:04.056Z"
+  "fecha": "2026-12-06T00:02:41.318Z"
  },
  "area:gobierno/juez-guerra.mjs": {
-  "huella": "d0f251302ec88d2f",
+  "huella": "aefbf2b72682e3c2",
   "ok": true,
-  "fecha": "2026-12-05T23:34:56.342Z"
+  "fecha": "2026-12-06T00:05:47.844Z"
  },
  "area:test/fu3-falange.test.mjs": {
   "huella": "9c7300a45024e81a",
