@@ -9,6 +9,9 @@ juega en el móvil (batallas en horizontal, 844×390) y juzga por lo que ve y oy
 NO PREGUNTES AL USUARIO (norma «delegado», 05/12). Decide con lo recomendado, apúntalo en tu parte y sigue. Solo se le
 pregunta si vas a pasar del doble de tu presupuesto. Si él te escribe, atiéndele y copia lo que diga como D en la spec.
 
+DICHO POR EL USUARIO (06/12, D nueva, cópiala en la spec): «La lucha, el intercambio de golpes, se sigue sintiendo súper artificial». Es tu prioridad número uno: el golpe tiene que tener intención (amago, estocada al hueco, el otro reacciona con el cuerpo, retrocede, se recompone), ritmo irregular y consecuencia visible. Mídelo con el examinador calibrado antes y después, con vídeo con sonido.
+
+
 PREPARA (rama de trabajo: ob-p1-muro-hoplitas):
   git fetch origin ob-p1-muro-hoplitas claude/roman-strategy-mobile-game-bx9oq2
   git checkout ob-p1-muro-hoplitas && git pull --no-rebase origin ob-p1-muro-hoplitas
