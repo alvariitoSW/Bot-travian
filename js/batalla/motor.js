@@ -19,7 +19,7 @@
    Cifras: licencia de juego (MURO, abajo). */
 import { crearAzar, ARMAS, TENSION, DESCANSO } from '../combate.js';
 import { TROPAS } from './tropas.js';
-import { DUELO, armar, escudo as alzar, impacto, espera, planDefensa } from './duelo.js';
+import { DUELO, armar, escudo as alzar, impacto, espera, planDefensa, temple, picaAmago, cuandoAlzo } from './duelo.js';
 
 export const MURO = {
   lado: 0.95, ladoFalange: 0.84, fondo: 1.15,   /* m entre hombres de una fila y entre filas (Polibio 18.29: 3 pies con escudos cerrados) */
@@ -47,7 +47,7 @@ export function crearBatalla({ semilla = 1, bloques = [], tu = null } = {}) {
     for (let f = 0; f < b.filas; f++) for (let c = 0; c < b.frente; c++) {
       const id = b.id + ':' + f + ':' + c, h = { id, bando: b.bando, bloque: b, col: c, fila: f, x: 0, z: 0, vx: 0, vz: 0, yaw: b.yaw, tropa, escudoTipo: tropa.escudo,
         vivo: true, huye: false, vida: 1, cansancio: 0, recula: -1, tHuye: null, muerto: null, escudo: { alzado: false, desde: -9, bajo: -9 }, plan: null,
-        d: { fase: 'guardia', sig: rnd() * 2 }, rival: null, golpes: 0, semilla: rnd() };
+        d: { fase: 'guardia', sig: rnd() * 2 }, rival: null, golpes: 0, semilla: rnd(), recompone: 0, ultImpacto: -9 };
       b.cols[c].ids.push(h); H.push(h); porId.set(id, h);
     }
     BL.push(b); colocar(b);
@@ -69,7 +69,7 @@ export function crearBatalla({ semilla = 1, bloques = [], tu = null } = {}) {
        de las filas de detrás salen entre los hombres de la primera) */
     const u1 = col.comp > 0 && h.fila === 1 ? u + 0.5 * lado(b) * Math.min(1, col.comp * 3) : u;   /* la 2.ª fila se queda a un paso largo: lleva la lanza por encima del hombro */
     if (col.comp > 0) for (let k = 3; k <= h.fila; k++) f += (MURO.fondo - MURO.aprieta) * Math.max(0, Math.min(1, col.comp * 4 - (k - 3) * 0.6));   /* desde el 3.er hueco: la 2.ª fila lleva la lanza por encima del hombro y su regatón sale atrás */
-    if (h.recula > B.t) f -= 0.55;                                                   /* herido: recula un paso */
+    if (h.recula > B.t) f -= h.reculaPaso || 0.55;                                   /* herido: recula un paso (CERCA-1: el que encaja, algo más; el que esquiva, algo menos) */
     if (!b.roto && b.moral < MURO.vacila && h.fila >= b.filas - 2 && h.fila === col.ids.length - 1) f -= 0.9 * (MURO.vacila - b.moral) / MURO.vacila;   /* la última fila vacila */
     return [b.x + Rx * u1 + Fx * f, b.z + Rz * u1 + Fz * f];
   }
@@ -209,6 +209,7 @@ export function crearBatalla({ semilla = 1, bloques = [], tu = null } = {}) {
     let dx = h.x - atk.x, dz = h.z - atk.z; const L = Math.hypot(dx, dz) || 1; dx /= L; dz /= L;
     const col = h.bloque.cols[h.col], [Fx, Fz] = fr(h.bloque.yaw), e = col.nEmp ? col.empuje / col.nEmp : 0;
     dx += Fx * e * 2; dz += Fz * e * 2; const g = (rnd() - 0.5) * 0.4 + 0.3, c = Math.cos(g), s = Math.sin(g); [dx, dz] = [dx * c - dz * s, dx * s + dz * c];
+    { const Hx = Math.sin(h.yaw), Hz = -Math.cos(h.yaw), L1 = Math.hypot(dx, dz) || 1, atras = -(dx * Hx + dz * Hz) / L1; if (atras < 0.45) { dx /= L1; dz /= L1; dx -= Hx * (0.7 - atras); dz -= Hz * (0.7 - atras); } }   /* CERCA-1: golpeado de través, cae aun así algo hacia su espalda, nunca hacia el que empuja */
     const L2 = Math.hypot(dx, dz) || 1; h.muerto = { t: B.t, x: h.x, z: h.z, dx: dx / L2, dz: dz / L2, yaw: h.yaw };
     if (h.fila === 0) h.bloque.cols[h.col].tCae = B.t;   /* v10c: cayó el de delante de esta columna (el rival puede cerrar el hueco) */
     colocar(h.bloque);
@@ -227,12 +228,18 @@ export function crearBatalla({ semilla = 1, bloques = [], tu = null } = {}) {
       /* cansancio: pelear cansa; fuera de la pelea se descansa */
       if (h.rival) h.cansancio = Math.min(1, h.cansancio + TENSION * 2 * dt + (h.bloque.postura === 'falange' ? 0.002 * dt : 0) + (h.escudo.alzado ? 0.004 * dt : 0));
       else if (h.fila > 0) h.cansancio = Math.max(0, h.cansancio - DESCANSO * dt);
+      /* CERCA-1: el que encajó o reculó ya se ha recompuesto */
+      if (h.recompone && t >= h.recompone) { h.recompone = 0; ev({ tipo: 'recompone', id: h.id }); }
       const d = h.d;
       if (d.fase === 'guardia' || d.fase === 'espera') {
-        if (!yoMando && h.rival && t >= (d.sig || 0) && h.recula < t) intenta(h, h.rival, false);
-      } else if (d.fase === 'arma') { if (t >= d.fin) d.fase = 'golpe'; }
+        if (!yoMando && h.rival && t >= (d.sig || 0) && h.recula < t && !(h.recompone > t)) decide(h, h.rival, d.tras);
+      } else if (d.fase === 'arma') {
+        if (d.amago) { if (t >= d.corta) finAmago(h); }   /* el amago se queda a medias: vuelve a la guardia sin golpear */
+        else if (t >= d.fin) d.fase = 'golpe';
+      }
+      else if (d.fase === 'tantea') { if (t >= d.hasta) h.d = { fase: 'guardia', sig: t, tras: true }; }
       else if (d.fase === 'golpe') { if (t >= d.fin + DUELO.golpe) resuelve(h); }
-      else if (d.fase === 'recupera') { if (t >= d.hasta) h.d = { fase: 'guardia', sig: t + espera(h, rnd) }; }
+      else if (d.fase === 'recupera') { if (t >= d.hasta) h.d = d.rafaga ? { fase: 'guardia', sig: t, tras: true } : { fase: 'guardia', sig: t + espera(h, rnd) }; }
       else if (d.fase === 'abierto') { if (t >= d.hasta) h.d = { fase: 'guardia', sig: t + espera(h, rnd) * 0.5 }; }
       /* relevo: el de la primera fila muy herido pasa atrás y el de detrás ocupa su sitio */
       if (h.fila === 0 && h.vida < MURO.relevo && !h.relevado && h.d.fase !== 'arma' && h.d.fase !== 'golpe') {
@@ -241,23 +248,55 @@ export function crearBatalla({ semilla = 1, bloques = [], tu = null } = {}) {
       }
     }
   }
+  /* CERCA-1 · la intención del que ataca: a veces amaga (arma a medias para sacar el escudo del otro), a veces busca antes el hueco
+     (un tanteo corto, de lado); lo normal, arma sin más. tras: viene de un tanteo, de un amago o de una ráfaga: golpea ya */
+  function decide(h, rival, tras) {
+    if (tras) return intenta(h, rival, false);
+    const ast = temple(h).astuto, r = rnd();
+    if (r < DUELO.amago * ast) return amaga(h, rival);
+    if (r < (DUELO.amago + DUELO.tantea) * ast) { const [a, b] = DUELO.tanteo; h.d = { fase: 'tantea', hasta: B.t + a + (b - a) * rnd(), rival: rival.id, lado: rnd() < 0.5 ? -1 : 1 }; ev({ tipo: 'tantea', de: h.id, a: rival.id, lado: h.d.lado }); return true; }
+    return intenta(h, rival, false);
+  }
+  function amaga(h, rival) {
+    if (!armar(h, rival, B.t, false)) return false;
+    const [a, b] = DUELO.corta; h.d.amago = true; h.d.corta = B.t + DUELO.arma * (a + (b - a) * rnd());
+    ev({ tipo: 'amago', de: h.id, a: rival.id });
+    /* la IA del que recibe: unos se lo creen y alzan el escudo en falso; otros no se inmutan */
+    if (!(rival === B.tu.h && !B.tu.auto)) { const al = picaAmago(rival, B.t, rnd); if (al != null) rival.plan = { alza: al, baja: h.d.corta + 0.3 + 0.3 * rnd(), falso: true }; }
+    return true;
+  }
+  /* el amago acaba: si el otro alzó el escudo (picó), el golpe de verdad sale enseguida; si no, se lo piensa */
+  function finAmago(h) {
+    const r = porId.get(h.d.rival), pico = !!(r && r.vivo && (r.escudo.alzado || (r.plan && r.plan.falso)));
+    h.d = { fase: 'guardia', sig: B.t + (pico ? 0.05 + 0.15 * rnd() : espera(h, rnd) * 0.6), tras: pico };
+  }
   function intenta(h, rival, tu) {
     if (!armar(h, rival, B.t, tu)) return false;
     ev({ tipo: 'arma', de: h.id, a: rival.id });
     const yoMando = rival === B.tu.h && !B.tu.auto;
-    /* la IA del que recibe: baja el escudo (otro atacante pudo dejárselo alzado) y, si lee el golpe, lo volverá a alzar a su hora */
-    if (!yoMando) { alzar(rival, B.t, false); const a = planDefensa(rival, h, rnd); rival.plan = a == null ? null : { alza: a, baja: h.d.fin + DUELO.golpe + DUELO.bajaEscudo }; }
+    /* la IA del que recibe: baja el escudo (otro atacante pudo dejárselo alzado) y, si lee el golpe, lo volverá a alzar a su hora.
+       Si acaba de picar en un amago, lee peor este golpe */
+    if (!yoMando) { const eng = !!(rival.plan && rival.plan.falso); alzar(rival, B.t, false); const a = planDefensa(rival, h, rnd, eng); rival.plan = a == null ? null : { alza: a, baja: h.d.fin + DUELO.golpe + DUELO.bajaEscudo }; }
     return true;
   }
   function resuelve(h) {
     const r = porId.get(h.d.rival), t = B.t; h.golpes++; h.cansancio = Math.min(1, h.cansancio + ARMAS.hasta.cansa);
-    if (!r || !r.vivo || r.huye || Math.hypot(r.x - h.x, r.z - h.z) > h.tropa.alcance + 0.4) { h.d = { fase: 'recupera', hasta: t + DUELO.recupera }; ev({ tipo: 'golpe', de: h.id, a: r ? r.id : null, res: 'aire' }); return; }
+    if (!r || !r.vivo || r.huye || Math.hypot(r.x - h.x, r.z - h.z) > h.tropa.alcance + 0.4) { h.d = { fase: 'recupera', hasta: t + DUELO.recupera }; ev({ tipo: 'golpe', de: h.id, a: r ? r.id : null, res: 'aire', resp: 'aire' }); return; }
     h.cargaK = h.bloque.cols[h.col].cargaba && h.bloque.cols[h.col].tChoque != null && t - h.bloque.cols[h.col].tChoque < 10 ? h.tropa.carga / 100 * (1 - (t - h.bloque.cols[h.col].tChoque) / 10) : 0;
-    const R = h.mortal === r.id ? { res: 'muerte', dano: 1 } : impacto(h, r, rnd); h.mortal = null; ev({ tipo: 'golpe', de: h.id, a: r.id, res: R.res, dano: Math.round(R.dano * 1000) / 1000, tu: !!h.d.tu, contraTi: r === B.tu.h });
-    if (R.res === 'parada') { h.d = { fase: 'abierto', hasta: t + DUELO.abierto }; r.cansancio = Math.min(1, r.cansancio + 0.015); return; }
+    const R = h.mortal === r.id ? { res: 'muerte', dano: 1 } : impacto(h, r, rnd); h.mortal = null;
+    /* CERCA-1 · la respuesta del que recibe, para que la escena la ponga en su cuerpo: para (a tiempo), bloquea (ya arriba), recula (se echa atrás y el golpe
+       se queda corto), encaja (lo recibe con el cuerpo) o aire (golpe que no encuentra a nadie). Al jugador, además, cuándo alzó: pronto, a tiempo o tarde */
+    const resp = R.res === 'parada' ? 'para' : R.res === 'bloqueo' ? 'bloquea' : R.res === 'falla' ? (rnd() < DUELO.recula ? 'recula' : 'aire') : 'encaja';
+    const contraTi = r === B.tu.h, e = { tipo: 'golpe', de: h.id, a: r.id, res: R.res, resp, dano: Math.round(R.dano * 1000) / 1000, tu: !!h.d.tu, contraTi };
+    if (contraTi) { e.cuando = cuandoAlzo(r, h); r.ultImpacto = t; } ev(e);
+    const recompone = k => { const [a, b] = DUELO.recompone[k]; r.recompone = Math.max(r.recompone || 0, t + a + (b - a) * rnd()); };
+    if (R.res === 'parada') { h.d = { fase: 'abierto', hasta: t + DUELO.abierto }; r.cansancio = Math.min(1, r.cansancio + 0.015);
+      if (r.d.fase === 'guardia' || r.d.fase === 'espera') r.d.sig = Math.min(r.d.sig || t, t + 0.1 + 0.25 * rnd());   /* el que paró contesta enseguida */
+      return; }
     h.d = { fase: 'recupera', hasta: t + DUELO.recupera };
-    if (R.res === 'bloqueo') { r.cansancio = Math.min(1, r.cansancio + 0.03); return; }
-    if (R.res === 'herida') { r.vida -= R.dano; r.recula = t + 0.9; r.cansancio = Math.min(1, r.cansancio + 0.06); if (r.d.fase === 'arma' || r.d.fase === 'golpe') r.d = { fase: 'recupera', hasta: t + DUELO.recupera }; ev({ tipo: 'herido', id: r.id, vida: r.vida }); }
+    if (R.res === 'bloqueo') { r.cansancio = Math.min(1, r.cansancio + 0.03); if (rnd() < DUELO.rafaga) { h.d.hasta = t + DUELO.recupera * 0.25; h.d.rafaga = true; } return; }   /* ráfaga: encadena otro */
+    if (resp === 'recula') { r.recula = Math.max(r.recula, t + 0.45); r.reculaPaso = 0.5; recompone('recula'); return; }
+    if (R.res === 'herida') { recompone('encaja'); r.vida -= R.dano; r.recula = t + 0.9; r.reculaPaso = 0.75; r.cansancio = Math.min(1, r.cansancio + 0.06); if (r.d.fase === 'arma' || r.d.fase === 'golpe') r.d = { fase: 'recupera', hasta: t + DUELO.recupera }; ev({ tipo: 'herido', id: r.id, vida: r.vida }); }
     if (R.res === 'muerte') matar(r, h);
   }
 
@@ -281,7 +320,9 @@ export function crearBatalla({ semilla = 1, bloques = [], tu = null } = {}) {
   /* ---------- el jugador: un hombre de la primera fila; si cae, pasa al siguiente ---------- */
   let auto = false;
   B.tu = { h: null, bloque: null, golpear() { const h = B.tu.h; if (!h || !h.vivo || h.huye) return false; const r = h.rival || rivalDe(h); if (!r) return false; return intenta(h, r, true); },
-    escudo(si) { const h = B.tu.h; if (h && h.vivo) alzar(h, B.t, !!si); }, hombre() { return B.tu.h; } };
+    escudo(si) { const h = B.tu.h; if (!h || !h.vivo) return; if (si && !h.escudo.alzado && B.t - h.ultImpacto <= DUELO.tarde) pendientes.push({ t: Math.round(B.t * 1000) / 1000, tipo: 'tarde', id: h.id }); alzar(h, B.t, !!si); }, hombre() { return B.tu.h; } };
+  /* lo que pasa entre paso y paso (el jugador pulsa): sale con los eventos del paso siguiente */
+  const pendientes = [];
   /* auto: su hombre lucha solo (vista de arriba). Al volver a mandarlo tú, sin plan de la IA y con el escudo bajo */
   Object.defineProperty(B.tu, 'auto', { get: () => auto, set: v => { v = !!v; if (auto && !v && B.tu.h) { B.tu.h.plan = null; alzar(B.tu.h, B.t, false); } auto = v; } });
   function relevaJugador(h) {
@@ -293,7 +334,7 @@ export function crearBatalla({ semilla = 1, bloques = [], tu = null } = {}) {
 
   /* ---------- el paso ---------- */
   B.paso = function (dt) {
-    B.eventos = []; B.t += dt; rejilla();
+    B.eventos = pendientes.splice(0); B.t += dt; rejilla();
     mueveBloques(dt); mueveHombres(dt); duelo(dt); moral(dt);
     return B.eventos;
   };
