@@ -9,6 +9,9 @@ juega en el móvil (batallas en horizontal, 844×390) y juzga por lo que ve y oy
 NO PREGUNTES AL USUARIO (norma «delegado», 05/12). Decide con lo recomendado, apúntalo en tu parte y sigue. Solo se le
 pregunta si vas a pasar del doble de tu presupuesto. Si él te escribe, atiéndele y copia lo que diga como D en la spec.
 
+DICHO POR EL USUARIO (06/12, D nueva, cópiala en la spec): «La lucha, el intercambio de golpes, se sigue sintiendo súper artificial». Es tu prioridad número uno: el golpe tiene que tener intención (amago, estocada al hueco, el otro reacciona con el cuerpo, retrocede, se recompone), ritmo irregular y consecuencia visible. Mídelo con el examinador calibrado antes y después, con vídeo con sonido.
+
+
 PREPARA (rama de trabajo: ob-p1-muro-hoplitas):
   git fetch origin ob-p1-muro-hoplitas claude/roman-strategy-mobile-game-bx9oq2
   git checkout ob-p1-muro-hoplitas && git pull --no-rebase origin ob-p1-muro-hoplitas
@@ -16,7 +19,7 @@ PREPARA (rama de trabajo: ob-p1-muro-hoplitas):
 (Si la spec ya está en tu rama y es más nueva, quédate con la de tu rama: lleva las filas de «Convergencia» de las tareas anteriores.)
 
 OBJETIVO: gobierno/specs/BATALLA-VIVA.md («La batalla viva»). Lee SOLO: «Diagnóstico», «Qué verá el jugador», tus escenas
-E7, tus criterios CA12 a CA17, los «Esto NO vale» que los protegen, «Contenido escrito», «Vara de aspecto», «Hecho quiere
+E7, tus criterios CA12 y CA14 a CA17, los «Esto NO vale» que los protegen, «Contenido escrito», «Vara de aspecto», «Hecho quiere
 decir» y tu fila de «Tareas». Más CLAUDE.md y las skills plan-socialista (renovada el 06/12: sus diez lecciones mandan) y
 ministerio-batallas, ministerio-animacion y ministerio-graficos. Lo demás de la spec es de otras sesiones: no lo construyas. No releas la spec del muro entera.
 
@@ -30,7 +33,8 @@ QUÉ HAY YA (no lo rehagas):
 
 QUÉ TIENES QUE CONSEGUIR, en llano:
 - Que la reacción al golpe se vea desde el hombro: herido que recula, vecinos que se encogen o giran la cabeza.
-- Chispazo que salta del borde del aspis hacia fuera, con polvo, y el rival abierto a la vista (aparta la cámara o a tu hombre).
+- El chispazo, el rival a la vista y el intercambio de golpes los hizo CERCA-1 (CA13, CA35): compruébalos desde el hombro
+  y llévalos a toda la primera fila. No los rehagas.
 - Vida por código SOLO en tronco, cabeza y brazo del escudo (respirar, mirar, recolocar, vencerse al empujar y echarse atrás
   al ceder). No toques piernas ni metas clips nuevos: así no se rompen pies ni cruces.
 - Caídos de tres formas, que se quedan, con lanzas sueltas en el suelo.
@@ -55,7 +59,7 @@ Examen corto (≤ 0,3 M) por un agente que NO construyó: mira los vídeos con s
 «El golpe llega» y «Hombres y móvil» con el segundo de vídeo que la prueba; dice «se puede enseñar: sí/no». Si un apartado tuyo sale < 7: un arreglo
 (≤ 1,5 M) y reexamen. Uno solo.
 
-GASTO: presupuesto 3 M, tope 6 M. `node gobierno/gasto.mjs` a mitad: si llevas > 60 % con menos de la mitad de tus CA,
+GASTO: presupuesto 2,5 M, tope 5 M. `node gobierno/gasto.mjs` a mitad: si llevas > 60 % con menos de la mitad de tus CA,
 recorta y dilo. Al 100 %, cierra con lo que haya. Nunca pases el tope sin el «sí» del usuario. Al 45 % de contexto, parte de
 relevo (estado, archivos, qué falta, gasto) y para.
 

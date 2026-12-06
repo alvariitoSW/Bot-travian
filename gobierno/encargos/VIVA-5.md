@@ -16,7 +16,7 @@ PREPARA (rama de trabajo: ob-p1-muro-hoplitas):
 (Si la spec ya está en tu rama y es más nueva, quédate con la de tu rama: lleva las filas de «Convergencia» de las tareas anteriores.)
 
 OBJETIVO: gobierno/specs/BATALLA-VIVA.md («La batalla viva»). Lee SOLO: «Diagnóstico», «Qué verá el jugador», tus escenas
-E9, tus criterios CA23 a CA27, los «Esto NO vale» que los protegen, «Contenido escrito», «Vara de aspecto», «Hecho quiere
+E9, tus criterios CA23 y CA25 a CA27, los «Esto NO vale» que los protegen, «Contenido escrito», «Vara de aspecto», «Hecho quiere
 decir» y tu fila de «Tareas». Más CLAUDE.md y las skills plan-socialista (renovada el 06/12: sus diez lecciones mandan) y
 ministerio-batallas y ministerio-graficos. Lo demás de la spec es de otras sesiones: no lo construyas. No releas la spec del muro entera.
 
@@ -31,12 +31,12 @@ QUÉ HAY YA (no lo rehagas):
 
 QUÉ TIENES QUE CONSEGUIR, en llano:
 - Polvo en los pies al marchar y un golpe de polvo en toda la línea al chocar, sin tapar el contacto.
-- La misma tarde (sol bajo, mismo cielo) en marcha, choque, empuje, caídos y huida, de hombro y de arriba.
+- La misma tarde en todos los planos ya la dejó CERCA-2 (CA24): compruébala con `mide-luz.mjs` y no la rehagas.
 - La cámara se recoloca sola en choque, crisis y huida, sin cortes, y devuelve el mando enseguida; hombro ↔ arriba seguido.
 - Huida que se lee como hombres (separados, a distinto paso), los tuyos aclaman, y el campo final con sus caídos y lanzas.
 
 PRIMERA HORA (prueba temprana; si sale mal, haz lo que dice y apúntalo):
-Arregla primero la luz (es lo más barato y lo más visto): cinco capturas a 1× y `mide-luz.mjs`. Si la cámara automática
+Empieza por el polvo. Si la cámara automática
 marea o tapa en la primera prueba, déjala solo en el choque y en la huida.
 
 CÓMO: tú decides el cómo; el qué y el porqué están en la spec. Tú diriges y no construyes: constructores Opus de una pieza
@@ -55,7 +55,7 @@ Examen corto (≤ 0,3 M) por un agente que NO construyó: mira los vídeos con s
 «Deja huella» y «La cámara está dentro» con el segundo de vídeo que la prueba; dice «se puede enseñar: sí/no». Si un apartado tuyo sale < 7: un arreglo
 (≤ 1,5 M) y reexamen. Uno solo.
 
-GASTO: presupuesto 3 M, tope 6 M. `node gobierno/gasto.mjs` a mitad: si llevas > 60 % con menos de la mitad de tus CA,
+GASTO: presupuesto 2,5 M, tope 5 M. `node gobierno/gasto.mjs` a mitad: si llevas > 60 % con menos de la mitad de tus CA,
 recorta y dilo. Al 100 %, cierra con lo que haya. Nunca pases el tope sin el «sí» del usuario. Al 45 % de contexto, parte de
 relevo (estado, archivos, qué falta, gasto) y para.
 

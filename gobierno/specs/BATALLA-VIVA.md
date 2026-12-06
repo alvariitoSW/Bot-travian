@@ -1,12 +1,12 @@
 # Objetivo final · BATALLA-VIVA «La batalla viva»
 
 **Plantilla**: objetivo-final v2
-**Estado**: borrador (06/12; norma «delegado»: se empieza ya por lo que es común a las dos respuestas de P1 y P2)
+**Estado**: aclarada (06/12, usuario: «1A 2 b»; el vigía la pasa a «aprobada» al meter sus tareas en el tablero)
 **Sirve a**: `gobierno/OBJETIVOS.md` → Corazón («Guerras, batallas y estrategia»; «hay una sola batalla»). Es el paso 1 de `estudios/OB1-objetivo-final-batallas.md`, terminado de otra manera.
 **Área**: batallas (con pases a combate, animacion, graficos y sonido)
 **Rama base**: `ob-p1-muro-hoplitas` (ahí están el motor por hombres `js/batalla/` y la escena del muro) · **Creada**: 06/12/2026 · **Prefijo de capturas**: `VIVA`
 **Palabras de la bitácora**: batalla viva, se sienta vivo, muro hoplita, hoplitas, VIVA
-**Sustituye a**: el «tramo 3» del muro (`specs/MURO.md`, freno 4) y va **antes** de OB-P2a de `specs/BATALLAS.md`. No borra nada: la spec del muro queda como historia y sus pruebas siguen en verde.
+**Sustituye a**: nada del muro: su «tramo 3» de cerca se hace aquí, primero y corto (CERCA-1 y CERCA-2; usuario, «2 b»). Va **antes** de OB-P2a de `specs/BATALLAS.md`. No borra nada: la spec del muro queda como historia y sus pruebas siguen en verde.
 **Escrita por**: sesión OB-VIVO con Fable 5.2, por excepción expresa del usuario (D1). Construye Opus.
 
 ## Diagnóstico: por qué va lento y por qué no se siente vivo
@@ -75,7 +75,10 @@
 - **D13** (04/12, «Si a lo recomendsdo»): se itera a 1× y solo las capturas finales van a 2× → regla de gasto de cada encargo (CA5).
 - **D14** (28/11, «vale»): tope = el doble del presupuesto, con aviso → «Plan y presupuesto» (CA29).
 - **D15** (30/11, CLAUDE.md §1): «Toda pregunta sobre cómo queda algo va con lo que hay que valorar a la vista» → P1 y P2 van en su página con capturas (CA31).
-- **D16** (06/12, al vigía 11, durante VIVA-1): «He visto que los cuerpos caídos, una vez en el suelo, se mueven, cuando eso no debe ser así. La lucha, el intercambio de golpes, se sigue sintiendo súper artificial» → caídos quietos en el suelo (VIVA-1 si es barato; si no, VIVA-2); el intercambio de golpes, VIVA-3 (CA12–CA15).
+- **D16** (06/12, a P1; al vigía: «1 A»; a OB-VIVO: «1A») → la batalla nueva entra en el juego, en Escaramuzas → «Muro hoplita», al acabar los pasos, sin quitar nada. **Cambia D4** («1 B» del 30/11) solo para esta pieza → VIVA-6 (CA30).
+- **D17** (06/12, a P2; al vigía: «2 jamás, si acaso continuar con B»; a OB-VIVO: «2 b») → antes de la batalla viva, otra vuelta al plano de cerca (≈ 5 M: chispas, piel con polvo, la misma luz). **D7 sigue en pie**: su 9 de cerca no se abandona → CERCA-1 y CERCA-2 (CA13, CA24, CA32, CA33).
+- **D18** (06/12, al vigía): «He visto que los cuerpos caídos, una vez en el suelo, se mueven cuando eso no debe ser así» → un caído se queda quieto donde cayó (CA34).
+- **D19** (06/12, al vigía): «La lucha, el intercambio de golpes se sigue sintiendo súper artificial» → el intercambio de golpes es lo primero que se arregla, antes de alargar la batalla (CA35; también CA12 y CA13).
 
 ## Lo que ya hay
 | Pieza | Estado | Por qué (examen, captura) |
@@ -87,13 +90,14 @@
 | Guion de 30 s (`?choque30=1`) | ✔ se queda como demostración · deja de ser «la batalla» | Diagnóstico 1 |
 | Sonido: `maquetas/a-pie/sonido.js` y ≈ 30 sonidos libres en `assets/sonido/` (canto, coro, cuerno, clamor, grito, herido, escudo, empuje, caída, aclamación) | ◐ se monta: hoy suenan «clang», golpe sordo y un fragor | Diagnóstico 4 |
 | 27 movimientos de captura libre (CMU), incluidas dos carreras de huida | ✔ se quedan · marcha erguida y empuje de hombro, retirados | OB-P1v10g |
-| Piel lisa, yelmos iguales, luz azul en marcha y huida | ◐ solo la luz (CA24); la piel de cerca no se persigue | P5; techo |
+| Piel lisa, yelmos iguales, luz azul en marcha y huida | ◐ se arregla en CERCA-2 (CA24, CA32). OB-P1v10f ya lo intentó y el examen no lo vio: a contraluz los brazos siguen rosados | D17; OB-P1x2 |
 | Página del muro (Artifact `PPPhJLeBHpetKbjzPVS1um`) con 3D en vivo y vídeos de respaldo | ✔ se queda: por ahí le llega cada tarea | `MUR-11` |
 | Batalla del juego de hoy: simulador de rectángulos y «Bajar a pie» (un marco que abre una maqueta) | No se toca: OB1 «1 A» ya decidió sustituirla | `LP7b-choque-h.jpg` |
 
 ## Techo honrado
 | Riesgo | Techo con lo que hay | Prueba temprana | Si sale mal |
 |---|---|---|---|
+| **Su 9 de cerca (CERCA-1 y CERCA-2)** | Probable: el duelo y la luz suben a ≈ 8,5 del examen; la piel, menos (modelo libre). Su 9 de cerca sigue sin estar asegurado | Examen corto calibrado al cerrar CERCA-2 (CA33) | Una sola vuelta: si sube < 0,5, se le enseña y se sigue con la batalla viva |
 | **«Vivo» en su nota** | Probable: **7,5–8,5 suyo** desde el hombro y desde arriba. De cerca, a un palmo, sigue en ≈ 7 | Tras VIVA-2 ya puede jugarla y decir si va mejor (un toque, sin nota) | Si dice «igual», se para antes de VIVA-3 y se le pregunta |
 | Sonido con lo que hay | Bueno: hay voces y golpes libres; la mezcla es trabajo de montaje | VIVA-1, primera hora: 30 s con los seis momentos | Menos capas y más silencio antes del choque; pase al taller de Sonido |
 | Batalla libre de 2–4 min con el motor | Probable: el motor ya gana suelo, comba y rompe solo; hay que ajustar cifras | VIVA-2, primera hora: 5 semillas en Node y sus duraciones | Guion ligero que solo marca los actos; se dice |
@@ -156,6 +160,12 @@
 - **CA26** (de D3) · Dado el final de una batalla ganada · Cuando Argos huye · Entonces los suyos corren separados y a distinto paso, los tuyos aclaman y el campo queda con sus caídos · Cifra: ≥ 2 carreras distintas; ≥ 1,5 m de media entre fugitivos; tus hombres no persiguen más de 5 m; aclamación ≥ 2 s · Captura: `VIVA-09-huida.mp4`, `VIVA-09-campo.jpg` · Se comprueba: `test/ob-p1-huida.test.mjs` ampliada
 - **CA27** (de D1) · Dado el veredicto · Cuando acaba la batalla · Entonces dice quién ganó con tres cifras y deja repetir · Cifra: 3 cifras (caídos de cada bando, suelo ganado, tiempo) y 1 botón «Otra vez» que arranca en ≤ 3 s · Captura: `VIVA-10-veredicto.jpg` · Se comprueba: examen corto
 
+### G · De cerca y el intercambio de golpes, primero (CERCA-1, CERCA-2; usuario «2 b»)
+- **CA32** (de D17) · Dado el plano corto del duelo y el de la fila, a 2× y a contraluz · Cuando se mira a tu hombre, a sus vecinos y al rival abierto · Entonces la piel tiene sombra y polvo, y los yelmos no son iguales · Cifra: 0 brazos o caras de rosa liso en 3 capturas; ≥ 3 yelmos distintos (tono, abolladura o cimera) entre los 6 hombres más cercanos · Captura: `VIVA-13-de-cerca.jpg`, `VIVA-13-rival-abierto.jpg` · Se comprueba: examen corto con la rúbrica de `specs/MURO.md` («El hombre de cerca»)
+- **CA33** (de D7, D17) · Dado un examinador que no construyó, calibrado (6,0–7,0 con `OB-P1m-duelo-h.mp4`) · Cuando examina «El duelo», «El hombre de cerca» y «Como su imagen» con la rúbrica del muro · Entonces los tres suben · Cifra: cada uno ≥ 8,5 (hoy 8,0); si alguno sube < 0,5, no hay otra vuelta de cerca: se le enseña y se le cuenta · Captura: `VIVA-13-*.jpg` · Se comprueba: examen corto al cerrar CERCA-2
+- **CA34** (de D18) · Dado una batalla o el choque de 30 s · Cuando un hombre cae y deja de moverse · Entonces se queda quieto donde cayó hasta el final · Cifra: 0 cm de deriva y 0 cambios de postura tras 1 s en el suelo, en el 100 % de los caídos, aunque los vivos pasen por encima · Captura: `VIVA-13-caidos-quietos.jpg` · Se comprueba: `test/viva-golpes.test.mjs` (Node, sobre el motor) y vídeo antes y después
+- **CA35** (de D19) · Dado 20 s de lucha en la primera fila, de hombro y de cerca · Cuando dos hombres se cruzan golpes · Entonces se lee la intención: uno amaga o busca el hueco, el otro para, recula o encaja con el cuerpo y se recompone, y no van a compás · Cifra: tiempos entre golpes con variación ≥ 35 %; ≥ 3 respuestas distintas a la vista; en 10 trozos de 3 s sin sonido el examinador dice quién ataca y quién defiende en ≥ 8; «El duelo» sube ≥ 0,5 sobre su «antes» · Captura: `VIVA-13-intercambio.mp4` · Se comprueba: `test/viva-golpes.test.mjs` y examen corto calibrado, antes y después
+
 ### F · Examen, su móvil y su palabra (VIVA-X, VIVA-6, VIVA-U)
 - **CA28** (de D4) · Dado su móvil con el contador (`&fps=1`) · Cuando juega el empuje · Entonces va fluida · Cifra: ≥ 30 imágenes por segundo · Captura: `VIVA-12-movil.jpg` · Se comprueba: usuario (lee la cifra); aquí no se puede medir
 - **CA29** (de D7, D8, D12, D14) ⛩ · Dado una sesión que no construyó · Cuando calibra y examina con la rúbrica de abajo · Entonces su vara vale y la batalla pasa · Cifra: calibración 5,0–6,5 con `OB-P1m-choque30-h.mp4`; conjunto ≥ 8,0 y ningún apartado < 7 · Captura: `VIVA-X-*.jpg` · Se comprueba: examen de puerta (VIVA-X)
@@ -170,9 +180,12 @@
 - ✘ Órdenes que solo cambian un número: sin voz, sin gesto, sin suelo ganado (protege CA18, CA19).
 - ✘ Rótulos que cuentan lo que los cuerpos no cuentan: «Escudo contra escudo», «firme» (protege CA10, CA21).
 - ✘ Polvo, sacudida o cámara de cine que tapan la línea, marean o te quitan el mando (protege CA4, CA23, CA25).
-- ✘ Mejorar el plano de cerca (piel, yelmo, dedos) en vez de la batalla (protege CA12, CA29).
+- ✘ Seguir puliendo el plano de cerca más allá de CERCA-1 y CERCA-2, en vez de la batalla (protege CA12, CA29, CA33).
+- ✘ Un arreglo de piel o de yelmo que solo se ve con luz de frente y desaparece a contraluz, como en OB-P1v10f (protege CA32).
 - ✘ Romper pies o cruces por meter un movimiento nuevo: dos intentos y se retira (protege CA17).
 - ✘ Enseñarlo en vídeo cuando puede jugarlo, o pedirle una nota de 0 a 10 a cada vuelta (protege CA5, CA31).
+- ✘ Golpes a compás, como un metrónomo, o que el golpeado no hace nada con el cuerpo (protege CA35).
+- ✘ Un caído que resbala, gira o cambia de postura en el suelo (protege CA34).
 - ✘ Una mejora que solo nota quien la hizo (protege CA29).
 
 ## Contenido escrito
@@ -221,7 +234,7 @@ Los seis momentos del sonido: (1) calma con viento y bronce suelto; (2) peán y 
 | **Hombres y móvil** | Muñecos; a saltos | Fila a destiempo y pies bien, pero tiesos entre golpe y golpe | Respiran y miran; pruebas del muro en verde; página que carga (CA5, CA14, CA17) | ≥ 30 imágenes/s en su móvil y nadie tieso | `VIVA-12`, contador |
 
 ## Fuera de esta tarea
-- El plano de cerca (piel, yelmos distintos, dedos): se queda en lo que hay. Vuelve solo si él contesta (B) en P2.
+- Del plano de cerca, lo que pase de CERCA-1 y CERCA-2: una sola vuelta (D17). Dedos, caras y cuerpos de cine, no.
 - Marcha erguida y empuje de hombro de captura real: retirados tras dos intentos (OB-P1v10g). Pase abierto a Animación, sin fecha.
 - Soltar el aspis al huir: pide un escudo aparte del modelo → Arte de soldados, después.
 - Varios bloques por bando, tropas de tiro, testudo, sarisas: OB-P2 y OB-P3 de `specs/BATALLAS.md`, que heredan esta rúbrica.
@@ -229,21 +242,23 @@ Los seis momentos del sonido: (1) calma con viento y bronce suelto; (2) peán y 
 - Música: taller de Sonido, aparte.
 
 ## Por aclarar
-- [POR ACLARAR] P1: ¿dónde vive la batalla nueva? (A) entra **ya** en el juego, en Escaramuzas → «Muro hoplita», al acabar el tramo 1, sin quitar nada de lo que hay [recomendado] · (B) sigue en su página aparte hasta terminar todas las batallas (OB-P3), como se decidió el 30/11. Por qué: el juego ya abre así «Bajar a pie» y la falange; con (B) no verá nada nuevo en su juego hasta dentro de ≈ 18 sesiones. Imagen: su página.
-- [POR ACLARAR] P2: ¿qué nota manda? (A) se deja de perseguir «su 9» en el plano de cerca; el muro de cerca se queda como está y la nota que cuenta es si la batalla se siente viva [recomendado] · (B) antes, un tramo 3 del muro de cerca (≈ 5 M: chispazo, piel con polvo, misma luz). Por qué: dos vueltas subieron 0,6 y tres apartados no subieron; de cerca está el techo del arte libre. Imagen: su página.
+- Aclarado P1 (06/12, «1A»): la batalla nueva entra ya en el juego, en Escaramuzas → «Muro hoplita», al acabar los pasos, sin quitar nada (D16).
+- Aclarado P2 (06/12, «2 b»): antes, otra vuelta al plano de cerca, ≈ 5 M: chispas, piel con polvo, la misma luz (D17).
 
 ## Plan y presupuesto
 Con lo medido (muro: 1,8–3,9 M por sesión de construir; examen 1,0–1,45 M). Tope = el doble. Una sesión a la vez: el límite semanal está en aviso hasta el lunes 07/12 14:00 UTC.
 | Tramo | Sesiones | M (medido) | Tope |
 |---|---|---|---|
+| CERCA-1 · El intercambio de golpes, de cerca | 1 | 3 | 6 |
+| CERCA-2 · Piel, yelmos y la misma tarde | 1 | 2,5 | 5 |
 | VIVA-1 · Se oye y la cámara está dentro | 1 | 2,5 | 5 |
 | VIVA-2 · Una batalla de verdad | 1 | 3 | 6 |
-| VIVA-3 · El golpe llega | 1 | 3 | 6 |
+| VIVA-3 · El golpe llega | 1 | 2,5 | 5 |
 | VIVA-4 · Tu voz mueve hombres | 1 | 2,5 | 5 |
-| VIVA-5 · Deja huella | 1 | 3 | 6 |
+| VIVA-5 · Deja huella | 1 | 2,5 | 5 |
 | VIVA-X · Examen de puerta calibrado | 1 | 1,5 | 3 |
-| VIVA-6 · Entra en el juego (solo si P1 = A) | 1 | 2 | 4 |
-| **Total** | **7** | **17,5** | **35** |
+| VIVA-6 · Entra en el juego (D16) | 1 | 2 | 4 |
+| **Total** | **9** | **22** | **44** |
 
 **Frenos**:
 1. **Gasto**: `gasto.mjs` a mitad; > 60 % con menos de la mitad de sus CA = recortar y decirlo. Nunca pasar el tope sin su «sí».
@@ -256,13 +271,15 @@ Con lo medido (muro: 1,8–3,9 M por sesión de construir; examen 1,0–1,45 M).
 <!-- En orden. Cada una acaba publicando una versión nueva de la página del muro: la abre en su móvil ese mismo día. -->
 | Tarea | Qué se puede jugar al acabar | Escenas | Cumple | Capturas | M |
 |---|---|---|---|---|---|
+| CERCA-1 | El intercambio de golpes con intención y ritmo irregular; chispazo que se ve y rival abierto a la vista; los caídos se quedan quietos | E7 | CA13, CA34, CA35 (D7, D17, D18, D19) | `VIVA-07`, `VIVA-13` | 3 |
+| CERCA-2 | El mismo muro de cerca con piel curtida y yelmos distintos, y la misma tarde en marcha, choque, caídos y huida | E7, E9 | CA24, CA32, CA33 (D7, D17) | `VIVA-02`, `VIVA-09`, `VIVA-13` | 2,5 |
 | VIVA-1 | El choque de 30 s que ya conoce, ahora **con toda la batalla en los oídos** y la cámara andando con la fila; en su móvil ese día | E2, E3, E4, E12 | CA1, CA2, CA3, CA4, CA5 (D1, D3, D4, D13) | `VIVA-01`, `VIVA-02`, `VIVA-04`, `VIVA-12` | 2,5 |
 | VIVA-2 | Una batalla entera de 2–4 min: avanzas, chocas, empujas a oleadas, ganas o pierdes, y «Otra vez» sale distinta | E5, E8, E10, E11 | CA6, CA7, CA8, CA9, CA10, CA11 (D1, D2, D10) | `VIVA-05`, `VIVA-08`, `VIVA-10`, `VIVA-11` | 3 |
-| VIVA-3 | La misma batalla en la que se nota cada golpe: herido que recula, vecinos que se encogen, chispazo que se ve, hombres que respiran | E7 | CA12, CA13, CA14, CA15, CA16, CA17 (D2, D6, D11) | `VIVA-07`, `VIVA-05`, `VIVA-09` | 3 |
+| VIVA-3 | La misma batalla en la que se nota cada golpe: herido que recula, vecinos que se encogen, chispazo que se ve, hombres que respiran | E7 | CA12, CA14, CA15, CA16, CA17 (D2, D6, D11) | `VIVA-07`, `VIVA-05`, `VIVA-09` | 2,5 |
 | VIVA-4 | Mandas con voz: arenga, tres órdenes que el muro contesta y cumple, con su precio | E1, E6 | CA18, CA19, CA20, CA21, CA22 (D3, D5, D9) | `VIVA-01`, `VIVA-06`, `VIVA-07` | 2,5 |
-| VIVA-5 | La batalla deja huella: polvo, la misma tarde en todos los planos, cámara que se recoloca sola, huida y campo final | E9 | CA23, CA24, CA25, CA26, CA27 (D3) | `VIVA-02`, `VIVA-04`, `VIVA-08`, `VIVA-09`, `VIVA-10` | 3 |
+| VIVA-5 | La batalla deja huella: polvo, cámara que se recoloca sola, huida y campo final | E9 | CA23, CA25, CA26, CA27 (D3) | `VIVA-04`, `VIVA-08`, `VIVA-09`, `VIVA-10` | 2,5 |
 | VIVA-X | Examen de puerta: otra sesión calibra y examina la batalla entera | E1–E12 | CA29 (D7, D8, D12, D14) | todas | 1,5 |
-| VIVA-6 | Solo si P1 = A: Escaramuzas → «Muro hoplita» en el juego de su móvil, también sin red | E12 | CA28, CA30 (D4) | `VIVA-12` | 2 |
+| VIVA-6 | Escaramuzas → «Muro hoplita» en el juego de su móvil, también sin red | E12 | CA28, CA30 (D4, D16) | `VIVA-12` | 2 |
 | VIVA-U | Su palabra: el vigía le enseña la página y recoge si se siente viva | E12 | CA31 (D7, D15) | su página | 0,2 |
 
 ## Hecho quiere decir
@@ -274,7 +291,7 @@ Con lo medido (muro: 1,8–3,9 M por sesión de construir; examen 1,0–1,45 M).
 6. Gasto medido en el parte; fila en «Convergencia»; lo que él haya dicho, copiado como D.
 
 ## Encargo para cada sesión constructora
-Los encargos completos, listos para pegar como primer mensaje, están en `gobierno/encargos/VIVA-1.md` … `VIVA-6.md` y `VIVA-X.md`. Todos siguen este molde:
+Los encargos completos, listos para pegar como primer mensaje, están en `gobierno/encargos/CERCA-1.md`, `CERCA-2.md`, `VIVA-1.md` … `VIVA-6.md` y `VIVA-X.md`. Todos siguen este molde:
 ```
 Eres la sesión <VIVA-n> de AQVILA (batallas). Español llano; el usuario es médico y juzga por lo que ve y oye en el móvil.
 NO PREGUNTES AL USUARIO (norma «delegado»): decide con lo recomendado, apúntalo en tu parte y sigue.
@@ -290,21 +307,21 @@ CIERRE: «Hecho quiere decir» entero; página del muro publicada; parte; commit
 ```
 
 ## Convergencia
-**Tope: 35 M** · aviso al usuario al pasar el tope de una tarea, si VIVA-X no llega a 8,0 tras su vuelta corta, o si su palabra tras VIVA-2 es «igual».
+**Tope: 44 M** · aviso al usuario al pasar el tope de una tarea, si VIVA-X no llega a 8,0 tras su vuelta corta, o si su palabra tras VIVA-2 es «igual».
 | Vuelta | M gastados | CA cumplidos | Nota examen | Qué falta |
 |---|---|---|---|---|
-| 0 (muro v1–v10g, antes de esta spec; no cuenta contra este tope) | 0 | 2/31 (CA17 y CA22 ya en verde) | 8,2 con la rúbrica del muro; con esta, sin examinar (se espera 5,0–6,5) · **su nota 6,5** | todo |
+| 0 (muro v1–v10g, antes de esta spec; no cuenta contra este tope) | 0 | 2/35 (CA17 y CA22 ya en verde) | 8,2 con la rúbrica del muro; con esta, sin examinar (se espera 5,0–6,5) · **su nota 6,5** | todo |
 | OB-VIVO (esta spec, encargos, skill y página) | 0 | — | — | no construye; su gasto (≈ 2 M de 3) está en su parte |
-| VIVA-1 (sonido en seis momentos, cámara de hombro con paso y sacudida, silencio, caídos quietos; página v12) | ≈ 4,0 | 7/31 (CA1–CA5 ✔, más CA17 y CA22) | examen corto: «Se oye» 7, «Cámara» 7 (calibración 4,5: el vídeo de calibración no tiene sonido); se puede enseñar: sí | calma y peán poco distintos del fragor (pase a Sonido); VIVA-2 |
+| VIVA-1 (sonido en seis momentos, cámara de hombro con paso y sacudida, silencio, caídos quietos; página v12) | ≈ 4,0 | 7/35 (CA1–CA5 ✔, más CA17 y CA22) | examen corto: «Se oye» 7, «Cámara» 7 (calibración 4,5: el vídeo de calibración no tiene sonido); se puede enseñar: sí | calma y peán poco distintos del fragor (pase a Sonido); VIVA-2 |
 
 ## Lista del vigía antes de abrir una sesión
 - [ ] `node gobierno/analizar.mjs --spec gobierno/specs/BATALLA-VIVA.md --estricto`: 0 CRÍTICO y 0 ALTO.
 - [ ] La anterior de la cadena cerró con su examen corto ≥ 7 en sus apartados, o ya hizo su único arreglo.
 - [ ] El encargo es el archivo `gobierno/encargos/VIVA-n.md`, entero, sin añadidos.
 - [ ] Una sola sesión de batalla a la vez en `ob-p1-muro-hoplitas`.
-- [ ] P1 y P2 siguen sin contestar: no se abre VIVA-6 ni el tramo 3 del muro; todo lo demás sí (delegado).
+- [ ] Orden: VIVA-1 (ya abierta el 06/12) → CERCA-1 → CERCA-2 → VIVA-2 … VIVA-5 → VIVA-X → VIVA-6. Tras CERCA-2, dos líneas al usuario con la página del muro. Sin pregunta.
 - [ ] Tras VIVA-2: dos líneas al usuario con el enlace de la página («ya es una batalla; ábrela»). Sin pregunta.
-- [ ] Presupuesto y tope escritos; el total gastado no pasa de 35 M.
+- [ ] Presupuesto y tope escritos; el total gastado no pasa de 44 M.
 
 ## Referencias
 - `gobierno/partes/2026-12-06-OB-P1x.md` y `-OB-P1x2.md` (exámenes calibrados 7,6 y 8,2), `-OB-P1v10f.md`, `-OB-P1v10g.md` (rama `ob-p1-muro-hoplitas`).

@@ -32,7 +32,9 @@ const CLIPS = {
   /* VIVA-1 (gobierno/specs/BATALLA-VIVA.md): CA1 el choque entero con su partitura; CA4 la marcha de hombro; CA2 el choque de la línea entera */
   suena: { nombre: 'VIVA-01-suena', param: 'choque30=1&manual=1', desde: 0, dura: 30 },
   marcha2: { nombre: 'VIVA-02-marcha', param: 'choque30=1&manual=1&vista=oficial', desde: 2, dura: 8 },
-  choque: { nombre: 'VIVA-04-choque', param: 'choque30=1&manual=1', desde: 6, dura: 5 }
+  choque: { nombre: 'VIVA-04-choque', param: 'choque30=1&manual=1', desde: 6, dura: 5 },
+  /* CERCA-1: 10 s del intercambio de golpes del duelo (CA35), con el piloto jugando tu hombre */
+  intercambio: { nombre: 'VIVA-13-intercambio', param: PARAM, desde: 2.0, dura: 10 }
 };
 const lista = PIDE.length ? PIDE : ['prueba'];
 const SALIDA = (OPC.find(o => o.startsWith('--sal=')) || '').slice(6);

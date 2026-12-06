@@ -9,6 +9,9 @@ juega en el móvil (batallas en horizontal, 844×390) y juzga por lo que ve y oy
 NO PREGUNTES AL USUARIO (norma «delegado», 05/12). Decide con lo recomendado, apúntalo en tu parte y sigue. Solo se le
 pregunta si vas a pasar del doble de tu presupuesto. Si él te escribe, atiéndele y copia lo que diga como D en la spec.
 
+DICHO POR EL USUARIO (06/12, D nueva, cópiala en la spec): «He visto que los cuerpos caídos, una vez en el suelo, se mueven, cuando eso no debe ser así». Un caído se queda quieto en el suelo (0 cm de deriva tras caer; ni lo arrastra la física, ni lo empujan los vivos, ni cambia de postura). Criterio medido y captura antes/después. Si VIVA-1 ya lo arregló, compruébalo y sigue.
+
+
 PREPARA (rama de trabajo: ob-p1-muro-hoplitas):
   git fetch origin ob-p1-muro-hoplitas claude/roman-strategy-mobile-game-bx9oq2
   git checkout ob-p1-muro-hoplitas && git pull --no-rebase origin ob-p1-muro-hoplitas
@@ -19,6 +22,8 @@ OBJETIVO: gobierno/specs/BATALLA-VIVA.md («La batalla viva»). Lee SOLO: «Diag
 E5, E8, E10 y E11, tus criterios CA6 a CA11, los «Esto NO vale» que los protegen, «Contenido escrito», «Vara de aspecto», «Hecho quiere
 decir» y tu fila de «Tareas». Más CLAUDE.md y las skills plan-socialista (renovada el 06/12: sus diez lecciones mandan) y
 ministerio-batallas y ministerio-combate. Lo demás de la spec es de otras sesiones: no lo construyas. No releas la spec del muro entera.
+
+(Los caídos quietos, CA34, los arregla CERCA-1, que va antes que tú: compruébalo en la batalla larga y sigue.)
 
 AL ACABAR SE PUEDE JUGAR: una batalla entera de 2–4 minutos: avanzas, chocas, empujas a oleadas, ganas o pierdes, y «Otra vez» sale distinta.
 
