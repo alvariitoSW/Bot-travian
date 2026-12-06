@@ -182,6 +182,7 @@ async function tramoPN10b() {
     ok(await P(() => window.__pciudad.escena('E8')), 'PN10b ' + nombre + ': E8 abre la Asamblea (corro y debate)');
     await fase(g, 'corro', 2.6); const c = await P(() => window.__pciudad.asam());
     ok(c.figuras >= 20 && c.visibles >= 20 && c.cabezasLibres >= 20, `PN10b ${nombre}: corro de ${c.figuras}, ${c.visibles} enteras en pantalla, ${c.cabezasLibres} cabezas libres (sin franja ni línea encima)`);
+    ok(c.guiaVis === 0, `PN10b ${nombre}: la guía vieja («El heraldo te espera», «Saltar guía») oculta en la Asamblea (${c.guiaVis} visibles)`);
     await P(() => { window.__pciudad.asamAlto = 2.2; window.__pciudad.asamSaltar(); }); const dichos = [];
     for (let k = 0; k < 3; k++) {
       await fase(g, 'orador', 2.2); const a = await P(() => window.__pciudad.asam()), o = a.oradores.find(x => x.id === a.orador);
@@ -202,8 +203,9 @@ async function tramoPN10b() {
     await P(() => { window.__pciudad.rngVoto = null; window.__pciudad.asamAlto = 3.0; window.__pciudad.asamSaltar(); });
     const grupos = [];
     for (let k = 0; k < 3; k++) { await fase(g, 'voto'); await g.waitForFunction((k) => { const a = window.__pciudad.asam(); return a && (a.fase !== 'voto' || (a.gi === k && a.tt >= 3.0)); }, k, { timeout: 90000 });
-      grupos.push(await P(() => { const a = window.__pciudad.asam(); return a.fase === 'voto' ? a.titulo + ' · brazos ' + a.brazos + ' · ' + a.cuenta : a.fase; })); if (k < 2) await P(() => window.__pciudad.asamSaltar()); }
+      grupos.push(await P(() => { const a = window.__pciudad.asam(); return a.fase === 'voto' ? a.titulo + ' · brazos ' + a.brazos + ' · ' + a.cuenta + ' · en cuadro ' + a.enCuadro + ' · tapadas ' + a.tapadas + ' · guía ' + a.guiaVis : a.fase; })); if (k < 2) await P(() => window.__pciudad.asamSaltar()); }
     console.log('      ' + grupos.join('\n      '));
+    ok(grupos.every(x => /en cuadro (\d+)/.test(x) && +x.match(/en cuadro (\d+)/)[1] >= 20 && / tapadas 0 · guía 0$/.test(x)) && !grupos.some(x => /\b1 manos\b/.test(x)), 'PN10b ' + nombre + ': al votar, ≥ 20 figuras en cuadro en cada grupo, ninguna tapada por las tarjetas, sin guía, «1 mano» en singular');
     await P(() => window.__pciudad.asamSaltar()); await fase(g, 'resultado', 1.2); const r = await P(() => window.__pciudad.asam());
     ok(r.v && r.v.sale === quiere && r.brazos === r.v.si && r.cuenta === 'Sí ' + r.v.si + ' · No ' + r.v.no && r.titulo === (quiere ? 'La ley sale' : 'La ley no sale'),
       `PN10b ${nombre}: brazos alzados ${r.brazos} = sí ${r.v && r.v.si}; «${r.cuenta}»; «${r.titulo}» — ${r.linea}`);

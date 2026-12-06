@@ -60,7 +60,7 @@ const CSS_PN10 = `#pc-ciudad.pa-on :is(#pc-guia,#pc-flecha,#pc-saltar,#pc-toca,#
 #pc-asam .pa-cuenta{text-align:center;font:700 30px/1.2 Cinzel,Georgia,serif;color:#fff;text-shadow:0 2px 6px #000,0 0 14px #000;margin-bottom:6px}#pc-asam .pa-cuenta:empty{display:none}
 #pc-asam .pa-args:empty{display:none}#pc-asam .pa-args button{display:block;width:100%;margin-top:7px;padding:8px 12px;text-align:left;border-radius:12px;border:2px solid #ffcf3a;background:rgba(40,27,12,.94);color:#fff6dc;font:16px Georgia,serif;box-shadow:0 0 10px #ffcf3a55}
 #pc-asam .pa-args b{display:block;font:700 18px Georgia,serif;color:#ffe08a}#pc-asam .pa-args i{display:block;font-size:15px;margin-top:2px}#pc-asam .pa-args small{display:block;font-size:14px;color:#d8f0b0;margin-top:3px}
-@media (orientation:landscape){#pc-asam .pa-abajo{right:auto;width:50%;max-width:440px}#pc-asam .pa-franja p{font-size:15px}#pc-asam .pa-franja{padding:6px 10px}#pc-asam .pa-cuenta{font-size:24px;margin-bottom:3px}
+@media (orientation:landscape){#pc-asam .pa-abajo{right:auto;width:38%;max-width:360px}#pc-asam .pa-franja p{font-size:15px}#pc-asam .pa-franja{padding:6px 10px}#pc-asam .pa-cuenta{font-size:24px;margin-bottom:3px}
 #pc-asam .pa-args button{margin-top:4px;padding:5px 10px}#pc-asam .pa-args b{font-size:15px}#pc-asam .pa-args i{font-size:13px}#pc-asam .pa-args small{font-size:12.5px;margin-top:1px}#pc-asam.pa-si .pa-franja b,#pc-asam.pa-no .pa-franja b{font-size:21px}}`;
 
 export function abrir(opciones) {
@@ -1131,7 +1131,7 @@ function irALugar(id) {
     secoU.value += (secoMeta - secoU.value) * (1 - Math.exp(-dt * 1.5));
     if (enfado) for (const p of corrillo) if (!p.gest && t >= (p.sgest || 0)) { p.gest = { tipo: 'brazos', t0: t, dur: 1.4 }; p.sgest = t + 1.8 + azar() * 1.6; }
     { const on = guiaPaso === 'a' && !!guiaPunto && !cam.mapa; aroSuelo.visible = on; if (on) { aroSuelo.position.set(guiaPunto.x, Hp(guiaPunto.x, guiaPunto.z) + 0.12, guiaPunto.z); aroSuelo.scale.setScalar(1.3 + 0.14 * Math.sin(t * 3.2)); } }
-    for (const p of gente) if (p.voz) { const a = aroDe(p), on = (esperanIds.includes(p.voz) || p === guiaAro) && estado.hablando !== p && !cam.mapa && !cam.salto && !cam.asam; a.visible = on; if (on) { const sa = sitioAro(p); a.position.set(sa.x, sa.y, sa.z); a.scale.setScalar((p === guiaAro ? 1.45 : 1) * (1 + 0.12 * Math.sin(t * 3.2 + p.fase))); } }
+    for (const p of gente) if (p.voz) { const a = aroDe(p), on = (esperanIds.includes(p.voz) || p === guiaAro) && estado.hablando !== p && !cam.mapa && !cam.salto && !cam.asam && !cam.paseo; a.visible = on; if (on) { const sa = sitioAro(p); a.position.set(sa.x, sa.y, sa.z); a.scale.setScalar((p === guiaAro ? 1.45 : 1) * (1 + 0.12 * Math.sin(t * 3.2 + p.fase))); } }
     { const s = estado.sel, on = !!s && !estado.hablando && !cam.mapa; aroSel.visible = aroCab.visible = on; if (on) { const sa = sitioAro(s), k = 1 + 0.15 * Math.sin(t * 5); aroSel.position.set(sa.x, sa.y + 0.03, sa.z); aroSel.scale.setScalar(k); aroCab.position.set(s.x, Hp(s.x, s.z) + (s.dy || 0) + 2.25, s.z); aroCab.quaternion.copy(camera.quaternion); aroCab.scale.setScalar(k * Math.max(1, camera.position.distanceTo(aroCab.position) / 8)); } }
     { const ocu = cam.mapa || bocadillo.classList.contains('pc-abierto') || !!guiaPaso || introI >= 0 || !!cam.vuelo || !!cam.salto || !!cam.asam || !!cam.paseo; if (ocu !== avOculto) { avOculto = ocu; $('avisos').style.display = ocu || !avisosL.length ? 'none' : ''; if (ocu) $('frase').style.opacity = 0; } }
     dtG = dt; guiaTick(); mirarAro(dt); actualizarHumo(t, dt); pintarGente(t); aguaMat.uniforms.uT.value = t;
@@ -1601,12 +1601,47 @@ function irALugar(id) {
   const ORADOR_MOD = { licurgo: 'censor', pisistrato: 'ecuestre' };   // Licurgo, viejo y canoso; Pisístrato, joven; Megacles es el de siempre, con el pelo oscuro de 594
   const tintes = new Map(), PIEL = new THREE.MeshLambertMaterial({ color: 0xc8956b }), mangas = {};
   function tenir(o, hex) { const c0 = new THREE.Color(hex); o.traverse((m) => { if (!m.isMesh) return; const f = (x) => { const k = x.uuid + ':' + hex; if (!tintes.has(k)) { const c = x.clone(); if (c.color) c.color.multiply(c0); tintes.set(k, c); } return tintes.get(k); }; m.material = Array.isArray(m.material) ? m.material.map(f) : f(m.material); }); }
-  function brazoAlzado(o, hex) {   // del hombro derecho (x local negativa) a por encima de la cabeza; de partida cuelga oculto
+  /* PN10b: el brazo derecho DEL MODELO se separa (triángulos bajo la axila, del lado -x) y gira en el hombro: manga, piel y mano son las suyas.
+     Sin huesos (malla rígida): el corte se busca en el hueco entre brazo y cuerpo, banda a banda; se guarda por geometría */
+  const brazosGeo = new Map();
+  function partirBrazo(geo) {
+    if (brazosGeo.has(geo.uuid)) return brazosGeo.get(geo.uuid);
+    let r = null; try {
+      geo.computeBoundingBox(); const bb = geo.boundingBox, h = bb.max.y - bb.min.y, xc = (bb.min.x + bb.max.x) / 2, P = geo.attributes.position, n = P.count;
+      const X = new Float32Array(n), Y = new Float32Array(n), Zz = new Float32Array(n); for (let i = 0; i < n; i++) { X[i] = (P.getX(i) - xc) / h; Y[i] = (P.getY(i) - bb.min.y) / h; Zz[i] = P.getZ(i) / h; }
+      const ba = [], bf = [];   // por banda: centro del brazo (y, x, z) y frontera brazo/cuerpo (y, x)
+      for (let y0 = 0.4; y0 < 0.58; y0 += 0.02) {
+        const ids = []; for (let i = 0; i < n; i++) if (Y[i] >= y0 && Y[i] < y0 + 0.02 && X[i] < -0.08 && X[i] > -0.34) ids.push(i);
+        ids.sort((a, b) => X[a] - X[b]); let g = 0, gi = -1; for (let k = 1; k < ids.length; k++) { const d = X[ids[k]] - X[ids[k - 1]]; if (d > g) { g = d; gi = k; } }
+        if (g < 0.012 || gi < 3) continue; let sx = 0, sz = 0; for (let k = 0; k < gi; k++) { sx += X[ids[k]]; sz += Zz[ids[k]]; }
+        ba.push([y0 + 0.01, sx / gi, sz / gi]); bf.push([y0 + 0.01, (X[ids[gi]] + X[ids[gi - 1]]) / 2]);
+      }
+      if (ba.length < 4) throw new Error('sin hueco');
+      const recta = (pts, j) => { let sy = 0, sv = 0, syy = 0, syv = 0; for (const p of pts) { sy += p[0]; sv += p[j]; syy += p[0] * p[0]; syv += p[0] * p[j]; } const m = pts.length, b = (m * syv - sy * sv) / (m * syy - sy * sy || 1); return [(sv - b * sy) / m, b]; };
+      const [ax, bx] = recta(ba, 1), [az, bz] = recta(ba, 2), [fx, fb] = recta(bf, 1), xl = (y) => ax + bx * y, zl = (y) => az + bz * y, fr = (y) => Math.min(fx + fb * y, -0.07);
+      let ybot = 1; for (let i = 0; i < n; i++) if (Y[i] < 0.45 && Y[i] > 0.25 && Math.abs(X[i] - xl(Y[i])) < 0.07 && X[i] < fr(Y[i]) && Math.abs(Zz[i] - zl(Y[i])) < 0.08) ybot = Math.min(ybot, Y[i]);
+      const corte = 0.68, idx = geo.index ? geo.index.array : Array.from({ length: n }, (_, i) => i), cuerpo = [], brazo = [];
+      for (let t = 0; t < idx.length; t += 3) { const a = idx[t], b = idx[t + 1], c = idx[t + 2], cy = (Y[a] + Y[b] + Y[c]) / 3, cx = (X[a] + X[b] + X[c]) / 3, cz = (Zz[a] + Zz[b] + Zz[c]) / 3;
+        const es = cy < corte && cy > ybot - 0.02 && cx < fr(cy) && Math.abs(cx - xl(cy)) < 0.08 && Math.abs(cz - zl(cy)) < 0.09; (es ? brazo : cuerpo).push(a, b, c); }
+      if (brazo.length < 60) throw new Error('brazo pequeño');
+      const sub = (ix) => { const g = new THREE.BufferGeometry(); for (const [k, v] of Object.entries(geo.attributes)) g.setAttribute(k, v); g.setIndex(ix); g.boundingBox = bb.clone(); g.computeBoundingSphere(); return g; };
+      const ys = 0.745, a0 = Math.atan2(ybot - ys, xl(ybot) - xl(ys)), a1 = Math.atan2(Math.cos(0.3), -Math.sin(0.3)); let giro = a1 - a0; while (giro > 0) giro -= 2 * Math.PI;   /* sube por fuera, hasta 17° de la vertical */
+      r = { cuerpo: sub(cuerpo), brazo: sub(brazo), S: new THREE.Vector3(xl(ys) * h + xc, ys * h + bb.min.y, zl(ys) * h), h, giro };
+    } catch (e) { r = null; }
+    brazosGeo.set(geo.uuid, r); return r;
+  }
+  function brazoPieza(o, hex) {   // reserva (si no se halla el brazo del modelo): del hombro derecho (x local negativa) a por encima de la cabeza; de partida cuelga oculto
     const a = o.userData.alto, piv = new THREE.Group(), manga = mangas[hex] || (mangas[hex] = new THREE.MeshLambertMaterial({ color: hex }));
     const c = new THREE.Mesh(new THREE.CylinderGeometry(a * 0.032, a * 0.04, a * 0.3, 7), manga); c.position.y = a * 0.15; piv.add(c);
     const fo = new THREE.Mesh(new THREE.CylinderGeometry(a * 0.022, a * 0.028, a * 0.15, 7), PIEL); fo.position.y = a * 0.37; piv.add(fo);
     const h = new THREE.Mesh(new THREE.SphereGeometry(a * 0.042, 8, 6), PIEL); h.position.y = a * 0.47; h.scale.set(0.8, 1.2, 0.55); piv.add(h);
-    piv.position.set(-a * 0.16, a * 0.8, a * 0.01); piv.rotation.z = Math.PI; piv.visible = false; o.add(piv); return piv;
+    piv.position.set(-a * 0.16, a * 0.8, a * 0.01); piv.rotation.z = Math.PI; piv.visible = false; piv.userData = { r0: Math.PI, r1: 0.22 }; o.add(piv); return piv;
+  }
+  function brazoAlzado(o, hex) {   // el brazo derecho del modelo, que gira en el hombro (de colgar a alzado, un poco hacia fuera); si no se separa, la pieza de reserva
+    let m = null; o.traverse((q) => { if (!m && q.isMesh) m = q; }); const B = m && !Array.isArray(m.material) ? partirBrazo(m.geometry) : null; if (!B) return brazoPieza(o, hex);
+    m.geometry = B.cuerpo; const piv = new THREE.Group(), b = new THREE.Mesh(B.brazo, m.material); piv.position.copy(B.S); b.position.copy(B.S).negate(); b.castShadow = true; piv.add(b);
+    const hom = new THREE.Mesh(new THREE.SphereGeometry(B.h * 0.034, 10, 8), mangas[hex] || (mangas[hex] = new THREE.MeshLambertMaterial({ color: hex }))); hom.scale.set(1, 1.15, 0.95); hom.position.copy(B.S); hom.position.y -= B.h * 0.012; m.add(hom);   // tapa el corte del hombro
+    piv.userData = { r0: 0, r1: B.giro, siempre: true }; m.add(piv); return piv;
   }
   function iniciarAsamblea(d, a) {
     const G = globalThis.POLITEIA_MOTOR, D = G.datos, l = D.LEYES.find((y) => 'ley_' + y.id === a.id); if (!l) return false;
@@ -1654,7 +1689,7 @@ function irALugar(id) {
     asamTexto('Solón · habla ' + (arg === 'pobres' ? 'a los pobres' : arg === 'ricos' ? 'a los ricos' : 'de los dioses'), '«' + gl(g.frase) + '»');
     return true;
   }
-  function asamCam(foco, d, el, az, dt, v = 2.2) { cam.foco = foco; if (innerWidth > innerHeight) { d /= 1.25; el /= 0.8; }   /* tumbado, el mismo encuadre que de pie (el bucle aleja y baja la cámara en horizontal) */ const k = 1 - Math.exp(-dt * v); cam.d += (d - cam.d) * k; cam.el += (el - cam.el) * k; cam.az += difAng(az, cam.az) * k; }
+  function asamCam(foco, d, el, az, dt, v = 2.2) { if (innerWidth > innerHeight) { d /= 1.25; el /= 0.8; const k = -d * 0.3; foco = { x: foco.x + Math.cos(az) * k, z: foco.z - Math.sin(az) * k }; }   /* tumbado: el corro, a la derecha de las tarjetas */ cam.foco = foco;   /* tumbado, el mismo encuadre que de pie (el bucle aleja y baja la cámara en horizontal) */ const k = 1 - Math.exp(-dt * v); cam.d += (d - cam.d) * k; cam.el += (el - cam.el) * k; cam.az += difAng(az, cam.az) * k; }
   function pasoAsam(dt) {
     const Z = cam.asam; Z.tt += dt; if (API.asamAlto != null && Z.tt > API.asamAlto && !Z.salta) Z.tt = API.asamAlto; Z.salta = false;   /* pruebas: la escena se detiene en ese segundo de cada fase */ const t = Z.tt, T = Z.T;
     const tw = estado.t; for (const f of Z.figs) { f.o.rotation.y = f.yaw = f.yaw + difAng(f.yaw0, f.yaw) * (1 - Math.exp(-dt * 3)); f.o.rotation.x = 0; f.o.rotation.z = 0; f.o.position.y = f.y; }
@@ -1681,11 +1716,12 @@ function irALugar(id) {
       if (t >= Z.durSolon) { estado.hablando = null; Z.fase = 'voto'; Z.gi = 0; Z.tt = 0; Z.si = Z.no = 0; }
     } else if (Z.fase === 'voto') {
       const b = ['montana', 'llanura', 'costa'][Z.gi], fs = Z.figs.filter((f) => f.bando === b), gr = Z.v.grupos.find((x) => x.bando === b);
-      asamCam(Z.cent[b], 10.5, 0.5, Math.PI + Math.atan2(Z.cent[b].x - T.x, Z.cent[b].z - T.z) * 0.9, dt);
+      { const cb = Z.cent[b], cz = API.asamCercaD, azv = Math.PI + Math.atan2(cb.x - T.x, cb.z - T.z) * 0.9;   /* de pie, alta y lejos: su grupo y los vecinos (≥ 20 en cuadro); pruebas: asamCercaD, de cerca */
+        if (cz) asamCam({ x: cb.x, z: cb.z }, cz, 0.22, azv, dt, 8); else asamCam({ x: cb.x * 0.4 + Z.vista.x * 0.6, z: cb.z * 0.4 + Z.vista.z * 0.6 }, 19.5, 0.76, azv, dt); }
       fs.slice().sort((p, q) => p.fase - q.fase).forEach((f, k) => { if (!f.si) return; const u = clamp((t - 0.4 - k * 0.12) / 0.5, 0, 1); f.alza = Math.max(f.alza, u); });
       const si0 = Z.v.grupos.slice(0, Z.gi).reduce((n, g) => n + g.si, 0), no0 = Z.v.grupos.slice(0, Z.gi).reduce((n, g) => n + g.no, 0), siG = fs.filter((f) => f.alza > 0.9).length;
       Z.si = si0 + siG; Z.no = no0 + (t > Z.durGrupo * 0.75 ? gr.no : 0);
-      asamTexto(BANDO_NOM[b] + ': ' + siG + ' manos de ' + fs.length, 'Quien vota sí alza la mano. Se cuentan.');
+      asamTexto(BANDO_NOM[b] + ': ' + siG + (siG === 1 ? ' mano' : ' manos') + ' de ' + fs.length, 'Quien vota sí alza la mano. Se cuentan.');
       $('asam').querySelector('.pa-cuenta').textContent = 'Sí ' + Z.si + ' · No ' + Z.no;
       if (t >= Z.durGrupo) { Z.gi++; Z.tt = 0; if (Z.gi >= 3) { Z.fase = 'resultado'; Z.si = Z.v.si; Z.no = Z.v.no; $('asam').querySelector('.pa-cuenta').textContent = 'Sí ' + Z.si + ' · No ' + Z.no; } }
     } else if (Z.fase === 'resultado') {
@@ -1695,7 +1731,7 @@ function irALugar(id) {
       if (!sale) for (const f of Z.figs) if (f.bando === 'montana' && t > 1) f.yaw0 = Math.atan2(T.x - f.x, T.z - f.z) + Math.PI;   // le dan la espalda
       if (t >= Z.durResultado) finAsamblea();
     }
-    for (const f of Z.figs) { if (!f.brazo) continue; const u = f.alza; f.brazo.visible = u > 0.02; f.brazo.rotation.z = Math.PI + (0.22 - Math.PI) * sstep(0, 1, u) + (u >= 1 ? 0.06 * Math.sin(tw * 2.4 + f.fase) : 0); }
+    for (const f of Z.figs) { if (!f.brazo) continue; const u = f.alza, q = f.brazo.userData; f.brazo.visible = q.siempre || u > 0.02; f.brazo.rotation.z = q.r0 + (q.r1 - q.r0) * sstep(0, 1, u) + (u >= 1 ? 0.05 * Math.sin(tw * 2.4 + f.fase) : 0); }
   }
   const G0 = () => { const G = globalThis.POLITEIA_MOTOR; return G && ultM ? G.resumen(ultM) : null; };
   function quitarAsamblea() {
@@ -1706,10 +1742,10 @@ function irALugar(id) {
     return Z;
   }
   function finAsamblea() {   // vuelve a la ciudad: el heraldo dice el resultado (o se cierra la estación si era el último rato)
-    const Z = quitarAsamblea(); if (!Z) return; API.asambleasVistas = (API.asambleasVistas || 0) + 1; if (!Z.v) return;
+    const Z = quitarAsamblea(); if (!Z) return; API.asambleasVistas = (API.asambleasVistas || 0) + 1; if (!Z.v) return; guiaDecide(Z.d.id);   // PN10b: votada la ley, la guía ya no manda al heraldo
     const sigue = () => { alHombro(); dialogo = { p: Z.d.p, v: Z.d.v, id: Z.d.id, acts: Z.d.acts, t0: performance.now() }; estado.hablando = Z.d.p; encuadre(Z.d.p, true); trasDecidir(dialogo, Z.a, Z.pre); };
     const mu = (G0() || {}).mundo || {};   // PN10c: si salió la ley de los horoi, la cámara pasa por los campos (piedras cayendo) y por el muelle (rescatados) antes de devolver el control
-    if (Z.v.sale && mu.horoi === 'arrancados') { iniciarCaida(); const cx = campesinos.reduce((a, p) => a + p.x, 0) / (campesinos.length || 1), cz = campesinos.reduce((a, p) => a + p.z, 0) / (campesinos.length || 1), par = [{ x: cx, z: cz, az: Math.PI / 2 + CAMPOS[0].r, d: 12, el: 0.62 }];   /* de cerca: los campesinos y sus piedras */ if (mu.rescatados) par.push({ x: -0.5, z: 40, az: Math.PI - 0.5, d: 17, el: 0.6 }); cam.paseo = { par, tt: 0, i: -1, sigue }; return; }
+    if (Z.v.sale && mu.horoi === 'arrancados') { iniciarCaida(); const cx = campesinos.reduce((a, p) => a + p.x, 0) / (campesinos.length || 1), cz = campesinos.reduce((a, p) => a + p.z, 0) / (campesinos.length || 1), par = [{ x: cx, z: cz, az: Math.PI / 2 + CAMPOS[0].r, d: 12, el: 0.62 }];   /* de cerca: los campesinos y sus piedras */ if (mu.rescatados) par.push({ x: -0.5, z: 40, az: Math.PI - 0.5, d: 17, el: 0.6 }); R.classList.add('pa-on'); cam.paseo = { par, tt: 0, i: -1, sigue: () => { if (!cam.asam) R.classList.remove('pa-on'); sigue(); } }; return; }   /* sin guía ni avisos durante el paseo */
     sigue();
   }
   /* CA7: los textos que ve el jugador pasan por el glosario; las palabras ya glosadas se guardan en la partida (M.glosas) */
@@ -1754,7 +1790,7 @@ function irALugar(id) {
     const G = globalThis.POLITEIA_MOTOR; if (!G || !solon) return false;
     try { localStorage.removeItem(MARCA); } catch (e) { /* sin almacenamiento */ }
     clearTimeout(tIntro); introI = -1; $('intro').hidden = true; pagCerrar(); lineaFija = null; if (cam.salto) { cam.salto = null; cam.foco = null; $('salto').hidden = true; } if (cam.relevo) finRelevo(); dichas.clear(); hechas.clear(); cerrarDialogo(); guiaPaso = null;
-    if (cam.asam) quitarAsamblea(); const M = G.nueva({ semilla: semilla || 7 }); aplicarMotor(M); if (opciones.alCambiar) opciones.alCambiar(M);
+    if (cam.asam) quitarAsamblea(); if (cam.paseo) { cam.paseo = null; cam.foco = null; R.classList.remove('pa-on'); } const M = G.nueva({ semilla: semilla || 7 }); aplicarMotor(M); if (opciones.alCambiar) opciones.alCambiar(M);
     solon.x = ARRANQUE.x; solon.z = ARRANQUE.z; solon.yaw = aTimon(ARRANQUE.x, ARRANQUE.z); cam.tx = solon.x; cam.tz = solon.z; alHombro();
     if (id === 'E2') { introIniciar(); return true; }
     guiaIniciar();
@@ -1811,13 +1847,13 @@ function irALugar(id) {
     caidaS: 4.8, caidaAlto: null, paseoS: 3.5, mirarLeyes: (si = true) => { cam.paseo = si ? { par: [{ x: LUG.agora.x - 4.2, z: LUG.agora.z + 7.4, az: 0.3, d: 7, el: 0.3 }], tt: 0, i: -1, fija: true, sigue: () => {} } : null; if (!si) cam.foco = null; }, aplicar: (M) => aplicarMotor(M),   // PN10c
     mundoVis: () => ({ horoi: horoi.visible ? horoi.count : 0, caida: caida ? +caida.t.toFixed(2) : null, paseo: !!cam.paseo, barco: !!(barcoRes && barcoRes.visible), rescatados: rescatados.filter((p) => !p.oculta).length,
       campesinos: campesinos.filter((p) => !p.oculta).length, axones: axGrupo.children.filter((g) => g.userData.tipo === 'axon').length, estelas: axGrupo.children.filter((g) => g.userData.tipo === 'estela').length }),
-    asamD: 18, asamCorroS: 3, asamOradorS: 5, asamSolonS: 3.5, asamGrupoS: 3.2, asamResultadoS: 5, asamAlto: null, rngVoto: null, asambleasVistas: 0, asamArg: (a) => elegirArg(a),
+    asamD: 18, asamCercaD: null, asamCorroS: 3, asamOradorS: 5, asamSolonS: 3.5, asamGrupoS: 3.2, asamResultadoS: 5, asamAlto: null, rngVoto: null, asambleasVistas: 0, asamArg: (a) => elegirArg(a),
     asam: () => { const Z = cam.asam; if (!Z) return null; camera.updateMatrixWorld(); const v = new THREE.Vector3(), W = innerWidth, Hh = innerHeight;
       const dentro = (x, y, z) => { v.set(x, y, z).project(camera); const sx = (v.x + 1) / 2 * W, sy = (1 - v.y) / 2 * Hh; return v.z < 1 && sx > 0 && sx < W && sy > 0 && sy < Hh ? [sx, sy] : null; };
       const fr = $('asam').querySelector('.pa-abajo').getBoundingClientRect(), lin = $('linea').getBoundingClientRect();
-      let vis = 0, cabezas = 0; for (const f of Z.figs) { const a = f.o.userData.alto * f.o.scale.x, pie = dentro(f.x, f.y + 0.1, f.z), cab = dentro(f.x, f.y + a, f.z); if (pie && cab) vis++; if (cab && cab[1] < fr.top && cab[1] > lin.bottom) cabezas++; }
+      let vis = 0, cabezas = 0, tapadas = 0, enCuadro = 0; for (const f of Z.figs) { const a = f.o.userData.alto * f.o.scale.x, pie = dentro(f.x, f.y + 0.1, f.z), cab = dentro(f.x, f.y + a, f.z); if (pie && cab) vis++; if (cab) enCuadro++; if (cab && cab[1] < fr.top && cab[1] > lin.bottom) cabezas++; if (cab && cab[0] > fr.left && cab[0] < fr.right && cab[1] > fr.top && cab[1] < fr.bottom) tapadas++; }
       const ors = Z.ors.map((o) => { const c = dentro(o.x, Hp(o.x, o.z) + 1.7, o.z); return { id: o.id, nombre: o.nombre, enPantalla: !!c && c[1] < fr.top && c[1] > lin.bottom }; });
-      return { fase: Z.fase, tt: Math.round(Z.tt * 100) / 100, orador: Z.fase === 'orador' ? Z.ors[Z.i].id : null, i: Z.i, gi: Z.gi, figuras: Z.figs.length, visibles: vis, cabezasLibres: cabezas, oradores: ors,
+      return { fase: Z.fase, tt: Math.round(Z.tt * 100) / 100, orador: Z.fase === 'orador' ? Z.ors[Z.i].id : null, i: Z.i, gi: Z.gi, figuras: Z.figs.length, visibles: vis, cabezasLibres: cabezas, enCuadro, tapadas, guiaVis: [...R.querySelectorAll('#pc-guia,#pc-saltar,#pc-flecha')].filter((e) => getComputedStyle(e).display !== 'none' && e.getBoundingClientRect().width > 0 && e.textContent.trim()).length, oradores: ors,
         args: [...$('asam').querySelectorAll('.pa-args button')].map((b) => b.dataset.arg), brazos: Z.figs.filter((f) => f.alza > 0.9 && f.brazo.visible).length, si: Z.si, no: Z.no, v: Z.v ? { sale: Z.v.sale, si: Z.v.si, no: Z.v.no, arg: Z.v.arg } : null,
         titulo: $('asam').querySelector('.pa-franja b').textContent, linea: $('asam').querySelector('.pa-franja p').textContent, cuenta: $('asam').querySelector('.pa-cuenta').textContent, franjaAlto: Math.round(fr.height), franjaArriba: Math.round(fr.top) }; },
     asamSaltar: () => { const Z = cam.asam; if (!Z) return false; Z.salta = true; if (Z.fase === 'corro') Z.tt = Z.durCorro; else if (Z.fase === 'orador') Z.tt = Z.durOrador; else if (Z.fase === 'solon') Z.tt = Z.durSolon; else if (Z.fase === 'voto') Z.tt = Z.durGrupo; else if (Z.fase === 'resultado') Z.tt = Z.durResultado; return true; },
