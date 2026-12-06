@@ -480,5 +480,18 @@ for (const m of META_BOTS) { const f = m.slice(5); ok((T[m].fin[f] || 0) >= 1 &&
     for (const [f, n] of dichas) if (!f.startsWith('primera:') && n > maxRep) { maxRep = n; peor = f; } }
   ok(maxRep <= 2, 'PN10 CA28: 20 partidas de 12 estaciones hablando con todos (' + est + ' estaciones): la frase más repetida sale ' + maxRep + ' veces (≤ 2; «' + peor + '»)');
 }
+// ---- PN11 (CA20): la gente de la calle vuelve. Apariciones reales en la crónica (tipo «hilo»), bot listo con repeticiones, 20 semillas. ----
+{ const D = MO.datos, cuenta = {}, lejos = {}; let N = 0, vueltas = 0, estados = new Set();
+  for (let s = 1; s <= 20; s++) { const M = partidaBot('listo', s, true).M; if (M.paso < 11) continue; N++;
+    for (const h of D.HILOS) { const n = M.cronica.filter(c => c.tipo === 'hilo' && c.quien === h.persona).length; cuenta[h.id] = (cuenta[h.id] || 0) + (n >= 3 ? 1 : 0); }
+    const t = MO.resumen(M).timon; if (t && t.paso >= 2 && t.paso <= 4) { vueltas++; estados.add(t.estado); } }
+  const hilos3 = Object.keys(cuenta).filter(k => cuenta[k] === N);
+  ok(N >= 10 && hilos3.length >= 3, 'CA20: ' + hilos3.length + ' hilos con ≥ 3 apariciones en una época (bot listo, 20 semillas; ' + N + ' épocas enteras): ' + hilos3.join(', '));
+  ok(vueltas === N, 'CA20: Timón vuelve a tu puerta entre las estaciones 3 y 5 en ' + vueltas + ' de ' + N + ' épocas (estados: ' + [...estados].join(', ') + ')');
+  const hs = D.HILOS.filter(h => ['campesino', 'remero', 'mercader'].includes(h.id));
+  ok(hs.length === 3 && hs.every(h => h.etapas.length >= 3 && h.fuente && h.etiqueta && h.etapas.every(e => e.cronista || (e.variantes && Object.values(e.variantes).every(v => v.cronista)))), 'CA20: Timón, el remero y el mercader de Egina con ≥ 3 etapas, fuente, etiqueta y cronista');
+  const v = (w, pl) => { const M = MO.nueva({ semilla: 7 }); M.paso = 1; M.mundo = Object.assign(M.mundo, w); M.ciudad.plata = pl; M.crisis = []; MO.cerrar(M); return M.fin ? null : MO.resumen(M).timon; };
+  const a = v({ horoi: 'arrancados', timonVendido: false }, 40), b = v({ timonVendido: true }, 40), c = v({ timonVendido: true }, 5);
+  ok(a && b && c && a.estado === 'libre' && b.estado === 'rescatado' && c.estado === 'perdido' && a.vuelve && /Mi campo ya es mío/.test(a.frase), 'CA20: Timón libre (horoi arrancados), rescatado (vendido, plata ≥ 30) o perdido (habla su hijo)'); }
 console.log(mal ? '\n' + mal + ' fallo(s)' : '\nTodo bien');
 process.exit(mal ? 1 : 0);

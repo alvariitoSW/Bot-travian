@@ -46,12 +46,18 @@
     if (c.crisis) { const o = Array.isArray(c.crisis) ? c.crisis[ent(M, c.crisis.length)] : c.crisis; poner(M, o.tipo, o.nivel, M.paso > 0 ? D.TEXTOS.causa[o.tipo] : null); }
     // CA11: como mucho D.EXTRA.max crisis nuevas entre el cierre y la llegada (M.nuevas se pone a 0 al cerrar).
     for (let k = 0; k < D.EXTRA.n; k++) if ((M.nuevas || 0) < D.EXTRA.max && M.paso > 0 && M.paso < D.CALENDARIO.length - 1 && az(M) < D.EXTRA.prob) poner(M, D.EXTRA.tipos[ent(M, D.EXTRA.tipos.length)], 1 + (az(M) < D.EXTRA.alto ? 1 : 0), true);
+    // PN11: partidas viejas reciben los hilos nuevos, saltando las etapas que ya pasaron.
+    for (const d of D.HILOS) if (!M.hilos.some(h => h.id === d.id)) { const i = d.etapas.findIndex(e => e.paso >= M.paso); M.hilos.push({ id: d.id, paso: i < 0 ? d.etapas.length : i, espera: 0 }); }
     for (const h of M.hilos) {
-      const def = D.HILOS.find(x => x.id === h.id), et = def.etapas[h.paso];
-      if (!et || M.paso < et.paso) continue;
-      const p = pers(M, def.persona), v = p && vive(M, p);
-      nota(M, 'hilo', v ? et.texto : (et.siMuerto || et.texto), def.persona);
+      const def = D.HILOS.find(x => x.id === h.id), et0 = def && def.etapas[h.paso];
+      if (!et0 || M.paso < et0.paso) continue;
+      // PN11 (CA20): etapa con variantes según el mundo (Timón libre, rescatado o perdido; el remero según Salamina).
+      const vr = et0.segun ? D.VARIANTE[et0.segun](M) : null, et = vr ? et0.variantes[vr] : et0;
+      const p = pers(M, def.persona), v = p && vive(M, p), texto = v || !p ? et.texto : (et.siMuerto || et.texto);
+      nota(M, 'hilo', texto, def.persona);
       if (p) p.apariciones++;
+      (h.cron = h.cron || []).push(et.cronista || null);
+      if (et0.segun === 'timon') h.vuelta = { paso: M.paso, estado: vr, frase: texto };
       h.paso++; h.espera = 0;
     }
     M.foto = null; M.foto = JSON.stringify(M);
@@ -148,7 +154,7 @@
     // Dilemas primero: sus salidas son las tres primeras de la Asamblea. Mientras está abierto, la Asamblea solo trata el dilema (las crisis se atienden con su otra salida).
     const dil = D.LEYES.filter(l => l.dilema && ventana(M, l)), abierto = new Set(dil.map(l => l.dilema));
     for (const l of dil) add({ id: 'ley_' + l.id, lugar: 'asamblea', texto: l.accion, coste: l.coste });
-    for (const c of M.crisis) for (const k of ['a', 'b']) { if (k === 'b' && c.tipo === 'guerra' && M.ciudad.naves < 10) continue; if (abierto.size && D.CRISIS[c.tipo][k].lugar === 'asamblea') continue; const d = D.CRISIS[c.tipo][k]; add({ id: 'atender_' + k + ':' + c.tipo, lugar: d.lugar, texto: d.texto + ' (' + D.CRISIS[c.tipo].nombre.toLowerCase() + ', nivel ' + c.nivel + ')', coste: d.coste }); }
+    for (const c of M.crisis) for (const k of ['a', 'b']) { if (k === 'b' && c.tipo === 'guerra' && M.ciudad.naves < 10) continue; if (abierto.size && D.CRISIS[c.tipo][k].lugar === 'asamblea') continue; const d = D.CRISIS[c.tipo][k]; add({ id: 'atender_' + k + ':' + c.tipo, lugar: d.lugar, texto: d.texto + ' (' + D.CRISIS[c.tipo].nombre.toLowerCase() + ')', coste: d.coste }); }
     for (const x of D.ACCIONES) if (!x.req || cumple(M, x.req)) add(x);
     for (const d of D.DILEMAS) if (d.salidas && !DL(M)[d.id] && M.paso >= d.pasos[0] && M.paso <= d.pasos[1]) for (const s of d.salidas) add({ id: 'dil_' + d.id + '_' + s.id, lugar: s.lugar || d.lugar, texto: s.accion, coste: s.coste });
     for (const l of D.LEYES) if (!l.dilema && ventana(M, l)) add({ id: 'ley_' + l.id, lugar: 'asamblea', texto: l.accion, coste: l.coste });
@@ -436,9 +442,11 @@
     return { anio: M.anio, estacion: M.estacion, ratos: M.ratos, paso: M.paso, gobernante: g.nombre, edad: edadDe(M, g), enfermo: g.enfermo, casa: M.casa, ciudad: Object.assign({}, M.ciudad),
       bandos: BANDOS.map(b => ({ id: b, apoyo: M.bandos[b].apoyo })), crisis: M.crisis.map(c => ({ tipo: c.tipo, nivel: c.nivel })), fin: M.fin,
       plata: M.ciudad.plata, naves: M.ciudad.naves, descuido: M.descuido || 0, estacionN: M.paso + 1, de: 12, amenazas: amenazas(M), leyes: Object.assign({}, M.leyes), guia: D.TEXTOS.guia,
-      relevo: M.relevo || null, salto: M.salto || null, votacion: M.votacion || null, dilemas: Object.assign({}, DL(M)), mundo: mundoDe(M) };
+      relevo: M.relevo || null, salto: M.salto || null, votacion: M.votacion || null, dilemas: Object.assign({}, DL(M)), mundo: mundoDe(M), timon: timonDe(M) };
   }
 
+  // PN11 (CA20): Timón vuelve a tu puerta. null hasta que vuelve; `vuelve` es true solo en la estación en que vuelve.
+  function timonDe(M) { const h = M.hilos.find(x => x.id === 'campesino'), t = h && h.vuelta; return t ? { vuelve: t.paso === M.paso, estado: t.estado, frase: t.frase, paso: t.paso } : null; }
   // PN10 (CA16, CA23): marcas para la ciudad 3D; una señal por ley aprobada (axones de madera las de Solón, estelas después).
   function mundoDe(M) {
     const senales = D.LEYES.filter(l => M.leyes[l.id]).map(l => { const t = l.pasos[0] <= 2 ? 'axon' : 'estela'; return { ley: l.id, tipo: t, derogada: M.leyes[l.id] === 'derogada', etiqueta: D.SENALES[t].etiqueta, fuente: D.SENALES[t].fuente }; });
@@ -516,7 +524,7 @@
     if (M.islas.length) h3.push('Se aliaron con Atenas ' + unir(nombresDe(M.islas, D.ISLAS)) + '.');
     if (M.logros.crisisVencidas) h3.push((M.logros.crisisVencidas === 1 ? 'La ciudad venció una crisis' : 'La ciudad venció ' + M.logros.crisisVencidas + ' crisis') + (M.logros.nivel3Vencidas ? ', y ' + (M.logros.nivel3Vencidas === 1 ? 'una estuvo' : M.logros.nivel3Vencidas + ' estuvieron') + ' a punto de hundirla.' : '.'));
     P.push(h3.length ? h3.join(' ') : 'De aquellos años no quedó ley, obra ni ruta que mereciera una tabla de bronce.');
-    const h4 = M.hilos.flatMap(h => D.HILOS.find(x => x.id === h.id).etapas.slice(0, h.paso).map(e => e.cronista)).slice(0, 4);
+    const h4 = M.hilos.flatMap(h => (h.cron || D.HILOS.find(x => x.id === h.id).etapas.slice(0, h.paso).map(e => e.cronista)).filter(Boolean)).slice(0, 4);
     const idsGob = M.linaje.map(x => x.id), mu = M.cronica.filter(c => c.tipo === 'muerte' && (idsGob.includes(c.quien) || (pers(M, c.quien) || {}).real)).slice(0, 4).map(c => aC(c.anio).replace(/^/, 'En ') + ', ' + c.texto.replace(' muere a los ', ' murió a los '));
     P.push((h4.length ? h4.join(' ') + ' ' : 'En la calle se habló poco de ti. ') + (mu.length ? mu.join(' ') : 'Ningún hombre ilustre murió en aquellos años.'));
     if (fa) P.push(f.nombre + '. ' + f.texto + ' El legado: «' + f.legado + '». ' + (f.rozados.length ? f.rozados.map(r => 'Pudiste ser ' + lcPrim(r.nombre) + ': ' + r.falta + '.').join(' ') : 'Ningún otro nombre estuvo cerca.'));

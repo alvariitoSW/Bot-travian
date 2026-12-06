@@ -220,6 +220,20 @@
     puerta: { primera: 'Mi campo ya es mío. Ahora temo otra guerra.',   // Timón (inventado): tras la seisáchtheia ya no debe
       saludo: { defecto: ['Mi campo ya es libre, arconte.', 'Pago lo mío y nadie me vende.'] } }
   };
+  /* PN11 (CA20): Timón vuelve a tu puerta en la estación tras la ley de las deudas (inventado, licencia de juego).
+     Libre: la seisactía arrancó su mojón. Rescatado: lo vendieron fuera y volvió (Solón fr. 36 West). Perdido: habla su hijo. */
+  const VUELVE = {
+    libre: { frase: 'Mi campo ya es mío, arconte. Mira: la piedra de la linde.' },
+    rescatado: { frase: 'Me vendieron lejos, arconte. Atenas me ha traído de vuelta.', saludo: ['Vuelvo a mi campo. Aún tiemblo.', 'Allí fuera hablan otra lengua, arconte.'] },
+    perdido: { nombre: 'Hijo de Timón', frase: 'A mi padre lo vendieron fuera. Nadie lo ha traído.', saludo: ['Trabajo el campo que era de mi padre, para otro.', 'Si vuelve mi padre, que encuentre la puerta abierta.'] }
+  };
+  // Lee la vuelta de Timón del resumen (M.timon) o del estado del motor (M.hilos). null si no vuelve esta estación.
+  function vueltaTimon(M) {
+    if (!M) return null;
+    if (M.timon !== undefined) return M.timon && M.timon.vuelve ? M.timon.estado : null;
+    const h = (M.hilos || []).find((x) => x.id === 'campesino'), t = h && h.vuelta;
+    return t && t.paso === M.paso ? t.estado : null;
+  }
   const tarde = (M) => !!M && ((M.paso | 0) > 2 || (M.anio != null && M.anio > -590));
   const sinDeudas = (l) => (l || []).filter((f) => !/deud/i.test(f));
   /* PN10 (CA26): gente real con nombre que ocupa un lugar en sus estaciones (pasos del motor). Dictamen en cada ficha. */
@@ -254,7 +268,8 @@
     const v = vozDe(id, M), d = dichas || new Map(); if (!v) return null;
     const clave = claveDe(M), sal = v.saludo || {};
     let f = null;
-    if (v.primera && !d.has('primera:' + v.nombre)) { d.set('primera:' + v.nombre, 1); f = v.primera; }
+    if (v.vuelve && !d.has(v.vuelve)) f = v.vuelve;
+    else if (v.primera && !d.has('primera:' + v.nombre)) { d.set('primera:' + v.nombre, 1); f = v.primera; }
     else {
       const cand = [...new Set([].concat(sal[clave] || [], sal.defecto || [], sal.epoca || []))];
       for (const c of cand) if (f === null || (d.get(c) || 0) < (d.get(f) || 0)) f = c;
@@ -264,7 +279,12 @@
   }
   function vozDe(id, M) {
     const pj = personajeDe(id, M); if (pj && LUGARES[id]) return Object.assign({}, LUGARES[id], { nombre: pj.nombre, papel: pj.papel, real: true, conNombre: true, etiqueta: pj.etiqueta, fuente: pj.fuente, primera: pj.primera, saludo: Object.assign({ defecto: pj.saludo.defecto }, pj.saludo), personaje: pj.id });
-    const v = LUGARES[id]; if (!v || !tarde(M)) return v;
+    const v0 = LUGARES[id], vt = id === 'puerta' ? vueltaTimon(M) : null;
+    if (vt && v0) { const w = vozTarde(id, v0, M, true), x = VUELVE[vt], sal = x.saludo ? Object.assign({}, w.saludo, { defecto: x.saludo, epoca: x.saludo }) : w.saludo; return Object.assign({}, w, { nombre: x.nombre || w.nombre, primera: x.saludo ? null : w.primera, saludo: sal, vuelve: x.frase, estadoTimon: vt }); }
+    return vozTarde(id, v0, M);
+  }
+  function vozTarde(id, v, M, ya) {
+    if (!v || !(ya || tarde(M))) return v;
     const t = TARDE[id] || {}, saludo = {};
     for (const k in v.saludo) { const l = k === 'deudas' ? [] : sinDeudas(v.saludo[k]); if (l.length) saludo[k] = l; }
     for (const k in t.saludo || {}) saludo[k] = t.saludo[k].concat(saludo[k] && k !== 'defecto' ? saludo[k] : []);
@@ -273,6 +293,6 @@
     const primera = t.primera || (v.primera && !/deud/i.test(v.primera) ? v.primera : null);
     return Object.assign({}, v, { saludo, primera, tarde: true });
   }
-  const VOCES = { PERSONAJES, personajeDe, claveDe, fraseDe, LUGARES, LUGAR_MOTOR, GLOSARIO, glosar, vozDe, TARDE };
+  const VOCES = { VUELVE, vueltaTimon, PERSONAJES, personajeDe, claveDe, fraseDe, LUGARES, LUGAR_MOTOR, GLOSARIO, glosar, vozDe, TARDE };
   if (typeof module !== 'undefined' && module.exports) module.exports = VOCES; else root.POLITEIA_VOCES = VOCES;
 })(typeof self !== 'undefined' ? self : this);

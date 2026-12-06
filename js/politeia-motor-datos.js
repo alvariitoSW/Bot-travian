@@ -102,23 +102,50 @@
   const CERRAR = { id: 'cerrar', lugar: 'casa', texto: 'Volver a casa y cerrar la estación', coste: {} };
 
   // Hilos (ganchos de RD11). Cada etapa sale al llegar al paso del calendario indicado. `siMuerto`: texto si la persona ya no vive.
+  // PN11 (CA20): `segun` elige variante por el estado del mundo (el motor llama a VARIANTE[segun](M)); cada variante trae su texto y su `cronista`.
   const HILOS = [
-    { id: 'campesino', persona: 'timon', etiqueta: LJ, fuente: INV, etapas: [
+    { id: 'campesino', persona: 'timon', etiqueta: LJ, fuente: INV + '; la venta de deudores fuera del Ática y su rescate: Solón fr. 36 West; Aristóteles, Const. Aten. 12.4', etapas: [
       { paso: 0, texto: 'Timón, un campesino endeudado de la Llanura, te espera a la puerta con sus hijos.' },
+      // PN11: Timón vuelve a tu puerta en la primera estación tras la ley de las deudas.
+      { paso: 2, segun: 'timon', variantes: {
+        libre: { texto: 'Timón vuelve a tu puerta con la piedra de su linde arrancada: «Mi campo ya es mío».', cronista: 'Timón volvió a la puerta del arconte con la piedra arrancada de su campo.' },
+        rescatado: { texto: 'Timón vuelve a tu puerta, flaco y rapado: lo vendieron fuera y la ciudad pagó su rescate.', cronista: 'Timón, vendido fuera por sus deudas, volvió rescatado a Atenas.' },
+        perdido: { texto: 'El hijo de Timón llama a tu puerta: a su padre lo vendieron fuera y no ha vuelto.', cronista: 'A Timón lo vendieron fuera por sus deudas; su hijo esperó en vano.' } } },
       { paso: 8, texto: 'Un nieto de Timón marcha como hoplita hacia Maratón. Su familia no ha olvidado quién canceló las deudas.', siMuerto: 'Un nieto de Timón marcha como hoplita hacia Maratón. Su familia no ha olvidado quién canceló las deudas.' }] },
     { id: 'megacles', persona: 'megacles', etiqueta: 'probable', fuente: 'Heródoto 1.59–61', etapas: [
       { paso: 0, texto: 'Megacles, jefe de la Costa, te mide desde el fondo de la asamblea.' },
       { paso: 3, texto: 'Megacles se alía con Licurgo contra Pisístrato.', siMuerto: 'Los alcmeónidas, sin su viejo jefe Megacles, se alían con Licurgo contra Pisístrato.' }] },
     { id: 'pisistrato', persona: 'pisistrato', etiqueta: 'histórico', fuente: 'Plutarco, Solón 1; Heródoto 1.59–60', etapas: [
       { paso: 0, texto: 'El joven Pisístrato, pariente tuyo, escucha todo lo que dices en la asamblea.' },
-      { paso: 3, texto: 'Pisístrato, ya hombre, se muestra herido y pide una guardia al pueblo.', siMuerto: 'Pisístrato ya no está: la Montaña busca un nuevo jefe y otros recuerdan su guardia.' }] }
+      { paso: 3, texto: 'Pisístrato, ya hombre, se muestra herido y pide una guardia al pueblo.', siMuerto: 'Pisístrato ya no está: la Montaña busca un nuevo jefe y otros recuerdan su guardia.' }] },
+    // PN11: el remero del Falero (inventado). De fondo: la guerra con Mégara por Salamina (Plutarco, Solón 8–10) y la batalla de 480 (Heródoto 8.83–96).
+    // Dictamen: persona y familia, licencia de juego; un nieto (no un hijo) en 480, porque pasan 114 años.
+    { id: 'remero', persona: 'lisis', etiqueta: LJ, fuente: INV + '; la guerra por Salamina: Plutarco, Solón 8–10; Salamina en 480: Heródoto 8.83–96', etapas: [
+      { paso: 1, texto: 'Lisis, remero del Falero, afila su remo. Si zarpáis a Salamina, irá con los voluntarios.' },
+      { paso: 2, segun: 'salamina', variantes: {
+        ganada: { texto: 'Lisis volvió de Salamina con una cicatriz y un escudo megarense. Lo cuelga en el puerto.', cronista: 'Lisis, remero del Falero, volvió de Salamina herido y con botín.' },
+        perdida: { texto: 'Lisis volvió herido de Salamina, sin botín. Las velas de Mégara siguen en la bahía.', cronista: 'Lisis, remero del Falero, volvió de Salamina herido y sin nada.' },
+        quieta: { texto: 'Lisis no zarpó: rema en un mercante y mira Salamina desde lejos.', cronista: 'Lisis, remero del Falero, nunca zarpó hacia Salamina.' } } },
+      { paso: 11, texto: 'Un nieto de Lisis rema en una nave de guerra frente a Salamina. Su abuelo ya conoció esa bahía.', cronista: 'Un nieto de Lisis remó en Salamina contra los persas.' }] },
+    // PN11: el mercader de Egina (inventado). De fondo: Egina, rival comercial de Atenas (Heródoto 5.82–89), y la plata de Laurion para la flota (Heródoto 7.144).
+    { id: 'mercader', persona: 'damon', etiqueta: LJ, fuente: INV + '; Egina contra Atenas: Heródoto 5.81–89; la plata de Laurion y la guerra con Egina: Heródoto 7.144', etapas: [
+      { paso: 2, texto: 'Damón, mercader de Egina, descarga grano y vasijas en el Falero. Pide aceite a cambio.', cronista: 'Damón, mercader de Egina, traía grano y vasijas al Falero.' },
+      { paso: 7, texto: 'Las naves de Egina saquean el Falero, aliadas con Tebas. El hijo de Damón ya no comercia aquí.', cronista: 'Egina se alió con Tebas y saqueó el Falero; la casa de Damón dejó de venir.' },
+      { paso: 9, texto: 'La plata de Laurion pagará naves contra Egina. Los nietos de Damón venden ahora el grano más caro.', cronista: 'Con la plata de Laurion, Atenas armó naves contra Egina.' }] }
   ];
+  // Variante de una etapa según el estado del mundo (licencia de juego: si lo vendieron, lo rescatan con plata ≥ 30).
+  const VARIANTE = {
+    timon: (M) => { const w = M.mundo || {}; return w.horoi === 'arrancados' && !w.timonVendido ? 'libre' : (M.ciudad.plata >= 30 ? 'rescatado' : 'perdido'); },
+    salamina: (M) => { const s = (M.mundo || {}).salamina; return s === 'hoguera' || s === 'ateniense' ? 'ganada' : (s === 'velas_megarenses' ? 'perdida' : 'quieta'); }
+  };
 
   // Los hilos de la gente de la calle, contados por el cronista (tercera persona). Se casan por id de hilo y número de etapa.
-  const HILOS_CRONISTA = { campesino: ['Timón, un campesino endeudado de la Llanura, esperaba a la puerta del arconte con sus hijos.', 'Un nieto de Timón marchó como hoplita hacia Maratón.'],
+  const HILOS_CRONISTA = { campesino: ['Timón, un campesino endeudado de la Llanura, esperaba a la puerta del arconte con sus hijos.', null, 'Un nieto de Timón marchó como hoplita hacia Maratón.'],
     megacles: ['Megacles, jefe de la Costa, medía al arconte desde el fondo de la asamblea.', 'Megacles se alió con Licurgo contra Pisístrato.'],
-    pisistrato: ['El joven Pisístrato, pariente del arconte, escuchaba todo lo que se decía en la asamblea.', 'Pisístrato, ya hombre, se mostró herido y pidió una guardia al pueblo.'] };
-  HILOS.forEach(h => h.etapas.forEach((e, i) => { e.cronista = HILOS_CRONISTA[h.id][i]; }));
+    pisistrato: ['El joven Pisístrato, pariente del arconte, escuchaba todo lo que se decía en la asamblea.', 'Pisístrato, ya hombre, se mostró herido y pidió una guardia al pueblo.'],
+    remero: ['Lisis, remero del Falero, quería zarpar hacia Salamina con los voluntarios.', null, null],
+    mercader: [null, null, null] };
+  HILOS.forEach(h => h.etapas.forEach((e, i) => { if (HILOS_CRONISTA[h.id][i]) e.cronista = HILOS_CRONISTA[h.id][i]; }));
   // Textos de crónica. Marcas {n}, {nombre}, {edad}, {tipo} las rellena el motor.
   const TEXTOS = {
     salto: 'Pasan {n} años.',
@@ -363,6 +390,6 @@
       { id: 'mitad', accion: 'La plata del Laurión, mitad y mitad: cien naves (unos y otros, a medias)', coste: {}, ef: { ciudad: { naves: 50, concordia: 2 }, bandos: { costa: 3, llanura: -3 } }, mundo: { astillero: 'medio' }, etiqueta: LJ }
     ] }
   ];
-  const DATOS = { VOTO, ARGUMENTOS, ORADORES, MUNDO, SENALES, DILEMAS, SALTOS, NUM_LETRA, FINALES, TRAMAS, EXTRA, DERIVA, CALENDARIO, CIERRE, ESTACION, PERSONAS, NOMBRES, CASAS_INV, CRISIS, ACCIONES, CERRAR, HILOS, TEXTOS, LEYES, OBRAS, RUTAS, COLONIAS, ISLAS, EXPEDICION: { botin: 25, perdida: 10, prob: 0.5 }, FLOTA: { cadaNaves: 25 }, DESASTRE: { base: 0.15, pocas: 0.2, pobre: 0.2 }, OSTRACISMO: { desdePaso: 9, apoyo: 35 }, JUICIO: { prestamos: 3 }, DEROGA: { concordia: 30, prob: 0.3, probSucesion: 0.5 } };
+  const DATOS = { VOTO, ARGUMENTOS, ORADORES, MUNDO, SENALES, DILEMAS, SALTOS, NUM_LETRA, FINALES, TRAMAS, EXTRA, DERIVA, CALENDARIO, CIERRE, ESTACION, PERSONAS, NOMBRES, CASAS_INV, CRISIS, ACCIONES, CERRAR, HILOS, VARIANTE, TEXTOS, LEYES, OBRAS, RUTAS, COLONIAS, ISLAS, EXPEDICION: { botin: 25, perdida: 10, prob: 0.5 }, FLOTA: { cadaNaves: 25 }, DESASTRE: { base: 0.15, pocas: 0.2, pobre: 0.2 }, OSTRACISMO: { desdePaso: 9, apoyo: 35 }, JUICIO: { prestamos: 3 }, DEROGA: { concordia: 30, prob: 0.3, probSucesion: 0.5 } };
   if (typeof module !== 'undefined' && module.exports) module.exports = DATOS; else root.POLITEIA_MOTOR_DATOS = DATOS;
 })(typeof self !== 'undefined' ? self : this);
