@@ -239,6 +239,8 @@ function cabezaDe(nv) { const ic = nv.j.huesos.indexOf('head'), g = nv.geo.attri
   for (let i = 0; i < po.count; i++) if (si.getX(i) === ic && sw.getX(i) > 0.9) { y0 = Math.min(y0, po.getY(i)); z0 = Math.min(z0, po.getZ(i)); z1 = Math.max(z1, po.getZ(i)); }
   return new THREE.Vector4(0, y0 + 0.03, (z0 + z1) / 2 - 0.02, ic); }
 /* carga los dos bandos. → { pinta(hombres, camara, ahora, op), resalta, mallas, clips } */
+/* OB-P1v10f: en el choque de 30 s (escena.js) el rival al que le paran el golpe no se abre ni da el paso atrás: sigue en su fila con su aspis */
+let ABIERTO = true;
 export async function crearHoplitas({ escena, cap = 96 }) {
   const [sa, sb, MOV] = await Promise.all([cargarSoldado('hoplita', gama(COLORES.a, GRIEGO)), cargarSoldado('hoplita', gama(COLORES.b, GRIEGO)), cargarMovimientos()]);
   if (!sa || !sb) throw new Error('no cargan los hoplitas');
@@ -289,7 +291,8 @@ export async function crearHoplitas({ escena, cap = 96 }) {
     const ciclo = (k, fase) => { const c = C[k]; return { k, f: (((fase % 1) + 1) % 1) * (c.n - 1), v: 0 }; };
     if (!h.vivo) { const r = en('caer' + (1 + Math.floor(sem * 2.999)), ahora - h.muerto.t); r.fam = 'caer'; return r; }
     const vF = h.vx * Math.sin(h.yaw) - h.vz * Math.cos(h.yaw), vel = Math.hypot(h.vx, h.vz), anda = Math.abs(vF) > 0.5 * vel ? vF : vel;
-    if (h.huye) { V.paso += vel * dt / C.huir.zancada; const r = ciclo('huir', V.paso); r.fam = 'huir'; r.v = vel / C.huir.zancada * (C.huir.n - 1); return r; }
+    if (h.huye) { const fH = 0.8 + 0.4 * azar(sem, 31); if (!V.huP) { V.huP = 1; V.paso += azar(sem, 34); }   /* OB-P1v10f: cada uno a su zancada y a destiempo */
+      V.paso += vel * fH * dt / C.huir.zancada; const r = ciclo('huir', V.paso); r.fam = 'huir'; r.v = vel * fH / C.huir.zancada * (C.huir.n - 1); return r; }
     const col = h.bloque.cols[h.col], traba = !!(col && col.nEmp), d = h.d;
     /* vuelta 6: escudo con escudo (rival a menos de 1,4 m) la lanza de la primera fila no cabe tendida: va en alto, como las de detrás */
     if (h.fila === 0) { const rv = h.rival && h.rival.vivo ? Math.hypot(h.rival.x - h.x, h.rival.z - h.z) : 9; if (rv < 1.40) V.apret = true; else if (rv > 1.52) V.apret = false; }
@@ -320,7 +323,7 @@ export async function crearHoplitas({ escena, cap = 96 }) {
             const o = Math.round(1.5 + 1.5 * Math.sin(ahora * 3.1 + sem * 7)), g2 = Math.max(0, g - o); if (falta(g2) <= mf + 1e-4) r.f = g2; } } }
         return r;
       }
-      if (d.fase === 'abierto') { const r = en('abiertoX', ahora - (d.hasta - DUELO.abierto)); r.fam = 'abierto'; return r; }
+      if (d.fase === 'abierto' && ABIERTO) { const r = en('abiertoX', ahora - (d.hasta - DUELO.abierto)); r.fam = 'abierto'; return r; }
     }
     if (h.recula > ahora && h.recula - ahora < 0.9) { const r = en(azar(sem, 15) < 0.5 ? 'encaja' : 'encaja2', 0.9 - (h.recula - ahora)); r.fam = 'encaja'; return r; }
     /* v8: a unos 6 m del enemigo las dos primeras filas bajan la lanza a la estocada, cada uno a su hora (Tuc. 5.70; plan v7, s. 6–8); trabados, la 3.ª y
@@ -418,8 +421,10 @@ export async function crearHoplitas({ escena, cap = 96 }) {
       if (V.pk) { const c = C[V.pk]; V.pf += V.pv * dt; V.pf = c.bucle ? ((V.pf % (c.n - 1)) + (c.n - 1)) % (c.n - 1) : Math.min(Math.max(0, V.pf), c.n - 1); if (t - V.desde >= V.dur) V.pk = null; }
       /* la cabeza: los de atrás miran a los lados; el de delante, a su rival. En el golpe, en el suelo y huyendo, quieta */
       const libre = h.vivo && !h.huye && (r.fam === 'quieto' || r.fam === 'andar'), s = h.semilla * 40;
-      const gy = libre ? (h.fila === 0 ? 0.10 : 0.26) * Math.sin(t * (0.23 + 0.2 * azar(h.semilla, 11)) + s) + 0.08 * Math.sin(t * 0.9 + s * 1.7) : 0, gx = libre ? 0.05 * Math.sin(t * 0.37 + s * 2.3) : 0;
-      const kg = Math.min(1, dt * 4); V.gy += (gy - V.gy) * kg; V.gx += (gx - V.gx) * kg;
+      const hu = h.vivo && h.huye, mira = azar(h.semilla, 33) < 0.35;   /* OB-P1v10f: huyendo, la cabeza cabecea a cada zancada y algunos miran atrás */
+      const gy = libre ? (h.fila === 0 ? 0.10 : 0.26) * Math.sin(t * (0.23 + 0.2 * azar(h.semilla, 11)) + s) + 0.08 * Math.sin(t * 0.9 + s * 1.7) : hu ? (mira ? 0.55 : 0.12) * Math.sin(t * 0.7 + s) : 0,
+        gx = libre ? 0.05 * Math.sin(t * 0.37 + s * 2.3) : hu ? 0.13 * Math.sin((V.paso || 0) * Math.PI * 4) - 0.06 : 0;
+      const kg = hu ? 1 : Math.min(1, dt * 4); V.gy += (gy - V.gy) * kg; V.gx += (gx - V.gx) * kg;
       if (h !== oculta && d2 < lejosCam * lejosCam) continue;   /* el que tiene la cámara dentro no se pinta (no se ve desde dentro de nadie) */
       if (!ver(x, z)) continue;
       lista.push([d2, h, x, z, V]);
@@ -468,9 +473,12 @@ export async function crearHoplitas({ escena, cap = 96 }) {
       rk++; const d = Math.sqrt(d2), n = usados[h.bando][0] < CERCA.n && d < CERCA.d[0] ? 0 : d < CERCA.d[1] ? 1 : d < CERCA.d[2] ? 2 : 3;
       const tr = T[h.bando][n], i = tr.sig(); if (i < 0) { V.pintado = null; continue; } usados[h.bando][n]++;
       let x = x0 + V.sx, z = z0 + V.sz;
+      /* OB-P1v10f · LA HUIDA SE ABRE: el que huye corre a su velocidad (0,8–1,2×) y con su desvío (±12°) desde que echó a correr; solo se pinta */
+      if (h.vivo && h.huye && h.tHuye != null) { const e = Math.min(6, Math.max(0, t - h.tHuye)), fH = 1 + 0.04 * ((h.fila | 0) - 3) + 0.08 * (azar(h.semilla, 31) - 0.5), dv = -0.06 * ((h.col | 0) - 3.5) + 0.06 * (azar(h.semilla, 32) - 0.5), k = e * Math.min(1, e / 1.5);   /* los de atrás (huyeron antes) más deprisa y cada columna hacia su lado: se abren sin cruzarse */
+        x += ((fH - 1) * h.vx - h.vz * dv) * k; z += ((fH - 1) * h.vz + h.vx * dv) * k; }
       const ti = TIRON.get(h.id); if (ti) { const u = (ahora - ti.t) / 0.42; if (u < 0 || u >= 1 || !h.vivo) { TIRON.delete(h.id); TIRADO.set(h.id, 0); } else { const k = 0.3 * (u < 0.12 ? ss(u / 0.12) : 1 - ss((u - 0.12) / 0.88)); x += ti.dx * k; z += ti.dz * k; TIRADO.set(h.id, k); } }   /* v10a: tirón de 0,30 m que llega a su punto en 0,05 s (antes 0,26 m en 0,076 s); TIRADO lo lee la medida */
       /* v10a · MEDIO PASO ATRÁS: el que queda abierto (le pararon el golpe) se echa atrás ~0,5 m (se mide ≈ 0,3 m en lo pintado), rápido, y vuelve despacio al guardia: solo se pinta, el motor no se entera */
-      { const ab = h.vivo && h.d && h.d.fase === 'abierto', k0 = PASOATRAS.get(h.id) || 0, w0 = ab ? 14 : 5, v0 = PASOV.get(h.id) || 0, v1 = v0 + (w0 * w0 * ((ab ? 0.5 : 0) - k0) - 2 * w0 * v0) * dt, k1 = k0 + v1 * dt;   /* v10c2 · CA12: con muelle (sin el salto de 23 cm del primer cuadro) */
+      { const ab = ABIERTO && h.vivo && h.d && h.d.fase === 'abierto', k0 = PASOATRAS.get(h.id) || 0, w0 = ab ? 14 : 5, v0 = PASOV.get(h.id) || 0, v1 = v0 + (w0 * w0 * ((ab ? 0.5 : 0) - k0) - 2 * w0 * v0) * dt, k1 = k0 + v1 * dt;   /* v10c2 · CA12: con muelle (sin el salto de 23 cm del primer cuadro) */
         PASOV.set(h.id, Math.abs(k1) < 0.003 && !ab ? 0 : v1); PASOATRAS.set(h.id, Math.abs(k1) < 0.003 && !ab ? 0 : k1); if (k1) { x -= Math.sin(h.yaw) * k1; z += Math.cos(h.yaw) * k1; } }
       P.set(x, H ? H(x, z) : 0, z); Q.setFromAxisAngle(Y, V.giroP); E.set(V.tl, V.tl, V.tl); M4.compose(P, Q, E); tr.matriz(i, M4.elements); V.m16.set(M4.elements);
       const var4 = [azar(h.semilla, 1), azar(h.semilla, 2), azar(h.semilla, 3), azar(h.semilla, 4)]; tr.vars(i, var4);
@@ -829,5 +837,5 @@ export async function crearHoplitas({ escena, cap = 96 }) {
         dedosR: +(cierre('R') ?? NaN).toFixed(1), dedosL: +(cierre('L') ?? NaN).toFixed(1), aspis, antilabe, antilabeEscudo: M0.antilabeEscudo == null ? null : +(M0.antilabeEscudo * 100).toFixed(1), yelmo: !!V.yelmo });
     }
   }
-  return { ikDatos: () => ikDatos(), pinta, fila, cuerpo, manos, mideMano, manoDe, aspis: ASPIS, zancadas: () => Object.fromEntries(Object.entries(ZR).map(([k, v]) => [k, [+v.z.toFixed(3), C[k].zancada]])), tira, cabezaEscudo, lanzaDe, vis, ALC, masa: v => { U_MASA.value = v; }, resalta: ponResalta, tiron, tirado: id => TIRADO.get(id) || 0, T, S, clips: C, mallas: () => [...T.a, ...T.b].map(t => t.malla), zancada: C.andarG.zancada };
+  return { abierto: v => { ABIERTO = !!v; }, ikDatos: () => ikDatos(), pinta, fila, cuerpo, manos, mideMano, manoDe, aspis: ASPIS, zancadas: () => Object.fromEntries(Object.entries(ZR).map(([k, v]) => [k, [+v.z.toFixed(3), C[k].zancada]])), tira, cabezaEscudo, lanzaDe, vis, ALC, masa: v => { U_MASA.value = v; }, resalta: ponResalta, tiron, tirado: id => TIRADO.get(id) || 0, T, S, clips: C, mallas: () => [...T.a, ...T.b].map(t => t.malla), zancada: C.andarG.zancada };
 }

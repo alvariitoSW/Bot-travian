@@ -237,6 +237,22 @@ const CINE = [[0, [12, 3.0, -6], [0, 2.1, 1.5]], [6, [9, 2.6, -5.5], [-0.5, 2.0,
 /* OB-P1v9: entre 9 y 15 s, más alta y corrida a tu derecha: la línea del choque se ve como una raya entre los dos muros */
 const CINE_V = [[0, [3.5, 6.5, -15], [0, 0.6, 0]], [6, [3, 5, -11], [0, 0.8, 0]], [9, [4.2, 5.6, -7], [0.2, 0.7, 0.8]],
   [15, [3.4, 5.8, -8], [-0.6, 0.7, 0.5]], [19, [-2.5, 5.5, -9], [-2.2, 0.4, 0]], [21.5, [-4, 9, -10.5], [-2.2, 0, -0.8]], [25, [-3, 14, -12], [-0.5, 0, -3]], [30, [-2, 16, -13], [0, 0, -6]]];
+/* OB-P1v10f · LA MISMA TARDE TODO EL CHOQUE (examen OB-P1x: a los 19 s la cámara miraba al suelo, lejos del sol: «otro juego»). En horizontal,
+   de 15 s en adelante la cámara se pone casi de espaldas al sol respecto a lo que mira (a 0,5 rad, como de 11 a 15 s) y algo alta; siempre el sol
+   dentro del plano (giro ≤ 0,75 rad) y la mirada nunca tan baja que se pierda el cielo. En vertical, lo mismo entre 8 y 17 s (el contacto) */
+function contraluz(p, m, t) {
+  const sl = Math.hypot(SOL.x, SOL.z), ux = SOL.x / sl, uz = SOL.z / sl, as = Math.atan2(uz, ux);
+  const w = vertical ? 0 : suave(15.2, 17.5, t) * (1 - suave(23, 25, t));   /* de 25 s en adelante, la de CA17 (detrás de tu muro), solo girada hacia el sol */
+  if (w > 0) { const dh = Math.min(12, Math.max(9, Math.hypot(p.x - m.x, p.z - m.z))), ac = as - 0.5, qx = m.x - Math.cos(ac) * dh, qz = m.z - Math.sin(ac) * dh;
+    p.lerp(new THREE.Vector3(qx, Math.max(H(qx, qz) + 2.2, m.y + dh * Math.tan(0.2)), qz), w); }
+  const wv = vertical ? suave(7, 9, t) * (1 - suave(16, 18, t)) : 1; if (wv <= 0) return;
+  const [maxB, maxG] = vertical ? [0.36, 0.16] : [0.21, 0.75], dhz = Math.hypot(m.x - p.x, m.z - p.z) || 1;
+  let az = Math.atan2(m.z - p.z, m.x - p.x); const da = Math.atan2(Math.sin(az - as), Math.cos(az - as));
+  if (vertical) { az = as - 0.29; const qx = m.x - Math.cos(az) * dhz, qz = m.z - Math.sin(az) * dhz; p.x += (qx - p.x) * wv; p.z += (qz - p.z) * wv; }   /* en vertical el plano es estrecho (±19°): la cámara, de espaldas al sol respecto al contacto, y el sol justo a la derecha del centro, del lado de Argos */
+  else if (Math.abs(da) > maxG) az = as + Math.sign(da) * maxG;
+  if (!vertical && Math.abs(da) > maxG) { m.x += (p.x + Math.cos(az) * dhz - m.x) * wv; m.z += (p.z + Math.sin(az) * dhz - m.z) * wv; }
+  const bajo = Math.atan2(p.y - m.y, dhz); if (bajo > maxB) m.y += (p.y - dhz * Math.tan(maxB) - m.y) * wv;
+}
 function camCine(p, m) {
   const a = B.bloque('a'), o = B.bloque('b'), F = [Math.sin(a.yaw), -Math.cos(a.yaw)], R = [Math.cos(a.yaw), Math.sin(a.yaw)];
   let dz = o.z - a.z, dx = o.x - a.x; const l = Math.hypot(dx, dz), k0 = l > 12 ? 12 / l : 1; const cx = a.x + dx * k0 / 2, cz = a.z + dz * k0 / 2;
@@ -271,6 +287,7 @@ function camCine(p, m) {
     let n = 0, x = 0, z = 0; for (const h of B.hombres) if (h.vivo && !h.fuera && h.bloque.id === 'b') { const q = h.huye ? 2 : 1; n += q; x += h.x * q; z += h.z * q; }
     if (n) { const dx = (x / n - m.x) * wH * 0.5, dz = (z / n - m.z) * wH * 0.5; m.x += dx; m.z += dz; }   /* OB-P1v10e: solo la mira, a medias; la cámara se queda detrás de tu muro */
   }
+  contraluz(p, m, t);
 }
 
 /* ---------- lo que pasa: sonido, polvo, parón y sacudida ---------- */
@@ -311,7 +328,7 @@ function eventos(L, callado = false) {
 }
 
 /* ---------- la cámara: el hombro del oficial, o arriba ---------- */
-const camP = new THREE.Vector3(), camM = new THREE.Vector3(); let camLista = false; const RELEVO = { id: null, x: 0, z: 0, t0: -9, de: [0, 0], hecho: true }, REL_T = 0.6, REL_COLA = 0.3, camAnt = new THREE.Vector3();
+const camP = new THREE.Vector3(), camM = new THREE.Vector3(); let camLista = false; const RELEVO = { id: null, x: 0, z: 0, t0: -9, de: [0, 0], hecho: true }, REL_T = 1.0, REL_COLA = 0.3, camAnt = new THREE.Vector3();
 function apunta(dt) {
   const yo = B.tu.hombre() || B.hombres.find(h => h.bloque.id === 'a' && h.vivo), b = B.bloque('a'), F = [Math.sin(b.yaw), -Math.cos(b.yaw)], R = [Math.cos(b.yaw), Math.sin(b.yaw)];
   let p, m;
@@ -476,7 +493,7 @@ async function arranca() {
   const [campo] = await Promise.all([
     crearCampo(escena, { H: H0, SOL, cine, sueloCine, BRUMA: escena.fog.color }).catch(e => { console.warn('Sin campo', e); return null; }),
     loadStaticIndex().then(() => loadStatic('grie_templo')).then(() => { const t = staticMesh('grie_templo'); if (!t) return; const x = -34, z = -128; t.position.set(x, H(x, z) - 0.2, z); t.rotation.y = 0.35; t.scale.setScalar(1.1); escena.add(t); }).catch(e => console.warn('Sin templo', e)),
-    crearHoplitas({ escena: { add: o => { escena.add(o); o.layers.enable(1); } } }).then(h => { HO = h; })
+    crearHoplitas({ escena: { add: o => { escena.add(o); o.layers.enable(1); } } }).then(h => { HO = h; if (GUION) h.abierto(false); })
   ]);
   PO = crearPolvo(escena, { color: '#d8bb90', sol: SOL });
   /* v10b-2 · perspectiva aérea: los montes lejanos del campo (pintados sin niebla) se tiñen pardo-dorados y se funden en la bruma de la escena,

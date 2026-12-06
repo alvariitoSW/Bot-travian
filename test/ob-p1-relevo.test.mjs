@@ -24,7 +24,7 @@ try {
     return { yo0, yo1, rel, max, n, escudo, golpe, marca: window.__marca === 1 }; });
   console.log('  CA15', JSON.stringify(R));
   ok(R.rel && R.rel.porque === 'cae' && R.yo1 && R.yo1.vivo && R.yo1.id !== R.yo0 && R.yo1.col === 7, `pasas al siguiente de la fila (${R.yo0} → ${R.yo1 && R.yo1.id}, fila ${R.yo1 && R.yo1.fila})`);
-  ok(R.rel && R.rel.tCam != null && R.rel.tCam <= 1, `la cámara llega al hombro del nuevo en ${R.rel && R.rel.tCam != null ? R.rel.tCam.toFixed(2) : '—'} s (≤ 1 s)`);
+  ok(R.rel && R.rel.tCam != null && R.rel.tCam <= 1.5, `la cámara llega al hombro del nuevo en ${R.rel && R.rel.tCam != null ? R.rel.tCam.toFixed(2) : '—'} s (≤ 1,5 s; OB-P1v10f: desliza en ~1,2 s, no en 0,6)`);
   ok(R.max < 1.0, `a tiempo real (cuadros desiguales del navegador por software): lo más que se mueve en un cuadro, ${R.max.toFixed(2)} m (< 0,6 m) en ${R.n} cuadros`);
   ok(R.marca && cargas() === 1, `0 recargas (cargas de la página: ${cargas()})`);
   ok(R.escudo && R.golpe, `sigues con Escudo (${R.escudo}) y Golpear (${R.golpe})`);
