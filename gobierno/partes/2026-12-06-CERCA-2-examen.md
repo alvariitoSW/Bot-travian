@@ -16,3 +16,13 @@ Calibración: OB-P1m-duelo-h.mp4 (cuadros 1-9 s): duelo 6,5 (lanza roja amarilla
 - El hombre de cerca: 8,0 → 7,5 (baja). Mis hombres bien (`de-cerca`, 3 yelmos); rival en túnica salmón. Prueba: `rival-abierto-cerca1`.
 - Como su imagen: 8,0 → 8,0 (sube < 0,5). Tarde coherente en 4 capturas; vídeo oscuro. Prueba: `marcha`, `huida`, `campo`, `caidos-tarde`.
 Se puede enseñar: no (el hombre de cerca y el duelo no llegan a 8).
+
+## Revisión con capturas nuevas
+Mirado: `VIVA-07-parada.jpg`, `VIVA-07-aviso.jpg`, `MUR-07-parada.mp4` (1,4-1,7 s y 3,0-3,2 s). La -cerca1 y la parada vieja no cuentan.
+- Lanza roja con punta: ✔. En `VIVA-07-aviso` y en el vídeo a 3,0 s es un asta larga con hoja triangular naranja. Ya no es un paralelogramo plano. Algo fina.
+- Chispa desde el canto: ✔ a medias. En `VIVA-07-parada` las chispas salen del borde y se esparcen por la cara del escudo. Algunas puntos quedan sobre el centro (vídeo 1,5 s).
+- Rival abierto vestido: ✔. Lleva coraza dorada, escudo oscuro y yelmo con cimera (vídeo 1,5 s). Las piernas van desnudas y lisas.
+- Rosa liso: ✔ en lo nuevo. No veo túnica salmón. Sigue la piel de piernas muy tostada, sin detalle.
+- Notas corregidas: El duelo 7,5 → 8,0 (aviso con punta, chispa en el borde; prueba `VIVA-07-aviso`, vídeo 3,0 s). El hombre de cerca 7,5 → 8,0 (rival vestido; prueba vídeo 1,5 s). Ninguna sube más de 0,5.
+- Como su imagen: 8,0 sin cambio.
+- Se puede enseñar: sí, por poco (las tres en 8,0). Reserva: chispas sueltas sobre la cara del escudo y piernas lisas.
