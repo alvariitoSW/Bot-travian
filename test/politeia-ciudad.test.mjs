@@ -221,10 +221,33 @@ async function tramoPN10b() {
   console.log('      PN10b en ' + Math.round((Date.now() - t0) / 1000) + ' s');
   ok(errores.length === e0, 'PN10b: 0 errores de consola (' + errores.slice(e0).join(' | ').slice(0, 300) + ')');
 }
+/* PN10c (E10 · CA16 · CA23): tras la ley que sale, las piedras de deuda caen y no vuelven; barco con rescatados; un axon en el ágora.
+   Uso: node test/politeia-ciudad.test.mjs --pn10c [--capturas] (con --capturas, a 2×: POL-11-horoi-fuera, POL-24-leyes) */
+async function tramoPN10c() {
+  const e0 = errores.length, t0 = Date.now(), g = await abrirPagina(390, 844, CAP ? 2 : 1), P = (f, a) => g.evaluate(f, a), V = () => P(() => window.__pciudad.mundoVis());
+  const cap2 = (n) => CAP ? g.screenshot({ path: path.join(DIR, n + '.jpg'), type: 'jpeg', quality: 90 }) : null;
+  await P(() => window.__pciudad.saltarGuia()); const v0 = await V();
+  ok(v0.horoi > 0 && !v0.barco && v0.axones === 0, `PN10c antes: ${v0.horoi} horoi, barco ${v0.barco}, ${v0.axones} axones`);
+  ok(await P(() => window.__pciudad.escena('E8')), 'PN10c: E8 abre la Asamblea');
+  await g.waitForFunction(() => { const a = window.__pciudad.asam(); if (a && a.fase !== 'argumento') window.__pciudad.asamSaltar(); return a && a.fase === 'argumento'; }, null, { timeout: 90000, polling: 400 });
+  const rng = await P(() => { for (let r = 1; r < 400; r++) { const v = window.__pciudad.asamPrueba('pobres', r * 7919); if (v && v.sale) return r * 7919; } return null; });
+  await P(([r, c]) => { window.__pciudad.rngVoto = r; window.__pciudad.caidaAlto = c ? 1.9 : null; }, [rng, CAP]);
+  await P(() => document.querySelector('#pc-asam .pa-args button[data-arg="pobres"]').click()); await P(() => { window.__pciudad.rngVoto = null; });
+  await g.waitForFunction(() => { if (window.__pciudad.asam()) window.__pciudad.asamSaltar(); return !window.__pciudad.asam(); }, null, { timeout: 90000, polling: 400 });
+  const v1 = await V(); ok(v1.caida != null && v1.paseo && v1.campesinos >= 3, `PN10c: sale la ley; caen las piedras (${v1.horoi}), ${v1.campesinos} campesinos, la cámara pasea`);
+  if (CAP) { await g.waitForFunction(() => window.__pciudad.mundoVis().caida >= 1.9, null, { timeout: 30000 }); await g.waitForTimeout(2500); await cap2('POL-11-horoi-fuera'); await P(() => { window.__pciudad.caidaAlto = null; }); }
+  await g.waitForFunction(() => { const v = window.__pciudad.mundoVis(); return v.caida == null && !v.paseo; }, null, { timeout: 60000 });
+  const v2 = await V(); ok(v2.horoi === 0 && v2.campesinos === 0 && v2.barco && v2.rescatados >= 4 && v2.axones === 1, `PN10c después: ${v2.horoi} horoi, barco ${v2.barco} con ${v2.rescatados} rescatados, ${v2.axones} axon`);
+  if (CAP) { await P(() => window.__pciudad.mirarLeyes()); await g.waitForTimeout(3000); await cap2('POL-24-leyes'); await P(() => window.__pciudad.mirarLeyes(false)); }
+  await P(() => { const M = window.__pciudad.motor(); POLITEIA_MOTOR.jugar(M, 'cerrar'); window.__pciudad.aplicar(M); });
+  const v3 = await V(); ok(v3.horoi === 0 && !v3.barco && v3.axones === 1, `PN10c estación siguiente: ${v3.horoi} horoi, barco ${v3.barco}, ${v3.axones} axon`);
+  await g.close(); console.log('      PN10c en ' + Math.round((Date.now() - t0) / 1000) + ' s');
+  ok(errores.length === e0, 'PN10c: 0 errores de consola (' + errores.slice(e0).join(' | ').slice(0, 300) + ')');
+}
 const PN9B = process.argv.includes('--pn9b');
 const PN10A = process.argv.includes('--pn10a'), PN10B = process.argv.includes('--pn10b');   // PN9b: solo el relevo, la glosa y Timón (≈ 3 min); --pn9 pasa los dos tramos
 try {
-  if (PN10B) await tramoPN10b(); else if (PN10A) await tramoPN10a(); else if (PN9B) await tramoPN9b(); else if (PN9) { await tramoPN9(); await tramoPN9b(); } else {
+  if (process.argv.includes('--pn10c')) await tramoPN10c(); else if (PN10B) await tramoPN10b(); else if (PN10A) await tramoPN10a(); else if (PN9B) await tramoPN9b(); else if (PN9) { await tramoPN9(); await tramoPN9b(); } else {
   // ---------- vertical 390x844 ----------
   const p = SOLO.length ? null : await abrirPagina(390, 844);
   if (p) {
