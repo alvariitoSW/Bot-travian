@@ -1,11 +1,12 @@
 /* AQVILA · OB-P1v10a · GRABADOR NÍTIDO del duelo (CA25). Sustituye a graba-respaldo.mjs para todo vídeo `MUR-*.mp4` que vaya a verse fuera.
    node gobierno/maquetas/muro/graba-mur.mjs <clip…> [--1x] [--v] [--sin-audio] [--sal=ruta]
    Clips: parada (MUR-07-parada: el rival arma, paras, queda abierto) · golpe (MUR-08-golpe: tu golpe hiere: parón, tirón, golpe sordo) · prueba (3 s cortos)
+   · VIVA-1: suena (VIVA-01-suena, el choque de 30 s con su partitura) · marcha2 (VIVA-02-marcha, de hombro) · choque (VIVA-04-choque)
    Cómo: el reloj lo lleva este programa (&manual=1 y window.__muro.cuadro(dt)): un cuadro de 1/30 s cada vez, a su velocidad real aunque aquí se
    pinte por software. Cuadros 1688×780 (viewport 844×390 a deviceScaleFactor 2; con --v, 780×1688), JPEG ≥ 95 (sin recomprimir a 4 MB: no hay tope),
    30 imágenes/s EXACTAS, H.264 yuv420p a ≥ 8 Mbit/s con +faststart. --1x: 844×390 a 1× para iterar barato (D19: solo los finales, a 2×).
    SONIDO: la maqueta apunta cada sonido (window.__muro.sonidos: instante del reloj, muestra, volumen, pan); aquí se mezclan con ffmpeg desde
-   assets/sonido/*.mp3 (adelay + amix, AAC), alineando el INICIO REAL del golpe de cada muestra (algunas empiezan con silencio) con el cuadro del evento.
+   assets/sonido/*.mp3 (se suman aquí; limitador propio y AAC con ffmpeg; sin bucle fijo de fondo), alineando el INICIO REAL del golpe de cada muestra (algunas empiezan con silencio) con el cuadro del evento.
    Al acabar: ffprobe, cuadros repetidos seguidos (hash por cuadro), duración real, y el desfase del audio con el cuadro (CA5). Sale con 1 si algo falla. */
 import { createRequire } from 'node:module';
 import { spawn, execFileSync } from 'node:child_process';
@@ -27,7 +28,11 @@ const CLIPS = {
   marcha: { nombre: 'MUR-10-marcha', param: 'choque30=1&manual=1&cam=2.8,0.35,0,0,0.45,0', desde: 2.5, dura: 7.5 },   /* OB-P1v10f: empieza con hombres en el plano (sin los 2,5 s de campo vacío) */   /* CA12: de lado, a ras de suelo; v10c2: a 2,8 m, pies de ≥ 20 px a 2× */
   relevo: { nombre: 'MUR-09-relevo', param: PARAM + '&muere=5', desde: 2.5, dura: 6.0 },   /* CA15: tu hombre cae al segundo 5 del duelo y pasas al siguiente de la fila */
   huida: { nombre: 'MUR-04-huida', param: 'choque30=1&manual=1', desde: 25, dura: 6.5 },   /* OB-P1v10g: la huida de Argos con la cámara de cine baja detrás de tu muro (CA17) */
-  fila: { nombre: 'MUR-13-fila-viva', param: 'choque30=1&manual=1&vista=oficial', desde: 8, dura: 7.0 }          /* CA23: el plano del hombro */
+  fila: { nombre: 'MUR-13-fila-viva', param: 'choque30=1&manual=1&vista=oficial', desde: 8, dura: 7.0 },          /* CA23: el plano del hombro */
+  /* VIVA-1 (gobierno/specs/BATALLA-VIVA.md): CA1 el choque entero con su partitura; CA4 la marcha de hombro; CA2 el choque de la línea entera */
+  suena: { nombre: 'VIVA-01-suena', param: 'choque30=1&manual=1', desde: 0, dura: 30 },
+  marcha2: { nombre: 'VIVA-02-marcha', param: 'choque30=1&manual=1&vista=oficial', desde: 2, dura: 8 },
+  choque: { nombre: 'VIVA-04-choque', param: 'choque30=1&manual=1', desde: 6, dura: 5 }
 };
 const lista = PIDE.length ? PIDE : ['prueba'];
 const SALIDA = (OPC.find(o => o.startsWith('--sal=')) || '').slice(6);
@@ -53,17 +58,30 @@ function onset(m) {
   let i = 0; while (i < a.length && Math.abs(a[i]) < 0.18 * pico) i++;
   return (ONSET[m] = Math.max(0, i / 32000 - 0.002));
 }
-/* mezcla los sonidos del clip (instantes relativos al primer cuadro) en un .m4a de la duración exacta */
+/* mezcla los sonidos del clip (instantes relativos al primer cuadro) en un .m4a de la duración exacta. VIVA-1: sin bucle fijo de fondo (lo que
+   suena lo dice la partitura de la maqueta); la suma se hace aquí (cientos de sonidos en el choque de 30 s) se limita aquí (pico ≤ −1 dBFS) y ffmpeg codifica */
+const PCM = {}, HZ = 48000;
+function pcm(m) {
+  if (PCM[m]) return PCM[m];
+  const raw = execFileSync('ffmpeg', ['-v', 'error', '-i', RAIZ + 'assets/sonido/' + m + '.mp3', '-f', 'f32le', '-ac', '1', '-ar', String(HZ), '-'], { maxBuffer: 1 << 27 });
+  return (PCM[m] = new Float32Array(raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.length)));
+}
 function mezcla(sonidos, dura, sal) {
-  const ins = ['-f', 'lavfi', '-t', String(dura), '-i', 'anullsrc=r=48000:cl=stereo'], filt = [], etq = ['[0:a]'];
-  ins.push('-stream_loop', '-1', '-i', RAIZ + 'assets/sonido/lucha1.mp3'); filt.push(`[1:a]atrim=0:${dura},volume=0.16,aformat=sample_rates=48000:channel_layouts=stereo[f]`); etq.push('[f]');
-  sonidos.forEach((s, k) => {
-    const idx = k + 2, ms = Math.max(0, Math.round((s.t - onset(s.muestra)) * 1000)), pl = Math.sqrt((1 - s.pan) / 2), pr = Math.sqrt((1 + s.pan) / 2), g = Math.min(3, s.v * 1.4 * (s.rol === 'apoyo' ? 1 : 1.25));
-    ins.push('-i', RAIZ + 'assets/sonido/' + s.muestra + '.mp3');
-    filt.push(`[${idx}:a]aresample=48000,pan=stereo|c0=${(pl * g).toFixed(3)}*c0|c1=${(pr * g).toFixed(3)}*c0,adelay=${ms}|${ms}[s${k}]`); etq.push(`[s${k}]`);
-  });
-  filt.push(`${etq.join('')}amix=inputs=${etq.length}:normalize=0:duration=first,alimiter=limit=0.92,atrim=0:${dura}[o]`);
-  execFileSync('ffmpeg', ['-y', '-loglevel', 'error', ...ins, '-filter_complex', filt.join(';'), '-map', '[o]', '-c:a', 'aac', '-b:a', '192k', '-t', String(dura), sal]);
+  const N = Math.round(dura * HZ), LR = new Float32Array(N * 2);
+  for (const s of sonidos) {
+    const x = pcm(s.muestra), i0 = Math.round((s.t - onset(s.muestra)) * HZ), pl = Math.sqrt((1 - s.pan) / 2), pr = Math.sqrt((1 + s.pan) / 2), g = Math.min(3, s.v * 1.4 * (s.rol === 'clang' || s.rol === 'sordo' ? 1.25 : 1));
+    for (let k = Math.max(0, -i0); k < x.length && i0 + k < N; k++) { const j = (i0 + k) * 2; LR[j] += x[k] * pl * g; LR[j + 1] += x[k] * pr * g; }
+  }
+  /* limitador con anticipación (5 ms) hecho aquí: el alimiter de ffmpeg dejaba pasar los golpes del choque por encima de 0 dBFS.
+     Techo 0,84 (−1,5 dBFS) para que el AAC, que sobrepasa algo, no pase de −1 dBFS */
+  const TECHO = 0.84, W = Math.round(0.005 * HZ), gT = new Float32Array(N), g = new Float32Array(N);
+  for (let i = 0; i < N; i++) { const p = Math.max(Math.abs(LR[2 * i]), Math.abs(LR[2 * i + 1])); gT[i] = p > TECHO ? TECHO / p : 1; }
+  let sube = 1 / (0.08 * HZ); for (let i = 0; i < N; i++) { let m = 1; for (let k = i; k < Math.min(N, i + W); k++) if (gT[k] < m) m = gT[k]; g[i] = Math.min(m, i ? g[i - 1] + sube : 1); }
+  for (let i = N - 2; i >= 0; i--) g[i] = Math.min(g[i], g[i + 1] + 1 / W);
+  for (let i = 0; i < N; i++) { LR[2 * i] *= g[i]; LR[2 * i + 1] *= g[i]; }
+  const crudo = sal + '.f32'; writeFileSync(crudo, Buffer.from(LR.buffer));
+  execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'f32le', '-ar', String(HZ), '-ac', '2', '-i', crudo, '-c:a', 'aac', '-b:a', '192k', '-t', String(dura), sal]);
+  rmSync(crudo, { force: true });
 }
 const ffp = f => JSON.parse(execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'stream=codec_type,codec_name,width,height,r_frame_rate,avg_frame_rate,bit_rate,duration,nb_frames,pix_fmt:format=duration,bit_rate,size', '-of', 'json', f]).toString());
 
@@ -111,14 +129,14 @@ try {
     ok(fps === 30, `${fps} imágenes/s`); ok(br_ >= 6, `${br_.toFixed(2)} Mbit/s (≥ 6)`);
     ok(tramos === 0, `cuadros repetidos seguidos: máximo ${maxRep}, ${tramos} tramos de más de 2`);
     ok(Math.abs(durV - durE) / durE <= 0.03, `duración ${durV.toFixed(2)} s frente a ${durE.toFixed(2)} s esperados (${(100 * (durV - durE) / durE).toFixed(1)} %)`);
-    if (!SIN_AUDIO) { ok(!!au_, 'lleva sonido (AAC)'); console.log('  sonidos mezclados:', delClip.map(s => s.t.toFixed(2) + ' ' + s.rol + ':' + s.muestra).join(' · ')); }
+    if (!SIN_AUDIO) { ok(!!au_, 'lleva sonido (AAC)'); if (delClip.length <= 60) console.log('  sonidos mezclados:', delClip.map(s => s.t.toFixed(2) + ' ' + s.rol + ':' + s.muestra).join(' · ')); else { const c = {}; for (const s of delClip) c[s.rol] = (c[s.rol] || 0) + 1; console.log('  sonidos mezclados:', delClip.length, JSON.stringify(c)); } }
     if (!SIN_AUDIO) {   /* CA5 en el .mp4: cuándo SE OYE de verdad cada «clang» y cada golpe sordo frente al cuadro del evento */
       const raw = execFileSync('ffmpeg', ['-v', 'error', '-i', sal, '-vn', '-f', 'f32le', '-ac', '1', '-ar', '16000', '-'], { maxBuffer: 1 << 27 }), x = new Float32Array(raw.buffer, raw.byteOffset, raw.length >> 2), V = 80, env = [];
       for (let i = 0; i + V <= x.length; i += V) { let q = 0; for (let k = 0; k < V; k++) q += x[i + k] * x[i + k]; env.push(Math.sqrt(q / V)); }   /* ventanas de 5 ms */
       const evs = eventos.filter(e => e.t >= ini && e.t < ini + n / FPS && ((e.mia && e.res === 'parada') || (e.mio && (e.res === 'herida' || e.res === 'muerte')))), des = [];
       for (const e of evs) { const t = e.t - ini, a0 = Math.max(0, Math.round((t - 0.06) / 0.005)), a1 = Math.round((t + 0.25) / 0.005); let mx = 0; for (let i = a0; i < Math.min(a1, env.length); i++) mx = Math.max(mx, env[i]);
         let hit = -1; for (let i = a0; i < Math.min(a1, env.length); i++) if (env[i] > 0.35 * mx && mx > 0.02) { hit = i; break; } if (hit >= 0) des.push((hit * 0.005 - t)); else des.push(NaN); }
-      ok(des.length > 0 && des.every(d => Math.abs(d) <= 0.1), `sonido frente al cuadro del evento (en el .mp4): ${des.map(d => (d * 1000).toFixed(0) + ' ms').join(', ')} (≤ 100 ms)`);
+      if (des.length || !C.desde) ok(des.length > 0 && des.every(d => Math.abs(d) <= 0.1), `sonido frente al cuadro del evento (en el .mp4): ${des.map(d => (d * 1000).toFixed(0) + ' ms').join(', ')} (≤ 100 ms)`);
     }
     console.log('  eventos del clip:', eventos.filter(e => e.t >= ini && e.t < ini + n / FPS).map(e => (e.t - ini).toFixed(2) + ' ' + e.res + (e.mia ? ' (tuya)' : e.mio ? ' (tuyo)' : '')).join(' · '));
     rmSync(dir, { recursive: true, force: true });

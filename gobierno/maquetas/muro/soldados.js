@@ -358,6 +358,7 @@ export async function crearHoplitas({ escena, cap = 96 }) {
     const gap = new Map(); for (const h of hombres) if (h.bloque && !gap.has(h.bloque)) gap.set(h.bloque, 99);
     for (const b of gap.keys()) for (const o of gap.keys()) if (o.bando !== b.bando && !o.roto) gap.set(b, Math.min(gap.get(b), Math.hypot(o.x - b.x, o.z - b.z)));
     /* al caído lo apartan los pies de los que pasan (v6; v8c: también girado, y desde donde se PINTA cada vivo; otra = segunda pasada, tras el paso atrás de las filas) */
+    const QUIETO_T = 1.5;   /* s desde que cae: después, el caído se queda donde quedó (solo se aparta mientras cae) */
     const RV = 0.78, ponCaido = (h, viv, otra) => { const m = h.muerto, O = m.ap || (m.ap = { x: 0, z: 0, a: 0 });
         /* v8c: además de correrse, el caído puede quedar algo girado en el suelo (hasta 0,9 rad): entre dos vivos a veces no cabe recto */
         const dir = (q, oa) => { const g = (oa && oa.a) || 0, c = Math.cos(g), s = Math.sin(g); return [q.dx * c - q.dz * s, q.dx * s + q.dz * c]; };
@@ -382,7 +383,8 @@ export async function crearHoplitas({ escena, cap = 96 }) {
         const relaja = N => { for (let it = 0; it < N; it++) { const [px, pz] = empuje(), pl = Math.hypot(px, pz), paso = dt > 0 ? Math.min(pl, 0.6 * dt) : pl * 0.7; if (pl <= 1e-4) break;
             O.x += px / pl * paso; O.z += pz / pl * paso; const ol = Math.hypot(O.x, O.z); if (ol > 0.6) { O.x *= 0.6 / ol; O.z *= 0.6 / ol; } } return empuje()[2]; };
         if (t - m.t > 0.3 && (otra || !(dt === 0 && m.apT === t))) {
-          if (dt > 0) { if (otra) return; relaja(1); const a0 = O.a || 0, r0 = empuje()[2]; if (r0 > 0) { let mejor = [r0, a0]; for (const da of [-0.05, 0.05]) { O.a = Math.max(-0.9, Math.min(0.9, a0 + da)); const r = empuje()[2]; if (r < mejor[0] - 1e-3) mejor = [r, O.a]; } O.a = a0 + Math.max(-0.4 * dt, Math.min(0.4 * dt, mejor[1] - a0)); } }
+          if (dt > 0) { if (otra || t - m.t > QUIETO_T) return; relaja(1);   /* VIVA-1 (usuario 06/12: «los caídos, en el suelo, se mueven»): posado ya, el muerto no se mueve más */
+            const a0 = O.a || 0, r0 = empuje()[2]; if (r0 > 0) { let mejor = [r0, a0]; for (const da of [-0.05, 0.05]) { O.a = Math.max(-0.9, Math.min(0.9, a0 + da)); const r = empuje()[2]; if (r < mejor[0] - 1e-3) mejor = [r, O.a]; } O.a = a0 + Math.max(-0.4 * dt, Math.min(0.4 * dt, mejor[1] - a0)); } }
           else { const a0 = O.a || 0, x0 = O.x, z0 = O.z; let mejor = null;
             for (const da of [0, -0.3, 0.3, -0.6, 0.6, -0.9, 0.9]) { O.a = Math.max(-0.9, Math.min(0.9, a0 + da)); O.x = x0; O.z = z0; const r = relaja(60); if (!mejor || r < mejor.r - 0.01) mejor = { r, a: O.a, x: O.x, z: O.z }; }
             O.a = mejor.a; O.x = mejor.x; O.z = mejor.z; m.apT = t; } }

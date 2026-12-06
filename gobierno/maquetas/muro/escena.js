@@ -140,11 +140,80 @@ const CH = crearChispas(escena);   /* v9: las chispas de bronce de tus paradas *
 let escParon = 1, PILOTO = null, B = null, HO = null, PO = null, pausa = false, vista = Q.get('vista') || null, sacude = 0, paron = 0, fin = null, acum = 0;
 /* v10a · lo medible: todo lo que pasa en el duelo queda apuntado en window.__muro (lo lee mide-duelo.mjs y lo mezcla graba-mur.mjs) */
 let reloj = 0, tCuadro = 0, nEv = 0, oculta = false, pintar = true, sinAviso = false, modoCH = 0, parDe = null;
-const REG = { relevos: [], sonidos: [], eventos: [], parones: [], tirones: [], fases: [], chispas: [], cam: { min: 99, n: 0, abierto: 0, visto: 0 } };
+const REG = { caen: [], relevos: [], sonidos: [], eventos: [], parones: [], tirones: [], fases: [], chispas: [], cam: { min: 99, n: 0, abierto: 0, visto: 0 } };
 window.__muro = Object.assign({ listo: false, errores: [] }, REG);
 const VARIANTES = { hierro: 4, madera: 4, clava: 2, herido: 5, esfuerzo: 3 };
 /* sue: apunta un sonido (para el vídeo) y lo toca de verdad (en la página). rol: 'clang' (la parada), 'sordo' (la herida), 'apoyo' */
-function sue(rol, grupo, v, pan, ev, vivo) { const i = rol === 'clang' ? 2 + (ev || 0) % 2 : 1 + (REG.sonidos.length * 7 + (ev || 0)) % VARIANTES[grupo];   /* el «clang»: solo las dos variantes de hierro que empiezan de golpe */ REG.sonidos.push({ t: tCuadro, grupo, muestra: grupo + i, rol, v, pan: +pan.toFixed(2), ev: ev || 0 }); if (vivo) try { vivo(); } catch (e) { /* sin sonido */ } }
+function sue(rol, grupo, v, pan, ev, vivo) { const i = rol === 'clang' ? 2 + (ev || 0) % 2 : 1 + (REG.sonidos.length * 7 + (ev || 0)) % VARIANTES[grupo];   /* el «clang»: solo las dos variantes de hierro que empiezan de golpe */ REG.sonidos.push({ t: tCuadro, grupo, muestra: grupo + i, rol, v, pan: +pan.toFixed(2), ev: ev || 0 }); if (PT.az) PT.ultimo = Math.max(PT.ultimo, tCuadro); if (vivo) try { vivo(); } catch (e) { /* sin sonido */ } }
+/* ---------- VIVA-1 · LA PARTITURA DEL CHOQUE DE 30 s (solo con ?choque30=1) ----------
+   Los seis momentos de gobierno/specs/BATALLA-VIVA.md («Contenido escrito»): (1) calma: viento y algún bronce suelto; (2) marcha: peán y pasos al
+   ritmo del avance de tu muro; (3) «¡Eleleú!» poco antes del contacto; (4) el estruendo del choque, lo más fuerte de la pieza; (5) el fragor: los golpes
+   del motor (eventos), golpes y voces sueltas en olas y cada caído con su caída y su quejido; (6) desde la huida: aclamación, pánico lejano y pasos
+   que se alejan. Sin bucle de fondo: si pasan más de 0,55 s sin nada desde el choque, se siembra un golpe o una voz.
+   Cada nota se apunta en REG.sonidos (instante del reloj, muestra, rol) para el vídeo y suena igual en la página (banco de js/gfx/sonido.js).
+   Determinista: la misma semilla da la misma partitura. */
+const PASO_M = 0.73;   /* m entre dos pisadas: media zancada de la marcha (soldados.js, zancadas de 'marcha' ≈ 1,46 m) */
+const PT = { az: null, hecho: {} };
+const azarDe = s => { let a = (s >>> 0) || 1; return () => { a ^= a << 13; a >>>= 0; a ^= a >>> 17; a ^= a << 5; a >>>= 0; return a / 4294967296; }; };
+function partituraInicia() { Object.assign(PT, { az: azarDe(SEMILLA * 7919 + 13), hecho: {}, ultimo: -9, dAnt: null, vC: 0, carga: null, choque: null, recorrido: 0, pie: 0, xA: null, zA: null, sigHuye: 23.5 }); }
+/* una nota de la partitura: se apunta y, si hay sonido en la página, suena (r: retraso en s; i: variante fija, desde 1) */
+function nota(rol, grupo, v, pan = 0, r = 0, i = 0) {
+  const n = (window.Sonido && window.Sonido.BANCO && window.Sonido.BANCO[grupo]) || VARIANTES[grupo] || 1; i = i || 1 + Math.floor(PT.az() * n);
+  REG.sonidos.push({ t: +(tCuadro + r).toFixed(4), grupo, muestra: grupo + i, rol, v: +v.toFixed(3), pan: +Math.max(-1, Math.min(1, pan)).toFixed(2), ev: 0 });
+  PT.ultimo = Math.max(PT.ultimo, tCuadro + r);
+  try { const S = window.Sonido; if (S && Son.listo()) S.muestra(grupo, { v: Math.min(1, v * 1.3), pan, retraso: r, i }); } catch (e) { /* sin sonido */ }
+}
+/* (4) el choque: todos los escudos a la vez, el empujón, el hierro, la madera, y el clamor de los dos muros */
+function chocan() {
+  const az = PT.az, al = (x, y) => x + az() * (y - x);
+  for (let i = 0; i < 4; i++) nota('choque', 'escudo', al(0.85, 1), al(-0.9, 0.9), i * 0.035 + al(0, 0.03), i + 1);
+  nota('choque', 'empuje', 0.95, -0.3, 0.05, 1); nota('choque', 'empuje', 0.9, 0.35, 0.13, 2);
+  nota('choque', 'hierro', 0.75, -0.6, 0.02); nota('choque', 'hierro', 0.65, 0.6, 0.1); nota('choque', 'madera', 0.75, 0.2, 0.01); nota('choque', 'madera', 0.65, -0.2, 0.18);
+  for (let i = 0; i < 8; i++) nota('choque', i % 2 ? 'escudo' : 'madera', al(0.35, 0.6), al(-1, 1), al(0.2, 0.9));
+  nota('choque', 'clamor', 0.8, 0, 0.04); nota('choque', 'masa', 0.45, 0, 0.35);
+}
+/* (5) un caído del motor (evento 'cae' o B.forzar.mata): su golpe contra el suelo y, encima, su quejido; más fuerte cuanto más cerca de la cámara */
+function caeSuena(e) {
+  if (!GUION || !PT.az) return; const d = Math.hypot(e.x - camara.position.x, e.z - camara.position.z), v = Math.max(0.3, Math.min(0.9, 1.1 - d / 25)), p = pan(e.x, e.z);
+  nota('caida', 'caida', v, p); nota('caida', PT.az() < 0.5 ? 'quejido' : 'herido', v * 0.75, p, 0.05);
+}
+/* cada paso del motor (1/30 s): lo que toca según el segundo y lo que pasa */
+function partitura() {
+  if (!GUION || !B || !PT.az) return;
+  const t = B.t, az = PT.az, al = (x, y) => x + az() * (y - x), una = (k, s, fn) => { if (t >= s && !PT.hecho[k]) { PT.hecho[k] = 1; fn(); } };
+  const a = B.bloque('a'), o = B.bloque('b'), d = Math.hypot(a.x - o.x, a.z - o.z);
+  if (PT.dAnt != null) PT.vC += ((PT.dAnt - d) * 30 - PT.vC) * 0.2; PT.dAnt = d;
+  /* (1) calma */
+  una('viento', 0, () => nota('calma', 'viento', 0.5, 0)); una('bronce1', 0.4, () => nota('calma', 'escudo', 0.1, -0.6)); una('bronce2', 1.2, () => nota('calma', 'escudo', 0.08, 0.5));
+  /* (2) marcha: una pisada cada PASO_M de lo que avanza de verdad tu muro (la tuya y las de al lado); algún escudo que roza; el peán */
+  if (PT.choque == null) {
+    if (PT.xA != null) PT.recorrido += Math.hypot(a.x - PT.xA, a.z - PT.zA); PT.xA = a.x; PT.zA = a.z;
+    if (PT.recorrido >= PASO_M) { PT.recorrido -= PASO_M; PT.pie ^= 1; const p = PT.pie ? -0.25 : 0.25;
+      nota('marcha', 'paso', 0.3, p); nota('marcha', 'paso', 0.12, -p * 3, al(0.03, 0.09)); nota('marcha', 'paso', 0.09, p * 3, al(0.06, 0.14));
+      if (az() < 0.2) nota('marcha', 'escudo', 0.07, al(-0.8, 0.8), al(0, 0.2)); }
+  }
+  una('pean1', 1.8, () => nota('marcha', 'canto', 0.3, -0.15, 0, 1)); una('pean2', 4.1, () => nota('marcha', 'canto', 0.3, 0.15, 0, 2));
+  /* (3) el grito de carga: cuando a la velocidad a la que se cierran faltan ≈ 1,3 s para el contacto (los centros quedan a ≈ 1,1 m al trabarse) */
+  if (PT.carga == null && PT.choque == null && PT.vC > 0.4 && (d - 1.1) / PT.vC <= 1.25) { PT.carga = t;
+    nota('carga', 'coro', 0.85, 0); nota('carga', 'grito', 0.55, -0.4, 0.08); nota('carga', 'grito', 0.5, 0.45, 0.16); nota('carga', 'grito', 0.45, 0, 0.27); nota('carga', 'clamor', 0.4, 0, 0.3); }
+  /* (4) el choque: el primer contacto de los dos muros (el motor marca dónde se traban) */
+  if (PT.choque == null && a.xC != null) { PT.choque = t; chocan(); }
+  /* (5) el fragor: mientras están trabados, golpes y voces sueltas en olas (la ola sube y baja cada ≈ 4 s) y nunca más de 0,55 s callado */
+  if (PT.choque != null && t > PT.choque + 0.9 && t < 26) {
+    const k = a.cols.filter(c => c.nEmp).length / Math.max(1, a.cols.length), ola = 0.55 + 0.45 * Math.sin((t - PT.choque) * 1.6), ritmo = (1.2 + 4.5 * k) * ola;
+    const hueco = tCuadro - PT.ultimo > 0.55;
+    if (hueco || az() < ritmo / 30) {
+      const q = az(), g = q < 0.3 ? 'escudo' : q < 0.48 ? 'hierro' : q < 0.62 ? 'madera' : q < 0.74 ? 'empuje' : q < 0.88 ? 'esfuerzo' : 'grito';
+      nota('fragor', g, al(0.12, 0.3) * (0.5 + 0.7 * ola) * (g === 'grito' ? 0.7 : 1), al(-0.9, 0.9));
+    }
+  }
+  /* (6) la huida: tu muro aclama, Argos grita de pánico a lo lejos y sus pasos se alejan */
+  una('panico1', 23.3, () => nota('huida', 'panico', 0.3, 0.55, 0, 1)); una('aclama1', 23.6, () => { nota('aclamacion', 'aclamacion', 0.65, -0.1); nota('aclamacion', 'grito', 0.35, 0.3, 0.4); });
+  una('panico2', 25.2, () => nota('huida', 'panico', 0.22, -0.5, 0, 2)); una('aclama2', 26.3, () => { nota('aclamacion', 'aclamacion', 0.55, 0.15); nota('aclamacion', 'coro', 0.4, 0, 0.6); });
+  una('panico3', 27.4, () => nota('huida', 'panico', 0.14, 0.3, 0, 3)); una('aclama3', 28.6, () => nota('aclamacion', 'aclamacion', 0.45, -0.2));
+  if (t >= PT.sigHuye && t < 30) { const v = 0.32 * Math.exp(-(t - 23.5) / 3.2); PT.sigHuye = t + al(0.22, 0.34); nota('huida', 'paso', Math.max(0.03, v), al(-0.6, 0.6)); }
+  if (t > 23 && tCuadro - PT.ultimo > 0.55) nota('huida', az() < 0.5 ? 'grito' : 'paso', 0.12, al(-0.7, 0.7));
+}
 const CAM_MIN = 1.25;   /* m mínimos entre la cámara del hombro y el yelmo de tu hombre */
 const TU = { col: 7 };   /* tu hombre: la primera fila, la punta derecha (el sitio del jefe en la falange griega: Tucídides 5.71; Heródoto 6.111) */
 function nueva({ za = 9, zb = -9, filasB = 8, semilla = SEMILLA } = {}) {
@@ -199,7 +268,7 @@ const GUION = Q.has('choque30'), T_GUION = Q.has('t') ? +Q.get('t') : null;
 const FASES = [[0, 'Avanzan'], [8, 'Escudo contra escudo'], [16, 'Caen los primeros'], [24, 'Se rompe y huye']];   /* v10b: cuatro rótulos cortos (CA6) */
 let hecho = {};
 function guionInicia() {
-  hecho = {}; muere = {}; nueva({ za: 9.6, zb: -9.6, semilla: SEMILLA }); B.orden('a', { avance: 1 }); B.orden('b', { avance: 1 }); B.tu.auto = true;
+  hecho = {}; muere = {}; partituraInicia(); nueva({ za: 9.6, zb: -9.6, semilla: SEMILLA }); B.orden('a', { avance: 1 }); B.orden('b', { avance: 1 }); B.tu.auto = true;
 }
 /* las órdenes en su segundo (por el reloj de la batalla: lo mismo a tiempo real que simulado) */
 function guion() {
@@ -322,13 +391,14 @@ function eventos(L, callado = false) {
         sacude = Math.max(sacude, heri ? 0.55 : 0.35);
       }
     } else if (e.tipo === 'arma' && !callado && e.a === (yo && yo.id)) { const q = B.porId(e.de); sue('apoyo', 'esfuerzo', 0.3, pan(q.x, q.z), 0, () => Son.esfuerzo(pan(q.x, q.z), 0.6)); }
-    else if (e.tipo === 'cae' && PO) PO.sopla(e.x, H(e.x, e.z), e.z, 1);
+    else if (e.tipo === 'cae') { if (PO) PO.sopla(e.x, H(e.x, e.z), e.z, 1); if (!callado) { REG.caen.push({ t: tCuadro, tB: B.t, id: e.id, bando: e.bando }); caeSuena(e); } }
     else if (e.tipo === 'rompe') fin = e.bloque === 'b' ? '¡Argos huye! Has roto su muro' : 'Tu muro se rompe';
   }
 }
 
 /* ---------- la cámara: el hombro del oficial, o arriba ---------- */
 const camP = new THREE.Vector3(), camM = new THREE.Vector3(); let camLista = false; const RELEVO = { id: null, x: 0, z: 0, t0: -9, de: [0, 0], hecho: true }, REL_T = 1.0, REL_COLA = 0.3, camAnt = new THREE.Vector3();
+const ANDA = { B: null };   /* VIVA-1: el paso y el choque de la cámara del hombro */
 function apunta(dt) {
   const yo = B.tu.hombre() || B.hombres.find(h => h.bloque.id === 'a' && h.vivo), b = B.bloque('a'), F = [Math.sin(b.yaw), -Math.cos(b.yaw)], R = [Math.cos(b.yaw), Math.sin(b.yaw)];
   let p, m;
@@ -372,7 +442,20 @@ function apunta(dt) {
     if (dd < CAM_MIN) { const q = CAM_MIN / Math.max(dd, 1e-3), ux = dd < 1e-3 ? R[0] : dx, uz = dd < 1e-3 ? R[1] : dz, uy = dd < 1e-3 ? 0.3 : dy, ul = Math.hypot(ux, uy, uz) || 1; camara.position.set(hx + ux / ul * CAM_MIN, cy + uy / ul * CAM_MIN, hz + uz / ul * CAM_MIN); } }
   /* durante el relevo (y REL_COLA s después) la cámara no salta aunque el nuevo hombre la aparte al pasar (CAM_MIN): se acerca a su sitio poco a poco */
   if (rel && !CAM && reloj - RELEVO.t0 < REL_T + REL_COLA) camara.position.lerpVectors(camAnt, camara.position, Math.min(1, dt * 7)); camAnt.copy(camara.position);
-  if (sacude > 0) { const s = sacude * sacude * 0.06, az = k => { const v = Math.sin(reloj * 91.7 + k * 17.3) * 43758.5453; return v - Math.floor(v); }; camara.position.x += (az(1) - 0.5) * s; camara.position.y += (az(2) - 0.5) * s; }   /* determinista: la misma sacudida cada vez que se pinta el mismo cuadro */
+  /* VIVA-1 · CA4: en el hombro la cámara anda con el paso de tu hombre (vaivén vertical y algo de lado, por lo que avanza de verdad; quieto, nada) y da una
+     sacudida en el choque (el contacto del guion o el primer contacto de tu columna) que se apaga en ≈ 0,3 s. Arriba: nada; el cine no cambia */
+  const VV = window.__muro.camVaiven = { y: 0, x: 0, sac: 0, amp: 0 };
+  if (ANDA.B !== B) Object.assign(ANDA, { B, x: null, z: null, fase: 0, amp: 0, t0: null, hecho: false, id: null });
+  if (rel && !CAM && yo.vivo) {
+    const dd = ANDA.x == null || ANDA.id !== yo.id ? 0 : Math.hypot(yo.x - ANDA.x, yo.z - ANDA.z); ANDA.x = yo.x; ANDA.z = yo.z; ANDA.id = yo.id;
+    const vel = dt > 0 ? dd / dt : 0; ANDA.amp += ((vel > 0.3 && vel < 4 ? 1 : 0) - ANDA.amp) * Math.min(1, dt * 6); ANDA.fase += Math.min(dd, 0.2) / PASO_M * Math.PI;   /* una pisada cada PASO_M */
+    VV.y = ANDA.amp * 0.036 * (Math.abs(Math.sin(ANDA.fase)) - 0.5); VV.x = ANDA.amp * 0.012 * Math.sin(ANDA.fase); VV.amp = ANDA.amp;
+    const col = B.bloque('a').cols[yo.col], choca = GUION ? PT.choque != null : !!(col && col.nEmp);
+    if (choca && !ANDA.hecho) { ANDA.hecho = true; ANDA.t0 = reloj; }
+  }
+  if (rel && !CAM && ANDA.t0 != null && reloj - ANDA.t0 < 0.6) { const u = reloj - ANDA.t0, e = 0.1 * Math.exp(-u / 0.1); VV.y += e * Math.cos(u * 88); VV.x += e * 0.6 * Math.sin(u * 69); VV.sac = Math.hypot(e * Math.cos(u * 88), e * 0.6 * Math.sin(u * 69)); }
+  camara.position.y += VV.y; camara.position.x += R[0] * VV.x; camara.position.z += R[1] * VV.x;
+  if (sacude > 0 && vista !== 'arriba') { const s = sacude * sacude * 0.06, az = k => { const v = Math.sin(reloj * 91.7 + k * 17.3) * 43758.5453; return v - Math.floor(v); }; camara.position.x += (az(1) - 0.5) * s; camara.position.y += (az(2) - 0.5) * s; }   /* determinista: la misma sacudida cada vez que se pinta el mismo cuadro */
   camara.lookAt(camM); ajustaBruma(escena, camara);
   if (SILUETA && escena.fog) { if ('density' in escena.fog) escena.fog.density = 0; else { escena.fog.near = 1e4; escena.fog.far = 1e5; } }
 }
@@ -440,7 +523,11 @@ for (const id of ['bFalange', 'bFalange2']) $(id).addEventListener('click', () =
 $('ordenes').addEventListener('click', e => { const o = e.target.closest('[data-o]'); if (!o) return; B.orden('a', { avance: +o.dataset.o, giro: 0 }); for (const x of $('ordenes').querySelectorAll('[data-o]')) x.classList.toggle('on', x === o); });
 $('bVista').addEventListener('click', () => ponVista(vista === 'arriba' ? (GUION ? 'cine' : 'oficial') : 'arriba'));
 $('bRepite').addEventListener('click', () => { if (GUION) { guionInicia(); pausa = false; } else nueva(); ponVista(vista); });
-addEventListener('pointerdown', () => { try { Son.inicia(); } catch (e) { /* sin sonido */ } }, { once: true });
+addEventListener('pointerdown', () => { try { Son.inicia(); if (GUION) Son.carga().then(() => { const S = window.Sonido; if (S) S.fondo('viento', 0); }); } catch (e) { /* sin sonido */ } }, { once: true });   /* VIVA-1: en el choque de 30 s el viento lo pone la partitura (sin bucle de fondo) */
+/* VIVA-1 · el botón de silencio: uno solo; alterna el interruptor del juego (Sonido.on / Sonido.off, que se recuerda) */
+const bSon = $('bSon'), pintaSon = () => { const on = !!(window.Sonido && window.Sonido.activo); bSon.textContent = on ? '🔊' : '🔇'; bSon.setAttribute('aria-label', on ? 'Quitar el sonido' : 'Poner el sonido'); bSon.title = bSon.getAttribute('aria-label'); bSon.classList.toggle('mudo', !on); };
+bSon.addEventListener('click', () => { const S = window.Sonido; if (!S) return; if (S.activo) S.off(); else S.on(); pintaSon(); });
+pintaSon();
 
 /* ---------- el bucle ---------- */
 let tAnt = performance.now(), tSon = 0, tTira = 0;
@@ -455,8 +542,8 @@ function avanza(dtR) {
       if (paron > 0) { paron -= dtR; if (parDe) parDe.real += dtR; }   /* parón REAL: lo que dura de verdad el parón (cuadros de reloj) */
       /* v10c3 · el parón entra y sale en rampa (de 1 a 0,12 en ~0,07 s y vuelta): de golpe, el pie que iba a 17 cm por cuadro frenaba en seco (salto de postura, CA12) */
       escParon += Math.max(-dtR / 0.07 * 0.88, Math.min(dtR / 0.07 * 0.88, (paron > 0 ? 0.12 : 1) - escParon)); const esc = escParon;
-      acum += dtR * esc; while (acum >= 1 / 30) { acum -= 1 / 30; const e = B.paso(1 / 30); guion(); eventos(e); }
-      tSon += dtR; if (tSon > 0.5) { tSon = 0; const k = B.bloques[0].cols.filter(c => c.nEmp).length / 8; try { Son.lucha(k); } catch (e) { /* sin sonido */ } }
+      acum += dtR * esc; while (acum >= 1 / 30) { acum -= 1 / 30; const e = B.paso(1 / 30); guion(); eventos(e); partitura(); }
+      tSon += dtR; if (tSon > 0.5 && !GUION) { tSon = 0; const k = B.bloques[0].cols.filter(c => c.nEmp).length / 8; try { Son.lucha(k); } catch (e) { /* sin sonido */ } }
       polvoChoque(dtR);
       PO.paso(dtR, camara); CH.paso(dtR);
     }
