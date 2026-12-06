@@ -26,6 +26,9 @@ Calibración 6,4 (vale). Nota **8,2** (+0,6 sobre 7,6): duelo 8,0, se mueve 8,0,
 Fallos: (1) chispazo = puntitos 1–2 cuadros, rival abierto tapado por tu hombre, «pulsar pronto» no abre (0/42); (2) marcha agachada igual en todos; (3) luz azul de mediodía en marcha y huida, piel rosada lisa, yelmos iguales.
 **Freno 4**: el conjunto sube ≥ 0,5, pero tres apartados suben < 0,5 → la spec manda parar y preguntar (tramo 3 o cerrar). Es la única pregunta que toca hacerle: una sola, con capturas de OB-P1x2 y la página. Recomendación: (A) tramo 3 corto y dirigido a los 3 fallos (≈3 M + examen) [rec.]; (B) cerrar el muro con 8,2 y que él ponga su nota.
 
+## Última hora (04:32): PN10 cerrada, 7,0
+PN10 (`602ec02d`, 5,85 M de tope 6): examen 7,0 (Historias 6, Mundo vivo 5): brazos como porras, horoi que no se ven caer, axon sin letras, guía vieja. El vigía 11 abrió **PN10b** (session id en list_sessions, etiqueta tarea:PN10b; 1,5 M, tope 3). Al acabar: si ≥ 8 → PN11; si < 8 → otro arreglo corto. PN10b avisará «al vigía activo» (lo busca con list_sessions).
+
 ## Politeia (cadena PN8 → PN12, examen PN13, en `pl10-motor`)
 PN7g 7,5 (4,05 M, pasó el doble del tope: avisado); PN8 **8,2** (4,19 M); PN9 **8,1** (5,10 M); PN10 en marcha. Vuelta A ≈ 39 M de ~70.
 Leve que arrastra tres tareas: tocar con la cámara girando elige al de al lado (en PN10 con prioridad).

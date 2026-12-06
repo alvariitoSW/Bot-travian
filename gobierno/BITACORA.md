@@ -8,6 +8,7 @@ todo el trabajo que se está haciendo»). El texto entero de antes sigue en git:
 Lo hecho, con su commit y su parte, está en `TABLERO.md`.
 
 ## Decisiones del usuario (literal o casi)
+- 06/12/2026 (04:32 UTC) — **PN10 cerrada** (5,85 M): la Asamblea y la ley de Solón; examen corto **7,0, no pasa** (brazos como porras, horoi, axon sin letras, guía vieja). Abierta **PN10b** (arreglo corto, 1,5 M, tope 3), sin preguntar.
 - 06/12/2026 (03:55 UTC) — **Segundo examen del muro OB-P1x2: 8,2** (+0,6; calibración 6,4). No pasa el 9; freno 4 (tres apartados suben < 0,5) → una pregunta al usuario, la hace el vigía 12 (ver relevo).
 - 06/12/2026 (03:40 UTC) — **OB-P1v10g cerrada** (≈3,2 M): 5 clips CMU con licencia; en uso solo la carrera de huida (marcha erguida y empuje retirados: rompían pies y cruces); MUR-04/10/13 regrabados; página v9.c. Abierto el segundo examen **OB-P1x2** (`session_01QiKC38UoAthjVEekfesYxk`). **Relevo**: el vigía 11 se cierra (43 % de contexto); parte `partes/2026-12-06-VIGIA11-relevo.md`; el 12 lo abre el usuario.
 - 06/12/2026 (02:35 UTC) — **PN9 cerrada** (5,10 M de 3, tope 6): el tiempo contado (saltos, relevo, envejecer, glosas, mapa tumbado); examen corto **8,1, pasa** (CA4, CA5, CA7, CA13, CA29, CA32 ✔). Abierta **PN10** (la ley de Solón en la Asamblea; 3 M, tope 6). Politeia lleva ≈39 M en la vuelta A (tope ~70).
