@@ -19,7 +19,12 @@ La revisión del lunes que tenía programada (`trig_01CxhWXdP1AjH6P9bEf2FX4n`) e
 | Qué | Sesión | Rama | Al acabar |
 |---|---|---|---|
 | PN10 la ley de Solón en la Asamblea | `session_01QiKC38mWktMQkWhY9s48Pf` | `pl10-motor` | si ≥ 8 → abrir **PN11** con el bloque «Encargo» de specs/POLITEIA.md (en `pl10-motor`) + sus leves; si < 8 → arreglo corto de lo que diga el examen y reexamen, sin preguntar |
-| OB-P1x2 segundo examen calibrado del muro | `session_01QiKC38UoAthjVEekfesYxk` | `ob-p1-muro-hoplitas` | si ≥ 9 → enseñarle al usuario la página (https://claude.ai/artifact/PPPhJLeBHpetKbjzPVS1um) para su nota (OB-P1u; freno 5); si < 9 → ver freno 4 abajo |
+| OB-P1x2 (CERRADO: 8,2) | `session_01QiKC38UoAthjVEekfesYxk` | `ob-p1-muro-hoplitas` | ver «Última hora» |
+
+## Última hora (03:52): OB-P1x2 cerrado
+Calibración 6,4 (vale). Nota **8,2** (+0,6 sobre 7,6): duelo 8,0, se mueve 8,0, mando 8,5, móvil 8,5; de cerca, guion e imagen 8,0 sin subir. No pasa el 9; puertas comprobadas ✔ (CA25, CA12, CA14, CA1–CA4); sin mirar CA11 y CA20. Gasto 1,06 M. Parte `partes/2026-12-06-OB-P1x2.md` (`8b28a884`).
+Fallos: (1) chispazo = puntitos 1–2 cuadros, rival abierto tapado por tu hombre, «pulsar pronto» no abre (0/42); (2) marcha agachada igual en todos; (3) luz azul de mediodía en marcha y huida, piel rosada lisa, yelmos iguales.
+**Freno 4**: el conjunto sube ≥ 0,5, pero tres apartados suben < 0,5 → la spec manda parar y preguntar (tramo 3 o cerrar). Es la única pregunta que toca hacerle: una sola, con capturas de OB-P1x2 y la página. Recomendación: (A) tramo 3 corto y dirigido a los 3 fallos (≈3 M + examen) [rec.]; (B) cerrar el muro con 8,2 y que él ponga su nota.
 
 ## Politeia (cadena PN8 → PN12, examen PN13, en `pl10-motor`)
 PN7g 7,5 (4,05 M, pasó el doble del tope: avisado); PN8 **8,2** (4,19 M); PN9 **8,1** (5,10 M); PN10 en marcha. Vuelta A ≈ 39 M de ~70.
