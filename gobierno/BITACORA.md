@@ -8,6 +8,7 @@ todo el trabajo que se está haciendo»). El texto entero de antes sigue en git:
 Lo hecho, con su commit y su parte, está en `TABLERO.md`.
 
 ## Decisiones del usuario (literal o casi)
+- 06/12/2026 (15:33 UTC) — **CERCA-2 cerrada** (3,1 M): el muro de cerca con piel a contraluz, yelmos distintos, tarde dorada, lanza con punta y chispa del canto; examen calibrado 8,0 en duelo, de cerca e imagen (no llega al 9 de cerca; freno: no hay otra vuelta de cerca). Abierta **VIVA-2** (batalla de verdad).
 - 06/12/2026 (14:12 UTC) — **CERCA-1 cerrada a medias** (5,2 M, tope 6): el duelo con amago, tanteo, cinco respuestas y ritmo irregular; caídos quietos (CA34 ✔). Examen: «El duelo» 6,5→7,5, «El golpe llega» 5,5→7,0. Abierta **CERCA-2** con sus pases (lanza con punta, chispa del canto, vídeo con ritmo).
 - 06/12/2026 (12:01 UTC) — **PN12d cerrada** (1,61 M): examen calibrado 7,6 (tumbado y edades arreglados; flojo Personajes 6,5). Sin más relevos: abierto **PN13**, examen de puerta de la vuelta A.
 - 06/12/2026 (11:22 UTC) — **PN12c cerrada** (1,74 M; pasó su tope de 1,6): examen 6,5 con otro examinador (PN12b: 7,92); fallan tumbado, edades de Fócilo, venda. Abierta **PN12d**, último relevo, con examinador calibrado. Avisado el usuario del exceso.

@@ -68,6 +68,9 @@ PN12d (1,61 M, en el tope): calibrado 8,0 vs 8,17; nota 7,6 (Personajes 6,5: car
 ## Última hora (14:12): CERCA-1 a medias → CERCA-2 abierta
 CERCA-1 (`4dbeaf27`, 5,2 M de 3, tope 6): duelo con amago, cinco respuestas, ritmo irregular, chispa y rival visibles, caídos 0 cm (CA34 ✔; CA13, CA35 ◐); examen «El duelo» 6,5→7,5, «El golpe llega» 5,5→7,0; no se enseña aún. Página v13. Abierta **CERCA-2** (etiqueta tarea:CERCA-2) con los pases. Luego VIVA-2.
 
+## Última hora (15:33): CERCA-2 cerrada → VIVA-2 abierta
+CERCA-2 (3,1 M): de cerca (piel a contraluz, yelmos de tres bronces, tarde dorada, lanza con punta, chispa del canto); examen calibrado: duelo 8,0, de cerca 8,0, su imagen 8,0; se puede enseñar «por poco»; dos suben < 0,5 → no hay otra vuelta de cerca. Página v14. Abierta **VIVA-2** (etiqueta tarea:VIVA-2). Luego VIVA-3…VIVA-6.
+
 ## Politeia (cadena PN8 → PN12, examen PN13, en `pl10-motor`)
 PN7g 7,5 (4,05 M, pasó el doble del tope: avisado); PN8 **8,2** (4,19 M); PN9 **8,1** (5,10 M); PN10 en marcha. Vuelta A ≈ 39 M de ~70.
 Leve que arrastra tres tareas: tocar con la cámara girando elige al de al lado (en PN10 con prioridad).
