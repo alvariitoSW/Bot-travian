@@ -611,6 +611,14 @@ export async function crearHoplitas({ escena, cap = 96 }) {
       const y0 = Math.min(...vs.map(i => po.getY(i))), bajos = vs.filter(i => po.getY(i) < y0 + 0.03);
       PTS['talon' + lado] = bajos.reduce((m, i) => po.getZ(i) < po.getZ(m) ? i : m); PTS['punta' + lado] = bajos.reduce((m, i) => po.getZ(i) > po.getZ(m) ? i : m); }
     for (const [k, nom, alto] of [['cabeza', 'head', 1], ['mano', 'wrist.R', 0], ['manoL', 'wrist.L', 0], ['cadera', 'spine05', 0]]) { const ib = j.huesos.indexOf(nom); let m = -1; for (let i = 0; i < po.count; i++) if (si.getX(i) === ib && sw.getX(i) > 0.9 && (m < 0 || (alto && po.getY(i) > po.getY(m)))) m = i; PTS[k] = m; }
+    /* CERCA-2 · el CANTO del aspis: 16 vértices del borde de la cara (uno por sector de 22,5°) y el del centro, para que el chispazo nazca en el canto de verdad */
+    { const idx = nv.idx0 || nv.geo.index.array, vs = new Set(); let t = 0; for (const [nom, k] of Object.entries(j.piezas)) { if (nom === 'escudo_frenteb') for (let q = t * 3; q < (t + k) * 3; q++) vs.add(idx[q]); t += k; }
+      const L = [...vs], P3 = v => [po.getX(v), po.getY(v), po.getZ(v)], ce = [0, 1, 2].map(r => L.reduce((a, v) => a + P3(v)[r], 0) / L.length), dd = v => Math.hypot(...P3(v).map((x, r) => x - ce[r]));
+      const rr = Math.max(...L.map(dd)), cen = L.reduce((m, v) => dd(v) < dd(m) ? v : m), bo = L.filter(v => dd(v) > rr * 0.95);
+      const a0 = P3(bo[0]).map((x, r) => x - ce[r]), l0 = Math.hypot(...a0), e1 = a0.map(x => x / l0), b0 = P3(bo[Math.floor(bo.length / 3)]).map((x, r) => x - ce[r]);
+      const nr = [e1[1] * b0[2] - e1[2] * b0[1], e1[2] * b0[0] - e1[0] * b0[2], e1[0] * b0[1] - e1[1] * b0[0]], ln = Math.hypot(...nr) || 1, n = nr.map(x => x / ln), e2 = [n[1] * e1[2] - n[2] * e1[1], n[2] * e1[0] - n[0] * e1[2], n[0] * e1[1] - n[1] * e1[0]];
+      const sec = new Array(16).fill(-1); for (const v of bo) { const d = P3(v).map((x, r) => x - ce[r]), g = Math.floor(((Math.atan2(d[0] * e2[0] + d[1] * e2[1] + d[2] * e2[2], d[0] * e1[0] + d[1] * e1[1] + d[2] * e1[2]) / (2 * Math.PI)) + 1) % 1 * 16); if (sec[g] < 0) sec[g] = v; }
+      PTS.aspisC = cen; sec.forEach((v, g) => { if (v >= 0) PTS['canto' + g] = v; }); }
     PTS.pecho = j.huesos.indexOf('spine03'); return PTS;
   }
   /* un vértice del nivel fino en el cuadro f de la tabla (espacio del modelo) */

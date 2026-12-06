@@ -129,7 +129,13 @@ function bordeAspis(par, atk, ux, uz) {
   const C = [c.manoL[0] + ux * 0.12, c.manoL[1] + 0.02, c.manoL[2] + uz * 0.12], rx = -uz, rz = ux, P = L ? L.punta : [C[0], C[1] + 1, C[2]];
   const scr = q => { _v.set(q[0], q[1], q[2]).project(camara); return [_v.x * innerWidth / 2, _v.y * innerHeight / 2, _v.z]; }, hd = c.cabeza ? scr(c.cabeza) : null, lejos = 0.15 * innerHeight;
   let mejor = null, sobra = null;
-  for (let g = 0; g < 360; g += 15) { const a = g * Math.PI / 180, k = Math.cos(a), w = Math.sin(a), q = [C[0] + rx * k * R_ASPIS + ux * 0.04, C[1] + w * R_ASPIS, C[2] + rz * k * R_ASPIS + uz * 0.04];
+  /* CERCA-2 · si el cuerpo pintado trae el CANTO del aspis (16 vértices del borde de su cara), se usa ese: el chispazo nace en el canto de verdad, no en un círculo supuesto */
+  const cantos = []; for (let g = 0; g < 16; g++) if (c['canto' + g]) cantos.push(c['canto' + g]);
+  const Cc = cantos.length >= 8 && c.aspisC ? c.aspisC : null;
+  if (Cc) { C[0] = Cc[0]; C[1] = Cc[1]; C[2] = Cc[2]; }
+  const prueba = Cc ? cantos.map(q => { const o = [q[0] - Cc[0], q[1] - Cc[1], q[2] - Cc[2]], l = Math.hypot(...o) || 1; return [q[0] + o[0] / l * 0.03, q[1] + o[1] / l * 0.03, q[2] + o[2] / l * 0.03, o[1] / l]; })   /* 3 cm por fuera del canto: el chispazo no tapa la cara */
+    : Array.from({ length: 24 }, (_, i) => { const a = i * 15 * Math.PI / 180, k = Math.cos(a), w = Math.sin(a); return [C[0] + rx * k * R_ASPIS + ux * 0.04, C[1] + w * R_ASPIS, C[2] + rz * k * R_ASPIS + uz * 0.04, w]; });
+  for (const p4 of prueba) { const q = p4.slice(0, 3), w = p4[3];
     const d = Math.hypot(q[0] - P[0], q[1] - P[1], q[2] - P[2]), sp = hd ? scr(q) : null, dp = sp ? (sp[1] < hd[1] ? Math.abs(sp[0] - hd[0]) : Math.hypot(sp[0] - hd[0], sp[1] - hd[1])) : 1e9;   /* lejos del yelmo y del cuerpo que cuelga de él (lo que tapa su espalda) */
     if (w > 0.5 || q[1] > c.cabeza[1] - 0.3) continue;   /* del canto de arriba, como mucho a las «dos» o las «diez» del reloj: nunca a la altura del yelmo */
     if (dp >= lejos && (!mejor || d < mejor[0])) mejor = [d, q]; if (!sobra || dp > sobra[0]) sobra = [dp, q]; }
@@ -137,6 +143,26 @@ function bordeAspis(par, atk, ux, uz) {
   return q;
 }
 const CH = crearChispas(escena);   /* v9: las chispas de bronce de tus paradas */
+/* CERCA-2 · EL AVISO ES UNA LANZA: la lanza del rival que arma se pinta otra vez encima como una lanza roja que se lee desde el hombro (8–12 m): asta fina
+   (2,4 cm) y una punta de hoja (un rombo de 34 × 11 cm, más grande que la de verdad: licencia de juego) en el extremo que va a tu hombre. Con luz propia para
+   que se vea redonda, no una cinta plana. Mallas sueltas (no InstancedMesh): la medida de choques no la cuenta. window.__muro.sinAviso la apaga. */
+const AVISO = (() => {
+  const mat = new THREE.MeshLambertMaterial({ color: '#ff4a2e', emissive: '#b02008', fog: false }), g = new THREE.Group();
+  const asta = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 1, 8, 1).translate(0, 0.5, 0), mat);   /* de 0 a 1 en Y: se escala al largo */
+  const hoja = new THREE.Mesh(new THREE.OctahedronGeometry(1, 0).scale(0.055, 0.17, 0.022).translate(0, 0.1, 0), mat);   /* rombo: la hoja; su base en la punta del asta */
+  for (const m of [asta, hoja]) { m.frustumCulled = false; m.renderOrder = 5; g.add(m); }
+  g.visible = false; escena.add(g);
+  const A = new THREE.Vector3(), Bp = new THREE.Vector3(), U = new THREE.Vector3(), Y = new THREE.Vector3(0, 1, 0);
+  return { g, mat, pon(lz, latido) {
+    if (!lz) { g.visible = false; return; }
+    A.fromArray(lz.regaton); Bp.fromArray(lz.punta); U.subVectors(Bp, A); const L = U.length(); if (L < 0.1) { g.visible = false; return; } U.divideScalar(L);
+    const largo = L - 0.12;   /* el asta acaba donde nace la hoja */
+    asta.position.copy(A); asta.quaternion.setFromUnitVectors(Y, U); asta.scale.set(1, largo, 1);
+    hoja.position.copy(A).addScaledVector(U, largo); hoja.quaternion.copy(asta.quaternion);
+    /* la hoja de canto a la cámara no se ve: se gira sobre el asta para enseñar su cara ancha */
+    const ve = camara.position.clone().sub(hoja.position), pr = ve.sub(U.clone().multiplyScalar(ve.dot(U))); if (pr.lengthSq() > 1e-6) { const z = new THREE.Vector3(0, 0, 1).applyQuaternion(hoja.quaternion), a = Math.atan2(z.clone().cross(pr).dot(U), z.dot(pr)); hoja.rotateY(a); }
+    mat.emissive.setRGB(0.69 * latido, 0.13 * latido, 0.03 * latido); g.visible = true; } };
+})();
 let escParon = 1, PILOTO = null, B = null, HO = null, PO = null, pausa = false, vista = Q.get('vista') || null, sacude = 0, paron = 0, fin = null, acum = 0;
 /* v10a · lo medible: todo lo que pasa en el duelo queda apuntado en window.__muro (lo lee mide-duelo.mjs y lo mezcla graba-mur.mjs) */
 let reloj = 0, tCuadro = 0, nEv = 0, oculta = false, pintar = true, sinAviso = false, modoCH = 0, parDe = null;
@@ -221,7 +247,7 @@ function nueva({ za = 9, zb = -9, filasB = 8, semilla = SEMILLA } = {}) {
     { id: 'a', bando: 'a', tropa: 'hoplita', frente: 8, filas: 8, x: 0, z: za, yaw: 0 },
     { id: 'b', bando: 'b', tropa: 'hoplita', frente: 8, filas: filasB, x: 0, z: zb, yaw: Math.PI }], tu: { bloque: 'a', col: TU.col } });
   B.orden('b', { avance: 1 }); fin = null; raya.visible = false; if (PO) PO.limpia(); $('bRepite').hidden = true; window.__muro.B = B;
-  PILOTO = Q.has('piloto') ? crearPiloto(B) : null;
+  PILOTO = Q.has('piloto') ? crearPiloto(B, Q.has('psem') ? { semilla: +Q.get('psem') } : {}) : null;   /* CERCA-2: &psem=n, otra semilla del piloto */
 }
 const quietos = () => { for (const h of B.hombres) h.d = { fase: 'guardia', sig: 1e9 }; };
 const correr = (s, fn) => { for (let i = 0; i < Math.round(s * 30); i++) { const e = B.paso(1 / 30); guion(); eventos(e, true); if (fn) fn(e); if (PO) { polvoChoque(1 / 30); PO.paso(1 / 30, camara); } } };
@@ -489,9 +515,10 @@ function pinta() {
   const ver = (x, z) => (PLANO && frustum.intersectsSphere(ESF.set(V3.set(x, H(x, z) + 1.1, z), 1.25))) || frustum.containsPoint(V3.set(x, H(x, z) + 0.9, z)) || frustum.containsPoint(V3.set(x, H(x, z) + 2.2, z)) || frustum.containsPoint(V3.set(x, H(x, z), z));
   const yo = B.tu.hombre();
   const r0 = yo && yo.vivo && !LEJOS() ? (yo.rival || B.rivalDe(yo)) : null, f0 = r0 && r0.d.fase;
-  HO.resalta(!sinAviso && r0 && (f0 === 'arma' || f0 === 'golpe') ? r0 : null, '#ff4a2e');   /* v9: solo su lanza avisa, y solo mientras arma; abierto se lee por su postura */
+  HO.resalta(null, '#ff4a2e');   /* CERCA-2: el brillo sobre su malla ya no avisa (se leía como cinta): avisa la lanza de AVISO, después de pintar */   /* v9: solo su lanza avisa, y solo mientras arma; abierto se lee por su postura */
   HO.masa(vista === 'arriba' ? 0 : 1);
   HO.pinta(B.hombres, camara, B.t, { oculta: LEJOS() ? null : yo, lejosCam: LEJOS() ? 0 : 0.85, ver, H, adel: pausa ? 0 : Math.min(acum, 1 / 30) });
+  AVISO.pon(!sinAviso && r0 && (f0 === 'arma' || f0 === 'golpe') ? HO.lanzaDe(r0) : null, 0.8 + 0.2 * Math.sin(reloj * 11));   /* CERCA-2: solo su lanza avisa, y solo mientras arma o golpea */
   let n = 0; for (const h of B.hombres) { if (h.fuera || n >= 260) continue;
     if (h.vivo) { const sx = h.x - SOMBRA.dx * 2.35, sz = h.z - SOMBRA.dz * 2.35; QD.setFromAxisAngle(EJE_Y, SOMBRA.giro); PD.set(sx, H(sx, sz) + 0.03, sz); ED.set(0.72, 1, 5.4); M4.compose(PD, QD, ED); sombras.setMatrixAt(n++, M4); continue; }   /* sol bajo: la sombra, larga y hacia el otro lado */
     /* el caído: tierra pisada y oscura bajo su cuerpo, a lo largo (que se lea entre la hierba) */
