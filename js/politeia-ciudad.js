@@ -798,7 +798,8 @@ function crearCiudad(opciones, R) {
       dialogo.primera = !!primera; dialogo.t0 = performance.now();   // PN7: la primera vez, su frase de presentación (Timón, Megacles)
       if (fria(M) && p.voz === 'nobles') p.gest = { tipo: 'brazos', t0: estado.t, dur: 1.6 };
       const ultimo = M.ratos === 1 && !M.fin && acts.length ? '<p class="pc-ultimo">☀ Último rato: luego vuelves a casa</p>' : '';   // PN8 (CA3 · E11): nunca se cierra la estación sin este aviso
-      decir(cabecera(v) + ultimo + `<p class="pc-frase">«${html(gl(primera || (propone && !crisisAjena && !M.fin ? propone : elegir(sal[clave] || sal.defecto))))}»</p><div class="pc-frases">` +
+      const vu = p.voz === 'puerta' && p.vuelta ? `<p class="pc-vuelta" style="font-style:italic;margin:0 0 .3em;opacity:.85">${html(p.vuelta.frase)}</p>` : '';   // PN11 (CA20): la estación en que Timón vuelve
+      decir(cabecera(v) + ultimo + vu + `<p class="pc-frase">«${html(gl(v.vuelve || primera || (propone && !crisisAjena && !M.fin ? propone : elegir(sal[clave] || sal.defecto))))}»</p><div class="pc-frases">` +
         acts.map((a, i) => `<button type="button" data-i="${i}" data-a="${html(a.id)}"><b>${html(gl(a.textoTimon || a.texto.replace(/\s*\([^)]*nivel[^)]*\)/, '')))}</b><small>${html(gl(a.pistaTimon || pistaCoste(a)))}</small></button>`).join('') +
         (M.fin ? '' : '<button type="button" data-i="-1" class="pc-no"><b>Ahora no</b></button>') + '</div>');
       if (M.fin) { p.gest = { tipo: 'asiente', t0: estado.t, dur: 1.4 }; tCierre = setTimeout(cerrarDialogo, 3000); }
@@ -1089,7 +1090,7 @@ function irALugar(id) {
         if (w) { solon.anda = true; if (llego) { if (solon.atasco) estado.ruta = null; else R.shift(); } }
         else { solon.anda = !llego; if (llego) { const dest = estado.destino; estado.destino = null; solon.anda = false; const q = estado.queHablar; estado.queHablar = null; if (q) llegarA(q, dest); else estado.sel = null; } }   /* PN7f: al llegar (o atascado) a por quien se tocó: habla, rodea o avisa */
       } else if (!estado.hablando) solon.anda = false;
-      for (const p of gente) { if (p === solon) continue; if (p.estatico || p.oculta || p === estado.hablando) { p.anda = false; continue; } if (estado.hablando === p) continue; pasear(p, dt); }
+      for (const p of gente) { if (p === solon || p.patrulla) continue; if (p.estatico || p.oculta || p === estado.hablando) { p.anda = false; continue; } if (estado.hablando === p) continue; pasear(p, dt); }
     }
     /* PN8 (CA48 · E12): fin de estación en el mundo. La cámara va de una parada a otra (lo que cambió), alta y girando despacio */
     if (cam.vuelo) { const V = cam.vuelo; V.tt += dt; const i = Math.min(V.paradas.length - 1, Math.floor(V.tt * 1000 / V.ms)), q = V.paradas[i];   // en tiempo de juego: cada parada se ve aunque vaya a tirones
@@ -1101,7 +1102,7 @@ function irALugar(id) {
       cam.foco = q; if (P.i !== i) { P.i = i; cam.az = q.az; cam.d = q.d; cam.el = q.el; P.parada = q.nombre || ''; if (q.ini) q.ini(); } if (q.cada) q.cada(P.tt - t0, dt); if (!q.quieta) cam.az += dt * 0.05;
       if (P.tt >= t0 + dur(q) && i === P.par.length - 1 && !P.fija) { cam.paseo = null; cam.foco = null; P.sigue(); } }
     for (const m of axPrismas) m.rotation.y += dt * 0.25;
-    if (cam.salto) pasoSalto(dt); else if (cam.relevo) pasoRelevo(dt); else if (cam.asam) pasoAsam(dt); else if (cam.sal) pasoSal(dt); pasoSalMundo(dt);   // PN11: Salamina   // PN9 (CA5): el relevo   // PN9 (CA4): el salto de años mueve la cámara
+    if (cam.salto) pasoSalto(dt); else if (cam.relevo) pasoRelevo(dt); else if (cam.asam) pasoAsam(dt); else if (cam.sal) pasoSal(dt); pasoSalMundo(dt); pasoCrisisMundo(dt);   // PN11: Salamina, la peste y la guerra   // PN9 (CA5): el relevo   // PN9 (CA4): el salto de años mueve la cámara
     // cámara de seguimiento
     const fo = cam.foco, objX = cam.mapa ? 2 : fo ? fo.x : cam.fija ? cam.tx : solon.x, objZ = cam.mapa ? -16 : fo ? fo.z : cam.fija ? cam.tz : solon.z;
     cam.tx = lerp(cam.tx, objX, 1 - Math.exp(-dt * (cam.mapa ? 5 : 8))); cam.tz = lerp(cam.tz, objZ, 1 - Math.exp(-dt * (cam.mapa ? 5 : 8)));
@@ -1309,7 +1310,7 @@ function irALugar(id) {
     const nv = clamp(Math.round(2 + cu.concordia / 100 * 6), 2, 8); vecinosNP.forEach((p, i) => { p.oculta = i >= nv; });   // concordia: más o menos vecinos en el ágora
     if (megacles && estado.hablando !== megacles) megacles.yaw = fria(M) ? Math.atan2(MEG.x - LUG.agora.x, MEG.z - LUG.agora.z) : 0.2;   // sin apoyo de la Costa, Megacles te da la espalda
     const mu = r.mundo || {}, fuera = mu.horoi === 'arrancados' || !!(r.leyes && r.leyes.seisactia === 'en_pie');   // PN10c: los horoi según el mundo del motor (también con el reparto)
-    if (!caida) horoi.visible = !fuera; if (barcoRes) barcoRes.visible = !!mu.rescatados; for (const p of rescatados) p.oculta = !mu.rescatados; ponerSenales(mu.senales || []); salMundoDe(mu);   // PN11: Salamina en la bahía
+    if (!caida) horoi.visible = !fuera; if (barcoRes) barcoRes.visible = !!mu.rescatados; for (const p of rescatados) p.oculta = !mu.rescatados; ponerSenales(mu.senales || []); salMundoDe(mu); crisisMundoDe(r); timonDeVuelta(r);   // PN11: Salamina en la bahía
     /* más estado en el mundo */
     secoMeta = hambre ? 1 : 0; humos.forEach((h, i) => { h.off = hambre && i % 2 === 1; });
     const plata = cu.plata ?? r.plata ?? 0; for (const g of cargaGrupos) g.visible = plata >= 0; for (const g of plataGrupos) g.visible = plata >= 60;
@@ -1901,6 +1902,89 @@ function irALugar(id) {
     if (!cam.sal && !cam.asam && !cam.salto && !cam.relevo && !cam.paseo && !cam.vuelo && !cam.mapa && !dialogo && !guiaPaso && introI < 0 && ultM && !ultM.fin && ultM.paso === 1 && !(ultM.dilemas || {}).salamina
       && !(ultM.glosas || []).includes('escena:salamina') && Math.hypot(solon.x - LUG.asamblea.x, solon.z - LUG.asamblea.z) < 14) iniciarRecita();   /* CA17: en el verano de 594, al llegar a la Asamblea */
   }
+  /* ---------------- PN11 (CA21 · CA22): la peste y la guerra se ven en la ciudad ----------------
+     Peste: tres piras de leña en las afueras, tras el santuario, con columnas de humo oscuro (el mismo humo de bocanadas suaves que
+     las casas y la hoguera de Salamina, más oscuro y más alto), y el santuario cerrado: cordón con ramas delante de la puerta y dos
+     cuervos posados. Guerra: ocho hoplitas que patrullan en grupo entre la puerta y el ágora, y tres fuegos de vigía en los montes
+     del borde. Todo sale con la crisis abierta en el motor y se va al cerrarse. Sin reglas nuevas: solo se lee resumen(M).crisis.
+     Las piras de cadáveres en la peste: Tucídides 2.52 (la peste de Atenas, 430 a.C.; aquí, licencia de juego en tiempos de Solón).
+     Fuegos de vigía (phryktoriai): Esquilo, Agamenón 281–316; Tucídides 2.94. Hoplitas con escudo redondo y lanza: época arcaica. */
+  const LENA = new THREE.MeshLambertMaterial({ color: 0x4a3220 }), fuegoCr = discoTex('255,170,60', 1);
+  const humoDenso = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d');   // el humo de las piras: los mismos lóbulos suaves, más densos (si no, se pierde contra los árboles)
+    for (const [x, y, r, a] of [[32, 34, 24, 0.95], [22, 30, 14, 0.7], [42, 28, 13, 0.7], [30, 44, 12, 0.6], [40, 40, 11, 0.55]]) { const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, `rgba(255,255,255,${a})`); gr.addColorStop(0.55, `rgba(255,255,255,${a * 0.6})`); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); }
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
+  const humoPesteBajo = new THREE.Color(0x3c3733), humoPesteAlto = new THREE.Color(0x77716b);
+  function fogata(x, z, k, oscuro) {   // pira de troncos cruzados, llamas altas y una columna de humo que sube y se tuerce con el viento
+    const g = new THREE.Group(), y = H(x, z); g.position.set(x, y, z); scene.add(g);
+    const tronco = new THREE.CylinderGeometry(0.16, 0.18, 2.4, 6).rotateZ(Math.PI / 2);
+    for (let c = 0; c < 4; c++) for (let i = 0; i < 4; i++) { const m = new THREE.Mesh(tronco, LENA); m.position.set(0, 0.2 + c * 0.32, (i - 1.5) * 0.5); m.rotation.y = c % 2 ? Math.PI / 2 : 0; m.castShadow = true; g.add(m); }
+    g.scale.setScalar(k); const llamas = [], humo = [];
+    for (const [yy, kk, c] of [[1.6, 2.2, 0xff6a18], [2.0, 1.6, 0xffa838], [2.5, 1.0, 0xffe9a0]]) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: fuegoCr, color: c, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false })); s.position.y = yy; s.renderOrder = 6; g.add(s); llamas.push({ s, k: kk, y: yy }); }
+    for (let i = 0; i < 26; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: humoDenso, transparent: true, depthWrite: false, opacity: 0, fog: false })); s.renderOrder = 5; s.material.rotation = i * 2.4; g.add(s); humo.push({ s, t: i / 26 * 10, j: Math.sin(i * 7.3 + x) }); }
+    return { g, llamas, humo, oscuro, x, y, z, k };
+  }
+  function pasoFogata(f, t, dt) {
+    for (const L of f.llamas) { const q = 1 + 0.18 * Math.sin(t * 11 + L.y * 3) + 0.1 * Math.sin(t * 23 + L.k); L.s.scale.set(L.k * q * 0.7, L.k * q * 1.6, 1); L.s.position.y = L.y + 0.15 * Math.sin(t * 7 + L.k); }
+    const bajo = f.oscuro ? humoPesteBajo : humoBajo, alto = f.oscuro ? humoPesteAlto : humoAlto;
+    for (const h of f.humo) { h.t = (h.t + dt) % 10; const u = h.t / 10; h.s.position.set(-u * u * 6 + h.j * 0.6 * u, 2.6 + u * 17, -u * 2 + h.j * 0.4 * u); h.s.scale.setScalar(2.6 + Math.pow(u, 0.7) * 8 + (h.j + 1) * 0.4);
+      h.s.material.color.copy(bajo).lerp(alto, Math.min(1, u * 1.3)); h.s.material.opacity = Math.min(1, u / 0.05) * Math.pow(1 - u, 0.9); }
+  }
+  let crisisM = null;
+  const RUTA_HOP = [[29, 8.5], [24, 6.5], [19, 6.8], [14, 6.2], [9.5, 7.5], [14, 6.2], [19, 6.8], [24, 6.5]];   // ida y vuelta entre la puerta y el ágora, por la calle de tu casa
+  const rutaHop = (() => { const L = [0]; for (let i = 1; i <= RUTA_HOP.length; i++) { const a = RUTA_HOP[i - 1], b = RUTA_HOP[i % RUTA_HOP.length]; L.push(L[i - 1] + Math.hypot(b[0] - a[0], b[1] - a[1])); } return L; })();
+  function puntoHop(s) { const T = rutaHop[rutaHop.length - 1]; s = ((s % T) + T) % T; let i = 0; while (rutaHop[i + 1] < s) i++; const a = RUTA_HOP[i], b = RUTA_HOP[(i + 1) % RUTA_HOP.length], u = (s - rutaHop[i]) / (rutaHop[i + 1] - rutaHop[i]); return { x: a[0] + (b[0] - a[0]) * u, z: a[1] + (b[1] - a[1]) * u, yaw: Math.atan2(b[0] - a[0], b[1] - a[1]) }; }
+  function crearCrisisMundo() {
+    if (crisisM || !solon || !UN.getUnit('hoplitas')) return crisisM; const S = LUG.santuario, yS = Hsan;
+    const piras = [[7.5, -3, 1.45], [13, -11, 1.35], [-8, -14, 1.55]].map(([dx, dz, k]) => fogata(S.x + dx, S.z + dz, k, true));
+    /* el santuario cerrado: dos postes, una cuerda y ramas colgadas delante de la puerta; dos cuervos posados en los postes */
+    const cierre = new THREE.Group(); cierre.position.set(S.x, yS, S.z + 7.4); scene.add(cierre);
+    const palo = new THREE.CylinderGeometry(0.09, 0.11, 1.7, 6), cuerda = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 7.2, 5).rotateZ(Math.PI / 2), new THREE.MeshLambertMaterial({ color: 0x8a6a3e }));
+    for (const sx of [-3.6, 3.6]) { const m = new THREE.Mesh(palo, PORRA); m.position.set(sx, 0.85, 0); m.castShadow = true; cierre.add(m); }
+    cuerda.position.y = 1.35; cierre.add(cuerda); const barra = cuerda.clone(); barra.position.y = 0.7; cierre.add(barra);
+    const hoja = new THREE.MeshLambertMaterial({ color: 0x4d5a2e }), rama = new THREE.ConeGeometry(0.14, 0.7, 5);
+    for (let i = 0; i < 9; i++) { const m = new THREE.Mesh(rama, hoja); m.position.set(-3.2 + i * 0.8, 0.95, 0.05); m.rotation.set(Math.PI, 0, (i % 2 ? 0.5 : -0.45)); cierre.add(m); }
+    for (const r of [0.62, -0.62]) { const m = new THREE.Mesh(new THREE.BoxGeometry(0.22, 3.0, 0.08), PORRA); m.position.set(0, 1.25, -1.2); m.rotation.z = r; m.castShadow = true; cierre.add(m); }   // dos tablas en aspa: la puerta, atrancada
+    const negro = new THREE.MeshLambertMaterial({ color: 0x151515 }), pico = new THREE.MeshLambertMaterial({ color: 0x2a2a2a });
+    for (const [sx, gy] of [[-3.6, 0.6], [3.6, -0.9]]) { const c = new THREE.Group(); c.position.set(sx, 1.78, 0); c.rotation.y = gy; cierre.add(c);
+      const cu = new THREE.Mesh(new THREE.SphereGeometry(0.16, 8, 6), negro); cu.scale.set(0.8, 0.85, 1.5); cu.position.y = 0.13; c.add(cu);
+      const ca = new THREE.Mesh(new THREE.SphereGeometry(0.09, 8, 6), negro); ca.position.set(0, 0.3, 0.2); c.add(ca);
+      const pi = new THREE.Mesh(new THREE.ConeGeometry(0.035, 0.14, 5).rotateX(Math.PI / 2), pico); pi.position.set(0, 0.29, 0.33); c.add(pi);
+      const co = new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.3, 4).rotateX(-Math.PI / 2 - 0.4), negro); co.position.set(0, 0.1, -0.3); c.add(co); }
+    /* la guerra: fuegos de vigía en los montes del borde y una patrulla de ocho hoplitas */
+    const vigias = [[-46, -118], [18, -134], [78, -112]].map(([x, z]) => fogata(x, z, 2.6, false));
+    const hop = []; for (let i = 0; i < 8; i++) { const p = persona('hoplitas', '#8a2a1c', RUTA_HOP[0][0], RUTA_HOP[0][1], 0.45, 'Hoplita'); if (!p) break; p.patrulla = true; p.oculta = true; p.fila = i >> 1; p.lado = i % 2 ? 1 : -1; hop.push(p); }
+    crisisM = { piras, cierre, vigias, hop, s: 0, peste: false, guerra: false }; return crisisM;
+  }
+  function crisisMundoDe(r) {   // desde aplicarMotor
+    if (!crearCrisisMundo()) return; const C = crisisM; C.peste = r.crisis.some((c) => c.tipo === 'peste'); C.guerra = r.crisis.some((c) => c.tipo === 'guerra');
+    for (const f of C.piras) f.g.visible = C.peste; C.cierre.visible = C.peste; if (sacerdote) sacerdote.yaw = C.peste ? 0.4 : -0.4;   // el sacerdote, fuera del cordón, de espaldas al templo
+    for (const f of C.vigias) f.g.visible = C.guerra; for (const p of C.hop) p.oculta = !C.guerra;
+  }
+  function pasoCrisisMundo(dt) {
+    if (!crisisM) { crearCrisisMundo(); if (crisisM && ultM) aplicarMotor(); return; } const C = crisisM, t = estado.t;
+    if (C.peste) for (const f of C.piras) pasoFogata(f, t, dt);
+    if (C.guerra) { for (const f of C.vigias) pasoFogata(f, t, dt); C.s += dt * 1.05 * (API.hopVel ?? 1);
+      for (const p of C.hop) { const q = puntoHop(C.s - p.fila * 1.5), d = puntoHop(C.s - p.fila * 1.5 + 0.3), yaw = Math.atan2(d.x - q.x, d.z - q.z); p.x = q.x + Math.cos(yaw) * 0.55 * p.lado; p.z = q.z - Math.sin(yaw) * 0.55 * p.lado; p.yaw = yaw; p.anda = true; p.vel = 1; } }
+  }
+  /* para el examinador y las pruebas: cuántas piras, hoplitas y fuegos caen dentro de la pantalla, y si el santuario está cerrado en cuadro */
+  function crisisVista() {
+    const C = crisisM; if (!C) return null; camera.updateMatrixWorld(); const v = new THREE.Vector3();
+    const dentro = (x, y, z) => { v.set(x, y, z).project(camera); return v.z < 1 && Math.abs(v.x) < 0.97 && Math.abs(v.y) < 0.97; };
+    return { peste: C.peste, guerra: C.guerra, piras: C.piras.filter((f) => f.g.visible).length, pirasVis: C.piras.filter((f) => f.g.visible && (dentro(f.x, f.y + 1.5, f.z) || dentro(f.x + 3, f.y + 10, f.z - 1))).length,
+      santuarioCerrado: C.cierre.visible, cierreVis: C.cierre.visible && dentro(C.cierre.position.x, C.cierre.position.y + 1, C.cierre.position.z), sacerdoteDentro: !!sacerdote && !sacerdote.oculta && Math.hypot(sacerdote.x - LUG.santuario.x, sacerdote.z - LUG.santuario.z - 1.5) < 5.5,
+      hoplitas: C.hop.filter((p) => !p.oculta).length, hoplitasVis: C.hop.filter((p) => !p.oculta && dentro(p.x, Hp(p.x, p.z) + 0.9, p.z)).length,
+      fuegos: C.vigias.filter((f) => f.g.visible).length, fuegosVis: C.vigias.filter((f) => f.g.visible && (dentro(f.x, f.y + 4, f.z) || dentro(f.x + 6, f.y + 25, f.z - 2))).length };
+  }
+  function crisisQuitar(tipo) { if (!ultM) return false; ultM.crisis = ultM.crisis.filter((c) => c.tipo !== tipo); aplicarMotor(); return true; }
+  function crisisPoner(tipo) { if (!ultM) return false; if (!ultM.crisis.some((c) => c.tipo === tipo)) ultM.crisis.push({ tipo, nivel: 2, max: 2, aviso: false, desde: ultM.paso, atend: false }); aplicarMotor(); return true; }
+  /* PN11 (CA20): Timón vuelve. La estación de su vuelta, a tu puerta: él (libre o rescatado) o, si se perdió, su hijo (modelo de joven) */
+  let timonFig = null;
+  function timonDeVuelta(r) {
+    const p = gente.find((q) => q.voz === 'puerta'); if (!p) return; const tv = r.timon && r.timon.vuelve ? r.timon : null, hijo = !!tv && tv.estado === 'perdido';
+    if (!timonFig) timonFig = { padre: p.obj, hijo: null }; if (hijo && !timonFig.hijo && glbs[FIG_HEREDERO]) { const o = glbs[FIG_HEREDERO].clone(true); o.traverse((m) => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = false; } }); o.rotation.order = 'YXZ'; o.visible = false; scene.add(o); timonFig.hijo = o; }
+    const quiere = hijo && timonFig.hijo ? timonFig.hijo : timonFig.padre; if (p.obj !== quiere) { p.obj.visible = false; p.obj = quiere; }
+    p.nombre = hijo ? 'Hijo de Timón' : 'Timón'; p.oculta = false; p.vuelta = tv;
+  }
   function ponerGorro(on) {   // gorro de viaje (petaso de fieltro, ala ancha): malla sencilla sobre la cabeza de Solón
     if (!solon || !solon.obj) return; if (!gorro) { gorro = new THREE.Group(); const fi = new THREE.MeshLambertMaterial({ color: 0x8a6a3e });
       const ala = new THREE.Mesh(new THREE.CylinderGeometry(0.27, 0.27, 0.025, 20), fi), copa = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.13, 0.13, 14), fi); copa.position.y = 0.075; ala.castShadow = copa.castShadow = true; gorro.add(ala, copa); }
@@ -2061,6 +2145,14 @@ function irALugar(id) {
       for (let k = 0; k < 6 && !M2.fin && M2.paso < 1; k++) G.jugar(M2, 'cerrar');
       if (M2.fin || M2.paso !== 1) return false; aplicarMotor(M2); if (opciones.alCambiar) opciones.alCambiar(M2);
       solon.x = LUG.asamblea.x + 2; solon.z = LUG.asamblea.z + 8; cam.tx = solon.x; cam.tz = solon.z; return !!iniciarRecita(); }
+    /* PN11 (CA21 · CA22 · CA20): E21, peste abierta y Solón ante el santuario cerrado con las piras detrás; E22, guerra abierta y la
+       patrulla de hoplitas pasando ante tu casa (fuegos de vigía en los montes); E05, la estación en que vuelve Timón, hablando con él */
+    if (id === 'E21' || id === 'E22') { guiaFin(); crisisPoner(id === 'E21' ? 'peste' : 'guerra'); if (!crisisM) return false;
+      if (id === 'E21') { solon.x = LUG.santuario.x + 1; solon.z = LUG.santuario.z + 16; solon.yaw = Math.atan2(LUG.santuario.x + 6 - solon.x, LUG.santuario.z - 6 - solon.z); }
+      else { crisisM.s = rutaHop[2] + 1.5; solon.x = ARRANQUE.x; solon.z = ARRANQUE.z; solon.yaw = Math.PI; }
+      solon.anda = false; estado.destino = null; cam.tx = solon.x; cam.tz = solon.z; alHombro(); cam.az = solon.yaw + Math.PI; cam.d = id === 'E21' ? 13 : 15; cam.el = id === 'E21' ? 0.3 : 0.3; return true; }   /* plano abierto: el humo y el cielo; la patrulla y los montes */
+    if (id === 'E05') { guiaFin(); const M2 = ultM; for (let k = 0; k < 8 && !M2.fin && M2.paso < 2; k++) G.jugar(M2, 'cerrar');
+      if (M2.fin || M2.paso !== 2) return false; aplicarMotor(M2); if (opciones.alCambiar) opciones.alCambiar(M2); return hablarCon('puerta'); }
     if (id === 'E12') { guiaVa('e'); hablarCon('nobles'); responder(0); cerrarDialogo(); hablarCon('casa'); const i = dialogo ? dialogo.acts.findIndex((a) => a.id === 'cerrar') : -1; return i >= 0 && responder(i) && !!cam.vuelo; }
     return false;
   }
@@ -2097,6 +2189,7 @@ function irALugar(id) {
       if (Z && Z.naves) r.naves = Z.naves.map((n) => ({ d: Math.round((n.obj.position.x - SAL_F.x) * salDir.x + (n.obj.position.z - SAL_F.z) * salDir.z),   /* cuánto han avanzado hacia Salamina (m) */ vis: !!dentro(n.obj.position.x, 1.5, n.obj.position.z) }));
       if (salM) r.mundo = { hoguera: salM.hog.visible, hogueraVis: salM.hog.visible && dentro(SAL_O.x, SAL_O.y + 8, SAL_O.z), velas: salM.velas.filter((o) => o.visible).length, velasVis: salM.velas.filter((o) => o.visible && dentro(o.position.x, 8, o.position.z)).length, bandera: salM.bandera.visible, embajadores: salM.emb.filter((o) => o.visible).length, barcosPuerto: barcos.filter((b) => b.obj.visible).length };
       return r; },
+    crisisVista, crisisQuitar, crisisPoner, hopVel: 1, timonVista: () => { const p = gente.find((q) => q.voz === 'puerta'); return p ? { nombre: p.nombre, hijo: !!timonFig && p.obj === timonFig.hijo, vuelta: p.vuelta || null, d: +Math.hypot(p.x - solon.x, p.z - solon.z).toFixed(1), habla: estado.hablando === p, texto: estado.hablando === p ? bocadillo.textContent : '' } : null; },
     asamD: 18, asamCercaD: null, asamCorroS: 3, asamOradorS: 5, asamSolonS: 3.5, asamGrupoS: 3.2, asamResultadoS: 5, asamAlto: null, rngVoto: null, asambleasVistas: 0, asamArg: (a) => elegirArg(a),
     asam: () => { const Z = cam.asam; if (!Z) return null; camera.updateMatrixWorld(); const v = new THREE.Vector3(), W = innerWidth, Hh = innerHeight;
       const dentro = (x, y, z) => { v.set(x, y, z).project(camera); const sx = (v.x + 1) / 2 * W, sy = (1 - v.y) / 2 * Hh; return v.z < 1 && sx > 0 && sx < W && sy > 0 && sy < Hh ? [sx, sy] : null; };
@@ -2157,7 +2250,7 @@ function irALugar(id) {
   }
   async function cargar() {
     await new Promise((ok) => { if (voces()) return ok(); const sc = document.createElement('script'); sc.src = 'js/politeia-voces.js'; sc.onload = sc.onerror = () => ok(); document.head.appendChild(sc); });   // las voces (datos puros)
-    await Promise.all([preloadStatic(['grie_casa', 'grie_casa_b', 'grie_casa_c', 'grie_casa_d', 'grie_casa_e', 'grie_templo', 'barco', 'aserradero', 'olivo', 'cipres', 'pino', 'prop_mesa', 'prop_cesto', 'prop_sacos', 'prop_vaso', 'prop_caja', 'prop_cajas', 'prop_carreta', 'prop_pozo']), UN.preload(['ciudadana', 'sacerdote']), ...[...new Set([...Object.values(MODS), ...EXTRA_GLB])].map(async (id) => { glbs[id] = await leerGLB('assets/personajes/' + id + '.glb'); })]);
+    await Promise.all([preloadStatic(['grie_casa', 'grie_casa_b', 'grie_casa_c', 'grie_casa_d', 'grie_casa_e', 'grie_templo', 'barco', 'aserradero', 'olivo', 'cipres', 'pino', 'prop_mesa', 'prop_cesto', 'prop_sacos', 'prop_vaso', 'prop_caja', 'prop_cajas', 'prop_carreta', 'prop_pozo']), UN.preload(['ciudadana', 'sacerdote', 'hoplitas']), ...[...new Set([...Object.values(MODS), ...EXTRA_GLB])].map(async (id) => { glbs[id] = await leerGLB('assets/personajes/' + id + '.glb'); })]);
     if (muerto) return;
     for (const [k, m] of Object.entries(listas)) {
       const g = staticInstances(k, m); if (!g) { console.warn('Falta la pieza', k); continue; }

@@ -325,10 +325,40 @@ async function tramoPN11a() {
   console.log('      PN11a en ' + Math.round((Date.now() - t0) / 1000) + ' s');
   ok(errores.length === e0, 'PN11a: 0 errores de consola (' + errores.slice(e0).join(' | ').slice(0, 300) + ')');
 }
+/* PN11b (CA21 · CA22 · CA20): la peste y la guerra a la vista, y Timón vuelve. E21 → piras ≥ 2 y santuario cerrado en cuadro; se cura
+   la peste → 0 piras y santuario abierto. E22 → ≥ 6 hoplitas en pantalla y fuegos de vigía; se acaba la guerra → 0. E05 → Timón a tu
+   puerta con la frase de su vuelta. Uso: node test/politeia-ciudad.test.mjs --pn11b [--capturas] (a 2×: POL-22-peste[-tumbado],
+   POL-23-guerra[-tumbado], POL-05-timon); PN11_VER=<carpeta> deja las mismas a 1× para mirar mientras se construye */
+async function tramoPN11b() {
+  const e0 = errores.length, t0 = Date.now();
+  for (const [W, Hh] of [[390, 844], [844, 390]]) {
+    const g = await abrirPagina(W, Hh, CAP ? 2 : 1), P = (f, a) => g.evaluate(f, a), V = () => P(() => window.__pciudad.crisisVista()), et = 'PN11b ' + (W > Hh ? 'tumbado' : 'de pie'), tb = W > Hh ? '-tumbado' : '';
+    const cap = (n) => CAP || process.env.PN11_VER ? g.screenshot({ path: path.join(CAP ? DIR : process.env.PN11_VER, n + '.jpg'), type: 'jpeg', quality: 90 }) : null;
+    await P(() => window.__pciudad.saltarGuia());
+    ok(await P(() => window.__pciudad.escena('E21')), et + ': E21 abre la peste ante el santuario'); await esperar(g, 5000);
+    let v = await V(); ok(v && v.peste && v.pirasVis >= 2 && v.cierreVis && !v.sacerdoteDentro, `${et}: peste → ${v && v.pirasVis}/${v && v.piras} piras en cuadro, santuario cerrado en cuadro (${v && v.cierreVis})`);
+    await cap('POL-22-peste' + tb);
+    await P(() => window.__pciudad.crisisQuitar('peste')); await esperar(g, 800); v = await V();
+    ok(!v.peste && v.piras === 0 && !v.santuarioCerrado, `${et}: curada la peste → ${v.piras} piras, santuario abierto (${!v.santuarioCerrado})`);
+    await P(() => { window.__pciudad.hopVel = 0.3; });   // la patrulla anda, pero despacio: a 2× por software el cuadro es más lento
+    ok(await P(() => window.__pciudad.escena('E22')), et + ': E22 abre la guerra'); await esperar(g, 5000);
+    v = await V(); ok(v && v.guerra && v.hoplitasVis >= 6 && v.fuegos >= 2, `${et}: guerra → ${v && v.hoplitasVis}/${v && v.hoplitas} hoplitas en pantalla, ${v && v.fuegos} fuegos de vigía (${v && v.fuegosVis} en cuadro)`);
+    await cap('POL-23-guerra' + tb);
+    await P(() => window.__pciudad.crisisQuitar('guerra')); await esperar(g, 800); v = await V();
+    ok(!v.guerra && v.hoplitas === 0 && v.fuegos === 0, `${et}: acabada la guerra → ${v.hoplitas} hoplitas, ${v.fuegos} fuegos`);
+    if (W < Hh) { ok(await P(() => window.__pciudad.escena('E05')), et + ': E05 abre la vuelta de Timón'); await esperar(g, 3000);
+      const tv = await P(() => window.__pciudad.timonVista()), fr = tv && tv.vuelta && tv.vuelta.frase || '';
+      ok(tv && tv.vuelta && tv.habla && fr && tv.texto.includes(fr) && (tv.vuelta.estado === 'perdido' ? tv.nombre === 'Hijo de Timón' && tv.hijo : tv.nombre === 'Timón'), `${et}: ${tv && tv.nombre} (${tv && tv.vuelta && tv.vuelta.estado}, paso ${tv && tv.vuelta && tv.vuelta.paso}) a ${tv && tv.d} m dice «${fr.slice(0, 50)}…»`);
+      await cap('POL-05-timon'); }
+    await g.context().close();
+  }
+  console.log('      PN11b en ' + Math.round((Date.now() - t0) / 1000) + ' s');
+  ok(errores.length === e0, 'PN11b: 0 errores de consola (' + errores.slice(e0).join(' | ').slice(0, 300) + ')');
+}
 const PN9B = process.argv.includes('--pn9b');
 const PN10A = process.argv.includes('--pn10a'), PN10B = process.argv.includes('--pn10b');   // PN9b: solo el relevo, la glosa y Timón (≈ 3 min); --pn9 pasa los dos tramos
 try {
-  if (process.argv.includes('--pn11a')) await tramoPN11a(); else if (process.argv.includes('--pn10d')) await tramoPN10d(); else if (process.argv.includes('--pn10c')) await tramoPN10c(); else if (PN10B) await tramoPN10b(); else if (PN10A) await tramoPN10a(); else if (PN9B) await tramoPN9b(); else if (PN9) { await tramoPN9(); await tramoPN9b(); } else {
+  if (process.argv.includes('--pn11b')) await tramoPN11b(); else if (process.argv.includes('--pn11a')) await tramoPN11a(); else if (process.argv.includes('--pn10d')) await tramoPN10d(); else if (process.argv.includes('--pn10c')) await tramoPN10c(); else if (PN10B) await tramoPN10b(); else if (PN10A) await tramoPN10a(); else if (PN9B) await tramoPN9b(); else if (PN9) { await tramoPN9(); await tramoPN9b(); } else {
   // ---------- vertical 390x844 ----------
   const p = SOLO.length ? null : await abrirPagina(390, 844);
   if (p) {
