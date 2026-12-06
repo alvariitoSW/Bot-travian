@@ -26,7 +26,7 @@ const pesa = d => readdirSync(d, { withFileTypes: true }).reduce((s, e) => s + (
 const MB = pesa(DIR) / 1048576;
 const html = readFileSync(DIR + '/index.html', 'utf8'), bases = (html.match(/<base\s/gi) || []).length;
 if (bases) mal(`index.html publicado tiene ${bases} <base href>`);
-const mp4 = readdirSync(DIR + '/gobierno/capturas-tarea').filter(f => /^MUR-.*\.mp4$/.test(f));
+const mp4 = readdirSync(DIR + '/gobierno/capturas-tarea').filter(f => /^(VIVA|MUR)-.*\.mp4$/.test(f));
 
 /* 2) servidor: solo responde bajo la ruta honda */
 const TIPOS = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json', '.css': 'text/css',
