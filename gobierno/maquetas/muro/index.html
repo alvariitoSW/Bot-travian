@@ -93,7 +93,7 @@ body.arriba .banda{background:linear-gradient(rgba(18,14,10,.55),rgba(18,14,10,0
 <section id="respaldo" hidden aria-live="polite">
   <div class="aviso"><h2 id="rTit">No se pudo formar el muro</h2><p id="rMotivo" style="margin-top:8px"></p></div>
   <div class="cine">
-    <div class="bts"><button type="button" id="rChoque" class="si">Choque 30 s</button><button type="button" id="rDuelo">Duelo de cerca</button></div>
+    <div class="bts"><button type="button" id="rChoque" class="si">Choque (fila viva)</button><button type="button" id="rDuelo">Duelo de cerca</button></div>
     <video id="rVideo" controls playsinline preload="metadata"></video>
   </div>
   <div class="bts"><button type="button" id="rVer" class="si">▶ Ver en vídeo</button><button type="button" id="rOtra">Probar el 3D otra vez</button><button type="button" id="rCierra" hidden>Volver al 3D</button></div>
@@ -102,9 +102,9 @@ body.arriba .banda{background:linear-gradient(rgba(18,14,10,.55),rgba(18,14,10,0
 <script>
 (function(){
   var R=document.getElementById('respaldo'),V=document.getElementById('rVideo'),cual='choque30',hecho=false,ESPERA=45000,t0=Date.now();
-  var DIR='gobierno/capturas-tarea/OB-P1m-';
-  function vertical(){return innerHeight>=innerWidth;}
-  function fuente(){var v=vertical();R.style.setProperty('--ar',v?'0.462':'2.164');return DIR+cual+(v?'-v':'-h')+'.mp4';}
+  /* OB-P1v10f: los vídeos nítidos MUR (1688×780, solo horizontales: en vertical se ve el mismo, a lo ancho) */
+  var DIR='gobierno/capturas-tarea/',CLIP={choque30:'MUR-13-fila-viva',duelo:'MUR-07-parada'};
+  function fuente(){R.style.setProperty('--ar','2.164');return DIR+CLIP[cual]+'.mp4';}
   function pon(sigue){var t=sigue?V.currentTime:0,p=sigue&&!V.paused;V.src=fuente();if(t)V.addEventListener('loadedmetadata',function f(){V.removeEventListener('loadedmetadata',f);V.currentTime=t;if(p)V.play();});}
   function elige(c){cual=c;document.getElementById('rChoque').className=c==='choque30'?'si':'';document.getElementById('rDuelo').className=c==='duelo'?'si':'';pon(false);V.play().catch(function(){});}
   function listo(){return !!(window.__muro&&window.__muro.listo);}
