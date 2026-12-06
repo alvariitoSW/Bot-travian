@@ -41,6 +41,9 @@ PN11 (`179ad32`, 5,06 M): Salamina, **8,17, pasa**. Abierta **PN12** (etiqueta t
 ## Última hora (08:00): OB-VIVO con Fable (excepción del usuario)
 El usuario pidió Fable 5.2 en alto para definir el objetivo final de «la batalla viva», los encargos y renovar plan-socialista. Abierta **OB-VIVO** (etiqueta tarea:OB-VIVO; rama de trabajo; 3 M, tope 6). **No abras más del muro** hasta que OB-VIVO entregue su plan; luego sigue su plan sin preguntar. Pasa su parte a tablero y bitácora.
 
+## Última hora (09:15): OB-VIVO entregó; VIVA-1 abierta
+Cadena de batallas nueva: `gobierno/encargos/VIVA-*.md` (pega el bloque entero). VIVA-1 abierta (etiqueta tarea:VIVA-1). Tras VIVA-2, dos líneas al usuario con la página del muro. VIVA-6 solo si P1 = A. Notas de OB-VIVO para el vigía: `partes/2026-12-06-OB-VIVO.md` §5.
+
 ## Politeia (cadena PN8 → PN12, examen PN13, en `pl10-motor`)
 PN7g 7,5 (4,05 M, pasó el doble del tope: avisado); PN8 **8,2** (4,19 M); PN9 **8,1** (5,10 M); PN10 en marcha. Vuelta A ≈ 39 M de ~70.
 Leve que arrastra tres tareas: tocar con la cámara girando elige al de al lado (en PN10 con prioridad).

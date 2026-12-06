@@ -8,6 +8,7 @@ todo el trabajo que se está haciendo»). El texto entero de antes sigue en git:
 Lo hecho, con su commit y su parte, está en `TABLERO.md`.
 
 ## Decisiones del usuario (literal o casi)
+- 06/12/2026 (09:15 UTC) — **OB-VIVO cerrada** (Fable, ≈2,0 M de 3; `6919a1eb`): spec nueva `specs/BATALLA-VIVA.md` (el clip de 30 s pasa a batalla de 2–4 min que suena, empuja a oleadas y se gana o se pierde; vara ≥ 8,0 de «vivo»), cadena VIVA-1 → VIVA-2 → VIVA-3 → VIVA-4 → VIVA-5 → VIVA-X → VIVA-6 (17,5 M, tope 35; encargos en `gobierno/encargos/`), skill plan-socialista renovada. Página: https://claude.ai/artifact/KzahHMsdeUideyiaZd6ak3. No se abre el tramo 3 del muro. Abierta **VIVA-1** (sonido y cámara; 2,5 M, tope 5). Preguntas al usuario: P1 ¿entra ya en el juego (Escaramuzas → «Muro hoplita»)? (A) sí [rec.]; P2 ¿se deja de perseguir el 9 de cerca y cuenta «vivo»? (A) sí [rec.].
 - 06/12/2026 (08:00 UTC) — **Batallas: objetivo nuevo con Fable** (usuario, literal): «No sé cómo pedírtelo ni como especificar mejor ni tampoco sé cómo conseguir que la lucha del muro hoplita, con la base que tenemos la mejoremos para que se sienta más vivo quizá fable 5.2 en alto mínimo nos puede ayudar a definir mejor el objetivo final y a ayudar os con los promts y el plan socialista renovado con la skill». **Excepción a «sin Fable»**: abierta **OB-VIVO** con Fable 5.2, esfuerzo alto (diagnóstico, spec BATALLA-VIVA.md, plan con encargos listos, skill plan-socialista renovada y página para él; 3 M, tope 6). Antes preguntó «¿por qué tan lentos?»: el simulador jugable ya está en su móvil; el muro es una maqueta aparte (≈40 M, 8,2). La pregunta «1A cerrar y llevar al juego / 1B otra vuelta» queda en manos de OB-VIVO.
 - 06/12/2026 (07:46 UTC) — **PN11 cerrada** (5,06 M): Salamina 594, examen **8,17, pasa**. Abierta **PN12** (el año sin arconte y el salto a 561; 3 M, tope 6). Vuelta A de Politeia ≈ 55 M de ~70.
 - 06/12/2026 (06:22 UTC) — **PN10c cerrada** (2,32 M, tope 2): la Asamblea pasa con **8,0**. Abierta **PN11** (Salamina 594; 3 M, tope 6).
@@ -720,7 +721,8 @@ Lo hecho, con su commit y su parte, está en `TABLERO.md`.
 - 01/12 · MN5 hecha (solo portada; `mn5-portada-menus`; 1,69 M, tope 2): dos maquetas, 0 enanos (hoy 49 de 103 textos son enanos); arte útil: escenas de PL6 y lámina CD0b; los concursos K son capturas con botones (solo idea de estilo). Página https://claude.ai/artifact/H7ScN1jDS4EqmkuAs1ZHFr
 - 01/12 · Usuario «Sí a todo lo recomendado» (portada): «Cuadro vivo», subtítulo «Vida en la Antigüedad», fondo = cuadro de tu partida. Se construye MN5b (`session_01QiKC39hZQfbcLYAEjyjAHU`, tope 4 M; única «de paso» en ui.js/index.html/style.css).
 ## Esperando algo del usuario
-Nada. Desde el 05/12 el vigía decide con lo recomendado y no pregunta (ver la decisión de ese día).
+- **Batalla viva · ¿al juego ya?**: (A) entra ya en Escaramuzas → «Muro hoplita» [recomendado]; (B) aparte hasta OB-P3. Por qué: lo que mejore se verá al jugar. Página: https://claude.ai/artifact/KzahHMsdeUideyiaZd6ak3
+- **Batalla viva · ¿y el 9 de cerca?**: (A) se deja; cuenta «se siente vivo» [recomendado]; (B) tramo 3 de cerca (≈5 M). Por qué: el plano de cerca toca techo con el arte libre.
 Regla del 18/11 (`OBJETIVOS.md`): el cuadro enseña **solo las tres primeras**; las demás esperan en cola sin enseñarse. Solo lo que verá el jugador; lo técnico lo decide el director y lo apunta. Forma: `**Título**: pregunta (A) opción [recomendado]; (B) opción. Por qué: una frase.`
 
 
