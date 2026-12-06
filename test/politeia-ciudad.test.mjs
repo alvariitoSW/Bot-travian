@@ -90,8 +90,47 @@ async function tramoPN9() {
   ok(m1.n >= 8 && m1.solapes === 0 && m1.cortados === 0, 'PN9 CA32 mapa de pie: 0 rótulos sobre la línea de arriba, 0 cortados (' + JSON.stringify(m1) + ')');
   ok(m2.n >= 8 && m2.solapes === 0 && m2.cortados === 0, 'PN9 CA32 mapa tumbado (844×390): 0 rótulos sobre la línea de arriba, 0 cortados (' + JSON.stringify(m2) + ')');
 }
+/* ---------- PN9b: el relevo en el mundo (CA5 · E17), la glosa en pantalla (CA7), Timón con más de una salida y la cara con canas ----------
+   Capturas (2×, JPEG 90): POL-17-relevo.jpg (el cortejo), POL-17-relevo-cara.jpg (la cara nueva con «Ahora eres…»), POL-16-salto-561.jpg */
+async function tramoPN9b() {
+  fs.mkdirSync(DIR, { recursive: true });
+  const cap = (p, nom) => p.screenshot({ path: path.join(DIR, nom), type: 'jpeg', quality: 90 }), e0 = errores.length;
+  const g = await abrirPagina(390, 844), P = (f, a) => g.evaluate(f, a), espera = (f, ms = 180000) => g.waitForFunction(f, null, { timeout: ms, polling: 250 });
+  await P(() => { window.__pciudad.dtMax = 0.3; });
+  const tim = await P(() => { window.__pciudad.escena('E3'); return window.__pciudad.timon(); });
+  ok(tim.length >= 2 && tim.every((t) => t.txt && t.coste) && tim.some((t) => t.id === 'timon_prestar'), 'PN9 Timón: ≥ 2 salidas, cada una con su coste (' + tim.map((t) => t.txt + ' [' + t.coste + ']').join(' · ') + ')');
+  const gls = await P(() => { const G = window.__pciudad; G.escena('E3'); const a = G.glosa('La Costa y la Llanura'), b = G.glosa('La Costa y la Llanura'); G.escena('E5'); const boc = document.querySelector('#pc-bocadillo').textContent; return { a, b, n: G.glosas().length, boc: boc.slice(0, 160) }; });
+  ok(/Costa \(los del mar/.test(gls.a) && /Llanura \(/.test(gls.a) && gls.b === 'La Costa y la Llanura', 'PN9 CA7: la glosa sale la 1.ª vez y no la 2.ª («' + gls.a + '» → «' + gls.b + '»)');
+  ok(gls.n >= 1, 'PN9 CA7: las palabras glosadas se guardan en la partida (' + gls.n + '); bocadillo: ' + gls.boc);
+  /* E17: el cortejo en marcha; se para a los 6 s para la captura */
+  await P(() => { window.__pciudad.relevoAlto = 6; });
+  ok(await P(() => window.__pciudad.escena('E17')), 'PN9 E17: arranca el relevo (Solón muere; Fócilo hereda)');
+  await espera(() => { const r = window.__pciudad.relevo(); return r && r.tt >= 6; }); await g.waitForTimeout(2500);
+  const r1 = await P(() => window.__pciudad.relevo());
+  ok(r1 && r1.causa === 'muerte' && r1.lecho && r1.personas >= 5 && r1.brazos >= 6 && /Solón ha muerto/.test(r1.titulo) && r1.figura === 'ecuestre' && r1.nombre === 'Fócilo', 'PN9 CA5 E17: cortejo con lecho, ' + (r1 && r1.personas) + ' personas, lamento con brazos en alto, el heredero de pie (' + JSON.stringify(r1) + ')');
+  await cap(g, 'POL-17-relevo.jpg');
+  await P(() => { window.__pciudad.relevoAlto = null; }); await espera(() => { const r = window.__pciudad.relevo(); return r && r.fase === 'cara'; });
+  await P(() => { window.__pciudad.relevoAlto = 2.5; }); await espera(() => { const r = window.__pciudad.relevo(); return r && r.tt >= 2.5; }); await g.waitForTimeout(2500);
+  const r2 = await P(() => ({ ...window.__pciudad.relevo(), lineas: document.querySelector('#pc-salto p').getClientRects().length, alto: Math.round(document.querySelector('#pc-salto p').getBoundingClientRect().height) }));
+  ok(r2.fase === 'cara' && /^Ahora eres Fócilo/.test(r2.linea) && r2.alto <= 3 * 27, 'PN9 CA5: primer plano de la cara nueva con «Ahora eres…», ≤ 3 líneas (' + r2.linea + ', ' + r2.alto + ' px)');
+  await cap(g, 'POL-17-relevo-cara.jpg');
+  await P(() => { window.__pciudad.relevoAlto = null; }); await espera(() => !window.__pciudad.relevo());
+  const f1 = await P(() => ({ ...window.__pciudad.figura(), vistos: window.__pciudad.relevosVistos }));
+  ok(f1.figura === 'ecuestre' && f1.nombre === 'Fócilo' && /Fócilo, \d+/.test(f1.linea) && f1.vistos === 1, 'PN9 CA5: después llevas al nuevo personaje (otra figura) y la línea de arriba lo dice (' + JSON.stringify(f1) + ')');
+  /* relevo de verdad: cierre desde casa, salto de años entero y la escena después */
+  ok(await P(() => window.__pciudad.escena('R17')), 'PN9 R17: el bot avanza hasta la estación en que muere Solón y cierra desde casa');
+  await espera(() => !!window.__pciudad.relevo(), 240000);
+  const r3 = await P(() => ({ ...window.__pciudad.relevo(), salto: !!window.__pciudad.salto(), saltos: window.__pciudad.saltosVistos }));
+  ok(r3.causa === 'muerte' && r3.lecho && !r3.salto && r3.nombre === 'Fócilo', 'PN9 CA5: el relevo de verdad también da escena, tras el salto (' + JSON.stringify(r3).slice(0, 200) + ')');
+  /* la cara con canas (POL-16-salto-561): el gris solo en pelo y barba */
+  await P(() => { const G = window.__pciudad; G.saltoAlto = 13; G.escena('E15'); });
+  await espera(() => { const s = window.__pciudad.salto(); return s && s.tt >= 13; }); await g.waitForTimeout(2500); await cap(g, 'POL-16-salto-561.jpg');
+  await P(() => { window.__pciudad.saltoAlto = null; }); await g.close();
+  ok(errores.length === e0, 'PN9b: 0 errores de consola (' + errores.slice(e0).join(' | ').slice(0, 300) + ')');
+}
+const PN9B = process.argv.includes('--pn9b');   // PN9b: solo el relevo, la glosa y Timón (≈ 3 min); --pn9 pasa los dos tramos
 try {
-  if (PN9) await tramoPN9(); else {
+  if (PN9B) await tramoPN9b(); else if (PN9) { await tramoPN9(); await tramoPN9b(); } else {
   // ---------- vertical 390x844 ----------
   const p = SOLO.length ? null : await abrirPagina(390, 844);
   if (p) {
