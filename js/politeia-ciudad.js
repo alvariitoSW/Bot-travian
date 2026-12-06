@@ -695,8 +695,8 @@ function crearCiudad(opciones, R) {
   function accionesLugar(id) {
     const G = globalThis.POLITEIA_MOTOR, V = voces(); if (!G || !ultM) return [];
     const mapa = (V && V.LUGAR_MOTOR) || {}, todas = G.acciones(ultM).filter((a) => (mapa[a.lugar] || a.lugar) === id);
-    const ord = (V && V.LUGARES[id] && V.LUGARES[id].orden) || [], rg = (a) => a.id.startsWith('atender_') ? -1 : ord.indexOf(a.id) < 0 ? 99 : ord.indexOf(a.id);
-    const cerrar = todas.find((a) => a.id === 'cerrar'), resto = todas.filter((a) => a.id !== 'cerrar').sort((a, b) => rg(a) - rg(b)).slice(0, 3);
+    const ord = (V && V.LUGARES[id] && V.LUGARES[id].orden) || [], rg = (a) => a.id.startsWith('dil_') ? -2 : a.id.startsWith('atender_') ? -1 : ord.indexOf(a.id) < 0 ? 99 : ord.indexOf(a.id);   // PN10b (CA14): las salidas de un dilema abierto van primero
+    const cerrar = todas.find((a) => a.id === 'cerrar'), resto = todas.filter((a) => a.id !== 'cerrar').sort((a, b) => rg(a) - rg(b)).slice(0, todas.some((a) => a.id.startsWith('dil_')) ? 4 : 3);
     if (cerrar && id === 'casa') resto.push(cerrar); return resto.filter((a) => !hechaYa(id, a.id));
   }
   /* PN9 (examen): lo ya hecho en esta estación con un interlocutor no se le vuelve a ofrecer («Pactar plazos» dos veces seguidas) */
@@ -796,7 +796,7 @@ function crearCiudad(opciones, R) {
       if (fria(M) && p.voz === 'nobles') p.gest = { tipo: 'brazos', t0: estado.t, dur: 1.6 };
       const ultimo = M.ratos === 1 && !M.fin && acts.length ? '<p class="pc-ultimo">☀ Último rato: luego vuelves a casa</p>' : '';   // PN8 (CA3 · E11): nunca se cierra la estación sin este aviso
       decir(cabecera(v) + ultimo + `<p class="pc-frase">«${html(gl(primera || (propone && !crisisAjena && !M.fin ? propone : elegir(sal[clave] || sal.defecto))))}»</p><div class="pc-frases">` +
-        acts.map((a, i) => `<button type="button" data-i="${i}"><b>${html(gl(a.textoTimon || a.texto.replace(/\s*\([^)]*nivel[^)]*\)/, '')))}</b><small>${html(gl(a.pistaTimon || pistaCoste(a)))}</small></button>`).join('') +
+        acts.map((a, i) => `<button type="button" data-i="${i}" data-a="${html(a.id)}"><b>${html(gl(a.textoTimon || a.texto.replace(/\s*\([^)]*nivel[^)]*\)/, '')))}</b><small>${html(gl(a.pistaTimon || pistaCoste(a)))}</small></button>`).join('') +
         (M.fin ? '' : '<button type="button" data-i="-1" class="pc-no"><b>Ahora no</b></button>') + '</div>');
       if (M.fin) { p.gest = { tipo: 'asiente', t0: estado.t, dur: 1.4 }; tCierre = setTimeout(cerrarDialogo, 3000); }
     } else { dialogo = { p, v: null, id: null, acts: [], t0: performance.now() }; decir(`<p class="pc-quien"><b>${p.nombre === 'Campesino' ? 'Campesino de la Llanura' : 'Vecina de la ciudad'}</b><span class="pc-etq">inventado</span></p><p class="pc-frase">«Buen día, Solón. Dicen que el pueblo espera tus leyes.»</p><div class="pc-frases"><button type="button" data-i="-1" class="pc-no"><b>Ahora no</b></button></div>`); }   // PN7c: también con quien no tiene voz hay diálogo, y «Ahora no» lo cierra (antes no había y la vecina se quedaba abierta)
@@ -815,6 +815,7 @@ function crearCiudad(opciones, R) {
   function trasDecidir(d, a, pre) {   // lo que sigue a decidir: estación cerrada o reacción del interlocutor
     const G = globalThis.POLITEIA_MOTOR, M = ultM, r = d.v.reaccion, { r0, ini0, est0, anio0, n0 } = pre;
     const cerro = a.id === 'cerrar' || !!M.fin || M.estacion !== est0 || M.anio !== anio0;   // PN7: también al gastar el último rato
+    if (a.id.startsWith('dil_')) { const n = M.cronica.slice().reverse().find((c) => c.tipo === 'dilema'); if (n) { API.dilemaVis = { id: a.id, texto: n.texto }; rotuloPaseo(n.texto); clearTimeout(tDil); tDil = setTimeout(() => { if (!cam.paseo) rotuloPaseo(''); }, API.dilemaMs); } }   /* PN10b (CA14): lo decidido en un dilema queda a la vista: rótulo con su resultado */
     if (cerro) lineaFija = lineaTxt(r0, 0);   // CA2: mientras se lee el cierre, arriba sigue la estación que acaba, ya sin ratos
     aplicarMotor(M); if (opciones.alCambiar) opciones.alCambiar(M);
     if (cerro) { guiaFin(); cerrarDialogo(); finEstacion(M, a, ini0, est0, anio0); return true; }
@@ -1214,13 +1215,33 @@ function irALugar(id) {
     return { total: pts.length, dentro, tapados }; }
   const ptsHoroi = () => campesinos.map((p) => horoiBase[p.hi]).filter(Boolean).map((b) => ({ x: b.p.x, y: b.p.y + 0.1, z: b.p.z }));
   const ptsSenales = () => axGrupo.children.map((g) => ({ x: g.position.x, y: g.position.y + 1.1, z: g.position.z }));
+  let tDil = 0;
   function rotuloPaseo(t) { const e = $('paseo-rot'); if (e) { e.textContent = t || ''; e.hidden = !t; } }
+  /* PN10b: el horos es una estela algo irregular: más estrecha arriba, canto redondeado, 1,4 m (0,1 bajo tierra). Textura por código:
+     piedra gris cálida con manchas y tres renglones grabados, «ὅρος χωρίου πεπραμένου» (mojón de tierra empeñada; fórmula de los horoi áticos) */
+  function geoHoros() {
+    const s = new THREE.Shape(), wb = 0.23, wt = 0.17, y0 = -0.7, yh = 0.52; s.moveTo(-wb, y0); s.lineTo(wb, y0); s.lineTo(wt + 0.01, yh);
+    s.quadraticCurveTo(wt, 0.7, 0.01, 0.71); s.quadraticCurveTo(-wt - 0.01, 0.69, -wt, yh - 0.02); s.lineTo(-wb, y0);
+    const g = new THREE.ExtrudeGeometry(s, { depth: 0.14, bevelEnabled: true, bevelThickness: 0.03, bevelSize: 0.025, bevelSegments: 2, curveSegments: 6 }); g.translate(0, 0, -0.07);
+    const P = g.attributes.position; for (let i = 0; i < P.count; i++) { const y = P.getY(i), k = Math.sin(y * 9.1) * 0.008 + Math.sin(y * 23.7 + 1) * 0.004; P.setX(i, P.getX(i) * (1 + k * 3)); P.setZ(i, P.getZ(i) + Math.sin(y * 5.3) * 0.006); }
+    const U = g.attributes.uv; for (let i = 0; i < U.count; i++) U.setXY(i, (U.getX(i) + wb) / (2 * wb), (U.getY(i) - y0) / 1.42);
+    g.computeVertexNormals(); return g;
+  }
+  function texHoros() {
+    const c = document.createElement('canvas'); c.width = 128; c.height = 384; const x = c.getContext('2d'); x.fillStyle = '#a49c8c'; x.fillRect(0, 0, 128, 384);
+    let s = 7; const r = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
+    for (let i = 0; i < 260; i++) { const v = 130 + r() * 50 | 0; x.fillStyle = 'rgba(' + (v + 8) + ',' + v + ',' + (v - 14) + ',' + (0.12 + r() * 0.2).toFixed(2) + ')'; x.beginPath(); x.arc(r() * 128, r() * 384, 2 + r() * 9, 0, 7); x.fill(); }
+    for (let i = 0; i < 40; i++) { x.fillStyle = 'rgba(70,64,52,' + (0.1 + r() * 0.15).toFixed(2) + ')'; x.beginPath(); x.arc(r() * 128, r() * 384, 1 + r() * 4, 0, 7); x.fill(); }
+    x.textAlign = 'center'; x.textBaseline = 'middle';
+    [['ὅρος', 30, 110], ['χωρίου', 21, 150], ['πεπραμένου', 15, 184]].forEach(([t, f, y]) => { x.font = 'bold ' + f + 'px serif'; x.fillStyle = 'rgba(225,218,200,0.55)'; x.fillText(t, 65, y + 1.5); x.fillStyle = 'rgba(48,42,34,0.85)'; x.fillText(t, 64, y); });
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+  }
   /* piedras de deuda (horoi): estelas pequeñas de piedra en los campos mientras la seisactia no esté en pie */
-  const horoi = new THREE.InstancedMesh(new THREE.BoxGeometry(0.34, 1.05, 0.24), new THREE.MeshLambertMaterial({ color: 0xa39d90 }), 16);
+  const horoi = new THREE.InstancedMesh(geoHoros(), new THREE.MeshLambertMaterial({ map: texHoros() }), 16);   // PN10b: estela de 1,4 m con «ὅρος» grabado (antes, caja lisa)
   { let n = 0; for (const c of CAMPOS) for (const [u, v] of [[-1, -1], [1, -1], [-1, 1], [1, 1], [0, -1], [0, 1], [-0.5, 1], [0.5, -1]]) {
       const dx = u * (c.w / 2 - 0.5), dz = v * (c.h / 2 - 0.5), co = Math.cos(c.r), si = Math.sin(c.r), x = c.x + dx * co - dz * si, z = c.z + dx * si + dz * co;
-      horoi.setMatrixAt(n++, new THREE.Matrix4().compose(new THREE.Vector3(x, H(x, z) + 0.42, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(0.05 * (n % 3 - 1), azar() * 6, 0.07 * (n % 2 ? 1 : -1))), new THREE.Vector3(1, 1, 1))); }
-    { const f = Math.atan2(UMBRAL.x - TIMON.x, UMBRAL.z - TIMON.z), x = TIMON.x - Math.sin(f) * 0.9 + Math.cos(f) * 0.55, z = TIMON.z - Math.cos(f) * 0.9 - Math.sin(f) * 0.55; horoi.setMatrixAt(n++, new THREE.Matrix4().compose(new THREE.Vector3(x, H(x, z) + 0.42, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(0.04, 0.5, -0.06)), new THREE.Vector3(1.15, 1.15, 1.15))); }   // PN7: la piedra de deuda de Timón
+      horoi.setMatrixAt(n++, new THREE.Matrix4().compose(new THREE.Vector3(x, H(x, z) + 0.6, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(0.05 * (n % 3 - 1), azar() * 6, 0.07 * (n % 2 ? 1 : -1))), new THREE.Vector3(1, 1, 1))); }
+    { const f = Math.atan2(UMBRAL.x - TIMON.x, UMBRAL.z - TIMON.z), x = TIMON.x - Math.sin(f) * 0.9 + Math.cos(f) * 0.55, z = TIMON.z - Math.cos(f) * 0.9 - Math.sin(f) * 0.55; horoi.setMatrixAt(n++, new THREE.Matrix4().compose(new THREE.Vector3(x, H(x, z) + 0.6, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(0.04, 0.5, -0.06)), new THREE.Vector3(1.15, 1.15, 1.15))); }   // PN7: la piedra de deuda de Timón
     for (let i = 0; i < n; i++) { const m = new THREE.Matrix4(); horoi.getMatrixAt(i, m); const b = { p: new THREE.Vector3(), q: new THREE.Quaternion(), s: new THREE.Vector3() }; m.decompose(b.p, b.q, b.s); horoiBase.push(b); }
     horoi.count = n; horoi.castShadow = true; horoi.receiveShadow = true; horoi.frustumCulled = false; scene.add(horoi); }
   const generoGrupos = [], cargaGrupos = [], plataGrupos = [], barcos = []; let nExtra = 0, varadosAhora = false;
@@ -1661,7 +1682,7 @@ function irALugar(id) {
         const es = cy < corte && cy > ybot - 0.02 && cx < fr(cy) && Math.abs(cx - xl(cy)) < 0.08 && Math.abs(cz - zl(cy)) < 0.09; (es ? brazo : cuerpo).push(a, b, c); }
       if (brazo.length < 60) throw new Error('brazo pequeño');
       const sub = (ix) => { const g = new THREE.BufferGeometry(); for (const [k, v] of Object.entries(geo.attributes)) g.setAttribute(k, v); g.setIndex(ix); g.boundingBox = bb.clone(); g.computeBoundingSphere(); return g; };
-      const ys = 0.745, a0 = Math.atan2(ybot - ys, xl(ybot) - xl(ys)), a1 = Math.atan2(Math.cos(0.3), -Math.sin(0.3)); let giro = a1 - a0; while (giro > 0) giro -= 2 * Math.PI;   /* sube por fuera, hasta 17° de la vertical */
+      const ys = 0.745, a0 = Math.atan2(ybot - ys, xl(ybot) - xl(ys)), a1 = Math.atan2(Math.cos(0.3), -Math.sin(0.3)); let giro = a1 - a0; while (giro > 0) giro -= 2 * Math.PI;   /* sube por fuera, hasta 17° de la vertical (PN10b: antes 17°, de lejos no se leía) */
       r = { cuerpo: sub(cuerpo), brazo: sub(brazo), S: new THREE.Vector3(xl(ys) * h + xc, ys * h + bb.min.y, zl(ys) * h), h, giro };
     } catch (e) { r = null; }
     brazosGeo.set(geo.uuid, r); return r;
@@ -1785,7 +1806,7 @@ function irALugar(id) {
        y bajan los cinco rescatados; 3) la primera vez, el ágora con la ley en su axon. Sin guía ni avisos durante el paseo */
     ponerSenales(mu.senales || []); const par = [], axNuevo = Z.v.sale && axGrupo.children.some((g) => g.userData.tipo === 'axon') && !(ultM && (ultM.glosas || []).includes('rotulo:axones'));
     if (Z.v.sale && mu.horoi === 'arrancados' && campesinos.length) { const pts = ptsHoroi(), fx = pts.reduce((a, p) => a + p.x, 0) / pts.length, fz = pts.reduce((a, p) => a + p.z, 0) / pts.length;
-      iniciarCaida(1.2); const dC = innerWidth > innerHeight ? 9 : 15;   /* tumbado cabe más a lo ancho: más cerca */ par.push({ x: fx, z: fz, az: azLibre(fx, fz, dC, 0.5, pts, -Math.PI / 2 - CAMPOS[0].r + 0.2), d: dC, el: 0.5, s: 1.2 + API.caidaS + 0.3, quieta: true, nombre: 'campos' }); }
+      iniciarCaida(1.2); const dC = innerWidth > innerHeight ? 7.5 : 12;   /* tumbado cabe más a lo ancho: más cerca */ par.push({ x: fx, z: fz, az: azLibre(fx, fz, dC, 0.5, pts, -Math.PI / 2 - CAMPOS[0].r + 0.2), d: dC, el: 0.5, s: 1.2 + API.caidaS + 0.3, quieta: true, nombre: 'campos' }); }
     if (Z.v.sale && mu.rescatados && barcoRes) par.push({ x: 0.3, z: 42, az: azLibre(0.3, 42, 19, 0.62, [{ x: 2.3, y: 1, z: 44 }, { x: 2.3, y: 1, z: 46 }].concat(rescatados.map((p) => ({ x: p.x0, y: 1, z: p.z0 }))), Math.PI - 0.6), d: 19, el: 0.62, s: 6, quieta: true, nombre: 'muelle',
       ini: () => { barcoRes.visible = true; for (const p of rescatados) p.oculta = true; rotuloPaseo('Vuelven 5 atenienses vendidos como esclavos'); },
       cada: (t) => { barcoRes.position.z = 44 + 9 * (1 - sstep(0, 1, t / 2.6)); rescatados.forEach((p, i) => { const u = sstep(0, 1, (t - 2.6 - i * 0.4) / 1.1); p.oculta = u <= 0; p.x = lerp(1.0, p.x0, u); p.z = lerp(44 - i * 0.4, p.z0, u); }); } });
@@ -1907,7 +1928,7 @@ function irALugar(id) {
         titulo: $('asam').querySelector('.pa-franja b').textContent, linea: $('asam').querySelector('.pa-franja p').textContent, cuenta: $('asam').querySelector('.pa-cuenta').textContent, franjaAlto: Math.round(fr.height), franjaArriba: Math.round(fr.top) }; },
     asamSaltar: () => { const Z = cam.asam; if (!Z) return false; Z.salta = true; if (Z.fase === 'corro') Z.tt = Z.durCorro; else if (Z.fase === 'orador') Z.tt = Z.durOrador; else if (Z.fase === 'solon') Z.tt = Z.durSolon; else if (Z.fase === 'voto') Z.tt = Z.durGrupo; else if (Z.fase === 'resultado') Z.tt = Z.durResultado; return true; },
     asamPrueba: (arg, rng) => { const G = globalThis.POLITEIA_MOTOR, Z = cam.asam; if (!G || !Z) return null; const C = JSON.parse(JSON.stringify(ultM)); C.rng = rng | 0; G.jugar(C, Z.a.id, { arg }); return G.resumen(C).votacion; },
-    relevoMundoS: 7.5, relevoCaraS: 6.5, relevoAlto: null, relevosVistos: 0,
+    dilemaMs: 6000, dilemaVis: null, relevoMundoS: 7.5, relevoCaraS: 6.5, relevoAlto: null, relevosVistos: 0,
     relevo: () => { const Z = cam.relevo; if (!Z) return null; const c = $('salto'); return { tt: Math.round(Z.tt * 100) / 100, fase: Z.fase, causa: Z.causa, lecho: !!Z.lecho, personas: Z.personas, brazos: Z.brazos.length, inclinadas: Z.inclinadas || 0, canasDifunto: Z.canasDifunto, titulo: c.querySelector('b').textContent, linea: c.querySelector('p').textContent, figura: solon.figura || MODS.solon, nombre: solon.nombre }; },
     figura: () => ({ figura: solon.figura || MODS.solon, nombre: solon.nombre, linea: $('linea').textContent }),
     glosa: (t) => gl(t), glosas: () => (ultM && ultM.glosas ? ultM.glosas.slice() : []),

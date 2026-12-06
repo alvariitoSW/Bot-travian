@@ -223,6 +223,31 @@ async function tramoPN10b() {
   console.log('      PN10b en ' + Math.round((Date.now() - t0) / 1000) + ' s');
   ok(errores.length === e0, 'PN10b: 0 errores de consola (' + errores.slice(e0).join(' | ').slice(0, 300) + ')');
 }
+/* PN10b (CA14): los 8 dilemas en pantalla. Por cada uno se abre su ventana en el motor, se habla con su lugar y se toca una salida:
+   ¿se ofrece en el bocadillo? ¿deja algo a la vista (rótulo con el resultado, o la Asamblea en el mundo para el dilema 1)?
+   Uso: node test/politeia-ciudad.test.mjs --pn10d (a 1×) */
+async function tramoPN10d() {
+  const e0 = errores.length, t0 = Date.now(), g = await abrirPagina(390, 844, CAP ? 2 : 1), P = (f, a) => g.evaluate(f, a);
+  await P(() => window.__pciudad.saltarGuia()); const base = await P(() => JSON.parse(JSON.stringify(window.__pciudad.motor())));
+  const lista = await P(() => POLITEIA_MOTOR.salidasDilemas ? POLITEIA_MOTOR.salidasDilemas() : POLITEIA_MOTOR_DATOS.DILEMAS.map((d) => ({ id: d.id, salidas: (d.salidas || []).map((s) => 'dil_' + d.id + '_' + s.id) })));
+  let ofrecidos = 0, vistos = 0;
+  for (const d of lista) {
+    const r = await P(([B, d]) => { const D = POLITEIA_MOTOR_DATOS, dd = D.DILEMAS.find((x) => x.id === d.id), M = JSON.parse(JSON.stringify(B)); M.paso = (dd.pasos || D.LEYES.find((l) => l.dilema === dd.id).pasos)[0]; M.ratos = 5; M.dilemas = {}; M.crisis = [];
+      window.__pciudad.aplicar(M); const V = POLITEIA_VOCES, ac = POLITEIA_MOTOR.acciones(window.__pciudad.motor()), a = ac.find((x) => d.salidas.includes(x.id)); if (!a) return { id: null };
+      const lug = V.LUGAR_MOTOR[a.lugar] || a.lugar; window.__pciudad.hablarCon(lug); return { id: a.id, lug }; }, [base, d]);
+    if (!r.id) { ok(false, `PN10d ${d.id}: el motor no la ofrece`); continue; }
+    await g.waitForTimeout(600); const en = await P((id) => !!document.querySelector(`#pc-bocadillo button[data-a="${id}"]`), r.id); if (en) ofrecidos++;
+    if (en) await P((id) => document.querySelector(`#pc-bocadillo button[data-a="${id}"]`).click(), r.id);
+    await g.waitForTimeout(500);
+    const v = await P((id) => { const A = window.__pciudad, e = document.getElementById('pc-paseo-rot'); if (id.startsWith('ley_')) return { ok: !!A.asam(), txt: 'Asamblea en el mundo' }; return { ok: !!(A.dilemaVis && A.dilemaVis.id === id && e && !e.hidden && e.textContent), txt: e ? e.textContent : '' }; }, r.id);
+    if (v.ok) vistos++; ok(en && v.ok, `PN10d ${d.id}: ${r.id} en «${r.lug}» ${en ? 'ofrecida' : 'NO ofrecida'}; a la vista: ${v.ok ? '«' + v.txt + '»' : 'nada'}`);
+    if (r.id.startsWith('ley_')) await g.waitForFunction(() => { if (window.__pciudad.asam()) window.__pciudad.asamSaltar(); return !window.__pciudad.asam() || (window.__pciudad.asam().fase === 'argumento'); }, null, { timeout: 90000, polling: 400 }).catch(() => {});
+    if (r.id.startsWith('ley_') && await P(() => !!window.__pciudad.asam())) { await P(() => document.querySelector('#pc-asam .pa-args button').click()); if (CAP) { await g.waitForFunction(() => { const a = window.__pciudad.asam(); return !a || (a.fase === 'voto' && a.brazos >= 10); }, null, { timeout: 60000, polling: 100 }); await g.waitForTimeout(700); await g.screenshot({ path: path.join(DIR, 'PN10b-A-voto-depie.jpg'), type: 'jpeg', quality: 90 }); }   /* con --capturas, a 2×: los brazos alzados de pie */ await g.waitForFunction(() => { if (window.__pciudad.asam()) window.__pciudad.asamSaltar(); const v = window.__pciudad.mundoVis(); return !window.__pciudad.asam() && !v.paseo; }, null, { timeout: 120000, polling: 400 }); }
+  }
+  console.log(`      PN10d: dilemas ofrecidos en pantalla ${ofrecidos}/${lista.length}, cambio visible ${vistos}/${lista.length}, en ${Math.round((Date.now() - t0) / 1000)} s`);
+  ok(ofrecidos === 8 && vistos === 8, `PN10d CA14: ${ofrecidos}/8 ofrecidos, ${vistos}/8 a la vista`);
+  ok(errores.length === e0, 'PN10d: 0 errores de consola (' + errores.slice(e0).join(' | ').slice(0, 300) + ')'); await g.close();
+}
 /* PN10c (E10 · CA16 · CA23): tras la ley que sale, las piedras de deuda caen y no vuelven; barco con rescatados; un axon en el ágora.
    Uso: node test/politeia-ciudad.test.mjs --pn10c [--capturas] (con --capturas, a 2×: POL-11-horoi-fuera, POL-24-leyes) */
 async function tramoPN10c() {
@@ -268,7 +293,7 @@ async function tramoPN10c() {
 const PN9B = process.argv.includes('--pn9b');
 const PN10A = process.argv.includes('--pn10a'), PN10B = process.argv.includes('--pn10b');   // PN9b: solo el relevo, la glosa y Timón (≈ 3 min); --pn9 pasa los dos tramos
 try {
-  if (process.argv.includes('--pn10c')) await tramoPN10c(); else if (PN10B) await tramoPN10b(); else if (PN10A) await tramoPN10a(); else if (PN9B) await tramoPN9b(); else if (PN9) { await tramoPN9(); await tramoPN9b(); } else {
+  if (process.argv.includes('--pn10d')) await tramoPN10d(); else if (process.argv.includes('--pn10c')) await tramoPN10c(); else if (PN10B) await tramoPN10b(); else if (PN10A) await tramoPN10a(); else if (PN9B) await tramoPN9b(); else if (PN9) { await tramoPN9(); await tramoPN9b(); } else {
   // ---------- vertical 390x844 ----------
   const p = SOLO.length ? null : await abrirPagina(390, 844);
   if (p) {
