@@ -44,6 +44,9 @@ El usuario pidió Fable 5.2 en alto para definir el objetivo final de «la batal
 ## Última hora (09:15): OB-VIVO entregó; VIVA-1 abierta
 Cadena de batallas nueva: `gobierno/encargos/VIVA-*.md` (pega el bloque entero). VIVA-1 abierta (etiqueta tarea:VIVA-1). Tras VIVA-2, dos líneas al usuario con la página del muro. VIVA-6 solo si P1 = A. Notas de OB-VIVO para el vigía: `partes/2026-12-06-OB-VIVO.md` §5.
 
+## Respuestas del usuario (09:30): 1A, 2B
+P1 = A: la batalla viva entra en el juego (VIVA-6 sí). P2 = B («jamás» se deja el 9 de cerca): añade a la cadena una tarea **CERCA** (≈5 M, tope 10: piel con sombra y polvo, yelmos variados con golpes, caras, manos, luz cálida) en la rama del muro, **sin solapar archivos con VIVA** (ábrela tras VIVA-X o antes si no toca los mismos archivos); que la escriba con la plantilla y la examine un examinador calibrado. raea (GitHub) no sirve: motor de escritorio, licencia FSL.
+
 ## Politeia (cadena PN8 → PN12, examen PN13, en `pl10-motor`)
 PN7g 7,5 (4,05 M, pasó el doble del tope: avisado); PN8 **8,2** (4,19 M); PN9 **8,1** (5,10 M); PN10 en marcha. Vuelta A ≈ 39 M de ~70.
 Leve que arrastra tres tareas: tocar con la cámara girando elige al de al lado (en PN10 con prioridad).
