@@ -67,13 +67,14 @@ const muereG = (mod) => { const M = MO.nueva({ semilla: 6 }); M.paso = 3; M.anio
   MO.cerrar(M2); ok(M2.personas.find(p => p.id === 'hiparco').murio === -514 || M2.fin, 'Hiparco muere en −514 (salto 514 → 508)'); }
 
 // ---- PN2, encargo 1: leyes, libro, expedición, resumen. ----
-{ const M = MO.nueva({ semilla: 9 }); M.bandos.llanura.apoyo = 60; M.bandos.costa.apoyo = 60; M.bandos.montana.apoyo = 20;
-  const plata0 = M.ciudad.plata; MO.jugar(M, 'ley_seisactia');
+// PN10: la votación ya no es por umbral; con todos a favor sale, con todos en contra no (el voto por grupos queda en la crónica).
+{ const M = MO.nueva({ semilla: 9 }); M.bandos.llanura.apoyo = 95; M.bandos.costa.apoyo = 95; M.bandos.montana.apoyo = 95;
+  const plata0 = M.ciudad.plata; MO.jugar(M, 'ley_seisactia', { arg: 'ricos' });
   const l = M.cronica.filter(c => c.tipo === 'ley').pop();
-  ok(M.leyes.seisactia === 'en_pie' && l && l.texto.includes('aprueba') && l.texto.includes('Sí: Llanura y Costa; No: Montaña') && M.ciudad.plata === plata0 - 8, 'ley aprobada: en pie, cuesta 8 y la crónica dice el voto («' + (l && l.texto) + '»)');
-  const N = MO.nueva({ semilla: 9 }); N.bandos.llanura.apoyo = 60; N.bandos.costa.apoyo = 30; N.bandos.montana.apoyo = 30; const p0 = N.ciudad.plata; MO.jugar(N, 'ley_seisactia');
+  ok(M.leyes.seisactia === 'en_pie' && l && l.texto.includes('aprueba') && /Sí: .*; No: .*manos contra/.test(l.texto) && M.ciudad.plata === plata0 - 8, 'ley aprobada: en pie, cuesta 8 y la crónica dice el voto («' + (l && l.texto) + '»)');
+  const N = MO.nueva({ semilla: 9 }); N.bandos.llanura.apoyo = 5; N.bandos.costa.apoyo = 5; N.bandos.montana.apoyo = 5; const p0 = N.ciudad.plata; MO.jugar(N, 'ley_seisactia', { arg: 'pobres' });
   const l2 = N.cronica.filter(c => c.tipo === 'ley').pop();
-  ok(!N.leyes.seisactia && l2.texto.includes('rechaza') && l2.texto.includes('Sí: Llanura; No: Costa y Montaña') && N.ciudad.plata === p0 && N.ratos === 3, 'ley rechazada: no se paga, gasta un rato y la crónica dice el voto («' + l2.texto + '»)'); }
+  ok(!N.leyes.seisactia && l2.texto.includes('rechaza') && /manos contra/.test(l2.texto) && N.ciudad.plata === p0 && N.ratos === 3, 'ley rechazada: no se paga, gasta un rato y la crónica dice el voto («' + l2.texto + '»)'); }
 { let malos = 0, llam = 0; const cn = o => JSON.stringify(Object.keys(o).sort().map(k => [k, o[k]]));
   for (let s = 1; s <= 30; s++) { let q0 = 0; const M = MO.nueva({ semilla: s }); let q = s * 7919; const r = () => { q = (q + 0x6D2B79F5) | 0; let t = q; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; let n = 0;
     while (!M.fin && n++ < 200) { const as = MO.acciones(M), id = as[Math.floor(r() * as.length)].id, a0 = MO.foto2(M), ratos = M.ratos, nl = M.libro.length, np = M.libroPrev;
@@ -411,12 +412,73 @@ for (const m of META_BOTS) { const f = m.slice(5); ok((T[m].fin[f] || 0) >= 1 &&
   console.log('      ej.: ' + frases.find(f => /^Ahora eres/.test(f)) + ' | ' + [...cortas][0]);
 
   // «Lo que te espera» según la salida del dilema 1.
-  const espera = ['nada', 'ley_seisactia', 'ley_reparto', 'ley_intereses'].map(id => { const N = MO.nueva({ semilla: 4 }); if (id !== 'nada') MO.jugar(N, id); const a = MO.resumen(N).amenazas.find(x => x.tipo === 'dilema'); return a ? a.texto : ''; });
+  const espera = ['nada', 'ley_seisactia', 'ley_reparto', 'ley_intereses'].map(id => { const N = MO.nueva({ semilla: 4 }); for (const b of ['llanura', 'costa', 'montana']) N.bandos[b].apoyo = 90; if (id !== 'nada') MO.jugar(N, id); const a = MO.resumen(N).amenazas.find(x => x.tipo === 'dilema'); return a ? a.texto : ''; });
   ok(new Set(espera.filter(Boolean)).size >= 3, 'PN9: «Lo que te espera» tras el dilema 1, textos distintos: ' + new Set(espera.filter(Boolean)).size + ' de 4');
 
   // Timón: una salida propia del motor en su puerta.
   const T0 = MO.nueva({ semilla: 4 }), tp = MO.acciones(T0).find(a => a.id === 'timon_prestar'), pl = T0.ciudad.plata; if (tp) MO.jugar(T0, 'timon_prestar');
   ok(!!tp && tp.lugar === 'puerta' && T0.ciudad.plata === pl - 6 && !MO.acciones(T0).some(a => a.id === 'timon_prestar'), 'PN9: «Prestarle a Timón de tu bolsa» (timon_prestar) en la puerta, cuesta 6 de plata y una vez por estación');
+}
+// ---- PN10: votación incierta (CA15), los 8 dilemas (CA14), mundo (CA16, CA23), gente real y frases (CA26, CA28). ----
+{ const V = require('../js/politeia-voces.js'), ARGS = ['pobres', 'ricos', 'dioses'], D1 = ['seisactia', 'reparto', 'intereses'];
+  // CA15: bot al azar (argumento al azar), ≥ 200 semillas: la primera votación del dilema 1 se pierde en 10–45 %.
+  let vot = 0, perd = 0, forma = 0;
+  for (let s = 1; s <= 500; s++) { const M = MO.nueva({ semilla: s }), r = rngB(s * 31 + 7); let k = 0, pri = null;
+    while (!M.fin && M.paso <= 1 && k++ < 300) { const as = MO.acciones(M); MO.jugar(M, as[Math.floor(r() * as.length)].id, { arg: ARGS[Math.floor(r() * 3)] });
+      const v = MO.resumen(M).votacion; if (pri === null && v && D1.includes(v.ley)) { pri = v.sale; if (v.grupos.length === 3 && v.grupos.reduce((n, g) => n + g.si + g.no, 0) >= 20 && v.oradores.length === 3 && v.oradores.every(o => o.nombre && o.frase && o.bando && ['contra', 'favor'].includes(o.postura)) && ARGS.includes(v.arg)) forma++; } }
+    if (pri !== null) { vot++; if (!pri) perd++; } }
+  const pp = 100 * perd / vot;
+  console.log('PN10 votación del dilema 1 (bot azar, 500 semillas): ' + vot + ' votaciones, perdidas ' + pp.toFixed(1) + ' %');
+  ok(vot >= 200 && pp >= 10 && pp <= 45, 'PN10 CA15: la votación del dilema 1 se pierde en el ' + pp.toFixed(1) + ' % (10–45 %, ' + vot + ' partidas)');
+  ok(forma === vot, 'PN10 CA15: toda votación trae ≥ 20 manos en 3 grupos, el argumento y los 3 oradores con frase (' + forma + '/' + vot + ')');
+  const tasa = {}; for (const a of ARGS) { let n = 0; for (let s = 1; s <= 300; s++) { const M = MO.nueva({ semilla: s }); MO.jugar(M, 'ley_seisactia', { arg: a }); if (M.votacion.sale) n++; } tasa[a] = 100 * n / 300; }
+  const mejor = MO.mejorArg(MO.nueva({ semilla: 1 }), 'seisactia'), dif = Math.max(...Object.values(tasa)) - Math.min(...Object.values(tasa));
+  console.log('PN10 «Quitar las cargas» sale según el argumento: ' + ARGS.map(a => a + ' ' + tasa[a].toFixed(0) + ' %').join(', ') + '; sin argumento elige «' + mejor + '»');
+  ok(dif >= 15 && tasa[mejor] === Math.max(...Object.values(tasa)), 'PN10 CA15: el argumento importa (' + dif.toFixed(0) + ' puntos entre el mejor y el peor; ≥ 15) y sin argumento se usa el mejor');
+  { const M = MO.nueva({ semilla: 9 }); for (const b of ['llanura', 'costa', 'montana']) M.bandos[b].apoyo = 5; MO.jugar(M, 'ley_seisactia', { arg: 'pobres' }); const w = MO.resumen(M).mundo;
+    ok(!M.leyes.seisactia && w.timonVendido === true && w.horoi === 'en_pie', 'PN10 Historia 1: si no sale, los horoi siguen y Timón queda vendido'); }
+  // CA14: bot de dilemas (elige al azar entre las salidas abiertas; si no, el bot listo; repite tras derrota).
+  const SAL = MO.salidasDilemas(), todas = SAL.flatMap(d => d.salidas), vistas = new Set(), conCambio = new Set(), sinCambio = new Set(), leyesSenal = new Set();
+  let horoiMal = 0, horoiN = 0, rescMal = 0, rescN = 0;
+  const aplicada = (M, id) => id.startsWith('ley_') ? M.leyes[id.slice(4)] === 'en_pie' : (() => { const [d, s] = id.slice(4).split('_'); return (M.dilemas || {})[d] === s; })();
+  for (let s = 1; s <= 300; s++) { let M = MO.nueva({ semilla: s }); const r = rngB(s * 17 + 3); let k = 0, arr = null, rep = 0;
+    while (k++ < 600) {
+      if (M.fin) { if (M.fin.clase === 'derrota' && rep++ < 15) { M = MO.repetir(M); if (!M.leyes.seisactia && !M.leyes.reparto) arr = null; continue; } break; }
+      const as = MO.acciones(M), ab = as.filter(a => todas.includes(a.id) || /^ley_/.test(a.id));
+      const id = ab.length && r() < 0.7 ? ab[Math.floor(r() * ab.length)].id : BOT.listo(M, as);
+      const w0 = JSON.stringify(MO.resumen(M).mundo), p0 = M.paso, ya = todas.includes(id) && aplicada(M, id);
+      MO.jugar(M, id, { arg: ARGS[Math.floor(r() * 3)] });
+      const R = MO.resumen(M);
+      if (todas.includes(id) && !ya && aplicada(M, id)) { vistas.add(id); (JSON.stringify(R.mundo) !== w0 ? conCambio : sinCambio).add(id); }
+      if (/^ley_/.test(id) && M.leyes[id.slice(4)] === 'en_pie') { const l = MO.datos.LEYES.find(x => 'ley_' + x.id === id), sg = R.mundo.senales.find(x => x.ley === l.id);
+        if (sg && sg.tipo === (l.pasos[0] <= 2 ? 'axon' : 'estela') && sg.etiqueta && sg.fuente) leyesSenal.add(l.dilema === 'deudas' ? 'dilema1' : l.id); }
+      if ((M.leyes.seisactia === 'en_pie' || M.leyes.reparto === 'en_pie') && arr === null) arr = M.paso;
+      if (arr !== null && M.paso > arr && M.paso !== p0) { horoiN++; if (R.mundo.horoi !== 'arrancados') horoiMal++; }
+      if (id === 'ley_seisactia' && M.leyes.seisactia === 'en_pie' && M.paso === p0) { rescN++; if (!R.mundo.rescatados) rescMal++; }
+    } }
+  const falta = todas.filter(id => !vistas.has(id));
+  console.log('PN10 dilemas: ' + SAL.length + ' con ' + todas.length + ' salidas; vistas ' + vistas.size + ', con cambio en el mundo ' + conCambio.size + (falta.length ? '; faltan ' + falta.join(' ') : ''));
+  ok(SAL.length === 8 && SAL.every(d => d.salidas.length === 3) && falta.length === 0, 'PN10 CA14: 8 de 8 dilemas con sus 3 salidas, y los bots ven todas (' + vistas.size + '/' + todas.length + ')');
+  ok(sinCambio.size === 0 && conCambio.size === todas.length, 'PN10 CA14: cada salida deja ≥ 1 cambio en resumen().mundo (sin cambio: ' + ([...sinCambio].join(' ') || 'ninguna') + ')');
+  ok(MO.datos.DILEMAS.every(d => !d.salidas || (d.fuente && d.salidas.every(x => ['histórico', 'probable', 'licencia de juego'].includes(x.etiqueta)))), 'PN10: cada dilema lleva fuente y cada salida su etiqueta');
+  ok(horoiN > 100 && horoiMal === 0, 'PN10 CA16: tras la seisactía o el reparto, 0 horoi en todas las estaciones siguientes (' + horoiN + ' estaciones, ' + horoiMal + ' con horoi)');
+  ok(rescN > 0 && rescMal === 0, 'PN10 CA16: la estación de la seisactía llega el barco de rescatados (' + rescN + ' veces)');
+  ok(['dilema1', 'clases', 'heliea', 'tribus', 'naval'].every(x => leyesSenal.has(x)), 'PN10 CA23: 5 de 5 leyes con su señal (axones o estela, con fuente): ' + [...leyesSenal].join(', '));
+  { const M = MO.nueva({ semilla: 2 }); MO.jugar(M, 'cerrar'); const w = () => MO.resumen(M).mundo, a = MO.acciones(M).find(x => x.id === 'dil_epimenides_desterrar');
+    if (a) MO.jugar(M, a.id); const n0 = w().megaclesFuera; MO.jugar(M, 'cerrar');
+    ok(!!a && a.lugar === 'santuario' && M.anio === -590 && n0 === 3 && w().megaclesFuera === 2, 'PN10 dilema 4: en el santuario en 594; desterrar deja a Megacles fuera 3 estaciones y la cuenta baja (' + n0 + ' → ' + w().megaclesFuera + ')'); }
+  // CA26: estaciones 1–3, gente con nombre que habla; CA28: 12 estaciones hablando con todos, ninguna frase > 2 veces.
+  let nom = 0, reales = 0, etiq = 0, habl = 0; const quien = new Set();
+  for (let p = 0; p <= 2; p++) for (const l in V.LUGARES) { const v = V.vozDe(l, { paso: p, anio: p < 2 ? -594 : -590 }); habl++; if (['histórico', 'probable', 'licencia de juego'].includes(v.etiqueta) && v.fuente) etiq++; if (v.conNombre) { nom++; quien.add(v.nombre); if (v.real) reales++; } }
+  ok(nom > 0 && reales / nom >= 0.5 && etiq === habl, 'PN10 CA26: estaciones 1–3, ' + (100 * reales / nom).toFixed(0) + ' % de los que hablan con nombre son reales (≥ 50 %; ' + [...quien].join(', ') + '); etiquetados ' + etiq + '/' + habl);
+  ok(V.vozDe('santuario', { paso: 1, anio: -594 }).nombre === 'Epiménides' && V.vozDe('consejo', { paso: 0, anio: -594 }).nombre === 'Licurgo', 'PN10 CA26: Epiménides en el santuario en 594 y Licurgo en el Consejo');
+  let maxRep = 0, peor = '', est = 0;
+  for (let s = 1; s <= 20; s++) { let M = MO.nueva({ semilla: s }); const dichas = new Map(); let k = 0, ult = -1, rep = 0;
+    while (k++ < 400) { if (M.fin) { if (M.fin.clase === 'derrota' && rep++ < 30) { M = MO.repetir(M); continue; } break; }
+      if (M.paso !== ult) { ult = M.paso; est++; for (const l in V.LUGARES) V.fraseDe(l, M, dichas); }
+      MO.jugar(M, BOT.listo(M, MO.acciones(M))); }
+    for (const [f, n] of dichas) if (!f.startsWith('primera:') && n > maxRep) { maxRep = n; peor = f; } }
+  ok(maxRep <= 2, 'PN10 CA28: 20 partidas de 12 estaciones hablando con todos (' + est + ' estaciones): la frase más repetida sale ' + maxRep + ' veces (≤ 2; «' + peor + '»)');
 }
 console.log(mal ? '\n' + mal + ' fallo(s)' : '\nTodo bien');
 process.exit(mal ? 1 : 0);

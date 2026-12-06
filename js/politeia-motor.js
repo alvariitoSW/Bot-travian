@@ -26,7 +26,7 @@
       cuenta: { llamadas: 0, estaciones: 0, muertesGob: 0, retiros: 0, sucesiones: 0, repeticiones: 0, susto: false, derrotas: {} }, sig: 1, bajo: { llanura: 0, costa: 0, montana: 0 }, negativos: 0, aviso: false,
       leyes: {}, obras: [], rutas: [], colonias: [], islas: [], prestamos: 0, descuido: 0, nuevas: 0, juicio: null, ostraka: null, naufragio: null, d10: false,
       linaje: [{ id: 'solon', nombre: 'Solón', casa: 'codro', desde: D.CALENDARIO[0].anio, hasta: null, como: 'inicio' }],
-      logros: { salamina: false, retiroSabio: false, crisisVencidas: 0, nivel3Vencidas: 0 }, avisos: {}, libro: [], libroPrev: [] };
+      logros: { salamina: false, retiroSabio: false, crisisVencidas: 0, nivel3Vencidas: 0 }, avisos: {}, libro: [], libroPrev: [], mundo: Object.assign({}, D.MUNDO.inicio), dilemas: {}, votacion: null };
     az(M); az(M);
     M.personas = D.PERSONAS.map(p => Object.assign({}, p, { murio: null, enfermo: false, preparado: 0, hechos: [], apariciones: 0 }));
     for (const b of BANDOS) M.bandos[b] = { apoyo: 50, jefe: null };
@@ -40,6 +40,7 @@
   function entrar(M) {
     const c = D.CALENDARIO[M.paso];
     M.anio = c.anio; M.estacion = c.estacion; M.ratos = 4;
+    nuevaEstacionMundo(M);
     nota(M, 'epoca', c.linea);
     if (c.antes) { const o = c.antes[ent(M, c.antes.length)]; if (o) poner(M, o.tipo, o.nivel); }
     if (c.crisis) { const o = Array.isArray(c.crisis) ? c.crisis[ent(M, c.crisis.length)] : c.crisis; poner(M, o.tipo, o.nivel, M.paso > 0 ? D.TEXTOS.causa[o.tipo] : null); }
@@ -54,6 +55,57 @@
       h.paso++; h.espera = 0;
     }
     M.foto = null; M.foto = JSON.stringify(M);
+  }
+
+  // PN10: marcas de mundo (las lee la ciudad 3D) y dilemas resueltos. Partidas viejas: se crean al vuelo.
+  function W(M) { if (!M.mundo) { M.mundo = Object.assign({}, D.MUNDO.inicio); if (M.leyes && (M.leyes.seisactia || M.leyes.reparto)) M.mundo.horoi = 'arrancados'; } return M.mundo; }
+  const DL = M => M.dilemas || (M.dilemas = {});
+  function nuevaEstacionMundo(M) {
+    const w = W(M);
+    for (const k of D.MUNDO.estacion) if (w[k]) w[k] = false;
+    for (const k of D.MUNDO.cuenta) if (w[k] > 0) w[k]--;
+    if (w.salamina === 'de_nadie' && !(w.embajadores > 0)) { w.salamina = 'ateniense'; nota(M, 'dilema', 'Esparta arbitra: Salamina queda para Atenas.'); }
+  }
+  // PN10 (CA15): votación por grupos. Cada bando pone sus votantes en el corro; cada uno vota según el apoyo del bando,
+  // lo que la ley le da o le quita, el argumento de quien propone y un poco de azar (de la semilla).
+  function tendencia(M, l, b, arg) {
+    const V = D.VOTO, post = clamp(((l.ef && l.ef.bandos) || {})[b] * V.postura || 0, -V.topePostura, V.topePostura);
+    const ar = arg === 'dioses' ? V.arg.dioses.todos + (M.ciudad.piedad - 50) * V.arg.dioses.piedad : ((V.arg[arg] || {})[b] || 0);
+    return V.base + (M.bandos[b].apoyo - 50) * V.apoyo + post + ar;
+  }
+  const prob = t => 1 / (1 + Math.exp(-t / D.VOTO.escala));
+  // El argumento que más manos promete (sin azar). Empate: los pobres.
+  function mejorArg(M, l) {
+    let mejor = 'pobres', m = -1;
+    for (const a of D.ARGUMENTOS) { const e = BANDOS.reduce((n, b) => n + D.VOTO.corro[b] * prob(tendencia(M, l, b, a.id)), 0); if (e > m + 1e-9) { m = e; mejor = a.id; } }
+    return mejor;
+  }
+  function votar(M, l, arg) {
+    const V = D.VOTO, A = V.arg[arg] ? arg : mejorArg(M, l), grupos = [];
+    for (const b of ['montana', 'llanura', 'costa']) {
+      const p = prob(tendencia(M, l, b, A) + (az(M) - 0.5) * V.ruido); let si = 0;
+      for (let i = 0; i < V.corro[b]; i++) if (az(M) < p) si++;
+      grupos.push({ bando: b, si, no: V.corro[b] - si });
+    }
+    const si = grupos.reduce((n, g) => n + g.si, 0), no = grupos.reduce((n, g) => n + g.no, 0);
+    const oradores = (D.ORADORES[l.dilema] || []).map(o => ({ id: o.id, nombre: o.nombre, bando: o.bando, postura: o.postura, frase: o.frase, etiqueta: o.etiqueta, fuente: o.fuente }));
+    return { ley: l.id, arg: A, sale: si > no, si, no, grupos, oradores, paso: M.paso, etiqueta: V.etiqueta, fuente: V.fuente };
+  }
+  // PN10 (CA14): decidir una salida de los dilemas 2–8 (las del 1 y la (b) del 8 son leyes y se votan).
+  function decidir(M, id) {
+    const [did, sid] = id.slice(4).split('_'), d = D.DILEMAS.find(x => x.id === did), s = d.salidas.find(x => x.id === sid), w = W(M);
+    DL(M)[d.id] = s.id; aplica(M, s.ef || {});
+    const mal = s.riesgo > 0 && az(M) < s.riesgo;
+    Object.assign(w, mal && s.mundoMal ? s.mundoMal : s.mundo);
+    if (mal && d.id === 'salamina') M.ciudad.naves = Math.max(0, M.ciudad.naves - 10);
+    if (s.calma) { const c = M.crisis.find(y => y.tipo === s.calma); if (c) { c.atend = true; bajaCrisis(M, c); } }
+    if (s.curaPeste) { const c = M.crisis.find(y => y.tipo === 'peste'); if (c) { c.atend = true; bajaCrisis(M, c); } }
+    if (s.peste) { poner(M, 'peste', s.peste, D.TEXTOS.causaPeste); avisar(M, 'd9', D.TEXTOS.aviso3.peste); }
+    if (s.avisoD2) avisar(M, 'd2', 'Llanura y Costa conspiran contra el tirano: se habla de matarte.');
+    if (s.golpe) avisar(M, 'd3', D.TEXTOS.aviso3.revuelta);
+    if (s.revuelta) poner(M, 'revuelta', s.revuelta, true);
+    if (mal && s.revueltaMal) poner(M, 'revuelta', s.revueltaMal, true);
+    nota(M, 'dilema', d.nombre + ': ' + s.accion.split(' (')[0].replace(/^[^:]*: /, '') + (mal ? '. Sale mal.' : '.'));
   }
 
   // Nace o sube una crisis. `causa`: texto que la crónica cuenta (true = el de D.TEXTOS.causa); se apunta solo si nace o sube (CA10).
@@ -98,6 +150,7 @@
     for (const l of dil) add({ id: 'ley_' + l.id, lugar: 'asamblea', texto: l.accion, coste: l.coste });
     for (const c of M.crisis) for (const k of ['a', 'b']) { if (k === 'b' && c.tipo === 'guerra' && M.ciudad.naves < 10) continue; if (abierto.size && D.CRISIS[c.tipo][k].lugar === 'asamblea') continue; const d = D.CRISIS[c.tipo][k]; add({ id: 'atender_' + k + ':' + c.tipo, lugar: d.lugar, texto: d.texto + ' (' + D.CRISIS[c.tipo].nombre.toLowerCase() + ', nivel ' + c.nivel + ')', coste: d.coste }); }
     for (const x of D.ACCIONES) if (!x.req || cumple(M, x.req)) add(x);
+    for (const d of D.DILEMAS) if (d.salidas && !DL(M)[d.id] && M.paso >= d.pasos[0] && M.paso <= d.pasos[1]) for (const s of d.salidas) add({ id: 'dil_' + d.id + '_' + s.id, lugar: s.lugar || d.lugar, texto: s.accion, coste: s.coste });
     for (const l of D.LEYES) if (!l.dilema && ventana(M, l)) add({ id: 'ley_' + l.id, lugar: 'asamblea', texto: l.accion, coste: l.coste });
     for (const o of D.OBRAS) if (!M.obras.includes(o.id) && M.paso >= o.desde) add({ id: 'obra_' + o.id, lugar: o.lugar, texto: o.accion, coste: o.coste });
     for (const r of D.RUTAS) if (!M.rutas.includes(r.id)) add({ id: 'ruta_' + r.id, lugar: 'puerto', texto: r.accion, coste: r.coste });
@@ -108,7 +161,7 @@
   }
 
   // Ley que se puede proponer ahora: sin votar antes, dentro de sus pasos y, si es de un dilema, sin otra salida aprobada.
-  function ventana(M, l) { return !M.leyes[l.id] && M.paso >= l.pasos[0] && M.paso <= l.pasos[1] && !(l.dilema && D.LEYES.some(y => y.dilema === l.dilema && M.leyes[y.id])); }
+  function ventana(M, l) { return !M.leyes[l.id] && !D.DILEMAS.some(d => d.ley === l.id && DL(M)[d.id]) && M.paso >= l.pasos[0] && M.paso <= l.pasos[1] && !(l.dilema && D.LEYES.some(y => y.dilema === l.dilema && M.leyes[y.id])); }
   function aplica(M, ef) {
     for (const k in (ef.ciudad || {})) M.ciudad[k] = clamp(M.ciudad[k] + ef.ciudad[k], k === 'plata' ? -999 : 0, k === 'plata' ? 99999 : (k === 'grano' ? 200 : (k === 'naves' ? 999 : 100)));
     for (const b in (ef.bandos || {})) M.bandos[b].apoyo = clamp(M.bandos[b].apoyo + ef.bandos[b], 0, 100);
@@ -128,7 +181,7 @@
   // Derogación de leyes por un bando (prob. p): una ley en pie cuyo `contra` sea ese bando.
   function derogaContra(M, b, p) { const l = D.LEYES.find(x => M.leyes[x.id] === 'en_pie' && x.contra === b); if (l && az(M) < p) derogar(M, l); }
 
-  function jugar(M, id) {
+  function jugar(M, id, o) {
     if (M.fin) return M;
     const x = acciones(M).find(a => a.id === id);
     if (!x) return M;
@@ -166,17 +219,25 @@
       if (az(M) < 0.6) { g.enfermo = false; nota(M, 'salud', fmt(D.TEXTOS.cura, { nombre: g.nombre }), g.id); }
       aplica(M, D.ACCIONES.find(y => y.id === id).ef);
     } else if (id.startsWith('ley_')) {
-      const l = D.LEYES.find(y => 'ley_' + y.id === id), si = BANDOS.filter(b => M.bandos[b].apoyo >= D.VOTO.minApoyo), no = BANDOS.filter(b => !si.includes(b));
-      const voto = ' (Sí: ' + lista(si) + '; No: ' + lista(no) + ')';
-      if (si.length >= D.VOTO.minSi) {
+      const l = D.LEYES.find(y => 'ley_' + y.id === id), v = M.votacion = votar(M, l, o && o.arg), w = W(M);
+      const si = v.grupos.filter(g => g.si > g.no).map(g => g.bando), no = v.grupos.filter(g => g.si <= g.no).map(g => g.bando);
+      const voto = ' (Sí: ' + lista(si) + '; No: ' + lista(no) + '; ' + v.si + ' manos contra ' + v.no + ')';
+      if (v.sale) {
         M.ciudad.plata -= co.plata || 0; M.leyes[l.id] = 'en_pie'; aplica(M, l.ef);
+        if (l.dilema) DL(M)[l.dilema] = l.id;
+        if (l.mundo) Object.assign(w, l.mundo);
+        const dl = D.DILEMAS.find(d => d.ley === l.id); if (dl) { DL(M)[dl.id] = l.id; Object.assign(w, dl.mundoLey); }
         nota(M, 'ley', 'La asamblea aprueba «' + l.nombre + '»' + voto);
         const cd = M.crisis.find(y => y.tipo === 'deudas');
         if (l.resuelveDeudas && cd) { cd.nivel = 1; bajaCrisis(M, cd); }
         if (l.frenaDeudas) { nota(M, 'ley', D.TEXTOS.intereses); if (cd) { cd.atend = true; nota(M, 'crisis', D.TEXTOS.sigue.deudas); } }
         // Golpe de los nobles: revuelta a nivel 3 que cae al cerrar esta estación si no se atiende.
         if (l.golpe) { poner(M, 'revuelta', 3, D.TEXTOS.golpeNobles); const r = M.crisis.find(y => y.tipo === 'revuelta'); r.desde = M.paso - 1; r.atend = false; }
-      } else nota(M, 'ley', 'La asamblea rechaza «' + l.nombre + '»' + voto);
+      } else {
+        nota(M, 'ley', 'La asamblea rechaza «' + l.nombre + '»' + voto);
+        if (l.rechazo) { Object.assign(w, l.rechazo.mundo); aplica(M, { bandos: l.rechazo.bandos }); }
+      }
+    } else if (id.startsWith('dil_')) { decidir(M, id);
     } else if (id.startsWith('obra_')) {
       const o = D.OBRAS.find(y => 'obra_' + y.id === id); M.obras.push(o.id); aplica(M, o.ef); nota(M, 'obra', 'Atenas levanta: ' + o.nombre + '.');
     } else if (id.startsWith('ruta_')) {
@@ -375,9 +436,18 @@
     return { anio: M.anio, estacion: M.estacion, ratos: M.ratos, paso: M.paso, gobernante: g.nombre, edad: edadDe(M, g), enfermo: g.enfermo, casa: M.casa, ciudad: Object.assign({}, M.ciudad),
       bandos: BANDOS.map(b => ({ id: b, apoyo: M.bandos[b].apoyo })), crisis: M.crisis.map(c => ({ tipo: c.tipo, nivel: c.nivel })), fin: M.fin,
       plata: M.ciudad.plata, naves: M.ciudad.naves, descuido: M.descuido || 0, estacionN: M.paso + 1, de: 12, amenazas: amenazas(M), leyes: Object.assign({}, M.leyes), guia: D.TEXTOS.guia,
-      relevo: M.relevo || null, salto: M.salto || null };
+      relevo: M.relevo || null, salto: M.salto || null, votacion: M.votacion || null, dilemas: Object.assign({}, DL(M)), mundo: mundoDe(M) };
   }
 
+  // PN10 (CA16, CA23): marcas para la ciudad 3D; una señal por ley aprobada (axones de madera las de Solón, estelas después).
+  function mundoDe(M) {
+    const senales = D.LEYES.filter(l => M.leyes[l.id]).map(l => { const t = l.pasos[0] <= 2 ? 'axon' : 'estela'; return { ley: l.id, tipo: t, derogada: M.leyes[l.id] === 'derogada', etiqueta: D.SENALES[t].etiqueta, fuente: D.SENALES[t].fuente }; });
+    return Object.assign({}, W(M), { senales });
+  }
+  // Ids de acción de cada salida de cada dilema (para la pantalla y las pruebas).
+  function salidasDilemas() {
+    return D.DILEMAS.map(d => ({ id: d.id, n: d.n, nombre: d.nombre, salidas: (d.leyes || []).map(x => 'ley_' + x).concat((d.salidas || []).map(s => 'dil_' + d.id + '_' + s.id), d.ley ? ['ley_' + d.ley] : []) }));
+  }
   function firma(M) {
     const s = JSON.stringify(Object.assign({}, M, { foto: null })); let h = 0x811c9dc5;
     for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
@@ -466,6 +536,6 @@
     return unir(a);
   }
 
-  const API = { finalDe, cronica, amenazas, nueva, acciones, jugar, cerrar, repetir, resumen, firma, edad, foto2, dif, datos: D };
+  const API = { salidasDilemas, mejorArg: (M, id) => mejorArg(M, D.LEYES.find(l => l.id === id)), finalDe, cronica, amenazas, nueva, acciones, jugar, cerrar, repetir, resumen, firma, edad, foto2, dif, datos: D };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.POLITEIA_MOTOR = API;
 })(typeof self !== 'undefined' ? self : this);

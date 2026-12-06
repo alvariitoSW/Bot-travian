@@ -59,7 +59,7 @@
   ];
 
   // Nombres inventados para hijos y sucesores (licencia de juego). Casas nobles inventadas para sucesores del bando.
-  const NOMBRES = ['Dropides', 'Calias', 'Eumelo', 'Lisias', 'Mnesarco', 'Nicias', 'Aristón', 'Cleóbulo', 'Dinómenes', 'Eurícrates', 'Fedón', 'Glaucón'];
+  const NOMBRES = ['Eutidemo', 'Calias', 'Eumelo', 'Lisias', 'Mnesarco', 'Nicias', 'Aristón', 'Cleóbulo', 'Dinómenes', 'Eurícrates', 'Fedón', 'Glaucón'];
   const CASAS_INV = ['Eumólpidas', 'Fíbalidas', 'Cerícidas', 'Butadas', 'Saminias'];
 
   // Crisis: lugar donde se atiende, coste y efecto en bandos. `a` es la salida principal; `b` la alternativa.
@@ -189,6 +189,11 @@
   // Obras públicas (para «edad de oro»). Antes todas costaban y daban lo mismo (plata 15, piedad +5, concordia +3); PN9 (CA13) las
   // distingue por lo que eran: la fiesta une a todos; el templo de Zeus, enorme y caro, quedó a medias (Aristóteles, Política 1313b);
   // el teatro es barato y del pueblo; la fuente da agua a los barrios pobres. Números provisionales (licencia de juego).
+  // PN10: lo que se ve en la ciudad cuando sale cada salida del dilema 1 (Historia 1) y lo que pasa si la Asamblea la rechaza.
+  LEYES[0].mundo = { horoi: 'arrancados', rescatados: true, timonVendido: false };
+  LEYES[1].mundo = { horoi: 'arrancados', lindesNuevas: true, hombresArmados: true };
+  LEYES[2].mundo = { timonVendido: true, corrilloProtesta: true };
+  LEYES[0].rechazo = LEYES[1].rechazo = LEYES[2].rechazo = { mundo: { timonVendido: true }, bandos: { montana: -5 } };
   const OBRA_EF = { coste: { plata: 15 }, ef: { ciudad: { piedad: 5, concordia: 3 } } };
   const OBRA_PROPIO = { panateneas: { coste: { plata: 15 }, ef: { ciudad: { piedad: 6, concordia: 6 } } },
     olimpieo: { coste: { plata: 20 }, ef: { ciudad: { piedad: 9, concordia: 1 } } },
@@ -297,6 +302,67 @@
   };
   // PN9: una salida más para Timón en su puerta (paso ≤ 2, una vez por estación).
   ACCIONES.push({ id: 'timon_prestar', lugar: 'puerta', texto: 'Prestarle a Timón de tu bolsa', coste: { plata: 6 }, req: 'timon', etiqueta: LJ, fuente: 'Aristóteles, Const. Aten. 2 (campesinos endeudados que pagaban la sexta parte); el préstamo de tu bolsa es licencia de juego', ef: { ciudad: { concordia: 2 }, bandos: { llanura: 3, montana: 2 } } });
-  const DATOS = { SALTOS, NUM_LETRA, FINALES, TRAMAS, EXTRA, DERIVA, CALENDARIO, CIERRE, ESTACION, PERSONAS, NOMBRES, CASAS_INV, CRISIS, ACCIONES, CERRAR, HILOS, TEXTOS, LEYES, OBRAS, RUTAS, COLONIAS, ISLAS, EXPEDICION: { botin: 25, perdida: 10, prob: 0.5 }, FLOTA: { cadaNaves: 25 }, DESASTRE: { base: 0.15, pocas: 0.2, pobre: 0.2 }, OSTRACISMO: { desdePaso: 9, apoyo: 35 }, JUICIO: { prestamos: 3 }, VOTO: { minApoyo: 45, minSi: 2 }, DEROGA: { concordia: 30, prob: 0.3, probSucesion: 0.5 } };
+  /* PN10 (CA14, CA15, CA16, CA23): votación incierta, los ocho dilemas y las marcas de mundo que lee la ciudad 3D. Spec POLITEIA, «Contenido escrito».
+     Votar en la Asamblea es licencia de juego (Solón legisló con plenos poderes: Const. Aten. 5.2); la votación hace visible el conflicto. */
+  const VOTO = { minApoyo: 45, minSi: 2,
+    corro: { montana: 12, llanura: 9, costa: 9 },   // 30 votantes; la Montaña son los muchos pobres
+    base: 3, apoyo: 0.6, postura: 1.6, topePostura: 16, ruido: 30, escala: 11,
+    arg: { pobres: { montana: 20, llanura: -9, costa: -7 }, ricos: { montana: -16, llanura: 14, costa: 14 }, dioses: { todos: 3, piedad: 0.4 } },
+    etiqueta: LJ, fuente: 'Aristóteles, Const. Aten. 5.2 (Solón legisló como mediador; que la Asamblea vote es licencia de juego)' };
+  const ARGUMENTOS = [
+    { id: 'pobres', texto: 'Hablar a los pobres', frase: 'Ningún ateniense libre debe venderse por una deuda.' },
+    { id: 'ricos', texto: 'Hablar a los ricos', frase: 'Una ciudad en paz os paga más que un deudor esclavo.' },
+    { id: 'dioses', texto: 'Hablar de los dioses', frase: 'La Tierra Negra está esclavizada; los dioses lo ven.' }
+  ];
+  // Oradores de cada ley (Historia 1). Dictamen del spec: Megacles y Licurgo, probable; Pisístrato joven a favor, licencia de juego.
+  const ORADORES = { deudas: [
+    { id: 'megacles', nombre: 'Megacles', bando: 'costa', postura: 'contra', frase: 'Quitar las deudas es robar a quien prestó.', etiqueta: 'probable', fuente: 'Heródoto 1.59 (jefe de la Costa h. 561); en 594, probable' },
+    { id: 'licurgo', nombre: 'Licurgo', bando: 'llanura', postura: 'contra', frase: 'Si das hoy la tierra a los pobres, mañana te pedirán la ciudad.', etiqueta: 'probable', fuente: 'Heródoto 1.59 (jefe de la Llanura h. 561); en 594, probable' },
+    { id: 'pisistrato', nombre: 'Pisístrato', bando: 'montana', postura: 'favor', frase: 'El hombre libre no se vende.', etiqueta: LJ, fuente: 'Plutarco, Solón 29 (pariente y amigo de Solón; nació h. 600: joven en 594, licencia de juego)' }
+  ] };
+  // Marcas de mundo. `estacion`: duran solo la estación en que nacen. `cuenta`: estaciones que faltan (bajan al llegar a una nueva).
+  const MUNDO = { inicio: { horoi: 'en_pie', rescatados: false, timonVendido: false }, estacion: ['rescatados', 'procesion', 'fiestaPlata', 'naveSalamina'], cuenta: ['megaclesFuera', 'embajadores'] };
+  const SENALES = { axon: { etiqueta: 'histórico', fuente: 'Plutarco, Solón 25 (las leyes de Solón, en tablas de madera giratorias: axones)' },
+    estela: { etiqueta: 'probable', fuente: 'IG I³ 1 (decreto de Salamina, h. 510–500): las leyes de después se grababan en piedra' } };
+  // Dilemas 2–8 (el 1 son las tres leyes de las deudas). pasos: estaciones del calendario en que se ofrecen; salida.mundo: lo que se ve.
+  const DILEMAS = [
+    { id: 'deudas', n: 1, nombre: 'Las deudas', leyes: ['seisactia', 'reparto', 'intereses'] },
+    { id: 'salamina', n: 2, nombre: 'Salamina', pasos: [1, 1], lugar: 'puerto', etiqueta: 'probable', fuente: 'Plutarco, Solón 8–10 (la fecha, licencia de juego)', salidas: [
+      { id: 'zarpar', accion: 'Salamina: romper la prohibición y zarpar (gana la Costa; riesgo de perder naves)', coste: { plata: 4 }, ef: { bandos: { costa: 8, llanura: -2 } }, riesgo: 0.35, mundo: { salamina: 'hoguera', naveSalamina: true }, mundoMal: { salamina: 'velas_megarenses' }, etiqueta: 'histórico' },
+      { id: 'arbitraje', accion: 'Salamina: pedir a Esparta que arbitre (lento; la Costa se impacienta)', coste: { plata: 6 }, ef: { bandos: { costa: -4 } }, mundo: { salamina: 'de_nadie', embajadores: 2 }, etiqueta: 'probable' },
+      { id: 'renunciar', accion: 'Salamina: renunciar a la isla (paz con Mégara; la Costa pierde; el grano sube)', coste: {}, ef: { ciudad: { grano: -10, concordia: 3 }, bandos: { costa: -8 } }, mundo: { salamina: 'megara', granoCaro: true }, etiqueta: LJ }
+    ] },
+    { id: 'epimenides', n: 4, nombre: 'Epiménides y la mancha de Cilón', pasos: [1, 2], lugar: 'santuario', etiqueta: 'histórico', fuente: 'Aristóteles, Const. Aten. 1; Plutarco, Solón 12 (en 594, licencia de juego: fue h. 596–595)', salidas: [
+      { id: 'purificar', accion: 'Llamar a Epiménides de Creta a purificar la ciudad (piedad +; plata −; Megacles señalado)', coste: { plata: 8 }, ef: { ciudad: { piedad: 12 }, bandos: { costa: -4 } }, curaPeste: true, mundo: { procesion: true, santuario: 'abierto' }, etiqueta: 'histórico' },
+      { id: 'desterrar', accion: 'Desterrar a los Alcmeónidas (piedad y Llanura +; la Costa se alza)', coste: {}, ef: { ciudad: { piedad: 8 }, bandos: { llanura: 6, costa: -8 } }, mundo: { megaclesFuera: 3, carrosPuerta: true }, etiqueta: 'histórico' },
+      { id: 'nada', accion: 'No hacer nada con la mancha de Cilón (la peste sigue)', coste: {}, ef: { ciudad: { piedad: -6 } }, peste: 2, avisoD9: true, mundo: { santuario: 'cerrado', piras: true }, etiqueta: LJ }
+    ] },
+    { id: 'anarquia', n: 3, nombre: 'El año sin arconte', pasos: [2, 2], lugar: 'casa', etiqueta: 'histórico', fuente: 'Aristóteles, Const. Aten. 11–13; Heródoto 1.29 (los diez arcontes de h. 580, licencia de juego)', salidas: [
+      { id: 'viaje', accion: 'Irte de viaje diez años (tus leyes siguen; los bandos se enconan)', coste: {}, ef: { ciudad: { concordia: -6 } }, mundo: { solonViaje: true }, etiqueta: 'histórico' },
+      { id: 'tirano', accion: 'Quedarte como tirano (la Montaña aplaude; Llanura y Costa conspiran)', coste: {}, ef: { bandos: { montana: 10, llanura: -6, costa: -6 } }, avisoD2: true, mundo: { guardiaPorras: true }, etiqueta: LJ },
+      { id: 'diez', accion: 'Pactar diez arcontes de todas las clases (concordia +; plata −)', coste: { plata: 6 }, ef: { ciudad: { concordia: 8 }, bandos: { llanura: -2, costa: -2, montana: -2 } }, calma: 'revuelta', mundo: { diezSillas: true }, etiqueta: LJ }
+    ] },
+    { id: 'grano', n: 5, nombre: 'El grano y el aceite', pasos: [2, 4], lugar: 'ágora', etiqueta: 'histórico', fuente: 'Plutarco, Solón 24 (la ley del aceite); Heródoto 5.94–95 (Sigeo, h. 600)', salidas: [
+      { id: 'aceite', accion: 'Prohibir sacar grano: fuera solo se vende el aceite (hay pan; la Llanura pierde)', coste: {}, ef: { ciudad: { grano: 15 }, bandos: { llanura: -8 } }, calma: 'hambre', mundo: { anforasAceite: true }, etiqueta: 'histórico' },
+      { id: 'ponto', lugar: 'puerto', accion: 'Comprar grano del mar Negro (plata −; gana la Costa)', coste: { plata: 12 }, ef: { ciudad: { grano: 25 }, bandos: { costa: 6 } }, calma: 'hambre', mundo: { barcosGrano: true }, etiqueta: 'probable' },
+      { id: 'sigeo', lugar: 'puerto', accion: 'Mandar colonos a Sigeo (menos bocas; plata y grano −; concordia +)', coste: { plata: 6 }, ef: { ciudad: { grano: -5, concordia: 5 } }, mundo: { colonosSigeo: true }, etiqueta: 'histórico' }
+    ] },
+    { id: 'guardia', n: 6, nombre: 'La guardia de Pisístrato', pasos: [3, 3], lugar: 'asamblea', etiqueta: 'histórico', fuente: 'Heródoto 1.59; Plutarco, Solón 30', salidas: [
+      { id: 'dar', accion: 'Dar la guardia a Pisístrato (gana la Montaña; aviso de golpe)', coste: {}, ef: { bandos: { montana: 10, costa: -4 } }, golpe: true, revuelta: 1, mundo: { porrasAcropolis: 50 }, etiqueta: 'histórico' },
+      { id: 'negar', accion: 'Negar la guardia y denunciar el engaño (ganan Llanura y Costa; la Montaña se alza)', coste: {}, ef: { bandos: { llanura: 6, costa: 6, montana: -10 } }, revuelta: 1, mundo: { corrilloArmado: true, solonArmas: true }, etiqueta: 'histórico' },
+      { id: 'vigilada', accion: 'Dar una guardia corta y vigilada por tus hombres (plata −; el riesgo baja a medias)', coste: { plata: 8 }, ef: { bandos: { montana: 4 } }, revuelta: 1, mundo: { porrasAcropolis: 50, hoplitasEnfrente: true }, etiqueta: LJ }
+    ] },
+    { id: 'panateneas', n: 7, nombre: 'Las Panateneas de 514', pasos: [5, 5], lugar: 'santuario', etiqueta: 'histórico', fuente: 'Tucídides 6.54–59; Heródoto 5.55', salidas: [
+      { id: 'suspender', accion: 'Suspender la procesión (la piedad baja; los conjurados esperan)', coste: {}, ef: { ciudad: { piedad: -10 } }, revuelta: 1, mundo: { callesVacias: true }, etiqueta: LJ },
+      { id: 'guardia', accion: 'Doblar la guardia y seguir (plata −; la conjura puede fallar o no)', coste: { plata: 8 }, ef: {}, riesgo: 0.5, revueltaMal: 2, mundo: { lanceros: true, conjura: 'fallida' }, mundoMal: { lanceros: true, conjura: 'hiparco_muerto' }, etiqueta: 'histórico' },
+      { id: 'disculpa', accion: 'Deshacer la ofensa a Harmodio con una disculpa pública (Montaña +; tu casa pierde orgullo)', coste: {}, ef: { bandos: { montana: 6, llanura: -4 } }, calma: 'revuelta', mundo: { cestaHarmodio: true }, etiqueta: LJ }
+    ] },
+    // Dilema 8: la salida (b) es la ley «naval» (se vota); (a) y (c) se deciden aquí.
+    { id: 'laurion', n: 8, nombre: 'La plata del Laurión', pasos: [9, 10], lugar: 'asamblea', ley: 'naval', etiqueta: 'histórico', fuente: 'Heródoto 7.144; Aristóteles, Const. Aten. 22.7 ((c), licencia de juego)', mundoLey: { astillero: 'lleno', remeros: true }, salidas: [
+      { id: 'repartir', accion: 'Repartir la plata del Laurión: diez dracmas por ciudadano (concordia +; flota pequeña)', coste: {}, ef: { ciudad: { concordia: 8, plata: -4 }, bandos: { costa: -6 } }, mundo: { fiestaPlata: true, astillero: 'vacio' }, etiqueta: 'histórico' },
+      { id: 'mitad', accion: 'La plata del Laurión, mitad y mitad: cien naves (unos y otros, a medias)', coste: {}, ef: { ciudad: { naves: 50, concordia: 2 }, bandos: { costa: 3, llanura: -3 } }, mundo: { astillero: 'medio' }, etiqueta: LJ }
+    ] }
+  ];
+  const DATOS = { VOTO, ARGUMENTOS, ORADORES, MUNDO, SENALES, DILEMAS, SALTOS, NUM_LETRA, FINALES, TRAMAS, EXTRA, DERIVA, CALENDARIO, CIERRE, ESTACION, PERSONAS, NOMBRES, CASAS_INV, CRISIS, ACCIONES, CERRAR, HILOS, TEXTOS, LEYES, OBRAS, RUTAS, COLONIAS, ISLAS, EXPEDICION: { botin: 25, perdida: 10, prob: 0.5 }, FLOTA: { cadaNaves: 25 }, DESASTRE: { base: 0.15, pocas: 0.2, pobre: 0.2 }, OSTRACISMO: { desdePaso: 9, apoyo: 35 }, JUICIO: { prestamos: 3 }, DEROGA: { concordia: 30, prob: 0.3, probSucesion: 0.5 } };
   if (typeof module !== 'undefined' && module.exports) module.exports = DATOS; else root.POLITEIA_MOTOR_DATOS = DATOS;
 })(typeof self !== 'undefined' ? self : this);
