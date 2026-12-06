@@ -65,6 +65,9 @@ PN12c (`e9084d7`, 1,74 M, pasó el tope de 1,6): examen 6,5 (otro examinador má
 ## Última hora (12:01): PN12d 7,6 → PN13 abierta
 PN12d (1,61 M, en el tope): calibrado 8,0 vs 8,17; nota 7,6 (Personajes 6,5: caras de cerca, venda, Fócilo en 546 sin escena). Sin más relevos: abierto **PN13**, examen de puerta de la vuelta A (etiqueta tarea:PN13; 1,5 M, tope 3). Tras PN13: contárselo al usuario con capturas (vuelta A ≈ 65 M de ~70) y, si no pasa, sus tareas de arreglo en cadena.
 
+## Última hora (14:12): CERCA-1 a medias → CERCA-2 abierta
+CERCA-1 (`4dbeaf27`, 5,2 M de 3, tope 6): duelo con amago, cinco respuestas, ritmo irregular, chispa y rival visibles, caídos 0 cm (CA34 ✔; CA13, CA35 ◐); examen «El duelo» 6,5→7,5, «El golpe llega» 5,5→7,0; no se enseña aún. Página v13. Abierta **CERCA-2** (etiqueta tarea:CERCA-2) con los pases. Luego VIVA-2.
+
 ## Politeia (cadena PN8 → PN12, examen PN13, en `pl10-motor`)
 PN7g 7,5 (4,05 M, pasó el doble del tope: avisado); PN8 **8,2** (4,19 M); PN9 **8,1** (5,10 M); PN10 en marcha. Vuelta A ≈ 39 M de ~70.
 Leve que arrastra tres tareas: tocar con la cámara girando elige al de al lado (en PN10 con prioridad).

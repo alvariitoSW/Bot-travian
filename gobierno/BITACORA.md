@@ -8,6 +8,7 @@ todo el trabajo que se está haciendo»). El texto entero de antes sigue en git:
 Lo hecho, con su commit y su parte, está en `TABLERO.md`.
 
 ## Decisiones del usuario (literal o casi)
+- 06/12/2026 (14:12 UTC) — **CERCA-1 cerrada a medias** (5,2 M, tope 6): el duelo con amago, tanteo, cinco respuestas y ritmo irregular; caídos quietos (CA34 ✔). Examen: «El duelo» 6,5→7,5, «El golpe llega» 5,5→7,0. Abierta **CERCA-2** con sus pases (lanza con punta, chispa del canto, vídeo con ritmo).
 - 06/12/2026 (12:01 UTC) — **PN12d cerrada** (1,61 M): examen calibrado 7,6 (tumbado y edades arreglados; flojo Personajes 6,5). Sin más relevos: abierto **PN13**, examen de puerta de la vuelta A.
 - 06/12/2026 (11:22 UTC) — **PN12c cerrada** (1,74 M; pasó su tope de 1,6): examen 6,5 con otro examinador (PN12b: 7,92); fallan tumbado, edades de Fócilo, venda. Abierta **PN12d**, último relevo, con examinador calibrado. Avisado el usuario del exceso.
 - 06/12/2026 (11:18 UTC) — **VIVA-1 cerrada** (≈4,0 M, tope 5): el choque de 30 s con sonido de batalla completo (peán, «¡Eleleú!», estruendo, cada caído con su voz, aclamación), cámara de hombro que anda y sacude, botón de sonido, caídos quietos; CA1–CA5 ✔; examen 7/7, se puede enseñar. Página https://claude.ai/artifact/PPPhJLeBHpetKbjzPVS1um. Abierta **CERCA-1**.
