@@ -295,6 +295,7 @@ CIERRE: «Hecho quiere decir» entero; página del muro publicada; parte; commit
 |---|---|---|---|---|
 | 0 (muro v1–v10g, antes de esta spec; no cuenta contra este tope) | 0 | 2/31 (CA17 y CA22 ya en verde) | 8,2 con la rúbrica del muro; con esta, sin examinar (se espera 5,0–6,5) · **su nota 6,5** | todo |
 | OB-VIVO (esta spec, encargos, skill y página) | 0 | — | — | no construye; su gasto (≈ 2 M de 3) está en su parte |
+| VIVA-1 (sonido en seis momentos, cámara de hombro con paso y sacudida, silencio, caídos quietos; página v12) | ≈ 4,0 | 7/31 (CA1–CA5 ✔, más CA17 y CA22) | examen corto: «Se oye» 7, «Cámara» 7 (calibración 4,5: el vídeo de calibración no tiene sonido); se puede enseñar: sí | calma y peán poco distintos del fragor (pase a Sonido); VIVA-2 |
 
 ## Lista del vigía antes de abrir una sesión
 - [ ] `node gobierno/analizar.mjs --spec gobierno/specs/BATALLA-VIVA.md --estricto`: 0 CRÍTICO y 0 ALTO.
