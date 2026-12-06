@@ -170,10 +170,61 @@ async function tramoPN10a() {
   ok(n >= 10 && bien === n, 'PN10 toque con la cámara girando: ' + bien + '/' + n + ' aciertos (Timón, Megacles, heraldo)');
   await g.close(); ok(errores.length === e0, 'PN10a: 0 errores de consola (' + errores.slice(e0).join(' | ').slice(0, 300) + ')');
 }
+/* PN10b (CA15 · E8–E9): la ley de Solón votada en el mundo. E8 forma el corro (≥ 20 figuras en pantalla, cabezas libres), hablan los tres
+   oradores, se elige argumento, se alzan las manos grupo a grupo (brazos alzados = sí) y sale el resultado. Una semilla que sale y otra que no;
+   de pie y tumbado. Uso: node test/politeia-ciudad.test.mjs --pn10b [--capturas] (con --capturas, a 2×: POL-09, POL-10, POL-10-tumbado, PN10-no-sale) */
+async function tramoPN10b() {
+  const e0 = errores.length, t0 = Date.now(), cap2 = (g, n) => CAP ? g.screenshot({ path: path.join(DIR, n + '.jpg'), type: 'jpeg', quality: 90 }) : null;
+  const fase = (g, f, tt = 0) => g.waitForFunction(([f, tt]) => { const a = window.__pciudad.asam(); return a && a.fase === f && a.tt >= tt; }, [f, tt], { timeout: 90000 });
+  const vuelta = async (g, nombre, quiere, fotos) => {
+    const P = (f, a) => g.evaluate(f, a), t1 = Date.now();
+    await P(() => { window.__pciudad.asamAlto = 2.9; });   // cada fase se detiene en ese segundo hasta que la prueba la salta (por software el reloj va a saltos de 0,6 s)
+    ok(await P(() => window.__pciudad.escena('E8')), 'PN10b ' + nombre + ': E8 abre la Asamblea (corro y debate)');
+    await fase(g, 'corro', 2.6); const c = await P(() => window.__pciudad.asam());
+    ok(c.figuras >= 20 && c.visibles >= 20 && c.cabezasLibres >= 20, `PN10b ${nombre}: corro de ${c.figuras}, ${c.visibles} enteras en pantalla, ${c.cabezasLibres} cabezas libres (sin franja ni línea encima)`);
+    await P(() => { window.__pciudad.asamAlto = 2.2; window.__pciudad.asamSaltar(); }); const dichos = [];
+    for (let k = 0; k < 3; k++) {
+      await fase(g, 'orador', 2.2); const a = await P(() => window.__pciudad.asam()), o = a.oradores.find(x => x.id === a.orador);
+      dichos.push(a.orador + (o && o.enPantalla ? '' : ' (FUERA)') + ': «' + a.titulo + ' / ' + a.linea + '»');
+      if (k === 0 && fotos === 'POL-10-votacion') { await fase(g, 'orador', 2.2); await g.waitForTimeout(3000); await cap2(g, 'POL-09-debate'); }
+      if (!o || !o.enPantalla || a.linea.length < 8) dichos.push('MAL');
+      await P(() => window.__pciudad.asamSaltar());
+    }
+    console.log('      ' + dichos.join('\n      '));
+    ok(dichos.length === 3 && /megacles/.test(dichos[0]) && /licurgo/.test(dichos[1]) && /pisistrato/.test(dichos[2]), 'PN10b ' + nombre + ': hablan Megacles, Licurgo y Pisístrato, cada uno en pantalla con su frase');
+    await fase(g, 'argumento'); const args = (await P(() => window.__pciudad.asam())).args;
+    ok(args.join() === 'pobres,ricos,dioses', 'PN10b ' + nombre + ': tres argumentos para tocar (' + args.join(', ') + ')');
+    const rng = await P((q) => { for (let r = 1; r < 400; r++) { const v = window.__pciudad.asamPrueba('pobres', r * 7919); if (v && v.sale === q) return r * 7919; } return null; }, quiere);
+    ok(rng != null, 'PN10b ' + nombre + ': hay semilla con la ley que ' + (quiere ? 'sale' : 'no sale') + ' (' + rng + ')');
+    await P((r) => { window.__pciudad.rngVoto = r; }, rng);
+    await P(() => document.querySelector('#pc-asam .pa-args button[data-arg="pobres"]').click());   // se toca el botón, como el jugador
+    ok((await P(() => window.__pciudad.asam())).fase === 'solon', 'PN10b ' + nombre + ': al tocar «Hablar a los pobres», Solón habla');
+    await P(() => { window.__pciudad.rngVoto = null; window.__pciudad.asamAlto = 3.0; window.__pciudad.asamSaltar(); });
+    const grupos = [];
+    for (let k = 0; k < 3; k++) { await fase(g, 'voto'); await g.waitForFunction((k) => { const a = window.__pciudad.asam(); return a && (a.fase !== 'voto' || (a.gi === k && a.tt >= 3.0)); }, k, { timeout: 90000 });
+      grupos.push(await P(() => { const a = window.__pciudad.asam(); return a.fase === 'voto' ? a.titulo + ' · brazos ' + a.brazos + ' · ' + a.cuenta : a.fase; })); if (k < 2) await P(() => window.__pciudad.asamSaltar()); }
+    console.log('      ' + grupos.join('\n      '));
+    await P(() => window.__pciudad.asamSaltar()); await fase(g, 'resultado', 1.2); const r = await P(() => window.__pciudad.asam());
+    ok(r.v && r.v.sale === quiere && r.brazos === r.v.si && r.cuenta === 'Sí ' + r.v.si + ' · No ' + r.v.no && r.titulo === (quiere ? 'La ley sale' : 'La ley no sale'),
+      `PN10b ${nombre}: brazos alzados ${r.brazos} = sí ${r.v && r.v.si}; «${r.cuenta}»; «${r.titulo}» — ${r.linea}`);
+    ok(r.visibles >= 20, 'PN10b ' + nombre + ': en el resultado se ve el corro (' + r.visibles + ' figuras)');
+    if (fotos) { await fase(g, 'resultado', 3.0); await g.waitForTimeout(3000); await cap2(g, fotos); }
+    await P(() => { window.__pciudad.asamAlto = null; window.__pciudad.asamSaltar(); }); await g.waitForFunction(() => !window.__pciudad.asam(), null, { timeout: 30000 });
+    const fin = await P(() => { const r = POLITEIA_MOTOR.resumen(window.__pciudad.motor()); return { vistas: window.__pciudad.asambleasVistas, timon: !!(r.mundo && r.mundo.timonVendido), boc: document.querySelector('#pc-bocadillo').textContent.slice(0, 90) }; });
+    ok(fin.vistas >= 1 && (quiere || fin.timon), 'PN10b ' + nombre + ': vuelve a la ciudad; ' + (quiere ? 'la ley en pie' : 'Timón vendido = ' + fin.timon) + ' · heraldo: «' + fin.boc + '»');
+    console.log('      ' + nombre + ': ' + Math.round((Date.now() - t1) / 1000) + ' s de reloj');
+  };
+  { const g = await abrirPagina(390, 844, CAP ? 2 : 1); await g.evaluate(() => window.__pciudad.saltarGuia());
+    await vuelta(g, 'de pie, sale', true, 'POL-10-votacion'); await vuelta(g, 'de pie, no sale', false, 'PN10-no-sale'); await g.close(); }
+  { const g = await abrirPagina(844, 390, CAP ? 2 : 1); await g.evaluate(() => window.__pciudad.saltarGuia());
+    await vuelta(g, 'tumbado', true, 'POL-10-votacion-tumbado'); await g.close(); }
+  console.log('      PN10b en ' + Math.round((Date.now() - t0) / 1000) + ' s');
+  ok(errores.length === e0, 'PN10b: 0 errores de consola (' + errores.slice(e0).join(' | ').slice(0, 300) + ')');
+}
 const PN9B = process.argv.includes('--pn9b');
-const PN10A = process.argv.includes('--pn10a');   // PN9b: solo el relevo, la glosa y Timón (≈ 3 min); --pn9 pasa los dos tramos
+const PN10A = process.argv.includes('--pn10a'), PN10B = process.argv.includes('--pn10b');   // PN9b: solo el relevo, la glosa y Timón (≈ 3 min); --pn9 pasa los dos tramos
 try {
-  if (PN10A) await tramoPN10a(); else if (PN9B) await tramoPN9b(); else if (PN9) { await tramoPN9(); await tramoPN9b(); } else {
+  if (PN10B) await tramoPN10b(); else if (PN10A) await tramoPN10a(); else if (PN9B) await tramoPN9b(); else if (PN9) { await tramoPN9(); await tramoPN9b(); } else {
   // ---------- vertical 390x844 ----------
   const p = SOLO.length ? null : await abrirPagina(390, 844);
   if (p) {
