@@ -141,6 +141,8 @@ Movimientos de captura real (OB-P1, 30/11/2026): movimientos_ob_36.bin y movimie
   object» (empujar), 02_05 «punch/strike» (la lanzada), 23_12 «A stumbles into B» (encajar), 76_11 «quick large
   steps backwards» (quedar abierto y encajar fuerte), 90_18 «RugPullFall» (caer), 140_08 «Get Up From Ground Laying
   on Back», puesta del revés (desplomarse), 09_01 «run» (huir).
+  OB-P1v10g (06/12/2026): 20_06 «soldiers march (2 subjects - subject A)» y 21_06 «soldiers march (2 subjects -
+  subject B)» (marcha erguida), 16_55 «run» y 35_17 «run/jog» (huida), 82_07 «Pushing on heavy object» (empuje de hombro).
 - Qué es de la captura y qué es nuestro: la cadera, el tronco, el peso y las piernas son los del actor. El brazo del
   aspis y el de la lanza se ponen por código (el actor no llevaba escudo ni lanza), siguiendo el ritmo de su puño.
   El paso al esqueleto de MakeHuman y el horneado: tools/mocap_cmu.py y tools/mocap_clips.py (de AQVILA).

@@ -147,8 +147,29 @@ def huir():
     aspis(T, dx=0.12, dy=-0.10, dz=-0.10, gira=0.5, peso=np.full(T['F'], 0.75), sigue=0.6, fijo=0.3)   # el aspis, recogido al costado (si no, le da en la cara al correr)
     lanza(T, 'porte', peso=np.full(T['F'], 0.8), sigue=0.3, fijo=0.5); return T
 
+# ------------------------------------------------------------------ OB-P1v10g: marcha erguida, huida suelta y empuje de hombro (clips nuevos; los de arriba no cambian)
+def marcha(id_, t0, t1, cual='guardia'):
+    """Marcha de soldado, el tronco alto y el paso firme (20_06 / 21_06 «soldiers march», dos actores para que no vayan en coro). Sin agacharse."""
+    T = toma(B(id_), t0, t1, fps=30); T = ciclo(T, 30, 44); T = en_sitio(T); T = bucle(T, 6); T['raiz'][:, 0] -= T['raiz'][:, 0].mean()
+    T = planta(T, bajar=0.0); endereza(T, 2); inclina(T, -3, 'neck01'); suaviza(T, ['head'], 1)
+    aspis(T, dy=0.0 if cual == 'guardia' else -0.03, dz=0.0 if cual == 'guardia' else -0.03, sigue=0.45); lanza(T, cual, sigue=0.4); return T
+
+def huida(id_, t0, t1, pmin, pmax):
+    """Corre a la desbandada: el aspis caído y suelto al costado (de canto, colgando del brazo), la lanza baja; el cuerpo, el de la carrera capturada."""
+    T = toma(B(id_), t0, t1, fps=30); T = ciclo(T, pmin, pmax); T = en_sitio(T); T = bucle(T, 4); T['raiz'][:, 0] -= T['raiz'][:, 0].mean(); piernas(T)
+    aspis(T, dx=0.22, dy=-0.42, dz=-0.22, gira=1.25, vuelca=-0.35, peso=np.full(T['F'], 0.85), sigue=0.7, fijo=0.2)
+    lanza(T, 'porte', mueve=np.array([0.02, -0.12, 0.0]), peso=np.full(T['F'], 0.7), sigue=0.4, fijo=0.4); return T
+
+def empuje_hombro():
+    """Ōthismos con el hombro: el izquierdo metido en el cuenco del aspis, el tronco vencido y las piernas atrás clavando (82_07 «Pushing on heavy object»,
+    enderezado: el actor empujaba un peso bajo)."""
+    T = toma(B('82_07'), 1.8, 4.2, fps=30); T = ciclo(T, 26, 50); T = en_sitio(T); T = bucle(T, 8); T['raiz'][:, 0] -= T['raiz'][:, 0].mean()
+    vence(T, 24); inclina(T, -14, 'neck01'); inclina(T, 8, 'spine05', (0, 1, 0)); piernas(T)
+    aspis(T, dx=-0.04, dy=0.04, dz=-0.10, sigue=0.85, fijo=1.0); lanza(T, 'empuja', sigue=0.2); return T
+
 FUENTES = {'139_02': 'Shifting Weight', '07_01': 'walk', '81_05': 'push heavy object', '02_05': 'punch/strike', '23_12': 'A stumbles into B (subject B)', '76_11': 'quick large steps backwards',
-           '90_18': 'RugPullFall', '140_08': 'Get Up From Ground Laying on Back (del revés)', '09_01': 'run'}
+           '90_18': 'RugPullFall', '140_08': 'Get Up From Ground Laying on Back (del revés)', '09_01': 'run',
+           '20_06': 'soldiers march (2 subjects - subject A)', '21_06': 'soldiers march (2 subjects - subject B)', '16_55': 'run', '35_17': 'run/jog', '82_07': 'Pushing on heavy object'}
 
 def hacer(arg):
     sal = arg[arg.index('--tira') + 1] if '--tira' in arg else None; solo = arg[arg.index('--solo') + 1].split(',') if '--solo' in arg else None
@@ -175,11 +196,14 @@ def hacer(arg):
     pon('encaja', lambda: encaja(G0), None, 0); pon('encaja2', lambda: encaja2(G0), None, 0); pon('abierto', lambda: abierto(G0), None, 0)
     pon('caer1', lambda: caer('90_18', 0.55, 2.3, G0), None, 0, suelta=0.85); pon('caer2', lambda: desplome(G0, C['caer1#T']['cruda']), None, 0, suelta=1.3); pon('caer3', lambda: caer('90_18', 0.55, 2.3, G0, esp=True, hasta=-0.6), None, 0, suelta=0.85)
     pon('huir', huir)
+    pon('marchaA', lambda: marcha('20_06', 0.0, 2.4)); pon('marchaB', lambda: marcha('21_06', 0.0, 2.4))
+    pon('huirA', lambda: huida('16_55', 0.0, 1.5, 18, 30)); pon('huirB', lambda: huida('35_17', 0.0, 1.4, 18, 30))
+    pon('empujeH', empuje_hombro)
     clips = {}; filas = []; f0 = 0
     for k, v in C.items():
         if k.endswith('#T'): continue
         A, fps, bu = v; clips[k] = dict(ini=f0, n=len(A), fps=fps, bucle=bu, **marcas.get(k, {})); f0 += len(A); filas.append(A)
-        if bu and k.startswith(('andar', 'huir', 'empuje')): clips[k]['zancada'] = round(M.zancada(A), 3)
+        if bu and k.startswith(('andar', 'huir', 'empuje', 'marcha')): clips[k]['zancada'] = round(M.zancada(A), 3)
         if sal: os.makedirs(sal, exist_ok=True); M.tira(A, os.path.join(sal, 'clip-%s.jpg' % k), '%s · %d cuadros a %d/s · %s' % (k, len(A), fps, json.dumps(clips[k])), cols=14)
         print('%-9s %3d cuadros a %2d/s  cabeza-escudo %+.2f  %s' % (k, len(A), fps, M.cabeza_escudo(A), {a: (float(b) if not isinstance(b, int) else b) for a, b in clips[k].items() if a not in ('ini', 'n', 'fps')}))
     if solo: return

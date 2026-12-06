@@ -19,3 +19,4 @@ Arte que se usa y no es de esta carpeta (ver su LICENSE.txt)
 - Suelo y cielo: Poly Haven, CC0 (gobierno/maquetas/testudo-luz-campo/LICENSE.txt).
 - Sonido: assets/sonido/LICENSE.txt.
 Movimientos de los hoplitas (vuelta 3, 30/11/2026): captura de movimiento real de la base de Carnegie Mellon (CMU Graphics Lab Motion Capture Database, mocap.cs.cmu.edu; libre para investigación y uso comercial, financiada por NSF EIA-0196217), pasada al soldado con tools/mocap_cmu.py. Detalle y tomas en assets/soldados/LICENSE.txt.
+Movimientos añadidos en OB-P1v10g (06/12/2026), misma base CMU: 20_06 y 21_06 «soldiers march» (marcha), 16_55 «run» y 35_17 «run/jog» (huida), 82_07 «Pushing on heavy object» (empuje de hombro).

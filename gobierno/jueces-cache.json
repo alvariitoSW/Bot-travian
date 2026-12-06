@@ -25,9 +25,9 @@
   "fecha": "2026-12-05T18:56:22.170Z"
  },
  "campo": {
-  "huella": "687ef30352e49cad",
+  "huella": "62edb15f9dd267a8",
   "ok": true,
-  "fecha": "2026-12-05T18:56:28.779Z"
+  "fecha": "2026-12-06T02:32:00.817Z"
  },
  "guerra": {
   "huella": "dfb00ca6ed573d47",
@@ -45,14 +45,14 @@
   "fecha": "2026-12-05T18:56:39.156Z"
  },
  "fichas": {
-  "huella": "9abb43fa215c444a",
+  "huella": "19b83c45f1fe3e4d",
   "ok": true,
-  "fecha": "2026-12-05T23:53:51.849Z"
+  "fecha": "2026-12-06T02:32:00.883Z"
  },
  "mapa": {
-  "huella": "4aa7a8a90887c9db",
+  "huella": "5442eafd3552068e",
   "ok": true,
-  "fecha": "2026-12-05T23:53:52.199Z"
+  "fecha": "2026-12-06T02:32:01.455Z"
  },
  "saber": {
   "huella": "3533f694a2534df0",
@@ -60,9 +60,9 @@
   "fecha": "2026-12-05T18:56:56.703Z"
  },
  "sim": {
-  "huella": "8e34da6455eae3b1",
+  "huella": "84ecd0c3b656d1cb",
   "ok": true,
-  "fecha": "2026-12-05T18:57:17.910Z"
+  "fecha": "2026-12-06T02:32:54.637Z"
  },
  "investigador": {
   "huella": "d36857ff0556723d",
@@ -385,9 +385,9 @@
   "fecha": "2026-11-25T16:04:15.444Z"
  },
  "porcentajes": {
-  "huella": "08f132e3802b4836",
+  "huella": "316aad369bf7ff48",
   "ok": true,
-  "fecha": "2026-12-05T23:53:51.815Z"
+  "fecha": "2026-12-06T02:31:56.006Z"
  },
  "area:test/comarca.test.mjs": {
   "huella": "a5a0180c1971455a",
@@ -763,8 +763,8 @@
   "fecha": "2026-12-05T15:17:45.102Z"
  },
  "politeia-ui": {
-  "huella": "6a55918cfe05e2b1",
+  "huella": "05c3d3cb6ac6b0ba",
   "ok": true,
-  "fecha": "2026-12-05T23:54:02.368Z"
+  "fecha": "2026-12-06T02:31:51.143Z"
  }
 }
