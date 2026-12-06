@@ -250,7 +250,9 @@ try {
     ok(c2.nuevas.length > 0 && c2.nuevas.every(t => /☀☀☀☀ 4 ratos$/.test(t)), 'CA2 tras cada cierre, la estación nueva empieza con cuatro soles (' + c2.nuevas.length + ' veces; p. ej. «' + c2.nuevas[c2.nuevas.length - 1] + '»)');
     // las escenas se abren directas (para el examinador)
     const es = await P(() => { const G = window.__pciudad, o = {}; o.E2 = G.escena('E2') && G.intro() === 0; o.E3 = G.escena('E3') && G.guia() === 'a'; o.E4 = G.escena('E4') && /Timón/.test(document.querySelector('#pc-bocadillo').innerText); o.E5 = G.escena('E5') && /Megacles/.test(document.querySelector('#pc-bocadillo').innerText);
-      o.E6 = G.escena('E6') && /☀☀☀ 3 ratos$/.test(document.querySelector('#pc-linea').textContent) && G.aros().includes('asamblea'); return o; });
+      o.E6 = G.escena('E6') && /☀☀☀ 3 ratos$/.test(document.querySelector('#pc-linea').textContent); return o; });
+    /* PN8: el aro se enciende en el cuadro siguiente (antes salía ya encendido porque el heraldo esperaba por la crisis; con el dilema 1 espera por la guía) */
+    await esperar(g, 1500); es.E6 = es.E6 && await P(() => window.__pciudad.aros().includes('asamblea'));
     ok(Object.values(es).every(Boolean), 'PN7 las escenas E2–E6 se abren directas con __pciudad.escena(): ' + JSON.stringify(es));
     /* PN8: E7 (heraldo), E11 (último rato con su aviso), E12 (fin de estación en el mundo); las salidas dicen a quién enfadan */
     const e8 = await P(() => { const G = window.__pciudad, bo = () => document.querySelector('#pc-bocadillo').innerText, o = {};
