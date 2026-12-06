@@ -47,6 +47,9 @@ Cadena de batallas nueva: `gobierno/encargos/VIVA-*.md` (pega el bloque entero).
 ## Respuestas del usuario (09:30): 1A, 2B
 P1 = A: la batalla viva entra en el juego (VIVA-6 sí). P2 = B («jamás» se deja el 9 de cerca): añade a la cadena una tarea **CERCA** (≈5 M, tope 10: piel con sombra y polvo, yelmos variados con golpes, caras, manos, luz cálida) en la rama del muro, **sin solapar archivos con VIVA** (ábrela tras VIVA-X o antes si no toca los mismos archivos); que la escriba con la plantilla y la examine un examinador calibrado. raea (GitHub) no sirve: motor de escritorio, licencia FSL.
 
+## ORDEN NUEVO DE LA CADENA DE BATALLAS (OB-VIVO, 09:24; spec aclarada con D16–D19)
+VIVA-1 (abierta) → **CERCA-1** (golpes con intención, chispazo, rival a la vista, caídos quietos; 3 M) → **CERCA-2** (piel, yelmos, tarde; 2,5 M) → VIVA-2 → VIVA-3 → VIVA-4 → VIVA-5 → VIVA-X → VIVA-6 (al juego). Una a la vez, en `ob-p1-muro-hoplitas`; encargos enteros en `gobierno/encargos/`. Total 22 M, tope 44. Tras CERCA-2, dos líneas al usuario con la página del muro y la nota de cerca. Página del plan: https://claude.ai/artifact/KzahHMsdeUideyiaZd6ak3 (v3).
+
 ## Politeia (cadena PN8 → PN12, examen PN13, en `pl10-motor`)
 PN7g 7,5 (4,05 M, pasó el doble del tope: avisado); PN8 **8,2** (4,19 M); PN9 **8,1** (5,10 M); PN10 en marcha. Vuelta A ≈ 39 M de ~70.
 Leve que arrastra tres tareas: tocar con la cámara girando elige al de al lado (en PN10 con prioridad).
