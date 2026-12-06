@@ -9,7 +9,7 @@ import { DUELO } from '../js/batalla/duelo.js';
 let n = 0, mal = 0;
 function t(nombre, f) { try { f(); n++; console.log('bien', nombre); } catch (e) { mal++; console.log('MAL', nombre, '—', e.message); } }
 const DT = 1 / 30, SEMILLAS = [3, 7, 11, 19, 23];
-const dos = semilla => crearBatalla({ semilla, bloques: [
+const dos = semilla => crearBatalla({ semilla, vivo: true, bloques: [   /* CERCA-1: el duelo jugable (lo vivo encendido) */
   { id: 'a', bando: 'a', frente: 8, filas: 8, x: 0, z: 6, yaw: 0 }, { id: 'b', bando: 'b', frente: 8, filas: 8, x: 0, z: -6, yaw: Math.PI }], tu: { bloque: 'a', col: 4 } });
 const media = L => L.reduce((a, b) => a + b, 0) / Math.max(1, L.length);
 const cv = L => { const m = media(L); return m > 0 ? Math.sqrt(media(L.map(x => (x - m) ** 2))) / m : 0; };

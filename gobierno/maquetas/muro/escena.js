@@ -217,7 +217,7 @@ function partitura() {
 const CAM_MIN = 1.25;   /* m mínimos entre la cámara del hombro y el yelmo de tu hombre */
 const TU = { col: 7 };   /* tu hombre: la primera fila, la punta derecha (el sitio del jefe en la falange griega: Tucídides 5.71; Heródoto 6.111) */
 function nueva({ za = 9, zb = -9, filasB = 8, semilla = SEMILLA } = {}) {
-  B = crearBatalla({ semilla, bloques: [
+  B = crearBatalla({ semilla, vivo: MOMENTO === 'mano' && Q.has('vivo'), bloques: [
     { id: 'a', bando: 'a', tropa: 'hoplita', frente: 8, filas: 8, x: 0, z: za, yaw: 0 },
     { id: 'b', bando: 'b', tropa: 'hoplita', frente: 8, filas: filasB, x: 0, z: zb, yaw: Math.PI }], tu: { bloque: 'a', col: TU.col } });
   B.orden('b', { avance: 1 }); fin = null; raya.visible = false; if (PO) PO.limpia(); $('bRepite').hidden = true; window.__muro.B = B;

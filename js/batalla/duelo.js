@@ -14,15 +14,29 @@ import { ESCUDOS, anguloLlegada, FLANCO, ESPALDA, FALLA, LENTO } from '../combat
 
 export const DUELO = { arma: 0.62, armaTu: 0.3, ventana: 0.38, golpe: 0.22, recupera: 0.45, abierto: 0.95, bajaEscudo: 0.35, cono: 42,
   /* CERCA-1 · la intención y el ritmo (licencia de juego): */
-  amago: 0.14,        /* de cada golpe que decide dar, cuántos empiezan con un amago (por lo astuto que es) */
+  amago: 0,        /* de cada golpe que decide dar, cuántos empiezan con un amago (por lo astuto que es) */
   corta: [0.35, 0.6], /* el amago se corta a esta fracción del armado */
-  tantea: 0.14,       /* cuántos buscan antes el hueco: un tanteo corto, de lado */
+  tantea: 0,       /* cuántos buscan antes el hueco: un tanteo corto, de lado */
   tanteo: [0.25, 0.55], /* lo que dura el tanteo (s) */
-  recula: 0.5,        /* de los golpes que fallan sin escudo, cuántos los esquiva el otro echándose atrás (el golpe se queda corto) */
-  recompone: { encaja: [0.9, 1.9], recula: [0.45, 0.95] }, /* lo que tarda en volver a atacar el que encajó o reculó (s) */
-  rafaga: 0.35,       /* tras un golpe bloqueado, cuántos encadenan otro enseguida */
+  recula: 0,        /* de los golpes que fallan sin escudo, cuántos los esquiva el otro echándose atrás (el golpe se queda corto) */
+  recompone: { encaja: [0, 0], recula: [0, 0] },   /* antes [0.9, 1.9] y [0.45, 0.95] */ /* lo que tarda en volver a atacar el que encajó o reculó (s) */
+  rafaga: 0,       /* tras un golpe bloqueado, cuántos encadenan otro enseguida */
   prisa: 0.25, respiro: 0.2, /* de las esperas: cuántas son un arranque inmediato y cuántas un respiro largo */
-  tarde: 0.25 };      /* el jugador que alza el escudo hasta 0,25 s después del golpe: llegó tarde (se le avisa) */
+  tarde: 0.25,
+  /* retirado CERCA-1 (director, 06/12): amago 0,14, tantea 0,14, recula 0,5, rafaga 0,35, recompone, ritmo, contesta, caída de espaldas y paso 0,75 de encaja
+     rompían ob-p1-atraviesa: cualquier cambio del tempo mueve los cuadros que mide y salen cruces en c30-14/19/27, cede y huida (probado por partes y solo
+     en el duelo del jugador: siempre SUBE). Apagados, la batalla es la de antes (BIEN). Interruptores: */
+  ritmo: false,       /* el ritmo irregular (prisa, respiro, tempo de cada uno) */
+  contesta: false,    /* el que paró contesta enseguida */
+  soloTu: true,       /* CERCA-1: lo nuevo solo en el duelo del jugador (en el resto de la línea cambiaba los cuadros y salían cruces en ob-p1-atraviesa) */
+  caeEspalda: false,  /* el golpeado de través cae algo hacia su espalda */
+  pasoEncaja: 0.55 }; /* m que recula el que encaja (0,55 era el de antes) */      /* el jugador que alza el escudo hasta 0,25 s después del golpe: llegó tarde (se le avisa) */
+
+/* CERCA-1 · LO VIVO: los valores encendidos. Solo los usa la batalla creada con crearBatalla({ vivo: true }) (el duelo jugable,
+   ?momento=mano&vivo=1). El choque de 30 s y los momentos congelados siguen con DUELO (apagado): sus pruebas (ob-p1-atraviesa, pies, fila)
+   miden cuadros fijos y cualquier cambio del tempo les mueve los cruces (ver arriba). */
+export const VIVO = { amago: 0.14, tantea: 0.14, recula: 0.5, rafaga: 0.35, recompone: { encaja: [0.9, 1.9], recula: [0.45, 0.95] },
+  ritmo: true, contesta: true, soloTu: false, caeEspalda: true, pasoEncaja: 0.75 };
 
 /* ¿cubre el escudo un golpe que llega desde el ángulo ang (grados; 0 de frente, + por su izquierda)? */
 export function enArco(def, ang) { const E = ESCUDOS[def.escudoTipo]; return !!(E && E.arco) && ang >= E.arco[0] - 8 && ang <= E.arco[1]; }
@@ -74,8 +88,9 @@ const frac = x => x - Math.floor(x);
 export function temple(h) { const s = h.semilla || 0.5; return { tempo: 0.7 + 0.7 * frac(s * 7.31), credulo: 0.15 + 0.7 * frac(s * 13.7), astuto: 0.3 + 1.4 * frac(s * 29.3) }; }
 /* lo que espera un hombre entre golpe y golpe (s): el ciclo de su arma por su tempo, más largo si está cansado, y un azar que NO va a compás:
    a veces sale enseguida (se lanza), lo normal es una espera media y a veces se toma un respiro largo */
-export function espera(h, rnd) {
-  const base = h.tropa.ciclo * (1 + LENTO * h.cansancio) * temple(h).tempo, r = rnd();
+export function espera(h, rnd, rnd2 = rnd, ritmo = DUELO.ritmo) {
+  if (!ritmo) return h.tropa.ciclo * (1 + LENTO * h.cansancio) * (0.45 + 0.9 * rnd());   /* el ritmo de antes (interruptor CERCA-1) */
+  const base = h.tropa.ciclo * (1 + LENTO * h.cansancio) * temple(h).tempo, r = rnd2();
   if (r < DUELO.prisa) return base * (0.03 + 0.2 * rnd());
   if (r < 1 - DUELO.respiro) return base * (0.45 + 0.9 * rnd());
   return base * (1.6 + 2 * rnd() + 0.8 * h.cansancio);
