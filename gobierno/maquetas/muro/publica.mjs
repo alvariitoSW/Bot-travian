@@ -13,11 +13,11 @@ const copia = f => { mkdirSync(dirname(SAL + '/' + f), { recursive: true }); cop
 const lista = JSON.parse(readFileSync(RAIZ + 'gobierno/maquetas/muro/archivos.json', 'utf8')).archivos.filter(f => !f.endsWith('/index.html'));
 const CAP = 'gobierno/capturas-tarea/';
 const capturas = ['EX-OBP1d-c13-v.jpg', 'EX-OBP1d-m-verde.jpg', 'OB-P1v9-c13-v.jpg', 'OB-P1v9-c19.jpg', 'OB-P1v9-c28.jpg', 'OB-P1v9-m-rojo.jpg', 'OB-P1v9-m-verde.jpg'].map(f => CAP + f);
-const videos = readdirSync(RAIZ + CAP).filter(f => /^(VIVA|MUR)-.*\.mp4$/.test(f) && statSync(RAIZ + CAP + f).size <= 15e6).sort((a, b) => (b.startsWith('VIVA') - a.startsWith('VIVA')) || a.localeCompare(b)).map(f => CAP + f);   /* VIVA-1: los vídeos VIVA (con sonido) van los primeros */   /* OB-P1v10f: el respaldo «Ver en vídeo» abre ya los MUR; los OB-P1m-* no se copian */   /* OB-P1v10e: ≤ 15 MB, el tope por archivo de la página publicada (fuera MUR-10-marcha a 2×: queda MUR-10-marcha-1x) */   /* OB-P1v10a: también los vídeos nítidos MUR-* */
+const videos = readdirSync(RAIZ + CAP).filter(f => /^(VIVA|MUR)-.*\.mp4$/.test(f) && statSync(RAIZ + CAP + f).size <= 15e6).sort((a, b) => (/^VIVA-(13-intercambio\.|07)/.test(b) - /^VIVA-(13-intercambio\.|07)/.test(a)) || (b.startsWith('VIVA') - a.startsWith('VIVA')) || a.localeCompare(b))   /* CERCA-1: el duelo, arriba del todo */.map(f => CAP + f);   /* VIVA-1: los vídeos VIVA (con sonido) van los primeros */   /* OB-P1v10f: el respaldo «Ver en vídeo» abre ya los MUR; los OB-P1m-* no se copian */   /* OB-P1v10e: ≤ 15 MB, el tope por archivo de la página publicada (fuera MUR-10-marcha a 2×: queda MUR-10-marcha-1x) */   /* OB-P1v10a: también los vídeos nítidos MUR-* */
 for (const f of [...lista, ...capturas, ...videos]) copia(f);
 /* OB-P1v10f: la botonera va abajo a la izquierda, fuera del tercio central: en vertical encima de la palanca; en horizontal a su derecha */
 /* OB-P1v10e · CA20: la botonera ofrece TODOS los vídeos MUR-*.mp4 que hay en la carpeta, con nombre en llano */
-const LLANO = { 'VIVA-01-suena': 'El choque con sonido (30 s)', 'VIVA-02-marcha': 'Marcha desde el hombro', 'VIVA-04-choque': 'El choque', 'MUR-07-parada': 'Duelo: parar', 'MUR-08-golpe': 'Duelo: golpear', 'MUR-09-relevo': 'Relevo al caer', 'MUR-10-marcha': 'Marcha de cerca',
+const LLANO = { 'VIVA-13-intercambio': 'El duelo: golpes con intención (10 s)', 'VIVA-13-intercambio-antes': 'El duelo, antes (10 s)', 'VIVA-07-golpe': 'Duelo: tu golpe', 'VIVA-01-suena': 'El choque con sonido (30 s)', 'VIVA-02-marcha': 'Marcha desde el hombro', 'VIVA-04-choque': 'El choque', 'MUR-07-parada': 'Duelo: parar', 'MUR-08-golpe': 'Duelo: golpear', 'MUR-09-relevo': 'Relevo al caer', 'MUR-10-marcha': 'Marcha de cerca',
   'MUR-13-fila-viva': 'Fila viva', 'MUR-04-huida': 'Huida' };
 const PELIS = videos.filter(f => /\/(VIVA|MUR)-[^/]*\.mp4$/.test(f)).map(f => { const n = f.split('/').pop().replace(/\.mp4$/, '');
   return [f, '🎬 ' + (LLANO[n] || n.replace(/^(VIVA|MUR)-\d+-/, '').replace(/-/g, ' '))]; });
@@ -34,6 +34,7 @@ body.guion #momentos{bottom:auto;top:64px}
 <script>
 (function(){const n=document.getElementById('momentos'),q=new URLSearchParams(location.search),g=q.has('choque30');
 if(!g){const a=document.createElement('a');a.className='ver';a.href='?choque30=1';a.textContent='▶ El choque con sonido (30\\u00a0s)';n.insertBefore(a,n.firstChild);}
+if(q.get('momento')!=='mano'){const a=document.createElement('a');a.className='ver';a.href='?momento=mano&vivo=1';a.textContent='▶ El duelo (golpes)';n.insertBefore(a,n.firstChild);}
 const vid=document.createElement('a');vid.href='#';vid.textContent='🎬 Ver en vídeo';vid.onclick=e=>{e.preventDefault();n.classList.add('cerrado');window.__respaldo&&window.__respaldo();};n.appendChild(vid);
 const L=[...${JSON.stringify(PELIS)},['?momento=mano','Jugar el duelo'],['?','Jugar'],['?choque30=1','Choque 30 s'],['?choque30=1&vista=arriba','Choque desde arriba'],['?momento=quieto','Quieto'],['?momento=rojo','Rojo'],['?momento=verde','Verde'],['?momento=choque','Choque'],['?momento=caidos','Caídos'],['?momento=cede','Cede'],['?momento=huida','Huida']];
 for(const[h,t]of L){const a=document.createElement('a');a.href=h;a.textContent=t;if(location.search===h.replace(/^\\?$/,''))a.className='si';n.appendChild(a);}
