@@ -38,6 +38,9 @@ PN10c (`47da10b`, 2,32 M de tope 2): examen **8,0, pasa**. Abierta **PN11** Sala
 ## Última hora (07:46): PN11 8,17 → PN12 abierta
 PN11 (`179ad32`, 5,06 M): Salamina, **8,17, pasa**. Abierta **PN12** (etiqueta tarea:PN12; 3 M, tope 6). Al acabar: si ≥ 8 → **PN13, examen de puerta de la vuelta A** (fila PN13 de la spec; sesión que no construyó); si < 8 → arreglo corto. Politeia vuelta A ≈ 55 M de ~70.
 
+## Última hora (08:00): OB-VIVO con Fable (excepción del usuario)
+El usuario pidió Fable 5.2 en alto para definir el objetivo final de «la batalla viva», los encargos y renovar plan-socialista. Abierta **OB-VIVO** (etiqueta tarea:OB-VIVO; rama de trabajo; 3 M, tope 6). **No abras más del muro** hasta que OB-VIVO entregue su plan; luego sigue su plan sin preguntar. Pasa su parte a tablero y bitácora.
+
 ## Politeia (cadena PN8 → PN12, examen PN13, en `pl10-motor`)
 PN7g 7,5 (4,05 M, pasó el doble del tope: avisado); PN8 **8,2** (4,19 M); PN9 **8,1** (5,10 M); PN10 en marcha. Vuelta A ≈ 39 M de ~70.
 Leve que arrastra tres tareas: tocar con la cámara girando elige al de al lado (en PN10 con prioridad).

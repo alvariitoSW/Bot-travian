@@ -8,6 +8,7 @@ todo el trabajo que se está haciendo»). El texto entero de antes sigue en git:
 Lo hecho, con su commit y su parte, está en `TABLERO.md`.
 
 ## Decisiones del usuario (literal o casi)
+- 06/12/2026 (08:00 UTC) — **Batallas: objetivo nuevo con Fable** (usuario, literal): «No sé cómo pedírtelo ni como especificar mejor ni tampoco sé cómo conseguir que la lucha del muro hoplita, con la base que tenemos la mejoremos para que se sienta más vivo quizá fable 5.2 en alto mínimo nos puede ayudar a definir mejor el objetivo final y a ayudar os con los promts y el plan socialista renovado con la skill». **Excepción a «sin Fable»**: abierta **OB-VIVO** con Fable 5.2, esfuerzo alto (diagnóstico, spec BATALLA-VIVA.md, plan con encargos listos, skill plan-socialista renovada y página para él; 3 M, tope 6). Antes preguntó «¿por qué tan lentos?»: el simulador jugable ya está en su móvil; el muro es una maqueta aparte (≈40 M, 8,2). La pregunta «1A cerrar y llevar al juego / 1B otra vuelta» queda en manos de OB-VIVO.
 - 06/12/2026 (07:46 UTC) — **PN11 cerrada** (5,06 M): Salamina 594, examen **8,17, pasa**. Abierta **PN12** (el año sin arconte y el salto a 561; 3 M, tope 6). Vuelta A de Politeia ≈ 55 M de ~70.
 - 06/12/2026 (06:22 UTC) — **PN10c cerrada** (2,32 M, tope 2): la Asamblea pasa con **8,0**. Abierta **PN11** (Salamina 594; 3 M, tope 6).
 - 06/12/2026 (05:30 UTC) — **PN10b cerrada** (3,05 M de tope 3): horoi cayendo, axon con letras; examen **7,75**. Abierta **PN10c** (1 M, tope 2) para el brazo alzado, el recuento y las campesinas.
