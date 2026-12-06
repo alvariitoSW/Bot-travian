@@ -75,6 +75,7 @@
 - **D13** (04/12, «Si a lo recomendsdo»): se itera a 1× y solo las capturas finales van a 2× → regla de gasto de cada encargo (CA5).
 - **D14** (28/11, «vale»): tope = el doble del presupuesto, con aviso → «Plan y presupuesto» (CA29).
 - **D15** (30/11, CLAUDE.md §1): «Toda pregunta sobre cómo queda algo va con lo que hay que valorar a la vista» → P1 y P2 van en su página con capturas (CA31).
+- **D16** (06/12, al vigía 11, durante VIVA-1): «He visto que los cuerpos caídos, una vez en el suelo, se mueven, cuando eso no debe ser así. La lucha, el intercambio de golpes, se sigue sintiendo súper artificial» → caídos quietos en el suelo (VIVA-1 si es barato; si no, VIVA-2); el intercambio de golpes, VIVA-3 (CA12–CA15).
 
 ## Lo que ya hay
 | Pieza | Estado | Por qué (examen, captura) |
