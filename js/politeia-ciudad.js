@@ -791,7 +791,7 @@ function crearCiudad(opciones, R) {
     const dx = p.x - solon.x, dz = p.z - solon.z, M = ultM, V = voces(), v = p.voz && V && (V.vozDe ? V.vozDe(p.voz, M) : V.LUGARES[p.voz]);
     solon.yaw = Math.atan2(dx, dz); p.yaw = Math.atan2(-dx, -dz);   // PN7 (CA27): en la conversación siempre te mira; el frío se ve en el gesto y en lo que dice, y fuera de ella, de espaldas
     if (v && M) {
-      const sal = v.saludo, clave = claveSaludo(M, p.voz), acts = M.fin ? [] : p.voz === 'puerta' ? accionesTimon() : accionesLugar(p.voz);
+      const sal = v.saludo, clave = claveSaludo(M, p.voz), acts = M.fin || (p.voz === 'puerta' && p.vuelta) ? [] : p.voz === 'puerta' ? accionesTimon() : accionesLugar(p.voz);   // PN11 (CA20): la estación en que vuelve, Timón solo cuenta su vuelta (nada de deudas ni préstamos)
       dialogo = { p, v, id: p.voz, acts };
       const pr = acts.length ? porAccion(v.propone, acts[0].id) : null, crisisAjena = (clave === 'hambre' || clave === 'deudas' || clave === 'frio') && !(acts[0] && acts[0].id.startsWith('atender_')), propone = pr;   /* el saludo es lo que propone la primera acción; si hay hambre, deudas o frío que ella no atiende, manda el estado */
       const primera = v.primera && !M.fin && !dichas.has(p.voz) ? v.primera : null;   // PN7c (fallo 6): cuenta como dicha solo si se leyó (se respondió o estuvo abierta 2,5 s); si no, vuelve a salir

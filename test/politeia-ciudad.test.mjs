@@ -348,7 +348,7 @@ async function tramoPN11b() {
     ok(!v.guerra && v.hoplitas === 0 && v.fuegos === 0, `${et}: acabada la guerra → ${v.hoplitas} hoplitas, ${v.fuegos} fuegos`);
     if (W < Hh) { ok(await P(() => window.__pciudad.escena('E05')), et + ': E05 abre la vuelta de Timón'); await esperar(g, 3000);
       const tv = await P(() => window.__pciudad.timonVista()), fr = tv && tv.vuelta && tv.vuelta.frase || '';
-      ok(tv && tv.vuelta && tv.habla && fr && tv.texto.includes(fr) && (tv.vuelta.estado === 'perdido' ? tv.nombre === 'Hijo de Timón' && tv.hijo : tv.nombre === 'Timón'), `${et}: ${tv && tv.nombre} (${tv && tv.vuelta && tv.vuelta.estado}, paso ${tv && tv.vuelta && tv.vuelta.paso}) a ${tv && tv.d} m dice «${fr.slice(0, 50)}…»`);
+      ok(tv && tv.vuelta && tv.habla && fr && tv.texto.includes(fr) && !/Prometerle|Prestarle/.test(tv.texto) && (tv.vuelta.estado === 'perdido' ? tv.nombre === 'Hijo de Timón' && tv.hijo : tv.nombre === 'Timón'), `${et}: ${tv && tv.nombre} (${tv && tv.vuelta && tv.vuelta.estado}, paso ${tv && tv.vuelta && tv.vuelta.paso}) a ${tv && tv.d} m dice «${fr.slice(0, 50)}…»`);
       await cap('POL-05-timon'); }
     await g.context().close();
   }
