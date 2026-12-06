@@ -155,6 +155,55 @@
   for (const k in ESTAS) Object.assign(LUGARES[k], ESTAS[k]);
   /* Qué lugar de la ciudad atiende cada `lugar` del motor (los demás coinciden). */
   const LUGAR_MOTOR = { 'ágora': 'agora', casas: 'nobles' };
-  const VOCES = { LUGARES, LUGAR_MOTOR };
+  /* PN9 (CA7): glosario de palabras raras. `formas`: cómo sale en el texto (con mayúscula para los bandos, para no glosar «la costa» del mar).
+     `glosar(texto, vistas)`: función pura; añade «(glosa)» tras la PRIMERA aparición en la partida de cada palabra. `vistas` es un Set
+     de claves que guarda la pantalla (se modifica: se añaden las glosadas). Las siguientes veces el texto sale tal cual. */
+  const GLOSARIO = {
+    costa: { formas: ['Costa'], glosa: 'los del mar y el comercio' },
+    llanura: { formas: ['Llanura'], glosa: 'los nobles de las tierras buenas' },
+    montana: { formas: ['Montaña'], glosa: 'los pastores y campesinos pobres' },
+    arconte: { formas: ['arconte', 'arcontes', 'Arconte'], glosa: 'el que gobierna la ciudad ese año' },
+    horoi: { formas: ['horoi'], glosa: 'piedras que marcaban la tierra empeñada' },
+    heraldo: { formas: ['heraldo', 'Heraldo'], glosa: 'el pregonero' },
+    ostraka: { formas: ['óstraka', 'ostracismo'], glosa: 'tejas con un nombre: el más votado se va diez años' },
+    stasis: { formas: ['stasis'], glosa: 'la pelea entre bandos' },
+    eupatridas: { formas: ['eupátridas'], glosa: 'los nobles de buena cuna' },
+    seisactia: { formas: ['seisáchtheia'], glosa: 'quitar las cargas: borrar las deudas' },
+    hoplita: { formas: ['hoplita', 'hoplitas'], glosa: 'soldado de a pie con escudo y lanza' },
+    acropolis: { formas: ['acrópolis'], glosa: 'la colina de los templos' },
+    agora: { formas: ['ágora'], glosa: 'la plaza del mercado y de las reuniones' },
+    tirano: { formas: ['tirano', 'tiranos', 'tiranía'], glosa: 'el que manda solo, sin que lo elija nadie' },
+    ponto: { formas: ['Ponto'], glosa: 'el mar Negro' },
+    naucratis: { formas: ['Náucratis'], glosa: 'puerto griego en Egipto' },
+    laurion: { formas: ['Laurión'], glosa: 'las minas de plata de Atenas' },
+    alcmeonidas: { formas: ['alcmeónidas', 'Alcmeónidas'], glosa: 'la casa noble de Megacles' },
+    metropoli: { formas: ['metrópoli'], glosa: 'la ciudad madre de sus colonias' },
+    hegemonia: { formas: ['hegemonía'], glosa: 'mandar sobre las demás ciudades' },
+    panateneas: { formas: ['Panateneas'], glosa: 'la gran fiesta de Atenea' },
+    quersoneso: { formas: ['Quersoneso'], glosa: 'la península de los Estrechos' },
+    sigeo: { formas: ['Sigeo'], glosa: 'puerto junto a Troya, a la entrada de los Estrechos' },
+    talento: { formas: ['talento', 'talentos'], glosa: 'un gran peso de plata' },
+    palene: { formas: ['Palene'], glosa: 'aldea cerca de Atenas' },
+    trecen: { formas: ['Trecén'], glosa: 'ciudad al otro lado del golfo' },
+    micale: { formas: ['Mícale'], glosa: 'monte en la costa de Asia' },
+    egina: { formas: ['Egina'], glosa: 'isla vecina y rival' },
+    eretria: { formas: ['Eretria'], glosa: 'ciudad de la isla de Eubea' },
+    megara: { formas: ['Megara'], glosa: 'la ciudad vecina del oeste' },
+    platea: { formas: ['Platea'], glosa: 'ciudad de Beocia' },
+    paros: { formas: ['Paros'], glosa: 'isla de las Cícladas' }
+  };
+  const _L = '[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]';
+  const _RE = {};
+  for (const k in GLOSARIO) _RE[k] = new RegExp('(^|[^A-Za-zÁÉÍÓÚÜÑáéíóúüñ])(' + GLOSARIO[k].formas.join('|') + ')(?!' + _L + ')');
+  function glosar(texto, vistas) {
+    if (!texto) return texto;
+    let t = String(texto); const v = vistas || new Set();
+    const hall = [];
+    for (const k in GLOSARIO) { if (v.has(k)) continue; const m = _RE[k].exec(t); if (m) hall.push({ k, i: m.index + m[1].length, f: m[2] }); }
+    hall.sort((a, b) => b.i - a.i);
+    for (const h of hall) { const fin = h.i + h.f.length; t = t.slice(0, fin) + ' (' + GLOSARIO[h.k].glosa + ')' + t.slice(fin); v.add(h.k); }
+    return t;
+  }
+  const VOCES = { LUGARES, LUGAR_MOTOR, GLOSARIO, glosar };
   if (typeof module !== 'undefined' && module.exports) module.exports = VOCES; else root.POLITEIA_VOCES = VOCES;
 })(typeof self !== 'undefined' ? self : this);

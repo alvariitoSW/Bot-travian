@@ -84,6 +84,7 @@
     if (req === 'devolver') return M.prestamos >= 1;
     if (req === 'juicio_amigos') return !!M.juicio && (BANDOS.some(b => M.bandos[b].apoyo >= 55) || M.leyes.heliea === 'en_pie');
     if (req === 'juicio_pagar') return !!M.juicio;
+    if (req === 'timon') { const t = pers(M, 'timon'); return !!t && vive(M, t) && M.paso <= 2 && !M.libro.some(x => x.que === 'timon_prestar'); }
     return true;
   }
   function listo(M, g) { return casaViva(M).filter(p => p.id !== g.id && edadDe(M, p) >= 20 && p.hechos.length >= 2).sort((a, b) => a.nacio - b.nacio)[0]; }
@@ -179,7 +180,7 @@
     } else if (id.startsWith('obra_')) {
       const o = D.OBRAS.find(y => 'obra_' + y.id === id); M.obras.push(o.id); aplica(M, o.ef); nota(M, 'obra', 'Atenas levanta: ' + o.nombre + '.');
     } else if (id.startsWith('ruta_')) {
-      const r = D.RUTAS.find(y => 'ruta_' + y.id === id); M.rutas.push(r.id); nota(M, 'ruta', 'Se abre: ' + r.nombre + '.');
+      const r = D.RUTAS.find(y => 'ruta_' + y.id === id); M.rutas.push(r.id); aplica(M, r.ef || {}); nota(M, 'ruta', 'Se abre: ' + r.nombre + '.');
     } else if (id.startsWith('colonia_')) {
       const c = D.COLONIAS.find(y => 'colonia_' + y.id === id); M.colonias.push(c.id); aplica(M, c.ef); nota(M, 'colonia', 'Los colonos parten hacia ' + c.nombre + '.');
     } else if (id.startsWith('isla_')) {
@@ -210,8 +211,23 @@
     nota(M, 'derrota', d.nombre + '. ' + d.texto);
   }
 
+  // PN9 (CA5): el relevo queda en M.relevo para que la pantalla lo cuente (escena y «Ahora eres…»). Se borra al cerrar la estación en que se ve.
+  const BANDO_N = { llanura: 'la Llanura', costa: 'la Costa', montana: 'la Montaña' };
+  const casaN = c => 'de la casa ' + String(c || '').replace(/^./, x => x.toUpperCase());
+  function relevo(M, v, p, como, y) {
+    const causa = como === 'retiro' ? 'retiro' : como === 'golpe' ? 'golpe' : 'muerte', ea = edadDe(M, p), ev = edadDe(M, v), b = BANDOS.find(k => M.bandos[k].jefe === p.id);
+    const quien = como === 'heredero' && p.casa === v.casa && ev - ea >= 15 ? 'hijo de ' + v.nombre : casaN(p.casa);
+    const comoMurio = M.crisis.some(c => c.tipo === 'peste') ? 'murió en la peste' : v.enfermo ? 'murió tras su enfermedad' : 'murió en paz';
+    const porque = causa === 'retiro' ? v.nombre + ' se retiró a su casa y te dejó el gobierno; los bandos te miran.'
+      : causa === 'golpe' ? 'Tus hombres tomaron la acrópolis y ' + v.nombre + ' tuvo que irse.'
+      : como === 'bando' ? v.nombre + ' ' + comoMurio + ' sin heredero preparado. ' + (b ? BANDO_N[b].replace(/^./, x => x.toUpperCase()) + ', que era quien más le apoyaba, te puso a ti, su jefe.' : 'Su bando más fiel te puso a ti.')
+      : (quien.startsWith('hijo') ? 'Tu padre ' : v.nombre + ' ') + comoMurio + '; los bandos te miran.';
+    M.relevo = { causa, como: como || 'heredero', de: { id: v.id, nombre: v.nombre, edad: ev }, a: { id: p.id, nombre: p.nombre, casa: p.casa, edad: ea }, porque, anio: y, paso: M.paso,
+      frase: 'Ahora eres ' + p.nombre + ', ' + quien + ', ' + ea + ' años. ' + porque };
+  }
   function gobernar(M, p, como, anio) {
     const y = anio != null ? anio : M.anio, t = M.linaje[M.linaje.length - 1]; if (t && t.hasta == null) t.hasta = y;
+    const v = pers(M, M.gobernante); if (v && v.id !== p.id) relevo(M, v, p, como, y);
     M.linaje.push({ id: p.id, nombre: p.nombre, casa: p.casa, desde: y, hasta: null, como: como || 'heredero' });
     M.gobernante = p.id; M.casa = p.casa; M.aviso = false; p.apariciones++; M.cuenta.sucesiones++;
     nota(M, 'sucesion', fmt(D.TEXTOS.sucesion, { nombre: p.nombre }), p.id);
@@ -246,6 +262,7 @@
     }
     M.anio = dest >= M.anio ? dest : M.anio;
     if (n >= 1) nota(M, 'salto', fmt(D.TEXTOS.salto, { n }));
+    if (n > 1) M.salto = { n, largo: n >= 10, desde: dest - n, hasta: dest, lineas: lineasSalto(M, dest - n, dest, n) };
     for (const b of BANDOS) {
       M.bandos[b].apoyo = Math.round(M.bandos[b].apoyo + (D.DERIVA.apoyo - M.bandos[b].apoyo) * 0.3);
       let j = pers(M, M.bandos[b].jefe);
@@ -255,6 +272,15 @@
     M.ciudad.plata = Math.round(M.ciudad.plata + (40 - M.ciudad.plata) * 0.3);
     const g = pers(M, g0);
     if (g.murio != null) sucede(M, g);
+  }
+
+  // PN9 (CA4): 1 línea en el salto corto; 3 en los largos con historia propia (D.SALTOS, fuentes allí). Cambian según lo hecho.
+  function lineasSalto(M, desde, hasta, n) {
+    const S = D.SALTOS[desde + ':' + hasta], solon = pers(M, 'solon');
+    if (S) return S.lineas.map(l => l === '{solon}' ? (solon && vive(M, solon) ? 'Solón volvió de su viaje.' : 'Solón no volvió a ver Atenas.') : l);
+    const ley = Object.values(M.leyes).includes('en_pie');
+    const resto = ley ? 'Las tablas de tus leyes siguen en el ágora; los bandos, también.' : M.obras.length ? 'Tus obras siguen en pie; los bandos, también.' : 'En las tablas del ágora no hay ley tuya; los bandos siguen esperando.';
+    return ['Pasan ' + (D.NUM_LETRA[n] || n) + ' años. ' + resto];
   }
 
   // Resuelve la estación y salta a la siguiente.
@@ -269,7 +295,7 @@
   }
   function cerrar0(M) {
     const es = D.ESTACION[M.estacion], cu = M.ciudad;
-    M.cuenta.estaciones++; M.nuevas = 0;
+    M.cuenta.estaciones++; M.nuevas = 0; M.salto = null; if (M.relevo && M.relevo.paso < M.paso) M.relevo = null; // el relevo se ve al menos una estación entera
     // CA12: cerrar sin hacer nada tiene un aviso y un coste visible (M.descuido: estaciones seguidas sin actuar).
     if (M.ratos >= 4) { M.descuido = (M.descuido || 0) + 1; avisar(M, 'descuido', D.TEXTOS.descuido); cu.concordia = clamp(cu.concordia - D.DERIVA.descuido, 0, 100); } else M.descuido = 0;
     cu.plata += es.plata + D.RUTAS.reduce((n, r) => n + (M.rutas.includes(r.id) ? r.renta : 0), 0) - Math.floor(cu.naves / D.FLOTA.cadaNaves); cu.grano = clamp(cu.grano + es.grano, 0, 200);
@@ -337,6 +363,9 @@
     if (M.naufragio != null) r.push({ derrota: 'd10', texto: D.TEXTOS.avisoD10, cuando: 'pronto', salidas: ['naves'] });
     if (M.ciudad.plata < 0) r.push({ derrota: 'd7', texto: D.TEXTOS.avisoD7, cuando: M.negativos >= 1 ? 'al cerrar' : 'pronto', salidas: ['gravar', 'prestamo'] });
     for (const b of orden) if (M.bandos[b].apoyo < 10) r.push({ derrota: 'd2', texto: D.TEXTOS.avisoD2, cuando: M.bajo[b] >= 1 ? 'al cerrar' : 'pronto', salidas: ['favor_' + b] });
+    // PN9: el dilema de las deudas deja su amenaza según lo que se eligió (o no se eligió). Textos en D.TEXTOS.esperaDeudas.
+    if (M.paso <= 2) { const k = ['seisactia', 'reparto', 'intereses'].find(id => M.leyes[id] === 'en_pie') || (M.paso <= 1 ? 'nada' : null), E = k && D.TEXTOS.esperaDeudas[k];
+      if (E) r.push({ derrota: 'd3', tipo: 'dilema', texto: E.texto, cuando: 'pronto', salidas: E.salidas.slice() }); }
     if (edadDe(M, g) >= 60 && !listo(M, g)) r.push({ derrota: 'd11', texto: D.TEXTOS.avisoSucesion, cuando: 'pronto', salidas: ['boda', 'educar', 'presentar'] });
     return r;
   }
@@ -345,7 +374,8 @@
     const g = pers(M, M.gobernante);
     return { anio: M.anio, estacion: M.estacion, ratos: M.ratos, paso: M.paso, gobernante: g.nombre, edad: edadDe(M, g), enfermo: g.enfermo, casa: M.casa, ciudad: Object.assign({}, M.ciudad),
       bandos: BANDOS.map(b => ({ id: b, apoyo: M.bandos[b].apoyo })), crisis: M.crisis.map(c => ({ tipo: c.tipo, nivel: c.nivel })), fin: M.fin,
-      plata: M.ciudad.plata, naves: M.ciudad.naves, descuido: M.descuido || 0, estacionN: M.paso + 1, de: 12, amenazas: amenazas(M), leyes: Object.assign({}, M.leyes), guia: D.TEXTOS.guia };
+      plata: M.ciudad.plata, naves: M.ciudad.naves, descuido: M.descuido || 0, estacionN: M.paso + 1, de: 12, amenazas: amenazas(M), leyes: Object.assign({}, M.leyes), guia: D.TEXTOS.guia,
+      relevo: M.relevo || null, salto: M.salto || null };
   }
 
   function firma(M) {

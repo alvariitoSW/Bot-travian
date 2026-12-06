@@ -69,7 +69,8 @@
       a: { lugar: 'puerto', texto: 'Comprar grano a los mercaderes del Ponto', coste: { plata: 16 }, ef: { ciudad: { grano: 25 }, bandos: { costa: 4 } } },
       b: { lugar: 'consejo', texto: 'Requisar grano de los graneros nobles', coste: {}, ef: { ciudad: { grano: 15, concordia: -2 }, bandos: { llanura: -5, montana: 5 } } } },
     deudas: { nombre: 'Deudas', derrota: 'd3', etiqueta: 'histórico', fuente: 'Aristóteles, Const. Aten. 2, 5–6; Plutarco, Solón 13–15',
-      a: { lugar: 'asamblea', texto: 'Cancelar las deudas ante la asamblea', coste: { plata: 5 }, ef: { ciudad: { concordia: 2 }, bandos: { montana: 8, llanura: -6 } } },
+      // PN9 (CA13): ya no «Cancelar las deudas» (era la seisáchtheia otra vez). Solón rescató con dinero a los atenienses vendidos por deudas: Const. Aten. 12.4 (Solón, fr. 36). Histórico. Números como antes (ya distintos de «Quitar las cargas» en la Costa).
+      a: { lugar: 'asamblea', texto: 'Rescatar a los vendidos por deudas', coste: { plata: 5 }, ef: { ciudad: { concordia: 2 }, bandos: { montana: 8, llanura: -6 } } },
       b: { lugar: 'casas', texto: 'Pactar plazos con los acreedores', coste: { plata: 16 }, ef: { bandos: { costa: 4, montana: 2 } } } },
     guerra: { nombre: 'Guerra', derrota: 'd5', etiqueta: 'histórico', fuente: 'Heródoto 5.74–77, 6.102–117, 8.40–96',
       a: { lugar: 'consejo', texto: 'Armar la leva de los ciudadanos', coste: { plata: 11, grano: 9 }, ef: { bandos: { montana: 5, costa: -3 } } },
@@ -185,25 +186,34 @@
     { id: 'tribus', nombre: 'Las diez tribus', accion: 'Proponer las diez tribus', pasos: [6, 8], coste: {}, ef: { ciudad: { concordia: 5 }, bandos: { costa: 6, llanura: -6 } }, contra: 'llanura', etiqueta: 'histórico', fuente: 'Heródoto 5.66–69; Aristóteles, Const. Aten. 21' },
     { id: 'naval', nombre: 'La plata del Laurión, a las naves', accion: 'Proponer gastar la plata del Laurión en naves', pasos: [9, 10], coste: {}, ef: { ciudad: { naves: 100 }, bandos: { costa: 8, montana: 4, llanura: -6 } }, contra: 'llanura', etiqueta: 'histórico', fuente: 'Heródoto 7.144; Aristóteles, Const. Aten. 22.7' }
   ];
-  // Obras públicas (para «edad de oro»): plata 15, piedad +5, concordia +3.
+  // Obras públicas (para «edad de oro»). Antes todas costaban y daban lo mismo (plata 15, piedad +5, concordia +3); PN9 (CA13) las
+  // distingue por lo que eran: la fiesta une a todos; el templo de Zeus, enorme y caro, quedó a medias (Aristóteles, Política 1313b);
+  // el teatro es barato y del pueblo; la fuente da agua a los barrios pobres. Números provisionales (licencia de juego).
   const OBRA_EF = { coste: { plata: 15 }, ef: { ciudad: { piedad: 5, concordia: 3 } } };
+  const OBRA_PROPIO = { panateneas: { coste: { plata: 15 }, ef: { ciudad: { piedad: 6, concordia: 6 } } },
+    olimpieo: { coste: { plata: 20 }, ef: { ciudad: { piedad: 9, concordia: 1 } } },
+    tragedia: { coste: { plata: 10 }, ef: { ciudad: { piedad: 2, concordia: 4 } } },
+    eneacruno: { coste: { plata: 15 }, ef: { ciudad: { piedad: 3, concordia: 3 }, bandos: { montana: 4 } } } };
   const OBRAS = [
     { id: 'panateneas', nombre: 'La fiesta de las Panateneas', accion: 'Instituir la fiesta mayor de las Panateneas', lugar: 'santuario', desde: 3, etiqueta: 'probable', fuente: 'Eusebio, Crónica; escolio a Elio Arístides (tradición tardía, h. 566)' },
     { id: 'olimpieo', nombre: 'Templo de Zeus Olímpico', accion: 'Levantar el templo de Zeus Olímpico', lugar: 'ágora', desde: 4, etiqueta: 'histórico', fuente: 'Aristóteles, Política 1313b' },
     { id: 'tragedia', nombre: 'El concurso de tragedia', accion: 'Abrir el concurso de tragedia de Tespis', lugar: 'ágora', desde: 4, etiqueta: 'probable', fuente: 'Marmor Parium A43' },
     { id: 'eneacruno', nombre: 'La fuente de nueve caños', accion: 'Construir la fuente de nueve caños', lugar: 'santuario', desde: 4, etiqueta: 'probable', fuente: 'Tucídides 2.15' }
-  ].map(o => Object.assign({}, OBRA_EF, o));
+  ].map(o => Object.assign({}, OBRA_EF, OBRA_PROPIO[o.id], o));
   const RUTAS = [
-    { id: 'ponto', nombre: 'La ruta del mar Negro', accion: 'Abrir la ruta del grano del mar Negro', coste: { plata: 10 }, renta: 2, etiqueta: 'probable', fuente: 'Heródoto 7.147 (el grano del Ponto llegaba a Atenas); la renta es licencia de juego' },
-    { id: 'egipto', nombre: 'La ruta de Náucratis', accion: 'Abrir la ruta a Náucratis, en Egipto', coste: { plata: 10 }, renta: 2, etiqueta: 'probable', fuente: 'Heródoto 2.178 (Náucratis, puerto de los griegos); la renta es licencia de juego' },
-    { id: 'occidente', nombre: 'La ruta de Sicilia e Italia', accion: 'Abrir la ruta de Sicilia e Italia', coste: { plata: 10 }, renta: 2, etiqueta: LJ, fuente: 'Comercio con Occidente: licencia de juego' }
+    { id: 'ponto', nombre: 'La ruta del mar Negro', accion: 'Abrir la ruta del grano del mar Negro', coste: { plata: 10 }, renta: 1, ef: { ciudad: { grano: 12 } }, etiqueta: 'probable', fuente: 'Heródoto 7.147 (el grano del Ponto llegaba a Atenas); la renta es licencia de juego' },
+    { id: 'egipto', nombre: 'La ruta de Náucratis', accion: 'Abrir la ruta a Náucratis, en Egipto', coste: { plata: 14 }, renta: 3, etiqueta: 'probable', fuente: 'Heródoto 2.178 (Náucratis, puerto de los griegos); la renta es licencia de juego' },
+    { id: 'occidente', nombre: 'La ruta de Sicilia e Italia', accion: 'Abrir la ruta de Sicilia e Italia', coste: { plata: 6 }, renta: 2, ef: { bandos: { costa: 3 } }, etiqueta: LJ, fuente: 'Comercio con Occidente: licencia de juego' }
   ];
+  // PN9 (CA13): Sigeo, plaza fuerte disputada con Mitilene (la Costa gana el paso a los Estrechos); el Quersoneso se lleva a Milcíades el Viejo
+  // y a sus nobles lejos (más concordia, la Llanura pierde un jefe); Lemnos se toma con la flota (Heródoto 6.137–140). Números provisionales.
   const COLONIAS = [
-    { id: 'sigeo', nombre: 'Sigeo', accion: 'Enviar colonos a Sigeo', coste: { plata: 12, grano: 10 }, desde: 2, ef: { ciudad: { concordia: 2 } }, etiqueta: 'histórico', fuente: 'Heródoto 5.94–95' },
-    { id: 'quersoneso', nombre: 'El Quersoneso', accion: 'Enviar colonos al Quersoneso', coste: { plata: 12, grano: 10 }, desde: 2, ef: { ciudad: { concordia: 2 } }, etiqueta: 'histórico', fuente: 'Heródoto 6.34–36 (Milcíades el Viejo)' },
-    { id: 'lemnos', nombre: 'Lemnos', accion: 'Enviar colonos a Lemnos', coste: { plata: 12, grano: 10 }, desde: 2, ef: { ciudad: { concordia: 2 } }, etiqueta: 'histórico', fuente: 'Heródoto 6.137–140' }
+    { id: 'sigeo', nombre: 'Sigeo', accion: 'Enviar colonos a Sigeo', coste: { plata: 12, grano: 10 }, desde: 2, ef: { ciudad: { concordia: 2 }, bandos: { costa: 4 } }, etiqueta: 'histórico', fuente: 'Heródoto 5.94–95' },
+    { id: 'quersoneso', nombre: 'El Quersoneso', accion: 'Enviar colonos al Quersoneso', coste: { plata: 8, grano: 6 }, desde: 2, ef: { ciudad: { concordia: 5 }, bandos: { llanura: -3 } }, etiqueta: 'histórico', fuente: 'Heródoto 6.34–36 (Milcíades el Viejo)' },
+    { id: 'lemnos', nombre: 'Lemnos', accion: 'Enviar colonos a Lemnos', coste: { plata: 16, grano: 10 }, desde: 2, ef: { ciudad: { naves: -5 }, bandos: { costa: 6 } }, etiqueta: 'histórico', fuente: 'Heródoto 6.137–140' }
   ];
-  const ISLAS = ['ceos:Ceos', 'naxos:Naxos', 'citnos:Citnos', 'serifos:Serifos', 'sifnos:Sifnos', 'melos:Melos'].map(x => { const [id, nombre] = x.split(':'); return { id, nombre, accion: 'Ganar la alianza de ' + nombre, coste: { plata: 10 }, desde: 8, naves: 50, etiqueta: 'histórico', fuente: 'Heródoto 8.46 (islas con naves en Salamina); que se alíe contigo es licencia de juego' }; });
+  // PN9 (CA13): cada isla cuesta según su peso (Naxos, la mayor de las Cícladas; Sifnos, rica en plata y oro: Heródoto 3.57); números de licencia de juego.
+  const ISLAS = ['ceos:Ceos:7', 'naxos:Naxos:19', 'citnos:Citnos:4', 'serifos:Serifos:10', 'sifnos:Sifnos:16', 'melos:Melos:13'].map(x => { const [id, nombre, plata] = x.split(':'); return { id, nombre, accion: 'Ganar la alianza de ' + nombre, coste: { plata: +plata }, desde: 8, naves: 50, etiqueta: 'histórico', fuente: 'Heródoto 8.46 (islas con naves en Salamina); que se alíe contigo es licencia de juego' }; });
   // «Lo que pasó de verdad» en cada paso (una línea corta y su fuente).
   const DEVERDAD = [
     ['Solón cancela las deudas y reparte a los ciudadanos en cuatro clases.', 'Aristóteles, Const. Aten. 6–7'],
@@ -267,6 +277,26 @@
     { id: 'busqueda', nombre: 'La búsqueda', plantilla: 'Fue una búsqueda: perseguiste una meta lejana y la alcanzaste como {fin}.' },
     { id: 'comedia', nombre: 'Comedia', plantilla: 'Fue una comedia: muchos enredos y un pacto final te hicieron {fin}.' }
   ].map(t => Object.assign({ etiqueta: LJ, fuente: TRAMA_FUENTE }, t));
-  const DATOS = { FINALES, TRAMAS, EXTRA, DERIVA, CALENDARIO, CIERRE, ESTACION, PERSONAS, NOMBRES, CASAS_INV, CRISIS, ACCIONES, CERRAR, HILOS, TEXTOS, LEYES, OBRAS, RUTAS, COLONIAS, ISLAS, EXPEDICION: { botin: 25, perdida: 10, prob: 0.5 }, FLOTA: { cadaNaves: 25 }, DESASTRE: { base: 0.15, pocas: 0.2, pobre: 0.2 }, OSTRACISMO: { desdePaso: 9, apoyo: 35 }, JUICIO: { prestamos: 3 }, VOTO: { minApoyo: 45, minSi: 2 }, DEROGA: { concordia: 30, prob: 0.3, probSucesion: 0.5 } };
+  // PN9 (CA4): los saltos largos con historia propia. Una línea por pantalla. «{solon}»: el motor la cambia según viva o no.
+  const SALTOS = {
+    // Const. Aten. 13–14; Heródoto 1.59; Hurwit, The Athenian Acropolis (1999). Histórico.
+    '-590:-561': { etiqueta: 'histórico', fuente: 'Aristóteles, Const. Aten. 13–14; Heródoto 1.59', lineas: ['{solon}', 'Damasias quiso quedarse de arconte y lo echaron.', 'Ahora tres bandos se reparten la ciudad: la Llanura de Licurgo, la Costa de Megacles y la Montaña de Pisístrato.'] },
+    // Heródoto 1.60–62 (Fie vestida de Atenea; vuelve con plata y soldados de Argos y Naxos). Histórico.
+    '-561:-546': { etiqueta: 'histórico', fuente: 'Heródoto 1.60–62', lineas: ['Pisístrato tomó la acrópolis, y lo echaron dos veces.', 'Una vez volvió en un carro, con una mujer vestida de Atenea a su lado.', 'Ahora vuelve con plata y soldados de Argos y de Naxos.'] },
+    // Tucídides 6.54–59; Aristóteles, Const. Aten. 16–18. Histórico.
+    '-546:-514': { etiqueta: 'histórico', fuente: 'Tucídides 6.54–59; Aristóteles, Const. Aten. 16–18', lineas: ['Pisístrato gobernó hasta su muerte, en 527.', 'Sus hijos Hipias e Hiparco se quedaron con la ciudad.', 'Ahora la ciudad murmura contra los tiranos.'] }
+  };
+  const NUM_LETRA = ['cero', 'un', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve', 'diez', 'once', 'doce', 'trece', 'catorce', 'quince', 'dieciséis', 'diecisiete', 'dieciocho', 'diecinueve', 'veinte',
+    'veintiún', 'veintidós', 'veintitrés', 'veinticuatro', 'veinticinco', 'veintiséis', 'veintisiete', 'veintiocho', 'veintinueve', 'treinta', 'treinta y un', 'treinta y dos', 'treinta y tres', 'treinta y cuatro', 'treinta y cinco'];
+  // PN9: «Lo que te espera» tras el dilema de las deudas (Const. Aten. 2, 6, 11–12; Plutarco, Solón 15–16).
+  TEXTOS.esperaDeudas = {
+    seisactia: { texto: 'La Llanura no perdona las deudas borradas: querrá quitar tu ley.', salidas: ['favor_llanura', 'discurso'] },
+    reparto: { texto: 'La Llanura se arma contra el reparto de la tierra: si no la calmas, habrá golpe.', salidas: ['favor_llanura', 'atender_a:revuelta', 'discurso'] },
+    intereses: { texto: 'La Montaña sigue ahogada: con intereses bajos, las deudas vuelven a crecer.', salidas: ['favor_montana', 'atender_a:deudas'] },
+    nada: { texto: 'Nadie ha tocado las deudas: los campesinos venden a sus hijos como esclavos.', salidas: ['ley_seisactia', 'ley_reparto', 'ley_intereses'] }
+  };
+  // PN9: una salida más para Timón en su puerta (paso ≤ 2, una vez por estación).
+  ACCIONES.push({ id: 'timon_prestar', lugar: 'puerta', texto: 'Prestarle a Timón de tu bolsa', coste: { plata: 6 }, req: 'timon', etiqueta: LJ, fuente: 'Aristóteles, Const. Aten. 2 (campesinos endeudados que pagaban la sexta parte); el préstamo de tu bolsa es licencia de juego', ef: { ciudad: { concordia: 2 }, bandos: { llanura: 3, montana: 2 } } });
+  const DATOS = { SALTOS, NUM_LETRA, FINALES, TRAMAS, EXTRA, DERIVA, CALENDARIO, CIERRE, ESTACION, PERSONAS, NOMBRES, CASAS_INV, CRISIS, ACCIONES, CERRAR, HILOS, TEXTOS, LEYES, OBRAS, RUTAS, COLONIAS, ISLAS, EXPEDICION: { botin: 25, perdida: 10, prob: 0.5 }, FLOTA: { cadaNaves: 25 }, DESASTRE: { base: 0.15, pocas: 0.2, pobre: 0.2 }, OSTRACISMO: { desdePaso: 9, apoyo: 35 }, JUICIO: { prestamos: 3 }, VOTO: { minApoyo: 45, minSi: 2 }, DEROGA: { concordia: 30, prob: 0.3, probSucesion: 0.5 } };
   if (typeof module !== 'undefined' && module.exports) module.exports = DATOS; else root.POLITEIA_MOTOR_DATOS = DATOS;
 })(typeof self !== 'undefined' ? self : this);

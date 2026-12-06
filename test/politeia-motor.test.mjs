@@ -362,5 +362,61 @@ for (const m of META_BOTS) { const f = m.slice(5); ok((T[m].fin[f] || 0) >= 1 &&
     if (Object.values(N.avisos).some(v => v <= 1)) avis++; if (MO.resumen(N).descuido >= 1 && N.cronica.some(c => c.texto === D.TEXTOS.descuido)) vis++; }
   ok(avis === 200 && vis === 200 && T.pasivo.pct === 0, 'CA12: pasivo avisado en la estación ≤ 2: ' + avis / 2 + ' %; cambio visible (resumen.descuido ≥ 1): ' + vis / 2 + ' %; llega al final: ' + T.pasivo.pct + ' %');
 }
+// ---- PN9: CA13 (sin acciones dobles), CA7 (glosas y erratas), CA5 (relevo), CA4 (salto), «Lo que te espera» y Timón. ----
+{
+  const D = MO.datos, V = require('../js/politeia-voces.js');
+  // CA13: vector de efectos de cada acción del catálogo (coste, ciudad, bandos, renta). `mec`: mecánica propia (dos acciones con mecánica distinta no son dobles).
+  const L = [], add = (id, coste, ef, mec, extra) => { const v = { plata: -((coste || {}).plata || 0), grano: -((coste || {}).grano || 0) };
+    for (const k in ((ef || {}).ciudad || {})) v[k] = (v[k] || 0) + ef.ciudad[k]; for (const b in ((ef || {}).bandos || {})) v['b_' + b] = ef.bandos[b]; Object.assign(v, extra || {}); L.push({ id, v, mec }); };
+  const ESP = ['boda', 'educar', 'presentar', 'retirar', 'salud', 'expedicion', 'devolver', 'juicio_amigos', 'juicio_pagar', 'prestamo'];
+  for (const t in D.CRISIS) for (const k of ['a', 'b']) add('atender_' + k + ':' + t, D.CRISIS[t][k].coste, D.CRISIS[t][k].ef, 'atender:' + t);
+  for (const x of D.ACCIONES) add(x.id, x.coste, x.ef, ESP.includes(x.id) ? x.id : '');
+  for (const l of D.LEYES) add('ley_' + l.id, l.coste, l.ef, l.resuelveDeudas || l.frenaDeudas ? 'atender:deudas' : 'ley' + (l.golpe ? ':golpe' : ''));
+  for (const o of D.OBRAS) add('obra_' + o.id, o.coste, o.ef, 'obra');
+  for (const r of D.RUTAS) add('ruta_' + r.id, r.coste, r.ef, 'ruta', { renta: r.renta * 4 });
+  for (const c of D.COLONIAS) add('colonia_' + c.id, c.coste, c.ef, 'colonia');
+  for (const i of D.ISLAS) add('isla_' + i.id, i.coste, i.ef, 'isla');
+  const pares = []; for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) { const a = L[i], b = L[j]; if (a.mec !== b.mec) continue;
+    const ks = new Set([...Object.keys(a.v), ...Object.keys(b.v)]); if ([...ks].every(k => Math.abs((a.v[k] || 0) - (b.v[k] || 0)) <= 2)) pares.push(a.id + '~' + b.id); }
+  ok(pares.length === 0, 'PN9 CA13: ' + L.length + ' acciones del catálogo, pares con los mismos efectos ±2: ' + pares.length + (pares.length ? ' (' + pares.join(', ') + ')' : ''));
+
+  // CA7: todos los textos de pantalla del motor y de las voces (sin fuentes ni etiquetas).
+  const textos = [], junta = (o, k) => { if (typeof o === 'string') { if (!/^(fuente|etiqueta|id|lugar|casa|bando|tipo|derrota|dilema|contra|req|persona|como|causa)$/.test(k)) textos.push(o); } else if (o && typeof o === 'object') for (const j in o) junta(o[j], Array.isArray(o) ? k : j); };
+  junta(D, ''); junta(V.LUGARES, '');
+  const RARAS = [].concat(...Object.values(V.GLOSARIO).map(g => g.formas), ['stasis', 'horoi', 'eupátridas', 'pritaneo', 'Areópago', 'estratego', 'dracma', 'trirreme', 'Pnix', 'efebo', 'liturgia', 'hectémoros', 'arcontado', 'tiranicidas']);
+  const conLetra = w => new RegExp('(^|[^\\p{L}])' + w + '(?![\\p{L}])', 'u');
+  const salen = [...new Set(RARAS.filter(w => textos.some(t => conLetra(w).test(t))))], sinGlosa = salen.filter(w => !Object.values(V.GLOSARIO).some(g => g.formas.includes(w)));
+  ok(salen.length > 0 && sinGlosa.length === 0, 'PN9 CA7: palabras raras en ' + textos.length + ' textos: ' + salen.length + ', con glosa ' + (salen.length - sinGlosa.length) + (sinGlosa.length ? ' (faltan: ' + sinGlosa.join(', ') + ')' : ''));
+  ok(['Costa', 'Llanura', 'Montaña', 'arconte', 'horoi'].every(w => Object.values(V.GLOSARIO).some(g => g.formas.includes(w))), 'PN9 CA7: Costa, Llanura, Montaña, arconte y horoi están en el glosario');
+  const vis = new Set(), g1 = V.glosar('La Costa pide al arconte que hable.', vis), g2 = V.glosar('La Costa insiste, arconte.', vis);
+  ok(g1.includes('Costa (los del mar') && g1.includes('arconte (') && g2 === 'La Costa insiste, arconte.' && vis.has('costa'), 'PN9 CA7: glosar glosa la primera vez y no las siguientes: «' + g1 + '» / «' + g2 + '»');
+  const errata = /(^|[^\p{L}])(a|de) el(?![\p{L}])/iu, malos = textos.filter(t => errata.test(t));
+
+  // CA5 y CA4: 200 semillas con un bot al azar que a veces se retira.
+  let cambios = 0, conRelevo = 0, saltos = 0, conSalto = 0, lineasMal = 0; const causas = {}, cortas = new Set(), frases = [];
+  for (let s = 1; s <= 200; s++) {
+    const N = MO.nueva({ semilla: s }); let k = 0, r = s * 2654435761 >>> 0;
+    while (!N.fin && k++ < 400) {
+      const as = MO.acciones(N); r = (Math.imul(r, 1103515245) + 12345) >>> 0;
+      const id = as.some(a => a.id === 'retirar') && r % 3 === 0 ? 'retirar' : as[r % as.length].id, g0 = N.gobernante, p0 = N.paso, a0 = N.anio;
+      MO.jugar(N, id);
+      if (N.gobernante !== g0) { cambios++; const R = MO.resumen(N).relevo; if (R && R.a.id === N.gobernante && R.de.id === g0 && ['muerte', 'retiro', 'golpe'].includes(R.causa) && /^Ahora eres /.test(R.frase) && R.porque) { conRelevo++; causas[R.causa] = (causas[R.causa] || 0) + 1; frases.push(R.frase); } }
+      if (N.paso !== p0 && !N.fin && N.anio - a0 > 1) { saltos++; const S = MO.resumen(N).salto; if (S && S.n === N.anio - a0 && S.largo === (S.n >= 10) && S.lineas.length >= 1 && S.lineas.length <= 3) conSalto++; else lineasMal++; if (S && S.lineas.length === 1) cortas.add(S.lineas[0]); if (S) frases.push(...S.lineas); }
+    }
+  }
+  ok(cambios > 0 && conRelevo === cambios, 'PN9 CA5: cambios de gobernante ' + cambios + ', con relevo (causa y frase) ' + conRelevo + ' (' + JSON.stringify(causas) + '); en silencio: ' + (cambios - conRelevo));
+  ok(saltos > 0 && conSalto === saltos, 'PN9 CA4: saltos de más de 1 año ' + saltos + ', con salto y ≤ 3 líneas ' + conSalto + '; líneas cortas distintas según lo hecho: ' + cortas.size);
+  const malosF = frases.filter(t => errata.test(t));
+  ok(malos.length === 0 && malosF.length === 0, 'PN9 CA7: erratas «a el»/«de el» en textos y frases de relevo y salto: ' + (malos.length + malosF.length));
+  console.log('      ej.: ' + frases.find(f => /^Ahora eres/.test(f)) + ' | ' + [...cortas][0]);
+
+  // «Lo que te espera» según la salida del dilema 1.
+  const espera = ['nada', 'ley_seisactia', 'ley_reparto', 'ley_intereses'].map(id => { const N = MO.nueva({ semilla: 4 }); if (id !== 'nada') MO.jugar(N, id); const a = MO.resumen(N).amenazas.find(x => x.tipo === 'dilema'); return a ? a.texto : ''; });
+  ok(new Set(espera.filter(Boolean)).size >= 3, 'PN9: «Lo que te espera» tras el dilema 1, textos distintos: ' + new Set(espera.filter(Boolean)).size + ' de 4');
+
+  // Timón: una salida propia del motor en su puerta.
+  const T0 = MO.nueva({ semilla: 4 }), tp = MO.acciones(T0).find(a => a.id === 'timon_prestar'), pl = T0.ciudad.plata; if (tp) MO.jugar(T0, 'timon_prestar');
+  ok(!!tp && tp.lugar === 'puerta' && T0.ciudad.plata === pl - 6 && !MO.acciones(T0).some(a => a.id === 'timon_prestar'), 'PN9: «Prestarle a Timón de tu bolsa» (timon_prestar) en la puerta, cuesta 6 de plata y una vez por estación');
+}
 console.log(mal ? '\n' + mal + ' fallo(s)' : '\nTodo bien');
 process.exit(mal ? 1 : 0);
