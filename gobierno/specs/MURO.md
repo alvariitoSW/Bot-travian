@@ -454,6 +454,7 @@ si el examen calibrado no llega a 9 o si su nota sube < 0,5.
 |---|---|---|---|---|
 | 0 (v1–v9, antes de esta spec) | ≈ 45 (no cuenta contra este tope) | 3/28 (CA3, CA10, CA20 a medias) | 8,3 con la vara vieja; ≈ 6,8 con esta rúbrica · **su nota 6,5** | todo lo de «Lo que ya hay» con ◐ y los CA nuevos |
 | OB-P1v10f (vuelta tras el examen 7,6) | 3,94 | CA1–CA5 medidos en verde; CA7 en 3/9/13/19/25 s y vertical (justo); CA25 en los 5 MUR | sin nota (la pone el 2.º examen) | huida aún «bloque»; MUR-08 sin chispazo en el aspis; pieles rosadas a contraluz; marcha agachada (CMU) |
+| OB-P1v10g (captura CMU) | 3,2 | CA28 a medias: 5 clips CMU horneados con licencia y ficha; en uso solo la huida (huir + huirB, 2 actores). CA12, CA14, CA23 en verde | sin nota (la pone el 2.º examen) | marcha erguida (20_06/21_06) y empuje de hombro (82_07) horneados pero retirados: talón que salta 15–17 cm (CA12) y asta/caído que cruzan (CA14) tras dos intentos; MUR-08 salto de cámara al cambiar de rival (Gráficos); pieles rosadas |
 
 ## Lista del vigía antes de abrir una sesión
 - [ ] `node gobierno/analizar.mjs --spec gobierno/specs/MURO.md --estricto`: 0 CRÍTICO y 0 ALTO.

@@ -26,6 +26,7 @@ const CLIPS = {
   /* OB-P1v10c: clips del choque de 30 s, con su propia URL y su segundo fijo (desde, s) en vez de un evento del piloto */
   marcha: { nombre: 'MUR-10-marcha', param: 'choque30=1&manual=1&cam=2.8,0.35,0,0,0.45,0', desde: 2.5, dura: 7.5 },   /* OB-P1v10f: empieza con hombres en el plano (sin los 2,5 s de campo vacío) */   /* CA12: de lado, a ras de suelo; v10c2: a 2,8 m, pies de ≥ 20 px a 2× */
   relevo: { nombre: 'MUR-09-relevo', param: PARAM + '&muere=5', desde: 2.5, dura: 6.0 },   /* CA15: tu hombre cae al segundo 5 del duelo y pasas al siguiente de la fila */
+  huida: { nombre: 'MUR-04-huida', param: 'choque30=1&manual=1', desde: 25, dura: 6.5 },   /* OB-P1v10g: la huida de Argos con la cámara de cine baja detrás de tu muro (CA17) */
   fila: { nombre: 'MUR-13-fila-viva', param: 'choque30=1&manual=1&vista=oficial', desde: 8, dura: 7.0 }          /* CA23: el plano del hombro */
 };
 const lista = PIDE.length ? PIDE : ['prueba'];

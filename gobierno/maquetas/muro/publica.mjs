@@ -18,7 +18,7 @@ for (const f of [...lista, ...capturas, ...videos]) copia(f);
 /* OB-P1v10f: la botonera va abajo a la izquierda, fuera del tercio central: en vertical encima de la palanca; en horizontal a su derecha */
 /* OB-P1v10e · CA20: la botonera ofrece TODOS los vídeos MUR-*.mp4 que hay en la carpeta, con nombre en llano */
 const LLANO = { 'MUR-07-parada': 'Duelo: parar', 'MUR-08-golpe': 'Duelo: golpear', 'MUR-09-relevo': 'Relevo al caer', 'MUR-10-marcha': 'Marcha de cerca',
-  'MUR-13-fila-viva': 'Fila viva' };
+  'MUR-13-fila-viva': 'Fila viva', 'MUR-04-huida': 'Huida' };
 const PELIS = videos.filter(f => /\/MUR-[^/]*\.mp4$/.test(f)).map(f => { const n = f.split('/').pop().replace(/\.mp4$/, '');
   return [f, '🎬 ' + (LLANO[n] || n.replace(/^MUR-\d+-/, '').replace(/-/g, ' '))]; });
 const MOMENTOS = `<style>
