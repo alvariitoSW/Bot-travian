@@ -26,7 +26,7 @@ ${CERCA.map(([n, t]) => `<figure><img src="${CAP}${n}.jpg" alt="${t}" loading="l
 </body></html>`);
 /* OB-P1v10f: la botonera va abajo a la izquierda, fuera del tercio central: en vertical encima de la palanca; en horizontal a su derecha */
 /* OB-P1v10e · CA20: la botonera ofrece TODOS los vídeos MUR-*.mp4 que hay en la carpeta, con nombre en llano */
-const LLANO = { 'VIVA-13-intercambio': 'El duelo: golpes con intención (10 s)', 'VIVA-13-intercambio-antes': 'El duelo, antes (10 s)', 'VIVA-07-golpe': 'Duelo: tu golpe', 'VIVA-01-suena': 'El choque con sonido (30 s)', 'VIVA-02-marcha': 'Marcha desde el hombro', 'VIVA-04-choque': 'El choque', 'MUR-07-parada': 'Duelo: parar', 'MUR-08-golpe': 'Duelo: golpear', 'MUR-09-relevo': 'Relevo al caer', 'MUR-10-marcha': 'Marcha de cerca',
+const LLANO = { 'VIVA-05-oleada': 'La batalla: oleadas de hombro (10 s)', 'VIVA-05-oleada-arriba': 'La batalla: oleadas desde arriba (10 s)', 'VIVA-13-intercambio': 'El duelo: golpes con intención (10 s)', 'VIVA-13-intercambio-antes': 'El duelo, antes (10 s)', 'VIVA-07-golpe': 'Duelo: tu golpe', 'VIVA-01-suena': 'El choque con sonido (30 s)', 'VIVA-02-marcha': 'Marcha desde el hombro', 'VIVA-04-choque': 'El choque', 'MUR-07-parada': 'Duelo: parar', 'MUR-08-golpe': 'Duelo: golpear', 'MUR-09-relevo': 'Relevo al caer', 'MUR-10-marcha': 'Marcha de cerca',
   'MUR-13-fila-viva': 'Fila viva', 'MUR-04-huida': 'Huida' };
 const PELIS = videos.filter(f => /\/(VIVA|MUR)-[^/]*\.mp4$/.test(f)).map(f => { const n = f.split('/').pop().replace(/\.mp4$/, '');
   return [f, '🎬 ' + (LLANO[n] || n.replace(/^(VIVA|MUR)-\d+-/, '').replace(/-/g, ' '))]; });
@@ -38,12 +38,14 @@ const MOMENTOS = `<style>
 @media (orientation:landscape){#momentos{left:calc(max(14px,env(safe-area-inset-left)) + 124px);bottom:max(14px,env(safe-area-inset-bottom));max-height:calc(100vh - 80px)}}
 #momentos.cerrado a:not(#mtog):not(.ver){display:none}
 body.guion #momentos{bottom:auto;top:64px}
+body.batalla #momentos{bottom:auto;top:64px;left:max(14px,env(safe-area-inset-left))}
 </style>
 <nav id="momentos" class="cerrado"><a id="mtog" href="#">Momentos ▾</a></nav>
 <script>
 (function(){const n=document.getElementById('momentos'),q=new URLSearchParams(location.search),g=q.has('choque30');
 if(!g){const a=document.createElement('a');a.className='ver';a.href='?choque30=1';a.textContent='▶ El choque con sonido (30\\u00a0s)';n.insertBefore(a,n.firstChild);}
 if(q.get('momento')!=='mano'){const a=document.createElement('a');a.className='ver';a.href='?momento=mano&vivo=1';a.textContent='▶ El duelo (golpes)';n.insertBefore(a,n.firstChild);}
+if(!q.has('batalla')){const a=document.createElement('a');a.className='ver';a.href='?batalla=1';a.textContent='▶ Jugar la batalla';n.insertBefore(a,n.firstChild);}   /* VIVA-2: el botón principal, el primero */
 {const a=document.createElement('a');a.className='ver';a.href='de-cerca.html';a.textContent='📷 De cerca';n.insertBefore(a,n.firstChild.nextSibling);}
 const vid=document.createElement('a');vid.href='#';vid.textContent='🎬 Ver en vídeo';vid.onclick=e=>{e.preventDefault();n.classList.add('cerrado');window.__respaldo&&window.__respaldo();};n.appendChild(vid);
 const L=[...${JSON.stringify(PELIS)},['?momento=mano','Jugar el duelo'],['?','Jugar'],['?choque30=1','Choque 30 s'],['?choque30=1&vista=arriba','Choque desde arriba'],['?momento=quieto','Quieto'],['?momento=rojo','Rojo'],['?momento=verde','Verde'],['?momento=choque','Choque'],['?momento=caidos','Caídos'],['?momento=cede','Cede'],['?momento=huida','Huida']];
