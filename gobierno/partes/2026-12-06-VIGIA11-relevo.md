@@ -1,0 +1,46 @@
+# Relevo del vigía 11 → vigía 12 (06/12, ~03:40 UTC)
+
+El vigía 11 (`session_01QiKC38Sw3m3HCaog78Zdmv`) se cierra por la norma del contexto (43 %). **El vigía 12 lo abre el usuario desde la app.**
+El 12 puede archivar al 11 cuando esté en marcha.
+
+## LO MÁS IMPORTANTE: norma «delegado» (usuario, 05/12, harto de preguntas)
+No se le pregunta al usuario. Se decide con lo recomendado, se abre la siguiente tarea de la cadena sin esperar y se le cuenta
+en dos líneas con capturas. Solo se le pregunta si una tarea va a pasar del doble de su presupuesto o si hay que quitar algo que él pidió.
+Está en CLAUDE.md §1, VIGIA.md §3 y la bitácora (05/12 21:30). Él también dijo «sigue hasta terminarlo todo». Todos los encargos llevan «NO PREGUNTES AL USUARIO».
+
+## Botón del cuadro
+Apunta al vigía 11: `trig_012zfmVvWPRiLh7WAGXNG5Ck`. El 12: `create_trigger` (persistent_session_id = él, sin cron, prompt «Vuelta del vigía: haz la vuelta
+como dice gobierno/VIGIA.md §2.»), id en `cuadro.json` → `vigia` y en VIGIA.md §1, desactivar `trig_012zfmVvWPRiLh7WAGXNG5Ck`, regenerar y publicar el cuadro
+(Artifact publish con `url` https://claude.ai/artifact/4MJcdCj3qAN5T76kixaw6W y `file_path` gobierno/cuadro.html; tras `node gobierno/cuadro.mjs`, parchear el veredicto:
+`sed -i 's|class="veredicto nada">Jueces sin ejecutar</span>|class="veredicto ok">Jueces: apto · 51 de 51 (SB32 v183, 1 dic)</span>|' gobierno/cuadro.html`).
+La revisión del lunes que tenía programada (`trig_01CxhWXdP1AjH6P9bEf2FX4n`) está **borrada**: no hace falta, la cadena corre sola.
+
+## En marcha (avísales con un send_message corto de que el vigía es el 12)
+| Qué | Sesión | Rama | Al acabar |
+|---|---|---|---|
+| PN10 la ley de Solón en la Asamblea | `session_01QiKC38mWktMQkWhY9s48Pf` | `pl10-motor` | si ≥ 8 → abrir **PN11** con el bloque «Encargo» de specs/POLITEIA.md (en `pl10-motor`) + sus leves; si < 8 → arreglo corto de lo que diga el examen y reexamen, sin preguntar |
+| OB-P1x2 segundo examen calibrado del muro | `session_01QiKC38UoAthjVEekfesYxk` | `ob-p1-muro-hoplitas` | si ≥ 9 → enseñarle al usuario la página (https://claude.ai/artifact/PPPhJLeBHpetKbjzPVS1um) para su nota (OB-P1u; freno 5); si < 9 → ver freno 4 abajo |
+
+## Politeia (cadena PN8 → PN12, examen PN13, en `pl10-motor`)
+PN7g 7,5 (4,05 M, pasó el doble del tope: avisado); PN8 **8,2** (4,19 M); PN9 **8,1** (5,10 M); PN10 en marcha. Vuelta A ≈ 39 M de ~70.
+Leve que arrastra tres tareas: tocar con la cámara girando elige al de al lado (en PN10 con prioridad).
+Encargo: copia el de PN10 (en esta misma conversación del vigía 11 no lo verás: está en la sesión PN10, primer mensaje) cambiando escenas/CA/capturas por la fila de PN11 de la spec.
+
+## Muro hoplita (specs/MURO.md; rama `ob-p1-muro-hoplitas`)
+Tramo 1: v10c2 (IK de pies), v10c3 (CA12 APTO: 0 patinan, 0 saltos), v10e (manos, huida, arriba, página v9; 1,82 M), examen OB-P1x **7,6** (calibración 6,25).
+Tramo 2 (P2 = A, delegado): v10f corrección (3,94 M: duelo, detalle de cerca, luz, restos viejos), v10g CMU (≈3,2 M: solo la carrera de huida quedó; marcha erguida y empuje retirados porque rompían CA12/CA14). Ahora OB-P1x2.
+Gasto del muro ≈ 31,6 M tramo 1 + ≈ 7,1 M tramo 2 (+ examen). Avisado al usuario; dijo «sigue hasta terminarlo todo».
+**Freno 4** de la spec: si el segundo examen sube < 0,5 sobre 7,6, «se para y se pregunta» y «no hay tramo 3 sin su sí». Con la norma «delegado»,
+recomendación: si sube < 0,5, contárselo con capturas en dos líneas y proponer cerrar el muro con esa nota (es «quitar algo que pidió», así que ese sí se le pregunta, una sola pregunta, con imagen).
+Pases abiertos: a Gráficos, salto de cámara de `apunta()` en MUR-08; a Motor, `h.vx/h.vz` velocidad real; brazos rosados a contraluz sin tocar.
+
+## Sesiones terminadas sin archivar (el permiso de archivar me lo bloqueó el modo automático)
+PN7f-ex `session_01QiKC37CQtpD9ibEt1Euacd`, OB-P1v10c2 `session_01QiKC39A6YecMAruAU7Pc8J`, PN7g `session_01QiKC37aerpLioDcBqGq1zg`, OB-P1v10c3 `session_01QiKC384TT8y7zSahcprqHJ`,
+OB-P1v10e `session_01QiKC3A1KFDM7Gv3yk4faM1`, OB-P1x `session_01QiKC36QriudniXgENi9fAo`, PN8 `session_01QiKC3AQTHPgZst6oyYyHoh`, OB-P1v10f `session_01QiKC383tihsVLTEiJbUjaJ`,
+PN9 `session_01QiKC39QrZciFoM7FeKPXMQ`, OB-P1v10g `session_01QiKC38fW6GB5WS6PKwFZ72`. Prueba a archivarlas; si se bloquea, díselo al usuario en una línea.
+
+## Límite semanal
+En aviso (`allowed_warning`) hasta el lunes 07/12 14:00 UTC. No ha bloqueado nada.
+
+## Texto para abrir el vigía 12 (lo pega el usuario)
+Eres el vigía 12 de AQVILA y te abre el usuario. Lee CLAUDE.md, gobierno/VIGIA.md (§2, §3 y §6) y gobierno/partes/2026-12-06-VIGIA11-relevo.md entero. Haz lo que dice: botón del cuadro, sigue las cadenas de Politeia (PN10 → PN11…) y del muro (OB-P1x2 → …) sin preguntar al usuario. Archiva al vigía 11. Preséntate en una frase.
