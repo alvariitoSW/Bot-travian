@@ -137,6 +137,23 @@ body.arriba .banda{background:linear-gradient(rgba(18,14,10,.55),rgba(18,14,10,0
     if(Date.now()-t0>ESPERA)window.__respaldo('El muro tarda demasiado en formarse en este móvil.','Puede seguir cargando por detrás. Mientras, mira el vídeo.');},1000);
 })();
 </script>
+<!-- OB-P1v10e · CA19: con ?fps=1, contador de imágenes por segundo (media de ~1 s) arriba a la izquierda, bajo la banda; sin ?fps=1 no sale -->
+<style>
+#fps{position:fixed;left:max(10px,env(safe-area-inset-left));top:calc(env(safe-area-inset-top) + 62px);z-index:40;background:rgba(10,8,6,.86);border:1px solid #8a6d3f;border-radius:8px;padding:3px 9px 4px;color:#f5e6c8;font:800 26px/1 system-ui,sans-serif;font-variant-numeric:tabular-nums;pointer-events:none;text-align:center;min-width:64px}
+#fps small{display:block;font:600 10px/1.1 system-ui,sans-serif;color:#c9a25a;margin-top:2px}
+#fps.lento{color:#ff8a70}
+</style>
+<script>
+(function(){
+  if(!new URLSearchParams(location.search).has('fps'))return;
+  var d=document.createElement('div');d.id='fps';d.setAttribute('aria-label','Imágenes por segundo');d.innerHTML='<b>–</b><small>img/s</small>';document.body.appendChild(d);
+  var b=d.firstChild,marcas=[],ultimo=0;
+  function cuenta(t){marcas.push(t);while(marcas.length&&t-marcas[0]>1000)marcas.shift();
+    if(t-ultimo>250&&marcas.length>1){ultimo=t;var f=(marcas.length-1)*1000/(t-marcas[0]);b.textContent=Math.round(f);d.className=f<24?'lento':'';window.__fps=f;}
+    requestAnimationFrame(cuenta);}
+  requestAnimationFrame(cuenta);
+})();
+</script>
 <script type="module" src="gobierno/maquetas/muro/escena.js"></script>
 </body>
 </html>
