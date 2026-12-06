@@ -1914,24 +1914,24 @@ function irALugar(id) {
      Las piras de cadáveres en la peste: Tucídides 2.52 (la peste de Atenas, 430 a.C.; aquí, licencia de juego en tiempos de Solón).
      Fuegos de vigía (phryktoriai): Esquilo, Agamenón 281–316; Tucídides 2.94. Hoplitas con escudo redondo y lanza: época arcaica. */
   const LENA = new THREE.MeshLambertMaterial({ color: 0x4a3220 }), fuegoCr = discoTex('255,170,60', 1);
-  const humoDenso = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d');   // el humo de las piras: los mismos lóbulos suaves, más densos (si no, se pierde contra los árboles)
-    for (const [x, y, r, a] of [[32, 34, 24, 0.95], [22, 30, 14, 0.7], [42, 28, 13, 0.7], [30, 44, 12, 0.6], [40, 40, 11, 0.55]]) { const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, `rgba(255,255,255,${a})`); gr.addColorStop(0.55, `rgba(255,255,255,${a * 0.6})`); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); }
-    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
-  const humoPesteBajo = new THREE.Color(0x24201d), humoPesteAlto = new THREE.Color(0x55504a);   // PN11: más oscuro, para que se lea de pie contra el cielo
+  const humoPesteBajo = new THREE.Color(0x3c3834), humoPesteAlto = new THREE.Color(0xa7a29b);   // PN11: el humo de las casas y de los vigías, algo más oscuro abajo (gris medio) y aclarándose al subir
   function fogata(x, z, k, oscuro) {   // pira de troncos cruzados, llamas altas y una columna de humo que sube y se tuerce con el viento
     const g = new THREE.Group(), y = H(x, z); g.position.set(x, y, z); scene.add(g);
     const tronco = new THREE.CylinderGeometry(0.16, 0.18, 2.4, 6).rotateZ(Math.PI / 2);
     for (let c = 0; c < 4; c++) for (let i = 0; i < 4; i++) { const m = new THREE.Mesh(tronco, LENA); m.position.set(0, 0.2 + c * 0.32, (i - 1.5) * 0.5); m.rotation.y = c % 2 ? Math.PI / 2 : 0; m.castShadow = true; g.add(m); }
     g.scale.setScalar(k); const llamas = [], humo = [];
     for (const [yy, kk, c] of [[1.6, 2.2, 0xff6a18], [2.0, 1.6, 0xffa838], [2.5, 1.0, 0xffe9a0]]) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: fuegoCr, color: c, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false })); s.position.y = yy; s.renderOrder = 6; g.add(s); llamas.push({ s, k: kk, y: yy }); }
-    for (let i = 0; i < 26; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: humoDenso, transparent: true, depthWrite: false, opacity: 0, fog: false })); s.renderOrder = 5; s.material.rotation = i * 2.4; g.add(s); humo.push({ s, t: i / 26 * 10, j: Math.sin(i * 7.3 + x) }); }
+    for (let i = 0; i < 26; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: humoTex, transparent: true, depthWrite: false, opacity: 0, fog: false })); s.renderOrder = 5; s.material.rotation = i * 2.4; g.add(s); humo.push({ s, t: i / 26 * 10, j: Math.sin(i * 7.3 + x), a: 0.55 + 0.45 * Math.abs(Math.sin(i * 3.1 + x)) }); }
     return { g, llamas, humo, oscuro, x, y, z, k };
   }
   function pasoFogata(f, t, dt) {
     for (const L of f.llamas) { const q = 1 + 0.18 * Math.sin(t * 11 + L.y * 3) + 0.1 * Math.sin(t * 23 + L.k); L.s.scale.set(L.k * q * 0.7, L.k * q * 1.6, 1); L.s.position.y = L.y + 0.15 * Math.sin(t * 7 + L.k); }
     const bajo = f.oscuro ? humoPesteBajo : humoBajo, alto = f.oscuro ? humoPesteAlto : humoAlto;
-    const ka = f.oscuro ? 1.45 : 1;   /* PN11: el humo de las piras, columna más ancha y más alta */
-    for (const h of f.humo) { h.t = (h.t + dt) % 10; const u = h.t / 10; h.s.position.set((-u * u * 6 + h.j * 0.6 * u) * ka, 2.6 + u * 17 * ka, -u * 2 + h.j * 0.4 * u); h.s.scale.setScalar((2.6 + Math.pow(u, 0.7) * 8 + (h.j + 1) * 0.4) * ka);
+    if (f.oscuro) {   /* PN11: piras, columna estrecha de bocanadas sueltas que sube, se ensancha, se aclara y se deshace; nunca una masa opaca */
+      for (const h of f.humo) { h.t = (h.t + dt * 1.2) % 10; const u = h.t / 10; h.s.position.set(-u * u * 4 + h.j * 0.9 * u + 0.25 * Math.sin(t * 0.9 + h.j * 5) * u, 2.4 + u * 12, -u * 1.5 + h.j * 0.5 * u); h.s.scale.setScalar(1.5 + Math.pow(u, 0.8) * 6 + (h.j + 1) * 0.4);
+        h.s.material.rotation += dt * 0.25 * h.j; h.s.material.color.copy(bajo).lerp(alto, Math.min(1, u * 1.2)); h.s.material.opacity = Math.min(1, 1.05 * h.a) * Math.min(1, u / 0.06) * Math.pow(1 - u, 1.05); }
+      return; }
+    for (const h of f.humo) { h.t = (h.t + dt) % 10; const u = h.t / 10; h.s.position.set(-u * u * 6 + h.j * 0.6 * u, 2.6 + u * 17, -u * 2 + h.j * 0.4 * u); h.s.scale.setScalar(2.6 + Math.pow(u, 0.7) * 8 + (h.j + 1) * 0.4);
       h.s.material.color.copy(bajo).lerp(alto, Math.min(1, u * 1.3)); h.s.material.opacity = Math.min(1, u / 0.05) * Math.pow(1 - u, 0.9); }
   }
   let crisisM = null;
