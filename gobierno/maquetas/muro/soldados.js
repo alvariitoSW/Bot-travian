@@ -139,7 +139,7 @@ const CARA = `{ vec4 mk2 = uHayMasc > 0.5 ? texture2D(uMasc, vMapUv) : vec4(0.0)
        · cuatro de cada diez llevan CORAZA DE BRONCE (de campana) en vez de lino: el torso se pinta de metal, con el reborde de la cintura y la raya del pecho;
        · la cimera cambia: uno de cada cuatro no lleva, y las hay blancas y negras además de las del color del bando */
     float s6 = fract(vVar.x * 7.7 + vVar.z * 3.3), propio = step(vRep.w, 0.5) * (1.0 - piel2);
-    float torso = propio * smoothstep(1.015, 1.035, vRep.y) * (1.0 - smoothstep(1.39, 1.41, vRep.y)) * (1.0 - smoothstep(0.25, 0.275, abs(vRep.x))) * step(s6, 0.36);
+    float torso = propio * smoothstep(1.015, 1.035, vRep.y) * (1.0 - smoothstep(1.39, 1.41, vRep.y)) * (1.0 - smoothstep(0.25, 0.275, abs(vRep.x))) * max(step(s6, 0.36), 1.0 - step(0.5, vFila));   /* CERCA-2: la 1.ª fila, toda con coraza */
     float rb2 = ruido(vObj * 17.0 + vVar.y * 5.0), surco = 1.0 - 0.35 * (1.0 - smoothstep(0.0, 0.012, abs(vRep.x))) * step(0.0, vRep.z) - 0.3 * (1.0 - smoothstep(0.0, 0.02, abs(vRep.y - 1.05))) - 0.22 * (1.0 - smoothstep(0.0, 0.015, abs(vRep.y - 1.27))) * step(0.0, vRep.z) * smoothstep(0.02, 0.06, abs(vRep.x));
     diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.56, 0.38, 0.17) * (0.70 + 0.5 * rb2) * surco * (0.8 + 0.5 * smoothstep(1.0, 1.45, vRep.y)), torso); obBronce = max(obBronce, torso);
     float cim = propio * smoothstep(1.795, 1.80, vRep.y) * (1.0 - smoothstep(0.03, 0.04, abs(vRep.x))), s7 = fract(vVar.w * 3.7 + vVar.x * 9.1);
@@ -151,7 +151,7 @@ const CARA = `{ vec4 mk2 = uHayMasc > 0.5 ? texture2D(uMasc, vMapUv) : vec4(0.0)
        · grebas (cnémides) de bronce en las espinillas, de 0,12 a 0,46 m del cuerpo en reposo: el hoplita las llevaba (Snodgrass 1967, cap. 3) */
     { float pk = obPiel * (1.0 - obBronce), lp = dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11));
       /* v10f (examen OB-P1x: «brazos rosados lisos»): curtida en los dos niveles, menos rojo y azul (pardo, no rosa), y cada hombre su tono */
-      vec3 curt = mix(vec3(lp), diffuseColor.rgb, 0.42) * vec3(0.97, 0.84, 0.68) * (0.80 + 0.22 * fract(vVar.y * 3.7 + vVar.x * 1.3));
+      vec3 curt = mix(vec3(lp), diffuseColor.rgb, 0.42) * vec3(0.86, 0.68, 0.50) * (0.72 + 0.22 * fract(vVar.y * 3.7 + vVar.x * 1.3));   /* CERCA-2: más parda y más oscura (a contraluz salía melocotón) */
       diffuseColor.rgb = mix(diffuseColor.rgb, curt, pk);
       /* polvo y mugre: piernas (más abajo, más) y antebrazos/manos (lejos del eje en reposo); manchas por ruido, cuánto, de cada hombre */
       float pierna = 1.0 - smoothstep(0.55, 0.95, vRep.y), brazo = smoothstep(0.21, 0.27, abs(vRep.x)) * (1.0 - smoothstep(1.25, 1.35, vRep.y));
@@ -167,9 +167,12 @@ const CARA = `{ vec4 mk2 = uHayMasc > 0.5 ? texture2D(uMasc, vMapUv) : vec4(0.0)
     diffuseColor.rgb *= mix(1.0, mix(1.0 - 0.5 * min(vFila, 2.0) * 0.5, 1.0, smoothstep(1.05, 1.6, vObj.y)), step(0.5, vFila) * uMasa); }`;
 /* el material del nivel: lee la tabla de captura, funde una tercera fila (el movimiento de antes) y gira la cabeza de cada hombre.
    userData.huesos lo lee la medida de choques (bloque/fisica.js) */
+/* CERCA-2 · CA32: en la piel (obSk) el filo es estrecho, flojo y sin color; un rebote pardo desde el suelo; y la piel nunca pasa de pardo
+   (rojo ≤ 1,3× verde, azul ≤ 0,8× verde): a contraluz ya no sale rosa. En el bronce el tope del filo depende de su tono (no todos el mismo oro).
+   El tope del filo lleva el color de lo que toca: el lino rojo de Argos ya no se aclara a rosa */
 /* v10b · CONTRALUZ: con el sol detrás del hombre (frente a la cámara), su canto se enciende con la luz del sol: filo de oro en cascos (más en
    el bronce), hombros y bordes de escudo. directionalLights[0] es el sol de la escena (la primera luz direccional que se añade) */
-const RIM_SOL = '#if NUM_DIR_LIGHTS > 0\n{ vec3 vv = normalize(vViewPosition), Ls = directionalLights[0].direction; float tr = pow(saturate(dot(-vv, Ls)), 1.3), fr = pow(1.0 - saturate(dot(normal, vv)), 2.2);\n  vec3 rim = directionalLights[0].color * fr * tr * smoothstep(-0.45, 0.25, dot(normal, Ls)) * (0.9 + 1.6 * obBronce);\n  outgoingLight = min(outgoingLight, diffuseColor.rgb * 1.3 + 0.03) + min(rim, diffuseColor.rgb * 0.7 + 0.22); }   /* v10b-2: a contraluz nada se quema: base ≤ 1,3× su color y el filo con tope */\n#endif\n';
+const RIM_SOL = '#if NUM_DIR_LIGHTS > 0\n{ vec3 vv = normalize(vViewPosition), Ls = directionalLights[0].direction; float tr = pow(saturate(dot(-vv, Ls)), 1.3), fr = pow(1.0 - saturate(dot(normal, vv)), 2.2 + 3.5 * obSk);\n  vec3 rim = directionalLights[0].color * fr * tr * smoothstep(-0.45, 0.25, dot(normal, Ls)) * (0.9 + 1.6 * obBronce) * (1.0 - 0.8 * obSk);\n  rim = mix(rim, vec3(dot(rim, vec3(0.3, 0.59, 0.11))) * vec3(1.0, 0.88, 0.72), 0.7 * obSk);\n  outgoingLight = min(outgoingLight, diffuseColor.rgb * 1.3 + 0.03) + min(rim, diffuseColor.rgb * 0.7 + 0.22 * (1.0 - 0.8 * obSk) * (1.0 - 0.35 * obBronce) * mix(vec3(1.0), diffuseColor.rgb / max(max(diffuseColor.r, diffuseColor.g), max(diffuseColor.b, 0.05)), 0.75));\n  vec3 arribaV = normalize((viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz); outgoingLight += obSk * diffuseColor.rgb * vec3(0.16, 0.11, 0.06) * saturate(0.5 - 0.5 * dot(normal, arribaV));\n  outgoingLight.r = mix(outgoingLight.r, min(outgoingLight.r, outgoingLight.g * 1.36 + 0.01), obSk); outgoingLight.b = mix(outgoingLight.b, min(outgoingLight.b, outgoingLight.g * 0.70), obSk); }   /* v10b-2: a contraluz nada se quema: base ≤ 1,3× su color y el filo con tope */\n#endif\n';
 const U_MASA = { value: 1 };   /* cuánta sombra llevan las filas de detrás (1 a pie; 0 desde arriba, donde manda el color de cada bando) */
 /* v10c2 · CA12: LA IK DE LAS PIERNAS EN LA GPU. Sin atributos nuevos (el sombreador ya va en 16, el tope de WebGL): una textura de datos por tropa
    (niveles 0 y 1), una fila por instancia (gl_InstanceID) con seis matrices 3×4 de corrección (muslo, espinilla y pie de cada lado, en el espacio

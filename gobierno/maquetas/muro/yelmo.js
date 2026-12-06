@@ -128,7 +128,7 @@ const V_POSE = `mat4 sk = huesoY(int(aCuadro.x + 0.5)); if (aCuadro.z > 0.001) s
   /* la cimera: uno de cada cuatro no la lleva (la misma suerte que la cimera pintada de antes) */
   float s7 = fract(aVar.w * 3.7 + aVar.x * 9.1); if (aYel.z > 0.5 && s7 < 0.24) pcab = uCab.xyz;
   vRest = position; vYVar = aVar; vYel = aYel;`;
-const F_CAB = `varying vec3 vRest; varying vec4 vYVar; varying vec3 vYel; uniform vec3 uBando; float obBronce = 1.0;
+const F_CAB = `varying vec3 vRest; varying vec4 vYVar; varying vec3 vYel; uniform vec3 uBando; float obBronce = 1.0; float obSk = 0.0;
 float ruidoY(vec3 p) { vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); float n = dot(i, vec3(1.0, 57.0, 113.0));
   vec4 a = fract(sin(vec4(n, n + 1.0, n + 57.0, n + 58.0)) * 43758.5453), b = fract(sin(vec4(n + 113.0, n + 114.0, n + 170.0, n + 171.0)) * 43758.5453);
   vec4 m = mix(a, b, f.z); vec2 q = mix(m.xy, m.zw, f.y); return mix(q.x, q.y, f.x); }
@@ -157,11 +157,13 @@ export function crearYelmos(THREE, { tex, uCab, cap, color, geo, rim = '' }) {
   float tn = fract(vYVar.y * 7.3 + vYVar.w * 2.9);
   /* v10f (examen OB-P1x: «cascos todos iguales y sin abolladuras»): más abanico de tonos (de oro bruñido a pardo oscuro), verdín en uno de cada tres
      (más en lo bajo y en los huecos), manchas de desgaste y rayas finas; cada hombre su pulido (rugosidad) y sus golpes (normal) */
-  vec3 bz = mix(vec3(0.86, 0.62, 0.30), vec3(0.22, 0.13, 0.06), smoothstep(0.0, 1.0, tn));
-  float verdin = smoothstep(0.62, 0.95, fract(vYVar.z * 5.1)) * (0.35 + 0.65 * vYel.y) * smoothstep(0.3, 0.8, rb);
+  /* CERCA-2 · CA32: tres bronces que se distinguen a contraluz: claro bruñido (4 de 10), oscuro patinado verdoso (3 de 10) y rojizo (3 de 10) */
+  float clase = tn < 0.4 ? 0.0 : tn < 0.7 ? 1.0 : 2.0;
+  vec3 bz = clase < 0.5 ? mix(vec3(0.90, 0.66, 0.32), vec3(0.70, 0.50, 0.24), tn / 0.4) : clase < 1.5 ? vec3(0.28, 0.25, 0.14) : vec3(0.64, 0.31, 0.16);
+  float verdin = max(smoothstep(0.62, 0.95, fract(vYVar.z * 5.1)), 0.8 * step(0.5, clase) * step(clase, 1.5)) * (0.35 + 0.65 * vYel.y) * smoothstep(0.3, 0.8, rb);
   bz = mix(bz, vec3(0.27, 0.36, 0.27), 0.75 * verdin);
-  float mancha = smoothstep(0.55, 0.85, ruidoY(vRest * 24.0 + vYVar.w * 19.0)) * (0.3 + 0.7 * vYVar.x);
-  bz *= (0.78 + 0.30 * rb + 0.12 * rb2) * (1.0 - 0.35 * mancha);
+  float mancha = smoothstep(0.50, 0.72, ruidoY(vRest * 24.0 + vYVar.w * 19.0)) * (0.4 + 0.6 * vYVar.x);
+  bz *= (0.78 + 0.30 * rb + 0.12 * rb2) * (1.0 - 0.6 * mancha);   /* CERCA-2: la mancha de golpe/hollín, más oscura y más grande */
   float raya = (1.0 - smoothstep(0.0, 0.06, abs(fract(vRest.x * 140.0 + vRest.y * 90.0 + rb * 3.0) - 0.5))) * smoothstep(0.7, 0.9, rb2) * vYVar.y;
   bz = mix(bz, bz * 1.5 + 0.05, raya * 0.6);
   float reborde = vYel.z < 0.5 ? max(smoothstep(0.93, 0.985, vYel.y), 1.0 - smoothstep(0.0, 0.0022, -hh)) : 0.0;
@@ -183,7 +185,7 @@ export function crearYelmos(THREE, { tex, uCab, cap, color, geo, rim = '' }) {
     vec3 pa = vRest * 13.0 + vYVar.w * 29.0; float ea = 0.25; vec3 ga = vec3(ruidoY(pa + vec3(ea, 0.0, 0.0)) - ruidoY(pa - vec3(ea, 0.0, 0.0)), ruidoY(pa + vec3(0.0, ea, 0.0)) - ruidoY(pa - vec3(0.0, ea, 0.0)), ruidoY(pa + vec3(0.0, 0.0, ea)) - ruidoY(pa - vec3(0.0, 0.0, ea)));
     ga *= smoothstep(0.45, 0.8, ruidoY(pa * 0.7 + 3.0));   /* v10f: abolladuras grandes y sueltas, más en quien más ha luchado */
     normal = normalize(normal - (viewMatrix * vec4(gr * (0.20 + 0.25 * vYVar.y) + ga * (0.3 + 0.9 * vYVar.x), 0.0)).xyz * 0.5); }`)
-      .replace('#include <opaque_fragment>', '{ float fb = pow(1.0 - saturate(dot(normal, normalize(vViewPosition))), 3.0); outgoingLight += vec3(1.0, 0.80, 0.56) * fb * 0.30 * (0.35 + 0.65 * saturate(normal.y * 0.5 + 0.6)); }\n' + rim + 'outgoingLight *= mix(1.0, 1.12 - 0.55 * tn - 0.3 * mancha, obBronce);   /* v10f: con el sol de cara todo el bronce se volvía el mismo oro: el tono de cada hombre manda también en la luz */\n#include <opaque_fragment>');
+      .replace('#include <opaque_fragment>', '{ float fb = pow(1.0 - saturate(dot(normal, normalize(vViewPosition))), 3.0); outgoingLight += vec3(1.0, 0.80, 0.56) * fb * 0.30 * (0.35 + 0.65 * saturate(normal.y * 0.5 + 0.6)); }\n' + rim + 'outgoingLight *= mix(1.0, (clase < 0.5 ? 1.12 : clase < 1.5 ? 0.62 : 0.86) - 0.45 * mancha, obBronce);   /* v10f: con el sol de cara todo el bronce se volvía el mismo oro: el tono de cada hombre manda también en la luz */\n#include <opaque_fragment>');
   };
   mat.customProgramCacheKey = () => 'ob-p1-yelmo-2';
   const m = new THREE.InstancedMesh(g, mat, cap); m.frustumCulled = false; m.count = 0; m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.userData.nivel = null;   /* no es un soldado: la medida de choques no lo lee */

@@ -54,13 +54,14 @@ function cieloTarde(tCielo) {
     void main(){ vec3 d = normalize(vD); float e = asin(clamp(d.y, -1.0, 1.0)), s = max(dot(d, uSol), 0.0), az = max(dot(normalize(d.xz + 1e-5), normalize(uSol.xz)), 0.0);
       vec3 c = texture2D(uCielo, vec2(fract((atan(d.z, d.x) - atan(uSol.z, uSol.x)) / 6.2831853 + 0.1), clamp((e + 0.0733) / 1.6441, 0.002, 0.998))).rgb; c = pow(c, vec3(1.3));
       float lum = dot(c, vec3(0.3, 0.59, 0.11)), nube = smoothstep(0.50, 0.85, lum);
-      /* v10b: azul hondo y limpio lejos del sol (arriba y a la espalda); junto al horizonte, oro solo hacia el sol; del otro lado, gris azulado */
-      vec3 alto = vec3(0.03, 0.09, 0.30), medio = vec3(0.09, 0.20, 0.48), bajo = mix(vec3(0.20, 0.28, 0.44), mix(vec3(0.98, 0.74, 0.46), vec3(1.0, 0.66, 0.30), az), az * az);
+      /* CERCA-2 · CA24 · LA MISMA TARDE: lejos del sol ya no hay azul de mediodía: arriba, azul gris y apagado; junto al horizonte, ámbar polvoriento
+         (la misma luz que el lado del sol, más flojo). Hacia el sol, el oro de siempre. Misma luminancia que antes: el contraluz (CA7) no cambia */
+      vec3 alto = vec3(0.07, 0.09, 0.15), medio = vec3(0.17, 0.17, 0.21), bajo = mix(vec3(0.40, 0.25, 0.14), mix(vec3(0.98, 0.74, 0.46), vec3(1.0, 0.66, 0.30), az), az * az);
       vec3 fondo = mix(bajo, mix(medio, alto, smoothstep(0.04, 0.42, e)), smoothstep(0.01, 0.09 + 0.16 * az * az, e));
       /* las nubes: blancas con sombra azulada lejos del sol; doradas y encendidas cerca de él */
-      vec3 nub = mix(vec3(0.42, 0.46, 0.56), vec3(1.0, 0.80, 0.55), az * az) * (0.55 + 0.6 * lum);
+      vec3 nub = mix(vec3(0.54, 0.45, 0.38), vec3(1.0, 0.80, 0.55), az * az) * (0.55 + 0.6 * lum);
       c = mix(fondo, nub, nube * 0.85);
-      c = mix(mix(vec3(0.30, 0.34, 0.42), uH, az * az) * mix(0.9, 1.15, az), c, smoothstep(-0.01, 0.06, e));
+      c = mix(mix(vec3(0.47, 0.30, 0.18), uH, az * az) * mix(0.9, 1.15, az), c, smoothstep(-0.01, 0.06, e));
       /* el halo: un brillo ancho que dora medio cielo, otro medio y el núcleo blanco */
       c += vec3(1.0, 0.58, 0.24) * (pow(s, 5.0) * 0.20 + pow(s, 14.0) * 0.50 + pow(s, 90.0) * 0.20) + vec3(1.0, 0.80, 0.50) * pow(s, 1500.0) * 0.8 + vec3(1.0, 0.94, 0.80) * smoothstep(0.99955, 0.9998, s) * 6.0;   /* disco pequeño blanco-dorado */
       gl_FragColor = vec4(c, 1.0);
@@ -68,7 +69,7 @@ function cieloTarde(tCielo) {
       #include <colorspace_fragment>
     }` }));
 }
-const hemi = new THREE.HemisphereLight(0x9fb0d8, 0x6a4c2e, MUNDO.cielo[2] * 0.56); escena.add(hemi);   /* OB-P1 v5: tarde baja: menos luz del cielo, más sol y más cálido, sombras largas */
+const hemi = new THREE.HemisphereLight(0xb4ada6, 0x6a4c2e, MUNDO.cielo[2] * 0.56); escena.add(hemi);   /* OB-P1 v5: tarde baja: menos luz del cielo, más sol y más cálido, sombras largas. CERCA-2: el cielo de la hemisférica, gris cálido (no azul) */
 const luz = new THREE.DirectionalLight(MUNDO.colSol, MUNDO.fuerzaSol * 1.22); luz.color.lerp(new THREE.Color('#ff8a3a'), 0.55); luz.intensity *= 1.12; escena.background.set('#e9b06c'); escena.fog.color.set('#cf9e6a'); luz.position.copy(SOL).multiplyScalar(40); escena.add(luz);
 const relleno = new THREE.DirectionalLight(MUNDO.relleno[0], MUNDO.relleno[1]); relleno.position.set(MUNDO.relleno[2], MUNDO.relleno[3], MUNDO.relleno[4]); escena.add(relleno);
 relleno.intensity *= 0.6; relleno.color.lerp(new THREE.Color('#ffc890'), 0.4);   /* v10b-2: a contraluz tu muro queda en penumbra cálida (el rebote, más flojo y más cálido) */
