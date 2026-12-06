@@ -56,6 +56,9 @@ PN12 (`4cf8181`, ≈5,6 M): CA18, CA19, CA47 ✔; CA24, CA25 ◐; sin examen (pa
 ## Última hora (10:36): PN12b 7,92 → PN12c abierta
 PN12b (`7d8769b`, 2,22 M): examen 7,92, no pasa por poco. Abierta **PN12c** (etiqueta tarea:PN12c; 0,8 M, tope 1,6): Pisístrato habla en el dilema 6, anarquía con barco, sillón, muerte de Solón y relevo en vivo. Si pasa → PN13.
 
+## Última hora (11:18): VIVA-1 cerrada → CERCA-1 abierta
+VIVA-1 (≈4,0 M de tope 5): batalla con sonido completo, cámara que anda, caídos quietos; examen 7 y 7, «se puede enseñar: sí». Página v12: https://claude.ai/artifact/PPPhJLeBHpetKbjzPVS1um. Abierta **CERCA-1** (etiqueta tarea:CERCA-1; 3 M, tope 6). Al acabar → CERCA-2 → VIVA-2…
+
 ## Politeia (cadena PN8 → PN12, examen PN13, en `pl10-motor`)
 PN7g 7,5 (4,05 M, pasó el doble del tope: avisado); PN8 **8,2** (4,19 M); PN9 **8,1** (5,10 M); PN10 en marcha. Vuelta A ≈ 39 M de ~70.
 Leve que arrastra tres tareas: tocar con la cámara girando elige al de al lado (en PN10 con prioridad).
