@@ -293,6 +293,10 @@
     const primera = t.primera || (v.primera && !/deud/i.test(v.primera) ? v.primera : null);
     return Object.assign({}, v, { saludo, primera, tarde: true });
   }
-  const VOCES = { VUELVE, vueltaTimon, PERSONAJES, personajeDe, claveDe, fraseDe, LUGARES, LUGAR_MOTOR, GLOSARIO, glosar, vozDe, TARDE };
+  /* PN12c (Dilema 6): en la Asamblea de 561 habla Pisístrato, herido, y pide guardia. Heródoto 1.59 (se hiere a sí mismo y pide guardia
+     al pueblo); Plutarco, Solón 30 (enseña sus heridas y pide cincuenta hombres con porras). Histórico; la frase, resumida para el juego */
+  const PISISTRATO = { nombre: 'Pisístrato', real: true, etiqueta: 'histórico', fuente: 'Heródoto 1.59; Plutarco, Solón 30',
+    frase: 'Mirad mis heridas: me atacaron por defender al pueblo. Dadme unos hombres con porras que me guarden.' };
+  const VOCES = { PISISTRATO, VUELVE, vueltaTimon, PERSONAJES, personajeDe, claveDe, fraseDe, LUGARES, LUGAR_MOTOR, GLOSARIO, glosar, vozDe, TARDE };
   if (typeof module !== 'undefined' && module.exports) module.exports = VOCES; else root.POLITEIA_VOCES = VOCES;
 })(typeof self !== 'undefined' ? self : this);

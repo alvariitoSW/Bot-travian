@@ -454,10 +454,65 @@ async function tramoPN12b() {
   console.log('      PN12b en ' + Math.round((Date.now() - t0) / 1000) + ' s');
   ok(errores.length === e0, 'PN12b: 0 errores de consola (' + errores.slice(e0).join(' | ').slice(0, 300) + ')');
 }
+/* PN12c (examen 7,92): el Dilema 6 lo dice Pisístrato (real, en primer plano, sin ánimo genérico) y «Ahora no» cabe entero a 390×844;
+   el año sin arconte con el barco en el plano, sin los avisos de crisis encima mientras dura (vuelven al andar) y el sillón de mármol veteado;
+   y la muerte de Solón con el relevo a Fócilo, abierta directa con la escena E17m. Uso: node test/politeia-ciudad.test.mjs --pn12c [--capturas]
+   (a 2×: PN12c-dilema6, -anarquia, -anarquia-tumbado, -sillon, -muerte, -focilo); --antes deja solo PN12c-antes-dilema6 y -antes-anarquia */
+async function tramoPN12c() {
+  const e0 = errores.length, t0 = Date.now(), ANTES = process.argv.includes('--antes');
+  for (const [W, Hh] of [[390, 844], [844, 390]]) {
+    if (ANTES && W > Hh) break;
+    const g = await abrirPagina(W, Hh, CAP ? 2 : 1), P = (f, a) => g.evaluate(f, a), pie = W < Hh, et = 'PN12c ' + (pie ? 'de pie' : 'tumbado');
+    const cap = (n) => CAP || process.env.PN12_VER ? g.screenshot({ path: path.join(CAP ? DIR : process.env.PN12_VER, n + '.jpg'), type: 'jpeg', quality: 90 }) : null;
+    const espera = (f, a, ms = 30000) => g.waitForFunction(f, a, { timeout: ms, polling: 400 }).catch(() => {});
+    await P(() => window.__pciudad.saltarGuia());
+    if (pie) {   /* 1 · el Dilema 6: habla Pisístrato */
+      ok(await P(() => window.__pciudad.escena('E16')), et + ': E16 abre la Asamblea de 561'); await esperar(g, 3000);
+      await P(() => window.__pciudad.hablarCon('asamblea')); await esperar(g, 3500);
+      const d = await P(() => { const b = document.querySelector('#pc-bocadillo'), no = b.querySelector('.pc-no'), r = no.getBoundingClientRect(), v = window.__pciudad.guaVista();
+        return { quien: b.querySelector('.pc-quien').innerText, frase: b.querySelector('.pc-frase').innerText, todo: b.innerText, noArr: Math.round(r.top), noAb: Math.round(r.bottom), alto: innerHeight, pisVis: v.pisVis, pisCam: v.pisCam, herCam: v.herCam }; });
+      await cap(ANTES ? 'PN12c-antes-dilema6' : 'PN12c-dilema6');
+      if (!ANTES) {
+        ok(/Pisístrato/.test(d.quien) && /personaje real/.test(d.quien) && !/inventado|Heraldo/.test(d.quien), `${et}: habla Pisístrato, personaje real («${d.quien.replace(/\s+/g, ' ')}»)`);
+        ok(/heridas/.test(d.frase) && /porras|guarden/.test(d.frase) && !/en paz|Aprovéchala|buen ánimo/.test(d.todo), `${et}: pide guardia, sin ánimo genérico: ${d.frase}`);
+        ok(d.pisVis && d.pisCam < d.herCam, `${et}: Pisístrato en cuadro y en primer plano (${d.pisCam} m de la cámara; el heraldo, ${d.herCam} m)`);
+        ok(d.noArr >= 0 && d.noAb <= d.alto, `${et}: «Ahora no» cabe entero (${d.noArr}–${d.noAb} px de ${d.alto})`);
+      }
+      await P(() => window.__pciudad.responder(-1));
+    }
+    /* 2 · el año sin arconte: barco en el plano, sin avisos encima; vuelven al andar */
+    ok(await P(() => window.__pciudad.escena('E14')), et + ': E14 abre el invierno de 590'); await esperar(g, 4000);
+    const av = () => P(() => { const c = document.querySelector('#pc-avisos'); return { n: c.querySelectorAll('button').length, vis: getComputedStyle(c).display !== 'none' && c.getBoundingClientRect().height > 0 }; });
+    let v = await P(() => window.__pciudad.anqVista()), a = await av();
+    await cap(ANTES ? 'PN12c-antes-anarquia' : pie ? 'PN12c-anarquia' : 'PN12c-anarquia-tumbado');
+    if (ANTES) { await g.context().close(); continue; }
+    ok(v.sillonVis && v.corrillosVis === 3 && v.barcoVis, `${et}: en el plano, sillón (${v.sillonVis}), ${v.corrillosVis}/3 corrillos y el barco en cuadro (${v.barcoVis})`);
+    ok(a.n >= 1 && !a.vis, `${et}: los ${a.n} avisos de crisis, ocultos durante el plano`);
+    ok(v.sillonVeta, `${et}: el sillón lleva textura de mármol veteado (${v.sillonVeta})`);
+    if (pie) { await P(() => window.__pciudad.mirarSillon()); await esperar(g, 2500); await cap('PN12c-sillon'); }
+    await g.mouse.click(W / 2, Hh * 0.75); await espera(() => { const c = document.querySelector('#pc-avisos'); return getComputedStyle(c).display !== 'none'; }, null, 15000);
+    a = await av(); ok(a.n >= 1 && a.vis, `${et}: al andar, el plano acaba y vuelven los ${a.n} avisos`);
+    if (pie) {   /* 3 · la muerte de Solón y el relevo a Fócilo (CA47) */
+      await P(() => { window.__pciudad.relevoMundoS0 = window.__pciudad.relevoMundoS; window.__pciudad.relevoMundoS = 30; });   // el funeral dura lo que tarda la captura a 2×
+      ok(await P(() => window.__pciudad.escena('E17m')), et + ': E17m cierra el verano de 561 y abre la muerte de Solón');
+      await espera(() => { const r = window.__pciudad.relevo(); return r && r.fase === 'mundo' && r.tt > 3; }, null, 120000); await esperar(g, 1500);
+      let r = await P(() => window.__pciudad.relevo());
+      ok(r && r.causa === 'muerte' && r.lecho && /Solón ha muerto/.test(r.titulo), `${et}: el funeral de Solón, en su lecho («${r && r.titulo}», ${r && r.personas} personas)`);
+      await cap('PN12c-muerte'); await P(() => { window.__pciudad.relevoMundoS = window.__pciudad.relevoMundoS0; });
+      await espera(() => !window.__pciudad.relevo(), null, 120000); await esperar(g, 2500);
+      const f = await P(() => ({ linea: document.querySelector('#pc-linea').textContent, nombre: window.__pciudad.solonEstado ? (window.__pciudad.solonEstado() || {}).nombre : null }));
+      ok(/Fócilo, \d+/.test(f.linea), `${et}: después juegas con Fócilo: «${f.linea}»`);
+      await cap('PN12c-focilo');
+    }
+    await g.context().close();
+  }
+  console.log('      PN12c en ' + Math.round((Date.now() - t0) / 1000) + ' s');
+  ok(errores.length === e0, 'PN12c: 0 errores de consola (' + errores.slice(e0).join(' | ').slice(0, 300) + ')');
+}
 const PN9B = process.argv.includes('--pn9b');
 const PN10A = process.argv.includes('--pn10a'), PN10B = process.argv.includes('--pn10b');   // PN9b: solo el relevo, la glosa y Timón (≈ 3 min); --pn9 pasa los dos tramos
 try {
-  if (process.argv.includes('--pn12b')) await tramoPN12b(); else if (process.argv.includes('--pn12a')) await tramoPN12a(); else if (process.argv.includes('--pn11b')) await tramoPN11b(); else if (process.argv.includes('--pn11a')) await tramoPN11a(); else if (process.argv.includes('--pn10d')) await tramoPN10d(); else if (process.argv.includes('--pn10c')) await tramoPN10c(); else if (PN10B) await tramoPN10b(); else if (PN10A) await tramoPN10a(); else if (PN9B) await tramoPN9b(); else if (PN9) { await tramoPN9(); await tramoPN9b(); } else {
+  if (process.argv.includes('--pn12c')) await tramoPN12c(); else if (process.argv.includes('--pn12b')) await tramoPN12b(); else if (process.argv.includes('--pn12a')) await tramoPN12a(); else if (process.argv.includes('--pn11b')) await tramoPN11b(); else if (process.argv.includes('--pn11a')) await tramoPN11a(); else if (process.argv.includes('--pn10d')) await tramoPN10d(); else if (process.argv.includes('--pn10c')) await tramoPN10c(); else if (PN10B) await tramoPN10b(); else if (PN10A) await tramoPN10a(); else if (PN9B) await tramoPN9b(); else if (PN9) { await tramoPN9(); await tramoPN9b(); } else {
   // ---------- vertical 390x844 ----------
   const p = SOLO.length ? null : await abrirPagina(390, 844);
   if (p) {

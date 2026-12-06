@@ -50,7 +50,8 @@ const CSS_PN9 = `#pc-salto{position:absolute;inset:0;z-index:8;pointer-events:au
 
 /* PN10b (CA15 · E8–E9): la votación en el mundo. Franja abajo (quién habla y su frase, ≤ 2 líneas), contador encima y los tres argumentos */
 const HTML_PN10 = '<div id="pc-paseo-rot" hidden></div><div id="pc-asam" hidden><div class="pa-abajo"><div class="pa-cuenta"></div><div class="pa-franja"><b></b><p></p></div><div class="pa-args"></div></div></div>';
-const CSS_PN10 = `#pc-ciudad.pa-on :is(#pc-guia,#pc-flecha,#pc-saltar,#pc-toca,#pc-pista,#pc-frase,#pc-rotulos,#pc-avisos){display:none!important}
+const CSS_PN10 = `#pc-bocadillo.pc-gua{max-height:min(66vh,560px);overflow-y:auto;padding:8px 12px 0}#pc-bocadillo.pc-gua .pc-frase{font-size:16px;margin:0 0 6px}#pc-bocadillo.pc-gua .pc-frases{gap:5px}#pc-bocadillo.pc-gua button{padding-top:5px;padding-bottom:5px}#pc-bocadillo.pc-gua button.pc-no{position:sticky;bottom:0;margin-bottom:8px;background:#e8d6a8;padding:6px 10px;justify-content:center}
+#pc-ciudad.pa-on :is(#pc-guia,#pc-flecha,#pc-saltar,#pc-toca,#pc-pista,#pc-frase,#pc-rotulos,#pc-avisos){display:none!important}
 #pc-paseo-rot{position:absolute;left:12px;right:12px;top:calc(56px + env(safe-area-inset-top));z-index:9;margin:0 auto;max-width:520px;text-align:center;background:rgba(26,17,8,.84);border:1px solid #c9a24a;border-radius:12px;padding:9px 12px;color:#ffe08a;font:700 18px/1.3 Georgia,serif;pointer-events:none}#pc-paseo-rot[hidden]{display:none}
 #pc-asam{position:absolute;inset:0;z-index:8;pointer-events:auto;touch-action:none}#pc-asam[hidden]{display:none}
 #pc-asam .pa-abajo{position:absolute;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));max-width:560px;margin:0 auto}
@@ -806,7 +807,7 @@ function crearCiudad(opciones, R) {
     solon.yaw = Math.atan2(dx, dz); p.yaw = Math.atan2(-dx, -dz);   // PN7 (CA27): en la conversación siempre te mira; el frío se ve en el gesto y en lo que dice, y fuera de ella, de espaldas
     if (v && M) {
       const sal = v.saludo, clave = claveSaludo(M, p.voz), acts = M.fin || (p.voz === 'puerta' && p.vuelta) ? [] : p.voz === 'puerta' ? accionesTimon() : accionesLugar(p.voz);   // PN11 (CA20): la estación en que vuelve, Timón solo cuenta su vuelta (nada de deudas ni préstamos)
-      dialogo = { p, v, id: p.voz, acts };
+      dialogo = { p, v, id: p.voz, acts }; const pisH = acts.some((a) => a.id.startsWith('dil_guardia_')) && V.PISISTRATO; bocadillo.classList.toggle('pc-gua', !!pisH);   // PN12c: en el Dilema 6 habla Pisístrato, no el heraldo
       const pr = acts.length ? porAccion(v.propone, acts[0].id) : null, crisisAjena = (clave === 'hambre' || clave === 'deudas' || clave === 'frio') && !(acts[0] && acts[0].id.startsWith('atender_')), propone = pr;   /* el saludo es lo que propone la primera acción; si hay hambre, deudas o frío que ella no atiende, manda el estado */
       const primera = v.primera && !M.fin && !dichas.has(p.voz) ? v.primera : null;   // PN7c (fallo 6): cuenta como dicha solo si se leyó (se respondió o estuvo abierta 2,5 s); si no, vuelve a salir
       dialogo.primera = !!primera; dialogo.t0 = performance.now();   // PN7: la primera vez, su frase de presentación (Timón, Megacles)
@@ -814,11 +815,12 @@ function crearCiudad(opciones, R) {
       const ultimo = M.ratos === 1 && !M.fin && acts.length ? '<p class="pc-ultimo">☀ Último rato: luego vuelves a casa</p>' : '';   // PN8 (CA3 · E11): nunca se cierra la estación sin este aviso
       const vu = (p.voz === 'puerta' && p.vuelta ? `<p class="pc-vuelta" style="font-style:italic;margin:0 0 .3em;opacity:.85">${html(p.vuelta.frase)}</p>` : '') +
         (acts.some((a) => a.id.startsWith('dil_guardia_')) ? `<p class="pc-vuelta" style="font-style:italic;margin:0 0 .3em;opacity:.85">${html(GUA_SOLON)}</p>` : '');   // PN12 (CA47): Solón, viejo, habla en contra   // PN11 (CA20): la estación en que Timón vuelve
-      decir(cabecera(v) + ultimo + vu + `<p class="pc-frase">«${html(gl(v.vuelve || primera || (propone && !crisisAjena && !M.fin ? propone : elegir(sal[clave] || sal.defecto))))}»</p><div class="pc-frases">` +
+      decir(cabecera(pisH || v) + ultimo + vu + `<p class="pc-frase">«${html(gl(pisH ? pisH.frase : v.vuelve || primera || (propone && !crisisAjena && !M.fin ? propone : elegir(sal[clave] || sal.defecto))))}»</p><div class="pc-frases">` +
         acts.map((a, i) => { const c = SAL_CORTO[a.id]; return `<button type="button" data-i="${i}" data-a="${html(a.id)}"><b>${html(gl(c ? c[0] : a.textoTimon || a.texto.replace(/\s*\([^)]*nivel[^)]*\)/, '')))}</b><small>${html(c ? c[1] : gl(a.pistaTimon || pistaCoste(a)))}</small></button>`; }).join('') +
         (M.fin ? '' : '<button type="button" data-i="-1" class="pc-no"><b>Ahora no</b></button>') + '</div>');
       if (M.fin) { p.gest = { tipo: 'asiente', t0: estado.t, dur: 1.4 }; tCierre = setTimeout(cerrarDialogo, 3000); }
     } else { dialogo = { p, v: null, id: null, acts: [], t0: performance.now() }; decir(`<p class="pc-quien"><b>${p.nombre === 'Campesino' ? 'Campesino de la Llanura' : 'Vecina de la ciudad'}</b><span class="pc-etq">inventado</span></p><p class="pc-frase">«Buen día, Solón. Dicen que el pueblo espera tus leyes.»</p><div class="pc-frases"><button type="button" data-i="-1" class="pc-no"><b>Ahora no</b></button></div>`); }   // PN7c: también con quien no tiene voz hay diálogo, y «Ahora no» lo cierra (antes no había y la vecina se quedaba abierta)
+    if (dialogo && dialogo.v && bocadillo.classList.contains('pc-gua') && guaM && guaM.pis.visible) { const q = guaM.pis.position; encuadre({ x: q.x, z: q.z, yaw: guaM.pis.rotation.y, dy: 0 }, false, 2.4); return; }   // PN12c: en primer plano, Pisístrato con su venda
     encuadre(p, true);   /* PN7 (CA27): primer plano de frente, sin casa por medio ni muro a menos de 1 m detrás de la cara */
   }
   /* responder(i): toca la respuesta i; el interlocutor reacciona con una frase y un gesto, y el bocadillo se cierra solo */
@@ -927,7 +929,8 @@ function crearCiudad(opciones, R) {
     for (const f of fotos) { const p = personaEn(sx, sy, 40, f); if (p && (fotos.length === 1 || (medirToque(p, sx, sy, f.cam, f.pos.get(p)) || {}).dentro)) return { p, f }; }
     const f = fotos[0]; return { p: personaEn(sx, sy, 40, f), f };   // nadie bajo el dedo en ninguna: decide la de la pantalla
   }
-  lienzo.addEventListener('pointerdown', (e) => {
+  lienzo.addEventListener('pointerdown', (e) => { cam.plano = false;   // PN12c: tocar la pantalla acaba el plano de escena (vuelven los avisos)
+
     if (cam.mapa) return; try { lienzo.setPointerCapture(e.pointerId); } catch (er) { /* puntero sin captura (eventos sintéticos de las pruebas) */ } punt.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (punt.size === 1) g0 = { x: e.clientX, y: e.clientY, t: performance.now(), mov: false, foto: fotoToque() };
     else { g0 && (g0.mov = true); const a = [...punt.values()]; pinch0 = Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y); }
@@ -1163,7 +1166,8 @@ function irALugar(id) {
     { const on = guiaPaso === 'a' && !!guiaPunto && !cam.mapa; aroSuelo.visible = on; if (on) { aroSuelo.position.set(guiaPunto.x, Hp(guiaPunto.x, guiaPunto.z) + 0.12, guiaPunto.z); aroSuelo.scale.setScalar(1.3 + 0.14 * Math.sin(t * 3.2)); } }
     for (const p of gente) if (p.voz) { const a = aroDe(p), on = (esperanIds.includes(p.voz) || p === guiaAro) && estado.hablando !== p && !cam.mapa && !cam.salto && !cam.asam && !cam.sal && !cam.paseo; a.visible = on; if (on) { const sa = sitioAro(p); a.position.set(sa.x, sa.y, sa.z); a.scale.setScalar((p === guiaAro ? 1.45 : 1) * (1 + 0.12 * Math.sin(t * 3.2 + p.fase))); } }
     { const s = estado.sel, on = !!s && !estado.hablando && !cam.mapa; aroSel.visible = aroCab.visible = on; if (on) { const sa = sitioAro(s), k = 1 + 0.15 * Math.sin(t * 5); aroSel.position.set(sa.x, sa.y + 0.03, sa.z); aroSel.scale.setScalar(k); aroCab.position.set(s.x, Hp(s.x, s.z) + (s.dy || 0) + 2.25, s.z); aroCab.quaternion.copy(camera.quaternion); aroCab.scale.setScalar(k * Math.max(1, camera.position.distanceTo(aroCab.position) / 8)); } }
-    { const ocu = cam.mapa || bocadillo.classList.contains('pc-abierto') || !!guiaPaso || introI >= 0 || !!cam.vuelo || !!cam.salto || !!cam.asam || !!cam.sal || !!cam.paseo; if (ocu !== avOculto) { avOculto = ocu; $('avisos').style.display = ocu || !avisosL.length ? 'none' : ''; if (ocu) $('frase').style.opacity = 0; } }
+    if (cam.plano && (solon.anda || !cam.foco)) cam.plano = false;   // PN12c: el plano de escena acaba al andar
+    { const ocu = !!cam.plano || cam.mapa || bocadillo.classList.contains('pc-abierto') || !!guiaPaso || introI >= 0 || !!cam.vuelo || !!cam.salto || !!cam.asam || !!cam.sal || !!cam.paseo; if (ocu !== avOculto) { avOculto = ocu; $('avisos').style.display = ocu || !avisosL.length ? 'none' : ''; if (ocu) $('frase').style.opacity = 0; } }
     dtG = dt; guiaTick(); mirarAro(dt); actualizarHumo(t, dt); pintarGente(t); aguaMat.uniforms.uT.value = t;
     // rótulos
     if (cam.mapaT > 0.9) {
@@ -2110,16 +2114,27 @@ function irALugar(id) {
       { b: 'Montaña', x: LUG.agora.x + 0.7, z: LUG.agora.z + 4.4, m: ['esclavo', 'plebeyo', 'esclavo', 'plebeya'] }], barco: { x: -8.3, z: 44, yaw: Math.PI + 0.03 } };
   const PIEDRA = new THREE.MeshLambertMaterial({ color: 0xeadcc0 }), PIEDRA_OSC = new THREE.MeshLambertMaterial({ color: 0xc4b08c }), TELA = new THREE.MeshLambertMaterial({ color: 0x8c7650 }), MADERA = new THREE.MeshLambertMaterial({ color: 0x7a5434 });
   let anqM = null;
+  /* PN12c: mármol veteado hecho en un canvas (sin arte de fuera): fondo crema-gris con manchas suaves y vetas grises finas y sinuosas */
+  let MARMOL = null;
+  function marmol() {
+    if (MARMOL) return MARMOL; const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d'); let sem = 11; const r = () => (sem = (sem * 16807) % 2147483647) / 2147483647;
+    x.fillStyle = '#e6ddcb'; x.fillRect(0, 0, 256, 256);
+    for (let i = 0; i < 40; i++) { const g = x.createRadialGradient(r() * 256, r() * 256, 0, r() * 256, r() * 256, 30 + r() * 60); g.addColorStop(0, r() < 0.5 ? 'rgba(200,192,176,.35)' : 'rgba(245,240,228,.4)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, 256, 256); }
+    for (let i = 0; i < 9; i++) { let px = r() * 256, py = -10, a = 0.9 + r() * 0.8; x.beginPath(); x.moveTo(px, py); while (py < 266) { a += (r() - 0.5) * 0.5; px += Math.cos(a) * 9; py += Math.abs(Math.sin(a)) * 9 + 2; x.lineTo(px, py); }
+      x.strokeStyle = i < 3 ? 'rgba(110,104,96,.55)' : 'rgba(140,132,120,.35)'; x.lineWidth = i < 3 ? 1.6 : 0.9; x.stroke(); }
+    const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace;
+    MARMOL = { cla: new THREE.MeshLambertMaterial({ map: t }), osc: new THREE.MeshLambertMaterial({ map: t, color: 0xcdc4b2 }) }; return MARMOL;
+  }
   function silla(piedra, k) {   // asiento con respaldo: el sillón (piedra, con brazos y escalón) o una silla de madera
     const g = new THREE.Group(), m = piedra ? PIEDRA : MADERA, caja = (w, h, d, x, y, z) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); b.position.set(x, y, z); b.castShadow = true; b.receiveShadow = true; g.add(b); return b; };
-    if (piedra) {   /* PN12: sillón de mármol con patas torneadas, brazos con voluta y respaldo de remate curvo (como los thronoi de piedra del teatro y del ágora) */
+    if (piedra) { const MM = marmol();   /* PN12: sillón de mármol con patas torneadas, brazos con voluta y respaldo de remate curvo (como los thronoi de piedra del teatro y del ágora) */
       const pz = (geo, mat, x, y, z, rx = 0, rz = 0) => { const b = new THREE.Mesh(geo, mat); b.position.set(x, y, z); b.rotation.set(rx, 0, rz); b.castShadow = true; b.receiveShadow = true; g.add(b); return b; };
-      pz(new THREE.BoxGeometry(2.5, 0.28, 2.3), PIEDRA_OSC, 0, 0.14, 0); pz(new THREE.BoxGeometry(1.7, 0.08, 1.5), PIEDRA_OSC, 0, 0.32, 0);
+      pz(new THREE.BoxGeometry(2.5, 0.28, 2.3), MM.osc, 0, 0.14, 0); pz(new THREE.BoxGeometry(1.7, 0.08, 1.5), MM.osc, 0, 0.32, 0);
       const pata = new THREE.CylinderGeometry(0.075, 0.1, 0.5, 10), pie = new THREE.SphereGeometry(0.11, 10, 8);
-      for (const [a, b] of [[-0.52, -0.38], [0.52, -0.38], [-0.52, 0.42], [0.52, 0.42]]) { pz(pata, PIEDRA, a, 0.61, b); pz(pie, PIEDRA, a, 0.4, b); }
-      pz(new THREE.BoxGeometry(1.36, 0.16, 1.12), PIEDRA, 0, 0.94, 0.02); caja(1.3, 1.1, 0.18, 0, 1.55, -0.46);
-      pz(new THREE.CylinderGeometry(0.65, 0.65, 0.18, 20, 1, false, -Math.PI / 2, Math.PI), PIEDRA, 0, 2.1, -0.46, Math.PI / 2, 0);   // remate curvo del respaldo
-      for (const sx of [-0.66, 0.66]) { pz(new THREE.BoxGeometry(0.14, 0.1, 1.0), PIEDRA, sx, 1.36, 0.0); pz(new THREE.CylinderGeometry(0.06, 0.07, 0.4, 8), PIEDRA, sx, 1.13, 0.42); pz(new THREE.CylinderGeometry(0.1, 0.1, 0.14, 12), PIEDRA, sx, 1.38, 0.5, 0, Math.PI / 2); }   // brazo, columnita y voluta
+      for (const [a, b] of [[-0.52, -0.38], [0.52, -0.38], [-0.52, 0.42], [0.52, 0.42]]) { pz(pata, MM.cla, a, 0.61, b); pz(pie, MM.cla, a, 0.4, b); }
+      pz(new THREE.BoxGeometry(1.36, 0.16, 1.12), MM.cla, 0, 0.94, 0.02); pz(new THREE.BoxGeometry(1.3, 1.1, 0.18), MM.cla, 0, 1.55, -0.46);
+      pz(new THREE.CylinderGeometry(0.65, 0.65, 0.18, 20, 1, false, -Math.PI / 2, Math.PI), MM.cla, 0, 2.1, -0.46, Math.PI / 2, 0);   // remate curvo del respaldo
+      for (const sx of [-0.66, 0.66]) { pz(new THREE.BoxGeometry(0.14, 0.1, 1.0), MM.cla, sx, 1.36, 0.0); pz(new THREE.CylinderGeometry(0.06, 0.07, 0.4, 8), MM.cla, sx, 1.13, 0.42); pz(new THREE.CylinderGeometry(0.1, 0.1, 0.14, 12), MM.cla, sx, 1.38, 0.5, 0, Math.PI / 2); }   // brazo, columnita y voluta
     }
     else { caja(0.6, 0.08, 0.55, 0, 0.48, 0); caja(0.6, 0.6, 0.07, 0, 0.8, -0.25); for (const [a, b] of [[-0.26, -0.24], [0.26, -0.24], [-0.26, 0.24], [0.26, 0.24]]) caja(0.06, 0.46, 0.06, a, 0.23, b); }
     g.scale.setScalar(k); return g;
@@ -2215,7 +2230,7 @@ function irALugar(id) {
       vD.set(x, y, z).sub(camera.position); const dl = vD.length(); rc.set(vO.copy(camera.position), vD.normalize()); rc.near = 0; rc.far = Math.max(0.1, dl - 1.2); return !rc.intersectObjects(solidos, true).length; };
     const S = ANQ.sillon, wp = new THREE.Vector3();
     return { activo: Q.activo, fase: cam.sal && cam.anq ? cam.sal.fases[cam.sal.fi].n : null, sid: cam.anq ? cam.anq.sid : API.anqUltima || null, vistas: API.anqVistas || 0, titulo: $('asam').querySelector('.pa-franja b').textContent,
-      sillon: Q.sillon.visible, sillonVis: Q.sillon.visible && dentro(S.x, Hp(S.x, S.z) + 1.2, S.z),
+      sillonVeta: !!(MARMOL && Q.sillon.children.some((m) => m.material === MARMOL.cla)), sillon: Q.sillon.visible, sillonVis: Q.sillon.visible && dentro(S.x, Hp(S.x, S.z) + 1.2, S.z),
       corrillos: Q.corros.filter((c) => c.figs.some((f) => f.o.visible)).length, corrillosVis: Q.corros.filter((c) => c.figs.filter((f) => f.o.visible && dentro(f.o.position.x, f.o.position.y + 1.2, f.o.position.z)).length >= 2).length,
       callan: Q.corros.filter((c) => c.calla > 0.5).length, telas: Q.telas.filter((t) => t.visible).length, telasVis: Q.telas.filter((t) => t.visible && dentro(t.position.x, t.position.y + 1, t.position.z)).length,
       barco: Q.barco.visible, barcoVis: Q.barco.visible && dentro(Q.barco.position.x, 2, Q.barco.position.z), barcoDist: +Math.hypot(Q.barco.position.x - ANQ.barco.x, Q.barco.position.z - ANQ.barco.z).toFixed(1),
@@ -2323,7 +2338,7 @@ function irALugar(id) {
     /* PN12b: qué parte del cuadro tapa un toldo (rejilla de 5×5 rayos hasta el foco): un plano no puede quedar tras la tela de un puesto */
     let tapa = 0; { const df = cam.foco ? Math.hypot(camera.position.x - cam.foco.x, camera.position.z - cam.foco.z) + 1 : 12; for (let i = 0; i < 5; i++) for (let j = 0; j < 5; j++) { vD.set(-0.8 + i * 0.4, -0.8 + j * 0.4, 0.5).unproject(camera).sub(camera.position).normalize(); rc.set(vO.copy(camera.position), vD); rc.near = 0; rc.far = df; if (rc.intersectObjects(toldoMallas.filter((o) => o.visible), false).length) tapa++; } }
     return { activo: Q.activo, fase: cam.sal && cam.gua ? cam.sal.fases[cam.sal.fi].n : null, sid: cam.gua ? cam.gua.sid : API.guaUltima || null, vistas: API.guaVistas || 0, titulo: $('asam').querySelector('.pa-franja b').textContent, linea: $('asam').querySelector('.pa-franja p').textContent,
-      pisistrato: Q.pis.visible, pisVis: enC(Q.pis), corro: Q.corro.filter((o) => o.visible).length, corroVis: Q.corro.filter((o) => enC(o)).length,
+      pisistrato: Q.pis.visible, pisVis: enC(Q.pis), pisCam: +Q.pis.getWorldPosition(wp).distanceTo(camera.position).toFixed(1), herCam: (() => { const h = gente.find((q) => q.voz === 'asamblea'); return h ? +Math.hypot(h.x - camera.position.x, Hp(h.x, h.z) + 1.5 - camera.position.y, h.z - camera.position.z).toFixed(1) : 99; })(), corro: Q.corro.filter((o) => o.visible).length, corroVis: Q.corro.filter((o) => enC(o)).length,
       porras: Q.porras.filter((q) => q.o.visible).length, porrasVis: Q.porras.filter((q) => enC(q.o)).length, hoplitas: Q.hop.filter((p) => !p.oculta).length, hoplitasVis: Q.hop.filter((p) => !p.oculta && dentro(p.x, Hp(p.x, p.z) + 0.9, p.z)).length,
       corrillo: Q.corri.filter((o) => o.visible).length, corrilloVis: Q.corri.filter((o) => enC(o)).length, armas: Q.armas.visible, armasVis: enC(Q.armas, 0.6), toldoTapa: +(tapa / 25).toFixed(2), solonVis: !solon.oculta && dentro(solon.x, Hp(solon.x, solon.z) + 1.5, solon.z), edad: edadVis.edad, baston: !!(edadVis.baston && edadVis.baston.visible) };
   }
@@ -2368,7 +2383,7 @@ function irALugar(id) {
   function escena(id, semilla) {
     const G = globalThis.POLITEIA_MOTOR; if (!G || !solon) return false;
     try { localStorage.removeItem(MARCA); } catch (e) { /* sin almacenamiento */ }
-    clearTimeout(tIntro); introI = -1; $('intro').hidden = true; pagCerrar(); lineaFija = null; if (cam.salto) { cam.salto = null; cam.foco = null; $('salto').hidden = true; } if (cam.relevo) finRelevo(); dichas.clear(); hechas.clear(); cerrarDialogo(); guiaPaso = null;
+    cam.plano = false; clearTimeout(tIntro); introI = -1; $('intro').hidden = true; pagCerrar(); lineaFija = null; if (cam.salto) { cam.salto = null; cam.foco = null; $('salto').hidden = true; } if (cam.relevo) finRelevo(); dichas.clear(); hechas.clear(); cerrarDialogo(); guiaPaso = null;
     if (cam.asam) quitarAsamblea(); if (cam.sal) { const Zs = quitarSal(); for (const n of Zs.naves || []) for (const f of n.gente) scene.remove(f); } if (cam.anq) anqReponer(cam.anq); cam.gua = null; clearTimeout(tViaje); if (anqM) anqM.rot = false; ponerGorro(false); if (cam.paseo) { cam.paseo = null; cam.foco = null; R.classList.remove('pa-on'); rotuloPaseo(''); } const M = G.nueva({ semilla: semilla || 7 }); aplicarMotor(M); if (opciones.alCambiar) opciones.alCambiar(M);
     solon.x = ARRANQUE.x; solon.z = ARRANQUE.z; solon.yaw = aTimon(ARRANQUE.x, ARRANQUE.z); cam.tx = solon.x; cam.tz = solon.z; alHombro();
     if (id === 'E2') { introIniciar(); return true; }
@@ -2395,6 +2410,9 @@ function irALugar(id) {
     }
     /* PN9 (CA5): E17, el cortejo en marcha (Solón muerto, Fócilo heredero); R17, el mismo relevo de verdad: se cierra la estación desde
        casa, «Seguir», el salto de años entero y después la escena. El bot educa y presenta al heredero y avanza hasta la estación en que muere Solón */
+    /* PN12c (CA47): E17m, la muerte de Solón directa: el verano de 561 (E16), se cierra la estación desde casa y, sin esperar el salto, el funeral y Fócilo */
+    if (id === 'E17m') { if (!escena('E16')) return false; hablarCon('casa'); const i = dialogo ? dialogo.acts.findIndex((a) => a.id === 'cerrar') : -1; if (i < 0 || !responder(i) || !pagClic('seguir')) return false;
+      if (cam.salto) cam.salto.tt = cam.salto.dur; return true; }
     if (id === 'E17' || id === 'R17') {
       guiaFin(); const M2 = ultM;
       const gastar = () => { for (let k = 0; k < 5 && M2.ratos > 1; k++) { const a = G.acciones(M2).filter((x) => x.id !== 'cerrar' && x.posible !== false), e0 = M2.estacion; if (!a.length) break; const ed = a.find((x) => x.id === 'educar' || x.id === 'presentar'); G.jugar(M2, (ed || a[0]).id); if (M2.estacion !== e0) break; } };
@@ -2424,8 +2442,8 @@ function irALugar(id) {
        fondo, los otros dos corrillos a los lados y los puestos cerrados. E14a/E14b/E14c: lo mismo y, en tu casa, irse / tirano / diez arcontes, con su escena */
     if (/^E14[abc]?$/.test(id)) { guiaFin(); const M2 = ultM; for (let k = 0; k < 8 && !M2.fin && M2.paso < 2; k++) G.jugar(M2, 'cerrar');
       if (M2.fin || M2.paso !== 2) return false; aplicarMotor(M2); if (opciones.alCambiar) opciones.alCambiar(M2);
-      if (id === 'E14') { const C = ANQ.centro; solon.x = C.x + 0.4; solon.z = C.z + 9.5; solon.yaw = Math.PI; solon.anda = false; estado.destino = null; cam.tx = solon.x; cam.tz = solon.z; cam.voy = 0; cam.hablaT = 0; cam.dy = 0;
-        const tb = innerWidth > innerHeight; cam.foco = { x: C.x, z: C.z + 0.5 }; cam.az = tb ? API.anqAzT : API.anqAz; cam.d = tb ? API.anqDT : API.anqD; cam.el = API.anqEl; return true; }
+      if (id === 'E14') { const C = ANQ.centro; solon.x = C.x + 0.4; solon.z = C.z + 9.5; solon.yaw = Math.PI; solon.anda = false; estado.destino = null; cam.tx = solon.x; cam.tz = solon.z; cam.voy = 0; cam.hablaT = 0; cam.dy = 0; cam.plano = true;
+        const tb = innerWidth > innerHeight; cam.foco = { x: C.x + (tb ? API.anqFxT : API.anqFx), z: C.z + (tb ? API.anqFzT : API.anqFz) }; cam.az = tb ? API.anqAzT : API.anqAz; cam.d = tb ? API.anqDT : API.anqD; cam.el = tb ? API.anqElT : API.anqEl;   /* PN12c: desde el norte, el sillón, los corrillos y al fondo el barco en el Falero */ return true; }
       if (!hablarCon('casa') || !dialogo) return false; const i = dialogo.acts.findIndex((a) => a.id === 'dil_anarquia_' + { E14a: 'viaje', E14b: 'tirano', E14c: 'diez' }[id]); return i >= 0 && responder(i, true) && !!cam.anq; }
     /* PN12 (E16 · CA47): verano de 561 con Solón vivo (73). E16, en la Asamblea: Pisístrato herido ante el corro; E16a/b/c, el diálogo y su salida (dar, negar, vigilada) */
     if (/^E16[abc]?$/.test(id)) { guiaFin(); const M2 = ultM;
@@ -2461,7 +2479,7 @@ function irALugar(id) {
     mundoVis: () => ({ horoi: horoi.visible ? horoi.count : 0, caida: caida ? +caida.t.toFixed(2) : null, paseo: !!cam.paseo, barco: !!(barcoRes && barcoRes.visible), rescatados: rescatados.filter((p) => !p.oculta).length,
       campesinos: campesinos.filter((p) => !p.oculta).length, axones: axGrupo.children.filter((g) => g.userData.tipo === 'axon').length, estelas: axGrupo.children.filter((g) => g.userData.tipo === 'estela').length }),
     salRecitaD: 19, salLeyS: 4.5, salVersoS: 5, salZarpaS: 9, salVueltaS: 8, salZarpaD: 58, salLejosD: 95, salCubierta: 1.1, salAlto: null, salForzar: null,   // PN11 (E13): Salamina
-    anqFaseS: 6, anqIrseD: 30, anqIrseAz: -1.3, anqTiranoD: 13, anqTiranoAz: -0.35, anqDiezD: 19, anqDiezAz: 0.15, anqAz: 0.15, anqD: 21, anqEl: 0.45, anqAzT: 0.15, anqDT: 15, anqMirar: (az, d, el) => { cam.foco = { x: ANQ.centro.x, z: ANQ.centro.z + 1.5 }; cam.az = az; cam.d = d; cam.el = el; return anqVista(); }, anqVista, anqActs: () => (dialogo ? dialogo.acts.map((a) => a.id) : []),   // PN12 (E14): el año sin arconte
+    anqFx: 0, anqFz: 5, anqFxT: -2, anqFzT: 8, anqElT: 0.38, mirarSillon: () => { const S = anqM && anqM.sillon; if (!S) return false; cam.foco = { x: S.position.x, z: S.position.z }; cam.az = S.rotation.y + 0.35; cam.d = 4.2; cam.el = 0.22; cam.dy = 0.4; return true; }, anqFaseS: 6, anqIrseD: 30, anqIrseAz: -1.3, anqTiranoD: 13, anqTiranoAz: -0.35, anqDiezD: 19, anqDiezAz: 0.15, anqAz: 3.05, anqD: 27, anqEl: 0.5, anqAzT: 3.3, anqDT: 22, anqMirar: (az, d, el) => { cam.foco = { x: ANQ.centro.x, z: ANQ.centro.z + 1.5 }; cam.az = az; cam.d = d; cam.el = el; return anqVista(); }, anqVista, anqActs: () => (dialogo ? dialogo.acts.map((a) => a.id) : []),   // PN12 (E14): el año sin arconte
     saltoObras: () => obras.map((o) => ({ x: +o.x.toFixed(1), z: +o.z.toFixed(1), y: +o.obj.position.y.toFixed(1), t: o.templo ? 'T' : o.olivo ? 'o' : 'c' })),   /* PN12b: dónde caen las obras del salto (para encuadrar) */
     guaFaseS: 6, guaD: 17, guaDT: 12, guaAcroD: 19, anqCierreMs: 2600, guaVista, saltoCambios: () => { camera.updateMatrixWorld(); const v = new THREE.Vector3(), en = (o) => o.obj.visible && o.obj.scale.y > o.k * 0.6 && (v.set(o.x, o.obj.position.y + 1.5, o.z).project(camera), v.z < 1 && Math.abs(v.x) < 1 && Math.abs(v.y) < 1);
       return { casas: obras.filter((o) => !o.templo && !o.olivo && en(o)).length, templo: obras.filter((o) => o.templo && en(o)).length, olivos: obras.filter((o) => o.olivo && en(o)).length }; },   /* PN12 (CA24): lo nuevo del salto que cae en pantalla */
