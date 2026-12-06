@@ -45,14 +45,14 @@
   "fecha": "2026-12-01T19:27:04.650Z"
  },
  "fichas": {
-  "huella": "53263ca8a92f2553",
+  "huella": "79ec2e4e919df8a4",
   "ok": true,
-  "fecha": "2026-12-06T02:25:49.811Z"
+  "fecha": "2026-12-06T03:07:33.289Z"
  },
  "mapa": {
-  "huella": "8146244d9f9e84b2",
+  "huella": "7e0ddb8a989dd2af",
   "ok": true,
-  "fecha": "2026-12-06T02:25:50.094Z"
+  "fecha": "2026-12-06T03:07:33.576Z"
  },
  "saber": {
   "huella": "974e000266d94659",
@@ -385,9 +385,9 @@
   "fecha": "2026-11-25T16:04:15.444Z"
  },
  "porcentajes": {
-  "huella": "97dcaa90ccaedd2f",
+  "huella": "8231ebf97e1fa95f",
   "ok": true,
-  "fecha": "2026-12-06T02:25:49.754Z"
+  "fecha": "2026-12-06T03:07:33.240Z"
  },
  "area:test/comarca.test.mjs": {
   "huella": "cbc43232cc487707",
@@ -767,9 +767,9 @@
   "fecha": "2026-12-06T02:32:31.938Z"
  },
  "politeia-ui": {
-  "huella": "6005e4425a35798c",
+  "huella": "6ff74b804464bec7",
   "ok": true,
-  "fecha": "2026-12-06T02:27:18.990Z"
+  "fecha": "2026-12-06T03:09:00.944Z"
  },
  "area:test/politeia-epoca.test.mjs": {
   "huella": "35d33b5fc83760d1",

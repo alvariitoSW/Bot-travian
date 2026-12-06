@@ -140,9 +140,40 @@ async function tramoPN9b() {
   await P(() => { window.__pciudad.saltoAlto = null; }); await g.close();
   ok(errores.length === e0, 'PN9b: 0 errores de consola (' + errores.slice(e0).join(' | ').slice(0, 300) + ')');
 }
-const PN9B = process.argv.includes('--pn9b');   // PN9b: solo el relevo, la glosa y Timón (≈ 3 min); --pn9 pasa los dos tramos
+/* PN10a: toque con la cámara girando sin parar (~1 imagen/s por software). Se toca donde estaba la persona en un cuadro ya pintado:
+   (A) el dedo llega cuando ya salió el cuadro siguiente (el tiempo de reacción), (B) la cámara gira entre el dedo abajo y el dedo arriba.
+   Timón, Megacles y el heraldo, con giros distintos; exige 10/10 o más. Uso: node test/politeia-ciudad.test.mjs --pn10a (≈ 2–3 min) */
+async function tramoPN10a() {
+  const e0 = errores.length, g = await abrirPagina(390, 844, 1), P = (f, a) => g.evaluate(f, a);
+  await P((c) => { window.__pciudad.saltarGuia(); if (c) window.__pciudad.vistoMs = 0; }, !!process.env.CONTROL);   // CONTROL=1: solo el cuadro en pantalla (como antes de PN10), para ver que la prueba distingue
+  const quien = { puerta: 'Timón', nobles: 'Megacles', asamblea: 'el heraldo' }, filas = []; let bien = 0, n = 0;
+  let pruebas = [['puerta', 0.06, 'A'], ['puerta', -0.09, 'A'], ['puerta', 0.12, 'B'], ['puerta', -0.05, 'A'], ['nobles', 0.08, 'A'], ['nobles', -0.11, 'A'], ['nobles', 0.1, 'B'], ['asamblea', 0.07, 'A'], ['asamblea', -0.1, 'A'], ['asamblea', -0.13, 'B'], ['puerta', 0.12, 'A'], ['nobles', 0.05, 'A'], ['asamblea', 0.12, 'A'], ['puerta', 0.2, 'A'], ['nobles', -0.2, 'A'], ['asamblea', 0.22, 'A'], ['puerta', -0.25, 'A']];
+  if (process.env.DIAG) pruebas = pruebas.slice(0, 2);
+  for (const [voz, paso, modo] of pruebas) {
+    await P(([v, k]) => { const G = window.__pciudad; G.ponSolon(v, 5.5, k > 0 ? 0.4 : -0.4); }, [voz, paso]); await esperar(g, 1500);
+    const r = await P(([v, paso, modo]) => new Promise((fin) => {
+      const G = window.__pciudad, L = document.querySelector('canvas'), ev = (ty, s) => L.dispatchEvent(new PointerEvent(ty, { pointerId: 9, pointerType: 'touch', isPrimary: true, clientX: s[0], clientY: s[1], bubbles: true }));
+      let vivo = true; const gira = () => { if (!vivo) return; G.cam.az += paso; G.cam.tocado = performance.now(); requestAnimationFrame(gira); }; requestAnimationFrame(gira);
+      const trasCuadro = (n0, f) => { G.alPintar = () => { if (G.nCuadro > n0) { G.alPintar = null; f(); } }; };   // justo después de pintar un cuadro nuevo (el dedo llega con la imagen recién salida)
+      let intentos = 0; const tomar = () => {   // deja girar un cuadro y toma uno pintado con la persona a la vista
+        const n1 = G.nCuadro, s = G.cuerpo(v, 1.0), dentro = s && s[0] > 20 && s[0] < innerWidth - 20 && s[1] > 60 && s[1] < innerHeight - 60;
+        if (!dentro) { if (++intentos > 12) { vivo = false; G.alPintar = null; return fin({ sin: 'fuera de pantalla' }); } return trasCuadro(n1, tomar); }
+        if (modo === 'A') trasCuadro(n1, () => { const s2 = G.cuerpo(v, 1.0), t0 = performance.now(); ev('pointerdown', s); ev('pointerup', s); vivo = false; G.alPintar = null;
+          fin({ d: JSON.stringify(G.diag().eleccion) + ' fotos ' + JSON.stringify(G.fotosToque), movio: s2 ? Math.round(Math.hypot(s2[0] - s[0], s2[1] - s[1])) : 'fuera', ms: Math.round(performance.now() - t0), el: G.elegida() || G.hablandoCon() }); });
+        else { const t0 = performance.now(); ev('pointerdown', s); G.cam.az += 0.6; trasCuadro(n1, () => { const s2 = G.cuerpo(v, 1.0); ev('pointerup', s); vivo = false; G.alPintar = null;
+          fin({ movio: s2 ? Math.round(Math.hypot(s2[0] - s[0], s2[1] - s[1])) : 'fuera', ms: Math.round(performance.now() - t0), el: G.elegida() || G.hablandoCon() }); }); }
+      }; trasCuadro(G.nCuadro + 1, tomar); }), [voz, paso, modo]);
+    if (r.sin || r.ms >= 800) { filas.push(quien[voz] + ' ' + modo + ': sin probar (' + (r.sin || r.ms + ' ms') + ')'); continue; }
+    n++; const acierto = r.el === voz; if (acierto) bien++; filas.push(quien[voz] + ' ' + modo + ' giro ' + paso + ': ' + (acierto ? 'bien' : 'MAL → ' + r.el + ' ' + (process.env.DIAG ? r.d : '')) + ' (se movió ' + r.movio + ' px)');
+  }
+  console.log('      ' + filas.join('\n      '));
+  ok(n >= 10 && bien === n, 'PN10 toque con la cámara girando: ' + bien + '/' + n + ' aciertos (Timón, Megacles, heraldo)');
+  await g.close(); ok(errores.length === e0, 'PN10a: 0 errores de consola (' + errores.slice(e0).join(' | ').slice(0, 300) + ')');
+}
+const PN9B = process.argv.includes('--pn9b');
+const PN10A = process.argv.includes('--pn10a');   // PN9b: solo el relevo, la glosa y Timón (≈ 3 min); --pn9 pasa los dos tramos
 try {
-  if (PN9B) await tramoPN9b(); else if (PN9) { await tramoPN9(); await tramoPN9b(); } else {
+  if (PN10A) await tramoPN10a(); else if (PN9B) await tramoPN9b(); else if (PN9) { await tramoPN9(); await tramoPN9b(); } else {
   // ---------- vertical 390x844 ----------
   const p = SOLO.length ? null : await abrirPagina(390, 844);
   if (p) {

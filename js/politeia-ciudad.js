@@ -411,13 +411,22 @@ function crearCiudad(opciones, R) {
   postes.forEach((p, i) => { poste.setMatrixAt(i, new THREE.Matrix4().compose(new THREE.Vector3(p.x, p.y + 1.15, p.z), new THREE.Quaternion(), new THREE.Vector3(1, 2.3, 1))); }); scene.add(poste);
 
   function discoTex(rgb, a) { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'); const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, `rgba(${rgb},${a})`); gr.addColorStop(0.55, `rgba(${rgb},${a * 0.5})`); gr.addColorStop(1, `rgba(${rgb},0)`); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); }
-  const humoTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), gr = g.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(58,54,50,1)'); gr.addColorStop(0.6, 'rgba(58,54,50,.85)'); gr.addColorStop(1, 'rgba(58,54,50,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })(); humoTex.colorSpace = THREE.SRGBColorSpace;   /* PN7d: más oscuro y con el núcleo lleno: se distingue del cielo, de la piedra y de la ladera */   // PN7c (fallo 8): humo de leña gris oscuro y más denso, que se distinga del cielo claro
+  /* PN10 (fallo 2): el humo era una mancha gris de núcleo lleno. Ahora es una bocanada blanca de borde muy suave (varios lóbulos, sin
+     núcleo duro); el color lo pone cada partícula: gris tibio al nacer, casi blanco arriba */
+  const humoTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d');
+    for (const [x, y, r, a] of [[32, 34, 22, 0.6], [24, 30, 13, 0.42], [41, 28, 12, 0.4], [30, 42, 11, 0.32], [38, 38, 10, 0.3]]) { const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, `rgba(255,255,255,${a})`); gr.addColorStop(0.5, `rgba(255,255,255,${a * 0.55})`); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); }
+    return new THREE.CanvasTexture(c); })(); humoTex.colorSpace = THREE.SRGBColorSpace;
+  const humoBajo = new THREE.Color(0x6b645c), humoAlto = new THREE.Color(0xcfcac3);
   const humos = [];
   const cercanas = casasPos.map((c) => ({ c, d: Math.hypot(c.x - 4, c.z - 6) })).filter((o) => o.d > 12).sort((a, b) => a.d - b.d).slice(0, 4);
   const nm = new THREE.Vector3();
   cercanas.push({ c: { x: A.x - 9.2, z: A.z + 0.4, y: Hag - 2.0, k: 1 } }, { c: { x: A.x + 7.5, z: A.z - 6.5, y: Hag - 2.0, k: 1 } }, { c: { x: A.x - 2.5, z: A.z + 9.5, y: Hag - 2.0, k: 1 } }, { c: { x: 3.4, z: -8.3, y: H(4, -8) - 3.1, k: 1 }, ancho: 1.1 });   /* PN7d: el fogón del primer paso: su columna sube en el centro-fondo del cuadro, detrás de los puestos (de pie y tumbado) */   // PN7c: tres fogones en el ágora; el humo nace por encima de las cabezas (no tapa caras)   // PN7b: el fogón de un puesto del ágora: humo a la vista desde la puerta de tu casa (E3)
-  for (const o of cercanas) for (let i = 0; i < 11; i++) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: humoTex, transparent: true, depthWrite: false, opacity: 0, fog: false })); sp.renderOrder = 5; scene.add(sp); humos.push({ sp, x: o.c.x + 0.6, z: o.c.z - 0.3, y: o.c.y + 4.3 * o.c.k, t: i / 11 * 9, vida: 9, k: o.ancho || 1 }); }
-  function actualizarHumo(t, dt) { for (const h of humos) { if (h.off) { h.sp.material.opacity = 0; continue; } h.t += dt; if (h.t > h.vida) h.t -= h.vida; const u = h.t / h.vida; h.sp.position.set(h.x + u * 5 + Math.sin(u * 5 + h.x) * 0.6, h.y + u * 15, h.z - u * 1.8); h.sp.scale.setScalar((2.2 + u * 5.5) * h.k); h.sp.material.opacity = 0.92 * Math.min(1, u / 0.05) * Math.pow(1 - u, 0.6); } }   // PN7c: columnas más altas, anchas y opacas. PN7d: densa desde la base (≥ 0,6 casi al nacer), 2-3 m de ancho abajo, y se deshace arriba
+  /* PN10: cada hogar suelta 20 bocanadas pequeñas que suben (≈ 11 m en 8 s), se abren (0,5 → 3 m), se aclaran y se desvanecen; el viento las tuerce */
+  const N_HUMO = 20;
+  for (const o of cercanas) for (let i = 0; i < N_HUMO; i++) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: humoTex, transparent: true, depthWrite: false, opacity: 0, fog: false })); sp.renderOrder = 5; sp.material.rotation = i * 2.4; scene.add(sp); humos.push({ sp, x: o.c.x + 0.6, z: o.c.z - 0.3, y: o.c.y + 3.6 * o.c.k, t: i / N_HUMO * 8, vida: 8, k: o.ancho || 1, j: Math.sin(i * 12.9898 + o.c.x) * 0.5, g: (i * 0.37) % 1 }); }
+  function actualizarHumo(t, dt) { for (const h of humos) { if (h.off) { h.sp.material.opacity = 0; continue; } h.t += dt; if (h.t > h.vida) h.t -= h.vida; const u = h.t / h.vida, ab = Math.pow(u, 0.7);
+    h.sp.position.set(h.x + u * u * 4.5 + Math.sin(u * 4 + h.x + h.j * 3) * 0.35 * u + h.j * 0.25 * u, h.y + u * 11, h.z - u * 1.4 + h.j * 0.3 * u); h.sp.scale.setScalar((0.5 + ab * 2.6 + h.g * 0.4) * h.k); h.sp.material.rotation += dt * 0.15 * (h.j > 0 ? 1 : -1);
+    h.sp.material.color.copy(humoBajo).lerp(humoAlto, Math.min(1, u * 1.6)); h.sp.material.opacity = 0.9 * Math.min(1, u / 0.06) * Math.pow(1 - u, 1.1); } }
 
   /* ---------------- cargador mínimo de .glb (copiado de js/clases-ui.js) ---------------- */
   const COMP = { 5120: ['getInt8', 1, 127], 5121: ['getUint8', 1, 255], 5122: ['getInt16', 2, 32767], 5123: ['getUint16', 2, 65535], 5125: ['getUint32', 4, 4294967295], 5126: ['getFloat32', 4, 0] };
@@ -847,8 +856,26 @@ function crearCiudad(opciones, R) {
   /* PN7f: hablar es TOCAR a alguien (dedo abajo y arriba, < 12 px y < 0,8 s). Arrastrar gira la cámara y nunca elige; dos dedos, acercar */
   const punt = new Map(); let g0 = null, pinch0 = 0;
   /* la foto del toque: la cámara tal como se pintó el último cuadro (nada la mueve entre el cuadro y el evento) y dónde estaba cada uno */
-  const fotoToque = () => { camera.updateMatrixWorld(); const cm = camera.clone(false); cm.matrixWorld.copy(camera.matrixWorld); cm.matrixWorldInverse.copy(camera.matrixWorldInverse); cm.projectionMatrix.copy(camera.projectionMatrix); cm.projectionMatrixInverse.copy(camera.projectionMatrixInverse); cm.matrixAutoUpdate = false; cm.matrixWorldAutoUpdate = false;
-    return { cam: cm, pos: new Map(gente.map((p) => [p, { x: p.x, z: p.z, dy: p.dy }])) }; };
+  /* PN10 (fallo 1): la foto se toma al PINTAR cada cuadro (cámara y sitio de cada uno tal como salieron en pantalla), no al bajar el dedo.
+     Se guardan los últimos cuadros: con la cámara girando a ~1 imagen/s, el dedo apunta a veces a lo que se vio un cuadro antes (el tiempo
+     de reacción). Al tocar se mira el cuadro en pantalla y los que se vieron en los 600 ms anteriores; gana el más nuevo donde el dedo cae dentro de un cuerpo */
+  const vistos = [], VISTO_MS = 600;
+  function guardarCuadro() {
+    camera.updateMatrixWorld(); let f = vistos.length >= 4 ? vistos.shift() : { cam: camera.clone(false), pos: new Map() };
+    f.t = performance.now(); API.nCuadro = (API.nCuadro || 0) + 1; f.cam.matrixAutoUpdate = false; f.cam.matrixWorldAutoUpdate = false; f.cam.matrixWorld.copy(camera.matrixWorld); f.cam.matrixWorldInverse.copy(camera.matrixWorldInverse); f.cam.projectionMatrix.copy(camera.projectionMatrix); f.cam.projectionMatrixInverse.copy(camera.projectionMatrixInverse); f.cam.near = camera.near;
+    for (const p of gente) { const q = f.pos.get(p); if (q) { q.x = p.x; q.z = p.z; q.dy = p.dy; } else f.pos.set(p, { x: p.x, z: p.z, dy: p.dy }); } vistos.push(f); if (API.alPintar) API.alPintar();   // pruebas: justo después de pintar un cuadro
+  }
+  const copiaFoto = (f) => { const cm = f.cam.clone(false); cm.matrixWorld.copy(f.cam.matrixWorld); cm.matrixWorldInverse.copy(f.cam.matrixWorldInverse); cm.projectionMatrix.copy(f.cam.projectionMatrix); cm.projectionMatrixInverse.copy(f.cam.projectionMatrixInverse); cm.matrixAutoUpdate = false; cm.matrixWorldAutoUpdate = false;
+    return { t: f.t, cam: cm, pos: new Map([...f.pos].map(([p, q]) => [p, { ...q }])) }; };
+  const fotoAhora = () => { camera.updateMatrixWorld(); return copiaFoto({ t: performance.now(), cam: camera, pos: new Map(gente.map((p) => [p, { x: p.x, z: p.z, dy: p.dy }])) }); };
+  /* las fotos del toque, de la más nueva (la que está en pantalla) a la más vieja que aún se veía hace < 600 ms */
+  const fotoToque = () => { const ahora = performance.now(), r = []; if (!vistos.length) return [fotoAhora()];
+    for (let i = vistos.length - 1; i >= 0; i--) { if (i < vistos.length - 1 && ahora - vistos[i + 1].t > (API.vistoMs ?? VISTO_MS)) break; r.push(copiaFoto(vistos[i])); } return r; };
+  function elegirEnFotos(sx, sy, fotos) {
+    API.fotosToque = fotos.map((f) => Math.round(performance.now() - f.t));   // pruebas: cuántos cuadros se miraron y su edad (ms)
+    for (const f of fotos) { const p = personaEn(sx, sy, 40, f); if (p && (fotos.length === 1 || (medirToque(p, sx, sy, f.cam, f.pos.get(p)) || {}).dentro)) return { p, f }; }
+    const f = fotos[0]; return { p: personaEn(sx, sy, 40, f), f };   // nadie bajo el dedo en ninguna: decide la de la pantalla
+  }
   lienzo.addEventListener('pointerdown', (e) => {
     if (cam.mapa) return; try { lienzo.setPointerCapture(e.pointerId); } catch (er) { /* puntero sin captura (eventos sintéticos de las pruebas) */ } punt.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (punt.size === 1) g0 = { x: e.clientX, y: e.clientY, t: performance.now(), mov: false, foto: fotoToque() };
@@ -861,7 +888,7 @@ function crearCiudad(opciones, R) {
     if (g0 && g0.mov) { cam.az -= dx * 0.0065; cam.el = clamp(cam.el + dy * 0.004, 0.08, 1.2); cam.tocado = performance.now(); }
   });
   const fin = (e) => { punt.delete(e.pointerId); pinch0 = 0;
-    if (e.type === 'pointerup' && g0 && punt.size === 0 && !g0.mov && !cam.vuelo && performance.now() - g0.t < 800) { const p = personaEn(g0.x, g0.y, 40, g0.foto); if (p) irAHablar(p); else { const s = suelo(g0.x, g0.y, g0.foto.cam); if (s) irA(s.x, s.z); } }
+    if (e.type === 'pointerup' && g0 && punt.size === 0 && !g0.mov && !cam.vuelo && performance.now() - g0.t < 800) { const { p, f } = elegirEnFotos(g0.x, g0.y, g0.foto); if (p) irAHablar(p); else { const s = suelo(g0.x, g0.y, f.cam); if (s) irA(s.x, s.z); } }
     if (!punt.size) g0 = null; };
   lienzo.addEventListener('pointerup', fin); lienzo.addEventListener('pointercancel', fin);
   /* PN7f: ir a hablar con p. Cerca (≤ 2,5 m), habla ya; si no, Solón anda a ~2 m de p (por su lado, fuera de obstáculos) con un aro sobre p.
@@ -1160,7 +1187,7 @@ function irALugar(id) {
     const r = G.resumen(M), est = r.estacion || 'primavera';
     pintaLinea(lineaFija || lineaTxt(r));
     const pend = relevoPendiente(r); if (solon && !cam.relevo && !pend && r.gobernante && r.gobernante !== solon.nombre) cambiarFigura(r.gobernante);   // al cargar una partida: la figura del que gobierna (en juego, el cambio lo cuenta la escena del relevo)
-    luz(est); ponEdad(pend ? r.relevo.de.edad : r.edad); if (obras.length && !cam.salto) obrasPorAnio(r.anio);   // PN9: canas y bastón según la edad; casas y templo según el año
+    luz(est); ponEdad(pend ? r.relevo.de.edad : r.edad); edadMegacles(r.anio); if (obras.length && !cam.salto) obrasPorAnio(r.anio);   // PN9: canas y bastón según la edad; casas y templo según el año
     const cu = M.ciudad, hambre = cu.grano < 20 || M.crisis.some((c) => c.tipo === 'hambre');
     nExtra = Math.min(3, Math.floor((cu.naves || 0) / 25));            // naves: un barco más en el muelle cada 25
     colocarBarcos(est === 'invierno');                                  // el puerto cierra en invierno: los barcos, varados en la arena
@@ -1441,6 +1468,24 @@ function irALugar(id) {
         mt.customProgramCacheKey = () => 'pc-canas-cuerpo'; } });
     obj.userData.canas = canas;
   }
+  /* PN10 (fallo 3): Megacles también envejece. Su figura (el censor) ya trae pelo y barba blancos: esa es su cara de 561 (≈ 33 años
+     después, algo encorvado). En 594 es un hombre hecho: el pelo y la barba claros y sin color, de la barbilla para arriba, se tiñen de castaño oscuro */
+  let megU = null;
+  function edadMegacles(anio) {
+    if (!megacles || !megacles.obj) return; const viejo = (+anio || -594) >= -575;
+    if (!megU) { const o = megacles.obj, p = o.position.clone(), r = o.rotation.clone(), k = o.scale.x; o.position.set(0, 0, 0); o.rotation.set(0, 0, 0); o.scale.setScalar(1); o.updateMatrixWorld(true);
+      const caja = new THREE.Box3().setFromObject(o, true), u = megU = { joven: { value: 1 }, y: { value: caja.min.y + (caja.max.y - caja.min.y) * 0.815 }, inv: { value: new THREE.Matrix4() } };
+      o.position.copy(p); o.rotation.copy(r); o.scale.setScalar(k); o.updateMatrixWorld(true);
+      o.traverse((m) => { if (!m.isMesh) return; m.material = Array.isArray(m.material) ? m.material.map((x) => x.clone()) : m.material.clone(); m.onBeforeRender = () => { u.inv.value.copy(o.matrixWorld).invert(); };
+        for (const mt of [].concat(m.material)) { mt.onBeforeCompile = (sh) => { sh.uniforms.uJoven = u.joven; sh.uniforms.uJovenY = u.y; sh.uniforms.uJovenInv = u.inv;
+          sh.vertexShader = 'uniform mat4 uJovenInv; varying float vJovenY;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n vJovenY = (uJovenInv * modelMatrix * vec4(transformed, 1.0)).y;');
+          sh.fragmentShader = 'uniform float uJoven; uniform float uJovenY; varying float vJovenY;\n' + sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+ { vec3 c = diffuseColor.rgb; float lum = dot(c, vec3(0.299, 0.587, 0.114)), sat = max(c.r, max(c.g, c.b)) - min(c.r, min(c.g, c.b));
+   float zona = smoothstep(uJovenY - 0.02, uJovenY + 0.02, vJovenY), canoso = smoothstep(0.1, 0.2, lum) * (1.0 - smoothstep(0.3, 0.45, sat / max(lum, 0.05)));
+   diffuseColor.rgb = mix(c, vec3(0.16, 0.11, 0.075) * (0.7 + lum * 0.6), uJoven * zona * canoso); }`); };
+          mt.customProgramCacheKey = () => 'pc-megacles-joven'; } }); }
+    megU.joven.value = viejo ? 0 : 1; megacles.encorva = viejo ? 0.06 : 0; megacles.edadVieja = viejo;
+  }
   function iniciarRelevo(rv) {
     const G = globalThis.POLITEIA_MOTOR; ultM.relevoVisto = claveRelevo(rv); if (opciones.alCambiar) opciones.alCambiar(ultM);
     cerrarDialogo(); quitarFoco(); ponerMapa(false); estado.destino = null; estado.queHablar = null; estado.sel = null; estado.hablando = null; solon.anda = false;
@@ -1592,6 +1637,7 @@ function irALugar(id) {
     figura: () => ({ figura: solon.figura || MODS.solon, nombre: solon.nombre, linea: $('linea').textContent }),
     glosa: (t) => gl(t), glosas: () => (ultM && ultM.glosas ? ultM.glosas.slice() : []),
     timon: () => accionesTimon().map((a) => ({ id: a.id, txt: a.textoTimon, coste: a.pistaTimon })),
+    megacles: () => ({ joven: megU ? megU.joven.value : null, canoso: !!megacles.edadVieja, encorva: megacles.encorva || 0 }),
     edad: () => ({ edad: edadVis.edad, etapa: edadVis.etapa, canas: edadVis.u ? edadVis.u.canas.value : 0, baston: !!(edadVis.baston && edadVis.baston.visible), vel: Math.round(3.1 * VEL_EDAD[edadVis.etapa] * 100) / 100, encorva: solon ? solon.encorva || 0 : 0 }),
     ponEdad: (e) => { ponEdad(e); return API.edad(); },
     obras: () => obras.map((o) => ({ templo: !!o.templo, visible: o.obj.visible, desde: o.desde })),
@@ -1630,7 +1676,7 @@ function irALugar(id) {
   function bucle(ahora) {
     if (muerto) return;
     const dt = Math.min(API.dtMax, (ahora - ult) / 1000); ult = ahora; paso(dt, ahora / 1000);
-    renderer.render(scene, camera); cuadros++; if (ahora - tFps > 1000) { API.fps = Math.round(cuadros * 1000 / (ahora - tFps) * 10) / 10; cuadros = 0; tFps = ahora; }
+    renderer.render(scene, camera); guardarCuadro(); cuadros++; if (ahora - tFps > 1000) { API.fps = Math.round(cuadros * 1000 / (ahora - tFps) * 10) / 10; cuadros = 0; tFps = ahora; }
     raf = requestAnimationFrame(bucle);
   }
   async function cargar() {
