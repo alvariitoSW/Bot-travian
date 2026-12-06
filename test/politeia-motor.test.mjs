@@ -534,5 +534,9 @@ for (const m of META_BOTS) { const f = m.slice(5); ok((T[m].fin[f] || 0) >= 1 &&
     while (!M.fin && n++ < 400) { const R = MO.resumen(M), c = C[M.paso]; if (R.suceso && R.suceso.nombre === c.nombre && R.suceso.fuente === c.fuente && R.suceso.escena === (c.escena || null) && M.cronica.some(x => x.tipo === 'epoca' && x.texto === c.linea)) vistos.add(M.paso); MO.jugar(M, BOT.listo(M, MO.acciones(M), r)); }
     if (M.fin && M.fin.clase === 'final') { N++; if (vistos.size === 12) todas++; } }
   ok(N > 0 && todas === N, 'CA19: el bot listo recorre las 12 estaciones y cada una muestra su suceso con fuente en ' + todas + ' de ' + N + ' épocas enteras'); }
+// ---- PN12d: Solón muere h. 560/559 (Plutarco, Solón 32, que cita a Fanias; histórico, fecha discutida). Fócilo y su edad: licencia de juego (D25). ----
+{ const M = MO.nueva({ semilla: 3 }); M.paso = MO.datos.CALENDARIO.findIndex(c => c.anio === -561); M.anio = -561; M.crisis = []; MO.cerrar(M); const rv = M.relevo || {};
+  ok(rv.anio === -560 && rv.de && rv.de.edad === 74 && rv.a && rv.a.edad === 46 && M.anio === -546 && MO.resumen(M).edad === 60 && M.gobernante === 'focilo',
+    'PN12d: tras cerrar 561, relevo en 560 (' + rv.anio + '): Solón ' + (rv.de && rv.de.edad) + ', Fócilo ' + (rv.a && rv.a.edad) + '; en ' + M.anio + ' Fócilo tiene ' + MO.resumen(M).edad); }
 console.log(mal ? '\n' + mal + ' fallo(s)' : '\nTodo bien');
 process.exit(mal ? 1 : 0);

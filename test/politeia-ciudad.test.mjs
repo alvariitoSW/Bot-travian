@@ -444,7 +444,7 @@ async function tramoPN12b() {
         await P(() => { const G = window.__pciudad; G.salAlto = null; G.responder(-1); G.hablarCon('casa'); const b = [...document.querySelectorAll('#pc-bocadillo button')], i = b.findIndex((x) => x.dataset.a === 'cerrar'); G.responder(+b[i].dataset.i); G.seguir(); });
         await espera(() => { const r = window.__pciudad.relevo(); return r && r.fase === 'cara'; }, null, 240000); await esperar(g, 2000);
         const r = await P(() => window.__pciudad.relevo());
-        ok(r && r.causa === 'muerte' && /^Ahora eres Fócilo, hijo de Solón, 46 años/.test(r.linea), `${et}: CA47, al cerrar 561 encadena el cortejo de Solón y «${r && r.linea}»`);
+        ok(r && r.causa === 'muerte' && /^En 560 hereda Fócilo, hijo de Solón, con 46 años/.test(r.linea), `${et}: CA47, al cerrar 561 encadena el cortejo de Solón y «${r && r.linea}»`);
         await espera(() => !window.__pciudad.relevo(), null, 60000); v = await V();
         ok(v.porras === 10, `${et}: CA19, en 546 las porras siguen en la acrópolis (${v.porras})`);
       }
@@ -509,10 +509,66 @@ async function tramoPN12c() {
   console.log('      PN12c en ' + Math.round((Date.now() - t0) / 1000) + ' s');
   ok(errores.length === e0, 'PN12c: 0 errores de consola (' + errores.slice(e0).join(' | ').slice(0, 300) + ')');
 }
+/* PN12d: tumbado, el Dilema 6 entero sin desplazar y el plano de 590 sin pared; el funeral de Solón con su año (560, 74), el salto 560 → 546
+   después del relevo y Fócilo a los 60. Uso: node test/politeia-ciudad.test.mjs --pn12d [--capturas] [--antes] (a 2×: PN12d-dilema6-tum, -dilema6-pie,
+   -590-tum, -funeral-pie, -salto-pie, -focilo-pie, -venda; con --antes, solo PN12d-antes-dilema6-tum, -antes-590-tum y -antes-funeral-pie) */
+async function tramoPN12d() {
+  const e0 = errores.length, t0 = Date.now(), ANTES = process.argv.includes('--antes'), pre = ANTES ? 'PN12d-antes-' : 'PN12d-';
+  for (const [W, Hh] of [[844, 390], [390, 844]]) {
+    const g = await abrirPagina(W, Hh, CAP ? 2 : 1), P = (f, a) => g.evaluate(f, a), pie = W < Hh, et = 'PN12d ' + (pie ? 'de pie' : 'tumbado');
+    const cap = (n) => CAP ? g.screenshot({ path: path.join(DIR, pre + n + '.jpg'), type: 'jpeg', quality: 88 }) : null;
+    const espera = (f, a, ms = 30000) => g.waitForFunction(f, a, { timeout: ms, polling: 400 }).catch(() => {});
+    await P(() => window.__pciudad.saltarGuia());
+    if (!ANTES || !pie) {   /* 1 · el Dilema 6: todas las opciones y «Ahora no» enteras, sin desplazar; Pisístrato a la derecha */
+      ok(await P(() => window.__pciudad.escena('E16')), et + ': E16 abre la Asamblea de 561'); await esperar(g, 3000);
+      await P(() => window.__pciudad.hablarCon('asamblea')); await esperar(g, 3500);
+      const d = await P(() => { const b = document.querySelector('#pc-bocadillo'), rb = b.getBoundingClientRect(), bs = [...b.querySelectorAll('button')].filter((x) => x.offsetParent).map((x) => x.getBoundingClientRect());
+        const enteros = bs.every((r) => r.top >= rb.top - 1 && r.bottom <= rb.bottom + 1 && r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth);
+        const solapan = bs.some((r, i) => bs.some((q, j) => j > i && r.left < q.right - 1 && q.left < r.right - 1 && r.top < q.bottom - 1 && q.top < r.bottom - 1));
+        return { n: bs.length, enteros, solapan, scroll: b.scrollHeight - b.clientHeight, der: Math.round(rb.right), W: innerWidth, v: window.__pciudad.guaVista() }; });
+      await cap(pie ? 'dilema6-pie' : 'dilema6-tum');
+      if (!ANTES) {
+        ok(d.n >= 4 && d.enteros && !d.solapan && d.scroll <= 1, `${et}: las ${d.n} opciones y «Ahora no», enteras y sin desplazar (sobra ${d.scroll} px)`);
+        ok(d.v.pisVis, `${et}: Pisístrato en cuadro`);
+        if (!pie) ok(d.der <= d.W * 0.6, `${et}: el bocadillo a la izquierda, dejando la derecha a Pisístrato (acaba en ${d.der} de ${d.W} px)`);
+        if (pie) { await P(() => { document.querySelector('#pc-bocadillo').style.visibility = 'hidden'; }); await esperar(g, 600); await cap('venda');
+          await P(() => { document.querySelector('#pc-bocadillo').style.visibility = ''; }); }
+      }
+      await P(() => window.__pciudad.responder(-1)); await esperar(g, 800);
+    }
+    if (!pie) {   /* 2 · tumbado, el plano de 590: sillón, corrillos y barco, sin pared */
+      ok(await P(() => window.__pciudad.escena('E14')), et + ': E14 abre el invierno de 590'); await esperar(g, 4000);
+      const v = await P(() => window.__pciudad.anqVista()); await cap('590-tum');
+      if (!ANTES) ok(v.sillonVis && v.corrillosVis === 3 && v.barcoVis && !(v.pared > 0.1), `${et}: sillón (${v.sillonVis}), ${v.corrillosVis}/3 corrillos, barco (${v.barcoVis}); pared ${v.pared}`);
+    } else {   /* 3 · el funeral con el año de la muerte; después el salto 560 → 546 y Fócilo a los 60 */
+      await P(() => { window.__pciudad.relevoMundoS0 = window.__pciudad.relevoMundoS; window.__pciudad.relevoMundoS = 30; });
+      ok(await P(() => window.__pciudad.escena('E17m')), et + ': E17m abre la muerte de Solón');
+      await espera(() => { const r = window.__pciudad.relevo(); return r && r.fase === 'mundo' && r.tt > 3; }, null, 120000); await esperar(g, 1500);
+      const l1 = await P(() => document.querySelector('#pc-linea').textContent); await cap('funeral-pie');
+      if (ANTES) { await g.context().close(); continue; }
+      ok(/560 a\.C\. · Muere Solón, 74/.test(l1) && !/546/.test(l1), `${et}: en el funeral, arriba el año de la muerte: «${l1}»`);
+      await P(() => { window.__pciudad.relevoMundoS = 0.5; window.__pciudad.relevoCaraS = 30; document.querySelector('#pc-salto').click(); });
+      await espera(() => { const r = window.__pciudad.relevo(); return r && r.fase === 'cara'; }, null, 60000); await esperar(g, 1500);
+      const rot = await P(() => document.querySelector('#pc-salto p').textContent);
+      ok(/En 560 hereda Fócilo, hijo de Solón, con 46 años/.test(rot), `${et}: el rótulo del relevo: «${rot}»`);
+      await P(() => { window.__pciudad.saltoAlto = 3.5; document.querySelector('#pc-salto').click(); });
+      await espera(() => /560 → 546/.test(document.querySelector('#pc-salto b').textContent), null, 60000); await esperar(g, 2500);
+      const s = await P(() => ({ b: document.querySelector('#pc-salto b').textContent, l: document.querySelector('#pc-linea').textContent })); await cap('salto-pie');
+      ok(/560 → 546: pasan catorce años/.test(s.b) && !/546/.test(s.l), `${et}: después del relevo, el salto «${s.b}» (arriba «${s.l}»)`);
+      await P(() => { window.__pciudad.saltoAlto = null; window.__pciudad.relevoMundoS = window.__pciudad.relevoMundoS0; window.__pciudad.relevoCaraS = 6.5; });
+      await espera(() => document.querySelector('#pc-salto').hidden && !window.__pciudad.relevo(), null, 120000); await esperar(g, 2500);
+      const l2 = await P(() => document.querySelector('#pc-linea').textContent); await cap('focilo-pie');
+      ok(/Otoño · 546 a\.C\. · Fócilo, 60/.test(l2), `${et}: solo al acabar el salto, «${l2}»`);
+    }
+    await g.context().close();
+  }
+  console.log('      PN12d en ' + Math.round((Date.now() - t0) / 1000) + ' s');
+  ok(errores.length === e0, 'PN12d: 0 errores de consola (' + errores.slice(e0).join(' | ').slice(0, 300) + ')');
+}
 const PN9B = process.argv.includes('--pn9b');
 const PN10A = process.argv.includes('--pn10a'), PN10B = process.argv.includes('--pn10b');   // PN9b: solo el relevo, la glosa y Timón (≈ 3 min); --pn9 pasa los dos tramos
 try {
-  if (process.argv.includes('--pn12c')) await tramoPN12c(); else if (process.argv.includes('--pn12b')) await tramoPN12b(); else if (process.argv.includes('--pn12a')) await tramoPN12a(); else if (process.argv.includes('--pn11b')) await tramoPN11b(); else if (process.argv.includes('--pn11a')) await tramoPN11a(); else if (process.argv.includes('--pn10d')) await tramoPN10d(); else if (process.argv.includes('--pn10c')) await tramoPN10c(); else if (PN10B) await tramoPN10b(); else if (PN10A) await tramoPN10a(); else if (PN9B) await tramoPN9b(); else if (PN9) { await tramoPN9(); await tramoPN9b(); } else {
+  if (process.argv.includes('--pn12d')) await tramoPN12d(); else if (process.argv.includes('--pn12c')) await tramoPN12c(); else if (process.argv.includes('--pn12b')) await tramoPN12b(); else if (process.argv.includes('--pn12a')) await tramoPN12a(); else if (process.argv.includes('--pn11b')) await tramoPN11b(); else if (process.argv.includes('--pn11a')) await tramoPN11a(); else if (process.argv.includes('--pn10d')) await tramoPN10d(); else if (process.argv.includes('--pn10c')) await tramoPN10c(); else if (PN10B) await tramoPN10b(); else if (PN10A) await tramoPN10a(); else if (PN9B) await tramoPN9b(); else if (PN9) { await tramoPN9(); await tramoPN9b(); } else {
   // ---------- vertical 390x844 ----------
   const p = SOLO.length ? null : await abrirPagina(390, 844);
   if (p) {

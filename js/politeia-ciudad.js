@@ -51,6 +51,7 @@ const CSS_PN9 = `#pc-salto{position:absolute;inset:0;z-index:8;pointer-events:au
 /* PN10b (CA15 · E8–E9): la votación en el mundo. Franja abajo (quién habla y su frase, ≤ 2 líneas), contador encima y los tres argumentos */
 const HTML_PN10 = '<div id="pc-paseo-rot" hidden></div><div id="pc-asam" hidden><div class="pa-abajo"><div class="pa-cuenta"></div><div class="pa-franja"><b></b><p></p></div><div class="pa-args"></div></div></div>';
 const CSS_PN10 = `#pc-bocadillo.pc-gua{max-height:min(66vh,560px);overflow-y:auto;padding:8px 12px 0}#pc-bocadillo.pc-gua .pc-frase{font-size:16px;margin:0 0 6px}#pc-bocadillo.pc-gua .pc-frases{gap:5px}#pc-bocadillo.pc-gua button{padding-top:5px;padding-bottom:5px}#pc-bocadillo.pc-gua button.pc-no{position:sticky;bottom:0;margin-bottom:8px;background:#e8d6a8;padding:6px 10px;justify-content:center}
+@media (orientation:landscape){#pc-bocadillo.pc-gua{left:8px;right:auto;width:min(58vw,520px);max-width:none;max-height:calc(100vh - 70px);padding:6px 10px 0}#pc-bocadillo.pc-gua .pc-frase,#pc-bocadillo.pc-gua .pc-vuelta{font-size:13px;line-height:1.25;margin:0 0 4px}#pc-bocadillo.pc-gua .pc-quien{margin:0 0 3px}#pc-bocadillo.pc-gua .pc-frases{display:grid;grid-template-columns:1fr 1fr;gap:5px}#pc-bocadillo.pc-gua button{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:0;padding:5px 9px;min-height:0;font-size:14px;font-weight:bold;line-height:1.2}#pc-bocadillo.pc-gua button small{display:block;width:auto;max-width:none;min-width:0;flex:none;align-self:stretch;font-size:12px;font-weight:normal;line-height:1.2;text-align:left;margin:2px 0 0}#pc-bocadillo.pc-gua button.pc-no{position:static;grid-column:1/-1;width:100%;height:30px;min-height:0;padding:0 9px;align-items:center;justify-content:center;margin:0 0 6px}}   /* PN12d: tumbado, bocadillo ancho a la izquierda; en cada opción el título arriba y la pista debajo a todo el ancho: todo cabe sin desplazar */
 #pc-ciudad.pa-on :is(#pc-guia,#pc-flecha,#pc-saltar,#pc-toca,#pc-pista,#pc-frase,#pc-rotulos,#pc-avisos){display:none!important}
 #pc-paseo-rot{position:absolute;left:12px;right:12px;top:calc(56px + env(safe-area-inset-top));z-index:9;margin:0 auto;max-width:520px;text-align:center;background:rgba(26,17,8,.84);border:1px solid #c9a24a;border-radius:12px;padding:9px 12px;color:#ffe08a;font:700 18px/1.3 Georgia,serif;pointer-events:none}#pc-paseo-rot[hidden]{display:none}
 #pc-asam{position:absolute;inset:0;z-index:8;pointer-events:auto;touch-action:none}#pc-asam[hidden]{display:none}
@@ -667,7 +668,7 @@ function crearCiudad(opciones, R) {
   }
   function ponEdad(edad) {
     edadVis.edad = edad = +edad || 40; edadVis.etapa = edad >= 65 ? 2 : edad >= 55 ? 1 : 0; if (!edadVis.u) return;
-    edadVis.u.canas.value = [0, 0.85, 1][edadVis.etapa]; edadVis.baston.visible = edadVis.etapa === 2; solon.encorva = [0, 0.03, 0.09][edadVis.etapa];
+    edadVis.u.canas.value = edad >= 45 && !edadVis.etapa ? 0.45 : [0, 0.85, 1][edadVis.etapa];   /* PN12d: de 45 a 54, entrecano (Fócilo a los 46); canoso de 55 */ edadVis.baston.visible = edadVis.etapa === 2; solon.encorva = [0, 0.03, 0.09][edadVis.etapa];
   }
 
   /* ---------------- PN9 · CA4: lo que la ciudad gana en el salto largo. Casas nuevas en la ladera (el barrio sube hacia la acrópolis) y
@@ -1166,7 +1167,8 @@ function irALugar(id) {
     { const on = guiaPaso === 'a' && !!guiaPunto && !cam.mapa; aroSuelo.visible = on; if (on) { aroSuelo.position.set(guiaPunto.x, Hp(guiaPunto.x, guiaPunto.z) + 0.12, guiaPunto.z); aroSuelo.scale.setScalar(1.3 + 0.14 * Math.sin(t * 3.2)); } }
     for (const p of gente) if (p.voz) { const a = aroDe(p), on = (esperanIds.includes(p.voz) || p === guiaAro) && estado.hablando !== p && !cam.mapa && !cam.salto && !cam.asam && !cam.sal && !cam.paseo; a.visible = on; if (on) { const sa = sitioAro(p); a.position.set(sa.x, sa.y, sa.z); a.scale.setScalar((p === guiaAro ? 1.45 : 1) * (1 + 0.12 * Math.sin(t * 3.2 + p.fase))); } }
     { const s = estado.sel, on = !!s && !estado.hablando && !cam.mapa; aroSel.visible = aroCab.visible = on; if (on) { const sa = sitioAro(s), k = 1 + 0.15 * Math.sin(t * 5); aroSel.position.set(sa.x, sa.y + 0.03, sa.z); aroSel.scale.setScalar(k); aroCab.position.set(s.x, Hp(s.x, s.z) + (s.dy || 0) + 2.25, s.z); aroCab.quaternion.copy(camera.quaternion); aroCab.scale.setScalar(k * Math.max(1, camera.position.distanceTo(aroCab.position) / 8)); } }
-    if (cam.plano && (solon.anda || !cam.foco)) cam.plano = false;   // PN12c: el plano de escena acaba al andar
+    if (cam.plano && (solon.anda || !cam.foco)) cam.plano = false;
+    if (cam.plano && cam.planoLimpio) { if ((planoT -= dt) <= 0) { planoT = 0.4; limpiarPlano(); } } else if (planoOcu.length || cam.planoLimpio) devolverPlano();   // PN12d   // PN12c: el plano de escena acaba al andar
     { const ocu = !!cam.plano || cam.mapa || bocadillo.classList.contains('pc-abierto') || !!guiaPaso || introI >= 0 || !!cam.vuelo || !!cam.salto || !!cam.asam || !!cam.sal || !!cam.paseo; if (ocu !== avOculto) { avOculto = ocu; $('avisos').style.display = ocu || !avisosL.length ? 'none' : ''; if (ocu) $('frase').style.opacity = 0; } }
     dtG = dt; guiaTick(); mirarAro(dt); actualizarHumo(t, dt); pintarGente(t); aguaMat.uniforms.uT.value = t;
     // rótulos
@@ -1317,8 +1319,8 @@ function irALugar(id) {
     return [est.charAt(0).toUpperCase() + est.slice(1) + ' · ' + Math.abs(r.anio) + ' a.C. · ' + r.gobernante + ', ' + r.edad, (n ? '☀'.repeat(n) + ' ' : '') + n + (n === 1 ? ' rato' : ' ratos')];
   }
   function pintaLinea(l) {
-    LINEA = l[0] + ' · ' + l[1]; const n = l[1].replace(/[^☀]/g, '').length, el = $('linea');
-    el.innerHTML = '<span class="pc-l1">' + html(l[0]) + '</span><span class="pc-lsep"> · </span><span class="pc-l2"><i>' + '☀'.repeat(n) + '</i>' + html(l[1].slice(n)) + '</span>';
+    LINEA = l[1] ? l[0] + ' · ' + l[1] : l[0]; const n = l[1].replace(/[^☀]/g, '').length, el = $('linea');
+    el.innerHTML = '<span class="pc-l1">' + html(l[0]) + '</span>' + (l[1] ? '<span class="pc-lsep"> · </span>' : '') + '<span class="pc-l2"><i>' + '☀'.repeat(n) + '</i>' + html(l[1].slice(n)) + '</span>';
     el.setAttribute('aria-label', LINEA);
   }
   function aplicarMotor(M) {
@@ -1326,7 +1328,7 @@ function irALugar(id) {
     const r = G.resumen(M), est = r.estacion || 'primavera';
     pintaLinea(lineaFija || lineaTxt(r));
     const pend = relevoPendiente(r); if (solon && !cam.relevo && !pend && r.gobernante && r.gobernante !== solon.nombre) cambiarFigura(r.gobernante);   // al cargar una partida: la figura del que gobierna (en juego, el cambio lo cuenta la escena del relevo)
-    luz(est); ponEdad(pend ? r.relevo.de.edad : r.edad); edadMegacles(r.anio); if (obras.length && !cam.salto) obrasPorAnio(r.anio);   // PN9: canas y bastón según la edad; casas y templo según el año
+    luz(est); ponEdad(cam.relevo ? cam.relevo.rv.a.edad : pend ? r.relevo.de.edad : r.edad); edadMegacles(r.anio); if (obras.length && !cam.salto) obrasPorAnio(r.anio);   // PN9: canas y bastón según la edad; casas y templo según el año
     const cu = M.ciudad, hambre = cu.grano < 20 || M.crisis.some((c) => c.tipo === 'hambre');
     nExtra = Math.min(3, Math.floor((cu.naves || 0) / 25));            // naves: un barco más en el muelle cada 25
     colocarBarcos(est === 'invierno');                                  // el puerto cierra en invierno: los barcos, varados en la arena
@@ -1498,8 +1500,8 @@ function irALugar(id) {
     cerrarDialogo(); ponerMapa(false); solon.x = UMBRAL.x; solon.z = UMBRAL.z; solon.yaw = UMBRAL.yaw; solon.anda = false; estado.destino = null; estado.queHablar = null; estado.sel = null;
     cam.vuelo = { paradas, tt: 0, ms: API.vueloMs, i: -1 };
     /* PN9 (CA4): si la estación nueva viene de un salto de más de un año, «Seguir» abre la escena del salto en la ciudad */
-    const nS = M.anio - anio0, S = nS > 1 ? datosSalto(r1, nS, M.anio, anio0) : null;
-    pagAbrir({ mundo: true, titulo: 'Fin ' + (est0 === 'primavera' ? 'de la ' : 'del ') + est0 + ', ' + Math.abs(anio0) + ' a.C.', frases: P.slice(0, am ? 2 : 3), espera: am ? am.texto : '', botones: [{ id: 'seguir', txt: 'Seguir: ' + sig, fn: S ? () => { pagCerrar(); iniciarSalto(S); } : () => { pagCerrar(); quizaRelevo(); } }] });
+    const nS = M.anio - anio0, S = nS > 1 ? datosSalto(r1, nS, M.anio, anio0) : null, rvA = S && relevoPendiente(r1) && r1.relevo.causa === 'muerte' && r1.relevo.anio > anio0 && r1.relevo.anio < M.anio ? r1.relevo.anio : null;   // PN12d: si alguien muere a mitad del salto, primero su funeral (en su año) y después el salto
+    pagAbrir({ mundo: true, titulo: 'Fin ' + (est0 === 'primavera' ? 'de la ' : 'del ') + est0 + ', ' + Math.abs(anio0) + ' a.C.', frases: P.slice(0, am ? 2 : 3), espera: am ? am.texto : '', botones: [{ id: 'seguir', txt: 'Seguir: ' + sig, fn: S ? () => { pagCerrar(); if (rvA != null) { saltoTras = S; quizaRelevo(); } else iniciarSalto(S); } : () => { pagCerrar(); quizaRelevo(); } }] });
   }
 
   /* ---------------- PN9 · CA4: el salto de años en el mundo (Historia 4 de la spec) ----------------
@@ -1509,6 +1511,8 @@ function irALugar(id) {
   const NUM = ['cero', 'un', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve', 'diez', 'once', 'doce', 'trece', 'catorce', 'quince', 'dieciséis', 'diecisiete', 'dieciocho', 'diecinueve', 'veinte',
     'veintiún', 'veintidós', 'veintitrés', 'veinticuatro', 'veinticinco', 'veintiséis', 'veintisiete', 'veintiocho', 'veintinueve', 'treinta'];
   const anosTxt = (n) => (n === 1 ? 'Pasa un año' : 'Pasan ' + (NUM[n] || n) + ' años');
+  const tituloSalto = (S) => (S.trasRelevo ? Math.abs(S.anio0) + ' → ' + Math.abs(S.anio) + ': ' + anosTxt(S.n).toLowerCase() : anosTxt(S.n));   // PN12d: tras un relevo, «560 → 546: pasan catorce años»
+  let saltoTras = null;
   /* líneas de reserva si el motor no trae resumen().salto. 561: Const. Aten. 13–14; Heródoto 1.59 (histórico) */
   const SALTO_CORTO = ['Las tablas de tus leyes siguen en el ágora; los bandos, también.'];
   const SALTO_561 = ['Solón volvió de su viaje.', 'Damasias quiso quedarse de arconte y lo echaron.', 'Ahora tres bandos se reparten la ciudad: la Llanura de Licurgo, la Costa de Megacles y la Montaña de Pisístrato.'];
@@ -1532,7 +1536,7 @@ function irALugar(id) {
     let alto = ALTO; { const T = nuevas.find((o) => o.templo), cerca = (f) => nuevas.filter(f).sort((a, b) => Math.hypot(a.x - T.x, a.z - T.z) - Math.hypot(b.x - T.x, b.z - T.z))[0];
       if (T) { const q = [T, cerca((o) => !o.templo && !o.olivo), cerca((o) => o.olivo)].filter(Boolean); alto = { x: q.reduce((s, o) => s + o.x, 0) / q.length, z: q.reduce((s, o) => s + o.z, 0) / q.length }; } }
     cam.salto = { ...S, tt: 0, dur: S.largo ? API.saltoLargoS : API.saltoCortoS, az0: cam.az, d0: cam.d, el0: cam.el, nuevas, vistas: 0, alto };
-    $('salto').hidden = false; saltoTexto(anosTxt(S.n), '');
+    $('salto').hidden = false; saltoTexto(tituloSalto(S), '');
   }
   function pasoSalto(dt) {
     const Z = cam.salto; Z.tt += dt; if (API.saltoAlto != null && Z.tt > API.saltoAlto) Z.tt = API.saltoAlto;   // pruebas y capturas: la escena se detiene en ese segundo
@@ -1552,13 +1556,14 @@ function irALugar(id) {
       if (k >= 1 && !o.puesta) { o.puesta = true; obst.push({ x: o.x, z: o.z, r: o.r }); } }
     /* rótulo: corto, el título y su línea mientras sube; largo, una línea por pantalla; al bajar, quién eres y cuántos años tienes */
     if (t >= baja) saltoTexto(Z.gob + ', ' + Z.edad + ' años', (Z.estacion ? Z.estacion.charAt(0).toUpperCase() + Z.estacion.slice(1) + ' de ' : '') + Math.abs(Z.anio) + ' a.C.');
-    else if (!Z.largo) saltoTexto(anosTxt(Z.n), t > 0.5 ? Z.lineas[0] || '' : '');
-    else { const L = Z.lineas, w = (baja - 2.4) / Math.max(1, L.length), i = t < 2.4 ? -1 : Math.min(L.length - 1, Math.floor((t - 2.4) / w)); saltoTexto(anosTxt(Z.n), i >= 0 ? L[i] : ''); Z.vistas = Math.max(Z.vistas, i + 1); }
+    else if (!Z.largo) saltoTexto(tituloSalto(Z), t > 0.5 ? Z.lineas[0] || '' : '');
+    else { const L = Z.lineas, w = (baja - 2.4) / Math.max(1, L.length), i = t < 2.4 ? -1 : Math.min(L.length - 1, Math.floor((t - 2.4) / w)); saltoTexto(tituloSalto(Z), i >= 0 ? L[i] : ''); Z.vistas = Math.max(Z.vistas, i + 1); }
     if (t >= dur) finSalto();
   }
   function finSalto() {
     const Z = cam.salto; cam.salto = null; cam.foco = null; $('salto').hidden = true; obrasPorAnio(Z.anio);
     solon.x = UMBRAL.x; solon.z = UMBRAL.z; solon.yaw = aTimon(UMBRAL.x, UMBRAL.z); cam.tx = solon.x; cam.tz = solon.z; alHombro(); estado.destino = { x: ARRANQUE.x, z: ARRANQUE.z };   // sale de su puerta: se ve su paso
+    if (Z.trasRelevo) { lineaFija = null; aplicarMotor(); }   // PN12d: solo al acabar el salto, la línea de arriba pasa al año nuevo
     API.saltosVistos = (API.saltosVistos || 0) + 1; quizaRelevo();
   }
 
@@ -1636,6 +1641,11 @@ function irALugar(id) {
     const grupo = new THREE.Group(); scene.add(grupo); const brazos = [], yaw = UMBRAL.yaw, dir = [Math.sin(yaw), Math.cos(yaw)], perp = [Math.cos(yaw), -Math.sin(yaw)];
     const causa = RELEVO_TXT[rv.causa] ? rv.causa : 'muerte', [tit, lin] = RELEVO_TXT[causa](rv.de);
     const Z = { rv, causa, tt: 0, fase: 'mundo', durMundo: API.relevoMundoS, durCara: API.relevoCaraS, grupo, brazos, frase: gl(fraseCorta(rv.frase || 'Ahora eres ' + rv.a.nombre + ', ' + rv.a.edad + ' años.')), personas: 0, canasDifunto: canasDe };
+    /* PN12d: en el funeral y el relevo, arriba el año de la muerte y la edad del difunto; el rótulo, el año en que hereda. Solón muere h. 560/559
+       (Plutarco, Solón 32, que cita a Fanias; histórico, fecha discutida). Fócilo y su edad: licencia de juego (inventado para el relevo de D25) */
+    if (causa === 'muerte' && rv.anio != null) { const q = /^Ahora eres [^,]+, (.+?), \d+ años\./.exec(rv.frase || ''), A = Math.abs(rv.anio);
+      Z.frase = gl(fraseCorta('En ' + A + ' hereda ' + rv.a.nombre + (q ? ', ' + q[1] : '') + ', con ' + rv.a.edad + ' años. ' + (rv.porque || '')));
+      lineaFija = [A + ' a.C. · Muere ' + rv.de.nombre + ', ' + rv.de.edad, '']; pintaLinea(lineaFija); }
     if (causa === 'muerte') {
       const C = { x: UMBRAL.x + dir[0] * 3.4, z: UMBRAL.z + dir[1] * 3.4 }, W = (lx, lz) => ({ x: C.x + perp[0] * lx + dir[0] * lz, z: C.z + perp[1] * lx + dir[1] * lz });
       const l = lecho(); l.g.position.set(C.x, Hp(C.x, C.z), C.z); l.g.rotation.y = yaw; grupo.add(l.g);
@@ -1676,7 +1686,9 @@ function irALugar(id) {
   function finRelevo() {
     const Z = cam.relevo; if (!Z) return; cam.relevo = null; scene.remove(Z.grupo); $('salto').hidden = true; cam.foco = null; if (estado.hablando === solon) estado.hablando = null;
     solon.x = UMBRAL.x; solon.z = UMBRAL.z; solon.yaw = aTimon(UMBRAL.x, UMBRAL.z); cam.tx = solon.x; cam.tz = solon.z; alHombro(); estado.destino = { x: ARRANQUE.x, z: ARRANQUE.z };
+    const S = saltoTras; saltoTras = null; if (S && Z.rv.anio != null) lineaFija = [Math.abs(Z.rv.anio) + ' a.C. · ' + Z.rv.a.nombre + ', ' + Z.rv.a.edad, '']; else if (lineaFija && Z.causa === 'muerte') lineaFija = null;
     API.relevosVistos = (API.relevosVistos || 0) + 1; aplicarMotor();
+    if (S) { const r = globalThis.POLITEIA_MOTOR.resumen(ultM); iniciarSalto(Object.assign(S, { trasRelevo: true, anio0: Z.rv.anio, n: S.anio - Z.rv.anio, gob: r.gobernante, edad: r.edad })); }   // PN12d: después del relevo, el salto desde el año de la muerte
   }
   function quizaRelevo() { const G = globalThis.POLITEIA_MOTOR; if (!G || !ultM || cam.relevo) return false; const r = G.resumen(ultM); if (!relevoPendiente(r)) return false; iniciarRelevo(r.relevo); return true; }
   $('asam').addEventListener('click', (e) => { const Z = cam.asam; if (!Z) return; const b = e.target.closest && e.target.closest('button[data-arg]'); if (b) { elegirArg(b.dataset.arg); return; }
@@ -2224,6 +2236,15 @@ function irALugar(id) {
   }
   let tViaje = 0;
   /* para el examinador y las pruebas: qué cae en cuadro (sin nada delante) */
+  /* PN12d: rayos de la cámara a una rejilla de 12×8 puntos de la pantalla; lo sólido a menos de (distancia al foco − 4 m) está delante del ágora */
+  let planoT = 0; const planoOcu = [], M0 = new THREE.Matrix4().makeScale(0, 0, 0), vF = new THREE.Vector3(), vN = new THREE.Vector2();
+  function rayosDelante(fn) { if (!cam.foco) return 0; camera.updateMatrixWorld(); const dF = camera.position.distanceTo(vF.set(cam.foco.x, Hp(cam.foco.x, cam.foco.z), cam.foco.z)); let n = 0;
+    for (let i = 0; i < 12; i++) for (let j = 0; j < 8; j++) { rc.setFromCamera(vN.set(-1 + (i + 0.5) / 6, -1 + (j + 0.5) / 4), camera); rc.near = 0; rc.far = Math.max(0.1, dF - 4); const h = rc.intersectObjects(solidos, true).filter((x) => x.object.visible); if (h.length) { n++; if (fn) fn(h); } }
+    return n / 96; }
+  function limpiarPlano() { rayosDelante((hs) => { for (const h of hs) { const o = h.object;
+    if (o.isInstancedMesh && h.instanceId != null) { const m = new THREE.Matrix4(); o.getMatrixAt(h.instanceId, m); planoOcu.push({ o, id: h.instanceId, m }); o.setMatrixAt(h.instanceId, M0); o.instanceMatrix.needsUpdate = true; }
+    else if (o.isMesh) { planoOcu.push({ o }); o.visible = false; } } }); }
+  function devolverPlano() { cam.planoLimpio = false; for (const q of planoOcu.splice(0)) { if (q.m) { q.o.setMatrixAt(q.id, q.m); q.o.instanceMatrix.needsUpdate = true; } else q.o.visible = true; } }
   function anqVista() {
     const Q = anqM; if (!Q) return null; camera.updateMatrixWorld(); const v = new THREE.Vector3(), fr = cam.sal ? $('asam').querySelector('.pa-abajo').getBoundingClientRect().top : innerHeight, lin = $('linea').getBoundingClientRect().bottom;
     const dentro = (x, y, z) => { v.set(x, y, z).project(camera); const sx = (v.x + 1) / 2 * innerWidth, sy = (1 - v.y) / 2 * innerHeight; if (!(v.z < 1 && sx > 4 && sx < innerWidth - 4 && sy > lin && sy < fr)) return false;
@@ -2233,7 +2254,7 @@ function irALugar(id) {
       sillonVeta: !!(MARMOL && Q.sillon.children.some((m) => m.material === MARMOL.cla)), sillon: Q.sillon.visible, sillonVis: Q.sillon.visible && dentro(S.x, Hp(S.x, S.z) + 1.2, S.z),
       corrillos: Q.corros.filter((c) => c.figs.some((f) => f.o.visible)).length, corrillosVis: Q.corros.filter((c) => c.figs.filter((f) => f.o.visible && dentro(f.o.position.x, f.o.position.y + 1.2, f.o.position.z)).length >= 2).length,
       callan: Q.corros.filter((c) => c.calla > 0.5).length, telas: Q.telas.filter((t) => t.visible).length, telasVis: Q.telas.filter((t) => t.visible && dentro(t.position.x, t.position.y + 1, t.position.z)).length,
-      barco: Q.barco.visible, barcoVis: Q.barco.visible && dentro(Q.barco.position.x, 2, Q.barco.position.z), barcoDist: +Math.hypot(Q.barco.position.x - ANQ.barco.x, Q.barco.position.z - ANQ.barco.z).toFixed(1),
+      pared: +rayosDelante().toFixed(2), ocultas: planoOcu.length, barco: Q.barco.visible, barcoVis: Q.barco.visible && dentro(Q.barco.position.x, 2, Q.barco.position.z), barcoDist: +Math.hypot(Q.barco.position.x - ANQ.barco.x, Q.barco.position.z - ANQ.barco.z).toFixed(1),
       guardia: Q.guardia.filter((q) => q.o.visible).length, guardiaVis: Q.guardia.filter((q) => q.o.visible && dentro(q.o.getWorldPosition(wp).x, wp.y + 1.1, wp.z)).length,
       sillas: Q.sillas.filter((s) => s.visible).length, sillasVis: Q.sillas.filter((s) => s.visible && s.scale.x > 1 && dentro(s.position.x, s.position.y + 0.7, s.position.z)).length, solonOculto: !!solon.oculta, barcoCaja: (() => { const b = new THREE.Box3().setFromObject(Q.barco); return [b.min.x, b.min.y, b.min.z, b.max.x, b.max.y, b.max.z].map((n) => +n.toFixed(1)).concat([+Q.barco.position.x.toFixed(1), +Q.barco.position.z.toFixed(1), Q.barco.children.length]); })(), cerca: (() => { let n = 0; const ray = new THREE.Raycaster(); for (let i = 0; i < 5; i++) for (let j = 0; j < 5; j++) { ray.setFromCamera(new THREE.Vector2(-0.8 + i * 0.4, -0.8 + j * 0.4), camera); ray.far = 9; if (ray.intersectObjects(solidos, true).length) n++; } return n; })() };   /* cerca: de 25 rayos de la pantalla, cuántos dan en una pared o tejado a menos de 9 m */
   }
@@ -2270,12 +2291,17 @@ function irALugar(id) {
       if (n < mp) { mp = n; mejor = az; if (!n) break; } }
     return mejor; }
   function libreCerca(x0, z0) { for (let r = 0; r < 30; r += 1.5) for (let a = 0; a < 6.28; a += 0.5) { const x = x0 + Math.sin(a) * r, z = z0 + Math.cos(a) * r; if (pend(x, z) < 0.35 && libre(x, z, 1.5, 3.2)) return { x, z }; } return { x: x0, z: z0 }; }
+  function vendaMat() {   // PN12d: textura de lino hecha en código: tramas, manchas de polvo y una mancha rojo oscuro pequeña
+    const c = document.createElement('canvas'); c.width = 128; c.height = 16; const x = c.getContext('2d'); x.fillStyle = '#d9cfb4'; x.fillRect(0, 0, 128, 16);
+    for (let i = 0; i < 160; i++) { x.fillStyle = Math.random() < 0.5 ? 'rgba(120,100,70,.18)' : 'rgba(255,250,235,.16)'; x.fillRect(Math.random() * 128, Math.random() * 16, 1 + Math.random() * 5, 1); }
+    x.fillStyle = 'rgba(110,22,16,.85)'; x.beginPath(); x.ellipse(20, 8, 6, 4, 0, 0, 6.3); x.fill(); x.fillStyle = 'rgba(80,14,10,.6)'; x.beginPath(); x.ellipse(23, 9, 3, 2.4, 0, 0, 6.3); x.fill();
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return new THREE.MeshLambertMaterial({ map: t, side: THREE.DoubleSide }); }
   function crearGua() {
     if (guaM || !solon || !glbs.plebeyo || !glbs.cuestor || !UN.getUnit('hoplitas')) return guaM; const g = new THREE.Group(); scene.add(g); const T = GUA.T;
     /* Pisístrato ante el corro: figura de noble con un paño blanco en la cabeza y otro en el brazo */
     const px = T.x + 1.4, pz = T.z + 1.8, pis = figuraQuieta('cuestor', px, pz, 0, 1.0), al = pis.userData.alto || 1.8; g.add(pis);
-    const venda = new THREE.Mesh(new THREE.TorusGeometry(al * 0.066, al * 0.03, 6, 16), VENDA); venda.rotation.x = Math.PI / 2 - 0.25; venda.position.set(0, al * 0.925, -al * 0.005); pis.add(venda);
-    const brazo = new THREE.Mesh(new THREE.CylinderGeometry(al * 0.056, al * 0.056, al * 0.17, 10), VENDA);   /* PN12b: venda más ancha y larga, para que se lea */ brazo.position.set(-al * 0.17, al * 0.66, 0); brazo.rotation.z = 0.15; pis.add(brazo);
+    /* PN12d: el modelo es rígido (sin esqueleto): las vendas van pegadas a la figura, que no se mueve. Lino sucio y mate con una mancha de sangre seca */
+    const VL = vendaMat(), venda = new THREE.Mesh(new THREE.CylinderGeometry(al * 0.056, al * 0.059, al * 0.028, 22, 1, true), VL); venda.rotation.x = -0.22; venda.position.set(0, al * 0.93, al * 0.004); pis.add(venda);
     const corro = []; for (let i = 0; i < 9; i++) { const th = -1.15 + 2.3 * i / 8, x = px + Math.sin(th) * 4.4, z = pz + Math.cos(th) * 4.4, o = figuraQuieta(['plebeyo', 'esclavo', 'cuestor', 'liberto', 'plebeya', 'censor', 'esclavo', 'artesana', 'liberto'][i], x, z, Math.atan2(px - x, pz - z), 0.95); g.add(o); corro.push(o); }
     /* los porteadores de porra: 10 a la vista (son 50) en dos filas ante el santuario, de cara a la ciudad */
     const A = GUA.acro, porras = []; for (let i = 0; i < 10; i++) { const x = A.x - 4.4 + (i % 5) * 2.2, z = A.z + (i < 5 ? 0 : 1.8), o = figuraQuieta(i % 2 ? 'esclavo' : 'plebeyo', x, z, 0, 1.0); conPorra(o); o.visible = false; g.add(o); porras.push({ o, x, z }); }
@@ -2443,7 +2469,7 @@ function irALugar(id) {
     if (/^E14[abc]?$/.test(id)) { guiaFin(); const M2 = ultM; for (let k = 0; k < 8 && !M2.fin && M2.paso < 2; k++) G.jugar(M2, 'cerrar');
       if (M2.fin || M2.paso !== 2) return false; aplicarMotor(M2); if (opciones.alCambiar) opciones.alCambiar(M2);
       if (id === 'E14') { const C = ANQ.centro; solon.x = C.x + 0.4; solon.z = C.z + 9.5; solon.yaw = Math.PI; solon.anda = false; estado.destino = null; cam.tx = solon.x; cam.tz = solon.z; cam.voy = 0; cam.hablaT = 0; cam.dy = 0; cam.plano = true;
-        const tb = innerWidth > innerHeight; cam.foco = { x: C.x + (tb ? API.anqFxT : API.anqFx), z: C.z + (tb ? API.anqFzT : API.anqFz) }; cam.az = tb ? API.anqAzT : API.anqAz; cam.d = tb ? API.anqDT : API.anqD; cam.el = tb ? API.anqElT : API.anqEl;   /* PN12c: desde el norte, el sillón, los corrillos y al fondo el barco en el Falero */ return true; }
+        const tb = innerWidth > innerHeight; cam.foco = { x: C.x + (tb ? API.anqFxT : API.anqFx), z: C.z + (tb ? API.anqFzT : API.anqFz) }; cam.az = tb ? API.anqAzT : API.anqAz; cam.d = tb ? API.anqDT : API.anqD; cam.el = tb ? API.anqElT : API.anqEl; cam.planoLimpio = true;   /* PN12d: lo que se ponga entre la cámara y el ágora se oculta mientras dura el plano */   /* PN12c: desde el norte, el sillón, los corrillos y al fondo el barco en el Falero */ return true; }
       if (!hablarCon('casa') || !dialogo) return false; const i = dialogo.acts.findIndex((a) => a.id === 'dil_anarquia_' + { E14a: 'viaje', E14b: 'tirano', E14c: 'diez' }[id]); return i >= 0 && responder(i, true) && !!cam.anq; }
     /* PN12 (E16 · CA47): verano de 561 con Solón vivo (73). E16, en la Asamblea: Pisístrato herido ante el corro; E16a/b/c, el diálogo y su salida (dar, negar, vigilada) */
     if (/^E16[abc]?$/.test(id)) { guiaFin(); const M2 = ultM;
@@ -2479,7 +2505,7 @@ function irALugar(id) {
     mundoVis: () => ({ horoi: horoi.visible ? horoi.count : 0, caida: caida ? +caida.t.toFixed(2) : null, paseo: !!cam.paseo, barco: !!(barcoRes && barcoRes.visible), rescatados: rescatados.filter((p) => !p.oculta).length,
       campesinos: campesinos.filter((p) => !p.oculta).length, axones: axGrupo.children.filter((g) => g.userData.tipo === 'axon').length, estelas: axGrupo.children.filter((g) => g.userData.tipo === 'estela').length }),
     salRecitaD: 19, salLeyS: 4.5, salVersoS: 5, salZarpaS: 9, salVueltaS: 8, salZarpaD: 58, salLejosD: 95, salCubierta: 1.1, salAlto: null, salForzar: null,   // PN11 (E13): Salamina
-    anqFx: 0, anqFz: 5, anqFxT: -2, anqFzT: 8, anqElT: 0.38, mirarSillon: () => { const S = anqM && anqM.sillon; if (!S) return false; cam.foco = { x: S.position.x, z: S.position.z }; cam.az = S.rotation.y + 0.35; cam.d = 4.2; cam.el = 0.22; cam.dy = 0.4; return true; }, anqFaseS: 6, anqIrseD: 30, anqIrseAz: -1.3, anqTiranoD: 13, anqTiranoAz: -0.35, anqDiezD: 19, anqDiezAz: 0.15, anqAz: 3.05, anqD: 27, anqEl: 0.5, anqAzT: 3.3, anqDT: 22, anqMirar: (az, d, el) => { cam.foco = { x: ANQ.centro.x, z: ANQ.centro.z + 1.5 }; cam.az = az; cam.d = d; cam.el = el; return anqVista(); }, anqVista, anqActs: () => (dialogo ? dialogo.acts.map((a) => a.id) : []),   // PN12 (E14): el año sin arconte
+    anqFx: 0, anqFz: 5, anqFxT: 0, anqFzT: 5, anqElT: 0.45, mirarSillon: () => { const S = anqM && anqM.sillon; if (!S) return false; cam.foco = { x: S.position.x, z: S.position.z }; cam.az = S.rotation.y + 0.35; cam.d = 4.2; cam.el = 0.22; cam.dy = 0.4; return true; }, anqFaseS: 6, anqIrseD: 30, anqIrseAz: -1.3, anqTiranoD: 13, anqTiranoAz: -0.35, anqDiezD: 19, anqDiezAz: 0.15, anqAz: 3.05, anqD: 27, anqEl: 0.5, anqAzT: 3.05, anqDT: 24, anqMirar: (az, d, el) => { cam.foco = { x: ANQ.centro.x, z: ANQ.centro.z + 1.5 }; cam.az = az; cam.d = d; cam.el = el; return anqVista(); }, anqVista, anqActs: () => (dialogo ? dialogo.acts.map((a) => a.id) : []),   // PN12 (E14): el año sin arconte
     saltoObras: () => obras.map((o) => ({ x: +o.x.toFixed(1), z: +o.z.toFixed(1), y: +o.obj.position.y.toFixed(1), t: o.templo ? 'T' : o.olivo ? 'o' : 'c' })),   /* PN12b: dónde caen las obras del salto (para encuadrar) */
     guaFaseS: 6, guaD: 17, guaDT: 12, guaAcroD: 19, anqCierreMs: 2600, guaVista, saltoCambios: () => { camera.updateMatrixWorld(); const v = new THREE.Vector3(), en = (o) => o.obj.visible && o.obj.scale.y > o.k * 0.6 && (v.set(o.x, o.obj.position.y + 1.5, o.z).project(camera), v.z < 1 && Math.abs(v.x) < 1 && Math.abs(v.y) < 1);
       return { casas: obras.filter((o) => !o.templo && !o.olivo && en(o)).length, templo: obras.filter((o) => o.templo && en(o)).length, olivos: obras.filter((o) => o.olivo && en(o)).length }; },   /* PN12 (CA24): lo nuevo del salto que cae en pantalla */

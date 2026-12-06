@@ -762,9 +762,9 @@
   "fecha": "2026-12-04T09:30:25.666Z"
  },
  "area:test/politeia-ui.test.mjs": {
-  "huella": "a48842615cc77b2b",
+  "huella": "90428ff18c697242",
   "ok": true,
-  "fecha": "2026-12-06T11:05:11.712Z"
+  "fecha": "2026-12-06T11:59:07.947Z"
  },
  "politeia-ui": {
   "huella": "b016b1a19fa18bdc",
@@ -772,8 +772,8 @@
   "fecha": "2026-12-06T06:29:36.437Z"
  },
  "area:test/politeia-epoca.test.mjs": {
-  "huella": "d02391170cfa10a1",
+  "huella": "d68615dfefcba45b",
   "ok": true,
-  "fecha": "2026-12-06T11:03:33.882Z"
+  "fecha": "2026-12-06T11:57:41.066Z"
  }
 }
