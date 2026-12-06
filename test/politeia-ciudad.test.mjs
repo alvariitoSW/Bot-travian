@@ -107,7 +107,7 @@ async function tramoPN9b() {
   ok(await P(() => window.__pciudad.escena('E17')), 'PN9 E17: arranca el relevo (Solón muere; Fócilo hereda)');
   await espera(() => { const r = window.__pciudad.relevo(); return r && r.tt >= 6; }); await g.waitForTimeout(2500);
   const r1 = await P(() => window.__pciudad.relevo());
-  ok(r1 && r1.causa === 'muerte' && r1.lecho && r1.personas >= 5 && r1.brazos >= 6 && /Solón ha muerto/.test(r1.titulo) && r1.figura === 'ecuestre' && r1.nombre === 'Fócilo', 'PN9 CA5 E17: cortejo con lecho, ' + (r1 && r1.personas) + ' personas, lamento con brazos en alto, el heredero de pie (' + JSON.stringify(r1) + ')');
+  ok(r1 && r1.causa === 'muerte' && r1.lecho && r1.personas >= 5 && r1.inclinadas >= 3 && r1.brazos === 0 && /Solón ha muerto/.test(r1.titulo) && r1.figura === 'ecuestre' && r1.nombre === 'Fócilo', 'PN9 CA5 E17: cortejo con lecho, ' + (r1 && r1.personas) + ' personas, mujeres inclinadas hacia el lecho en lamento, el heredero de pie (' + JSON.stringify(r1) + ')');
   await cap(g, 'POL-17-relevo.jpg');
   await P(() => { window.__pciudad.relevoAlto = null; }); await espera(() => { const r = window.__pciudad.relevo(); return r && r.fase === 'cara'; });
   await P(() => { window.__pciudad.relevoAlto = 2.5; }); await espera(() => { const r = window.__pciudad.relevo(); return r && r.tt >= 2.5; }); await g.waitForTimeout(2500);

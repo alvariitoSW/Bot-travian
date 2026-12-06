@@ -290,10 +290,10 @@
     'veintiún', 'veintidós', 'veintitrés', 'veinticuatro', 'veinticinco', 'veintiséis', 'veintisiete', 'veintiocho', 'veintinueve', 'treinta', 'treinta y un', 'treinta y dos', 'treinta y tres', 'treinta y cuatro', 'treinta y cinco'];
   // PN9: «Lo que te espera» tras el dilema de las deudas (Const. Aten. 2, 6, 11–12; Plutarco, Solón 15–16).
   TEXTOS.esperaDeudas = {
-    seisactia: { texto: 'La Llanura no perdona las deudas borradas: querrá quitar tu ley.', salidas: ['favor_llanura', 'discurso'] },
-    reparto: { texto: 'La Llanura se arma contra el reparto de la tierra: si no la calmas, habrá golpe.', salidas: ['favor_llanura', 'atender_a:revuelta', 'discurso'] },
-    intereses: { texto: 'La Montaña sigue ahogada: con intereses bajos, las deudas vuelven a crecer.', salidas: ['favor_montana', 'atender_a:deudas'] },
-    nada: { texto: 'Nadie ha tocado las deudas: los campesinos venden a sus hijos como esclavos.', salidas: ['ley_seisactia', 'ley_reparto', 'ley_intereses'] }
+    seisactia: { texto: 'La Llanura no perdona las deudas borradas y querrá quitar tu ley.', salidas: ['favor_llanura', 'discurso'] },
+    reparto: { texto: 'La Llanura se arma contra el reparto de la tierra. Si no la calmas, habrá golpe.', salidas: ['favor_llanura', 'atender_a:revuelta', 'discurso'] },
+    intereses: { texto: 'La Montaña sigue ahogada. Con intereses bajos, las deudas vuelven a crecer.', salidas: ['favor_montana', 'atender_a:deudas'] },
+    nada: { texto: 'Nadie ha tocado las deudas. Los campesinos venden a sus hijos como esclavos.', salidas: ['ley_seisactia', 'ley_reparto', 'ley_intereses'] }
   };
   // PN9: una salida más para Timón en su puerta (paso ≤ 2, una vez por estación).
   ACCIONES.push({ id: 'timon_prestar', lugar: 'puerta', texto: 'Prestarle a Timón de tu bolsa', coste: { plata: 6 }, req: 'timon', etiqueta: LJ, fuente: 'Aristóteles, Const. Aten. 2 (campesinos endeudados que pagaban la sexta parte); el préstamo de tu bolsa es licencia de juego', ef: { ciudad: { concordia: 2 }, bandos: { llanura: 3, montana: 2 } } });

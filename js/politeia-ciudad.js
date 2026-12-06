@@ -1410,24 +1410,16 @@ function irALugar(id) {
     o.position.set(0, 0, 0); o.scale.setScalar(1); o.updateMatrixWorld(true); const c = new THREE.Box3().setFromObject(o, true); o.userData.alto = c.max.y - c.min.y;
     o.position.set(x, Hp(x, z), z); o.rotation.y = yaw; o.scale.setScalar(k); return o;
   }
-  const PIEL = new THREE.MeshLambertMaterial({ color: 0x9c6a4a }), PORRA = new THREE.MeshLambertMaterial({ color: 0x5a3b22 });
+  const PORRA = new THREE.MeshLambertMaterial({ color: 0x5a3b22 });
   /* los modelos son rígidos: dos brazos alzados (del hombro a por encima de la cabeza) que se mecen en el lamento; con porra, uno la lleva */
-  function brazosEnAlto(o, brazos, porra) {
-    const a = o.userData.alto, L = a * 0.27, r = a * 0.013;
-    for (const s of [-1, 1]) {
-      const piv = new THREE.Group(); piv.position.set(s * a * 0.085, a * 0.81, a * 0.02); const br = new THREE.Mesh(new THREE.CylinderGeometry(r, r * 1.15, L, 7), PIEL); br.position.y = L / 2; piv.add(br);
-      const mano = new THREE.Mesh(new THREE.SphereGeometry(r * 1.35, 8, 6), PIEL); mano.position.y = L; piv.add(mano);
-      if (porra && s > 0) { const p = new THREE.Mesh(new THREE.CylinderGeometry(r * 1.6, r * 0.8, a * 0.42, 7), PORRA); p.position.set(0, L + a * 0.18, a * 0.03); piv.add(p); }
-      const base = s * (porra ? 0.25 : 0.3); piv.rotation.set(-0.12, 0, -base); o.add(piv); brazos.push({ p: piv, base: -base, ph: brazos.length * 1.7 });
-    }
-  }
+  function conPorra(o) { const a = o.userData.alto, p = new THREE.Mesh(new THREE.CylinderGeometry(a * 0.022, a * 0.012, a * 0.4, 7), PORRA); p.position.set(-a * 0.15, a * 0.55, a * 0.06); p.rotation.x = 0.5; p.castShadow = true; o.add(p); }   // la porra, en la mano derecha
   function lecho() {
-    const g = new THREE.Group(), madera = new THREE.MeshLambertMaterial({ color: 0x6f4a2c }), tela = new THREE.MeshLambertMaterial({ color: 0xf2ecdc }), L = 2.2, W = 0.9, Hh = 0.72;
+    const g = new THREE.Group(), madera = new THREE.MeshLambertMaterial({ color: 0x6f4a2c }), tela = new THREE.MeshLambertMaterial({ color: 0xcfc09a }), L = 2.2, W = 0.9, Hh = 0.72;
     const caja = (sx, sy, sz, m, x, y, z) => { const b = new THREE.Mesh(new THREE.BoxGeometry(sx, sy, sz), m); b.position.set(x, y, z); b.castShadow = b.receiveShadow = true; g.add(b); return b; };
-    caja(L, 0.1, W, madera, 0, Hh, 0); for (const sx of [-1, 1]) for (const sz of [-1, 1]) caja(0.09, Hh, 0.09, madera, sx * (L / 2 - 0.08), Hh / 2, sz * (W / 2 - 0.08));
+    caja(L, 0.1, W, madera, 0, Hh, 0); for (const sx of [-1, 1]) for (const sz of [-1, 1]) caja(0.11, Hh, 0.11, madera, sx * (L / 2 - 0.08), Hh / 2, sz * (W / 2 - 0.08));
     caja(0.08, 0.5, W, madera, L / 2 - 0.04, Hh + 0.28, 0);                                     // cabecero
-    caja(L + 0.1, 0.05, W + 0.12, tela, 0, Hh + 0.07, 0); for (const sz of [-1, 1]) caja(L + 0.1, 0.42, 0.02, tela, 0, Hh - 0.13, sz * (W / 2 + 0.06));   // la sábana cae por los lados
-    caja(0.42, 0.14, 0.6, tela, L / 2 - 0.3, Hh + 0.16, 0);                                     // almohada
+    caja(L + 0.1, 0.05, W + 0.12, tela, 0, Hh + 0.07, 0); for (const sz of [-1, 1]) caja(L + 0.1, 0.16, 0.02, tela, 0, Hh - 0.01, sz * (W / 2 + 0.06));   // la sábana cae un poco por los lados: las patas se ven
+    caja(0.4, 0.2, 0.62, new THREE.MeshLambertMaterial({ color: 0xb59a6a }), L / 2 - 0.3, Hh + 0.19, 0);   // almohada, de otro tono
     return { g, top: Hh + 0.1, L };
   }
   const RELEVO_TXT = { muerte: (de) => [de.nombre + ' ha muerto', 'A los ' + de.edad + ' años. Las mujeres lo lloran ante su casa.'], retiro: (de) => [de.nombre + ' se retira', 'Se va por mar. Ya no gobernará.'], golpe: (de) => ['Golpe en la acrópolis', 'Hombres con porras echan a ' + de.nombre + '.'] };
@@ -1446,9 +1438,9 @@ function irALugar(id) {
       const env = new THREE.Group(); env.add(cuerpo); env.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(env, true);
       cuerpo.position.set(-(b.min.x + b.max.x) / 2 + 0.05, l.top + 0.04 - b.min.y, -(b.min.z + b.max.z) / 2); l.g.add(env);
       const largo = b.max.x - b.min.x, grueso = b.max.y - b.min.y, ancho = b.max.z - b.min.z;
-      const manto = new THREE.Mesh(new THREE.BoxGeometry(largo * 0.72, grueso * 0.62, ancho + 0.1), new THREE.MeshLambertMaterial({ color: 0xe4dccb }));   // el sudario, hasta el pecho
-      manto.position.set(0.05 - largo / 2 + largo * 0.36, l.top + 0.04 + grueso * 0.31, 0); manto.castShadow = true; l.g.add(manto);
-      for (const [clave, lx, lz] of [['matrona', -0.55, -1.0], ['plebeya', 0.25, -1.05], ['dama', 1.0, -0.95]]) { const p = W(lx, lz), o = figuraQuieta(clave, p.x, p.z, yaw); brazosEnAlto(o, brazos); grupo.add(o); Z.personas++; }
+      const manto = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.2, 0.62), new THREE.MeshLambertMaterial({ color: 0x6a2418 }));   // el paño, sobre las piernas
+      manto.position.set(-l.L / 2 + 0.55, l.top + 0.14, 0); void largo; void grueso; void ancho; manto.castShadow = true; l.g.add(manto);   /* paño rojo oscuro sobre las piernas; medido sobre el lecho (la caja del cuerpo cuenta piezas ocultas, como el bastón) */
+      for (const [clave, lx, lz, gi] of [['matrona', -0.55, -1.0, 0.35], ['plebeya', 0.25, -1.05, 0], ['dama', 1.0, -0.95, -0.35]]) { const p = W(lx, lz), o = figuraQuieta(clave, p.x, p.z, yaw + gi); o.rotation.x = 0.2; o.rotation.z = -gi * 0.25; grupo.add(o); Z.personas++; Z.inclinadas = (Z.inclinadas || 0) + 1; }   // el lamento: inclinadas hacia el lecho, vueltas hacia el difunto (sin piezas añadidas)
       { const p = W(-1.65, 0.25), o = figuraQuieta('esclavo', p.x, p.z, yaw + Math.PI / 2); grupo.add(o); Z.personas++; }
       const h = W(1.45, 0.6); solon.x = h.x; solon.z = h.z; solon.yaw = yaw - Math.PI / 2 + 0.75; Z.personas++;
       Z.foco = { x: C.x, z: C.z }; Z.az = yaw + 0.3; Z.d0 = 16; Z.d1 = 7.6; Z.el0 = 0.55; Z.el1 = 0.3; Z.lecho = true;
@@ -1458,7 +1450,7 @@ function irALugar(id) {
       solon.x = m.x; solon.z = m.z - 2; solon.yaw = Math.atan2(p0.x - solon.x, p0.z - solon.z); Z.personas = 2;
       Z.foco = { x: (m.x + p0.x) / 2, z: (m.z + p0.z) / 2 }; Z.az = Math.atan2(CENTRO.x - Z.foco.x, CENTRO.z - Z.foco.z); Z.d0 = 26; Z.d1 = 20; Z.el0 = 0.5; Z.el1 = 0.4;
     } else {
-      for (let i = 0; i < 4; i++) { const a = i / 4 * 6.283, x = ALTO.x + Math.sin(a) * 1.6, z = ALTO.z + Math.cos(a) * 1.6, o = figuraQuieta(i % 2 ? 'liberto' : 'esclavo', x, z, a + Math.PI); brazosEnAlto(o, brazos, true); grupo.add(o); Z.personas++; }
+      for (let i = 0; i < 4; i++) { const a = i / 4 * 6.283, x = ALTO.x + Math.sin(a) * 1.6, z = ALTO.z + Math.cos(a) * 1.6, o = figuraQuieta(i % 2 ? 'liberto' : 'esclavo', x, z, a + Math.PI); conPorra(o); grupo.add(o); Z.personas++; }
       solon.x = ALTO.x; solon.z = ALTO.z; solon.yaw = 0; Z.personas++; Z.foco = { x: ALTO.x, z: ALTO.z }; Z.az = 0.3; Z.d0 = 14; Z.d1 = 7.5; Z.el0 = 0.6; Z.el1 = 0.35;
     }
     cam.relevo = Z; $('avisos').style.display = 'none'; $('salto').hidden = false; $('salto').classList.remove('pc-abajo'); saltoTexto(gl(tit), gl(lin));   // sin los avisos encima de la escena
@@ -1579,7 +1571,7 @@ function irALugar(id) {
       lineasVis: [c.querySelector('b'), c.querySelector('p')].filter((e) => e.textContent.trim()).length + (pagAbierta ? $('pagina').querySelectorAll('.pc-caja p, .pc-caja h2').length : 0), nuevas: Z.nuevas.length, crecidas: Z.nuevas.filter((o) => o.obj.visible && o.obj.scale.y >= o.k * 0.99).length }; },
     /* PN9 (CA5 · E17): el relevo en marcha (null si no), cuántos se han visto, el glosario y las salidas de Timón */
     relevoMundoS: 7.5, relevoCaraS: 6.5, relevoAlto: null, relevosVistos: 0,
-    relevo: () => { const Z = cam.relevo; if (!Z) return null; const c = $('salto'); return { tt: Math.round(Z.tt * 100) / 100, fase: Z.fase, causa: Z.causa, lecho: !!Z.lecho, personas: Z.personas, brazos: Z.brazos.length, titulo: c.querySelector('b').textContent, linea: c.querySelector('p').textContent, figura: solon.figura || MODS.solon, nombre: solon.nombre }; },
+    relevo: () => { const Z = cam.relevo; if (!Z) return null; const c = $('salto'); return { tt: Math.round(Z.tt * 100) / 100, fase: Z.fase, causa: Z.causa, lecho: !!Z.lecho, personas: Z.personas, brazos: Z.brazos.length, inclinadas: Z.inclinadas || 0, titulo: c.querySelector('b').textContent, linea: c.querySelector('p').textContent, figura: solon.figura || MODS.solon, nombre: solon.nombre }; },
     figura: () => ({ figura: solon.figura || MODS.solon, nombre: solon.nombre, linea: $('linea').textContent }),
     glosa: (t) => gl(t), glosas: () => (ultM && ultM.glosas ? ultM.glosas.slice() : []),
     timon: () => accionesTimon().map((a) => ({ id: a.id, txt: a.textoTimon, coste: a.pistaTimon })),
