@@ -318,7 +318,10 @@ async function tramoPN11a() {
     else ok(s3.fase === 'vuelta' && m.velasVis >= 2 && !m.hoguera && (s3.naves || []).length === 2, `${et}: velas megarenses en cuadro (${m.velasVis}), sin hoguera, vuelven ${(s3.naves || []).length} naves · «${s3.titulo}»`);
     if (!corto && res === 'hoguera') await cap('POL-14-salamina-hoguera');
     if (!corto) { await saltar(); await g.waitForFunction(() => !window.__pciudad.sal().tipo, null, { timeout: 15000, polling: 400 }).catch(() => {}); const s4 = await S(), m4 = s4.mundo || {};
-      ok(s4.flotas === 1 && (res === 'hoguera' ? m4.hoguera && !m4.velas : m4.velas >= 3 && !m4.hoguera), `${et}: después, en el mundo queda ${res === 'hoguera' ? 'la hoguera' : 'las velas'} (hoguera ${m4.hoguera}, velas ${m4.velas}, barcos en el puerto ${m4.barcosPuerto})`); }
+      ok(s4.flotas === 1 && (res === 'hoguera' ? m4.hoguera && !m4.velas : m4.velas >= 3 && !m4.hoguera), `${et}: después, en el mundo queda ${res === 'hoguera' ? 'la hoguera' : 'las velas'} (hoguera ${m4.hoguera}, velas ${m4.velas}, barcos en el puerto ${m4.barcosPuerto})`);
+      await esperar(g, 2500); const m5 = (await S()).mundo || {}, cv = await P(() => window.__pciudad.camVista());   /* PN11: al cerrar, al hombro de Solón en el muelle, con la isla en cuadro */
+      ok((res === 'hoguera' ? m5.hogueraVis : m5.velasVis > 0) && cv.sobre > 1.5 && cv.delante === 0 && cv.muelle, `${et}: tras cerrar, Solón en el muelle (${cv.muelle}), cámara ${cv.sobre} m sobre el agua sin nada delante (${cv.delante}), ${res === 'hoguera' ? 'hoguera en cuadro ' + m5.hogueraVis : 'velas en cuadro ' + m5.velasVis}`);
+      if (res === 'hoguera') await cap('POL-14-salamina-despues'); }
     await g.context().close();
   }
   await caso(390, 844, 'hoguera', false); await caso(390, 844, 'velas', false); await caso(844, 390, 'hoguera', true);
@@ -340,9 +343,10 @@ async function tramoPN11b() {
     await cap('POL-22-peste' + tb);
     await P(() => window.__pciudad.crisisQuitar('peste')); await esperar(g, 800); v = await V();
     ok(!v.peste && v.piras === 0 && !v.santuarioCerrado, `${et}: curada la peste → ${v.piras} piras, santuario abierto (${!v.santuarioCerrado})`);
-    await P(() => { window.__pciudad.hopVel = 0.3; });   // la patrulla anda, pero despacio: a 2× por software el cuadro es más lento
-    ok(await P(() => window.__pciudad.escena('E22')), et + ': E22 abre la guerra'); await esperar(g, 5000);
-    v = await V(); ok(v && v.guerra && v.hoplitasVis >= 6 && v.fuegos >= 2, `${et}: guerra → ${v && v.hoplitasVis}/${v && v.hoplitas} hoplitas en pantalla, ${v && v.fuegos} fuegos de vigía (${v && v.fuegosVis} en cuadro)`);
+    ok(await P(() => window.__pciudad.escena('E22')), et + ': E22 abre la guerra'); await esperar(g, 3000);   /* PN11: a la velocidad normal de la patrulla, ≥ 6 en cuadro durante ≥ 8 s de juego (la cámara la sigue) */
+    const t1 = await P(() => window.__pciudad.tJuego()), serie = []; let t2 = t1;
+    while (t2 - t1 < 8.5) { await esperar(g, 1200); v = await V(); t2 = await P(() => window.__pciudad.tJuego()); serie.push(v.hoplitasVis); }
+    ok(v && v.guerra && Math.min(...serie) >= 6 && v.fuegos >= 2 && (W > Hh || v.fuegosVis >= 1), `${et}: guerra → hoplitas en pantalla ${serie.join(',')} durante ${(t2 - t1).toFixed(1)} s, ${v && v.fuegos} fuegos de vigía (${v && v.fuegosVis} en cuadro)`);
     await cap('POL-23-guerra' + tb);
     await P(() => window.__pciudad.crisisQuitar('guerra')); await esperar(g, 800); v = await V();
     ok(!v.guerra && v.hoplitas === 0 && v.fuegos === 0, `${et}: acabada la guerra → ${v.hoplitas} hoplitas, ${v.fuegos} fuegos`);
