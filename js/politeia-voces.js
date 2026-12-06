@@ -111,6 +111,7 @@
      `orden`: ids que van primero en sus respuestas. Las leyes usan además `reaccion.aprobado/rechazado`. */
   const ESTAS = {
     asamblea: {
+      orden: ['ley_seisactia', 'ley_reparto', 'ley_intereses'],   // PN8: el dilema 1 (las tres leyes) va primero
       propone: { discurso: 'El pueblo espera tu palabra, arconte.', presentar: 'Que el pueblo conozca a tu heredero, arconte.',
         'atender_a:deudas': 'Los deudores piden que canceles lo que deben.', 'atender_a:revuelta': 'Los descontentos quieren hablar. Escúchalos, arconte.',
         ley_: 'Si hay ley que proponer, la asamblea la votará.' },

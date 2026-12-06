@@ -1246,8 +1246,10 @@ function irALugar(id) {
     }
     if (fin) { pagAbrir({ titulo: fin.nombre || 'Fin', frases: [fin.linea || fin.texto || ''], botones: [salir] }); return; }
     const r1 = G.resumen(M), r0 = ini0 && ini0.r, F = [];
-    for (const c of M.cronica) if (c.estacion === est0 && c.anio === anio0 && ['ley', 'crisis', 'cosecha'].includes(c.tipo)) { const t = c.texto.replace(/\s*\([^)]*\)/g, '').trim(); if (t && !/\d/.test(t) && !F.includes(t)) F.push(/[.!?]$/.test(t) ? t : t + '.'); }
+    for (const c of M.cronica) if (c.estacion === est0 && c.anio === anio0 && ['ley', 'crisis', 'cosecha', 'causa'].includes(c.tipo)) { const t = c.texto.replace(/\s*\([^)]*\)/g, '').trim(); if (t && !/\d/.test(t) && !F.includes(t)) F.push(/[.!?]$/.test(t) ? t : t + '.'); }
     const P = F.slice(0, 2);
+    /* PN8: cerrar sin hacer nada (resumen().descuido) se cuenta primero, con el aviso del motor («La gente murmura…») */
+    { const DT = globalThis.POLITEIA_MOTOR_DATOS, t = r1.descuido > 0 && DT && DT.TEXTOS && DT.TEXTOS.descuido; if (t && !P.includes(t)) P.unshift(t); }
     if (r0) {
       const NB = BANDO_TXT, bs = r1.bandos.map((b, i) => ({ id: b.id, d: b.apoyo - r0.bandos[i].apoyo })).filter((b) => Math.abs(b.d) >= 3).sort((x, y) => Math.abs(y.d) - Math.abs(x.d));
       if (bs.length) P.push(NB[bs[0].id] + ' te aprecian ' + (bs[0].d > 0 ? 'más' : 'menos') + ' que al empezar.');
