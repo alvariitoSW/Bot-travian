@@ -8,6 +8,7 @@ todo el trabajo que se está haciendo»). El texto entero de antes sigue en git:
 Lo hecho, con su commit y su parte, está en `TABLERO.md`.
 
 ## Decisiones del usuario (literal o casi)
+- 06/12/2026 (10:36 UTC) — **PN12b cerrada** (2,22 M): examen **7,92**, no pasa por poco. Abierta **PN12c** (0,8 M, tope 1,6).
 - 06/12/2026 (09:26 UTC) — **PN12 cerrada como relevo** (≈5,6 M): el salto a 561, Solón viejo y su hijo (CA18, CA19, CA47 ✔; CA24, CA25 a medias); sin examen. Abierta **PN12b** (1,2 M, tope 2,4). Vuelta A ≈ 61 M de ~70.
 - 06/12/2026 (09:45 UTC) — **OB-VIVO al día** (`41bb7332`, ≈2,4 M de 3): spec con D16–D19; vuelta de cerca en CERCA-1 y CERCA-2, adelantadas tras VIVA-1 (la queja nueva es el duelo). Orden: VIVA-1 → CERCA-1 → CERCA-2 → VIVA-2…VIVA-6. Total 22 M, tope 44.
 - 06/12/2026 (09:40 UTC) — **Usuario sobre la batalla** (literal): «He visto que los cuerpos caídos, una vez en el suelo, se mueven cuando eso no debe ser así. La lucha, el intercambio de golpes se sigue sintiendo súper artificial». → Añadido a los encargos VIVA-2 (caídos quietos, medido) y VIVA-3 (intercambio de golpes con intención, prioridad 1); avisada VIVA-1.

@@ -53,6 +53,9 @@ VIVA-1 (abierta) → **CERCA-1** (golpes con intención, chispazo, rival a la vi
 ## Última hora (09:26): PN12 sin examen → PN12b abierta
 PN12 (`4cf8181`, ≈5,6 M): CA18, CA19, CA47 ✔; CA24, CA25 ◐; sin examen (paró en el tope). Abierta **PN12b** (etiqueta tarea:PN12b; 1,2 M, tope 2,4). Si pasa de 8 → **PN13**, examen de puerta de la vuelta A (fila PN13 de specs/POLITEIA.md, sesión que no construyó). Politeia vuelta A ≈ 61 M de ~70: tras PN13, contárselo al usuario.
 
+## Última hora (10:36): PN12b 7,92 → PN12c abierta
+PN12b (`7d8769b`, 2,22 M): examen 7,92, no pasa por poco. Abierta **PN12c** (etiqueta tarea:PN12c; 0,8 M, tope 1,6): Pisístrato habla en el dilema 6, anarquía con barco, sillón, muerte de Solón y relevo en vivo. Si pasa → PN13.
+
 ## Politeia (cadena PN8 → PN12, examen PN13, en `pl10-motor`)
 PN7g 7,5 (4,05 M, pasó el doble del tope: avisado); PN8 **8,2** (4,19 M); PN9 **8,1** (5,10 M); PN10 en marcha. Vuelta A ≈ 39 M de ~70.
 Leve que arrastra tres tareas: tocar con la cámara girando elige al de al lado (en PN10 con prioridad).
