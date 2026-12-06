@@ -629,8 +629,11 @@ function crearCiudad(opciones, R) {
     /* PN7b: Timón está ahora junto a tu casa; a la puerta de la ciudad llega un campesino con su carro (el rótulo «Puerta» vuelve a llevar a alguien) */
     { const p = persona('glb:' + MODS.a, '', LUG.puerta.x - 0.6, LUG.puerta.z + 0.8, 0.98, 'Campesino'); if (p) { p.estatico = true; p.yaw = 0.15; } }
     /* PN10c (E10 · CA16): campesinos junto a las piedras de deuda (solo mientras se arrancan) y deudores rescatados en el muelle (la estación de la ley) */
-    for (const hi of [2, 6, 5]) { const b = horoiBase[hi]; if (!b) break; const c = CAMPOS[0], dx = c.x - b.p.x, dz = c.z - b.p.z, dl = Math.hypot(dx, dz) || 1, x = b.p.x + dx / dl * 0.75, z = b.p.z + dz / dl * 0.75;
-      const p = persona('ciudadana', '#8a6a3a', x, z, 0.45, 'Campesino'); if (!p) continue; p.estatico = true; p.oculta = true; p.inclina = 0.45; p.yaw = Math.atan2(b.p.x - x, b.p.z - z); p.hi = hi; p.x0 = x; p.z0 = z; b.cae = [-dx / dl, -dz / dl]; campesinos.push(p); }
+    /* PN10c: hombres del campo (los modelos de esclavo y liberto), de cara a la piedra, a 1,05 m: inclinados, con los dos brazos del modelo
+       girados en el hombro hacia delante y las manos en el canto; los pies no se mueven */
+    [2, 6, 5].forEach((hi, j) => { const b = horoiBase[hi]; if (!b) return; const c = CAMPOS[0], dx = c.x - b.p.x, dz = c.z - b.p.z, dl = Math.hypot(dx, dz) || 1, x = b.p.x + dx / dl * 1.05, z = b.p.z + dz / dl * 1.05;
+      const p = persona('glb:' + (j === 1 ? MODS.b : MODS.a), '', x, z, 0.98, 'Campesino'); if (!p) return; p.estatico = true; p.oculta = true; p.inclina = 0.3; p.yaw = Math.atan2(b.p.x - x, b.p.z - z); p.hi = hi; p.x0 = x; p.z0 = z; b.cae = [-dx / dl, -dz / dl];
+      let m = null; p.obj.traverse((q) => { if (!m && q.isMesh) m = q; }); p.brazos = [separarBrazo(m, 1, 'x', 1.65), separarBrazo(m, -1, 'x', 1.65)].filter(Boolean); for (const a of p.brazos) pose(a, 1); campesinos.push(p); });
     for (const [x, z, yaw] of [[-3.4, 36.6, Math.PI], [-2.3, 37.9, Math.PI + 0.3], [-3.7, 39.2, Math.PI - 0.2], [-1.9, 42.2, Math.PI + 0.9], [-1.4, 43.4, Math.PI + 1.3]]) {
       const p = persona('ciudadana', '#6b5a48', x, z, 0.45, 'Rescatado'); if (!p) continue; p.estatico = true; p.oculta = true; p.yaw = yaw; p.x0 = x; p.z0 = z; rescatados.push(p); }
     /* corrillo enfadado: cuatro vecinos juntos junto al ágora; solo se ven mientras haya un bando o una revuelta enfadados */
@@ -1198,8 +1201,9 @@ function irALugar(id) {
     horoiBase.forEach((b, i) => { const u = sstep(0, 1, (C.t - 0.6 - i * 0.1) / 1.6), w = sstep(0, 1, (C.t - 2.4 - i * 0.06) / 1.8), cae = b.cae || [0, 1];
       qC.copy(qX.setFromAxisAngle(ejeX.set(cae[1], 0, -cae[0]), fin ? 0 : u * 1.45)).multiply(b.q); vC.copy(b.p); if (!fin) { vC.y -= u * 0.3 + w * 1.2; vC.x += cae[0] * u * 0.35; vC.z += cae[1] * u * 0.35; } horoi.setMatrixAt(i, mC.compose(vC, qC, b.s)); });
     horoi.instanceMatrix.needsUpdate = true;
-    for (const p of campesinos) { const i = p.hi, u = sstep(0, 1, (C.t - 0.6 - i * 0.1) / 1.6), b = horoiBase[i], k = C.t < 0 ? 0 : 1;   // se agachan, empujan (avanzan tras la piedra) y se enderezan
-      p.inclina = k * (u < 1 ? 0.55 + 0.3 * Math.max(0, Math.sin(C.t * 7 + i)) : 0.15); if (b && b.cae) { p.x = p.x0 + b.cae[0] * u * 0.4; p.z = p.z0 + b.cae[1] * u * 0.4; } }
+    for (const p of campesinos) { const i = p.hi, u = sstep(0, 1, (C.t - 0.6 - i * 0.1) / 1.6);   // PN10c: manos en el canto, se inclinan al empujar, la piedra se va y se enderezan; los pies, quietos
+      p.x = p.x0; p.z = p.z0; p.inclina = 0.3 + 0.22 * sstep(0, 0.55, u) - 0.45 * sstep(0.7, 1, u) + (u > 0 && u < 0.6 ? 0.03 * Math.sin(C.t * 9 + i) : 0);
+      for (const a of p.brazos || []) pose(a, 1 - 0.8 * sstep(0.7, 1, u)); }
     if (fin) { caida = null; horoi.visible = false; for (const p of campesinos) p.oculta = true; }
   }
   /* PN10b (CA16): elige el giro de la cámara con menos casas entre ella y las piedras (raycast contra los sólidos) */
@@ -1658,14 +1662,16 @@ function irALugar(id) {
   const ORADOR_MOD = { licurgo: 'censor', pisistrato: 'ecuestre' };   // Licurgo, viejo y canoso; Pisístrato, joven; Megacles es el de siempre, con el pelo oscuro de 594
   const tintes = new Map(), PIEL = new THREE.MeshLambertMaterial({ color: 0xc8956b }), mangas = {};
   function tenir(o, hex) { const c0 = new THREE.Color(hex); o.traverse((m) => { if (!m.isMesh) return; const f = (x) => { const k = x.uuid + ':' + hex; if (!tintes.has(k)) { const c = x.clone(); if (c.color) c.color.multiply(c0); tintes.set(k, c); } return tintes.get(k); }; m.material = Array.isArray(m.material) ? m.material.map(f) : f(m.material); }); }
-  /* PN10b: el brazo derecho DEL MODELO se separa (triángulos bajo la axila, del lado -x) y gira en el hombro: manga, piel y mano son las suyas.
-     Sin huesos (malla rígida): el corte se busca en el hueco entre brazo y cuerpo, banda a banda; se guarda por geometría */
+  /* PN10b: el brazo DEL MODELO se separa (triángulos bajo la axila) y gira en el hombro: manga, piel, mano y material son los suyos.
+     Sin huesos (malla rígida): el corte se busca en el hueco entre brazo y cuerpo, banda a banda; se guarda por geometría y lado.
+     PN10c: el pivote es el hombro de verdad (la punta alta del brazo, a la altura del hombro y a su lado), no la recta del brazo alargada,
+     que caía detrás de la cabeza; al girar, la punta del brazo sube hasta el pivote (no queda un hueco). lado 1: derecho (x local negativa); -1: izquierdo */
   const brazosGeo = new Map();
-  function partirBrazo(geo) {
-    if (brazosGeo.has(geo.uuid)) return brazosGeo.get(geo.uuid);
+  function partirBrazo(geo, lado = 1) {
+    const clave = geo.uuid + ':' + lado; if (brazosGeo.has(clave)) return brazosGeo.get(clave);
     let r = null; try {
       geo.computeBoundingBox(); const bb = geo.boundingBox, h = bb.max.y - bb.min.y, xc = (bb.min.x + bb.max.x) / 2, P = geo.attributes.position, n = P.count;
-      const X = new Float32Array(n), Y = new Float32Array(n), Zz = new Float32Array(n); for (let i = 0; i < n; i++) { X[i] = (P.getX(i) - xc) / h; Y[i] = (P.getY(i) - bb.min.y) / h; Zz[i] = P.getZ(i) / h; }
+      const X = new Float32Array(n), Y = new Float32Array(n), Zz = new Float32Array(n); for (let i = 0; i < n; i++) { X[i] = lado * (P.getX(i) - xc) / h; Y[i] = (P.getY(i) - bb.min.y) / h; Zz[i] = P.getZ(i) / h; }
       const ba = [], bf = [];   // por banda: centro del brazo (y, x, z) y frontera brazo/cuerpo (y, x)
       for (let y0 = 0.4; y0 < 0.58; y0 += 0.02) {
         const ids = []; for (let i = 0; i < n; i++) if (Y[i] >= y0 && Y[i] < y0 + 0.02 && X[i] < -0.08 && X[i] > -0.34) ids.push(i);
@@ -1681,11 +1687,17 @@ function irALugar(id) {
       for (let t = 0; t < idx.length; t += 3) { const a = idx[t], b = idx[t + 1], c = idx[t + 2], cy = (Y[a] + Y[b] + Y[c]) / 3, cx = (X[a] + X[b] + X[c]) / 3, cz = (Zz[a] + Zz[b] + Zz[c]) / 3;
         const es = cy < corte && cy > ybot - 0.02 && cx < fr(cy) && Math.abs(cx - xl(cy)) < 0.08 && Math.abs(cz - zl(cy)) < 0.09; (es ? brazo : cuerpo).push(a, b, c); }
       if (brazo.length < 60) throw new Error('brazo pequeño');
+      /* punta alta (donde se une al hombro) y punta baja (la mano) del trozo cortado, y el UV de la manga junto al hombro */
+      const vs = [...new Set(brazo)]; let y0 = 1, y1 = 0; for (const i of vs) { y0 = Math.min(y0, Y[i]); y1 = Math.max(y1, Y[i]); }
+      const alta = [0, 0, 0], baja = [0, 0, 0], uv = [0, 0], U = geo.attributes.uv;
+      for (const i of vs) { if (Y[i] > y1 - 0.04) { alta[0] += X[i]; alta[1] += Zz[i]; alta[2]++; if (U) { uv[0] += U.getX(i); uv[1] += U.getY(i); } } if (Y[i] < y0 + 0.04) { baja[0] += X[i]; baja[1] += Zz[i]; baja[2]++; } }
+      const ox = alta[0] / alta[2], oz = alta[1] / alta[2], oy = y1 - 0.01, sy = Math.min(0.79, oy + 0.08), sxh = Math.min(ox + 0.015, -0.11);   // el hombro: a la altura de los hombros, en el borde del cuerpo (no fuera)
+      const vx = baja[0] / baja[2] - ox, vy = y0 - oy, vz = baja[1] / baja[2] - oz;   // de la punta alta a la mano
+      const mx = (x) => lado * x * h + xc, my = (y) => y * h + bb.min.y;
       const sub = (ix) => { const g = new THREE.BufferGeometry(); for (const [k, v] of Object.entries(geo.attributes)) g.setAttribute(k, v); g.setIndex(ix); g.boundingBox = bb.clone(); g.computeBoundingSphere(); return g; };
-      const ys = 0.745, a0 = Math.atan2(ybot - ys, xl(ybot) - xl(ys)), a1 = Math.atan2(Math.cos(0.3), -Math.sin(0.3)); let giro = a1 - a0; while (giro > 0) giro -= 2 * Math.PI;   /* sube por fuera, hasta 17° de la vertical (PN10b: antes 17°, de lejos no se leía) */
-      r = { cuerpo: sub(cuerpo), brazo: sub(brazo), S: new THREE.Vector3(xl(ys) * h + xc, ys * h + bb.min.y, zl(ys) * h), h, giro };
+      r = { cuerpo: sub(cuerpo), brazo: sub(brazo), S: new THREE.Vector3(mx(sxh), my(sy), oz * h), O: new THREE.Vector3(mx(ox), my(oy), oz * h), h, v: [lado * vx, vy, vz], uv: U ? [uv[0] / alta[2], uv[1] / alta[2]] : null, lado };
     } catch (e) { r = null; }
-    brazosGeo.set(geo.uuid, r); return r;
+    brazosGeo.set(clave, r); return r;
   }
   function brazoPieza(o, hex) {   // reserva (si no se halla el brazo del modelo): del hombro derecho (x local negativa) a por encima de la cabeza; de partida cuelga oculto
     const a = o.userData.alto, piv = new THREE.Group(), manga = mangas[hex] || (mangas[hex] = new THREE.MeshLambertMaterial({ color: hex }));
@@ -1694,11 +1706,24 @@ function irALugar(id) {
     const h = new THREE.Mesh(new THREE.SphereGeometry(a * 0.042, 8, 6), PIEL); h.position.y = a * 0.47; h.scale.set(0.8, 1.2, 0.55); piv.add(h);
     piv.position.set(-a * 0.16, a * 0.8, a * 0.01); piv.rotation.z = Math.PI; piv.visible = false; piv.userData = { r0: Math.PI, r1: 0.22 }; o.add(piv); return piv;
   }
-  function brazoAlzado(o, hex) {   // el brazo derecho del modelo, que gira en el hombro (de colgar a alzado, un poco hacia fuera); si no se separa, la pieza de reserva
-    let m = null; o.traverse((q) => { if (!m && q.isMesh) m = q; }); const B = m && !Array.isArray(m.material) ? partirBrazo(m.geometry) : null; if (!B) return brazoPieza(o, hex);
+  /* separa el brazo de la malla m y lo cuelga de un pivote en el hombro. eje 'z': de colgar a alzado (dir = ángulo con la vertical, hacia fuera);
+     eje 'x': hacia delante (dir = ángulo desde «abajo» hacia delante, en el marco del cuerpo). La bola del hombro usa el mismo material,
+     con el UV de la manga junto al hombro: mismo tono y misma luz que el modelo. pose(piv, u) lo lleva de colgar (0) a la postura (1) */
+  function separarBrazo(m, lado, eje, dir) {
+    const B = m && !Array.isArray(m.material) ? partirBrazo(m.geometry, lado) : null; if (!B) return null;
     m.geometry = B.cuerpo; const piv = new THREE.Group(), b = new THREE.Mesh(B.brazo, m.material); piv.position.copy(B.S); b.position.copy(B.S).negate(); b.castShadow = true; piv.add(b);
-    const hom = new THREE.Mesh(new THREE.SphereGeometry(B.h * 0.034, 10, 8), mangas[hex] || (mangas[hex] = new THREE.MeshLambertMaterial({ color: hex }))); hom.scale.set(1, 1.15, 0.95); hom.position.copy(B.S); hom.position.y -= B.h * 0.012; m.add(hom);   // tapa el corte del hombro
-    piv.userData = { r0: 0, r1: B.giro, siempre: true }; m.add(piv); return piv;
+    let giro; if (eje === 'z') { const a0 = Math.atan2(B.v[1], B.v[0]), a1 = Math.atan2(Math.cos(dir), -B.lado * Math.sin(dir)); giro = a1 - a0; if (B.lado > 0) while (giro > 0) giro -= 2 * Math.PI; else while (giro < 0) giro += 2 * Math.PI; }   // sube por fuera
+    else { const a0 = Math.atan2(B.v[2], B.v[1]), a1 = Math.atan2(Math.sin(dir), -Math.cos(dir)); giro = a1 - a0; while (giro > Math.PI) giro -= 2 * Math.PI; while (giro < -Math.PI) giro += 2 * Math.PI; }
+    const sg = new THREE.SphereGeometry(B.h * 0.027, 10, 8); if (B.uv) { const U = sg.attributes.uv; for (let i = 0; i < U.count; i++) U.setXY(i, B.uv[0], B.uv[1]); }
+    const hom = new THREE.Mesh(sg, m.material); hom.visible = false; hom.position.copy(B.S); hom.position.x += B.lado * B.h * 0.015; m.add(hom);   // el hombro, un poco hacia dentro: no sobresale
+    piv.userData = { r0: 0, r1: giro, siempre: true, eje, b, hom, off0: B.S.clone().negate(), off1: B.O.clone().negate() }; m.add(piv); return piv;
+  }
+  function pose(piv, u, extra = 0) {   // u: 0 cuelga, 1 en su postura; la punta del brazo sube al hombro mientras gira
+    const q = piv.userData, s = sstep(0, 1, u); piv.rotation[q.eje || 'z'] = q.r0 + (q.r1 - q.r0) * s + extra;
+    if (q.b) { const g = q.grueso || 1, k = 1 + (g - 1) * s; q.b.scale.set(k, 1 + (k - 1) * 0.4, k); q.b.position.lerpVectors(q.off0, q.off1, s).multiply(q.b.scale); q.hom.visible = s > 0.15; }   // al alzarse, un poco más grueso (solo ese brazo) para que se lea de lejos
+  }
+  function brazoAlzado(o, hex) {   // el brazo derecho del modelo, que gira en el hombro (de colgar a alzado, 16° hacia fuera); si no se separa, la pieza de reserva
+    let m = null; o.traverse((q) => { if (!m && q.isMesh) m = q; }); const p = separarBrazo(m, 1, 'z', 0.28); if (p) p.userData.grueso = 1.25; return p || brazoPieza(o, hex);
   }
   function iniciarAsamblea(d, a) {
     const G = globalThis.POLITEIA_MOTOR, D = G.datos, l = D.LEYES.find((y) => 'ley_' + y.id === a.id); if (!l) return false;
@@ -1775,20 +1800,25 @@ function irALugar(id) {
       const b = ['montana', 'llanura', 'costa'][Z.gi], fs = Z.figs.filter((f) => f.bando === b), gr = Z.v.grupos.find((x) => x.bando === b);
       { const cb = Z.cent[b], cz = API.asamCercaD, azv = Math.PI + Math.atan2(cb.x - T.x, cb.z - T.z) * 0.9;   /* de pie, alta y lejos: su grupo y los vecinos (≥ 20 en cuadro); pruebas: asamCercaD, de cerca */
         if (cz) asamCam({ x: cb.x, z: cb.z }, cz, 0.22, azv, dt, 8); else asamCam({ x: cb.x * 0.4 + Z.vista.x * 0.6, z: cb.z * 0.4 + Z.vista.z * 0.6 }, 19.5, 0.76, azv, dt); }
-      fs.slice().sort((p, q) => p.fase - q.fase).forEach((f, k) => { if (!f.si) return; const u = clamp((t - 0.4 - k * 0.12) / 0.5, 0, 1); f.alza = Math.max(f.alza, u); });
+      /* PN10c: por grupo, en este orden: bajan las manos del grupo anterior (con su rótulo aún) → rótulo del grupo nuevo → se alzan sus manos y el número sube */
+      const ant = Z.gi > 0 ? ['montana', 'llanura', 'costa'][Z.gi - 1] : null, bajando = ant && t < 0.6;
+      if (ant) for (const f of Z.figs) if (f.bando === ant) f.alza = Math.min(f.alza, 1 - clamp(t / 0.5, 0, 1));
+      fs.slice().sort((p, q) => p.fase - q.fase).forEach((f, k) => { if (!f.si) return; const u = clamp((t - 0.7 - k * 0.12) / 0.5, 0, 1); f.alza = Math.max(f.alza, u); });
       const si0 = Z.v.grupos.slice(0, Z.gi).reduce((n, g) => n + g.si, 0), no0 = Z.v.grupos.slice(0, Z.gi).reduce((n, g) => n + g.no, 0), siG = fs.filter((f) => f.alza > 0.9).length;
       Z.si = si0 + siG; Z.no = no0 + (t > Z.durGrupo * 0.75 ? gr.no : 0);
-      asamTexto(BANDO_NOM[b] + ': ' + siG + (siG === 1 ? ' mano' : ' manos') + ' de ' + fs.length, 'Quien vota sí alza la mano. Se cuentan.');
+      if (bajando) { const ga = Z.v.grupos.find((x) => x.bando === ant), na = Z.figs.filter((f) => f.bando === ant).length; asamTexto(BANDO_NOM[ant] + ': ' + ga.si + (ga.si === 1 ? ' mano' : ' manos') + ' de ' + na, 'Quien vota sí alza la mano. Se cuentan.'); }
+      else asamTexto(BANDO_NOM[b] + ': ' + siG + (siG === 1 ? ' mano' : ' manos') + ' de ' + fs.length, 'Quien vota sí alza la mano. Se cuentan.');
       $('asam').querySelector('.pa-cuenta').textContent = 'Sí ' + Z.si + ' · No ' + Z.no;
       if (t >= Z.durGrupo) { Z.gi++; Z.tt = 0; if (Z.gi >= 3) { Z.fase = 'resultado'; Z.si = Z.v.si; Z.no = Z.v.no; $('asam').querySelector('.pa-cuenta').textContent = 'Sí ' + Z.si + ' · No ' + Z.no; } }
     } else if (Z.fase === 'resultado') {
       asamCam(Z.vista, API.asamD, 0.78, Math.PI - 0.15, dt); const sale = Z.v.sale, mundo = (G0() || {}).mundo || {};
+      for (const f of Z.figs) if (f.si) f.alza = Math.max(f.alza, clamp(t / 0.6, 0, 1));   // PN10c: al final, todos los del sí alzan la mano a la vez
       const lin = sale ? (Z.l.mundo && Z.l.mundo.horoi === 'arrancados' ? 'Los campesinos arrancarán los mojones (horoi) de sus campos.' : 'La ley queda en pie.') : 'Los mojones (horoi) siguen en los campos. La Montaña te da la espalda.' + (mundo.timonVendido ? ' Timón será vendido.' : '');
       asamTexto(sale ? 'La ley sale' : 'La ley no sale', gl(lin)); $('asam').classList.toggle('pa-no', !sale); $('asam').classList.toggle('pa-si', sale);
       if (!sale) for (const f of Z.figs) if (f.bando === 'montana' && t > 1) f.yaw0 = Math.atan2(T.x - f.x, T.z - f.z) + Math.PI;   // le dan la espalda
       if (t >= Z.durResultado) finAsamblea();
     }
-    for (const f of Z.figs) { if (!f.brazo) continue; const u = f.alza, q = f.brazo.userData; f.brazo.visible = q.siempre || u > 0.02; f.brazo.rotation.z = q.r0 + (q.r1 - q.r0) * sstep(0, 1, u) + (u >= 1 ? 0.05 * Math.sin(tw * 2.4 + f.fase) : 0); }
+    for (const f of Z.figs) { if (!f.brazo) continue; const u = f.alza, q = f.brazo.userData; f.brazo.visible = q.siempre || u > 0.02; pose(f.brazo, u, u >= 1 ? 0.05 * Math.sin(tw * 2.4 + f.fase) : 0); }
   }
   const G0 = () => { const G = globalThis.POLITEIA_MOTOR; return G && ultM ? G.resumen(ultM) : null; };
   function quitarAsamblea() {
@@ -1806,7 +1836,7 @@ function irALugar(id) {
        y bajan los cinco rescatados; 3) la primera vez, el ágora con la ley en su axon. Sin guía ni avisos durante el paseo */
     ponerSenales(mu.senales || []); const par = [], axNuevo = Z.v.sale && axGrupo.children.some((g) => g.userData.tipo === 'axon') && !(ultM && (ultM.glosas || []).includes('rotulo:axones'));
     if (Z.v.sale && mu.horoi === 'arrancados' && campesinos.length) { const pts = ptsHoroi(), fx = pts.reduce((a, p) => a + p.x, 0) / pts.length, fz = pts.reduce((a, p) => a + p.z, 0) / pts.length;
-      iniciarCaida(1.2); const dC = innerWidth > innerHeight ? 7.5 : 12;   /* tumbado cabe más a lo ancho: más cerca */ par.push({ x: fx, z: fz, az: azLibre(fx, fz, dC, 0.5, pts, -Math.PI / 2 - CAMPOS[0].r + 0.2), d: dC, el: 0.5, s: 1.2 + API.caidaS + 0.3, quieta: true, nombre: 'campos' }); }
+      iniciarCaida(1.2); const dC = innerWidth > innerHeight ? 7.5 : 13.5;   /* tumbado cabe más a lo ancho: más cerca */ par.push({ x: fx, z: fz, az: azLibre(fx, fz, dC, 0.5, pts, -Math.PI / 2 - CAMPOS[0].r + 0.2), d: dC, el: 0.5, s: 1.2 + API.caidaS + 0.3, quieta: true, nombre: 'campos' }); }
     if (Z.v.sale && mu.rescatados && barcoRes) par.push({ x: 0.3, z: 42, az: azLibre(0.3, 42, 19, 0.62, [{ x: 2.3, y: 1, z: 44 }, { x: 2.3, y: 1, z: 46 }].concat(rescatados.map((p) => ({ x: p.x0, y: 1, z: p.z0 }))), Math.PI - 0.6), d: 19, el: 0.62, s: 6, quieta: true, nombre: 'muelle',
       ini: () => { barcoRes.visible = true; for (const p of rescatados) p.oculta = true; rotuloPaseo('Vuelven 5 atenienses vendidos como esclavos'); },
       cada: (t) => { barcoRes.position.z = 44 + 9 * (1 - sstep(0, 1, t / 2.6)); rescatados.forEach((p, i) => { const u = sstep(0, 1, (t - 2.6 - i * 0.4) / 1.1); p.oculta = u <= 0; p.x = lerp(1.0, p.x0, u); p.z = lerp(44 - i * 0.4, p.z0, u); }); } });
