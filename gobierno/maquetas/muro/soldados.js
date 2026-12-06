@@ -64,7 +64,7 @@ export const POSTURAS = {
   /* v9 · ABIERTO (le has parado el golpe): se lee por el cuerpo y no por un color. Trastabilla medio paso atrás, el brazo del aspis se le va
      hacia fuera y abajo (el pecho queda al descubierto), el tronco gira hacia su izquierda y se echa atrás. abre = [hacia fuera, hacia abajo] en grados,
      gira = el tronco sobre la cadera, atras = m del medio paso; todo entra en los primeros «rampa» cuadros del clip */
-  abiertoX: { base: 'abierto', abre: [30, 58], gira: 22, inclina: -15, atras: 0.3, rampa: 9 } };
+  abiertoX: { base: 'abierto', abre: [42, 16], gira: 22, inclina: -15, atras: 0.3, rampa: 9 }   /* v10f: el aspis se le va de canto hacia fuera pero SIGUE en su mano (con 58° abajo quedaba plano y no se leía) */ };
 function sintetiza(MOV, asta, nombres) {
   const C = MOV.clips, NB = 36, T0 = MOV.T, F = MOV.j.cuadros, iH = n => nombres.indexOf(n);
   const brazo = ['clavicle.R', 'shoulder01.R', 'upperarm01.R', 'upperarm02.R', 'lowerarm01.R', 'lowerarm02.R', 'wrist.R'].map(iH), pecho = iH('spine01'), wr = iH('wrist.R'), cad = iH('spine05');
@@ -203,8 +203,8 @@ function tine(mat, color, clave) {
 function silueta(mat, u) {
   const m = mat.clone(), ob = mat.onBeforeCompile;
   m.onBeforeCompile = (sh, r) => { ob(sh, r); sh.uniforms.uSil = u;
-    sh.vertexShader = 'varying float vArma;\n' + sh.vertexShader.replace('#include <project_vertex>', 'vArma = abs(aSet - 1.0) < 0.5 ? 1.0 : 0.0; transformed += normalize(objectNormal) * 0.022 * vArma;\n#include <project_vertex>');
-    sh.fragmentShader = 'uniform vec3 uSil; varying float vArma;\n' + sh.fragmentShader.replace(/}\s*$/, ' if (vArma < 0.5) discard; float fs = pow(1.0 - saturate(dot(normal, normalize(vViewPosition))), 1.5); vec3 rn = vec3(1.0, 0.33, 0.06) * min(1.0, 0.62 + 0.5 * fs) * uSil.r; gl_FragColor = vec4(rn, 0.93);   /* v10a: color PROPIO (rojo-naranja, tono ≈ 10°) con mezcla normal; sumado sobre el bronce daba oro */\n}'); };
+    sh.vertexShader = 'varying float vArma;\n' + sh.vertexShader.replace('#include <project_vertex>', 'vArma = abs(aSet - 1.0) < 0.5 ? 1.0 : 0.0; transformed += normalize(objectNormal) * 0.004 * vArma;\n#include <project_vertex>');
+    sh.fragmentShader = 'uniform vec3 uSil; varying float vArma;\n' + sh.fragmentShader.replace(/}\s*$/, ' if (vArma < 0.5) discard; float fs = pow(1.0 - saturate(dot(normal, normalize(vViewPosition))), 1.5); float mt = smoothstep(0.25, 0.5, abs(diffuseColor.r - diffuseColor.b) + diffuseColor.g * 0.4); vec3 rn = mix(vec3(0.95, 0.30, 0.05), vec3(1.0, 0.46, 0.12), mt) * (0.62 + 0.38 * (1.0 - fs)) * uSil.r; gl_FragColor = vec4(rn, 0.95);   /* v10f: el asta y la punta con su forma (casi pegado a la malla, 4 mm; el centro claro y los cantos oscuros como un cilindro; el metal de la punta algo más amarillo) */   /* v10a: color PROPIO (rojo-naranja, tono ≈ 10°) con mezcla normal; sumado sobre el bronce daba oro */\n}'); };
   m.side = THREE.FrontSide; m.transparent = true; m.blending = THREE.NormalBlending; m.depthWrite = false; m.polygonOffset = true; m.polygonOffsetFactor = -1; m.polygonOffsetUnits = -2; m.fog = false;
   m.customProgramCacheKey = () => 'ob-p1-aviso-arma'; return m;
 }
@@ -576,7 +576,7 @@ export async function crearHoplitas({ escena, cap = 96 }) {
     for (const lado of ['L', 'R']) { const ib = j.huesos.indexOf('foot.' + lado), vs = []; for (let i = 0; i < po.count; i++) if (si.getX(i) === ib && sw.getX(i) > 0.9) vs.push(i);
       const y0 = Math.min(...vs.map(i => po.getY(i))), bajos = vs.filter(i => po.getY(i) < y0 + 0.03);
       PTS['talon' + lado] = bajos.reduce((m, i) => po.getZ(i) < po.getZ(m) ? i : m); PTS['punta' + lado] = bajos.reduce((m, i) => po.getZ(i) > po.getZ(m) ? i : m); }
-    for (const [k, nom, alto] of [['cabeza', 'head', 1], ['mano', 'wrist.R', 0], ['cadera', 'spine05', 0]]) { const ib = j.huesos.indexOf(nom); let m = -1; for (let i = 0; i < po.count; i++) if (si.getX(i) === ib && sw.getX(i) > 0.9 && (m < 0 || (alto && po.getY(i) > po.getY(m)))) m = i; PTS[k] = m; }
+    for (const [k, nom, alto] of [['cabeza', 'head', 1], ['mano', 'wrist.R', 0], ['manoL', 'wrist.L', 0], ['cadera', 'spine05', 0]]) { const ib = j.huesos.indexOf(nom); let m = -1; for (let i = 0; i < po.count; i++) if (si.getX(i) === ib && sw.getX(i) > 0.9 && (m < 0 || (alto && po.getY(i) > po.getY(m)))) m = i; PTS[k] = m; }
     PTS.pecho = j.huesos.indexOf('spine03'); return PTS;
   }
   /* un vértice del nivel fino en el cuadro f de la tabla (espacio del modelo) */
