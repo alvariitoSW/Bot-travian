@@ -32,6 +32,9 @@ PN10 (`602ec02d`, 5,85 M de tope 6): examen 7,0 (Historias 6, Mundo vivo 5): bra
 ## Última hora (05:30): PN10b 7,75
 PN10b (3,05 M de tope 3): horoi cayendo y axon con letras ✔ (CA14 pantalla, CA15, CA16, CA23 ✔); examen 7,75. Abierta **PN10c** (etiqueta tarea:PN10c; 1 M, tope 2): brazo alzado, recuento, campesinas empujando. Si ≥ 8 → PN11.
 
+## Última hora (06:22): PN10c 8,0 → PN11 abierta
+PN10c (`47da10b`, 2,32 M de tope 2): examen **8,0, pasa**. Abierta **PN11** Salamina 594 (etiqueta tarea:PN11; 3 M, tope 6). Al acabar: si ≥ 8 → PN12; si < 8 → arreglo corto.
+
 ## Politeia (cadena PN8 → PN12, examen PN13, en `pl10-motor`)
 PN7g 7,5 (4,05 M, pasó el doble del tope: avisado); PN8 **8,2** (4,19 M); PN9 **8,1** (5,10 M); PN10 en marcha. Vuelta A ≈ 39 M de ~70.
 Leve que arrastra tres tareas: tocar con la cámara girando elige al de al lado (en PN10 con prioridad).
