@@ -5,9 +5,10 @@
   'use strict';
   const SIN_CASA = 'sin casa', LJ = 'licencia de juego', INV = 'Invención del juego (nombre inventado)';
 
+  // `antes` (solo 594): una de estas crisis llega antes que las deudas, al azar (null = ninguna); licencia de juego.
   // 12 estaciones jugadas + cierre en 479. `linea` = lo que cuenta la crónica al llegar. La estación de cada paso es licencia de juego salvo nota.
   const CALENDARIO = [
-    { anio: -594, estacion: 'primavera', nombre: 'Arcontado de Solón', crisis: [{ tipo: 'deudas', nivel: 1 }, { tipo: 'deudas', nivel: 1 }, { tipo: 'hambre', nivel: 2 }, { tipo: 'revuelta', nivel: 2 }], etiqueta: 'histórico', fuente: 'Aristóteles, Const. Aten. 5–6; Plutarco, Solón 14–15',
+    { anio: -594, estacion: 'primavera', nombre: 'Arcontado de Solón', crisis: { tipo: 'deudas', nivel: 2 }, antes: [null, { tipo: 'hambre', nivel: 2 }, { tipo: 'revuelta', nivel: 2 }], etiqueta: 'histórico', fuente: 'Aristóteles, Const. Aten. 5–6; Plutarco, Solón 14–15',
       linea: 'Atenas, 594 a.C. Eres arconte y las deudas ahogan a los campesinos.' },
     { anio: -594, estacion: 'verano', nombre: 'Salamina', crisis: { tipo: 'guerra', nivel: 1 }, etiqueta: 'probable', fuente: 'Plutarco, Solón 8–10',
       linea: 'Megara sigue dueña de Salamina. La ciudad pide una decisión.' },
@@ -126,7 +127,17 @@
     sucesion: '{nombre} toma el gobierno de la ciudad.',
     retiro: '{nombre} cede el gobierno y se retira a su casa.',
     avisoSucesion: 'La gente pregunta quién vendrá después de ti.',
-    resuelta: 'La crisis de {tipo} queda atrás.',
+    // PN8: la crisis resuelta por una acción tuya lo dice; la que cede sola o sigue no dice «queda atrás».
+    resueltaTu: { hambre: 'El hambre queda atrás: lo hiciste tú.', deudas: 'Las deudas quedan atrás: lo hiciste tú.', guerra: 'La guerra queda atrás: lo hiciste tú.', revuelta: 'La revuelta se apaga: lo hiciste tú.', peste: 'La peste queda atrás: lo hiciste tú.' },
+    cedeSola: { hambre: 'Hay grano en los almacenes y el hambre cede.' },
+    sigue: { hambre: 'El hambre sigue en las casas.', deudas: 'Las deudas siguen ahogando a la Montaña.', guerra: 'El enemigo sigue en la frontera.', revuelta: 'Los descontentos siguen en el ágora.', peste: 'La peste sigue en las calles.' },
+    // Causa contada de cada crisis que nace o sube al empezar una estación (CA10).
+    causa: { hambre: 'Llega mala cosecha y los graneros se vacían.', deudas: 'Tras un mal año, los campesinos vuelven a empeñar sus tierras.', guerra: 'Un enemigo se arma en la frontera.', revuelta: 'Los descontentos se juntan en el ágora.', peste: 'Llega una fiebre con los barcos.' },
+    causaHambre: 'Los almacenes se quedan sin grano.',
+    causaPeste: 'Con los dioses olvidados, llega una fiebre.',
+    golpeNobles: 'Los nobles de la Llanura arman a sus criados: si no lo atiendes, darán un golpe al cerrar la estación.',
+    intereses: 'Bajan los intereses, pero los mojones siguen en los campos.',
+    descuido: 'La gente murmura: el arconte no sale de casa y la ciudad se queda sin nadie que decida.',
     aviso3: {
       hambre: 'El hambre es ya extrema: si no se atiende, la ciudad se despoblará.',
       deudas: 'Las deudas son insoportables: si no se atienden, un hombre fuerte tomará el poder.',
@@ -151,9 +162,9 @@
   };
 
   // Deriva por cierre y por salto de años. `apoyo`: hacia donde tira el apoyo de los bandos en cada salto (provisional).
-  const DERIVA = { apoyo: 50, piedad: 3, concordiaMal: -8, concordiaBien: 2 };
+  const DERIVA = { apoyo: 50, piedad: 3, concordiaMal: -8, concordiaBien: 2, descuido: 4 };
   // Segunda crisis al azar al llegar a una estación (licencia de juego): probabilidad, tipos y probabilidad de nivel 2.
-  const EXTRA = { n: 3, prob: 0.9, alto: 0.6, tipos: ['hambre', 'deudas', 'guerra', 'revuelta', 'peste'] };
+  const EXTRA = { n: 3, prob: 0.9, alto: 0.6, max: 2, tipos: ['hambre', 'deudas', 'guerra', 'revuelta', 'peste'] };
   // ---- PN2 (gobierno/specs/PL10-PN2.md). Todos los números son provisionales. ----
   // Acciones nuevas sueltas; `req` lo comprueba el motor (naves, expedicion, devolver, juicio_amigos, juicio_pagar).
   ACCIONES.push(
@@ -165,9 +176,12 @@
   );
   // Leyes: se votan en la asamblea (pasa si 2 de 3 bandos tienen apoyo ≥ 45). `contra`: el bando que la odia.
   const LEYES = [
-    { id: 'seisactia', nombre: 'Quitar las cargas', accion: 'Proponer quitar las cargas (las deudas por la persona)', pasos: [0, 1], coste: { plata: 5 }, ef: { bandos: { montana: 8, llanura: -8 } }, bajaDeudas: true, contra: 'llanura', etiqueta: 'histórico', fuente: 'Aristóteles, Const. Aten. 6; Plutarco, Solón 15' },
+    // Dilema 1 · Las deudas (POLITEIA.md): tres salidas en la Asamblea de la primavera de 594; al aprobar una, las otras dos se retiran.
+    { id: 'seisactia', dilema: 'deudas', nombre: 'Quitar las cargas', accion: 'Quitar las cargas: borrar las deudas por la persona (gana la Montaña; pierden Llanura y Costa; plata −8)', pasos: [0, 1], coste: { plata: 8 }, ef: { bandos: { montana: 10, llanura: -8, costa: -6 } }, resuelveDeudas: true, contra: 'llanura', etiqueta: 'histórico', fuente: 'Aristóteles, Const. Aten. 6, 11.2–12; Plutarco, Solón 15–16' },
+    { id: 'reparto', dilema: 'deudas', nombre: 'Repartir la tierra', accion: 'Repartir la tierra de los nobles (gana mucho la Montaña; la Llanura se arma)', pasos: [0, 1], coste: {}, ef: { ciudad: { concordia: -4 }, bandos: { montana: 18, llanura: -16, costa: -4 } }, resuelveDeudas: true, golpe: true, contra: 'llanura', etiqueta: LJ, fuente: 'Const. Aten. 11.2–12; Plutarco, Solón 16 (los pobres pedían el reparto y Solón se negó; que se apruebe es licencia de juego)' },
+    { id: 'intereses', dilema: 'deudas', nombre: 'Bajar los intereses', accion: 'Bajar los intereses y no tocar la tierra (gana la Llanura; la Montaña sigue ahogada)', pasos: [0, 1], coste: {}, ef: { bandos: { llanura: 6, costa: 4, montana: -10 } }, frenaDeudas: true, contra: 'montana', etiqueta: 'probable', fuente: 'Const. Aten. 11.2–12; Plutarco, Solón 15–16 (una salida a medias que se discutió; reconstrucción razonada)' },
     { id: 'clases', nombre: 'Las cuatro clases por renta', accion: 'Proponer las cuatro clases por renta', pasos: [0, 2], coste: {}, ef: { bandos: { llanura: 4, montana: -2 } }, contra: 'montana', etiqueta: 'histórico', fuente: 'Aristóteles, Const. Aten. 7' },
-    { id: 'heliea', nombre: 'Apelar al tribunal del pueblo', accion: 'Proponer la apelación al tribunal del pueblo', pasos: [0, 4], coste: {}, ef: { bandos: { montana: 5 } }, contra: 'llanura', etiqueta: 'histórico', fuente: 'Aristóteles, Const. Aten. 9' },
+    { id: 'heliea', nombre: 'Apelar al tribunal del pueblo', accion: 'Proponer la apelación al tribunal del pueblo', pasos: [0, 4], coste: {}, ef: { bandos: { montana: 5, llanura: -4 } }, contra: 'llanura', etiqueta: 'histórico', fuente: 'Aristóteles, Const. Aten. 9' },
     { id: 'tribus', nombre: 'Las diez tribus', accion: 'Proponer las diez tribus', pasos: [6, 8], coste: {}, ef: { ciudad: { concordia: 5 }, bandos: { costa: 6, llanura: -6 } }, contra: 'llanura', etiqueta: 'histórico', fuente: 'Heródoto 5.66–69; Aristóteles, Const. Aten. 21' },
     { id: 'naval', nombre: 'La plata del Laurión, a las naves', accion: 'Proponer gastar la plata del Laurión en naves', pasos: [9, 10], coste: {}, ef: { ciudad: { naves: 100 }, bandos: { costa: 8, montana: 4, llanura: -6 } }, contra: 'llanura', etiqueta: 'histórico', fuente: 'Heródoto 7.144; Aristóteles, Const. Aten. 22.7' }
   ];
@@ -253,6 +267,6 @@
     { id: 'busqueda', nombre: 'La búsqueda', plantilla: 'Fue una búsqueda: perseguiste una meta lejana y la alcanzaste como {fin}.' },
     { id: 'comedia', nombre: 'Comedia', plantilla: 'Fue una comedia: muchos enredos y un pacto final te hicieron {fin}.' }
   ].map(t => Object.assign({ etiqueta: LJ, fuente: TRAMA_FUENTE }, t));
-  const DATOS = { FINALES, TRAMAS, EXTRA, DERIVA, CALENDARIO, CIERRE, ESTACION, PERSONAS, NOMBRES, CASAS_INV, CRISIS, ACCIONES, CERRAR, HILOS, TEXTOS, LEYES, OBRAS, RUTAS, COLONIAS, ISLAS, EXPEDICION: { botin: 25, perdida: 10, prob: 0.5 }, FLOTA: { cadaNaves: 25 }, DESASTRE: { base: 0.15, pocas: 0.2, pobre: 0.2 }, OSTRACISMO: { desdePaso: 9, apoyo: 35 }, JUICIO: { prestamos: 3 }, VOTO: { minApoyo: 45, minSi: 2 }, DEROGA: { concordia: 30, prob: 0.3, probSucesion: 0.5 } };
+  const DATOS = { FINALES, TRAMAS, EXTRA, DERIVA, CALENDARIO, CIERRE, ESTACION, PERSONAS, NOMBRES, CASAS_INV, CRISIS, ACCIONES, CERRAR, HILOS, TEXTOS, LEYES, OBRAS, RUTAS, COLONIAS, ISLAS, EXPEDICION: { botin: 25, perdida: 10, prob: 0.5 }, FLOTA: { cadaNaves: 25 }, DESASTRE: { base: 0.15, pocas: 0.2, pobre: 0.2 }, OSTRACISMO: { desdePaso: 9, apoyo: 38 }, JUICIO: { prestamos: 3 }, VOTO: { minApoyo: 45, minSi: 2 }, DEROGA: { concordia: 30, prob: 0.3, probSucesion: 0.5 } };
   if (typeof module !== 'undefined' && module.exports) module.exports = DATOS; else root.POLITEIA_MOTOR_DATOS = DATOS;
 })(typeof self !== 'undefined' ? self : this);

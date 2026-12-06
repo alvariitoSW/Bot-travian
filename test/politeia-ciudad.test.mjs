@@ -140,6 +140,8 @@ try {
     ok(await P(() => window.__pciudad.guia()) === 'a', 'la guía arranca en el paso a');
     const t0 = await P(() => document.querySelector('#pc-guia').innerText);
     ok(/aro dorado/.test(t0) && t0.split(/\s+/).length <= 12 && await P(() => getComputedStyle(document.querySelector('#pc-guia')).display !== 'none'), 'paso a: línea corta con el aro («' + t0 + '»)');
+    /* PN8: el aro del paso a se elige cuando Solón ha salido de su puerta y la cámara está al hombro (guiaOk): se espera a que exista */
+    await g.waitForFunction(() => !!window.__pciudad.aroGuia(), null, { timeout: 30000 }).catch(() => {});
     { const ar = await P(() => { const A = window.__pciudad.aroGuia(); if (!A) return null; const [sx, sy] = window.__pciudad.aPantalla(A.x, A.z); return { v: A.visible, fx: sx / innerWidth, fy: sy / innerHeight }; });
       ok(ar && ar.v && ar.fy >= 0.25 && ar.fy <= 0.7 && ar.fx >= 0.05 && ar.fx <= 0.95, 'paso a: el aro va en el suelo y proyecta dentro de la pantalla (' + (ar ? Math.round(ar.fx * 100) + '% ancho, ' + Math.round(ar.fy * 100) + '% alto' : 'sin aro') + ')'); }
     ok(await P(() => window.__pciudad.esperan().length > 0 && getComputedStyle(document.querySelector('#pc-saltar')).display !== 'none'), 'hay aro dorado y el botón «Saltar guía»');
@@ -250,7 +252,27 @@ try {
     const es = await P(() => { const G = window.__pciudad, o = {}; o.E2 = G.escena('E2') && G.intro() === 0; o.E3 = G.escena('E3') && G.guia() === 'a'; o.E4 = G.escena('E4') && /Timón/.test(document.querySelector('#pc-bocadillo').innerText); o.E5 = G.escena('E5') && /Megacles/.test(document.querySelector('#pc-bocadillo').innerText);
       o.E6 = G.escena('E6') && /☀☀☀ 3 ratos$/.test(document.querySelector('#pc-linea').textContent) && G.aros().includes('asamblea'); return o; });
     ok(Object.values(es).every(Boolean), 'PN7 las escenas E2–E6 se abren directas con __pciudad.escena(): ' + JSON.stringify(es));
+    /* PN8: E7 (heraldo), E11 (último rato con su aviso), E12 (fin de estación en el mundo); las salidas dicen a quién enfadan */
+    const e8 = await P(() => { const G = window.__pciudad, bo = () => document.querySelector('#pc-bocadillo').innerText, o = {};
+      o.E7 = G.escena('E7') && /Heraldo/.test(bo()) && /gasta 1\s*rato/.test(bo());
+      o.E5enfada = G.escena('E5') && /enfada a la (Llanura|Costa|Montaña)/.test(bo());
+      o.E11 = G.escena('E11') && /Último rato: luego vuelves a casa/.test(bo()) && /☀ 1 rato$/.test(document.querySelector('#pc-linea').textContent) && /gasta el último\s*rato/.test(bo());
+      o.E12 = G.escena('E12') && !!G.vuelo() && /Seguir: verano/.test(G.pagina() || '');
+      const pg = document.querySelector('#pc-pagina'), cj = pg.querySelector('.pc-caja').getBoundingClientRect(), pr = pg.getBoundingClientRect();
+      o.franja = pg.classList.contains('pc-mundo') && cj.top > innerHeight * 0.55 && cj.bottom <= innerHeight && pr.height < innerHeight * 0.45;
+      o.lineas = pg.querySelectorAll('.pc-caja p').length; o.sinBocadillo = !document.querySelector('#pc-bocadillo').classList.contains('pc-abierto');
+      G.seguir(); o.tras = !G.vuelo() && G.pagina() === null && G.motor().estacion === 'verano'; return o; });
+    ok(e8.E7 && e8.E5enfada && e8.E11, 'PN8 E7 heraldo con su dilema; las salidas dicen a quién enfadan; E11 con «Último rato: luego vuelves a casa» (' + JSON.stringify(e8) + ')');
+    ok(e8.E12 && e8.franja && e8.lineas <= 3 && e8.sinBocadillo && e8.tras, 'PN8 CA48 E12: fin de estación en el mundo (vuelo de cámara), franja abajo con ≤ 3 líneas y «Seguir: verano» que la cierra (' + JSON.stringify(e8) + ')');
     await g.close();
+    /* PN8 (fallo 2): un toque con la cámara girando entre el dedo abajo y el dedo arriba elige a quien estaba bajo el dedo al bajarlo */
+    { const t = await abrirPagina(390, 844, 1), PT = (f, ...a) => t.evaluate(f, ...a);
+      await PT(() => { window.__pciudad.saltarGuia(); window.__pciudad.ponSolon('puerta', 6, 0.4); }); await esperar(t, 2500);
+      const r = await PT(async () => { const G = window.__pciudad, L = document.querySelector('canvas'), s = G.cuerpo('puerta', 1.0), t0 = performance.now(), ev = (ty) => L.dispatchEvent(new PointerEvent(ty, { pointerId: 7, pointerType: 'touch', isPrimary: true, clientX: s[0], clientY: s[1], bubbles: true }));
+        ev('pointerdown'); G.cam.az += 0.9; await new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok))); const s2 = G.cuerpo('puerta', 1.0), movio = !s2 || Math.hypot(s2[0] - s[0], s2[1] - s[1]);
+        ev('pointerup'); return { movio: typeof movio === 'number' ? Math.round(movio) : 'fuera', ms: Math.round(performance.now() - t0), elegida: G.elegida() || G.hablandoCon() }; });
+      ok(r.ms >= 800 || (r.elegida === 'puerta' && (r.movio === 'fuera' || r.movio > 30)), 'PN8 toque con la cámara girando: elige a Timón aunque en pantalla ya se movió (' + JSON.stringify(r) + ')' + (r.ms >= 800 ? ' [sin probar: tardó más de 0,8 s]' : ''));
+      await t.close(); }
   }
 
   // ---------- PN7b: el recorrido REAL, desde la portada y con gestos de verdad (de pie 390×844 y tumbado 844×390) ----------

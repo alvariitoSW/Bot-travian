@@ -24,7 +24,7 @@
     const M = { v: 2, rng: (o.semilla == null ? 1 : o.semilla) | 0, epoca: 'atenas-594-479', paso: 0, anio: D.CALENDARIO[0].anio, estacion: D.CALENDARIO[0].estacion, ratos: 4,
       ciudad: { grano: 50, plata: 40, concordia: 60, piedad: 50, naves: 20 }, bandos: {}, personas: [], gobernante: 'solon', casa: 'codro', crisis: [], hilos: [], cronica: [], fin: null, foto: null,
       cuenta: { llamadas: 0, estaciones: 0, muertesGob: 0, retiros: 0, sucesiones: 0, repeticiones: 0, susto: false, derrotas: {} }, sig: 1, bajo: { llanura: 0, costa: 0, montana: 0 }, negativos: 0, aviso: false,
-      leyes: {}, obras: [], rutas: [], colonias: [], islas: [], prestamos: 0, juicio: null, ostraka: null, naufragio: null, d10: false,
+      leyes: {}, obras: [], rutas: [], colonias: [], islas: [], prestamos: 0, descuido: 0, nuevas: 0, juicio: null, ostraka: null, naufragio: null, d10: false,
       linaje: [{ id: 'solon', nombre: 'Solón', casa: 'codro', desde: D.CALENDARIO[0].anio, hasta: null, como: 'inicio' }],
       logros: { salamina: false, retiroSabio: false, crisisVencidas: 0, nivel3Vencidas: 0 }, avisos: {}, libro: [], libroPrev: [] };
     az(M); az(M);
@@ -41,8 +41,10 @@
     const c = D.CALENDARIO[M.paso];
     M.anio = c.anio; M.estacion = c.estacion; M.ratos = 4;
     nota(M, 'epoca', c.linea);
-    if (c.crisis) { const o = Array.isArray(c.crisis) ? c.crisis[ent(M, c.crisis.length)] : c.crisis; poner(M, o.tipo, o.nivel); }
-    for (let k = 0; k < D.EXTRA.n; k++) if (M.paso > 0 && M.paso < D.CALENDARIO.length - 1 && az(M) < D.EXTRA.prob) poner(M, D.EXTRA.tipos[ent(M, D.EXTRA.tipos.length)], 1 + (az(M) < D.EXTRA.alto ? 1 : 0));
+    if (c.antes) { const o = c.antes[ent(M, c.antes.length)]; if (o) poner(M, o.tipo, o.nivel); }
+    if (c.crisis) { const o = Array.isArray(c.crisis) ? c.crisis[ent(M, c.crisis.length)] : c.crisis; poner(M, o.tipo, o.nivel, M.paso > 0 ? D.TEXTOS.causa[o.tipo] : null); }
+    // CA11: como mucho D.EXTRA.max crisis nuevas entre el cierre y la llegada (M.nuevas se pone a 0 al cerrar).
+    for (let k = 0; k < D.EXTRA.n; k++) if ((M.nuevas || 0) < D.EXTRA.max && M.paso > 0 && M.paso < D.CALENDARIO.length - 1 && az(M) < D.EXTRA.prob) poner(M, D.EXTRA.tipos[ent(M, D.EXTRA.tipos.length)], 1 + (az(M) < D.EXTRA.alto ? 1 : 0), true);
     for (const h of M.hilos) {
       const def = D.HILOS.find(x => x.id === h.id), et = def.etapas[h.paso];
       if (!et || M.paso < et.paso) continue;
@@ -54,9 +56,11 @@
     M.foto = null; M.foto = JSON.stringify(M);
   }
 
-  function poner(M, tipo, nivel) {
-    let c = M.crisis.find(x => x.tipo === tipo);
-    if (c) { if (nivel > c.nivel) { c.nivel = nivel; c.desde = M.paso; c.atend = false; } } else { c = { tipo, nivel, max: nivel, aviso: false, desde: M.paso, atend: false }; M.crisis.push(c); }
+  // Nace o sube una crisis. `causa`: texto que la crónica cuenta (true = el de D.TEXTOS.causa); se apunta solo si nace o sube (CA10).
+  function poner(M, tipo, nivel, causa) {
+    let c = M.crisis.find(x => x.tipo === tipo), cambia = false;
+    if (c) { if (nivel > c.nivel) { c.nivel = nivel; c.desde = M.paso; c.atend = false; cambia = true; } } else { c = { tipo, nivel, max: nivel, aviso: false, desde: M.paso, atend: false }; M.crisis.push(c); M.nuevas = (M.nuevas || 0) + 1; cambia = true; }
+    if (cambia && causa) M.cronica.push({ anio: M.anio, estacion: M.estacion, tipo: 'causa', texto: causa === true ? D.TEXTOS.causa[tipo] : causa, quien: null, crisis: tipo });
     c.max = Math.max(c.max || 0, c.nivel);
     if (c.nivel >= 3 && !c.aviso) { c.aviso = true; avisarCrisis(M, tipo); }
   }
@@ -88,9 +92,12 @@
     if (M.fin) return [];
     const a = [], inv = M.estacion === 'invierno';
     const add = x => { if (!(x.lugar === 'puerto' && inv) && paga(M, x.coste)) a.push({ id: x.id, lugar: x.lugar, texto: x.texto, coste: x.coste }); };
-    for (const c of M.crisis) for (const k of ['a', 'b']) { if (k === 'b' && c.tipo === 'guerra' && M.ciudad.naves < 10) continue; const d = D.CRISIS[c.tipo][k]; add({ id: 'atender_' + k + ':' + c.tipo, lugar: d.lugar, texto: d.texto + ' (' + D.CRISIS[c.tipo].nombre.toLowerCase() + ', nivel ' + c.nivel + ')', coste: d.coste }); }
+    // Dilemas primero: sus salidas son las tres primeras de la Asamblea. Mientras está abierto, la Asamblea solo trata el dilema (las crisis se atienden con su otra salida).
+    const dil = D.LEYES.filter(l => l.dilema && ventana(M, l)), abierto = new Set(dil.map(l => l.dilema));
+    for (const l of dil) add({ id: 'ley_' + l.id, lugar: 'asamblea', texto: l.accion, coste: l.coste });
+    for (const c of M.crisis) for (const k of ['a', 'b']) { if (k === 'b' && c.tipo === 'guerra' && M.ciudad.naves < 10) continue; if (abierto.size && D.CRISIS[c.tipo][k].lugar === 'asamblea') continue; const d = D.CRISIS[c.tipo][k]; add({ id: 'atender_' + k + ':' + c.tipo, lugar: d.lugar, texto: d.texto + ' (' + D.CRISIS[c.tipo].nombre.toLowerCase() + ', nivel ' + c.nivel + ')', coste: d.coste }); }
     for (const x of D.ACCIONES) if (!x.req || cumple(M, x.req)) add(x);
-    for (const l of D.LEYES) if (!M.leyes[l.id] && M.paso >= l.pasos[0] && M.paso <= l.pasos[1]) add({ id: 'ley_' + l.id, lugar: 'asamblea', texto: l.accion, coste: l.coste });
+    for (const l of D.LEYES) if (!l.dilema && ventana(M, l)) add({ id: 'ley_' + l.id, lugar: 'asamblea', texto: l.accion, coste: l.coste });
     for (const o of D.OBRAS) if (!M.obras.includes(o.id) && M.paso >= o.desde) add({ id: 'obra_' + o.id, lugar: o.lugar, texto: o.accion, coste: o.coste });
     for (const r of D.RUTAS) if (!M.rutas.includes(r.id)) add({ id: 'ruta_' + r.id, lugar: 'puerto', texto: r.accion, coste: r.coste });
     for (const c of D.COLONIAS) if (!M.colonias.includes(c.id) && M.paso >= c.desde) add({ id: 'colonia_' + c.id, lugar: 'puerto', texto: c.accion, coste: c.coste });
@@ -99,6 +106,8 @@
     return a;
   }
 
+  // Ley que se puede proponer ahora: sin votar antes, dentro de sus pasos y, si es de un dilema, sin otra salida aprobada.
+  function ventana(M, l) { return !M.leyes[l.id] && M.paso >= l.pasos[0] && M.paso <= l.pasos[1] && !(l.dilema && D.LEYES.some(y => y.dilema === l.dilema && M.leyes[y.id])); }
   function aplica(M, ef) {
     for (const k in (ef.ciudad || {})) M.ciudad[k] = clamp(M.ciudad[k] + ef.ciudad[k], k === 'plata' ? -999 : 0, k === 'plata' ? 99999 : (k === 'grano' ? 200 : (k === 'naves' ? 999 : 100)));
     for (const b in (ef.bandos || {})) M.bandos[b].apoyo = clamp(M.bandos[b].apoyo + ef.bandos[b], 0, 100);
@@ -109,10 +118,10 @@
   function dif(a, b) { const d = {}; for (const k in b) if (b[k] !== a[k]) d[k] = b[k] - a[k]; return d; }
   const nomBando = b => { b = b.replace('montana', 'montaña'); return b.charAt(0).toUpperCase() + b.slice(1); };
   const lista = a => a.length ? a.map(nomBando).join(' y ') : 'nadie';
-  // Baja un nivel una crisis; si llega a 0 se resuelve y cuenta en los logros.
+  // Baja un nivel una crisis por una acción del jugador; si llega a 0 se resuelve («lo hiciste tú») y cuenta en los logros.
   function bajaCrisis(M, c) {
     c.nivel--;
-    if (c.nivel <= 0) { M.crisis.splice(M.crisis.indexOf(c), 1); nota(M, 'crisis', fmt(D.TEXTOS.resuelta, { tipo: D.CRISIS[c.tipo].nombre.toLowerCase() })); M.logros.crisisVencidas++; if ((c.max || 0) >= 3) M.logros.nivel3Vencidas++; }
+    if (c.nivel <= 0) { M.crisis.splice(M.crisis.indexOf(c), 1); nota(M, 'crisis', D.TEXTOS.resueltaTu[c.tipo]); M.logros.crisisVencidas++; if ((c.max || 0) >= 3) M.logros.nivel3Vencidas++; }
   }
   function derogar(M, l) { M.leyes[l.id] = 'derogada'; nota(M, 'ley', fmt(D.TEXTOS.deroga, { nombre: l.nombre })); }
   // Derogación de leyes por un bando (prob. p): una ley en pie cuyo `contra` sea ese bando.
@@ -161,7 +170,11 @@
       if (si.length >= D.VOTO.minSi) {
         M.ciudad.plata -= co.plata || 0; M.leyes[l.id] = 'en_pie'; aplica(M, l.ef);
         nota(M, 'ley', 'La asamblea aprueba «' + l.nombre + '»' + voto);
-        if (l.bajaDeudas) { const c = M.crisis.find(y => y.tipo === 'deudas'); if (c) bajaCrisis(M, c); }
+        const cd = M.crisis.find(y => y.tipo === 'deudas');
+        if (l.resuelveDeudas && cd) { cd.nivel = 1; bajaCrisis(M, cd); }
+        if (l.frenaDeudas) { nota(M, 'ley', D.TEXTOS.intereses); if (cd) { cd.atend = true; nota(M, 'crisis', D.TEXTOS.sigue.deudas); } }
+        // Golpe de los nobles: revuelta a nivel 3 que cae al cerrar esta estación si no se atiende.
+        if (l.golpe) { poner(M, 'revuelta', 3, D.TEXTOS.golpeNobles); const r = M.crisis.find(y => y.tipo === 'revuelta'); r.desde = M.paso - 1; r.atend = false; }
       } else nota(M, 'ley', 'La asamblea rechaza «' + l.nombre + '»' + voto);
     } else if (id.startsWith('obra_')) {
       const o = D.OBRAS.find(y => 'obra_' + y.id === id); M.obras.push(o.id); aplica(M, o.ef); nota(M, 'obra', 'Atenas levanta: ' + o.nombre + '.');
@@ -256,7 +269,9 @@
   }
   function cerrar0(M) {
     const es = D.ESTACION[M.estacion], cu = M.ciudad;
-    M.cuenta.estaciones++;
+    M.cuenta.estaciones++; M.nuevas = 0;
+    // CA12: cerrar sin hacer nada tiene un aviso y un coste visible (M.descuido: estaciones seguidas sin actuar).
+    if (M.ratos >= 4) { M.descuido = (M.descuido || 0) + 1; avisar(M, 'descuido', D.TEXTOS.descuido); cu.concordia = clamp(cu.concordia - D.DERIVA.descuido, 0, 100); } else M.descuido = 0;
     cu.plata += es.plata + D.RUTAS.reduce((n, r) => n + (M.rutas.includes(r.id) ? r.renta : 0), 0) - Math.floor(cu.naves / D.FLOTA.cadaNaves); cu.grano = clamp(cu.grano + es.grano, 0, 200);
     if (es.mala && az(M) < es.mala) { cu.grano = clamp(cu.grano + es.malaGrano, 0, 200); nota(M, 'cosecha', 'La cosecha sale mala.'); }
     for (const c of M.crisis) if (c.tipo === 'guerra' || c.tipo === 'deudas') cu.plata -= 3 * c.nivel;
@@ -266,10 +281,12 @@
       if (c.nivel >= 3) { const d = D.CRISIS[c.tipo].derrota; return derrota(M, c.tipo === 'revuelta' && cu.concordia < 25 ? 'd4' : d), M; }
       c.nivel++; c.max = Math.max(c.max || 0, c.nivel); if (c.nivel === 3) M.cuenta.susto = true; if (c.nivel === 3 && !c.aviso) { c.aviso = true; avisarCrisis(M, c.tipo); }
     }
+    // Las que siguen sin atender lo dicen (no «queda atrás»).
+    for (const c of M.crisis) if (!c.atend && c.tipo !== 'hambre') nota(M, 'crisis', D.TEXTOS.sigue[c.tipo]);
     for (const c of M.crisis) c.atend = false;
-    if (cu.grano < 25) poner(M, 'hambre', 1); else if (cu.grano >= 50) { const h = M.crisis.find(c => c.tipo === 'hambre'); if (h) M.crisis.splice(M.crisis.indexOf(h), 1); }
+    if (cu.grano < 25) poner(M, 'hambre', 1, D.TEXTOS.causaHambre); else if (cu.grano >= 50) { const h = M.crisis.find(c => c.tipo === 'hambre'); if (h) { M.crisis.splice(M.crisis.indexOf(h), 1); nota(M, 'crisis', D.TEXTOS.cedeSola.hambre); } }
     cu.piedad = clamp(cu.piedad - D.DERIVA.piedad, 0, 100);
-    if (cu.piedad < 30 && az(M) < 0.1) poner(M, 'peste', 1);
+    if (cu.piedad < 30 && az(M) < 0.1 && !M.nuevas) poner(M, 'peste', 1, D.TEXTOS.causaPeste);
     // Bandos y concordia.
     let bajos = 0;
     for (const b of BANDOS) { const a = M.bandos[b].apoyo; if (a < 30) bajos++; M.bajo[b] = a < 10 ? M.bajo[b] + 1 : 0; }
@@ -328,7 +345,7 @@
     const g = pers(M, M.gobernante);
     return { anio: M.anio, estacion: M.estacion, ratos: M.ratos, paso: M.paso, gobernante: g.nombre, edad: edadDe(M, g), enfermo: g.enfermo, casa: M.casa, ciudad: Object.assign({}, M.ciudad),
       bandos: BANDOS.map(b => ({ id: b, apoyo: M.bandos[b].apoyo })), crisis: M.crisis.map(c => ({ tipo: c.tipo, nivel: c.nivel })), fin: M.fin,
-      plata: M.ciudad.plata, naves: M.ciudad.naves, estacionN: M.paso + 1, de: 12, amenazas: amenazas(M), leyes: Object.assign({}, M.leyes), guia: D.TEXTOS.guia };
+      plata: M.ciudad.plata, naves: M.ciudad.naves, descuido: M.descuido || 0, estacionN: M.paso + 1, de: 12, amenazas: amenazas(M), leyes: Object.assign({}, M.leyes), guia: D.TEXTOS.guia };
   }
 
   function firma(M) {

@@ -70,7 +70,7 @@ const muereG = (mod) => { const M = MO.nueva({ semilla: 6 }); M.paso = 3; M.anio
 { const M = MO.nueva({ semilla: 9 }); M.bandos.llanura.apoyo = 60; M.bandos.costa.apoyo = 60; M.bandos.montana.apoyo = 20;
   const plata0 = M.ciudad.plata; MO.jugar(M, 'ley_seisactia');
   const l = M.cronica.filter(c => c.tipo === 'ley').pop();
-  ok(M.leyes.seisactia === 'en_pie' && l && l.texto.includes('aprueba') && l.texto.includes('Sí: Llanura y Costa; No: Montaña') && M.ciudad.plata === plata0 - 5, 'ley aprobada: en pie, cuesta 5 y la crónica dice el voto («' + (l && l.texto) + '»)');
+  ok(M.leyes.seisactia === 'en_pie' && l && l.texto.includes('aprueba') && l.texto.includes('Sí: Llanura y Costa; No: Montaña') && M.ciudad.plata === plata0 - 8, 'ley aprobada: en pie, cuesta 8 y la crónica dice el voto («' + (l && l.texto) + '»)');
   const N = MO.nueva({ semilla: 9 }); N.bandos.llanura.apoyo = 60; N.bandos.costa.apoyo = 30; N.bandos.montana.apoyo = 30; const p0 = N.ciudad.plata; MO.jugar(N, 'ley_seisactia');
   const l2 = N.cronica.filter(c => c.tipo === 'ley').pop();
   ok(!N.leyes.seisactia && l2.texto.includes('rechaza') && l2.texto.includes('Sí: Llanura; No: Costa y Montaña') && N.ciudad.plata === p0 && N.ratos === 3, 'ley rechazada: no se paga, gasta un rato y la crónica dice el voto («' + l2.texto + '»)'); }
@@ -297,5 +297,69 @@ for (const m of META_BOTS) { const f = m.slice(5); ok((T[m].fin[f] || 0) >= 1 &&
 { const a = MO.cronica(partidaBot('listo', 11).M), b = MO.cronica(partidaBot('listo', 12).M);
   ok(a.parrafos.join('|') !== b.parrafos.join('|') && a.parrafos.length >= 4, 'dos semillas del bot listo dan crónicas de párrafos distintos');
   console.log('\n===== CRÓNICA, bot listo, semilla 11 =====\n' + a.titulo + ' [' + a.clase + ': ' + a.id + '] trama: ' + a.trama.nombre + ' — ' + a.trama.linea + '\n\n' + a.parrafos.join('\n\n') + '\n\nLegado: ' + a.legado + '\nRozados: ' + a.rozados.map(r => r.nombre + ' (' + r.falta + ')').join('; ') + '\nLo que pasó de verdad: ' + a.deVerdad.map(d => d.fecha + ' ' + d.texto).join(' | ') + '\nPersonajes: ' + a.personajes.map(p => p.nombre + (p.real ? '' : ' [' + p.etiqueta + ']')).join(', ') + '\n'); }
+
+// ---- PN8: Dilema 1 y criterios CA8–CA12 (gobierno/specs/POLITEIA.md). ----
+{ const D = MO.datos;
+  // Dilema 1: las tres salidas, juntas y primeras de la Asamblea en la primavera de 594; cada una baja algo.
+  const M = MO.nueva({ semilla: 5 }), asam = MO.acciones(M).filter(a => a.lugar === 'asamblea').map(a => a.id);
+  ok(asam.slice(0, 3).join() === 'ley_seisactia,ley_reparto,ley_intereses' && M.anio === -594 && M.estacion === 'primavera', 'CA8 dilema 1: las tres salidas son las tres primeras de la Asamblea en la primavera de 594 (' + asam.join(' ') + ')');
+  ok(!asam.includes('atender_a:deudas'), 'CA8 dilema 1: mientras está abierto, «Cancelar las deudas» no compite con «Quitar las cargas»');
+  const prueba = (id) => { const N = MO.nueva({ semilla: 5 }), a = MO.foto2(N); MO.jugar(N, id); return { N, d: MO.dif(a, MO.foto2(N)) }; };
+  const A = prueba('ley_seisactia'), B = prueba('ley_reparto'), C = prueba('ley_intereses');
+  ok(A.d.montana > 0 && A.d.llanura < 0 && A.d.costa < 0 && A.d.plata < 0 && !A.N.crisis.some(c => c.tipo === 'deudas') && A.N.cronica.some(c => c.texto === D.TEXTOS.resueltaTu.deudas), '(a) Quitar las cargas: gana la Montaña, pierden Llanura, Costa y plata; las deudas quedan atrás «lo hiciste tú» (' + JSON.stringify(A.d) + ')');
+  ok(B.d.montana >= 15 && B.d.llanura <= -15 && MO.amenazas(B.N).some(x => x.derrota === 'd3' && x.cuando === 'al cerrar'), '(b) Repartir la tierra: la Montaña gana mucho, la Llanura baja mucho y queda un golpe «al cerrar» (' + JSON.stringify(B.d) + ')');
+  ok(C.d.llanura > 0 && C.d.montana < 0 && C.N.crisis.some(c => c.tipo === 'deudas') && !C.N.cronica.some(c => /queda.? atrás/.test(c.texto)) && C.N.cronica.some(c => c.texto === D.TEXTOS.sigue.deudas), '(c) Bajar los intereses: gana la Llanura, baja la Montaña, la crisis de deudas sigue y la crónica no dice «queda atrás» (' + JSON.stringify(C.d) + ')');
+  ok(MO.acciones(A.N).every(a => !['ley_reparto', 'ley_intereses'].includes(a.id)), 'dilema 1: aprobada una salida, las otras dos se retiran');
+  ok(['seisactia', 'reparto', 'intereses'].every(id => { const l = D.LEYES.find(x => x.id === id); return l.fuente && ['histórico', 'probable', 'licencia de juego'].includes(l.etiqueta); }), 'dilema 1: cada salida lleva etiqueta y fuente');
+  // Verdad en el resumen: cerrar sin tocar las deudas no dice «queda atrás».
+  { const P = MO.nueva({ semilla: 5 }); MO.jugar(P, 'cerrar'); const t = P.cronica.map(c => c.texto); ok(!t.some(x => /queda.? atrás/.test(x)) && t.includes(D.TEXTOS.sigue.deudas), 'resumen: sin actuar, las deudas «siguen ahogando a la Montaña» y nada «queda atrás»'); }
+
+  // CA8: toda acción de dilema/atender/ley ofrecida baja algo (efecto o coste), en 200 semillas del bot al azar.
+  const baja = id => {
+    let x;
+    if (id.startsWith('atender_')) { const [k, t] = id.slice(8).split(':'); x = D.CRISIS[t][k]; }
+    else x = D.LEYES.find(l => 'ley_' + l.id === id);
+    const co = x.coste || {}, ef = x.ef || {};
+    return (co.plata > 0 || co.grano > 0) || Object.values(ef.ciudad || {}).some(v => v < 0) || Object.values(ef.bandos || {}).some(v => v < 0);
+  };
+  const vistas = new Set(), sinBaja = new Set();
+  for (let s = 1; s <= 200; s++) { const N = MO.nueva({ semilla: s }), r = rngB(s); let k = 0;
+    while (!N.fin && k++ < 300) { const as = MO.acciones(N); for (const a of as) if (/^(atender_|ley_)/.test(a.id)) { vistas.add(a.id); if (!baja(a.id)) sinBaja.add(a.id); } MO.jugar(N, as[Math.floor(r() * as.length)].id); } }
+  ok(vistas.size >= 10 && sinBaja.size === 0, 'CA8: 100 % de las acciones de dilema, atender o ley ofrecidas bajan algún bando o recurso (' + vistas.size + ' distintas; sin bajada: ' + ([...sinBaja].join(' ') || 'ninguna') + ')');
+
+  // CA9: «siempre la primera» ≤ 40 %; listo 50–90 %; diferencia ≥ 30 puntos.
+  let pri = 0; for (let s = 1; s <= 200; s++) { const r = juega(s, 400); if (r.M.fin && r.M.fin.clase === 'final') pri++; }
+  const pPri = 100 * pri / 200;
+  ok(pPri <= 40 && T.listo.pct >= 50 && T.listo.pct <= 90 && T.listo.pct - pPri >= 30, 'CA9: siempre la primera ' + pPri + ' % (≤ 40), listo ' + T.listo.pct + ' % (50–90), diferencia ' + (T.listo.pct - pPri) + ' puntos (≥ 30)');
+
+  // CA10 y CA11: por cada paso de estación, crisis atendidas que vuelven sin causa y crisis nuevas.
+  let sinCausa = 0, vueltas = 0, tr = 0, nuevas = 0, maxN = 0;
+  for (const bot of ['listo', 'azar', 'pasivo']) for (let s = 1; s <= 200; s++) {
+    const N = MO.nueva({ semilla: s }), r = rngB(s * 7 + 3); let k = 0, atend = {};
+    while (!N.fin && k++ < 400) {
+      const as = MO.acciones(N), id = BOT[bot](N, as, r), p = N.paso, ini = N.cronica.length;
+      // Estado justo antes de cerrar: la misma acción sobre una copia que no cierra.
+      const C = JSON.parse(JSON.stringify(N)); C.ratos = 99; if (id !== 'cerrar') MO.jugar(C, id);
+      MO.jugar(N, id);
+      if (id.startsWith('atender_') || /^ley_(seisactia|reparto|intereses)$/.test(id)) { const t = id.startsWith('ley_') ? 'deudas' : id.split(':')[1], cc = C.crisis.find(x => x.tipo === t); if (!cc || cc.atend) atend[t] = true; } // atendida de verdad (no la flota que naufraga)
+      if (N.paso === p) continue;
+      // Ha cerrado: comparo con las crisis que había justo antes de cerrar.
+      if (!N.fin) {
+        const pre = C.crisis, causas = N.cronica.slice(ini).filter(c => c.tipo === 'causa').map(c => c.crisis);
+        for (const t in atend) { const c = N.crisis.find(x => x.tipo === t), c0 = pre.find(x => x.tipo === t); if (c && (!c0 || c.nivel > c0.nivel)) { vueltas++; if (!causas.includes(t)) { sinCausa++; if (process.env.CA10) console.log('CA10?', bot, s, t, JSON.stringify(c0), JSON.stringify(c), JSON.stringify(N.cronica.slice(ini).map(x => x.tipo + ':' + x.texto))); } } }
+        const nu = N.crisis.filter(c => !pre.some(x => x.tipo === c.tipo)).length; nuevas += nu; tr++; if (nu > maxN) maxN = nu;
+      }
+      atend = {};
+    }
+  }
+  ok(sinCausa === 0, 'CA10: crisis atendidas que vuelven la estación siguiente sin causa contada en la crónica: ' + sinCausa + ' (vuelven con causa: ' + vueltas + ')');
+  ok(nuevas / tr <= 1.5 && maxN <= 2, 'CA11: crisis nuevas por estación: media ' + (nuevas / tr).toFixed(2) + ' (≤ 1,5), máximo ' + maxN + ' (≤ 2)');
+
+  // CA12: el bot pasivo recibe aviso en la estación ≤ 2 y un cambio visible (resumen.descuido), y no llega al final.
+  let avis = 0, vis = 0;
+  for (let s = 1; s <= 200; s++) { const N = MO.nueva({ semilla: s }); MO.jugar(N, 'cerrar'); if (!N.fin) MO.jugar(N, 'cerrar');
+    if (Object.values(N.avisos).some(v => v <= 1)) avis++; if (MO.resumen(N).descuido >= 1 && N.cronica.some(c => c.texto === D.TEXTOS.descuido)) vis++; }
+  ok(avis === 200 && vis === 200 && T.pasivo.pct === 0, 'CA12: pasivo avisado en la estación ≤ 2: ' + avis / 2 + ' %; cambio visible (resumen.descuido ≥ 1): ' + vis / 2 + ' %; llega al final: ' + T.pasivo.pct + ' %');
+}
 console.log(mal ? '\n' + mal + ' fallo(s)' : '\nTodo bien');
 process.exit(mal ? 1 : 0);
