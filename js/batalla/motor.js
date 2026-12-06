@@ -23,7 +23,7 @@ import { DUELO, VIVO, armar, escudo as alzar, impacto, espera, planDefensa, temp
 
 export const MURO = {
   lado: 0.95, ladoFalange: 0.84, fondo: 1.15,   /* m entre hombres de una fila y entre filas (Polibio 18.29: 3 pies con escudos cerrados) */
-  dMismo: 0.72, dRival: 1.3, dCaido: 0.5, vCierra: 0.45,       /* nadie se mete en nadie: pies a pies con los suyos, con un rival, con un caído */
+  dMismo: 0.72, dRival: 1.3, dCaido: 0.5, dCaidoLarga: 0.3, muelleLarga: 1.2, cedeLarga: 0.07,   /* VIVA-2 (solo con { larga: true }): los cuerpos estorban menos y la línea es más tiesa; si no, el frente se para en un muro de caídos y los dos muros giran como una puerta */ vCierra: 0.45,       /* nadie se mete en nadie: pies a pies con los suyos, con un rival, con un caído */
   cuela: 0.9, contacto: 1.5,                                /* m entre las primeras filas cuando se traban (a distancia de lanza) */
   vAndar: 1.1, vFalange: 0.7, vEmpuje: 0.5, vCorre: 3.4, vHombre: 1.5,
   muelle: 0.35,                                 /* lo que une una columna a sus vecinas (más bajo: la línea se comba más) */
@@ -36,9 +36,9 @@ const ANG = Math.PI / 180;
 const fr = y => [Math.sin(y), -Math.cos(y)], de = y => [Math.cos(y), Math.sin(y)];
 const angDif = (a, b) => { let d = (a - b) % (2 * Math.PI); if (d > Math.PI) d -= 2 * Math.PI; if (d < -Math.PI) d += 2 * Math.PI; return d; };
 
-export function crearBatalla({ semilla = 1, bloques = [], tu = null, vivo = false } = {}) {
+export function crearBatalla({ semilla = 1, bloques = [], tu = null, vivo = false, larga = false } = {}) {
   const rnd = crearAzar(semilla), rnd2 = crearAzar((semilla * 7919 + 104729) >>> 0), H = [], BL = [], porId = new Map();
-  const B = { t: 0, hombres: H, bloques: BL, eventos: [], D: vivo ? Object.assign({}, DUELO, VIVO) : DUELO };   /* CERCA-1: vivo = el duelo jugable, con amago, tanteo y ritmo irregular */
+  const B = { t: 0, larga: !!larga, hombres: H, bloques: BL, eventos: [], D: vivo ? Object.assign({}, DUELO, VIVO) : DUELO };   /* CERCA-1: vivo = el duelo jugable, con amago, tanteo y ritmo irregular */
   for (const o of bloques) {
     const tropa = TROPAS[o.tropa || 'hoplita'], b = { id: o.id, bando: o.bando, tropa, tropaV: tropa, frente: o.frente, filas: o.filas, total: o.frente * o.filas,
       x: o.x, z: o.z, yaw: o.yaw || 0, x0: o.x, z0: o.z, cols: [], orden: { avance: 0, giro: 0 }, postura: 'normal', tPostura: -99, moral: 1, causa: 'firme',
@@ -100,7 +100,7 @@ export function crearBatalla({ semilla = 1, bloques = [], tu = null, vivo = fals
     const o = b.orden.avance, kOrden = b.roto ? 0 : o > 0.1 ? 1 + 0.25 * o : o < -0.1 ? 0.5 : 0.85;
     const cab = col.ids[0], kCab = cab.recula > B.t || cab.vida < MURO.relevo ? 0.7 : 1;
     const carga = col.tChoque != null && B.t - col.tChoque < 10 && col.cargaba ? 1 + b.tropa.carga / 100 * (1 - (B.t - col.tChoque) / 10) : 1;
-    return Math.sqrt(Math.min(8, vivos)) * (1 - 0.5 * cans) * (b.postura === 'falange' ? MURO.falange.empuje : 1) * (0.6 + 0.4 * Math.min(1, b.moral / 0.7)) * kOrden * kCab * carga;
+    return Math.sqrt(Math.min(8, vivos)) * (1 - 0.5 * cans) * (b.postura === 'falange' ? MURO.falange.empuje : 1) * (0.6 + 0.4 * Math.min(1, b.moral / 0.7)) * kOrden * kCab * carga * (B.larga && col.kViva != null ? col.kViva : 1);   /* VIVA-2: con { larga: true }, js/batalla/viva.js da a cada columna su ímpetu (oleadas, aliento); sin la opción vale 1 */
   }
 
   /* ---------- el bloque: columnas, empuje, giro ---------- */
@@ -132,7 +132,7 @@ export function crearBatalla({ semilla = 1, bloques = [], tu = null, vivo = fals
       b.cols.forEach((col, c) => { const cab = col.ids[0]; if (!cab || b.roto) return; const p = puesto(cab), dd = (cab.x - p[0]) * Fx + (cab.z - p[1]) * Fz; if (dd < -0.8) col.d += (dd + 0.8); else if (dd > 0.8) col.d += (dd - 0.8); });
       /* muelle: cada columna tira de sus vecinas (la línea se comba, no se rompe) */
       const ds = b.cols.map(c => c.d);
-      b.cols.forEach((col, c) => { const v = []; if (c > 0 && b.cols[c - 1].ids.length) v.push(ds[c - 1]); if (c < b.frente - 1 && b.cols[c + 1].ids.length) v.push(ds[c + 1]); if (v.length) col.d += MURO.muelle * (v.reduce((a, x) => a + x, 0) / v.length - ds[c]) * dt; });
+      b.cols.forEach((col, c) => { const v = []; if (c > 0 && b.cols[c - 1].ids.length) v.push(ds[c - 1]); if (c < b.frente - 1 && b.cols[c + 1].ids.length) v.push(ds[c + 1]); if (v.length) col.d += (B.larga ? MURO.muelleLarga : MURO.muelle) * (v.reduce((a, x) => a + x, 0) / v.length - ds[c]) * dt; });
       /* OB-P1 v5: la columna que no tiene a nadie delante no se cuela sola por el hueco: va, como mucho, MURO.cuela m por delante de su vecina más
          adelantada (el muro sigue siendo una línea que se comba; los dos muros no se funden) */
       if (trabadas) b.cols.forEach((col, c) => { if (col.nEmp || !col.ids.length) return; let tope = -1e9; for (const k of [c - 1, c + 1]) if (k >= 0 && k < b.frente && b.cols[k].ids.length) tope = Math.max(tope, b.cols[k].d); if (tope > -1e8 && col.d > tope + MURO.cuela) col.d = tope + MURO.cuela; });
@@ -188,14 +188,15 @@ export function crearBatalla({ semilla = 1, bloques = [], tu = null, vivo = fals
 
   /* los caídos, al final (que el empuje de los de detrás no meta a nadie encima de un cuerpo) */
   function apartaDeCaidos() {
+    const dC = B.larga ? MURO.dCaidoLarga : MURO.dCaido;   /* VIVA-2: en la batalla larga la fila pasa por el lado de los cuerpos (si no, los caídos de los dos bandos hacen un muro y se para el frente) */
     for (const h of H) {
       if (!h.vivo || h.fuera) continue;
       cerca(h.x, h.z, 2.2, o => {
         if (!o.vivo) {   /* el caído: su cuerpo, de los pies a la cabeza, estorba: los vivos lo rodean, no lo pisan */
           if (h.huye) return; const m = o.muerto, x0 = m.x - m.dx * 0.4, z0 = m.z - m.dz * 0.4, vx = m.dx * 1.7, vz = m.dz * 1.7, L2 = vx * vx + vz * vz;   /* de los pies (que quedan algo antes del sitio donde cayó) a la cabeza */
           let s = ((h.x - x0) * vx + (h.z - z0) * vz) / L2; s = Math.max(0, Math.min(1, s)); const px = x0 + vx * s, pz = z0 + vz * s;
-          let dx = h.x - px, dz = h.z - pz, d = Math.hypot(dx, dz); if (d >= MURO.dCaido) return; if (d < 1e-4) { dx = -vz; dz = vx; d = Math.hypot(dx, dz); }
-          const p = MURO.dCaido - d, F = fr(h.bloque.yaw), atras = (dx * F[0] + dz * F[1]) / d;   /* se queda detrás del cuerpo (hacia su espalda), sin echarse encima del de al lado */
+          let dx = h.x - px, dz = h.z - pz, d = Math.hypot(dx, dz); if (d >= dC) return; if (d < 1e-4) { dx = -vz; dz = vx; d = Math.hypot(dx, dz); }
+          const p = dC - d, F = fr(h.bloque.yaw), atras = (dx * F[0] + dz * F[1]) / d;   /* se queda detrás del cuerpo (hacia su espalda), sin echarse encima del de al lado */
           if (atras < -0.4 && h.vx * F[0] + h.vz * F[1] < 0.5) { h.x -= F[0] * p * 1.2; h.z -= F[1] * p * 1.2; } else { h.x += dx / d * p; h.z += dz / d * p; } return;
         }
       });
@@ -307,7 +308,7 @@ export function crearBatalla({ semilla = 1, bloques = [], tu = null, vivo = fals
     for (const b of BL) {
       if (b.roto) { for (const h of H) if (h.bloque === b && h.vivo && !h.huye && B.t >= h.tHuye) { h.huye = true; b.huidos++; h.plan = null; ev({ tipo: 'huye', id: h.id, fila: h.fila }); colocar(b); if (B.tu.h === h) relevaJugador(h); } continue; }
       const vivos = H.filter(h => h.bloque === b && h.vivo && !h.huye); let cans = 0; for (const h of vivos) cans += h.cansancio; cans /= Math.max(1, vivos.length);
-      const t = { bajas: 2.0 * b.muertos / b.total, 'cede terreno': 0.12 * Math.max(0, -b.terreno - 1), cansancio: 0.45 * Math.max(0, cans - 0.35) };
+      const t = { bajas: 2.0 * b.muertos / b.total, 'cede terreno': (B.larga ? MURO.cedeLarga : 0.12) * Math.max(0, -b.terreno - 1), cansancio: 0.45 * Math.max(0, cans - 0.35) };
       const meta = Math.max(0, Math.min(1, 1 - t.bajas - t['cede terreno'] - t.cansancio + 0.04 * Math.min(3, Math.max(0, b.terreno)) + (b.postura === 'falange' ? 0.05 : 0) - (b.forzada || 0)));
       b.moral += (meta - b.moral) * Math.min(1, dt * 0.9);
       let causa = 'firme', mx = 0.05; for (const c in t) if (t[c] > mx) { mx = t[c]; causa = c; } if (b.forzada) causa = b.causaForzada || causa; b.causa = causa;
