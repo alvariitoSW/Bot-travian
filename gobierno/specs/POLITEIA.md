@@ -471,6 +471,7 @@ pasar el tope de una tarea, si una vuelta sube < 0,5 o si un examen de puerta (P
 | 0 (PN1–PN6) | 16,5 | 9/49 (CA10 parcial; CA12, CA40, CA41 en motor; CA16, CA20, CA26 en parte) | 5,0 (PN6) | todo lo de la vuelta A |
 | A · PN7 | 5,96 (tope 6) | CA1, CA2, CA27, CA30, CA33 ✔; CA31 ✘ en vivo | 6,1 (examen corto PN7) | cámara tras el primer paso, aros fuera/tapados, ágora no se ve desde casa; pregunta al usuario |
 | A · PN7b | 9,81 (tope 3) | CA1, CA2, CA27, CA30, CA31, CA33 ✔ (CA31 en vivo) | 7,2 (examen corto PN7b, en vivo) | piedra de deuda, dilema «no cuesta nada», vecina que no se cierra, Timón sin respuesta, humo |
+| B · PN8 | 4,19 (tope 6) | CA3, CA8, CA9, CA10, CA12, CA48 ✔ (más CA11 en motor) | 8,2 (examen corto PN8, en vivo; pasa) | toque con cámara girando 2/3; el vuelo final no pasa por la Asamblea; «Lo que te espera» igual siempre; humo tumbado; Timón con una salida |
 
 ## Lista del vigía antes de abrir una sesión
 - [ ] `node gobierno/analizar.mjs --spec gobierno/specs/POLITEIA.md --estricto`: 0 CRÍTICO y 0 ALTO (salvo «tarea fuera del tablero» antes de reescribir el Carril PN).
