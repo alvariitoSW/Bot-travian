@@ -382,7 +382,8 @@ async function tramoPN12a() {
       if (pie) await cap('POL-15-' + nom);
       await P(() => window.__pciudad.salSaltar()); await g.waitForFunction(() => !window.__pciudad.anqVista().fase, null, { timeout: 20000, polling: 400 }).catch(() => {}); await esperar(g, 2500);
       v = await V(); const cv = await P(() => window.__pciudad.camVista());
-      const queda = sid === 'viaje' ? !v.barco && v.corrillos === 3 : sid === 'tirano' ? v.guardia === 4 && v.guardiaVis >= 2 : v.sillas === 10 && v.corrillos === 0;
+      if (sid === 'viaje') { await g.waitForFunction(() => !!document.querySelector('#pc-pagina:not([hidden])') || !!window.__pciudad.salto(), null, { timeout: 20000, polling: 400 }).catch(() => {}); const pc = await P(() => ({ pag: !!document.querySelector('#pc-pagina:not([hidden])'), cerro: window.__pciudad.viajeCerro || 0 })); ok(pc.cerro >= 1 && pc.pag, `${et}: tras irse, Solón no vuelve al espigón: se cierra la estación (${JSON.stringify(pc)})`); }
+      const queda = sid === 'viaje' ? !v.barco : sid === 'tirano' ? v.guardia === 4 && v.guardiaVis >= 2 : v.sillas === 10 && v.corrillos === 0;
       ok(!v.fase && queda && cv.sobre > 1.5 && cv.delante === 0, `${et}: tras «${sid}» queda ${sid === 'viaje' ? 'sin barco' : sid === 'tirano' ? 'la guardia (' + v.guardiaVis + ' en cuadro)' : 'las diez sillas, sin corrillos'}; cámara ${cv.sobre} m sobre el suelo, nada delante (${cv.delante})`);
     }
     await g.context().close();
@@ -390,10 +391,73 @@ async function tramoPN12a() {
   console.log('      PN12a en ' + Math.round((Date.now() - t0) / 1000) + ' s');
   ok(errores.length === e0, 'PN12a: 0 errores de consola (' + errores.slice(e0).join(' | ').slice(0, 300) + ')');
 }
+/* PN12b (CA24 · CA47 · E15 · E16): el salto 590→561 con ≥ 3 cambios en pantalla (casas en la ladera, templo, olivares) y Solón 73 a su puerta;
+   la guardia de Pisístrato en la Asamblea (herido, ante el corro; Solón en contra en el diálogo, que cabe a 390 px) y sus tres salidas:
+   dar (≥ 8 porras en la acrópolis), negar (armas a la puerta de Solón y corrillo armado en la Montaña) y vigilada (porras y hoplitas);
+   al cerrar, cámara sobre el suelo sin nada delante; y, de pie, el cierre de la estación: salto, cortejo y «Ahora eres Fócilo».
+   Uso: node test/politeia-ciudad.test.mjs --pn12b [--capturas] (a 2×: POL-16-salto-561[-tumbado], POL-29-solon-armas[-tumbado], POL-29-dar,
+   POL-29-vigilada); PN12_VER=<carpeta> deja las mismas (y más) a 1× */
+async function tramoPN12b() {
+  const e0 = errores.length, t0 = Date.now();
+  for (const [W, Hh] of [[390, 844], [844, 390]]) {
+    const g = await abrirPagina(W, Hh, CAP ? 2 : 1), P = (f, a) => g.evaluate(f, a), pie = W < Hh, et = 'PN12b ' + (pie ? 'de pie' : 'tumbado'), V = () => P(() => window.__pciudad.guaVista());
+    const cap = (n) => CAP || process.env.PN12_VER ? g.screenshot({ path: path.join(CAP ? DIR : process.env.PN12_VER, n + '.jpg'), type: 'jpeg', quality: 90 }) : null;
+    const espera = (f, a, ms = 30000) => g.waitForFunction(f, a, { timeout: ms, polling: 400 }).catch(() => {});
+    await P(() => window.__pciudad.saltarGuia());
+    /* 1 · el salto largo: arriba, lo nuevo en pantalla; abajo, Solón a su puerta */
+    ok(await P(() => { window.__pciudad.saltoAlto = 4; return window.__pciudad.escena('E15'); }), et + ': E15 arranca el salto 590 → 561');
+    const dur = await P(() => window.__pciudad.salto().dur); let c = { casas: 0, templo: 0, olivos: 0 };
+    for (const al of [dur - 5.5, dur - 4.5, dur - 3.5]) { await P((a) => { window.__pciudad.saltoAlto = a; }, al);   /* lo que cae a la vez en pantalla, en tres momentos de lo alto: el mejor */
+      await espera((a) => { const s = window.__pciudad.salto(); return s && s.tt >= a; }, al, 90000); await esperar(g, 2000);
+      const k = await P(() => window.__pciudad.saltoCambios()); if (Math.min(k.casas, 1) + k.templo + Math.min(k.olivos, 1) + (k.casas + k.olivos) / 100 > Math.min(c.casas, 1) + c.templo + Math.min(c.olivos, 1) + (c.casas + c.olivos) / 100) { c = k; await cap(pie ? 'POL-16-salto-561-ciudad' : 'POL-16-salto-561-ciudad-tumbado'); } }
+    ok(c.casas >= 1 && c.templo === 1 && c.olivos >= 1, `${et}: CA24, en pantalla a la vez ${c.casas} casas nuevas en la ladera, ${c.templo} templo de piedra y ${c.olivos} olivos nuevos (≥ 3 cambios)`);
+    await P((a) => { window.__pciudad.saltoAlto = a; }, dur - 0.95); await espera((a) => { const s = window.__pciudad.salto(); return s && s.tt >= a; }, dur - 0.95, 60000); await esperar(g, 2500);
+    let v = await V(); const ti = await P(() => window.__pciudad.salto().titulo);
+    ok(v.edad === 73 && v.baston && v.solonVis && /Solón, 73/.test(ti), `${et}: Solón, 73, con bastón y canas a su puerta en cuadro («${ti}»)`);
+    await cap(pie ? 'POL-16-salto-561' : 'POL-16-salto-561-tumbado');
+    await P(() => { window.__pciudad.saltoAlto = null; }); await espera(() => !window.__pciudad.salto(), null, 30000);
+    /* 2 · la Asamblea de 561 */
+    ok(await P(() => window.__pciudad.escena('E16')), et + ': E16 abre el verano de 561 en la Asamblea'); await esperar(g, 4000);
+    v = await V(); ok(v.activo && v.pisVis && v.corroVis >= 5 && v.edad === 73, `${et}: Pisístrato herido en cuadro (${v.pisVis}) ante el corro (${v.corroVis}/9 en cuadro); Solón ${v.edad}`);
+    await cap(pie ? 'POL-29-asamblea' : 'POL-29-asamblea-tumbado');
+    const dl = await P(() => { const G = window.__pciudad; G.hablarCon('asamblea'); const b = document.querySelector('#pc-bocadillo'), bt = [...b.querySelectorAll('button')];
+      return { txt: b.innerText, n: bt.filter((x) => /dil_guardia_/.test(x.dataset.a || '')).length, cabe: bt.every((x) => x.scrollWidth <= x.clientWidth + 1), alto: Math.round(b.getBoundingClientRect().height), ancho: Math.round(b.getBoundingClientRect().width) }; });
+    ok(dl.n === 3 && dl.cabe && /patria cuanto pude/.test(dl.txt) && dl.ancho <= W, `${et}: diálogo con las 3 salidas cortas y Solón en contra (${dl.ancho}×${dl.alto} px): ${dl.txt.replace(/\s+/g, ' ').slice(0, 220)}`);
+    if (pie) await cap('POL-29-dilema'); await P(() => window.__pciudad.responder(-1));
+    /* 3 · las tres salidas */
+    for (const [id, sid, f2, nom] of [['E16a', 'dar', 'acropolis', 'POL-29-dar'], ['E16b', 'negar', 'armas', 'POL-29-solon-armas'], ['E16c', 'vigilada', 'acropolis', 'POL-29-vigilada']]) {
+      await P(() => { const M = POLITEIA_MOTOR.nueva({ semilla: 7 }); window.__M = M; window.__o.aplicarMotor(M); window.__pciudad.salAlto = window.__pciudad.guaFaseS - 0.4; });
+      ok(await P((x) => window.__pciudad.escena(x), id), `${et}: ${id} abre la salida «${sid}»`); await esperar(g, 2000);
+      await P(() => window.__pciudad.salSaltar()); await espera((n) => { const v = window.__pciudad.guaVista(); return v.fase === n && (v.porrasVis >= 8 || v.armasVis); }, f2); await esperar(g, 2500); v = await V();
+      if (sid === 'dar') ok(v.fase === 'acropolis' && v.porrasVis >= 8, `${et}: ${v.porrasVis}/10 porras en la acrópolis en cuadro · «${v.titulo}»`);
+      else if (sid === 'negar') ok(v.fase === 'armas' && v.armasVis && v.solonVis, `${et}: Solón y sus armas a la puerta en cuadro (${v.armasVis}) · «${v.titulo}»`);
+      else ok(v.fase === 'acropolis' && v.porrasVis >= 8 && v.hoplitasVis >= 6, `${et}: ${v.porrasVis} porras y ${v.hoplitasVis}/8 hoplitas enfrente en cuadro · «${v.titulo}»`);
+      if (pie || sid === 'negar') await cap(pie ? nom : nom + '-tumbado');
+      if (sid === 'negar') { await P(() => window.__pciudad.salSaltar()); await espera(() => window.__pciudad.guaVista().corrilloVis >= 4, null); await esperar(g, 2000); v = await V();
+        ok(v.fase === 'montana' && v.corrilloVis >= 4, `${et}: corrillo armado en la Montaña, ${v.corrilloVis}/6 en cuadro · «${v.titulo}»`); if (process.env.PN12_VER && pie) await cap('POL-29-montana'); }
+      await P(() => window.__pciudad.salSaltar()); await espera(() => !window.__pciudad.guaVista().fase, null, 20000); await esperar(g, 2500);
+      v = await V(); const cv = await P(() => window.__pciudad.camVista());
+      const queda = sid === 'dar' ? v.porras === 10 && v.hoplitas === 0 : sid === 'negar' ? v.armas && v.armasVis && v.corrillo === 6 : v.porras === 10 && v.hoplitas === 8;
+      ok(!v.fase && queda && !v.pisistrato && cv.sobre > 1.5 && cv.delante === 0, `${et}: tras «${sid}» queda ${sid === 'negar' ? 'las armas a la puerta (en cuadro ' + v.armasVis + ')' : v.porras + ' porras' + (v.hoplitas ? ' y ' + v.hoplitas + ' hoplitas' : '')}; cámara ${cv.sobre} m sobre el suelo, nada delante (${cv.delante})`);
+      if (process.env.PN12_VER) await cap('POL-29-' + sid + '-despues' + (pie ? '' : '-tumbado'));
+      if (sid === 'negar' && pie) {   /* el cierre de la estación: salto, cortejo de Solón y la cara de Fócilo */
+        await P(() => { const G = window.__pciudad; G.salAlto = null; G.responder(-1); G.hablarCon('casa'); const b = [...document.querySelectorAll('#pc-bocadillo button')], i = b.findIndex((x) => x.dataset.a === 'cerrar'); G.responder(+b[i].dataset.i); G.seguir(); });
+        await espera(() => { const r = window.__pciudad.relevo(); return r && r.fase === 'cara'; }, null, 240000); await esperar(g, 2000);
+        const r = await P(() => window.__pciudad.relevo());
+        ok(r && r.causa === 'muerte' && /^Ahora eres Fócilo, hijo de Solón, 46 años/.test(r.linea), `${et}: CA47, al cerrar 561 encadena el cortejo de Solón y «${r && r.linea}»`);
+        await espera(() => !window.__pciudad.relevo(), null, 60000); v = await V();
+        ok(v.porras === 10, `${et}: CA19, en 546 las porras siguen en la acrópolis (${v.porras})`);
+      }
+    }
+    await g.context().close();
+  }
+  console.log('      PN12b en ' + Math.round((Date.now() - t0) / 1000) + ' s');
+  ok(errores.length === e0, 'PN12b: 0 errores de consola (' + errores.slice(e0).join(' | ').slice(0, 300) + ')');
+}
 const PN9B = process.argv.includes('--pn9b');
 const PN10A = process.argv.includes('--pn10a'), PN10B = process.argv.includes('--pn10b');   // PN9b: solo el relevo, la glosa y Timón (≈ 3 min); --pn9 pasa los dos tramos
 try {
-  if (process.argv.includes('--pn12a')) await tramoPN12a(); else if (process.argv.includes('--pn11b')) await tramoPN11b(); else if (process.argv.includes('--pn11a')) await tramoPN11a(); else if (process.argv.includes('--pn10d')) await tramoPN10d(); else if (process.argv.includes('--pn10c')) await tramoPN10c(); else if (PN10B) await tramoPN10b(); else if (PN10A) await tramoPN10a(); else if (PN9B) await tramoPN9b(); else if (PN9) { await tramoPN9(); await tramoPN9b(); } else {
+  if (process.argv.includes('--pn12b')) await tramoPN12b(); else if (process.argv.includes('--pn12a')) await tramoPN12a(); else if (process.argv.includes('--pn11b')) await tramoPN11b(); else if (process.argv.includes('--pn11a')) await tramoPN11a(); else if (process.argv.includes('--pn10d')) await tramoPN10d(); else if (process.argv.includes('--pn10c')) await tramoPN10c(); else if (PN10B) await tramoPN10b(); else if (PN10A) await tramoPN10a(); else if (PN9B) await tramoPN9b(); else if (PN9) { await tramoPN9(); await tramoPN9b(); } else {
   // ---------- vertical 390x844 ----------
   const p = SOLO.length ? null : await abrirPagina(390, 844);
   if (p) {
