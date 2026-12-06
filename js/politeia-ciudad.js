@@ -59,7 +59,7 @@ const CSS_PN10 = `#pc-ciudad.pa-on :is(#pc-guia,#pc-flecha,#pc-saltar,#pc-toca,#
 #pc-asam .pa-franja p{margin:3px 0 0;font:17px/1.3 Georgia,serif;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:clip}
 #pc-asam.pa-si .pa-franja b,#pc-asam.pa-no .pa-franja b{font:700 26px/1.2 Cinzel,Georgia,serif}#pc-asam.pa-si .pa-franja b{color:#bff0a0}#pc-asam.pa-no .pa-franja b{color:#ffab8a}
 #pc-asam .pa-cuenta{text-align:center;font:700 30px/1.2 Cinzel,Georgia,serif;color:#fff;text-shadow:0 2px 6px #000,0 0 14px #000;margin-bottom:6px}#pc-asam .pa-cuenta:empty{display:none}
-#pc-asam .pa-args:empty{display:none}#pc-asam .pa-args button{display:block;width:100%;margin-top:7px;padding:8px 12px;text-align:left;border-radius:12px;border:2px solid #ffcf3a;background:rgba(40,27,12,.94);color:#fff6dc;font:16px Georgia,serif;box-shadow:0 0 10px #ffcf3a55}
+#pc-asam.pa-sal .pa-franja p{-webkit-line-clamp:4}#pc-asam .pa-args:empty{display:none}#pc-asam .pa-args button{display:block;width:100%;margin-top:7px;padding:8px 12px;text-align:left;border-radius:12px;border:2px solid #ffcf3a;background:rgba(40,27,12,.94);color:#fff6dc;font:16px Georgia,serif;box-shadow:0 0 10px #ffcf3a55}
 #pc-asam .pa-args b{display:block;font:700 18px Georgia,serif;color:#ffe08a}#pc-asam .pa-args i{display:block;font-size:15px;margin-top:2px}#pc-asam .pa-args small{display:block;font-size:14px;color:#d8f0b0;margin-top:3px}
 @media (orientation:landscape){#pc-asam .pa-abajo{right:auto;width:38%;max-width:360px}#pc-asam .pa-franja p{font-size:15px}#pc-asam .pa-franja{padding:6px 10px}#pc-asam .pa-cuenta{font-size:24px;margin-bottom:3px}
 #pc-asam .pa-args button{margin-top:4px;padding:5px 10px}#pc-asam .pa-args b{font-size:15px}#pc-asam .pa-args i{font-size:13px}#pc-asam .pa-args small{font-size:12.5px;margin-top:1px}#pc-asam.pa-si .pa-franja b,#pc-asam.pa-no .pa-franja b{font-size:21px}}`;
@@ -811,6 +811,7 @@ function crearCiudad(opciones, R) {
     if (i < 0 || i >= d.acts.length) { if (d.primera) dichas.add(d.id); cerrarDialogo(); return true; }   // «Ahora no» cierra siempre, al momento
     if (!G) return false; if (d.primera) dichas.add(d.id);
     const a = d.acts[i];
+    if (enMundo === true && a.id.startsWith('dil_salamina_') && !ultM.fin && !cam.sal) { iniciarFlota(d, a); return true; }   /* PN11 (CA17): Salamina se decide en el diálogo y se ve en la bahía */
     if (enMundo === true && d.id === 'asamblea' && a.id.startsWith('ley_') && !ultM.fin && !cam.asam) { iniciarAsamblea(d, a); return true; }   /* PN10b (CA15): tocada en pantalla, la ley se vota en el mundo; API.responder(i) sigue siendo el atajo directo de las pruebas */
     const M = ultM, rt0 = M.ratos, pre = { r0: G.resumen(M), ini0: ini, est0: M.estacion, anio0: M.anio, n0: M.cronica.length }; hechas.add(claveHecha(d.id, a.id)); G.jugar(M, a.id); if (d.id === 'puerta' && !a.id.startsWith('cerrar') && M.ratos === rt0 - 1 && M.ratos > 0) M.ratos++;   /* PN7e: la promesa a Timón no gasta rato (el caso se lleva en la Asamblea): a ella se llega con 3 */
     return trasDecidir(d, a, pre);
@@ -1100,7 +1101,7 @@ function irALugar(id) {
       cam.foco = q; if (P.i !== i) { P.i = i; cam.az = q.az; cam.d = q.d; cam.el = q.el; P.parada = q.nombre || ''; if (q.ini) q.ini(); } if (q.cada) q.cada(P.tt - t0, dt); if (!q.quieta) cam.az += dt * 0.05;
       if (P.tt >= t0 + dur(q) && i === P.par.length - 1 && !P.fija) { cam.paseo = null; cam.foco = null; P.sigue(); } }
     for (const m of axPrismas) m.rotation.y += dt * 0.25;
-    if (cam.salto) pasoSalto(dt); else if (cam.relevo) pasoRelevo(dt); else if (cam.asam) pasoAsam(dt);   // PN9 (CA5): el relevo   // PN9 (CA4): el salto de años mueve la cámara
+    if (cam.salto) pasoSalto(dt); else if (cam.relevo) pasoRelevo(dt); else if (cam.asam) pasoAsam(dt); else if (cam.sal) pasoSal(dt); pasoSalMundo(dt);   // PN11: Salamina   // PN9 (CA5): el relevo   // PN9 (CA4): el salto de años mueve la cámara
     // cámara de seguimiento
     const fo = cam.foco, objX = cam.mapa ? 2 : fo ? fo.x : cam.fija ? cam.tx : solon.x, objZ = cam.mapa ? -16 : fo ? fo.z : cam.fija ? cam.tz : solon.z;
     cam.tx = lerp(cam.tx, objX, 1 - Math.exp(-dt * (cam.mapa ? 5 : 8))); cam.tz = lerp(cam.tz, objZ, 1 - Math.exp(-dt * (cam.mapa ? 5 : 8)));
@@ -1139,9 +1140,9 @@ function irALugar(id) {
     secoU.value += (secoMeta - secoU.value) * (1 - Math.exp(-dt * 1.5));
     if (enfado) for (const p of corrillo) if (!p.gest && t >= (p.sgest || 0)) { p.gest = { tipo: 'brazos', t0: t, dur: 1.4 }; p.sgest = t + 1.8 + azar() * 1.6; }
     { const on = guiaPaso === 'a' && !!guiaPunto && !cam.mapa; aroSuelo.visible = on; if (on) { aroSuelo.position.set(guiaPunto.x, Hp(guiaPunto.x, guiaPunto.z) + 0.12, guiaPunto.z); aroSuelo.scale.setScalar(1.3 + 0.14 * Math.sin(t * 3.2)); } }
-    for (const p of gente) if (p.voz) { const a = aroDe(p), on = (esperanIds.includes(p.voz) || p === guiaAro) && estado.hablando !== p && !cam.mapa && !cam.salto && !cam.asam && !cam.paseo; a.visible = on; if (on) { const sa = sitioAro(p); a.position.set(sa.x, sa.y, sa.z); a.scale.setScalar((p === guiaAro ? 1.45 : 1) * (1 + 0.12 * Math.sin(t * 3.2 + p.fase))); } }
+    for (const p of gente) if (p.voz) { const a = aroDe(p), on = (esperanIds.includes(p.voz) || p === guiaAro) && estado.hablando !== p && !cam.mapa && !cam.salto && !cam.asam && !cam.sal && !cam.paseo; a.visible = on; if (on) { const sa = sitioAro(p); a.position.set(sa.x, sa.y, sa.z); a.scale.setScalar((p === guiaAro ? 1.45 : 1) * (1 + 0.12 * Math.sin(t * 3.2 + p.fase))); } }
     { const s = estado.sel, on = !!s && !estado.hablando && !cam.mapa; aroSel.visible = aroCab.visible = on; if (on) { const sa = sitioAro(s), k = 1 + 0.15 * Math.sin(t * 5); aroSel.position.set(sa.x, sa.y + 0.03, sa.z); aroSel.scale.setScalar(k); aroCab.position.set(s.x, Hp(s.x, s.z) + (s.dy || 0) + 2.25, s.z); aroCab.quaternion.copy(camera.quaternion); aroCab.scale.setScalar(k * Math.max(1, camera.position.distanceTo(aroCab.position) / 8)); } }
-    { const ocu = cam.mapa || bocadillo.classList.contains('pc-abierto') || !!guiaPaso || introI >= 0 || !!cam.vuelo || !!cam.salto || !!cam.asam || !!cam.paseo; if (ocu !== avOculto) { avOculto = ocu; $('avisos').style.display = ocu || !avisosL.length ? 'none' : ''; if (ocu) $('frase').style.opacity = 0; } }
+    { const ocu = cam.mapa || bocadillo.classList.contains('pc-abierto') || !!guiaPaso || introI >= 0 || !!cam.vuelo || !!cam.salto || !!cam.asam || !!cam.sal || !!cam.paseo; if (ocu !== avOculto) { avOculto = ocu; $('avisos').style.display = ocu || !avisosL.length ? 'none' : ''; if (ocu) $('frase').style.opacity = 0; } }
     dtG = dt; guiaTick(); mirarAro(dt); actualizarHumo(t, dt); pintarGente(t); aguaMat.uniforms.uT.value = t;
     // rótulos
     if (cam.mapaT > 0.9) {
@@ -1308,7 +1309,7 @@ function irALugar(id) {
     const nv = clamp(Math.round(2 + cu.concordia / 100 * 6), 2, 8); vecinosNP.forEach((p, i) => { p.oculta = i >= nv; });   // concordia: más o menos vecinos en el ágora
     if (megacles && estado.hablando !== megacles) megacles.yaw = fria(M) ? Math.atan2(MEG.x - LUG.agora.x, MEG.z - LUG.agora.z) : 0.2;   // sin apoyo de la Costa, Megacles te da la espalda
     const mu = r.mundo || {}, fuera = mu.horoi === 'arrancados' || !!(r.leyes && r.leyes.seisactia === 'en_pie');   // PN10c: los horoi según el mundo del motor (también con el reparto)
-    if (!caida) horoi.visible = !fuera; if (barcoRes) barcoRes.visible = !!mu.rescatados; for (const p of rescatados) p.oculta = !mu.rescatados; ponerSenales(mu.senales || []);
+    if (!caida) horoi.visible = !fuera; if (barcoRes) barcoRes.visible = !!mu.rescatados; for (const p of rescatados) p.oculta = !mu.rescatados; ponerSenales(mu.senales || []); salMundoDe(mu);   // PN11: Salamina en la bahía
     /* más estado en el mundo */
     secoMeta = hambre ? 1 : 0; humos.forEach((h, i) => { h.off = hambre && i % 2 === 1; });
     const plata = cu.plata ?? r.plata ?? 0; for (const g of cargaGrupos) g.visible = plata >= 0; for (const g of plataGrupos) g.visible = plata >= 60;
@@ -1845,6 +1846,139 @@ function irALugar(id) {
     if (par.length) { R.classList.add('pa-on'); const hombro = cam.hombro; cam.hombro = 0; cam.paseo = { par, tt: 0, i: -1, sigue: () => { cam.hombro = hombro; rotuloPaseo(''); if (barcoRes) barcoRes.position.z = 44; for (const p of rescatados) { p.x = p.x0; p.z = p.z0; } if (!cam.asam) R.classList.remove('pa-on'); sigue(); } }; return; }
     sigue();
   }
+  /* ---------------- PN11 (CA17 · E13): la guerra por Salamina, en el mundo ----------------
+     Verano de 594: Solón, con gorro de viaje, sube a la piedra del heraldo y recita; la gente se arremolina. Luego se decide en el
+     puerto (diálogo del capitán) y la decisión se ve en la bahía: naves que zarpan del Falero y vuelven (hoguera de victoria en
+     Salamina, o velas megarenses y menos barcos), embajadores y bandera de nadie, o velas megarenses y puestos con menos grano.
+     Versos: paráfrasis nuestra de Solón, fr. 1–3 West (dominio público), que solo conserva Plutarco, Solón 8. Dictamen: probable.
+     Los 500 voluntarios: Plutarco, Solón 9 (probable). */
+  const SAL_VERSOS = ['Vengo como heraldo de la amable Salamina: os traigo un canto, no un discurso.',
+    'Ojalá fuera de Folegandros o de Sicino, y no ateniense: dirán «ese es de los que dejaron Salamina».',
+    '¡Vamos a Salamina, a luchar por la isla deseada, y a quitarnos esta vergüenza!'];
+  const SAL_GLOSA = 'Una ley castigaba con la muerte proponer otra vez la guerra. Solón se finge loco.';
+  const SAL_O = (() => { const ang = -0.59, r = 0.76, u = r * Math.cos(ang), v = r * Math.sin(ang), k = Math.max(0, 1 - r / (1 + 0.18 * Math.sin(ang * 3 + 1.3) + 0.1 * Math.sin(ang * 7 + 2.6)));
+    return { x: -470 + u * 230, z: 210 + v * 120, y: Math.max(0.5, 70 * Math.pow(k, 1.3) * 0.9 - 0.5 + Math.min(1, k * 14) * 0.6) }; })();   /* la orilla de Salamina que mira al Falero (misma fórmula que isla()) */
+  const SAL_F = { x: -1, z: 54 }, salDir = (() => { const dx = SAL_O.x - SAL_F.x, dz = SAL_O.z - SAL_F.z, l = Math.hypot(dx, dz); return { x: dx / l, z: dz / l, l }; })();
+  const salPunto = (u, lado = 0) => ({ x: SAL_F.x + salDir.x * salDir.l * u - salDir.z * lado, z: SAL_F.z + salDir.z * salDir.l * u + salDir.x * lado });
+  const SAL_AZ = Math.atan2(-salDir.x, -salDir.z);   /* la cámara, del lado del Falero mirando a la isla */
+  let salM = null, gorro = null;
+  function salBarco(rojo) { const o = barcos[0].obj.clone(true); o.visible = true; o.scale.setScalar(0.4); scene.add(o);
+    if (rojo) { const vela = new THREE.Mesh(new THREE.PlaneGeometry(13, 10), new THREE.MeshLambertMaterial({ color: 0xa8281c, side: THREE.DoubleSide })); vela.position.set(0, 14, 0); vela.rotation.y = Math.PI / 2; o.add(vela); }   /* vela megarense, roja */
+    return o; }
+  function crearSalMundo() {
+    if (salM || !barcos.length || !glbs.cuestor) return salM;
+    const g = new THREE.Group(); scene.add(g); const O = SAL_O;
+    /* hoguera de victoria: pira, llamas (destellos aditivos) y una columna de humo que se ve desde el Falero */
+    const hog = new THREE.Group(); hog.position.set(O.x, O.y, O.z); g.add(hog);
+    const pira = new THREE.Mesh(new THREE.ConeGeometry(4.5, 6, 7), new THREE.MeshLambertMaterial({ color: 0x3e2a18 })); pira.position.y = 3; hog.add(pira);
+    const fuegoTex = discoTex('255,170,60', 1), llamas = [];
+    for (const [y, k, c] of [[6, 11, 0xff6a18], [7, 8, 0xffa838], [8.5, 5, 0xffe9a0], [11, 6, 0xff8a28]]) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: fuegoTex, color: c, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false })); s.position.y = y; s.scale.setScalar(k); s.renderOrder = 6; hog.add(s); llamas.push({ s, k, y }); }
+    const humoS = []; for (let i = 0; i < 18; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: humoTex, transparent: true, depthWrite: false, opacity: 0, fog: false })); s.renderOrder = 5; hog.add(s); humoS.push({ s, t: i / 18 * 9, j: Math.sin(i * 7.3) }); }
+    /* velas megarenses en la bahía */
+    const velas = [[0.5, -38], [0.6, 30], [0.7, -8]].map(([u, l]) => { const o = salBarco(true), p = salPunto(u, l); o.position.set(p.x, -0.4, p.z); o.rotation.y = SAL_AZ + 0.4; o.userData.p = p; g.add(o); return o; });
+    /* bandera de nadie: un mástil alto con un paño blanco en la orilla */
+    const bandera = new THREE.Group(); bandera.position.set(O.x + 6, O.y, O.z - 4); g.add(bandera);
+    const mastil = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.5, 26, 6), new THREE.MeshLambertMaterial({ color: 0x5a3b22 })); mastil.position.y = 13; bandera.add(mastil);
+    const pano = new THREE.Mesh(new THREE.PlaneGeometry(14, 9), new THREE.MeshBasicMaterial({ color: 0xf6f2e6, side: THREE.DoubleSide, fog: false })); pano.position.set(7, 21, 0); pano.rotation.y = SAL_AZ - Math.PI / 2; bandera.add(pano);
+    /* embajadores en el muelle, mirando al mar */
+    const emb = [figuraQuieta('cuestor', -3.4, 48.6, 0.2, 0.98), figuraQuieta('censor', -2.2, 47.9, -0.1, 0.98)]; for (const o of emb) g.add(o);
+    salM = { g, hog, llamas, humoS, velas, bandera, pano, emb }; salSenales(null); return salM;
+  }
+  function salSenales(est, mu = {}) {   // lo que QUEDA en el mundo según mundo.salamina
+    if (!salM) return; salM.hog.visible = est === 'hoguera'; const megara = est === 'velas_megarenses' || est === 'megara';
+    for (const v of salM.velas) v.visible = megara; salM.bandera.visible = est === 'de_nadie'; for (const o of salM.emb) o.visible = (mu.embajadores || 0) > 0;
+  }
+  function salMundoDe(mu) {   // desde aplicarMotor: señales, un barco menos en el puerto si Mégara manda en la bahía, y menos grano en los puestos
+    if (!crearSalMundo()) return; const e = mu.salamina || null; salSenales(e, mu);
+    if ((e === 'velas_megarenses' || e === 'megara') && barcos[2]) barcos[2].obj.visible = false;
+    if (mu.granoCaro) generoGrupos.forEach((gr, i) => { if (i % 2) gr.visible = false; });
+  }
+  function pasoSalMundo(dt) {
+    if (!salM) crearSalMundo(); if (!salM) return; const t = estado.t;
+    if (salM.hog.visible) { for (const L of salM.llamas) { const f = 1 + 0.18 * Math.sin(t * 11 + L.y) + 0.1 * Math.sin(t * 23 + L.k); L.s.scale.set(L.k * f * 0.7, L.k * f * 1.6, 1);   /* llamas altas y estrechas, sin halo redondo */ L.s.position.y = L.y + 0.6 * Math.sin(t * 7 + L.k); }
+      for (const h of salM.humoS) { h.t = (h.t + dt) % 9; const u = h.t / 9; h.s.position.set(u * u * 22 + h.j * 3, 12 + u * 70, -u * 6); h.s.scale.setScalar(7 + u * 30); h.s.material.color.copy(humoBajo).lerp(humoAlto, u * 0.8); h.s.material.opacity = 0.85 * Math.min(1, u / 0.08) * Math.pow(1 - u, 1.2); } }
+    for (const v of salM.velas) if (v.visible) { v.position.y = -0.4 + 0.25 * Math.sin(t * 1.3 + v.userData.p.x); v.rotation.z = 0.03 * Math.sin(t * 1.1 + v.userData.p.z); }
+    if (!cam.sal && !cam.asam && !cam.salto && !cam.relevo && !cam.paseo && !cam.vuelo && !cam.mapa && !dialogo && !guiaPaso && introI < 0 && ultM && !ultM.fin && ultM.paso === 1 && !(ultM.dilemas || {}).salamina
+      && !(ultM.glosas || []).includes('escena:salamina') && Math.hypot(solon.x - LUG.asamblea.x, solon.z - LUG.asamblea.z) < 14) iniciarRecita();   /* CA17: en el verano de 594, al llegar a la Asamblea */
+  }
+  function ponerGorro(on) {   // gorro de viaje (petaso de fieltro, ala ancha): malla sencilla sobre la cabeza de Solón
+    if (!solon || !solon.obj) return; if (!gorro) { gorro = new THREE.Group(); const fi = new THREE.MeshLambertMaterial({ color: 0x8a6a3e });
+      const ala = new THREE.Mesh(new THREE.CylinderGeometry(0.27, 0.27, 0.025, 20), fi), copa = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.13, 0.13, 14), fi); copa.position.y = 0.075; ala.castShadow = copa.castShadow = true; gorro.add(ala, copa); }
+    if (!on) { gorro.removeFromParent(); return; } if (gorro.parent === solon.obj) return;
+    const o = solon.obj, r0 = o.rotation.clone(); o.rotation.set(0, 0, 0); o.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(o, true); o.rotation.copy(r0);
+    const s = o.scale.y || 1; gorro.position.set((b.max.x + b.min.x) / 2 / s - o.position.x / s, (b.max.y - o.position.y) / s - 0.07, (b.max.z + b.min.z) / 2 / s - o.position.z / s + 0.02); o.add(gorro);
+  }
+  function salCam(foco, d, el, az, dt, v = 2.2) { asamCam(foco, d, el, az, dt, v); }
+  function salEmpezar(Z) { Z.hombro = cam.hombro; cam.hombro = 0; R.classList.add('pa-on'); const c = $('asam'); c.hidden = false; c.classList.add('pa-sal'); c.querySelector('.pa-args').innerHTML = ''; c.querySelector('.pa-cuenta').textContent = ''; $('avisos').style.display = 'none'; cam.sal = Z; Z.tt = 0; Z.fi = 0; if (Z.fases[0].ini) Z.fases[0].ini(); }
+  function iniciarRecita() {
+    cerrarDialogo(); quitarFoco(); ponerMapa(false); estado.destino = null; estado.queHablar = null; estado.hablando = null; solon.anda = false;
+    if (ultM) ultM.glosas = [...new Set([...(ultM.glosas || []), 'escena:salamina'])];
+    const As = LUG.asamblea, T = { x: As.x, z: As.z - 3.5 }, grupo = new THREE.Group(); scene.add(grupo); const figs = [];
+    let semi = 23; const rnd = () => { semi = (semi * 16807) % 2147483647; return semi / 2147483647; };
+    const MD = ['esclavo', 'plebeya', 'cuestor', 'liberto', 'artesana', 'matrona', 'esclavo', 'dama', 'liberto', 'plebeya', 'censor'];
+    for (const [n, r, a] of [[9, 4.7, 1.05], [9, 6.0, 0.95], [6, 7.3, 0.75]]) for (let j = 0; j < n; j++) {
+      const th = -a + 2 * a * (j + 0.5) / n + (rnd() - 0.5) * 0.08, rr = r + (rnd() - 0.5) * 0.3, x = T.x + Math.sin(th) * rr, z = T.z + Math.cos(th) * rr, yaw = Math.atan2(T.x - x, T.z - z) + (rnd() - 0.5) * 0.3;
+      const o = figuraQuieta(MD[figs.length % MD.length], x, z, yaw, 0.93 + rnd() * 0.08); grupo.add(o);
+      figs.push({ o, x, z, x0: T.x + Math.sin(th) * (rr + 5 + rnd() * 3), z0: T.z + Math.cos(th) * (rr + 5 + rnd() * 3), yaw, fase: rnd() * 6, tarda: rnd() * 1.5 });   /* llegan desde fuera: la gente se arremolina */
+    }
+    const her = gente.find((p) => p.nombre === 'Heraldo'); if (her) her.oculta = true;
+    for (const p of gente) if (p.nombre === 'Ciudadano') p.ocultaAsam = p.oculta = true;
+    const guarda = { x: solon.x, z: solon.z, yaw: solon.yaw }; solon.x = T.x; solon.z = T.z + 0.2; solon.dy = 1.5; solon.yaw = 0; ponerGorro(true);   /* sobre la piedra del heraldo, de cara a la gente */
+    const foco = { x: T.x + 0.4, z: T.z + 3.2 }, camR = (dt) => salCam(foco, API.salRecitaD, 0.52, 0.12, dt);   /* de frente a Solón, por encima del corro: todo el corro en cuadro */
+    const verso = (i) => () => { asamTexto('Solón recita «Salamina»', '«' + SAL_VERSOS[i] + '»'); solon.gest = { tipo: 'brazos', t0: estado.t, dur: 1.8 }; estado.hablando = solon; };
+    const Z = { tipo: 'recita', grupo, figs, T, guarda, her, total: 0, fases: [
+      { n: 'ley', s: API.salLeyS, ini: () => asamTexto('Salamina · la ley prohíbe hablar de ella', SAL_GLOSA), cada: camR },
+      { n: 'verso1', s: API.salVersoS, ini: verso(0), cada: camR }, { n: 'verso2', s: API.salVersoS, ini: verso(1), cada: camR }, { n: 'verso3', s: API.salVersoS, ini: verso(2), cada: camR }], fin: finRecita };
+    salEmpezar(Z); cam.az = 0.12; cam.el = 0.52; cam.d = API.salRecitaD; cam.foco = foco; return Z;
+  }
+  function quitarSal() {
+    const Z = cam.sal; if (!Z) return null; cam.sal = null; cam.hombro = Z.hombro; if (Z.grupo) scene.remove(Z.grupo); for (const o of Z.naves || []) scene.remove(o.obj); cam.foco = null;
+    const c = $('asam'); c.hidden = true; c.classList.remove('pa-no', 'pa-si', 'pa-sal'); R.classList.remove('pa-on'); $('avisos').style.display = '';
+    if (Z.her) Z.her.oculta = false; for (const p of gente) if (p.ocultaAsam) { p.ocultaAsam = false; p.oculta = false; }
+    if (Z.guarda) { solon.dy = 0; solon.x = Z.guarda.x; solon.z = Z.guarda.z; solon.yaw = Z.guarda.yaw; cam.tx = solon.x; cam.tz = solon.z; }
+    ponerGorro(false); if (estado.hablando === solon) estado.hablando = null; return Z;
+  }
+  function finRecita() { quitarSal(); API.recitasVistas = (API.recitasVistas || 0) + 1; hablarCon('puerto'); }   /* la gente pide naves: se decide en el puerto, con el capitán */
+  function iniciarFlota(d, a) {
+    const G = globalThis.POLITEIA_MOTOR, M = ultM; cerrarDialogo(); quitarFoco(); ponerMapa(false); estado.destino = null; estado.queHablar = null; estado.hablando = null; solon.anda = false;
+    const pre = { r0: G.resumen(M), ini0: ini, est0: M.estacion, anio0: M.anio, n0: M.cronica.length }; hechas.add(claveHecha(d.id, a.id));
+    if (API.salForzar && a.id === 'dil_salamina_zarpar') { const quiere = API.salForzar === 'velas' ? 'velas_megarenses' : 'hoguera'; for (let k = 1; k < 500; k++) { const C = JSON.parse(JSON.stringify(M)); C.rng = k * 7919; G.jugar(C, a.id); if ((C.mundo || {}).salamina === quiere) { M.rng = k * 7919; break; } } }   /* pruebas: forzar el resultado */
+    G.jugar(M, a.id); const mu = G.resumen(M).mundo || M.mundo || {}, res = mu.salamina, sid = a.id.split('_').pop(), naves = [];
+    crearSalMundo(); salSenales(null);
+    const lejos = (dt) => salCam(salPunto(0.5), API.salLejosD, 0.16, SAL_AZ - 0.22, dt, 1.6);
+    let fases;
+    if (sid === 'zarpar') {
+      const sale = [[barcos[0], -8.3, 44], [barcos[2], 15.5, 37.5], [null, 3.5, 50]];
+      for (const [b, x, z] of sale) { if (b) b.obj.visible = false; const o = salBarco(false), gente2 = []; for (let k = 0; k < 3; k++) { const f = figuraQuieta(['plebeyo', 'esclavo', 'liberto'][k], 0, 0, 0, 0.95); scene.add(f); gente2.push(f); } naves.push({ obj: o, x0: x, z0: z, lado: (naves.length - 1) * 16, gente: gente2 }); }
+      const mover = (n, u, vuelve, t) => { const p = salPunto(u, n.lado * Math.min(1, u * 6)), q0 = { x: n.x0, z: n.z0 }, w = clamp(u / 0.06, 0, 1), x = q0.x + (p.x - q0.x) * w, z = q0.z + (p.z - q0.z) * w;
+        n.obj.position.set(x, -0.4 + 0.2 * Math.sin(t * 1.5 + n.lado), z); n.obj.rotation.y = Math.atan2(salDir.x, salDir.z) + (vuelve ? Math.PI : 0);
+        n.gente.forEach((f, k) => { const ox = (k - 1) * 1.6; f.position.set(x + Math.cos(n.obj.rotation.y) * ox * 0.4 + Math.sin(n.obj.rotation.y) * ox, n.obj.position.y + API.salCubierta, z - Math.sin(n.obj.rotation.y) * ox * 0.4 + Math.cos(n.obj.rotation.y) * ox); f.rotation.y = n.obj.rotation.y; }); };
+      const pierde = res !== 'hoguera';
+      fases = [
+        { n: 'zarpan', s: API.salZarpaS, ini: () => { asamTexto('Zarpan las naves del Falero', 'Quinientos voluntarios van a Salamina.'); },
+          cada: (t, dt) => { const u = 0.2 * sstep(0, API.salZarpaS, t) + 0.01 * t; for (const n of naves) mover(n, u, false, t); const c = naves.reduce((s, n) => ({ x: s.x + n.obj.position.x / 3, z: s.z + n.obj.position.z / 3 }), { x: 0, z: 0 }); salCam(c, API.salZarpaD, 0.3, SAL_AZ + 0.3, dt); } },
+        { n: 'vuelta', s: API.salVueltaS, ini: () => { salSenales(res, mu); if (pierde) { const n = naves.pop(); scene.remove(n.obj); for (const f of n.gente) scene.remove(f); }
+            const c = $('asam'); c.classList.toggle('pa-si', !pierde); c.classList.toggle('pa-no', pierde);
+            asamTexto(pierde ? 'Mégara resiste' : 'Salamina es de Atenas', pierde ? 'Velas megarenses en la bahía. Vuelven menos naves.' : 'Una hoguera de victoria arde en la isla. Las naves vuelven.'); },
+          cada: (t, dt) => { const u = 0.62 - 0.3 * sstep(0, API.salVueltaS, t); for (const n of naves) mover(n, u, true, t); lejos(dt); } }];
+    } else if (sid === 'arbitraje') {
+      fases = [{ n: 'muelle', s: API.salVueltaS, ini: () => { for (const o of salM.emb) o.visible = true; asamTexto('Embajadores a Esparta', 'Esparta decidirá de quién es Salamina.'); }, cada: (t, dt) => salCam({ x: -2.8, z: 46.5 }, 9, 0.3, Math.PI - 0.5, dt) },
+        { n: 'isla', s: API.salVueltaS, ini: () => { salSenales(res, mu); asamTexto('Salamina, de nadie', 'Bandera blanca en la isla hasta que Esparta hable.'); }, cada: (t, dt) => lejos(dt) }];
+    } else {
+      fases = [{ n: 'velas', s: API.salVueltaS, ini: () => { salSenales(res, mu); $('asam').classList.add('pa-no'); asamTexto('Paz con Mégara', 'Sus velas mandan en la bahía. El grano llega más caro.'); }, cada: (t, dt) => lejos(dt) }];
+    }
+    const Z = { tipo: 'flota', sid, res, d, a, pre, naves, fases, fin: finFlota }; salEmpezar(Z); return Z;
+  }
+  function finFlota() {
+    const Z = quitarSal(); if (!Z) return; for (const n of Z.naves) for (const f of n.gente) scene.remove(f); API.flotasVistas = (API.flotasVistas || 0) + 1; aplicarMotor(); guiaDecide(Z.d.id);
+    alHombro(); dialogo = { p: Z.d.p, v: Z.d.v, id: Z.d.id, acts: Z.d.acts, t0: performance.now() }; estado.hablando = Z.d.p; encuadre(Z.d.p, true); trasDecidir(dialogo, Z.a, Z.pre);
+  }
+  function pasoSal(dt) {
+    const Z = cam.sal; Z.tt += dt; if (API.salAlto != null && Z.tt > API.salAlto && !Z.salta) Z.tt = API.salAlto; Z.salta = false; const f = Z.fases[Z.fi];
+    if (Z.figs) { Z.total += dt; for (const p of Z.figs) { const u = sstep(p.tarda, p.tarda + 2.5, Z.total), x = p.x0 + (p.x - p.x0) * u, z = p.z0 + (p.z - p.z0) * u; p.o.position.set(x, Hp(x, z) + (u < 1 ? Math.abs(Math.sin(Z.total * 6 + p.fase)) * 0.04 : 0), z); p.o.rotation.y = p.yaw; } }
+    if (f.cada) f.cada(Z.tt, dt);
+    if (Z.tt >= f.s) { Z.fi++; Z.tt = 0; const g = Z.fases[Z.fi]; if (!g) { Z.fin(); return; } if (g.ini) g.ini(); }
+  }
   /* CA7: los textos que ve el jugador pasan por el glosario; las palabras ya glosadas se guardan en la partida (M.glosas) */
   function gl(t) { const V = voces(); if (!V || !V.glosar || !ultM || !t) return t; const s = new Set(ultM.glosas || []), n = s.size, o = V.glosar(t, s); if (s.size !== n) ultM.glosas = [...s]; return o; }
 
@@ -1887,7 +2021,7 @@ function irALugar(id) {
     const G = globalThis.POLITEIA_MOTOR; if (!G || !solon) return false;
     try { localStorage.removeItem(MARCA); } catch (e) { /* sin almacenamiento */ }
     clearTimeout(tIntro); introI = -1; $('intro').hidden = true; pagCerrar(); lineaFija = null; if (cam.salto) { cam.salto = null; cam.foco = null; $('salto').hidden = true; } if (cam.relevo) finRelevo(); dichas.clear(); hechas.clear(); cerrarDialogo(); guiaPaso = null;
-    if (cam.asam) quitarAsamblea(); if (cam.paseo) { cam.paseo = null; cam.foco = null; R.classList.remove('pa-on'); rotuloPaseo(''); } const M = G.nueva({ semilla: semilla || 7 }); aplicarMotor(M); if (opciones.alCambiar) opciones.alCambiar(M);
+    if (cam.asam) quitarAsamblea(); if (cam.sal) { const Zs = quitarSal(); for (const n of Zs.naves || []) for (const f of n.gente) scene.remove(f); } if (cam.paseo) { cam.paseo = null; cam.foco = null; R.classList.remove('pa-on'); rotuloPaseo(''); } const M = G.nueva({ semilla: semilla || 7 }); aplicarMotor(M); if (opciones.alCambiar) opciones.alCambiar(M);
     solon.x = ARRANQUE.x; solon.z = ARRANQUE.z; solon.yaw = aTimon(ARRANQUE.x, ARRANQUE.z); cam.tx = solon.x; cam.tz = solon.z; alHombro();
     if (id === 'E2') { introIniciar(); return true; }
     guiaIniciar();
@@ -1922,6 +2056,11 @@ function irALugar(id) {
       if (id === 'E17' && cam.salto) cam.salto.tt = cam.salto.dur;   // E17: sin esperar el salto
       return id === 'R17' ? !!(cam.salto || cam.relevo) : true;
     }
+    /* PN11 (E13 · CA17): verano de 594 con la ley de las deudas ya votada; Solón sube a la piedra del heraldo y recita «Salamina» */
+    if (id === 'E13') { guiaFin(); const M2 = ultM; try { G.jugar(M2, 'ley_seisactia', { arg: 'pobres' }); } catch (e) { /* sin esa ley */ }
+      for (let k = 0; k < 6 && !M2.fin && M2.paso < 1; k++) G.jugar(M2, 'cerrar');
+      if (M2.fin || M2.paso !== 1) return false; aplicarMotor(M2); if (opciones.alCambiar) opciones.alCambiar(M2);
+      solon.x = LUG.asamblea.x + 2; solon.z = LUG.asamblea.z + 8; cam.tx = solon.x; cam.tz = solon.z; return !!iniciarRecita(); }
     if (id === 'E12') { guiaVa('e'); hablarCon('nobles'); responder(0); cerrarDialogo(); hablarCon('casa'); const i = dialogo ? dialogo.acts.findIndex((a) => a.id === 'cerrar') : -1; return i >= 0 && responder(i) && !!cam.vuelo; }
     return false;
   }
@@ -1947,6 +2086,17 @@ function irALugar(id) {
     vista: () => ({ parada: cam.paseo ? cam.paseo.parada : null, horoi: enCuadro(ptsHoroi()), barco: barcoRes ? Object.assign(enCuadro([{ x: barcoRes.position.x, y: 0.6, z: barcoRes.position.z }]), { z: +barcoRes.position.z.toFixed(2) }) : null, senales: enCuadro(ptsSenales()), rotulo: ($('paseo-rot') || {}).hidden === false ? $('paseo-rot').textContent : '', guia: ['guia', 'flecha', 'frase', 'avisos', 'toca'].filter((k) => { const e = $(k); return e && getComputedStyle(e).display !== 'none' && e.textContent.trim(); }) }), aplicar: (M) => aplicarMotor(M),   // PN10c
     mundoVis: () => ({ horoi: horoi.visible ? horoi.count : 0, caida: caida ? +caida.t.toFixed(2) : null, paseo: !!cam.paseo, barco: !!(barcoRes && barcoRes.visible), rescatados: rescatados.filter((p) => !p.oculta).length,
       campesinos: campesinos.filter((p) => !p.oculta).length, axones: axGrupo.children.filter((g) => g.userData.tipo === 'axon').length, estelas: axGrupo.children.filter((g) => g.userData.tipo === 'estela').length }),
+    salRecitaD: 19, salLeyS: 4.5, salVersoS: 5, salZarpaS: 9, salVueltaS: 8, salZarpaD: 58, salLejosD: 95, salCubierta: 1.1, salAlto: null, salForzar: null,   // PN11 (E13): Salamina
+    salaminaPrueba: (r) => { API.salForzar = r; return true; }, salSaltar: () => { const Z = cam.sal; if (!Z) return false; Z.salta = true; Z.tt = Z.fases[Z.fi].s; return true; },
+    salElegir: (sid) => { const i = dialogo ? dialogo.acts.findIndex((a) => a.id === 'dil_salamina_' + sid) : -1; return i >= 0 && responder(i, true) && !!cam.sal; },
+    salActs: () => (dialogo ? dialogo.acts.map((a) => a.id) : []),
+    sal: () => { const Z = cam.sal; camera.updateMatrixWorld(); const v = new THREE.Vector3(), W = innerWidth, Hh = innerHeight, fr = $('asam').querySelector('.pa-abajo').getBoundingClientRect(), lin = $('linea').getBoundingClientRect(), arriba = Z ? fr.top : Hh;
+      const dentro = (x, y, z) => { v.set(x, y, z).project(camera); const sx = (v.x + 1) / 2 * W, sy = (1 - v.y) / 2 * Hh; return v.z < 1 && sx > 0 && sx < W && sy > lin.bottom && sy < arriba; };
+      const r = { fase: Z ? Z.fases[Z.fi].n : null, tipo: Z ? Z.tipo : null, res: Z ? Z.res || null : null, titulo: $('asam').querySelector('.pa-franja b').textContent, linea: $('asam').querySelector('.pa-franja p').textContent, franjaArriba: Math.round(fr.top), franjaAlto: Math.round(fr.height), gorro: !!(gorro && gorro.parent), recitas: API.recitasVistas || 0, flotas: API.flotasVistas || 0 };
+      if (Z && Z.figs) { r.figuras = Z.figs.length; r.visibles = Z.figs.filter((f) => dentro(f.o.position.x, f.o.position.y + 1.6, f.o.position.z) && dentro(f.o.position.x, f.o.position.y + 0.3, f.o.position.z)).length; r.solon = dentro(solon.x, Hp(solon.x, solon.z) + solon.dy + 1.7, solon.z) && dentro(solon.x, Hp(solon.x, solon.z) + solon.dy + 0.2, solon.z); r.solonArriba = solon.dy > 1; }
+      if (Z && Z.naves) r.naves = Z.naves.map((n) => ({ d: Math.round((n.obj.position.x - SAL_F.x) * salDir.x + (n.obj.position.z - SAL_F.z) * salDir.z),   /* cuánto han avanzado hacia Salamina (m) */ vis: !!dentro(n.obj.position.x, 1.5, n.obj.position.z) }));
+      if (salM) r.mundo = { hoguera: salM.hog.visible, hogueraVis: salM.hog.visible && dentro(SAL_O.x, SAL_O.y + 8, SAL_O.z), velas: salM.velas.filter((o) => o.visible).length, velasVis: salM.velas.filter((o) => o.visible && dentro(o.position.x, 8, o.position.z)).length, bandera: salM.bandera.visible, embajadores: salM.emb.filter((o) => o.visible).length, barcosPuerto: barcos.filter((b) => b.obj.visible).length };
+      return r; },
     asamD: 18, asamCercaD: null, asamCorroS: 3, asamOradorS: 5, asamSolonS: 3.5, asamGrupoS: 3.2, asamResultadoS: 5, asamAlto: null, rngVoto: null, asambleasVistas: 0, asamArg: (a) => elegirArg(a),
     asam: () => { const Z = cam.asam; if (!Z) return null; camera.updateMatrixWorld(); const v = new THREE.Vector3(), W = innerWidth, Hh = innerHeight;
       const dentro = (x, y, z) => { v.set(x, y, z).project(camera); const sx = (v.x + 1) / 2 * W, sy = (1 - v.y) / 2 * Hh; return v.z < 1 && sx > 0 && sx < W && sy > 0 && sy < Hh ? [sx, sy] : null; };

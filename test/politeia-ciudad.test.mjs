@@ -290,10 +290,45 @@ async function tramoPN10c() {
   console.log('      PN10c en ' + Math.round((Date.now() - t0) / 1000) + ' s');
   ok(errores.length === e0, 'PN10c: 0 errores de consola (' + errores.slice(e0).join(' | ').slice(0, 300) + ')');
 }
+/* PN11a (CA17 · E13): Salamina en el mundo. E13 → Solón recita sobre la piedra del heraldo con el corro y la franja → zarpar → ≥ 3 naves
+   alejándose → vuelven: hoguera en Salamina (o, en el segundo caso, velas megarenses y menos naves). Tumbado, lo mismo en corto.
+   Uso: node test/politeia-ciudad.test.mjs --pn11a [--capturas] (con --capturas, a 2×: POL-14-salamina, -naves, -hoguera, -tumbado) */
+async function tramoPN11a() {
+  const e0 = errores.length, t0 = Date.now();
+  async function caso(W, Hh, res, corto) {
+    const g = await abrirPagina(W, Hh, CAP ? 2 : 1), P = (f, a) => g.evaluate(f, a), S = () => P(() => window.__pciudad.sal()), et = 'PN11a ' + (W > Hh ? 'tumbado' : 'de pie') + ' · ' + res;
+    const cap = (n) => CAP || process.env.PN11_VER ? g.screenshot({ path: path.join(CAP ? DIR : process.env.PN11_VER, n + '.jpg'), type: 'jpeg', quality: 90 }) : null;   // PN11_VER=<carpeta>: a 1×, para mirar mientras se construye
+    const saltar = () => P(() => window.__pciudad.salSaltar());
+    await P(() => { window.__pciudad.saltarGuia(); window.__pciudad.salAlto = 3; });   // cada fase se para a los 3 s hasta que la prueba la pasa
+    ok(await P(() => window.__pciudad.escena('E13')), et + ': E13 abre la recitación');
+    await esperar(g, 3500); await saltar(); await esperar(g, 2500); await saltar();   // ley → verso 1 → verso 2
+    await g.waitForFunction(() => { const s = window.__pciudad.sal(); return s.fase === 'verso2' && s.visibles >= 12; }, null, { timeout: 30000, polling: 500 }).catch(() => {});
+    const r = await S();
+    ok(r.fase === 'verso2' && r.solon && r.solonArriba && r.gorro && r.visibles >= 12 && /Folegandros/.test(r.linea) && r.franjaArriba + r.franjaAlto <= Hh, `${et}: Solón con gorro sobre la piedra (${r.solon}, ${r.solonArriba}, gorro ${r.gorro}), ${r.visibles}/${r.figuras} figuras en cuadro, franja «${r.linea.slice(0, 40)}…»`);
+    await cap(W > Hh ? 'POL-14-salamina-tumbado' : 'POL-14-salamina');
+    await saltar(); await esperar(g, 1200); await saltar();
+    await g.waitForFunction(() => !window.__pciudad.sal().tipo && window.__pciudad.salActs().includes('dil_salamina_zarpar'), null, { timeout: 20000, polling: 400 }).catch(() => {});
+    ok(await P(() => window.__pciudad.salActs().includes('dil_salamina_zarpar')), et + ': tras recitar, el capitán ofrece las tres salidas (' + (await P(() => window.__pciudad.salActs())).filter((a) => a.startsWith('dil_sal')).length + ')');
+    await P((x) => window.__pciudad.salaminaPrueba(x), res); ok(await P(() => window.__pciudad.salElegir('zarpar')), et + ': zarpar empieza la escena de las naves');
+    await esperar(g, 1500); const n1 = (await S()).naves || []; await esperar(g, 3000); const s2 = await S(), n2 = s2.naves || [];
+    ok(n2.length >= 3 && n2.filter((n) => n.vis).length >= 3 && n2.every((n, i) => n1[i] && n.d > n1[i].d), `${et}: ${n2.filter((n) => n.vis).length} naves en cuadro alejándose (${n1.map((n) => n.d).join(',')} → ${n2.map((n) => n.d).join(',')} m)`);
+    if (!corto) await cap('POL-14-salamina-naves');
+    await saltar(); await esperar(g, 3000); const s3 = await S(), m = s3.mundo || {};
+    if (res === 'hoguera') ok(s3.fase === 'vuelta' && m.hogueraVis && (s3.naves || []).length === 3, `${et}: vuelven 3 naves y la hoguera se ve en pantalla (${m.hogueraVis}) · «${s3.titulo}»`);
+    else ok(s3.fase === 'vuelta' && m.velasVis >= 2 && !m.hoguera && (s3.naves || []).length === 2, `${et}: velas megarenses en cuadro (${m.velasVis}), sin hoguera, vuelven ${(s3.naves || []).length} naves · «${s3.titulo}»`);
+    if (!corto && res === 'hoguera') await cap('POL-14-salamina-hoguera');
+    if (!corto) { await saltar(); await g.waitForFunction(() => !window.__pciudad.sal().tipo, null, { timeout: 15000, polling: 400 }).catch(() => {}); const s4 = await S(), m4 = s4.mundo || {};
+      ok(s4.flotas === 1 && (res === 'hoguera' ? m4.hoguera && !m4.velas : m4.velas >= 3 && !m4.hoguera), `${et}: después, en el mundo queda ${res === 'hoguera' ? 'la hoguera' : 'las velas'} (hoguera ${m4.hoguera}, velas ${m4.velas}, barcos en el puerto ${m4.barcosPuerto})`); }
+    await g.context().close();
+  }
+  await caso(390, 844, 'hoguera', false); await caso(390, 844, 'velas', false); await caso(844, 390, 'hoguera', true);
+  console.log('      PN11a en ' + Math.round((Date.now() - t0) / 1000) + ' s');
+  ok(errores.length === e0, 'PN11a: 0 errores de consola (' + errores.slice(e0).join(' | ').slice(0, 300) + ')');
+}
 const PN9B = process.argv.includes('--pn9b');
 const PN10A = process.argv.includes('--pn10a'), PN10B = process.argv.includes('--pn10b');   // PN9b: solo el relevo, la glosa y Timón (≈ 3 min); --pn9 pasa los dos tramos
 try {
-  if (process.argv.includes('--pn10d')) await tramoPN10d(); else if (process.argv.includes('--pn10c')) await tramoPN10c(); else if (PN10B) await tramoPN10b(); else if (PN10A) await tramoPN10a(); else if (PN9B) await tramoPN9b(); else if (PN9) { await tramoPN9(); await tramoPN9b(); } else {
+  if (process.argv.includes('--pn11a')) await tramoPN11a(); else if (process.argv.includes('--pn10d')) await tramoPN10d(); else if (process.argv.includes('--pn10c')) await tramoPN10c(); else if (PN10B) await tramoPN10b(); else if (PN10A) await tramoPN10a(); else if (PN9B) await tramoPN9b(); else if (PN9) { await tramoPN9(); await tramoPN9b(); } else {
   // ---------- vertical 390x844 ----------
   const p = SOLO.length ? null : await abrirPagina(390, 844);
   if (p) {
