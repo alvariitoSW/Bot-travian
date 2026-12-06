@@ -16,8 +16,10 @@ import { crearPolvo } from './polvo.js';
 import { crearChispas } from './chispas.js';
 import { crearPiloto } from './piloto.js';
 import * as Son from '../a-pie/sonido.js';
+import { crearBatallaViva } from '../../../js/batalla/viva.js';
 
 const $ = id => document.getElementById(id), Q = new URLSearchParams(location.search);
+const BATALLA = Q.has('batalla') && !Q.has('choque30') && !Q.has('momento') && !Q.has('tira');   /* VIVA-2: la batalla entera, sin guion (js/batalla/viva.js) */
 const TIRA = Q.get('tira');   /* ?tira=clip: ocho hombres con el mismo movimiento en ocho instantes seguidos (hoja de contactos; &vivo=1 lo anima) */
 const PLANO = Q.get('plano') || '', PLANO_D = (Q.get('pd') || '0.75,0.45,0.05,-0.25,0.5,-0.05').split(',').map(Number);   /* v10d: &plano=manos|yelmo; &pd= ajusta el plano de las manos (lado, delante, alto; y adónde mira) */
 const CAM = Q.get('cam') ? Q.get('cam').split(',').map(Number) : null, MOMENTO = Q.get('momento') || '', SEMILLA = +(Q.get('semilla') || 7);
@@ -182,7 +184,7 @@ function sue(rol, grupo, v, pan, ev, vivo) { const i = rol === 'clang' ? 2 + (ev
 const PASO_M = 0.73;   /* m entre dos pisadas: media zancada de la marcha (soldados.js, zancadas de 'marcha' ≈ 1,46 m) */
 const PT = { az: null, hecho: {} };
 const azarDe = s => { let a = (s >>> 0) || 1; return () => { a ^= a << 13; a >>>= 0; a ^= a >>> 17; a ^= a << 5; a >>>= 0; return a / 4294967296; }; };
-function partituraInicia() { Object.assign(PT, { az: azarDe(SEMILLA * 7919 + 13), hecho: {}, ultimo: -9, dAnt: null, vC: 0, carga: null, choque: null, recorrido: 0, pie: 0, xA: null, zA: null, sigHuye: 23.5 }); }
+function partituraInicia(sem = SEMILLA) { Object.assign(PT, { marcha: null, rompe: null, olaB: 0, ultOrden: null, az: azarDe(sem * 7919 + 13), hecho: {}, ultimo: -9, dAnt: null, vC: 0, carga: null, choque: null, recorrido: 0, pie: 0, xA: null, zA: null, sigHuye: 23.5 }); }
 /* una nota de la partitura: se apunta y, si hay sonido en la página, suena (r: retraso en s; i: variante fija, desde 1) */
 function nota(rol, grupo, v, pan = 0, r = 0, i = 0) {
   const n = (window.Sonido && window.Sonido.BANCO && window.Sonido.BANCO[grupo]) || VARIANTES[grupo] || 1; i = i || 1 + Math.floor(PT.az() * n);
@@ -201,17 +203,20 @@ function chocan() {
 }
 /* (5) un caído del motor (evento 'cae' o B.forzar.mata): su golpe contra el suelo y, encima, su quejido; más fuerte cuanto más cerca de la cámara */
 function caeSuena(e) {
-  if (!GUION || !PT.az) return; const d = Math.hypot(e.x - camara.position.x, e.z - camara.position.z), v = Math.max(0.3, Math.min(0.9, 1.1 - d / 25)), p = pan(e.x, e.z);
+  if (!(GUION || BATALLA) || !PT.az) return; const d = Math.hypot(e.x - camara.position.x, e.z - camara.position.z), v = Math.max(0.3, Math.min(0.9, 1.1 - d / 25)), p = pan(e.x, e.z);
   nota('caida', 'caida', v, p); nota('caida', PT.az() < 0.5 ? 'quejido' : 'herido', v * 0.75, p, 0.05);
 }
 /* cada paso del motor (1/30 s): lo que toca según el segundo y lo que pasa */
 function partitura() {
-  if (!GUION || !B || !PT.az) return;
+  if (!(GUION || BATALLA) || !B || !PT.az) return;
   const t = B.t, az = PT.az, al = (x, y) => x + az() * (y - x), una = (k, s, fn) => { if (t >= s && !PT.hecho[k]) { PT.hecho[k] = 1; fn(); } };
+  /* VIVA-2: en la batalla sin guion, el peán cuenta desde que echa a andar tu muro y la huida desde la rotura (el guion los tiene en su segundo) */
+  const tM = BATALLA ? (PT.marcha != null ? t - PT.marcha + 1.0 : -9) : t, tH = BATALLA ? (PT.rompe != null ? t - PT.rompe + 23.3 : -9) : t;
+  const unaM = (k, s, fn) => { if (tM >= s && !PT.hecho[k]) { PT.hecho[k] = 1; fn(); } }, unaH = (k, s, fn) => { if (tH >= s && !PT.hecho[k]) { PT.hecho[k] = 1; fn(); } };
   const a = B.bloque('a'), o = B.bloque('b'), d = Math.hypot(a.x - o.x, a.z - o.z);
   if (PT.dAnt != null) PT.vC += ((PT.dAnt - d) * 30 - PT.vC) * 0.2; PT.dAnt = d;
   /* (1) calma */
-  una('viento', 0, () => nota('calma', 'viento', 0.5, 0)); una('bronce1', 0.4, () => nota('calma', 'escudo', 0.1, -0.6)); una('bronce2', 1.2, () => nota('calma', 'escudo', 0.08, 0.5));
+  if (!BATALLA) una('viento', 0, () => nota('calma', 'viento', 0.5, 0)); una('bronce1', 0.4, () => nota('calma', 'escudo', 0.1, -0.6)); una('bronce2', 1.2, () => nota('calma', 'escudo', 0.08, 0.5));
   /* (2) marcha: una pisada cada PASO_M de lo que avanza de verdad tu muro (la tuya y las de al lado); algún escudo que roza; el peán */
   if (PT.choque == null) {
     if (PT.xA != null) PT.recorrido += Math.hypot(a.x - PT.xA, a.z - PT.zA); PT.xA = a.x; PT.zA = a.z;
@@ -219,15 +224,15 @@ function partitura() {
       nota('marcha', 'paso', 0.3, p); nota('marcha', 'paso', 0.12, -p * 3, al(0.03, 0.09)); nota('marcha', 'paso', 0.09, p * 3, al(0.06, 0.14));
       if (az() < 0.2) nota('marcha', 'escudo', 0.07, al(-0.8, 0.8), al(0, 0.2)); }
   }
-  una('pean1', 1.8, () => nota('marcha', 'canto', 0.3, -0.15, 0, 1)); una('pean2', 4.1, () => nota('marcha', 'canto', 0.3, 0.15, 0, 2));
+  unaM('pean1', 1.8, () => nota('marcha', 'canto', 0.3, -0.15, 0, 1)); unaM('pean2', 4.1, () => nota('marcha', 'canto', 0.3, 0.15, 0, 2));
   /* (3) el grito de carga: cuando a la velocidad a la que se cierran faltan ≈ 1,3 s para el contacto (los centros quedan a ≈ 1,1 m al trabarse) */
   if (PT.carga == null && PT.choque == null && PT.vC > 0.4 && (d - 1.1) / PT.vC <= 1.25) { PT.carga = t;
     nota('carga', 'coro', 0.85, 0); nota('carga', 'grito', 0.55, -0.4, 0.08); nota('carga', 'grito', 0.5, 0.45, 0.16); nota('carga', 'grito', 0.45, 0, 0.27); nota('carga', 'clamor', 0.4, 0, 0.3); }
   /* (4) el choque: el primer contacto de los dos muros (el motor marca dónde se traban) */
   if (PT.choque == null && a.xC != null) { PT.choque = t; chocan(); }
   /* (5) el fragor: mientras están trabados, golpes y voces sueltas en olas (la ola sube y baja cada ≈ 4 s) y nunca más de 0,55 s callado */
-  if (PT.choque != null && t > PT.choque + 0.9 && t < 26) {
-    const k = a.cols.filter(c => c.nEmp).length / Math.max(1, a.cols.length), ola = 0.55 + 0.45 * Math.sin((t - PT.choque) * 1.6), ritmo = (1.2 + 4.5 * k) * ola;
+  if (PT.choque != null && t > PT.choque + 0.9 && (BATALLA ? PT.rompe == null : t < 26)) {
+    const k = a.cols.filter(c => c.nEmp).length / Math.max(1, a.cols.length), ola = BATALLA ? Math.min(1, 0.35 + PT.olaB + 0.12 * Math.sin((t - PT.choque) * 1.6)) : 0.55 + 0.45 * Math.sin((t - PT.choque) * 1.6), ritmo = (1.2 + 4.5 * k) * ola;
     const hueco = tCuadro - PT.ultimo > 0.55;
     if (hueco || az() < ritmo / 30) {
       const q = az(), g = q < 0.3 ? 'escudo' : q < 0.48 ? 'hierro' : q < 0.62 ? 'madera' : q < 0.74 ? 'empuje' : q < 0.88 ? 'esfuerzo' : 'grito';
@@ -235,11 +240,11 @@ function partitura() {
     }
   }
   /* (6) la huida: tu muro aclama, Argos grita de pánico a lo lejos y sus pasos se alejan */
-  una('panico1', 23.3, () => nota('huida', 'panico', 0.3, 0.55, 0, 1)); una('aclama1', 23.6, () => { nota('aclamacion', 'aclamacion', 0.65, -0.1); nota('aclamacion', 'grito', 0.35, 0.3, 0.4); });
-  una('panico2', 25.2, () => nota('huida', 'panico', 0.22, -0.5, 0, 2)); una('aclama2', 26.3, () => { nota('aclamacion', 'aclamacion', 0.55, 0.15); nota('aclamacion', 'coro', 0.4, 0, 0.6); });
-  una('panico3', 27.4, () => nota('huida', 'panico', 0.14, 0.3, 0, 3)); una('aclama3', 28.6, () => nota('aclamacion', 'aclamacion', 0.45, -0.2));
-  if (t >= PT.sigHuye && t < 30) { const v = 0.32 * Math.exp(-(t - 23.5) / 3.2); PT.sigHuye = t + al(0.22, 0.34); nota('huida', 'paso', Math.max(0.03, v), al(-0.6, 0.6)); }
-  if (t > 23 && tCuadro - PT.ultimo > 0.55) nota('huida', az() < 0.5 ? 'grito' : 'paso', 0.12, al(-0.7, 0.7));
+  unaH('panico1', 23.3, () => nota('huida', 'panico', 0.3, 0.55, 0, 1)); unaH('aclama1', 23.6, () => { nota('aclamacion', 'aclamacion', 0.65, -0.1); nota('aclamacion', 'grito', 0.35, 0.3, 0.4); });
+  unaH('panico2', 25.2, () => nota('huida', 'panico', 0.22, -0.5, 0, 2)); unaH('aclama2', 26.3, () => { nota('aclamacion', 'aclamacion', 0.55, 0.15); nota('aclamacion', 'coro', 0.4, 0, 0.6); });
+  unaH('panico3', 27.4, () => nota('huida', 'panico', 0.14, 0.3, 0, 3)); unaH('aclama3', 28.6, () => nota('aclamacion', 'aclamacion', 0.45, -0.2));
+  if (tH >= PT.sigHuye && tH < 30) { const v = 0.32 * Math.exp(-(tH - 23.5) / 3.2); PT.sigHuye = tH + al(0.22, 0.34); nota('huida', 'paso', Math.max(0.03, v), al(-0.6, 0.6)); }
+  if (tH > 23 && (!BATALLA || tH < 34) && tCuadro - PT.ultimo > 0.55) nota('huida', az() < 0.5 ? 'grito' : 'paso', 0.12, al(-0.7, 0.7));
 }
 const CAM_MIN = 1.25;   /* m mínimos entre la cámara del hombro y el yelmo de tu hombre */
 const TU = { col: 7 };   /* tu hombre: la primera fila, la punta derecha (el sitio del jefe en la falange griega: Tucídides 5.71; Heródoto 6.111) */
@@ -543,13 +548,16 @@ function banda() {
   const a = B.bloque('a'), b = B.bloque('b'), yo = B.tu.hombre();
   $('mTu').firstChild.style.width = Math.round(a.moral * 100) + '%'; $('mSu').firstChild.style.width = Math.round(b.moral * 100) + '%';
   /* v10b (CA6): arriba solo el objetivo y, en el choque, el rótulo del guion con su reloj. Sin texto de estado (lo dicen los hombres) */
-  $('obj').textContent = fin || 'Haz huir a los hoplitas de Argos';
+  $('obj').textContent = (BATALLA ? null : fin) || 'Haz huir a los hoplitas de Argos';
   if (GUION) { const t = Math.min(30, B.t + 0.01), s = Math.floor(t); $('rot').textContent = '0:' + String(s).padStart(2, '0') + ' · ' + faseDe(t)[1]; }
-  $('bRepite').hidden = GUION ? B.t < 30 : !fin;
+  $('bRepite').hidden = BATALLA ? true : GUION ? B.t < 30 : !fin;
+  if (BATALLA) { marcaMando(); pintaDiario(); }
   const p = B.recarga('a'), bf = $('bFalange'); bf.classList.toggle('on', a.postura === 'falange'); $('bFalange2').classList.toggle('on', a.postura === 'falange');
   $('espF').style.setProperty('--p', (p < 0 ? Math.round(-p * 100) : 0) + '%');
 }
-function ponVista(v) { vista = v; document.body.classList.toggle('arriba', v === 'arriba'); $('bVista').textContent = v === 'arriba' ? 'Cerca' : 'Arriba'; $('of').hidden = v === 'arriba'; $('ordenes').hidden = v !== 'arriba'; B.tu.auto = v === 'arriba' || GUION || Q.has('auto'); if (GUION) { $('of').hidden = true; $('ordenes').hidden = true; $('bVista').textContent = v === 'arriba' ? 'Cerca' : 'Arriba'; } camLista = false; }
+function ponVista(v) { vista = v; document.body.classList.toggle('arriba', v === 'arriba'); $('bVista').textContent = v === 'arriba' ? 'Cerca' : 'Arriba'; $('of').hidden = v === 'arriba'; $('ordenes').hidden = v !== 'arriba'; B.tu.auto = v === 'arriba' || GUION || Q.has('auto'); if (GUION) { $('of').hidden = true; $('ordenes').hidden = true; $('bVista').textContent = v === 'arriba' ? 'Cerca' : 'Arriba'; }
+  if (BATALLA) { $('ordenes').hidden = true; $('mando').hidden = false; B.tu.auto = v === 'arriba' || !!BOT || Q.has('auto'); }
+  camLista = false; }
 
 /* ---------- los dedos ---------- */
 const pal = $('palanca'), pomo = $('pomo'); let palId = null; const D = { gx: 0, gy: 0 };
@@ -566,12 +574,94 @@ for (const t of ['pointerup', 'pointercancel']) bE.addEventListener(t, () => { B
 for (const id of ['bFalange', 'bFalange2']) $(id).addEventListener('click', () => { B.habilidad('a'); });
 $('ordenes').addEventListener('click', e => { const o = e.target.closest('[data-o]'); if (!o) return; B.orden('a', { avance: +o.dataset.o, giro: 0 }); for (const x of $('ordenes').querySelectorAll('[data-o]')) x.classList.toggle('on', x === o); });
 $('bVista').addEventListener('click', () => ponVista(vista === 'arriba' ? (GUION ? 'cine' : 'oficial') : 'arriba'));
-$('bRepite').addEventListener('click', () => { if (GUION) { guionInicia(); pausa = false; } else nueva(); ponVista(vista); });
+$('bRepite').addEventListener('click', () => { if (BATALLA) return otraVez(); if (GUION) { guionInicia(); pausa = false; } else nueva(); ponVista(vista); });
 addEventListener('pointerdown', () => { try { Son.inicia(); if (GUION) Son.carga().then(() => { const S = window.Sonido; if (S) S.fondo('viento', 0); }); } catch (e) { /* sin sonido */ } }, { once: true });   /* VIVA-1: en el choque de 30 s el viento lo pone la partitura (sin bucle de fondo) */
 /* VIVA-1 · el botón de silencio: uno solo; alterna el interruptor del juego (Sonido.on / Sonido.off, que se recuerda) */
 const bSon = $('bSon'), pintaSon = () => { const on = !!(window.Sonido && window.Sonido.activo); bSon.textContent = on ? '🔊' : '🔇'; bSon.setAttribute('aria-label', on ? 'Quitar el sonido' : 'Poner el sonido'); bSon.title = bSon.getAttribute('aria-label'); bSon.classList.toggle('mudo', !on); };
 bSon.addEventListener('click', () => { const S = window.Sonido; if (!S) return; if (S.activo) S.off(); else S.on(); pintaSon(); });
 pintaSon();
+
+/* ---------- VIVA-2 · LA BATALLA DE VERDAD (?batalla=1&semilla=N; &bot=sensato|pasivo; &diario=1; &t=N) ----------
+   Una batalla entera de la arenga al veredicto, sin guion: la gobierna js/batalla/viva.js (V.paso, V.orden, V.diario, V.veredicto) y la escena la
+   pinta y la suena como el modo libre. Sin rótulos de acto: los actos se leen en los cuerpos y en el sonido. Mando: tres órdenes de bloque con la voz
+   del capitán escrita abajo y la respuesta «¡Hou!». Las órdenes del bot se ven igual que las tuyas. Al final, el veredicto y «Otra vez» (semilla siguiente). */
+let V = null, SEM_V = +(Q.get('semilla') || 1);
+const BOT = ['sensato', 'pasivo'].includes(Q.get('bot')) ? Q.get('bot') : null, DIARIO = Q.has('diario'), VZ = { hasta: 0, hou: 0, ultD: -1 };
+const mmss = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+function nuevaViva(sem) {
+  SEM_V = sem; V = crearBatallaViva({ semilla: sem, bot: BOT }); B = V.B;
+  fin = null; raya.visible = false; if (PO) PO.limpia(); PILOTO = null; window.__muro.B = B; window.__muro.V = V; window.__muro.diario = V.diario; window.__muro.semilla = sem;
+  partituraInicia(sem); $('veredicto').hidden = true; document.body.classList.remove('acabada'); $('voz').classList.remove('ve'); VZ.hasta = 0; VZ.ultD = -1;
+  if (BOT) B.tu.auto = true;
+}
+/* tras el veredicto el motor sigue solo (los de Argos acaban de huir y el polvo se posa); viva.js ya no da pasos */
+function pasoViva(dt) { const e = V.fase === 'fin' ? B.paso(dt) : V.paso(dt); PT.olaB = (PT.olaB || 0) * Math.exp(-dt / 1.6); return e; }
+function correrViva(s) {   /* &t=N: la batalla corre N s sin pintar y sin sonar */
+  for (let i = 0; i < Math.round(s * 30); i++) { const e = pasoViva(1 / 30); eventos(e, true); vivaEventos(e, true); partitura(); if (PO) { polvoChoque(1 / 30); PO.paso(1 / 30, camara); } }
+  REG.sonidos.length = 0;
+}
+/* lo que la batalla añade al motor: órdenes (tuyas o del bot), oleadas, comba, fases y el veredicto */
+function vivaEventos(L, callado = false) {
+  for (const e of L) {
+    if (e.tipo === 'orden') ordenSe(e, callado);
+    else if (e.tipo === 'oleada' && e.ala == null) { PT.olaB = Math.min(0.8, (PT.olaB || 0) + 0.45); if (!callado && PT.az) nota('fragor', 'empuje', 0.32, PT.az() * 1.4 - 0.7); }
+    else if (e.tipo === 'comba' && !callado && PT.az) { const p = (e.bando === 'a') === (e.lado === 'der') ? 0.6 : -0.6; nota('fragor', 'grito', 0.45, p); nota('fragor', 'grito', 0.32, p * 0.6, 0.3); }
+    else if (e.tipo === 'fase' && e.fase === 'marcha') PT.marcha = B.t;
+    else if (e.tipo === 'fase' && e.fase === 'huida') PT.rompe = B.t;
+  }
+  if (V.veredicto && $('veredicto').hidden) muestraVeredicto();
+}
+/* la voz del capitán (escrita abajo, ~2,4 s) y la respuesta del muro; suena la voz de orden y el coro */
+function ordenSe(e, callado) {
+  if (!e || !e.ok) return;
+  PT.ultOrden = e.nombre; if (e.nombre === 'empujad') PT.olaB = Math.min(0.8, (PT.olaB || 0) + 0.45);
+  if (callado) return;
+  const v = $('voz'), b = document.createElement('b'), r = document.createElement('span'); b.textContent = e.texto; r.textContent = e.respuesta;
+  v.replaceChildren(b, r); v.classList.add('ve'); VZ.hasta = reloj + 2.4; VZ.hou = reloj + 0.55;
+  if (PT.az) { nota('orden', 'orden', 0.7, 0.15); nota('orden', 'coro', 0.75, 0, 0.55); }
+  marcaMando();
+}
+function vozPaso() { const v = $('voz'); if (!v.classList.contains('ve')) return; if (reloj >= VZ.hou && v.lastChild) v.lastChild.classList.add('ve'); if (reloj >= VZ.hasta) v.classList.remove('ve'); }
+/* el botón de la orden en curso, marcado; «¡Empujad!» apagado mientras jadean */
+function marcaMando() {
+  if (!V) return; const m = V.estado().a.modo, act = PT.ultOrden ? ({ marcha: 'avanzad', empuja: 'empujad', jadea: 'empujad', aguanta: 'aguantad' })[m] : null;
+  for (const x of $('mando').querySelectorAll('[data-v]')) { x.classList.toggle('on', x.dataset.v === act); x.classList.toggle('cansado', x.dataset.v === 'empujad' && m === 'jadea'); }
+}
+function muestraVeredicto() {
+  const W = V.veredicto, gano = W.gana === 'a', s = Math.round(W.suelo);
+  $('vTit').textContent = W.texto; $('vSub').textContent = gano ? 'Aquí se alzará el trofeo.' : ''; $('vSub').hidden = !gano;
+  $('vCifras').textContent = 'Caídos: ' + W.caidosA + (W.caidosA === 1 ? ' tuyo, ' : ' tuyos, ') + W.caidosB + ' de Argos · ' + (s < 0 ? 'Suelo perdido: ' + -s : 'Suelo ganado: ' + s) + ' m · ' + mmss(W.t);
+  $('veredicto').classList.toggle('derrota', !gano); $('veredicto').hidden = false; document.body.classList.add('acabada'); $('voz').classList.remove('ve');
+}
+function otraVez() {
+  const s = SEM_V + 1; try { const q = new URLSearchParams(location.search); q.set('semilla', s); q.delete('t'); history.replaceState(null, '', '?' + q); } catch (e) { /* sin historia */ }
+  nuevaViva(s); pausa = false; ponVista(vista); apunta(0); banda();
+}
+/* &diario=1: los últimos sucesos con su segundo (para el examen) */
+const LADO = { izq: 'izquierda', der: 'derecha' };
+function cuenta(d) {
+  const quien = d.bando === 'a' ? 'tuyo' : d.bando === 'b' ? 'de Argos' : '';
+  if (d.tipo === 'orden') return d.texto + (d.respuesta ? ' ' + d.respuesta : '');
+  if (d.tipo === 'oleada') return 'oleada: ' + (d.sentido === 'a' ? 'ganas' : 'cedes') + ' ' + String(d.m).replace('.', ',') + ' m' + (d.ala ? ' (ala ' + LADO[d.ala] + ')' : '');
+  if (d.tipo === 'comba') return 'se comba el muro ' + quien + ' por la ' + LADO[d.lado] + ' (' + String(d.m).replace('.', ',') + ' m)';
+  if (d.tipo === 'veredicto') return d.texto;
+  const Q2 = { cae: 'cae uno ', parada: 'para uno ', huye: 'huye uno ', rompe: 'se rompe el muro ' }[d.tipo];
+  if (Q2) return Q2 + quien;
+  return { choque: 'chocan los muros', hueco: 'se cierra un hueco' }[d.tipo] || d.tipo;
+}
+function pintaDiario() {
+  if (!DIARIO || !V || V.diario.length === VZ.ultD) return; VZ.ultD = V.diario.length;
+  const ol = $('diarioL'); ol.replaceChildren(...V.diario.slice(-14).reverse().map(d => { const li = document.createElement('li'); li.textContent = d.t.toFixed(1).replace('.', ',') + ' s · ' + cuenta(d); return li; }));
+  $('diario').firstElementChild.textContent = 'Diario · ' + V.diario.length;
+}
+$('mando').addEventListener('click', e => {
+  const b = e.target.closest('[data-v]'); if (!b || !V || pausa) return;
+  if (b.dataset.v === 'empujad' && V.estado().a.modo === 'jadea') { b.classList.remove('niega'); void b.offsetWidth; b.classList.add('niega'); return; }   /* jadean: no hay empuje que dar */
+  ordenSe(V.orden(b.dataset.v), false);
+});
+$('vOtra').addEventListener('click', otraVez);
+window.__muro.orden = n => { if (!V) return null; const e = V.orden(n); ordenSe(e, false); return e; };
+window.__muro.otraVez = otraVez;
 
 /* ---------- el bucle ---------- */
 let tAnt = performance.now(), tSon = 0, tTira = 0;
@@ -586,12 +676,12 @@ function avanza(dtR) {
       if (paron > 0) { paron -= dtR; if (parDe) parDe.real += dtR; }   /* parón REAL: lo que dura de verdad el parón (cuadros de reloj) */
       /* v10c3 · el parón entra y sale en rampa (de 1 a 0,12 en ~0,07 s y vuelta): de golpe, el pie que iba a 17 cm por cuadro frenaba en seco (salto de postura, CA12) */
       escParon += Math.max(-dtR / 0.07 * 0.88, Math.min(dtR / 0.07 * 0.88, (paron > 0 ? 0.12 : 1) - escParon)); const esc = escParon;
-      acum += dtR * esc; while (acum >= 1 / 30) { acum -= 1 / 30; const e = B.paso(1 / 30); guion(); eventos(e); partitura(); }
-      tSon += dtR; if (tSon > 0.5 && !GUION) { tSon = 0; const k = B.bloques[0].cols.filter(c => c.nEmp).length / 8; try { Son.lucha(k); } catch (e) { /* sin sonido */ } }
+      acum += dtR * esc; while (acum >= 1 / 30) { acum -= 1 / 30; const e = BATALLA ? pasoViva(1 / 30) : B.paso(1 / 30); guion(); eventos(e); if (BATALLA) vivaEventos(e); partitura(); }
+      tSon += dtR; if (tSon > 0.5 && !GUION) { tSon = 0; const k = B.bloques[0].cols.filter(c => c.nEmp).length / 8; try { Son.lucha(BATALLA ? Math.min(1, k * (0.7 + PT.olaB)) : k); } catch (e) { /* sin sonido */ } }
       polvoChoque(dtR);
       PO.paso(dtR, camara); CH.paso(dtR);
     }
-    sacude = Math.max(0, sacude - dtR * 2.2);
+    sacude = Math.max(0, sacude - dtR * 2.2); if (BATALLA) vozPaso();
     apunta(dtR); pinta(); registra(dtR); tBanda += dtR; if (tBanda > 0.2) { tBanda = 0; banda(); }
     if (PO && pausa) PO.paso(0, camara);
   }
@@ -634,6 +724,7 @@ async function arranca() {
   window.__muro.campo = !!campo;
   if (TIRA) { document.body.classList.add('tira'); for (const id of ['of', 'ordenes', 'bVista', 'bRepite']) if ($(id)) $(id).hidden = true; nueva(); $('carga').classList.add('fuera'); window.__muro.listo = true; return; }
   if (GUION) { document.body.classList.add('guion'); guionInicia(); vista = vista || 'cine'; if (T_GUION != null) { correr(T_GUION); pausa = true; } }
+  else if (BATALLA) { document.body.classList.add('batalla'); $('diario').hidden = !DIARIO; nuevaViva(SEM_V); vista = vista === 'hombro' ? 'oficial' : vista || 'oficial'; if (T_GUION != null) { correrViva(T_GUION); pausa = !Q.has('vivo'); } }
   else if (MOMENTO) momento(MOMENTO); else nueva();
   ponVista(vista || 'oficial');
   apunta(0); pinta(); banda(); renderer.compile(escena, camara);

@@ -51,6 +51,28 @@ body.arriba .banda{background:linear-gradient(rgba(18,14,10,.55),rgba(18,14,10,0
 .ordenes button.on{background:#4a3a24}
 .carga{position:fixed;inset:0;display:grid;place-items:center;background:#15130f;font:700 16px Cinzel,Georgia,serif;color:var(--oro);transition:opacity .4s}
 .carga.fuera{opacity:0;pointer-events:none}
+/* VIVA-2 · la batalla (?batalla=1): tres órdenes abajo a la izquierda (en las dos vistas), la voz del capitán abajo en el centro, el diario
+   plegado arriba a la derecha (&diario=1) y el veredicto en el centro al acabar. Sin palanca ni Falange: el muro lo mueven las órdenes */
+body.batalla .palanca,body.batalla .lucha .propia{display:none}
+body.acabada .mando,body.acabada #of,body.acabada .voz{display:none}
+.mando{position:fixed;left:max(12px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:7px}
+.mando button{min-width:118px;min-height:46px;padding:0 12px;background:var(--hud);border:1.5px solid var(--borde);border-radius:10px;font:700 14px Cinzel,Georgia,serif;touch-action:manipulation;transition:opacity .2s}
+.mando button.on{background:#6b4a14;border-color:var(--oro);color:#fff3cf}
+.mando button.cansado{opacity:.4}
+.mando button.niega{animation:niega .35s}
+@keyframes niega{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.voz{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);max-width:calc(100% - 320px);font:700 18px/1.2 Cinzel,Georgia,serif;color:#f6e7c4;text-shadow:0 1px 3px #000,0 0 10px rgba(0,0,0,.85);white-space:nowrap;overflow:clip;pointer-events:none;opacity:0;transition:opacity .25s}
+.voz.ve{opacity:1}.voz b{color:var(--oro)}.voz span{margin-left:.7em;opacity:0;transition:opacity .2s}.voz span.ve{opacity:1}
+.diario{position:fixed;right:max(10px,env(safe-area-inset-right));top:calc(env(safe-area-inset-top) + 56px);max-width:250px;background:rgba(14,11,8,.8);border:1px solid var(--borde);border-radius:8px;z-index:20}
+.diario summary{padding:0 12px;min-height:34px;line-height:34px;font:700 11.5px/34px system-ui;color:var(--oro);cursor:pointer}
+.diario ol{margin:0;padding:0 10px 8px;list-style:none;max-height:148px;overflow:clip;font:11px/1.35 system-ui;font-variant-numeric:tabular-nums}
+.veredicto{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(460px,calc(100% - 32px));padding:16px 18px 14px;background:rgba(22,17,12,.9);border:1.5px solid var(--oro);border-radius:12px;text-align:center;z-index:30}
+.veredicto h2{margin:0;font:700 21px/1.25 Cinzel,Georgia,serif;color:var(--oro)}
+.veredicto.derrota h2{color:#f0a08e}.veredicto.derrota{border-color:var(--rojoB)}
+.veredicto .sub{margin:6px 0 0;font:italic 600 14.5px/1.3 Georgia,serif}
+.veredicto .cif{margin:10px 0 12px;font:600 13px/1.4 system-ui;font-variant-numeric:tabular-nums}
+.veredicto button{min-height:46px;min-width:160px;padding:0 16px;border-radius:10px;border:1.5px solid #c9a25a;background:#c9a25a;color:#1e140a;font:700 15px Cinzel,Georgia,serif}
+@media (orientation:portrait){.voz{bottom:200px;max-width:calc(100% - 24px)}}
 @media (orientation:portrait){.marc i{flex-basis:56px}.lucha button{width:58px;height:58px}}
 @media (prefers-reduced-motion:reduce){.carga,.palanca i{transition:none}}
 </style>
@@ -74,6 +96,15 @@ body.arriba .banda{background:linear-gradient(rgba(18,14,10,.55),rgba(18,14,10,0
 <nav class="ordenes" id="ordenes" hidden aria-label="Órdenes al muro">
   <button type="button" data-o="1">Avanzar</button><button type="button" data-o="0">Alto</button><button type="button" data-o="-1">Atrás</button><button type="button" class="propia" id="bFalange2">Falange</button>
 </nav>
+<!-- VIVA-2 · la batalla (?batalla=1): órdenes, voz del capitán, diario y veredicto -->
+<nav class="mando" id="mando" hidden aria-label="Órdenes al muro">
+  <button type="button" data-v="avanzad">¡Avanzad!</button><button type="button" data-v="empujad">¡Empujad!</button><button type="button" data-v="aguantad">¡Aguantad!</button>
+</nav>
+<div class="voz" id="voz" aria-live="polite"></div>
+<details class="diario" id="diario" hidden><summary>Diario</summary><ol id="diarioL"></ol></details>
+<section class="veredicto" id="veredicto" hidden role="dialog" aria-labelledby="vTit">
+  <h2 id="vTit"></h2><p class="sub" id="vSub"></p><p class="cif" id="vCifras"></p><button type="button" id="vOtra">Otra vez</button>
+</section>
 <div class="carga" id="carga">Formando el muro…</div>
 <!-- OB-P1m · RESPALDO: si el 3D no arranca (sin WebGL 2, una pieza que no baja, un error, sin memoria gráfica o tarda demasiado),
      se dice por qué y se ofrece el vídeo del choque y del duelo. Va EN LÍNEA (no en un .js aparte) para que funcione aunque fallen las rutas.

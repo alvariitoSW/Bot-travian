@@ -2,6 +2,7 @@
    node gobierno/maquetas/muro/graba-mur.mjs <clip…> [--1x] [--v] [--sin-audio] [--sal=ruta]
    Clips: parada (MUR-07-parada: el rival arma, paras, queda abierto) · golpe (MUR-08-golpe: tu golpe hiere: parón, tirón, golpe sordo) · prueba (3 s cortos)
    · VIVA-1: suena (VIVA-01-suena, el choque de 30 s con su partitura) · marcha2 (VIVA-02-marcha, de hombro) · choque (VIVA-04-choque)
+   · VIVA-2: oleada (VIVA-05-oleada, de hombro) · oleadaArriba (VIVA-05-oleada-arriba)
    Cómo: el reloj lo lleva este programa (&manual=1 y window.__muro.cuadro(dt)): un cuadro de 1/30 s cada vez, a su velocidad real aunque aquí se
    pinte por software. Cuadros 1688×780 (viewport 844×390 a deviceScaleFactor 2; con --v, 780×1688), JPEG ≥ 95 (sin recomprimir a 4 MB: no hay tope),
    30 imágenes/s EXACTAS, H.264 yuv420p a ≥ 8 Mbit/s con +faststart. --1x: 844×390 a 1× para iterar barato (D19: solo los finales, a 2×).
@@ -34,7 +35,10 @@ const CLIPS = {
   marcha2: { nombre: 'VIVA-02-marcha', param: 'choque30=1&manual=1&vista=oficial', desde: 2, dura: 8 },
   choque: { nombre: 'VIVA-04-choque', param: 'choque30=1&manual=1', desde: 6, dura: 5 },
   /* CERCA-1: 10 s del intercambio de golpes del duelo (CA35), con el piloto jugando tu hombre */
-  intercambio: { nombre: 'VIVA-13-intercambio', param: PARAM, desde: 2.0, dura: 10 }
+  intercambio: { nombre: 'VIVA-13-intercambio', param: PARAM, desde: 2.0, dura: 10 },
+  /* VIVA-2: la batalla sin guion (?batalla=1), semilla 1 con el bot sensato: del choque (39,9 s) a la primera oleada que cede (43,7 s) y la que gana (48,3 s) */
+  oleada: { nombre: 'VIVA-05-oleada', param: 'batalla=1&semilla=1&bot=sensato&manual=1&vista=oficial', desde: 39, dura: 10 },
+  oleadaArriba: { nombre: 'VIVA-05-oleada-arriba', param: 'batalla=1&semilla=1&bot=sensato&manual=1&vista=arriba', desde: 39, dura: 10 }
 };
 const lista = PIDE.length ? PIDE : ['prueba'];
 const SALIDA = (OPC.find(o => o.startsWith('--sal=')) || '').slice(6);
