@@ -479,6 +479,7 @@ pasar el tope de una tarea, si una vuelta sube < 0,5 o si un examen de puerta (P
 | B · PN11 | 5,06 (tope 6) | CA6, CA11, CA17, CA20, CA21, CA22 ✔ (E13 Salamina en el mundo; peste, guerra y Timón a la vista) | 8,17 (examen corto PN11, en vivo; pasa tras reexamen; 1.ª pasada 7,75) | velas megarenses de después muy pequeñas; «Fletar naves de guerra» largo; añadidos PN10c (votación tumbado, tono del brazo) |
 | B · PN12 | ≈ 5,6 (tope 6) | CA18, CA19, CA47 ✔; CA24, CA25 ◐ (salto de pie sin casas en cuadro; un plano tumbado tapado) | sin examen (tope de gasto) | PN12b: 3 arreglos de cámara, escudo y venda, velas sin comprobar, examen corto ≈ 1,2 M |
 | B · PN12b | 2,22 (tope 2,4) | CA18, CA19, CA24 ✔; CA47 ✔ motor (relevo no visto en vivo); CA25 ◐ (juez de aspecto) | 7,92 (examen corto PN12b, en vivo; no pasa) | Pisístrato no habla en el dilema 6; anarquía sin barco y botones tapando; sillón sin textura; relevo sin ver; PN12c ≈ 0,8 M |
+| B · PN12c | 1,74 (tope 1,6; pasado 0,14) | CA18 ✔ de pie (barco, sin botones); CA47 ✔ en vivo (funeral y relevo se ven); CA25 ◐ (tumbado tapado; venda) | 6,5 (examen corto PN12c, en vivo; no pasa) | tumbado: dilema 6 y plano de 590 tapados; edades/años de Fócilo no cuadran; venda como tubos; PN12d ≈ 0,8 M |
 
 ## Lista del vigía antes de abrir una sesión
 - [ ] `node gobierno/analizar.mjs --spec gobierno/specs/POLITEIA.md --estricto`: 0 CRÍTICO y 0 ALTO (salvo «tarea fuera del tablero» antes de reescribir el Carril PN).
