@@ -477,6 +477,7 @@ pasar el tope de una tarea, si una vuelta sube < 0,5 o si un examen de puerta (P
 | B · PN10b | 3,05 (tope 3; pasado 0,05) | CA14 ✔ pantalla (8/8 ofrecidos y con efecto; 2–8 sin escena 3D); CA15 ✔; CA16 ✔ (cámara ve caer los horoi, barco con 5); CA23 ✔ (axones con letras, 5/5) | 7,75 (examen corto PN10b, en vivo; no pasa) | brazo alzado de otro tono; recuento desfasado; campesinas sin postura de empujar; relevo PN10c ≈ 0,8 M |
 | B · PN10c | 2,32 (tope 2; pasado 0,32) | CA15 ✔ (recuento grupo a grupo); CA16 ✔ (campesinos empujan); CA23 ◐ prueba frágil a 1× | 8,0 (examen corto PN10c, en vivo; pasa) | tumbado la votación queda lejos; brazo algo más rojizo que la cara; rótulo en los campos |
 | B · PN11 | 5,06 (tope 6) | CA6, CA11, CA17, CA20, CA21, CA22 ✔ (E13 Salamina en el mundo; peste, guerra y Timón a la vista) | 8,17 (examen corto PN11, en vivo; pasa tras reexamen; 1.ª pasada 7,75) | velas megarenses de después muy pequeñas; «Fletar naves de guerra» largo; añadidos PN10c (votación tumbado, tono del brazo) |
+| B · PN12 | ≈ 5,6 (tope 6) | CA18, CA19, CA47 ✔; CA24, CA25 ◐ (salto de pie sin casas en cuadro; un plano tumbado tapado) | sin examen (tope de gasto) | PN12b: 3 arreglos de cámara, escudo y venda, velas sin comprobar, examen corto ≈ 1,2 M |
 
 ## Lista del vigía antes de abrir una sesión
 - [ ] `node gobierno/analizar.mjs --spec gobierno/specs/POLITEIA.md --estricto`: 0 CRÍTICO y 0 ALTO (salvo «tarea fuera del tablero» antes de reescribir el Carril PN).

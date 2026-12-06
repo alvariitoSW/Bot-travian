@@ -286,7 +286,7 @@
     const causa = como === 'retiro' ? 'retiro' : como === 'golpe' ? 'golpe' : 'muerte', ea = (y != null ? y : M.anio) - p.nacio, // PN12: edad en el año del relevo, no tras el salto
       ev = edadDe(M, v), b = BANDOS.find(k => M.bandos[k].jefe === p.id);
     const quien = como === 'heredero' && p.casa === v.casa && p.nacio - v.nacio >= 15 ? 'hijo de ' + v.nombre : casaN(p.casa);
-    const comoMurio = M.crisis.some(c => c.tipo === 'peste') ? 'murió en la peste' : v.enfermo ? 'murió tras su enfermedad' : 'murió en paz';
+    const comoMurio = v.id === 'solon' ? 'murió en paz' /* PN12: Solón murió de viejo, h. 560/559 (Plutarco, Solón 32; spec Historia 4) */ : M.crisis.some(c => c.tipo === 'peste') ? 'murió en la peste' : v.enfermo ? 'murió tras su enfermedad' : 'murió en paz';
     const porque = causa === 'retiro' ? v.nombre + ' se retiró a su casa y te dejó el gobierno; los bandos te miran.'
       : causa === 'golpe' ? 'Tus hombres tomaron la acrópolis y ' + v.nombre + ' tuvo que irse.'
       : como === 'bando' ? v.nombre + ' ' + comoMurio + ' sin heredero preparado. ' + (b ? BANDO_N[b].replace(/^./, x => x.toUpperCase()) + ', que era quien más le apoyaba, te puso a ti, su jefe.' : 'Su bando más fiel te puso a ti.')

@@ -673,7 +673,7 @@ function crearCiudad(opciones, R) {
   const obras = [];
   function prepararObras() {
     let s = 566; const az2 = () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }, ok = [];   // azar propio: no cambia el de la ciudad
-    for (let i = 0; i < 5000 && ok.length < 9; i++) { const x = -36 + az2() * 72, z = -52 + az2() * 26, h = H(x, z);
+    for (let i = 0; i < 5000 && ok.length < 9; i++) { const x = -24 + az2() * 48, z = -52 + az2() * 26, h = H(x, z);   /* PN12: más al centro, para que de pie caigan en cuadro con el templo y los olivos */
       if (h < 3 || pend(x, z) > 0.6 || !libre(x, z, 4.2, 5.2) || Math.hypot(x - LUG.santuario.x, z - LUG.santuario.z) < 16 || Math.hypot(x - LUG.nobles.x, z - LUG.nobles.z) < 12 || Math.abs(x) > 42 - (z + 48) * 0.1 || ok.some((q) => Math.hypot(q.x - x, q.z - z) < 7.6)) continue;
       ok.push({ x, z }); }
     ok.sort((a, b) => b.z - a.z).forEach((q, i) => {   // de abajo arriba: crece ladera arriba
@@ -686,7 +686,7 @@ function crearCiudad(opciones, R) {
     /* PN12 (CA24): olivares nuevos en la ladera baja. La ley de Solón: plantar olivos a nueve pies del lindero (Plutarco, Solón 23) y
        solo el aceite se puede vender fuera (Plutarco, Solón 24). Dictamen: histórico; que se planten aquí y crezcan en 29 años, licencia de juego */
     { let n = 0; for (let i = 0; i < 4000 && n < 12; i++) { const x = -30 + az2() * 56, z = -48 + az2() * 24;
-        if (H(x, z) < 1.8 || pend(x, z) > 0.5 || !libre(x, z, 2.4, 2.4) || ok.some((q) => Math.hypot(q.x - x, q.z - z) < 4.6) || obras.some((o) => o.olivo && Math.hypot(o.x - x, o.z - z) < 3.6)) continue;
+        if (H(x, z) < 1.8 || pend(x, z) > 0.5 || Math.hypot(x - LUG.santuario.x, z - LUG.santuario.z - 14) < 14 || !libre(x, z, 2.4, 2.4) || ok.some((q) => Math.hypot(q.x - x, q.z - z) < 4.6) || obras.some((o) => o.olivo && Math.hypot(o.x - x, o.z - z) < 3.6)) continue;
         const obj = staticMesh('olivo'); if (!obj) break; const k = 0.5 + az2() * 0.12; obj.position.set(x, H(x, z), z); obj.rotation.y = az2() * 6.3; obj.traverse((o) => { if (o.isMesh) o.castShadow = true; }); obj.visible = false; scene.add(obj);
         obras.push({ obj, x, z, r: 1.1, k, desde: -585, tanda: 1, puesta: false, olivo: true }); n++; } }
     obrasPorAnio(ultM ? ultM.anio : -594);
@@ -1526,7 +1526,7 @@ function irALugar(id) {
   function pasoSalto(dt) {
     const Z = cam.salto; Z.tt += dt; if (API.saltoAlto != null && Z.tt > API.saltoAlto) Z.tt = API.saltoAlto;   // pruebas y capturas: la escena se detiene en ese segundo
     const t = Z.tt, ab = (a, b, x, y) => lerp(x, y, sstep(a, b, t)), dur = Z.dur, baja = dur - (Z.largo ? 3.2 : 2.6), fin = dur - 0.9;
-    const arr = Z.largo ? LADERA : CENTRO, alto = Z.largo ? 72 : 62, elA = Z.largo ? 0.78 : 0.82, azA = Z.largo ? 0.12 : Z.az0 + 0.5;
+    const arr = Z.largo ? LADERA : CENTRO, alto = Z.largo ? (innerWidth < innerHeight ? 92 : 72) : 62, elA = Z.largo ? 0.78 : 0.82, azA = Z.largo ? 0.12 : Z.az0 + 0.5;
     let fx, fz, d, el, az;
     if (t < baja) {   // sube (y, en el largo, mira crecer la ladera hacia la acrópolis)
       const u = Z.largo ? 2.6 : 3.6; fx = ab(0, u, UMBRAL.x, arr.x); fz = ab(0, u, UMBRAL.z, arr.z); d = ab(0, u, Z.d0, alto); el = ab(0, u, Z.el0, elA); az = Z.az0 + difAng(azA, Z.az0) * sstep(0, u, t) + t * 0.03;
@@ -2194,7 +2194,7 @@ function irALugar(id) {
     solon.x = P.x; solon.z = P.z; solon.yaw = P.yaw; ponerGorro(Z.sid === 'viaje'); cam.tx = solon.x; cam.tz = solon.z; cam.dy = 0; cam.hablaT = 0; alHombro(); cam.foco = { x: solon.x, z: solon.z };
     dialogo = { p: Z.d.p, v: Z.d.v, id: Z.d.id, acts: Z.d.acts, t0: performance.now() }; trasDecidir(dialogo, Z.a, Z.pre);
     /* PN12: Solón se ha ido de viaje: no vuelve a salir en el espigón. La cámara mira al mar por donde se fue y, al poco, se cierra la estación (y viene el salto) */
-    if (Z.sid === 'viaje' && ultM && !ultM.fin && ultM.paso === 2) { solon.oculta = true; cam.foco = { x: SAL_MUELLE.x + salDir.x * 12, z: SAL_MUELLE.z + salDir.z * 12 }; clearTimeout(tViaje);
+    if (Z.sid === 'viaje' && ultM && !ultM.fin && ultM.paso === 2) { solon.oculta = true; cam.foco = { x: SAL_MUELLE.x + salDir.x * 6, z: SAL_MUELLE.z + salDir.z * 6 }; cam.d = 12; cam.el = 0.5; cam.hombro = 0; clearTimeout(tViaje);
       tViaje = setTimeout(() => { solon.oculta = false; if (cam.sal || cam.salto || cam.relevo || !ultM || ultM.fin || ultM.paso !== 2) return; cerrarDialogo(); solon.x = UMBRAL.x; solon.z = UMBRAL.z;
         if (hablarCon('casa') && dialogo) { const i = dialogo.acts.findIndex((a) => a.id === 'cerrar'); if (i >= 0) responder(i); } API.viajeCerro = (API.viajeCerro || 0) + 1; }, API.anqCierreMs); }
   }
@@ -2231,6 +2231,12 @@ function irALugar(id) {
     const pu = new THREE.Mesh(new THREE.ConeGeometry(0.05, 0.26, 6), HIERRO); pu.position.y = alto * 1.35 + 0.12; g.add(pu); g.traverse((o) => { if (o.isMesh) o.castShadow = true; }); return g; }
   function aspis(r) { const g = new THREE.Group(), d = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 0.08, 20), BRONCE), b = new THREE.Mesh(new THREE.TorusGeometry(r * 0.96, 0.05, 6, 24), ASTA);
     d.rotation.x = Math.PI / 2; g.add(d, b); g.traverse((o) => { if (o.isMesh) o.castShadow = true; }); return g; }
+  function azSinEstorbo(f, d, el, az0) {   // PN12: el acimut más cercano a az0 cuya línea cámara→foco no cruza puestos, casas ni carga (obst)
+    const dd = innerWidth > innerHeight ? d * 1.25 : d; let mejor = az0, mp = 1e9;
+    for (let k = 0; k < 41; k++) { const az = az0 + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 0.12, cx = f.x + Math.sin(az) * Math.cos(el) * dd, cz = f.z + Math.cos(az) * Math.cos(el) * dd; let n = 0;
+      for (let i = 0; i <= 12; i++) { const u = i / 12 * (1 - 1.6 / dd), x = cx + (f.x - cx) * u, z = cz + (f.z - cz) * u; for (const o of obst) if (o.r < 6 && Math.hypot(o.x - x, o.z - z) < o.r + 0.6) n++; }
+      if (n < mp) { mp = n; mejor = az; if (!n) break; } }
+    return mejor; }
   function libreCerca(x0, z0) { for (let r = 0; r < 30; r += 1.5) for (let a = 0; a < 6.28; a += 0.5) { const x = x0 + Math.sin(a) * r, z = z0 + Math.cos(a) * r; if (pend(x, z) < 0.35 && libre(x, z, 1.5, 3.2)) return { x, z }; } return { x: x0, z: z0 }; }
   function crearGua() {
     if (guaM || !solon || !glbs.plebeyo || !glbs.cuestor || !UN.getUnit('hoplitas')) return guaM; const g = new THREE.Group(); scene.add(g); const T = GUA.T;
@@ -2265,17 +2271,17 @@ function irALugar(id) {
     G.jugar(M, a.id); const sid = a.id.split('_').pop(), Q = guaM, T = GUA.T, A = GUA.acro, tb = () => innerWidth > innerHeight, S = API.guaFaseS;
     const focoAs = { x: T.x + 1.2, z: T.z + 3.2 }, camAs = (dt) => salCam(focoAs, tb() ? API.guaDT : API.guaD, 0.45, 0.12, dt);
     const vig = sid === 'vigilada', ptsA = Q.porras.map((q) => ({ x: q.x, y: Hp(q.x, q.z) + 1.2, z: q.z })).concat(vig ? Q.hop.map((p) => ({ x: p.x, y: Hp(p.x, p.z) + 1, z: p.z })) : []), fA = { x: A.x, z: A.z + (vig ? 4 : 3) }, azA = azLibre(fA.x, fA.z, API.guaAcroD, 0.3, ptsA, vig ? 1.25 : 0.25);
-    const camAcro = (dt) => salCam(fA, (tb() ? 0.8 : 1) * API.guaAcroD * (vig ? 1.2 : 1), 0.3, azA, dt);
+    const camAcro = (dt) => salCam(fA, (vig ? 1.2 : tb() ? 0.8 : 1) * API.guaAcroD, vig && tb() ? 0.5 : 0.3, azA, dt);
     const subir = (t) => { const u = sstep(0, S * 0.75, t); for (const [i, q] of Q.porras.entries()) { const de = 14 + (i % 5) * 0.6, z = q.z + de * (1 - u); q.o.visible = true; q.o.position.set(q.x, Hp(q.x, z) + (u < 1 ? Math.abs(Math.sin(t * 6 + i)) * 0.05 : 0), z); q.o.rotation.y = u < 1 ? Math.PI : 0; } };
     const asam = (tit, lin) => ({ n: 'asamblea', s: S, ini: () => { solon.x = T.x - 1.6; solon.z = T.z + 3.4; solon.yaw = Math.atan2(1.4 + 1.6, 1.8 - 3.4); solon.dy = 0; Q.pis.visible = true; for (const o of Q.corro) o.visible = true; asamTexto(tit, lin); solon.gest = { tipo: 'brazos', t0: estado.t, dur: 1.8 }; }, cada: (t, dt) => camAs(dt) });
     let fases;
     if (sid === 'dar') fases = [asam('La Asamblea le da la guardia', 'Cincuenta hombres con porra, solo para él.'),
       { n: 'acropolis', s: S, ini: () => { $('asam').classList.add('pa-no'); asamTexto('Las porras suben a la acrópolis', 'Con ellas, Pisístrato se hará tirano.'); cam.az = azA; }, cada: (t, dt) => { subir(t); camAcro(dt); } }];
     else if (sid === 'negar') {
-      const fx = Math.sin(UMBRAL.yaw), fz = Math.cos(UMBRAL.yaw), fAr = { x: UMBRAL.x + fx * 0.8 + fz * 0.7, z: UMBRAL.z + fz * 0.8 - fx * 0.7 }, azAr = azLibre(fAr.x, fAr.z, 8, 0.26, [{ x: fAr.x, y: Hp(fAr.x, fAr.z) + 1, z: fAr.z }, { x: Q.armas.position.x, y: Q.armas.position.y + 0.6, z: Q.armas.position.z }, { x: UMBRAL.x + fx * 1.2, y: Hp(UMBRAL.x, UMBRAL.z) + 1.5, z: UMBRAL.z + fz * 1.2 }], UMBRAL.yaw + 0.3), Mo = Q.M0, ptsM = Q.corri.map((o) => ({ x: o.position.x, y: o.position.y + 1.2, z: o.position.z })), azM = azLibre(Mo.x, Mo.z, 13, 0.32, ptsM, -0.6);
+      const fx = Math.sin(UMBRAL.yaw), fz = Math.cos(UMBRAL.yaw), fAr = { x: UMBRAL.x + fx * 0.8 + fz * 0.7, z: UMBRAL.z + fz * 0.8 - fx * 0.7 }, azAr = azLibre(fAr.x, fAr.z, 8, 0.26, [{ x: fAr.x, y: Hp(fAr.x, fAr.z) + 1, z: fAr.z }, { x: Q.armas.position.x, y: Q.armas.position.y + 0.6, z: Q.armas.position.z }, { x: UMBRAL.x + fx * 1.2, y: Hp(UMBRAL.x, UMBRAL.z) + 1.5, z: UMBRAL.z + fz * 1.2 }], azSinEstorbo(fAr, 8, 0.3, UMBRAL.yaw + 0.3)), Mo = Q.M0, ptsM = Q.corri.map((o) => ({ x: o.position.x, y: o.position.y + 1.2, z: o.position.z })), azM = azLibre(Mo.x, Mo.z, 13, 0.32, ptsM, -0.6);
       fases = [asam('Solón habla en contra', '«He defendido la patria cuanto pude.»'),
         { n: 'armas', s: S, ini: () => { solon.x = UMBRAL.x + fx * 1.2; solon.z = UMBRAL.z + fz * 1.2; solon.yaw = UMBRAL.yaw + Math.PI; solon.dy = 0; Q.pis.visible = false; for (const o of Q.corro) o.visible = false; $('asam').classList.add('pa-si'); asamTexto('Solón deja sus armas a la puerta', 'Que otros defiendan ahora la ciudad.'); },
-          cada: (t, dt) => { Q.armas.visible = t > 1.6; Q.armas.scale.setScalar(Math.max(0.01, sstep(1.6, 2.4, t))); salCam(fAr, tb() ? 6.5 : 8, 0.26, azAr, dt); } },
+          cada: (t, dt) => { Q.armas.visible = t > 1.6; Q.armas.scale.setScalar(Math.max(0.01, sstep(1.6, 2.4, t))); salCam(fAr, tb() ? 6 : 8, tb() ? 0.4 : 0.26, azAr, dt); } },
         { n: 'montana', s: S, ini: () => { $('asam').classList.remove('pa-si'); $('asam').classList.add('pa-no'); asamTexto('La Montaña se arma', 'Los de Pisístrato, en corrillo, con lanzas y porras.'); for (const o of Q.corri) o.visible = true; cam.az = azM; },
           cada: (t, dt) => { Q.corri.forEach((o, i) => { o.rotation.x = 0.05 * Math.sin(t * 3 + i); }); salCam(Mo, 13, tb() ? 0.42 : 0.32, azM, dt); } }];
     } else fases = [asam('Guardia corta y vigilada', 'Cincuenta porras; tus hoplitas, enfrente.'),
@@ -2289,6 +2295,7 @@ function irALugar(id) {
     /* dónde queda Solón: negar, ante su puerta (las armas a la vista); dar y vigilada, al pie de la acrópolis mirando a las porras. Cámara al hombro (alHombro evita tejados) */
     const fx = Math.sin(UMBRAL.yaw), fz = Math.cos(UMBRAL.yaw), P = Z.sid === 'negar' ? { x: UMBRAL.x + fx * 4.2, z: UMBRAL.z + fz * 4.2, yaw: UMBRAL.yaw + Math.PI } : { x: A.x + 1.5, z: A.z + 13, yaw: Math.PI };
     solon.x = P.x; solon.z = P.z; solon.yaw = P.yaw; cam.tx = solon.x; cam.tz = solon.z; cam.dy = 0; cam.hablaT = 0; alHombro(); cam.foco = { x: solon.x, z: solon.z };
+    if (Z.sid === 'negar') { const f = { x: (solon.x + Q.armas.position.x) / 2, z: (solon.z + Q.armas.position.z) / 2 }; cam.foco = f; cam.az = azSinEstorbo(f, 7, 0.32, solon.yaw + Math.PI); cam.d = 7; cam.el = 0.32; }   /* Solón y sus armas, sin puesto ni ánfora delante */
     dialogo = { p: Z.d.p, v: Z.d.v, id: Z.d.id, acts: Z.d.acts, t0: performance.now() }; trasDecidir(dialogo, Z.a, Z.pre);
   }
   function guaVista() {   // para el examinador y las pruebas: qué cae en cuadro (sin nada delante)
