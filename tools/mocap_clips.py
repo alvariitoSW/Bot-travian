@@ -165,7 +165,8 @@ def empuje_hombro():
     enderezado: el actor empujaba un peso bajo)."""
     T = toma(B('82_07'), 1.8, 4.2, fps=30); T = ciclo(T, 26, 50); T = en_sitio(T); T = bucle(T, 8); T['raiz'][:, 0] -= T['raiz'][:, 0].mean()
     vence(T, 24); inclina(T, -14, 'neck01'); inclina(T, 8, 'spine05', (0, 1, 0)); piernas(T)
-    aspis(T, dx=-0.04, dy=0.04, dz=-0.10, sigue=0.85, fijo=1.0); lanza(T, 'empuja', sigue=0.2); return T
+    # OB-P1v10g C3: el aspis, adelantado y algo fuera (dz −0,10 → +0,02, dx −0,04 → 0): con −0,10 la cabeza entraba 5–6 cm en él en la maqueta
+    aspis(T, dx=0.0, dy=0.04, dz=0.02, sigue=0.85, fijo=1.0); lanza(T, 'empuja', sigue=0.2); return T
 
 FUENTES = {'139_02': 'Shifting Weight', '07_01': 'walk', '81_05': 'push heavy object', '02_05': 'punch/strike', '23_12': 'A stumbles into B (subject B)', '76_11': 'quick large steps backwards',
            '90_18': 'RugPullFall', '140_08': 'Get Up From Ground Laying on Back (del revés)', '09_01': 'run',

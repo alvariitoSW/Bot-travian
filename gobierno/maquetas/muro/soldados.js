@@ -227,6 +227,7 @@ const DORY = 0.23;   /* m que se adelanta la lanza en la mano (agarre por el ter
 export const CERCA = { n: 22, d: [13, 32, 80] };   /* cuántos con el nivel fino y hasta qué distancia (m) cada nivel */
 /* cuánto dura la mezcla al entrar en cada movimiento (s) */
 const OFS = false;   /* v10c: arranque de los que empujan por su sitio en la fila (apagado: subía los cruces de los momentos del duelo) */
+const HUIDAS = ['huir', 'huirB'];   /* OB-P1v10g: huirA (16_55) fuera: su lanza baja cruzaba al compañero de delante */
 const SUAVE = { andar: 1, empuje: 1, quieto: 1, cubre: 1 };
 const FUNDE = { caer: 0.12, lanzada: 0.14, encaja: 0.3, abierto: 0.12, cubre: 0.16, huir: 0.3, empuje: 0.35, andar: 0.28, quieto: 0.38 };
 const azar = (s, k) => { const v = Math.sin(s * 127.1 + k * 311.7) * 43758.5453; return v - Math.floor(v); };
@@ -292,7 +293,9 @@ export async function crearHoplitas({ escena, cap = 96 }) {
     if (!h.vivo) { const r = en('caer' + (1 + Math.floor(sem * 2.999)), ahora - h.muerto.t); r.fam = 'caer'; return r; }
     const vF = h.vx * Math.sin(h.yaw) - h.vz * Math.cos(h.yaw), vel = Math.hypot(h.vx, h.vz), anda = Math.abs(vF) > 0.5 * vel ? vF : vel;
     if (h.huye) { const fH = 0.8 + 0.4 * azar(sem, 31); if (!V.huP) { V.huP = 1; V.paso += azar(sem, 34); }   /* OB-P1v10f: cada uno a su zancada y a destiempo */
-      V.paso += vel * fH * dt / C.huir.zancada; const r = ciclo('huir', V.paso); r.fam = 'huir'; r.v = vel * fH / C.huir.zancada * (C.huir.n - 1); return r; }
+      /* OB-P1v10g: cada uno corre con una de dos carreras (huir 09_01, huirB 35_17), para que no huyan en bloque */
+      const kH = HUIDAS[azar(sem, 37) < 0.5 ? 0 : 1], cH = C[kH];
+      V.paso += vel * fH * dt / cH.zancada; const r = ciclo(kH, V.paso); r.fam = 'huir'; r.v = vel * fH / cH.zancada * (cH.n - 1); return r; }
     const col = h.bloque.cols[h.col], traba = !!(col && col.nEmp), d = h.d;
     /* vuelta 6: escudo con escudo (rival a menos de 1,4 m) la lanza de la primera fila no cabe tendida: va en alto, como las de detrás */
     if (h.fila === 0) { const rv = h.rival && h.rival.vivo ? Math.hypot(h.rival.x - h.x, h.rival.z - h.z) : 9; if (rv < 1.40) V.apret = true; else if (rv > 1.52) V.apret = false; }
