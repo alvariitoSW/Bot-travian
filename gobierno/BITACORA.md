@@ -8,6 +8,7 @@ todo el trabajo que se está haciendo»). El texto entero de antes sigue en git:
 Lo hecho, con su commit y su parte, está en `TABLERO.md`.
 
 ## Decisiones del usuario (literal o casi)
+- 06/12/2026 (07:46 UTC) — **PN11 cerrada** (5,06 M): Salamina 594, examen **8,17, pasa**. Abierta **PN12** (el año sin arconte y el salto a 561; 3 M, tope 6). Vuelta A de Politeia ≈ 55 M de ~70.
 - 06/12/2026 (06:22 UTC) — **PN10c cerrada** (2,32 M, tope 2): la Asamblea pasa con **8,0**. Abierta **PN11** (Salamina 594; 3 M, tope 6).
 - 06/12/2026 (05:30 UTC) — **PN10b cerrada** (3,05 M de tope 3): horoi cayendo, axon con letras; examen **7,75**. Abierta **PN10c** (1 M, tope 2) para el brazo alzado, el recuento y las campesinas.
 - 06/12/2026 (04:32 UTC) — **PN10 cerrada** (5,85 M): la Asamblea y la ley de Solón; examen corto **7,0, no pasa** (brazos como porras, horoi, axon sin letras, guía vieja). Abierta **PN10b** (arreglo corto, 1,5 M, tope 3), sin preguntar.
