@@ -8,6 +8,7 @@ todo el trabajo que se está haciendo»). El texto entero de antes sigue en git:
 Lo hecho, con su commit y su parte, está en `TABLERO.md`.
 
 ## Decisiones del usuario (literal o casi)
+- 06/12/2026 (11:22 UTC) — **PN12c cerrada** (1,74 M; pasó su tope de 1,6): examen 6,5 con otro examinador (PN12b: 7,92); fallan tumbado, edades de Fócilo, venda. Abierta **PN12d**, último relevo, con examinador calibrado. Avisado el usuario del exceso.
 - 06/12/2026 (11:18 UTC) — **VIVA-1 cerrada** (≈4,0 M, tope 5): el choque de 30 s con sonido de batalla completo (peán, «¡Eleleú!», estruendo, cada caído con su voz, aclamación), cámara de hombro que anda y sacude, botón de sonido, caídos quietos; CA1–CA5 ✔; examen 7/7, se puede enseñar. Página https://claude.ai/artifact/PPPhJLeBHpetKbjzPVS1um. Abierta **CERCA-1**.
 - 06/12/2026 (10:36 UTC) — **PN12b cerrada** (2,22 M): examen **7,92**, no pasa por poco. Abierta **PN12c** (0,8 M, tope 1,6).
 - 06/12/2026 (09:26 UTC) — **PN12 cerrada como relevo** (≈5,6 M): el salto a 561, Solón viejo y su hijo (CA18, CA19, CA47 ✔; CA24, CA25 a medias); sin examen. Abierta **PN12b** (1,2 M, tope 2,4). Vuelta A ≈ 61 M de ~70.
