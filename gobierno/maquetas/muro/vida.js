@@ -19,6 +19,9 @@
      pa y pl son metros que soldados.js suma a la posición pintada (el motor no se entera).
    · CRISIS (pase de VIVA-2): si el ala de un bloque cede (ctx.crisis[bando] = 'izq'|'der'), sus tres últimas filas de esa ala miran atrás
      (cabeza ≈ 0,6 rad) y se echan atrás.
+   · VIVA-4 · CA18 «TU VOZ MUEVE HOMBRES»: VI.orden(t, bando, tiempos) — todo el bloque contesta a la orden en OLA DE ATRÁS ADELANTE: la última fila
+     empieza a ola0 s, cada fila hacia el frente porFila s después; cada hombre alza el escudo (es) y se vence adelante (tr), con su punto alto a pico s.
+     tiempos (ola0, porFila, pico) los da js/batalla/viva.js (VIVA.orden); si no, los de VIDA.orden.
    Uso: const VI = crearVida(); VI.evento(e) por cada evento del motor; VI.paso(hombres, t, dt, ctx) cada cuadro; VI.de(id) → { tr, tl, cy, cx, es, pa, pl }.
    Las cifras son licencia de juego (VIVA-3). */
 
@@ -31,6 +34,7 @@ export const VIDA = {
   herido: { dura: 1.2, sube: 0.25, tr: -0.55, cx: -0.3, es: -0.45, tl: 0.12, paso: 0.3, pasoSube: 0.3, cabecea: 0.22, nCab: 2.5 },
   vecino: { dura: 0.7, sube: 0.1, tras: [0.1, 0.2], tr: 0.18, cx: 0.2, cy: 0.4, aparta: 0.12 },
   crisis: { filas: 3, cy: 0.62, tr: -0.08 },
+  orden: { dura: 0.7, es: 0.42, tr: 0.13, cx: -0.1, ola0: 0.2, porFila: 0.08, pico: 0.18 },   /* VIVA-4 · CA18: la respuesta a una orden (y a la arenga): alzan el escudo y se vencen adelante, de atrás adelante */
   suave: 7                                                                       /* 1/s: lo que tarda la base en llegar a su objetivo */
 };
 
@@ -72,8 +76,17 @@ export function crearVida(o = {}) {
     return S;
   }
 
+  /* VIVA-4: una orden (o la arenga): el bando entero contesta en ola de atrás adelante */
+  const ORD = [];
+  function orden(t, bando, tiempos) { ORD.push({ t, bando, T: Object.assign({}, K.orden, tiempos || {}) }); }
+  /* cuándo empieza el gesto de respuesta de un hombre de la fila `fila` de `filas` (0 = el frente) */
+  const tOla = (T, fila, filas) => T.ola0 + (filas - 1 - fila) * T.porFila;
+
   function paso(hombres, t, dt, ctx = {}) {
     tUlt = t;
+    while (ORD.length) { const o = ORD.shift();
+      for (const h of hombres) { if (h.bando !== o.bando || !h.vivo || h.huye || h.fuera) continue; const S = est(h), F = h.bloque ? h.bloque.filas : 8;
+        S.rea = S.rea.filter(r => r.tipo !== 'orden'); S.rea.push({ tipo: 'orden', t0: o.t + tOla(o.T, h.fila, F), dura: o.T.dura, sube: o.T.pico, T: o.T }); } }
     const pos = new Map();
     for (const h of hombres) if (h.vivo && !h.huye && !h.fuera) pos.set(clave(h, h.fila, h.col), h);
     /* las columnas, una vez por cuadro */
@@ -128,6 +141,7 @@ export function crearVida(o = {}) {
         if (r.tipo === 'herido') { const k = env(u, K.herido.sube / r.dura); tr = tr * (1 - k) + K.herido.tr * k; cx = cx * (1 - k) + K.herido.cx * k; es = es * (1 - k) + K.herido.es * k; tl += K.herido.tl * r.lado * k; cy *= 1 - k;
           cx += K.herido.cabecea * Math.sin(2 * Math.PI * K.herido.nCab * u) * (1 - u) * k;   /* el yelmo cabecea */
           pa = Math.max(pa, K.herido.paso * env(u, K.herido.pasoSube / r.dura)); }
+        else if (r.tipo === 'orden') { const k = env(u, r.sube / r.dura); es += r.T.es * k; tr += r.T.tr * k; cx += r.T.cx * k; }   /* VIVA-4: la respuesta a la orden */
         else { const k = env(u, K.vecino.sube / r.dura); tr = tr * (1 - k) + K.vecino.tr * k; cx = cx * (1 - k) + K.vecino.cx * k; cy = cy * (1 - k) + K.vecino.cy * r.lado * k;
           const ap = -r.lado * K.vecino.aparta * k; if (Math.abs(ap) > Math.abs(pl)) pl = ap; }   /* se aparta de él */
       }
@@ -136,12 +150,12 @@ export function crearVida(o = {}) {
   }
   const CERO = { tr: 0, tl: 0, cy: 0, cx: 0, es: 0, pa: 0, pl: 0 };
   return {
-    K, evento, paso,
+    K, evento, paso, orden, tOla,
     de: id => { const S = E.get(id); return S ? S.o : CERO; },
     /* para las pruebas: cuándo empezó su último gesto, sus reacciones y el estado de su columna */
     info: id => { const S = E.get(id); return S ? { g0: S.g0, rea: S.rea.map(r => ({ tipo: r.tipo, t0: r.t0, de: r.de })) } : null; },
     columna: (b, c) => COL.get(b.id + '|' + c) || null,
-    limpia: () => { E.clear(); COL.clear(); PEND.length = 0; }
+    limpia: () => { E.clear(); COL.clear(); PEND.length = 0; ORD.length = 0; }
   };
 }
 export const GRADO = G;

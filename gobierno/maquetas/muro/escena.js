@@ -16,7 +16,7 @@ import { crearPolvo } from './polvo.js';
 import { crearChispas } from './chispas.js';
 import { crearPiloto } from './piloto.js';
 import * as Son from '../a-pie/sonido.js';
-import { crearBatallaViva } from '../../../js/batalla/viva.js';
+import { crearBatallaViva, VIVA } from '../../../js/batalla/viva.js';
 import { crearVida } from './vida.js';
 
 const $ = id => document.getElementById(id), Q = new URLSearchParams(location.search);
@@ -593,12 +593,36 @@ pintaSon();
    pinta y la suena como el modo libre. Sin rótulos de acto: los actos se leen en los cuerpos y en el sonido. Mando: tres órdenes de bloque con la voz
    del capitán escrita abajo y la respuesta «¡Hou!». Las órdenes del bot se ven igual que las tuyas. Al final, el veredicto y «Otra vez» (semilla siguiente). */
 let V = null, SEM_V = +(Q.get('semilla') || 1);
+/* VIVA-4 · LAS VOCES GRABADAS (assets/voces/<id>.mp3, Piper; ver su LICENSE.txt): la orden del capitán, la arenga y el jadeo. Se apuntan en
+   window.__muro.sonidos como muestra '../voces/<id>' (graba-*.mjs las mezcla desde assets/sonido/../voces/) y suenan con un <audio> precargado */
+const URL_VOCES = new URL('../../../assets/voces/', import.meta.url).href, VOCES_A = new Map(), JADEO = ['cansancio-56', 'cansancio-57', 'cansancio-58', 'cansancio-59'];
+const audioVoz = id => { let a = VOCES_A.get(id); if (!a) { a = new Audio(URL_VOCES + id + '.mp3'); a.preload = 'auto'; VOCES_A.set(id, a); } return a; };
+function dice(id, v = 0.9, r = 0) {
+  REG.sonidos.push({ t: +(tCuadro + r).toFixed(4), grupo: 'voz', muestra: '../voces/' + id, rol: 'voz', v: +v.toFixed(3), pan: 0, ev: 0 });
+  try { const S = window.Sonido; if (!S || !S.activo || !Son.listo()) return null; const x = audioVoz(id).cloneNode(); x.volume = Math.min(1, v);
+    if (r > 0) setTimeout(() => x.play().catch(() => {}), r * 1000); else x.play().catch(() => {}); return x; } catch (e) { return null; }   /* sin sonido */
+}
+/* CA20 · la arenga: UNA frase del capitán (VIVA.arengaFrase), el grito seco del muro y los escudos arriba; un toque la salta */
+let ARG = null;
+function arengaPaso() {
+  if (!ARG || !V) return; const A = VIVA.arengaFrase, u = reloj - ARG.t0;
+  if (ARG.f === 0 && u >= 0) { ARG.f = 1; const v = $('voz'), b = document.createElement('b'), sp = document.createElement('span'); b.textContent = A.texto; sp.textContent = '¡Hou!';
+    v.replaceChildren(b, sp); v.classList.add('ve', 'larga'); VZ.hasta = ARG.t0 + A.grito + 0.9; VZ.hou = ARG.t0 + A.grito; ARG.audio = dice(A.voz, 0.95); }
+  if (ARG.f === 1 && u >= A.grito) { ARG.f = 2; if (ARG.audio) try { ARG.audio.pause(); } catch (e) { /* nada */ }
+    if (PT.az) { nota('orden', 'coro', 0.8, 0); nota('orden', 'grito', 0.55, -0.3, 0.05); nota('orden', 'grito', 0.5, 0.35, 0.1); }
+    if (VIDA) VIDA.orden(B.t, 'a', VIVA.orden); ARG = null; }
+}
+window.__muro.arenga = () => ARG && { t0: ARG.t0, f: ARG.f };
+addEventListener('pointerdown', ev => {   /* saltar la arenga: cualquier toque una vez que ya suena (el primer toque solo enciende el sonido) */
+  if (!ARG || !(window.Sonido && window.Sonido.activo && Son.listo())) return; if (ev.target.closest && ev.target.closest('[data-v]')) return;
+  ARG.t0 = Math.min(ARG.t0, reloj - VIVA.arengaFrase.grito); arengaPaso(); VZ.hou = reloj; VZ.hasta = reloj + 0.7;
+}, { capture: true });
 const BOT = ['sensato', 'pasivo'].includes(Q.get('bot')) ? Q.get('bot') : null, DIARIO = Q.has('diario'), VZ = { hasta: 0, hou: 0, ultD: -1 };
 const mmss = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
 function nuevaViva(sem) {
   SEM_V = sem; V = crearBatallaViva({ semilla: sem, bot: BOT, tuCol: Q.has('tucol') ? +Q.get('tucol') : 7 });   /* VIVA-4: ?tucol=N tu hombre en otra columna (trozos de la prueba ciega con heridos a los dos lados) */ B = V.B; if (VIDA) VIDA.limpia();
   fin = null; raya.visible = false; if (PO) PO.limpia(); PILOTO = null; window.__muro.B = B; window.__muro.V = V; window.__muro.diario = V.diario; window.__muro.semilla = sem;
-  partituraInicia(sem); $('veredicto').hidden = true; document.body.classList.remove('acabada'); $('voz').classList.remove('ve'); VZ.hasta = 0; VZ.ultD = -1;
+  partituraInicia(sem); ARG = Q.has('t') || Q.has('sinarenga') ? null : { t0: reloj + VIVA.arengaFrase.t0, f: 0 }; VZ.jadeo = 0; $('vCausa').hidden = true; $('veredicto').hidden = true; document.body.classList.remove('acabada'); $('voz').classList.remove('ve'); VZ.hasta = 0; VZ.ultD = -1;
   if (BOT) B.tu.auto = true;
 }
 /* tras el veredicto el motor sigue solo (los de Argos acaban de huir y el polvo se posa); viva.js ya no da pasos */
@@ -624,12 +648,18 @@ function ordenSe(e, callado) {
   if (!e || !e.ok) return;
   PT.ultOrden = e.nombre; if (e.nombre === 'empujad') PT.olaB = Math.min(0.8, (PT.olaB || 0) + 0.45);
   if (callado) return;
-  const v = $('voz'), b = document.createElement('b'), r = document.createElement('span'); b.textContent = e.texto; r.textContent = e.respuesta;
-  v.replaceChildren(b, r); v.classList.add('ve'); VZ.hasta = reloj + 2.4; VZ.hou = reloj + 0.55;
-  if (PT.az) { nota('orden', 'orden', 0.7, 0.15); nota('orden', 'coro', 0.75, 0, 0.55); }
+  if (ARG) { if (ARG.audio) try { ARG.audio.pause(); } catch (x) { /* nada */ } ARG = null; }   /* mandar corta la arenga */
+  const T = e.tiempos || VIVA.orden, v = $('voz'), b = document.createElement('b'), r = document.createElement('span'); b.textContent = e.texto; r.textContent = e.respuesta;
+  v.replaceChildren(b, r); v.classList.remove('larga'); v.classList.add('ve'); VZ.hasta = reloj + T.texto; VZ.hou = reloj + T.hou;
+  /* VIVA-4 · CA18: la voz grabada del capitán ya; el «¡Hou!» del muro a T.hou; el gesto en ola de atrás adelante (vida.js) */
+  dice(e.voz || 'viva-' + e.nombre, 0.95, T.voz); if (PT.az) { nota('orden', 'coro', 0.75, 0, T.hou); nota('orden', 'grito', 0.4, 0.3, T.hou + 0.04); }
+  if (VIDA) VIDA.orden(B.t, 'a', T);
   marcaMando();
 }
-function vozPaso() { const v = $('voz'); if (!v.classList.contains('ve')) return; if (reloj >= VZ.hou && v.lastChild) v.lastChild.classList.add('ve'); if (reloj >= VZ.hasta) v.classList.remove('ve'); }
+function vozPaso() { arengaPaso();
+  /* CA19: mientras jadean se les oye (una voz de cansancio cada ~2,6 s) */
+  const m = V && V.fase !== 'fin' ? V.estado().a.modo : null; if (m === 'jadea') { if (!VZ.jadeo || reloj >= VZ.jadeo) { dice(JADEO[(VZ.nJ = (VZ.nJ || 0) + 1) % 4], 0.6, 0.15); VZ.jadeo = reloj + 2.6; } } else VZ.jadeo = 0;
+  const v = $('voz'); if (!v.classList.contains('ve')) return; if (reloj >= VZ.hou && v.lastChild) v.lastChild.classList.add('ve'); if (reloj >= VZ.hasta) { v.classList.remove('ve'); v.classList.remove('larga'); } }
 /* el botón de la orden en curso, marcado; «¡Empujad!» apagado mientras jadean */
 function marcaMando() {
   if (!V) return; const m = V.estado().a.modo, act = PT.ultOrden ? ({ marcha: 'avanzad', empuja: 'empujad', jadea: 'empujad', aguanta: 'aguantad' })[m] : null;
@@ -639,6 +669,7 @@ function muestraVeredicto() {
   const W = V.veredicto, gano = W.gana === 'a', s = Math.round(W.suelo);
   $('vTit').textContent = W.texto; $('vSub').textContent = gano ? 'Aquí se alzará el trofeo.' : ''; $('vSub').hidden = !gano;
   $('vCifras').textContent = 'Caídos: ' + W.caidosA + (W.caidosA === 1 ? ' tuyo, ' : ' tuyos, ') + W.caidosB + ' de Argos · ' + (s < 0 ? 'Suelo perdido: ' + -s : 'Suelo ganado: ' + s) + ' m · ' + mmss(W.t);
+  $('vCausa').textContent = W.causa || ''; $('vCausa').hidden = !W.causa;   /* VIVA-4: una línea de por qué perdiste */
   $('veredicto').classList.toggle('derrota', !gano); $('veredicto').hidden = false; document.body.classList.add('acabada'); $('voz').classList.remove('ve');
 }
 function otraVez() {

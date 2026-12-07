@@ -62,6 +62,7 @@ body.acabada .mando,body.acabada #of,body.acabada .voz{display:none}
 .mando button.niega{animation:niega .35s}
 @keyframes niega{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 .voz{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);max-width:calc(100% - 320px);font:700 18px/1.2 Cinzel,Georgia,serif;color:#f6e7c4;text-shadow:0 1px 3px #000,0 0 10px rgba(0,0,0,.85);white-space:nowrap;overflow:clip;pointer-events:none;opacity:0;transition:opacity .25s}
+.voz.larga{white-space:normal;text-align:center;font-size:15.5px;width:max-content}.veredicto .causa{margin:8px 0 0;font:600 14px/1.35 Georgia,serif;color:#f6e7c4}
 .voz.ve{opacity:1}.voz b{color:var(--oro)}.voz span{margin-left:.7em;opacity:0;transition:opacity .2s}.voz span.ve{opacity:1}
 .diario{position:fixed;right:max(10px,env(safe-area-inset-right));top:calc(env(safe-area-inset-top) + 56px);max-width:250px;background:rgba(14,11,8,.8);border:1px solid var(--borde);border-radius:8px;z-index:20}
 .diario summary{padding:0 12px;min-height:34px;line-height:34px;font:700 11.5px/34px system-ui;color:var(--oro);cursor:pointer}
@@ -103,7 +104,7 @@ body.acabada .mando,body.acabada #of,body.acabada .voz{display:none}
 <div class="voz" id="voz" aria-live="polite"></div>
 <details class="diario" id="diario" hidden><summary>Diario</summary><ol id="diarioL"></ol></details>
 <section class="veredicto" id="veredicto" hidden role="dialog" aria-labelledby="vTit">
-  <h2 id="vTit"></h2><p class="sub" id="vSub"></p><p class="cif" id="vCifras"></p><button type="button" id="vOtra">Otra vez</button>
+  <h2 id="vTit"></h2><p class="sub" id="vSub"></p><p class="causa" id="vCausa" hidden></p><p class="cif" id="vCifras"></p><button type="button" id="vOtra">Otra vez</button>
 </section>
 <div class="carga" id="carga">Formando el muro…</div>
 <!-- OB-P1m · RESPALDO: si el 3D no arranca (sin WebGL 2, una pieza que no baja, un error, sin memoria gráfica o tarda demasiado),

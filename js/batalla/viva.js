@@ -19,7 +19,7 @@
      V.diario[]          { t, tipo: 'choque'|'orden'|'oleada'|'comba'|'cae'|'hueco'|'parada'|'rompe'|'huye'|'veredicto', bando?, lado?, cuadro? ... }
                          cuadro: true = a la vista del jugador (las seis columnas de su derecha y el rival que tiene delante)
      V.fase              'arenga' | 'marcha' | 'lucha' | 'huida' | 'fin'
-     V.veredicto         null hasta el fin; luego { gana:'a'|'b', caidosA, caidosB, suelo (m ganados por 'a' desde el choque), t, texto }
+     V.veredicto         null hasta el fin; luego { gana:'a'|'b', caidosA, caidosB, suelo (m ganados por 'a' desde el choque), t, texto, causa? (VIVA-4: solo en derrota) }
      V.estado()          para el marcador: { t, fase, tChoque, frente, a:{ modo, aliento, alientoCol[] }, b:{ ... } }
    Las cifras son licencia de juego (VIVA). Fuente del ritmo: Tucídides 5.70–72 (la falange argiva «se apoya» y cede por un ala); Jenofonte,
    Helénicas 4.3.19 (empujan, luchan, matan y mueren); Heródoto 9.62 (el empuje, ōthismos). */
@@ -32,7 +32,13 @@ export const VIVA = {
   argosSale: 7,                    /* s en que Argos echa a andar */
   finTras: 7,                      /* s desde la rotura hasta el veredicto (se ve huir) */
   empuja: { dura: 5.5, entra: 0.5, sale: 0.9, K: 1.7 },   /* ¡Empujad!: ímpetu máximo, y lo que tarda en subir y en bajar (s) */
-  jadeo: { dura: 4, k: 0.85 },      /* tras empujar: s que jadean y su ímpetu */
+  jadeo: { dura: 10, k: 0.85 },     /* tras empujar: s que jadean y su ímpetu (VIVA-4, CA19: 8–15 s empujando menos; se oye jadear) */
+  /* VIVA-4 · «TU VOZ MUEVE HOMBRES» (CA18): lo que tarda cada parte de la respuesta a una orden, en s desde el toque. La escena lo cumple tal cual.
+     voz: el capitán la dice · hou: el muro contesta · ola0 + porFila·k: la fila k contada desde ATRÁS empieza su gesto (alza el escudo y se vence
+     adelante), que llega a su punto alto en `pico` s · texto: lo que dura escrita abajo */
+  orden: { voz: 0, hou: 0.5, ola0: 0.2, porFila: 0.08, pico: 0.18, texto: 1.9 },
+  /* CA20: la arenga del capitán al empezar: UNA frase (voz grabada viva-arenga, 2,8 s), y el muro contesta con un grito seco y alza los escudos */
+  arengaFrase: { texto: '¡Hombro con hombro! ¡Tu escudo guarda al de tu izquierda!', voz: 'viva-arenga', t0: 0.4, dura: 3.0, grito: 3.5 },
   descansa: { k: 0.95 },           /* Argos descansa */
   aguanta: { sigue: 0.7, tope: 1.5 },   /* ¡Aguantad!: iguala (×0,93) el ímpetu del rival que tiene delante, sin pasar de tope */
   /* aliento por segundo (0–1): gasto al empujar trabado, recuperación al aguantar o al descansar */
@@ -76,6 +82,18 @@ function detector(m, s) {
   return f;   /* f.o: el suceso de la oleada en curso (se le pone su recorrido entero, total) */
 }
 
+/* VIVA-4 · la causa de la derrota, en una línea, del diario: sin órdenes; empujar sin aliento; el ala que cedió (la primera crisis tuya); o el empuje de Argos */
+const mmss = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+export function causaDerrota(diario) {
+  const ords = diario.filter(d => d.tipo === 'orden' && d.bando === 'a');
+  if (!ords.length) return 'No mandaste avanzar: tu muro esperó quieto.';
+  if (ords.filter(d => d.nombre === 'empujad' && d.aliento != null && d.aliento < 0.45).length >= 2) return 'Empujaste cansados: tu muro no tenía aliento.';
+  const cri = diario.find(d => d.tipo === 'crisis' && d.bando === 'a');
+  if (cri) return 'Tu ala ' + (cri.lado === 'izq' ? 'izquierda' : 'derecha') + ' cedió en el ' + mmss(cri.t) + '.';
+  if (!ords.some(d => d.nombre === 'aguantad')) return 'Nunca mandaste aguantar: Argos te gastó.';
+  return 'Argos empujó más y más tiempo que tu muro.';
+}
+
 export function crearBatallaViva({ semilla = 1, bot = null, tuCol = 7 } = {}) {   /* VIVA-4: tuCol, la columna de tu hombre (7, el extremo derecho; otra solo para grabar pruebas) */
   const mezcla = x => { let h = Math.imul((x >>> 0) + 0x9E3779B9, 0x85EBCA6B); h ^= h >>> 13; h = Math.imul(h, 0xC2B2AE35); return (h ^ (h >>> 16)) >>> 0; };   /* semillas seguidas, caracteres muy distintos */
   const rnd = crearAzar(mezcla(semilla)); for (let i = 0; i < 6; i++) rnd();
@@ -113,7 +131,8 @@ export function crearBatallaViva({ semilla = 1, bot = null, tuCol = 7 } = {}) { 
   /* ----- la orden del jugador ----- */
   V.orden = function (nombre) {
     const ok = V.fase !== 'huida' && V.fase !== 'fin' && ORDENES.includes(nombre);
-    const e = { t: redondea(B.t, 3), tipo: 'orden', bando: 'a', nombre, texto: TEXTO[nombre] || String(nombre), respuesta: ok ? '¡Hou!' : '', ok };
+    const e = { t: redondea(B.t, 3), tipo: 'orden', bando: 'a', nombre, texto: TEXTO[nombre] || String(nombre), respuesta: ok ? '¡Hou!' : '', ok,
+      voz: 'viva-' + nombre, aliento: redondea(med(S.a.aliento)), tiempos: VIVA.orden };   /* VIVA-4: su voz grabada, el aliento al mandarla (la causa de la derrota) y los tiempos de la respuesta */
     if (!ok) return e;
     S.a.ordenado = true; ultOrden = B.t; ordenA.push(e);
     if (nombre === 'avanzad') ponModo('a', 'marcha');
@@ -255,6 +274,7 @@ export function crearBatallaViva({ semilla = 1, bot = null, tuCol = 7 } = {}) { 
       const gana = rompeQuien === 'a' ? 'b' : 'a';
       V.veredicto = { gana, caidosA: bA.muertos, caidosB: bB.muertos, suelo: redondea(sueloRompe, 1), t: redondea(t, 1),
         texto: gana === 'a' ? 'Argos huye. El campo es tuyo.' : 'Tu muro se ha roto.' };
+      if (gana === 'b') V.veredicto.causa = causaDerrota(V.diario);   /* VIVA-4 (pase de VIVA-2): una línea de por qué, sacada del diario */
       V.fase = 'fin'; fuera.push(anota(Object.assign({ tipo: 'veredicto' }, V.veredicto))); fuera.push({ t: tt, tipo: 'fase', fase: 'fin' });
     }
     return fuera;
