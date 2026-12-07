@@ -98,6 +98,10 @@ function mideCA23() {
 }
 /* la batalla sin guion hasta 0,5–1 s tras el primer contacto (sin pintar), y las dos medidas: de hombro y de arriba */
 async function tomaB23(pg, cap) {
+  /* la marcha: con la 1.ª fila de Argos andando (> 0,5 m/s) a unos 10 m, una captura del polvo de los pies */
+  const tm = await pg.evaluate(() => { const M = window.__muro, B = M.g.B(); M.pintar(false); let t = null, i = 0; const v = () => { const f = B.bloque('b').cols.map(c => c.ids[0]).filter(h => h && h.vivo); return f.reduce((s, h) => s + Math.hypot(h.vx, h.vz), 0) / Math.max(1, f.length); };
+    while (i++ < 30 * 90 && M.g.PO().tPrimer == null) { M.cuadro(1 / 30); const a = B.bloque('a'), b = B.bloque('b'); if (t == null && v() > 0.5 && Math.hypot(a.x - b.x, a.z - b.z) < 13) { t = B.t; break; } } M.pintar(true); M.cuadro(1 / 30); return t; });
+  if (tm != null) await pg.screenshot({ path: SAL + 'VIVA-02-marcha-polvo.jpg', type: 'jpeg', quality: 88 });
   const t0 = await pg.evaluate(() => { const M = window.__muro; M.pintar(false); let i = 0; while (M.g.PO().tPrimer == null && i++ < 30 * 90) M.cuadro(1 / 30); for (let k = 0; k < 22; k++) M.cuadro(1 / 30); M.pintar(true); M.cuadro(1 / 30); return M.g.PO().tPrimer; });
   if (t0 == null) return { error: 'no hubo contacto en 90 s' };
   await pg.evaluate(() => { const M = window.__muro; M.pausa(true); for (let k = 0; k < 8; k++) M.cuadro(1 / 30); });

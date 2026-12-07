@@ -267,7 +267,7 @@ function polvoChoque(dt) { if (PO) PO.calma = GUION ? suave(16, 18.5, B.t) : 0; 
     const fx = Math.sin(b.yaw), fz = -Math.cos(b.yaw), x = h.x + fx * 0.75, z = h.z + fz * 0.75; PO.linea(x, H(x, z), z, -fz, fx, 1.6, 1, fx, fz); });
   /* VIVA-5 · CA23 · polvo en los pies: los que andan (> 0,3 m/s) levantan una bocanada pequeña; más en la 1.ª y la última fila (las que se ven) */
   for (const h of B.hombres) { if (!h.vivo || Math.hypot(h.vx || 0, h.vz || 0) < 0.3) continue; const cola = h.bloque && h.fila === h.bloque.filas - 1;
-    if (Math.random() < dt * (h.fila === 0 || cola ? 1.1 : 0.12)) PO.pisa(h.x, H(h.x, h.z), h.z, Math.min(1, Math.hypot(h.vx, h.vz) / 1.5)); }
+    if (Math.random() < dt * (h.fila === 0 ? 2.2 : cola ? 1.1 : 0.15)) PO.pisa(h.x, H(h.x, h.z), h.z, Math.min(1, Math.hypot(h.vx, h.vz) / 1.5), h.vx, h.vz); }
 }
 /* los momentos de las capturas: se simulan al cargar y se congelan */
 function momento(m) {
