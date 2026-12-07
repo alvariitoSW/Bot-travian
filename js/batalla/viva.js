@@ -47,7 +47,7 @@ export const VIVA = {
   /* LA CRISIS (VIVA-2, arreglo): cuando la moral de un bando baja de `moral`, su ala débil cede de verdad (ímpetu ×ala, ×alaAguanta si aguanta) y
      su muro se ablanda (muelle) durante al menos `min` s antes de poder romper (su moral no baja de `suelo` mientras tanto): la rotura se ve venir.
      Si la moral vuelve por encima de `fin` (pasado `min`), la crisis se acaba. Diario: { tipo:'crisis', bando, lado } */
-  crisis: { moral: 0.45, fin: 0.6, min: 14, suelo: 0.27, ala: 0.22, alaAguanta: 0.85, fuerte: 1.35, muelle: 0.05 },        /* oleada: la línea se mueve ≥ 0,5 m en ≤ 4 s */
+  crisis: { moral: 0.45, fin: 0.6, min: 14, suelo: 0.27, ala: 0.22, alaAguanta: 0.85, fuerte: 1.35, muelle: 0.05, duro: [2.5, 5, 3] },   /* VIVA-4: el muelle blando se endurece con la comba: de `muelle` con ≤ 2,5 m de comba a 3 con ≥ 5 m (la línea se comba, no se parte en dos) */        /* oleada: la línea se mueve ≥ 0,5 m en ≤ 4 s */
   bot: { avanza: 8, reaccion: 0.7, pausa: 3.5, listo: 0.7 }   /* el jugador simulado: segundo en que toca «¡Avanzad!», lo que tarda en ver a Argos y pausa entre órdenes (s) */
 };
 const TEXTO = { avanzad: '¡Avanzad!', empujad: '¡Empujad!', aguantad: '¡Aguantad!' };
@@ -76,13 +76,13 @@ function detector(m, s) {
   return f;   /* f.o: el suceso de la oleada en curso (se le pone su recorrido entero, total) */
 }
 
-export function crearBatallaViva({ semilla = 1, bot = null } = {}) {
+export function crearBatallaViva({ semilla = 1, bot = null, tuCol = 7 } = {}) {   /* VIVA-4: tuCol, la columna de tu hombre (7, el extremo derecho; otra solo para grabar pruebas) */
   const mezcla = x => { let h = Math.imul((x >>> 0) + 0x9E3779B9, 0x85EBCA6B); h ^= h >>> 13; h = Math.imul(h, 0xC2B2AE35); return (h ^ (h >>> 16)) >>> 0; };   /* semillas seguidas, caracteres muy distintos */
   const rnd = crearAzar(mezcla(semilla)); for (let i = 0; i < 6; i++) rnd();
   const gap = VIVA.za - VIVA.zb;
   const B = crearBatalla({ semilla, vivo: true, larga: true, bloques: [
     { id: 'a', bando: 'a', tropa: 'hoplita', frente: 8, filas: 8, x: 0, z: VIVA.za, yaw: 0 },
-    { id: 'b', bando: 'b', tropa: 'hoplita', frente: 8, filas: 8, x: 0, z: VIVA.zb, yaw: Math.PI }], tu: { bloque: 'a', col: 7 } });
+    { id: 'b', bando: 'b', tropa: 'hoplita', frente: 8, filas: 8, x: 0, z: VIVA.zb, yaw: Math.PI }], tu: { bloque: 'a', col: tuCol } });
   B.tu.auto = true;   /* su hombre lucha solo; la escena puede ponerlo a mano */
   const bA = B.bloque('a'), bB = B.bloque('b'), N = 8;
   const V = { B, semilla, bot, diario: [], fase: 'arenga', veredicto: null, gap };
@@ -188,7 +188,10 @@ export function crearBatallaViva({ semilla = 1, bot = null } = {}) {
       } else if (cri[s] && B.t - cri[s].t >= C.min && b.moral > C.fin) cri[s] = null;
       if (cri[s] && B.t - cri[s].t < C.min) b.moral = Math.max(b.moral, C.suelo);   /* aún no rompe: su ala cede y las últimas filas vacilan */
     }
-    const blando = cri.a || cri.b ? C.muelle : null; bA.muelleViva = blando; bB.muelleViva = blando;   /* los dos muros se ablandan: el que gana se mete por el ala que cede */
+    const blando = cri.a || cri.b ? C.muelle : null;   /* los dos muros se ablandan: el que gana se mete por el ala que cede */
+    for (const b of [bA, bB]) { if (blando == null) { b.muelleViva = null; continue; }   /* VIVA-4: pero cada uno se endurece con su comba (semilla 1: llegaba a 12 m y los muros se mezclaban) */
+      const s = b === bA ? 'a' : 'b', L = [], R = []; b.cols.forEach((col, c) => (ladoCol(s, c) === 'izq' ? L : R).push(col.d));
+      const [c0, c1, duro] = C.duro, dif = Math.abs(med(L) - med(R)); b.muelleViva = lerp(blando, duro, suave((dif - c0) / (c1 - c0))); }
   }
 
   /* ----- el jugador simulado ----- */

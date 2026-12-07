@@ -596,7 +596,7 @@ let V = null, SEM_V = +(Q.get('semilla') || 1);
 const BOT = ['sensato', 'pasivo'].includes(Q.get('bot')) ? Q.get('bot') : null, DIARIO = Q.has('diario'), VZ = { hasta: 0, hou: 0, ultD: -1 };
 const mmss = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
 function nuevaViva(sem) {
-  SEM_V = sem; V = crearBatallaViva({ semilla: sem, bot: BOT }); B = V.B; if (VIDA) VIDA.limpia();
+  SEM_V = sem; V = crearBatallaViva({ semilla: sem, bot: BOT, tuCol: Q.has('tucol') ? +Q.get('tucol') : 7 });   /* VIVA-4: ?tucol=N tu hombre en otra columna (trozos de la prueba ciega con heridos a los dos lados) */ B = V.B; if (VIDA) VIDA.limpia();
   fin = null; raya.visible = false; if (PO) PO.limpia(); PILOTO = null; window.__muro.B = B; window.__muro.V = V; window.__muro.diario = V.diario; window.__muro.semilla = sem;
   partituraInicia(sem); $('veredicto').hidden = true; document.body.classList.remove('acabada'); $('voz').classList.remove('ve'); VZ.hasta = 0; VZ.ultD = -1;
   if (BOT) B.tu.auto = true;

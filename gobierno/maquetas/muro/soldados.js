@@ -294,12 +294,13 @@ export async function crearHoplitas({ escena, cap = 96 }) {
   /* la silueta: una tropa más del nivel fino de cada bando, con un solo hombre */
   const uSil = { value: new THREE.Color('#ff4a2e') }, SIL = {};
   for (const b of ['a', 'b']) { const nv = S[b].niveles[0], t = tropa(nv, 2); masAtributos(t, 2); t.malla.material = silueta(conHuesos(nv.mat, tablas[0].tex), uSil); t.malla.userData.nivel = null; t.malla.renderOrder = 4; escena.add(t.malla); SIL[b] = t; }
-  /* VIVA-3 · CA16 · LAS LANZAS SUELTAS: asta de madera oscura y punta de bronce (≈ 2,4 m), tendidas junto al caído (lanzas.js decide dónde). Arte propio */
+  /* VIVA-3 · CA16 · LAS LANZAS SUELTAS: asta de madera y punta de bronce (≈ 2,4 m), tendidas junto al caído (lanzas.js decide dónde). Arte propio.
+     VIVA-4: asta más gruesa (≈ 6 cm) y de fresno claro, para que se vea desde el hombro (antes 3,5 cm y casi negra) */
   const LZ = crearLanzas(), LZ_CAP = 1200; let LZ_DE = null;
-  const LZG = [new THREE.CylinderGeometry(0.016, 0.019, 2.15, 6).rotateZ(Math.PI / 2).translate(-0.1, 0, 0), new THREE.ConeGeometry(0.032, 0.26, 6).rotateZ(-Math.PI / 2).translate(1.1, 0, 0)];
-  const LZM = [new THREE.InstancedMesh(LZG[0], new THREE.MeshStandardMaterial({ color: '#4a3424', roughness: 0.9 }), LZ_CAP), new THREE.InstancedMesh(LZG[1], new THREE.MeshStandardMaterial({ color: '#9a7638', roughness: 0.45, metalness: 0.6 }), LZ_CAP)];
+  const LZG = [new THREE.CylinderGeometry(0.028, 0.032, 2.15, 6).rotateZ(Math.PI / 2).translate(-0.1, 0, 0), new THREE.ConeGeometry(0.045, 0.3, 6).rotateZ(-Math.PI / 2).translate(1.1, 0, 0)];
+  const LZM = [new THREE.InstancedMesh(LZG[0], new THREE.MeshStandardMaterial({ color: '#b08a58', roughness: 0.85 }), LZ_CAP), new THREE.InstancedMesh(LZG[1], new THREE.MeshStandardMaterial({ color: '#9a7638', roughness: 0.45, metalness: 0.6 }), LZ_CAP)];
   for (const m of LZM) { m.count = 0; m.frustumCulled = false; m.receiveShadow = true; escena.add(m); }
-  function pintaLanzas() { const L = LZ.lista(), n = Math.min(L.length, LZ_CAP); for (let k = 0; k < n; k++) { const l = L[k]; P.set(l.x, l.y + 0.022, l.z); Q.setFromAxisAngle(Y, -l.giro); E.set(1, 1, 1); M4.compose(P, Q, E); for (const m of LZM) m.setMatrixAt(k, M4); }
+  function pintaLanzas() { const L = LZ.lista(), n = Math.min(L.length, LZ_CAP); for (let k = 0; k < n; k++) { const l = L[k]; P.set(l.x, l.y + 0.034, l.z); Q.setFromAxisAngle(Y, -l.giro); E.set(1, 1, 1); M4.compose(P, Q, E); for (const m of LZM) m.setMatrixAt(k, M4); }
     for (const m of LZM) { m.count = n; m.instanceMatrix.needsUpdate = true; m.visible = n > 0; } }
   let resalta = null;
   const M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), P = new THREE.Vector3(), E = new THREE.Vector3(1, 1, 1), Y = new THREE.Vector3(0, 1, 0);
@@ -508,6 +509,12 @@ export async function crearHoplitas({ escena, cap = 96 }) {
       /* CERCA-1 · el tanteo: medio paso de lado (0,12 m) mientras busca el hueco, y vuelve; solo se pinta, suave (sin salto) */
       { const ob = h.vivo && h.d && h.d.fase === 'tantea' ? (h.d.lado || 1) * 0.12 : 0, k0 = TANTEO.get(h.id) || 0, k1 = k0 + (ob - k0) * Math.min(1, dt * 7); if (Math.abs(k1) > 1e-3 || ob) { TANTEO.set(h.id, k1); const yw = h.bloque.yaw; x += Math.cos(yw) * k1; z += Math.sin(yw) * k1; } else TANTEO.delete(h.id); }
       const ti = TIRON.get(h.id); if (ti) { const u = (ahora - ti.t) / 0.42; if (u < 0 || u >= 1 || !h.vivo) { TIRON.delete(h.id); TIRADO.set(h.id, 0); } else { const k = 0.3 * (u < 0.12 ? ss(u / 0.12) : 1 - ss((u - 0.12) / 0.88)); x += ti.dx * k; z += ti.dz * k; TIRADO.set(h.id, k); } }   /* v10a: tirón de 0,30 m que llega a su punto en 0,05 s (antes 0,26 m en 0,076 s); TIRADO lo lee la medida */
+      /* VIVA-4 · CA12: el herido da medio paso atrás (0,3 m) y sus vecinos se apartan de él (0,12 m); lo decide vida.js (pa, pl). Con tu tirón encima no se suman: manda el mayor */
+      { const oP = vida && h.vivo && !h.huye ? vida.de(h.id) : null;
+        const pa = oP ? Math.max(0, oP.pa - (TIRON.has(h.id) ? TIRADO.get(h.id) || 0 : 0)) : 0;   /* con tu tirón, solo lo que pase de él (sin salto al acabar el tirón) */
+        if (pa) { x -= Math.sin(h.yaw) * pa; z += Math.cos(h.yaw) * pa; }
+        if (oP && oP.pl) { const yw = h.bloque ? h.bloque.yaw : h.yaw; x -= Math.cos(yw) * oP.pl; z -= Math.sin(yw) * oP.pl; }
+      }
       /* v10a · MEDIO PASO ATRÁS: el que queda abierto (le pararon el golpe) se echa atrás ~0,5 m (se mide ≈ 0,3 m en lo pintado), rápido, y vuelve despacio al guardia: solo se pinta, el motor no se entera */
       { const ab = ABIERTO && h.vivo && h.d && h.d.fase === 'abierto', k0 = PASOATRAS.get(h.id) || 0, w0 = ab ? 14 : 5, v0 = PASOV.get(h.id) || 0, v1 = v0 + (w0 * w0 * ((ab ? 0.5 : 0) - k0) - 2 * w0 * v0) * dt, k1 = k0 + v1 * dt;   /* v10c2 · CA12: con muelle (sin el salto de 23 cm del primer cuadro) */
         PASOV.set(h.id, Math.abs(k1) < 0.003 && !ab ? 0 : v1); PASOATRAS.set(h.id, Math.abs(k1) < 0.003 && !ab ? 0 : k1); if (k1) { x -= Math.sin(h.yaw) * k1; z += Math.cos(h.yaw) * k1; } }

@@ -5,6 +5,7 @@
      (desde 15 s después): cada uno mueve cabeza o tronco ≥ 3° en cada tramo de 2 s; y dos vecinos nunca empiezan su gesto a la vez (< 0,2 s).
    · CA15: trabada la columna, con su frente ganando suelo ≥ 0,6 s, las filas 1+ llevan el tronco ≥ 8° adelante; perdiéndolo, ≤ 2°.
    · CA12: cada herido se dobla atrás ≥ 15° y sus vecinos de fila se encogen (≥ 6°) y giran la cabeza hacia él (≥ 0,3 rad).
+     VIVA-4: el herido se dobla ≥ 30° y da medio paso atrás (≥ 0,25 m); sus vecinos, además, se apartan de él (≥ 0,08 m).
    · Crisis: las tres últimas filas del ala que cede miran atrás (cabeza ≥ 0,5 rad).
    · CA16 (semillas 1 y 3, batalla entera): ≥ 3 formas de caer (lanzas.js formaCaida, la que usa soldados.js); 100 % de los caídos en el suelo al
      final, donde cayeron (≤ 1 cm; que no se mueven en ningún paso lo mide test/viva-golpes.test.mjs, CA34); ≥ 1 lanza suelta por cada 2 caídos,
@@ -35,7 +36,7 @@ for (const semilla of SEMILLAS) {
     const yo = B.tu.hombre();
     for (const h of B.hombres) {
       if (!h.vivo || h.huye || h.fuera) continue; const o = VI.de(h.id), inf = VI.info(h.id);
-      if (!reg.has(h.id)) reg.set(h.id, []); reg.get(h.id).push([B.t, o.tr, o.cy, o.cx, h.fila, yo ? Math.hypot(h.x - yo.x, h.z - yo.z) : 99]);
+      if (!reg.has(h.id)) reg.set(h.id, []); reg.get(h.id).push([B.t, o.tr, o.cy, o.cx, h.fila, yo ? Math.hypot(h.x - yo.x, h.z - yo.z) : 99, o.pa || 0, o.pl || 0]);
       const L = inicios.get(h.id) || (inicios.set(h.id, []), inicios.get(h.id)); if (inf && inf.g0 > -1 && L[L.length - 1] !== inf.g0) { L.push(inf.g0);
         /* vecinos a la vez: los vecinos de AHORA (misma fila y columna de al lado, o misma columna y fila de al lado) que empezaron hace < 0,2 s */
         for (const o of B.hombres) if (o !== h && o.vivo && !o.huye && o.bloque === h.bloque && Math.abs(o.fila - h.fila) + Math.abs(o.col - h.col) === 1) { const io = VI.info(o.id); if (io && Math.abs(io.g0 - inf.g0) < 0.2) aLaVez++; } }
@@ -60,10 +61,10 @@ for (const semilla of SEMILLAS) {
   /* CA12: el herido y sus vecinos (los que eran sus vecinos de fila al herirle) */
   let hOk = 0, vOk = 0, vTot = 0;
   let hTot = 0;
-  for (const H of heridos) { const R = reg.get(H.id) || [], w = R.filter(r => r[0] >= H.t && r[0] < H.t + 0.5); if (w.length >= 0.4 / DT) { hTot++; if (Math.min(...w.map(r => r[1])) * G <= -15) hOk++; }   /* vivo y en pie 0,4 s después */
+  for (const H of heridos) { const R = reg.get(H.id) || [], w = R.filter(r => r[0] >= H.t && r[0] < H.t + 0.5); if (w.length >= 0.4 / DT) { hTot++; if (Math.min(...w.map(r => r[1])) * G <= -30 && Math.max(...w.map(r => r[6])) >= 0.25) hOk++; else if (process.env.DEPURA) console.log("herido", semilla, H.id, H.t.toFixed(2), (Math.min(...w.map(r => r[1])) * G).toFixed(1), Math.max(...w.map(r => r[6])).toFixed(2)); }   /* vivo y en pie 0,4 s después */
     for (const vid of H.vecinos) { if (heridos.some(o => o.id === vid && Math.abs(o.t - H.t) < 0.8)) continue;   /* herido él también: manda su golpe */
       const wv = (reg.get(vid) || []).filter(r => r[0] >= H.t && r[0] < H.t + 0.7); if (wv.length < 0.6 / DT) continue; vTot++;
-      if (Math.max(...wv.map(r => r[1])) * G >= 6 && Math.max(...wv.map(r => Math.abs(r[2]))) >= 0.3) vOk++; else if (process.env.DEPURA) console.log(semilla, H.id, vid, H.t.toFixed(2), Math.max(...wv.map(r => r[1])) * G, Math.max(...wv.map(r => Math.abs(r[2]))), JSON.stringify(VI.info(vid))); } }
+      if (Math.max(...wv.map(r => r[1])) * G >= 6 && Math.max(...wv.map(r => Math.abs(r[2]))) >= 0.3 && Math.max(...wv.map(r => Math.abs(r[7]))) >= 0.08) vOk++; else if (process.env.DEPURA) console.log(semilla, H.id, vid, H.t.toFixed(2), Math.max(...wv.map(r => r[1])) * G, Math.max(...wv.map(r => Math.abs(r[2]))), JSON.stringify(VI.info(vid))); } }
   /* CA16 */
   if (semilla !== 5) {
     const caidos = B.hombres.filter(h => !h.vivo && h.muerto && !h.fuera), formas = new Set(caidos.map(h => formaCaida(h.semilla)));

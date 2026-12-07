@@ -5,6 +5,7 @@
      cy  cabeza a los lados (se suma a su gesto de siempre; + hacia su izquierda)
      cx  cabeza arriba y abajo (+ la baja)
      es  brazo del escudo: + lo alza y lo recoloca, − se le cae
+     pa  metros hacia atrás (el herido)   pl  metros de lado, + hacia su izquierda (los vecinos que se apartan)
    Reglas (spec gobierno/specs/BATALLA-VIVA.md, apartado C):
    · CA14 · NADIE TIESO: cada hombre hace un gesto (mirar, respirar hondo, recolocar el escudo) cada 1,25–1,6 s, a su ritmo (semilla). Un gesto no
      empieza si un vecino (misma fila y columna de al lado, o misma columna y fila de al lado) empezó el suyo hace < 0,3 s: espera su turno.
@@ -13,9 +14,12 @@
    · CA12 · A QUIÉN HAN DADO: al herido (evento 'herido' o golpe que 'encaja') se le dobla el tronco atrás (−18°), la cabeza atrás y el escudo se le
      cae, 0,8 s, y se recompone. Sus dos vecinos de fila se encogen (tronco y cabeza ≈ 8° adelante) y giran la cabeza hacia él 0,55 s, con 0,1–0,2 s
      de retraso (cada uno el suyo).
+     VIVA-4 (la prueba ciega dio 2 de 9: a 8–12 m el gesto se perdía): el herido se dobla −32° (0,55 rad) durante 1,2 s, da medio paso atrás
+     de 0,3 m (pa; llega en 0,3 s y el tronco en 0,25: más deprisa, la cabeza salta > 15 cm entre cuadros y lo cuenta ob-p1-pies) y el yelmo cabecea (la cabeza va atrás y rebota dos veces). Sus vecinos se encogen más (≈ 10°) y se apartan de él 0,12 m (pl).
+     pa y pl son metros que soldados.js suma a la posición pintada (el motor no se entera).
    · CRISIS (pase de VIVA-2): si el ala de un bloque cede (ctx.crisis[bando] = 'izq'|'der'), sus tres últimas filas de esa ala miran atrás
      (cabeza ≈ 0,6 rad) y se echan atrás.
-   Uso: const VI = crearVida(); VI.evento(e) por cada evento del motor; VI.paso(hombres, t, dt, ctx) cada cuadro; VI.de(id) → { tr, tl, cy, cx, es }.
+   Uso: const VI = crearVida(); VI.evento(e) por cada evento del motor; VI.paso(hombres, t, dt, ctx) cada cuadro; VI.de(id) → { tr, tl, cy, cx, es, pa, pl }.
    Las cifras son licencia de juego (VIVA-3). */
 
 const G = Math.PI / 180;
@@ -24,8 +28,8 @@ export const VIDA = {
   mira: [0.14, 0.22], respira: { tr: 0.085, cx: -0.06 }, escudo: { es: 0.26, tr: 0.075, cx: 0.06 },
   aliento: { tr: 0.02, T: 3.3 },                                                /* respirar de fondo (siempre) */
   ola: { gana: 0.09, pierde: -0.09, suelta: 0.04, tau: 0.35, trGana: 0.2, trGana0: 0.09, trPierde: -0.09 },   /* m/s; rad */
-  herido: { dura: 0.8, sube: 0.12, tr: -0.32, cx: -0.3, es: -0.45, tl: 0.1 },
-  vecino: { dura: 0.55, sube: 0.1, tras: [0.1, 0.2], tr: 0.14, cx: 0.15, cy: 0.4 },
+  herido: { dura: 1.2, sube: 0.25, tr: -0.55, cx: -0.3, es: -0.45, tl: 0.12, paso: 0.3, pasoSube: 0.3, cabecea: 0.22, nCab: 2.5 },
+  vecino: { dura: 0.7, sube: 0.1, tras: [0.1, 0.2], tr: 0.18, cx: 0.2, cy: 0.4, aparta: 0.12 },
   crisis: { filas: 3, cy: 0.62, tr: -0.08 },
   suave: 7                                                                       /* 1/s: lo que tarda la base en llegar a su objetivo */
 };
@@ -86,7 +90,7 @@ export function crearVida(o = {}) {
     }
     for (const h of hombres) {
       if (h.fuera) continue; const S = est(h);
-      if (!h.vivo || h.huye) { S.o = { tr: 0, tl: 0, cy: 0, cx: 0, es: 0 }; S.rea.length = 0; S.sig = null; continue; }
+      if (!h.vivo || h.huye) { S.o = { tr: 0, tl: 0, cy: 0, cx: 0, es: 0, pa: 0, pl: 0 }; S.rea.length = 0; S.sig = null; continue; }
       const b = h.bloque, N = b ? b.frente : 8;
       if (S.sig == null) S.sig = t + azar(S.s, 5) * K.gesto.cada[1];
       /* CA14: el gesto propio, por turnos con los vecinos */
@@ -117,16 +121,20 @@ export function crearVida(o = {}) {
       if (S.bcy !== 0 && Math.abs(bcy) > 0) { cy = S.bcy; }   /* mirando atrás, sin gesto de lado encima */
       /* CA12: el golpe */
       S.rea = S.rea.filter(r => t - r.t0 < r.dura);
-      for (const r of S.rea) {
+      let pa = 0, pl = 0;
+      for (const r of S.rea.filter(r => r.tipo !== 'herido').concat(S.rea.filter(r => r.tipo === 'herido'))) {   /* VIVA-4: si también es vecino de otro herido, manda su propio golpe (va el último) */
         const u = (t - r.t0) / r.dura; if (u < 0) continue;
         /* la reacción manda sobre el gesto y la oleada (se funde con ellos al entrar y al salir) */
-        if (r.tipo === 'herido') { const k = env(u, K.herido.sube / r.dura); tr = tr * (1 - k) + K.herido.tr * k; cx = cx * (1 - k) + K.herido.cx * k; es = es * (1 - k) + K.herido.es * k; tl += K.herido.tl * r.lado * k; cy *= 1 - k; }
-        else { const k = env(u, K.vecino.sube / r.dura); tr = tr * (1 - k) + K.vecino.tr * k; cx = cx * (1 - k) + K.vecino.cx * k; cy = cy * (1 - k) + K.vecino.cy * r.lado * k; }
+        if (r.tipo === 'herido') { const k = env(u, K.herido.sube / r.dura); tr = tr * (1 - k) + K.herido.tr * k; cx = cx * (1 - k) + K.herido.cx * k; es = es * (1 - k) + K.herido.es * k; tl += K.herido.tl * r.lado * k; cy *= 1 - k;
+          cx += K.herido.cabecea * Math.sin(2 * Math.PI * K.herido.nCab * u) * (1 - u) * k;   /* el yelmo cabecea */
+          pa = Math.max(pa, K.herido.paso * env(u, K.herido.pasoSube / r.dura)); }
+        else { const k = env(u, K.vecino.sube / r.dura); tr = tr * (1 - k) + K.vecino.tr * k; cx = cx * (1 - k) + K.vecino.cx * k; cy = cy * (1 - k) + K.vecino.cy * r.lado * k;
+          const ap = -r.lado * K.vecino.aparta * k; if (Math.abs(ap) > Math.abs(pl)) pl = ap; }   /* se aparta de él */
       }
-      S.o = { tr, tl, cy, cx, es };
+      S.o = { tr, tl, cy, cx, es, pa, pl };
     }
   }
-  const CERO = { tr: 0, tl: 0, cy: 0, cx: 0, es: 0 };
+  const CERO = { tr: 0, tl: 0, cy: 0, cx: 0, es: 0, pa: 0, pl: 0 };
   return {
     K, evento, paso,
     de: id => { const S = E.get(id); return S ? S.o : CERO; },
