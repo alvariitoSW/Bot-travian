@@ -448,7 +448,9 @@ function eventos(L, callado = false) {
 
 /* ---------- la cámara: el hombro del oficial, o arriba ---------- */
 const camP = new THREE.Vector3(), camM = new THREE.Vector3(); let camLista = false; const RELEVO = { id: null, x: 0, z: 0, t0: -9, de: [0, 0], hecho: true }, REL_T = 1.0, REL_COLA = 0.3, camAnt = new THREE.Vector3();
-const ANDA = { B: null };   /* VIVA-1: el paso y el choque de la cámara del hombro */
+const ANDA = { B: null };
+const RECO = { B: null }, RECO_C = 1.4, RECO_H = [0.7, 1.5, 2.3], TRV = { t0: -9, de: new THREE.Vector3(), mde: new THREE.Vector3(), T: 1.4 }, MFIN = new THREE.Vector3();   /* VIVA-5 · CA25 */
+function camDesde() { if (!camLista) return; TRV.t0 = reloj; TRV.de.copy(camara.position); TRV.mde.copy(MFIN); }   /* VIVA-1: el paso y el choque de la cámara del hombro */
 /* CERCA-1 · a quién mira la cámara: al cambiar de rival, la mira pasa de uno a otro en MIRA_T s (suave), sin salto de un cuadro */
 const MIRA = { B: null, id: null, x: 0, z: 0, de: [0, 0], t0: -9 }, MIRA_T = 0.35, ABRE = { k: 0, d: +(Q.get('abre') || 0.6) };
 function mira(r, fx, fz) { const id = r ? r.id : null, tx = r ? r.x : fx, tz = r ? r.z : fz;
@@ -501,6 +503,14 @@ function apunta(dt) {
     if (dd < CAM_MIN) { const q = CAM_MIN / Math.max(dd, 1e-3), ux = dd < 1e-3 ? R[0] : dx, uz = dd < 1e-3 ? R[1] : dz, uy = dd < 1e-3 ? 0.3 : dy, ul = Math.hypot(ux, uy, uz) || 1; camara.position.set(hx + ux / ul * CAM_MIN, cy + uy / ul * CAM_MIN, hz + uz / ul * CAM_MIN); } }
   /* durante el relevo (y REL_COLA s después) la cámara no salta aunque el nuevo hombre la aparte al pasar (CAM_MIN): se acerca a su sitio poco a poco */
   if (rel && !CAM && reloj - RELEVO.t0 < REL_T + REL_COLA) camara.position.lerpVectors(camAnt, camara.position, Math.min(1, dt * 7)); camAnt.copy(camara.position);
+  /* VIVA-5 · CA25 · la cámara se recoloca sola (solo ?batalla=1, en el hombro, nunca en el duelo de cerca): (1) en el choque de tu columna sube 0,6 m y
+     retrocede 0,8 m y vuelve, todo en RECO_C s; (2) si Argos rompe, sube y se abre (RECO_H) y vuelve a tu hombro a los RECO_H[2] s. Los botones siguen */
+  const RC = window.__muro.camReco = { c: 0, h: 0 }; if (RECO.B !== B) Object.assign(RECO, { B, tC: null, tH: null, hOk: false });
+  if (BATALLA && PT.rompe != null && RECO.tH == null) { RECO.tH = reloj; RECO.hOk = B.t - PT.rompe < 0.3 && V && V.resumen().rompeQuien === 'b'; }
+  if (BATALLA && rel && !CAM && !DUELO_CERCA) {
+    if (ANDA.t0 != null) { const u = (reloj - ANDA.t0) / RECO_C; if (u >= 0 && u < 1) RC.c = Math.sin(Math.PI * u) ** 2; }
+    if (RECO.hOk) { const d = reloj - RECO.tH; if (d >= 0 && d < RECO_H[2]) RC.h = suave(0, RECO_H[0], d) * (1 - suave(RECO_H[1], RECO_H[2], d)); }
+    const up = 0.6 * RC.c + 1.6 * RC.h, at = 0.8 * RC.c + 1.5 * RC.h; camara.position.y += up; camara.position.x -= F[0] * at; camara.position.z -= F[1] * at; }
   /* VIVA-1 · CA4: en el hombro la cámara anda con el paso de tu hombre (vaivén vertical y algo de lado, por lo que avanza de verdad; quieto, nada) y da una
      sacudida en el choque (el contacto del guion o el primer contacto de tu columna) que se apaga en ≈ 0,3 s. Arriba: nada; el cine no cambia */
   const VV = window.__muro.camVaiven = { y: 0, x: 0, sac: 0, amp: 0 };
@@ -515,7 +525,11 @@ function apunta(dt) {
   if (rel && !CAM && ANDA.t0 != null && reloj - ANDA.t0 < 0.6) { const u = reloj - ANDA.t0, e = 0.1 * Math.exp(-u / 0.1); VV.y += e * Math.cos(u * 88); VV.x += e * 0.6 * Math.sin(u * 69); VV.sac = Math.hypot(e * Math.cos(u * 88), e * 0.6 * Math.sin(u * 69)); }
   camara.position.y += VV.y; camara.position.x += R[0] * VV.x; camara.position.z += R[1] * VV.x;
   if (sacude > 0 && vista !== 'arriba') { const s = sacude * sacude * 0.06, az = k => { const v = Math.sin(reloj * 91.7 + k * 17.3) * 43758.5453; return v - Math.floor(v); }; camara.position.x += (az(1) - 0.5) * s; camara.position.y += (az(2) - 0.5) * s; }   /* determinista: la misma sacudida cada vez que se pinta el mismo cuadro */
-  camara.lookAt(camM); ajustaBruma(escena, camara);
+  /* VIVA-5 · CA25 · hombro ↔ arriba sin corte: al pulsar el botón la cámara va de donde estaba (en el mundo) a la vista nueva en TRV.T s, con curva suave */
+  MFIN.copy(camM); if (RC.h) { MFIN.x += F[0] * 3 * RC.h; MFIN.z += F[1] * 3 * RC.h; }
+  const uT = (reloj - TRV.t0) / TRV.T; if (uT >= 0 && uT < 1) { const w = suave(0, 1, uT); camara.position.lerpVectors(TRV.de, camara.position, w); MFIN.lerpVectors(TRV.mde, MFIN, w); }
+  window.__muro.camTrans = uT >= 0 && uT < 1 ? uT : 0;
+  camara.lookAt(MFIN); ajustaBruma(escena, camara);
   if (SILUETA && escena.fog) { if ('density' in escena.fog) escena.fog.density = 0; else { escena.fog.near = 1e4; escena.fog.far = 1e5; } }
 }
 /* ?silueta=1 (OB-P1v7): solo los soldados (capa 1 de la cámara: sin campo, cielo, polvo ni luces), sobre blanco. La captura lo pasa a negro puro */
@@ -587,7 +601,7 @@ bE.addEventListener('pointerdown', e => { e.preventDefault(); bE.setPointerCaptu
 for (const t of ['pointerup', 'pointercancel']) bE.addEventListener(t, () => { B.tu.escudo(false); bE.classList.remove('on'); });
 for (const id of ['bFalange', 'bFalange2']) $(id).addEventListener('click', () => { B.habilidad('a'); });
 $('ordenes').addEventListener('click', e => { const o = e.target.closest('[data-o]'); if (!o) return; B.orden('a', { avance: +o.dataset.o, giro: 0 }); for (const x of $('ordenes').querySelectorAll('[data-o]')) x.classList.toggle('on', x === o); });
-$('bVista').addEventListener('click', () => ponVista(vista === 'arriba' ? (GUION ? 'cine' : 'oficial') : 'arriba'));
+$('bVista').addEventListener('click', () => (camDesde(), ponVista(vista === 'arriba' ? (GUION ? 'cine' : 'oficial') : 'arriba')));
 $('bRepite').addEventListener('click', () => { if (BATALLA) return otraVez(); if (GUION) { guionInicia(); pausa = false; } else nueva(); ponVista(vista); });
 addEventListener('pointerdown', () => { try { Son.inicia(); if (GUION) Son.carga().then(() => { const S = window.Sonido; if (S) S.fondo('viento', 0); }); } catch (e) { /* sin sonido */ } }, { once: true });   /* VIVA-1: en el choque de 30 s el viento lo pone la partitura (sin bucle de fondo) */
 /* VIVA-1 · el botón de silencio: uno solo; alterna el interruptor del juego (Sonido.on / Sonido.off, que se recuerda) */
