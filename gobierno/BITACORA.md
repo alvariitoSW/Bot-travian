@@ -8,6 +8,7 @@ todo el trabajo que se está haciendo»). El texto entero de antes sigue en git:
 Lo hecho, con su commit y su parte, está en `TABLERO.md`.
 
 ## Decisiones del usuario (literal o casi)
+- 07/12/2026 (23:45 UTC) — **VIVA-7: 6,75** (baja 0,15 sobre 6,9; ≈5,4 M de 3). Mejoró el sonido, la crisis y la vista de arriba, pero el ritmo nuevo dejó casi sin caídos. **Freno**: se pregunta al usuario cómo cambiar de enfoque.
 - 07/12/2026 (21:30 UTC) — **Examen de puerta de la batalla viva VIVA-X: 6,9** (puerta 8,0; calibración 5,4). Fallan: la lucha se ve igual sin ganar ni ceder suelo, la crisis no se ve ni se oye, la marcha y la pasiva casi mudas, «Arriba» empieza en campo vacío. Abierta **VIVA-7** (corrección corta + reexamen).
 - 07/12/2026 (19:43 UTC) — **VIVA-5 cerrada** (4,47 M): polvo al chocar, cámara de cine que se aparta y vuelve, huida en abanico, aclamación; examen 7,0/7,0. Abierto **VIVA-X**, examen de puerta de la batalla viva.
 - 07/12/2026 (17:46 UTC) — **VIVA-4 cerrada** (4,76 M): arenga y órdenes con voz («¡Avanzad! / ¡Empujad! / ¡Aguantad!» y «¡Hou!»), la derrota dice por qué; el herido sigue sin leerse desde el hombro (CA12 retirado tras dos intentos). Abierta **VIVA-5** (la huella).

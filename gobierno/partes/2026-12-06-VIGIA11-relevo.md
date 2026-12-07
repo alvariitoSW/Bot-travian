@@ -86,6 +86,9 @@ VIVA-5 (4,47 M de tope 5): polvo al chocar, cámara que se aparta y vuelve, Argo
 ## Última hora (07/12 21:30): VIVA-X 6,9 → VIVA-7 (corrección + reexamen)
 VIVA-X (`ac167faa`, ≈1,9 M): calibración 5,4; golpe 6,5, línea 6,5, se oye 7,0, huella 7,5, cámara 7,0, ritmo 6,5, tú cuentas 7,0, hombres 7,5 → 6,9, no pasa (puerta 8,0). Fallos: lucha igual 105 s sin ganar/ceder suelo; crisis invisible y muda; marcha y pasiva casi mudas; «Arriba» con campo vacío y columna de luz. Abierta **VIVA-7** (etiqueta tarea:VIVA-7; 3 M, tope 6) con reexamen. Si sube < 0,5: enseñárselo al usuario y preguntarle (única pregunta). Si pasa: VIVA-6 (al juego).
 
+## Última hora (07/12 23:45): VIVA-7 6,75 → FRENO (pregunta al usuario)
+VIVA-7 (≈5,40 M de 3; tope 6): marcha y pasiva ya con sonido, crisis visible y sonora, «Arriba» arreglado y sin piloto automático; suelo ganado de hombro retirado. Reexamen (calibración 5,6): golpe 7 · línea 6,5 · se oye 7 · huella 6 · cámara 7 · ritmo 6,5 · tú cuentas 7 · hombres 7 → **6,75** (baja 0,15). Causa: el ritmo nuevo dejó la batalla casi sin caídos. Freno de la lección 9: se ha preguntado al usuario por el cambio de enfoque. Pase de gobierno: dos constructores salieron en Sonnet por la definición del agente `constructor` (debe ser Opus). Página v19.
+
 ## Politeia (cadena PN8 → PN12, examen PN13, en `pl10-motor`)
 PN7g 7,5 (4,05 M, pasó el doble del tope: avisado); PN8 **8,2** (4,19 M); PN9 **8,1** (5,10 M); PN10 en marcha. Vuelta A ≈ 39 M de ~70.
 Leve que arrastra tres tareas: tocar con la cámara girando elige al de al lado (en PN10 con prioridad).
