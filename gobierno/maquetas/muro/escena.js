@@ -107,19 +107,28 @@ const sombras = (() => {
    quien se queda detrás de ella, cede; y la comba se lee contra ella */
 /* v10b: la raya ya no es tierra oscura: es la LUZ del contacto. Polvo dorado a contraluz a ras de suelo entre los dos muros (aditivo, bajo,
    fino): marca dónde acaba uno y empieza el otro sin mover a nadie */
+/* VIVA-7: vuelve a ser TIERRA PISADA (no luz) y sin el velo de pie: desde arriba la luz y el velo se leían como un haz vertical. Queda fija donde chocaron:
+   la referencia que tu fila deja atrás (ganas) o recupera (cedes) */
 const raya = (() => { const c = document.createElement('canvas'); c.width = 256; c.height = 64; const g = c.getContext('2d'), gr = g.createLinearGradient(0, 0, 0, 64);
-  gr.addColorStop(0, 'rgba(255,190,110,0)'); gr.addColorStop(0.5, 'rgba(255,214,150,1)'); gr.addColorStop(1, 'rgba(255,190,110,0)'); g.fillStyle = gr; g.fillRect(0, 0, 256, 64);
+  gr.addColorStop(0, 'rgba(58,44,30,0)'); gr.addColorStop(0.3, 'rgba(62,47,32,.85)'); gr.addColorStop(0.5, 'rgba(50,38,26,1)'); gr.addColorStop(0.7, 'rgba(62,47,32,.85)'); gr.addColorStop(1, 'rgba(58,44,30,0)'); g.fillStyle = gr; g.fillRect(0, 0, 256, 64);
   const lado = g.createLinearGradient(0, 0, 256, 0); lado.addColorStop(0, 'rgba(0,0,0,1)'); lado.addColorStop(0.1, 'rgba(0,0,0,0)'); lado.addColorStop(0.9, 'rgba(0,0,0,0)'); lado.addColorStop(1, 'rgba(0,0,0,1)'); g.globalCompositeOperation = 'destination-out'; g.fillStyle = lado; g.fillRect(0, 0, 256, 64);
+  g.globalCompositeOperation = 'destination-out'; for (let i = 0; i < 260; i++) { const v = Math.sin(i * 12.9898) * 43758.5453, u = v - Math.floor(v), w = Math.sin(i * 78.233) * 9631.7, q = w - Math.floor(w); g.fillStyle = 'rgba(0,0,0,' + (0.25 + 0.5 * q).toFixed(2) + ')'; g.fillRect(u * 256, q * 64, 3 + 5 * q, 2); }   /* terrones y pisadas: no una banda lisa */
   const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
-  const m = new THREE.Mesh(new THREE.PlaneGeometry(13, 1.6).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.45, fog: false, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -3 }));
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(13, 1.6).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, opacity: 0.6, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -3 }));
   /* el velo de polvo que sube del contacto, de pie: bajo (1,3 m), tenue, y lo tapan los de delante */
   const c2 = document.createElement('canvas'); c2.width = 256; c2.height = 64; const g2 = c2.getContext('2d'), v = g2.createLinearGradient(0, 64, 0, 0);
   v.addColorStop(0, 'rgba(255,200,120,1)'); v.addColorStop(0.35, 'rgba(255,190,110,.45)'); v.addColorStop(1, 'rgba(255,180,100,0)'); g2.fillStyle = v; g2.fillRect(0, 0, 256, 64);
   g2.globalCompositeOperation = 'destination-out'; g2.fillStyle = lado; g2.fillRect(0, 0, 256, 64);
   const t2 = new THREE.CanvasTexture(c2); t2.colorSpace = THREE.SRGBColorSpace;
   const velo = new THREE.Mesh(new THREE.PlaneGeometry(13, 1.3).translate(0, 0.65, 0), new THREE.MeshBasicMaterial({ map: t2, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.10, fog: false, toneMapped: false, side: THREE.DoubleSide }));
-  m.add(velo); m.userData.velo = velo;
+  velo.visible = false; m.add(velo); m.userData.velo = velo;
   m.renderOrder = 4; m.visible = false; escena.add(m); return m; })();
+/* VIVA-7 · EL SUELO GANADO: en cada oleada la línea de contacto deja su huella de tierra pisada (como la raya, más fina) y se queda. Son las referencias
+   fijas que tu fila deja atrás o vuelve a pisar: al ceder aparecen delante, entre los escudos; al ganar, pasan bajo tus pies. Hasta 12 */
+const HUELLA = (() => { const m = new THREE.InstancedMesh(new THREE.PlaneGeometry(12, 0.55).rotateX(-Math.PI / 2), raya.material.clone(), 12); m.material.opacity = 0.42; m.count = 0; m.frustumCulled = false; m.renderOrder = 4; m.userData.n = 0; escena.add(m); return m; })();
+function huella() { let ax = 0, az = 0, na = 0, bx = 0, bz = 0, nb = 0; for (const h of B.hombres) if (h.vivo && !h.huye && h.fila === 0) { if (h.bando === 'a') { ax += h.x; az += h.z; na++; } else { bx += h.x; bz += h.z; nb++; } }
+  if (!na || !nb) return; const x = (ax / na + bx / nb) / 2, z = (az / na + bz / nb) / 2, i = HUELLA.userData.n++ % 12, M = new THREE.Matrix4().compose(new THREE.Vector3(x, H(x, z) + 0.02, z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), -B.bloque('a').yaw), new THREE.Vector3(1, 1, 1));
+  HUELLA.setMatrixAt(i, M); HUELLA.count = Math.min(HUELLA.userData.n, 12); HUELLA.instanceMatrix.needsUpdate = true; (window.__muro.huellas = window.__muro.huellas || []).push([x, z]); }
 /* el aro del rival que tienes delante: rojo mientras arma el golpe, verde apagado mientras está abierto. En el suelo, fino y discreto, no encima de nadie */
 const aro = new THREE.Mesh(new THREE.RingGeometry(0.54, 0.6, 40).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xe0533c, transparent: true, opacity: 0.5, depthWrite: false, fog: false }));
 aro.renderOrder = 3; aro.visible = false; escena.add(aro);
@@ -275,10 +284,10 @@ function vivaSuena(a, o, d) {
     if (ahora >= S.enSig) { S.enSig = ahora + al(0.8, 0.95); nota('enemigo', 'escudo', 0.1 + 0.2 * k, 0.55, 0, 1 + Math.floor(r() * 4)); if (r() < 0.5) nota('enemigo', 'madera', 0.08 + 0.12 * k, 0.4, 0.12, 1 + Math.floor(r() * 4)); }
     if (ahora >= S.enPean) { S.enPean = ahora + 2.7; nota('enemigo', 'canto', 0.1 + 0.2 * k, -0.55, 0, 1 + S.nPean % 2); }
   }
-  /* 4 · la crisis: el fragor se dobla por el ala que cede mientras dura (misma regla que la imagen: 14 s o moral < 0,6) */
+  /* 4 · la crisis: el fragor se dobla por el ala que cede mientras dura (misma regla que la imagen: hasta el crisisFin de viva.js o que el bloque rompa) */
   if (S.cri) {
     const c = S.cri, h0 = B.hombres.find(h => h.bando === c.bando), bl = h0 && h0.bloque;
-    if (!bl || bl.roto || (t - c.t >= 14 && bl.moral >= 0.6)) { nota('crisis', 'esfuerzo', 0.35, c.p * 0.5, 0, 1 + Math.floor(r() * 3)); nota('crisis', 'esfuerzo', 0.28, c.p * 0.4, 0.5, 1 + Math.floor(r() * 3)); S.cri = null; }
+    if (!bl || bl.roto || !CRI[c.bando]) { nota('crisis', 'esfuerzo', 0.35, c.p * 0.5, 0, 1 + Math.floor(r() * 3)); nota('crisis', 'esfuerzo', 0.28, c.p * 0.4, 0.5, 1 + Math.floor(r() * 3)); S.cri = null; }
     else if (ahora >= S.crT) { const k = Math.min(1, (t - c.t) / 1.5); S.crT = ahora + al(0.12, 0.22); const q = r(), g = q < 0.3 ? 'escudo' : q < 0.5 ? 'hierro' : q < 0.65 ? 'empuje' : q < 0.8 ? 'madera' : 'grito';
       nota('crisis', g, al(0.2, 0.32) * k * (g === 'grito' ? 0.7 : 1), c.p * al(0.55, 1), 0, 1 + Math.floor(r() * 2)); }
   }
@@ -497,7 +506,7 @@ function eventos(L, callado = false) {
 
 /* ---------- la cámara: el hombro del oficial, o arriba ---------- */
 const camP = new THREE.Vector3(), camM = new THREE.Vector3(); let camLista = false; const RELEVO = { id: null, x: 0, z: 0, t0: -9, de: [0, 0], hecho: true }, REL_T = 1.0, REL_COLA = 0.3, camAnt = new THREE.Vector3();
-const ANDA = { B: null };
+const ANDA = { B: null }, CRV = { k: 0, s: 1, v: 0 };   /* VIVA-7: la cámara en la crisis y la inercia del frente */
 const RECO = { B: null }, RECO_C = 1.4, RECO_H = [0.7, 1.5, 2.3], TRV = { t0: -9, de: new THREE.Vector3(), mde: new THREE.Vector3(), T: 1.4 }, MFIN = new THREE.Vector3();   /* VIVA-5 · CA25 */
 function camDesde() { if (!camLista) return; TRV.t0 = reloj; TRV.de.copy(camara.position); TRV.mde.copy(MFIN); }   /* VIVA-1: el paso y el choque de la cámara del hombro */
 /* CERCA-1 · a quién mira la cámara: al cambiar de rival, la mira pasa de uno a otro en MIRA_T s (suave), sin salto de un cuadro */
@@ -511,9 +520,11 @@ function apunta(dt) {
   let p, m;
   if (vista === 'cine') { p = new THREE.Vector3(); m = new THREE.Vector3(); camCine(p, m); }
   else if (vista === 'arriba') {
-    const o = B.bloque('b'), cx = (b.x + o.x) / 2, cz = (b.z + o.z) / 2;
-    p = new THREE.Vector3(cx - F[0] * 0.4 + R[0] * 4.0, 13.5, cz - F[1] * 0.4 + R[1] * 4.0); m = new THREE.Vector3(cx - R[0] * 0.3, 0.3, cz - R[1] * 0.3);   /* v5: desde el flanco y alto, mirando A LO LARGO de la línea del choque: se ve la comba y quién cede respecto a la raya pisada */
-    if (vertical) { p.set(cx - F[0] * 6.5, 18.5, cz - F[1] * 6.5); m.set(cx - F[0] * 0.5, 0, cz - F[1] * 0.5); }
+    /* VIVA-7: el centro de los hombres de cada bando (no el ancla del bloque) y, si están lejos, más alta y más atrás: desde el primer segundo se ven los dos */
+    const cen = s => { let x = 0, z = 0, n = 0; for (const h of B.hombres) if (h.bando === s && h.vivo && !h.huye && !h.fuera) { x += h.x; z += h.z; n++; } const q = B.bloque(s); return n ? [x / n, z / n] : [q.x, q.z]; };
+    const ca = cen('a'), cb = cen('b'), cx = (ca[0] + cb[0]) / 2, cz = (ca[1] + cb[1]) / 2, sep = Math.hypot(ca[0] - cb[0], ca[1] - cb[1]), ab = Math.max(1, sep / 15);
+    p = new THREE.Vector3(cx + (-F[0] * 0.4 + R[0] * 4.0) * ab, 13.5 * ab, cz + (-F[1] * 0.4 + R[1] * 4.0) * ab); m = new THREE.Vector3(cx - R[0] * 0.3, 0.3, cz - R[1] * 0.3);   /* v5: desde el flanco y alto, mirando A LO LARGO de la línea del choque: se ve la comba y quién cede respecto a la raya pisada */
+    if (vertical) { p.set(cx - F[0] * 6.5 * ab, 18.5 * ab, cz - F[1] * 6.5 * ab); m.set(cx - F[0] * 0.5, 0, cz - F[1] * 0.5); }
   } else {
     /* sobre el hombro derecho de tu hombre (solo él: es la punta derecha), algo por encima del yelmo; mira a tu rival y al muro de Argos */
     const x = yo.vivo ? yo.x : yo.muerto.x, z = yo.vivo ? yo.z : yo.muerto.z, yy = H(x, z), atr = vertical ? 1.15 : 1.3, lad = vertical ? 0.5 : 1.0;
@@ -526,6 +537,13 @@ function apunta(dt) {
     ABRE.k += ((r && r.d && r.d.fase === 'abierto' ? 1 : 0) - ABRE.k) * Math.min(1, dt * 7); const ak = ABRE.k * ABRE.k * (3 - 2 * ABRE.k);
     if (DUELO_CERCA && !vertical && r) { p.set(x - F[0] * 1.15 + R[0] * 1.15, yy + 2.15, z - F[1] * 1.15 + R[1] * 1.15); m.set(rx * 0.88 + (x + F[0] * 5 - R[0] * 0.6) * 0.12, yy + 1.12, rz * 0.88 + (z + F[1] * 5 - R[1] * 0.6) * 0.12); }
     p.x += R[0] * ABRE.d * ak; p.z += R[1] * ABRE.d * ak; p.y += 0.2 * ak;
+    /* VIVA-7 · LA CRISIS SE VE: si tu ala cede, la cámara se aparta un poco hacia ese lado (con muelle lento: ni mareo ni salto) y mira a la fila que se dobla;
+       al superarla vuelve sola a tu rival. Ganar o ceder suelo: la cámara va con algo de inercia (se queda atrás al avanzar, se adelanta al ceder) */
+    if (BATALLA && V && !DUELO_CERCA) { const es = V.estado(), ce = es.crisis, obj = ce && ce.activa ? 0.55 + 0.45 * ce.fuerza : 0; if (ce && ce.activa) CRV.s = ce.lado === 'der' ? 1 : -1;
+      CRV.k += (obj - CRV.k) * Math.min(1, dt * 1.1); CRV.v += ((es.vFrente || 0) - CRV.v) * Math.min(1, dt * 1.5); const ck = CRV.k * CRV.k * (3 - 2 * CRV.k), s = CRV.s, lg = Math.max(-0.6, Math.min(0.6, CRV.v * 0.9));
+      if (ck > 0.002) { const bA = B.bloque('a'), N = bA.frente; let wx = 0, wz = 0, n = 0; for (const h of B.hombres) if (h.bando === 'a' && h.vivo && !h.huye && h.fila <= 2 && (h.col >= N / 2 ? 1 : -1) === s) { wx += h.x; wz += h.z; n++; }
+        if (n) { wx /= n; wz /= n; const w = 0.55 * ck; m.x += (wx - F[0] * 0.8 - m.x) * w; m.z += (wz - F[1] * 0.8 - m.z) * w; m.y += (yy + 1.0 - m.y) * w; } }   /* mira a las primeras filas de ESA ala (tu hombre es la punta derecha: la derecha queda a su izquierda) */
+      p.x += R[0] * 0.5 * ck - F[0] * (0.7 * ck + lg); p.z += R[1] * 0.5 * ck - F[1] * (0.7 * ck + lg); p.y += 0.6 * ck; window.__muro.camCrisis = { k: +ck.toFixed(3), lado: s, lag: +lg.toFixed(3) }; }
   }
   if (CAM) { p = new THREE.Vector3(CAM[0], CAM[1], CAM[2]); m = new THREE.Vector3(CAM[3], CAM[4], CAM[5]); }
   /* OB-P1v10d · E14 · PLANOS CORTOS (&plano=manos | yelmo): la cámara pegada a lo que se mide, con los puntos del cuerpo como se pintan (soldados.js cuerpo).
@@ -597,9 +615,11 @@ function pinta() {
   const r0 = yo && yo.vivo && !LEJOS() ? (yo.rival || B.rivalDe(yo)) : null, f0 = r0 && r0.d.fase;
   HO.resalta(null, '#ff4a2e');   /* CERCA-2: el brillo sobre su malla ya no avisa (se leía como cinta): avisa la lanza de AVISO, después de pintar */   /* v9: solo su lanza avisa, y solo mientras arma; abierto se lee por su postura */
   HO.masa(vista === 'arriba' ? 0 : 1);
-  /* VIVA-3: el ala que cede en la crisis (viva.js la anota en V.crisis; dura al menos 14 s y acaba si la moral pasa de 0,6 o el bloque rompe) */
+  /* VIVA-3 · VIVA-7: el ala que cede en la crisis, mientras viva.js la da por activa (del 'crisis' al 'crisisFin') y el bloque no rompe */
   const vidaCtx = { crisis: { a: null, b: null } };
-  if (BATALLA && V && V.crisis) for (const s of ['a', 'b']) { const c = V.crisis.filter(x => x.bando === s).pop(), h0 = B.hombres.find(h => h.bando === s), bl = h0 && h0.bloque; if (c && bl && !bl.roto && (B.t - c.t < 14 || bl.moral < 0.6)) vidaCtx.crisis[s] = c.lado; }
+  if (BATALLA && V && V.crisis) for (const s of ['a', 'b']) { const c = CRI[s], h0 = B.hombres.find(h => h.bando === s), bl = h0 && h0.bloque; if (c && bl && !bl.roto) vidaCtx.crisis[s] = c.lado; }
+  if (BATALLA && V) { const ce = V.estado().crisis, el = BORDE(); const ob = ce && ce.activa && !fin ? 0.45 + 0.55 * ce.fuerza : 0; BORDE.k = (BORDE.k || 0) + (ob - (BORDE.k || 0)) * 0.06;
+    if (ce && ce.activa) el.dataset.lado = ce.lado; el.style.opacity = (BORDE.k * (0.88 + 0.12 * Math.sin(reloj * 5))).toFixed(3); }   /* VIVA-7: sin texto: el borde de ese lado se oscurece y enrojece con la fuerza */
   HO.pinta(B.hombres, camara, B.t, { oculta: LEJOS() ? null : yo, lejosCam: LEJOS() ? 0 : 0.85, ver, H, adel: pausa ? 0 : Math.min(acum, 1 / 30), vida: VIDA, vidaCtx });
   AVISO.pon(!sinAviso && r0 && (f0 === 'arma' || f0 === 'golpe') ? HO.lanzaDe(r0) : null, 0.8 + 0.2 * Math.sin(reloj * 11));   /* CERCA-2: solo su lanza avisa, y solo mientras arma o golpea */
   let n = 0; for (const h of B.hombres) { if (h.fuera || n >= 260) continue;
@@ -610,7 +630,7 @@ function pinta() {
   sombras.count = n; sombras.instanceMatrix.needsUpdate = true;
   if (!raya.visible) { const a = B.bloque('a'), o = B.bloque('b'); if (a.xC != null && o.xC != null) { const x = (a.xC + o.xC) / 2, z = (a.zC + o.zC) / 2; raya.position.set(x, H(x, z) + 0.025, z); raya.rotation.y = -a.yaw; raya.visible = true; } }
   /* v10b: la raya de luz marca el contacto mientras los muros están pegados; cuando caen los primeros y la línea se mueve, se apaga */
-  { const k = GUION ? 1 - suave(15, 17.5, B.t) : 1; raya.material.opacity = 0.45 * k; raya.userData.velo.material.opacity = 0.10 * k; }
+  { const k = GUION ? 1 - suave(15, 17.5, B.t) : 1; raya.material.opacity = 0.6 * (BATALLA ? 1 : k); }
   /* el aro del rival */
   const r = yo && yo.vivo && !LEJOS() ? (yo.rival || B.rivalDe(yo)) : null, f = r && r.d.fase;
   aro.visible = !!r && (f === 'arma' || f === 'golpe' || f === 'abierto');
@@ -687,11 +707,14 @@ addEventListener('pointerdown', ev => {   /* saltar la arenga: cualquier toque u
   if (!ARG || !(window.Sonido && window.Sonido.activo && Son.listo())) return; if (ev.target.closest && ev.target.closest('[data-v]')) return;
   ARG.t0 = Math.min(ARG.t0, reloj - VIVA.arengaFrase.grito); arengaPaso(); VZ.hou = reloj; VZ.hasta = reloj + 0.7;
 }, { capture: true });
+/* VIVA-7 · la crisis viva de cada bando, del diario de viva.js: empieza con { tipo:'crisis', fase:'inicio' } y acaba con 'crisisFin' */
+const CRI = { a: null, b: null };
+const BORDE = () => BORDE.el || (BORDE.el = (() => { const d = document.createElement('div'); d.id = 'criBorde'; d.setAttribute('aria-hidden', 'true'); $('lienzo').after(d); return d; })());
 const BOT = ['sensato', 'pasivo'].includes(Q.get('bot')) ? Q.get('bot') : null, DIARIO = Q.has('diario'), VZ = { hasta: 0, hou: 0, ultD: -1 };
 const mmss = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
 function nuevaViva(sem) {
   SEM_V = sem; V = crearBatallaViva({ semilla: sem, bot: BOT, tuCol: Q.has('tucol') ? +Q.get('tucol') : 7 });   /* VIVA-4: ?tucol=N tu hombre en otra columna (trozos de la prueba ciega con heridos a los dos lados) */ B = V.B; if (VIDA) VIDA.limpia();
-  fin = null; raya.visible = false; if (PO) { PO.limpia(); PO.tPrimer = null; } PILOTO = null; window.__muro.B = B; window.__muro.V = V; window.__muro.diario = V.diario; window.__muro.semilla = sem;
+  fin = null; raya.visible = false; if (PO) { PO.limpia(); PO.tPrimer = null; } PILOTO = null; CRI.a = CRI.b = null; HUELLA.count = 0; HUELLA.userData.n = 0; window.__muro.huellas = []; window.__muro.B = B; window.__muro.V = V; window.__muro.diario = V.diario; window.__muro.semilla = sem;
   partituraInicia(sem); ARG = Q.has('t') || Q.has('sinarenga') ? null : { t0: reloj + VIVA.arengaFrase.t0, f: 0 }; VZ.jadeo = 0; $('vCausa').hidden = true; $('veredicto').hidden = true; document.body.classList.remove('acabada'); $('voz').classList.remove('ve'); VZ.hasta = 0; VZ.ultD = -1;
   if (BOT) B.tu.auto = true;
 }
@@ -704,8 +727,9 @@ function correrViva(s) {   /* &t=N: la batalla corre N s sin pintar y sin sonar 
 /* lo que la batalla añade al motor: órdenes (tuyas o del bot), oleadas, comba, fases y el veredicto */
 function vivaEventos(L, callado = false) {
   for (const e of L) {
+    if (e.tipo === 'crisis' && e.fase === 'inicio') CRI[e.bando] = e; else if (e.tipo === 'crisisFin') CRI[e.bando] = null;
     if (e.tipo === 'orden') ordenSe(e, callado);
-    else if (e.tipo === 'oleada' && e.ala == null) { PT.olaB = Math.min(0.8, (PT.olaB || 0) + 0.45); if (!callado && PT.az) nota('fragor', 'empuje', 0.32, PT.az() * 1.4 - 0.7); }
+    else if (e.tipo === 'oleada' && e.ala == null) { huella(); PT.olaB = Math.min(0.8, (PT.olaB || 0) + 0.45); if (!callado && PT.az) nota('fragor', 'empuje', 0.32, PT.az() * 1.4 - 0.7); }
     else if (e.tipo === 'crisis' && !callado && PT.az) crisisSuena(e);   /* VIVA-7: la crisis se oye (cuerno, gritos de alarma, fragor doblado) */
     else if (e.tipo === 'comba' && !callado && PT.az) { const p = (e.bando === 'a') === (e.lado === 'der') ? 0.6 : -0.6; nota('fragor', 'grito', 0.45, p); nota('fragor', 'grito', 0.32, p * 0.6, 0.3); }
     else if (e.tipo === 'fase' && e.fase === 'marcha') PT.marcha = B.t;

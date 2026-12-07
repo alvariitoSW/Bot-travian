@@ -23,14 +23,14 @@ for (const semilla of SEMILLAS) {
   const inicios = new Map();         /* id → [t de cada gesto] */
   const heridos = [];                /* { id, t, vecinos: [ids] } */
   const ola = { gana: [], pierde: [] }, crisisCy = [];
-  let tChoque = null, aLaVez = 0;
+  let tChoque = null, aLaVez = 0; const CRI = { a: null, b: null }, CRIFIN = { a: -9, b: -9 };   /* VIVA-7: la crisis viva, del diario (crisis inicio → crisisFin), como escena.js; al acabar, 1 s para recomponerse (como al empezar) */
   const LZ = crearLanzas(), foto = new Map();   /* CA16: cada lanza tal como se tendió */
   for (let i = 0; i < Math.round(240 / DT) && V.fase !== 'fin'; i++) {
     const ev = V.paso(DT);
-    for (const e of ev) { VI.evento(e, B.t); if (e.tipo === 'herido') { const h = B.porId(e.id); if (h && h.vivo && !h.huye) heridos.push({ id: e.id, t: B.t, h, vecinos: B.hombres.filter(o => o.vivo && !o.huye && o.bloque === h.bloque && o.fila === h.fila && Math.abs(o.col - h.col) === 1).map(o => o.id) }); } if (e.tipo === 'choque' && tChoque == null) tChoque = B.t; }
+    for (const e of ev) { VI.evento(e, B.t); if (e.tipo === 'herido') { const h = B.porId(e.id); if (h && h.vivo && !h.huye) heridos.push({ id: e.id, t: B.t, h, vecinos: B.hombres.filter(o => o.vivo && !o.huye && o.bloque === h.bloque && o.fila === h.fila && Math.abs(o.col - h.col) === 1).map(o => o.id) }); } if (e.tipo === 'choque' && tChoque == null) tChoque = B.t; if (e.tipo === 'crisis' && e.fase === 'inicio') CRI[e.bando] = e; else if (e.tipo === 'crisisFin') { CRI[e.bando] = null; CRIFIN[e.bando] = B.t; } }
     if (tChoque == null && V.diario.some(d => d.tipo === 'choque')) tChoque = V.diario.find(d => d.tipo === 'choque').t;
     const ctx = { crisis: { a: null, b: null } };
-    for (const s of ['a', 'b']) { const c = V.crisis.filter(x => x.bando === s).pop(), h0 = B.hombres.find(h => h.bando === s), bl = h0 && h0.bloque; if (c && bl && !bl.roto && (B.t - c.t < 14 || bl.moral < 0.6)) ctx.crisis[s] = c.lado; }
+    for (const s of ['a', 'b']) { const c = CRI[s], h0 = B.hombres.find(h => h.bando === s), bl = h0 && h0.bloque; if (c && bl && !bl.roto) ctx.crisis[s] = c.lado; }
     VI.paso(B.hombres, B.t, DT, ctx);
     for (const h of B.hombres) if (!h.vivo && h.muerto && !h.fuera && !LZ.tiene(h.id) && B.t - h.muerto.t > 1.2) { const l = LZ.pon(h); if (l) foto.set(h.id, [l.x, l.z, l.giro]); }   /* al llegar al suelo (como soldados.js) */
     const yo = B.tu.hombre();
@@ -41,11 +41,11 @@ for (const semilla of SEMILLAS) {
         /* vecinos a la vez: los vecinos de AHORA (misma fila y columna de al lado, o misma columna y fila de al lado) que empezaron hace < 0,2 s */
         for (const o of B.hombres) if (o !== h && o.vivo && !o.huye && o.bloque === h.bloque && Math.abs(o.fila - h.fila) + Math.abs(o.col - h.col) === 1) { const io = VI.info(o.id); if (io && Math.abs(io.g0 - inf.g0) < 0.2) aLaVez++; } }
       /* CA15 */
-      const C = h.bloque && VI.columna(h.bloque, h.col), libre = inf && !inf.rea.length && !ctx.crisis[h.bando];
+      const C = h.bloque && VI.columna(h.bloque, h.col), libre = inf && !inf.rea.length && !ctx.crisis[h.bando] && B.t - CRIFIN[h.bando] > 1;
       if (C && libre && h.fila >= 1 && B.t - C.desde >= 0.6) { if (C.estado === 'gana') ola.gana.push(o.tr * G); else if (C.estado === 'pierde') ola.pierde.push(o.tr * G); }
       /* crisis: últimas tres filas del ala que cede, pasado 1 s */
       const cri = ctx.crisis[h.bando], N = h.bloque.frente, lado = (h.bando === 'a' ? h.col >= N / 2 : h.col < N / 2) ? 'der' : 'izq';
-      if (cri && lado === cri && h.fila >= h.bloque.filas - 3) { const c = V.crisis.filter(x => x.bando === h.bando).pop(); if (B.t - c.t > 1) crisisCy.push(Math.abs(o.cy)); }
+      if (cri && lado === cri && h.fila >= h.bloque.filas - 3) { const c = CRI[h.bando]; if (B.t - c.t > 1) crisisCy.push(Math.abs(o.cy)); }
     }
   }
   /* CA14: tramos de 2 s en 10 s de marcha y 10 s de empuje */

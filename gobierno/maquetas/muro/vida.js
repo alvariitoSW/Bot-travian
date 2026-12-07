@@ -33,7 +33,7 @@ export const VIDA = {
   ola: { gana: 0.09, pierde: -0.09, suelta: 0.04, tau: 0.35, trGana: 0.2, trGana0: 0.09, trPierde: -0.09 },   /* m/s; rad */
   herido: { dura: 1.2, sube: 0.25, tr: -0.55, cx: -0.3, es: -0.45, tl: 0.12, paso: 0.3, pasoSube: 0.3, cabecea: 0.22, nCab: 2.5 },
   vecino: { dura: 0.7, sube: 0.1, tras: [0.1, 0.2], tr: 0.18, cx: 0.2, cy: 0.4, aparta: 0.12 },
-  crisis: { filas: 3, cy: 0.62, tr: -0.08 },
+  crisis: { filas: 3, cy: 0.62, tr: -0.08, trFrente: -0.16 },   /* VIVA-7: el resto del ala que cede, con el tronco vencido hacia atrás */
   orden: { dura: 0.7, es: 0.42, tr: 0.13, cx: -0.1, ola0: 0.2, porFila: 0.08, pico: 0.18 },   /* VIVA-4 · CA18: la respuesta a una orden (y a la arenga): alzan el escudo y se vencen adelante, de atrás adelante */
   aclama: { dura: 3.0, ola: 0.7, tarde: 0.5, es: 0.6, tr: -0.12, cx: -0.28, alzadas: 2 },   /* VIVA-5 · CA26: al huir el rival, el bloque aclama: alza el escudo y se yergue dos veces, en ola de columna a columna y cada uno a destiempo */
   suave: 7                                                                       /* 1/s: lo que tarda la base en llegar a su objetivo */
@@ -137,6 +137,7 @@ export function crearVida(o = {}) {
       const cri = ctx.crisis && b ? ctx.crisis[h.bando] : null;
       if (cri && ladoCol(h.bando, h.col, N) === cri && h.fila >= b.filas - K.crisis.filas) {
         bcy = (ladoCol(h.bando, h.col, N) === 'izq' ? 1 : -1) * (K.crisis.cy + 0.08 * Math.sin(t * 1.3 + S.s * 9)); btr = Math.min(btr, K.crisis.tr); }
+      else if (cri && ladoCol(h.bando, h.col, N) === cri) btr = Math.min(btr, K.crisis.trFrente);   /* VIVA-7: las filas de delante de esa ala, vencidas hacia atrás */
       const kb = dt > 0 ? 1 - Math.exp(-dt * K.suave) : 0; S.btr += (btr - S.btr) * kb; S.bcy += (bcy - S.bcy) * kb;
       tr += S.btr; cy += S.bcy;
       if (S.bcy !== 0 && Math.abs(bcy) > 0) { cy = S.bcy; }   /* mirando atrás, sin gesto de lado encima */
