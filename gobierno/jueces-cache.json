@@ -115,9 +115,9 @@
   "fecha": "2026-11-30T15:50:58.230Z"
  },
  "area:test/campo.test.mjs": {
-  "huella": "29830fc934fb0754",
+  "huella": "8d5965d07de8e660",
   "ok": true,
-  "fecha": "2026-12-06T03:09:54.525Z"
+  "fecha": "2026-12-07T17:16:52.057Z"
  },
  "area:test/nb7.test.mjs": {
   "huella": "1d828766486b87db",
@@ -155,24 +155,24 @@
   "fecha": "2026-11-30T15:55:57.601Z"
  },
  "area:test/dialogos.test.mjs": {
-  "huella": "76339bb2c2134cd4",
+  "huella": "5fe5b837d93ebb63",
   "ok": true,
-  "fecha": "2026-12-06T03:09:56.123Z"
+  "fecha": "2026-12-07T17:16:53.533Z"
  },
  "navegador-batallas": {
-  "huella": "40e2947d57efc70e",
+  "huella": "84467ac15b90fae7",
   "ok": true,
-  "fecha": "2026-12-07T15:45:14.329Z"
+  "fecha": "2026-12-07T17:18:34.865Z"
  },
  "area:gobierno/jueces.mjs --area batallas": {
-  "huella": "40e2947d57efc70e",
+  "huella": "2a313e83573a1289",
   "ok": true,
-  "fecha": "2026-12-07T15:45:14.340Z"
+  "fecha": "2026-12-07T17:18:34.875Z"
  },
  "area:gobierno/juez-guerra.mjs": {
-  "huella": "f3c948590b831ce2",
+  "huella": "507223aa07431363",
   "ok": true,
-  "fecha": "2026-12-07T15:48:22.172Z"
+  "fecha": "2026-12-07T17:21:58.058Z"
  },
  "area:test/fu3-falange.test.mjs": {
   "huella": "9c7300a45024e81a",
@@ -235,9 +235,9 @@
   "fecha": "2026-11-30T15:57:03.096Z"
  },
  "area:test/registro-lleva.test.mjs": {
-  "huella": "4dc1795ada06b8a7",
+  "huella": "d51d2eff2cb8c387",
   "ok": true,
-  "fecha": "2026-12-06T03:09:56.206Z"
+  "fecha": "2026-12-07T17:16:53.696Z"
  },
  "area:test/combate-bloque.test.mjs": {
   "huella": "4b01ffc743948385",
