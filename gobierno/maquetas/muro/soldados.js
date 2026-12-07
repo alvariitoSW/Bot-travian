@@ -177,15 +177,22 @@ const U_MASA = { value: 1 };   /* cuánta sombra llevan las filas de detrás (1 
 /* v10c2 · CA12: LA IK DE LAS PIERNAS EN LA GPU. Sin atributos nuevos (el sombreador ya va en 16, el tope de WebGL): una textura de datos por tropa
    (niveles 0 y 1), una fila por instancia (gl_InstanceID) con seis matrices 3×4 de corrección (muslo, espinilla y pie de cada lado, en el espacio
    del modelo). Al hueso de la tabla se le antepone su corrección: muslo = upperleg01/02, espinilla = lowerleg01/02, pie = foot. Sin IK, identidad */
-const IK_GLSL = `uniform sampler2D uIK;
-mat4 huesoIK(float h, int f) { mat4 m = hueso(h, f); int ih = int(h + 0.5); if (ih < 2 || ih > 12 || ih == 7) return m;
-  int s = ih < 7 ? (ih < 4 ? 0 : ih < 6 ? 1 : 2) : (ih < 10 ? 3 : ih < 12 ? 4 : 5), x = s * 3;
-  vec4 a = texelFetch(uIK, ivec2(x, gl_InstanceID), 0), b = texelFetch(uIK, ivec2(x + 1, gl_InstanceID), 0), c = texelFetch(uIK, ivec2(x + 2, gl_InstanceID), 0);
-  return mat4(vec4(a.x, b.x, c.x, 0.0), vec4(a.y, b.y, c.y, 0.0), vec4(a.z, b.z, c.z, 0.0), vec4(a.w, b.w, c.w, 1.0)) * m; }
+/* VIVA-3 · LA VIDA (vida.js): la fila lleva además dos matrices más (texels 18–23): el tronco (columna y todo lo de arriba: brazos, cuello, cabeza;
+   giro sobre la cintura, así que las piernas no cambian) y el tronco por el brazo del escudo (del hombro izquierdo a los dedos). FIN = último
+   hueso del brazo izquierdo en la tabla de ese nivel (43 en el fino, 24 en el medio) */
+const IK_GLSL = (FIN) => `uniform sampler2D uIK;
+mat4 corrIK(int x) { vec4 a = texelFetch(uIK, ivec2(x, gl_InstanceID), 0), b = texelFetch(uIK, ivec2(x + 1, gl_InstanceID), 0), c = texelFetch(uIK, ivec2(x + 2, gl_InstanceID), 0);
+  return mat4(vec4(a.x, b.x, c.x, 0.0), vec4(a.y, b.y, c.y, 0.0), vec4(a.z, b.z, c.z, 0.0), vec4(a.w, b.w, c.w, 1.0)); }
+mat4 huesoIK(float h, int f) { mat4 m = hueso(h, f); int ih = int(h + 0.5); if (ih >= 14) return corrIK(ih >= 19 && ih <= ${FIN} ? 21 : 18) * m; if (ih < 2 || ih > 12 || ih == 7) return m;
+  int s = ih < 7 ? (ih < 4 ? 0 : ih < 6 ? 1 : 2) : (ih < 10 ? 3 : ih < 12 ? 4 : 5);
+  return corrIK(s * 3) * m; }
 `;
-function texIK(cap) { const d = new Float32Array(cap * 18 * 4), tex = new THREE.DataTexture(d, 18, cap, THREE.RGBAFormat, THREE.FloatType); tex.minFilter = tex.magFilter = THREE.NearestFilter; tex.generateMipmaps = false;
-  const fila = (i, C) => { const o = i * 72; if (!C) { for (let s = 0; s < 6; s++) d.set(ID12, o + s * 12); } else d.set(C, o); tex.needsUpdate = true; };
-  return { tex, fila, limpia: () => { for (let i = 0; i < cap; i++) fila(i, null); } }; }
+function texIK(cap) { const d = new Float32Array(cap * 24 * 4), tex = new THREE.DataTexture(d, 24, cap, THREE.RGBAFormat, THREE.FloatType); tex.minFilter = tex.magFilter = THREE.NearestFilter; tex.generateMipmaps = false;
+  const fila = (i, C) => { const o = i * 96; if (!C) { for (let s = 0; s < 6; s++) d.set(ID12, o + s * 12); } else d.set(C, o); tex.needsUpdate = true; };
+  /* VIVA-3: tronco y brazo del escudo (24 números) o null (identidad) */
+  const arriba = (i, A) => { const o = i * 96 + 72; if (!A) { d.set(ID12, o); d.set(ID12, o + 12); } else d.set(A, o); tex.needsUpdate = true; };
+  return { tex, fila, arriba, limpia: () => { for (let i = 0; i < cap; i++) { fila(i, null); arriba(i, null); } } }; }
+const LANZA_VIDA = false;   /* VIVA-3: la lanza medida (lanzaDe) no sigue al tronco: si la sigue, el reparto de sitio (aparta) mueve a los hombres y salta el paso */
 const ID12 = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0];
 function conHuesos(mat, tex, nivel = 0, ik = null) {
   const m = mat.clone(), ob = mat.onBeforeCompile;
@@ -198,7 +205,7 @@ function conHuesos(mat, tex, nivel = 0, ik = null) {
     sh.fragmentShader = 'const float obNiv = ' + (nivel | 0) + '.0;\n' + CARA_CAB + sh.fragmentShader.replace('{ float alto = vObj.y;', CARA + '\n  { float alto = vObj.y;').replace('smoothstep(0.25, 0.95, h2) * 0.75', 'smoothstep(0.02, 0.45, h2) * 0.95')
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n  roughnessFactor = mix(mix(roughnessFactor, 0.94, obPiel), 0.46, obBronce);').replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\n  metalnessFactor = mix(mix(metalnessFactor, 0.0, obPiel), 0.92, obBronce);');
     if (ik) { sh.uniforms.uIK = { value: ik }; const i0 = sh.vertexShader.indexOf('mat4 piel(int f) {'), i1 = sh.vertexShader.indexOf('\n', i0);
-      sh.vertexShader = sh.vertexShader.slice(0, i0) + IK_GLSL + sh.vertexShader.slice(i0, i1).replace(/hueso\(aSkinI/g, 'huesoIK(aSkinI') + sh.vertexShader.slice(i1); }
+      sh.vertexShader = sh.vertexShader.slice(0, i0) + IK_GLSL(nivel === 0 ? 43 : 24) + sh.vertexShader.slice(i0, i1).replace(/hueso\(aSkinI/g, 'huesoIK(aSkinI') + sh.vertexShader.slice(i1); }
     /* luz de borde (el sol bajo de la tarde recorta a cada hombre): un filo cálido donde la figura se vuelve canto */
     sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', '{ float ed = pow(1.0 - saturate(abs(dot(normal, normalize(vViewPosition)))), 1.5); outgoingLight *= mix(1.0, obVol * (1.0 - 0.45 * ed) * (0.62 + 0.38 * saturate(normal.y * 0.7 + 0.55)), obSk); }\n{ float fb = pow(1.0 - saturate(dot(normal, normalize(vViewPosition))), 3.0); outgoingLight += vec3(1.0, 0.80, 0.56) * fb * 0.30 * (1.0 - 0.5 * obSk) * (0.35 + 0.65 * saturate(normal.y * 0.5 + 0.6)); }\n' + RIM_SOL + '#include <opaque_fragment>'); };
   const k0 = mat.customProgramCacheKey; m.customProgramCacheKey = () => k0() + '-ob-captura10d-' + (nivel | 0) + (ik ? '-ik' : ''); m.userData.huesos = tex.image.data; return m;
@@ -356,8 +363,9 @@ export async function crearHoplitas({ escena, cap = 96 }) {
   /* adel: segundos que el dibujo va por delante del último paso de las reglas (para que nadie ande a saltos de 1/30 s) */
   /* v9 · el tirón: cuando tu golpe entra, el herido se va hacia atrás un palmo y vuelve (0,42 s). Solo dónde se pinta; el motor no cambia */
   const TANTEO = new Map(), PASOATRAS = new Map(), PASOV = new Map(), TIRON = new Map(), TIRADO = new Map(), tiron = (h, dx, dz, t) => { const l = Math.hypot(dx, dz) || 1; TIRON.set(h.id, { dx: dx / l, dz: dz / l, t }); };
-  function pinta(hombres, camara, ahora, { oculta = null, lejosCam = 0.8, ver = () => true, H = null, adel = 0 } = {}) {
+  function pinta(hombres, camara, ahora, { oculta = null, lejosCam = 0.8, ver = () => true, H = null, adel = 0, vida = null, vidaCtx = null } = {}) {
     const t = ahora + adel, dt = tAnt == null ? 0 : Math.min(0.1, Math.max(0, t - tAnt)); tAnt = t; NCUADRO++;
+    if (vida) vida.paso(hombres, t, dt, vidaCtx || {});   /* VIVA-3: respirar, mirar, la oleada y el golpe en los cuerpos */
     for (const b of ['a', 'b']) { for (const tr of T[b]) { tr.limpiar(); if (tr.ik) tr.ik.limpia(); } SIL[b].limpiar(); for (const c of CAPAS[b]) c.limpiar(t); for (const y of YELMOS[b]) y.limpiar(); }
     if (porId.size !== hombres.length) { porId.clear(); for (const h of hombres) porId.set(h.id, h); }
     const cx = camara.position.x, cz = camara.position.z, lista = [];
@@ -502,11 +510,16 @@ export async function crearHoplitas({ escena, cap = 96 }) {
       let mf = 0, mw = 0; if (V.pk) { mf = C[V.pk].ini + Math.round(V.pf); mw = 1 - ss((t - V.desde) / V.dur); }
       V.cu = [c.ini + a, c.ini + b, w, mf, mw]; V.cuT = ahora; V.cuN = NCUADRO;
       /* v10c2 · CA12: los pies clavados (IK de las piernas), solo de cerca (niveles 0 y 1), vivos, sin huir ni tirón, con el reloj en marcha */
-      { const C6 = piesIK(h, V, t, dt, n < 2 && h.vivo && !h.huye && !(TIRADO.get(h.id) > 0) && V.fam !== 'caer'); if (tr.ik) tr.ik.fila(i, C6); } g.aMez.setXYZW(i, mf, mw, V.gy, V.gx); g.aMez.needsUpdate = true; g.aFila.setX(i, h.vivo && !h.huye ? h.fila : 0); g.aFila.needsUpdate = true;
+      { const C6 = piesIK(h, V, t, dt, n < 2 && h.vivo && !h.huye && !(TIRADO.get(h.id) > 0) && V.fam !== 'caer'); if (tr.ik) tr.ik.fila(i, C6); }
+      /* VIVA-3: la cabeza suma lo suyo a su gesto; el tronco y el brazo del escudo, por la textura (solo de cerca). Yelmo y capa siguen al tronco */
+      const ov = vida && h.vivo && !h.huye && !(resalta && resalta.h === h) ? vida.de(h.id) : null, cyV = V.gy + (ov ? ov.cy : 0), cxV = V.gx + (ov ? ov.cx : 0); let MY = M4.elements; V.vidaC = null;
+      if (ov && n < 2 && tr.ik) { const A = vidaArriba(V, ov); if (A) { V.vidaC = Array.from(A); V.vidaT = V.cuT; MV.copy(M4).multiply(MC.set(A[0], A[1], A[2], A[3], A[4], A[5], A[6], A[7], A[8], A[9], A[10], A[11], 0, 0, 0, 1)); MY = MV.elements; } }
+      if (tr.ik) tr.ik.arriba(i, V.vidaC);
+      g.aMez.setXYZW(i, mf, mw, cyV, cxV); g.aMez.needsUpdate = true; g.aFila.setX(i, h.vivo && !h.huye ? h.fila : 0); g.aFila.needsUpdate = true;
       /* v10d · CA13: el corintio nuevo lo llevan toda la 1.ª fila de Argos y los 40 más cercanos a la cámara (de los dos bandos), en los niveles 0 y 1 */
       const lleva = n < 2 && (rk < YELMO_N || (h.bando === 'b' && h.fila === 0)); V.niv = n; V.yelmo = lleva; V.rk = rk;
-      g.aFila.setX(i, (h.vivo && !h.huye ? h.fila : 0) + (lleva ? 100 : 0)); g.aFila.needsUpdate = true; if (lleva) YELMOS[h.bando][n].pon(M4.elements, c.ini + a, c.ini + b, w, mf, mw, V.gy, V.gx, var4);
-      if (n < 2 && azar(h.semilla, 13) > 0.3) { const vF = h.vivo ? h.vx * Math.sin(h.yaw) - h.vz * Math.cos(h.yaw) : 0, vL = h.vivo ? h.vx * Math.cos(h.yaw) + h.vz * Math.sin(h.yaw) : 0; CAPAS[h.bando][n].pon(M4.elements, c.ini + a, c.ini + b, w, mf, mw, vL, vF, h.semilla); }
+      g.aFila.setX(i, (h.vivo && !h.huye ? h.fila : 0) + (lleva ? 100 : 0)); g.aFila.needsUpdate = true; if (lleva) YELMOS[h.bando][n].pon(MY, c.ini + a, c.ini + b, w, mf, mw, cyV, cxV, var4);
+      if (n < 2 && azar(h.semilla, 13) > 0.3) { const vF = h.vivo ? h.vx * Math.sin(h.yaw) - h.vz * Math.cos(h.yaw) : 0, vL = h.vivo ? h.vx * Math.cos(h.yaw) + h.vz * Math.sin(h.yaw) : 0; CAPAS[h.bando][n].pon(MY, c.ini + a, c.ini + b, w, mf, mw, vL, vF, h.semilla); }
       if (resalta && resalta.h === h) { const ts = SIL[h.bando], k = ts.sig(), gs = ts.malla.geometry.attributes; ts.matriz(k, M4.elements); ts.vars(k, var4); gs.aCuadro.setXYZ(k, c.ini + a, c.ini + b, w); gs.aCuadro.needsUpdate = true; gs.aMuestra.setX(k, mu); gs.aMuestra.needsUpdate = true; gs.aMez.setXYZW(k, mf, mw, V.gy, V.gx); gs.aMez.needsUpdate = true; }
     }
     for (const b of ['a', 'b']) SIL[b].malla.visible = SIL[b].malla.count > 0;
@@ -585,7 +598,9 @@ export async function crearHoplitas({ escena, cap = 96 }) {
   }
   function lanzaDe(h) {
     const V = vis.get(h.id); if (!V || !V.m16 || V.k == null) return null; const f = C[V.k].ini + Math.round(V.f), b = (f * 36 + asta.iw) * 12, M = MOV.T, m = V.m16;
-    const pt = p => { const x = M[b] * p[0] + M[b + 1] * p[1] + M[b + 2] * p[2] + M[b + 3], y = M[b + 4] * p[0] + M[b + 5] * p[1] + M[b + 6] * p[2] + M[b + 7], z = M[b + 8] * p[0] + M[b + 9] * p[1] + M[b + 10] * p[2] + M[b + 11];
+    const VC = V.vidaC && V.vidaT === V.cuT ? V.vidaC : null;   /* VIVA-3: la mano de la lanza va con el tronco */
+    const pt = p => { let x = M[b] * p[0] + M[b + 1] * p[1] + M[b + 2] * p[2] + M[b + 3], y = M[b + 4] * p[0] + M[b + 5] * p[1] + M[b + 6] * p[2] + M[b + 7], z = M[b + 8] * p[0] + M[b + 9] * p[1] + M[b + 10] * p[2] + M[b + 11];
+      if (VC && LANZA_VIDA) [x, y, z] = ap3(VC, [x, y, z]);
       return [m[0] * x + m[4] * y + m[8] * z + m[12], m[1] * x + m[5] * y + m[9] * z + m[13], m[2] * x + m[6] * y + m[10] * z + m[14]]; };
     const punta = pt(asta.punta), regaton = pt(asta.regaton); return { punta, regaton, L: Math.hypot(punta[0] - regaton[0], punta[1] - regaton[1], punta[2] - regaton[2]) };
   }
@@ -662,6 +677,9 @@ export async function crearHoplitas({ escena, cap = 96 }) {
       for (const [k, c] of Object.entries(C)) { let mt = 9, mp = 9; for (let f = 0; f < c.n; f++) { const F = fila(c.ini + f, b0 + 5); mt = Math.min(mt, ap3(F, lado.talon)[1]); mp = Math.min(mp, ap3(F, lado.punta)[1]); } lado.min[k] = [mt, mp]; }
       const de = Object.entries(lado.min).filter(([k]) => !/^(caer|huir|morir)/.test(k)).map(e => e[1]); lado.gmin = [Math.min(...de.map(v => v[0])), Math.min(...de.map(v => v[1]))];
       o[L] = lado; }
+    /* VIVA-3: la cintura (spine05–spine04) y el hombro del escudo (shoulder01.L–upperarm01.L), en reposo: pivotes del tronco y del brazo (vida.js) */
+    const sano = (v, y0, y1) => v.every(Number.isFinite) && Math.abs(v[0]) < 0.4 && v[1] > y0 && v[1] < y1 && Math.abs(v[2]) < 0.4;
+    const ci = piv(13, 14), ho = piv(19, 20); o.cin = sano(ci, 0.8, 1.35) ? ci : [0, 1.05, 0]; o.hom = sano(ho, 1.2, 1.6) ? ho : [0.17, 1.42, 0];
     return o; })());
   const IKMI = new THREE.Matrix4();
   const nrm = v => { const l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l]; }, resta = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
@@ -695,6 +713,16 @@ export async function crearHoplitas({ escena, cap = 96 }) {
     let dif = 0; for (let i = 0; i < 9; i++) dif = Math.max(dif, Math.abs(R[i] - M[(i / 3 | 0) * 4 + i % 3]));
     const A = ap3(M, tob), o = [R[0], R[1], R[2], 0, R[3], R[4], R[5], 0, R[6], R[7], R[8], 0]; for (let r = 0; r < 3; r++) o[r * 4 + 3] = A[r] - (o[r * 4] * tob[0] + o[r * 4 + 1] * tob[1] + o[r * 4 + 2] * tob[2]);
     if (dif < 0.01) return Object.assign(M.slice(), { encoge: false }); return Object.assign(o.map((x, i) => M[i] + (x - M[i]) * k), { encoge: true }); }
+  /* VIVA-3 · LA VIDA (vida.js): el tronco gira sobre la cintura (tal como la pone la animación en este cuadro) y el brazo del escudo sobre su
+     hombro; en el espacio del modelo, después del hueso, como la IK. → 24 números (tronco; tronco × brazo) o null si no hay nada que mover */
+  const VIDA_A = new Float32Array(24), m33 = (A, B) => { const o = []; for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) o.push(A[r * 3] * B[c] + A[r * 3 + 1] * B[3 + c] + A[r * 3 + 2] * B[6 + c]); return o; };
+  function vidaArriba(V, o) {
+    if (!o || !V.cu || Math.abs(o.tr) + Math.abs(o.tl) + Math.abs(o.es) < 1e-4) return null;
+    const D = ikDatos(), Pc = ap3(mezcla(V.cu, 13), D.cin), Ph = ap3(mezcla(V.cu, 19), D.hom);
+    const Ct = sobre(m33(giroEje([0, 0, 1], o.tl), giroEje([1, 0, 0], o.tr)), Pc);
+    const Ra = o.es >= 0 ? giroEje([1, 0, 0], -o.es) : m33(giroEje([0, 0, 1], -0.9 * o.es), giroEje([1, 0, 0], 0.2 * o.es));   /* alza: arriba y adelante; cae: abajo y afuera */
+    VIDA_A.set(Ct, 0); VIDA_A.set(mul(Ct, sobre(Ra, Ph)), 12); return VIDA_A; }
+  const MV = new THREE.Matrix4(), MC = new THREE.Matrix4();
   /* → las seis matrices (Float32Array 72) o null (sin IK: identidad) */
   function piesIK(h, V, t, dt, ok) {
     if (dt <= 0) { V.ik = null; V.ikC = null; return null; }   /* reloj parado: todo como antes */
@@ -763,7 +791,8 @@ export async function crearHoplitas({ escena, cap = 96 }) {
     const mundo = (x, y, z) => [m[0] * x + m[4] * y + m[8] * z + m[12], m[1] * x + m[5] * y + m[9] * z + m[13], m[2] * x + m[6] * y + m[10] * z + m[14]];
     /* v10c2 · CA12: con la IK de las piernas, como el sombreador: a cada hueso de pierna se le antepone su corrección (V.ikC) */
     const g0 = sa.niveles[0].geo.attributes, si = g0.aSkinI, sw = g0.aSkinW, po = g0.position, C6 = V.ikC && V.ikT === V.cuT ? V.ikC : null;
-    const corr = b => { if (!C6 || b < 2 || b > 12 || b === 7) return null; const s = b < 7 ? (b < 4 ? 0 : b < 6 ? 1 : 2) : (b < 10 ? 3 : b < 12 ? 4 : 5); return Array.from(C6.subarray(s * 12, s * 12 + 12)); };
+    const VC = V.vidaC && V.vidaT === V.cuT ? V.vidaC : null;   /* VIVA-3: el tronco y el brazo del escudo, como el sombreador (nivel fino: brazo izquierdo 19–43) */
+    const corr = b => { if (b >= 14) return VC ? VC.slice(b >= 19 && b <= 43 ? 12 : 0, b >= 19 && b <= 43 ? 24 : 12) : null; if (!C6 || b < 2 || b > 12 || b === 7) return null; const s = b < 7 ? (b < 4 ? 0 : b < 6 ? 1 : 2) : (b < 10 ? 3 : b < 12 ? 4 : 5); return Array.from(C6.subarray(s * 12, s * 12 + 12)); };
     for (const [k, v] of Object.entries(P)) { if (k === 'pecho') continue; const q = [0, 0, 0], p0 = [po.getX(v), po.getY(v), po.getZ(v)];
       for (let n = 0; n < 4; n++) { const wk = sw.getComponent(v, n); if (wk <= 0) continue; const b = si.getComponent(v, n); let Bm = new Array(12).fill(0);
         for (const [f, pf] of pesos) { if (pf <= 0) continue; const s = (f * nb + b) * 12; for (let r = 0; r < 12; r++) Bm[r] += pf * M[s + r]; }

@@ -17,9 +17,12 @@ import { crearChispas } from './chispas.js';
 import { crearPiloto } from './piloto.js';
 import * as Son from '../a-pie/sonido.js';
 import { crearBatallaViva } from '../../../js/batalla/viva.js';
+import { crearVida } from './vida.js';
 
 const $ = id => document.getElementById(id), Q = new URLSearchParams(location.search);
 const BATALLA = Q.has('batalla') && !Q.has('choque30') && !Q.has('momento') && !Q.has('tira');   /* VIVA-2: la batalla entera, sin guion (js/batalla/viva.js) */
+/* VIVA-3 · LA VIDA (vida.js): respiran, miran, se vencen con la oleada y se nota a quién han dado. No en los momentos congelados (las pruebas del muro) */
+const VIDA = Q.has('momento') || Q.has('tira') || Q.has('sinvida') ? null : crearVida();
 const TIRA = Q.get('tira');   /* ?tira=clip: ocho hombres con el mismo movimiento en ocho instantes seguidos (hoja de contactos; &vivo=1 lo anima) */
 const PLANO = Q.get('plano') || '', PLANO_D = (Q.get('pd') || '0.75,0.45,0.05,-0.25,0.5,-0.05').split(',').map(Number);   /* v10d: &plano=manos|yelmo; &pd= ajusta el plano de las manos (lado, delante, alto; y adónde mira) */
 const CAM = Q.get('cam') ? Q.get('cam').split(',').map(Number) : null, MOMENTO = Q.get('momento') || '', SEMILLA = +(Q.get('semilla') || 7);
@@ -396,6 +399,7 @@ const pan = (x, z) => { const dx = x - camara.position.x, dz = z - camara.positi
 function eventos(L, callado = false) {
   const yo = B.tu.hombre();
   for (const e of L) {
+    if (VIDA) VIDA.evento(e, B.t);   /* VIVA-3: el herido se dobla y sus vecinos se encogen */
     if (e.tipo === 'tu') REG.relevos.push({ t: B.t, reloj, antes: e.antes, ahora: e.ahora, porque: e.porque, tCam: null });   /* CA15: el relevo de tu hombre */
     if (e.tipo === 'golpe') {
       const a = B.porId(e.de), b = e.a && B.porId(e.a); if (!a || !b) continue;
@@ -523,7 +527,10 @@ function pinta() {
   const r0 = yo && yo.vivo && !LEJOS() ? (yo.rival || B.rivalDe(yo)) : null, f0 = r0 && r0.d.fase;
   HO.resalta(null, '#ff4a2e');   /* CERCA-2: el brillo sobre su malla ya no avisa (se leía como cinta): avisa la lanza de AVISO, después de pintar */   /* v9: solo su lanza avisa, y solo mientras arma; abierto se lee por su postura */
   HO.masa(vista === 'arriba' ? 0 : 1);
-  HO.pinta(B.hombres, camara, B.t, { oculta: LEJOS() ? null : yo, lejosCam: LEJOS() ? 0 : 0.85, ver, H, adel: pausa ? 0 : Math.min(acum, 1 / 30) });
+  /* VIVA-3: el ala que cede en la crisis (viva.js la anota en V.crisis; dura al menos 14 s y acaba si la moral pasa de 0,6 o el bloque rompe) */
+  const vidaCtx = { crisis: { a: null, b: null } };
+  if (BATALLA && V && V.crisis) for (const s of ['a', 'b']) { const c = V.crisis.filter(x => x.bando === s).pop(), h0 = B.hombres.find(h => h.bando === s), bl = h0 && h0.bloque; if (c && bl && !bl.roto && (B.t - c.t < 14 || bl.moral < 0.6)) vidaCtx.crisis[s] = c.lado; }
+  HO.pinta(B.hombres, camara, B.t, { oculta: LEJOS() ? null : yo, lejosCam: LEJOS() ? 0 : 0.85, ver, H, adel: pausa ? 0 : Math.min(acum, 1 / 30), vida: VIDA, vidaCtx });
   AVISO.pon(!sinAviso && r0 && (f0 === 'arma' || f0 === 'golpe') ? HO.lanzaDe(r0) : null, 0.8 + 0.2 * Math.sin(reloj * 11));   /* CERCA-2: solo su lanza avisa, y solo mientras arma o golpea */
   let n = 0; for (const h of B.hombres) { if (h.fuera || n >= 260) continue;
     if (h.vivo) { const sx = h.x - SOMBRA.dx * 2.35, sz = h.z - SOMBRA.dz * 2.35; QD.setFromAxisAngle(EJE_Y, SOMBRA.giro); PD.set(sx, H(sx, sz) + 0.03, sz); ED.set(0.72, 1, 5.4); M4.compose(PD, QD, ED); sombras.setMatrixAt(n++, M4); continue; }   /* sol bajo: la sombra, larga y hacia el otro lado */
@@ -589,7 +596,7 @@ let V = null, SEM_V = +(Q.get('semilla') || 1);
 const BOT = ['sensato', 'pasivo'].includes(Q.get('bot')) ? Q.get('bot') : null, DIARIO = Q.has('diario'), VZ = { hasta: 0, hou: 0, ultD: -1 };
 const mmss = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
 function nuevaViva(sem) {
-  SEM_V = sem; V = crearBatallaViva({ semilla: sem, bot: BOT }); B = V.B;
+  SEM_V = sem; V = crearBatallaViva({ semilla: sem, bot: BOT }); B = V.B; if (VIDA) VIDA.limpia();
   fin = null; raya.visible = false; if (PO) PO.limpia(); PILOTO = null; window.__muro.B = B; window.__muro.V = V; window.__muro.diario = V.diario; window.__muro.semilla = sem;
   partituraInicia(sem); $('veredicto').hidden = true; document.body.classList.remove('acabada'); $('voz').classList.remove('ve'); VZ.hasta = 0; VZ.ultD = -1;
   if (BOT) B.tu.auto = true;
