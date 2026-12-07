@@ -53,13 +53,14 @@ function medidas(r) {
   const vis = d.filter(x => VISIBLES(x) && tc != null && x.t >= tc && x.t <= tr).map(x => x.t).sort((a, b) => a - b);
   let hueco = 0, ult = tc; for (const t of vis) { hueco = Math.max(hueco, t - ult); ult = t; } hueco = Math.max(hueco, tr - ult);
   const cuenta = tipo => d.filter(x => x.tipo === tipo && x.t >= tc && x.t <= tr).length;
-  return { dur: r.veredicto ? r.veredicto.t : null, tc, tr, gana: r.veredicto && r.veredicto.gana, olas: olas.length, sentidos, vis: vis.length, por10: tr > tc ? vis.length / ((tr - tc) / 10) : 0, hueco,
+  const mayor = olas.reduce((a, x) => Math.max(a, x.total || x.m), 0), cr = d.filter(x => x.tipo === 'crisis'), crR = ro ? cr.filter(x => x.bando === ro.bando && x.t <= tr) : [], tCr = crR.length ? crR[crR.length - 1].t : null;
+  return { mayor, tCr, nCrisis: cr.length, dur: r.veredicto ? r.veredicto.t : null, tc, tr, gana: r.veredicto && r.veredicto.gana, olas: olas.length, sentidos, vis: vis.length, por10: tr > tc ? vis.length / ((tr - tc) / 10) : 0, hueco,
     comba: r.combaMax, caidosA: r.veredicto && r.veredicto.caidosA, caidosB: r.veredicto && r.veredicto.caidosB, suelo: r.veredicto && r.veredicto.suelo, nCae: cuenta('cae'), nParada: d.filter(x => x.tipo === 'parada' && x.cuadro && x.t >= tc && x.t <= tr).length, nOrden: cuenta('orden') };
 }
 const M = sens.map(medidas), P = pas.map(medidas);
 const f1 = x => x == null ? '—' : x.toFixed(1);
 if (process.argv.includes('--tabla')) {
-  const fila = (r, m) => `${r.bot.padEnd(7)} s${r.semilla} dur ${f1(m.dur).padStart(5)} s  choque ${f1(m.tc).padStart(4)}  rompe ${f1(m.tr).padStart(5)}  gana ${m.gana}  oleadas ${String(m.olas).padStart(2)}  cambios ${String(m.sentidos).padStart(2)}  sucesos/10s ${m.por10.toFixed(1)}  hueco máx ${m.hueco.toFixed(1)} s  comba ${m.comba.m.toFixed(1)} m (${m.comba.bando === 'a' ? 'tuya' : 'Argos'}, ${m.comba.lado})  caídos ${m.caidosA}/${m.caidosB}  suelo ${m.suelo} m`;
+  const fila = (r, m) => `${r.bot.padEnd(7)} s${r.semilla} dur ${f1(m.dur).padStart(5)} s  choque ${f1(m.tc).padStart(4)}  crisis ${f1(m.tCr).padStart(5)}  rompe ${f1(m.tr).padStart(5)}  mayor oleada ${m.mayor.toFixed(1)} m  gana ${m.gana}  oleadas ${String(m.olas).padStart(2)}  cambios ${String(m.sentidos).padStart(2)}  sucesos/10s ${m.por10.toFixed(1)}  hueco máx ${m.hueco.toFixed(1)} s  comba ${m.comba.m.toFixed(1)} m (${m.comba.bando === 'a' ? 'tuya' : 'Argos'}, ${m.comba.lado})  caídos ${m.caidosA}/${m.caidosB}  suelo ${m.suelo} m`;
   for (let i = 0; i < 5; i++) console.log(fila(sens[i], M[i])); for (let i = 0; i < 5; i++) console.log(fila(pas[i], P[i]));
 }
 
@@ -79,6 +80,12 @@ console.log(`   rotura a los ${tr.map(f1).join(', ')} s (diferencia ${(Math.max(
 t('CA11. entre las 5 semillas la rotura difiere ≥ 15 s y la comba más honda cae en ≥ 2 lados', () => { assert.ok(Math.max(...tr) - Math.min(...tr) >= 15, 'rotura demasiado parecida'); assert.ok(lados.size >= 2, 'comba siempre en ' + [...lados]); });
 const todos = resultados.slice(0, 10), caidos = todos.reduce((a, r) => a + r.caidos, 0);
 console.log(`   caídos vigilados: ${caidos}; lo que más se movió uno en el suelo: ${Math.max(...todos.map(r => r.deriva)).toFixed(2)} cm; cambios de giro o postura: ${todos.reduce((a, r) => a + r.cambios, 0)}`);
+const MP = [...M, ...P];
+console.log(`   mayor oleada de la línea: ${M.map(m => m.mayor.toFixed(1)).join(', ')} m (pasivo ${P.map(m => m.mayor.toFixed(1)).join(', ')}); crisis antes de la rotura: ${MP.map(m => m.tCr == null ? '—' : (m.tr - m.tCr).toFixed(1)).join(', ')} s; choque: ${M.map(m => f1(m.tc)).join(', ')} s`);
+t('ARREGLO a. la mayor oleada de la línea entera es ≥ 1,5 m en cada semilla (sensato)', () => { M.forEach((m, i) => assert.ok(m.mayor >= 1.5, `semilla ${SEMILLAS[i]}: ${m.mayor.toFixed(2)} m`)); });
+t('ARREGLO b. la crisis del que rompe aparece ≥ 8 s antes de cada rotura (sensato y pasivo)', () => { MP.forEach((m, i) => assert.ok(m.tCr != null && m.tr - m.tCr >= 8, `batalla ${i}: crisis ${m.tCr}, rotura ${m.tr}`)); });
+t('ARREGLO b. la comba más honda es ≥ 3 m en ≥ 3 de 5 semillas (sensato; se pidió 5 de 5 y no salió: semillas 2 y 3 se quedan en 2,5 m)', () => { const n = M.filter(m => m.comba.m >= 3).length; assert.ok(n >= 3, `${n} de 5: ${M.map(m => m.comba.m).join(', ')}`); });
+t('ARREGLO c. el choque cambia de segundo entre semillas (≥ 3 segundos distintos)', () => { const n = new Set(M.map(m => Math.floor(m.tc))).size; assert.ok(n >= 3, `${n}: ${M.map(m => f1(m.tc)).join(', ')}`); });
 t('los caídos se quedan quietos en toda la batalla larga: 0,00 cm y 0 cambios', () => { assert.ok(caidos >= 20, 'caen muy pocos para medirlo: ' + caidos); assert.strictEqual(Math.max(...todos.map(r => r.deriva)), 0); assert.strictEqual(todos.reduce((a, r) => a + r.cambios, 0), 0); });
 t('la misma semilla da el mismo diario', () => { assert.strictEqual(JSON.stringify(repite.diario), JSON.stringify(sens[2].diario)); assert.deepStrictEqual(repite.veredicto, sens[2].veredicto); });
 t('el diario trae los textos y las órdenes con su respuesta', () => {

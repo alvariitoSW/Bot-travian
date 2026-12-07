@@ -25,7 +25,7 @@ export const MURO = {
   lado: 0.95, ladoFalange: 0.84, fondo: 1.15,   /* m entre hombres de una fila y entre filas (Polibio 18.29: 3 pies con escudos cerrados) */
   dMismo: 0.72, dRival: 1.3, dCaido: 0.5, dCaidoLarga: 0.3, muelleLarga: 1.2, cedeLarga: 0.07,   /* VIVA-2 (solo con { larga: true }): los cuerpos estorban menos y la línea es más tiesa; si no, el frente se para en un muro de caídos y los dos muros giran como una puerta */ vCierra: 0.45,       /* nadie se mete en nadie: pies a pies con los suyos, con un rival, con un caído */
   cuela: 0.9, contacto: 1.5,                                /* m entre las primeras filas cuando se traban (a distancia de lanza) */
-  vAndar: 1.1, vFalange: 0.7, vEmpuje: 0.5, vCorre: 3.4, vHombre: 1.5,
+  vAndar: 1.1, vFalange: 0.7, vEmpuje: 0.5, vEmpujeLarga: 0.8,   /* VIVA-2 (solo larga): la línea gana y pierde metros en cada oleada; viva.js puede ablandar el muelle de un bloque (b.muelleViva) en su crisis */ vCorre: 3.4, vHombre: 1.5,
   muelle: 0.35,                                 /* lo que une una columna a sus vecinas (más bajo: la línea se comba más) */
   rompe: 0.2, vacila: 0.4, cadaFila: 0.5,       /* moral con la que se rompe y con la que la última fila vacila; s entre fila y fila al huir */
   falange: { dura: 14, recarga: 9, empuje: 1.3, defensa: 12 },
@@ -112,7 +112,7 @@ export function crearBatalla({ semilla = 1, bloques = [], tu = null, vivo = fals
       if (o && d < MURO.contacto + 0.2 && !o.bloque.roto) { const oc = o.bloque.cols[o.col]; col.trabada = { b: o.bloque, c: o.col, d };
         if (col.tChoque == null) { col.tChoque = B.t; col.cargaba = b.orden.avance > 0.5; }
         if (b.xC == null) { b.xC = b.x; b.zC = b.z; } if (o.bloque.xC == null) { o.bloque.xC = o.bloque.x; o.bloque.zC = o.bloque.z; }
-        const net = fuerza(b, col) - fuerza(o.bloque, oc), v = MURO.vEmpuje * Math.tanh(net * 0.55);
+        const net = fuerza(b, col) - fuerza(o.bloque, oc), v = (B.larga ? MURO.vEmpujeLarga : MURO.vEmpuje) * Math.tanh(net * 0.55);
         col.empuje += v; col.nEmp++; oc.empuje -= v; oc.nEmp++; }
     }); }
     for (const b of BL) {
@@ -132,7 +132,7 @@ export function crearBatalla({ semilla = 1, bloques = [], tu = null, vivo = fals
       b.cols.forEach((col, c) => { const cab = col.ids[0]; if (!cab || b.roto) return; const p = puesto(cab), dd = (cab.x - p[0]) * Fx + (cab.z - p[1]) * Fz; if (dd < -0.8) col.d += (dd + 0.8); else if (dd > 0.8) col.d += (dd - 0.8); });
       /* muelle: cada columna tira de sus vecinas (la línea se comba, no se rompe) */
       const ds = b.cols.map(c => c.d);
-      b.cols.forEach((col, c) => { const v = []; if (c > 0 && b.cols[c - 1].ids.length) v.push(ds[c - 1]); if (c < b.frente - 1 && b.cols[c + 1].ids.length) v.push(ds[c + 1]); if (v.length) col.d += (B.larga ? MURO.muelleLarga : MURO.muelle) * (v.reduce((a, x) => a + x, 0) / v.length - ds[c]) * dt; });
+      b.cols.forEach((col, c) => { const v = []; if (c > 0 && b.cols[c - 1].ids.length) v.push(ds[c - 1]); if (c < b.frente - 1 && b.cols[c + 1].ids.length) v.push(ds[c + 1]); if (v.length) col.d += (B.larga ? (b.muelleViva != null ? b.muelleViva : MURO.muelleLarga) : MURO.muelle) * (v.reduce((a, x) => a + x, 0) / v.length - ds[c]) * dt; });
       /* OB-P1 v5: la columna que no tiene a nadie delante no se cuela sola por el hueco: va, como mucho, MURO.cuela m por delante de su vecina más
          adelantada (el muro sigue siendo una línea que se comba; los dos muros no se funden) */
       if (trabadas) b.cols.forEach((col, c) => { if (col.nEmp || !col.ids.length) return; let tope = -1e9; for (const k of [c - 1, c + 1]) if (k >= 0 && k < b.frente && b.cols[k].ids.length) tope = Math.max(tope, b.cols[k].d); if (tope > -1e8 && col.d > tope + MURO.cuela) col.d = tope + MURO.cuela; });

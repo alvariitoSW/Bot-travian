@@ -37,8 +37,8 @@ const CLIPS = {
   /* CERCA-1: 10 s del intercambio de golpes del duelo (CA35), con el piloto jugando tu hombre */
   intercambio: { nombre: 'VIVA-13-intercambio', param: PARAM, desde: 2.0, dura: 10 },
   /* VIVA-2: la batalla sin guion (?batalla=1), semilla 1 con el bot sensato: del choque (39,9 s) a la primera oleada que cede (43,7 s) y la que gana (48,3 s) */
-  oleada: { nombre: 'VIVA-05-oleada', param: 'batalla=1&semilla=1&bot=sensato&manual=1&vista=oficial', desde: 39, dura: 10 },
-  oleadaArriba: { nombre: 'VIVA-05-oleada-arriba', param: 'batalla=1&semilla=1&bot=sensato&manual=1&vista=arriba', desde: 39, dura: 10 }
+  oleada: { nombre: 'VIVA-05-oleada', param: 'batalla=1&semilla=1&bot=sensato&manual=1&vista=oficial', desde: 44, dura: 10 },
+  oleadaArriba: { nombre: 'VIVA-05-oleada-arriba', param: 'batalla=1&semilla=1&bot=sensato&manual=1&vista=arriba', desde: 44, dura: 10 }
 };
 const lista = PIDE.length ? PIDE : ['prueba'];
 const SALIDA = (OPC.find(o => o.startsWith('--sal=')) || '').slice(6);

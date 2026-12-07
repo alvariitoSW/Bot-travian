@@ -605,6 +605,7 @@ function vivaEventos(L, callado = false) {
   for (const e of L) {
     if (e.tipo === 'orden') ordenSe(e, callado);
     else if (e.tipo === 'oleada' && e.ala == null) { PT.olaB = Math.min(0.8, (PT.olaB || 0) + 0.45); if (!callado && PT.az) nota('fragor', 'empuje', 0.32, PT.az() * 1.4 - 0.7); }
+    else if (e.tipo === 'crisis' && !callado && PT.az) { const p = (e.bando === 'a') === (e.lado === 'der') ? 0.7 : -0.7; nota('fragor', 'grito', 0.6, p); nota('fragor', 'grito', 0.45, p * 0.7, 0.25); nota('fragor', 'grito', 0.4, p * 0.5, 0.6); }   /* la crisis: gritos por el ala que cede, sin rótulos */
     else if (e.tipo === 'comba' && !callado && PT.az) { const p = (e.bando === 'a') === (e.lado === 'der') ? 0.6 : -0.6; nota('fragor', 'grito', 0.45, p); nota('fragor', 'grito', 0.32, p * 0.6, 0.3); }
     else if (e.tipo === 'fase' && e.fase === 'marcha') PT.marcha = B.t;
     else if (e.tipo === 'fase' && e.fase === 'huida') PT.rompe = B.t;
