@@ -83,6 +83,9 @@ VIVA-4 (4,76 M): arenga y tres órdenes con voz y «¡Hou!», la derrota dice po
 ## Última hora (07/12 19:43): VIVA-5 cerrada → VIVA-X abierta
 VIVA-5 (4,47 M de tope 5): polvo al chocar, cámara que se aparta y vuelve, Argos huye en abanico, aclamación; CA23, CA25–CA27 ✔; examen 7,0/7,0. Página v18. Abierto **VIVA-X**, examen de puerta (etiqueta tarea:VIVA-X). Si pasa (≥ 8,0 «vivo»): VIVA-6 al juego (P1 = A) y enseñárselo al usuario. Si no: arreglos de su lista.
 
+## Última hora (07/12 21:30): VIVA-X 6,9 → VIVA-7 (corrección + reexamen)
+VIVA-X (`ac167faa`, ≈1,9 M): calibración 5,4; golpe 6,5, línea 6,5, se oye 7,0, huella 7,5, cámara 7,0, ritmo 6,5, tú cuentas 7,0, hombres 7,5 → 6,9, no pasa (puerta 8,0). Fallos: lucha igual 105 s sin ganar/ceder suelo; crisis invisible y muda; marcha y pasiva casi mudas; «Arriba» con campo vacío y columna de luz. Abierta **VIVA-7** (etiqueta tarea:VIVA-7; 3 M, tope 6) con reexamen. Si sube < 0,5: enseñárselo al usuario y preguntarle (única pregunta). Si pasa: VIVA-6 (al juego).
+
 ## Politeia (cadena PN8 → PN12, examen PN13, en `pl10-motor`)
 PN7g 7,5 (4,05 M, pasó el doble del tope: avisado); PN8 **8,2** (4,19 M); PN9 **8,1** (5,10 M); PN10 en marcha. Vuelta A ≈ 39 M de ~70.
 Leve que arrastra tres tareas: tocar con la cámara girando elige al de al lado (en PN10 con prioridad).
