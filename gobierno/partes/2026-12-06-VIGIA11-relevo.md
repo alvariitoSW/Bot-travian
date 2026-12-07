@@ -71,6 +71,9 @@ CERCA-1 (`4dbeaf27`, 5,2 M de 3, tope 6): duelo con amago, cinco respuestas, rit
 ## Última hora (15:33): CERCA-2 cerrada → VIVA-2 abierta
 CERCA-2 (3,1 M): de cerca (piel a contraluz, yelmos de tres bronces, tarde dorada, lanza con punta, chispa del canto); examen calibrado: duelo 8,0, de cerca 8,0, su imagen 8,0; se puede enseñar «por poco»; dos suben < 0,5 → no hay otra vuelta de cerca. Página v14. Abierta **VIVA-2** (etiqueta tarea:VIVA-2). Luego VIVA-3…VIVA-6.
 
+## Última hora (07/12 14:20): VIVA-2 cerrada → VIVA-3 abierta
+VIVA-2 (6,03 M, tope 6): batalla entera de 2–3 min sin guion (marcha, choque, oleadas, tres órdenes con voz, crisis, veredicto, «Otra vez»; sin tocar se pierde). CA6–CA9, CA11 ✔; CA10 ◐. Examen 7,0/7,5/7,0; se puede enseñar como primera versión. Página v15 («▶ Jugar la batalla»). Abierta **VIVA-3** (etiqueta tarea:VIVA-3). PN13 (Politeia) sigue sin avisar.
+
 ## Politeia (cadena PN8 → PN12, examen PN13, en `pl10-motor`)
 PN7g 7,5 (4,05 M, pasó el doble del tope: avisado); PN8 **8,2** (4,19 M); PN9 **8,1** (5,10 M); PN10 en marcha. Vuelta A ≈ 39 M de ~70.
 Leve que arrastra tres tareas: tocar con la cámara girando elige al de al lado (en PN10 con prioridad).
