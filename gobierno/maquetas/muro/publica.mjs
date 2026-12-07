@@ -38,7 +38,8 @@ const MOMENTOS = `<style>
 @media (orientation:landscape){#momentos{left:calc(max(14px,env(safe-area-inset-left)) + 124px);bottom:max(14px,env(safe-area-inset-bottom));max-height:calc(100vh - 80px)}}
 #momentos.cerrado a:not(#mtog):not(.ver){display:none}
 body.guion #momentos{bottom:auto;top:64px}
-body.batalla #momentos{bottom:auto;top:64px;left:max(14px,env(safe-area-inset-left))}
+body.batalla #momentos{bottom:auto;top:64px;left:auto;right:max(14px,env(safe-area-inset-right));align-items:flex-end;max-height:calc(100vh - 80px)}
+body.batalla #momentos.cerrado a.ver{display:none}   /* VIVA-2: en la batalla, plegado arriba a la derecha: abajo a la izquierda van las órdenes */
 </style>
 <nav id="momentos" class="cerrado"><a id="mtog" href="#">Momentos ▾</a></nav>
 <script>
