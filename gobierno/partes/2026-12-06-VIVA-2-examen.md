@@ -18,3 +18,13 @@ Media 6,5.
 Sí: choque (s 40, polvo) y huida (rompe + huye masivo, veredicto). Dudoso: marcha (orden ¡Avanzad! s 8, no vista). No: empuje (desde arriba no se ve) y crisis (sin señal de que vas a ceder).
 ## Se puede enseñar: no (todavía)
 Va bien como prueba de tecnología, pero le falta que el empuje se vea desde arriba (frente que avanza y retrocede metros, no 1-2 m) y que la crisis avise antes de romper. Además ver una batalla entera con sonido antes de enseñarla.
+
+## Reexamen tras el arreglo (examinador que no construyó; misma vara y calibración 5,3)
+Visto: cuadros de oleada-arriba y hombro (0,5 s), comba, veredicto y derrota; `--tabla` (12 bien, 0 mal); diario de la semilla 2. No oigo.
+- Oleadas: la tabla da 3,4-5,6 m (antes 1-2). Desde arriba (VIVA-05-oleada-arriba) la franja de choque se corre a la izquierda unos 35 px de 420 entre s 0 y s 10 y se ensancha con polvo y chispas (s 5 y s 8-9): ahora SE VE avanzar y ceder, pero aún poco; en el diario de la semilla 2 la mayoría de oleadas son de 1-2,7 m.
+- Crisis: semilla 2, `crisis izq` a 125 s y rotura a 152 s (27 s de aviso); en las 10 batallas, 14-27 s. Es lo pedido. Pero el aviso se lee en el diario; en el vídeo no hay señal clara de ala que cede (comba 2,5 m en la semilla 2, bajo los 3 m pedidos).
+- Semillas: choque a 35-44 s (antes fijo 39,9), rotura 130-176 s, comba en lados distintos. Ya no es guion.
+- VIVA-11: «Tu muro se ha roto», 2 vs 0 caídos, suelo perdido 15 m. Cuenta el suelo, no por qué; mejora poco.
+Notas: La línea respira 7,0 (arriba s 0-10: el frente se corre y hay oleadas; hombro s 2,5-4,5 y 6-9,5 vivo; no 8 porque son pocos metros). Tiene ritmo 7,5 (choque y rotura distintos con cada semilla, oleadas 13-18, sin hueco >2,8 s; el ciclo Aguantad/Empujad sigue cada ~6 s). Tú cuentas 7,0 (orden con voz y botón iluminado; la derrota sigue sin explicar la causa). Media 7,2.
+CA10: 3-4 de 5 sin rótulos. Choque (polvo, s 38-40) y huida (rotura + huida masiva) sí; empuje (frente que se corre, polvo) casi; marcha dudosa (solo ¡Avanzad! a 8 s); crisis solo en el diario, no en pantalla.
+Se puede enseñar: sí, como prueba de tecnología con la salvedad de que la crisis no se ve y de que nadie ha visto aún una batalla entera con sonido.
