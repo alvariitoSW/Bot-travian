@@ -38,7 +38,11 @@ const CLIPS = {
   intercambio: { nombre: 'VIVA-13-intercambio', param: PARAM, desde: 2.0, dura: 10 },
   /* VIVA-2: la batalla sin guion (?batalla=1), semilla 1 con el bot sensato: del choque (39,9 s) a la primera oleada que cede (43,7 s) y la que gana (48,3 s) */
   oleada: { nombre: 'VIVA-05-oleada', param: 'batalla=1&semilla=1&bot=sensato&manual=1&vista=oficial', desde: 44, dura: 10 },
-  oleadaArriba: { nombre: 'VIVA-05-oleada-arriba', param: 'batalla=1&semilla=1&bot=sensato&manual=1&vista=arriba', desde: 44, dura: 10 }
+  oleadaArriba: { nombre: 'VIVA-05-oleada-arriba', param: 'batalla=1&semilla=1&bot=sensato&manual=1&vista=arriba', desde: 44, dura: 10 },
+  /* VIVA-3: semilla 1, sensato. golpe3: de 95 a 104 s caen heridos 5 hombres de la primera fila a < 6 m de tu hombre (se doblan; sus vecinos se encogen).
+     oleada3: tu muro gana suelo (oleada a los 57,6 s, las filas de atrás vencidas) y cede (63,7 s), con la vida de VIVA-3 */
+  golpe3: { nombre: 'VIVA-07-golpe', param: 'batalla=1&semilla=1&bot=sensato&manual=1&vista=oficial', desde: 95, dura: 9 },
+  oleada3: { nombre: 'VIVA-05-oleada', param: 'batalla=1&semilla=1&bot=sensato&manual=1&vista=oficial', desde: 55, dura: 10 }
 };
 const lista = PIDE.length ? PIDE : ['prueba'];
 const SALIDA = (OPC.find(o => o.startsWith('--sal=')) || '').slice(6);

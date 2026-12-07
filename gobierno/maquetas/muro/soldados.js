@@ -14,6 +14,7 @@ import { DUELO } from '../../../js/batalla/duelo.js';
 import { crearCapa } from './capa.js';
 import { agarres, cierraMalla, adelantaLanza, brazoEnAspis } from './manos.js';
 import { hazYelmo, puntosCabeza, viejos, crearYelmos } from './yelmo.js';
+import { crearLanzas, formaCaida } from './lanzas.js';
 
 const ss = t => { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t); };
 const REMAP_A = 2.5;   /* v10c3 · CA12: cuánto se re-muestrea el ciclo de empujar (0 = nada) */
@@ -293,6 +294,13 @@ export async function crearHoplitas({ escena, cap = 96 }) {
   /* la silueta: una tropa más del nivel fino de cada bando, con un solo hombre */
   const uSil = { value: new THREE.Color('#ff4a2e') }, SIL = {};
   for (const b of ['a', 'b']) { const nv = S[b].niveles[0], t = tropa(nv, 2); masAtributos(t, 2); t.malla.material = silueta(conHuesos(nv.mat, tablas[0].tex), uSil); t.malla.userData.nivel = null; t.malla.renderOrder = 4; escena.add(t.malla); SIL[b] = t; }
+  /* VIVA-3 · CA16 · LAS LANZAS SUELTAS: asta de madera oscura y punta de bronce (≈ 2,4 m), tendidas junto al caído (lanzas.js decide dónde). Arte propio */
+  const LZ = crearLanzas(), LZ_CAP = 1200; let LZ_DE = null;
+  const LZG = [new THREE.CylinderGeometry(0.016, 0.019, 2.15, 6).rotateZ(Math.PI / 2).translate(-0.1, 0, 0), new THREE.ConeGeometry(0.032, 0.26, 6).rotateZ(-Math.PI / 2).translate(1.1, 0, 0)];
+  const LZM = [new THREE.InstancedMesh(LZG[0], new THREE.MeshStandardMaterial({ color: '#4a3424', roughness: 0.9 }), LZ_CAP), new THREE.InstancedMesh(LZG[1], new THREE.MeshStandardMaterial({ color: '#9a7638', roughness: 0.45, metalness: 0.6 }), LZ_CAP)];
+  for (const m of LZM) { m.count = 0; m.frustumCulled = false; m.receiveShadow = true; escena.add(m); }
+  function pintaLanzas() { const L = LZ.lista(), n = Math.min(L.length, LZ_CAP); for (let k = 0; k < n; k++) { const l = L[k]; P.set(l.x, l.y + 0.022, l.z); Q.setFromAxisAngle(Y, -l.giro); E.set(1, 1, 1); M4.compose(P, Q, E); for (const m of LZM) m.setMatrixAt(k, M4); }
+    for (const m of LZM) { m.count = n; m.instanceMatrix.needsUpdate = true; m.visible = n > 0; } }
   let resalta = null;
   const M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), P = new THREE.Vector3(), E = new THREE.Vector3(1, 1, 1), Y = new THREE.Vector3(0, 1, 0);
   const vis = new Map();   /* por hombre: fase de la zancada, reloj de reposo, el movimiento de ahora y el de antes (que se va fundiendo) */
@@ -302,7 +310,7 @@ export async function crearHoplitas({ escena, cap = 96 }) {
     const quieto0 = (k, t) => { const c = C[k]; return { k, f: (Math.max(0, t) * c.fps) % (c.n - 1), v: c.fps }; };
     const sem = V.sem, en = (k, t) => { const c = C[k]; return { k, f: Math.min(Math.max(0, t) * c.fps, c.n - 1), v: c.fps }; };
     const ciclo = (k, fase) => { const c = C[k]; return { k, f: (((fase % 1) + 1) % 1) * (c.n - 1), v: 0 }; };
-    if (!h.vivo) { const r = en('caer' + (1 + Math.floor(sem * 2.999)), ahora - h.muerto.t); r.fam = 'caer'; return r; }
+    if (!h.vivo) { const r = en(formaCaida(sem), ahora - h.muerto.t); r.fam = 'caer'; return r; }
     const vF = h.vx * Math.sin(h.yaw) - h.vz * Math.cos(h.yaw), vel = Math.hypot(h.vx, h.vz), anda = Math.abs(vF) > 0.5 * vel ? vF : vel;
     if (h.huye) { const fH = 0.8 + 0.4 * azar(sem, 31); if (!V.huP) { V.huP = 1; V.paso += azar(sem, 34); }   /* OB-P1v10f: cada uno a su zancada y a destiempo */
       /* OB-P1v10g: cada uno corre con una de dos carreras (huir 09_01, huirB 35_17), para que no huyan en bloque */
@@ -366,6 +374,7 @@ export async function crearHoplitas({ escena, cap = 96 }) {
   function pinta(hombres, camara, ahora, { oculta = null, lejosCam = 0.8, ver = () => true, H = null, adel = 0, vida = null, vidaCtx = null } = {}) {
     const t = ahora + adel, dt = tAnt == null ? 0 : Math.min(0.1, Math.max(0, t - tAnt)); tAnt = t; NCUADRO++;
     if (vida) vida.paso(hombres, t, dt, vidaCtx || {});   /* VIVA-3: respirar, mirar, la oleada y el golpe en los cuerpos */
+    if (LZ_DE !== hombres) { LZ.limpia(); LZ_DE = hombres; }   /* CA16: otra batalla, otro campo */
     for (const b of ['a', 'b']) { for (const tr of T[b]) { tr.limpiar(); if (tr.ik) tr.ik.limpia(); } SIL[b].limpiar(); for (const c of CAPAS[b]) c.limpiar(t); for (const y of YELMOS[b]) y.limpiar(); }
     if (porId.size !== hombres.length) { porId.clear(); for (const h of hombres) porId.set(h.id, h); }
     const cx = camara.position.x, cz = camara.position.z, lista = [];
@@ -506,6 +515,7 @@ export async function crearHoplitas({ escena, cap = 96 }) {
       const var4 = [azar(h.semilla, 1), azar(h.semilla, 2), azar(h.semilla, 3), azar(h.semilla, 4)]; tr.vars(i, var4);
       const c = C[V.k], g = tr.malla.geometry.attributes, a = Math.floor(V.f), b = Math.min(a + 1, c.n - 1), w = V.f - a;
       const mu = !h.vivo && c.suelta != null && t - h.muerto.t > c.suelta ? 4 : 5;   /* el caído suelta la lanza al llegar al suelo (no cruza a otros caídos) */
+      if (mu === 4 && !LZ.tiene(h.id)) { const l = LZ.pon(h, lanzaDe(h), [x, z]); if (l) l.y = H ? H(l.x, l.z) : 0; }   /* CA16: y la deja tendida donde la soltó; ya no se mueve */
       g.aCuadro.setXYZ(i, c.ini + a, c.ini + b, w); g.aCuadro.needsUpdate = true; g.aMuestra.setX(i, mu); g.aMuestra.needsUpdate = true;
       let mf = 0, mw = 0; if (V.pk) { mf = C[V.pk].ini + Math.round(V.pf); mw = 1 - ss((t - V.desde) / V.dur); }
       V.cu = [c.ini + a, c.ini + b, w, mf, mw]; V.cuT = ahora; V.cuN = NCUADRO;
@@ -524,6 +534,9 @@ export async function crearHoplitas({ escena, cap = 96 }) {
     }
     for (const b of ['a', 'b']) SIL[b].malla.visible = SIL[b].malla.count > 0;
     for (const b of ['a', 'b']) for (const tr of T[b]) tr.malla.visible = tr.malla.count > 0;
+    /* CA16: los caídos que no se pintaron (fuera de la imagen o sin pintar) también dejan su lanza, a su lado (sin saber dónde la soltó) */
+    for (const h of hombres) if (!h.vivo && h.muerto && !h.fuera && !LZ.tiene(h.id) && t - h.muerto.t > (C[formaCaida(h.semilla)].suelta ?? 1.2)) { const l = LZ.pon(h); if (l) l.y = H ? H(l.x, l.z) : 0; }
+    pintaLanzas();
   }
   /* hoja de contactos: ocho hombres con el clip k en ocho instantes seguidos (t = reloj, para verlo andar). Los clips separados por comas, uno por bando */
   function tira(ks, t, H, n = 8) {
@@ -888,5 +901,5 @@ export async function crearHoplitas({ escena, cap = 96 }) {
         dedosR: +(cierre('R') ?? NaN).toFixed(1), dedosL: +(cierre('L') ?? NaN).toFixed(1), aspis, antilabe, antilabeEscudo: M0.antilabeEscudo == null ? null : +(M0.antilabeEscudo * 100).toFixed(1), yelmo: !!V.yelmo });
     }
   }
-  return { abierto: v => { ABIERTO = !!v; }, ikDatos: () => ikDatos(), pinta, fila, cuerpo, manos, mideMano, manoDe, aspis: ASPIS, zancadas: () => Object.fromEntries(Object.entries(ZR).map(([k, v]) => [k, [+v.z.toFixed(3), C[k].zancada]])), tira, cabezaEscudo, lanzaDe, vis, ALC, masa: v => { U_MASA.value = v; }, resalta: ponResalta, tiron, tirado: id => TIRADO.get(id) || 0, T, S, clips: C, mallas: () => [...T.a, ...T.b].map(t => t.malla), zancada: C.andarG.zancada };
+  return { abierto: v => { ABIERTO = !!v; }, ikDatos: () => ikDatos(), pinta, fila, cuerpo, manos, mideMano, manoDe, aspis: ASPIS, zancadas: () => Object.fromEntries(Object.entries(ZR).map(([k, v]) => [k, [+v.z.toFixed(3), C[k].zancada]])), tira, cabezaEscudo, lanzaDe, lanzas: () => LZ.lista(), vis, ALC, masa: v => { U_MASA.value = v; }, resalta: ponResalta, tiron, tirado: id => TIRADO.get(id) || 0, T, S, clips: C, mallas: () => [...T.a, ...T.b].map(t => t.malla), zancada: C.andarG.zancada };
 }

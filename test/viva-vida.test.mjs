@@ -5,13 +5,17 @@
      (desde 15 s después): cada uno mueve cabeza o tronco ≥ 3° en cada tramo de 2 s; y dos vecinos nunca empiezan su gesto a la vez (< 0,2 s).
    · CA15: trabada la columna, con su frente ganando suelo ≥ 0,6 s, las filas 1+ llevan el tronco ≥ 8° adelante; perdiéndolo, ≤ 2°.
    · CA12: cada herido se dobla atrás ≥ 15° y sus vecinos de fila se encogen (≥ 6°) y giran la cabeza hacia él (≥ 0,3 rad).
-   · Crisis: las tres últimas filas del ala que cede miran atrás (cabeza ≥ 0,5 rad). */
+   · Crisis: las tres últimas filas del ala que cede miran atrás (cabeza ≥ 0,5 rad).
+   · CA16 (semillas 1 y 3, batalla entera): ≥ 3 formas de caer (lanzas.js formaCaida, la que usa soldados.js); 100 % de los caídos en el suelo al
+     final, donde cayeron (≤ 1 cm; que no se mueven en ningún paso lo mide test/viva-golpes.test.mjs, CA34); ≥ 1 lanza suelta por cada 2 caídos,
+     a ≤ 0,8 m de su caído, y quietas: 0 cm de deriva desde que se tienden hasta el final. */
 import { crearBatallaViva } from '../js/batalla/viva.js';
 import { crearVida } from '../gobierno/maquetas/muro/vida.js';
+import { crearLanzas, formaCaida } from '../gobierno/maquetas/muro/lanzas.js';
 
 const DT = 1 / 30, G = 180 / Math.PI, SEMILLAS = [1, 3, 5];
-const filas = [];
-let mal = 0;
+const filas = [], filas16 = [];
+let mal = 0, mal16 = 0;
 for (const semilla of SEMILLAS) {
   const V = crearBatallaViva({ semilla, bot: 'sensato' }), B = V.B, VI = crearVida();
   const reg = new Map();             /* id → [[t, tr, cy, cx]] */
@@ -19,6 +23,7 @@ for (const semilla of SEMILLAS) {
   const heridos = [];                /* { id, t, vecinos: [ids] } */
   const ola = { gana: [], pierde: [] }, crisisCy = [];
   let tChoque = null, aLaVez = 0;
+  const LZ = crearLanzas(), foto = new Map();   /* CA16: cada lanza tal como se tendió */
   for (let i = 0; i < Math.round(240 / DT) && V.fase !== 'fin'; i++) {
     const ev = V.paso(DT);
     for (const e of ev) { VI.evento(e, B.t); if (e.tipo === 'herido') { const h = B.porId(e.id); if (h && h.vivo && !h.huye) heridos.push({ id: e.id, t: B.t, h, vecinos: B.hombres.filter(o => o.vivo && !o.huye && o.bloque === h.bloque && o.fila === h.fila && Math.abs(o.col - h.col) === 1).map(o => o.id) }); } if (e.tipo === 'choque' && tChoque == null) tChoque = B.t; }
@@ -26,6 +31,7 @@ for (const semilla of SEMILLAS) {
     const ctx = { crisis: { a: null, b: null } };
     for (const s of ['a', 'b']) { const c = V.crisis.filter(x => x.bando === s).pop(), h0 = B.hombres.find(h => h.bando === s), bl = h0 && h0.bloque; if (c && bl && !bl.roto && (B.t - c.t < 14 || bl.moral < 0.6)) ctx.crisis[s] = c.lado; }
     VI.paso(B.hombres, B.t, DT, ctx);
+    for (const h of B.hombres) if (!h.vivo && h.muerto && !h.fuera && !LZ.tiene(h.id) && B.t - h.muerto.t > 1.2) { const l = LZ.pon(h); if (l) foto.set(h.id, [l.x, l.z, l.giro]); }   /* al llegar al suelo (como soldados.js) */
     const yo = B.tu.hombre();
     for (const h of B.hombres) {
       if (!h.vivo || h.huye || h.fuera) continue; const o = VI.de(h.id), inf = VI.info(h.id);
@@ -58,6 +64,17 @@ for (const semilla of SEMILLAS) {
     for (const vid of H.vecinos) { if (heridos.some(o => o.id === vid && Math.abs(o.t - H.t) < 0.8)) continue;   /* herido él también: manda su golpe */
       const wv = (reg.get(vid) || []).filter(r => r[0] >= H.t && r[0] < H.t + 0.7); if (wv.length < 0.6 / DT) continue; vTot++;
       if (Math.max(...wv.map(r => r[1])) * G >= 6 && Math.max(...wv.map(r => Math.abs(r[2]))) >= 0.3) vOk++; else if (process.env.DEPURA) console.log(semilla, H.id, vid, H.t.toFixed(2), Math.max(...wv.map(r => r[1])) * G, Math.max(...wv.map(r => Math.abs(r[2]))), JSON.stringify(VI.info(vid))); } }
+  /* CA16 */
+  if (semilla !== 5) {
+    const caidos = B.hombres.filter(h => !h.vivo && h.muerto && !h.fuera), formas = new Set(caidos.map(h => formaCaida(h.semilla)));
+    const enSuelo = caidos.filter(h => Math.hypot(h.x - h.muerto.x, h.z - h.muerto.z) <= 0.01).length;
+    for (const h of caidos) if (!LZ.tiene(h.id)) { const l = LZ.pon(h); if (l) foto.set(h.id, [l.x, l.z, l.giro]); }   /* los que cayeron en el último segundo */
+    const L = LZ.lista(); let deriva = 0, lejos = 0;
+    for (const l of L) { const f = foto.get(l.id), h = B.porId(l.id); deriva = Math.max(deriva, Math.hypot(l.x - f[0], l.z - f[1]) * 100, Math.abs(l.giro - f[2]) * 100); if (Math.hypot(l.x - h.muerto.x, l.z - h.muerto.z) > 0.8 + 1e-9) lejos++; }
+    const ok16 = formas.size >= 3 && caidos.length > 0 && enSuelo === caidos.length && L.length * 2 >= caidos.length && deriva === 0 && lejos === 0;
+    if (!ok16) mal16++;
+    filas16.push({ semilla, fin: V.fase, caídos: caidos.length, formas: formas.size, 'en el suelo %': caidos.length ? Math.round(100 * enSuelo / caidos.length) : null, lanzas: L.length, 'lanzas por caído': caidos.length ? +(L.length / caidos.length).toFixed(2) : null, 'a > 0,8 m': lejos, 'deriva cm': deriva });
+  }
   const gMin = ola.gana.length ? Math.min(...ola.gana) : null, pMax = ola.pierde.length ? Math.max(...ola.pierde) : null, criMed = crisisCy.length ? crisisCy.filter(c => c >= 0.5).length / crisisCy.length : null;
   const ok = tramos.length === 2 && quietos === 0 && aLaVez === 0 && (gMin == null || gMin >= 8) && (pMax == null || pMax <= 2) && ola.gana.length > 0 && heridos.length > 0 && hOk === hTot && vOk === vTot && (criMed == null || criMed >= 0.9);
   if (!ok) mal++;
@@ -65,4 +82,6 @@ for (const semilla of SEMILLAS) {
 }
 console.table(filas);
 console.log(mal ? `NO APTO · VIVA-3 (CA12, CA14, CA15): ${mal} semilla(s) fallan` : 'APTO · VIVA-3 (CA12, CA14, CA15)');
-process.exit(mal ? 1 : 0);
+console.table(filas16);
+console.log(mal16 ? `NO APTO · VIVA-3 (CA16): ${mal16} semilla(s) fallan` : 'APTO · VIVA-3 (CA16: formas de caer, caídos en el suelo, lanzas sueltas quietas)');
+process.exit(mal || mal16 ? 1 : 0);
