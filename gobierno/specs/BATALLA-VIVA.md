@@ -192,11 +192,11 @@
 Frases de pantalla, tal cual. Las citas las repasa la skill `historia` en VIVA-4 antes de enseñarlas.
 | Momento | Se lee y se oye | Fuente | Dictamen |
 |---|---|---|---|
-| Arenga (E1) | «¡Hombro con hombro! ¡Tu escudo guarda al de tu izquierda!» | Tucídides 5.71: cada hombre se arrima al escudo del de su derecha | Probable: la frase es nuestra; la idea, atestiguada |
+| Arenga (E1) | «¡Hombro con hombro! ¡Tu escudo guarda al de tu izquierda!» | Tucídides 5.71.1: cada hombre se arrima al escudo del de su derecha, y así la línea deriva a la derecha | Probable: la frase es nuestra; la idea, atestiguada (VIVA-4: cuadra; el escudo propio cubre al de la izquierda) |
 | Respuesta del muro | Un grito seco y los escudos arriba | — | Licencia de juego |
-| Marcha (E2) | Peán cantado; sin texto | Jenofonte, Anábasis 1.8.17; Tucídides 5.70 | Histórico |
+| Marcha (E2) | Peán cantado; sin texto | Jenofonte, Anábasis 1.8.17 (cantan el peán al avanzar); Tucídides 5.70 (los espartanos marchan despacio, al son de flautas, para no romper la fila) | Histórico (VIVA-4: 5.70 habla de flautas, no de peán; se cita para el paso, no para el canto) |
 | Carga (E3) | «¡Eleleú!» | Jenofonte, Anábasis 1.8.18 (el grito a Enialio) | Histórico |
-| Órdenes | «¡Avanzad!» · «¡Empujad!» · «¡Aguantad!» | El empuje de escudos: Tucídides 4.96 (Delio) | Probable: cómo era el empuje se discute; las voces son nuestras |
+| Órdenes | «¡Avanzad!» · «¡Empujad!» · «¡Aguantad!» | El empuje de escudos (*ōthismos aspidōn*): Tucídides 4.96.2 (Delio, 424 a.C.) | Probable: cómo era el empuje se discute; las voces son nuestras (VIVA-4: cita comprobada) |
 | Respuesta a la orden | «¡Hou!» | — | Licencia de juego |
 | Tras «¡Empujad!» | Jadeos; sin texto | — | Licencia de juego (el precio de la orden) |
 | Victoria (E10) | «Argos huye. El campo es tuyo.» y, debajo, «Aquí se alzará el trofeo.» | El trofeo se levantaba donde el enemigo giró (*tropé*) | Histórico |
