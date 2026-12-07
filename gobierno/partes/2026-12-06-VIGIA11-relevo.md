@@ -77,6 +77,9 @@ VIVA-2 (6,03 M, tope 6): batalla entera de 2–3 min sin guion (marcha, choque, 
 ## Última hora (07/12 15:52): VIVA-3 a medias → VIVA-4 abierta (con arreglo de CA12 primero)
 VIVA-3 (4,48 M): hombres que respiran, filas que se vencen, herido que se dobla, caídos con su lanza; CA14–CA17 ✔, CA12 ✘; examen «El golpe llega» 6,5, «Hombres y móvil» 7,0. Abierta **VIVA-4** (etiqueta tarea:VIVA-4; 3,5 M, tope 7) con el arreglo de CA12 primero. PN13 pausado (no por el vigía): preguntado al usuario si sigue.
 
+## Última hora (07/12 17:46): VIVA-4 cerrada → VIVA-5 abierta
+VIVA-4 (4,76 M): arenga y tres órdenes con voz y «¡Hou!», la derrota dice por qué; CA18–CA22 ✔; CA12 ✘ retirado (2 intentos). Examen «Tú cuentas» 7; se puede enseñar con reservas. Página v17. Abierta **VIVA-5** (etiqueta tarea:VIVA-5). Después VIVA-X (examen) y VIVA-6 (al juego).
+
 ## Politeia (cadena PN8 → PN12, examen PN13, en `pl10-motor`)
 PN7g 7,5 (4,05 M, pasó el doble del tope: avisado); PN8 **8,2** (4,19 M); PN9 **8,1** (5,10 M); PN10 en marcha. Vuelta A ≈ 39 M de ~70.
 Leve que arrastra tres tareas: tocar con la cámara girando elige al de al lado (en PN10 con prioridad).
