@@ -8,6 +8,7 @@ todo el trabajo que se está haciendo»). El texto entero de antes sigue en git:
 Lo hecho, con su commit y su parte, está en `TABLERO.md`.
 
 ## Decisiones del usuario (literal o casi)
+- 07/12/2026 (19:43 UTC) — **VIVA-5 cerrada** (4,47 M): polvo al chocar, cámara de cine que se aparta y vuelve, huida en abanico, aclamación; examen 7,0/7,0. Abierto **VIVA-X**, examen de puerta de la batalla viva.
 - 07/12/2026 (17:46 UTC) — **VIVA-4 cerrada** (4,76 M): arenga y órdenes con voz («¡Avanzad! / ¡Empujad! / ¡Aguantad!» y «¡Hou!»), la derrota dice por qué; el herido sigue sin leerse desde el hombro (CA12 retirado tras dos intentos). Abierta **VIVA-5** (la huella).
 - 07/12/2026 (15:52 UTC) — **VIVA-3 cerrada a medias** (4,48 M): la línea respira, las filas empujan y ceden, el herido se dobla (pero no se lee desde el hombro: CA12 ✘); «El golpe llega» 6,5. Abierta **VIVA-4** con el arreglo del herido primero.
 - 07/12/2026 (14:20 UTC) — **VIVA-2 cerrada** (6,03 M): ya es una batalla entera jugable (2–3 min, oleadas, órdenes con voz, crisis, veredicto, «Otra vez»); examen 7,0/7,5/7,0. Abierta **VIVA-3** (el golpe llega).
