@@ -15,7 +15,7 @@ const { chromium } = createRequire(RAIZ + 'x.js')('playwright');
 const srv = spawn('python3', ['-m', 'http.server', String(PUERTO), '--bind', '127.0.0.1'], { cwd: RAIZ, stdio: 'ignore' });
 await new Promise(r => setTimeout(r, 900));
 const br = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
-let errores = 0, mal = 0, R;
+let errores = 0, mal = 0, R, VP, VS;
 const bien = (ok, txt) => { console.log((ok ? 'bien ' : 'MAL  ') + txt); if (!ok) mal++; };
 try {
   const pg = await br.newPage({ viewport: { width: 844, height: 390 } });
@@ -27,6 +27,12 @@ try {
     const M = window.__muro; M.pintar(false); let k = 0; while (M.reloj() < 30 && k++ < 2000) M.cuadro(1 / 30);
     return { sonidos: M.sonidos.map(s => ({ t: s.t, grupo: s.grupo, rol: s.rol, v: s.v })), caen: M.caen.slice(), fin: M.reloj() };
   });
+  /* VIVA-7 · nunca silencio muerto: la batalla viva con el bot pasivo (tu muro quieto) corre 60 s sin pintar; la cama no se corta (una nota cada ≤ 9,5 s,
+     las muestras duran 9 s) y Argos suena al acercarse. Con el bot sensato, el peán se encadena de la marcha al choque (≤ 4 s entre frases). */
+  const viva = async (sem, bot, seg) => { await pg.goto(BASE + `gobierno/maquetas/muro/?batalla=1&manual=1&semilla=${sem}&bot=${bot}`, { waitUntil: 'load' });
+    await pg.waitForFunction(() => window.__muro && window.__muro.listo, null, { timeout: 120000 });
+    return pg.evaluate(seg => { const M = window.__muro; M.pintar(false); const r0 = M.reloj(); let k = 0; while (M.reloj() - r0 < seg && k++ < 20000) M.cuadro(1 / 30); return M.sonidos.filter(s => s.t >= r0).map(s => ({ t: s.t - r0, grupo: s.grupo, rol: s.rol })); }, seg); };
+  VP = await viva(2, 'pasivo', 60); VS = await viva(3, 'sensato', 45);
 } finally { await br.close(); srv.kill(); }
 
 const S = R.sonidos, MOMENTOS = ['calma', 'marcha', 'carga', 'choque', 'fragor', 'caida', 'aclamacion', 'huida'];
@@ -52,6 +58,13 @@ bien(hueco <= 1.0, `hueco más largo desde el 8: ${hueco.toFixed(2)} s (a los ${
 const energia = (a, b) => S.filter(s => s.t >= a && s.t < b).reduce((q, s) => q + s.v * s.v, 0);
 const eM = energia(2, 7) / 5, eC = tC != null ? energia(tC - 0.1, tC + 0.9) : 0, dB = 10 * Math.log10(eC / Math.max(eM, 1e-6));
 bien(dB >= 8, `el segundo del choque suma ${dB.toFixed(1)} dB más que la media de la marcha (≥ 8; aproximado por volúmenes)`);
+/* VIVA-7: sin silencio muerto en la batalla viva */
+const maxHueco = (a, de, a2) => { const x = a.map(s => s.t).filter(t => t >= de && t <= a2).sort((p, q) => p - q); let m = 0; for (let i = 1; i < x.length; i++) m = Math.max(m, x[i] - x[i - 1]); return Math.max(m, x.length ? x[0] - de : a2 - de, x.length ? a2 - x[x.length - 1] : 0); };
+const camaP = VP.filter(s => s.rol === 'cama'), camaS = VS.filter(s => s.rol === 'cama');
+bien(maxHueco(camaP, 0, 60) <= 9.5 && maxHueco(camaS, 0, 45) <= 9.5, `cama (viento y murmullo) sin cortes en la pasiva (hueco ${maxHueco(camaP, 0, 60).toFixed(1)} s) y en la sensata (${maxHueco(camaS, 0, 45).toFixed(1)} s; ≤ 9,5)`);
+bien(VP.filter(s => s.rol === 'enemigo').length >= 10, `Argos suena al acercarse con tu muro quieto: ${VP.filter(s => s.rol === 'enemigo').length} notas en 60 s (≥ 10)`);
+const tCh = (VS.find(s => s.rol === 'choque') || { t: 37 }).t, pean = VS.filter(s => s.rol === 'marcha' && s.grupo === 'canto').map(s => s.t), aul = VS.filter(s => s.grupo === 'aulos');
+bien(pean.length >= 8 && maxHueco(pean.map(t => ({ t })), pean[0], tCh - 4) <= 4.2 && aul.length >= 2, `peán encadenado: ${pean.length} frases, la mayor pausa ${maxHueco(pean.map(t => ({ t })), pean[0], tCh - 4).toFixed(1)} s (≤ 4,2) y ${aul.length} frases de aulós`);
 bien(errores === 0, `${errores} errores de consola`);
 console.log(mal ? `NO PASA · ${mal} fallos` : 'PASA · el choque de 30 s suena entero');
 process.exit(mal ? 1 : 0);

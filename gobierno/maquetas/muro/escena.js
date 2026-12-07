@@ -187,7 +187,7 @@ function sue(rol, grupo, v, pan, ev, vivo) { const i = rol === 'clang' ? 2 + (ev
 const PASO_M = 0.73;   /* m entre dos pisadas: media zancada de la marcha (soldados.js, zancadas de 'marcha' ≈ 1,46 m) */
 const PT = { az: null, hecho: {} };
 const azarDe = s => { let a = (s >>> 0) || 1; return () => { a ^= a << 13; a >>>= 0; a ^= a >>> 17; a ^= a << 5; a >>>= 0; return a / 4294967296; }; };
-function partituraInicia(sem = SEMILLA) { Object.assign(PT, { marcha: null, rompe: null, olaB: 0, ultOrden: null, az: azarDe(sem * 7919 + 13), hecho: {}, ultimo: -9, dAnt: null, vC: 0, carga: null, choque: null, recorrido: 0, pie: 0, xA: null, zA: null, sigHuye: 23.5 }); }
+function partituraInicia(sem = SEMILLA) { Object.assign(PT, { marcha: null, rompe: null, olaB: 0, ultOrden: null, az: azarDe(sem * 7919 + 13), hecho: {}, ultimo: -9, dAnt: null, vC: 0, carga: null, choque: null, recorrido: 0, pie: 0, xA: null, zA: null, sigHuye: 23.5, vs: null }); }
 /* una nota de la partitura: se apunta y, si hay sonido en la página, suena (r: retraso en s; i: variante fija, desde 1) */
 function nota(rol, grupo, v, pan = 0, r = 0, i = 0) {
   const n = (window.Sonido && window.Sonido.BANCO && window.Sonido.BANCO[grupo]) || VARIANTES[grupo] || 1; i = i || 1 + Math.floor(PT.az() * n);
@@ -224,7 +224,7 @@ function partitura() {
   if (PT.choque == null) {
     if (PT.xA != null) PT.recorrido += Math.hypot(a.x - PT.xA, a.z - PT.zA); PT.xA = a.x; PT.zA = a.z;
     if (PT.recorrido >= PASO_M) { PT.recorrido -= PASO_M; PT.pie ^= 1; const p = PT.pie ? -0.25 : 0.25;
-      nota('marcha', 'paso', 0.3, p); nota('marcha', 'paso', 0.12, -p * 3, al(0.03, 0.09)); nota('marcha', 'paso', 0.09, p * 3, al(0.06, 0.14));
+      const kp = BATALLA ? 1.2 : 1; nota('marcha', 'paso', 0.3 * kp, p); nota('marcha', 'paso', 0.12 * kp, -p * 3, al(0.03, 0.09)); nota('marcha', 'paso', 0.09 * kp, p * 3, al(0.06, 0.14));   /* VIVA-7: en la batalla viva los pasos van más presentes */
       if (az() < 0.2) nota('marcha', 'escudo', 0.07, al(-0.8, 0.8), al(0, 0.2)); }
   }
   unaM('pean1', 1.8, () => nota('marcha', 'canto', 0.3, -0.15, 0, 1)); unaM('pean2', 4.1, () => nota('marcha', 'canto', 0.3, 0.15, 0, 2));
@@ -248,6 +248,55 @@ function partitura() {
   unaH('panico3', 27.4, () => nota('huida', 'panico', 0.14, 0.3, 0, 3)); unaH('aclama3', 28.6, () => nota('aclamacion', 'aclamacion', 0.45, -0.2));
   if (tH >= PT.sigHuye && tH < 30) { const v = 0.32 * Math.exp(-(tH - 23.5) / 3.2); PT.sigHuye = tH + al(0.22, 0.34); nota('huida', 'paso', Math.max(0.03, v), al(-0.6, 0.6)); }
   if (tH > 23 && (!BATALLA || tH < 34) && tCuadro - PT.ultimo > 0.55) nota('huida', az() < 0.5 ? 'grito' : 'paso', 0.12, al(-0.7, 0.7));
+  if (BATALLA) vivaSuena(a, o, d);
+}
+/* ---------- VIVA-7 · EL SONIDO DE LA BATALLA VIVA (solo con ?batalla=1) ----------
+   Nunca silencio muerto: una cama (viento y el murmullo lejano de los dos ejércitos) que no se corta; la marcha con peán encadenado, aulós, roce de
+   armas, respiración de los de al lado y pasos; Argos que canta y golpea los escudos al acercarse (también si tu muro está quieto); la crisis, con
+   cuerno, gritos de alarma y el fragor doblado por el ala que cede; y el jadeo tras «¡Empujad!». Todo apuntado con nota()/dice() (lo mezclan los grabadores). */
+function vivaSuena(a, o, d) {
+  const S = PT.vs || (PT.vs = { r: azarDe(SEMILLA * 31 + 5), cv: -9, cm: -9, pean: -9, nPean: 0, aul: -9, nAul: 0, roce: -9, resp: -9, enSig: -9, enPean: -9, jad: -9, cri: null, crT: -9, xa: null, za: null, xo: null, zo: null, tB: null, vA: 0, vO: 0 });
+  const r = S.r, al = (x, y) => x + r() * (y - x), ahora = tCuadro, t = B.t, dt = S.tB == null ? 0 : t - S.tB; S.tB = t;
+  if (dt > 0) { if (S.xa != null) { S.vA += (Math.hypot(a.x - S.xa, a.z - S.za) / dt - S.vA) * 0.1; S.vO += (Math.hypot(o.x - S.xo, o.z - S.zo) / dt - S.vO) * 0.1; } S.xa = a.x; S.za = a.z; S.xo = o.x; S.zo = o.z; }
+  /* 1 · la cama: viento y murmullo lejano, sin cortes (las muestras duran 9 s; se pisan un poco) */
+  if (ahora >= S.cv) { nota('cama', 'viento', 0.14, al(-0.3, 0.3), 0, 1); S.cv = ahora + 8.2; }
+  if (ahora >= S.cm) { nota('cama', 'masa', PT.choque == null ? 0.1 : 0.08, al(-0.2, 0.2), 0, 1); S.cm = ahora + 8.8; }
+  const antes = PT.choque == null && PT.rompe == null;
+  /* 2 · la marcha: mientras tu muro anda */
+  if (antes && PT.marcha != null && S.vA > 0.3) {
+    if (ahora >= S.pean) { nota('marcha', 'canto', 0.14, al(-0.2, 0.2), 0, 1 + S.nPean % 2); S.nPean++; S.pean = ahora + (S.nPean % 3 ? 2.25 : 3.6); }   /* dos frases seguidas y un respiro corto */
+    if (ahora >= S.aul) { nota('marcha', 'aulos', 0.12, 0.25 * (S.nAul % 2 ? 1 : -1), 0, 1 + S.nAul % 2); S.aul = ahora + (S.nAul % 2 ? 6.9 : 7.3); S.nAul++; }
+    if (ahora >= S.roce) { S.roce = ahora + al(0.35, 0.7); const q = r(); nota('marcha', q < 0.45 ? 'escudo' : q < 0.8 ? 'madera' : 'hierro', al(0.05, 0.1), al(-0.9, 0.9), 0, 1 + Math.floor(r() * 4)); }
+    if (ahora >= S.resp) { S.resp = ahora + al(2.2, 3.2); nota('marcha', 'esfuerzo', al(0.1, 0.16), al(-0.8, 0.8), 0, 1 + Math.floor(r() * 3)); }
+  }
+  /* 3 · Argos al acercarse: golpea los escudos a compás y canta a lo lejos, esté tu muro quieto o no */
+  if (antes && S.vO > 0.3 && d < 70) {
+    const k = Math.max(0.25, 1 - d / 70);
+    if (ahora >= S.enSig) { S.enSig = ahora + al(0.8, 0.95); nota('enemigo', 'escudo', 0.1 + 0.2 * k, 0.55, 0, 1 + Math.floor(r() * 4)); if (r() < 0.5) nota('enemigo', 'madera', 0.08 + 0.12 * k, 0.4, 0.12, 1 + Math.floor(r() * 4)); }
+    if (ahora >= S.enPean) { S.enPean = ahora + 2.7; nota('enemigo', 'canto', 0.1 + 0.2 * k, -0.55, 0, 1 + S.nPean % 2); }
+  }
+  /* 4 · la crisis: el fragor se dobla por el ala que cede mientras dura (misma regla que la imagen: 14 s o moral < 0,6) */
+  if (S.cri) {
+    const c = S.cri, h0 = B.hombres.find(h => h.bando === c.bando), bl = h0 && h0.bloque;
+    if (!bl || bl.roto || (t - c.t >= 14 && bl.moral >= 0.6)) { nota('crisis', 'esfuerzo', 0.35, c.p * 0.5, 0, 1 + Math.floor(r() * 3)); nota('crisis', 'esfuerzo', 0.28, c.p * 0.4, 0.5, 1 + Math.floor(r() * 3)); S.cri = null; }
+    else if (ahora >= S.crT) { const k = Math.min(1, (t - c.t) / 1.5); S.crT = ahora + al(0.12, 0.22); const q = r(), g = q < 0.3 ? 'escudo' : q < 0.5 ? 'hierro' : q < 0.65 ? 'empuje' : q < 0.8 ? 'madera' : 'grito';
+      nota('crisis', g, al(0.2, 0.32) * k * (g === 'grito' ? 0.7 : 1), c.p * al(0.55, 1), 0, 1 + Math.floor(r() * 2)); }
+  }
+  /* 5 · el jadeo: mientras empujas se les oye respirar, y cuando se cansan, más */
+  const m = V && V.fase !== 'fin' ? V.estado().a.modo : null;
+  if ((m === 'empuja' || m === 'jadea') && ahora >= S.jad) { S.jad = ahora + (m === 'jadea' ? 1.4 : 2.1); nota('jadeo', 'esfuerzo', m === 'jadea' ? 0.5 : 0.34, al(-0.7, 0.7), 0, 1 + Math.floor(r() * 3)); }
+}
+/* VIVA-7: empieza una crisis (evento 'crisis' del diario): cuerno, gritos de alarma y, desde ya, el fragor doblado por ese lado */
+function crisisSuena(e) {
+  const p = (e.bando === 'a') === (e.lado === 'der') ? 0.7 : -0.7, S = PT.vs;
+  if (S) { S.cri = { t: B.t, bando: e.bando, lado: e.lado, p }; S.crT = 0; }
+  if (e.bando === 'a') {   /* tu ala cede: cuerno grave, «¡Cubrid el flanco!» / «¡Aguantad!» y el coro que se cierra */
+    nota('crisis', 'cuerno', 0.6, p * 0.4, 0, 2); nota('crisis', 'coro', 0.7, p, 0.35, 1); nota('crisis', 'grito', 0.6, p, 0.6, 2); nota('crisis', 'masa', 0.4, p, 0.2, 1);
+    dice(PT.az() < 0.5 ? 'gr-flanco-20' : 'gr-flanco-21', 0.95, 0.5); dice(PT.az() < 0.5 ? 'gr-aguantar-13' : 'gr-aguantar-14', 0.95, 2.1);
+  } else {   /* el ala de Argos cede: cuerno agudo nuestro, gritos de ánimo y aclamación */
+    nota('crisis', 'cuerno', 0.5, -p * 0.4, 0, 1); nota('crisis', 'aclamacion', 0.55, -p, 0.6, 1); nota('crisis', 'coro', 0.6, -p, 0.2, 1);
+    dice(PT.az() < 0.5 ? 'gr-enemigo-cede-29' : 'gr-enemigo-cede-30', 0.9, 0.8);
+  }
 }
 const CAM_MIN = 1.25;   /* m mínimos entre la cámara del hombro y el yelmo de tu hombre */
 const TU = { col: 7 };   /* tu hombre: la primera fila, la punta derecha (el sitio del jefe en la falange griega: Tucídides 5.71; Heródoto 6.111) */
@@ -584,7 +633,7 @@ function banda() {
   $('espF').style.setProperty('--p', (p < 0 ? Math.round(-p * 100) : 0) + '%');
 }
 function ponVista(v) { vista = v; document.body.classList.toggle('arriba', v === 'arriba'); $('bVista').textContent = v === 'arriba' ? 'Cerca' : 'Arriba'; $('of').hidden = v === 'arriba'; $('ordenes').hidden = v !== 'arriba'; B.tu.auto = v === 'arriba' || GUION || Q.has('auto'); if (GUION) { $('of').hidden = true; $('ordenes').hidden = true; $('bVista').textContent = v === 'arriba' ? 'Cerca' : 'Arriba'; }
-  if (BATALLA) { $('ordenes').hidden = true; $('mando').hidden = false; B.tu.auto = v === 'arriba' || !!BOT || Q.has('auto'); }
+  if (BATALLA) { $('ordenes').hidden = true; $('mando').hidden = false; B.tu.auto = !!BOT || Q.has('auto'); }   /* VIVA-7: mirar desde arriba NO manda por ti: tu hombre se porta igual mires desde donde mires (solo el bot o ?auto lo ponen en automático) */
   camLista = false; }
 
 /* ---------- los dedos ---------- */
@@ -657,7 +706,7 @@ function vivaEventos(L, callado = false) {
   for (const e of L) {
     if (e.tipo === 'orden') ordenSe(e, callado);
     else if (e.tipo === 'oleada' && e.ala == null) { PT.olaB = Math.min(0.8, (PT.olaB || 0) + 0.45); if (!callado && PT.az) nota('fragor', 'empuje', 0.32, PT.az() * 1.4 - 0.7); }
-    else if (e.tipo === 'crisis' && !callado && PT.az) { const p = (e.bando === 'a') === (e.lado === 'der') ? 0.7 : -0.7; nota('fragor', 'grito', 0.6, p); nota('fragor', 'grito', 0.45, p * 0.7, 0.25); nota('fragor', 'grito', 0.4, p * 0.5, 0.6); }   /* la crisis: gritos por el ala que cede, sin rótulos */
+    else if (e.tipo === 'crisis' && !callado && PT.az) crisisSuena(e);   /* VIVA-7: la crisis se oye (cuerno, gritos de alarma, fragor doblado) */
     else if (e.tipo === 'comba' && !callado && PT.az) { const p = (e.bando === 'a') === (e.lado === 'der') ? 0.6 : -0.6; nota('fragor', 'grito', 0.45, p); nota('fragor', 'grito', 0.32, p * 0.6, 0.3); }
     else if (e.tipo === 'fase' && e.fase === 'marcha') PT.marcha = B.t;
     else if (e.tipo === 'fase' && e.fase === 'huida') { PT.rompe = B.t; const R = V.resumen(); if (VIDA && R.rompeQuien) VIDA.aclama(B.t + 0.5, R.rompeQuien === 'a' ? 'b' : 'a'); window.__muro.aclama = { t: B.t + 0.5, bando: R.rompeQuien === 'a' ? 'b' : 'a' }; }   /* VIVA-5 · CA26: el que gana aclama (vida.js), donde ya suena la aclamación */
@@ -674,6 +723,7 @@ function ordenSe(e, callado) {
   v.replaceChildren(b, r); v.classList.remove('larga'); v.classList.add('ve'); VZ.hasta = reloj + T.texto; VZ.hou = reloj + T.hou;
   /* VIVA-4 · CA18: la voz grabada del capitán ya; el «¡Hou!» del muro a T.hou; el gesto en ola de atrás adelante (vida.js) */
   dice(e.voz || 'viva-' + e.nombre, 0.95, T.voz); if (PT.az) { nota('orden', 'coro', 0.75, 0, T.hou); nota('orden', 'grito', 0.4, 0.3, T.hou + 0.04); }
+  if (e.nombre === 'empujad' && PT.az) { const r0 = T.hou + 1.1; dice(JADEO[(VZ.nJ = (VZ.nJ || 0) + 1) % 4], 0.9, r0); nota('jadeo', 'esfuerzo', 0.6, -0.4, r0 + 0.1, 1); nota('jadeo', 'esfuerzo', 0.5, 0.45, r0 + 0.5, 2); nota('jadeo', 'esfuerzo', 0.45, 0, r0 + 1.0, 3); }   /* VIVA-7: tras «¡Empujad!», el jadeo siempre */
   if (VIDA) VIDA.orden(B.t, 'a', T);
   marcaMando();
 }
