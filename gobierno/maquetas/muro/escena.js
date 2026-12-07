@@ -243,7 +243,7 @@ function partitura() {
     }
   }
   /* (6) la huida: tu muro aclama, Argos grita de pánico a lo lejos y sus pasos se alejan */
-  unaH('panico1', 23.3, () => nota('huida', 'panico', 0.3, 0.55, 0, 1)); unaH('aclama1', 23.6, () => { nota('aclamacion', 'aclamacion', 0.65, -0.1); nota('aclamacion', 'grito', 0.35, 0.3, 0.4); });
+  unaH('panico1', 23.3, () => nota('huida', 'panico', 0.3, 0.55, 0, 1)); unaH('aclama1', 23.6, () => { if (VIDA) VIDA.aclama(B.t, 'a'); nota('aclamacion', 'aclamacion', 0.65, -0.1); nota('aclamacion', 'grito', 0.35, 0.3, 0.4); });
   unaH('panico2', 25.2, () => nota('huida', 'panico', 0.22, -0.5, 0, 2)); unaH('aclama2', 26.3, () => { nota('aclamacion', 'aclamacion', 0.55, 0.15); nota('aclamacion', 'coro', 0.4, 0, 0.6); });
   unaH('panico3', 27.4, () => nota('huida', 'panico', 0.14, 0.3, 0, 3)); unaH('aclama3', 28.6, () => nota('aclamacion', 'aclamacion', 0.45, -0.2));
   if (tH >= PT.sigHuye && tH < 30) { const v = 0.32 * Math.exp(-(tH - 23.5) / 3.2); PT.sigHuye = tH + al(0.22, 0.34); nota('huida', 'paso', Math.max(0.03, v), al(-0.6, 0.6)); }
@@ -646,7 +646,7 @@ function vivaEventos(L, callado = false) {
     else if (e.tipo === 'crisis' && !callado && PT.az) { const p = (e.bando === 'a') === (e.lado === 'der') ? 0.7 : -0.7; nota('fragor', 'grito', 0.6, p); nota('fragor', 'grito', 0.45, p * 0.7, 0.25); nota('fragor', 'grito', 0.4, p * 0.5, 0.6); }   /* la crisis: gritos por el ala que cede, sin rótulos */
     else if (e.tipo === 'comba' && !callado && PT.az) { const p = (e.bando === 'a') === (e.lado === 'der') ? 0.6 : -0.6; nota('fragor', 'grito', 0.45, p); nota('fragor', 'grito', 0.32, p * 0.6, 0.3); }
     else if (e.tipo === 'fase' && e.fase === 'marcha') PT.marcha = B.t;
-    else if (e.tipo === 'fase' && e.fase === 'huida') PT.rompe = B.t;
+    else if (e.tipo === 'fase' && e.fase === 'huida') { PT.rompe = B.t; const R = V.resumen(); if (VIDA && R.rompeQuien) VIDA.aclama(B.t + 0.5, R.rompeQuien === 'a' ? 'b' : 'a'); window.__muro.aclama = { t: B.t + 0.5, bando: R.rompeQuien === 'a' ? 'b' : 'a' }; }   /* VIVA-5 · CA26: el que gana aclama (vida.js), donde ya suena la aclamación */
   }
   if (V.veredicto && $('veredicto').hidden) muestraVeredicto();
 }
@@ -824,7 +824,8 @@ window.__muro.cuadro = dt => { avanza(dt); return B ? B.t : 0; };
 window.__muro.reloj = () => reloj;
 window.__muro.reinicia = sem => { window.__muro.semilla = sem; momento('mano'); pausa = false; };   /* otro duelo con otra semilla (la medida junta varios: los de delante de Argos se acaban) */
 window.__muro.corre = (n, dt = 1 / 30) => { for (let i = 0; i < n; i++) avanza(dt); return reloj; };   /* n cuadros seguidos (sin pintar si pintar(false)) */
-window.__muro.pintar = p => { pintar = !!p; };            /* false: simula sin pintar (para medir deprisa) */
+window.__muro.pintar = p => { pintar = !!p; };
+window.__muro.vida = VIDA;   /* VIVA-5: la prueba de la aclamación la lleva sin pintar */            /* false: simula sin pintar (para medir deprisa) */
 window.__muro.sinChispas = o => { oculta = o === true; modoCH = typeof o === 'string' ? o : 0; };   /* true: ninguna; 'chispas' o 'destello': solo eso */
 window.__muro.sinAviso = o => { sinAviso = !!o; };      /* para medir qué píxeles son el aviso de la lanza (CA1) */       /* para medir qué píxeles son de las chispas */
 window.__muro.rival = () => { const yo = B.tu.hombre(), r = yo && (yo.rival || B.rivalDe(yo)); return r ? { id: r.id, fase: r.d.fase, x: r.x, z: r.z, vida: r.vida } : null; };

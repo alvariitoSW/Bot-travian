@@ -36,6 +36,8 @@ const ANG = Math.PI / 180;
 const fr = y => [Math.sin(y), -Math.cos(y)], de = y => [Math.cos(y), Math.sin(y)];
 const angDif = (a, b) => { let d = (a - b) % (2 * Math.PI); if (d > Math.PI) d -= 2 * Math.PI; if (d < -Math.PI) d += 2 * Math.PI; return d; };
 
+/* VIVA-5: azar fijo por hombre y canal (0–1), de su semilla */
+const azH = (s, k) => { const v = Math.sin(s * 9301.7 + k * 49297.3) * 43758.5453; return v - Math.floor(v); };
 export function crearBatalla({ semilla = 1, bloques = [], tu = null, vivo = false, larga = false } = {}) {
   const rnd = crearAzar(semilla), rnd2 = crearAzar((semilla * 7919 + 104729) >>> 0), H = [], BL = [], porId = new Map();
   const B = { t: 0, larga: !!larga, hombres: H, bloques: BL, eventos: [], D: vivo ? Object.assign({}, DUELO, VIVO) : DUELO };   /* CERCA-1: vivo = el duelo jugable, con amago, tanteo y ritmo irregular */
@@ -150,7 +152,12 @@ export function crearBatalla({ semilla = 1, bloques = [], tu = null, vivo = fals
     for (const h of H) {
       if (!h.vivo || h.fuera) continue; const b = h.bloque;
       let tx, tz, vmax;
-      if (h.huye) { const [Fx, Fz] = fr(b.yaw); tx = h.x - Fx * 10 + (h.semilla - 0.5) * 4; tz = h.z - Fz * 10; vmax = MURO.vCorre; }
+      if (h.huye && !B.larga) { const [Fx, Fz] = fr(b.yaw); tx = h.x - Fx * 10 + (h.semilla - 0.5) * 4; tz = h.z - Fz * 10; vmax = MURO.vCorre; }   /* el choque de 30 s y sus momentos: la huida de siempre (lo mide ob-p1-atraviesa) */
+      else if (h.huye) { const [Fx, Fz] = fr(b.yaw), Lx = -Fz, Lz = Fx, s = h.semilla;   /* VIVA-5 · CA26: cada uno a su paso y por su camino (abanico y algo de zigzag); el azar, de su semilla */
+        if (h.hx0 == null) { h.hx0 = h.x; h.hz0 = h.z; h.hLado = Math.sign(((h.x - b.x) * Lx + (h.z - b.z) * Lz) + (azH(s, 1) - 0.5) * 6) || 1; }
+        const d = -((h.x - h.hx0) * Fx + (h.z - h.hz0) * Fz), lat = (h.x - h.hx0) * Lx + (h.z - h.hz0) * Lz, ab = (A, dd) => h.hLado * A * Math.min(1, Math.max(0, dd) / 8) + 0.7 * Math.sin(dd * (0.35 + 0.25 * azH(s, 3)) + azH(s, 4) * 6.3);
+        const A = 3 + 5 * azH(s, 2), dl = ab(A, d + 5) - lat; tx = h.x - Fx * 5 + Lx * dl; tz = h.z - Fz * 5 + Lz * dl;
+        cerca(h.x, h.z, 2.2, o => { if (o === h || !o.huye || !o.vivo || o.fuera || o.bando !== h.bando) return; const ex = h.x - o.x, ez = h.z - o.z, e = Math.hypot(ex, ez) || 1e-3; if (e < 2.2) { tx += ex / e * (2.2 - e) * 4; tz += ez / e * (2.2 - e) * 4; } });   /* no corren pegados: se abren del que tienen al lado */ vmax = MURO.vCorre * (0.7 + 0.45 * azH(s, 5)); }
       else { [tx, tz] = puesto(h); vmax = Math.hypot(tx - h.x, tz - h.z) > 2.5 ? MURO.vCorre * 0.8 : MURO.vHombre; }
       let dx = (tx - h.x) * 2.5, dz = (tz - h.z) * 2.5; const L = Math.hypot(dx, dz); if (L > vmax) { dx *= vmax / L; dz *= vmax / L; }
       const a = Math.min(1, 6 * dt); h.vx += (dx - h.vx) * a; h.vz += (dz - h.vz) * a; h.x += h.vx * dt; h.z += h.vz * dt;

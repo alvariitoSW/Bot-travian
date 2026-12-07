@@ -238,7 +238,8 @@ const DORY = 0.23;   /* m que se adelanta la lanza en la mano (agarre por el ter
 export const CERCA = { n: 22, d: [13, 32, 80] };   /* cuántos con el nivel fino y hasta qué distancia (m) cada nivel */
 /* cuánto dura la mezcla al entrar en cada movimiento (s) */
 const OFS = false;   /* v10c: arranque de los que empujan por su sitio en la fila (apagado: subía los cruces de los momentos del duelo) */
-const HUIDAS = ['huir', 'huirB'];   /* OB-P1v10g: huirA (16_55) fuera: su lanza baja cruzaba al compañero de delante */
+const HUIDAS = ['huir', 'huirB'];
+const carrera = h => HUIDAS[azar(h.semilla, 37) < 0.5 ? 0 : 1];   /* VIVA-5 · CA26: la carrera de cada fugitivo (la prueba la cuenta) */   /* OB-P1v10g: huirA (16_55) fuera: su lanza baja cruzaba al compañero de delante */
 const RECULA_CUBRE = false;   /* CERCA-1: el recula con «cubre» (escudo al frente) subía los cruces de escudo de «cede» en ob-p1-atraviesa: retirado; recula usa encaja */
 const SUAVE = { andar: 1, empuje: 1, quieto: 1, cubre: 1 };
 const FUNDE = { caer: 0.12, lanzada: 0.14, encaja: 0.3, abierto: 0.12, cubre: 0.16, huir: 0.3, empuje: 0.35, andar: 0.28, quieto: 0.38 };
@@ -315,7 +316,7 @@ export async function crearHoplitas({ escena, cap = 96 }) {
     const vF = h.vx * Math.sin(h.yaw) - h.vz * Math.cos(h.yaw), vel = Math.hypot(h.vx, h.vz), anda = Math.abs(vF) > 0.5 * vel ? vF : vel;
     if (h.huye) { const fH = 0.8 + 0.4 * azar(sem, 31); if (!V.huP) { V.huP = 1; V.paso += azar(sem, 34); }   /* OB-P1v10f: cada uno a su zancada y a destiempo */
       /* OB-P1v10g: cada uno corre con una de dos carreras (huir 09_01, huirB 35_17), para que no huyan en bloque */
-      const kH = HUIDAS[azar(sem, 37) < 0.5 ? 0 : 1], cH = C[kH];
+      const kH = carrera(h), cH = C[kH];
       V.paso += vel * fH * dt / cH.zancada; const r = ciclo(kH, V.paso); r.fam = 'huir'; r.v = vel * fH / cH.zancada * (cH.n - 1); return r; }
     const col = h.bloque.cols[h.col], traba = !!(col && col.nEmp), d = h.d;
     /* vuelta 6: escudo con escudo (rival a menos de 1,4 m) la lanza de la primera fila no cabe tendida: va en alto, como las de detrás */
@@ -908,5 +909,5 @@ export async function crearHoplitas({ escena, cap = 96 }) {
         dedosR: +(cierre('R') ?? NaN).toFixed(1), dedosL: +(cierre('L') ?? NaN).toFixed(1), aspis, antilabe, antilabeEscudo: M0.antilabeEscudo == null ? null : +(M0.antilabeEscudo * 100).toFixed(1), yelmo: !!V.yelmo });
     }
   }
-  return { abierto: v => { ABIERTO = !!v; }, ikDatos: () => ikDatos(), pinta, fila, cuerpo, manos, mideMano, manoDe, aspis: ASPIS, zancadas: () => Object.fromEntries(Object.entries(ZR).map(([k, v]) => [k, [+v.z.toFixed(3), C[k].zancada]])), tira, cabezaEscudo, lanzaDe, lanzas: () => LZ.lista(), vis, ALC, masa: v => { U_MASA.value = v; }, resalta: ponResalta, tiron, tirado: id => TIRADO.get(id) || 0, T, S, clips: C, mallas: () => [...T.a, ...T.b].map(t => t.malla), zancada: C.andarG.zancada };
+  return { abierto: v => { ABIERTO = !!v; }, ikDatos: () => ikDatos(), pinta, fila, cuerpo, manos, mideMano, manoDe, aspis: ASPIS, zancadas: () => Object.fromEntries(Object.entries(ZR).map(([k, v]) => [k, [+v.z.toFixed(3), C[k].zancada]])), tira, cabezaEscudo, lanzaDe, carrera, lanzas: () => LZ.lista(), vis, ALC, masa: v => { U_MASA.value = v; }, resalta: ponResalta, tiron, tirado: id => TIRADO.get(id) || 0, T, S, clips: C, mallas: () => [...T.a, ...T.b].map(t => t.malla), zancada: C.andarG.zancada };
 }

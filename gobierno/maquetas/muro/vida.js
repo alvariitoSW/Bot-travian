@@ -35,6 +35,7 @@ export const VIDA = {
   vecino: { dura: 0.7, sube: 0.1, tras: [0.1, 0.2], tr: 0.18, cx: 0.2, cy: 0.4, aparta: 0.12 },
   crisis: { filas: 3, cy: 0.62, tr: -0.08 },
   orden: { dura: 0.7, es: 0.42, tr: 0.13, cx: -0.1, ola0: 0.2, porFila: 0.08, pico: 0.18 },   /* VIVA-4 · CA18: la respuesta a una orden (y a la arenga): alzan el escudo y se vencen adelante, de atrás adelante */
+  aclama: { dura: 3.0, ola: 0.7, tarde: 0.5, es: 0.6, tr: -0.12, cx: -0.28, alzadas: 2 },   /* VIVA-5 · CA26: al huir el rival, el bloque aclama: alza el escudo y se yergue dos veces, en ola de columna a columna y cada uno a destiempo */
   suave: 7                                                                       /* 1/s: lo que tarda la base en llegar a su objetivo */
 };
 
@@ -80,6 +81,9 @@ export function crearVida(o = {}) {
   const ORD = [];
   function orden(t, bando, tiempos) { ORD.push({ t, bando, T: Object.assign({}, K.orden, tiempos || {}) }); }
   /* cuándo empieza el gesto de respuesta de un hombre de la fila `fila` de `filas` (0 = el frente) */
+  /* VIVA-5 · CA26: la aclamación del bando que gana (sin moverse del sitio) */
+  const ACL = [];
+  function aclama(t, bando, o) { ACL.push({ t, bando, T: Object.assign({}, K.aclama, o || {}) }); }
   const tOla = (T, fila, filas) => T.ola0 + (filas - 1 - fila) * T.porFila;
 
   function paso(hombres, t, dt, ctx = {}) {
@@ -87,6 +91,10 @@ export function crearVida(o = {}) {
     while (ORD.length) { const o = ORD.shift();
       for (const h of hombres) { if (h.bando !== o.bando || !h.vivo || h.huye || h.fuera) continue; const S = est(h), F = h.bloque ? h.bloque.filas : 8;
         S.rea = S.rea.filter(r => r.tipo !== 'orden'); S.rea.push({ tipo: 'orden', t0: o.t + tOla(o.T, h.fila, F), dura: o.T.dura, sube: o.T.pico, T: o.T }); } }
+    while (ACL.length) { const o = ACL.shift();
+      for (const h of hombres) { if (h.bando !== o.bando || !h.vivo || h.huye || h.fuera) continue; const S = est(h), N = h.bloque ? h.bloque.frente : 8;
+        S.rea = S.rea.filter(r => r.tipo !== 'aclama' && r.tipo !== 'orden');
+        S.rea.push({ tipo: 'aclama', t0: o.t + o.T.ola * (h.col / Math.max(1, N - 1)) + o.T.tarde * azar(S.s, 51), dura: o.T.dura * (0.9 + 0.2 * azar(S.s, 53)), T: o.T }); } }
     const pos = new Map();
     for (const h of hombres) if (h.vivo && !h.huye && !h.fuera) pos.set(clave(h, h.fila, h.col), h);
     /* las columnas, una vez por cuadro */
@@ -141,6 +149,7 @@ export function crearVida(o = {}) {
         if (r.tipo === 'herido') { const k = env(u, K.herido.sube / r.dura); tr = tr * (1 - k) + K.herido.tr * k; cx = cx * (1 - k) + K.herido.cx * k; es = es * (1 - k) + K.herido.es * k; tl += K.herido.tl * r.lado * k; cy *= 1 - k;
           cx += K.herido.cabecea * Math.sin(2 * Math.PI * K.herido.nCab * u) * (1 - u) * k;   /* el yelmo cabecea */
           pa = Math.max(pa, K.herido.paso * env(u, K.herido.pasoSube / r.dura)); }
+        else if (r.tipo === 'aclama') { const k = Math.pow(Math.sin(Math.PI * r.T.alzadas * u), 2) * Math.min(1, u * 8, (1 - u) * 8); es += r.T.es * k; tr += r.T.tr * k; cx += r.T.cx * k; }   /* dos alzadas: arriba, abajo, arriba */
         else if (r.tipo === 'orden') { const k = env(u, r.sube / r.dura); es += r.T.es * k; tr += r.T.tr * k; cx += r.T.cx * k; }   /* VIVA-4: la respuesta a la orden */
         else { const k = env(u, K.vecino.sube / r.dura); tr = tr * (1 - k) + K.vecino.tr * k; cx = cx * (1 - k) + K.vecino.cx * k; cy = cy * (1 - k) + K.vecino.cy * r.lado * k;
           const ap = -r.lado * K.vecino.aparta * k; if (Math.abs(ap) > Math.abs(pl)) pl = ap; }   /* se aparta de él */
@@ -150,12 +159,12 @@ export function crearVida(o = {}) {
   }
   const CERO = { tr: 0, tl: 0, cy: 0, cx: 0, es: 0, pa: 0, pl: 0 };
   return {
-    K, evento, paso, orden, tOla,
+    K, evento, paso, orden, aclama, tOla,
     de: id => { const S = E.get(id); return S ? S.o : CERO; },
     /* para las pruebas: cuándo empezó su último gesto, sus reacciones y el estado de su columna */
-    info: id => { const S = E.get(id); return S ? { g0: S.g0, rea: S.rea.map(r => ({ tipo: r.tipo, t0: r.t0, de: r.de })) } : null; },
+    info: id => { const S = E.get(id); return S ? { g0: S.g0, rea: S.rea.map(r => ({ tipo: r.tipo, t0: r.t0, de: r.de, dura: r.dura })) } : null; },
     columna: (b, c) => COL.get(b.id + '|' + c) || null,
-    limpia: () => { E.clear(); COL.clear(); PEND.length = 0; ORD.length = 0; }
+    limpia: () => { E.clear(); COL.clear(); PEND.length = 0; ORD.length = 0; ACL.length = 0; }
   };
 }
 export const GRADO = G;
