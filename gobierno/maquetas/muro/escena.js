@@ -255,13 +255,20 @@ function nueva({ za = 9, zb = -9, filasB = 8, semilla = SEMILLA } = {}) {
   B = crearBatalla({ semilla, vivo: (MOMENTO === 'mano' && Q.has('vivo')) || (!MOMENTO && !Q.has('choque30')), bloques: [   /* CERCA-1: lo vivo, en el duelo jugable y en «Jugar» */
     { id: 'a', bando: 'a', tropa: 'hoplita', frente: 8, filas: 8, x: 0, z: za, yaw: 0 },
     { id: 'b', bando: 'b', tropa: 'hoplita', frente: 8, filas: filasB, x: 0, z: zb, yaw: Math.PI }], tu: { bloque: 'a', col: TU.col } });
-  B.orden('b', { avance: 1 }); fin = null; raya.visible = false; if (PO) PO.limpia(); $('bRepite').hidden = true; window.__muro.B = B;
+  B.orden('b', { avance: 1 }); fin = null; raya.visible = false; if (PO) { PO.limpia(); PO.tPrimer = null; } $('bRepite').hidden = true; window.__muro.B = B;
   PILOTO = Q.has('piloto') ? crearPiloto(B, Q.has('psem') ? { semilla: +Q.get('psem') } : {}) : null;   /* CERCA-2: &psem=n, otra semilla del piloto */
 }
 const quietos = () => { for (const h of B.hombres) h.d = { fase: 'guardia', sig: 1e9 }; };
 const correr = (s, fn) => { for (let i = 0; i < Math.round(s * 30); i++) { const e = B.paso(1 / 30); guion(); eventos(e, true); if (fn) fn(e); if (PO) { polvoChoque(1 / 30); PO.paso(1 / 30, camara); } } };
 /* polvo donde se tocan las columnas (también al simular un momento) */
-function polvoChoque(dt) { if (PO) PO.calma = GUION ? suave(16, 18.5, B.t) : 0; if (fin || !PO) return; for (const b of B.bloques) for (const c of b.cols) if (c.nEmp && c.ids[0] && Math.random() < dt * 1.2) { const h = c.ids[0]; PO.sopla(h.x + Math.sin(b.yaw) * 0.85, H(h.x, h.z), h.z - Math.cos(b.yaw) * 0.85, 0.45); } }
+function polvoChoque(dt) { if (PO) PO.calma = GUION ? suave(16, 18.5, B.t) : 0; if (fin || !PO) return; for (const b of B.bloques) for (const c of b.cols) if (c.nEmp && c.ids[0] && Math.random() < dt * 1.2) { const h = c.ids[0]; PO.sopla(h.x + Math.sin(b.yaw) * 0.85, H(h.x, h.z), h.z - Math.cos(b.yaw) * 0.85, 0.45); } 
+  /* VIVA-5 · CA23 · el golpe de polvo: la primera vez que una columna toca al rival, una bocanada baja a lo largo de su frente */
+  for (const b of B.bloques) b.cols.forEach((c, i) => { const k = b.id + ':' + i, h = c.ids[0]; if (!c.nEmp || !h || PO.tocadas.has(k)) return; PO.tocadas.add(k); if (PO.tPrimer == null) PO.tPrimer = B.t;
+    const fx = Math.sin(b.yaw), fz = -Math.cos(b.yaw), x = h.x + fx * 0.75, z = h.z + fz * 0.75; PO.linea(x, H(x, z), z, -fz, fx, 1.6, 1, fx, fz); });
+  /* VIVA-5 · CA23 · polvo en los pies: los que andan (> 0,3 m/s) levantan una bocanada pequeña; más en la 1.ª y la última fila (las que se ven) */
+  for (const h of B.hombres) { if (!h.vivo || Math.hypot(h.vx || 0, h.vz || 0) < 0.3) continue; const cola = h.bloque && h.fila === h.bloque.filas - 1;
+    if (Math.random() < dt * (h.fila === 0 || cola ? 1.1 : 0.12)) PO.pisa(h.x, H(h.x, h.z), h.z, Math.min(1, Math.hypot(h.vx, h.vz) / 1.5)); }
+}
 /* los momentos de las capturas: se simulan al cargar y se congelan */
 function momento(m) {
   const C = MURO.contacto / 2;
@@ -621,7 +628,7 @@ const BOT = ['sensato', 'pasivo'].includes(Q.get('bot')) ? Q.get('bot') : null, 
 const mmss = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
 function nuevaViva(sem) {
   SEM_V = sem; V = crearBatallaViva({ semilla: sem, bot: BOT, tuCol: Q.has('tucol') ? +Q.get('tucol') : 7 });   /* VIVA-4: ?tucol=N tu hombre en otra columna (trozos de la prueba ciega con heridos a los dos lados) */ B = V.B; if (VIDA) VIDA.limpia();
-  fin = null; raya.visible = false; if (PO) PO.limpia(); PILOTO = null; window.__muro.B = B; window.__muro.V = V; window.__muro.diario = V.diario; window.__muro.semilla = sem;
+  fin = null; raya.visible = false; if (PO) { PO.limpia(); PO.tPrimer = null; } PILOTO = null; window.__muro.B = B; window.__muro.V = V; window.__muro.diario = V.diario; window.__muro.semilla = sem;
   partituraInicia(sem); ARG = Q.has('t') || Q.has('sinarenga') ? null : { t0: reloj + VIVA.arengaFrase.t0, f: 0 }; VZ.jadeo = 0; $('vCausa').hidden = true; $('veredicto').hidden = true; document.body.classList.remove('acabada'); $('voz').classList.remove('ve'); VZ.hasta = 0; VZ.ultD = -1;
   if (BOT) B.tu.auto = true;
 }
