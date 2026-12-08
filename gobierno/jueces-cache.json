@@ -45,14 +45,14 @@
   "fecha": "2026-12-08T10:48:18.947Z"
  },
  "fichas": {
-  "huella": "1721fc81109a6a68",
+  "huella": "ed233c918447d616",
   "ok": true,
-  "fecha": "2026-12-08T10:48:14.245Z"
+  "fecha": "2026-12-08T11:11:20.983Z"
  },
  "mapa": {
-  "huella": "367e4f5b5682d287",
+  "huella": "e023c4fa6c294ab8",
   "ok": true,
-  "fecha": "2026-12-08T10:48:14.599Z"
+  "fecha": "2026-12-08T11:11:21.422Z"
  },
  "saber": {
   "huella": "0ecc54c6e3277936",
@@ -85,14 +85,14 @@
   "fecha": "2026-11-25T16:12:12.650Z"
  },
  "guerra-jugada": {
-  "huella": "39ed85d8e99ce4f0",
+  "huella": "ed233c918447d616",
   "ok": true,
-  "fecha": "2026-12-01T20:51:00.211Z"
+  "fecha": "2026-12-08T11:14:47.296Z"
  },
  "navegador": {
-  "huella": "00a581eff5259b21",
+  "huella": "2c660c6d8a531ffb",
   "ok": true,
-  "fecha": "2026-12-01T20:53:08.110Z"
+  "fecha": "2026-12-08T11:16:27.086Z"
  },
  "area:test/guerra.test.mjs": {
   "huella": "9ca648afa6cccf16",
@@ -385,9 +385,9 @@
   "fecha": "2026-11-25T16:04:15.444Z"
  },
  "porcentajes": {
-  "huella": "8a2f3b627a6422b6",
+  "huella": "a646a46c85ed86f2",
   "ok": true,
-  "fecha": "2026-12-08T10:47:47.194Z"
+  "fecha": "2026-12-08T11:11:20.879Z"
  },
  "area:test/comarca.test.mjs": {
   "huella": "cbc43232cc487707",
@@ -395,9 +395,9 @@
   "fecha": "2026-11-30T21:35:32.974Z"
  },
  "polis": {
-  "huella": "581144259aeedb1e",
+  "huella": "3834690c4c60c488",
   "ok": true,
-  "fecha": "2026-12-01T20:48:06.807Z",
+  "fecha": "2026-12-08T11:12:18.387Z",
   "archivos": [
    "assets/edificios-griegos/curia.glb",
    "assets/edificios-griegos/templo.glb",
@@ -435,6 +435,8 @@
    "assets/politeia/escena-ciudad.webp",
    "assets/politeia/icono-politeia.svg",
    "assets/sonido/aclamacion1.mp3",
+   "assets/sonido/aulos1.mp3",
+   "assets/sonido/aulos2.mp3",
    "assets/sonido/caida1.mp3",
    "assets/sonido/caida2.mp3",
    "assets/sonido/caida3.mp3",
@@ -772,9 +774,9 @@
   "fecha": "2026-12-05T15:17:45.102Z"
  },
  "politeia-ui": {
-  "huella": "e5a90686cc624a01",
+  "huella": "df31f499ef8b9968",
   "ok": true,
-  "fecha": "2026-12-08T10:47:39.295Z"
+  "fecha": "2026-12-08T11:13:15.090Z"
  },
  "area:test/politeia-epoca.test.mjs": {
   "huella": "b6122396af70dbf4",
