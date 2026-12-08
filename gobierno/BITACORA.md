@@ -8,6 +8,7 @@ todo el trabajo que se está haciendo»). El texto entero de antes sigue en git:
 Lo hecho, con su commit y su parte, está en `TABLERO.md`.
 
 ## Decisiones del usuario (literal o casi)
+- 08/12/2026 (11:17 UTC) — **VIVA-6b hecha** (`c1f532b0`): la batalla viva ya está en la rama de trabajo; jueces APTO (51), sonido APTO, tiber.js pasa por Sonido.maestro, test viva-* en el juez. **Pendiente del usuario**: subir el tope de arte de 57 a 58 MB (el arte del muro pesa 57,1) y su «sube» a main.
 - 08/12/2026 (11:10 UTC) — **VIVA-6 hecha**: la batalla viva está en el juego (Escaramuzas → «Muro hoplita»), vuelven los caídos (s3 16/14; pasiva 10/7), funciona sin red; batalla vieja intacta. Examen de jugabilidad 6,8 (informativo). Gasto 4,0 M de 4. Se puede jugar ya desde https://claude.ai/artifact/PPPhJLeBHpetKbjzPVS1um. Abierta **VIVA-6b** (subida a la rama de trabajo; el vigía sube el tope de arte a 58 MB por la norma delegado). A main: cuando el usuario diga «sube».
 - 08/12/2026 — **El usuario decide tras el freno de VIVA-7: «Al juego y juzgas tú»**. Se quedan las mejoras de VIVA-7, vuelven los caídos y la batalla viva entra en el juego (Escaramuzas → «Muro hoplita»); se pule desde ahí con lo que él vea. Abierta **VIVA-6** (4 M, tope 8).
 - 07/12/2026 (23:45 UTC) — **VIVA-7: 6,75** (baja 0,15 sobre 6,9; ≈5,4 M de 3). Mejoró el sonido, la crisis y la vista de arriba, pero el ritmo nuevo dejó casi sin caídos. **Freno**: se pregunta al usuario cómo cambiar de enfoque.
