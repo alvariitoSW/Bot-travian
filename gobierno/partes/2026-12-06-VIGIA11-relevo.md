@@ -98,6 +98,9 @@ Examen 6,8; lo que notará el usuario: marcha ~40 s igual, caídos poco visibles
 ## Última hora (08/12 11:17): VIVA-6b hecha (`c1f532b0`, jueces APTO 51)
 Falta del usuario: tope de arte 57 → 58 MB (el control automático no deja subirlo sin él) y «sube» a main.
 
+## Última hora (08/12): el usuario: «esto sigue siendo una puta mierda»
+No abrir más vueltas de pulido de la batalla viva. Propuesta del vigía 11: una sola sesión de batallas que trabaje en directo con el usuario (vídeo cada poco, sin cadena de exámenes), empezando por lo que él señale como peor. Sin subida a main ni tope de arte hasta que él diga.
+
 ## Politeia (cadena PN8 → PN12, examen PN13, en `pl10-motor`)
 PN7g 7,5 (4,05 M, pasó el doble del tope: avisado); PN8 **8,2** (4,19 M); PN9 **8,1** (5,10 M); PN10 en marcha. Vuelta A ≈ 39 M de ~70.
 Leve que arrastra tres tareas: tocar con la cámara girando elige al de al lado (en PN10 con prioridad).
