@@ -62,6 +62,13 @@ export const VIVA = {
      y llega el REMATE (la voluntad de Argos se hunde y rompe); si no, a los `reacciona` s te hunde (tu moral baja) y rompes tú. Licencia de juego: el guion del tramo es un director, no historia. */
   ritmo: { calma: [14, 22], presion: [28, 54], crisis: [14, 14], kCalma: [0.85, 1.0], durCalma: [1.8, 2.8], pausaCalma: [3, 6], kPres: [2.7, 3.2], durPres: [5.5, 7.5], pausaPres: [2.5, 4.5],
     embate: 2.0, sinReaccion: 24, durEmbate: 6, reacciona: 7, cae: 0.8, caeT: 8, remate: { ruina: 0.8, espera: 1, sube: 9 } },
+  /* VIVA-6 · LA SIEGA (licencia de juego): el ritmo lleva una cuenta de muertos que la batalla «debe» por tramo (`cada[tramo]` s por caído, de los dos bandos; pA: la parte
+     tuya; en tu crisis sin haber dado ninguna orden, `pasivo` y el ritmo ×`kPasivo`). Si el motor no los ha dado por sí solo, un hombre de primera fila del bando que va más corto recibe la lanzada del rival
+     que tiene delante (B.forzar.lanzada: se ve armar → golpe → cae). El primero cae a `primera` s del choque; entre lanzadas, al menos `hueco` s. No siega a un bando con la moral
+     a menos de `respeta` de su crisis (salvo en su crisis, o a Argos en el remate): pone cuerpos, no decide quién gana. En tu crisis, alaCede
+     (0–1) es cuánto prefiere el ala que cede: 0 = caen en la que se agarra (los cuerpos en el ala que cede frenaban el embate y el ala no cedía).
+     Fuente: Jenofonte, Helénicas 4.3.19 («empujan, luchan, matan y mueren»). */
+  siega: { primera: [2.5, 5], hueco: 1.5, cada: { calma: 9, presion: 5.5, crisis: 4, remate: 4.5 }, pA: { calma: 0.5, presion: 0.5, crisis: 0.75, remate: 0.3 }, pasivo: 0.7, kPasivo: 2, respeta: 0.2, alaCede: 0 },
   bot: { avanza: 8, reaccion: 0.7, pausa: 3.5, listo: 0.7 }   /* el jugador simulado: segundo en que toca «¡Avanzad!», lo que tarda en ver a Argos y pausa entre órdenes (s) */
 };
 const TEXTO = { avanzad: '¡Avanzad!', empujad: '¡Empujad!', aguantad: '¡Aguantad!' };
@@ -249,6 +256,31 @@ export function crearBatallaViva({ semilla = 1, bot = null, tuCol = 7 } = {}) { 
       const [c0, c1, duro] = C.duro, dif = Math.abs(med(L) - med(R)); b.muelleViva = lerp(blando, duro, suave((dif - c0) / (c1 - c0))); }
   }
 
+  /* ----- VIVA-6 · la siega: el ritmo reparte muertos (azar propio, para no mover el resto de la batalla) ----- */
+  const rz = crearAzar(mezcla(semilla + 0x5EC4)), sg = { primera: null, deuda: { a: 0, b: 0 }, ult: -99 };
+  function siega(dt) {
+    if (tChoque == null || tRompe != null || !rt.tramo) return;
+    const G = VIVA.siega, pas = !S.a.ordenado, pp = pas && cri.a, pA = pp ? G.pasivo : G.pA[rt.tramo], ritmo = dt / G.cada[rt.tramo] * (pp ? G.kPasivo : 1);
+    if (sg.primera == null) sg.primera = tChoque + lerp(G.primera[0], G.primera[1], rz());
+    if (B.t < sg.primera) return;
+    if (sg.primera > 0) { sg.deuda[rz() < pA ? 'a' : 'b'] += 1; sg.primera = 0; }   /* el primer caído */
+    sg.deuda.a += ritmo * pA; sg.deuda.b += ritmo * (1 - pA);
+    const falta = { a: sg.deuda.a - bA.muertos, b: sg.deuda.b - bB.muertos };
+    const s = falta.a >= falta.b ? 'a' : 'b';
+    if (falta[s] < 1 || B.t - sg.ult < G.hueco) return;
+    const b = S[s].b;
+    if (!cri[s] && !(s === 'b' && rt.tramo === 'remate') && b.moral < VIVA.crisis.moral + G.respeta) return;   /* la siega no decide la batalla: no hunde a nadie antes de su hora */
+    let orden = [...Array(N).keys()].filter(c => cuadroId(s + ':0:' + c)).map(c => [c, rz()]);   /* a la vista del jugador */
+    if (s === 'a' && cri.a) orden = orden.map(([c, r]) => [c, r + (ladoCol('a', c) === cri.a.lado ? G.alaCede : 1 - G.alaCede)]);   /* en la crisis, dónde caen los tuyos (alaCede 1: en el ala que cede; 0: en la que se agarra) */
+    orden.sort((x, y) => y[1] - x[1]);
+    for (const [c] of orden) {
+      const h = b.cols[c].ids[0];
+      if (!h || !h.vivo || h.huye || h === B.tu.h || h.d.fase === 'arma' || h.d.fase === 'golpe') continue;
+      if (B.forzar.lanzada(h)) { sg.ult = B.t; return; }
+    }
+    sg.ult = B.t - G.hueco + 0.5;   /* nadie al alcance: lo intenta en medio segundo */
+  }
+
   /* ----- el jugador simulado ----- */
   const vista = [];   /* lo que Argos hacía hace `reaccion` s */
   function juegaBot() {
@@ -274,6 +306,7 @@ export function crearBatallaViva({ semilla = 1, bot = null, tuCol = 7 } = {}) { 
     /* la voluntad de Argos se va apagando con la lucha: desde 0,7·cansaT crece un descuento de moral hasta `ruina` (la batalla acaba aunque las líneas se separen) */
     if (tChoque != null && !bB.roto) bB.forzada = Math.max(VIVA.argos.ruina * suave((B.t - tChoque - 0.7 * ar.cansaT) / VIVA.argos.ruinaT), rt.tRem == null ? 0 : VIVA.ritmo.remate.ruina * suave((B.t - rt.tRem - VIVA.ritmo.remate.espera) / VIVA.ritmo.remate.sube));   /* y en el remate, la voluntad de Argos se hunde */
     crisis(fuera);
+    siega(dt);
     impetu(dt);
     const ev = B.paso(dt), t = B.t, tt = redondea(t, 3);
     hF.push([t, bA.terreno]); while (hF.length > 1 && t - hF[1][0] >= 1) hF.shift(); vF = hF.length > 1 ? (bA.terreno - hF[0][1]) / Math.max(0.2, t - hF[0][0]) : 0;

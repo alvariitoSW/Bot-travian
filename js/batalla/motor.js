@@ -23,7 +23,7 @@ import { DUELO, VIVO, armar, escudo as alzar, impacto, espera, planDefensa, temp
 
 export const MURO = {
   lado: 0.95, ladoFalange: 0.84, fondo: 1.15,   /* m entre hombres de una fila y entre filas (Polibio 18.29: 3 pies con escudos cerrados) */
-  dMismo: 0.72, dRival: 1.3, dCaido: 0.5, dCaidoLarga: 0.3, muelleLarga: 1.2, cedeLarga: 0.07,   /* VIVA-2 (solo con { larga: true }): los cuerpos estorban menos y la línea es más tiesa; si no, el frente se para en un muro de caídos y los dos muros giran como una puerta */ vCierra: 0.45,       /* nadie se mete en nadie: pies a pies con los suyos, con un rival, con un caído */
+  dMismo: 0.72, dRival: 1.3, dCaido: 0.5, dCaidoLarga: 0.2, muelleLarga: 1.2, cedeLarga: 0.07,   /* VIVA-2 (solo con { larga: true }): los cuerpos estorban menos (VIVA-6: 0,2, antes 0,3: con más caídos frenaban las oleadas) y la línea es más tiesa; si no, el frente se para en un muro de caídos y los dos muros giran como una puerta */ vCierra: 0.45,       /* nadie se mete en nadie: pies a pies con los suyos, con un rival, con un caído */
   cuela: 0.9, contacto: 1.5,                                /* m entre las primeras filas cuando se traban (a distancia de lanza) */
   vAndar: 1.1, vFalange: 0.7, vEmpuje: 0.5, vEmpujeLarga: 0.8,   /* VIVA-2 (solo larga): la línea gana y pierde metros en cada oleada; viva.js puede ablandar el muelle de un bloque (b.muelleViva) en su crisis */ vCorre: 3.4, vHombre: 1.5,
   muelle: 0.35,                                 /* lo que une una columna a sus vecinas (más bajo: la línea se comba más) */
