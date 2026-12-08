@@ -1,0 +1,107 @@
+<meta charset="utf-8">
+<title>Muro de hoplitas: el plan</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+SC:wght@600;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: una decisión clara para el usuario
+   IDEA vasija griega de figuras negras: barro anaranjado, tinta negra, greca
+   PICTURE las capturas de hoy, grandes, cada una con lo que tiene que verse
+   COLOUR barro #d9733a, negro #1b1410, marfil #f6ecdc, bronce #b88a2e
+   TYPE Cormorant SC (rótulos de vasija) + Source Sans 3
+   LAYOUT una columna en el móvil; en ancho, imagen y texto lado a lado */
+:root{color-scheme:light dark;--bg:light-dark(#f6ecdc,#15100c);--ink:light-dark(#1b1410,#f3e6d2);--barro:light-dark(#d9733a,#c8622a);--suave:light-dark(#6b5a4a,#c9b8a2);--tarjeta:light-dark(#fffaf1,#211912);--borde:light-dark(#e2cfb4,#3a2c20);--bronce:#b88a2e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip;margin:0}
+.band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1000px;margin:0 auto}
+.cab{background:var(--barro);color:#1b1410;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 2.2rem)}
+.greca{height:14px;background:repeating-linear-gradient(90deg,#1b1410 0 10px,transparent 10px 14px,#1b1410 14px 18px,transparent 18px 28px);opacity:.85}
+h1{font:700 clamp(34px,8vw,52px)/1.05 "Cormorant SC",serif;letter-spacing:-.01em;margin:0 0 12px}
+h2{font:700 clamp(26px,5vw,34px)/1.1 "Cormorant SC",serif;margin:0 0 14px}
+h3{font-size:19px;margin:0 0 6px}
+.cab p{margin:0 0 10px;max-width:62ch;font-size:18px}
+.notas{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.nota{background:#1b1410;color:#f6ecdc;border-radius:10px;padding:8px 14px;font-size:15px}
+.nota b{font-size:22px;color:#f0c46a;margin-right:6px}
+ol.cambia{padding-left:1.2em;margin:0}
+ol.cambia li{margin-bottom:10px}
+.crit{display:grid;gap:18px}
+.c{background:var(--tarjeta);border:1px solid var(--borde);border-radius:12px;overflow:hidden;display:grid}
+.c img{width:100%;display:block;background:#000}
+.c .t{padding:14px 16px}
+.c .hoy{color:var(--barro);font-weight:700}
+.c .sera{font-weight:700}
+.c .cifra{color:var(--suave);font-size:15px;margin-top:6px}
+.sil{max-height:420px;object-fit:cover;object-position:50% 70%}
+@media(min-width:760px){.c{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}.c .t{align-self:center}}
+.plan{display:grid;gap:8px;counter-reset:p}
+.paso{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:start;border-bottom:1px solid var(--borde);padding-bottom:10px}
+.paso .n{font:700 22px/1 "Cormorant SC",serif;color:var(--barro);width:2.2em}
+.paso small{color:var(--suave);display:block}
+.preg{background:var(--tarjeta);border:2px solid var(--barro);border-radius:14px;padding:18px}
+.op{border-left:4px solid var(--borde);padding:6px 0 6px 12px;margin:10px 0}
+.op.rec{border-color:var(--bronce)}
+.rec-t{color:var(--bronce);font-weight:700}
+.boton{display:inline-block;background:#1b1410;color:#f6ecdc;text-decoration:none;padding:12px 18px;border-radius:10px;font-weight:600;margin-top:6px}
+.pie{color:var(--suave);font-size:14px}
+</style>
+
+<header class="band cab"><div class="in">
+<h1>El muro de hoplitas: cómo se termina</h1>
+<p>Nueve vueltas dejaron el muro en un 8,3 y el duelo en un 8,0; falta medio punto. He mirado por qué. No era falta de trabajo: la nota no decía qué hacía falta, y lo que se mueve se juzgaba en fotos.</p>
+<div class="notas"><span class="nota"><b>8,3</b>conjunto (examen)</span><span class="nota"><b>8,0</b>duelo</span><span class="nota"><b>8,5</b>la vara</span><span class="nota"><b>6</b>tu última nota (vuelta 5)</span></div>
+</div></header>
+<div class="greca" role="presentation"></div>
+
+<section class="band"><div class="in">
+<h2>Qué cambia esta vez</h2>
+<ol class="cambia">
+<li><b>La nota sale de una lista.</b> Cada apartado tiene sus puntos. Si se cumplen todos, con su foto o su vídeo, ese apartado vale 8,5. Para bajarlo, el examinador tiene que señalar el fallo en la imagen.</li>
+<li><b>Lo que se mueve, en vídeo.</b> El golpe, las chispas y los pies se juzgan en vídeo, a velocidad real y con sonido. Los pies llevaban un 7 desde la vuelta 4 porque nadie los había visto moverse.</li>
+<li><b>Tus imágenes al lado.</b> Tus imágenes 1 y 2 están en tu Drive, y las sesiones pueden leerlas. Cada escena se pondrá al lado de ellas para compararlas. No se copian al juego.</li>
+<li><b>Cada departamento hace su parte.</b> Desde la vuelta 5 estaba pendiente que Arte hiciera el casco corintio y que Gráficos pusiera el sol bajo detrás, y nadie lo hizo. Ahora son tareas con nombre.</li>
+<li><b>Cuatro tareas cortas y un examen</b>, una detrás de otra. Después de cada tarea, tu página enseña lo nuevo.</li>
+</ol>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="in">
+<h2>Lo que falla hoy y lo que tiene que verse</h2>
+<div class="crit">
+<div class="c"><img src="hoy-lanza.jpg" alt="Duelo de cerca: la lanza del rival brilla dorada" loading="lazy">
+<div class="t"><h3>1 · El aviso del golpe</h3><p><span class="hoy">Hoy:</span> la lanza que viene brilla dorada, como si fuera mágica.</p><p><span class="sera">Será:</span> roja-anaranjada. El resto del cuerpo, con sus colores.</p><p class="cifra">Se medirá el color de la lanza en la foto.</p></div></div>
+<div class="c"><img src="hoy-chispas.jpg" alt="Al parar el golpe saltan seis puntitos amarillos sobre el escudo" loading="lazy">
+<div class="t"><h3>2 · El premio de parar</h3><p><span class="hoy">Hoy:</span> al parar salen seis puntitos amarillos sobre el escudo, que casi no se ven.</p><p><span class="sera">Será:</span> un chispazo de bronce con destello en el borde del escudo y su «clang». Al golpear, el rival da un tirón hacia atrás y suena el golpe.</p><p class="cifra">Al menos 12 chispas que se vean en una foto del móvil, en 10 de cada 10 paradas. El golpe se juzga en vídeo.</p></div></div>
+<div class="c"><img src="hoy-cielo.jpg" alt="El choque a los 9 segundos con cielo claro de mediodía" loading="lazy">
+<div class="t"><h3>3 · La luz de tu imagen 1</h3><p><span class="hoy">Hoy:</span> el cielo es claro, de mediodía, con el sol a la espalda.</p><p><span class="sera">Será:</span> el sol bajo y su halo detrás de Argos, y los cascos con un borde de luz. Se pondrá al lado de tu imagen 1.</p><p class="cifra">El sol tiene que salir en el plano, y el cielo del lado de Argos tiene que ser bastante más claro.</p></div></div>
+<div class="c"><img class="sil" src="hoy-silueta.jpg" alt="Silueta en negro del choque: los dos muros son una sola mancha" loading="lazy">
+<div class="t"><h3>4 · Dónde acaba un muro y empieza el otro</h3><p><span class="hoy">Hoy:</span> en el choque, los dos muros se ven como una sola mancha.</p><p><span class="sera">Será:</span> en el contacto se ve una línea de bronce y luz, también con el móvil en vertical. No se aparta a los hombres ni se baja el escudo, porque en el empuje no se hacía.</p><p class="cifra">En 7 de cada 8 columnas se tiene que ver la línea sin dudar.</p></div></div>
+</div>
+<p style="margin-top:18px">Además: los pies no patinan (se medirá y se verá en vídeo); el casco corintio tendrá forma y no irá pintado; si cae tu hombre, pasas al siguiente de la fila; desaparece el rótulo «Tu muro: firme»; en la huida salen tus hombres; y tu página tendrá un contador para ver si va fluida en tu móvil.</p>
+<p>Las fotos son del último examen (vuelta 9). El vídeo de cómo está ahora sigue en tu página del muro:</p>
+<a class="boton" href="https://claude.ai/artifact/PPPhJLeBHpetKbjzPVS1um">Ver el muro de hoy (vídeo y 3D)</a>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="in">
+<h2>El plan</h2>
+<div class="plan">
+<div class="paso"><span class="n">1</span><div><b>El duelo se siente</b>: lanza roja, chispazo, tirón y sonido<small>≈3 M · vídeo del duelo</small></div></div>
+<div class="paso"><span class="n">2</span><div><b>Como tu imagen</b>: sol bajo detrás, contacto que se lee y pantalla limpia<small>≈3 M · comparado con tus imágenes 1 y 2</small></div></div>
+<div class="paso"><span class="n">3</span><div><b>Hombres, no muñecos</b>: pies que no patinan, casco corintio y relevo al caer<small>≈3 M · vídeo de la marcha</small></div></div>
+<div class="paso"><span class="n">4</span><div><b>Desde arriba, la huida y tu página</b>, con un contador para ver si va fluido<small>≈2 M</small></div></div>
+<div class="paso"><span class="n">5</span><div><b>Examen</b> de otra sesión, que lo juega en directo con la lista; luego tu nota<small>≈1 M · total ≈12 M, tope 24 M</small></div></div>
+</div>
+<p class="pie">Para hacerlo bien, cada tarea va detrás de la anterior. Lo de mañana a las 8–10 no da para las cinco: verás el avance tarea a tarea en tu página. Algunas cosas no se pueden prometer con lo que tenemos: caras de película y movimientos nuevos, porque no se usa Meshy (lo decidiste en OB1).</p>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="in">
+<div class="preg">
+<h2>Una pregunta, solo tuya</h2>
+<p><b>Cuando el muro cumpla la lista y el examen dé 8,5 o más, ¿qué nota tuya lo da por terminado?</b></p>
+<div class="op rec"><b>(A)</b> Tu nota, viendo los vídeos y el 3D en tu móvil, si es <b>7 o más</b>. Es el techo de cerca que aprobaste en OB1, y se pasa al paso 2 (mandar la batalla). <span class="rec-t">[recomendado]</span></div>
+<div class="op"><b>(B)</b> Solo si tú le das un <b>8,5</b>. Si das menos, se hace otra vuelta con lo que digas.</div>
+<p class="pie">Por qué: es lo único que no se puede medir con una máquina. Con (B) pueden hacer falta más vueltas. Contesta en el chat con «A» o «B». Mientras tanto, se empieza igual.</p>
+</div>
+</div></section>
+<footer class="band pie" style="padding-top:0"><div class="in">AQVILA · sesión OB-MURO · 04/12/2026. Las capturas son del juego; los soldados y el arte salen de 0 A.D. (Wildfire Games, CC BY-SA 3.0) y del equipo propio.</div></footer>

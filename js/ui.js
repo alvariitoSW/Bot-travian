@@ -210,29 +210,7 @@ function escEmpieza() {
   if (!window.UIMando || !window.Simulador) { toast('No se ha podido cargar la batalla.', 'bad'); return; }
   { hojaCierra(true); UI.escRes = null; const cfg = { semilla: e.semilla, ejercitos: e.ejercitos, campo: e.campo, col: (D.FACTIONS[e.fac] || {}).col }; import('./ui-batalla-rapida.js').then(() => window.UIBatallaRapida.elegir(cfg, alFin, { volver: () => hojaAbre('escaramuza') })).catch(() => window.UIMando.abrir(cfg, alFin)); return; }   // CG7 (CDe4)
 }
-/* MR3b «Menú principal tipo Rome 2» (estudios/MR3-menus-rome2.md, maqueta capturas-tarea/MR3-7): arriba águila y nombre; la campaña
-   guardada en papiro con «Continuar» en sello (lo más grande); sin partida, el papiro es «Nueva campaña» con el general y la dificultad;
-   debajo, filas de bronce con los destinos. Detrás, una escena dibujada en SVG (legión formada al atardecer): nada de imágenes. */
-const AGUILA = '<svg class="maguila" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="m-br" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff0bd"/><stop offset=".35" stop-color="#e9c063"/><stop offset=".7" stop-color="#a8781f"/><stop offset="1" stop-color="#6b4a12"/></linearGradient></defs><g fill="url(#m-br)" stroke="#3a2405" stroke-width="1" stroke-linejoin="round"><path id="m-ala" d="M45 47C40 36 30 22 14 8c1 6 3 9 6 12l-8-1c4 4 7 7 11 8l-8 1c5 4 9 6 14 6l-7 3c5 2 10 3 14 2l-5 4c4 1 8 1 12 0l-3 4c3 1 6 1 9 0z"/><use href="#m-ala" transform="matrix(-1 0 0 1 100 0)"/><path d="M42 62l8 13 8-13c-3 2-5 3-8 3s-5-1-8-3z"/><path d="M40 44c0-6 4-9 10-9s10 3 10 9l-4 15c-1 3-3 5-6 5s-5-2-6-5z"/><path d="M46 34c0-5 3-8 6-8 3 0 5 1 6 3 3 0 5 1 6 3-2 0-3 0-4 1l-1 2c-1 3-3 4-6 4-4 0-7-2-7-5z"/><rect x="30" y="74" width="40" height="5" rx="1"/><rect x="48" y="79" width="4" height="21"/></g><g fill="none" stroke="#3a2405" stroke-width=".7"><path d="M46 46q4 3 8 0M46 51q4 3 8 0M46 56q4 3 8 0"/></g><circle cx="55.5" cy="30.5" r="1.1" fill="#2a1a06"/><g fill="#5f7d2d" stroke="#2f4214" stroke-width=".5"><ellipse cx="38" cy="86" rx="2" ry="4.5" transform="rotate(-50 38 86)"/><ellipse cx="42" cy="91" rx="2" ry="4.5" transform="rotate(-25 42 91)"/><ellipse cx="62" cy="86" rx="2" ry="4.5" transform="rotate(50 62 86)"/><ellipse cx="58" cy="91" rx="2" ry="4.5" transform="rotate(25 58 91)"/></g></svg>';
-const ICO_GLOBO = svgIco('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>'), ICO_ESC = svgIco('<path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z"/>'),
-  ICO_ESPADA = svgIco('<path d="M14 3h7v7L9 22l-3-3zM6 15l3 3M4 17l3 3M3 21l2-2"/>'), ICO_RELOJ = svgIco('<path d="M7 3h10M7 21h10M8 3c0 5 8 6 8 9s-8 4-8 9M16 3c0 5-8 6-8 9s8 4 8 9"/>'),
-  ICO_AJUS = svgIco('<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/>');
-// escena del fondo: cielo de atardecer, colinas, templo en el monte y bloques de la legión con sus estandartes (perspectiva por filas)
-const MFONDO = (() => {
-  const bloques = (y, h, w, n, pat, sep) => { let s = ''; const x0 = 195 - (n * w + (n - 1) * sep) / 2; for (let i = 0; i < n; i++) { const x = x0 + i * (w + sep); s += '<rect x="' + x.toFixed(1) + '" y="' + y + '" width="' + w + '" height="' + h + '" fill="url(#' + pat + ')"/>'; if (i % 2 === 0) s += '<path d="M' + (x + w / 2).toFixed(1) + ' ' + (y + h * .4) + 'V' + (y - h * .9) + '" stroke="#3a2a14" stroke-width="' + (h / 14).toFixed(1) + '"/><rect x="' + (x + w / 2 - h * .18).toFixed(1) + '" y="' + (y - h * .85).toFixed(1) + '" width="' + (h * .36).toFixed(1) + '" height="' + (h * .42).toFixed(1) + '" fill="#a3231a"/>'; } return s; };
-  return '<svg id="mfondo" viewBox="0 0 390 844" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><defs>' +
-    '<linearGradient id="mcielo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#140f17"/><stop offset=".1" stop-color="#3a2530"/><stop offset=".17" stop-color="#9a5232"/><stop offset=".214" stop-color="#e2a457"/><stop offset=".222" stop-color="#6b4a2a"/><stop offset=".4" stop-color="#2a1d12"/><stop offset="1" stop-color="#0b0806"/></linearGradient>' +
-    '<radialGradient id="msol" cx="72%" cy="15%" r="30%"><stop offset="0" stop-color="#ffd98a" stop-opacity=".8"/><stop offset="1" stop-color="#ffd98a" stop-opacity="0"/></radialGradient>' +
-    '<pattern id="mt1" width="3" height="4" patternUnits="userSpaceOnUse"><rect width="2" height="4" fill="#3d1712"/><rect width="2" height="1" fill="#8a7a5a"/></pattern>' +
-    '<pattern id="mt2" width="4.5" height="6" patternUnits="userSpaceOnUse"><rect width="3" height="6" fill="#4a1a13"/><rect width="3" height="1.4" fill="#a08a5c"/></pattern>' +
-    '<pattern id="mt3" width="7" height="9" patternUnits="userSpaceOnUse"><rect width="5" height="9" fill="#5a1f16"/><rect width="5" height="2" fill="#b39a64"/><rect x="5" width="2" height="9" fill="#2a1a10"/></pattern>' +
-    '<linearGradient id="mbaja" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b0806" stop-opacity="0"/><stop offset="1" stop-color="#0b0806"/></linearGradient></defs>' +
-    '<rect width="390" height="844" fill="url(#mcielo)"/><rect width="390" height="400" fill="url(#msol)"/><circle cx="282" cy="138" r="20" fill="#ffe2a0" opacity=".85"/>' +
-    '<path d="M0 172q60-26 130-14t120-10 140 6v40H0z" fill="#4a2c22"/><g fill="#2c1a14" transform="translate(0 -42)"><rect x="72" y="182" width="40" height="4"/><path d="M70 182l22-10 22 10z"/><rect x="75" y="186" width="3" height="14"/><rect x="83" y="186" width="3" height="14"/><rect x="91" y="186" width="3" height="14"/><rect x="99" y="186" width="3" height="14"/><rect x="107" y="186" width="3" height="14"/></g>' +
-    '<path d="M0 182q90-14 200-6t190-4v30H0z" fill="#33231a"/><rect y="194" width="390" height="650" fill="#2a1f14"/>' +
-    bloques(190, 8, 28, 8, 'mt1', 9) + bloques(205, 12, 42, 6, 'mt2', 11) + bloques(228, 18, 66, 4, 'mt3', 14) +
-    '<rect y="236" width="390" height="220" fill="url(#mbaja)"/><rect y="455" width="390" height="389" fill="#0b0806"/></svg>';
-})();
+const ICO_ESPADA = svgIco('<path d="M14 3h7v7L9 22l-3-3zM6 15l3 3M4 17l3 3M3 21l2-2"/>');
 // lo que se lee de la partida guardada sin cargarla (no toca el estado del juego)
 function infoGuardada() {
   try {
@@ -240,40 +218,55 @@ function infoGuardada() {
     const cs = st.cities || {}, ids = Object.keys(cs), mias = ids.filter(k => cs[k] && cs[k].owner === 'roma');
     let hombres = 0; for (const k of mias) for (const u in (cs[k].units || {})) hombres += cs[k].units[u] || 0;
     for (const m of (st.marches || [])) if (m.owner === 'roma') for (const u in (m.units || {})) hombres += m.units[u] || 0;
-    return { fecha: G.dateStr(st.t, st.anio0), gen: st.hero && st.hero.name || '', mias: mias.length, total: ids.length, hombres, fin: !!st.over };
+    const cap = st.capital && cs[st.capital] ? st.capital : (mias.indexOf('roma') >= 0 ? 'roma' : mias[0]), polis = st.polis && D.POLIS[st.polis] ? D.POLIS[st.polis].n : '';
+    let hab = 0; for (const k of mias) hab += Math.round(cs[k].pop || 0);
+    return { fecha: G.dateStr(st.t, st.anio0), anio: G.yearOf(st.t, st.anio0) + ' a.C.', ciudad: polis || (cap && D.CITIES[cap] ? D.CITIES[cap].n : 'Roma'), hab, gen: st.hero && st.hero.name || '', mias: mias.length, total: ids.length, hombres, fin: !!st.over, polis, polisId: polis ? st.polis : null };   // MN5b: «Continuar · <ciudad>», año y habitantes   // PL4d: en partida de polis, la portada no habla de Roma
   } catch (e) { return null; }
 }
 function subGuardada() { const i = infoGuardada(); return i ? i.fecha : ''; }
-function mFila(act, v, ico, t, d, cls) { return '<button class="mfila' + (cls ? ' ' + cls : '') + '" data-act="' + act + '"' + (v ? ' data-v="' + v + '"' : '') + '>' + ico + '<span><b>' + t + '</b><small>' + d + '</small></span><i class="mchev"></i></button>'; }
+/* MN5b · portada «Cuadro vivo» (maqueta A, usuario 01/12): cuadro de tu partida detrás, «Continuar · <ciudad>», «Crea tu ciudad» (Polis griega ·
+   Ciudad romana), tres losas (Vive la historia · Batallas · Politeia), «Con amigos · próximamente», barra «Hacia la 1.0» y pie (Novedades · Opciones · Créditos).
+   Las vistas «Polis griega» (data-pn="nueva") y «Ciudad romana» (data-pn="roma") las pinta js/portada.js encima de esta. */
+const PA_ICO = { play: svgIco('<path d="M7 4l13 8-13 8z"/>'), ciudad: svgIco('<path d="M3 21h18M5 21V10l7-5 7 5v11M9 21v-6h6v6"/>'),
+  rollo: svgIco('<path d="M6 4h11a3 3 0 0 1 0 6H8M6 4a2 2 0 0 0 0 4h2v10a2 2 0 0 1-2 2h11a2 2 0 0 0 2-2V10"/>'), espada: ICO_ESPADA,
+  urna: svgIco('<path d="M8 3h8M9 3c0 3-4 5-4 10a7 7 0 0 0 14 0c0-5-4-7-4-10M5 12h14"/>'),
+  amigos: svgIco('<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6M15 14.5c3 0 6 1.8 6 5.5"/>') };
+// el cuadro de fondo: el de tu partida (polis griega o Roma); sin partida, los dos se alternan (css/portada.css)
+function fondoPortada(inf) {
+  const gr = '<img class="pa-gr" src="assets/politeia/escena-ciudad.webp" alt="" decoding="async">',
+    ro = '<picture class="pa-ro"><source media="(orientation: landscape)" srcset="assets/laminas/portada-h.webp"><img src="assets/laminas/portada-v.webp" alt="" decoding="async"></picture>';
+  const tipo = inf ? (inf.polis ? 'gr' : 'ro') : 'dos';
+  return '<div class="pt-fondo pa-fondo" data-tipo="' + tipo + '" aria-hidden="true">' + (tipo === 'gr' ? gr : tipo === 'ro' ? ro : ro + gr) + '</div>';
+}
 function showMenu() {
   hojaCierra(true); UI.menu = true; musicaPantalla(); $('menu').hidden = false;
-  const sv = G.hasSave(), inf = sv ? infoGuardada() : null, nueva = !inf || UI.mPanel === 'nueva', nombre = 'Lucio Cornelio Escipión';
+  const sv = G.hasSave(), inf = sv ? infoGuardada() : null, nueva = UI.mPanel === 'nueva', nombre = 'Lucio Cornelio Escipión';
   const act = UI.difSel || 'normal', ase = UI.asesorSel !== false, DIFD = { tranquila: 'Casi sin incendios ni hambre', normal: 'Como se pensó el juego', dura: 'Más incendios, crecidas y hambre' };
-  const tarjeta = nueva
-    ? '<section class="mcarta ro-papiro mnueva"><div class="mct"><p class="ro-rubrica">Nueva campaña</p>' + (inf ? '<button class="mvolver" data-act="mpanel" data-v="">Volver</button>' : '') + '</div>' +
-      '<p class="mtit">Roma contra Cartago</p><p class="mmeta">De 280 a 146 a.C., por todo el Mediterráneo.' + (inf ? ' <b>Empezar borra la campaña guardada.</b>' : '') + '</p>' +
+  const cuerpo = nueva
+    ? '<section class="mcarta ro-papiro mnueva"><div class="mct"><p class="ro-rubrica">Vive la historia</p><button class="mvolver" data-act="mpanel" data-v="">Volver</button></div>' +
+      '<p class="mtit">Roma contra Cartago</p><p class="mmeta">De 280 a 146 a.C., por todo el Mediterráneo.' + (inf ? ' <b>Empezar borra la partida guardada.</b>' : '') + '</p>' +
       '<label class="mlab" for="hname">Tu general</label><input id="hname" maxlength="28" placeholder="Nombre de tu general" aria-label="Nombre de tu general" value="' + esc(nombre) + '">' +
       '<p class="mlab">Dificultad de la ciudad</p><div class="ro-tablilla mdif" id="dif-m">' + Object.keys(D.DIFICULTAD).map(k => '<button class="' + (k === act ? 'on' : '') + '" data-act="dif" data-v="' + k + '" data-d="m">' + (DIF_NOM[k] || k) + '<small>' + (DIFD[k] || '') + '</small></button>').join('') + '</div>' +
       '<label class="mase"><span>Consejos del asesor<small>Te avisa de lo que falta</small></span><input type="checkbox" id="ase-m" data-act="asesor" data-d="m"' + (ase ? ' checked' : '') + '><i></i></label>' +
       '<button class="btn ro-sello mcont" data-act="new"><span class="msello"></span>Empezar la campaña</button></section>'
-    : '<section class="mcarta ro-papiro"><p class="ro-rubrica">Tu campaña</p><p class="mtit">' + esc(inf.fecha) + '</p>' +
-      '<p class="mmeta">' + (inf.gen ? esc(inf.gen) + ' · ' : '') + inf.mias + (inf.mias === 1 ? ' ciudad' : ' ciudades') + ' · ' + milesTxt(inf.hombres) + ' soldados' + (inf.fin ? ' · <b>terminada</b>' : '') + '</p>' +
-      '<div class="mprog"><i style="width:' + Math.round(100 * inf.mias / Math.max(1, inf.total)) + '%"></i></div><p class="mprogt"><span>Ciudades de Roma</span><b>' + inf.mias + ' de ' + inf.total + '</b></p>' +
-      '<button class="btn ro-sello mcont" data-act="continue"><span class="msello"></span>Continuar</button></section>';
-  $('menu').innerHTML = MFONDO +
-    '<header class="mtop">' + AGUILA + '<div><h1>AQVILA</h1><div class="sub">El ascenso de Roma · 280–146 a.C.</div></div></header>' + tarjeta +
-    '<nav class="mlista" aria-label="Menú principal">' + (nueva ? '' : mFila('mpanel', 'nueva', ICO_ESPADA, 'Nueva campaña', 'Roma contra Cartago, de 280 a 146 a.C.')) +
-    mFila('hoja', 'escaramuza', ICO_ESC, 'Escaramuzas', 'Una batalla suelta, sin campaña', 'mesc') + mFila('hoja', 'corta', ICO_RELOJ, 'Partida corta', 'Italia, de 3 a 5 horas, con final') +
-    mFila('newregion', 'italia', ICO_GLOBO, 'Región de Italia', 'Campaña solo en el mapa de Italia') + mFila('hoja', 'sonmenu', ICO_AJUS, 'Opciones', 'Sonido, fluidez y copias de la partida') + '</nav>' + novedadesHtml() +
-    '<div class="mcred">' + CREDITOS + '</div><div class="spqr">S·P·Q·R</div>';
+    : '<div class="pa-home">' +
+      (inf ? '<button class="pa-seguir" data-act="continue">' + PA_ICO.play + '<span><b>Continuar · ' + esc(inf.ciudad) + '</b><small>' + esc(inf.anio) + ' · ' + milesTxt(inf.hab) + ' habitantes' + (inf.fin ? ' · terminada' : '') + '</small><small class="mprogt">Ciudades de ' + esc(inf.polis || 'Roma') + ' · ' + inf.mias + ' de ' + inf.total + '</small></span><i class="mchev"></i></button>' : '') +
+      '<div class="pa-crea pn-carta"><h2>' + PA_ICO.ciudad + 'Crea tu ciudad</h2><div class="pa-dos">' +
+      '<button class="pa-gr" data-pn="nueva"><span>Polis griega</span></button><button class="pa-ro" data-pn="roma"><span>Ciudad romana</span></button></div></div>' +
+      '<div class="pa-rej"><button class="pa-losa" data-act="mpanel" data-v="nueva">' + PA_ICO.rollo + 'Vive la historia</button>' +
+      '<button class="pa-losa" data-act="hoja" data-v="escaramuza">' + PA_ICO.espada + 'Batallas</button>' +
+      '<button class="pa-losa" data-act="politeia" data-v="menu">' + PA_ICO.urna + 'Politeia</button></div>' +
+      '<button class="pa-amigos" disabled aria-disabled="true">' + PA_ICO.amigos + 'Con amigos · próximamente</button></div>';
+  $('menu').innerHTML = fondoPortada(inf) +
+    '<header class="mtop"><div><h1>AQVILA</h1><div class="sub">Vida en la Antigüedad</div></div></header>' + cuerpo + novedadesHtml();
 }
 /* CDe3: «Versión v… · Novedades» abajo en el menú; al tocarlo, hoja de papiro con lo nuevo y las 3 versiones anteriores (js/novedades.js) */
 function novedadesHtml() {
   const N = window.NOVEDADES; if (!N || !N.length) return '';
   const ver = e => '<section class="nv-v"><p class="ro-rubrica">Versión v' + e.v + ' · ' + esc(e.fecha) + '</p><ul>' + e.cosas.map(c => '<li>' + esc(c) + '</li>').join('') + '</ul></section>';
-  const A = N.avance, barra = A ? '<div class="mav"><p>Hacia la 1.0: <b>' + A.hecho + ' % hecho</b> · queda ' + (100 - A.hecho) + ' %</p><div class="mprog"><i style="width:' + A.hecho + '%"></i></div></div>' : '';
+  const A = N.avance, barra = A ? '<div class="mav pa-avance"><span>Hacia la 1.0</span><div class="mprog"><i style="width:' + A.hecho + '%"></i></div><b>' + A.hecho + ' %</b></div>' : '';
   const falta = A && A.pendientes.length ? '<section class="nv-v"><p class="ro-rubrica">Hacia la 1.0: ' + A.hecho + ' % hecho · lo que queda</p><ul>' + A.pendientes.map(p => '<li>' + esc(p.t) + ' <small>(' + p.e + ')</small></li>').join('') + '</ul></section>' : '';
-  return barra + '<button class="mver" data-act="novedades">Versión v' + N[0].v + ' · Novedades</button>' +
+  return barra + '<nav class="pa-pie" aria-label="Más"><button class="mver" data-act="novedades">v' + N[0].v + ' · Novedades</button><button data-act="hoja" data-v="sonmenu">Opciones</button><button data-act="hoja" data-v="creditos">Créditos</button></nav>' +   // MN5b: pie de la portada
     (UI.novedades ? '<div class="mnov" data-act="novedades"><div class="nv-hoja ro-papiro"><div class="nv-t"><p class="mtit">Lo nuevo</p><button class="mvolver" data-act="novedades">Cerrar</button></div>' + ver(N[0]) + (N.length > 1 ? '<p class="nv-ant">Antes</p>' + N.slice(1, 4).map(ver).join('') : '') + (falta ? '<p class="nv-ant">Lo que falta</p>' + falta : '') + '</div></div>' : '');
 }
 { let tv = 0; const sf = () => { clearTimeout(tv); tv = setTimeout(() => { UI.svDown = false; }, 150); };   // Saber: no repintar entre pulsar y soltar
@@ -381,7 +374,7 @@ function hojaEstHtml(h, mas) {
   const res = D.RES.map(r => { const a = (h.entra && h.entra[r]) || { recogido: 0, gastado: 0, perdido: 0, ahora: G.reserva(r) };
     return '<div class="he-r"><span class="he-ri">' + D.RES_ICON[r] + '<b>' + fmt(a.ahora) + '</b></span><span class="he-rn">' + esc(RES_NOM[r] || r) + '</span><small>+' + fmt(a.recogido) + (a.gastado - (a.ordenado || 0) >= 1 ? ' · −' + fmt(a.gastado - (a.ordenado || 0)) : '') + '</small>' + (a.ordenado >= 1 ? '<small class="ord">−' + fmt(a.ordenado) + ' en obras y tropas</small>' : '') + (a.perdido > 0 ? '<small class="mal">−' + fmt(a.perdido) + ' sin sitio</small>' : '') + '</div>'; }).join('');
   const hayMas = Object.keys(HE_CORTO).some(k => L[k].length > HE_CORTO[k]);
-  const sen = D.SENADO.sala && G.senadoSala() ? '<button class="btn ro-bronce" data-act="inf-senado" id="inf-senado">Ir al Senado</button>' : '';   // SN2
+  const sen = D.SENADO.sala && !G.polis() && G.senadoSala() ? '<button class="btn ro-bronce" data-act="inf-senado" id="inf-senado">Ir al Senado</button>' : '';   // SN2
   return '<i class="inf-sello">' + RO_LACRE + '</i><div class="inf-t">' + esc(h.titulo || G.dateStr(S().t)) + '</div><div class="he-cu">' +
     '<div class="he-s he-entra"><b class="he-st">Entra</b><div class="he-rs">' + res + '</div></div>' +
     sec('acaba', 'Se acaba', 'Nada terminó esta estación.') + sec('siguiente', 'La próxima estación', 'Nada termina la próxima estación.') + sec('pasa', 'Pasa', '') + sec('avisos', 'Consejo', '') + '</div>' +
@@ -414,7 +407,7 @@ function setTxt(id, v) { const e = $(id); if (e && e.dataset.k !== v) { e.datase
 /* MN1: barra de seis (Ciudad · Senado · Saber · Tropas · Mapa · Imperio). Sin modos: cada pestaña marca su botón */
 const BARRA_DE = { city: 'ciudad', senado: 'senado', saber: 'saber', army: 'tropas', map: 'mapa', imperio: 'imperio', hero: 'imperio' };
 function hudDock() {
-  musicaPantalla();
+  musicaPantalla(); barraPolis();
   const s = S(); if (!s || G.fundando()) return; cityOk(); const nm = s.marches.filter(m => m.owner === 'roma').length;
   const t3 = UI.tab === 'city' && UI.cityList && UI.cityV ? '' : (BARRA_DE[UI.tab] || '');
   document.querySelectorAll('#tabs3 button').forEach(b => { const on = b.dataset.v === t3; b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); }); $('app').dataset.tab = t3; $('app').dataset.vista = UI.tab; $('app').toggleAttribute('data-sala', UI.tab === 'senado' && (UI.senT || 'hoy') === 'hoy' && !!G.senadoSala());   // MN2: solo en la pestaña «Hoy se vota»   // SN2: en la sala, Votar y Dejar pasar van abajo y «Pasar estación» sube a la tira
@@ -459,6 +452,7 @@ function volverAlMapa() { UI.deMapa = false; setTab('map'); if (UI.map) UI.map.r
 
 /* ---------- paneles ---------- */
 function setTab(t) {
+  if (t === 'senado' && G.polis()) t = 'city';   // PL4c (usuario 2A): en la partida de polis no se entra al Senado romano por ningún sitio
   if (UI.cityV && UI.cityV.enCalles) UI.cityV.calles(false); document.body.classList.remove('encalles');   // CD2a: al cambiar de pestaña se sale del modo calles
   if (window.MINISTROS_UI) MINISTROS_UI.cerrar();   // CDe1: la hoja de ministros no sobrevive al cambio de pestaña
   if (UI.fundar) cerrarFundar(true);
@@ -499,7 +493,7 @@ function bienesCu(mercado) {
 }
 function renderCuentas(forzar) { const e = $('cuentas'); if (!e || e.hidden || !S() || (UI.cuDown && !forzar)) return; const h = cuentasHtml(); if (forzar || e.dataset.k !== h) { e.dataset.k = h; e.innerHTML = h; } }
 /* K12a: HOJA INFERIOR única (menú, ajustes, mercado, rutas, pueblo…). #hoja es el panel y #hscrim el telón que oscurece. Cuerpo = HOJAS[id].html() */
-const CREDITOS = 'Láminas del menú y miniaturas de edificios: renders de modelos de 0 A.D. © Wildfire Games, licencia CC BY-SA 3.0 (assets/laminas/LICENSE.txt)<br>Modelos y animaciones de las unidades: 0 A.D. © Wildfire Games, licencia CC BY-SA 3.0<br>Hastatus y galo de las batallas: cuerpo y esqueleto de MakeHuman 1.3.2, movimientos de Quaternius (Universal Animation Library), licencia CC0 1.0<br>Falangita, oficial de la falange y hastatus: modelos generados con Meshy (meshy.ai), licencia CC BY 4.0 (creativecommons.org/licenses/by/4.0)<br>Centurión, triario, vélite, galo grande (y v2a, v2b), galo rápido (y B), galo lancero y jefe galo: modelos generados por el usuario con Meshy (meshy.ai, herramienta), licencia CC BY-SA 3.0 (creativecommons.org/licenses/by-sa/3.0)<br>Sonido grabado: OpenGameArt (rubberduck, Kenney, artisticdude) y Freesound (marchelonia, marconi68, DeqstersLab, adharca, DeVern, Globofonia, felix.blume, JohnsonBrandEditing), licencia CC0 1.0<br>Gritos y quejidos de los soldados: HaelDB (OpenGameArt, OGA-BY 3.0); F.M.Audio y chripei (Freesound, CC BY 4.0); Michel Baradari (OpenGameArt, CC BY 3.0)<br>Música: «Heroic Demise (Updated Version)», «Woodland Fantasy» y «Colossal Boss Battle Theme» de Matthew Pablo (matthewpablo.com), «Varyag War Drum» de Tausdei, licencia CC BY 3.0; «Medieval: Victory Theme» y «Medieval: Defeat Theme» de RandomMind, licencia CC0 1.0 (OpenGameArt)<br>Voces de los soldados: síntesis de AQVILA con Piper (Open Home Foundation) y la voz española es_ES-sharvard-medium, entrenada con el Corpus Sharvard de Vincent Aubanel, Maria Luisa García Lecumberri y Martin Cooke (Univ. de Edimburgo), licencia CC BY 3.0<br>Personajes de las clases sociales: modelos generados por el usuario con Meshy (meshy.ai, herramienta), licencia CC BY-SA 3.0<br>Templo y bouleuterion de las ciudades griegas: modelos generados por el usuario con Meshy (meshy.ai, herramienta), licencia CC BY-SA 3.0 (creativecommons.org/licenses/by-sa/3.0)<br>Ollas, cesta, panes, fruta, queso, pescado y estera del mercado: NVIDIA Corporation, SimReady Assets, licencia CC BY 4.0 (creativecommons.org/licenses/by/4.0), reducidas y convertidas en AQVILA<br>Iconos de recursos y menús: arte propio del Proyecto AQVILA, licencia CC BY-SA 3.0<br>Letra Cinzel © The Cinzel Project Authors, licencia SIL OFL 1.1';
+const CREDITOS = 'Láminas del menú y miniaturas de edificios: renders de modelos de 0 A.D. © Wildfire Games, licencia CC BY-SA 3.0 (assets/laminas/LICENSE.txt)<br>Modelos y animaciones de las unidades: 0 A.D. © Wildfire Games, licencia CC BY-SA 3.0<br>Hastatus y galo de las batallas: cuerpo y esqueleto de MakeHuman 1.3.2, movimientos de Quaternius (Universal Animation Library), licencia CC0 1.0<br>Falangita, oficial de la falange y hastatus: modelos generados con Meshy (meshy.ai), licencia CC BY 4.0 (creativecommons.org/licenses/by/4.0)<br>Centurión, triario, vélite, galo grande (y v2a, v2b), galo rápido (y B), galo lancero y jefe galo: modelos generados por el usuario con Meshy (meshy.ai, herramienta), licencia CC BY-SA 3.0 (creativecommons.org/licenses/by-sa/3.0)<br>Sonido grabado: OpenGameArt (rubberduck, Kenney, artisticdude) y Freesound (marchelonia, marconi68, DeqstersLab, adharca, DeVern, Globofonia, felix.blume, JohnsonBrandEditing), licencia CC0 1.0<br>Gritos y quejidos de los soldados: HaelDB (OpenGameArt, OGA-BY 3.0); F.M.Audio y chripei (Freesound, CC BY 4.0); Michel Baradari (OpenGameArt, CC BY 3.0)<br>Música: «Heroic Demise (Updated Version)», «Woodland Fantasy» y «Colossal Boss Battle Theme» de Matthew Pablo (matthewpablo.com), «Varyag War Drum» de Tausdei, licencia CC BY 3.0; «Medieval: Victory Theme» y «Medieval: Defeat Theme» de RandomMind, licencia CC0 1.0 (OpenGameArt)<br>Voces de los soldados: síntesis de AQVILA con Piper (Open Home Foundation) y la voz española es_ES-sharvard-medium, entrenada con el Corpus Sharvard de Vincent Aubanel, Maria Luisa García Lecumberri y Martin Cooke (Univ. de Edimburgo), licencia CC BY 3.0<br>Personajes de las clases sociales: modelos generados por el usuario con Meshy (meshy.ai, herramienta), licencia CC BY-SA 3.0<br>Templo y bouleuterion de las ciudades griegas: modelos generados por el usuario con Meshy (meshy.ai, herramienta), licencia CC BY-SA 3.0 (creativecommons.org/licenses/by-sa/3.0)<br>Ollas, cesta, panes, fruta, queso, pescado y estera del mercado: NVIDIA Corporation, SimReady Assets, licencia CC BY 4.0 (creativecommons.org/licenses/by/4.0), reducidas y convertidas en AQVILA<br>Iconos de recursos y menús: arte propio del Proyecto AQVILA, licencia CC BY-SA 3.0<br>Cuadros pintados de la portada y de Politeia (la polis y sus lugares): obra propia de AQVILA hecha en nuestra máquina con el modelo abierto FLUX.1-schnell (Black Forest Labs, licencia Apache-2.0), licencia CC BY-SA 3.0 (assets/politeia/LICENSE.txt)<br>Cuadro de Roma de la portada: render de modelos de 0 A.D. © Wildfire Games, licencia CC BY-SA 3.0 (assets/laminas/LICENSE.txt)<br>Letra Cinzel © The Cinzel Project Authors, licencia SIL OFL 1.1';
 const HOJA_ALT = [420, 600, 770];
 const ICO_AJ = svgIco('<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>'), ICO_MERC = svgIco('<path d="M4 8h15l-3-3M20 16H5l3 3"/>'), ICO_RUTA = svgIco('<circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><path d="M8 18h6a3 3 0 0 0 0-6h-4a3 3 0 0 1 0-6h6"/>'),
   ICO_PUEB = svgIco('<circle cx="9" cy="8" r="3"/><path d="M3 20c0-4 3-6 6-6s6 2 6 6M16 5a3 3 0 0 1 0 6M18 14c2 1 3 3 3 6"/>'), ICO_CRON = svgIco('<path d="M7 4h11v13a3 3 0 0 1-3 3H6M7 4a2 2 0 0 0-2 2v2h2M7 4v12a3 3 0 0 1-3 3 2 2 0 0 0 2 1M10 9h5M10 13h5"/>'),
@@ -586,6 +580,7 @@ function render() {
   if (UI.tab === 'city' && UI.cityV && !UI.cityList) { renderCity3D(); tickUI(); return; }
   if (UI.tab === 'saber' && UI.svDown) { UI.dirty = true; return; }   // no repintar entre pulsar y soltar: se perderían los toques
   const v = $('view'), st = v.scrollTop;
+  if (UI.tab === 'senado' && G.polis()) UI.tab = 'city';   // PL4c (2A)
   v.innerHTML = UI.tab === 'imperio' ? viewImperio() : UI.tab === 'city' ? viewCity() : UI.tab === 'army' ? viewArmy() : UI.tab === 'hero' ? viewHero() : UI.tab === 'senado' ? viewSenado() : UI.tab === 'saber' ? viewSaber() : viewLog();
   if (UI.tab === 'senado' && window.MINISTROS_UI && $('mn-aqui')) abreMinistros($('mn-aqui'));   // CDe3
   if (UI.tab !== 'army') tintaDom(v);   // MR2c: iconos de tinta en los menús (la guerra no se toca)
@@ -709,7 +704,7 @@ function marketHtml() {
   const r2 = rate * (UI.mt === 'hierro' ? D.HIERRO_COMPRA : 1);   // CE2: el hierro comprado rinde menos (escasea fuera de las vetas)
   const pr = G.previsionCierre(), sobra = D.RES.filter(r => r !== 'denarios' && pr[r].perdera >= 1), b = G.bienes(), ks = Object.keys(D.BIENES).filter(k => (b[k] || 0) >= 1);
   const sinVeta = !G.myCities().some(id => G.vetaHierro(id));
-  return '<div class="market mar mar-merc"><div class="btns"><button class="btn" data-act="mercadoui">Abrir el mercado (precios, rutas y Senado)</button></div><div class="tt">⚖️ Mercado · cambio ' + Math.round(rate * 100) + ' %</div><div class="mrow"><span>Doy</span>' + chips('mfrom', UI.mf) + '</div><div class="mrow"><span>Recibo</span>' + chips('mto', UI.mt) + '</div>' +
+  return '<div class="market mar mar-merc"><div class="btns"><button class="btn" data-act="mercadoui">Abrir el mercado (precios, rutas y ' + (G.polis() ? 'aduanas' : 'Senado') + ')</button></div><div class="tt">⚖️ Mercado · cambio ' + Math.round(rate * 100) + ' %</div><div class="mrow"><span>Doy</span>' + chips('mfrom', UI.mf) + '</div><div class="mrow"><span>Recibo</span>' + chips('mto', UI.mt) + '</div>' +
     '<div class="btns" style="flex-direction:row">' + [100, 500, 2000].map(n => '<button class="btn" data-act="trade" data-n="' + n + '" data-need=\'' + JSON.stringify({ [UI.mf]: n }) + '\'>' + n + ' ' + D.RES_ICON[UI.mf] + ' → ' + Math.floor(n * r2) + ' ' + D.RES_ICON[UI.mt] + '</button>').join('') + '</div>' +
     (UI.mt === 'hierro' ? '<div class="mnota">El hierro comprado sale caro: rinde el ' + Math.round(D.HIERRO_COMPRA * 100) + ' % del cambio.' + (sinVeta ? ' Solo hay vetas en Etruria y en Hispania.' : '') + '</div>' : '') +
     (sobra.length ? '<div class="mrow msob"><span>Sobra</span>' + sobra.map(r => '<button class="btn" data-act="cuvender" data-v="' + r + '">Vender lo que sobra · ' + D.RES_ICON[r] + ' ' + pr[r].perdera + '</button>').join('') + '</div>' : '') +
@@ -1034,9 +1029,18 @@ function mismoModal(id, pz, nueva) {
   document.addEventListener('pointerup', fin); document.addEventListener('pointercancel', fin);
   document.addEventListener('click', e => { if (UI.swipeT && Date.now() - UI.swipeT < 400 && e.target.closest('.imp-fila')) { e.stopPropagation(); e.preventDefault(); UI.swipeT = 0; } }, true);
 })();
+// PL3b: en una partida de polis la barra lleva un séptimo botón «Politeia» (abre la política de la polis); en una romana no hay botón ni hueco
+function barraPolis() {
+  const b = $('tabs3'); if (!b) return; const hay = !!(G.polis() && window.POLITEIA_UI), esta = !!b.querySelector('[data-act="politeia"]');
+  if (hay && !esta) b.insertAdjacentHTML('beforeend', '<button data-act="politeia" data-v="politeia" title="Politeia" aria-label="Politeia"><i><img src="assets/politeia/icono-politeia.svg" alt=""></i><span>Politeia</span></button>');
+  else if (!hay && esta) b.querySelector('[data-act="politeia"]').remove();
+  // PL4c (usuario «1B»): en la partida de polis no sale «Senado»: su sala es la romana (cónsules, tribuno, Pirro) y la política griega es Politeia
+  const sen = b.querySelector('[data-v="senado"]'); if (sen) sen.style.display = G.polis() ? 'none' : '';
+  b.dataset.n = String(b.querySelectorAll('button:not([style*="none"])').length);
+}
 function buildTabs() {
   const ICO_SAB = svgIco('<path d="M6 4h11a2 2 0 0 1 0 4H6M6 4a2 2 0 0 0 0 4v12h11a2 2 0 0 0 0-4H8M9 11h6M9 14h4"/>');
-  $('tabs3').innerHTML = [['ciudad', 'nav-ciudad', 'Ciudad'], ['senado', 'nav-senado', 'Senado'], ['saber', 'nav-saber', 'Saber'], ['tropas', 'nav-tropas', 'Tropas'], ['mapa', 'nav-mapa', 'Mapa'], ['imperio', 'nav-imperio', 'Imperio']].map(t => '<button data-act="barra" data-v="' + t[0] + '" title="' + t[2] + '" aria-label="' + t[2] + '"><i><img src="assets/iconos/' + t[1] + '.svg" alt=""></i><span>' + t[2] + '</span></button>').join('');
+  $('tabs3').innerHTML = [['ciudad', 'nav-ciudad', 'Ciudad'], ['senado', 'nav-senado', 'Senado'], ['saber', 'nav-saber', 'Saber'], ['tropas', 'nav-tropas', 'Tropas'], ['mapa', 'nav-mapa', 'Mapa'], ['imperio', 'nav-imperio', 'Imperio']].map(t => '<button data-act="barra" data-v="' + t[0] + '" title="' + t[2] + '" aria-label="' + t[2] + '"><i><img src="assets/iconos/' + t[1] + '.svg" alt=""></i><span>' + t[2] + '</span></button>').join(''); barraPolis();
   $('bpest').innerHTML = [['yo', 'Lo hago yo'], ['encargar', 'Encargar'], ['gobernador', 'Gobernador']].map((t, i) => '<button role="tab" data-act="bpest" data-v="' + t[0] + '"' + (i && !(t[0] === 'gobernador' && window.GOBERNADOR && window.GobernadorUI) ? ' class="off" aria-disabled="true"' : i ? '' : ' class="on" aria-selected="true"') + '>' + t[1] + '</button>').join('');   // MN1: «Encargar» (CE8) y «Gobernador» (MN3), aún huecos
 }
 /* ---------- consejo y piezas (CN4): el consejo habla de piezas, no de niveles de edificio ---------- */
@@ -1900,7 +1904,7 @@ document.addEventListener('click', function (e) {
     case 'sonido': { const so = window.Sonido; if (so) { if (sonidoOn()) so.off(); else so.on(); } if (UI.menu) hojaPinta(true); else render(); break; }
     case 'fluidez': fijarFluidez(!fluidezOn()); hojaPinta(true); break;
     case 'new': case 'newregion': G.newGame(($('hname') ? $('hname').value : '').trim() || 'Lucio Cornelio Escipión', a === 'newregion' ? v : 'mediterraneo', { dificultad: UI.difSel || 'normal', asesor: UI.asesorSel !== false }); G.turnos = true; S().turnos = true; UI.overShown = false; G.save(); startGame(); break;
-    case 'politeia': { if (!window.POLITEIA_UI) break; closeModal && closeModal(); POLITEIA_UI.abrir({ polis: POLITEIA.DATOS.polis[G.polis()] ? G.polis() : 'atenas' }); break; }
+    case 'politeia': { if (!window.POLITEIA_UI) break; closeModal && closeModal(); const pid = G.polis() || (UI.menu && G.hasSave() && (infoGuardada() || {}).polisId); POLITEIA_UI.abrir({ polis: POLITEIA.DATOS.polis[pid] ? pid : 'atenas' }); break; }   // MN5b: desde la portada, la polis de tu partida
     case 'newpolis': { const pf = D.POLIS[v]; if (!pf) break; if (G.hasSave() && !confirm('Ya tienes una partida guardada. Empezar con ' + pf.n + ' la reemplaza. ¿Seguir?')) break; G.newGame(pf.heroe, 'italia', { polis: v, dificultad: UI.difSel || 'normal', asesor: UI.asesorSel !== false, semilla: UI.semillaPolis }); G.turnos = true; S().turnos = true; UI.overShown = false; G.save(); startGame(); break; }   // PN2: empezar con una polis griega (sobre el mapa de Italia de momento). PN3: comarca al azar (UI.semillaPolis la fija para las capturas)
     case 'cortaen': case 'cortafun': G.newGame(($('hname') ? $('hname').value : '').trim() || 'Lucio Cornelio Escipión', null, { modo: 'corta', inicio: a === 'cortafun' ? 'fundar' : 'enPie', dificultad: UI.difSel || 'normal', asesor: UI.asesorSel !== false }); G.turnos = true; S().turnos = true; UI.overShown = false; G.save(); startGame(); break;
     case 'refundar': closeModal(); iniciarFundar(); break;

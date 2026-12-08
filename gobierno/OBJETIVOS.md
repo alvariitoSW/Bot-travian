@@ -14,6 +14,11 @@ Un solo juego, **cuatro caminos de victoria: armas, comercio, política y cienci
 haya (hoy, 2 de 3: la ciencia sale de la 1.0 y vuelve después, usuario 24/11, «1A»); con uno solo no se gana. Sin plazo: se puede jugar siglos, y un camino logrado se puede perder
 (usuario, 18/11: «2/3 de lo que haya… y puede haber alguna forma más de ganar»; detalle en `estudios/CE1-objetivo-cerebro.md`).
 
+## Politeia (usuario, 02/12, «1A»)
+El objetivo final de Politeia, en sus cuatro partes (proyecto, gameplay, jugabilidad, diseño gráfico) y el mar, está en
+`estudios/POLITEIA-objetivo-final.md`, aprobado por el usuario. Toda tarea de Politeia dice a qué parte sirve.
+El mar es la otra mitad del mundo y tiene su propio **Departamento del Mar** (`MINISTERIOS.md` §4e).
+
 ## Tres órganos
 | Órgano | Qué es | Está terminado cuando |
 |---|---|---|

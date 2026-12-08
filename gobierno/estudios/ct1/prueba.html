@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>CT1 · Lámina hecha de fórmulas</title>
+<style>
+html,body{margin:0;height:100%;background:#111;color:#eee;font:15px system-ui,sans-serif;overflow:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+#barra{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));display:flex;gap:6px;flex-wrap:wrap}
+#barra button{flex:1;min-width:30%;padding:10px 4px;border:0;border-radius:8px;background:#2b2b2bcc;color:#eee;font-size:14px}
+#barra button.on{background:#a8742acc;color:#fff}
+#info{position:fixed;top:calc(6px + env(safe-area-inset-top));left:8px;right:8px;font:13px monospace;color:#ffd;text-shadow:0 1px 2px #000}
+</style></head><body>
+<canvas id="c"></canvas>
+<div id="info">cargando…</div>
+<div id="barra">
+  <button data-l="casa" class="on">Casa</button>
+  <button data-l="puerto">Puerto</button>
+  <button id="vivo" class="on">Vida: sí</button>
+  <button id="orig">Ver lámina</button>
+</div>
+<script>
+// CT1 (2/12/2026). Prueba de estudio, obra propia de AQVILA (CC BY-SA 3.0).
+// Una lámina de Politeia (assets/politeia/escena-*.webp, también nuestra) se rehace con N manchas elípticas
+// cuyos números se ajustaron a la imagen con ajusta.py. Cada mancha es un cuadrado instanciado: barato.
+// «Vida»: farolillos que titilan, luna que respira, fondo que se mueve menos que el primer plano.
+'use strict';
+const cv = document.getElementById('c'), info = document.getElementById('info');
+const gl = cv.getContext('webgl2', { antialias: false, alpha: false });
+const VS = `#version 300 es
+in vec2 q; in vec4 a; in vec4 b;   // a = centro(x,y), escala(x,y) en 0..1 · b = ángulo, color
+uniform float t; uniform float vivo; uniform vec2 cam;
+out vec2 uv; out vec3 col; out float fl;
+void main(){
+  float ca=cos(b.x), sa=sin(b.x);              // la elipse se ajustó en píxeles de una lámina 9:16
+  vec2 d=(vec2(ca,sa)*a.z*9.0*q.x + vec2(-sa,ca)*a.w*16.0*q.y)*3.0/vec2(9.0,16.0);
+  vec2 p=a.xy+d;
+  float lej = smoothstep(0.75,0.15,a.y);            // arriba = lejos: se mueve menos
+  p += cam*(1.0-0.75*lej)*vivo;
+  col=b.yzw; float lum=dot(col,vec3(.3,.5,.2));
+  float calido = step(0.55,lum)*step(col.b*1.5,col.r);
+  fl = 1.0 + vivo*calido*(0.10*sin(t*9.0+a.x*91.0)+0.06*sin(t*23.0+a.y*57.0));
+  if (lum>0.7 && a.y<0.15) fl += vivo*0.05*sin(t*1.3);  // la luna respira
+  uv=q*3.0;
+  vec2 v=p*2.0-1.0; gl_Position=vec4(v.x, -v.y, 0., 1.);
+}`;
+const FS = `#version 300 es
+precision mediump float; in vec2 uv; in vec3 col; in float fl; out vec4 o;
+void main(){ float w=0.92*exp(-0.5*dot(uv,uv)); o=vec4(col*fl*w, w); }`;
+const BVS = `#version 300 es
+in vec2 q; out float y; void main(){ y=1.0-(q.y*0.5+0.5); gl_Position=vec4(q,0.,1.); }`;
+const BFS = `#version 300 es
+precision mediump float; in float y; uniform vec3 g[5]; out vec4 o;
+void main(){ float f=clamp(y,0.,1.)*4.0; int i=int(min(f,3.0)); o=vec4(mix(g[i],g[i+1],f-float(i)),1.); }`;
+function prog(v, f) { const mk = (t, s) => { const h = gl.createShader(t); gl.shaderSource(h, s); gl.compileShader(h);
+  if (!gl.getShaderParameter(h, gl.COMPILE_STATUS)) throw gl.getShaderInfoLog(h); return h; };
+  const p = gl.createProgram(); gl.attachShader(p, mk(gl.VERTEX_SHADER, v)); gl.attachShader(p, mk(gl.FRAGMENT_SHADER, f)); gl.linkProgram(p); return p; }
+const P = prog(VS, FS), B = prog(BVS, BFS);
+const quad = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, quad); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1,1,-1,-1,1,1,1]), gl.STATIC_DRAW);
+const inst = gl.createBuffer(); let N = 0, lam = null, vivo = 1, img = null, verOrig = false;
+const vao = gl.createVertexArray(); gl.bindVertexArray(vao);
+gl.bindBuffer(gl.ARRAY_BUFFER, quad); let l = gl.getAttribLocation(P, 'q'); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, 2, gl.FLOAT, false, 0, 0);
+gl.bindBuffer(gl.ARRAY_BUFFER, inst);
+for (const [n, off] of [['a', 0], ['b', 16]]) { l = gl.getAttribLocation(P, n); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, 4, gl.FLOAT, false, 32, off); gl.vertexAttribDivisor(l, 1); }
+const bvao = gl.createVertexArray(); gl.bindVertexArray(bvao); gl.bindBuffer(gl.ARRAY_BUFFER, quad);
+l = gl.getAttribLocation(B, 'q'); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, 2, gl.FLOAT, false, 0, 0);
+async function carga(nombre) {
+  info.textContent = 'cargando ' + nombre + '…';
+  const r = await fetch(nombre + '.json'); lam = await r.json();
+  const d = new Float32Array(lam.sp.length * 8);
+  lam.sp.forEach((s, i) => d.set([s[0], s[1], s[2], s[3], s[4], s[5], s[6], s[7]], i * 8));
+  gl.bindBuffer(gl.ARRAY_BUFFER, inst); gl.bufferData(gl.ARRAY_BUFFER, d, gl.STATIC_DRAW); N = lam.sp.length;
+  img = new Image(); img.src = 'lamina-' + nombre + '.jpg';
+  document.querySelectorAll('[data-l]').forEach(b => b.classList.toggle('on', b.dataset.l === nombre));
+}
+let fps = 0, n = 0, t0 = performance.now(), ms = 0;
+function cuadro(t) {
+  const dpr = Math.min(devicePixelRatio || 1, 2), W = cv.clientWidth * dpr | 0, H = cv.clientHeight * dpr | 0;
+  if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+  const a = performance.now();
+  gl.viewport(0, 0, W, H);
+  if (lam) {
+    // la lámina es 9:16; se encaja por alto y se centra (en horizontal queda una franja)
+    const sw = H * 9 / 16, x0 = (W - sw) / 2; gl.viewport(Math.max(0, x0) | 0, 0, Math.min(W, sw) | 0, H);
+    if (x0 < 0) gl.viewport(x0 | 0, 0, sw | 0, H);
+    gl.useProgram(B); gl.bindVertexArray(bvao);
+    gl.uniform3fv(gl.getUniformLocation(B, 'g'), lam.bg.flat()); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    gl.useProgram(P); gl.bindVertexArray(vao); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    const s = t / 1000; gl.uniform1f(gl.getUniformLocation(P, 't'), s); gl.uniform1f(gl.getUniformLocation(P, 'vivo'), vivo);
+    gl.uniform2f(gl.getUniformLocation(P, 'cam'), 0.012 * Math.sin(s * 0.25), 0.006 * Math.sin(s * 0.17));
+    gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, N); gl.disable(gl.BLEND);
+  }
+  ms = ms * 0.9 + (performance.now() - a) * 0.1;
+  n++; if (t - t0 > 1000) { fps = n * 1000 / (t - t0); n = 0; t0 = t; }
+  if (lam) info.textContent = `${N} manchas · ${(JSON.stringify(lam).length / 1024).toFixed(0)} KB de números · ${fps.toFixed(0)} cuadros/s`;
+  requestAnimationFrame(cuadro);
+}
+document.querySelectorAll('[data-l]').forEach(b => b.onclick = () => carga(b.dataset.l));
+document.getElementById('vivo').onclick = e => { vivo = 1 - vivo; e.target.textContent = 'Vida: ' + (vivo ? 'sí' : 'no'); e.target.classList.toggle('on', !!vivo); };
+const orig = document.createElement('img'); orig.style.cssText = 'position:fixed;inset:0;margin:auto;height:100%;display:none';
+document.body.insertBefore(orig, document.getElementById('info'));
+document.getElementById('orig').onclick = e => { verOrig = !verOrig; orig.src = img.src; orig.style.display = verOrig ? 'block' : 'none';
+  e.target.textContent = verOrig ? 'Ver fórmulas' : 'Ver lámina'; };
+carga(new URLSearchParams(location.search).get('l') || 'casa').then(() => requestAnimationFrame(cuadro));
+</script></body></html>

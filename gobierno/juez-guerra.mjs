@@ -98,6 +98,7 @@ const cierraResultado = async () => { const b = page.locator('#modal:not([hidden
 const dentro = () => page.evaluate(() => [...document.querySelectorAll('#mn .mn-o, #mn .mn-b1, #mn-varios, #mn .mn-t, #mn .mn-f')].filter(b => b.offsetParent !== null).every(b => { const r = b.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth + 0.5 && r.top >= 0 && r.bottom <= innerHeight + 0.5 && r.height >= 40; }));
 
 await page.goto('http://127.0.0.1:' + srv.address().port + '/'); await esp(1500);
+await clic('#menu .pa-losa[data-act="mpanel"][data-v="nueva"]'); await esp(600);   // MN5c: portada nueva, «Vive la historia» → «Empezar la campaña»
 await clic('#menu [data-act="new"]'); await esp(10000);
 await page.evaluate(() => { const b = document.querySelector('#modal .btn'); if (b) b.click(); }); await esp(800);
 

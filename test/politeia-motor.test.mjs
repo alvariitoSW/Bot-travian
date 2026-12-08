@@ -1,0 +1,301 @@
+// AQVILA — PN1 Politeia, motor nuevo. Prueba de humo. node test/politeia-motor.test.mjs
+import { createRequire } from 'node:module';
+const require = createRequire(import.meta.url);
+const MO = require('../js/politeia-motor.js');
+let mal = 0; const ok = (c, t) => { if (!c) mal++; console.log((c ? 'bien  ' : 'MAL   ') + t); };
+
+// Siempre la primera acción, hasta el final.
+function juega(sem, tope) {
+  const M = MO.nueva({ semilla: sem }); let n = 0, vacia = false;
+  while (!M.fin && n < (tope || 200)) { const a = MO.acciones(M); if (!a.length) { vacia = true; break; } MO.jugar(M, a[0].id); n++; }
+  return { M, n, vacia };
+}
+const r1 = juega(1);
+ok(!!r1.M.fin && r1.n <= 200, 'semilla 1, primera acción: llega a «fin» en ' + r1.n + ' llamadas (' + (r1.M.fin && r1.M.fin.id) + ')');
+ok(!r1.vacia, 'acciones nunca vacía mientras no hay fin');
+ok(MO.acciones(r1.M).length === 0, 'con fin, acciones queda vacía');
+
+// Determinismo.
+ok(MO.firma(juega(1).M) === MO.firma(r1.M), 'misma semilla, misma firma');
+ok(MO.firma(juega(2).M) !== MO.firma(r1.M), 'otra semilla, otra firma');
+
+// Acciones siempre con «cerrar» y sin fin; recorre varias semillas.
+let vacias = 0, sinCerrar = 0;
+for (let s = 1; s <= 30; s++) { const M = MO.nueva({ semilla: s }); let n = 0; while (!M.fin && n++ < 200) { const a = MO.acciones(M); if (!a.length) vacias++; if (!a.some(x => x.id === 'cerrar')) sinCerrar++; MO.jugar(M, a[a.length > 1 ? 1 : 0].id); } }
+ok(vacias === 0 && sinCerrar === 0, 'en 30 partidas nunca vacía y siempre con «cerrar»');
+
+// JSON ida y vuelta a mitad de estación.
+const A = MO.nueva({ semilla: 5 }); MO.jugar(A, MO.acciones(A)[0].id); MO.jugar(A, MO.acciones(A)[0].id);
+const B = JSON.parse(JSON.stringify(A));
+ok(A.ratos === 2 && MO.firma(A) === MO.firma(B), 'JSON ida y vuelta a mitad de estación: misma firma');
+for (let i = 0; i < 40 && !A.fin; i++) { MO.jugar(A, MO.acciones(A)[0].id); MO.jugar(B, MO.acciones(B)[0].id); }
+ok(MO.firma(A) === MO.firma(B), 'la copia sigue jugando igual');
+
+// Repetir tras derrota: partida pasiva hasta perder.
+let D = null;
+for (let s = 1; s <= 60 && !D; s++) { const M = MO.nueva({ semilla: s }); let n = 0; while (!M.fin && n++ < 200) MO.jugar(M, 'cerrar'); if (M.fin && M.fin.clase === 'derrota') D = M; }
+ok(!!D, 'partida pasiva con derrota encontrada (' + (D && D.fin.id) + ')');
+if (D) {
+  const R = MO.repetir(D), fotoPaso = JSON.parse(D.foto).paso;
+  ok(R.fin === null && R.paso === fotoPaso && R.ratos === 4, 'repetir vuelve al principio de la estación');
+  ok(R.rng !== JSON.parse(D.foto).rng, 'repetir avanza el azar');
+  ok(R.cuenta.repeticiones === 1, 'repetir cuenta la repetición');
+  for (let i = 0; i < 200 && !R.fin; i++) MO.jugar(R, MO.acciones(R)[0].id);
+  ok(!!R.fin, 'la partida repetida también termina');
+}
+const p = MO.nueva({ semilla: 3 });
+ok(MO.edad(p, 'solon') === 40 && MO.resumen(p).gobernante === 'Solón', 'edad de Solón en 594: 40; resumen del gobernante');
+
+// Arreglos de revisión (estado preparado a mano).
+{ const M = MO.nueva({ semilla: 4 }); M.crisis = [{ tipo: 'guerra', nivel: 2, aviso: false, desde: 0, atend: false }];
+  const antes = M.paso; M.cuenta.estaciones = 0;
+  // poner() es interno: lo provoca la entrada a una estación; aquí se prueba el efecto con el nivel 3 ya con desde = paso actual.
+  M.crisis[0].nivel = 3; M.crisis[0].desde = M.paso;
+  MO.cerrar(M); ok(!M.fin && M.paso === antes + 1, 'crisis de nivel 3 que acaba de subir en esta estación: no hay derrota al cerrar'); }
+{ const M = MO.nueva({ semilla: 4 }); M.ciudad.plata = -3;
+  const as = MO.acciones(M); ok(as.some(a => a.id !== 'cerrar' && !(a.coste.plata > 0) && !(a.coste.grano > 0)), 'con plata −3 sigue habiendo acciones gratis además de cerrar'); }
+const muereG = (mod) => { const M = MO.nueva({ semilla: 6 }); M.paso = 3; M.anio = -561; M.crisis = []; mod(M); const g = M.personas.find(p => p.id === 'solon'); g.murio = -562; MO.cerrar(M); return M; };
+{ const M = muereG(M => { const f = M.personas.find(p => p.id === 'focilo'); f.hechos = ['educado', 'presentado']; f.preparado = 2; });
+  ok(M.gobernante === 'focilo' && M.casa === 'codro', 'sucesión (a): el heredero preparado y de ≥ 20 años hereda'); }
+{ const M = muereG(M => { M.personas.find(p => p.id === 'focilo').murio = -570; M.bandos.costa.apoyo = 70; });
+  ok(M.fin === null && M.gobernante !== 'solon' && M.casa !== 'codro', 'sucesión (b): sin heredero y un bando ≥ 50, gobierna su jefe (' + M.gobernante + ')'); }
+{ const M = muereG(M => { M.personas.find(p => p.id === 'focilo').murio = -570; for (const b of ['llanura', 'costa', 'montana']) M.bandos[b].apoyo = 20; });
+  ok(M.fin && M.fin.id === 'd11', 'sucesión (c): sin heredero ni bando, d11'); }
+{ const M = MO.nueva({ semilla: 8 }); M.paso = 4; M.anio = -546; M.crisis = []; M.personas.find(p => p.id === 'solon').murio = -558; M.personas.find(p => p.id === 'focilo').murio = -570; M.bandos.montana.apoyo = 90;
+  MO.cerrar(M); const h = M.personas.find(p => p.id === 'hiparco'); ok(h.murio === -514 || M.anio < -514, 'un real que no gobiernas muere en su muerteHist (Hiparco, −514)');
+  const M2 = MO.nueva({ semilla: 8 }); M2.paso = 5; M2.anio = -514; M2.crisis = []; M2.personas.find(p => p.id === 'solon').murio = -558; M2.personas.find(p => p.id === 'focilo').murio = -570; M2.bandos.montana.apoyo = 90;
+  MO.cerrar(M2); ok(M2.personas.find(p => p.id === 'hiparco').murio === -514 || M2.fin, 'Hiparco muere en −514 (salto 514 → 508)'); }
+
+// ---- PN2, encargo 1: leyes, libro, expedición, resumen. ----
+{ const M = MO.nueva({ semilla: 9 }); M.bandos.llanura.apoyo = 60; M.bandos.costa.apoyo = 60; M.bandos.montana.apoyo = 20;
+  const plata0 = M.ciudad.plata; MO.jugar(M, 'ley_seisactia');
+  const l = M.cronica.filter(c => c.tipo === 'ley').pop();
+  ok(M.leyes.seisactia === 'en_pie' && l && l.texto.includes('aprueba') && l.texto.includes('Sí: Llanura y Costa; No: Montaña') && M.ciudad.plata === plata0 - 5, 'ley aprobada: en pie, cuesta 5 y la crónica dice el voto («' + (l && l.texto) + '»)');
+  const N = MO.nueva({ semilla: 9 }); N.bandos.llanura.apoyo = 60; N.bandos.costa.apoyo = 30; N.bandos.montana.apoyo = 30; const p0 = N.ciudad.plata; MO.jugar(N, 'ley_seisactia');
+  const l2 = N.cronica.filter(c => c.tipo === 'ley').pop();
+  ok(!N.leyes.seisactia && l2.texto.includes('rechaza') && l2.texto.includes('Sí: Llanura; No: Costa y Montaña') && N.ciudad.plata === p0 && N.ratos === 3, 'ley rechazada: no se paga, gasta un rato y la crónica dice el voto («' + l2.texto + '»)'); }
+{ let malos = 0, llam = 0; const cn = o => JSON.stringify(Object.keys(o).sort().map(k => [k, o[k]]));
+  for (let s = 1; s <= 30; s++) { let q0 = 0; const M = MO.nueva({ semilla: s }); let q = s * 7919; const r = () => { q = (q + 0x6D2B79F5) | 0; let t = q; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; let n = 0;
+    while (!M.fin && n++ < 200) { const as = MO.acciones(M), id = as[Math.floor(r() * as.length)].id, a0 = MO.foto2(M), ratos = M.ratos, nl = M.libro.length, np = M.libroPrev;
+      MO.jugar(M, id); llam++;
+      if (id === 'cerrar' || ratos > 1) { const e = (id === 'cerrar' ? M.libroPrev : M.libro).slice(-1)[0], real = MO.dif(a0, MO.foto2(M)); if (!e || e.que !== id || JSON.stringify(e.cambios) !== JSON.stringify(real)) malos++; }
+      else { const L = M.libroPrev, e1 = L[L.length - 2], e2 = L[L.length - 1], sum = {}; for (const e of [e1, e2]) for (const k in e.cambios) sum[k] = (sum[k] || 0) + e.cambios[k]; for (const k in sum) if (sum[k] === 0) delete sum[k]; if (e1.que !== id || e2.que !== 'cerrar' || cn(sum) !== cn(MO.dif(a0, MO.foto2(M)))) malos++; } } }
+  ok(malos === 0, 'el libro cuadra en 30 partidas al azar (' + llam + ' llamadas, ' + malos + ' desajustes)'); }
+{ let M = null;
+  for (let s = 1; s <= 60 && !M; s++) { const A = MO.nueva({ semilla: s }); A.paso = 5; A.estacion = 'verano'; A.ciudad.naves = 40; A.ciudad.plata = 40; const B = JSON.parse(JSON.stringify(A)); MO.jugar(B, 'expedicion'); if (B.juicio) M = B; }
+  ok(M && M.juicio.causa === 'expedicion' && M.juicio.desde === 5 && M.avisos.d8 === 5 && M.ciudad.naves === 30 && M.cronica.some(c => c.tipo === 'aviso' && c.texto.includes('tribunal')), 'expedición fallida: abre juicio, avisa, naves −10');
+  if (M) { M.bandos.llanura.apoyo = 60; ok(MO.acciones(M).some(a => a.id === 'juicio_amigos') && MO.acciones(M).some(a => a.id === 'juicio_pagar'), 'con juicio hay salidas (amigos y pagar)'); MO.jugar(M, 'juicio_pagar'); ok(M.juicio === null && M.prestamos === 0, 'pagar cierra el juicio'); } }
+{ const M = MO.nueva({ semilla: 2 }), r = MO.resumen(M);
+  ok(r.guia.includes('12 estaciones') && r.estacionN === 1 && r.de === 12 && r.naves === 20 && r.plata === 40 && Array.isArray(r.amenazas), 'resumen trae guia, estacionN, plata y naves');
+  ok(M.v === 2 && M.linaje.length === 1 && M.linaje[0].como === 'inicio' && M.linaje[0].desde === -594, 'estado v2 con linaje de Solón'); }
+
+const joven = M => { M.anio = MO.datos.CALENDARIO[M.paso].anio; M.personas.find(p => p.id === 'solon').nacio = M.anio - 40; };
+// ---- PN2, encargo 2: derrotas d1, d8, d10, avisos y amenazas. ----
+{ const M = MO.nueva({ semilla: 3 }); M.paso = 9; M.anio = -489; M.crisis = []; joven(M); M.bandos.llanura.apoyo = 20; M.bandos.costa.apoyo = 20; M.bandos.montana.apoyo = 60;
+  MO.cerrar(M); const nl = M.fin;
+  ok(!nl && M.avisos.d1 === 9 && M.ostraka === 9 && M.cronica.some(c => c.tipo === 'aviso' && c.texto.includes('Óstraka')), 'd1: primer cierre con dos bandos < 35 avisa (ostraka)');
+  ok(MO.amenazas(M).some(a => a.derrota === 'd1' && a.salidas.includes('discurso')), 'd1: amenaza con salida');
+  M.bandos.llanura.apoyo = 20; M.bandos.costa.apoyo = 20; MO.cerrar(M);
+  ok(M.fin && M.fin.id === 'd1', 'd1: derrota en el cierre siguiente (' + (M.fin && M.fin.id) + ')'); }
+{ const M = MO.nueva({ semilla: 3 }); M.paso = 5; M.anio = -514; M.crisis = []; joven(M); M.prestamos = 3; MO.cerrar(M);
+  ok(!M.fin && M.juicio && M.juicio.desde === 5 && M.avisos.d8 === 5, 'd8: con 3 préstamos nace juicio con aviso, sin derrota ese cierre');
+  M.crisis = []; joven(M); MO.cerrar(M); ok(M.fin && M.fin.id === 'd8', 'd8: juicio sin resolver, derrota al cierre siguiente (' + (M.fin && M.fin.id) + ')'); }
+{ let hecho = false;
+  for (let s = 1; s <= 80 && !hecho; s++) { const A = MO.nueva({ semilla: s }); A.paso = 6; A.crisis = [{ tipo: 'guerra', nivel: 3, max: 3, aviso: true, desde: 6, atend: false }]; joven(A); A.ciudad.naves = 12; A.ciudad.plata = 90; A.estacion = 'verano'; A.ratos = 9;
+    MO.jugar(A, 'atender_b:guerra'); if (A.naufragio === 6) { hecho = true;
+      ok(A.ciudad.naves <= 6 && A.crisis.length === 1 && A.crisis[0].nivel === 3 && A.avisos.d10 === 6, 'd10: primer desastre, naves a la mitad, la crisis no baja, aviso');
+      ok(MO.amenazas(A).some(a => a.derrota === 'd10' && a.salidas.includes('naves')), 'd10: amenaza naufragio con salida');
+      A.paso = 7; A.ciudad.naves = 12; A.ciudad.plata = 90; A.crisis = [{ tipo: 'guerra', nivel: 3, max: 3, aviso: true, desde: 7, atend: false }]; A.ratos = 9;
+      let t = 0; while (!A.d10 && t++ < 60) { A.crisis = [{ tipo: 'guerra', nivel: 3, max: 3, aviso: true, desde: 7, atend: false }]; A.ciudad.naves = 12; A.ciudad.plata = 90; MO.jugar(A, 'atender_b:guerra'); }
+      ok(A.d10 === true, 'd10: segundo desastre en otro paso marca d10'); A.crisis = []; MO.cerrar(A); ok(A.fin && A.fin.id === 'd10', 'd10: derrota al cerrar (' + (A.fin && A.fin.id) + ')'); } }
+  ok(hecho, 'd10: algún desastre salió en 80 semillas');
+  const N = MO.nueva({ semilla: 4 }); N.naufragio = 3; N.ciudad.naves = 45; N.crisis = []; joven(N); MO.cerrar(N); ok(N.naufragio === null, 'naufragio se borra con naves ≥ 40'); }
+{ const M = MO.nueva({ semilla: 3 }); M.paso = 3; M.crisis = []; joven(M); M.bandos.costa.apoyo = 5; M.bajo.costa = 0; const am = MO.amenazas(M); MO.cerrar(M);
+  ok(M.bajo.costa === 1 && M.avisos.d2 === 3 && M.cronica.some(c => c.tipo === 'aviso' && c.texto.includes('puñal')), 'd2: aviso la primera vez que un bando baja de 10');
+  ok(am.some(a => a.derrota === 'd2' && a.salidas[0] === 'favor_costa'), 'd2: amenaza con favor_costa'); }
+{ const M = MO.nueva({ semilla: 3 }); M.paso = 3; M.crisis = []; joven(M); M.ciudad.plata = -200; const a = MO.amenazas(M).find(x => x.derrota === 'd7'), pres = a && a.salidas.every(id => MO.acciones(M).some(y => y.id === id)); MO.cerrar(M);
+  ok(M.avisos.d7 === 3 && M.cronica.some(c => c.tipo === 'aviso' && c.texto.includes('Remeros')), 'd7: aviso con la primera plata negativa en un cierre');
+  ok(a && pres, 'd7: amenaza con salidas gravar/prestamo presentes'); }
+{ const M = MO.nueva({ semilla: 3 }); M.paso = 3; joven(M); M.crisis = [{ tipo: 'revuelta', nivel: 2, max: 2, aviso: false, desde: 2, atend: false }]; MO.cerrar(M);
+  ok(M.avisos.d4 != null && M.avisos.d3 != null, 'revuelta al avisar apunta d3 y d4'); }
+
+// ---- PN2, encargo 3: los 10 finales, su orden y la crónica. ----
+const fin11 = (mod, sem) => { const M = MO.nueva({ semilla: sem || 3 }); M.paso = 11; joven(M); M.crisis = []; mod(M); MO.cerrar(M); return M; };
+const LEY3 = M => { for (const l of ['seisactia', 'clases', 'heliea']) M.leyes[l] = 'en_pie'; };
+const FIN = {
+  salvador: M => { M.logros.salamina = true; M.ciudad.naves = 100; },
+  democracia: M => { M.leyes.tribus = 'en_pie'; M.ciudad.concordia = 60; },
+  legislador: LEY3,
+  hegemonia: M => { M.islas = ['ceos', 'naxos', 'citnos']; },
+  dinastia: M => { M.linaje = [{ id: 'solon', nombre: 'Solón', casa: 'codro', desde: -594, hasta: -560, como: 'inicio' }, { id: 'focilo', nombre: 'Fócilo', casa: 'codro', desde: -560, hasta: -520, como: 'heredero' }, { id: 'solon', nombre: 'Nieto', casa: 'codro', desde: -520, hasta: null, como: 'heredero' }]; },
+  edad_oro: M => { M.obras = ['panateneas', 'olimpieo', 'tragedia']; },
+  metropoli: M => { M.colonias = ['sigeo', 'lemnos']; },
+  comercio: M => { M.rutas = ['ponto', 'egipto', 'occidente']; },
+  retiro_sabio: M => { M.logros.retiroSabio = true; },
+  ciudad_libre: () => {}
+};
+for (const f of MO.datos.FINALES) {
+  const M = fin11(FIN[f.id]);
+  ok(M.fin && M.fin.clase === 'final' && M.fin.id === f.id && M.fin.nombre === f.nombre && M.fin.anio === -479 && M.fin.legado && M.fin.texto === f.texto && Array.isArray(M.fin.rozados), 'final «' + f.id + '»: sale al cerrar el paso 11 (' + (M.fin && M.fin.id) + ')');
+  ok(M.linaje[M.linaje.length - 1].hasta === -479, 'final «' + f.id + '»: el último tramo del linaje queda cerrado en 479');
+}
+{ const M = fin11(M => { FIN.salvador(M); LEY3(M); });
+  const r = M.fin.rozados.find(x => x.id === 'legislador');
+  ok(M.fin.id === 'salvador' && r && r.cumplido, 'prioridad: con salvador y legislador a la vez gana salvador y legislador sale en rozados');
+  const N = fin11(M => { M.ciudad.naves = 70; LEY3(M); }), s = N.fin.rozados.find(x => x.id === 'salvador');
+  ok(N.fin.id === 'legislador' && s && s.falta === 'te faltaron 30 naves', 'rozado: «' + (s && s.falta) + '» (legislador gana, salvador a 70 naves)');
+  const H = fin11(M => { M.islas = ['ceos', 'naxos', 'citnos']; M.leyes.seisactia = 'en_pie'; M.leyes.clases = 'en_pie'; }), l = H.fin.rozados.find(x => x.id === 'legislador');
+  ok(H.fin.id === 'hegemonia' && l && l.falta === 'te faltó una ley', 'rozado: «' + (l && l.falta) + '»');
+  const I = fin11(M => { LEY3(M); M.islas = ['ceos']; }); ok(I.fin.id === 'legislador' && !I.fin.rozados.some(x => x.id === 'hegemonia'), 'sin progreso ≥ 0,5 (1 de 3 islas) no sale rozado'); }
+{ const M = fin11(M => { LEY3(M); M.rutas = ['ponto', 'egipto']; M.logros.crisisVencidas = 2; M.logros.nivel3Vencidas = 1; }), c = MO.cronica(M);
+  ok(c.clase === 'final' && c.id === 'legislador' && c.parrafos.length >= 4 && c.parrafos.length <= 5 && c.parrafos.every(p => p.length > 20), 'crónica de final: 4–5 párrafos (' + c.parrafos.length + ')');
+  ok(c.trama.id === 'viaje' && c.trama.nombre === 'Viaje y regreso' && c.trama.linea.includes('legislador') && c.titulo === 'Crónica de Atenas, 594–479 a.C.', 'crónica de final: trama «' + c.trama.id + '» y título');
+  ok(c.deVerdad.length === 13 && c.deVerdad.every(d => d.texto && d.fuente) && c.legado === M.fin.legado && c.rozados.length === M.fin.rozados.length, 'crónica de final: lo que pasó de verdad (12 pasos y cierre), legado y rozados');
+  ok(c.personajes.some(p => !p.real && p.etiqueta === 'licencia de juego') && c.personajes.some(p => p.real && p.etiqueta !== 'licencia de juego'), 'crónica: personajes con etiqueta (inventados dicen licencia de juego)');
+  { const t = c.parrafos.join(' ').replace(/de \d+ a (\d+ a\.C\.)/g, '').replace(/\d+ a\.C\./g, '').replace(/\d+ (leyes|crisis|estuvieron|años)/g, ''); ok(!/\d/.test(t) && !/concordia/i.test(t), 'crónica: sin cifras de juego crudas'); }
+  const sv = fin11(M => { M.logros.salamina = true; M.ciudad.naves = 100; }), r = fin11(FIN.ciudad_libre); r.cuenta.repeticiones = 1;
+  ok(MO.cronica(sv).trama.id === 'monstruo' && MO.cronica(fin11(FIN.dinastia)).trama.id === 'pobre_rico' && MO.cronica(fin11(FIN.democracia)).trama.id === 'comedia' && MO.cronica(fin11(FIN.comercio)).trama.id === 'busqueda' && MO.cronica(r).trama.id === 'renacimiento', 'tramas: salvador, dinastía, democracia, comercio y renacimiento tras repetir');
+  const nl = fin11(FIN.ciudad_libre); nl.logros.nivel3Vencidas = 1; ok(MO.cronica(nl).trama.id === 'monstruo' && MO.cronica(fin11(FIN.ciudad_libre)).trama.id === 'viaje', 'ciudad_libre: monstruo si venció una crisis de nivel 3, si no viaje y regreso'); }
+{ let Dm = null; for (let s = 1; s <= 60 && !Dm; s++) { const M = MO.nueva({ semilla: s }); let n = 0; while (!M.fin && n++ < 200) MO.jugar(M, 'cerrar'); if (M.fin && M.fin.clase === 'derrota') Dm = M; }
+  const c = MO.cronica(Dm);
+  ok(Dm.fin.nombre && c.clase === 'derrota' && c.id === Dm.fin.id && c.trama.id === 'tragedia' && c.parrafos.length >= 4 && c.parrafos.length <= 5 && c.titulo === 'Crónica de Atenas, 594–' + Math.abs(Dm.fin.anio) + ' a.C.' && c.deVerdad.length >= 1 && c.deVerdad.length <= 12, 'crónica de derrota (' + Dm.fin.id + '): nombre en fin, tragedia, 4–5 párrafos, título con el año');
+  const M0 = MO.nueva({ semilla: 5 }), c0 = MO.cronica(M0); ok(c0.clase === 'curso' && c0.parrafos.length >= 4 && c0.deVerdad.length === 1 && c0.id === null, 'crónica en curso (fin = null): sirve y trae 1 paso'); }
+
+// ---- Bots y metas (gobierno/specs/PL10-PN1.md). 200 semillas por bot. ----
+const rngB = s => () => { s = (s + 0x6D2B79F5) | 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+const sorted = M => Object.keys(M.bandos).sort((x, y) => M.bandos[x].apoyo - M.bandos[y].apoyo);
+// Lo urgente: bando hundido, crisis y amenazas nuevas (MO.amenazas). `nivel`: desde qué nivel de crisis se atiende.
+function urgente(M, as, nivel, prev) {
+  const ids = as.map(a => a.id), crisis = M.crisis.slice().sort((x, y) => y.nivel - x.nivel), bajo = sorted(M)[0];
+  if (M.bandos[bajo].apoyo < 20 && ids.includes('favor_' + bajo) && !crisis.some(c => c.nivel >= 3)) return 'favor_' + bajo;
+  const atiende = niv => { for (const c of crisis) if (c.nivel >= niv) for (const k of ['a', 'b']) { const id = 'atender_' + k + ':' + c.tipo; if (ids.includes(id)) return id; } return null; };
+  const cr = atiende(Math.max(nivel, 2)); if (cr) return cr;
+  if (prev && M.ciudad.piedad < 28 && ids.includes('ofrenda')) return 'ofrenda';
+  if (prev && M.ciudad.grano < 25 && ids.includes('comerciar')) return 'comerciar';
+  if (prev && M.paso >= 8 && Object.values(M.bandos).filter(b => b.apoyo < 40).length >= 2 && ids.includes('favor_' + bajo)) return 'favor_' + bajo;
+  for (const am of MO.amenazas(M)) {
+    if (am.derrota === 'd1' && Object.values(M.bandos).filter(b => b.apoyo < 35).length >= 2) { const f = 'favor_' + bajo; if (ids.includes(f)) return f; if (ids.includes('discurso')) return 'discurso'; }
+    if (am.derrota === 'd8') { if (ids.includes('juicio_amigos')) return 'juicio_amigos'; if (ids.includes('juicio_pagar')) return 'juicio_pagar'; if (ids.includes('gravar')) return 'gravar'; }
+    if (am.derrota === 'd7') { if (ids.includes('gravar')) return 'gravar'; if (ids.includes('prestamo')) return 'prestamo'; }
+  }
+  return atiende(nivel);
+}
+function resto(M, as, retiro) {
+  const ids = as.map(a => a.id);
+  for (const id of ['boda', 'educar', 'presentar']) if (ids.includes(id) && !(id === 'boda' && MO.edad(M, M.gobernante) > 50)) return id;
+  if (ids.includes('salud')) return 'salud';
+  const b = sorted(M)[0];
+  if (M.bandos[b].apoyo < 45 && ids.includes('favor_' + b)) return 'favor_' + b;
+  if (M.ciudad.piedad < 40 && ids.includes('ofrenda')) return 'ofrenda';
+  if (M.ciudad.grano < 35 && ids.includes('comerciar')) return 'comerciar';
+  if (M.ciudad.plata < 25 && ids.includes('gravar')) return 'gravar';
+  if (ids.includes('retirar') && MO.edad(M, M.gobernante) >= (retiro || 62)) return 'retirar';
+  return 'cerrar';
+}
+const primero = (ids, lista) => lista.find(id => ids.includes(id)) || null;
+const apoya = (M, ids) => { const b = sorted(M); return M.bandos[b[1]].apoyo < 46 && ids.includes('favor_' + b[1]) ? 'favor_' + b[1] : null; };
+// Metas: qué hace cada bot cuando no hay crisis de nivel ≥ 2 ni amenaza. Devuelve una acción o null.
+const META = {
+  legislador: (M, ids) => { const l = primero(ids, ['ley_seisactia', 'ley_clases', 'ley_heliea']); return l && (apoya(M, ids) || l); },
+  democracia: (M, ids) => { if (ids.includes('ley_tribus')) return apoya(M, ids) || 'ley_tribus'; if (M.paso >= 6 && M.ciudad.concordia < 56 && ids.includes('discurso')) return 'discurso'; return null; },
+  salvador: (M, ids) => {
+    if (M.paso >= 9 && ids.includes('ley_naval')) return apoya(M, ids) || 'ley_naval';
+    if (M.paso >= 6 && M.ciudad.naves < 100 && ids.includes('naves') && M.ciudad.plata >= 30) return 'naves'; return null; },
+  hegemonia: (M, ids) => { const i = ids.find(x => x.startsWith('isla_')); if (i) return i; if (M.paso >= 6 && M.ciudad.naves < 50 && ids.includes('naves')) return 'naves'; return null; },
+  dinastia: (M, ids) => primero(ids, ['boda', 'educar', 'presentar']) || (ids.includes('retirar') && MO.edad(M, M.gobernante) >= 50 ? 'retirar' : null),
+  edad_oro: (M, ids) => ids.find(x => x.startsWith('obra_')) || null,
+  metropoli: (M, ids) => ids.find(x => x.startsWith('colonia_')) || null,
+  comercio: (M, ids) => ids.find(x => x.startsWith('ruta_')) || null,
+  retiro_sabio: (M, ids) => {
+    const ok = M.ciudad.concordia >= 60 && Object.values(M.bandos).every(b => b.apoyo >= 40), bajo = sorted(M)[0];
+    if (ids.includes('retirar')) return ok ? 'retirar' : (M.ciudad.concordia < 60 && ids.includes('discurso') ? 'discurso' : (M.bandos[bajo].apoyo < 40 && ids.includes('favor_' + bajo) ? 'favor_' + bajo : null));
+    return primero(ids, ['boda', 'educar', 'presentar']); }
+};
+const BOT = {
+  pasivo: () => 'cerrar',
+  azar: (M, as, r) => as[Math.floor(r() * as.length)].id,
+  // Listo: primero lo grave (crisis ≥ 2, amenazas), luego la casa (boda, educar, presentar), luego las crisis menores.
+  listo: (M, as) => urgente(M, as, 2) || primero(as.map(a => a.id), ['boda', 'educar', 'presentar']) || urgente(M, as, 0) || resto(M, as),
+  // Temerario: zarpa siempre con la salida b de la guerra y pide préstamos para pagarla.
+  temerario: (M, as) => { const ids = as.map(a => a.id); for (const c of M.crisis) if (c.tipo === 'guerra' && ids.includes('atender_b:guerra')) return 'atender_b:guerra'; if (M.ciudad.plata < 25 && ids.includes('prestamo')) return 'prestamo'; return urgente(M, as, 0) || (ids.includes('naves') && M.ciudad.naves < 60 && M.ciudad.plata >= 30 ? 'naves' : resto(M, as)); }
+};
+// Antes de lo urgente: Salamina (paso 11) se atiende con naves y con ≥ 100 de ellas; si faltan, se encargan.
+const PRE = { salvador: (M, ids) => { if (M.paso !== 11 || !M.crisis.some(c => c.tipo === 'guerra')) return null; if (M.ciudad.naves < 100 && ids.includes('naves')) return 'naves'; return ids.includes('atender_b:guerra') ? 'atender_b:guerra' : null; } };
+for (const f of Object.keys(META)) BOT['meta_' + f] = (M, as) => (PRE[f] && PRE[f](M, as.map(a => a.id))) || urgente(M, as, 3, true) || (M.crisis.filter(c => c.nivel >= 2).length <= 1 && META[f](M, as.map(a => a.id))) || urgente(M, as, 2, true) || META[f](M, as.map(a => a.id)) || urgente(M, as, 0) || resto(M, as, f === 'dinastia' ? 50 : 62);
+const META_BOTS = Object.keys(META).map(f => 'meta_' + f);
+const cn2 = o => JSON.stringify(Object.keys(o).sort().map(k => [k, o[k]]));
+const AUD = { amen: 0, sinSalida: 0, libroMal: 0, libroN: 0 };
+function audita(M, as) {
+  for (const am of MO.amenazas(M)) { AUD.amen++; if (!am.salidas.some(s => as.some(a => a.id === s)) && !as.some(a => a.id === 'gravar' || a.id === 'prestamo')) AUD.sinSalida++; }
+}
+function partidaBot(nombre, sem, repite, aud) {
+  let M = MO.nueva({ semilla: sem }), n = 0; const r = rngB(sem * 7 + 3), rep = {}; let reps = 0;
+  while (n++ < 400) {
+    if (M.fin) {
+      if (M.fin.clase === 'derrota' && repite && (rep[M.paso] || 0) < 3) { rep[M.paso] = (rep[M.paso] || 0) + 1; M = MO.repetir(M); reps++; continue; }
+      break;
+    }
+    const as = MO.acciones(M); if (!as.length) { M.vacia = true; break; }
+    if (aud) audita(M, as);
+    const tantea = repite && (rep[M.paso] || 0) > 0 && r() < 0.8;
+    const id = tantea ? (as.length > 1 ? as.filter(a => a.id !== 'cerrar') : as)[Math.floor(r() * Math.max(1, as.length - 1))].id : BOT[nombre](M, as, r);
+    if (aud && !repite) {
+      const a0 = MO.foto2(M), ratos = M.ratos; MO.jugar(M, id);
+      if (id !== 'cerrar' && ratos > 1) { AUD.libroN++; const e = M.libro.slice(-1)[0]; if (!e || e.que !== id || cn2(e.cambios) !== cn2(MO.dif(a0, MO.foto2(M)))) AUD.libroMal++; }
+    } else MO.jugar(M, id);
+  }
+  return { M, reps, n };
+}
+const AVISO = { malos: 0, tot: 0, d11: 0 };
+function corre(nombre, repite) {
+  const t = { susto: 0, final: 0, der: {}, fin: {}, muertes: 0, suc: 0, est: 0, reps: 0, sinSuc: 0, llamadas: 0, vacias: 0, noacaba: 0, N: 200 };
+  for (let s = 1; s <= 200; s++) {
+    const { M, reps, n } = partidaBot(nombre, s, repite, !repite);
+    if (M.cuenta.susto) t.susto++;
+    if (M.vacia) t.vacias++; if (!M.fin) t.noacaba++;
+    if (M.cuenta.llamadas > 200 && !repite) t.llamadas++;
+    if (M.fin && M.fin.clase === 'final') { t.final++; t.fin[M.fin.id] = (t.fin[M.fin.id] || 0) + 1; if (M.cuenta.muertesGob + M.cuenta.retiros < 1) t.sinSuc++; }
+    else if (M.fin) { t.der[M.fin.id] = (t.der[M.fin.id] || 0) + 1; AVISO.tot++; if (M.fin.id === 'd11') AVISO.d11++; else if (!(M.avisos[M.fin.id] < M.paso)) AVISO.malos++; }
+    t.muertes += M.cuenta.muertesGob; t.suc += M.cuenta.sucesiones; t.est += M.cuenta.estaciones; t.reps += reps;
+  }
+  t.pct = 100 * t.final / t.N; return t;
+}
+// Auxiliares: solo para que salgan derrotas que los otros bots evitan.
+const sin = (as, f) => as.filter(a => !f(a.id));
+BOT.tirano = (M, as) => { const ids = as.map(a => a.id); if (M.juicio && ids.includes('juicio_pagar')) return 'juicio_pagar'; if (ids.includes('prestamo')) return 'prestamo'; for (const c of M.crisis) if (c.tipo === 'hambre') for (const k of ['a', 'b']) if (ids.includes('atender_' + k + ':hambre')) return 'atender_' + k + ':hambre'; if (ids.includes('favor_montana')) return 'favor_montana'; if (ids.includes('gravar')) return 'gravar'; if (ids.includes('prestamo')) return 'prestamo'; return 'cerrar'; };
+BOT.marino = (M, as) => { const ids = as.map(a => a.id); if (M.crisis.some(c => c.tipo === 'guerra') && ids.includes('atender_b:guerra')) return 'atender_b:guerra'; return BOT.listo(M, sin(as, id => id === 'prestamo' || id.startsWith('isla_'))); };
+BOT.descuidado = (M, as) => { const r = BOT.listo(M, sin(as, id => ['boda', 'educar', 'presentar', 'retirar'].includes(id) || id.startsWith('favor_'))); return r === 'cerrar' && as.some(a => a.id === 'gravar') ? 'gravar' : r; };
+const T = { pasivo: corre('pasivo'), azar: corre('azar'), listo: corre('listo'), listoRep: corre('listo', true), temerario: corre('temerario'), tirano: corre('tirano'), marino: corre('marino'), descuidado: corre('descuidado') };
+for (const m of META_BOTS) T[m] = corre(m);
+// listo sin repetir: ¿llega sin repetir? (misma cifra que T.listo)
+console.log('\nbot               %final  derrotas                                  finales que salen                          muert/p  susto%');
+for (const [k, t] of Object.entries(T)) console.log(k.padEnd(18), (t.pct.toFixed(1) + '%').padStart(6), ' ', JSON.stringify(t.der).padEnd(40), JSON.stringify(t.fin).padEnd(42), (t.muertes / t.N).toFixed(2).padStart(7), Math.round(100 * t.susto / t.N).toString().padStart(6));
+ok(T.pasivo.pct === 0, 'pasivo: 0 % llega al final (' + T.pasivo.pct + ' %)');
+ok(T.azar.pct < 15, 'azar: < 15 % llega al final (' + T.azar.pct + ' %)');
+ok(T.listo.pct >= 50 && T.listo.pct <= 90, 'listo sin repetir: entre 50 % y 90 % (' + T.listo.pct + ' %)');
+ok(T.listoRep.pct >= 90, 'listo con hasta 3 repeticiones por estación: ≥ 90 % (' + T.listoRep.pct + ' %)');
+ok(Object.values(T).every(t => t.vacias === 0 && t.noacaba === 0), 'ningún bucle muerto: todas acaban y acciones nunca vacía');
+ok(T.pasivo.llamadas + T.azar.llamadas + T.listo.llamadas === 0, 'toda partida sin repetir acaba en ≤ 200 llamadas');
+for (const k of ['pasivo', 'azar', 'listo']) { const v = Object.values(T[k].der), tot = v.reduce((x, y) => x + y, 0), m = Math.max(0, ...v); ok(tot === 0 || m / tot <= 0.7, k + ': ninguna derrota pasa del 70 % de sus derrotas (' + (tot ? Math.round(100 * m / tot) : 0) + ' %)'); }
+const tipos = new Set([...Object.keys(T.pasivo.der), ...Object.keys(T.azar.der), ...Object.keys(T.listo.der)]);
+ok(tipos.size >= 5, 'al menos 5 tipos de derrota distintos entre los tres bots (' + tipos.size + ': ' + [...tipos].join(' ') + ')');
+ok(T.listoRep.sinSuc / Math.max(1, T.listoRep.final) <= 0.05 && T.listo.sinSuc / Math.max(1, T.listo.final) <= 0.05, 'el gobernante muere o se retira al menos una vez en ≥ 95 % de épocas completas');
+ok((T.listo.der.d11 || 0) / T.listo.N < 0.10, 'extinción (d11): < 10 % de las partidas del listo; ningún bot la logra (los apoyos derivan a 50, el jefe del bando fuerte siempre hereda) y la cubre la prueba directa de sucesión (c) (algún bot: ' + Object.values(T).some(t => (t.der.d11 || 0) > 0) + '; listo: ' + (100 * (T.listo.der.d11 || 0) / T.listo.N) + ' %)');
+ok(T.listo.susto / T.listo.N >= 0.30, 'el listo pasa por una crisis de nivel 3 en ≥ 30 % de partidas (' + Math.round(100 * T.listo.susto / T.listo.N) + ' %)');
+// ---- PN2, encargo 4: metas del §8 con todos los bots. ----
+{ const todasDer = new Set(), todosFin = new Set();
+  for (const t of Object.values(T)) { for (const k of Object.keys(t.der)) todasDer.add(k); for (const k of Object.keys(t.fin)) todosFin.add(k); }
+  const faltD = Array.from({ length: 11 }, (_, i) => 'd' + (i + 1)).filter(d => d !== 'd11' && !todasDer.has(d)), faltF = MO.datos.FINALES.map(f => f.id).filter(f => !todosFin.has(f));
+  ok(faltD.length === 0, 'cada una de las 10 derrotas alcanzables (d11 solo por prueba directa) sale al menos una vez entre todos los bots (faltan: ' + (faltD.join(' ') || 'ninguna') + ')');
+  ok(faltF.length === 0, 'cada uno de los 10 finales sale al menos una vez entre todos los bots (faltan: ' + (faltF.join(' ') || 'ninguno') + ')'); }
+ok(AVISO.tot > 0 && AVISO.malos / (AVISO.tot - AVISO.d11 || 1) <= 0.05, '≥ 95 % de derrotas avisadas en un paso anterior (' + AVISO.malos + ' sin aviso de ' + (AVISO.tot - AVISO.d11) + '; d11 excusada: ' + AVISO.d11 + ')');
+ok(AUD.libroMal === 0 && AUD.libroN > 1000, 'el libro cuadra en los bots (' + AUD.libroN + ' llamadas, ' + AUD.libroMal + ' desajustes)');
+ok(AUD.amen > 0 && AUD.sinSalida === 0, 'toda amenaza tiene salida en acciones o gravar/prestamo en todos los estados de los bots (' + AUD.amen + ' amenazas, ' + AUD.sinSalida + ' sin salida)');
+for (const m of META_BOTS) { const f = m.slice(5); ok((T[m].fin[f] || 0) >= 1 && (!['salvador', 'democracia', 'metropoli', 'comercio'].includes(f) || (T[m].fin[f] || 0) / T[m].N >= 0.30), m + ' llega a SU final «' + f + '» al menos una vez' + (['salvador', 'democracia', 'metropoli', 'comercio'].includes(f) ? ' y en ≥ 30 %' : '') + ' (' + (100 * (T[m].fin[f] || 0) / T[m].N).toFixed(1) + ' %)'); }
+{ const a = partidaBot('listo', 11).M, b = partidaBot('listo', 12).M, ta = a.cronica.map(x => x.texto).join('|'), tb = b.cronica.map(x => x.texto).join('|');
+  ok(ta !== tb, 'criterio de oro: dos semillas cuentan crónicas distintas'); }
+{ const a = MO.cronica(partidaBot('listo', 11).M), b = MO.cronica(partidaBot('listo', 12).M);
+  ok(a.parrafos.join('|') !== b.parrafos.join('|') && a.parrafos.length >= 4, 'dos semillas del bot listo dan crónicas de párrafos distintos');
+  console.log('\n===== CRÓNICA, bot listo, semilla 11 =====\n' + a.titulo + ' [' + a.clase + ': ' + a.id + '] trama: ' + a.trama.nombre + ' — ' + a.trama.linea + '\n\n' + a.parrafos.join('\n\n') + '\n\nLegado: ' + a.legado + '\nRozados: ' + a.rozados.map(r => r.nombre + ' (' + r.falta + ')').join('; ') + '\nLo que pasó de verdad: ' + a.deVerdad.map(d => d.fecha + ' ' + d.texto).join(' | ') + '\nPersonajes: ' + a.personajes.map(p => p.nombre + (p.real ? '' : ' [' + p.etiqueta + ']')).join(', ') + '\n'); }
+console.log(mal ? '\n' + mal + ' fallo(s)' : '\nTodo bien');
+process.exit(mal ? 1 : 0);

@@ -1,0 +1,75 @@
+/* AQVILA · Politeia · la ciudad 3D andable. Todo con prefijo pc- para no chocar con el juego. */
+@font-face{font-family:Cinzel;font-weight:400;src:url(../assets/fuentes/cinzel-400.woff2) format("woff2")}
+@font-face{font-family:Cinzel;font-weight:700;src:url(../assets/fuentes/cinzel-700.woff2) format("woff2")}
+#pc-ciudad{position:fixed;inset:0;z-index:9000;background:#cfe3ee;overflow:hidden;font-family:Georgia,"Times New Roman",serif;color:#fff6df;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#pc-ciudad *{box-sizing:border-box}
+#pc-lienzo{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#pc-linea{position:absolute;left:50%;transform:translateX(-50%);top:max(10px,env(safe-area-inset-top));font:700 11px/1 Cinzel,Georgia,serif;letter-spacing:.03em;white-space:nowrap;
+  padding:7px 10px;border-radius:14px;background:rgba(24,16,8,.58);color:#fbeccb;pointer-events:none;text-shadow:0 1px 2px #0008}
+#pc-salir{position:absolute;left:10px;top:max(8px,env(safe-area-inset-top));font:700 12px/1 Cinzel,Georgia,serif;color:#fff3d4;background:rgba(28,19,10,.8);border:1.5px solid #d9bd7e;border-radius:12px;padding:8px 11px;cursor:pointer;z-index:5}
+#pc-mapa{position:absolute;right:10px;top:max(8px,env(safe-area-inset-top));width:48px;height:48px;border-radius:50%;padding:0;cursor:pointer;
+  background:#2a1d10;border:2px solid #e9cf8f;box-shadow:0 2px 8px #0007;display:grid;place-items:center;z-index:5}
+#pc-mapa svg{width:28px;height:28px}
+#pc-rotulos{position:absolute;inset:0;overflow:clip;pointer-events:none}
+.pc-rot{position:absolute;left:0;top:0;transform:translate(-50%,-100%);font:700 13px/1 Cinzel,Georgia,serif;letter-spacing:.05em;color:#fff3d4;white-space:nowrap;
+  background:rgba(28,19,10,.78);border:1.5px solid #d9bd7e;border-radius:12px;padding:6px 10px;text-shadow:0 1px 1px #000;display:none;will-change:transform}
+.pc-rot.pc-btn{pointer-events:auto;cursor:pointer;font-size:14px;padding:8px 12px}
+.pc-rot.pc-espera{border-color:#ffd44a;color:#ffe8a0;box-shadow:0 0 0 3px rgba(255,212,74,.35)}
+.pc-rot.pc-espera::before{content:"";position:absolute;left:50%;top:calc(100% + 6px);width:34px;height:34px;margin-left:-17px;border-radius:50%;border:3px solid #ffd44a;animation:pc-pulso 1.4s ease-out infinite}
+@keyframes pc-pulso{0%{transform:scale(.6);opacity:1}100%{transform:scale(1.7);opacity:0}}
+.pc-nombre{font:700 12px/1 Cinzel,Georgia,serif;pointer-events:none;background:rgba(24,16,8,.55);border:0;padding:4px 8px;border-radius:9px}
+#pc-pista{position:absolute;left:50%;transform:translateX(-50%);bottom:max(18px,env(safe-area-inset-bottom));max-width:84vw;text-align:center;font:16px/1.3 Georgia,serif;
+  padding:9px 14px;border-radius:14px;background:rgba(28,19,10,.72);color:#fff0cc;pointer-events:none;transition:opacity .6s}
+#pc-bocadillo{position:absolute;left:8px;right:8px;bottom:max(8px,env(safe-area-inset-bottom));max-width:560px;margin:0 auto;
+  padding:12px 14px;border-radius:16px;color:#33200c;background:linear-gradient(#f3e6c3,#e3d0a0);border:2px solid #86642f;box-shadow:0 4px 18px #000a;display:none;z-index:6}
+#pc-bocadillo.pc-abierto{display:block}
+#pc-bocadillo .pc-quien{margin:0 0 4px;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+#pc-bocadillo .pc-quien b{font-family:Cinzel,Georgia,serif;font-size:15px;color:#6a1c14}
+#pc-bocadillo .pc-etq{font:italic 12px/1 Georgia,serif;color:#6b4a22;background:rgba(134,100,47,.16);border-radius:8px;padding:2px 7px}
+#pc-bocadillo .pc-frase{font:17px/1.3 Georgia,serif;margin:0 0 9px}
+#pc-bocadillo button.pc-no{background:transparent;border-style:dashed}
+#pc-bocadillo button.pc-no b{font-size:15px;font-weight:600}
+#pc-bocadillo .pc-frases{display:flex;flex-direction:column;gap:7px}
+#pc-bocadillo button{font:inherit;text-align:left;color:#2c1a08;background:rgba(255,250,232,.85);border:1.5px solid #86642f;border-radius:11px;padding:9px 12px;cursor:pointer}
+#pc-bocadillo button b{display:block;font-size:17px;font-weight:700;line-height:1.25}
+#pc-bocadillo button small{display:block;font-size:14px;color:#6b4a22;margin-top:2px;line-height:1.25}
+#pc-fundido{position:absolute;inset:0;background:#2a2014;display:grid;place-items:center;font:700 18px Cinzel,Georgia,serif;letter-spacing:.1em;color:#eed9a8;transition:opacity .6s;z-index:9;pointer-events:none}
+@media (orientation:landscape){#pc-bocadillo{left:8px;right:auto;width:46%;max-width:420px;margin:0;max-height:92%;overflow:auto;padding:8px 10px}#pc-bocadillo button{padding:6px 10px}#pc-bocadillo button b{font-size:15px}#pc-bocadillo button small{font-size:13px}#pc-bocadillo .pc-frase{font-size:15px;margin-bottom:6px}}
+
+/* PN4: bocadillo bajo (≤ 40 % de la altura): respuesta en una línea con el coste a la derecha en pequeño */
+#pc-bocadillo{padding:8px 10px;max-height:40vh;overflow:auto}
+#pc-bocadillo .pc-frase{font-size:15px;margin:0 0 6px}
+#pc-bocadillo .pc-frases{gap:5px}
+#pc-bocadillo button{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px}
+#pc-bocadillo button b{font-size:14.5px;line-height:1.2;flex:1}
+#pc-bocadillo button small{font-size:11.5px;margin:0;text-align:right;max-width:36%;flex:none}
+#pc-bocadillo button.pc-no{padding:4px 10px;justify-content:center}
+#pc-bocadillo button.pc-no b{font-size:13px;flex:none}
+@media (orientation:landscape){#pc-bocadillo{max-height:92%}#pc-bocadillo button b{font-size:13.5px}}
+
+/* PN5: franja de avisos en palabras bajo la línea de arriba y una frase que lo explica */
+#pc-avisos{position:absolute;left:10px;right:10px;top:calc(max(10px,env(safe-area-inset-top)) + 70px);display:flex;flex-wrap:wrap;gap:6px;justify-content:center;z-index:4}
+#pc-avisos button{font:700 12px/1.15 Georgia,serif;color:#fff0cc;background:rgba(120,36,24,.82);border:1.5px solid #e9cf8f;border-radius:12px;padding:8px 11px;min-height:36px;cursor:pointer;box-shadow:0 2px 6px #0006}
+#pc-frase{position:absolute;left:50%;transform:translateX(-50%);top:calc(max(10px,env(safe-area-inset-top)) + 118px);width:min(86vw,420px);text-align:center;font:15px/1.3 Georgia,serif;padding:9px 13px;border-radius:14px;background:rgba(28,19,10,.82);color:#fff0cc;pointer-events:none;opacity:0;transition:opacity .5s;z-index:4}
+@media (orientation:landscape){#pc-avisos{top:calc(max(10px,env(safe-area-inset-top)) + 34px)}#pc-frase{top:calc(max(10px,env(safe-area-inset-top)) + 80px);font-size:14px}}
+
+/* PN5·E3: guía de la primera estación, línea de cambios y páginas de cierre */
+#pc-saltar{position:absolute;left:10px;top:calc(max(8px,env(safe-area-inset-top)) + 40px);font:12px/1 Georgia,serif;color:#fff3d4;background:rgba(28,19,10,.6);border:1px solid #d9bd7e;border-radius:10px;padding:6px 9px;cursor:pointer;z-index:5}
+#pc-saltar[hidden]{display:none}
+#pc-guia{position:absolute;left:50%;transform:translateX(-50%);bottom:max(18px,env(safe-area-inset-bottom));width:max-content;max-width:88vw;text-align:center;font:700 16px/1.3 Georgia,serif;padding:10px 15px;border-radius:14px;background:rgba(28,19,10,.82);border:1.5px solid #ffd44a;color:#fff0cc;pointer-events:none;z-index:4;display:none}
+#pc-guia.pc-alto{bottom:calc(40vh + 18px)}
+#pc-mapa.pc-pulsa{border-color:#ffd44a;animation:pc-latido 1.2s ease-in-out infinite}
+@keyframes pc-latido{0%,100%{box-shadow:0 0 0 0 rgba(255,212,74,.8)}50%{box-shadow:0 0 0 10px rgba(255,212,74,0)}}
+#pc-pagina{position:absolute;inset:0;background:rgba(20,13,6,.74);display:none;place-items:center;padding:16px;z-index:8}
+#pc-pagina.pc-abierto{display:grid;animation:pc-fund .6s ease-out}
+@keyframes pc-fund{from{opacity:0}to{opacity:1}}
+#pc-pagina .pc-caja{width:min(100%,440px);max-height:100%;overflow:auto;padding:18px 18px 16px;border-radius:16px;color:#33200c;background:linear-gradient(#f3e6c3,#e3d0a0);border:2px solid #86642f;box-shadow:0 6px 24px #000a}
+#pc-pagina h2{margin:0 0 10px;font:700 20px/1.2 Cinzel,Georgia,serif;color:#6a1c14}
+#pc-pagina p{margin:0 0 9px;font:17px/1.35 Georgia,serif}
+#pc-pagina p.pc-espera-l{margin-top:12px;padding-top:9px;border-top:1px solid rgba(134,100,47,.5);font-size:15.5px}
+#pc-pagina .pc-bots{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+#pc-pagina button{font:700 17px/1.2 Georgia,serif;color:#2c1a08;background:rgba(255,250,232,.85);border:1.5px solid #86642f;border-radius:12px;padding:12px;cursor:pointer}
+#pc-pagina button.pc-prim{background:#6a1c14;color:#fff0cc;border-color:#3d0e08}
+@media (orientation:landscape){#pc-guia{left:auto;right:10px;transform:none;max-width:46vw;font-size:14px;padding:7px 11px}#pc-guia.pc-alto{bottom:max(18px,env(safe-area-inset-bottom))}
+ #pc-pagina{padding:8px}#pc-pagina .pc-caja{padding:10px 14px;width:min(100%,560px)}#pc-pagina h2{font-size:17px;margin-bottom:6px}#pc-pagina p{font-size:14.5px;margin-bottom:5px}#pc-pagina p.pc-espera-l{font-size:14px;margin-top:6px;padding-top:5px}
+ #pc-pagina .pc-bots{flex-direction:row;margin-top:8px}#pc-pagina button{flex:1;padding:8px;font-size:15px}}

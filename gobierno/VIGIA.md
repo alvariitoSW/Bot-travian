@@ -14,7 +14,7 @@ programador, juega en un móvil de 390 px y juzga por lo que ve: enséñale capt
   pendiente?}`), `estado/vigia` (`{trabajando, empezado, terminado, resumen}`). Escribe con `if_version`; los lotes (`batch`) son
   atómicos; `{"__delete__": true}` quita un campo.
 - El botón «Llamar al vigía ahora» del cuadro dispara (`fire_trigger`) la tarea programada cuyo id está en `gobierno/cuadro.json`,
-  clave `vigia` (hoy `trig_01W71MJ9W2Z2cBMbH8cD57fL`, sesión fija 4 `session_01QiKC39TGQxxbr2tqcszWcR`; las viejas `trig_01YBdP6TKBoUKapWTkRgcABr` (sesión 3) y `trig_01NY6a1NUH95SsjX9sAsB5ZY` están desactivadas); esa tarea despierta **esta** sesión con el texto «Vuelta del vigía…». Si cambias de sesión fija: crea una tarea nueva
+  clave `vigia` (hoy `trig_012zfmVvWPRiLh7WAGXNG5Ck`, vigía 11 `session_01QiKC38Sw3m3HCaog78Zdmv`, 05/12; desactivadas la del vigía 10 `trig_01JrKHKw2ikBYiPHgpUWcUrc`, la del vigía 7 `trig_01SCk7JxNV78tZXNcBw64QBt`, las de la 6 `trig_01NxxWRiwHjtzH6Nd7VmGy8L`, la 5 `trig_01SrfRVVrbHk15GwB6Ysc933` y la 4 `trig_01W71MJ9W2Z2cBMbH8cD57fL`; las viejas `trig_01YBdP6TKBoUKapWTkRgcABr` (sesión 3) y `trig_01NY6a1NUH95SsjX9sAsB5ZY` están desactivadas); esa tarea despierta **esta** sesión con el texto «Vuelta del vigía…». Si cambias de sesión fija: crea una tarea nueva
   (`create_trigger`, `persistent_session_id` = la sesión nueva, sin cron), pon su id en `cuadro.json` → `vigia`, regenera y publica el
   cuadro, y desactiva la vieja (`update_trigger enabled=false`).
 - Skill `cuadro-de-mando` (`.claude/skills/cuadro-de-mando/SKILL.md`): tabla de tipos de pedido, «Abrir sesiones» y «Órdenes de un
@@ -43,6 +43,8 @@ Z. **Siempre, aunque falle algo**: `estado/vigia` → `{trabajando: false, termi
    qué abriste o cerraste, o «No había nada que aplicar»>}`.
 
 ## 3. Entre vueltas (el usuario te habla directamente)
+**Regla del usuario (01/12, «1A»): el cuadro siempre al día.** Cada vez que pase algo (una decisión del usuario en el chat, abrir o cerrar una sesión, una subida a su móvil) el vigía regenera (`node gobierno/cuadro.mjs`) y vuelve a publicar el cuadro (§2 paso 5) en ese mismo turno, y marca como `aplicado` en `pedidos` lo que el usuario ya contestó por el chat. Nada de esperar a la siguiente «Vuelta».
+**Regla del usuario (05/12, «delegado»; MANDA sobre la de abajo): no le preguntes.** Decide con la opción recomendada, ábrela y cuéntale en dos líneas qué hiciste. Solo pregunta si una tarea va a gastar más del doble de lo previsto o si hay que quitar algo que él pidió. Al acabar una tarea, abre la siguiente de la cadena sin esperar. Los encargos a las sesiones dicen «no preguntes al usuario».
 **Regla del usuario (23/11, «Dímelo siempre en preguntas»)**: lo que haya que decidir o hacer, díselo SIEMPRE como preguntas numeradas con opciones (A)/(B) y [recomendado], una línea de «por qué»; al final, «dime los números y las letras, por ejemplo 1A, 2A». Sin párrafos largos de estado.
 
 Responde en llano, con frases cortas, enseña capturas, di qué decide él y recomienda una opción marcada **[recomendado]**. Las preguntas
@@ -135,7 +137,7 @@ que **cierre el juego del todo y lo vuelva a abrir** (el móvil guarda la versi�
 La sesión fija 3 (`session_01QiKC36sd3X3Rq3yApUZxjB`) se cierra por exceso de contexto, por orden del usuario. Su tarea programada (`trig_01YBdP6TKBoUKapWTkRgcABr`) queda desactivada; la de la sesión 4 está en `gobierno/cuadro.json` → `vigia`.
 
 **Normas nuevas del usuario (todas verificadas en su chat):**
-- **Siempre en preguntas** (§3): todo lo que haya que decidir, como preguntas numeradas con (A)/(B), la recomendada marcada, y «Dime los números y las letras, por ejemplo «1A, 2A»». Solo escribirle cuando haya algo que decidir o probar. Cuando manda fotos, las envía el vigía con `SendUserFile`.
+- **Siempre en preguntas** (§3): todo lo que haya que decidir, como preguntas numeradas con (A)/(B), la recomendada marcada, y «Dime los números y las letras, por ejemplo «1A, 2A»». Solo escribirle cuando haya algo que decidir o probar. Cuando manda fotos, las envía el vigía con `SendUserFile`. **Toda pregunta sobre aspecto o «cómo queda» lleva las capturas (`SendUserFile`) o el enlace en el mismo mensaje** (usuario, 30/11); las sesiones de trabajo dejan sus capturas en `gobierno/capturas-tarea/` para que el vigía pueda enseñarlas.
 - **Cadenas sin supervisión (24/11):** **ciudad** y **batallas**: las sesiones no le preguntan nada, eligen lo recomendado y lo apuntan en su parte. **Subes a `main` sin preguntar** cuando los jueces completos den APTO 43/43 (método §6: worktree desde `origin/main`, `git merge --no-commit -s ours <H>`, `git read-tree -u --reset <H>`, commit con árbol idéntico a `<H>`, `git push origin main-subida:main`, nunca -f; antes `node --check`, tests de senado y simulador y `sw.js` sin rutas que falten). Después le dices que **cierre el juego del todo y lo vuelva a abrir** y avisas a la sesión de ciudad (`session_01QiKC36ADB24uvg47K3icWr`) para que se lo cuente. Los jueces completos los pasa una sesión de subida (SB, Opus, ≈75 min, solo comprueba) sobre un commit exacto; sube ese commit exacto, no la punta.
 - **Opus siempre** (sin Fable). Gasto medido: las sesiones de batallas se pasan de su tope 2–4 veces (LP5a 6,5 M, FE2 5,3 M, LP7 3,8 M): pídeles medir `gasto.mjs` cada ~30 pasos.
 - **Regla «archiva al acabar»:** sesión terminada y sin nada que preguntarle, se archiva. Nunca la del usuario («Game art scene improvements» `session_01QiKC37LpvJYtiviPCfxa4i` es un chat suyo) ni la del vigía.
@@ -156,3 +158,8 @@ La sesión fija 3 (`session_01QiKC36sd3X3Rq3yApUZxjB`) se cierra por exceso de c
 **Gobierno al día:** `lista.json` pasó a 19 líneas (nuevas **L18** física y **L19** soldados y personajes, órgano nuevo **Arte**); la bitácora tiene todas las decisiones del 23 y 24/11; propuestas antiguas limpiadas (quedan P185 aprobada→TH1, P183 y P158). Si el cuadro avisa de «tareas sin colocar», colócalas en `lista.json`.
 
 **URGENTE al cerrar la sesión 3 (24/11, 11:25 UTC):** en `main` (v157, `7ee1e0ff`) falta `js/agricultura.js` en `FILES` de `sw.js` y `js/gfx/campos.js` lo importa: **sin red, la ciudad no carga**. La sesión de ciudad se lo pidió a CDe3. Prioridad: subir a `main` un arreglo (solo `sw.js`, caché v158) en cuanto exista. Idea: que `jueces.mjs` compruebe que cada `js/` importado está en `FILES`.
+
+**Contexto (usuario, 30/11)**: ninguna conversación pasa del 45–50 % de contexto. Cada sesión que el vigía abre lleva esta norma en su encargo; al acercarse deja un parte de relevo y se cierra. El vigía también: al acercarse, escribe su relevo y pasa el testigo a un vigía nuevo.
+
+## 10. Relevo del 30/11 (sesión fija 4 → sesión fija 5)
+Vigía 5: `session_01QiKC37AgTrAqbaUtWEBKqQ`; su tarea programada del botón es `trig_01SrfRVVrbHk15GwB6Ysc933` (en `cuadro.json` → `vigia`); la del vigía 4 (`trig_01W71MJ9W2Z2cBMbH8cD57fL`) queda desactivada. Estado de lo abierto: `gobierno/partes/2026-11-30-VIGIA4-relevo.md`. OB-P1 archivada; abierta **OB-P1v6** (`session_01QiKC36SYvegNA1b868N9r2`, Fable, rama `ob-p1-muro-hoplitas`, tope 10 M). PL6, CV1b y CV1c avisan ya al vigía 5.

@@ -135,7 +135,8 @@
         "test/es4-asculo.test.mjs",
         "test/registro-lleva.test.mjs",
         "js/tropas.js",
-        "gobierno/maquetas/a-pie/juez-bt1.mjs"
+        "gobierno/maquetas/a-pie/juez-bt1.mjs",
+        "js/batalla/"
       ],
       "taller": [],
       "juez": {
@@ -662,7 +663,8 @@
       "taller": [],
       "juez": {
         "logica": [
-          "test/politeia.test.mjs"
+          "test/politeia.test.mjs",
+          "test/politeia-epoca.test.mjs"
         ],
         "navegador": [
           "test/politeia-ui.test.mjs"

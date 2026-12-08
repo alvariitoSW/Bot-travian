@@ -69,6 +69,14 @@ Orden y tamaños: `PLAN-2.0.md` §4, carril (d). Puede ir en paralelo a las dem�
 El juez de navegador deja `gobierno/capturas-area/mapas/AM-juez-italia.jpg` y `-grecia.jpg`: comprueba que el mapa
 arranca, pinta y no da errores de consola; la belleza la juzgan las capturas y el usuario.
 
+## Herramientas de Blender: cuándo usar cuál
+Guías con guiones probados de Scenario Inc. (MIT, RD10), solo para el taller: se lanzan con `/opt/aqvila-taller/blender-py <guion>.py -- args` y empiezan por `scenario-blender-expert` (el protocolo: construir de lo grande a lo pequeño y medir en cada paso). Las de arjun988 (`asset-optimization`, `export-pipeline`…) son solo texto: ideas, no medidas.
+- **Repartir** árboles, rocas o casas sobre el relieve: `scenario-blender-geometry-nodes` (`scatter_tree`, `curve_array_tree`
+  para murallas o caminos, `stats` y `time_eval` para medir).
+- **Aligerar** un árbol (p. ej. los de ez-tree, RD8) o un edificio del mapa a cientos de triángulos: `scenario-blender-retopology`
+  o `game_version` de `scenario-blender-hard-surface`.
+- **Antes de meterlo**: `bx_audit.deliverable()` (`scenario-blender-expert`) y exportar con `scenario-blender-export`.
+
 ## Lo que vale para todas las áreas
 Igual que en `ministerio-cerebro` («Lo que vale para todas las áreas»): comunes solo por pase; tablero, bitácora y
 skills solo el vigía; `node gobierno/juez-area.mjs mapas --archivos` antes de cada commit («VETADO» se deshace, «PASE»

@@ -13,7 +13,8 @@ Cómo se trabaja cada sesión: §7 (gobierno).
 - Juega en el móvil: piensa en 390 px de ancho (y en horizontal para las batallas).
 - Referencias de lo que quiere: batallas y mapa «tipo Total War», ciudad y economía «tipo Travian/Ikariam».
   Se toman **ideas**, nunca su código ni su arte.
-- Decide él: reglas, arquitectura, quitar cosas, cambios de aspecto grandes. Lo pequeño y obvio, se hace.
+- **Delegado (usuario, 05/12)**: no se le pregunta. Cada sesión decide con la opción recomendada, la apunta en su parte y sigue. Solo se le pregunta si una tarea va a pasar del doble de su presupuesto o si hay que quitar algo que él pidió.
+- Lo que se le enseña va con capturas o un enlace que se abra en el móvil (usuario, 30/11).
 
 ## 2. Arquitectura (no reabrir sin preguntar)
 - **Dos sistemas separados**: campaña/ciudad (`js/game.js`, `js/data.js`) y guerra (`js/battle.js`). La batalla recibe
@@ -78,6 +79,7 @@ Guía de una página: `gobierno/LEEME.md`. Lo esencial:
   `gobierno/estudios/REF-batallas-referencias.md` antes de cerrar; quien diseñe batallas la lee primero y no le pide que repita.
 - **Mirar fuera**: skills `ingenieria-reversa` (una mecánica de otro juego) y `radar` (arte libre, técnica, historia).
   Ideas sí; código y arte de juegos comerciales, nunca.
+- **Contexto** (usuario, 30/11): ninguna conversación pasa del **45–50 % de contexto**. Al acercarse, la sesión deja un parte de relevo (estado, archivos, qué falta, gasto) y se cierra; sigue otra sesión nueva desde ese parte. Vale también para el vigía.
 - **Gasto** (usuario 28/11, «vale»): cada tarea declara su presupuesto antes de empezar; su **tope es el doble**. Si va a pasarse, para y avisa al usuario, que decide si sigue. Se mide con `node gobierno/gasto.mjs` y se apunta en el parte. El director no construye.
   **Sin Fable** (usuario, 18/11: «hay que dejar de usar Fable 5.2»): dirige, diseña y construye **Opus**. Excepción (usuario, 25/11, «Fable diseña y construye»): AM1 y AM2 del mapa vivo, con gasto medido. La skill
   `ahorro` revisa los partes y propone recortes.
@@ -96,4 +98,5 @@ Guía de una página: `gobierno/LEEME.md`. Lo esencial:
   Motor de guerra (`ministerio-combate`), Animación (`ministerio-animacion`), Gráficos (`ministerio-graficos`), Arte de soldados (`arte`)
   y Sonido (`sonido`). Animación y Gráficos: juez de aspecto (`gobierno/juez-aspecto.mjs`, nota ≥ 8,5 y ficha de objetivo). Nada de batalla
   se enseña al usuario sin **examen de jugabilidad** de una sesión que no lo construyó.
+- **Objetivos finales** (usuario, 04/12): toda tarea grande se define antes con `gobierno/plantillas/objetivo-final.md` (escenas, criterios Dado/Cuando/Entonces con captura, «Esto NO vale», rúbrica 4/6/8/10) en `gobierno/specs/<ID>.md`; la sesión recibe el bloque «Encargo» de su spec.
 - **Cuadro de mando** (Artifact para el móvil del usuario): dirección en `gobierno/cuadro.json`; skill `cuadro-de-mando`.

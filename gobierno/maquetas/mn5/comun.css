@@ -1,0 +1,26 @@
+/* MN5 · sistema de diseño de una página (maqueta, no es el juego).
+   Dos letras: Cinzel (solo títulos y botones grandes) + letra del sistema (todo lo demás).
+   Tres colores: noche (fondo), oro (acción), papiro (texto). Un rojo solo para avisos.
+   Medidas: letra mínima 14 px (cuerpo 16), toque mínimo 48 px, margen lateral 16 px, separación 8/16/24. Iconos: trazo 1,75, 24 px. */
+@font-face { font-family: 'Cinzel'; src: url(img/cinzel-400.woff2) format('woff2'); font-weight: 400; }
+@font-face { font-family: 'Cinzel'; src: url(img/cinzel-700.woff2) format('woff2'); font-weight: 700; }
+:root { --noche: #0d1117; --noche2: #161c25; --oro: #e2b65a; --papiro: #efe3c8; --papiro2: #b9ab8e; --aviso: #c2452f;
+  --titulo: 'Cinzel', Georgia, serif; --texto: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; --m: 16px; }
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; }
+body { background: var(--noche); color: var(--papiro); font: 16px/1.4 var(--texto); -webkit-font-smoothing: antialiased; }
+.pant { position: relative; width: 390px; height: 844px; margin: 0 auto; overflow: hidden; display: flex; flex-direction: column; }
+.ico { width: 24px; height: 24px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+h1.marca { font: 700 44px/1 var(--titulo); letter-spacing: .08em; color: var(--papiro); text-shadow: 0 2px 18px rgba(0,0,0,.6); }
+.sub { text-shadow: 0 1px 3px #000, 0 0 14px rgba(0,0,0,.9); font: 700 15px/1.2 var(--titulo); letter-spacing: .14em; text-transform: uppercase; color: var(--oro); }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; text-align: left; }
+button:focus-visible { outline: 2px solid var(--oro); outline-offset: 2px; }
+.btn-oro { min-height: 56px; border-radius: 14px; background: var(--oro); color: #1a1206; font: 700 17px var(--titulo); letter-spacing: .04em; display: flex; align-items: center; justify-content: center; gap: 10px; padding: 0 20px; }
+.fila { min-height: 56px; display: flex; align-items: center; gap: 14px; padding: 0 var(--m); border-radius: 14px; }
+.fila b { font: 700 16px var(--titulo); letter-spacing: .03em; display: block; }
+.fila small { font-size: 14px; color: var(--papiro2); display: block; }
+.fila .chev { margin-left: auto; opacity: .6; }
+.pronto { opacity: .5; }
+.etq { font-size: 14px; color: var(--papiro2); }
+.pie { font-size: 14px; color: var(--papiro2); display: flex; justify-content: space-between; align-items: center; min-height: 48px; padding: 0 var(--m); }
+.pie button { min-height: 48px; text-decoration: underline; text-underline-offset: 3px; }
