@@ -816,7 +816,9 @@
     coro1: { archivo: 'assets/sonido/coro1.mp3', licencia: 'CC BY 4.0', credito: 'HaelDB (OGA-BY 3.0) y F.M.Audio (CC BY 4.0)', fuente: 'https://freesound.org/s/695377/', nota: 'SON12: tres gritos sin palabra; el anterior decía «hey»' },
     cuerno1: { archivo: 'assets/sonido/cuerno1.mp3', licencia: 'CC0 1.0', credito: 'adharca', fuente: 'https://freesound.org/s/539956/' },
     cuerno2: { archivo: 'assets/sonido/cuerno2.mp3', licencia: 'CC0 1.0', credito: 'DeVern', fuente: 'https://freesound.org/s/512490/' },
-    viento1: { archivo: 'assets/sonido/viento1.mp3', licencia: 'CC0 1.0', credito: 'Globofonia', fuente: 'https://freesound.org/s/553733/' }
+    viento1: { archivo: 'assets/sonido/viento1.mp3', licencia: 'CC0 1.0', credito: 'Globofonia', fuente: 'https://freesound.org/s/553733/' },
+    aulos1: { archivo: 'assets/sonido/aulos1.mp3', licencia: 'CC0 1.0', credito: 'AQVILA (VIVA-7), sintetizado por código', fuente: 'tools/sonido-aulos.py', nota: 'Doble flauta de lengüeta en modo frigio sobre re para la marcha de «Muro hoplita»; no hay muestra libre verificada de aulós' },
+    aulos2: { archivo: 'assets/sonido/aulos2.mp3', licencia: 'CC0 1.0', credito: 'AQVILA (VIVA-7), sintetizado por código', fuente: 'tools/sonido-aulos.py', nota: 'Doble flauta de lengüeta en modo frigio sobre re para la marcha de «Muro hoplita»; no hay muestra libre verificada de aulós' }
   };
 
   /* SON7: la banda sonora (assets/musica/<id>.mp3), piezas grabadas de OpenGameArt; detalle en assets/musica/LICENSE.txt. Orquesta y coro «de película»: licencia de juego (no son de 280-146 a.C.). */
