@@ -12,7 +12,8 @@
    solo los triángulos del escudo, la lanza o pila, la espada y la vaina de su malla, que son piezas hechas por código en
    AQVILA. Como todos comparten esqueleto y movimientos («escudo»), siguen las muñecas igual que en el que las presta. */
 import { THREE } from '../../../js/gfx/models.js';
-import { PUEBLOS } from '../../../js/gfx/soldado.js';
+import { PUEBLOS, cargarSoldado } from '../../../js/gfx/soldado.js';
+import { generaTabla, CJ } from '../falange/soldados.js';   /* BT1: tabla de gestos de brazos (FU3c), para la falange y para las espadas */
 
 export const SOLDADOS = {
   r: { tropa: ['hastatus'], oficial: 'centurion' },
@@ -109,3 +110,69 @@ export function paraFalange(nv) {
   }
   return Object.assign({}, nv, { geo: g });
 }
+
+/* ---------- BT1 · gestos de brazos por tabla de huesos (FU3c), una sola vez para todas las formaciones ----------
+   kitGestos(t, carril): la tabla de una tropa (js/gfx/soldado.js tropa): las filas del modelo y, detrás, las posturas nuevas de
+   ../falange/soldados.js generaTabla (sarisa en el carril de cada fila, espada en guardia y el tajo). Pone a la tropa un material que lee esa
+   tabla (userData.huesos: la lee la medida de choques). → { tab, fig } o null (aún sin puños) o false (no se puede). preparaPunos() la arranca. */
+const KITS = new WeakMap(); let PUNOS = null, PREP = null;
+const aFloat = c => { const T = new Float32Array(c.length), h2f = THREE.DataUtils.fromHalfFloat; for (let i = 0; i < T.length; i++) T[i] = h2f(c[i]); return T; };
+const geoDe = nv => { const a = nv.geo.attributes; return { position: a.position.array, aSkinI: a.aSkinI.array, aSkinW: a.aSkinW.array }; };
+const CARRIL_0 = () => ({ x: 0.2, y: 1.0 });
+function conHuesos(mat, tex) { const m = mat.clone(), ob = mat.onBeforeCompile; m.onBeforeCompile = (sh, r) => { ob(sh, r); sh.uniforms.uHuesos = { value: tex }; }; m.customProgramCacheKey = mat.customProgramCacheKey; m.userData.huesos = tex.image.data; return m; }
+/* los puños del esqueleto fino (nivel 0 del falangita): los de lejos (36 huesos) los toman de él. Se prepara en segundo plano */
+export function preparaPunos() {
+  return PREP || (PREP = cargarSoldado('falangita').then(s => { const nv = s && s.niveles[0]; if (!nv) return; const tab = generaTabla(aFloat(nv.crudo), nv.j, geoDe(nv), CARRIL_0); PUNOS = { D: tab.esq.B.D.puno, I: tab.esq.B.I.puno }; if (typeof window !== 'undefined' && window.__bloque) window.__bloque.gestos = true; }).catch(e => { console.warn('[FU3c] sin gestos de brazos', e); }));
+}
+export function kitGestos(t, carril = CARRIL_0) {
+  let k = KITS.get(t); if (k !== undefined) return k;
+  if (!PUNOS) { preparaPunos(); return null; }
+  try {
+    const nv = t.s, j = nv.j, tab = generaTabla(aFloat(nv.crudo), j, geoDe(nv), carril, PUNOS), nb = j.huesos.length;
+    const tex = new THREE.DataTexture(tab.T, nb * 3, tab.T.length / (nb * 12), THREE.RGBAFormat, THREE.FloatType); tex.minFilter = tex.magFilter = THREE.NearestFilter; tex.generateMipmaps = false; tex.needsUpdate = true;
+    t.malla.material = conHuesos(nv.mat, tex);
+    const q = j.clips.quieto; k = { tab, fig: { C: { idle: { start: q.ini, dur: (q.n - 1) / q.fps }, death: { start: 0 } }, tabla: tab } };
+  } catch (e) { console.warn('[FU3c] tabla de gestos', e); k = false; }
+  KITS.set(t, k); return k;
+}
+/* BT1: la espada en guardia y en el golpe. En el movimiento «guardia» de los modelos de espada (hastatus, galo y los que les toman las armas)
+   la hoja quedaba a 0,8 m a la derecha del hombre y entraba en el de al lado. Aquí, con la tabla de gestos, la mano derecha va delante del cuerpo
+   (dentro de su propio ancho) con la punta hacia el rival, y el golpe es el tajo de la tabla (al frente). La mano izquierda, con el escudo, al
+   pecho. Solo el dibujo: cuándo golpea lo deciden las reglas (el clip de tropas.js). */
+const CON_ESPADA = { guardia: 1, golpear: 1, encajar: 1 }, DUR_GOLPE = 1.55;
+/* BT1: cuánto tiene cada hombre al de su bando más cerca (f.apretado, m): lo marca la escena una vez por cuadro (marcaApretados) */
+export function marcaApretados(figs) {
+  const G = new Map(), k = (x, z) => Math.floor(x) + ',' + Math.floor(z);
+  for (const f of figs) { const q = k(f.x, f.z); (G.get(q) || G.set(q, []).get(q)).push(f); }
+  for (const f of figs) { let d = 9, dd = 9; const cx = Math.floor(f.x), cz = Math.floor(f.z), rx = -Math.cos(f.yaw), rz = Math.sin(f.yaw);
+    for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) for (const g of G.get((cx + a) + ',' + (cz + b)) || []) if (g !== f && g.bando === f.bando) {
+      const vx = g.x - f.x, vz = g.z - f.z, e = Math.hypot(vx, vz); d = Math.min(d, e); if (vx * rx + vz * rz > 0.3) dd = Math.min(dd, e); }
+    f.apretado = d; f.apretadoDer = dd; }   /* apretadoDer: el más cerca de los que tiene a su derecha (por donde asoma el regatón de la lanza) */
+}
+/* BT1: en la lucha (su bloque trabado), el que espera quieto con la lanza la deja y está en guardia con la espada: la lanza del modelo va
+   cruzada por delante del cuerpo, con el regatón a 1 m a su derecha, y entraba en el vecino y en los caídos del suelo. Licencia de juego */
+const trabado = f => !!(f.b && ((f.b.contactos && f.b.contactos.length) || f.b.estado === 'choque'));
+export function gestoEspada(f, t, i, prestadas = false) {   /* prestadas: el cuerpo de un soldado que toma las armas de otro (soldados.js ARMAS): se le mueve igual */
+  const pz = t.s.j.piezas || {}; if (!prestadas && !(pz.espada_hoja || pz.lanza_asta || pz.pilum_asta)) return;
+  let clip = f.clip;
+  if ((clip === 'quieto' || clip === 'andar') && trabado(f) && (prestadas || pz.lanza_asta || pz.pilum_asta)) {
+    if (clip === 'quieto') clip = 'guardia';
+    if (!prestadas) { const mu = t.malla.geometry.attributes.aMuestra; mu.setX(i, clip === 'guardia' ? 2 : 4); mu.needsUpdate = true; }   /* andando, la espada envainada y sin lanza */
+  }
+  /* apretados (otro de su bando a menos de 0,85 m), nadie lleva la lanza ni el pilum en la mano: va cruzada por delante con el regatón a 1 m a su
+     derecha y entraba en el vecino (también al echar el brazo atrás para lanzarlo); queda la espada envainada. El pilum que vuela se ve igual */
+  if (!prestadas && (f.apretado < 0.85 || f.apretadoDer < 1.25 || ((clip === 'correr' || clip === 'andar') && f.apretado < 1.1)) && (pz.lanza_asta || pz.pilum_asta)) {   /* corriendo o andando la llevan baja y al frente: a 1,1 m ya llega al de delante */ const mu = t.malla.geometry.attributes.aMuestra; const v = mu.getX(i); if (v % 2 === 1) { mu.setX(i, v - 1); mu.needsUpdate = true; } }
+  if (!CON_ESPADA[clip] || (!prestadas && !pz.espada_hoja)) return;   /* en testudo, la 1.ª fila (el muro) va en guardia: también; los de debajo del techo, «cubrirse», no */
+  /* las filas de atrás (de la 3.ª en adelante, y la 2.ª si está apretada a menos de 0,6 m) esperan con la espada envainada: la hoja desnuda entraba en el vecino */
+  const fila = f.h ? (f.h.fila ?? f.h.r ?? 0) : f.b && f.b.vis && f.slot !== undefined ? Math.floor(f.slot / f.b.vis.cols) : 0;
+  if (clip === 'guardia' && (fila >= 2 || (fila >= 1 && f.apretado < 0.6) || f.apretado < 0.55)) {   /* y la 1.ª, si está pegada (< 0,55 m): espera el golpe con el escudo */ if (!prestadas) { const mu = t.malla.geometry.attributes.aMuestra; mu.setX(i, 4); mu.needsUpdate = true; } return; }
+  const k = kitGestos(t); if (!k) return;
+  const tb = k.tab, cu = t.malla.geometry.attributes.aCuadro, fps = (t.s.j.clips.quieto || {}).fps || 30;
+  let a, b, x;
+  if (clip === 'golpear') { x = Math.min(1, Math.max(0, f.t / DUR_GOLPE)) * (CJ.tajo - 1); a = Math.floor(x); b = Math.min(a + 1, CJ.tajo - 1); a += tb.F_TAJO; b += tb.F_TAJO; }
+  else { x = (f.t * fps) % (CJ.guardia - 1); a = Math.floor(x); b = a + 1; a += tb.F_GUARD; b += tb.F_GUARD; }
+  cu.setXYZ(i, a, b, x - Math.floor(x)); cu.needsUpdate = true;
+}
+/* listos los puños: los gestos de brazos ya se ven (las pruebas esperan a esto: window.__bloque.gestos) */
+export const gestosListos = () => !!PUNOS;
+if (typeof window !== 'undefined') preparaPunos();   /* se baja desde el principio, a la vez que lo demás */

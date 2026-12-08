@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#15130f">
+<title>AQVILA · Muro de hoplitas</title>
+<!-- OB-P1 · «El muro de hoplitas, de cerca» (paso 1 de gobierno/estudios/OB1-objetivo-final-batallas.md). Página de prueba aparte: no entra en el juego.
+     Todas las cargas cuelgan de la raíz del repositorio por esta base (para publicarla suelta: lista en archivos.json). -->
+<base href="../../../">
+<style>
+@font-face{font-family:Cinzel;font-weight:700;src:url("assets/fuentes/cinzel-700.woff2") format("woff2")}
+:root{--oro:#e9c063;--hud:rgba(22,17,12,.82);--hudT:#f1e6c8;--borde:#8a6d3f;--rojo:#e0533c;--verde:#7cc65e;--azul:#5d8fe0;--rojoB:#e0675a}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#15130f;overflow:clip;overscroll-behavior:none;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;font:14px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--hudT)}
+[hidden]{display:none!important}
+canvas{display:block;position:fixed;inset:0;width:100%;height:100%}
+#criBorde{position:fixed;inset:0;pointer-events:none;opacity:0;background:linear-gradient(to left,rgba(96,10,2,.82),rgba(110,16,4,.32) 9%,rgba(110,16,4,0) 26%)}
+#criBorde[data-lado=izq]{background:linear-gradient(to right,rgba(96,10,2,.82),rgba(110,16,4,.32) 9%,rgba(110,16,4,0) 26%)}
+button{font:inherit;color:var(--hudT);cursor:pointer}
+button:focus-visible{outline:2px solid var(--oro);outline-offset:2px}
+/* banda superior corta: objetivo y estado a la izquierda; marcador; la vista a la derecha */
+.banda{position:fixed;top:0;left:0;right:0;display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 8px;padding:5px max(10px,env(safe-area-inset-right)) 6px max(10px,env(safe-area-inset-left));background:linear-gradient(rgba(18,14,10,.5),rgba(18,14,10,.22) 55%,rgba(18,14,10,0));text-shadow:0 1px 2px rgba(0,0,0,.9),0 0 6px rgba(0,0,0,.6);pointer-events:none}
+body.tira .banda,body.tira #of,body.tira #ordenes{display:none}
+body.arriba .banda{background:linear-gradient(rgba(18,14,10,.55),rgba(18,14,10,0))}
+.obj{font:700 12.5px/1.2 Cinzel,Georgia,serif;color:var(--oro);white-space:nowrap;overflow:clip;text-overflow:ellipsis;min-width:0}
+.rot{font:600 12px/1.25 system-ui,sans-serif;white-space:nowrap;overflow:clip;text-overflow:ellipsis;min-width:0;color:#f3e6c8}
+#rot{display:none}body.guion #rot{display:block}body.guion .marc{display:none}
+.marc{display:flex;gap:5px;align-items:center;font:600 10.5px system-ui;grid-column:1;min-width:0}.marc i{flex:0 0 72px}
+.marc i{display:block;height:5px;background:rgba(60,48,36,.9);position:relative;overflow:clip}.marc i u{position:absolute;top:0;bottom:0}
+#mTu u{right:0;background:var(--azul)}#mSu u{left:0;background:var(--rojoB)}
+.ctl{grid-column:2;grid-row:1/span 3;display:flex;gap:6px;pointer-events:auto}
+.ctl button{min-width:44px;min-height:40px;padding:0 10px;background:var(--hud);border:1.5px solid var(--borde);font:700 12.5px system-ui}
+.ctl .son{padding:0;font-size:18px;line-height:1}.ctl .son.mudo{opacity:.75}
+/* oficial: el pulgar izquierdo mueve el bloque; a la derecha, la lucha */
+.palanca{position:fixed;left:max(14px,env(safe-area-inset-left));bottom:max(14px,env(safe-area-inset-bottom));width:112px;height:112px;border-radius:50%;border:2px solid rgba(233,192,99,.5);background:rgba(22,17,12,.32);touch-action:none}
+.palanca i{position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:rgba(233,192,99,.7);transition:transform .08s}
+.palanca span{position:absolute;font:700 9.5px system-ui;color:var(--hudT);text-shadow:0 1px 2px #000;pointer-events:none}
+.lucha{position:fixed;right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));display:grid;grid-template-columns:auto auto;gap:8px}
+.lucha button{width:62px;height:62px;border-radius:50%;background:var(--hud);border:2px solid var(--borde);font:700 11.5px/1.05 system-ui;display:grid;place-items:center;position:relative;overflow:clip;touch-action:none}
+.lucha button small{font-weight:600;font-size:9.5px;opacity:.8}
+.lucha .golpe{grid-column:span 2;width:auto;border-radius:31px;font-size:14px}
+.lucha .propia{border-color:var(--oro);color:var(--oro)}
+.lucha .propia .esp{position:absolute;inset:0;background:conic-gradient(rgba(0,0,0,.62) var(--p,0%),transparent 0);pointer-events:none}
+.lucha .propia.on{background:#6b4a14;color:#fff3cf}
+.lucha button.on{background:#4a3a24}
+.lucha button.lee{border-color:var(--rojo);box-shadow:0 0 0 3px rgba(224,83,60,.45)}
+.lucha button.ok{border-color:var(--verde);box-shadow:0 0 0 3px rgba(124,198,94,.45)}
+/* arriba: las órdenes comunes y la propia, en una fila corta abajo */
+.ordenes{position:fixed;left:50%;transform:translateX(-50%);bottom:max(10px,env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(4,auto);gap:6px}
+.ordenes button{min-width:72px;min-height:46px;background:var(--hud);border:1.5px solid var(--borde);font:700 12px system-ui;padding:0 8px}
+.ordenes .propia{border:2px solid var(--oro);color:var(--oro)}
+.ordenes button.on{background:#4a3a24}
+.carga{position:fixed;inset:0;display:grid;place-items:center;background:#15130f;font:700 16px Cinzel,Georgia,serif;color:var(--oro);transition:opacity .4s}
+.carga.fuera{opacity:0;pointer-events:none}
+/* VIVA-2 · la batalla (?batalla=1): tres órdenes abajo a la izquierda (en las dos vistas), la voz del capitán abajo en el centro, el diario
+   plegado arriba a la derecha (&diario=1) y el veredicto en el centro al acabar. Sin palanca ni Falange: el muro lo mueven las órdenes */
+body.batalla .palanca,body.batalla .lucha .propia{display:none}
+body.acabada .mando,body.acabada #of,body.acabada .voz{display:none}
+.mando{position:fixed;left:max(12px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:7px}
+.mando button{min-width:118px;min-height:46px;padding:0 12px;background:var(--hud);border:1.5px solid var(--borde);border-radius:10px;font:700 14px Cinzel,Georgia,serif;touch-action:manipulation;transition:opacity .2s}
+.mando button.on{background:#6b4a14;border-color:var(--oro);color:#fff3cf}
+.mando button.cansado{opacity:.4}
+.mando button.niega{animation:niega .35s}
+@keyframes niega{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.voz{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);max-width:calc(100% - 320px);font:700 18px/1.2 Cinzel,Georgia,serif;color:#f6e7c4;text-shadow:0 1px 3px #000,0 0 10px rgba(0,0,0,.85);white-space:nowrap;overflow:clip;pointer-events:none;opacity:0;transition:opacity .25s}
+.voz.larga{white-space:normal;text-align:center;font-size:15.5px;width:max-content}.veredicto .causa{margin:8px 0 0;font:600 14px/1.35 Georgia,serif;color:#f6e7c4}
+.voz.ve{opacity:1}.voz b{color:var(--oro)}.voz span{margin-left:.7em;opacity:0;transition:opacity .2s}.voz span.ve{opacity:1}
+.diario{position:fixed;right:max(10px,env(safe-area-inset-right));top:calc(env(safe-area-inset-top) + 56px);max-width:250px;background:rgba(14,11,8,.8);border:1px solid var(--borde);border-radius:8px;z-index:20}
+.diario summary{padding:0 12px;min-height:34px;line-height:34px;font:700 11.5px/34px system-ui;color:var(--oro);cursor:pointer}
+.diario ol{margin:0;padding:0 10px 8px;list-style:none;max-height:148px;overflow:clip;font:11px/1.35 system-ui;font-variant-numeric:tabular-nums}
+.veredicto{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(460px,calc(100% - 32px));padding:16px 18px 14px;background:rgba(22,17,12,.9);border:1.5px solid var(--oro);border-radius:12px;text-align:center;z-index:30}
+.veredicto h2{margin:0;font:700 21px/1.25 Cinzel,Georgia,serif;color:var(--oro)}
+.veredicto.derrota h2{color:#f0a08e}.veredicto.derrota{border-color:var(--rojoB)}
+.veredicto .sub{margin:6px 0 0;font:italic 600 14.5px/1.3 Georgia,serif}
+.veredicto .cif{margin:10px 0 12px;font:600 13px/1.4 system-ui;font-variant-numeric:tabular-nums}
+.veredicto button{min-height:46px;min-width:160px;padding:0 16px;border-radius:10px;border:1.5px solid #c9a25a;background:#c9a25a;color:#1e140a;font:700 15px Cinzel,Georgia,serif}
+/* VIVA-6: abierta desde el juego (?juego=1), una salida de vuelta: en el veredicto y arriba */
+.veredicto .salir{display:inline-flex;align-items:center;justify-content:center;min-height:46px;min-width:160px;margin-left:8px;padding:0 16px;border-radius:10px;border:1.5px solid #c9a25a;color:#f6e7c4;font:700 15px Cinzel,Georgia,serif;text-decoration:none;box-sizing:border-box}
+.veredicto .salir[hidden],.ctl .salir[hidden]{display:none}
+.ctl .salir{display:inline-flex;align-items:center;justify-content:center;min-width:40px;min-height:40px;background:var(--hud);border:1.5px solid var(--borde);color:inherit;font:700 16px system-ui;text-decoration:none;box-sizing:border-box}
+@media (orientation:portrait){.voz{bottom:200px;max-width:calc(100% - 24px)}}
+@media (orientation:portrait){.marc i{flex-basis:56px}.lucha button{width:58px;height:58px}}
+@media (prefers-reduced-motion:reduce){.carga,.palanca i{transition:none}}
+</style>
+</head>
+<body>
+<canvas id="lienzo" aria-label="Muro de hoplitas"></canvas>
+<header class="banda">
+  <div class="obj" id="obj">Haz huir a los hoplitas de Argos</div>
+  <div class="rot" id="rot"></div>
+  <div class="marc" aria-label="Moral de los dos muros"><span>Tú</span><i id="mTu"><u style="width:100%"></u></i><i id="mSu"><u style="width:100%"></u></i><span>Argos</span></div>
+  <div class="ctl"><button type="button" id="bRepite" hidden>Otra vez</button><button type="button" id="bVista">Arriba</button><button type="button" id="bSon" class="son" aria-label="Quitar el sonido" title="Quitar el sonido">🔊</button><a class="salir" id="bSalir" href="index.html" hidden aria-label="Salir al juego" title="Salir al juego">✕</a></div>
+</header>
+<section id="of" aria-label="Mando del oficial">
+  <div class="palanca" id="palanca" aria-label="Mover el muro: arriba avanza, abajo retrocede, a los lados gira"><span style="left:37px;top:4px">Avanzar</span><span style="left:5px;top:50px">Girar</span><span style="right:5px;top:50px">Girar</span><span style="left:43px;bottom:4px">Atrás</span><i id="pomo"></i></div>
+  <div class="lucha">
+    <button type="button" id="bEscudo">Escudo<br><small>mantén</small></button>
+    <button type="button" class="propia" id="bFalange"><span class="esp" id="espF"></span>Falange</button>
+    <button type="button" class="golpe" id="bGolpe">Golpear</button>
+  </div>
+</section>
+<nav class="ordenes" id="ordenes" hidden aria-label="Órdenes al muro">
+  <button type="button" data-o="1">Avanzar</button><button type="button" data-o="0">Alto</button><button type="button" data-o="-1">Atrás</button><button type="button" class="propia" id="bFalange2">Falange</button>
+</nav>
+<!-- VIVA-2 · la batalla (?batalla=1): órdenes, voz del capitán, diario y veredicto -->
+<nav class="mando" id="mando" hidden aria-label="Órdenes al muro">
+  <button type="button" data-v="avanzad">¡Avanzad!</button><button type="button" data-v="empujad">¡Empujad!</button><button type="button" data-v="aguantad">¡Aguantad!</button>
+</nav>
+<div class="voz" id="voz" aria-live="polite"></div>
+<details class="diario" id="diario" hidden><summary>Diario</summary><ol id="diarioL"></ol></details>
+<section class="veredicto" id="veredicto" hidden role="dialog" aria-labelledby="vTit">
+  <h2 id="vTit"></h2><p class="sub" id="vSub"></p><p class="causa" id="vCausa" hidden></p><p class="cif" id="vCifras"></p><button type="button" id="vOtra">Otra vez</button><a class="salir" id="vSalir" href="index.html" hidden>Volver al juego</a>
+</section>
+<script>if(new URLSearchParams(location.search).has('juego'))['bSalir','vSalir'].forEach(function(i){document.getElementById(i).hidden=false;});</script>
+<div class="carga" id="carga">Formando el muro…</div>
+<!-- OB-P1m · RESPALDO: si el 3D no arranca (sin WebGL 2, una pieza que no baja, un error, sin memoria gráfica o tarda demasiado),
+     se dice por qué y se ofrece el vídeo del choque y del duelo. Va EN LÍNEA (no en un .js aparte) para que funcione aunque fallen las rutas.
+     Vive aquí; publica.mjs lo lleva a la página publicada. Si todo va bien, no se ve nada distinto. -->
+<style>
+#respaldo{position:fixed;inset:0;z-index:60;background:#15130f;color:#f1e6c8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px max(16px,env(safe-area-inset-right)) 16px max(16px,env(safe-area-inset-left));text-align:center;font:15px/1.4 system-ui,sans-serif;overflow:auto}
+#respaldo h2{margin:0;font:700 18px/1.25 Cinzel,Georgia,serif;color:#e9c063}
+#respaldo p{margin:0;max-width:34em}
+#respaldo .por{font-size:13px;color:#b8ab90}
+#respaldo video{display:block;width:100%;max-width:min(100%,calc((100vh - 170px) * var(--ar,0.462)));max-height:calc(100vh - 170px);background:#000;border:1px solid #8a6d3f;border-radius:8px}
+#respaldo .bts{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+#respaldo button{min-height:44px;padding:0 14px;border-radius:10px;border:1.5px solid #c9a25a;background:rgba(30,20,10,.85);color:#f5e6c8;font:600 15px system-ui,sans-serif}
+#respaldo button.si{background:#c9a25a;color:#1e140a}
+#respaldo.viendo .aviso{display:none}
+#respaldo:not(.viendo) .cine{display:none}
+#respaldo .cine{display:flex;flex-direction:column;align-items:center;gap:10px;width:100%}
+</style>
+<section id="respaldo" hidden aria-live="polite">
+  <div class="aviso"><h2 id="rTit">No se pudo formar el muro</h2><p id="rMotivo" style="margin-top:8px"></p></div>
+  <div class="cine">
+    <div class="bts"><button type="button" id="rChoque" class="si">Choque (fila viva)</button><button type="button" id="rDuelo">Duelo de cerca</button></div>
+    <video id="rVideo" controls playsinline preload="metadata"></video>
+  </div>
+  <div class="bts"><button type="button" id="rVer" class="si">▶ Ver en vídeo</button><button type="button" id="rOtra">Probar el 3D otra vez</button><button type="button" id="rCierra" hidden>Volver al 3D</button></div>
+  <p class="por aviso" id="rPor"></p>
+</section>
+<script>
+(function(){
+  var R=document.getElementById('respaldo'),V=document.getElementById('rVideo'),cual='choque30',hecho=false,ESPERA=45000,t0=Date.now();
+  /* OB-P1v10f: los vídeos nítidos MUR (1688×780, solo horizontales: en vertical se ve el mismo, a lo ancho) */
+  var DIR='gobierno/capturas-tarea/',CLIP={choque30:'MUR-13-fila-viva',duelo:'MUR-07-parada'};
+  function fuente(){R.style.setProperty('--ar','2.164');return DIR+CLIP[cual]+'.mp4';}
+  function pon(sigue){var t=sigue?V.currentTime:0,p=sigue&&!V.paused;V.src=fuente();if(t)V.addEventListener('loadedmetadata',function f(){V.removeEventListener('loadedmetadata',f);V.currentTime=t;if(p)V.play();});}
+  function elige(c){cual=c;document.getElementById('rChoque').className=c==='choque30'?'si':'';document.getElementById('rDuelo').className=c==='duelo'?'si':'';pon(false);V.play().catch(function(){});}
+  function listo(){return !!(window.__muro&&window.__muro.listo);}
+  /* abre el panel: con motivo (algo falló) o sin él (el botón «Ver en vídeo» de Momentos) */
+  window.__respaldo=function(motivo,pista){
+    if(motivo){if(listo()&&!/memoria/.test(motivo))return;hecho=true;document.getElementById('rMotivo').textContent=motivo;document.getElementById('rPor').textContent=pista||'';R.classList.remove('viendo');document.getElementById('rVer').hidden=false;}
+    else{R.classList.add('viendo');document.getElementById('rVer').hidden=true;if(!V.src)pon(false);V.play().catch(function(){});}
+    document.getElementById('rCierra').hidden=!listo();R.hidden=false;
+  };
+  document.getElementById('rVer').onclick=function(){R.classList.add('viendo');document.getElementById('rVer').hidden=true;elige(cual);};
+  document.getElementById('rChoque').onclick=function(){elige('choque30');};
+  document.getElementById('rDuelo').onclick=function(){elige('duelo');};
+  document.getElementById('rOtra').onclick=function(){location.reload();};
+  document.getElementById('rCierra').onclick=function(){V.pause();R.hidden=true;};
+  addEventListener('resize',function(){if(!R.hidden&&V.src&&V.src.indexOf(fuente())<0)pon(true);});
+  /* 1) sin WebGL 2 no hay 3D: se dice ya, sin esperar */
+  try{var c=document.createElement('canvas'),gl=c.getContext('webgl2');
+    if(!gl)return window.__respaldo('Este móvil (o su navegador) no tiene WebGL 2, que hace falta para la escena en 3D.','Prueba en Chrome actualizado. Mientras, aquí tienes la batalla en vídeo.');
+    var x=gl.getExtension('WEBGL_lose_context');if(x)x.loseContext();}catch(e){}
+  /* 2) una pieza que no baja, o un error antes de estar listo */
+  addEventListener('error',function(e){if(listo()||hecho)return;var t=e.target;
+    if(t&&t!==window&&(t.tagName==='SCRIPT'||t.tagName==='LINK'))window.__respaldo('No se pudo descargar una pieza del programa.','('+(t.src||t.href||'').split('/').pop()+') Prueba con mejor conexión o mira el vídeo.');
+    else if(e.message)window.__respaldo('El programa del muro dio un error al arrancar.','('+e.message+')');},true);
+  addEventListener('unhandledrejection',function(e){if(listo()||hecho)return;window.__respaldo('El programa del muro dio un error al arrancar.','('+(e.reason&&e.reason.message||e.reason)+')');});
+  /* 3) sin memoria gráfica: el móvil tira el 3D */
+  document.getElementById('lienzo').addEventListener('webglcontextlost',function(){window.__respaldo('El móvil se quedó sin memoria gráfica y cerró la escena en 3D.','Cierra otras pestañas y prueba otra vez, o mira el vídeo.');});
+  /* 4) el rótulo dice que falló, o tarda demasiado */
+  var vigila=setInterval(function(){if(listo()){document.getElementById('rCierra').hidden=false;clearInterval(vigila);return;}if(hecho)return;
+    var k=document.getElementById('carga');if(k&&/No se pudo/.test(k.textContent))return window.__respaldo('No se pudo formar el muro.','Algo falló al montar la escena. Mira el vídeo o prueba otra vez.');
+    if(Date.now()-t0>ESPERA)window.__respaldo('El muro tarda demasiado en formarse en este móvil.','Puede seguir cargando por detrás. Mientras, mira el vídeo.');},1000);
+})();
+</script>
+<!-- OB-P1v10e · CA19: con ?fps=1, contador de imágenes por segundo (media de ~1 s) arriba a la izquierda, bajo la banda; sin ?fps=1 no sale -->
+<style>
+#fps{position:fixed;left:max(10px,env(safe-area-inset-left));top:calc(env(safe-area-inset-top) + 62px);z-index:40;background:rgba(10,8,6,.86);border:1px solid #8a6d3f;border-radius:8px;padding:3px 9px 4px;color:#f5e6c8;font:800 26px/1 system-ui,sans-serif;font-variant-numeric:tabular-nums;pointer-events:none;text-align:center;min-width:64px}
+#fps small{display:block;font:600 10px/1.1 system-ui,sans-serif;color:#c9a25a;margin-top:2px}
+#fps.lento{color:#ff8a70}
+</style>
+<script>
+(function(){
+  if(!new URLSearchParams(location.search).has('fps'))return;
+  var d=document.createElement('div');d.id='fps';d.setAttribute('aria-label','Imágenes por segundo');d.innerHTML='<b>–</b><small>img/s</small>';document.body.appendChild(d);
+  var b=d.firstChild,marcas=[],ultimo=0;
+  function cuenta(t){marcas.push(t);while(marcas.length&&t-marcas[0]>1000)marcas.shift();
+    if(t-ultimo>250&&marcas.length>1){ultimo=t;var f=(marcas.length-1)*1000/(t-marcas[0]);b.textContent=Math.round(f);d.className=f<24?'lento':'';window.__fps=f;}
+    requestAnimationFrame(cuenta);}
+  requestAnimationFrame(cuenta);
+})();
+</script>
+<script type="module" src="gobierno/maquetas/muro/escena.js"></script>
+</body>
+</html>

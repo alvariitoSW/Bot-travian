@@ -233,3 +233,10 @@ para Escaramuzas cuando tu bando es de esos pueblos (mismos Piper, voz, receta y
  dl-ib-q-flaquea.mp3  «¡El enemigo flaquea! ¡A ellos, íberos!»  (iberos, tribuno)
  dl-ib-q-tiempo.mp3  «¡Mantendré la línea!»  (iberos, tribuno)
 
+
+VIVA-4: la voz del capitán en la batalla del muro (gobierno/maquetas/muro, ?batalla=1), en español. Mismos Piper, voz
+es_ES-sharvard-medium, receta «centurión» (una toma) y licencia CC BY 3.0 de arriba. Total: 186 archivos.
+ viva-avanzad.mp3  «¡Avanzad!»  (capitán)
+ viva-empujad.mp3  «¡Empujad!»  (capitán)
+ viva-aguantad.mp3  «¡Aguantad!»  (capitán)
+ viva-arenga.mp3  «¡Hombro con hombro! ¡Tu escudo guarda al de tu izquierda!»  (capitán, arenga de la batalla)

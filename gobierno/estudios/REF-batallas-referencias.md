@@ -84,6 +84,31 @@ Detalle, enlaces y plan en `estudios/BG1-estudio-rome2-batalla-grande.md` (§2 y
 | Asedio en línea 3 contra 3 de un youtuber (archive.org/details/youtube-qjygv9S_d4I, 28:16) | **Se juega casi siempre desde arriba**: un bosque de estandartes de asta alta sobre manchas de tropa; a ras de suelo, segundos cada dos o tres minutos; muchas torres de asedio a la vez; lucha por las calles; marcador final con las tarjetas de los dos ejércitos | Primero clavar la vista de águila y el estandarte; el plano de cerca es el premio | CG8a, CG4b (marcador) | El asedio entero (después de la 1.0) |
 
 
+### BT1 · Imagen objetivo de la falange (26/11, chat de BT1): 3 imágenes que el usuario manda como «lo más parecido a lo que quiero»
+Literal: «quiero que el juego sea lo más parecido a lo que te mando, y quiero saber cómo podemos replicar eso». Las imágenes no se guardan
+aquí (regla 19/11: todo el repositorio se publica; su origen y licencia no constan). Qué se ve, para replicar en ideas:
+| Imagen | Qué se ve | Idea que se toma | Se dice y no se promete |
+|---|---|---|---|
+| 1 · Vista del oficial, falange contra legionarios | Cámara a la altura del hombro detrás de la 2.ª fila; cascos de bronce con cimera blanca de crin; túnica/manto azul sucio de barro y sangre; **cada sarisa sale de unas manos**, las de cinco filas asoman por delante en rayos que convergen hacia el enemigo; legionarios a 3–5 m con scutum rojo y alas de rayo, gladius en mano; caídos en el suelo entre los dos frentes; polvo dorado a contraluz; colinas con cipreses y olivos; estandartes rojos altos; interfaz mínima: dos fichas arriba (tu falange 160 / legionarios 160, barra), cuatro botones redondos en las esquinas | Manos en el asta (IK), filas de atrás con la pica más alta, choque a distancia de pica, polvo a contraluz, interfaz en las esquinas sin tapar el centro | Caras y suciedad de cine; cientos de hombres con ese detalle |
+| 2 · Plano bajo de lado, el muro de picas | Picas de las filas de atrás **alzadas en abanico** contra el cielo; las delanteras bajadas y paralelas; hoplita en primer plano con escudo redondo y cimera grande; legionarios en línea con scutum; caídos y astas rotas en el suelo; polvo; luz baja de tarde; estandarte SPQR | Abanico de picas alzadas al marchar y bajadas al chocar, astas rotas en el suelo, ficha de unidad con cifras a un lado | Minimapa y retrato de cine |
+| 3 · Vista del oficial, elefantes y caballería que cargan | Muro de picas bajadas, regatones atrás; elefantes con torre y jinetes cargando entre polvo; sol bajo de frente | La carga vista desde dentro del muro; polvo y contraluz | Elefantes con ese detalle |
+Notas del usuario a la vez (26/11): vista desde arriba «un 8», pero en movimiento «un 4»: «gráficos y animación de PS1», «se siente un muñeco»; la
+lanza del oficial «vuela»; «filas de lanzas volando sin nadie cogiéndolas». Tarea que lo usa: Plan A paso 2 («Las formaciones de cerca») y su replanteo.
+
+### BT1 · Imagen objetivo del testudo (26/11, chat de BT1): 2 imágenes más del usuario
+Literal: «tiene que sentirse así como las imágenes que te mando y parecido a lo que teníamos ya hecho con lo de ryse son of rome». No se guardan aquí (misma razón).
+| Imagen | Qué se ve | Idea que se toma | Se dice y no se promete |
+|---|---|---|---|
+| 4 · Dentro del testudo, por encima del hombro del centurión | Casco con cresta roja transversal en primer plano; techo de scuta **curvos que se solapan como tejas**, con su umbo y el borde de metal; huecos estrechos entre escudos por donde se ve el campo; jabalinas que llegan y se **clavan en los escudos** (astillas); delante, la falange enemiga con un bosque de picas alzadas y estandartes; polvo y contraluz; interfaz mínima: objetivo arriba a la izquierda («Mantén la formación de testudo»), retrato y siete órdenes pequeñas abajo, minimapa | Escudo curvo de verdad (no losa plana), solape en tejas, ver entre rendijas, impactos que se quedan clavados, el centurión de cresta como «tú» | Lluvia, suciedad y luz de cine |
+| 5 · Sobre el techo del testudo, a ras de los escudos | Techo de scuta curvos y distintos (golpes, pintura gastada, alas doradas); cascos asomando debajo; estandarte SPQR; enfrente, falange de escudos azules redondos con picas alzadas; colinas con ciudad, cipreses; dos fichas arriba (Legio I Italica 160 / Falange de picas 160), ficha de unidad con cifras | El testudo como un caparazón de piezas distintas; leerse desde fuera también; el rival con su abanico de picas | Paisaje y número de hombres de cine |
+Se suma a lo de Ryse ya apuntado (TP0 §3, TP8b): cámara a la altura de la cabeza pegada a la fila, tú eres el de la cresta, voces escritas y dichas, plano corto al dar la orden.
+
+### BT1 · Imagen objetivo de los arqueros (26/11, chat de BT1): 2 imágenes más del usuario
+No se guardan aquí (misma razón). Historia: arqueros a sueldo de los reinos helenísticos (cretenses, sobre todo); se marca licencia de juego lo que no conste.
+| Imagen | Qué se ve | Idea que se toma | Se dice y no se promete |
+|---|---|---|---|
+| 6 · Primera persona del arquero | Tu brazo con brazal y el arco tensado en primer plano; compañeros de cresta azul con carcaj a la espalda tirando a la vez; flechas en vuelo hacia un bloque romano a media distancia con polvo; sol bajo de frente, colina con templo y cipreses; la barra común de órdenes abajo | Tirar tú (tensar y soltar con el dedo), ver volar la salva, el blanco a media distancia | Brazo y paisaje de cine |
+| 7 · Salva vista de lado | Línea de arqueros con manto azul y cimera; nube de flechas en arco contra el cielo; línea romana con scuta y estandartes SPQR; interfaz: objetivo arriba («Derrota al ejército romano»), retrato con 120/120, botón grande «Disparar salva», munición «120», botón de apuntar, minimapa | Botón «Disparar salva», contador de munición, apuntar a un blanco; la salva como nube en arco | Miles de flechas a la vez |
 **Láminas de la polis que enseñó el usuario (30/11, para PL6; no son de batalla, se apuntan aquí por la regla de CLAUDE.md §7; no se guardan en el repositorio)**
 | Lámina | Qué se ve | Idea que se toma | Tarea | Se dice y no se promete |
 |---|---|---|---|---|

@@ -1,0 +1,34 @@
+{
+ "testudo-v": {
+  "dibujo": {
+   "llamadas": 26,
+   "tri": 587548
+  },
+  "errores": 0,
+  "ej": []
+ },
+ "testudo-h": {
+  "dibujo": {
+   "llamadas": 27,
+   "tri": 795160
+  },
+  "errores": 0,
+  "ej": []
+ },
+ "asculo-v": {
+  "dibujo": {
+   "llamadas": 29,
+   "tri": 664222
+  },
+  "errores": 0,
+  "ej": []
+ },
+ "asculo-h": {
+  "dibujo": {
+   "llamadas": 28,
+   "tri": 621074
+  },
+  "errores": 0,
+  "ej": []
+ }
+}

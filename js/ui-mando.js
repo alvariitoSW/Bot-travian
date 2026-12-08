@@ -28,8 +28,9 @@
   <div id="mn-cinta"></div>
   <div id="mn-aviso" hidden></div>
   <div id="mn-abajo">
-    <div id="mn-ficha"><div id="mn-ficha-t"></div><button id="mn-varios" type="button" aria-pressed="false">Varios</button></div>
-    <div id="mn-ordenes" hidden></div>
+    <div id="mn-ficha"><div id="mn-ficha-t"></div><div id="mn-ficha-b"><button id="mn-varios" class="mn-t" type="button" aria-pressed="false">Varios</button></div></div>
+    <div id="mn-ordenes" class="barra6"></div>
+    <div id="mn-formas" hidden></div>
   </div>
   <div id="mn-salir" class="velo" hidden>
     <h1>¿Retirarse?</h1>
@@ -59,11 +60,11 @@
     $('carga-no').addEventListener('click', sale); $('retirar').addEventListener('click', sale);
     window.__mn = { lista: false, cerrado: false, S };
     try {
-      const [M, U, Gr, St, C, FB] = await Promise.all([import('./gfx/models.js'), import('./gfx/units.js'), import('./gfx/ground.js'), import('./gfx/statics.js'), import('./gfx/campo-mando.js'), import('./fisica-batalla.js').catch(() => null)]);   /* FI4: la física de las figuras */
+      const [M, U, Gr, St, C, FB, MV, RO] = await Promise.all([import('./gfx/models.js'), import('./gfx/units.js'), import('./gfx/ground.js'), import('./gfx/statics.js'), import('./gfx/campo-mando.js'), import('./fisica-batalla.js').catch(() => null), import('./mando-varios.js'), import('../gobierno/maquetas/bloque/rotulos.js').catch(() => null)]);   /* FI4: la física de las figuras. BT1: la barra común y las etiquetas que no se pisan */
       if (activa !== a) return;
       const fin = r => { if (activa === a) { activa = null; el.remove(); } if (alTerminar) alTerminar(r); };
       $('retirar').removeEventListener('click', sale);
-      const P = pantalla({ M, U, Gr, St, C, FB }, el, $, cfg, S, fin); a.cerrar = P.cerrarTodo;
+      const P = pantalla({ M, U, Gr, St, C, FB, MV, RO }, el, $, cfg, S, fin); a.cerrar = P.cerrarTodo;
     } catch (e) { console.error(e); const p = $('carga-p'); if (p) p.textContent = 'No se ha podido cargar la batalla.'; const s = $('carga-s'); if (s) s.hidden = false; }
     return el;
   }
@@ -287,9 +288,34 @@
       for (const u of S.man) { const c = u.lado + ':' + u.tropa; if (cel[c] === undefined) { cel[c] = k[u.lado]++ % 8; letras.push([String(nombreTropa(u.tropa)).trim().charAt(0).toUpperCase(), u.lado, cel[c]]); } celdaDe[u.id] = cel[c]; }
       return ES.crearEstandartes({ THREE, escena, n: S.man.length, talla: TALLA, letras, pano: COLOR });
     }
+    /* BT1: un solo distintivo por unidad (estandarte y, pegada debajo, su barra), y nunca una pila: se colocan por interés (el elegido,
+       los tuyos, los más cerca de la cámara) y el que taparía a otro ya puesto se oculta entero (estandarte y barra). Casi siempre
+       sobran los del rival lejanos. «distintivos» guarda en pantalla el rectángulo de cada uno (lo lee el juez de BT1) */
+    const oculto = new Set(), distintivos = []; let amontona = false;
+    const PX = new THREE.Vector3();
+    function despeja(pos) {
+      oculto.clear(); distintivos.length = 0;
+      const kpx = alto / (2 * Math.tan(camara.fov * Math.PI / 360)), cp = camara.position, L = [];
+      for (const u of S.man) {
+        const q = pos[u.id]; if (!q) continue;
+        const d = Math.hypot(q.x - cp.x, cp.y, q.z - cp.z), H = Math.max(8 * TALLA, 46 * d / kpx) * (sel.includes(u.id) ? 1.15 : 1);
+        PX.set(q.x, 0.92 * H, q.z).project(camara); if (PX.z > 1 || Math.abs(PX.x) > 1.2 || Math.abs(PX.y) > 1.2) continue;
+        const xa = (PX.x + 1) / 2 * ancho, ya = (1 - PX.y) / 2 * alto; PX.set(q.x, 0.3 * H, q.z).project(camara);
+        const yb = (1 - PX.y) / 2 * alto + 17, h = Math.max(20, yb - ya), w = Math.max(30, h * 0.62);   /* el paño (0,46 × 0,6 de H) y la barra debajo */
+        L.push({ id: u.id, l: xa - w / 2, r: xa + w / 2, t: ya, b: yb, p: (sel.includes(u.id) ? 1e6 : 0) + (u.lado ? 0 : 1e5) - d });
+      }
+      L.sort((a, b) => b.p - a.p);
+      /* ni encima de la ficha, la barra de órdenes, las formas o la barra de arriba */
+      const Z = ['ficha', 'ordenes', 'formas', 'arriba'].map(k => $(k)).filter(e => e && !e.hidden && e.offsetParent !== null).map(e => { const r = e.getBoundingClientRect(); return { l: r.left, r: r.right, t: r.top, b: r.bottom }; });
+      const enZona = a => Z.some(z => a.l < z.r && a.r > z.l && a.t < z.b && a.b > z.t);
+      const pisa = (a, b) => { const ox = Math.min(a.r, b.r) - Math.max(a.l, b.l), oy = Math.min(a.b, b.b) - Math.max(a.t, b.t); return ox > 0 && oy > 0 && ox * oy > 0.12 * Math.min((a.r - a.l) * (a.b - a.t), (b.r - b.l) * (b.b - b.t)); };
+      for (const a of L) { if (!amontona && ((a.p < 1e6 && distintivos.some(b => pisa(a, b))) || enZona(a))) oculto.add(a.id); else distintivos.push(a); }
+    }
     function pintarEstandartes() {
-      if (!estandartes) return; const al = Math.max(0, Math.min(1, acum / PASO));
-      for (const u of S.man) { const p0 = previo[u.id] || u, fuera = u.estado === 'fuera' || u.estado === 'caida' || u.n <= 0;
+      if (!estandartes) return; const al = Math.max(0, Math.min(1, acum / PASO)), pos = [];
+      for (const u of S.man) { const p0 = previo[u.id] || u; if (!(u.estado === 'fuera' || u.estado === 'caida' || u.n <= 0)) pos[u.id] = { x: p0.x + (u.x - p0.x) * al, z: -(p0.y + (u.y - p0.y) * al) }; }
+      despeja(pos);
+      for (const u of S.man) { const p0 = previo[u.id] || u, fuera = u.estado === 'fuera' || u.estado === 'caida' || u.n <= 0 || oculto.has(u.id);
         estandartes.pon(u.id, p0.x + (u.x - p0.x) * al, -(p0.y + (u.y - p0.y) * al), celdaDe[u.id] || 0, u.lado, fuera ? -1 : sel.includes(u.id) ? 1 : vivo(u) ? 0 : 2); }
       estandartes.fin(camara, alto, Tv + performance.now() / 4000);
     }
@@ -444,12 +470,13 @@
     }
 
     /* ---------- barras sobre cada manípulo: hombres, moral, cansancio ---------- */
+    let sepCam = '', sepT = -1e9;   /* BT1: la última separación de estandartes (cámara y hora) */
     function pintarBarras() {
       const al = Math.max(0, Math.min(1, acum / PASO)), y = altoN * TALLA * 1.9;
       for (const u of S.man) {
         const m = mans[u.id]; if (!m || !m.barra) continue; const b = m.barra;
-        if (u.estado === 'fuera' || u.estado === 'caida' || (cine && cine.modo === 'apertura')) { if (!b.hidden) b.hidden = true; continue; }   /* CG8a: sin barras en el plano de apertura */
-        const p0 = previo[u.id] || u, ye = estandartes && estandartes.alto(u.id) ? estandartes.alto(u.id) * 0.22 : y; V3.set(p0.x + (u.x - p0.x) * al, ye, -(p0.y + (u.y - p0.y) * al)).project(camara);   /* CG8a: bajo el paño del estandarte */
+        if (u.estado === 'fuera' || u.estado === 'caida' || (cine && cine.modo === 'apertura') || oculto.has(u.id)) { if (!b.hidden) b.hidden = true; continue; }   /* BT1: con su estandarte oculto, su barra también */   /* CG8a: sin barras en el plano de apertura */
+        const p0 = previo[u.id] || u, ye = estandartes && estandartes.alto(u.id) ? estandartes.alto(u.id) * 0.3 : y;   /* BT1: pegada al borde de abajo del paño (0,3 H; la caja cuelga de ahí, css/mando.css) */ V3.set(p0.x + (u.x - p0.x) * al, ye, -(p0.y + (u.y - p0.y) * al)).project(camara);   /* CG8a: bajo el paño del estandarte */
         if (V3.z > 1 || Math.abs(V3.x) > 1.05 || Math.abs(V3.y) > 1.05) { if (!b.hidden) b.hidden = true; continue; }
         b.hidden = false; b.style.transform = 'translate3d(' + Math.round((V3.x + 1) / 2 * ancho) + 'px,' + Math.round((1 - V3.y) / 2 * alto) + 'px,0)';
         const cl = 'mn-e' + (u.lado ? ' ene' : '') + (sel.includes(u.id) ? ' sel' : '') + (!vivo(u) ? ' roto' : '');
@@ -458,19 +485,34 @@
         pon(h, u.n / u.n0); { const w = Math.round(Math.max(0, Math.min(1, (u.her || 0) / u.n0)) * 100) + '%', hb = h.lastChild; if (hb.style.width !== w) hb.style.width = w; }   /* sanos blanco, heridos ámbar, muertos el hueco */
         pon(mo, u.moral); pon(fa, 1 - u.fatiga);
       }
+      /* BT1: las etiquetas no se pisan ni asoman encima de la ficha, la barra de órdenes, la de arriba o los avisos */
+      const camK = Math.round(camara.position.x * 10) + ',' + Math.round(camara.position.y * 10) + ',' + Math.round(camara.position.z * 10) + ',' + ancho + 'x' + alto, ahoraE = performance.now();   /* BT1: cada ~100 ms o si la cámara cambia (no cada cuadro) */
+      if (mods.RO && (camK !== sepCam || ahoraE - sepT > 100)) sepCam = camK, sepT = ahoraE;
+      if (mods.RO && sepT === ahoraE) mods.RO.separaEstandartes($('capa'), { zonas: [$('abajo'), $('arriba'), $('formas')], fijos: [$('aviso'), $('cinta')], pila: 2, peso: (e, r) => (e.classList.contains('sel') ? 100 : 0) + (e.classList.contains('ene') ? 0 : 10) + r.bottom / alto });   /* como mucho dos en torre: sobran las del rival más lejanas */
     }
 
-    /* ---------- ficha y botones de la selección ---------- */
-    const FORMAS = Sim.FORMAS, SABE = Sim.SABE;
-    const ORD = { cargar: ['Cargar', 'al más cercano'], relevar: ['Relevar', 'entra la fresca'], retirar: ['Retroceder', '80 m atrás'], aguantar: ['Aguantar', 'escudos juntos'], formar: ['Formar…', 'cambiar forma'], devolver: ['Al tribuno', 'que lo lleve él'] };
+    /* ---------- ficha y botones de la selección ----------
+       BT1: la barra común de seis (js/mando-varios.js, la misma que a pie): Formar… · Avanzar · Cargar · Alto · Relevo · Retirada, siempre
+       con el mismo nombre en el mismo sitio. Sin manípulo elegido, apagados (al tocarlos dicen qué hacer). «Formar…» abre las formas
+       encima de la barra, sin cambiarla. «Al tribuno» y «Bajar a pie» no son órdenes: van en la ficha, como botones de texto. */
+    const FORMAS = Sim.FORMAS, SABE = Sim.SABE, MV = mods.MV, RO = mods.RO;
+    const SUB_FORMA = { linea: 'la de siempre', columna: 'para marchar', cuna: 'rompe líneas', abierto: 'menos bajas al tiro', testudo: 'bajo los proyectiles', muro: 'para la carga', falange: 'picas de frente' };
+    const HUECO = MV.HUECOS.grande, AVANCE = 40;   /* «Avanzar»: 40 m de frente, como la falange a pie (licencia de juego) */
     let verFormas = false, hudClave = '';
+    $('ordenes').innerHTML = MV.BARRA.map(h => { const k = h === 'propia' ? HUECO.propia : h; return '<button type="button" class="orden mn-o' + (h === 'propia' ? ' propia' : '') + '" data-h="' + h + '" aria-label="' + MV.ROTULO[k] + '"><span class="aro"><svg viewBox="0 0 32 32">' + MV.ICONO[k] + '</svg></span><b>' + MV.ROTULO[k] + '</b></button>'; }).join('');
     function puedeYa(o) { return Sim.puede(S, Object.assign({ lado: 0, ids: sel, x: 0, y: 0 }, o)); }
+    /* la orden del simulador de cada hueco, para lo elegido ahora */
+    function ordenDe(h) {
+      const t = HUECO[h]; if (t === 'formar') return null;
+      if (t === 'mover') { const us = sel.map(i => S.man[i]); if (!us.length) return null; let cx = 0, cy = 0; for (const u of us) { cx += u.x / us.length; cy += u.y / us.length; } const a = us[0].a; return { tipo: 'mover', x: cx + Math.cos(a) * AVANCE, y: cy + Math.sin(a) * AVANCE, a }; }
+      return { tipo: t };
+    }
     function pintarHud(fuerza) {
       sel = sel.filter(i => S.man[i] && vivo(S.man[i]));
       const t = Math.floor(S.t), reloj = Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); if ($('reloj').textContent !== reloj) $('reloj').textContent = reloj;
-      const ft = $('ficha-t'), od = $('ordenes');
-      let html = '', ords = '';
-      if (!sel.length) { html = '<span class="ayuda">Toca un manípulo tuyo (rojo) para mandarlo. Arrastra el campo para mirar; pellizca para acercar.</span>'; }
+      const ft = $('ficha-t');
+      let html = '', fb = '', formas = '';
+      if (!sel.length) { html = '<span class="ayuda">Toca un manípulo tuyo (rojo) para mandarlo. Arrastra el campo para mirar; pellizca para acercar.</span>'; verFormas = false; }
       else {
         const us = sel.map(i => S.man[i]);
         if (us.length === 1) {
@@ -478,20 +520,30 @@
           html = '<b>' + esc(u.nom) + '</b> <small>' + esc(FORMAS[u.forma].n) + (u.cambio > 0 ? ' (formando)' : '') + ' · ' + (u.mando === 'jugador' ? 'lo llevas tú' : 'lo lleva el tribuno') + '</small><br>' +
             '<span>' + Math.round(u.n) + ' en pie' + (u.her ? ' · ' + Math.round(u.her) + ' heridos' : '') + (u.muertos ? ' · ' + Math.round(u.muertos) + ' muertos' : '') + ' de ' + u.n0 + '</span> <em class="' + tono + '">' + esc(p.animo) + '</em> <em class="' + tc + '">' + esc(p.cansancio) + '</em>' + (p.combate ? ' <em class="' + tb + '">' + esc(p.combate) + '</em>' : '');
         } else html = '<b>' + us.length + ' manípulos</b><br><span>' + Math.round(us.reduce((s, u) => s + u.n, 0)) + ' hombres</span>';
-        const boton = (o, que, sub, on) => { const no = puedeYa(o); return '<button type="button" class="mn-o' + (no ? ' no' : '') + (on ? ' on' : '') + '" data-o="' + esc(JSON.stringify(o)) + '" data-no="' + esc(no) + '"><span>' + esc(que) + '</span><small>' + esc(sub) + '</small></button>'; };
+        if (us.some(u => u.mando === 'jugador')) { const no = puedeYa({ tipo: 'devolver' }); fb += '<button type="button" class="mn-t' + (no ? ' no' : '') + '" data-devolver="1" data-no="' + esc(no) + '">Al tribuno</button>'; }
+        if (us.length === 1) { const no = puedeBajar(us[0].id); fb += '<button type="button" class="mn-t' + (no ? ' no' : '') + '" data-bajar="1" data-no="' + esc(no) + '">Bajar a pie</button>'; }
         if (verFormas) {
-          const formas = []; for (const u of us) for (const f of (SABE[u.tropa] || ['linea', 'columna'])) if (!formas.includes(f)) formas.push(f);
-          ords = formas.map(f => boton({ tipo: 'formar', forma: f }, FORMAS[f].n, ({ linea: 'la de siempre', columna: 'para marchar', cuna: 'rompe líneas', abierto: 'menos bajas al tiro', testudo: 'bajo los proyectiles', muro: 'para la carga', falange: 'picas de frente' })[f] || '', us.every(u => u.forma === f))).join('') +
-            '<button type="button" class="mn-o b" data-volver="1"><span>Volver</span><small>a las órdenes</small></button>';
-        } else {
-          ords = ['cargar', 'relevar', 'retirar', 'aguantar'].map(k => boton({ tipo: k }, ORD[k][0], ORD[k][1])).join('') +
-            '<button type="button" class="mn-o" data-formas="1"><span>' + ORD.formar[0] + '</span><small>' + ORD.formar[1] + '</small></button>' +
-            (us.some(u => u.mando === 'jugador') ? boton({ tipo: 'devolver' }, ORD.devolver[0], ORD.devolver[1]) : '') +
-            (us.length === 1 ? (no => '<button type="button" class="mn-o' + (no ? ' no' : '') + '" data-bajar="1" data-no="' + esc(no) + '"><span>Bajar</span><small>a pie, con ellos</small></button>')(puedeBajar(us[0].id)) : '');
+          const fs = []; for (const u of us) for (const f of (SABE[u.tropa] || ['linea', 'columna'])) if (!fs.includes(f)) fs.push(f);
+          formas = fs.map(f => { const o = { tipo: 'formar', forma: f }, no = puedeYa(o); return '<button type="button" class="mn-f' + (no ? ' no' : '') + (us.every(u => u.forma === f) ? ' on' : '') + '" data-o="' + esc(JSON.stringify(o)) + '" data-no="' + esc(no) + '"><span>' + esc(FORMAS[f].n) + '</span><small>' + esc(SUB_FORMA[f] || '') + '</small></button>'; }).join('') +
+            '<button type="button" class="mn-f b" data-volver="1"><span>Cerrar</span><small>sin cambiar</small></button>';
         }
       }
-      const clave = html + '|' + ords + '|' + varios;
-      if (clave !== hudClave || fuerza) { hudClave = clave; ft.innerHTML = html; od.innerHTML = ords; od.hidden = !ords; $('varios').setAttribute('aria-pressed', varios ? 'true' : 'false'); $('varios').classList.toggle('on', varios); }
+      /* los seis: siempre los mismos; apagado el que ahora no vale (data-no dice por qué) */
+      let est = '';
+      for (const b of $('ordenes').children) {
+        const h = b.dataset.h, o = ordenDe(h), no = !sel.length ? 'Toca antes un manípulo tuyo' : o ? puedeYa(o) : '';
+        const vig = sel.length && (h === 'propia' ? verFormas : h === 'alto' ? sel.every(i => S.man[i].orden === 'aguantar') : h === 'retirada' ? sel.every(i => S.man[i].orden === 'retirar') : h === 'cargar' ? sel.every(i => S.man[i].orden === 'cargar') : h === 'avanzar' ? sel.every(i => S.man[i].orden === 'mover') : h === 'relevo' ? sel.every(i => S.man[i].relevo > 0) : false);
+        b.dataset.no = no; est += h + (no ? 0 : 1) + (vig ? 1 : 0);
+        b.classList.toggle('apagada', !!no); b.classList.toggle('no', !!no); b.classList.toggle('vigente', !!vig);
+      }
+      const clave = html + '|' + fb + '|' + formas + '|' + varios;
+      if (clave !== hudClave || fuerza) {
+        hudClave = clave; ft.innerHTML = html; $('formas').innerHTML = formas; $('formas').hidden = !formas;
+        for (const q of [...$('ficha-b').children]) if (q !== $('varios')) q.remove();
+        $('varios').insertAdjacentHTML('beforebegin', fb);
+        $('varios').setAttribute('aria-pressed', varios ? 'true' : 'false'); $('varios').classList.toggle('on', varios);
+      }
+      void est;
     }
     const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
     let avisoHasta = 0;
@@ -503,11 +555,21 @@
     }
     $('ordenes').addEventListener('click', e => {
       const b = e.target.closest('button'); if (!b || !lista) return;
-      if (b.dataset.formas) { verFormas = true; pintarHud(true); return; }
+      if (b.dataset.no) { aviso(b.dataset.no); return; }
+      if (b.dataset.h === 'propia') { verFormas = !verFormas; pintarHud(true); return; }
+      const o = ordenDe(b.dataset.h); if (o) ordenar(o);
+    });
+    $('formas').addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b || !lista) return;
       if (b.dataset.volver) { verFormas = false; pintarHud(true); return; }
       if (b.dataset.no) { aviso(b.dataset.no); return; }
-      if (b.dataset.bajar) { bajar(sel[0]); return; }
       ordenar(JSON.parse(b.dataset.o));
+    });
+    $('ficha-b').addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b || !lista || b === $('varios')) return;
+      if (b.dataset.no) { aviso(b.dataset.no); return; }
+      if (b.dataset.bajar) { bajar(sel[0]); return; }
+      if (b.dataset.devolver) ordenar({ tipo: 'devolver' });
     });
     $('varios').addEventListener('click', () => { varios = !varios; pintarHud(true); });
     /* ---------- LP7: «Bajar a pie» con el control del bloque (LP0, «Sí, aprobado»). Mandas tu manípulo, no a un hombre: la escena
@@ -769,9 +831,18 @@
         const [CI, ES] = await Promise.all([import('./gfx/cine-mando.js').catch(() => null), import('./gfx/estandartes.js').catch(() => null)]);   /* CG8a: cámara de cine y estandartes */
         if (cerrado) { entorno.soltar(); soltarSoldados(); return; }
         preparar(); camaraInicial(); colocar(0, true);
+        /* BT1: los sombreadores del campo, la luz y las figuras se compilan con el velo de carga aún puesto; si no, al retomar una batalla
+           guardada el primer cuadro tardaba segundos y el campo se veía negro (pase del vigía, de JG2) */
+        try { if (renderer.compileAsync) await renderer.compileAsync(escena, camara); } catch (e) { /* sin compilar antes: el primer cuadro tarda más */ }
+        if (cerrado) { entorno.soltar(); soltarSoldados(); return; }
         if (ES) estandartes = crearEst(ES);
         if (CI) { cine = CI.crearCine({ THREE, camara, cam, ponCamara, S }); cine.apertura(); }
         if (FIS) FF = FIS.crearFisicaFiguras({ escala: altoN * TALLA / 1.78 });   /* FI4: radios y escudos a la medida de la figura (TALLA) */
+        /* BT1: el primer cuadro (subir texturas y ejemplares del campo y las figuras) se pinta con el velo de carga aún puesto, y se
+           espera a que llegue a pantalla: si no, al retomar una batalla guardada el campo se veía negro unos segundos (pase de JG2) */
+        try { pinta(0); } catch (e) { /* el bucle lo volverá a intentar */ }
+        await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+        if (cerrado) return;   /* cerrarTodo ya lo ha soltado */
         lista = true; if (banda) banda.inicia(); $('carga').hidden = true; pausa(S.pausa); pintarHud(true);
         if (S.fase === 'fin') finYa();
         else if (DU && !S.arenga && S.t === 0) arengar();
@@ -794,6 +865,7 @@
       get lista() { return lista; }, get cerrado() { return cerrado; }, get S() { return S; }, Sim,
       estado: () => ({ t: S.t, fin: S.fase === 'fin', res: S.resultado, sel: sel.slice(), pausa: S.pausa, vel, cam: Object.assign({}, cam), tri: renderer.info.render.triangles, llamadas: renderer.info.render.calls,
         figuras: figs.filter(f => f.est === 0).length, caidas: figs.filter(f => f.est === 1).length, niveles: [0, 1, 2, 3].map(k => figs.filter(f => f.est !== 2 && f.nv === k).length) }),
+      distintivos: () => distintivos.map(d => ({ id: d.id, l: d.l, r: d.r, t: d.t, b: d.b })), amontona: v => { amontona = !!v; },   /* BT1: lo lee el juez (amontona: sin despejar, para ver que el juez lo pilla) */
       elegir: ids => { sel = (ids || []).filter(i => S.man[i] && S.man[i].lado === 0); verFormas = false; pintarHud(true); return sel.slice(); },
       ordenar: o => ordenar(o),
       pausa: v => pausa(v),
