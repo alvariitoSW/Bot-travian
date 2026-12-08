@@ -75,6 +75,10 @@ body.acabada .mando,body.acabada #of,body.acabada .voz{display:none}
 .veredicto .sub{margin:6px 0 0;font:italic 600 14.5px/1.3 Georgia,serif}
 .veredicto .cif{margin:10px 0 12px;font:600 13px/1.4 system-ui;font-variant-numeric:tabular-nums}
 .veredicto button{min-height:46px;min-width:160px;padding:0 16px;border-radius:10px;border:1.5px solid #c9a25a;background:#c9a25a;color:#1e140a;font:700 15px Cinzel,Georgia,serif}
+/* VIVA-6: abierta desde el juego (?juego=1), una salida de vuelta: en el veredicto y arriba */
+.veredicto .salir{display:inline-flex;align-items:center;justify-content:center;min-height:46px;min-width:160px;margin-left:8px;padding:0 16px;border-radius:10px;border:1.5px solid #c9a25a;color:#f6e7c4;font:700 15px Cinzel,Georgia,serif;text-decoration:none;box-sizing:border-box}
+.veredicto .salir[hidden],.ctl .salir[hidden]{display:none}
+.ctl .salir{display:inline-flex;align-items:center;justify-content:center;min-width:40px;min-height:40px;background:var(--hud);border:1.5px solid var(--borde);color:inherit;font:700 16px system-ui;text-decoration:none;box-sizing:border-box}
 @media (orientation:portrait){.voz{bottom:200px;max-width:calc(100% - 24px)}}
 @media (orientation:portrait){.marc i{flex-basis:56px}.lucha button{width:58px;height:58px}}
 @media (prefers-reduced-motion:reduce){.carga,.palanca i{transition:none}}
@@ -86,7 +90,7 @@ body.acabada .mando,body.acabada #of,body.acabada .voz{display:none}
   <div class="obj" id="obj">Haz huir a los hoplitas de Argos</div>
   <div class="rot" id="rot"></div>
   <div class="marc" aria-label="Moral de los dos muros"><span>Tú</span><i id="mTu"><u style="width:100%"></u></i><i id="mSu"><u style="width:100%"></u></i><span>Argos</span></div>
-  <div class="ctl"><button type="button" id="bRepite" hidden>Otra vez</button><button type="button" id="bVista">Arriba</button><button type="button" id="bSon" class="son" aria-label="Quitar el sonido" title="Quitar el sonido">🔊</button></div>
+  <div class="ctl"><button type="button" id="bRepite" hidden>Otra vez</button><button type="button" id="bVista">Arriba</button><button type="button" id="bSon" class="son" aria-label="Quitar el sonido" title="Quitar el sonido">🔊</button><a class="salir" id="bSalir" href="index.html" hidden aria-label="Salir al juego" title="Salir al juego">✕</a></div>
 </header>
 <section id="of" aria-label="Mando del oficial">
   <div class="palanca" id="palanca" aria-label="Mover el muro: arriba avanza, abajo retrocede, a los lados gira"><span style="left:37px;top:4px">Avanzar</span><span style="left:5px;top:50px">Girar</span><span style="right:5px;top:50px">Girar</span><span style="left:43px;bottom:4px">Atrás</span><i id="pomo"></i></div>
@@ -106,8 +110,9 @@ body.acabada .mando,body.acabada #of,body.acabada .voz{display:none}
 <div class="voz" id="voz" aria-live="polite"></div>
 <details class="diario" id="diario" hidden><summary>Diario</summary><ol id="diarioL"></ol></details>
 <section class="veredicto" id="veredicto" hidden role="dialog" aria-labelledby="vTit">
-  <h2 id="vTit"></h2><p class="sub" id="vSub"></p><p class="causa" id="vCausa" hidden></p><p class="cif" id="vCifras"></p><button type="button" id="vOtra">Otra vez</button>
+  <h2 id="vTit"></h2><p class="sub" id="vSub"></p><p class="causa" id="vCausa" hidden></p><p class="cif" id="vCifras"></p><button type="button" id="vOtra">Otra vez</button><a class="salir" id="vSalir" href="index.html" hidden>Volver al juego</a>
 </section>
+<script>if(new URLSearchParams(location.search).has('juego'))['bSalir','vSalir'].forEach(function(i){document.getElementById(i).hidden=false;});</script>
 <div class="carga" id="carga">Formando el muro…</div>
 <!-- OB-P1m · RESPALDO: si el 3D no arranca (sin WebGL 2, una pieza que no baja, un error, sin memoria gráfica o tarda demasiado),
      se dice por qué y se ofrece el vídeo del choque y del duelo. Va EN LÍNEA (no en un .js aparte) para que funcione aunque fallen las rutas.

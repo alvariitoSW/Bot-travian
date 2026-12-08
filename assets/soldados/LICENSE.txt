@@ -146,7 +146,8 @@ Movimientos de captura real (OB-P1, 30/11/2026): movimientos_ob_36.bin y movimie
 - Qué es de la captura y qué es nuestro: la cadera, el tronco, el peso y las piernas son los del actor. El brazo del
   aspis y el de la lanza se ponen por código (el actor no llevaba escudo ni lanza), siguiendo el ritmo de su puño.
   El paso al esqueleto de MakeHuman y el horneado: tools/mocap_cmu.py y tools/mocap_clips.py (de AQVILA).
-- Los archivos .bvh no están en el repositorio. Solo los usa la página de prueba gobierno/maquetas/muro/.
+- Los archivos .bvh no están en el repositorio. Los usa la batalla viva (gobierno/maquetas/muro/), que el juego abre
+  desde Escaramuzas → «Muro hoplita» (VIVA-6, 08/12/2026).
 
 CC BY 4.0 (falangita, oficial de la falange y hastatus) obliga a citar a Meshy y enlazar la licencia (aquí, en el README y en Créditos del juego).
 CC BY-SA 3.0 (los diez soldados de Meshy con plan de pago) obliga a citar a Meshy como herramienta y a compartir
