@@ -1,0 +1,121 @@
+<title>Batallas y Politeia</title>
+<meta name="claude:search" content="Mapa del estado de dos partes del juego AQVILA: las batallas y Politeia. Muestra lo que se ve en el móvil y lo que hay detrás, la historia con notas de examen y gasto, y el camino que queda con el punto actual marcado. Parece un cuaderno de cerámica griega con franjas de terracota y negro.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE trabajo, informe de estado para el usuario
+   IDEA una vasija de figuras negras: franjas de terracota con el relato pintado
+   PICTURE por proyecto: iceberg (se ve / no se ve) y camino con «estás aquí»
+   COLOUR blanco, negro de barniz, terracota #c4552b, verde aprobado, rojo freno
+   TYPE Cinzel + Inter
+   LAYOUT pestañas Batallas/Politeia; en ancho iceberg y camino lado a lado, en móvil apilados */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141110);--ink:light-dark(#17120f,#f2e9df);--mut:light-dark(#6b5f56,#b3a59a);--ter:light-dark(#c4552b,#e07a4c);--terf:light-dark(#f6dccd,#3a2219);--line:light-dark(#e6dbd2,#2f2824);--ok:light-dark(#2f7d4a,#5cbf7e);--bad:light-dark(#c0281b,#ff6a5c);--sea:light-dark(#1f3f57,#0e2233)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1180px;margin:0 auto}
+.top{background:var(--ter);color:#fff}
+h1{font:700 clamp(30px,5vw,48px)/1.05 Cinzel,serif;letter-spacing:-.01em;margin:0 0 10px}
+.top p{margin:0;max-width:62ch;font-size:17px}
+.meander{height:14px;background:repeating-linear-gradient(90deg,var(--ink) 0 14px,transparent 14px 18px,var(--ink) 18px 22px,transparent 22px 28px);opacity:.9}
+.tabs{display:flex;gap:8px;margin-top:18px;flex-wrap:wrap}
+.tabs button{font:600 16px Inter,sans-serif;padding:10px 18px;min-height:44px;border-radius:999px;border:2px solid #fff;background:transparent;color:#fff;cursor:pointer}
+.tabs button[aria-selected=true]{background:#fff;color:var(--ter)}
+h2{font:700 clamp(24px,3.4vw,32px)/1.1 Cinzel,serif;margin:0 0 6px}
+h3{font:600 19px/1.3 Inter,sans-serif;margin:0 0 10px}
+.lead{color:var(--mut);margin:0 0 20px;max-width:70ch}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
+@media(max-width:800px){.grid{grid-template-columns:minmax(0,1fr)}}
+.ice{border-radius:14px;overflow:hidden;border:1px solid var(--line)}
+.ice .up{padding:16px 18px;background:var(--terf)}
+.ice .water{height:10px;background:repeating-linear-gradient(135deg,#7fb0d0 0 6px,#4f86ad 6px 12px)}
+.ice .down{padding:16px 18px;background:var(--sea);color:#e8f0f6}
+.ice b.k{display:block;font-size:13px;letter-spacing:.02em;margin-bottom:6px}
+.ice ul{margin:0;padding-left:18px}.ice li{margin:3px 0}
+.path{list-style:none;margin:0;padding:0;position:relative}
+.path:before{content:"";position:absolute;left:11px;top:8px;bottom:8px;width:3px;background:var(--line)}
+.path li{position:relative;padding:0 0 14px 36px}
+.path li:before{content:"";position:absolute;left:3px;top:4px;width:19px;height:19px;border-radius:50%;background:var(--bg);border:3px solid var(--line)}
+.path li.d:before{background:var(--ok);border-color:var(--ok)}
+.path li.h:before{background:var(--bad);border-color:var(--bad);box-shadow:0 0 0 5px color-mix(in srgb,var(--bad) 25%,transparent)}
+.path li.h strong{color:var(--bad)}
+.path small{display:block;color:var(--mut);font-size:14px}
+.tl{margin-top:30px}
+.row{display:grid;grid-template-columns:5.2em minmax(0,1fr) minmax(90px,34%) 3.6em;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}
+.row .f{font-size:14px;color:var(--mut);white-space:nowrap}
+.row .t{font-size:15px}.row .t i{font-style:normal;color:var(--mut);font-size:14px}
+.bar{position:relative;height:16px;background:var(--line);border-radius:3px}
+.bar span{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:var(--ter)}
+.bar span.ok{background:var(--ok)}.bar span.u{background:var(--bad)}
+.bar:after{content:"";position:absolute;left:80%;top:-4px;bottom:-4px;width:2px;background:var(--ink)}
+.row .n{font-variant-numeric:tabular-nums;text-align:right;font-weight:600;white-space:nowrap}
+.head{border-top:0;font-size:13px;color:var(--mut)}
+.head .bar{background:none}.head .bar:after{top:2px;bottom:2px}
+@media(max-width:600px){.row{grid-template-columns:4.4em minmax(0,1fr) 3.2em}.row .bar{grid-column:2/4}.row .n{grid-row:1;grid-column:3}}
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:12px;margin:8px 0 26px}
+.sum div{border-left:4px solid var(--ter);padding:4px 12px}
+.sum b{display:block;font:700 clamp(24px,3vw,30px)/1.1 Inter,sans-serif;white-space:nowrap}
+.sum span{font-size:14px;color:var(--mut)}
+.note{font-size:14px;color:var(--mut);margin-top:14px}
+</style>
+
+<header class="band top"><div class="wrap">
+<h1>Batallas y Politeia: dónde estamos</h1>
+<p>Llevamos unos 245 millones de tokens gastados entre los dos proyectos. En tu móvil solo ves una parte pequeña: casi todo está en ramas, pruebas y páginas de ensayo.</p>
+<div class="tabs" role="tablist"><button id="t-bat" role="tab" aria-selected="true">Batallas</button><button id="t-pol" role="tab" aria-selected="false">Politeia</button></div>
+</div></header>
+<div class="meander" aria-hidden="true"></div>
+<main id="out"></main>
+
+<script>
+{
+const P={
+bat:{
+ t:"Batallas: parado, buscando otro método",
+ l:"Desde el 30/11 todo el esfuerzo ha ido al muro hoplita: primero un clip de 30 s y luego la «batalla viva» de 3 minutos. Las notas de los examinadores se quedan en torno a 7, y tu veredicto del 08/12 fue que sigue sin valer.",
+ s:[["≈130 M","gastado desde el 30/11"],["6,8","última nota (VIVA-6)"],["8,0","nota que pedía la puerta"],["0","vueltas abiertas ahora"]],
+ ve:["Juego publicado (v183, 1/12): la batalla de guerra.js, sin el muro hoplita","Página de prueba del muro: «▶ Jugar la batalla» (es lo que jugaste)"],
+ no:["Rama de trabajo con «Muro hoplita» en Escaramuzas (falta tu «sube» y subir el tope de arte a 58 MB)","Motor por hombres js/batalla/ y viva.js","Rama ob-p1-muro-hoplitas","Pruebas ob-p1-* y viva-* (en verde)","Specs MURO y BATALLA-VIVA","Examinadores calibrados, juez de aspecto, vídeos de examen"],
+ c:[["d","Batalla nueva (guerra.js)","16–18/11 · una sola batalla en pantalla"],["d","Seis departamentos de batalla","25/11"],["d","Muro hoplita, clip de 30 s","30/11–06/12 · ≈85 M · llegó a 8,2; tú le diste 6,5"],["d","Batalla viva en página de prueba","06–07/12 · VIVA-1…5, CERCA-1…2"],["d","Entra en Escaramuzas","08/12 · rama de trabajo"],["h","AQUÍ: tú dices que no vale","08/12 · paradas las vueltas"],["","Nuevo método: una sesión contigo, vídeo corto, «sí/no»","propuesta, espera tu primera frase"],["","Mandar la batalla (paso 2)","plan: 35 M"],["","Una sola batalla en todo el juego (paso 3)","plan: 40 M"]],
+ r:[["16–18/11","Batalla nueva GC1–GC10",null,"–"],["25/11","Falange, sonido, 1.0 publicada",null,"–"],["30/11","Muro v1–v5 (con Fable)",7.5,"27,5"],["02/12","Muro v8 / v9",8.3,"–"],["04/12","Tu nota al muro",6.5,"–","u"],["05/12","Muro tramo 1 (examen calibrado)",7.6,"31,6"],["06/12","Muro tramo 2",8.2,"7,1"],["06/12","VIVA-1 sonido y cámara de hombro",7.0,"4,0"],["06/12","CERCA-1 el duelo",7.5,"5,2"],["06/12","CERCA-2 de cerca",8.0,"3,1"],["07/12","VIVA-2 batalla entera",7.0,"6,0"],["07/12","VIVA-3 el golpe llega",7.0,"4,5"],["07/12","VIVA-4 órdenes con voz",7.0,"4,8"],["07/12","VIVA-5 polvo, huida, veredicto",7.0,"4,5"],["07/12","VIVA-X examen de puerta",6.9,"1,9"],["07/12","VIVA-7 arreglo (freno)",6.75,"5,4"],["08/12","VIVA-6 al juego",6.8,"4,0"],["08/12","Tu veredicto: «sigue siendo una mierda»",null,"–","u"]],
+ n:"La raya negra de cada barra es el 8, la nota que hacía falta. Gasto en millones de tokens. Lo anterior al 30/11 no está sumado. Límite honesto: con modelos libres de 0 A.D. en el navegador del móvil, la propia spec calcula un techo de ≈8 en el examen y ≈7 para ti."},
+pol:{
+ t:"Politeia: vuelta A casi cerrada, en pausa",
+ l:"Eres Solón en la Atenas de 594 a.C.: andas por la ciudad en 3D, la gente te pide cosas, decides, envejeces y te sucede otro. La versión nueva existe, pero no está en el juego. Espera a que digas «sigue PN13».",
+ s:[["≈115–120 M","gastado (cálculo aproximado)"],["8,17","mejor nota (Salamina)"],["7,6","última nota (PN12d)"],["1 de 4","vueltas del plan"]],
+ ve:["Juego publicado (v183): Politeia «Una época», por cartas y turnos, con escenas pintadas (PL7, nota 8,0)"],
+ no:["Politeia nueva en 3D: Solón andando, Asamblea, ley, Salamina, envejecer (rama pl10-motor, sin unir al juego)","Pruebas politeia-* y juez de la polis","Spec POLITEIA.md con 4 vueltas","Departamento del Mar (islas, barcos, colonias): solo diseño","Páginas de prueba de cada PN"],
+ c:[["d","Polis por cartas (PL1–PL7)","28/11–01/12 · subió en la v183"],["d","«No entiendo cómo se juega»: se para todo","02/12 · nuevo objetivo y Departamento del Mar"],["d","Motor nuevo en 3D (PN1–PN6)","04/12 · primer examen 5,0"],["d","Vuelta A: Solón, la ley, Salamina, 561","04–06/12 · PN7–PN12d"],["h","AQUÍ: PN13, examen de puerta, en pausa","espera tu «sigue PN13»"],["","Vuelta B: guerra civil (stasis)","PN14–PN16"],["","Vuelta C: el mar, islas, barcos, colonias","PN17–PN25"],["","Vuelta D: crónica, arte, examen final","PN26–PN29 · plan total ≈63 M, tope 126"],["","Meta: 10 finales y 8 formas de perder","multijugador, más adelante"]],
+ r:[["01/12","PL7 «Una época» (en el juego)",8.0,"≈34"],["03/12","Tu nota a la «Balanza de Solón»",2,"–","u"],["04/12","PN6 primer examen del motor nuevo",5.0,"16,5"],["05/12","PN7b",7.2,"–"],["05/12","PN7d",7.4,"–"],["05/12","PN7e",6.6,"–"],["05/12","PN7f",6.4,"–"],["05/12","PN7g",7.5,"4,1"],["05/12","PN8",8.2,"–"],["05/12","PN9",8.1,"–"],["06/12","PN10 → 10c",8.0,"–"],["06/12","PN11 Salamina",8.17,"–"],["06/12","PN12b",7.92,"–"],["06/12","PN12c",6.5,"1,7"],["06/12","PN12d",7.6,"–"],["06/12","PN13 examen de puerta",null,"pausa"]],
+ n:"La raya negra es el 8. Gasto en millones de tokens. Sin el gasto por tarea de la vuelta A (≈65 M en total). Las notas de examinadores distintos no siempre cuadran (PN12b 7,9 frente a PN12c 6,5)."}
+};
+const out=document.getElementById('out');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const nf=x=>x==null?"–":String(x).replace('.',',');
+function show(k){
+ const p=P[k];
+ out.innerHTML=`<section class="band"><div class="wrap">
+ <h2>${esc(p.t)}</h2><p class="lead">${esc(p.l)}</p>
+ <div class="sum">${p.s.map(([a,b])=>`<div><b>${esc(a)}</b><span>${esc(b)}</span></div>`).join('')}</div>
+ <div class="grid">
+  <div><h3>Lo que ves y lo que hay debajo</h3><div class="ice">
+   <div class="up"><b class="k">En tu móvil</b><ul>${p.ve.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>
+   <div class="water"></div>
+   <div class="down"><b class="k">Lo que no ves</b><ul>${p.no.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div></div></div>
+  <div><h3>El camino</h3><ol class="path">${p.c.map(([c,a,b])=>`<li class="${c}"><strong>${esc(a)}</strong><small>${esc(b)}</small></li>`).join('')}</ol></div>
+ </div>
+ <div class="tl"><h3>Historia, nota a nota</h3>
+  <div class="row head"><span>Fecha</span><span>Tarea</span><span class="bar"></span><span class="n">M</span></div>
+  ${p.r.map(([f,t,v,m,u])=>`<div class="row"><span class="f">${esc(f)}</span><span class="t">${esc(t)}${v!=null?` <i>· ${nf(v)}</i>`:''}</span><span class="bar">${v!=null?`<span class="${u?'u':v>=8?'ok':''}" style="width:${v*10}%"></span>`:''}</span><span class="n">${esc(m)}</span></div>`).join('')}
+ </div>
+ <p class="note">${esc(p.n)}</p></div></section>`;
+ document.getElementById('t-bat').setAttribute('aria-selected',k==='bat');
+ document.getElementById('t-pol').setAttribute('aria-selected',k==='pol');
+}
+document.getElementById('t-bat').onclick=()=>{show('bat');try{history.replaceState(null,'','#batallas')}catch(e){}};
+document.getElementById('t-pol').onclick=()=>{show('pol');try{history.replaceState(null,'','#politeia')}catch(e){}};
+const route=()=>show(location.hash==='#politeia'?'pol':'bat');
+addEventListener('hashchange',route);route();
+}
+</script>
