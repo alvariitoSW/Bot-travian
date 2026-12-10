@@ -27,6 +27,7 @@
   </div>
   <div id="mn-cinta"></div>
   <div id="mn-aviso" hidden></div>
+  <div id="mn-despues" hidden></div>
   <div id="mn-abajo">
     <div id="mn-ficha"><div id="mn-ficha-t"></div><div id="mn-ficha-b"><button id="mn-varios" class="mn-t" type="button" aria-pressed="false">Varios</button></div></div>
     <div id="mn-ordenes" class="barra6"></div>
@@ -45,7 +46,21 @@
     <div class="creditos">${CRED}</div>
   </div>
   <div id="mn-carga" class="velo"><h1>AQVILA</h1><p id="mn-carga-p">Formando los manípulos…</p><div class="fila" id="mn-carga-s" hidden><button class="gordo b" id="mn-carga-no" type="button">Volver</button></div><div class="creditos">${CRED}</div></div>
-</div>`;
+</div>
+<style>
+/* UNA-3: el rótulo de moral bajo cada estandarte, y el menú «Después…» */
+#mn .mn-e s.mot{position:absolute;left:50%;top:calc(100% + 2px);transform:translateX(-50%);text-decoration:none;white-space:nowrap;font-size:10.5px;line-height:1.25;font-weight:700;color:#f6eedc;background:rgba(14,11,8,.82);padding:1px 5px;border-radius:4px;pointer-events:none}
+#mn .mn-e s.mot:empty{display:none}
+#mn .mn-e s.mot.mal{color:#ffb4a6}
+#mn .mn-e s.mot.huye{color:#fff;background:#9b2a1f}
+#mn .mn-e s.mot.rehecho{color:#d8f0c0}
+#mn .mn-e.roto.mio{opacity:.9}
+#mn-despues{position:absolute;z-index:6;display:flex;flex-direction:column;gap:5px;padding:7px;border-radius:12px;background:rgba(20,16,11,.93);border:1.5px solid var(--oro,#e3b54a);width:236px}
+#mn-despues h2{margin:0 0 2px;font-size:13px;color:var(--oro,#e3b54a)}
+#mn-despues button{min-height:44px;text-align:left;padding:4px 10px;border-radius:9px;background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.22);color:#f6eedc;font-weight:700;font-size:13.5px}
+#mn-despues button small{display:block;font-weight:400;font-size:11px;opacity:.8}
+#mn-despues button.b{background:none;border-style:dashed}
+</style>`;
 
   function cerrar() { if (activa) { const a = activa; activa = null; try { a.cerrar(); } catch (e) { /* ya cerrada */ } if (a.el) a.el.remove(); } }
 
@@ -277,11 +292,18 @@
       fantasmas.material.opacity = 0.85; fantasmas.material.color.set('#ffd76a');
       flecha = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2).translate(0, 0, -0.5), new THREE.MeshBasicMaterial({ color: '#ffd76a', transparent: true, opacity: 0.55, depthWrite: false, toneMapped: false }));
       flecha.renderOrder = 3; flecha.visible = false; escena.add(flecha);
+      /* UNA-3a: las flechas de las órdenes en el suelo (tramos y puntas); las de «después», punteadas */
+      { const mf = () => new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.8, depthWrite: false, toneMapped: false });
+        const gp = new THREE.BufferGeometry(); gp.setAttribute('position', new THREE.Float32BufferAttribute([-0.5, 0, 0, 0.5, 0, 0, 0, 0, -1], 3)); gp.setIndex([0, 1, 2]); gp.computeVertexNormals();
+        tramos = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2).translate(0, 0, -0.5), mf(), MAX_TRAMOS); puntas = new THREE.InstancedMesh(gp, mf(), MAX_PUNTAS);
+        for (const m of [tramos, puntas]) { m.frustumCulled = false; m.renderOrder = 4; m.count = 0; m.material.side = THREE.DoubleSide; escena.add(m); m.setColorAt(0, CT.set('#fff')); }
+        salidas.push(() => { for (const m of [tramos, puntas]) { m.geometry.dispose(); m.material.dispose(); } }); }
       salidas.push(() => { tex.dispose(); geo.dispose(); });
       if (SOLD && SOLD.crearPila) { pila = SOLD.crearPila(escena, TALLA); salidas.push(() => pila.soltar()); }   /* PIL3: pila en el aire */
-      for (const u of S.man) { const b = document.createElement('div'); b.className = 'mn-e' + (u.lado ? ' ene' : ''); b.innerHTML = '<i class="h"><b></b><b class="her"></b></i><i class="m"><b></b></i><i class="f"><b></b></i>'; $('capa').appendChild(b); mans[u.id].barra = b; }
+      for (const u of S.man) { const b = document.createElement('div'); b.className = 'mn-e' + (u.lado ? ' ene' : ''); b.innerHTML = '<i class="h"><b></b><b class="her"></b></i><i class="m"><b></b></i><i class="f"><b></b></i><s class="mot"></s>'; $('capa').appendChild(b); mans[u.id].barra = b; }
     }
-    let sombras = null, rects = null, fantasmas = null, flecha = null, pila = null;
+    let sombras = null, rects = null, fantasmas = null, flecha = null, pila = null, tramos = null, puntas = null;
+    const MAX_TRAMOS = 400, MAX_PUNTAS = 80;
     /* CG8a: cámara de cine (js/gfx/cine-mando.js) y estandarte de cada manípulo (js/gfx/estandartes.js) */
     let cine = null, estandartes = null; const celdaDe = [];
     function crearEst(ES) {
@@ -479,7 +501,44 @@
         if (L > 2) { flecha.visible = true; flecha.position.set(cx + arrastre.dx, 0.11, -(cy + arrastre.dy)); flecha.rotation.set(0, Math.atan2(-arrastre.dx, arrastre.dy), 0); flecha.scale.set(2.2, 1, L); }
       } else for (const i of sel) { const u = S.man[i]; if (u.dest && vivo(u) && Math.hypot(u.dest.x - u.x, u.dest.y - u.y) > 4) rect(fantasmas, n++, u.dest.x, u.dest.y, u.dest.a !== undefined ? u.dest.a : u.a, Sim.frente(u), Sim.fondo(u), 0.12); }
       fantasmas.count = n; fantasmas.instanceMatrix.needsUpdate = true;
+      pintarFlechas(al);
     }
+    /* UNA-3a/3b: la flecha de lo que hace cada manípulo tuyo y, punteadas, las de lo que hará después. Dorada = marchar, roja = cargar,
+       verde = rehacerse; las pendientes: blanca «cuando acabes», azul «si resisten», ámbar «si flaquean». Las del elegido, más vivas */
+    const C_FL = { mover: '#ffd76a', cargar: '#ff5a43', rehacer: '#8fe07a', retirar: '#9fc4ff', siempre: '#f4efe2', resisten: '#7cc8ff', flaquean: '#ffb347' };
+    const CF = {}; for (const k in C_FL) CF[k] = new THREE.Color(C_FL[k]);
+    let nT = 0, nP = 0; const listaFl = [];
+    function unaFlecha(x0, y0, x1, y1, col, punteada, viva) {
+      const dx = x1 - x0, dy = y1 - y0, L = Math.hypot(dx, dy); if (L < 3) return;
+      const k = Math.max(1, cam.d / 240), ux = dx / L, uy = dy / L, ry = Math.atan2(-dx, dy), hp = Math.min(6 * k, Math.max(3, L * 0.3)), an = (punteada ? 1.3 : 1.7) * k;   /* de lejos, más gruesas: se leen igual */
+      CT.copy(col); if (!viva) CT.multiplyScalar(0.62);
+      const y = 0.13 + (viva ? 0.01 : 0), cuerpo = L - hp;
+      const tramo = (a, b) => { if (nT >= MAX_TRAMOS || b - a < 0.3) return; PT.set(x0 + ux * a, y, -(y0 + uy * a)); QT.setFromAxisAngle(YT, ry); ST.set(an, 1, b - a); MT.compose(PT, QT, ST); tramos.setMatrixAt(nT, MT); tramos.setColorAt(nT, CT); nT++; };
+      if (punteada) { for (let a = 0; a < cuerpo; a += 5 * k) tramo(a, Math.min(cuerpo, a + 3 * k)); } else tramo(0, cuerpo);
+      if (nP < MAX_PUNTAS) { PT.set(x0 + ux * cuerpo, y, -(y0 + uy * cuerpo)); QT.setFromAxisAngle(YT, ry); ST.set(an * 2.8, 1, hp); MT.compose(PT, QT, ST); puntas.setMatrixAt(nP, MT); puntas.setColorAt(nP, CT); nP++; }
+      listaFl.push({ x0, y0, x1, y1, punteada, col: '#' + col.getHexString() });
+    }
+    function pintarFlechas(al) {
+      if (!tramos) return; nT = nP = 0; listaFl.length = 0;
+      for (const u of S.man) {
+        if (u.lado !== 0 || !enCampoU(u)) continue;
+        const elegido = sel.includes(u.id), pend = u.cola && u.cola.length;
+        if (!elegido && u.mando !== 'jugador' && !u.rehacer) continue;
+        const p0 = previo[u.id] || u; let x = p0.x + (u.x - p0.x) * al, y = p0.y + (u.y - p0.y) * al;
+        if (u.rehacer) { unaFlecha(x, y, u.rehacer.x, u.rehacer.y, CF.rehacer, false, true); continue; }
+        if (!vivo(u)) continue;
+        if (u.orden === 'cargar' && S.man[u.obj] && enCampoU(S.man[u.obj])) { const v = S.man[u.obj]; unaFlecha(x, y, v.x, v.y, CF.cargar, false, elegido || !pend); x = v.x; y = v.y; }
+        else if (u.dest && Math.hypot(u.dest.x - x, u.dest.y - y) > 4) { unaFlecha(x, y, u.dest.x, u.dest.y, u.orden === 'retirar' ? CF.retirar : CF.mover, false, elegido); x = u.dest.x; y = u.dest.y; }
+        if (!pend) continue;
+        for (const q of u.cola) {
+          if (q.tipo === 'cargar') { const v = S.man[q.objetivo]; if (!v || !enCampoU(v)) continue; unaFlecha(x, y, v.x, v.y, CF.cargar, true, elegido); x = v.x; y = v.y; }
+          else { unaFlecha(x, y, q.x, q.y, CF[q.cond] || CF.siempre, true, elegido); x = q.x; y = q.y; }
+        }
+      }
+      tramos.count = nT; puntas.count = nP;
+      for (const m of [tramos, puntas]) { m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; }
+    }
+    const enCampoU = u => u.estado !== 'fuera' && u.estado !== 'caida';
 
     /* ---------- barras sobre cada manípulo: hombres, moral, cansancio ---------- */
     let sepCam = '', sepT = -1e9;   /* BT1: la última separación de estandartes (cámara y hora) */
@@ -487,11 +546,12 @@
       const al = Math.max(0, Math.min(1, acum / PASO)), y = altoN * TALLA * 1.9;
       for (const u of S.man) {
         const m = mans[u.id]; if (!m || !m.barra) continue; const b = m.barra;
-        if (u.estado === 'fuera' || u.estado === 'caida' || (cine && cine.modo === 'apertura') || oculto.has(u.id)) { if (!b.hidden) b.hidden = true; continue; }   /* BT1: con su estandarte oculto, su barra también */   /* CG8a: sin barras en el plano de apertura */
+        if (u.estado === 'fuera' || u.estado === 'caida' || (cine && cine.modo === 'apertura') || oculto.has(u.id)) { if (!b.hidden) b.hidden = true; continue; }
+        rotular(u, b.lastChild);   /* BT1: con su estandarte oculto, su barra también */   /* CG8a: sin barras en el plano de apertura */
         const p0 = previo[u.id] || u, ye = estandartes && estandartes.alto(u.id) ? estandartes.alto(u.id) * 0.3 : y;   /* BT1: pegada al borde de abajo del paño (0,3 H; la caja cuelga de ahí, css/mando.css) */ V3.set(p0.x + (u.x - p0.x) * al, ye, -(p0.y + (u.y - p0.y) * al)).project(camara);   /* CG8a: bajo el paño del estandarte */
         if (V3.z > 1 || Math.abs(V3.x) > 1.05 || Math.abs(V3.y) > 1.05) { if (!b.hidden) b.hidden = true; continue; }
         b.hidden = false; b.style.transform = 'translate3d(' + Math.round((V3.x + 1) / 2 * ancho) + 'px,' + Math.round((1 - V3.y) / 2 * alto) + 'px,0)';
-        const cl = 'mn-e' + (u.lado ? ' ene' : '') + (sel.includes(u.id) ? ' sel' : '') + (!vivo(u) ? ' roto' : '');
+        const cl = 'mn-e' + (u.lado ? ' ene' : ' mio') + (sel.includes(u.id) ? ' sel' : '') + (!vivo(u) ? ' roto' : '');
         if (b.className !== cl) b.className = cl;
         const [h, mo, fa] = b.children, pon = (i, v) => { const w = Math.round(Math.max(0, Math.min(1, v)) * 100) + '%'; if (i.firstChild.style.width !== w) i.firstChild.style.width = w; };
         pon(h, u.n / u.n0); { const w = Math.round(Math.max(0, Math.min(1, (u.her || 0) / u.n0)) * 100) + '%', hb = h.lastChild; if (hb.style.width !== w) hb.style.width = w; }   /* sanos blanco, heridos ámbar, muertos el hueco */
@@ -502,6 +562,20 @@
       if (mods.RO && (camK !== sepCam || ahoraE - sepT > 100)) sepCam = camK, sepT = ahoraE;
       if (mods.RO && sepT === ahoraE) mods.RO.separaEstandartes($('capa'), { zonas: [$('abajo'), $('arriba'), $('formas')], fijos: [$('aviso'), $('cinta')], pila: 2, peso: (e, r) => (e.classList.contains('sel') ? 100 : 0) + (e.classList.contains('ene') ? 0 : 10) + r.bottom / alto });   /* como mucho dos en torre: sobran las del rival más lejanas */
     }
+
+    /* UNA-3c: bajo el estandarte de cada manípulo tuyo, por qué flaquea («Moral 34 · le pillan el flanco») o que huye.
+       Se escribe al bajar del 60 % (CA15); los rehechos lo llevan siempre, para ver cómo sube */
+    function textoMoral(u) {
+      if (u.lado !== 0) return ['', ''];
+      if (u.estado === 'roto') return u.rehacer ? (Math.hypot(u.rehacer.x - u.x, u.rehacer.y - u.y) > 3 ? ['Huye · van a rehacerse', 'huye'] : ['Se rehacen allí', 'huye']) : ['Huye · tócalos', 'huye'];
+      if (!vivo(u)) return ['', ''];
+      const M = Math.round(u.moral * 100);
+      if (u.rehecho) return ['Rehechos · moral ' + M, 'rehecho'];
+      if (u.moral >= 0.6) return ['', ''];
+      const mot = Sim.motivos ? Sim.motivos(u, sel.includes(u.id) ? 2 : 1).map(m => m.txt) : [];
+      return [['Moral ' + M].concat(mot).join(' · '), u.moral < 0.4 ? 'mal' : ''];
+    }
+    function rotular(u, s) { if (!s || s.tagName !== 'S') return; const [t, c] = textoMoral(u), cl = 'mot' + (c ? ' ' + c : ''); if (s.textContent !== t) s.textContent = t; if (s.className !== cl) s.className = cl; }
 
     /* ---------- ficha y botones de la selección ----------
        BT1: la barra común de seis (js/mando-varios.js, la misma que a pie): Formar… · Avanzar · Cargar · Alto · Relevo · Retirada, siempre
@@ -520,11 +594,13 @@
       return { tipo: t };
     }
     function pintarHud(fuerza) {
-      sel = sel.filter(i => S.man[i] && vivo(S.man[i]));
+      sel = sel.filter(i => S.man[i] && (vivo(S.man[i]) || huyeMio(S.man[i])));
+      if (sel.some(i => !vivo(S.man[i]))) sel = sel.filter(i => !vivo(S.man[i])).slice(0, 1);   /* a un roto se le manda solo */
       const t = Math.floor(S.t), reloj = Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); if ($('reloj').textContent !== reloj) $('reloj').textContent = reloj;
       const ft = $('ficha-t');
       let html = '', fb = '', formas = '';
-      if (!sel.length) { html = '<span class="ayuda">Toca un manípulo tuyo (rojo) para mandarlo. Arrastra el campo para mirar; pellizca para acercar.</span>'; verFormas = false; }
+      if (!sel.length) { html = '<span class="ayuda">Toca un manípulo tuyo (rojo) y luego dónde ir. Arrastra el campo para mirar; pellizca para acercar.</span>'; verFormas = false; }
+      else if (!vivo(S.man[sel[0]])) { const u = S.man[sel[0]]; html = '<b>' + esc(u.nom) + '</b> <em class="mal">huyen</em><br><span>' + (u.rehacer ? 'Van a rehacerse donde marcaste.' : 'Toca un sitio detrás de los tuyos: se rehacen allí.') + '</span>'; verFormas = false; }
       else {
         const us = sel.map(i => S.man[i]);
         if (us.length === 1) {
@@ -533,6 +609,7 @@
             '<span>' + Math.round(u.n) + ' en pie' + (u.her ? ' · ' + Math.round(u.her) + ' heridos' : '') + (u.muertos ? ' · ' + Math.round(u.muertos) + ' muertos' : '') + ' de ' + u.n0 + '</span> <em class="' + tono + '">' + esc(p.animo) + '</em> <em class="' + tc + '">' + esc(p.cansancio) + '</em>' + (p.combate ? ' <em class="' + tb + '">' + esc(p.combate) + '</em>' : '');
         } else html = '<b>' + us.length + ' manípulos</b><br><span>' + Math.round(us.reduce((s, u) => s + u.n, 0)) + ' hombres</span>';
         if (us.some(u => u.mando === 'jugador')) { const no = puedeYa({ tipo: 'devolver' }); fb += '<button type="button" class="mn-t' + (no ? ' no' : '') + '" data-devolver="1" data-no="' + esc(no) + '">Al tribuno</button>'; }
+        { const no = us.some(u => (u.cola || []).length < Sim.COLA_MAX) ? '' : 'Ya tienen tres órdenes pendientes'; fb += '<button type="button" class="mn-t' + (no ? ' no' : '') + (modoDespues ? ' on' : '') + '" data-despues="1" data-no="' + esc(no) + '">Después…</button>'; }   /* UNA-3b */
         if (us.length === 1) { const no = puedeBajar(us[0].id); fb += '<button type="button" class="mn-t' + (no ? ' no' : '') + '" data-bajar="1" data-no="' + esc(no) + '">Bajar a pie</button>'; }
         if (verFormas) {
           const fs = []; for (const u of us) for (const f of (SABE[u.tropa] || ['linea', 'columna'])) if (!fs.includes(f)) fs.push(f);
@@ -581,6 +658,7 @@
       const b = e.target.closest('button'); if (!b || !lista || b === $('varios')) return;
       if (b.dataset.no) { aviso(b.dataset.no); return; }
       if (b.dataset.bajar) { bajar(sel[0]); return; }
+      if (b.dataset.despues) { const r = b.getBoundingClientRect(); abreDespues(r.right, r.top); return; }
       if (b.dataset.devolver) ordenar({ tipo: 'devolver' });
     });
     $('varios').addEventListener('click', () => { varios = !varios; pintarHud(true); });
@@ -697,6 +775,8 @@
         else if (e.tipo === 'caida') { t = e.texto; tono = mio ? 'mal' : 'bien'; }
         else if (e.tipo === 'tactica') { t = e.texto; tono = (e.tac === 'galos-fin' || e.tac === 'falange' || e.tac === 'envuelto' || e.tac === 'copados') === mio ? 'mal' : 'bien'; }   /* TH1 */
         else if (e.tipo === 'choque' && !chocaron) { chocaron = true; t = '¡Chocan las líneas!'; }
+        else if (mio && (e.tipo === 'encadena' || e.tipo === 'rehecho' || e.tipo === 'vuelven')) { t = e.texto; tono = 'bien'; }   /* UNA-3 */
+        else if (mio && e.tipo === 'cola-no') { t = e.texto; tono = 'mal'; }
         if (t) nuevos.push({ t, tono });
       }
       const ahora = performance.now();
@@ -712,23 +792,25 @@
     const RC = new THREE.Raycaster(), PL = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), V2 = new THREE.Vector2(), HIT = new THREE.Vector3();
     function suelo(cx, cy) { const r = lienzo.getBoundingClientRect(); V2.set((cx - r.left) / r.width * 2 - 1, -((cy - r.top) / r.height) * 2 + 1); RC.setFromCamera(V2, camara); return RC.ray.intersectPlane(PL, HIT) ? { x: HIT.x, y: -HIT.z } : null; }
     /* el manípulo bajo el dedo: dentro de su rectángulo (con margen) o, si no, el más cercano en pantalla a menos de 30 px */
-    function manipuloEn(cx, cy, soloLado) {
+    const huyeMio = u => u.lado === 0 && u.estado === 'roto';   /* UNA-3c: a los tuyos que huyen también se les toca */
+    function manipuloEn(cx, cy, soloLado, rotos) {
       const p = suelo(cx, cy); let mejor = null, md = 1e9;
+      const vale = u => (vivo(u) || (rotos && huyeMio(u))) && (soloLado === undefined || u.lado === soloLado);
       if (p) for (const u of S.man) {
-        if (!vivo(u) || (soloLado !== undefined && u.lado !== soloLado)) continue;
+        if (!vale(u)) continue;
         const c = Math.cos(u.a), s = Math.sin(u.a), dx = p.x - u.x, dy = p.y - u.y, lx = dx * s - dy * c, ly = dx * c + dy * s;
         if (Math.abs(lx) < Sim.frente(u) / 2 + 3 && Math.abs(ly) < Sim.fondo(u) / 2 + 3) { const d = Math.hypot(dx, dy); if (d < md) { md = d; mejor = u; } }
       }
       if (mejor) return mejor;
       const r = lienzo.getBoundingClientRect();
       for (const u of S.man) {
-        if (!vivo(u) || (soloLado !== undefined && u.lado !== soloLado)) continue;
+        if (!vale(u)) continue;
         V3.set(u.x, 1, -u.y).project(camara); if (V3.z > 1) continue;
         const d = Math.hypot(r.left + (V3.x + 1) / 2 * r.width - cx, r.top + (1 - V3.y) / 2 * r.height - cy); if (d < 30 && d < md) { md = d; mejor = u; }
       }
       return mejor;
     }
-    const dedos = new Map(); let gesto = null;
+    const dedos = new Map(); let gesto = null, tLargo = 0;
     function abajo(e) {
       if (!lista) return;
       if (apie) return; lienzo.setPointerCapture && lienzo.setPointerCapture(e.pointerId); if (cine) cine.toca();
@@ -738,6 +820,8 @@
       const u = manipuloEn(e.clientX, e.clientY, 0), p = suelo(e.clientX, e.clientY);
       if (u && sel.includes(u.id) && S.fase !== 'fin') gesto = { tipo: 'orden', x0: e.clientX, y0: e.clientY, p0: p, movido: false, t0: performance.now() };
       else gesto = { tipo: 'camara', x0: e.clientX, y0: e.clientY, p0: p, movido: false, t0: performance.now() };
+      const g = gesto; clearTimeout(tLargo);   /* UNA-3b: dedo quieto ~0,5 s con algo elegido: «Después…» */
+      if (sel.length && S.fase !== 'fin') tLargo = setTimeout(() => { if (gesto === g && !g.movido && dedos.size === 1) { g.largo = true; arrastre = null; abreDespues(g.x0, g.y0); } }, 520);
     }
     function mueve(e) {
       if (!dedos.has(e.pointerId) || !gesto) return; dedos.set(e.pointerId, { x: e.clientX, y: e.clientY });
@@ -752,25 +836,71 @@
     function arriba(e) {
       if (!dedos.has(e.pointerId)) return; dedos.delete(e.pointerId);
       const g = gesto; if (dedos.size > 0) { if (g && g.tipo === 'pellizco') gesto = null; return; }
-      gesto = null; if (!g) return;
+      gesto = null; clearTimeout(tLargo); if (!g || g.largo) { arrastre = null; return; }
       if (g.tipo === 'orden' && g.movido && arrastre) {
         const ar = arrastre; arrastre = null;
         const ene = manipuloEn(e.clientX, e.clientY, 1);
-        if (ene) { ordenar({ tipo: 'cargar', objetivo: ene.id }); return; }
+        if (ene) { if (modoDespues) despues({ tipo: 'cargar', objetivo: ene.id }); else ordenar({ tipo: 'cargar', objetivo: ene.id }); return; }
         if (Math.hypot(ar.dx, ar.dy) < 3) return;
         let cx = 0, cy = 0; const us = sel.map(i => S.man[i]); for (const u of us) { cx += u.x / us.length; cy += u.y / us.length; }
-        ordenar({ tipo: 'mover', x: cx + ar.dx, y: cy + ar.dy, a: ar.a }); return;
+        if (modoDespues) despues({ tipo: 'mover', x: cx + ar.dx, y: cy + ar.dy, a: ar.a }); else ordenar({ tipo: 'mover', x: cx + ar.dx, y: cy + ar.dy, a: ar.a }); return;
       }
       arrastre = null;
       if (g.movido || g.tipo === 'pellizco') return;
       tocar(e.clientX, e.clientY);
     }
+    /* UNA-3a (la colina, D3): toca un manípulo tuyo y luego el sitio (marcha) o un enemigo (carga). Volver a tocar el elegido lo suelta.
+       Con «Después…» elegido, el toque siguiente no manda ya: deja la orden pendiente (UNA-3b). A uno que huye: el sitio donde rehacerse */
     function tocar(cx, cy) {
-      const u = manipuloEn(cx, cy);
-      if (u && u.lado === 0) { if (varios) sel = sel.includes(u.id) ? sel.filter(i => i !== u.id) : sel.concat([u.id]); else sel = [u.id]; verFormas = false; }
-      else if (u && u.lado === 1) { if (sel.length) ordenar({ tipo: 'cargar', objetivo: u.id }); else aviso(u.nom + ' (enemigo): ' + Math.round(u.n) + ' hombres'); }
-      else { sel = []; verFormas = false; }
+      const u = manipuloEn(cx, cy, undefined, true);
+      const rotoSel = sel.length === 1 && S.man[sel[0]] && huyeMio(S.man[sel[0]]);
+      if (u && u.lado === 0 && !(modoDespues && sel.length && !sel.includes(u.id))) {
+        if (varios) sel = sel.includes(u.id) ? sel.filter(i => i !== u.id) : sel.concat([u.id]);
+        else if (sel.length === 1 && sel[0] === u.id) { sel = []; modoDespues = null; }
+        else { sel = [u.id]; modoDespues = null; aviso(u.nom + (huyeMio(u) ? ': huyen. Toca dónde rehacerse' : ': toca dónde ir')); }
+        verFormas = false; cierraDespues();
+      } else if (u && u.lado === 1) {
+        if (!sel.length) aviso(u.nom + ' (enemigo): ' + Math.round(u.n) + ' hombres');
+        else if (rotoSel) aviso('Huyen: primero tienen que rehacerse');
+        else if (modoDespues) despues({ tipo: 'cargar', objetivo: u.id });
+        else ordenar({ tipo: 'cargar', objetivo: u.id });
+      } else if (sel.length) {
+        const p = suelo(cx, cy); if (!p) return;
+        if (rotoSel) { if (!ordenar({ tipo: 'rehacer', x: p.x, y: p.y })) aviso('Se rehacen allí'); }
+        else {
+          let x0 = 0, y0 = 0; const us = sel.map(i => S.man[i]); for (const v of us) { x0 += v.x / us.length; y0 += v.y / us.length; }
+          const ult = modoDespues ? finDe(us[0]) : null; if (ult) { x0 = ult.x; y0 = ult.y; }
+          let a = Math.atan2(p.y - y0, p.x - x0); if (Math.cos(a - us[0].a) < -0.3) a = us[0].a;   /* hacia atrás: retroceden mirando al enemigo */
+          if (modoDespues) despues({ tipo: 'mover', x: p.x, y: p.y, a }); else ordenar({ tipo: 'mover', x: p.x, y: p.y, a });
+        }
+      }
       pintarHud(true);
+    }
+    /* dónde acaba lo que ya tiene mandado (para que la flecha punteada salga del final de la anterior) */
+    function finDe(u) {
+      const c = u.cola || []; for (let i = c.length - 1; i >= 0; i--) { const q = c[i]; if (q.tipo === 'cargar') { const v = S.man[q.objetivo]; if (v) return v; } else return q; }
+      if (u.orden === 'cargar' && S.man[u.obj]) return S.man[u.obj]; return u.dest || u;
+    }
+    /* UNA-3b: «Después…» (mantener el dedo o el botón de la ficha): tres opciones fijas; luego, un toque en el campo o en un enemigo */
+    let modoDespues = null;
+    const OPC_DESPUES = [['siempre', 'Cuando acabes, ve allí', 'al llegar o si huye su rival'], ['resisten', 'Si resisten, apoya este flanco', 'solo si siguen firmes'], ['flaquean', 'Si flaquean, retírate aquí', 'salta en cuanto duden']];
+    const RUEGO = { siempre: 'Toca dónde ir después (o un enemigo)', resisten: 'Toca el flanco que deben apoyar', flaquean: 'Toca dónde retirarse si flaquean' };
+    function abreDespues(cx, cy) {
+      if (!sel.length || !sel.every(i => vivo(S.man[i]))) return;
+      const m = $('despues'), r = el.getBoundingClientRect();
+      m.innerHTML = '<h2>Después…</h2>' + OPC_DESPUES.map(([k, t, sub]) => '<button type="button" data-c="' + k + '">' + esc(t) + '<small>' + esc(sub) + '</small></button>').join('') + '<button type="button" class="b" data-c="">Cancelar</button>';
+      m.hidden = false; const w = m.offsetWidth, h = m.offsetHeight;
+      m.style.left = Math.round(Math.max(6, Math.min(r.width - w - 6, cx - r.left - w / 2))) + 'px'; m.style.top = Math.round(Math.max(48, Math.min(r.height - h - 150, cy - r.top - h - 24))) + 'px';
+    }
+    function cierraDespues() { $('despues').hidden = true; }
+    $('despues').addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b) return; cierraDespues();
+      modoDespues = b.dataset.c || null; if (modoDespues) aviso(RUEGO[modoDespues]); pintarHud(true);
+    });
+    function despues(orden) {
+      const cond = modoDespues; modoDespues = null;
+      const no = ordenar({ tipo: 'despues', cond, orden }); if (!no) aviso('Queda para después: ' + OPC_DESPUES.find(o => o[0] === cond)[1].toLowerCase());
+      return no;
     }
     lienzo.addEventListener('pointerdown', abajo); lienzo.addEventListener('pointermove', mueve); lienzo.addEventListener('pointerup', arriba); lienzo.addEventListener('pointercancel', arriba);
     lienzo.addEventListener('wheel', e => { e.preventDefault(); if (apie) return; if (cine) cine.libre(); cam.d *= Math.exp(e.deltaY * 0.0012); ponCamara(); }, { passive: false });
@@ -889,6 +1019,13 @@
       /* para pruebas del dedo: el punto de pantalla (px CSS) de un manípulo */
       pantalla: id => { const u = S.man[id]; V3.set(u.x, 0, -u.y).project(camara); return { x: (V3.x + 1) / 2 * ancho, y: (1 - V3.y) / 2 * alto }; },
       terminar, ver: () => verFormas,
+      /* UNA-3: tocar en un punto de pantalla (px CSS), abrir «Después…», elegir su opción, las flechas del suelo y el rótulo de moral */
+      toca: (x, y) => { const r = lienzo.getBoundingClientRect(); tocar(r.left + x, r.top + y); return sel.slice(); },
+      sueloEn: (x, y) => { const r = lienzo.getBoundingClientRect(); return suelo(r.left + x, r.top + y); },
+      enPantalla: (x, y) => { V3.set(x, 0, -y).project(camara); return { x: (V3.x + 1) / 2 * ancho, y: (1 - V3.y) / 2 * alto }; },
+      despues: c => { if (c === undefined) { abreDespues(ancho / 2, alto / 2); return !$('despues').hidden; } modoDespues = c || null; cierraDespues(); pintarHud(true); return modoDespues; },
+      flechas: () => listaFl.map(f => Object.assign({}, f)),
+      rotulo: id => textoMoral(S.man[id])[0],
       /* LP7: a pie. bajar(id) devuelve '' o el motivo; apie() lo de la capa; frente(p0, p1) dibuja el frente (metros, marco del bloque);
          orden(n) una de las cuatro; subir() vuelve con las bajas de ahora */
       camaraY: () => camara.position.y,

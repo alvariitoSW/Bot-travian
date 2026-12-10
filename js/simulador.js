@@ -56,7 +56,13 @@
   const LIMITE = 900;               /* segundos: cae la tarde */
   const CONTAGIO = { radio: 70, amigos: 0.06, rivales: 0.05 };   /* una ruptura cercana asusta (guerra.js: −0,13 / +0,1 por cuerpo; aquí, por manípulo) */
   const MORAL_BAJA = 2.5;           /* moral por baja: js/guerra.js usa 1,2 sobre todo el cuerpo (tres líneas); un manípulo solo lo siente más */
-  const TENSION = 0.006;            /* moral que gasta por segundo el cuerpo a cuerpo, gane o pierda */
+  const TENSION = 0.006;
+  /* UNA-3: órdenes para después, recolocar huidos y motivos de la moral (licencias de juego) */
+  const COND = { siempre: 'cuando acaben, van allí', resisten: 'si resisten, apoyan ese flanco', flaquean: 'si flaquean, se retiran allí' };
+  const COLA_MAX = 3, FLAQUEA = 0.45;
+  const T_REHACE = 6, ACOSO = 30, MORAL_REHECHO = 0.4, TOPE_REHECHO = 0.85, SUBE_REHECHO = 0.006;
+  const OLVIDO = Math.exp(-0.2 / 20);
+  const MOTIVOS = { flanco: 'le pillan el flanco', vecino: 'cae el de al lado', huyen: 'huyen los suyos cerca', cansancio: 'cansancio', bajas: 'muchas bajas', empuje: 'el rival empuja más', tiro: 'les llueven proyectiles' };            /* moral que gasta por segundo el cuerpo a cuerpo, gane o pierda */
 
   /* Formaciones. hombre = metros de frente por hombre · filas = filas de fondo · vel = paso · atk = golpe de frente · recibe = daño cuerpo a cuerpo
      de frente · tiro = parte de los proyectiles que hacen baja · flanco = daño extra por el flanco · giro = radianes por segundo · t = segundos
@@ -277,12 +283,21 @@
   function puedeUno(S, u, o) {
     if (!u) return 'No existe ese manípulo';
     if (o.lado !== undefined && u.lado !== o.lado) return 'Ese manípulo es del enemigo';
+    if (o.tipo === 'rehacer') { if (u.estado !== 'roto') return vivo(u) ? 'No huyen: no hace falta rehacerlos' : 'Ese manípulo ya no está en el campo'; if (typeof o.x !== 'number' || typeof o.y !== 'number') return 'Falta el sitio'; return ''; }
     if (!vivo(u)) return u.estado === 'roto' ? 'Ese manípulo huye' : 'Ese manípulo ya no está en el campo';
     if (o.tipo === 'formar') { if (!sabe(u.tropa).includes(o.forma)) return 'Esa tropa no sabe formar así'; if (u.forma === o.forma && !u.cambio) return 'Ya están en esa formación'; if (u.cambio > 0) return 'Están cambiando de formación'; return ''; }
     if (o.tipo === 'relevar') { if (u.relevo > 0) return 'El relevo ya está en marcha'; if (!enLucha(S, u)) return 'No están luchando'; if (!quienReleva(S, u)) return 'No hay manípulo fresco detrás'; return ''; }
     if (o.tipo === 'cargar') { const v = o.objetivo !== undefined ? S.man[o.objetivo] : masCerca(S, u, true); if (!v || !vivo(v) || v.lado === u.lado) return 'No hay enemigo al que cargar'; if (u.forma === 'testudo') return 'En testudo no se carga'; return ''; }
     if (o.tipo === 'mover') { if (typeof o.x !== 'number' || typeof o.y !== 'number') return 'Falta el destino'; if (u.cambio > 0 && u.forma === 'testudo') return 'Están deshaciendo el testudo'; return ''; }
     if (o.tipo === 'retirar' || o.tipo === 'aguantar' || o.tipo === 'devolver') return '';
+    if (o.tipo === 'despues') {
+      const q = o.orden || {};
+      if (!COND[o.cond]) return 'No sé cuándo hacerlo';
+      if ((u.cola || []).length >= COLA_MAX) return 'Ya tienen tres órdenes pendientes';
+      if (q.tipo === 'cargar') { const v = S.man[q.objetivo]; return v && vivo(v) && v.lado !== u.lado ? '' : 'No hay enemigo al que cargar'; }
+      if (q.tipo !== 'mover' || typeof q.x !== 'number' || typeof q.y !== 'number') return 'Falta el destino';
+      return '';
+    }
     return 'Orden desconocida';
   }
   function puede(S, o) {
@@ -310,15 +325,18 @@
     let cx = 0, cy = 0; for (const u of us) { cx += u.x / us.length; cy += u.y / us.length; }
     for (const u of us) {
       if (por === 'jugador') u.mando = o.tipo === 'devolver' ? 'tribuno' : 'jugador';
+      if (o.tipo !== 'despues' && u.cola && u.cola.length) u.cola = [];   /* UNA-3b: una orden nueva borra lo que quedaba para después */
+      if (u.rehecho && por === 'jugador' && (o.tipo === 'mover' || o.tipo === 'cargar')) { u.rehecho = false; ev(S, 'vuelven', u, u.nom + ' vuelven a la línea'); }
       hacer(S, u, o, cx, cy);
     }
+    if (o.tipo === 'despues') for (const u of us) siguiente(S, u);
     if (por === 'jugador' || ['relevar', 'cargar', 'formar', 'retirar'].includes(o.tipo)) {
       const quien = us.length === 1 ? us[0].nom : us.length + ' manípulos';
       ev(S, 'orden', us[0], quien + ': ' + TXT_ORDEN(o), { orden: o.tipo, ids: us.map(u => u.id), por });
     }
     return '';
   }
-  const TXT_ORDEN = o => o.tipo === 'formar' ? 'forman en ' + FORMAS[o.forma].n.toLowerCase() : ({ mover: 'en marcha', cargar: '¡a la carga!', relevar: 'relevo de línea', retirar: 'atrás, en orden', aguantar: 'escudos juntos', devolver: 'vuelven al tribuno' })[o.tipo];
+  const TXT_ORDEN = o => o.tipo === 'formar' ? 'forman en ' + FORMAS[o.forma].n.toLowerCase() : ({ mover: 'en marcha', cargar: '¡a la carga!', relevar: 'relevo de línea', retirar: 'atrás, en orden', aguantar: 'escudos juntos', devolver: 'vuelven al tribuno', rehacer: 'se rehacen allí' })[o.tipo] || (o.tipo === 'despues' ? 'después, ' + COND[o.cond] : '');
 
   function hacer(S, u, o, cx, cy) {
     if (o.tipo === 'mover') {
@@ -333,6 +351,10 @@
     } else if (o.tipo === 'retirar') {
       const [fx, fy] = fwd(u); u.dest = { x: u.x - fx * 80, y: u.y - fy * 80, a: u.a, atras: true }; u.orden = 'retirar'; u.obj = -1; u.carga = false;
       if (enLucha(S, u)) { u.moral -= 0.05; u.golpe = Math.max(u.golpe, 3); }    /* despegarse del enemigo cuesta: licencia de juego */
+    } else if (o.tipo === 'despues') {
+      const q = o.orden; (u.cola = u.cola || []).push(q.tipo === 'cargar' ? { cond: o.cond, tipo: 'cargar', objetivo: q.objetivo } : { cond: o.cond, tipo: 'mover', x: q.x + (u.x - cx), y: q.y + (u.y - cy), a: q.a });
+    } else if (o.tipo === 'rehacer') {
+      const L = S.campo; u.rehacer = { x: limita(o.x, -L.ancho / 2 + 10, L.ancho / 2 - 10), y: limita(o.y, -L.largo / 2 + 10, L.largo / 2 - 10) }; u.tRehace = 0; u.cola = [];
     } else if (o.tipo === 'aguantar') { u.dest = null; u.orden = 'aguantar'; u.rival = -1; u.obj = -1; u.carga = false; u.postura = 'aguantar'; u.tPost = 0; }
   }
 
@@ -436,6 +458,7 @@
     for (const u of M) g[u.id] = { f: frente(u), d: fondo(u) };
     for (const u of M) {
       for (const q of ['impulso', 'frenada', 'golpe']) if (u[q] > 0) u[q] = Math.max(0, u[q] - dt);
+      if (u.mot) for (const k in u.mot) u.mot[k] *= OLVIDO;
       if (u.cambio > 0) { u.cambio -= dt; if (u.cambio <= 0) { u.cambio = 0; if (u.luego) { u.forma = u.luego; u.luego = null; ev(S, 'forma', u, u.nom + ' en ' + FORMAS[u.forma].n.toLowerCase(), { forma: u.forma }); } } }
       if (u.relevo > 0) { u.relevo -= dt; if (u.relevo <= 0) { u.relevo = 0; cambiarLinea(S, u); } }
     }
@@ -464,10 +487,11 @@
     if (S.n % TIC_TRIBUNO === 0) for (const u of M) if (vivo(u) && u.mando === 'tribuno') tribuno(S, u);
     /* mover */
     for (const u of M) mover(S, u, dt);
+    for (const u of M) if (u.cola && u.cola.length) siguiente(S, u);   /* UNA-3b */
     /* proyectiles */
     for (const u of M) if (vivo(u)) { if (esTiro(u.tropa)) tirar(S, u, dt); if (!u.pila) pila(S, u); }
     /* cuerpo a cuerpo: primero se suma el daño de todos, luego se aplica (así el orden de la lista no decide) */
-    const dano = M.map(() => 0), danoM = M.map(() => 0), golpeF = M.map(() => 0), flanq = M.map(() => false);
+    const dano = M.map(() => 0), danoFl = M.map(() => 0), danoM = M.map(() => 0), golpeF = M.map(() => 0), flanq = M.map(() => false);
     for (const a of M) {
       if (!vivo(a) || !S.cont[a.id].length) continue;
       const blancos = S.cont[a.id].filter(c => c.cara === 'frente'); if (!blancos.length) continue;
@@ -489,7 +513,7 @@
         }
         if (vivo(b) && S.tac && TAC) d *= TAC.recibe(S, b, cara);   /* TH1 */
         const dm = d * (R ? R : defMul(b.tropa) / (VIDA[b.tropa] || 1)) * kMod(S, b);
-        dano[b.id] += dm; danoM[b.id] += dm * fm;
+        dano[b.id] += dm; danoM[b.id] += dm * fm; if (cara !== 'frente' && vivo(b)) danoFl[b.id] += dm;   /* UNA-3c: las bajas que entran por el flanco cuentan como «le pillan el flanco» */
       }
     }
     for (const b of M) {
@@ -498,7 +522,9 @@
       if (dano[b.id] > 0) quitar(S, b, dano[b.id], danoM[b.id] / dano[b.id]);
       if (vivo(b) && lucha) {
         const rb = S.cont[b.id][0], Rb = rb ? razon(b, M[rb.id], 'frente') : null, fb = fuerza(b) * (Rb || 1), T = car(b.tropa);
-        b.moral -= (S.tac && TAC ? TAC.moral(S, b) : 1) * (b.mod ? b.mod.moral : 1) * kMor(S, b) * morMul(b) * (dano[b.id] / b.n0 * MORAL_BAJA + TENSION * dt + (flanq[b.id] ? 0.028 : 0) * dt + (golpeF[b.id] > fb ? 0.013 * (golpeF[b.id] - fb) * dt : 0) + (b.fatiga > 0.85 ? 0.006 * dt : 0));
+        const kM = (S.tac && TAC ? TAC.moral(S, b) : 1) * (b.mod ? b.mod.moral : 1) * kMor(S, b) * morMul(b), mB = dano[b.id] / b.n0 * MORAL_BAJA, mF = (flanq[b.id] ? 0.028 : 0) * dt, mE = golpeF[b.id] > fb ? 0.013 * (golpeF[b.id] - fb) * dt : 0, mC = b.fatiga > 0.85 ? 0.006 * dt : 0;
+        b.moral -= kM * (mB + TENSION * dt + mF + mE + mC);
+        const mBF = danoFl[b.id] / b.n0 * MORAL_BAJA; motivo(b, 'bajas', kM * (mB - mBF)); motivo(b, 'flanco', kM * (mF + mBF)); motivo(b, 'empuje', kM * mE); motivo(b, 'cansancio', kM * mC);   /* UNA-3c: por qué cae (la tensión de luchar no es un motivo: la sufren todos) */
         if (b.postura === 'aguantar' && !flanq[b.id]) b.moral += 0.004 * dt;
         b.fatiga = limita(b.fatiga + (b.postura === 'empujar' ? BASE_FATIGA * cansa(b) * (b.mod ? b.mod.cansa : 1) : -BASE_FATIGA * 0.22) * dt, 0, 1);
         if (flanq[b.id] && !b.flanqueado && S.t - (b.tFlanco || -99) > 8) b.tFlanco = S.t, ev(S, S.cont[b.id].some(c => c.cara === 'retaguardia') ? 'retaguardia' : 'flanqueo', b, b.nom + (S.cont[b.id].some(c => c.cara === 'retaguardia') ? ': ¡les atacan por la espalda!' : ': ¡les atacan por el flanco!'));
@@ -509,7 +535,7 @@
         const F = FORMAS[b.forma];
         if (F.cansa) b.fatiga = Math.min(1, b.fatiga + F.cansa * cansa(b) * dt);
         else if (!b.dest && (b.orden === 'quieto' || b.orden === 'aguantar')) b.fatiga = Math.max(0, b.fatiga - DESCANSO * dt);
-        if (S.t - b.fuego > 3 && b.moral < (b.tope || 1)) b.moral = Math.min(b.tope || 1, b.moral + 0.002 * dt);
+        if (S.t - b.fuego > 3 && b.moral < (b.tope || 1)) b.moral = Math.min(b.tope || 1, b.moral + (b.rehecho ? SUBE_REHECHO : 0.002) * dt);
       }
       b.moral = Math.min(b.tope || 1, b.moral);
       estado(S, b);
@@ -569,6 +595,7 @@
   function mover(S, u, dt) {
     if (!enCampo(u)) return;
     const F = FORMAS[u.forma], lucha = S.cont[u.id].length > 0;
+    if (u.estado === 'roto' && u.rehacer) return corre(S, u, dt);   /* UNA-3c: los recolocas */
     if (u.estado === 'roto') {                                    /* huye hacia su borde */
       const sg = u.lado === 0 ? -1 : 1, quiere = sg > 0 ? Math.PI / 2 : -Math.PI / 2;
       u.a += limita(angDif(u.a, quiere), -2 * dt, 2 * dt);
@@ -635,7 +662,7 @@
     let kd = 1; const T = TR(); if (T) { const d = T.datos(u.tropa, u.pueblo, u.vet), r = T.datos('velites', u.pueblo, u.vet); if (d.tiro && r.tiro) kd = (d.tiro.dano + d.tiro.perfora) / (r.tiro.dano + r.tiro.perfora); }
     const n = u.n * A.tiro * kd * dt * (0.85 + 0.3 * rnd(S)) * kTiro(u, b) * F.tiro * kMod(S, b);
     b.fuego = S.t; quitar(S, b, n / (TR() ? 1 : (VIDA[b.tropa] || 1)), 0.3);
-    b.moral -= morMul(b) * (n / b.n0 * 1.5 + (F.tiro >= 1 ? SUSTO : 0) * dt);
+    const mt = morMul(b) * (n / b.n0 * 1.5 + (F.tiro >= 1 ? SUSTO : 0) * dt); b.moral -= mt; motivo(b, 'tiro', mt);
   }
   /* La descarga de pila justo antes del choque (js/guerra.js: acercar). Dentro del testudo no se puede lanzar */
   function pila(S, u) {
@@ -644,7 +671,7 @@
     if (!b) return;
     u.pila = true;
     const n = SALVA.parte * u.n * kTiro(u, b, true) * FORMAS[b.forma].tiro * kMod(S, b);
-    quitar(S, b, n / (TR() ? 1 : (VIDA[b.tropa] || 1)), 0.35); b.moral -= morMul(b) * n / b.n0 * 1.5; b.frenada = 5; b.fuego = S.t;
+    quitar(S, b, n / (TR() ? 1 : (VIDA[b.tropa] || 1)), 0.35); { const mt = morMul(b) * n / b.n0 * 1.5; b.moral -= mt; motivo(b, 'tiro', mt); } b.frenada = 5; b.fuego = S.t;
     ev(S, 'pila', u, u.nom + ' arrojan ' + (ARROJA[u.tropa] === 'pila' ? 'los pila' : 'sus jabalinas') + ' sobre ' + b.nom, { con: b.id, arma: ARROJA[u.tropa] });
   }
   /* Elefantes heridos o agotados se vuelven contra los suyos (js/guerra.js: mente; Polibio 1.40) */
@@ -672,14 +699,73 @@
   }
   function romper(S, u) {
     if (S.tac && TAC) TAC.rompe(S, u);   /* TH1: copados */
-    u.estado = 'roto'; u.moral = 0; u.orden = 'huir'; u.dest = null; u.carga = false; u.relevo = 0;
+    u.estado = 'roto'; u.moral = 0; u.orden = 'huir'; u.cola = []; u.rehecho = false; u.dest = null; u.carga = false; u.relevo = 0;
     if (u.con >= 0) { const r = S.man[u.con]; if (r) { r.con = -1; r.relevo = 0; } u.con = -1; }
     ev(S, 'ruptura', u, u.nom + ' se rompen y huyen', { n: Math.round(u.n) });
     contagio(S, u);
   }
   /* Una ruptura cercana asusta a los suyos y anima al rival (js/guerra.js: romper, a la escala de un manípulo) */
   function contagio(S, u) {
-    for (const v of S.man) { if (v === u || !vivo(v)) continue; const d = Math.hypot(v.x - u.x, v.y - u.y); if (d > CONTAGIO.radio) continue; if (v.lado === u.lado) v.moral = Math.max(0.02, v.moral - CONTAGIO.amigos * morMul(v)); else v.moral = Math.min(1, v.moral + CONTAGIO.rivales); }
+    for (const v of S.man) { if (v === u || !vivo(v)) continue; const d = Math.hypot(v.x - u.x, v.y - u.y); if (d > CONTAGIO.radio) continue; if (v.lado === u.lado) { const m0 = v.moral; v.moral = Math.max(0.02, v.moral - CONTAGIO.amigos * morMul(v)); motivo(v, u.estado === 'caida' ? 'vecino' : 'huyen', m0 - v.moral); } else v.moral = Math.min(1, v.moral + CONTAGIO.rivales); }
+  }
+
+  /* ---------- UNA-3b: órdenes para después ----------
+     Cada manípulo del jugador guarda hasta tres órdenes pendientes (u.cola), cada una con su condición:
+     · siempre   «Cuando acabes, ve allí»: arranca al acabar la de ahora (llega, o su rival huye o cae)
+     · resisten  «Si resisten, apoya este flanco»: igual, pero solo si siguen firmes; si dudan, no arranca y se dice por qué
+     · flaquean  «Si flaquean, retírate aquí»: queda armada y salta en cuanto dudan, aunque estén luchando
+     Una orden nueva del jugador borra lo pendiente; romperse, también. Licencia de juego: un tribuno de verdad lo haría por gestos. */
+  function siguiente(S, u) {
+    if (!u.cola || !u.cola.length || !vivo(u)) return;
+    const flaquea = u.estado === 'duda' || u.moral < FLAQUEA;
+    const iF = u.cola.findIndex(q => q.cond === 'flaquean');
+    if (iF >= 0 && flaquea) return arranca(S, u, iF);
+    const lucha = !!(S.cont && S.cont[u.id] && S.cont[u.id].length), libre = !lucha && !u.dest && (u.orden === 'quieto' || u.orden === 'aguantar') && !(u.cambio > 0);
+    if (!libre) return;
+    const i = u.cola.findIndex(q => q.cond !== 'flaquean'); if (i >= 0) arranca(S, u, i);
+  }
+  function arranca(S, u, i) {
+    const q = u.cola.splice(i, 1)[0];
+    if (q.cond === 'resisten' && (u.estado !== 'firme' || u.moral < FLAQUEA)) { ev(S, 'cola-no', u, u.nom + ': no apoyan, ' + (u.estado === 'duda' ? 'dudan' : 'están tocados'), { cond: q.cond }); return; }
+    if (q.tipo === 'cargar') {
+      const v = S.man[q.objetivo]; if (!v || !vivo(v)) { ev(S, 'cola-no', u, u.nom + ': ya no hay a quién cargar', { cond: q.cond }); return; }
+      hacer(S, u, { tipo: 'cargar', objetivo: q.objetivo }, u.x, u.y);
+      ev(S, 'encadena', u, u.nom + ': ¡a la carga contra ' + v.nom + '!', { cond: q.cond, orden: 'cargar', con: v.id }); return;
+    }
+    let txt;
+    if (q.cond === 'flaquean') { u.dest = { x: q.x, y: q.y, a: u.a, atras: true }; u.orden = 'retirar'; u.obj = -1; u.carga = false; u.rival = -1; txt = 'vuelven atrás'; }
+    else {
+      const [lx] = local(u, q.x, q.y);
+      hacer(S, u, { tipo: 'mover', x: q.x, y: q.y, a: q.a }, u.x, u.y);
+      txt = q.cond === 'resisten' ? 'apoyan el flanco ' + (lx < 0 ? 'izquierdo' : 'derecho') : 'van allí';
+    }
+    ev(S, 'encadena', u, u.nom + ': ' + txt, { cond: q.cond, orden: u.orden });
+  }
+  /* ---------- UNA-3c: recolocar a los que huyen ----------
+     Un manípulo roto con sitio (orden «rehacer») corre allí en vez de salir del campo. Si llega y nadie le persigue durante
+     T_REHACE s, se rehace: vuelve en duda, con la moral baja y un techo (licencia de juego: Livio 8.8, los que ceden se recogen
+     detrás de los triarios; la cifra es nuestra). Sube despacio (SUBE_REHECHO por segundo) mientras no lucha. */
+  function corre(S, u, dt) {
+    const R = u.rehacer, dx = R.x - u.x, dy = R.y - u.y, d = Math.hypot(dx, dy);
+    if (d > 3) {
+      u.a += limita(angDif(u.a, Math.atan2(dy, dx)), -3 * dt, 3 * dt);
+      const v = velBase(u) * 1.4 * (1 - 0.3 * u.fatiga) * dt; u.x += Math.cos(u.a) * Math.min(v, d); u.y += Math.sin(u.a) * Math.min(v, d); u.tRehace = 0; return;
+    }
+    const acosa = S.man.some(w => w.lado !== u.lado && vivo(w) && Math.hypot(w.x - u.x, w.y - u.y) < ACOSO);
+    u.tRehace = acosa ? 0 : (u.tRehace || 0) + dt;
+    if (u.tRehace >= T_REHACE) {
+      u.estado = 'duda'; u.moral = MORAL_REHECHO; u.tope = Math.min(u.tope || 1, TOPE_REHECHO); u.rehecho = true; u.rehacer = null; u.tRehace = 0;
+      u.orden = 'quieto'; u.dest = null; u.obj = -1; u.rival = -1; u.mando = 'jugador'; u.a = u.lado === 0 ? Math.PI / 2 : -Math.PI / 2; u.mot = {};
+      ev(S, 'rehecho', u, u.nom + ' se rehacen', { moral: MORAL_REHECHO });
+    }
+  }
+  /* ---------- UNA-3c: por qué cae la moral ----------
+     u.mot guarda cuánta moral ha quitado cada motivo hace poco (se olvida: OLVIDO por paso, media vida ~14 s).
+     Las palabras son las de P-ING1 (js/batalla/viva.js, MOTIVOS), a la escala de un manípulo */
+  function motivo(u, k, v) { if (!(v > 0)) return; (u.mot || (u.mot = {}))[k] = ((u.mot && u.mot[k]) || 0) + v; }
+  function motivos(u, max) {
+    const m = u.mot || {}, L = Object.keys(m).filter(k => MOTIVOS[k] && m[k] > 0.004).sort((a, b) => m[b] - m[a]);
+    return L.slice(0, max || 2).map(k => ({ k, txt: MOTIVOS[k], peso: Math.round(m[k] * 1000) / 1000 }));
   }
 
   /* ---------- fin ---------- */
@@ -890,7 +976,7 @@
   }
 
   const Simulador = { sinTropas: f => { _apagado = !!f; }, crear, vuelveDePie, paso, avanzar, ordenar, puede, retirarse, fin, resumen, guardar, cargar, vista, palabras, ordenesDe, rnd,
-    fuerza, frente, fondo, lado, duelo, dueloPaso, dueloVer, apie, aPie, PASO, FORMAS, SABE, TAM, TRIBUNOS, JEFES, CAR, PLANES, CAMPO, DIST0, LIMITE };
+    fuerza, frente, fondo, lado, motivos, MOTIVOS, COND, COLA_MAX, duelo, dueloPaso, dueloVer, apie, aPie, PASO, FORMAS, SABE, TAM, TRIBUNOS, JEFES, CAR, PLANES, CAMPO, DIST0, LIMITE };
   root.Simulador = Simulador;
   if (typeof module !== 'undefined') module.exports = Simulador;
 })(typeof window !== 'undefined' ? window : globalThis);
