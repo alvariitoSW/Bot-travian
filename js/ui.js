@@ -673,13 +673,15 @@ const clasesHtml = c => {
     '<div class="bf' + (an.esc < K.inquietud && cl.esc > 0 ? ' mal' : '') + '">' + clasesFrase(c, cl, an) + '</div>' +
     '<button class="btn ' + (mot ? 'no' : '') + '" data-act="ciud"' + (mot ? ' disabled' : '') + '>Dar ciudadanía (' + K.ciudadaniaCoste + ' 🪙)<small>' + (mot || '+' + K.ciudadaniaLote + ' ciudadanos') + '</small></button></div>';
 };
+// RC1-C: lo que da o quita el poder de tu casa en el Senado, en una línea ('' si es el tramo neutro)
+const poderTxt = P => { if (!P || !P.n || P.neutro) return ''; const pc = x => (x > 1 ? '+' : '−') + Math.round(Math.abs(x - 1) * 100) + ' %'; return P.n + ': ' + pc(P.saber) + ' saber, ' + pc(P.imp) + ' impuestos, ' + (P.mor > 0 ? '+' : '−') + Math.abs(P.mor) + ' moral'; };
 const impHtml = c => {
   if (c.owner !== 'roma') return '';
   const f = G.felicidad(c), col = f >= 60 ? 'var(--good,#5c5)' : f >= 40 ? '#e0a030' : '#e05050', cara = f >= 60 ? '😊' : f >= 40 ? '😐' : '😠';
   const fm = G.felicidadMotivos ? G.felicidadMotivos(c) : null;   // CP1: por qué está así la ciudad
   return '<div class="imp"><span class="stat" style="color:' + col + '">' + cara + ' Felicidad <b>' + f + '</b>' + (f < D.FELICIDAD_MIN_CRECER ? ' · la población no crece' : '') + '</span>' +
     (fm && fm.motivos.length ? '<div class="cp-por"><small>Por qué: parte de ' + fm.base + '</small>' + cpMotivos(fm.motivos) + '</div>' : '') + '<div class="impb">' +
-    Object.keys(D.IMPUESTOS).map(k => '<button class="chip ' + ((c.imp || 'normal') === k ? 'on' : '') + '" data-act="imp" data-v="' + k + '">' + D.IMPUESTOS[k].n + ' <small>(' + (D.IMPUESTOS[k].f > 0 ? '+' : '') + D.IMPUESTOS[k].f + ')</small></button>').join('') + '</div>' + edictoHtml(c) + '</div>';
+    Object.keys(D.IMPUESTOS).map(k => '<button class="chip ' + ((c.imp || 'normal') === k ? 'on' : '') + '" data-act="imp" data-v="' + k + '">' + D.IMPUESTOS[k].n + ' <small>(' + (D.IMPUESTOS[k].f > 0 ? '+' : '') + D.IMPUESTOS[k].f + ')</small></button>').join('') + '</div>' + (G.poderFamilia && poderTxt(G.poderFamilia()) ? '<small class="cp-ed-d">🏛️ Tu casa en el Senado. ' + poderTxt(G.poderFamilia()) + '</small>' : '') + edictoHtml(c) + '</div>';
 };
 // CP2: el edicto de la ciudad (uno a la vez): qué da y qué cuesta, y cuándo se puede cambiar
 const edictoHtml = c => {
@@ -1494,7 +1496,8 @@ function sn2Bandos() {
   for (const b of on) o += '<div class="sn6-b"><u style="background:' + b.col + '"></u><span class="sn6-n"><b>' + esc(b.fam) + '</b> · ' + esc(b.n.toLowerCase()) + '</span><span class="sn6-e">' + b.escanos + '</span>' +
     '<div class="sn-bar sn6-h"><i style="width:' + b.humor + '%;background:' + b.col + '"></i></div><span class="sn6-hn">' + b.humor + '</span>' + (b.pide ? '<span class="sn6-p">Pide: ' + esc(b.pide) + '</span>' : '') +
     (b.gusta ? '<span class="sn6-g">Les gusta: ' + esc(b.gusta) + '</span>' : '') + (b.mania ? '<span class="sn6-g sn6-x">Su manía: ' + esc(/^(odian|temen)/.test(b.mania) ? b.mania : 'les gusta ' + b.mania) + '</span>' : '') + cpMotivos(b.motivos, 3) + '</div>';   // RC1-B
-  o += '<div class="sn6-b sn6-fam"><u style="background:' + SN2_COL.fam + '"></u><span class="sn6-n"><b>Tu familia</b> · vota contigo</span><span class="sn6-e">' + sb.familia + '</span>' + (sb.gloria ? '<span class="sn6-g">Gloria: +' + sb.gloria + (sb.gloria === 1 ? ' escaño' : ' escaños') + ' por ' + (sb.victorias === 1 ? 'tu victoria' : 'tus ' + sb.victorias + ' victorias') + ' de este año</span>' : '') + '</div>';
+  o += '<div class="sn6-b sn6-fam"><u style="background:' + SN2_COL.fam + '"></u><span class="sn6-n"><b>Tu familia</b> · vota contigo</span><span class="sn6-e">' + sb.familia + '</span>' + (sb.gloria ? '<span class="sn6-g">Gloria: +' + sb.gloria + (sb.gloria === 1 ? ' escaño' : ' escaños') + ' por ' + (sb.victorias === 1 ? 'tu victoria' : 'tus ' + sb.victorias + ' victorias') + ' de este año</span>' : '') +
+    (sb.poder && sb.poder.n ? '<span class="sn6-g sn6-x">' + esc(sb.poder.n) + ' · te apoya el ' + sb.poder.pct + ' % de la sala' + (poderTxt(sb.poder) ? '. ' + esc(poderTxt(sb.poder).split(': ')[1]) : '') + '</span>' : '') + '</div>';   // RC1-C
   if (off.length) o += '<div class="sn6-fal">' + off.map(b => '<span><b>' + esc(b.fam) + '</b> (' + esc(b.n.toLowerCase()) + '): ' + esc(b.falta.charAt(0).toLowerCase() + b.falta.slice(1)) + '.</span>').join('') + '</div>';
   return o + '<p class="sn-ex">Escaños: uno por cada 20 habitantes de tus ciudades (tope 300). Cada provincia los da a su bando afín. Mayoría: ' + sb.mayoria + '.</p></div>';
 }

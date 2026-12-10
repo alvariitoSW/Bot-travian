@@ -259,7 +259,7 @@
   G.prod = function () {
     const s = G.state, p = { grano: 0, denarios: 0, materiales: 0, hierro: 0 };
     const gOk = s.res.grano + s.alm.grano > 0;   // para el ánimo de las clases (sin recursión con barrioInfo)
-    let up = 0, comPop = 0; const pc = {}; const det = { impuestos: 0, foro: 0 }; const ocm = G.bonoMul('oroCom'), imm = G.bonoMul('impuestos'), cOro = G.invMul('oroCom') !== 1, cGra = G.invMul('grano') !== 1;
+    let up = 0, comPop = 0; const pc = {}; const det = { impuestos: 0, foro: 0 }; const ocm = G.bonoMul('oroCom'), imm = G.bonoMul('impuestos') * G.poderFamilia().imp, cOro = G.invMul('oroCom') !== 1, cGra = G.invMul('grano') !== 1;
     for (const id of G.myCities()) {
       const c = s.cities[id];
       const rp = G.repartoDe(c);
@@ -1899,7 +1899,7 @@
     }
     {   // I5c-A: ciencia de guerra del jugador
       const wall = G.nivelMuralla(c), mar = pb.kind === 'attack' && G.esMar(m.from, m.to);
-      me.atkMul *= Math.min(D.SABER.techos.atk, G.invMul('atk') * (mar ? G.invMul('atkMar') : 1)); me.mor += G.invSum('mor');
+      me.atkMul *= Math.min(D.SABER.techos.atk, G.invMul('atk') * (mar ? G.invMul('atkMar') : 1)); me.mor += G.invSum('mor') + G.poderFamilia().mor;   // RC1-C
       if (pb.kind === 'defend') me.defMul *= (1 + G.invSum('defMuro') * Math.min(6, wall)) * (c.puertas ? D.PUERTAS.def : 1);   // CN16b: puertas cerradas
       else if (wall > 0 && G.invSum('brecha') > 0) foe.defMul /= (1 + 0.1 * wall) / (1 + 0.1 * Math.max(0, wall - G.invSum('brecha')));
     }
@@ -2385,7 +2385,7 @@
     const hm = { atkMul: (1 + 0.04 * h.sk.mando) * (s.mods.flex ? 1.1 : 1) * fa, defMul: (1 + 0.03 * h.sk.disc) * fd, mor: 4 * h.sk.disc }, noHero = { atkMul: (s.mods.flex ? 1.1 : 1) * fa, defMul: fd, mor: 0 };
     const heroIn = !!m.hero, me = Object.assign({ units: m.units, name: 'Roma', col: D.FACTIONS.roma.col, gen: heroIn ? { n: h.name, mando: h.sk.mando, disc: h.sk.disc, lvl: h.lvl } : null }, heroIn ? hm : noHero), g = e.gen;
     const foe = { units: e.units, fac: e.owner, name: D.FACTIONS[e.owner].n, col: D.FACTIONS[e.owner].col, gen: g, atkMul: g ? 1 + 0.04 * g.mando : 1, defMul: g ? 1 + 0.03 * g.disc : 1, mor: g ? 4 * g.disc : 0 };
-    me.atkMul *= Math.min(D.SABER.techos.atk, G.invMul('atk')); me.mor += G.invSum('mor');
+    me.atkMul *= Math.min(D.SABER.techos.atk, G.invMul('atk')); me.mor += G.invSum('mor') + G.poderFamilia().mor;   // RC1-C
     { const k = G.copiaDe(e.owner); if (G.copiaBando(e.owner) && k > 0) { const V = G.cienciaGuerra(0, false), q = k * D.SABER.copia; foe.atkMul *= 1 + q * (V.atk - 1); foe.defMul *= 1 + q * (V.def - 1); foe.mor += q * V.mor; } }
     if (!heroIn && m.tribuno != null) { const t = (s.tribunos || []).find(x => x.id === m.tribuno); if (t) me.tribuno = { id: t.id, n: t.n, car: t.car }; }
     me.bis = G.fraccionBis(m.from); foe.bis = 0;
@@ -2631,7 +2631,17 @@
   const sabiosSuma = (gOk, f) => { let t = 0; for (const id of G.myCities()) t += f(G.sabiosDe(G.state.cities[id], gOk)); return t; };
   G.sabiosTotal = gOk => sabiosSuma(gOk, x => x.n);
   G.sabiosR = gOk => sabiosSuma(gOk, x => x.R);
-  G.saberVel = function (gOk) { const R = G.sabiosR(gOk), SD = D.SABER; return R > 0 ? Math.min(SD.velMax, 1 + SD.velK * R / (R + SD.velR0)) : 1; };
+  G.saberVel = function (gOk) { const R = G.sabiosR(gOk), SD = D.SABER; return (R > 0 ? Math.min(SD.velMax, 1 + SD.velK * R / (R + SD.velR0)) : 1) * G.poderFamilia().saber; };   // RC1-C: el poder de tu familia en el Senado acelera o frena el saber
+  /* RC1-C (licencia de juego): poder que rinde. Según tus apoyos (escaños de tu familia y de los bandos aliados) y los de tus enemigos, un tramo de D.SENADO.poder.tramos:
+     saber (velocidad), imp (impuestos) y mor (moral en batalla, en puntos). Sin sala, el tramo neutro. */
+  G.poderFamilia = function () {
+    const P = D.SENADO.poder, s = G.state, q = s && s.senado; if (!P || !P.tramos) return { id: '', n: '', saber: 1, imp: 1, mor: 0, pct: 0 };
+    const T = P.tramos, neutro = T.find(x => x.neutro); if (!D.SENADO.sala || !q || !q.escanos || !q.humor) return Object.assign({ pct: 0 }, neutro);
+    const A = q.bandos || ['ter', 'mer', 'mil'], tot = (q.familia || 0) + A.reduce((a, b) => a + (q.escanos[b] || 0), 0); if (!tot) return Object.assign({ pct: 0 }, neutro);
+    const apoyo = (q.familia || 0) + A.filter(b => q.humor[b] >= P.aliado).reduce((a, b) => a + (q.escanos[b] || 0), 0), contra = A.filter(b => q.humor[b] <= P.enemigo).reduce((a, b) => a + (q.escanos[b] || 0), 0), pct = apoyo / tot;
+    let r = neutro; if (contra * 2 >= tot) r = T[0]; else for (const x of T) if (x.desde !== undefined && pct >= x.desde) r = x;
+    return Object.assign({ pct: Math.round(pct * 100) }, r);
+  };
   // oro al mes: Σ sabios de cada clase × paga base × factor de edad × (1 + S/pagaDiv), S = total del imperio. Sin caché: se recalcula (es barato y depende de la población).
   G.pagaSabios = function (gOk) {
     const SD = D.SABER, cl = { ple: 0, ciu: 0, esc: 0 }; let S = 0;
@@ -3275,7 +3285,7 @@
     const bandos = D.BANDOS_ORDEN.map(b => { const B = D.BANDOS[b], on = A.includes(b), x = (q.pide || {})[b];
       return { id: b, n: B.n, fam: B.fam, col: B.col, escanos: on ? q.escanos[b] || 0 : 0, humor: on ? Math.round(q.humor[b]) : null, pide: on && x ? x.texto : '', activo: on, falta: on ? '' : B.entra,
         gusta: B.gusta || '', mania: on && G.maniaDe(b, q) ? D.MANIAS[G.maniaDe(b, q)].n : '', motivos: on ? G.senadoMotivos(b) : [] }; });
-    return { bandos: bandos, total: totalDe(q), mayoria: mayoriaDe(q), familia: q.familia || 0, gloria: gloriaEsc(s, q), victorias: gloriaVic(s, q) };
+    return { bandos: bandos, total: totalDe(q), mayoria: mayoriaDe(q), familia: q.familia || 0, gloria: gloriaEsc(s, q), victorias: gloriaVic(s, q), poder: G.poderFamilia() };
   };
   G.senadoSala = () => { const s = G.state; if (!SALA()) return null; const q = SQ(); return q.votacion ? { ley: G.leyDe(q.votacion.id), cambiada: q.votacion.cambiada } : null; };
   // promesas: cada mes se comprueban; rota = -15 al bando; cumplida (llegó su fecha) = +5

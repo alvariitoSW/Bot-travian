@@ -900,7 +900,11 @@
     posturaTipo: { guerra: { sac: 0, ita: -1, pro: 1, pue: -1 }, paz: { sac: 1, ita: 1, pro: -1, pue: 1 }, leva: { sac: 0, ita: -2, pro: 0, pue: -1 }, obra: { sac: 1, ita: 0, pro: 0, pue: 1 }, ciudadania: { sac: -1, ita: 2, pro: 1, pue: -1 }, ley: { sac: 0, ita: 0, pro: 0 } },
     // lo que pide cada bando: dos peticiones; cada estación toca una, por el número de turno
     // CP1 (licencia de juego): al cerrar cada estación cada bando mira la ciudad y su humor se mueve d. rutas = rutas abiertas que contentan a los mercaderes; tropas = hombres por ciudad bajo los que se quejan los militares; felAlta y felBaja = felicidad media de la plebe
-    gloria: { esc: 1, max: 3 },   // CP4: escaños más para tu familia por cada victoria del último año (tope de victorias que cuentan)
+    gloria: { esc: 1, max: 3 },
+    // RC1-C (licencia de juego): poder que rinde. desde = parte de los escaños que tiene tu familia; saber e imp multiplican, mor suma puntos de moral en batalla
+    // apoyos = escaños de tu familia + los de los bandos con humor >= aliado; si los bandos con humor <= enemigo suman media sala, tu casa queda acorralada
+    poder: { aliado: 60, enemigo: 30, tramos: [{ id: 'acorralada', n: 'Casa acorralada', saber: 0.95, imp: 0.95, mor: -2 }, { id: 'voz', n: 'Casa con voz', saber: 1, imp: 1, mor: 0, neutro: true },
+      { id: 'fuerte', desde: 0.4, n: 'Casa fuerte', saber: 1.03, imp: 1.03, mor: 1 }, { id: 'dominante', desde: 0.6, n: 'Casa dominante', saber: 1.05, imp: 1.05, mor: 2 }] },   // CP4: escaños más para tu familia por cada victoria del último año (tope de victorias que cuentan)
     mirada: { d: 2, rutas: 2, tropas: 200, felAlta: 60, felBaja: 35, reserva: 6 },   // reserva = meses de comida guardados que cuentan como «grano de sobra»
     mania: { d: 2, arcas: 1500, arcasBajas: 100, recelo: 400 },   // RC1-B: fuerza de la manía al cerrar la estación; arcas = denarios que la contentan; recelo = hombres por ciudad que la asustan
     pide: { ter: ['sinLeva', 'granja'], mer: ['rutaMercado', 'denarios'], mil: ['leva', 'guarnicion'], sac: ['templo', 'paz'], ita: ['sinLevaItalia', 'ciudadania'], pro: ['victoriaFuera', 'guarnicion'], pue: ['grano', 'juegos'] }

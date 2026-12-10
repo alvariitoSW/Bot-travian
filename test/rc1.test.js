@@ -34,4 +34,21 @@ t('B: la pantalla de bandos trae la manía en texto', () => {
   const sb = G.senadoBandos(); assert.strictEqual(sb.bandos.find(b => b.id === 'ter').mania, D.MANIAS.paz.n); assert.strictEqual(sb.bandos.find(b => b.id === 'mer').mania, D.MANIAS.impuestos.n);
 });
 
+// ---- C: poder que rinde ----
+t('C: al empezar, tu casa tiene voz (neutra); con los bandos de tu lado es fuerte o dominante; con media sala en contra, acorralada', () => {
+  const s = nueva(), q = s.senado; q.humor = { ter: 50, mer: 50, mil: 50 }; G.escanos(true);
+  assert.strictEqual(G.poderFamilia().id, 'voz', JSON.stringify(G.poderFamilia()));
+  const P = D.SENADO.poder; q.humor = { ter: P.aliado, mer: 50, mil: 50 }; const f1 = G.poderFamilia(); assert(['fuerte', 'dominante', 'voz'].includes(f1.id) && f1.pct > 10, JSON.stringify(f1));
+  q.humor = { ter: 80, mer: 80, mil: 80 }; assert.strictEqual(G.poderFamilia().id, 'dominante');
+  q.humor = { ter: 20, mer: 20, mil: 50 }; const e = q.escanos; if ((e.ter + e.mer) * 2 >= G.senadoTotal().total) assert.strictEqual(G.poderFamilia().id, 'acorralada');
+});
+t('C: el poder mueve impuestos y saber (y la sala lo cuenta)', () => {
+  const s = nueva(), q = s.senado; q.humor = { ter: 50, mer: 50, mil: 50 }; G.escanos(true);
+  const i0 = G.prod().denarios, v0 = G.saberVel(true);
+  q.humor = { ter: 90, mer: 90, mil: 90 }; const P = G.poderFamilia(); assert(P.imp > 1 && P.saber > 1 && P.mor > 0);
+  assert(G.prod().denarios > i0, 'más impuestos'); assert(G.saberVel(true) > v0, 'saber más rápido');
+  q.humor = { ter: 5, mer: 5, mil: 5 }; assert(G.prod().denarios < i0, 'acorralada: menos');
+  assert.strictEqual(G.senadoBandos().poder.id, 'acorralada');
+});
+
 console.log(mal ? 'FALLOS: ' + mal : 'RC1: ' + n + ' comprobaciones bien'); process.exit(mal ? 1 : 0);
