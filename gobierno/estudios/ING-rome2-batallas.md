@@ -52,4 +52,5 @@ la crisis llega por algo que has visto.
 
 ## Propuesta para el vigía (no entra en el tablero sin el usuario)
 **P-ING1 · El muro pesa y la moral tiene motivos** (de Rome II, solo ideas): «¡Hombro con hombro!» como estado con peso y lentitud, empuje decidido por la masa en pie,
-moral por motivos visibles y cansancio por actividad. Primero la versión mínima. Sirve a OBJETIVOS → Corazón y a los pilares P3 y P4 de BATALLA-VIVA.
+moral por motivos visibles y cansancio por actividad. Primero la versión mínima.
+**Aprobada por el usuario (10/12, «Sí, o sea, me vale»)**: el vigía la pasa al tablero; la próxima sesión de batallas empieza por la versión mínima. Sirve a OBJETIVOS → Corazón y a los pilares P3 y P4 de BATALLA-VIVA.
