@@ -184,4 +184,21 @@ t('CP1: la felicidad partida en motivos suma lo mismo que la felicidad', () => {
   assert(fm.motivos.some(x => x.t === 'Impuestos altos' && x.d < 0), 'impuestos con nombre');
   assert(fm.motivos.some(x => x.t.indexOf('Templo') === 0 && x.d > 0), 'templo con nombre');
 });
+t('CP2: un edicto por ciudad da y quita, sale en los motivos y no se cambia hasta pasada la pausa', () => {
+  const s = nueva(), c = s.cities.roma; s.t = 5;
+  const f0 = G.felicidad(c), g0 = G.prod().grano;
+  assert(G.setEdicto('roma', 'pan').ok); assert.strictEqual(c.ed, 'pan');
+  assert(G.felicidad(c) > f0 || f0 >= 100, 'pan sube la felicidad'); assert(G.prod().grano < g0, 'pan gasta más grano');
+  assert(G.felicidadMotivos(c).motivos.some(x => x.t === 'Edicto: pan para la plebe' && x.d === D.EDICTOS.pan.f), 'motivo con nombre');
+  const r = G.setEdicto('roma', 'diezmo'); assert(!r.ok && /meses/.test(r.motivo), JSON.stringify(r)); assert.strictEqual(c.ed, 'pan');
+  s.t = 5 + D.EDICTO_PAUSA; assert(G.setEdicto('roma', 'diezmo').ok); assert(G.prod().grano > g0, 'el diezmo sube la cosecha');
+  assert(!G.setEdicto('roma', 'nada').ok, 'un edicto que no existe no vale');
+});
+t('CP4: cada victoria del año da escaños a tu familia (con tope); al año se pierden; el total no cambia', () => {
+  const s = nueva(), q = s.senado; s.t = 20; q.victorias = []; G.escanos(true); const f0 = q.familia, T0 = G.senadoTotal().total;
+  q.victorias = [19, 18]; G.escanos(true); assert.strictEqual(q.familia, f0 + 2 * D.SENADO.gloria.esc); assert.strictEqual(G.senadoTotal().total, T0);
+  q.victorias = [19, 18, 17, 16, 15]; G.escanos(true); assert.strictEqual(q.familia, f0 + D.SENADO.gloria.max * D.SENADO.gloria.esc, 'tope');
+  s.t = 40; G.escanos(true); assert.strictEqual(q.familia, f0, 'al año se olvidan');
+  const E = G.escanos(true), T = G.senadoTotal(); assert.strictEqual(sumaEsc(E) + T.familia, T.total);
+});
 console.log(mal ? 'FALLOS: ' + mal : 'Senado nuevo: ' + n + ' comprobaciones bien'); process.exit(mal ? 1 : 0);

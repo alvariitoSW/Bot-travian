@@ -678,7 +678,15 @@ const impHtml = c => {
   const fm = G.felicidadMotivos ? G.felicidadMotivos(c) : null;   // CP1: por qué está así la ciudad
   return '<div class="imp"><span class="stat" style="color:' + col + '">' + cara + ' Felicidad <b>' + f + '</b>' + (f < D.FELICIDAD_MIN_CRECER ? ' · la población no crece' : '') + '</span>' +
     (fm && fm.motivos.length ? '<div class="cp-por"><small>Por qué: parte de ' + fm.base + '</small>' + cpMotivos(fm.motivos) + '</div>' : '') + '<div class="impb">' +
-    Object.keys(D.IMPUESTOS).map(k => '<button class="chip ' + ((c.imp || 'normal') === k ? 'on' : '') + '" data-act="imp" data-v="' + k + '">' + D.IMPUESTOS[k].n + ' <small>(' + (D.IMPUESTOS[k].f > 0 ? '+' : '') + D.IMPUESTOS[k].f + ')</small></button>').join('') + '</div></div>';
+    Object.keys(D.IMPUESTOS).map(k => '<button class="chip ' + ((c.imp || 'normal') === k ? 'on' : '') + '" data-act="imp" data-v="' + k + '">' + D.IMPUESTOS[k].n + ' <small>(' + (D.IMPUESTOS[k].f > 0 ? '+' : '') + D.IMPUESTOS[k].f + ')</small></button>').join('') + '</div>' + edictoHtml(c) + '</div>';
+};
+// CP2: el edicto de la ciudad (uno a la vez): qué da y qué cuesta, y cuándo se puede cambiar
+const edictoHtml = c => {
+  if (c.owner !== 'roma' || !D.EDICTOS) return '';
+  const e = G.edictoDe(c), w = G.edictoEspera(c);
+  return '<div class="cp-ed"><b>Edicto de la ciudad</b> <small>' + (w > 0 ? 'se puede cambiar dentro de ' + w + (w === 1 ? ' mes' : ' meses') : 'uno a la vez; cambiarlo te ata ' + D.EDICTO_PAUSA + ' meses') + '</small><div class="impb">' +
+    ['', ...Object.keys(D.EDICTOS)].map(k => { const x = k ? D.EDICTOS[k] : null; return '<button class="chip ' + ((c.ed || '') === k ? 'on' : '') + '" data-act="edicto" data-v="' + k + '"' + (w > 0 && (c.ed || '') !== k ? ' disabled' : '') + '>' + (x ? x.i + ' ' + x.n : 'Ninguno') + '</button>'; }).join('') +
+    '</div>' + (c.ed ? '<small class="cp-ed-d">' + esc(e.d) + '</small>' : '') + '</div>';
 };
 const manoHtml = c => { if (c.owner !== 'roma') return ''; const z = Math.round(G.manoObra(c) * 100); return '<span class="stat" style="' + (z < 80 ? 'color:#e0a030' : '') + '">⛏️ Mano de obra: <b>' + Math.min(Math.floor(c.pop), G.puestos(c)) + '</b> de ' + G.puestos(c) + ' puestos (' + z + ' %)</span>'; };
 const tipoHtml = c => {            // el tipo de ciudad: una línea propia en la ficha de la ciudad (la primera elección es gratis)
@@ -1203,11 +1211,24 @@ function pintaLinea() {
   if (mj != null) { const sm = document.createElement('small'); sm.textContent = 'mejor hasta ahora: ' + conSigno(mj); ci.appendChild(sm); }
 }
 /* datos de una ficha de la bandeja: nombre, coste total, lo que se paga al empezar y si ya hay obra */
+/* CP3 (propuesta 6): cada obra dice lo que da y lo que cuesta además del precio: qué hace, felicidad, mantenimiento y a qué bando del Senado gusta o disgusta.
+   Devuelve [{ t, d }] para la ficha del menú (d > 0 verde, d < 0 rojo, d = 0 neutro). */
+function cpPrecio(P) {
+  const l = [], b = P && P.bid; if (!P) return l;
+  if (P.que) l.push({ t: P.que, d: 0 });
+  const fe = b && D.FELICIDAD_EDIF[b]; if (fe) l.push({ t: 'Felicidad de la ciudad', d: fe });
+  if (b && G.CAMPOS && G.CAMPOS.indexOf(b) < 0) { const m = D.MANT_EDIF * (D.TURNO_MESES || 3); if (m >= 0.5) l.push({ t: 'Mantenimiento por estación (denarios)', d: -Math.round(m) }); }
+  const ba = b && D.SENADO && D.SENADO.sala && D.SENADO.actos[b], sb = ba && G.senadoBandos && G.senadoBandos();
+  if (sb) { const on = id => sb.bandos.some(x => x.id === id && x.activo), B = D.BANDOS[ba];
+    if (on(ba)) l.push({ t: 'Gusta a los ' + B.fam + ' (' + B.n.toLowerCase() + ')', d: D.SENADO.acto.mas });
+    for (const r of B.rival) if (on(r)) l.push({ t: 'Disgusta a los ' + D.BANDOS[r].fam + ' (' + D.BANDOS[r].n.toLowerCase() + ')', d: D.SENADO.acto.menos }); }
+  return l;
+}
 function piezaInfo(id) {
   const c = S().cities[UI.city], E = G.ciudadE(UI.city);
   if (id === 'muralla') { const m = Ciudad.murallaSiguiente(E) || Ciudad.murallaAmpliar(E); return { nombre: E.muralla.rec ? 'Muralla ampliada' : E.muralla.ampl ? 'Muralla en ampliación' : E.muralla.fase ? 'Muralla de piedra' : 'Empalizada', coste: m && cPz(m.coste), ini: m && cPz(m.coste), enObra: !!E.muralla.obra || !!E.muralla.ampl, ya: !!E.muralla.rec, boton: m && m.nombre }; }
   const P = Ciudad.EDIF[id], dur = durPieza(c, P, 1), co = costePieza(c, P, P.coste);
-  return { nombre: P.nombre, coste: co, ini: co, dur: dur, cerrada: P.bid === 'mina' && !G.vetaHierro(UI.city) ? G.minaMotivo(UI.city).replace(/\.$/, '') : P.bid ? G.faltaInv(P.bid) : null };   // CE2: la mina sin veta, cerrada con su motivo
+  return { nombre: P.nombre, coste: co, ini: co, dur: dur, precio: cpPrecio(P), cerrada: P.bid === 'mina' && !G.vetaHierro(UI.city) ? G.minaMotivo(UI.city).replace(/\.$/, '') : P.bid ? G.faltaInv(P.bid) : null };   // CE2: la mina sin veta, cerrada con su motivo
 }
 const PZ_EMO = { salinas: '🧂', zanja: '〰️' };
 /* CE2: lo que dicen de sí las piezas de ciudad.js con recursos viejos, dicho con los nuevos (ciudad.js lo cambia otra sesión) */
@@ -1472,7 +1493,7 @@ function sn2Bandos() {
   for (const b of on) o += '<div class="sn6-b"><u style="background:' + b.col + '"></u><span class="sn6-n"><b>' + esc(b.fam) + '</b> · ' + esc(b.n.toLowerCase()) + '</span><span class="sn6-e">' + b.escanos + '</span>' +
     '<div class="sn-bar sn6-h"><i style="width:' + b.humor + '%;background:' + b.col + '"></i></div><span class="sn6-hn">' + b.humor + '</span>' + (b.pide ? '<span class="sn6-p">Pide: ' + esc(b.pide) + '</span>' : '') +
     (b.gusta ? '<span class="sn6-g">Les gusta: ' + esc(b.gusta) + '</span>' : '') + cpMotivos(b.motivos, 3) + '</div>';
-  o += '<div class="sn6-b sn6-fam"><u style="background:' + SN2_COL.fam + '"></u><span class="sn6-n"><b>Tu familia</b> · vota contigo</span><span class="sn6-e">' + sb.familia + '</span></div>';
+  o += '<div class="sn6-b sn6-fam"><u style="background:' + SN2_COL.fam + '"></u><span class="sn6-n"><b>Tu familia</b> · vota contigo</span><span class="sn6-e">' + sb.familia + '</span>' + (sb.gloria ? '<span class="sn6-g">Gloria: +' + sb.gloria + (sb.gloria === 1 ? ' escaño' : ' escaños') + ' por ' + (sb.victorias === 1 ? 'tu victoria' : 'tus ' + sb.victorias + ' victorias') + ' de este año</span>' : '') + '</div>';
   if (off.length) o += '<div class="sn6-fal">' + off.map(b => '<span><b>' + esc(b.fam) + '</b> (' + esc(b.n.toLowerCase()) + '): ' + esc(b.falta.charAt(0).toLowerCase() + b.falta.slice(1)) + '.</span>').join('') + '</div>';
   return o + '<p class="sn-ex">Escaños: uno por cada 20 habitantes de tus ciudades (tope 300). Cada provincia los da a su bando afín. Mayoría: ' + sb.mayoria + '.</p></div>';
 }
@@ -1897,7 +1918,7 @@ document.addEventListener('click', function (e) {
   if (!el && (e.target.closest('#cuentas') || e.target.closest('#tpanel'))) return;
   if (!el) { if (UI.vistas) { UI.vistas = false; if (UI.tab === 'city' && UI.cityV && !UI.cityList) renderCity3D(); } $('cuentas').hidden = true; if (!e.target.closest('#hoja')) hojaCierra(true); tpanelCierra(); $('popsheet').hidden = true; if (e.target.id === 'modal' && !UI.sticky) closeModal(); hudDock(); return; }
   const a = el.dataset.act, v = el.dataset.v, s = S();
-  if (el.closest('#hoja')) UI.hjDown = false; if (a !== 'menumodo' && a !== 'marchas' && a !== 'hoja' && !el.closest('#hoja')) hojaCierra(true); if (a !== 'tira') tpanelCierra(); if (a !== 'pill' && a !== 'imp' && a !== 'rep') $('popsheet').hidden = true; if (a !== 'cuentas' && a !== 'imp' && a !== 'cuvender' && a !== 'cubien' && a !== 'cuadelantar') $('cuentas').hidden = true;
+  if (el.closest('#hoja')) UI.hjDown = false; if (a !== 'menumodo' && a !== 'marchas' && a !== 'hoja' && !el.closest('#hoja')) hojaCierra(true); if (a !== 'tira') tpanelCierra(); if (a !== 'pill' && a !== 'imp' && a !== 'edicto' && a !== 'rep') $('popsheet').hidden = true; if (a !== 'cuentas' && a !== 'imp' && a !== 'cuvender' && a !== 'cubien' && a !== 'cuadelantar') $('cuentas').hidden = true;
   if (a !== 'derr') UI.derr = null;
   switch (a) {
     case 'dif': if (el.dataset.d === 'm') { UI.difSel = v; const nm = $('hname') ? $('hname').value : ''; showMenu(); if (nm && $('hname')) $('hname').value = nm; } else { const r = G.ponerAjustes({ dif: v }); if (!r.ok) toast(r.motivo, 'bad'); else { G.save(); toast('Dificultad ' + (DIF_NOM[v] || v) + ': vale desde la estación siguiente.'); } render(); } break;
@@ -1983,6 +2004,7 @@ document.addEventListener('click', function (e) {
     case 'racion': if (G.setRacion(UI.city, v)) render(); break;
     case 'techar': if (G.techarBarrio(UI.city, +v)) render(); break;
     case 'imp': if (G.setImp(UI.city, el.dataset.v)) render(); break;
+    case 'edicto': { const r = G.setEdicto(UI.city, el.dataset.v || null); if (!r.ok && r.motivo) toast(r.motivo); render(); break; }
     case 'ciud': if (G.darCiudadania(UI.city)) render(); break;
     case 'dipalianza': { const r = G.dipAlianza(v); if (r.ok) { toast('🤝 ' + D.FACTIONS[v].n + ' firma el foedus con Roma.', 'good'); render(); } else toast(r.motivo); break; }
     case 'diptributo': { const r = G.dipTributo(v); if (r.ok) { toast('📜 ' + D.FACTIONS[v].n + ' pagará ' + r.mensual * 3 + ' denarios por estación.', 'good'); render(); } else toast(r.motivo); break; }

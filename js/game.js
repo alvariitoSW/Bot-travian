@@ -266,12 +266,12 @@
       const mo = G.manoObraDe(c, G.popEfectiva(c, gOk)) * G.inqMul(c), tp = G.tipoDe(c), rm = tp.rec || 1, dg = G.diosDe(c), cer = dg && dg.grano ? 1 + dg.grano * G.diosNivel(c) : 1;
       const dM = ((4 + G.rateCampo(c, 'aserradero')) * rp.aserradero + (4 + G.rateCampo(c, 'cantera')) * rp.cantera) / 5 * mo * rm * D.MAT_MUL; p.materiales += dM;   // CE2: aserradero y cantera dan materiales
       const dH = (G.vetaHierro(id) ? 4 + G.rateCampo(c, 'mina') : G.rateCampo(c, 'mina') * D.VETA_POBRE) * rp.mina / 5 * mo * rm; p.hierro += dH;   // CE2: hierro solo con veta; una mina vieja fuera, al 25 %
-      const dG = (6 + G.rateCampo(c, 'granja')) * rp.granja / 5 * mo * rm * (cGra ? G.bonoMul('grano', rm) : 1) * cer; p.grano += dG;
-      const oF = (G.rate(c.b.foro) * 0.5 + 5 * (c.b.puerto || 0)) * (tp.oroCom || 1) * (cOro ? G.bonoMul('oroCom', tp.oroCom || 1) : ocm) * (c.puertas ? D.PUERTAS.comercio : 1), oI = G.cabezasImp(c, gOk) * 0.03 * G.impMult(c) * imm * D.BARRIO[c.barrio || 1].imp, oP = ((tp.oroPuerto || 0) + (dg && dg.oroPuerto ? dg.oroPuerto * G.diosNivel(c) : 0)) * (c.b.puerto || 0);
+      const ed = G.edictoDe(c), dG = (6 + G.rateCampo(c, 'granja')) * rp.granja / 5 * mo * rm * (cGra ? G.bonoMul('grano', rm) : 1) * cer * (ed.grano || 1); p.grano += dG;   // CP2: el edicto puede subir la cosecha
+      const oF = (G.rate(c.b.foro) * 0.5 + 5 * (c.b.puerto || 0)) * (tp.oroCom || 1) * (cOro ? G.bonoMul('oroCom', tp.oroCom || 1) : ocm) * (c.puertas ? D.PUERTAS.comercio : 1) * (ed.comercio || 1), oI = G.cabezasImp(c, gOk) * 0.03 * G.impMult(c) * imm * D.BARRIO[c.barrio || 1].imp * (ed.imp || 1), oP = ((tp.oroPuerto || 0) + (dg && dg.oroPuerto ? dg.oroPuerto * G.diosNivel(c) : 0)) * (c.b.puerto || 0);
       const pb = G.puebloProd(id, gOk); for (const r in pb) p[r] += pb[r];   // pueblos (J3)
       const pcc = pc[id] = { cosecha: { materiales: dM, hierro: dH, grano: dG }, impuestos: 0, comercio: oF + oP, comida: 0, legiones: 0 }; for (const r in pb) pcc.cosecha[r] = (pcc.cosecha[r] || 0) + pb[r];   // CDe4: por ciudad, para «Este año»
       const oE = (c.esc || 0) * G.K().escRenta, rT = CI ? info(c) : null, oT = rT && rT.oroT ? rT.oroT : 0; const rv = 1 - G.revueltaParte(c); pc[id].impuestos = (oI + oE) * rv; pc[id].comercio += oT; p.denarios += oF + (oI + oE) * rv + oP + oT; det.foro += oF + oP + oT; det.impuestos += (oI + oE) * rv;   // CDe1-A: un barrio en revuelta no paga   // Villa esclavista: renta por esclavo (0 sin ese saber)   // foro + impuestos de la población + comercio del puerto
-      { const gc = (c.pop || 0) * 0.02 * G.racionDe(c).grano; p.grano -= gc; comPop += gc; pc[id].comida = gc; }   // la ración (c.rac) baja el consumo de grano
+      { const gc = (c.pop || 0) * 0.02 * G.racionDe(c).grano * (ed.come || 1); p.grano -= gc; comPop += gc; pc[id].comida = gc; }   // la ración (c.rac) baja el consumo de grano
       { let u0 = 0; for (const k in c.units) u0 += c.units[k] * D.UNITS[k].up; up += u0; pc[id].legiones = u0; }
     }
     for (const m of s.marches) if (m.owner === 'roma') for (const k in m.units) up += m.units[k] * D.UNITS[k].up;
@@ -383,7 +383,7 @@
   G.felicidadBase = function (c) {
     let f = D.FELICIDAD_BASE + (D.IMPUESTOS[c.imp] || D.IMPUESTOS.normal).f;
     for (const b in D.FELICIDAD_EDIF) f += D.FELICIDAD_EDIF[b] * ((c.b && c.b[b]) || 0);
-    f += (G.tipoDe(c).fel || 0) + G.bonoSum('fel') + G.racionDe(c).f + G.fiestaFel(c) + G.triunfoFel(c);
+    f += (G.tipoDe(c).fel || 0) + G.bonoSum('fel') + G.racionDe(c).f + G.fiestaFel(c) + G.triunfoFel(c) + (G.edictoDe(c).f || 0);   // CP2: el edicto de la ciudad
     return Math.max(0, Math.min(100, Math.round(f)));
   };
   // felicidad con la inquietud de los esclavos (Q6): con ánimo de esclavos muy bajo, -8
@@ -402,6 +402,7 @@
     const tp = G.tipoDe(c); pon(tp.n ? 'Es ' + tp.n.toLowerCase() : 'Tipo de ciudad', tp.fel || 0);
     pon('Saberes y bienes especiales', G.bonoSum('fel'));
     const rc = G.racionDe(c); pon(rc.n, rc.f);
+    const ed = G.edictoDe(c); pon('Edicto: ' + ed.n.toLowerCase(), ed.f || 0);
     for (const id in D.FIESTAS) if (G.fiestaActiva(c, id)) pon('Hace poco: ' + (D.FIESTAS[id].n || id).toLowerCase(), D.FIESTAS[id].fel);
     pon('Triunfo en Roma', G.triunfoFel(c));
     if (c.owner === 'roma' && merc() && G.state && G.state.mercado && Array.isArray(G.state.mercado.contratos)) pon('Reparto de grano (annona)', merc().efectos(G.state).felicidad.pue);
@@ -420,6 +421,20 @@
   G.fiestaFel = c => { let f = 0; for (const id in D.FIESTAS) if (G.fiestaActiva(c, id)) f += D.FIESTAS[id].fel; return f; };
   G.diosMulFiesta = c => { let m = 1; for (const id in D.FIESTAS) if (G.fiestaActiva(c, id)) m = Math.max(m, D.FIESTAS[id].dios); return m; };
   G.racionDe = c => D.RACION[c.rac] || D.RACION.normal;
+  /* CP2 (propuesta 11): un edicto por ciudad. c.ed = id de D.EDICTOS o nada; c.edT = mes en que se proclamó. Se cambia como mucho una vez cada D.EDICTO_PAUSA meses.
+     Cada edicto da algo y quita algo (felicidad, cosecha, comercio, impuestos, consumo de grano). Licencia de juego. */
+  const SIN_EDICTO = { n: 'Sin edicto' };
+  G.edictoDe = c => (c && D.EDICTOS && D.EDICTOS[c.ed]) || SIN_EDICTO;
+  G.edictoEspera = function (c) { const s = G.state; if (!c || typeof c.edT !== 'number') return 0; return Math.max(0, Math.ceil(c.edT + D.EDICTO_PAUSA - (s ? s.t : 0) - 1e-9)); };
+  G.setEdicto = function (cid, k) {
+    const c = G.state.cities[cid]; if (!c || c.owner !== 'roma' || (k && !D.EDICTOS[k])) return { ok: false, motivo: 'No se puede' };
+    if ((c.ed || null) === (k || null)) return { ok: true, motivo: '' };
+    const w = G.edictoEspera(c); if (w > 0) return { ok: false, motivo: 'Podrás cambiarlo dentro de ' + w + (w === 1 ? ' mes' : ' meses') };
+    c.ed = k || null; c.edT = G.state.t;
+    if (k) { const e = D.EDICTOS[k]; G.log('📜 Edicto en ' + D.CITIES[cid].n + ': ' + e.n + '. ' + e.d, ''); if (e.acto && D.SENADO.sala) G.senadoActo(e.acto, cid); }
+    else G.log('📜 ' + D.CITIES[cid].n + ' queda sin edicto.', '');
+    emit('dirty'); return { ok: true, motivo: '' };
+  };
   G.setRacion = function (cid, k) { const c = G.state.cities[cid]; if (!c || c.owner !== 'roma' || !D.RACION[k]) return false; c.rac = k; return true; };   // molde: G.setImp
   // Lo que el tope del almacén va a perder este mes, en recursos y en oro. nivel 0-4 por fracción del tope. pide = frase para el consejo (null si no pide nada)
   G.arca = function (cid) {
@@ -2972,12 +2987,16 @@
       sac: k.templos * 3, ita: k.ita * 2, pro: k.fuera * 3, pue: k.plebe / 300 };
   };
   // CE6: total por población (30 a 300); tu familia 2 + 3 %; cada bando activo un mínimo; lo demás 60 % por provincias y 40 % por pesos; restos mayores: la suma es exacta
+  /* CP4 (propuesta 9): la gloria de la batalla pesa en la política. Cada victoria de los últimos 12 meses da D.SENADO.gloria.esc escaños más a tu familia
+     (como mucho gloria.max victorias). Licencia de juego: el triunfo y las victorias daban prestigio y clientela a la gens del general. */
+  const gloriaVic = (s, q) => { const g = D.SENADO.gloria; if (!g || !q || !Array.isArray(q.victorias)) return 0; const m = mesAhora(s); return Math.min(g.max, q.victorias.filter(x => x > m - 12).length); };
+  const gloriaEsc = (s, q) => { const g = D.SENADO.gloria; return g ? gloriaVic(s, q) * g.esc : 0; };
   G.escanos = function (recalcular) {
     const s = G.state, q = SQ(); if (!q) return null;
     if (!recalcular) return Object.assign({}, q.escanos);
     const S = D.SENADO, A = act(q), mis = propias(s);
     let pop = 0; const popProv = {}; for (const id of mis) { const c = s.cities[id], pr = provDe(s, id); pop += c.pop || 0; popProv[pr] = (popProv[pr] || 0) + (c.pop || 0); }
-    const total = Math.min(S.totalMax, Math.max(S.totalMin, Math.round(pop / S.porHab))), fam = S.familiaBase + Math.round(S.familiaPct * total);
+    const total = Math.min(S.totalMax, Math.max(S.totalMin, Math.round(pop / S.porHab))), fam = S.familiaBase + Math.round(S.familiaPct * total) + gloriaEsc(s, q);   // CP4: la gloria de tus victorias da escaños a tu familia
     const min = Math.max(S.minimoAbs, Math.round(S.minimoPct * total)), libres = Math.max(0, total - fam - min * A.length), cuota = {};
     for (const b of A) cuota[b] = 0;
     let pesos = libres * (1 - S.provPct);
@@ -3230,7 +3249,7 @@
     const bandos = D.BANDOS_ORDEN.map(b => { const B = D.BANDOS[b], on = A.includes(b), x = (q.pide || {})[b];
       return { id: b, n: B.n, fam: B.fam, col: B.col, escanos: on ? q.escanos[b] || 0 : 0, humor: on ? Math.round(q.humor[b]) : null, pide: on && x ? x.texto : '', activo: on, falta: on ? '' : B.entra,
         gusta: B.gusta || '', motivos: on ? G.senadoMotivos(b) : [] }; });
-    return { bandos: bandos, total: totalDe(q), mayoria: mayoriaDe(q), familia: q.familia || 0 };
+    return { bandos: bandos, total: totalDe(q), mayoria: mayoriaDe(q), familia: q.familia || 0, gloria: gloriaEsc(s, q), victorias: gloriaVic(s, q) };
   };
   G.senadoSala = () => { const s = G.state; if (!SALA()) return null; const q = SQ(); return q.votacion ? { ley: G.leyDe(q.votacion.id), cambiada: q.votacion.cambiada } : null; };
   // promesas: cada mes se comprueban; rota = -15 al bando; cumplida (llegó su fecha) = +5

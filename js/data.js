@@ -186,6 +186,14 @@
     cubos: { n: 'Cubos contra el fuego', i: '🪣', d: 'Cuando prende un incendio, mandas cubos: cada casa en llamas se salva según lo cerca que esté el agua (fuente o río).' }
   };
   /* Racionar el grano (CN13a): gasta menos y el pueblo lo nota. Es la ración de la ciudad (c.rac); no es el «hambre» del invierno (E.hambre) ni la de G.tick (grano agotado). */
+  /* CP2 (propuesta 11, licencia de juego): un edicto por ciudad, que da algo y cuesta algo. f = felicidad; grano, comercio e imp multiplican cosecha, comercio e impuestos;
+     come multiplica lo que come la ciudad; acto = lo que cuenta para el Senado al proclamarlo (G.senadoActo). Se cambia como mucho cada EDICTO_PAUSA meses. */
+  D.EDICTOS = {
+    pan: { n: 'Pan para la plebe', i: '🍞', f: 5, come: 1.15, acto: 'grano', d: 'La plebe come más barato: +5 de felicidad, pero la ciudad gasta un 15 % más de grano.' },
+    diezmo: { n: 'Diezmo del grano', i: '🌾', f: -4, grano: 1.12, d: 'Se cobra en grano: +12 % de cosecha, −4 de felicidad.' },
+    feria: { n: 'Feria franca', i: '⚖️', comercio: 1.25, imp: 0.85, d: 'Mercado sin tasas: +25 % de comercio, −15 % de impuestos.' }
+  };
+  D.EDICTO_PAUSA = 12;
   D.RACION = { normal: { n: 'Ración normal', grano: 1, f: 0, d: 'Come todo el mundo.' }, escasa: { n: 'Ración escasa', grano: 0.7, f: -8, d: 'Un 30 % menos de grano; el pueblo se queja.' } };
   /* El arca del foro cuenta lo que el tope del almacén va a hacer perder. valor = denarios que vale cada unidad (mercado); umbrales = fracción del tope (en denarios) para los niveles 1 a 4. */
   D.ARCA = { valor: { materiales: 0.55, hierro: 0.8, grano: 0.5, denarios: 1 }, umbrales: [0.02, 0.1, 0.25, 0.5], pide: 3 };
@@ -892,6 +900,7 @@
     posturaTipo: { guerra: { sac: 0, ita: -1, pro: 1, pue: -1 }, paz: { sac: 1, ita: 1, pro: -1, pue: 1 }, leva: { sac: 0, ita: -2, pro: 0, pue: -1 }, obra: { sac: 1, ita: 0, pro: 0, pue: 1 }, ciudadania: { sac: -1, ita: 2, pro: 1, pue: -1 }, ley: { sac: 0, ita: 0, pro: 0 } },
     // lo que pide cada bando: dos peticiones; cada estación toca una, por el número de turno
     // CP1 (licencia de juego): al cerrar cada estación cada bando mira la ciudad y su humor se mueve d. rutas = rutas abiertas que contentan a los mercaderes; tropas = hombres por ciudad bajo los que se quejan los militares; felAlta y felBaja = felicidad media de la plebe
+    gloria: { esc: 1, max: 3 },   // CP4: escaños más para tu familia por cada victoria del último año (tope de victorias que cuentan)
     mirada: { d: 2, rutas: 2, tropas: 200, felAlta: 60, felBaja: 35, reserva: 6 },   // reserva = meses de comida guardados que cuentan como «grano de sobra»
     pide: { ter: ['sinLeva', 'granja'], mer: ['rutaMercado', 'denarios'], mil: ['leva', 'guarnicion'], sac: ['templo', 'paz'], ita: ['sinLevaItalia', 'ciudadania'], pro: ['victoriaFuera', 'guarnicion'], pue: ['grano', 'juegos'] }
   };
