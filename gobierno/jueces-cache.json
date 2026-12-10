@@ -95,34 +95,34 @@
   "fecha": "2026-12-01T20:53:08.110Z"
  },
  "area:test/guerra.test.mjs": {
-  "huella": "a5efbd9f8872c868",
+  "huella": "5fac816213b4cbac",
   "ok": true,
-  "fecha": "2026-12-10T17:39:10.757Z"
+  "fecha": "2026-12-10T19:38:26.924Z"
  },
  "area:test/guerra-juego.test.mjs": {
-  "huella": "b9f76482882cd08a",
+  "huella": "22b1d5f9df412729",
   "ok": true,
-  "fecha": "2026-12-10T17:39:23.342Z"
+  "fecha": "2026-12-10T19:38:46.959Z"
  },
  "area:test/simulador.test.mjs": {
-  "huella": "c66c6d0725111b6c",
+  "huella": "fd59fede5bdae0a2",
   "ok": true,
-  "fecha": "2026-12-10T17:39:42.684Z"
+  "fecha": "2026-12-10T19:39:03.600Z"
  },
  "area:test/maniobra.test.mjs": {
-  "huella": "daf6ed826423d5a3",
+  "huella": "9b6e69a81cf5d2fd",
   "ok": true,
-  "fecha": "2026-12-10T17:39:43.146Z"
+  "fecha": "2026-12-10T19:39:03.757Z"
  },
  "area:test/campo.test.mjs": {
-  "huella": "5ed03fef9d504aa0",
+  "huella": "70adc725fe9a641e",
   "ok": true,
-  "fecha": "2026-12-10T17:39:53.220Z"
+  "fecha": "2026-12-10T19:39:11.092Z"
  },
  "area:test/nb7.test.mjs": {
-  "huella": "7aff29e5cc64a587",
+  "huella": "0dac92dc5581e214",
   "ok": true,
-  "fecha": "2026-12-10T17:42:03.858Z"
+  "fecha": "2026-12-10T19:41:21.937Z"
  },
  "area:test/falange.test.mjs": {
   "huella": "7c9b0fa78e795468",
