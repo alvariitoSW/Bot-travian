@@ -5,12 +5,13 @@
    · Respuestas: los tipos distintos que se ven (para, bloquea, recula, encaja, amago, tantea, tarde) y cuándo alzó el piloto (pronto / a tiempo / tarde).
    · Caídos (CA34): tras caer, cada caído se sigue pintando 4 s; desde 1 s después de acabar su clip de caer, cuánto se mueve su cuerpo (cm, todos los puntos).
    node gobierno/maquetas/muro/mide-cerca.mjs */
+import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 import { spawn } from 'node:child_process';
-const RAIZ = new URL('../../../', import.meta.url).pathname;
+const RAIZ = fileURLToPath(new URL('../../../', import.meta.url));
 const { chromium } = createRequire(RAIZ + 'x.js')('playwright');
 const PUERTO = +(process.env.PUERTO || 8533), BASE = `http://127.0.0.1:${PUERTO}/gobierno/maquetas/muro/?`;
-const srv = spawn('python3', ['-m', 'http.server', String(PUERTO), '--bind', '127.0.0.1'], { cwd: RAIZ, stdio: 'ignore' });
+const srv = spawn(process.execPath, [fileURLToPath(new URL('../../../gobierno/servidor.mjs', import.meta.url)), String(PUERTO), '--bind', '127.0.0.1'], { cwd: RAIZ, stdio: 'ignore' });
 await new Promise(r => setTimeout(r, 900));
 const br = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 let errores = 0;

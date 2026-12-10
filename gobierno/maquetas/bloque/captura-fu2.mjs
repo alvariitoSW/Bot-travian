@@ -2,15 +2,16 @@
    Casos: duelo (galo armando, aro rojo; luego paras a tiempo: aro dorado y «¡Parado!»; y la estocada tras parar mata) ·
    testudo (vista bajo el techo cerrado) · pilum (cargando el pilum con un dedo de verdad, antes del choque) · cae (tras caer: «ahora eres …»).
    Uso: node gobierno/maquetas/bloque/captura-fu2.mjs [caso,caso,...] [v|h|vh] */
+import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 import { spawn } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
-const RAIZ = new URL('../../../', import.meta.url).pathname, PUERTO = 8476;
+const RAIZ = fileURLToPath(new URL('../../../', import.meta.url)), PUERTO = 8476;
 const { chromium } = createRequire(RAIZ + 'x.js')('playwright');
 const CASOS = (process.argv[2] || 'duelo,testudo,pilum,cae').split(',');
 const ORI = process.argv[3] || 'vh';
 mkdirSync(RAIZ + 'gobierno/capturas-tarea', { recursive: true });
-const srv = spawn('python3', ['-m', 'http.server', String(PUERTO)], { cwd: RAIZ, stdio: 'ignore' });
+const srv = spawn(process.execPath, [fileURLToPath(new URL('../../../gobierno/servidor.mjs', import.meta.url)), String(PUERTO)], { cwd: RAIZ, stdio: 'ignore' });
 await new Promise(r => setTimeout(r, 900));
 const nav = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 let fallos = 0;

@@ -2,6 +2,10 @@
 import assert from 'node:assert';
 import { crearFisica, crearProyectiles, PR, MIN_DIST, RADIO, RADIO_CAIDO, ESCUDO, PROYECTIL } from '../js/fisica-batalla.js';
 import { crearFalange, SARISA, AGARRE } from '../js/falange.js';
+/* JZ-WIN: las varas de coste (ms por paso) se multiplican por la lentitud de la máquina frente a la nube (≥ 1; en la nube, 1) */
+import { factorMaquina } from './velocidad-maquina.mjs';
+const F0 = factorMaquina();   // al empezar; la vara toma la más lenta de esta y la de justo después de medir (el portátil cambia de velocidad a mitad)
+const vara = (tope, Fdurante = 1) => { const F = Math.max(F0, Fdurante, factorMaquina()); return { tope: tope * F, dice: F > 1 ? ` (vara ${tope} × ${F.toFixed(2)} por máquina lenta)` : '' }; };
 let n = 0, mal = 0;
 function t(nombre, f) { try { f(); n++; console.log('bien', nombre); } catch (e) { mal++; console.log('MAL', nombre, '—', e.message); } }
 const DT = 1 / 30;
@@ -83,7 +87,7 @@ t('coste: 200 cuerpos apiñados, menos de 1 ms por paso', () => {
   for (let i = 0; i < 30; i++) ene.push(hombre({ vivo: false, x: i * 0.4, z: -0.6 }));
   const S = mundo(fal, ene), Fi = crearFisica(); for (let i = 0; i < 30; i++) Fi.paso(S, DT);
   let ms = Infinity; for (let v = 0; v < 3; v++) { const a = performance.now(); for (let i = 0; i < 100; i++) { for (const h of ene) if (h.vivo) h.z += 0.01; Fi.paso(S, DT); } ms = Math.min(ms, (performance.now() - a) / 100); }   /* la mejor de tres tandas: menos ruido de la máquina */
-  console.log(`   ${ms.toFixed(3)} ms por paso con 230 cuerpos`); assert.ok(ms < 1, ms);
+  const V = vara(1); console.log(`   ${ms.toFixed(3)} ms por paso con 230 cuerpos${V.dice}`); assert.ok(ms < V.tope, String(ms) + V.dice);
 });
 
 
@@ -152,7 +156,7 @@ t('FI3: coste: 50 proyectiles con 200 obstáculos, menos de 1 ms por paso', () =
   const Pr = crearProyectiles({ semilla: 5 }), L = [];
   for (let k = 0; k < 50; k++) { const h = O[2 * (k % 100)].dueno, r = lanza(Pr, [(k % 12) * 0.78 + 0.1, 1.1, Math.floor(k / 12) * 0.95 - 0.35], 10 + k, O, k % 3 ? { tipo: 'escudo', dueno: h } : { tipo: 'suelo' }, IDENT); L.push(r.p); }
   let ms = Infinity; for (let v = 0; v < 3; v++) { const a = performance.now(); for (let i = 0; i < 30; i++) for (const p of L) { Pr.mueve(p, DT, O); Pr.pose(p, IDENT); } ms = Math.min(ms, (performance.now() - a) / 30); }
-  console.log(`   ${ms.toFixed(3)} ms por paso con 50 proyectiles y 200 obstáculos`); assert.ok(ms < 1, ms);
+  const V = vara(1); console.log(`   ${ms.toFixed(3)} ms por paso con 50 proyectiles y 200 obstáculos${V.dice}`); assert.ok(ms < V.tope, String(ms) + V.dice);
 });
 
 t('FI3: la regla dice asta y el vuelo toca un escudo: vale (que.vale), sin salto', () => {
@@ -210,6 +214,7 @@ t('FI3: clavado con la punta en el escudo vecino: sale o gira hasta no tocarlo',
     for (let k = 0; k < segundos / DTF && !S.ganador; k++) {
       acc += DTF; while (acc >= 0.05) { C.bot('bueno'); C.paso(0.05); acc -= 0.05; }
       TR.paso(DTF, S.T); FS.paso(DTF);
+      if (conFisica && k % 150 === 0) r.F = Math.max(r.F || 1, factorMaquina());   // JZ-WIN: la máquina, medida a lo largo de la partida (fuera del cronómetro del motor)
       for (const f of TR.figs) {
         const a = antes.get(f);
         if (a) {
@@ -249,7 +254,7 @@ t('FI3: clavado con la punta en el escudo vecino: sale o gira hasta no tocarlo',
     for (const s in con) { const c = con[s]; assert.strictEqual(c.saltos, 0, s + ' saltos'); assert.ok(c.giro <= 4.1, s + ' giro ' + c.giro); assert.ok(c.temblor / (c.muestras * 6 * 750) <= 0.005, s + ' temblor ' + c.temblor); }
   });
   t('LP5a: la física no cambia la partida (mismo final con y sin física) y cuesta < 4 ms por paso con ~800 hombres', () => {
-    assert.deepStrictEqual(con[3].fin, sin3.fin); for (const s in con) assert.ok(con[s].ms < 4, s + ' ' + con[s].ms);
+    assert.deepStrictEqual(con[3].fin, sin3.fin); for (const s in con) { const V = vara(4, con[s].F); assert.ok(con[s].ms < V.tope, s + ' ' + con[s].ms + V.dice); }
   });
   /* FI3u: una salva de jabalinas con crearProyectiles: todas acaban quietas, ninguna dentro de un hombre que no la lleva */
   t('FI3u: la salva del bloque (crearProyectiles): todas paran; se clavan o rebotan; ningún astil dentro de otro hombre', () => {
@@ -348,7 +353,8 @@ t('FI3u: los avisos se vacían al leerlos y no crecen sin límite', () => {
       ms.push(+(mejor.reduce((a, b) => a + b, 0) / mejor.length).toFixed(3));
     }
     console.log('   motor ' + ms.join(' y ') + ' ms por paso (enganche entero aparte)');
-    assert.ok(Math.max(...ms) < 1.3, ms.join(' '));
+    const V = vara(1.3); if (V.dice) console.log('  ' + V.dice);
+    assert.ok(Math.max(...ms) < V.tope, ms.join(' ') + V.dice);
   });
 }
 
@@ -361,10 +367,11 @@ t('FI3u: los avisos se vacían al leerlos y no crecen sin límite', () => {
   t('FI4 vara de coste: campo lleno (540 figuras, 200 caídos, frentes trabados): motor < 1 ms por paso, enganche < 2 ms', () => {
     const C = crearCampo({ caidos: 200 }); C.coloca(0, 0); C.inicio(); for (let k = 0; k < 100; k++) C.paso(0.05);
     const ms = [], todo = [];
-    for (let r = 0; r < 5; r++) { C.ff.cero(); for (let k = 0; k < 60; k++) C.paso(0.05); const m = C.ff.medir(); ms.push(m.ms); todo.push(m.msTodo); }
+    let Fd = 1;   // JZ-WIN: la máquina, medida tras cada tanda
+    for (let r = 0; r < 5; r++) { C.ff.cero(); for (let k = 0; k < 60; k++) C.paso(0.05); const m = C.ff.medir(); ms.push(m.ms); todo.push(m.msTodo); Fd = Math.max(Fd, factorMaquina()); }
     const mejor = Math.min(...ms), mejorT = Math.min(...todo);
     console.log('   motor ' + mejor.toFixed(3) + ' ms (tandas ' + ms.map(x => x.toFixed(2)).join(' ') + '), enganche ' + mejorT.toFixed(3) + ' ms');
-    assert.ok(mejor < 1, 'motor ' + mejor); assert.ok(mejorT < 2, 'enganche ' + mejorT);
+    const V1 = vara(1, Fd), V2 = vara(2, Fd); assert.ok(mejor < V1.tope, 'motor ' + mejor + V1.dice); assert.ok(mejorT < V2.tope, 'enganche ' + mejorT + V2.dice);
   });
   t('FI4 relevo: dos líneas que se cruzan no se meten una dentro de otra (sin física, sí)', () => {
     const una = fisica => { const C = crearCampo({ fisica }); C.coloca(0, 0); C.inicio(); C.coloca(0, 0, cruza(C)); let d = Infinity; for (let k = 0; k < 400; k++) { C.paso(0.05, 1.5); if (k % 5 === 0) d = Math.min(d, dmin(C)); } return d; };

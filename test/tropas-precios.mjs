@@ -1,5 +1,6 @@
 // AQVILA — CG9 pieza C: el bot de precios. El precio sale de batallas, no del gusto.
 // Uso: node test/tropas-precios.mjs [--escribir] [--semillas=12]
+import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
 const require = createRequire(import.meta.url);
@@ -73,7 +74,7 @@ if (process.argv[1] && process.argv[1].endsWith('tropas-precios.mjs')) {
   console.log('tiempo', ((Date.now() - t0) / 1000).toFixed(0), 's');
   if (process.argv.includes('--escribir')) {
     const bolsas = '{ pequena: ' + Tropas.BOLSAS.pequena + ', mediana: ' + Tropas.BOLSAS.mediana + ', grande: ' + Tropas.BOLSAS.grande + ' }';   /* fijas: la fase 2 equilibra a esta bolsa */
-    const f = new URL('../js/tropas.js', import.meta.url).pathname;
+    const f = fileURLToPath(new URL('../js/tropas.js', import.meta.url));
     let s = fs.readFileSync(f, 'utf8');
     const fecha = new Date().toISOString().slice(0, 10);
     const cuerpo = '{ ' + Object.entries(filas).map(([k, v]) => k + ': ' + v).join(', ') + ' }';

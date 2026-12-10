@@ -1,9 +1,10 @@
 // PL8 · capturas de las maquetas. Uso: node gobierno/maquetas/pl8/capturas.mjs [A B C]
+import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 const { chromium } = createRequire(import.meta.url)('playwright');
 import { spawn } from 'child_process';
-const raiz = new URL('../../../', import.meta.url).pathname;
-const srv = spawn('python3', ['-m', 'http.server', '8791'], { cwd: raiz, stdio: 'ignore' });
+const raiz = fileURLToPath(new URL('../../../', import.meta.url));
+const srv = spawn(process.execPath, [fileURLToPath(new URL('../../../gobierno/servidor.mjs', import.meta.url)), '8791'], { cwd: raiz, stdio: 'ignore' });
 await new Promise(r => setTimeout(r, 800));
 const cuales = process.argv.slice(2).length ? process.argv.slice(2) : ['A', 'B', 'C'];
 const b = await chromium.launch();

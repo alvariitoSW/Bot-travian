@@ -15,12 +15,13 @@
      test/combate-atraviesa.techo.json. El techo es DEUDA MEDIDA, NO TOLERANCIA: son los choques que había el 25/11/2026 y que quedan para el
      paso 2 del Plan A de batallas. Si alguno sube, la prueba falla; cada uno se imprime como «pendiente (paso 2 del Plan A): N». El techo SOLO
      PUEDE BAJAR (las JUGADAS de Ásculo, que no se congelan, solo miden astas): --guarda-techo escribe, para cada escena y tipo, el menor entre el techo que había y lo medido (nunca lo sube). */
+import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 import { spawn } from 'node:child_process';
-const RAIZ = new URL('../', import.meta.url).pathname, PUERTO = 8496;
+const RAIZ = fileURLToPath(new URL('../', import.meta.url)), PUERTO = 8496;
 const { chromium } = createRequire(RAIZ + 'x.js')('playwright');
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
-const ASTAS = new Set(['asta-companero', 'asta-caido', 'asta-rival']), TECHO_F = new URL('./combate-atraviesa.techo.json', import.meta.url).pathname, GUARDA = process.argv.includes('--guarda-techo');
+const ASTAS = new Set(['asta-companero', 'asta-caido', 'asta-rival']), TECHO_F = fileURLToPath(new URL('./combate-atraviesa.techo.json', import.meta.url)), GUARDA = process.argv.includes('--guarda-techo');
 const VIEJO = process.argv.includes('--viejo'), FILTRO = process.argv.slice(2).find(a => !a.startsWith('--')) || '';
 const LP7_MAN = { semilla: 11, nivel: 'normal', fuerzas: { tuyo: 120, centro: 120, amigas: [0, 0], alas: [0, 0], reserva: 0, tiradores: 0 }, lejos: 30, r: null, g: null, rival: { los: 'los galos', Los: 'Galos' }, objetivo: 'Rompe su centro: se lucha hasta el 15 %' };
 const LP7_FAL = { semilla: 11, lejos: 30, unidad: 'hastati', color: '#b8462e', rival: { Los: 'Hastati' }, objetivo: 'Rompe su línea: se lucha hasta el 15 %' };
@@ -47,7 +48,7 @@ const JUGADAS = [
 let srv = null;
 async function servidor() {   /* si otro proceso tumba el servidor a mitad de recorrido, se levanta otra vez */
   if (srv && srv.exitCode === null && !srv.killed) return;
-  srv = spawn('python3', ['-m', 'http.server', String(PUERTO)], { cwd: RAIZ, stdio: 'ignore' }); await new Promise(r => setTimeout(r, 900));
+  srv = spawn(process.execPath, [fileURLToPath(new URL('../gobierno/servidor.mjs', import.meta.url)), String(PUERTO)], { cwd: RAIZ, stdio: 'ignore' }); await new Promise(r => setTimeout(r, 900));
 }
 await servidor();
 const nav = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });

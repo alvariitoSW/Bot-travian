@@ -4,11 +4,12 @@
    window.__muro.fila(6): los 6 más cercanos a la cámara de cada muro (12), su movimiento y su fase. Cifras: desfase entre vecinos ≥ 0,15 s en el
    100 % de los pares (dos que hacen movimientos distintos, o el mismo a ritmos que difieren > 25 %, no van en coro); ≥ 3 variantes de estocada y ≥ 2 de empuje en pantalla a la vez (en algún
    momento); nadie quieto del todo (misma postura) > 1,5 s. Además cuenta las formas de caer de todo el choque (CA16: ≥ 3). */
+import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 import { spawn } from 'node:child_process';
-const RAIZ = new URL('../', import.meta.url).pathname, PUERTO = +(process.env.PUERTO || 8543), BASE = `http://127.0.0.1:${PUERTO}/`;
+const RAIZ = fileURLToPath(new URL('../', import.meta.url)), PUERTO = +(process.env.PUERTO || 8543), BASE = `http://127.0.0.1:${PUERTO}/`;
 const { chromium } = createRequire(RAIZ + 'x.js')('playwright');
-const srv = spawn('python3', ['-m', 'http.server', String(PUERTO), '--bind', '127.0.0.1'], { cwd: RAIZ, stdio: 'ignore' });
+const srv = spawn(process.execPath, [fileURLToPath(new URL('../gobierno/servidor.mjs', import.meta.url)), String(PUERTO), '--bind', '127.0.0.1'], { cwd: RAIZ, stdio: 'ignore' });
 await new Promise(r => setTimeout(r, 900));
 const br = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 let errores = 0, R;

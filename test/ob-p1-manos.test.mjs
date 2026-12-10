@@ -7,11 +7,12 @@
    ≥ 60° en las dos manos (índice, corazón y anular, respecto a la mano abierta); el aspis AGARRADO CON LA MANO (usuario, P5 = B, 05/12):
    la palma izquierda a ≤ 3 cm de la antilabé. La abrazadera (porpax) en el antebrazo ya no cuenta para APTO: se informa su cifra como dato. CA13: de esos 40, todos los de los niveles 0 y 1 llevan el corintio nuevo,
    y toda la 1.ª fila de Argos que se pinta en esos niveles. */
+import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 import { spawn } from 'node:child_process';
-const RAIZ = new URL('../', import.meta.url).pathname, PUERTO = +(process.env.PUERTO || 8547), BASE = `http://127.0.0.1:${PUERTO}/`;
+const RAIZ = fileURLToPath(new URL('../', import.meta.url)), PUERTO = +(process.env.PUERTO || 8547), BASE = `http://127.0.0.1:${PUERTO}/`;
 const { chromium } = createRequire(RAIZ + 'x.js')('playwright');
-const srv = spawn('python3', ['-m', 'http.server', String(PUERTO), '--bind', '127.0.0.1'], { cwd: RAIZ, stdio: 'ignore' });
+const srv = spawn(process.execPath, [fileURLToPath(new URL('../gobierno/servidor.mjs', import.meta.url)), String(PUERTO), '--bind', '127.0.0.1'], { cwd: RAIZ, stdio: 'ignore' });
 await new Promise(r => setTimeout(r, 900));
 const br = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 let errores = 0; const R = {};

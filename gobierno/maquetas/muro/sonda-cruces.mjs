@@ -1,8 +1,9 @@
 // AQVILA OB-P1v8b · sonda de cruces: por cada cruce, qué hace cada hombre (clip, fase), cuánto se apartó al pintarse (sh) y dónde caen regatón y punta. uso: node sonda-cruces.mjs "momento=cede&vista=oficial" "choque30=1&t=19"
+import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module'; import { spawn } from 'node:child_process';
-const RAIZ = new URL('../../../', import.meta.url).pathname, P = 8519, BASE = `http://127.0.0.1:${P}/`;
+const RAIZ = fileURLToPath(new URL('../../../', import.meta.url)), P = 8519, BASE = `http://127.0.0.1:${P}/`;
 const { chromium } = createRequire(RAIZ + 'x.js')('playwright');
-const srv = spawn('python3', ['-m', 'http.server', String(P), '--bind', '127.0.0.1'], { cwd: RAIZ, stdio: 'ignore' });
+const srv = spawn(process.execPath, [fileURLToPath(new URL('../../../gobierno/servidor.mjs', import.meta.url)), String(P), '--bind', '127.0.0.1'], { cwd: RAIZ, stdio: 'ignore' });
 await new Promise(r => setTimeout(r, 900));
 const br = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const qs = process.argv.slice(2);

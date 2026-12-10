@@ -4,11 +4,12 @@
    Deja en gobierno/capturas-tarea/ (1688×780, 30/s, con sonido): VIVA-04-choque.mp4 (el choque, el polvo y la cámara que retrocede y vuelve),
    VIVA-09-huida.mp4 (Argos rompe, abanico, aclamación; la cámara se abre y vuelve a tu hombro), VIVA-08-comba.mp4 (pulsar Arriba y volver a Cerca
    durante la lucha) y VIVA-10-veredicto.jpg (el veredicto tras «Otra vez»), y mide cuánto tarda «Otra vez» en estar jugando (CA27). Semilla 6, bot sensato. */
+import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 import { spawn, execFileSync } from 'node:child_process';
 import { rmSync, mkdtempSync, writeFileSync, mkdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-const RAIZ = new URL('../../../', import.meta.url).pathname, SAL = RAIZ + 'gobierno/capturas-tarea/', FPS = 30, PUERTO = 8564;
+const RAIZ = fileURLToPath(new URL('../../../', import.meta.url)), SAL = RAIZ + 'gobierno/capturas-tarea/', FPS = 30, PUERTO = 8564;
 const { chromium } = createRequire(RAIZ + 'x.js')('playwright'), SIN_AUDIO = process.argv.includes('--sin-audio');
 /* ---- sonido: el inicio real del golpe de cada muestra (s) ---- */
 const ONSET = {};
@@ -45,7 +46,7 @@ function mezcla(sonidos, dura, sal) {
   rmSync(crudo, { force: true });
 }
 mkdirSync(SAL, { recursive: true });
-const srv = spawn('python3', ['-m', 'http.server', String(PUERTO), '--bind', '127.0.0.1'], { cwd: RAIZ, stdio: 'ignore' });
+const srv = spawn(process.execPath, [fileURLToPath(new URL('../../../gobierno/servidor.mjs', import.meta.url)), String(PUERTO), '--bind', '127.0.0.1'], { cwd: RAIZ, stdio: 'ignore' });
 await new Promise(r => setTimeout(r, 900));
 const br = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const errores = [];

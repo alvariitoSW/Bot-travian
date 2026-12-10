@@ -9,12 +9,13 @@
    SONIDO: la maqueta apunta cada sonido (window.__muro.sonidos: instante del reloj, muestra, volumen, pan); aquí se mezclan con ffmpeg desde
    assets/sonido/*.mp3 (se suman aquí; limitador propio y AAC con ffmpeg; sin bucle fijo de fondo), alineando el INICIO REAL del golpe de cada muestra (algunas empiezan con silencio) con el cuadro del evento.
    Al acabar: ffprobe, cuadros repetidos seguidos (hash por cuadro), duración real, y el desfase del audio con el cuadro (CA5). Sale con 1 si algo falla. */
+import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 import { spawn, execFileSync } from 'node:child_process';
 import { mkdirSync, rmSync, statSync, mkdtempSync, writeFileSync, readFileSync, existsSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { tmpdir } from 'node:os';
-const RAIZ = new URL('../../../', import.meta.url).pathname, SAL = RAIZ + 'gobierno/capturas-tarea/';
+const RAIZ = fileURLToPath(new URL('../../../', import.meta.url)), SAL = RAIZ + 'gobierno/capturas-tarea/';
 const { chromium } = createRequire(RAIZ + 'x.js')('playwright');
 const A = process.argv.slice(2), OPC = A.filter(a => a.startsWith('--')), PIDE = A.filter(a => !a.startsWith('--'));
 const X1 = OPC.includes('--1x'), VERT = OPC.includes('--v'), SIN_AUDIO = OPC.includes('--sin-audio'), FPS = 30;
@@ -47,7 +48,7 @@ const CLIPS = {
 const lista = PIDE.length ? PIDE : ['prueba'];
 const SALIDA = (OPC.find(o => o.startsWith('--sal=')) || '').slice(6);
 
-const srv = spawn('python3', ['-m', 'http.server', String(PUERTO), '--bind', '127.0.0.1'], { cwd: RAIZ, stdio: 'ignore' });
+const srv = spawn(process.execPath, [fileURLToPath(new URL('../../../gobierno/servidor.mjs', import.meta.url)), String(PUERTO), '--bind', '127.0.0.1'], { cwd: RAIZ, stdio: 'ignore' });
 await new Promise(r => setTimeout(r, 900));
 const br = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 mkdirSync(SAL, { recursive: true }); let errores = 0, mal = 0;

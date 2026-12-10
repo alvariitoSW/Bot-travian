@@ -2,13 +2,14 @@
    y ES3-horizontal.jpg (844×390) en gobierno/capturas-tarea/: tiradores elegidos, arco de alcance, blanco marcado y una salva en el aire con estelas.
    Comprueba: quinta ficha, estandarte «Honderos 20», botones, tocar un bloque rival lo marca, 0 errores de consola y las llamadas de dibujo
    en el peor momento (salva en el aire, choque): ≤ 30. Uso: node gobierno/maquetas/bloque/captura-es3.mjs [honderos|arqueros|velites] */
+import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 import { spawn } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
-const RAIZ = new URL('../../../', import.meta.url).pathname, PUERTO = 8479, TIPO = process.argv[2] || 'honderos';
+const RAIZ = fileURLToPath(new URL('../../../', import.meta.url)), PUERTO = 8479, TIPO = process.argv[2] || 'honderos';
 const { chromium } = createRequire(RAIZ + 'x.js')('playwright');
 mkdirSync(RAIZ + 'gobierno/capturas-tarea', { recursive: true });
-const srv = spawn('python3', ['-m', 'http.server', String(PUERTO)], { cwd: RAIZ, stdio: 'ignore' });
+const srv = spawn(process.execPath, [fileURLToPath(new URL('../../../gobierno/servidor.mjs', import.meta.url)), String(PUERTO)], { cwd: RAIZ, stdio: 'ignore' });
 await new Promise(r => setTimeout(r, 900));
 const nav = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 let fallos = 0;

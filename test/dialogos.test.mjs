@@ -1,10 +1,11 @@
 // AQVILA — SON9: pruebas de js/dialogos.js (la arenga y las preguntas de los oficiales), sin pantalla. node test/dialogos.test.mjs
+import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 import { existsSync, statSync, readFileSync } from 'node:fs';
 const require = createRequire(import.meta.url);
 require('../js/data.js');
 const Sm = require('../js/simulador.js'), D = require('../js/dialogos.js'), Reg = require('../js/registro.js');
-const RAIZ = new URL('..', import.meta.url).pathname, fallos = [];
+const RAIZ = fileURLToPath(new URL('..', import.meta.url)), fallos = [];
 const ok = (c, t) => { if (!c) fallos.push(t); console.log((c ? 'bien  ' : 'MAL   ') + t); };
 const cerca = (a, b, e) => Math.abs(a - b) <= e;
 

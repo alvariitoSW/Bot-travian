@@ -1,15 +1,16 @@
 /* EB1 · Estado de las batallas: recorre cada tipo de escaramuza a 390×844 (v) y 844×390 (h) y deja capturas en
    gobierno/capturas-tarea/EB1-*.jpg. Solo mira: no cambia nada del juego. Cuenta errores de consola por escena.
    Uso: node gobierno/maquetas/bloque/captura-eb1.mjs [solo=clave1,clave2] [dpr=2] */
+import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 import { spawn } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
-const RAIZ = new URL('../../../', import.meta.url).pathname, PUERTO = 8491;
+const RAIZ = fileURLToPath(new URL('../../../', import.meta.url)), PUERTO = 8491;
 const op = Object.fromEntries(process.argv.slice(2).filter(a => a.includes('=')).map(a => a.split('=')));
 const SOLO = op.solo ? op.solo.split(',') : null, DPR = +(op.dpr || 2);
 const { chromium } = createRequire(RAIZ + 'x.js')('playwright');
 mkdirSync(RAIZ + 'gobierno/capturas-tarea', { recursive: true });
-const srv = spawn('python3', ['-m', 'http.server', String(PUERTO)], { cwd: RAIZ, stdio: 'ignore' });
+const srv = spawn(process.execPath, [fileURLToPath(new URL('../../../gobierno/servidor.mjs', import.meta.url)), String(PUERTO)], { cwd: RAIZ, stdio: 'ignore' });
 await new Promise(r => setTimeout(r, 900));
 const nav = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const URL0 = `http://localhost:${PUERTO}/`, informe = {};

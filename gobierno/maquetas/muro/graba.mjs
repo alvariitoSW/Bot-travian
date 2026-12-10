@@ -4,11 +4,12 @@
    El reloj lo lleva este guion (&manual=1 y window.__muro.cuadro(dt)): cada cuadro avanza 1/30 s justo y se fotografía, así el vídeo va a su
    velocidad real aunque aquí se pinte por software (grabar la pantalla en vivo daría 5 cuadros por segundo y no enseñaría el movimiento).
    Chromium con --use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader; ffmpeg monta el .webm (VP9, ≤ 3 MB) y la hoja. */
+import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 import { spawn, execFileSync } from 'node:child_process';
 import { mkdirSync, rmSync, statSync, mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-const RAIZ = new URL('../../../', import.meta.url).pathname, PUERTO = 8519, BASE = `http://127.0.0.1:${PUERTO}/`, SAL = RAIZ + 'gobierno/capturas-tarea/';
+const RAIZ = fileURLToPath(new URL('../../../', import.meta.url)), PUERTO = 8519, BASE = `http://127.0.0.1:${PUERTO}/`, SAL = RAIZ + 'gobierno/capturas-tarea/';
 const { chromium } = createRequire(RAIZ + 'x.js')('playwright');
 const arg = process.argv.slice(2), TIRAS = arg.includes('--tiras'), PIDE = arg.filter(a => !a.startsWith('--'));
 /* [nombre, parámetros, segundos, cuadros de calentamiento] */
@@ -19,7 +20,7 @@ const VIDEOS = [
   ['choque-oficial', 'momento=marcha&vivo=1&auto=1', 12, 0]
 ].filter(v => !PIDE.length || PIDE.includes(v[0]));
 const CLIPS = ['guardia1', 'cubre', 'segunda', 'alta1', 'andarG', 'andarA', 'empujeG', 'empujeQG', 'lanzada1', 'lanzada2', 'encaja', 'encaja2', 'abierto', 'caer1', 'caer2', 'caer3', 'huir'].filter(c => !PIDE.length || PIDE.includes(c));
-const srv = spawn('python3', ['-m', 'http.server', String(PUERTO), '--bind', '127.0.0.1'], { cwd: RAIZ, stdio: 'ignore' });
+const srv = spawn(process.execPath, [fileURLToPath(new URL('../../../gobierno/servidor.mjs', import.meta.url)), String(PUERTO), '--bind', '127.0.0.1'], { cwd: RAIZ, stdio: 'ignore' });
 await new Promise(r => setTimeout(r, 900));
 const br = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 mkdirSync(SAL, { recursive: true }); let errores = 0;

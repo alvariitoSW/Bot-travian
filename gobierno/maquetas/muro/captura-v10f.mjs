@@ -1,11 +1,12 @@
 /* AQVILA · OB-P1v10f · Capturas del duelo (844×390, 1×): parada con chispazo, rival abierto y lanza encendida del aviso.
    node gobierno/maquetas/muro/captura-v10f.mjs antes|despues → gobierno/capturas-tarea/OB-P1v10f-{duelo-parada,duelo-abierto,lanza}-<fase>.jpg */
+import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 import { spawn } from 'node:child_process';
-const RAIZ = new URL('../../../', import.meta.url).pathname, PUERTO = 8523, BASE = `http://127.0.0.1:${PUERTO}/`, OUT = RAIZ + 'gobierno/capturas-tarea/';
+const RAIZ = fileURLToPath(new URL('../../../', import.meta.url)), PUERTO = 8523, BASE = `http://127.0.0.1:${PUERTO}/`, OUT = RAIZ + 'gobierno/capturas-tarea/';
 const { chromium } = createRequire(RAIZ + 'x.js')('playwright');
 const FASE = process.argv[2] || 'despues';
-const srv = spawn('python3', ['-m', 'http.server', String(PUERTO), '--bind', '127.0.0.1'], { cwd: RAIZ, stdio: 'ignore' });
+const srv = spawn(process.execPath, [fileURLToPath(new URL('../../../gobierno/servidor.mjs', import.meta.url)), String(PUERTO), '--bind', '127.0.0.1'], { cwd: RAIZ, stdio: 'ignore' });
 await new Promise(r => setTimeout(r, 900));
 const br = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 let errores = 0;

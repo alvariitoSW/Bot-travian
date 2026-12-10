@@ -1,4 +1,5 @@
 // AQVILA — SON1-b: pruebas puras de js/voces.js (Node): node test/voces.test.mjs
+import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 const V = createRequire(import.meta.url)('../js/voces.js'), fallos = [];
 const ok = (c, t) => { if (!c) fallos.push(t); console.log((c ? 'bien  ' : 'MAL   ') + t); };
@@ -22,7 +23,7 @@ ok(F.filter(f => f.grupo === 'aclamacion').every(f => f.ev === 'victoria' || f.e
 ok(F.filter(f => f.grupo === 'orden').every(f => f.quien === 'centurion' || f.quien === 'optio'), '«orden» solo del centurión u optio');
 // SON2: voz hablada. Cada frase romana trae su pronunciación y su mp3; los gritos griegos también
 import { existsSync, statSync } from 'node:fs';
-const RAIZ = new URL('..', import.meta.url).pathname, rom = F.filter(f => f.quien !== 'enemigo');
+const RAIZ = fileURLToPath(new URL('..', import.meta.url)), rom = F.filter(f => f.quien !== 'enemigo');
 ok(rom.every(f => typeof f.pron === 'string' && f.pron.length > 2), `las ${rom.length} frases romanas traen «pron» (latín restituido para voz española)`);
 ok(F.filter(f => f.quien === 'enemigo').every(f => !f.pron), 'el enemigo no lleva «pron» (sin idiomas inventados)');
 ok(!rom.some(f => /[vVjJ]|ae|oe|ph|ch|qu(?![aeio])|ñ|ll/.test(f.pron.replace(/Boues/, ''))), 'pron: sin v, j, ae, oe, ph, ch ni ll (se escribe como suena)');

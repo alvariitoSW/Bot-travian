@@ -7,14 +7,15 @@
      en manchas: se cuentan las redondas de ≥ 3 px, se mide el destello y cuántos cuadros se ven.
    · CA3/CA4/CA5: del registro de la maqueta (window.__muro.fases / parones / tirones / eventos / sonidos).
    --2x: deviceScaleFactor 2 (las cifras en píxeles se dan en píxeles de PANTALLA = de dispositivo / 2). --entregables: guarda MUR-06-rojo.jpg y MUR-07-chispas.jpg en gobierno/capturas-tarea/. */
+import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 import { spawn } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
-const RAIZ = new URL('../../../', import.meta.url).pathname, SAL = RAIZ + 'gobierno/capturas-tarea/';
+const RAIZ = fileURLToPath(new URL('../../../', import.meta.url)), SAL = RAIZ + 'gobierno/capturas-tarea/';
 const { chromium } = createRequire(RAIZ + 'x.js')('playwright');
 const OPC = process.argv.slice(2), DSF = OPC.includes('--2x') ? 2 : 1, ENTREG = OPC.includes('--entregables'), N = +((OPC.find(o => o.startsWith('--n=')) || '--n=10').slice(4));
 const PUERTO = +(process.env.PUERTO || 8532), BASE = `http://127.0.0.1:${PUERTO}/gobierno/maquetas/muro/?`;
-const srv = spawn('python3', ['-m', 'http.server', String(PUERTO), '--bind', '127.0.0.1'], { cwd: RAIZ, stdio: 'ignore' });
+const srv = spawn(process.execPath, [fileURLToPath(new URL('../../../gobierno/servidor.mjs', import.meta.url)), String(PUERTO), '--bind', '127.0.0.1'], { cwd: RAIZ, stdio: 'ignore' });
 await new Promise(r => setTimeout(r, 900));
 const br = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 let errores = 0; const FILAS = [];

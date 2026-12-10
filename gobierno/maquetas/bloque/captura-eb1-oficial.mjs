@@ -1,10 +1,11 @@
 /* EB1 · Vista del oficial hoy (falange contra manípulos y testudo): capturas EB1-oficial-*.jpg. Solo mira.
    Uso: node gobierno/maquetas/bloque/captura-eb1-oficial.mjs */
+import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 import { spawn } from 'node:child_process';
-const RAIZ = new URL('../../../', import.meta.url).pathname, PUERTO = 8492;
+const RAIZ = fileURLToPath(new URL('../../../', import.meta.url)), PUERTO = 8492;
 const { chromium } = createRequire(RAIZ + 'x.js')('playwright');
-const srv = spawn('python3', ['-m', 'http.server', String(PUERTO)], { cwd: RAIZ, stdio: 'ignore' });
+const srv = spawn(process.execPath, [fileURLToPath(new URL('../../../gobierno/servidor.mjs', import.meta.url)), String(PUERTO)], { cwd: RAIZ, stdio: 'ignore' });
 await new Promise(r => setTimeout(r, 900));
 const nav = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const CASOS = [['falange', 'gobierno/maquetas/falange/?rival=manipulos&semilla=7&nivel=normal&vista=oficial&fase=picas'],

@@ -9,13 +9,14 @@
    vida.js, se pasa a mano): ≥ 2 carreras distintas entre los fugitivos (las de soldados.js); a los 3 s de la rotura, ≥ 1,5 m de media al vecino
    más cercano entre los que ya corren (≥ 0,5 s huyendo); tus hombres no se mueven más de 5 m desde la rotura (8 s); aclaman ≥ 2 s.
    Con --capturas, además VIVA-09-huida.jpg (3 s tras la rotura) y VIVA-09-campo.jpg (tras el veredicto, sin el cartel, desde detrás de los tuyos). */
+import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 import { spawn } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
-const RAIZ = new URL('../', import.meta.url).pathname, PUERTO = 8561, BASE = `http://127.0.0.1:${PUERTO}/`;
+const RAIZ = fileURLToPath(new URL('../', import.meta.url)), PUERTO = 8561, BASE = `http://127.0.0.1:${PUERTO}/`;
 const { chromium } = createRequire(RAIZ + 'x.js')('playwright');
 const CAPTURAS = process.argv.includes('--capturas'), DIR = RAIZ + 'gobierno/capturas-tarea/';
-const srv = spawn('python3', ['-m', 'http.server', String(PUERTO), '--bind', '127.0.0.1'], { cwd: RAIZ, stdio: 'ignore' });
+const srv = spawn(process.execPath, [fileURLToPath(new URL('../gobierno/servidor.mjs', import.meta.url)), String(PUERTO), '--bind', '127.0.0.1'], { cwd: RAIZ, stdio: 'ignore' });
 await new Promise(r => setTimeout(r, 900));
 const br = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 let errores = 0, mal = 0;

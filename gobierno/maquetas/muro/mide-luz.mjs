@@ -7,10 +7,11 @@
    CA23 (VIVA-5) b23: ?batalla=1&semilla=1, 0,5–1 s tras el primer contacto, de hombro y de arriba: polvo a la vista en ≥ 80 % del frente
         trabado y la línea de contacto visible en ≥ 70 % de su largo (con y sin polvo, misma vara que CA9). Capturas VIVA-04-choque(-arriba).
    Deja capturas en --sal: MUR-01-muros (s 9), MUR-02-contacto (s 13), MUR-02-contacto-v (s 13 vertical), MUR-03-caidos (s 19) y otras. */
+import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 import { spawn } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
-const RAIZ = new URL('../../../', import.meta.url).pathname, PUERTO = 8523, BASE = `http://127.0.0.1:${PUERTO}/`;
+const RAIZ = fileURLToPath(new URL('../../../', import.meta.url)), PUERTO = 8523, BASE = `http://127.0.0.1:${PUERTO}/`;
 const { chromium } = createRequire(RAIZ + 'x.js')('playwright');
 const arg = (k, d) => { const a = process.argv.find(x => x.startsWith('--' + k + '=')); return a ? a.slice(k.length + 3) : d; };
 const SAL = arg('sal', '/tmp/mide-luz/').replace(/\/?$/, '/'), DPR = process.argv.includes('--2x') ? 2 : 1, SOLO = arg('solo', '');
@@ -127,7 +128,7 @@ function dom(duelo) {
   return r;
 }
 
-const srv = spawn('python3', ['-m', 'http.server', String(PUERTO), '--bind', '127.0.0.1'], { cwd: RAIZ, stdio: 'ignore' });
+const srv = spawn(process.execPath, [fileURLToPath(new URL('../../../gobierno/servidor.mjs', import.meta.url)), String(PUERTO), '--bind', '127.0.0.1'], { cwd: RAIZ, stdio: 'ignore' });
 await new Promise(r => setTimeout(r, 900));
 const br = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 let errores = 0; const todo = {};

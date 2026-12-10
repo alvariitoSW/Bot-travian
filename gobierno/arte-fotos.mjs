@@ -71,7 +71,7 @@ await mkdir(join(AQUI, 'arte-fotos'), { recursive: true });
 const faltan = []; for (const p of piezas) if (todas || !(await existe(join(RAIZ, p.foto)))) faltan.push(p);
 if (faltan.length && !soloLista) {
   const { chromium } = req('playwright');
-  const srv = spawn('python3', ['-m', 'http.server', '8796', '-d', RAIZ], { stdio: 'ignore' }); await new Promise(r => setTimeout(r, 1200));
+  const srv = spawn(process.execPath, [fileURLToPath(new URL('../gobierno/servidor.mjs', import.meta.url)), '8796', '-d', RAIZ], { stdio: 'ignore' }); await new Promise(r => setTimeout(r, 1200));
   const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
   try {
     for (const p of faltan) {

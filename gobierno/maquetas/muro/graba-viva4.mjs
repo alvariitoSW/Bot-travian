@@ -3,11 +3,12 @@
    Deja en gobierno/capturas-tarea/: VIVA-01-arenga.jpg (durante la arenga), VIVA-06-orden.jpg (el texto de «¡Empujad!» en pantalla),
    VIVA-06-orden.mp4 (7 s, 1688×780, 30/s, con sonido: tocas «¡Empujad!», el capitán lo dice, el muro contesta y gana suelo) y
    VIVA-11-derrota.jpg (el veredicto con su línea de causa; bot pasivo). Las voces van en window.__muro.sonidos como '../voces/<id>'. */
+import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 import { spawn, execFileSync } from 'node:child_process';
 import { rmSync, mkdtempSync, writeFileSync, mkdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-const RAIZ = new URL('../../../', import.meta.url).pathname, SAL = RAIZ + 'gobierno/capturas-tarea/', FPS = 30, PUERTO = 8563;
+const RAIZ = fileURLToPath(new URL('../../../', import.meta.url)), SAL = RAIZ + 'gobierno/capturas-tarea/', FPS = 30, PUERTO = 8563;
 const { chromium } = createRequire(RAIZ + 'x.js')('playwright'), SIN_AUDIO = process.argv.includes('--sin-audio');
 /* ---- sonido: el inicio real del golpe de cada muestra (s) ---- */
 const ONSET = {};
@@ -44,7 +45,7 @@ function mezcla(sonidos, dura, sal) {
   rmSync(crudo, { force: true });
 }
 mkdirSync(SAL, { recursive: true });
-const srv = spawn('python3', ['-m', 'http.server', String(PUERTO), '--bind', '127.0.0.1'], { cwd: RAIZ, stdio: 'ignore' });
+const srv = spawn(process.execPath, [fileURLToPath(new URL('../../../gobierno/servidor.mjs', import.meta.url)), String(PUERTO), '--bind', '127.0.0.1'], { cwd: RAIZ, stdio: 'ignore' });
 await new Promise(r => setTimeout(r, 900));
 const br = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const errores = [];

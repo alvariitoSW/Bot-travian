@@ -8,11 +8,12 @@
    · ningún hueco > 1,0 s entre dos sonidos desde el segundo 8 (sin bucle de fondo; el silencio real del vídeo lo mide ffmpeg en el parte);
    · el choque suena más fuerte que la marcha (suma de volúmenes en su segundo frente a la media por segundo de 2–7 s);
    · 0 errores de consola. */
+import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 import { spawn } from 'node:child_process';
-const RAIZ = new URL('../', import.meta.url).pathname, PUERTO = +(process.env.PUERTO || 8571), BASE = `http://127.0.0.1:${PUERTO}/`;
+const RAIZ = fileURLToPath(new URL('../', import.meta.url)), PUERTO = +(process.env.PUERTO || 8571), BASE = `http://127.0.0.1:${PUERTO}/`;
 const { chromium } = createRequire(RAIZ + 'x.js')('playwright');
-const srv = spawn('python3', ['-m', 'http.server', String(PUERTO), '--bind', '127.0.0.1'], { cwd: RAIZ, stdio: 'ignore' });
+const srv = spawn(process.execPath, [fileURLToPath(new URL('../gobierno/servidor.mjs', import.meta.url)), String(PUERTO), '--bind', '127.0.0.1'], { cwd: RAIZ, stdio: 'ignore' });
 await new Promise(r => setTimeout(r, 900));
 const br = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 let errores = 0, mal = 0, R, VP, VS;

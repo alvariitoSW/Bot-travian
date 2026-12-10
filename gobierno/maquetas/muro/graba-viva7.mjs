@@ -2,11 +2,12 @@
    (window.__muro.sonidos) como graba-viva4/5 y mide: astats por segundo (RMS), silencedetect (-40 dB, 1 s) y los resúmenes de marcha y choque.
    node gobierno/maquetas/muro/graba-viva7.mjs [--solo=s3|s2] [--sal=carpeta]
    s3 = semilla 3, bot sensato; s2 = semilla 2, bot pasivo. Deja VIVA7-<s3|s2>.wav y .mp3 en gobierno/capturas-tarea/ (o --sal). */
+import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 import { spawn, spawnSync, execFileSync } from 'node:child_process';
 import { rmSync, writeFileSync, mkdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-const RAIZ = new URL('../../../', import.meta.url).pathname, PUERTO = 8567, HZ0 = 48000;
+const RAIZ = fileURLToPath(new URL('../../../', import.meta.url)), PUERTO = 8567, HZ0 = 48000;
 const ARG = n => (process.argv.find(a => a.startsWith('--' + n + '=')) || '').slice(n.length + 3);
 const SAL = ARG('sal') || RAIZ + 'gobierno/capturas-tarea/';
 const { chromium } = createRequire(RAIZ + 'x.js')('playwright');
@@ -46,7 +47,7 @@ function mezcla(sonidos, dura, sal) {
 }
 
 mkdirSync(SAL, { recursive: true });
-const srv = spawn('python3', ['-m', 'http.server', String(PUERTO), '--bind', '127.0.0.1'], { cwd: RAIZ, stdio: 'ignore' });
+const srv = spawn(process.execPath, [fileURLToPath(new URL('../../../gobierno/servidor.mjs', import.meta.url)), String(PUERTO), '--bind', '127.0.0.1'], { cwd: RAIZ, stdio: 'ignore' });
 await new Promise(r => setTimeout(r, 900));
 const br = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const errores = [];

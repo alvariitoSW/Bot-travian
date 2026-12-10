@@ -1,9 +1,10 @@
 /* FU3 · mirar la falange de cerca: vista del oficial con las picas bajadas (captura a mano, no es juez) */
+import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 const { chromium } = createRequire(import.meta.url)('playwright');
 import { spawn } from 'node:child_process';
-const RAIZ = new URL('../../../', import.meta.url).pathname, PUERTO = 8478;
-const srv = spawn('python3', ['-m', 'http.server', String(PUERTO)], { cwd: RAIZ, stdio: 'ignore' });
+const RAIZ = fileURLToPath(new URL('../../../', import.meta.url)), PUERTO = 8478;
+const srv = spawn(process.execPath, [fileURLToPath(new URL('../../../gobierno/servidor.mjs', import.meta.url)), String(PUERTO)], { cwd: RAIZ, stdio: 'ignore' });
 await new Promise(r => setTimeout(r, 1500));
 const nav = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 try {

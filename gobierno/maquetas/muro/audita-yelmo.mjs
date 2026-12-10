@@ -4,9 +4,10 @@
    degeneradas (0), normales hacia fuera (%), aristas abiertas fuera del borde de abajo previsto (0), tamaño (cm) y lo que separa el yelmo del
    cuenco viejo (informativo: a quien lleva el nuevo se le pliega) y de la cabeza (nada dentro: cada punto de la cabeza que cubre el yelmo queda por
    debajo de su casco, en el nivel fino y en el de lejos). */
+import { fileURLToPath } from 'node:url';
 import { readFileSync } from 'node:fs';
 import { hazYelmo, puntosCabeza, CENTRO } from './yelmo.js';
-const RAIZ = new URL('../../../', import.meta.url).pathname;
+const RAIZ = fileURLToPath(new URL('../../../', import.meta.url));
 
 export function cargaNivel(suf = '') {
   const j = JSON.parse(readFileSync(RAIZ + `assets/soldados/hoplita${suf}.json`, 'utf8')), b = readFileSync(RAIZ + `assets/soldados/hoplita${suf}.bin`), buf = b.buffer.slice(b.byteOffset, b.byteOffset + b.length);

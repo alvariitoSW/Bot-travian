@@ -5,11 +5,11 @@
 import { createRequire } from 'module';
 import { spawn } from 'child_process';
 import { writeFileSync } from 'fs';
-import { fileURLToPath } from 'url';
+import { fileURLToPath, fileURLToPath } from 'url';
 import { dirname, join } from 'path';
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..'), { chromium } = createRequire(import.meta.url)('playwright'), PUERTO = +(process.argv[2] || 8737);
-const srv = spawn('python3', ['-m', 'http.server', String(PUERTO)], { cwd: RAIZ, stdio: 'ignore' });
+const srv = spawn(process.execPath, [fileURLToPath(new URL('../../../gobierno/servidor.mjs', import.meta.url)), String(PUERTO)], { cwd: RAIZ, stdio: 'ignore' });
 await new Promise(r => setTimeout(r, 1200));
 const nav = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'] });
 const ESPIA = `(() => { const S = window.Sonido, c = window.__son7 = { grupos: {}, n: 0, fondo: {} }; const t = S.toca;

@@ -5,11 +5,12 @@
       de la parte de arriba de la captura no es rojo;
    3. en Ásculo la bruma no tapa las tropas: a la distancia de juego hay menos de un 10 % de bruma.
    Y 0 errores de consola. Uso: node test/graficos-bt1.mjs */
+import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 import { spawn } from 'node:child_process';
-const RAIZ = new URL('../', import.meta.url).pathname, PUERTO = 8494;
+const RAIZ = fileURLToPath(new URL('../', import.meta.url)), PUERTO = 8494;
 const { chromium } = createRequire(RAIZ + 'x.js')('playwright');
-const srv = spawn('python3', ['-m', 'http.server', String(PUERTO)], { cwd: RAIZ, stdio: 'ignore' });
+const srv = spawn(process.execPath, [fileURLToPath(new URL('../gobierno/servidor.mjs', import.meta.url)), String(PUERTO)], { cwd: RAIZ, stdio: 'ignore' });
 await new Promise(r => setTimeout(r, 900));
 const nav = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const URL0 = `http://localhost:${PUERTO}/`;

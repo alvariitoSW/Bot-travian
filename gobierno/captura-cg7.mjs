@@ -2,11 +2,11 @@
    Uso: node gobierno/captura-cg7.mjs   → gobierno/capturas-tarea/CG7-*.jpg. Sale con código 1 si hay errores de consola o de página. */
 import { createRequire } from 'node:module';
 import { spawn } from 'child_process';
-import { fileURLToPath } from 'url';
+import { fileURLToPath, fileURLToPath } from 'url';
 import { dirname, join } from 'path';
 const { chromium } = createRequire(import.meta.url)('playwright');
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..'), SAL = join(RAIZ, 'gobierno/capturas-tarea'), PUERTO = 8793;
-const srv = spawn('python3', ['-m', 'http.server', String(PUERTO)], { cwd: RAIZ, stdio: 'ignore' });
+const srv = spawn(process.execPath, [fileURLToPath(new URL('../gobierno/servidor.mjs', import.meta.url)), String(PUERTO)], { cwd: RAIZ, stdio: 'ignore' });
 const espera = ms => new Promise(r => setTimeout(r, ms));
 const errores = [];
 let nav;

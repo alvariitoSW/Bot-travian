@@ -8,12 +8,13 @@
    - VIVA-1 · CA5: 1 botón de silencio (🔊/🔇) que no tapa nada, en vertical y en horizontal; el sonido arranca al primer toque y el botón lo calla.
    - Captura: gobierno/capturas-tarea/MUR-11-pagina-v.jpg (Pixel 5 horizontal, escala del propio Pixel 5).
    Sale con código 1 si algo falla. */
+import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 import { execFileSync } from 'node:child_process';
 import { createServer } from 'node:http';
 import { readFileSync, readdirSync, statSync, existsSync, rmSync } from 'node:fs';
 import { extname, join, normalize } from 'node:path';
-const RAIZ = new URL('../../../', import.meta.url).pathname;
+const RAIZ = fileURLToPath(new URL('../../../', import.meta.url));
 const { chromium, devices } = createRequire(RAIZ + 'x.js')('playwright');
 const DIR = process.argv[2] || process.env.PAGINA_DIR || '/tmp/claude-0/s/358885421730/scratchpad/pagina-v9';
 const HONDA = '/a/b/c/d/', PUERTO = +(process.env.PUERTO || 8541), URL0 = `http://127.0.0.1:${PUERTO}${HONDA}`;

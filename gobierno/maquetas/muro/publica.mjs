@@ -5,9 +5,10 @@
      «sube tres carpetas», que en un móvil servido desde una ruta más honda se salía del Artifact (no bajaba nada y se quedaba en
      «Formando el muro…»). Sin base, las rutas son relativas a la página, sea cual sea su profundidad.
    - Añade la botonera «Momentos» (con «Ver en vídeo») que solo existe en la publicada. */
+import { fileURLToPath } from 'node:url';
 import { readFileSync, writeFileSync, mkdirSync, copyFileSync, readdirSync, statSync } from 'node:fs';
 import { dirname } from 'node:path';
-const RAIZ = new URL('../../../', import.meta.url).pathname, SAL = process.argv[2];
+const RAIZ = fileURLToPath(new URL('../../../', import.meta.url)), SAL = process.argv[2];
 if (!SAL) { console.log('Uso: node gobierno/maquetas/muro/publica.mjs <carpeta>'); process.exit(1); }
 const copia = f => { mkdirSync(dirname(SAL + '/' + f), { recursive: true }); copyFileSync(RAIZ + f, SAL + '/' + f); };
 const lista = JSON.parse(readFileSync(RAIZ + 'gobierno/maquetas/muro/archivos.json', 'utf8')).archivos.filter(f => !f.endsWith('/index.html'));

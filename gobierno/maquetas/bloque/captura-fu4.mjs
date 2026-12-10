@@ -4,14 +4,15 @@
    fin-844/390 (la tarjeta del final). Comprueba: 0 errores de consola, llamadas de dibujo ≤ 30, el rival montado, el rótulo y el
    objetivo del rival, y la física (Fi.medir: puntas dentro de cuerpos, distancia mínima). testudo y manípulo: que cargan sin errores.
    Uso: node gobierno/maquetas/bloque/captura-fu4.mjs [caso,caso,...] */
+import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 import { spawn } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
-const RAIZ = new URL('../../../', import.meta.url).pathname, PUERTO = 8478;
+const RAIZ = fileURLToPath(new URL('../../../', import.meta.url)), PUERTO = 8478;
 const { chromium } = createRequire(RAIZ + 'x.js')('playwright');
 const CASOS = (process.argv[2] || 'elefantes-844,elefantes-390,manipulos-844,manipulos-390,oficial-844,oficial-390,fin-844,fin-390,caballeria-844,testudo-390,manipulo-390').split(',');
 mkdirSync(RAIZ + 'gobierno/capturas-tarea', { recursive: true });
-const srv = spawn('python3', ['-m', 'http.server', String(PUERTO)], { cwd: RAIZ, stdio: 'ignore' });
+const srv = spawn(process.execPath, [fileURLToPath(new URL('../../../gobierno/servidor.mjs', import.meta.url)), String(PUERTO)], { cwd: RAIZ, stdio: 'ignore' });
 await new Promise(r => setTimeout(r, 900));
 const nav = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 let fallos = 0;

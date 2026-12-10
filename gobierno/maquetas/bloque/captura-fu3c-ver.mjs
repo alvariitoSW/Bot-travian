@@ -4,14 +4,15 @@
    (h.picaRota = true, como lo hace falange-rivales.js al romperse una pica) y la cámara se coloca cerca con __bloque.vista.fija().
    Comprueba: 0 errores de consola, llamadas de dibujo ≤ 30, hay muñones y pila dibujados.
    Uso: node gobierno/maquetas/bloque/captura-fu3c-ver.mjs [caso,caso,...] */
+import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 import { spawn } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
-const RAIZ = new URL('../../../', import.meta.url).pathname, PUERTO = 8478;
+const RAIZ = fileURLToPath(new URL('../../../', import.meta.url)), PUERTO = 8478;
 const { chromium } = createRequire(RAIZ + 'x.js')('playwright');
 const CASOS = (process.argv[2] || 'munon-390,munon-844,pila-844,brazos-844,brazos-390,diagonal-390').split(',');
 mkdirSync(RAIZ + 'gobierno/capturas-tarea', { recursive: true });
-const srv = spawn('python3', ['-m', 'http.server', String(PUERTO)], { cwd: RAIZ, stdio: 'ignore' });
+const srv = spawn(process.execPath, [fileURLToPath(new URL('../../../gobierno/servidor.mjs', import.meta.url)), String(PUERTO)], { cwd: RAIZ, stdio: 'ignore' });
 await new Promise(r => setTimeout(r, 900));
 const nav = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 let fallos = 0;

@@ -2,10 +2,11 @@
    Sirve la raíz del repositorio (python3 -m http.server), abre la página en Chromium con render por software, espera a que carguen los modelos
    y deja en gobierno/capturas-tarea/ OB-P1-<momento>.jpg a 844×390 (y una 390×844 de cada vista). Sin errores de consola.
    --archivos: además escribe gobierno/maquetas/muro/archivos.json con TODO lo que carga la página (rutas desde la raíz). */
+import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 import { spawn } from 'node:child_process';
 import { writeFileSync, mkdirSync } from 'node:fs';
-const RAIZ = new URL('../../../', import.meta.url).pathname, PUERTO = 8517, BASE = `http://127.0.0.1:${PUERTO}/`;
+const RAIZ = fileURLToPath(new URL('../../../', import.meta.url)), PUERTO = 8517, BASE = `http://127.0.0.1:${PUERTO}/`;
 const { chromium } = createRequire(RAIZ + 'x.js')('playwright');
 const ARCHIVOS = process.argv.includes('--archivos'), PIDE = process.argv.slice(2).filter(a => !a.startsWith('--'));
 /* [nombre, parámetros, ancho, alto] */
@@ -15,7 +16,7 @@ const TOMAS = [
   ['huida', 'momento=huida', 844, 390], ['caidos-arriba', 'momento=caidos&vista=arriba', 844, 390], ['huida-oficial', 'momento=huida&vista=oficial', 844, 390],
   ['oficial-vertical', 'momento=rojo', 390, 844], ['arriba-vertical', 'momento=cede', 390, 844]
 ].filter(t => !PIDE.length || PIDE.some(p => t[0].includes(p)));
-const srv = spawn('python3', ['-m', 'http.server', String(PUERTO), '--bind', '127.0.0.1'], { cwd: RAIZ, stdio: 'ignore' });
+const srv = spawn(process.execPath, [fileURLToPath(new URL('../../../gobierno/servidor.mjs', import.meta.url)), String(PUERTO), '--bind', '127.0.0.1'], { cwd: RAIZ, stdio: 'ignore' });
 await new Promise(r => setTimeout(r, 900));
 const br = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const cargados = new Set(); let errores = 0;

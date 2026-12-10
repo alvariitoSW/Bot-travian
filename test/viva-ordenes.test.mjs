@@ -5,12 +5,13 @@
    CA19: «¡Empujad!» con el muro sin agotar gana ≥ 0,5 m en ≤ 5 s en ≥ 4 de 5 semillas; después jadean 8–15 s, empujando menos, y se oye (voz de cansancio).
    CA20: la arenga es UNA frase, ≤ 4 s, con su voz grabada; el muro contesta y alza los escudos.
    Pase de VIVA-2: la derrota trae UNA línea de causa sacada del diario (bot pasivo: «No mandaste avanzar…»). */
+import { fileURLToPath } from 'node:url';
 import { readFileSync, existsSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { crearBatallaViva, VIVA, causaDerrota } from '../js/batalla/viva.js';
 import { crearVida } from '../gobierno/maquetas/muro/vida.js';
 
-const DT = 1 / 30, RAIZ = new URL('../', import.meta.url).pathname;
+const DT = 1 / 30, RAIZ = fileURLToPath(new URL('../', import.meta.url));
 let bien = 0, mal = 0;
 const ok = (c, txt) => { if (c) bien++; else mal++; console.log((c ? 'bien ' : 'MAL  ') + txt); };
 const f2 = x => (Math.round(x * 100) / 100).toFixed(2).replace('.', ',');

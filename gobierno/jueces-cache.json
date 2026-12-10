@@ -95,149 +95,149 @@
   "fecha": "2026-12-01T20:53:08.110Z"
  },
  "area:test/guerra.test.mjs": {
-  "huella": "9ca648afa6cccf16",
+  "huella": "a5efbd9f8872c868",
   "ok": true,
-  "fecha": "2026-11-30T15:50:42.587Z"
+  "fecha": "2026-12-10T17:39:10.757Z"
  },
  "area:test/guerra-juego.test.mjs": {
-  "huella": "c4afee632f601904",
+  "huella": "b9f76482882cd08a",
   "ok": true,
-  "fecha": "2026-12-08T10:49:22.389Z"
+  "fecha": "2026-12-10T17:39:23.342Z"
  },
  "area:test/simulador.test.mjs": {
-  "huella": "4e0eaae862debf38",
+  "huella": "c66c6d0725111b6c",
   "ok": true,
-  "fecha": "2026-11-30T15:50:58.122Z"
+  "fecha": "2026-12-10T17:39:42.684Z"
  },
  "area:test/maniobra.test.mjs": {
-  "huella": "d26c820e94694d86",
+  "huella": "daf6ed826423d5a3",
   "ok": true,
-  "fecha": "2026-11-30T15:50:58.230Z"
+  "fecha": "2026-12-10T17:39:43.146Z"
  },
  "area:test/campo.test.mjs": {
-  "huella": "f1d78636e2176b0c",
+  "huella": "5ed03fef9d504aa0",
   "ok": true,
-  "fecha": "2026-12-08T10:49:28.759Z"
+  "fecha": "2026-12-10T17:39:53.220Z"
  },
  "area:test/nb7.test.mjs": {
-  "huella": "44a26f998a7aaa97",
+  "huella": "7aff29e5cc64a587",
   "ok": true,
-  "fecha": "2026-12-08T10:50:28.218Z"
+  "fecha": "2026-12-10T17:42:03.858Z"
  },
  "area:test/falange.test.mjs": {
-  "huella": "70e9abea59ff0e1d",
+  "huella": "7c9b0fa78e795468",
   "ok": true,
-  "fecha": "2026-11-30T15:53:35.711Z"
+  "fecha": "2026-12-10T19:29:40.122Z"
  },
  "area:test/falange-rivales.test.mjs": {
-  "huella": "bffe87ce8c97a8b3",
+  "huella": "48d5215a15398afc",
   "ok": true,
-  "fecha": "2026-11-30T15:54:11.329Z"
+  "fecha": "2026-12-10T17:51:44.376Z"
  },
  "area:test/bloque.test.mjs": {
-  "huella": "5e3fe1fb00273815",
+  "huella": "081eaf3702180cca",
   "ok": true,
-  "fecha": "2026-11-30T15:54:12.240Z"
+  "fecha": "2026-12-10T17:51:46.324Z"
  },
  "area:test/bloque-ia.test.mjs": {
-  "huella": "6a4d35853b608129",
+  "huella": "be1bd114d9d8683c",
   "ok": true,
-  "fecha": "2026-11-30T15:54:27.836Z"
+  "fecha": "2026-12-10T17:52:27.341Z"
  },
  "area:test/fisica-batalla.test.mjs": {
-  "huella": "72103741ea00f502",
+  "huella": "1d0d4634aa835951",
   "ok": true,
-  "fecha": "2026-11-30T15:55:56.314Z"
+  "fecha": "2026-12-10T19:31:45.135Z"
  },
  "area:test/batalla-rapida.test.mjs": {
-  "huella": "49b4680b2ac6946a",
+  "huella": "45553c8124dbbf55",
   "ok": true,
-  "fecha": "2026-11-30T15:55:57.601Z"
+  "fecha": "2026-12-10T17:57:31.547Z"
  },
  "area:test/dialogos.test.mjs": {
-  "huella": "054ea3ec2cb28f47",
+  "huella": "9d29cc5062487dba",
   "ok": true,
-  "fecha": "2026-12-08T10:50:30.354Z"
+  "fecha": "2026-12-10T19:05:42.310Z"
  },
  "navegador-batallas": {
-  "huella": "ad6ea8af6ddb31f5",
+  "huella": "35de9c9cd48d8207",
   "ok": true,
-  "fecha": "2026-12-08T10:52:07.070Z"
+  "fecha": "2026-12-10T19:33:48.076Z"
  },
  "area:gobierno/jueces.mjs --area batallas": {
-  "huella": "ded25c1d52e44a39",
+  "huella": "520d549ffe7f3232",
   "ok": true,
-  "fecha": "2026-12-08T10:52:07.086Z"
+  "fecha": "2026-12-10T19:33:48.100Z"
  },
  "area:gobierno/juez-guerra.mjs": {
-  "huella": "707c78ca01ca10e6",
+  "huella": "457cffc535bcd5f0",
   "ok": true,
-  "fecha": "2026-12-08T10:56:41.501Z"
+  "fecha": "2026-12-10T19:12:23.105Z"
  },
  "area:test/fu3-falange.test.mjs": {
-  "huella": "9c7300a45024e81a",
+  "huella": "3a034b305e236e34",
   "ok": true,
-  "fecha": "2026-11-30T15:56:18.104Z"
+  "fecha": "2026-12-10T17:58:28.453Z"
  },
  "area:test/fu3b-falange.test.mjs": {
-  "huella": "f07136aa94a1bb72",
+  "huella": "e61a435324a6fd54",
   "ok": true,
-  "fecha": "2026-11-30T15:56:21.859Z"
+  "fecha": "2026-12-10T17:58:41.385Z"
  },
  "area:test/fu3c-falange.test.mjs": {
-  "huella": "341648c844849cb0",
+  "huella": "6da0b8d573ebd1bd",
   "ok": true,
-  "fecha": "2026-11-30T15:56:27.177Z"
+  "fecha": "2026-12-10T17:58:54.664Z"
  },
  "area:test/fu5-formaciones.test.mjs": {
-  "huella": "d1607e48ea04c785",
+  "huella": "58702d282c9e0815",
   "ok": true,
-  "fecha": "2026-11-30T15:56:28.042Z"
+  "fecha": "2026-12-10T17:58:55.854Z"
  },
  "area:test/tacticas.test.mjs": {
-  "huella": "605a35a8ee0b8464",
+  "huella": "1e08b0408dae9cdf",
   "ok": true,
-  "fecha": "2026-11-30T15:56:28.343Z"
+  "fecha": "2026-12-10T17:58:56.229Z"
  },
  "area:test/fu4-rivales.test.mjs": {
-  "huella": "33c9cbcdd560e94e",
+  "huella": "2c65db7fcc62896e",
   "ok": true,
-  "fecha": "2026-11-30T15:56:59.241Z"
+  "fecha": "2026-12-10T17:59:58.270Z"
  },
  "area:test/tropas.test.mjs": {
-  "huella": "9718e91f9a30d75d",
+  "huella": "331999cd67cbd309",
   "ok": true,
-  "fecha": "2026-11-30T15:56:59.284Z"
+  "fecha": "2026-12-10T17:59:58.363Z"
  },
  "area:test/tropas-sim.test.mjs": {
-  "huella": "76b88ead646c6bab",
+  "huella": "a347e52071033b6b",
   "ok": true,
-  "fecha": "2026-11-30T15:57:01.035Z"
+  "fecha": "2026-12-10T18:00:01.213Z"
  },
  "area:test/es2-mando.test.mjs": {
-  "huella": "15734613f052ab03",
+  "huella": "d732ad88e7689681",
   "ok": true,
-  "fecha": "2026-11-30T15:57:01.930Z"
+  "fecha": "2026-12-10T18:00:01.945Z"
  },
  "area:test/es3-tiro.test.mjs": {
-  "huella": "d1cbb86392fb60c2",
+  "huella": "3e5de44fa084aaac",
   "ok": true,
-  "fecha": "2026-11-30T15:57:01.995Z"
+  "fecha": "2026-12-10T18:00:02.069Z"
  },
  "area:test/es3-combinada.test.mjs": {
-  "huella": "e4452b2cf146d49c",
+  "huella": "5ca4a69ec70bc1c0",
   "ok": true,
-  "fecha": "2026-11-30T15:57:02.523Z"
+  "fecha": "2026-12-10T18:00:02.494Z"
  },
  "area:test/es4-asculo.test.mjs": {
-  "huella": "9c1ab65e84542921",
+  "huella": "0cd93cb8bb0d3284",
   "ok": true,
-  "fecha": "2026-11-30T15:57:03.096Z"
+  "fecha": "2026-12-10T18:00:02.837Z"
  },
  "area:test/registro-lleva.test.mjs": {
-  "huella": "900d0c526f001c0e",
+  "huella": "193089423a015227",
   "ok": true,
-  "fecha": "2026-12-08T10:50:30.492Z"
+  "fecha": "2026-12-10T18:00:02.942Z"
  },
  "area:test/combate-bloque.test.mjs": {
   "huella": "4b01ffc743948385",

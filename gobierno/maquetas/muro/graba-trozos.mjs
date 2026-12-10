@@ -6,11 +6,12 @@
    Se descarta el herido que tiene otro herido a la vista en su trozo (el examinador no sabría a cuál señalar). Se reparten izquierda (x < −0,33),
    centro y derecha (x > 0,33), mezclando semillas. Luego se graba cada trozo con el reloj fijo (1/30 s por cuadro, como graba-mur.mjs) y se escribe
    la clave (no enseñar al examinador). */
+import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 import { spawn, execFileSync } from 'node:child_process';
 import { mkdirSync, rmSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-const RAIZ = new URL('../../../', import.meta.url).pathname;
+const RAIZ = fileURLToPath(new URL('../../../', import.meta.url));
 const { chromium } = createRequire(RAIZ + 'x.js')('playwright');
 const A = process.argv.slice(2), BUSCA = A.includes('--busca'), NTROZOS = +((A.find(a => a.startsWith('--n=')) || '--n=10').slice(4));
 const SAL = RAIZ + ((A.find(a => a.startsWith('--sal=')) || '').slice(6) || 'gobierno/capturas-tarea/VIVA-07-golpe-trozos-v2/');
@@ -21,7 +22,7 @@ const TUCOL = (A.find(a => a.startsWith('--tucol=')) || '--tucol=7').slice(8).sp
 const param = (s, c) => `batalla=1&semilla=${s}&bot=sensato&manual=1&vista=oficial` + (c !== 7 ? '&tucol=' + c : '');
 const lado = x => x < -0.33 ? 'izquierda' : x > 0.33 ? 'derecha' : 'centro';
 
-const srv = spawn('python3', ['-m', 'http.server', String(PUERTO), '--bind', '127.0.0.1'], { cwd: RAIZ, stdio: 'ignore' });
+const srv = spawn(process.execPath, [fileURLToPath(new URL('../../../gobierno/servidor.mjs', import.meta.url)), String(PUERTO), '--bind', '127.0.0.1'], { cwd: RAIZ, stdio: 'ignore' });
 await new Promise(r => setTimeout(r, 900));
 const br = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 let errores = 0;

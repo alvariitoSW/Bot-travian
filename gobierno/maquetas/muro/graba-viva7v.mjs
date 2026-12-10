@@ -1,11 +1,12 @@
 /* AQVILA · VIVA-7 · pieza D: tres vídeos de la batalla viva (reloj fijo; sonido mezclado como graba-viva5). node gobierno/maquetas/muro/graba-viva7v.mjs [--mira] [--solo=marcha|crisis|arriba] [--fps=15]
    VIVA-14-marcha.mp4 (semilla 3, de hombro, 8 s desde el s 14), VIVA-15-crisis.mp4 (semilla 1, de hombro, de 2 s antes del inicio de la crisis a 8 s después),
    VIVA-16-arriba.mp4 (semilla 5, vista Arriba desde el s 0, 8 s). 1688x780, con sonido, bot sensato. */
+import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 import { spawn, execFileSync } from 'node:child_process';
 import { rmSync, mkdtempSync, writeFileSync, mkdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-const RAIZ = new URL('../../../', import.meta.url).pathname, SAL = RAIZ + 'gobierno/capturas-tarea/', FPS = +((process.argv.find(a => a.startsWith("--fps=")) || "--fps=30").slice(6)), PUERTO = 8568;
+const RAIZ = fileURLToPath(new URL('../../../', import.meta.url)), SAL = RAIZ + 'gobierno/capturas-tarea/', FPS = +((process.argv.find(a => a.startsWith("--fps=")) || "--fps=30").slice(6)), PUERTO = 8568;
 const { chromium } = createRequire(RAIZ + 'x.js')('playwright'), SIN_AUDIO = process.argv.includes('--sin-audio');
 /* ---- sonido: el inicio real del golpe de cada muestra (s) ---- */
 const ONSET = {};
@@ -42,7 +43,7 @@ function mezcla(sonidos, dura, sal) {
   rmSync(crudo, { force: true });
 }
 mkdirSync(SAL, { recursive: true });
-const srv = spawn('python3', ['-m', 'http.server', String(PUERTO), '--bind', '127.0.0.1'], { cwd: RAIZ, stdio: 'ignore' });
+const srv = spawn(process.execPath, [fileURLToPath(new URL('../../../gobierno/servidor.mjs', import.meta.url)), String(PUERTO), '--bind', '127.0.0.1'], { cwd: RAIZ, stdio: 'ignore' });
 await new Promise(r => setTimeout(r, 900));
 const br = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const errores = [];

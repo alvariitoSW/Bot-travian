@@ -6,17 +6,18 @@
    del muro, triángulos del cuerpo, lanzas y escudos). Tipos: 'asta-companero', 'asta-caido', 'asta-rival' (lanzas), 'brazo', 'escudo',
    'caidos', 'caido-vivo'. TECHO por momento y tipo (suma de sus dos medidas) en test/ob-p1-atraviesa.techo.json: es deuda medida, no
    tolerancia, y SOLO PUEDE BAJAR. Un momento o tipo que no está en el techo vale 0. */
+import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 import { spawn } from 'node:child_process';
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
-const RAIZ = new URL('../', import.meta.url).pathname, PUERTO = 8518, BASE = `http://127.0.0.1:${PUERTO}/`;
+const RAIZ = fileURLToPath(new URL('../', import.meta.url)), PUERTO = 8518, BASE = `http://127.0.0.1:${PUERTO}/`;
 const { chromium } = createRequire(RAIZ + 'x.js')('playwright');
-const TECHO_F = new URL('./ob-p1-atraviesa.techo.json', import.meta.url).pathname, GUARDA = process.argv.includes('--guarda-techo');
+const TECHO_F = fileURLToPath(new URL('./ob-p1-atraviesa.techo.json', import.meta.url)), GUARDA = process.argv.includes('--guarda-techo');
 const MOMENTOS = ['quieto', 'rojo', 'verde', 'choque', 'caidos', 'cede', 'huida'];
 /* OB-P1v7: también el choque de 30 s seguido, congelado en cuatro segundos (choque, empuje, caídos, huida), con la cámara de cine y arriba */
 const TOMAS = [...MOMENTOS.map(m => [m, 'momento=' + m + '&vista=oficial', ['oficial', 'arriba']]), ...[10, 14, 19, 27].map(t => ['c30-' + t, 'choque30=1&t=' + t, ['cine', 'arriba']])].filter(t => !process.env.SOLO || process.env.SOLO.split(',').includes(t[0]));
 const HAY = existsSync(TECHO_F), techo = HAY ? JSON.parse(readFileSync(TECHO_F, 'utf8')) : {};
-const srv = spawn('python3', ['-m', 'http.server', String(PUERTO), '--bind', '127.0.0.1'], { cwd: RAIZ, stdio: 'ignore' });
+const srv = spawn(process.execPath, [fileURLToPath(new URL('../gobierno/servidor.mjs', import.meta.url)), String(PUERTO), '--bind', '127.0.0.1'], { cwd: RAIZ, stdio: 'ignore' });
 await new Promise(r => setTimeout(r, 900));
 const br = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const medido = {}; let errores = 0, mal = 0;

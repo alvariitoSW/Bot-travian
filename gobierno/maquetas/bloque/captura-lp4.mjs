@@ -3,15 +3,16 @@
    pellizco: dedos de verdad (toques del navegador): abre los dedos → baja (captura a mitad y abajo), arrastra un dedo
    por el suelo → raya y frente nuevo, toca «Testudo» → orden, cierra los dedos → vuelve arriba. Imprime cada comprobación.
    Uso: node gobierno/maquetas/bloque/captura-lp4.mjs [caso,caso,...] [v|h|vh] */
+import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 import { spawn } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
-const RAIZ = new URL('../../../', import.meta.url).pathname, PUERTO = 8474;
+const RAIZ = fileURLToPath(new URL('../../../', import.meta.url)), PUERTO = 8474;
 const { chromium } = createRequire(RAIZ + 'x.js')('playwright');
 const CASOS = (process.argv[2] || 'arriba,oficial,salva,choque,pellizco').split(',');
 const ORI = process.argv[3] || 'vh';
 mkdirSync(RAIZ + 'gobierno/capturas-tarea', { recursive: true });
-const srv = spawn('python3', ['-m', 'http.server', String(PUERTO)], { cwd: RAIZ, stdio: 'ignore' });
+const srv = spawn(process.execPath, [fileURLToPath(new URL('../../../gobierno/servidor.mjs', import.meta.url)), String(PUERTO)], { cwd: RAIZ, stdio: 'ignore' });
 await new Promise(r => setTimeout(r, 900));
 const nav = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 let fallos = 0;

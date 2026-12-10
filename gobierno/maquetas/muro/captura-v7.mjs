@@ -5,14 +5,15 @@
    · OB-P1v7-silueta-<seg>.jpg (390×844): solo los soldados, en negro sobre blanco (sin campo, sin luz, sin polvo).
    · fps: el choque entero a tiempo real 30 s; cuenta los cuadros pintados (render por software: es la cifra de esta máquina, no del móvil).
    Sin errores de consola. */
+import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 import { spawn, execFileSync } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
-const RAIZ = new URL('../../../', import.meta.url).pathname, PUERTO = 8519, BASE = `http://127.0.0.1:${PUERTO}/`, OUT = RAIZ + 'gobierno/capturas-tarea/';
+const RAIZ = fileURLToPath(new URL('../../../', import.meta.url)), PUERTO = 8519, BASE = `http://127.0.0.1:${PUERTO}/`, OUT = RAIZ + 'gobierno/capturas-tarea/';
 const { chromium } = createRequire(RAIZ + 'x.js')('playwright');
 const PIDE = process.argv.slice(2), quiere = k => !PIDE.length || PIDE.includes(k);
 const SEGS = [[3, 'acercan'], [7, 'bajan'], [9, 'choque'], [13, 'empuje'], [18, 'caidos'], [23, 'cede'], [28, 'huida']];
-const srv = spawn('python3', ['-m', 'http.server', String(PUERTO), '--bind', '127.0.0.1'], { cwd: RAIZ, stdio: 'ignore' });
+const srv = spawn(process.execPath, [fileURLToPath(new URL('../../../gobierno/servidor.mjs', import.meta.url)), String(PUERTO), '--bind', '127.0.0.1'], { cwd: RAIZ, stdio: 'ignore' });
 await new Promise(r => setTimeout(r, 900));
 const br = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 let errores = 0; mkdirSync(OUT, { recursive: true });

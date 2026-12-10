@@ -2,11 +2,12 @@
    node gobierno/maquetas/muro/graba-respaldo.mjs [nombre…]  → gobierno/capturas-tarea/OB-P1m-<nombre>.mp4 (H.264, ≤ 4 MB cada uno)
    Igual que graba.mjs: el reloj lo lleva el guion (&manual=1 y window.__muro.cuadro(dt)), cuadro a cuadro, así va a su velocidad real
    aunque aquí se pinte por software. Se oculta la botonera «Momentos» (no sirve dentro de un vídeo); el rótulo de arriba se deja. */
+import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 import { spawn, execFileSync } from 'node:child_process';
 import { mkdirSync, rmSync, statSync, mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-const RAIZ = new URL('../../../', import.meta.url).pathname, PUERTO = +(process.env.PUERTO || 8521), BASE = `http://127.0.0.1:${PUERTO}/`, SAL = RAIZ + 'gobierno/capturas-tarea/';
+const RAIZ = fileURLToPath(new URL('../../../', import.meta.url)), PUERTO = +(process.env.PUERTO || 8521), BASE = `http://127.0.0.1:${PUERTO}/`, SAL = RAIZ + 'gobierno/capturas-tarea/';
 const { chromium } = createRequire(RAIZ + 'x.js')('playwright');
 const PIDE = process.argv.slice(2).filter(a => !a.startsWith('--')), FPS = 25, TOPE = 4e6;
 /* [nombre, parámetros, segundos, ancho, alto] */
@@ -16,7 +17,7 @@ const VIDEOS = [
   ['duelo-v', 'momento=duelo&vivo=1&auto=1', 11, 390, 844],
   ['duelo-h', 'momento=duelo&vivo=1&auto=1', 11, 844, 390]
 ].filter(v => !PIDE.length || PIDE.includes(v[0]));
-const srv = spawn('python3', ['-m', 'http.server', String(PUERTO), '--bind', '127.0.0.1'], { cwd: RAIZ, stdio: 'ignore' });
+const srv = spawn(process.execPath, [fileURLToPath(new URL('../../../gobierno/servidor.mjs', import.meta.url)), String(PUERTO), '--bind', '127.0.0.1'], { cwd: RAIZ, stdio: 'ignore' });
 await new Promise(r => setTimeout(r, 900));
 const br = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 mkdirSync(SAL, { recursive: true }); let errores = 0;
