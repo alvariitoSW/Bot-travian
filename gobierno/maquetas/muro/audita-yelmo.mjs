@@ -6,7 +6,7 @@
    debajo de su casco, en el nivel fino y en el de lejos). */
 import { fileURLToPath } from 'node:url';
 import { readFileSync } from 'node:fs';
-import { hazYelmo, puntosCabeza, CENTRO } from './yelmo.js';
+import { hazYelmo, puntosCabeza, CENTRO } from '../../../js/gfx/yelmo.js';
 const RAIZ = fileURLToPath(new URL('../../../', import.meta.url));
 
 export function cargaNivel(suf = '') {

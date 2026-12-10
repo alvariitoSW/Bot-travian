@@ -5,7 +5,7 @@
    Va por detrás: no llega al escudo (delante, a la izquierda) ni a los brazos (por fuera de su ancho). Una llamada de dibujo por bando y nivel.
    Vuelta 3 (Fable): ya no es una tabla. El bajo se queda atrás cuando el hombre anda o embiste, ondea con el aire (cada uno a su aire) y
    tiene pliegues y el bajo sucio. Sin simulación: cuentas en el sombreador, con la velocidad de cada hombre (aMov) y el reloj (uT). */
-import { THREE } from '../../../js/gfx/models.js';
+import { THREE } from './models.js';
 
 const SK = `attribute vec4 aSkinI; attribute vec4 aSkinW; attribute vec3 aCuadro; attribute vec2 aMez; attribute vec4 aMov; attribute vec2 aPano; uniform sampler2D uHuesos; uniform float uT; varying vec3 vPano;
 mat4 huesoC(float h, int f) { int x = int(h + 0.5) * 3; vec4 a = texelFetch(uHuesos, ivec2(x, f), 0), b = texelFetch(uHuesos, ivec2(x + 1, f), 0), c = texelFetch(uHuesos, ivec2(x + 2, f), 0);
@@ -17,7 +17,7 @@ export function crearCapa(nv, tex, color, cap) {
   const j = nv.j, H = n => j.huesos.indexOf(n), po = nv.geo.attributes.position.array, idx = nv.idx0 || nv.geo.index.array;
   /* la espalda: por bandas de altura, lo más atrás (−z) de la cota y la piel cerca del eje (|x| < 0,2) */
   const cuerpo = new Set(); let t = 0;
-  for (const [nom, k] of Object.entries(j.piezas || {})) { if (/^(piel|cota|hombrera|manga|faldon|pteruges)/.test(nom)) for (let q = t * 3; q < (t + k) * 3; q++) cuerpo.add(idx[q]); t += k; }
+  for (const [nom, k] of Object.entries(j.piezas || {})) { if (/^(piel|cota|hombrera|manga|faldon|pteruges|cuerpo)/.test(nom)) for (let q = t * 3; q < (t + k) * 3; q++) cuerpo.add(idx[q]); t += k; }
   const espalda = y => { let z = 0; for (const v of cuerpo) { const vy = po[v * 3 + 1]; if (Math.abs(vy - y) < 0.06 && Math.abs(po[v * 3]) < 0.2) z = Math.min(z, po[v * 3 + 2]); } return z; };
   const NX = 9, NY = 11, P = [], I = [], SI = [], SW = [], PA = [];
   const hb = [H('spine01'), H('spine02'), H('spine03'), H('spine04'), H('spine05'), H('root')].map(h => Math.max(0, h));

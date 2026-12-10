@@ -27,6 +27,8 @@ function piezas(nv) {
 /* → { K: Map(índice de hueso → matriz), cil: { R, L }, dedos: { R, L } (cinco dedos: huesos y nudillo…punta abiertos) } */
 export function agarres(nv) {
   const j = nv.j, H = j.huesos, g = nv.geo.attributes, po = g.position, si = g.aSkinI, sw = g.aSkinW, pz = piezas(nv), K = new Map(), cil = {}, dedos = {};
+  /* UNA-2: el falangita no trae la piel aparte (va en «cuerpo»): sus manos son «piel_mano» */
+  if (!pz.piel) pz.piel = pz.piel_mano || []; if (!pz.piel.length || !pz.lanza_regaton || !pz.lanza_punta || !pz.lanza_asta) return null;
   const P = v => [po.getX(v), po.getY(v), po.getZ(v)], media = vs => { let c = [0, 0, 0]; for (const v of vs) c = add(c, P(v)); return esc(c, 1 / (vs.length || 1)); };
   const W = (v, k) => [si.getX(v), si.getY(v), si.getZ(v), si.getW(v)][k], WW = v => { const a = [sw.getX(v), sw.getY(v), sw.getZ(v), sw.getW(v)], s = a[0] + a[1] + a[2] + a[3] || 1; return a.map(x => x / s); };
   const pesos = pz.piel.map(v => { const w = WW(v), o = {}; for (let k = 0; k < 4; k++) if (w[k] > 0) o[W(v, k)] = (o[W(v, k)] || 0) + w[k]; return [v, o]; });
@@ -40,7 +42,9 @@ export function agarres(nv) {
     let palma = cruz(d, X); const curva = sub(D[2].pts[3], D[2].pts[0]); if (dot(palma, sub(curva, esc(d, dot(curva, d)))) < 0) palma = esc(palma, -1);
     /* el cilindro que agarra: el asta (derecha) o la antilabé que no está modelada (izquierda): a lo ancho de la palma, 2,6 cm por delante de los nudillos */
     let c0, u, rs;
-    if (L === 'R') { const a = media(pz.lanza_regaton), b = media(pz.lanza_punta); c0 = a; u = uni(sub(b, a)); rs = 0; for (const v of pz.lanza_asta) { const q = sub(P(v), c0); rs = Math.max(rs, lar(sub(q, esc(u, dot(q, u))))); } }
+    /* UNA-2: si la izquierda ya está en el asta (la sarisa se lleva con las dos manos), también se cierra sobre el asta */
+    const enAsta = L === 'L' && (() => { const a = media(pz.lanza_regaton), e = uni(sub(media(pz.lanza_punta), a)), q = sub(esc(add(D[1].pts[0], D[4].pts[0]), 0.5), a); return lar(sub(q, esc(e, dot(q, e)))) < 0.07; })();
+    if (L === 'R' || enAsta) { const a = media(pz.lanza_regaton), b = media(pz.lanza_punta); c0 = a; u = uni(sub(b, a)); rs = 0; for (const v of pz.lanza_asta) { const q = sub(P(v), c0); rs = Math.max(rs, lar(sub(q, esc(u, dot(q, u))))); } }
     else { c0 = add(add(esc(add(D[1].pts[0], D[4].pts[0]), 0.5), esc(palma, 0.026)), esc(d, 0.012)); u = X; rs = 0.011; }
     cil[L] = { c0, u, rs }; dedos[L] = D.map(f => ({ b: f.b, pts: f.pts.map(q => q.slice()) }));   /* v10d: la medida de las manos (soldados.js manos) los lee: puntos del dedo abierto, en reposo */
     const dist = p => { const q = sub(p, c0); return lar(sub(q, esc(u, dot(q, u)))); }, cerca = p => { const q = sub(p, c0); return add(c0, esc(u, dot(q, u))); };

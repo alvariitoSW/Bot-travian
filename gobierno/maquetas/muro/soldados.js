@@ -11,9 +11,9 @@
 import { THREE } from '../../../js/gfx/models.js';
 import { cargarSoldado, tropa, PUEBLOS, gama } from '../../../js/gfx/soldado.js';
 import { DUELO } from '../../../js/batalla/duelo.js';
-import { crearCapa } from './capa.js';
-import { agarres, cierraMalla, adelantaLanza, brazoEnAspis } from './manos.js';
-import { hazYelmo, puntosCabeza, viejos, crearYelmos } from './yelmo.js';
+import { crearCapa } from '../../../js/gfx/capa.js';
+import { agarres, cierraMalla, adelantaLanza, brazoEnAspis } from '../../../js/gfx/manos.js';
+import { hazYelmo, puntosCabeza, viejos, crearYelmos } from '../../../js/gfx/yelmo.js';
 import { crearLanzas, formaCaida } from './lanzas.js';
 
 const ss = t => { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t); };
