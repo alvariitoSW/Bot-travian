@@ -121,7 +121,8 @@ t('CE6: un acto sube a su bando +2 y baja a su rival -1', () => {
 t('CE6: petición cumplida sube, no cumplida baja (D.SENADO.peticion); nueva petición cada estación', () => {
   const s = nueva(), q = s.senado; q.votacion = null; q.humor = { ter: 50, mer: 50, mil: 50 }; s.favor.senado = q.fs = 50;
   q.pide = { ter: { id: 'sinLeva', turno: 0, texto: 'x' }, mil: { id: 'leva', turno: 0, texto: 'x' }, mer: { id: 'rutaMercado', turno: 0, texto: 'x' } }; q.actos = { leva: 1 };
-  q.turnoVista = -9; G.senadoEstacion(); const P = D.SENADO.peticion; assert(P.si > 0 && P.no < 0); assert(Math.abs(q.humor.mil - 50 - P.si) < 1e-9 && Math.abs(q.humor.ter - 50 - P.no) < 1e-9 && Math.abs(q.humor.mer - 50 - P.no) < 1e-9, JSON.stringify(q.humor));
+  q.turnoVista = -9; const M0 = D.SENADO.mirada; D.SENADO.mirada = null; try { G.senadoEstacion(); } finally { D.SENADO.mirada = M0; }   // CP1: aquí solo las peticiones, sin la mirada a la ciudad
+  const P = D.SENADO.peticion; assert(P.si > 0 && P.no < 0); assert(Math.abs(q.humor.mil - 50 - P.si) < 1e-9 && Math.abs(q.humor.ter - 50 - P.no) < 1e-9 && Math.abs(q.humor.mer - 50 - P.no) < 1e-9, JSON.stringify(q.humor));
   for (const b of q.bandos) assert(q.pide[b] && q.pide[b].texto, 'pide ' + b); assert.deepStrictEqual(q.actos, {});
 });
 t('CE6: el bot que contenta a todos nunca los tiene a todos en 100', () => {
@@ -147,5 +148,40 @@ t('CE6: partidas v1 (vieja y fabricada) cargan, migran a v2 sin repetir y juegan
       const E = G.escanos(true), T = G.senadoTotal(); assert.strictEqual(sumaEsc(E) + T.familia, T.total);   // CI1b: primero se recalcula y luego se lee el total (antes se leía el total viejo)
     } finally { delete global.localStorage; }
   }
+});
+// CP1 (propuestas 1 y 2 del estudio de ciudad y política): los bandos miran tu ciudad y cada cambio de humor lleva su motivo
+t('CP1: un acto apunta su motivo y su rival el suyo; la pantalla los recibe sumados', () => {
+  const s = nueva(), q = s.senado; q.humor = { ter: 50, mer: 50, mil: 50 }; s.favor.senado = q.fs = 50; q.ganado = {}; q.motivos = {};
+  G.senadoActo('obra', 'granja'); G.senadoActo('obra', 'granja');
+  const mt = G.senadoMotivos('ter'), mm = G.senadoMotivos('mer');
+  assert.strictEqual(mt[0].t, 'Construiste una granja'); assert.strictEqual(mt[0].d, 2 * D.SENADO.acto.mas, JSON.stringify(mt));
+  assert(mm[0].t.indexOf('rivales') >= 0 && mm[0].d === 2 * D.SENADO.acto.menos, JSON.stringify(mm));
+  const sb = G.senadoBandos(), ter = sb.bandos.find(b => b.id === 'ter'); assert(ter.gusta && ter.motivos.length === 1, JSON.stringify(ter));
+});
+t('CP1: la suma de los motivos de un bando es lo que cambió su humor (sin topes)', () => {
+  const s = nueva(), q = s.senado; q.humor = { ter: 50, mer: 50, mil: 50 }; s.favor.senado = q.fs = 50; q.motivos = {}; q.ganado = {};
+  G.senadoActo('ruta'); G.senadoActo('obra', 'cuartel'); s.favor.senado += 3; G.favor();
+  for (const b of ['ter', 'mer', 'mil']) { const suma = G.senadoMotivos(b).reduce((a, x) => a + x.d, 0); assert.strictEqual(suma, Math.round(q.humor[b] - 50), b + ' ' + suma + ' vs ' + q.humor[b]); }
+});
+t('CP1: la mirada de la estación: grano que sobra contenta a los terratenientes; sin rutas, los mercaderes se quejan; impuestos altos enfadan al pueblo', () => {
+  const s = nueva(), q = s.senado; s.rutas = []; if (s.mercado) s.mercado.rutas = []; s.res.grano = 5000; for (const id of G.myCities()) s.cities[id].b.granja = 9;
+  const l = G.miradaCiudad(s, q), d = D.SENADO.mirada.d, de = b => (l.find(x => x.b === b) || {}).d;
+  assert.strictEqual(de('ter'), d, JSON.stringify(l)); assert.strictEqual(de('mer'), -d, JSON.stringify(l));
+  q.bandos = q.bandos.concat(['pue']); q.humor.pue = 50; for (const id of G.myCities()) s.cities[id].imp = 'alto';
+  const l2 = G.miradaCiudad(s, q); assert.strictEqual((l2.find(x => x.b === 'pue') || {}).d, -d, JSON.stringify(l2));
+  for (const x of l2) assert(x.t && typeof x.t === 'string', 'cada cambio con su motivo');
+});
+t('CP1: al cerrar la estación la mirada se aplica, va al diario y deja su motivo', () => {
+  const s = nueva(), q = s.senado; s.rutas = []; if (s.mercado) s.mercado.rutas = []; q.humor = { ter: 50, mer: 50, mil: 50 }; s.favor.senado = q.fs = 50; q.motivos = {}; q.pide = {};
+  q.turnoVista = -9; G.senadoEstacion();
+  assert(G.senadoMotivos('mer').some(x => x.t === 'No hay rutas de comercio'), JSON.stringify(G.senadoMotivos('mer')));
+  assert((s.log || []).some(x => String(x.x).indexOf('Los bandos miran tu ciudad') >= 0), 'en el diario');
+});
+t('CP1: la felicidad partida en motivos suma lo mismo que la felicidad', () => {
+  const s = nueva(), c = s.cities.roma; c.imp = 'alto'; c.b.templo = 2;
+  const fm = G.felicidadMotivos(c), suma = fm.base + fm.motivos.reduce((a, x) => a + x.d, 0);
+  assert.strictEqual(Math.max(0, Math.min(100, suma)), fm.total, JSON.stringify(fm));
+  assert(fm.motivos.some(x => x.t === 'Impuestos altos' && x.d < 0), 'impuestos con nombre');
+  assert(fm.motivos.some(x => x.t.indexOf('Templo') === 0 && x.d > 0), 'templo con nombre');
 });
 console.log(mal ? 'FALLOS: ' + mal : 'Senado nuevo: ' + n + ' comprobaciones bien'); process.exit(mal ? 1 : 0);

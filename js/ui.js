@@ -675,8 +675,10 @@ const clasesHtml = c => {
 const impHtml = c => {
   if (c.owner !== 'roma') return '';
   const f = G.felicidad(c), col = f >= 60 ? 'var(--good,#5c5)' : f >= 40 ? '#e0a030' : '#e05050', cara = f >= 60 ? '😊' : f >= 40 ? '😐' : '😠';
-  return '<div class="imp"><span class="stat" style="color:' + col + '">' + cara + ' Felicidad <b>' + f + '</b>' + (f < D.FELICIDAD_MIN_CRECER ? ' · la población no crece' : '') + '</span><div class="impb">' +
-    Object.keys(D.IMPUESTOS).map(k => '<button class="chip ' + ((c.imp || 'normal') === k ? 'on' : '') + '" data-act="imp" data-v="' + k + '">' + D.IMPUESTOS[k].n + '</button>').join('') + '</div></div>';
+  const fm = G.felicidadMotivos ? G.felicidadMotivos(c) : null;   // CP1: por qué está así la ciudad
+  return '<div class="imp"><span class="stat" style="color:' + col + '">' + cara + ' Felicidad <b>' + f + '</b>' + (f < D.FELICIDAD_MIN_CRECER ? ' · la población no crece' : '') + '</span>' +
+    (fm && fm.motivos.length ? '<div class="cp-por"><small>Por qué: parte de ' + fm.base + '</small>' + cpMotivos(fm.motivos) + '</div>' : '') + '<div class="impb">' +
+    Object.keys(D.IMPUESTOS).map(k => '<button class="chip ' + ((c.imp || 'normal') === k ? 'on' : '') + '" data-act="imp" data-v="' + k + '">' + D.IMPUESTOS[k].n + ' <small>(' + (D.IMPUESTOS[k].f > 0 ? '+' : '') + D.IMPUESTOS[k].f + ')</small></button>').join('') + '</div></div>';
 };
 const manoHtml = c => { if (c.owner !== 'roma') return ''; const z = Math.round(G.manoObra(c) * 100); return '<span class="stat" style="' + (z < 80 ? 'color:#e0a030' : '') + '">⛏️ Mano de obra: <b>' + Math.min(Math.floor(c.pop), G.puestos(c)) + '</b> de ' + G.puestos(c) + ' puestos (' + z + ' %)</span>'; };
 const tipoHtml = c => {            // el tipo de ciudad: una línea propia en la ficha de la ciudad (la primera elección es gratis)
@@ -1457,13 +1459,19 @@ function sn2Hemiciclo(v) {
   }
   return '<svg class="sn2-sala" viewBox="0 16 390 178" role="img" aria-label="Sala del Senado: ' + v.si + ' sí, ' + v.duda + ' dudan, ' + v.no + ' no, de ' + N + ' escaños">' + h + '<text x="195" y="178" text-anchor="middle" class="sn2-ban" fill="#e9c063">CÓNSULES</text></svg>';
 }
+// CP1: lista corta de motivos con su número (+6 verde, -8 rojo). l = [{ t, d }]; n = cuántos como mucho
+function cpMotivos(l, n) {
+  if (!l || !l.length) return '';
+  return '<div class="cp-mot">' + l.slice(0, n || l.length).map(x => '<div class="' + (x.d > 0 ? 'mas' : 'menos') + '"><span>' + esc(x.t) + '</span><b>' + (x.d > 0 ? '+' : '−') + Math.abs(x.d) + '</b></div>').join('') + '</div>';
+}
 // CE6: los bandos del Senado (familia, escaños, humor y lo que piden); los que aún no han entrado, al pie
 function sn2Bandos() {
   const sb = G.senadoBandos && G.senadoBandos(); if (!sb) return '';
   const on = sb.bandos.filter(b => b.activo), off = sb.bandos.filter(b => !b.activo);
   let o = '<div class="sec ro-rubrica">Bandos · ' + sb.total + ' escaños</div><div class="sn6">';
   for (const b of on) o += '<div class="sn6-b"><u style="background:' + b.col + '"></u><span class="sn6-n"><b>' + esc(b.fam) + '</b> · ' + esc(b.n.toLowerCase()) + '</span><span class="sn6-e">' + b.escanos + '</span>' +
-    '<div class="sn-bar sn6-h"><i style="width:' + b.humor + '%;background:' + b.col + '"></i></div><span class="sn6-hn">' + b.humor + '</span>' + (b.pide ? '<span class="sn6-p">Pide: ' + esc(b.pide) + '</span>' : '') + '</div>';
+    '<div class="sn-bar sn6-h"><i style="width:' + b.humor + '%;background:' + b.col + '"></i></div><span class="sn6-hn">' + b.humor + '</span>' + (b.pide ? '<span class="sn6-p">Pide: ' + esc(b.pide) + '</span>' : '') +
+    (b.gusta ? '<span class="sn6-g">Les gusta: ' + esc(b.gusta) + '</span>' : '') + cpMotivos(b.motivos, 3) + '</div>';
   o += '<div class="sn6-b sn6-fam"><u style="background:' + SN2_COL.fam + '"></u><span class="sn6-n"><b>Tu familia</b> · vota contigo</span><span class="sn6-e">' + sb.familia + '</span></div>';
   if (off.length) o += '<div class="sn6-fal">' + off.map(b => '<span><b>' + esc(b.fam) + '</b> (' + esc(b.n.toLowerCase()) + '): ' + esc(b.falta.charAt(0).toLowerCase() + b.falta.slice(1)) + '.</span>').join('') + '</div>';
   return o + '<p class="sn-ex">Escaños: uno por cada 20 habitantes de tus ciudades (tope 300). Cada provincia los da a su bando afín. Mayoría: ' + sb.mayoria + '.</p></div>';

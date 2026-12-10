@@ -891,18 +891,20 @@
     // postura por tipo de ley para los bandos nuevos (si la ley no trae la suya); en 'ley' el Pueblo sigue a chips.ple
     posturaTipo: { guerra: { sac: 0, ita: -1, pro: 1, pue: -1 }, paz: { sac: 1, ita: 1, pro: -1, pue: 1 }, leva: { sac: 0, ita: -2, pro: 0, pue: -1 }, obra: { sac: 1, ita: 0, pro: 0, pue: 1 }, ciudadania: { sac: -1, ita: 2, pro: 1, pue: -1 }, ley: { sac: 0, ita: 0, pro: 0 } },
     // lo que pide cada bando: dos peticiones; cada estación toca una, por el número de turno
+    // CP1 (licencia de juego): al cerrar cada estación cada bando mira la ciudad y su humor se mueve d. rutas = rutas abiertas que contentan a los mercaderes; tropas = hombres por ciudad bajo los que se quejan los militares; felAlta y felBaja = felicidad media de la plebe
+    mirada: { d: 2, rutas: 2, tropas: 200, felAlta: 60, felBaja: 35, reserva: 6 },   // reserva = meses de comida guardados que cuentan como «grano de sobra»
     pide: { ter: ['sinLeva', 'granja'], mer: ['rutaMercado', 'denarios'], mil: ['leva', 'guarnicion'], sac: ['templo', 'paz'], ita: ['sinLevaItalia', 'ciudadania'], pro: ['victoriaFuera', 'guarnicion'], pue: ['grano', 'juegos'] }
   };
   /* CE6: Senado de familias, siete bandos. Todas las cifras son licencia de juego (gobierno/estudios/CE6-encargo.md).
      fam = familia que lo encabeza; entra = condición en texto llano; trato = lo que ofrece por sus dudosos; rival = bandos que pierden cuando este gana. */
   D.BANDOS = {
-    ter: { n: 'Terratenientes', fam: 'Fabios', col: '#8FAE5A', entra: 'Desde el principio', trato: 'sinLeva', rival: ['mer'], peso: 'grano por estación / 30 + niveles de granja' },
-    mer: { n: 'Mercaderes', fam: 'Emilios', col: '#5AA6C4', entra: 'Desde el principio', trato: 'pago', rival: ['ter'], peso: 'mercado y puerto x 3 + rutas x 5 + denarios de rutas / 20' },
-    mil: { n: 'Militares', fam: 'Escipiones', col: '#D0443A', entra: 'Desde el principio', trato: 'guarnicion', rival: ['pue'], peso: 'hombres en armas / 100 + cuartel x 2 + victorias del año x 3' },
-    sac: { n: 'Sacerdotes', fam: 'Valerios', col: '#C9A24A', entra: 'Entran con 2 niveles de templo entre tus ciudades', trato: 'pago', rival: ['pro'], peso: 'niveles de templo x 3' },
-    ita: { n: 'Itálicos', fam: 'Fulvios', col: '#9B7BC4', entra: 'Entran con 4 ciudades tuyas en Italia', trato: 'sinLevaItalia', rival: ['pro'], peso: 'ciudades itálicas x 2' },
-    pro: { n: 'Provinciales', fam: 'Claudios', col: '#D98A3D', entra: 'Entran con tu primera ciudad fuera de Italia', trato: 'guarnicion', rival: ['ita', 'sac'], peso: 'ciudades fuera de Italia x 3' },
-    pue: { n: 'Pueblo', fam: 'Sempronios', col: '#B5654E', entra: 'Entran con 1500 plebeyos entre tus ciudades', trato: 'pago', rival: ['mil'], peso: 'plebe / 300' }
+    ter: { n: 'Terratenientes', fam: 'Fabios', col: '#8FAE5A', entra: 'Desde el principio', trato: 'sinLeva', gusta: 'grano de sobra, granjas, pocas levas', rival: ['mer'], peso: 'grano por estación / 30 + niveles de granja' },
+    mer: { n: 'Mercaderes', fam: 'Emilios', col: '#5AA6C4', entra: 'Desde el principio', trato: 'pago', gusta: 'rutas, mercados y puertos', rival: ['ter'], peso: 'mercado y puerto x 3 + rutas x 5 + denarios de rutas / 20' },
+    mil: { n: 'Militares', fam: 'Escipiones', col: '#D0443A', entra: 'Desde el principio', trato: 'guarnicion', gusta: 'victorias, cuarteles y levas', rival: ['pue'], peso: 'hombres en armas / 100 + cuartel x 2 + victorias del año x 3' },
+    sac: { n: 'Sacerdotes', fam: 'Valerios', col: '#C9A24A', entra: 'Entran con 2 niveles de templo entre tus ciudades', trato: 'pago', gusta: 'templos y paz', rival: ['pro'], peso: 'niveles de templo x 3' },
+    ita: { n: 'Itálicos', fam: 'Fulvios', col: '#9B7BC4', entra: 'Entran con 4 ciudades tuyas en Italia', trato: 'sinLevaItalia', gusta: 'ciudadanía y pocas levas en Italia', rival: ['pro'], peso: 'ciudades itálicas x 2' },
+    pro: { n: 'Provinciales', fam: 'Claudios', col: '#D98A3D', entra: 'Entran con tu primera ciudad fuera de Italia', trato: 'guarnicion', gusta: 'conquistas fuera de Italia', rival: ['ita', 'sac'], peso: 'ciudades fuera de Italia x 3' },
+    pue: { n: 'Pueblo', fam: 'Sempronios', col: '#B5654E', entra: 'Entran con 1500 plebeyos entre tus ciudades', trato: 'pago', gusta: 'pan barato, impuestos bajos y juegos', rival: ['mil'], peso: 'plebe / 300' }
   };
   D.BANDOS_ORDEN = ['ter', 'mer', 'mil', 'sac', 'ita', 'pro', 'pue'];
   // CE6: provincias y su bando afín. italia = cuenta como Italia (Itálicos, levas en Italia). Colonias: la provincia de la ciudad propia más cercana. Licencia de juego.
