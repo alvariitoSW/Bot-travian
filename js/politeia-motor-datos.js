@@ -395,6 +395,35 @@
       { id: 'mitad', accion: 'La plata del Laurión, mitad y mitad: cien naves (unos y otros, a medias)', coste: {}, ef: { ciudad: { naves: 50, concordia: 2 }, bandos: { costa: 3, llanura: -3 } }, mundo: { astillero: 'medio' }, etiqueta: LJ }
     ] }
   ];
-  const DATOS = { VOTO, ARGUMENTOS, ORADORES, MUNDO, SENALES, DILEMAS, SALTOS, NUM_LETRA, FINALES, TRAMAS, EXTRA, DERIVA, CALENDARIO, CIERRE, ESTACION, PERSONAS, NOMBRES, CASAS_INV, CRISIS, ACCIONES, CERRAR, HILOS, VARIANTE, TEXTOS, LEYES, OBRAS, RUTAS, COLONIAS, ISLAS, EXPEDICION: { botin: 25, perdida: 10, prob: 0.5 }, FLOTA: { cadaNaves: 25 }, DESASTRE: { base: 0.15, pocas: 0.2, pobre: 0.2 }, OSTRACISMO: { desdePaso: 9, apoyo: 33 }, JUICIO: { prestamos: 3 }, DEROGA: { concordia: 30, prob: 0.3, probSucesion: 0.5 } };
+  /* PS1 (propuesta 3 del estudio de ciudad y política): dilemas con secuela. Lo que decidiste vuelve más tarde a por ti.
+     si = { dilema, salidas: [...] } (o { ley }): solo sale si elegiste eso. viene = lo que te recuerda la crónica al abrirse. Mismas reglas que DILEMAS (decidir).
+     No cuentan entre los ocho dilemas de la spec (salidasDilemas no los lista). Ids sin «_». */
+  const SECUELAS = [
+    { id: 'acreedores', nombre: 'Los acreedores arruinados', pasos: [2, 2], lugar: 'puerta', si: { ley: ['seisactia', 'reparto'] }, viene: 'Viene de tu ley de las deudas: los que prestaron lo han perdido y piden que les pagues.',
+      etiqueta: 'histórico', fuente: 'Plutarco, Solón 15–16 (los ricos perdieron sus préstamos; Solón perdió 5 talentos y los «chreokópidai» se quejaron)', salidas: [
+      { id: 'compensar', accion: 'Compensar a los acreedores de la plata de la ciudad (gana la Llanura; plata −10)', coste: { plata: 10 }, ef: { bandos: { llanura: 6, montana: -2 } }, mundo: { acreedoresPagados: true }, etiqueta: LJ },
+      { id: 'ejemplo', accion: 'Dar ejemplo: perder tú también lo que prestaste (concordia +; tu bolsa sufre)', coste: { plata: 5 }, ef: { ciudad: { concordia: 6 }, bandos: { montana: 3 } }, mundo: { solonPierde: true }, etiqueta: 'histórico' },
+      { id: 'nada', accion: 'No darles nada: la ley es la ley (la Llanura se resiente)', coste: {}, ef: { bandos: { llanura: -6, costa: -2 } }, revuelta: 1, etiqueta: LJ }
+    ] },
+    { id: 'megara', nombre: 'Mégara sube el grano', pasos: [3, 3], lugar: 'ágora', si: { dilema: 'salamina', salidas: ['renunciar'] }, viene: 'Viene de cuando renunciaste a Salamina: Mégara manda en la bahía y cobra el grano caro.',
+      etiqueta: LJ, fuente: 'Plutarco, Solón 8 (Mégara dominaba Salamina y la bahía de Eleusis); la subida del grano, licencia de juego', salidas: [
+      { id: 'pagar', accion: 'Pagar el grano caro de Mégara (plata −8; hay pan)', coste: { plata: 8 }, ef: { ciudad: { grano: 15 } }, calma: 'hambre', etiqueta: LJ },
+      { id: 'reabrir', accion: 'Reabrir la guerra por Salamina (gana la Costa; riesgo de perder naves)', coste: { plata: 4 }, ef: { bandos: { costa: 6, llanura: -2 } }, riesgo: 0.4, mundo: { salamina: 'hoguera', naveSalamina: true }, mundoMal: { navesPerdidas: true }, etiqueta: LJ },
+      { id: 'aguantar', accion: 'Aguantar con lo que hay (el grano baja; la Montaña pasa hambre)', coste: {}, ef: { ciudad: { grano: -8 }, bandos: { montana: -4 } }, etiqueta: LJ }
+    ] },
+    { id: 'vuelven', nombre: 'Los Alcmeónidas quieren volver', pasos: [3, 3], lugar: 'casa', si: { dilema: 'epimenides', salidas: ['desterrar'] }, viene: 'Viene de cuando desterraste a los Alcmeónidas: Megacles manda recado desde fuera y pide volver.',
+      etiqueta: 'histórico', fuente: 'Heródoto 1.60–61; Aristóteles, Const. Aten. 13–14 (Megacles, de vuelta, jefe de la Costa h. 561)', salidas: [
+      { id: 'perdonar', accion: 'Dejarles volver (la Costa vuelve contigo; la Llanura protesta)', coste: {}, ef: { bandos: { costa: 8, llanura: -4 } }, mundo: { megaclesFuera: 0 }, etiqueta: 'histórico' },
+      { id: 'pacto', accion: 'Dejarles volver a cambio de un pacto de casas (te deben una; 1 plata de regalos)', coste: { plata: 1 }, ef: { bandos: { costa: 5 }, ciudad: { concordia: 2 } }, etiqueta: LJ },
+      { id: 'cerrar', accion: 'Mantener el destierro (la Llanura contenta; la Costa conspira)', coste: {}, ef: { bandos: { llanura: 4, costa: -8 } }, revuelta: 1, etiqueta: LJ }
+    ] },
+    { id: 'acropolis', nombre: 'La guardia pide la acrópolis', pasos: [4, 4], lugar: 'asamblea', si: { dilema: 'guardia', salidas: ['dar', 'vigilada'] }, viene: 'Viene de cuando diste la guardia a Pisístrato: sus hombres con porras ya son muchos y vuelve con tropas de fuera.',
+      etiqueta: 'histórico', fuente: 'Heródoto 1.59–64 (la guardia de porras toma la acrópolis; vuelve con tropas de Naxos y Eretria y gana en Palene, h. 546)', salidas: [
+      { id: 'palene', accion: 'Salir a su encuentro con los hoplitas (batalla de Palene; la Llanura contigo)', coste: { plata: 6 }, ef: { bandos: { llanura: 6, montana: -8 } }, riesgo: 0.6, revueltaMal: 2, mundo: { hoplitasEnfrente: true }, mundoMal: { porrasAcropolis: 300 }, etiqueta: 'histórico' },
+      { id: 'boda', accion: 'Casarlo con la hija de Megacles y repartir el poder (la Costa media; la ciudad se calma)', coste: {}, ef: { bandos: { costa: 6, montana: 4, llanura: -6 } }, calma: 'revuelta', mundo: { bodaPisistrato: true }, etiqueta: 'histórico' },
+      { id: 'ceder', accion: 'Ceder la acrópolis sin pelear (la Montaña manda; tu casa pierde)', coste: {}, ef: { bandos: { montana: 10, llanura: -8, costa: -6 }, ciudad: { concordia: -4 } }, mundo: { porrasAcropolis: 300 }, etiqueta: LJ }
+    ] }
+  ];
+  const DATOS = { SECUELAS, VOTO, ARGUMENTOS, ORADORES, MUNDO, SENALES, DILEMAS, SALTOS, NUM_LETRA, FINALES, TRAMAS, EXTRA, DERIVA, CALENDARIO, CIERRE, ESTACION, PERSONAS, NOMBRES, CASAS_INV, CRISIS, ACCIONES, CERRAR, HILOS, VARIANTE, TEXTOS, LEYES, OBRAS, RUTAS, COLONIAS, ISLAS, EXPEDICION: { botin: 25, perdida: 10, prob: 0.5 }, FLOTA: { cadaNaves: 25 }, DESASTRE: { base: 0.15, pocas: 0.2, pobre: 0.2 }, OSTRACISMO: { desdePaso: 9, apoyo: 33 }, JUICIO: { prestamos: 3 }, DEROGA: { concordia: 30, prob: 0.3, probSucesion: 0.5 } };
   if (typeof module !== 'undefined' && module.exports) module.exports = DATOS; else root.POLITEIA_MOTOR_DATOS = DATOS;
 })(typeof self !== 'undefined' ? self : this);

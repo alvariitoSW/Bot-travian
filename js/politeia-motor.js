@@ -61,12 +61,17 @@
       if (et0.segun === 'timon') h.vuelta = { paso: M.paso, estado: vr, frase: texto };
       h.paso++; h.espera = 0;
     }
+    for (const d of secuelasAbiertas(M)) if (M.paso === d.pasos[0] || !(M.secuelasVistas || []).includes(d.id)) { (M.secuelasVistas = M.secuelasVistas || []).includes(d.id) || M.secuelasVistas.push(d.id); nota(M, 'dilema', d.nombre + '. ' + d.viene); }   // PS1: la crónica te recuerda de dónde viene
     M.foto = null; M.foto = JSON.stringify(M);
   }
 
   // PN10: marcas de mundo (las lee la ciudad 3D) y dilemas resueltos. Partidas viejas: se crean al vuelo.
   function W(M) { if (!M.mundo) { M.mundo = Object.assign({}, D.MUNDO.inicio); if (M.leyes && (M.leyes.seisactia || M.leyes.reparto)) M.mundo.horoi = 'arrancados'; } return M.mundo; }
   const DL = M => M.dilemas || (M.dilemas = {});
+  /* PS1 (propuesta 3): secuelas. Una secuela sale en sus pasos si elegiste lo que la despierta (si.dilema + si.salidas, o si.ley) y aún no la has decidido. */
+  const secuela = id => (D.SECUELAS || []).find(x => x.id === id);
+  function despierta(M, d) { const q = d.si || {}; if (q.ley) return q.ley.some(l => M.leyes && M.leyes[l] === 'en_pie'); return !!q.dilema && (q.salidas || []).includes(DL(M)[q.dilema]); }
+  const secuelasAbiertas = M => (D.SECUELAS || []).filter(d => !DL(M)[d.id] && M.paso >= d.pasos[0] && M.paso <= d.pasos[1] && despierta(M, d));
   function nuevaEstacionMundo(M) {
     const w = W(M);
     for (const k of D.MUNDO.estacion) if (w[k]) w[k] = false;
@@ -100,7 +105,7 @@
   }
   // PN10 (CA14): decidir una salida de los dilemas 2–8 (las del 1 y la (b) del 8 son leyes y se votan).
   function decidir(M, id) {
-    const [did, sid] = id.slice(4).split('_'), d = D.DILEMAS.find(x => x.id === did), s = d.salidas.find(x => x.id === sid), w = W(M);
+    const [did, sid] = id.slice(4).split('_'), d = D.DILEMAS.find(x => x.id === did) || secuela(did), s = d.salidas.find(x => x.id === sid), w = W(M);
     DL(M)[d.id] = s.id; aplica(M, s.ef || {});
     const mal = s.riesgo > 0 && az(M) < s.riesgo;
     Object.assign(w, mal && s.mundoMal ? s.mundoMal : s.mundo);
@@ -157,6 +162,7 @@
     for (const l of dil) add({ id: 'ley_' + l.id, lugar: 'asamblea', texto: l.accion, coste: l.coste });
     for (const c of M.crisis) for (const k of ['a', 'b']) { if (k === 'b' && c.tipo === 'guerra' && M.ciudad.naves < 10) continue; if (abierto.size && D.CRISIS[c.tipo][k].lugar === 'asamblea') continue; const d = D.CRISIS[c.tipo][k]; add({ id: 'atender_' + k + ':' + c.tipo, lugar: d.lugar, texto: d.texto + ' (' + D.CRISIS[c.tipo].nombre.toLowerCase() + ')', coste: d.coste }); }
     for (const x of D.ACCIONES) if (!x.req || cumple(M, x.req)) add(x);
+    for (const d of secuelasAbiertas(M)) for (const s of d.salidas) add({ id: 'dil_' + d.id + '_' + s.id, lugar: s.lugar || d.lugar, texto: d.nombre + ': ' + s.accion, coste: s.coste });   // PS1: las secuelas, junto a los dilemas
     for (const d of D.DILEMAS) if (d.salidas && !DL(M)[d.id] && M.paso >= d.pasos[0] && M.paso <= d.pasos[1]) for (const s of d.salidas) add({ id: 'dil_' + d.id + '_' + s.id, lugar: s.lugar || d.lugar, texto: s.accion, coste: s.coste });
     for (const l of D.LEYES) if (!l.dilema && ventana(M, l)) add({ id: 'ley_' + l.id, lugar: 'asamblea', texto: l.accion, coste: l.coste });
     for (const o of D.OBRAS) if (!M.obras.includes(o.id) && M.paso >= o.desde) add({ id: 'obra_' + o.id, lugar: o.lugar, texto: o.accion, coste: o.coste });
