@@ -296,13 +296,16 @@ function vivaSuena(a, o, d) {
   if ((m === 'empuja' || m === 'jadea') && ahora >= S.jad) { S.jad = ahora + (m === 'jadea' ? 1.4 : 2.1); nota('jadeo', 'esfuerzo', m === 'jadea' ? 0.5 : 0.34, al(-0.7, 0.7), 0, 1 + Math.floor(r() * 3)); }
 }
 /* ING1 · un motivo de la moral (evento 'motivo' de viva.js) se oye: el quejido de los vecinos del que cae, el grito del ala que cede, el pánico de
-   los que huyen. Los de Argos, más bajos (están enfrente). Queda en REG.motivos (con el instante del reloj) para medirlo contra REG.sonidos. */
+   los que huyen. Los de Argos, más bajos (están enfrente). Queda en REG.motivos (con el instante del reloj) para medirlo contra REG.sonidos.
+   ING1b (examen: «el grito de flanco va a compás, cada 4,0 s»): el del flanco sale a destiempo (0–1,6 s tarde), con una, dos o tres voces y su volumen. */
 function motivoSuena(e) {
   if (!e.sonido || !PT.az) return;
   const lejos = e.x != null ? Math.hypot(e.x - camara.position.x, e.z - camara.position.z) : 8, k = (e.bando === 'a' ? 1 : 0.7) * Math.max(0.45, Math.min(1, 1.15 - lejos / 30));
   const p = e.x != null ? pan(e.x, e.z) : ((e.bando === 'a') === (e.lado === 'der') ? 0.6 : -0.6);
-  nota('motivo', e.sonido.grupo, e.sonido.v * k, p, e.sonido.tras || 0);
-  if (e.motivo === 'flanco') nota('motivo', e.sonido.grupo, e.sonido.v * k * 0.7, p * 0.7, 0.35);   /* el ala que cede: dos voces */
+  const az = PT.az(), tras = (e.sonido.tras || 0) + (e.motivo === 'flanco' ? az * 1.6 : e.motivo === 'vecino' ? az * 0.3 : 0);
+  nota('motivo', e.sonido.grupo, e.sonido.v * k * (e.motivo === 'flanco' ? 0.75 + 0.4 * PT.az() : 1), p, tras);
+  if (e.motivo === 'flanco') { const n = PT.az() < 0.35 ? 0 : PT.az() < 0.7 ? 1 : 2;
+    for (let j = 1; j <= n; j++) nota('motivo', PT.az() < 0.5 ? e.sonido.grupo : 'herido', e.sonido.v * k * (0.75 - 0.15 * j), p * (0.8 - 0.25 * j), tras + 0.2 + 0.35 * j * (0.6 + PT.az())); }
   REG.motivos.push({ t: tCuadro, tB: B.t, motivo: e.motivo, bando: e.bando, grupo: e.sonido.grupo });
 }
 /* VIVA-7: empieza una crisis (evento 'crisis' del diario): cuerno, gritos de alarma y, desde ya, el fragor doblado por ese lado */
@@ -738,6 +741,7 @@ function correrViva(s) {   /* &t=N: la batalla corre N s sin pintar y sin sonar 
 function vivaEventos(L, callado = false) {
   for (const e of L) {
     if (e.tipo === 'crisis' && e.fase === 'inicio') CRI[e.bando] = e; else if (e.tipo === 'crisisFin') CRI[e.bando] = null;
+    if (!callado && (e.tipo === 'crisis' || e.tipo === 'embate' || e.tipo === 'motivo')) avisoDe(e);
     if (e.tipo === 'orden') ordenSe(e, callado);
     else if (e.tipo === 'oleada' && e.ala == null) { huella(); PT.olaB = Math.min(0.8, (PT.olaB || 0) + 0.45); if (!callado && PT.az) nota('fragor', 'empuje', 0.32, PT.az() * 1.4 - 0.7); }
     else if (e.tipo === 'crisis' && !callado && PT.az) crisisSuena(e);   /* VIVA-7: la crisis se oye (cuerno, gritos de alarma, fragor doblado) */
@@ -761,6 +765,19 @@ function ordenSe(e, callado) {
   if (e.nombre === 'empujad' && PT.az) { const r0 = T.hou + 1.1; dice(JADEO[(VZ.nJ = (VZ.nJ || 0) + 1) % 4], 0.9, r0); nota('jadeo', 'esfuerzo', 0.6, -0.4, r0 + 0.1, 1); nota('jadeo', 'esfuerzo', 0.5, 0.45, r0 + 0.5, 2); nota('jadeo', 'esfuerzo', 0.45, 0, r0 + 1.0, 3); }   /* VIVA-7: tras «¡Empujad!», el jadeo siempre */
   if (VIDA) VIDA.orden(B.t, 'a', T);
   marcaMando();
+}
+/* ING1b (examen: «desde el hombro no se ve qué ala cede», «el embate solo está en el diario»): un aviso escrito, con flecha al lado, en la misma caja de la voz */
+function avisa(texto, sub, dura = 2.6) {
+  const v = $('voz'), b = document.createElement('b'), r = document.createElement('span'); b.textContent = texto; r.textContent = sub || '';
+  v.replaceChildren(b, r); v.classList.add('ve', 'larga'); VZ.hasta = reloj + dura; VZ.hou = reloj + 0.5;
+  (REG.avisos = REG.avisos || []).push({ t: tCuadro, tB: B.t, texto });
+}
+const FLECHA = l => l === 'izq' ? '◀ ' : '', FLECHA2 = l => l === 'der' ? ' ▶' : '', ALA = l => l === 'izq' ? 'izquierda' : 'derecha';
+function avisoDe(e) {
+  if (e.tipo === 'crisis' && e.fase === 'inicio' && e.bando === 'a') avisa(FLECHA(e.lado) + '¡Cede tu ala ' + ALA(e.lado) + '!' + FLECHA2(e.lado), 'Manda «¡Aguantad!»', 3.2);
+  else if (e.tipo === 'crisis' && e.fase === 'inicio' && e.bando === 'b') avisa('¡Argos flaquea!', 'Manda «¡Empujad!»', 2.6);
+  else if (e.tipo === 'embate' && e.bando === 'b') avisa(FLECHA(e.lado) + '¡Argos carga por tu ' + ALA(e.lado) + '!' + FLECHA2(e.lado), 'Aguanta el golpe', 2.8);
+  else if (e.tipo === 'motivo' && e.motivo === 'huyen' && e.bando === 'a' && (!VZ.huA || reloj - VZ.huA > 12)) { VZ.huA = reloj; avisa('¡Huyen los de atrás!', 'Tu muro se deshace', 2.4); }
 }
 function vozPaso() { arengaPaso();
   /* CA19: mientras jadean se les oye (una voz de cansancio cada ~2,6 s) */

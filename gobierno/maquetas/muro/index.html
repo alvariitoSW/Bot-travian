@@ -65,6 +65,7 @@ body.acabada .mando,body.acabada #of,body.acabada .voz{display:none}
 @keyframes niega{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 .voz{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);max-width:calc(100% - 320px);font:700 18px/1.2 Cinzel,Georgia,serif;color:#f6e7c4;text-shadow:0 1px 3px #000,0 0 10px rgba(0,0,0,.85);white-space:nowrap;overflow:clip;pointer-events:none;opacity:0;transition:opacity .25s}
 .voz.larga{white-space:normal;text-align:center;font-size:15.5px;width:max-content}.veredicto .causa{margin:8px 0 0;font:600 14px/1.35 Georgia,serif;color:#f6e7c4}
+@media (orientation:portrait){.voz.larga span{display:block;margin:3px 0 0}}   /* ING1b: el aviso, en dos líneas en vertical */
 .voz.ve{opacity:1}.voz b{color:var(--oro)}.voz span{margin-left:.7em;opacity:0;transition:opacity .2s}.voz span.ve{opacity:1}
 .diario{position:fixed;right:max(10px,env(safe-area-inset-right));top:calc(env(safe-area-inset-top) + 56px);max-width:250px;background:rgba(14,11,8,.8);border:1px solid var(--borde);border-radius:8px;z-index:20}
 .diario summary{padding:0 12px;min-height:34px;line-height:34px;font:700 11.5px/34px system-ui;color:var(--oro);cursor:pointer}

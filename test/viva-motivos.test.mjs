@@ -10,7 +10,7 @@
 import assert from 'node:assert';
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { crearBatallaViva, VIVA, MOTIVOS } from '../js/batalla/viva.js';
+import { crearBatallaViva, VIVA, MOTIVOS, causaDerrota } from '../js/batalla/viva.js';
 import { crearVida } from '../gobierno/maquetas/muro/vida.js';
 
 const DT = 1 / 30, RAIZ = fileURLToPath(new URL('../', import.meta.url)), TRES = ['vecino', 'flanco', 'huyen'];
@@ -57,7 +57,7 @@ t('M4. cada motivo suena: su grupo existe en el banco, los tres suenan distinto,
   for (const m of TRES) assert.ok(fs.existsSync(RAIZ + 'assets/sonido/' + grupos[m] + '1.mp3'), `no está assets/sonido/${grupos[m]}1.mp3`);
   assert.strictEqual(new Set(TRES.map(m => grupos[m])).size, 3, 'dos motivos suenan igual: ' + JSON.stringify(grupos));
   const esc = fs.readFileSync(RAIZ + 'gobierno/maquetas/muro/escena.js', 'utf8');
-  assert.ok(/e\.tipo === 'motivo' && !callado\) motivoSuena\(e\)/.test(esc) && /function motivoSuena\(e\)[\s\S]{0,400}nota\('motivo', e\.sonido\.grupo/.test(esc), 'la escena no toca los motivos');
+  assert.ok(/e\.tipo === 'motivo' && !callado\) motivoSuena\(e\)/.test(esc) && /function motivoSuena\(e\)[\s\S]{0,800}nota\('motivo', e\.sonido\.grupo/.test(esc), 'la escena no toca los motivos');
 });
 t('M5. «cae el de al lado» se ve: los vecinos del caído se encogen hacia él (vida.js)', () => {
   const r = todas.find(r => r.d.some(x => x.tipo === 'motivo' && x.motivo === 'vecino' && x.vecinos && x.vecinos.length >= 2));
@@ -80,5 +80,12 @@ t('M7. la rotura llega por los motivos: ≥ 3 en los 20 s de antes, con «huyen�
 t('M8. el capitán que grita en tu crisis te rehace (cuarto motivo, el bueno): resta negativa', () => {
   const v = todas.flatMap(r => r.d.filter(x => x.tipo === 'motivo' && x.motivo === 'voz'));
   assert.ok(v.length >= 3 && v.every(x => x.bando === 'a' && x.resta <= 0), JSON.stringify(v.slice(0, 3)));
+});
+t('M9. el cartel de la derrota nombra los motivos que pesaron (examen ING1: «el cartel culpa a otra cosa»)', () => {
+  const D = [{ t: 9, tipo: 'orden', bando: 'a', nombre: 'avanzad' }, { t: 76, tipo: 'crisis', bando: 'a', lado: 'der', fase: 'inicio' }, { t: 100, tipo: 'crisis', bando: 'a', lado: 'izq', fase: 'inicio' }]
+    .concat([95, 101, 104, 108, 110].map(t => ({ t, tipo: 'motivo', motivo: 'vecino', bando: 'a', resta: 0.05, lado: 'izq' })), [{ t: 103, tipo: 'motivo', motivo: 'flanco', bando: 'a', resta: 0.05, lado: 'izq' }, { t: 112, tipo: 'motivo', motivo: 'huyen', bando: 'a', resta: 0.06, lado: 'der' }]);
+  const c = causaDerrota(D);
+  assert.ok(/^Cayeron 5 a tu lado y te pillaron el flanco en tu ala izquierda\.$/.test(c), c);
+  const ps = juega('pasivo', 2).V.veredicto.causa; assert.ok(/^No mandaste avanzar/.test(ps), ps);   /* sin órdenes, la causa sigue siendo esa */
 });
 console.log(`\n${n} bien, ${mal} mal`); process.exit(mal ? 1 : 0);

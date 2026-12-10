@@ -116,7 +116,20 @@ const mmss = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart
 export function causaDerrota(diario) {
   const ords = diario.filter(d => d.tipo === 'orden' && d.bando === 'a');
   if (!ords.length) return 'No mandaste avanzar: tu muro esperó quieto.';
-  if (ords.filter(d => d.nombre === 'empujad' && d.aliento != null && d.aliento < 0.45).length >= 2) return 'Empujaste cansados: tu muro no tenía aliento.';
+  const cansados = ords.filter(d => d.nombre === 'empujad' && d.aliento != null && d.aliento < 0.45).length >= 2;
+  /* ING1b (examen: «el cartel culpa a otra cosa»): manda lo que de verdad hundió tu moral al final: los motivos desde tu última crisis (o los últimos 30 s) */
+  const fin = diario.length ? diario[diario.length - 1].t || 0 : 0, ult = [...diario].reverse().find(d => d.tipo === 'crisis' && d.bando === 'a');
+  const desde = ult ? ult.t - 15 : fin - 30, mot = diario.filter(d => d.tipo === 'motivo' && d.bando === 'a' && d.resta > 0 && d.t >= desde);
+  if (mot.length >= 3) {
+    const n = k => mot.filter(d => d.motivo === k).length, lados = { izq: 0, der: 0 };
+    for (const d of mot) if (d.lado && d.motivo !== 'huyen') lados[d.lado]++;
+    const ala = lados.izq + lados.der ? ' en tu ala ' + (lados.izq >= lados.der ? 'izquierda' : 'derecha') : '';
+    const partes = [[n('vecino'), c => 'cayeron ' + c + ' a tu lado'], [n('flanco'), c => 'te pillaron el flanco' + (c > 1 ? ' ' + c + ' veces' : '')], [n('huyen'), c => 'huyeron ' + c + ' de los tuyos']]
+      .filter(p => p[0] > 0).sort((a, b) => b[0] - a[0]).slice(0, 2).map(p => p[1](p[0]));
+    const f = partes.join(' y ') + ala + '.';
+    return f[0].toUpperCase() + f.slice(1) + (cansados ? ' Y empujaste sin aliento.' : '');
+  }
+  if (cansados) return 'Empujaste cansados: tu muro no tenía aliento.';
   const cri = diario.find(d => d.tipo === 'crisis' && d.bando === 'a');
   if (cri) return 'Tu ala ' + (cri.lado === 'izq' ? 'izquierda' : 'derecha') + ' cedió en el ' + mmss(cri.t) + '.';
   if (!ords.some(d => d.nombre === 'aguantad')) return 'Nunca mandaste aguantar: Argos te gastó.';
