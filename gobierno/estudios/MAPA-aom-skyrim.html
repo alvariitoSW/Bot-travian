@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lo que enseñan AoM y Skyrim</title>
+<meta name="claude:search" content="Página explicativa con dibujos sencillos que compara un juego de estrategia romano para móvil con Age of Mythology, Skyrim y Rome II: cuánto arte, animación y sonido tiene cada uno, cómo está hecho un soldado por dentro y qué ideas se pueden tomar. Termina con siete ideas ordenadas por valor y coste. Rojo pompeyano, bronce y letra romana.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Source+Sans+3:wght@400;600;700&display=swap">
+<style>
+/* VOICE everyday: explicar a un médico qué hay dentro de dos juegos y qué nos sirve
+   IDEA una lámina de disección: el hoplita de otro juego abierto sobre la mesa, pieza a pieza
+   PICTURE las siete posturas del hoplita de AoM con sus cuatro cascos, y el reloj de sus sonidos
+   COLOUR blanco, tinta, rojo pompeyano (AQVILA), bronce, azul egeo para AoM, verde pino para Skyrim, gris Rome II
+   TYPE Cinzel para títulos, Source Sans 3 para leer
+   LAYOUT una columna de 780 px; dibujos a todo lo ancho; en el móvil igual */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#16110f);--ink:light-dark(#1b1512,#f2ebe5);--mute:light-dark(#5d5550,#b3aaa3);--red:light-dark(#a3221b,#ef6a5f);--field:light-dark(#9b1f18,#6e150f);--bronze:light-dark(#9a6a14,#e0ab4a);--grey:light-dark(#8a827c,#8f8780);--aom:light-dark(#1f5f8b,#6fb3e0);--sky:light-dark(#2f5d46,#7fc2a0);--panel:light-dark(#f7f2ef,#221b18);--line:light-dark(#e3d9d3,#3a302b);--ok:light-dark(#2f6b3a,#7fc28c)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,5vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.in{max-width:780px;margin:0 auto}
+h1,h2{font-family:Cinzel,Georgia,serif;font-weight:700;line-height:1.08;text-wrap:balance;margin:0 0 .4em}
+h1{font-size:clamp(32px,7vw,48px)}
+h2{font-size:clamp(25px,5vw,34px);color:var(--red)}
+h3{font-size:19px;margin:1.3em 0 .3em}
+p{margin:.5em 0 .9em}
+a{color:var(--red)}
+.hero{background:var(--field);color:#fff}
+.hero p{font-size:19px;max-width:40em}
+.toc{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.toc a{color:#fff;border:1px solid rgba(255,255,255,.5);border-radius:99px;padding:8px 14px;font-size:15px;text-decoration:none;min-height:40px;display:inline-flex;align-items:center}
+.toc a:hover,.toc a:focus-visible{background:rgba(255,255,255,.15);outline:2px solid #fff}
+.alt{background:var(--panel)}
+figure{margin:18px 0 8px}
+figure svg{display:block;width:100%;max-width:620px;height:auto;margin:0 auto}
+figcaption{font-size:15px;color:var(--mute);text-align:center;max-width:36em;margin:8px auto 0}
+svg text{font-family:"Source Sans 3",system-ui,sans-serif}
+.bars{display:grid;gap:10px;margin:12px 0}
+.bar{display:grid;grid-template-columns:6.6em minmax(0,1fr) 5.2em;gap:10px;align-items:center}
+.bar b{font-weight:600}
+.track{height:20px;background:var(--line);border-radius:3px}
+.fill{height:100%;border-radius:3px}
+.bar .x{text-align:right;white-space:nowrap;font-weight:700;font-variant-numeric:tabular-nums}
+.note{border-left:4px solid var(--bronze);padding:4px 0 4px 14px;margin:16px 0}
+.idea{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
+.idea .n{width:40px;height:40px;border-radius:50%;background:var(--field);color:#fff;font:700 18px/40px Cinzel,Georgia,serif;text-align:center}
+.idea b{display:block;font-size:18px}
+.idea small{display:block;color:var(--mute);font-size:14.5px;margin-top:4px}
+.chip{display:inline-block;font-size:13.5px;font-weight:700;padding:2px 8px;border-radius:4px;margin:6px 6px 0 0;background:var(--line);color:var(--ink)}
+.chip.now{background:var(--ok);color:#fff}
+:root[data-theme=dark] .chip.now{color:#16110f}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .chip.now{color:#16110f}}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin:12px 0}
+.two>div{border-top:4px solid var(--aom);padding-top:10px}
+.two>div.s{border-color:var(--sky)}
+.two ul{padding-left:1.1em;margin:6px 0}
+.two li{margin:5px 0}
+.end{background:var(--field);color:#fff}
+.end h2{color:#fff}
+.end li{margin:8px 0}
+.big{font-size:19px;font-weight:600}
+.foot{font-size:14px;color:var(--mute)}
+@media(max-width:600px){body{font-size:16.5px}.bar{grid-template-columns:5.4em minmax(0,1fr) 4.6em;font-size:15px}}
+</style>
+</head>
+<body>
+
+<header class="band hero">
+<div class="in">
+<h1>Lo que nos enseñan Age of Mythology y Skyrim</h1>
+<p><strong>En una frase:</strong> Age of Mythology hizo un juego que la gente sigue queriendo con unas <b>siete animaciones por soldado</b>, para un PC de 2002 más flojo que tu móvil. Esa es nuestra escala, y de él hay mucho que aprender.</p>
+<p>Leí lo que hay en tu disco externo, solo para estudiar: nada suyo entra en AQVILA. De Age of Mythology están sus reglas enteras; de Skyrim solo hay instalados dos archivos de arte, así que de él miré el índice y lo que se sabe en público.</p>
+<nav class="toc" aria-label="Partes"><a href="#cuatro">Cuatro juegos</a><a href="#hoplita">El hoplita por dentro</a><a href="#aom">Ideas de AoM</a><a href="#skyrim">Ideas de Skyrim</a><a href="#propuesta">Qué tomamos</a></nav>
+</div>
+</header>
+
+<section class="band" id="cuatro">
+<div class="in">
+<h2>Cuatro juegos, uno al lado del otro</h2>
+<p>Cuánto arte tiene cada uno, en megas. La escala va de diez en diez, como los decibelios.</p>
+<div class="bars" id="arte"></div>
+<p class="note">AoM es el que más se parece a nosotros: <b>unas diez veces nuestro arte</b>, no cuatrocientas como Rome II. Con eso hizo una saga entera. Skyrim, de 2011, llegó a funcionar en una consola portátil: la máquina pesa menos de lo que parece; lo que pesa es el arte.</p>
+<h3>Lo demás, contado en sus archivos</h3>
+<div class="bars" id="otros"></div>
+<p class="cap" style="font-size:14px;color:var(--mute)">De Skyrim no están instalados sus sonidos ni sus reglas, por eso no salen.</p>
+</div>
+</section>
+
+<section class="band alt" id="hoplita">
+<div class="in">
+<h2>El hoplita de AoM, abierto sobre la mesa</h2>
+<p>Este es el truco principal. Su hoplita tiene <b>siete posturas</b>, nada más. Cuando mejoras la armadura, el soldado no aprende a moverse distinto: le cambian el casco y el color del bronce. Cuatro aspectos con el mismo cuerpo.</p>
+<figure>
+<svg viewBox="0 0 360 300" role="img" aria-label="Siete posturas del hoplita: quieto, aburrido, andar, golpe A, golpe B, muerte y volando por los aires. Debajo, cuatro cascos: sin mejora, cobre, bronce y hierro.">
+<defs>
+<g id="sh"><circle r="9" fill="var(--bronze)"/><circle r="5" fill="none" stroke="var(--bg)" stroke-width="1.5"/></g>
+</defs>
+<g id="poses"></g>
+<line x1="10" y1="186" x2="350" y2="186" stroke="var(--line)"/>
+<text x="180" y="208" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">Mejoras: cambia el casco, no el movimiento</text>
+<g id="helms"></g>
+</svg>
+<figcaption>Siete posturas y cuatro cascos: así se viste a un ejército entero sin miles de animaciones.</figcaption>
+</figure>
+
+<h3>El reloj de los sonidos</h3>
+<p>Cada postura lleva marcas de tiempo, como las ondas de un electrocardiograma marcadas en el papel. La pisada suena justo cuando el pie toca el suelo; el golpe, un instante antes del impacto. Nadie mezcla el sonido a mano: suena solo, siempre a tiempo.</p>
+<figure>
+<svg viewBox="0 0 360 170" role="img" aria-label="Dos líneas de tiempo. Andar: pisada izquierda al principio y derecha a la mitad. Golpear: sonido del golpe al 40 por ciento y el impacto al 49.">
+<g font-size="13" font-weight="700" fill="var(--ink)"><text x="14" y="26">Andar (un paso completo)</text><text x="14" y="106">Golpear</text></g>
+<g stroke="var(--line)" stroke-width="10" stroke-linecap="round"><line x1="24" y1="50" x2="336" y2="50"/><line x1="24" y1="130" x2="336" y2="130"/></g>
+<g id="ticks"></g>
+<g font-size="12" fill="var(--mute)"><text x="24" y="160">inicio</text><text x="336" y="160" text-anchor="end">fin</text></g>
+</svg>
+<figcaption>Los mismos sitios de cada postura disparan siempre el mismo tipo de sonido, con variantes para que no se repita.</figcaption>
+</figure>
+<p class="note">Nosotros ya tenemos 27 movimientos de captura libre. Por número, <b>no nos faltan animaciones para un juego como AoM</b>: nos falta usarlas así, con sonido marcado y mejoras que se vean.</p>
+</div>
+</section>
+
+<section class="band" id="aom">
+<div class="in">
+<h2>Ideas de Age of Mythology</h2>
+<h3>Piedra, papel y tijera</h3>
+<p>Cada tropa gana a una y pierde contra otra, y se entiende sin leer nada. En sus reglas hay 569 de estos «bonus contra» repartidos entre 266 tropas. Con tropas romanas quedaría así:</p>
+<figure>
+<svg viewBox="0 0 360 260" role="img" aria-label="Triángulo: la infantería con lanza gana a la caballería, la caballería gana a los honderos y los honderos ganan a la infantería.">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--red)"/></marker></defs>
+<g stroke="var(--red)" stroke-width="3" fill="none" marker-end="url(#ah)"><path d="M150 84 L98 168"/><path d="M118 210 L240 210"/><path d="M262 168 L210 84"/></g>
+<g font-size="12.5" fill="var(--red)" font-weight="600"><text x="114" y="122" text-anchor="end">gana a</text><text x="180" y="232" text-anchor="middle">gana a</text><text x="246" y="122">gana a</text></g>
+<circle cx="180" cy="50" r="44" fill="var(--panel)" stroke="var(--ink)"/><text x="180" y="44" text-anchor="middle" font-size="14" font-weight="700" fill="var(--ink)">Lanzas</text><text x="180" y="60" text-anchor="middle" font-size="11.5" fill="var(--mute)">hoplitas,</text><text x="180" y="74" text-anchor="middle" font-size="11.5" fill="var(--mute)">triarios</text>
+<circle cx="72" cy="208" r="44" fill="var(--panel)" stroke="var(--ink)"/><text x="72" y="206" text-anchor="middle" font-size="14" font-weight="700" fill="var(--ink)">Caballería</text><text x="72" y="222" text-anchor="middle" font-size="11.5" fill="var(--mute)">équites</text>
+<circle cx="288" cy="208" r="44" fill="var(--panel)" stroke="var(--ink)"/><text x="288" y="206" text-anchor="middle" font-size="14" font-weight="700" fill="var(--ink)">Honderos</text><text x="288" y="222" text-anchor="middle" font-size="11.5" fill="var(--mute)">vélites</text>
+</svg>
+<figcaption>Las flechas van del que gana al que pierde. Las tablas dicen cuánto; el dibujo lo entiende cualquiera.</figcaption>
+</figure>
+
+<h3>Espectáculo barato</h3>
+<p><b>Por los aires.</b> 109 de sus criaturas y soldados pueden salir volando con un golpe gordo. Les basta una postura («agitarse en el aire») y una parábola. Es de lo que más se recuerda del juego. Para nosotros: la carga de los elefantes de Pirro en Heraclea, en el 280 a.C., justo el año en que empieza AQVILA.</p>
+<p><b>Gritos de batalla.</b> 116 tropas gritan a la vez cuando lo mandas. Es una orden que se oye.</p>
+<p><b>Caídos limpios.</b> El muerto se queda unos segundos, se hunde despacio en el suelo y deja una mancha que dura más de un minuto. Barato para la máquina, y la batalla se sigue leyendo.</p>
+
+<h3>Decisiones grandes y escasas</h3>
+<p>Sus poderes de los dioses se usan <b>una vez por partida</b>: por eso cada uno es un momento. Y luchar da «favor», otro recurso: la guerra alimenta lo demás. En nuestra Roma, sin dioses que bajan, hay equivalentes de verdad: la <i>devotio</i> de Decio Mus en Ásculo (279 a.C.), «la cosa ha llegado a los triarios», el augurio antes del choque. Y la gloria de una victoria que pesa luego en el Senado.</p>
+</div>
+</section>
+
+<section class="band alt" id="skyrim">
+<div class="in">
+<h2>Ideas de Skyrim</h2>
+<p>De Skyrim solo están en tu disco sus modelos y sus texturas. Su índice dice algo muy útil: de 23.424 archivos de modelos, <b>unos 5.600 son versiones baratas para ver de lejos</b>: montañas, casas y árboles simplificados.</p>
+<figure>
+<svg viewBox="0 0 360 170" role="img" aria-label="Cerca, un árbol detallado; lejos, el mismo árbol como una silueta plana. Barra: uno de cada cuatro modelos de Skyrim es una versión de lejos.">
+<g transform="translate(70 0)"><rect x="-4" y="96" width="8" height="40" fill="#6b4a2e"/><circle cx="0" cy="70" r="30" fill="var(--sky)"/><circle cx="-18" cy="86" r="18" fill="var(--sky)"/><circle cx="18" cy="84" r="20" fill="var(--sky)"/><circle cx="-6" cy="58" r="14" fill="var(--sky)" opacity=".7"/></g>
+<text x="70" y="156" text-anchor="middle" font-size="12.5" fill="var(--ink)">cerca: detalle</text>
+<g transform="translate(250 0)"><path d="M0 92 L-16 128 L16 128 Z" fill="var(--sky)" opacity=".6"/><rect x="-2" y="128" width="4" height="8" fill="#6b4a2e" opacity=".6"/></g>
+<text x="250" y="156" text-anchor="middle" font-size="12.5" fill="var(--ink)">lejos: un cartón</text>
+<line x1="120" y1="110" x2="214" y2="110" stroke="var(--mute)" stroke-dasharray="4 4"/>
+<rect x="20" y="16" width="320" height="16" rx="3" fill="var(--line)"/><rect x="20" y="16" width="77" height="16" rx="3" fill="var(--sky)"/>
+<text x="104" y="29" font-size="12.5" fill="var(--ink)">1 de cada 4 modelos es «de lejos»</text>
+</svg>
+<figcaption>Es la receta A de la página anterior: cerca tus hoplitas de 0 A.D.; lejos, figuras sencillas.</figcaption>
+</figure>
+<p><b>Todo en datos.</b> Todo lo de Skyrim (armas, personajes, misiones) vive en archivos de datos aparte del motor. Por eso los aficionados han hecho más contenido que el propio estudio. Es lo mismo que vimos en Rome II: <b>todo en tablas</b>.</p>
+<p><b>El golpe se nota en quien lo recibe.</b> Un golpe fuerte hace tambalearse al rival y lo deja abierto un instante. Lo vimos también en Rome II (recular, tambalearse, caer).</p>
+<p><b>Aprender usando.</b> Mejoras en lo que haces, no en un menú. Para nosotros: la unidad que sobrevive a una batalla vuelve veterana, y se le nota.</p>
+<p><b>Ciudades con horario.</b> La gente de sus pueblos tiene rutina: trabaja, come, duerme. Es una idea para la ciudad viva, no para la batalla.</p>
+<h3>Lo que no tomamos</h3>
+<div class="two">
+<div><b>De Age of Mythology</b><ul><li>Monstruos y dioses que bajan: AQVILA es historia. Sus equivalentes romanos son históricos (augurio, <i>devotio</i>).</li><li>Su aspecto, sus nombres y sus cifras exactas.</li></ul></div>
+<div class="s"><b>De Skyrim</b><ul><li>El mundo abierto y la primera persona: es otro juego.</li><li>Su escala de arte: 42.000 archivos solo de modelos y texturas.</li></ul></div>
+</div>
+</div>
+</section>
+
+<section class="band" id="propuesta">
+<div class="in">
+<h2>Qué tomamos: siete ideas, por orden</h2>
+<p>Ordenadas por lo que dan frente a lo que cuestan. Las tres primeras caben dentro del muro que ya está en marcha.</p>
+<div id="ideas"></div>
+<p class="foot">Sesiones, a ojo. Nada entra en el tablero sin tu sí.</p>
+</div>
+</section>
+
+<section class="band end">
+<div class="in">
+<h2>Mi conclusión</h2>
+<p class="big">Rome II enseña el cerebro; Age of Mythology enseña cómo ser bonito y claro con poco. Es el juego que más se parece a lo que podemos hacer.</p>
+<ul>
+<li>Lo más barato y lo que más se nota: el <b>sonido marcado en cada movimiento</b>.</li>
+<li>Lo que más ayuda a jugar: <b>contras claros</b> y <b>una gran decisión de general</b> por batalla.</li>
+<li>Para después de la 1.0: <b>hombres por los aires</b> con los elefantes de Pirro, y la <b>gloria</b> que pasa de la batalla al Senado.</li>
+</ul>
+</div>
+</section>
+
+<footer class="band"><div class="in foot">Leído en tu disco el 10/12/2026: reglas y guiones de animación de Age of Mythology Extended Edition (contados, no copiados) e índice de los dos archivos de arte instalados de Skyrim. Lo demás de Skyrim sale de lo que se sabe en público. Estudio largo: gobierno/estudios/ING-aom-skyrim.md.</div></footer>
+
+<script>
+{
+const lg=(v,lo,hi)=>Math.max(3,(Math.log10(v)-lo)/(hi-lo)*100);
+const bar=(r,lo,hi)=>`<div class="bar"><b>${r[0]}</b><div class="track"><div class="fill" style="width:${lg(r[1],lo,hi).toFixed(1)}%;background:var(${r[3]})"></div></div><span class="x">${r[2]}</span></div>`;
+document.getElementById('arte').innerHTML=[['Rome II',30720,'30 GB','--grey'],['Skyrim',2775,'2,8 GB*','--sky'],['AoM',662,'0,66 GB','--aom'],['AQVILA',71,'71 MB','--red']].map(r=>bar(r,1,5)).join('')+'<small style="color:var(--mute);font-size:14px">* solo los dos archivos instalados. AoM: modelos y texturas; el juego entero ocupa 2,35 GB.</small>';
+document.getElementById('otros').innerHTML='<b style="font-size:15px">Sonidos</b>'+[['Rome II',43491,'43.491','--grey'],['AoM',15868,'15.868','--aom'],['AQVILA',300,'≈ 300','--red']].map(r=>bar(r,1,5)).join('')+'<b style="font-size:15px;margin-top:8px">Animaciones de un soldado</b>'+[['AoM',7,'≈ 7','--aom'],['AQVILA',27,'27 capturas','--red']].map(r=>bar(r,0,2)).join('');
+const pose=(x,lab,k)=>{let b='';const y=150;
+ if(k==='die'){b=`<g transform="translate(${x} ${y})"><line x1="-24" y1="-4" x2="20" y2="-4" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"/><circle cx="26" cy="-6" r="6" fill="var(--ink)"/><use href="#sh" x="-6" y="-14"/><line x1="-30" y1="2" x2="10" y2="8" stroke="var(--grey)" stroke-width="2"/></g>`}
+ else if(k==='fly'){b=`<g transform="translate(${x} ${y-50}) rotate(-35)"><line x1="0" y1="-20" x2="0" y2="10" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"/><line x1="0" y1="10" x2="-12" y2="26" stroke="var(--ink)" stroke-width="3.5" stroke-linecap="round"/><line x1="0" y1="10" x2="12" y2="24" stroke="var(--ink)" stroke-width="3.5" stroke-linecap="round"/><line x1="0" y1="-14" x2="-16" y2="-26" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/><line x1="0" y1="-14" x2="16" y2="-28" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/><circle cx="0" cy="-28" r="6" fill="var(--ink)"/></g><path d="M${x-30} ${y-6} Q${x-16} ${y-70} ${x+6} ${y-56}" fill="none" stroke="var(--bronze)" stroke-dasharray="3 3"/>`}
+ else{const legs=k==='walk'?[[-10,0],[12,0]]:[[-6,0],[6,0]];const lean=k==='atk'?6:k==='atk2'?10:0;const spear=k==='atk'?[14,-44,48,-46]:k==='atk2'?[10,-36,50,-30]:k==='bored'?[10,-20,10,-72]:[10,-24,12,-76];
+  b=`<g transform="translate(${x} ${y})"><line x1="0" y1="-28" x2="${legs[0][0]}" y2="0" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"/><line x1="0" y1="-28" x2="${legs[1][0]}" y2="0" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"/><line x1="0" y1="-28" x2="${lean}" y2="-52" stroke="var(--ink)" stroke-width="5" stroke-linecap="round"/><circle cx="${lean+1}" cy="-60" r="6.5" fill="var(--ink)"/><line x1="${spear[0]}" y1="${spear[1]}" x2="${spear[2]}" y2="${spear[3]}" stroke="var(--grey)" stroke-width="2.4"/><use href="#sh" x="${lean+9}" y="-40"/>${k==='bored'?`<text x="10" y="-78" font-size="11" fill="var(--mute)">…</text>`:''}</g>`}
+ return b+`<text x="${x}" y="${y+22}" text-anchor="middle" font-size="12" fill="var(--ink)">${lab}</text>`};
+const P=[['quieto','idle'],['aburrido','bored'],['andar','walk'],['golpe A','atk'],['golpe B','atk2'],['muerte','die'],['volando','fly']];
+const xs=[26,74,122,170,218,272,330];
+document.getElementById('poses').innerHTML=P.map((p,i)=>pose(xs[i],p[0],p[1])).join('')+'<text x="180" y="22" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">Las siete posturas del hoplita</text>';
+const H=[['sin mejora','#8a827c'],['cobre','#b8663a'],['bronce','#c8962e'],['hierro','#5d6670']];
+document.getElementById('helms').innerHTML=H.map((h,i)=>{const x=50+i*87;return `<g transform="translate(${x} 250)"><path d="M-18 6 Q-18 -24 0 -26 Q18 -24 18 6 L10 6 L10 -4 L-4 -4 L-4 6 Z" fill="${h[1]}"/>${i?`<path d="M-14 -24 Q0 -46 16 -28" fill="none" stroke="${h[1]}" stroke-width="${3+i*1.5}" stroke-linecap="round"/>`:''}<text x="0" y="30" text-anchor="middle" font-size="12" fill="var(--ink)">${h[0]}</text></g>`}).join('');
+const tick=(y,f,lab,col,up)=>{const x=24+f*312;return `<line x1="${x}" y1="${y-14}" x2="${x}" y2="${y+14}" stroke="${col}" stroke-width="3"/><circle cx="${x}" cy="${y}" r="6" fill="${col}"/><text x="${Math.min(330,Math.max(28,x))}" y="${up?y-20:y+30}" text-anchor="${x<60?'start':x>300?'end':'middle'}" font-size="12" fill="${col}">${lab}</text>`};
+document.getElementById('ticks').innerHTML=tick(50,0,'pisada izq.','var(--aom)',0)+tick(50,.5,'pisada der.','var(--aom)',0)+tick(130,.40,'sonido','var(--bronze)',1)+tick(130,.49,'impacto','var(--red)',0);
+const I=[
+['Sonido marcado en cada movimiento','Pisada, golpe y grito en su instante exacto, con variantes. Lo más barato y lo que más se nota.','1 sesión','dentro del muro',1],
+['Contras claros en las tablas','Lanza contra jinete, honda contra el que va sin escudo, en las tablas de tropas.','1 sesión','dentro del muro',1],
+['Una gran decisión de general por batalla','De un solo uso y con su voz: devotio, «a los triarios», augurio.','1–2 sesiones','dentro del muro',1],
+['Mejoras que se ven','Bronce y hierro cambian el yelmo y el color, no el movimiento.','1 sesión','con el taller de Arte',0],
+['Veteranos','La unidad que sobrevive vuelve con algo que se ve y pesa un poco más.','1 sesión','después de la 1.0',0],
+['Hombres por los aires','La carga de los elefantes de Pirro: una postura de «volar» y física.','1–2 sesiones','después de la 1.0',0],
+['Gloria que llega al Senado','La victoria da fama, y la fama pesa en la política. Une guerra y ciudad sin mezclarlas.','2 sesiones','después de la 1.0',0]];
+document.getElementById('ideas').innerHTML=I.map((r,i)=>`<div class="idea"><span class="n">${i+1}</span><div><b>${r[0]}</b>${r[1]}<br><span class="chip">${r[2]}</span><span class="chip${r[4]?' now':''}">${r[3]}</span></div></div>`).join('');
+}
+</script>
+</body>
+</html>
