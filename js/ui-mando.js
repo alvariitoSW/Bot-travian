@@ -60,11 +60,11 @@
     $('carga-no').addEventListener('click', sale); $('retirar').addEventListener('click', sale);
     window.__mn = { lista: false, cerrado: false, S };
     try {
-      const [M, U, Gr, St, C, FB, MV, RO] = await Promise.all([import('./gfx/models.js'), import('./gfx/units.js'), import('./gfx/ground.js'), import('./gfx/statics.js'), import('./gfx/campo-mando.js'), import('./fisica-batalla.js').catch(() => null), import('./mando-varios.js'), import('../gobierno/maquetas/bloque/rotulos.js').catch(() => null)]);   /* FI4: la física de las figuras. BT1: la barra común y las etiquetas que no se pisan */
+      const [M, U, Gr, St, C, FB, MV, RO, LU] = await Promise.all([import('./gfx/models.js'), import('./gfx/units.js'), import('./gfx/ground.js'), import('./gfx/statics.js'), import('./gfx/campo-mando.js'), import('./fisica-batalla.js').catch(() => null), import('./mando-varios.js'), import('../gobierno/maquetas/bloque/rotulos.js').catch(() => null), import('./gfx/lucha.js').catch(() => null)]);   /* FI4: la física de las figuras. BT1: la barra común y las etiquetas que no se pisan */
       if (activa !== a) return;
       const fin = r => { if (activa === a) { activa = null; el.remove(); } if (alTerminar) alTerminar(r); };
       $('retirar').removeEventListener('click', sale);
-      const P = pantalla({ M, U, Gr, St, C, FB, MV, RO }, el, $, cfg, S, fin); a.cerrar = P.cerrarTodo;
+      const P = pantalla({ M, U, Gr, St, C, FB, MV, RO, LU }, el, $, cfg, S, fin); a.cerrar = P.cerrarTodo;
     } catch (e) { console.error(e); const p = $('carga-p'); if (p) p.textContent = 'No se ha podido cargar la batalla.'; const s = $('carga-s'); if (s) s.hidden = false; }
     return el;
   }
@@ -153,6 +153,7 @@
     /* FI4: la física de las figuras (js/fisica-batalla.js, crearFisicaFiguras): nadie se mete dentro de otro, la carga empuja y los pila
        se clavan o rebotan. Solo cambia dónde se dibuja cada figura (f.fx, f.fz): el simulador no la lee. ?fisica=0 la apaga */
     const FIS = mods.FB && mods.FB.crearFisicaFiguras && !/[?&]fisica=0/.test(root.location ? root.location.search : '') ? mods.FB : null; let FF = null;
+    const LUCHA = mods.LU && !/[?&]lucha=0/.test(root.location ? root.location.search : '') ? mods.LU.crearLucha(TALLA) : null;   /* UNA-1: duelos de la primera fila */
     const RAPIDO = /^(elefantes|equites|numidas|jinetes|tesalios|general)$/;
     function leeFig(f, c) {
       if (f.est === 2) return false;
@@ -181,7 +182,7 @@
     const salidas = [() => window.removeEventListener('resize', medir)];
 
     /* ---------- cámara tipo Total War: alta y oblicua, mirando hacia el enemigo; d = distancia ---------- */
-    const cam = { x: 0, z: 0, d: 300 }, D_MIN = 40, D_MAX = 900;
+    const cam = { x: 0, z: 0, d: 300 }, D_MIN = 14, D_MAX = 900;   /* UNA-1: se puede acercar hasta ver el duelo de la primera fila (antes 40 m) */
     const inclina = d => 0.62 + 0.36 * Math.min(1, Math.max(0, (d - D_MIN) / 600));    /* de cerca, más baja; de lejos, casi desde arriba */
     function ponCamara() {
       cam.d = Math.max(D_MIN, Math.min(D_MAX, cam.d)); cam.x = Math.max(-700, Math.min(700, cam.x)); cam.z = Math.max(-420, Math.min(420, cam.z));
@@ -351,7 +352,7 @@
           const cols = Math.max(1, Math.round(Math.sqrt(m.vivos.length * Sim.frente(u) / Math.max(1, Sim.fondo(u)))));
           const i = lucha ? Math.floor(Math.random() * Math.min(cols, m.vivos.length)) : Math.floor(Math.random() * m.vivos.length);
           const j = i;
-          const f = m.vivos.splice(j, 1)[0]; f.est = 1; f.t0 = Tv; if (salto) f.t0 = Tv - 9;
+          const f = m.vivos.splice(j, 1)[0]; f.est = 1; f.t0 = Tv; if (salto) f.t0 = Tv - 9; else if (LUCHA) LUCHA.muere(f, Tv);
         }
         const F = Sim.frente(u), Df = Sim.fondo(u), c = Math.cos(pa), s = Math.sin(pa), yaw = yawDe(pa), n = m.vivos.length, roto = !vivo(u);
         const tira = u.tirando >= 0, rapido = /^(elefantes|equites|numidas|jinetes|tesalios|general)$/.test(u.tropa);
@@ -376,6 +377,7 @@
     function movimiento(f) {
       if (f.est === 1) return ['morir', (Tv - f.t0) / 2.4, 'p'];
       if (f.dPara) return ['cubrirse', PARADA_N, 'p'];
+      if (LUCHA && f.lucha) { const r = LUCHA.mov(f, Tv); if (r) return r; } else if (LUCHA) { f.ox = f.oz = 0; f.yawD = null; }
       if (f.marcha === 2) return ['correr', f.fase, 'c'];
       if (f.marcha === 1) return ['andar', f.fase, 'c'];
       if (f.lucha) { const q = ((Tv * f.ritmo + f.ph) / 2.2) % 1; return q < 0.45 ? ['golpear', q / 0.45, 'p'] : q < 0.75 ? ['cubrirse', (q - 0.45) / 0.3 * PARADA_N, 'p'] : ['guardia', Tv + f.ph, 's']; }
@@ -384,7 +386,7 @@
       if (f.aguanta || f.dGuardia) return ['guardia', Tv + f.ph, 's'];
       return [f.vq, Tv + f.ph, 's'];
     }
-    const VIEJO = { quieto: 'idle', quieto2: 'idle', quieto3: 'idle', guardia: 'idle', andar: 'walk', correr: 'run', golpear: 'attack_melee', cubrirse: 'attack_melee', lanzar: 'attack_ranged', morir: 'death' };
+    const VIEJO = { quieto: 'idle', quieto2: 'idle', quieto3: 'idle', guardia: 'idle', andar: 'walk', correr: 'run', golpear: 'attack_melee', cubrirse: 'attack_melee', lanzar: 'attack_ranged', morir: 'death', encajar: 'idle' };
 
     function niveles() {
       const kpx = alto / (2 * Math.tan(camara.fov * Math.PI / 360)), cp = camara.position, h = altoN * TALLA, cuenta = [[], []];
@@ -419,11 +421,21 @@
           const Cl = m.u.clips, cl = Cl[VIEJO[clip]] || Cl.attack_melee || Cl.idle;
           m.fr.array[f.slot] = !cl ? 0 : modo === 'c' ? cl.start + Math.min(cl.frames - 1, Math.floor((val - Math.floor(val)) * cl.frames)) : modo === 'p' ? frameOnce(cl, Math.min(1, Math.max(0, val)) * cl.dur) : frameOf(cl, val);
         }
-        const c = Math.cos(f.yaw) * sc, s = Math.sin(f.yaw) * sc;
-        a[o] = c; a[o + 1] = 0; a[o + 2] = -s; a[o + 3] = 0; a[o + 4] = 0; a[o + 5] = sc; a[o + 6] = 0; a[o + 7] = 0;
-        a[o + 8] = s; a[o + 9] = 0; a[o + 10] = c; a[o + 11] = 0; a[o + 12] = f.x + (f.fx || 0); a[o + 13] = 0; a[o + 14] = f.z + (f.fz || 0); a[o + 15] = 1;
+        const du = !!(LUCHA && f.lucha && f.est === 0), cae = !!(LUCHA && f.est === 1), yw = (du || cae) && f.yawD != null ? f.yawD : f.yaw;   /* UNA-1: en duelo, mira a su rival y se le acerca; el que cae, cae donde luchaba */
+        const c = Math.cos(yw), s = Math.sin(yw), lx = du ? f.lx || 0 : 0, px = f.x + (f.fx || 0) + s * lx + (du || cae ? f.ox || 0 : 0), pz = f.z + (f.fz || 0) + c * lx + (du || cae ? f.oz || 0 : 0);
+        if (du && (f.cab || f.lad)) {   /* UNA-1: el cuerpo se inclina al golpear y al encajar (giro sobre los pies) */
+          const cp = Math.cos(f.cab || 0), sp = Math.sin(f.cab || 0), cr = Math.cos(f.lad || 0), sr = Math.sin(f.lad || 0);
+          const Ux = s * sp, Uy = cp, Uz = c * sp, Fx = s * cp, Fy = -sp, Fz = c * cp;      /* arriba y delante tras inclinarse */
+          const Rx = c * cr - Ux * sr, Ry = -Uy * sr, Rz = -s * cr - Uz * sr, Vx = Ux * cr + c * sr, Vy = Uy * cr, Vz = Uz * cr - s * sr;
+          a[o] = Rx * sc; a[o + 1] = Ry * sc; a[o + 2] = Rz * sc; a[o + 3] = 0; a[o + 4] = Vx * sc; a[o + 5] = Vy * sc; a[o + 6] = Vz * sc; a[o + 7] = 0;
+          a[o + 8] = Fx * sc; a[o + 9] = Fy * sc; a[o + 10] = Fz * sc; a[o + 11] = 0;
+        } else {
+          a[o] = c * sc; a[o + 1] = 0; a[o + 2] = -s * sc; a[o + 3] = 0; a[o + 4] = 0; a[o + 5] = sc; a[o + 6] = 0; a[o + 7] = 0;
+          a[o + 8] = s * sc; a[o + 9] = 0; a[o + 10] = c * sc; a[o + 11] = 0;
+        }
+        a[o + 12] = px; a[o + 13] = 0; a[o + 14] = pz; a[o + 15] = 1;
         const e = (f.est === 0 ? (m.nv ? 1 : 1.5) : 1.15) * TALLA * lejos(f);   /* CG8a: el caído deja su mancha en el suelo */
-        sm[q] = e; sm[q + 1] = 0; sm[q + 2] = 0; sm[q + 3] = 0; sm[q + 4] = 0; sm[q + 5] = 1; sm[q + 6] = 0; sm[q + 7] = 0; sm[q + 8] = 0; sm[q + 9] = 0; sm[q + 10] = e; sm[q + 11] = 0; sm[q + 12] = f.x + (f.fx || 0); sm[q + 13] = 0.03; sm[q + 14] = f.z + (f.fz || 0); sm[q + 15] = 1;
+        sm[q] = e; sm[q + 1] = 0; sm[q + 2] = 0; sm[q + 3] = 0; sm[q + 4] = 0; sm[q + 5] = 1; sm[q + 6] = 0; sm[q + 7] = 0; sm[q + 8] = 0; sm[q + 9] = 0; sm[q + 10] = e; sm[q + 11] = 0; sm[q + 12] = px; sm[q + 13] = 0.03; sm[q + 14] = pz; sm[q + 15] = 1;
       }
       for (const m of mallas.values()) { if (m.nv) { for (const t of m.nv) t.malla.instanceMatrix.needsUpdate = true; continue; } m.malla.instanceMatrix.needsUpdate = true; m.fr.needsUpdate = true; }
       sombras.instanceMatrix.needsUpdate = true;
@@ -800,7 +812,7 @@
     function avanza(dtReal) {
       const dt = S.pausa || S.fase === 'fin' ? 0 : Math.min(0.1, dtReal) * vel;
       if (dt > 0) { acum += dt; let k = 0; while (acum >= PASO && k++ < 8) { acum -= PASO; pasoSim(); } if (acum > PASO) acum = PASO; }
-      Tv += dt; colocar(dt, false); if (FF && dt > 0) FF.paso(figs, dt, leeFig);
+      Tv += dt; colocar(dt, false); if (LUCHA && dt > 0) LUCHA.paso(figs, Tv); if (FF && dt > 0) FF.paso(figs, dt, leeFig);
       if (cfg.guardar && dt > 0) { tGuarda += dt; if (tGuarda >= 5) guarda(); }
       if (S.fase === 'fin' && !finVisto && !tFin) tFin = setTimeout(finYa, 1500);
     }
@@ -865,6 +877,7 @@
       get lista() { return lista; }, get cerrado() { return cerrado; }, get S() { return S; }, Sim,
       estado: () => ({ t: S.t, fin: S.fase === 'fin', res: S.resultado, sel: sel.slice(), pausa: S.pausa, vel, cam: Object.assign({}, cam), tri: renderer.info.render.triangles, llamadas: renderer.info.render.calls,
         figuras: figs.filter(f => f.est === 0).length, caidas: figs.filter(f => f.est === 1).length, niveles: [0, 1, 2, 3].map(k => figs.filter(f => f.est !== 2 && f.nv === k).length) }),
+      duelos: () => { const c = {}; let par = null; for (const f of figs) { const s = LUCHA && f.est === 0 && f.lucha && f.du && f.du.rival ? f.du.st : null; if (!s) continue; c[s] = (c[s] || 0) + 1; if (!par) par = { x: (f.x + f.du.rival.x) / 2, z: (f.z + f.du.rival.z) / 2 }; } return { estados: c, par }; },   /* UNA-1: cuántos hay en cada fase del duelo y dónde está uno */
       distintivos: () => distintivos.map(d => ({ id: d.id, l: d.l, r: d.r, t: d.t, b: d.b })), amontona: v => { amontona = !!v; },   /* BT1: lo lee el juez (amontona: sin despejar, para ver que el juez lo pilla) */
       elegir: ids => { sel = (ids || []).filter(i => S.man[i] && S.man[i].lado === 0); verFormas = false; pintarHud(true); return sel.slice(); },
       ordenar: o => ordenar(o),
