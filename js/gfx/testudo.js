@@ -42,8 +42,8 @@ function codo(a, b, l1, l2, polo) {
 
 /* las dos maneras de llevar el escudo. baja (m) y dobla (rad): el agachado. centro: el del escudo (m, en el hombre); inclina: su giro (rad) */
 export const MANERAS = {
-  muro: { baja: 0.22, dobla: 0.20, centro: [0.05, 0.80, 0.40], inclina: 0.08 },
-  techo: { baja: 0.15, dobla: 0.08, centro: [0.02, 1.70, 0.10], inclina: 0.05 },
+  muro: { baja: 0.22, dobla: 0.20, centro: [0.08, 1.02, 0.36], inclina: 0.08 },
+  techo: { baja: 0.15, dobla: 0.12, centro: [0.02, 1.75, 0.30], inclina: 0.05 },
 };
 /* el sitio de destino del escudo: columnas (ancho, largo, cara) y centro */
 function destino(manera, c) {
