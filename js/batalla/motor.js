@@ -27,7 +27,7 @@ export const MURO = {
   cuela: 0.9, contacto: 1.5,                                /* m entre las primeras filas cuando se traban (a distancia de lanza) */
   vAndar: 1.1, vFalange: 0.7, vEmpuje: 0.5, vEmpujeLarga: 0.8,   /* VIVA-2 (solo larga): la línea gana y pierde metros en cada oleada; viva.js puede ablandar el muelle de un bloque (b.muelleViva) en su crisis */ vCorre: 3.4, vHombre: 1.5,
   muelle: 0.35,                                 /* lo que une una columna a sus vecinas (más bajo: la línea se comba más) */
-  rompe: 0.2, vacila: 0.4, cadaFila: 0.5,       /* moral con la que se rompe y con la que la última fila vacila; s entre fila y fila al huir */
+  rompe: 0.2, vacila: 0.4, cadaFila: 0.5, bajasLarga: 1.4,   /* ING1 (solo { larga: true }): las bajas pesan menos de fondo porque cada caído ya resta de golpe por su motivo («cae el de al lado», viva.js) */       /* moral con la que se rompe y con la que la última fila vacila; s entre fila y fila al huir */
   falange: { dura: 14, recarga: 9, empuje: 1.3, defensa: 12 },
   aprieta: 0.9, hueco1: 1.3, enFila: 0.86,                                /* m entre filas cuando la columna empuja trabada (ōthismos) */
   relevo: 0.45                                  /* vida por debajo de la que el de la primera fila pide relevo */
@@ -315,10 +315,11 @@ export function crearBatalla({ semilla = 1, bloques = [], tu = null, vivo = fals
     for (const b of BL) {
       if (b.roto) { for (const h of H) if (h.bloque === b && h.vivo && !h.huye && B.t >= h.tHuye) { h.huye = true; b.huidos++; h.plan = null; ev({ tipo: 'huye', id: h.id, fila: h.fila }); colocar(b); if (B.tu.h === h) relevaJugador(h); } continue; }
       const vivos = H.filter(h => h.bloque === b && h.vivo && !h.huye); let cans = 0; for (const h of vivos) cans += h.cansancio; cans /= Math.max(1, vivos.length);
-      const t = { bajas: 2.0 * b.muertos / b.total, 'cede terreno': (B.larga ? MURO.cedeLarga : 0.12) * Math.max(0, -b.terreno - 1), cansancio: 0.45 * Math.max(0, cans - 0.35) };
-      const meta = Math.max(0, Math.min(1, 1 - t.bajas - t['cede terreno'] - t.cansancio + 0.04 * Math.min(3, Math.max(0, b.terreno)) + (b.postura === 'falange' ? 0.05 : 0) - (b.forzada || 0)));
+      const t = { bajas: (B.larga ? MURO.bajasLarga : 2.0) * b.muertos / b.total, 'cede terreno': (B.larga ? MURO.cedeLarga : 0.12) * Math.max(0, -b.terreno - 1), cansancio: 0.45 * Math.max(0, cans - 0.35) };
+      const mot = b.motivos || 0;   /* ING1: lo que restan los motivos que se ven (cae el de al lado, flanco, huyen los tuyos); lo lleva js/batalla/viva.js */
+      const meta = Math.max(0, Math.min(1, 1 - t.bajas - t['cede terreno'] - t.cansancio - mot + 0.04 * Math.min(3, Math.max(0, b.terreno)) + (b.postura === 'falange' ? 0.05 : 0) - (b.forzada || 0)));
       b.moral += (meta - b.moral) * Math.min(1, dt * 0.9);
-      let causa = 'firme', mx = 0.05; for (const c in t) if (t[c] > mx) { mx = t[c]; causa = c; } if (b.forzada) causa = b.causaForzada || causa; b.causa = causa;
+      let causa = 'firme', mx = 0.05; for (const c in t) if (t[c] > mx) { mx = t[c]; causa = c; } if (mot > mx) causa = b.causaMotivo || 'motivos'; if (b.forzada) causa = b.causaForzada || causa; b.causa = causa;
       if (b.moral < MURO.rompe) {
         b.roto = true; b.tRoto = B.t; const maxF = Math.max(...vivos.map(h => h.fila));
         for (const h of vivos) h.tHuye = B.t + (maxF - h.fila) * MURO.cadaFila + rnd() * 0.3;

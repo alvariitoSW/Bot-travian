@@ -56,21 +56,35 @@ export const VIVA = {
   /* LA CRISIS (VIVA-2, arreglo): cuando la moral de un bando baja de `moral`, su ala débil cede de verdad (ímpetu ×ala, ×alaAguanta si aguanta) y
      su muro se ablanda (muelle) durante al menos `min` s antes de poder romper (su moral no baja de `suelo` mientras tanto): la rotura se ve venir.
      Si la moral vuelve por encima de `fin` (pasado `min`), la crisis se acaba. Diario: { tipo:'crisis', bando, lado } */
-  crisis: { moral: 0.45, fin: 0.6, min: 14, suelo: 0.27, ala: 0.22, alaAguanta: 0.85, fuerte: 1.35, muelle: 0.05, duro: [2.5, 5, 3] },   /* VIVA-4: el muelle blando se endurece con la comba: de `muelle` con ≤ 2,5 m de comba a 3 con ≥ 5 m (la línea se comba, no se parte en dos) */        /* oleada: la línea se mueve ≥ 0,5 m en ≤ 4 s */
+  crisis: { moral: 0.45, fin: 0.5, min: 14, minB: 10, suelo: 0.27, ala: 0.22, alaAguanta: 0.85, fuerte: 1.35, muelle: 0.05, duro: [2.5, 5, 3] },   /* VIVA-4: el muelle blando se endurece con la comba: de `muelle` con ≤ 2,5 m de comba a 3 con ≥ 5 m (la línea se comba, no se parte en dos) */        /* oleada: la línea se mueve ≥ 0,5 m en ≤ 4 s */
   /* VIVA-7 · EL ARCO DEL RITMO: del choque a la rotura, cuatro tramos (duraciones de la semilla, en s). CALMA: Argos tantea (empuje flojo, pausas largas). PRESIÓN: oleadas largas
      de Argos (K alto, 5–7,5 s) con pausas. CRISIS (tu bando, siempre): un ala tuya cede de verdad ante un embate de Argos; si reaccionas (¡Aguantad!/¡Empujad!) la superas
      y llega el REMATE (la voluntad de Argos se hunde y rompe); si no, a los `reacciona` s te hunde (tu moral baja) y rompes tú. Licencia de juego: el guion del tramo es un director, no historia. */
   ritmo: { calma: [14, 22], presion: [28, 54], crisis: [14, 14], kCalma: [0.85, 1.0], durCalma: [1.8, 2.8], pausaCalma: [3, 6], kPres: [2.7, 3.2], durPres: [5.5, 7.5], pausaPres: [2.5, 4.5],
-    embate: 2.0, sinReaccion: 24, durEmbate: 6, reacciona: 7, cae: 0.8, caeT: 8, remate: { ruina: 0.8, espera: 1, sube: 9 } },
+    embate: 2.0, sinReaccion: 25, durEmbate: 6, reacciona: 7, cae: 0.8, caeT: 8, remate: { ruina: 0.8, espera: 1, sube: 9 } },
   /* VIVA-6 · LA SIEGA (licencia de juego): el ritmo lleva una cuenta de muertos que la batalla «debe» por tramo (`cada[tramo]` s por caído, de los dos bandos; pA: la parte
      tuya; en tu crisis sin haber dado ninguna orden, `pasivo` y el ritmo ×`kPasivo`). Si el motor no los ha dado por sí solo, un hombre de primera fila del bando que va más corto recibe la lanzada del rival
      que tiene delante (B.forzar.lanzada: se ve armar → golpe → cae). El primero cae a `primera` s del choque; entre lanzadas, al menos `hueco` s. No siega a un bando con la moral
      a menos de `respeta` de su crisis (salvo en su crisis, o a Argos en el remate): pone cuerpos, no decide quién gana. En tu crisis, alaCede
      (0–1) es cuánto prefiere el ala que cede: 0 = caen en la que se agarra (los cuerpos en el ala que cede frenaban el embate y el ala no cedía).
      Fuente: Jenofonte, Helénicas 4.3.19 («empujan, luchan, matan y mueren»). */
-  siega: { primera: [2.5, 5], hueco: 1.5, cada: { calma: 9, presion: 5.5, crisis: 4, remate: 4.5 }, pA: { calma: 0.5, presion: 0.5, crisis: 0.75, remate: 0.3 }, pasivo: 0.7, kPasivo: 2, respeta: 0.2, alaCede: 0 },
-  bot: { avanza: 8, reaccion: 0.7, pausa: 3.5, listo: 0.7 }   /* el jugador simulado: segundo en que toca «¡Avanzad!», lo que tarda en ver a Argos y pausa entre órdenes (s) */
+  siega: { primera: [2.5, 5], hueco: 1.5, cada: { calma: 9, presion: 5.5, embate: 3.5, crisis: 4, remate: 3 }, pA: { calma: 0.5, presion: 0.5, embate: 0.85, crisis: 0.75, remate: 0.2 }, pAguanta: 0.45, pasivo: 0.7, kPasivo: 2, respeta: 0.2, alaCede: 0 },
+  bot: { avanza: 8, reaccion: 0.7, pausa: 3.5, listo: 0.7 },   /* el jugador simulado: segundo en que toca «¡Avanzad!», lo que tarda en ver a Argos y pausa entre órdenes (s) */
+  /* ING1 · LA MORAL TIENE MOTIVOS (P-ING1, versión mínima; idea leída en Rome II, cifras nuestras, elegidas jugando: licencia de juego).
+     Tres motivos con nombre restan moral a un bando; cada uno queda en el diario ({ tipo:'motivo', motivo, bando, resta, moral, lado, sonido… }) y la escena
+     lo hace sonar (sonido.grupo del banco) y, el primero, encoger a los vecinos:
+       vecino  «cae el de al lado»: un caído con vecinos vivos a ≤ `radio` m (resta × vecinos/2, hasta 1);
+       flanco  «te pillan el flanco»: tu ala se queda atrás (la comba por tu lado); al armarse y, mientras dura, cada `cada` s otra vez (`otra`);
+       huyen   «huyen los tuyos cerca»: con la moral bajo `moral`, uno de la última fila echa a correr cada `cada` s (los demás lo ven: resta).
+     Lo restado se va olvidando (`vuelve` por s; ×`calma` si aguantan o descansan) y no pasa de `tope`. La crisis (E8) se abre cuando la moral cae
+     bajo VIVA.crisis.moral por estos motivos; la rotura (E9), cuando sigue cayendo (el motor rompe bajo 0,2). El director del ritmo ya no abre la crisis:
+     solo lanza los embates de Argos contra un ala (`embate`: cada cuánto lo repite si aún no hay crisis). */
+  motivos: { vecino: { resta: 0.05, radio: 1.7, seguidos: 12, racha: 0.5, tope: 2.5, sonido: 'quejido', v: 0.5, tras: 0.35 }, flanco: { resta: 0.08, otra: 0.05, cada: 4, cede: 0.6, ventana: 3, dif: 1.0, sonido: 'grito', v: 0.6 },
+    huyen: { resta: 0.06, moral: 0.36, cada: [2.5, 5], sonido: 'panico', v: 0.45 }, voz: { suma: 0.2, desde: 0.05, cada: 5 },
+    vuelve: 0.01, calma: 1.6, tope: 0.6, embate: 4, seJuega: 0.62, ciego: 0.5 }
 };
+/* los nombres de los motivos (diario, causa de la moral en el motor) */
+export const MOTIVOS = { vecino: 'cae el de al lado', flanco: 'te pillan el flanco', huyen: 'huyen los tuyos cerca' };
 const TEXTO = { avanzad: '¡Avanzad!', empujad: '¡Empujad!', aguantad: '¡Aguantad!' };
 const ORDENES = Object.keys(TEXTO);
 const redondea = (x, n = 2) => Math.round(x * 10 ** n) / 10 ** n;
@@ -138,6 +152,7 @@ export function crearBatallaViva({ semilla = 1, bot = null, tuCol = 7 } = {}) { 
   const med = L => L.reduce((x, y) => x + y, 0) / L.length;
   let tChoque = null, tRompe = null, rompeQuien = null, sueloRompe = 0, ultOrden = -99, ordenA = [], huecos = [];
   const detG = detector(VIVA.oleada.m, VIVA.oleada.s), detI = detector(VIVA.oleada.m, VIVA.oleada.s), detD = detector(VIVA.oleada.m, VIVA.oleada.s);
+  const hAla = { a: [], b: [] };   /* ING1: el suelo del ala atrasada de cada bando en los últimos segundos (¿está cediendo?) */
   let combaAct = { a: false, b: false }; V.combaMax = { m: 0, bando: null, lado: null, t: 0 };
   let cuentaOleadas = 0, ultSentido = 0, sentidos = 0; V.oleadas = []; V.hondura = 0;
 
@@ -154,6 +169,12 @@ export function crearBatallaViva({ semilla = 1, bot = null, tuCol = 7 } = {}) { 
       voz: 'viva-' + nombre, aliento: redondea(med(S.a.aliento)), tiempos: VIVA.orden };   /* VIVA-4: su voz grabada, el aliento al mandarla (la causa de la derrota) y los tiempos de la respuesta */
     if (!ok) return e;
     S.a.ordenado = true; ultOrden = B.t; ordenA.push(e);
+    /* ING1 · el cuarto motivo, el bueno: tu capitán grita en el apuro (tu muro cede o está tocado) y los tuyos se rehacen; como mucho cada `cada` s */
+    const Va = VIVA.motivos.voz;
+    if (nombre !== 'avanzad' && tChoque != null && cri.a && MO.a.v >= Va.desde && B.t - MO.a.vozT >= Va.cada) {
+      MO.a.vozT = B.t; const antes = MO.a.v; MO.a.v = Math.max(0, MO.a.v - Va.suma); const k = antes > 0 ? MO.a.v / antes : 0; MO.a.lados.izq *= k; MO.a.lados.der *= k; bA.motivos = MO.a.v;
+      anota({ t: redondea(B.t, 3), tipo: 'motivo', motivo: 'voz', texto: 'tu capitán grita', bando: 'a', resta: redondea(MO.a.v - antes, 3), moral: redondea(bA.moral, 3), sonido: null }, true);
+    }
     if (nombre === 'avanzad') ponModo('a', 'marcha');
     else if (nombre === 'empujad') ponModo('a', 'empuja', VIVA.empuja.K);
     else ponModo('a', 'aguanta');
@@ -181,7 +202,7 @@ export function crearBatallaViva({ semilla = 1, bot = null, tuCol = 7 } = {}) { 
     const alB = med(b.aliento), u = B.t - b.t0;
     if (b.modo === 'marcha' && alB < 0.45) ponModo('b', 'descansa');   /* sin aliento no empuja: recobra el resuello */
     else if (b.modo === 'marcha') { const P = parArgos(), espera = P.espera * (0.35 + 1.3 * rnd()); if (!b.espera) b.espera = espera; if (u >= b.espera && alB > 0.5) { b.durPush = P.dura * (0.8 + 0.4 * rnd()); ponModo('b', 'empuja', P.K * (0.9 + 0.2 * rnd()), b.durPush); b.espera = 0; ar.fase++; } }
-    else if (b.modo === 'empuja') { if (u >= (b.durPush || ar.dura) || alB < 0.25) ponModo('b', 'descansa'); }
+    else if (b.modo === 'empuja') { const enEmbate = rt.tEmb != null && B.t - rt.tEmb < VIVA.ritmo.durEmbate && !rt.hecha; if (u >= (b.durPush || ar.dura) || (alB < 0.25 && !enEmbate)) ponModo('b', 'descansa'); }   /* ING1: el embate no se para por falta de aliento */
     else if (b.modo === 'descansa') { if (!b.desc) b.desc = parArgos().pausa * (0.7 + 0.6 * rnd()); if ((u >= b.desc * 0.7 && alB > 0.6) || u > b.desc * 2) { ponModo('b', 'marcha'); b.desc = 0; } }   /* el ritmo de Argos no es de reloj: cada descanso, su largo */
   }
   function impetu(dt) {
@@ -197,7 +218,7 @@ export function crearBatallaViva({ semilla = 1, bot = null, tuCol = 7 } = {}) { 
         else if (x.modo === 'descansa') base = VIVA.descansa.k;
         else if (x.modo === 'aguanta') base = 1;
         const k = base * (VIVA.piso + (1 - VIVA.piso) * al) * (debil ? ar.fDebil : 1) * (s === 'b' && tChoque != null ? (1 - VIVA.argos.cansa * Math.min(1, (B.t - tChoque) / ar.cansaT)) * (1 + VIVA.argos.agarra * Math.max(0, bA.terreno)) : 1);
-        let kk = k; if (s === 'b' && cri.a && ladoCol('a', N - 1 - c) === cri.a.lado && B.t - cri.a.t < VIVA.ritmo.durEmbate + 1) kk = k * VIVA.ritmo.embate;   /* el embate de Argos sobre el ala que cede */
+        const em = embate(); let kk = k; if (s === 'b' && em && ladoCol('a', N - 1 - c) === em.lado && B.t - em.t < VIVA.ritmo.durEmbate + 1) kk = k * VIVA.ritmo.embate;   /* el embate de Argos sobre un ala tuya (ING1: antes de la crisis y en ella) */
         x.kEf[c] = !cri[s] ? kk : ladoCol(s, c) === cri[s].lado ? kk * (x.modo === 'aguanta' ? VIVA.crisis.alaAguanta : VIVA.crisis.ala) : kk * VIVA.crisis.fuerte;   /* en crisis, su ala débil cede y la otra se agarra: el muro se comba */
         /* aliento */
         let d;
@@ -224,43 +245,109 @@ export function crearBatallaViva({ semilla = 1, bot = null, tuCol = 7 } = {}) { 
   const cri = { a: null, b: null }; V.crisis = [];
   const frenteAla = lado => bA.terreno + med(bA.cols.filter((c, i) => ladoCol('a', i) === lado).map(c => c.d));   /* hasta dónde ha llegado un ala tuya (m; + = ganas) */
   function tramo(nombre, fuera) { if (rt.tramo === nombre) return; rt.tramo = nombre; rt.tTramo = B.t; rt.ts[nombre] = redondea(B.t, 3); fuera.push(anota({ t: redondea(B.t, 3), tipo: 'tramo', nombre }, true)); }
+  /* el embate de Argos en curso: sobre el ala de tu crisis o, antes de ella, sobre el ala que el director eligió */
+  /* ING1: los motivos que pesaron en un bando en los últimos 20 s (para el diario de la crisis y de la rotura) */
+  function porQue(s) { const c = {}; for (const d of V.diario) if (d.tipo === 'motivo' && d.bando === s && B.t - d.t <= 20) c[d.motivo] = (c[d.motivo] || 0) + 1; return c; }
+  function embate() { return cri.a ? { lado: cri.a.lado, t: cri.a.t } : (!rt.hecha && rt.tEmb != null ? { lado: rt.lado, t: rt.tEmb } : null); }
   function abreCrisis(s, lado, fuera) {
     cri[s] = { t: B.t, lado };
-    if (s === 'a') { rt.reac = false; rt.f0 = frenteAla(lado); rt.cede = 0; rt.cedeMax = 0; if (!rt.hecha) { rt.hecha = true; tramo('crisis', fuera); S.b.b.espera = 0; S.b.b.durPush = VIVA.ritmo.durEmbate; ponModo('b', 'empuja', rt.kP, VIVA.ritmo.durEmbate); } }   /* Argos se lanza sobre el ala que cede */
-    const o = anota({ t: redondea(B.t, 3), tipo: 'crisis', fase: 'inicio', bando: s, lado, inicio: redondea(B.t, 3) }, true); V.crisis.push(o); fuera.push(o);
+    if (s === 'a') { rt.reac = false; if (!(rt.tEmb != null && !rt.hecha && lado === rt.lado)) rt.f0 = frenteAla(lado); rt.cede = 0;   /* ING1: si la abre un embate, lo que cede cuenta desde que empezó el embate */ rt.cedeMax = 0; if (!rt.hecha) { rt.hecha = true; tramo('crisis', fuera); S.b.b.espera = 0; S.b.b.durPush = VIVA.ritmo.durEmbate; ponModo('b', 'empuja', rt.kP, VIVA.ritmo.durEmbate); } }   /* Argos se lanza sobre el ala que cede */
+    const o = anota({ t: redondea(B.t, 3), tipo: 'crisis', fase: 'inicio', bando: s, lado, inicio: redondea(B.t, 3), moral: redondea(S[s].b.moral, 3), por: porQue(s) }, true); V.crisis.push(o); fuera.push(o);
   }
   function cierraCrisis(s, superada, fuera) {
     const c = cri[s]; if (!c) return; cri[s] = null;
     fuera.push(anota({ t: redondea(B.t, 3), tipo: 'crisisFin', bando: s, lado: c.lado, inicio: redondea(c.t, 3), dur: redondea(B.t - c.t, 1), cede: s === 'a' ? redondea(rt.cedeMax) : null, superada }, true));
-    if (s === 'a') { if (superada) rt.tRem = B.t; tramo('remate', fuera); }
+    if (s === 'a') { if (superada) { rt.tRem = B.t; sg.deuda.a = bA.muertos; sg.deuda.b = bB.muertos; } tramo('remate', fuera); }   /* ING1: el remate siega desde cero (si no, los muertos de antes lo dejaban sin caídos y Argos no se hundía) */
   }
   function crisis(fuera) {
     if (tChoque == null || tRompe != null) return;
-    const C = VIVA.crisis, u = B.t - tChoque, minC = s => Math.max(C.min, s === 'a' ? rt.dCr : 0);
+    const C = VIVA.crisis, u = B.t - tChoque, minC = s => s === 'a' ? Math.max(C.min, rt.dCr) : C.minB;
     if (!rt.tramo) tramo('calma', fuera); else if (rt.tramo === 'calma' && u >= rt.dC) tramo('presion', fuera);
-    if (!rt.hecha && !cri.a && !bA.roto && u >= rt.dC + rt.dP) abreCrisis('a', rt.lado, fuera);   /* el director: tu línea va a ceder */
+    /* ING1: el director ya no abre tu crisis; Argos embiste un ala tuya (y vuelve a embestir mientras no haya crisis): la crisis llega cuando los motivos hunden tu moral */
+    const seJuega = rt.tramo === 'presion' && bB.moral < VIVA.motivos.seJuega;   /* Argos va perdiendo: se lo juega todo a un embate antes de tiempo */
+    if (!rt.hecha && !cri.a && !bA.roto && (u >= rt.dC + rt.dP || seJuega) && (rt.tEmb == null || B.t - rt.tEmb >= VIVA.ritmo.durEmbate + VIVA.motivos.embate)) {
+      if (rt.tEmb == null) rt.f0 = frenteAla(rt.lado); rt.tEmb = B.t; S.b.b.espera = 0; S.b.b.durPush = VIVA.ritmo.durEmbate; ponModo('b', 'empuja', rt.kP, VIVA.ritmo.durEmbate);
+      fuera.push(anota({ t: redondea(B.t, 3), tipo: 'embate', bando: 'b', lado: rt.lado }, true));
+    }
+    if (rt.tEmb != null && !rt.hecha) { rt.f0 = Math.max(rt.f0, frenteAla(rt.lado)); if (!bB.roto) bB.moral = Math.max(bB.moral, C.moral + 0.02); }   /* ING1: lo que cede tu ala cuenta desde lo más alto que llegó en los embates; Argos, en sus embates, no flaquea (va con todo) */
     for (const s of ['a', 'b']) {
       const b = S[s].b; if (b.roto) continue;
       if (!cri[s] && b.moral < C.moral && !(s === 'a' && rt.tramo === 'calma')) {
-        let lado = ar.debil;
+        const m = MO[s]; let lado = ar.debil;
         if (s === 'a') { const L = [], R = []; S.a.aliento.forEach((x, c) => (ladoCol('a', c) === 'izq' ? L : R).push(x)); lado = med(L) <= med(R) ? 'izq' : 'der'; }   /* tu ala más cansada */
+        if (s === 'a' && rt.tEmb != null && !rt.hecha) lado = rt.lado;   /* el ala que Argos embiste */
+        else if (Math.abs(m.lados.izq - m.lados.der) > 0.02) lado = m.lados.izq > m.lados.der ? 'izq' : 'der';   /* ING1: el ala donde más han pesado los motivos */
         abreCrisis(s, lado, fuera);
       } else if (cri[s] && B.t - cri[s].t >= minC(s) && b.moral > C.fin && (s !== 'a' || rt.reac)) cierraCrisis(s, true, fuera);
       if (cri[s] && B.t - cri[s].t < (s === 'a' && !rt.reac ? Math.max(minC(s), VIVA.ritmo.sinReaccion) : minC(s))) b.moral = Math.max(b.moral, C.suelo);   /* aún no rompe: su ala cede y las últimas filas vacilan */
     }
     if (cri.a) { if (S.a.modo === 'aguanta' || S.a.modo === 'empuja') rt.reac = true; rt.cede = rt.f0 - frenteAla(cri.a.lado); rt.cedeMax = Math.max(rt.cedeMax, rt.cede); }
-    const R = VIVA.ritmo; bA.forzada = cri.a && !rt.reac && B.t - cri.a.t > R.reacciona ? R.cae * suave((B.t - cri.a.t - R.reacciona) / R.caeT) : 0;   /* si no reaccionas, tu moral se hunde */
-    const blando = cri.a || cri.b ? C.muelle : null;   /* los dos muros se ablandan: el que gana se mete por el ala que cede */
+    bA.forzada = 0;   /* ING1: si no reaccionas, ya no se hunde por decreto: caen tus hombres, se comba tu ala y huyen los de atrás (los motivos) */
+    const blando = cri.a || cri.b || embate() ? C.muelle : null;   /* los dos muros se ablandan: el que gana se mete por el ala que cede (ING1: también en el embate, para que tu ala pueda ceder) */
     for (const b of [bA, bB]) { if (blando == null) { b.muelleViva = null; continue; }   /* VIVA-4: pero cada uno se endurece con su comba (semilla 1: llegaba a 12 m y los muros se mezclaban) */
       const s = b === bA ? 'a' : 'b', L = [], R = []; b.cols.forEach((col, c) => (ladoCol(s, c) === 'izq' ? L : R).push(col.d));
       const [c0, c1, duro] = C.duro, dif = Math.abs(med(L) - med(R)); b.muelleViva = lerp(blando, duro, suave((dif - c0) / (c1 - c0))); }
+  }
+
+  /* ----- ING1 · los motivos de la moral (azar propio, para no mover el resto de la batalla) ----- */
+  const rm = crearAzar(mezcla(semilla + 0x30A1)), MO = { a: { v: 0, lados: { izq: 0, der: 0 }, flT: -99, huT: null, vozT: -99 }, b: { v: 0, lados: { izq: 0, der: 0 }, flT: -99, huT: null } };
+  V.motivos = MO;
+  const ladoDe = h => ladoCol(h.bando, h.col);
+  function motiva(s, motivo, x, fuera) {
+    const M = VIVA.motivos[motivo], m = MO[s], b = S[s].b, antes = m.v, ciego = s === 'b' && !cri.a && embate() ? VIVA.motivos.ciego : 1;   /* Argos, en su embate, va con todo: le pesa menos */
+    m.v = Math.min(VIVA.motivos.tope, m.v + (x.resta != null ? x.resta : M.resta) * ciego); const resta = m.v - antes;
+    if (x.lado) m.lados[x.lado] += resta;
+    b.motivos = m.v; b.causaMotivo = MOTIVOS[motivo];
+    const o = anota(Object.assign({ t: redondea(B.t, 3), tipo: 'motivo', motivo, texto: MOTIVOS[motivo], bando: s, resta: redondea(resta, 3), moral: redondea(b.moral, 3),
+      sonido: { grupo: M.sonido, v: M.v, tras: M.tras || 0 } }, x.extra || {}, x.lado ? { lado: x.lado } : {}), x.cuadro);
+    fuera.push(o); return o;
+  }
+  V.motiva = (s, motivo, x = {}) => { const f = []; motiva(s, motivo, Object.assign({ cuadro: true }, x), f); return f[0]; };   /* para las pruebas y para forzar un momento */
+  /* (1) cae el de al lado: los vecinos vivos del caído (los que lo ven caer); la escena los encoge */
+  function motivoCae(e, fuera) {
+    const h = B.porId(e.id); if (!h || tChoque == null || tRompe != null) return;
+    const s = String(e.id).split(':')[0], b = S[s].b, R = VIVA.motivos.vecino.radio;
+    const vec = B.hombres.filter(o => o !== h && o.bloque === b && o.vivo && !o.huye && Math.hypot(o.x - h.x, o.z - h.z) <= R).slice(0, 4);
+    if (!vec.length) return;
+    const Vm = VIVA.motivos.vecino, lado = ladoDe(h), seguidos = V.diario.filter(d => d.tipo === 'motivo' && d.motivo === 'vecino' && d.bando === s && d.lado === lado && B.t - d.t <= Vm.seguidos).length;   /* caen seguidos en la misma ala: pesa más */
+    motiva(s, 'vecino', { resta: Vm.resta * Math.min(1, vec.length / 2) * Math.min(Vm.tope, 1 + Vm.racha * seguidos), lado, cuadro: cuadroId(e.id), extra: { id: e.id, vecinos: vec.map(o => o.id), x: redondea(h.x), z: redondea(h.z) } }, fuera);
+  }
+  /* (2) te pillan el flanco: tu ala se queda atrás (lo llama el detector de la comba) */
+  function motivoFlanco(s, lado, dif, primera, fuera) {
+    const m = MO[s]; if (!primera && B.t - m.flT < VIVA.motivos.flanco.cada) return; m.flT = B.t;
+    motiva(s, 'flanco', { resta: primera ? VIVA.motivos.flanco.resta : VIVA.motivos.flanco.otra, lado, cuadro: true, extra: { m: redondea(dif) } }, fuera);
+  }
+  /* (3) huyen los tuyos cerca: con la moral muy baja, uno de la última fila echa a correr (del ala que más ha sufrido); los demás lo ven */
+  function motivoHuyen(fuera) {
+    if (tChoque == null || tRompe != null) return;
+    const H = VIVA.motivos.huyen;
+    for (const s of ['a', 'b']) {
+      const m = MO[s], b = S[s].b; if (b.roto || b.moral >= H.moral || (s === 'a' && cri.a && rt.reac)) { m.huT = null; continue; }   /* si su capitán los sostiene en la crisis (reaccionas), no se van */
+      if (m.huT == null) { m.huT = B.t + lerp(H.cada[0], H.cada[1], rm()) * 0.5; continue; }
+      if (B.t < m.huT) continue;
+      m.huT = B.t + lerp(H.cada[0], H.cada[1], rm());
+      const lado = m.lados.izq >= m.lados.der ? 'izq' : 'der';
+      let mejor = null;
+      for (let c = 0; c < N; c++) { const col = b.cols[c], h = col.ids[col.ids.length - 1]; if (!h || col.ids.length < 2 || h === B.tu.h || !h.vivo || h.huye) continue;
+        const k = h.fila * 10 + (ladoCol(s, c) === lado ? 5 : 0) + rm(); if (!mejor || k > mejor[0]) mejor = [k, h]; }
+      if (!mejor) continue;
+      const h = mejor[1]; B.forzar.huye(h);
+      motiva(s, 'huyen', { lado: ladoCol(s, h.col), cuadro: cuadroId(h.id), extra: { id: h.id, x: redondea(h.x), z: redondea(h.z) } }, fuera);
+    }
+  }
+  /* lo restado se va olvidando: más deprisa si aguantan (tú) o descansan (Argos) */
+  function olvida(dt) {
+    const em = !cri.a && embate();   /* Argos, en su embate, va con todo y no mira lo que pasa a su lado */
+    for (const s of ['a', 'b']) { const m = MO[s], q = (S[s].modo === 'aguanta' || S[s].modo === 'descansa' || (s === 'b' && em) ? VIVA.motivos.calma : 1) * VIVA.motivos.vuelve * dt;
+      if (m.v > 0) { const k = Math.max(0, m.v - q) / m.v; m.v *= k; m.lados.izq *= k; m.lados.der *= k; } S[s].b.motivos = m.v; }
   }
 
   /* ----- VIVA-6 · la siega: el ritmo reparte muertos (azar propio, para no mover el resto de la batalla) ----- */
   const rz = crearAzar(mezcla(semilla + 0x5EC4)), sg = { primera: null, deuda: { a: 0, b: 0 }, ult: -99 };
   function siega(dt) {
     if (tChoque == null || tRompe != null || !rt.tramo) return;
-    const G = VIVA.siega, pas = !S.a.ordenado, pp = pas && cri.a, pA = pp ? G.pasivo : G.pA[rt.tramo], ritmo = dt / G.cada[rt.tramo] * (pp ? G.kPasivo : 1);
+    const G = VIVA.siega, pas = !S.a.ordenado, pp = pas && cri.a, emb = !cri.a && embate(), tr = emb ? 'embate' : rt.tramo;   /* ING1: el embate de Argos siega casi solo a los tuyos */
+    const pA = pp ? G.pasivo : tr === 'crisis' && cri.a && rt.reac ? G.pAguanta : G.pA[tr], ritmo = dt / G.cada[tr] * (pp ? G.kPasivo : 1);
     if (sg.primera == null) sg.primera = tChoque + lerp(G.primera[0], G.primera[1], rz());
     if (B.t < sg.primera) return;
     if (sg.primera > 0) { sg.deuda[rz() < pA ? 'a' : 'b'] += 1; sg.primera = 0; }   /* el primer caído */
@@ -269,9 +356,9 @@ export function crearBatallaViva({ semilla = 1, bot = null, tuCol = 7 } = {}) { 
     const s = falta.a >= falta.b ? 'a' : 'b';
     if (falta[s] < 1 || B.t - sg.ult < G.hueco) return;
     const b = S[s].b;
-    if (!cri[s] && !(s === 'b' && rt.tramo === 'remate') && b.moral < VIVA.crisis.moral + G.respeta) return;   /* la siega no decide la batalla: no hunde a nadie antes de su hora */
+    if (!cri[s] && !(s === 'b' && rt.tramo === 'remate') && !(s === 'a' && emb) && b.moral < VIVA.crisis.moral + G.respeta) return;   /* la siega no decide la batalla: no hunde a nadie antes de su hora */
     let orden = [...Array(N).keys()].filter(c => cuadroId(s + ':0:' + c)).map(c => [c, rz()]);   /* a la vista del jugador */
-    if (s === 'a' && cri.a) orden = orden.map(([c, r]) => [c, r + (ladoCol('a', c) === cri.a.lado ? G.alaCede : 1 - G.alaCede)]);   /* en la crisis, dónde caen los tuyos (alaCede 1: en el ala que cede; 0: en la que se agarra) */
+    if (s === 'a' && (cri.a || emb)) { const la = cri.a ? cri.a.lado : emb.lado; orden = orden.map(([c, r]) => [c, r + (ladoCol('a', c) === la ? G.alaCede : 1 - G.alaCede)]); }   /* en la crisis, dónde caen los tuyos (alaCede 1: en el ala que cede; 0: en la que se agarra) */
     orden.sort((x, y) => y[1] - x[1]);
     for (const [c] of orden) {
       const h = b.cols[c].ids[0];
@@ -304,17 +391,19 @@ export function crearBatallaViva({ semilla = 1, bot = null, tuCol = 7 } = {}) { 
     if (V.fase === 'fin') return fuera;
     cambiaModos(); const n0 = ordenA.length; juegaBot(); for (const e of ordenA.slice(n0)) fuera.push(e);   /* las órdenes del bot salen con este paso */
     /* la voluntad de Argos se va apagando con la lucha: desde 0,7·cansaT crece un descuento de moral hasta `ruina` (la batalla acaba aunque las líneas se separen) */
-    if (tChoque != null && !bB.roto) bB.forzada = Math.max(VIVA.argos.ruina * suave((B.t - tChoque - 0.7 * ar.cansaT) / VIVA.argos.ruinaT), rt.tRem == null ? 0 : VIVA.ritmo.remate.ruina * suave((B.t - rt.tRem - VIVA.ritmo.remate.espera) / VIVA.ritmo.remate.sube));   /* y en el remate, la voluntad de Argos se hunde */
+    if (tChoque != null && !bB.roto) { bB.forzada = VIVA.argos.ruina * suave((B.t - tChoque - 0.7 * ar.cansaT) / VIVA.argos.ruinaT); bB.causaForzada = bB.forzada > 0.05 ? 'cansancio' : null; }   /* ING1: en el remate ya no se hunde por decreto: la rompen los motivos */
+    olvida(dt);
     crisis(fuera);
+    motivoHuyen(fuera);
     siega(dt);
     impetu(dt);
     const ev = B.paso(dt), t = B.t, tt = redondea(t, 3);
     hF.push([t, bA.terreno]); while (hF.length > 1 && t - hF[1][0] >= 1) hF.shift(); vF = hF.length > 1 ? (bA.terreno - hF[0][1]) / Math.max(0.2, t - hF[0][0]) : 0;
     for (const e of ev) { fuera.push(e);
-      if (e.tipo === 'cae') { anota({ t: e.t, tipo: 'cae', id: e.id, bando: e.bando }, cuadroId(e.id)); const p = String(e.id).split(':'); if (+p[1] === 0) huecos.push({ t: t + 1.0, id: e.id, por: 'cae' }); }
+      if (e.tipo === 'cae') { anota({ t: e.t, tipo: 'cae', id: e.id, bando: e.bando }, cuadroId(e.id)); const p = String(e.id).split(':'); if (+p[1] === 0) huecos.push({ t: t + 1.0, id: e.id, por: 'cae' }); motivoCae(e, fuera); }
       else if (e.tipo === 'relevo') anota({ t: e.t, tipo: 'hueco', id: e.a, por: 'relevo' }, cuadroId(e.de));
       else if (e.tipo === 'golpe' && (e.res === 'parada' || e.res === 'bloqueo')) anota({ t: e.t, tipo: 'parada', de: e.de, a: e.a, bando: String(e.a).split(':')[0], bloqueo: e.res === 'bloqueo' }, cuadroId(e.de) || cuadroId(e.a));   /* el aspis recibe la lanza: parada (a tiempo, abre al rival) o bloqueo (ya alzado): las dos sacan chispa */
-      else if (e.tipo === 'rompe') { anota({ t: e.t, tipo: 'rompe', bando: e.bloque, causa: e.causa }); if (tRompe == null) { tRompe = t; rompeQuien = e.bloque; cierraCrisis('a', false, fuera); cierraCrisis('b', false, fuera); tramo('remate', fuera); sueloRompe = bA.terreno; V.fase = 'huida'; fuera.push({ t: tt, tipo: 'fase', fase: 'huida' }); } }
+      else if (e.tipo === 'rompe') { anota({ t: e.t, tipo: 'rompe', bando: e.bloque, causa: e.causa, por: porQue(e.bloque) }); if (tRompe == null) { tRompe = t; rompeQuien = e.bloque; cierraCrisis('a', false, fuera); cierraCrisis('b', false, fuera); tramo('remate', fuera); sueloRompe = bA.terreno; V.fase = 'huida'; fuera.push({ t: tt, tipo: 'fase', fase: 'huida' }); } }
       else if (e.tipo === 'huye' && tRompe != null) anota({ t: e.t, tipo: 'huye', id: e.id, bando: String(e.id).split(':')[0] }, cuadroId(e.id));
     }
     for (let i = huecos.length - 1; i >= 0; i--) if (t >= huecos[i].t) { const h = huecos.splice(i, 1)[0]; const p = h.id.split(':'), b = S[p[0]].b; if (b.cols[+p[2]].ids.length && !b.roto) { const o = anota({ t: tt, tipo: 'hueco', id: h.id, por: h.por }, cuadroId(h.id)); fuera.push(o); } }
@@ -335,8 +424,11 @@ export function crearBatallaViva({ semilla = 1, bot = null, tuCol = 7 } = {}) { 
         const b = S[s].b, L = [], R = []; b.cols.forEach((col, c) => (ladoCol(s, c) === 'izq' ? L : R).push(col.d));
         const dI = med(L), dD = med(R), dif = Math.abs(dI - dD), lado = dI < dD ? 'izq' : 'der';   /* el ala que va por detrás */
         if (dif > V.combaMax.m) V.combaMax = { m: redondea(dif), bando: s, lado, t: tt };
-        if (!combaAct[s] && dif >= VIVA.comba.arma) { combaAct[s] = true; const o = anota({ t: tt, tipo: 'comba', bando: s, lado, m: redondea(dif) }, true); fuera.push(o); }
+        const g = b.terreno + (lado === 'izq' ? dI : dD), hA = hAla[s]; hA.push([t, g, lado]); while (hA.length > 1 && t - hA[0][0] > VIVA.motivos.flanco.ventana) hA.shift();
+        const cede = dif >= VIVA.motivos.flanco.dif && hA[0][2] === lado && hA[0][1] - g >= VIVA.motivos.flanco.cede;   /* ING1: el ala atrasada está perdiendo suelo ahora (no es solo que la otra avance) */
+        if (!combaAct[s] && dif >= VIVA.comba.arma) { combaAct[s] = true; const o = anota({ t: tt, tipo: 'comba', bando: s, lado, m: redondea(dif) }, true); fuera.push(o); if (cede) motivoFlanco(s, lado, dif, true, fuera); }
         else if (combaAct[s] && dif < VIVA.comba.desarma) combaAct[s] = false;
+        else if (combaAct[s] && dif >= VIVA.comba.arma && cede) motivoFlanco(s, lado, dif, MO[s].flT < 0, fuera);   /* ING1: mientras tu ala siga atrás, sigue pesando */
       }
     }
     /* el veredicto: unos segundos después de la rotura */

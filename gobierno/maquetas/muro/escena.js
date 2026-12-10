@@ -181,7 +181,7 @@ const AVISO = (() => {
 let escParon = 1, PILOTO = null, B = null, HO = null, PO = null, pausa = false, vista = Q.get('vista') || null, sacude = 0, paron = 0, fin = null, acum = 0;
 /* v10a · lo medible: todo lo que pasa en el duelo queda apuntado en window.__muro (lo lee mide-duelo.mjs y lo mezcla graba-mur.mjs) */
 let reloj = 0, tCuadro = 0, nEv = 0, oculta = false, pintar = true, sinAviso = false, modoCH = 0, parDe = null;
-const REG = { resp: [], caen: [], relevos: [], sonidos: [], eventos: [], parones: [], tirones: [], fases: [], chispas: [], cam: { min: 99, n: 0, abierto: 0, visto: 0 } };
+const REG = { resp: [], caen: [], relevos: [], sonidos: [], motivos: [], eventos: [], parones: [], tirones: [], fases: [], chispas: [], cam: { min: 99, n: 0, abierto: 0, visto: 0 } };
 window.__muro = Object.assign({ listo: false, errores: [] }, REG);
 const VARIANTES = { hierro: 4, madera: 4, clava: 2, herido: 5, esfuerzo: 3, escudo: 4 };
 /* sue: apunta un sonido (para el vídeo) y lo toca de verdad (en la página). rol: 'clang' (la parada), 'sordo' (la herida), 'apoyo' */
@@ -294,6 +294,16 @@ function vivaSuena(a, o, d) {
   /* 5 · el jadeo: mientras empujas se les oye respirar, y cuando se cansan, más */
   const m = V && V.fase !== 'fin' ? V.estado().a.modo : null;
   if ((m === 'empuja' || m === 'jadea') && ahora >= S.jad) { S.jad = ahora + (m === 'jadea' ? 1.4 : 2.1); nota('jadeo', 'esfuerzo', m === 'jadea' ? 0.5 : 0.34, al(-0.7, 0.7), 0, 1 + Math.floor(r() * 3)); }
+}
+/* ING1 · un motivo de la moral (evento 'motivo' de viva.js) se oye: el quejido de los vecinos del que cae, el grito del ala que cede, el pánico de
+   los que huyen. Los de Argos, más bajos (están enfrente). Queda en REG.motivos (con el instante del reloj) para medirlo contra REG.sonidos. */
+function motivoSuena(e) {
+  if (!e.sonido || !PT.az) return;
+  const lejos = e.x != null ? Math.hypot(e.x - camara.position.x, e.z - camara.position.z) : 8, k = (e.bando === 'a' ? 1 : 0.7) * Math.max(0.45, Math.min(1, 1.15 - lejos / 30));
+  const p = e.x != null ? pan(e.x, e.z) : ((e.bando === 'a') === (e.lado === 'der') ? 0.6 : -0.6);
+  nota('motivo', e.sonido.grupo, e.sonido.v * k, p, e.sonido.tras || 0);
+  if (e.motivo === 'flanco') nota('motivo', e.sonido.grupo, e.sonido.v * k * 0.7, p * 0.7, 0.35);   /* el ala que cede: dos voces */
+  REG.motivos.push({ t: tCuadro, tB: B.t, motivo: e.motivo, bando: e.bando, grupo: e.sonido.grupo });
 }
 /* VIVA-7: empieza una crisis (evento 'crisis' del diario): cuerno, gritos de alarma y, desde ya, el fragor doblado por ese lado */
 function crisisSuena(e) {
@@ -731,6 +741,7 @@ function vivaEventos(L, callado = false) {
     if (e.tipo === 'orden') ordenSe(e, callado);
     else if (e.tipo === 'oleada' && e.ala == null) { huella(); PT.olaB = Math.min(0.8, (PT.olaB || 0) + 0.45); if (!callado && PT.az) nota('fragor', 'empuje', 0.32, PT.az() * 1.4 - 0.7); }
     else if (e.tipo === 'crisis' && !callado && PT.az) crisisSuena(e);   /* VIVA-7: la crisis se oye (cuerno, gritos de alarma, fragor doblado) */
+    else if (e.tipo === 'motivo' && !callado) motivoSuena(e);   /* ING1: cada motivo de la moral se oye */
     else if (e.tipo === 'comba' && !callado && PT.az) { const p = (e.bando === 'a') === (e.lado === 'der') ? 0.6 : -0.6; nota('fragor', 'grito', 0.45, p); nota('fragor', 'grito', 0.32, p * 0.6, 0.3); }
     else if (e.tipo === 'fase' && e.fase === 'marcha') PT.marcha = B.t;
     else if (e.tipo === 'fase' && e.fase === 'huida') { PT.rompe = B.t; const R = V.resumen(); if (VIDA && R.rompeQuien) VIDA.aclama(B.t + 0.5, R.rompeQuien === 'a' ? 'b' : 'a'); window.__muro.aclama = { t: B.t + 0.5, bando: R.rompeQuien === 'a' ? 'b' : 'a' }; }   /* VIVA-5 · CA26: el que gana aclama (vida.js), donde ya suena la aclamación */
@@ -779,6 +790,8 @@ function cuenta(d) {
   if (d.tipo === 'oleada') return 'oleada: ' + (d.sentido === 'a' ? 'ganas' : 'cedes') + ' ' + String(d.m).replace('.', ',') + ' m' + (d.ala ? ' (ala ' + LADO[d.ala] + ')' : '');
   if (d.tipo === 'comba') return 'se comba el muro ' + quien + ' por la ' + LADO[d.lado] + ' (' + String(d.m).replace('.', ',') + ' m)';
   if (d.tipo === 'veredicto') return d.texto;
+  if (d.tipo === 'motivo') return (d.bando === 'a' ? 'tu moral' : 'moral de Argos') + ': ' + d.texto + ' (' + (d.resta > 0 ? '−' : '+') + String(Math.abs(Math.round(d.resta * 100))) + ')';   /* ING1 */
+  if (d.tipo === 'embate') return 'Argos embiste tu ala ' + LADO[d.lado];
   const Q2 = { cae: 'cae uno ', parada: 'para uno ', huye: 'huye uno ', rompe: 'se rompe el muro ' }[d.tipo];
   if (Q2) return Q2 + quien;
   return { choque: 'chocan los muros', hueco: 'se cierra un hueco' }[d.tipo] || d.tipo;

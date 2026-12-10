@@ -59,7 +59,9 @@ export function crearVida(o = {}) {
     if (!e) return;
     if (e.tipo === 'herido' && e.id != null) PEND.push({ id: e.id, t });
     else if (e.tipo === 'golpe' && e.resp === 'encaja' && e.res !== 'muerte' && e.a != null) PEND.push({ id: e.a, t });
+    else if (e.tipo === 'motivo' && e.motivo === 'vecino' && e.vecinos) for (const id of e.vecinos) VEC.push({ id, t, x: e.x, z: e.z, de: e.id });   /* ING1: cae el de al lado: sus vecinos se encogen hacia él */
   }
+  const VEC = [];
 
   /* la columna: ¿gana o pierde suelo? (velocidad del frente, suavizada, con histéresis) */
   function columna(b, c, dt) {
@@ -109,6 +111,9 @@ export function crearVida(o = {}) {
         const tras = K.vecino.tras[0] + (K.vecino.tras[1] - K.vecino.tras[0]) * azar(W.s, 43 + W.n++);
         W.rea.push({ tipo: 'vecino', t0: p.t + tras, dura: K.vecino.dura, lado: izq >= 0 ? 1 : -1, de: h.id }); }
     }
+    while (VEC.length) { const p = VEC.shift(), v = hombres.find(x => x.id === p.id); if (!v || !v.vivo || v.huye) continue; const W = est(v); if (W.rea.some(r => r.de === p.de)) continue;
+      const ex = p.x - v.x, ez = p.z - v.z, yw = v.yaw || 0, izq = -(ex * Math.cos(yw) + ez * Math.sin(yw));
+      W.rea.push({ tipo: 'vecino', t0: p.t + K.vecino.tras[0] + (K.vecino.tras[1] - K.vecino.tras[0]) * azar(W.s, 47 + W.n++), dura: K.vecino.dura, lado: izq >= 0 ? 1 : -1, de: p.de }); }
     for (const h of hombres) {
       if (h.fuera) continue; const S = est(h);
       if (!h.vivo || h.huye) { S.o = { tr: 0, tl: 0, cy: 0, cx: 0, es: 0, pa: 0, pl: 0 }; S.rea.length = 0; S.sig = null; continue; }
