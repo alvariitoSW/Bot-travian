@@ -1,4 +1,4 @@
-﻿/* AQVILA â€” CG4 (A1): la pantalla de MANDO EN VIVO. Dibuja y dirige la batalla del simulador js/simulador.js (global Simulador).
+/* AQVILA â€” CG4 (A1): la pantalla de MANDO EN VIVO. Dibuja y dirige la batalla del simulador js/simulador.js (global Simulador).
    La usan las Escaramuzas y, desde CG4b, la campaÃ±a (por la hoja de js/ui-batalla-rapida.js). cfg.guardar(S), si estÃ¡, guarda a mitad.
    Uso: UIMando.abrir(cfg, alTerminar).
      cfg = { S } (un estado ya creado, p. ej. con manÃ­pulos a mano: CG5) o { semilla, ejercitos } (o { semilla, manipulos });
