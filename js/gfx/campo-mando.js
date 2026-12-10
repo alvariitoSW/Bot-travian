@@ -368,7 +368,7 @@ export async function montarEntorno({ THREE, escena, Gr, St, UNIT_SCALE, campo, 
     vertexShader: `attribute float aVida, aTam; uniform float uEsc; uniform vec3 uSol; varying float vA; varying float vLuz;
       #include <fog_pars_vertex>
       void main(){ vec4 mvPosition = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * mvPosition;
-        float t = clamp(aVida, 0.0, 1.0); vA = t < 1.0 ? smoothstep(0.0, 0.15, t) * (1.0 - t) : 0.0;
+        float t = clamp(aVida, 0.0, 1.0); vA = t < 1.0 ? smoothstep(0.0, 0.15, t) * (1.0 - t) * mix(0.12, 1.0, smoothstep(10.0, 34.0, -mvPosition.z)) : 0.0;   /* UNA-1: de cerca (cámara a 14–30 m) el polvo se aclara y deja ver el duelo */
         gl_PointSize = t < 1.0 ? aTam * (0.6 + 1.4 * t) * uEsc / max(1.0, -mvPosition.z) : 0.0;
         vec3 vista = normalize(position - cameraPosition); vLuz = pow(max(dot(vista, normalize(vec3(uSol.x, 0.3, uSol.z))), 0.0), 3.0);
         #include <fog_vertex>
