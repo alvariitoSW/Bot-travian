@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maqueta de batalla</title>
+<meta name="claude:search" content="Maqueta jugable de una batalla antigua para el móvil: piqueros, hoplitas y vélites contra hoplitas, jinetes y honderos. Se manda con el dedo desde una colina o se baja al hombro de los soldados, con contras, moral por motivos, cansancio, sonido hecho por código y dos decisiones de general de un solo uso. Debajo, cómo se resuelve una batalla y el camino para llevarla al juego. Rojo pompeyano y bronce.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Source+Sans+3:wght@400;600;700&display=swap">
+<style>
+/* VOICE juego primero, explicación después: un médico prueba la batalla con el dedo
+   IDEA la mesa de mando de un general: el campo, tus tres unidades y las órdenes a mano
+   PICTURE la batalla jugable, desde la colina o al hombro de tus hombres
+   COLOUR campo verde oliva, tus tropas rojo pompeyano, enemigo azul pizarra, bronce para órdenes
+   TYPE Cinzel para títulos, Source Sans 3 para todo lo demás
+   LAYOUT maqueta arriba a todo lo ancho, mandos debajo, luego la explicación en una columna */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#16110f);--ink:light-dark(#1b1512,#f2ebe5);--mute:light-dark(#5d5550,#b3aaa3);--red:light-dark(#a3221b,#ef6a5f);--field:light-dark(#9b1f18,#6e150f);--bronze:light-dark(#9a6a14,#e0ab4a);--blue:light-dark(#3d5873,#8fb0cf);--panel:light-dark(#f7f2ef,#221b18);--line:light-dark(#e3d9d3,#3a302b);--ok:light-dark(#2f6b3a,#7fc28c)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(22px,4vw,48px);padding-left:max(4vw,12px);padding-right:max(4vw,12px)}
+.in{max-width:880px;margin:0 auto}
+h1,h2{font-family:Cinzel,Georgia,serif;font-weight:700;line-height:1.08;text-wrap:balance;margin:0 0 .35em}
+h1{font-size:clamp(28px,6vw,42px)}
+h2{font-size:clamp(24px,5vw,32px);color:var(--red)}
+h3{font-size:19px;margin:1.2em 0 .3em}
+p{margin:.45em 0 .85em}
+.top{background:var(--field);color:#fff;padding-bottom:18px}
+.top p{max-width:44em}
+.stage{position:relative;height:clamp(360px,62vh,540px);border-radius:10px;overflow:hidden;background:#5d7a3e;touch-action:manipulation;box-shadow:0 2px 0 rgba(0,0,0,.15)}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+button{font:600 15px "Source Sans 3",system-ui,sans-serif;min-height:44px;padding:8px 14px;border-radius:99px;border:2px solid var(--red);background:var(--bg);color:var(--red);cursor:pointer}
+button[aria-pressed=true],button.main{background:var(--red);color:var(--bg)}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible{outline:3px solid var(--bronze);outline-offset:2px}
+button.god{border-color:var(--bronze);color:var(--bronze)}
+.units{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}
+.uc{border:2px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--bg);cursor:pointer;text-align:left;color:var(--ink);font-weight:400;min-height:0;border-radius:8px}
+.uc[aria-pressed=true]{border-color:var(--red);background:var(--panel);color:var(--ink)}
+.uc b{display:block;font-size:15.5px}
+.uc small{display:block;font-size:13.5px;color:var(--mute);white-space:nowrap}
+.mb{height:7px;background:var(--line);border-radius:4px;margin-top:5px}
+.mb i{display:block;height:100%;border-radius:4px;background:var(--ok)}
+.enemy{font-size:14px;color:var(--mute);margin:2px 0 6px}
+.log{list-style:none;margin:6px 0 0;padding:0;font-size:15px;max-height:9.5em;overflow:auto;border-top:1px solid var(--line)}
+.log li{padding:5px 0;border-bottom:1px solid var(--line)}
+.log li b{font-variant-numeric:tabular-nums;color:var(--mute);font-weight:600;margin-right:6px}
+.log li.m{color:var(--red)}
+.log li.g{color:var(--ok)}
+.how{font-size:15px;color:var(--mute)}
+.alt{background:var(--panel)}
+figure{margin:16px 0 6px}
+figure svg{display:block;width:100%;max-width:640px;height:auto;margin:0 auto}
+figcaption{font-size:15px;color:var(--mute);text-align:center;max-width:36em;margin:8px auto 0}
+svg text{font-family:"Source Sans 3",system-ui,sans-serif}
+.steps{list-style:none;margin:16px 0;padding:0;position:relative}
+.steps:before{content:"";position:absolute;left:19px;top:20px;bottom:20px;width:4px;background:var(--red);border-radius:2px}
+.steps li{position:relative;padding:0 0 16px 56px}
+.steps li:before{content:attr(data-n);position:absolute;left:0;top:0;width:42px;height:42px;border-radius:50%;background:var(--field);color:#fff;font:700 18px/42px Cinzel,Georgia,serif;text-align:center}
+.steps b{display:block;font-size:18px}
+.chip{display:inline-block;font-size:13.5px;font-weight:700;padding:2px 8px;border-radius:4px;margin:6px 6px 0 0;background:var(--line)}
+.chip.ok{background:var(--ok);color:#fff}
+:root[data-theme=dark] .chip.ok{color:#16110f}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .chip.ok{color:#16110f}}
+.note{border-left:4px solid var(--bronze);padding:4px 0 4px 14px;margin:16px 0}
+.end{background:var(--field);color:#fff}
+.end h2{color:#fff}
+.end li{margin:8px 0}
+.foot{font-size:14px;color:var(--mute)}
+@media(max-width:600px){body{font-size:16.5px}.units{gap:6px}.uc{padding:7px 8px}.uc b{font-size:14.5px}button{padding:8px 12px;font-size:14.5px}}
+</style>
+</head>
+<body>
+
+<header class="band top">
+<div class="in">
+<h1>Tu batalla, en maqueta</h1>
+<p>Tus piqueros, hoplitas y vélites contra el ejército de Tarento: dos bloques de hoplitas, jinetes y honderos. Mira desde la colina o baja al hombro de tus hombres. Es una maqueta dibujada por código para probar las reglas, no el juego.</p>
+</div>
+</header>
+
+<section class="band" style="padding-top:14px">
+<div class="in">
+<div class="stage" id="stage"><canvas id="cv" aria-label="Campo de batalla"></canvas></div>
+<div class="bar">
+<button id="bGo" class="main">Empezar</button>
+<button id="bView" aria-pressed="false">Bajar al hombro</button>
+<button id="bAll">Todos adelante</button>
+<button id="bSpd" aria-pressed="false">Rápido ×2</button>
+<button id="bSnd" aria-pressed="true">Sonido</button>
+</div>
+<div class="units" id="units"></div>
+<p class="enemy" id="enemy"></p>
+<div class="bar">
+<button id="bHold">Aguantar</button>
+<button id="bCharge">¡Cargar!</button>
+<button id="bAug" class="god">Augurio (una vez)</button>
+<button id="bDev" class="god">Devotio (una vez)</button>
+</div>
+<p class="how">Toca una de tus unidades (rojas) y luego toca el campo para llevarla allí, o toca un enemigo (azul) para atacarlo. «Aguantar» la planta y la cubre; «¡Cargar!» la lanza a la carrera. Cada batalla sale distinta.</p>
+<h3 style="margin-top:.6em">Lo que va pasando, y por qué</h3>
+<ul class="log" id="log" aria-live="polite"></ul>
+<div class="bar"><button id="bNew">Otra batalla</button></div>
+</div>
+</section>
+
+<section class="band alt" id="resolver">
+<div class="in">
+<h2>Cómo se resuelve una batalla</h2>
+<p>Cada décima de segundo, la maqueta hace las mismas cinco preguntas. No hay guion: gana quien hace huir al otro. Es como una cascada clínica: un fallo pequeño (un flanco abierto) arrastra a otro (la moral) hasta el shock (la huida), y la huida contagia a los vecinos.</p>
+<figure>
+<svg viewBox="0 0 360 404" role="img" aria-label="Cinco pasos en cadena: se mueven, chocan, se hacen daño, la moral suma motivos y, si cae, la unidad huye y contagia a las vecinas.">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--red)"/></marker></defs>
+<g id="flow"></g>
+</svg>
+<figcaption>Las cifras de cada paso viven en tablas. Cambiar el juego es cambiar una cifra.</figcaption>
+</figure>
+<h3>Las tres ideas de los otros juegos, dentro de la maqueta</h3>
+<p><b>Contras (Age of Mythology).</b> Las lanzas paran a los jinetes, los jinetes destrozan a los tiradores, y los tiradores desgastan a la infantería lenta antes del choque. Tus piqueros son un muro de frente y muy débiles de lado.</p>
+<p><b>Moral por motivos (Rome II).</b> Nadie huye por un número escondido. En el diario ves el motivo: bajas, flanco pillado, por la espalda, ven huir a los de al lado, cansancio.</p>
+<p><b>Sonido marcado (Age of Mythology).</b> Al hombro, cada pisada suena cuando el pie toca el suelo, y cada choque de bronce sale de un golpe que se ve. Todo el sonido está hecho por código: no hay ni un archivo.</p>
+<p><b>Una decisión de general (historia de tu época).</b> El augurio antes del choque y la <i>devotio</i> de Decio Mus en Ásculo, 279 a.C.: un solo uso cada una, por eso pesan.</p>
+</div>
+</section>
+
+<section class="band" id="camino">
+<div class="in">
+<h2>Del dibujo a tu móvil: el camino</h2>
+<p>Esta maqueta es la forma barata de decidir las reglas: se prueba jugando, en una página, antes de gastar en 3D. En el juego de verdad, la colina se pinta con el «sello de goma» (miles de figuras sencillas) y al hombro están tus hoplitas de 0 A.D.</p>
+<ol class="steps">
+<li data-n="1"><b>Moral por motivos</b>La de esta maqueta, en el muro de verdad.<br><span class="chip ok">ya en obra (P-ING1)</span></li>
+<li data-n="2"><b>Sonido marcado, contras y decisión de general</b>Las tres ideas que aprobaste, en el muro.<br><span class="chip ok">aprobado (P-ING2)</span><span class="chip">3–4 sesiones</span></li>
+<li data-n="3"><b>Tres unidades por bando, mandadas con el dedo</b>Piqueros, hoplitas y vélites con órdenes de esta maqueta: tocar, mover, aguantar, cargar.<br><span class="chip">nuevo, 2–3 sesiones</span></li>
+<li data-n="4"><b>La vista de la colina</b>El ejército entero desde arriba con figuras sencillas, y un botón para bajar al hombro.<br><span class="chip">nuevo, 2–3 sesiones</span></li>
+<li data-n="5"><b>El bot juega cientos de batallas</b>Comprueba que duran 2–4 minutos, que se puede ganar y perder y que cada contra funciona. Solo entonces te llega.<br><span class="chip">dentro de cada paso</span></li>
+</ol>
+<p class="note">Unas 8–10 sesiones a ojo desde hoy, sin contar el arte nuevo: casi todo son reglas, que es donde la IA es fuerte. Los pasos 3 y 4 son nuevos: no entran sin tu sí.</p>
+<h3>Cómo usar la IA para que salga sencillo y bien</h3>
+<p><b>1. Primero la maqueta, luego el 3D.</b> Las reglas se deciden aquí, donde cambiar una cifra cuesta minutos. <b>2. Las cifras, en tablas.</b> <b>3. Que juegue el bot</b>: cientos de batallas en un minuto dicen si algo está roto. <b>4. Tú juegas y dices una palabra</b>: mejor, igual o peor. <b>5. Pocas cosas, bien hechas</b>: tres tropas, cuatro órdenes y dos decisiones dan más juego que veinte tropas a medias.</p>
+</div>
+</section>
+
+<section class="band end">
+<div class="in">
+<h2>Lo que he entendido</h2>
+<ul>
+<li>Quieres <b>mandar</b> una batalla, no mirar un vídeo: pocas tropas que se distinguen, órdenes con el dedo y una derrota que entiendes.</li>
+<li>Quieres que <b>se sienta viva</b>: que suene, que haya polvo y caídos, y poder bajar a la línea.</li>
+<li>Y que sea <b>sencilla para la IA</b>: casi todo reglas y sonido, poco arte nuevo.</li>
+</ul>
+<p>Juega dos o tres batallas en el móvil. Si te gusta cómo se manda, los pasos 3 y 4 son el camino.</p>
+</div>
+</section>
+
+<footer class="band"><div class="in foot">Maqueta hecha por código para esta página (10/12/2026). Sin arte, sonido ni cifras de ningún juego comercial: las reglas son nuestras, con ideas estudiadas en Rome II, Age of Mythology y Skyrim. Las sesiones son estimaciones a ojo.</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const cv=$('cv'),g=cv.getContext('2d');
+let DPR=1,W=0,H=0;
+const fit=()=>{const r=cv.getBoundingClientRect();DPR=Math.min(devicePixelRatio||1,2);W=Math.max(1,Math.round(r.width*DPR));H=Math.max(1,Math.round(r.height*DPR));cv.width=W;cv.height=H};
+const ro=new ResizeObserver(fit);ro.observe(cv);fit();
+
+/* ---------- reglas (tablas) ---------- */
+const K={
+ pike:{n:'Piqueros',sp:1.5,atk:1.0,def:1.7,cols:20,gap:1.0,flk:2.3,vsCav:2.4,c:'#b8261d'},
+ hop:{n:'Hoplitas',sp:1.8,atk:1.15,def:1.35,cols:16,gap:1.0,flk:1.7,vsCav:1.6,c:'#d9472f'},
+ vel:{n:'Vélites',sp:2.7,atk:.45,def:.6,cols:15,gap:1.4,flk:1.3,rng:42,ratk:1.0,c:'#e0a43a'},
+ ehop:{n:'Hoplitas',sp:1.8,atk:1.15,def:1.35,cols:16,gap:1.0,flk:1.7,vsCav:1.6,c:'#4d6178'},
+ cav:{n:'Jinetes',sp:4.6,atk:1.35,def:.9,cols:10,gap:1.8,flk:1.3,c:'#24384f',horse:1},
+ sli:{n:'Honderos',sp:2.7,atk:.4,def:.55,cols:15,gap:1.4,flk:1.3,rng:48,ratk:1.05,c:'#8aa0b4'}
+};
+const ranged=u=>!!u.k.rng, melee=u=>!u.k.rng;
+const contra=(a,b)=>{let m=1;if(a.k.vsCav&&b.k.horse)m*=a.k.vsCav;if(a.k.horse&&ranged(b))m*=2.2;if(ranged(a))m*=.8;return m};
+const rc=b=>b.t==='pike'?1.4:(b.t==='hop'||b.t==='ehop')?.6:1;
+
+let seed=7,U=[],L=[],corpses=[],shots=[],fx=[],t=0,running=false,spd=1,view='colina',sel=null,used={aug:0,dev:0},over=null,banner=null,mark=null,acc=0,stats={};
+const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+const mk=(side,t2,name,x,y,men)=>{const j=[];for(let i=0;i<men;i++)j.push([rnd()-.5,rnd()-.5,rnd()*6.283,rnd()]);
+ return{side,t:t2,k:K[t2],name,x,y,d:{x:0,y:side?1:-1},men,men0:men,moral:68+rnd()*8,fat:0,st:'idle',gx:null,gy:null,tgt:null,hold:false,run:false,chg:0,lastFlank:-99,rT:0,j,last:0,dealt:0,recv:0,lost:0,wp:null,tired:0,id:U.length,eng:[]}};
+let met={};
+const setup=(s)=>{seed=s;U=[];L=[];met={};cam.s=0;corpses=[];shots=[];fx=[];t=0;over=null;used={aug:0,dev:0};stats={};acc=0;
+ U.push(mk(0,'pike','Piqueros',4,44,120));U.push(mk(0,'hop','Hoplitas',-30,44,96));U.push(mk(0,'vel','Vélites',0,28,60));
+ U.push(mk(1,'ehop','Hoplitas de Tarento',-14,-44,96));U.push(mk(1,'ehop','Hoplitas aliados',20,-44,96));U.push(mk(1,'cav','Jinetes de Tarento',64,-46,40));U.push(mk(1,'sli','Honderos',2,-28,60));
+ sel=U[0];banner={txt:'Pulsa «Empezar»',t:9999};log('Los dos ejércitos se miran. Tarento tiene jinetes en su ala izquierda.','');buildCards();ui()};
+const alive=u=>u.st!=='gone';
+const able=u=>u.st!=='gone'&&u.st!=='rout';
+const depth=u=>Math.max(1,Math.ceil(Math.max(1,Math.round(u.men))/u.k.cols))*u.k.gap;
+const width=u=>Math.min(u.k.cols,Math.max(1,Math.round(u.men)))*u.k.gap;
+const inBox=(u,px,py,m)=>{const dx=px-u.x,dy=py-u.y,f=dx*u.d.x+dy*u.d.y,r=dx*-u.d.y+dy*u.d.x;return Math.abs(f)<depth(u)/2+m&&Math.abs(r)<width(u)/2+m};
+const pts=u=>{const hd=depth(u)/2,hw=width(u)/2,o=[];for(const f of[-hd,0,hd])for(const r of[-hw,0,hw])o.push([u.x+u.d.x*f-u.d.y*r,u.y+u.d.y*f+u.d.x*r]);return o};
+const touch=(a,b)=>pts(b).some(p=>inBox(a,p[0],p[1],1))||pts(a).some(p=>inBox(b,p[0],p[1],1));
+const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+const fmt=s=>`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
+const log=(txt,c)=>{L.unshift({t,txt,c});if(L.length>60)L.pop();const el=$('log');if(el)el.innerHTML=L.slice(0,30).map(l=>`<li class="${l.c||''}"><b>${fmt(l.t)}</b>${l.txt}</li>`).join('')};
+const cnt=k=>{stats[k]=(stats[k]||0)+1};
+const say=(txt)=>{banner={txt,t:2.4}};
+
+/* ---------- sonido hecho por código ---------- */
+let AC=null,MS=null,NB=null,sOn=true,lastClang=0,stepN=-1;
+const audio=()=>{if(AC)return;try{AC=new(window.AudioContext||window.webkitAudioContext)();MS=AC.createGain();MS.gain.value=.55;MS.connect(AC.destination);NB=AC.createBuffer(1,AC.sampleRate,AC.sampleRate);const d=NB.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}catch(e){AC=null}};
+const env=(node,g,a,dur,at)=>{const gn=AC.createGain(),t0=AC.currentTime+(at||0);gn.gain.setValueAtTime(.0001,t0);gn.gain.exponentialRampToValueAtTime(g,t0+a);gn.gain.exponentialRampToValueAtTime(.0001,t0+dur);node.connect(gn).connect(MS);return t0};
+const nz=(dur,f,q,gv,type,a,f2)=>{if(!AC||!sOn)return;const s=AC.createBufferSource();s.buffer=NB;const fl=AC.createBiquadFilter();fl.type=type||'bandpass';fl.frequency.value=f;fl.Q.value=q;s.connect(fl);const t0=env(fl,gv,a||.01,dur);if(f2)fl.frequency.exponentialRampToValueAtTime(f2,t0+dur);s.start(t0,Math.random()*.5);s.stop(t0+dur+.05)};
+const tone=(f,dur,gv,type,a,at)=>{if(!AC||!sOn)return;const o=AC.createOscillator();o.type=type||'sine';o.frequency.value=f;const t0=env(o,gv,a||.005,dur,at);o.start(t0);o.stop(t0+dur+.05);return o};
+const S={
+ step:(v)=>nz(.13,120+Math.random()*60,.7,.22*v,'lowpass'),
+ clang:(v)=>{for(let i=0;i<3;i++)tone(1100+Math.random()*2200,.22+Math.random()*.15,.05*v);nz(.05,3200,1.2,.12*v)},
+ thud:(v)=>nz(.18,260,1,.25*v,'lowpass'),
+ whoosh:()=>nz(.4,500,2,.07,'bandpass',.08,1600),
+ shout:(v)=>{nz(1.1,650,1.3,.16*(v||1),'bandpass',.25,900);nz(1.1,1200,2,.07*(v||1),'bandpass',.3)},
+ horn:()=>{if(!AC||!sOn)return;const o=tone(196,1.6,.12,'sawtooth',.12),o2=tone(294,1.4,.06,'sawtooth',.2);if(o){o.frequency.setValueAtTime(185,AC.currentTime);o.frequency.linearRampToValueAtTime(200,AC.currentTime+.3)}}
+};
+
+/* ---------- simulación ---------- */
+const nearest=(u,f)=>{let b=null,bd=1e9;for(const v of U)if(v.side!==u.side&&able(v)&&(!f||f(v))){const d=dist(u,v);if(d<bd){bd=d;b=v}}return b};
+const turnTo=(u,x,y,dt)=>{const dx=x-u.x,dy=y-u.y,l=Math.hypot(dx,dy);if(l<.5)return;const tx=dx/l,ty=dy/l;const rate=(u.t==='pike'?.5:u.k.horse?2:1)*dt;let nx=u.d.x+(tx-u.d.x)*Math.min(1,rate*2),ny=u.d.y+(ty-u.d.y)*Math.min(1,rate*2);const n=Math.hypot(nx,ny)||1;u.d={x:nx/n,y:ny/n}};
+const rout=(u,why)=>{if(u.st==='rout'||u.st==='gone')return;u.st='rout';u.run=false;u.hold=false;u.rT=0;log(`${u.name} ${u.side?'rompen y huyen':'rompen y huyen'}: ${why}.`,u.side?'g':'m');say(`${u.name}: ¡huyen!`);S.shout(1.2);cnt(u.side?'enemyRout':'ownRout');
+ for(const v of U)if(v!==u&&v.side===u.side&&able(v)&&dist(u,v)<60){v.moral-=12;log(`${v.name} ven huir a ${u.name}: −12 de moral.`,v.side?'g':'m');cnt('contagio'+v.side)}};
+const ai=()=>{for(const u of U){if(!able(u))continue;
+ if(u.side===1){
+  if(t<4&&!ranged(u))continue;
+  if(u.k.horse){const tv=U.find(v=>v.side===0&&v.t==='vel'&&able(v));let tg=tv;if(!tg){tg=U.filter(v=>v.side===0&&able(v)).sort((a,b)=>(b.eng.length-a.eng.length)||(dist(u,a)-dist(u,b)))[0]}
+   if(tg){if(!u.tgt||u.tgt!==tg){u.tgt=tg;u.wp=tg.eng.length&&!tv?{x:tg.x-tg.d.y*(width(tg)/2+10)*(tg.x>0?-1:1)*-1,y:tg.y-tg.d.y*3}:(t<20?{x:Math.max(60,tg.x+30),y:tg.y-10}:null)}}}
+  else if(ranged(u)){u.tgt=nearest(u)}
+  else{if(!u.tgt||!able(u.tgt))u.tgt=nearest(u,v=>melee(v))||nearest(u)}
+ }else{
+  if(!u.tgt&&u.gx===null&&!u.hold){const e=nearest(u);if(e&&dist(u,e)<16+depth(e))u.tgt=e}
+  if(ranged(u)&&!u.tgt){const e=nearest(u);if(e&&dist(u,e)<u.k.rng)u.shootAt=e;else u.shootAt=null}
+ }}};
+const step=(dt)=>{t+=dt;if(banner&&banner.t<99)banner.t-=dt;
+ if(Math.round(t*10)%5===0)ai();
+ for(const u of U){u.eng=[];u.dealt=0;u.recv=0}
+ for(const a of U)if(alive(a))for(const b of U)if(b.side!==a.side&&alive(b)&&b.id>a.id&&touch(a,b)){a.eng.push(b);b.eng.push(a);const key=a.id+'-'+b.id;if(!met[key]&&able(a)&&able(b)){met[key]=1;const o=a.side?b:a,e=a.side?a:b;log(`${o.name} chocan con ${e.name}.`,'');S.thud(1.3);S.shout(.8);fx.push({x:(a.x+b.x)/2,y:(a.y+b.y)/2,t0:t,k:'dust'})}}
+ /* moverse */
+ for(const u of U){if(!alive(u))continue;
+  if(u.st==='rout'){u.rT+=dt;const sp=u.k.sp*1.35;u.y+=(u.side?-1:1)*sp*dt;u.d={x:0,y:u.side?-1:1};if(Math.abs(u.y)>95){u.st='gone';log(`${u.name} dejan el campo.`,u.side?'g':'m')}continue}
+  const fight=u.eng.some(able);if(fight){u.st='fight';if(u.run&&u.chg<=0){u.chg=2.5;u.run=false;log(`${u.name}: ¡carga! El choque derriba a la primera fila.`,u.side?'m':'g');S.shout(1);S.thud(1.4);cnt('carga'+u.side)}continue}
+  let gx=null,gy=null;
+  if(ranged(u)){const th=nearest(u,v=>melee(v));if(th&&dist(u,th)<14+depth(th)){gx=u.x+(u.x-th.x);gy=u.y+(u.y-th.y)+(u.side?-12:12);u.run=true}
+   else{const e=u.tgt&&able(u.tgt)?u.tgt:null;if(e&&dist(u,e)>u.k.rng*.85){gx=e.x;gy=e.y}else if(u.gx!==null){gx=u.gx;gy=u.gy}}}
+  else if(u.tgt&&able(u.tgt)){if(u.wp){gx=u.wp.x;gy=u.wp.y;if(Math.hypot(u.x-gx,u.y-gy)<6)u.wp=null}else{gx=u.tgt.x;gy=u.tgt.y}}
+  else if(u.gx!==null){gx=u.gx;gy=u.gy;if(Math.hypot(u.x-gx,u.y-gy)<1.5){u.gx=null;u.gy=null}}
+  if(u.hold||gx===null){u.st='idle';u.fat=Math.max(0,u.fat-(u.hold?1.8:1.3)*dt);if(u.tgt&&ranged(u))turnTo(u,u.tgt.x,u.tgt.y,dt);continue}
+  u.st='move';turnTo(u,gx,gy,dt);const l=Math.hypot(gx-u.x,gy-u.y)||1;const sp=u.k.sp*(u.run?1.6:1)*(1-u.fat/260);
+  const mv=Math.min(l,sp*dt);u.x+=(gx-u.x)/l*mv;u.y+=(gy-u.y)/l*mv;u.fat=Math.min(100,u.fat+(u.run?1.3:.45)*dt)}
+ for(const a of U)for(const b of U)if(a!==b&&a.side===b.side&&able(a)&&able(b)&&!a.eng.length){const d=dist(a,b),m=(width(a)+width(b))/2*.8;if(d<m&&d>0){a.x+=(a.x-b.x)/d*(m-d)*.1;a.y+=(a.y-b.y)/d*(m-d)*.1}}
+ /* cuerpo a cuerpo */
+ for(const a of U){if(!alive(a)||a.st==='rout')continue;for(const b of a.eng){if(!alive(b))continue;
+  const rx=a.x-b.x,ry=a.y-b.y,rl=Math.hypot(rx,ry)||1,dot=(rx*b.d.x+ry*b.d.y)/rl;
+  let fl=1;if(b.st!=='rout'){if(dot<-.45){fl=b.k.flk*1.3;if(t-b.lastFlank>9){b.lastFlank=t;b.moral-=22;log(`${b.name}, ¡por la espalda! ${a.name} les caen detrás: −22.`,b.side?'g':'m');say('¡Por la espalda!');cnt('espalda'+b.side)}}
+   else if(dot<.45){fl=b.k.flk;if(t-b.lastFlank>9){b.lastFlank=t;b.moral-=14;log(`${b.name}: flanco pillado por ${a.name}: −14.`,b.side?'g':'m');say('¡Flanco pillado!');cnt('flanco'+b.side)}}}
+  else fl=1.6;
+  const ff=1-a.fat/200,ch=a.chg>0?1.9:1,reach=(a.t==='pike'&&dot>.45)?1.15:1;
+  const dmg=.075*a.k.atk*Math.sqrt(Math.max(1,a.men))*contra(a,b)*fl*ff*ch*reach/(b.k.def*(b.hold?1.25:1))*dt;
+  b.men-=dmg;b.lost+=dmg;b.recv+=dmg;a.dealt+=dmg;if(b.st!=='rout')b.moral-=dmg/b.men0*100*1.05;
+  if(contra(a,b)>1.5&&rnd()<dt*.15){log(a.k.horse?`${a.name} destrozan a ${b.name}: el jinete gana al tirador.`:`${a.name} clavan a ${b.name}: la lanza gana al caballo.`,a.side?'m':'g');cnt('contra'+a.side)}
+  while(b.lost>=1){b.lost-=1;const p=pts(b),pp=p[Math.floor(rnd()*9)];corpses.push({x:(pp[0]+b.x)/2+rx/rl*depth(b)*.35+(rnd()-.5)*3,y:(pp[1]+b.y)/2+ry/rl*depth(b)*.35+(rnd()-.5)*3,s:b.side,k:b.k,r:rnd()*6.28});if(corpses.length>300)corpses.shift()}
+  if(rnd()<dt*2.2)fx.push({x:(a.x+b.x)/2+(rnd()-.5)*width(b)*.7,y:(a.y+b.y)/2+(rnd()-.5)*3,t0:t,k:'dust'});
+ }
+  a.fat=Math.min(100,a.fat+(a.eng.length?.85*dt:0));if(a.chg>0)a.chg-=dt}
+ /* proyectiles */
+ for(const u of U){if(!able(u)||!ranged(u)||u.eng.length)continue;const e=(u.tgt&&able(u.tgt)?u.tgt:null)||u.shootAt;if(!e||!able(e)||dist(u,e)>u.k.rng)continue;
+  turnTo(u,e.x,e.y,dt);if(t-u.last<3)continue;u.last=t;
+  const k=.028*u.men*u.k.ratk*rc(e)*(1-u.fat/220)/(e.hold&&(e.t==='hop'||e.t==='ehop')?1.5:1);
+  e.men-=k;e.lost+=k;e.moral-=k/e.men0*100*1.0;for(let i=0;i<10;i++)shots.push({x0:u.x+(rnd()-.5)*width(u),y0:u.y,x1:e.x+(rnd()-.5)*width(e),y1:e.y+(rnd()-.5)*depth(e),t0:t+rnd()*.3,s:u.side});
+  while(e.lost>=1){e.lost-=1;corpses.push({x:e.x+(rnd()-.5)*width(e),y:e.y+(rnd()-.5)*depth(e),s:e.side,k:e.k,r:rnd()*6.28})}
+  if(t-(u.lastLog||-99)>14){u.lastLog=t;log(`${u.name} hostigan a ${e.name}${e.t==='pike'?': sin escudo grande, las piedras duelen':''}.`,u.side?'m':'g');cnt('tiro'+u.side)}
+  if(view==='colina'||rnd()<.5)S.whoosh()}
+ /* moral y cansancio */
+ for(const u of U){if(!able(u))continue;
+  if(u.eng.length){if(u.dealt>u.recv*1.3)u.moral+=.35*dt;else if(u.recv>u.dealt*1.3)u.moral-=.25*dt}
+  if(u.fat>70){u.moral-=.12*dt;if(!u.tired){u.tired=1;log(`${u.name}, agotados: pegan más flojo.`,u.side?'g':'m');cnt('cansancio'+u.side)}}else if(u.fat<50)u.tired=0;
+  u.moral=Math.min(100,u.moral);
+  if(u.men<u.men0*.22)rout(u,'quedan muy pocos');else if(u.moral<12)rout(u,'la moral se ha hundido')}
+ for(const u of U)if(alive(u)&&u.men<2){u.st='gone'}
+ /* final */
+ if(!over){const eo=U.filter(u=>u.side===1&&able(u)).length,oo=U.filter(u=>u.side===0&&able(u)).length;
+  if(!eo||!oo||t>240){const win=!eo?1:!oo?0:(U.filter(u=>u.side===0).reduce((s,u)=>s+Math.max(0,u.men),0)>U.filter(u=>u.side===1).reduce((s,u)=>s+Math.max(0,u.men),0)?1:0);
+   over={win,t};running=false;$('bGo').textContent='Empezar';S.horn();S.shout(1.5);
+   const ow=U.filter(u=>u.side===0).reduce((s,u)=>s+u.men0-Math.max(0,u.men),0),ew=U.filter(u=>u.side===1).reduce((s,u)=>s+u.men0-Math.max(0,u.men),0);
+   const why=[];if(stats.contra0)why.push('tus contras funcionaron');if(stats.flanco1||stats.espalda1)why.push('les pillaste un flanco');if(stats.contagio1)why.push('su huida contagió a los vecinos');if(stats.flanco0||stats.espalda0)why.push('te pillaron un flanco');if(stats.contra1)why.push('sus jinetes cazaron a tus tiradores');if(stats.cansancio0)why.push('tus hombres se agotaron');
+   log(`${win?'VICTORIA':'DERROTA'} en ${fmt(t)}. Caídos: ${Math.round(ow)} tuyos, ${Math.round(ew)} suyos. ${why.length?'Por qué: '+why.slice(0,3).join('; ')+'.':''}`,win?'g':'m');say(win?'¡Victoria!':'Derrota');banner.t=9999}}
+ shots=shots.filter(s=>t-s.t0<.9);fx=fx.filter(f=>t-f.t0<2.2)};
+
+/* ---------- formación de cada hombre ---------- */
+const men=(u,cb)=>{const n=Math.max(0,Math.round(u.men));if(!n)return;const cols=Math.min(u.k.cols,n),hd=depth(u)/2,gp=u.k.gap,px=-u.d.y,py=u.d.x;
+ for(let i=0;i<n;i++){const jj=u.j[i];const c=i%cols,r=Math.floor(i/cols);let lr=(c-(cols-1)/2)*gp+jj[0]*.25,lf=hd-r*gp-gp/2+jj[1]*.25;
+  if(u.st==='fight'&&r<2)lf+=Math.sin(t*5+jj[2])*.22;
+  let x=u.x+u.d.x*lf+px*lr,y=u.y+u.d.y*lf+py*lr;
+  if(u.st==='rout'){x+=jj[0]*u.rT*3.5;y+=jj[1]*u.rT*2+ (u.side?-1:1)*jj[3]*u.rT*1.5}
+  cb(x,y,jj,r)}};
+
+/* ---------- vista de la colina ---------- */
+const cam={x:0,y:0,s:0};
+const camFit=(snap)=>{let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const u of U){if(!alive(u)||u.st==='rout'&&u.rT>3)continue;const r=Math.max(width(u),depth(u))/2+4;x0=Math.min(x0,u.x-r);x1=Math.max(x1,u.x+r);y0=Math.min(y0,u.y-r);y1=Math.max(y1,u.y+r)}
+ if(x0>x1){x0=-60;x1=60;y0=-60;y1=60}const s=Math.min(W/(x1-x0+24),H/(y1-y0+36),9*DPR),cx=(x0+x1)/2,cy=(y0+y1)/2;const k=snap?1:.04;cam.s+=(s-cam.s)*k;cam.x+=(cx-cam.x)*k;cam.y+=(cy-cam.y)*k;if(!cam.s)cam.s=s};
+const drawHill=()=>{camFit(!cam.s);const sc=cam.s,ox=W/2-cam.x*sc,oy=H/2-cam.y*sc;const S2=(x,y)=>[ox+x*sc,oy+y*sc];
+ const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#6f8a48');gr.addColorStop(1,'#88a35a');g.fillStyle=gr;g.fillRect(0,0,W,H);
+ g.fillStyle='rgba(255,255,255,.05)';for(let i=0;i<6;i++){g.beginPath();g.ellipse(ox+(i*53%200-100)*sc,oy+((i*37%140)-70)*sc,26*sc,10*sc,.3,0,7);g.fill()}
+ for(const c of corpses){const p=S2(c.x,c.y);g.fillStyle=c.s?'rgba(30,40,55,.55)':'rgba(90,20,15,.55)';g.fillRect(p[0]-1*DPR,p[1]-1*DPR,2*DPR,2*DPR)}
+ for(const f of fx){const p=S2(f.x,f.y),a=1-(t-f.t0)/2.2;g.fillStyle=`rgba(190,170,130,${.35*a})`;g.beginPath();g.arc(p[0],p[1],(3+(t-f.t0)*4)*sc,0,7);g.fill()}
+ if(sel&&able(sel)){g.strokeStyle='rgba(255,230,160,.9)';g.lineWidth=2*DPR;g.setLineDash([6*DPR,5*DPR]);const tx=sel.tgt&&able(sel.tgt)?sel.tgt:null;const gx=tx?tx.x:sel.gx,gy=tx?tx.y:sel.gy;if(gx!==null&&gx!==undefined){const a=S2(sel.x,sel.y),b=S2(gx,gy);g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.stroke()}g.setLineDash([])}
+ const ds=Math.max(1.6*DPR,sc*.75);
+ for(const u of U){if(!alive(u))continue;g.fillStyle=u.k.c;men(u,(x,y)=>{const p=S2(x,y);g.fillRect(p[0]-ds/2,p[1]-ds/2,ds,ds)})}
+ for(const s of shots){const k=(t-s.t0)/.7;if(k<0||k>1)continue;const x=s.x0+(s.x1-s.x0)*k,y=s.y0+(s.y1-s.y0)*k,p=S2(x,y);g.fillStyle='#2a2018';g.fillRect(p[0]-DPR,p[1]-DPR-Math.sin(k*3.14)*8*DPR,2*DPR,2*DPR)}
+ g.font=`600 ${12*DPR}px "Source Sans 3",sans-serif`;g.textAlign='center';
+ for(const u of U){if(!alive(u))continue;const p=S2(u.x,u.y-(u.side?-1:1)*(depth(u)/2+3));const yy=u.side?p[1]+14*DPR:p[1]-4*DPR;
+  if(u===sel){const hw=width(u)/2+1.5,hd=depth(u)/2+1.5;g.save();g.translate(...S2(u.x,u.y));g.rotate(Math.atan2(u.d.y,u.d.x)+Math.PI/2);g.strokeStyle='#ffe39a';g.lineWidth=2*DPR;g.strokeRect(-hw*sc,-hd*sc,hw*2*sc,hd*2*sc);g.restore()}
+  const lab=u.st==='rout'?u.k.n+' (huyen)':u.k.n;g.lineWidth=3*DPR;g.strokeStyle='rgba(0,0,0,.45)';g.strokeText(lab,p[0],yy);g.fillStyle='#fff';g.fillText(lab,p[0],yy);
+  if(able(u)){const bw=30*DPR,m=Math.max(0,Math.min(1,u.moral/100));g.fillStyle='rgba(0,0,0,.4)';g.fillRect(p[0]-bw/2,yy+3*DPR,bw,4*DPR);g.fillStyle=m>.45?'#7fd08c':m>.25?'#e8c24a':'#ff6a5a';g.fillRect(p[0]-bw/2,yy+3*DPR,bw*m,4*DPR)}}
+ if(mark&&t-mark.t<1.2||mark&&!running){if(mark){const p=S2(mark.x,mark.y);g.strokeStyle='#ffe39a';g.lineWidth=2*DPR;g.beginPath();g.arc(p[0],p[1],8*DPR,0,7);g.stroke()}}
+ return{sc,ox,oy}};
+
+/* ---------- vista al hombro ---------- */
+const fig=(sx,sy,s,u,jj,row,mv)=>{const k=u.k,own=!u.side;const h=s*1.8;
+ if(h<3.2){g.fillStyle=k.c;g.fillRect(sx-s*.25,sy-h,s*.5,h);return}
+ const ph=t*11.4+jj[2],sw=mv?Math.sin(ph)*.32*s:0;const hip=sy-s*.9,sh=sy-s*1.52;
+ if(k.horse){g.fillStyle='#6b4a32';g.beginPath();g.ellipse(sx,sy-s*1.1,s*.42,s*.36,0,0,7);g.fill();g.strokeStyle='#4a3222';g.lineWidth=s*.12;for(const o of[-.25,.25]){g.beginPath();g.moveTo(sx+o*s,sy-s*.9);g.lineTo(sx+o*s+(mv?Math.sin(ph+o*4)*.2*s:0),sy);g.stroke()}
+  g.fillStyle=k.c;g.fillRect(sx-s*.17,sy-s*2.05,s*.34,s*.6);g.fillStyle='#e0b48a';g.beginPath();g.arc(sx,sy-s*2.17,s*.13,0,7);g.fill();g.strokeStyle='#5a4a38';g.lineWidth=Math.max(1,s*.05);g.beginPath();g.moveTo(sx+s*.2,sy-s*1.8);g.lineTo(sx+s*.3,sy-s*3);g.stroke();return}
+ g.strokeStyle='#3a2a20';g.lineWidth=Math.max(1,s*.13);g.lineCap='round';g.beginPath();g.moveTo(sx-s*.08,hip);g.lineTo(sx-s*.1+sw,sy);g.moveTo(sx+s*.08,hip);g.lineTo(sx+s*.1-sw,sy);g.stroke();
+ g.fillStyle=k.c;g.fillRect(sx-s*.2,sh,s*.4,hip-sh+s*.06);
+ g.fillStyle=own?'#c9965a':'#e0b48a';g.beginPath();g.arc(sx,sh-s*.14,s*.13,0,7);g.fill();
+ if(u.t!=='vel'&&u.t!=='sli'){g.fillStyle='#b8892e';g.beginPath();g.arc(sx,sh-s*.17,s*.135,Math.PI,0);g.fill();g.fillRect(sx-s*.03,sh-s*.42,s*.06,s*.14)}
+ const fight=u.st==='fight'&&row<2;const th=fight?Math.max(0,Math.sin(t*6+jj[2]))*.5:0;
+ g.strokeStyle='#5a4a38';g.lineWidth=Math.max(1,s*.05);g.beginPath();
+ if(u.t==='pike'){if(fight||u.st==='move'&&row<5){g.moveTo(sx+s*.15,sh+s*.1);g.lineTo(sx+(W/2-sx)*.04+s*.15,sh-s*(own?.35:-.6)-th*s*.3)}else{g.moveTo(sx+s*.15,sy-s*.2);g.lineTo(sx+s*.35,sy-s*4.2)}}
+ else if(u.t==='vel'||u.t==='sli'){g.moveTo(sx+s*.18,sh+s*.2);g.lineTo(sx+s*.3,sh-s*.6)}
+ else{if(fight){g.moveTo(sx+s*.15,sh);g.lineTo(sx+(W/2-sx)*.03+s*.2,sh-s*(own?.25:-.4)-th*s*.25)}else{g.moveTo(sx+s*.15,sy-s*.3);g.lineTo(sx+s*.22,sy-s*2.6)}}
+ g.stroke();
+ if(u.t==='hop'||u.t==='ehop'){g.fillStyle=own?'#b07a28':'#7d8a96';g.beginPath();g.arc(sx-s*.12,sh+s*.32,s*.36,0,7);g.fill();g.strokeStyle='rgba(0,0,0,.25)';g.lineWidth=Math.max(1,s*.04);g.stroke()}
+ else if(u.t==='pike'){g.fillStyle='#8a6020';g.beginPath();g.arc(sx-s*.1,sh+s*.3,s*.2,0,7);g.fill()}};
+const drawShoulder=()=>{const cu=(sel&&alive(sel)&&!sel.side)?sel:U.find(u=>!u.side&&alive(u))||U[0];
+ const back=depth(cu)/2+8,cx=cu.x-cu.d.x*back,cy=cu.y-cu.d.y*back,fX=cu.d.x,fY=cu.d.y,rx=-fY,ry=fX,hh=2.6,f=Math.min(W,H*1.6)*.62,y0=H*.36;
+ const sk=g.createLinearGradient(0,0,0,y0);sk.addColorStop(0,'#9fc1dc');sk.addColorStop(1,'#e8e1cf');g.fillStyle=sk;g.fillRect(0,0,W,y0+1);
+ g.fillStyle='#93a07a';g.beginPath();g.moveTo(0,y0);for(let x=0;x<=W;x+=W/8)g.lineTo(x,y0-(12+Math.sin(x/W*7+1)*9)*DPR);g.lineTo(W,y0);g.fill();
+ const gd=g.createLinearGradient(0,y0,0,H);gd.addColorStop(0,'#8a9a62');gd.addColorStop(1,'#5f7a3a');g.fillStyle=gd;g.fillRect(0,y0,W,H-y0);
+ const P=(x,y)=>{const dx=x-cx,dy=y-cy,z=dx*fX+dy*fY,r=dx*rx+dy*ry;return z>1?[W/2+r/z*f,y0+hh/z*f,f/z,z]:null};
+ const list=[];
+ for(const c of corpses){const p=P(c.x,c.y);if(p&&Math.abs(p[0]-W/2)<W)list.push([p[3],0,p,c])}
+ for(const u of U){if(!alive(u))continue;const mv=u.st==='move'||u.st==='rout';men(u,(x,y,jj,row)=>{const p=P(x,y);if(p&&p[0]>-50&&p[0]<W+50)list.push([p[3],1,p,u,jj,row,mv])})}
+ for(const e of fx){const p=P(e.x,e.y);if(p)list.push([p[3],2,p,e])}
+ list.sort((a,b)=>b[0]-a[0]);
+ for(const it of list){const p=it[2];
+  if(it[1]===0){const c=it[3],s=p[2];g.fillStyle=c.s?'#3d4d60':'#7a2a20';g.beginPath();g.ellipse(p[0],p[1]-s*.1,s*.8,s*.18,0,0,7);g.fill();g.fillStyle='#b8892e';g.beginPath();g.arc(p[0]+s*.4,p[1]-s*.15,s*.22,0,7);g.fill()}
+  else if(it[1]===1)fig(p[0],p[1],p[2],it[3],it[4],it[5],it[6]);
+  else{const e=it[3],a=1-(t-e.t0)/2.2,s=p[2];g.fillStyle=`rgba(200,180,140,${.28*a})`;g.beginPath();g.arc(p[0],p[1]-s*1.2,s*(1.5+(t-e.t0)*1.4),0,7);g.fill()}}
+ for(const s of shots){const k=(t-s.t0)/.7;if(k<0||k>1)continue;const x=s.x0+(s.x1-s.x0)*k,y=s.y0+(s.y1-s.y0)*k,p=P(x,y);if(p){g.fillStyle='#2a2018';g.fillRect(p[0]-DPR,p[1]-p[2]*(2+Math.sin(k*3.14)*4),2.5*DPR,2.5*DPR)}}
+ g.font=`600 ${13*DPR}px "Source Sans 3",sans-serif`;g.textAlign='left';g.fillStyle='rgba(0,0,0,.5)';g.fillRect(8*DPR,8*DPR,g.measureText('Al hombro de: '+cu.name).width+16*DPR,24*DPR);g.fillStyle='#fff';g.fillText('Al hombro de: '+cu.name,16*DPR,25*DPR);
+ return cu};
+
+/* ---------- dibujo y bucle ---------- */
+const draw=()=>{let cu=null;if(view==='colina')drawHill();else cu=drawShoulder();
+ if(banner&&banner.t>0){g.font=`700 ${Math.round(Math.min(26,W/DPR/16))*DPR}px Cinzel,Georgia,serif`;g.textAlign='center';const y=view==='colina'?H*.5:H*.2;g.lineWidth=5*DPR;g.strokeStyle='rgba(0,0,0,.55)';g.strokeText(banner.txt,W/2,y);g.fillStyle='#fff';g.fillText(banner.txt,W/2,y)}
+ g.font=`600 ${13*DPR}px "Source Sans 3",sans-serif`;g.textAlign='right';g.fillStyle='rgba(255,255,255,.92)';g.fillText(fmt(t),W-10*DPR,22*DPR);
+ return cu};
+let vis=true;const io=new IntersectionObserver(es=>{for(const e of es)vis=e.isIntersecting});io.observe($('stage'));
+let last=performance.now(),uiT=0;
+const sounds=(cu)=>{if(!AC||!sOn)return;const ownMove=U.some(u=>!u.side&&u.st==='move');const n=Math.floor(t/.2757);if(n!==stepN){stepN=n;if(ownMove||U.some(u=>u.side&&u.st==='move'&&dist(u,U[0])<60))S.step(view==='hombro'&&cu&&cu.st==='move'?1:.45)}
+ let fight=0;for(const u of U)if(u.st==='fight')fight+=Math.min(1,u.eng.length);if(fight&&t-lastClang>.12/Math.min(4,fight)){lastClang=t;if(Math.random()<.75)S.clang(view==='hombro'?1:.6);else S.thud(.8)}};
+const loop=(now)=>{const dt=Math.min(.05,(now-last)/1000);last=now;
+ if(running&&!over){acc+=dt*spd;while(acc>=.1){acc-=.1;step(.1)}}
+ if(vis){try{const cu=draw();if(running)sounds(cu)}catch(err){console.error(err)}}
+ uiT+=dt;if(uiT>.25){uiT=0;ui()}
+ requestAnimationFrame(loop)};
+
+/* ---------- mandos ---------- */
+const buildCards=()=>{$('units').innerHTML=U.filter(u=>!u.side).map(u=>`<button class="uc" id="uc${u.id}" aria-pressed="${u===sel}"><b>${u.name}</b><small id="um${u.id}"></small><div class="mb"><i id="ub${u.id}"></i></div></button>`).join('');
+ U.filter(u=>!u.side).forEach(u=>{$('uc'+u.id).onclick=()=>{sel=u;ui()}})};
+const ui=()=>{for(const u of U){if(u.side)continue;const m=$('um'+u.id),b=$('ub'+u.id),c=$('uc'+u.id);if(!m)continue;
+  const st=u.st==='gone'?'fuera':u.st==='rout'?'huyen':u.hold?'aguantan':u.st==='fight'?'luchan':u.st==='move'?'marchan':'quietos';
+  m.textContent=`${Math.max(0,Math.round(u.men))} · ${st}${u.fat>70?' · agotados':''}`;const mo=Math.max(0,Math.min(100,u.moral));b.style.width=(able(u)?mo:0)+'%';b.style.background=mo>45?'var(--ok)':mo>25?'var(--bronze)':'var(--red)';c.setAttribute('aria-pressed',u===sel)}
+ $('enemy').textContent='Tarento: '+U.filter(u=>u.side).map(u=>`${u.k.n} ${Math.max(0,Math.round(u.men))}${u.st==='rout'?' (huyen)':u.st==='gone'?' (fuera)':''}`).join(' · ');
+ $('bHold').setAttribute('aria-pressed',!!(sel&&sel.hold));$('bAug').disabled=!!used.aug;$('bDev').disabled=!!used.dev;$('bView').setAttribute('aria-pressed',view==='hombro');$('bView').textContent=view==='hombro'?'Subir a la colina':'Bajar al hombro'};
+$('bGo').onclick=()=>{audio();if(AC&&AC.state==='suspended')AC.resume();if(over){setup(seed+11)}running=!running;$('bGo').textContent=running?'Pausa':'Seguir';if(running&&t<.2){banner={txt:'¡Que suenen los cuernos!',t:2};S.horn();log('Suenan los cuernos. Empieza la batalla.','')}else if(!running)banner={txt:'Pausa',t:9999};else banner=null};
+$('bView').onclick=()=>{view=view==='colina'?'hombro':'colina';ui()};
+$('bSpd').onclick=()=>{spd=spd===1?2:1;$('bSpd').setAttribute('aria-pressed',spd===2)};
+$('bSnd').onclick=()=>{sOn=!sOn;$('bSnd').setAttribute('aria-pressed',sOn);if(sOn)audio()};
+$('bAll').onclick=()=>{for(const u of U)if(!u.side&&able(u)){u.hold=false;u.tgt=null;u.gx=u.x;u.gy=u.y-(ranged(u)?28:55)}log('Orden a todos: ¡adelante!','');S.shout(.7)};
+$('bHold').onclick=()=>{if(!sel||!able(sel))return;sel.hold=!sel.hold;if(sel.hold){sel.gx=null;sel.gy=null;sel.tgt=null;sel.run=false;log(`${sel.name}: ¡aguantad! Se plantan tras el escudo.`,'')}ui()};
+$('bCharge').onclick=()=>{if(!sel||!able(sel))return;sel.hold=false;if(!(sel.tgt&&able(sel.tgt))&&sel.gx===null)sel.tgt=nearest(sel);sel.run=true;log(`${sel.name}: ¡a la carrera!`,'');S.shout(.9)};
+$('bAug').onclick=()=>{if(used.aug)return;used.aug=1;for(const u of U)if(!u.side&&able(u))u.moral+=15;log('El augurio es favorable: las aves vuelan a la derecha. +15 de moral a todos.','g');say('Augurio favorable');S.horn();ui()};
+$('bDev').onclick=()=>{if(used.dev)return;used.dev=1;for(const u of U){if(!able(u))continue;if(u.side)u.moral-=18;else u.moral+=12}log('Devotio: tu general se consagra a los dioses y se lanza solo contra el enemigo. Tarento −18, los tuyos +12.','g');say('¡Devotio!');S.shout(1.4);S.horn();ui()};
+$('bNew').onclick=()=>{running=false;$('bGo').textContent='Empezar';setup(seed+17)};
+cv.addEventListener('pointerdown',e=>{if(view!=='colina'||!cam.s)return;const r=cv.getBoundingClientRect(),sc=cam.s;const wx=((e.clientX-r.left)*DPR-W/2)/sc+cam.x,wy=((e.clientY-r.top)*DPR-H/2)/sc+cam.y;
+ const own=U.find(u=>!u.side&&able(u)&&inBox(u,wx,wy,4));if(own){sel=own;ui();return}
+ if(!sel||!able(sel))return;const en=U.find(u=>u.side&&able(u)&&inBox(u,wx,wy,4));sel.hold=false;
+ if(en){sel.tgt=en;sel.gx=null;sel.gy=null;log(`${sel.name}: ¡a por ${en.name}!`,'')}else{sel.tgt=null;sel.gx=wx;sel.gy=wy;mark={x:wx,y:wy,t}}ui()});
+setup(7);requestAnimationFrame(loop);
+
+/* ---------- dibujo del ciclo ---------- */
+const F=[['1 · Se mueven','paso, carrera, cansancio'],['2 · Chocan','frente, flanco o espalda'],['3 · Daño','fuerza × contra × flanco × cansancio'],['4 · Moral','suma de motivos que ves'],['5 · ¿Rompen?','huyen y contagian a los vecinos']];
+$('flow').innerHTML=F.map((f,i)=>{const y=14+i*76;return `<rect x="40" y="${y}" width="280" height="54" rx="10" fill="var(--panel)" stroke="var(--line)"/><text x="180" y="${y+23}" text-anchor="middle" font-size="16" font-weight="700" fill="var(--ink)">${f[0]}</text><text x="180" y="${y+42}" text-anchor="middle" font-size="13" fill="var(--mute)">${f[1]}</text>`+(i<4?`<line x1="180" y1="${y+56}" x2="180" y2="${y+74}" stroke="var(--red)" stroke-width="3" marker-end="url(#ar)"/>`:'')}).join('')+'<path d="M322 352 C352 352 352 41 324 41" fill="none" stroke="var(--bronze)" stroke-width="2.5" stroke-dasharray="5 4" marker-end="url(#ar)"/><text x="180" y="396" text-anchor="middle" font-size="12.5" fill="var(--bronze)">y vuelta a empezar, diez veces por segundo</text>';
+}
+</script>
+</body>
+</html>
