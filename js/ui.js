@@ -545,7 +545,8 @@ const HOJAS = {
   pueblo: { titulo: 'Pueblo', alt: 2, html: () => { const c = S().cities[cityOk()]; return '<div class="empty">' + popHtml(c) + '</div>' + repartoHtml(c) + (c.owner === 'roma' ? '<div class="empty">' + tipoHtml(c) + '</div>' : ''); } },
   aldeas: { titulo: 'Pueblos', alt: 2, html: () => pueblosHtml(S().cities[cityOk()]) || '<div class="empty">Solo en tus ciudades.</div>' },
   servicios: { titulo: 'Templo y forja', alt: 2, html: () => { const c = S().cities[cityOk()]; return (c.b.templo > 0 ? '<div class="empty">' + diosBloque(c, 'templo') + '</div>' : '') + forjaHtml(c); } },
-  estado: { titulo: 'Estado de la ciudad', alt: 1, html: () => { const c = S().cities[cityOk()], f = Math.round(G.felicidad(c)); return '<div class="empty"><span class="stat">' + (f >= 60 ? '😊' : f >= 40 ? '😐' : '😠') + ' Felicidad <b>' + f + ' %</b></span>' + inqHtml(c) + '</div>' + (c.owner === 'roma' ? '<div class="empty">' + espResumen() + '</div>' : ''); } },
+  estado: { titulo: 'Estado de la ciudad', alt: 1, html: () => { const c = S().cities[cityOk()], f = Math.round(G.felicidad(c)); if (c.owner === 'roma') return '<div class="empty">' + impHtml(c) + inqHtml(c) + '</div><div class="empty">' + espResumen() + '</div>';   // CP1/CP2: felicidad con su porqué, impuestos y edicto
+    return '<div class="empty"><span class="stat">' + (f >= 60 ? '😊' : f >= 40 ? '😐' : '😠') + ' Felicidad <b>' + f + ' %</b></span>' + inqHtml(c) + '</div>' + (c.owner === 'roma' ? '<div class="empty">' + espResumen() + '</div>' : ''); } },
 };
 function hojaAlt(i) { if (!UI.hoja) return; UI.hoja.alt = Math.max(0, Math.min(2, i)); $('hoja').style.setProperty('--ha', HOJA_ALT[UI.hoja.alt] + 'px'); }
 function hojaPinta(forzar) {
