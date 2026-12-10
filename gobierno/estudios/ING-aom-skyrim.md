@@ -44,4 +44,8 @@ AoM se hizo para un PC de 2002, más flojo que un móvil de hoy, y sigue gustand
 **Sonido marcado en el movimiento** del hoplita (pisadas y golpe en su instante). Se oye enseguida y no toca reglas.
 
 ## Para el vigía
-Ninguna idea entra en el tablero sin el usuario. Propuesta sugerida: **P-ING2 · Contras claros, sonido marcado y una decisión de general** (ideas 1, 2 y 4).
+**P-ING2 · Sonido marcado, contras claros y una decisión de general** (ideas 2, 1 y 4 de arriba; 1–3 de la página).
+**Aprobada por el usuario (10/12, «Sí, las tres»)**: el vigía la pasa al tablero, detrás de P-ING1 y dentro del muro (BATALLA-VIVA). Orden: primero el sonido
+marcado (versión mínima), luego los contras en las tablas y por último la decisión de general (*devotio*, «a los triarios», augurio; una por batalla, con su voz).
+Las ideas 4–7 (mejoras que se ven, veteranos, hombres por los aires, gloria al Senado) **no** están aprobadas: quedan para después de la 1.0.
+Sirve a OBJETIVOS → Corazón.
