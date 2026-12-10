@@ -135,14 +135,17 @@
       tras: { gravar: ['Pagaremos, arconte. Pero no nos hará gracia.'], 'atender_b:revuelta': ['El pan ha calmado la plaza.'], 'atender_b:peste': ['Cerramos los puestos. Sin ventas, pero sanos.'],
         obra_: ['La obra dará lustre al ágora.'], juicio_amigos: ['Tus amigos han hablado bien.'], juicio_pagar: ['Multa pagada. El asunto queda cerrado.'] } },
     nobles: {
-      orden: ['favor_costa', 'prestamo', 'favor_llanura', 'favor_montana'],
+      orden: ['intriga_cobrar', 'favor_costa', 'intriga_rumor', 'intriga_favor', 'prestamo', 'favor_llanura', 'favor_montana'],   // PS2: las intrigas, en casa de Megacles
       propone: { favor_costa: 'Honra a las casas de la Costa, Solón. Lo recordaremos.', favor_llanura: '¿Honrar a los de Licurgo? La Costa lo verá.',
         favor_montana: '¿Honrar a la Montaña? Los míos tomarán nota, Solón.', prestamo: 'Una casa podría prestarte plata. A su precio, Solón.',
         boda: 'Una boda uniría casas. Hablemos, Solón.', devolver: 'Las casas esperan que devuelvas lo prestado, Solón.',
-        'atender_b:deudas': 'Pacta plazos con nosotros y las deudas se aliviarán.' },
+        'atender_b:deudas': 'Pacta plazos con nosotros y las deudas se aliviarán.',
+        intriga_favor: 'Un favor a quien no te quiere compra su memoria, Solón. Cuesta plata.', intriga_cobrar: 'Hay quien te debe una. Es buen momento para cobrarla.',
+        intriga_rumor: 'Un rumor bien soltado vale más que un discurso. Si se descubre, pagarás caro.' },
       tras: { favor_costa: ['Los alcmeónidas no olvidan favores.', 'Está bien. Te debemos una.'], favor_llanura: ['Licurgo estará contento. Nosotros, no tanto.'],
         favor_montana: ['Honras a los pobres. Veremos cuánto dura.'], prestamo: ['Toma la plata. Y recuerda de quién viene.'],
-        boda: ['Que la boda sea larga y las casas, amigas.'], devolver: ['Cuentas claras. Eso lo respetamos.'], 'atender_b:deudas': ['Plazos pactados. Los acreedores respiran.'] } },
+        boda: ['Que la boda sea larga y las casas, amigas.'], devolver: ['Cuentas claras. Eso lo respetamos.'], 'atender_b:deudas': ['Plazos pactados. Los acreedores respiran.'],
+        intriga_favor: ['Lo apuntaremos. Esa casa te debe una.'], intriga_cobrar: ['Deuda saldada. Te apoyan esta vez.'], intriga_rumor: ['Ya corre por el ágora. Veremos quién cae.'] } },
     santuario: {
       propone: { ofrenda: 'Una ofrenda, arconte, y la diosa te mirará bien.', salud: 'Ofrece por tu salud, Solón. Se te nota cansado.',
         'atender_a:peste': 'La peste pide un sacrificio por la ciudad.', obra_: 'Atenea merece fiestas y obras, arconte.' },

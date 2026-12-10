@@ -43,4 +43,31 @@ ok(MO.salidasDilemas().length === 8, 'los ocho dilemas de la spec siguen siendo 
   }
   ok(fines === 12, '12 partidas de bot llegan al final (' + fines + '/12); secuelas jugadas: ' + secs);
 }
+// ---- PS2 (propuesta 7): intrigas en las casas ----
+{
+  const M = en(MO.nueva({ semilla: 11 }), 1); M.bandos.llanura.apoyo = 30; M.bandos.costa.apoyo = 60; M.bandos.montana.apoyo = 55;
+  const ids = MO.acciones(M).map(a => a.id);
+  ok(ids.includes('intriga_favor') && ids.includes('intriga_rumor') && !ids.includes('intriga_cobrar'), 'en las casas: hacer un favor y soltar un rumor; cobrar aún no');
+  const p0 = M.ciudad.plata, r0 = M.ratos; MO.jugar(M, 'intriga_favor');
+  ok(M.bandos.llanura.apoyo === 30 + D.INTRIGA.favor && M.ciudad.plata === p0 - 6 && M.ratos === r0 - 1 && M.intriga.deben.llanura === 1, 'el favor va a la casa que menos te quiere, cuesta plata y un rato, y te deben una');
+  ok(MO.acciones(M).some(a => a.id === 'intriga_cobrar'), 'ahora se puede cobrar');
+  const a0 = M.bandos.llanura.apoyo; MO.jugar(M, 'intriga_cobrar'); ok(M.bandos.llanura.apoyo === a0 + D.INTRIGA.cobrar && M.intriga.deben.llanura === 0, 'cobrar sube a quien te debía y salda la deuda');
+  let pill = 0, bien = 0;
+  for (let sem = 1; sem <= 60; sem++) { const R = en(MO.nueva({ semilla: sem }), 1); R.bandos.llanura.apoyo = 30; const c0 = R.ciudad.concordia; MO.jugar(R, 'intriga_rumor'); if ((R.intriga.pillado || 0) > 0) { pill++; if (R.ciudad.concordia >= c0) bien = -999; } else if (R.bandos.costa.apoyo > 50) bien++; }
+  ok(pill >= 8 && pill <= 35 && bien > 0, 'el rumor sale bien casi siempre y se descubre más o menos 1 de cada 3 (' + pill + ' de 60), con castigo');
+}
+// ---- PS3 (propuesta 10): rasgos que nacen de lo que haces ----
+{
+  const M = en(MO.nueva({ semilla: 13 }), 1);
+  MO.jugar(M, 'dil_salamina_zarpar');
+  const r = MO.resumen(M).rasgos;
+  if (M.mundo.navesPerdidas) ok(!r.some(x => x.id === 'salamina'), 'zarpar y perder naves no da «Héroe de Salamina»');
+  else ok(r.some(x => x.id === 'salamina') && M.cronica.some(x => /Héroe de Salamina/.test(x.texto || '')), 'zarpar a Salamina y ganarla da «Héroe de Salamina» y lo cuenta la crónica');
+  const N = en(MO.nueva({ semilla: 13 }), 3); N.dilemas = {}; MO.jugar(N, 'dil_guardia_dar');
+  ok(MO.resumen(N).rasgos.some(x => x.id === 'confiado'), 'dar la guardia a Pisístrato da «Confía demasiado»');
+  const n0 = N.cronica.length; MO.jugar(N, 'discurso'); ok(N.cronica.slice(n0).every(x => !/Confía demasiado/.test(x.texto || '')), 'un rasgo se gana una sola vez');
+  const P = en(MO.nueva({ semilla: 2 }), 1); for (let i = 0; i < 3; i++) { P.ratos = 4; MO.jugar(P, 'ofrenda'); }
+  ok(MO.resumen(P).rasgos.some(x => x.id === 'piadoso'), 'tres ofrendas: «Piadoso»');
+  ok(D.RASGOS.every(x => x.fuente && x.etiqueta && x.voto), 'cada rasgo lleva fuente, etiqueta y efecto en el voto');
+}
 console.log(mal ? 'FALLOS: ' + mal : 'PS1 secuelas: todo bien'); process.exit(mal ? 1 : 0);

@@ -371,7 +371,7 @@ for (const m of META_BOTS) { const f = m.slice(5); ok((T[m].fin[f] || 0) >= 1 &&
     for (const k in ((ef || {}).ciudad || {})) v[k] = (v[k] || 0) + ef.ciudad[k]; for (const b in ((ef || {}).bandos || {})) v['b_' + b] = ef.bandos[b]; Object.assign(v, extra || {}); L.push({ id, v, mec }); };
   const ESP = ['boda', 'educar', 'presentar', 'retirar', 'salud', 'expedicion', 'devolver', 'juicio_amigos', 'juicio_pagar', 'prestamo'];
   for (const t in D.CRISIS) for (const k of ['a', 'b']) add('atender_' + k + ':' + t, D.CRISIS[t][k].coste, D.CRISIS[t][k].ef, 'atender:' + t);
-  for (const x of D.ACCIONES) add(x.id, x.coste, x.ef, ESP.includes(x.id) ? x.id : '');
+  for (const x of D.ACCIONES) add(x.id, x.coste, x.ef, x.mec || (ESP.includes(x.id) ? x.id : ''));   // PS2: las intrigas tienen mecánica propia (x.mec)
   for (const l of D.LEYES) add('ley_' + l.id, l.coste, l.ef, l.resuelveDeudas || l.frenaDeudas ? 'atender:deudas' : 'ley' + (l.golpe ? ':golpe' : ''));
   for (const o of D.OBRAS) add('obra_' + o.id, o.coste, o.ef, 'obra');
   for (const r of D.RUTAS) add('ruta_' + r.id, r.coste, r.ef, 'ruta', { renta: r.renta * 4 });

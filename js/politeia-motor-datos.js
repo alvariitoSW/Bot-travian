@@ -424,6 +424,25 @@
       { id: 'ceder', accion: 'Ceder la acrópolis sin pelear (la Montaña manda; tu casa pierde)', coste: {}, ef: { bandos: { montana: 10, llanura: -8, costa: -6 }, ciudad: { concordia: -4 } }, mundo: { porrasAcropolis: 300 }, etiqueta: LJ }
     ] }
   ];
-  const DATOS = { SECUELAS, VOTO, ARGUMENTOS, ORADORES, MUNDO, SENALES, DILEMAS, SALTOS, NUM_LETRA, FINALES, TRAMAS, EXTRA, DERIVA, CALENDARIO, CIERRE, ESTACION, PERSONAS, NOMBRES, CASAS_INV, CRISIS, ACCIONES, CERRAR, HILOS, VARIANTE, TEXTOS, LEYES, OBRAS, RUTAS, COLONIAS, ISLAS, EXPEDICION: { botin: 25, perdida: 10, prob: 0.5 }, FLOTA: { cadaNaves: 25 }, DESASTRE: { base: 0.15, pocas: 0.2, pobre: 0.2 }, OSTRACISMO: { desdePaso: 9, apoyo: 33 }, JUICIO: { prestamos: 3 }, DEROGA: { concordia: 30, prob: 0.3, probSucesion: 0.5 } };
+  /* PS2 (propuesta 7): intrigas en las casas. Con los ratos de la estación haces política de casa en casa; cada una con su precio y su riesgo. Licencia de juego en las cifras;
+     las bodas y pactos entre casas para repartirse el poder, histórico (Heródoto 1.60–61: Megacles casa a su hija con Pisístrato). */
+  const INTRIGA = { favor: 5, cobrar: 10, rumor: 4, riesgo: 0.34, pillado: { concordia: -3, bandos: -2 },
+    etiqueta: LJ, fuente: 'Heródoto 1.59–61 (pactos y bodas entre las casas de la Costa y la Montaña); las cifras, licencia de juego' };
+  ACCIONES.push(
+    { id: 'intriga_favor', lugar: 'casas', texto: 'Hacer un favor a la casa que menos te quiere (te deberá una)', coste: { plata: 6 }, req: 'intriga', mec: 'intriga_favor', etiqueta: LJ },
+    { id: 'intriga_cobrar', lugar: 'casas', texto: 'Cobrar un favor que te deben', coste: {}, req: 'cobrar', mec: 'intriga_cobrar', etiqueta: LJ },
+    { id: 'intriga_rumor', lugar: 'casas', texto: 'Soltar un rumor contra el bando que más te estorba (1 de 3 veces se descubre)', coste: {}, req: 'intriga', mec: 'intriga_rumor', etiqueta: LJ }
+  );
+  /* PS3 (propuesta 10): rasgos que nacen de lo que haces. Cada uno se gana una vez por partida, lo lleva el gobernante de ese momento y cambia cómo le votan (voto: puntos de tendencia por bando).
+     por = lo que lo ganó, contado en la crónica. Licencia de juego salvo nota. */
+  const RASGOS = [
+    { id: 'salamina', n: 'Héroe de Salamina', por: 'zarpar a Salamina y ganarla', ef: 'La Asamblea le escucha más', voto: { llanura: 2, costa: 3, montana: 2 }, etiqueta: 'probable', fuente: 'Plutarco, Solón 8–10' },
+    { id: 'deudores', n: 'Amigo de los deudores', por: 'quitar las cargas o repartir la tierra', ef: 'La Montaña le sigue; los ricos de la Llanura desconfían', voto: { montana: 3, llanura: -2 }, etiqueta: 'histórico', fuente: 'Aristóteles, Const. Aten. 6, 11–12' },
+    { id: 'piadoso', n: 'Piadoso', por: 'hacer tres ofrendas a los dioses', ef: 'Hablar de los dioses convence más', voto: { llanura: 1, costa: 1, montana: 1 }, etiqueta: LJ, fuente: 'Invención del juego' },
+    { id: 'mediador', n: 'Mediador', por: 'pactar los diez arcontes o dar ejemplo con tu bolsa', ef: 'Todos los bandos le tienen algo más de fe', voto: { llanura: 2, costa: 2, montana: 2 }, etiqueta: LJ, fuente: 'Aristóteles, Const. Aten. 13 (los diez arcontes); Plutarco, Solón 15' },
+    { id: 'confiado', n: 'Confía demasiado', por: 'dar la guardia a Pisístrato', ef: 'Los suyos le ven blando; la Montaña se crece', voto: { llanura: -2, costa: -1, montana: 2 }, etiqueta: LJ, fuente: 'Plutarco, Solón 30 (Solón avisó del engaño)' },
+    { id: 'intrigante', n: 'Intrigante', por: 'que se descubriera uno de tus rumores', ef: 'Nadie se fía del todo de él', voto: { llanura: -2, costa: -2, montana: -2 }, etiqueta: LJ, fuente: 'Invención del juego' }
+  ];
+  const DATOS = { INTRIGA, RASGOS, SECUELAS, VOTO, ARGUMENTOS, ORADORES, MUNDO, SENALES, DILEMAS, SALTOS, NUM_LETRA, FINALES, TRAMAS, EXTRA, DERIVA, CALENDARIO, CIERRE, ESTACION, PERSONAS, NOMBRES, CASAS_INV, CRISIS, ACCIONES, CERRAR, HILOS, VARIANTE, TEXTOS, LEYES, OBRAS, RUTAS, COLONIAS, ISLAS, EXPEDICION: { botin: 25, perdida: 10, prob: 0.5 }, FLOTA: { cadaNaves: 25 }, DESASTRE: { base: 0.15, pocas: 0.2, pobre: 0.2 }, OSTRACISMO: { desdePaso: 9, apoyo: 33 }, JUICIO: { prestamos: 3 }, DEROGA: { concordia: 30, prob: 0.3, probSucesion: 0.5 } };
   if (typeof module !== 'undefined' && module.exports) module.exports = DATOS; else root.POLITEIA_MOTOR_DATOS = DATOS;
 })(typeof self !== 'undefined' ? self : this);

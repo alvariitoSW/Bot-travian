@@ -83,7 +83,7 @@
   function tendencia(M, l, b, arg) {
     const V = D.VOTO, post = clamp(((l.ef && l.ef.bandos) || {})[b] * V.postura || 0, -V.topePostura, V.topePostura);
     const ar = arg === 'dioses' ? V.arg.dioses.todos + (M.ciudad.piedad - 50) * V.arg.dioses.piedad : ((V.arg[arg] || {})[b] || 0);
-    return V.base + (M.bandos[b].apoyo - 50) * V.apoyo + post + ar;
+    return V.base + (M.bandos[b].apoyo - 50) * V.apoyo + post + ar + rasgoVoto(M, b);
   }
   const prob = t => 1 / (1 + Math.exp(-t / D.VOTO.escala));
   // El argumento que más manos promete (sin azar). Empate: los pobres.
@@ -148,6 +148,8 @@
     if (req === 'devolver') return M.prestamos >= 1;
     if (req === 'juicio_amigos') return !!M.juicio && (BANDOS.some(b => M.bandos[b].apoyo >= 55) || M.leyes.heliea === 'en_pie');
     if (req === 'juicio_pagar') return !!M.juicio;
+    if (req === 'intriga') return !M.libro.some(x => x.que.startsWith('intriga_'));   // PS2: una intriga por estación
+    if (req === 'cobrar') return BANDOS.some(b => ((M.intriga || {}).deben || {})[b] > 0);
     if (req === 'timon') { const t = pers(M, 'timon'); return !!t && vive(M, t) && M.paso <= 2 && !M.libro.some(x => x.que === 'timon_prestar'); }
     return true;
   }
@@ -266,18 +268,49 @@
         if (!M.juicio) { M.juicio = { desde: M.paso, causa: 'expedicion' }; if (M.avisos.d8 == null) M.avisos.d8 = M.paso; }
         nota(M, 'aviso', D.TEXTOS.juicioExpedicion);
       }
-    } else if (id === 'devolver') M.prestamos = Math.max(0, M.prestamos - 1);
+    } else if (id.startsWith('intriga_')) intriga(M, id.slice(8));
+    else if (id === 'devolver') M.prestamos = Math.max(0, M.prestamos - 1);
     else if (id === 'juicio_amigos') { M.juicio = null; nota(M, 'juicio', 'Tus amigos hablan por ti y el tribunal te absuelve.'); }
     else if (id === 'juicio_pagar') { M.juicio = null; M.prestamos = 0; nota(M, 'juicio', 'Pagas la multa y el juicio se cierra.'); }
     else {
       aplica(M, D.ACCIONES.find(y => y.id === id).ef);
       if (id === 'prestamo') M.prestamos++;
     }
+    if (id === 'ofrenda') M.cuenta.ofrendas = (M.cuenta.ofrendas || 0) + 1;
+    rasgosGana(M);
     M.libro.push({ que: id, texto: x.texto, cambios: dif(antes, foto2(M)) });
     if (!M.fin && --M.ratos <= 0) cerrar(M);
     return M;
   }
 
+  /* PS2 (propuesta 7): intrigas en las casas. M.intriga = { deben: { bando: n }, pillado: n } */
+  const NOM_B = { llanura: 'la Llanura', costa: 'la Costa', montana: 'la Montaña' };
+  function intriga(M, que) {
+    const I = D.INTRIGA, S = M.intriga || (M.intriga = { deben: {}, pillado: 0 }); S.deben = S.deben || {};
+    const orden = BANDOS.slice().sort((a, b) => M.bandos[a].apoyo - M.bandos[b].apoyo), flojo = orden[0];
+    if (que === 'favor') { aplica(M, { bandos: { [flojo]: I.favor } }); S.deben[flojo] = (S.deben[flojo] || 0) + 1; nota(M, 'intriga', 'Haces un favor a las casas de ' + NOM_B[flojo] + '. Te deben una.'); }
+    else if (que === 'cobrar') { const b = BANDOS.filter(x => S.deben[x] > 0).sort((a, c) => M.bandos[a].apoyo - M.bandos[c].apoyo)[0]; S.deben[b]--; aplica(M, { bandos: { [b]: I.cobrar }, ciudad: { concordia: 2 } }); nota(M, 'intriga', 'Cobras el favor: ' + NOM_B[b] + ' te devuelve el apoyo.'); }
+    else if (que === 'rumor') {
+      const otros = BANDOS.filter(b => b !== flojo), riesgo = I.riesgo * (tieneRasgo(M, 'confiado') ? 1.5 : 1);
+      if (az(M) < riesgo) { S.pillado = (S.pillado || 0) + 1; aplica(M, { ciudad: { concordia: I.pillado.concordia }, bandos: { llanura: I.pillado.bandos, costa: I.pillado.bandos, montana: I.pillado.bandos } }); nota(M, 'intriga', 'Se descubre tu rumor contra ' + NOM_B[flojo] + '. Toda la ciudad lo comenta.'); }
+      else { aplica(M, { bandos: { [otros[0]]: I.rumor, [otros[1]]: I.rumor } }); nota(M, 'intriga', 'Corre tu rumor contra ' + NOM_B[flojo] + ': los demás se apartan de ellos y se acercan a ti.'); }
+    }
+  }
+  /* PS3 (propuesta 10): rasgos. M.rasgos = { id: id de la persona que lo ganó }. Cada rasgo, una vez por partida. */
+  const RASGO_SI = {
+    salamina: M => DL(M).salamina === 'zarpar' && !W(M).navesPerdidas, deudores: M => !!M.leyes && (M.leyes.seisactia === 'en_pie' || M.leyes.reparto === 'en_pie'),
+    piadoso: M => (M.cuenta.ofrendas || 0) >= 3, mediador: M => DL(M).anarquia === 'diez' || DL(M).acreedores === 'ejemplo',
+    confiado: M => DL(M).guardia === 'dar', intrigante: M => ((M.intriga || {}).pillado || 0) >= 1 };
+  const tieneRasgo = (M, id) => !!M.rasgos && M.rasgos[id] === M.gobernante;
+  function rasgoVoto(M, b) { let t = 0; if (!M.rasgos) return 0; for (const r of D.RASGOS || []) if (M.rasgos[r.id] === M.gobernante) t += (r.voto || {})[b] || 0; return t; }
+  function rasgosGana(M) {
+    for (const r of D.RASGOS || []) {
+      if ((M.rasgos || {})[r.id] || !RASGO_SI[r.id] || !RASGO_SI[r.id](M)) continue;
+      (M.rasgos = M.rasgos || {})[r.id] = M.gobernante; const g = pers(M, M.gobernante);
+      nota(M, 'rasgo', 'Ahora dicen de ' + g.nombre + ': «' + r.n + '», por ' + r.por + '. ' + r.ef + '.', g.id);
+    }
+  }
+  const rasgosDe = M => (D.RASGOS || []).filter(r => M.rasgos && M.rasgos[r.id] === M.gobernante).map(r => ({ id: r.id, n: r.n, por: r.por, ef: r.ef }));
   function derrota(M, id) {
     const d = D.TEXTOS.derrota[id];
     M.fin = { clase: 'derrota', id, nombre: d.nombre, texto: d.texto, anio: M.anio };
@@ -458,7 +491,7 @@
     return { anio: M.anio, estacion: M.estacion, ratos: M.ratos, paso: M.paso, gobernante: g.nombre, edad: edadDe(M, g), enfermo: g.enfermo, casa: M.casa, ciudad: Object.assign({}, M.ciudad),
       bandos: BANDOS.map(b => ({ id: b, apoyo: M.bandos[b].apoyo })), crisis: M.crisis.map(c => ({ tipo: c.tipo, nivel: c.nivel })), fin: M.fin,
       plata: M.ciudad.plata, naves: M.ciudad.naves, descuido: M.descuido || 0, estacionN: M.paso + 1, de: 12, amenazas: amenazas(M), leyes: Object.assign({}, M.leyes), guia: D.TEXTOS.guia,
-      relevo: M.relevo || null, salto: M.salto || null, suceso: sucesoDe(M), votacion: M.votacion || null, dilemas: Object.assign({}, DL(M)), mundo: mundoDe(M), timon: timonDe(M) };
+      rasgos: rasgosDe(M), deben: Object.assign({}, (M.intriga || {}).deben), relevo: M.relevo || null, salto: M.salto || null, suceso: sucesoDe(M), votacion: M.votacion || null, dilemas: Object.assign({}, DL(M)), mundo: mundoDe(M), timon: timonDe(M) };
   }
 
   // PN12 (CA19): el suceso histórico de la estación en curso, con su fuente y la escena 3D que lo enseña (o null).
