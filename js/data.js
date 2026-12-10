@@ -902,10 +902,20 @@
     // CP1 (licencia de juego): al cerrar cada estación cada bando mira la ciudad y su humor se mueve d. rutas = rutas abiertas que contentan a los mercaderes; tropas = hombres por ciudad bajo los que se quejan los militares; felAlta y felBaja = felicidad media de la plebe
     gloria: { esc: 1, max: 3 },   // CP4: escaños más para tu familia por cada victoria del último año (tope de victorias que cuentan)
     mirada: { d: 2, rutas: 2, tropas: 200, felAlta: 60, felBaja: 35, reserva: 6 },   // reserva = meses de comida guardados que cuentan como «grano de sobra»
+    mania: { d: 2, arcas: 1500, arcasBajas: 100, recelo: 400 },   // RC1-B: fuerza de la manía al cerrar la estación; arcas = denarios que la contentan; recelo = hombres por ciudad que la asustan
     pide: { ter: ['sinLeva', 'granja'], mer: ['rutaMercado', 'denarios'], mil: ['leva', 'guarnicion'], sac: ['templo', 'paz'], ita: ['sinLevaItalia', 'ciudadania'], pro: ['victoriaFuera', 'guarnicion'], pue: ['grano', 'juegos'] }
   };
   /* CE6: Senado de familias, siete bandos. Todas las cifras son licencia de juego (gobierno/estudios/CE6-encargo.md).
      fam = familia que lo encabeza; entra = condición en texto llano; trato = lo que ofrece por sus dudosos; rival = bandos que pierden cuando este gana. */
+  /* RC1-B (licencia de juego): manías. Al empezar, cada bando recibe una al azar además de sus gustos fijos (D.BANDOS[b].gusta); se mira al cerrar cada estación.
+     n = cómo se lee en «Les gusta» / «No soportan»; no = bandos a los que no toca (ya lo miran por su cuenta o no tendría sentido).
+     Las cifras y el reparto son invención del juego; la idea de que cada familia del Senado tenía sus intereses y sus fobias, histórica (Polibio 6.13–17; Livio passim). */
+  D.MANIAS = {
+    sobra: { n: 'que sobre el grano', no: ['ter'] }, impuestos: { n: 'odian los impuestos altos', no: ['pue'] }, rutas: { n: 'que haya rutas abiertas', no: ['mer'] },
+    patria: { n: 'odian ver enemigos marchando contra tus ciudades' }, gloria: { n: 'las victorias', no: ['mil'] }, piedad: { n: 'los templos', no: ['sac'] },
+    obras: { n: 'ver obras nuevas cada estación' }, arcas: { n: 'unas arcas llenas' }, recelo: { n: 'temen un ejército demasiado grande', no: ['mil', 'pro'] },
+    juegos: { n: 'los juegos en el Foro', no: ['pue'] }, paz: { n: 'la paz', no: ['mil', 'pro'] }
+  };
   D.BANDOS = {
     ter: { n: 'Terratenientes', fam: 'Fabios', col: '#8FAE5A', entra: 'Desde el principio', trato: 'sinLeva', gusta: 'grano de sobra, granjas, pocas levas', rival: ['mer'], peso: 'grano por estación / 30 + niveles de granja' },
     mer: { n: 'Mercaderes', fam: 'Emilios', col: '#5AA6C4', entra: 'Desde el principio', trato: 'pago', gusta: 'rutas, mercados y puertos', rival: ['ter'], peso: 'mercado y puerto x 3 + rutas x 5 + denarios de rutas / 20' },

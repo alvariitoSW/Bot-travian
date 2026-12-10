@@ -3206,7 +3206,33 @@
     if (k.templos >= mis.length) pon('sac', d, 'Hay templos en tus ciudades');
     if (altos) pon('pue', -d, altos === 1 ? 'Impuestos altos en una ciudad' : 'Impuestos altos en ' + altos + ' ciudades');
     else if (fel >= M.felAlta) pon('pue', d, 'La plebe vive contenta'); else if (fel <= M.felBaja) pon('pue', -d, 'La plebe lo pasa mal');
+    // RC1-B: la manía de cada bando
+    const MM = D.SENADO.mania; if (MM && D.MANIAS) for (const b of A) { const x = maniaMira(s, q, G.maniaDe(b, q), { p, gr, rut, vic, tr, k, altos, mis, MM, M }); if (x) pon(b, x[0] * MM.d, x[1]); }
     return out;
+  };
+  /* RC1-B: manías. q.manias = { bando: id de D.MANIAS }, repartidas al azar la primera vez que se miran; null si D.SENADO.mania está apagado. */
+  G.maniaDe = function (b, q0) {
+    const q = q0 || (G.state && G.state.senado); if (!q || !D.SENADO.mania || !D.MANIAS) return null; if (!q.manias || typeof q.manias !== 'object') q.manias = {};
+    if (!q.manias[b] || !D.MANIAS[q.manias[b]]) { const usadas = Object.values(q.manias), l = Object.keys(D.MANIAS).filter(m => !(D.MANIAS[m].no || []).includes(b)), libres = l.filter(m => !usadas.includes(m)), z = libres.length ? libres : l; q.manias[b] = z[Math.floor(Math.random() * z.length)]; }
+    return q.manias[b];
+  };
+  // devuelve [signo, motivo] o null
+  const maniaMira = function (s, q, m, x) {
+    const a = q.actos || {}, n = k => a[k] || 0;
+    switch (m) {
+      case 'sobra': return x.gr <= 0 ? [-1, 'Falta grano (y ellos lo quieren de sobra)'] : (x.p.grano > 0 || x.gr >= Math.max(1, x.p.comida) * x.M.reserva) ? [1, 'El grano sobra, como les gusta'] : null;
+      case 'impuestos': return x.altos ? [-1, 'Impuestos altos, que no soportan'] : null;
+      case 'rutas': return x.rut >= x.M.rutas ? [1, 'Rutas abiertas, como les gusta'] : x.rut === 0 ? [-1, 'Ninguna ruta abierta, y la quieren'] : null;
+      case 'patria': { const e = (s.marches || []).filter(mm => !mm.colonos && mm.owner !== 'roma' && s.cities[mm.to] && s.cities[mm.to].owner === 'roma').length; return e ? [-1, e === 1 ? 'Un ejército enemigo marcha contra tus ciudades' : e + ' ejércitos enemigos marchan contra tus ciudades'] : null; }
+      case 'gloria': return x.vic > 0 ? [1, 'Victorias este año, como les gusta'] : null;
+      case 'piedad': return x.k.templos >= x.mis.length ? [1, 'Templos en tus ciudades, como les gusta'] : x.k.templos === 0 ? [-1, 'Ni un templo en tus ciudades'] : null;
+      case 'obras': { let o = 0; for (const k in D.SENADO.actos) if (D.BUILD && D.BUILD[k]) o += n(k); return o ? [1, 'Obras nuevas esta estación, como les gusta'] : [-1, 'Ninguna obra nueva esta estación']; }
+      case 'arcas': { const dn = s.res.denarios + (s.alm.denarios || 0); return dn >= x.MM.arcas ? [1, 'Las arcas están llenas, como les gusta'] : dn < x.MM.arcasBajas ? [-1, 'Las arcas están vacías'] : null; }
+      case 'recelo': return x.tr > x.MM.recelo * x.mis.length ? [-1, 'Tu ejército es demasiado grande para su gusto'] : null;
+      case 'juegos': return n('juegos') ? [1, 'Diste juegos, como les gusta'] : null;
+      case 'paz': return n('ataque') ? [-1, 'Atacaste esta estación, y quieren paz'] : [1, 'Una estación en paz, como les gusta'];
+    }
+    return null;
   };
   function miradaAplica(s, q) {
     const l = G.miradaCiudad(s, q); if (!l.length) return l;
@@ -3248,7 +3274,7 @@
     const s = G.state; if (!SALA() || !s) return null; const q = SQ(); if (!q) return null; const A = act(q);
     const bandos = D.BANDOS_ORDEN.map(b => { const B = D.BANDOS[b], on = A.includes(b), x = (q.pide || {})[b];
       return { id: b, n: B.n, fam: B.fam, col: B.col, escanos: on ? q.escanos[b] || 0 : 0, humor: on ? Math.round(q.humor[b]) : null, pide: on && x ? x.texto : '', activo: on, falta: on ? '' : B.entra,
-        gusta: B.gusta || '', motivos: on ? G.senadoMotivos(b) : [] }; });
+        gusta: B.gusta || '', mania: on && G.maniaDe(b, q) ? D.MANIAS[G.maniaDe(b, q)].n : '', motivos: on ? G.senadoMotivos(b) : [] }; });
     return { bandos: bandos, total: totalDe(q), mayoria: mayoriaDe(q), familia: q.familia || 0, gloria: gloriaEsc(s, q), victorias: gloriaVic(s, q) };
   };
   G.senadoSala = () => { const s = G.state; if (!SALA()) return null; const q = SQ(); return q.votacion ? { ley: G.leyDe(q.votacion.id), cambiada: q.votacion.cambiada } : null; };

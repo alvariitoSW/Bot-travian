@@ -1,0 +1,37 @@
+/* AQVILA — RC1: ideas del estudio de campaña, política y saber (manías, poder que rinde, saber que gobierna, edicto de concordia, fama de Roma, guerra civil). node test/rc1.test.js */
+const assert = require('assert');
+const D = require('../js/data.js'), G = require('../js/game.js');
+let n = 0, mal = 0;
+function t(nombre, f) { try { f(); n++; console.log('bien', nombre); } catch (e) { mal++; console.log('MAL', nombre, '—', e.message); } }
+const nueva = () => { const s = G.newGame('Test'); G.turnos = false; G.onEvent = null; return s; };
+
+// ---- B: manías ----
+t('B: cada bando activo recibe una manía que no le toca por su cuenta, distinta de las de los demás si se puede, y se guarda', () => {
+  for (let k = 0; k < 20; k++) {
+    const s = nueva(), q = s.senado; q.manias = null; q.bandos = D.BANDOS_ORDEN.slice(); for (const b of q.bandos) if (q.humor[b] === undefined) q.humor[b] = 50;
+    const vistas = q.bandos.map(b => G.maniaDe(b, q));
+    vistas.forEach((m, i) => { assert(D.MANIAS[m], m); assert(!(D.MANIAS[m].no || []).includes(q.bandos[i]), q.bandos[i] + ' ' + m); });
+    assert.strictEqual(new Set(vistas).size, vistas.length, 'distintas: ' + vistas);
+    assert.deepStrictEqual(q.bandos.map(b => G.maniaDe(b, q)), vistas, 'se guarda');
+  }
+  assert(Object.keys(D.MANIAS).length >= 10, 'unas 10 manías');
+});
+t('B: la manía se mira al cerrar la estación, con su motivo (impuestos altos enfadan a quien los odia; las obras alegran a quien las quiere)', () => {
+  const s = nueva(), q = s.senado; q.manias = { ter: 'impuestos', mer: 'obras', mil: 'arcas' }; for (const id of G.myCities()) s.cities[id].imp = 'alto';
+  q.actos = { granja: 1 }; s.res.denarios = 0; s.alm.denarios = 0;
+  const l = G.miradaCiudad(s, q), de = (b, re) => (l.find(x => x.b === b && re.test(x.t)) || {}).d, d = D.SENADO.mania.d;
+  assert.strictEqual(de('ter', /no soportan/), -d, JSON.stringify(l)); assert.strictEqual(de('mer', /Obras nuevas/), d, JSON.stringify(l)); assert.strictEqual(de('mil', /vacías/), -d, JSON.stringify(l));
+  q.actos = {}; assert.strictEqual((G.miradaCiudad(s, q).find(x => x.b === 'mer' && /Ninguna obra/.test(x.t)) || {}).d, -d, 'sin obras, se quejan');
+});
+t('B: con un ejército enemigo marchando contra tu ciudad, a quien tiene la manía «patria» le baja el humor', () => {
+  const s = nueva(), q = s.senado; q.manias = { ter: 'patria', mer: 'juegos', mil: 'gloria' };
+  const en = Object.keys(s.cities).find(id => s.cities[id].owner !== 'roma');
+  s.marches.push({ owner: s.cities[en].owner, from: en, to: 'roma', units: { hastati: 10 }, eta: 99 });
+  const x = G.miradaCiudad(s, q).find(y => y.b === 'ter' && /enemigo/.test(y.t)); assert(x && x.d < 0, 'se quejan');
+});
+t('B: la pantalla de bandos trae la manía en texto', () => {
+  const s = nueva(), q = s.senado; q.manias = { ter: 'paz', mer: 'impuestos', mil: 'obras' };
+  const sb = G.senadoBandos(); assert.strictEqual(sb.bandos.find(b => b.id === 'ter').mania, D.MANIAS.paz.n); assert.strictEqual(sb.bandos.find(b => b.id === 'mer').mania, D.MANIAS.impuestos.n);
+});
+
+console.log(mal ? 'FALLOS: ' + mal : 'RC1: ' + n + ' comprobaciones bien'); process.exit(mal ? 1 : 0);
