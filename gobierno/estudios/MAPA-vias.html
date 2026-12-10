@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Todas las vías</title>
+<meta name="claude:search" content="Página con maquetas animadas que enseña las formas posibles de hacer una batalla de romanos sencilla y bonita en el móvil con ayuda de la IA: figuritas en 3D, miniaturas de mesa, una vasija griega animada y un ejército visto desde una colina. Compara estilos y vías técnicas, dice qué no se puede y qué sí, y termina con tres recetas y una recomendación. Rojo pompeyano y bronce.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Source+Sans+3:wght@400;600;700&display=swap">
+<style>
+/* VOICE everyday: un médico que quiere ver con los ojos qué se puede hacer
+   IDEA un catálogo de muestras, como el muestrario de un taller: cada vía con su maqueta viva
+   PICTURE tres maquetas que se mueven: figuritas 3D, vasija griega, ejército desde la colina
+   COLOUR blanco, tinta, rojo pompeyano, bronce, terracota en la vasija
+   TYPE Cinzel para títulos, Source Sans 3 para leer
+   LAYOUT una columna de 820 px, maquetas a todo lo ancho; en el móvil igual */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#16110f);--ink:light-dark(#1b1512,#f2ebe5);--mute:light-dark(#5d5550,#b3aaa3);--red:light-dark(#a3221b,#ef6a5f);--field:light-dark(#9b1f18,#6e150f);--bronze:light-dark(#9a6a14,#e0ab4a);--grey:light-dark(#8a827c,#8f8780);--panel:light-dark(#f7f2ef,#221b18);--line:light-dark(#e3d9d3,#3a302b);--ok:light-dark(#2f6b3a,#7fc28c);--mid:light-dark(#9a6a14,#e0ab4a);--no:light-dark(#a3221b,#ef6a5f)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,5vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.in{max-width:820px;margin:0 auto}
+h1,h2{font-family:Cinzel,Georgia,serif;font-weight:700;line-height:1.08;text-wrap:balance;margin:0 0 .4em}
+h1{font-size:clamp(32px,7vw,48px)}
+h2{font-size:clamp(25px,5vw,34px);color:var(--red)}
+h3{font-size:20px;margin:1.2em 0 .3em}
+p{margin:.5em 0 .9em}
+a{color:var(--red)}
+.hero{background:var(--field);color:#fff}
+.hero p{font-size:19px;max-width:40em}
+.toc{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.toc a{color:#fff;border:1px solid rgba(255,255,255,.5);border-radius:99px;padding:8px 14px;font-size:15px;text-decoration:none;min-height:40px;display:inline-flex;align-items:center}
+.toc a:hover,.toc a:focus-visible{background:rgba(255,255,255,.15);outline:2px solid #fff}
+.alt{background:var(--panel)}
+.swap{display:grid;gap:10px;margin:16px 0}
+.swap div{display:grid;grid-template-columns:minmax(0,1fr) 28px minmax(0,1fr);gap:8px;align-items:center;padding:12px 14px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.swap s{color:var(--mute);text-decoration-color:var(--red);text-decoration-thickness:2px}
+.swap i{font-style:normal;font-weight:700;color:var(--red);text-align:center;font-size:20px}
+.swap b{font-weight:600}
+.demo{position:relative;margin:14px 0 6px;border-radius:10px;overflow:hidden;background:#222;height:clamp(260px,56vw,420px)}
+.demo canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.demo .msg{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-size:15px;text-align:center;padding:20px}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 4px}
+.ctrl button{font:600 15px "Source Sans 3",system-ui,sans-serif;min-height:44px;padding:8px 16px;border-radius:99px;border:2px solid var(--red);background:var(--bg);color:var(--red);cursor:pointer}
+.ctrl button[aria-pressed=true]{background:var(--red);color:var(--bg)}
+.ctrl button:focus-visible{outline:3px solid var(--bronze);outline-offset:2px}
+.cap{font-size:14px;color:var(--mute);margin:4px 0 12px}
+.card{border:1px solid var(--line);border-radius:10px;padding:16px;background:var(--bg);margin:22px 0}
+.card h3{margin:0 0 4px;font-family:Cinzel,Georgia,serif;font-size:22px}
+.card dl{margin:10px 0 0;display:grid;grid-template-columns:6.4em minmax(0,1fr);gap:6px 12px;font-size:16px}
+.card dt{font-weight:700}
+.card dd{margin:0}
+.mark{display:inline-block;font-weight:700;font-size:14px;padding:2px 8px;border-radius:4px;color:#fff;margin-right:6px}
+.k-ok{background:var(--ok)}.k-mid{background:var(--mid)}.k-no{background:var(--no)}
+:root[data-theme=dark] .mark{color:#16110f}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .mark{color:#16110f}}
+.mini{display:block;width:100%;max-width:420px;height:auto;margin:8px 0}
+table{border-collapse:collapse;width:100%;font-size:15.5px;margin:12px 0}
+th,td{text-align:left;vertical-align:top;padding:10px 8px;border-bottom:1px solid var(--line)}
+th{font-size:14px;color:var(--mute);font-weight:600}
+td:first-child{font-weight:700}
+.rec{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px;margin:16px 0}
+.rec>div{border-top:5px solid var(--grey);padding:12px 2px 0}
+.rec>div.yes{border-color:var(--red)}
+.rec h3{margin:0 0 6px;font-size:19px}
+.rec p{font-size:16px;margin:.3em 0}
+.end{background:var(--field);color:#fff}
+.end h2{color:#fff}
+.end li{margin:8px 0}
+.big{font-size:19px;font-weight:600}
+.foot{font-size:14px;color:var(--mute)}
+@media(max-width:600px){body{font-size:16.5px}.card dl{grid-template-columns:1fr;gap:2px}.card dd{margin-bottom:6px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:3px 0}.stack td::before{content:attr(data-l);display:block;font-size:13px;color:var(--mute);font-weight:600}.stack td:first-child::before{display:none}}
+</style>
+</head>
+<body>
+
+<header class="band hero">
+<div class="in">
+<h1>Todas las vías para tu batalla de romanos</h1>
+<p>No quieres Rome II en pequeño ni «otra batalla de página móvil». Quieres algo sencillo, chulo y tuyo, que la IA pueda hacer. El truco de todos los juegos pequeños que se ven bien es el mismo: <b>elegir un estilo donde lo que falta no se note</b>.</p>
+<p>Abajo hay tres maquetas que se mueven, hechas para esta página, para que lo veas en vez de imaginarlo. No son el juego.</p>
+<nav class="toc" aria-label="Partes"><a href="#cambios">No así, sí así</a><a href="#estilos">Los estilos</a><a href="#tecnica">Cómo se fabrica</a><a href="#recetas">Tres recetas</a><a href="#consejo">Mi consejo</a></nav>
+</div>
+</header>
+
+<section class="band" id="cambios">
+<div class="in">
+<h2>«Esto no se puede así, pero sí esto»</h2>
+<p>Lo que me pedías: cada cosa de tu imaginación que no cabe, con la que sí cabe al lado.</p>
+<div class="swap">
+<div><s>Miles de hombres con cara y detalle</s><i>→</i><b>Miles de figuras sencillas, y unas pocas con detalle donde miras</b></div>
+<div><s>6.000 animaciones de actores</s><i>→</i><b>20 movimientos buenos y la física: caer, empujar y tambalearse salen solos</b></div>
+<div><s>Arte de cine de 30 GB</s><i>→</i><b>Un estilo propio: figuritas, miniatura, vasija</b></div>
+<div><s>Duelos de película a un palmo</s><i>→</i><b>Cámara a 8–12 m o desde la colina, con buen sonido</b></div>
+<div><s>Un programa de PC con motor profesional</s><i>→</i><b>Página web en el móvil, o una app con un motor gratis</b></div>
+<div><s>Cien botones como en Total War</s><i>→</i><b>Pocas órdenes que se gritan y se ven: avanzar, aguantar, empujar, flanquear</b></div>
+</div>
+</div>
+</section>
+
+<section class="band alt" id="estilos">
+<div class="in">
+<h2>Los estilos posibles</h2>
+<p>Hay seis maneras de dibujar la misma batalla. Cada una esconde una carencia distinta. Las marcas dicen cuánto puede hacer la IA sola.</p>
+
+<div class="card">
+<h3>1 · Figuritas con física</h3>
+<p>Soldados de formas simples y colores limpios, como juguetes. Como son sencillos, caben cientos por bando, y como no hay caras, nadie echa de menos las caras. Los golpes y las caídas los hace la física, no un animador.</p>
+<div class="demo" id="d3"><div class="msg" id="d3m">Cargando la maqueta en 3D…</div></div>
+<div class="ctrl" role="group" aria-label="Estilo de la maqueta 3D"><button id="sFig" aria-pressed="true">Figuritas en el campo</button><button id="sMesa" aria-pressed="false">Miniaturas en la mesa</button></div>
+<p class="cap">Maqueta: 1.200 figuras (600 por bando), hecha en una tarde. Prueba los dos botones.</p>
+<dl><dt>Gana</dt><dd>Muchos hombres, se lee a la primera, muy divertido de ver caer.</dd>
+<dt>Pierde</dt><dd>El aire realista de hoy. Parece un juguete, a propósito.</dd>
+<dt>IA</dt><dd><span class="mark k-ok">Sí</span>formas, física y colores son código.</dd>
+<dt>Móvil</dt><dd>300–800 por bando, a ojo.</dd></dl>
+</div>
+
+<div class="card">
+<h3>2 · Miniaturas de mesa</h3>
+<p>Lo mismo, visto como soldaditos pintados sobre un tablero, desde arriba y un poco de lado. Es el segundo botón de la maqueta de arriba. Si algo no se mueve perfecto, da igual: las miniaturas no se mueven.</p>
+<dl><dt>Gana</dt><dd>Encanto de wargame de mesa, y mandar se siente como ser general.</dd>
+<dt>Pierde</dt><dd>La emoción de estar dentro del muro.</dd>
+<dt>IA</dt><dd><span class="mark k-ok">Sí</span>es la maqueta 1 con otra luz y otra cámara.</dd>
+<dt>Móvil</dt><dd>Igual que la 1.</dd></dl>
+</div>
+
+<div class="card">
+<h3>3 · La vasija viva</h3>
+<p>La batalla pintada como en una vasija griega de figuras negras: siluetas sobre terracota, de perfil, que se mueven como recortables. Es arte de la época, y es lo más tuyo que podrías tener: no se parece a ningún juego.</p>
+<div class="demo" id="d2"><canvas id="cv2"></canvas></div>
+<p class="cap">Maqueta: siluetas dibujadas por código, sin ningún archivo de arte.</p>
+<dl><dt>Gana</dt><dd>Original, bellísimo, barato, va en cualquier móvil.</dd>
+<dt>Pierde</dt><dd>El 3D y la cámara de hombro. Es plano, de perfil.</dd>
+<dt>IA</dt><dd><span class="mark k-ok">Sí</span>siluetas y movimiento por código.</dd>
+<dt>Móvil</dt><dd>Sin límite práctico.</dd></dl>
+</div>
+
+<div class="card">
+<h3>4 · El general en la colina</h3>
+<p>El ejército entero desde arriba: cada punto es un hombre y cada bloque una unidad. Se ven los flancos, la caballería rodeando y una unidad que se rompe y huye. Es lo más «Total War» que existe, y es barato porque un punto no necesita animación.</p>
+<div class="demo" id="d1"><canvas id="cv1"></canvas></div>
+<p class="cap">Maqueta: unos 3.000 hombres como puntos. Rojo, los tuyos; gris, el enemigo; el bloque dorado de la derecha es tu caballería.</p>
+<dl><dt>Gana</dt><dd>Escala, táctica, la sensación de mandar un ejército.</dd>
+<dt>Pierde</dt><dd>De lejos no hay hombres, hay puntos. Se combina con bajar al hombro.</dd>
+<dt>IA</dt><dd><span class="mark k-ok">Sí</span>es casi todo reglas, que es lo que la IA hace mejor.</dd>
+<dt>Móvil</dt><dd>Miles.</dd></dl>
+</div>
+
+<div class="card">
+<h3>5 · Lo de hoy: realista reducido</h3>
+<p>Los soldados de 0 A.D. vistos desde el hombro, que ya tienes. A 8–12 m se ven bien; a un palmo tocan techo.</p>
+<dl><dt>Gana</dt><dd>Ya está hecho y ya tiene sonido y empuje.</dd>
+<dt>Pierde</dt><dd>Pocos hombres (64 por bando), y cerca se ve el límite del arte libre.</dd>
+<dt>IA</dt><dd><span class="mark k-mid">A medias</span>la IA monta, pero no puede mejorar el arte.</dd>
+<dt>Móvil</dt><dd>60–200 por bando.</dd></dl>
+</div>
+
+<div class="card">
+<h3>6 · Pixel art en diagonal</h3>
+<p>Como los juegos de estrategia de los noventa: dibujitos de píxeles vistos en diagonal. Bonito y ligero, pero cada soldado necesita muchos dibujos (andar, golpear, caer, en ocho direcciones), y la IA los dibuja desiguales.</p>
+<svg class="mini" viewBox="0 0 300 90" aria-hidden="true" shape-rendering="crispEdges"><defs><g id="px"><rect x="2" y="0" width="4" height="4" fill="#e8c39a"/><rect x="2" y="-2" width="4" height="2" fill="#c8962e"/><rect x="0" y="4" width="8" height="8" fill="#a3221b"/><rect x="6" y="4" width="6" height="7" fill="#c8962e"/><rect x="-1" y="-8" width="2" height="22" fill="#6b5b45"/><rect x="1" y="12" width="2" height="4" fill="#3a2a20"/><rect x="5" y="12" width="2" height="4" fill="#3a2a20"/></g></defs><path d="M0 60 L150 20 L300 60 L150 100Z" fill="#8fa75e"/><g id="pxs"></g></svg>
+<dl><dt>Gana</dt><dd>Aspecto clásico, muchos hombres.</dd>
+<dt>Pierde</dt><dd>Dibujar cientos de fotogramas iguales de estilo.</dd>
+<dt>IA</dt><dd><span class="mark k-mid">A medias</span>dibuja, pero cada uno le sale distinto.</dd>
+<dt>Móvil</dt><dd>Miles.</dd></dl>
+</div>
+
+<p><b>Descartado:</b> batallas de cartas o de cómic, con números que chocan. Es justo «la batalla de página móvil» que no quieres.</p>
+</div>
+</section>
+
+<section class="band" id="tecnica">
+<div class="in">
+<h2>Cómo se fabrica: las vías técnicas</h2>
+<p>El estilo es lo que ves. Esto es con qué se hace. Algunas ya las usamos sin que lo sepas.</p>
+<table class="stack">
+<thead><tr><th>Vía</th><th>Qué es, en llano</th><th>IA</th><th>Dinero</th><th>Ojo</th></tr></thead>
+<tbody id="tt"></tbody>
+</table>
+<p class="cap">Precios y sesiones, a ojo. Las condiciones de cada biblioteca se leen antes de usarla.</p>
+</div>
+</section>
+
+<section class="band alt" id="recetas">
+<div class="in">
+<h2>Tres recetas: estilos y vías juntos</h2>
+<p>Un juego bueno no elige un estilo solo: mezcla. Estas son las tres mezclas que veo posibles con IA, en un móvil, sin estudio.</p>
+<div class="rec">
+<div class="yes"><h3>A · Lo de hoy, con colina</h3><p><b>Cerca</b>, tus hoplitas de 0 A.D. desde el hombro. <b>Lejos</b>, el ejército desde la colina con figuritas y puntos. Física para las caídas.</p><p><b>Ganas:</b> no tiras nada y llegas a miles de hombres.</p><p><b>Cuesta:</b> 8–12 sesiones tras la 1.0.</p></div>
+<div><h3>B · Figuritas épicas</h3><p>Todo en figuritas con física, con 500–800 por bando, colores fuertes y mucho humor en las caídas.</p><p><b>Ganas:</b> lo más hecho a medida de la IA, y muy vistoso.</p><p><b>Cuesta:</b> cambiar el aspecto de todo el juego, 10–15 sesiones.</p></div>
+<div><h3>C · La vasija viva</h3><p>Batallas pintadas como cerámica griega, y el mapa como un mosaico.</p><p><b>Ganas:</b> lo más original y barato.</p><p><b>Cuesta:</b> renunciar al 3D que ya tienes; 6–10 sesiones.</p></div>
+</div>
+</div>
+</section>
+
+<section class="band end" id="consejo">
+<div class="in">
+<h2>Mi consejo</h2>
+<p class="big">La receta A. Es la que no tira lo que ya pagaste y la que más se parece a lo que imaginas: estar en el muro, y poder subir a la colina y ver el ejército.</p>
+<ul>
+<li>Antes de la 1.0, nada cambia: se termina el muro (reglas, sonido, cámara).</li>
+<li>Después, la colina: es casi todo reglas, donde la IA es fuerte, y los puntos y figuritas no necesitan animadores.</li>
+<li>La física sustituye a cientos de animaciones de golpes y caídas. Es la vía más barata para que se vea vivo.</li>
+<li>Si al mirar las maquetas te enamora la vasija o las figuritas, eso cambia mi consejo. Lo decides con los ojos, no con mis palabras.</li>
+</ul>
+</div>
+</section>
+
+<footer class="band"><div class="in foot">Maquetas hechas por código para esta página, sin arte de ningún juego. Cifras de hombres por móvil, sesiones y precios: estimaciones a ojo. 10/12/2026.</div></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const rows=[
+['La web de hoy','El juego es una página que el móvil abre, como una web. Lo que tenemos.','Sí','0 €','El navegador pone techo a los hombres.'],
+['Una app con motor gratis (Godot)','Un programa de verdad para el móvil. Más potente que una página.','Bien','0 €','Rehacer la batalla: 8–15 sesiones. Solo si la colina lo pide.'],
+['Motores grandes (Unity, Unreal)','Lo que usan los estudios.','Mal','0 € a mucho','Pesados, y la IA los maneja mal sin ver la pantalla.'],
+['Sello de goma','Un soldado se dibuja una vez y se estampa mil veces. De lejos, un cartón con su foto.','Sí','0 €','Ya lo usamos en parte: es la llave de los miles.'],
+['Física que anima','Los cuerpos caen, se empujan y se tambalean solos, como en la realidad.','Sí','0 €','Cuesta ajustarla para que no haga cosas raras.'],
+['Mixamo','Biblioteca gratis de Adobe con miles de movimientos, muchos de espada y escudo.','A medias','0 €','Sus condiciones no dejan repartir los archivos sueltos: habría que sacar el arte del repositorio público.'],
+['Grabarte con el móvil','Te grabas dando el golpe de lanza y un programa lo convierte en movimiento.','A medias','0–30 € al mes','Calidad media: sirve para gestos, no para cine.'],
+['Modelos 3D hechos por IA','Escribes «yelmo corintio» y sale un modelo. Ya tienes Meshy instalado.','A medias','pocos € al mes','Bien para escudos, yelmos, casas; flojo para soldados que se mueven.'],
+['Packs comprados','Lotes de soldados sencillos y coherentes, hechos por artistas.','Sí','decenas de €','Licencia: no se pueden publicar en un repositorio abierto.'],
+['Artista por encargo','Una persona modela tu soldado protagonista y 20 movimientos.','—','cientos a pocos miles de €','Lo mejor para el plano de cerca, si algún día lo quieres.'],
+['Sonido por IA y tu voz','Golpes y gritos generados con variantes; voces en latín grabadas por ti.','Sí','0–20 € al mes','La mitad de «vivo» entra por el oído.']
+];
+const k=v=>v==='Sí'||v==='Bien'?'k-ok':v==='Mal'?'k-no':v==='—'?'':'k-mid';
+document.getElementById('tt').innerHTML=rows.map(r=>`<tr><td>${r[0]}</td><td data-l="Qué es">${r[1]}</td><td data-l="IA">${k(r[2])?`<span class="mark ${k(r[2])}">${r[2]}</span>`:r[2]}</td><td data-l="Dinero" style="white-space:nowrap">${r[3]}</td><td data-l="Ojo">${r[4]}</td></tr>`).join('');
+{let o='';for(let r=0;r<4;r++)for(let c=0;c<9;c++)o+=`<use href="#px" x="${70+c*14+r*10}" y="${30+r*9+c*2}"/>`;document.getElementById('pxs').innerHTML=o}
+let s=11;const rnd=()=>(s=s*16807%2147483647)/2147483647;
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const fit=(cv)=>{const r=cv.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);return d};
+const vis=new Map();
+const io=new IntersectionObserver(es=>{for(const e of es)vis.set(e.target,e.isIntersecting)});
+
+/* --- colina: miles de puntos --- */
+const c1=document.getElementById('cv1'),x1=c1.getContext('2d');let d1=fit(c1);
+const units=[];
+const mk=(side,ux,uy,w,h,cav)=>{const m=[];for(let i=0;i<w*h;i++)m.push({ox:(i%w)-w/2,oy:Math.floor(i/w)-h/2,jx:rnd()-.5,jy:rnd()-.5,vx:0,vy:0,dead:0});return{side,ux,uy,x:ux,y:uy,w,h,cav,men:m,rout:0}};
+for(let i=0;i<5;i++){units.push(mk(0,-48+i*24,18,20,12,0));units.push(mk(1,-48+i*24,-18,20,12,0))}
+units.push(mk(0,78,22,14,6,1));
+const H1=()=>{const W=c1.width,H=c1.height;x1.fillStyle='#7f9a55';x1.fillRect(0,0,W,H);const g=x1.createRadialGradient(W*.8,H*.15,0,W*.8,H*.15,W*.5);g.addColorStop(0,'rgba(240,230,170,.35)');g.addColorStop(1,'rgba(240,230,170,0)');x1.fillStyle=g;x1.fillRect(0,0,W,H)};
+const draw1=(t)=>{const W=c1.width,H=c1.height,sc=Math.min(W/160,H/62);H1();const tt=t%20;
+for(const u of units){let ty;
+ if(u.cav){u.x=tt<6?78:tt<10?78-((tt-6)/4)*20:58;u.y=tt<6?22:tt<10?22-((tt-6)/4)*36:-14+Math.sin(tt*3)*.6}
+ else{const front=tt<5?(1-tt/5):0;ty=(u.side?-1:1)*(4.5+front*14);u.y=ty+(tt>5?Math.sin(tt*1.7+u.ux*.1)*.8*(u.side?-1:1):0)}
+ const routing=!u.side&&false; if(u.side===1&&u.ux>40&&tt>10)u.rout=Math.min(1,(tt-10)/2);else if(tt<1)u.rout=0;
+ x1.fillStyle=u.side?'#5d6670':(u.cav?'#e0ab4a':'#b8261d');
+ const ds=Math.max(1.3,sc*.55);
+ for(const m of u.men){let px=u.x+m.ox*.95+m.jx*.3,py=u.y+m.oy*.8+m.jy*.3;
+  if(u.rout){px+=m.jx*u.rout*30*(tt-10)*.25;py-=u.rout*(tt-10)*6*(1+m.jy)}
+  x1.fillRect(W/2+(px-14)*sc-ds/2,H/2+py*sc-ds/2,ds,ds)}}
+x1.fillStyle='rgba(0,0,0,.55)';x1.fillRect(0,H-26*d1,W,26*d1);x1.fillStyle='#fff';x1.font=`${13*d1}px "Source Sans 3",sans-serif`;x1.fillText(tt<6?'Los dos ejércitos avanzan':tt<10?'Choque. La caballería rodea por la derecha':'Flanco roto: el bloque gris de la derecha huye',10*d1,H-8*d1)};
+
+/* --- vasija --- */
+const c2=document.getElementById('cv2'),x2=c2.getContext('2d');let d2=fit(c2);
+const hop=(x,y,s,dir,ph,thr,fall)=>{x2.save();x2.translate(x,y);x2.scale(dir*s,s);if(fall){x2.translate(0,-2);x2.rotate(-fall*1.45)}
+ x2.strokeStyle='#160c08';x2.fillStyle='#160c08';x2.lineCap='round';
+ const a=Math.sin(ph)*.45;x2.lineWidth=5;
+ x2.beginPath();x2.moveTo(0,-40);x2.lineTo(Math.sin(a)*22,-18);x2.lineTo(Math.sin(a)*22+3,0);x2.stroke();
+ x2.beginPath();x2.moveTo(0,-40);x2.lineTo(-Math.sin(a)*22,-18);x2.lineTo(-Math.sin(a)*22+3,0);x2.stroke();
+ x2.beginPath();x2.moveTo(-8,-40);x2.lineTo(8,-40);x2.lineTo(6,-72);x2.lineTo(-6,-72);x2.fill();
+ x2.beginPath();x2.arc(0,-82,9,0,7);x2.fill();
+ x2.beginPath();x2.moveTo(-10,-90);x2.quadraticCurveTo(0,-108,14,-92);x2.lineTo(10,-89);x2.quadraticCurveTo(0,-100,-8,-87);x2.fill();
+ x2.lineWidth=2.5;x2.beginPath();x2.moveTo(-26+thr,-70);x2.lineTo(44+thr,-74);x2.stroke();
+ x2.beginPath();x2.moveTo(44+thr,-74);x2.lineTo(36+thr,-77);x2.lineTo(36+thr,-71);x2.fill();
+ x2.beginPath();x2.arc(10,-58,20,0,7);x2.fill();
+ x2.strokeStyle='#b4562a';x2.lineWidth=1.5;x2.beginPath();x2.arc(10,-58,15,0,7);x2.stroke();
+ x2.beginPath();x2.arc(10,-58,4,0,7);x2.stroke();x2.restore()};
+const greca=(y,W,h)=>{x2.fillStyle='#160c08';x2.fillRect(0,y,W,h);x2.strokeStyle='#b4562a';x2.lineWidth=2;const u=h*.6,o=h*.2;x2.beginPath();for(let x=0;x<W;x+=u*1.6){x2.moveTo(x,y+h-o);x2.lineTo(x,y+o);x2.lineTo(x+u,y+o);x2.lineTo(x+u,y+h-o-u*.45);x2.lineTo(x+u*.45,y+h-o-u*.45)}x2.stroke()};
+const falls=[[0,3,9],[1,2,11],[0,5,13.5],[1,4,7.5]];
+const draw2=(t)=>{const W=c2.width,H=c2.height,tt=t%18;const g=x2.createLinearGradient(0,0,0,H);g.addColorStop(0,'#c8682e');g.addColorStop(1,'#a8502a');x2.fillStyle=g;x2.fillRect(0,0,W,H);
+ const b=H*.09;greca(0,W,b);greca(H-b,W,b);x2.fillStyle='#160c08';x2.fillRect(0,H-b-10*d2,W,3*d2);
+ const s=H/260,gy=H-b-12*d2,step=34*s,n=Math.ceil(W/2/step)+1;
+ const meet=Math.min(1,tt/5),gap=(1-meet)*W*.28+8*s;
+ for(let side=0;side<2;side++)for(let i=n-1;i>=0;i--){const dir=side?-1:1;const x=W/2-dir*(gap+30*s+i*step);
+  const f=falls.find(q=>q[0]===side&&q[1]===i);const fall=f?Math.min(1,Math.max(0,(tt-f[2])*1.5)):0;
+  const ph=tt<5?tt*7+i:Math.sin(tt*2+i)*.3;const thr=tt>5&&!fall?Math.max(0,Math.sin(tt*4+i*1.3+side*2))*14:0;
+  hop(x,gy,s,dir,ph,thr,fall)}};
+
+/* --- 3D --- */
+let r3=null,draw3=null,c3=null;
+const T=window.THREE;
+if(T){
+ const box=document.getElementById('d3');c3=document.createElement('canvas');box.prepend(c3);
+ try{
+ const R=new T.WebGLRenderer({canvas:c3,antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,2));
+ const S=new T.Scene();const C=new T.PerspectiveCamera(38,1,1,600);
+ S.add(new T.HemisphereLight(0xffffff,0x556644,.85));const sun=new T.DirectionalLight(0xffffff,.75);sun.position.set(30,60,-20);S.add(sun);
+ const gnd=new T.Mesh(new T.PlaneGeometry(600,600),new T.MeshLambertMaterial({color:0x8fa75e}));gnd.rotation.x=-Math.PI/2;S.add(gnd);
+ const board=new T.Mesh(new T.BoxGeometry(70,1,70),new T.MeshLambertMaterial({color:0x6f8a4a}));board.position.y=-.5;board.visible=false;S.add(board);
+ const geo=[new T.CylinderGeometry(.26,.32,1.1,6).translate(0,.75,0),new T.SphereGeometry(.24,7,5).translate(0,1.5,0),new T.CylinderGeometry(.5,.5,.1,10).rotateX(Math.PI/2).translate(0,.95,.34),new T.BoxGeometry(.05,.05,2.8).translate(.28,1.25,.6),new T.CylinderGeometry(.42,.42,.08,10).translate(0,.04,0)];
+ const N=600,cols=40;const sides=[];
+ const pal={fig:[[0xc0281f,0xf2c14e,0xffd9a8,0xe8e0d0,0x4a3a2a],[0x3d5a80,0xd9dde3,0xffd9a8,0xe8e0d0,0x4a3a2a]],mesa:[[0x9b2a22,0xb08a3a,0xd8b48a,0xb7a98f,0x2e3d22],[0x45566a,0x8a8f96,0xd8b48a,0xb7a98f,0x2e3d22]]};
+ for(let sd=0;sd<2;sd++){const ms=geo.map((g,j)=>{const m=new T.InstancedMesh(g,new T.MeshLambertMaterial({color:pal.fig[sd][j===2?1:j===1?2:j===3?3:j===4?4:0]}),N);m.instanceMatrix.setUsage(T.DynamicDrawUsage);S.add(m);return m});
+  const men=[];for(let i=0;i<N;i++)men.push({c:i%cols,r:Math.floor(i/cols),jx:(rnd()-.5)*.25,ph:rnd()*6,fall:0,ft:99,rv:rnd()});
+  for(const m of men)if(m.r<3&&m.rv<.35)m.ft=6+rnd()*16;else if(m.r<6&&m.rv<.08)m.ft=10+rnd()*12;
+  sides.push({ms,men})}
+ let style='fig';
+ const setStyle=(st)=>{style=st;sides.forEach((sd,i)=>sd.ms.forEach((m,j)=>m.material.color.setHex(pal[st][i][j===2?1:j===1?2:j===3?3:j===4?4:0])));gnd.material.color.setHex(st==='mesa'?0x6b4a2e:0x8fa75e);board.visible=st==='mesa';sides.forEach(sd=>sd.ms[4].visible=st==='mesa');S.background=new T.Color(st==='mesa'?0x2a1d14:0xbcd3e6);document.getElementById('sFig').setAttribute('aria-pressed',st==='fig');document.getElementById('sMesa').setAttribute('aria-pressed',st==='mesa')};
+ setStyle('fig');
+ document.getElementById('sFig').onclick=()=>setStyle('fig');document.getElementById('sMesa').onclick=()=>setStyle('mesa');
+ const O=new T.Object3D(),Sp=new T.Object3D();
+ draw3=(t)=>{const tt=t%30;const w=c3.clientWidth,h=c3.clientHeight;if(c3.width!==Math.round(w*R.getPixelRatio())){R.setSize(w,h,false);C.aspect=w/h;C.updateProjectionMatrix()}
+  const app=Math.min(1,tt/6),push=tt>6?Math.sin((tt-6)*.5)*.9+Math.min(3,(tt-6)*.12):0,rout=tt>24?(tt-24):0;
+  if(style==='mesa'){C.position.set(-18,52,-38);C.lookAt(0,0,2)}else{C.position.set(-16+Math.sin(t*.1)*3,7.5,-24);C.lookAt(0,1,2)}
+  sides.forEach((sd,si)=>{const dir=si?-1:1;const front=dir*-1*((1-app)*16+.7)+push;
+   sd.men.forEach((m,i)=>{const fa=Math.max(0,Math.min(1,(tt-m.ft)*2));let x=(m.c-cols/2)*.9+m.jx,z=front-dir*m.r*1.05,y=0,ry=si?Math.PI:0;
+    if(!fa){if(tt<6)y=Math.abs(Math.sin(tt*7+m.ph))*.12;else z+=Math.sin(tt*5+m.ph)*.08*(m.r<2?1:.3);
+     if(si&&rout&&m.r>=0){z+=rout*rout*.9*(.6+m.rv);x+=(m.rv-.5)*rout*4;ry=0;y=Math.abs(Math.sin(tt*10+m.ph))*.15}}
+    if(fa&&m.fz===undefined){m.fz=z;m.fx=x}if(fa){z=m.fz;x=m.fx}if(tt<1){m.fz=undefined}
+    O.position.set(x,y,z);O.rotation.set(-fa*1.5*dir,ry,0);O.updateMatrix();
+    for(let j=0;j<5;j++){if(j===3&&!fa&&tt>6&&m.r<2&&!(si&&rout)){Sp.position.set(x,y,z+dir*Math.max(0,Math.sin(tt*6+m.ph))*.45);Sp.rotation.set(0,ry,0);Sp.updateMatrix();sd.ms[3].setMatrixAt(i,Sp.matrix)}else sd.ms[j].setMatrixAt(i,O.matrix)}});
+   sd.ms.forEach(m=>m.instanceMatrix.needsUpdate=true)});
+  R.render(S,C)};
+ document.getElementById('d3m').remove();
+ }catch(e){document.getElementById('d3m').textContent='Este navegador no pudo abrir la maqueta en 3D.';c3=null;draw3=null}
+}else{document.getElementById('d3m').textContent='La maqueta en 3D necesita conexión para cargar su librería.'}
+
+const els=[[c1,draw1],[c2,draw2]];if(c3)els.push([document.getElementById('d3'),draw3]);
+els.forEach(([e])=>io.observe(e));
+const rs=new ResizeObserver(()=>{d1=fit(c1);d2=fit(c2)});rs.observe(c1);rs.observe(c2);
+const t0=performance.now();
+const loop=(n)=>{const t=still?8:(n-t0)/1000;for(const [e,f] of els)if(vis.get(e)||still){try{f(t)}catch(err){}}if(!still)requestAnimationFrame(loop)};
+requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>
