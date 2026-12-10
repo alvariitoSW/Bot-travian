@@ -9,7 +9,7 @@ import { THREE } from './models.js';
 import { hazYelmo, puntosCabeza, crearYelmos } from './yelmo.js';
 import { crearCapa } from './capa.js';
 import { agarres, cierraMalla } from './manos.js';
-import { hazTestudo, anadeTestudo } from './testudo.js';
+import { hazPosturas, anadeTestudo, MANERAS } from './testudo.js';
 const AQUI = new URL('../../assets/soldados/', import.meta.url).href;
 /* UNA-2 · lo más fino del muro de hoplitas (gobierno/maquetas/muro), para todos los de la batalla:
    · yelmo: el corintio hecho por código (yelmo.js), medido sobre la cabeza del soldado fino; el yelmo viejo del modelo (un «huevo») se quita.
@@ -173,7 +173,7 @@ export async function cargarSoldado(nombre, paleta, { equipo = false } = {}) {  
     const o = paleta || PUEBLOS[nombre] || {}, hechos = await Promise.allSettled(NIVELES.map(n => uno(nombre + n, o, eq))), niveles = hechos.map(h => h.value);
     if (hechos.some(h => h.status !== 'fulfilled')) { soltarSoldado({ niveles: niveles.filter(Boolean) }); return null; }   /* si falla un nivel, se sueltan los que sí cargaron */
     if (eq) try { equipar(niveles, eq, o); } catch (e) { console.warn('[UNA-2] sin equipo', nombre, e); }
-    if (equipo && TESTUDO_DE.has(nombre)) try { ponTestudo(nombre, niveles); } catch (e) { console.warn('[UNA-5] sin testudo', nombre, e); }
+    if (equipo && MANERAS[nombre]) try { ponTestudo(nombre, niveles); } catch (e) { console.warn('[UNA-5] sin testudo', nombre, e); }
     const s = niveles[0], c = s.j.clips, dur = k => c[k] ? (c[k].n - 1) / c[k].fps : 1;
     return { nombre, niveles, alto: s.alto, zw: zancada(s, 'andar'), zr: zancada(s, 'correr'), dw: dur('andar'), dr: dur('correr'), clips: c };
   } catch (e) { return null; }
@@ -193,14 +193,14 @@ function equipar(niveles, eq, o) {
 }
 /* UNA-5: el testudo (testudo.js) en los legionarios: posturas medidas en el nivel fino (una vez por soldado) y puestas, por nombre de hueso,
    al final de la tabla de cada nivel (copia propia). Clips nuevos: testudo_muro, testudo_techo y sus «_andar»; con la espada en la mano */
-export const TESTUDO_DE = new Set(['hastatus', 'triario']);
+const MUESTRA_T = { hastatus: [[0, 2]], triario: [[0, 2]] };   /* con la espada en la mano; los demás, como en «quieto» */
 const TCACHE = new Map();
 function ponTestudo(nombre, niveles) {
   const fino = niveles[0], g = fino.geo.attributes;
   let T = TCACHE.get(nombre);
   if (T === undefined) {
     const po = g.position, si = g.aSkinI, sw = g.aSkinW;
-    T = hazTestudo({ j: fino.j, n: po.count, pos: v => [po.getX(v), po.getY(v), po.getZ(v)], peso: v => [[si.getX(v), sw.getX(v)], [si.getY(v), sw.getY(v)], [si.getZ(v), sw.getZ(v)], [si.getW(v), sw.getW(v)]], piezas: verticesDe(fino.j, fino.idx0) }, fino.crudo);
+    T = hazPosturas({ j: fino.j, n: po.count, pos: v => [po.getX(v), po.getY(v), po.getZ(v)], peso: v => [[si.getX(v), sw.getX(v)], [si.getY(v), sw.getY(v)], [si.getZ(v), sw.getZ(v)], [si.getW(v), sw.getW(v)]], piezas: verticesDe(fino.j, fino.idx0) }, fino.crudo, MANERAS[nombre]);
     TCACHE.set(nombre, T);
   }
   if (!T) return;
@@ -208,7 +208,7 @@ function ponTestudo(nombre, niveles) {
     const R = anadeTestudo(T, nv.j, nv.crudo), nb = nv.j.huesos.length, tex = new THREE.DataTexture(R.crudo, nb * 3, R.cuadros, THREE.RGBAFormat, THREE.HalfFloatType);
     tex.minFilter = tex.magFilter = THREE.NearestFilter; tex.generateMipmaps = false; tex.needsUpdate = true;
     if (nv.animPropia) nv.animPropia.dispose(); nv.animPropia = tex; nv.anim = tex; nv.crudo = R.crudo; nv.u.uHuesos.value = tex;
-    Object.assign(nv.j.clips, R.clips); nv.j.cuadros = R.cuadros; nv.j.muestra = Object.assign({}, nv.j.muestra || {}); for (const k in R.clips) nv.j.muestra[k] = [[0, 2]];
+    Object.assign(nv.j.clips, R.clips); nv.j.cuadros = R.cuadros; nv.j.muestra = Object.assign({}, nv.j.muestra || {}); const mu = MUESTRA_T[nombre] || nv.j.muestra.quieto || [[0, 1]]; for (const k in R.clips) nv.j.muestra[k] = mu;
   }
 }
 export function soltarSoldado(S) { if (!S) return; for (const s of S.niveles) { if (s.animPropia) s.animPropia.dispose(); s.geo.dispose(); s.mat.dispose(); if (s.mov) soltarMov(s.mov); else s.anim.dispose(); for (const t of s.texs) t.dispose(); } }

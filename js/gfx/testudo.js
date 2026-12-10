@@ -40,73 +40,119 @@ function codo(a, b, l1, l2, polo) {
   return { medio: add(a, add(esc(u, x), esc(p, h))), fin: add(a, d) };
 }
 
-/* las dos maneras de llevar el escudo. baja (m) y dobla (rad): el agachado. centro: el del escudo (m, en el hombre); inclina: su giro (rad) */
+/* ---------- LAS MANERAS (UNA-5) ----------
+   Cada manera es una postura de formación, sacada de «quieto» y de «andar» (clips <nombre> y <nombre>_andar):
+   baja (m) y dobla (rad): el agachado. escudo: dónde queda (centro y cara, en el hombre), solo si va en la muñeca izquierda.
+   arma: la de la mano derecha (lanza o sarisa): mano = dónde queda la muñeca, dir = hacia dónde apunta la punta, polo = hacia dónde sale el codo.
+   dos: la mano izquierda también en el asta, a tantos metros por delante de la derecha (la sarisa se lleva con las dos manos). */
+const hacia = (y, z) => uni([0, y, z]);
 export const MANERAS = {
-  muro: { baja: 0.22, dobla: 0.20, centro: [0.08, 1.02, 0.36], inclina: 0.08 },
-  techo: { baja: 0.15, dobla: 0.12, centro: [0.02, 1.75, 0.30], inclina: 0.05 },
+  hastatus: {   /* el testudo: muro delante y techo encima (Plutarco, Antonio 45; Dion Casio 49.30) */
+    testudo_muro: { baja: 0.22, dobla: 0.20, escudo: { centro: [0.08, 1.02, 0.36], cara: hacia(0.08, 1), largo: hacia(1, -0.08) } },
+    testudo_techo: { baja: 0.15, dobla: 0.12, escudo: { centro: [0.02, 1.75, 0.30], cara: hacia(1, -0.05), largo: hacia(0.05, 1) } },
+  },
+  hoplita: {   /* el muro de escudos: el aspis delante, algo a la izquierda (cubre al de al lado: Tucídides 5.71), y la lanza por encima del hombro */
+    muro_frente: { baja: 0.06, dobla: 0.10, escudo: { centro: [0.16, 1.12, 0.36], cara: hacia(0.05, 1), largo: hacia(1, -0.05) }, arma: { mano: [-0.24, 1.58, 0.10], dir: hacia(-0.12, 1), polo: [-1, 0.5, -0.4] } },
+    muro_atras: { baja: 0.04, dobla: 0.06, escudo: { centro: [0.14, 1.10, 0.34], cara: hacia(0.05, 1), largo: hacia(1, -0.05) }, arma: { mano: [-0.26, 1.15, 0.12], dir: hacia(1, 0.12), polo: [-1, -0.6, -0.3] } },
+  },
+  falangita: {  /* la falange: las cinco primeras filas bajan la sarisa; las de detrás la llevan alzada e inclinada (Polibio 18.29-30) */
+    falange_baja: { baja: 0.05, dobla: 0.12, arma: { mano: [-0.16, 1.02, -0.12], dir: hacia(-0.03, 1), polo: [-1, -0.7, -0.4] }, dos: 0.75 },
+    falange_alta: { baja: 0.0, dobla: 0.03, arma: { mano: [-0.18, 1.05, 0.02], dir: hacia(1, 0.45), polo: [-1, -0.6, -0.3] }, dos: 0.55 },
+  },
 };
-/* el sitio de destino del escudo: columnas (ancho, largo, cara) y centro */
-function destino(manera, c) {
-  const a = manera.inclina; if (manera === MANERAS.muro) { const l = [0, Math.cos(a), -Math.sin(a)], n = [0, Math.sin(a), Math.cos(a)]; return { w: cruz(l, n), l, n, c }; }
-  const l = [0, Math.sin(a), Math.cos(a)], n = [0, Math.cos(a), -Math.sin(a)]; return { w: cruz(l, n), l, n, c };
-}
-const marco = F => [F.w[0], F.l[0], F.n[0], F.c[0], F.w[1], F.l[1], F.n[1], F.c[1], F.w[2], F.l[2], F.n[2], F.c[2]];
+MANERAS.triario = MANERAS.hastatus;
+const marco = (w, l, n, c) => [w[0], l[0], n[0], c[0], w[1], l[1], n[1], c[1], w[2], l[2], n[2], c[2]];
+const centro = vs => esc(vs.reduce(add, [0, 0, 0]), 1 / vs.length);
 
-/* nv: el nivel fino { j, pos(v) → [x,y,z], peso(v) → [[hueso, w]×4], piezas: nombre → [vértices] }. crudo: su tabla (medio flotante).
-   → { clips: { nombre: {ini relativo, n, fps, bucle} }, n: filas nuevas, fila(f, nombreHueso) → 12 números } o null si no tiene escudo o huesos */
-export function hazTestudo(nv, crudo) {
+/* nv: el nivel fino { j, n, pos(v) → [x,y,z], peso(v) → [[hueso, w]×4], piezas: nombre → [vértices] }. crudo: su tabla (medio flotante).
+   maneras: las de MANERAS[modelo]. → { clips: { nombre: {ini relativo, n, fps, bucle} }, n: filas nuevas, fila(f, nombreHueso) → 12 números } o null */
+export function hazPosturas(nv, crudo, maneras) {
   const j = nv.j, H = j.huesos, nb = H.length, iH = n => H.indexOf(n), pz = nv.piezas;
-  if (!pz.escudo_frente || !pz.escudo_frente.length) return null;
-  const need = ['root', 'spine05', 'upperarm01.L', 'upperarm02.L', 'lowerarm01.L', 'lowerarm02.L', 'wrist.L', 'upperleg01.L', 'upperleg02.L', 'lowerleg01.L', 'lowerleg02.L', 'foot.L', 'upperleg01.R', 'upperleg02.R', 'lowerleg01.R', 'lowerleg02.R', 'foot.R'];
-  if (need.some(n => iH(n) < 0) || !j.clips.quieto || !j.clips.andar) return null;
+  const need = ['root', 'spine05', 'upperleg01.L', 'upperleg02.L', 'lowerleg01.L', 'lowerleg02.L', 'foot.L', 'upperleg01.R', 'upperleg02.R', 'lowerleg01.R', 'lowerleg02.R', 'foot.R'];
+  if (!maneras || need.some(n => iH(n) < 0) || !j.clips.quieto || !j.clips.andar) return null;
   /* articulaciones en reposo: el centro de los vértices que comparten los dos huesos */
-  const N = nv.n, junta = (a, b) => { const A = iH(a), B = iH(b); let c = [0, 0, 0], s = 0; for (let v = 0; v < N; v++) { let wa = 0, wb = 0; for (const [h, w] of nv.peso(v)) { if (h === A) wa += w; if (h === B) wb += w; } const w = Math.min(wa, wb); if (w > 0.12) { c = add(c, esc(nv.pos(v), w)); s += w; } } return s ? esc(c, 1 / s) : null; };
-  const J = { cintura: junta('root', 'spine05') || junta('spine05', 'spine04'), hombro: junta('shoulder01.L', 'upperarm01.L') || junta('clavicle.L', 'upperarm01.L'), codo: junta('upperarm02.L', 'lowerarm01.L'), muneca: junta('lowerarm02.L', 'wrist.L') };
-  for (const L of ['L', 'R']) { J['cadera' + L] = junta('pelvis.' + L, 'upperleg01.' + L) || junta('root', 'upperleg01.' + L); J['rodilla' + L] = junta('upperleg02.' + L, 'lowerleg01.' + L); J['tobillo' + L] = junta('lowerleg02.' + L, 'foot.' + L); }
+  const N = nv.n, junta = (a, b) => { const A = iH(a), B = iH(b); if (A < 0 || B < 0) return null; let c = [0, 0, 0], s = 0; for (let v = 0; v < N; v++) { let wa = 0, wb = 0; for (const [h, w] of nv.peso(v)) { if (h === A) wa += w; if (h === B) wb += w; } const w = Math.min(wa, wb); if (w > 0.12) { c = add(c, esc(nv.pos(v), w)); s += w; } } return s ? esc(c, 1 / s) : null; };
+  const J = { cintura: junta('root', 'spine05') || junta('spine05', 'spine04') };
+  for (const L of ['L', 'R']) {
+    J['cadera' + L] = junta('pelvis.' + L, 'upperleg01.' + L) || junta('root', 'upperleg01.' + L); J['rodilla' + L] = junta('upperleg02.' + L, 'lowerleg01.' + L); J['tobillo' + L] = junta('lowerleg02.' + L, 'foot.' + L);
+    J['hombro' + L] = junta('shoulder01.' + L, 'upperarm01.' + L) || junta('clavicle.' + L, 'upperarm01.' + L); J['codo' + L] = junta('upperarm02.' + L, 'lowerarm01.' + L); J['muneca' + L] = junta('lowerarm02.' + L, 'wrist.' + L);
+  }
   if (Object.values(J).some(v => !v)) return null;
-  /* el escudo en reposo: centro, largo (eje mayor), ancho y cara (hacia fuera) */
-  const vs = pz.escudo_frente.map(nv.pos), c0 = esc(vs.reduce(add, [0, 0, 0]), 1 / vs.length), C = [[0, 0, 0], [0, 0, 0], [0, 0, 0]];
-  for (const p of vs) { const d = sub(p, c0); for (let a = 0; a < 3; a++) for (let b = 0; b < 3; b++) C[a][b] += d[a] * d[b]; }
-  const pot = (excl) => { let v = [0.3, 0.8, 0.5]; for (let it = 0; it < 120; it++) { v = [0, 1, 2].map(a => dot(C[a], v)); for (const e of excl) v = sub(v, esc(e, dot(v, e))); v = uni(v); } return v; };
-  let l0 = pot([]), w0 = pot([l0]), n0 = uni(cruz(w0, l0));
-  const atras = pz.escudo_dorso && pz.escudo_dorso.length ? esc(pz.escudo_dorso.map(nv.pos).reduce(add, [0, 0, 0]), 1 / pz.escudo_dorso.length) : null;
-  if (atras && dot(sub(c0, atras), n0) < 0) n0 = esc(n0, -1); if (dot(l0, [0, 1, 0]) < 0) l0 = esc(l0, -1); w0 = cruz(l0, n0);
-  let medioL = 0; for (const p of vs) medioL = Math.max(medioL, Math.abs(dot(sub(p, c0), l0)));
-  const REPOSO = marco({ w: w0, l: l0, n: n0, c: c0 }), iRep = inv(REPOSO);
+  const quiere = M => (M.escudo ? ['L'] : []).concat(M.arma ? ['R'] : [], M.dos ? ['L'] : []);
+  /* el escudo en reposo (si va en la muñeca izquierda): centro, largo (eje mayor), ancho y cara (hacia fuera) */
+  let REP_E = null, medioL = 0;
+  const enMuneca = pz.escudo_frente && pz.escudo_frente.length && nv.peso(pz.escudo_frente[0]).some(([h, w]) => w > 0.5 && H[h] === 'wrist.L');
+  if (enMuneca) {
+    const vs = pz.escudo_frente.map(nv.pos), c0 = centro(vs), C = [[0, 0, 0], [0, 0, 0], [0, 0, 0]];
+    for (const p of vs) { const d = sub(p, c0); for (let a = 0; a < 3; a++) for (let b = 0; b < 3; b++) C[a][b] += d[a] * d[b]; }
+    const pot = (excl) => { let v = [0.3, 0.8, 0.5]; for (let it = 0; it < 120; it++) { v = [0, 1, 2].map(a => dot(C[a], v)); for (const e of excl) v = sub(v, esc(e, dot(v, e))); v = uni(v); } return v; };
+    let l0 = pot([]), n0 = uni(cruz(pot([l0]), l0));
+    const atras = pz.escudo_dorso && pz.escudo_dorso.length ? centro(pz.escudo_dorso.map(nv.pos)) : null;
+    if (atras && dot(sub(c0, atras), n0) < 0) n0 = esc(n0, -1); if (dot(l0, [0, 1, 0]) < 0) l0 = esc(l0, -1);
+    for (const p of vs) medioL = Math.max(medioL, Math.abs(dot(sub(p, c0), l0)));
+    REP_E = inv(marco(cruz(l0, n0), l0, n0, c0));
+  }
+  /* el arma de la mano derecha en reposo: su eje (del regatón a la punta) y el punto del asta junto a la muñeca */
+  let ARMA = null;
+  if (pz.lanza_punta && pz.lanza_regaton && pz.lanza_punta.length && pz.lanza_regaton.length) {
+    const re = centro(pz.lanza_regaton.map(nv.pos)), pu = centro(pz.lanza_punta.map(nv.pos)), a0 = uni(sub(pu, re));
+    const mR = J.munecaR, enAsta = add(re, esc(a0, dot(sub(mR, re), a0)));
+    ARMA = { a0, re, enAsta, fuera: sub(mR, enAsta) };   /* fuera: de la línea del asta a la muñeca */
+  }
+  for (const M of Object.values(maneras)) { if (M.escudo && !REP_E) return null; if ((M.arma || M.dos) && !ARMA) return null; }
   /* grupos de huesos */
-  const PIERNA = /^(upperleg|lowerleg|foot)/, MANO_I = /^(wrist|finger\d-\d|metacarpal\d)\.L$/, ANTE_I = /^lowerarm0\d\.L$/, BRAZO_I = /^upperarm0\d\.L$/;
+  const PIERNA = /^(upperleg|lowerleg|foot)/, MANO = L => new RegExp('^(wrist|finger\\d-\\d|metacarpal\\d)\\.' + L + '$'), ANTE = L => new RegExp('^lowerarm0\\d\\.' + L + '$'), BRAZO = L => new RegExp('^upperarm0\\d\\.' + L + '$');
   const B = (f, h) => { const o = (f * nb + h) * 12, m = new Array(12); for (let k = 0; k < 12; k++) m[k] = h2f(crudo[o + k]); return m; };
-  const l1 = lar(sub(J.codo, J.hombro)), l2 = lar(sub(J.muneca, J.codo));
+  const largo = L => [lar(sub(J['codo' + L], J['hombro' + L])), lar(sub(J['muneca' + L], J['codo' + L]))];
+  /* un brazo: del hombro a la muñeca w (W: la matriz de la mano, o null si la mano sigue al antebrazo) */
+  function brazo(f, out, tronco, L, w, W, polo) {
+    const [l1, l2] = largo(L), ua = iH('upperarm01.' + L), la = iH('lowerarm01.' + L), s = ap(tronco, ap(B(f, ua), J['hombro' + L]));
+    const r = codo(s, w, l1, l2, polo);
+    const xb = mul(giraDe(s, sub(ap(tronco, ap(B(f, ua), J['codo' + L])), s), sub(r.medio, s)), tronco);
+    const xa = mul(giraDe(r.medio, sub(ap(xb, ap(B(f, la), J['muneca' + L])), r.medio), sub(r.fin, r.medio)), xb);
+    const iw = inv(B(f, iH('wrist.' + L))), mano = MANO(L), ante = ANTE(L), brz = BRAZO(L);
+    H.forEach((n, h) => { const b = B(f, h); if (mano.test(n)) out[h] = W ? mul(W, mul(iw, b)) : mul(xa, b); else if (ante.test(n)) out[h] = mul(xa, b); else if (brz.test(n)) out[h] = mul(xb, b); });
+  }
+  /* lleva W para que la muñeca (en reposo: m0) quede al alcance del hombro s; devuelve W movida */
+  const alcanza = (W, m0, s, L) => { const [l1, l2] = largo(L), w = ap(W, m0), lejos = lar(sub(w, s)) - (l1 + l2) * 0.97; return lejos > 0 ? mul(traslada(esc(uni(sub(s, w)), lejos)), W) : W; };
   function postura(f, M) {
-    const X = new Array(nb).fill(null), baja = traslada([0, -M.baja, 0]), cin = ap(baja, ap(B(f, iH('root')), J.cintura));
-    const tronco = mul(gira(cin, [1, 0, 0], M.dobla), baja);
-    H.forEach((n, h) => { X[h] = n === 'root' || /^pelvis/.test(n) ? baja : PIERNA.test(n) ? null : tronco; });
+    const baja = traslada([0, -M.baja, 0]), cin = ap(baja, ap(B(f, iH('root')), J.cintura));
+    const tronco = mul(gira(cin, [1, 0, 0], M.dobla), baja), out = new Array(nb);
+    H.forEach((n, h) => { out[h] = mul(n === 'root' || /^pelvis/.test(n) || PIERNA.test(n) ? baja : tronco, B(f, h)); });
     /* piernas: la cadera baja, el tobillo se queda; la rodilla sale hacia delante */
-    for (const L of ['L', 'R']) {
+    if (M.baja > 0.005) for (const L of ['L', 'R']) {
       const u1 = iH('upperleg01.' + L), d1 = iH('lowerleg01.' + L), ca0 = ap(B(f, u1), J['cadera' + L]), ro0 = ap(B(f, u1), J['rodilla' + L]), to0 = ap(B(f, d1), J['tobillo' + L]);
       const ca = ap(baja, ca0), r = codo(ca, to0, lar(sub(ro0, ca0)), lar(sub(to0, ro0)), [0, 0.15, 1]);
       const xm = mul(giraDe(ca, sub(ap(baja, ro0), ca), sub(r.medio, ca)), baja), xp = mul(giraDe(r.medio, sub(ap(xm, to0), r.medio), sub(r.fin, r.medio)), xm);
-      H.forEach((n, h) => { if (n.endsWith('.' + L) && /^upperleg/.test(n)) X[h] = xm; else if (n.endsWith('.' + L) && /^lowerleg/.test(n)) X[h] = xp; });
+      H.forEach((n, h) => { if (n.endsWith('.' + L) && /^upperleg/.test(n)) out[h] = mul(xm, B(f, h)); else if (n.endsWith('.' + L) && /^(lowerleg|foot|toe)/.test(n)) out[h] = mul(n.startsWith('lowerleg') ? xp : ID, B(f, h)); });
     }
-    /* el escudo en su sitio → la muñeca; el brazo llega desde el hombro (si no llega, el escudo se acerca) */
-    let W = mul(marco(destino(M, M.centro.map((v, k) => k === 1 && M === MANERAS.muro ? Math.max(v, medioL + 0.05) : v))), iRep);
-    const ua = iH('upperarm01.L'), la = iH('lowerarm01.L'), s = ap(tronco, ap(B(f, ua), J.hombro));
-    let w = ap(W, J.muneca); const lejos = lar(sub(w, s)) - (l1 + l2) * 0.97; if (lejos > 0) { const t = esc(uni(sub(s, w)), lejos); W = mul(traslada(t), W); w = add(w, t); }
-    const r = codo(s, w, l1, l2, [1, -0.6, -0.4]);
-    const xb = mul(giraDe(s, sub(ap(tronco, ap(B(f, ua), J.codo)), s), sub(r.medio, s)), tronco);
-    const xa = mul(giraDe(r.medio, sub(ap(xb, ap(B(f, la), J.muneca)), r.medio), sub(r.fin, r.medio)), xb);
-    const iw = inv(B(f, iH('wrist.L')));
-    const out = new Array(nb);
-    H.forEach((n, h) => { const b = B(f, h); out[h] = MANO_I.test(n) ? mul(W, mul(iw, b)) : ANTE_I.test(n) ? mul(xa, b) : BRAZO_I.test(n) ? mul(xb, b) : X[h] ? mul(X[h], b) : b; });
+    const hombro = L => ap(tronco, ap(B(f, iH('upperarm01.' + L)), J['hombro' + L]));
+    /* el escudo en su sitio → la muñeca izquierda; el brazo llega desde el hombro (si no llega, el escudo se acerca) */
+    if (M.escudo) {
+      const E = M.escudo, c = E.centro.slice(); if (E.cara[2] > 0.7) c[1] = Math.max(c[1], medioL + 0.05);   /* de pie: que no entre en el suelo */
+      let W = mul(marco(cruz(E.largo, E.cara), E.largo, E.cara, c), REP_E); W = alcanza(W, J.munecaL, hombro('L'), 'L');
+      brazo(f, out, tronco, 'L', ap(W, J.munecaL), W, [1, -0.6, -0.4]);
+    }
+    /* el arma: la muñeca derecha donde dice la manera y el asta apuntando a dir (giro más corto desde el reposo) */
+    if (M.arma) {
+      const A = M.arma, R = giraDe([0, 0, 0], ARMA.a0, A.dir);
+      let W = mul(traslada(sub(A.mano, ap(R, J.munecaR))), R); W = alcanza(W, J.munecaR, hombro('R'), 'R');
+      brazo(f, out, tronco, 'R', ap(W, J.munecaR), W, A.polo);
+      if (M.dos) {   /* la izquierda, más adelante en el asta (la muñeca un poco por debajo y a la izquierda) */
+        const sobre = add(ap(W, ARMA.enAsta), esc(A.dir, M.dos)), w = add(sobre, [0.03, -0.05, 0]);
+        brazo(f, out, tronco, 'L', w, null, [1, -0.7, -0.2]);
+      }
+    }
     return out;
   }
   const clips = {}, filas = []; let n = 0;
-  for (const [man, M] of Object.entries(MANERAS)) for (const [base, suf] of [['quieto', ''], ['andar', '_andar']]) {
-    const c = j.clips[base]; clips['testudo_' + man + suf] = { ini: n, n: c.n, fps: c.fps, bucle: c.bucle };
+  for (const [man, M] of Object.entries(maneras)) for (const [base, suf] of [['quieto', ''], ['andar', '_andar']]) {
+    const c = j.clips[base]; clips[man + suf] = { ini: n, n: c.n, fps: c.fps, bucle: c.bucle };
     for (let k = 0; k < c.n; k++) { filas.push(postura(c.ini + k, M)); n++; }
   }
-  return { clips, n, fila: (f, nombre) => { const h = iH(nombre); return h < 0 ? null : filas[f][h]; }, medioL };
+  return { clips, n, fila: (f, nombre) => { const h = iH(nombre); return h < 0 ? null : filas[f][h]; }, medioL, quiere };
 }
+export const hazTestudo = (nv, crudo) => hazPosturas(nv, crudo, MANERAS.hastatus);
 /* añade las filas a la tabla de un nivel (sus huesos, por nombre; los que no están en el fino quedan como su muñeca) → { crudo nuevo, clips con ini absoluto } */
 export function anadeTestudo(T, j, crudo) {
   const nb = j.huesos.length, F0 = crudo.length / (nb * 12), out = new Uint16Array(crudo.length + T.n * nb * 12); out.set(crudo);

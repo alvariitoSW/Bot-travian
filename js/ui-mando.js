@@ -358,7 +358,7 @@
       let ancho = F; if (u.forma === 'cuna') ancho = F * (0.3 + 0.7 * (fila + 0.5) / filas);
       const sueltos = u.forma === 'abierto' ? 0.8 : u.forma === 'testudo' || u.forma === 'falange' ? 0.08 : 0.3;
       const lx = ((col + 0.5) / enFila - 0.5) * ancho, ly = (0.5 - (fila + 0.5) / filas) * Df;
-      if (u.forma === 'testudo' && TESTUDO_JUNTO) { const dx = 0.64 * TALLA * escN, dz = 0.72 * TALLA * escN; return [(col - (enFila - 1) / 2) * dx, ((filas - 1) / 2 - fila) * dz, fila, 0]; }   /* UNA-5: el testudo se cierra hombro con hombro y escudo con escudo: el techo no deja huecos */
+      const JT = TESTUDO_JUNTO && JUNTOS[u.forma]; if (JT) { const dx = JT[0] * TALLA * escN, dz = JT[1] * TALLA * escN; return [(col - (enFila - 1) / 2) * dx, ((filas - 1) / 2 - fila) * dz, fila, 0]; }   /* UNA-5: el testudo se cierra hombro con hombro y escudo con escudo: el techo no deja huecos */
       return [lx, ly, fila, sueltos];
     }
     const mezclaAng = (a, b, k) => { let d = b - a; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; return a + d * k; };
@@ -402,7 +402,7 @@
       if (f.est === 1) return ['morir', (Tv - f.t0) / 2.4, 'p'];
       if (f.dPara) return ['cubrirse', PARADA_N, 'p'];
       if (LUCHA && f.lucha) { const r = LUCHA.mov(f, Tv); if (r) return r; } else if (LUCHA) { f.ox = f.oz = 0; f.yawD = null; }
-      if (f.forma === 'testudo' && f.est === 0 && conTestudo(f)) { const k = 'testudo_' + (f.fila ? 'techo' : 'muro'); return f.marcha ? [k + '_andar', f.fase, 'c'] : [k, Tv + f.ph, 's']; }   /* UNA-5: agachados, muro delante y techo encima */
+      if (f.est === 0 && POSE_FORMA[f.forma]) { const k = POSE_FORMA[f.forma](f); if (conPose(f, k)) return f.marcha ? [k + '_andar', f.fase, 'c'] : [k, Tv + f.ph, 's']; }   /* UNA-5: testudo (agachados, muro delante y techo encima), muro hoplita y falange (js/gfx/testudo.js) */
       if (f.marcha === 2) return ['correr', f.fase, 'c'];
       if (f.marcha === 1) return ['andar', f.fase, 'c'];
       if (f.lucha) { const q = ((Tv * f.ritmo + f.ph) / 2.2) % 1; return q < 0.45 ? ['golpear', q / 0.45, 'p'] : q < 0.75 ? ['cubrirse', (q - 0.45) / 0.3 * PARADA_N, 'p'] : ['guardia', Tv + f.ph, 's']; }
@@ -412,7 +412,10 @@
       return [f.vq, Tv + f.ph, 's'];
     }
     const TESTUDO_JUNTO = !/[?&]testudo=0/.test(location.search);
-    const conTestudo = f => { const m = mallas.get(f.key + f.lado); return !!(TESTUDO_JUNTO && m && m.nv && m.nv[0].s.j.clips.testudo_muro); };
+    const conPose = (f, k) => { const m = mallas.get(f.key + f.lado); return !!(TESTUDO_JUNTO && m && m.nv && m.nv[0].s.j.clips[k]); };
+    /* UNA-5: la postura de cada fila en las formaciones cerradas, y lo juntos que van (ancho y fondo por hombre, en tallas) */
+    const POSE_FORMA = { testudo: f => f.fila ? 'testudo_techo' : 'testudo_muro', muro: f => f.fila < 2 ? 'muro_frente' : 'muro_atras', falange: f => f.fila < 5 ? 'falange_baja' : 'falange_alta' };
+    const JUNTOS = { testudo: [0.64, 0.72], muro: [0.66, 0.78], falange: [0.72, 0.85] };
     const VIEJO = { quieto: 'idle', quieto2: 'idle', quieto3: 'idle', guardia: 'idle', andar: 'walk', correr: 'run', golpear: 'attack_melee', cubrirse: 'attack_melee', lanzar: 'attack_ranged', morir: 'death', encajar: 'idle' };
 
     function niveles() {
