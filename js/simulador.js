@@ -564,7 +564,17 @@
   function impacto(S, a, rivales) {
     a.carga = false; a.orden = 'quieto'; a.postura = 'empujar'; a.tPost = 0;
     const b = rivales.find(v => v.id === a.obj) || rivales[0], cc = S.cont[b.id].find(c => c.id === a.id), cara = cc ? cc.cara : lado(b, a), pa = peso(a.tropa), esc = limita(a.n0 / tam(a.tropa), 0.25, 2.5);
-    if ((esCab(a.tropa) || esEle(a.tropa)) && cara === 'frente' && (FORMAS[b.forma].frena || cls(b.tropa) === 'spear')) {
+    const rotas = (b.picasRotas || 0) > S.t;
+    if (esEle(a.tropa) && cara === 'frente' && (FORMAS[b.forma].frena || cls(b.tropa) === 'spear') && !rotas) {
+      /* UNA-5 · FE1 (js/falange-rivales.js): el elefante no rebota en las picas: embiste, alguno se ensarta, pero parte las picas y la fila
+         queda sin ellas un rato (Rafia 217 y Magnesia 190: probable; las cifras, licencia de juego) */
+      quitar(S, a, a.n * 0.12, 0.6); a.moral -= 0.08; a.impulso = 3;
+      b.picasRotas = S.t + 25; b.golpe = Math.max(b.golpe, 4); b.moral -= 0.12 * morMul(b);
+      quitar(S, b, 3 * a.n * kImpacto(a, b, cara) * kMod(S, b), 0.55);
+      ev(S, 'picas-rotas', a, 'Los elefantes de ' + a.nom + ' parten las picas de ' + b.nom, { con: b.id });
+      return;
+    }
+    if ((esCab(a.tropa) || esEle(a.tropa)) && cara === 'frente' && (FORMAS[b.forma].frena || cls(b.tropa) === 'spear') && !rotas) {
       a.moral -= 0.15; quitar(S, a, a.n * 0.06 * (TR() ? protRel(a, ARMA_IMPACTO, true) : 1 / (VIDA[a.tropa] || 1))); a.frenada = 5;
       ev(S, 'carga-frenada', a, 'La carga de ' + a.nom + ' se estrella contra las lanzas de ' + b.nom, { con: b.id }); return;
     }

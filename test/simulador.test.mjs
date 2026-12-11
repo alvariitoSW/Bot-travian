@@ -271,5 +271,13 @@ t('LP7b: la falange vuelve a la batalla grande con las bajas a escala (96 allí,
   assert.ok(S.reg.some(e => e.tipo === 'apie' && /victoria/.test(e.texto)));
 });
 
+t('UNA-5: los elefantes no rebotan en las picas: las parten y la falange queda sin ellas un rato', () => {
+  const S = Z.crear({ semilla: 3, manipulos: [{ lado: 0, tropa: 'elefantes', x: 0, y: -30, mando: 'jugador' }, { lado: 1, tropa: 'falange', x: 0, y: 30, mando: 'jugador' }] });
+  Z.avanzar(S, 30, [{ t: 0, tipo: 'cargar', lado: 0, ids: [0] }]);
+  assert.ok(primera(S, 'picas-rotas'), 'parten las picas');
+  assert.ok(!primera(S, 'carga-frenada'), 'no rebotan');
+  assert.ok(S.man[1].picasRotas > S.t - 30 && S.man[1].n < 120);
+});
+
 console.log(`\n${n} bien, ${mal} mal`);
 if (mal) process.exit(1);

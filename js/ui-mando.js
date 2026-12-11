@@ -150,6 +150,7 @@
           break;
         case 'carga-frenada': So.choque(1, 0.9); if (tropa === 'falange' || (e.con !== undefined && S.man[e.con] && S.man[e.con].tropa === 'falange')) So.falange(0.5); break;
         case 'pila': case 'tiro': So.jabalina(0.7); setTimeout(() => { if (!cerrado) So.choque(0.4, 1.3); }, 650); break;
+        case 'picas-rotas': So.elefante(1); setTimeout(() => { if (!cerrado) So.choque(1, 0.8); }, 300); break;   /* UNA-5 */
         case 'desboque': So.elefante(1); setTimeout(() => { if (!cerrado) So.choque(0.8, 1); }, 500); break;
         case 'flanqueo': case 'retaguardia': case 'ruptura': case 'caida': So.choque(0.8, 0.9); break;
         case 'relevo': if (mio) { cuerno(0.5, false); } break;
@@ -796,7 +797,7 @@
     let nReg = 0, chocaron = false, nCuadros = 0; const cinta = [];
     /* CG8a: una nube de polvo donde chocan o cargan */
     function polvoDe(e) {
-      if (!entorno || !entorno.golpe || !/^(choque|carga|carga-frenada|ruptura|desboque)$/.test(e.tipo)) return;
+      if (!entorno || !entorno.golpe || !/^(choque|carga|carga-frenada|ruptura|desboque|picas-rotas)$/.test(e.tipo)) return;
       const u = e.id !== undefined ? S.man[e.id] : null, v = e.con !== undefined ? S.man[e.con] : null; if (!u) return;
       const x = v ? (u.x + v.x) / 2 : u.x, y = v ? (u.y + v.y) / 2 : u.y, a = v ? Math.atan2(v.y - u.y, v.x - u.x) + Math.PI / 2 : u.a + Math.PI / 2;
       entorno.golpe(x, -y, Math.min(Sim.frente(u), v ? Sim.frente(v) : 99), a, e.tipo === 'choque' ? 1 : 0.8);
@@ -812,7 +813,7 @@
         else if (e.tipo === 'duda') { t = mio ? nom + ': a punto de romper' : nom + ' (enemigos) dudan'; tono = mio ? 'mal' : 'bien'; }
         else if (e.tipo === 'ruptura') { t = mio ? '¡Huyen los ' + nom + '!' : 'Huyen los ' + nom; tono = mio ? 'mal' : 'bien'; }
         else if (e.tipo === 'testudo-roto') { t = e.texto; tono = mio ? 'mal' : 'bien'; }
-        else if (e.tipo === 'carga' || e.tipo === 'carga-frenada') { t = e.texto; tono = (e.tipo === 'carga') === mio ? 'bien' : 'mal'; }
+        else if (e.tipo === 'carga' || e.tipo === 'carga-frenada') { t = e.texto; tono = (e.tipo === 'carga') === mio ? 'bien' : 'mal'; } else if (e.tipo === 'picas-rotas') { t = e.texto; tono = mio ? 'bien' : 'mal'; }
         else if (e.tipo === 'relevo' && mio) t = e.texto;
         else if (e.tipo === 'caida') { t = e.texto; tono = mio ? 'mal' : 'bien'; }
         else if (e.tipo === 'tactica') { t = e.texto; tono = (e.tac === 'galos-fin' || e.tac === 'falange' || e.tac === 'envuelto' || e.tac === 'copados') === mio ? 'mal' : 'bien'; }   /* TH1 */
