@@ -445,7 +445,7 @@ export function montarBarrioUI(vista, ctx) {
   });
 
   /* ----- bucle (solo mientras la ciudad está a la vista) ----- */
-  function vivo() { return !!(U && U.tab === 'city' && U.cityV === vista && !U.cityList && !U.fundar && host.offsetParent !== null && vista.listo); }
+  function vivo() { return !!(U && U.tab === 'city' && !U.foro && U.cityV === vista && !U.cityList && !U.fundar && host.offsetParent !== null && vista.listo); }
   function tick() {
     est.raf = 0;
     const ver = vivo() && (U.modo3 || 'mirar') === 'mirar' && !U.bsel, antes = est.visible;

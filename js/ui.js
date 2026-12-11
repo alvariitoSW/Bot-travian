@@ -10,6 +10,7 @@ import { loadGroundTextures } from './gfx/ground.js';
 import { fijar as fijarFluidez, estaEncendido as fluidezOn } from './gfx/fluidez.js';
 import * as Ciudad from './ciudad.js';
 import * as NEC from './necesidades.js';   // CDe1: necesidades de la ciudad (las usa game.js)
+import { montarForo } from './foro-ui.js';   // SV1: el botón «Senado» abre el Foro de tu ciudad
 import * as AGRO from './agricultura.js';   // CDe3: campos por suelo (los usa game.js)
 import * as COMARCA from './comarca.js';   // PN3: comarca aleatoria de la partida de polis (la usa game.js)
 import { crearMenu } from './ciudad-menu.js';   // CD1b: botón «Construir» y su menú por familias
@@ -455,6 +456,7 @@ function volverAlMapa() { UI.deMapa = false; setTab('map'); if (UI.map) UI.map.r
 /* ---------- paneles ---------- */
 function setTab(t) {
   if (t === 'senado' && G.polis()) t = 'city';   // PL4c (usuario 2A): en la partida de polis no se entra al Senado romano por ningún sitio
+  if (t !== 'city' && UI.foroUI && UI.foroUI.activo) UI.foroUI.salir(false);   // SV1: cualquier otra pestaña cierra el Foro
   if (UI.cityV && UI.cityV.enCalles) UI.cityV.calles(false); document.body.classList.remove('encalles');   // CD2a: al cambiar de pestaña se sale del modo calles
   if (window.MINISTROS_UI) MINISTROS_UI.cerrar();   // CDe1: la hoja de ministros no sobrevive al cambio de pestaña
   if (UI.fundar) cerrarFundar(true);
@@ -1563,7 +1565,7 @@ function sn2Cambiar() {
 /* MN2: el Senado en cuatro pestañas de cera. «Hoy se vota» es la sala (SN2) o, sin votación, la misión y el encargo;
    «Tu carrera» y «Fiestas» dejan el sitio que llenan CE7 (Autoridad y cargos) y CE9 (banquete, juegos y rito) */
 const SEN_T = [['hoy', 'Hoy se vota'], ['bandos', 'Bandos'], ['carrera', 'Tu carrera'], ['fiestas', 'Fiestas'], ['plan', 'Plan'], ['ministros', 'Ministros']];
-const senTabs = (t, vota) => '<div class="sen-tabs ro-tablilla" role="tablist" aria-label="Senado">' + SEN_T.map(x => '<button role="tab" data-act="sent" data-v="' + x[0] + '" class="' + (x[0] === t ? 'on' : '') + '" aria-selected="' + (x[0] === t) + '">' + x[1] + (x[0] === 'hoy' && vota ? '<i class="sen-voto" aria-label="hay votación"></i>' : '') + '</button>').join('') + '</div>';
+const senTabs = (t, vota) => (UI.cityV && !G.polis() ? '<button class="btn ro-bronce sen-foro" data-act="foro" aria-label="Volver al Foro">← Foro</button>' : '') + '<div class="sen-tabs ro-tablilla" role="tablist" aria-label="Senado">' + SEN_T.map(x => '<button role="tab" data-act="sent" data-v="' + x[0] + '" class="' + (x[0] === t ? 'on' : '') + '" aria-selected="' + (x[0] === t) + '">' + x[1] + (x[0] === 'hoy' && vota ? '<i class="sen-voto" aria-label="hay votación"></i>' : '') + '</button>').join('') + '</div>';
 const SEN_CARGOS = [['Edil', 'Cuida mercados, calles y juegos'], ['Pretor', 'Juzga y manda un ejército'], ['Cónsul', 'Manda las legiones y preside el Senado'], ['Príncipe del Senado', 'Habla el primero en la sala']];
 /* CDe1-B: pantalla «Plan» del Senado. Solo pinta; las reglas son de js/plan-senado.js y las acciones de G.plan*. */
 const PLAN = () => window.PLAN_SENADO;
@@ -1678,9 +1680,30 @@ function planAccion(a, v) {
   else if (r && r.quitadas > 1) toast('Se quitaron ' + r.quitadas + ' obras que dependían de esa.', '');
   G.save(); render();
 }
+/* SV1: el Foro de la ciudad que miras (o, si no es tuya ni romana, el de tu primera ciudad). false = sin Foro: se abre el Senado de siempre */
+function abrirForo() {
+  if (G.polis() || !UI.cityV) return false;
+  if (!UI.foroUI) UI.foroUI = montarForo({ G, D, Ciudad, ui: {
+    setTab: t => { UI.codice = null; UI.vistas = false; UI.bsel = null; UI.cityList = false; UI.modo3 = 'mirar'; setTab(t); },
+    senado: t => { UI.senT = t; UI.codice = null; UI.vistas = false; UI.bsel = null; UI.cityList = false; setTab('senado'); },
+    construir: id => { UI.cityList = false; setTab('city'); try { elegir3(id); } catch (e) { console.warn('Foro: ', e); } },
+    render: () => { if (UI.tab === 'city') renderCity3D(); } } });
+  const mia = id => { const c = S().cities[id]; return c && c.owner === 'roma' && G.ciudadE(id); };
+  if (!mia(UI.city)) { const id = G.myCities().find(mia); if (!id) return false; UI.city = id; }
+  return UI.foroUI.abrir();
+}
+const SEN_X = ['edictos', 'fama', 'civil'];   // SV1: partes del Senado a las que se llega desde el Foro (sin pestaña propia)
 function viewSenado() {
-  const sala = G.senadoSala && G.senadoSala(), t = SEN_T.some(x => x[0] === UI.senT) ? UI.senT : 'hoy';
+  const sala = G.senadoSala && G.senadoSala(), t = SEN_T.some(x => x[0] === UI.senT) || SEN_X.includes(UI.senT) ? UI.senT : 'hoy';
   if (t === 'hoy' && sala) return viewSala(sala);   // SN2: con votación abierta, la sala
+  if (SEN_X.includes(t)) {   // SV1: edictos, fama y guerra civil, desde el Foro (el aspecto nuevo llega en SV3)
+    const c = S().cities[UI.city], pie = '</div><div class="ro-palo"></div></div>';
+    let o = '<div class="ro ro-sen"><div class="ro-palo"></div><div class="ro-papiro sn sen-' + t + '">' + senTabs(t, !!sala);
+    if (t === 'edictos') o += '<div class="sec ro-rubrica">Edictos' + (c ? ' de ' + esc(D.CITIES[UI.city].n) : '') + '</div>' + (c && c.owner === 'roma' ? edictoHtml(c) : '<div class="empty sn-nada">Elige una ciudad tuya.</div>');
+    if (t === 'fama') o += '<div class="sec ro-rubrica">Fama de Roma</div>' + (famaHtml() || '<div class="empty sn-nada">Roma aún no tiene fama.</div>');
+    if (t === 'civil') o += '<div class="sec ro-rubrica">Guerra civil</div>' + (civilHtml() || '<div class="empty sn-nada">Ninguna familia amenaza con alzarse.</div>');
+    return o + pie;
+  }
   const f = G.favor(), mi = G.misionActual(), mot = G.senadoMotivo();
   const barra = (n, v, c) => '<div class="sn-b"><span>' + n + '</span><div class="sn-bar"><i class="' + c + '" style="width:' + v + '%"></i></div><b>' + v + '</b></div>';
   const efecto = e => { const a = []; if (e.denarios) a.push((e.denarios > 0 ? '+' : '') + e.denarios + ' denarios'); if (e.favorSenado) a.push((e.favorSenado > 0 ? '+' : '') + e.favorSenado + ' favor del Senado'); if (e.favorPueblo) a.push((e.favorPueblo > 0 ? '+' : '') + e.favorPueblo + ' favor del pueblo'); return a.join(', ') || 'nada'; };
@@ -2040,7 +2063,8 @@ document.addEventListener('click', function (e) {
     case 'mover': { const E = G.ciudadE(UI.city), e = E && E.edificios.find(q => q.id === +v); if (!e) break; elegir3(e.tipo, [e.x, e.z]); if (UI.sel3) UI.sel3.mover = e.id; break; }
     case 'derr': { const k = UI.city + ':' + v; if (UI.derr !== k) { UI.derr = k; renderCity3D(); break; } UI.derr = null; const r = G.derribarPieza(UI.city, +v); if (r.ok) { UI.bsel = null; toast('🧱 Pieza derribada.', 'good'); } else toast(r.motivo + '.', 'bad'); renderCity3D(); tickUI(); break; }
     case 'cview': if (UI.cityV) { UI.bsel = null; UI.vistas = false; UI.cityV.view(v); renderCity3D(); } break;
-    case 'barra': if (v === 'senado') UI.senT = 'hoy'; UI.codice = null; UI.vistas = false; UI.bsel = null; UI.cityList = false; setTab({ ciudad: 'city', senado: 'senado', saber: 'saber', tropas: 'army', mapa: 'map', imperio: 'imperio' }[v] || 'city'); break;
+    case 'foro': if (!abrirForo()) toast('El Foro se ve desde una ciudad romana tuya.'); break;   // SV1: «← Foro» desde el Senado
+    case 'barra': if (UI.foroUI && UI.foroUI.activo) UI.foroUI.salir(v !== 'senado'); if (v === 'senado' && abrirForo()) break; if (v === 'senado') UI.senT = 'hoy'; UI.codice = null; UI.vistas = false; UI.bsel = null; UI.cityList = false; setTab({ ciudad: 'city', senado: 'senado', saber: 'saber', tropas: 'army', mapa: 'map', imperio: 'imperio' }[v] || 'city'); break;
     case 'cplano': if (UI.cityV && UI.cityV.listo) { UI.cityV.plano(!UI.cityV.enPlano); UI.vistas = false; renderCity3D(); } break;
     case 'cvistas': UI.vistas = !UI.vistas; renderCity3D(); break;
     case 'capas': UI.vistas = false; renderCity3D(); if (window.BarrioUI) window.BarrioUI.alternaFila(!window.BarrioUI.capasAbiertas); break;   // CDe3: las capas de barrio, desde el botón de vista
