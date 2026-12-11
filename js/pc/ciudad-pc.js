@@ -132,6 +132,11 @@ function trozoCasa(l) {
     return '<li class="' + e + '"><span>' + CI.ROMANOS[q.n] + '</span><div><b>' + esc(CI.NOMBRE_CASA[q.n]) + '</b><em>' + (q.n === 1 ? 'Tiene calle' : (q.ok ? 'Tiene ' : 'Falta ') + esc(q.pide)) + '</em></div></li>'; }).join('') + '</ol>';
   h += '<p class="estado">' + esc(estado) + (s.ribera ? ' Está en la ribera baja: la crecida puede llevársela.' : '') + '</p>';
   if (s.subida) h += '<div class="fila"><span>Subir a ' + esc(CI.NOMBRE_CASA[s.nivel + 1].toLowerCase()) + ' cuesta</span><b>' + s.subida + ' materiales</b></div>' + (s.fondo !== null ? '<div class="fila"><span>Fondo de obras de los vecinos</span><b>' + mil(s.fondo) + '</b></div>' : '');   /* CI-A1: idea de Anno */
+  if (CI.OFICIOS) { h += '<h3>Patio</h3>';
+    if (s.oficio) h += '<p class="patio">' + esc(CI.OFICIOS[s.oficio].nombre) + ': ' + esc(CI.OFICIOS[s.oficio].que.toLowerCase()) + (s.oficioActivo ? '.' : '. Parado: la casa tiene que volver a nivel II.') + '</p>';
+    if (s.puedeOficio) h += '<div class="oficios">' + Object.keys(CI.OFICIOS).filter(o => o !== s.oficio).map(o => { const O = CI.OFICIOS[o], m = G.oficioMotivo(cid(), l.id, o);
+      return '<button type="button" class="btn of" data-oficio="' + o + '" data-l="' + l.id + '"' + (m ? ' disabled title="' + esc(m) + '"' : '') + '><b>' + (s.oficio ? 'Cambiar a ' : 'Poner ') + esc(O.nombre.toLowerCase()) + '</b><em>' + esc(O.que) + ' · ' + O.coste.materiales + ' materiales</em></button>'; }).join('') + '</div>';
+    else if (!s.oficio) h += '<p class="ayuda">Al llegar a ' + esc(CI.NOMBRE_CASA[CI.NIVEL_OFICIO].toLowerCase()) + ' podrá poner huerto, telar u horno en su patio.</p>'; }
   const t = s.falta && s.falta.arreglo;
   if (t && !s.sube && CI.EDIF[t]) { const ab = E.abiertas.includes(t);
     h += '<button type="button" class="btn" data-pon="' + t + '"' + (ab ? '' : ' disabled') + '>' + (ab ? 'Poner ' + esc(CI.EDIF[t].nombre.toLowerCase()) + ' cerca' : esc(CI.EDIF[t].nombre) + ': con ' + mil(CI.EDIF[t].desde) + ' vecinos') + '</button>'; }
@@ -152,6 +157,10 @@ function trozoCiudad() {
   h += '<h3>Avisos</h3>' + (rs.length ? '<ul class="avisos">' + rs.slice(0, 4).map(r => '<li>' + esc(r.a) + '</li>').join('') + '</ul>' : '<p>Nada urgente.</p>');
   { let lujo = false; try { lujo = G.servicios(S().cities[cid()]).lujo; } catch (e) { }
     h += '<div class="fila"><span>Lujo de los ricos (vino, aceite, lana)</span><b>' + (lujo ? 'Servido: más ánimo y +25 % de impuesto' : 'Falta') + '</b></div>'; }
+  { const c = S().cities[cid()], p = c && c.patio, q = CI.patios ? CI.patios(E) : null;
+    if (q && (q.huerto + q.telar + q.horno + q.parados)) h += '<h3>Patios</h3><div class="fila"><span>Huertos · telares · hornos</span><b>' + q.huerto + ' · ' + q.telar + ' · ' + q.horno + '</b></div>' +
+      (p ? '<div class="fila"><span>El mes pasado</span><b>' + (p.huerto ? '+' + p.huerto + ' verdura ' : '') + (p.tejen ? '+' + p.tejen * G.PATIO.lanaDen + ' denarios ' : '') + (p.pan ? 'pan: +' + G.panAnimo(c) + ' ánimo plebe' : '') + ((p.huerto || p.tejen || p.pan) ? '' : 'nada') + '</b></div>' : '') +
+      (q.telar && !(G.bienes().lana >= 1) ? '<p class="aviso-p">Los telares no tienen lana: hace falta un pasto.</p>' : ''); }
   h += '<h3>Barrios</h3><ul class="barrios">' + E.barrios.map((b, i) => { const n = CI.nivelBarrio(E, i); return '<li><b>' + esc(b.nombre) + ' · ' + CI.ROMANOS[b.nivel || 1] + '</b><span>' + (n.falta ? 'Falta ' + esc(n.falta) : 'Lo tiene todo') + '</span></li>'; }).join('') + '</ul>';
   h += '<p class="ayuda">Pasa el ratón por una casa para ver qué le falta. Clic para su ficha.</p>';
   return h;
@@ -172,6 +181,7 @@ function pintaPanel() {
 }
 panel.addEventListener('click', e => {
   if (e.target.closest('[data-volver]')) { ficha = null; pintaPanel(); return; }
+  const of = e.target.closest('[data-oficio]'); if (of) { if (of.disabled) return; const r = G.ponerOficio(cid(), +of.dataset.l, of.dataset.oficio); aviso(r.ok ? CI.OFICIOS[of.dataset.oficio].nombre + ' puesto en el patio.' : r.motivo, !r.ok); if (r.ok) { try { G.save(); } catch (er) { } } panel._h = ''; pintaPanel(); pintaBarra(); return; }
   const b = e.target.closest('[data-pon]'); if (!b || b.disabled) return;
   const l = ficha && Eh().parcelas.find(q => q.id === ficha.id); if (l) vista.mirar(l.x, l.z);
   familia = FAMILIAS.findIndex(f => f[1].includes(b.dataset.pon)); empezar(b.dataset.pon);
@@ -250,3 +260,5 @@ function bucle(now) {
 addEventListener('resize', () => vista.resize());
 pintaBarra(); pintaTira(); pintaPanel();
 requestAnimationFrame(bucle);
+/* para las pruebas de navegador: abrir la ficha de una casa o pieza sin apuntar con el ratón */
+window.ciudadPC = { ficha: (tipo, id) => { ficha = { tipo, id }; panel._h = ''; pintaPanel(); } };

@@ -90,3 +90,10 @@ h2,h3,.marca,kbd,#pc-abajo button,#pc-sello{font-family:Cinzel,Georgia,serif}
 #pc-suceso.late{animation:late .5s}
 @keyframes late{30%{transform:translate(-50%,-50%) scale(1.04)}}
 @media (prefers-reduced-motion:reduce){#pc-suceso.late{animation:none}}
+/* CI-M1: patio con oficio */
+.oficios{display:flex;flex-direction:column;gap:6px;margin:6px 0 10px}
+.btn.of{display:flex;flex-direction:column;align-items:flex-start;text-align:left;line-height:1.2;padding:8px 12px}
+.btn.of em{font-style:normal;font-size:13px;opacity:.85;font-family:inherit;font-variant:normal;text-transform:none;font-family:"Alegreya Sans",system-ui,sans-serif;font-weight:500}
+.patio{margin:4px 0 8px;color:#f0d9a0}
+.aviso-p{color:#e0a070;font-size:14px;margin:4px 0}
+.oficios .btn{margin-top:0}

@@ -380,4 +380,12 @@ prueba('CI-A1: con fondo de obras, subir cuesta materiales; sin depósitos (part
   assert.ok(nv(libre) > 0, 'sin fondo suben'); assert.equal(nv(pobre), 0, 'con fondo vacío no suben'); assert.ok(nv(rico) > 0 && rico.fondo < 5000, 'con fondo suben y lo gastan');
   const H = R.deDatos(R.aDatos(rico)); assert.equal(nv(H), nv(rico), 'la repetición da lo mismo'); assert.equal(H.fondo, rico.fondo);
   assert.ok(R.demandaFondo(pobre) > 0, 'el fondo vacío pide materiales'); });
+prueba('CI-M1: patio con oficio en casas de nivel II; la casa de nivel I no puede; la repetición lo guarda', () => {
+  const F = R.crear(5); R.fundar(F, 172, -196); const sp = R.mejorSitio(F, 'fuente'); R.colocar(F, 'fuente', sp[0], sp[1], true); for (let i = 0; i < 8; i++) R.mes(F);
+  const dos = F.parcelas.find(l => l.casa && !l.casa.ruina && !l.fuera && l.casa.nivel >= 2), uno = F.parcelas.find(l => l.casa && !l.casa.ruina && !l.fuera && l.casa.nivel === 1);
+  assert.ok(dos, 'hay casa de nivel II'); if (uno) assert.ok(!R.ponerOficio(F, uno.id, 'horno', true).ok, 'nivel I no puede');
+  assert.ok(R.ponerOficio(F, dos.id, 'horno', true).ok, 'nivel II pone horno'); assert.ok(!R.ponerOficio(F, dos.id, 'horno', true).ok, 'no repite');
+  assert.equal(R.patios(F).horno, 1); assert.equal(R.escaleraCasa(F, dos).oficio, 'horno');
+  const H = R.deDatos(R.aDatos(F)); assert.equal(R.patios(H).horno, 1, 'la repetición guarda el horno'); assert.equal(H.parcelas[dos.id - 1].casa.oficio, 'horno');
+  dos.casa.nivel = 1; assert.equal(R.patios(F).horno, 0, 'si baja a I, el patio se para'); assert.equal(R.patios(F).parados, 1); });
 process.exit(fallos.length ? 1 : 0);

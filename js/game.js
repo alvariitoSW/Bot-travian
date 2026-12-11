@@ -570,6 +570,24 @@
     if (!E) return { coste: null, motivo: 'Solo en tus ciudades.', plazo: CI ? CI.TECHO_MESES : 3, casas: 0, hecho: false, enObra: 0 };
     const o = CI.techoInfo(E, i); if (o.coste) { o.coste = escalaCoste(o.coste); if (!o.motivo && !G.canAfford(limpia(o.coste))) o.motivo = 'Faltan recursos.'; } return o;
   };
+  /* CI-M1 (Manor Lords): poner un oficio en el patio de una casa de nivel II o más. Cobra materiales de obras y lo anota en la ciudad */
+  G.oficioMotivo = function (cid, idParcela, o) { const c = prop(cid), E = c && G.ciudadE(cid); if (!E || !CI.ponerOficio) return 'No se puede'; const m = CI.motivoOficio(E, E.parcelas[idParcela - 1], o); if (m) return m; return G.canAfford(CI.OFICIOS[o].coste) ? null : 'Faltan ' + CI.OFICIOS[o].coste.materiales + ' materiales'; };
+  G.ponerOficio = function (cid, idParcela, o) {
+    const m = G.oficioMotivo(cid, idParcela, o); if (m) return { ok: false, motivo: m }; const c = G.state.cities[cid], E = G.ciudadE(cid);
+    const r = CI.ponerOficio(E, idParcela, o, true); if (!r.ok) return r; conGasto('obras', cid, () => { for (const k in CI.OFICIOS[o].coste) gasta(k, CI.OFICIOS[o].coste[k]); });
+    const rr = regE.get(c); if (rr) { ponerDatos(c, rr); rr.rev = -1; } emit('dirty'); return { ok: true };
+  };
+  /* al cierre del mes: huerto +1 verdura; telar 1 lana -> 3 denarios; horno 1 grano -> pan (c.pan = hornos que cocieron: ánimo de la plebe) */
+  G.PATIO = { verdura: 1, lanaDen: 3, hornoGrano: 1, panAnimo: 3, panTope: 15 };
+  function cierrePatios(s) {
+    if (!CI || !CI.patios) return; const b = s.bienes || (s.bienes = {}), P = G.PATIO;
+    for (const id of G.myCities()) { const c = s.cities[id], E = G.ciudadE(id); if (!E) continue; const p = CI.patios(E);
+      if (p.huerto) b.verdura = (b.verdura || 0) + p.huerto * P.verdura;
+      const tl = Math.min(p.telar, Math.floor(b.lana || 0)); if (tl > 0) { b.lana -= tl; s.res.denarios += tl * P.lanaDen; s.gan.denarios = (s.gan.denarios || 0) + tl * P.lanaDen; apunta(id, 'denarios', tl * P.lanaDen, 'patio'); }
+      const hn = Math.min(p.horno, Math.floor(G.disponible('grano') / P.hornoGrano)); if (hn > 0) gasta('grano', hn * P.hornoGrano, true); c.pan = Math.max(0, hn);
+      c.patio = { huerto: p.huerto, telar: p.telar, tejen: Math.max(0, tl), horno: p.horno, pan: c.pan, parados: p.parados }; }
+  }
+  G.panAnimo = c => Math.min(G.PATIO.panTope, (c && c.pan || 0) * G.PATIO.panAnimo);
   G.techarBarrio = function (cid, i) {
     const o = G.techoInfo(cid, i); if (o.motivo) return false; const c = G.state.cities[cid], E = G.ciudadE(cid);
     const r = CI.techarBarrio(E, i, true); if (!r.ok) return false;
@@ -644,7 +662,7 @@
     const pesc = cl.pop > 0 ? Math.min(K.escAnimoTope, K.escAnimo * 100 * cl.esc / cl.pop) : 0;
     return {
       ciu: lim(40 + (sv.lujo ? 20 : 0) + (sv.mercado ? 15 : 0) + (sv.agua ? 15 : 0) + (f - 50) * 0.3),
-      ple: lim(40 + (sv.grano ? 20 : 0) + (sv.templo ? 15 : 0) + (f - 50) * 0.3 - pesc),
+      ple: lim(40 + (sv.grano ? 20 : 0) + (sv.templo ? 15 : 0) + (f - 50) * 0.3 - pesc + G.panAnimo(c)),   /* CI-M1: pan del horno del patio */
       esc: lim((sv.grano ? 65 : 45) - 0.3 * (100 - f))
     };
   };
@@ -808,7 +826,7 @@
       for (const a of ac) { if (a.n !== n) continue;
         if (a.a === 'c') { const r = CI.colocar(E, a.tipo, a.x, a.z, true); if (r.ok) r.e.obra = 0; else E.fallos++; }
         else if (a.a === 'u') CI.mejorar(E, a.id, true); else if (a.a === 'v') CI.mover(E, a.id, a.x, a.z); else if (a.a === 'k' && CI.trazarCalle) { const r = CI.trazarCalle(E, a.p, true); if (!r || !r.ok) E.fallos = (E.fallos || 0) + 1; } else if (a.a === 'm') CI.levantarMuralla(E, true); else if (a.a === 'a') CI.ampliarMuralla(E, true);
-        else if (a.a === 's') CI.sembrarCasas(E, a.pob); else if (a.a === 'd') quitar(E, a.id); else if (a.a === 'q') CI.saquearArrabal(E, a.fz); else if (a.a === 'j') CI.techarBarrio(E, a.i, true); else if (a.a === 'f') CI.apagarFuego(E, a.ids); else if (a.a === 'fo' && CI.depositar) CI.depositar(E, a.v, true); }
+        else if (a.a === 's') CI.sembrarCasas(E, a.pob); else if (a.a === 'd') quitar(E, a.id); else if (a.a === 'q') CI.saquearArrabal(E, a.fz); else if (a.a === 'j') CI.techarBarrio(E, a.i, true); else if (a.a === 'f') CI.apagarFuego(E, a.ids); else if (a.a === 'fo' && CI.depositar) CI.depositar(E, a.v, true); else if (a.a === 'o' && CI.ponerOficio) CI.ponerOficio(E, a.id, a.o, true); }
       if (n < d.mesN) CI.mes(E);
     }
     E.monedas = d.monedas; (d.barrios || []).forEach((b, i) => { if (E.barrios[i]) { E.barrios[i].nombre = b.nombre; E.barrios[i].corto = b.corto; } }); E.rev++;
@@ -1788,6 +1806,7 @@
     G.senadoMes(rojo || s.deudaPaga > 0);
     cierreCD(s);   // CDe1-A: ministros, plan del Senado y necesidades de barrio
     cierreAgro(s, mesAhora(s));   // CDe3-F2a: cosecha de los campos, pérdida de lo que se estropea y el mercado del mes
+    cierrePatios(s);   // CI-M1: oficios del patio (huerto, telar, horno)
     for (const id in s.cities) if (s.cities[id].heridos && s.cities[id].owner !== 'roma') delete s.cities[id].heridos;   // CG4b: ciudad perdida, heridos perdidos
     for (const id of G.myCities()) G.curaHeridos(id);   // CG4b: parte de los heridos vuelve a filas cada mes
     for (const id of G.myCities()) {   // barrios: sube un nivel si cumple más; baja tras BARRIO_RETRASO meses de déficit
