@@ -264,7 +264,7 @@ function luz() {
   const u = t / 3, a = u - 0.5, i0 = Math.floor(a), f = _sm(a - i0), A = ANCLAS[((i0 + 3) % 4 + 4) % 4], B = ANCLAS[((i0 + 4) % 4 + 4) % 4], ks = ((Math.floor(u) + 3) % 4 + 4) % 4; estK = ((i0 + 3) % 4 + 4) % 4; estF = f; Campos.estacion(estK, estF);
   const fm = t - Math.floor(t), oro = DIA_NOCHE ? Math.min(1, _sm((fm - 0.7) / 0.25) + 1 - _sm(fm / 0.12)) : 0;          // tarde dorada: sube al final del mes y baja al empezar el siguiente
   noche = DIA_NOCHE ? Math.min(1, _sm((fm - 0.85) / 0.12) + 1 - _sm(fm / 0.08)) : 0;
-  const at = esPolis() ? ATARDECER : null, kd = ks + (at ? 10 : 0);      // CV1: en la polis, sol bajo de atardecer
+  const at = (esPolis() || ROMA_ATARDECER) ? ATARDECER : null, kd = ks + (at ? 10 : 0);      // CV1: en la polis, sol bajo de atardecer; ARTE II: también en Roma
   if (kd !== estSolD) { estSolD = kd; estSol = ks; SOL.copy(at ? at.dir : ANCLAS[ks].dir); sol.position.set(0, 0, -70).addScaledVector(SOL, 1500); if (cieloU) cieloU.uSol.value.copy(SOL); sombraPend = true; }
   _solC.copy(A.sol).lerp(B.sol, f).lerp(ORO.sol, oro * 0.75); solBase = (A.si + (B.si - A.si) * f) * (1 - 0.3 * oro);
   _hemC.copy(A.hc).lerp(B.hc, f).lerp(ORO.hc, oro * 0.45); _hemG.copy(A.hg).lerp(B.hg, f); hemiBase = (A.hi + (B.hi - A.hi) * f) * (1 - 0.18 * oro);
@@ -282,6 +282,8 @@ function ponerLuz() { const RS = 600; sol.position.set(0, 0, -70).addScaledVecto
    naves junto a un muelle, cipreses y olivos, estandartes con el emblema de cada polis (la lechuza solo en Atenas), braseros con humo y corrillos
    en el ágora. El arte es el de siempre (0 A.D., CC BY-SA 3.0: templo, naves y árboles) y figuras por código. POLIS_AMBIENTE = false lo apaga. */
 export const POLIS_AMBIENTE = true;
+/* ARTE II (usuario, 11/12, «sí»): un solo estilo; la ciudad romana toma la misma luz dorada de atardecer (la de Guerra civil). false la quita. */
+export const ROMA_ATARDECER = true;
 const esPolis = () => POLIS_AMBIENTE && cul === 'grie' && !!(window.Game && window.Game.state && window.Game.state.polis);
 const ATARDECER = { dir: new THREE.Vector3(-0.9, 0.2, -0.38).normalize(), sol: new THREE.Color('#ffc088'), si: 3.5, hc: new THREE.Color('#cdbab6'), hg: new THREE.Color('#7e5c46'), hi: 1.55, h: new THREE.Color('#e9a676'), fog: 0.00019 };
 const MAR_VINO = new THREE.Color('#4a3f70'), MAR_PLANO = new THREE.Color('#4a4a82'), MAR_BRILLO = new THREE.Color('#e09a58'), MONTES_P = ['#4c3a50', '#6c5068', '#8e6c78'];
