@@ -2057,9 +2057,13 @@ function frame(now) {
     if (!UI.modalOpen && !s.over && !UI.nueva) {
       if (s.pending.length) battlePrompt();
     }
-    if (UI.fundar) fundarCuadro(now);
+    /* BT2: con la batalla (#mn) o el menú de Batallas (#bt) a pantalla completa encima, ni el mapa ni la ciudad se dibujan: nadie los ve
+       y en un PC flojo se comían un tercio de la tarjeta gráfica (36 → 60 cuadros con la escena de la batalla vacía) */
+    const btE = document.getElementById('bt'), tapado = !!(document.getElementById('mn') || (btE && !btE.hidden));
+    if (tapado) { /* nada que dibujar detrás */ }
+    else if (UI.fundar) fundarCuadro(now);
     else if (UI.map && UI.tab === 'map') UI.map.update(s, UI.sel);
-    if (UI.cityV && UI.tab === 'city' && !UI.cityList && !UI.fundar && !G.fundando()) { if (s.cities[UI.city].owner !== 'roma') UI.city = G.myCities()[0] || 'roma'; if (UI.cityV.listo && !UI.minis) { try { UI.minis = UI.cityV.miniaturas(); } catch (e) { UI.minis = {}; } UI.bandK = ''; cityPantalla(); } UI.cityV.update(s.cities[UI.city], UI.city, UI.bsel, now / 1000); }
+    if (!tapado && UI.cityV && UI.tab === 'city' && !UI.cityList && !UI.fundar && !G.fundando()) { if (s.cities[UI.city].owner !== 'roma') UI.city = G.myCities()[0] || 'roma'; if (UI.cityV.listo && !UI.minis) { try { UI.minis = UI.cityV.miniaturas(); } catch (e) { UI.minis = {}; } UI.bandK = ''; cityPantalla(); } UI.cityV.update(s.cities[UI.city], UI.city, UI.bsel, now / 1000); }
     if (UI.modo3 && UI.modo3 !== 'mirar' && UI.modo3 !== 'fundar' && (UI.tab !== 'city' || UI.cityList || UI.city !== UI.col3City)) salir3();
     if (UI.dirty) render();
     UI.acc = (UI.acc || 0) + dt; if (UI.acc > 0.25) { UI.acc = 0; tickUI(); vivoPinta(); if (UI.tab === 'map' && UI.sel && !UI.modalOpen) renderSheet(); }

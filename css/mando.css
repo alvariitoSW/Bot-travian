@@ -38,6 +38,10 @@
 #mn-enpausa{padding:6px 10px;border-radius:10px;background:rgba(233,192,99,.2);border:1px solid var(--oro);color:var(--oro);font-size:12.5px;font-weight:700;white-space:nowrap;overflow:clip;text-overflow:ellipsis;min-width:0}
 
 /* avisos en palabras: cinta corta a la izquierda, bajo la barra de arriba; como mucho tres */
+/* BT2: minimapa arriba a la izquierda, bajo la barra; los avisos pasan a su derecha */
+#mn-mapa{position:absolute;left:8px;top:calc(env(safe-area-inset-top) + 58px);width:220px;height:146px;border-radius:12px;background:radial-gradient(ellipse at 50% 40%,rgba(96,84,44,.9),rgba(40,33,18,.92));border:1px solid var(--fil);box-shadow:0 8px 24px rgba(0,0,0,.5),inset 0 0 0 1px rgba(0,0,0,.4);cursor:crosshair;touch-action:none}
+#mn.apie #mn-mapa,#mn:has(#mn-carga:not([hidden])) #mn-mapa{display:none}
+#mn-hud>#mn-cinta{left:236px}
 #mn-cinta{position:absolute;left:8px;top:calc(env(safe-area-inset-top) + 58px);max-width:min(62%,380px);display:flex;flex-direction:column;gap:4px;overflow:clip}
 #mn-cinta div{padding:5px 9px;border-radius:9px;background:var(--vidrio);border-left:3px solid var(--oro);font-size:13px;line-height:1.25}
 #mn-cinta div.mal{border-left-color:var(--rojo)}
@@ -45,30 +49,56 @@
 #mn-aviso{position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 58px);transform:translateX(-50%);max-width:86%;padding:8px 14px;border-radius:12px;background:rgba(60,18,12,.92);border:1.5px solid var(--rojo);font-size:14px;font-weight:700;text-align:center}
 
 /* abajo: la ficha de la selección y sus órdenes */
-#mn-abajo{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:flex-end;gap:6px;padding:0 8px calc(env(safe-area-inset-bottom) + 6px)}
-#mn-ficha{flex:0 0 250px;display:flex;align-items:center;gap:6px;min-height:52px;padding:6px 6px 6px 10px;border-radius:12px;background:var(--vidrio);border:1.5px solid var(--fil)}
-#mn-ficha-t{flex:1;min-width:0;font-size:13px;line-height:1.35;overflow:clip}
-#mn-ficha-t b{font:700 14px Cinzel,Georgia,serif;color:var(--oro)}
-#mn-ficha-t small{color:#cdbf9d}
+/* BT2: tres columnas sobre una sombra que sube del suelo: la ficha (izquierda), las órdenes y tus manípulos (centro) y, en la
+   vista del oficial, tu golpe (derecha). Nada flota encima de otra cosa: las formas se abren justo encima de las órdenes */
+#mn-abajo{position:absolute;left:0;right:0;bottom:0;display:grid;grid-template-columns:minmax(220px,320px) minmax(0,1fr) auto;align-items:end;gap:10px;padding:34px 10px calc(env(safe-area-inset-bottom) + 8px);background:linear-gradient(to top,rgba(10,8,5,.72),rgba(10,8,5,.38) 55%,rgba(10,8,5,0))}
+#mn-ficha{grid-column:1;display:flex;flex-wrap:wrap;align-items:flex-start;gap:8px;min-height:52px;padding:10px;border-radius:14px;background:linear-gradient(rgba(34,26,15,.92),rgba(16,12,8,.94));border:1px solid var(--fil);border-top:3px solid var(--roma);box-shadow:0 10px 30px rgba(0,0,0,.55)}
+#mn-ficha-t{flex:1 1 100%;min-width:0;display:flex;gap:10px;align-items:flex-start;font:13px/1.35 Georgia,serif;overflow:clip}
+#mn-ficha-t>b{font:700 15px Cinzel,Georgia,serif;color:var(--oro)}
+#mn-ficha-t small{display:block;color:#cdbf9d;font-size:12px}
 #mn-ficha-t .ayuda{color:#e4dac2}
-#mn-ficha-t em{font-style:normal;font-weight:700;padding:0 5px;border-radius:6px;background:rgba(255,255,255,.08)}
+#mn .mn-escu{flex:none;width:44px;height:52px;display:flex;align-items:center;justify-content:center;border-radius:6px 6px 22px 22px;background:linear-gradient(#a8352a,#5c1b15);border:2px solid var(--oro);font:700 22px Cinzel,Georgia,serif;color:#fff3dc;text-shadow:0 1px 2px #000;box-shadow:inset 0 0 0 2px rgba(0,0,0,.35)}
+#mn .mn-fi{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+#mn .mn-fi>b{font:700 16px Cinzel,Georgia,serif;letter-spacing:.03em;color:var(--oro);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mn .mn-hom{display:flex;height:7px;margin-top:2px;border-radius:4px;overflow:hidden;background:rgba(120,30,20,.55);box-shadow:inset 0 0 0 1px rgba(0,0,0,.5)}
+#mn .mn-hom b{display:block;height:100%;background:linear-gradient(#f6eedc,#cfc2a0)}
+#mn .mn-hom u{display:block;height:100%;background:#e0a030;text-decoration:none}
+#mn .mn-cif{font-size:12px;color:#e4dac2;font-variant-numeric:tabular-nums}
+#mn .mn-sel{display:flex;flex-wrap:wrap;gap:4px}
+#mn-ficha-t em{font-style:normal;font-weight:700;font-size:12px;padding:1px 7px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12)}
 #mn-ficha-t em.bien{color:var(--verde)}
 #mn-ficha-t em.medio{color:var(--ambar)}
 #mn-ficha-t em.mal{color:var(--rojo)}
 #mn-varios{flex:0 0 auto;min-width:64px;min-height:44px;border-radius:10px;background:rgba(255,255,255,.06);border:1.5px solid var(--fil);font-weight:700;font-size:13px}
 #mn-varios.on{border-color:var(--oro);color:var(--oro);background:rgba(233,192,99,.18)}
 /* BT1: los botones de texto de la ficha (no son órdenes): «Al tribuno» y «Bajar a pie» */
-#mn-ficha{flex-wrap:wrap}
-#mn-ficha-t{flex:1 1 150px}
-#mn-ficha-b{display:flex;gap:6px;flex:0 0 auto;margin-left:auto}
-#mn .mn-t{min-height:44px;padding:0 10px;border-radius:10px;background:rgba(255,255,255,.06);border:1.5px solid var(--fil);font-weight:700;font-size:13px;white-space:nowrap}
+#mn-ficha-b{display:flex;flex-wrap:wrap;gap:6px;flex:1 1 100%}
+#mn .mn-t{flex:1 1 auto;min-height:40px;padding:0 10px;border-radius:10px;background:rgba(255,255,255,.06);border:1px solid var(--fil);font:700 13px Georgia,serif;white-space:nowrap}
+#mn .mn-t:hover{border-color:var(--oro)}
+#mn .mn-t.on{border-color:var(--oro);color:var(--oro);background:rgba(233,192,99,.16)}
 #mn .mn-t.no{opacity:.45}
-/* BT1: la barra común de seis (estilo en .barra6, abajo); en la batalla grande va a la derecha de la ficha */
-#mn-ordenes{flex:0 0 auto;width:384px}
-/* «Formar…» abre las formas encima de la barra, sin cambiar sus botones */
-#mn-formas{position:absolute;right:8px;bottom:calc(100% + 6px);display:flex;flex-wrap:wrap;justify-content:flex-end;gap:5px;max-width:calc(100% - 16px);padding:6px;border-radius:12px;background:var(--vidrio);border:1.5px solid var(--oro)}
+/* BT2: centro: las seis órdenes en una placa de bronce y, debajo, la fila de tus manípulos */
+#mn-centro{grid-column:2;position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0}
+#mn-ordenes{width:min(100%,430px);padding:6px 10px 2px;border-radius:16px;background:linear-gradient(rgba(34,26,15,.9),rgba(16,12,8,.92));border:1px solid var(--fil);box-shadow:0 10px 30px rgba(0,0,0,.55)}
+#mn-tropas{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;max-width:100%}
+#mn-tropas:empty{display:none}
+#mn .mn-tr{width:44px;padding:3px 3px 4px;border-radius:8px;background:linear-gradient(#3a1611,#1f0c09);border:1px solid rgba(194,58,46,.7);display:flex;flex-direction:column;align-items:stretch;gap:2px;transition:transform .12s}
+#mn .mn-tr span{font:700 15px/1.05 Cinzel,Georgia,serif;color:#fff3dc;text-align:center;white-space:nowrap}
+#mn .mn-tr sub{font-size:9px;vertical-align:baseline;margin-left:1px;color:#e4d3ab}
+#mn .mn-tr i{display:block;height:3px;border-radius:2px;background:rgba(0,0,0,.55);overflow:hidden}
+#mn .mn-tr i b{display:block;height:100%;width:100%;background:#f1ead9}
+#mn .mn-tr i.m b{background:var(--verde)}
+#mn .mn-tr:hover{transform:translateY(-2px);border-color:var(--oro)}
+#mn .mn-tr.sel{border-color:var(--oro);box-shadow:0 0 0 1.5px var(--oro),0 0 12px rgba(233,192,99,.45);background:linear-gradient(#6e2a1d,#3b140f)}
+#mn .mn-tr.ofi span{color:var(--oro)}
+#mn .mn-tr.flojo i.m b{background:var(--rojo)}
+#mn .mn-tr.roto{border-style:dashed;opacity:.75}
+#mn .mn-tr.roto span{color:#ffb4a6}
+#mn .mn-tr.fuera{opacity:.28}
+/* «Formar…» abre las formas justo encima de las órdenes, en una fila, sin tapar nada más */
+#mn-formas{position:absolute;left:50%;bottom:calc(100% + 8px);transform:translateX(-50%);display:flex;flex-wrap:nowrap;gap:5px;max-width:calc(100vw - 20px);overflow-x:auto;padding:7px;border-radius:14px;background:linear-gradient(rgba(34,26,15,.95),rgba(16,12,8,.96));border:1.5px solid var(--oro);box-shadow:0 12px 34px rgba(0,0,0,.6);z-index:4}
 #mn .mn-f{min-height:46px;min-width:84px;padding:4px 8px;border-radius:11px;background:linear-gradient(#5e2118,#3b140f);border:1.5px solid var(--oro);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
-#mn .mn-f span{font-weight:800;font-size:14px}
+#mn .mn-f span{font-weight:800;font-size:14px;white-space:nowrap}
 #mn .mn-f small{font-size:10.5px;color:#e4d3ab;white-space:nowrap}
 #mn .mn-f.on{background:linear-gradient(#7c6020,#4a3910)}
 #mn .mn-f.b{background:linear-gradient(#3a2c14,#241b0d);border-color:var(--bronce)}
@@ -76,9 +106,13 @@
 
 /* en vertical: la ficha a lo ancho y las órdenes debajo, de tres en tres */
 @media (max-aspect-ratio:1/1){
-  #mn-abajo{flex-direction:column;align-items:stretch}
-  #mn-ficha{flex:0 0 auto}
-  #mn-ordenes{width:auto}
+  #mn-abajo{grid-template-columns:1fr;gap:6px}
+  #mn-ficha,#mn-centro,#mn-duelo{grid-column:1}
+  #mn-ordenes{width:100%}
+  #mn-tropas{display:none}
+  #mn-mapa{width:132px;height:88px}
+  #mn-hud>#mn-cinta{left:148px}
+  #mn-duelo{width:100%}
   #mn .mn-b1{min-width:64px;padding:0 9px}
   #mn-enpausa{display:none!important}
   #mn-cinta{max-width:calc(100% - 16px)}
@@ -135,11 +169,23 @@
 @keyframes barraLuz{0%,100%{box-shadow:0 0 0 2px rgba(233,192,99,.9),0 0 12px 3px rgba(233,192,99,.75)}50%{box-shadow:0 0 0 7px rgba(233,192,99,.25),0 0 26px 8px rgba(233,192,99,.55)}}
 @media (prefers-reduced-motion:reduce){.barra6 .orden.luz .aro{animation:none;box-shadow:0 0 0 4px rgba(233,192,99,.8)}}
 /* UNA-5: tu duelo en «Ojos del oficial»: cuatro botones grandes a la derecha, encima de las órdenes */
-#mn-duelo{position:absolute;right:calc(env(safe-area-inset-right) + 12px);bottom:calc(env(safe-area-inset-bottom) + 96px);display:grid;grid-template-columns:repeat(2,minmax(92px,auto));gap:8px;pointer-events:auto;z-index:3}
+/* BT2: ya no flota: es la tercera columna de abajo, en su placa; con las formas abiertas se aparta */
+/* BT2 (2.ª vuelta): pequeño y que se explique solo: un rótulo que dice qué pasa ahora y cuatro botones con dibujo, palabra y su tecla;
+   al pasar el ratón, para qué sirve cada uno. Late en oro cuando tienes a uno delante y puedes golpear */
+#mn-duelo{grid-column:3;justify-self:end;width:236px;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:6px 6px 5px;border-radius:12px;background:linear-gradient(rgba(34,26,15,.9),rgba(16,12,8,.92));border:1px solid var(--fil);box-shadow:0 10px 30px rgba(0,0,0,.55);pointer-events:auto}
 #mn-duelo[hidden]{display:none}
-#mn-duelo button{min-height:54px;padding:0 14px;border-radius:12px;background:rgba(40,14,10,.86);border:1.5px solid var(--fil);color:inherit;font:700 15px/1.1 inherit;touch-action:manipulation}
-#mn-duelo button:active{background:rgba(160,40,28,.9)}
-#mn-duelo button[data-duelo=escudo]{border-color:#c9a45a}
+#mn-duelo p{grid-column:1/-1;margin:0 0 1px;font:600 11.5px/1.25 Georgia,serif;color:#e4dac2;text-align:center}
+#mn-duelo.listo p{color:var(--oro);font-weight:700}
+#mn-duelo button{position:relative;display:flex;flex-direction:column;align-items:center;gap:1px;min-height:50px;padding:4px 0 3px;border-radius:9px;background:linear-gradient(#5e2118,#3b140f);border:1px solid var(--fil);color:#fff3dc;touch-action:manipulation}
+#mn-duelo button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+#mn-duelo button b{font:700 10.5px/1 Georgia,serif}
+#mn-duelo kbd{position:absolute;top:2px;right:3px;font:700 9px/1 system-ui,sans-serif;color:#cdbf9d;opacity:.8}
+#mn-duelo button[data-duelo=escudo],#mn-duelo button[data-duelo=empuja]{background:linear-gradient(#3a2c14,#241b0d)}
+#mn-duelo button:hover{border-color:var(--oro)}
+#mn-duelo button:active,#mn-duelo button.pulsa{background:rgba(160,40,28,.95);transform:scale(.94)}
+#mn-duelo.nadie button{opacity:.45}
+#mn-duelo.listo button[data-duelo=alto],#mn-duelo.listo button[data-duelo=bajo]{border-color:var(--oro);box-shadow:0 0 10px rgba(233,192,99,.5)}
+#mn.formas #mn-duelo{visibility:hidden}
 /* UNA-5: las dos decisiones del general, en bronce, junto a «Retirarse» */
 #mn-augurio{margin-left:auto}
 #mn-augurio~#mn-retirar{margin-left:0}

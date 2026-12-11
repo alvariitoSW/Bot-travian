@@ -28,6 +28,7 @@
     <button id="mn-devotio" class="mn-b1 mn-dios" type="button" data-decision="devotio" title="Una vez: tu general se sacrifica; el enemigo vacila y los tuyos se crecen">Devotio</button>
     <button id="mn-retirar" class="mn-b1" type="button">Retirarse</button>
   </div>
+  <canvas id="mn-mapa" width="220" height="146" aria-label="Minimapa: toca para llevar allí la vista"></canvas>
   <div id="mn-cinta"></div>
   <div id="mn-desp" hidden>
     <p>Despliegue · arrastra tus manípulos dentro de la zona roja</p>
@@ -35,12 +36,20 @@
     <button id="mn-desp-go" class="gordo" type="button">Al combate</button>
   </div>
   <div id="mn-aviso" hidden></div>
-  <div id="mn-duelo" hidden><button type="button" data-duelo="alto">Pegar alto</button><button type="button" data-duelo="bajo">Pegar bajo</button><button type="button" data-duelo="escudo">Escudo</button><button type="button" data-duelo="empuja">Empujar</button></div>
   <div id="mn-despues" hidden></div>
   <div id="mn-abajo">
     <div id="mn-ficha"><div id="mn-ficha-t"></div><div id="mn-ficha-b"><button id="mn-varios" class="mn-t" type="button" aria-pressed="false">Varios</button></div></div>
-    <div id="mn-ordenes" class="barra6"></div>
-    <div id="mn-formas" hidden></div>
+    <div id="mn-centro">
+      <div id="mn-formas" hidden></div>
+      <div id="mn-ordenes" class="barra6"></div>
+      <div id="mn-tropas" aria-label="Tus manípulos"></div>
+    </div>
+    <div id="mn-duelo" hidden><p id="mn-duelo-t">Eres el soldado del centro de la primera fila</p>
+      <button type="button" data-duelo="alto" title="Lanzada a la cara (tecla 1): hace daño, pero te deja abierto un momento"><svg viewBox="0 0 32 32"><path d="M6 26 L24 8 M18 8 h6 v6"/></svg><b>Alto</b><kbd>1</kbd></button>
+      <button type="button" data-duelo="bajo" title="Lanzada a las piernas (tecla 2): pasa bajo su escudo"><svg viewBox="0 0 32 32"><path d="M6 8 L24 24 M18 24 h6 v-6"/></svg><b>Bajo</b><kbd>2</kbd></button>
+      <button type="button" data-duelo="escudo" title="Cubrirte con el escudo (tecla 3): paras su golpe y quedas listo para devolverlo"><svg viewBox="0 0 32 32"><path d="M16 4 L26 8 V16 C26 22 21 26 16 28 C11 26 6 22 6 16 V8 Z"/></svg><b>Escudo</b><kbd>3</kbd></button>
+      <button type="button" data-duelo="empuja" title="Empujón con el escudo (tecla 4): lo desequilibra y corta su golpe"><svg viewBox="0 0 32 32"><path d="M6 9 L14 16 L6 23 M16 9 L24 16 L16 23"/></svg><b>Empujar</b><kbd>4</kbd></button>
+    </div>
   </div>
   <div id="mn-salir" class="velo" hidden>
     <h1>¿Retirarse?</h1>
@@ -339,7 +348,7 @@
       }
       L.sort((a, b) => b.p - a.p);
       /* ni encima de la ficha, la barra de órdenes, las formas o la barra de arriba */
-      const Z = ['ficha', 'ordenes', 'formas', 'arriba'].map(k => $(k)).filter(e => e && !e.hidden && e.offsetParent !== null).map(e => { const r = e.getBoundingClientRect(); return { l: r.left, r: r.right, t: r.top, b: r.bottom }; });
+      const Z = ['ficha', 'ordenes', 'formas', 'arriba', 'mapa', 'duelo', 'tropas'].map(k => $(k)).filter(e => e && !e.hidden && e.offsetParent !== null).map(e => { const r = e.getBoundingClientRect(); return { l: r.left, r: r.right, t: r.top, b: r.bottom }; });
       const enZona = a => Z.some(z => a.l < z.r && a.r > z.l && a.t < z.b && a.b > z.t);
       const pisa = (a, b) => { const ox = Math.min(a.r, b.r) - Math.max(a.l, b.l), oy = Math.min(a.b, b.b) - Math.max(a.t, b.t); return ox > 0 && oy > 0 && ox * oy > 0.12 * Math.min((a.r - a.l) * (a.b - a.t), (b.r - b.l) * (b.b - b.t)); };
       for (const a of L) { if (!amontona && ((a.p < 1e6 && distintivos.some(b => pisa(a, b))) || enZona(a))) oculto.add(a.id); else distintivos.push(a); }
@@ -349,7 +358,8 @@
       for (const u of S.man) { const p0 = previo[u.id] || u; if (!(u.estado === 'fuera' || u.estado === 'caida' || u.n <= 0)) pos[u.id] = { x: p0.x + (u.x - p0.x) * al, z: -(p0.y + (u.y - p0.y) * al) }; }
       despeja(pos);
       for (const u of S.man) { const p0 = previo[u.id] || u, fuera = u.estado === 'fuera' || u.estado === 'caida' || u.n <= 0 || oculto.has(u.id);
-        estandartes.pon(u.id, p0.x + (u.x - p0.x) * al, -(p0.y + (u.y - p0.y) * al), celdaDe[u.id] || 0, u.lado, fuera ? -1 : sel.includes(u.id) ? 1 : vivo(u) ? 0 : 2); }
+        const ap = aparta[u.id] || { x: 0, y: 0 };   /* BT2: con su bloque, si se apartó del rival */
+        estandartes.pon(u.id, p0.x + (u.x - p0.x) * al + ap.x, -(p0.y + (u.y - p0.y) * al + ap.y), celdaDe[u.id] || 0, u.lado, fuera ? -1 : sel.includes(u.id) ? 1 : vivo(u) ? 0 : 2); }
       estandartes.fin(camara, alto, Tv + performance.now() / 4000);
     }
     function texturaRect() {
@@ -375,11 +385,33 @@
     /* UNA-5 · el empuje a oleadas (como en el muro): el bloque trabado va y viene medio paso, cada manípulo a su compás; las de detrás, con retraso */
     const ola = (u, fila) => Math.sin(Tv * 1.5 + u.id * 1.7 - fila * 0.45) * 0.28 * TALLA;
     /* mueve las figuras hacia su sitio. dt = segundos de batalla (0 en pausa); salto = colocarlas ya (tras saltar tiempo) */
+    /* BT2 · cara a cara, sin meterse unos en otros. El simulador lleva bloques: al chocar (y más al cargar de lado) los rectángulos se
+       montan unos metros y las figuras de los dos bandos se mezclaban en un amasijo. Aquí, solo en lo que se ve, cada pareja trabada se
+       separa a lo largo de la línea entre sus centros lo justo para que entre las dos primeras filas quede un paso (HUECO_FR): cada bloque
+       retrocede la mitad, entero, sin deshacer sus filas. Lo que se juega (bajas, moral, empuje) no cambia */
+    const HUECO_FR = 1.15 * TALLA, aparta = [];
+    function apartar(al) {
+      aparta.length = 0; if (!S.cont) return;
+      const P = []; for (const u of S.man) { const p0 = previo[u.id] || u; P[u.id] = { x: p0.x + (u.x - p0.x) * al, y: p0.y + (u.y - p0.y) * al, a: mezclaAng(p0.a, u.a, al) }; }
+      const medio = (u, nx, ny) => { const a = P[u.id].a, c = Math.cos(a), s = Math.sin(a); return Math.abs(nx * c + ny * s) * Sim.fondo(u) / 2 + Math.abs(nx * s - ny * c) * Sim.frente(u) / 2; };   /* medio ancho del rectángulo visto a lo largo de n */
+      for (const u of S.man) {
+        const cs = S.cont[u.id]; if (!cs || !cs.length || u.estado === 'fuera' || u.estado === 'caida') continue;
+        for (const c of cs) {
+          if (c.id < u.id) continue; const v = S.man[c.id]; if (!v || v.estado === 'fuera' || v.estado === 'caida') continue;
+          const A = P[u.id], B = P[v.id], dx = B.x - A.x, dy = B.y - A.y, D = Math.hypot(dx, dy) || 0.01, nx = dx / D, ny = dy / D;
+          const sobra = medio(u, nx, ny) + medio(v, -nx, -ny) + HUECO_FR - D; if (sobra <= 0) continue;
+          const k = Math.min(sobra, 8) / 2;   /* como mucho 4 m cada uno: más sería un salto feo */
+          const au = aparta[u.id] || (aparta[u.id] = { x: 0, y: 0 }), av = aparta[v.id] || (aparta[v.id] = { x: 0, y: 0 });
+          au.x -= nx * k; au.y -= ny * k; av.x += nx * k; av.y += ny * k;
+        }
+      }
+    }
     function colocar(dt, salto) {
       const al = Math.max(0, Math.min(1, acum / PASO));
+      apartar(al);
       for (const u of S.man) {
         const m = mans[u.id]; if (!m) continue;
-        const p0 = previo[u.id] || u, px = p0.x + (u.x - p0.x) * al, py = p0.y + (u.y - p0.y) * al, pa = mezclaAng(p0.a, u.a, al);
+        const p0 = previo[u.id] || u, ap = aparta[u.id], px = p0.x + (u.x - p0.x) * al + (ap ? ap.x : 0), py = p0.y + (u.y - p0.y) * al + (ap ? ap.y : 0), pa = mezclaAng(p0.a, u.a, al);
         let quiero = u.estado === 'caida' ? 0 : u.n <= 0 ? 0 : Math.max(1, Math.ceil(u.n / m.por - 0.35));
         if (u.estado === 'fuera') { for (const f of m.vivos) f.est = 2; m.vivos = []; continue; }
         const lucha = !!(S.cont && S.cont[u.id] && S.cont[u.id].length);
@@ -392,7 +424,7 @@
         const F = Sim.frente(u), Df = Sim.fondo(u), c = Math.cos(pa), s = Math.sin(pa), yaw = yawDe(pa), n = m.vivos.length, roto = !vivo(u);
         const tira = u.tirando >= 0, rapido = /^(elefantes|equites|numidas|jinetes|tesalios|general)$/.test(u.tropa);
         for (let i = 0; i < n; i++) {
-          const f = m.vivos[i], [lx0, ly0, fila, su] = sitio(m, u, i, n, F, Df), lx = lx0 + f.jx * su * 2, ly = ly0 + f.jy * su * 2 + (lucha && !roto ? ola(u, fila) : 0);
+          const f = m.vivos[i], [lx0, ly0, fila, su0] = sitio(m, u, i, n, F, Df), su = lucha && !roto ? su0 * 0.35 : su0, lx = lx0 + f.jx * su * 2,   /* BT2: trabados, las filas se aprietan (sin desorden de marcha) */ ly = ly0 + f.jy * su * 2 + (lucha && !roto ? ola(u, fila) : 0);
           const tx = px + lx * s + ly * c, ty = py - lx * c + ly * s, TX = tx, TZ = -ty;
           const k = salto || dt <= 0 ? (salto ? 1 : 0) : 1 - Math.exp(-dt * 5);
           const ox = f.x, oz = f.z; f.x += (TX - f.x) * k; f.z += (TZ - f.z) * k;
@@ -401,7 +433,7 @@
           let yawM = yaw; const atras = dd > 1e-3 && (dx * Math.sin(yaw) + dz * Math.cos(yaw)) < -0.3 * dd;
           if (roto && dd > 1e-3) yawM = Math.atan2(dx, dz);
           f.yaw = salto ? yawM : mezclaAng(f.yaw, yawM, Math.min(1, dt * 4));
-          f.marcha = f.ve < 0.35 ? 0 : f.ve > (rapido ? 5 : 2.6) ? 2 : 1;
+          f.marcha = f.ve < 0.35 || (lucha && !roto && u.orden !== 'retirar') ? 0 : f.ve > (rapido ? 5 : 2.6) ? 2 : 1;   /* BT2: trabados no corren en el sitio (el paso atrás de «apartar» no es una marcha) */
           if (f.marcha) f.fase += (atras ? -1 : 1) * dd / (f.marcha === 2 ? 2.4 : 1.5) / TALLA;
           f.fila = fila; f.lucha = lucha && fila === 0 && !roto; f.tira = tira && !roto; f.forma = u.forma; f.aguanta = u.orden === 'aguantar' || u.postura === 'escudos';
         }
@@ -598,7 +630,7 @@
       /* BT1: las etiquetas no se pisan ni asoman encima de la ficha, la barra de órdenes, la de arriba o los avisos */
       const camK = Math.round(camara.position.x * 10) + ',' + Math.round(camara.position.y * 10) + ',' + Math.round(camara.position.z * 10) + ',' + ancho + 'x' + alto, ahoraE = performance.now();   /* BT1: cada ~100 ms o si la cámara cambia (no cada cuadro) */
       if (mods.RO && (camK !== sepCam || ahoraE - sepT > 100)) sepCam = camK, sepT = ahoraE;
-      if (mods.RO && sepT === ahoraE) mods.RO.separaEstandartes($('capa'), { zonas: [$('abajo'), $('arriba'), $('formas')], fijos: [$('aviso'), $('cinta')], pila: 2, peso: (e, r) => (e.classList.contains('sel') ? 100 : 0) + (e.classList.contains('ene') ? 0 : 10) + r.bottom / alto });   /* como mucho dos en torre: sobran las del rival más lejanas */
+      if (mods.RO && sepT === ahoraE) mods.RO.separaEstandartes($('capa'), { zonas: [$('abajo'), $('arriba'), $('formas'), $('mapa')], fijos: [$('aviso'), $('cinta')], pila: 2, peso: (e, r) => (e.classList.contains('sel') ? 100 : 0) + (e.classList.contains('ene') ? 0 : 10) + r.bottom / alto });   /* como mucho dos en torre: sobran las del rival más lejanas */
     }
 
     /* UNA-3c: bajo el estandarte de cada manípulo tuyo, por qué flaquea («Moral 34 · le pillan el flanco») o que huye.
@@ -638,18 +670,22 @@
       const t = Math.floor(S.t), reloj = Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); if ($('reloj').textContent !== reloj) $('reloj').textContent = reloj;
       const ft = $('ficha-t');
       let html = '', fb = '', formas = '';
-      if (!sel.length) { html = '<span class="ayuda">Toca un manípulo tuyo (rojo) y luego dónde ir. Arrastra el campo para mirar; pellizca para acercar.</span>'; verFormas = false; }
-      else if (!vivo(S.man[sel[0]])) { const u = S.man[sel[0]]; html = '<b>' + esc(u.nom) + '</b> <em class="mal">huyen</em><br><span>' + (u.rehacer ? 'Van a rehacerse donde marcaste.' : 'Toca un sitio detrás de los tuyos: se rehacen allí.') + '</span>'; verFormas = false; }
+      if (!sel.length) { html = '<span class="ayuda">Toca un manípulo tuyo (rojo) o su tarjeta de abajo, y luego dónde ir. Dos toques en la tarjeta te llevan a él. Arrastra el campo para mirar; la rueda acerca.</span>'; verFormas = false; }
+      else if (!vivo(S.man[sel[0]])) { const u = S.man[sel[0]]; html = '<span class="mn-escu">' + esc(letra(u)) + '</span><span class="mn-fi"><b>' + esc(u.nom) + '</b><span class="mn-sel"><em class="mal">huyen</em></span><span class="mn-cif">' + (u.rehacer ? 'Van a rehacerse donde marcaste.' : 'Toca un sitio detrás de los tuyos: se rehacen allí.') + '</span></span>'; verFormas = false; }
       else {
         const us = sel.map(i => S.man[i]);
         if (us.length === 1) {
           const u = us[0], p = Sim.palabras(u, S), tono = { firme: 'bien', duda: 'medio', rompe: 'mal' }[p.animo] || '', tc = { fresca: 'bien', cansada: 'medio', agotada: 'mal' }[p.cansancio] || '', tb = { ganando: 'bien', igualado: 'medio', perdiendo: 'mal' }[p.combate] || '';
-          html = '<b>' + esc(u.nom) + '</b> <small>' + esc(FORMAS[u.forma].n) + (u.cambio > 0 ? ' (formando)' : '') + ' · ' + (u.mando === 'jugador' ? 'lo llevas tú' : 'lo lleva el tribuno') + '</small><br>' +
-            '<span>' + Math.round(u.n) + ' en pie' + (u.her ? ' · ' + Math.round(u.her) + ' heridos' : '') + (u.muertos ? ' · ' + Math.round(u.muertos) + ' muertos' : '') + ' de ' + u.n0 + '</span> <em class="' + tono + '">' + esc(p.animo) + '</em> <em class="' + tc + '">' + esc(p.cansancio) + '</em>' + (p.combate ? ' <em class="' + tb + '">' + esc(p.combate) + '</em>' : '');
-        } else html = '<b>' + us.length + ' manípulos</b><br><span>' + Math.round(us.reduce((s, u) => s + u.n, 0)) + ' hombres</span>';
+          /* BT2: la ficha como una tarjeta: escudo con la letra, nombre, quién lo lleva, la barra de hombres (sanos, heridos, caídos) y tres sellos */
+          const pS = Math.round(Math.max(0, u.n - (u.her || 0)) / u.n0 * 100), pH = Math.round(Math.min(u.n, u.her || 0) / u.n0 * 100);
+          html = '<span class="mn-escu">' + esc(letra(u)) + '</span><span class="mn-fi"><b>' + esc(u.nom) + '</b><small>' + esc(FORMAS[u.forma].n) + (u.cambio > 0 ? ' (formando)' : '') + ' · ' + (u.mando === 'jugador' ? 'lo llevas tú' : 'lo lleva el tribuno') + '</small>' +
+            '<i class="mn-hom" title="Sanos, heridos y caídos"><b style="width:' + pS + '%"></b><u style="width:' + pH + '%"></u></i>' +
+            '<span class="mn-cif">' + Math.round(u.n) + ' en pie' + (u.her ? ' · ' + Math.round(u.her) + ' heridos' : '') + ' · ' + Math.round(u.muertos || 0) + ' caídos de ' + u.n0 + '</span>' +
+            '<span class="mn-sel"><em class="' + tono + '">' + esc(p.animo) + '</em><em class="' + tc + '">' + esc(p.cansancio) + '</em>' + (p.combate ? '<em class="' + tb + '">' + esc(p.combate) + '</em>' : '') + '</span></span>';
+        } else html = '<span class="mn-escu">' + us.length + '</span><span class="mn-fi"><b>' + us.length + ' manípulos</b><small>' + Math.round(us.reduce((s, u) => s + u.n, 0)) + ' hombres en pie</small><span class="mn-sel">' + us.map(u => '<em>' + esc(letra(u)) + '</em>').join('') + '</span></span>';
         if (us.some(u => u.mando === 'jugador')) { const no = puedeYa({ tipo: 'devolver' }); fb += '<button type="button" class="mn-t' + (no ? ' no' : '') + '" data-devolver="1" data-no="' + esc(no) + '">Al tribuno</button>'; }
         { const no = us.some(u => (u.cola || []).length < Sim.COLA_MAX) ? '' : 'Ya tienen tres órdenes pendientes'; fb += '<button type="button" class="mn-t' + (no ? ' no' : '') + (modoDespues ? ' on' : '') + '" data-despues="1" data-no="' + esc(no) + '">Después…</button>'; }   /* UNA-3b */
-        if (us.length === 1 && us[0].lado === 0) fb += '<button type="button" class="mn-t' + (oficial === us[0].id ? ' on' : '') + '" data-oficial="1">' + (oficial === us[0].id ? 'Subir a la colina' : 'Ojos del oficial') + '</button>';
+        if (us.length === 1 && us[0].lado === 0 && oficial !== us[0].id) fb += '<button type="button" class="mn-t" data-oficial="1">Ojos del oficial</button>';   /* BT2: «Subir a la colina» solo arriba, no repetido aquí */
         /* UNA-4: en la misma batalla (antes «Bajar a pie» abría otra escena) */
         if (!$('desp').hidden) fb += '<button type="button" class="mn-t" data-gira="1" aria-label="Girar a la izquierda">⟲ Girar</button><button type="button" class="mn-t" data-gira="-1" aria-label="Girar a la derecha">Girar ⟳</button>';   /* CG5a: girar al desplegar */
         if (verFormas) {
@@ -673,9 +709,80 @@
         $('varios').insertAdjacentHTML('beforebegin', fb);
         $('varios').setAttribute('aria-pressed', varios ? 'true' : 'false'); $('varios').classList.toggle('on', varios);
       }
+      el.classList.toggle('formas', !!formas);   /* BT2: con las formas abiertas, el duelo se aparta (no se pisan) */
+      pintarTropas(); pintarMapa();
+      if (oficial != null) {   /* BT2: el rótulo del golpe dice qué pasa ahora, para que se entienda solo */
+        const d = ofFig && ofFig.est === 0 && ofFig.lucha && ofFig.du && ofFig.du.rival ? ofFig.du : null;
+        const tx = !ofFig || ofFig.est !== 0 ? 'Tu soldado ha caído: el siguiente toma su sitio' : !d ? 'Eres el del centro de la primera fila · nadie delante aún' : d.st === 'guardia' || d.st === 'rehace' ? 'Tienes uno delante: ¡golpea!' : 'Espera a recuperarte…';
+        const pt = $('duelo-t'); if (pt.textContent !== tx) pt.textContent = tx;
+        $('duelo').classList.toggle('listo', !!d && (d.st === 'guardia' || d.st === 'rehace'));
+        $('duelo').classList.toggle('nadie', !d);
+      }
       void est;
     }
     const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+    const letra = u => String(nombreTropa(u.tropa)).trim().charAt(0).toUpperCase();   /* la misma inicial que su estandarte */
+    /* BT2: la fila de tus manípulos (como las tarjetas de unidad de Total War): tocar una elige ese manípulo (con «Varios», suma o
+       quita); tocarla dos veces lleva la cámara a él. Cada tarjeta: la inicial, el número romano y dos rayas (hombres y moral) */
+    let tropasHechas = '';
+    function pintarTropas() {
+      const box = $('tropas'), mios = S.man.filter(u => u.lado === 0), ids = mios.map(u => u.id).join(',');
+      if (ids !== tropasHechas) {
+        tropasHechas = ids;
+        box.innerHTML = mios.map(u => { const num = (String(u.nom).match(/\b([IVXL]+)$/) || [, ''])[1]; return '<button type="button" class="mn-tr" data-id="' + u.id + '" title="' + esc(u.nom) + '"><span>' + esc(letra(u)) + '<sub>' + esc(num) + '</sub></span><i><b></b></i><i class="m"><b></b></i></button>'; }).join('');
+      }
+      for (const b of box.children) {
+        const u = S.man[+b.dataset.id]; if (!u) continue;
+        const fuera = u.estado === 'fuera' || u.estado === 'caida', cl = 'mn-tr' + (sel.includes(u.id) ? ' sel' : '') + (fuera ? ' fuera' : !vivo(u) ? ' roto' : u.moral < 0.4 ? ' flojo' : '') + (oficial === u.id ? ' ofi' : '');
+        if (b.className !== cl) b.className = cl;
+        const [h, m] = b.querySelectorAll('i b'), wh = Math.round(Math.max(0, u.n / u.n0) * 100) + '%', wm = Math.round(Math.max(0, Math.min(1, u.moral)) * 100) + '%';
+        if (h.style.width !== wh) h.style.width = wh; if (m.style.width !== wm) m.style.width = wm;
+      }
+    }
+    /* BT2 · minimapa arriba a la izquierda (lo pidió el jugador): el trozo del campo donde están los ejércitos, cada manípulo como su
+       rectángulo (rojo los tuyos, el color del rival los suyos, oro el elegido, apagados los que huyen) y un triángulo con hacia dónde
+       mira tu vista. Tocarlo lleva la vista allí (desde la colina; en «Ojos del oficial», primero sube) */
+    const MAPA = { x0: -200, x1: 200, y0: -130, y1: 130, t: 0 };
+    function pintarMapa(forzar) {
+      const cv = $('mapa'); if (!cv || cv.offsetParent === null) return;
+      const ahora = performance.now(); if (!forzar && ahora - MAPA.t < 150) return; MAPA.t = ahora;
+      const W = cv.width, H = cv.height, g = cv.getContext('2d'), en = S.man.filter(u => u.estado !== 'fuera' && u.estado !== 'caida');
+      if (en.length) {   /* el encuadre sigue a los ejércitos, suave, con 45 m de holgura y nunca menos de 260 m de ancho */
+        let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; for (const u of en) { x0 = Math.min(x0, u.x); x1 = Math.max(x1, u.x); y0 = Math.min(y0, u.y); y1 = Math.max(y1, u.y); }
+        let cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, w = Math.max(260, x1 - x0 + 90), h = Math.max(w * H / W, y1 - y0 + 90); w = Math.max(w, h * W / H); h = w * H / W;
+        const k = forzar ? 1 : 0.15; MAPA.x0 += (cx - w / 2 - MAPA.x0) * k; MAPA.x1 += (cx + w / 2 - MAPA.x1) * k; MAPA.y0 += (cy - h / 2 - MAPA.y0) * k; MAPA.y1 += (cy + h / 2 - MAPA.y1) * k;
+      }
+      const sx = W / (MAPA.x1 - MAPA.x0), aX = x => (x - MAPA.x0) * sx, aY = y => (MAPA.y1 - y) * sx;   /* arriba del mapa = hacia el rival, como en la pantalla */
+      g.clearRect(0, 0, W, H);
+      for (const u of en) {
+        const F = Math.max(6, Sim.frente(u) * sx), D = Math.max(4, Sim.fondo(u) * sx), es = sel.includes(u.id), roto = !vivo(u);
+        g.save(); g.translate(aX(u.x), aY(u.y)); g.rotate(-u.a + Math.PI / 2);
+        g.globalAlpha = roto ? 0.45 : 1; g.fillStyle = es ? '#e9c063' : u.lado ? '#' + new THREE.Color(COLOR[1]).getHexString() : '#d2402f';
+        g.fillRect(-F / 2, -D / 2, F, D); g.fillStyle = 'rgba(255,243,220,.9)'; g.fillRect(-F / 2, -D / 2, F, Math.max(1, D * 0.25));   /* el frente, claro */
+        g.restore();
+      }
+      /* la vista: dónde mira la cámara y hacia dónde */
+      const e = camara.matrixWorld.elements, dx = -e[8], dz = -e[10], cp = camara.position, t = cp.y > 1 && e[9] > 0.05 ? cp.y / e[9] : 40;
+      const vx = cp.x + dx * t, vy = -(cp.z + dz * t), px = aX(vx), py = aY(vy), ang = Math.atan2(-dz, dx);
+      g.save(); g.translate(Math.max(6, Math.min(W - 6, px)), Math.max(6, Math.min(H - 6, py))); g.rotate(-ang + Math.PI / 2);
+      g.beginPath(); g.moveTo(0, -9); g.lineTo(6, 6); g.lineTo(-6, 6); g.closePath(); g.fillStyle = 'rgba(255,243,220,.85)'; g.fill(); g.lineWidth = 1.5; g.strokeStyle = '#1f170b'; g.stroke(); g.restore();
+    }
+    $('mapa').addEventListener('pointerdown', e => {
+      if (!lista) return; e.preventDefault(); e.stopPropagation();
+      const cv = $('mapa'), r = cv.getBoundingClientRect(), sx = (MAPA.x1 - MAPA.x0) / r.width, x = MAPA.x0 + (e.clientX - r.left) * sx, y = MAPA.y1 - (e.clientY - r.top) * sx;
+      if (oficial != null) subirColina();
+      if (cine) cine.libre(); cam.x = x; cam.z = -y; ponCamara(); pintarMapa(true);
+    });
+    let tropaT = 0, tropaId = -1;
+    function tocaTropa(id) {
+      const u = S.man[id]; if (!u || !lista) return;
+      if (u.estado === 'fuera' || u.estado === 'caida') { aviso(u.nom + ': ya no están en el campo'); return; }
+      const ahora = performance.now(), doble = tropaId === id && ahora - tropaT < 450; tropaT = ahora; tropaId = id;
+      if (doble) { if (cine) cine.libre(); cam.x = u.x; cam.z = -u.y; cam.d = Math.min(cam.d, 160); ponCamara(); return; }
+      if (varios) sel = sel.includes(id) ? sel.filter(i => i !== id) : sel.concat([id]);
+      else sel = [id];
+      modoDespues = null; verFormas = false; cierraDespues(); pintarHud(true);
+    }
     let avisoHasta = 0;
     function aviso(txt) { const a = $('aviso'); a.textContent = txt; a.hidden = false; avisoHasta = performance.now() + 2600; }
     function ordenar(o) {
@@ -720,6 +827,7 @@
       if (b.dataset.devolver) ordenar({ tipo: 'devolver' });
     });
     $('varios').addEventListener('click', () => { varios = !varios; pintarHud(true); });
+    $('tropas').addEventListener('click', e => { const b = e.target.closest('button[data-id]'); if (b) tocaTropa(+b.dataset.id); });
     /* ---------- LP7: «Bajar a pie» con el control del bloque (LP0, «Sí, aprobado»). Mandas tu manípulo, no a un hombre: la escena
        de «Manípulo a pie» (gobierno/maquetas/bloque/, LP3–LP5a: dibujar el frente con el dedo, cuatro órdenes que se iluminan,
        pellizco a la vista del oficial, «Datos ▾», física) se abre en una capa encima, con las fuerzas de aquí: tu manípulo, el
@@ -1054,6 +1162,17 @@
     }
     lienzo.addEventListener('pointerdown', abajo); lienzo.addEventListener('pointermove', mueve); lienzo.addEventListener('pointerup', arriba); lienzo.addEventListener('pointercancel', arriba);
     $('subir').addEventListener('click', subirColina);
+    /* BT2: en el PC, el golpe también con las teclas 1 a 4 (y Esc sube a la colina) */
+    const TECLA_DUELO = { Digit1: 'alto', Digit2: 'bajo', Digit3: 'escudo', Digit4: 'empuja', Numpad1: 'alto', Numpad2: 'bajo', Numpad3: 'escudo', Numpad4: 'empuja' };
+    const teclas = e => {
+      if (!el.isConnected) { window.removeEventListener('keydown', teclas); return; }
+      if (!lista || oficial == null || e.repeat || /INPUT|TEXTAREA/.test((e.target && e.target.tagName) || '')) return;
+      if (e.code === 'Escape') { subirColina(); return; }
+      const k = TECLA_DUELO[e.code]; if (!k) return; e.preventDefault();
+      const b = $('duelo').querySelector('[data-duelo="' + k + '"]'); if (b) { b.classList.add('pulsa'); setTimeout(() => b.classList.remove('pulsa'), 160); }
+      const no = tuDuelo(k); if (no) aviso(no);
+    };
+    window.addEventListener('keydown', teclas);
     $('duelo').addEventListener('pointerdown', e => { const b = e.target.closest('button[data-duelo]'); if (!b || !lista) return; e.preventDefault(); const no = tuDuelo(b.dataset.duelo); if (no) aviso(no); });   /* UNA-5: al apretar, sin esperar a soltar (el golpe sale ya) */
     lienzo.addEventListener('wheel', e => { e.preventDefault(); if (apie) return; if (oficial != null) { if (e.deltaY > 0) subirColina(); return; } if (cine) cine.libre(); cam.d *= Math.exp(e.deltaY * 0.0012); ponCamara(); }, { passive: false });
 
@@ -1144,11 +1263,24 @@
       camara.position.copy(OFP); camara.lookAt(OFL); camara.updateMatrixWorld();
     }
     function pinta(dt) { nCuadros++; if (oficial != null) { tickOficial(); camOficial(); } else if (cine) cine.tick(); pintarSuelo(); pintarFiguras(); pintarEstandartes(); if (entorno) entorno.tick(dt || 0, S, Sim, camara, alto * dpr); renderer.render(escena, camara); pintarBarras(); }
+    /* BT2: resolución que se adapta. En un PC flojo la tarjeta no da para pintar el choque de cerca a pantalla entera (medido: 21
+       cuadros a resolución llena, 38 a la mitad). Si va por debajo de ~30 cuadros, se pinta a menos píxeles (hasta el 55 %) y la
+       página lo estira; si sobra, se vuelve a subir. Lo que se juega no cambia: solo la nitidez */
+    const DPR0 = dpr; let escRes = 1, resT = 0, resN = 0, resS = 0;
+    function resolucion(real) {
+      if (!(real > 0) || real > 0.25) return;   /* pestaña escondida o un tirón suelto: no cuenta */
+      resS += real; resN++; resT += real; if (resT < 1.5) return;
+      const media = resS / resN; resT = resS = resN = 0; let nueva = escRes;
+      if (media > 1 / 30 && escRes > 0.56) nueva = Math.max(0.55, escRes - (media > 1 / 18 ? 0.2 : 0.1));
+      else if (media < 1 / 50 && escRes < 1) nueva = Math.min(1, escRes + 0.1);
+      if (nueva !== escRes) { escRes = nueva; dpr = DPR0 * escRes; renderer.setPixelRatio(dpr); }
+    }
     let raf = 0, antes = 0, tHud = 0;
     function cuadro(ahora) {
       if (cerrado) return; raf = requestAnimationFrame(cuadro);
       const real = Math.max(0, (ahora - antes) / 1000 || 0); antes = ahora;
       if (!lista) return;
+      resolucion(real);
       if (banda && !S.pausa && S.fase !== 'fin') banda.tic(Math.min(0.1, real) * vel, () => root.Banda.resumenSim(S), () => S.man.some(u => u.lado === 0 && u.estado === 'duda'));
       ambiente(Math.min(0.1, real) * vel);   /* SON4-5: música y fragor siguen también a pie */
       if (apie) return;   /* LP7: a pie pinta la capa; aquí no se dibuja (un solo lienzo trabajando) */
@@ -1203,7 +1335,7 @@
     /* ganchos para las pruebas y las capturas (a pocos fotogramas por segundo todo funciona igual) */
     const gancho = window.__mn = {
       get lista() { return lista; }, get cerrado() { return cerrado; }, get S() { return S; }, Sim,
-      estado: () => ({ t: S.t, fin: S.fase === 'fin', res: S.resultado, sel: sel.slice(), pausa: S.pausa, vel, cam: Object.assign({}, cam), tri: renderer.info.render.triangles, llamadas: renderer.info.render.calls,
+      estado: () => ({ nitidez: escRes, t: S.t, fin: S.fase === 'fin', res: S.resultado, sel: sel.slice(), pausa: S.pausa, vel, cam: Object.assign({}, cam), tri: renderer.info.render.triangles, llamadas: renderer.info.render.calls,
         figuras: figs.filter(f => f.est === 0).length, caidas: figs.filter(f => f.est === 1).length, niveles: [0, 1, 2, 3].map(k => figs.filter(f => f.est !== 2 && f.nv === k).length) }),
       duelos: () => { const c = {}; let par = null; for (const f of figs) { const s = LUCHA && f.est === 0 && f.lucha && f.du && f.du.rival ? f.du.st : null; if (!s) continue; c[s] = (c[s] || 0) + 1; if (!par) par = { x: (f.x + f.du.rival.x) / 2, z: (f.z + f.du.rival.z) / 2 }; } return { estados: c, par }; },   /* UNA-1: cuántos hay en cada fase del duelo y dónde está uno */
       distintivos: () => distintivos.map(d => ({ id: d.id, l: d.l, r: d.r, t: d.t, b: d.b })), amontona: v => { amontona = !!v; },   /* BT1: lo lee el juez (amontona: sin despejar, para ver que el juez lo pilla) */
@@ -1220,6 +1352,7 @@
       /* para pruebas del dedo: el punto de pantalla (px CSS) de un manípulo */
       pantalla: id => { const u = S.man[id]; V3.set(u.x, 0, -u.y).project(camara); return { x: (V3.x + 1) / 2 * ancho, y: (1 - V3.y) / 2 * alto }; },
       terminar, ver: () => verFormas,
+      escena: () => escena, render: () => renderer,   /* BT2: para medir qué pesa en la tarjeta gráfica (pruebas) */
       /* UNA-3: tocar en un punto de pantalla (px CSS), abrir «Después…», elegir su opción, las flechas del suelo y el rótulo de moral */
       toca: (x, y) => { const r = lienzo.getBoundingClientRect(); tocar(r.left + x, r.top + y); return sel.slice(); },
       sueloEn: (x, y) => { const r = lienzo.getBoundingClientRect(); return suelo(r.left + x, r.top + y); },
