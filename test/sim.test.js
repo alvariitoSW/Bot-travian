@@ -839,7 +839,8 @@ assert(G.cityGen('carthago', 149) && G.cityGen('carthago', 146), 'Asdrúbal defi
   const una = JSON.stringify(v); assert(G.migrarES20(v) === false && JSON.stringify(v) === una, 'idempotente');
   assert(G.pasarEstacion() && v.t === 9, 'el siguiente «Pasar estación» la completa'); }
 // Barrios (P67, CN6): camino sin ciudad nueva (servicios de la ciudad: grano, agua, templo, mercado, lujo)
-{ G.usarCiudad(null); const s = G.newGame('Barrio'), c = s.cities.roma; G.state = s;   // sin ciudad nueva el agua se da por cubierta (CN10 retiró el acueducto)
+{ const lujo0 = D.LUJO; D.LUJO = ['vino', 'purpura', 'plata'];   /* CI-A1: este camino viejo se prueba sin el aceite y la lana del campo como lujo */
+  G.usarCiudad(null); const s = G.newGame('Barrio'), c = s.cities.roma; G.state = s;   // sin ciudad nueva el agua se da por cubierta (CN10 retiró el acueducto)
   const cierra = () => { s.t = Math.floor(s.t) + 1; G.cierreMes(); };
   assert.strictEqual(c.barrio, 1); assert.strictEqual(c.bdef, 0); assert.strictEqual(G.barrioInfo(c).nivel, 1); assert.deepStrictEqual(G.barrioInfo(c).barrios, [], 'sin ciudad nueva no hay lista de barrios');
   assert.deepStrictEqual(Object.keys(D.BARRIO_SERV), ['grano', 'agua', 'templo', 'mercado', 'lujo'], 'ocio y termas se sustituyen por mercado');
@@ -857,7 +858,7 @@ assert(G.cityGen('carthago', 149) && G.cityGen('carthago', 146), 'Asdrúbal defi
   // bajar: tarda BARRIO_RETRASO meses; recuperar reinicia
   c.b.templo = 0; assert.strictEqual(G.barrioInfo(c).objetivo, 2); assert.strictEqual(G.barrioInfo(c).meses, D.BARRIO_RETRASO);
   cierra(); cierra(); assert.strictEqual(c.barrio, 3); assert.strictEqual(c.bdef, 2); c.b.templo = 1; cierra(); assert.strictEqual(c.bdef, 0); assert.strictEqual(c.barrio, 3, 'recuperar no baja');
-  c.b.templo = 0; for (let i = 0; i < D.BARRIO_RETRASO; i++) cierra(); assert.strictEqual(c.barrio, 2, 'baja tras el retraso'); assert.strictEqual(c.bdef, 0);
+  c.b.templo = 0; for (let i = 0; i < D.BARRIO_RETRASO; i++) cierra(); assert.strictEqual(c.barrio, 2, 'baja tras el retraso'); assert.strictEqual(c.bdef, 0); D.LUJO = lujo0;
   // migración de partida vieja
   const st = {}; global.localStorage = { getItem: () => JSON.stringify(st.s), setItem() {} };
   const v = JSON.parse(JSON.stringify(s)); for (const id in v.cities) { delete v.cities[id].barrio; delete v.cities[id].bdef; } v.cities.roma.b.templo = 0; v.cities.roma.b.mercado = 0;
@@ -1621,8 +1622,8 @@ console.log('OK — todas las pruebas superadas');
   E.barrios[0].nivel = 4; E.barrios[1].nivel = 1; E.rev++; const media = Math.round((4 * (cs.length - n1) + 1 * n1) / cs.length);   // 3/4 de las casas en nivel 4: media 3,25 = 3
   assert.strictEqual(media, 3); assert.strictEqual(G.nivelDeBarrios(c), 3, 'nivel de ciudad = media ponderada redondeada'); assert.notStrictEqual(nb[0].nivel, nb[1].nivel, 'dos barrios, dos niveles');
   E.barrios[0].nivel = 2; E.barrios[1].nivel = 1; E.rev++; assert.strictEqual(G.nivelDeBarrios(c), 2, '1,75 -> 2'); E.barrios[0].nivel = 1; E.rev++; assert.strictEqual(G.nivelDeBarrios(c), 1);
-  // los servicios de la ciudad recortan: sin lujo no hay Urbs
-  E.barrios[0].nivel = 4; E.barrios[1].nivel = 4; E.rev++; assert.strictEqual(G.nivelDeBarrios(c), 3, 'sin lujo no pasa de III');
+  // CI-A1 (Anno, sí de Ale 11/12): el lujo ya no recorta el nivel; da ánimo e impuestos
+  E.barrios[0].nivel = 4; E.barrios[1].nivel = 4; E.rev++; assert.strictEqual(G.nivelDeBarrios(c), 4, 'sin lujo también llega a IV');
   // c.barrio sale de los barrios al cerrar el mes, y de ahí popCap, impuestos y Dar ciudadanía
   E.barrios[0].nivel = 2; E.barrios[1].nivel = 2; E.rev++; G.state.t = Math.floor(s.t) + 1; s.t = Math.floor(s.t) + 1; G.cierreMes(); const b2 = E.barrios.map(b => b.nivel);
   assert(c.barrio >= 2 && c.barrio === G.barrioInfo(c).nivel, 'c.barrio = media de los barrios: ' + c.barrio + ' de ' + b2);

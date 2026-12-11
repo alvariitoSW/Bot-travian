@@ -606,7 +606,7 @@
   const memoNB = new WeakMap();
   const nbs = E => { let m = memoNB.get(E); if (!m || m.rev !== E.rev || m.mes !== E.mesN) { m = { rev: E.rev, mes: E.mesN, l: E.barrios.map((b, i) => CI.nivelBarrio(E, i)) }; memoNB.set(E, m); } return m.l; };
   // topes que ponen los servicios de la ciudad entera: sin grano no pasa de 1; para Urbs hace falta además lujo
-  const topeServ = serv => !serv.grano ? 1 : !serv.lujo ? 3 : 4;
+  const topeServ = serv => !serv.grano ? 1 : 4;   /* CI-A1 (Anno, 11/12): el lujo ya no hace falta para subir; da ánimo e impuestos */
   // media de los niveles por casas, redondeada (0,5 sube); campo = 'nivel' (efectivo) u 'obj' (objetivo por servicios)
   const mediaBarrios = (lista, campo) => { let t = 0, w = 0; for (const b of lista) { const k = Math.max(1, b.casas); t += b[campo] * k; w += k; } return w ? Math.max(1, Math.min(D.BARRIO.length - 1, Math.round(t / w + 1e-9))) : 1; };
   G.barrioInfo = function (c) {
@@ -619,7 +619,7 @@
     const nb = nbs(E), barrios = E.barrios.map((b, i) => { const n = nb[i], niv = b.nivel || 1, meses = CI.mesesParaBajar(E, i);
       return { i, nombre: b.nombre, corto: b.corto, caracter: CI.caracterBarrio(E, i), nivel: niv, objetivo: n.nivel, casas: n.casas, falta: niv >= n.nivel ? n.falta : '', meses, texto: CI.textoBarrio(E, i) }; });
     const tope = topeServ(serv), nivel = c.barrio || 1, sig = D.BARRIO[nivel + 1], bajan = barrios.filter(b => b.meses > 0).map(b => b.meses);
-    return { nivel, objetivo: Math.min(tope, mediaBarrios(barrios, 'objetivo')), serv, falta: sig ? sig.pide.filter(k => !serv[k]) : [], meses: bajan.length ? Math.min.apply(null, bajan) : 0, barrios };
+    return { nivel, objetivo: Math.min(tope, mediaBarrios(barrios, 'objetivo')), serv, falta: sig ? sig.pide.filter(k => k !== 'lujo' && !serv[k]) : [], meses: bajan.length ? Math.min.apply(null, bajan) : 0, barrios };
   };
   // nivel de ciudad que sale de los barrios: media de los efectivos por casas, recortada por grano y lujo
   G.nivelDeBarrios = function (c) { const bi = G.barrioInfo(c); return bi.barrios.length ? Math.min(topeServ(bi.serv), mediaBarrios(bi.barrios, 'nivel')) : null; };
@@ -660,7 +660,8 @@
   G.cabezasImp = function (c, granoOk) {
     const cl = G.clases(c), a = G.animoClases(c, granoOk);
     const sb = G.sabiosDe(c, granoOk).porClase;   // un sabio no paga impuesto
-    return (cl.ple - sb.ple) + (cl.ciu - sb.ciu) * G.K().impCiu * (a.ciu < G.K().bajo ? 0.5 : 1);
+    const lujo = G.servicios(c, granoOk === undefined ? G.prod().grano >= 0 : granoOk).lujo ? (D.LUJO_IMP || 1) : 1;   /* CI-A1: con lujo, los ricos pagan más */
+    return (cl.ple - sb.ple) + (cl.ciu - sb.ciu) * G.K().impCiu * (a.ciu < G.K().bajo ? 0.5 : 1) * lujo;
   };
   G.darCiudadania = function (cid) {
     const c = G.state.cities[cid]; if (!c || c.owner !== 'roma' || G.motivoCiudadania(c)) return false;
@@ -807,7 +808,7 @@
       for (const a of ac) { if (a.n !== n) continue;
         if (a.a === 'c') { const r = CI.colocar(E, a.tipo, a.x, a.z, true); if (r.ok) r.e.obra = 0; else E.fallos++; }
         else if (a.a === 'u') CI.mejorar(E, a.id, true); else if (a.a === 'v') CI.mover(E, a.id, a.x, a.z); else if (a.a === 'k' && CI.trazarCalle) { const r = CI.trazarCalle(E, a.p, true); if (!r || !r.ok) E.fallos = (E.fallos || 0) + 1; } else if (a.a === 'm') CI.levantarMuralla(E, true); else if (a.a === 'a') CI.ampliarMuralla(E, true);
-        else if (a.a === 's') CI.sembrarCasas(E, a.pob); else if (a.a === 'd') quitar(E, a.id); else if (a.a === 'q') CI.saquearArrabal(E, a.fz); else if (a.a === 'j') CI.techarBarrio(E, a.i, true); else if (a.a === 'f') CI.apagarFuego(E, a.ids); }
+        else if (a.a === 's') CI.sembrarCasas(E, a.pob); else if (a.a === 'd') quitar(E, a.id); else if (a.a === 'q') CI.saquearArrabal(E, a.fz); else if (a.a === 'j') CI.techarBarrio(E, a.i, true); else if (a.a === 'f') CI.apagarFuego(E, a.ids); else if (a.a === 'fo' && CI.depositar) CI.depositar(E, a.v, true); }
       if (n < d.mesN) CI.mes(E);
     }
     E.monedas = d.monedas; (d.barrios || []).forEach((b, i) => { if (E.barrios[i]) { E.barrios[i].nombre = b.nombre; E.barrios[i].corto = b.corto; } }); E.rev++;
@@ -967,11 +968,18 @@
     if (D.SENADO.sala) G.senadoActo('obra', q.b || (CI && CI.EDIF[q.pieza] && CI.EDIF[q.pieza].bid));   // CE6
     G.log('🏗️ ' + nom + ': ' + txt + '.'); emit('dirty'); G.parar(T.obraHecha(nom, txt));
   }
+  /* CI-A1 (idea de Anno, sí de Ale 11/12): antes de cada mes, el almacén pone los materiales que piden las casas listas para subir.
+     Lo pagado queda en el diario de la ciudad ('fo') para que la repetición sea igual. Si no alcanza, esas casas esperan. */
+  function fondoObras(cid, E) {
+    if (!CI.demandaFondo || !CI.depositar) return; const pide = CI.demandaFondo(E); if (!pide) { if (!E.conFondo) CI.depositar(E, 1); return; }
+    const v = Math.min(pide, Math.floor(G.disponible('materiales'))); if (v <= 0) { if (!E.conFondo) CI.depositar(E, 1); return; }
+    conGasto('obras', cid, () => gasta('materiales', v)); CI.depositar(E, v);
+  }
   // cada mes entero: la ciudad nueva vive un mes y sus avisos importantes pasan al diario del juego (máx. 2 líneas por ciudad)
   function mesCiudades() {
     if (!CI) return; const grupo = {};
     for (const id of G.myCities()) { const c = G.state.cities[id], r = infoC(c); if (!r) continue;
-      const alin = mesAlin(); let av = [], k = 0; while (r.E.mesN < alin && k++ < 36) av = av.concat(CI.mes(r.E)); if (!k) continue;
+      const alin = mesAlin(); let av = [], k = 0; while (r.E.mesN < alin && k++ < 36) { fondoObras(id, r.E); av = av.concat(CI.mes(r.E)); } if (!k) continue;
       sinc(c, r); ponerDatos(c, r);
       if (k === 1 && !G.autoVivoOn() && r.E.fuego && r.E.fuego.mes === r.E.mesN && av.some(a => a.c === 'fuego' && a.cg && a.cg[0])) { const pl = CI.cubosPlan(r.E); if (pl) { const f = { tipo: 'fuego', cid: id, ids: pl.casas.map(q => q.id), t0: G.state.t }; if (!G.state.vivo) G.state.vivo = f; else if (G.state.vivo.cid !== id && !(G.state.vivoCola || (G.state.vivoCola = [])).some(q => q.cid === id)) G.state.vivoCola.push(f); } }   // CN13c: solo en juego vivo y con un solo mes puesto al día; la batalla pendiente va primero (la interfaz la muestra antes)
       for (const a of av) { if (a.c !== 'crecida' && a.c !== 'fuego' && a.c !== 'hambre') continue; if (a.c === 'fuego' && !(a.cg && a.cg[0])) continue; const g = grupo[a.c] = grupo[a.c] || {}, e = g[id] = g[id] || [0, 0]; if (a.cg) { e[0] += a.cg[0]; e[1] += a.cg[1]; } } }

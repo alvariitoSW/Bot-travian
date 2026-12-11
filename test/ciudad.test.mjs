@@ -372,4 +372,12 @@ prueba('CI-C1: la escalera de una casa dice qué le falta y casa con el tope', (
   const sp = R.mejorSitio(F, 'fuente'); R.colocar(F, 'fuente', sp[0], sp[1], true); for (let i = 0; i < 3; i++) R.mes(F);
   const c2 = F.parcelas.filter(q => q.casa && !q.fuera).map(q => R.escaleraCasa(F, q)); assert.ok(c2.some(x => x.pasos[1].ok), 'con fuente, alguna casa ya tiene agua');
   assert.equal(R.escaleraCasa(F, { x: 0, z: 0 }), null); });
+prueba('CI-A1: con fondo de obras, subir cuesta materiales; sin depósitos (partidas viejas) es gratis; la repetición es igual', () => {
+  const hazla = fondo => { const F = R.crear(5); R.fundar(F, 172, -196); const sp = R.mejorSitio(F, 'fuente'); R.colocar(F, 'fuente', sp[0], sp[1], true);
+    if (fondo !== null) R.depositar(F, fondo); for (let i = 0; i < 8; i++) R.mes(F); return F; };
+  const nv = F => F.parcelas.filter(l => l.casa && l.casa.nivel >= 2).length;
+  const libre = hazla(null), pobre = hazla(1), rico = hazla(5000);
+  assert.ok(nv(libre) > 0, 'sin fondo suben'); assert.equal(nv(pobre), 0, 'con fondo vacío no suben'); assert.ok(nv(rico) > 0 && rico.fondo < 5000, 'con fondo suben y lo gastan');
+  const H = R.deDatos(R.aDatos(rico)); assert.equal(nv(H), nv(rico), 'la repetición da lo mismo'); assert.equal(H.fondo, rico.fondo);
+  assert.ok(R.demandaFondo(pobre) > 0, 'el fondo vacío pide materiales'); });
 process.exit(fallos.length ? 1 : 0);

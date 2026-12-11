@@ -232,7 +232,8 @@
     { n: 'Urbs', pop: 1.8, imp: 1.15, pide: ['grano', 'agua', 'templo', 'mercado', 'lujo'] }
   ];
   D.BARRIO_RETRASO = 3;   // meses con déficit antes de bajar un nivel
-  D.LUJO = ['vino', 'purpura', 'plata'];
+  D.LUJO = ['vino', 'aceite', 'lana', 'purpura', 'plata'];   // CI-A1 (Anno, 11/12): el aceite y la lana del campo también son lujo de los ricos
+  D.LUJO_IMP = 1.25;   // CI-A1: con lujo servido, los ciudadanos pagan un 25 % más de impuesto (licencia de juego)
   /* Clases (Q6). Licencia de juego: tres clases por ciudad (ciudadanos, plebeyos, esclavos) con su ánimo; todos los números son nuestros.
      c.pop es el total; plebeyos = pop - ciu - esc. */
   D.CLASES = {

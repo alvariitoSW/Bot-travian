@@ -131,6 +131,7 @@ function trozoCasa(l) {
   h += '<ol class="esc">' + s.pasos.slice().reverse().map(q => { const e = q.n <= s.nivel ? 'hecho' : q.ok ? 'listo' : 'falta';
     return '<li class="' + e + '"><span>' + CI.ROMANOS[q.n] + '</span><div><b>' + esc(CI.NOMBRE_CASA[q.n]) + '</b><em>' + (q.n === 1 ? 'Tiene calle' : (q.ok ? 'Tiene ' : 'Falta ') + esc(q.pide)) + '</em></div></li>'; }).join('') + '</ol>';
   h += '<p class="estado">' + esc(estado) + (s.ribera ? ' Está en la ribera baja: la crecida puede llevársela.' : '') + '</p>';
+  if (s.subida) h += '<div class="fila"><span>Subir a ' + esc(CI.NOMBRE_CASA[s.nivel + 1].toLowerCase()) + ' cuesta</span><b>' + s.subida + ' materiales</b></div>' + (s.fondo !== null ? '<div class="fila"><span>Fondo de obras de los vecinos</span><b>' + mil(s.fondo) + '</b></div>' : '');   /* CI-A1: idea de Anno */
   const t = s.falta && s.falta.arreglo;
   if (t && !s.sube && CI.EDIF[t]) { const ab = E.abiertas.includes(t);
     h += '<button type="button" class="btn" data-pon="' + t + '"' + (ab ? '' : ' disabled') + '>' + (ab ? 'Poner ' + esc(CI.EDIF[t].nombre.toLowerCase()) + ' cerca' : esc(CI.EDIF[t].nombre) + ': con ' + mil(CI.EDIF[t].desde) + ' vecinos') + '</button>'; }
@@ -149,6 +150,8 @@ function trozoCiudad() {
   h += '<div class="niveles">' + [1, 2, 3, 4].map(k => '<div><b>' + niv[k] + '</b><span>' + esc(CI.NOMBRE_CASA[k]) + '</span></div>').join('') + '</div>';
   const rs = (() => { try { return CI.riesgos(E) || []; } catch (e) { return []; } })();
   h += '<h3>Avisos</h3>' + (rs.length ? '<ul class="avisos">' + rs.slice(0, 4).map(r => '<li>' + esc(r.a) + '</li>').join('') + '</ul>' : '<p>Nada urgente.</p>');
+  { let lujo = false; try { lujo = G.servicios(S().cities[cid()]).lujo; } catch (e) { }
+    h += '<div class="fila"><span>Lujo de los ricos (vino, aceite, lana)</span><b>' + (lujo ? 'Servido: más ánimo y +25 % de impuesto' : 'Falta') + '</b></div>'; }
   h += '<h3>Barrios</h3><ul class="barrios">' + E.barrios.map((b, i) => { const n = CI.nivelBarrio(E, i); return '<li><b>' + esc(b.nombre) + ' · ' + CI.ROMANOS[b.nivel || 1] + '</b><span>' + (n.falta ? 'Falta ' + esc(n.falta) : 'Lo tiene todo') + '</span></li>'; }).join('') + '</ul>';
   h += '<p class="ayuda">Pasa el ratón por una casa para ver qué le falta. Clic para su ficha.</p>';
   return h;

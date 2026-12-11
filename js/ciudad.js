@@ -290,8 +290,17 @@ export function escaleraCasa(E, l) {
   const falta = s.humo ? { pide: 'lejos del humo del taller', arreglo: null } : pasos.find(q => q.n > 1 && !q.ok) || null;
   const espera = c.nivel < tope ? Math.max(0, 3 - (E.mesN - c.desde)) : 0;
   return { nivel: c.nivel, nombre: NOMBRE_CASA[c.nivel], tope, pasos, falta, humo: !!s.humo, ruina: c.ruina || 0, baja: c.nivel > Math.max(1, tope),
-    sube: c.nivel < tope, espera, vecinos: CABEN[c.nivel], ribera: ribera(E, l.x, l.z, E.mesN), fuera: !!l.arrabal };
+    sube: c.nivel < tope, espera, vecinos: CABEN[c.nivel], subida: c.nivel < 4 ? SUBIDA[c.nivel + 1] : 0, fondo: E.conFondo ? Math.floor(E.fondo || 0) : null, ribera: ribera(E, l.x, l.z, E.mesN), fuera: !!l.arrabal };
 }
+/* CI-A1 (ingeniería reversa de Anno, sí de Ale 11/12): subir una casa de nivel cuesta MATERIALES. Los pone el «fondo de obras»
+   de los vecinos (E.fondo), que el juego llena cada mes desde el almacén con depositar() (queda en el diario como 'fo': la
+   repetición de la partida lo rehace igual). Mientras una ciudad no ha recibido ningún depósito (partidas viejas, pruebas), subir es gratis.
+   Cifras: licencia de juego. Lo de lujo (aceite, vino, lana) no sube de nivel: da ánimo e impuestos (game.js). */
+export const SUBIDA = [0, 0, 6, 12, 20];      // materiales por casa para llegar a ese nivel (II, III, IV)
+export function pagaSubida(E, nivel) { if (!E.conFondo) return true; const c = SUBIDA[nivel] || 0; if ((E.fondo || 0) < c) { E.sinFondo = (E.sinFondo || 0) + 1; return false; } E.fondo -= c; return true; }
+export function depositar(E, v, repite) { v = Math.max(0, Math.round(+v || 0)); if (!v) return 0; E.conFondo = true; E.fondo = (E.fondo || 0) + v; E.diario.push({ a: 'fo', n: E.mesN, v }); return v; }      /* también al repetir: el diario rehecho debe ser el mismo */
+/* lo que pedirían este mes las casas que ya tienen sus servicios (como mucho 10 suben al mes), menos lo que ya hay en el fondo */
+export function demandaFondo(E) { const S = servicios(E); let t = 0, n = 0; for (const l of E.parcelas) { const c = l.casa; if (!c || c.ruina || l.fuera || n >= 10) continue; const tope = topeNivel(sirve(S, l.x, l.z)); if (c.nivel < tope && E.mesN - c.desde >= 3) { t += SUBIDA[c.nivel + 1] || 0; n++; } } return Math.max(0, t - (E.fondo || 0)); }
 /* El nivel de nivelBarrio es el OBJETIVO (por servicios). El EFECTIVO es b.nivel (1-4): sube uno por mes y baja tras RETRASO_BARRIO meses de déficit (b.bdef). */
 export function mesesParaBajar(E, i) { const b = E.barrios[i], o = nivelBarrio(E, i).nivel; return o < (b.nivel || 1) ? Math.max(0, RETRASO_BARRIO - (b.bdef || 0)) : 0; }
 /* CN17: carácter del barrio (foro, ribera, loma o llano), derivado de su sitio. Las partidas viejas lo calculan al leerlo. */
@@ -706,7 +715,7 @@ function rehacer(datos, plano) {
   if (datos.sitio) fundar(E, datos.sitio.x, datos.sitio.z);
   const ac = datos.acciones || [];
   for (let n = datos.n0 || 0; n <= datos.mesN; n++) {
-    for (const a of ac) { if (a.n !== n) continue; if (a.a === 'c') { const r = colocar(E, a.tipo, a.x, a.z, true); if (!r.ok) E.fallos++; if (r.ok && E.modoJuego) r.e.obra = 0; } else if (a.a === 'u') mejorar(E, a.id, true); else if (a.a === 'm') levantarMuralla(E, true); else if (a.a === 'a') ampliarMuralla(E, true); else if (a.a === 's') sembrarCasas(E, a.pob); else if (a.a === 'q') saquearArrabal(E, a.fz); else if (a.a === 'j') techarBarrio(E, a.i, true); else if (a.a === 'f') apagarFuego(E, a.ids); else if (a.a === 'k') { const r = trazarCalle(E, a.p, true); if (!r || !r.ok) E.fallos++; } }
+    for (const a of ac) { if (a.n !== n) continue; if (a.a === 'c') { const r = colocar(E, a.tipo, a.x, a.z, true); if (!r.ok) E.fallos++; if (r.ok && E.modoJuego) r.e.obra = 0; } else if (a.a === 'u') mejorar(E, a.id, true); else if (a.a === 'm') levantarMuralla(E, true); else if (a.a === 'a') ampliarMuralla(E, true); else if (a.a === 's') sembrarCasas(E, a.pob); else if (a.a === 'q') saquearArrabal(E, a.fz); else if (a.a === 'j') techarBarrio(E, a.i, true); else if (a.a === 'f') apagarFuego(E, a.ids); else if (a.a === 'fo') depositar(E, a.v, true); else if (a.a === 'k') { const r = trazarCalle(E, a.p, true); if (!r || !r.ok) E.fallos++; } }
     if (n < datos.mesN) mes(E);
   }
   E.monedas = datos.monedas; (datos.barrios || []).forEach((b, i) => { if (E.barrios[i]) { E.barrios[i].nombre = b.nombre; E.barrios[i].corto = b.corto; } }); E.rev++;
@@ -762,7 +771,7 @@ export function mes(E) {
     libres.forEach(l => { l._a = atractivo(E, S, l, E.mesN) + rnd() * 1.6; }); libres.sort((a, b) => b._a - a._a);
     for (let i = 0; i < llegan; i++) if (libres[i]._a > -3.5) libres[i].casa = { nivel: 1, desde: E.mesN, nace: E.mesN, ruina: 0 }; }
   /* las casas suben cuando su sitio tiene los servicios */
-  if (!E.hambre) { let sub = 0; for (const l of E.parcelas) { const c = l.casa; if (!c || c.ruina || l.fuera || sub >= 10) continue; const tope = topeNivel(sirve(S, l.x, l.z)); if (c.nivel < tope && E.mesN - c.desde >= 3 && rnd() < 0.4) { c.nivel++; c.desde = E.mesN; c.nace = E.mesN; sub++; } else if (c.nivel > Math.max(1, tope) && rnd() < 0.3) { c.nivel--; c.desde = E.mesN; c.nace = E.mesN; } } }
+  if (!E.hambre) { let sub = 0; for (const l of E.parcelas) { const c = l.casa; if (!c || c.ruina || l.fuera || sub >= 10) continue; const tope = topeNivel(sirve(S, l.x, l.z)); if (c.nivel < tope && E.mesN - c.desde >= 3 && rnd() < 0.4 && pagaSubida(E, c.nivel + 1)) { c.nivel++; c.desde = E.mesN; c.nace = E.mesN; sub++; } else if (c.nivel > Math.max(1, tope) && rnd() < 0.3) { c.nivel--; c.desde = E.mesN; c.nace = E.mesN; } } }
   /* callejones: cuando una calle se llena le salen solos; las puntas vecinas se unen y cierran manzanas */
   let nuevos = 0; const libresT = E.parcelas.filter(l => !l.casa && !l.fuera).length;
   const lleno = v => { let n = 0, o = 0; for (const l of E.parcelas) if (l.via === v && !l.fuera) { n++; if (l.casa) o++; } return n ? o / n : 1; }, llenoDe = {};
