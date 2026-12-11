@@ -1923,7 +1923,7 @@ console.log('OK — todas las pruebas superadas');
   assert(nR.razones.some(t => /loma/.test(t)) && !nL.razones.some(t => /loma/.test(t)) && nL.razones.some(t => /Sin defensa natural/.test(t)) && nL.nota < nR.nota, 'llanura: ' + nL.razones.join(' · '));
   let ll = null; for (let x = -240; x <= 240 && !ll; x += 8) for (let z = -400; z <= 220 && !ll; z += 8) { const q = CT.notaFundar(L, x, z); if (q.vale && q.razones.some(t => /Llanura abierta/.test(t))) ll = [x, z]; } assert(ll && CT.notaFundar(L, ll[0], ll[1]).nota - CT.notaFundar(R, ll[0], ll[1]).nota !== 0, 'llanura: +1 llano y \u22122 sin defensa');
   for (const E of [R, L]) assert(CT.fundar(E, 172, -196)); assert(L.parcelas.length > R.parcelas.length, 'llanura: más parcelas (' + L.parcelas.length + ' > ' + R.parcelas.length + ')');
-  const mR = CT.murallaSiguiente(R).coste, mL = CT.murallaSiguiente(L).coste; assert(CT.RECURSOS.every(r => mL[r] <= mR[r]) && mL.madera < mR.madera, 'llanura: muralla más barata');
+  const mR = CT.murallaSiguiente(R).coste, mL = CT.murallaSiguiente(L).coste; assert(CT.RECURSOS.every(r => (mL[r] || 0) <= (mR[r] || 0)) && mL.materiales < mR.materiales, 'llanura: muralla más barata');   /* una sola cuenta (11/12): materiales en vez de madera */
   // terrazas: tolera más pendiente y da +1
   let tz = null; for (let x = -240; x <= 240 && !tz; x += 8) for (let z = -400; z <= 220 && !tz; z += 8) if (!CT.notaFundar(R, x, z).vale && CT.notaFundar(T, x, z).vale) tz = [x, z];
   assert(tz, 'hay una ladera que solo vale en terrazas'); assert(CT.notaFundar(T, tz[0], tz[1]).razones.some(t => /Terrazas en la ladera/.test(t)));

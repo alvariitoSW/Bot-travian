@@ -74,10 +74,17 @@ const CAMINO = suavizar([[0, 2600], [60, 1500], [-40, 900], [-20, 560], [-20, 44
 /* Costes en los 5 recursos del juego. Los de las piezas que existen en D.BUILD (data.js) son los de su nivel 0 (copiados:
    ciudad.js no puede importar game.js, que es un script clásico). Fuente, granero, taller y compitum no están allí: costes modestos inventados. */
 const R5 = (madera = 0, piedra = 0, hierro = 0, grano = 0, oro = 0) => ({ madera, piedra, hierro, grano, oro });
-export const RECURSOS = ['madera', 'piedra', 'hierro', 'grano', 'oro'];
+/* UNA SOLA CUENTA (11/12/2026, idea de Travian, sí de Ale): la ciudad cobra con los cuatro recursos del juego (D.RES).
+   Las fichas se siguen escribiendo con R5 (madera, piedra, hierro, grano, oro) porque así se pensaron sus proporciones, y se
+   traducen UNA vez aquí con la misma regla de obra que D.costeNuevo (data.js): materiales = madera + piedra + hierro; denarios = oro + grano / 2.
+   Fuera de este archivo ya no existen las claves viejas. */
+export const RECURSOS = ['grano', 'denarios', 'materiales', 'hierro'];
+export const VIEJOS = ['madera', 'piedra', 'hierro', 'grano', 'oro'];
+export const a4 = c => { if (!c) return c; if (!VIEJOS.some(k => k in c) || 'materiales' in c || 'denarios' in c) return Object.assign({}, c);
+  const g = k => +c[k] || 0, o = { materiales: g('madera') + g('piedra') + g('hierro'), denarios: Math.round(g('oro') + g('grano') * 0.5) }; for (const k in o) if (!o[k]) delete o[k]; return o; };
 /* Misma fórmula que G.cost de game.js: coste base × 1.5^L, redondeado a múltiplos de 5. Si cambia allí, cambiar aquí. */
-const costeNivel = (base, L) => { const o = {}; for (const r of RECURSOS) o[r] = Math.round((base[r] || 0) * Math.pow(1.5, L) / 5) * 5; return o; };
-const sumaCostes = l => { const o = R5(); for (const c of l) for (const r of RECURSOS) o[r] += c[r]; return o; };
+const costeNivel = (base, L) => { const o = {}; for (const r in base) o[r] = Math.round((base[r] || 0) * Math.pow(1.5, L) / 5) * 5; return o; };
+const sumaCostes = l => { const o = {}; for (const c of l) for (const r in c) o[r] = (o[r] || 0) + c[r]; return o; };
 /* bid = id en D.BUILD (null si no existe allí). Las piezas de producción y el almacén se abren desde 0 habitantes. */
 export const EDIF = {
   fuente: { nombre: 'Fuente', bid: null, coste: R5(10, 60, 10, 0, 0), obra: 1, w: 9, d: 9, radio: 85, desde: 0, que: 'Da agua a las casas de alrededor' },
@@ -118,10 +125,10 @@ export const MEJORA_DE_NIVEL = n => n < 1 ? -1 : n === 1 ? 0 : n <= 3 ? 1 : n <=
 /* Mejoras I, II, III. Con bid: suma de los costes de D.BUILD de los niveles que salta (I: 1-2, II: 3-5, III: 6-9).
    Sin bid: coste base × 1.5 por mejora. radioMul = cuánto crece su radio; rinde = multiplicador de lo que da (provisional). */
 const SALTA = [[1, 2], [3, 4, 5], [6, 7, 8, 9]], MEJ = [[1.15, 1.2], [1.3, 1.5], [1.5, 2]];
-for (const D of Object.values(EDIF)) D.mejoras = MEJ.map(([radioMul, rinde], k) => ({ coste: D.bid ? sumaCostes(SALTA[k].map(L => costeNivel(D.coste, L))) : costeNivel(D.coste, k + 1), radioMul, rinde }));
+for (const D of Object.values(EDIF)) { D.mejoras = MEJ.map(([radioMul, rinde], k) => ({ coste: a4(D.bid ? sumaCostes(SALTA[k].map(L => costeNivel(D.coste, L))) : costeNivel(D.coste, k + 1)), radioMul, rinde })); D.coste = a4(D.coste); }   // una sola cuenta: se traduce tras calcular las mejoras, así las cifras no cambian
 export const ORDEN = ['fuente', 'granero', 'granja', 'salinas', 'zanja', 'aserradero', 'cantera', 'mina', 'almacen', 'templo', 'mercado', 'taller', 'muelle', 'herreria', 'escuela', 'cuartel', 'establo', 'muralla', 'compitum', 'dique', 'jardin', 'termas', 'medico', 'cloaca', 'parque', 'astillero', 'acueducto', 'faro', 'curia', 'comicio'];
 /* Monedero interno E.monedas: solo para pruebas y modo normal sin juego. Un coste en 5 recursos vale la suma de sus números. */
-const valor = c => RECURSOS.reduce((s, r) => s + (c[r] || 0), 0);
+const valor = c => Object.keys(c || {}).reduce((s, r) => s + (c[r] || 0), 0);
 /* Cobro: pago(coste)->bool lo decide el juego; sin pago se descuenta del monedero interno. */
 function cobrar(E, coste, pago) { if (pago) return pago(coste) ? null : 'Faltan recursos'; const v = valor(coste); if (E.monedas < v) return 'Faltan ' + Math.ceil(v - E.monedas) + ' monedas'; E.monedas -= v; return null; }
 const CABEN = [0, 15, 25, 40, 60], RENTA = [0, 0.2, 0.5, 1, 1.6];
@@ -319,7 +326,7 @@ export const oroTerreno = E => terr(E) === 'costa' ? hecha(E, 'salinas').length 
 export function ruinaCasa(E, l, base, crecida) { let r = base, t = terr(E), R = reglas(t);
   if (crecida && t === 'pantano' && zanjaCerca(E, l.x, l.z)) r = Math.max(1, Math.round(base * R.zanjaRuina));
   if (t === 'terrazas' && pend(l.x, l.z) > R.casaPend) r += R.casaRuina; return r; }
-const costeMuralla = (E, c) => { const f = reglas(terr(E)).murallaCoste; if (!f) return c; const o = {}; for (const r of RECURSOS) o[r] = Math.round((c[r] || 0) * f / 5) * 5; return o; };
+const costeMuralla = (E, c) => { const f = reglas(terr(E)).murallaCoste; if (!f) return c; const o = {}; for (const r in c) o[r] = Math.round((c[r] || 0) * f / 5) * 5; return o; };
 
 /* ---------- fundar ---------- */
 export function notaFundar(E, x, z) {
@@ -566,7 +573,7 @@ export function colocar(E, id, x, z, gratis, pago) {
 export function techoInfo(E, i) {
   const b = E && E.barrios[i], o = { coste: null, motivo: null, plazo: TECHO_MESES, casas: 0, hecho: false, enObra: 0 };
   if (!b) { o.motivo = 'No hay ese barrio'; return o; }
-  o.casas = E.parcelas.filter(l => l.casa && !l.fuera && l.barrio === i).length; o.coste = R5(Math.max(1, Math.ceil(o.casas * 1.5)), Math.max(1, o.casas * 3), 0, 0, 0);
+  o.casas = E.parcelas.filter(l => l.casa && !l.fuera && l.barrio === i).length; o.coste = a4(R5(Math.max(1, Math.ceil(o.casas * 1.5)), Math.max(1, o.casas * 3), 0, 0, 0));
   if (tejado(E, i)) { o.hecho = true; o.motivo = 'Ya tiene techos de teja'; } else if (typeof b.tejas === 'number') { o.enObra = b.tejas - E.mesN; o.motivo = 'Techado en marcha: faltan ' + o.enObra + (o.enObra === 1 ? ' mes' : ' meses'); }
   else if (!o.casas) o.motivo = 'No hay casas que techar';
   return o;
@@ -651,7 +658,8 @@ export function mejorar(E, id, gratis, pago) { const s = mejoraSiguiente(E, id);
 export const CALLE_MIN = 30, CALLE_MAX = 260, CALLE_ANCHO = 2.3;
 export const largoTrazo = pts => { let L = 0; for (let i = 1; i < pts.length; i++) L += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); return L; };
 /* Cuesta de una calle: como una fuente por cada 120 m (piedra y algo de madera), de 5 en 5 */
-export function costeCalle(largo) { const f = EDIF.fuente.coste, k = largo / 120, o = R5(); o.piedra = Math.max(5, Math.round(f.piedra * k / 5) * 5); o.madera = Math.max(5, Math.round(f.madera * 2 * k / 5) * 5); return o; }
+const FUENTE_V = { madera: 10, piedra: 60 };      // la fuente en recursos viejos (R5 de EDIF.fuente): la calle se mide con ella
+export function costeCalle(largo) { const f = FUENTE_V, k = largo / 120, o = R5(); o.piedra = Math.max(5, Math.round(f.piedra * k / 5) * 5); o.madera = Math.max(5, Math.round(f.madera * 2 * k / 5) * 5); return a4(o); }
 /* Por qué un trazo no vale: devuelve una frase, o null si vale. Cruzar o tocar otras calles (1) vale: se une. */
 export function motivoCalle(E, pts) {
   if (!E.fundada) return 'Primero hay que fundar la ciudad';
