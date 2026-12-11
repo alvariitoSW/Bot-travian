@@ -846,6 +846,22 @@
     { ev: 146, x: 'El pueblo ha hecho cónsul a Escipión Emiliano aunque no tiene la edad.', fuente: 'Apiano, Líbica 112' }
   ];
 
+  /* I3 (historia, 11/12): los Ligustinos, una familia de soldados que vuelve a lo largo de la partida (idea de Skyrim y de nuestro Timón de Atenas).
+     Espurio Ligustino es real: sabino de la tribu Crustumina, con una yugada de tierra y una choza, se alista en 200 a.C., sirve 22 años y en 171 a.C.
+     habla ante el pueblo (Livio 42.34). Su abuelo Numerio es inventado (licencia de juego), para que la familia esté desde 280. */
+  D.LIGUSTINO = {
+    alta: 'Entre tus soldados hay un sabino flaco de la tribu Crustumina, Numerio Ligustino. Tiene una yugada de tierra, una choza y ganas de volver a verlas.',
+    victoria: 'Numerio Ligustino ha vuelto con una cicatriz en la ceja y el primer botín de su vida. Lo enseña en la taberna a quien quiera mirar.',
+    muerte: 'Numerio Ligustino no ha vuelto. Su mujer pregunta por él en tu puerta, con el niño en brazos.',
+    centurion: 'Numerio Ligustino ya es centurión. Grita más que nadie y no deja que sus hombres beban antes de la marcha.',
+    nieto: 'Hoy se alista Espurio Ligustino, nieto de Numerio. Tiene la misma choza y la misma yugada de tierra que su abuelo.',
+    nietoHuerfano: 'Hoy se alista Espurio Ligustino, nieto de aquel Numerio que no volvió. Su abuela le ha dado el viejo escudo de la familia.',
+    nietoSolo: 'Hoy se alista Espurio Ligustino, un sabino de la tribu Crustumina. Tiene una yugada de tierra, una choza y una mujer que es su prima.',
+    discurso: 'Espurio Ligustino, viejo ya, habla ante el pueblo: veintidós años de servicio, cuatro veces primer centurión, seis hijos. «Mientras pueda llevar armas, no pediré la licencia.»',
+    fuente: 'Livio 42.34 (Espurio Ligustino); Numerio y las escenas de antes de 200 a.C., licencia de juego',
+    centurionAnios: 4, nietoAnio: 200, discursoAnio: 171
+  };
+
   /* Regiones (I6). Una región es una ficha de datos: nombra ciudades de D.CITIES por id (no las duplica) y los hechos de D.EVENTS
      por año (`hechos`: lista de años; null = todos). ciudades null = todas. Roma está siempre en toda región. La partida se monta
      solo con esas ciudades y las rutas de D.EDGES con ambos extremos dentro. `final.gana` / `final.agota` son los textos de fin
