@@ -29,6 +29,11 @@
     <button id="mn-retirar" class="mn-b1" type="button">Retirarse</button>
   </div>
   <div id="mn-cinta"></div>
+  <div id="mn-desp" hidden>
+    <p>Despliegue · arrastra tus manípulos dentro de la zona roja</p>
+    <div class="mn-desp-g"><button type="button" data-pl="inicial">Como venían</button><button type="button" data-pl="linea">Línea única</button><button type="button" data-pl="alas">Alas fuertes</button></div>
+    <button id="mn-desp-go" class="gordo" type="button">Al combate</button>
+  </div>
   <div id="mn-aviso" hidden></div>
   <div id="mn-duelo" hidden><button type="button" data-duelo="alto">Pegar alto</button><button type="button" data-duelo="bajo">Pegar bajo</button><button type="button" data-duelo="escudo">Escudo</button><button type="button" data-duelo="empuja">Empujar</button></div>
   <div id="mn-despues" hidden></div>
@@ -646,6 +651,7 @@
         { const no = us.some(u => (u.cola || []).length < Sim.COLA_MAX) ? '' : 'Ya tienen tres órdenes pendientes'; fb += '<button type="button" class="mn-t' + (no ? ' no' : '') + (modoDespues ? ' on' : '') + '" data-despues="1" data-no="' + esc(no) + '">Después…</button>'; }   /* UNA-3b */
         if (us.length === 1 && us[0].lado === 0) fb += '<button type="button" class="mn-t' + (oficial === us[0].id ? ' on' : '') + '" data-oficial="1">' + (oficial === us[0].id ? 'Subir a la colina' : 'Ojos del oficial') + '</button>';
         /* UNA-4: en la misma batalla (antes «Bajar a pie» abría otra escena) */
+        if (!$('desp').hidden) fb += '<button type="button" class="mn-t" data-gira="1" aria-label="Girar a la izquierda">⟲ Girar</button><button type="button" class="mn-t" data-gira="-1" aria-label="Girar a la derecha">Girar ⟳</button>';   /* CG5a: girar al desplegar */
         if (verFormas) {
           const fs = []; for (const u of us) for (const f of (SABE[u.tropa] || ['linea', 'columna'])) if (!fs.includes(f)) fs.push(f);
           formas = fs.map(f => { const o = { tipo: 'formar', forma: f }, no = puedeYa(o); return '<button type="button" class="mn-f' + (no ? ' no' : '') + (us.every(u => u.forma === f) ? ' on' : '') + '" data-o="' + esc(JSON.stringify(o)) + '" data-no="' + esc(no) + '"><span>' + esc(FORMAS[f].n) + '</span><small>' + esc(SUB_FORMA[f] || '') + '</small></button>'; }).join('') +
@@ -691,17 +697,23 @@
       const b = e.target.closest('button'); if (!b || !lista) return;
       if (b.dataset.no) { aviso(b.dataset.no); return; }
       if (b.dataset.h === 'propia') { verFormas = !verFormas; pintarHud(true); return; }
+      if (desp) { aviso('En el despliegue solo se coloca y se forma. Las órdenes, tras «Al combate»'); return; }   /* CG5a */
       const o = ordenDe(b.dataset.h); if (o) ordenar(o);
     });
     $('formas').addEventListener('click', e => {
       const b = e.target.closest('button'); if (!b || !lista) return;
       if (b.dataset.volver) { verFormas = false; pintarHud(true); return; }
       if (b.dataset.no) { aviso(b.dataset.no); return; }
+      if (desp) {   /* CG5a: en el despliegue la forma cambia al momento y sigue llevándolo su tribuno */
+        const o = JSON.parse(b.dataset.o); for (const i of sel) { const u = S.man[i]; if (u && (SABE[u.tropa] || ['linea', 'columna']).includes(o.forma)) { u.forma = o.forma; u.luego = null; u.cambio = 0; } }
+        verFormas = false; refresca(); pintarHud(true); return;
+      }
       ordenar(JSON.parse(b.dataset.o));
     });
     $('ficha-b').addEventListener('click', e => {
       const b = e.target.closest('button'); if (!b || !lista || b === $('varios')) return;
       if (b.dataset.no) { aviso(b.dataset.no); return; }
+      if (b.dataset.gira) { giraDesp(fotoSel(), +b.dataset.gira * Math.PI / 12); return; }   /* CG5a: 15° por toque */
       if (b.dataset.bajar) { bajar(sel[0]); return; }
       if (b.dataset.oficial) { if (oficial === sel[0]) subirColina(); else { const no = verOficial(sel[0]); if (no) aviso(no); } return; }
       if (b.dataset.despues) { const r = b.getBoundingClientRect(); abreDespues(r.right, r.top); return; }
@@ -834,6 +846,90 @@
       if (avisoHasta && ahora > avisoHasta) { $('aviso').hidden = true; avisoHasta = 0; }
     }
 
+    /* ---------- CG5a: despliegue «como en Total War» (ES0 §4; idea de Rome II, solo la idea) ----------
+       Con cfg.desplegar y la batalla sin empezar: todo parado, tu zona en rojo en el suelo. Arrastrar un manípulo tuyo lo COLOCA allí
+       (no marcha), «Formar…» cambia la forma al momento, tres plantillas de un toque. «Al combate» quita la zona y empieza. */
+    const ZONA = { x0: -230, x1: 230, y0: -240, y1: -60 };   /* metros, tu lado (y negativo). Deja más de 140 m hasta el rival (licencia de juego) */
+    let desp = false, zonaM = null, inicial = {};
+    const clsDe = u => (((root.DATA || {}).UNITS || {})[u.tropa] || {}).cls || 'inf';
+    const fuerzaDe = u => { const d = ((root.DATA || {}).UNITS || {})[u.tropa] || {}; return (u.linea >= 2 ? 100 : 0) + (d.atk || 0) + (d.def || 0); };
+    function refresca() { previo = S.man.map(u => ({ x: u.x, y: u.y, a: u.a })); acum = 0; colocar(0, true); }
+    function dentroZona(us) {   /* empuja el grupo entero dentro de la zona (sin cambiar sus distancias) */
+      let l = 1e9, r = -1e9, b = 1e9, t = -1e9;
+      for (const u of us) { const F = Sim.frente(u) / 2, D = Sim.fondo(u) / 2; l = Math.min(l, u.x - F); r = Math.max(r, u.x + F); b = Math.min(b, u.y - D); t = Math.max(t, u.y + D); }
+      const dx = l < ZONA.x0 ? ZONA.x0 - l : r > ZONA.x1 ? ZONA.x1 - r : 0, dy = b < ZONA.y0 ? ZONA.y0 - b : t > ZONA.y1 ? ZONA.y1 - t : 0;
+      for (const u of us) { u.x += dx; u.y += dy; }
+    }
+    function colocaDesp(dx, dy) {
+      const us = sel.map(i => S.man[i]).filter(u => u && u.lado === 0); if (!us.length) return;
+      for (const u of us) { u.x += dx; u.y += dy; u.dest = null; }   /* conserva hacia dónde mira (lo gira ⟲ ⟳) */
+      dentroZona(us); refresca(); pintarHud(true);
+    }
+    /* girar lo elegido sobre su centro (d en radianes, positivo = a la izquierda). base: posiciones de partida (para el gesto de dos dedos) */
+    function fotoSel() { return sel.map(i => S.man[i]).filter(u => u && u.lado === 0).map(u => ({ u, x: u.x, y: u.y, a: u.a })); }
+    function giraDesp(base, d) {
+      if (!base.length) return; let cx = 0, cy = 0; for (const b of base) { cx += b.x / base.length; cy += b.y / base.length; }
+      const c = Math.cos(d), s = Math.sin(d);
+      for (const b of base) { const dx = b.x - cx, dy = b.y - cy; b.u.x = cx + dx * c - dy * s; b.u.y = cy + dx * s + dy * c; b.u.a = b.a + d; b.u.dest = null; }
+      dentroZona(base.map(b => b.u)); refresca(); pintarHud(true);
+    }
+    /* una o varias filas centradas: si no cabe a lo ancho, la que sobra va 30 m detrás y respalda a la de delante (relevo) */
+    function filas(lista, y, hueco, ancho) {
+      const r = []; let fila = [], w = 0;
+      for (const u of lista) { const F = Sim.frente(u); if (fila.length && w + hueco + F > ancho) { r.push(fila); fila = []; w = 0; } w += (fila.length ? hueco : 0) + F; fila.push(u); }
+      if (fila.length) r.push(fila);
+      let delante = null, tot = 0;
+      r.forEach((f, k) => {
+        const tw = f.reduce((s, u) => s + Sim.frente(u), 0) + hueco * (f.length - 1); tot = Math.max(tot, tw); let x = -tw / 2;
+        for (const u of f) { const F = Sim.frente(u); u.x = x + F / 2; u.y = y - 30 * k; u.a = Math.PI / 2; x += F + hueco; u.linea = k + 1; u.dest = null;
+          u.tras = -1; if (delante) { let m = -1, d = 1e9; for (const v of delante) { const dd = Math.abs(v.x - u.x); if (dd < d) { d = dd; m = v.id; } } u.tras = m; } }
+        delante = f;
+      });
+      return tot;
+    }
+    function plantilla(k) {
+      const mios = S.man.filter(u => u.lado === 0 && vivo(u));
+      if (k === 'inicial') { for (const u of mios) { const p = inicial[u.id]; if (p) { u.x = p.x; u.y = p.y; u.a = p.a; u.linea = p.linea; u.tras = p.tras; u.dest = null; } } refresca(); pintarHud(true); return; }
+      const inf = mios.filter(u => !['cav', 'ele', 'rng'].includes(clsDe(u))), tiro = mios.filter(u => clsDe(u) === 'rng'), cab = mios.filter(u => clsDe(u) === 'cav'), ele = mios.filter(u => clsDe(u) === 'ele');
+      const Y = -120, ANCHO = 330;
+      let W;
+      if (k === 'linea') { inf.sort((a, b) => a.x - b.x); W = filas(inf, Y, 4, ANCHO); }
+      else {   /* alas fuertes: lo más fuerte a los lados y un poco adelantado; el centro, más ligero */
+        inf.sort((a, b) => fuerzaDe(b) - fuerzaDe(a));
+        const nAla = Math.min(Math.floor(inf.length / 2), Math.max(2, Math.round(inf.length / 3))), alas = inf.slice(0, nAla), centro = inf.slice(nAla);
+        const Wc = filas(centro, Y, 4, 170); W = Wc;
+        const iz = alas.filter((u, i) => i % 2 === 0), de = alas.filter((u, i) => i % 2 === 1);
+        for (const [grupo, lado] of [[iz, -1], [de, 1]]) { let x = Wc / 2 + 8; for (const u of grupo) { const F = Sim.frente(u); u.x = lado * (x + F / 2); u.y = Y + 14; u.a = Math.PI / 2; u.linea = 1; u.tras = -1; u.dest = null; x += F + 4; W = Math.max(W, 2 * x); } }
+      }
+      if (ele.length) filas(ele, Y + 24, 12, ANCHO);
+      if (tiro.length) filas(tiro, Y + 42, 14, ANCHO);
+      cab.forEach((u, i) => { const lado = i % 2 ? 1 : -1, j = Math.floor(i / 2); u.x = lado * (W / 2 + 26 + j * 30); u.y = k === 'alas' ? Y + 14 : Y; u.a = Math.PI / 2; u.linea = 4; u.tras = -1; u.dest = null; });
+      for (const u of mios) { const F = Sim.frente(u) / 2, D = Sim.fondo(u) / 2; u.x = Math.max(ZONA.x0 + F, Math.min(ZONA.x1 - F, u.x)); u.y = Math.max(ZONA.y0 + D, Math.min(ZONA.y1 - D, u.y)); }
+      const Wt = Math.max(60, W); for (const u of mios) u.ala = u.x < -Wt / 6 ? 0 : u.x > Wt / 6 ? 2 : 1;
+      refresca(); pintarHud(true);
+    }
+    function empiezaDesp() {
+      desp = true; pausa(true); $('enpausa').hidden = true; $('desp').hidden = false;
+      for (const u of S.man) if (u.lado === 0) inicial[u.id] = { x: u.x, y: u.y, a: u.a, linea: u.linea, tras: u.tras };
+      const w = ZONA.x1 - ZONA.x0, h = ZONA.y1 - ZONA.y0, g = new THREE.PlaneGeometry(w, h);
+      zonaM = new THREE.Group();
+      const piso = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: '#e0483a', transparent: true, opacity: 0.14, depthWrite: false }));
+      const borde = new THREE.LineSegments(new THREE.EdgesGeometry(g), new THREE.LineBasicMaterial({ color: '#ffb3a8', transparent: true, opacity: 0.9 }));
+      for (const m of [piso, borde]) { m.rotation.x = -Math.PI / 2; m.position.set((ZONA.x0 + ZONA.x1) / 2, 0.05, -(ZONA.y0 + ZONA.y1) / 2); m.renderOrder = 2; zonaM.add(m); }
+      escena.add(zonaM);
+      cinta.push({ t: 'Coloca tu ejército: toca un manípulo y arrástralo. «Al combate» cuando esté listo', tono: '', hasta: performance.now() + 9000 });
+      pintarHud(true);
+    }
+    function alCombate() {
+      if (!desp) return; desp = false; sel = []; verFormas = false; $('desp').hidden = true;
+      if (zonaM) { escena.remove(zonaM); zonaM.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }); zonaM = null; }
+      pausa(false); pintarHud(true);
+      if (DU && !S.arenga && S.t === 0) arengar();
+      else cinta.push({ t: '¡Al combate! Toca un manípulo tuyo y arrástralo para mandarlo', tono: '', hasta: performance.now() + 6000 });
+    }
+    $('desp').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || !lista || !desp) return; if (b.dataset.pl) plantilla(b.dataset.pl); else if (b.id === 'mn-desp-go') alCombate(); });
+    salidas.push(() => { if (zonaM) { escena.remove(zonaM); zonaM = null; } });
+
     /* ---------- tocar y arrastrar (no depende de los fotogramas: todo va por eventos del dedo) ---------- */
     const RC = new THREE.Raycaster(), PL = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), V2 = new THREE.Vector2(), HIT = new THREE.Vector3();
     function suelo(cx, cy) { const r = lienzo.getBoundingClientRect(); V2.set((cx - r.left) / r.width * 2 - 1, -((cy - r.top) / r.height) * 2 + 1); RC.setFromCamera(V2, camara); return RC.ray.intersectPlane(PL, HIT) ? { x: HIT.x, y: -HIT.z } : null; }
@@ -861,9 +957,10 @@
       if (!lista) return;
       if (apie) return; lienzo.setPointerCapture && lienzo.setPointerCapture(e.pointerId); if (cine) cine.toca();
       dedos.set(e.pointerId, { x: e.clientX, y: e.clientY });
-      if (dedos.size === 2) { const [a, b] = [...dedos.values()]; gesto = { tipo: 'pellizco', d0: Math.hypot(a.x - b.x, a.y - b.y) || 1, cd: cam.d }; arrastre = null; return; }
+      if (dedos.size === 2) { const [a, b] = [...dedos.values()]; gesto = { tipo: 'pellizco', d0: Math.hypot(a.x - b.x, a.y - b.y) || 1, cd: cam.d, ang0: Math.atan2(b.y - a.y, b.x - a.x), base: desp ? fotoSel() : [], gira: false }; arrastre = null; return; }
       if (dedos.size > 2) return;
       const u = manipuloEn(e.clientX, e.clientY, 0), p = suelo(e.clientX, e.clientY);
+      if (desp && u && !sel.includes(u.id)) { sel = varios ? sel.concat([u.id]) : [u.id]; verFormas = false; pintarHud(true); }   /* CG5a: en el despliegue se coge y se arrastra de una vez */
       if (u && sel.includes(u.id) && S.fase !== 'fin') gesto = { tipo: 'orden', x0: e.clientX, y0: e.clientY, p0: p, movido: false, t0: performance.now() };
       else gesto = { tipo: 'camara', x0: e.clientX, y0: e.clientY, p0: p, movido: false, t0: performance.now() };
       const g = gesto; clearTimeout(tLargo);   /* UNA-3b: dedo quieto ~0,5 s con algo elegido: «Después…» */
@@ -871,12 +968,17 @@
     }
     function mueve(e) {
       if (!dedos.has(e.pointerId) || !gesto) return; dedos.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (gesto.tipo === 'pellizco' && dedos.size >= 2 && gesto.base.length) {   /* CG5a: al desplegar, girar los dedos gira lo elegido (si no giran, es zoom) */
+        const [a, b] = [...dedos.values()]; let d = Math.atan2(b.y - a.y, b.x - a.x) - gesto.ang0; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI;
+        if (gesto.gira || Math.abs(d) > 0.15) { gesto.gira = true; giraDesp(gesto.base, -d); return; }
+      }
       if (gesto.tipo === 'pellizco') { if (dedos.size < 2) return; if (cine) cine.libre(); const [a, b] = [...dedos.values()]; cam.d = gesto.cd * gesto.d0 / (Math.hypot(a.x - b.x, a.y - b.y) || 1); ponCamara(); return; }
       if (!gesto.movido && Math.hypot(e.clientX - gesto.x0, e.clientY - gesto.y0) < 10) return; gesto.movido = true;
       if (gesto.tipo === 'camara') { if (!gesto.p0) return; if (cine) cine.libre(); const p = suelo(e.clientX, e.clientY); if (!p) return; cam.x += gesto.p0.x - p.x; cam.z -= gesto.p0.y - p.y; ponCamara(); return; }
       const p = suelo(e.clientX, e.clientY); if (!p || !gesto.p0) return;
       const dx = p.x - gesto.p0.x, dy = p.y - gesto.p0.y, u0 = S.man[sel[0]];
       let a = Math.atan2(dy, dx); if (u0 && Math.cos(a - u0.a) < -0.3) a = u0.a;       /* hacia atrás: retroceden mirando al enemigo */
+      if (desp && u0) a = u0.a;   /* CG5a: al colocar, siguen mirando a donde miraban */
       arrastre = { dx, dy, a, cx: e.clientX, cy: e.clientY };
     }
     function arriba(e) {
@@ -885,6 +987,7 @@
       gesto = null; clearTimeout(tLargo); if (!g || g.largo) { arrastre = null; return; }
       if (g.tipo === 'orden' && g.movido && arrastre) {
         const ar = arrastre; arrastre = null;
+        if (desp) { colocaDesp(ar.dx, ar.dy); return; }   /* CG5a: colocar, no marchar */
         const ene = manipuloEn(e.clientX, e.clientY, 1);
         if (ene) { if (modoDespues) despues({ tipo: 'cargar', objetivo: ene.id }); else ordenar({ tipo: 'cargar', objetivo: ene.id }); return; }
         if (Math.hypot(ar.dx, ar.dy) < 3) return;
@@ -899,6 +1002,7 @@
        Con «Después…» elegido, el toque siguiente no manda ya: deja la orden pendiente (UNA-3b). A uno que huye: el sitio donde rehacerse */
     function tocar(cx, cy) {
       const u = manipuloEn(cx, cy, undefined, true);
+      if (desp && !(u && u.lado === 0)) { if (u) aviso(u.nom + ' (enemigo): ' + Math.round(u.n) + ' hombres'); else sel = []; verFormas = false; pintarHud(true); return; }   /* CG5a: al desplegar solo se elige y se arrastra; nada de órdenes */
       const rotoSel = sel.length === 1 && S.man[sel[0]] && huyeMio(S.man[sel[0]]);
       if (u && u.lado === 0 && !(modoDespues && sel.length && !sel.includes(u.id))) {
         if (varios) sel = sel.includes(u.id) ? sel.filter(i => i !== u.id) : sel.concat([u.id]);
@@ -962,7 +1066,7 @@
     window.addEventListener('pagehide', guarda); document.addEventListener('visibilitychange', alOcultar);
     salidas.push(() => { window.removeEventListener('pagehide', guarda); document.removeEventListener('visibilitychange', alOcultar); });
     function pausa(v) { const p = v === undefined ? !S.pausa : !!v; if (p !== S.pausa && S.fase !== 'fin') { Sim.ordenar(S, { tipo: 'pausa', valor: p }); if (p) guarda(); } $('pausa').textContent = S.pausa ? 'Seguir' : 'Pausa'; $('pausa').classList.toggle('on', S.pausa); $('enpausa').hidden = !S.pausa; }
-    $('pausa').addEventListener('click', () => { if (lista) pausa(); });
+    $('pausa').addEventListener('click', () => { if (!lista) return; if (desp) { aviso('Pulsa «Al combate» para empezar'); return; } pausa(); });
     $('vel').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; vel = +b.dataset.v; for (const x of $('vel').children) x.classList.toggle('on', x === b); });
     let pausaAntes = false;
     /* UNA-5: las dos decisiones del general (una vez cada una; el simulador dice si aún se puede) */
@@ -1080,6 +1184,7 @@
         if (cerrado) return;   /* cerrarTodo ya lo ha soltado */
         lista = true; if (banda) banda.inicia(); $('carga').hidden = true; pausa(S.pausa); pintarHud(true);
         if (S.fase === 'fin') finYa();
+        else if (cfg.desplegar && S.t === 0) empiezaDesp();   /* CG5a: primero se despliega; la arenga, tras «Al combate» */
         else if (DU && !S.arenga && S.t === 0) arengar();
         else { cinta.push({ t: 'Toca un manípulo tuyo y arrástralo para moverlo', tono: '', hasta: performance.now() + 7000 }); }
       } catch (e) { console.error(e); $('carga-p').textContent = 'No se ha podido cargar la batalla.'; $('carga-s').hidden = false; }
@@ -1105,6 +1210,9 @@
       elegir: ids => { sel = (ids || []).filter(i => S.man[i] && S.man[i].lado === 0); verFormas = false; pintarHud(true); return sel.slice(); },
       ordenar: o => ordenar(o),
       pausa: v => pausa(v),
+      despliegue: () => desp, plantilla: k => plantilla(k), alCombate: () => alCombate(),   /* CG5a: para las pruebas */
+      girar: (ids, grados) => { sel = (ids || []).filter(i => S.man[i] && S.man[i].lado === 0); giraDesp(fotoSel(), grados * Math.PI / 180); return sel.map(i => Math.round(S.man[i].a * 180 / Math.PI)); },
+      colocar: (ids, dx, dy) => { sel = (ids || []).filter(i => S.man[i] && S.man[i].lado === 0); colocaDesp(dx, dy); return sel.map(i => ({ x: S.man[i].x, y: S.man[i].y })); },
       guarda: () => guarda(),   /* CG4b: guarda ya (pruebas del guardado a mitad) */
       salta: seg => { const hasta = S.t + seg; while (S.t < hasta - 1e-9 && S.fase !== 'fin' && !S.pausa) pasoSim(); acum = 0; previo = S.man.map(u => ({ x: u.x, y: u.y, a: u.a })); colocar(0, true); avisos(); pintarHud(true); if (S.fase === 'fin') finYa(); return S.t; },
       cuadro: dt => { if (apie) { const b = dentro(); if (b && b.C) for (let k = 0; k < Math.round((dt || 0) / 0.05); k++) b.C.paso(0.05); return; } avanza(dt || 0); pinta(S.pausa ? 0 : Math.min(0.1, dt || 0) * vel); avisos(); pintarHud(); },

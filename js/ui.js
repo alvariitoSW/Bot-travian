@@ -209,7 +209,7 @@ function escEmpieza(v) {
   /* CG4: las escaramuzas van con el simulador de manípulos (js/simulador.js) y la pantalla de mando (js/ui-mando.js); su resumen trae
      estado.resultado = {como, motivo, t, bajas, inicial, sanos, heridos, muertos, prisioneros, cautivos, recuperados}, lo que lee escFinHtml. */
   if (!window.UIMando || !window.Simulador) { toast('No se ha podido cargar la batalla.', 'bad'); return; }
-  { hojaCierra(true); UI.escRes = null; const cfg = { semilla: e.semilla, ejercitos: e.ejercitos, campo: e.campo, col: (D.FACTIONS[e.fac] || {}).col }; import('./ui-batalla-rapida.js').then(() => window.UIBatallaRapida.elegir(cfg, alFin, { volver: () => hojaAbre('escaramuza') })).catch(() => window.UIMando.abrir(cfg, alFin)); return; }   // CG7 (CDe4)
+  { hojaCierra(true); UI.escRes = null; const cfg = { semilla: e.semilla, ejercitos: e.ejercitos, campo: e.campo, col: (D.FACTIONS[e.fac] || {}).col, desplegar: true };   /* CG5a: en vivo, primero el despliegue */ import('./ui-batalla-rapida.js').then(() => window.UIBatallaRapida.elegir(cfg, alFin, { volver: () => hojaAbre('escaramuza') })).catch(() => window.UIMando.abrir(cfg, alFin)); return; }   // CG7 (CDe4)
 }
 const ICO_ESPADA = svgIco('<path d="M14 3h7v7L9 22l-3-3zM6 15l3 3M4 17l3 3M3 21l2-2"/>');
 // lo que se lee de la partida guardada sin cargarla (no toca el estado del juego)
@@ -534,7 +534,7 @@ const HOJAS = {
   marchas: { titulo: 'Marchas', alt: 0, html: guerraHoja },
   ciudad: { get titulo() { return S() ? D.CITIES[cityOk()].n : 'Ciudad'; }, alt: 2, html: () => fichaCiudad() },   // MN1: ROMA ▾
   ajustes: { titulo: 'Ajustes', alt: 2, html: ajustesHoja },
-  escaramuza: { titulo: 'Escaramuzas', alt: 2, html: () => escHtml() },   // ES1
+  escaramuza: { titulo: 'Batallas', alt: 2, html: () => escHtml() },   // ES1
   escfin: { titulo: 'Escaramuza', alt: 1, html: () => escFinHtml() },
   corta: { titulo: 'Partida corta', alt: 1, html: () => cortaHtml() || '<div class="empty">No disponible.</div>' },
   sonmenu: { titulo: 'Opciones', alt: 0, html: () => '<button class="hf" data-act="sonido">' + ICO_INFO + '<span>' + sonidoTxt() + '</span></button><button class="hf" data-act="musica">' + ICO_INFO + '<span>' + musicaTxt() + '</span></button><button class="hf" data-act="preguntas">' + ICO_INFO + '<span>' + preguntasTxt() + '</span></button><button class="hf" data-act="fluidez">' + ICO_FLU + '<span>' + (fluidezOn() ? 'Dejar de medir fluidez' : 'Medir fluidez') + '</span></button>' + copiasHtml() },
@@ -2069,7 +2069,10 @@ function frame(now) {
 window.addEventListener('resize', () => { if (UI.map) UI.map.resize(); if (UI.cityV && !$('citywrap').hidden) UI.cityV.resize(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden && S() && !UI.menu) G.save(); });
 /* Vigía 25/11: al abrir y al volver al juego se busca versión nueva; si llega, un aviso la ofrece (la página abierta sigue con los archivos viejos hasta recargar) */
-if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+/* Copia del PC (10/12): en localhost no hay caché sin conexión (descargaba todo el juego al abrirlo y servía archivos viejos) */
+const EN_PC = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+if (EN_PC && 'serviceWorker' in navigator) navigator.serviceWorker.getRegistrations().then(rs => rs.forEach(r => r.unregister())).catch(() => { });
+if ('serviceWorker' in navigator && location.protocol.startsWith('http') && !EN_PC) {
   const habia = !!navigator.serviceWorker.controller;
   navigator.serviceWorker.register('sw.js').then(r => { r.update().catch(() => { }); document.addEventListener('visibilitychange', () => { if (!document.hidden) r.update().catch(() => { }); }); }).catch(() => { });
   navigator.serviceWorker.addEventListener('controllerchange', () => {

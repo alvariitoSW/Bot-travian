@@ -146,3 +146,14 @@
 #mn .mn-dios{border-color:#c9a45a!important;color:#f0d79a}
 #mn .mn-dios:disabled{opacity:.35}
 #mn .mn-dios.no{opacity:.55}
+
+/* CG5a: despliegue antes de «Al combate». Barra arriba, bajo el reloj: rótulo, tres plantillas y el botón grande */
+#mn-hud>#mn-desp{pointer-events:none}
+#mn-desp>*{pointer-events:auto}
+#mn-desp{position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 56px);transform:translateX(-50%);width:min(96%,560px);display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;padding:8px;border-radius:14px;background:var(--vidrio);border:1.5px solid var(--fil)}
+#mn-desp p{flex-basis:100%;margin:0;text-align:center;font:700 13px Cinzel,Georgia,serif;letter-spacing:.03em;color:var(--oro)}
+#mn-desp .mn-desp-g{display:flex;gap:5px;flex:1 1 auto;min-width:0}
+#mn-desp .mn-desp-g button{flex:1;min-width:0;min-height:44px;padding:4px 6px;border-radius:10px;background:linear-gradient(#3a2c14,#241b0d);border:1px solid var(--bronce);font:600 12.5px Georgia,serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mn-desp #mn-desp-go{flex:none;min-width:130px;height:46px}
+@media (max-width:520px){#mn-desp #mn-desp-go{flex-basis:100%}}
+#mn:has(#mn-desp:not([hidden])) #mn-cinta{top:calc(env(safe-area-inset-top) + 172px)}
