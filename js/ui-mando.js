@@ -203,6 +203,7 @@
     const lienzo = $('lienzo');
     const renderer = new THREE.WebGLRenderer({ canvas: lienzo, antialias: true, powerPreference: 'high-performance' });
     let dpr = Math.min(window.devicePixelRatio || 1, 2); renderer.setPixelRatio(dpr);
+    import('./gfx/embellecer.js').then(E => E.montar(lienzo)).catch(() => null);   /* ARTE: embellecer (apagado de serie; se enciende en el Taller F2) */
     C.prepararLuz(THREE, renderer);   /* la gradación de color de GM43e (js/gfx/campo-mando.js) */
     const escena = new THREE.Scene(), camara = new THREE.PerspectiveCamera(45, 1, 1, 12000);
     let entorno = null;
