@@ -1493,6 +1493,7 @@ body.contemplando .mlabels, body.contemplando #toasts, body.contemplando #pausa 
 .mmini { position: absolute; left: 8px; bottom: calc(100px + env(safe-area-inset-bottom)); z-index: 4; width: 212px; padding: 4px 6px 5px; border-radius: 8px;
   background: linear-gradient(#4a3216, #2c1d0b); border: 1px solid #c9a24f; box-shadow: 0 3px 12px #000a; color: #f4e6bd; touch-action: none; }
 .mmini[hidden] { display: none; }
+@media (orientation: landscape) { .mmini { left: 64px; } }   /* MAPAS-3: en apaisado (ordenador) las pestañas van en columna a la izquierda: el minimapa sale a su lado, no debajo */
 .mmini-c { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 3px; }
 .mmini-c b { font: 700 12px var(--serif); letter-spacing: .06em; text-transform: uppercase; color: #f6d77e; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mmini-c button { min-height: 32px; padding: 0 10px; border-radius: 6px; border: 1px solid #c9a24f; background: #1c1206; color: #f4e6bd; font: 600 13px var(--libro, inherit); }

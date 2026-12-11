@@ -1,4 +1,5 @@
 /* AQVILA — mapa de campaña en 3D: relieve del Mediterráneo, ciudades, rutas y ejércitos en marcha */
+import { MiniMapa } from './mapa-mini.js';   // MAPAS-3: el minimapa común
 import { THREE, uTime, unitGeometry, unitMaterial } from './models.js';
 import { staticMesh, getStatic, CULTURA, staticInstancedVacio } from './statics.js';
 import COSTA from '../../assets/mapa/costa.js';
@@ -804,19 +805,13 @@ export class MapView3D {
   /* C18 · minimapa: un lienzo 2D pequeño en una esquina con el mundo entero, las ciudades (las tuyas, con anillo dorado), la zona en la
      que estás y el encuadre de la cámara. Se abre y se cierra desde la hoja «Guerra». Tocarlo lleva a esa zona (como los nombres de zona
      de C6). Solo se repinta si está abierto, cuatro veces por segundo; no añade nada a la escena 3D. */
-  miniCrear() {
-    const m = this.mini = document.createElement('div'); m.className = 'mmini'; m.hidden = true;
-    m.innerHTML = '<div class="mmini-c"><b>Mare Nostrum</b><button type="button" data-cerrar>Cerrar</button></div><canvas></canvas><small>Toca una zona para ir</small>';
-    this.host.appendChild(m); this.miniCv = m.querySelector('canvas'); this.miniOn = false;
-    for (const t of ['pointerdown', 'pointermove', 'click', 'wheel']) m.addEventListener(t, ev => ev.stopPropagation(), { passive: true });
-    m.querySelector('[data-cerrar]').addEventListener('click', () => this.minimapa(false));
-    this.miniCv.addEventListener('pointerup', ev => {
-      const r = this.miniCv.getBoundingClientRect(); if (!r.width) return;
-      this.irMinimapa(OX + (ev.clientX - r.left) / r.width * ANCHO, OZ + (ev.clientY - r.top) / r.height * ALTO);
-    });
+  miniCrear() {   // MAPAS-3: la pieza es la común (js/gfx/mapa-mini.js); aquí solo se le da el mundo, el fondo y qué hacer al tocarlo
+    this.mm = new MiniMapa(this.host, { titulo: 'Mare Nostrum', pista: 'Toca una zona para ir', fondo: () => this.miniFondo(), mundo: [OX, OZ, ANCHO, ALTO],
+      alTocar: (x, z) => this.opts.alTocarMini ? this.opts.alTocarMini(x, z) : this.irMinimapa(x, z), alCerrar: () => this.minimapa(false) });
+    this.mini = this.mm.el; this.miniCv = this.mm.cv; this.miniOn = false;
   }
   miniDims() { return [OX, OZ, ANCHO, ALTO]; }   // para las capturas de prueba
-  minimapa(on) { this.miniOn = on === undefined ? !this.miniOn : !!on; this.mini.hidden = !this.miniOn; this.miniT = -1; if (this.opts.onMini) this.opts.onMini(this.miniOn); return this.miniOn; }
+  minimapa(on) { this.miniOn = this.mm.abrir(on === undefined ? !this.miniOn : !!on); this.miniT = -1; if (this.opts.onMini) this.opts.onMini(this.miniOn); return this.miniOn; }
   /* fondo del minimapa, una sola vez: mar y tierra por alturas (this.H) */
   miniFondo() {
     if (this.miniBase) return this.miniBase;
@@ -830,31 +825,24 @@ export class MapView3D {
     }
     g.putImageData(im, 0, 0); return (this.miniBase = cv);
   }
-  miniPinta(state) {
-    const cv = this.miniCv, dpr = Math.min(2, window.devicePixelRatio || 1), cw = cv.clientWidth, chh = cv.clientHeight; if (!cw) return;
-    if (cv.width !== Math.round(cw * dpr)) { cv.width = Math.round(cw * dpr); cv.height = Math.round(chh * dpr); }
-    const g = cv.getContext('2d'), w = cv.width, h = cv.height, X = x => (x - OX) / ANCHO * w, Z = z => (z - OZ) / ALTO * h, st = this.esc;
-    g.drawImage(this.miniFondo(), 0, 0, w, h);
-    // la zona en la que estás: recuadro dorado alrededor de sus ciudades
-    if (st.zona) {
+  /* MAPAS-3: encuadre = las cuatro esquinas de lo que se ve, en unidades de este mapa; si no se da, las de esta cámara (con Grecia de
+     cerca, mapa-partida.js le pasa las del mapa de Grecia) */
+  miniPinta(state, encuadre) {
+    const st = this.esc, q = { puntos: [], recuadros: [] };
+    if (st.zona) {   // la zona en la que estás: recuadro dorado alrededor de sus ciudades
       let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (const id of this.zonaCiudades(st.zona, state)) { const c = this.cities[id]; x0 = Math.min(x0, c.x); x1 = Math.max(x1, c.x); z0 = Math.min(z0, c.z); z1 = Math.max(z1, c.z); }
-      if (x0 < x1 + 1) { g.lineWidth = 1.5 * dpr; g.strokeStyle = '#e9c063'; g.setLineDash([3 * dpr, 2 * dpr]); g.strokeRect(X(x0) - 5 * dpr, Z(z0) - 5 * dpr, X(x1) - X(x0) + 10 * dpr, Z(z1) - Z(z0) + 10 * dpr); g.setLineDash([]); }
+      if (x0 < x1 + 1) q.recuadros.push({ x0, z0, x1, z1 });
     }
-    // ciudades: punto del color del bando; las tuyas, más grandes y con anillo dorado
-    for (const id in this.cities) {
-      const s = state.cities[id]; if (!s) continue; const c = this.cities[id], mia = s.owner === 'roma';
-      g.beginPath(); g.arc(X(c.x), Z(c.z), (mia ? 2.8 : 2) * dpr, 0, 7); g.fillStyle = D.FACTIONS[s.owner].col; g.fill();
-      g.lineWidth = (mia ? 1.4 : 0.8) * dpr; g.strokeStyle = mia ? '#f6d77e' : '#1b130a'; g.stroke();
+    for (const id in this.cities) { const s = state.cities[id]; if (!s) continue; const c = this.cities[id]; q.puntos.push({ x: c.x, z: c.z, col: D.FACTIONS[s.owner].col, mia: s.owner === 'roma' }); }
+    if (!encuadre) {   // lo que ve la cámara, proyectado sobre el suelo (con horizonte, se corta a 1,8 distancias)
+      const ray = this.miniRay || (this.miniRay = new THREE.Raycaster()), v2 = new THREE.Vector2(); encuadre = [];
+      for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
+        v2.set(a, b); ray.setFromCamera(v2, this.cam); const o = ray.ray.origin, dd = ray.ray.direction, lim = this.c.dist * 1.8;
+        const k = dd.y < -1e-3 ? Math.min(-o.y / dd.y, lim) : lim; encuadre.push([o.x + dd.x * k, o.z + dd.z * k]);
+      }
     }
-    // encuadre: lo que ve la cámara, proyectado sobre el suelo (con horizonte, se corta a 1,8 distancias)
-    const ray = this.miniRay || (this.miniRay = new THREE.Raycaster()), v2 = new THREE.Vector2(), pts = [];
-    for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
-      v2.set(a, b); ray.setFromCamera(v2, this.cam); const o = ray.ray.origin, dd = ray.ray.direction, lim = this.c.dist * 1.8;
-      const k = dd.y < -1e-3 ? Math.min(-o.y / dd.y, lim) : lim; pts.push([X(o.x + dd.x * k), Z(o.z + dd.z * k)]);
-    }
-    g.beginPath(); pts.forEach((q, i) => i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1])); g.closePath();
-    g.fillStyle = 'rgba(255,255,255,.16)'; g.fill(); g.lineWidth = 1.6 * dpr; g.strokeStyle = '#fff'; g.stroke();
-    const t = st.zona ? D.ZONAS[st.zona].n : 'Mare Nostrum', b = this.mini.querySelector('b'); if (b.textContent !== t) b.textContent = t;
+    q.encuadre = encuadre; q.titulo = st.zona ? D.ZONAS[st.zona].n : 'Mare Nostrum';
+    this.mm.pinta(q);
   }
   /* tocar el minimapa: la zona de la ciudad más cercana (C6); fuera de las zonas, la cámara se desliza hasta allí */
   irMinimapa(x, z) {

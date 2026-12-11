@@ -12,6 +12,7 @@
    y se tocan allí, y las marchas se pintan en su sitio real.
    Uso (pase a js/ui.js): new MapaPartida(caja, opciones) en lugar de new MapView3D(caja, opciones). */
 import { MapView3D } from './map3d.js';
+import { THREE } from './models.js';
 import { POLIS, MARCO, X, Z, LON, LAT } from './mapa-grecia-datos.js';
 
 const PONIENTE = { lon: 20.15, lat: 37.95 };   // donde aparecen las marchas que vienen de fuera del mapa (mar Jonio, frente a Zacinto)
@@ -71,9 +72,11 @@ export class MapaPartida {
   _quizaGrecia() {
     const R = this.roma; if (!R.c || !R.cam || (R.esc && R.esc.entrando) || performance.now() < (this.sinGreciaHasta || 0)) return;
     const v = this._vistaRoma(); if (v.km > ENTRA * kmGrecia(this.host) || v.lon < ZONA.lon0 || v.lon > ZONA.lon1 || v.lat < ZONA.lat0 || v.lat > ZONA.lat1) return;
-    if (R.miniOn) R.minimapa(false);
     this.gr = new Grecia(this.host, this.opts, null, { lon: v.lon, lat: v.lat, a: v.km / 10 / (this.host.clientWidth || 390) * 390 }, () => this._salirGrecia());
+    this.gr.roma = R; this._miniGancho();
   }
+  /* tocar el minimapa con Grecia de cerca: primero se sale al mapa grande y luego se va allí, como siempre */
+  _miniGancho() { const mm = this.roma.mm; if (!mm || mm.enGrecia) return; const ir = mm.o.alTocar; mm.enGrecia = true; mm.o.alTocar = (x, z) => { if (this.gr && this.gr.campana) this._salirGrecia(); ir(x, z); }; }
   _salirGrecia() {
     const g = this.gr; if (!g || !g.campana || g.saliendo) return; g.saliendo = true;
     const R = this.roma, V = g.mapa && g.mapa.V;
@@ -84,8 +87,10 @@ export class MapaPartida {
   /* lo que ui.js pide al mapa */
   get cities() { return this.gr ? {} : this.roma.cities; }
   get esc() { return this.gr ? this.gr.esc : this.roma.esc; }
-  get miniOn() { return this.gr ? false : this.roma.miniOn; }
-  minimapa(on) { if (this.gr && this.gr.campana && on !== false) this._salirGrecia(); return this.gr ? false : this.roma.minimapa(on); }     // el minimapa es el del mundo: en la campaña, abrirlo sale de Grecia
+  /* MAPAS-3: el minimapa es uno solo, el del mundo (js/gfx/mapa-mini.js). En la campaña sigue abierto con Grecia de cerca y marca lo que
+     ve el mapa de Grecia; en la partida de polis aún no hay (su mundo empieza y acaba en Grecia) */
+  get miniOn() { return this.gr && !this.gr.campana ? false : this.roma.miniOn; }
+  minimapa(on) { return this.gr && !this.gr.campana ? false : this.roma.minimapa(on); }
   center(id) { if (this.gr && this.gr.campana && !this.gr._lugarEn(id)) this._salirGrecia(); return this.gr ? this.gr.center(id) : this.roma.center(id); }
   encuadre() { if (this.gr && this.gr.campana) this._salirGrecia(); return this.gr ? this.gr.encuadre() : this.roma.encuadre(); }
   entrarCiudad(id) { return this.gr ? this.gr.entrarCiudad(id) : this.roma.entrarCiudad(id); }
@@ -174,6 +179,7 @@ class Grecia {
     for (const e of m.etq) if (e.polis && e.visto) { const r = e.d.getBoundingClientRect(); ocupado.push([r.left - r0.left, r.top - r0.top, r.right - r0.left, r.bottom - r0.top]); }   // las píldoras de las marchas no tapan los nombres de las polis
     const libre = (x, y, an, al) => { for (let i = 0; i < 14; i++) { const yy = y + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * (al + 3), c = [x, yy, x + an, yy + al]; if (yy > this.margen[0] && yy + al < h - this.margen[2] && !ocupado.some(o => c[0] < o[2] && c[2] > o[0] && c[1] < o[3] && c[3] > o[1])) { ocupado.push(c); return yy; } } ocupado.push([x, y, x + an, y + al]); return y; };
     if (this.campana) this._ciudades(st, aPx, w, h, ocupado);   // MAPAS-1: las ciudades de la campaña que caen en Grecia
+    if (this.campana && this.roma && this.roma.miniOn && performance.now() - (this.miniT || 0) > 250) { this.miniT = performance.now(); this.roma.miniPinta(st, this._encuadre(m)); }   // MAPAS-3
     for (const r of (st.rutas || [])) {   // rutas de comercio: línea dorada
       if (this.campana && !(this._lugar(r.a) && this._lugar(r.b))) continue;
       const a = this._lugar(r.a) || fuera, b = this._lugar(r.b) || fuera; if (a === fuera && b === fuera) continue;
@@ -198,6 +204,17 @@ class Grecia {
     for (const [id, el] of this.marcas) if (!vistas.has(id)) { el.remove(); this.marcas.delete(id); }
     for (const [c, a, b] of trazos) d += '<path stroke="' + c + '" d="M' + a[0].toFixed(1) + ' ' + a[1].toFixed(1) + 'L' + b[0].toFixed(1) + ' ' + b[1].toFixed(1) + '"/>';
     if (d !== this.svgD) { this.svgD = d; this.svg.innerHTML = d; }
+  }
+
+  /* MAPAS-3: lo que ve el mapa de Grecia, en unidades del mapa grande (para el minimapa común): las cuatro esquinas sobre el suelo */
+  _encuadre(m) {
+    const cam = m.cam, o = new THREE.Vector3(), d = new THREE.Vector3(), out = [], lim = 3 * m.V.upx * (m.host.clientWidth || 390);
+    for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
+      o.setFromMatrixPosition(cam.matrixWorld); d.set(a, b, 0.5).unproject(cam).sub(o).normalize();
+      const k = d.y < -1e-3 ? Math.min(-o.y / d.y, lim) : lim, x = o.x + d.x * k, z = o.z + d.z * k;
+      out.push([(LON(x) + 7) * 5, (47 - LAT(z)) * 6.4]);
+    }
+    return out;
   }
 
   /* MAPAS-1: rótulo tocable de cada ciudad de la campaña en Grecia que no tiene ya su polis en el mapa vivo (Pella, Ambracia) */
