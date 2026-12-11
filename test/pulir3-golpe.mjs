@@ -31,6 +31,8 @@ try {
   const pulsa = k => M(k => document.querySelector('#mn-duelo button[data-duelo="' + k + '"]').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })), k);
   let foto = 0;
   for (let r = 0; r < 20; r++) {
+    for (let w = 0; w < 40 && !(await M(() => window.__mn.tuDuelo().fig)); w++) await M(() => { for (let k = 0; k < 4; k++) window.__mn.cuadro(0.05); });   /* si cayó tu hombre, otro toma el relevo */
+    for (let w = 0; w < 12 && !(await M(() => ['guardia', 'rehace', 'recupera'].includes(window.__mn.tuDuelo().st))); w++) await M(() => window.__mn.cuadro(0.05));   /* espera a estar libre */
     await pulsa(['alto', 'bajo', 'escudo', 'alto', 'empuja'][r % 5]);
     for (let k = 0; k < 10; k++) {
       await M(() => window.__mn.cuadro(0.05));
