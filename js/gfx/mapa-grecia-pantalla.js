@@ -65,7 +65,7 @@ export async function montarMapaGrecia(caja, opts) {
   const rec = (k, o, lujo) => '<span class="rec' + (lujo ? ' lujo' : '') + '"><i style="--c:' + o.color + '">' + ICONOS[k] + '</i>' + o.n + '</span>';
   const raiz = document.createElement('div'); raiz.className = 'mgp' + (opts.enPartida ? ' mgp-partida' : ''); caja.appendChild(raiz);   // AM4: dentro de la partida, sin título ni zoom propios (los pone el juego)
   raiz.innerHTML = '<div class="mgp-mapa"></div>' +
-    '<div class="mgp-arriba">' + (opts.onVolver ? '<button data-a="volver">Volver</button>' : '') + '<div class="mgp-titulo"><b>Grecia</b><span data-r="lema"></span></div>' + (AUTO ? '' : '<button data-a="estilo" aria-label="Cambiar el estilo del mapa"></button>') + '</div>' +
+    '<div class="mgp-arriba">' + (opts.onVolver ? '<button data-a="volver">' + (opts.volverTxt || 'Volver') + '</button>' : '') + '<div class="mgp-titulo"><b>Grecia</b><span data-r="lema"></span></div>' + (AUTO ? '' : '<button data-a="estilo" aria-label="Cambiar el estilo del mapa"></button>') + '</div>' +
     '<div class="mgp-leyenda" hidden><span class="f">' + Object.keys(BASICOS).map(k => rec(k, BASICOS[k])).join('') + '<span class="rec lujo"><i style="--c:#cfd6dd">' + ICONOS.plata + '</i>Lujo: solo en una polis</span></span></div>' +
     '<div class="mgp-zoom"><button data-a="mas" aria-label="Acercar">+</button><button data-a="menos" aria-label="Alejar">−</button></div>' +
     '<div class="mgp-ficha" hidden></div>' +

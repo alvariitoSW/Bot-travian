@@ -161,7 +161,8 @@ export class MapaGrecia {
   _dedos() {
     const cv = this.cv, D = new Map(); let pell = 0, ultimo = 0, ux = 0, uy = 0, movido = 0, tPrev = 0, tx0 = 0, ty0 = 0;
     const sinEl = () => Math.sin(this._el || 1), punto = (cx, cy) => { const r = cv.getBoundingClientRect(); return [cx - r.left - r.width / 2, cy - r.top - r.height / 2]; };
-    const zoom = (f, cx, cy) => { const [ox, oy] = punto(cx, cy), u0 = this.V.upx, u1 = clamp(u0 * f, UPX_MIN, this._upxMax || 0.2); this.V.x += ox * (u0 - u1); this.V.z += oy * (u0 - u1) / sinEl(); this.V.upx = u1; };
+    const zoom = (f, cx, cy) => { if (f > 1 && this._upxMax && this.V.upx >= this._upxMax * 0.995 && this.o.alSalir) { this.o.alSalir(); return; }   // MAPAS-1: alejar más allá de Grecia sale al Mediterráneo
+      const [ox, oy] = punto(cx, cy), u0 = this.V.upx, u1 = clamp(u0 * f, UPX_MIN, this._upxMax || 0.2); this.V.x += ox * (u0 - u1); this.V.z += oy * (u0 - u1) / sinEl(); this.V.upx = u1; };
     cv.addEventListener('pointerdown', e => { D.set(e.pointerId, [e.clientX, e.clientY]); try { cv.setPointerCapture(e.pointerId); } catch (x) {} pell = 0; movido = 0; this.anim = null; this.vel.x = this.vel.z = 0; tPrev = performance.now(); });
     cv.addEventListener('pointermove', e => { const a = D.get(e.pointerId); if (!a) return; const dx = e.clientX - a[0], dy = e.clientY - a[1]; D.set(e.pointerId, [e.clientX, e.clientY]); movido += Math.abs(dx) + Math.abs(dy);
       if (D.size === 1) { const k = this.V.upx, mx = -dx * k, mz = -dy * k / sinEl(), ahora = performance.now(), dt = Math.max(8, ahora - tPrev); tPrev = ahora; this.V.x += mx; this.V.z += mz; this.vel.x = mix(this.vel.x, mx / dt, 0.5); this.vel.z = mix(this.vel.z, mz / dt, 0.5); }

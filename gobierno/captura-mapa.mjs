@@ -29,9 +29,9 @@ const errores = [];
 page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|GPU stall|GL Driver/.test(m.text())) errores.push(m.text().slice(0, 300)); });
 page.on('pageerror', e => errores.push('EXCEPCIÓN: ' + String(e.message).slice(0, 300)));
 await page.goto('http://127.0.0.1:' + srv.address().port + '/', { waitUntil: 'load' });
-await page.evaluate(() => window.PORTADA && PORTADA.vista('campana'));   /* PN1: «Empezar la campaña» vive ahora en Partida nueva → Campaña */ await page.waitForSelector('#menu [data-act="new"]', { timeout: 30000 });
+await page.waitForFunction(() => window.UI && window.Game, null, { timeout: 30000 }); await page.waitForTimeout(1500);   /* MAPAS-1: la portada nueva ya no enseña «Empezar»; se lanza la misma orden «new» con un botón de paso */
 await page.waitForFunction(() => window.UI && window.UI.cityV, null, { timeout: 120000 });
-await page.click('#menu [data-act="new"]'); await page.waitForTimeout(2500);
+await page.evaluate(() => { const b = document.createElement('button'); b.dataset.act = 'new'; document.body.appendChild(b); b.click(); b.remove(); }); await page.waitForTimeout(2500);
 const cierra = () => page.evaluate(() => { const m = document.getElementById('modal'); if (m) m.hidden = true; });
 await cierra();
 await page.evaluate(() => { const b = document.createElement('button'); b.dataset.act = 'barra'; b.dataset.v = 'mapa'; document.body.appendChild(b); b.click(); b.remove(); });
@@ -50,8 +50,10 @@ if (op.marchas) await page.evaluate(() => {   // C17: un ejército romano grande
 });
 const DIR = op.dir || 'gobierno/capturas-tarea';   // AM0
 await mkdir(join(RAIZ, DIR), { recursive: true });
-const medir = () => page.evaluate(() => { const i = UI.map.r.info.render; return i.triangles + ' triángulos, ' + i.calls + ' llamadas'; });
+/* MAPAS-1: si la vista cae en Grecia de cerca, el mapa a la vista es el vivo de Grecia (UI.map.gr); el mapa grande es UI.map.roma */
+const medir = () => page.evaluate(() => { const g = UI.map.gr && UI.map.gr.mapa, i = (g ? g.r : UI.map.r).info.render; return i.triangles + ' triángulos, ' + i.calls + ' llamadas' + (g ? ' (Grecia de cerca)' : ''); });
 for (const v of vistas) {
+  await page.evaluate(() => { if (UI.map._salirGrecia) UI.map._salirGrecia(); }); await page.waitForTimeout(300);
   if (VISTAS[v].acc === 'hoja') await page.click('#bmarchas');
   if (VISTAS[v].acc === 'mini') { if (!(await page.evaluate(() => !document.getElementById('hoja').hidden))) await page.click('#bmarchas'); await page.waitForTimeout(800); await page.click('#hoja [data-act="minimapa"]'); }
   if (VISTAS[v].acc === 'toque') {   // toca el minimapa en lon/lat: lleva a esa zona (C6) y no debe elegir ciudad
@@ -60,18 +62,18 @@ for (const v of vistas) {
     await page.mouse.click(r[0] + ((V.lon + 7) * 5 - ox) / an * r[2], r[1] + ((47 - V.lat) * 6.4 - oz) / al * r[3]); await page.waitForTimeout(3500);
     console.log(v + ': zona ' + (await page.evaluate(() => UI.map.esc.zona + ' · elegida ' + UI.sel)));
   }
-  if (!VISTAS[v].acc) await page.evaluate(([v, V]) => { const m = UI.map; m.c.dist = V.dist; if (V.ej !== undefined) { const a = m.armies.get(9001 + V.ej); if (a) { m.c.x = a.grp.position.x; m.c.z = a.grp.position.z; } } else if (V.c) m.center(V.c); else { m.c.x = (V.lon + 7) * 5; m.c.z = (47 - V.lat) * 6.4; } m.clamp(); }, [v, VISTAS[v]]);
-  if (VISTAS[v].acc === 'mini') await page.evaluate(([V]) => { const m = UI.map; m.c.dist = V.dist; m.center(V.c); m.clamp(); }, [VISTAS[v]]);
+  if (!VISTAS[v].acc) await page.evaluate(([v, V]) => { const m = UI.map.roma || UI.map; m.c.dist = V.dist; if (V.ej !== undefined) { const a = m.armies.get(9001 + V.ej); if (a) { m.c.x = a.grp.position.x; m.c.z = a.grp.position.z; } } else if (V.c) m.center(V.c); else { m.c.x = (V.lon + 7) * 5; m.c.z = (47 - V.lat) * 6.4; } m.clamp(); }, [v, VISTAS[v]]);
+  if (VISTAS[v].acc === 'mini') await page.evaluate(([V]) => { const m = UI.map.roma || UI.map; m.c.dist = V.dist; m.center(V.c); m.clamp(); }, [VISTAS[v]]);
   await page.waitForTimeout(3500);
   if (VISTAS[v].drag) for (let i = 0; i < 3; i++) { const sx = 195 - VISTAS[v].drag * 140; await page.mouse.move(sx, 480); await page.mouse.down(); for (let k = 1; k <= 10; k++) await page.mouse.move(sx + VISTAS[v].drag * 28 * k, 480 + (k % 2)); await page.mouse.up(); await page.waitForTimeout(800); }
-  if (VISTAS[v].drag) { await page.waitForTimeout(2000); console.log(v + ': c.x ' + (await page.evaluate(() => UI.map.c.x)).toFixed(1)); }
+  if (VISTAS[v].drag) { await page.waitForTimeout(2000); console.log(v + ': c.x ' + (await page.evaluate(() => (UI.map.roma || UI.map).c.x)).toFixed(1)); }
   const f = join(RAIZ, DIR, pref + '-' + v + '.jpg');
   for (let i = 0; ; i++) { try { await page.screenshot({ path: f, type: 'jpeg', quality: 84, timeout: 180000 }); break; } catch (e) { if (i >= 2) throw e; } }
-  console.log(f + ' · ' + await medir() + ' · pitch ' + (await page.evaluate(() => UI.map.c.pitch)).toFixed(2));
+  console.log(f + ' · ' + await medir() + ' · pitch ' + (await page.evaluate(() => (UI.map.roma || UI.map).c.pitch)).toFixed(2));
 }
 // tiempo de arranque del mapa (crear otro mapa en un contenedor suelto) y ciudades sobre el relieve
 console.log(await page.evaluate(() => {
-  const M = UI.map, t = performance.now(), host = document.createElement('div'); host.style.cssText = 'position:fixed;left:-999px;width:300px;height:300px'; document.body.appendChild(host);
+  if (UI.map._salirGrecia) UI.map._salirGrecia(); const M = UI.map.roma || UI.map, t = performance.now(), host = document.createElement('div'); host.style.cssText = 'position:fixed;left:-999px;width:300px;height:300px'; document.body.appendChild(host);
   const m2 = new M.constructor(host, {}); const ms = Math.round(performance.now() - t); m2.r.dispose(); host.remove();
   const filas = Object.keys(M.cities).map(id => { const c = M.cities[id], h = M.hAt(c.x, c.z); let mn = 9, mx = -9; for (let a = -1; a <= 1; a += 0.5) for (let b = -1; b <= 1; b += 0.5) { const q = M.hAt(c.x + a, c.z + b); mn = Math.min(mn, q); mx = Math.max(mx, q); } return id + ' h=' + h.toFixed(2) + ' (entorno ' + mn.toFixed(2) + '..' + mx.toFixed(2) + ')'; });
   return 'Arranque del mapa: ' + ms + ' ms\nCiudades: ' + filas.join('; ');

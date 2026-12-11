@@ -6,13 +6,24 @@
    Lo del mapa romano que no cabe en el 800 a.C. (ciudades de Italia, calzadas, colonias, el Faro, el minimapa de Italia) no sale.
    Las ciudades rivales de la partida de polis siguen siendo, en la lógica, las de Italia: no se pintan; sus marchas llegan
    «de poniente» (por el mar Jonio). Si un día son polis griegas con el mismo id que en mapa-grecia-datos.js, salen en su sitio.
+   MAPAS-1 (11/12, «un mundo, cinco escalas»): en la campaña de Roma, Grecia es una zona de detalle del mismo mundo. Al acercarte a
+   Grecia en el mapa grande entras sin corte en el mapa vivo de Grecia, en el mismo sitio y a la misma escala; al alejarte de Grecia
+   (o con «Mediterráneo») vuelves al mapa grande. Las ciudades de la campaña que caen en Grecia (Corinthus, Pella, Ambracia) se ven
+   y se tocan allí, y las marchas se pintan en su sitio real.
    Uso (pase a js/ui.js): new MapaPartida(caja, opciones) en lugar de new MapView3D(caja, opciones). */
 import { MapView3D } from './map3d.js';
-import { POLIS, X, Z } from './mapa-grecia-datos.js';
+import { POLIS, MARCO, X, Z, LON, LAT } from './mapa-grecia-datos.js';
 
 const PONIENTE = { lon: 20.15, lat: 37.95 };   // donde aparecen las marchas que vienen de fuera del mapa (mar Jonio, frente a Zacinto)
 const CERCA = 0.42, ABRE = 12;                  // anchos en decenas de km (en un móvil de 390 px): de cerca de la polis, y al centrar en ella
-const SIN_EL = Math.sin(1.15);                  // inclinación de la cámara de lejos (mapa-grecia.js: EL_LEJOS 1,2): lo que encoge el norte-sur en pantalla
+const SIN_EL = Math.sin(1.15);
+/* MAPAS-1: la zona de detalle de Grecia dentro del mapa grande. El mapa de Grecia abarca como mucho ~790 km de ancho en pantalla
+   apaisada (ordenador) y ~540 km en vertical (móvil). Se entra al bajar del 80 % de eso con el centro en ZONA; al salir, el mapa grande
+   queda al 115 % (así no vuelve a entrar solo). 1 unidad del mapa grande = 0,2° de longitud ≈ 17,5 km aquí. */
+const ZONA = { lon0: 20.2, lon1: 27.2, lat0: 35.6, lat1: 40.6 }, KM_UD = 17.5, ENTRA = 0.8, SALE = 1.15;
+const kmGrecia = host => (host.clientWidth || 390) >= (host.clientHeight || 844) ? 780 : 540;
+const ALIAS = { corinto: 'corinthus' };          // polis del mapa vivo → ciudad de la campaña de Roma que está en el mismo sitio
+const dentro = (lon, lat) => lon > MARCO.x0 && lon < MARCO.x1 && lat > MARCO.y0 && lat < MARCO.y1;                  // inclinación de la cámara de lejos (mapa-grecia.js: EL_LEJOS 1,2): lo que encoge el norte-sur en pantalla
 const CSS = `
 .mpg{position:absolute;inset:0;z-index:3;background:#1b2530}
 .mpg .mg-polis.mia{background:#fbe7a8;border:2px solid #7a2b20;box-shadow:0 0 0 2px #e3b341,0 2px 6px #000a;font-size:14.5px}
@@ -23,6 +34,9 @@ const CSS = `
 .mpg-ej{position:absolute;left:0;top:0;display:flex;align-items:center;gap:4px;padding:2px 7px 2px 3px;border-radius:12px;background:#1c1610e6;color:#f6ecd0;font:bold 12px Georgia,serif;white-space:nowrap;pointer-events:none;box-shadow:0 1px 4px #000a;will-change:transform}
 .mpg-ej b{width:18px;height:18px;border-radius:50%;background:var(--c);border:1.5px solid #f6ecd0;display:grid;place-items:center;font-size:11px}
 .mpg-ej.foe{background:#5a1610e6}
+.mpg-ciu{position:absolute;left:0;top:0;display:flex;align-items:center;gap:5px;padding:3px 9px 3px 4px;border-radius:4px;background:#f4e8c8;color:#2a2119;border:1.5px solid #3a2416;font:bold 13.5px Georgia,serif;white-space:nowrap;pointer-events:auto;cursor:pointer;box-shadow:0 2px 5px #0008;will-change:transform}
+.mpg-ciu b{width:12px;height:12px;border-radius:50%;background:var(--c);border:1.5px solid #3a2416}
+.mpg-ciu.sel{outline:3px solid #fff;outline-offset:1px}
 .mpg-error{position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;color:#f1e3c0;background:#1c1610;font:15px Georgia,serif}
 `;
 
@@ -42,40 +56,61 @@ export class MapaPartida {
 
   update(state, sel) {
     const p = this.polis;
-    if (!p) { if (this.gr) this._quitarGrecia(); return this.roma.update(state, sel); }
+    if (!p) {
+      if (this.gr && !this.gr.campana) this._quitarGrecia();
+      if (this.gr) { this.gr.update(state, sel); return; }
+      const r = this.roma.update(state, sel); this._quizaGrecia(); return r;
+    }
+    if (this.gr && this.gr.campana) this._quitarGrecia();
     if (!this.gr || this.gr.polisId !== p) { this._quitarGrecia(); if (this.roma.miniOn) this.roma.minimapa(false); this.gr = new Grecia(this.host, this.opts, p); }
     this.gr.update(state, sel);
   }
   _quitarGrecia() { if (this.gr) { this.gr.destruir(); this.gr = null; } }
+  /* MAPAS-1: ancho que se ve en el mapa grande (km) y su centro (lon, lat) */
+  _vistaRoma() { const R = this.roma, c = R.c, medio = c.dist * Math.tan(R.cam.fov * Math.PI / 360) * R.cam.aspect; return { lon: c.x / 5 - 7, lat: 47 - c.z / 6.4, km: 2 * medio * KM_UD }; }
+  _quizaGrecia() {
+    const R = this.roma; if (!R.c || !R.cam || (R.esc && R.esc.entrando) || performance.now() < (this.sinGreciaHasta || 0)) return;
+    const v = this._vistaRoma(); if (v.km > ENTRA * kmGrecia(this.host) || v.lon < ZONA.lon0 || v.lon > ZONA.lon1 || v.lat < ZONA.lat0 || v.lat > ZONA.lat1) return;
+    if (R.miniOn) R.minimapa(false);
+    this.gr = new Grecia(this.host, this.opts, null, { lon: v.lon, lat: v.lat, a: v.km / 10 / (this.host.clientWidth || 390) * 390 }, () => this._salirGrecia());
+  }
+  _salirGrecia() {
+    const g = this.gr; if (!g || !g.campana || g.saliendo) return; g.saliendo = true;
+    const R = this.roma, V = g.mapa && g.mapa.V;
+    if (V && R.c) { const lon = LON(V.x), lat = LAT(V.z), medio = SALE * kmGrecia(this.host) / KM_UD / 2; R.c.x = (lon + 7) * 5; R.c.z = (47 - lat) * 6.4; R.c.dist = medio / (Math.tan(R.cam.fov * Math.PI / 360) * R.cam.aspect); R.clamp(); }
+    this.sinGreciaHasta = performance.now() + 900; this._quitarGrecia();
+  }
 
   /* lo que ui.js pide al mapa */
   get cities() { return this.gr ? {} : this.roma.cities; }
   get esc() { return this.gr ? this.gr.esc : this.roma.esc; }
   get miniOn() { return this.gr ? false : this.roma.miniOn; }
-  minimapa(on) { return this.gr ? false : this.roma.minimapa(on); }     // el minimapa es el de Italia: en Grecia no se abre
-  center(id) { return this.gr ? this.gr.center(id) : this.roma.center(id); }
-  encuadre() { return this.gr ? this.gr.encuadre() : this.roma.encuadre(); }
+  minimapa(on) { if (this.gr && this.gr.campana && on !== false) this._salirGrecia(); return this.gr ? false : this.roma.minimapa(on); }     // el minimapa es el del mundo: en la campaña, abrirlo sale de Grecia
+  center(id) { if (this.gr && this.gr.campana && !this.gr._lugarEn(id)) this._salirGrecia(); return this.gr ? this.gr.center(id) : this.roma.center(id); }
+  encuadre() { if (this.gr && this.gr.campana) this._salirGrecia(); return this.gr ? this.gr.encuadre() : this.roma.encuadre(); }
   entrarCiudad(id) { return this.gr ? this.gr.entrarCiudad(id) : this.roma.entrarCiudad(id); }
   restaurar() { return this.gr ? this.gr.restaurar() : this.roma.restaurar(); }
-  zoom(f) { return this.gr ? this.gr.zoom(f) : this.roma.zoom(f); }
+  zoom(f) { const g = this.gr; if (g && g.campana && f < 1 && g.mapa && g.mapa._upxMax && g.mapa.V.upx >= g.mapa._upxMax * 0.995) return this._salirGrecia(); return g ? g.zoom(f) : this.roma.zoom(f); }
   resize() { this.roma.resize(); if (this.gr) this.gr.resize(); }
 }
 
 /* ---------- el mapa vivo de Grecia dentro de la partida ---------- */
 class Grecia {
-  constructor(host, opts, polisId) {
+  constructor(host, opts, polisId, ini, salir) {
     this.host = host; this.opts = opts; this.polisId = polisId; this.p = POLIS.find(q => q.id === polisId);
+    this.campana = !polisId; this.ciu = new Map();   // MAPAS-1: Grecia como zona de detalle de la campaña de Roma (sin «tu polis»)
     this.esc = { entrando: false }; this.state = null; this.sel = null; this.ultUpdate = performance.now(); this.vuelta = null;
     if (!document.getElementById('mpg-css')) { const s = document.createElement('style'); s.id = 'mpg-css'; s.textContent = CSS; document.head.appendChild(s); }
     this.caja = document.createElement('div'); this.caja.className = 'mpg'; host.appendChild(this.caja);
     this.margen = [56, 8, 150, 8]; this.marcas = new Map(); this.rutas = new Map(); this.pend = [];
-    const vista = this.p ? { lon: this.p.lon, lat: this.p.lat, a: this._abre() } : 'corazon';
+    const vista = ini || (this.p ? { lon: this.p.lon, lat: this.p.lat, a: this._abre() } : 'corazon');
     import('./mapa-grecia-pantalla.js').then(m => m.montarMapaGrecia(this.caja, {
       enPartida: true, vista, margen: this.margen, huecosExtra: r0 => this._huecosJuego(r0),
+      alSalir: salir, onVolver: salir, volverTxt: 'Mediterráneo',
       alTocarPolis: q => this._tocarPolis(q), alToque: () => { if (this.opts.onSelect) this.opts.onSelect(null); }, alCuadro: m => this._cuadro(m)
     })).then(P => {
       if (this.muerto) { P.cerrar(); return; }
-      this.P = P; this.mapa = P.mapa; this._medir(); this._marcarMia(); this._encajar(0);
+      this.P = P; this.mapa = P.mapa; this._medir(); this._marcarMia(); if (!this.campana) this._encajar(0);
       this.svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); this.svg.setAttribute('class', 'mpg-trazos'); this.mapa.host.insertBefore(this.svg, this.mapa.rot);
       for (const f of this.pend.splice(0)) f();
     }).catch(err => { console.error('No se pudo abrir el mapa de Grecia', err); if (!this.muerto) this.caja.innerHTML = '<div class="mpg-error">No se pudo desplegar el mapa de Grecia en este dispositivo. Puedes jugar desde las pestañas Ciudad y Tropas.</div>'; });
@@ -112,9 +147,11 @@ class Grecia {
     e.pri = 0; this.mapa.etq.sort((a, b) => a.pri - b.pri);   // la tuya se rotula antes que ninguna: nunca la tapa una vecina
   }
   /* id de la partida → polis del mapa: la tuya es «roma» por dentro; las demás, si algún día están en la partida con su id */
-  _polisDe(id) { if (id === 'roma') return this.p; return POLIS.find(q => q.id === id) || null; }
-  _idDe(p) { if (p.id === this.polisId) return 'roma'; return this.state && this.state.cities[p.id] ? p.id : null; }
-  _lugar(id) { const p = id && this._polisDe(id); return p ? [X(p.lon), Z(p.lat)] : null; }
+  _polisDe(id) { if (id === 'roma' && !this.campana) return this.p; return POLIS.find(q => q.id === id || ALIAS[q.id] === id) || null; }
+  _idDe(p) { if (p.id === this.polisId) return 'roma'; const id = this.campana && ALIAS[p.id] || p.id; return this.state && this.state.cities[id] ? id : null; }
+  /* en la campaña, cualquier ciudad del juego tiene su sitio real (lon, lat), aunque caiga fuera del mapa de Grecia */
+  _lugar(id) { const p = id && this._polisDe(id); if (p) return [X(p.lon), Z(p.lat)]; const c = this.campana && id && globalThis.DATA && globalThis.DATA.CITIES[id]; return c ? [X(c.lon), Z(c.lat)] : null; }
+  _lugarEn(id) { const c = id && globalThis.DATA && globalThis.DATA.CITIES[id]; return !!(this._polisDe(id) || (c && dentro(c.lon, c.lat))); }
   _tocarPolis(p) {
     const id = this._idDe(p); if (!id) { if (this.opts.onSelect) this.opts.onSelect(null); return false; }   // polis que no está en la partida: su ficha de comarca y recursos
     if (this.opts.onSelect) this.opts.onSelect(id); return true;   // la tuya: la hoja del juego (y otro toque entra, como en Roma)
@@ -131,17 +168,20 @@ class Grecia {
     if (performance.now() - this.ultUpdate > 700) { m.pausa(true); this.caja.hidden = true; return; }   // otra pestaña: ni se pinta ni se ven sus botones
     const st = this.state; if (!st || !this.svg) return;
     const w = m.host.clientWidth, h = m.host.clientHeight, v = m._v3, ky = m.com.uKy.value;
-    const aPx = q => { v.set(q[0], Math.max(0, m.rel.altura(q[0], q[1])) * ky, q[1]).project(m.cam); return v.z > 1 ? null : [(v.x * 0.5 + 0.5) * w, (-v.y * 0.5 + 0.5) * h]; };
+    const aPx = q => { const lon = LON(q[0]), lat = LAT(q[1]); v.set(q[0], dentro(lon, lat) ? Math.max(0, m.rel.altura(q[0], q[1])) * ky : 0, q[1]).project(m.cam); return v.z > 1 ? null : [(v.x * 0.5 + 0.5) * w, (-v.y * 0.5 + 0.5) * h]; };
     const fuera = [X(PONIENTE.lon), Z(PONIENTE.lat)], D = globalThis.DATA, G = globalThis.Game; let d = '';
     const trazos = [], vistas = new Set(), r0 = m.host.getBoundingClientRect(), ocupado = [];
     for (const e of m.etq) if (e.polis && e.visto) { const r = e.d.getBoundingClientRect(); ocupado.push([r.left - r0.left, r.top - r0.top, r.right - r0.left, r.bottom - r0.top]); }   // las píldoras de las marchas no tapan los nombres de las polis
     const libre = (x, y, an, al) => { for (let i = 0; i < 14; i++) { const yy = y + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * (al + 3), c = [x, yy, x + an, yy + al]; if (yy > this.margen[0] && yy + al < h - this.margen[2] && !ocupado.some(o => c[0] < o[2] && c[2] > o[0] && c[1] < o[3] && c[3] > o[1])) { ocupado.push(c); return yy; } } ocupado.push([x, y, x + an, y + al]); return y; };
+    if (this.campana) this._ciudades(st, aPx, w, h, ocupado);   // MAPAS-1: las ciudades de la campaña que caen en Grecia
     for (const r of (st.rutas || [])) {   // rutas de comercio: línea dorada
+      if (this.campana && !(this._lugar(r.a) && this._lugar(r.b))) continue;
       const a = this._lugar(r.a) || fuera, b = this._lugar(r.b) || fuera; if (a === fuera && b === fuera) continue;
       const pa = aPx(a), pb = aPx(b); if (pa && pb) trazos.push(['#e3b341', pa, pb]);
     }
     for (const mc of (st.marches || [])) {
-      if (mc.colonos) continue;   // las colonias de Italia no son de esta partida
+      if (mc.colonos && !this.campana) continue;   // las colonias de Italia no son de la partida de polis
+      if (this.campana && !(this._lugar(mc.from) && this._lugar(mc.to))) continue;
       const a = this._lugar(mc.from) || fuera, b = this._lugar(mc.to) || fuera; if (a === fuera && b === fuera) continue;
       const f = Math.max(0, Math.min(1, (st.t - mc.t0) / Math.max(1e-6, mc.t1 - mc.t0))), q = [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f];
       const mio = mc.owner === 'roma', col = (D && D.FACTIONS[mc.owner] && D.FACTIONS[mc.owner].col) || '#888';
@@ -158,6 +198,22 @@ class Grecia {
     for (const [id, el] of this.marcas) if (!vistas.has(id)) { el.remove(); this.marcas.delete(id); }
     for (const [c, a, b] of trazos) d += '<path stroke="' + c + '" d="M' + a[0].toFixed(1) + ' ' + a[1].toFixed(1) + 'L' + b[0].toFixed(1) + ' ' + b[1].toFixed(1) + '"/>';
     if (d !== this.svgD) { this.svgD = d; this.svg.innerHTML = d; }
+  }
+
+  /* MAPAS-1: rótulo tocable de cada ciudad de la campaña en Grecia que no tiene ya su polis en el mapa vivo (Pella, Ambracia) */
+  _ciudades(st, aPx, w, h, ocupado) {
+    const D = globalThis.DATA; if (!D) return; const vistas = new Set();
+    for (const id in st.cities) {
+      const c = D.CITIES[id]; if (!c || !dentro(c.lon, c.lat) || POLIS.some(q => ALIAS[q.id] === id || q.id === id)) continue;
+      vistas.add(id); let el = this.ciu.get(id);
+      if (!el) { el = document.createElement('div'); el.className = 'mpg-ciu'; el.innerHTML = '<b></b><span></span>'; el.lastChild.textContent = c.n; el.addEventListener('click', ev => { ev.stopPropagation(); if (this.opts.onSelect) this.opts.onSelect(id); }); this.mapa.rot.appendChild(el); this.ciu.set(id, el); }
+      const own = st.cities[id].owner, col = (D.FACTIONS[own] && D.FACTIONS[own].col) || '#888'; if (el.dataset.c !== col) { el.dataset.c = col; el.style.setProperty('--c', col); }
+      el.classList.toggle('sel', this.sel === id);
+      const p = aPx([X(c.lon), Z(c.lat)]); if (!p || p[0] < -60 || p[0] > w + 60 || p[1] < -30 || p[1] > h + 30) { el.style.display = 'none'; continue; }
+      el.style.display = ''; if (!el._w) { el._w = el.offsetWidth; el._h = el.offsetHeight; }
+      const x = Math.round(p[0] - el._w / 2), y = Math.round(p[1] - el._h - 4); ocupado.push([x, y, x + el._w, y + el._h]); el.style.transform = 'translate(' + x + 'px,' + y + 'px)';
+    }
+    for (const [id, el] of this.ciu) if (!vistas.has(id)) { el.remove(); this.ciu.delete(id); }
   }
 
   /* lo que pide ui.js, en el mapa de Grecia */
