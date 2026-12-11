@@ -1058,6 +1058,7 @@
       cine: otra => { if (cine && otra) cine.apertura(otra === true ? undefined : otra); return cine ? cine.modo : null; },   /* CG8a: 'apertura', 'sigue' o 'mando'; cine(true) repite la apertura; cine(s) la deja quieta en el segundo s (capturas) */
       /* PIL3: pila en el aire o hincados ahora mismo */
       pila: () => pila ? (FF ? FF.proyectiles.length : pila.vivos.length) : 0,
+      salva: (de, a) => { const u = S.man[de], t0 = u.tirando; u.tirando = a; let n = 0; for (const f of figs) if (f.m === de && f.est === 0) { tirarPila(f, escN * (f.talla || 1) * TALLA); n++; } u.tirando = t0; return n; },   /* UNA-5: pruebas: una salva de «de» sobre «a» */
       fisica: () => FF ? FF.medir() : null, fisicaCero: () => FF && FF.cero(),   /* FI4 */
       tiran: id => figs.filter(f => f.m === id && f.est === 0).map(f => movimiento(f)[0] + (f.nv < 2 ? '' : 'Â·lejos')).join(' '),
       bajar: id => bajar(id), subir: () => subir(), oficial: id => id == null ? (subirColina(), '') : verOficial(id),
