@@ -207,7 +207,7 @@
     pactar: { denarios: 300, humor: 55 }, aplastar: { desercion: 0.15, humor: 15, otros: 4 } };
   D.FAMA = [
     { n: 'Ciudad del Lacio', desde: 0, trib: 0, edictos: 2, paga: 1, humor: 0 },
-    { n: 'Cabeza del Lacio', desde: 5, trib: 0, edictos: 3, paga: 1.03, humor: 0 },
+    { n: 'Cabeza del Lacio', desde: 5, trib: 0, edictos: 3, paga: 1, humor: 0 },   // el primer paso solo da
     { n: 'Señora de Italia', desde: 9, trib: 1, edictos: 4, paga: 1.06, humor: -1 },
     { n: 'Potencia del mar', desde: 14, trib: 1, edictos: 5, paga: 1.1, humor: -1 },
     { n: 'Rival de los reyes', desde: 20, trib: 2, edictos: 7, paga: 1.15, humor: -2 },

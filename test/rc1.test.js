@@ -17,14 +17,14 @@ t('B: cada bando activo recibe una manía que no le toca por su cuenta, distinta
   assert(Object.keys(D.MANIAS).length >= 10, 'unas 10 manías');
 });
 t('B: la manía se mira al cerrar la estación, con su motivo (impuestos altos enfadan a quien los odia; las obras alegran a quien las quiere)', () => {
-  const s = nueva(), q = s.senado; q.manias = { ter: 'impuestos', mer: 'obras', mil: 'arcas' }; for (const id of G.myCities()) s.cities[id].imp = 'alto';
+  const s = nueva(), q = s.senado; s.t = 5; q.manias = { ter: 'impuestos', mer: 'obras', mil: 'arcas' }; for (const id of G.myCities()) s.cities[id].imp = 'alto';
   q.actos = { granja: 1 }; s.res.denarios = 0; s.alm.denarios = 0;
   const l = G.miradaCiudad(s, q), de = (b, re) => (l.find(x => x.b === b && re.test(x.t)) || {}).d, d = D.SENADO.mania.d;
   assert.strictEqual(de('ter', /no soportan/), -d, JSON.stringify(l)); assert.strictEqual(de('mer', /Obras nuevas/), d, JSON.stringify(l)); assert.strictEqual(de('mil', /vacías/), -d, JSON.stringify(l));
   q.actos = {}; assert.strictEqual((G.miradaCiudad(s, q).find(x => x.b === 'mer' && /Ninguna obra/.test(x.t)) || {}).d, -d, 'sin obras, se quejan');
 });
 t('B: con un ejército enemigo marchando contra tu ciudad, a quien tiene la manía «patria» le baja el humor', () => {
-  const s = nueva(), q = s.senado; q.manias = { ter: 'patria', mer: 'juegos', mil: 'gloria' };
+  const s = nueva(), q = s.senado; s.t = 5; q.manias = { ter: 'patria', mer: 'juegos', mil: 'gloria' };
   const en = Object.keys(s.cities).find(id => s.cities[id].owner !== 'roma');
   s.marches.push({ owner: s.cities[en].owner, from: en, to: 'roma', units: { hastati: 10 }, eta: 99 });
   const x = G.miradaCiudad(s, q).find(y => y.b === 'ter' && /enemigo/.test(y.t)); assert(x && x.d < 0, 'se quejan');

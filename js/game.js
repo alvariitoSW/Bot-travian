@@ -3230,7 +3230,7 @@
     // RC1-H: cada ciudad con edicto de concordia calma al bando más enfadado
     for (const id of mis) { const e = G.edictoDe(s.cities[id]); if (!e.humor || !A.length) continue; const b = A.slice().sort((x, y) => q.humor[x] - q.humor[y])[0]; pon(b, e.humor, 'Edicto de concordia en ' + D.CITIES[id].n); }
     // RC1-B: la manía de cada bando
-    const MM = D.SENADO.mania; if (MM && D.MANIAS) for (const b of A) { const x = maniaMira(s, q, G.maniaDe(b, q), { p, gr, rut, vic, tr, k, altos, mis, MM, M }); if (x) pon(b, x[0] * MM.d, x[1]); }
+    const MM = D.SENADO.mania; if (MM && D.MANIAS && mes >= 1) for (const b of A) { const x = maniaMira(s, q, G.maniaDe(b, q), { p, gr, rut, vic, tr, k, altos, mis, MM, M }); if (x) pon(b, x[0] * MM.d, x[1]); }
     return out;
   };
   /* RC1-B: manías. q.manias = { bando: id de D.MANIAS }, repartidas al azar la primera vez que se miran; null si D.SENADO.mania está apagado. */

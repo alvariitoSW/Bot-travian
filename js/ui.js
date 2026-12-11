@@ -688,7 +688,7 @@ const edictoHtml = c => {
   if (c.owner !== 'roma' || !D.EDICTOS) return '';
   const e = G.edictoDe(c), w = G.edictoEspera(c);
   return '<div class="cp-ed"><b>Edicto de la ciudad</b> <small>' + (G.famaRoma ? 'en uso ' + G.edictosUsados() + ' de ' + G.famaRoma().edictos + ' · ' : '') + (w > 0 ? 'se puede cambiar dentro de ' + w + (w === 1 ? ' mes' : ' meses') : 'uno a la vez; cambiarlo te ata ' + D.EDICTO_PAUSA + ' meses') + '</small><div class="impb">' +
-    Object.keys(D.EDICTOS).map(k => { const x = D.EDICTOS[k];   // RC1-H: cuatro edictos; el puesto se quita tocándolo otra vez return '<button class="chip ' + ((c.ed || '') === k ? 'on' : '') + '" data-act="edicto" data-v="' + k + '"' + (w > 0 && (c.ed || '') !== k ? ' disabled' : '') + '>' + (x ? x.i + ' ' + x.n : 'Ninguno') + '</button>'; }).join('') +
+    Object.keys(D.EDICTOS).map(k => { const x = D.EDICTOS[k]; /* RC1-H: cuatro edictos; el puesto se quita tocándolo otra vez */ return '<button class="chip ' + ((c.ed || '') === k ? 'on' : '') + '" data-act="edicto" data-v="' + k + '"' + (w > 0 && (c.ed || '') !== k ? ' disabled' : '') + '>' + (x ? x.i + ' ' + x.n : 'Ninguno') + '</button>'; }).join('') +
     '</div>' + (c.ed ? '<small class="cp-ed-d">' + esc(e.d) + '</small>' : '') + '</div>';
 };
 const manoHtml = c => { if (c.owner !== 'roma') return ''; const z = Math.round(G.manoObra(c) * 100); return '<span class="stat" style="' + (z < 80 ? 'color:#e0a030' : '') + '">⛏️ Mano de obra: <b>' + Math.min(Math.floor(c.pop), G.puestos(c)) + '</b> de ' + G.puestos(c) + ' puestos (' + z + ' %)</span>'; };
@@ -2024,7 +2024,7 @@ document.addEventListener('click', function (e) {
     case 'techar': if (G.techarBarrio(UI.city, +v)) render(); break;
     case 'imp': if (G.setImp(UI.city, el.dataset.v)) render(); break;
     case 'civil': { const r = G.civilDecide(el.dataset.v); if (!r.ok && r.motivo) toast(r.motivo); render(); break; }   // RC1-F
-    case 'edicto': { const c0 = S().cities[UI.city], r = G.setEdicto(UI.city, (c0 && c0.ed === el.dataset.v) ? null : (el.dataset.v || null));   // RC1-H: tocar el edicto puesto lo quita if (!r.ok && r.motivo) toast(r.motivo); render(); break; }
+    case 'edicto': { const c0 = S().cities[UI.city], r = G.setEdicto(UI.city, (c0 && c0.ed === el.dataset.v) ? null : (el.dataset.v || null)); /* RC1-H: tocar el edicto puesto lo quita */ if (!r.ok && r.motivo) toast(r.motivo); render(); break; }
     case 'ciud': if (G.darCiudadania(UI.city)) render(); break;
     case 'dipalianza': { const r = G.dipAlianza(v); if (r.ok) { toast('🤝 ' + D.FACTIONS[v].n + ' firma el foedus con Roma.', 'good'); render(); } else toast(r.motivo); break; }
     case 'diptributo': { const r = G.dipTributo(v); if (r.ok) { toast('📜 ' + D.FACTIONS[v].n + ' pagará ' + r.mensual * 3 + ' denarios por estación.', 'good'); render(); } else toast(r.motivo); break; }
