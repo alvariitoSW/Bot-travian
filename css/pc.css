@@ -1,0 +1,80 @@
+/* AQVILA PC — marco y pantalla de ciudad para ordenador. Colores y medidas de la maqueta del marco común (departamento de arte).
+   Sustituible: el marco (#pc-arriba, #pc-abajo, #pc-sello) se cambia aquí y en js/pc/marco.js cuando se apruebe. */
+:root{--oro:#e2b458;--oro2:#a8772a;--placa:rgba(24,12,8,.88);--tinta:#f4e7cf;--gris:#c8b08e}
+html,body{margin:0;height:100%;overflow:hidden;background:#0b0605;color:var(--tinta);font:17px/1.4 "Alegreya Sans",system-ui,sans-serif;user-select:none}
+*{box-sizing:border-box}
+#pc{position:fixed;inset:0}
+#pc-vista{position:absolute;inset:0}
+#pc-vista canvas.gl{display:block;width:100%;height:100%}
+h2,h3,.marca,kbd,#pc-abajo button,#pc-sello{font-family:Cinzel,Georgia,serif}
+/* barra de arriba */
+#pc-arriba{position:absolute;left:0;right:0;top:0;height:70px;display:flex;align-items:center;gap:22px;padding:0 22px;background:linear-gradient(180deg,rgba(14,7,5,.96),rgba(14,7,5,.8));border-bottom:2px solid var(--oro2);z-index:10}
+.marca{font-weight:900;font-size:28px;letter-spacing:.06em;color:var(--oro)}
+.fecha{display:flex;flex-direction:column;font-size:15px;color:var(--gris);line-height:1.15}.fecha b{color:var(--tinta);font-size:18px}
+.recs{display:flex;gap:10px;margin-left:auto;margin-right:auto}
+.rec{display:flex;align-items:center;gap:9px;padding:5px 14px 5px 6px;border:1px solid var(--oro2);border-radius:999px;background:rgba(60,32,14,.6);font-weight:700;font-size:19px}
+.rec.mal{border-color:#e06a4a}
+.rec i{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#f6d58a,#9b6a22);color:#2a1406;font-style:normal;font-family:Cinzel,serif;font-weight:900;font-size:14px}
+.rec span{display:flex;flex-direction:column;line-height:1.05}.rec em{font-style:normal;font-weight:500;font-size:12px;color:var(--gris)}
+.rec small{color:var(--gris);font-weight:500;font-size:13px;max-width:150px}
+/* medallones de abajo */
+#pc-abajo{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:10px;z-index:10;padding:8px 16px;border-radius:60px;background:rgba(14,7,5,.85);border:1px solid var(--oro2)}
+#pc-abajo button{all:unset;cursor:pointer;width:86px;text-align:center;font-size:13px;font-weight:700;color:var(--gris)}
+#pc-abajo button span{display:grid;place-items:center;width:50px;height:50px;margin:0 auto 3px;border-radius:50%;border:2px solid var(--oro2);background:radial-gradient(circle at 40% 30%,#4b2a14,#1a0c07);color:var(--oro);font-size:21px;font-weight:900}
+#pc-abajo button.on{color:var(--oro)}#pc-abajo button.on span{border-color:var(--oro);background:radial-gradient(circle at 40% 30%,#f0c768,#8e5f1d);color:#2a1406;box-shadow:0 0 16px rgba(226,180,88,.55)}
+#pc-abajo button:focus-visible span{outline:3px solid #fff}
+/* sello */
+#pc-sello{position:absolute;right:26px;bottom:18px;width:128px;height:128px;border-radius:50%;z-index:10;cursor:pointer;background:radial-gradient(circle at 38% 32%,#c33a28,#6e140d 70%);border:4px solid var(--oro);box-shadow:0 6px 24px rgba(0,0,0,.6);font-weight:900;font-size:17px;color:#fbe9c8;line-height:1.1}
+#pc-sello small{display:block;font-family:"Alegreya Sans";font-weight:500;font-size:13px;color:#f3c9a8;margin-top:4px}
+#pc-sello:disabled{filter:grayscale(.7) brightness(.7);cursor:not-allowed}
+/* panel de la derecha */
+#pc-panel{position:absolute;right:18px;top:86px;bottom:160px;width:380px;overflow-y:auto;z-index:9;background:var(--placa);border:1px solid var(--oro2);border-radius:14px;padding:18px 20px;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+#pc-panel h2{font-size:28px;color:var(--oro);margin:0 0 2px;line-height:1.05}
+#pc-panel h3{font-size:17px;color:var(--oro);margin:16px 0 6px}
+#pc-panel .sub{color:var(--gris);font-size:15px;margin-bottom:10px}
+#pc-panel p{margin:6px 0}
+#pc-panel ul{margin:0;padding:0;list-style:none}
+.niveles{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0}
+.niveles div{background:rgba(60,32,14,.55);border:1px solid var(--oro2);border-radius:10px;padding:6px;text-align:center;font-size:12px;color:var(--gris);line-height:1.1}
+.niveles b{display:block;font-size:22px;color:var(--tinta)}
+.avisos li{padding:6px 10px;margin:4px 0;border-left:3px solid #e06a4a;background:rgba(120,30,20,.25);border-radius:6px;font-size:15px}
+.barrios li{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px solid rgba(168,119,42,.35);font-size:15px}.barrios span{color:var(--gris);text-align:right}
+.ayuda{color:var(--gris);font-size:14px;margin-top:14px!important}
+.fila{display:flex;justify-content:space-between;padding:8px 0;border-top:1px solid rgba(168,119,42,.35)}.fila b{color:var(--oro)}
+.esc{list-style:none;margin:8px 0;padding:0;display:grid;gap:6px}
+.esc li{display:flex;gap:12px;align-items:center;padding:7px 10px;border-radius:10px;border:1px solid rgba(168,119,42,.5);background:rgba(60,32,14,.4)}
+.esc li>span{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-family:Cinzel,serif;font-weight:900;background:#6b5a44}
+.esc li div{display:flex;flex-direction:column;line-height:1.2}.esc em{font-style:normal;font-size:14px;color:var(--gris)}
+.esc li.hecho>span{background:#2e7d2a}.esc li.listo>span{background:#4fa94a}
+.esc li.falta{border-color:#e06a4a}.esc li.falta>span{background:#b8281f}.esc li.falta em{color:#ff9a7a;font-weight:700}
+.estado{background:rgba(226,180,88,.12);border-radius:8px;padding:8px 10px}
+.btn{all:unset;cursor:pointer;display:block;text-align:center;margin-top:12px;padding:11px 18px;border-radius:10px;border:1px solid var(--oro);background:linear-gradient(180deg,#e9c06a,#a7742a);color:#2a1406;font-family:Cinzel,serif;font-weight:900;font-size:16px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.volver{all:unset;cursor:pointer;color:var(--oro);font-size:14px;margin-bottom:8px;display:inline-block}
+.sitio{font-family:Cinzel,serif;font-weight:900;font-size:20px}.sitio.verde{color:#8fd27a}.sitio.ocre{color:#e9c46a}.sitio.rojo{color:#ff8a6a}
+.razones li{padding:4px 0;font-size:15px;border-top:1px solid rgba(168,119,42,.3)}
+/* tira de obras */
+#pc-tira{position:absolute;left:18px;right:420px;bottom:96px;z-index:9;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+#pc-tira>*{pointer-events:auto}
+.fams{display:flex;gap:6px;flex-wrap:wrap}
+.fams button{all:unset;cursor:pointer;padding:6px 12px;border-radius:999px;background:rgba(14,7,5,.85);border:1px solid var(--oro2);font-size:15px;color:var(--tinta)}
+.fams button.on{background:linear-gradient(180deg,#e9c06a,#a7742a);color:#2a1406;font-weight:700}
+.fams kbd{font-size:12px;margin-right:6px;padding:0 5px;border-radius:4px;border:1px solid currentColor}
+.cartas{display:flex;gap:10px;overflow-x:auto;padding-bottom:4px}
+.carta{all:unset;cursor:pointer;flex:none;width:170px;background:var(--placa);border:1px solid var(--oro2);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
+.carta img,.carta .sinimg{width:100%;height:84px;object-fit:contain;background:rgba(60,32,14,.5);display:grid;place-items:center;font-family:Cinzel,serif;font-size:34px;color:var(--oro)}
+.carta b{font-family:Cinzel,serif;color:var(--oro);font-size:15px;padding:6px 10px 0}
+.carta small{color:var(--tinta);font-size:13px;padding:0 10px}
+.carta em{font-style:normal;color:var(--gris);font-size:12px;padding:2px 10px 8px;line-height:1.2}
+.carta.on{border:2px solid var(--oro);box-shadow:0 0 18px rgba(226,180,88,.45)}
+.carta.cerrada{opacity:.55}
+/* globo del ratón */
+#pc-tip{position:absolute;z-index:11;pointer-events:none;background:#fffaf1;color:#2a1810;border-radius:10px;padding:8px 12px;box-shadow:0 6px 20px rgba(0,0,0,.5);display:flex;flex-direction:column;font-size:15px;max-width:280px}
+#pc-tip b{color:#8a5a0c}#pc-tip .si{color:#2f6b1f}#pc-tip .no{color:#a32a12;font-weight:700}#pc-tip small{color:#6b4a38;margin-top:4px}
+#pc-tip[hidden],#pc-aviso[hidden]{display:none}
+#pc-aviso{position:absolute;left:50%;top:86px;transform:translateX(-50%);z-index:12;background:rgba(14,7,5,.92);border:1px solid var(--oro);border-radius:10px;padding:8px 16px;font-size:16px}
+#pc-aviso.mal{border-color:#e06a4a;color:#ffb39a}
+.mlabel.barrio{font-family:Cinzel,serif}
+.fecha{white-space:nowrap}
+.mlabel.army2{display:none!important}
+#pc-tira{bottom:112px}
