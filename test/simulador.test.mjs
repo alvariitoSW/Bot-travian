@@ -279,5 +279,20 @@ t('UNA-5: los elefantes no rebotan en las picas: las parten y la falange queda s
   assert.ok(S.man[1].picasRotas > S.t - 30 && S.man[1].n < 120);
 });
 
+t('UNA-5: augurio antes del choque y devotio, una vez cada una', () => {
+  const S = Z.crear({ semilla: 3, manipulos: frente2('hastati', 'galos', { moral: 0.7 }, { moral: 0.8 }).map(m => Object.assign({ mando: 'jugador' }, m)) });
+  assert.equal(Z.ordenar(S, { tipo: 'decision', lado: 0, cual: 'augurio' }), '');
+  assert.ok(Math.abs(S.man[0].moral - 0.85) < 1e-9 && S.man[1].moral === 0.8);
+  assert.match(Z.ordenar(S, { tipo: 'decision', lado: 0, cual: 'augurio' }), /una vez/);
+  Z.avanzar(S, 1, alChoque); for (let k = 0; k < 60 && !primera(S, 'choque'); k++) Z.avanzar(S, 2, []);
+  assert.ok(primera(S, 'choque'));
+  assert.match(Z.ordenar(S, { tipo: 'decision', lado: 1, cual: 'augurio' }), /antes del choque/);
+  const m1 = S.man[1].moral;
+  assert.equal(Z.ordenar(S, { tipo: 'decision', lado: 0, cual: 'devotio' }), '');
+  assert.ok(S.man[1].moral < m1);
+  assert.match(Z.ordenar(S, { tipo: 'decision', lado: 0, cual: 'devotio' }), /una vez/);
+  assert.ok(primera(S, 'decision', e => e.cual === 'devotio'));
+});
+
 console.log(`\n${n} bien, ${mal} mal`);
 if (mal) process.exit(1);

@@ -140,3 +140,9 @@
 #mn-duelo button{min-height:54px;padding:0 14px;border-radius:12px;background:rgba(40,14,10,.86);border:1.5px solid var(--fil);color:inherit;font:700 15px/1.1 inherit;touch-action:manipulation}
 #mn-duelo button:active{background:rgba(160,40,28,.9)}
 #mn-duelo button[data-duelo=escudo]{border-color:#c9a45a}
+/* UNA-5: las dos decisiones del general, en bronce, junto a «Retirarse» */
+#mn-augurio{margin-left:auto}
+#mn-augurio~#mn-retirar{margin-left:0}
+#mn .mn-dios{border-color:#c9a45a!important;color:#f0d79a}
+#mn .mn-dios:disabled{opacity:.35}
+#mn .mn-dios.no{opacity:.55}

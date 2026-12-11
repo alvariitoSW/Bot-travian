@@ -300,10 +300,24 @@
     }
     return 'Orden desconocida';
   }
+  /* UNA-5 · Las dos decisiones del general, una vez cada una por batalla.
+     Augurio: antes del choque, los auspicios (la toma de auspicios antes de la batalla: histórico; el efecto, licencia de juego).
+     Devotio: el cónsul se consagra a los dioses y se lanza solo contra el enemigo (Decio Mus en Vesubio 340 y Sentino 295: Livio 8.9 y 10.28;
+     en Ásculo 279 la cuenta Cicerón y es dudosa). Las cifras de moral, licencia de juego. */
+  const DECISIONES = {
+    augurio: { antes: true, propia: 0.15, rival: 0, texto: 'El augurio es favorable: las aves vuelan a la derecha. Los tuyos se animan' },
+    devotio: { antes: false, propia: 0.12, rival: -0.18, texto: 'Devotio: tu general se consagra a los dioses y se lanza solo contra el enemigo. El enemigo vacila' }
+  };
   function puede(S, o) {
     if (S.fase === 'fin') return 'La batalla ha terminado';
     if (o.tipo === 'pausa') return '';
     if (o.tipo === 'plan') return PLANES.includes(o.plan) && o.ala >= 0 && o.ala <= 2 ? '' : 'Plan desconocido';
+    if (o.tipo === 'decision') {
+      const D = DECISIONES[o.cual]; if (!D) return 'Decisión desconocida';
+      if (((S.decis || {})[o.lado || 0] || {})[o.cual] !== undefined) return 'Ya la usaste: solo vale una vez';
+      if (D.antes && S.reg.some(e => e.tipo === 'choque')) return 'El augurio se toma antes del choque';
+      return '';
+    }
     const ids = o.ids || [];
     if (!ids.length) return 'No hay manípulos elegidos';
     let motivo = '';
@@ -319,6 +333,12 @@
     const no = puede(S, o); if (no) return no;
     const por = o.por || 'jugador';
     if (o.tipo === 'pausa') { S.pausa = o.valor !== undefined ? !!o.valor : !S.pausa; ev(S, 'orden', null, S.pausa ? 'Pausa' : 'Sigue la batalla', { orden: 'pausa', por }); return ''; }
+    if (o.tipo === 'decision') {   /* UNA-5: las dos decisiones del general, de un solo uso (maqueta VqEs4Mv7c1HR6r79dqbbxr) */
+      const D = DECISIONES[o.cual], la = o.lado || 0; S.decis = S.decis || {}; (S.decis[la] = S.decis[la] || {})[o.cual] = S.t;
+      for (const v of S.man) { if (!vivo(v)) continue; const k = v.lado === la ? D.propia : D.rival; if (!k) continue; if (k > 0) v.tope = (v.tope || 1) + k;   /* el ánimo de más no se pierde por estar ya a tope */
+        v.moral = Math.max(0, Math.min(v.tope || 1, v.moral + k)); }
+      ev(S, 'decision', null, D.texto, { cual: o.cual, lado: la, por }); return '';
+    }
     if (o.tipo === 'plan') { S.planes[o.lado || 0][o.ala] = o.plan; ev(S, 'orden', null, 'Plan del ala: ' + o.plan, { orden: 'plan', lado: o.lado || 0, ala: o.ala, por }); return ''; }
     const us = o.ids.map(i => S.man[i]).filter(u => !puedeUno(S, u, o));
     if (por === 'jugador') S.ordenes++;

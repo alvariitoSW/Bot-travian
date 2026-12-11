@@ -24,6 +24,8 @@
     <span id="mn-reloj">0:00</span>
     <span id="mn-enpausa" hidden>En pausa: puedes dar órdenes</span>
     <button id="mn-subir" class="mn-b1" type="button" hidden>Subir a la colina</button>
+    <button id="mn-augurio" class="mn-b1 mn-dios" type="button" data-decision="augurio" title="Una vez, antes del choque: los tuyos se animan">Augurio</button>
+    <button id="mn-devotio" class="mn-b1 mn-dios" type="button" data-decision="devotio" title="Una vez: tu general se sacrifica; el enemigo vacila y los tuyos se crecen">Devotio</button>
     <button id="mn-retirar" class="mn-b1" type="button">Retirarse</button>
   </div>
   <div id="mn-cinta"></div>
@@ -625,6 +627,7 @@
       return { tipo: t };
     }
     function pintarHud(fuerza) {
+      pintaDecisiones();
       sel = sel.filter(i => S.man[i] && (vivo(S.man[i]) || huyeMio(S.man[i])));
       if (sel.some(i => !vivo(S.man[i]))) sel = sel.filter(i => !vivo(S.man[i])).slice(0, 1);   /* a un roto se le manda solo */
       const t = Math.floor(S.t), reloj = Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); if ($('reloj').textContent !== reloj) $('reloj').textContent = reloj;
@@ -813,7 +816,7 @@
         else if (e.tipo === 'duda') { t = mio ? nom + ': a punto de romper' : nom + ' (enemigos) dudan'; tono = mio ? 'mal' : 'bien'; }
         else if (e.tipo === 'ruptura') { t = mio ? '¡Huyen los ' + nom + '!' : 'Huyen los ' + nom; tono = mio ? 'mal' : 'bien'; }
         else if (e.tipo === 'testudo-roto') { t = e.texto; tono = mio ? 'mal' : 'bien'; }
-        else if (e.tipo === 'carga' || e.tipo === 'carga-frenada') { t = e.texto; tono = (e.tipo === 'carga') === mio ? 'bien' : 'mal'; } else if (e.tipo === 'picas-rotas') { t = e.texto; tono = mio ? 'bien' : 'mal'; }
+        else if (e.tipo === 'carga' || e.tipo === 'carga-frenada') { t = e.texto; tono = (e.tipo === 'carga') === mio ? 'bien' : 'mal'; } else if (e.tipo === 'picas-rotas') { t = e.texto; tono = mio ? 'bien' : 'mal'; } else if (e.tipo === 'decision' && e.lado === 0) { t = e.texto; tono = 'bien'; }
         else if (e.tipo === 'relevo' && mio) t = e.texto;
         else if (e.tipo === 'caida') { t = e.texto; tono = mio ? 'mal' : 'bien'; }
         else if (e.tipo === 'tactica') { t = e.texto; tono = (e.tac === 'galos-fin' || e.tac === 'falange' || e.tac === 'envuelto' || e.tac === 'copados') === mio ? 'mal' : 'bien'; }   /* TH1 */
@@ -962,6 +965,9 @@
     $('pausa').addEventListener('click', () => { if (lista) pausa(); });
     $('vel').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; vel = +b.dataset.v; for (const x of $('vel').children) x.classList.toggle('on', x === b); });
     let pausaAntes = false;
+    /* UNA-5: las dos decisiones del general (una vez cada una; el simulador dice si aún se puede) */
+    for (const k of ['augurio', 'devotio']) $(k).addEventListener('click', () => { if (!lista) return; const no = Sim.ordenar(S, { tipo: 'decision', lado: 0, cual: k }); if (no) aviso(no); else { const So = root.Sonido; if (So && So.cuerno) So.cuerno(0.8); if (k === 'devotio') grita('cargar'); } pintaDecisiones(); });
+    function pintaDecisiones() { for (const k of ['augurio', 'devotio']) { const b = $(k), no = Sim.puede(S, { tipo: 'decision', lado: 0, cual: k }); b.classList.toggle('no', !!no); b.disabled = /una vez|terminado/.test(no); } }
     $('retirar').addEventListener('click', () => { if (!lista || S.fase === 'fin') return; pausaAntes = S.pausa; pausa(true); $('salir').hidden = false; });
     $('salir-no').addEventListener('click', () => { $('salir').hidden = true; pausa(pausaAntes); });
     $('salir-si').addEventListener('click', () => { $('salir').hidden = true; Sim.retirarse(S); finYa(); });
