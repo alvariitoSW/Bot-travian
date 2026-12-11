@@ -13,12 +13,13 @@ const HUMOR_MAL = 30;   // por debajo, la familia sale con punto rojo (el mismo 
 /* ---------- lo que cambia con la partida ---------- */
 export function datosForo(G, D) {
   const sb = G.senadoBandos ? G.senadoBandos() : null, sala = G.senadoSala ? G.senadoSala() : null, F = G.famaRoma ? G.famaRoma() : null;
-  const total = sb ? sb.total : 0, pct = sb && sb.poder ? sb.poder.pct || 0 : 0;
-  const act = sb ? sb.bandos.filter(b => b.activo) : [];
+  const act = sb ? sb.bandos.filter(b => b.activo) : [], al = (D && D.SENADO && D.SENADO.poder && D.SENADO.poder.aliado) || 60;
+  /* los mismos que salen iluminados en la sala (SV2): tu casa y los bandos con humor de aliado, como G.poderFamilia */
+  const total = sb ? sb.familia + act.reduce((a, b) => a + b.escanos, 0) : 0, apoyan = sb ? sb.familia + act.filter(b => b.humor >= al).reduce((a, b) => a + b.escanos, 0) : 0;
   const peor = act.length ? act.slice().sort((a, b) => a.humor - b.humor)[0] : null;
   const civil = G.civilEstado ? G.civilEstado() : null, umbral = (D && D.CIVIL && D.CIVIL.humor) || HUMOR_MAL;
   return {
-    sala: !!sb, voto: !!sala, total, apoyan: Math.round(total * pct / 100), familia: sb ? sb.familia : 0,
+    sala: !!sb, voto: !!sala, total, apoyan, familia: sb ? sb.familia : 0,
     peor: peor ? { id: peor.id, fam: peor.fam || peor.n, humor: peor.humor, col: peor.col, mal: peor.humor <= umbral } : null,
     edictos: [G.edictosUsados ? G.edictosUsados() : 0, F && F.edictos < 99 ? F.edictos : 0],
     fama: F && F.n ? { i: F.i, n: F.n, rom: ROMANOS[F.i - 1] || String(F.i) } : null,
@@ -49,7 +50,7 @@ export function lugaresForo(E, d, solar) {
     dato: d.edictos[1] ? de(d.edictos[0], d.edictos[1]) + ' puestos' : d.edictos[0] + (d.edictos[0] === 1 ? ' puesto' : ' puestos'), aria: 'El pórtico del foro: los edictos' });
   L.push({ id: 'erario', rot: 'ERARIO', ancla: alm ? [alm.x, alm.z, 10] : [...enForo(F, 1, 0), 6], va: 'plan', dato: 'Plan y ministros', aria: 'El erario: plan y ministros' });
   L.push({ id: 'carrera', rot: 'TU CARRERA', ancla: fu ? [fu.x, fu.z, 6] : [F.x, F.z, 3], va: 'carrera', dato: 'Tu casa: ' + d.familia + (d.familia === 1 ? ' escaño' : ' escaños'), aria: 'Tu carrera. Tu casa tiene ' + d.familia + ' escaños' });
-  L.push({ id: 'familias', rot: 'FAMILIAS', ancla: [...enForo(F, 0.5, 1), 6], va: 'bandos', aviso: d.peor && d.peor.mal ? 'punto' : '',
+  L.push({ id: 'familias', rot: 'FAMILIAS', ancla: [...enForo(F, 0.5, 1), 6], va: 'bandos', casa: d.peor ? d.peor.id : null, aviso: d.peor && d.peor.mal ? 'punto' : '',
     dato: d.peor ? d.peor.fam + ': humor ' + d.peor.humor : 'Aún no se reúnen', aria: 'Las casas de las familias' + (d.peor ? '. ' + d.peor.fam + ', humor ' + d.peor.humor : '') });
   if (te) L.push({ id: 'fiestas', rot: 'FIESTAS', ancla: [te.x, te.z, 12], va: 'fiestas', dato: 'Ya hay templo: convoca fiestas', aria: 'El templo: las fiestas' });
   else if (solar) L.push({ id: 'fiestas', rot: 'SOLAR · TEMPLO', ancla: [solar[0], solar[1], 2], va: 'construir', solar: true, dato: 'Levanta un templo: habrá fiestas', aria: 'Solar vacío: con un templo se abren las fiestas' });
@@ -154,7 +155,7 @@ export function montarForo(ctx) {
   function entrar(id) {
     const l = est.L.find(x => x.id === id); if (!l) return;
     if (l.va === 'construir') { cerrar(); if (ctx.ui.construir) ctx.ui.construir('templo'); return; }
-    salir(false); ctx.ui.senado(l.va);
+    salir(false); ctx.ui.senado(l.va, l);
   }
   capa.addEventListener('click', e => { const b = e.target.closest('.fo-l'); if (!b) return; e.stopPropagation(); if (est.sel === b.dataset.id) entrar(b.dataset.id); else elegir(b.dataset.id); });
   ficha.querySelector('button').addEventListener('click', e => { e.stopPropagation(); if (est.sel) entrar(est.sel); });
