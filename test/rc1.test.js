@@ -72,4 +72,25 @@ t('H: el edicto de concordia cuesta denarios cada mes y, al cerrar la estación,
   assert(D.EDICTOS.concordia.d && Object.keys(D.EDICTOS).length === 4, 'cuatro edictos');
 });
 
+// ---- A: fama de Roma ----
+const dueno = (s, ids) => { for (const id of ids) s.cities[id].owner = 'roma'; };
+t('A: la fama empieza en el nivel 1 y sube con ciudades y victorias', () => {
+  const s = nueva(); assert.strictEqual(G.famaRoma().i, 1, JSON.stringify(G.famaRoma()));
+  s.fama = { vic: 30, nivel: 1 }; assert.strictEqual(G.famaRoma().i, D.FAMA.length);
+  s.fama = { vic: 0, nivel: 1 }; for (let k = 0; k < 5; k++) G.senadoVictoria({ to: 'roma' }); assert.strictEqual(s.fama.vic, 5); assert(G.famaRoma().i >= 2);
+});
+t('A: más fama, más paga, más edictos y más tribunos; y al cerrar la estación cada bando pierde humor', () => {
+  const s = nueva(), q = s.senado; s.t = 5; const m0 = G.mantenimiento().tropas;
+  s.fama = { vic: 40, nivel: 1 }; const F = G.famaRoma(); assert(F.paga > 1 && F.trib > 0 && F.humor < 0 && F.edictos > D.FAMA[0].edictos);
+  assert(m0 === 0 || G.mantenimiento().tropas > m0, 'paga sube');
+  const l = G.miradaCiudad(s, q).filter(x => /cada familia quiere más/.test(x.t)); assert.strictEqual(l.length, q.bandos.length, JSON.stringify(l));
+  q.turnoVista = -9; G.senadoEstacion(); assert(s.log.some(x => /Fama de Roma/.test(x.x)), 'se anuncia al subir'); assert.strictEqual(s.fama.nivel, F.i);
+});
+t('A: con poca fama no caben más edictos que los que da su nivel', () => {
+  const s = nueva(); s.t = 5; dueno(s, ['tarentum', 'agrigentum', 'syracusae']); s.fama = { vic: 0, nivel: 1 };
+  const tope = G.famaRoma().edictos, mis = G.myCities(); let ok = 0;
+  for (const id of mis) if (G.setEdicto(id, 'pan').ok && s.cities[id].ed) ok++;
+  assert.strictEqual(ok, Math.min(tope, mis.length)); const libre = mis.find(id => !s.cities[id].ed); if (libre) assert(/edictos a la vez/.test(G.setEdicto(libre, 'feria').motivo));
+});
+
 console.log(mal ? 'FALLOS: ' + mal : 'RC1: ' + n + ' comprobaciones bien'); process.exit(mal ? 1 : 0);

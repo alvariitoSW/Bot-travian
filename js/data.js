@@ -196,6 +196,17 @@
     concordia: { n: 'Concordia', i: '🕊️', paga: 25, humor: 3, d: 'Regalos y banquetes: cuesta 25 denarios al mes y cada estación calma al bando más enfadado del Senado (+3).' }
   };
   D.EDICTO_PAUSA = 12;
+  /* RC1-A (licencia de juego): Fama de Roma. Puntos = ciudades tuyas + victorias de toda la partida. Cada nivel deja tener más tribunos (trib, sobre el tope de siempre)
+     y más edictos a la vez (edictos), pero la paga de las tropas sube (paga) y cada estación todos los bandos pierden humor (humor): cuanto más grande es Roma, más quiere cada familia.
+     La idea de que la expansión enriquece a unos pocos y tensa la República, histórica (Salustio, Yugurta 41; Apiano, Guerras civiles 1.7); niveles y cifras, invención del juego. */
+  D.FAMA = [
+    { n: 'Ciudad del Lacio', desde: 0, trib: 0, edictos: 2, paga: 1, humor: 0 },
+    { n: 'Cabeza del Lacio', desde: 5, trib: 0, edictos: 3, paga: 1.03, humor: 0 },
+    { n: 'Señora de Italia', desde: 9, trib: 1, edictos: 4, paga: 1.06, humor: -1 },
+    { n: 'Potencia del mar', desde: 14, trib: 1, edictos: 5, paga: 1.1, humor: -1 },
+    { n: 'Rival de los reyes', desde: 20, trib: 2, edictos: 7, paga: 1.15, humor: -2 },
+    { n: 'Dueña del Mediterráneo', desde: 27, trib: 3, edictos: 9, paga: 1.2, humor: -2 }
+  ];
   D.RACION = { normal: { n: 'Ración normal', grano: 1, f: 0, d: 'Come todo el mundo.' }, escasa: { n: 'Ración escasa', grano: 0.7, f: -8, d: 'Un 30 % menos de grano; el pueblo se queja.' } };
   /* El arca del foro cuenta lo que el tope del almacén va a hacer perder. valor = denarios que vale cada unidad (mercado); umbrales = fracción del tope (en denarios) para los niveles 1 a 4. */
   D.ARCA = { valor: { materiales: 0.55, hierro: 0.8, grano: 0.5, denarios: 1 }, umbrales: [0.02, 0.1, 0.25, 0.5], pide: 3 };

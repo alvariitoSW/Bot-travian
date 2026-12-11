@@ -687,7 +687,7 @@ const impHtml = c => {
 const edictoHtml = c => {
   if (c.owner !== 'roma' || !D.EDICTOS) return '';
   const e = G.edictoDe(c), w = G.edictoEspera(c);
-  return '<div class="cp-ed"><b>Edicto de la ciudad</b> <small>' + (w > 0 ? 'se puede cambiar dentro de ' + w + (w === 1 ? ' mes' : ' meses') : 'uno a la vez; cambiarlo te ata ' + D.EDICTO_PAUSA + ' meses') + '</small><div class="impb">' +
+  return '<div class="cp-ed"><b>Edicto de la ciudad</b> <small>' + (G.famaRoma ? 'en uso ' + G.edictosUsados() + ' de ' + G.famaRoma().edictos + ' · ' : '') + (w > 0 ? 'se puede cambiar dentro de ' + w + (w === 1 ? ' mes' : ' meses') : 'uno a la vez; cambiarlo te ata ' + D.EDICTO_PAUSA + ' meses') + '</small><div class="impb">' +
     Object.keys(D.EDICTOS).map(k => { const x = D.EDICTOS[k];   // RC1-H: cuatro edictos; el puesto se quita tocándolo otra vez return '<button class="chip ' + ((c.ed || '') === k ? 'on' : '') + '" data-act="edicto" data-v="' + k + '"' + (w > 0 && (c.ed || '') !== k ? ' disabled' : '') + '>' + (x ? x.i + ' ' + x.n : 'Ninguno') + '</button>'; }).join('') +
     '</div>' + (c.ed ? '<small class="cp-ed-d">' + esc(e.d) + '</small>' : '') + '</div>';
 };
@@ -1491,10 +1491,17 @@ function cpMotivos(l, n) {
   return '<div class="cp-mot">' + l.slice(0, n || l.length).map(x => '<div class="' + (x.d > 0 ? 'mas' : 'menos') + '"><span>' + esc(x.t) + '</span><b>' + (x.d > 0 ? '+' : '−') + Math.abs(x.d) + '</b></div>').join('') + '</div>';
 }
 // CE6: los bandos del Senado (familia, escaños, humor y lo que piden); los que aún no han entrado, al pie
+// RC1-A: la fama de Roma, en dos líneas: el nivel y lo que da y cuesta
+function famaHtml() {
+  const F = G.famaRoma && G.famaRoma(); if (!F || !F.n) return '';
+  const pc = Math.round((F.paga - 1) * 100);
+  return '<div class="cp-fama"><b>🦅 Fama de Roma: ' + esc(F.n) + '</b> <small>(nivel ' + F.i + ' de ' + D.FAMA.length + (F.sig ? '; ' + F.puntos + ' de ' + F.sig + ' para subir: ciudades y victorias' : '') + ')</small>' +
+    '<small>Da ' + F.edictos + ' edictos a la vez' + (F.trib ? ' y ' + F.trib + (F.trib === 1 ? ' tribuno más' : ' tribunos más') : '') + '. Cuesta' + (pc ? ' +' + pc + ' % de paga' : ' nada aún') + (F.humor ? ' y ' + F.humor + ' de humor a cada bando por estación' : '') + '.</small></div>';
+}
 function sn2Bandos() {
   const sb = G.senadoBandos && G.senadoBandos(); if (!sb) return '';
   const on = sb.bandos.filter(b => b.activo), off = sb.bandos.filter(b => !b.activo);
-  let o = '<div class="sec ro-rubrica">Bandos · ' + sb.total + ' escaños</div><div class="sn6">';
+  let o = '<div class="sec ro-rubrica">Bandos · ' + sb.total + ' escaños</div>' + famaHtml() + '<div class="sn6">';
   for (const b of on) o += '<div class="sn6-b"><u style="background:' + b.col + '"></u><span class="sn6-n"><b>' + esc(b.fam) + '</b> · ' + esc(b.n.toLowerCase()) + '</span><span class="sn6-e">' + b.escanos + '</span>' +
     '<div class="sn-bar sn6-h"><i style="width:' + b.humor + '%;background:' + b.col + '"></i></div><span class="sn6-hn">' + b.humor + '</span>' + (b.pide ? '<span class="sn6-p">Pide: ' + esc(b.pide) + '</span>' : '') +
     (b.gusta ? '<span class="sn6-g">Les gusta: ' + esc(b.gusta) + '</span>' : '') + (b.mania ? '<span class="sn6-g sn6-x">Su manía: ' + esc(/^(odian|temen)/.test(b.mania) ? b.mania : 'les gusta ' + b.mania) + '</span>' : '') + cpMotivos(b.motivos, 3) + '</div>';   // RC1-B

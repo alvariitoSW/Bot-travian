@@ -243,6 +243,12 @@
   G.manoObraDe = (c, pop) => Math.max(D.MANO_MIN, Math.min(1, pop / G.puestos(c)));
   G.manoObra = c => G.manoObraDe(c, G.popEfectiva(c));
 
+  /* RC1-A: Fama de Roma. s.fama = { vic (victorias de toda la partida), nivel (el último anunciado) }. Devuelve el nivel de D.FAMA con { i (1..6), puntos, sig (puntos del siguiente o null) }. */
+  G.famaRoma = function () {
+    const s = G.state, F = D.FAMA; if (!F || !s || !s.cities) return { i: 1, n: '', trib: 0, edictos: 99, paga: 1, humor: 0, puntos: 0, sig: null };
+    const pts = G.myCities().length + ((s.fama && s.fama.vic) || 0); let i = 0; for (let k = 0; k < F.length; k++) if (pts >= F[k].desde) i = k;
+    return Object.assign({ i: i + 1, puntos: pts, sig: F[i + 1] ? F[i + 1].desde : null }, F[i]);
+  };
   G.mantenimiento = function () {
     const s = G.state, pg = G.bonoMul('paga'), cien = G.invMul('paga') !== 1; let ed = 0, up = 0, pb = 0;
     for (const id of G.myCities()) {
@@ -252,7 +258,7 @@
       for (const k in c.units) up += c.units[k] * D.UNITS[k].up * (G.tipoDe(c).paga || 1) * (cien ? G.bonoMul('paga', G.tipoDe(c).paga || 1) : pg);
     }
     for (const m of s.marches) if (m.owner === 'roma') for (const k in m.units) up += m.units[k] * D.UNITS[k].up;
-    const edificios = ed * D.MANT_EDIF + pb * D.MANT_EDIF * 0.5, tropas = up * D.MANT_TROPA;
+    const edificios = ed * D.MANT_EDIF + pb * D.MANT_EDIF * 0.5, tropas = up * D.MANT_TROPA * G.famaRoma().paga;   // RC1-A: con más fama, la paga sube
     return { edificios: edificios, tropas: tropas, total: edificios + tropas };
   };
 
@@ -425,10 +431,12 @@
      Cada edicto da algo y quita algo (felicidad, cosecha, comercio, impuestos, consumo de grano). Licencia de juego. */
   const SIN_EDICTO = { n: 'Sin edicto' };
   G.edictoDe = c => (c && D.EDICTOS && D.EDICTOS[c.ed]) || SIN_EDICTO;
+  G.edictosUsados = () => G.myCities().filter(id => G.state.cities[id].ed && D.EDICTOS[G.state.cities[id].ed]).length;   // RC1-A
   G.edictoEspera = function (c) { const s = G.state; if (!c || typeof c.edT !== 'number') return 0; return Math.max(0, Math.ceil(c.edT + D.EDICTO_PAUSA - (s ? s.t : 0) - 1e-9)); };
   G.setEdicto = function (cid, k) {
     const c = G.state.cities[cid]; if (!c || c.owner !== 'roma' || (k && !D.EDICTOS[k])) return { ok: false, motivo: 'No se puede' };
     if ((c.ed || null) === (k || null)) return { ok: true, motivo: '' };
+    if (k && !c.ed && G.edictosUsados() >= G.famaRoma().edictos) return { ok: false, motivo: 'Tu fama solo da para ' + G.famaRoma().edictos + ' edictos a la vez' };   // RC1-A
     const w = G.edictoEspera(c); if (w > 0) return { ok: false, motivo: 'Podrás cambiarlo dentro de ' + w + (w === 1 ? ' mes' : ' meses') };
     c.ed = k || null; c.edT = G.state.t;
     if (k) { const e = D.EDICTOS[k]; G.log('📜 Edicto en ' + D.CITIES[cid].n + ': ' + e.n + '. ' + e.d, ''); if (e.acto && D.SENADO.sala) G.senadoActo(e.acto, cid); }
@@ -2079,8 +2087,9 @@
   };
   G.tribunoLibre = () => G.tribunos().find(t => t.libre) || null;
   G.maxEjercitos = () => { const s = G.state; G.migrarTribunos(s); return s.tribunos.length + 1; };   // los tribunos más el César con el héroe
+  const tribMax = () => NB.TRIB_MAX + (G.famaRoma().trib || 0);   // RC1-A: la fama deja tener más tribunos
   G.nombrarTribuno = function (motivo) {
-    const s = G.state; G.migrarTribunos(s); if (s.tribunos.length >= NB.TRIB_MAX) return null;
+    const s = G.state; G.migrarTribunos(s); if (s.tribunos.length >= tribMax()) return null;
     const id = s.tribSeq++, t = { id, n: TRIB_NOM[(id - 1) % TRIB_NOM.length], car: TRIB_CAR[(id - 1) % 3], vet: motivo === 'ascenso' ? 1 : 0 };
     s.tribunos.push(t); s.tribNom = Math.floor(s.t + 1e-9);
     G.log(motivo === 'ascenso' ? '🦅 ' + t.n + ', centurión veterano, asciende a tribuno (' + t.car + ').' : '🏛️ El Senado nombra tribuno a ' + t.n + ' (' + t.car + ').', 'good');
@@ -2089,7 +2098,7 @@
   // cada cierre de mes (desde senadoMes): con favor alto del Senado y pasado un año desde el último nombramiento, llega un tribuno
   G.tribunosMes = function () {
     const s = G.state; G.migrarTribunos(s);
-    if (s.favor && s.favor.senado >= NB.TRIB_FAVOR && s.tribunos.length < NB.TRIB_MAX && Math.floor(s.t + 1e-9) - s.tribNom >= NB.TRIB_MESES) G.nombrarTribuno('senado');
+    if (s.favor && s.favor.senado >= NB.TRIB_FAVOR && s.tribunos.length < tribMax() && Math.floor(s.t + 1e-9) - s.tribNom >= NB.TRIB_MESES) G.nombrarTribuno('senado');
   };
 
   const hombres = u => { let n = 0; for (const k in u) n += u[k]; return n; };
@@ -3216,6 +3225,8 @@
     if (k.templos >= mis.length) pon('sac', d, 'Hay templos en tus ciudades');
     if (altos) pon('pue', -d, altos === 1 ? 'Impuestos altos en una ciudad' : 'Impuestos altos en ' + altos + ' ciudades');
     else if (fel >= M.felAlta) pon('pue', d, 'La plebe vive contenta'); else if (fel <= M.felBaja) pon('pue', -d, 'La plebe lo pasa mal');
+    // RC1-A: con la fama, cada familia quiere más
+    { const F = G.famaRoma(); if (F.humor) for (const b of A) pon(b, F.humor, 'Roma es ' + F.n.toLowerCase() + ': cada familia quiere más'); }
     // RC1-H: cada ciudad con edicto de concordia calma al bando más enfadado
     for (const id of mis) { const e = G.edictoDe(s.cities[id]); if (!e.humor || !A.length) continue; const b = A.slice().sort((x, y) => q.humor[x] - q.humor[y])[0]; pon(b, e.humor, 'Edicto de concordia en ' + D.CITIES[id].n); }
     // RC1-B: la manía de cada bando
@@ -3247,6 +3258,7 @@
     return null;
   };
   function miradaAplica(s, q) {
+    { const F = G.famaRoma(), f = s.fama || (s.fama = { vic: 0, nivel: 1 }); if (F.i > (f.nivel || 1)) { f.nivel = F.i; if (s === G.state) G.log('🦅 Fama de Roma: ' + F.n + ' (nivel ' + F.i + '). Puedes tener ' + F.edictos + ' edictos y más tribunos, pero la paga sube y las familias piden más.', 'good'); } }   // RC1-A
     const l = G.miradaCiudad(s, q); if (!l.length) return l;
     for (const x of l) sumaHumor(s, x.b, x.d, x.t);
     if (s === G.state) G.log('👁️ Los bandos miran tu ciudad: ' + l.map(x => 'los ' + D.BANDOS[x.b].n.toLowerCase() + ' ' + (x.d > 0 ? '+' : '') + x.d + ' (' + x.t.toLowerCase() + ')').join('; ') + '.', l.reduce((a, x) => a + x.d, 0) >= 0 ? 'good' : 'bad');
@@ -3313,7 +3325,7 @@
     const s = G.state, q = SQ(); G.senadoActo('ataque', fac); if (permitida(q, mesAhora(s), fac)) return false;
     m.sinTriunfo = true; hum3(D.SENADO.sinPermiso, 'Atacaste sin permiso del Senado'); G.log('🏛️ Atacas a ' + D.FACTIONS[fac].n + ' sin permiso del Senado: ' + D.SENADO.sinPermiso + ' de humor a todos los bandos.', 'bad'); return true;
   };
-  G.senadoVictoria = function (m) { const s = G.state, q = SQ(); if (q) { q.victorias.push(mesAhora(s)); G.senadoActo('victoria', m && m.to); } };
+  G.senadoVictoria = function (m) { const s = G.state, q = SQ(); s.fama = s.fama || { vic: 0, nivel: 1 }; s.fama.vic = (s.fama.vic || 0) + 1; if (q) { q.victorias.push(mesAhora(s)); G.senadoActo('victoria', m && m.to); } };
   G.senadoLeva = cid => { const s = G.state, q = s.senado; if (q) { for (const p of q.promesas) if (p.tipo === 'sinLeva' && (!p.ciudad || p.ciudad === cid)) p.rota = true; G.senadoActo('leva', cid); } };
   const levaLibre = () => { const s = G.state, q = s && s.senado; return !!q && SALA() && q.levaHasta > mesAhora(s); };
   const ciudadaniaMul = cid => { const s = G.state, q = s && s.senado; return q && SALA() && q.ciudadania && q.ciudadania[cid] > mesAhora(s) ? 0.5 : 1; };

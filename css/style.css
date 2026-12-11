@@ -1543,7 +1543,9 @@ body.contemplando .mlabels, body.contemplando #toasts, body.contemplando #pausa 
 .sn6-fam { grid-template-areas: "u n e"; background: rgba(184, 134, 11, .14); }
 /* CP1: los motivos del humor y de la felicidad, con su número */
 .sn6-b { grid-template-areas: "u n e" "h h h" "p p p" "g g g" "x x x" "m m m"; }
-.sn6-g.sn6-x { grid-area: x; }   /* RC1-B: la manía del bando */
+.sn6-g.sn6-x { grid-area: x; }
+.cp-fama { margin: 2px 0 8px; padding: 6px 8px; border-radius: 4px; background: rgba(184, 134, 11, .12); border: 1px solid rgba(60, 35, 10, .25); font-size: 13px; }   /* RC1-A */
+.cp-fama small { display: block; color: #6b5a48; }   /* RC1-B: la manía del bando */
 .sn6-g { grid-area: g; font-size: 12px; color: #6b5a48; font-style: italic; }
 .sn6-b .cp-mot { grid-area: m; margin-top: 2px; }
 .cp-mot { display: flex; flex-direction: column; gap: 2px; }
