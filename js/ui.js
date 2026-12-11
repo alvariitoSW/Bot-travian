@@ -199,9 +199,10 @@ function escHeridosHtml(R) {
   if (R.cautivos > 0) fr.push('Tus ' + n(R.cautivos) + ' heridos caen prisioneros.');
   return '<p class="esc-d">' + fr.map(esc).join('<br>') + '</p>';
 }
-function escEmpieza() {
-  if (!ESC.listo()) { toast('Pon al menos un manípulo en cada bando.', 'bad'); return; }
-  const e = ESC.batalla(), alFin = r => {   // sin guardar: no toca aqvila-save-v1 ni aqvila-guerra-v1
+function escEmpieza(v) {
+  const asc = typeof v === 'string' && v.indexOf('asculo:') === 0;   // UNA-5: Ásculo, 279 a.C., en la misma batalla
+  if (!asc && !ESC.listo()) { toast('Pon al menos un manípulo en cada bando.', 'bad'); return; }
+  const e = asc ? ESC.asculo(v.slice(7)) : ESC.batalla(), alFin = r => {   // sin guardar: no toca aqvila-save-v1 ni aqvila-guerra-v1
     const B = r && r.estado; UI.escRes = { res: (B && B.resultado) || { como: 'retirada', motivo: '', t: 0, bajas: [0, 0], inicial: [0, 0] }, fac: e.fac };
     setTimeout(() => { if (UI.menu) hojaAbre('escfin'); }, 0);   // después del toque en «Ver el resultado»: el oyente general cierra las hojas
   };
@@ -1943,7 +1944,7 @@ document.addEventListener('click', function (e) {
     case 'minimapa': if (UI.map) { UI.map.minimapa(); hojaCierra(); } break;   // C18: el minimapa se abre y se cierra desde la hoja «Guerra»
     case 'mpanel': { const nm = $('hname') ? $('hname').value : ''; UI.mPanel = v; showMenu(); if (nm && $('hname')) $('hname').value = nm; $('menu').scrollTop = 0; break; }
     case 'escel': ESC.accion(v); hojaPinta(true); ESC.restaura(); break;   // CG2a
-    case 'escempieza': escEmpieza(); break;
+    case 'escempieza': escEmpieza(v); break;
     case 'hojax': hojaCierra(); break;
     case 'menuconf': UI.hojaConf = true; hojaPinta(true); break;
     case 'popx': $('popsheet').hidden = true; break;
