@@ -59,7 +59,8 @@ function precio(k, p) {
 
 /* Estado de la pantalla. ej[0] tuyo, ej[1] rival: {tropa: manípulos}. */
 const S = { paso: 1, pueblo: ['roma', 'cartago'], bolsa: 'mediana', dif: 'normal', gusto: false, dGusto: [10000, 10000],
-  ej: [{}, {}], rivMano: false, editaRiv: false, filtro: 'todas', ficha: null, campo: 'llano', scroll: 0, aviso: '', rivFal: false, asc: false };
+  ej: [{}, {}], rivMano: false, editaRiv: false, filtro: 'todas', ficha: null, campo: 'llano', scroll: 0, aviso: '', rivFal: false, asc: false,
+  vista: 'mesa', recluta: null, elige: null };   /* TW1: mesa de guerra (dos ejércitos enfrentados), panel de reclutar y elección de pueblo */
 const dinero = l => S.gusto ? S.dGusto[l] : l === 0 ? BOLSAS[S.bolsa].d : Math.round(BOLSAS[S.bolsa].d * DIF[S.dif].k);
 const gasto = l => Object.keys(S.ej[l]).reduce((s, k) => s + S.ej[l][k] * precio(k, S.pueblo[l]), 0);
 const cuenta = l => Object.values(S.ej[l]).reduce((s, n) => s + n, 0);
@@ -101,12 +102,26 @@ export function accion(v) {
   asegura();
   const i = v.indexOf(':'), k = v.slice(0, i), x = v.slice(i + 1), cuerpo = document.querySelector('#hoja .cg2-cuerpo');
   S.scroll = cuerpo ? cuerpo.scrollTop : 0; S.aviso = '';
-  const lado = S.paso === 3 ? 1 : 0, mismoPaso = !['paso', 'ficha', 'fichax'].includes(k);
-  if (!mismoPaso) S.scroll = 0;
+  const lado = S.ficha ? S.ficha.lado : S.recluta != null ? S.recluta : (k === 'tipico' || k === 'vacia') && x !== '' ? +x : 0;
+  if (['paso', 'vista'].includes(k)) S.scroll = 0;
   switch (k) {
     case 'paso': S.paso = Math.max(1, Math.min(4, +x)); S.ficha = null; break;
-    case 'mio': if (PUEBLOS.includes(x)) { if (x === S.pueblo[1]) { S.pueblo[1] = S.pueblo[0]; S.rivMano = false; } S.pueblo[0] = x; S.ej[0] = tipico(x, dinero(0)); rehazRival(); } break;
-    case 'riv': if (PUEBLOS.includes(x)) { if (x === S.pueblo[0]) { S.pueblo[0] = S.pueblo[1]; S.ej[0] = tipico(S.pueblo[0], dinero(0)); } S.pueblo[1] = x; S.rivMano = false; rehazRival(); } break;
+    case 'vista': S.vista = x === 'listas' ? 'listas' : 'mesa'; S.ficha = null; S.recluta = null; S.elige = null; break;
+    case 'recluta': S.recluta = x === '1' ? 1 : 0; S.filtro = 'todas'; S.elige = null; break;
+    case 'reclutax': S.recluta = null; break;
+    case 'elige': S.elige = x === '' ? null : +x; S.recluta = null; break;
+    case 'sube': case 'baja': {   /* desde la casilla de la mesa: «sube:l,clave» */
+      const j = x.indexOf(','), l = +x.slice(0, j), kk = x.slice(j + 1), e = S.ej[l];
+      if (k === 'sube') {
+        if (cuenta(l) >= TOPE) S.aviso = 'Tope de ' + TOPE + ' manípulos por bando.';
+        else if (gasto(l) + precio(kk, S.pueblo[l]) > dinero(l)) S.aviso = 'No llega el dinero para otro manípulo de ' + Dt().UNITS[base(kk)].n + '.';
+        else e[kk] = (e[kk] || 0) + 1;
+      } else if (e[kk] > 0 && --e[kk] <= 0) delete e[kk];
+      if (l === 1) S.rivMano = true;
+      break;
+    }
+    case 'mio': if (PUEBLOS.includes(x)) { if (x === S.pueblo[1]) { S.pueblo[1] = S.pueblo[0]; S.rivMano = false; } S.pueblo[0] = x; S.ej[0] = tipico(x, dinero(0)); rehazRival(); } S.elige = null; break;
+    case 'riv': if (PUEBLOS.includes(x)) { if (x === S.pueblo[0]) { S.pueblo[0] = S.pueblo[1]; S.ej[0] = tipico(S.pueblo[0], dinero(0)); } S.pueblo[1] = x; S.rivMano = false; rehazRival(); } S.elige = null; break;
     case 'bolsa':
       if (x === 'gusto') { if (!S.gusto) S.dGusto = [dinero(0), dinero(1)]; S.gusto = true; }
       else if (BOLSAS[x]) { const antes = dinero(0); S.gusto = false; S.bolsa = x; if (dinero(0) > antes && !cuenta(0)) S.ej[0] = tipico(S.pueblo[0], dinero(0)); }
@@ -140,9 +155,9 @@ export function accion(v) {
     case 'guarda': {
       if (!cuenta(0)) { S.aviso = 'Tu ejército está vacío.'; break; }
       const g = guardados(), n = NOMBRE[S.pueblo[0]] + ' · ' + den(gasto(0)) + ' ◎ · ' + cuenta(0) + ' manípulos';
-      g.unshift({ n, pueblo: S.pueblo[0], m: Object.assign({}, S.ej[0]) }); guarda(g); S.aviso = 'Guardado: «' + n + '». Lo tienes en el paso 1.'; break;
+      g.unshift({ n, pueblo: S.pueblo[0], m: Object.assign({}, S.ej[0]) }); guarda(g); S.aviso = 'Guardado: «' + n + '».'; break;
     }
-    case 'carga': { const g = guardados()[+x]; if (g && PUEBLOS.includes(g.pueblo)) { if (g.pueblo === S.pueblo[1]) { S.pueblo[1] = S.pueblo[0]; S.rivMano = false; } S.pueblo[0] = g.pueblo; S.ej[0] = {}; let n = 0; for (const t in (g.m || {})) { const q = Math.min(TOPE - n, g.m[t] | 0); if (q > 0 && tropas(g.pueblo)[base(t)] && VETS[vetDe(t)]) { S.ej[0][t] = q; n += q; } } recorta(0); rehazRival(); S.aviso = 'Cargado. Míralo en «Tu ejército».'; } break; }
+    case 'carga': { const g = guardados()[+x]; if (g && PUEBLOS.includes(g.pueblo)) { if (g.pueblo === S.pueblo[1]) { S.pueblo[1] = S.pueblo[0]; S.rivMano = false; } S.pueblo[0] = g.pueblo; S.ej[0] = {}; let n = 0; for (const t in (g.m || {})) { const q = Math.min(TOPE - n, g.m[t] | 0); if (q > 0 && tropas(g.pueblo)[base(t)] && VETS[vetDe(t)]) { S.ej[0][t] = q; n += q; } } recorta(0); rehazRival(); S.elige = null; S.aviso = 'Cargado.'; } break; }
     case 'avisa': S.aviso = x; break;   /* CG7: el aviso al volver de la batalla rápida */
     case 'rapida': case 'resolver':   /* CG7: batalla rápida y resolver sin mirar */
       if (!listo()) { S.aviso = 'Los dos ejércitos necesitan tropas.'; break; }
@@ -160,7 +175,7 @@ function avisa(t) { S.aviso = t; const h = document.getElementById('hoja'); if (
 /* ---------- lo que necesita la batalla ---------- */
 export function listo() { asegura(); return cuenta(0) > 0 && cuenta(1) > 0; }
 export function batalla() {
-  asegura(); S.paso = 1; S.ficha = null;   /* la próxima vez se abre en el paso 1 */
+  asegura(); S.paso = 1; S.ficha = null; S.recluta = null; S.elige = null;   /* la próxima vez se abre en la mesa limpia */
   const hom = l => { const r = {}; for (const k in S.ej[l]) if (S.ej[l][k] > 0) r[base(k)] = (r[base(k)] || 0) + S.ej[l][k] * tam(base(k)); return r; };
   const vet = l => { const r = {}; for (const k in S.ej[l]) for (let i = 0; i < S.ej[l][k]; i++) (r[base(k)] = r[base(k)] || []).push(vetDe(k)); return r; };
   const ejercitos = [hom(0), hom(1)]; ejercitos.pueblo = S.pueblo[0];   /* SON5: el pueblo nuestro viaja en el propio arreglo: js/ui.js solo reenvía semilla, ejercitos y campo */
@@ -259,7 +274,7 @@ function ficha() {
   const { t, lado } = S.ficha, v = S.ficha.vet || 'curtido', p = S.pueblo[lado], u = Dt().UNITS[t], R = window.REGISTRO || {}, TT = T();
   let h = null; for (const k in R) if (R[k] && typeof R[k] === 'object' && R[k][t] && R[k][t].historia) { h = R[k][t].historia; break; }
   const d = TT && TT.datos ? (() => { try { return TT.datos(t, p, v); } catch (e) { return null; } })() : null;
-  const edita = lado === 0 || S.editaRiv;
+  const edita = true;   /* TW1: en la mesa se retocan los dos ejércitos */
   let cuerpo;
   if (d && TT.CAMPOS) {
     const grupos = []; TT.CAMPOS.forEach(([c, nom, ex, g]) => { let G = grupos.find(x => x[0] === g); if (!G) grupos.push(G = [g, []]); G[1].push([c, nom, ex]); });
@@ -276,7 +291,8 @@ function ficha() {
     cuerpo + '<p class="cg2-r2">Sabe hacer</p><p>' + sabe(t).map(esc).join(' · ') + '</p>' +
     (lleva ? '<p class="cg2-r2">Lleva</p><p>' + esc(lleva) + '</p>' + (fte ? '<p class="cg2-fte">Fuente: ' + esc(fte) + '</p>' : '') : u.d ? '<p>' + esc(u.d) + '</p>' : '') +
     (d && d.licencia ? '<p class="cg2-fte">' + esc(d.licencia) + '</p>' : '') + '</div>' +
-    (edita ? '<button class="btn ro-sello cg2-fadd" data-act="escel" data-v="mas:' + t + '">Añadir manípulo ' + ({ novato: 'novato', curtido: 'curtido', veterano: 'veterano' })[v] + '</button>' : '') + '</div>';
+    (edita ? '<div class="tw-fbts">' + (deTropa(lado, t) ? '<button class="btn ghost cg2-fadd" data-act="escel" data-v="menos:' + t + '">Quitar uno</button>' : '') +
+      '<button class="btn ro-sello cg2-fadd" data-act="escel" data-v="mas:' + t + '">Añadir manípulo ' + ({ novato: 'novato', curtido: 'curtido', veterano: 'veterano' })[v] + '</button></div>' : '') + '</div>';
 }
 function pie() {
   const l = S.paso === 3 ? 1 : 0, quedan = dinero(l) - gasto(l), e = S.ej[l];
@@ -297,12 +313,92 @@ function estiloFicha() {
     '.cg2-fdat{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px}.cg2-fdat div{min-width:0}.cg2-fdat span{font-size:12px;opacity:.8;display:block}.cg2-fdat b{font:700 14px var(--serif);display:block;overflow-wrap:anywhere}.cg2-fdat small{display:block;font-size:10.5px;line-height:1.2;opacity:.7}';
   document.head.appendChild(e);
 }
+/* ---------- TW1: mesa de guerra (idea de la batalla personalizada de Total War; solo la idea) ----------
+   Tu ejército a la izquierda, el rival a la derecha, el campo y el dinero en medio. Cada ejército: estandarte (toca para cambiar
+   de pueblo), barra de fondos y casillas de tropa con retrato, tipo, galones de veteranía y hombres. «+ Reclutar» abre el panel. */
+const RASGO = { roma: 'Legión en tres líneas: relevos de manípulos y pilum.', cartago: 'Ejército de muchos pueblos: jinetes ligeros e infantería veterana.',
+  epiro: 'La falange de Pirro, con elefantes y jinetes tesalios.', macedonia: 'Falange de sarisas y caballería de choque.',
+  galos: 'Guerreros que cargan con furia y buena caballería.', iberos: 'Infantería ligera y ágil, jinetes rápidos.' };
+const ICO = { inf: '<path d="M4 20 18 6M15 4l5 5M6 15l3 3" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round"/>',
+  tiro: '<path d="M5 19C5 10 10 5 19 5M5 19l13-13M14 5h5v5" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round"/>',
+  cab: '<path d="M6 20l2-7-3-3 5-5 6 2 3 4-3 2-2-2-2 4 1 5" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round"/>' };
+const icoTipo = t => '<svg class="tw-ico" viewBox="0 0 24 24" aria-hidden="true">' + ICO[cat(t)] + '</svg>';
+const GALONES = { novato: 0, curtido: 1, veterano: 3 };
+const galones = v => { const n = GALONES[v] || 0; return n ? '<span class="tw-gal" aria-label="' + VETS[v] + '">' + '<i></i>'.repeat(n) + '</span>' : ''; };
+const ORDEN = { inf: 0, tiro: 1, cab: 2 };
+
+function casilla(l, k) {
+  const t = base(k), u = Dt().UNITS[t], n = S.ej[l][k];
+  return '<div class="tw-ud" data-cat="' + cat(t) + '"><button class="tw-uret" data-act="escel" data-v="ficha:' + t + ',' + l + '" aria-label="Ficha de ' + esc(u.n) + '">' + retrato(t, S.pueblo[l]) +
+    icoTipo(t) + galones(vetDe(k)) + '<span class="tw-n">×' + n + '</span></button>' +
+    '<b class="tw-un">' + esc(u.n) + '</b><small class="tw-uh">' + den(n * tam(t)) + (u.cls === 'cav' ? ' jin.' : u.cls === 'ele' ? ' elef.' : ' h.') + '</small>' +
+    '<div class="tw-uctl"><button class="cg2-bt" data-act="escel" data-v="baja:' + l + ',' + k + '" aria-label="Quitar un manípulo de ' + esc(u.n) + '">−</button>' +
+    '<button class="cg2-bt" data-act="escel" data-v="sube:' + l + ',' + k + '" aria-label="Añadir un manípulo de ' + esc(u.n) + '">+</button></div></div>';
+}
+function ejercito(l) {
+  const p = S.pueblo[l], d = dinero(l), g = gasto(l), pc = Math.min(100, Math.round(100 * g / (d || 1)));
+  const ks = Object.keys(S.ej[l]).filter(k => S.ej[l][k] > 0).sort((a, b) => (ORDEN[cat(base(a))] - ORDEN[cat(base(b))]) || precio(b, p) - precio(a, p));
+  const nota = l ? (S.rivMano ? 'Retocado por ti' : 'Lo ha montado la máquina') : 'Tu ejército';
+  return '<section class="tw-ej" data-lado="' + l + '" style="--fac:' + col(p) + '">' +
+    '<button class="tw-est" data-act="escel" data-v="elige:' + l + '" aria-label="Cambiar de pueblo (' + NOMBRE[p] + ')">' + dep.escudoSvg(col(p)) +
+      '<span><b>' + NOMBRE[p] + '</b><small>' + nota + '</small></span><i aria-hidden="true">▾</i></button>' +
+    '<div class="tw-fondos"><span>Fondos <b>' + den(d - g) + ' ◎</b> de ' + den(d) + '</span><i><b style="width:' + pc + '%"></b></i>' +
+      '<small>' + cuenta(l) + '/' + TOPE + ' manípulos · ' + den(hombres(l)) + ' hombres</small></div>' +
+    '<div class="tw-uds">' + ks.map(k => casilla(l, k)).join('') +
+      '<button class="tw-mas" data-act="escel" data-v="recluta:' + l + '"' + (cuenta(l) >= TOPE ? ' disabled' : '') + '><span>+</span>Reclutar</button></div>' +
+    '<div class="tw-herr"><button class="chip" data-act="escel" data-v="tipico:' + l + '">' + (l ? 'Que lo monte la máquina' : 'Ejército típico') + '</button>' +
+      '<button class="chip" data-act="escel" data-v="vacia:' + l + '">Vaciar</button>' + (l ? '' : '<button class="chip" data-act="escel" data-v="guarda:">Guardar</button>') + '</div></section>';
+}
+function centro() {
+  const gusto = l => '<div class="cg2-gusto"><span>' + (l ? 'Rival' : 'Tú') + '</span><button class="cg2-bt" data-act="escel" data-v="gusto:' + l + ',-1000" aria-label="Mil denarios menos">−</button><b>' + den(S.dGusto[l]) + ' ◎</b><button class="cg2-bt" data-act="escel" data-v="gusto:' + l + ',1000" aria-label="Mil denarios más">+</button></div>';
+  return '<section class="tw-centro"><p class="tw-vs">' + den(hombres(0)) + '<span>contra</span>' + den(hombres(1)) + '</p>' +
+    '<p class="ro-rubrica tw-r">Campo</p><div class="esc-campos tw-campos">' + Object.keys(CAMPOS).map(k => '<button class="esc-campo' + (S.campo === k ? ' on' : '') + '" data-act="escel" data-v="campo:' + k + '">' + dep.campoPrev(k, col(S.pueblo[1])) + '<span>' + CAMPOS[k] + '</span></button>').join('') + '</div>' +
+    '<p class="ro-rubrica tw-r">Fondos</p>' + tabl(Object.keys(BOLSAS).map(b => [b, BOLSAS[b].n, den(BOLSAS[b].d)]).concat([['gusto', 'A mi gusto', '']]), S.gusto ? 'gusto' : S.bolsa, 'bolsa') +
+    (S.gusto ? gusto(0) + gusto(1) : '<p class="ro-rubrica tw-r">Dificultad</p>' + tabl(Object.keys(DIF).map(d => [d, DIF[d].n, DIF[d].d]), S.dif, 'dif')) +
+    '<div class="tw-herr tw-otras"><button class="chip" data-act="escel" data-v="rapida:">Batalla rápida</button><button class="chip" data-act="escel" data-v="resolver:">Resolver sin mirar</button></div></section>';
+}
+function panelElige() {
+  const l = S.elige, k = l ? 'riv' : 'mio', g = l ? [] : guardados();
+  return '<div class="tw-capa" role="dialog" aria-label="Elige pueblo"><div class="cg2-fcab"><b>' + (l ? 'Pueblo del rival' : 'Tu pueblo') + '</b><button class="cg2-bt" data-act="escel" data-v="elige:" aria-label="Cerrar">×</button></div>' +
+    '<div class="tw-capa-cu"><div class="tw-pueblos">' + PUEBLOS.map(p => '<button class="tw-pue' + (S.pueblo[l] === p ? ' on' : '') + '" style="--fac:' + col(p) + '" data-act="escel" data-v="' + k + ':' + p + '">' + dep.escudoSvg(col(p)) +
+      '<span><b>' + NOMBRE[p] + '</b><small>' + esc(RASGO[p] || '') + '</small><em>' + Object.keys(tropas(p)).length + ' tropas</em></span></button>').join('') + '</div>' +
+    (g.length ? '<p class="ro-rubrica tw-r">Mis ejércitos guardados</p><div class="cg2-guard">' + g.map((x, i) => '<div><button class="chip" data-act="escel" data-v="carga:' + i + '">' + esc(x.n) + '</button><button class="cg2-bx" data-act="escel" data-v="borra:' + i + '" aria-label="Borrar">×</button></div>').join('') + '</div>' : '') +
+    '</div></div>';
+}
+/* TW2 (idea de la lista de unidades de Rome II): grupos con título y tarjetas altas y pequeñas con figura y precio.
+   Tocar la tarjeta añade un manípulo; la «i» abre la ficha con los datos. */
+const GRUPOS = [['inf', 'Infantería'], ['tiro', 'Tiradores'], ['cab', 'Caballería'], ['ele', 'Elefantes']];
+const grupoDe = t => (Dt().UNITS[t] || {}).cls === 'ele' ? 'ele' : cat(t);
+function minicarta(t, l) {
+  const u = Dt().UNITS[t], n = deTropa(l, t), p = precio(t, S.pueblo[l]), caro = gasto(l) + p > dinero(l) || cuenta(l) >= TOPE;
+  return '<div class="tw-mc' + (n ? ' on' : '') + (caro ? ' caro' : '') + '"><button class="tw-mc-b" data-act="escel" data-v="mas:' + t + '" aria-label="Añadir un manípulo de ' + esc(u.n) + ', ' + den(p) + ' denarios">' +
+    retrato(t, S.pueblo[l]) + (n ? '<span class="tw-n">×' + n + '</span>' : '') + '<b>' + esc(u.n) + '</b><span class="tw-mc-p">' + den(p) + ' ◎</span></button>' +
+    '<button class="tw-mc-i" data-act="escel" data-v="ficha:' + t + ',' + l + '" aria-label="Ficha de ' + esc(u.n) + '">i</button></div>';
+}
+function panelRecluta() {
+  const l = S.recluta, quedan = dinero(l) - gasto(l), ts = Object.keys(tropas(S.pueblo[l]));
+  const grupos = GRUPOS.map(([g, nom]) => { const de = ts.filter(t => grupoDe(t) === g).sort((a, b) => precio(a, S.pueblo[l]) - precio(b, S.pueblo[l]));
+    return de.length ? '<p class="ro-rubrica tw-r">' + nom + '</p><div class="tw-mcs">' + de.map(t => minicarta(t, l)).join('') + '</div>' : ''; }).join('');
+  return '<div class="tw-capa" role="dialog" aria-label="Reclutar"><div class="cg2-fcab"><b>Reclutar · ' + NOMBRE[S.pueblo[l]] + '</b><button class="cg2-bt" data-act="escel" data-v="reclutax:" aria-label="Cerrar">×</button></div>' +
+    '<div class="tw-capa-cu"><p class="cg2-nota">Toca una tropa para añadir un manípulo. La «i» abre su ficha.</p>' + grupos + '</div>' +
+    '<div class="tw-capa-pie"><span>Quedan <b>' + den(quedan) + ' ◎</b> · ' + cuenta(l) + '/' + TOPE + '</span>' + (S.aviso ? '<em role="status">' + esc(S.aviso) + '</em>' : '') +
+    '<button class="btn ro-sello" data-act="escel" data-v="reclutax:">Listo</button></div></div>';
+}
+function listas() {
+  return '<p class="cg2-nota">Batallas ya montadas: entras y peleas.</p><div class="cg2-pruebas tw-listas"><a class="esc-muro" href="gobierno/maquetas/muro/?batalla=1&amp;juego=1">' + MURO_SVG + '<span><b>Muro hoplita</b><small>Tu muro contra el de Argos. Tres minutos.</small></span><i></i></a><a class="esc-testudo" href="gobierno/maquetas/a-pie/"><span><b>Manípulo y Testudo a pie</b><small>Cruza bajo los venablos y pelea con relevos</small></span><i></i></a>' +
+    '<button class="esc-falange' + (S.rivFal ? ' on' : '') + '" data-act="escel" data-v="rivfal:" aria-expanded="' + S.rivFal + '"><span><b>Falange a pie</b><small>Elige entre cuatro rivales</small></span><i></i></button>' + (S.rivFal ? rivalesFalange() : '') +
+    '<button class="esc-lucha esc-asculo esc-pliega' + (S.asc ? ' on' : '') + '" data-act="escel" data-v="asc:" aria-expanded="' + S.asc + '"><span><b>Ásculo, 279 a.C.</b><small>Falange, manípulos y tiradores: sé Pirro o Roma</small></span><i></i></button>' + (S.asc ? bandosAsculo() : '') + '</div>';
+}
 export function html() {
   asegura(); estiloFicha(); bolsasT();
-  const lado = l => '<div class="cg2-lado">' + dep.escudoSvg(col(S.pueblo[l])) + '<span><b>' + NOMBRE[S.pueblo[l]] + '</b><small>' + (l ? (S.gusto ? 'a tu gusto' : DIF[S.dif].n) : 'tú') + ' · ' + den(dinero(l)) + ' ◎</small></span></div>';
-  const cuerpo = S.paso === 1 ? paso1() : S.paso === 2 ? herramientas(0) + filtros() + rejilla(0, true) : S.paso === 3 ? paso3() : paso4();
-  return '<div class="esc cg2" data-paso="' + S.paso + '">' +
-    '<div class="cg2-ff">' + lado(0) + '<span class="cg2-vs">contra</span>' + lado(1) + '</div>' +
-    '<div class="ro-tablilla cg2-pasos">' + PASOS.map((p, i) => '<button class="' + (S.paso === i + 1 ? 'on' : '') + '" data-act="escel" data-v="paso:' + (i + 1) + '">' + (i + 1) + ' ' + p + '</button>').join('') + '</div>' +
-    '<div class="cg2-cuerpo">' + cuerpo + '</div>' + pie() + (S.ficha ? ficha() : '') + '</div>';
+  const mesa = S.vista === 'mesa';
+  const tabs = '<div class="ro-tablilla tw-tabs"><button class="' + (mesa ? 'on' : '') + '" data-act="escel" data-v="vista:mesa">Escaramuza</button><button class="' + (mesa ? '' : 'on') + '" data-act="escel" data-v="vista:listas">Partidas listas</button></div>';
+  const cuerpo = mesa ? '<div class="tw-mesa">' + ejercito(0) + centro() + ejercito(1) + '</div>' : listas();
+  const pie = mesa ? '<div class="tw-pie">' + (S.aviso && S.recluta == null ? '<p class="cg2-aviso" role="status">' + esc(S.aviso) + '</p>' : '<span class="tw-pie-t">' + NOMBRE[S.pueblo[0]] + ' contra ' + NOMBRE[S.pueblo[1]] + ' · ' + CAMPOS[S.campo] + '</span>') +
+    '<button class="btn ro-sello cg2-go esc-go" data-act="escempieza">Al combate</button></div>' : '';
+  return '<div class="esc cg2 tw" data-vista="' + S.vista + '">' + tabs + '<div class="cg2-cuerpo">' + cuerpo + '</div>' + pie +
+    (mesa && S.recluta != null ? panelRecluta() : '') + (mesa && S.elige != null ? panelElige() : '') + (S.ficha ? ficha() : '') + '</div>';
 }
+
+/* BT0: la pantalla nueva de Batallas (js/ui-batallas.js) lee el estado y las reglas de aquí; los cambios pasan por accion() */
+export const API = { S: () => S, precio, dinero, gasto, cuenta, hombres, tropas, deTropa, tam, base, vetDe, cat, clave, NOMBRE, PUEBLOS, BOLSAS, DIF, CAMPOS, TOPE, VETS, RASGO, retrato, col, unidadTxt, queEs, sabe, guardados, asegura, bolsasT, T };
