@@ -826,6 +826,26 @@
     { y: 146, t: 'Corinto y Cartago', x: 'Dos ciudades caen el mismo año. En el Istmo, el cónsul Lucio Mumio vence a la Liga Aquea, y Corinto es saqueada y quemada. En África, Escipión Emiliano lucha seis días casa por casa hasta la Birsa; 50.000 personas se rinden, según Apiano. Cartago había durado 700 años, según Apiano. Polibio, que estaba a su lado, cuenta que Escipión lloró al verla arder.' },
   ];
 
+  /* I5 (historia, 11/12): rumores del Foro. Un año antes de cada hecho (ev = año del hecho), una línea en la Crónica que lo anuncia sin parecer un aviso.
+     Idea tomada de los rumores de taberna de Skyrim, a nuestro modo. Cada rumor lleva su fuente; la forma de rumor es licencia de juego. */
+  D.RUMORES = [
+    { ev: 275, x: 'Pirro ha vuelto de Sicilia más pobre y con menos amigos.', fuente: 'Plutarco, Pirro 23–24' },
+    { ev: 264, x: 'Unos marineros de Regio cuentan que en Messana mandan unos mercenarios campanos que se llaman hijos de Marte.', fuente: 'Polibio 1.7–8 (los mamertinos)' },
+    { ev: 260, x: 'Dicen que el Senado quiere copiar tabla por tabla un barco cartaginés varado en la costa.', fuente: 'Polibio 1.20' },
+    { ev: 241, x: 'Dicen que Cartago ya no tiene con qué pagar remeros y que sus barcos salen cargados de grano, no de soldados.', fuente: 'Polibio 1.59–60' },
+    { ev: 225, x: 'Los que vuelven del Po cuentan que los galos han llamado a los gesatas, guerreros de más allá de los Alpes que luchan por paga.', fuente: 'Polibio 2.22' },
+    { ev: 218, x: 'Llega de Hispania la noticia: Sagunto, amiga de Roma, lleva meses sitiada por un joven Barca.', fuente: 'Polibio 3.17; Livio 21.6–15' },
+    { ev: 216, x: 'El pueblo está harto de Fabio y de tanto esperar. Quiere un cónsul que ataque.', fuente: 'Livio 22.25–26 y 22.34–35' },
+    { ev: 214, x: 'Dicen que la flota ha cogido a unos embajadores macedonios que volvían del campamento de Aníbal.', fuente: 'Livio 23.34' },
+    { ev: 212, x: 'Los soldados que vuelven de Sicilia hablan de un viejo de Siracusa cuyas máquinas levantan barcos.', fuente: 'Plutarco, Marcelo 14–17' },
+    { ev: 209, x: 'Nadie quería ir a Hispania. El pueblo ha elegido a un Escipión de 24 años.', fuente: 'Livio 26.18' },
+    { ev: 202, x: 'Aníbal ha sido llamado a África. Dicen que dejó Italia maldiciendo y mirando atrás.', fuente: 'Livio 30.20' },
+    { ev: 197, x: 'El nuevo cónsul, Tito Quincio Flaminino, no tiene ni treinta años y habla griego como un griego.', fuente: 'Plutarco, Flaminino 2 y 5' },
+    { ev: 168, x: 'Dicen que el rey Perseo guarda su oro y no quiere pagar a los aliados que le ofrecen tropas.', fuente: 'Livio 44.26–27', dictamen: 'probable' },
+    { ev: 149, x: 'Catón ha enseñado en la Curia unos higos frescos: «se cogieron en Cartago hace tres días».', fuente: 'Plutarco, Catón el Viejo 27' },
+    { ev: 146, x: 'El pueblo ha hecho cónsul a Escipión Emiliano aunque no tiene la edad.', fuente: 'Apiano, Líbica 112' }
+  ];
+
   /* Regiones (I6). Una región es una ficha de datos: nombra ciudades de D.CITIES por id (no las duplica) y los hechos de D.EVENTS
      por año (`hechos`: lista de años; null = todos). ciudades null = todas. Roma está siempre en toda región. La partida se monta
      solo con esas ciudades y las rutas de D.EDGES con ambos extremos dentro. `final.gana` / `final.agota` son los textos de fin

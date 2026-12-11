@@ -1514,6 +1514,18 @@
       G.log('📜 ' + ev.y + ' a.C. — ' + ev.t, 'hist');
       emit('event', ev);
     });
+    rumores(s, year, hechos);
+  }
+  /* I5 (historia, 11/12): rumor del Foro un año antes de cada hecho de la región (D.RUMORES). s.rum guarda los dichos; partidas viejas lo crean aquí. */
+  function rumores(s, year, hechos) {
+    if (!D.RUMORES) return;
+    for (const r of D.RUMORES) {
+      if (year !== r.ev + 1 || (s.rum && s.rum[r.ev])) continue;
+      if (!s.rum || typeof s.rum !== 'object') s.rum = {};   // se crea solo al primer rumor: la partida nueva no cambia
+      s.rum[r.ev] = 1;
+      if (hechos && hechos.indexOf(r.ev) < 0) continue;
+      G.log('🗣️ En el Foro se dice: ' + r.x, 'hist');
+    }
   }
 
   /* CDe4-CE5: indemnizaciones de paz (s.indem[f] = plan de ESTEANO.indemnizacion). El año se cuenta en años transcurridos (sube), no en a.C. (baja). */
