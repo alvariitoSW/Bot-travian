@@ -2119,6 +2119,8 @@
   /* CG4b: el choque de la campaña es el simulador de manípulos (js/simulador.js), el mismo de Escaramuzas: «Jugar en vivo», «Batalla rápida»
      o «Resolver». Los datos de cada tropa salen de js/tropas.js con el pueblo de cada bando; las tácticas de la época (TH1) van siempre. */
   const SIM = () => root.Simulador || (typeof require !== 'undefined' ? require('./simulador.js') : null);
+  let _PIZ = null;   // JG1: la pizarra del general (js/pizarra.js)
+  const PIZ = () => { if (root.Pizarra) return root.Pizarra; if (!_PIZ && typeof require !== 'undefined') { try { _PIZ = require('./pizarra.js'); } catch (e) { _PIZ = false; } } return _PIZ || null; };
   let _TRO = null;
   const TRO = () => { if (root.Tropas) return root.Tropas; if (!_TRO && typeof require !== 'undefined') { try { _TRO = require('./tropas.js'); } catch (e) { _TRO = false; } } return _TRO || null; };
   // el pueblo de js/tropas.js de una facción (roma, cartago, epiro, macedonia, galos, iberos); otra facción: null (datos base de la tropa)
@@ -2143,7 +2145,7 @@
     return cfg;
   };
   // el estado inicial del choque (JSON puro: se guarda y se carga)
-  G.estadoGuerra = (info, ch, bono0) => SIM().crear(G.cfgSim(info, ch, bono0));
+  G.estadoGuerra = (info, ch, bono0, plan) => { const S = SIM().crear(G.cfgSim(info, ch, bono0)); if (plan && PIZ()) PIZ().aplicar(S, plan); return S; };   // JG1: con plan de la pizarra, Roma forma como dice el plan
   // juega el estado S hasta el final: deciden los tribunos de los dos bandos (como «Resolver»). Devuelve S
   G.jugarGuerra = function (S) { SIM().avanzar(S, Math.max(0, S.limite - S.t) + 1); return S; };
   /* ES1 «Escaramuzas»: los dos ejércitos de una batalla suelta, sin campaña ni guardado. No toca el estado de la partida.
@@ -2223,7 +2225,7 @@
       for (let i = 0; i < 12 && !e.terminado; i++) { const c = M.consejoDia(e, 0), f = c.filter(x => x.etiqueta === 'Favorable').sort((x, y) => y.puntos - x.puntos)[0] || c.filter(x => x.etiqueta === 'Dudoso').sort((x, y) => y.puntos - x.puntos)[0]; e = M.resolverDia(M.moverDia(e, f ? f.ordenes : [], 0), sem * 7 + i).estado; }
       estM = e; if (!(e.fin && e.fin.tipo === 'choque')) return G.resultadoManiobra(info, e); ch = e.choque;
     }
-    const S = G.jugarGuerra(G.estadoGuerra(info, ch, opt.bono0));   // CG4b: deciden los tribunos; al delegar (bono0 < 1) tu bando golpea algo menos
+    const S = opt.plan && PIZ() ? PIZ().jugar(G.estadoGuerra(info, ch, opt.bono0, opt.plan), opt.plan) : G.jugarGuerra(G.estadoGuerra(info, ch, opt.bono0));   // CG4b: deciden los tribunos; al delegar (bono0 < 1) tu bando golpea algo menos. JG1: con plan, el legado lo sigue
     return G.resultadoNueva(info, SIM().resumen(S), estM);
   };
   // Resuelve la batalla pendiente sin pantalla (bot): la forma de res sirve a applyBattle
@@ -2232,6 +2234,34 @@
     res = G.jugarNueva(info, { bono0: plan.via === 'sola' ? 1 : 0.92 });
     return { info, plan, out: G.applyBattle(res) };
   };
+
+  /* ---------- JG1: la pizarra del general ----------
+     Cada batalla pendiente puede llevar su plan (s.pending[i].plan, ver js/pizarra.js): en qué ala va cada cuerpo, una orden por ala y
+     qué hacer si cae un flanco. Va dentro de la partida: se guarda, se exporta y se pasa a otro aparato con ella. La batalla jugada en
+     pantalla empieza con ese despliegue; «Que la resuelva el legado» la juega sola con el plan (mismo plan y semilla, mismo resultado). */
+  G.tropasPlan = i => { const s = G.state, pb = s && s.pending[i || 0]; if (!pb) return null; return Object.assign({}, G.battleInfo(pb).cfg.sides[0].units); };
+  // el plan de la batalla pendiente i (por defecto la primera): el guardado, rehecho si el ejército cambió, o uno nuevo con el despliegue clásico
+  G.planPendiente = function (i) {
+    const s = G.state, pb = s && s.pending[i || 0], Pz = PIZ(); if (!pb || !Pz) return null;
+    const u = G.tropasPlan(i); for (const k in u) if (!(u[k] > 0)) delete u[k];
+    return Pz.arreglar(pb.plan ? JSON.parse(JSON.stringify(pb.plan)) : null, u);
+  };
+  G.guardarPlan = function (plan, i) {
+    const s = G.state, pb = s && s.pending[i || 0], Pz = PIZ(); if (!pb || !Pz) return { ok: false, motivo: 'No hay ninguna batalla esperando.' };
+    const u = G.tropasPlan(i); for (const k in u) if (!(u[k] > 0)) delete u[k];
+    if (!Pz.valido(plan, u)) return { ok: false, motivo: 'El plan no casa con tu ejército: vuelve a abrir la pizarra.' };
+    pb.plan = JSON.parse(JSON.stringify(plan)); G.save(); return { ok: true, motivo: '' };
+  };
+  G.tienePlan = i => { const s = G.state, pb = s && s.pending[i || 0]; return !!(pb && pb.plan); };
+  // «Que la resuelva el legado»: juega la batalla pendiente sin pantalla con su plan (o el clásico si no hay) y la aplica a la campaña
+  G.resolverConPlan = function () {
+    const s = G.state, pb = s.pending[0]; if (!pb) return null;
+    const info = G.battleInfo(pb), via = G.planBatalla(info), plan = G.planPendiente(0);
+    const res = G.jugarNueva(info, { bono0: via.via === 'sola' ? 1 : 0.92, plan });
+    return { info, plan: via, pizarra: plan, res, out: G.applyBattle(res) };
+  };
+  // al cargar: un plan roto se quita (la batalla sigue pendiente, sin plan)
+  G.migrarPlanes = function (s) { const Pz = PIZ(); if (!s || !Array.isArray(s.pending)) return; for (const pb of s.pending) if (pb && pb.plan !== undefined && !(Pz && Pz.valido(pb.plan))) delete pb.plan; };
 
   /* ---------- GM15b: toparse en el camino (campaña) ----------
      Dos marchas enemigas por el mismo camino de TIERRA en sentidos contrarios que se cruzan luchan allí: batalla `kind: 'campo'` con la ficha
@@ -2452,7 +2482,7 @@
   G.dipTributo = f => { const r = DIP.imponerTributo(G.state, f); if (r.ok) G.log('📜 ' + D.FACTIONS[f].n + ' acepta pagar tributo: ' + Math.round(r.mensual * D.ESTACION) + ' denarios por estación.', 'good'); return r; };
   G.dipRomper = f => { const r = DIP.romper(G.state, f); if (r) G.log('⚔️ Roma rompe el pacto con ' + D.FACTIONS[f].n + '.', 'bad'); return r; };
   G.dipIngreso = () => DIP.ingresoMes(G.state);
-  G.load = function () { let ok = false; cargando = true; try { ok = cargar(); } finally { cargando = false; } if (ok) { G.migrarAjustes(G.state); G.migrarTribunos(G.state); G.migrarParada(G.state); G.migrarCampo(G.state); G.migrarAgro(G.state); } if (ok && CI) alCargar(); return ok; };
+  G.load = function () { let ok = false; cargando = true; try { ok = cargar(); } finally { cargando = false; } if (ok) { G.migrarAjustes(G.state); G.migrarTribunos(G.state); G.migrarParada(G.state); G.migrarCampo(G.state); G.migrarAgro(G.state); G.migrarPlanes(G.state); } if (ok && CI) alCargar(); return ok; };
   function cargar() { try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s && s.v === 1) { G.state = s; if (s.polis === undefined || !D.POLIS[s.polis]) s.polis = null; D.polis = s.polis; D.ponPolis(s.polis, s.region === 'grecia');   /* PN3c: rivales griegas (las partidas de polis anteriores siguen con las de Italia) */ if (s.comarca === undefined) s.comarca = null; if (!Number.isFinite(s.anio0)) delete s.anio0;   /* PN3: partida vieja (de polis o no): sin comarca y con su año de siempre (D.START_YEAR) */ G.migrarNiveles(s); G.migrarEstaciones(s); G.migrarRecursos(s); for (const id in s.cities) G.ligarObras(s.cities[id]); for (const m of s.marches) { const a = Math.ceil(m.t1 / D.TURNO_MESES - 1e-9) * D.TURNO_MESES; if (a > m.t1) m.t1 = a; } if (s.vivo === undefined) s.vivo = null; if (!Array.isArray(s.vivoCola)) s.vivoCola = []; if (!s.rutas) s.rutas = []; if (!s.forja) s.forja = { armas: 0, armaduras: 0, cola: null }; if (s.evN !== D.EVENTS.length || s.evV !== EV_VERSION) { const y = G.yearOf(s.t); s.ev = {}; D.EVENTS.forEach((e, i) => { if (y <= e.y) s.ev[i] = 1; }); s.evN = D.EVENTS.length; } s.evV = EV_VERSION; D.anio = G.yearOf(s.t); for (const id in s.cities) { const c = s.cities[id]; if (!D.TIPOS[c.tipo]) c.tipo = 'municipio'; if (c.tipoElegido === undefined) c.tipoElegido = false; if (c.inq === undefined) c.inq = 0; if (c.bdef === undefined) c.bdef = 0;  if (c.b.templo > 0 && !D.DIOSES[c.dios]) c.dios = 'marte'; if (!D.FACTIONS[c.owner]) c.owner = id === 'messana' ? 'mamertinos' : 'campanos'; if (id === 'messana' && c.owner === 'campanos') c.owner = 'mamertinos'; for (const b of ['viviendas', 'mercado', 'puerto', 'herreria']) if (c.b[b] === undefined) c.b[b] = b === 'viviendas' ? 2 : 0; if (c.pop === undefined) c.pop = Math.round(G.popCap(c) * 0.7); if (!D.IMPUESTOS[c.imp]) c.imp = 'normal'; if (!D.RACION[c.rac]) c.rac = 'normal'; G.fiestaDe(c); if (!G.repartoValido(c.reparto)) c.reparto = G.repartoBase(id); if (id === 'carthagonova' && c.owner !== 'iberos' && !c.w) c.w = D.CITIES.carthagonova.en228.w; } G.state = s; for (const id in s.cities) if (s.cities[id].barrio === undefined) { const c = s.cities[id]; c.barrio = 1; c.barrio = G.barrioInfo(c).objetivo; } for (const id in s.cities) { const c = s.cities[id]; if (!c.levas) c.levas = []; if (c.esc === undefined) c.esc = 0; G.migrarHeridos(c); if (typeof c.puertas !== 'boolean') c.puertas = false; if (typeof c.vetB !== 'number') c.vetB = 0; if (c.ciu === undefined) c.ciu = (c.barrio || 1) >= 2 ? Math.round((c.pop || 0) * 0.1) : 0; } G.migrarRegion(s); G.migrarCaja(s); G.migrarPueblos(s); G.migrarRetirados(s); G.migrarES20(s); G.migrarSenado(s); G.migrarInv(s); G.migrarDeuda(s); G.migrarColonias(s); DIP.migrar(s); G.migrarCD(s); G.migrarAjustes(s); G.migrarModo(s); if (s.triunfo === undefined) s.triunfo = null; if (typeof s.triunfoFin !== 'number') s.triunfoFin = 0; return true; } } catch (e) { /* partida corrupta */ } return false; }
   /* CE3-A2: de diez niveles a cinco. Todo nivel viejo L pasa a ceil(L / 2) en c.b, c.heredado, foroMin y el muro guardado de la ciudad nueva (las piezas guardan su mejora 0..3:
      ahora valen 1..4 niveles y c.b se rehace solo). Las obras en curso conservan lo pagado y su fin se acorta a 2 estaciones (6 meses) desde ahora. Idempotente con s.niveles5. */

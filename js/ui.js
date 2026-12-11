@@ -502,7 +502,37 @@ const ICO_AJ = svgIco('<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" c
   ICO_TEMPLO = svgIco('<path d="M3 10l9-6 9 6M5 10v9M9 10v9M15 10v9M19 10v9M3 20h18"/>'), ICO_INFO = svgIco('<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>'), ICO_CRED = svgIco('<path d="M12 3l2.5 5.5 6 .7-4.4 4.1 1.2 5.9L12 16.3 6.7 19.2l1.2-5.9L3.5 9.2l6-.7z"/>'), ICO_FLU = svgIco('<path d="M3 17l5-6 4 4 4-7 5 6"/>');
 const ICO_LIBRO = svgIco('<path d="M4 5c3-1 6-1 8 1 2-2 5-2 8-1v14c-3-1-6-1-8 1-2-2-5-2-8-1zM12 6v14"/>');   // MN1: Códice
 const ICO_FOTO = svgIco('<rect x="3" y="6" width="18" height="13" rx="2"/><circle cx="12" cy="12.5" r="3.5"/><path d="M8 6l1.5-2h5L16 6"/>');   // CN18
-const copiasHtml = () => '<button class="hf" data-act="copiaguardar">' + ICO_CRON + '<span>Guardar copia en un archivo</span></button><button class="hf" data-act="copiacargar">' + ICO_CRON + '<span>Cargar copia de un archivo</span></button>';
+const copiasHtml = () => '<button class="hf" data-act="copiaguardar">' + ICO_CRON + '<span>Guardar copia en un archivo</span></button><button class="hf" data-act="copiacargar">' + ICO_CRON + '<span>Cargar copia de un archivo</span></button><button class="hf" data-act="pasarcodigo">' + ICO_CRON + '<span>Pasar a otro aparato (código)</span></button><button class="hf" data-act="pegarcodigo">' + ICO_CRON + '<span>Seguir con un código</span></button>';
+/* JG1 paso 4: la partida en un código de letras (js/pasar.js) para seguir en otro aparato, sin servidor */
+// en la portada el aviso va por encima del menú; al cerrarlo vuelve a su sitio
+function sobreMenu() { $('modal').style.zIndex = UI.menu ? '70' : ''; setTimeout(() => { const c = $('pz-cierra'); if (c) c.onclick = () => { $('modal').style.zIndex = ''; closeModal(); }; }, 0); }
+async function pasarCodigo() {
+  if (!S() || UI.menu && !G.hasSave()) { toast('Aún no hay partida que pasar.', 'bad'); return; }
+  if (UI.menu) G.load(); hojaCierra(true);
+  let c; try { c = await window.Pasar.codigo(G.exportar()); } catch (e) { toast('No se pudo hacer el código.', 'bad'); return; }
+  const puede = !!navigator.share;
+  carta('<div class="yr">PASAR A OTRO APARATO</div><h2>Tu código</h2><p>Cópialo y pégalo en el otro aparato, en «Seguir con un código». Lleva la partida entera, también el plan de la batalla.</p>' +
+    '<textarea id="pz-cod" readonly rows="6" style="width:100%;font:11px/1.25 ui-monospace,monospace;word-break:break-all">' + esc(c) + '</textarea><div class="pw">' + c.length + ' letras. No cabe en un QR: envíatelo por mensaje o correo.</div>' +
+    '<div class="acts"><button class="btn" id="pz-copia">Copiar código</button>' + (puede ? '<button class="btn ghost" id="pz-envia">Enviar…</button>' : '') + '<button class="btn ghost" id="pz-cierra">Cerrar</button></div>');
+  sobreMenu();
+  setTimeout(() => {
+    const cp = $('pz-copia'), en = $('pz-envia');
+    if (cp) cp.onclick = () => copiar(c).then(ok => toast(ok ? 'Código copiado.' : 'No se pudo copiar: mantén el dedo en el texto.', ok ? '' : 'bad'));
+    if (en) en.onclick = () => navigator.share({ title: 'AQVILA: mi partida', text: c }).catch(() => { });
+  }, 0);
+}
+function pegarCodigo() {
+  hojaCierra(true);
+  carta('<div class="yr">SEGUIR CON UN CÓDIGO</div><h2>Pega el código</h2><p>El que te dio el otro aparato. Empieza por AQV1-.</p><textarea id="pz-pega" rows="6" style="width:100%;font:11px/1.25 ui-monospace,monospace" placeholder="AQV1-…"></textarea>' +
+    '<div class="acts"><button class="btn" id="pz-abre">Abrir la partida</button><button class="btn ghost" id="pz-cierra">Cancelar</button></div>');
+  sobreMenu();
+  setTimeout(() => { const b = $('pz-abre'); if (b) b.onclick = async () => {
+    let txt; try { txt = await window.Pasar.leer($('pz-pega').value); } catch (e) { toast(e.message, 'bad'); return; }
+    if (S() && !UI.menu && !confirm('Abrir el código reemplaza la partida de este aparato. ¿Seguir?')) return;
+    const r = G.importar(txt); if (!r.ok) { toast(r.motivo, 'bad'); return; }
+    $('modal').style.zIndex = ''; closeModal(); UI.overShown = false; startGame(); toast('Partida abierta: ' + G.dateStr(S().t) + '.');
+  }; }, 0);
+}
 function menuHoja() {
   if (UI.hojaConf) return '<div class="hconf ro-carta"><p class="hq">¿Volver al menú principal?</p><p class="hs">Tu partida se guarda sola.</p><button class="hbig ro-sello" data-act="hojax">Seguir jugando</button><button class="hdisc ro-tinta" data-act="menu">Sí, volver al menú</button></div>';
   const f = (act, v, ico, txt) => '<button class="hf" data-act="' + act + '"' + (v ? ' data-v="' + v + '"' : '') + '>' + ico + '<span>' + txt + '</span></button>';
@@ -1889,15 +1919,32 @@ function battlePrompt() {
   UI.binfo = info;
   if (!info.cfg.terreno) info.cfg.terreno = window.Simulador.terrenoDe(info.city, info.cfg.seed);   // campo tipo de la ciudad (o por semilla)
   const pl = G.planBatalla(info), tr = info.cfg.sides[0].tribuno, resto = G.guerraGuardada(info);   // GC4: una sola batalla (la Guerra); si se recargó a mitad, se puede retomar
+  const conPlan = G.tienePlan(), piz = window.Pizarra && window.UIPizarra;   // JG1: la pizarra del general
   const bot = resto ? '<button class="btn" data-act="bcont">' + D.GUERRA_ICON.espadas + ' Seguir la batalla</button><button class="btn ghost" data-act="bquick">Delegar en tus tribunos</button>'
     : pl.via === 'sola' ? '<button class="btn" data-act="bquick">Ver el resultado</button>'
-    : '<button class="btn" data-act="bview">' + D.GUERRA_ICON.espadas + (pl.via === 'maniobra' ? ' Planear la maniobra' : ' Ir al choque') + '</button><button class="btn ghost" data-act="bquick">Delegar en tus tribunos</button>';
+    : (piz ? '<button class="btn gold" data-act="pizarra">' + (conPlan ? 'Cambiar el plan (pizarra)' : 'Hacer el plan en la pizarra') + '</button>' : '') +
+      '<button class="btn" data-act="bview">' + D.GUERRA_ICON.espadas + (pl.via === 'maniobra' ? ' Planear la maniobra' : ' Ir al choque') + '</button>' +
+      (piz && conPlan ? '<button class="btn ghost" data-act="blegado">Que la resuelva el legado</button>' : '<button class="btn ghost" data-act="bquick">Delegar en tus tribunos</button>');
+  const planTxt = !resto && pl.via !== 'sola' && conPlan && window.Pizarra ? '<div class="pw"><b>Tu plan:</b><br>' + window.Pizarra.resumen(G.planPendiente()).map(esc).join('<br>') + '</div>' : '';
   const cp = info.kind === 'campo' ? info.campo : null;   // GM15b: batalla en el camino
   modal('<div class="yr">' + G.yearOf(S().t) + ' A.C.' + (cp ? ' · ' + esc(horaTxt(cp).toUpperCase()) : '') + '</div><h2>' + (cp ? 'Se topan: ' + esc(cp.nombre) : (info.kind === 'attack' ? 'Asalto a ' : 'Defensa de ') + d.n) + '</h2>' +
     '<div class="vs">' + sideHtml(info.cfg.sides[0]) + sideHtml(info.cfg.sides[1]) + '</div>' +
-    '<div class="pw">Fuerza: ' + G.power(info.cfg.sides[0].units) + ' contra ' + G.power(info.cfg.sides[1].units) + (cp ? ' · Terreno: ' + esc(D.RASGOS[cp.rasgo]) + (cp.emboscada ? ' · ¡Emboscada!' : '') + '<br>La hora y la niebla aún no cambian la lucha.' : ' · Muralla del defensor: nivel ' + info.cfg.wall) + (tr ? '<br>Al mando: el tribuno ' + esc(tr.n) + ' (' + esc(tr.car) + ')' : '') + (pl.texto ? '<br>' + esc(pl.texto) : pl.via === 'directo' ? '<br>Escaramuza: se va directo al choque.' : '') + '</div>' +
+    '<div class="pw">Fuerza: ' + G.power(info.cfg.sides[0].units) + ' contra ' + G.power(info.cfg.sides[1].units) + (cp ? ' · Terreno: ' + esc(D.RASGOS[cp.rasgo]) + (cp.emboscada ? ' · ¡Emboscada!' : '') + '<br>La hora y la niebla aún no cambian la lucha.' : ' · Muralla del defensor: nivel ' + info.cfg.wall) + (tr ? '<br>Al mando: el tribuno ' + esc(tr.n) + ' (' + esc(tr.car) + ')' : '') + (pl.texto ? '<br>' + esc(pl.texto) : pl.via === 'directo' ? '<br>Escaramuza: se va directo al choque.' : '') + '</div>' + planTxt +
     '<div class="acts">' + bot + '</div>', true);
 }
+/* JG1: la pizarra del general. Guardar vuelve a la pregunta de la batalla; «Que la resuelva el legado» la juega sola con el plan */
+function abrePizarra() {
+  const info = UI.binfo, plan = G.planPendiente(); if (!plan || !window.UIPizarra) { toast('No se pudo abrir la pizarra.', 'bad'); return; }
+  closeModal(); UI.nueva = true;   // mientras la pizarra está abierta, el bucle no vuelve a sacar la pregunta de la batalla
+  const d = D.CITIES[info.city], cp = info.kind === 'campo' ? info.campo : null, rv = info.cfg.sides[1];
+  window.UIPizarra.abrir({ plan, rival: { name: rv.name, col: rv.col, units: rv.units }, campo: (G.cfgSim(info).campo), titulo: cp ? 'Se topan: ' + cp.nombre : (info.kind === 'attack' ? 'Asalto a ' : 'Defensa de ') + d.n }, r => {
+    UI.nueva = false;
+    if (r.accion === 'volver') { battlePrompt(); return; }
+    const g = G.guardarPlan(r.plan); if (!g.ok) { toast(g.motivo, 'bad'); battlePrompt(); return; }
+    if (r.accion === 'legado') legado(); else { toast('Plan guardado. La batalla empezará con él.'); battlePrompt(); }
+  });
+}
+function legado() { closeModal(); const pl = G.planBatalla(UI.binfo); G.borrarGuerra(); endBattle(G.jugarNueva(UI.binfo, { bono0: pl.via === 'sola' ? 1 : 0.92, plan: G.planPendiente() })); }
 // GM15b: la hora del encuentro en una línea («Amanecer con niebla»)
 function horaTxt(K) { return (D.HORAS[K.hora] || 'Día') + (K.niebla ? ' con niebla' : ''); }
 /* NB7: la batalla nueva. Maniobra (si hay más de 600 hombres) y luego el choque; al acabar se devuelve a la campaña lo mismo que la clásica. */
@@ -1909,7 +1956,7 @@ function iniciaNueva2(info, pl, resto) {
   /* CG4b: el choque es la misma batalla de Escaramuzas (js/simulador.js): la hoja «Jugar en vivo / Batalla rápida / Resolver» (js/ui-batalla-rapida.js)
      y el mando en vivo (js/ui-mando.js). Se guarda a mitad (cfg.guardar → G.guardarGuerra) para retomarla si se recarga la página; al acabar se borra. */
   const fin = estM => r => { G.borrarGuerra(); endBattle(G.resultadoNueva(info, r, estM)); };
-  const cfgDe = (ch, estM) => { const c = Object.assign(G.cfgSim(info, ch), { guardar: S => G.guardarGuerra(info, S, estM) }); c.S = window.Simulador.crear(c); return c; };   // el estado ya creado lleva los modificadores y el tribuno de la campaña (UIMando y la hoja usan cfg.S)
+  const cfgDe = (ch, estM) => { const c = Object.assign(G.cfgSim(info, ch), { guardar: S => G.guardarGuerra(info, S, estM) }); c.S = window.Simulador.crear(c); if (G.tienePlan() && window.Pizarra) window.Pizarra.aplicar(c.S, G.planPendiente()); return c; };   // JG1: con plan, Roma forma como en la pizarra   // el estado ya creado lleva los modificadores y el tribuno de la campaña (UIMando y la hoja usan cfg.S)
   if (!window.UIMando || !window.Simulador) { UI.nueva = false; toast('No se ha podido cargar la batalla.', 'bad'); battlePrompt(); return; }
   if (resto) { window.UIMando.abrir(Object.assign(cfgDe(null, resto.estM), { S: resto.estado }), fin(resto.estM)); return; }
   const alChoque = (ch, estM, volver) => {
@@ -2094,6 +2141,10 @@ document.addEventListener('click', function (e) {
     case 'inf-cierra': UI.infoCierra(); break;
     case 'bview': { const pl = G.planBatalla(UI.binfo); iniciaNueva(UI.binfo, pl); break; }
     case 'bcont': { const resto = G.guerraGuardada(UI.binfo); if (resto) iniciaNueva(UI.binfo, G.planBatalla(UI.binfo), resto); break; }   // retoma la batalla guardada a mitad
+    case 'pizarra': abrePizarra(); break;
+    case 'blegado': legado(); break;
+    case 'pasarcodigo': pasarCodigo(); break;
+    case 'pegarcodigo': pegarCodigo(); break;
     case 'bquick': { closeModal(); const pl = G.planBatalla(UI.binfo); G.borrarGuerra(); endBattle(G.jugarNueva(UI.binfo, { bono0: pl.via === 'sola' ? 1 : 0.92 })); break; }
     case 'bdone': closeModal(); UI.sheetKey = ''; render(); if (S().over) showOver(); break;
   }
