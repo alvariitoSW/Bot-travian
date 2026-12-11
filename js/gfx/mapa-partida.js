@@ -38,6 +38,7 @@ const CSS = `
 .mpg-ciu{position:absolute;left:0;top:0;display:flex;align-items:center;gap:5px;padding:3px 9px 3px 4px;border-radius:4px;background:#f4e8c8;color:#2a2119;border:1.5px solid #3a2416;font:bold 13.5px Georgia,serif;white-space:nowrap;pointer-events:auto;cursor:pointer;box-shadow:0 2px 5px #0008;will-change:transform}
 .mpg-ciu b{width:12px;height:12px;border-radius:50%;background:var(--c);border:1.5px solid #3a2416}
 .mpg-ciu.sel{outline:3px solid #fff;outline-offset:1px}
+.mpg .mg-polis.mpg-fuera{opacity:.82}
 .mpg-error{position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;color:#f1e3c0;background:#1c1610;font:15px Georgia,serif}
 `;
 
@@ -231,6 +232,10 @@ class Grecia {
       const x = Math.round(p[0] - el._w / 2), y = Math.round(p[1] - el._h - 4); ocupado.push([x, y, x + el._w, y + el._h]); el.style.transform = 'translate(' + x + 'px,' + y + 'px)';
     }
     for (const [id, el] of this.ciu) if (!vistas.has(id)) { el.remove(); this.ciu.delete(id); }
+    /* MAPAS-6, una época por partida: en el 280 a.C. de la campaña, el punto de cada polis lleva el color del bando que la tiene
+       (Corinto, de Macedonia); las que no están en la campaña van en gris, como lugares de la carta y no rivales */
+    for (const e of this.mapa.etq) { if (!e.polis) continue; const id = this._idDe(e.polis), s = id && st.cities[id], col = s ? ((D.FACTIONS[s.owner] && D.FACTIONS[s.owner].col) || '#888') : '#9a9488';
+      if (e.d.dataset.c !== col) { e.d.dataset.c = col; const pt = e.d.querySelector('b'); if (pt) pt.style.setProperty('--c', col); e.d.classList.toggle('mpg-fuera', !s); } }
   }
 
   /* lo que pide ui.js, en el mapa de Grecia */
