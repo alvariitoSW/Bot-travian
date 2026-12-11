@@ -8,7 +8,7 @@
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, writeFileSync, statSync } from 'node:fs';
-import { dirname, join, relative, resolve } from 'node:path';
+import { dirname, join, relative as _relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -26,9 +26,12 @@ function blobs() {
   return _blobs;
 }
 
+/* JZ-WIN: rutas siempre con «/», como las da git (en Windows, relative() da «\» y la huella no casaba con el índice) */
+const relative = (a, b) => _relative(a, b).split(sep).join('/');
+
 /* archivos de una prueba de Node: el script y sus importaciones relativas, en cadena */
 export function cierre(inicio) {
-  const vistos = new Set(), pila = [...inicio];
+  const vistos = new Set(), pila = [...inicio].map(r => r.split(sep).join('/'));
   while (pila.length) {
     const r = pila.pop(); if (vistos.has(r)) continue;
     const p = join(RAIZ, r); if (!existsSync(p) || !statSync(p).isFile()) continue;

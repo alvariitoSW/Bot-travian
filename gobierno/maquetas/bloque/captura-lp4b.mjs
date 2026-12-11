@@ -2,14 +2,15 @@
    automático llega al choque y va perdiendo: «Retirada» se ilumina) y ?fase=retirada (la manda y corre 11 s), congeladas.
    Guarda gobierno/capturas-tarea/LP4b-<fase>-<v|h>.jpg. Uso: node gobierno/maquetas/bloque/captura-lp4b.mjs [v|h|vh]
    Sirve la raíz con python3 -m http.server en el puerto 8474. Render por software: lento. */
+import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 import { spawn } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
-const RAIZ = new URL('../../../', import.meta.url).pathname, PUERTO = 8474;
+const RAIZ = fileURLToPath(new URL('../../../', import.meta.url)), PUERTO = 8474;
 const { chromium } = createRequire(RAIZ + 'x.js')('playwright');
 const ORI = process.argv[2] || 'vh';
 mkdirSync(RAIZ + 'gobierno/capturas-tarea', { recursive: true });
-const srv = spawn('python3', ['-m', 'http.server', String(PUERTO)], { cwd: RAIZ, stdio: 'ignore' });
+const srv = spawn(process.execPath, [fileURLToPath(new URL('../../../gobierno/servidor.mjs', import.meta.url)), String(PUERTO)], { cwd: RAIZ, stdio: 'ignore' });
 await new Promise(r => setTimeout(r, 900));
 const nav = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const foto = async (p, o, fase, errores) => {

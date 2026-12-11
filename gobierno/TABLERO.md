@@ -252,6 +252,25 @@ Meta cerrada: nada nuevo entra aquí salvo un fallo que rompa el juego; lo nuevo
   - Pasan a «después de la 1.0», en pausa y con su texto intacto: RM1 a RM7 (Roma 3D), C14 (mapa libre) y GM-K6a a GM-K6d (sellos y franja de mando).
 - ✅ V10b **Tu prueba en el móvil, arreglos y publicar la 1.0** — publicada el 25/11 (v171 en main, SB7 APTO 43/43). Tu prueba y sus críticas siguen en CR20 (2.0).
 
+## Carril PN — Politeia nueva (aprobado por el usuario el 03/12/2026: «sí a todo lo recomendado»; objetivo `estudios/POLITEIA-objetivo-final.md`, diseño `estudios/PL9-diseno.md` v2)
+Empezó el 04/12 (usuario «2A»). Estudios congelados hasta PN6 (usuario «1A»). Dirige Opus, construye Sonnet; ≈1,5 M por sesión; examen por otra sesión donde se dice. Total ≈22 sesiones, ≈33 M.
+- [x] PN1 · Reglas I: estaciones, años, envejecer, enfermar, morir, sucesión; crisis (Node, con bots). (rama `pl10-motor`) Hecha 04/12 (`pl10-motor` 2280dfc, 1,85 M; bots: pasivo 0 %, listo 82,5 %, 7 derrotas, sin bucles).
+- [x] PN2 · Reglas II: 11 derrotas, 10 finales, crónica; arreglos de PL8d. Recibe de PN1 las derrotas 1, 8 y 10, los finales y la crónica. Hecha 04/12 (`pl10-motor` 39c74cd5, 3,40 M con el «A» del usuario para pasar de 3; juez polis APTO; derrota 11 → PN7; `cronica(M)` lista para PN19).
+- [x] PN3 · Ciudad: la colina de Atenas, tocar para andar, cámara, mapa para saltar. Hecha 04/12 (`pl10-motor` 40da089e, ≈2,7 M; página https://claude.ai/artifact/GT2roAX1Q1LiLH68bUEtvb). Pases a la subida: `test/politeia-ciudad.test.mjs` y `politeia-motor` en areas.json; sw.js con sus 2 archivos.
+- [x] PN4 · Ciudad: mantener para hablar, frases, decidir en su sitio (asamblea, casas, santuario, puerto). Hecha 04/12 (`pl10-motor`, ≈3,9 M: se pasó del tope 3; página https://claude.ai/artifact/F8aKyUbLBvVgGSdgiooNDi). Pases: sw.js (voces, ciudad, css), areas.json (politeia-ciudad), PN20 (heraldo y armador comparten modelo; cara de Megacles con picos).
+- [x] PN5 · Ciudad: la información en el mundo; primera estación que enseña. Hecha 04/12 (`pl10-motor`, ≈3,7 M de tope 4; página https://claude.ai/artifact/5FJWj7j1KdqETE37QGYtHt): estado en la ciudad, avisos en palabras, guía de 6 pasos, fin de estación, repetir estación; Megacles con cara limpia.
+- [x] PN6 · Examen de jugabilidad (estaciones 1–3, en móvil, otra sesión). Enseñar al usuario. Hecho 04/12: **5,0/10** (no llega a 8; entender 5,5, decidir 4,5, mundo 6, personajes 6, ganas 4). Página https://claude.ai/artifact/7oxoPWLpGfqinNQvA9EtmK. Espera decisión del usuario.
+- [x] PN0 · Estudio del puerto (Falero/Pireo) y la salida en barca, con maqueta (usuario 03/12, «2B»). Hecho (≈1,35 M): reparto en PN3–5, PN6, PN10–12, PN14; `estudios/PN0-puerto.md`.
+- **Desde PN7, el plan es `gobierno/specs/POLITEIA.md` v2** (aprobada por el usuario el 04/12, «sí a lo recomendado»; plantilla `plantillas/objetivo-final.md` v2). Cada tarea: presupuesto 3 M, tope 6 M; encargo = bloque «Encargo para cada sesión constructora» de la spec. Aprobado solo hasta PN13 (tope 39 M).
+- [ ] PN7 · Vuelta A: los 3 primeros minutos de verdad (E1–E6; CA1, CA2, CA27, CA30, CA31, CA33). Cerrada sin terminar 04/12 (`pl10-motor` b96e46e, 5,96 M = tope 6; examen corto 6,1; CA31 ✘: cámara cenital tras el primer paso, aros fuera de pantalla). **PN7b en marcha** (`session_01QiKC37XGE5upxCCdtCFcib`; por delegación del usuario).
+- [ ] PN8 · Vuelta A: la primavera de 594 entera, dilema 1, crisis que no vuelven (E7, E11, E12).
+- [ ] PN9 · Vuelta A: el tiempo contado, saltos y relevos en el mundo; mapa tumbado (E17).
+- [ ] PN10 · Vuelta A: la ley de Solón votada en la Asamblea; Epiménides (E8–E10).
+- [ ] PN11 · Vuelta A: Salamina 594, la elegía y las naves (E13).
+- [ ] PN12 · Vuelta A: el año sin arconte y el salto a 561; Solón viejo contra la guardia de Pisístrato (E14–E16).
+- [ ] PN13 · Examen de la vuelta A (otra sesión, con la rúbrica): puerta ≥ 8 para seguir.
+- [ ] PN14–PN29 · Vueltas B (stasis, PN14–PN16), C (mar, PN17–PN25) y D (crónica, arte, examen final, PN26–PN29): ver la spec; se abren solo con su «sí» tras PN13. (Viejos PN7–PN22 → nuevos, tabla «De los IDs viejos a los nuevos» de la spec; PN21 láminas, fuera.)
+
 ## Carril A — Guerra (tipo Total War)
 - ✅ A1 Formaciones de verdad: absorbida por N7 (12/11).
 - ✅ A2 Absorbida por N8 (12/11): posturas «listo» y «relajado», falange inclinada, testudo bajo, por código.

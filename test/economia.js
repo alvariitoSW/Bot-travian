@@ -8,7 +8,7 @@
    - si gana y en qué año acaba.
    Criterio CE1 §5: ningún recurso pierde más del 10 %; en 7 de cada 10 estaciones falta alguno; el bot sigue ganando. */
 const D = require('../js/data.js');
-const { Battle } = require('../js/battle.js');
+/* UNA-5: js/battle.js, borrado: las batallas, con el simulador (G.resolverPendiente) */
 const G = require('../js/game.js');
 const CIMOD = require('../js/ciudad.js');
 const botMercado = require('./bot-mercado.js');
@@ -61,7 +61,7 @@ function partida1(aggressive, region, opciones) {
     if (guard > 1) G.pasarEstacion(); M.est.add(estacion());
     if (process.env.DBG_ANIO && s.t % 12 < 0.25) { const p = G.prod(); console.log(G.yearOf(s.t), 'ciud', G.myCities().length, 'hombres', G.men(G.myCities().reduce((u, id) => { for (const k in s.cities[id].units) u[k] = (u[k] || 0) + s.cities[id].units[k]; return u; }, {})), 'disp', D.RES.map(r => r[0] + Math.round(G.disponible(r))).join(' '), 'prod', D.RES.map(r => r[0] + Math.round(p[r])).join(' '), 'rate', G.tradeRate().toFixed(2)); }
     if (s.res.grano + s.alm.grano <= 0 && G.prod().grano < 0) marcaFalta('grano');
-    while (s.pending.length && !s.over) { const info = G.battleInfo(s.pending[0]); const b = new Battle(info.cfg); b.finish(); G.applyBattle(b.result()); }
+    while (s.pending.length && !s.over) { G.resolverPendiente(); }
     if (D.SENADO.sala && s.senado && s.senado.votacion) G.votar(G.tratos(s.senado.votacion.id).filter(t => t.etiqueta === 'Favorable'));
     for (const id of G.myCities()) {
       const c = s.cities[id];

@@ -2031,7 +2031,7 @@
   G.NB = NB;
   const TRIB_INI = [['Quinto Fabio', 'prudente'], ['Marco Claudio', 'agresivo'], ['Cayo Lelio', 'astuto'], ['Publio Cornelio', 'agresivo']];
   const TRIB_NOM = ['Lucio Emilio', 'Tito Manlio', 'Gneo Servilio', 'Aulo Atilio', 'Marco Minucio', 'Sexto Julio', 'Cayo Flaminio', 'Quinto Cecilio', 'Publio Sulpicio', 'Lucio Postumio'], TRIB_CAR = ['prudente', 'agresivo', 'astuto'];
-  const BAT = () => root.Battle || (typeof require !== 'undefined' ? require('./battle.js').Battle : null);
+  const BAT = () => root.Simulador || (typeof require !== 'undefined' ? require('./simulador.js') : null);   // UNA-5: el carácter y el campo de cada ciudad ya viven en el simulador (js/battle.js, borrado)
   const MAN = () => root.Maniobra || (typeof require !== 'undefined' ? require('./maniobra.js') : null);
   G.migrarTribunos = function (s) {
     if (!s) return;

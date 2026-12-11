@@ -77,6 +77,13 @@ como herramienta: el **centurión**, el **triario**, el **vélite** y siete galo
 movimientos de Quaternius (CC0 1.0); escudos y armas los pone el juego por código
 (`tools/blender/*_meshy_*.py`; detalle de cada uno en `assets/soldados/LICENSE.txt`).
 
+La batalla **«Muro hoplita»** (Escaramuzas) mueve a sus hoplitas con tomas cortas de captura de movimiento de la
+**[CMU Graphics Lab Motion Capture Database](http://mocap.cs.cmu.edu)** (Carnegie Mellon University; «The data used in this
+project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.»), libre para
+proyectos de investigación y comerciales; van cambiadas y horneadas para el soldado, no la base (`assets/soldados/LICENSE.txt`).
+Su aulós lo sintetiza AQVILA (CC0 1.0, `tools/sonido-aulos.py`); el resto de sus sonidos y voces, en `assets/sonido/LICENSE.txt`
+y `assets/voces/LICENSE.txt`.
+
 El **templo** y el **bouleuterion** de las ciudades griegas (`assets/edificios-griegos/`) y los **personajes de las clases sociales** (`assets/personajes/`) parten de modelos que el usuario generó con Meshy (plan de pago), con licencia **[CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)**; se aligeraron con `tools/aligerar_edificios_griegos.mjs` y `tools/aligerar_personajes.mjs`.
 
 Las **ollas, la cesta, los panes, la fruta, el queso, el pescado y la estera del mercado** (`assets/mercado/`) son de **NVIDIA Corporation, [SimReady Assets](https://huggingface.co/datasets/nvidia/simready-assets)**, con licencia **[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)**; se redujeron, se juntaron en un atlas y se convirtieron a glTF con `tools/blender/mercado_simready.py` (detalle en `assets/mercado/LICENSE.txt`). NVIDIA no patrocina el juego.

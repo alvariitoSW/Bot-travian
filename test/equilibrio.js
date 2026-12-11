@@ -1,7 +1,7 @@
 /* Bot que mide el equilibrio de las batallas: node test/equilibrio.js [--n 40]
    Auto-batalla sin plan del jugador. Imprime victorias del bando A (lado 0) por tamaño, calidad, bisoñas, terreno y dificultad. */
 require('../js/data.js');
-const { Battle } = require('../js/battle.js');
+const { Battle } = require('./legado/battle.js');
 const side = (units, extra) => Object.assign({ units, name: 'x', col: '#000', atkMul: 1, defMul: 1, mor: 0 }, extra || {});
 const HAST = 480;
 function una(opt) {

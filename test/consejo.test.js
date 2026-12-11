@@ -1,7 +1,7 @@
 /* R2: consejo de tribunos. node test/consejo.test.js */
 const assert = require('assert');
 const D = require('../js/data.js');
-const { Battle } = require('../js/battle.js');
+const { Battle } = require('./legado/battle.js');
 const side = (units, extra) => Object.assign({ units, name: 'x', col: '#000', atkMul: 1, defMul: 1, mor: 0 }, extra || {});
 const mk = (seed, ex) => new Battle(Object.assign({ sides: [side({ hastati: 150, velites: 40, equites: 40 }, { gen: { n: 'Cónsul' } }), side({ libios: 150, numidas: 40, jinetes: 40 }, { gen: { n: 'Rival' } })], defender: 1, wall: 0, seed: seed, rondas: true }, ex || {}));
 const sim = (b) => { let k = 0; while (b.fase === 'ejecucion' && !b.over && k++ < 2000) b.step(0.05); };

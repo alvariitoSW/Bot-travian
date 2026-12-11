@@ -2,7 +2,7 @@
 require('./sim-paralelo.js');   // JZ1: arranca ya los procesos que juegan las campañas del bot (ver test/sim-paralelo.js); SIM_HILOS=1 lo hace en serie
 const assert = require('assert');
 const D = require('../js/data.js');
-const { Battle } = require('../js/battle.js');
+const { Battle } = require('./legado/battle.js');
 const G = require('../js/game.js');
 const MERCADO = require('../js/mercado.js'); G.usarMercado(null);   // CDe3-F2a: las pruebas viejas miden las reglas de siempre (rutas y cambio por tasa); el bot de campaña y el bloque CDe3 encienden el mercado nuevo
 const botMercado = require('./bot-mercado.js');   // CE2

@@ -1,13 +1,14 @@
 /* ES2 · Capturas y prueba en navegador de la combinada (?formacion=combinada). Guarda ES2-vertical.jpg (390×844) y ES2-horizontal.jpg (844×390)
    en gobierno/capturas-tarea/, con un manípulo elegido y su aro. Comprueba 0 errores de consola y mide las llamadas de dibujo (vara ≤ 30).
    Uso: node gobierno/maquetas/bloque/captura-es2.mjs */
+import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 import { spawn } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
-const RAIZ = new URL('../../../', import.meta.url).pathname, PUERTO = 8478;
+const RAIZ = fileURLToPath(new URL('../../../', import.meta.url)), PUERTO = 8478;
 const { chromium } = createRequire(RAIZ + 'x.js')('playwright');
 mkdirSync(RAIZ + 'gobierno/capturas-tarea', { recursive: true });
-const srv = spawn('python3', ['-m', 'http.server', String(PUERTO)], { cwd: RAIZ, stdio: 'ignore' });
+const srv = spawn(process.execPath, [fileURLToPath(new URL('../../../gobierno/servidor.mjs', import.meta.url)), String(PUERTO)], { cwd: RAIZ, stdio: 'ignore' });
 await new Promise(r => setTimeout(r, 900));
 const nav = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 let fallos = 0;

@@ -1,0 +1,9 @@
+# VIVA-3 · examen corto (examinador, sin haber construido)
+- Calibración: OB-P1m-choque30-h.mp4 → «El golpe llega» 6,0 (0:09 y 0:14: polvo y chispas pequeñas, no se señala a nadie); «Hombres y móvil» 6,0 (0:19 fila apretada, tiesos). Dentro de 5,0–6,5: vara válida.
+- Prueba ciega CA12: 2/9 acertados por criterio propio (clave: 1 izq, 2 izq, 3 izq, 4 izq, 5 cen, 6 cen, 7 izq, 8 cen, 9 cen). Respondí «centro» en 1, 3, 4, 7 (fallos), «no lo sé» en 2, 5, 6, y centro en 8 y 9 (aciertos). Pide ≥ 8/9. NO cumple.
+- Lo que sí vi: una flecha naranja con aro rojo del escudo (golpe recibido) en g05 (0:04), g07 (0:06), g08; es aviso al jugador, no reacción del herido. En los trozos el herido no se distingue entre el bosque de lanzas y escudos.
+- «El golpe llega»: 6,5. Hay chispas naranjas visibles en VIVA-07-parada.jpg (≈ 15 puntos sobre el aspis, polvo), pero el rival abierto no se ve claro y no se señala al herido sin sonido (trozos 1–9). No llega a 8.
+- «Hombres y móvil»: 7,0. VIVA-05-oleada 0:02–0:10: fila con brazos y lanzas en movimiento, polvo, sin saltos visibles; no hay muñecos tiesos evidentes. Test `viva-vida` APTO: 0 tramos <3°, 0 a la vez, tronco 10,2° empujando / ≤1° cediendo, 100 % heridos se doblan y vecinos reaccionan; 3 formas de caer, 100 % en el suelo, 0,88–0,97 lanzas por caído (CA16 pide 0,5). Fotos al ojo: no medí 30 img/s ni CA17 (no ejecutado).
+- Recuerdo sin mirar: la caída final (VIVA-09-campo) es lo mejor: cuerpos y escudos tirados, lanzas, luz buena. El golpe, no.
+- Defectos: el herido no se identifica desde el hombro (trozos 1–9, 0,6 s); la reacción medida en grados (CA12/14 verdes en test) no se traduce en lectura visual; chispas bien en foto fija, no probado su tiempo en pantalla.
+- Se puede enseñar: NO como «golpe vivo» (CA12 falla la prueba ciega). Sí como campo caído y fila viva.

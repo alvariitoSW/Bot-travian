@@ -902,7 +902,7 @@ export function crearFisicaFiguras(op = {}) {
      motor dice qué toca (escudo, cuerpo, casco, suelo) y cómo queda (clava, rebota, resbala, se dobla). Obstáculos: escudo y cuerpo de
      los vivos a menos de CERCA_PR m de algún proyectil (como la maqueta del bloque, gobierno/maquetas/bloque/fisica.js). El dueño de cada
      escudo o cuerpo es el cuerpo c de la figura; su marco sale de dónde se dibuja (c.x + c.fx, c.z + c.fz, c.yaw) ---------- */
-  const G = 9.81, ESC_ALTO = { y: 1.85, delante: 0.4 }, MURO_G = { sube: 0.28, agacha: 0.1 }, CUELLO_G = 0.28, TRAMO = 1, CERCA_PR = 4;
+  const G = 9.81, ESC_ALTO = { y: 1.75, delante: 0.30, agacha: 0.15 }, MURO_G = { sube: 0.28, agacha: 0.22, delante: 0.34, izq: 0.08 }   /* UNA-5: donde los pone el testudo del soldado comun (js/gfx/testudo.js MANERAS) */, CUELLO_G = 0.28, TRAMO = 1, CERCA_PR = 4;
   const mueveEl = p => !p.fi || p.fi.modo === 'vuela' || p.fi.modo === 'rebota' || p.fi.modo === 'cae' || p.fi.modo === 'resbala';
   const matriz = (u, v, n, o) => [u[0], u[1], u[2], 0, v[0], v[1], v[2], 0, n[0], n[1], n[2], 0, o[0], o[1], o[2], 1];
   function marcoDe(c) { const y = c.yaw || 0, s = Math.sin(y), co = Math.cos(y), x = c.x + c.fx, z = c.z + c.fz; return { fx: s, fz: co, lx: co, lz: -s, x, z, g: H(x, z) }; }
@@ -910,10 +910,10 @@ export function crearFisicaFiguras(op = {}) {
     const m = marcoDe(c), gu = c.guardia, F = [m.fx, 0, m.fz], I = [m.lx, 0, m.lz], A = [0, 1, 0], dim = [ESCUDO.grueso / 2 * ESC, ESCUDO.ancho / 2 * ESC, (ESCUDO.y1 - ESCUDO.y0) / 2 * ESC];
     let o;
     if (gu === 'alto') o = { tipo: 'escudo', c: [m.x + m.fx * ESC_ALTO.delante * ESC, m.g + ESC_ALTO.y * ESC, m.z + m.fz * ESC_ALTO.delante * ESC], n: A, u: I, v: F, m: dim, dueno: c };
-    else { const sube = gu === 'muro' ? MURO_G.sube : 0; o = { tipo: 'escudo', c: [m.x + (m.fx * ESCUDO.delante + m.lx * ESCUDO.izq) * ESC, m.g + ((ESCUDO.y0 + ESCUDO.y1) / 2 + sube) * ESC, m.z + (m.fz * ESCUDO.delante + m.lz * ESCUDO.izq) * ESC], n: F, u: I, v: A, m: dim, dueno: c }; }
+    else { const mu = gu === 'muro', sube = mu ? MURO_G.sube : 0, de = mu ? MURO_G.delante : ESCUDO.delante, iz = mu ? MURO_G.izq : ESCUDO.izq; o = { tipo: 'escudo', c: [m.x + (m.fx * de + m.lx * iz) * ESC, m.g + ((ESCUDO.y0 + ESCUDO.y1) / 2 + sube) * ESC, m.z + (m.fz * de + m.lz * iz) * ESC], n: F, u: I, v: A, m: dim, dueno: c }; }
     o.M = matriz(o.u, o.v, o.n, o.c); return o;
   }
-  function cuerpoDe(c) { const m = marcoDe(c), alto = (ALTO[c.tipo] || 1.8) - (c.guardia === 'muro' ? MURO_G.agacha : 0); return { tipo: 'cuerpo', x: m.x, z: m.z, y0: m.g, y1: m.g + (alto - CUELLO_G + 0.25) * ESC, r: (RADIO[c.tipo] || 0.25) * ESC, dueno: c }; }
+  function cuerpoDe(c) { const m = marcoDe(c), alto = (ALTO[c.tipo] || 1.8) - (c.guardia === 'muro' ? MURO_G.agacha : c.guardia === 'alto' ? ESC_ALTO.agacha : 0); return { tipo: 'cuerpo', x: m.x, z: m.z, y0: m.g, y1: m.g + (alto - CUELLO_G + 0.25) * ESC, r: (RADIO[c.tipo] || 0.25) * ESC, dueno: c }; }
   function matrizDe(c, tipo) {
     if (!c) return null; if (tipo === 'escudo') return escudoDe(c).M;
     const m = marcoDe(c); return matriz([m.lx, 0, m.lz], [0, 1, 0], [m.fx, 0, m.fz], [m.x, m.g, m.z]);

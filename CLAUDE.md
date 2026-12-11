@@ -13,8 +13,8 @@ Cómo se trabaja cada sesión: §7 (gobierno).
 - Juega en el móvil: piensa en 390 px de ancho (y en horizontal para las batallas).
 - Referencias de lo que quiere: batallas y mapa «tipo Total War», ciudad y economía «tipo Travian/Ikariam».
   Se toman **ideas**, nunca su código ni su arte.
-- Decide él: reglas, arquitectura, quitar cosas, cambios de aspecto grandes. Lo pequeño y obvio, se hace.
-- **Toda pregunta sobre cómo queda algo va con lo que hay que valorar a la vista** (usuario, 30/11): capturas enviadas o un enlace que se abra en el móvil, en el mismo mensaje que la pregunta. Sin imagen o enlace, no se pregunta.
+- **Delegado (usuario, 05/12)**: no se le pregunta. Cada sesión decide con la opción recomendada, la apunta en su parte y sigue. Solo se le pregunta si una tarea va a pasar del doble de su presupuesto o si hay que quitar algo que él pidió.
+- Lo que se le enseña va con capturas o un enlace que se abra en el móvil (usuario, 30/11).
 
 ## 2. Arquitectura (no reabrir sin preguntar)
 - **Dos sistemas separados**: campaña/ciudad (`js/game.js`, `js/data.js`) y guerra (`js/battle.js`). La batalla recibe
@@ -98,4 +98,5 @@ Guía de una página: `gobierno/LEEME.md`. Lo esencial:
   Motor de guerra (`ministerio-combate`), Animación (`ministerio-animacion`), Gráficos (`ministerio-graficos`), Arte de soldados (`arte`)
   y Sonido (`sonido`). Animación y Gráficos: juez de aspecto (`gobierno/juez-aspecto.mjs`, nota ≥ 8,5 y ficha de objetivo). Nada de batalla
   se enseña al usuario sin **examen de jugabilidad** de una sesión que no lo construyó.
+- **Objetivos finales** (usuario, 04/12): toda tarea grande se define antes con `gobierno/plantillas/objetivo-final.md` (escenas, criterios Dado/Cuando/Entonces con captura, «Esto NO vale», rúbrica 4/6/8/10) en `gobierno/specs/<ID>.md`; la sesión recibe el bloque «Encargo» de su spec.
 - **Cuadro de mando** (Artifact para el móvil del usuario): dirección en `gobierno/cuadro.json`; skill `cuadro-de-mando`.

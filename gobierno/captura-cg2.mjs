@@ -2,11 +2,11 @@
    Deja gobierno/capturas-tarea/<prefijo>-v-*.jpg y -h-*.jpg, y lista los errores de consola. */
 import { createRequire } from 'node:module';
 import { spawn } from 'child_process';
-import { fileURLToPath } from 'url';
+import { fileURLToPath, fileURLToPath } from 'url';
 import { dirname, join } from 'path';
 const { chromium } = createRequire(import.meta.url)('playwright');
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..'), PRE = process.argv[2] || 'CG2', SAL = join(RAIZ, 'gobierno/capturas-tarea');
-const srv = spawn('python3', ['-m', 'http.server', '8792'], { cwd: RAIZ, stdio: 'ignore' });
+const srv = spawn(process.execPath, [fileURLToPath(new URL('../gobierno/servidor.mjs', import.meta.url)), '8792'], { cwd: RAIZ, stdio: 'ignore' });
 const espera = ms => new Promise(r => setTimeout(r, ms));
 const errores = [];
 try {

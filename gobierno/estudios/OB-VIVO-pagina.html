@@ -1,0 +1,168 @@
+<title>La batalla viva</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Source+Sans+3:wght@400;600;700&display=swap">
+<style>
+/* Una columna para el móvil: lectura de arriba abajo, cada bloque con su imagen pegada. Azul = tu muro, rojo = Argos, bronce = lo que se decide. */
+:root{
+  --fondo:#f3f1ec; --papel:#fbfaf7; --tinta:#1d2430; --suave:#586172; --raya:#d9d5cb;
+  --azul:#2c4f9e; --azul-fondo:#e4eaf6; --rojo:#9b2f26; --rojo-fondo:#f6e3df; --bronce:#8a6418; --bronce-fondo:#f3e8cd;
+  --titulo:"Cinzel","Trajan Pro",Georgia,serif; --texto:"Source Sans 3",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --fondo:#12161d; --papel:#1a202a; --tinta:#e9e6de; --suave:#a2a9b6; --raya:#333b49;
+  --azul:#8fb0f2; --azul-fondo:#1c2a47; --rojo:#ee9086; --rojo-fondo:#40201c; --bronce:#e0b65a; --bronce-fondo:#3a2f14; color-scheme:dark } }
+:root[data-theme="dark"]{
+  --fondo:#12161d; --papel:#1a202a; --tinta:#e9e6de; --suave:#a2a9b6; --raya:#333b49;
+  --azul:#8fb0f2; --azul-fondo:#1c2a47; --rojo:#ee9086; --rojo-fondo:#40201c; --bronce:#e0b65a; --bronce-fondo:#3a2f14; color-scheme:dark }
+body{background:var(--fondo);color:var(--tinta);font-family:var(--texto);font-size:17px;line-height:1.5}
+.hoja{max-width:640px;margin:0 auto;padding-block:20px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:30px}
+h1{font-family:var(--titulo);font-size:1.9rem;line-height:1.15;margin:0;text-wrap:balance;letter-spacing:.01em}
+h2{font-family:var(--titulo);font-size:1.2rem;line-height:1.25;margin:0;text-wrap:balance;color:var(--bronce)}
+h3{font-size:1rem;margin:0;font-weight:700}
+p{margin:0} ul,ol{margin:0;padding-left:1.25em;display:flex;flex-direction:column;gap:7px}
+section{display:flex;flex-direction:column;gap:12px}
+.entrada{color:var(--suave);font-size:1.05rem}
+.sello{font-size:.78rem;letter-spacing:.09em;text-transform:uppercase;color:var(--suave);font-weight:600}
+figure{margin:0;display:flex;flex-direction:column;gap:6px}
+figure img{width:100%;height:auto;border-radius:6px;display:block;border:1px solid var(--raya)}
+figcaption{font-size:.9rem;color:var(--suave)}
+.frase{font-size:1.2rem;line-height:1.4;font-weight:600;border-left:4px solid var(--azul);padding:4px 0 4px 14px}
+.dos{display:grid;grid-template-columns:1fr;gap:12px}
+.caja{background:var(--papel);border:1px solid var(--raya);border-radius:8px;padding:14px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.caja.techo h3{color:var(--rojo)} .caja.metodo h3{color:var(--azul)}
+table{border-collapse:collapse;width:100%;font-size:.95rem}
+th,td{text-align:left;vertical-align:top;padding:8px 8px 8px 0;border-bottom:1px solid var(--raya)}
+th{font-size:.78rem;letter-spacing:.07em;text-transform:uppercase;color:var(--suave);font-weight:600}
+td:first-child{font-weight:700;white-space:nowrap;padding-right:12px}
+.hoy{color:var(--suave)}
+.pasos{list-style:none;padding:0;gap:10px}
+.pasos li{background:var(--papel);border:1px solid var(--raya);border-radius:8px;padding:12px 14px;display:grid;grid-template-columns:auto 1fr;column-gap:12px;row-gap:2px;align-items:baseline}
+.pasos .n{font-family:var(--titulo);font-weight:700;color:var(--azul);font-size:1.15rem;grid-row:span 2}
+.pasos .q{font-weight:700}
+.pasos .d{color:var(--suave);font-size:.95rem;grid-column:2}
+.pasos li.primero{border-color:var(--azul);background:var(--azul-fondo)}
+.pasos li.primero .d{color:var(--tinta)}
+.cifra{font-variant-numeric:tabular-nums;white-space:nowrap}
+.pregunta{background:var(--bronce-fondo);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.pregunta h3{font-family:var(--titulo);font-size:1.1rem;color:var(--tinta)}
+.op{background:var(--papel);border:1px solid var(--raya);border-radius:8px;padding:10px 12px}
+.op b{color:var(--azul)} .rec{font-size:.75rem;letter-spacing:.07em;text-transform:uppercase;font-weight:700;color:var(--bronce);margin-left:6px}
+.porque{font-size:.93rem;color:var(--suave)}
+.responde{font-weight:700;text-align:center;padding:14px;border:2px dashed var(--bronce);border-radius:10px}
+.novale li::marker{color:var(--rojo)}
+@media (min-width:600px){ .dos{grid-template-columns:1fr 1fr} }
+</style>
+
+<div class="hoja">
+  <header style="display:flex;flex-direction:column;gap:10px">
+    <span class="sello">AQVILA · batallas · 6 de diciembre</span>
+    <h1>La batalla viva</h1>
+    <p class="entrada">Pediste que la lucha del muro hoplita se sienta más viva y no sabías cómo pedirlo. Aquí va lo que he encontrado, el objetivo nuevo y el plan. Al final hay dos preguntas.</p>
+  </header>
+
+  <section>
+    <h2>Por qué sientes que no avanza</h2>
+    <p>Llevamos tres semanas puliendo el muro en una página aparte. En tu juego, la batalla sigue siendo la de antes.</p>
+    <div class="dos">
+      <figure><img src="img/juego-hoy.jpg" alt="La batalla que hay hoy en el juego: bloques de figuras sencillas con picas"><figcaption><b>Tu juego hoy.</b> Lo que abres en el móvil no ha cambiado.</figcaption></figure>
+      <figure><img src="img/muro-hoy.jpg" alt="El muro hoplita nuevo: dos filas de hoplitas con sol bajo y bronce"><figcaption><b>El muro nuevo.</b> Se ve mucho mejor, pero vive aparte y dura 30 segundos.</figcaption></figure>
+    </div>
+  </section>
+
+  <section>
+    <h2>Por qué no se siente vivo</h2>
+    <figure><img src="img/cinco-segundos.jpg" alt="Cuatro momentos del choque separados por un segundo: la imagen es casi la misma"><figcaption>Cuatro momentos del choque, de 0:08 a 0:12. Cada hombre se mueve, pero la imagen es la misma: la línea no avanza, nadie cae, no pasa nada nuevo.</figcaption></figure>
+    <ul>
+      <li><b>Es un vídeo, no una batalla.</b> Siempre pasa lo mismo y no se puede perder.</li>
+      <li><b>Quitamos fallos, pero no pusimos vida.</b> Nada se atraviesa y los pies no patinan. Un muro sin fallos sigue siendo un muro quieto.</li>
+      <li><b>El golpe existe y no se ve.</b> Las chispas duran un instante y tu propio hombre tapa al rival.</li>
+      <li><b>Casi no suena.</b> Tenemos guardados unos 30 sonidos (cantos, gritos, cuernos, golpes) y la escena usa unos pocos.</li>
+      <li><b>Perseguimos el plano de cerca.</b> Es donde el arte gratuito da menos. La batalla se vive desde el hombro.</li>
+    </ul>
+    <div class="dos">
+      <div class="caja techo"><h3>Lo que no da más de sí</h3>
+        <ul><li>De cerca, a un palmo, seguirá en un 7. Sin caras de cine.</li><li>La marcha erguida de captura real rompía los pies. Se probó dos veces y se retiró.</li><li>Aquí no hay tarjeta gráfica. Si va fluida solo lo sabes tú, en tu móvil.</li></ul></div>
+      <div class="caja metodo"><h3>Lo que era culpa del método</h3>
+        <ul><li>Pulir una maqueta aparte, sin llevar nada a tu juego.</li><li>Tareas largas que medían milímetros que no se ven.</li><li>Pedirte una nota sobre un vídeo, en vez de darte algo para jugar.</li></ul></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>El objetivo nuevo</h2>
+    <p class="frase">Mandas tu muro de hoplitas en una batalla de tres minutos que suena, empuja, cede, deja caídos y polvo, responde a tu voz, y puedes ganarla o perderla.</p>
+    <p>Se hace con lo que ya tenemos: el muro, sus soldados y su luz se quedan. No se tira nada.</p>
+    <table>
+      <thead><tr><th>Qué</th><th>Hoy</th><th>Después</th></tr></thead>
+      <tbody>
+        <tr><td>Sonido</td><td class="hoy">Un «clang» y un ruido de fondo</td><td>Canto en la marcha, grito de carga, estruendo al chocar, quejidos, aclamación</td></tr>
+        <tr><td>Empuje</td><td class="hoy">Dos filas quietas frente a frente</td><td>La línea gana un paso y lo pierde, a oleadas</td></tr>
+        <tr><td>Golpes</td><td class="hoy">Puntitos de luz</td><td>El herido recula y sus vecinos se encogen</td></tr>
+        <tr><td>Caídos</td><td class="hoy">Caen a los 19 segundos, por guion</td><td>Cae uno cada pocos segundos y el de detrás tapa el hueco</td></tr>
+        <tr><td>Órdenes</td><td class="hoy">Apenas se notan</td><td>Tu capitán grita, el muro contesta y gana suelo</td></tr>
+        <tr><td>Ritmo</td><td class="hoy">30 segundos, siempre iguales</td><td>Dos o tres minutos; cada batalla distinta</td></tr>
+        <tr><td>Cámara</td><td class="hoy">Fija en el hombro</td><td>Anda con la fila y sacude en el choque</td></tr>
+        <tr><td>Final</td><td class="hoy">Argos huye siempre</td><td>Ganas o pierdes, con veredicto y «Otra vez»</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>El plan: siete pasos cortos</h2>
+    <p>De uno en uno. Cada paso acaba con una versión nueva en la página del muro, que abres en tu móvil ese mismo día.</p>
+    <ol class="pasos">
+      <li class="primero"><span class="n">1</span><span class="q">Se oye la batalla</span><span class="d">El choque que ya conoces, con todo el sonido y la cámara andando con la fila. Ya está en marcha.</span></li>
+      <li class="primero"><span class="n">+</span><span class="q">El intercambio de golpes, de cerca</span><span class="d">Lo que pediste: golpes con intención y a distinto ritmo, chispazo que se ve, rival a la vista. Los caídos se quedan quietos.</span></li>
+      <li class="primero"><span class="n">+</span><span class="q">Piel, yelmos y la misma tarde</span><span class="d">De cerca: piel curtida también a contraluz, yelmos distintos y el mismo sol bajo en todos los planos. Aquí te aviso con la nota.</span></li>
+      <li><span class="n">2</span><span class="q">Una batalla de verdad</span><span class="d">De 30 segundos a tres minutos. Empujas a oleadas, ganas o pierdes. Aquí te aviso para que la juegues.</span></li>
+      <li><span class="n">3</span><span class="q">El golpe llega</span><span class="d">Se nota a quién han dado. Los hombres respiran y miran.</span></li>
+      <li><span class="n">4</span><span class="q">Tu voz mueve hombres</span><span class="d">Arenga y tres órdenes que el muro contesta y cumple.</span></li>
+      <li><span class="n">5</span><span class="q">Deja huella</span><span class="d">Polvo, la misma tarde en todos los planos, huida y campo final.</span></li>
+    </ol>
+    <p>Después, un <b>examen</b> de una sesión que no la construyó. El último paso la mete <b>en tu juego</b>: Escaramuzas → «Muro hoplita».</p>
+    <p><b>Gasto:</b> <span class="cifra">22 M</span> en total, con tope de <span class="cifra">44 M</span>. Cada paso cuesta <span class="cifra">2,5–3 M</span> y unas horas. El muro lleva gastados unos <span class="cifra">40 M</span> desde el 4 de diciembre (unos <span class="cifra">85 M</span> contando las primeras vueltas).</p>
+    <p class="porque">Los plazos son una estimación: con el límite semanal en aviso hasta el lunes, van de una en una.</p>
+  </section>
+
+  <section>
+    <h2>Lo que no vale, para que no vuelva a pasar</h2>
+    <ul class="novale">
+      <li>Cinco segundos en los que la pantalla está igual.</li>
+      <li>Un efecto que pasa su prueba y no se ve desde el hombro.</li>
+      <li>Una batalla que no se puede perder.</li>
+      <li>Enseñarte un vídeo cuando puedes jugarlo.</li>
+      <li>Una mejora que solo nota quien la hizo.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Dos preguntas, ya contestadas</h2>
+    <p class="responde">Contestaste «1A 2 b» el 6 de diciembre: entra en tu juego, y antes se hace la vuelta de cerca. No se renuncia a tu 9.</p>
+    <div class="pregunta">
+      <h3>1 · ¿Dónde vive la batalla nueva?</h3>
+      <figure><img src="img/juego-hoy.jpg" alt="La batalla del juego hoy"><figcaption>Esto es lo que hay hoy en Escaramuzas. La nueva entraría al lado, sin quitar nada.</figcaption></figure>
+      <div class="op"><b>(A)</b> Entra ya en tu juego: Escaramuzas → «Muro hoplita», al acabar los cinco pasos. <span class="rec">recomendado</span></div>
+      <div class="op"><b>(B)</b> Sigue en su página aparte hasta terminar todas las batallas, como decidiste el 30/11.</div>
+      <p class="porque">Por qué: con (B) no verás nada nuevo en tu juego hasta dentro de unas 18 tareas más.</p>
+    </div>
+    <div class="pregunta">
+      <h3>2 · ¿Qué nota manda?</h3>
+      <figure><img src="img/de-cerca.jpg" alt="El duelo de cerca: tu hombre para una lanza"><figcaption>El duelo de cerca, hoy. El examen le da 8,2; tú le diste 6,5 a la versión anterior.</figcaption></figure>
+      <div class="op"><b>(A)</b> Dejamos de perseguir tu 9 en el plano de cerca. Se queda como está, y lo que cuenta es si la batalla se siente viva. <span class="rec">recomendado</span></div>
+      <div class="op"><b>(B)</b> Antes, otra vuelta al plano de cerca (unos 5 M): chispas, piel con polvo, la misma luz.</div>
+      <p class="porque">Por qué: las dos últimas vueltas costaron 7 M y subieron 0,6. De cerca está el techo del arte gratuito.</p>
+    </div>
+    <p class="porque">La vuelta de cerca son los dos pasos marcados con «+». Es una sola vuelta: si no sube, te lo enseño y te lo cuento.</p>
+  </section>
+
+  <section>
+    <h2>Cómo trabajaremos desde ahora</h2>
+    <ul>
+      <li>Tareas cortas. Cada una deja algo que abres en tu móvil.</li>
+      <li>Primero se escribe lo que tiene que pasar en pantalla; después, lo que no debe fallar.</li>
+      <li>Se construye donde se juega. Una maqueta aparte dura una sesión.</li>
+      <li>Lo que no sale en dos intentos se retira y se sigue.</li>
+      <li>El examen lo hace otro, con su vara ajustada a tus notas.</li>
+      <li>No se te pregunta salvo lo imprescindible.</li>
+    </ul>
+  </section>
+</div>

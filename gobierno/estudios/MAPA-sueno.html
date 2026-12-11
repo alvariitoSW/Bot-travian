@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mapa del sueño romano</title>
+<meta name="claude:search" content="Página explicativa con dibujos sencillos sobre cómo pasar de un juego de estrategia romano hecho con IA para móvil a un juego tipo Total War. Explica las capas de un juego (reglas, arte y animación, máquina), el hueco con un gran juego comercial, qué hace bien la IA, cuatro versiones posibles del sueño y un camino corto de trabajo. Tonos rojo pompeyano y bronce, letra romana.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Source+Sans+3:wght@400;600;700&display=swap">
+<style>
+/* VOICE everyday, explicar a un médico sin jerga: calmo, claro, honesto
+   IDEA una lámina de anatomía de un juego: cerebro, cuerpo y hospital, con su historia clínica
+   PICTURE dos figuras, Rome II y AQVILA, con cabeza parecida y cuerpo y hospital muy distintos
+   COLOUR blanco, tinta, rojo pompeyano dominante, bronce de apoyo, gris para Rome II
+   TYPE Cinzel para títulos (letra de lápida), Source Sans 3 para leer
+   LAYOUT una columna de 760 px que en el móvil es igual; bandas rojas a todo lo ancho */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#16110f);--ink:light-dark(#1b1512,#f2ebe5);--mute:light-dark(#5d5550,#b3aaa3);--red:light-dark(#a3221b,#ef6a5f);--field:light-dark(#9b1f18,#6e150f);--bronze:light-dark(#9a6a14,#e0ab4a);--grey:light-dark(#8a827c,#8f8780);--panel:light-dark(#f7f2ef,#221b18);--line:light-dark(#e3d9d3,#3a302b);--ok:light-dark(#2f6b3a,#7fc28c);--mid:light-dark(#9a6a14,#e0ab4a);--no:light-dark(#a3221b,#ef6a5f)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,5vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.in{max-width:760px;margin:0 auto}
+h1,h2{font-family:Cinzel,Georgia,serif;font-weight:700;line-height:1.08;letter-spacing:-.01em;text-wrap:balance;margin:0 0 .4em}
+h1{font-size:clamp(32px,7vw,48px)}
+h2{font-size:clamp(25px,5vw,34px);color:var(--red)}
+h3{font-size:19px;margin:1.4em 0 .3em}
+p{margin:.5em 0 .9em}
+.hero{background:var(--field);color:#fff}
+.hero p{font-size:19px;max-width:40em}
+.hero .who{font-size:15px;opacity:.85}
+.toc{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.toc a{color:#fff;border:1px solid rgba(255,255,255,.5);border-radius:99px;padding:8px 14px;font-size:15px;text-decoration:none;min-height:40px;display:inline-flex;align-items:center}
+.toc a:hover,.toc a:focus-visible{background:rgba(255,255,255,.15);outline:2px solid #fff}
+figure{margin:18px 0 8px}
+figure svg{display:block;width:100%;max-width:600px;height:auto;margin:0 auto}
+figcaption{font-size:15px;color:var(--mute);text-align:center;max-width:36em;margin:8px auto 0}
+svg text{font-family:"Source Sans 3",system-ui,sans-serif}
+.alt{background:var(--panel)}
+.note{border-left:4px solid var(--bronze);padding:4px 0 4px 14px;margin:16px 0}
+.big{font-size:19px;font-weight:600}
+.bars{display:grid;gap:12px;margin:16px 0}
+.bar{display:grid;grid-template-columns:8.5em minmax(0,1fr) 4.2em;gap:10px;align-items:center}
+.bar b{font-weight:600;font-size:16px}
+.track{height:22px;background:var(--line);border-radius:3px;position:relative}
+.fill{height:100%;background:var(--grey);border-radius:3px}
+.fill.red{background:var(--red)}
+.bar .x{font-weight:700;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.bar small{grid-column:1/-1;color:var(--mute);font-size:14px;margin-top:-6px}
+.scale{display:grid;grid-template-columns:8.5em minmax(0,1fr) 4.2em;gap:10px;font-size:13px;color:var(--mute)}
+.scale span{display:flex;justify-content:space-between}
+.tl{display:grid;gap:10px;margin:14px 0}
+.tl div{display:grid;grid-template-columns:7.2em minmax(0,1fr);gap:12px;padding:12px 14px;border-radius:8px;background:var(--bg);border:1px solid var(--line)}
+.tag{font-weight:700;font-size:15px;align-self:start;padding:3px 8px;border-radius:4px;color:#fff;text-align:center}
+.t-ok{background:var(--ok)}.t-mid{background:var(--mid)}.t-no{background:var(--no)}
+:root[data-theme=dark] .tag{color:#16110f}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .tag{color:#16110f}}
+.walls{display:grid;gap:12px;margin:16px 0;padding:0;list-style:none}
+.walls li{padding:14px 16px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.walls strong{display:block;font-size:18px;color:var(--red)}
+.walls em{font-style:normal;font-weight:600;color:var(--ok)}
+.vers{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:14px;margin:18px 0}
+.v{border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:var(--bg);display:flex;flex-direction:column}
+.v.rec{border:2px solid var(--red)}
+.v h3{margin:0 0 2px;font-family:Cinzel,Georgia,serif;font-size:20px}
+.v .lbl{font-size:14px;color:var(--mute);margin:0 0 6px}
+.v svg{width:100%;height:auto;display:block;margin:6px 0 8px;max-width:360px}
+.v dl{margin:0;display:grid;grid-template-columns:5.2em minmax(0,1fr);gap:6px 10px;font-size:16px}
+.v dt{font-weight:700}
+.v dd{margin:0}
+.verd{margin-top:10px;font-weight:700}
+.steps{list-style:none;margin:18px 0;padding:0;position:relative}
+.steps:before{content:"";position:absolute;left:19px;top:20px;bottom:20px;width:4px;background:var(--red);border-radius:2px}
+.steps li{position:relative;padding:0 0 18px 56px}
+.steps li:before{content:attr(data-n);position:absolute;left:0;top:0;width:42px;height:42px;border-radius:50%;background:var(--field);color:#fff;font:700 18px/42px Cinzel,Georgia,serif;text-align:center}
+.steps b{display:block;font-size:18px}
+.who2{display:inline-block;font-size:14px;font-weight:600;color:var(--bronze);margin-top:2px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;margin:16px 0}
+.two>div{border-top:4px solid var(--red);padding:12px 4px 0}
+.two>div.s{border-color:var(--grey)}
+.two ul{margin:6px 0;padding-left:1.1em}
+.two li{margin:4px 0}
+.end{background:var(--field);color:#fff}
+.end h2{color:#fff}
+.end ol{padding-left:1.2em}
+.end li{margin:8px 0}
+.foot{font-size:14px;color:var(--mute)}
+a{color:var(--red)}
+@media(max-width:600px){body{font-size:16.5px}.bar,.scale{grid-template-columns:6.6em minmax(0,1fr) 3.6em}.tl div{grid-template-columns:1fr}.tag{justify-self:start}}
+@media(prefers-reduced-motion:no-preference){.fill{transition:width .8s ease-out}}
+</style>
+</head>
+<body>
+
+<header class="band hero">
+<div class="in">
+<h1>Del juego que tienes al juego que sueñas</h1>
+<p><strong>En una frase:</strong> el cerebro de Rome II (sus reglas) se puede alcanzar; su cuerpo (30 GB de arte y miles de animaciones) no. El camino es un juego con un cerebro a su altura y un cuerpo propio, sencillo y bonito, que quepa en tu móvil.</p>
+<p class="who">Explicado para un médico, no para un programador. Lectura: unos 12 minutos. 10/12/2026.</p>
+<nav class="toc" aria-label="Partes">
+<a href="#por-dentro">1 · Por dentro</a><a href="#hueco">2 · El hueco</a><a href="#ia">3 · La IA</a><a href="#paredes">4 · Las paredes</a><a href="#versiones">5 · El sueño ajustado</a><a href="#camino">6 · El camino corto</a><a href="#consejo">Mi consejo</a>
+</nav>
+</div>
+</header>
+
+<section class="band" id="por-dentro">
+<div class="in">
+<h2>1. Cómo es un juego por dentro</h2>
+<p>Piensa en un juego como en un paciente. Tiene tres partes, y cada una se trata de forma distinta:</p>
+<p><b>El cerebro son las reglas.</b> Cuánto pesa un hoplita, cuánto aguanta antes de huir, cuánto se cansa al empujar. Son números y decisiones, como un protocolo clínico. <b>El cuerpo es el arte y la animación</b>: los soldados, sus caras, cómo se mueven, cómo suenan. <b>El hospital es la máquina</b> donde todo corre: no es lo mismo operar en un centro de salud que en un hospital con quirófanos.</p>
+
+<figure>
+<svg viewBox="0 0 360 350" role="img" aria-label="Rome II y AQVILA como dos figuras: cabezas parecidas, pero Rome II tiene un cuerpo enorme y un hospital grande, y AQVILA un cuerpo pequeño y un móvil.">
+<g stroke="var(--line)" stroke-width="1" stroke-dasharray="3 4"><line x1="0" y1="100" x2="360" y2="100"/><line x1="0" y1="232" x2="360" y2="232"/></g>
+<g font-size="13" font-weight="700" fill="var(--mute)" text-anchor="middle">
+<text x="180" y="54">Reglas</text><text x="180" y="70" font-weight="400" font-size="12">cerebro</text>
+<text x="180" y="160">Arte y</text><text x="180" y="176">animación</text><text x="180" y="192" font-weight="400" font-size="12">cuerpo</text>
+<text x="180" y="266">Máquina</text><text x="180" y="282" font-weight="400" font-size="12">hospital</text>
+</g>
+<circle cx="72" cy="56" r="38" fill="var(--grey)"/>
+<text x="72" y="56" text-anchor="middle" font-size="20" font-weight="700" fill="#fff">611</text>
+<text x="72" y="72" text-anchor="middle" font-size="11.5" fill="#fff">tablas</text>
+<rect x="12" y="108" width="120" height="118" rx="10" fill="var(--grey)"/>
+<g fill="#fff" font-size="12" text-anchor="middle"><text x="72" y="140" font-size="18" font-weight="700">30 GB</text><text x="72" y="156">de arte</text><text x="72" y="180">6.013 animac.</text><text x="72" y="198">43.491 sonidos</text></g>
+<path d="M6 306 V252 H40 V240 H104 V252 H138 V306 Z" fill="var(--grey)"/>
+<rect x="64" y="246" width="16" height="16" fill="#fff"/><rect x="69" y="248" width="6" height="12" fill="var(--grey)"/><rect x="66" y="251" width="12" height="6" fill="var(--grey)"/>
+<g fill="#fff" font-size="11.5" text-anchor="middle"><text x="72" y="282">PC con tarjeta</text><text x="72" y="298">miles de hombres</text></g>
+<circle cx="288" cy="58" r="32" fill="var(--red)"/>
+<text x="288" y="56" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">pocas</text>
+<text x="288" y="71" text-anchor="middle" font-size="11.5" fill="#fff">tablas</text>
+<g fill="var(--red)" font-size="12" text-anchor="middle"><text x="288" y="130" font-weight="700" font-size="16">71 MB</text><text x="288" y="146">unas decenas</text><text x="288" y="160">de animaciones</text><text x="288" y="176">cientos de sonidos</text></g>
+<rect x="273" y="190" width="30" height="36" rx="5" fill="var(--red)"/>
+<rect x="271" y="250" width="34" height="56" rx="6" fill="var(--red)"/><rect x="276" y="257" width="24" height="40" rx="2" fill="var(--bg)"/>
+<text x="312" y="284" font-size="12" fill="var(--red)">móvil</text>
+<text x="312" y="299" font-size="11.5" fill="var(--red)">64+64</text>
+<g font-family="Cinzel,Georgia,serif" font-size="17" font-weight="700" text-anchor="middle"><text x="72" y="336" fill="var(--grey)">Rome II</text><text x="288" y="336" fill="var(--red)">AQVILA</text></g>
+</svg>
+<figcaption>Las cabezas se parecen; los cuerpos, no. Cifras contadas en tu copia de Rome II y en nuestro repositorio.</figcaption>
+</figure>
+
+<h3>Cuántas veces más tiene Rome II</h3>
+<p>Cada barra dice cuántas veces es mayor lo suyo que lo nuestro. La escala va de diez en diez, como los decibelios: cada marca es diez veces más que la anterior.</p>
+<div class="bars" id="bars"></div>
+<div class="scale" aria-hidden="true"><span></span><span><i>×1</i><i>×10</i><i>×100</i><i>×1000</i></span><span></span></div>
+<p class="note">Rome II lo hicieron <b>cientos de personas durante años</b>, con dinero de estudio grande. Nosotros somos tú, unas sesiones de IA y arte libre del juego 0 A.D. La distancia en arte no es de talento: es de horas de artista.</p>
+</div>
+</section>
+
+<section class="band alt" id="hueco">
+<div class="in">
+<h2>2. El hueco: dónde estamos cerca y dónde lejos</h2>
+<p>Si pones las tres capas como tres caminos, de «nada» a «Rome II», se ve enseguida dónde merece la pena andar.</p>
+<figure>
+<svg viewBox="0 0 360 300" role="img" aria-label="Tres caminos: en reglas estamos a mitad y se puede llegar casi al final; en arte estamos al principio y se avanza poco; en máquina hay un muro, el techo del móvil.">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--bronze)"/></marker></defs>
+<g font-size="12" fill="var(--mute)"><text x="14" y="290">nada</text><text x="346" y="290" text-anchor="end">Rome II</text></g>
+<g font-size="15" font-weight="700" fill="var(--ink)"><text x="14" y="28">Reglas (cerebro)</text><text x="14" y="118">Arte y animación (cuerpo)</text><text x="14" y="208">Máquina (hospital)</text></g>
+<g stroke="var(--line)" stroke-width="10" stroke-linecap="round"><line x1="20" y1="54" x2="340" y2="54"/><line x1="20" y1="144" x2="340" y2="144"/><line x1="20" y1="234" x2="340" y2="234"/></g>
+<line x1="20" y1="54" x2="164" y2="54" stroke="var(--red)" stroke-width="10" stroke-linecap="round"/>
+<line x1="172" y1="54" x2="290" y2="54" stroke="var(--bronze)" stroke-width="3" stroke-dasharray="5 4" marker-end="url(#ar)"/>
+<g font-size="12"><text x="150" y="80" fill="var(--red)" text-anchor="middle">hoy</text><text x="292" y="80" fill="var(--bronze)" text-anchor="middle">alcanzable</text></g>
+<line x1="20" y1="144" x2="32" y2="144" stroke="var(--red)" stroke-width="10" stroke-linecap="round"/>
+<line x1="40" y1="144" x2="76" y2="144" stroke="var(--bronze)" stroke-width="3" stroke-dasharray="5 4" marker-end="url(#ar)"/>
+<g font-size="12"><text x="26" y="170" fill="var(--red)">hoy</text><text x="80" y="170" fill="var(--bronze)">alcanzable</text><text x="340" y="170" fill="var(--mute)" text-anchor="end">el resto son horas</text><text x="340" y="185" fill="var(--mute)" text-anchor="end">de artistas</text></g>
+<line x1="20" y1="234" x2="64" y2="234" stroke="var(--red)" stroke-width="10" stroke-linecap="round"/>
+<rect x="96" y="216" width="12" height="36" fill="var(--ink)"/>
+<line x1="116" y1="234" x2="200" y2="234" stroke="var(--grey)" stroke-width="3" stroke-dasharray="2 5"/>
+<g font-size="12"><text x="34" y="262" fill="var(--red)">móvil</text><text x="110" y="270" fill="var(--ink)" font-weight="700">techo del móvil</text><text x="204" y="238" fill="var(--grey)">PC: más allá</text></g>
+</svg>
+<figcaption>Las reglas son el único camino donde se puede llegar casi hasta el final.</figcaption>
+</figure>
+<h3>Por qué cada camino es tan distinto</h3>
+<p><b>Reglas: cerca.</b> Son números bien pensados. Ahora tenemos sus 611 tablas leídas para aprender cómo piensan (solo ideas, nada copiado). La IA escribe y prueba reglas muy bien. Ya están en marcha: el peso del muro, la moral por motivos, el cansancio.</p>
+<p><b>Arte y animación: lejos, y casi no se mueve.</b> Un soldado que se ve bien a un palmo de la cara necesita escultores, pintores y actores con trajes de captura de movimiento. No se arregla con ingenio. Con el arte libre que tenemos, el plano de cerca toca techo: por eso dejamos de pulirlo.</p>
+<p><b>Máquina: un muro físico.</b> Tu móvil no es un PC con tarjeta gráfica. Medido en tu portátil: al marchar, 50–60 imágenes por segundo; en el empuje, con todos trabados y polvo, unas <b>22</b>. Para que se vea fluido hacen falta 30 o más. Y eso con 64 hombres por bando, no con miles.</p>
+</div>
+</section>
+
+<section class="band" id="ia">
+<div class="in">
+<h2>3. Qué hace bien la IA y qué no</h2>
+<p>La IA es como un residente muy rápido, que no se cansa y que ha leído todo: escribe, calcula y comprueba sin parar. Pero no tiene manos de artista, no juega con tus dedos y olvida lo de ayer si no queda escrito.</p>
+<div class="tl">
+<div><span class="tag t-ok">Sí, bien</span><span>Escribir reglas y código. Inventar y ajustar números. Probar miles de batallas solas en minutos y medir si duran lo que deben. Montar y mezclar sonidos libres, o crearlos con variantes para que nunca suenen igual. Cámara, menús, textos, historia con fuente.</span></div>
+<div><span class="tag t-mid">A medias</span><span>Modelos 3D generados (sirven para objetos y fondos; para soldados animados, flojos). Movimiento por código (respirar, encogerse, tambalearse) o adaptado de capturas libres. Juzgar si algo «se siente bien»: lo mide, pero la última palabra es tuya.</span></div>
+<div><span class="tag t-no">No</span><span>Miles de animaciones de cine, caras que actúan, duelos coreografiados. Un arte de estudio de 30 GB coherente de punta a punta. Miles de hombres con detalle en un móvil. Nada de eso sale de más sesiones.</span></div>
+</div>
+
+<h3>Lo que ves en Twitter</h3>
+<p>Esos repositorios que «imitan juegos con IA» son reales, pero casi siempre son <b>demos</b>: un vídeo de 30 segundos que funciona. Es como un caso clínico espectacular frente a un ensayo clínico: que funcione una vez, grabado desde el mejor ángulo, no dice que el tratamiento sirva a todos durante años.</p>
+<figure>
+<svg viewBox="0 0 360 290" role="img" aria-label="Un iceberg: arriba, el vídeo de 30 segundos; debajo del agua, todo lo que hace falta para que sea un juego entero.">
+<rect x="0" y="92" width="360" height="198" fill="var(--panel)"/>
+<line x1="0" y1="92" x2="360" y2="92" stroke="var(--grey)" stroke-width="2"/>
+<path d="M140 92 L176 22 L198 40 L222 92 Z" fill="var(--bronze)"/>
+<text x="232" y="48" font-size="14" font-weight="700" fill="var(--ink)">el vídeo de 30 s</text>
+<text x="232" y="66" font-size="12" fill="var(--mute)">lo que sale en Twitter</text>
+<path d="M140 92 L222 92 L300 130 L338 200 L300 268 L180 284 L52 262 L22 190 L62 120 Z" fill="var(--grey)" opacity=".85"/>
+<g fill="#fff" font-size="13" text-anchor="middle"><text x="180" y="128">que no se rompa en 2 horas</text><text x="180" y="150">menús, guardado, sin red</text><text x="180" y="172">equilibrio: que se pueda ganar y perder</text><text x="180" y="194">arte coherente y con permiso</text><text x="180" y="216">que vaya fluido en tu móvil</text><text x="180" y="238">pruebas, arreglos, más pruebas</text><text x="180" y="260" font-weight="700">el juego entero</text></g>
+</svg>
+<figcaption>Lo que se ve es la punta. Muchas de esas demos, además, usan arte o nombres de juegos ajenos: eso no se puede publicar.</figcaption>
+</figure>
+<p class="note">Lo verdadero de Twitter: hoy una persona sin saber programar <b>sí</b> puede hacer un juego pequeño y bonito con IA. Lo falso: que se pueda hacer un Total War con unas cuantas indicaciones. Tú ya has hecho más que la mayoría de esas demos: AQVILA tiene campaña, ciudad, batallas, pruebas y funciona sin red.</p>
+</div>
+</section>
+
+<section class="band alt" id="paredes">
+<div class="in">
+<h2>4. Las paredes reales, y cómo se rodean</h2>
+<p>Estas son todas las limitaciones de verdad. Ninguna es un fallo de alguien: son como la anatomía, que no se negocia. Lo que sí se elige es el abordaje.</p>
+<ul class="walls">
+<li><strong>El móvil</strong>Poca potencia, se calienta, gasta batería, pantalla de 390 px y el juego corre dentro del navegador. Con 64 por bando ya baja a 22 imágenes por segundo al empujar. <em>Se rodea:</em> pocos hombres bien vistos de cerca; los demás, como bloques o figuras sencillas desde arriba.</li>
+<li><strong>El arte</strong>Solo podemos usar arte con licencia libre (0 A.D.) o propio. Nunca el de Rome II, ni aunque lo tengas en tu disco. <em>Se rodea:</em> elegir un estilo que el arte libre haga bien y no perseguir el realismo de cine.</li>
+<li><strong>La animación</strong>Unas decenas de movimientos frente a 6.013. Cada movimiento bueno de cine cuesta un actor, un estudio y un animador. <em>Se rodea:</em> capturas libres, movimiento por código y vista desde el hombro, a 8–12 m, donde lo que hay ya se ve bien.</li>
+<li><strong>El dinero y el tiempo</strong>Cada sesión gasta. El muro de hoplitas lleva unos 85 M en unas 20 sesiones; tu nota pasó de 0,5 a 6,5, y las últimas vueltas casi no subieron. <em>Se rodea:</em> poner el dinero solo donde sube la nota (reglas, sonido, cámara) y parar donde hay techo.</li>
+<li><strong>La IA</strong>No ve el juego como tú, no siente el tacto en los dedos y no recuerda entre sesiones lo que no está escrito. <em>Se rodea:</em> todo escrito en tablas y partes, pruebas que deciden solas, y tú solo juzgas jugando.</li>
+<li><strong>Las licencias</strong>Lo que entra en el juego se publica con él. Ideas de Rome II, sí; su arte, sonido, textos o cifras exactas, nunca. <em>Se rodea:</em> aprender cómo piensa, escribirlo con nuestras palabras.</li>
+</ul>
+</div>
+</section>
+
+<section class="band" id="versiones">
+<div class="in">
+<h2>5. El sueño ajustado: cuatro versiones</h2>
+<p>De la más realista a la más ambiciosa. Todas son «un juego de romanos tipo Total War»; cambia cuántos hombres, desde dónde se miran y en qué aparato. Lo de las sesiones es a ojo.</p>
+<div class="vers">
+<article class="v rec">
+<h3>A · El muro de cerca</h3>
+<p class="lbl">Recomendada para la 1.0</p>
+<svg viewBox="0 0 300 80" aria-hidden="true" id="va"></svg>
+<dl><dt>Qué es</dt><dd>Móvil. 60–200 hombres. Batallas de 2–3 minutos vistas desde el hombro, que suenan, empujan, ceden y se pueden perder.</dd>
+<dt>Gana</dt><dd>Un cerebro a la altura de Rome II, sonido vivo, tacto. Lo que ya tienes, terminado.</dd>
+<dt>Cuesta</dt><dd>Unas 6–10 sesiones grandes más (lo que ya está en marcha).</dd></dl>
+<p class="verd" style="color:var(--ok)">Se puede, con lo que hay.</p>
+</article>
+<article class="v">
+<h3>B · El general en la colina</h3>
+<p class="lbl">Siguiente paso, después</p>
+<svg viewBox="0 0 300 80" aria-hidden="true" id="vb"></svg>
+<dl><dt>Qué es</dt><dd>Móvil. 1.000–2.000 hombres vistos desde arriba como bloques vivos, como un tablero; solo bajas al hombro en un punto de la línea.</dd>
+<dt>Gana</dt><dd>La sensación de ejército, flancos y reservas: lo más «Total War».</dd>
+<dt>Cuesta</dt><dd>Otras 8–12 sesiones. De lejos los hombres son figuras sencillas.</dd></dl>
+<p class="verd" style="color:var(--ok)">Se puede, renunciando al detalle de lejos.</p>
+</article>
+<article class="v">
+<h3>C · El mismo juego, grande en el PC</h3>
+<p class="lbl">Un ajuste, no otro juego</p>
+<svg viewBox="0 0 300 80" aria-hidden="true" id="vc"></svg>
+<dl><dt>Qué es</dt><dd>La misma página web, abierta en un PC con tarjeta: un botón de «calidad» pone más hombres, más polvo y más luz.</dd>
+<dt>Gana</dt><dd>Batallas más llenas sin rehacer nada. Tu portátil ya va 50–60 al marchar.</dd>
+<dt>Cuesta</dt><dd>2–4 sesiones. El arte sigue siendo el mismo.</dd></dl>
+<p class="verd" style="color:var(--mid)">Se puede, pero no cambia el arte.</p>
+</article>
+<article class="v">
+<h3>D · Rome II de verdad</h3>
+<p class="lbl">El sueño sin ajustar</p>
+<svg viewBox="0 0 300 80" aria-hidden="true" id="vd"></svg>
+<dl><dt>Qué es</dt><dd>Miles de hombres con caras, cine de cerca, programa de PC hecho con un motor profesional.</dd>
+<dt>Gana</dt><dd>Todo lo que ves en Rome II.</dd>
+<dt>Cuesta</dt><dd>Empezar de cero, un equipo de artistas y años. No es cosa de sesiones.</dd></dl>
+<p class="verd" style="color:var(--no)">No se puede así.</p>
+</article>
+</div>
+
+<h3>La pregunta abierta: ¿solo móvil, o también PC?</h3>
+<p>Pasar a un programa solo de PC no arregla lo que más falta (el arte) y obliga a rehacer todo. Pero como AQVILA es una página web, <b>el mismo juego ya abre en el PC</b>. Mi consejo: <b>el móvil sigue mandando</b> (todo tiene que ir bien en tu bolsillo) y el PC recibe la versión C, más llena, casi gratis. Así la capa de la máquina se achica sin tirar nada.</p>
+</div>
+</section>
+
+<section class="band alt" id="camino">
+<div class="in">
+<h2>6. El camino corto: cómo no hacer mil sesiones</h2>
+<p>La trampa ya la pisamos una vez: la mitad del gasto del muro se fue en el plano de cerca (piel, yelmos, dedos), justo donde está el techo. El camino corto es el contrario: <b>pocas tareas grandes, bien definidas, que acaben en algo que juegas</b>.</p>
+<ol class="steps">
+<li data-n="1"><b>Eliges la versión</b>Una vez: A ahora, B después, C como ajuste. Así ninguna sesión persigue a D.<br><span class="who2">Decides tú</span></li>
+<li data-n="2"><b>Una ficha por pieza grande</b>Qué verá el jugador, cómo se nota que está hecho y qué no vale. Como un protocolo antes de operar.<br><span class="who2">La escribe una sesión; tú la apruebas con un sí</span></li>
+<li data-n="3"><b>Todo en tablas</b>Unidades, armas, moral, cansancio: números aparte del motor, como en Rome II. Cambiar el juego pasa a ser cambiar una cifra, no reescribir.<br><span class="who2">Las sesiones</span></li>
+<li data-n="4"><b>Pruebas que deciden solas</b>Antes de enseñarte nada, el ordenador juega cientos de batallas y comprueba duración, quién gana y si algo se rompe. Si no pasa, no te llega.<br><span class="who2">Las sesiones</span></li>
+<li data-n="5"><b>Vídeo en tu ordenador</b>Grabado en tu portátil, a velocidad real y con sonido. Unos 4 minutos por tanda en vez de horas en la nube.<br><span class="who2">Las sesiones</span></li>
+<li data-n="6"><b>Juegas y dices una palabra</b>«Mejor», «igual» o «peor». Si es «igual» dos veces, se para y se cambia de pieza.<br><span class="who2">Decides tú</span></li>
+</ol>
+
+<div class="two">
+<div><h3>Lo que decides tú</h3><ul><li>Qué versión del sueño (A, B, C).</li><li>Móvil primero o PC primero.</li><li>Si algo se siente bien al jugarlo.</li><li>Quitar algo que pediste.</li><li>Seguir cuando una tarea va a costar el doble.</li></ul></div>
+<div class="s"><h3>Lo que deciden las sesiones</h3><ul><li>Cómo se programa.</li><li>Qué números lleva cada tabla.</li><li>Qué pruebas lo miden.</li><li>Qué arte libre encaja.</li><li>Cuándo algo está en el techo y hay que dejarlo.</li></ul></div>
+</div>
+</div>
+</section>
+
+<section class="band end" id="consejo">
+<div class="in">
+<h2>Mi recomendación honesta</h2>
+<p class="big">No vas a tener Rome II. Puedes tener algo que Rome II no es: una batalla de romanos en el bolsillo, corta, que suena, que se entiende sin leer y cuya derrota sientes merecida.</p>
+<ol>
+<li><b>Termina la versión A</b> y no abras nada más hasta jugarla: reglas a su nivel (peso, moral por motivos, cansancio), sonido con muchas variantes y cámara de hombro.</li>
+<li><b>Deja el plano de cerca como está.</b> Cada sesión ahí compra décimas.</li>
+<li><b>Después de la 1.0, la B</b>: el ejército entero visto desde la colina. Es lo que más «Total War» da por menos dinero.</li>
+<li><b>El PC como ajuste (C)</b>, no como mudanza. El móvil sigue mandando.</li>
+<li><b>Mide por lo que juegas</b>, no por sesiones: si dos vueltas seguidas te dejan «igual», se para.</li>
+</ol>
+<p>El cerebro es donde la IA es fuerte y donde el juego se gana. Pon ahí el dinero.</p>
+</div>
+</section>
+
+<footer class="band">
+<div class="in foot">Fuentes: estudio del hueco con Rome II y lectura de sus batallas (10/12, solo ideas, nada suyo entra en AQVILA), medida en tu portátil (09/12), objetivos de la 1.0 y diagnóstico de la batalla viva. Las cifras de Rome II salen del índice de tu copia; las sesiones por versión son estimaciones a ojo.</div>
+</footer>
+
+<script>
+{
+const rows=[
+ {n:'Arte',x:430,t:'30 GB frente a 71 MB'},
+ {n:'Animaciones',x:150,t:'6.013 frente a unas decenas (≈ 40)'},
+ {n:'Sonidos',x:145,t:'43.491 frente a unos cientos (≈ 300)'},
+ {n:'Hombres',x:20,t:'miles en una batalla frente a 128 (64 + 64)'},
+ {n:'Reglas',x:5,t:'611 tablas frente a pocas tablas y el motor; a ojo',red:true}
+];
+const b=document.getElementById('bars');
+b.innerHTML=rows.map(r=>`<div class="bar"><b>${r.n}</b><div class="track"><div class="fill${r.red?' red':''}" style="width:${Math.max(4,Math.log10(r.x)/3*100).toFixed(1)}%"></div></div><span class="x">×${r.x}</span><small>${r.t}</small></div>`).join('');
+let s=7;const rnd=()=>(s=s*16807%2147483647)/2147483647;
+const dots=(n,x0,y0,cols,gap,r,col)=>{let o='';for(let i=0;i<n;i++){o+=`<circle cx="${x0+(i%cols)*gap}" cy="${y0+Math.floor(i/cols)*gap}" r="${r}" fill="${col}"/>`}return o};
+document.getElementById('va').innerHTML=dots(40,36,14,20,12,3.6,'var(--red)')+dots(40,36,42,20,12,3.6,'var(--grey)')+'<text x="150" y="74" text-anchor="middle" font-size="12" fill="var(--mute)">dos muros, vistos desde el hombro</text>';
+let bl='';for(let k=0;k<12;k++){const x=20+(k%6)*46+rnd()*6,y=(k<6?10:38)+rnd()*4;bl+=`<rect x="${x}" y="${y}" width="36" height="16" rx="2" fill="${k<6?'var(--red)':'var(--grey)'}"/>`}
+document.getElementById('vb').innerHTML=bl+'<text x="150" y="76" text-anchor="middle" font-size="12" fill="var(--mute)">bloques vivos desde arriba</text>';
+document.getElementById('vc').innerHTML='<rect x="40" y="4" width="220" height="56" rx="4" fill="none" stroke="var(--ink)" stroke-width="2"/><rect x="130" y="60" width="40" height="8" fill="var(--ink)"/>'+dots(60,52,14,30,6.8,2,'var(--red)')+dots(60,52,38,30,6.8,2,'var(--grey)')+'<text x="150" y="80" text-anchor="middle" font-size="12" fill="var(--mute)">más hombres en la pantalla grande</text>';
+document.getElementById('vd').innerHTML=dots(180,20,8,60,4.4,1.4,'var(--grey)')+'<line x1="40" y1="4" x2="260" y2="60" stroke="var(--red)" stroke-width="4"/><line x1="260" y1="4" x2="40" y2="60" stroke="var(--red)" stroke-width="4"/><text x="150" y="78" text-anchor="middle" font-size="12" fill="var(--mute)">miles con detalle de cine</text>';
+}
+</script>
+</body>
+</html>

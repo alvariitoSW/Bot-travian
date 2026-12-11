@@ -1,4 +1,5 @@
 /* AQVILA — FA1: las reglas de la falange sin pantalla. node test/falange.test.mjs (menos de 20 s) */
+import { fileURLToPath } from 'node:url';
 import assert from 'node:assert';
 import * as FA from '../js/falange.js';
 const { crearFalange, PULSO, ALCANCE, DZ, DX, FILES, V_GIRO } = FA;
@@ -223,4 +224,4 @@ t('i) Aguantar: el toque no hace nada y la cohesión sube', () => {
 console.log(`\n${n} bien, ${mal} mal`);
 if (mal) process.exit(1);
 /* FI1: la física de las batallas (capa de dibujo sobre estas reglas); si falla, falla esta prueba */
-{ const r = (await import('node:child_process')).spawnSync(process.execPath, [new URL('./fisica-batalla.test.mjs', import.meta.url).pathname], { stdio: 'inherit' }); if (r.status !== 0) process.exit(1); }
+{ const r = (await import('node:child_process')).spawnSync(process.execPath, [fileURLToPath(new URL('./fisica-batalla.test.mjs', import.meta.url))], { stdio: 'inherit' }); if (r.status !== 0) process.exit(1); }

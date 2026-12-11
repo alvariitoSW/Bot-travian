@@ -1,13 +1,14 @@
 /* ES4 · Capturas de «Ásculo, 279 a.C.» (?formacion=combinada&escenario=asculo&bando=pirro|roma). Guarda en gobierno/capturas-tarea/:
    ES4-pirro-vertical.jpg (390×844), ES4-pirro-horizontal.jpg (844×390), ES4-roma-vertical.jpg y ES4-entrada-vertical.jpg.
    Comprueba: objetivo, 5 fichas con «Vél.»/«Hond.» entero, los tiradores rivales, 0 errores de consola y llamadas de dibujo ≤ 30. Uso: node gobierno/maquetas/bloque/captura-es4.mjs */
+import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 import { spawn } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
-const RAIZ = new URL('../../../', import.meta.url).pathname, PUERTO = 8484;
+const RAIZ = fileURLToPath(new URL('../../../', import.meta.url)), PUERTO = 8484;
 const { chromium } = createRequire(RAIZ + 'x.js')('playwright');
 mkdirSync(RAIZ + 'gobierno/capturas-tarea', { recursive: true });
-const srv = spawn('python3', ['-m', 'http.server', String(PUERTO)], { cwd: RAIZ, stdio: 'ignore' });
+const srv = spawn(process.execPath, [fileURLToPath(new URL('../../../gobierno/servidor.mjs', import.meta.url)), String(PUERTO)], { cwd: RAIZ, stdio: 'ignore' });
 await new Promise(r => setTimeout(r, 900));
 const nav = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 let fallos = 0;

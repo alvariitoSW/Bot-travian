@@ -163,6 +163,12 @@ montan?» → «Ya, antes de M5 y de las oleadas (Recomendado)». Fuente: `estud
   y deja `partes/<fecha>-<ID>-examen.md`: qué se entiende y qué no, si se gana y se pierde jugando bien, ritmo, críticas y
   «se puede enseñar: sí/no». Si toca Animación o Gráficos, pone su nota en la ficha. Sin examen, no se enseña.
 
+## 4e. El Departamento del Mar (usuario, 02/12, «2A»)
+Dentro de la Mesa de la Polis (Politeia). Dueño de la otra mitad del mundo: el Egeo con sus islas y puertos, la
+navegación por estaciones y viento, la vida a bordo (víveres, agua, tripulación, carga), comercio, piratas, tormentas,
+colonias y la flota de trirremes (sus batallas, con el Corazón). Aspecto: cielo, bruma y agua de una pieza (FF1) y la
+travesía en barco (RD7). Objetivo: `estudios/POLITEIA-objetivo-final.md` §5. Su guía (skill) la escribe su primera sesión.
+
 ## 5. Lo que NO cambia
 `OBJETIVOS.md` y la lista de la 1.0; «una sesión, una tarea»; el plan socialista (presupuesto, constructor, verificador,
 revisor, parte); el usuario decide reglas, arquitectura, quitar cosas y aspecto grande; se sube a `main` solo con su «sube».

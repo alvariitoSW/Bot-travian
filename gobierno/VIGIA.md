@@ -14,7 +14,7 @@ programador, juega en un móvil de 390 px y juzga por lo que ve: enséñale capt
   pendiente?}`), `estado/vigia` (`{trabajando, empezado, terminado, resumen}`). Escribe con `if_version`; los lotes (`batch`) son
   atómicos; `{"__delete__": true}` quita un campo.
 - El botón «Llamar al vigía ahora» del cuadro dispara (`fire_trigger`) la tarea programada cuyo id está en `gobierno/cuadro.json`,
-  clave `vigia` (hoy `trig_01NxxWRiwHjtzH6Nd7VmGy8L`, sesión fija 6 `session_01QiKC37gQtbmRN2vNMDfc1V`; desactivadas las de la 5 `trig_01SrfRVVrbHk15GwB6Ysc933` y la 4 `trig_01W71MJ9W2Z2cBMbH8cD57fL`; las viejas `trig_01YBdP6TKBoUKapWTkRgcABr` (sesión 3) y `trig_01NY6a1NUH95SsjX9sAsB5ZY` están desactivadas); esa tarea despierta **esta** sesión con el texto «Vuelta del vigía…». Si cambias de sesión fija: crea una tarea nueva
+  clave `vigia` (hoy `trig_012zfmVvWPRiLh7WAGXNG5Ck`, vigía 11 `session_01QiKC38Sw3m3HCaog78Zdmv`, 05/12; desactivadas la del vigía 10 `trig_01JrKHKw2ikBYiPHgpUWcUrc`, la del vigía 7 `trig_01SCk7JxNV78tZXNcBw64QBt`, las de la 6 `trig_01NxxWRiwHjtzH6Nd7VmGy8L`, la 5 `trig_01SrfRVVrbHk15GwB6Ysc933` y la 4 `trig_01W71MJ9W2Z2cBMbH8cD57fL`; las viejas `trig_01YBdP6TKBoUKapWTkRgcABr` (sesión 3) y `trig_01NY6a1NUH95SsjX9sAsB5ZY` están desactivadas); esa tarea despierta **esta** sesión con el texto «Vuelta del vigía…». Si cambias de sesión fija: crea una tarea nueva
   (`create_trigger`, `persistent_session_id` = la sesión nueva, sin cron), pon su id en `cuadro.json` → `vigia`, regenera y publica el
   cuadro, y desactiva la vieja (`update_trigger enabled=false`).
 - Skill `cuadro-de-mando` (`.claude/skills/cuadro-de-mando/SKILL.md`): tabla de tipos de pedido, «Abrir sesiones» y «Órdenes de un
@@ -44,6 +44,7 @@ Z. **Siempre, aunque falle algo**: `estado/vigia` → `{trabajando: false, termi
 
 ## 3. Entre vueltas (el usuario te habla directamente)
 **Regla del usuario (01/12, «1A»): el cuadro siempre al día.** Cada vez que pase algo (una decisión del usuario en el chat, abrir o cerrar una sesión, una subida a su móvil) el vigía regenera (`node gobierno/cuadro.mjs`) y vuelve a publicar el cuadro (§2 paso 5) en ese mismo turno, y marca como `aplicado` en `pedidos` lo que el usuario ya contestó por el chat. Nada de esperar a la siguiente «Vuelta».
+**Regla del usuario (05/12, «delegado»; MANDA sobre la de abajo): no le preguntes.** Decide con la opción recomendada, ábrela y cuéntale en dos líneas qué hiciste. Solo pregunta si una tarea va a gastar más del doble de lo previsto o si hay que quitar algo que él pidió. Al acabar una tarea, abre la siguiente de la cadena sin esperar. Los encargos a las sesiones dicen «no preguntes al usuario».
 **Regla del usuario (23/11, «Dímelo siempre en preguntas»)**: lo que haya que decidir o hacer, díselo SIEMPRE como preguntas numeradas con opciones (A)/(B) y [recomendado], una línea de «por qué»; al final, «dime los números y las letras, por ejemplo 1A, 2A». Sin párrafos largos de estado.
 
 Responde en llano, con frases cortas, enseña capturas, di qué decide él y recomienda una opción marcada **[recomendado]**. Las preguntas

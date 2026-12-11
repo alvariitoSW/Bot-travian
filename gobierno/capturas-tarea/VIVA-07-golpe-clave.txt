@@ -1,0 +1,12 @@
+VIVA-3 · CA12 · clave de los trozos de gobierno/capturas-tarea/VIVA-07-golpe-trozos/ (no enseñar al examinador).
+Batalla ?batalla=1&semilla=1&bot=sensato, vista del hombro. Cada trozo: 2 s; el herido recibe el golpe a los 0,6 s.
+trozo-01.mp4: izquierda (x en pantalla -0.91; herido b:0:7, de Argos, columna 7, a 6.8 m de tu hombre; golpe a los 0.6 s del trozo)
+trozo-02.mp4: izquierda (x en pantalla -0.84; herido b:0:5, de Argos, columna 5, a 4.8 m de tu hombre; golpe a los 0.6 s del trozo)
+trozo-03.mp4: izquierda (x en pantalla -0.51; herido b:2:2, de Argos, columna 2, a 2.1 m de tu hombre; golpe a los 0.6 s del trozo)
+trozo-04.mp4: izquierda (x en pantalla -0.57; herido b:2:2, de Argos, columna 2, a 2.1 m de tu hombre; golpe a los 0.6 s del trozo)
+trozo-05.mp4: centro (x en pantalla 0.04; herido b:2:0, de Argos, columna 0, a 1.3 m de tu hombre; golpe a los 0.6 s del trozo)
+trozo-06.mp4: centro (x en pantalla 0.03; herido b:2:0, de Argos, columna 0, a 1.3 m de tu hombre; golpe a los 0.6 s del trozo)
+trozo-07.mp4: izquierda (x en pantalla -0.51; herido b:0:2, de Argos, columna 2, a 2 m de tu hombre; golpe a los 0.6 s del trozo)
+Trozos 8–9: batalla ?batalla=1&semilla=3&bot=sensato, vista del hombro.
+trozo-08.mp4: centro (x en pantalla -0.19; herido b:1:1, de Argos, columna 1, a 1.6 m de tu hombre; golpe a los 0.6 s del trozo)
+trozo-09.mp4: centro (x en pantalla -0.00; herido b:3:0, de Argos, columna 0, a 1.8 m de tu hombre; golpe a los 0.6 s del trozo)

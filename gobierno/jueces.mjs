@@ -30,6 +30,7 @@ import { readFile, mkdir, rm, writeFile } from 'node:fs/promises';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { dirname, join, normalize, extname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { ARGS_GL } from './navegador-gl.mjs';   // JZ-WIN: en Windows, la tarjeta; en la nube, SwiftShader
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..');
 const RAPIDO = process.argv.includes('--rapido');
@@ -163,7 +164,7 @@ function servidor(vistos) {   // JG3: con «vistos» (un Set), apunta cada archi
     const s = createServer(async (req, res) => {
       try {
         let ruta = normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname)).replace(/^([/\\])+/, '');
-        if (ruta === '' || ruta.endsWith('/')) ruta += 'index.html';
+        if (ruta === '' || /[/\\]$/.test(ruta)) ruta += 'index.html';   // JZ-WIN: en Windows normalize() deja «\» al final
         if (ruta.startsWith('..')) throw new Error('fuera');
         const datos = await readFile(join(RAIZ, ruta)); if (vistos) vistos.add(ruta.split(/[\\/]/).join('/'));
         res.writeHead(200, { 'Content-Type': TIPOS[extname(ruta)] || 'application/octet-stream', 'Cache-Control': 'no-cache' }); res.end(datos);
@@ -180,7 +181,7 @@ async function navegador() {
   catch (e) { apunta('Abrir el navegador', false, 'Playwright no está instalado: ' + e.message.split('\n')[0]); return; }
   await rm(CAPS, { recursive: true, force: true }); await mkdir(CAPS, { recursive: true });
   const srv = await servidor(), url = 'http://127.0.0.1:' + srv.address().port + '/';
-  const br = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+  const br = await chromium.launch({ args: ARGS_GL });
   const ctx = await br.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, hasTouch: true, isMobile: true });
   /* J20a: fotogramas espaciados (gobierno/ritmo-pruebas.js); RITMO_MS=0 lo quita */
   if (RITMO_MS > 0) await ctx.addInitScript({ content: 'window.__ritmoMs=' + RITMO_MS + ';' + readFileSync(join(RAIZ, 'gobierno', 'ritmo-pruebas.js'), 'utf8') });
@@ -483,17 +484,17 @@ async function navegador() {
       const lista = await estado(() => !!(window.__mn && window.__mn.lista));
       if (!lista) return { ok: false, detalle: 'la pantalla de mando no llegó a estar lista', captura: await foto('batalla') };
       await espera(2000); await page.waitForFunction(() => window.__mn.cine() !== 'apertura', null, { timeout: 60000 }).catch(() => {});
-      /* una orden con el dedo: tocar un manípulo tuyo y luego «Aguantar» */
+      /* una orden con el dedo: tocar un manípulo tuyo y luego «Alto» (BT1: la barra común; en el simulador, «aguantar») */
       const id = await estado(() => { const S = window.__mn.S, u = S.man.find(m => m.lado === 0 && m.tropa === 'hastati' && m.estado === 'firme') || S.man.find(m => m.lado === 0); return u.id; });
       let elegido = false;
       for (let k = 0; k < 3 && !elegido; k++) { const p = await estado(i => window.__mn.pantalla(i), id); await page.mouse.click(Math.round(p.x), Math.round(p.y)); await espera(700); elegido = (await estado(() => window.__mn.estado().sel)).includes(id); }
-      const b = page.locator('#mn-ordenes .mn-o').filter({ hasText: 'Aguantar' }).first();
+      const b = page.locator('#mn-ordenes .mn-o').filter({ hasText: /^Alto$/ }).first();
       if (elegido && await b.count()) { await b.click(); await espera(500); }
       const obedece = await estado(i => { const u = window.__mn.S.man[i]; return u.orden === 'aguantar' && u.mando === 'jugador'; }, id);
       const retirar = await page.isVisible('#mn-retirar');
       const captura = await foto('batalla');
       const ok = opciones === 3 && retirar && elegido && obedece;
-      return { ok, detalle: ok ? 'hoja de tres opciones; en vivo, «Retirarse» y un manípulo que obedece «Aguantar» dado con el dedo' : 'opciones ' + opciones + ', retirar ' + retirar + ', elegido ' + elegido + ', obedece ' + obedece, captura };
+      return { ok, detalle: ok ? 'hoja de tres opciones; en vivo, «Retirarse» y un manípulo que obedece «Alto» dado con el dedo' : 'opciones ' + opciones + ', retirar ' + retirar + ', elegido ' + elegido + ', obedece ' + obedece, captura };
     });
 
     await paso('La batalla termina y se aplica el resultado', { de: 'batallas', para: ['musculo'] }, async () => {
@@ -704,7 +705,7 @@ async function partidaPolis(vistos) {
   catch (e) { apunta('Partida de polis: abrir el navegador', false, 'Playwright no está instalado: ' + e.message.split('\n')[0]); return; }
   await rm(CAPS_POLIS, { recursive: true, force: true }); await mkdir(CAPS_POLIS, { recursive: true });
   const srv = await servidor(vistos), url = 'http://127.0.0.1:' + srv.address().port + '/', err = [];
-  const br = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+  const br = await chromium.launch({ args: ARGS_GL });
   const ctx = await br.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, hasTouch: true, isMobile: true, serviceWorkers: 'block' });
   if (RITMO_MS > 0) await ctx.addInitScript({ content: 'window.__ritmoMs=' + RITMO_MS + ';' + readFileSync(join(RAIZ, 'gobierno', 'ritmo-pruebas.js'), 'utf8') });
   const page = await ctx.newPage();

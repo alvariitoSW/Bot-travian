@@ -2,7 +2,7 @@
 import { createRequire } from 'node:module';
 import assert from 'node:assert';
 const require = createRequire(import.meta.url);
-const D = require('../js/data.js'); globalThis.DATA = D; const { Battle } = require('../js/battle.js'); const M = require('../js/maniobra.js');
+const D = require('../js/data.js'); globalThis.DATA = D; const Z = require('../js/simulador.js'); const M = require('../js/maniobra.js');
 let n = 0, mal = 0;
 function t(nombre, f) { try { f(); n++; console.log('bien', nombre); } catch (e) { mal++; console.log('MAL', nombre, '—', e.message); } }
 const rom = (h = 100, v = 30, q = 0) => ({ hastati: h, velites: v, equites: q });
@@ -18,7 +18,7 @@ t('plantillas: 4 zonas de 6 a 10 puntos con tipos válidos y caminos coherentes'
     z.caminos.forEach(c => c.forEach(x => assert.ok(ids.includes(x)))); assert.ok(ids.includes(z.centro)); z.ini.forEach(i => assert.strictEqual(z.puntos.find(p => p.id === i).tipo, 'Castra')); }
   for (const c in D.CITIES) assert.ok(D.ZONAS_MANIOBRA[D.zonaManiobra(c)], c);
 });
-t('planes: mismas claves que Battle.PLANES', () => assert.deepStrictEqual(Object.keys(M.PLANES), Object.keys(Battle.PLANES)));
+t('planes: mismas claves que los del simulador', () => assert.deepStrictEqual(Object.keys(M.PLANES), Object.keys(Z.PLANES_ENEMIGO)));
 t('víveres: −1 por día fuera de castra, −2 por vado o bosque, la castra repone', () => {
   let e = mk({ plan: 'cerro' }); e.bandos[1].ia = false; e = ir(e, 'n1'); assert.strictEqual(e.bandos[0].legiones[0].vivres, 5);
   e = ir(e, 'vd'); assert.strictEqual(e.bandos[0].legiones[0].vivres, 3);

@@ -21,13 +21,14 @@
 import { THREE } from '../../../js/gfx/models.js';
 import { cargarSoldado, tropa, PUEBLOS, gama } from '../../../js/gfx/soldado.js';
 import { crearCampo } from '../falange/campo.js';
+import { MUNDO, SUELO_GLSL, prepararLuz, crearCielo, brumaPara, distanciaVista } from '../../../js/gfx/campo-mando.js';   /* BT1: la luz, la bruma y el cielo de la batalla grande: un solo mundo */
 import * as Son from '../a-pie/sonido.js';
 import * as BL from '../../../js/bloque.js';
 import { crearCombate, centro, NIVELES, SALVA_VUELO } from '../../../js/bloque-ia.js';
 import { crearTropas } from './tropas.js';
 import { crearLucha } from '../../../js/combate-tropas.js';   /* CB3: el motor de lucha decide los golpes y los caídos */
 import { crearFisica } from '../../../js/fisica-batalla.js';   /* FU4: con la falange, los cuerpos de verdad (hombres, jinetes, elefantes) no se atraviesan */
-import { crearFisicaBloque, PROY_MAX } from './fisica.js';   /* LP5a: los cuerpos no se atraviesan; pilum y jabalinas con física (?fisica=0, el antes) */
+import { crearFisicaBloque, PROY_MAX, medirChoques } from './fisica.js';   /* LP5a: los cuerpos no se atraviesan; pilum y jabalinas con física (?fisica=0, el antes) */
 import { crearHud } from './hud.js';
 import { crearAbanico } from './abanico.js';   /* FU5 */
 import { crearMuro } from './formaciones/muro.js';   /* FU5 */
@@ -35,7 +36,7 @@ import { crearAbierto } from './formaciones/abierto.js';   /* FU5 */
 import { crearDedos } from './dedos.js';
 import { crearCamara } from './camara.js';
 import { separaEstandartes } from './rotulos.js';
-import { modelos, prestan, ARMAS, FONDO, paleta, modeloDe, eligeOficial, soloArmas, paraFalange, ponBandos } from './soldados.js';
+import { modelos, prestan, ARMAS, FONDO, paleta, modeloDe, eligeOficial, soloArmas, paraFalange, ponBandos, gestoEspada, marcaApretados } from './soldados.js';   /* BT1: gestoEspada, la espada delante del cuerpo */
 import { FIN_LUCHA } from '../../../js/falange.js';
 import { crear as formacionManipulo } from './formaciones/manipulo.js';
 import { crear as formacionTestudo } from './formaciones/testudo.js';
@@ -47,12 +48,12 @@ import { crear as formacionFalange } from './formaciones/falange.js';   /* FU3: 
 import { acercaRival, resultadoLP7 as resultadoLP7F } from '../falange/acciones.js';
 
 const Q = new URLSearchParams(location.search), FASE = Q.get('fase'), $ = id => document.getElementById(id);
-const TESTUDO = Q.get('formacion') === 'testudo' && !Q.get('lp7');   /* FU1: la formación de la escena (cada una, su archivo en formaciones/) */
+const TESTUDO = (Q.get('formacion') === 'testudo' || !Q.get('formacion')) && !Q.get('lp7');   /* FU1: la formación de la escena (cada una, su archivo en formaciones/). BT1: sin ?formacion= también (manípulo y testudo, una sola prueba: cruzas bajo las salvas y luego peleas con relevos); ?formacion=manipulo, el manípulo solo */
 const FALANGE = Q.get('formacion') === 'falange';   /* FU3: también con ?lp7= (bajar a pie con una falange) */
 const MU = crearMuro(), ABI = crearAbierto(); let AB = null;   /* FU5: muro de escudos, orden abierto y su abanico */
 const COMBINADA = Q.get('formacion') === 'combinada' && !Q.get('lp7');   /* ES2 */
 const FORM = COMBINADA ? formacionCombinada() : FALANGE ? formacionFalange() : TESTUDO ? formacionTestudo() : formacionManipulo();
-if (TESTUDO) document.title = 'AQVILA · Testudo a pie';
+if (TESTUDO) document.title = 'AQVILA · Manípulo y Testudo a pie';
 if (FALANGE) {   /* tus falangitas de FA2 (azules, su oficial con penacho) contra los hastati de siempre (rojos) */
   document.title = 'AQVILA · Falange a pie'; const pal = gama('#3a64a8', PUEBLOS.falangita);
   ponBandos({ modelo: 'falangita', oficial: 'oficial-falange', paleta: pal, palOficial: Object.assign({}, pal, { escudos: PUEBLOS.falangita.escudos }) }, { modelo: 'hastatus' });
@@ -64,18 +65,20 @@ if (ASC) {   /* el bando azul (la falange de Pirro) lleva falangitas con sarisas
   document.title = 'AQVILA · Ásculo, 279 a.C.'; ASC.bando === 'pirro' ? ponBandos(az, { modelo: 'hastatus' }) : ponBandos(null, { modelo: 'falangita', paleta: pal });
 }
 if (ASC_ENTRADA) {
-  const d = document.createElement('div'); d.id = 'entrada-asculo'; d.style.cssText = 'position:fixed;inset:0;z-index:99;background:#14100c;color:#f1e6c8;display:flex;flex-direction:column;justify-content:center;gap:14px;padding:16px;font:16px/1.35 Georgia,serif;overflow:auto';
-  const b = (id, tit, txt) => '<button data-b="' + id + '" style="min-height:96px;border:2px solid #e9c063;background:#2a2018;color:#f1e6c8;border-radius:10px;padding:10px 14px;text-align:left;font:inherit"><b style="font-size:22px;display:block">' + tit + '</b><span style="font-size:14px">' + txt + '</span></button>';
-  d.innerHTML = '<h1 style="margin:0;font-size:24px;text-align:center">Ásculo, 279 a.C.</h1>' +
+  /* BT1: con el aspecto de las tarjetas de Escaramuzas (pergamino, Cinzel). Desde Escaramuzas ya se elige bando allí y no se pasa por aquí */
+  const d = document.createElement('div'); d.id = 'entrada-asculo'; d.style.cssText = 'position:fixed;inset:0;z-index:99;background:radial-gradient(ellipse at 50% 35%,#f3e6c4,#d9c08c);color:#3a2410;display:flex;flex-direction:column;justify-content:center;gap:12px;padding:16px;font:16px/1.35 Georgia,serif;overflow:auto';
+  const b = (id, tit, txt) => '<button data-b="' + id + '" style="min-height:84px;border:1px solid rgba(60,35,10,.45);background:rgba(255,245,215,.55);color:#3a2410;border-radius:6px;padding:10px 14px;text-align:left;font:inherit;box-shadow:0 2px 6px rgba(60,35,10,.18)"><b style="font:700 20px Cinzel,Georgia,serif;letter-spacing:.03em;display:block;color:#7a2416">' + tit + '</b><span style="font-size:14px;color:#5a4028">' + txt + '</span></button>';
+  d.innerHTML = '<h1 style="margin:0;font:700 24px Cinzel,Georgia,serif;letter-spacing:.06em;text-align:center;color:#7a2416">Ásculo, 279 a.C.</h1><p style="margin:0;text-align:center;font-size:14px;color:#5a4028">Elige bando</p>' +
     b('pirro', 'Ser Pirro', 'Intercaló manípulos itálicos entre los bloques de su falange (Polibio 18.28). Rompe la línea romana.') +
     b('roma', 'Ser Roma', 'Los vélites abrían la batalla y se retiraban entre los manípulos (Polibio 6.21 y 15.9). Aguanta y rompe la falange.') +
-    '<a href="../../../" style="align-self:center;color:#e9c063;font-size:15px;padding:12px 18px">Volver al menú</a>';   /* UN3: salida a Escaramuzas sin el botón «atrás» */
+    '<a href="../../../" style="align-self:center;color:#7a2416;font:700 15px Cinzel,Georgia,serif;padding:12px 18px">Volver al menú</a>';   /* UN3: salida a Escaramuzas sin el botón «atrás» */
   document.body.appendChild(d);
   d.querySelectorAll('button').forEach(x => x.addEventListener('click', () => { const u = new URL(location.href); u.searchParams.set('bando', x.dataset.b); location.href = u.toString(); }));
 }
 /* CB3: ?lucha=reglas vuelve a las bajas por reglas de bloque; por defecto deciden el motor de lucha (js/combate.js) */
 const LUCHA = Q.get('lucha') === 'reglas' ? 'reglas' : 'motor'; let LU = null, acumL = 0;
 let LP7 = null; try { LP7 = Q.get('lp7') ? JSON.parse(Q.get('lp7')) : null; } catch (e) { console.warn('lp7 mal escrito', e); }
+if (LP7 && !FALANGE && (LP7.r || LP7.g)) ponBandos(LP7.r || null, LP7.g || null);   /* BT1: «Bajar a pie» con el soldado y los colores de cada tropa (js/ui-mando.js planApie: r, g); antes se perdía y salían siempre galos */
 const suave = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const angDif = (a, b) => { let d = (a - b) % (2 * Math.PI); if (d > Math.PI) d -= 2 * Math.PI; if (d < -Math.PI) d += 2 * Math.PI; return d; };
 const fr = a => ({ x: Math.sin(a), z: -Math.cos(a) });
@@ -84,15 +87,7 @@ let semillaV = 7; const azarV = () => { semillaV = (semillaV * 16807) % 21474836
 const H = (x, z) => 3.4 * suave(-70, -103, z) * (1 + 0.06 * Math.sin(x * 0.07)) + 0.22 * Math.sin(x * 0.11 + z * 0.07) * Math.sin(z * 0.045 + 1.3) + 0.6 * suave(30, 90, Math.abs(x)) * Math.sin(z * 0.03);
 
 /* ---------- luz de cine (copiada de ../falange/escena.js): gradación dentro del tonemapping y Lambert con borde de contraluz ---------- */
-THREE.ShaderChunk.tonemapping_pars_fragment = THREE.ShaderChunk.tonemapping_pars_fragment.replace('vec3 CustomToneMapping( vec3 color ) { return color; }', `vec3 CustomToneMapping( vec3 color ) {
-  vec3 p = sqrt( ACESFilmicToneMapping( color ) );
-  float l = dot( p, vec3( 0.299, 0.587, 0.114 ) );
-  p = mix( vec3( l ), p, 1.18 );
-  p = mix( p, p * p * ( 3.0 - 2.0 * p ), 0.45 );
-  p += vec3( -0.012, 0.004, 0.022 ) * ( 1.0 - l ) * ( 1.0 - l ) + vec3( 0.03, 0.012, -0.03 ) * l * l;
-  p = clamp( p, 0.0, 1.0 );
-  return p * p;
-}`);
+/* BT1: la gradación dentro del tonemapping la pone prepararLuz (js/gfx/campo-mando.js), la misma que en la batalla grande */
 const LAMBERT_CINE = THREE.ShaderChunk.lights_lambert_pars_fragment
   .replace('varying vec3 vViewPosition;', 'varying vec3 vViewPosition;\nuniform float uBorde;\nuniform float uAmb;\nuniform float uTrasluz;')
   .replace('reflectedLight.directDiffuse += irradiance * BRDF_Lambert( material.diffuseColor );\n}', `reflectedLight.directDiffuse += irradiance * BRDF_Lambert( material.diffuseColor );
@@ -110,34 +105,21 @@ const sueloCine = sh => cine(sh, 0);
 const lienzo = $('lienzo');
 const renderer = new THREE.WebGLRenderer({ canvas: lienzo, antialias: true });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-renderer.toneMapping = THREE.CustomToneMapping; renderer.toneMappingExposure = 1.08;
-const HORIZ = '#dcb888';
-const escena = new THREE.Scene(); escena.background = new THREE.Color(HORIZ); escena.fog = new THREE.FogExp2('#c9a77a', 0.0042);
+prepararLuz(THREE, renderer);
+const HORIZ = MUNDO.horiz;
+const escena = new THREE.Scene(); escena.background = new THREE.Color(HORIZ); escena.fog = new THREE.FogExp2(MUNDO.bruma, brumaPara(55));   /* BT1: la densidad la ajusta el bucle (antes 0,0042 fija: en Ásculo, con la cámara abierta, tapaba las tropas) */
 const camara = new THREE.PerspectiveCamera(58, 1, 0.3, 12000);
-/* el sol: bajo, delante (detrás de los galos) y algo a la derecha: contraluz, como en la falange */
-const SOL = new THREE.Vector3(0.13, 0.33, -0.94).normalize();
-escena.add(new THREE.HemisphereLight(0xb9c8e0, 0x6e5a3e, 1.5));
-const luz = new THREE.DirectionalLight(0xffcb90, 3.0); luz.position.copy(SOL).multiplyScalar(40); escena.add(luz);
+/* el sol: bajo, delante (detrás de los galos) y a la derecha: contraluz dorado. BT1: el mismo que en la batalla grande (MUNDO; antes 0.13, 0.33, −0.94) */
+const SOL = new THREE.Vector3(...MUNDO.sol).normalize();
+escena.add(new THREE.HemisphereLight(...MUNDO.cielo));
+const luz = new THREE.DirectionalLight(MUNDO.colSol, MUNDO.fuerzaSol); luz.position.copy(SOL).multiplyScalar(40); escena.add(luz);
 /* relleno fuerte desde la cámara: a contraluz los hombres saldrían negros y no se distinguirían los bandos */
-const relleno = new THREE.DirectionalLight(0xfff0dc, 2.4); relleno.position.set(-0.4, 0.6, 1); escena.add(relleno);
+const relleno = new THREE.DirectionalLight(MUNDO.relleno[0], MUNDO.relleno[1]); relleno.position.set(MUNDO.relleno[2], MUNDO.relleno[3], MUNDO.relleno[4]); escena.add(relleno);
 const texCielo = new THREE.TextureLoader().load('gobierno/maquetas/testudo-luz-campo/arte/cielo.jpg'); texCielo.colorSpace = THREE.SRGBColorSpace; texCielo.wrapS = THREE.RepeatWrapping; texCielo.generateMipmaps = false; texCielo.minFilter = THREE.LinearFilter;
-const cielo = new THREE.Mesh(new THREE.SphereGeometry(9000, 48, 24), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false,
-  uniforms: { uCielo: { value: texCielo }, uSol: { value: SOL }, uH: { value: new THREE.Color(HORIZ) } },
-  vertexShader: 'varying vec3 vD; void main(){ vD = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-  fragmentShader: `varying vec3 vD; uniform sampler2D uCielo; uniform vec3 uSol, uH;
-  void main(){ vec3 d = normalize(vD); float e = asin(clamp(d.y, -1.0, 1.0));
-    vec3 c = texture2D(uCielo, vec2(fract((atan(d.z, d.x) - atan(uSol.z, uSol.x)) / 6.2831853 + 0.1), clamp((e + 0.0733) / 1.6441, 0.002, 0.998))).rgb; c = pow(c, vec3(1.25)) * 1.05;
-    float s = max(dot(d, uSol), 0.0);
-    c *= mix(vec3(0.82, 0.9, 1.04), vec3(1.22, 0.98, 0.72), pow(s, 2.0)) * mix(vec3(1.12, 0.95, 0.76), vec3(1.0), smoothstep(0.02, 0.4, e));
-    c = mix(c, c * vec3(0.6, 0.76, 1.0), smoothstep(0.06, 0.5, e) * (1.0 - pow(s, 2.0)));
-    c = mix(uH, c, smoothstep(-0.01, 0.1, e));
-    c += vec3(1.0, 0.72, 0.42) * (pow(s, 8.0) * 0.55 + pow(s, 90.0) * 1.2) + vec3(1.0, 0.95, 0.85) * smoothstep(0.9993, 0.9997, s) * 6.0;
-    gl_FragColor = vec4(c, 1.0);
- #include <tonemapping_fragment>
- #include <colorspace_fragment>
-  }` }));
-cielo.renderOrder = -10; escena.add(cielo);
+const cielo = crearCielo(THREE, texCielo, SOL); escena.add(cielo);   /* BT1: el mismo cielo que en la batalla grande */
 let vertical = true;
+/* BT1: para las pruebas (test/graficos-bt1.mjs): el mismo mundo que la batalla grande */
+window.__mundo = { id: MUNDO.id, sol: luz.color.getHexString(), bruma: escena.fog.color.getHexString(), horiz: escena.background.getHexString(), suelo: SUELO_GLSL.length, exposicion: renderer.toneMappingExposure, densidad: () => escena.fog.density, vista: () => distanciaVista(camara) };
 function medir() { const w = innerWidth, h = innerHeight; vertical = h >= w; renderer.setSize(w, h, false); camara.aspect = w / h; camara.updateProjectionMatrix(); }
 addEventListener('resize', medir); medir();
 
@@ -192,6 +174,7 @@ function azulea(mat) {
   mat.customProgramCacheKey = () => 'fu4-soldado-azul'; mat.needsUpdate = true;
 }
 function pintaSoldados() {
+  marcaApretados(TR.figs);   /* BT1: quién está apretado (sin lanza en la mano; la 2.ª fila, espada envainada) */
   PM.multiplyMatrices(camara.projectionMatrix, camara.matrixWorldInverse); frustum.setFromProjectionMatrix(PM);
   const cx = camara.position.x, cz = camara.position.z, L = { r: [], g: [] };
   for (const lista of [TR.figs, TR.caidos]) for (const f of lista) {
@@ -206,8 +189,8 @@ function pintaSoldados() {
       const d = Math.sqrt(f.d2); let n = d < DMAX[0] && usados[0] < TOPE[b][0] ? 0 : d < DMAX[1] && usados[1] < TOPE[b][1] ? 1 : 2;
       if (usados[n] >= TOPE[b][n]) continue; let mo = tr[modeloDe(f, oficial)] ? f.modelo : hay[0]; if (n >= 1 && tr[FONDO[mo]]) mo = FONDO[mo];   /* LP7: también a media distancia (≤ 30 llamadas con el campo lleno) */ const t = tr[mo][n], i = t.sig(); if (i < 0) continue; usados[n]++;
       const y = H(f.x, f.z); P3.set(f.x, y, f.z); QT.setFromAxisAngle(Y, f.yaw); E3.set(f.talla, f.talla, f.talla); M4.compose(P3, QT, E3);
-      const v4 = var4(f.semilla), mu = t.muestra(f.clip, f.t); t.matriz(i, M4.elements); t.vars(i, v4); t.pose(i, f.clip, f.t, mu); if (f.gesto) f.gesto(t, i, n);   /* FU3c: la formación (falange) cambia las filas de huesos de los hombres de cerca: sarisa bajada con las manos en el asta */
-      const pa = ar[ARMAS[mo]]; if (pa) { const ta = pa[n], ia = ta.sig(); if (ia >= 0) { ta.matriz(ia, M4.elements); ta.vars(ia, v4); ta.pose(ia, f.clip, f.t, ta.muestra(f.clip, f.t)); } }
+      const v4 = var4(f.semilla), mu = t.muestra(f.clip, f.t); t.matriz(i, M4.elements); t.vars(i, v4); t.pose(i, f.clip, f.t, mu); if (f.gesto) f.gesto(t, i, n); else gestoEspada(f, t, i, !!ar[ARMAS[mo]]);   /* FU3c: la formación (falange) cambia las filas de huesos de los hombres de cerca: sarisa bajada con las manos en el asta */
+      const pa = ar[ARMAS[mo]]; if (pa) { const ta = pa[n], ia = ta.sig(); if (ia >= 0) { ta.matriz(ia, M4.elements); ta.vars(ia, v4); ta.pose(ia, f.clip, f.t, ta.muestra(f.clip, f.t)); if (!f.gesto) gestoEspada(f, ta, ia); } }
       if (sombras && ns < 2400 && f.clip !== 'morir') { P3.y = y + 0.04; E3.set(1, 1, 1); QT.identity(); M4.compose(P3, QT, E3); sombras.setMatrixAt(ns++, M4); }
     }
   }
@@ -279,6 +262,7 @@ function pintaVuelos(dt) {
 }
 
 /* ---------- partida ---------- */
+const PAR_FAL = 0.7;   /* BT1: m entre dos falangitas dibujados (en la regla, 0,78 de lado y 0,95 de fondo) */
 let C = null, TR = null, FS = null, hud = null, dedos = null, cam1 = null, congelado = false, nivel = NIVELES.includes(Q.get('nivel')) ? Q.get('nivel') : LP7 ? (NIVELES.includes(LP7.nivel) ? LP7.nivel : 'normal') : null;
 const semilla = +(Q.get('semilla') || (LP7 && LP7.semilla) || (1 + Math.floor(Math.random() * 999)));
 let oyente = null;
@@ -351,7 +335,8 @@ function nuevaFormacion() {
   const F = C.S.fal; if (LP7 && LP7.lejos) { acercaRival(F, LP7.lejos); C.paso(0); } P0F = { x: F.xF, z: F.zF, giro: F.giro };
   TR = crearTropas({ S: C.S, muroDelante: false, reales: [{ b: C.S.ene.centro, hombres: txtR ? [] : F.ene }] });   /* FU4: a los demás rivales los pinta entero rival.js */
   FS = crearFisicaBloque({ S: C.S, TR, H, activa: false, semilla, guardia: FORM.guardia });
-  FI = FISICA ? crearFisica({ H }) : null; if (RIVD) { try { RIVD.quita(); } catch (e) { /* ya no estaba */ } RIVD = null; window.__bloque.rival = null; } montaRivalBloque(nomR);   /* FU4 */
+  { const mios = new WeakSet(F.fal); FI = FISICA ? crearFisica({ H, parMax: PAR_FAL, parMin: (a, b) => mios.has(a) && mios.has(b) ? PAR_FAL : undefined }) : null; }   /* BT1: dos falangitas, nunca a menos de PAR_FAL (si no, las sarisas no caben entre ellos) */
+  if (RIVD) { try { RIVD.quita(); } catch (e) { /* ya no estaba */ } RIVD = null; window.__bloque.rival = null; } montaRivalBloque(nomR);   /* FU4 */
   OF = { yo: () => { const h = F.fal[F.yo.i]; return h && h.vivo ? h : null; }, pide() {}, paso() {}, rival: null,
     estado: () => ({ duelo: false, yo: null, rival: null, heridas: 0, aliento: 1, parando: false, pilum: 0, carga: 0, eco: {}, caidas: 0, muertes: 0 }) };
   oficial = TR.figs.find(f => f.h === OF.yo()) || null; hud.pon(C); if (FORM.hud) hud.ordenes(FORM.ordenes, FORM.hud);
@@ -496,7 +481,7 @@ function bucle(ahora) {
     oficialPinta();
     camaraSigue(congelado ? 5 : dt); cam1 && cam1.aplica(congelado ? 5 : dt);
     if (sacude > 0) { sacude = Math.max(0, sacude - dt); const a = 0.25 * sacude; camara.position.x += (azarV() - 0.5) * a; camara.position.y += (azarV() - 0.5) * a; }
-    camara.updateMatrixWorld();
+    camara.updateMatrixWorld(); escena.fog.density = brumaPara(distanciaVista(camara));   /* BT1: nítido donde miras, bruma en el horizonte */
     if (FL) {   /* FU3b */
       const e = FL.estado(); FORM.vis && (FORM.vis.bajadas = e.bajadas);
       const fr0 = C.S.tuyo, pf = proyecta(fr0.x, 3.2, fr0.z), hh = e.hueco && FL.hueco ? (FL.hueco.h || null) : null, ph = e.hueco ? proyecta(hh ? hh.x : fr0.x, 0.1, hh ? hh.z : fr0.z) : null;
@@ -547,6 +532,7 @@ async function arranca() {
     yo: () => OF && OF.yo(), modo: () => { const e = OF && OF.estado(); return { duelo: !!(e && e.duelo && rivF), techo: !!(FORM.cerrado && FORM.cerrado()), rival: rivF ? { x: rivF.x, z: rivF.z } : null }; } }); window.__bloque.vista = cam1;
   /* FU4: medida de la física con la falange: picas dibujadas (ya retiradas) y cuerpos (Fi.medir); y el peso del dibujo del rival */
   window.__bloque.fisica = () => { if (!C || !C.S.fal) return null; const v = FORM.vis || {}; v.mide = true; const pz = v.picas || [], m = FI ? FI.medir(C.S.fal, pz) : {}; return { activa: !!FI, picas: pz.length, distMin: m.distMin, puntasDentro: m.puntasDentro, pisados: m.pisados, rival: RIVD ? RIVD.peso() : null }; };
+  window.__bloque.choques = o => medirChoques(escena, Object.assign({ figs: TR ? TR.figs.concat(TR.caidos) : [] }, o));   /* BT1: nada atraviesa nada (lo que se pinta: astas, brazos, escudos y caídos) */
   DH = crearDueloHud({ padre: $('hud') }); if (FALANGE) FH = crearFalangitaHud({ padre: $('hud') }); window.__bloque.pide = (g, d) => OF && OF.pide(g, d);
   escena.add(dedos.raya);
   creaSombras(); creaEfectos();
@@ -557,6 +543,7 @@ async function arranca() {
   const [cs] = await Promise.all([crearCampo(escena, { H, SOL, cine, sueloCine, BRUMA: escena.fog.color }).catch(e => { console.warn('Sin campo', e); return null; }), ...pide]);
   campo = cs;
   if (ASC) for (const k of ASC.bando === 'pirro' ? ['r:falangita', 'r:oficial-falange'] : ['g:falangita']) if (cargados[k]) for (const nv of cargados[k].niveles) if (nv && nv.mat) azulea(nv.mat);
+  if (ASC) for (const k of ['r:falangita', 'r:oficial-falange', 'g:falangita']) if (cargados[k]) cargados[k].niveles = cargados[k].niveles.map(nv => nv ? paraFalange(nv) : nv);   /* BT1: en Ásculo, como en la falange: sin la lanza del modelo (la sarisa la pinta formaciones/falange.js) y el escudo al pecho */
   if (FALANGE) for (const k of ['r:falangita', 'r:oficial-falange']) if (cargados[k]) for (const nv of cargados[k].niveles) if (nv && nv.mat) azulea(nv.mat);   /* FU3b */
   if (FALANGE) for (const k of ['r:falangita', 'r:oficial-falange']) if (cargados[k]) cargados[k].niveles = cargados[k].niveles.map(nv => nv ? paraFalange(nv) : nv);   /* FU3c: una sola arma por hombre (sin la lanza del modelo, queda la sarisa de formaciones/falange.js) y el escudo al pecho (soldados.js) */
   for (const b of ['r', 'g']) {
@@ -564,17 +551,17 @@ async function arranca() {
     for (const n of prestan(b)) { const s = cargados[b + ':' + n]; if (s) A[b][n] = NIV.map((nv, k) => { const t = tropa(soloArmas(s.niveles[nv]), TOPE[b][k]); escena.add(t.malla); return t; }); else console.warn('Faltan armas de', n); }
   }
   if (TESTUDO) {   /* FU1: la tarjeta de entrada del testudo */
-    const ps = document.querySelectorAll('#inicio p'); $('inicio').querySelector('h1').textContent = 'Testudo a pie';
+    const ps = document.querySelectorAll('#inicio p'); $('inicio').querySelector('h1').textContent = 'Manípulo y Testudo a pie';
     ps[0].innerHTML = 'Cruza el campo hasta la <b>colina</b>. <b>Arrastra el dedo por el suelo</b>: ahí formará tu primera fila.';
     ps[1].innerHTML = 'Los tiradores galos lanzarán <b>dos salvas</b> mientras cruzas. Cuando se ilumine <b>«Testudo»</b>, tócalo: los escudos cierran un techo. Luego, tócalo otra vez para abrirlo.';
-    ps[2].innerHTML = 'Después, los galos cargan: se lucha hasta que queda el 15 %.';
+    ps[2].innerHTML = 'Después, los galos cargan: pelea y, cuando tu primera fila se canse, toca <b>«Relevo»</b> para que entre una fresca. Se lucha hasta que queda el 15 %.';
   }
   if (FALANGE && !Q.get('lp7')) {   /* CG4b (pase de UN2): la tarjeta de entrada de la falange; antes salía la del manípulo */
     const ps = document.querySelectorAll('#inicio p'), nomR = Q.get('rival') || 'manipulos', txtR = RIV_TXT[nomR];
     const enfrente = txtR ? 'Enfrente, ' + txtR.los + '. ' + txtR.obj + '.' : 'Enfrente, los manípulos romanos. Baja las picas y rómpelos.';
     $('inicio').querySelector('h1').textContent = 'Falange a pie';
     ps[0].innerHTML = 'Mandas tu falange, no a un hombre. <b>Arrastra el dedo por el suelo</b>: ahí formará tu primera fila. Un muro de sarisas gira despacio: piensa antes de mover.';
-    ps[1].innerHTML = 'Abajo tienes cuatro órdenes: <b>«Bajar picas»</b> (las cinco primeras filas apuntan al frente), «Cerrar filas», «Avanzar» y «Alto». La que conviene <b>se ilumina</b>. Alzadas, las picas paran los proyectiles.';
+    ps[1].innerHTML = 'Abajo, la barra de órdenes de todas las batallas. La primera es la de la falange: <b>«Bajar picas»</b> (las cinco primeras filas apuntan al frente). «Relevo» cierra filas; «Cargar» empuja en el choque. La que conviene <b>se ilumina</b>. Alzadas, las picas paran los proyectiles.';
     ps[2].textContent = enfrente;
   }
   if (ASC) {   /* UN3: la tarjeta de entrada de Ásculo (antes salía la del manípulo contra los galos) */

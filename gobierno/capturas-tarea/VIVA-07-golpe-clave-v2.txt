@@ -1,0 +1,13 @@
+VIVA-4 · CA12 · clave de los trozos de gobierno/capturas-tarea/VIVA-07-golpe-trozos-v2/ (no enseñar al examinador).
+Batalla ?batalla=1&semilla=N&bot=sensato (y ?tucol=N si tu hombre va en otra columna que la 7), vista del hombro, 844×390 a 1×, sin sonido. Cada trozo: 2 s; el herido recibe el golpe hacia los 0,6 s.
+Solo heridos de las tres primeras filas, sin otro herido a la vista en el mismo trozo. Lado por la x en pantalla (−1 izquierda, 1 derecha; |x| ≤ 0,33 centro).
+trozo-01.mp4: izquierda (x en pantalla -0.34; herido b:2:7, de Argos, fila 0, columna 7, a 6.3 m de la cámara; semilla 3, tu hombre en la columna 3 (?tucol=3); golpe a los 0.60 s del trozo)
+trozo-02.mp4: centro (x en pantalla -0.31; herido b:1:7, de Argos, fila 2, columna 7, a 5.6 m de la cámara; semilla 3, tu hombre en la columna 3 (?tucol=3); golpe a los 0.60 s del trozo)
+trozo-03.mp4: derecha (x en pantalla 0.71; herido a:2:7, de los tuyos, fila 0, columna 7, a 7.8 m de la cámara; semilla 1, tu hombre en la columna 3 (?tucol=3); golpe a los 0.60 s del trozo)
+trozo-04.mp4: izquierda (x en pantalla -0.38; herido b:1:7, de Argos, fila 0, columna 7, a 5.1 m de la cámara; semilla 2, tu hombre en la columna 3 (?tucol=3); golpe a los 0.60 s del trozo)
+trozo-05.mp4: centro (x en pantalla -0.32; herido b:2:6, de Argos, fila 2, columna 6, a 4.3 m de la cámara; semilla 4, tu hombre en la columna 3 (?tucol=3); golpe a los 0.60 s del trozo)
+trozo-06.mp4: derecha (x en pantalla 0.64; herido b:2:1, de Argos, fila 0, columna 1, a 7.3 m de la cámara; semilla 5, tu hombre en la columna 3 (?tucol=3); golpe a los 0.63 s del trozo)
+trozo-07.mp4: derecha (x en pantalla 0.86; herido a:2:7, de los tuyos, fila 0, columna 7, a 7.6 m de la cámara; semilla 1, tu hombre en la columna 3 (?tucol=3); golpe a los 0.60 s del trozo)
+trozo-08.mp4: centro (x en pantalla 0.18; herido b:3:3, de Argos, fila 0, columna 3, a 3.8 m de la cámara; semilla 2, tu hombre en la columna 3 (?tucol=3); golpe a los 0.60 s del trozo)
+trozo-09.mp4: derecha (x en pantalla 0.59; herido b:3:2, de Argos, fila 0, columna 2, a 2.8 m de la cámara; semilla 5, tu hombre en la columna 3 (?tucol=3); golpe a los 0.60 s del trozo)
+trozo-10.mp4: izquierda (x en pantalla -0.67; herido b:0:7, de Argos, fila 2, columna 7, a 5.4 m de la cámara; semilla 4, tu hombre en la columna 3 (?tucol=3); golpe a los 0.60 s del trozo)

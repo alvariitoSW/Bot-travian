@@ -59,7 +59,7 @@ function precio(k, p) {
 
 /* Estado de la pantalla. ej[0] tuyo, ej[1] rival: {tropa: manípulos}. */
 const S = { paso: 1, pueblo: ['roma', 'cartago'], bolsa: 'mediana', dif: 'normal', gusto: false, dGusto: [10000, 10000],
-  ej: [{}, {}], rivMano: false, editaRiv: false, filtro: 'todas', ficha: null, campo: 'llano', scroll: 0, aviso: '', rivFal: false };
+  ej: [{}, {}], rivMano: false, editaRiv: false, filtro: 'todas', ficha: null, campo: 'llano', scroll: 0, aviso: '', rivFal: false, asc: false };
 const dinero = l => S.gusto ? S.dGusto[l] : l === 0 ? BOLSAS[S.bolsa].d : Math.round(BOLSAS[S.bolsa].d * DIF[S.dif].k);
 const gasto = l => Object.keys(S.ej[l]).reduce((s, k) => s + S.ej[l][k] * precio(k, S.pueblo[l]), 0);
 const cuenta = l => Object.values(S.ej[l]).reduce((s, n) => s + n, 0);
@@ -135,7 +135,8 @@ export function accion(v) {
     case 'ficha': { const [t, l] = x.split(','); S.ficha = Dt().UNITS[t] ? { t, lado: +l || 0, vet: 'curtido' } : null; break; }
     case 'fichax': S.ficha = null; break;
     case 'campo': if (CAMPOS[x]) S.campo = x; break;
-    case 'rivfal': S.rivFal = !S.rivFal; break;   /* FA7: pliega o despliega «Elige rival» de la prueba Falange a pie */
+    case 'rivfal': S.rivFal = !S.rivFal; break;
+    case 'asc': S.asc = !S.asc; break;   /* BT1: Ásculo despliega «Ser Pirro / Ser Roma» aquí mismo (la escena carga una vez, sin su pantalla de entrada) */   /* FA7: pliega o despliega «Elige rival» de la prueba Falange a pie */
     case 'guarda': {
       if (!cuenta(0)) { S.aviso = 'Tu ejército está vacío.'; break; }
       const g = guardados(), n = NOMBRE[S.pueblo[0]] + ' · ' + den(gasto(0)) + ' ◎ · ' + cuenta(0) + ' manípulos';
@@ -165,6 +166,19 @@ export function batalla() {
   const ejercitos = [hom(0), hom(1)]; ejercitos.pueblo = S.pueblo[0];   /* SON5: el pueblo nuestro viaja en el propio arreglo: js/ui.js solo reenvía semilla, ejercitos y campo */
   ejercitos.pueblos = [S.pueblo[0], S.pueblo[1]]; ejercitos.vet = [vet(0), vet(1)];
   return { semilla: (Math.random() * 1e9) >>> 0, campo: S.campo, fac: S.pueblo[1], pueblo: S.pueblo[0], ejercitos };
+}
+/* UNA-5 · Ásculo, 279 a.C., en la batalla de siempre (js/simulador.js + js/ui-mando.js), ya no en la maqueta aparte.
+   Ficha: gobierno/historia/batallas/asculo.md. Roma según la ficha (hastati 40 %, príncipes 25, triarios 10, vélites 15, équites 10);
+   Pirro: falange, hoplitas tarentinos y aliados, ligeros, jinetes y sus elefantes en dos grupos (19 en Dionisio 20.1: 20 aquí).
+   Las cifras son unas 3 000 por bando (Dionisio da 70 000: licencia de juego, a escala). Campo mixto: el primer día hubo río y bosque (Plutarco, Pirro 21). */
+const ASCULO = {
+  roma: { hastati: 1200, principes: 720, triarii: 360, velites: 480, equites: 300 },
+  epiro: { falange: 1440, hoplitas: 720, peltastas: 360, honderos: 240, tesalios: 300, elefantes: 20 }
+};
+export function asculo(bando) {
+  const yo = bando === 'pirro' ? 'epiro' : 'roma', el = yo === 'roma' ? 'epiro' : 'roma';
+  const ejercitos = [Object.assign({}, ASCULO[yo]), Object.assign({}, ASCULO[el])]; ejercitos.pueblo = yo; ejercitos.pueblos = [yo, el];
+  return { semilla: (Math.random() * 1e9) >>> 0, campo: 'mixto', fac: el, pueblo: yo, ejercitos, escenario: 'asculo' };
 }
 
 /* ---------- pintar ---------- */
@@ -215,14 +229,16 @@ function paso1() {
     (S.gusto ? gusto(0) + gusto(1)
       : '<p class="ro-rubrica cg2-r">Dificultad · dinero del rival</p>' + tabl(Object.keys(DIF).map(d => [d, DIF[d].n, DIF[d].d]), S.dif, 'dif')) +
     (g.length ? '<p class="ro-rubrica cg2-r">Mis ejércitos</p><div class="cg2-guard">' + g.map((x, i) => '<div><button class="chip" data-act="escel" data-v="carga:' + i + '">' + esc(x.n) + '</button><button class="cg2-bx" data-act="escel" data-v="borra:' + i + '" aria-label="Borrar">×</button></div>').join('') + '</div>' : '') +
-    '<p class="ro-rubrica cg2-r">Pruebas rápidas</p><div class="cg2-pruebas"><a class="esc-testudo" href="gobierno/maquetas/a-pie/"><span><b>Testudo a pie</b><small>Cruza el campo bajo los venablos</small></span><i></i></a>' +
-    '<button class="esc-falange' + (S.rivFal ? ' on' : '') + '" data-act="escel" data-v="rivfal:" aria-expanded="' + S.rivFal + '"><span><b>Falange a pie</b><small>Elige entre cuatro rivales</small></span><i></i></button>' + (S.rivFal ? rivalesFalange() : '') +
-    '<a class="esc-lucha esc-manipulo" href="gobierno/maquetas/bloque/"><span><b>Manípulo a pie</b><small>Dibuja el frente y manda el bloque</small></span><i></i></a>' +
-    '<a class="esc-lucha esc-asculo" href="gobierno/maquetas/bloque/index.html?formacion=combinada&amp;escenario=asculo"><span><b>Ásculo, 279 a.C.</b><small>Falange, manípulos y tiradores: sé Pirro o Roma</small></span><i></i></a></div>';   /* UN3: la escaramuza combinada de ES2–ES4 (contrato del parte ES2) */
+    '<p class="ro-rubrica cg2-r">Batalla histórica</p><div class="cg2-pruebas">' +   /* UNA-5: fuera «Pruebas rápidas» (muro, a pie y falange a pie eran páginas aparte; lo suyo ya está en la batalla de siempre) */
+    '<button class="esc-lucha esc-asculo esc-pliega' + (S.asc ? ' on' : '') + '" data-act="escel" data-v="asc:" aria-expanded="' + S.asc + '"><span><b>Ásculo, 279 a.C.</b><small>Falange, manípulos y tiradores: sé Pirro o Roma</small></span><i></i></button>' + (S.asc ? bandosAsculo() : '') + '</div>';   /* UN3: la escaramuza combinada de ES2–ES4 (contrato del parte ES2) */
 }
+/* VIVA-6 (D16): «Muro hoplita», la batalla viva, abre la maqueta del muro (?juego=1 pone «Volver al juego»). El dibujo: dos filas de escudos frente a frente */
+const MURO_SVG = '<svg class="esc-ico" viewBox="0 0 48 32" aria-hidden="true">' + [6, 18, 30, 42].map(x => '<circle cx="' + x + '" cy="8" r="5.5" fill="#a33a22" stroke="#3c230a" stroke-width="1.2"/><circle cx="' + x + '" cy="24" r="5.5" fill="#c9a25a" stroke="#3c230a" stroke-width="1.2"/>').join('') + '<path d="M2 16h44" stroke="#3c230a" stroke-width="1" stroke-dasharray="2 2"/></svg>';
 /* LP3: «Manípulo a pie» sustituye a «Lucha a pie» (aprobado por el usuario: «A, cuando salga LP3»); usa el estilo de esc-lucha.
    FA7: los cuatro rivales de la prueba Falange a pie; cada uno abre la maqueta con ?rival= */
 const RIV_FAL = [['manipulos', 'Manípulos', 'Romanos con pila'], ['caballeria', 'Caballería', 'Busca tu flanco'], ['elefantes', 'Elefantes', 'Se estrellan o te abren'], ['falange', 'Falange', 'Muro contra muro']];
+const ASC_B = [['pirro', 'Ser Pirro', 'Tu falange, tus hoplitas y 20 elefantes'], ['roma', 'Ser Roma', 'La legión de los cónsules contra el rey']];
+const bandosAsculo = () => '<div class="esc-rv"><p class="esc-rv-t">Elige bando</p><div class="esc-rv-g">' + ASC_B.map(([k, n, d]) => '<button class="esc-rv-b" type="button" data-act="escempieza" data-v="asculo:' + k + '"><b>' + n + '</b><small>' + d + '</small></button>').join('') + '</div></div>';
 const rivalesFalange = () => '<div class="esc-rv"><p class="esc-rv-t">Elige rival</p><div class="esc-rv-g">' + RIV_FAL.map(([k, n, d]) => '<a class="esc-rv-b" href="gobierno/maquetas/falange/?rival=' + k + '"><b>' + n + '</b><small>' + d + '</small></a>').join('') + '</div></div>';
 function paso3() {
   const rotulo = '<p class="cg2-nota">' + (S.rivMano ? 'Ejército retocado por ti.' : 'La máquina ha comprado un ejército típico de ' + NOMBRE[S.pueblo[1]] + ' con su dinero.') + '</p>';

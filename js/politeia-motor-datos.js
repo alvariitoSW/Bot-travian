@@ -1,0 +1,258 @@
+/* AQVILA — PN1 Politeia, motor nuevo: DATOS (sin lógica). Calendario, personas, crisis, acciones, hilos y textos de crónica.
+   Cada pieza de época lleva `etiqueta` (histórico | probable | licencia de juego) y `fuente`. Ver gobierno/specs/PL10-PN1.md.
+   Provisional: todos los números (costes, efectos, rentas) se ajustan aquí, no en las reglas. */
+(function (root) {
+  'use strict';
+  const SIN_CASA = 'sin casa', LJ = 'licencia de juego', INV = 'Invención del juego (nombre inventado)';
+
+  // 12 estaciones jugadas + cierre en 479. `linea` = lo que cuenta la crónica al llegar. La estación de cada paso es licencia de juego salvo nota.
+  const CALENDARIO = [
+    { anio: -594, estacion: 'primavera', nombre: 'Arcontado de Solón', crisis: [{ tipo: 'deudas', nivel: 1 }, { tipo: 'deudas', nivel: 1 }, { tipo: 'hambre', nivel: 2 }, { tipo: 'revuelta', nivel: 2 }], etiqueta: 'histórico', fuente: 'Aristóteles, Const. Aten. 5–6; Plutarco, Solón 14–15',
+      linea: 'Atenas, 594 a.C. Eres arconte y las deudas ahogan a los campesinos.' },
+    { anio: -594, estacion: 'verano', nombre: 'Salamina', crisis: { tipo: 'guerra', nivel: 1 }, etiqueta: 'probable', fuente: 'Plutarco, Solón 8–10',
+      linea: 'Megara sigue dueña de Salamina. La ciudad pide una decisión.' },
+    { anio: -590, estacion: 'invierno', nombre: 'Tras las reformas', crisis: [{ tipo: 'guerra', nivel: 2 }, { tipo: 'guerra', nivel: 1 }, { tipo: 'hambre', nivel: 1 }, { tipo: 'peste', nivel: 2 }], etiqueta: 'probable', fuente: 'Aristóteles, Const. Aten. 13',
+      linea: 'Las reformas no contentan a nadie del todo. En el puerto, cerrado por el invierno, se murmura.' },
+    { anio: -561, estacion: 'verano', nombre: 'Pisístrato pide guardia', crisis: { tipo: 'revuelta', nivel: 1 }, etiqueta: 'histórico', fuente: 'Heródoto 1.59–60; Aristóteles, Const. Aten. 14',
+      linea: 'Pisístrato se presenta herido ante la asamblea y pide una guardia.' },
+    { anio: -546, estacion: 'otoño', nombre: 'Pisístrato, tirano', crisis: [{ tipo: 'revuelta', nivel: 1 }, { tipo: 'revuelta', nivel: 1 }, { tipo: 'deudas', nivel: 1 }, { tipo: 'hambre', nivel: 1 }], etiqueta: 'histórico', fuente: 'Heródoto 1.62–64; Aristóteles, Const. Aten. 15',
+      linea: 'Pisístrato vuelve por tercera vez y la ciudad queda dividida.' },
+    { anio: -514, estacion: 'verano', nombre: 'La conjura de las Panateneas', crisis: { tipo: 'revuelta', nivel: 1 }, etiqueta: 'histórico', fuente: 'Tucídides 6.54–59; Aristóteles, Const. Aten. 18',
+      linea: 'En las Panateneas, Harmodio y Aristogitón matan a Hiparco.' },
+    { anio: -508, estacion: 'otoño', nombre: 'Clístenes e Iságoras', crisis: [{ tipo: 'revuelta', nivel: 1 }, { tipo: 'revuelta', nivel: 1 }, { tipo: 'guerra', nivel: 1 }, { tipo: 'peste', nivel: 1 }], etiqueta: 'histórico', fuente: 'Heródoto 5.66–72; Aristóteles, Const. Aten. 20',
+      linea: 'Clístenes e Iságoras se disputan la ciudad. Cleómenes de Esparta se acerca.' },
+    { anio: -506, estacion: 'primavera', nombre: 'Beocios y calcidios', crisis: { tipo: 'guerra', nivel: 1 }, etiqueta: 'histórico', fuente: 'Heródoto 5.74–77',
+      linea: 'Beocios y calcidios atacan a la vez. Atenas se defiende como ciudad libre.' },
+    { anio: -490, estacion: 'otoño', nombre: 'Maratón', crisis: [{ tipo: 'revuelta', nivel: 2 }, { tipo: 'revuelta', nivel: 2 }, { tipo: 'guerra', nivel: 2 }, { tipo: 'hambre', nivel: 2 }], etiqueta: 'histórico', fuente: 'Heródoto 6.102–117',
+      linea: 'Los persas desembarcan en Maratón.' },
+    { anio: -483, estacion: 'primavera', nombre: 'La veta de plata', crisis: { tipo: 'deudas', nivel: 1 }, etiqueta: 'histórico', fuente: 'Heródoto 7.144; Aristóteles, Const. Aten. 22',
+      linea: 'Aparece plata en las minas del Laurión y todos discuten qué hacer con ella.' },
+    { anio: -480, estacion: 'verano', nombre: 'La flota', crisis: [{ tipo: 'revuelta', nivel: 1 }, { tipo: 'revuelta', nivel: 1 }, { tipo: 'deudas', nivel: 1 }, { tipo: 'peste', nivel: 1 }], etiqueta: 'histórico', fuente: 'Heródoto 7.139–144, 8.40–41',
+      linea: 'Jerjes avanza. Temístocles pide confiar en las naves.' },
+    { anio: -480, estacion: 'otoño', nombre: 'Salamina', crisis: { tipo: 'guerra', nivel: 3 }, etiqueta: 'histórico', fuente: 'Heródoto 8.56–96',
+      linea: 'La ciudad está evacuada y la flota espera en Salamina.' }
+  ];
+  const CIERRE = { anio: -479, etiqueta: 'histórico', fuente: 'Heródoto 9.1–106 (Platea y Mícale)', linea: 'En 479 los persas se retiran. La ciudad sigue en pie.' };
+
+  // Efecto de cada estación al cerrar: grano (cosecha en otoño, consumo mayor en invierno) y renta base. Provisional.
+  const ESTACION = {
+    primavera: { grano: -8, plata: 9 }, verano: { grano: -8, plata: 9 },
+    otoño: { grano: 16, plata: 10, mala: 0.3, malaGrano: -24 }, invierno: { grano: -12, plata: 9 }
+  };
+
+  // Personas. `bando`: llanura | costa | montana | null. `muerteHist`: año histórico si se conoce (null: sin dato, vale el riesgo por edad).
+  const PERSONAS = [
+    { id: 'solon', nombre: 'Solón', nacio: -634, muerteHist: -558, casa: 'codro', bando: null, real: true, etiqueta: 'histórico', fuente: 'Plutarco, Solón 1, 32; Diógenes Laercio 1.62 (fechas aproximadas)' },
+    { id: 'focilo', nombre: 'Fócilo', nacio: -614, muerteHist: null, casa: 'codro', bando: null, real: false, etiqueta: LJ, fuente: INV + '; hijo de Solón, que no consta en las fuentes' },
+    { id: 'megacles', nombre: 'Megacles', nacio: -624, muerteHist: null, casa: 'alcmeonidas', bando: 'costa', real: true, etiqueta: 'probable', fuente: 'Heródoto 1.59–61, 6.125–131 (el de 594 es probable)' },
+    { id: 'licurgo', nombre: 'Licurgo', nacio: -620, muerteHist: null, casa: 'boutadas', bando: 'llanura', real: true, etiqueta: 'histórico', fuente: 'Heródoto 1.59; Aristóteles, Const. Aten. 13' },
+    { id: 'pisistrato', nombre: 'Pisístrato', nacio: -600, muerteHist: -527, casa: 'pisistratidas', bando: 'montana', real: true, etiqueta: 'histórico', fuente: 'Heródoto 1.59–64; Aristóteles, Const. Aten. 14–17 (fechas discutidas)' },
+    { id: 'hipias', nombre: 'Hipias', nacio: -570, muerteHist: -490, casa: 'pisistratidas', bando: 'montana', real: true, etiqueta: 'probable', fuente: 'Tucídides 6.54–59; Heródoto 5.55–65, 6.107' },
+    { id: 'hiparco', nombre: 'Hiparco', nacio: -566, muerteHist: -514, casa: 'pisistratidas', bando: 'montana', real: true, etiqueta: 'histórico', fuente: 'Tucídides 6.54–59' },
+    { id: 'clistenes', nombre: 'Clístenes', nacio: -565, muerteHist: null, casa: 'alcmeonidas', bando: 'costa', real: true, etiqueta: 'probable', fuente: 'Heródoto 5.66–69; Aristóteles, Const. Aten. 20–21' },
+    { id: 'isagoras', nombre: 'Iságoras', nacio: -560, muerteHist: null, casa: 'boutadas', bando: 'llanura', real: true, etiqueta: 'probable', fuente: 'Heródoto 5.66–74' },
+    { id: 'milciades', nombre: 'Milcíades', nacio: -550, muerteHist: -489, casa: 'filaidas', bando: 'llanura', real: true, etiqueta: 'histórico', fuente: 'Heródoto 6.103–136' },
+    { id: 'aristides', nombre: 'Arístides', nacio: -530, muerteHist: -467, casa: 'aristides', bando: 'llanura', real: true, etiqueta: 'probable', fuente: 'Plutarco, Arístides 1–7 (fechas aproximadas)' },
+    { id: 'temistocles', nombre: 'Temístocles', nacio: -524, muerteHist: -459, casa: 'temistocles', bando: 'costa', real: true, etiqueta: 'probable', fuente: 'Heródoto 7.143–144, 8; Plutarco, Temístocles 1–3 (fechas aproximadas)' },
+    { id: 'timon', nombre: 'Timón', nacio: -620, muerteHist: null, casa: SIN_CASA, bando: 'llanura', real: false, etiqueta: LJ, fuente: INV + '; el campesino endeudado de la época' }
+  ];
+
+  // Nombres inventados para hijos y sucesores (licencia de juego). Casas nobles inventadas para sucesores del bando.
+  const NOMBRES = ['Dropides', 'Calias', 'Eumelo', 'Lisias', 'Mnesarco', 'Nicias', 'Aristón', 'Cleóbulo', 'Dinómenes', 'Eurícrates', 'Fedón', 'Glaucón'];
+  const CASAS_INV = ['Eumólpidas', 'Fíbalidas', 'Cerícidas', 'Butadas', 'Saminias'];
+
+  // Crisis: lugar donde se atiende, coste y efecto en bandos. `a` es la salida principal; `b` la alternativa.
+  // derrota: id de la derrota que nace si llega a nivel 3 sin atender (revuelta: d4 si concordia < 25, si no d3).
+  const CRISIS = {
+    hambre: { nombre: 'Hambre', derrota: 'd6', etiqueta: LJ, fuente: 'Heródoto 7.147; Aristóteles, Const. Aten. 16 (la escasez de grano era un riesgo real)',
+      a: { lugar: 'puerto', texto: 'Comprar grano a los mercaderes del Ponto', coste: { plata: 16 }, ef: { ciudad: { grano: 25 }, bandos: { costa: 4 } } },
+      b: { lugar: 'consejo', texto: 'Requisar grano de los graneros nobles', coste: {}, ef: { ciudad: { grano: 15, concordia: -2 }, bandos: { llanura: -5, montana: 5 } } } },
+    deudas: { nombre: 'Deudas', derrota: 'd3', etiqueta: 'histórico', fuente: 'Aristóteles, Const. Aten. 2, 5–6; Plutarco, Solón 13–15',
+      a: { lugar: 'asamblea', texto: 'Cancelar las deudas ante la asamblea', coste: { plata: 5 }, ef: { ciudad: { concordia: 2 }, bandos: { montana: 8, llanura: -6 } } },
+      b: { lugar: 'casas', texto: 'Pactar plazos con los acreedores', coste: { plata: 16 }, ef: { bandos: { costa: 4, montana: 2 } } } },
+    guerra: { nombre: 'Guerra', derrota: 'd5', etiqueta: 'histórico', fuente: 'Heródoto 5.74–77, 6.102–117, 8.40–96',
+      a: { lugar: 'consejo', texto: 'Armar la leva de los ciudadanos', coste: { plata: 11, grano: 9 }, ef: { bandos: { montana: 5, costa: -3 } } },
+      b: { lugar: 'puerto', texto: 'Fletar naves de guerra', coste: { plata: 15 }, ef: { bandos: { costa: 8, montana: -2 } } } },
+    revuelta: { nombre: 'Revuelta', derrota: 'd3', etiqueta: 'histórico', fuente: 'Aristóteles, Const. Aten. 13–14; Heródoto 1.59–60',
+      a: { lugar: 'asamblea', texto: 'Escuchar a los descontentos en la asamblea', coste: { plata: 5 }, ef: { ciudad: { concordia: 3 }, bandos: { montana: 5, llanura: -4 } } },
+      b: { lugar: 'ágora', texto: 'Repartir pan en el ágora', coste: { grano: 12 }, ef: { bandos: { montana: 3 } } } },
+    peste: { nombre: 'Peste', derrota: 'd9', etiqueta: LJ, fuente: 'Tucídides 2.47–54 (la peste de 430 sirve de modelo; no consta en estas fechas)',
+      a: { lugar: 'santuario', texto: 'Sacrificio por la ciudad en el santuario', coste: { plata: 10 }, ef: { ciudad: { piedad: 15 } } },
+      b: { lugar: 'ágora', texto: 'Cerrar el mercado para frenar el contagio', coste: { plata: 7 }, ef: { ciudad: { concordia: -3, piedad: 5 } } } }
+  };
+
+  // Acciones sueltas. `req` lo comprueba el motor. `ef`: efecto sobre la ciudad y los bandos.
+  const ACCIONES = [
+    { id: 'gravar', lugar: 'ágora', texto: 'Gravar el comercio del ágora', coste: {}, ef: { ciudad: { plata: 12 }, bandos: { costa: -5, montana: 2 } } },
+    { id: 'prestamo', lugar: 'casas', texto: 'Pedir un préstamo a una casa noble', coste: {}, ef: { ciudad: { plata: 15, concordia: -4 }, bandos: { llanura: 3 } } },
+    { id: 'comerciar', lugar: 'puerto', texto: 'Comerciar grano del Ponto', coste: { plata: 8 }, ef: { ciudad: { grano: 14 } } },
+    { id: 'ofrenda', lugar: 'santuario', texto: 'Hacer una ofrenda a los dioses', coste: { plata: 4 }, ef: { ciudad: { piedad: 10 } } },
+    { id: 'salud', lugar: 'santuario', texto: 'Ofrenda por la salud del gobernante', coste: { plata: 5 }, req: 'enfermo', ef: { ciudad: { piedad: 3 } } },
+    { id: 'discurso', lugar: 'asamblea', texto: 'Hablar ante la asamblea', coste: {}, ef: { ciudad: { concordia: 3 }, bandos: { llanura: 2, costa: 2, montana: 2 } } },
+    { id: 'favor_llanura', lugar: 'casas', texto: 'Honrar a las casas de la Llanura', coste: { plata: 5 }, ef: { bandos: { llanura: 12, costa: -2, montana: -2 } } },
+    { id: 'favor_costa', lugar: 'casas', texto: 'Honrar a las casas de la Costa', coste: { plata: 5 }, ef: { bandos: { costa: 12, llanura: -2, montana: -2 } } },
+    { id: 'favor_montana', lugar: 'casas', texto: 'Honrar a las casas de la Montaña', coste: { plata: 5 }, ef: { bandos: { montana: 12, llanura: -2, costa: -2 } } },
+    { id: 'boda', lugar: 'casas', texto: 'Concertar una boda con una casa noble', coste: { plata: 10 }, req: 'boda', ef: { bandos: {} } },
+    { id: 'educar', lugar: 'casa', texto: 'Educar al heredero', coste: { plata: 4 }, req: 'educar', ef: {} },
+    { id: 'presentar', lugar: 'asamblea', texto: 'Presentar al heredero en la asamblea', coste: {}, req: 'presentar', ef: {} },
+    { id: 'retirar', lugar: 'casa', texto: 'Retirarte y ceder el gobierno al heredero', coste: {}, req: 'retirar', ef: {} }
+  ];
+  const CERRAR = { id: 'cerrar', lugar: 'casa', texto: 'Volver a casa y cerrar la estación', coste: {} };
+
+  // Hilos (ganchos de RD11). Cada etapa sale al llegar al paso del calendario indicado. `siMuerto`: texto si la persona ya no vive.
+  const HILOS = [
+    { id: 'campesino', persona: 'timon', etiqueta: LJ, fuente: INV, etapas: [
+      { paso: 0, texto: 'Timón, un campesino endeudado de la Llanura, te espera a la puerta con sus hijos.' },
+      { paso: 8, texto: 'Un nieto de Timón marcha como hoplita hacia Maratón. Su familia no ha olvidado quién canceló las deudas.', siMuerto: 'Un nieto de Timón marcha como hoplita hacia Maratón. Su familia no ha olvidado quién canceló las deudas.' }] },
+    { id: 'megacles', persona: 'megacles', etiqueta: 'probable', fuente: 'Heródoto 1.59–61', etapas: [
+      { paso: 0, texto: 'Megacles, jefe de la Costa, te mide desde el fondo de la asamblea.' },
+      { paso: 3, texto: 'Megacles se alía con Licurgo contra Pisístrato.', siMuerto: 'Los alcmeónidas, sin su viejo jefe Megacles, se alían con Licurgo contra Pisístrato.' }] },
+    { id: 'pisistrato', persona: 'pisistrato', etiqueta: 'histórico', fuente: 'Plutarco, Solón 1; Heródoto 1.59–60', etapas: [
+      { paso: 0, texto: 'El joven Pisístrato, pariente tuyo, escucha todo lo que dices en la asamblea.' },
+      { paso: 3, texto: 'Pisístrato, ya hombre, se muestra herido y pide una guardia al pueblo.', siMuerto: 'Pisístrato ya no está: la Montaña busca un nuevo jefe y otros recuerdan su guardia.' }] }
+  ];
+
+  // Los hilos de la gente de la calle, contados por el cronista (tercera persona). Se casan por id de hilo y número de etapa.
+  const HILOS_CRONISTA = { campesino: ['Timón, un campesino endeudado de la Llanura, esperaba a la puerta del arconte con sus hijos.', 'Un nieto de Timón marchó como hoplita hacia Maratón.'],
+    megacles: ['Megacles, jefe de la Costa, medía al arconte desde el fondo de la asamblea.', 'Megacles se alió con Licurgo contra Pisístrato.'],
+    pisistrato: ['El joven Pisístrato, pariente del arconte, escuchaba todo lo que se decía en la asamblea.', 'Pisístrato, ya hombre, se mostró herido y pidió una guardia al pueblo.'] };
+  HILOS.forEach(h => h.etapas.forEach((e, i) => { e.cronista = HILOS_CRONISTA[h.id][i]; }));
+  // Textos de crónica. Marcas {n}, {nombre}, {edad}, {tipo} las rellena el motor.
+  const TEXTOS = {
+    salto: 'Pasan {n} años.',
+    muerte: '{nombre} muere a los {edad} años.',
+    enferma: '{nombre} cae enfermo.',
+    cura: '{nombre} se recupera.',
+    sucesion: '{nombre} toma el gobierno de la ciudad.',
+    retiro: '{nombre} cede el gobierno y se retira a su casa.',
+    avisoSucesion: 'La gente pregunta quién vendrá después de ti.',
+    resuelta: 'La crisis de {tipo} queda atrás.',
+    aviso3: {
+      hambre: 'El hambre es ya extrema: si no se atiende, la ciudad se despoblará.',
+      deudas: 'Las deudas son insoportables: si no se atienden, un hombre fuerte tomará el poder.',
+      guerra: 'El enemigo está a las puertas: si no se atiende, la ciudad será conquistada.',
+      revuelta: 'La revuelta está a punto de estallar: si no se atiende, habrá golpe o guerra civil.',
+      peste: 'La peste lo invade todo: si no se atiende, se hablará de castigo divino.'
+    },
+    derrota: {
+      d1: { nombre: 'Ostracismo', texto: 'La asamblea escribe tu nombre en los óstraka y te destierra diez años. Dejas Atenas.' },
+      d2: { nombre: 'Asesinato', texto: 'Un bando abandonado por completo te hace asesinar. Tu gobierno termina en sangre.' },
+      d3: { nombre: 'Golpe de un tirano', texto: 'Un hombre fuerte aprovecha el desorden y toma la ciudad. Dejas de gobernar.' },
+      d4: { nombre: 'Guerra civil', texto: 'Sin concordia, los bandos toman las armas y la ciudad se parte.' },
+      d5: { nombre: 'Conquista', texto: 'El enemigo entra en la ciudad. Atenas deja de ser libre.' },
+      d6: { nombre: 'Hambre y despoblación', texto: 'Sin grano, las familias se marchan. La ciudad se vacía.' },
+      d7: { nombre: 'Bancarrota', texto: 'La ciudad no puede pagar lo que debe. Los acreedores toman el mando.' },
+      d8: { nombre: 'Juicio y condena', texto: 'El tribunal te declara culpable y te impone una multa que no puedes pagar. Tu nombre cae en desgracia.' },
+      d9: { nombre: 'Peste y sacrilegio', texto: 'La peste se lleva a la mitad de la gente y se te culpa de haber ofendido a los dioses.' },
+      d10: { nombre: 'Desastre naval', texto: 'Otra flota se hunde y Atenas se queda sin mar. Sin naves, la ciudad no tiene defensa ni comercio.' },
+      d11: { nombre: 'Casa extinguida', texto: 'No queda quien te suceda. Tu casa se extingue y otra gobernará Atenas.' }
+    },
+    final: { ciudad_libre: 'Llegas a 479 con la ciudad en pie y libre. Atenas recordará a quienes la gobernaron.' }
+  };
+
+  // Deriva por cierre y por salto de años. `apoyo`: hacia donde tira el apoyo de los bandos en cada salto (provisional).
+  const DERIVA = { apoyo: 50, piedad: 3, concordiaMal: -8, concordiaBien: 2 };
+  // Segunda crisis al azar al llegar a una estación (licencia de juego): probabilidad, tipos y probabilidad de nivel 2.
+  const EXTRA = { n: 3, prob: 0.9, alto: 0.6, tipos: ['hambre', 'deudas', 'guerra', 'revuelta', 'peste'] };
+  // ---- PN2 (gobierno/specs/PL10-PN2.md). Todos los números son provisionales. ----
+  // Acciones nuevas sueltas; `req` lo comprueba el motor (naves, expedicion, devolver, juicio_amigos, juicio_pagar).
+  ACCIONES.push(
+    { id: 'naves', lugar: 'puerto', texto: 'Encargar veinte naves al astillero', coste: { plata: 15 }, etiqueta: LJ, fuente: 'Heródoto 7.144 (la flota de Temístocles); la cuenta de naves es licencia de juego', ef: { ciudad: { naves: 20 } } },
+    { id: 'expedicion', lugar: 'puerto', texto: 'Mandar una expedición de saqueo por mar', coste: { plata: 5 }, req: 'expedicion', etiqueta: 'histórico', fuente: 'Heródoto 6.132–136 (la expedición de Milcíades a Paros, que acabó en juicio)', ef: {} },
+    { id: 'devolver', lugar: 'casas', texto: 'Devolver un préstamo a las casas nobles', coste: { plata: 18 }, req: 'devolver', ef: {} },
+    { id: 'juicio_amigos', lugar: 'ágora', texto: 'Pedir a tus amigos que hablen en tu juicio', coste: {}, req: 'juicio_amigos', etiqueta: 'histórico', fuente: 'Heródoto 6.136 (Milcíades, juzgado tras Paros)', ef: {} },
+    { id: 'juicio_pagar', lugar: 'ágora', texto: 'Pagar la multa y cerrar el juicio', coste: { plata: 20 }, req: 'juicio_pagar', etiqueta: 'histórico', fuente: 'Heródoto 6.136 (la multa de cincuenta talentos)', ef: {} }
+  );
+  // Leyes: se votan en la asamblea (pasa si 2 de 3 bandos tienen apoyo ≥ 45). `contra`: el bando que la odia.
+  const LEYES = [
+    { id: 'seisactia', nombre: 'Quitar las cargas', accion: 'Proponer quitar las cargas (las deudas por la persona)', pasos: [0, 1], coste: { plata: 5 }, ef: { bandos: { montana: 8, llanura: -8 } }, bajaDeudas: true, contra: 'llanura', etiqueta: 'histórico', fuente: 'Aristóteles, Const. Aten. 6; Plutarco, Solón 15' },
+    { id: 'clases', nombre: 'Las cuatro clases por renta', accion: 'Proponer las cuatro clases por renta', pasos: [0, 2], coste: {}, ef: { bandos: { llanura: 4, montana: -2 } }, contra: 'montana', etiqueta: 'histórico', fuente: 'Aristóteles, Const. Aten. 7' },
+    { id: 'heliea', nombre: 'Apelar al tribunal del pueblo', accion: 'Proponer la apelación al tribunal del pueblo', pasos: [0, 4], coste: {}, ef: { bandos: { montana: 5 } }, contra: 'llanura', etiqueta: 'histórico', fuente: 'Aristóteles, Const. Aten. 9' },
+    { id: 'tribus', nombre: 'Las diez tribus', accion: 'Proponer las diez tribus', pasos: [6, 8], coste: {}, ef: { ciudad: { concordia: 5 }, bandos: { costa: 6, llanura: -6 } }, contra: 'llanura', etiqueta: 'histórico', fuente: 'Heródoto 5.66–69; Aristóteles, Const. Aten. 21' },
+    { id: 'naval', nombre: 'La plata del Laurión, a las naves', accion: 'Proponer gastar la plata del Laurión en naves', pasos: [9, 10], coste: {}, ef: { ciudad: { naves: 100 }, bandos: { costa: 8, montana: 4, llanura: -6 } }, contra: 'llanura', etiqueta: 'histórico', fuente: 'Heródoto 7.144; Aristóteles, Const. Aten. 22.7' }
+  ];
+  // Obras públicas (para «edad de oro»): plata 15, piedad +5, concordia +3.
+  const OBRA_EF = { coste: { plata: 15 }, ef: { ciudad: { piedad: 5, concordia: 3 } } };
+  const OBRAS = [
+    { id: 'panateneas', nombre: 'La fiesta de las Panateneas', accion: 'Instituir la fiesta mayor de las Panateneas', lugar: 'santuario', desde: 3, etiqueta: 'probable', fuente: 'Eusebio, Crónica; escolio a Elio Arístides (tradición tardía, h. 566)' },
+    { id: 'olimpieo', nombre: 'Templo de Zeus Olímpico', accion: 'Levantar el templo de Zeus Olímpico', lugar: 'ágora', desde: 4, etiqueta: 'histórico', fuente: 'Aristóteles, Política 1313b' },
+    { id: 'tragedia', nombre: 'El concurso de tragedia', accion: 'Abrir el concurso de tragedia de Tespis', lugar: 'ágora', desde: 4, etiqueta: 'probable', fuente: 'Marmor Parium A43' },
+    { id: 'eneacruno', nombre: 'La fuente de nueve caños', accion: 'Construir la fuente de nueve caños', lugar: 'santuario', desde: 4, etiqueta: 'probable', fuente: 'Tucídides 2.15' }
+  ].map(o => Object.assign({}, OBRA_EF, o));
+  const RUTAS = [
+    { id: 'ponto', nombre: 'La ruta del mar Negro', accion: 'Abrir la ruta del grano del mar Negro', coste: { plata: 10 }, renta: 2, etiqueta: 'probable', fuente: 'Heródoto 7.147 (el grano del Ponto llegaba a Atenas); la renta es licencia de juego' },
+    { id: 'egipto', nombre: 'La ruta de Náucratis', accion: 'Abrir la ruta a Náucratis, en Egipto', coste: { plata: 10 }, renta: 2, etiqueta: 'probable', fuente: 'Heródoto 2.178 (Náucratis, puerto de los griegos); la renta es licencia de juego' },
+    { id: 'occidente', nombre: 'La ruta de Sicilia e Italia', accion: 'Abrir la ruta de Sicilia e Italia', coste: { plata: 10 }, renta: 2, etiqueta: LJ, fuente: 'Comercio con Occidente: licencia de juego' }
+  ];
+  const COLONIAS = [
+    { id: 'sigeo', nombre: 'Sigeo', accion: 'Enviar colonos a Sigeo', coste: { plata: 12, grano: 10 }, desde: 2, ef: { ciudad: { concordia: 2 } }, etiqueta: 'histórico', fuente: 'Heródoto 5.94–95' },
+    { id: 'quersoneso', nombre: 'El Quersoneso', accion: 'Enviar colonos al Quersoneso', coste: { plata: 12, grano: 10 }, desde: 2, ef: { ciudad: { concordia: 2 } }, etiqueta: 'histórico', fuente: 'Heródoto 6.34–36 (Milcíades el Viejo)' },
+    { id: 'lemnos', nombre: 'Lemnos', accion: 'Enviar colonos a Lemnos', coste: { plata: 12, grano: 10 }, desde: 2, ef: { ciudad: { concordia: 2 } }, etiqueta: 'histórico', fuente: 'Heródoto 6.137–140' }
+  ];
+  const ISLAS = ['ceos:Ceos', 'naxos:Naxos', 'citnos:Citnos', 'serifos:Serifos', 'sifnos:Sifnos', 'melos:Melos'].map(x => { const [id, nombre] = x.split(':'); return { id, nombre, accion: 'Ganar la alianza de ' + nombre, coste: { plata: 10 }, desde: 8, naves: 50, etiqueta: 'histórico', fuente: 'Heródoto 8.46 (islas con naves en Salamina); que se alíe contigo es licencia de juego' }; });
+  // «Lo que pasó de verdad» en cada paso (una línea corta y su fuente).
+  const DEVERDAD = [
+    ['Solón cancela las deudas y reparte a los ciudadanos en cuatro clases.', 'Aristóteles, Const. Aten. 6–7'],
+    ['Atenas gana Salamina a Megara.', 'Plutarco, Solón 8–10 (probable)'],
+    ['Solón se va diez años de viaje y vuelven las peleas, con años sin arconte.', 'Heródoto 1.29; Aristóteles, Const. Aten. 11, 13'],
+    ['Pisístrato pide guardia y toma la acrópolis.', 'Heródoto 1.59'],
+    ['Pisístrato vence en Palene y gobierna hasta su muerte, en 527.', 'Heródoto 1.62–64'],
+    ['Harmodio y Aristogitón matan a Hiparco.', 'Tucídides 6.54–59'],
+    ['Clístenes crea las diez tribus y Cleómenes es expulsado.', 'Heródoto 5.66–72'],
+    ['Atenas vence a beocios y calcidios el mismo día.', 'Heródoto 5.77'],
+    ['Maratón: los atenienses vencen a los persas con Milcíades.', 'Heródoto 6.102–117'],
+    ['La plata del Laurión se gasta en naves.', 'Heródoto 7.144'],
+    ['Atenas se evacúa a Trecén, Egina y Salamina.', 'Heródoto 8.40–41'],
+    ['Victoria griega en Salamina.', 'Heródoto 8.83–96']
+  ];
+  CALENDARIO.forEach((c, i) => { c.deVerdad = { texto: DEVERDAD[i][0], fuente: DEVERDAD[i][1] }; });
+  CIERRE.deVerdad = { texto: 'Los griegos vencen en Platea y en Mícale.', fuente: 'Heródoto 9' };
+  Object.assign(TEXTOS, {
+    guia: 'La época dura 12 estaciones, de 594 a 479 a.C. Pierdes si una crisis llega a lo más alto sin atender, si te destierran, te condenan, te matan o tu casa se queda sin sucesor. Morir de viejo no es perder.',
+    juicioExpedicion: 'La expedición fracasa y los rivales te citan en el tribunal. Hay testigos en contra.',
+    botin: 'La expedición vuelve con botín.',
+    deroga: 'Cae la ley «{nombre}».',
+    avisoD1: 'Óstraka con tu nombre en el suelo del ágora.',
+    avisoD2: 'Hombres con puñal bajo el manto; tu guardia murmura.',
+    avisoD7: 'Remeros sentados en el muelle sin cobrar.',
+    avisoD8: 'Te citan en el tribunal; hay testigos en contra.',
+    avisoD10: 'Se pierde media flota; otro desastre dejará a la ciudad sin mar.'
+  });
+  // ---- PN2, encargo 3: finales y tramas (PL10-PN2 §6–7; PL9-diseno §2.8). Orden = prioridad. Las condiciones viven en el motor. ----
+  // `etiqueta`: la condición del final es licencia de juego; `modelo` y `fuente` son el caso histórico en que se inspira.
+  const FINALES = [
+    { id: 'salvador', nombre: 'El salvador', legado: 'Las naves de Salamina', modelo: 'Temístocles en Salamina', fuente: 'Heródoto 8.83–96', etiqueta: LJ,
+      texto: 'Cuando los persas llegaron, las naves del arconte los esperaban en el estrecho. Atenas se salvó en el mar y su nombre pasó a los cantos.' },
+    { id: 'democracia', nombre: 'El padre de la democracia', legado: 'Las diez tribus', modelo: 'Clístenes y las diez tribus', fuente: 'Heródoto 5.66–69; Aristóteles, Const. Aten. 20–21', etiqueta: LJ,
+      texto: 'El arconte dio la ciudad al pueblo y repartió a los hombres en diez tribus nuevas. Desde entonces manda la asamblea y no queda sitio para un tirano.' },
+    { id: 'legislador', nombre: 'El legislador', legado: 'Tus leyes, en tablas de madera', modelo: 'Solón y sus leyes', fuente: 'Aristóteles, Const. Aten. 7–12', etiqueta: LJ,
+      texto: 'Sus leyes se escribieron en tablas de madera y la ciudad las respetó. Mucho después se seguía citando lo que ordenó.' },
+    { id: 'hegemonia', nombre: 'La hegemonía', legado: 'Una liga de islas', modelo: 'La Liga de Delos, 478 a.C.', fuente: 'Tucídides 1.96', etiqueta: LJ,
+      texto: 'Las islas del mar acudieron a él y pusieron sus naves bajo su mando. Atenas dejó de ser una ciudad para ser la cabeza de una liga.' },
+    { id: 'dinastia', nombre: 'La dinastía', legado: 'Tu casa', modelo: 'Pisístrato y sus hijos', fuente: 'Heródoto 1.64; 5.55–65', etiqueta: LJ,
+      texto: 'Su hijo y su nieto heredaron el gobierno sin que nadie lo discutiera. Su casa se asentó en la ciudad como un olivo viejo.' },
+    { id: 'edad_oro', nombre: 'La edad de oro', legado: 'Las obras de tu tiempo', modelo: 'Pisístrato y las Panateneas; la Atenas de Pericles, después', fuente: 'Aristóteles, Const. Aten. 16; Tucídides 2.15', etiqueta: LJ,
+      texto: 'Se levantaron templos, hubo teatro y vinieron sabios a hablar en el ágora. Atenas se hizo famosa por lo que construyó y por lo que pensó.' },
+    { id: 'metropoli', nombre: 'La metrópoli', legado: 'Las colonias', modelo: 'Corinto y Siracusa', fuente: 'Tucídides 6.3', etiqueta: LJ,
+      texto: 'Sus colonos cruzaron el mar y fundaron ciudades nuevas. En ellas se habló griego y se honró a los dioses de Atenas.' },
+    { id: 'comercio', nombre: 'El señor del comercio', legado: 'Rutas al Ponto, Egipto y el oeste', modelo: 'Náucratis', fuente: 'Heródoto 2.178', etiqueta: LJ,
+      texto: 'Sus barcos llegaron al mar Negro, a Egipto y a Occidente. Las bodegas del Pireo nunca habían estado tan llenas.' },
+    { id: 'retiro_sabio', nombre: 'El retiro sabio', legado: 'Un retiro en paz', modelo: 'Solón y sus diez años de viaje', fuente: 'Heródoto 1.29', etiqueta: LJ,
+      texto: 'Cedió el mando a tiempo y con la ciudad en paz. Se marchó a ver mundo, como se cuenta de Solón, sin que nadie lo echara.' },
+    { id: 'ciudad_libre', nombre: 'La ciudad libre', legado: 'Atenas, libre', modelo: 'Platea', fuente: 'Heródoto 9', etiqueta: LJ,
+      texto: 'Atenas llegó a 479 en pie y libre. Recordará a quienes la gobernaron, aunque no dé a ninguno un nombre aparte.' }
+  ];
+  // Las siete tramas (Booker, vía RD11). `plantilla`: la línea de la crónica; {fin} = el final o la derrota en minúsculas. La asignación a cada final es del motor.
+  const TRAMA_FUENTE = 'Booker, The Seven Basic Plots (2004), vía RD11';
+  const TRAMAS = [
+    { id: 'tragedia', nombre: 'Tragedia', plantilla: 'Fue una tragedia: todo acabó en {fin}.' },
+    { id: 'renacimiento', nombre: 'Renacimiento', plantilla: 'Fue un renacimiento: caíste y volviste a levantarte hasta ser {fin}.' },
+    { id: 'monstruo', nombre: 'Vencer al monstruo', plantilla: 'Fue la lucha contra un monstruo: la amenaza era enorme, la ciudad la venció y tú fuiste {fin}.' },
+    { id: 'pobre_rico', nombre: 'De pobre a rico', plantilla: 'Fue de pobre a rico: una casa con poco llegó a ser {fin}.' },
+    { id: 'viaje', nombre: 'Viaje y regreso', plantilla: 'Fue un viaje y un regreso: saliste a lo desconocido y volviste como {fin}.' },
+    { id: 'busqueda', nombre: 'La búsqueda', plantilla: 'Fue una búsqueda: perseguiste una meta lejana y la alcanzaste como {fin}.' },
+    { id: 'comedia', nombre: 'Comedia', plantilla: 'Fue una comedia: muchos enredos y un pacto final te hicieron {fin}.' }
+  ].map(t => Object.assign({ etiqueta: LJ, fuente: TRAMA_FUENTE }, t));
+  const DATOS = { FINALES, TRAMAS, EXTRA, DERIVA, CALENDARIO, CIERRE, ESTACION, PERSONAS, NOMBRES, CASAS_INV, CRISIS, ACCIONES, CERRAR, HILOS, TEXTOS, LEYES, OBRAS, RUTAS, COLONIAS, ISLAS, EXPEDICION: { botin: 25, perdida: 10, prob: 0.5 }, FLOTA: { cadaNaves: 25 }, DESASTRE: { base: 0.15, pocas: 0.2, pobre: 0.2 }, OSTRACISMO: { desdePaso: 9, apoyo: 35 }, JUICIO: { prestamos: 3 }, VOTO: { minApoyo: 45, minSi: 2 }, DEROGA: { concordia: 30, prob: 0.3, probSucesion: 0.5 } };
+  if (typeof module !== 'undefined' && module.exports) module.exports = DATOS; else root.POLITEIA_MOTOR_DATOS = DATOS;
+})(typeof self !== 'undefined' ? self : this);

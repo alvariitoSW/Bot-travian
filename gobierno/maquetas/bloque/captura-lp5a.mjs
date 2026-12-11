@@ -2,17 +2,18 @@
    jugador automático y congela) y guarda gobierno/capturas-tarea/LP5a-<fase>[-cerca][-antes]-<v|h>.jpg. Uso:
    node gobierno/maquetas/bloque/captura-lp5a.mjs [fase,fase,...] [v|h|vh] [cerca|lejos|antes]
    Sirve la raíz con python3 -m http.server en el puerto 8473. Render por software: lento; pocas fases. */
+import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 import { spawn } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
-const RAIZ = new URL('../../../', import.meta.url).pathname, PUERTO = 8475;
+const RAIZ = fileURLToPath(new URL('../../../', import.meta.url)), PUERTO = 8475;
 const { chromium } = createRequire(RAIZ + 'x.js')('playwright');
 const FASES = (process.argv[2] || 'choque,flanco,relevo').split(',');
 const ORI = process.argv[3] || 'v', MODO = process.argv[4] || 'lejos';
 /* cerca: la cámara baja a ras de la línea de choque (d, alto, adelante, abertura); antes: lo mismo con ?fisica=0 */
 const CAM = { v: process.env.CAMV || '9,6,15,50', h: process.env.CAMH || '8,4.5,15,40' };
 mkdirSync(RAIZ + 'gobierno/capturas-tarea', { recursive: true });
-const srv = spawn('python3', ['-m', 'http.server', String(PUERTO)], { cwd: RAIZ, stdio: 'ignore' });
+const srv = spawn(process.execPath, [fileURLToPath(new URL('../../../gobierno/servidor.mjs', import.meta.url)), String(PUERTO)], { cwd: RAIZ, stdio: 'ignore' });
 await new Promise(r => setTimeout(r, 900));
 const nav = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 try {

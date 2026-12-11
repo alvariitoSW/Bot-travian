@@ -3,14 +3,15 @@
    (en el choque) y FU3-lp7-844 (abierta con ?lp7= de una falange, como «Bajar a pie» de js/ui-mando.js).
    Comprueba: 0 errores de consola, llamadas de dibujo ≤ 30, la raya del frente llega al mando y la falange marcha, el contrato de lp7.
    Uso: node gobierno/maquetas/bloque/captura-fu3b.mjs [caso,caso,...] */
+import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 import { spawn } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
-const RAIZ = new URL('../../../', import.meta.url).pathname, PUERTO = 8477;
+const RAIZ = fileURLToPath(new URL('../../../', import.meta.url)), PUERTO = 8477;
 const { chromium } = createRequire(RAIZ + 'x.js')('playwright');
 const CASOS = (process.argv[2] || 'marcha-390,choque-390,choque-844,acometida-390,hueco-390,munon-390,lp7-844').split(',');
 mkdirSync(RAIZ + 'gobierno/capturas-tarea', { recursive: true });
-const srv = spawn('python3', ['-m', 'http.server', String(PUERTO)], { cwd: RAIZ, stdio: 'ignore' });
+const srv = spawn(process.execPath, [fileURLToPath(new URL('../../../gobierno/servidor.mjs', import.meta.url)), String(PUERTO)], { cwd: RAIZ, stdio: 'ignore' });
 await new Promise(r => setTimeout(r, 900));
 const nav = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 let fallos = 0;

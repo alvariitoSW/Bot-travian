@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<base href="../../../">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Batalla con nuestros soldados</title>
+<meta name="claude:search" content="Maqueta jugable en 3D de una batalla antigua con los soldados del juego: piqueros, hoplitas y vélites contra hoplitas, jinetes y honderos. Se manda con el dedo desde la colina o se baja a la vista del oficial en tercera persona, con sonidos reales de pisadas, bronce, gritos y cuernos. Contras, moral por motivos, cansancio y dos decisiones de general.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Source+Sans+3:wght@400;600;700&display=swap">
+<style>
+/* VOICE juego primero: el usuario manda su batalla en el móvil, con los soldados de verdad
+   IDEA la mesa de mando del general y, al bajar, los ojos de su oficial
+   PICTURE la batalla en 3D con los modelos de AQVILA, a todo lo ancho
+   COLOUR campo de hierba, tus tropas rojo pompeyano, Tarento azul pizarra, bronce para órdenes
+   TYPE Cinzel para títulos, Source Sans 3 para todo lo demás
+   LAYOUT escena arriba, mandos debajo, diario y notas al final */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#16110f);--ink:light-dark(#1b1512,#f2ebe5);--mute:light-dark(#5d5550,#b3aaa3);--red:light-dark(#a3221b,#ef6a5f);--field:light-dark(#9b1f18,#6e150f);--bronze:light-dark(#9a6a14,#e0ab4a);--panel:light-dark(#f7f2ef,#221b18);--line:light-dark(#e3d9d3,#3a302b);--ok:light-dark(#2f6b3a,#7fc28c)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(18px,3vw,40px);padding-left:max(4vw,12px);padding-right:max(4vw,12px)}
+.in{max-width:960px;margin:0 auto}
+h1,h2{font-family:Cinzel,Georgia,serif;font-weight:700;line-height:1.08;text-wrap:balance;margin:0 0 .35em}
+h1{font-size:clamp(26px,5.5vw,40px)}
+h2{font-size:clamp(22px,4.5vw,30px);color:var(--red)}
+p{margin:.45em 0 .85em}
+.top{background:var(--field);color:#fff}
+.top p{max-width:46em;margin:.2em 0}
+.stage{position:relative;height:clamp(380px,64vh,600px);border-radius:10px;overflow:hidden;background:#9fb7c9;touch-action:manipulation}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#hud{pointer-events:none}
+.load{position:absolute;inset:0;display:grid;place-items:center;color:#fff;background:rgba(20,16,12,.55);font-size:16px;text-align:center;padding:20px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+button{font:600 15px "Source Sans 3",system-ui,sans-serif;min-height:44px;padding:8px 14px;border-radius:99px;border:2px solid var(--red);background:var(--bg);color:var(--red);cursor:pointer}
+button[aria-pressed=true],button.main{background:var(--red);color:var(--bg)}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible{outline:3px solid var(--bronze);outline-offset:2px}
+button.god{border-color:var(--bronze);color:var(--bronze)}
+.units{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}
+.uc{border:2px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--bg);text-align:left;color:var(--ink);font-weight:400}
+.uc[aria-pressed=true]{border-color:var(--red);background:var(--panel);color:var(--ink)}
+.uc b{display:block;font-size:15.5px}
+.uc small{display:block;font-size:13.5px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mb{height:7px;background:var(--line);border-radius:4px;margin-top:5px}
+.mb i{display:block;height:100%;border-radius:4px;background:var(--ok)}
+.enemy{font-size:14px;color:var(--mute);margin:2px 0 6px}
+.log{list-style:none;margin:6px 0 0;padding:0;font-size:15px;max-height:10em;overflow:auto;border-top:1px solid var(--line)}
+.log li{padding:5px 0;border-bottom:1px solid var(--line)}
+.log li b{font-variant-numeric:tabular-nums;color:var(--mute);font-weight:600;margin-right:6px}
+.log li.m{color:var(--red)}
+.log li.g{color:var(--ok)}
+.how{font-size:15px;color:var(--mute)}
+.alt{background:var(--panel)}
+.foot{font-size:14px;color:var(--mute)}
+@media(max-width:600px){body{font-size:16.5px}.units{gap:6px}.uc{padding:7px 8px}.uc b{font-size:14.5px}button{padding:8px 12px;font-size:14.5px}}
+</style>
+</head>
+<body>
+<header class="band top">
+<div class="in">
+<h1>La batalla, con nuestros soldados</h1>
+<p>La misma batalla de la maqueta, ahora con los soldados de AQVILA, nuestras texturas y nuestros sonidos. Manda desde la colina o baja a los ojos de tu oficial.</p>
+</div>
+</header>
+<section class="band" style="padding-top:12px">
+<div class="in">
+<div class="stage" id="stage"><canvas id="gl" aria-label="Batalla en 3D"></canvas><canvas id="hud" aria-hidden="true"></canvas><div class="load" id="load">Cargando los soldados…</div></div>
+<div class="bar">
+<button id="bGo" class="main">Empezar</button>
+<button id="bView" aria-pressed="false">Ojos del oficial</button>
+<button id="bAll">Todos adelante</button>
+<button id="bSpd" aria-pressed="false">Rápido ×2</button>
+<button id="bSnd" aria-pressed="true">Sonido</button>
+</div>
+<div class="units" id="units"></div>
+<p class="enemy" id="enemy"></p>
+<div class="bar">
+<button id="bHold">Aguantar</button>
+<button id="bCharge">¡Cargar!</button>
+<button id="bAug" class="god">Augurio (una vez)</button>
+<button id="bDev" class="god">Devotio (una vez)</button>
+</div>
+<p class="how">Desde la colina: toca una unidad tuya (roja) y luego el campo para llevarla, o un enemigo (azul) para atacarlo. En los ojos del oficial vas detrás del oficial de la unidad elegida; cambia de unidad con las tarjetas.</p>
+<h2 style="font-size:20px;margin-top:.8em">Lo que va pasando, y por qué</h2>
+<ul class="log" id="log" aria-live="polite"></ul>
+<div class="bar"><button id="bNew">Otra batalla</button></div>
+</div>
+</section>
+<section class="band alt">
+<div class="in">
+<h2>Qué es esto</h2>
+<p>Las reglas son las de la maqueta dibujada (contras, moral por motivos, cansancio, augurio y <i>devotio</i>). Lo que cambia es el cuerpo: son los modelos del juego, con sus seis movimientos cada uno (quieto, andar, correr, dos golpes y caer), las mismas texturas y los sonidos de <code>assets/sonido</code>. Cada pisada suena cuando el pie del oficial toca el suelo, como en Age of Mythology.</p>
+<p>No toca el juego: es una página aparte para decidir si así se manda bien. Si te convence, es el camino de los pasos 3 y 4: tres unidades por bando con el dedo y la vista de la colina.</p>
+</div>
+</section>
+<footer class="band"><div class="in foot">Soldados, texturas y sonidos: los de AQVILA. Modelos y animaciones del juego libre 0 A.D. (Wildfire Games, CC BY-SA 3.0); sonidos con las licencias de <code>assets/sonido/LICENSE.txt</code>. Maqueta del 10/12/2026.</div></footer>
+<script type="module" src="gobierno/maquetas/colina/colina.js"></script>
+</body>
+</html>
