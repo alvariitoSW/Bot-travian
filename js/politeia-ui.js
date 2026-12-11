@@ -619,16 +619,29 @@
       let M = null; try { const t = root.localStorage.getItem(CL); if (t) M = JSON.parse(t); } catch (e) { M = null; }
       if (!M || !M.ciudad) M = root.POLITEIA_MOTOR.nueva({ semilla: Math.floor(Math.random() * 1e9) });
       const guarda = m => { try { root.localStorage.setItem(CL, JSON.stringify(m)); } catch (e) {} };
-      return mod.abrir({ motor: M, alCambiar: guarda, alSalir: () => { if (op && op.alSalir) op.alSalir(); else abrirEleccion(op || {}); } });
+      const o = mod.abrir({ motor: M, alCambiar: guarda, alSalir: () => { if (op && op.alSalir) op.alSalir(); else abrirEleccion(op || {}); } });
+      if (op && op.escena) { const t = setInterval(() => { const C = root.__pciudad; if (C && C.listo) { clearInterval(t); C.escena(op.escena); } }, 200); }   // PN7: ?pol=E2…E6
+      return o;
     }).catch(e => { console.error('No se pudo abrir Atenas en 3D', e); abrirEleccion(op || {}); });
+  }
+  /* PN7 (CA30): las tres tarjetas caben sin desplazar, de pie (390×844) y tumbado (844×390). Se inyecta aquí para no tocar css/. */
+  function estiloEleccion() {
+    const d = root.document; if (d.getElementById('pt-css-pn7')) return; const st = d.createElement('style'); st.id = 'pt-css-pn7';
+    st.textContent = '#pt-raiz.pt-ep-elige .pt-ep-tarjetas{grid-template-columns:100%;grid-template-rows:1.5fr 1fr 1fr;grid-auto-rows:0;overflow:clip}'
+      + '#pt-raiz.pt-ep-elige .pt-ep-tarj{min-height:0;min-width:0}#pt-raiz.pt-ep-elige .pt-ep-tarj b{font-size:24px}#pt-raiz.pt-ep-elige .pt-ep-tarj.grande b{font-size:28px}'
+      + '@media (orientation:landscape) and (max-height:520px){#pt-raiz.pt-ep-elige .pt-ep-elige-cab{padding:4px 10px 12px}#pt-raiz.pt-ep-elige .pt-ep-elige-cab b{font-size:19px}'
+      + '#pt-raiz.pt-ep-elige .pt-ep-tarjetas{grid-template-columns:1.4fr 1fr 1fr;grid-template-rows:100%;padding:10px;gap:10px}#pt-raiz.pt-ep-elige .pt-ep-tarj{padding:10px}'
+      + '#pt-raiz.pt-ep-elige .pt-ep-tarj b{font-size:20px}#pt-raiz.pt-ep-elige .pt-ep-tarj.grande b{font-size:24px}#pt-raiz.pt-ep-elige .pt-ep-tarj small{font-size:13px}}';
+    d.head.appendChild(st);
   }
   function abrirEleccion(op) {
     cerrar(true); const d = root.document, el = d.createElement('div'); el.id = 'pt-raiz'; el.className = 'pt-ep pt-ep-elige'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Politeia: elige modo');
     const A = ARTE();
     el.innerHTML = A.DEFS + '<div class="pt-ep-elige-cab"><b>Politeia</b><button type="button" id="pt-salir">Salir</button></div><div class="pt-ep-tarjetas">'
-      + '<button type="button" class="pt-ep-tarj grande" data-ep="modo-epoca" style="--img:url(../' + RUTA + 'escena-ciudad.webp)"><span class="pt-ep-tarj-ico">' + A.epIcono('deudas', 46) + A.epIcono('ley', 46) + A.epIcono('paz', 46) + '</span><b>Una época</b><small>Atenas de Solón, 594–589 a.C.</small></button>'
-      + '<button type="button" class="pt-ep-tarj" data-ep="modo-anio" style="--img:url(../' + RUTA + 'escena-agora.webp)"><span class="pt-ep-tarj-ico">' + A.epIcono('vasija', 40) + '</span><b>Un año suelto</b><small>Un año de intrigas en la ciudad</small></button>'
-      + '<button type="button" class="pt-ep-tarj" data-ep="modo-pasear" style="--img:url(../' + RUTA + 'escena-agora.webp)"><b>Pasear por Atenas</b><small>Nuevo · 594 a.C., en 3D</small></button></div>';
+      + '<button type="button" class="pt-ep-tarj grande" data-ep="modo-pasear" style="--img:url(../' + RUTA + 'escena-ciudad.webp)"><b>Atenas, 594 a.C.</b><small>Eres Solón: anda por la ciudad en 3D</small></button>'
+      + '<button type="button" class="pt-ep-tarj" data-ep="modo-epoca" style="--img:url(../' + RUTA + 'escena-asamblea.webp)"><span class="pt-ep-tarj-ico">' + A.epIcono('deudas', 34) + A.epIcono('ley', 34) + A.epIcono('paz', 34) + '</span><b>Una época</b><small>Atenas de Solón, 594–589 a.C.</small></button>'
+      + '<button type="button" class="pt-ep-tarj" data-ep="modo-anio" style="--img:url(../' + RUTA + 'escena-agora.webp)"><span class="pt-ep-tarj-ico">' + A.epIcono('vasija', 34) + '</span><b>Un año suelto</b><small>Un año de intrigas en la ciudad</small></button></div>';
+    estiloEleccion();
     root.document.body.appendChild(el);
     UI = { el, ep: true, eleccion: true, alSalir: op.alSalir, q: s => el.querySelector(s) };
     el.addEventListener('click', e => { const t = e.target.closest('button'); if (!t) return; if (t.id === 'pt-salir') return cerrar();
@@ -660,5 +673,11 @@
     const u = UI; UI = null; if (u && u.tcinta) clearTimeout(u.tcinta);
     if (!silencio && u && typeof u.alSalir === 'function') { try { u.alSalir(); } catch (e) { /* nada */ } }
   }
-  root.POLITEIA_UI = { abrir, abrirEpoca, cerrar, _estado: () => UI && UI.P };
+  root.POLITEIA_UI = { abrir, abrirEpoca, abrirEleccion, pasearAtenas, cerrar, _estado: () => UI && UI.P };
+  /* PN7: escenas directas para el examinador. index.html?pol=E1 abre la elección; ?pol=E2 … E6, Atenas en 3D en esa escena (partida nueva) */
+  (function gancho() {
+    const m = root.location && /[?&]pol=(E[1-6])\b/.exec(root.location.search || ''); if (!m || !root.document) return;
+    const ir = () => { if (m[1] === 'E1') return abrirEleccion({}); try { root.localStorage.removeItem('aqvila-politeia-pn-v1'); } catch (e) { /* sin almacenamiento */ } pasearAtenas({ escena: m[1] }); };
+    if (root.document.readyState === 'complete') setTimeout(ir, 400); else root.addEventListener('load', () => setTimeout(ir, 400));
+  })();
 })(typeof self !== 'undefined' ? self : globalThis);

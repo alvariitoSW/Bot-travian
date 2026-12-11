@@ -1,6 +1,5 @@
 // AQVILA — PL7a Politeia, modo «Una época» (Atenas de Solón, 594–589). node test/politeia-epoca.test.mjs
 // Cinco bots × 50 semillas × la época entera. Exige las 8 metas de gobierno/specs/PL7a.md. Ajusta los números en politeia-datos.js, no las metas.
-import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const PO = require('../js/politeia.js'), EP = PO.epoca, DA = require('../js/politeia-datos.js');
@@ -107,5 +106,5 @@ ok(BUENOS.filter(f => todos[f] >= 1).length >= 2, '6. finales buenos (≥ 2 de 3
 ok(EP.firma(partida('mercader', 9).E) === EP.firma(partida('mercader', 9).E), 'misma semilla, misma época');
 ok(typeof PO.nueva === 'function' && typeof PO.pasar === 'function', 'el modo «Un año» sigue exportado');
 // PN1: motor nuevo de la Politeia (bots de épocas enteras)
-{ const { spawnSync } = await import('node:child_process'); const r = spawnSync(process.execPath, [fileURLToPath(new URL('./politeia-motor.test.mjs', import.meta.url))], { encoding: 'utf8' }); const l = (r.stdout || '').split('\n'); console.log(l.filter(x => /^(bien|MAL)/.test(x)).length + ' comprobaciones del motor nuevo'); ok(r.status === 0, 'politeia-motor.test.mjs en verde'); if (r.status) console.log(r.stdout); }
+{ const { spawnSync } = await import('node:child_process'); const r = spawnSync(process.execPath, [new URL('./politeia-motor.test.mjs', import.meta.url).pathname], { encoding: 'utf8' }); const l = (r.stdout || '').split('\n'); console.log(l.filter(x => /^(bien|MAL)/.test(x)).length + ' comprobaciones del motor nuevo'); ok(r.status === 0, 'politeia-motor.test.mjs en verde'); if (r.status) console.log(r.stdout); }
 console.log(mal ? '\nFALLAN ' + mal : '\nTODO BIEN'); process.exit(mal ? 1 : 0);

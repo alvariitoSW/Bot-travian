@@ -146,3 +146,21 @@
 #mn .mn-dios{border-color:#c9a45a!important;color:#f0d79a}
 #mn .mn-dios:disabled{opacity:.35}
 #mn .mn-dios.no{opacity:.55}
+
+/* PULIR-3: el parpadeo del golpe en «Ojos del oficial» (blanco: entra tu golpe; dorado: paras; rojo: te dan) */
+#mn-golpe{position:absolute;inset:0;pointer-events:none;z-index:2;opacity:0}
+#mn-golpe.blanco{background:radial-gradient(ellipse at center,rgba(255,250,235,.28),rgba(255,250,235,0) 60%);animation:mn-golpe .22s ease-out}
+#mn-golpe.oro{background:radial-gradient(ellipse at center,rgba(255,205,110,.3),rgba(255,205,110,0) 55%);animation:mn-golpe .26s ease-out}
+#mn-golpe.rojo{background:radial-gradient(ellipse at center,rgba(160,0,0,0) 40%,rgba(160,0,0,.55));animation:mn-golpe .5s ease-out}
+@keyframes mn-golpe{0%{opacity:1}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){#mn-golpe{animation-duration:.01s!important}}
+
+/* PULIR-2 (usuario 11/12: «un solo aspecto»): los botones y rótulos de la batalla llevan la misma placa de bronce y la misma
+   letra (Cinzel) que las pestañas de la campaña (css/aspecto.css, #tabs3): madera oscura con filete de bronce; el elegido, papiro con borde de minio. */
+#mn .mn-b1,#mn .mn-t,#mn-duelo button{font-family:'Cinzel',Georgia,serif;letter-spacing:.02em;color:#ecd9a8;background:linear-gradient(#3e2e16,#1f160a);border:0;box-shadow:inset 0 0 0 1px #b8862b,inset 0 0 0 3px rgba(184,134,43,.22),0 2px 6px rgba(0,0,0,.45)}
+#mn .mn-b1.on,#mn .mn-t[aria-pressed=true]{color:#2b1c0a;background:linear-gradient(#f3e2b4,#d8bb80);box-shadow:inset 0 0 0 2px #9b2a1a,0 2px 6px rgba(0,0,0,.45)}
+#mn-duelo button:active{color:#2b1c0a;background:linear-gradient(#f3e2b4,#d8bb80)}
+#mn-duelo button[data-duelo=escudo]{box-shadow:inset 0 0 0 2px #e9c063,inset 0 0 0 4px rgba(233,192,99,.25),0 2px 6px rgba(0,0,0,.45)}
+#mn-ficha,#mn-cinta div{background:linear-gradient(rgba(46,34,20,.92),rgba(23,17,13,.92));border:0;box-shadow:inset 0 0 0 1px rgba(184,134,43,.7)}
+#mn-cinta div{border-left:3px solid #e9c063}
+#mn-ficha-t b,#mn-ficha-t strong{font-family:'Cinzel',Georgia,serif}

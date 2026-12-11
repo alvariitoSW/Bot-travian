@@ -30,6 +30,7 @@
   </div>
   <div id="mn-cinta"></div>
   <div id="mn-aviso" hidden></div>
+  <div id="mn-golpe" aria-hidden="true"></div>
   <div id="mn-duelo" hidden><button type="button" data-duelo="alto">Pegar alto</button><button type="button" data-duelo="bajo">Pegar bajo</button><button type="button" data-duelo="escudo">Escudo</button><button type="button" data-duelo="empuja">Empujar</button></div>
   <div id="mn-despues" hidden></div>
   <div id="mn-abajo">
@@ -1021,10 +1022,36 @@
       if (d.st === 'encaja' && Tv < (d.escudoHasta || 0)) { d.escudoHasta = 0; Object.assign(d, { st: 'para', t0: Tv, dur: 0.3 }); ofCuenta.paras = (ofCuenta.paras || 0) + 1; const g = d.rival; if (g && g.du && g.est === 0) Object.assign(g.du, { st: 'encaja', t0: Tv, dur: 0.6, lado: -1 }); }   /* alzaste a tiempo: lo paras y el otro queda abierto */
       if ((d.st === 'golpe' || d.st === 'empuje') && d.tu && d.pegado && !d.contado) {
         d.contado = true; const g = d.rival, gs = g && g.du && g.du.st;
-        if (gs === 'encaja' || gs === 'tambalea') { ofCuenta.entra++; const e = S.man[g.m]; if (e && e.n > 1 && !d.empuja) { e.n -= 1; e.muertos = (e.muertos || 0) + 0.5; e.her = (e.her || 0) + 0.5; } }
-        else if (gs === 'para') { ofCuenta.para++; if (Math.random() < 0.5) Object.assign(d, { st: 'encaja', t0: Tv + 0.1, dur: 0.5, lado: 1 }); }
+        if (gs === 'encaja' || gs === 'tambalea') { ofCuenta.entra++; siente(d.empuja ? 'empujas' : 'entra'); const e = S.man[g.m]; if (e && e.n > 1 && !d.empuja) { e.n -= 1; e.muertos = (e.muertos || 0) + 0.5; e.her = (e.her || 0) + 0.5; } }
+        else if (gs === 'para') { ofCuenta.para++; siente('te-paran'); if (Math.random() < 0.5) Object.assign(d, { st: 'encaja', t0: Tv + 0.1, dur: 0.5, lado: 1, sentido: true }); }
       }
       if (d.st !== 'golpe' && d.st !== 'empuje') d.contado = false;
+      /* PULIR-3: lo que te pasa a ti: paras a tiempo, o te dan */
+      if (d.st !== ofAntes) { if (d.st === 'para' && ofCuenta.paras !== ofParasAntes) siente('paras'); else if ((d.st === 'encaja' || d.st === 'tambalea') && !d.sentido) siente('te-dan'); d.sentido = false; ofAntes = d.st; ofParasAntes = ofCuenta.paras; }
+    }
+    /* PULIR-3 (usuario 11/12: «que el golpe se sienta»): cada golpe de tu duelo se nota en tres cosas a la vez:
+       la cámara da un respingo (fuerte si te dan, corto si pegas), suena seco (tajo, escudo, quejido) y la pantalla parpadea
+       (blanco si entra tu golpe, dorado si paras, rojo si te dan). Solo en «Ojos del oficial»; desde la colina no cambia nada. */
+    let ofAntes = null, ofParasAntes = 0; const ofSentido = {};
+    const SACUDE = { 'entra': [0.10, 'blanco'], 'empujas': [0.07, 'blanco'], 'paras': [0.08, 'oro'], 'te-paran': [0.05, ''], 'te-dan': [0.22, 'rojo'] };
+    const sac = { a: 0, t0: 0 };
+    function siente(k) {
+      const c = SACUDE[k]; if (!c) return; ofSentido[k] = (ofSentido[k] || 0) + 1;
+      sac.a = Math.max(sac.a * Math.exp(-(performance.now() - sac.t0) / 110), c[0]); sac.t0 = performance.now();
+      const fl = $('golpe'); if (fl && c[1]) { fl.className = ''; void fl.offsetWidth; fl.className = c[1]; }
+      const So = root.Sonido; if (!So || !So.muestra || !So.tiene) return;
+      const m = (g, o) => { if (So.tiene(g)) So.muestra(g, o); };
+      try {
+        if (k === 'entra') { m('tajo', { v: 1, vel: 0.9 + Math.random() * 0.2 }); m('herido', { v: 0.7, retraso: 0.06 }); }
+        else if (k === 'empujas') { m('empuje', { v: 1 }); m('escudo', { v: 0.6, retraso: 0.03 }); }
+        else if (k === 'paras' || k === 'te-paran') { m('escudo', { v: 1, vel: 0.85 + Math.random() * 0.2 }); m('hierro', { v: 0.6, retraso: 0.02 }); }
+        else if (k === 'te-dan') { m('escudo', { v: 0.8, vel: 0.75 }); m('esfuerzo', { v: 0.9, retraso: 0.05 }); }
+      } catch (e) { /* sin sonido */ }
+    }
+    function sacudir() {
+      if (!sac.a) return; const t = (performance.now() - sac.t0) / 1000, a = sac.a * Math.exp(-t * 9) * TALLA;
+      if (a < 0.004 * TALLA) { sac.a = 0; return; }
+      const w = t * 52; camara.position.x += Math.sin(w * 1.3) * a; camara.position.y += Math.cos(w * 1.7) * a * 0.7; camara.position.z += Math.sin(w * 0.9 + 1) * a;
     }
     function subirColina() { if (oficial == null) return; oficial = null; $('subir').hidden = true; $('duelo').hidden = true; el.classList.remove('oficial'); ponCamara(); pintarHud(true); }
     function camOficial() {
@@ -1037,7 +1064,7 @@
       OFP2.set(ox - fx * 3.4 * T + rx * 0.9 * T, 3.2 * T, oz - fz * 4.2 * T + rz * 0.9 * T); OFL2.set(ox + fx * 20, 1.1 * T, oz + fz * 20);
       const ahora = performance.now(), k = ofT ? 1 - Math.exp(-(ahora - ofT) / 1000 * 4) : 1; ofT = ahora;
       OFP.lerp(OFP2, k); OFL.lerp(OFL2, k); if (k === 1) { OFP.copy(OFP2); OFL.copy(OFL2); }
-      camara.position.copy(OFP); camara.lookAt(OFL); camara.updateMatrixWorld();
+      camara.position.copy(OFP); sacudir(); camara.lookAt(OFL); camara.updateMatrixWorld();   /* PULIR-3: el respingo del golpe */
     }
     function pinta(dt) { nCuadros++; if (oficial != null) { tickOficial(); camOficial(); } else if (cine) cine.tick(); pintarSuelo(); pintarFiguras(); pintarEstandartes(); if (entorno) entorno.tick(dt || 0, S, Sim, camara, alto * dpr); renderer.render(escena, camara); pintarBarras(); }
     let raf = 0, antes = 0, tHud = 0;
@@ -1128,7 +1155,7 @@
       salva: (de, a) => { const u = S.man[de], t0 = u.tirando; u.tirando = a; let n = 0; for (const f of figs) if (f.m === de && f.est === 0) { tirarPila(f, escN * (f.talla || 1) * TALLA); n++; } u.tirando = t0; return n; },   /* UNA-5: pruebas: una salva de «de» sobre «a» */
       fisica: () => FF ? FF.medir() : null, fisicaCero: () => FF && FF.cero(),   /* FI4 */
       tiran: id => figs.filter(f => f.m === id && f.est === 0).map(f => movimiento(f)[0] + (f.nv < 2 ? '' : '·lejos')).join(' '),
-      tuDuelo: () => ({ fig: !!ofFig, st: ofFig && ofFig.du ? ofFig.du.st : null, cuenta: Object.assign({}, ofCuenta) }),   /* UNA-5 */
+      tuDuelo: () => ({ fig: !!ofFig, st: ofFig && ofFig.du ? ofFig.du.st : null, cuenta: Object.assign({}, ofCuenta), sentido: Object.assign({}, ofSentido) }),   /* UNA-5; PULIR-3: sentido = golpes que se notaron */
       bajar: id => bajar(id), subir: () => subir(), oficial: id => id == null ? (subirColina(), '') : verOficial(id),
       apie: () => { if (!apie) return null; const b = dentro(), e = b && b.listo && b.estado ? b.estado() : null; return { id: apie.id, lista: !!e, plan: apie.P.plan, estado: e, r: b && b.lp7 ? b.lp7() : null }; },
       frente: (p0, p1) => { const b = dentro(); if (!b || !b.dibuja) return 'No estás a pie'; b.dibuja(p0, p1); return ''; },
