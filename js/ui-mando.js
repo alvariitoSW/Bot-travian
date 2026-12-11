@@ -364,6 +364,8 @@
     }
     const mezclaAng = (a, b, k) => { let d = b - a; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; return a + d * k; };
 
+    /* UNA-5 · el empuje a oleadas (como en el muro): el bloque trabado va y viene medio paso, cada manípulo a su compás; las de detrás, con retraso */
+    const ola = (u, fila) => Math.sin(Tv * 1.5 + u.id * 1.7 - fila * 0.45) * 0.28 * TALLA;
     /* mueve las figuras hacia su sitio. dt = segundos de batalla (0 en pausa); salto = colocarlas ya (tras saltar tiempo) */
     function colocar(dt, salto) {
       const al = Math.max(0, Math.min(1, acum / PASO));
@@ -377,12 +379,12 @@
           const cols = Math.max(1, Math.round(Math.sqrt(m.vivos.length * Sim.frente(u) / Math.max(1, Sim.fondo(u)))));
           const i = lucha ? Math.floor(Math.random() * Math.min(cols, m.vivos.length)) : Math.floor(Math.random() * m.vivos.length);
           const j = i;
-          const f = m.vivos.splice(j, 1)[0]; f.est = 1; f.t0 = Tv; if (salto) f.t0 = Tv - 9; else if (LUCHA) LUCHA.muere(f, Tv);
+          const f = m.vivos.splice(j, 1)[0]; f.est = 1; f.t0 = Tv; if (salto) f.t0 = Tv - 9; else if (LUCHA) LUCHA.muere(f, Tv); if (!salto && entorno && entorno.golpe && f.nv < 2) entorno.golpe(f.x, f.z, 1.2 * TALLA, f.yaw || 0, 0.3);   /* UNA-5: el que cae levanta polvo (como en el muro) */
         }
         const F = Sim.frente(u), Df = Sim.fondo(u), c = Math.cos(pa), s = Math.sin(pa), yaw = yawDe(pa), n = m.vivos.length, roto = !vivo(u);
         const tira = u.tirando >= 0, rapido = /^(elefantes|equites|numidas|jinetes|tesalios|general)$/.test(u.tropa);
         for (let i = 0; i < n; i++) {
-          const f = m.vivos[i], [lx0, ly0, fila, su] = sitio(m, u, i, n, F, Df), lx = lx0 + f.jx * su * 2, ly = ly0 + f.jy * su * 2;
+          const f = m.vivos[i], [lx0, ly0, fila, su] = sitio(m, u, i, n, F, Df), lx = lx0 + f.jx * su * 2, ly = ly0 + f.jy * su * 2 + (lucha && !roto ? ola(u, fila) : 0);
           const tx = px + lx * s + ly * c, ty = py - lx * c + ly * s, TX = tx, TZ = -ty;
           const k = salto || dt <= 0 ? (salto ? 1 : 0) : 1 - Math.exp(-dt * 5);
           const ox = f.x, oz = f.z; f.x += (TX - f.x) * k; f.z += (TZ - f.z) * k;
@@ -669,7 +671,17 @@
     function ordenar(o) {
       const ord = Object.assign({ lado: 0, ids: sel.slice() }, o), no = Sim.ordenar(S, ord);
       if (no) aviso(no); else if (o.tipo === 'formar' || o.tipo === 'devolver') verFormas = false;
+      if (!no) grita(o.tipo);
       pintarHud(true); return no;
+    }
+    /* UNA-5 · las voces del muro (assets/voces/viva-*.mp3, Piper): el oficial grita la orden que das. Una cada vez y no más de una cada 4 s */
+    const GRITOS = { mover: 'viva-avanzad', cargar: 'viva-empujad', aguantar: 'viva-aguantad', alto: 'viva-aguantad' };
+    let tGrito = -9, vocesPedidas = false;
+    function grita(tipo) {
+      const So = root.Sonido, id = GRITOS[tipo]; if (!So || !So.voz || !id) return;
+      if (!vocesPedidas && So.cargaVoces) { vocesPedidas = true; try { So.cargaVoces(Object.values(GRITOS).concat('viva-arenga')); } catch (e) { /* sin voz */ } }
+      const ahora = performance.now() / 1000; if (ahora - tGrito < 4) return;
+      if (So.voz(id, { v: 0.85, espera: 0.6 }) === true) tGrito = ahora;
     }
     $('ordenes').addEventListener('click', e => {
       const b = e.target.closest('button'); if (!b || !lista) return;
