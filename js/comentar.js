@@ -4,9 +4,10 @@
    del dibujo 3D de debajo (si lo hay), la pantalla y el texto de lo que había allí. Las notas van a C:\AQVILA\notas-taller (una .json y
    una .jpg por comentario). Claude las lee, hace el cambio y escribe en la .json «hecho»: la chincheta pasa a verde con su respuesta. */
 const CSS = `
-#cm-b{position:fixed;right:14px;bottom:96px;z-index:2147483000;display:flex;align-items:center;gap:7px;min-height:44px;padding:0 16px 0 12px;border-radius:999px;
+#cm-b{position:fixed;right:14px;bottom:14px;z-index:2147483000;display:flex;align-items:center;gap:7px;min-height:44px;padding:0 16px 0 12px;border-radius:999px;
   background:linear-gradient(#8a2a20,#5c1b15);border:1.5px solid #e9c063;color:#fff3dc;font:700 14px Cinzel,Georgia,serif;letter-spacing:.04em;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.55)}
 #cm-b svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+body:has(#mn) #cm-b{top:58px;bottom:auto;right:10px;min-height:34px;font-size:12px}
 #cm-b.on{background:linear-gradient(#e9c063,#b8862b);color:#1f170b}
 #cm-b i{font-style:normal;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:#1f170b;color:#f6dc9a;font:700 11px/20px system-ui,sans-serif;text-align:center}
 #cm-velo{position:fixed;inset:0;z-index:2147482990;cursor:crosshair;background:rgba(233,192,99,.06);box-shadow:inset 0 0 0 3px rgba(233,192,99,.75)}

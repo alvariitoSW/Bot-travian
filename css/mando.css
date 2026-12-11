@@ -226,3 +226,41 @@
 #mn-ficha-t .mn-dice{flex:1;min-width:0;position:relative;padding:6px 10px;border-radius:10px;background:rgba(241,234,217,.08);border:1px solid rgba(201,164,90,.35)}
 #mn-ficha-t .mn-dice b{display:block;font:700 12px Cinzel,Georgia,serif;color:var(--oro);letter-spacing:.04em}
 #mn-ficha-t .mn-dice q{display:block;font:italic 13.5px/1.35 Georgia,serif;color:#f1ead9;quotes:'«' '»'}
+
+/* BT5 (comentario del jugador, 11/12 21:48: «la interfaz está muy recargada; más minimalista, para ver mejor la lucha y las tropas»).
+   En el PC: todo más pequeño y con menos cajas; una sola fila de tarjetas; en «Ojos del oficial», solo las órdenes; H esconde todo. */
+@media (pointer:fine){
+  #mn-abajo{grid-template-columns:minmax(200px,270px) minmax(0,1fr);gap:8px;padding:20px 8px calc(env(safe-area-inset-bottom) + 6px);background:linear-gradient(to top,rgba(10,8,5,.5),transparent)}
+  #mn #mn-ficha{padding:7px 8px;gap:5px;min-height:0;border-top-width:2px;background:linear-gradient(rgba(28,22,13,.82),rgba(14,11,7,.86))}
+  #mn #mn-ficha-t{gap:8px;font-size:12px}
+  #mn #mn-ficha-t small,#mn .mn-cif{font-size:11px}
+  #mn #mn-ficha-t em{font-size:10.5px;padding:0 6px}
+  #mn #mn-ficha-b{gap:4px}
+  #mn #mn-ficha-b .mn-t{min-height:28px;padding:0 9px;font-size:12px;border-radius:8px;flex:0 1 auto}
+  #mn #mn-varios{display:none}
+  #mn .mn-escu.img{width:40px;height:50px}
+  #mn-ficha-t .mn-gen{width:44px;height:55px}
+  #mn-ficha-t .mn-dice{padding:4px 8px}
+  #mn-ficha-t .mn-dice b{font-size:10.5px}
+  #mn-ficha-t .mn-dice q{font-size:12.5px}
+  #mn #mn-ordenes{width:auto;padding:4px 8px;background:rgba(14,11,7,.55);border-color:rgba(201,164,90,.35);box-shadow:none}
+  #mn #mn-ordenes .orden{min-height:44px;min-width:46px}
+  #mn #mn-ordenes .aro{width:38px;height:38px;border-width:2px}
+  #mn #mn-ordenes .aro svg{width:21px;height:21px}
+  #mn #mn-ordenes .aro kbd{min-width:15px;height:15px;font-size:9.5px;line-height:13px;right:-4px;bottom:-3px}
+  #mn #mn-tropas{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;overflow-y:hidden;max-width:min(100%,980px);padding:2px 2px 4px;scrollbar-width:thin;scrollbar-color:rgba(201,164,90,.5) transparent}
+  #mn .mn-tr{flex:none}
+  #mn .mn-tr.img{width:40px;height:52px;border-radius:6px}
+  #mn .mn-tr.img sub{font-size:9px}
+  #mn .mn-tr.img i{height:3px;margin:0 2px 2px}
+  #mn .mn-tr:not(.img){width:36px}
+  #mn .mn-b1{min-height:36px;min-width:0;padding:0 11px;font-size:13px;border-radius:10px}
+  #mn-vel button{min-height:33px;min-width:38px;font-size:13px}
+  #mn-mapa{width:170px;height:113px;opacity:.88}
+  #mn-hud>#mn-cinta{left:186px}
+  #mn-cinta div{font-size:12px;padding:4px 8px}
+  #mn-desp{transform:scale(.86);transform-origin:top center}
+}
+#mn.oficial #mn-tropas,#mn.oficial #mn-mapa,#mn.oficial #mn-ficha{display:none}
+#mn.oficial #mn-abajo{background:none}
+#mn.limpio #mn-abajo,#mn.limpio #mn-mapa,#mn.limpio #mn-cinta,#mn.limpio .mn-e,#mn.limpio #mn-arriba>:not(#mn-pausa):not(#mn-reloj){visibility:hidden}

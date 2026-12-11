@@ -665,7 +665,7 @@
     }
     /* BT4: retratos (js/gfx/retratos-mando.js): RETRATO[tropa] y RETRATO.general, imágenes hechas una vez al cargar */
     const RETRATO = {};
-    const CONSEJOS = ['Elige un manípulo: clic en él o en su tarjeta. Tab pasa al siguiente.', 'Las órdenes van en las teclas 1 a 6. Espacio pausa la batalla.', 'Mueve la vista con W A S D o las flechas. La rueda acerca.', 'Dos clics en una tarjeta te llevan a ese manípulo.'];
+    const CONSEJOS = ['Elige un manípulo: clic en él o en su tarjeta (con Mayús, varios). Tab pasa al siguiente.', 'Las órdenes van en las teclas 1 a 6. Espacio pausa; H esconde los mandos.', 'Mueve la vista con W A S D o las flechas. La rueda acerca.', 'Dos clics en una tarjeta te llevan a ese manípulo.'];
     function dichoGeneral() {
       if (desp) return 'Coloca a los tuyos dentro de la zona roja y, cuando estés listo, «Al combate».';
       const ult = cinta.length ? cinta[cinta.length - 1] : null; if (ult && ult.t) return ult.t;
@@ -785,12 +785,12 @@
       if (cine) cine.libre(); cam.x = x; cam.z = -y; ponCamara(); pintarMapa(true);
     });
     let tropaT = 0, tropaId = -1;
-    function tocaTropa(id) {
+    function tocaTropa(id, mas) {   /* BT5: mas = con Mayús o Ctrl, suma o quita (en el PC no hace falta «Varios») */
       const u = S.man[id]; if (!u || !lista) return;
       if (u.estado === 'fuera' || u.estado === 'caida') { aviso(u.nom + ': ya no están en el campo'); return; }
       const ahora = performance.now(), doble = tropaId === id && ahora - tropaT < 450; tropaT = ahora; tropaId = id;
       if (doble) { if (cine) cine.libre(); cam.x = u.x; cam.z = -u.y; cam.d = Math.min(cam.d, 160); ponCamara(); return; }
-      if (varios) sel = sel.includes(id) ? sel.filter(i => i !== id) : sel.concat([id]);
+      if (varios || mas) sel = sel.includes(id) ? sel.filter(i => i !== id) : sel.concat([id]);
       else sel = [id];
       modoDespues = null; verFormas = false; cierraDespues(); pintarHud(true);
     }
@@ -838,7 +838,7 @@
       if (b.dataset.devolver) ordenar({ tipo: 'devolver' });
     });
     $('varios').addEventListener('click', () => { varios = !varios; pintarHud(true); });
-    $('tropas').addEventListener('click', e => { const b = e.target.closest('button[data-id]'); if (b) tocaTropa(+b.dataset.id); });
+    $('tropas').addEventListener('click', e => { const b = e.target.closest('button[data-id]'); if (b) tocaTropa(+b.dataset.id, e.shiftKey || e.ctrlKey); });
     /* ---------- LP7: «Bajar a pie» con el control del bloque (LP0, «Sí, aprobado»). Mandas tu manípulo, no a un hombre: la escena
        de «Manípulo a pie» (gobierno/maquetas/bloque/, LP3–LP5a: dibujar el frente con el dedo, cuatro órdenes que se iluminan,
        pellizco a la vista del oficial, «Datos ▾», física) se abre en una capa encima, con las fuerzas de aquí: tu manípulo, el
@@ -1186,6 +1186,7 @@
         if (e.code === 'Tab') { e.preventDefault(); const m = S.man.filter(u => u.lado === 0 && vivo(u)); if (m.length) { const i = m.findIndex(u => u.id === sel[0]); sel = [m[(i + (e.shiftKey ? -1 : 1) + m.length) % m.length].id]; verFormas = false; pintarHud(true); } return; }
         if (e.code === 'KeyA' && e.ctrlKey) { e.preventDefault(); sel = S.man.filter(u => u.lado === 0 && vivo(u)).map(u => u.id); verFormas = false; pintarHud(true); return; }
         if (e.code === 'Space') { e.preventDefault(); pausa(); return; }
+        if (e.code === 'KeyH' && !e.ctrlKey) { el.classList.toggle('limpio'); aviso(el.classList.contains('limpio') ? 'Vista limpia: H para volver a ver los mandos' : 'Mandos a la vista'); return; }   /* BT5 */
         if (e.code === 'Escape' && oficial == null) { sel = []; verFormas = false; pintarHud(true); return; }
       }
       if (!lista || oficial == null || e.repeat || /INPUT|TEXTAREA/.test((e.target && e.target.tagName) || '')) return;
