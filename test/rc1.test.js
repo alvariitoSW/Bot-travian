@@ -51,4 +51,17 @@ t('C: el poder mueve impuestos y saber (y la sala lo cuenta)', () => {
   assert.strictEqual(G.senadoBandos().poder.id, 'acorralada');
 });
 
+// ---- G: saber que gobierna ----
+const hecho = (s, ids) => { for (const id of ids) s.inv.hechas[id] = 0; s.inv.rev = (s.inv.rev || 0) + 1; };
+t('G: tres saberes de oficio gobiernan: abaratan tratos y juegos del Senado o suavizan las peticiones fallidas, con su fuente', () => {
+  const con = Object.values(D.INVEST).filter(x => x.ef.senado || x.ef.peticionNo); assert(con.length >= 2 && con.length <= 3, con.map(x => x.id));
+  for (const x of con) { assert.strictEqual(x.rama, 'of', x.id); assert(/RC1-G/.test(x.fuente), x.id + ' sin fuente'); }
+  const s = nueva(), p0 = G.senadoTotal().pagoVoto; hecho(s, ['apio', 'acoger']); assert(G.senadoTotal().pagoVoto < p0, 'voto más barato');
+});
+t('G: con «Fasti y ley escrita», una petición fallida resta menos', () => {
+  const corre = conFasti => { const s = nueva(), q = s.senado; D.SENADO.mirada = null; q.humor = { ter: 50, mer: 50, mil: 50 }; if (conFasti) hecho(s, ['fasti']); q.pide = { ter: { id: 'granja', texto: 'Una granja' } }; q.actos = {}; q.turnoVista = -9; G.senadoEstacion(); return q.humor.ter; };
+  const M0 = D.SENADO.mirada, MA = D.SENADO.mania; D.SENADO.mania = null;
+  try { const a = corre(false), b = corre(true); assert(b > a, a + ' vs ' + b); } finally { D.SENADO.mirada = M0; D.SENADO.mania = MA; }
+});
+
 console.log(mal ? 'FALLOS: ' + mal : 'RC1: ' + n + ' comprobaciones bien'); process.exit(mal ? 1 : 0);

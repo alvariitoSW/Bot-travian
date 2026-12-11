@@ -2915,7 +2915,7 @@
   const mediaHumor = q => { const A = act(q); let t = 0; for (const b of A) t += q.humor[b] * (q.escanos[b] || 0); return t / (A.reduce((a, b) => a + (q.escanos[b] || 0), 0) || 1); };
   const totalDe = q => (q.familia || 0) + act(q).reduce((a, b) => a + (q.escanos[b] || 0), 0);
   const mayoriaDe = q => Math.floor(totalDe(q) / 2) + 1;
-  const pagoVotoDe = q => Math.max(3, Math.round(D.SENADO.pagoVoto * 30 / (totalDe(q) || 30)));
+  const pagoVotoDe = q => Math.max(3, Math.round(D.SENADO.pagoVoto * 30 / (totalDe(q) || 30) * G.invMul('senado')));   // RC1-G: saberes que abaratan los tratos del Senado
   function sincFavor(s) {
     const q = s.senado; if (!q) return;
     if (Math.abs(s.favor.senado - q.fs) > 1e-9) { const d = s.favor.senado - q.fs; for (const b of act(q)) { const a = q.humor[b]; q.humor[b] = topeFavor(q.humor[b] + d); apuntaMotivo(s, b, q.humor[b] - a, 'Misiones, saberes y favor del Senado'); } }
@@ -3260,8 +3260,8 @@
   function peticionesCierra(s, q) {
     miradaAplica(s, q);
     const P = D.SENADO.peticion, si = [], no = [];
-    for (const b in q.pide || {}) { if (!act(q).includes(b)) continue; const ok = cumplePide(s, q, q.pide[b]); sumaHumor(s, b, ok ? P.si : P.no, (ok ? 'Cumpliste lo que pedían: ' : 'No cumpliste lo que pedían: ') + q.pide[b].texto.toLowerCase()); (ok ? si : no).push(D.BANDOS[b].n.toLowerCase()); }
-    if (si.length || no.length) G.log('🏛️ Peticiones del Senado: ' + (si.length ? 'cumples con los ' + si.join(', ') + ' (+' + P.si + ')' : '') + (si.length && no.length ? '; ' : '') + (no.length ? 'fallas a los ' + no.join(', ') + ' (' + P.no + ')' : '') + '.', si.length >= no.length ? 'good' : 'bad');
+    for (const b in q.pide || {}) { if (!act(q).includes(b)) continue; const ok = cumplePide(s, q, q.pide[b]); sumaHumor(s, b, ok ? P.si : Math.round(P.no * G.invMul('peticionNo')), (ok ? 'Cumpliste lo que pedían: ' : 'No cumpliste lo que pedían: ') + q.pide[b].texto.toLowerCase()); (ok ? si : no).push(D.BANDOS[b].n.toLowerCase()); }
+    if (si.length || no.length) G.log('🏛️ Peticiones del Senado: ' + (si.length ? 'cumples con los ' + si.join(', ') + ' (+' + P.si + ')' : '') + (si.length && no.length ? '; ' : '') + (no.length ? 'fallas a los ' + no.join(', ') + ' (' + Math.round(P.no * G.invMul('peticionNo')) + ')' : '') + '.', si.length >= no.length ? 'good' : 'bad');
     q.pide = {}; q.actos = {}; q.ganado = {}; sincFavor(s);
   }
   // CE6: un solo punto de entrada para lo que hace el jugador. tipo: 'obra' (dato = edificio), 'leva', 'victoria', 'tomada', 'ciudadania' (dato = ciudad), 'ruta', 'juegos', 'grano', 'ataque', 'hambre'.
@@ -3569,7 +3569,7 @@
     let coste = null;
     if (remedio === 'tropas') { const men = G.men(c.units || {}), pide = Math.max(10, Math.ceil(pob * 0.05)); if (men < pide) return { ok: false, motivo: 'Faltan tropas en la ciudad: hacen falta ' + pide + ' hombres de guarnición' }; }
     else if (remedio === 'grano') { coste = { grano: Math.max(20, Math.ceil(pob * 0.5)) }; if (!G.canAfford(coste)) return { ok: false, motivo: 'Falta grano: ' + coste.grano }; }
-    else { coste = { denarios: D.SENADO.juegos.denarios }; if (!G.canAfford(coste)) return { ok: false, motivo: 'Faltan denarios: ' + coste.denarios }; }
+    else { coste = { denarios: Math.round(D.SENADO.juegos.denarios * G.invMul('senado')) }; if (!G.canAfford(coste)) return { ok: false, motivo: 'Faltan denarios: ' + coste.denarios }; }
     const r = NEC.calmar(m, remedio); if (!r.ok) return { ok: false, motivo: r.texto };
     if (coste) for (const k in coste) gasta(k, coste[k]);
     mem[iBarrio] = r.mem; if (remedio === 'juegos') G.senadoActo('juegos', cid);

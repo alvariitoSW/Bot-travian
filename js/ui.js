@@ -1390,6 +1390,8 @@ function efTxt(ef) {
   if (k('viajeMar')) a.push('viajes por mar ' + mesesEst(ef.viajeMar.resta) + ' menos en trayectos largos');
   if (k('inqMeses')) a.push('tierras conquistadas se calman ' + r('inqMeses') + ' % antes');
   if (k('hambre')) a.push('el hambre cuesta ' + r('hambre') + ' % menos');
+  if (k('senado')) a.push('tratos y juegos del Senado ' + r('senado') + ' % más baratos');   // RC1-G
+  if (k('peticionNo')) a.push('una petición fallida enfada ' + r('peticionNo') + ' % menos');
   if (k('fel')) a.push('ánimo ' + (ef.fel > 0 ? '+' : '−') + Math.abs(ef.fel));
   if (k('pts')) a.push('+' + ef.pts + ' puntos de gloria');
   if (k('sinBien')) a.push('el puerto ya no pide su bien especial');
