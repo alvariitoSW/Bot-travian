@@ -12,3 +12,5 @@ Falta:
 - Verla en Edge a 1920×1080, ajustar la columna de Fama y las placas, y la puerta de la familia.
 - Ajustarla al marco general de arte cuando exista.
 - Publicarla para que Ale la puntúe. Nada de código del juego hasta que la apruebe.
+
+- Arte ya tiene el marco común para PC (pendiente de nota de Ale): https://claude.ai/artifact/WWR9MDzNsRXLX2EYgxH8K8 . Trae su propio Senado: la sala de fondo, las casas a la izquierda y la votación a la derecha. Siguiente paso: rehacer esta maqueta sobre ese marco, reutilizando las piezas de aquí.
