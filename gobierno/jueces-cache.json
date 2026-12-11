@@ -255,14 +255,14 @@
   "fecha": "2026-11-25T04:45:55.093Z"
  },
  "area:test/mapa.test.mjs": {
-  "huella": "ac1b35f7ef6747a8",
+  "huella": "85dde0ee5ea66227",
   "ok": true,
-  "fecha": "2026-12-11T21:56:27.293Z"
+  "fecha": "2026-12-11T23:26:39.715Z"
  },
  "area:gobierno/juez-mapas.mjs": {
-  "huella": "c9ecbd16fd0cd9ae",
+  "huella": "04d6d8d17cac8dfd",
   "ok": true,
-  "fecha": "2026-11-25T18:46:46.324Z"
+  "fecha": "2026-12-11T23:28:16.319Z"
  },
  "area:test/movil.test.mjs": {
   "huella": "77cd5a475b07c879",
@@ -275,9 +275,9 @@
   "fecha": "2026-11-30T22:45:34.722Z"
  },
  "area:gobierno/arte.mjs": {
-  "huella": "4c05ecd42fb5918f",
+  "huella": "04d6d8d17cac8dfd",
   "ok": true,
-  "fecha": "2026-12-05T15:17:16.041Z"
+  "fecha": "2026-12-11T23:28:16.494Z"
  },
  "area:gobierno/fichas.mjs": {
   "huella": "d26f42cb6f5454b6",

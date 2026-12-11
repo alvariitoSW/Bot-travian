@@ -7,11 +7,10 @@
    - La costa sale de la textura de alturas punto a punto (no de la malla): limpia a cualquier altura.
    Arte propio. Datos de relieve de dominio público (assets/mapa-grecia/LICENSE.txt). */
 import { THREE } from './models.js';
-import { MARCO, X, Z } from './mapa-grecia-datos.js';
+import { MARCO, X, Z, ANCHO, FONDO, XI, ZN, BASE, CELDA_KM } from './mapa-region.js';   // MAPAS-4: la región puesta (Grecia o Italia)
 
-export const ANCHO = (MARCO.x1 - MARCO.x0) * MARCO.kx, FONDO = (MARCO.y1 - MARCO.y0) * MARCO.kz, XI = X(MARCO.x0), ZN = Z(MARCO.y1);
+export { ANCHO, FONDO, XI, ZN };
 export const KY_CERCA = 2.2e-4, KY_LEJOS = 7.0e-4;   // unidades de mapa por metro de altura (de cerca casi real; de lejos, relieve exagerado)
-const BASE = new URL('../../assets/mapa-grecia/', import.meta.url).href;
 const clamp = (x, a, b) => x < a ? a : x > b ? b : x, mix = (a, b, t) => a + (b - a) * t;
 const h2 = (x, y) => { let n = Math.imul(x | 0, 374761393) + Math.imul(y | 0, 668265263); n = Math.imul(n ^ (n >>> 13), 1274126177); return ((n ^ (n >>> 16)) >>> 0) / 4294967296; };
 
@@ -34,7 +33,7 @@ export async function cargarRelieve() {
   const altura = (x, z) => { let fx = (x - XI) / ANCHO * nx - 0.5, fz = (z - ZN) / FONDO * nz - 0.5; fx = clamp(fx, 0, nx - 1.001); fz = clamp(fz, 0, nz - 1.001);
     const i = fx | 0, j = fz | 0, u = fx - i, v = fz - j, k = j * nx + i; return mix(mix(alt[k], alt[k + 1], u), mix(alt[k + nx], alt[k + nx + 1], u), v); };
   /* distancia a la costa en km (tierra +, mar −; satura a ±5,8) */
-  const costaKm = (x, z) => { const i = clamp(Math.round((x - XI) / ANCHO * nx - 0.5), 0, nx - 1), j = clamp(Math.round((z - ZN) / FONDO * nz - 0.5), 0, nz - 1); return (costa[j * nx + i] - 128) / 8 * 0.366; };
+  const costaKm = (x, z) => { const i = clamp(Math.round((x - XI) / ANCHO * nx - 0.5), 0, nx - 1), j = clamp(Math.round((z - ZN) / FONDO * nz - 0.5), 0, nz - 1); return (costa[j * nx + i] - 128) / 8 * CELDA_KM; };
   return { alt, nx, nz, tAlt, tCosta, altura, costaKm };
 }
 export function cargarImagen(nombre, color) {
@@ -67,24 +66,25 @@ export const crudo = c => { const k = new THREE.Color(); k.setRGB(parseInt(c.sli
 export const GLSL_COMUN = `
 uniform sampler2D tAlt, tCosta, tRuido, tAzar;
 uniform vec4 uMarco;            // esquina noroeste (x, z) y 1/ancho, 1/fondo
+uniform vec2 uRes; uniform float uCeldaKm;   // MAPAS-4: casillas de alturas.png y su lado en km (cambian con la región)
 uniform float t, uKy, uPx, uCerca, uNubes, uRec;
 uniform vec3 cNiebla;
 vec2 uvM(vec2 p){ return (p - uMarco.xy) * uMarco.zw; }
 float altM(vec2 p){ return texture2D(tAlt, clamp(uvM(p), 0.0003, 0.9997)).r; }
 /* la orilla, de cerca, con sus entrantes y salientes (el dato es de una casilla cada 370 m) */
 /* altura con curvas suaves entre casillas (B-spline cúbica con 4 lecturas): de cerca la orilla no hace esquinas */
-float altFina(vec2 p){ vec2 res = vec2(2160.0, 1920.0), st = clamp(uvM(p), 0.0003, 0.9997) * res - 0.5, i = floor(st), f = st - i;
+float altFina(vec2 p){ vec2 res = uRes, st = clamp(uvM(p), 0.0003, 0.9997) * res - 0.5, i = floor(st), f = st - i;
   vec2 w0 = (1.0 - f) * (1.0 - f) * (1.0 - f) / 6.0, w1 = (4.0 - 6.0 * f * f + 3.0 * f * f * f) / 6.0, w2 = (1.0 + 3.0 * f + 3.0 * f * f - 3.0 * f * f * f) / 6.0, w3 = f * f * f / 6.0;
   vec2 g0 = w0 + w1, g1 = w2 + w3, h0 = (i - 0.5 + w1 / g0) / res, h1 = (i + 1.5 + w3 / g1) / res;
   return (texture2D(tAlt, vec2(h0.x, h0.y)).r * g0.x + texture2D(tAlt, vec2(h1.x, h0.y)).r * g1.x) * g0.y + (texture2D(tAlt, vec2(h0.x, h1.y)).r * g0.x + texture2D(tAlt, vec2(h1.x, h1.y)).r * g1.x) * g1.y; }
-float costaKm(vec2 p){ return (texture2D(tCosta, clamp(uvM(p), 0.0003, 0.9997)).r * 255.0 - 128.0) / 8.0 * 0.366; }
+float costaKm(vec2 p){ return (texture2D(tCosta, clamp(uvM(p), 0.0003, 0.9997)).r * 255.0 - 128.0) / 8.0 * uCeldaKm; }
 float altCosta(vec2 p, float a){ if (uCerca < 0.01 || abs(a) > 60.0) return a; float af = mix(a, altFina(p), uCerca), n = texture2D(tRuido, p * 2.3).r - 0.5;
   return af + n * clamp(abs(af) * 1.6, 2.0, 14.0) * smoothstep(50.0, 0.0, abs(af)) * smoothstep(0.5, 0.15, abs(costaKm(p))) * uCerca; }
 vec4 dado(vec2 id){ return texture2D(tAzar, (id + 0.5) / 64.0); }
 /* grano fino que no cambia de tamaño en pantalla al ampliar (dos octavas que se relevan) */
 float grano(vec2 p, float k){ float l = log2(k / uPx), f = exp2(floor(l)), b = fract(l); return mix(texture2D(tRuido, p * f).g, texture2D(tRuido, p * f * 2.0).g, b); }
 /* luz del relieve calculada al vuelo (de cerca la pintura ya hecha queda blanda): pendiente a un lado y otro de la casilla */
-float luzRelieve(vec2 p){ vec2 e = vec2(1.0) / (uMarco.zw * vec2(2160.0, 1920.0)); float hx = altM(p + vec2(e.x, 0.0)) - altM(p - vec2(e.x, 0.0)), hz = altM(p + vec2(0.0, e.y)) - altM(p - vec2(0.0, e.y));
+float luzRelieve(vec2 p){ vec2 e = vec2(1.0) / (uMarco.zw * uRes); float hx = altM(p + vec2(e.x, 0.0)) - altM(p - vec2(e.x, 0.0)), hz = altM(p + vec2(0.0, e.y)) - altM(p - vec2(0.0, e.y));
   vec3 n = normalize(vec3(-hx * 0.0035, 1.0, -hz * 0.0035)); return clamp(dot(n, vec3(-0.553, 0.623, -0.553)) / 0.623, 0.0, 1.6); }
 float sombraNube(vec2 p){ float n = texture2D(tRuido, p * 0.011 + vec2(t * 0.0042, t * 0.0017)).b, m = texture2D(tRuido, p * 0.031 - vec2(t * 0.003, -t * 0.002)).b; return 1.0 - uNubes * smoothstep(0.50, 0.66, n * 0.7 + m * 0.3); }
 float borde(vec2 p){ vec2 e = vec2(1.0) / uMarco.zw, q = min(p - uMarco.xy, uMarco.xy + e - p); return smoothstep(-0.5, 3.5, min(q.x, q.y)); }
@@ -276,7 +276,7 @@ export const ESTILOS = {
 export class Suelo {
   constructor(escena, rel) {
     this.escena = escena; this.rel = rel; this.tex = {};
-    this.com = { tAlt: { value: rel.tAlt }, tCosta: { value: rel.tCosta }, tRuido: { value: texturaRuido() }, tAzar: { value: texturaAzar() }, uMarco: { value: new THREE.Vector4(XI, ZN, 1 / ANCHO, 1 / FONDO) },
+    this.com = { tAlt: { value: rel.tAlt }, tCosta: { value: rel.tCosta }, tRuido: { value: texturaRuido() }, tAzar: { value: texturaAzar() }, uMarco: { value: new THREE.Vector4(XI, ZN, 1 / ANCHO, 1 / FONDO) }, uRes: { value: new THREE.Vector2(rel.nx, rel.nz) }, uCeldaKm: { value: CELDA_KM },
       t: { value: 0 }, uKy: { value: KY_LEJOS }, uPx: { value: 0.1 }, uCerca: { value: 0 }, uNubes: { value: 0.3 }, uRec: { value: 0 }, uCarta: { value: 0 }, cNiebla: { value: crudo('#b4c3cd') } };
     this.uSuelo = Object.assign({ tMacro: { value: null }, tMasc: { value: null }, uRejilla: { value: new THREE.Vector3() } }, this.com);
     this.mat = { a: new THREE.ShaderMaterial({ uniforms: this.uSuelo, vertexShader: VERT_SUELO, fragmentShader: FRAG_SUELO_A }), b: new THREE.ShaderMaterial({ uniforms: this.uSuelo, vertexShader: VERT_SUELO, fragmentShader: FRAG_SUELO_B }) };

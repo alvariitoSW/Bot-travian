@@ -5,11 +5,10 @@
    El suelo y el mar están en mapa-grecia-suelo.js; las ciudades, barcos, rebaños, humo y nubes, en mapa-grecia-vida.js;
    los datos (polis, comarcas de recursos, nombres), en mapa-grecia-datos.js. No toca la lógica del juego. */
 import { THREE } from './models.js';
-import { MARCO, POLIS, ZONAS, BASICOS, LUJOS, CAMINOS, LUGARES, CLASES, VISTAS, X, Z, LON, LAT } from './mapa-grecia-datos.js';
+import { MARCO, POLIS, ZONAS, BASICOS, LUJOS, CAMINOS, LUGARES, CLASES, VISTAS, RIOS, X, Z, LON, LAT } from './mapa-region.js';   // MAPAS-4: la región puesta
 import { Suelo, cargarRelieve, leerImagen, cintas, suave, materialLinea, ESTILOS, ANCHO, FONDO, XI, ZN, KY_CERCA, KY_LEJOS } from './mapa-grecia-suelo.js';
 import { Vida } from './mapa-grecia-vida.js';
 import { ICONOS } from './mapa-grecia-iconos.js';
-import RIOS from '../../assets/mapa-grecia/rios.js';
 
 const clamp = (x, a, b) => x < a ? a : x > b ? b : x, mix = (a, b, t) => a + (b - a) * t;
 const paso = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
