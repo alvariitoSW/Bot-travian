@@ -1166,6 +1166,7 @@
     const TECLA_DUELO = { Digit1: 'alto', Digit2: 'bajo', Digit3: 'escudo', Digit4: 'empuja', Numpad1: 'alto', Numpad2: 'bajo', Numpad3: 'escudo', Numpad4: 'empuja' };
     const teclas = e => {
       if (!el.isConnected) { window.removeEventListener('keydown', teclas); return; }
+      if (e.code === 'F2' && lista) { e.preventDefault(); import('./taller-batalla.js').then(T => T.alterna(el, window.__mn)).catch(x => aviso('El Taller no se pudo abrir: ' + x.message)); return; }   /* BT3 */
       if (!lista || oficial == null || e.repeat || /INPUT|TEXTAREA/.test((e.target && e.target.tagName) || '')) return;
       if (e.code === 'Escape') { subirColina(); return; }
       const k = TECLA_DUELO[e.code]; if (!k) return; e.preventDefault();
@@ -1262,12 +1263,28 @@
       OFP.lerp(OFP2, k); OFL.lerp(OFL2, k); if (k === 1) { OFP.copy(OFP2); OFL.copy(OFL2); }
       camara.position.copy(OFP); camara.lookAt(OFL); camara.updateMatrixWorld();
     }
-    function pinta(dt) { nCuadros++; if (oficial != null) { tickOficial(); camOficial(); } else if (cine) cine.tick(); pintarSuelo(); pintarFiguras(); pintarEstandartes(); if (entorno) entorno.tick(dt || 0, S, Sim, camara, alto * dpr); renderer.render(escena, camara); pintarBarras(); }
+    function pinta(dt) { nCuadros++; if (oficial != null) { tickOficial(); camOficial(); } else if (cine) cine.tick(); pintarSuelo(); pintarFiguras(); pintarEstandartes(); if (entorno) entorno.tick(dt || 0, S, Sim, camara, alto * dpr); if (TALLER.off.size || TALLER.usado) { TALLER.usado = true; aplicaTaller(); } renderer.render(escena, camara); pintarBarras(); }
     /* BT2: resolución que se adapta. En un PC flojo la tarjeta no da para pintar el choque de cerca a pantalla entera (medido: 21
        cuadros a resolución llena, 38 a la mitad). Si va por debajo de ~30 cuadros, se pinta a menos píxeles (hasta el 55 %) y la
        página lo estira; si sobra, se vuelve a subir. Lo que se juega no cambia: solo la nitidez */
     const DPR0 = dpr; let escRes = 1, resT = 0, resN = 0, resS = 0;
+    /* BT3 · el Taller (F2, js/taller-batalla.js): medir, apagar partes del paisaje, fijar la nitidez y el detalle de los soldados */
+    const TALLER = { calc: 0, cuadro: 16, off: new Set(), fija: null };
+    function aplicaTaller() {
+      for (const o of escena.children) {
+        const k = o.userData && o.userData.taller; if (!k) continue;
+        if (TALLER.off.has(k)) { if (o.visible) { o.visible = false; o.userData.tallerApago = true; } }
+        else if (o.userData.tallerApago) { o.visible = true; o.userData.tallerApago = false; }
+      }
+    }
+    function nitidez(v) {   /* null: la automática; si no, la fracción fija */
+      TALLER.fija = v == null ? null : Math.max(0.4, Math.min(1, v));
+      if (TALLER.fija != null) { escRes = TALLER.fija; dpr = DPR0 * escRes; renderer.setPixelRatio(dpr); }
+      return escRes;
+    }
+    const DETALLE = { alto: [40, 150], medio: [20, 80], bajo: [8, 30] };
     function resolucion(real) {
+      if (TALLER.fija != null) return;
       if (!(real > 0) || real > 0.25) return;   /* pestaña escondida o un tirón suelto: no cuenta */
       resS += real; resN++; resT += real; if (resT < 1.5) return;
       const media = resS / resN; resT = resS = resN = 0; let nueva = escRes;
@@ -1280,12 +1297,14 @@
       if (cerrado) return; raf = requestAnimationFrame(cuadro);
       const real = Math.max(0, (ahora - antes) / 1000 || 0); antes = ahora;
       if (!lista) return;
+      const tA = performance.now();
       resolucion(real);
       if (banda && !S.pausa && S.fase !== 'fin') banda.tic(Math.min(0.1, real) * vel, () => root.Banda.resumenSim(S), () => S.man.some(u => u.lado === 0 && u.estado === 'duda'));
       ambiente(Math.min(0.1, real) * vel);   /* SON4-5: música y fragor siguen también a pie */
       if (apie) return;   /* LP7: a pie pinta la capa; aquí no se dibuja (un solo lienzo trabajando) */
       avanza(real); pinta(S.pausa || S.fase === 'fin' ? 0 : Math.min(0.1, real) * vel); avisos(); preguntas(real);
       if (ahora - tHud > 250) { tHud = ahora; pintarHud(); }
+      if (real > 0 && real < 0.5) { TALLER.calc += (performance.now() - tA - TALLER.calc) * 0.08; TALLER.cuadro += (real * 1000 - TALLER.cuadro) * 0.08; }   /* BT3: lo que mide el Taller */
     }
 
     function soltarSoldados() { for (const s of soldados.values()) { try { SOLD.soltarSoldado(s); } catch (e) { /* ya suelto */ } } soldados.clear(); }
@@ -1352,7 +1371,8 @@
       /* para pruebas del dedo: el punto de pantalla (px CSS) de un manípulo */
       pantalla: id => { const u = S.man[id]; V3.set(u.x, 0, -u.y).project(camara); return { x: (V3.x + 1) / 2 * ancho, y: (1 - V3.y) / 2 * alto }; },
       terminar, ver: () => verFormas,
-      escena: () => escena, render: () => renderer,   /* BT2: para medir qué pesa en la tarjeta gráfica (pruebas) */
+      escena: () => escena, render: () => renderer,
+      taller: { medida: () => ({ fps: Math.round(1000 / Math.max(1, TALLER.cuadro)), calc: TALLER.calc, cuadro: TALLER.cuadro, nitidez: escRes, auto: TALLER.fija == null, tri: renderer.info.render.triangles, llamadas: renderer.info.render.calls, figuras: figs.filter(f => f.est === 0).length, cerca: figs.filter(f => f.est !== 2 && f.nv < 2).length }), off: TALLER.off, nitidez, detalle: k => { const d = DETALLE[k]; if (d) { TOPE_N[0] = d[0]; TOPE_N[1] = d[1]; } return TOPE_N.slice(); }, pausa: v => pausa(v), lienzo: () => lienzo, cuadroYa: () => pinta(0) },   /* BT3: el Taller   /* BT2: para medir qué pesa en la tarjeta gráfica (pruebas) */
       /* UNA-3: tocar en un punto de pantalla (px CSS), abrir «Después…», elegir su opción, las flechas del suelo y el rótulo de moral */
       toca: (x, y) => { const r = lienzo.getBoundingClientRect(); tocar(r.left + x, r.top + y); return sel.slice(); },
       sueloEn: (x, y) => { const r = lienzo.getBoundingClientRect(); return suelo(r.left + x, r.top + y); },

@@ -168,17 +168,17 @@ const masVerde = (x, z) => suave(0.32, 0.62, ruido(x * 0.0031, z * 0.0031, 0) + 
 
 export async function montarEntorno({ THREE, escena, Gr, St, UNIT_SCALE, campo, renderer }) {
   const CV = CAMPOS[campo] || CAMPOS.mixto, HORIZ = MUNDO.horiz, puestos = [], texs = [];
-  const pon = o => { escena.add(o); puestos.push(o); return o; };
+  const pon = (o, k) => { o.userData.taller = k || o.userData.taller || 'paisaje'; escena.add(o); puestos.push(o); return o; };   /* BT3: la parte que el Taller puede apagar */
   let semilla = 99; const rnd = () => { semilla = (semilla * 1664525 + 1013904223) >>> 0; return semilla / 4294967296; };
   const SOL = new THREE.Vector3(...MUNDO.sol).normalize();
   /* BT1: la luz y la bruma de la escena a pie (MUNDO), la misma regla de bruma (ajustaBruma en tick: nítido donde miras, bruma en el horizonte).
      Antes aquí: sol de lado 0xffdcb0 3,5, cielo 0xb4c4dc/0x5c5e34, relleno 0xc0cce0 1,7 y bruma verdosa #c3c0a4 fija */
   escena.background = new THREE.Color(HORIZ);
   escena.fog = new THREE.FogExp2(MUNDO.bruma, brumaPara(400));
-  pon(new THREE.HemisphereLight(...MUNDO.cielo));
-  const sol = pon(new THREE.DirectionalLight(MUNDO.colSol, MUNDO.fuerzaSol)); sol.position.copy(SOL).multiplyScalar(200);
+  pon(new THREE.HemisphereLight(...MUNDO.cielo), 'luz');
+  const sol = pon(new THREE.DirectionalLight(MUNDO.colSol, MUNDO.fuerzaSol), 'luz'); sol.position.copy(SOL).multiplyScalar(200);
   /* relleno desde detrás de la cámara (el cielo que rebota): sin él las espaldas, lejos del sol, quedarían negras */
-  pon(new THREE.DirectionalLight(MUNDO.relleno[0], MUNDO.relleno[1])).position.set(MUNDO.relleno[2], MUNDO.relleno[3], MUNDO.relleno[4]);
+  pon(new THREE.DirectionalLight(MUNDO.relleno[0], MUNDO.relleno[1]), 'luz').position.set(MUNDO.relleno[2], MUNDO.relleno[3], MUNDO.relleno[4]);
 
   const cargar = n => new THREE.TextureLoader().loadAsync(ARTE(n)).then(t => { t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; texs.push(t); return t; }).catch(() => null);
   const [tSeca, tVerde, tTierra, tRoca, tCielo] = await Promise.all(['hierba_seca.jpg', 'hierba_verde.jpg', 'tierra.jpg', 'roca.jpg', 'cielo.jpg'].map(cargar));
@@ -240,7 +240,7 @@ export async function montarEntorno({ THREE, escena, Gr, St, UNIT_SCALE, campo, 
     sh.fragmentShader = 'varying vec3 vW; varying float vNy; uniform sampler2D uRuido, uSeca, uVerde, uTierra;\n' + GLSL_SENDA + GLSL_ESCALA + sh.fragmentShader.replace('#include <map_fragment>', SUELO_GLSL);
   };
   matSuelo.customProgramCacheKey = () => 'bt1-campo-suelo';
-  pon(new THREE.Mesh(g, matSuelo));
+  pon(new THREE.Mesh(g, matSuelo), 'suelo');
 
   /* ---------- piedras: sueltas por el campo y algún peñasco fuera de donde se lucha (una llamada; 80 triángulos cada una) ---------- */
   const FIJAS = [];   /* [x, z, ancho, largo] de lo que echa sombra fija */
@@ -294,7 +294,7 @@ export async function montarEntorno({ THREE, escena, Gr, St, UNIT_SCALE, campo, 
           transformed.x += w * h * 0.16; transformed.z += w * h * 0.07; }`);
     };
     mat.customProgramCacheKey = () => 'bt1-matas';
-    const im = new THREE.InstancedMesh(geoMata(THREE, 4, azarM), mat, N); im.count = 0; im.visible = false; im.frustumCulled = false; pon(im);
+    const im = new THREE.InstancedMesh(geoMata(THREE, 4, azarM), mat, N); im.count = 0; im.visible = false; im.frustumCulled = false; pon(im, 'hierba');
     const SECA = MUNDO.seca.map(h => new THREE.Color(h)), VERDE = MUNDO.verde.map(h => new THREE.Color(h)), o = new THREE.Object3D(), c = new THREE.Color();
     const hash = (i, j, k) => { let h = Math.imul(i, 374761393) + Math.imul(j, 668265263) + Math.imul(k, 1274126177) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
     let cx = 1e9, cz = 1e9;
@@ -328,7 +328,7 @@ export async function montarEntorno({ THREE, escena, Gr, St, UNIT_SCALE, campo, 
     const som = new THREE.InstancedMesh(gS, matS, lista.length);
     const Qs = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.atan2(DX, DZ)), M = new THREE.Matrix4(), Ps = new THREE.Vector3(), Es = new THREE.Vector3();
     lista.forEach(([x, z, an, la], i) => { const px = x + DX * la * 0.35, pz = z + DZ * la * 0.35; Ps.set(px, alt(px, pz) + 0.08, pz); Es.set(an, 1, la); M.compose(Ps, Qs, Es); som.setMatrixAt(i, M); });
-    som.frustumCulled = false; som.renderOrder = 1; pon(som);
+    som.frustumCulled = false; som.renderOrder = 1; pon(som, 'sombras');
   }
   sombras(FIJAS);
 
@@ -382,7 +382,7 @@ export async function montarEntorno({ THREE, escena, Gr, St, UNIT_SCALE, campo, 
         #include <colorspace_fragment>
         #include <fog_fragment>
       }` }));
-  polvo.frustumCulled = false; polvo.renderOrder = 4; pon(polvo);
+  polvo.frustumCulled = false; polvo.renderOrder = 4; pon(polvo, 'polvo');
   let sigP = 0; const antes = new Map();
   function soltarPolvo(x, z, tam) { const i = sigP; sigP = (sigP + 1) % NP; pPos[i * 3] = x; pPos[i * 3 + 1] = 0.6 + rnd() * 0.8; pPos[i * 3 + 2] = z; pVida[i] = 0; pTam[i] = tam; pVel[i * 2] = (rnd() - 0.5) * 1.2; pVel[i * 2 + 1] = (rnd() - 0.5) * 1.2; }
   /* CG8a: el golpe de un choque o una carga: una cortina de polvo a lo largo del frente (x, z del centro, ancho en m, a = dirección del frente) */
