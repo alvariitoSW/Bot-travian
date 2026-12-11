@@ -30,6 +30,7 @@ t('la casa: furiosos = «Te han cerrado la puerta» y escudo partido; lo que qui
   const h = A.familiaVista(g, { pide: 'Una granja', pideBoton: ['sv-construir', 'granja', 'Construir una granja'], mania: 'arcas llenas', motivo: 'Sin murallas (−2)', civil: true });
   ok(/Te han cerrado la puerta/.test(h) && /M50 26l-7 22/.test(h) && /FURIOSOS/.test(h) && /−4/.test(h), 'furiosos');
   ok(/data-act="sv-construir" data-v="granja"/.test(h) && /data-v="civil"/.test(h), 'botones');
+  ok(/Apio Claudio/.test(A.familiaVista(g, { jefe: { n: 'Apio Claudio', cargo: 'censor', dice: 'Hola' } })) && !/sv3-jefe/.test(A.familiaVista(g, {})), 'jefe');
   ok(/Te abren la puerta/.test(A.familiaVista(Object.assign({}, g, { humor: 80, animo: 'contenta', tend: 2 }), {})), 'contentos');
 });
 t('guerra civil: con aviso, los meses que quedan y «Ver su casa»; al estallar, Pactar y Aplastar con las cifras de D.CIVIL', () => {

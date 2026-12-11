@@ -189,6 +189,7 @@ export function familiaVista(b, x) {
   let h = '<div class="sv3 sv3-familia ' + an + '"><div class="sv3-casa"><div class="sv3-tit"><h2>' + H(b.fam.toUpperCase()) + '</h2></div><div class="sv3-dintel">' + H(b.n) + ' · ' + b.escanos + ' escaños</div>' +
     '<div class="sv3-escudo">' + escudoSvg(b, 120, 240) + '</div></div>' +
     '<div class="sv3-animo"><b class="sv-' + an + '">' + PALABRA[an].toUpperCase() + ' ' + tend + '</b><em>' + frase + '</em></div>';
+  if (x.jefe && x.jefe.n) h += '<div class="sv3-jefe"><b>' + H(x.jefe.n) + '</b>' + (x.jefe.cargo ? '<span>' + H(x.jefe.cargo) + '</span>' : '') + (x.jefe.dice ? '<q>' + H(x.jefe.dice) + '</q>' : '') + '</div>';   // el jefe de la casa y su frase (datos de historia: D.BANDOS[b].jefe)
   if (x.pide) h += '<div class="sv3-quiere"><span>Quieren</span><b>' + H(x.pide) + '</b>' + (x.motivo ? '<small>' + H(x.motivo) + '</small>' : '') + '</div>' + (x.pideBoton ? '<button class="sv3-bt grande" data-act="' + x.pideBoton[0] + '" data-v="' + x.pideBoton[1] + '">' + H(x.pideBoton[2]) + '</button>' : '');
   else if (x.motivo) h += '<div class="sv3-quiere"><span>Por qué</span><b>' + H(x.motivo) + '</b></div>';
   h += '<div class="sv3-pie">' + (x.mania ? '<span>' + ico(ICO.paga, '#f1c84a', 18) + ' Manía: ' + H(x.mania) + '</span>' : '<span></span>') + (x.civil ? '<button class="sv3-bt rojo" data-act="sent" data-v="civil">Guerra civil</button>' : '') + '</div></div>';

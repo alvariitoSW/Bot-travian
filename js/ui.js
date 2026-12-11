@@ -1530,7 +1530,7 @@ function svFamilia() {
   const al = (D.SENADO.poder && D.SENADO.poder.aliado) || 60, g = SVA.gruposSala(sb, al).find(x => x.id === UI.svCasa && !x.tuya); if (!g) return '';
   const b = sb.bandos.find(x => x.id === g.id), q = S().senado, p = q && q.pide && q.pide[g.id], m = (b.motivos || [])[0], cv = G.civilEstado && G.civilEstado();
   const ob = p && PIDE_OBRA[p.id];
-  return SVA.familiaVista(g, { pide: b.pide, pideBoton: ob ? ['sv-construir', ob[0], ob[1]] : null, mania: b.mania, motivo: m ? m.t + ' (' + (m.d > 0 ? '+' : '−') + Math.abs(m.d) + ')' : '', civil: !!(cv && cv.bando === g.id) });
+  return SVA.familiaVista(g, { pide: b.pide, pideBoton: ob ? ['sv-construir', ob[0], ob[1]] : null, mania: b.mania, jefe: D.BANDOS && D.BANDOS[g.id] && D.BANDOS[g.id].jefe, motivo: m ? m.t + ' (' + (m.d > 0 ? '+' : '−') + Math.abs(m.d) + ')' : '', civil: !!(cv && cv.bando === g.id) });
 }
 function sn2Bandos() {
   const sb = G.senadoBandos && G.senadoBandos(); if (!sb) return '';

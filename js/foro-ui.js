@@ -137,13 +137,17 @@ export function montarForo(ctx) {
   }
   /* sin ancla o fuera de la vista: a la columna de la izquierda, una debajo de otra */
   function colocar() {
-    const V = vista(); if (!V) return; const r = V.host.getBoundingClientRect(), W = r.width, H = r.height; let fila = 0;
+    const V = vista(); if (!V) return; const r = V.host.getBoundingClientRect(), W = r.width, H = r.height; let fila = 0; const puestos = [];
     est.L.forEach((l, i) => {
       const e = est.els[i]; if (!e) return; const w = e.offsetWidth || 110, h = e.offsetHeight || 44; let x, y;
       const p = l.ancla ? V.aPantalla(l.ancla[0], l.ancla[1], l.ancla[2]) : null;
       if (p && p.ok && p.y - r.top > 150 && p.y - r.top < H - 90) { x = p.x - r.left - w / 2; y = p.y - r.top - h / 2; }
       else { x = 8; y = 168 + fila++ * 52; }
-      e.style.transform = 'translate(' + Math.round(Math.max(4, Math.min(W - w - 4, x))) + 'px,' + Math.round(y) + 'px)';
+      x = Math.max(4, Math.min(W - w - 4, x));
+      /* que dos rótulos no se pisen: el que llega después baja lo justo (sin salirse por abajo) */
+      for (let k = 0; k < 8; k++) { const q = puestos.find(o => x < o.x + o.w + 4 && o.x < x + w + 4 && y < o.y + o.h + 4 && o.y < y + h + 4); if (!q) break; y = q.y + q.h + 6; }
+      y = Math.min(H - 150, y); puestos.push({ x, y, w, h });
+      e.style.transform = 'translate(' + Math.round(x) + 'px,' + Math.round(y) + 'px)';
     });
   }
   function elegir(id, quieto) {

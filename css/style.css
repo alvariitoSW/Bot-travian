@@ -2147,9 +2147,10 @@ body.conhojaest #turno { display: none !important; }
 .sv3-med { position: absolute; left: 26.7%; width: 42px; height: 42px; margin: -21px 0 0; border-radius: 50%; display: flex; align-items: center; justify-content: center; font: 700 17px Cinzel, Georgia, serif; color: #ece6da; background: radial-gradient(circle at 34% 26%, #a39c94, #5e5852 55%, #2c2826); box-shadow: inset 0 0 0 2px #2c2826, 0 3px 8px rgba(0,0,0,.7); z-index: 2; }
 .sv3-med.oro { color: #3a2608; background: radial-gradient(circle at 34% 26%, #fff3c4, #e0a93a 50%, #7a5210); box-shadow: inset 0 0 0 2px #fbeaa8, 0 3px 8px rgba(0,0,0,.7); }
 .sv3-med.aqui { box-shadow: inset 0 0 0 2px #fbeaa8, 0 3px 8px rgba(0,0,0,.7), 0 0 18px 4px rgba(255,200,90,.75); }
-.sv3-placa { position: absolute; left: 39.5%; right: 2.5%; margin-top: -31px; min-height: 62px; box-sizing: border-box; padding: 8px 10px 6px; display: flex; flex-direction: column; gap: 6px; z-index: 2; }
-.sv3-placa b { font: 700 14px/1.1 Cinzel, Georgia, serif; color: #fff3c4; text-shadow: 0 1px 2px rgba(0,0,0,.7); }
-.sv3-placa div { display: flex; align-items: center; gap: 8px; font-size: 14px; flex-wrap: wrap; }
+.sv3-placa { position: absolute; left: 39.5%; right: 2.5%; margin-top: -27px; height: 54px; box-sizing: border-box; padding: 6px 8px 4px; display: flex; flex-direction: column; justify-content: center; gap: 4px; z-index: 2; overflow: hidden; }
+.sv3-placa b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font: 700 12px/1.1 Cinzel, Georgia, serif; color: #fff3c4; text-shadow: 0 1px 2px rgba(0,0,0,.7); }
+.sv3-placa div { display: flex; align-items: center; gap: 6px; font-size: 13px; flex-wrap: nowrap; white-space: nowrap; }
+.sv3-placa div svg { width: 12px; height: 12px; }
 .sv3-placa em { margin-left: auto; font: 700 11px Cinzel, Georgia, serif; font-style: normal; letter-spacing: .05em; color: #3a2608; background: linear-gradient(160deg, #fbeaa8, #d2a23a); padding: 2px 6px; border-radius: 2px; }
 .sv3-placa svg:last-child { margin-left: auto; }
 .sv3-placa.tela { background-color: #8e2a1f; background-image: linear-gradient(90deg, rgba(0,0,0,.34), rgba(255,190,150,.12) 12%, rgba(0,0,0,.12) 30%, rgba(255,190,150,.16) 52%, rgba(0,0,0,.2) 74%, rgba(0,0,0,.36)); box-shadow: inset 0 3px 0 #f1c84a, 0 6px 12px rgba(0,0,0,.6); }
@@ -2164,13 +2165,14 @@ body.conhojaest #turno { display: none !important; }
 .sv3-edictos { background: #3a2614 url(../assets/senado/muro-edictos.jpg) center top / cover; }
 .sv3-tit.claro h2 { color: #3a2608; text-shadow: 0 1px 0 rgba(255,240,200,.6); }
 .sv3-tit.claro p { color: #3a2608; text-shadow: none; }
-.sv3-tablas { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 10px; padding: 14px 10px 4px; }
+.sv3-tablas { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px 8px; padding: 12px 8px 4px; }
 .sv3-tabla { display: flex; flex-direction: column; gap: 6px; padding: 8px; border-radius: 3px; background: linear-gradient(180deg, #7a3a18, #4a2010); box-shadow: inset 0 0 0 2px #2a1206, inset 0 0 0 4px #9a5a28, 0 6px 12px rgba(0,0,0,.6); }
 .sv3-tabla.on { box-shadow: inset 0 0 0 2px #2a1206, inset 0 0 0 4px #f1c84a, 0 0 18px rgba(255,190,80,.5); }
 .sv3-cuadro { position: relative; aspect-ratio: 300 / 280; border-radius: 2px; box-shadow: inset 0 0 0 2px #e6c35a; overflow: visible; }
-.sv3-cuadro img { display: block; width: 100%; height: 100%; object-fit: cover; mix-blend-mode: luminosity; opacity: .95; }
+.sv3-cuadro img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .sv3-tabla > b { font: 700 14px/1.15 Cinzel, Georgia, serif; text-align: center; color: #ffe8b8; min-height: 2.3em; display: flex; align-items: center; justify-content: center; }
-.sv3-tabla > span { padding: 4px 6px; border-radius: 2px; background: rgba(20,8,4,.55); font-size: 14px; white-space: normal; }
+.sv3-tabla > span { padding: 4px 6px; border-radius: 2px; background: rgba(20,8,4,.55); font-size: 13px; white-space: normal; min-width: 0; }
+.sv3-tabla { min-width: 0; } .sv3-tabla .sv3-bt { padding: 0 6px; font-size: 14px; }
 .sv3-sello { position: absolute; right: -10px; top: -10px; width: 40px; height: 40px; border-radius: 47% 53% 55% 45% / 52% 46% 54% 48%; background: radial-gradient(circle at 34% 28%, #f0705c, #b3261c 52%, #5e0d09); box-shadow: inset 0 -2px 3px rgba(0,0,0,.45), 0 2px 4px rgba(0,0,0,.7); }
 .sv3-sello.chico { position: static; display: inline-block; width: 18px; height: 18px; }
 .sv3-edictos .sv3-pie { background: rgba(10,6,4,.85); margin-top: 8px; }
@@ -2215,3 +2217,5 @@ body.conhojaest #turno { display: none !important; }
 @keyframes sv3-pasa { to { background-position: -250% 0; } }
 @keyframes sv3-ondea { 50% { transform: skewY(.8deg); } }
 @media (prefers-reduced-motion: reduce) { .sv3-oro, .sv3-placa.aqui { animation: none; } }
+.sv3-jefe { margin: 6px 12px 2px; padding: 8px 12px; border-left: 3px solid #e6c35a; background: rgba(255,240,200,.06); display: flex; flex-direction: column; gap: 2px; }
+.sv3-jefe b { font: 700 17px Cinzel, Georgia, serif; color: #fff0cf; } .sv3-jefe span { font-size: 14px; color: #d9c79f; } .sv3-jefe q { font-size: 17px; font-style: italic; color: #f6e7bf; }
