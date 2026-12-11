@@ -54,6 +54,8 @@ function html() {
   <div id="tl-diag"></div>
   <h3>Qué se dibuja</h3>
   <div class="fila">${PARTES.map(([k, n]) => `<button type="button" class="op${T.off.has(k) ? ' off' : ' on'}" data-parte="${k}">${n}</button>`).join('')}</div>
+  <h3>Embellecer (color de película)</h3>
+  <div class="fila" id="tl-emb"><button type="button" class="op" data-emb="1">Encendido</button><button type="button" class="op" data-emb="0">Apagado</button></div>
   <h3>Nitidez</h3>
   <div class="fila" id="tl-nit">${[['auto', 'Automática'], ['1', '100 %'], ['0.75', '75 %'], ['0.55', '55 %']].map(([v, n]) => `<button type="button" class="op" data-nit="${v}">${n}</button>`).join('')}</div>
   <h3>Soldados con detalle cerca</h3>
@@ -73,6 +75,7 @@ function pinta() {
   q('#tl-c').style.width = Math.round(c / Math.max(16.7, m.cuadro) * 100) + '%'; q('#tl-d').style.width = Math.round(d / Math.max(16.7, m.cuadro) * 100) + '%';
   q('#tl-ley').textContent = 'Cálculo ' + c.toFixed(1) + ' ms · dibujo ' + d.toFixed(1) + ' ms · ' + Math.round(m.tri / 1000) + ' mil triángulos · ' + m.cerca + ' soldados con detalle';
   for (const b of q('#tl-nit').children) b.classList.toggle('on', b.dataset.nit === 'auto' ? m.auto : !m.auto && Math.abs(+b.dataset.nit - m.nitidez) < 0.01);
+  const E = window.Embellecer, eb = q('#tl-emb'); if (eb) { eb.hidden = !E; if (E) for (const b of eb.children) b.classList.toggle('on', (b.dataset.emb === '1') === E.esta()); }
   const auto = q('#tl-nit [data-nit=auto]'); auto.textContent = m.auto ? 'Automática (' + Math.round(m.nitidez * 100) + ' %)' : 'Automática';
 }
 
@@ -86,6 +89,7 @@ async function diagnostico() {
   for (const [k, n] of PARTES) { T.off.add(k); r.push(['Sin ' + n.toLowerCase(), await mide(1300)]); T.off.delete(k); }
   T.detalle('bajo'); r.push(['Pocos soldados con detalle', await mide(1300)]); T.detalle('alto');
   T.nitidez(0.55); r.push(['Nitidez al 55 %', await mide(1300)]); T.nitidez(1);
+  const E = window.Embellecer; if (E) { const era = E.esta(); E.poner(!era); r.push([era ? 'Sin embellecer' : 'Con embellecer', await mide(1300)]); E.poner(era); }
   for (const k of antesOff) T.off.add(k); T.nitidez(antesNit); T.detalle(antesDet);
   r.sort((a, b) => b[1] - a[1]);
   if (!panel) return;
@@ -120,6 +124,7 @@ async function notas() { try { const j = await (await fetch('/taller/notas')).js
 function clic(e) {
   const b = e.target.closest('button'); if (!b) return; const T = mn.taller;
   if (b.dataset.parte) { const k = b.dataset.parte; if (T.off.has(k)) T.off.delete(k); else T.off.add(k); b.classList.toggle('off', T.off.has(k)); b.classList.toggle('on', !T.off.has(k)); return; }
+  if (b.dataset.emb && window.Embellecer) { window.Embellecer.poner(b.dataset.emb === '1'); pinta(); return; }   /* ARTE: el embellecedor (js/gfx/embellecer.js) */
   if (b.dataset.nit) { T.nitidez(b.dataset.nit === 'auto' ? null : +b.dataset.nit); pinta(); return; }
   if (b.dataset.det) { detalle = b.dataset.det; T.detalle(detalle); for (const x of panel.querySelectorAll('[data-det]')) x.classList.toggle('on', x === b); return; }
   if (b.dataset.t === 'diag') { b.disabled = true; diagnostico().finally(() => { b.disabled = false; }); return; }
