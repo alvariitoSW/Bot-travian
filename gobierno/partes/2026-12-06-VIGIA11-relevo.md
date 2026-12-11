@@ -92,6 +92,15 @@ VIVA-7 (≈5,40 M de 3; tope 6): marcha y pasiva ya con sonido, crisis visible y
 ## Última hora (08/12): el usuario elige «Al juego y juzgas tú» → VIVA-6 abierta
 VIVA-6 (etiqueta tarea:VIVA-6; 4 M, tope 8): paso 0 devolver los caídos conservando lo bueno de VIVA-7; luego al juego. Examen de jugabilidad informativo, no bloquea. Siguiente: enseñársela al usuario en su móvil y pulir con lo que diga.
 
+## Última hora (08/12 11:10): VIVA-6 hecha → VIVA-6b (subida a la rama de trabajo)
+Examen 6,8; lo que notará el usuario: marcha ~40 s igual, caídos poco visibles de hombro, vertical apretado. VIVA-6b une ob-p1 en la rama de trabajo, tope arte 58 MB, arregla tiber.js/Sonido.maestro, viva-* al juez. Después: esperar lo que diga el usuario al jugarla; a main solo con su «sube».
+
+## Última hora (08/12 11:17): VIVA-6b hecha (`c1f532b0`, jueces APTO 51)
+Falta del usuario: tope de arte 57 → 58 MB (el control automático no deja subirlo sin él) y «sube» a main.
+
+## Última hora (08/12): el usuario: «esto sigue siendo una puta mierda»
+No abrir más vueltas de pulido de la batalla viva. Propuesta del vigía 11: una sola sesión de batallas que trabaje en directo con el usuario (vídeo cada poco, sin cadena de exámenes), empezando por lo que él señale como peor. Sin subida a main ni tope de arte hasta que él diga.
+
 ## Politeia (cadena PN8 → PN12, examen PN13, en `pl10-motor`)
 PN7g 7,5 (4,05 M, pasó el doble del tope: avisado); PN8 **8,2** (4,19 M); PN9 **8,1** (5,10 M); PN10 en marcha. Vuelta A ≈ 39 M de ~70.
 Leve que arrastra tres tareas: tocar con la cámara girando elige al de al lado (en PN10 con prioridad).

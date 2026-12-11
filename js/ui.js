@@ -546,7 +546,8 @@ const HOJAS = {
   pueblo: { titulo: 'Pueblo', alt: 2, html: () => { const c = S().cities[cityOk()]; return '<div class="empty">' + popHtml(c) + '</div>' + repartoHtml(c) + (c.owner === 'roma' ? '<div class="empty">' + tipoHtml(c) + '</div>' : ''); } },
   aldeas: { titulo: 'Pueblos', alt: 2, html: () => pueblosHtml(S().cities[cityOk()]) || '<div class="empty">Solo en tus ciudades.</div>' },
   servicios: { titulo: 'Templo y forja', alt: 2, html: () => { const c = S().cities[cityOk()]; return (c.b.templo > 0 ? '<div class="empty">' + diosBloque(c, 'templo') + '</div>' : '') + forjaHtml(c); } },
-  estado: { titulo: 'Estado de la ciudad', alt: 1, html: () => { const c = S().cities[cityOk()], f = Math.round(G.felicidad(c)); return '<div class="empty"><span class="stat">' + (f >= 60 ? '😊' : f >= 40 ? '😐' : '😠') + ' Felicidad <b>' + f + ' %</b></span>' + inqHtml(c) + '</div>' + (c.owner === 'roma' ? '<div class="empty">' + espResumen() + '</div>' : ''); } },
+  estado: { titulo: 'Estado de la ciudad', alt: 1, html: () => { const c = S().cities[cityOk()], f = Math.round(G.felicidad(c)); if (c.owner === 'roma') return '<div class="empty">' + impHtml(c) + inqHtml(c) + '</div><div class="empty">' + espResumen() + '</div>';   // CP1/CP2: felicidad con su porqué, impuestos y edicto
+    return '<div class="empty"><span class="stat">' + (f >= 60 ? '😊' : f >= 40 ? '😐' : '😠') + ' Felicidad <b>' + f + ' %</b></span>' + inqHtml(c) + '</div>' + (c.owner === 'roma' ? '<div class="empty">' + espResumen() + '</div>' : ''); } },
 };
 function hojaAlt(i) { if (!UI.hoja) return; UI.hoja.alt = Math.max(0, Math.min(2, i)); $('hoja').style.setProperty('--ha', HOJA_ALT[UI.hoja.alt] + 'px'); }
 function hojaPinta(forzar) {
@@ -673,11 +674,23 @@ const clasesHtml = c => {
     '<div class="bf' + (an.esc < K.inquietud && cl.esc > 0 ? ' mal' : '') + '">' + clasesFrase(c, cl, an) + '</div>' +
     '<button class="btn ' + (mot ? 'no' : '') + '" data-act="ciud"' + (mot ? ' disabled' : '') + '>Dar ciudadanía (' + K.ciudadaniaCoste + ' 🪙)<small>' + (mot || '+' + K.ciudadaniaLote + ' ciudadanos') + '</small></button></div>';
 };
+// RC1-C: lo que da o quita el poder de tu casa en el Senado, en una línea ('' si es el tramo neutro)
+const poderTxt = P => { if (!P || !P.n || P.neutro) return ''; const pc = x => (x > 1 ? '+' : '−') + Math.round(Math.abs(x - 1) * 100) + ' %'; return P.n + ': ' + pc(P.saber) + ' saber, ' + pc(P.imp) + ' impuestos, ' + (P.mor > 0 ? '+' : '−') + Math.abs(P.mor) + ' moral'; };
 const impHtml = c => {
   if (c.owner !== 'roma') return '';
   const f = G.felicidad(c), col = f >= 60 ? 'var(--good,#5c5)' : f >= 40 ? '#e0a030' : '#e05050', cara = f >= 60 ? '😊' : f >= 40 ? '😐' : '😠';
-  return '<div class="imp"><span class="stat" style="color:' + col + '">' + cara + ' Felicidad <b>' + f + '</b>' + (f < D.FELICIDAD_MIN_CRECER ? ' · la población no crece' : '') + '</span><div class="impb">' +
-    Object.keys(D.IMPUESTOS).map(k => '<button class="chip ' + ((c.imp || 'normal') === k ? 'on' : '') + '" data-act="imp" data-v="' + k + '">' + D.IMPUESTOS[k].n + '</button>').join('') + '</div></div>';
+  const fm = G.felicidadMotivos ? G.felicidadMotivos(c) : null;   // CP1: por qué está así la ciudad
+  return '<div class="imp"><span class="stat" style="color:' + col + '">' + cara + ' Felicidad <b>' + f + '</b>' + (f < D.FELICIDAD_MIN_CRECER ? ' · la población no crece' : '') + '</span>' +
+    (fm && fm.motivos.length ? '<div class="cp-por"><small>Por qué: parte de ' + fm.base + '</small>' + cpMotivos(fm.motivos) + '</div>' : '') + '<div class="impb">' +
+    Object.keys(D.IMPUESTOS).map(k => '<button class="chip ' + ((c.imp || 'normal') === k ? 'on' : '') + '" data-act="imp" data-v="' + k + '">' + D.IMPUESTOS[k].n + ' <small>(' + (D.IMPUESTOS[k].f > 0 ? '+' : '') + D.IMPUESTOS[k].f + ')</small></button>').join('') + '</div>' + (G.poderFamilia && poderTxt(G.poderFamilia()) ? '<small class="cp-ed-d">🏛️ Tu casa en el Senado. ' + poderTxt(G.poderFamilia()) + '</small>' : '') + edictoHtml(c) + '</div>';
+};
+// CP2: el edicto de la ciudad (uno a la vez): qué da y qué cuesta, y cuándo se puede cambiar
+const edictoHtml = c => {
+  if (c.owner !== 'roma' || !D.EDICTOS) return '';
+  const e = G.edictoDe(c), w = G.edictoEspera(c);
+  return '<div class="cp-ed"><b>Edicto de la ciudad</b> <small>' + (G.famaRoma ? 'en uso ' + G.edictosUsados() + ' de ' + G.famaRoma().edictos + ' · ' : '') + (w > 0 ? 'se puede cambiar dentro de ' + w + (w === 1 ? ' mes' : ' meses') : 'uno a la vez; cambiarlo te ata ' + D.EDICTO_PAUSA + ' meses') + '</small><div class="impb">' +
+    Object.keys(D.EDICTOS).map(k => { const x = D.EDICTOS[k]; /* RC1-H: cuatro edictos; el puesto se quita tocándolo otra vez */ return '<button class="chip ' + ((c.ed || '') === k ? 'on' : '') + '" data-act="edicto" data-v="' + k + '"' + (w > 0 && (c.ed || '') !== k ? ' disabled' : '') + '>' + (x ? x.i + ' ' + x.n : 'Ninguno') + '</button>'; }).join('') +
+    '</div>' + (c.ed ? '<small class="cp-ed-d">' + esc(e.d) + '</small>' : '') + '</div>';
 };
 const manoHtml = c => { if (c.owner !== 'roma') return ''; const z = Math.round(G.manoObra(c) * 100); return '<span class="stat" style="' + (z < 80 ? 'color:#e0a030' : '') + '">⛏️ Mano de obra: <b>' + Math.min(Math.floor(c.pop), G.puestos(c)) + '</b> de ' + G.puestos(c) + ' puestos (' + z + ' %)</span>'; };
 const tipoHtml = c => {            // el tipo de ciudad: una línea propia en la ficha de la ciudad (la primera elección es gratis)
@@ -1202,11 +1215,24 @@ function pintaLinea() {
   if (mj != null) { const sm = document.createElement('small'); sm.textContent = 'mejor hasta ahora: ' + conSigno(mj); ci.appendChild(sm); }
 }
 /* datos de una ficha de la bandeja: nombre, coste total, lo que se paga al empezar y si ya hay obra */
+/* CP3 (propuesta 6): cada obra dice lo que da y lo que cuesta además del precio: qué hace, felicidad, mantenimiento y a qué bando del Senado gusta o disgusta.
+   Devuelve [{ t, d }] para la ficha del menú (d > 0 verde, d < 0 rojo, d = 0 neutro). */
+function cpPrecio(P) {
+  const l = [], b = P && P.bid; if (!P) return l;
+  if (P.que) l.push({ t: P.que, d: 0 });
+  const fe = b && D.FELICIDAD_EDIF[b]; if (fe) l.push({ t: 'Felicidad de la ciudad', d: fe });
+  if (b && G.CAMPOS && G.CAMPOS.indexOf(b) < 0) { const m = D.MANT_EDIF * (D.TURNO_MESES || 3); if (m >= 0.5) l.push({ t: 'Mantenimiento por estación (denarios)', d: -Math.round(m) }); }
+  const ba = b && D.SENADO && D.SENADO.sala && D.SENADO.actos[b], sb = ba && G.senadoBandos && G.senadoBandos();
+  if (sb) { const on = id => sb.bandos.some(x => x.id === id && x.activo), B = D.BANDOS[ba];
+    if (on(ba)) l.push({ t: 'Gusta a los ' + B.fam + ' (' + B.n.toLowerCase() + ')', d: D.SENADO.acto.mas });
+    for (const r of B.rival) if (on(r)) l.push({ t: 'Disgusta a los ' + D.BANDOS[r].fam + ' (' + D.BANDOS[r].n.toLowerCase() + ')', d: D.SENADO.acto.menos }); }
+  return l;
+}
 function piezaInfo(id) {
   const c = S().cities[UI.city], E = G.ciudadE(UI.city);
   if (id === 'muralla') { const m = Ciudad.murallaSiguiente(E) || Ciudad.murallaAmpliar(E); return { nombre: E.muralla.rec ? 'Muralla ampliada' : E.muralla.ampl ? 'Muralla en ampliación' : E.muralla.fase ? 'Muralla de piedra' : 'Empalizada', coste: m && cPz(m.coste), ini: m && cPz(m.coste), enObra: !!E.muralla.obra || !!E.muralla.ampl, ya: !!E.muralla.rec, boton: m && m.nombre }; }
   const P = Ciudad.EDIF[id], dur = durPieza(c, P, 1), co = costePieza(c, P, P.coste);
-  return { nombre: P.nombre, coste: co, ini: co, dur: dur, cerrada: P.bid === 'mina' && !G.vetaHierro(UI.city) ? G.minaMotivo(UI.city).replace(/\.$/, '') : P.bid ? G.faltaInv(P.bid) : null };   // CE2: la mina sin veta, cerrada con su motivo
+  return { nombre: P.nombre, coste: co, ini: co, dur: dur, precio: cpPrecio(P), cerrada: P.bid === 'mina' && !G.vetaHierro(UI.city) ? G.minaMotivo(UI.city).replace(/\.$/, '') : P.bid ? G.faltaInv(P.bid) : null };   // CE2: la mina sin veta, cerrada con su motivo
 }
 const PZ_EMO = { salinas: '🧂', zanja: '〰️' };
 /* CE2: lo que dicen de sí las piezas de ciudad.js con recursos viejos, dicho con los nuevos (ciudad.js lo cambia otra sesión) */
@@ -1365,6 +1391,8 @@ function efTxt(ef) {
   if (k('viajeMar')) a.push('viajes por mar ' + mesesEst(ef.viajeMar.resta) + ' menos en trayectos largos');
   if (k('inqMeses')) a.push('tierras conquistadas se calman ' + r('inqMeses') + ' % antes');
   if (k('hambre')) a.push('el hambre cuesta ' + r('hambre') + ' % menos');
+  if (k('senado')) a.push('tratos y juegos del Senado ' + r('senado') + ' % más baratos');   // RC1-G
+  if (k('peticionNo')) a.push('una petición fallida enfada ' + r('peticionNo') + ' % menos');
   if (k('fel')) a.push('ánimo ' + (ef.fel > 0 ? '+' : '−') + Math.abs(ef.fel));
   if (k('pts')) a.push('+' + ef.pts + ' puntos de gloria');
   if (k('sinBien')) a.push('el puerto ya no pide su bien especial');
@@ -1458,14 +1486,34 @@ function sn2Hemiciclo(v) {
   }
   return '<svg class="sn2-sala" viewBox="0 16 390 178" role="img" aria-label="Sala del Senado: ' + v.si + ' sí, ' + v.duda + ' dudan, ' + v.no + ' no, de ' + N + ' escaños">' + h + '<text x="195" y="178" text-anchor="middle" class="sn2-ban" fill="#e9c063">CÓNSULES</text></svg>';
 }
+// CP1: lista corta de motivos con su número (+6 verde, -8 rojo). l = [{ t, d }]; n = cuántos como mucho
+function cpMotivos(l, n) {
+  if (!l || !l.length) return '';
+  return '<div class="cp-mot">' + l.slice(0, n || l.length).map(x => '<div class="' + (x.d > 0 ? 'mas' : 'menos') + '"><span>' + esc(x.t) + '</span><b>' + (x.d > 0 ? '+' : '−') + Math.abs(x.d) + '</b></div>').join('') + '</div>';
+}
 // CE6: los bandos del Senado (familia, escaños, humor y lo que piden); los que aún no han entrado, al pie
+// RC1-F: aviso o guerra civil en curso, arriba del Senado (dos botones si hay que decidir)
+function civilHtml() {
+  const c = G.civilEstado && G.civilEstado(); if (!c) return '';
+  if (c.fase === 'aviso') return '<div class="cp-civil"><b>⚠️ Amenaza de guerra civil</b><small>Los ' + esc(c.fam) + ' (' + esc(c.n.toLowerCase()) + ') tienen demasiados escaños y están furiosos. Si dentro de ' + c.quedan + (c.quedan === 1 ? ' mes' : ' meses') + ' siguen así, ' + (c.secesion ? 'se separarán con algunas ciudades' : 'se alzarán en armas') + '. Súbeles el humor o quítales escaños.</small></div>';
+  return '<div class="cp-civil"><b>⚔️ Guerra civil: los ' + esc(c.fam) + ' luchan por Roma</b><small>Decide antes de que acabe la estación.</small><div class="impb"><button class="chip" data-act="civil" data-v="pactar">🤝 Pactar (' + c.precio + ' 🪙)</button><button class="chip" data-act="civil" data-v="aplastar">⚔️ Aplastarlos (más bajas)</button></div></div>';
+}
+// RC1-A: la fama de Roma, en dos líneas: el nivel y lo que da y cuesta
+function famaHtml() {
+  const F = G.famaRoma && G.famaRoma(); if (!F || !F.n) return '';
+  const pc = Math.round((F.paga - 1) * 100);
+  return '<div class="cp-fama"><b>🦅 Fama de Roma: ' + esc(F.n) + '</b> <small>(nivel ' + F.i + ' de ' + D.FAMA.length + (F.sig ? '; ' + F.puntos + ' de ' + F.sig + ' para subir: ciudades y victorias' : '') + ')</small>' +
+    '<small>Da ' + F.edictos + ' edictos a la vez' + (F.trib ? ' y ' + F.trib + (F.trib === 1 ? ' tribuno más' : ' tribunos más') : '') + '. Cuesta' + (pc ? ' +' + pc + ' % de paga' : ' nada aún') + (F.humor ? ' y ' + F.humor + ' de humor a cada bando por estación' : '') + '.</small></div>';
+}
 function sn2Bandos() {
   const sb = G.senadoBandos && G.senadoBandos(); if (!sb) return '';
   const on = sb.bandos.filter(b => b.activo), off = sb.bandos.filter(b => !b.activo);
-  let o = '<div class="sec ro-rubrica">Bandos · ' + sb.total + ' escaños</div><div class="sn6">';
+  let o = '<div class="sec ro-rubrica">Bandos · ' + sb.total + ' escaños</div>' + famaHtml() + '<div class="sn6">';
   for (const b of on) o += '<div class="sn6-b"><u style="background:' + b.col + '"></u><span class="sn6-n"><b>' + esc(b.fam) + '</b> · ' + esc(b.n.toLowerCase()) + '</span><span class="sn6-e">' + b.escanos + '</span>' +
-    '<div class="sn-bar sn6-h"><i style="width:' + b.humor + '%;background:' + b.col + '"></i></div><span class="sn6-hn">' + b.humor + '</span>' + (b.pide ? '<span class="sn6-p">Pide: ' + esc(b.pide) + '</span>' : '') + '</div>';
-  o += '<div class="sn6-b sn6-fam"><u style="background:' + SN2_COL.fam + '"></u><span class="sn6-n"><b>Tu familia</b> · vota contigo</span><span class="sn6-e">' + sb.familia + '</span></div>';
+    '<div class="sn-bar sn6-h"><i style="width:' + b.humor + '%;background:' + b.col + '"></i></div><span class="sn6-hn">' + b.humor + '</span>' + (b.pide ? '<span class="sn6-p">Pide: ' + esc(b.pide) + '</span>' : '') +
+    (b.gusta ? '<span class="sn6-g">Les gusta: ' + esc(b.gusta) + '</span>' : '') + (b.mania ? '<span class="sn6-g sn6-x">Su manía: ' + esc(/^(odian|temen)/.test(b.mania) ? b.mania : 'les gusta ' + b.mania) + '</span>' : '') + cpMotivos(b.motivos, 3) + '</div>';   // RC1-B
+  o += '<div class="sn6-b sn6-fam"><u style="background:' + SN2_COL.fam + '"></u><span class="sn6-n"><b>Tu familia</b> · vota contigo</span><span class="sn6-e">' + sb.familia + '</span>' + (sb.gloria ? '<span class="sn6-g">Gloria: +' + sb.gloria + (sb.gloria === 1 ? ' escaño' : ' escaños') + ' por ' + (sb.victorias === 1 ? 'tu victoria' : 'tus ' + sb.victorias + ' victorias') + ' de este año</span>' : '') +
+    (sb.poder && sb.poder.n ? '<span class="sn6-g sn6-x">' + esc(sb.poder.n) + ' · te apoya el ' + sb.poder.pct + ' % de la sala' + (poderTxt(sb.poder) ? '. ' + esc(poderTxt(sb.poder).split(': ')[1]) : '') + '</span>' : '') + '</div>';   // RC1-C
   if (off.length) o += '<div class="sn6-fal">' + off.map(b => '<span><b>' + esc(b.fam) + '</b> (' + esc(b.n.toLowerCase()) + '): ' + esc(b.falta.charAt(0).toLowerCase() + b.falta.slice(1)) + '.</span>').join('') + '</div>';
   return o + '<p class="sn-ex">Escaños: uno por cada 20 habitantes de tus ciudades (tope 300). Cada provincia los da a su bando afín. Mayoría: ' + sb.mayoria + '.</p></div>';
 }
@@ -1480,7 +1528,7 @@ function viewSala(sala) {
   const tr = G.tratos(l), elegidos = tr.filter(t => t.tipo !== 'si' && UI.sn2.b[t.bando]), v = G.votos(l, elegidos), vet = G.veto(l), falta = v.mayoria || S2.mayoria;
   const barra = (n, x, c) => '<div class="sn2-f"><span>' + n + '</span><div class="sn-bar"><i class="' + c + '" style="width:' + Math.round(x) + '%"></i></div><b>' + Math.round(x) + '</b></div>';
   const fu = l.fuente ? '<div class="sn2-fu">' + esc(l.fuente) + (l.dictamen ? ' · ' + esc(SN2_DICT[l.dictamen] || l.dictamen) : '') + '</div>' : '';
-  let o = '<div class="ro ro-sen"><div class="ro-palo"></div><div class="ro-papiro sn sn2' + (l.n.length + l.texto.length > 90 ? ' larga' : '') + '">' + senTabs('hoy', true) +
+  let o = '<div class="ro ro-sen"><div class="ro-palo"></div><div class="ro-papiro sn sn2' + (l.n.length + l.texto.length > 90 ? ' larga' : '') + '">' + senTabs('hoy', true) + civilHtml() +
     '<div class="sn2-fav">' + barra('Senado', f.senado, 'sen') + barra('Pueblo', f.pueblo, 'pue') + '</div>' +
     '<div class="sn2-ley ro-tabla"><div class="sn2-lc"><small>' + (sala.cambiada ? 'La propones tú' : 'Propone el Senado') + '</small>' + (sala.cambiada ? '' : '<button class="btn ro-bronce sn2-cam" data-act="sn2-cambiar">Cambiar ley</button>') + '</div><h3>' + esc(l.n) + '</h3><p>' + esc(l.texto) + '</p>' + fu +
     '</div>' +
@@ -1636,7 +1684,7 @@ function viewSenado() {
   const efecto = e => { const a = []; if (e.denarios) a.push((e.denarios > 0 ? '+' : '') + e.denarios + ' denarios'); if (e.favorSenado) a.push((e.favorSenado > 0 ? '+' : '') + e.favorSenado + ' favor del Senado'); if (e.favorPueblo) a.push((e.favorPueblo > 0 ? '+' : '') + e.favorPueblo + ' favor del pueblo'); return a.join(', ') || 'nada'; };
   // MR2b: rollo de papiro (como Imperio); misión y encargo en tabla de bronce
   const pie = '</div><div class="ro-palo"></div></div>';
-  let o = '<div class="ro ro-sen"><div class="ro-palo"></div><div class="ro-papiro sn sen-' + t + '">' + senTabs(t, !!sala) + (window.laminaHtml ? laminaHtml('senado') : '');
+  let o = '<div class="ro ro-sen"><div class="ro-palo"></div><div class="ro-papiro sn sen-' + t + '">' + senTabs(t, !!sala) + (window.laminaHtml ? laminaHtml('senado') : '') + civilHtml();
   if (t === 'bandos') {
     o += sn2Bandos() || '<div class="empty sn-nada">Los bandos del Senado aún no se reúnen.</div>';
     return o + pie;
@@ -1890,7 +1938,7 @@ document.addEventListener('click', function (e) {
   if (!el && (e.target.closest('#cuentas') || e.target.closest('#tpanel'))) return;
   if (!el) { if (UI.vistas) { UI.vistas = false; if (UI.tab === 'city' && UI.cityV && !UI.cityList) renderCity3D(); } $('cuentas').hidden = true; if (!e.target.closest('#hoja')) hojaCierra(true); tpanelCierra(); $('popsheet').hidden = true; if (e.target.id === 'modal' && !UI.sticky) closeModal(); hudDock(); return; }
   const a = el.dataset.act, v = el.dataset.v, s = S();
-  if (el.closest('#hoja')) UI.hjDown = false; if (a !== 'menumodo' && a !== 'marchas' && a !== 'hoja' && !el.closest('#hoja')) hojaCierra(true); if (a !== 'tira') tpanelCierra(); if (a !== 'pill' && a !== 'imp' && a !== 'rep') $('popsheet').hidden = true; if (a !== 'cuentas' && a !== 'imp' && a !== 'cuvender' && a !== 'cubien' && a !== 'cuadelantar') $('cuentas').hidden = true;
+  if (el.closest('#hoja')) UI.hjDown = false; if (a !== 'menumodo' && a !== 'marchas' && a !== 'hoja' && !el.closest('#hoja')) hojaCierra(true); if (a !== 'tira') tpanelCierra(); if (a !== 'pill' && a !== 'imp' && a !== 'edicto' && a !== 'rep') $('popsheet').hidden = true; if (a !== 'cuentas' && a !== 'imp' && a !== 'cuvender' && a !== 'cubien' && a !== 'cuadelantar') $('cuentas').hidden = true;
   if (a !== 'derr') UI.derr = null;
   switch (a) {
     case 'dif': if (el.dataset.d === 'm') { UI.difSel = v; const nm = $('hname') ? $('hname').value : ''; showMenu(); if (nm && $('hname')) $('hname').value = nm; } else { const r = G.ponerAjustes({ dif: v }); if (!r.ok) toast(r.motivo, 'bad'); else { G.save(); toast('Dificultad ' + (DIF_NOM[v] || v) + ': vale desde la estación siguiente.'); } render(); } break;
@@ -1976,6 +2024,8 @@ document.addEventListener('click', function (e) {
     case 'racion': if (G.setRacion(UI.city, v)) render(); break;
     case 'techar': if (G.techarBarrio(UI.city, +v)) render(); break;
     case 'imp': if (G.setImp(UI.city, el.dataset.v)) render(); break;
+    case 'civil': { const r = G.civilDecide(el.dataset.v); if (!r.ok && r.motivo) toast(r.motivo); render(); break; }   // RC1-F
+    case 'edicto': { const c0 = S().cities[UI.city], r = G.setEdicto(UI.city, (c0 && c0.ed === el.dataset.v) ? null : (el.dataset.v || null)); /* RC1-H: tocar el edicto puesto lo quita */ if (!r.ok && r.motivo) toast(r.motivo); render(); break; }
     case 'ciud': if (G.darCiudadania(UI.city)) render(); break;
     case 'dipalianza': { const r = G.dipAlianza(v); if (r.ok) { toast('🤝 ' + D.FACTIONS[v].n + ' firma el foedus con Roma.', 'good'); render(); } else toast(r.motivo); break; }
     case 'diptributo': { const r = G.dipTributo(v); if (r.ok) { toast('📜 ' + D.FACTIONS[v].n + ' pagará ' + r.mensual * 3 + ' denarios por estación.', 'good'); render(); } else toast(r.motivo); break; }
