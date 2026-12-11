@@ -4,7 +4,7 @@ import assert from 'node:assert';
 import fs from 'node:fs';
 const require = createRequire(import.meta.url);
 const botMercado = require('./bot-mercado.js');   // CE2
-const D = require('../js/data.js'); const G = require('../js/game.js'); require('../js/battle.js');
+const D = require('../js/data.js'); const G = require('../js/game.js'); require('../js/simulador.js');
 let n = 0, mal = 0;
 function t(nombre, f) { try { f(); n++; console.log('bien', nombre); } catch (e) { mal++; console.log('MAL', nombre, '—', e.message); } }
 function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }

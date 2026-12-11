@@ -300,6 +300,24 @@
     }
     return 'Orden desconocida';
   }
+  /* UNA-5 · Lo que aún servía de js/battle.js (el motor clásico, borrado): el campo tipo de cada ciudad (lo que no está aquí sale de la semilla),
+     los cinco planes del enemigo de la maniobra y el carácter del general enemigo (por su nombre o el de su pueblo). Licencia de juego. */
+  const TERRENO_CIUDAD = { roma: 'cerro', volsinii: 'bosque', capua: 'rio', tarentum: 'rio', mediolanum: 'pantano', messana: 'cerro', syracusae: 'mixto', agrigentum: 'colina',
+    panormus: 'llano', lilybaeum: 'llano', carales: 'pantano', emporion: 'mixto', saguntum: 'paso', carthagonova: 'mixto', ambracia: 'paso', pella: 'colina', corinthus: 'mixto', carthago: 'rio' };
+  const TERRENO_IDS = ['llano', 'colina', 'bosque', 'mixto'];
+  const terrenoDe = (city, seed) => TERRENO_CIUDAD[city] || TERRENO_IDS[Math.abs(Math.floor(seed || 0)) % TERRENO_IDS.length];
+  const PLANES_ENEMIGO = { centro: 'Centro fuerte', alas: 'Envolver por las alas', cerro: 'Defender el cerro', emboscar: 'Emboscar', hostigar: 'Hostigar y huir' };
+  const CARACTERES = ['equilibrado', 'astuto', 'impetuoso', 'prudente'];
+  function caracterDe(cfg) {
+    const sd = (cfg && cfg.sides && cfg.sides[1]) || {}; if (sd.car && CARACTERES.includes(sd.car)) return sd.car;
+    const g = String(sd.gen && sd.gen.n || '').toLowerCase(), f = String(sd.name || '').toLowerCase();
+    if (/an[ií]bal|asdr[uú]bal|am[ií]lcar|jant/.test(g)) return 'astuto';
+    if (/pirro|antioco|antíoco|filipo|perseo/.test(g)) return 'prudente';
+    if (/cartag|libi|n[uú]mid/.test(f)) return 'astuto';
+    if (/galo|ínsubre|insubre|boyo|senon|celta/.test(f)) return 'impetuoso';
+    if (/epiro|ambrac|macedon|aque|siracus|helen|seleuc|griego|pella|tarent/.test(f)) return 'prudente';
+    return 'equilibrado';
+  }
   /* UNA-5 · Las dos decisiones del general, una vez cada una por batalla.
      Augurio: antes del choque, los auspicios (la toma de auspicios antes de la batalla: histórico; el efecto, licencia de juego).
      Devotio: el cónsul se consagra a los dioses y se lanza solo contra el enemigo (Decio Mus en Vesubio 340 y Sentino 295: Livio 8.9 y 10.28;
@@ -1006,7 +1024,8 @@
   }
 
   const Simulador = { sinTropas: f => { _apagado = !!f; }, crear, vuelveDePie, paso, avanzar, ordenar, puede, retirarse, fin, resumen, guardar, cargar, vista, palabras, ordenesDe, rnd,
-    fuerza, frente, fondo, lado, motivos, MOTIVOS, COND, COLA_MAX, duelo, dueloPaso, dueloVer, apie, aPie, PASO, FORMAS, SABE, TAM, TRIBUNOS, JEFES, CAR, PLANES, CAMPO, DIST0, LIMITE };
+    fuerza, frente, fondo, lado, motivos, MOTIVOS, COND, COLA_MAX, duelo, dueloPaso, dueloVer, apie, aPie, PASO, FORMAS, SABE, TAM, TRIBUNOS, JEFES, CAR, PLANES, CAMPO, DIST0, LIMITE,
+    terrenoDe, TERRENO_CIUDAD, caracterDe, PLANES_ENEMIGO, DECISIONES };
   root.Simulador = Simulador;
   if (typeof module !== 'undefined') module.exports = Simulador;
 })(typeof window !== 'undefined' ? window : globalThis);

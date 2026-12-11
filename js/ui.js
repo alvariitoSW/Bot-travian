@@ -1837,7 +1837,7 @@ function sideHtml(sd) {
 function battlePrompt() {
   const pb = S().pending[0], info = G.battleInfo(pb), d = D.CITIES[info.city];
   UI.binfo = info;
-  if (!info.cfg.terreno) info.cfg.terreno = window.Battle.terrenoDe(info.city, info.cfg.seed);   // campo tipo de la ciudad (o por semilla)
+  if (!info.cfg.terreno) info.cfg.terreno = window.Simulador.terrenoDe(info.city, info.cfg.seed);   // campo tipo de la ciudad (o por semilla)
   const pl = G.planBatalla(info), tr = info.cfg.sides[0].tribuno, resto = G.guerraGuardada(info);   // GC4: una sola batalla (la Guerra); si se recargó a mitad, se puede retomar
   const bot = resto ? '<button class="btn" data-act="bcont">' + D.GUERRA_ICON.espadas + ' Seguir la batalla</button><button class="btn ghost" data-act="bquick">Delegar en tus tribunos</button>'
     : pl.via === 'sola' ? '<button class="btn" data-act="bquick">Ver el resultado</button>'

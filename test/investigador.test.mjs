@@ -5,7 +5,7 @@ import { createRequire } from 'node:module';
 import assert from 'node:assert';
 const require = createRequire(import.meta.url);
 const botMercado = require('./bot-mercado.js');   // CE2
-const D = require('../js/data.js'); const G = require('../js/game.js'); const { Battle } = require('../js/battle.js');
+const D = require('../js/data.js'); const G = require('../js/game.js');
 const mulberry32 = a => function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 const CAMINO = ['griego', 'apio', 'castra', 'E2', 'quinque', 'corvus', 'fasti', 'vina', 'pilum', 'E3', 'latif', 'sambuca', 'astilleros', 'medicina', 'E4', 'magon', 'perseo', 'acoger', 'hormigon'];
 const SEMILLAS = [1, 2, 3, 4], BASE = [174, 145, 170, 182];   // año final del agresivo normal (sim.test.js; V10a: V174 d145 V170 V182)
@@ -18,7 +18,7 @@ function campana(inv, seed) {
     let guard = 0, i = 0, escuela = false;
     while (!G.finDePrueba() && !(G.campanaLarga() && G.yearOf(s.t) <= 150) && guard++ < 5000) {   // ES20: por estaciones: pulsa «Pasar estación», resuelve las batallas y ordena
       if (guard > 1) G.pasarEstacion();
-      while (s.pending.length && !s.over) { const b = new Battle(G.battleInfo(s.pending[0]).cfg); b.finish(); G.applyBattle(b.result()); }
+      while (s.pending.length && !s.over) { G.resolverPendiente(); }
       if (inv) {
         if (!s.inv.cola && i < CAMINO.length) { const r = G.invUp(CAMINO[i]); if (r.ok) i++; else if (/Ya estás|Cerrada|Pide la Edad/.test(r.motivo) && !/Faltan|Pide:/.test(r.motivo)) i++; }
         const c = s.cities.roma;

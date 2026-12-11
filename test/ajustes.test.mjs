@@ -3,7 +3,7 @@ import { createRequire } from 'node:module';
 import assert from 'node:assert';
 const require = createRequire(import.meta.url);
 const botMercado = require('./bot-mercado.js');   // CE2
-const D = require('../js/data.js'); const { Battle } = require('../js/battle.js'); const G = require('../js/game.js');
+const D = require('../js/data.js'); const G = require('../js/game.js');
 const fallos = [];
 function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 function campaign(aggressive, seed, region, dif) {
@@ -17,7 +17,7 @@ function campaign1(aggressive, region, dif) {
   let guard = 0;
   while (!G.finDePrueba() && !(G.campanaLarga() && G.yearOf(s.t) <= 150) && guard++ < 5000) {   // ES20: por estaciones: pulsa «Pasar estación», resuelve las batallas y ordena
     if (guard > 1) G.pasarEstacion();
-    while (s.pending.length && !s.over) { const info = G.battleInfo(s.pending[0]); const b = new Battle(info.cfg); b.finish(); if (process.env.DBG) console.log(G.yearOf(s.t), JSON.stringify(info.cfg.sides.map(x => x.units)), 'def', info.cfg.defender, 'wall', info.cfg.wall, '->', b.result().winner, Math.round(b.t)); G.applyBattle(b.result()); }
+    while (s.pending.length && !s.over) { G.resolverPendiente();   /* UNA-5: con el simulador (js/battle.js, borrado) */ }
     for (const id of G.myCities()) {
       const c = s.cities[id];
       { let hechos = 0; if (c.train.length < 4 && G.prod().grano > 8) for (const k of ['hastati', 'principes', 'triarii', 'equites']) { if (G.unitOk(c, k)) { const n = Math.min(150, G.maxTrain(k), G.recruits(c)); if (n >= 10 && G.train(id, k, n) && ++hechos >= 2) break; } } }   // ES20: como test/campana-bot.js

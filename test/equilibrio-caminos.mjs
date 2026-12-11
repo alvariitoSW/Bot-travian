@@ -9,7 +9,7 @@ import { createRequire } from 'module';
 import fs from 'fs';
 const require = createRequire(import.meta.url);
 const D = require('../js/data.js');
-const { Battle } = require('../js/battle.js');
+/* UNA-5: js/battle.js, borrado: las batallas, con el simulador (G.resolverPendiente) */
 const G = require('../js/game.js');
 const CAM = require('../js/caminos.js');
 const GOB = require('../js/gobernador.js');
@@ -104,7 +104,7 @@ function jugar(bot, modo) {
   };
   while (!G.finDePrueba() && guard++ < 200000) {   // finDePrueba: s.over, o en la larga el año de cierre (tomar Cartago ya no acaba la partida)
     G.tick(0.25);
-    while (s.pending.length && !s.over) { const info = G.battleInfo(s.pending[0]); const b = new Battle(info.cfg); b.finish(); G.applyBattle(b.result()); }
+    while (s.pending.length && !s.over) { G.resolverPendiente(); }
     medir();
     if (G.fraccionMes() >= 0.7) { if (bot === 'comercio') mercadoConReserva(reservaComercio()); else if (bot === 'politica') mercadoConReserva(1100);  else botMercado(G, D); }   // política: el bando mercader pide más de 1000 denarios
     if (guard % 8) continue;
