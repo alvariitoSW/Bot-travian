@@ -93,4 +93,34 @@ t('A: con poca fama no caben más edictos que los que da su nivel', () => {
   assert.strictEqual(ok, Math.min(tope, mis.length)); const libre = mis.find(id => !s.cities[id].ed); if (libre) assert(/edictos a la vez/.test(G.setEdicto(libre, 'feria').motivo));
 });
 
+// ---- F: guerra civil con aviso ----
+const peligro = (s, b) => { const q = s.senado; s.t = 200; s.fama = { vic: 40, nivel: 6 }; q.bandos = Array.from(new Set(q.bandos.concat([b]))); for (const x of q.bandos) { q.humor[x] = 60; q.escanos[x] = 3; } q.humor[b] = 10; q.escanos[b] = 20; q.familia = 3; q.manias = {}; for (const x of q.bandos) q.manias[x] = 'juegos'; };
+const estacion = (s, b) => { const q = s.senado; if (b) { for (const x of q.bandos) q.escanos[x] = 3; q.escanos[b] = 20; q.familia = 3; } q.turnoVista = -9; G.senadoEstacion(); };   // la sala recalcula los escaños: se vuelven a poner
+t('F: sin fama alta, o en los primeros años, no hay peligro', () => {
+  const s = nueva(); peligro(s, 'mil'); s.fama = { vic: 0, nivel: 1 }; assert.strictEqual(G.civilPeligro(), null);
+  peligro(s, 'mil'); s.t = 10; assert.strictEqual(G.civilPeligro(), null, 'protección al empezar');
+  peligro(s, 'mil'); assert.strictEqual(G.civilPeligro(), 'mil');
+});
+t('F: primero un aviso; si se calman, se acaba; si siguen un año, estalla la lucha por Roma y se decide', () => {
+  const s = nueva(); peligro(s, 'mil'); for (const id of G.myCities()) s.cities[id].units = { hastati: 1000 };
+  estacion(s); assert.strictEqual(G.civilEstado().fase, 'aviso'); assert(s.log.some(x => /guerra civil/.test(x.x)));
+  s.senado.humor.mil = 70; estacion(s); assert.strictEqual(G.civilEstado(), null, 'se calman');
+  peligro(s, 'mil'); estacion(s); s.t += D.CIVIL.aviso; s.senado.humor.mil = 10; estacion(s, 'mil');
+  const c = G.civilEstado(); assert(c && c.fase === 'lucha' && c.bando === 'mil', JSON.stringify(c));
+  assert(s.cities.roma.units.hastati < 1000, 'desertan');
+  s.res.denarios = 99999; assert(G.civilDecide('pactar').ok); assert.strictEqual(G.civilEstado(), null); assert(s.senado.humor.mil >= 50);
+  assert.strictEqual(G.civilPeligro(), null, 'tras la guerra, años de protección');
+});
+t('F: aplastar cuesta más hombres, pero los demás bandos respiran', () => {
+  const s = nueva(); peligro(s, 'ter'); for (const id of G.myCities()) s.cities[id].units = { hastati: 1000 };
+  estacion(s); s.t += D.CIVIL.aviso; s.senado.humor.ter = 10; estacion(s, 'ter'); const h0 = s.cities.roma.units.hastati, m0 = s.senado.humor.mer;
+  assert(G.civilDecide('aplastar').ok); assert(s.cities.roma.units.hastati < h0); assert(s.senado.humor.mer > m0);
+});
+t('F: los provinciales no luchan por Roma: se separan con ciudades de fuera de Italia', () => {
+  const s = nueva(); dueno(s, ['syracusae', 'agrigentum', 'lilybaeum'].filter(id => s.cities[id])); peligro(s, 'pro'); const n0 = G.myCities().length;
+  estacion(s); s.t += D.CIVIL.aviso; s.senado.humor.pro = 10; estacion(s, 'pro');
+  assert.strictEqual(G.civilEstado(), null); assert(G.myCities().length < n0 && G.myCities().length >= n0 - D.CIVIL.ciudades, n0 + ' -> ' + G.myCities().length);
+  assert(s.log.some(x => /Secesión|se separan/.test(x.x)));
+});
+
 console.log(mal ? 'FALLOS: ' + mal : 'RC1: ' + n + ' comprobaciones bien'); process.exit(mal ? 1 : 0);

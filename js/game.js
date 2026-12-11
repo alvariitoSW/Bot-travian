@@ -3180,7 +3180,7 @@
   G.senadoEstacion = function () {
     const s = G.state; if (!SALA() || !s || s.over) return; const q = SQ(), tn = G.turnoN(s.t); if (q.turnoVista === tn) return;
     if (q.votacion) G.dejarPasar();
-    peticionesCierra(s, q); q.turnoVista = tn; entran(s, true); G.escanos(true); peticionesAbre(s, q, tn); const id = G.propuestaEstacion(); q.votacion = id ? { id: id, turno: tn, cambiada: false } : null;
+    peticionesCierra(s, q); civilEstacion(s, q); q.turnoVista = tn; entran(s, true); G.escanos(true); peticionesAbre(s, q, tn); const id = G.propuestaEstacion(); q.votacion = id ? { id: id, turno: tn, cambiada: false } : null;
     if (q.votacion) G.log('🏛️ El Senado vota: ' + G.leyDe(id).n + '.', ''); emit('dirty');
   };
   // ----- peticiones (CE6): una por bando activo y estación, sin azar; se miden con lo que contó G.senadoActo -----
@@ -3264,6 +3264,48 @@
     if (s === G.state) G.log('👁️ Los bandos miran tu ciudad: ' + l.map(x => 'los ' + D.BANDOS[x.b].n.toLowerCase() + ' ' + (x.d > 0 ? '+' : '') + x.d + ' (' + x.t.toLowerCase() + ')').join('; ') + '.', l.reduce((a, x) => a + x.d, 0) >= 0 ? 'good' : 'bad');
     return l;
   }
+  /* RC1-F: guerra civil con aviso. s.civil = { fase: 'aviso' | 'lucha', bando, mes (del aviso o del estallido), paz (mes de la última, para la protección) } */
+  G.civilPeligro = function (s0, q0) {
+    const s = s0 || G.state, q = q0 || s.senado, C = D.CIVIL; if (!C || !q || !q.escanos || !D.SENADO.sala) return null;
+    if (G.famaRoma().i < C.fama) return null; const m = mesAhora(s), paz = (s.civil && s.civil.paz) || 0; if (m < C.proteccion || (paz && m - paz < C.proteccion)) return null;
+    const tot = totalDe(q); let peor = null;
+    for (const b of act(q)) if (tot && (q.escanos[b] || 0) / tot >= C.esc && q.humor[b] <= C.humor && (!peor || q.humor[b] < q.humor[peor])) peor = b;
+    return peor;
+  };
+  const nomCivil = b => (b === 'pue' ? 'el pueblo' : 'los ' + D.BANDOS[b].fam);
+  function civilEstacion(s, q) {
+    const C = D.CIVIL; if (!C) return; const m = mesAhora(s), c = s.civil, b = G.civilPeligro(s, q), yo = s === G.state;
+    if (c && c.fase === 'lucha') { G.civilDecide(c.bando ? (G.canAfford({ denarios: civilPrecio() }) ? 'pactar' : 'aplastar') : 'pactar'); return; }   // una estación sin decidir: se decide solo
+    if (c && c.fase === 'aviso') {
+      if (b !== c.bando) { s.civil = { paz: c.paz || 0 }; if (yo) G.log('🕊️ ' + nomCivil(c.bando).charAt(0).toUpperCase() + nomCivil(c.bando).slice(1) + ' se calman: ya no hay amenaza de guerra civil.', 'good'); return; }
+      if (m - c.mes >= C.aviso) civilEstalla(s, q, b); return;
+    }
+    if (b) { s.civil = { fase: 'aviso', bando: b, mes: m, paz: (c && c.paz) || 0 }; if (yo) G.log('⚠️ ' + nomCivil(b).charAt(0).toUpperCase() + nomCivil(b).slice(1) + ' tienen demasiados escaños y están furiosos. Si en un año siguen así, habrá guerra civil.', 'bad'); }
+  }
+  const civilPrecio = () => D.CIVIL.pactar.denarios * G.famaRoma().i;
+  const desertan = (s, f) => { let n = 0; for (const id of propias(s)) { const u = s.cities[id].units; for (const k in u) { const x = Math.floor(u[k] * f); u[k] -= x; n += x; if (u[k] <= 0) delete u[k]; } } return n; };
+  function civilEstalla(s, q, b) {
+    const C = D.CIVIL, m = mesAhora(s), yo = s === G.state;
+    if (C.secesion.includes(b)) {
+      const fuera = b === 'pro', l = propias(s).filter(id => id !== G.capital() && (fuera ? !enItalia(s, id) : enItalia(s, id) && provDe(s, id) !== 'lacio')).sort((x, y) => G.felicidad(s.cities[x]) - G.felicidad(s.cities[y])).slice(0, C.ciudades);
+      for (const id of l) rebelion(id, null, '⚔️ Secesión: ' + D.CITIES[id].n + ' se separa de Roma con ' + nomCivil(b) + '.');
+      sumaHumor(s, b, 50 - q.humor[b], 'Se fueron con sus ciudades'); s.civil = { paz: m }; if (yo) G.log('⚔️ Guerra civil: ' + nomCivil(b) + ' se separan y se llevan ' + (l.length === 1 ? 'una ciudad' : l.length + ' ciudades') + '.', 'bad');
+    } else {
+      const n = desertan(s, C.desercion); s.civil = { fase: 'lucha', bando: b, mes: m, paz: (s.civil && s.civil.paz) || 0 };
+      if (yo) G.log('⚔️ ¡Guerra civil! ' + nomCivil(b).charAt(0).toUpperCase() + nomCivil(b).slice(1) + ' se alzan y luchan por Roma: ' + n + ' soldados se pasan a su bando. Decide en el Senado: pactar o aplastarlos.', 'bad');
+    }
+    sincFavor(s); emit('dirty');
+  }
+  // RC1-F: lo que decide el jugador en una lucha por Roma
+  G.civilDecide = function (que) {
+    const s = G.state, q = SQ(), c = s.civil, C = D.CIVIL; if (!c || c.fase !== 'lucha' || !q) return { ok: false, motivo: 'No hay guerra civil' };
+    const b = c.bando, m = mesAhora(s);
+    if (que === 'pactar') { const p = { denarios: civilPrecio() }; if (!G.canAfford(p)) return { ok: false, motivo: 'Faltan denarios: ' + p.denarios }; pay(p); sumaHumor(s, b, C.pactar.humor - q.humor[b], 'Pactaste con ellos tras la guerra civil'); G.log('🤝 Pactas con ' + nomCivil(b) + ': pagas ' + p.denarios + ' denarios y vuelve la paz.', ''); }
+    else if (que === 'aplastar') { const n = desertan(s, C.aplastar.desercion); sumaHumor(s, b, C.aplastar.humor - q.humor[b], 'Los aplastaste en la guerra civil'); for (const o of act(q)) if (o !== b) sumaHumor(s, o, C.aplastar.otros, 'Aplastaste la revuelta de los ' + D.BANDOS[b].n.toLowerCase()); G.log('⚔️ Aplastas a ' + nomCivil(b) + '. Pierdes otros ' + n + ' soldados, pero los demás bandos respiran.', ''); }
+    else return { ok: false, motivo: 'No se puede' };
+    s.civil = { paz: m }; sincFavor(s); emit('dirty'); return { ok: true };
+  };
+  G.civilEstado = function () { const s = G.state, c = s && s.civil; if (!c || !c.fase) return null; const C = D.CIVIL; return { fase: c.fase, bando: c.bando, fam: D.BANDOS[c.bando].fam, n: D.BANDOS[c.bando].n, quedan: c.fase === 'aviso' ? Math.max(0, C.aviso - (mesAhora(s) - c.mes)) : 0, precio: civilPrecio(), secesion: C.secesion.includes(c.bando) }; };
   // CP1: los motivos de un bando, sumados por texto: [{ t, d }] de más a menos peso (los del último año)
   G.senadoMotivos = function (b) {
     const s = G.state; if (!SALA() || !s) return []; const q = SQ(); if (!q || !q.motivos || !q.motivos[b]) return [];

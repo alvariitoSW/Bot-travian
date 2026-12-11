@@ -199,6 +199,12 @@
   /* RC1-A (licencia de juego): Fama de Roma. Puntos = ciudades tuyas + victorias de toda la partida. Cada nivel deja tener más tribunos (trib, sobre el tope de siempre)
      y más edictos a la vez (edictos), pero la paga de las tropas sube (paga) y cada estación todos los bandos pierden humor (humor): cuanto más grande es Roma, más quiere cada familia.
      La idea de que la expansión enriquece a unos pocos y tensa la República, histórica (Salustio, Yugurta 41; Apiano, Guerras civiles 1.7); niveles y cifras, invención del juego. */
+  /* RC1-F (propuesta 5): guerra civil con aviso. Solo puede estallar con fama >= fama, cuando un bando tiene >= esc de la sala y su humor es <= humor.
+     Nunca en los primeros proteccion meses ni en los proteccion meses tras otra. aviso = meses entre el aviso y el estallido.
+     Final: los bandos de secesion se llevan hasta ciudades ciudades (vuelven a sus dueños de antes); los demás luchan por Roma: deserta desercion de tus tropas y eliges pactar o aplastar.
+     Historia: Sila marcha sobre Roma (88 a.C.; Apiano, Guerras civiles 1.55–60; Plutarco, Sila 9) y Sertorio se hace fuerte en Hispania (Plutarco, Sertorio 6–14). Cifras: licencia de juego. */
+  D.CIVIL = { fama: 4, esc: 0.35, humor: 30, aviso: 12, proteccion: 120, secesion: ['pro', 'ita'], ciudades: 2, desercion: 0.3,
+    pactar: { denarios: 300, humor: 55 }, aplastar: { desercion: 0.15, humor: 15, otros: 4 } };
   D.FAMA = [
     { n: 'Ciudad del Lacio', desde: 0, trib: 0, edictos: 2, paga: 1, humor: 0 },
     { n: 'Cabeza del Lacio', desde: 5, trib: 0, edictos: 3, paga: 1.03, humor: 0 },

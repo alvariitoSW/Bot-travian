@@ -1491,6 +1491,12 @@ function cpMotivos(l, n) {
   return '<div class="cp-mot">' + l.slice(0, n || l.length).map(x => '<div class="' + (x.d > 0 ? 'mas' : 'menos') + '"><span>' + esc(x.t) + '</span><b>' + (x.d > 0 ? '+' : '−') + Math.abs(x.d) + '</b></div>').join('') + '</div>';
 }
 // CE6: los bandos del Senado (familia, escaños, humor y lo que piden); los que aún no han entrado, al pie
+// RC1-F: aviso o guerra civil en curso, arriba del Senado (dos botones si hay que decidir)
+function civilHtml() {
+  const c = G.civilEstado && G.civilEstado(); if (!c) return '';
+  if (c.fase === 'aviso') return '<div class="cp-civil"><b>⚠️ Amenaza de guerra civil</b><small>Los ' + esc(c.fam) + ' (' + esc(c.n.toLowerCase()) + ') tienen demasiados escaños y están furiosos. Si dentro de ' + c.quedan + (c.quedan === 1 ? ' mes' : ' meses') + ' siguen así, ' + (c.secesion ? 'se separarán con algunas ciudades' : 'se alzarán en armas') + '. Súbeles el humor o quítales escaños.</small></div>';
+  return '<div class="cp-civil"><b>⚔️ Guerra civil: los ' + esc(c.fam) + ' luchan por Roma</b><small>Decide antes de que acabe la estación.</small><div class="impb"><button class="chip" data-act="civil" data-v="pactar">🤝 Pactar (' + c.precio + ' 🪙)</button><button class="chip" data-act="civil" data-v="aplastar">⚔️ Aplastarlos (más bajas)</button></div></div>';
+}
 // RC1-A: la fama de Roma, en dos líneas: el nivel y lo que da y cuesta
 function famaHtml() {
   const F = G.famaRoma && G.famaRoma(); if (!F || !F.n) return '';
@@ -1521,7 +1527,7 @@ function viewSala(sala) {
   const tr = G.tratos(l), elegidos = tr.filter(t => t.tipo !== 'si' && UI.sn2.b[t.bando]), v = G.votos(l, elegidos), vet = G.veto(l), falta = v.mayoria || S2.mayoria;
   const barra = (n, x, c) => '<div class="sn2-f"><span>' + n + '</span><div class="sn-bar"><i class="' + c + '" style="width:' + Math.round(x) + '%"></i></div><b>' + Math.round(x) + '</b></div>';
   const fu = l.fuente ? '<div class="sn2-fu">' + esc(l.fuente) + (l.dictamen ? ' · ' + esc(SN2_DICT[l.dictamen] || l.dictamen) : '') + '</div>' : '';
-  let o = '<div class="ro ro-sen"><div class="ro-palo"></div><div class="ro-papiro sn sn2' + (l.n.length + l.texto.length > 90 ? ' larga' : '') + '">' + senTabs('hoy', true) +
+  let o = '<div class="ro ro-sen"><div class="ro-palo"></div><div class="ro-papiro sn sn2' + (l.n.length + l.texto.length > 90 ? ' larga' : '') + '">' + senTabs('hoy', true) + civilHtml() +
     '<div class="sn2-fav">' + barra('Senado', f.senado, 'sen') + barra('Pueblo', f.pueblo, 'pue') + '</div>' +
     '<div class="sn2-ley ro-tabla"><div class="sn2-lc"><small>' + (sala.cambiada ? 'La propones tú' : 'Propone el Senado') + '</small>' + (sala.cambiada ? '' : '<button class="btn ro-bronce sn2-cam" data-act="sn2-cambiar">Cambiar ley</button>') + '</div><h3>' + esc(l.n) + '</h3><p>' + esc(l.texto) + '</p>' + fu +
     '</div>' +
@@ -1677,7 +1683,7 @@ function viewSenado() {
   const efecto = e => { const a = []; if (e.denarios) a.push((e.denarios > 0 ? '+' : '') + e.denarios + ' denarios'); if (e.favorSenado) a.push((e.favorSenado > 0 ? '+' : '') + e.favorSenado + ' favor del Senado'); if (e.favorPueblo) a.push((e.favorPueblo > 0 ? '+' : '') + e.favorPueblo + ' favor del pueblo'); return a.join(', ') || 'nada'; };
   // MR2b: rollo de papiro (como Imperio); misión y encargo en tabla de bronce
   const pie = '</div><div class="ro-palo"></div></div>';
-  let o = '<div class="ro ro-sen"><div class="ro-palo"></div><div class="ro-papiro sn sen-' + t + '">' + senTabs(t, !!sala) + (window.laminaHtml ? laminaHtml('senado') : '');
+  let o = '<div class="ro ro-sen"><div class="ro-palo"></div><div class="ro-papiro sn sen-' + t + '">' + senTabs(t, !!sala) + (window.laminaHtml ? laminaHtml('senado') : '') + civilHtml();
   if (t === 'bandos') {
     o += sn2Bandos() || '<div class="empty sn-nada">Los bandos del Senado aún no se reúnen.</div>';
     return o + pie;
@@ -2017,6 +2023,7 @@ document.addEventListener('click', function (e) {
     case 'racion': if (G.setRacion(UI.city, v)) render(); break;
     case 'techar': if (G.techarBarrio(UI.city, +v)) render(); break;
     case 'imp': if (G.setImp(UI.city, el.dataset.v)) render(); break;
+    case 'civil': { const r = G.civilDecide(el.dataset.v); if (!r.ok && r.motivo) toast(r.motivo); render(); break; }   // RC1-F
     case 'edicto': { const c0 = S().cities[UI.city], r = G.setEdicto(UI.city, (c0 && c0.ed === el.dataset.v) ? null : (el.dataset.v || null));   // RC1-H: tocar el edicto puesto lo quita if (!r.ok && r.motivo) toast(r.motivo); render(); break; }
     case 'ciud': if (G.darCiudadania(UI.city)) render(); break;
     case 'dipalianza': { const r = G.dipAlianza(v); if (r.ok) { toast('🤝 ' + D.FACTIONS[v].n + ' firma el foedus con Roma.', 'good'); render(); } else toast(r.motivo); break; }
