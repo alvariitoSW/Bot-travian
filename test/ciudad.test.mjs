@@ -366,4 +366,10 @@ prueba('CN23: ampliar la muralla deja los barrios nuevos dentro; guardar y carga
     const d = R.aDatos(F); assert.equal(d.plano, 2); const H = R.deDatos(d), q = E2 => E2.edificios.map(e => e.tipo + '@' + e.x.toFixed(1) + ',' + e.z.toFixed(1)).join(' ');
     assert.equal(H.plano, 3); assert.ok(H.urbe, 'tiene urbe'); assert.equal(q(H), q(F)); assert.equal(H.parcelas.filter(l => l.casa).length, F.parcelas.filter(l => l.casa).length, 'mismas casas'); });
 }
+prueba('CI-C1: la escalera de una casa dice qué le falta y casa con el tope', () => { const F = R.crear(2); R.fundar(F, 172, -196);
+  const l = F.parcelas.find(q => q.casa && !q.fuera); const s = R.escaleraCasa(F, l); assert.ok(s && s.nombre && s.pasos.length === 4, 'escalera de 4 pasos');
+  assert.equal(s.nivel, l.casa.nivel); if (s.tope < 4 && !s.humo) assert.ok(s.falta && !s.pasos.find(q => q.n === s.tope + 1).ok, 'lo que falta es el paso que frena');
+  const sp = R.mejorSitio(F, 'fuente'); R.colocar(F, 'fuente', sp[0], sp[1], true); for (let i = 0; i < 3; i++) R.mes(F);
+  const c2 = F.parcelas.filter(q => q.casa && !q.fuera).map(q => R.escaleraCasa(F, q)); assert.ok(c2.some(x => x.pasos[1].ok), 'con fuente, alguna casa ya tiene agua');
+  assert.equal(R.escaleraCasa(F, { x: 0, z: 0 }), null); });
 process.exit(fallos.length ? 1 : 0);

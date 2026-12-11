@@ -271,6 +271,20 @@ export function nivelBarrio(E, i) { const S = servicios(E), cs = E.parcelas.filt
   for (const l of cs) { const s = sirve(S, l.x, l.z); ag += s.agua; te += s.templo; me += s.mercado; hu += s.humo; }
   const nivel = !cs.length || ag / n < 0.5 ? 1 : te / n < 0.5 ? 2 : me / n < 0.5 ? 3 : 4, falta = nivel === 4 ? '' : nivel === 1 ? 'agua (una fuente)' : nivel === 2 ? 'templo' : 'mercado';
   return { nivel, falta, casas: cs.length, humo: hu, arrabal: cs.filter(l => l.arrabal).length, ag, te, me }; }
+/* CI-C1 (ingeniería reversa de Caesar III): la escalera de UNA casa. Qué tiene, qué le falta para el siguiente nivel y qué lo arregla.
+   Lee las mismas reglas que suben las casas (sirve y topeNivel); no cambia nada. Nombres de nivel: licencia de juego. */
+export const NOMBRE_CASA = ['', 'Choza', 'Casa de adobe', 'Casa de atrio', 'Domus'];
+export function escaleraCasa(E, l) {
+  if (!l || !l.casa) return null; const c = l.casa, s = sirve(servicios(E), l.x, l.z), tope = topeNivel(s);
+  const pasos = [{ n: 1, pide: 'una calle', ok: true, arreglo: null },
+    { n: 2, pide: 'agua (fuente o río cerca)', ok: !!s.agua, arreglo: 'fuente' },
+    { n: 3, pide: 'un templo cerca', ok: !!s.templo, arreglo: 'templo' },
+    { n: 4, pide: 'un mercado cerca', ok: !!s.mercado, arreglo: 'mercado' }];
+  const falta = s.humo ? { pide: 'lejos del humo del taller', arreglo: null } : pasos.find(q => q.n > 1 && !q.ok) || null;
+  const espera = c.nivel < tope ? Math.max(0, 3 - (E.mesN - c.desde)) : 0;
+  return { nivel: c.nivel, nombre: NOMBRE_CASA[c.nivel], tope, pasos, falta, humo: !!s.humo, ruina: c.ruina || 0, baja: c.nivel > Math.max(1, tope),
+    sube: c.nivel < tope, espera, vecinos: CABEN[c.nivel], ribera: ribera(E, l.x, l.z, E.mesN), fuera: !!l.arrabal };
+}
 /* El nivel de nivelBarrio es el OBJETIVO (por servicios). El EFECTIVO es b.nivel (1-4): sube uno por mes y baja tras RETRASO_BARRIO meses de déficit (b.bdef). */
 export function mesesParaBajar(E, i) { const b = E.barrios[i], o = nivelBarrio(E, i).nivel; return o < (b.nivel || 1) ? Math.max(0, RETRASO_BARRIO - (b.bdef || 0)) : 0; }
 /* CN17: carácter del barrio (foro, ribera, loma o llano), derivado de su sitio. Las partidas viejas lo calculan al leerlo. */
