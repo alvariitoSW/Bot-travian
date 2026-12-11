@@ -155,7 +155,7 @@ export function accion(v) {
     case 'guarda': {
       if (!cuenta(0)) { S.aviso = 'Tu ejército está vacío.'; break; }
       const g = guardados(), n = NOMBRE[S.pueblo[0]] + ' · ' + den(gasto(0)) + ' ◎ · ' + cuenta(0) + ' manípulos';
-      g.unshift({ n, pueblo: S.pueblo[0], m: Object.assign({}, S.ej[0]) }); guarda(g); S.aviso = 'Guardado: «' + n + '». Lo tienes al tocar tu estandarte.'; break;
+      g.unshift({ n, pueblo: S.pueblo[0], m: Object.assign({}, S.ej[0]) }); guarda(g); S.aviso = 'Guardado: «' + n + '».'; break;
     }
     case 'carga': { const g = guardados()[+x]; if (g && PUEBLOS.includes(g.pueblo)) { if (g.pueblo === S.pueblo[1]) { S.pueblo[1] = S.pueblo[0]; S.rivMano = false; } S.pueblo[0] = g.pueblo; S.ej[0] = {}; let n = 0; for (const t in (g.m || {})) { const q = Math.min(TOPE - n, g.m[t] | 0); if (q > 0 && tropas(g.pueblo)[base(t)] && VETS[vetDe(t)]) { S.ej[0][t] = q; n += q; } } recorta(0); rehazRival(); S.elige = null; S.aviso = 'Cargado.'; } break; }
     case 'avisa': S.aviso = x; break;   /* CG7: el aviso al volver de la batalla rápida */
@@ -399,3 +399,6 @@ export function html() {
   return '<div class="esc cg2 tw" data-vista="' + S.vista + '">' + tabs + '<div class="cg2-cuerpo">' + cuerpo + '</div>' + pie +
     (mesa && S.recluta != null ? panelRecluta() : '') + (mesa && S.elige != null ? panelElige() : '') + (S.ficha ? ficha() : '') + '</div>';
 }
+
+/* BT0: la pantalla nueva de Batallas (js/ui-batallas.js) lee el estado y las reglas de aquí; los cambios pasan por accion() */
+export const API = { S: () => S, precio, dinero, gasto, cuenta, hombres, tropas, deTropa, tam, base, vetDe, cat, clave, NOMBRE, PUEBLOS, BOLSAS, DIF, CAMPOS, TOPE, VETS, RASGO, retrato, col, unidadTxt, queEs, sabe, guardados, asegura, bolsasT, T };

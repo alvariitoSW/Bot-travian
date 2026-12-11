@@ -3,6 +3,7 @@ import { MapaPartida } from './gfx/mapa-partida.js';   // AM4: en partida de pol
 import { portrait } from './gfx/models.js';
 import { preload, loadIndex, realPortrait } from './gfx/units.js';
 import * as ESC from './ui-escaramuza.js';   // CG2a: constructor de ejército de Escaramuzas
+import * as BTL from './ui-batallas.js';   // BT0: Batallas a pantalla completa (rehecho de cero el 11/12)
 import { preloadStatic, loadStaticIndex } from './gfx/statics.js';
 import { CityView3D } from './gfx/city3d.js';
 import { loadGroundTextures } from './gfx/ground.js';
@@ -558,6 +559,7 @@ function hojaPinta(forzar) {
   const b = h.querySelector('.hcuerpo'), st = b.scrollTop; b.innerHTML = cuerpo; tintaDom(b); b.scrollTop = st;
 }
 function hojaAbre(id, alt) {
+  if (id === 'escaramuza' || id === 'escfin') { if (UI.hoja) hojaCierra(true); BTL.abrir({ init: { pt, escudoSvg, campoPrev } }); return; }   // BT0: ya no es una hoja
   if (!HOJAS[id] || (!S() && !UI.menu)) return; UI.hoja = { id, alt: 1 }; UI.hojaConf = false; const h = $('hoja'); if (UI.menu) { document.body.append($('hscrim'), h); h.classList.add('enmenu'); $('hscrim').classList.add('enmenu'); } h.dataset.id = ''; h.hidden = false; $('hscrim').hidden = false; document.body.classList.add('conhoja');
   hojaAlt(alt == null ? HOJAS[id].alt : alt); hojaPinta(true); hudDock();
 }
