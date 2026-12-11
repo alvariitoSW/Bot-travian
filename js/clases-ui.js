@@ -387,4 +387,5 @@ export function cerrar() {
   liberar();   // un solo renderer: se libera al cerrar (los retratos y los modelos quedan en memoria)
 }
 export const CLASES_UI = { abrir, cerrar, calcularClases, PATRICIOS_DE_CIU, PESOS_PAT };
+export { leerGLB };   /* BT4: el retrato del general en la batalla (js/gfx/retratos-mando.js) */
 root.CLASES_UI = CLASES_UI;

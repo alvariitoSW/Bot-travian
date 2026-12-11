@@ -115,7 +115,7 @@
     const NUEVO = { hastati: 'hastatus', principes: 'hastatus', vigiles: 'hastatus', galos: 'galo', libios: 'hastatus:libio', triarii: 'triario', velites: 'velite', milicia: 'velite:milicia', honderos: 'hondero', peltastas: 'peltasta', hoplitas: 'hoplita:griego', sagrada: 'hoplita:sagrada', falange: 'falangita', iberos: 'ibero' };
     const UMBRAL_N = [200, 90, 42];      /* alto en pantalla (px CSS) desde el que toca el nivel 0, 1 y 2; por debajo, el 3 */
     const TOPE_N = [40, 150];            /* como mucho, tantas figuras en el nivel 0 y en el 1 (las más cercanas): presupuesto de triángulos */
-    const MAXF = 1200;                   /* figuras por batalla como mucho (una figura vale por varios hombres): ~1 200 × 442 triángulos de lejos */
+    const MAXF = +((/[?&]figuras=(\d+)/.exec(root.location ? root.location.search : '') || [])[1]) || 1200;   /* figuras por batalla como mucho (una figura vale por varios hombres); BT4: ?figuras=N para medir */
     const TALLA = 1.25;                  /* las figuras, algo mayores que el hombre: de lejos el bloque se lee (licencia de vista) */
     const PARADA_N = 0.55;               /* el punto del clip «cubrirse» con el escudo arriba (testudo, muro) */
     const ALTO_HASTATUS = 2.11;
@@ -655,13 +655,24 @@
     const SUB_FORMA = { linea: 'la de siempre', columna: 'para marchar', cuna: 'rompe líneas', abierto: 'menos bajas al tiro', testudo: 'bajo los proyectiles', muro: 'para la carga', falange: 'picas de frente' };
     const HUECO = MV.HUECOS.grande, AVANCE = 40;   /* «Avanzar»: 40 m de frente, como la falange a pie (licencia de juego) */
     let verFormas = false, hudClave = '';
-    $('ordenes').innerHTML = MV.BARRA.map(h => { const k = h === 'propia' ? HUECO.propia : h; return '<button type="button" class="orden mn-o' + (h === 'propia' ? ' propia' : '') + '" data-h="' + h + '" aria-label="' + MV.ROTULO[k] + '"><span class="aro"><svg viewBox="0 0 32 32">' + MV.ICONO[k] + '</svg></span><b>' + MV.ROTULO[k] + '</b></button>'; }).join('');
+    $('ordenes').innerHTML = MV.BARRA.map((h, i) => { const k = h === 'propia' ? HUECO.propia : h; return '<button type="button" class="orden mn-o' + (h === 'propia' ? ' propia' : '') + '" data-h="' + h + '" aria-label="' + MV.ROTULO[k] + '" title="' + MV.ROTULO[k] + ' · tecla ' + (i + 1) + '"><span class="aro"><svg viewBox="0 0 32 32">' + MV.ICONO[k] + '</svg><kbd>' + (i + 1) + '</kbd></span><b>' + MV.ROTULO[k] + '</b></button>'; }).join('');   /* BT4: las órdenes como habilidades, con su tecla (1 a 6) */
     function puedeYa(o) { return Sim.puede(S, Object.assign({ lado: 0, ids: sel, x: 0, y: 0 }, o)); }
     /* la orden del simulador de cada hueco, para lo elegido ahora */
     function ordenDe(h) {
       const t = HUECO[h]; if (t === 'formar') return null;
       if (t === 'mover') { const us = sel.map(i => S.man[i]); if (!us.length) return null; let cx = 0, cy = 0; for (const u of us) { cx += u.x / us.length; cy += u.y / us.length; } const a = us[0].a; return { tipo: 'mover', x: cx + Math.cos(a) * AVANCE, y: cy + Math.sin(a) * AVANCE, a }; }
       return { tipo: t };
+    }
+    /* BT4: retratos (js/gfx/retratos-mando.js): RETRATO[tropa] y RETRATO.general, imágenes hechas una vez al cargar */
+    const RETRATO = {};
+    const CONSEJOS = ['Elige un manípulo: clic en él o en su tarjeta. Tab pasa al siguiente.', 'Las órdenes van en las teclas 1 a 6. Espacio pausa la batalla.', 'Mueve la vista con W A S D o las flechas. La rueda acerca.', 'Dos clics en una tarjeta te llevan a ese manípulo.'];
+    function dichoGeneral() {
+      if (desp) return 'Coloca a los tuyos dentro de la zona roja y, cuando estés listo, «Al combate».';
+      const ult = cinta.length ? cinta[cinta.length - 1] : null; if (ult && ult.t) return ult.t;
+      const mios = S.man.filter(u => u.lado === 0), suyos = S.man.filter(u => u.lado === 1), baja = l => Math.round(l.reduce((s, u) => s + (u.muertos || 0), 0));
+      const k = Math.floor(S.t / 9) % (CONSEJOS.length + 1);
+      if (k === CONSEJOS.length && S.t > 5) { const a = baja(mios), b = baja(suyos); return !a && !b ? 'Aún no ha caído nadie. Que no se rompa la línea.' : b > a * 1.3 ? 'Vamos ganando: ellos llevan ' + b + ' caídos y nosotros ' + a + '.' : a > b * 1.3 ? 'Nos están sangrando: ' + a + ' caídos nuestros por ' + b + ' suyos.' : 'Está igualado: ' + a + ' caídos nuestros, ' + b + ' suyos.'; }
+      return CONSEJOS[k % CONSEJOS.length];
     }
     function pintarHud(fuerza) {
       pintaDecisiones();
@@ -670,7 +681,7 @@
       const t = Math.floor(S.t), reloj = Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); if ($('reloj').textContent !== reloj) $('reloj').textContent = reloj;
       const ft = $('ficha-t');
       let html = '', fb = '', formas = '';
-      if (!sel.length) { html = '<span class="ayuda">Toca un manípulo tuyo (rojo) o su tarjeta de abajo, y luego dónde ir. Dos toques en la tarjeta te llevan a él. Arrastra el campo para mirar; la rueda acerca.</span>'; verFormas = false; }
+      if (!sel.length) { html = '<span class="mn-gen">' + (RETRATO.general ? '<img src="' + RETRATO.general + '" alt="">' : '') + '</span><span class="mn-dice"><b>Tu general</b><q>' + esc(dichoGeneral()) + '</q></span>'; verFormas = false; }   /* BT4: la cara del general y lo que dice (lo pidió el jugador: menos texto, como Total War) */
       else if (!vivo(S.man[sel[0]])) { const u = S.man[sel[0]]; html = '<span class="mn-escu">' + esc(letra(u)) + '</span><span class="mn-fi"><b>' + esc(u.nom) + '</b><span class="mn-sel"><em class="mal">huyen</em></span><span class="mn-cif">' + (u.rehacer ? 'Van a rehacerse donde marcaste.' : 'Toca un sitio detrás de los tuyos: se rehacen allí.') + '</span></span>'; verFormas = false; }
       else {
         const us = sel.map(i => S.man[i]);
@@ -678,7 +689,7 @@
           const u = us[0], p = Sim.palabras(u, S), tono = { firme: 'bien', duda: 'medio', rompe: 'mal' }[p.animo] || '', tc = { fresca: 'bien', cansada: 'medio', agotada: 'mal' }[p.cansancio] || '', tb = { ganando: 'bien', igualado: 'medio', perdiendo: 'mal' }[p.combate] || '';
           /* BT2: la ficha como una tarjeta: escudo con la letra, nombre, quién lo lleva, la barra de hombres (sanos, heridos, caídos) y tres sellos */
           const pS = Math.round(Math.max(0, u.n - (u.her || 0)) / u.n0 * 100), pH = Math.round(Math.min(u.n, u.her || 0) / u.n0 * 100);
-          html = '<span class="mn-escu">' + esc(letra(u)) + '</span><span class="mn-fi"><b>' + esc(u.nom) + '</b><small>' + esc(FORMAS[u.forma].n) + (u.cambio > 0 ? ' (formando)' : '') + ' · ' + (u.mando === 'jugador' ? 'lo llevas tú' : 'lo lleva el tribuno') + '</small>' +
+          html = (RETRATO[u.tropa] ? '<span class="mn-escu img"><img src="' + RETRATO[u.tropa] + '" alt=""></span>' : '<span class="mn-escu">' + esc(letra(u)) + '</span>') + '<span class="mn-fi"><b>' + esc(u.nom) + '</b><small>' + esc(FORMAS[u.forma].n) + (u.cambio > 0 ? ' (formando)' : '') + ' · ' + (u.mando === 'jugador' ? 'lo llevas tú' : 'lo lleva el tribuno') + '</small>' +
             '<i class="mn-hom" title="Sanos, heridos y caídos"><b style="width:' + pS + '%"></b><u style="width:' + pH + '%"></u></i>' +
             '<span class="mn-cif">' + Math.round(u.n) + ' en pie' + (u.her ? ' · ' + Math.round(u.her) + ' heridos' : '') + ' · ' + Math.round(u.muertos || 0) + ' caídos de ' + u.n0 + '</span>' +
             '<span class="mn-sel"><em class="' + tono + '">' + esc(p.animo) + '</em><em class="' + tc + '">' + esc(p.cansancio) + '</em>' + (p.combate ? '<em class="' + tb + '">' + esc(p.combate) + '</em>' : '') + '</span></span>';
@@ -726,14 +737,14 @@
        quita); tocarla dos veces lleva la cámara a él. Cada tarjeta: la inicial, el número romano y dos rayas (hombres y moral) */
     let tropasHechas = '';
     function pintarTropas() {
-      const box = $('tropas'), mios = S.man.filter(u => u.lado === 0), ids = mios.map(u => u.id).join(',');
+      const box = $('tropas'), mios = S.man.filter(u => u.lado === 0), ids = mios.map(u => u.id).join(',') + '|' + Object.keys(RETRATO).length;
       if (ids !== tropasHechas) {
         tropasHechas = ids;
-        box.innerHTML = mios.map(u => { const num = (String(u.nom).match(/\b([IVXL]+)$/) || [, ''])[1]; return '<button type="button" class="mn-tr" data-id="' + u.id + '" title="' + esc(u.nom) + '"><span>' + esc(letra(u)) + '<sub>' + esc(num) + '</sub></span><i><b></b></i><i class="m"><b></b></i></button>'; }).join('');
+        box.innerHTML = mios.map(u => { const num = (String(u.nom).match(/\b([IVXL]+)$/) || [, ''])[1]; const im = RETRATO[u.tropa]; return '<button type="button" class="mn-tr' + (im ? ' img' : '') + '" data-id="' + u.id + '" title="' + esc(u.nom) + '">' + (im ? '<img src="' + im + '" alt="">' : '') + '<span>' + esc(im ? '' : letra(u)) + '<sub>' + esc(num) + '</sub></span><i><b></b></i><i class="m"><b></b></i></button>'; }).join('');
       }
       for (const b of box.children) {
         const u = S.man[+b.dataset.id]; if (!u) continue;
-        const fuera = u.estado === 'fuera' || u.estado === 'caida', cl = 'mn-tr' + (sel.includes(u.id) ? ' sel' : '') + (fuera ? ' fuera' : !vivo(u) ? ' roto' : u.moral < 0.4 ? ' flojo' : '') + (oficial === u.id ? ' ofi' : '');
+        const fuera = u.estado === 'fuera' || u.estado === 'caida', cl = 'mn-tr' + (RETRATO[u.tropa] ? ' img' : '') + (sel.includes(u.id) ? ' sel' : '') + (fuera ? ' fuera' : !vivo(u) ? ' roto' : u.moral < 0.4 ? ' flojo' : '') + (oficial === u.id ? ' ofi' : '');
         if (b.className !== cl) b.className = cl;
         const [h, m] = b.querySelectorAll('i b'), wh = Math.round(Math.max(0, u.n / u.n0) * 100) + '%', wm = Math.round(Math.max(0, Math.min(1, u.moral)) * 100) + '%';
         if (h.style.width !== wh) h.style.width = wh; if (m.style.width !== wm) m.style.width = wm;
@@ -1167,6 +1178,16 @@
     const teclas = e => {
       if (!el.isConnected) { window.removeEventListener('keydown', teclas); return; }
       if (e.code === 'F2' && lista) { e.preventDefault(); import('./taller-batalla.js').then(T => T.alterna(el, window.__mn)).catch(x => aviso('El Taller no se pudo abrir: ' + x.message)); return; }   /* BT3 */
+      if (lista && !e.altKey && !e.metaKey && !/INPUT|TEXTAREA/.test((e.target && e.target.tagName) || '') && !(oficial != null && DUELO_BOTONES && TECLA_DUELO[e.code])) {   /* BT4 */
+        if (CAM_K[e.code] && !e.ctrlKey) { e.preventDefault(); if (oficial == null) { teclasCam.add(e.code); arrancaCam(); } return; }
+        if (e.repeat) return;
+        const d = /^(?:Digit|Numpad)([1-6])$/.exec(e.code);
+        if (d && !e.ctrlKey) { e.preventDefault(); const b = $('ordenes').children[+d[1] - 1]; if (b) { b.classList.add('pulsa'); setTimeout(() => b.classList.remove('pulsa'), 160); b.click(); } return; }
+        if (e.code === 'Tab') { e.preventDefault(); const m = S.man.filter(u => u.lado === 0 && vivo(u)); if (m.length) { const i = m.findIndex(u => u.id === sel[0]); sel = [m[(i + (e.shiftKey ? -1 : 1) + m.length) % m.length].id]; verFormas = false; pintarHud(true); } return; }
+        if (e.code === 'KeyA' && e.ctrlKey) { e.preventDefault(); sel = S.man.filter(u => u.lado === 0 && vivo(u)).map(u => u.id); verFormas = false; pintarHud(true); return; }
+        if (e.code === 'Space') { e.preventDefault(); pausa(); return; }
+        if (e.code === 'Escape' && oficial == null) { sel = []; verFormas = false; pintarHud(true); return; }
+      }
       if (!lista || oficial == null || e.repeat || /INPUT|TEXTAREA/.test((e.target && e.target.tagName) || '')) return;
       if (e.code === 'Escape') { subirColina(); return; }
       const k = DUELO_BOTONES && TECLA_DUELO[e.code]; if (!k) return; e.preventDefault();
@@ -1174,6 +1195,18 @@
       const no = tuDuelo(k); if (no) aviso(no);
     };
     window.addEventListener('keydown', teclas);
+    /* BT4: la vista con W A S D o las flechas, suave mientras se tiene la tecla (más rápida de lejos) */
+    const CAM_K = { KeyW: [0, -1], ArrowUp: [0, -1], KeyS: [0, 1], ArrowDown: [0, 1], KeyA: [-1, 0], ArrowLeft: [-1, 0], KeyD: [1, 0], ArrowRight: [1, 0] }, teclasCam = new Set();
+    let camRaf = 0, camT = 0;
+    function arrancaCam() {
+      if (camRaf) return; camT = performance.now();
+      const paso = t => { const dt = Math.min(0.05, (t - camT) / 1000); camT = t; if (!teclasCam.size || !el.isConnected || oficial != null) { camRaf = 0; teclasCam.clear(); return; }
+        let dx = 0, dz = 0; for (const k of teclasCam) { dx += CAM_K[k][0]; dz += CAM_K[k][1]; } const v = Math.max(20, cam.d * 0.6) * dt;
+        if (cine) cine.libre(); cam.x += dx * v; cam.z += dz * v; ponCamara(); camRaf = requestAnimationFrame(paso); };
+      camRaf = requestAnimationFrame(paso);
+    }
+    const sueltaTecla = e => { if (!el.isConnected) { window.removeEventListener('keyup', sueltaTecla); return; } teclasCam.delete(e.code); };
+    window.addEventListener('keyup', sueltaTecla); window.addEventListener('blur', () => teclasCam.clear());
     $('duelo').addEventListener('pointerdown', e => { const b = e.target.closest('button[data-duelo]'); if (!b || !lista) return; e.preventDefault(); const no = tuDuelo(b.dataset.duelo); if (no) aviso(no); });   /* UNA-5: al apretar, sin esperar a soltar (el golpe sale ya) */
     lienzo.addEventListener('wheel', e => { e.preventDefault(); if (apie) return; if (oficial != null) { if (e.deltaY > 0) subirColina(); return; } if (cine) cine.libre(); cam.d *= Math.exp(e.deltaY * 0.0012); ponCamara(); }, { passive: false });
 
@@ -1333,6 +1366,12 @@
         if (FIS) FF = FIS.crearFisicaFiguras({ escala: altoN * TALLA / 1.78 });   /* FI4: radios y escudos a la medida de la figura (TALLA) */
         /* BT1: el primer cuadro (subir texturas y ejemplares del campo y las figuras) se pinta con el velo de carga aún puesto, y se
            espera a que llegue a pantalla: si no, al retomar una batalla guardada el campo se veía negro unos segundos (pase de JG2) */
+        try {   /* BT4: el retrato de cada tropa tuya y el de tu general */
+          const RM = await import('./gfx/retratos-mando.js');
+          for (const [id, N] of soldados) if (id.endsWith('0')) try { RETRATO[id.slice(0, -1)] = RM.retratoTropa(renderer, SOLD, N); } catch (e) { console.warn('[BT4] retrato', id, e); }
+          RETRATO.general = await RM.retratoGeneral(renderer).catch(e => { console.warn('[BT4] general', e); return null; });
+        } catch (e) { console.warn('[BT4] sin retratos', e); }
+        if (cerrado) return;
         try { pinta(0); } catch (e) { /* el bucle lo volverá a intentar */ }
         await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
         if (cerrado) return;   /* cerrarTodo ya lo ha soltado */
@@ -1392,6 +1431,8 @@
       salva: (de, a) => { const u = S.man[de], t0 = u.tirando; u.tirando = a; let n = 0; for (const f of figs) if (f.m === de && f.est === 0) { tirarPila(f, escN * (f.talla || 1) * TALLA); n++; } u.tirando = t0; return n; },   /* UNA-5: pruebas: una salva de «de» sobre «a» */
       fisica: () => FF ? FF.medir() : null, fisicaCero: () => FF && FF.cero(),   /* FI4 */
       tiran: id => figs.filter(f => f.m === id && f.est === 0).map(f => movimiento(f)[0] + (f.nv < 2 ? '' : '·lejos')).join(' '),
+      retratos: () => Object.assign({}, RETRATO),   /* BT4 */
+      retratoPrueba: (tropa, o) => import('./gfx/retratos-mando.js').then(RM => RM.retratoTropa(renderer, SOLD, soldados.get(tropa + '0'), undefined, o)),
       tuDuelo: () => ({ fig: !!ofFig, st: ofFig && ofFig.du ? ofFig.du.st : null, cuenta: Object.assign({}, ofCuenta) }),   /* UNA-5 */
       bajar: id => bajar(id), subir: () => subir(), oficial: id => id == null ? (subirColina(), '') : verOficial(id),
       apie: () => { if (!apie) return null; const b = dentro(), e = b && b.listo && b.estado ? b.estado() : null; return { id: apie.id, lista: !!e, plan: apie.P.plan, estado: e, r: b && b.lp7 ? b.lp7() : null }; },
