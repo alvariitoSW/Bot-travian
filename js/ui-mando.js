@@ -711,7 +711,7 @@
       }
       el.classList.toggle('formas', !!formas);   /* BT2: con las formas abiertas, el duelo se aparta (no se pisan) */
       pintarTropas(); pintarMapa();
-      if (oficial != null) {   /* BT2: el rótulo del golpe dice qué pasa ahora, para que se entienda solo */
+      if (oficial != null && DUELO_BOTONES) {   /* BT2: el rótulo del golpe dice qué pasa ahora, para que se entienda solo */
         const d = ofFig && ofFig.est === 0 && ofFig.lucha && ofFig.du && ofFig.du.rival ? ofFig.du : null;
         const tx = !ofFig || ofFig.est !== 0 ? 'Tu soldado ha caído: el siguiente toma su sitio' : !d ? 'Eres el del centro de la primera fila · nadie delante aún' : d.st === 'guardia' || d.st === 'rehace' ? 'Tienes uno delante: ¡golpea!' : 'Espera a recuperarte…';
         const pt = $('duelo-t'); if (pt.textContent !== tx) pt.textContent = tx;
@@ -1169,7 +1169,7 @@
       if (e.code === 'F2' && lista) { e.preventDefault(); import('./taller-batalla.js').then(T => T.alterna(el, window.__mn)).catch(x => aviso('El Taller no se pudo abrir: ' + x.message)); return; }   /* BT3 */
       if (!lista || oficial == null || e.repeat || /INPUT|TEXTAREA/.test((e.target && e.target.tagName) || '')) return;
       if (e.code === 'Escape') { subirColina(); return; }
-      const k = TECLA_DUELO[e.code]; if (!k) return; e.preventDefault();
+      const k = DUELO_BOTONES && TECLA_DUELO[e.code]; if (!k) return; e.preventDefault();
       const b = $('duelo').querySelector('[data-duelo="' + k + '"]'); if (b) { b.classList.add('pulsa'); setTimeout(() => b.classList.remove('pulsa'), 160); }
       const no = tuDuelo(k); if (no) aviso(no);
     };
@@ -1223,7 +1223,7 @@
     }
     /* UNA-4 (adelantado, usuario 10/12: «al darle al oficial y bajar a pie cambian los enemigos y cambia todo»): los ojos del oficial
        son una cámara en ESTA escena, detrás del primero de su manípulo, como en la colina. Mismos soldados, mismo campo, misma luz. */
-    function verOficial(id) { const u = S.man[id]; if (!u || u.lado !== 0) return 'Solo con los tuyos'; oficial = id; ofT = 0; if (cine) cine.libre(); $('subir').hidden = false; $('duelo').hidden = false; el.classList.add('oficial'); pintarHud(true); return ''; }
+    function verOficial(id) { const u = S.man[id]; if (!u || u.lado !== 0) return 'Solo con los tuyos'; oficial = id; ofT = 0; if (cine) cine.libre(); $('subir').hidden = false; $('duelo').hidden = !DUELO_BOTONES; el.classList.add('oficial'); pintarHud(true); return ''; }
     /* UNA-5 · TU DUELO en «Ojos del oficial»: el primero de tu manípulo con rival lo llevas tú (pegar alto o bajo, alzar el escudo, empujar con él);
        los demás siguen solos. Si tu golpe entra (el otro lo encaja o se tambalea), cae un enemigo de verdad en el simulador; si te lo para, te quedas
        un momento al descubierto. Tiempos: los de js/gfx/lucha.js (armar, golpe, parada), un poco más rápidos porque lo decides tú (js/batalla/duelo.js, armaTu) */
@@ -1237,10 +1237,13 @@
       if (k === 'escudo') { pon('para'); d.escudoHasta = Tv + 0.7; } else if (k === 'empuja') pon('carga', { empuja: true }); else pon(k === 'bajo' ? 'armaB' : 'arma', { alt: k, empuja: false });
       return '';
     }
+    /* BT2 (orden de Ale, 11/12): en la batalla de verdad, «Ojos del oficial» es solo la cámara de cerca: la primera fila lucha sola y no hay
+       botones de golpe. El duelo a mano (Pegar alto/bajo, Escudo, Empujar, teclas 1-4) se guarda entero para otro modo: ?duelo=botones */
+    const DUELO_BOTONES = /[?&]duelo=botones/.test(location.search);
     function tickOficial() {
       const u = oficial != null && S.man[oficial], m = u && mans[oficial]; if (!m) { ofFig = null; return; }
       if (!ofFig || ofFig.est !== 0 || ofFig.m !== oficial || !ofFig.lucha) { ofFig = null; for (const f of m.vivos) if (f.lucha && f.du && f.du.rival) { ofFig = f; break; } }
-      const f = ofFig, d = f && f.du; if (!d) return;
+      const f = ofFig, d = f && f.du; if (!d || !DUELO_BOTONES) return;   /* BT2: sin los botones, tu hombre lucha solo como los demás */
       if (d.st === 'guardia') d.espera = Tv + 9;   /* no ataca solo: lo decides tú */
       if (d.st === 'encaja' && Tv < (d.escudoHasta || 0)) { d.escudoHasta = 0; Object.assign(d, { st: 'para', t0: Tv, dur: 0.3 }); ofCuenta.paras = (ofCuenta.paras || 0) + 1; const g = d.rival; if (g && g.du && g.est === 0) Object.assign(g.du, { st: 'encaja', t0: Tv, dur: 0.6, lado: -1 }); }   /* alzaste a tiempo: lo paras y el otro queda abierto */
       if ((d.st === 'golpe' || d.st === 'empuje') && d.tu && d.pegado && !d.contado) {
