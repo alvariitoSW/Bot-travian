@@ -9,7 +9,7 @@ import { THREE } from './models.js';
 import { hazYelmo, puntosCabeza, crearYelmos } from './yelmo.js';
 import { crearCapa } from './capa.js';
 import { agarres, cierraMalla } from './manos.js';
-import { hazPosturas, anadeTestudo, MANERAS } from './testudo.js';
+import { hazPosturas, anadeTestudo, MANERAS, anadeMocap, astaDe } from './testudo.js';
 const AQUI = new URL('../../assets/soldados/', import.meta.url).href;
 /* UNA-2 · lo más fino del muro de hoplitas (gobierno/maquetas/muro), para todos los de la batalla:
    · yelmo: el corintio hecho por código (yelmo.js), medido sobre la cabeza del soldado fino; el yelmo viejo del modelo (un «huevo») se quita.
@@ -173,7 +173,7 @@ export async function cargarSoldado(nombre, paleta, { equipo = false } = {}) {  
     const o = paleta || PUEBLOS[nombre] || {}, hechos = await Promise.allSettled(NIVELES.map(n => uno(nombre + n, o, eq))), niveles = hechos.map(h => h.value);
     if (hechos.some(h => h.status !== 'fulfilled')) { soltarSoldado({ niveles: niveles.filter(Boolean) }); return null; }   /* si falla un nivel, se sueltan los que sí cargaron */
     if (eq) try { equipar(niveles, eq, o); } catch (e) { console.warn('[UNA-2] sin equipo', nombre, e); }
-    if (equipo && MANERAS[nombre]) try { ponTestudo(nombre, niveles); } catch (e) { console.warn('[UNA-5] sin testudo', nombre, e); }
+    if (equipo) try { await ponPosturas(nombre, niveles); } catch (e) { console.warn('[UNA-5] sin posturas', nombre, e); }
     const s = niveles[0], c = s.j.clips, dur = k => c[k] ? (c[k].n - 1) / c[k].fps : 1;
     return { nombre, niveles, alto: s.alto, zw: zancada(s, 'andar'), zr: zancada(s, 'correr'), dw: dur('andar'), dr: dur('correr'), clips: c };
   } catch (e) { return null; }
@@ -195,23 +195,33 @@ function equipar(niveles, eq, o) {
    al final de la tabla de cada nivel (copia propia). Clips nuevos: testudo_muro, testudo_techo y sus «_andar»; con la espada en la mano */
 const MUESTRA_T = { hastatus: [[0, 2]], triario: [[0, 2]] };   /* con la espada en la mano; los demás, como en «quieto» */
 const TCACHE = new Map();
-function ponTestudo(nombre, niveles) {
-  const fino = niveles[0], g = fino.geo.attributes;
-  let T = TCACHE.get(nombre);
-  if (T === undefined) {
-    const po = g.position, si = g.aSkinI, sw = g.aSkinW;
-    T = hazPosturas({ j: fino.j, n: po.count, pos: v => [po.getX(v), po.getY(v), po.getZ(v)], peso: v => [[si.getX(v), sw.getX(v)], [si.getY(v), sw.getY(v)], [si.getZ(v), sw.getZ(v)], [si.getW(v), sw.getW(v)]], piezas: verticesDe(fino.j, fino.idx0) }, fino.crudo, MANERAS[nombre]);
-    TCACHE.set(nombre, T);
+let MOCAP = null;   /* UNA-5: los movimientos del duelo (captura real del muro), una sola vez */
+const cargaMocap = () => MOCAP || (MOCAP = fetch(AQUI + 'movimientos_ob.json').then(r => r.json()).then(j => fetch(AQUI + j.anim + '.bin').then(r => r.arrayBuffer()).then(b => ({ crudo: new Uint16Array(b), clips: j.clips, nb: j.huesos }))).catch(() => null));
+const SIN_DUELO = typeof location !== 'undefined' && /[?&]duelo=0/.test(location.search);
+async function ponPosturas(nombre, niveles) {
+  const fino = niveles[0], g = fino.geo.attributes, pos = v => [g.position.getX(v), g.position.getY(v), g.position.getZ(v)];
+  let T = null;
+  if (MANERAS[nombre]) {
+    T = TCACHE.get(nombre);
+    if (T === undefined) {
+      const si = g.aSkinI, sw = g.aSkinW;
+      T = hazPosturas({ j: fino.j, n: g.position.count, pos, peso: v => [[si.getX(v), sw.getX(v)], [si.getY(v), sw.getY(v)], [si.getZ(v), sw.getZ(v)], [si.getW(v), sw.getW(v)]], piezas: verticesDe(fino.j, fino.idx0) }, fino.crudo, MANERAS[nombre]);
+      TCACHE.set(nombre, T);
+    }
   }
-  if (!T) return;
+  const M = !SIN_DUELO && /^movimientos_escudo/.test(fino.j.anim || '') ? await cargaMocap() : null;
+  const huesos36 = niveles.find(nv => nv.j.huesos.length === (M && M.nb)), asta = M && nombre === 'hoplita' ? astaDe(pos, verticesDe(fino.j, fino.idx0)) : null;
+  if (!T && !(M && huesos36)) return;
   for (const nv of niveles) {
-    const R = anadeTestudo(T, nv.j, nv.crudo), nb = nv.j.huesos.length, tex = new THREE.DataTexture(R.crudo, nb * 3, R.cuadros, THREE.RGBAFormat, THREE.HalfFloatType);
+    let crudo = nv.crudo, cuadros = crudo.length / (nv.j.huesos.length * 12); const nuevos = {}, mu = {};
+    if (T) { const R = anadeTestudo(T, nv.j, crudo); crudo = R.crudo; cuadros = R.cuadros; Object.assign(nuevos, R.clips); for (const k in R.clips) mu[k] = MUESTRA_T[nombre] || (nv.j.muestra || {}).quieto || [[0, 1]]; }
+    if (M && huesos36) { const R = anadeMocap(nv.j, crudo, { huesos: huesos36.j.huesos, crudo: M.crudo, clips: M.clips }, asta); crudo = R.crudo; cuadros = R.cuadros; Object.assign(nuevos, R.clips); for (const k in R.clips) mu[k] = MUESTRA_T[nombre] || (nv.j.muestra || {}).guardia || (nv.j.muestra || {}).quieto || [[0, 1]]; }
+    const nb = nv.j.huesos.length, tex = new THREE.DataTexture(crudo, nb * 3, cuadros, THREE.RGBAFormat, THREE.HalfFloatType);
     tex.minFilter = tex.magFilter = THREE.NearestFilter; tex.generateMipmaps = false; tex.needsUpdate = true;
-    if (nv.animPropia) nv.animPropia.dispose(); nv.animPropia = tex; nv.anim = tex; nv.crudo = R.crudo; nv.u.uHuesos.value = tex;
-    Object.assign(nv.j.clips, R.clips); nv.j.cuadros = R.cuadros; nv.j.muestra = Object.assign({}, nv.j.muestra || {}); const mu = MUESTRA_T[nombre] || nv.j.muestra.quieto || [[0, 1]]; for (const k in R.clips) nv.j.muestra[k] = mu;
+    if (nv.animPropia) nv.animPropia.dispose(); nv.animPropia = tex; nv.anim = tex; nv.crudo = crudo; nv.u.uHuesos.value = tex;
+    Object.assign(nv.j.clips, nuevos); nv.j.cuadros = cuadros; nv.j.muestra = Object.assign({}, nv.j.muestra || {}, mu);
   }
-}
-export function soltarSoldado(S) { if (!S) return; for (const s of S.niveles) { if (s.animPropia) s.animPropia.dispose(); s.geo.dispose(); s.mat.dispose(); if (s.mov) soltarMov(s.mov); else s.anim.dispose(); for (const t of s.texs) t.dispose(); } }
+}export function soltarSoldado(S) { if (!S) return; for (const s of S.niveles) { if (s.animPropia) s.animPropia.dispose(); s.geo.dispose(); s.mat.dispose(); if (s.mov) soltarMov(s.mov); else s.anim.dispose(); for (const t of s.texs) t.dispose(); } }
 
 /* Una tropa: hasta cap hombres de un mismo soldado (un nivel) en una llamada. Cada cuadro: limpiar() y luego, por hombre,
    i = sig(), matriz en malla.instanceMatrix.array[i*16..], vars(i, [4 números 0–1]) y pose(i, clip, t, muestra). */
@@ -244,7 +254,7 @@ export function tropa(s, cap) {
     pose(i, clip, t, muestra = 0) { const c = s.j.clips[clip] || s.j.clips.quieto; let f = t * c.fps; f = c.bucle ? f % (c.n - 1) : Math.min(f, c.n - 1); if (f < 0) f += c.n - 1; const a = Math.floor(f), b = Math.min(a + 1, c.n - 1);
       cu.setXYZ(i, c.ini + a, c.ini + b, f - a); cu.needsUpdate = true; mu.setX(i, muestra); mu.needsUpdate = true; },
     /* la muestra que toca a un clip en el instante t (s) */
-    muestra(clip, t) { let v = 0; for (const [t1, k] of (s.j.muestra || {})[clip] || []) if (t >= t1) v = k; return clip === 'morir' && t > SUELTA ? v & ~3 : v; },   /* BT1: el caído suelta lo que lleva en la mano (lanza, pilum, espada) al llegar al suelo: no cruza a otros caídos */
+    muestra(clip, t) { let v = 0; for (const [t1, k] of (s.j.muestra || {})[clip] || []) if (t >= t1) v = k; return (clip === 'morir' || /^caer/.test(clip)) && t > SUELTA ? v & ~3 : v; },   /* BT1: el caído suelta lo que lleva en la mano (lanza, pilum, espada) al llegar al suelo: no cruza a otros caídos */
     dispose() { for (const x of extra) { m.remove(x); x.geometry.dispose(); x.material.dispose(); } g.dispose(); } };
   return T;
 }

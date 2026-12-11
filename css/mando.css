@@ -134,3 +134,9 @@
 .barra6 .orden small{position:absolute;top:0;right:calc(50% - 34px);min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#1f170b;border:1.5px solid var(--bronce,#b8862b);font:700 11px/17px system-ui,sans-serif;color:#fff3dc;text-align:center}
 @keyframes barraLuz{0%,100%{box-shadow:0 0 0 2px rgba(233,192,99,.9),0 0 12px 3px rgba(233,192,99,.75)}50%{box-shadow:0 0 0 7px rgba(233,192,99,.25),0 0 26px 8px rgba(233,192,99,.55)}}
 @media (prefers-reduced-motion:reduce){.barra6 .orden.luz .aro{animation:none;box-shadow:0 0 0 4px rgba(233,192,99,.8)}}
+/* UNA-5: tu duelo en «Ojos del oficial»: cuatro botones grandes a la derecha, encima de las órdenes */
+#mn-duelo{position:absolute;right:calc(env(safe-area-inset-right) + 12px);bottom:calc(env(safe-area-inset-bottom) + 96px);display:grid;grid-template-columns:repeat(2,minmax(92px,auto));gap:8px;pointer-events:auto;z-index:3}
+#mn-duelo[hidden]{display:none}
+#mn-duelo button{min-height:54px;padding:0 14px;border-radius:12px;background:rgba(40,14,10,.86);border:1.5px solid var(--fil);color:inherit;font:700 15px/1.1 inherit;touch-action:manipulation}
+#mn-duelo button:active{background:rgba(160,40,28,.9)}
+#mn-duelo button[data-duelo=escudo]{border-color:#c9a45a}

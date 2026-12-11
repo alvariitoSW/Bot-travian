@@ -160,3 +160,34 @@ export function anadeTestudo(T, j, crudo) {
   const clips = {}; for (const [k, c] of Object.entries(T.clips)) clips[k] = { ...c, ini: c.ini + F0 };
   return { crudo: out, clips, cuadros: F0 + T.n };
 }
+
+/* ---------- UNA-5 · LOS MOVIMIENTOS DEL DUELO: captura real (CMU Graphics Lab, assets/soldados/movimientos_ob.json, los del muro de hoplitas) ----------
+   Se añaden al final de la tabla de cada nivel, hueso a hueso por nombre (la captura trae los 36 huesos del cuerpo). Los dedos no vienen en la captura:
+   siguen a su muñeca con el agarre que tienen en la guardia del propio soldado (la mano sigue cerrada sobre el arma).
+   ajuste: para los de lanza, la muñeca derecha se gira para que la punta vaya hacia el enemigo (como las «estocas» del muro: elev y lat). */
+export const DUELO_CLIPS = ['guardia1', 'cubre', 'lanzada1', 'lanzada2', 'encaja', 'encaja2', 'abierto', 'empujeA', 'caer1', 'caer2', 'caer3'];
+const LANZA_EN = new Set(['guardia1', 'cubre', 'lanzada1', 'lanzada2', 'empujeA']);
+/* M: { huesos: [nombres], crudo: Uint16Array (cuadros × huesos × 12), clips }. asta: { punta, regaton } en reposo o null. → { crudo, clips, cuadros } */
+export function anadeMocap(j, crudo, M, asta, ajuste = { elev: 10, lat: -0.2 }) {
+  const nb = j.huesos.length, F0 = crudo.length / (nb * 12), NB = M.huesos.length, iS = n => M.huesos.indexOf(n), iT = n => j.huesos.indexOf(n);
+  const fuente = (f, h) => { const o = (f * NB + h) * 12, m = new Array(12); for (let k = 0; k < 12; k++) m[k] = h2f(M.crudo[o + k]); return m; };
+  const propio = (f, h) => { const o = (f * nb + h) * 12, m = new Array(12); for (let k = 0; k < 12; k++) m[k] = h2f(crudo[o + k]); return m; };
+  const g0 = (j.clips.guardia || j.clips.quieto).ini;
+  const K = j.huesos.map((n, h) => { if (iS(n) >= 0) return null; const L = n.slice(-1), w = iT('wrist.' + L), s = iS('wrist.' + L); return w < 0 || s < 0 ? { s: iS('root'), K: ID } : { s, K: mul(inv(propio(g0, w)), propio(g0, h)) }; });
+  const de = j.huesos.map(n => iS(n)), wr = iS('wrist.R');
+  const mano = asta ? add(asta.regaton, esc(sub(asta.punta, asta.regaton), 0.29)) : null;
+  const clips = {}; let n = 0; const filas = [];
+  for (const nom of DUELO_CLIPS) { const c = M.clips[nom]; if (!c) continue; clips[nom] = { ini: F0 + n, n: c.n, fps: c.fps, bucle: c.bucle, arma: c.arma, golpe: c.golpe };
+    for (let k = 0; k < c.n; k++) {
+      const S = new Map(); const fila = h => { if (!S.has(h)) S.set(h, fuente(c.ini + k, h)); return S.get(h); };
+      if (asta && wr >= 0 && LANZA_EN.has(nom)) { const W = fila(wr), pu = ap(W, asta.punta), re = ap(W, asta.regaton), e = ajuste.elev * Math.PI / 180;
+        S.set(wr, mul(giraDe(ap(W, mano), sub(pu, re), [ajuste.lat, Math.sin(e), Math.cos(e)]), W)); }
+      filas.push(j.huesos.map((nm, h) => de[h] >= 0 ? fila(de[h]) : mul(fila(K[h].s), K[h].K))); n++;
+    }
+  }
+  const out = new Uint16Array(crudo.length + n * nb * 12); out.set(crudo);
+  filas.forEach((F, f) => F.forEach((m, h) => { const o = ((F0 + f) * nb + h) * 12; for (let k = 0; k < 12; k++) out[o + k] = f2h(m[k]); }));
+  return { crudo: out, clips, cuadros: F0 + n };
+}
+/* el asta en reposo de un nivel (centros de la punta y del regatón), o null */
+export function astaDe(pos, piezas) { const c = vs => esc(vs.map(pos).reduce(add, [0, 0, 0]), 1 / vs.length); return piezas.lanza_punta && piezas.lanza_regaton && piezas.lanza_punta.length && piezas.lanza_regaton.length ? { punta: c(piezas.lanza_punta), regaton: c(piezas.lanza_regaton) } : null; }

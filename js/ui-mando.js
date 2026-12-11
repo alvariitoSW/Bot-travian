@@ -1,13 +1,13 @@
-/* AQVILA â€” CG4 (A1): la pantalla de MANDO EN VIVO. Dibuja y dirige la batalla del simulador js/simulador.js (global Simulador).
-   La usan las Escaramuzas y, desde CG4b, la campaÃ±a (por la hoja de js/ui-batalla-rapida.js). cfg.guardar(S), si estÃ¡, guarda a mitad.
+/* AQVILA — CG4 (A1): la pantalla de MANDO EN VIVO. Dibuja y dirige la batalla del simulador js/simulador.js (global Simulador).
+   La usan las Escaramuzas y, desde CG4b, la campaña (por la hoja de js/ui-batalla-rapida.js). cfg.guardar(S), si está, guarda a mitad.
    Uso: UIMando.abrir(cfg, alTerminar).
-     cfg = { S } (un estado ya creado, p. ej. con manÃ­pulos a mano: CG5) o { semilla, ejercitos } (o { semilla, manipulos });
-     cfg.campo: llano, colina, bosque o mixto (solo paisaje). cfg.pueblo (o cfg.ejercitos.pueblo): el pueblo de tu bando (roma, cartago, epiro, macedonia, galos, iberos); decide en quÃ© lengua gritan los tuyos (SON5). alTerminar(r) recibe Simulador.resumen(S) (r.estado.resultado = {como, motivo, t, bajas, inicial}).
-   CÃ³mo se juega: arrastrar en vacÃ­o mueve la cÃ¡mara; pellizcar acerca y aleja. Tocar un manÃ­pulo tuyo lo elige (con Â«VariosÂ», cada toque
-   suma o quita); tocar el suelo vacÃ­o suelta la elecciÃ³n. Arrastrar DESDE un elegido lo manda allÃ­ (mirando hacia donde arrastras;
-   si arrastras hacia atrÃ¡s, retroceden mirando al enemigo). Tocar un enemigo con tropa elegida: cargar contra Ã©l. Botones abajo.
-   Piezas que vinieron de la pantalla vieja de la campaÃ±a (ui-guerra.js, retirada en CG4b): la escena three.js, la carga de los soldados nuevos
-   (js/gfx/soldado.js y la tabla NUEVO), los niveles de detalle, el instanciado, los velos de carga y fin. La luz y el suelo estÃ¡n en
+     cfg = { S } (un estado ya creado, p. ej. con manípulos a mano: CG5) o { semilla, ejercitos } (o { semilla, manipulos });
+     cfg.campo: llano, colina, bosque o mixto (solo paisaje). cfg.pueblo (o cfg.ejercitos.pueblo): el pueblo de tu bando (roma, cartago, epiro, macedonia, galos, iberos); decide en qué lengua gritan los tuyos (SON5). alTerminar(r) recibe Simulador.resumen(S) (r.estado.resultado = {como, motivo, t, bajas, inicial}).
+   Cómo se juega: arrastrar en vacío mueve la cámara; pellizcar acerca y aleja. Tocar un manípulo tuyo lo elige (con «Varios», cada toque
+   suma o quita); tocar el suelo vacío suelta la elección. Arrastrar DESDE un elegido lo manda allí (mirando hacia donde arrastras;
+   si arrastras hacia atrás, retroceden mirando al enemigo). Tocar un enemigo con tropa elegida: cargar contra él. Botones abajo.
+   Piezas que vinieron de la pantalla vieja de la campaña (ui-guerra.js, retirada en CG4b): la escena three.js, la carga de los soldados nuevos
+   (js/gfx/soldado.js y la tabla NUEVO), los niveles de detalle, el instanciado, los velos de carga y fin. La luz y el suelo están en
    js/gfx/campo-mando.js (un solo sitio: los cambia la pieza A2).
    Arte de 0 A.D. (Wildfire Games, CC BY-SA 3.0); soldados nuevos: MakeHuman y Quaternius (CC0 1.0), ver js/gfx/soldado.js. */
 (function (root) {
@@ -20,14 +20,15 @@
 <div id="mn-hud">
   <div id="mn-arriba">
     <button id="mn-pausa" class="mn-b1" type="button">Pausa</button>
-    <div id="mn-vel"><button type="button" data-v="1" class="on">Ã—1</button><button type="button" data-v="2">Ã—2</button><button type="button" data-v="4">Ã—4</button></div>
+    <div id="mn-vel"><button type="button" data-v="1" class="on">×1</button><button type="button" data-v="2">×2</button><button type="button" data-v="4">×4</button></div>
     <span id="mn-reloj">0:00</span>
-    <span id="mn-enpausa" hidden>En pausa: puedes dar Ã³rdenes</span>
+    <span id="mn-enpausa" hidden>En pausa: puedes dar órdenes</span>
     <button id="mn-subir" class="mn-b1" type="button" hidden>Subir a la colina</button>
     <button id="mn-retirar" class="mn-b1" type="button">Retirarse</button>
   </div>
   <div id="mn-cinta"></div>
   <div id="mn-aviso" hidden></div>
+  <div id="mn-duelo" hidden><button type="button" data-duelo="alto">Pegar alto</button><button type="button" data-duelo="bajo">Pegar bajo</button><button type="button" data-duelo="escudo">Escudo</button><button type="button" data-duelo="empuja">Empujar</button></div>
   <div id="mn-despues" hidden></div>
   <div id="mn-abajo">
     <div id="mn-ficha"><div id="mn-ficha-t"></div><div id="mn-ficha-b"><button id="mn-varios" class="mn-t" type="button" aria-pressed="false">Varios</button></div></div>
@@ -35,9 +36,9 @@
     <div id="mn-formas" hidden></div>
   </div>
   <div id="mn-salir" class="velo" hidden>
-    <h1>Â¿Retirarse?</h1>
-    <p>La legiÃ³n sale del campo en orden. La batalla se da por perdida.</p>
-    <div class="fila"><button class="gordo b" id="mn-salir-no" type="button">Seguir luchando</button><button class="gordo" id="mn-salir-si" type="button">SÃ­, retirarse</button></div>
+    <h1>¿Retirarse?</h1>
+    <p>La legión sale del campo en orden. La batalla se da por perdida.</p>
+    <div class="fila"><button class="gordo b" id="mn-salir-no" type="button">Seguir luchando</button><button class="gordo" id="mn-salir-si" type="button">Sí, retirarse</button></div>
   </div>
   <div id="mn-fin" class="velo" hidden>
     <h1 id="mn-fin-t"></h1>
@@ -46,10 +47,10 @@
     <div class="fila"><button class="gordo" id="mn-seguir" type="button">Ver el resultado</button></div>
     <div class="creditos">${CRED}</div>
   </div>
-  <div id="mn-carga" class="velo"><h1>AQVILA</h1><p id="mn-carga-p">Formando los manÃ­pulosâ€¦</p><div class="fila" id="mn-carga-s" hidden><button class="gordo b" id="mn-carga-no" type="button">Volver</button></div><div class="creditos">${CRED}</div></div>
+  <div id="mn-carga" class="velo"><h1>AQVILA</h1><p id="mn-carga-p">Formando los manípulos…</p><div class="fila" id="mn-carga-s" hidden><button class="gordo b" id="mn-carga-no" type="button">Volver</button></div><div class="creditos">${CRED}</div></div>
 </div>
 <style>
-/* UNA-3: el rÃ³tulo de moral bajo cada estandarte, y el menÃº Â«DespuÃ©sâ€¦Â» */
+/* UNA-3: el rótulo de moral bajo cada estandarte, y el menú «Después…» */
 #mn .mn-e s.mot{position:absolute;left:50%;top:calc(100% + 2px);transform:translateX(-50%);text-decoration:none;white-space:nowrap;font-size:10.5px;line-height:1.25;font-weight:700;color:#f6eedc;background:rgba(14,11,8,.82);padding:1px 5px;border-radius:4px;pointer-events:none}
 #mn .mn-e s.mot:empty{display:none}
 #mn .mn-e s.mot.mal{color:#ffb4a6}
@@ -68,7 +69,7 @@
   async function abrir(cfg, alTerminar) {
     cerrar(); cfg = cfg || {};
     const Sim = root.Simulador;
-    const S = cfg.S || Sim.crear({ semilla: cfg.semilla, ejercitos: cfg.ejercitos, manipulos: cfg.manipulos, tacticas: cfg.tacticas !== false });   /* TH1: tÃ¡cticas de la Ã©poca (js/tacticas.js), si estÃ¡ cargado */
+    const S = cfg.S || Sim.crear({ semilla: cfg.semilla, ejercitos: cfg.ejercitos, manipulos: cfg.manipulos, tacticas: cfg.tacticas !== false });   /* TH1: tácticas de la época (js/tacticas.js), si está cargado */
     const el = document.createElement('div'); el.id = 'mn'; el.innerHTML = HTML; document.body.appendChild(el);
     const a = activa = { el, cerrar: () => {} };
     const $ = id => el.querySelector('#mn-' + id);
@@ -76,7 +77,7 @@
     $('carga-no').addEventListener('click', sale); $('retirar').addEventListener('click', sale);
     window.__mn = { lista: false, cerrado: false, S };
     try {
-      const [M, U, Gr, St, C, FB, MV, RO, LU] = await Promise.all([import('./gfx/models.js'), import('./gfx/units.js'), import('./gfx/ground.js'), import('./gfx/statics.js'), import('./gfx/campo-mando.js'), import('./fisica-batalla.js').catch(() => null), import('./mando-varios.js'), import('../gobierno/maquetas/bloque/rotulos.js').catch(() => null), import('./gfx/lucha.js').catch(() => null)]);   /* FI4: la fÃ­sica de las figuras. BT1: la barra comÃºn y las etiquetas que no se pisan */
+      const [M, U, Gr, St, C, FB, MV, RO, LU] = await Promise.all([import('./gfx/models.js'), import('./gfx/units.js'), import('./gfx/ground.js'), import('./gfx/statics.js'), import('./gfx/campo-mando.js'), import('./fisica-batalla.js').catch(() => null), import('./mando-varios.js'), import('../gobierno/maquetas/bloque/rotulos.js').catch(() => null), import('./gfx/lucha.js').catch(() => null)]);   /* FI4: la física de las figuras. BT1: la barra común y las etiquetas que no se pisan */
       if (activa !== a) return;
       const fin = r => { if (activa === a) { activa = null; el.remove(); } if (alTerminar) alTerminar(r); };
       $('retirar').removeEventListener('click', sale);
@@ -88,48 +89,48 @@
   function pantalla(mods, el, $, cfg, S, alTerminar) {
     const { M, U, Gr, St, C } = mods, Sim = root.Simulador;
     const { THREE } = M, { preload, getUnit, unitMaterialReal, instancedGeometry, frameOf, frameOnce, UNIT_SCALE } = U;
-    /* CG4b: el rival lleva el color de su bando (cfg.col, el de la campaÃ±a o de Escaramuzas); si no viene o se confunde con el rojo
+    /* CG4b: el rival lleva el color de su bando (cfg.col, el de la campaña o de Escaramuzas); si no viene o se confunde con el rojo
        de Roma, el morado de siempre */
     const rivalDe = col => { try { if (!col) return null; const c = new THREE.Color(col), h = {}; c.getHSL(h); const dh = Math.min(h.h, 1 - h.h) * 360;
       return dh < 30 && h.s > 0.35 ? null : '#' + c.getHexString(); } catch (e) { return null; } };
     const COLOR = ['#b3261e', rivalDe(cfg.col) || '#5b3a8c'];
     { const c = new THREE.Color(COLOR[1]); el.style.setProperty('--mn-rival', '#' + c.clone().lerp(new THREE.Color('#ffffff'), 0.25).getHexString()); }
-    /* el soldado nuevo (js/gfx/soldado.js) para estas tropas; las demÃ¡s (a caballo, elefantes), con 0 A.D. */
+    /* el soldado nuevo (js/gfx/soldado.js) para estas tropas; las demás (a caballo, elefantes), con 0 A.D. */
     const NUEVO = { hastati: 'hastatus', principes: 'hastatus', vigiles: 'hastatus', galos: 'galo', libios: 'hastatus:libio', triarii: 'triario', velites: 'velite', milicia: 'velite:milicia', honderos: 'hondero', peltastas: 'peltasta', hoplitas: 'hoplita:griego', sagrada: 'hoplita:sagrada', falange: 'falangita', iberos: 'ibero' };
     const UMBRAL_N = [200, 90, 42];      /* alto en pantalla (px CSS) desde el que toca el nivel 0, 1 y 2; por debajo, el 3 */
-    const TOPE_N = [40, 150];            /* como mucho, tantas figuras en el nivel 0 y en el 1 (las mÃ¡s cercanas): presupuesto de triÃ¡ngulos */
-    const MAXF = 1200;                   /* figuras por batalla como mucho (una figura vale por varios hombres): ~1 200 Ã— 442 triÃ¡ngulos de lejos */
+    const TOPE_N = [40, 150];            /* como mucho, tantas figuras en el nivel 0 y en el 1 (las más cercanas): presupuesto de triángulos */
+    const MAXF = 1200;                   /* figuras por batalla como mucho (una figura vale por varios hombres): ~1 200 × 442 triángulos de lejos */
     const TALLA = 1.25;                  /* las figuras, algo mayores que el hombre: de lejos el bloque se lee (licencia de vista) */
-    const PARADA_N = 0.55;               /* el punto del clip Â«cubrirseÂ» con el escudo arriba (testudo, muro) */
+    const PARADA_N = 0.55;               /* el punto del clip «cubrirse» con el escudo arriba (testudo, muro) */
     const ALTO_HASTATUS = 2.11;
     const PASO = Sim.PASO;
-    /* SON4: mÃºsica, voces y subtÃ­tulo (js/gfx/banda.js, js/voces.js, js/gfx/musica.js): los momentos salen del registro S.reg del simulador */
+    /* SON4: música, voces y subtítulo (js/gfx/banda.js, js/voces.js, js/gfx/musica.js): los momentos salen del registro S.reg del simulador */
     let banda = null;
     try {
       const n0 = l => { const o = {}; for (const u of S.man) if (u.lado === l) o[u.tropa] = (o[u.tropa] || 0) + u.n0; return o; };
       if (root.Banda) banda = root.Banda.crea({ padre: el, propio: root.Banda.propioDe(n0(0), cfg.pueblo || (cfg.ejercitos && cfg.ejercitos.pueblo)), rival: root.Banda.rivalDe(n0(1)), semilla: S.sem, abajo: '96px' });
     } catch (e) { banda = null; }
-    /* SON9: la arenga antes de la batalla y las preguntas de tus oficiales (js/dialogos.js, js/gfx/dialogos-ui.js). Hablan los romanos (en latÃ­n) y, en espaÃ±ol, Cartago, los galos y los Ã­beros; desactivado en pruebas
-       automÃ¡ticas (navigator.webdriver), salvo con ?arenga=1. Mientras eliges, la batalla espera (con un tope de 8 s en las preguntas). */
+    /* SON9: la arenga antes de la batalla y las preguntas de tus oficiales (js/dialogos.js, js/gfx/dialogos-ui.js). Hablan los romanos (en latín) y, en español, Cartago, los galos y los íberos; desactivado en pruebas
+       automáticas (navigator.webdriver), salvo con ?arenga=1. Mientras eliges, la batalla espera (con un tope de 8 s en las preguntas). */
     const propioD = (() => { try { const o = {}; for (const u of S.man) if (u.lado === 0) o[u.tropa] = (o[u.tropa] || 0) + u.n0; return root.Banda ? root.Banda.propioDe(o, cfg.pueblo || (cfg.ejercitos && cfg.ejercitos.pueblo)) : 'romano'; } catch (e) { return 'romano'; } })();
-    /* SON10: hablan los romanos (latÃ­n) y, en espaÃ±ol, Cartago, los galos y los Ã­beros; el resto de pueblos, no */
+    /* SON10: hablan los romanos (latín) y, en español, Cartago, los galos y los íberos; el resto de pueblos, no */
     const puebloD = ['cartago', 'galos', 'iberos'].includes(propioD) ? propioD : null;
     const DU = (propioD === 'romano' || puebloD) && root.DialogosUI && root.Dialogos && root.DialogosUI.quiere(cfg) ? root.DialogosUI.crea({ padre: $('hud'), abajo: '150px', abajoH: '96px', pueblo: puebloD }) : null;
     let preg = null, tPreg = 0, arengando = false;
     function preguntas(dtReal) {
-      if (!DU || preg || arengando || apie || S.pausa || S.fase === 'fin' || !root.Dialogos.preguntasOn()) return;   /* ajuste Â«Preguntas de oficialesÂ» */
+      if (!DU || preg || arengando || apie || S.pausa || S.fase === 'fin' || !root.Dialogos.preguntasOn()) return;   /* ajuste «Preguntas de oficiales» */
       tPreg -= dtReal; if (tPreg > 0) return; tPreg = 1;
       const Dl = root.Dialogos, p = Dl.detectar(S, puebloD); if (!p) return;
       Dl.mostrada(S, p); preg = p; sel = [p.uid]; pausa(true); pintarHud(true);
       const sigue = r => { preg = null; pausa(false); if (!r.ok && r.no) aviso(r.no); pintarHud(true); };
-      DU.pregunta(p, { alElegir: k => sigue(Dl.responder(S, p, k)), alTiempo: () => { const r = Dl.porTiempo(S, p); DU.habla(r.frase, { nombre: Dl.nombreDe('tribuno', puebloD), espera: 3 }); sigue(r); if (r.ok) aviso('Sin tu orden, ' + (puebloD ? 'tu ' + Dl.nombreDe('tribuno', puebloD).toLowerCase() : 'el tribuno') + ' mantiene la lÃ­nea'); } });
+      DU.pregunta(p, { alElegir: k => sigue(Dl.responder(S, p, k)), alTiempo: () => { const r = Dl.porTiempo(S, p); DU.habla(r.frase, { nombre: Dl.nombreDe('tribuno', puebloD), espera: 3 }); sigue(r); if (r.ok) aviso('Sin tu orden, ' + (puebloD ? 'tu ' + Dl.nombreDe('tribuno', puebloD).toLowerCase() : 'el tribuno') + ' mantiene la línea'); } });
     }
     function arengar() {
       arengando = true; pausa(true);
       DU.arenga(id => { root.Dialogos.arengar(S, id); arengando = false; pausa(false); pintarHud(true); const a = root.Dialogos.arenga(id, puebloD); if (a) aviso(a.efecto); });
     }
-    /* SON5: efectos de la batalla, los que tenÃ­a la pantalla vieja de la campaÃ±a (suena y ambiente) desde los mismos momentos que traduce Voces.deSim.
-       Todo sale por Sonido.maestro; Sonido ya sabe callarse (apagado, sin toque aÃºn, app oculta). Cada cuerno agacha la mÃºsica. */
+    /* SON5: efectos de la batalla, los que tenía la pantalla vieja de la campaña (suena y ambiente) desde los mismos momentos que traduce Voces.deSim.
+       Todo sale por Sonido.maestro; Sonido ya sabe callarse (apagado, sin toque aún, app oculta). Cada cuerno agacha la música. */
     let primerChoque = false, tRuido = 0;
     const claseDe = t => (root.DATA && root.DATA.UNITS && root.DATA.UNITS[t] && root.DATA.UNITS[t].cls) || '';
     function suena(e) {
@@ -138,14 +139,14 @@
       const cuerno = (v, rival) => { if (root.Musica) root.Musica.agacha(); if (rival) So.cuernoRival(v); else So.cuerno(v); };
       switch (e.tipo) {
         case 'choque':
-          if (!primerChoque) { primerChoque = true; cuerno(0.8, false); setTimeout(() => { if (!cerrado) So.cuernoRival(0.6); }, 700); setTimeout(() => { if (!cerrado) So.choque(1, 1); }, 1400); }   /* Â«Las lÃ­neas chocanÂ»: cuerno propio, cuerno rival y el golpe */
+          if (!primerChoque) { primerChoque = true; cuerno(0.8, false); setTimeout(() => { if (!cerrado) So.cuernoRival(0.6); }, 700); setTimeout(() => { if (!cerrado) So.choque(1, 1); }, 1400); }   /* «Las líneas chocan»: cuerno propio, cuerno rival y el golpe */
           else So.choque(0.9, 1);
           break;
         case 'testudo-roto': So.choque(1, 1); break;
         case 'carga':
           if (tropa === 'elefantes' || cls === 'ele') So.elefante(0.8);
           else if (tropa === 'falange') So.falange(0.7);
-          else { if (cls === 'cav') cuerno(0.6, !mio); So.carga(0.7, Math.min(1, S.man.filter(x => x.lado === e.lado && vivo(x)).reduce((a, x) => a + x.n, 0) / 1500)); }   /* SON10: la masa que suena debajo crece con el ejÃ©rcito */
+          else { if (cls === 'cav') cuerno(0.6, !mio); So.carga(0.7, Math.min(1, S.man.filter(x => x.lado === e.lado && vivo(x)).reduce((a, x) => a + x.n, 0) / 1500)); }   /* SON10: la masa que suena debajo crece con el ejército */
           break;
         case 'carga-frenada': So.choque(1, 0.9); if (tropa === 'falange' || (e.con !== undefined && S.man[e.con] && S.man[e.con].tropa === 'falange')) So.falange(0.5); break;
         case 'pila': case 'tiro': So.jabalina(0.7); setTimeout(() => { if (!cerrado) So.choque(0.4, 1.3); }, 650); break;
@@ -155,7 +156,7 @@
         default: break;
       }
     }
-    /* el fragor de fondo (grabado Â«luchaÂ») sube con los manÃ­pulos que estÃ¡n trabados y suena un golpe suelto de vez en cuando */
+    /* el fragor de fondo (grabado «lucha») sube con los manípulos que están trabados y suena un golpe suelto de vez en cuando */
     function ambiente(dt) {
       const So = root.Sonido; if (!So || !So.fondo) return;
       const lucha = S.fase !== 'fin' && !S.pausa ? S.man.filter(u => vivo(u) && u.lucha > 0) : [];
@@ -166,8 +167,8 @@
       So.choque(0.25 + 0.2 * Math.min(4, emp), 0.8); tRuido = 1.1 + Math.random() * 0.8 - 0.15 * Math.min(4, emp);
     }
     let SOLD = null, escN = 0.84, altoN = 1.78; const soldados = new Map(), V3 = new THREE.Vector3();
-    /* FI4: la fÃ­sica de las figuras (js/fisica-batalla.js, crearFisicaFiguras): nadie se mete dentro de otro, la carga empuja y los pila
-       se clavan o rebotan. Solo cambia dÃ³nde se dibuja cada figura (f.fx, f.fz): el simulador no la lee. ?fisica=0 la apaga */
+    /* FI4: la física de las figuras (js/fisica-batalla.js, crearFisicaFiguras): nadie se mete dentro de otro, la carga empuja y los pila
+       se clavan o rebotan. Solo cambia dónde se dibuja cada figura (f.fx, f.fz): el simulador no la lee. ?fisica=0 la apaga */
     const FIS = mods.FB && mods.FB.crearFisicaFiguras && !/[?&]fisica=0/.test(root.location ? root.location.search : '') ? mods.FB : null; let FF = null;
     const LUCHA = mods.LU && !/[?&]lucha=0/.test(root.location ? root.location.search : '') ? mods.LU.crearLucha(TALLA) : null;   /* UNA-1: duelos de la primera fila */
     const RAPIDO = /^(elefantes|equites|numidas|jinetes|tesalios|general)$/;
@@ -179,17 +180,17 @@
     }
     const nombreTropa = t => (root.DATA && root.DATA.UNITS && root.DATA.UNITS[t] && root.DATA.UNITS[t].n) || t;
     const vivo = u => u.estado === 'firme' || u.estado === 'duda';
-    const yawDe = a => Math.atan2(Math.cos(a), -Math.sin(a));       /* Ã¡ngulo del simulador (0 = +x) â†’ giro de la figura (mira a +Z con 0) */
+    const yawDe = a => Math.atan2(Math.cos(a), -Math.sin(a));       /* ángulo del simulador (0 = +x) → giro de la figura (mira a +Z con 0) */
 
     /* ---------- escena ---------- */
     const lienzo = $('lienzo');
     const renderer = new THREE.WebGLRenderer({ canvas: lienzo, antialias: true, powerPreference: 'high-performance' });
     let dpr = Math.min(window.devicePixelRatio || 1, 2); renderer.setPixelRatio(dpr);
-    C.prepararLuz(THREE, renderer);   /* la gradaciÃ³n de color de GM43e (js/gfx/campo-mando.js) */
+    C.prepararLuz(THREE, renderer);   /* la gradación de color de GM43e (js/gfx/campo-mando.js) */
     const escena = new THREE.Scene(), camara = new THREE.PerspectiveCamera(45, 1, 1, 12000);
     let entorno = null;
     let ancho = 0, alto = 0, vertical = true;
-    let apie = null, oficial = null, ofT = 0; const OFP = new THREE.Vector3(), OFL = new THREE.Vector3(), OFP2 = new THREE.Vector3(), OFL2 = new THREE.Vector3();   /* LP7: a pie, { id, P, frame, pausaAntes }: la capa del bloque estÃ¡ abierta (ver bajar) */
+    let apie = null, oficial = null, ofT = 0; const OFP = new THREE.Vector3(), OFL = new THREE.Vector3(), OFP2 = new THREE.Vector3(), OFL2 = new THREE.Vector3();   /* LP7: a pie, { id, P, frame, pausaAntes }: la capa del bloque está abierta (ver bajar) */
     function medir() {
       ancho = window.innerWidth; alto = window.innerHeight; vertical = alto > ancho;
       renderer.setSize(ancho, alto, false); camara.aspect = ancho / alto; camara.fov = vertical ? 54 : 40; camara.near = 1; camara.updateProjectionMatrix();
@@ -197,21 +198,21 @@
     window.addEventListener('resize', medir); medir();
     const salidas = [() => window.removeEventListener('resize', medir)];
 
-    /* ---------- cÃ¡mara tipo Total War: alta y oblicua, mirando hacia el enemigo; d = distancia ---------- */
+    /* ---------- cámara tipo Total War: alta y oblicua, mirando hacia el enemigo; d = distancia ---------- */
     const cam = { x: 0, z: 0, d: 300 }, D_MIN = 14, D_MAX = 900;   /* UNA-1: se puede acercar hasta ver el duelo de la primera fila (antes 40 m) */
-    const inclina = d => 0.62 + 0.36 * Math.min(1, Math.max(0, (d - D_MIN) / 600));    /* de cerca, mÃ¡s baja; de lejos, casi desde arriba */
+    const inclina = d => 0.62 + 0.36 * Math.min(1, Math.max(0, (d - D_MIN) / 600));    /* de cerca, más baja; de lejos, casi desde arriba */
     function ponCamara() {
       cam.d = Math.max(D_MIN, Math.min(D_MAX, cam.d)); cam.x = Math.max(-700, Math.min(700, cam.x)); cam.z = Math.max(-420, Math.min(420, cam.z));
       const p = inclina(cam.d); camara.position.set(cam.x, Math.sin(p) * cam.d, cam.z + Math.cos(p) * cam.d); camara.lookAt(cam.x, 0, cam.z); camara.updateMatrixWorld();
     }
-    /* CG4b: el encuadre inicial deja ver los dos ejÃ©rcitos enteros en la parte libre de la pantalla: entre la barra de arriba
-       y la ficha de abajo (en horizontal, tambiÃ©n sobre los botones de Ã³rdenes, que salen al elegir). Desde detrÃ¡s de la legiÃ³n,
+    /* CG4b: el encuadre inicial deja ver los dos ejércitos enteros en la parte libre de la pantalla: entre la barra de arriba
+       y la ficha de abajo (en horizontal, también sobre los botones de órdenes, que salen al elegir). Desde detrás de la legión,
        como en Total War; se acerca todo lo que se pueda sin cortar a nadie. */
-    function libre() {   /* arriba se dejan 54 px mÃ¡s: los estandartes miden al menos 46 en pantalla (js/gfx/estandartes.js) */
+    function libre() {   /* arriba se dejan 54 px más: los estandartes miden al menos 46 en pantalla (js/gfx/estandartes.js) */
       const r = id => { const e = $(id); return e && !e.hidden ? e.getBoundingClientRect() : null; };
       const ar = r('arriba'), ab = r('ficha');
       let arriba = (ar ? ar.bottom + 8 : 60) + 54, abajo = ab && ab.height ? ab.top - 8 : alto - 80;
-      if (!vertical) abajo = Math.min(abajo, alto - 118);   /* en horizontal, los botones de Ã³rdenes ocupan unos 110 px de abajo */
+      if (!vertical) abajo = Math.min(abajo, alto - 118);   /* en horizontal, los botones de órdenes ocupan unos 110 px de abajo */
       if (abajo - arriba < alto * 0.3) { arriba = alto * 0.12; abajo = alto * 0.8; }
       return { arriba, abajo, izq: 10, der: ancho - 10 };
     }
@@ -236,18 +237,18 @@
       cam.d = mejor || D_MAX; enZ();
     }
 
-    /* ---------- figuras: cada manÃ­pulo, k figuras dentro de su rectÃ¡ngulo frente Ã— fondo ---------- */
+    /* ---------- figuras: cada manípulo, k figuras dentro de su rectángulo frente × fondo ---------- */
     const mans = [], figs = [], mallas = new Map();
     let Tv = 0, acum = 0, vel = 1, lista = false, cerrado = false, sel = [], varios = false, porFig = 4;
     let previo = S.man.map(u => ({ x: u.x, y: u.y, a: u.a }));
     function cuantas(u) {
       if (u.tropa === 'elefantes') return Math.max(2, Math.round(u.n0 / 3));
-      if (!NUEVO[u.tropa]) return Math.max(3, Math.min(16, Math.round(u.n0 / (porFig * 2.5))));   /* a caballo (0 A.D., sin niveles de detalle: 3 300 triÃ¡ngulos cada uno): menos figuras */
+      if (!NUEVO[u.tropa]) return Math.max(3, Math.min(16, Math.round(u.n0 / (porFig * 2.5))));   /* a caballo (0 A.D., sin niveles de detalle: 3 300 triángulos cada uno): menos figuras */
       return Math.max(3, Math.min(40, Math.round(u.n0 / porFig)));
     }
-    /* CG4b: la caballerÃ­a de 0 A.D. salÃ­a negra. No era la luz: sus caballos son asÃ­ en el arte (pelo negro, de media 31/255,
-       y castaÃ±o oscuro, 65/255), y desde arriba y de lejos se leÃ­an como manchas negras. AquÃ­ solo, sin tocar el arte ni
-       js/gfx/units.js, se aclara la celda del caballo (la cuarta de arriba a la izquierda del atlas): un negro mate y un castaÃ±o. */
+    /* CG4b: la caballería de 0 A.D. salía negra. No era la luz: sus caballos son así en el arte (pelo negro, de media 31/255,
+       y castaño oscuro, 65/255), y desde arriba y de lejos se leían como manchas negras. Aquí solo, sin tocar el arte ni
+       js/gfx/units.js, se aclara la celda del caballo (la cuarta de arriba a la izquierda del atlas): un negro mate y un castaño. */
     const ACLARA = { equites: 5.5, jinetes: 3.4, numidas: 3.4, tesalios: 3.4 }, matCab = new Map();
     function materialDe(u, color) {
       const base = unitMaterialReal(u, color), k = ACLARA[u.key]; if (!k) return base;
@@ -279,12 +280,12 @@
         const g = instancedGeometry(u, cuenta[id]), malla = new THREE.InstancedMesh(g, materialDe(u, COLOR[lado]), cuenta[id]); malla.frustumCulled = false; escena.add(malla);
         mallas.set(id, { malla, fr: g.attributes.aFrame, u });
       }
-      /* sombra de cada figura, alargada hacia donde la echa el sol bajo (sin mapa de sombras: no cuesta ni una llamada mÃ¡s) */
+      /* sombra de cada figura, alargada hacia donde la echa el sol bajo (sin mapa de sombras: no cuesta ni una llamada más) */
       const so = entorno.sombra, gso = new THREE.CircleGeometry(0.62, 12), kso = Math.max(1, 2.1 * so.largo / 1.24);
       gso.scale(1, kso, 1).translate(0, 0.62 * (kso - 1) * 0.92, 0).rotateX(-Math.PI / 2).rotateY(Math.atan2(so.dx, so.dz) + Math.PI);
       sombras = new THREE.InstancedMesh(gso, new THREE.MeshBasicMaterial({ color: '#1c140a', transparent: true, opacity: 0.34, depthWrite: false }), figs.length);
       sombras.frustumCulled = false; sombras.renderOrder = 1; escena.add(sombras);
-      /* el rectÃ¡ngulo de cada manÃ­pulo en el suelo (borde grueso = su frente), y los fantasmas dorados del destino */
+      /* el rectángulo de cada manípulo en el suelo (borde grueso = su frente), y los fantasmas dorados del destino */
       const tex = texturaRect(), geo = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
       const mat = () => new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, toneMapped: false });
       rects = new THREE.InstancedMesh(geo, mat(), S.man.length); rects.frustumCulled = false; rects.renderOrder = 2; escena.add(rects);
@@ -293,7 +294,7 @@
       fantasmas.material.opacity = 0.85; fantasmas.material.color.set('#ffd76a');
       flecha = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2).translate(0, 0, -0.5), new THREE.MeshBasicMaterial({ color: '#ffd76a', transparent: true, opacity: 0.55, depthWrite: false, toneMapped: false }));
       flecha.renderOrder = 3; flecha.visible = false; escena.add(flecha);
-      /* UNA-3a: las flechas de las Ã³rdenes en el suelo (tramos y puntas); las de Â«despuÃ©sÂ», punteadas */
+      /* UNA-3a: las flechas de las órdenes en el suelo (tramos y puntas); las de «después», punteadas */
       { const mf = () => new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.8, depthWrite: false, toneMapped: false });
         const gp = new THREE.BufferGeometry(); gp.setAttribute('position', new THREE.Float32BufferAttribute([-0.5, 0, 0, 0.5, 0, 0, 0, 0, -1], 3)); gp.setIndex([0, 1, 2]); gp.computeVertexNormals();
         tramos = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2).translate(0, 0, -0.5), mf(), MAX_TRAMOS); puntas = new THREE.InstancedMesh(gp, mf(), MAX_PUNTAS);
@@ -305,16 +306,16 @@
     }
     let sombras = null, rects = null, fantasmas = null, flecha = null, pila = null, tramos = null, puntas = null;
     const MAX_TRAMOS = 400, MAX_PUNTAS = 80;
-    /* CG8a: cÃ¡mara de cine (js/gfx/cine-mando.js) y estandarte de cada manÃ­pulo (js/gfx/estandartes.js) */
+    /* CG8a: cámara de cine (js/gfx/cine-mando.js) y estandarte de cada manípulo (js/gfx/estandartes.js) */
     let cine = null, estandartes = null; const celdaDe = [];
     function crearEst(ES) {
       const cel = {}, letras = []; let k = [0, 0];
       for (const u of S.man) { const c = u.lado + ':' + u.tropa; if (cel[c] === undefined) { cel[c] = k[u.lado]++ % 8; letras.push([String(nombreTropa(u.tropa)).trim().charAt(0).toUpperCase(), u.lado, cel[c]]); } celdaDe[u.id] = cel[c]; }
       return ES.crearEstandartes({ THREE, escena, n: S.man.length, talla: TALLA, letras, pano: COLOR });
     }
-    /* BT1: un solo distintivo por unidad (estandarte y, pegada debajo, su barra), y nunca una pila: se colocan por interÃ©s (el elegido,
-       los tuyos, los mÃ¡s cerca de la cÃ¡mara) y el que taparÃ­a a otro ya puesto se oculta entero (estandarte y barra). Casi siempre
-       sobran los del rival lejanos. Â«distintivosÂ» guarda en pantalla el rectÃ¡ngulo de cada uno (lo lee el juez de BT1) */
+    /* BT1: un solo distintivo por unidad (estandarte y, pegada debajo, su barra), y nunca una pila: se colocan por interés (el elegido,
+       los tuyos, los más cerca de la cámara) y el que taparía a otro ya puesto se oculta entero (estandarte y barra). Casi siempre
+       sobran los del rival lejanos. «distintivos» guarda en pantalla el rectángulo de cada uno (lo lee el juez de BT1) */
     const oculto = new Set(), distintivos = []; let amontona = false;
     const PX = new THREE.Vector3();
     function despeja(pos) {
@@ -325,11 +326,11 @@
         const d = Math.hypot(q.x - cp.x, cp.y, q.z - cp.z), H = Math.max(8 * TALLA, 46 * d / kpx) * (sel.includes(u.id) ? 1.15 : 1);
         PX.set(q.x, 0.92 * H, q.z).project(camara); if (PX.z > 1 || Math.abs(PX.x) > 1.2 || Math.abs(PX.y) > 1.2) continue;
         const xa = (PX.x + 1) / 2 * ancho, ya = (1 - PX.y) / 2 * alto; PX.set(q.x, 0.3 * H, q.z).project(camara);
-        const yb = (1 - PX.y) / 2 * alto + 17, h = Math.max(20, yb - ya), w = Math.max(30, h * 0.62);   /* el paÃ±o (0,46 Ã— 0,6 de H) y la barra debajo */
+        const yb = (1 - PX.y) / 2 * alto + 17, h = Math.max(20, yb - ya), w = Math.max(30, h * 0.62);   /* el paño (0,46 × 0,6 de H) y la barra debajo */
         L.push({ id: u.id, l: xa - w / 2, r: xa + w / 2, t: ya, b: yb, p: (sel.includes(u.id) ? 1e6 : 0) + (u.lado ? 0 : 1e5) - d });
       }
       L.sort((a, b) => b.p - a.p);
-      /* ni encima de la ficha, la barra de Ã³rdenes, las formas o la barra de arriba */
+      /* ni encima de la ficha, la barra de órdenes, las formas o la barra de arriba */
       const Z = ['ficha', 'ordenes', 'formas', 'arriba'].map(k => $(k)).filter(e => e && !e.hidden && e.offsetParent !== null).map(e => { const r = e.getBoundingClientRect(); return { l: r.left, r: r.right, t: r.top, b: r.bottom }; });
       const enZona = a => Z.some(z => a.l < z.r && a.r > z.l && a.t < z.b && a.b > z.t);
       const pisa = (a, b) => { const ox = Math.min(a.r, b.r) - Math.max(a.l, b.l), oy = Math.min(a.b, b.b) - Math.max(a.t, b.t); return ox > 0 && oy > 0 && ox * oy > 0.12 * Math.min((a.r - a.l) * (a.b - a.t), (b.r - b.l) * (b.b - b.t)); };
@@ -351,7 +352,7 @@
       const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
     }
 
-    /* reparto en filas dentro del rectÃ¡ngulo: fila 0 = la primera, la que lucha */
+    /* reparto en filas dentro del rectángulo: fila 0 = la primera, la que lucha */
     function sitio(m, u, i, n, F, Df) {
       const cols = Math.max(1, Math.min(n, Math.round(Math.sqrt(n * F / Math.max(1, Df))))), filas = Math.ceil(n / cols), fila = Math.floor(i / cols), col = i % cols;
       const enFila = fila === filas - 1 ? n - fila * cols : cols;
@@ -397,11 +398,11 @@
       }
     }
 
-    /* quÃ© movimiento hace cada figura: [clip, valor, modo] con modo 'c' ciclo (fase), 'p' fracciÃ³n del clip (0â€“1), 's' segundos */
+    /* qué movimiento hace cada figura: [clip, valor, modo] con modo 'c' ciclo (fase), 'p' fracción del clip (0–1), 's' segundos */
     function movimiento(f) {
-      if (f.est === 1) return ['morir', (Tv - f.t0) / 2.4, 'p'];
+      if (f.est === 1) { const k = 'caer' + (1 + f.idx % 3); if (tieneClip(f, k)) return [k, (Tv - f.t0) / 1.9, 'p']; return ['morir', (Tv - f.t0) / 2.4, 'p']; }   /* UNA-5: la caída de la captura del muro */
       if (f.dPara) return ['cubrirse', PARADA_N, 'p'];
-      if (LUCHA && f.lucha) { const r = LUCHA.mov(f, Tv); if (r) return r; } else if (LUCHA) { f.ox = f.oz = 0; f.yawD = null; }
+      if (LUCHA && f.lucha) { const r = LUCHA.mov(f, Tv); if (r) return conCaptura(f, r); } else if (LUCHA) { f.ox = f.oz = 0; f.yawD = null; }
       if (f.est === 0 && POSE_FORMA[f.forma]) { const k = POSE_FORMA[f.forma](f); if (conPose(f, k)) return f.marcha ? [k + '_andar', f.fase, 'c'] : [k, Tv + f.ph, 's']; }   /* UNA-5: testudo (agachados, muro delante y techo encima), muro hoplita y falange (js/gfx/testudo.js) */
       if (f.marcha === 2) return ['correr', f.fase, 'c'];
       if (f.marcha === 1) return ['andar', f.fase, 'c'];
@@ -410,6 +411,25 @@
       if (f.forma === 'testudo' || f.forma === 'muro') return ['cubrirse', PARADA_N, 'p'];
       if (f.aguanta || f.dGuardia) return ['guardia', Tv + f.ph, 's'];
       return [f.vq, Tv + f.ph, 's'];
+    }
+    /* UNA-5 · el duelo de la primera fila con la captura real del muro (movimientos_ob, js/gfx/testudo.js anadeMocap): lanzada alta o baja, cubrirse,
+       encajar y empujón. js/gfx/lucha.js sigue llevando el duelo (fases y tiempos); aquí solo se cambia el movimiento que se ve. Fuera con ?duelo=0 */
+    const tieneClip = (f, k) => { const m = mallas.get(f.key + f.lado); return !!(m && m.nv && m.nv[0].s.j.clips[k]); };
+    const suaveU = u => u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u);
+    function conCaptura(f, r) {
+      const d = f.du; if (!d || !tieneClip(f, 'lanzada1')) return r;
+      const u = Math.max(0, Math.min(1, (Tv - d.t0) / (d.dur || 0.3))), bajo = d.alt === 'bajo', L = bajo && tieneClip(f, 'lanzada2') ? 'lanzada2' : 'lanzada1', A = bajo ? 0.5 : 0.6, G = 0.9, ph = f.ph || 0;
+      switch (d.st) {
+        case 'arma': case 'armaB': f.lx *= 0.3; return [L, A * suaveU(u), 'p'];
+        case 'golpe': f.lx *= 0.3; return [L, A + (G - A) * u, 'p'];
+        case 'recupera': f.lx *= 0.3; return [L, G + (1 - G) * u, 'p'];
+        case 'carga': return ['empujeA', 0.25 * suaveU(u), 'p'];
+        case 'empuje': return ['empujeA', 0.25 + 0.35 * u, 'p'];
+        case 'para': return ['cubre', Tv + ph, 's'];
+        case 'encaja': return ['encaja', u, 'p'];
+        case 'tambalea': return [tieneClip(f, 'encaja2') ? 'encaja2' : 'encaja', u, 'p'];
+        default: return ['guardia1', Tv + ph, 's'];
+      }
     }
     const TESTUDO_JUNTO = !/[?&]testudo=0/.test(location.search);
     const conPose = (f, k) => { const m = mallas.get(f.key + f.lado); return !!(TESTUDO_JUNTO && m && m.nv && m.nv[0].s.j.clips[k]); };
@@ -444,7 +464,7 @@
           const tr = m.nv[f.nv], ii = tr.sig(); if (ii < 0) continue; a = tr.malla.instanceMatrix.array; o = ii * 16; sc = escN * f.talla * TALLA * lejos(f);
           const k0 = clip === 'lanzar' && tr.s.j.clips.lanzar2 && ((tr.s.j.muestra || {}).lanzar2 || []).length === 3 ? 'lanzar2' : clip;      /* lanzamiento nuevo (pilum, jabalina, venablo): quien lo trae lo usa; el hondero sigue con el suyo */
           const k = tr.s.j.clips[k0] ? k0 : 'quieto', cl = tr.s.j.clips[k], dur = (cl.n - 1) / cl.fps, tt = modo === 's' ? val : modo === 'c' ? (val - Math.floor(val)) * dur : Math.min(1, Math.max(0, val)) * dur;
-          tr.vars(ii, f.vr); tr.pose(ii, k, tt, tr.muestra(k, tt)); if (tr.mov) tr.mov(ii, 0, f.marcha ? f.ve / TALLA : 0);   /* UNA-2: la capa se queda atrÃ¡s al andar */
+          tr.vars(ii, f.vr); tr.pose(ii, k, tt, tr.muestra(k, tt)); if (tr.mov) tr.mov(ii, 0, f.marcha ? f.ve / TALLA : 0);   /* UNA-2: la capa se queda atrás al andar */
           if (pila) { const su = k === 'lanzar2' ? SOLD.soltarDe(tr.s) : null; if (su != null && f.tl != null && f.tl < su && tt >= su && f.dc < 160) tirarPila(f, sc); f.tl = su != null ? tt : null; }   /* PIL3: suelta el arma: vuela */
         } else {
           a = m.malla.instanceMatrix.array; o = f.slot * 16; sc = UNIT_SCALE * TALLA * lejos(f);
@@ -464,29 +484,29 @@
           a[o + 8] = s * sc; a[o + 9] = 0; a[o + 10] = c * sc; a[o + 11] = 0;
         }
         a[o + 12] = px; a[o + 13] = 0; a[o + 14] = pz; a[o + 15] = 1;
-        const e = (f.est === 0 ? (m.nv ? 1 : 1.5) : 1.15) * TALLA * lejos(f);   /* CG8a: el caÃ­do deja su mancha en el suelo */
+        const e = (f.est === 0 ? (m.nv ? 1 : 1.5) : 1.15) * TALLA * lejos(f);   /* CG8a: el caído deja su mancha en el suelo */
         sm[q] = e; sm[q + 1] = 0; sm[q + 2] = 0; sm[q + 3] = 0; sm[q + 4] = 0; sm[q + 5] = 1; sm[q + 6] = 0; sm[q + 7] = 0; sm[q + 8] = 0; sm[q + 9] = 0; sm[q + 10] = e; sm[q + 11] = 0; sm[q + 12] = px; sm[q + 13] = 0.03; sm[q + 14] = pz; sm[q + 15] = 1;
       }
       for (const m of mallas.values()) { if (m.nv) { for (const t of m.nv) t.malla.instanceMatrix.needsUpdate = true; continue; } m.malla.instanceMatrix.needsUpdate = true; m.fr.needsUpdate = true; }
       sombras.instanceMatrix.needsUpdate = true;
-      if (pila && FF) { pila.malla.count = FF.pintaArmas(pila.malla.instanceMatrix.array, pila.malla.instanceMatrix.count, TALLA); pila.malla.instanceMatrix.needsUpdate = true; }   /* FI4: los de la fÃ­sica */
+      if (pila && FF) { pila.malla.count = FF.pintaArmas(pila.malla.instanceMatrix.array, pila.malla.instanceMatrix.count, TALLA); pila.malla.instanceMatrix.needsUpdate = true; }   /* FI4: los de la física */
       else if (pila) pila.paso(Tv);
     }
     /* PIL3: el pilum que suelta f vuela hacia un hombre de la tropa a la que tira Solo se ve: las bajas
-       las da el simulador. La mitad se hinca en el suelo cerca del blanco y se queda unos segundos; la otra mitad da en Ã©l y desaparece. */
+       las da el simulador. La mitad se hinca en el suelo cerca del blanco y se queda unos segundos; la otra mitad da en él y desaparece. */
     function tirarPila(f, sc) {
       let b = null;
       { const u = S.man[f.m], t = u && u.tirando >= 0 ? mans[u.tirando] : null; if (t && t.vivos.length) b = t.vivos[Math.floor(Math.random() * t.vivos.length)]; }
       if (!b) return;
       if (FF) { const sx = Math.sin(f.yaw), sz = Math.cos(f.yaw), x0 = f.x + (f.fx || 0) - sz * 0.2 * sc + sx * 0.35 * sc, z0 = f.z + (f.fz || 0) + sx * 0.2 * sc + sz * 0.35 * sc, bx = b.x + (b.fx || 0) + (Math.random() - 0.5) * 2 * TALLA, bz = b.z + (b.fz || 0) + (Math.random() - 0.5) * 2 * TALLA;
-        FF.lanza(f.key === 'velites' ? 'jabalina' : 'pilum', f, [x0, 1.75 * sc, z0], [bx, 1.1 * TALLA, bz], Math.max(0.5, Math.hypot(bx - x0, bz - z0) / 19)); return; }   /* FI4: lo resuelve la fÃ­sica */
+        FF.lanza(f.key === 'velites' ? 'jabalina' : 'pilum', f, [x0, 1.75 * sc, z0], [bx, 1.1 * TALLA, bz], Math.max(0.5, Math.hypot(bx - x0, bz - z0) / 19)); return; }   /* FI4: lo resuelve la física */
       const fx = Math.sin(f.yaw), fz = Math.cos(f.yaw), x0 = f.x - fz * 0.2 * sc + fx * 0.35 * sc, z0 = f.z + fx * 0.2 * sc + fz * 0.35 * sc, y0 = 1.75 * sc;   /* la mano derecha, sobre el hombro */
       const dx = b.x - x0, dz = b.z - z0, dh = Math.hypot(dx, dz) || 1, ux = dx / dh, uz = dz / dh;
       if (Math.random() < 0.5) { const r = (Math.random() - 0.5) * 3 * TALLA, w = (Math.random() - 0.5) * 2 * TALLA; pila.lanza(x0, y0, z0, b.x + ux * r - uz * w, 0, b.z + uz * r + ux * w, Tv, true); }
       else pila.lanza(x0, y0, z0, b.x - ux * 0.45 * TALLA, 1.15 * TALLA, b.z - uz * 0.45 * TALLA, Tv, false);
     }
 
-    /* ---------- rectÃ¡ngulos en el suelo, fantasmas y flecha ---------- */
+    /* ---------- rectángulos en el suelo, fantasmas y flecha ---------- */
     const MT = new THREE.Matrix4(), QT = new THREE.Quaternion(), PT = new THREE.Vector3(), ST = new THREE.Vector3(), YT = new THREE.Vector3(0, 1, 0), CT = new THREE.Color();
     const C_PROPIO = new THREE.Color('#e0483a'), C_RIVAL = new THREE.Color(COLOR[1]).lerp(new THREE.Color('#ffffff'), 0.3), C_SEL = new THREE.Color('#ffd76a'), C_ROTO = new THREE.Color('#77716a');
     function rect(malla, i, x, y, a, F, Df, h) { PT.set(x, h, -y); QT.setFromAxisAngle(YT, yawDe(a)); ST.set(F + 3, 1, Df + 3); MT.compose(PT, QT, ST); malla.setMatrixAt(i, MT); }
@@ -511,14 +531,14 @@
       fantasmas.count = n; fantasmas.instanceMatrix.needsUpdate = true;
       pintarFlechas(al);
     }
-    /* UNA-3a/3b: la flecha de lo que hace cada manÃ­pulo tuyo y, punteadas, las de lo que harÃ¡ despuÃ©s. Dorada = marchar, roja = cargar,
-       verde = rehacerse; las pendientes: blanca Â«cuando acabesÂ», azul Â«si resistenÂ», Ã¡mbar Â«si flaqueanÂ». Las del elegido, mÃ¡s vivas */
+    /* UNA-3a/3b: la flecha de lo que hace cada manípulo tuyo y, punteadas, las de lo que hará después. Dorada = marchar, roja = cargar,
+       verde = rehacerse; las pendientes: blanca «cuando acabes», azul «si resisten», ámbar «si flaquean». Las del elegido, más vivas */
     const C_FL = { mover: '#ffd76a', cargar: '#ff5a43', rehacer: '#8fe07a', retirar: '#9fc4ff', siempre: '#f4efe2', resisten: '#7cc8ff', flaquean: '#ffb347' };
     const CF = {}; for (const k in C_FL) CF[k] = new THREE.Color(C_FL[k]);
     let nT = 0, nP = 0; const listaFl = [];
     function unaFlecha(x0, y0, x1, y1, col, punteada, viva) {
       const dx = x1 - x0, dy = y1 - y0, L = Math.hypot(dx, dy); if (L < 3) return;
-      const k = Math.max(1, cam.d / 240), ux = dx / L, uy = dy / L, ry = Math.atan2(-dx, dy), hp = Math.min(6 * k, Math.max(3, L * 0.3)), an = (punteada ? 1.3 : 1.7) * k;   /* de lejos, mÃ¡s gruesas: se leen igual */
+      const k = Math.max(1, cam.d / 240), ux = dx / L, uy = dy / L, ry = Math.atan2(-dx, dy), hp = Math.min(6 * k, Math.max(3, L * 0.3)), an = (punteada ? 1.3 : 1.7) * k;   /* de lejos, más gruesas: se leen igual */
       CT.copy(col); if (!viva) CT.multiplyScalar(0.62);
       const y = 0.13 + (viva ? 0.01 : 0), cuerpo = L - hp;
       const tramo = (a, b) => { if (nT >= MAX_TRAMOS || b - a < 0.3) return; PT.set(x0 + ux * a, y, -(y0 + uy * a)); QT.setFromAxisAngle(YT, ry); ST.set(an, 1, b - a); MT.compose(PT, QT, ST); tramos.setMatrixAt(nT, MT); tramos.setColorAt(nT, CT); nT++; };
@@ -548,50 +568,50 @@
     }
     const enCampoU = u => u.estado !== 'fuera' && u.estado !== 'caida';
 
-    /* ---------- barras sobre cada manÃ­pulo: hombres, moral, cansancio ---------- */
-    let sepCam = '', sepT = -1e9;   /* BT1: la Ãºltima separaciÃ³n de estandartes (cÃ¡mara y hora) */
+    /* ---------- barras sobre cada manípulo: hombres, moral, cansancio ---------- */
+    let sepCam = '', sepT = -1e9;   /* BT1: la última separación de estandartes (cámara y hora) */
     function pintarBarras() {
       const al = Math.max(0, Math.min(1, acum / PASO)), y = altoN * TALLA * 1.9;
       for (const u of S.man) {
         const m = mans[u.id]; if (!m || !m.barra) continue; const b = m.barra;
         if (u.estado === 'fuera' || u.estado === 'caida' || (cine && cine.modo === 'apertura') || oculto.has(u.id)) { if (!b.hidden) b.hidden = true; continue; }
-        rotular(u, b.lastChild);   /* BT1: con su estandarte oculto, su barra tambiÃ©n */   /* CG8a: sin barras en el plano de apertura */
-        const p0 = previo[u.id] || u, ye = estandartes && estandartes.alto(u.id) ? estandartes.alto(u.id) * 0.3 : y;   /* BT1: pegada al borde de abajo del paÃ±o (0,3 H; la caja cuelga de ahÃ­, css/mando.css) */ V3.set(p0.x + (u.x - p0.x) * al, ye, -(p0.y + (u.y - p0.y) * al)).project(camara);   /* CG8a: bajo el paÃ±o del estandarte */
+        rotular(u, b.lastChild);   /* BT1: con su estandarte oculto, su barra también */   /* CG8a: sin barras en el plano de apertura */
+        const p0 = previo[u.id] || u, ye = estandartes && estandartes.alto(u.id) ? estandartes.alto(u.id) * 0.3 : y;   /* BT1: pegada al borde de abajo del paño (0,3 H; la caja cuelga de ahí, css/mando.css) */ V3.set(p0.x + (u.x - p0.x) * al, ye, -(p0.y + (u.y - p0.y) * al)).project(camara);   /* CG8a: bajo el paño del estandarte */
         if (V3.z > 1 || Math.abs(V3.x) > 1.05 || Math.abs(V3.y) > 1.05) { if (!b.hidden) b.hidden = true; continue; }
         b.hidden = false; b.style.transform = 'translate3d(' + Math.round((V3.x + 1) / 2 * ancho) + 'px,' + Math.round((1 - V3.y) / 2 * alto) + 'px,0)';
         const cl = 'mn-e' + (u.lado ? ' ene' : ' mio') + (sel.includes(u.id) ? ' sel' : '') + (!vivo(u) ? ' roto' : '');
         if (b.className !== cl) b.className = cl;
         const [h, mo, fa] = b.children, pon = (i, v) => { const w = Math.round(Math.max(0, Math.min(1, v)) * 100) + '%'; if (i.firstChild.style.width !== w) i.firstChild.style.width = w; };
-        pon(h, u.n / u.n0); { const w = Math.round(Math.max(0, Math.min(1, (u.her || 0) / u.n0)) * 100) + '%', hb = h.lastChild; if (hb.style.width !== w) hb.style.width = w; }   /* sanos blanco, heridos Ã¡mbar, muertos el hueco */
+        pon(h, u.n / u.n0); { const w = Math.round(Math.max(0, Math.min(1, (u.her || 0) / u.n0)) * 100) + '%', hb = h.lastChild; if (hb.style.width !== w) hb.style.width = w; }   /* sanos blanco, heridos ámbar, muertos el hueco */
         pon(mo, u.moral); pon(fa, 1 - u.fatiga);
       }
-      /* BT1: las etiquetas no se pisan ni asoman encima de la ficha, la barra de Ã³rdenes, la de arriba o los avisos */
-      const camK = Math.round(camara.position.x * 10) + ',' + Math.round(camara.position.y * 10) + ',' + Math.round(camara.position.z * 10) + ',' + ancho + 'x' + alto, ahoraE = performance.now();   /* BT1: cada ~100 ms o si la cÃ¡mara cambia (no cada cuadro) */
+      /* BT1: las etiquetas no se pisan ni asoman encima de la ficha, la barra de órdenes, la de arriba o los avisos */
+      const camK = Math.round(camara.position.x * 10) + ',' + Math.round(camara.position.y * 10) + ',' + Math.round(camara.position.z * 10) + ',' + ancho + 'x' + alto, ahoraE = performance.now();   /* BT1: cada ~100 ms o si la cámara cambia (no cada cuadro) */
       if (mods.RO && (camK !== sepCam || ahoraE - sepT > 100)) sepCam = camK, sepT = ahoraE;
-      if (mods.RO && sepT === ahoraE) mods.RO.separaEstandartes($('capa'), { zonas: [$('abajo'), $('arriba'), $('formas')], fijos: [$('aviso'), $('cinta')], pila: 2, peso: (e, r) => (e.classList.contains('sel') ? 100 : 0) + (e.classList.contains('ene') ? 0 : 10) + r.bottom / alto });   /* como mucho dos en torre: sobran las del rival mÃ¡s lejanas */
+      if (mods.RO && sepT === ahoraE) mods.RO.separaEstandartes($('capa'), { zonas: [$('abajo'), $('arriba'), $('formas')], fijos: [$('aviso'), $('cinta')], pila: 2, peso: (e, r) => (e.classList.contains('sel') ? 100 : 0) + (e.classList.contains('ene') ? 0 : 10) + r.bottom / alto });   /* como mucho dos en torre: sobran las del rival más lejanas */
     }
 
-    /* UNA-3c: bajo el estandarte de cada manÃ­pulo tuyo, por quÃ© flaquea (Â«Moral 34 Â· le pillan el flancoÂ») o que huye.
-       Se escribe al bajar del 60 % (CA15); los rehechos lo llevan siempre, para ver cÃ³mo sube */
+    /* UNA-3c: bajo el estandarte de cada manípulo tuyo, por qué flaquea («Moral 34 · le pillan el flanco») o que huye.
+       Se escribe al bajar del 60 % (CA15); los rehechos lo llevan siempre, para ver cómo sube */
     function textoMoral(u) {
       if (u.lado !== 0) return ['', ''];
-      if (u.estado === 'roto') return u.rehacer ? (Math.hypot(u.rehacer.x - u.x, u.rehacer.y - u.y) > 3 ? ['Huye Â· van a rehacerse', 'huye'] : ['Se rehacen allÃ­', 'huye']) : ['Huye Â· tÃ³calos', 'huye'];
+      if (u.estado === 'roto') return u.rehacer ? (Math.hypot(u.rehacer.x - u.x, u.rehacer.y - u.y) > 3 ? ['Huye · van a rehacerse', 'huye'] : ['Se rehacen allí', 'huye']) : ['Huye · tócalos', 'huye'];
       if (!vivo(u)) return ['', ''];
       const M = Math.round(u.moral * 100);
-      if (u.rehecho) return ['Rehechos Â· moral ' + M, 'rehecho'];
+      if (u.rehecho) return ['Rehechos · moral ' + M, 'rehecho'];
       if (u.moral >= 0.6) return ['', ''];
       const mot = Sim.motivos ? Sim.motivos(u, sel.includes(u.id) ? 2 : 1).map(m => m.txt) : [];
-      return [['Moral ' + M].concat(mot).join(' Â· '), u.moral < 0.4 ? 'mal' : ''];
+      return [['Moral ' + M].concat(mot).join(' · '), u.moral < 0.4 ? 'mal' : ''];
     }
     function rotular(u, s) { if (!s || s.tagName !== 'S') return; const [t, c] = textoMoral(u), cl = 'mot' + (c ? ' ' + c : ''); if (s.textContent !== t) s.textContent = t; if (s.className !== cl) s.className = cl; }
 
-    /* ---------- ficha y botones de la selecciÃ³n ----------
-       BT1: la barra comÃºn de seis (js/mando-varios.js, la misma que a pie): Formarâ€¦ Â· Avanzar Â· Cargar Â· Alto Â· Relevo Â· Retirada, siempre
-       con el mismo nombre en el mismo sitio. Sin manÃ­pulo elegido, apagados (al tocarlos dicen quÃ© hacer). Â«Formarâ€¦Â» abre las formas
-       encima de la barra, sin cambiarla. Â«Al tribunoÂ» y Â«Bajar a pieÂ» no son Ã³rdenes: van en la ficha, como botones de texto. */
+    /* ---------- ficha y botones de la selección ----------
+       BT1: la barra común de seis (js/mando-varios.js, la misma que a pie): Formar… · Avanzar · Cargar · Alto · Relevo · Retirada, siempre
+       con el mismo nombre en el mismo sitio. Sin manípulo elegido, apagados (al tocarlos dicen qué hacer). «Formar…» abre las formas
+       encima de la barra, sin cambiarla. «Al tribuno» y «Bajar a pie» no son órdenes: van en la ficha, como botones de texto. */
     const FORMAS = Sim.FORMAS, SABE = Sim.SABE, MV = mods.MV, RO = mods.RO;
-    const SUB_FORMA = { linea: 'la de siempre', columna: 'para marchar', cuna: 'rompe lÃ­neas', abierto: 'menos bajas al tiro', testudo: 'bajo los proyectiles', muro: 'para la carga', falange: 'picas de frente' };
-    const HUECO = MV.HUECOS.grande, AVANCE = 40;   /* Â«AvanzarÂ»: 40 m de frente, como la falange a pie (licencia de juego) */
+    const SUB_FORMA = { linea: 'la de siempre', columna: 'para marchar', cuna: 'rompe líneas', abierto: 'menos bajas al tiro', testudo: 'bajo los proyectiles', muro: 'para la carga', falange: 'picas de frente' };
+    const HUECO = MV.HUECOS.grande, AVANCE = 40;   /* «Avanzar»: 40 m de frente, como la falange a pie (licencia de juego) */
     let verFormas = false, hudClave = '';
     $('ordenes').innerHTML = MV.BARRA.map(h => { const k = h === 'propia' ? HUECO.propia : h; return '<button type="button" class="orden mn-o' + (h === 'propia' ? ' propia' : '') + '" data-h="' + h + '" aria-label="' + MV.ROTULO[k] + '"><span class="aro"><svg viewBox="0 0 32 32">' + MV.ICONO[k] + '</svg></span><b>' + MV.ROTULO[k] + '</b></button>'; }).join('');
     function puedeYa(o) { return Sim.puede(S, Object.assign({ lado: 0, ids: sel, x: 0, y: 0 }, o)); }
@@ -607,28 +627,29 @@
       const t = Math.floor(S.t), reloj = Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); if ($('reloj').textContent !== reloj) $('reloj').textContent = reloj;
       const ft = $('ficha-t');
       let html = '', fb = '', formas = '';
-      if (!sel.length) { html = '<span class="ayuda">Toca un manÃ­pulo tuyo (rojo) y luego dÃ³nde ir. Arrastra el campo para mirar; pellizca para acercar.</span>'; verFormas = false; }
-      else if (!vivo(S.man[sel[0]])) { const u = S.man[sel[0]]; html = '<b>' + esc(u.nom) + '</b> <em class="mal">huyen</em><br><span>' + (u.rehacer ? 'Van a rehacerse donde marcaste.' : 'Toca un sitio detrÃ¡s de los tuyos: se rehacen allÃ­.') + '</span>'; verFormas = false; }
+      if (!sel.length) { html = '<span class="ayuda">Toca un manípulo tuyo (rojo) y luego dónde ir. Arrastra el campo para mirar; pellizca para acercar.</span>'; verFormas = false; }
+      else if (!vivo(S.man[sel[0]])) { const u = S.man[sel[0]]; html = '<b>' + esc(u.nom) + '</b> <em class="mal">huyen</em><br><span>' + (u.rehacer ? 'Van a rehacerse donde marcaste.' : 'Toca un sitio detrás de los tuyos: se rehacen allí.') + '</span>'; verFormas = false; }
       else {
         const us = sel.map(i => S.man[i]);
         if (us.length === 1) {
           const u = us[0], p = Sim.palabras(u, S), tono = { firme: 'bien', duda: 'medio', rompe: 'mal' }[p.animo] || '', tc = { fresca: 'bien', cansada: 'medio', agotada: 'mal' }[p.cansancio] || '', tb = { ganando: 'bien', igualado: 'medio', perdiendo: 'mal' }[p.combate] || '';
-          html = '<b>' + esc(u.nom) + '</b> <small>' + esc(FORMAS[u.forma].n) + (u.cambio > 0 ? ' (formando)' : '') + ' Â· ' + (u.mando === 'jugador' ? 'lo llevas tÃº' : 'lo lleva el tribuno') + '</small><br>' +
-            '<span>' + Math.round(u.n) + ' en pie' + (u.her ? ' Â· ' + Math.round(u.her) + ' heridos' : '') + (u.muertos ? ' Â· ' + Math.round(u.muertos) + ' muertos' : '') + ' de ' + u.n0 + '</span> <em class="' + tono + '">' + esc(p.animo) + '</em> <em class="' + tc + '">' + esc(p.cansancio) + '</em>' + (p.combate ? ' <em class="' + tb + '">' + esc(p.combate) + '</em>' : '');
-        } else html = '<b>' + us.length + ' manÃ­pulos</b><br><span>' + Math.round(us.reduce((s, u) => s + u.n, 0)) + ' hombres</span>';
+          html = '<b>' + esc(u.nom) + '</b> <small>' + esc(FORMAS[u.forma].n) + (u.cambio > 0 ? ' (formando)' : '') + ' · ' + (u.mando === 'jugador' ? 'lo llevas tú' : 'lo lleva el tribuno') + '</small><br>' +
+            '<span>' + Math.round(u.n) + ' en pie' + (u.her ? ' · ' + Math.round(u.her) + ' heridos' : '') + (u.muertos ? ' · ' + Math.round(u.muertos) + ' muertos' : '') + ' de ' + u.n0 + '</span> <em class="' + tono + '">' + esc(p.animo) + '</em> <em class="' + tc + '">' + esc(p.cansancio) + '</em>' + (p.combate ? ' <em class="' + tb + '">' + esc(p.combate) + '</em>' : '');
+        } else html = '<b>' + us.length + ' manípulos</b><br><span>' + Math.round(us.reduce((s, u) => s + u.n, 0)) + ' hombres</span>';
         if (us.some(u => u.mando === 'jugador')) { const no = puedeYa({ tipo: 'devolver' }); fb += '<button type="button" class="mn-t' + (no ? ' no' : '') + '" data-devolver="1" data-no="' + esc(no) + '">Al tribuno</button>'; }
-        { const no = us.some(u => (u.cola || []).length < Sim.COLA_MAX) ? '' : 'Ya tienen tres Ã³rdenes pendientes'; fb += '<button type="button" class="mn-t' + (no ? ' no' : '') + (modoDespues ? ' on' : '') + '" data-despues="1" data-no="' + esc(no) + '">DespuÃ©sâ€¦</button>'; }   /* UNA-3b */
-        if (us.length === 1 && us[0].lado === 0) fb += '<button type="button" class="mn-t' + (oficial === us[0].id ? ' on' : '') + '" data-oficial="1">' + (oficial === us[0].id ? 'Subir a la colina' : 'Ojos del oficial') + '</button>';   /* UNA-4: en la misma batalla (antes Â«Bajar a pieÂ» abrÃ­a otra escena) */
+        { const no = us.some(u => (u.cola || []).length < Sim.COLA_MAX) ? '' : 'Ya tienen tres órdenes pendientes'; fb += '<button type="button" class="mn-t' + (no ? ' no' : '') + (modoDespues ? ' on' : '') + '" data-despues="1" data-no="' + esc(no) + '">Después…</button>'; }   /* UNA-3b */
+        if (us.length === 1 && us[0].lado === 0) fb += '<button type="button" class="mn-t' + (oficial === us[0].id ? ' on' : '') + '" data-oficial="1">' + (oficial === us[0].id ? 'Subir a la colina' : 'Ojos del oficial') + '</button>';
+        /* UNA-4: en la misma batalla (antes «Bajar a pie» abría otra escena) */
         if (verFormas) {
           const fs = []; for (const u of us) for (const f of (SABE[u.tropa] || ['linea', 'columna'])) if (!fs.includes(f)) fs.push(f);
           formas = fs.map(f => { const o = { tipo: 'formar', forma: f }, no = puedeYa(o); return '<button type="button" class="mn-f' + (no ? ' no' : '') + (us.every(u => u.forma === f) ? ' on' : '') + '" data-o="' + esc(JSON.stringify(o)) + '" data-no="' + esc(no) + '"><span>' + esc(FORMAS[f].n) + '</span><small>' + esc(SUB_FORMA[f] || '') + '</small></button>'; }).join('') +
             '<button type="button" class="mn-f b" data-volver="1"><span>Cerrar</span><small>sin cambiar</small></button>';
         }
       }
-      /* los seis: siempre los mismos; apagado el que ahora no vale (data-no dice por quÃ©) */
+      /* los seis: siempre los mismos; apagado el que ahora no vale (data-no dice por qué) */
       let est = '';
       for (const b of $('ordenes').children) {
-        const h = b.dataset.h, o = ordenDe(h), no = !sel.length ? 'Toca antes un manÃ­pulo tuyo' : o ? puedeYa(o) : '';
+        const h = b.dataset.h, o = ordenDe(h), no = !sel.length ? 'Toca antes un manípulo tuyo' : o ? puedeYa(o) : '';
         const vig = sel.length && (h === 'propia' ? verFormas : h === 'alto' ? sel.every(i => S.man[i].orden === 'aguantar') : h === 'retirada' ? sel.every(i => S.man[i].orden === 'retirar') : h === 'cargar' ? sel.every(i => S.man[i].orden === 'cargar') : h === 'avanzar' ? sel.every(i => S.man[i].orden === 'mover') : h === 'relevo' ? sel.every(i => S.man[i].relevo > 0) : false);
         b.dataset.no = no; est += h + (no ? 0 : 1) + (vig ? 1 : 0);
         b.classList.toggle('apagada', !!no); b.classList.toggle('no', !!no); b.classList.toggle('vigente', !!vig);
@@ -671,33 +692,33 @@
       if (b.dataset.devolver) ordenar({ tipo: 'devolver' });
     });
     $('varios').addEventListener('click', () => { varios = !varios; pintarHud(true); });
-    /* ---------- LP7: Â«Bajar a pieÂ» con el control del bloque (LP0, Â«SÃ­, aprobadoÂ»). Mandas tu manÃ­pulo, no a un hombre: la escena
-       de Â«ManÃ­pulo a pieÂ» (gobierno/maquetas/bloque/, LP3â€“LP5a: dibujar el frente con el dedo, cuatro Ã³rdenes que se iluminan,
-       pellizco a la vista del oficial, Â«Datos â–¾Â», fÃ­sica) se abre en una capa encima, con las fuerzas de aquÃ­: tu manÃ­pulo, el
+    /* ---------- LP7: «Bajar a pie» con el control del bloque (LP0, «Sí, aprobado»). Mandas tu manípulo, no a un hombre: la escena
+       de «Manípulo a pie» (gobierno/maquetas/bloque/, LP3–LP5a: dibujar el frente con el dedo, cuatro órdenes que se iluminan,
+       pellizco a la vista del oficial, «Datos ▾», física) se abre en una capa encima, con las fuerzas de aquí: tu manípulo, el
        enemigo de enfrente y, si los hay cerca, un vecino a cada lado, su reserva y sus tiradores. Se lucha hasta que a uno le
        queda el 15 % (FIN_LUCHA). Mientras, la batalla grande espera en pausa. Al volver, Sim.vuelveDePie pone bajas, roturas y
-       dÃ³nde acabÃ³ tu manÃ­pulo: la batalla solo recibe hombres. Nada se copia de la maqueta: es la misma pÃ¡gina. ---------- */
-    const LIGERA = new Set(['velites', 'milicia', 'honderos', 'peltastas']);   /* tiradores: hacen de Â«tiradoresÂ» del rival */
-    const PICAS = new Set(['falange', 'hoplitas', 'sagrada']);                  /* LP7b: la falange baja a la maqueta de LP6; los hoplitas, aÃºn no */
-    const TOPE_AP = { tuyo: 120, centro: 120, lado: 70, reserva: 50, tiradores: 30 };   /* hombres por bloque a pie: con todos, 600 (el motor de fÃ­sica, cerca de 1 ms por paso) */
+       dónde acabó tu manípulo: la batalla solo recibe hombres. Nada se copia de la maqueta: es la misma página. ---------- */
+    const LIGERA = new Set(['velites', 'milicia', 'honderos', 'peltastas']);   /* tiradores: hacen de «tiradores» del rival */
+    const PICAS = new Set(['falange', 'hoplitas', 'sagrada']);                  /* LP7b: la falange baja a la maqueta de LP6; los hoplitas, aún no */
+    const TOPE_AP = { tuyo: 120, centro: 120, lado: 70, reserva: 50, tiradores: 30 };   /* hombres por bloque a pie: con todos, 600 (el motor de física, cerca de 1 ms por paso) */
     const RUTA_AP = 'gobierno/maquetas/bloque/index.html';
-    /* LP7b: la falange de picas baja a Â«Falange a pieÂ» (gobierno/maquetas/falange/, LP6: el mismo control, con sarisas), con el mismo
-       contrato de capa (?lp7=, window.__bloque, postMessage). AllÃ­ se lucha con 96 contra 96 (su maqueta); las bajas vuelven a escala */
-    const RUTA_FAL = 'gobierno/maquetas/bloque/index.html?formacion=falange', N_FAL = 96;   /* FU3: la escena del bloque con la formaciÃ³n falange */
+    /* LP7b: la falange de picas baja a «Falange a pie» (gobierno/maquetas/falange/, LP6: el mismo control, con sarisas), con el mismo
+       contrato de capa (?lp7=, window.__bloque, postMessage). Allí se lucha con 96 contra 96 (su maqueta); las bajas vuelven a escala */
+    const RUTA_FAL = 'gobierno/maquetas/bloque/index.html?formacion=falange', N_FAL = 96;   /* FU3: la escena del bloque con la formación falange */
     function puedeBajar(id) {
       const u = S.man[id];
-      if (!lista) return 'AÃºn se estÃ¡n formando'; if (S.fase === 'fin') return 'La batalla ha terminado';
+      if (!lista) return 'Aún se están formando'; if (S.fase === 'fin') return 'La batalla ha terminado';
       if (!u || u.lado !== 0) return 'Solo puedes bajar con los tuyos';
-      if (!vivo(u)) return 'EstÃ¡n rotos: no te seguirÃ­an';
-      if (!NUEVO[u.tropa] || LIGERA.has(u.tropa)) return 'A pie, de momento, solo con la infanterÃ­a de lÃ­nea';
-      if (PICAS.has(u.tropa) && u.tropa !== 'falange') return 'Los hoplitas a pie aÃºn no: su lanza no es la sarisa';
+      if (!vivo(u)) return 'Están rotos: no te seguirían';
+      if (!NUEVO[u.tropa] || LIGERA.has(u.tropa)) return 'A pie, de momento, solo con la infantería de línea';
+      if (PICAS.has(u.tropa) && u.tropa !== 'falange') return 'Los hoplitas a pie aún no: su lanza no es la sarisa';
       if (!delanteDe(u)) return 'No hay enemigo delante';
       return '';
     }
     const linea = v => vivo(v) && NUEVO[v.tropa] && !LIGERA.has(v.tropa);
     /* en el marco de u: lado (+ a su derecha) y del (+ hacia delante), en metros */
     function enMarco(u, v) { const c = Math.cos(u.a), s = Math.sin(u.a), dx = v.x - u.x, dy = v.y - u.y; return { lado: dx * s - dy * c, del: dx * c + dy * s }; }
-    /* el enemigo con el que pelearÃ¡s: el que te toca de frente o, si no, el de lÃ­nea mÃ¡s cerca por delante */
+    /* el enemigo con el que pelearás: el que te toca de frente o, si no, el de línea más cerca por delante */
     function delanteDe(u) {
       const c = (S.cont[u.id] || []).map(k => S.man[k.id]).filter(v => v && v.lado === 1 && linea(v));
       if (c.length) return c[0];
@@ -708,7 +729,7 @@
     function planApie(id) {
       const u = S.man[id], ce = delanteDe(u), pc = enMarco(u, ce), usados = new Set([u.id, ce.id]), mapa = {}, fuerzas = {};
       const pon = (k, v, tope) => { if (!v) return 0; usados.add(v.id); const h = Math.max(10, Math.min(TOPE_AP[tope], Math.round(v.n))); mapa[k] = { id: v.id, esc: v.n / h }; return h; };
-      /* el mÃ¡s cerca de un sitio (lado, del) de mi marco, a menos de r metros, que cumpla ok */
+      /* el más cerca de un sitio (lado, del) de mi marco, a menos de r metros, que cumpla ok */
       const cerca = (ok, lado, del, r) => { let m = null, md = r; for (const v of S.man) { if (usados.has(v.id) || !ok(v)) continue; const p = enMarco(u, v), d = Math.hypot(p.lado - lado, p.del - del); if (d < md) { md = d; m = v; } } return m; };
       fuerzas.tuyo = pon('tuyo', u, 'tuyo'); fuerzas.centro = pon('centro', ce, 'centro');
       const mio = v => v.lado === 0 && linea(v), suyo = v => v.lado === 1 && linea(v);
@@ -717,7 +738,7 @@
       fuerzas.reserva = pon('reserva', cerca(suyo, pc.lado, pc.del + 22, 60), 'reserva');
       fuerzas.tiradores = pon('tiradores', cerca(v => v.lado === 1 && vivo(v) && LIGERA.has(v.tropa), pc.lado, pc.del - 12, 60), 'tiradores');
       const lejos = Math.max(12, Math.min(70, Math.round(pc.del - Sim.fondo(u) / 2 - Sim.fondo(ce) / 2)));
-      /* el soldado de cada bando: el de su tropa (NUEVO); el romano de lÃ­nea y el galo, los de la maqueta (Meshy) */
+      /* el soldado de cada bando: el de su tropa (NUEVO); el romano de línea y el galo, los de la maqueta (Meshy) */
       const sold = (t, lado) => { if (lado === 0 ? ['hastati', 'principes'].includes(t) : t === 'galos') return null; const [nom, pueblo = nom] = NUEVO[t].split(':'), M = SOLD || {}, pal = M.PUEBLOS && M.PUEBLOS[pueblo], propio = M.ROMANOS && M.ROMANOS.has(pueblo) === (lado === 0);
         return { modelo: nom, paleta: propio ? pal || null : M.gama ? M.gama(COLOR[lado], pal) : null }; };
       const n = nombreTropa(ce.tropa), Los = n.charAt(0).toUpperCase() + n.slice(1);
@@ -725,11 +746,11 @@
         rival: { los: ce.tropa === 'galos' ? 'los galos' : 'los suyos', Los }, objetivo: 'Rompe su centro: se lucha hasta el 15 %' };
       return { plan, mapa };
     }
-    /* LP7b: la falange contra el que tiene delante (las reglas del rival son las de los manÃ­pulos; su soldado y su color, los suyos) */
+    /* LP7b: la falange contra el que tiene delante (las reglas del rival son las de los manípulos; su soldado y su color, los suyos) */
     function planFalange(id) {
       const u = S.man[id], ce = delanteDe(u), pc = enMarco(u, ce), n = nombreTropa(ce.tropa), Los = n.charAt(0).toUpperCase() + n.slice(1);
       const lejos = Math.max(22, Math.min(52, Math.round(pc.del - Sim.fondo(u) / 2 - Sim.fondo(ce) / 2)));
-      const plan = { semilla: (id * 131 + Math.round(S.t * 10)) % 9973 + 1, lejos, unidad: ce.tropa, color: COLOR[1], rival: { Los }, objetivo: 'Rompe su lÃ­nea: se lucha hasta el 15 %' };
+      const plan = { semilla: (id * 131 + Math.round(S.t * 10)) % 9973 + 1, lejos, unidad: ce.tropa, color: COLOR[1], rival: { Los }, objetivo: 'Rompe su línea: se lucha hasta el 15 %' };
       return { plan, mapa: { tuyo: { id: u.id, esc: u.n / N_FAL }, centro: { id: ce.id, esc: ce.n / N_FAL } }, falange: true };
     }
     function bajar(id) {
@@ -737,17 +758,17 @@
       const fal = S.man[id].tropa === 'falange', P = fal ? planFalange(id) : planApie(id), f = document.createElement('iframe');
       apie = { id, P, frame: f, pausaAntes: S.pausa, t0: performance.now() };
       pausa(true); arrastre = null; gesto = null; dedos.clear(); verFormas = false; sel = [id];
-      f.id = 'mn-apie'; f.title = fal ? 'A pie, con tu falange' : 'A pie, con tu manÃ­pulo'; f.setAttribute('allow', 'autoplay');
+      f.id = 'mn-apie'; f.title = fal ? 'A pie, con tu falange' : 'A pie, con tu manípulo'; f.setAttribute('allow', 'autoplay');
       f.src = (fal ? RUTA_FAL + '&' : RUTA_AP + '?') + 'lp7=' + encodeURIComponent(JSON.stringify(P.plan));
       el.appendChild(f); el.classList.add('apie'); pintarHud(true);
       return '';
     }
-    /* vuelve de la capa: r (de la pÃ¡gina, al salir) o lo que haya ahora si sales tÃº desde aquÃ­ */
+    /* vuelve de la capa: r (de la página, al salir) o lo que haya ahora si sales tú desde aquí */
     function subir(r) {
       if (!apie) return; const a = apie; apie = null;
       if (r === undefined) { try { r = a.frame.contentWindow.__bloque.lp7(); } catch (e) { r = null; } }
       let txt = 'Vuelves al mando';
-      if (r) { const o = Sim.vuelveDePie(S, { tuyo: a.id, mapa: a.P.mapa, r }); txt = (r.ganador === 'tuyo' ? 'Victoria a pie' : r.ganador === 'enemigo' ? (a.P.falange ? 'Tu falange rompiÃ³' : 'Tu manÃ­pulo rompiÃ³') : 'Vuelves al mando') + ' Â· bajas: ' + o.bajas[0] + ' tuyas, ' + o.bajas[1] + ' suyas'; }
+      if (r) { const o = Sim.vuelveDePie(S, { tuyo: a.id, mapa: a.P.mapa, r }); txt = (r.ganador === 'tuyo' ? 'Victoria a pie' : r.ganador === 'enemigo' ? (a.P.falange ? 'Tu falange rompió' : 'Tu manípulo rompió') : 'Vuelves al mando') + ' · bajas: ' + o.bajas[0] + ' tuyas, ' + o.bajas[1] + ' suyas'; }
       try { a.frame.src = 'about:blank'; } catch (e) { /* nada */ } a.frame.remove();
       el.classList.remove('apie'); medir(); previo = S.man.map(u => ({ x: u.x, y: u.y, a: u.a })); colocar(0, true); avisos();
       const u = S.man[a.id]; if (cine) cine.libre(); cam.x = u.x; cam.z = -u.y; ponCamara();
@@ -774,16 +795,16 @@
         const e = S.reg[nReg]; suena(e); if (cine) cine.evento(e); polvoDe(e); if (banda && root.Voces) { if (e.tipo === 'fin') banda.fin(e.como); else { const sit = root.Voces.deSim(e); if (sit) banda.dice(sit); } }
         const u = e.id !== undefined ? S.man[e.id] : null, nom = u ? u.nom : '', mio = e.lado === 0;
         let t = '', tono = '';
-        if (e.tipo === 'flanqueo') { t = mio ? 'Â¡Flanco al aire! Os flanquean a ' + nom : 'FlanqueÃ¡is a ' + nom; tono = mio ? 'mal' : 'bien'; }
-        else if (e.tipo === 'retaguardia') { t = mio ? 'Â¡Os atacan por la espalda! ' + nom : 'AtacÃ¡is por la espalda a ' + nom; tono = mio ? 'mal' : 'bien'; }
+        if (e.tipo === 'flanqueo') { t = mio ? '¡Flanco al aire! Os flanquean a ' + nom : 'Flanqueáis a ' + nom; tono = mio ? 'mal' : 'bien'; }
+        else if (e.tipo === 'retaguardia') { t = mio ? '¡Os atacan por la espalda! ' + nom : 'Atacáis por la espalda a ' + nom; tono = mio ? 'mal' : 'bien'; }
         else if (e.tipo === 'duda') { t = mio ? nom + ': a punto de romper' : nom + ' (enemigos) dudan'; tono = mio ? 'mal' : 'bien'; }
-        else if (e.tipo === 'ruptura') { t = mio ? 'Â¡Huyen los ' + nom + '!' : 'Huyen los ' + nom; tono = mio ? 'mal' : 'bien'; }
+        else if (e.tipo === 'ruptura') { t = mio ? '¡Huyen los ' + nom + '!' : 'Huyen los ' + nom; tono = mio ? 'mal' : 'bien'; }
         else if (e.tipo === 'testudo-roto') { t = e.texto; tono = mio ? 'mal' : 'bien'; }
         else if (e.tipo === 'carga' || e.tipo === 'carga-frenada') { t = e.texto; tono = (e.tipo === 'carga') === mio ? 'bien' : 'mal'; }
         else if (e.tipo === 'relevo' && mio) t = e.texto;
         else if (e.tipo === 'caida') { t = e.texto; tono = mio ? 'mal' : 'bien'; }
         else if (e.tipo === 'tactica') { t = e.texto; tono = (e.tac === 'galos-fin' || e.tac === 'falange' || e.tac === 'envuelto' || e.tac === 'copados') === mio ? 'mal' : 'bien'; }   /* TH1 */
-        else if (e.tipo === 'choque' && !chocaron) { chocaron = true; t = 'Â¡Chocan las lÃ­neas!'; }
+        else if (e.tipo === 'choque' && !chocaron) { chocaron = true; t = '¡Chocan las líneas!'; }
         else if (mio && (e.tipo === 'encadena' || e.tipo === 'rehecho' || e.tipo === 'vuelven')) { t = e.texto; tono = 'bien'; }   /* UNA-3 */
         else if (mio && e.tipo === 'cola-no') { t = e.texto; tono = 'mal'; }
         if (t) nuevos.push({ t, tono });
@@ -791,7 +812,7 @@
       const ahora = performance.now();
       for (const n of nuevos.slice(-3)) { if (cinta.some(c => c.t === n.t)) continue; cinta.push(Object.assign(n, { hasta: ahora + 5000, c0: nCuadros })); }
       while (cinta.length > 3) cinta.shift();
-      for (let i = cinta.length - 1; i >= 0; i--) if (cinta[i].hasta < ahora && nCuadros - (cinta[i].c0 || 0) > 8) cinta.splice(i, 1);   /* 5 s y al menos 8 cuadros: se lee tambiÃ©n a pocos fotogramas */
+      for (let i = cinta.length - 1; i >= 0; i--) if (cinta[i].hasta < ahora && nCuadros - (cinta[i].c0 || 0) > 8) cinta.splice(i, 1);   /* 5 s y al menos 8 cuadros: se lee también a pocos fotogramas */
       const html = cinta.map(c => '<div class="' + c.tono + '">' + esc(c.t) + '</div>').join('');
       if ($('cinta').innerHTML !== html) $('cinta').innerHTML = html;
       if (avisoHasta && ahora > avisoHasta) { $('aviso').hidden = true; avisoHasta = 0; }
@@ -800,8 +821,8 @@
     /* ---------- tocar y arrastrar (no depende de los fotogramas: todo va por eventos del dedo) ---------- */
     const RC = new THREE.Raycaster(), PL = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), V2 = new THREE.Vector2(), HIT = new THREE.Vector3();
     function suelo(cx, cy) { const r = lienzo.getBoundingClientRect(); V2.set((cx - r.left) / r.width * 2 - 1, -((cy - r.top) / r.height) * 2 + 1); RC.setFromCamera(V2, camara); return RC.ray.intersectPlane(PL, HIT) ? { x: HIT.x, y: -HIT.z } : null; }
-    /* el manÃ­pulo bajo el dedo: dentro de su rectÃ¡ngulo (con margen) o, si no, el mÃ¡s cercano en pantalla a menos de 30 px */
-    const huyeMio = u => u.lado === 0 && u.estado === 'roto';   /* UNA-3c: a los tuyos que huyen tambiÃ©n se les toca */
+    /* el manípulo bajo el dedo: dentro de su rectángulo (con margen) o, si no, el más cercano en pantalla a menos de 30 px */
+    const huyeMio = u => u.lado === 0 && u.estado === 'roto';   /* UNA-3c: a los tuyos que huyen también se les toca */
     function manipuloEn(cx, cy, soloLado, rotos) {
       const p = suelo(cx, cy); let mejor = null, md = 1e9;
       const vale = u => (vivo(u) || (rotos && huyeMio(u))) && (soloLado === undefined || u.lado === soloLado);
@@ -829,7 +850,7 @@
       const u = manipuloEn(e.clientX, e.clientY, 0), p = suelo(e.clientX, e.clientY);
       if (u && sel.includes(u.id) && S.fase !== 'fin') gesto = { tipo: 'orden', x0: e.clientX, y0: e.clientY, p0: p, movido: false, t0: performance.now() };
       else gesto = { tipo: 'camara', x0: e.clientX, y0: e.clientY, p0: p, movido: false, t0: performance.now() };
-      const g = gesto; clearTimeout(tLargo);   /* UNA-3b: dedo quieto ~0,5 s con algo elegido: Â«DespuÃ©sâ€¦Â» */
+      const g = gesto; clearTimeout(tLargo);   /* UNA-3b: dedo quieto ~0,5 s con algo elegido: «Después…» */
       if (sel.length && S.fase !== 'fin') tLargo = setTimeout(() => { if (gesto === g && !g.movido && dedos.size === 1) { g.largo = true; arrastre = null; abreDespues(g.x0, g.y0); } }, 520);
     }
     function mueve(e) {
@@ -839,7 +860,7 @@
       if (gesto.tipo === 'camara') { if (!gesto.p0) return; if (cine) cine.libre(); const p = suelo(e.clientX, e.clientY); if (!p) return; cam.x += gesto.p0.x - p.x; cam.z -= gesto.p0.y - p.y; ponCamara(); return; }
       const p = suelo(e.clientX, e.clientY); if (!p || !gesto.p0) return;
       const dx = p.x - gesto.p0.x, dy = p.y - gesto.p0.y, u0 = S.man[sel[0]];
-      let a = Math.atan2(dy, dx); if (u0 && Math.cos(a - u0.a) < -0.3) a = u0.a;       /* hacia atrÃ¡s: retroceden mirando al enemigo */
+      let a = Math.atan2(dy, dx); if (u0 && Math.cos(a - u0.a) < -0.3) a = u0.a;       /* hacia atrás: retroceden mirando al enemigo */
       arrastre = { dx, dy, a, cx: e.clientX, cy: e.clientY };
     }
     function arriba(e) {
@@ -858,15 +879,15 @@
       if (g.movido || g.tipo === 'pellizco') return;
       tocar(e.clientX, e.clientY);
     }
-    /* UNA-3a (la colina, D3): toca un manÃ­pulo tuyo y luego el sitio (marcha) o un enemigo (carga). Volver a tocar el elegido lo suelta.
-       Con Â«DespuÃ©sâ€¦Â» elegido, el toque siguiente no manda ya: deja la orden pendiente (UNA-3b). A uno que huye: el sitio donde rehacerse */
+    /* UNA-3a (la colina, D3): toca un manípulo tuyo y luego el sitio (marcha) o un enemigo (carga). Volver a tocar el elegido lo suelta.
+       Con «Después…» elegido, el toque siguiente no manda ya: deja la orden pendiente (UNA-3b). A uno que huye: el sitio donde rehacerse */
     function tocar(cx, cy) {
       const u = manipuloEn(cx, cy, undefined, true);
       const rotoSel = sel.length === 1 && S.man[sel[0]] && huyeMio(S.man[sel[0]]);
       if (u && u.lado === 0 && !(modoDespues && sel.length && !sel.includes(u.id))) {
         if (varios) sel = sel.includes(u.id) ? sel.filter(i => i !== u.id) : sel.concat([u.id]);
         else if (sel.length === 1 && sel[0] === u.id) { sel = []; modoDespues = null; }
-        else { sel = [u.id]; modoDespues = null; aviso(u.nom + (huyeMio(u) ? ': huyen. Toca dÃ³nde rehacerse' : ': toca dÃ³nde ir')); }
+        else { sel = [u.id]; modoDespues = null; aviso(u.nom + (huyeMio(u) ? ': huyen. Toca dónde rehacerse' : ': toca dónde ir')); }
         verFormas = false; cierraDespues();
       } else if (u && u.lado === 1) {
         if (!sel.length) aviso(u.nom + ' (enemigo): ' + Math.round(u.n) + ' hombres');
@@ -875,29 +896,29 @@
         else ordenar({ tipo: 'cargar', objetivo: u.id });
       } else if (sel.length) {
         const p = suelo(cx, cy); if (!p) return;
-        if (rotoSel) { if (!ordenar({ tipo: 'rehacer', x: p.x, y: p.y })) aviso('Se rehacen allÃ­'); }
+        if (rotoSel) { if (!ordenar({ tipo: 'rehacer', x: p.x, y: p.y })) aviso('Se rehacen allí'); }
         else {
           let x0 = 0, y0 = 0; const us = sel.map(i => S.man[i]); for (const v of us) { x0 += v.x / us.length; y0 += v.y / us.length; }
           const ult = modoDespues ? finDe(us[0]) : null; if (ult) { x0 = ult.x; y0 = ult.y; }
-          let a = Math.atan2(p.y - y0, p.x - x0); if (Math.cos(a - us[0].a) < -0.3) a = us[0].a;   /* hacia atrÃ¡s: retroceden mirando al enemigo */
+          let a = Math.atan2(p.y - y0, p.x - x0); if (Math.cos(a - us[0].a) < -0.3) a = us[0].a;   /* hacia atrás: retroceden mirando al enemigo */
           if (modoDespues) despues({ tipo: 'mover', x: p.x, y: p.y, a }); else ordenar({ tipo: 'mover', x: p.x, y: p.y, a });
         }
       }
       pintarHud(true);
     }
-    /* dÃ³nde acaba lo que ya tiene mandado (para que la flecha punteada salga del final de la anterior) */
+    /* dónde acaba lo que ya tiene mandado (para que la flecha punteada salga del final de la anterior) */
     function finDe(u) {
       const c = u.cola || []; for (let i = c.length - 1; i >= 0; i--) { const q = c[i]; if (q.tipo === 'cargar') { const v = S.man[q.objetivo]; if (v) return v; } else return q; }
       if (u.orden === 'cargar' && S.man[u.obj]) return S.man[u.obj]; return u.dest || u;
     }
-    /* UNA-3b: Â«DespuÃ©sâ€¦Â» (mantener el dedo o el botÃ³n de la ficha): tres opciones fijas; luego, un toque en el campo o en un enemigo */
+    /* UNA-3b: «Después…» (mantener el dedo o el botón de la ficha): tres opciones fijas; luego, un toque en el campo o en un enemigo */
     let modoDespues = null;
-    const OPC_DESPUES = [['siempre', 'Cuando acabes, ve allÃ­', 'al llegar o si huye su rival'], ['resisten', 'Si resisten, apoya este flanco', 'solo si siguen firmes'], ['flaquean', 'Si flaquean, retÃ­rate aquÃ­', 'salta en cuanto duden']];
-    const RUEGO = { siempre: 'Toca dÃ³nde ir despuÃ©s (o un enemigo)', resisten: 'Toca el flanco que deben apoyar', flaquean: 'Toca dÃ³nde retirarse si flaquean' };
+    const OPC_DESPUES = [['siempre', 'Cuando acabes, ve allí', 'al llegar o si huye su rival'], ['resisten', 'Si resisten, apoya este flanco', 'solo si siguen firmes'], ['flaquean', 'Si flaquean, retírate aquí', 'salta en cuanto duden']];
+    const RUEGO = { siempre: 'Toca dónde ir después (o un enemigo)', resisten: 'Toca el flanco que deben apoyar', flaquean: 'Toca dónde retirarse si flaquean' };
     function abreDespues(cx, cy) {
       if (!sel.length || !sel.every(i => vivo(S.man[i]))) return;
       const m = $('despues'), r = el.getBoundingClientRect();
-      m.innerHTML = '<h2>DespuÃ©sâ€¦</h2>' + OPC_DESPUES.map(([k, t, sub]) => '<button type="button" data-c="' + k + '">' + esc(t) + '<small>' + esc(sub) + '</small></button>').join('') + '<button type="button" class="b" data-c="">Cancelar</button>';
+      m.innerHTML = '<h2>Después…</h2>' + OPC_DESPUES.map(([k, t, sub]) => '<button type="button" data-c="' + k + '">' + esc(t) + '<small>' + esc(sub) + '</small></button>').join('') + '<button type="button" class="b" data-c="">Cancelar</button>';
       m.hidden = false; const w = m.offsetWidth, h = m.offsetHeight;
       m.style.left = Math.round(Math.max(6, Math.min(r.width - w - 6, cx - r.left - w / 2))) + 'px'; m.style.top = Math.round(Math.max(48, Math.min(r.height - h - 150, cy - r.top - h - 24))) + 'px';
     }
@@ -908,15 +929,16 @@
     });
     function despues(orden) {
       const cond = modoDespues; modoDespues = null;
-      const no = ordenar({ tipo: 'despues', cond, orden }); if (!no) aviso('Queda para despuÃ©s: ' + OPC_DESPUES.find(o => o[0] === cond)[1].toLowerCase());
+      const no = ordenar({ tipo: 'despues', cond, orden }); if (!no) aviso('Queda para después: ' + OPC_DESPUES.find(o => o[0] === cond)[1].toLowerCase());
       return no;
     }
     lienzo.addEventListener('pointerdown', abajo); lienzo.addEventListener('pointermove', mueve); lienzo.addEventListener('pointerup', arriba); lienzo.addEventListener('pointercancel', arriba);
     $('subir').addEventListener('click', subirColina);
+    $('duelo').addEventListener('pointerdown', e => { const b = e.target.closest('button[data-duelo]'); if (!b || !lista) return; e.preventDefault(); const no = tuDuelo(b.dataset.duelo); if (no) aviso(no); });   /* UNA-5: al apretar, sin esperar a soltar (el golpe sale ya) */
     lienzo.addEventListener('wheel', e => { e.preventDefault(); if (apie) return; if (oficial != null) { if (e.deltaY > 0) subirColina(); return; } if (cine) cine.libre(); cam.d *= Math.exp(e.deltaY * 0.0012); ponCamara(); }, { passive: false });
 
     /* ---------- arriba: pausa, velocidad, retirarse ---------- */
-    /* CG4b: la campaÃ±a guarda la batalla a mitad (cfg.guardar) para retomarla si se recarga la pÃ¡gina: cada ~5 s de batalla,
+    /* CG4b: la campaña guarda la batalla a mitad (cfg.guardar) para retomarla si se recarga la página: cada ~5 s de batalla,
        al pausar, al acabar y al ocultar la app. Un fallo al guardar no para la batalla. */
     let tGuarda = 0;
     function guarda() { if (!cfg.guardar || cerrado || !lista) return; try { cfg.guardar(S); } catch (e) { /* sin guardado: se sigue */ } tGuarda = 0; }
@@ -940,10 +962,10 @@
       $('fin-t').textContent = { victoria: 'Victoria', derrota: 'Derrota', retirada: 'Retirada' }[R.como] || 'Fin';
       $('fin-p').textContent = R.motivo || '';
       const m = Math.floor(R.t / 60), s = Math.round(R.t % 60);
-      const ob = l => { const w = R.muertos && R.heridos ? 'muertos ' + mil(R.muertos[l]) + ' Â· heridos ' + mil(R.heridos[l]) : mil(R.bajas[l]) + ' de ' + mil(R.inicial[l]);
+      const ob = l => { const w = R.muertos && R.heridos ? 'muertos ' + mil(R.muertos[l]) + ' · heridos ' + mil(R.heridos[l]) : mil(R.bajas[l]) + ' de ' + mil(R.inicial[l]);
         const gana = (R.como === 'victoria' ? 0 : 1) === l, ex = !R.heridos ? '' : gana ? (R.recuperados ? ' (' + mil(R.recuperados) + ' recuperados)' : '') : (l === 0 ? R.cautivos : R.prisioneros) ? ' (' + mil(l === 0 ? R.cautivos : R.prisioneros) + ' prisioneros)' : '';
         return w + ex; };
-      $('fin-c').innerHTML = '<span>Tus bajas</span><b>' + ob(0) + '</b><span>Bajas del enemigo</span><b>' + ob(1) + '</b>' + (R.como === 'victoria' && R.prisioneros ? '<span>Prisioneros</span><b>' + mil(R.prisioneros) + '</b>' : '') + '<span>DuraciÃ³n</span><b>' + m + ' min ' + s + ' s</b>';
+      $('fin-c').innerHTML = '<span>Tus bajas</span><b>' + ob(0) + '</b><span>Bajas del enemigo</span><b>' + ob(1) + '</b>' + (R.como === 'victoria' && R.prisioneros ? '<span>Prisioneros</span><b>' + mil(R.prisioneros) + '</b>' : '') + '<span>Duración</span><b>' + m + ' min ' + s + ' s</b>';
       if (apie) subir(); $('fin').hidden = false; $('abajo').hidden = true; sel = [];
     }
 
@@ -956,10 +978,36 @@
       if (cfg.guardar && dt > 0) { tGuarda += dt; if (tGuarda >= 5) guarda(); }
       if (S.fase === 'fin' && !finVisto && !tFin) tFin = setTimeout(finYa, 1500);
     }
-    /* UNA-4 (adelantado, usuario 10/12: Â«al darle al oficial y bajar a pie cambian los enemigos y cambia todoÂ»): los ojos del oficial
-       son una cÃ¡mara en ESTA escena, detrÃ¡s del primero de su manÃ­pulo, como en la colina. Mismos soldados, mismo campo, misma luz. */
-    function verOficial(id) { const u = S.man[id]; if (!u || u.lado !== 0) return 'Solo con los tuyos'; oficial = id; ofT = 0; if (cine) cine.libre(); $('subir').hidden = false; el.classList.add('oficial'); pintarHud(true); return ''; }
-    function subirColina() { if (oficial == null) return; oficial = null; $('subir').hidden = true; el.classList.remove('oficial'); ponCamara(); pintarHud(true); }
+    /* UNA-4 (adelantado, usuario 10/12: «al darle al oficial y bajar a pie cambian los enemigos y cambia todo»): los ojos del oficial
+       son una cámara en ESTA escena, detrás del primero de su manípulo, como en la colina. Mismos soldados, mismo campo, misma luz. */
+    function verOficial(id) { const u = S.man[id]; if (!u || u.lado !== 0) return 'Solo con los tuyos'; oficial = id; ofT = 0; if (cine) cine.libre(); $('subir').hidden = false; $('duelo').hidden = false; el.classList.add('oficial'); pintarHud(true); return ''; }
+    /* UNA-5 · TU DUELO en «Ojos del oficial»: el primero de tu manípulo con rival lo llevas tú (pegar alto o bajo, alzar el escudo, empujar con él);
+       los demás siguen solos. Si tu golpe entra (el otro lo encaja o se tambalea), cae un enemigo de verdad en el simulador; si te lo para, te quedas
+       un momento al descubierto. Tiempos: los de js/gfx/lucha.js (armar, golpe, parada), un poco más rápidos porque lo decides tú (js/batalla/duelo.js, armaTu) */
+    let ofFig = null, ofCuenta = { entra: 0, para: 0 };
+    const DUR_TU = { arma: 0.28, armaB: 0.22, para: 0.42, carga: 0.2 };
+    function tuDuelo(k) {
+      const f = ofFig, d = f && f.du; if (!f || f.est !== 0 || !d || !d.rival || !f.lucha) return 'Aún no hay nadie delante: manda avanzar a tu manípulo';
+      const libre = d.st === 'guardia' || d.st === 'rehace' || d.st === 'recupera' || (k === 'escudo' && (d.st === 'arma' || d.st === 'armaB'));
+      if (!libre) return '';
+      const pon = (st, extra) => Object.assign(d, { st, t0: Tv, dur: DUR_TU[st], pegado: false, tu: true }, extra || {});
+      if (k === 'escudo') { pon('para'); d.escudoHasta = Tv + 0.7; } else if (k === 'empuja') pon('carga', { empuja: true }); else pon(k === 'bajo' ? 'armaB' : 'arma', { alt: k, empuja: false });
+      return '';
+    }
+    function tickOficial() {
+      const u = oficial != null && S.man[oficial], m = u && mans[oficial]; if (!m) { ofFig = null; return; }
+      if (!ofFig || ofFig.est !== 0 || ofFig.m !== oficial || !ofFig.lucha) { ofFig = null; for (const f of m.vivos) if (f.lucha && f.du && f.du.rival) { ofFig = f; break; } }
+      const f = ofFig, d = f && f.du; if (!d) return;
+      if (d.st === 'guardia') d.espera = Tv + 9;   /* no ataca solo: lo decides tú */
+      if (d.st === 'encaja' && Tv < (d.escudoHasta || 0)) { d.escudoHasta = 0; Object.assign(d, { st: 'para', t0: Tv, dur: 0.3 }); ofCuenta.paras = (ofCuenta.paras || 0) + 1; const g = d.rival; if (g && g.du && g.est === 0) Object.assign(g.du, { st: 'encaja', t0: Tv, dur: 0.6, lado: -1 }); }   /* alzaste a tiempo: lo paras y el otro queda abierto */
+      if ((d.st === 'golpe' || d.st === 'empuje') && d.tu && d.pegado && !d.contado) {
+        d.contado = true; const g = d.rival, gs = g && g.du && g.du.st;
+        if (gs === 'encaja' || gs === 'tambalea') { ofCuenta.entra++; const e = S.man[g.m]; if (e && e.n > 1 && !d.empuja) { e.n -= 1; e.muertos = (e.muertos || 0) + 0.5; e.her = (e.her || 0) + 0.5; } }
+        else if (gs === 'para') { ofCuenta.para++; if (Math.random() < 0.5) Object.assign(d, { st: 'encaja', t0: Tv + 0.1, dur: 0.5, lado: 1 }); }
+      }
+      if (d.st !== 'golpe' && d.st !== 'empuje') d.contado = false;
+    }
+    function subirColina() { if (oficial == null) return; oficial = null; $('subir').hidden = true; $('duelo').hidden = true; el.classList.remove('oficial'); ponCamara(); pintarHud(true); }
     function camOficial() {
       const u = S.man[oficial], m = u && mans[oficial];
       if (!u || !m || u.estado === 'fuera' || u.n <= 0 || !m.vivos.length) { subirColina(); return; }
@@ -972,15 +1020,15 @@
       OFP.lerp(OFP2, k); OFL.lerp(OFL2, k); if (k === 1) { OFP.copy(OFP2); OFL.copy(OFL2); }
       camara.position.copy(OFP); camara.lookAt(OFL); camara.updateMatrixWorld();
     }
-    function pinta(dt) { nCuadros++; if (oficial != null) camOficial(); else if (cine) cine.tick(); pintarSuelo(); pintarFiguras(); pintarEstandartes(); if (entorno) entorno.tick(dt || 0, S, Sim, camara, alto * dpr); renderer.render(escena, camara); pintarBarras(); }
+    function pinta(dt) { nCuadros++; if (oficial != null) { tickOficial(); camOficial(); } else if (cine) cine.tick(); pintarSuelo(); pintarFiguras(); pintarEstandartes(); if (entorno) entorno.tick(dt || 0, S, Sim, camara, alto * dpr); renderer.render(escena, camara); pintarBarras(); }
     let raf = 0, antes = 0, tHud = 0;
     function cuadro(ahora) {
       if (cerrado) return; raf = requestAnimationFrame(cuadro);
       const real = Math.max(0, (ahora - antes) / 1000 || 0); antes = ahora;
       if (!lista) return;
       if (banda && !S.pausa && S.fase !== 'fin') banda.tic(Math.min(0.1, real) * vel, () => root.Banda.resumenSim(S), () => S.man.some(u => u.lado === 0 && u.estado === 'duda'));
-      ambiente(Math.min(0.1, real) * vel);   /* SON4-5: mÃºsica y fragor siguen tambiÃ©n a pie */
-      if (apie) return;   /* LP7: a pie pinta la capa; aquÃ­ no se dibuja (un solo lienzo trabajando) */
+      ambiente(Math.min(0.1, real) * vel);   /* SON4-5: música y fragor siguen también a pie */
+      if (apie) return;   /* LP7: a pie pinta la capa; aquí no se dibuja (un solo lienzo trabajando) */
       avanza(real); pinta(S.pausa || S.fase === 'fin' ? 0 : Math.min(0.1, real) * vel); avisos(); preguntas(real);
       if (ahora - tHud > 250) { tHud = ahora; pintarHud(); }
     }
@@ -992,34 +1040,34 @@
         const quiero = new Set(); for (const u of S.man) if (NUEVO[u.tropa]) quiero.add(u.tropa + u.lado);
         const nuevos = !quiero.size ? null : import('./gfx/soldado.js').then(Mod => { SOLD = Mod; return Promise.all([...quiero].map(id => { const lado = +id.slice(-1), [nom, pueblo = nom] = NUEVO[id.slice(0, -1)].split(':'), propio = Mod.ROMANOS.has(pueblo) === (lado === 0), pal = Mod.PUEBLOS[pueblo];
           return Mod.cargarSoldado(nom, propio ? pal || null : Mod.gama(COLOR[lado], pal), { equipo: true }).then(s => { if (s) soldados.set(id, s); }); })); }).catch(() => { /* sin soldado nuevo: 0 A.D. */ });
-        await Promise.all([preload([...tipos]), Gr.loadGroundTextures().then(() => St.preloadStatic(['cipres', 'olivo', 'pino'])), nuevos, import('./gfx/sonido.js').catch(() => null)]);   /* SON4: el banco de sonido (global Sonido) para la mÃºsica y las voces */
+        await Promise.all([preload([...tipos]), Gr.loadGroundTextures().then(() => St.preloadStatic(['cipres', 'olivo', 'pino'])), nuevos, import('./gfx/sonido.js').catch(() => null)]);   /* SON4: el banco de sonido (global Sonido) para la música y las voces */
         if (cerrado) { soltarSoldados(); return; }
         if (!getUnit('hastati') && !soldados.size) throw new Error('No se han podido cargar los soldados');
         entorno = await C.montarEntorno({ THREE, escena, Gr, St, UNIT_SCALE, campo: cfg.campo, renderer });
-        const [CI, ES] = await Promise.all([import('./gfx/cine-mando.js').catch(() => null), import('./gfx/estandartes.js').catch(() => null)]);   /* CG8a: cÃ¡mara de cine y estandartes */
+        const [CI, ES] = await Promise.all([import('./gfx/cine-mando.js').catch(() => null), import('./gfx/estandartes.js').catch(() => null)]);   /* CG8a: cámara de cine y estandartes */
         if (cerrado) { entorno.soltar(); soltarSoldados(); return; }
         preparar(); camaraInicial(); colocar(0, true);
-        /* BT1: los sombreadores del campo, la luz y las figuras se compilan con el velo de carga aÃºn puesto; si no, al retomar una batalla
-           guardada el primer cuadro tardaba segundos y el campo se veÃ­a negro (pase del vigÃ­a, de JG2) */
-        try { if (renderer.compileAsync) await renderer.compileAsync(escena, camara); } catch (e) { /* sin compilar antes: el primer cuadro tarda mÃ¡s */ }
+        /* BT1: los sombreadores del campo, la luz y las figuras se compilan con el velo de carga aún puesto; si no, al retomar una batalla
+           guardada el primer cuadro tardaba segundos y el campo se veía negro (pase del vigía, de JG2) */
+        try { if (renderer.compileAsync) await renderer.compileAsync(escena, camara); } catch (e) { /* sin compilar antes: el primer cuadro tarda más */ }
         if (cerrado) { entorno.soltar(); soltarSoldados(); return; }
         if (ES) estandartes = crearEst(ES);
         if (CI) { cine = CI.crearCine({ THREE, camara, cam, ponCamara, S }); cine.apertura(); }
         if (FIS) FF = FIS.crearFisicaFiguras({ escala: altoN * TALLA / 1.78 });   /* FI4: radios y escudos a la medida de la figura (TALLA) */
-        /* BT1: el primer cuadro (subir texturas y ejemplares del campo y las figuras) se pinta con el velo de carga aÃºn puesto, y se
-           espera a que llegue a pantalla: si no, al retomar una batalla guardada el campo se veÃ­a negro unos segundos (pase de JG2) */
-        try { pinta(0); } catch (e) { /* el bucle lo volverÃ¡ a intentar */ }
+        /* BT1: el primer cuadro (subir texturas y ejemplares del campo y las figuras) se pinta con el velo de carga aún puesto, y se
+           espera a que llegue a pantalla: si no, al retomar una batalla guardada el campo se veía negro unos segundos (pase de JG2) */
+        try { pinta(0); } catch (e) { /* el bucle lo volverá a intentar */ }
         await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
         if (cerrado) return;   /* cerrarTodo ya lo ha soltado */
         lista = true; if (banda) banda.inicia(); $('carga').hidden = true; pausa(S.pausa); pintarHud(true);
         if (S.fase === 'fin') finYa();
         else if (DU && !S.arenga && S.t === 0) arengar();
-        else { cinta.push({ t: 'Toca un manÃ­pulo tuyo y arrÃ¡stralo para moverlo', tono: '', hasta: performance.now() + 7000 }); }
+        else { cinta.push({ t: 'Toca un manípulo tuyo y arrástralo para moverlo', tono: '', hasta: performance.now() + 7000 }); }
       } catch (e) { console.error(e); $('carga-p').textContent = 'No se ha podido cargar la batalla.'; $('carga-s').hidden = false; }
     }
 
     function cerrarTodo() {
-      cerrado = true; cancelAnimationFrame(raf); clearTimeout(tFin); if (DU) DU.cerrar(); if (banda) banda.quita(); if (root.Sonido && root.Sonido.callaFondos) root.Sonido.callaFondos();   /* SON5: cÃ¡llalo todo (fragor, mÃºsica) */   /* window.__mn se queda con cerrado = true para las pruebas */
+      cerrado = true; cancelAnimationFrame(raf); clearTimeout(tFin); if (DU) DU.cerrar(); if (banda) banda.quita(); if (root.Sonido && root.Sonido.callaFondos) root.Sonido.callaFondos();   /* SON5: cállalo todo (fragor, música) */   /* window.__mn se queda con cerrado = true para las pruebas */
       for (const f of salidas) f();
       for (const m of mallas.values()) { try { if (m.nv) for (const t of m.nv) { escena.remove(t.malla); t.dispose(); } else { escena.remove(m.malla); m.malla.geometry.dispose(); } } catch (e) { /* ya liberada */ } }
       soltarSoldados(); if (entorno) entorno.soltar(); if (estandartes) estandartes.soltar();
@@ -1033,7 +1081,7 @@
       get lista() { return lista; }, get cerrado() { return cerrado; }, get S() { return S; }, Sim,
       estado: () => ({ t: S.t, fin: S.fase === 'fin', res: S.resultado, sel: sel.slice(), pausa: S.pausa, vel, cam: Object.assign({}, cam), tri: renderer.info.render.triangles, llamadas: renderer.info.render.calls,
         figuras: figs.filter(f => f.est === 0).length, caidas: figs.filter(f => f.est === 1).length, niveles: [0, 1, 2, 3].map(k => figs.filter(f => f.est !== 2 && f.nv === k).length) }),
-      duelos: () => { const c = {}; let par = null; for (const f of figs) { const s = LUCHA && f.est === 0 && f.lucha && f.du && f.du.rival ? f.du.st : null; if (!s) continue; c[s] = (c[s] || 0) + 1; if (!par) par = { x: (f.x + f.du.rival.x) / 2, z: (f.z + f.du.rival.z) / 2 }; } return { estados: c, par }; },   /* UNA-1: cuÃ¡ntos hay en cada fase del duelo y dÃ³nde estÃ¡ uno */
+      duelos: () => { const c = {}; let par = null; for (const f of figs) { const s = LUCHA && f.est === 0 && f.lucha && f.du && f.du.rival ? f.du.st : null; if (!s) continue; c[s] = (c[s] || 0) + 1; if (!par) par = { x: (f.x + f.du.rival.x) / 2, z: (f.z + f.du.rival.z) / 2 }; } return { estados: c, par }; },   /* UNA-1: cuántos hay en cada fase del duelo y dónde está uno */
       distintivos: () => distintivos.map(d => ({ id: d.id, l: d.l, r: d.r, t: d.t, b: d.b })), amontona: v => { amontona = !!v; },   /* BT1: lo lee el juez (amontona: sin despejar, para ver que el juez lo pilla) */
       elegir: ids => { sel = (ids || []).filter(i => S.man[i] && S.man[i].lado === 0); verFormas = false; pintarHud(true); return sel.slice(); },
       ordenar: o => ordenar(o),
@@ -1042,10 +1090,10 @@
       salta: seg => { const hasta = S.t + seg; while (S.t < hasta - 1e-9 && S.fase !== 'fin' && !S.pausa) pasoSim(); acum = 0; previo = S.man.map(u => ({ x: u.x, y: u.y, a: u.a })); colocar(0, true); avisos(); pintarHud(true); if (S.fase === 'fin') finYa(); return S.t; },
       cuadro: dt => { if (apie) { const b = dentro(); if (b && b.C) for (let k = 0; k < Math.round((dt || 0) / 0.05); k++) b.C.paso(0.05); return; } avanza(dt || 0); pinta(S.pausa ? 0 : Math.min(0.1, dt || 0) * vel); avisos(); pintarHud(); },
       camara: o => { if (cine) cine.libre(); if (o) Object.assign(cam, o); else camaraInicial(); ponCamara(); return Object.assign({}, cam); },
-      /* para pruebas del dedo: el punto de pantalla (px CSS) de un manÃ­pulo */
+      /* para pruebas del dedo: el punto de pantalla (px CSS) de un manípulo */
       pantalla: id => { const u = S.man[id]; V3.set(u.x, 0, -u.y).project(camara); return { x: (V3.x + 1) / 2 * ancho, y: (1 - V3.y) / 2 * alto }; },
       terminar, ver: () => verFormas,
-      /* UNA-3: tocar en un punto de pantalla (px CSS), abrir Â«DespuÃ©sâ€¦Â», elegir su opciÃ³n, las flechas del suelo y el rÃ³tulo de moral */
+      /* UNA-3: tocar en un punto de pantalla (px CSS), abrir «Después…», elegir su opción, las flechas del suelo y el rótulo de moral */
       toca: (x, y) => { const r = lienzo.getBoundingClientRect(); tocar(r.left + x, r.top + y); return sel.slice(); },
       sueloEn: (x, y) => { const r = lienzo.getBoundingClientRect(); return suelo(r.left + x, r.top + y); },
       enPantalla: (x, y) => { V3.set(x, 0, -y).project(camara); return { x: (V3.x + 1) / 2 * ancho, y: (1 - V3.y) / 2 * alto }; },
@@ -1060,13 +1108,14 @@
       pila: () => pila ? (FF ? FF.proyectiles.length : pila.vivos.length) : 0,
       salva: (de, a) => { const u = S.man[de], t0 = u.tirando; u.tirando = a; let n = 0; for (const f of figs) if (f.m === de && f.est === 0) { tirarPila(f, escN * (f.talla || 1) * TALLA); n++; } u.tirando = t0; return n; },   /* UNA-5: pruebas: una salva de «de» sobre «a» */
       fisica: () => FF ? FF.medir() : null, fisicaCero: () => FF && FF.cero(),   /* FI4 */
-      tiran: id => figs.filter(f => f.m === id && f.est === 0).map(f => movimiento(f)[0] + (f.nv < 2 ? '' : 'Â·lejos')).join(' '),
+      tiran: id => figs.filter(f => f.m === id && f.est === 0).map(f => movimiento(f)[0] + (f.nv < 2 ? '' : '·lejos')).join(' '),
+      tuDuelo: () => ({ fig: !!ofFig, st: ofFig && ofFig.du ? ofFig.du.st : null, cuenta: Object.assign({}, ofCuenta) }),   /* UNA-5 */
       bajar: id => bajar(id), subir: () => subir(), oficial: id => id == null ? (subirColina(), '') : verOficial(id),
       apie: () => { if (!apie) return null; const b = dentro(), e = b && b.listo && b.estado ? b.estado() : null; return { id: apie.id, lista: !!e, plan: apie.P.plan, estado: e, r: b && b.lp7 ? b.lp7() : null }; },
-      frente: (p0, p1) => { const b = dentro(); if (!b || !b.dibuja) return 'No estÃ¡s a pie'; b.dibuja(p0, p1); return ''; },
+      frente: (p0, p1) => { const b = dentro(); if (!b || !b.dibuja) return 'No estás a pie'; b.dibuja(p0, p1); return ''; },
       orden: n => { const b = dentro(); return b && b.orden ? b.orden(n) : false; },
       capa: () => apie ? apie.frame : null,
-      /* triÃ¡ngulos por pieza de la escena (para el presupuesto) */
+      /* triángulos por pieza de la escena (para el presupuesto) */
       desglose: () => { const r = {}; escena.traverse(o => { if (!o.isMesh || !o.visible) return; const g = o.geometry, t = (g.index ? g.index.count : g.attributes.position.count) / 3, n = o.isInstancedMesh ? o.count : 1, k = o.name || (o.isInstancedMesh ? 'inst' : 'malla') + ':' + Math.round(t); r[k] = (r[k] || 0) + Math.round(t * n); }); return r; }
     };
     return { cerrarTodo };
