@@ -97,3 +97,11 @@ h2,h3,.marca,kbd,#pc-abajo button,#pc-sello{font-family:Cinzel,Georgia,serif}
 .patio{margin:4px 0 8px;color:#f0d9a0}
 .aviso-p{color:#e0a070;font-size:14px;margin:4px 0}
 .oficios .btn{margin-top:0}
+/* CI-G1: rango y dios patrón */
+.dioses{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0 10px}
+.dioses .btn{margin-top:0;display:flex;flex-direction:column;align-items:flex-start;text-align:left;padding:8px 10px;font-size:15px}
+.dioses .btn em{font-style:normal;font-size:12px;font-family:"Alegreya Sans",system-ui,sans-serif;font-weight:500;line-height:1.2}
+.dioses .btn.sel{outline:2px solid #fff3c4}
+.favor{position:relative;height:26px;border-radius:13px;border:1px solid var(--oro);background:rgba(40,20,8,.6);overflow:hidden;margin:6px 0}
+.favor i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#8a5a1a,#e9c06a)}
+.favor span{position:relative;display:block;text-align:center;line-height:26px;font-size:14px;color:#fff3c4;text-shadow:0 1px 2px #000}

@@ -588,6 +588,28 @@
       c.patio = { huerto: p.huerto, telar: p.telar, tejen: Math.max(0, tl), horno: p.horno, pan: c.pan, parados: p.parados }; }
   }
   G.panAnimo = c => Math.min(G.PATIO.panTope, (c && c.pan || 0) * G.PATIO.panAnimo);
+  /* CI-G1 (Age of Mythology, sí de Ale): rango de la ciudad con fiesta y favor del dios patrón (c.dios, el del templo) */
+  const templosE = E => E ? E.edificios.filter(e => e.tipo === 'templo' && !e.obra && !e.ruina).length : 0;
+  function cierreDioses(s) {
+    if (!CI || !CI.rangoCiudad) return; const F = D.FAVOR_DIOS;
+    for (const id of G.myCities()) { const c = s.cities[id], E = G.ciudadE(id); if (!E) continue; const r = CI.rangoCiudad(E).i;
+      if (typeof c.rango !== 'number') c.rango = r;      /* partida vieja: el rango que ya tiene, sin fiesta */
+      else if (r > c.rango) { c.rango = r; (s.fiestas = s.fiestas || []).push({ cid: id, i: r }); G.log('🎉 ' + D.CITIES[id].n + ' ya es ' + CI.RANGOS[r].n + '.', 'good'); emit('alert', D.CITIES[id].n + ' sube a ' + CI.RANGOS[r].n); }
+      if (G.diosDe(c)) c.favorDios = Math.min(F.tope, (c.favorDios || 0) + F.porTemplo * Math.max(1, templosE(E)) + F.porRango * c.rango); }
+  }
+  G.rangoInfo = function (cid) { const c = G.state.cities[cid], E = G.ciudadE(cid); if (!c || !E || !CI.rangoCiudad) return null; const r = CI.rangoCiudad(E), d = G.diosDe(c), F = D.FAVOR_DIOS;
+    return { i: typeof c.rango === 'number' ? c.rango : r.i, rango: CI.RANGOS[typeof c.rango === 'number' ? c.rango : r.i], sig: r.sig, faltan: r.faltan, dios: c.dios || null, diosN: d ? d.n : null, conTemplo: !!d,
+      favor: Math.floor(c.favorDios || 0), tope: F.tope, coste: F.coste, don: c.dios ? F.don[c.dios] : null, puedeDon: !!d && (c.favorDios || 0) >= F.coste, marte: (c.marteHasta || 0) > G.state.t }; };
+  G.fiesta = function () { const s = G.state, f = s && s.fiestas && s.fiestas[0]; if (!f || !s.cities[f.cid]) { if (s && s.fiestas && s.fiestas.length) s.fiestas.shift(); return null; }
+    return { cid: f.cid, nombre: D.CITIES[f.cid].n, rango: CI.RANGOS[f.i], sig: CI.RANGOS[f.i + 1] || null, coste: D.FAVOR_DIOS.fiestaDen * f.i, puede: G.canAfford({ denarios: D.FAVOR_DIOS.fiestaDen * f.i }) }; };
+  G.celebrar = function (conFiesta) { const s = G.state, f = G.fiesta(); if (!f) return null; const c = s.cities[f.cid], F = D.FAVOR_DIOS;
+    if (conFiesta) { if (!f.puede) return { ok: false, motivo: 'Faltan ' + f.coste + ' denarios para la fiesta' }; gasta('denarios', f.coste); c.favorDios = Math.min(F.tope, (c.favorDios || 0) + F.fiesta); G.favorAplica(0, F.fiestaPueblo); G.log('🎉 Fiesta en ' + f.nombre + ': el pueblo celebra que ya es ' + f.rango.n + '.', 'good'); }
+    s.fiestas.shift(); emit('dirty'); return { ok: true }; };
+  G.donDios = function (cid) { const s = G.state, c = s.cities[cid], E = G.ciudadE(cid), i = G.rangoInfo(cid); if (!i || !i.puedeDon) return { ok: false, motivo: i && !i.conTemplo ? 'Hace falta un templo' : 'Falta favor del dios' };
+    if (c.dios === 'ceres') { s.res.grano += 200; s.gan.grano = (s.gan.grano || 0) + 200; }
+    else if (c.dios === 'neptuno' || c.dios === 'vesta') { CI.bendecir(E, c.dios === 'neptuno' ? 'crecida' : 'fuego'); const rr = regE.get(c); if (rr) { ponerDatos(c, rr); rr.rev = -1; } }
+    else if (c.dios === 'marte') c.marteHasta = s.t + 12;
+    c.favorDios -= D.FAVOR_DIOS.coste; G.log('🙏 ' + i.diosN + ' concede a ' + D.CITIES[cid].n + ': ' + i.don.n + '.', 'good'); emit('dirty'); return { ok: true, texto: i.don.n }; };
   G.techarBarrio = function (cid, i) {
     const o = G.techoInfo(cid, i); if (o.motivo) return false; const c = G.state.cities[cid], E = G.ciudadE(cid);
     const r = CI.techarBarrio(E, i, true); if (!r.ok) return false;
@@ -662,7 +684,7 @@
     const pesc = cl.pop > 0 ? Math.min(K.escAnimoTope, K.escAnimo * 100 * cl.esc / cl.pop) : 0;
     return {
       ciu: lim(40 + (sv.lujo ? 20 : 0) + (sv.mercado ? 15 : 0) + (sv.agua ? 15 : 0) + (f - 50) * 0.3),
-      ple: lim(40 + (sv.grano ? 20 : 0) + (sv.templo ? 15 : 0) + (f - 50) * 0.3 - pesc + G.panAnimo(c)),   /* CI-M1: pan del horno del patio */
+      ple: lim(40 + (sv.grano ? 20 : 0) + (sv.templo ? 15 : 0) + (f - 50) * 0.3 - pesc + G.panAnimo(c) + (G.diosDe(c) && G.diosDe(c).ple ? G.diosDe(c).ple * G.diosNivel(c) : 0)),   /* CI-M1: pan del horno del patio */
       esc: lim((sv.grano ? 65 : 45) - 0.3 * (100 - f))
     };
   };
@@ -826,7 +848,7 @@
       for (const a of ac) { if (a.n !== n) continue;
         if (a.a === 'c') { const r = CI.colocar(E, a.tipo, a.x, a.z, true); if (r.ok) r.e.obra = 0; else E.fallos++; }
         else if (a.a === 'u') CI.mejorar(E, a.id, true); else if (a.a === 'v') CI.mover(E, a.id, a.x, a.z); else if (a.a === 'k' && CI.trazarCalle) { const r = CI.trazarCalle(E, a.p, true); if (!r || !r.ok) E.fallos = (E.fallos || 0) + 1; } else if (a.a === 'm') CI.levantarMuralla(E, true); else if (a.a === 'a') CI.ampliarMuralla(E, true);
-        else if (a.a === 's') CI.sembrarCasas(E, a.pob); else if (a.a === 'd') quitar(E, a.id); else if (a.a === 'q') CI.saquearArrabal(E, a.fz); else if (a.a === 'j') CI.techarBarrio(E, a.i, true); else if (a.a === 'f') CI.apagarFuego(E, a.ids); else if (a.a === 'fo' && CI.depositar) CI.depositar(E, a.v, true); else if (a.a === 'o' && CI.ponerOficio) CI.ponerOficio(E, a.id, a.o, true); }
+        else if (a.a === 's') CI.sembrarCasas(E, a.pob); else if (a.a === 'd') quitar(E, a.id); else if (a.a === 'q') CI.saquearArrabal(E, a.fz); else if (a.a === 'j') CI.techarBarrio(E, a.i, true); else if (a.a === 'f') CI.apagarFuego(E, a.ids); else if (a.a === 'fo' && CI.depositar) CI.depositar(E, a.v, true); else if (a.a === 'o' && CI.ponerOficio) CI.ponerOficio(E, a.id, a.o, true); else if (a.a === 'v' && CI.bendecir) CI.bendecir(E, a.q); }
       if (n < d.mesN) CI.mes(E);
     }
     E.monedas = d.monedas; (d.barrios || []).forEach((b, i) => { if (E.barrios[i]) { E.barrios[i].nombre = b.nombre; E.barrios[i].corto = b.corto; } }); E.rev++;
@@ -1807,6 +1829,7 @@
     cierreCD(s);   // CDe1-A: ministros, plan del Senado y necesidades de barrio
     cierreAgro(s, mesAhora(s));   // CDe3-F2a: cosecha de los campos, pérdida de lo que se estropea y el mercado del mes
     cierrePatios(s);   // CI-M1: oficios del patio (huerto, telar, horno)
+    cierreDioses(s);   // CI-G1: rango con fiesta y favor del dios patrón
     for (const id in s.cities) if (s.cities[id].heridos && s.cities[id].owner !== 'roma') delete s.cities[id].heridos;   // CG4b: ciudad perdida, heridos perdidos
     for (const id of G.myCities()) G.curaHeridos(id);   // CG4b: parte de los heridos vuelve a filas cada mes
     for (const id of G.myCities()) {   // barrios: sube un nivel si cumple más; baja tras BARRIO_RETRASO meses de déficit
@@ -1928,7 +1951,7 @@
       heroIn = G.heroAvailable(cid);
       const u = Object.assign({}, c.units); u.vigiles = 20 + 20 * G.nivelMuralla(c);
       me = Object.assign({ units: u, name: 'Roma', col: D.FACTIONS.roma.col, gen: heroIn ? { n: h.name, mando: h.sk.mando, disc: h.sk.disc, lvl: h.lvl } : null }, heroIn ? hm : noHero);
-      { const dg = G.diosDe(c); if (dg && dg.mor) me.mor += dg.mor * G.diosNivel(c); }
+      { const dg = G.diosDe(c); if (dg && dg.mor) me.mor += dg.mor * G.diosNivel(c); if ((c.marteHasta || 0) > G.state.t) me.mor += 10; }
       const g = m.gen;
       foe = { units: m.units, fac: m.owner, name: D.FACTIONS[m.owner].n, col: D.FACTIONS[m.owner].col, gen: g, atkMul: g ? 1 + 0.04 * g.mando : 1, defMul: g ? 1 + 0.03 * g.disc : 1, mor: g ? 4 * g.disc : 0 };
     }

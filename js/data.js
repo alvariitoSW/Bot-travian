@@ -121,8 +121,13 @@
   D.DIOSES = {
     marte: { n: 'Marte', i: '🔥', d: '+3 de moral de la guarnición al defender, por nivel.', mor: 3 },
     ceres: { n: 'Ceres', i: '🌾', d: '+8 % de grano de esa ciudad, por nivel.', grano: 0.08 },
-    neptuno: { n: 'Neptuno', i: '🔱', d: 'Solo con mar: viajes por mar un 4 % más rápidos y +2 denarios por nivel de puerto.', sea: true, mar: 0.04, oroPuerto: 2 }
+    neptuno: { n: 'Neptuno', i: '🔱', d: 'Solo con mar: viajes por mar un 4 % más rápidos y +2 denarios por nivel de puerto.', sea: true, mar: 0.04, oroPuerto: 2 },
+    vesta: { n: 'Vesta', i: '🕯️', d: 'Guarda el fuego del hogar: más ánimo de la plebe (+2 por nivel).', ple: 2 }
   };
+  /* CI-G1 (Age of Mythology): favor del dios patrón (0-100). Lo llenan los templos y las fiestas; se gasta en un don de un solo uso. Licencia de juego */
+  D.FAVOR_DIOS = { tope: 100, porTemplo: 3, porRango: 1, coste: 60, fiesta: 25, fiestaDen: 60, fiestaPueblo: 4,
+    don: { ceres: { n: 'Cosecha de Ceres', d: '+200 de grano ahora' }, neptuno: { n: 'Río en calma', d: 'La próxima crecida no se lleva nada (un año)' },
+      marte: { n: 'Escudo de Marte', d: '+10 de moral de la guarnición durante un año' }, vesta: { n: 'Fuego de Vesta', d: 'El próximo incendio se apaga solo (un año)' } } };
   // ciudad conquistada: meses de inquietud (producción reducida; con felicidad baja se rebela). El templo la calma INQ_TEMPLO meses extra por nivel
   // Licencia de juego (cifra mía, no histórica): en 216 Capua se pasa a Aníbal si no tiene al menos esta cantidad de hombres propios
   D.CAPUA_LEALTAD = { hombres: 150 };

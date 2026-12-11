@@ -319,6 +319,26 @@ export function ponerOficio(E, id, o, gratis, pago) { const l = E.parcelas[id - 
 export const oficioActivo = l => !!(l && l.casa && l.casa.oficio && !l.casa.ruina && !l.fuera && l.casa.nivel >= NIVEL_OFICIO);
 export function patios(E) { const o = { huerto: 0, telar: 0, horno: 0, parados: 0 }; if (!E) return o; for (const l of E.parcelas) { if (!l.casa || !l.casa.oficio) continue; if (oficioActivo(l)) o[l.casa.oficio]++; else o.parados++; } return o; }
 
+/* CI-G1 (ingeniería reversa de Age of Mythology, sí de Ale 11/12): la ciudad sube de rango con fiesta. Regla pura: qué rango
+   le toca por vecinos y obras, y qué le falta para el siguiente. Nombres y cifras provisionales: licencia de juego (pasan por historia). */
+export const RANGOS = [
+  { k: 'aldea', n: 'Aldea', pob: 0, pide: [] },
+  { k: 'poblado', n: 'Poblado', pob: 300, pide: ['fuente'] },
+  { k: 'municipio', n: 'Municipio', pob: 700, pide: ['templo', 'mercado'] },
+  { k: 'colonia', n: 'Colonia', pob: 1300, pide: ['empalizada', 'barrios3'] },
+  { k: 'urbe', n: 'Urbe', pob: 2200, pide: ['piedra', 'termas'] }];
+const PIDE_TXT = { fuente: 'una fuente', templo: 'un templo', mercado: 'un mercado', empalizada: 'empalizada o muralla', barrios3: 'dos barrios de nivel III', piedra: 'muralla de piedra', termas: 'unas termas' };
+function cumple(E, q) { if (q === 'empalizada') return (E.muralla && E.muralla.fase || 0) >= 1; if (q === 'piedra') return (E.muralla && E.muralla.fase || 0) >= 2;
+  if (q === 'barrios3') return E.barrios.filter(b => (b.nivel || 1) >= 3).length >= 2; return hechos(E, q).length > 0; }
+export function rangoCiudad(E) { if (!E || !E.fundada) return { i: 0, rango: RANGOS[0], sig: RANGOS[1], faltan: [] }; const pob = poblacion(E); let i = 0;
+  for (let k = 1; k < RANGOS.length; k++) { const R = RANGOS[k]; if (pob >= R.pob && R.pide.every(q => cumple(E, q))) i = k; else break; }
+  const sig = RANGOS[i + 1] || null, faltan = sig ? (pob < sig.pob ? [mil0(sig.pob) + ' vecinos (hay ' + mil0(pob) + ')'] : []).concat(sig.pide.filter(q => !cumple(E, q)).map(q => PIDE_TXT[q])) : [];
+  return { i, rango: RANGOS[i], sig, faltan }; }
+const mil0 = n => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+/* Bendición del dios patrón que toca la ciudad (diario 'v'): Neptuno calma la próxima crecida; Vesta apaga el próximo incendio. Dura 12 meses o hasta usarse */
+export function bendecir(E, que) { if (que !== 'crecida' && que !== 'fuego') return false; (E.bendicion = E.bendicion || {})[que] = E.mesN + 12; E.diario.push({ a: 'v', n: E.mesN, q: que }); E.rev++; return true; }
+const bendita = (E, q) => !!(E.bendicion && E.bendicion[q] >= E.mesN);
+
 export function mesesParaBajar(E, i) { const b = E.barrios[i], o = nivelBarrio(E, i).nivel; return o < (b.nivel || 1) ? Math.max(0, RETRASO_BARRIO - (b.bdef || 0)) : 0; }
 /* CN17: carácter del barrio (foro, ribera, loma o llano), derivado de su sitio. Las partidas viejas lo calculan al leerlo. */
 export const FRASE_CARACTER = { foro: 'Aquí se juntan foro y mercado', ribera: 'Junto al agua: crecidas y buen riego', loma: 'En lo alto: aire sano y vistas', llano: 'Tierra llana, casas y huertos' };
@@ -732,7 +752,7 @@ function rehacer(datos, plano) {
   if (datos.sitio) fundar(E, datos.sitio.x, datos.sitio.z);
   const ac = datos.acciones || [];
   for (let n = datos.n0 || 0; n <= datos.mesN; n++) {
-    for (const a of ac) { if (a.n !== n) continue; if (a.a === 'c') { const r = colocar(E, a.tipo, a.x, a.z, true); if (!r.ok) E.fallos++; if (r.ok && E.modoJuego) r.e.obra = 0; } else if (a.a === 'u') mejorar(E, a.id, true); else if (a.a === 'm') levantarMuralla(E, true); else if (a.a === 'a') ampliarMuralla(E, true); else if (a.a === 's') sembrarCasas(E, a.pob); else if (a.a === 'q') saquearArrabal(E, a.fz); else if (a.a === 'j') techarBarrio(E, a.i, true); else if (a.a === 'f') apagarFuego(E, a.ids); else if (a.a === 'fo') depositar(E, a.v, true); else if (a.a === 'o') ponerOficio(E, a.id, a.o, true); else if (a.a === 'k') { const r = trazarCalle(E, a.p, true); if (!r || !r.ok) E.fallos++; } }
+    for (const a of ac) { if (a.n !== n) continue; if (a.a === 'c') { const r = colocar(E, a.tipo, a.x, a.z, true); if (!r.ok) E.fallos++; if (r.ok && E.modoJuego) r.e.obra = 0; } else if (a.a === 'u') mejorar(E, a.id, true); else if (a.a === 'm') levantarMuralla(E, true); else if (a.a === 'a') ampliarMuralla(E, true); else if (a.a === 's') sembrarCasas(E, a.pob); else if (a.a === 'q') saquearArrabal(E, a.fz); else if (a.a === 'j') techarBarrio(E, a.i, true); else if (a.a === 'f') apagarFuego(E, a.ids); else if (a.a === 'fo') depositar(E, a.v, true); else if (a.a === 'o') ponerOficio(E, a.id, a.o, true); else if (a.a === 'v') bendecir(E, a.q); else if (a.a === 'k') { const r = trazarCalle(E, a.p, true); if (!r || !r.ok) E.fallos++; } }
     if (n < datos.mesN) mes(E);
   }
   E.monedas = datos.monedas; (datos.barrios || []).forEach((b, i) => { if (E.barrios[i]) { E.barrios[i].nombre = b.nombre; E.barrios[i].corto = b.corto; } }); E.rev++;
@@ -771,10 +791,12 @@ export function mes(E) {
   if (!E.modoJuego) E.monedas += ingreso(E);      // en modo juego, la renta la cobra game.js
   /* crecida de primavera: se lleva lo que esté en la ribera baja */
   const scr = suceso(E, 'crecida'), sin = suceso(E, 'incendio'), sha = suceso(E, 'hambre');
-  if (f.mes === 2 && scr.activo) { let c = 0, g = 0; for (const l of E.parcelas) if (l.casa && !l.casa.ruina && ribera(E, l.x, l.z)) { l.casa.ruina = ruinaCasa(E, l, scr.ruina, true); l.casa.barro = E.mesN; c++; } for (const e of E.edificios) if (e.tipo !== 'muelle' && !e.ruina && ribera(E, e.x, e.z)) { e.ruina = scr.ruina; g++; }
+  if (f.mes === 2 && scr.activo && bendita(E, 'crecida')) { E.bendicion.crecida = -1; di('Crecida de primavera: Neptuno calmó el río y no se llevó nada.', 3, 'crecida'); }
+  else if (f.mes === 2 && scr.activo) { let c = 0, g = 0; for (const l of E.parcelas) if (l.casa && !l.casa.ruina && ribera(E, l.x, l.z)) { l.casa.ruina = ruinaCasa(E, l, scr.ruina, true); l.casa.barro = E.mesN; c++; } for (const e of E.edificios) if (e.tipo !== 'muelle' && !e.ruina && ribera(E, e.x, e.z)) { e.ruina = scr.ruina; g++; }
     E.crecida = E.mesN; if (c) E.marcas.push({ mes: E.mesN, n: c }); di(c + g ? 'Crecida de primavera: el río anegó ' + (c ? c + (c === 1 ? ' casa' : ' casas') : '') + (c && g ? ' y ' : '') + (g ? g + (g === 1 ? ' obra' : ' obras') : '') + ' de la ribera baja. Lo alto se salvó.' : 'Crecida de primavera: el río se salió, pero nada tuyo estaba en la ribera baja.', c + g ? 5 : 2, 'crecida'); if (c + g) av[av.length - 1].cg = [c, g]; }
   /* incendio: en barrios de más de 10 casas, una casa sin fuente cerca */
   E.barrios.forEach((b, i) => { const cs = E.parcelas.filter(l => l.casa && !l.casa.ruina && l.barrio === i && !l.fuera); if (!sin.activo || cs.length <= 10 || rnd() > sin.prob || E.mesN - (b.fuego || -9) < 8) return; const l = cs[Math.floor(rnd() * cs.length)];
+    if (bendita(E, 'fuego')) { E.bendicion.fuego = -1; b.fuego = E.mesN; di('Fuego en el ' + b.nombre + ': el fuego de Vesta lo apagó solo.', 3, 'fuego'); return; }
     if (tejada(E, l)) { b.fuego = E.mesN; di('Fuego en el ' + b.nombre + ': el techo de teja lo frenó y no saltó de casa en casa.', 3, 'fuego'); return; }   // barrio techado: el fuego no prende (CN13b)
     if (cerca(S0.fu, l.x, l.z)) { b.fuego = E.mesN; di('Fuego en el ' + b.nombre + ': la fuente estaba cerca y se apagó a tiempo.', 3, 'fuego'); return; }
     let n = 1; const ids = [E.parcelas.indexOf(l)]; l.casa.ruina = ruinaCasa(E, l, 5); l.casa.arde = true; for (const o of cs) if (o !== l && n < sin.max && Math.hypot(o.x - l.x, o.z - l.z) < 24 && !cerca(S0.fu, o.x, o.z) && rnd() < 0.7) { o.casa.ruina = ruinaCasa(E, o, 5); o.casa.arde = true; n++; ids.push(E.parcelas.indexOf(o)); }

@@ -161,6 +161,11 @@ function trozoCiudad() {
     if (q && (q.huerto + q.telar + q.horno + q.parados)) h += '<h3>Patios</h3><div class="fila"><span>Huertos · telares · hornos</span><b>' + q.huerto + ' · ' + q.telar + ' · ' + q.horno + '</b></div>' +
       (p ? '<div class="fila"><span>El mes pasado</span><b>' + (p.huerto ? '+' + p.huerto + ' verdura ' : '') + (p.tejen ? '+' + p.tejen * G.PATIO.lanaDen + ' denarios ' : '') + (p.pan ? 'pan: +' + G.panAnimo(c) + ' ánimo plebe' : '') + ((p.huerto || p.tejen || p.pan) ? '' : 'nada') + '</b></div>' : '') +
       (q.telar && !(G.bienes().lana >= 1) ? '<p class="aviso-p">Los telares no tienen lana: hace falta un pasto.</p>' : ''); }
+  { const ri = G.rangoInfo && G.rangoInfo(cid()); if (ri) { h += '<h3>Rango · ' + esc(ri.rango.n) + '</h3>' + (ri.sig ? '<div class="fila"><span>Para ' + esc(ri.sig.n.toLowerCase()) + '</span><b>' + (ri.faltan.length ? esc(ri.faltan.join(' · ')) : 'listo: al cerrar el mes') + '</b></div>' : '<p>Es el rango más alto.</p>');
+    if (!ri.dios || !ri.conTemplo) { h += '<h3>Dios patrón</h3>' + (ri.conTemplo ? '' : '<p class="ayuda">Elígelo antes de levantar el templo. El templo y las fiestas llenan su favor.</p>');
+      if (!ri.conTemplo) h += '<div class="dioses">' + Object.keys(D.DIOSES).filter(k => !(D.DIOSES[k].sea && !D.CITIES[cid()].sea)).map(k => '<button type="button" class="btn dio' + (ri.dios === k ? ' sel' : '') + '" data-dios="' + k + '"><b>' + esc(D.DIOSES[k].n) + '</b><em>' + esc(D.FAVOR_DIOS.don[k] ? D.FAVOR_DIOS.don[k].d : '') + '</em></button>').join('') + '</div>'; }
+    else { h += '<h3>Dios patrón · ' + esc(ri.diosN) + '</h3><div class="favor"><i style="width:' + Math.round(100 * ri.favor / ri.tope) + '%"></i><span>Favor ' + ri.favor + ' de ' + ri.tope + '</span></div>';
+      h += '<button type="button" class="btn of" data-don="1"' + (ri.puedeDon ? '' : ' disabled') + '><b>Pedir: ' + esc(ri.don.n) + '</b><em>' + esc(ri.don.d) + ' · ' + ri.coste + ' de favor</em></button>' + (ri.marte ? '<p class="patio">El escudo de Marte guarda la ciudad.</p>' : ''); } } }
   h += '<h3>Barrios</h3><ul class="barrios">' + E.barrios.map((b, i) => { const n = CI.nivelBarrio(E, i); return '<li><b>' + esc(b.nombre) + ' · ' + CI.ROMANOS[b.nivel || 1] + '</b><span>' + (n.falta ? 'Falta ' + esc(n.falta) : 'Lo tiene todo') + '</span></li>'; }).join('') + '</ul>';
   h += '<p class="ayuda">Pasa el ratón por una casa para ver qué le falta. Clic para su ficha.</p>';
   return h;
@@ -181,6 +186,8 @@ function pintaPanel() {
 }
 panel.addEventListener('click', e => {
   if (e.target.closest('[data-volver]')) { ficha = null; pintaPanel(); return; }
+  const dz = e.target.closest('[data-dios]'); if (dz) { const ok = G.elegirDios(cid(), dz.dataset.dios); aviso(ok ? D.DIOSES[dz.dataset.dios].n + ' será el dios patrón.' : 'No se puede cambiar.', !ok); try { G.save(); } catch (er) { } panel._h = ''; pintaPanel(); return; }
+  const dn = e.target.closest('[data-don]'); if (dn) { if (dn.disabled) return; const r = G.donDios(cid()); aviso(r.ok ? 'Concedido: ' + r.texto + '.' : r.motivo, !r.ok); try { G.save(); } catch (er) { } panel._h = ''; pintaPanel(); pintaBarra(); return; }
   const of = e.target.closest('[data-oficio]'); if (of) { if (of.disabled) return; const r = G.ponerOficio(cid(), +of.dataset.l, of.dataset.oficio); aviso(r.ok ? CI.OFICIOS[of.dataset.oficio].nombre + ' puesto en el patio.' : r.motivo, !r.ok); if (r.ok) { try { G.save(); } catch (er) { } } panel._h = ''; pintaPanel(); pintaBarra(); return; }
   const b = e.target.closest('[data-pon]'); if (!b || b.disabled) return;
   const l = ficha && Eh().parcelas.find(q => q.id === ficha.id); if (l) vista.mirar(l.x, l.z);
@@ -245,6 +252,11 @@ function pintaSuceso() {
   if (v) return marco.suceso({ titulo: 'Incendio en ' + v.nombre, texto: 'Arde un barrio. Con cubos y vecinos se salvan ' + v.plan.casas.length + ' casas.',
     nota: 'Cubos: ' + mil(v.plan.coste) + ' denarios.', botones: [{ t: 'Mandar los cubos', pri: true, off: !v.puede, fn: () => { const r = G.apagarFuego(v.cid); aviso(r && r.ok ? 'Fuego apagado: ' + (r.salvadas || 0) + ' casas salvadas, ' + (r.perdidas || 0) + ' perdidas.' : (r && r.motivo) || 'No se pudo.', !(r && r.ok)); try { G.save(); } catch (e) { } pintaSuceso(); } },
       { t: 'Dejar que arda', fn: () => { G.dejarArder(v.cid); try { G.save(); } catch (e) { } pintaSuceso(); } }] });
+  const fi = G.fiesta && G.fiesta();
+  if (fi) return marco.suceso({ titulo: fi.nombre + ' ya es ' + fi.rango.n, texto: 'La ciudad ha crecido y sube de rango. Su dios patrón gana un punto más de favor cada mes.' + (fi.sig ? ' Siguiente rango: ' + fi.sig.n + '.' : ' Es el rango más alto.'),
+    nota: 'Una fiesta cuesta ' + mil(fi.coste) + ' denarios: +' + D.FAVOR_DIOS.fiesta + ' de favor del dios y el pueblo contento.',
+    botones: [{ t: 'Celebrar la fiesta', pri: true, off: !fi.puede, fn: () => { const r = G.celebrar(true); aviso(r && r.ok ? '¡Fiesta en ' + fi.nombre + '!' : (r && r.motivo) || 'No se pudo.', !(r && r.ok)); try { G.save(); } catch (e) { } panel._h = ''; pintaSuceso(); } },
+      { t: 'Sin fiesta', fn: () => { G.celebrar(false); try { G.save(); } catch (e) { } pintaSuceso(); } }] });
   return marco.suceso(null);
 }
 

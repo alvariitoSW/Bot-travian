@@ -388,4 +388,10 @@ prueba('CI-M1: patio con oficio en casas de nivel II; la casa de nivel I no pued
   assert.equal(R.patios(F).horno, 1); assert.equal(R.escaleraCasa(F, dos).oficio, 'horno');
   const H = R.deDatos(R.aDatos(F)); assert.equal(R.patios(H).horno, 1, 'la repetición guarda el horno'); assert.equal(H.parcelas[dos.id - 1].casa.oficio, 'horno');
   dos.casa.nivel = 1; assert.equal(R.patios(F).horno, 0, 'si baja a I, el patio se para'); assert.equal(R.patios(F).parados, 1); });
+prueba('CI-G1: rango por vecinos y obras; Vesta apaga el próximo fuego y Neptuno la próxima crecida; la repetición lo guarda', () => {
+  const F = R.crear(5); R.fundar(F, 172, -196); const r0 = R.rangoCiudad(F); assert.ok(r0.i <= 1, 'recién fundada es aldea o poblado'); assert.ok(r0.sig && r0.faltan.length > 0, 'dice qué falta');
+  const sp = R.mejorSitio(F, 'fuente'); R.colocar(F, 'fuente', sp[0], sp[1], true); for (const e of F.edificios) e.obra = 0; R.sembrarCasas(F, 400); assert.ok(R.rangoCiudad(F).i >= 1, 'con fuente y 400 vecinos, poblado');
+  assert.ok(R.bendecir(F, 'crecida') && R.bendecir(F, 'fuego')); assert.ok(!R.bendecir(F, 'otra'));
+  const H = R.deDatos(R.aDatos(F)); assert.ok(H.bendicion && H.bendicion.crecida >= H.mesN && H.bendicion.fuego >= H.mesN, 'la repetición guarda la bendición');
+  let ok = false; for (let i = 0; i < 14; i++) { const av = R.mes(F); if (av.some(a => /Neptuno/.test(a.t))) ok = true; } assert.ok(ok, 'Neptuno calmó la crecida'); });
 process.exit(fallos.length ? 1 : 0);
