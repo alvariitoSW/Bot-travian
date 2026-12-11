@@ -266,7 +266,7 @@
       const mo = G.manoObraDe(c, G.popEfectiva(c, gOk)) * G.inqMul(c), tp = G.tipoDe(c), rm = tp.rec || 1, dg = G.diosDe(c), cer = dg && dg.grano ? 1 + dg.grano * G.diosNivel(c) : 1;
       const dM = ((4 + G.rateCampo(c, 'aserradero')) * rp.aserradero + (4 + G.rateCampo(c, 'cantera')) * rp.cantera) / 5 * mo * rm * D.MAT_MUL; p.materiales += dM;   // CE2: aserradero y cantera dan materiales
       const dH = (G.vetaHierro(id) ? 4 + G.rateCampo(c, 'mina') : G.rateCampo(c, 'mina') * D.VETA_POBRE) * rp.mina / 5 * mo * rm; p.hierro += dH;   // CE2: hierro solo con veta; una mina vieja fuera, al 25 %
-      const ed = G.edictoDe(c), dG = (6 + G.rateCampo(c, 'granja')) * rp.granja / 5 * mo * rm * (cGra ? G.bonoMul('grano', rm) : 1) * cer * (ed.grano || 1); p.grano += dG;   // CP2: el edicto puede subir la cosecha
+      const ed = G.edictoDe(c), dG = (6 + G.rateCampo(c, 'granja')) * rp.granja / 5 * mo * rm * (cGra ? G.bonoMul('grano', rm) : 1) * cer * (ed.grano || 1); p.grano += dG; if (ed.paga) { p.denarios -= ed.paga; det.edictos = (det.edictos || 0) + ed.paga; }   // RC1-H: el edicto de concordia se paga cada mes   // CP2: el edicto puede subir la cosecha
       const oF = (G.rate(c.b.foro) * 0.5 + 5 * (c.b.puerto || 0)) * (tp.oroCom || 1) * (cOro ? G.bonoMul('oroCom', tp.oroCom || 1) : ocm) * (c.puertas ? D.PUERTAS.comercio : 1) * (ed.comercio || 1), oI = G.cabezasImp(c, gOk) * 0.03 * G.impMult(c) * imm * D.BARRIO[c.barrio || 1].imp * (ed.imp || 1), oP = ((tp.oroPuerto || 0) + (dg && dg.oroPuerto ? dg.oroPuerto * G.diosNivel(c) : 0)) * (c.b.puerto || 0);
       const pb = G.puebloProd(id, gOk); for (const r in pb) p[r] += pb[r];   // pueblos (J3)
       const pcc = pc[id] = { cosecha: { materiales: dM, hierro: dH, grano: dG }, impuestos: 0, comercio: oF + oP, comida: 0, legiones: 0 }; for (const r in pb) pcc.cosecha[r] = (pcc.cosecha[r] || 0) + pb[r];   // CDe4: por ciudad, para «Este año»
@@ -3216,6 +3216,8 @@
     if (k.templos >= mis.length) pon('sac', d, 'Hay templos en tus ciudades');
     if (altos) pon('pue', -d, altos === 1 ? 'Impuestos altos en una ciudad' : 'Impuestos altos en ' + altos + ' ciudades');
     else if (fel >= M.felAlta) pon('pue', d, 'La plebe vive contenta'); else if (fel <= M.felBaja) pon('pue', -d, 'La plebe lo pasa mal');
+    // RC1-H: cada ciudad con edicto de concordia calma al bando más enfadado
+    for (const id of mis) { const e = G.edictoDe(s.cities[id]); if (!e.humor || !A.length) continue; const b = A.slice().sort((x, y) => q.humor[x] - q.humor[y])[0]; pon(b, e.humor, 'Edicto de concordia en ' + D.CITIES[id].n); }
     // RC1-B: la manía de cada bando
     const MM = D.SENADO.mania; if (MM && D.MANIAS) for (const b of A) { const x = maniaMira(s, q, G.maniaDe(b, q), { p, gr, rut, vic, tr, k, altos, mis, MM, M }); if (x) pon(b, x[0] * MM.d, x[1]); }
     return out;

@@ -191,7 +191,9 @@
   D.EDICTOS = {
     pan: { n: 'Pan para la plebe', i: '🍞', f: 5, come: 1.15, acto: 'grano', d: 'La plebe come más barato: +5 de felicidad, pero la ciudad gasta un 15 % más de grano.' },
     diezmo: { n: 'Diezmo del grano', i: '🌾', f: -4, grano: 1.12, d: 'Se cobra en grano: +12 % de cosecha, −4 de felicidad.' },
-    feria: { n: 'Feria franca', i: '⚖️', comercio: 1.25, imp: 0.85, d: 'Mercado sin tasas: +25 % de comercio, −15 % de impuestos.' }
+    feria: { n: 'Feria franca', i: '⚖️', comercio: 1.25, imp: 0.85, d: 'Mercado sin tasas: +25 % de comercio, −15 % de impuestos.' },
+    // RC1-H: paga denarios cada mes; al cerrar la estación, el bando más enfadado de la sala recibe humor. Concordia como culto y templo (Camilo, 367 a.C.): Ovidio, Fastos 1.641–644; Plutarco, Camilo 42. Cifras: licencia de juego.
+    concordia: { n: 'Concordia', i: '🕊️', paga: 25, humor: 3, d: 'Regalos y banquetes: cuesta 25 denarios al mes y cada estación calma al bando más enfadado del Senado (+3).' }
   };
   D.EDICTO_PAUSA = 12;
   D.RACION = { normal: { n: 'Ración normal', grano: 1, f: 0, d: 'Come todo el mundo.' }, escasa: { n: 'Ración escasa', grano: 0.7, f: -8, d: 'Un 30 % menos de grano; el pueblo se queja.' } };

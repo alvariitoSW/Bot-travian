@@ -64,4 +64,12 @@ t('G: con «Fasti y ley escrita», una petición fallida resta menos', () => {
   try { const a = corre(false), b = corre(true); assert(b > a, a + ' vs ' + b); } finally { D.SENADO.mirada = M0; D.SENADO.mania = MA; }
 });
 
+// ---- H: edicto de concordia ----
+t('H: el edicto de concordia cuesta denarios cada mes y, al cerrar la estación, calma al bando más enfadado', () => {
+  const s = nueva(), q = s.senado; s.t = 5; q.humor = { ter: 60, mer: 20, mil: 55 }; q.manias = { ter: 'juegos', mer: 'juegos', mil: 'juegos' };
+  const d0 = G.prod().denarios; assert(G.setEdicto('roma', 'concordia').ok); assert.strictEqual(Math.round(d0 - G.prod().denarios), D.EDICTOS.concordia.paga);
+  const x = G.miradaCiudad(s, q).find(y => /concordia/.test(y.t)); assert(x && x.b === 'mer' && x.d === D.EDICTOS.concordia.humor, JSON.stringify(x));
+  assert(D.EDICTOS.concordia.d && Object.keys(D.EDICTOS).length === 4, 'cuatro edictos');
+});
+
 console.log(mal ? 'FALLOS: ' + mal : 'RC1: ' + n + ' comprobaciones bien'); process.exit(mal ? 1 : 0);
