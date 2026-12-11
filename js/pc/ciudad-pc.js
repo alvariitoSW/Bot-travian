@@ -63,7 +63,7 @@ function pintaBarra() {
     return { l: RECS[r][0], n: RECS[r][1], v: mil(v), d: (typeof p === 'number' ? (p >= 0 ? '+' : '') + mil(p) + ' al mes' : '') + (tope ? ' · tope ' + mil(tope) : ''), mal: tope && v >= tope }; });
   const E = Eh(); if (E) recs.push({ l: 'V', n: 'Vecinos', v: mil(CI.poblacion(E)), d: CI.casas(E).length + ' casas' });
   marco.barra({ fecha: G.estacion(s.t) + ' · ' + G.yearOf(s.t) + ' a. C.', ciudad: D.CITIES[cid()] ? D.CITIES[cid()].n : '', recs });
-  marco.sello(!s.over && !s.pending.length && !s.vivo, 'Pasar a la estación siguiente');
+  marco.sello(!s.over, 'Pasar a la estación siguiente');
 }
 
 /* ---------- tira de obras (abajo) ---------- */
@@ -215,10 +215,27 @@ function moverCamara(dt) {
 /* ---------- pasar la estación ---------- */
 function pasar() {
   const s = S(); if (modo) salir();
-  if (s.over || s.pending.length || s.vivo) { aviso('Hay algo por decidir antes de pasar la estación.', true); return; }
+  if (s.over) { aviso('La partida ha terminado.', true); return; }
+  if (pintaSuceso()) { marco.avisaSuceso(); return; }      /* primero se decide el suceso; el sello no se apaga */
   const ok = G.pasarEstacion(); try { G.save(); } catch (e) { }
   aviso(ok ? 'Pasa la estación: ' + G.estacion(S().t) + ' de ' + G.yearOf(S().t) + ' a. C.' : 'La estación no ha podido pasar entera: mira los avisos.', !ok);
   panel._h = ''; pintaPanel(); pintaTira();
+}
+
+/* ---------- sucesos por decidir (batalla, incendio): ventana del marco ---------- */
+function pintaSuceso() {
+  const s = S(), pb = s.pending && s.pending[0];
+  if (pb) { let info = null; try { info = G.battleInfo(pb); } catch (e) { }
+    const donde = info && D.CITIES[info.city] ? D.CITIES[info.city].n : 'el camino', ataque = pb.kind === 'attack';
+    return marco.suceso({ titulo: ataque ? 'Batalla en ' + donde : 'Te atacan en ' + donde, texto: ataque ? 'Tu ejército ha llegado a ' + donde + '. Hay que librar la batalla.' : 'Un ejército enemigo llega a ' + donde + '.',
+      nota: 'La batalla en directo se juega en la pantalla Batalla, que hace otro departamento. Aquí la libra tu legado con tu plan.',
+      botones: [{ t: 'Que la libre el legado', pri: true, fn: () => { let r = null; try { r = G.resolverPendiente(); } catch (e) { console.error(e); } try { G.save(); } catch (e) { }
+        const g = r && r.out && (r.out.win ?? r.out.gana); aviso(g === undefined ? 'Batalla librada: mira el diario.' : g ? 'Victoria en ' + donde + '.' : 'Derrota en ' + donde + '.', g === false); pintaSuceso(); } }] }); }
+  const v = G.vivoInfo && G.vivoInfo();
+  if (v) return marco.suceso({ titulo: 'Incendio en ' + v.nombre, texto: 'Arde un barrio. Con cubos y vecinos se salvan ' + v.plan.casas.length + ' casas.',
+    nota: 'Cubos: ' + mil(v.plan.coste) + ' denarios.', botones: [{ t: 'Mandar los cubos', pri: true, off: !v.puede, fn: () => { const r = G.apagarFuego(v.cid); aviso(r && r.ok ? 'Fuego apagado: ' + (r.salvadas || 0) + ' casas salvadas, ' + (r.perdidas || 0) + ' perdidas.' : (r && r.motivo) || 'No se pudo.', !(r && r.ok)); try { G.save(); } catch (e) { } pintaSuceso(); } },
+      { t: 'Dejar que arda', fn: () => { G.dejarArder(v.cid); try { G.save(); } catch (e) { } pintaSuceso(); } }] });
+  return marco.suceso(null);
 }
 
 /* ---------- bucle ---------- */
@@ -227,7 +244,7 @@ function bucle(now) {
   const dt = Math.min(0.1, (now - t0) / 1000); t0 = now;
   moverCamara(dt);
   const s = S(); vista.update(s.cities[cid()], cid(), null, now / 1000);
-  if (++cuenta % 15 === 0) { pintaBarra(); pintaTira(); if (!modo && cuenta % 60 === 0) pintaPanel(); }
+  if (++cuenta % 15 === 0) { pintaBarra(); pintaTira(); pintaSuceso(); if (!modo && cuenta % 60 === 0) pintaPanel(); }
   requestAnimationFrame(bucle);
 }
 addEventListener('resize', () => vista.resize());

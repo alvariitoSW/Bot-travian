@@ -78,3 +78,15 @@ h2,h3,.marca,kbd,#pc-abajo button,#pc-sello{font-family:Cinzel,Georgia,serif}
 .fecha{white-space:nowrap}
 .mlabel.army2{display:none!important}
 #pc-tira{bottom:112px}
+/* ventana de sucesos del marco */
+#pc-suceso{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:20;width:min(560px,90vw);background:rgba(20,10,6,.96);border:2px solid var(--oro);border-radius:16px;padding:22px 26px;box-shadow:0 20px 60px rgba(0,0,0,.7)}
+#pc-suceso[hidden]{display:none}
+#pc-suceso h2{color:var(--oro);font-size:30px;margin:0 0 8px}
+#pc-suceso .nota{color:var(--gris);font-size:15px}
+#pc-suceso .bts{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+#pc-suceso button{all:unset;cursor:pointer;padding:11px 18px;border-radius:10px;border:1px solid var(--oro);font-family:Cinzel,serif;font-weight:900;font-size:16px}
+#pc-suceso button.pri{background:linear-gradient(180deg,#e9c06a,#a7742a);color:#2a1406}#pc-suceso button.sec{color:var(--oro)}
+#pc-suceso button:disabled{opacity:.45;cursor:not-allowed}
+#pc-suceso.late{animation:late .5s}
+@keyframes late{30%{transform:translate(-50%,-50%) scale(1.04)}}
+@media (prefers-reduced-motion:reduce){#pc-suceso.late{animation:none}}
