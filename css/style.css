@@ -2125,3 +2125,93 @@ body.conhojaest #turno { display: none !important; }
 @keyframes s-incl-b { 0%, 35%, 90%, 100% { transform: none; } 45%, 80% { transform: rotate(-6deg); } }
 @keyframes sv-late { 50% { opacity: .45; } }
 @media (prefers-reduced-motion: reduce) { .sv-sala *, .sv-casa .sv-hueco { animation: none !important; } .s-brazo-habla { opacity: 0; } }
+/* SV3: Fama, Edictos, la casa de una familia y la guerra civil (maqueta V3). Escenas a todo lo ancho del rollo */
+.sv3 { position: relative; margin: 0 -10px 10px; border-radius: 6px; overflow: hidden; color: #f6e7bf; font-family: 'EB Garamond', Georgia, serif; box-shadow: 0 4px 14px rgba(0,0,0,.5); background: #0a0b1a; }
+.sv3 h2 { margin: 0; font: 700 32px/1 Cinzel, Georgia, serif; letter-spacing: .12em; color: #fff0cf; text-shadow: 0 2px 8px #000; }
+.sv3-tit { position: relative; z-index: 2; padding: 16px 14px 0; text-align: center; }
+.sv3-tit p { margin: 4px 0 0; font-size: 17px; color: #e9d9b8; text-shadow: 0 1px 3px #000; }
+.sv3-oro { background-image: linear-gradient(100deg, #c9973a 0%, #f6e7bf 38%, #fffbe6 50%, #f6e7bf 62%, #c9973a 100%); background-size: 250% 100%; -webkit-background-clip: text; background-clip: text; color: transparent !important; animation: sv3-pasa 7s linear infinite; }
+.sv3 .si { color: #bfe0a0; } .sv3 .no { color: #ffc0b2; }
+.sv3 .si, .sv3 .no { display: inline-flex; align-items: center; gap: 3px; font-weight: 700; white-space: nowrap; }
+.sv3-pie { position: relative; z-index: 2; display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 6px 16px; padding: 10px 12px 12px; font-size: 15px; text-shadow: 0 1px 3px #000; }
+.sv3-pie span { display: inline-flex; align-items: center; gap: 6px; }
+.sv3-bt { min-height: 44px; padding: 0 14px; border: 2px solid #e6c35a; border-radius: 3px; font: 700 16px Cinzel, Georgia, serif; letter-spacing: .08em; color: #f6e2ae; background: linear-gradient(#6b4a1c, #3d2810); box-shadow: 0 2px 6px rgba(0,0,0,.6); cursor: pointer; }
+.sv3-bt:disabled { opacity: .55; cursor: default; }
+.sv3-bt.quitar { background: #1a0d08; }
+.sv3-bt.grande { display: block; width: calc(100% - 24px); margin: 0 12px 4px; min-height: 52px; font-size: 19px; color: #2a1a06; background: linear-gradient(#f3d47a, #c99a35); border-color: #7a5512; }
+.sv3-bt.rojo { color: #ffd2c6; background: rgba(70,12,8,.9); border-color: #e0533f; }
+/* fama: la columna al anochecer */
+.sv3-fama { aspect-ratio: 390 / 844; background: #0a0b1a url(../assets/senado/columna.jpg) center / cover no-repeat; }
+.sv3-fama .sv3-tit { position: absolute; left: 38%; right: 0; top: 4%; padding: 0; text-align: left; }
+.sv3-fama h2 { font-size: 36px; }
+.sv3-med { position: absolute; left: 26.7%; width: 42px; height: 42px; margin: -21px 0 0; border-radius: 50%; display: flex; align-items: center; justify-content: center; font: 700 17px Cinzel, Georgia, serif; color: #ece6da; background: radial-gradient(circle at 34% 26%, #a39c94, #5e5852 55%, #2c2826); box-shadow: inset 0 0 0 2px #2c2826, 0 3px 8px rgba(0,0,0,.7); z-index: 2; }
+.sv3-med.oro { color: #3a2608; background: radial-gradient(circle at 34% 26%, #fff3c4, #e0a93a 50%, #7a5210); box-shadow: inset 0 0 0 2px #fbeaa8, 0 3px 8px rgba(0,0,0,.7); }
+.sv3-med.aqui { box-shadow: inset 0 0 0 2px #fbeaa8, 0 3px 8px rgba(0,0,0,.7), 0 0 18px 4px rgba(255,200,90,.75); }
+.sv3-placa { position: absolute; left: 39.5%; right: 2.5%; margin-top: -31px; min-height: 62px; box-sizing: border-box; padding: 8px 10px 6px; display: flex; flex-direction: column; gap: 6px; z-index: 2; }
+.sv3-placa b { font: 700 14px/1.1 Cinzel, Georgia, serif; color: #fff3c4; text-shadow: 0 1px 2px rgba(0,0,0,.7); }
+.sv3-placa div { display: flex; align-items: center; gap: 8px; font-size: 14px; flex-wrap: wrap; }
+.sv3-placa em { margin-left: auto; font: 700 11px Cinzel, Georgia, serif; font-style: normal; letter-spacing: .05em; color: #3a2608; background: linear-gradient(160deg, #fbeaa8, #d2a23a); padding: 2px 6px; border-radius: 2px; }
+.sv3-placa svg:last-child { margin-left: auto; }
+.sv3-placa.tela { background-color: #8e2a1f; background-image: linear-gradient(90deg, rgba(0,0,0,.34), rgba(255,190,150,.12) 12%, rgba(0,0,0,.12) 30%, rgba(255,190,150,.16) 52%, rgba(0,0,0,.2) 74%, rgba(0,0,0,.36)); box-shadow: inset 0 3px 0 #f1c84a, 0 6px 12px rgba(0,0,0,.6); }
+.sv3-placa.aqui { box-shadow: inset 0 3px 0 #f1c84a, 0 6px 12px rgba(0,0,0,.6), 0 0 22px rgba(255,190,80,.45); animation: sv3-ondea 5s ease-in-out infinite; transform-origin: 0 0; }
+.sv3-placa.piedra { background: linear-gradient(180deg, rgba(10,8,16,.35), rgba(10,8,16,.6)), url(../assets/senado/pizarra.jpg) center / cover; box-shadow: inset 0 1px 0 rgba(220,210,240,.35), 0 6px 12px rgba(0,0,0,.6); }
+.sv3-placa.piedra b { color: #ece4d2; }
+.sv3-sombra, .sv3-luz { position: absolute; left: 6%; width: 26%; height: 8.8%; z-index: 1; pointer-events: none; }
+.sv3-sombra { background: rgba(10,8,24,.55); mix-blend-mode: multiply; }
+.sv3-luz { background: radial-gradient(closest-side, rgba(255,190,80,.65), rgba(255,160,60,0)); mix-blend-mode: screen; }
+.sv3-fama .sv3-pie { position: absolute; left: 0; right: 0; bottom: 0; background: linear-gradient(180deg, rgba(0,0,0,0), rgba(6,4,10,.85)); }
+/* edictos: cuatro tablas colgadas en el muro */
+.sv3-edictos { background: #3a2614 url(../assets/senado/muro-edictos.jpg) center top / cover; }
+.sv3-tit.claro h2 { color: #3a2608; text-shadow: 0 1px 0 rgba(255,240,200,.6); }
+.sv3-tit.claro p { color: #3a2608; text-shadow: none; }
+.sv3-tablas { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 10px; padding: 14px 10px 4px; }
+.sv3-tabla { display: flex; flex-direction: column; gap: 6px; padding: 8px; border-radius: 3px; background: linear-gradient(180deg, #7a3a18, #4a2010); box-shadow: inset 0 0 0 2px #2a1206, inset 0 0 0 4px #9a5a28, 0 6px 12px rgba(0,0,0,.6); }
+.sv3-tabla.on { box-shadow: inset 0 0 0 2px #2a1206, inset 0 0 0 4px #f1c84a, 0 0 18px rgba(255,190,80,.5); }
+.sv3-cuadro { position: relative; aspect-ratio: 300 / 280; border-radius: 2px; box-shadow: inset 0 0 0 2px #e6c35a; overflow: visible; }
+.sv3-cuadro img { display: block; width: 100%; height: 100%; object-fit: cover; mix-blend-mode: luminosity; opacity: .95; }
+.sv3-tabla > b { font: 700 14px/1.15 Cinzel, Georgia, serif; text-align: center; color: #ffe8b8; min-height: 2.3em; display: flex; align-items: center; justify-content: center; }
+.sv3-tabla > span { padding: 4px 6px; border-radius: 2px; background: rgba(20,8,4,.55); font-size: 14px; white-space: normal; }
+.sv3-sello { position: absolute; right: -10px; top: -10px; width: 40px; height: 40px; border-radius: 47% 53% 55% 45% / 52% 46% 54% 48%; background: radial-gradient(circle at 34% 28%, #f0705c, #b3261c 52%, #5e0d09); box-shadow: inset 0 -2px 3px rgba(0,0,0,.45), 0 2px 4px rgba(0,0,0,.7); }
+.sv3-sello.chico { position: static; display: inline-block; width: 18px; height: 18px; }
+.sv3-edictos .sv3-pie { background: rgba(10,6,4,.85); margin-top: 8px; }
+/* la casa de una familia: su puerta */
+.sv3-casa { position: relative; aspect-ratio: 390 / 478; background: #1a0f1c url(../assets/senado/domus.jpg) center top / 100% auto no-repeat; }
+.sv3-casa .sv3-tit { padding-top: 10%; }
+.sv3-dintel { position: absolute; left: 25%; right: 25%; top: 25.6%; text-align: center; font: 700 14px Cinzel, Georgia, serif; color: #3a2608; text-shadow: 0 1px 0 rgba(255,240,200,.5); }
+.sv3-escudo { position: absolute; left: 33.6%; width: 32.6%; top: 37%; height: 51%; display: flex; justify-content: center; }
+.sv3-escudo svg { width: 100%; height: 100%; }
+.sv3-familia.contenta .sv3-escudo, .sv3-familia.serena .sv3-escudo { filter: drop-shadow(0 0 14px rgba(255,210,110,.8)); }
+.sv3-familia.enfadada .sv3-escudo { filter: drop-shadow(0 0 12px rgba(255,74,53,.6)); }
+.sv3-animo { padding: 10px 12px 4px; text-align: center; }
+.sv3-animo b { display: block; font: 700 26px Cinzel, Georgia, serif; letter-spacing: .1em; }
+.sv3-animo em { font-size: 18px; color: #e6d6b4; }
+.sv3-quiere { margin: 8px 12px; padding: 10px 14px; border-radius: 4px; background: linear-gradient(180deg, #2a1a48, #6a2c44); box-shadow: inset 0 0 0 1px rgba(241,200,74,.45); display: flex; flex-direction: column; gap: 2px; }
+.sv3-quiere span { font-size: 15px; color: #e0cfae; }
+.sv3-quiere b { font: 700 22px/1.15 Cinzel, Georgia, serif; letter-spacing: .04em; color: #fff0cf; }
+.sv3-quiere small { font-size: 15px; color: #ffc0b2; }
+.sv3-familia .sv3-pie { justify-content: space-between; }
+/* la guerra civil: el duelo */
+.sv3-civil { background: #120806; }
+.sv3-duelo { position: relative; aspect-ratio: 390 / 580; background: url(../assets/senado/duelo.jpg) center / cover no-repeat; }
+.sv3-yo, .sv3-el { position: absolute; top: 25%; font: 700 15px Cinzel, Georgia, serif; letter-spacing: .12em; text-shadow: 0 1px 4px #000; }
+.sv3-yo { left: 13%; color: #fbeaa8; } .sv3-el { right: 9%; color: #ffc0b2; }
+.sv3-reloj { position: absolute; left: 50%; top: 30%; transform: translateX(-50%); display: flex; align-items: baseline; gap: 6px; text-shadow: 0 2px 6px #000; }
+.sv3-reloj b { font: 700 54px/1 Cinzel, Georgia, serif; color: #fff0cf; }
+.sv3-reloj span { font-size: 19px; }
+.sv3-reloj.ya { flex-direction: column; align-items: center; } .sv3-reloj.ya b { font-size: 40px; color: #ffb9aa; } .sv3-reloj.ya span { font-size: 15px; text-align: center; max-width: 150px; }
+.sv3-agua { position: absolute; left: 50%; top: 72px; width: 46px; height: 60px; transform: translateX(-50%); border-radius: 0 0 22px 22px; background: linear-gradient(180deg, rgba(220,235,255,.18), rgba(220,235,255,.06)); box-shadow: inset 0 0 0 2px rgba(240,230,210,.6); overflow: hidden; }
+.sv3-agua::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--q) * 100%); background: linear-gradient(180deg, #8ab8e0, #3c6a98); }
+.sv3-dos { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 10px; }
+.sv3-dos.aviso { grid-template-columns: 1fr auto; align-items: center; }
+.sv3-op { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 0 0 10px; border-radius: 4px; overflow: hidden; text-align: left; font: inherit; color: inherit; cursor: pointer; border: 2px solid #e6c35a; background: #1a0d08; }
+.sv3-op img { width: 100%; aspect-ratio: 352 / 248; object-fit: cover; display: block; }
+.sv3-op b { padding: 4px 10px 0; font: 700 22px Cinzel, Georgia, serif; letter-spacing: .06em; }
+.sv3-op span { padding: 0 10px; font-size: 15px; }
+.sv3-op.marmol { color: #3a2608; background: #e8e0d0 url(../assets/senado/losa-marmol.jpg) center / cover; }
+.sv3-op.marmol .no { color: #9a2a1a; } .sv3-op.marmol .si { color: #2f6a1a; }
+.sv3-op.hierro { border-color: #e0533f; background: #2a1410 url(../assets/senado/losa-hierro.jpg) center / cover; }
+.sv3-dos.aviso .sv3-op { border: 0; background: none; cursor: default; padding: 0; } .sv3-dos.aviso .sv3-op b { padding: 0; font-size: 18px; } .sv3-dos.aviso .sv3-op span { padding: 0; }
+.sv-civil { display: block; width: 100%; min-height: 44px; margin: 0 0 8px; padding: 6px 12px; border: 1px solid #e0533f; border-radius: 3px; font: 700 15px Cinzel, Georgia, serif; letter-spacing: .04em; color: #ffd2c6; background: rgba(70,12,8,.9); cursor: pointer; }
+@keyframes sv3-pasa { to { background-position: -250% 0; } }
+@keyframes sv3-ondea { 50% { transform: skewY(.8deg); } }
+@media (prefers-reduced-motion: reduce) { .sv3-oro, .sv3-placa.aqui { animation: none; } }

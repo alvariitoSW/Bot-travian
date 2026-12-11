@@ -132,3 +132,78 @@ export function escudoSvg(b, w, h) {
     '<path d="M20 40q22-6 44 0M20 128q22 6 44 0" fill="none" stroke="url(#' + id + 'm)" stroke-width="2"/>' + (SIMB[SIMBOLO[b.id]] || SIMB.aguila)(m) +
     (animo === 'enfadada' ? '<path d="M50 26l-7 22l9 16l-10 20l8 18l-6 22l5 20" fill="none" stroke="#120604" stroke-width="2.6" stroke-linejoin="round"/><path d="M52 64l10 6M42 84l-10 6" fill="none" stroke="#120604" stroke-width="1.8"/>' : '') + '</svg>';
 }
+
+/* ---------- SV3: Fama, Edictos, la casa de una familia y la guerra civil (maqueta V3) ----------
+   Las imágenes son renders de AQVILA (assets/senado, ver su LICENSE.txt); encima, el estado real de la partida. */
+export const IMG = 'assets/senado/';
+const ROM = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'];
+const ICO = {
+  edicto: 'M6 3h12v18H6zM9 8h6M9 12h6M9 16h3', tribuno: 'M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-5 4-7 8-7s8 2 8 7',
+  paga: 'M12 20a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM12 8v8M9.5 10h4a1.5 1.5 0 0 1 0 3h-3', humor: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM8 16c2-2 6-2 8 0M9 10h.01M15 10h.01',
+  feliz: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM8 14c2 2 6 2 8 0M9 10h.01M15 10h.01', grano: 'M12 21V9M12 9c-3 0-5-2-5-5 3 0 5 2 5 5zM12 9c3 0 5-2 5-5-3 0-5 2-5 5zM12 14c-3 0-5-2-5-5M12 14c3 0 5-2 5-5',
+  balanza: 'M12 3v18M5 7h14M5 7l-3 7a3 3 0 0 0 6 0zM19 7l-3 7a3 3 0 0 0 6 0zM8 21h8', sala: 'M3 21h18M5 21V10M19 21V10M9 21V10M15 21V10M2 10l10-6 10 6z',
+  candado: 'M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4', tropas: 'M5 21v-7l7-11 7 11v7M9 21v-5h6v5'
+};
+export const ico = (d, c, s) => '<svg width="' + (s || 16) + '" height="' + (s || 16) + '" viewBox="0 0 24 24" fill="none" stroke="' + (c || 'currentColor') + '" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + d + '"/></svg>';
+const H = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+/* la columna de la fama: un tambor por nivel; los alcanzados, de oro; el de ahora, «ROMA, AQUÍ». FAMA = D.FAMA, F = G.famaRoma() */
+const TAMBOR = [76.69, 67.21, 57.74, 48.28, 38.83, 29.38];   // altura de cada tambor en el render (% de arriba abajo)
+export function famaVista(F, FAMA) {
+  const i0 = F.i || 1; let o = '<div class="sv3 sv3-fama" role="group" aria-label="Fama de Roma: ' + H(F.n) + ', nivel ' + ROM[i0 - 1] + ' de ' + ROM[FAMA.length - 1] + '">' +
+    '<div class="sv3-tit"><h2 class="sv3-oro">FAMA</h2><p>de Roma · nivel ' + ROM[i0 - 1] + ' de ' + ROM[FAMA.length - 1] + '</p></div>';
+  for (let k = 0; k < FAMA.length && k < TAMBOR.length; k++) {
+    const l = FAMA[k], nv = k + 1, hecho = nv <= i0, es = nv === i0, y = TAMBOR[k], pc = Math.round((l.paga - 1) * 100);
+    const chips = '<span class="si">' + ico(ICO.edicto, null, 14) + l.edictos + '</span>' + (l.trib ? '<span class="si">' + ico(ICO.tribuno, null, 14) + '+' + l.trib + '</span>' : '') + (pc ? '<span class="no">' + ico(ICO.paga, null, 14) + '+' + pc + ' %</span>' : '') + (l.humor ? '<span class="no">' + ico(ICO.humor, null, 14) + '−' + Math.abs(l.humor) + '</span>' : '');
+    if (!hecho && nv > 2) o += '<i class="sv3-sombra" style="top:' + (y - 4.4) + '%"></i>';   // el render trae los dos primeros tambores encendidos; los que faltan, a la sombra
+    if (hecho && nv > 2) o += '<i class="sv3-luz" style="top:' + (y - 4.4) + '%"></i>';
+    o += '<span class="sv3-med' + (hecho ? ' oro' : '') + (es ? ' aqui' : '') + '" style="top:' + y + '%">' + ROM[k] + '</span>' +
+      '<div class="sv3-placa' + (hecho ? ' tela' : ' piedra') + (es ? ' aqui' : '') + '" style="top:' + y + '%"><b>' + H(l.n) + '</b><div>' + chips + (es ? '<em>ROMA, AQUÍ</em>' : hecho ? '' : ico(ICO.candado, '#b5ab9c', 14)) + '</div></div>';
+  }
+  o += '<div class="sv3-pie">' + (F.sig ? 'Faltan ' + (F.sig - F.puntos) + ' para subir: ciudades y victorias' : 'Roma ya está en lo más alto') + '</div></div>';
+  return o;
+}
+
+/* los cuatro edictos en tablas colgadas: imagen, lo que da (verde) y lo que cuesta (rojo), y «Poner» o «Quitar». E = D.EDICTOS */
+const EFX = {
+  pan: [[1, 'feliz', '+5 felicidad'], [0, 'grano', '+15 % gasto grano']], diezmo: [[1, 'grano', '+12 % grano'], [0, 'humor', '−4 felicidad']],
+  feria: [[1, 'balanza', '+25 % comercio'], [0, 'paga', '−15 % impuestos']], concordia: [[1, 'sala', '+3 al más enfadado'], [0, 'paga', '−25 al mes']]
+};
+const FONDO_ED = { pan: '#5a3412', diezmo: '#1f3a1a', feria: '#123248', concordia: '#5a1010' };
+export function edictosVista(o) {   // o = { E, puesto, espera, usados, max, ciudad }
+  let h = '<div class="sv3 sv3-edictos"><div class="sv3-tit claro"><h2>EDICTOS</h2><p>' + H(o.ciudad) + '</p></div><div class="sv3-tablas">';
+  for (const k in o.E) {
+    const x = o.E[k], on = o.puesto === k, bloq = o.espera > 0 && !on, fx = EFX[k] || [[1, 'edicto', x.d]];
+    h += '<div class="sv3-tabla' + (on ? ' on' : '') + '"><div class="sv3-cuadro" style="background-color:' + (FONDO_ED[k] || '#3a2614') + '"><img src="' + IMG + 'e-' + k + '.jpg" alt="" loading="lazy" onerror="this.remove()">' + (on ? '<i class="sv3-sello" aria-label="puesto"></i>' : '') + '</div>' +
+      '<b>' + H(x.n) + '</b>' + fx.map(f => '<span class="' + (f[0] ? 'si' : 'no') + '">' + ico(ICO[f[1]] || ICO.edicto, null, 15) + H(f[2]) + '</span>').join('') +
+      '<button class="sv3-bt' + (on ? ' quitar' : '') + '" data-act="edicto" data-v="' + k + '"' + (bloq ? ' disabled' : '') + '>' + (on ? 'Quitar' : bloq ? ico(ICO.candado, null, 14) + ' ' + o.espera + (o.espera === 1 ? ' mes' : ' meses') : 'Poner') + '</button></div>';
+  }
+  return h + '</div><div class="sv3-pie"><span><i class="sv3-sello chico"></i>Sello rojo: puesto</span><span>' + (o.max ? 'En uso ' + o.usados + ' de ' + o.max : '') + '</span>' + (o.espera > 0 ? '<span>' + ico(ICO.candado, null, 14) + ' ' + o.espera + (o.espera === 1 ? ' mes' : ' meses') + '</span>' : '') + '</div></div>';
+}
+
+/* la casa de una familia: su puerta, con el escudo. Contentos: la puerta brilla; furiosos: escudo partido, «Te han cerrado la puerta».
+   b = grupo de gruposSala, x = { pide, pideBoton, mania, motivo, civil } */
+export function familiaVista(b, x) {
+  const an = b.animo, tend = b.tend > 0 ? '<i class="sv-sube">▲</i> +' + b.tend : b.tend < 0 ? '<i class="sv-baja">▼</i> ' + String(b.tend).replace('-', '−') : '';
+  const frase = { contenta: 'Te abren la puerta', serena: 'Te reciben en su casa', tibia: 'Te escuchan en el umbral', enfadada: 'Te han cerrado la puerta' }[an];
+  let h = '<div class="sv3 sv3-familia ' + an + '"><div class="sv3-casa"><div class="sv3-tit"><h2>' + H(b.fam.toUpperCase()) + '</h2></div><div class="sv3-dintel">' + H(b.n) + ' · ' + b.escanos + ' escaños</div>' +
+    '<div class="sv3-escudo">' + escudoSvg(b, 120, 240) + '</div></div>' +
+    '<div class="sv3-animo"><b class="sv-' + an + '">' + PALABRA[an].toUpperCase() + ' ' + tend + '</b><em>' + frase + '</em></div>';
+  if (x.pide) h += '<div class="sv3-quiere"><span>Quieren</span><b>' + H(x.pide) + '</b>' + (x.motivo ? '<small>' + H(x.motivo) + '</small>' : '') + '</div>' + (x.pideBoton ? '<button class="sv3-bt grande" data-act="' + x.pideBoton[0] + '" data-v="' + x.pideBoton[1] + '">' + H(x.pideBoton[2]) + '</button>' : '');
+  else if (x.motivo) h += '<div class="sv3-quiere"><span>Por qué</span><b>' + H(x.motivo) + '</b></div>';
+  h += '<div class="sv3-pie">' + (x.mania ? '<span>' + ico(ICO.paga, '#f1c84a', 18) + ' Manía: ' + H(x.mania) + '</span>' : '<span></span>') + (x.civil ? '<button class="sv3-bt rojo" data-act="sent" data-v="civil">Guerra civil</button>' : '') + '</div></div>';
+  return h;
+}
+
+/* la guerra civil: tu casa frente a la familia que se alza; la clepsidra cuenta los meses del aviso; al estallar, Pactar o Aplastar.
+   c = G.civilEstado(), x = { aplastar: D.CIVIL.aplastar, pactar: D.CIVIL.pactar } */
+export function civilVista(c, x) {
+  const guerra = c.fase !== 'aviso', ag = Math.round(x.aplastar.desercion * 100);
+  let h = '<div class="sv3 sv3-civil"><div class="sv3-duelo"><div class="sv3-tit"><h2>GUERRA CIVIL</h2><p>Los ' + H(c.fam) + (guerra ? ' se alzan' : (c.secesion ? ' amenazan con irse' : ' amenazan con alzarse')) + '</p></div>' +
+    '<span class="sv3-yo">TU CASA</span><span class="sv3-el">' + H(c.fam.toUpperCase()) + '</span>' +
+    (guerra ? '<div class="sv3-reloj ya"><b>¡Ya!</b><span>decide antes de que acabe la estación</span></div>' : '<div class="sv3-reloj"><b>' + c.quedan + '</b><span>' + (c.quedan === 1 ? 'mes' : 'meses') + '</span><i class="sv3-agua" style="--q:' + Math.max(0, Math.min(1, c.quedan / 12)) + '"></i></div>') + '</div>';
+  if (guerra) h += '<div class="sv3-dos"><button class="sv3-op marmol" data-act="civil" data-v="pactar"><img src="' + IMG + 'pacto.jpg" alt="" loading="lazy"><b>PACTAR</b><span class="no">' + ico(ICO.paga, null, 15) + '−' + c.precio + ' denarios</span><span class="si">' + ico(ICO.feliz, null, 15) + 'vuelven a ' + x.pactar.humor + '</span></button>' +
+    '<button class="sv3-op hierro" data-act="civil" data-v="aplastar"><img src="' + IMG + 'aplastar.jpg" alt="" loading="lazy"><b>APLASTAR</b><span class="no">' + ico(ICO.tropas, null, 15) + '−' + ag + ' % tropas</span><span class="si">' + ico(ICO.sala, null, 15) + '+' + x.aplastar.otros + ' los demás</span></button></div>';
+  else h += '<div class="sv3-dos aviso"><div class="sv3-op"><b>Súbeles el humor</b><span>o quítales escaños antes de que pase el plazo</span></div><button class="sv3-bt" data-act="sv-casa" data-v="' + H(c.bando) + '">Ver su casa</button></div>';
+  return h + '</div>';
+}

@@ -1497,11 +1497,10 @@ function cpMotivos(l, n) {
   return '<div class="cp-mot">' + l.slice(0, n || l.length).map(x => '<div class="' + (x.d > 0 ? 'mas' : 'menos') + '"><span>' + esc(x.t) + '</span><b>' + (x.d > 0 ? '+' : '−') + Math.abs(x.d) + '</b></div>').join('') + '</div>';
 }
 // CE6: los bandos del Senado (familia, escaños, humor y lo que piden); los que aún no han entrado, al pie
-// RC1-F: aviso o guerra civil en curso, arriba del Senado (dos botones si hay que decidir)
+// RC1-F / SV3: aviso o guerra civil en curso, arriba del Senado: una línea que lleva a su escena (allí se decide)
 function civilHtml() {
   const c = G.civilEstado && G.civilEstado(); if (!c) return '';
-  if (c.fase === 'aviso') return '<div class="cp-civil"><b>⚠️ Amenaza de guerra civil</b><small>Los ' + esc(c.fam) + ' (' + esc(c.n.toLowerCase()) + ') tienen demasiados escaños y están furiosos. Si dentro de ' + c.quedan + (c.quedan === 1 ? ' mes' : ' meses') + ' siguen así, ' + (c.secesion ? 'se separarán con algunas ciudades' : 'se alzarán en armas') + '. Súbeles el humor o quítales escaños.</small></div>';
-  return '<div class="cp-civil"><b>⚔️ Guerra civil: los ' + esc(c.fam) + ' luchan por Roma</b><small>Decide antes de que acabe la estación.</small><div class="impb"><button class="chip" data-act="civil" data-v="pactar">🤝 Pactar (' + c.precio + ' 🪙)</button><button class="chip" data-act="civil" data-v="aplastar">⚔️ Aplastarlos (más bajas)</button></div></div>';
+  return '<button class="sv-civil" data-act="sent" data-v="civil">' + (c.fase === 'aviso' ? 'Los ' + esc(c.fam) + ' amenazan · ' + c.quedan + (c.quedan === 1 ? ' mes' : ' meses') : 'Guerra civil: los ' + esc(c.fam) + ' se alzan · decide') + '</button>';   // SV3: aviso corto; la escena y la decisión, en la pestaña de la guerra civil
 }
 // RC1-A: la fama de Roma, en dos líneas: el nivel y lo que da y cuesta
 function famaHtml() {
@@ -1519,15 +1518,19 @@ function svBandos() {
   const casas = grupos.filter(g => !g.tuya), sel = casas.find(g => g.id === UI.svCasa);
   o += '<div class="sv-casas" style="--n:' + Math.max(1, casas.length) + '">' + casas.map(g => '<button class="sv-casa ' + g.animo + (sel === g ? ' on' : '') + '" data-act="sv-casa" data-v="' + g.id + '" aria-pressed="' + (sel === g) + '" aria-label="' + esc(g.fam) + ', ' + esc(g.n.toLowerCase()) + ': ' + g.escanos + ' escaños, ' + SVA.PALABRA[g.animo] + '">' +
     '<span class="sv-hueco">' + SVA.escudoSvg(g, 44, 88) + '</span><b>' + esc(g.fam) + '</b><span class="sv-hum">' + g.escanos + flecha(g.tend) + '</span></button>').join('') + '</div>';
-  if (sel) {
-    const b = sb.bandos.find(x => x.id === sel.id), m = (b.motivos || [])[0];
-    o += '<div class="sv-ficha"><div class="sv-fc"><b>' + esc(sel.fam) + '</b><span>' + esc(sel.n) + ' · ' + sel.escanos + ' escaños</span><em class="sv-' + sel.animo + '">' + SVA.PALABRA[sel.animo] + ' (' + sel.humor + ')</em></div>' +
-      (b.pide ? '<div class="sv-fl"><span>Quieren</span><b>' + esc(b.pide) + '</b></div>' : '') + (b.mania ? '<div class="sv-fl"><span>Su manía</span><b>' + esc(b.mania) + '</b></div>' : '') +
-      (m ? '<div class="sv-fl"><span>' + (m.d > 0 ? '▲' : '▼') + '</span><b>' + esc(m.t) + '</b></div>' : '') + '</div>';
-  } else o += '<p class="sv-toca">Toca un escudo para ver qué quiere esa casa.</p>';
+  o += '<p class="sv-toca">Toca un escudo para entrar en su casa.</p>';
   const off = sb.bandos.filter(b => !b.activo);
   if (off.length) o += '<p class="sv-fuera">Aún fuera: ' + off.map(b => esc(b.fam) + ' (' + esc(b.falta.charAt(0).toLowerCase() + b.falta.slice(1)) + ')').join(' · ') + '.</p>';
   return o;
+}
+/* SV3: la casa de la familia elegida (UI.svCasa): su puerta y escudo, qué quieren y, si es una obra, el botón para levantarla */
+const PIDE_OBRA = { granja: ['granja', 'Construir una granja'], templo: ['templo', 'Construir un templo'], rutaMercado: ['mercado', 'Construir un mercado'] };
+function svFamilia() {
+  const sb = G.senadoBandos && G.senadoBandos(); if (!sb) return '';
+  const al = (D.SENADO.poder && D.SENADO.poder.aliado) || 60, g = SVA.gruposSala(sb, al).find(x => x.id === UI.svCasa && !x.tuya); if (!g) return '';
+  const b = sb.bandos.find(x => x.id === g.id), q = S().senado, p = q && q.pide && q.pide[g.id], m = (b.motivos || [])[0], cv = G.civilEstado && G.civilEstado();
+  const ob = p && PIDE_OBRA[p.id];
+  return SVA.familiaVista(g, { pide: b.pide, pideBoton: ob ? ['sv-construir', ob[0], ob[1]] : null, mania: b.mania, motivo: m ? m.t + ' (' + (m.d > 0 ? '+' : '−') + Math.abs(m.d) + ')' : '', civil: !!(cv && cv.bando === g.id) });
 }
 function sn2Bandos() {
   const sb = G.senadoBandos && G.senadoBandos(); if (!sb) return '';
@@ -1712,16 +1715,17 @@ function abrirForo() {
   if (!mia(UI.city)) { const id = G.myCities().find(mia); if (!id) return false; UI.city = id; }
   return UI.foroUI.abrir();
 }
-const SEN_X = ['edictos', 'fama', 'civil'];   // SV1: partes del Senado a las que se llega desde el Foro (sin pestaña propia)
+const SEN_X = ['edictos', 'fama', 'civil', 'familia'];   // SV1: partes del Senado a las que se llega desde el Foro (sin pestaña propia)
 function viewSenado() {
   const sala = G.senadoSala && G.senadoSala(), t = SEN_T.some(x => x[0] === UI.senT) || SEN_X.includes(UI.senT) ? UI.senT : 'hoy';
   if (t === 'hoy' && sala) return viewSala(sala);   // SN2: con votación abierta, la sala
   if (SEN_X.includes(t)) {   // SV1: edictos, fama y guerra civil, desde el Foro (el aspecto nuevo llega en SV3)
     const c = S().cities[UI.city], pie = '</div><div class="ro-palo"></div></div>';
     let o = '<div class="ro ro-sen"><div class="ro-palo"></div><div class="ro-papiro sn sen-' + t + '">' + senTabs(t, !!sala);
-    if (t === 'edictos') o += '<div class="sec ro-rubrica">Edictos' + (c ? ' de ' + esc(D.CITIES[UI.city].n) : '') + '</div>' + (c && c.owner === 'roma' ? edictoHtml(c) : '<div class="empty sn-nada">Elige una ciudad tuya.</div>');
-    if (t === 'fama') o += '<div class="sec ro-rubrica">Fama de Roma</div>' + (famaHtml() || '<div class="empty sn-nada">Roma aún no tiene fama.</div>');
-    if (t === 'civil') o += '<div class="sec ro-rubrica">Guerra civil</div>' + (civilHtml() || '<div class="empty sn-nada">Ninguna familia amenaza con alzarse.</div>');
+    if (t === 'edictos') o += c && c.owner === 'roma' && D.EDICTOS ? SVA.edictosVista({ E: D.EDICTOS, puesto: c.ed || '', espera: G.edictoEspera(c), usados: G.edictosUsados(), max: G.famaRoma ? G.famaRoma().edictos : 0, ciudad: D.CITIES[UI.city].n }) : '<div class="empty sn-nada">Elige una ciudad tuya.</div>';
+    if (t === 'fama') { const F = G.famaRoma && G.famaRoma(); o += F && F.n ? SVA.famaVista(F, D.FAMA) : '<div class="empty sn-nada">Roma aún no tiene fama.</div>'; }
+    if (t === 'civil') { const cv = G.civilEstado && G.civilEstado(); o += cv ? SVA.civilVista(cv, D.CIVIL) : '<div class="empty sn-nada">Ninguna familia amenaza con alzarse.</div>'; }
+    if (t === 'familia') o += svFamilia() || '<div class="empty sn-nada">Esa casa aún no está en el Senado.</div>';
     return o + pie;
   }
   const f = G.favor(), mi = G.misionActual(), mot = G.senadoMotivo();
@@ -2083,7 +2087,8 @@ document.addEventListener('click', function (e) {
     case 'mover': { const E = G.ciudadE(UI.city), e = E && E.edificios.find(q => q.id === +v); if (!e) break; elegir3(e.tipo, [e.x, e.z]); if (UI.sel3) UI.sel3.mover = e.id; break; }
     case 'derr': { const k = UI.city + ':' + v; if (UI.derr !== k) { UI.derr = k; renderCity3D(); break; } UI.derr = null; const r = G.derribarPieza(UI.city, +v); if (r.ok) { UI.bsel = null; toast('🧱 Pieza derribada.', 'good'); } else toast(r.motivo + '.', 'bad'); renderCity3D(); tickUI(); break; }
     case 'cview': if (UI.cityV) { UI.bsel = null; UI.vistas = false; UI.cityV.view(v); renderCity3D(); } break;
-    case 'sv-casa': UI.svCasa = UI.svCasa === v ? null : v; render(); break;   // SV2: el escudo abre (o cierra) la ficha de su casa
+    case 'sv-casa': UI.svCasa = v; UI.senT = 'familia'; render(); { const vw = $('view'); if (vw) vw.scrollTop = 0; } break;   // SV3: el escudo lleva a la casa de esa familia
+    case 'sv-construir': UI.cityList = false; UI.codice = null; setTab('city'); try { elegir3(v); } catch (e) { console.warn('Senado: ', e); } break;   // SV3: «Construir una granja» (lo que pide la familia)
     case 'foro': if (!abrirForo()) toast('El Foro se ve desde una ciudad romana tuya.'); break;   // SV1: «← Foro» desde el Senado
     case 'barra': if (UI.foroUI && UI.foroUI.activo) UI.foroUI.salir(v !== 'senado'); if (v === 'senado' && abrirForo()) break; if (v === 'senado') UI.senT = 'hoy'; UI.codice = null; UI.vistas = false; UI.bsel = null; UI.cityList = false; setTab({ ciudad: 'city', senado: 'senado', saber: 'saber', tropas: 'army', mapa: 'map', imperio: 'imperio' }[v] || 'city'); break;
     case 'cplano': if (UI.cityV && UI.cityV.listo) { UI.cityV.plano(!UI.cityV.enPlano); UI.vistas = false; renderCity3D(); } break;
