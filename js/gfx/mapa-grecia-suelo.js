@@ -219,7 +219,8 @@ void main(){
   c = mix(c, cA * 1.12, smoothstep(14.0, 0.0, hondo) * 0.55 * uCerca);          // bajíos claros junto a la playa
   c *= 1.0 + uOndas * (w - 0.5) * 0.42;
   vec3 V = normalize(cameraPosition - vW), N = normalize(vec3((n2 - 0.5) * 0.5 + (n1 - 0.5) * 0.3, 1.0, (n1 - 0.5) * 0.5 + (n2 - 0.5) * 0.3)), Hh = normalize(V + uSol);
-  c += cEsp * pow(max(dot(N, Hh), 0.0), 60.0) * uBrillo * (0.4 + n3);
+  float brLejos = 1.0 - 0.88 * smoothstep(0.12, 0.5, px);                         // de lejos el destello de las olas salía en manchas blancas: se apaga
+  c += cEsp * pow(max(dot(N, Hh), 0.0), 60.0) * uBrillo * (0.4 + n3) * brLejos;
   c += cEsp * smoothstep(0.78, 0.92, n3 * 0.6 + n2 * 0.4) * 0.05 * uBrillo * smoothstep(0.3, 2.0, dOr / max(px * 30.0, 0.05));   // crestas sueltas mar adentro
   /* espuma: una franja de unos 12 px que rompe contra la orilla */
   float wk = clamp(px * 12.0, 0.03, 1.6), q = dOr / wk;

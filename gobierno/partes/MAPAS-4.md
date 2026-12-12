@@ -46,3 +46,14 @@ Siguiente sesión, en este orden, en la rama `claude/project-thread-iawwq8`:
    (12.112, 42.718), Capua (14.255, 41.083), Agrigentum (13.585, 37.305) y Syracusae (15.287, 37.075), como en `mapa-italia-datos.js`;
    comprobar `node test/sim.test.js` y `node gobierno/captura-mapa.mjs` (alturas bajo cada ciudad).
 4. Cerrar: `node gobierno/juez-area.mjs mapas`, capturas a 1366×768, commit y push. Peso: 61,3 de 63 MB (Grecia, 4,9 MB, no cuenta en arte.mjs).
+
+## Relevo hecho (12/12, sesión nueva, rama `claude/project-thread-estmms` sobre 739628e2)
+1. **Partida de polis**: funciona (Grecia sola, tu polis, hoja, marchas, entrar y volver; 0 errores). La prueba
+   `captura-mapa-partida.mjs` estaba vieja: la portada nueva tapa el botón (se lanza la orden), el estilo sale por el zoom
+   (MAPAS-1) y en la campaña el mapa de cerca ya es Italia viva (MAPAS-4). Ahora dice TODO BIEN.
+2. **Manchas claras del mar**: eran el destello del sol en las olas visto de lejos (probado apagando cada efecto). Se apaga
+   un 88 % cuando cada píxel pasa de ~1,2 km (`mapa-grecia-suelo.js`, `brLejos`). De cerca sigue igual.
+3. **Sitios reales en `D.CITIES`**: Volsinii (12.112, 42.718), Capua (14.255, 41.083), Agrigentum (13.585, 37.305),
+   Syracusae (15.287, 37.075). `sim.test.js` bien; `captura-mapa.mjs`: las cuatro sobre tierra.
+4. Juez de área mapas APTO (97 s); `mapa-italia.test.mjs` APTO; caché v196. Capturas PC en `capturas-tarea/MAPAS-4-pc-*`.
+Gasto: una sesión corta de Opus, sin agentes.
