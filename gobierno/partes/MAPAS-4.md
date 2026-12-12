@@ -34,3 +34,15 @@ Sirve a la línea de objetivos «un mundo, cinco escalas» del Departamento de m
 - Arte: en estilo relieve, de lejos, quedan zonas del mar algo más claras en algunos tramos (también se ven, más suaves, en Grecia).
 - Fluidez: render por software aquí; Italia es 1,2× más grande que Grecia en casillas de malla iguales (no medido en un PC real).
 - Gasto: sesión única de Opus, sin agentes (no medido con `gasto.mjs` en este contenedor).
+
+## Relevo (12/12, el usuario dijo «Sigue»; esta conversación pasó del 45–50 % de contexto)
+Siguiente sesión, en este orden, en la rama `claude/project-thread-iawwq8`:
+1. **Probar la partida de polis** (Grecia sola): `node gobierno/captura-mapa-partida.mjs` (AM4) tras el cambio de `mapa-partida.js`
+   (la clase `Grecia` llama a `usarRegionYa('grecia')`; el fundido sin corte solo se aplica en la campaña). Mirar las capturas.
+2. **Manchas claras en el mar** (estilo relieve, de lejos; se ven en `gobierno/capturas-tarea/MAPAS-4-pc-sicilia.jpg`, más suaves en
+   Grecia `MAPAS-4-pc-grecia-egeo.jpg`). Ya NO es el fondo del mar (rellenado en `fondo_mar`): sospecha, la malla de suelo que sigue a
+   la cámara (`Suelo.rejilla` en `mapa-grecia-suelo.js`) o la niebla/nubes. Probar con `node gobierno/captura-mapa-italia.mjs X solo=sicilia`.
+3. **Sitios de ciudades** (Delegado: se decide sin preguntar, pase a `js/data.js`): poner en `D.CITIES` el lon/lat real de Volsinii
+   (12.112, 42.718), Capua (14.255, 41.083), Agrigentum (13.585, 37.305) y Syracusae (15.287, 37.075), como en `mapa-italia-datos.js`;
+   comprobar `node test/sim.test.js` y `node gobierno/captura-mapa.mjs` (alturas bajo cada ciudad).
+4. Cerrar: `node gobierno/juez-area.mjs mapas`, capturas a 1366×768, commit y push. Peso: 61,3 de 63 MB (Grecia, 4,9 MB, no cuenta en arte.mjs).
