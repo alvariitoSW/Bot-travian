@@ -59,13 +59,13 @@ function foto(cv) {
 function pinta() {
   document.querySelectorAll('.cm-pin').forEach(p => p.remove());
   const aqui = pantalla();
-  lista.forEach(c => {
+  if (modo) lista.forEach(c => {
     if (c.pantalla !== aqui) return;
     const p = document.createElement('div'); p.className = 'cm-pin' + (c.hecho ? ' hecho' : ''); p.textContent = c.n;
     p.style.left = (c.px * innerWidth) + 'px'; p.style.top = (c.py * innerHeight) + 'px'; p.title = c.texto;
     p.addEventListener('click', e => { e.stopPropagation(); ver(c, e.clientX, e.clientY); }); document.body.appendChild(p);
   });
-  const pend = lista.filter(c => !c.hecho).length; $('cm-b').querySelector('i').textContent = pend || ''; $('cm-b').querySelector('i').hidden = !pend;
+  const pend = lista.filter(c => !c.hecho).length; $('cm-b').querySelector('i').textContent = pend || ''; $('cm-b').querySelector('i').hidden = !pend || !modo;   /* jugando no se ve ningun numero: solo al pulsar Comentar */
 }
 function sitioCaja(x, y) { return 'left:' + Math.max(8, Math.min(innerWidth - 316, x + 12)) + 'px;top:' + Math.max(8, Math.min(innerHeight - 220, y - 20)) + 'px'; }
 function cierraCaja() { const c = $('cm-caja'); if (c) c.remove(); }
@@ -97,9 +97,9 @@ function nuevo(x, y) {
 function entrar() {
   modo = true; $('cm-b').classList.add('on'); $('cm-b').lastChild.textContent = ' Cancelar';
   const v = document.createElement('div'); v.id = 'cm-velo'; v.innerHTML = '<p>Haz clic en el sitio que quieres cambiar</p>';
-  v.addEventListener('click', e => { const x = e.clientX, y = e.clientY; v.remove(); nuevo(x, y); }); document.body.appendChild(v);
+  v.addEventListener('click', e => { const x = e.clientX, y = e.clientY; v.remove(); nuevo(x, y); }); document.body.appendChild(v); pinta();
 }
-function salir() { modo = false; const v = $('cm-velo'); if (v) v.remove(); $('cm-b').classList.remove('on'); $('cm-b').lastChild.textContent = ' Comentar'; }
+function salir() { modo = false; const v = $('cm-velo'); if (v) v.remove(); $('cm-b').classList.remove('on'); $('cm-b').lastChild.textContent = ' Comentar'; pinta(); }
 async function carga() { try { lista = await (await fetch('/taller/comentarios')).json(); } catch (e) { lista = []; } pinta(); }
 
 async function arranca() {
