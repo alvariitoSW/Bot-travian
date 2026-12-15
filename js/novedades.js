@@ -4,6 +4,13 @@
 (function (root) {
   'use strict';
   const NOVEDADES = [
+    { v: 206, fecha: '15/12/2026', cosas: [
+      'Roma tiene política nueva: bandos en el Senado, edictos, Fama, Familia y aviso de guerra civil.',
+      'El Senado y el Foro se ven de otra manera, con salas pintadas y losas de mármol y hierro.',
+      'Atenas trae dilemas e intrigas en cada turno.',
+      'La ciudad tiene pantalla para el ordenador: patios con oficio, rangos con fiesta y un dios patrón.',
+      'El mapa entra en Grecia y en Italia con detalle al acercarte, y tiene un minimapa común.',
+      'En Ojos del oficial notas los golpes que te dan.'] },
     { v: 203, fecha: '15/12/2026', cosas: [
       'Batalla nueva para el ordenador: eliges tropas arrastrando el ratón y mandas con el botón derecho.',
       'Los soldados de a pie se mueven de otra manera: corren, cargan, golpean, paran y empujan con el escudo.',
