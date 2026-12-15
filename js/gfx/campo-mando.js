@@ -228,18 +228,76 @@ export async function montarEntorno({ THREE, escena, Gr, St, UNIT_SCALE, campo, 
     m.renderOrder = -9 + (1 - k); m.frustumCulled = false; pon(m);
   });
 
+  /* ---------- SELVA-1 · el rastro de la batalla (idea del bosque de Utanomori, de «mesq», MIT; el código es nuestro). Un mapa del llano,
+     4 m por casilla, que apunta por dónde han marchado y luchado las tropas: el suelo se vuelve hierba aplastada y luego barro, y las matas
+     se tumban y se acortan. Solo se ve: el simulador no lo lee ---------- */
+  const RA = { m: 4, x0: -LLANO.x - 160, z0: -LLANO.z - 160 }; RA.w = Math.ceil((2 * LLANO.x + 320) / RA.m); RA.h = Math.ceil((2 * LLANO.z + 320) / RA.m);
+  const raD = new Uint8Array(RA.w * RA.h), raT = new THREE.DataTexture(raD, RA.w, RA.h, THREE.RedFormat, THREE.UnsignedByteType);
+  raT.unpackAlignment = 1; raT.magFilter = raT.minFilter = THREE.LinearFilter; raT.needsUpdate = true; texs.push(raT);
+  const uRastro = { value: raT }, uRastroO = { value: new THREE.Vector2(RA.x0, RA.z0) }, uRastroT = { value: new THREE.Vector2(RA.w * RA.m, RA.h * RA.m) };
+  const hashR = (i, j) => { let h = Math.imul(i, 374761393) + Math.imul(j, 668265263) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
+  let raSucio = false, raReloj = 0;
+  /* pisa un rectángulo del suelo: centro (x, z) del mundo, eje del frente (ca, sa), ancho F, fondo D (m) y cuánto (0..1); borde algo roto */
+  function pisar(x, z, ca, sa, F, D, k) {
+    const r = Math.hypot(F, D) / 2 + RA.m;
+    const i0 = Math.max(0, Math.floor((x - r - RA.x0) / RA.m)), i1 = Math.min(RA.w - 1, Math.ceil((x + r - RA.x0) / RA.m));
+    const j0 = Math.max(0, Math.floor((z - r - RA.z0) / RA.m)), j1 = Math.min(RA.h - 1, Math.ceil((z + r - RA.z0) / RA.m));
+    for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
+      const px = RA.x0 + (i + 0.5) * RA.m - x, pz = RA.z0 + (j + 0.5) * RA.m - z, l = px * ca + pz * sa, f = -px * sa + pz * ca, h = hashR(i, j);
+      if (Math.abs(l) > F / 2 + (h - 0.5) * 6 || Math.abs(f) > D / 2 + (hashR(j, i) - 0.5) * 4) continue;
+      const q = j * RA.w + i; raD[q] = Math.min(255, raD[q] + k * 255 * (0.6 + 0.8 * h));
+    }
+    raSucio = true;
+  }
+  const huella = new Map();
+  function pisaTropas(S, Sim, dt) {
+    for (const u of S.man) {
+      const anda = u.estado === 'firme' || u.estado === 'duda' || u.estado === 'huye';
+      if (!anda || !(S.t > 0)) { huella.delete(u.id); continue; }   /* antes del combate (despliegue) no se pisa */
+      const x = u.x, z = -u.y, p = huella.get(u.id);
+      if (!p) { huella.set(u.id, { x, z, t: S.t }); continue; }
+      const F = Sim && Sim.frente ? Sim.frente(u) : 30, D = Sim && Sim.fondo ? Sim.fondo(u) : 10, ca = -Math.sin(u.a), sa = -Math.cos(u.a), d = Math.hypot(x - p.x, z - p.z);
+      if (d > 60) { p.x = x; p.z = z; }   /* un salto (se ha colocado a mano): no deja raya */
+      else if (d >= 3) { const n = Math.ceil(d / 3); for (let k = 1; k <= n; k++) pisar(p.x + (x - p.x) * k / n, p.z + (z - p.z) * k / n, ca, sa, F, D, u.estado === 'huye' ? 0.05 : 0.09); p.x = x; p.z = z; }
+      const dT = Math.min(20, S.t - p.t); p.t = S.t;   /* segundos de batalla desde la última vez (también tras un salto) */
+      if (dT > 0 && S.cont && S.cont[u.id] && S.cont[u.id].length) { const fx = Math.cos(u.a) * D / 2, fy = Math.sin(u.a) * D / 2; pisar(x + fx, -(u.y + fy), ca, sa, F, 10, 0.12 * dT); }   /* donde chocan, barro: en unos 10 s de lucha */
+    }
+  }
+  /* ---------- SELVA-1 · una sola pincelada para el suelo y la hierba (la idea de Utanomori: la misma textura, leída en el mundo, une el suelo
+     y las matas en manchas de un mismo cuadro). Se pinta aquí, con trazos al azar, y se difumina una vez ---------- */
+  const uPincel = { value: null };
+  {
+    const N = 256, a = document.createElement('canvas'); a.width = a.height = N; const g = a.getContext('2d'); g.fillStyle = '#808080'; g.fillRect(0, 0, N, N);
+    let sp = 31; const az = () => { sp = (sp * 16807) % 2147483647; return (sp - 1) / 2147483646; };
+    for (let k = 0; k < 520; k++) {
+      const x = az() * N, y = az() * N, l = 10 + az() * 34, w = 3 + az() * 9, an = 0.5 + (az() - 0.5) * 1.1, v = Math.round(60 + az() * 136);
+      g.fillStyle = `rgba(${v},${v},${v},0.32)`;
+      for (const ox of [-N, 0, N]) for (const oy of [-N, 0, N]) { g.save(); g.translate(x + ox, y + oy); g.rotate(an); g.beginPath(); g.ellipse(0, 0, l, w, 0, 0, Math.PI * 2); g.fill(); g.restore(); }
+    }
+    const b = document.createElement('canvas'); b.width = b.height = N; const gb = b.getContext('2d'); gb.filter = 'blur(2.5px)';
+    for (const ox of [-N, 0, N]) for (const oy of [-N, 0, N]) gb.drawImage(a, ox, oy);
+    const t = new THREE.CanvasTexture(b); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; uPincel.value = t; texs.push(t);
+  }
+  const GLSL_RASTRO = `
+      { vec2 q = (vW.xz - uRastroO) / uRastroT; float pis = smoothstep(0.04, 0.85, texture2D(uRastro, q).r);
+        pis *= 1.0 - step(1.0, max(abs(q.x - 0.5), abs(q.y - 0.5)) * 2.0);
+        vec3 barro = texture2D(uTierra, p * 0.19 + 0.5).rgb * vec3(0.62, 0.52, 0.4), aplast = c * vec3(0.72, 0.64, 0.46);
+        c = mix(c, mix(aplast, barro, smoothstep(0.3, 0.9, pis)), pis * 0.9); }
+      { float b = texture2D(uPincel, p * 0.021).r; c *= 0.9 + 0.2 * b; c = mix(c, c * vec3(1.06, 1.0, 0.86), clamp((b - 0.5) * 1.6, 0.0, 1.0) * 0.5); }
+      diffuseColor.rgb *= c * 1.08;`;
+
   /* ---------- suelo: hierba seca, manchas verdes, calvas, flores, tierra pisada donde se lucha y la senda; dos escalas contra la repetición ---------- */
   const g = new THREE.PlaneGeometry(4200, 4200, 160, 160).rotateX(-Math.PI / 2), P = g.attributes.position;
   for (let i = 0; i < P.count; i++) P.setY(i, alt(P.getX(i), P.getZ(i)));
   g.computeVertexNormals(); g.deleteAttribute('uv');
   const matSuelo = new THREE.MeshLambertMaterial({ color: 0xffffff });
   if (tSeca && tVerde && tTierra) matSuelo.onBeforeCompile = sh => {
-    Object.assign(sh.uniforms, { uRuido, uSeca: { value: tSeca }, uVerde: { value: tVerde }, uTierra: { value: tTierra } });
+    Object.assign(sh.uniforms, { uRuido, uSeca: { value: tSeca }, uVerde: { value: tVerde }, uTierra: { value: tTierra }, uRastro, uRastroO, uRastroT, uPincel });
     sh.vertexShader = 'varying vec3 vW; varying float vNy;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vW = (modelMatrix * vec4(transformed, 1.0)).xyz; vNy = objectNormal.y;');
     /* BT1: el color del suelo de a pie (SUELO_GLSL) con la senda, la orilla y la lejanía de este campo */
-    sh.fragmentShader = 'varying vec3 vW; varying float vNy; uniform sampler2D uRuido, uSeca, uVerde, uTierra;\n' + GLSL_SENDA + GLSL_ESCALA + sh.fragmentShader.replace('#include <map_fragment>', SUELO_GLSL);
+    sh.fragmentShader = 'varying vec3 vW; varying float vNy; uniform sampler2D uRuido, uSeca, uVerde, uTierra, uRastro, uPincel; uniform vec2 uRastroO, uRastroT;\n' + GLSL_SENDA + GLSL_ESCALA + sh.fragmentShader.replace('#include <map_fragment>', SUELO_GLSL.replace('diffuseColor.rgb *= c * 1.08;', GLSL_RASTRO));   /* SELVA-1: el rastro y la pincelada, solo en este campo */
   };
-  matSuelo.customProgramCacheKey = () => 'bt1-campo-suelo';
+  matSuelo.customProgramCacheKey = () => 'bt1-campo-suelo-selva1';
   pon(new THREE.Mesh(g, matSuelo));
 
   /* ---------- piedras: sueltas por el campo y algún peñasco fuera de donde se lucha (una llamada; 80 triángulos cada una) ---------- */
@@ -287,13 +345,19 @@ export async function montarEntorno({ THREE, escena, Gr, St, UNIT_SCALE, campo, 
     let sm = 7; const azarM = () => { sm = (sm * 16807) % 2147483647; return (sm - 1) / 2147483646; };
     const mat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
     mat.onBeforeCompile = sh => {
-      sh.uniforms.uT = uT; sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_begin>', THREE.ShaderChunk.normal_fragment_begin.replace('gl_FrontFacing ? 1.0 : - 1.0', '1.0'));   /* la cara de atrás, tan clara */
-      sh.vertexShader = 'uniform float uT;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
-        { vec2 ip = vec2(instanceMatrix[3][0], instanceMatrix[3][2]); float h = transformed.y * transformed.y;
+      Object.assign(sh.uniforms, { uT, uRastro, uRastroO, uRastroT, uPincel });
+      sh.fragmentShader = 'varying float vPis, vPin;\n' + sh.fragmentShader.replace('#include <normal_fragment_begin>', THREE.ShaderChunk.normal_fragment_begin.replace('gl_FrontFacing ? 1.0 : - 1.0', '1.0'))   /* la cara de atrás, tan clara */
+        .replace('#include <color_fragment>', '#include <color_fragment>\n diffuseColor.rgb *= mix(vec3(1.0), vec3(0.78, 0.7, 0.5), vPis) * (0.9 + 0.2 * vPin);');   /* SELVA-1: pisada, más parda; y la pincelada del suelo */
+      sh.vertexShader = 'uniform float uT; uniform sampler2D uRastro, uPincel; uniform vec2 uRastroO, uRastroT; varying float vPis, vPin;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+        { vec2 ip = vec2(instanceMatrix[3][0], instanceMatrix[3][2]);
+          float pis = smoothstep(0.04, 0.8, texture2D(uRastro, (ip - uRastroO) / uRastroT).r); vPis = pis; vPin = texture2D(uPincel, ip * 0.021).r;   /* SELVA-1 */
+          vec2 tumba = normalize(vec2(sin(ip.x * 1.7 + ip.y * 0.3), cos(ip.y * 1.3 - ip.x * 0.5)) + 0.0001);
+          transformed.xz += tumba * transformed.y * pis * 0.6; transformed.y *= 1.0 - 0.72 * pis;   /* tumbada y más baja donde han pasado */
+          float h = transformed.y * transformed.y;
           float w = sin(uT * 1.6 + ip.x * 0.31 + ip.y * 0.17) * 0.7 + sin(uT * 2.7 + ip.x * 0.8 - ip.y * 0.5) * 0.3;
           transformed.x += w * h * 0.16; transformed.z += w * h * 0.07; }`);
     };
-    mat.customProgramCacheKey = () => 'bt1-matas';
+    mat.customProgramCacheKey = () => 'bt1-matas-selva1';
     const im = new THREE.InstancedMesh(geoMata(THREE, 4, azarM), mat, N); im.count = 0; im.visible = false; im.frustumCulled = false; pon(im);
     const SECA = MUNDO.seca.map(h => new THREE.Color(h)), VERDE = MUNDO.verde.map(h => new THREE.Color(h)), o = new THREE.Object3D(), c = new THREE.Color();
     const hash = (i, j, k) => { let h = Math.imul(i, 374761393) + Math.imul(j, 668265263) + Math.imul(k, 1274126177) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
@@ -396,6 +460,7 @@ export async function montarEntorno({ THREE, escena, Gr, St, UNIT_SCALE, campo, 
     if (camara) { camara.updateMatrixWorld(); const D = ultimaD = distanciaVista(camara); escena.fog.density = brumaPara(D); matas.mira(camara, D); }   /* BT1: la bruma y la hierba, según lo cerca que mires */
     if (dt > 0) { reloj += dt; uT.value = reloj; }
     if (camara && altoPx) POL_U.uEsc.value = altoPx / (2 * Math.tan(camara.fov * Math.PI / 360));
+    if (S) { pisaTropas(S, Sim, dt); raReloj += dt > 0 ? dt : 0; if (raSucio && (raReloj > 0.25 || !(dt > 0))) { raT.needsUpdate = true; raSucio = false; raReloj = 0; } }   /* SELVA-1: el rastro sube a la gráfica 4 veces por segundo */
     if (!(dt > 0) || !S) return;
     for (let i = 0; i < NP; i++) if (pVida[i] < 1) { pVida[i] = Math.min(1, pVida[i] + dt / 3.2); pPos[i * 3] += pVel[i * 2] * dt; pPos[i * 3 + 2] += pVel[i * 2 + 1] * dt; pPos[i * 3 + 1] += dt * 0.9; }
     for (const u of S.man) {
@@ -410,7 +475,7 @@ export async function montarEntorno({ THREE, escena, Gr, St, UNIT_SCALE, campo, 
   }
 
   /* BT1: para las pruebas (test/graficos-bt1.mjs): el mismo mundo que a pie */
-  if (typeof window !== 'undefined') window.__mundo = { id: MUNDO.id, sol: sol.color.getHexString(), bruma: escena.fog.color.getHexString(), horiz: escena.background.getHexString(), suelo: SUELO_GLSL.length, exposicion: renderer ? renderer.toneMappingExposure : null, densidad: () => escena.fog.density, vista: () => ultimaD, matas: () => matas.im.visible ? matas.im.count : 0 };
+  if (typeof window !== 'undefined') window.__mundo = { rastro: () => { let s = 0, n = 0; for (const v of raD) { s += v; if (v > 40) n++; } return { media: s / raD.length / 255, casillas: n }; }, id: MUNDO.id, sol: sol.color.getHexString(), bruma: escena.fog.color.getHexString(), horiz: escena.background.getHexString(), suelo: SUELO_GLSL.length, exposicion: renderer ? renderer.toneMappingExposure : null, densidad: () => escena.fog.density, vista: () => ultimaD, matas: () => matas.im.visible ? matas.im.count : 0 };
   return { alt, sol, SOL, HORIZ, sombra: { dx: DX, dz: DZ, largo: largoSol }, tick, golpe,
     soltar() {
       for (const o of puestos) { escena.remove(o); if (o.geometry) o.geometry.dispose(); }   /* los árboles (grupos) comparten geometría con el resto del juego: no se sueltan */
