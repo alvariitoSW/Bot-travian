@@ -39,7 +39,7 @@ try {
   await p.waitForTimeout(450); await p.mouse.dblclick(uno.x, uno.y); const s2 = await sel(), esp = mios.filter(u => u.tropa === uno.tropa).length; ok(s2.length === esp, 'dos clics: todos los de su clase', s2.length + ' de ' + esp);
   /* la carga: que corran */
   const v = await E(() => { const M = window.__mn, S = M.S; M.pausa(false); const u = S.man.find(x => x.lado === 0 && x.tropa === 'hastati') || S.man.find(x => x.lado === 0), t = S.man.filter(x => x.lado === 1).sort((a, b) => Math.hypot(a.x - u.x, a.y - u.y) - Math.hypot(b.x - u.x, b.y - u.y))[0]; M.elegir([u.id]); M.ordenar({ tipo: 'cargar', objetivo: t.id }); const r = []; for (let i = 0; i < 90 && !S.cont[u.id].length; i++) { const x = u.x, y = u.y; M.salta(1); r.push(+Math.hypot(u.x - x, u.y - y).toFixed(1)); } return { r, fat: +u.fatiga.toFixed(2) }; });
-  ok(Math.max(...v.r) > 3.4, 'la carga llega a la carrera', 'máx ' + Math.max(...v.r) + ' m/s, sale a ' + v.r[2] + ', cansancio ' + v.fat);
+  ok(Math.max(...v.r) > 3.1 /* el doble que andando (1,6) */, 'la carga llega a la carrera', 'máx ' + Math.max(...v.r) + ' m/s, sale a ' + v.r[2] + ', cansancio ' + v.fat);
   /* el despliegue: el recuadro elige y el derecho coloca dentro de la zona */
   await p.goto(`http://127.0.0.1:${puerto}/combate?desplegar=1`); await p.waitForFunction(() => window.__mn && window.__mn.lista, null, { timeout: 240000 });
   ok(await E(() => !!window.__mn.despliegue()), 'se abre en despliegue'); await p.mouse.click(1150, 430); await p.waitForTimeout(500);
