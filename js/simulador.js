@@ -323,7 +323,7 @@
      Devotio: el cónsul se consagra a los dioses y se lanza solo contra el enemigo (Decio Mus en Vesubio 340 y Sentino 295: Livio 8.9 y 10.28;
      en Ásculo 279 la cuenta Cicerón y es dudosa). Las cifras de moral, licencia de juego. */
   const DECISIONES = {
-    augurio: { antes: true, propia: 0.15, rival: 0, texto: 'El augurio es favorable: las aves vuelan a la derecha. Los tuyos se animan' },
+    augurio: { antes: true, propia: 0.15, rival: 0, texto: 'El augurio es favorable: las aves cruzan por la izquierda, el lado de los buenos presagios en Roma. Los tuyos se animan' /* Cicerón, Sobre la adivinación 2.82: para los romanos, la izquierda; para los griegos, la derecha */ },
     devotio: { antes: false, propia: 0.12, rival: -0.18, texto: 'Devotio: tu general se consagra a los dioses y se lanza solo contra el enemigo. El enemigo vacila' }
   };
   function puede(S, o) {

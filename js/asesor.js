@@ -1,4 +1,6 @@
 /* AQVILA — asesor: lecciones cortas de MECÁNICAS del juego, una cada vez, sin repetir y sin molestar al colocar.
+   Historia (11/12): los consejos de tono los dice Filón, tu secretario, un liberto griego que te llama «patrono» (los libertos llamaban así a su antiguo amo).
+   Filón es inventado: licencia de juego. Los avisos de mecánica (ataques, obras) siguen sin voz, para que se lean rápido.
    Lógica pura (corre en Node). ui.js arma el contexto y pinta; aquí solo se decide cuál toca. */
 (function (root) {
   'use strict';
@@ -9,8 +11,8 @@
     { id: 'riesgo', texto: 'Un riesgo se apaga al construir lo que lo remedia: Construir lo resalta.', cuando: c => !!c.riesgo },
     { id: 'barrio', texto: 'Un barrio sube de nivel si recibe agua, grano y cobijo: no le dejes sin nada.', cuando: c => !!c.barrioSube },
     { id: 'almacen', texto: 'Lo que no cabe en el almacén se pierde al pasar la estación: amplíalo.', cuando: c => !!c.almacenLleno },
-    { id: 'arrabal', texto: 'Las casas fuera de la muralla arden y se anegan antes: levanta muralla.', cuando: c => !!c.arrabal },
-    { id: 'turno', texto: 'El tiempo solo avanza al pulsar «Pasar estación»: piensa antes de pulsarlo.', cuando: c => (c.turnos || 0) >= 1 }
+    { id: 'arrabal', texto: 'Filón: «Lo de fuera de la muralla arde y se inunda antes: levanta muralla»', cuando: c => !!c.arrabal },
+    { id: 'turno', texto: 'Filón: «El tiempo solo corre al pulsar Pasar estación, patrono: piénsalo»', cuando: c => (c.turnos || 0) >= 1 }
   ];
   /* R4: avisos de UNA frase (≤ 80 caracteres, una acción). ui.js y game.js los arman con estas funciones; test/avisos.test.mjs los recorre.
      Si hay dos avisos a la vez, sale el más urgente: PRIORIDAD (de más a menos). */
@@ -18,14 +20,14 @@
   const mes1 = m => { const n = Math.max(1, Math.ceil((m || 0) / 3 - 1e-9)); return n + (n === 1 ? ' estación' : ' estaciones'); };   // ES20: recibe meses, dice estaciones
   const TEXTOS = {
     obras: (nom, mas, tiempo) => 'En obras: ' + nom + (mas ? ' y ' + mas + ' más' : '') + ', faltan ' + tiempo + '.',
-    sinRecursos: () => 'Faltan recursos para nuevas obras: espera a que lleguen.',
+    sinRecursos: () => 'Filón: «No hay con qué pagar más obras, patrono, esperemos la carga»',
     almacen: (res, pct, hay) => ({ materiales: 'Tus materiales llegan', denarios: 'Tus denarios llegan' }[res] || 'Tu ' + res + ' llega') + ' al ' + pct + ' %: coloca ' + (hay ? 'otro almacén.' : 'un almacén.'),
     granero: () => 'Falta un granero: sin él hay hambre en invierno.',
-    tope: () => 'La población está al tope: coloca una obra que traiga una calle.',
+    tope: () => 'Filón: «No cabe un alma más, patrono: pon una obra que abra calle»',
     barrio: (baja, nivel, falta) => (baja ? 'Para seguir siendo ' : 'Para ser ') + nivel + ' falta ' + falta + '.',
     mejora: (mej, nombre) => (mej ? 'Mejora a ' : 'Coloca: ') + nombre + ': ya tienes los recursos.',
     arrabal: (n, piedra) => 'Tu arrabal tiene ' + n + ' casas sin muralla' + (piedra ? ' de piedra' : '') + ': levántala.',
-    tranquila: () => 'Estación tranquila: aprovecha para ampliar la ciudad.',
+    tranquila: () => 'Filón: «Ni un mensajero en tres meses, patrono: buen momento para obras»',
     constructores: () => 'Pon a trabajar a los constructores.',
     refuerza: ciudad => 'Refuerza ' + ciudad + ' antes de que acabe la estación.',
     llega: (fac, n, ciudad) => fac + ' (' + n + ' hombres) llega a ' + ciudad + ' al acabar esta estación.',
@@ -33,7 +35,7 @@
     seAcaba: (grano, meses) => (grano ? 'El grano' : 'Los denarios') + ' se acaban en ' + mes1(meses) + '.',
     sinObras: (lista, mas) => 'Sin obras en cola: ' + lista + (mas ? '…' : '') + '.',
     llenoAlm: lista => 'Almacén lleno (' + lista + '): gasta lo que sobra.',
-    favor: () => 'Senado: favor bajo, sin tratados ajenos ni levas extra.',
+    favor: () => 'Filón: «El Senado te mira mal, patrono: ni tratados ni levas extra»',
     mision: (nom, quedan, falta) => nom + ' (' + mes1(quedan) + '): ' + falta.replace(/\.$/, '') + '.',
     perdido: lista => 'Perdido por almacén lleno: ' + lista + '.',
     cierre: (nom, sobra, cabe, per, completo) => nom + ': sobran ' + sobra + ', caben ' + cabe + ', se perderán ' + per + (completo ? ' si no lo gastas.' : '.'),
@@ -45,7 +47,7 @@
     misionMal: nom => 'Misión fallida: ' + nom + '.',
     crecida: n => 'Crecida: el río puede llevarse ' + n + (n === 1 ? ' construcción' : ' construcciones') + ': no edifiques en la zona azul.',
     fuego: n => 'Riesgo de incendio en ' + n + (n === 1 ? ' casa' : ' casas') + ': pon una fuente cerca.',
-    hambre: ya => ya ? 'Hay hambre de invierno: coloca un granero para el próximo.' : 'Sin granero habrá hambre en invierno: coloca uno antes de diciembre.'
+    hambre: ya => ya ? 'Filón: «Este invierno hay hambre, patrono: pon un granero para el próximo»' : 'Filón: «Sin granero pasaremos hambre, patrono: ponlo antes de diciembre»'
   };
   /* siguiente(ajustes, ctx) -> lección o null. No escribe nada. */
   function siguiente(a, ctx) {

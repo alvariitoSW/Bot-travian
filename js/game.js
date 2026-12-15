@@ -1514,6 +1514,33 @@
       G.log('📜 ' + ev.y + ' a.C. — ' + ev.t, 'hist');
       emit('event', ev);
     });
+    rumores(s, year, hechos);
+    ligustino(s, year);
+  }
+  /* I3 (historia, 11/12): los Ligustinos (D.LIGUSTINO). Una vez al año mira tus batallas y escribe en la Crónica. s.lig se crea al aparecer Numerio
+     (tras tu primera batalla): f = fase (alta, veterano, centurion, muerto), y0 = año en que entró, b/w = batallas y victorias que ya contó. */
+  function ligustino(s, year) {
+    const L = D.LIGUSTINO, st = s.stats; if (!L || !st || s.polis) return;
+    const di = (k) => G.log('🛡️ ' + L[k], 'hist');
+    if (!s.lig) { if (st.battles < 1) return; s.lig = { f: year > L.nietoAnio ? 'alta' : 'ninguno', y0: year, b: st.battles, w: st.wins }; if (s.lig.f === 'alta') { di('alta'); return; } }   // tras 200 a.C. ya no entra Numerio
+    const g = s.lig, perdidas = (st.battles - st.wins) - (g.b - g.w), ganadas = st.wins - g.w;
+    g.b = st.battles; g.w = st.wins;
+    if (g.f === 'alta' && perdidas > 0) { g.f = 'muerto'; di('muerte'); }
+    else if (g.f === 'alta' && ganadas > 0) { g.f = 'veterano'; di('victoria'); }
+    else if (g.f === 'veterano' && g.y0 - year >= L.centurionAnios) { g.f = 'centurion'; di('centurion'); }
+    if (!g.nieto && year <= L.nietoAnio) { g.nieto = 1; di(g.f === 'muerto' ? 'nietoHuerfano' : g.f === 'ninguno' ? 'nietoSolo' : 'nieto'); }
+    if (g.nieto && !g.discurso && year <= L.discursoAnio) { g.discurso = 1; di('discurso'); }
+  }
+  /* I5 (historia, 11/12): rumor del Foro un año antes de cada hecho de la región (D.RUMORES). s.rum guarda los dichos; partidas viejas lo crean aquí. */
+  function rumores(s, year, hechos) {
+    if (!D.RUMORES) return;
+    for (const r of D.RUMORES) {
+      if (year !== r.ev + 1 || (s.rum && s.rum[r.ev])) continue;
+      if (!s.rum || typeof s.rum !== 'object') s.rum = {};   // se crea solo al primer rumor: la partida nueva no cambia
+      s.rum[r.ev] = 1;
+      if (hechos && hechos.indexOf(r.ev) < 0) continue;
+      G.log('🗣️ En el Foro se dice: ' + r.x, 'hist');
+    }
   }
 
   /* CDe4-CE5: indemnizaciones de paz (s.indem[f] = plan de ESTEANO.indemnizacion). El año se cuenta en años transcurridos (sube), no en a.C. (baja). */
