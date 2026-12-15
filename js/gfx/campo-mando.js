@@ -158,8 +158,9 @@ const sendaX = z => 150 + 42 * Math.sin(z * 0.005 + 1) + 14 * Math.sin(z * 0.017
    desde arriba; el matorral, en las lomas de fuera del llano */
 const GLSL_ESCALA = `float dSenda(vec2 p){ return min(abs(p.y - sendaZ(p.x)), abs(p.x - sendaX(p.y))); }
 float anchoSenda(){ return 1.0 + 0.003 * distance(vW, cameraPosition); }   /* la anchura que se ve: 2 m de cerca; de lejos, algo más, para que se lea */
-float mascaraSenda(vec2 p, float n){ float w = anchoSenda(); return 1.0 - smoothstep(w, w * 2.6, dSenda(p) + (n - 0.5) * 2.2); }
-float orillaSenda(vec2 p, float n){ float w = anchoSenda(); return 1.0 - smoothstep(w * 2.4, w * 5.5, dSenda(p) + (n - 0.5) * 2.2); }
+float gW, gD;   /* BT8: la distancia a la senda, una sola vez (orillaSenda va siempre detras) */
+float mascaraSenda(vec2 p, float n){ gW = anchoSenda(); gD = dSenda(p); return 1.0 - smoothstep(gW, gW * 2.6, gD + (n - 0.5) * 2.2); }
+float orillaSenda(vec2 p, float n){ return 1.0 - smoothstep(gW * 2.4, gW * 5.5, gD + (n - 0.5) * 2.2); }
 float lejania(vec2 p){ return smoothstep(700.0, 950.0, max(abs(p.x), abs(p.y) * 1.6)); }
 `;
 const masSenda = (x, z) => 1 - suave(1.0, 2.6, Math.min(Math.abs(z - sendaZ(x)), Math.abs(x - sendaX(z))) + (ruido(x * 0.013 + 0.3, z * 0.013 + 0.3, 2) - 0.5) * 2.2);
@@ -184,7 +185,7 @@ export async function montarEntorno({ THREE, escena, Gr, St, UNIT_SCALE, campo, 
   /* relleno desde detrás de la cámara (el cielo que rebota): sin él las espaldas, lejos del sol, quedarían negras */
   pon(new THREE.DirectionalLight(MUNDO.relleno[0], MUNDO.relleno[1]), 'luz').position.set(MUNDO.relleno[2], MUNDO.relleno[3], MUNDO.relleno[4]);
 
-  const cargar = n => new THREE.TextureLoader().loadAsync(ARTE(n)).then(t => { t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; texs.push(t); return t; }).catch(() => null);
+  const cargar = n => new THREE.TextureLoader().loadAsync(ARTE(n)).then(t => { t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 2; texs.push(t); return t; }).catch(() => null);
   const [tSeca, tVerde, tTierra, tRoca, tCielo] = await Promise.all(['hierba_seca.jpg', 'hierba_verde.jpg', 'tierra.jpg', 'roca.jpg', 'cielo.jpg'].map(cargar));
   const uRuido = { value: texRuido(THREE) }; texs.push(uRuido.value);
   const BRUMA = escena.fog.color.clone();
@@ -281,7 +282,7 @@ export async function montarEntorno({ THREE, escena, Gr, St, UNIT_SCALE, campo, 
     }
     const b = document.createElement('canvas'); b.width = b.height = N; const gb = b.getContext('2d'); gb.filter = 'blur(2.5px)';
     for (const ox of [-N, 0, N]) for (const oy of [-N, 0, N]) gb.drawImage(a, ox, oy);
-    const t = new THREE.CanvasTexture(b); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; uPincel.value = t; texs.push(t);
+    const t = new THREE.CanvasTexture(b); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 2; uPincel.value = t; texs.push(t);
   }
   const uRioB = { value: rioBase }, GLSL_RIO = RIO ? `
       { float dr = abs(p.x - (uRioB + 26.0 * sin(p.y * 0.0065 + 0.8) + 9.0 * sin(p.y * 0.019))) + (n3 - 0.5) * 7.0;
@@ -476,23 +477,20 @@ export async function montarEntorno({ THREE, escena, Gr, St, UNIT_SCALE, campo, 
   const gPol = new THREE.BufferGeometry(); gPol.setAttribute('position', new THREE.BufferAttribute(pPos, 3)); gPol.setAttribute('aVida', new THREE.BufferAttribute(pVida, 1)); gPol.setAttribute('aTam', new THREE.BufferAttribute(pTam, 1));
   const POL_U = { ...THREE.UniformsUtils.clone(THREE.UniformsLib.fog), uSol: { value: SOL }, uEsc: { value: 400 } };
   const polvo = new THREE.Points(gPol, new THREE.ShaderMaterial({ uniforms: POL_U, transparent: true, depthWrite: false, fog: true,
-    vertexShader: `attribute float aVida, aTam; uniform float uEsc; uniform vec3 uSol; varying float vA; varying float vLuz; varying vec2 vAl;
-      #include <fog_pars_vertex>
+    vertexShader: `attribute float aVida, aTam; uniform float uEsc; uniform vec3 uSol, fogColor; uniform float fogDensity; varying vec4 vC; varying vec2 vAl;
+      #include <tonemapping_pars_fragment>
       void main(){ vec4 mvPosition = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * mvPosition;
-        float t = clamp(aVida, 0.0, 1.0); vA = t < 1.0 ? smoothstep(0.0, 0.15, t) * (1.0 - t) * mix(0.05, 1.0, smoothstep(16.0, 70.0, -mvPosition.z)) : 0.0;   /* UNA-1: de cerca el polvo se aclara y deja ver el duelo. BT2: más lejos (16–70 m): en la vista del oficial velaba todo */
+        float t = clamp(aVida, 0.0, 1.0), vA = t < 1.0 ? smoothstep(0.0, 0.15, t) * (1.0 - t) * mix(0.05, 1.0, smoothstep(16.0, 70.0, -mvPosition.z)) : 0.0;   /* UNA-1: de cerca el polvo se aclara y deja ver el duelo. BT2: más lejos (16–70 m): en la vista del oficial velaba todo */
         gl_PointSize = t < 1.0 ? min(aTam * (0.6 + 1.4 * t) * uEsc / max(1.0, -mvPosition.z), uEsc * 0.22) : 0.0; vAl = vec2(position.y, gl_PointSize * max(1.0, -mvPosition.z) / uEsc);   /* BT2: tope de tamaño: una nube pegada a la cámara llenaba la pantalla y ahogaba la tarjeta gráfica */
-        vec3 vista = normalize(position - cameraPosition); vLuz = pow(max(dot(vista, normalize(vec3(uSol.x, 0.3, uSol.z))), 0.0), 3.0);
-        #include <fog_vertex>
+        vec3 vista = normalize(position - cameraPosition); float luz = pow(max(dot(vista, normalize(vec3(uSol.x, 0.3, uSol.z))), 0.0), 3.0);
+        /* BT8: el color, el tono y la bruma, una vez por mota y no en cada pixel: son iguales en toda ella */
+        vec3 c = CustomToneMapping(mix(vec3(0.36, 0.28, 0.18), vec3(0.5, 0.39, 0.24), luz));   /* BT7: polvo de tierra, no niebla blanca */
+        c = mix(c * 12.92, 1.055 * pow(max(c, vec3(0.0)), vec3(0.41666)) - 0.055, step(vec3(0.0031308), c));
+        c = mix(c, fogColor, 1.0 - exp(-fogDensity * fogDensity * mvPosition.z * mvPosition.z)); vC = vec4(c, vA * 0.2);
       }`,
-    fragmentShader: `varying float vA; varying float vLuz; varying vec2 vAl;
-      #include <fog_pars_fragment>
-      void main(){ vec2 q = gl_PointCoord - 0.5; float r = dot(q, q) * 4.0; if (r > 1.0) discard;
-        vec3 c = mix(vec3(0.36, 0.28, 0.18), vec3(0.5, 0.39, 0.24), vLuz);   /* BT7: polvo de tierra, no niebla blanca; y se deshace al llegar al suelo en vez de cortarse */
-        float h = vAl.x + (0.5 - gl_PointCoord.y) * vAl.y;
-        gl_FragColor = vec4(c, vA * 0.2 * (1.0 - r) * (1.0 - r) * smoothstep(-0.2, 2.4, h));
-        #include <tonemapping_fragment>
-        #include <colorspace_fragment>
-        #include <fog_fragment>
+    fragmentShader: `varying vec4 vC; varying vec2 vAl;
+      void main(){ vec2 q = gl_PointCoord - 0.5; float r = max(0.0, 1.0 - dot(q, q) * 4.0);
+        gl_FragColor = vec4(vC.rgb, vC.a * r * r * smoothstep(-0.2, 2.4, vAl.x + (0.5 - gl_PointCoord.y) * vAl.y));   /* BT7: se deshace al llegar al suelo en vez de cortarse */
       }` }));
   polvo.frustumCulled = false; polvo.renderOrder = 4; pon(polvo, 'polvo');
   let sigP = 0; const antes = new Map();
