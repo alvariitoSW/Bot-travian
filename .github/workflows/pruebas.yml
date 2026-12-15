@@ -1,0 +1,85 @@
+# Pruebas y publicar (regla del usuario, 15/12): las pruebas pasan solas en GitHub, sin usar el PC del jugador.
+# - En cada subida a cualquier rama: jueces (lógica + recorrido en navegador con render por software).
+# - En main, además: pone solo el número de versión y las novedades (gobierno/publicar.mjs) y pasa la liga de bots largos.
+name: Pruebas y publicar
+
+on:
+  push:
+  workflow_dispatch:
+
+concurrency:
+  group: pruebas-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  publicar:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: ¿Esta subida ya trae su número de versión?
+        id: mira
+        run: |
+          antes='${{ github.event.before }}'
+          if [ -z "$antes" ] || ! git cat-file -e "$antes" 2>/dev/null; then echo "poner=no" >> "$GITHUB_OUTPUT"; exit 0; fi
+          v0=$(git show "$antes:sw.js" | grep -o "aqvila-v[0-9]*" | head -1)
+          v1=$(grep -o "aqvila-v[0-9]*" sw.js | head -1)
+          # solo si cambió algo del juego (no solo documentos de gobierno)
+          if git diff --name-only "$antes" HEAD | grep -qvE '^(gobierno/|\.github/|test/|README|CLAUDE)'; then cambio=si; else cambio=no; fi
+          if [ "$v0" = "$v1" ] && [ "$cambio" = si ]; then echo "poner=si" >> "$GITHUB_OUTPUT"; else echo "poner=no" >> "$GITHUB_OUTPUT"; fi
+          echo "antes $v0, ahora $v1, cambio de juego: $cambio"
+      - name: Poner número de versión y novedades
+        if: steps.mira.outputs.poner == 'si'
+        run: |
+          node gobierno/publicar.mjs
+          node test/novedades.test.mjs
+          git config user.name "aqvila-publicar"
+          git config user.email "aqvila-publicar@users.noreply.github.com"
+          v=$(grep -o "aqvila-v[0-9]*" sw.js | head -1)
+          git add -A sw.js js/novedades.js gobierno/novedades
+          git commit -m "Publicar ${v#aqvila-}: número de versión y novedades"
+          git push origin HEAD:main
+
+  pruebas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Navegador para las pruebas de pantalla
+        run: |
+          npm i --no-save --no-package-lock playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: Jueces
+        run: node gobierno/jueces.mjs
+      - name: Guardar capturas e informe
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: capturas-${{ github.sha }}
+          path: |
+            gobierno/capturas/
+            gobierno/capturas-polis/
+          if-no-files-found: ignore
+          retention-days: 14
+
+  liga:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Liga de bots largos (investigador, ajustes, partidas a medias)
+        run: node gobierno/jueces.mjs --liga

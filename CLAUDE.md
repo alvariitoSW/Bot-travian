@@ -60,6 +60,12 @@ Cómo se trabaja cada sesión: §7 (gobierno).
 - Rama de trabajo: `claude/roman-strategy-mobile-game-bx9oq2` (desde ella se publica el juego), salvo que la sesión
   asigne otra. Solo se sube una tarea terminada y con los jueces en APTO: lo que se sube, se publica.
 - No crear PR salvo que el usuario lo pida.
+- **Publicar** (usuario, 15/12): el juego es `main`. Lo que pasa todas las pruebas entra solo, sin esperar su «sí»; él quita
+  después lo que no le guste. Máx. 2 trabajos abiertos; cada rama nace de `main` y vuelve en ≤ 2 días.
+  Las ramas **no** tocan el número de caché de `sw.js` ni `js/novedades.js`: dejan sus frases en `gobierno/novedades/<rama>.txt`
+  y `gobierno/publicar.mjs` (lo corre sola la Action «Pruebas y publicar» al llegar a main) pone número y novedades.
+  Las pruebas pasan solas en GitHub Actions con cada subida (`.github/workflows/pruebas.yml`); el vigía diario
+  (`vigia.yml`) avisa en la incidencia «Vigía diario» de ramas paradas, pruebas en rojo o más de 2 trabajos abiertos.
 
 ## 6. Redacción
 Todo en español (interfaz, comentarios, documentos). Frases cortas. Los botones dicen lo que hacen.

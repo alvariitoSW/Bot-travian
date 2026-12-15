@@ -1,0 +1,55 @@
+# Vigía diario (regla del usuario, 15/12): cada mañana avisa si
+#  - hay ramas con trabajo sin unir a main desde hace más de 2 días,
+#  - las pruebas de main están en rojo,
+#  - hay más de 2 trabajos abiertos a la vez.
+# Escribe el parte en una incidencia fija «Vigía diario» (una línea nueva cada día; GitHub manda aviso).
+name: Vigía diario
+
+on:
+  schedule:
+    - cron: '0 6 * * *'   # 07:00 en España (invierno)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+  actions: read
+
+jobs:
+  vigia:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const DIA = 86400000, ahora = Date.now();
+            const ramas = await github.paginate(github.rest.repos.listBranches, { owner, repo, per_page: 100 });
+            const paradas = [], abiertas = [];
+            for (const r of ramas) {
+              if (r.name === 'main') continue;
+              let c;
+              try { c = (await github.rest.repos.compareCommits({ owner, repo, base: 'main', head: r.name })).data; } catch (e) { continue; }
+              if (!c.ahead_by) continue;
+              const ult = c.commits.length ? new Date(c.commits[c.commits.length - 1].commit.committer.date).getTime()
+                : new Date((await github.rest.repos.getBranch({ owner, repo, branch: r.name })).data.commit.commit.committer.date).getTime();
+              const dias = Math.floor((ahora - ult) / DIA);
+              const fila = `\`${r.name}\`: ${c.ahead_by} cambios sin unir, último hace ${dias} d`;
+              if (ahora - ult > 2 * DIA) paradas.push(fila); else abiertas.push(fila);
+            }
+            const runs = (await github.rest.actions.listWorkflowRuns({ owner, repo, workflow_id: 'pruebas.yml', branch: 'main', per_page: 5 })).data.workflow_runs;
+            const ultima = runs.find(x => x.status === 'completed');
+            const rojo = ultima && ultima.conclusion !== 'success';
+            const avisos = [];
+            if (paradas.length) avisos.push(`**${paradas.length} ramas paradas** (más de 2 días sin unir):\n` + paradas.map(x => '- ' + x).join('\n'));
+            if (rojo) avisos.push(`**Pruebas de main en rojo**: ${ultima.html_url}`);
+            if (abiertas.length > 2) avisos.push(`**${abiertas.length} trabajos abiertos** (tope 2):\n` + abiertas.map(x => '- ' + x).join('\n'));
+            const fecha = new Date().toISOString().slice(0, 10);
+            const parte = `### Vigía ${fecha}\n` + (avisos.length ? avisos.join('\n\n') : 'Todo en orden: nada parado, pruebas en verde, como mucho 2 trabajos abiertos.')
+              + (abiertas.length && abiertas.length <= 2 ? '\n\nTrabajos abiertos:\n' + abiertas.map(x => '- ' + x).join('\n') : '');
+            core.summary.addRaw(parte).write();
+            const TIT = 'Vigía diario';
+            const abiertasIss = await github.paginate(github.rest.issues.listForRepo, { owner, repo, state: 'open', per_page: 100 });
+            let iss = abiertasIss.find(i => i.title === TIT && !i.pull_request);
+            if (!iss) iss = (await github.rest.issues.create({ owner, repo, title: TIT, body: 'Parte diario de ramas, pruebas y trabajos abiertos. Cada mañana se añade un comentario.' })).data;
+            await github.rest.issues.createComment({ owner, repo, issue_number: iss.number, body: parte });
