@@ -1541,6 +1541,29 @@ body.contemplando .mlabels, body.contemplando #toasts, body.contemplando #pausa 
 .sn6-h { grid-area: h; height: 6px; margin-right: 34px; } .sn6-hn { grid-area: h; justify-self: end; font: 700 12px var(--libro); }
 .sn6-p { grid-area: p; font-size: 12.5px; color: #4a3416; }
 .sn6-fam { grid-template-areas: "u n e"; background: rgba(184, 134, 11, .14); }
+/* CP1: los motivos del humor y de la felicidad, con su número */
+.sn6-b { grid-template-areas: "u n e" "h h h" "p p p" "g g g" "x x x" "m m m"; }
+.sn6-g.sn6-x { grid-area: x; }
+.cp-fama { margin: 2px 0 8px; padding: 6px 8px; border-radius: 4px; background: rgba(184, 134, 11, .12); border: 1px solid rgba(60, 35, 10, .25); font-size: 13px; }   /* RC1-A */
+.cp-fama small { display: block; color: #6b5a48; }
+.cp-civil { margin: 4px 0 8px; padding: 6px 8px; border-radius: 4px; background: rgba(160, 30, 20, .14); border: 1px solid rgba(140, 30, 20, .45); font-size: 13px; }   /* RC1-F */
+.cp-civil small { display: block; color: #5a2a20; }   /* RC1-B: la manía del bando */
+.sn6-g { grid-area: g; font-size: 12px; color: #6b5a48; font-style: italic; }
+.sn6-b .cp-mot { grid-area: m; margin-top: 2px; }
+.cp-mot { display: flex; flex-direction: column; gap: 2px; }
+.cp-mot > div { display: flex; justify-content: space-between; gap: 8px; padding: 2px 6px; border-radius: 4px; font-size: 12.5px; line-height: 1.3; }
+.cp-mot > div span { overflow: clip; text-overflow: ellipsis; }
+.cp-mot > div b { white-space: nowrap; font-weight: 700; }
+.cp-mot .mas { background: rgba(90, 160, 90, .16); } .cp-mot .mas b { color: #3d7a3d; }
+.cp-mot .menos { background: rgba(179, 38, 30, .13); } .cp-mot .menos b { color: #b3261e; }
+.cp-por { margin: 4px 0 2px; } .cp-por small { display: block; font-size: 11.5px; opacity: .8; margin-bottom: 2px; }
+#cmenu .cm-ed span.cm-cp { display: flex; flex-direction: column; gap: 1px; white-space: normal; color: #e9dcc0; font-weight: 400; font-size: 11px; line-height: 1.2; text-align: left; width: 100%; margin-top: 2px; border-top: 1px solid rgba(233, 220, 192, .2); padding-top: 3px; }
+#cmenu .cm-cp i { font-style: normal; } #cmenu .cm-cp i b { font-size: 11px; font-weight: 700; white-space: nowrap; }
+#cmenu .cm-cp i.mas b { color: #8fd18f; } #cmenu .cm-cp i.menos b { color: #ff8a7e; }
+.cp-ed { margin-top: 8px; } .cp-ed small { font-size: 11.5px; opacity: .8; }
+.cp-ed .impb { flex-wrap: wrap; } .cp-ed .impb .chip { flex: 1 1 45%; white-space: normal; }
+.cp-ed .impb .chip:disabled { opacity: .45; } .cp-ed-d { display: block; margin-top: 3px; line-height: 1.3; }
+.imp .cp-mot .mas b { color: #7fd17f; } .imp .cp-mot .menos b { color: #ff8a7e; }
 .sn6-fal { display: flex; flex-direction: column; gap: 1px; font-size: 12.5px; color: #4a3416; padding: 2px 4px; } .sn6-fal b { color: #2a1a06; }
 
 /* ======== MN1 · Barra de seis (Ciudad · Senado · Saber · Tropas · Mapa · Imperio). Sin modos ======== */

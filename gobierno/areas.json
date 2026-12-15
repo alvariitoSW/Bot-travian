@@ -166,7 +166,15 @@
           "test/es3-tiro.test.mjs",
           "test/es3-combinada.test.mjs",
           "test/es4-asculo.test.mjs",
-          "test/registro-lleva.test.mjs"
+          "test/registro-lleva.test.mjs",
+          "test/viva-batalla.test.mjs",
+          "test/viva-caidos.test.mjs",
+          "test/viva-camara.test.mjs",
+          "test/viva-golpes.test.mjs",
+          "test/viva-ordenes.test.mjs",
+          "test/viva-ritmo.test.mjs",
+          "test/viva-suena.test.mjs",
+          "test/viva-vida.test.mjs"
         ],
         "navegador": [
           "gobierno/jueces.mjs --area batallas",

@@ -6,6 +6,7 @@
    Histórico: dictamen en gobierno/historia/tiber-ostia-roma.md (toba, madera, terracota; nada de mármol, puentes de piedra ni velas latinas). */
 import * as THREE from '../vendor/three.module.min.js';
 import { fijar as fluidez } from './fluidez.js';
+import './sonido.js'; // un solo grifo: window.Sonido (contexto y maestro compartidos)
 
 const R = window.TiberRuta;
 const Q = new URLSearchParams(location.search);
@@ -643,8 +644,8 @@ const Snd = (function () {
   function iniciar() {
     try {
       if (ctx) { if (ctx.state === 'suspended') ctx.resume(); return; }
-      const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
-      ctx = new AC(); master = ctx.createGain(); master.gain.value = 0.75; master.connect(ctx.destination);
+      const So = window.Sonido; const c = So && So.contexto(); if (!c || !So.maestro) return;
+      ctx = c; master = ctx.createGain(); master.gain.value = 0.75; master.connect(So.maestro);
       let s = ctx.createBufferSource(); s.buffer = ruido(4, true); s.loop = true;
       let f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 520; gAgua = ctx.createGain(); gAgua.gain.value = 0.32; s.connect(f); f.connect(gAgua); gAgua.connect(master); s.start();
       s = ctx.createBufferSource(); s.buffer = ruido(3, false); s.loop = true;

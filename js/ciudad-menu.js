@@ -88,10 +88,12 @@ export function crearMenu(ctx) {
     const pronto = Object.keys(D.OBRAS_PRONTO).filter(id => D.OBRAS_PRONTO[id].fam === f);
     const fichas = reales.map(id => {
       const i = ctx.info(id), cara = !i.enObra && !!i.ini && !ctx.puede(i.ini), est2 = i.cerrada ? 'cerrada' : i.enObra ? 'en obra' : i.ya ? 'ya ampliada' : '';
-      return '<button type="button" class="cm-ed' + (i.cerrada ? ' cerrada' : '') + (cara ? ' cara' : '') + (i.enObra ? ' obra' : '') + '" data-cm="ed" data-id="' + id + '"' + (i.cerrada ? ' title="' + esc(i.cerrada) + '"' : '') + '>' + foto(id, f) + '<b>' + esc(i.nombre) + '</b><span>' + (est2 || (i.coste ? ctx.coste5(i.coste) : '')) + '</span></button>';
+      return '<button type="button" class="cm-ed' + (i.cerrada ? ' cerrada' : '') + (cara ? ' cara' : '') + (i.enObra ? ' obra' : '') + '" data-cm="ed" data-id="' + id + '"' + (i.cerrada ? ' title="' + esc(i.cerrada) + '"' : '') + '>' + foto(id, f) + '<b>' + esc(i.nombre) + '</b><span>' + (est2 || (i.coste ? ctx.coste5(i.coste) : '')) + '</span>' + precioCP(i.precio) + '</button>';
     }).concat(pronto.map(id => '<button type="button" class="cm-ed pronto" data-cm="pronto" data-id="' + id + '" aria-disabled="true">' + foto(id, null) + '<b>' + esc(D.OBRAS_PRONTO[id].n) + '</b><span class="cm-sello">Pronto</span></button>'));
     hoja.innerHTML = '<div class="cm-cab"><button type="button" data-cm="atras">‹ Familias</button><b>' + esc(nom) + '</b><button type="button" data-cm="x" aria-label="Cerrar">✕ Cerrar</button></div><div class="cm-eds">' + (fichas.join('') || '<p class="cm-vacio">Aún no hay nada aquí.</p>') + '</div>';
   }
+  // CP3: lo que da y lo que cuesta cada obra, en líneas cortas con su número
+  const precioCP = l => !l || !l.length ? '' : '<span class="cm-cp">' + l.map(x => '<i class="' + (x.d > 0 ? 'mas' : x.d < 0 ? 'menos' : '') + '">' + esc(x.t) + (x.d ? ' <b>' + (x.d > 0 ? '+' : '−') + Math.abs(x.d) + '</b>' : '') + '</i>').join('') + '</span>';
   function pinta() { est.fam ? pintaFamilia(est.fam) : pintaFamilias(); }
   function abrir() { est.fam = null; est.sub = null; pinta(); hoja.hidden = false; btn.classList.add('on'); barra.classList.add('oculta'); }
   function cerrar() { if (hoja.hidden) return; hoja.hidden = true; est.fam = null; est.sub = null; btn.classList.remove('on'); barra.classList.remove('oculta'); }

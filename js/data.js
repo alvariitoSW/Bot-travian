@@ -186,6 +186,33 @@
     cubos: { n: 'Cubos contra el fuego', i: '🪣', d: 'Cuando prende un incendio, mandas cubos: cada casa en llamas se salva según lo cerca que esté el agua (fuente o río).' }
   };
   /* Racionar el grano (CN13a): gasta menos y el pueblo lo nota. Es la ración de la ciudad (c.rac); no es el «hambre» del invierno (E.hambre) ni la de G.tick (grano agotado). */
+  /* CP2 (propuesta 11, licencia de juego): un edicto por ciudad, que da algo y cuesta algo. f = felicidad; grano, comercio e imp multiplican cosecha, comercio e impuestos;
+     come multiplica lo que come la ciudad; acto = lo que cuenta para el Senado al proclamarlo (G.senadoActo). Se cambia como mucho cada EDICTO_PAUSA meses. */
+  D.EDICTOS = {
+    pan: { n: 'Pan para la plebe', i: '🍞', f: 5, come: 1.15, acto: 'grano', d: 'La plebe come más barato: +5 de felicidad, pero la ciudad gasta un 15 % más de grano.' },
+    diezmo: { n: 'Diezmo del grano', i: '🌾', f: -4, grano: 1.12, d: 'Se cobra en grano: +12 % de cosecha, −4 de felicidad.' },
+    feria: { n: 'Feria franca', i: '⚖️', comercio: 1.25, imp: 0.85, d: 'Mercado sin tasas: +25 % de comercio, −15 % de impuestos.' },
+    // RC1-H: paga denarios cada mes; al cerrar la estación, el bando más enfadado de la sala recibe humor. Concordia como culto y templo (Camilo, 367 a.C.): Ovidio, Fastos 1.641–644; Plutarco, Camilo 42. Cifras: licencia de juego.
+    concordia: { n: 'Concordia', i: '🕊️', paga: 25, humor: 3, d: 'Regalos y banquetes: cuesta 25 denarios al mes y cada estación calma al bando más enfadado del Senado (+3).' }
+  };
+  D.EDICTO_PAUSA = 12;
+  /* RC1-A (licencia de juego): Fama de Roma. Puntos = ciudades tuyas + victorias de toda la partida. Cada nivel deja tener más tribunos (trib, sobre el tope de siempre)
+     y más edictos a la vez (edictos), pero la paga de las tropas sube (paga) y cada estación todos los bandos pierden humor (humor): cuanto más grande es Roma, más quiere cada familia.
+     La idea de que la expansión enriquece a unos pocos y tensa la República, histórica (Salustio, Yugurta 41; Apiano, Guerras civiles 1.7); niveles y cifras, invención del juego. */
+  /* RC1-F (propuesta 5): guerra civil con aviso. Solo puede estallar con fama >= fama, cuando un bando tiene >= esc de la sala y su humor es <= humor.
+     Nunca en los primeros proteccion meses ni en los proteccion meses tras otra. aviso = meses entre el aviso y el estallido.
+     Final: los bandos de secesion se llevan hasta ciudades ciudades (vuelven a sus dueños de antes); los demás luchan por Roma: deserta desercion de tus tropas y eliges pactar o aplastar.
+     Historia: Sila marcha sobre Roma (88 a.C.; Apiano, Guerras civiles 1.55–60; Plutarco, Sila 9) y Sertorio se hace fuerte en Hispania (Plutarco, Sertorio 6–14). Cifras: licencia de juego. */
+  D.CIVIL = { fama: 4, esc: 0.35, humor: 30, aviso: 12, proteccion: 120, secesion: ['pro', 'ita'], ciudades: 2, desercion: 0.3,
+    pactar: { denarios: 300, humor: 55 }, aplastar: { desercion: 0.15, humor: 15, otros: 4 } };
+  D.FAMA = [
+    { n: 'Ciudad del Lacio', desde: 0, trib: 0, edictos: 2, paga: 1, humor: 0 },
+    { n: 'Cabeza del Lacio', desde: 5, trib: 0, edictos: 3, paga: 1, humor: 0 },   // el primer paso solo da
+    { n: 'Señora de Italia', desde: 9, trib: 1, edictos: 4, paga: 1.06, humor: -1 },
+    { n: 'Potencia del mar', desde: 14, trib: 1, edictos: 5, paga: 1.1, humor: -1 },
+    { n: 'Rival de los reyes', desde: 20, trib: 2, edictos: 7, paga: 1.15, humor: -2 },
+    { n: 'Dueña del Mediterráneo', desde: 27, trib: 3, edictos: 9, paga: 1.2, humor: -2 }
+  ];
   D.RACION = { normal: { n: 'Ración normal', grano: 1, f: 0, d: 'Come todo el mundo.' }, escasa: { n: 'Ración escasa', grano: 0.7, f: -8, d: 'Un 30 % menos de grano; el pueblo se queja.' } };
   /* El arca del foro cuenta lo que el tope del almacén va a hacer perder. valor = denarios que vale cada unidad (mercado); umbrales = fracción del tope (en denarios) para los niveles 1 a 4. */
   D.ARCA = { valor: { materiales: 0.55, hierro: 0.8, grano: 0.5, denarios: 1 }, umbrales: [0.02, 0.1, 0.25, 0.5], pide: 3 };
@@ -257,12 +284,12 @@
   const inv = (id, n, i, rama, edad, req, excl, cost, time, ef, eureka, fuente, dictamen) => { const o = { id, n, i, rama, edad, req, excl, cost, time, ef, fuente, dictamen }; if (eureka) o.eureka = eureka; return o; };
   const IV = [
     inv('griego', 'Preceptores griegos', '📜', 'of', 1, [{ b: ['foro', 1] }], [], invC(90, 50, 10), 12, { abre: 'escuela' }, 0, 'Suetonio, De grammaticis 1; Cicerón, Bruto 72: Livio Andronico, griego de Tarento, enseña hacia 272 a.C. La Escuela como edificio es licencia de juego.', 'probable'),
-    inv('apio', 'Obras de Apio Claudio', '🛣️', 'of', 1, [{ b: ['foro', 1] }], [], invC(230, 60, 20), 20, { viajeTierra: { resta: 3, sobre: 3 }, popCap: 1.05 }, 0, 'Livio 9.29; Frontino, De aquaeductu 4-6: Vía Apia y Aqua Appia (312 a.C.). Cifras: licencia de juego.', 'probable'),
+    inv('apio', 'Obras de Apio Claudio', '🛣️', 'of', 1, [{ b: ['foro', 1] }], [], invC(230, 60, 20), 20, { viajeTierra: { resta: 3, sobre: 3 }, popCap: 1.05, senado: 0.9 }, 0, 'Livio 9.29; Frontino, De aquaeductu 4-6: Vía Apia y Aqua Appia (312 a.C.). RC1-G: el mismo Apio, orador que torció al Senado contra la paz de Pirro (Plutarco, Pirro 18–19), abarata los tratos del Senado. Cifras: licencia de juego.', 'probable'),
     inv('castra', 'Campamento y disciplina', '⛺', 'gu', 1, [{ b: ['cuartel', 1] }], [], invC(120, 50, 110), 16, { mor: 3, paga: 0.95 }, 0, 'Polibio 6.27-39: campamento, castigos y premios.', 'probable'),
     inv('quinque', 'Quinquerreme copiada', '⚓', 'ma', 2, [{ edad: 2 }, { b: ['puerto', 1] }], [], invC(320, 110, 90), 24, { viajeMar: { resta: 3, sobre: 3 } }, 'tarentum', 'Polibio 1.20: Roma copia una nave cartaginesa varada (260 a.C.); Tarento y otros aliados prestan naves (1.20.14). Cifra: licencia de juego.', 'historico'),
     inv('corvus', 'Corvus', '🪝', 'ma', 2, [{ edad: 2 }, { inv: ['quinque'] }], ['remeros'], invC(250, 130, 200), 28, { atkMar: 1.05 }, 0, 'Polibio 1.22: pasarela de abordaje (cotejado en H1). Cifra: licencia de juego.', 'historico'),
     inv('remeros', 'Remeros adiestrados en seco', '🚣', 'ma', 2, [{ edad: 2 }, { inv: ['quinque'] }], ['corvus'], invC(220, 120, 40), 28, { viajeMar: { resta: 3, sobre: 6 } }, 0, 'Polibio 1.21: remeros adiestrados en bancos sobre la arena. Cifra: licencia de juego.', 'historico'),
-    inv('fasti', 'Fasti y ley escrita', '⚖️', 'of', 2, [{ edad: 2 }, { b: ['escuela', 1] }], [], invC(140, 130, 10), 24, { inqMeses: 0.6, inqProd: 0.6 }, 0, 'Livio 9.46: Cneo Flavio publica el derecho y el calendario (304 a.C.).', 'probable'),
+    inv('fasti', 'Fasti y ley escrita', '⚖️', 'of', 2, [{ edad: 2 }, { b: ['escuela', 1] }], [], invC(140, 130, 10), 24, { inqMeses: 0.6, inqProd: 0.6, peticionNo: 0.75 }, 0, 'Livio 9.46: Cneo Flavio publica el derecho y el calendario (304 a.C.). RC1-G: con la ley a la vista, una petición fallida enfada menos (licencia de juego).', 'probable'),
     inv('vina', 'Viña y olivar', '🍇', 'ca', 2, [{ edad: 2 }, { b: ['granja', 2] }], ['trigo'], invC(260, 130, 20), 28, { oroCom: 1.25, impuestos: 1.08 }, 'agrigentum', 'Catón, De agri cultura 1.7: la viña, primera en rendimiento. Cifras: licencia de juego.', 'probable'),
     inv('trigo', 'Trigo y diezmo de Sicilia', '🌾', 'ca', 2, [{ edad: 2 }, { b: ['granja', 2] }], ['vina'], invC(180, 110, 20), 28, { grano: 1.05, crece: 1.06 }, 0, 'Cicerón, Verrinas 3: lex Hieronica, el diezmo de Hierón que Roma conserva.', 'probable'),
     inv('pilum', 'Pilum y manípulo', '🗡️', 'gu', 2, [{ edad: 2 }, { b: ['cuartel', 2] }], [], invC(120, 140, 200), 26, { atk: 1.03 }, 0, 'Polibio 6.23.9-11 (dentro del tramo 6.21-23 ya cotejado). Cifra: licencia de juego.', 'historico'),
@@ -275,7 +302,7 @@
     inv('medicina', 'Cirujanos griegos', '⚕️', 'of', 3, [{ edad: 3 }, { b: ['escuela', 1] }, { o: [{ y: 219 }, { ciudades: 5 }] }], [], invC(160, 290, 80), 38, { crece: 1.10, herida: -12, fel: -2, favor: { senado: -3, pueblo: 3 } }, 0, 'Plinio, NH 29.12-14: Arcágato, primer médico griego, 219 a.C.; apodado «verdugo»; Catón desconfiaba. Cifras: licencia de juego.', 'probable'),
     inv('magon', 'Tratado de Magón', '📚', 'ca', 4, [{ edad: 4 }, { o: [{ fac: 'cartago' }, { ciudades: 7 }] }], [], invC(500, 430, 70), 68, { grano: 1.03, crece: 1.04, hambre: 0.5 }, 'carthago', 'Plinio, NH 18.22-23 (y Varrón, RR 1.1.10): el Senado manda traducir los 28 libros de Magón tras 146 a.C.', 'probable'),
     inv('perseo', 'Biblioteca del rey Perseo', '🏛️', 'of', 4, [{ edad: 4 }, { b: ['escuela', 2] }, { o: [{ tiene: ['pella'] }, { ciudades: 7 }] }], [], invC(280, 440, 20), 58, { pts: 2, fel: 2 }, 'pella', 'Plutarco, Emilio Paulo 28; Polibio 31.23-25: los libros de Perseo pasan a los hijos de Paulo, entre ellos Escipión Emiliano (168 a.C.).', 'probable'),
-    inv('acoger', 'Acoger a los filósofos', '🤝', 'of', 4, [{ edad: 4 }, { b: ['escuela', 2] }], ['expulsar'], invC(80, 360, 10), 38, { impuestos: 1.08, crece: 1.04, pts: 1, fel: -2, favor: { senado: -4, pueblo: 3 } }, 0, 'Plutarco, Catón 22; Gelio 6.14: embajada de Carnéades (155 a.C.).', 'probable'),
+    inv('acoger', 'Acoger a los filósofos', '🤝', 'of', 4, [{ edad: 4 }, { b: ['escuela', 2] }], ['expulsar'], invC(80, 360, 10), 38, { impuestos: 1.08, crece: 1.04, pts: 1, fel: -2, favor: { senado: -4, pueblo: 3 }, senado: 0.85 }, 0, 'Plutarco, Catón 22; Gelio 6.14: embajada de Carnéades (155 a.C.). RC1-G: la retórica griega abarata convencer al Senado (licencia de juego).', 'probable'),
     inv('expulsar', 'Expulsar a los filósofos', '🚪', 'of', 4, [{ edad: 4 }, { b: ['escuela', 1] }], ['acoger'], invC(120, 250, 60), 28, { fel: 4, crece: 0.96, favor: { senado: 4, pueblo: -2 } }, 0, 'Suetonio, De rhetoribus 1; Gelio 15.11: expulsión de 161 a.C.', 'probable'),
     inv('hormigon', 'Opus caementicium', '🧱', 'of', 4, [{ edad: 4 }, { b: ['escuela', 1] }], [], invC(580, 300, 60), 48, { obra: 0.88 }, 0, 'Livio 35.10: Pórtico Emilio (193 a.C.), primeros usos del hormigón. Cifra: licencia de juego.', 'probable')
   ];
@@ -891,18 +918,35 @@
     // postura por tipo de ley para los bandos nuevos (si la ley no trae la suya); en 'ley' el Pueblo sigue a chips.ple
     posturaTipo: { guerra: { sac: 0, ita: -1, pro: 1, pue: -1 }, paz: { sac: 1, ita: 1, pro: -1, pue: 1 }, leva: { sac: 0, ita: -2, pro: 0, pue: -1 }, obra: { sac: 1, ita: 0, pro: 0, pue: 1 }, ciudadania: { sac: -1, ita: 2, pro: 1, pue: -1 }, ley: { sac: 0, ita: 0, pro: 0 } },
     // lo que pide cada bando: dos peticiones; cada estación toca una, por el número de turno
+    // CP1 (licencia de juego): al cerrar cada estación cada bando mira la ciudad y su humor se mueve d. rutas = rutas abiertas que contentan a los mercaderes; tropas = hombres por ciudad bajo los que se quejan los militares; felAlta y felBaja = felicidad media de la plebe
+    gloria: { esc: 1, max: 3 },
+    // RC1-C (licencia de juego): poder que rinde. desde = parte de los escaños que tiene tu familia; saber e imp multiplican, mor suma puntos de moral en batalla
+    // apoyos = escaños de tu familia + los de los bandos con humor >= aliado; si los bandos con humor <= enemigo suman media sala, tu casa queda acorralada
+    poder: { aliado: 60, enemigo: 30, tramos: [{ id: 'acorralada', n: 'Casa acorralada', saber: 0.95, imp: 0.95, mor: -2 }, { id: 'voz', n: 'Casa con voz', saber: 1, imp: 1, mor: 0, neutro: true },
+      { id: 'fuerte', desde: 0.4, n: 'Casa fuerte', saber: 1.03, imp: 1.03, mor: 1 }, { id: 'dominante', desde: 0.6, n: 'Casa dominante', saber: 1.05, imp: 1.05, mor: 2 }] },   // CP4: escaños más para tu familia por cada victoria del último año (tope de victorias que cuentan)
+    mirada: { d: 2, rutas: 2, tropas: 200, felAlta: 60, felBaja: 35, reserva: 6 },   // reserva = meses de comida guardados que cuentan como «grano de sobra»
+    mania: { d: 2, arcas: 1500, arcasBajas: 100, recelo: 400 },   // RC1-B: fuerza de la manía al cerrar la estación; arcas = denarios que la contentan; recelo = hombres por ciudad que la asustan
     pide: { ter: ['sinLeva', 'granja'], mer: ['rutaMercado', 'denarios'], mil: ['leva', 'guarnicion'], sac: ['templo', 'paz'], ita: ['sinLevaItalia', 'ciudadania'], pro: ['victoriaFuera', 'guarnicion'], pue: ['grano', 'juegos'] }
   };
   /* CE6: Senado de familias, siete bandos. Todas las cifras son licencia de juego (gobierno/estudios/CE6-encargo.md).
      fam = familia que lo encabeza; entra = condición en texto llano; trato = lo que ofrece por sus dudosos; rival = bandos que pierden cuando este gana. */
+  /* RC1-B (licencia de juego): manías. Al empezar, cada bando recibe una al azar además de sus gustos fijos (D.BANDOS[b].gusta); se mira al cerrar cada estación.
+     n = cómo se lee en «Les gusta» / «No soportan»; no = bandos a los que no toca (ya lo miran por su cuenta o no tendría sentido).
+     Las cifras y el reparto son invención del juego; la idea de que cada familia del Senado tenía sus intereses y sus fobias, histórica (Polibio 6.13–17; Livio passim). */
+  D.MANIAS = {
+    sobra: { n: 'que sobre el grano', no: ['ter'] }, impuestos: { n: 'odian los impuestos altos', no: ['pue'] }, rutas: { n: 'que haya rutas abiertas', no: ['mer'] },
+    patria: { n: 'odian ver enemigos marchando contra tus ciudades' }, gloria: { n: 'las victorias', no: ['mil'] }, piedad: { n: 'los templos', no: ['sac'] },
+    obras: { n: 'ver obras nuevas cada estación' }, arcas: { n: 'unas arcas llenas' }, recelo: { n: 'temen un ejército demasiado grande', no: ['mil', 'pro'] },
+    juegos: { n: 'los juegos en el Foro', no: ['pue'] }, paz: { n: 'la paz', no: ['mil', 'pro'] }
+  };
   D.BANDOS = {
-    ter: { n: 'Terratenientes', fam: 'Fabios', col: '#8FAE5A', entra: 'Desde el principio', trato: 'sinLeva', rival: ['mer'], peso: 'grano por estación / 30 + niveles de granja' },
-    mer: { n: 'Mercaderes', fam: 'Emilios', col: '#5AA6C4', entra: 'Desde el principio', trato: 'pago', rival: ['ter'], peso: 'mercado y puerto x 3 + rutas x 5 + denarios de rutas / 20' },
-    mil: { n: 'Militares', fam: 'Escipiones', col: '#D0443A', entra: 'Desde el principio', trato: 'guarnicion', rival: ['pue'], peso: 'hombres en armas / 100 + cuartel x 2 + victorias del año x 3' },
-    sac: { n: 'Sacerdotes', fam: 'Valerios', col: '#C9A24A', entra: 'Entran con 2 niveles de templo entre tus ciudades', trato: 'pago', rival: ['pro'], peso: 'niveles de templo x 3' },
-    ita: { n: 'Itálicos', fam: 'Fulvios', col: '#9B7BC4', entra: 'Entran con 4 ciudades tuyas en Italia', trato: 'sinLevaItalia', rival: ['pro'], peso: 'ciudades itálicas x 2' },
-    pro: { n: 'Provinciales', fam: 'Claudios', col: '#D98A3D', entra: 'Entran con tu primera ciudad fuera de Italia', trato: 'guarnicion', rival: ['ita', 'sac'], peso: 'ciudades fuera de Italia x 3' },
-    pue: { n: 'Pueblo', fam: 'Sempronios', col: '#B5654E', entra: 'Entran con 1500 plebeyos entre tus ciudades', trato: 'pago', rival: ['mil'], peso: 'plebe / 300' }
+    ter: { n: 'Terratenientes', fam: 'Fabios', col: '#8FAE5A', entra: 'Desde el principio', trato: 'sinLeva', gusta: 'grano de sobra, granjas, pocas levas', rival: ['mer'], peso: 'grano por estación / 30 + niveles de granja' },
+    mer: { n: 'Mercaderes', fam: 'Emilios', col: '#5AA6C4', entra: 'Desde el principio', trato: 'pago', gusta: 'rutas, mercados y puertos', rival: ['ter'], peso: 'mercado y puerto x 3 + rutas x 5 + denarios de rutas / 20' },
+    mil: { n: 'Militares', fam: 'Escipiones', col: '#D0443A', entra: 'Desde el principio', trato: 'guarnicion', gusta: 'victorias, cuarteles y levas', rival: ['pue'], peso: 'hombres en armas / 100 + cuartel x 2 + victorias del año x 3' },
+    sac: { n: 'Sacerdotes', fam: 'Valerios', col: '#C9A24A', entra: 'Entran con 2 niveles de templo entre tus ciudades', trato: 'pago', gusta: 'templos y paz', rival: ['pro'], peso: 'niveles de templo x 3' },
+    ita: { n: 'Itálicos', fam: 'Fulvios', col: '#9B7BC4', entra: 'Entran con 4 ciudades tuyas en Italia', trato: 'sinLevaItalia', gusta: 'ciudadanía y pocas levas en Italia', rival: ['pro'], peso: 'ciudades itálicas x 2' },
+    pro: { n: 'Provinciales', fam: 'Claudios', col: '#D98A3D', entra: 'Entran con tu primera ciudad fuera de Italia', trato: 'guarnicion', gusta: 'conquistas fuera de Italia', rival: ['ita', 'sac'], peso: 'ciudades fuera de Italia x 3' },
+    pue: { n: 'Pueblo', fam: 'Sempronios', col: '#B5654E', entra: 'Entran con 1500 plebeyos entre tus ciudades', trato: 'pago', gusta: 'pan barato, impuestos bajos y juegos', rival: ['mil'], peso: 'plebe / 300' }
   };
   D.BANDOS_ORDEN = ['ter', 'mer', 'mil', 'sac', 'ita', 'pro', 'pue'];
   // CE6: provincias y su bando afín. italia = cuenta como Italia (Itálicos, levas en Italia). Colonias: la provincia de la ciudad propia más cercana. Licencia de juego.
