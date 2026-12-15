@@ -232,7 +232,7 @@
       const r = id => { const e = $(id); return e && !e.hidden ? e.getBoundingClientRect() : null; };
       const ar = r('arriba'), ab = r('ficha');
       let arriba = (ar ? ar.bottom + 8 : 60) + 54, abajo = ab && ab.height ? ab.top - 8 : alto - 80;
-      if (!vertical) abajo = Math.min(abajo, alto - 118);   /* en horizontal, los botones de órdenes ocupan unos 110 px de abajo */
+      if (!vertical) abajo = Math.min(abajo, alto - 160);   /* en horizontal, por encima de los botones de órdenes y las tarjetas (unos 150 px; aún no están pintados cuando se coloca la cámara) */
       if (abajo - arriba < alto * 0.3) { arriba = alto * 0.12; abajo = alto * 0.8; }
       return { arriba, abajo, izq: 10, der: ancho - 10 };
     }
@@ -258,10 +258,10 @@
       if (!CON_RATON || vertical) return;
       /* BT7: en el ordenador se empieza más cerca y más bajo, detrás de los tuyos, con el enemigo al fondo: se ven hombres y campo, no puntos */
       const lejosD = cam.d, zL = cam.z, xL = cam.x, mios = us.filter(u => u.lado === 0), ellos = us.filter(u => u.lado !== 0); if (!mios.length) return;
-      const X = mios.reduce((s, u) => s + u.x, 0) / mios.length, Zd = Math.min(...mios.map(u => -u.y)); let visto = false; const delante = mios.filter(u => -u.y < Zd + 45);   /* la reserva puede quedar bajo los mandos */
+      const X = mios.reduce((s, u) => s + u.x, 0) / mios.length, Zd = Math.min(...mios.map(u => -u.y)); let visto = false; let delante = mios.filter(u => -u.y < Zd + 45); if (delante.length < mios.length / 2) delante = mios;   /* la reserva puede quedar bajo los mandos, pero no la línea principal (BT10: en ejércitos pequeños los hastati empezaban tapados) */
       for (let d = 150; d < lejosD && !visto; d += 10) {
         cam.d = d; cam.x = X; cam.z = Zd - d * 0.1; ponCamara();
-        visto = delante.every(u => { V3.set(u.x, 0, -u.y).project(camara); return V3.z < 1 && Math.abs(V3.x) < 0.93 && V3.y > -0.62; }) && ellos.every(u => { V3.set(u.x, 8, -u.y).project(camara); return V3.y < 0.86; });
+        visto = delante.every(u => { V3.set(u.x, 0, -u.y).project(camara); return V3.z < 1 && Math.abs(V3.x) < 0.93 && V3.y > -0.56; }) && ellos.every(u => { V3.set(u.x, 8, -u.y).project(camara); return V3.y < 0.86; });
       }
       if (!visto) { cam.d = lejosD; cam.x = xL; cam.z = zL; ponCamara(); }
     }
