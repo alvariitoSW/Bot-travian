@@ -668,10 +668,10 @@
     if (u.orden === 'cargar') {
       const v = S.man[u.obj];
       if (!v || !enCampo(v) || (!vivo(v) && u.mando === 'jugador')) { u.orden = 'quieto'; u.obj = -1; u.carga = false; return; }
-      const d = Math.hypot(v.x - u.x, v.y - u.y), corre = d < (esCab(u.tropa) ? 170 : 110);   /* BT7: salen al trote desde que se manda y los últimos 110 m, a la carrera (antes iban andando hasta los 60 m) */
+      const d = Math.hypot(v.x - u.x, v.y - u.y), tuya = u.mando === 'jugador', corre = d < (esCab(u.tropa) ? (tuya ? 170 : 120) : (tuya ? 110 : 60));   /* BT7: salen al trote desde que se manda y los últimos 110 m, a la carrera (antes iban andando hasta los 60 m) */
       u.carga = corre; u.dest = { x: v.x, y: v.y };
-      andar(S, u, dt, F, corre ? (esCab(u.tropa) ? 2.3 : 2.6) : 1.6);
-      u.fatiga = Math.min(1, u.fatiga + dt / (corre ? 70 : 400) * cansa(u));     /* correr cansa; el trote, poco (licencia de juego): llegan igual de cansados que antes */
+      andar(S, u, dt, F, corre ? (esCab(u.tropa) ? 2.0 : 2.2) : tuya ? 1.6 : 1);   /* solo la carga que mandas tú: si cambia la de los tribunos, se descuadran las batallas de campaña (test/guerra-juego, batalla-rapida, tacticas) */
+      const cerca = d < (esCab(u.tropa) ? 120 : 60); if (cerca || tuya) u.fatiga = Math.min(1, u.fatiga + dt / (cerca ? 40 : corre ? 150 : 400) * cansa(u));     /* correr cansa; el trote, poco (licencia de juego): el último tramo es igual para todos */
       u.dest = null; return;
     }
     if (u.dest) andar(S, u, dt, F, u.dest.atras ? 0.5 : 1);

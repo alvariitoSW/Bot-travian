@@ -4,6 +4,13 @@
 (function (root) {
   'use strict';
   const NOVEDADES = [
+    { v: 203, fecha: '15/12/2026', cosas: [
+      'Batalla nueva para el ordenador: eliges tropas arrastrando el ratón y mandas con el botón derecho.',
+      'Los soldados de a pie se mueven de otra manera: corren, cargan, golpean, paran y empujan con el escudo.',
+      'La carga va a la carrera y el testudo cierra los escudos en tejas.',
+      'Antes de una batalla haces tu plan en la pizarra del general, y tus tropas salen colocadas así.',
+      'Hay campos con río, y la hierba se aplasta por donde pasan las tropas.',
+      'Puedes pasar tu partida a otro aparato con un código.'] },
     { v: 183, fecha: '01/12/2026', cosas: [
       'Politeia tiene un modo nuevo, «Una época»: gobiernas la Atenas de Solón durante 10 medios años.',
       'Cada turno llega una crisis o un tiempo de paz: eliges el remedio y quién lo paga.',
