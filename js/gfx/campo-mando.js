@@ -349,8 +349,7 @@ export async function montarEntorno({ THREE, escena, Gr, St, UNIT_SCALE, campo, 
   /* ---------- BT1: las matas de hierba de a pie (geoMata, mismas hojas y colores), solo alrededor de donde mira la cámara y solo
      cuando está cerca (desde la altura de general no se verían: serían menos de un píxel). Una llamada; se recolocan al mover la vista.
      Cada mata sale de su casilla del mundo con su propio azar: al volver a un sitio, las mismas matas en el mismo lugar ---------- */
-  const uT = { value: 0 }, matas = (() => {
-    const N = 5200, R = 58, CEL = 1.45, ESC = 0.62 * 1.25, CERCA = 150;   /* metros; ESC: la mata de a pie a la talla de las figuras de aquí (TALLA 1,25) */
+  const uT = { value: 0 }, hazMatas = (N, R, CEL, ESC, DESDE, CERCA) => {   /* metros; ESC: la mata de a pie a la talla de las figuras de aquí (TALLA 1,25) */
     let sm = 7; const azarM = () => { sm = (sm * 16807) % 2147483647; return (sm - 1) / 2147483646; };
     const mat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
     mat.onBeforeCompile = sh => {
@@ -367,7 +366,7 @@ export async function montarEntorno({ THREE, escena, Gr, St, UNIT_SCALE, campo, 
           transformed.x += w * h * 0.16; transformed.z += w * h * 0.07; }`);
     };
     mat.customProgramCacheKey = () => 'bt1-matas-selva1';
-    const im = new THREE.InstancedMesh(geoMata(THREE, 4, azarM), mat, N); im.count = 0; im.visible = false; im.frustumCulled = false; pon(im, 'hierba');
+    const im = new THREE.InstancedMesh(geoMata(THREE, DESDE ? 3 : 4, azarM), mat, N); im.count = 0; im.visible = false; im.frustumCulled = false; pon(im, 'hierba');
     const SECA = MUNDO.seca.map(h => new THREE.Color(h)), VERDE = MUNDO.verde.map(h => new THREE.Color(h)), o = new THREE.Object3D(), c = new THREE.Color();
     const hash = (i, j, k) => { let h = Math.imul(i, 374761393) + Math.imul(j, 668265263) + Math.imul(k, 1274126177) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
     let cx = 1e9, cz = 1e9;
@@ -384,11 +383,13 @@ export async function montarEntorno({ THREE, escena, Gr, St, UNIT_SCALE, campo, 
       im.count = n; im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true;
     }
     return { im, mira(camara, D) {
-      im.visible = D < CERCA; if (!im.visible) return;
+      im.visible = D >= DESDE && D < CERCA; if (!im.visible) return;
       const e = camara.matrixWorld.elements, vy = -e[9], x = camara.position.x - e[8] * D, z = camara.position.z - e[10] * D;   /* el suelo que mira el centro de la pantalla */
       if (vy < -0.05 && Math.hypot(x - cx, z - cz) > R * 0.3) rellena(x, z);
     } };
-  })();
+  };
+  /* BT7: dos capas: la de cerca (la de siempre) y otra más suelta y alta, que llega más lejos: en la vista normal también se ve hierba */
+  const capasM = [hazMatas(5200, 58, 1.45, 0.62 * 1.25, 0, 120), hazMatas(4200, 135, 3.6, 0.62 * 1.25 * 1.5, 60, 360)], matas = { mira(c, D) { for (const k of capasM) k.mira(c, D); } };
 
   /* ---------- BT6: el agua (una cinta que sigue el cauce: reflejo del cielo, corriente y espuma en la orilla) y las cañas de las orillas ---------- */
   if (RIO) {
@@ -475,19 +476,20 @@ export async function montarEntorno({ THREE, escena, Gr, St, UNIT_SCALE, campo, 
   const gPol = new THREE.BufferGeometry(); gPol.setAttribute('position', new THREE.BufferAttribute(pPos, 3)); gPol.setAttribute('aVida', new THREE.BufferAttribute(pVida, 1)); gPol.setAttribute('aTam', new THREE.BufferAttribute(pTam, 1));
   const POL_U = { ...THREE.UniformsUtils.clone(THREE.UniformsLib.fog), uSol: { value: SOL }, uEsc: { value: 400 } };
   const polvo = new THREE.Points(gPol, new THREE.ShaderMaterial({ uniforms: POL_U, transparent: true, depthWrite: false, fog: true,
-    vertexShader: `attribute float aVida, aTam; uniform float uEsc; uniform vec3 uSol; varying float vA; varying float vLuz;
+    vertexShader: `attribute float aVida, aTam; uniform float uEsc; uniform vec3 uSol; varying float vA; varying float vLuz; varying vec2 vAl;
       #include <fog_pars_vertex>
       void main(){ vec4 mvPosition = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * mvPosition;
         float t = clamp(aVida, 0.0, 1.0); vA = t < 1.0 ? smoothstep(0.0, 0.15, t) * (1.0 - t) * mix(0.05, 1.0, smoothstep(16.0, 70.0, -mvPosition.z)) : 0.0;   /* UNA-1: de cerca el polvo se aclara y deja ver el duelo. BT2: más lejos (16–70 m): en la vista del oficial velaba todo */
-        gl_PointSize = t < 1.0 ? min(aTam * (0.6 + 1.4 * t) * uEsc / max(1.0, -mvPosition.z), uEsc * 0.3) : 0.0;   /* BT2: tope de tamaño: una nube pegada a la cámara llenaba la pantalla y ahogaba la tarjeta gráfica */
+        gl_PointSize = t < 1.0 ? min(aTam * (0.6 + 1.4 * t) * uEsc / max(1.0, -mvPosition.z), uEsc * 0.22) : 0.0; vAl = vec2(position.y, gl_PointSize * max(1.0, -mvPosition.z) / uEsc);   /* BT2: tope de tamaño: una nube pegada a la cámara llenaba la pantalla y ahogaba la tarjeta gráfica */
         vec3 vista = normalize(position - cameraPosition); vLuz = pow(max(dot(vista, normalize(vec3(uSol.x, 0.3, uSol.z))), 0.0), 3.0);
         #include <fog_vertex>
       }`,
-    fragmentShader: `varying float vA; varying float vLuz;
+    fragmentShader: `varying float vA; varying float vLuz; varying vec2 vAl;
       #include <fog_pars_fragment>
       void main(){ vec2 q = gl_PointCoord - 0.5; float r = dot(q, q) * 4.0; if (r > 1.0) discard;
-        vec3 c = mix(vec3(0.66, 0.56, 0.42), vec3(1.0, 0.82, 0.55), vLuz);
-        gl_FragColor = vec4(c, vA * 0.34 * (1.0 - r) * (1.0 - r));
+        vec3 c = mix(vec3(0.36, 0.28, 0.18), vec3(0.5, 0.39, 0.24), vLuz);   /* BT7: polvo de tierra, no niebla blanca; y se deshace al llegar al suelo en vez de cortarse */
+        float h = vAl.x + (0.5 - gl_PointCoord.y) * vAl.y;
+        gl_FragColor = vec4(c, vA * 0.2 * (1.0 - r) * (1.0 - r) * smoothstep(-0.2, 2.4, h));
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
         #include <fog_fragment>

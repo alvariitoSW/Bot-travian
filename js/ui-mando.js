@@ -120,6 +120,7 @@
     const PARADA_N = 0.55;               /* el punto del clip «cubrirse» con el escudo arriba (testudo, muro) */
     const ALTO_HASTATUS = 2.11;
     const PASO = Sim.PASO;
+    const CON_RATON = !!(root.matchMedia && root.matchMedia('(pointer: fine)').matches);   /* BT7 */
     /* SON4: música, voces y subtítulo (js/gfx/banda.js, js/voces.js, js/gfx/musica.js): los momentos salen del registro S.reg del simulador */
     let banda = null;
     try {
@@ -218,7 +219,7 @@
 
     /* ---------- cámara tipo Total War: alta y oblicua, mirando hacia el enemigo; d = distancia ---------- */
     const cam = { x: 0, z: 0, d: 300 }, D_MIN = 14, D_MAX = 900;   /* UNA-1: se puede acercar hasta ver el duelo de la primera fila (antes 40 m) */
-    const inclina = d => 0.62 + 0.36 * Math.min(1, Math.max(0, (d - D_MIN) / 600));    /* de cerca, más baja; de lejos, casi desde arriba */
+    const inclina = d => CON_RATON && !vertical ? 0.33 + 0.62 * Math.min(1, Math.max(0, (d - D_MIN) / 520)) : 0.62 + 0.36 * Math.min(1, Math.max(0, (d - D_MIN) / 600));    /* de cerca, más baja; de lejos, casi desde arriba */
     function ponCamara() {
       cam.d = Math.max(D_MIN, Math.min(D_MAX, cam.d)); cam.x = Math.max(-700, Math.min(700, cam.x)); cam.z = Math.max(-420, Math.min(420, cam.z));
       const p = inclina(cam.d); camara.position.set(cam.x, Math.sin(p) * cam.d, cam.z + Math.cos(p) * cam.d); camara.lookAt(cam.x, 0, cam.z); camara.updateMatrixWorld();
@@ -253,6 +254,15 @@
         if (!q.atras && q.a >= L.arriba && q.b <= L.abajo && q.l >= L.izq && q.r <= L.der) { mejor = d; break; }
       }
       cam.d = mejor || D_MAX; enZ();
+      if (!CON_RATON || vertical) return;
+      /* BT7: en el ordenador se empieza más cerca y más bajo, detrás de los tuyos, con el enemigo al fondo: se ven hombres y campo, no puntos */
+      const lejosD = cam.d, zL = cam.z, xL = cam.x, mios = us.filter(u => u.lado === 0), ellos = us.filter(u => u.lado !== 0); if (!mios.length) return;
+      const X = mios.reduce((s, u) => s + u.x, 0) / mios.length, Zd = Math.min(...mios.map(u => -u.y)); let visto = false; const delante = mios.filter(u => -u.y < Zd + 45);   /* la reserva puede quedar bajo los mandos */
+      for (let d = 150; d < lejosD && !visto; d += 10) {
+        cam.d = d; cam.x = X; cam.z = Zd - d * 0.1; ponCamara();
+        visto = delante.every(u => { V3.set(u.x, 0, -u.y).project(camara); return V3.z < 1 && Math.abs(V3.x) < 0.93 && V3.y > -0.62; }) && ellos.every(u => { V3.set(u.x, 8, -u.y).project(camara); return V3.y < 0.86; });
+      }
+      if (!visto) { cam.d = lejosD; cam.x = xL; cam.z = zL; ponCamara(); }
     }
 
     /* ---------- figuras: cada manípulo, k figuras dentro de su rectángulo frente × fondo ---------- */
@@ -341,7 +351,7 @@
       const kpx = alto / (2 * Math.tan(camara.fov * Math.PI / 360)), cp = camara.position, L = [];
       for (const u of S.man) {
         const q = pos[u.id]; if (!q) continue;
-        const d = Math.hypot(q.x - cp.x, cp.y, q.z - cp.z), H = Math.max(8 * TALLA, 46 * d / kpx) * (sel.includes(u.id) ? 1.15 : 1);
+        const d = Math.hypot(q.x - cp.x, cp.y, q.z - cp.z), H = Math.min(Math.max(5.6 * TALLA, 46 * d / kpx) * (sel.includes(u.id) ? 1.15 : 1), 0.12 * alto * d / kpx);
         PX.set(q.x, 0.92 * H, q.z).project(camara); if (PX.z > 1 || Math.abs(PX.x) > 1.2 || Math.abs(PX.y) > 1.2) continue;
         const xa = (PX.x + 1) / 2 * ancho, ya = (1 - PX.y) / 2 * alto; PX.set(q.x, 0.3 * H, q.z).project(camara);
         const yb = (1 - PX.y) / 2 * alto + 17, h = Math.max(20, yb - ya), w = Math.max(30, h * 0.62);   /* el paño (0,46 × 0,6 de H) y la barra debajo */
@@ -364,11 +374,11 @@
       estandartes.fin(camara, alto, Tv + performance.now() / 4000);
     }
     function texturaRect() {
-      const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d');
-      g.fillStyle = 'rgba(255,255,255,0.22)'; g.fillRect(0, 0, 64, 64);
-      g.strokeStyle = 'rgba(255,255,255,0.95)'; g.lineWidth = 4; g.strokeRect(2, 2, 60, 60);
-      g.fillStyle = 'rgba(255,255,255,1)'; g.fillRect(0, 54, 64, 10);           /* el frente (abajo en el lienzo = delante en el suelo) */
-      const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+      const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d');   /* BT7: línea fina y casi sin relleno: que se vea el campo */
+      g.fillStyle = 'rgba(255,255,255,0.05)'; g.fillRect(0, 0, 256, 256);
+      g.strokeStyle = 'rgba(255,255,255,0.75)'; g.lineWidth = 3; g.strokeRect(2, 2, 252, 252);
+      g.fillStyle = 'rgba(255,255,255,0.95)'; g.fillRect(0, 246, 256, 10);           /* el frente (abajo en el lienzo = delante en el suelo) */
+      const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
     }
 
     /* reparto en filas dentro del rectángulo: fila 0 = la primera, la que lucha */
@@ -378,9 +388,11 @@
       let ancho = F; if (u.forma === 'cuna') ancho = F * (0.3 + 0.7 * (fila + 0.5) / filas);
       const sueltos = u.forma === 'abierto' ? 0.8 : u.forma === 'testudo' || u.forma === 'falange' ? 0.08 : 0.3;
       const lx = ((col + 0.5) / enFila - 0.5) * ancho, ly = (0.5 - (fila + 0.5) / filas) * Df;
-      const JT = TESTUDO_JUNTO && JUNTOS[u.forma]; if (JT) { const dx = JT[0] * TALLA * escN, dz = JT[1] * TALLA * escN; return [(col - (enFila - 1) / 2) * dx, ((filas - 1) / 2 - fila) * dz, fila, 0]; }   /* UNA-5: el testudo se cierra hombro con hombro y escudo con escudo: el techo no deja huecos */
+      const JT = TESTUDO_JUNTO && JUNTOS[u.forma]; if (JT) { const dx = Math.max(JT[0], u.forma === 'testudo' ? anchoEsc(u) * 1.02 : 0) * TALLA * escN, dz = JT[1] * TALLA * escN; return [(col - (enFila - 1) / 2) * dx, ((filas - 1) / 2 - fila) * dz, fila, 0]; }   /* UNA-5: el testudo se cierra hombro con hombro y escudo con escudo: el techo no deja huecos */
       return [lx, ly, fila, sueltos];
     }
+    /* BT7: lo ancho del escudo de esa tropa (medido en su modelo): en testudo van separados justo eso, y no se atraviesan */
+    const anchoEsc = u => { const m = mallas.get(u.tropa + u.lado); return (m && m.nv && m.nv[0].s.j.anchoE) || 0; };
     const mezclaAng = (a, b, k) => { let d = b - a; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; return a + d * k; };
 
     /* UNA-5 · el empuje a oleadas (como en el muro): el bloque trabado va y viene medio paso, cada manípulo a su compás; las de detrás, con retraso */
@@ -427,16 +439,16 @@
         for (let i = 0; i < n; i++) {
           const f = m.vivos[i], [lx0, ly0, fila, su0] = sitio(m, u, i, n, F, Df), su = lucha && !roto ? su0 * 0.35 : su0, lx = lx0 + f.jx * su * 2,   /* BT2: trabados, las filas se aprietan (sin desorden de marcha) */ ly = ly0 + f.jy * su * 2 + (lucha && !roto ? ola(u, fila) : 0);
           const tx = px + lx * s + ly * c, ty = py - lx * c + ly * s, TX = tx, TZ = -ty;
-          const k = salto || dt <= 0 ? (salto ? 1 : 0) : 1 - Math.exp(-dt * 5);
+          const k = salto || dt <= 0 ? (salto ? 1 : 0) : 1 - Math.exp(-dt * 5 * (f.marcha === 2 ? 0.7 + 0.6 * f.vr[0] : 1));   /* BT7: a la carrera, unos se adelantan y otros se retrasan */
           const ox = f.x, oz = f.z; f.x += (TX - f.x) * k; f.z += (TZ - f.z) * k;
           const dx = f.x - ox, dz = f.z - oz, dd = Math.hypot(dx, dz), v = dt > 0 ? dd / dt : 0;
           f.ve = dt > 0 ? f.ve + (v - f.ve) * Math.min(1, dt * 4) : f.ve; if (salto) f.ve = 0;
           let yawM = yaw; const atras = dd > 1e-3 && (dx * Math.sin(yaw) + dz * Math.cos(yaw)) < -0.3 * dd;
           if (roto && dd > 1e-3) yawM = Math.atan2(dx, dz);
           f.yaw = salto ? yawM : mezclaAng(f.yaw, yawM, Math.min(1, dt * 4));
-          f.marcha = f.ve < 0.35 || (lucha && !roto && u.orden !== 'retirar') ? 0 : f.ve > (rapido ? 5 : 2.6) ? 2 : 1;   /* BT2: trabados no corren en el sitio (el paso atrás de «apartar» no es una marcha) */
-          if (f.marcha) f.fase += (atras ? -1 : 1) * dd / (f.marcha === 2 ? 2.4 : 1.5) / TALLA;
-          f.fila = fila; f.lucha = lucha && fila === 0 && !roto; f.tira = tira && !roto; f.forma = u.forma; f.aguanta = u.orden === 'aguantar' || u.postura === 'escudos';
+          f.marcha = f.ve < 0.35 || (lucha && !roto && u.orden !== 'retirar') ? 0 : f.ve > (rapido ? 5 : f.marcha === 2 ? 1.95 : 2.15) ? 2 : 1;   /* BT2: trabados no corren en el sitio (el paso atrás de «apartar» no es una marcha) */
+          if (f.marcha) f.fase += (atras ? -1 : 1) * dd / (f.marcha === 2 ? (rapido ? 2.4 : Math.max(1.75, Math.min(2.4, 1.1 + f.ve * 0.33))) : 1.5) / TALLA;   /* BT7: al trote, zancada más corta */
+          f.fila = fila; f.lucha = lucha && fila === 0 && !roto; f.apoya = lucha && fila > 0 && !roto; f.carga = !!u.carga; { const cT = u.forma === 'testudo' && Math.max(1, Math.min(n, Math.round(Math.sqrt(n * F / Math.max(1, Df))))); const q = cT ? i % cT : 0, en = cT && fila === Math.ceil(n / cT) - 1 ? n - fila * cT : cT; f.borde = !cT || en < 4 ? 0 : q === 0 ? -1 : q === en - 1 ? 1 : 0; } f.tira = tira && !roto; f.forma = u.forma; f.aguanta = u.orden === 'aguantar' || u.postura === 'escudos';
         }
       }
     }
@@ -447,9 +459,13 @@
       if (f.dPara) return ['cubrirse', PARADA_N, 'p'];
       if (LUCHA && f.lucha) { const r = LUCHA.mov(f, Tv); if (r) return conCaptura(f, r); } else if (LUCHA) { f.ox = f.oz = 0; f.yawD = null; }
       if (f.est === 0 && POSE_FORMA[f.forma]) { const k = POSE_FORMA[f.forma](f); if (conPose(f, k)) return f.marcha ? [k + '_andar', f.fase, 'c'] : [k, Tv + f.ph, 's']; }   /* UNA-5: testudo (agachados, muro delante y techo encima), muro hoplita y falange (js/gfx/testudo.js) */
-      if (f.marcha === 2) return ['correr', f.fase, 'c'];
+      if (f.marcha === 2) return [f.carga && tieneClip(f, 'carga') ? 'carga' : 'correr', f.fase, 'c'];   /* BT7: en la carga, escudo delante y cuerpo echado hacia el enemigo */
       if (f.marcha === 1) return ['andar', f.fase, 'c'];
       if (f.lucha) { const q = ((Tv * f.ritmo + f.ph) / 2.2) % 1; return q < 0.45 ? ['golpear', q / 0.45, 'p'] : q < 0.75 ? ['cubrirse', (q - 0.45) / 0.3 * PARADA_N, 'p'] : ['guardia', Tv + f.ph, 's']; }
+      if (f.apoya && !f.tira && tieneClip(f, 'guardia1')) {   /* BT7: las filas de atrás también están en la lucha: en guardia, se cubren y empujan */
+        const q = ((Tv * f.ritmo + f.ph * 5) / (f.fila === 1 ? 5 : 8)) % 1;
+        return q < 0.3 ? ['cubre', Tv + f.ph, 's'] : f.fila < 3 && q < 0.55 ? ['empujeA', (q - 0.3) / 0.25, 'p'] : [LANCEROS.has(f.key) ? 'guardia1' : 'guardia', Tv + f.ph, 's'];
+      }
       if (f.tira) { const q = ((Tv * f.ritmo + f.ph) / 2.8) % 1; return q < 0.62 ? ['lanzar', q / 0.62, 'p'] : [f.vq, Tv + f.ph, 's']; }
       if (f.forma === 'testudo' || f.forma === 'muro') return ['cubrirse', PARADA_N, 'p'];
       if (f.aguanta || f.dGuardia) return ['guardia', Tv + f.ph, 's'];
@@ -461,6 +477,7 @@
     const suaveU = u => u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u);
     function conCaptura(f, r) {
       const d = f.du; if (!d || !tieneClip(f, 'lanzada1')) return r;
+      if (!LANCEROS.has(f.key) && (d.st === 'arma' || d.st === 'armaB' || d.st === 'golpe' || d.st === 'recupera' || d.st === 'para' || d.st === 'guardia' || d.st === 'rehace')) return r;   /* BT7: con espada, los golpes de espada (la captura es de lanza) */
       const u = Math.max(0, Math.min(1, (Tv - d.t0) / (d.dur || 0.3))), bajo = d.alt === 'bajo', L = bajo && tieneClip(f, 'lanzada2') ? 'lanzada2' : 'lanzada1', A = bajo ? 0.5 : 0.6, G = 0.9, ph = f.ph || 0;
       switch (d.st) {
         case 'arma': case 'armaB': f.lx *= 0.3; return [L, A * suaveU(u), 'p'];
@@ -474,10 +491,11 @@
         default: return ['guardia1', Tv + ph, 's'];
       }
     }
+    const LANCEROS = new Set(['hoplitas', 'sagrada', 'falange']);
     const TESTUDO_JUNTO = !/[?&]testudo=0/.test(location.search);
     const conPose = (f, k) => { const m = mallas.get(f.key + f.lado); return !!(TESTUDO_JUNTO && m && m.nv && m.nv[0].s.j.clips[k]); };
     /* UNA-5: la postura de cada fila en las formaciones cerradas, y lo juntos que van (ancho y fondo por hombre, en tallas) */
-    const POSE_FORMA = { testudo: f => f.fila ? 'testudo_techo' : 'testudo_muro', muro: f => f.fila < 2 ? 'muro_frente' : 'muro_atras', falange: f => f.fila < 5 ? 'falange_baja' : 'falange_alta' };
+    const POSE_FORMA = { testudo: f => !f.fila ? 'testudo_muro' : f.borde < 0 ? 'testudo_izq' : f.borde > 0 ? 'testudo_der' : 'testudo_techo', muro: f => f.fila < 2 ? 'muro_frente' : 'muro_atras', falange: f => f.fila < 5 ? 'falange_baja' : 'falange_alta' };
     const JUNTOS = { testudo: [0.64, 0.72], muro: [0.66, 0.78], falange: [0.72, 0.85] };
     const VIEJO = { quieto: 'idle', quieto2: 'idle', quieto3: 'idle', guardia: 'idle', andar: 'walk', correr: 'run', golpear: 'attack_melee', cubrirse: 'attack_melee', lanzar: 'attack_ranged', morir: 'death', encajar: 'idle' };
 
@@ -487,12 +505,13 @@
         if (f.est === 2) continue;
         const d = Math.max(0.1, Math.hypot(f.x - cp.x, h / 2 - cp.y, f.z - cp.z)), px = h * kpx / d;
         let nv = px >= UMBRAL_N[0] ? 0 : px >= UMBRAL_N[1] ? 1 : px >= UMBRAL_N[2] ? 2 : 3;
-        if (nv < 3) { V3.set(f.x, h / 2, f.z).project(camara); if (V3.z > 1 || Math.abs(V3.x) > 1.1 || Math.abs(V3.y) > 1.1) nv = 3; }
+        V3.set(f.x, h / 2, f.z).project(camara); f.noVe = V3.z > 1 || Math.abs(V3.x) > 1.12 || Math.abs(V3.y) > 1.2; if (f.noVe) nv = 3;   /* BT7: el que no cabe en la pantalla ni se dibuja */
         f.nv = nv; f.dc = d; if (nv < 2) cuenta[nv].push(f);
       }
       for (let k = 0; k < 2; k++) if (cuenta[k].length > TOPE_N[k]) { cuenta[k].sort((p, q) => p.dc - q.dc); for (let i = TOPE_N[k]; i < cuenta[k].length; i++) { cuenta[k][i].nv = k + 1; if (k === 0) cuenta[1].push(cuenta[k][i]); } }
     }
     /* CG8a: de lejos, las figuras crecen algo (hasta +40 % a 650 m): el bloque se lee como hombres y no como hormigas (licencia de vista) */
+    const FUNDE = 0.2;   /* s de batalla que dura el fundido entre dos movimientos */
     const lejos = f => 1 + 0.4 * Math.max(0, Math.min(1, ((f.dc || 0) - 150) / 500));
     function pintarFiguras() {
       for (const m of mallas.values()) if (m.nv) for (const t of m.nv) t.limpiar();
@@ -502,12 +521,18 @@
         const m = mallas.get(f.key + f.lado), q = f.idx * 16;
         if (!m || f.est === 2) { for (let k = 0; k < 16; k++) sm[q + k] = 0; if (m && !m.nv) { const a = m.malla.instanceMatrix.array; for (let k = 0; k < 16; k++) a[f.slot * 16 + k] = 0; } continue; }
         const [clip, val, modo] = movimiento(f);
+        if (f.noVe && m.nv && !f.tira) { f.clA = null; for (let k = 0; k < 16; k++) sm[q + k] = 0; continue; }
         let a, o, sc;
         if (m.nv) {
-          const tr = m.nv[f.nv], ii = tr.sig(); if (ii < 0) continue; a = tr.malla.instanceMatrix.array; o = ii * 16; sc = escN * f.talla * TALLA * lejos(f);
+          const tr = m.nv[f.nv], ii = tr.sig(); if (ii < 0) continue; a = tr.malla.instanceMatrix.array; o = ii * 16; sc = escN * (f.forma === 'testudo' ? 1 : f.talla) * TALLA * lejos(f);   /* en testudo, todos a la misma altura: si no, el techo se cruza */
           const k0 = clip === 'lanzar' && tr.s.j.clips.lanzar2 && ((tr.s.j.muestra || {}).lanzar2 || []).length === 3 ? 'lanzar2' : clip;      /* lanzamiento nuevo (pilum, jabalina, venablo): quien lo trae lo usa; el hondero sigue con el suyo */
           const k = tr.s.j.clips[k0] ? k0 : 'quieto', cl = tr.s.j.clips[k], dur = (cl.n - 1) / cl.fps, tt = modo === 's' ? val : modo === 'c' ? (val - Math.floor(val)) * dur : Math.min(1, Math.max(0, val)) * dur;
-          tr.vars(ii, f.vr); tr.pose(ii, k, tt, tr.muestra(k, tt)); if (tr.mov) tr.mov(ii, 0, f.marcha ? f.ve / TALLA : 0);   /* UNA-2: la capa se queda atrás al andar */
+          tr.vars(ii, f.vr); tr.pose(ii, k, tt, tr.muestra(k, tt));
+          if (f.nv < 3) {   /* BT7: al cambiar de movimiento, un fundido corto en vez de un salto */
+            if (f.clA !== k || f.nvA !== f.nv) { f.tFu = f.nvA === f.nv && f.cuA != null ? Tv : -9; f.deC = f.cuA; f.clA = k; f.nvA = f.nv; }
+            const w = (Tv - f.tFu) / FUNDE; if (w >= 0 && w < 1) tr.funde(ii, f.deC, w * w * (3 - 2 * w)); else f.cuA = tr.cuadro(ii);
+          } else f.clA = null;
+          if (tr.mov) tr.mov(ii, 0, f.marcha ? f.ve / TALLA : 0);   /* UNA-2: la capa se queda atrás al andar */
           if (pila) { const su = k === 'lanzar2' ? SOLD.soltarDe(tr.s) : null; if (su != null && f.tl != null && f.tl < su && tt >= su && f.dc < 160) tirarPila(f, sc); f.tl = su != null ? tt : null; }   /* PIL3: suelta el arma: vuela */
         } else {
           a = m.malla.instanceMatrix.array; o = f.slot * 16; sc = UNIT_SCALE * TALLA * lejos(f);
@@ -530,7 +555,7 @@
         const e = (f.est === 0 ? (m.nv ? 1 : 1.5) : 1.15) * TALLA * lejos(f);   /* CG8a: el caído deja su mancha en el suelo */
         sm[q] = e; sm[q + 1] = 0; sm[q + 2] = 0; sm[q + 3] = 0; sm[q + 4] = 0; sm[q + 5] = 1; sm[q + 6] = 0; sm[q + 7] = 0; sm[q + 8] = 0; sm[q + 9] = 0; sm[q + 10] = e; sm[q + 11] = 0; sm[q + 12] = px; sm[q + 13] = 0.03; sm[q + 14] = pz; sm[q + 15] = 1;
       }
-      for (const m of mallas.values()) { if (m.nv) { for (const t of m.nv) t.malla.instanceMatrix.needsUpdate = true; continue; } m.malla.instanceMatrix.needsUpdate = true; m.fr.needsUpdate = true; }
+      for (const m of mallas.values()) { if (m.nv) { for (const t of m.nv) t.sube(); continue; } m.malla.instanceMatrix.needsUpdate = true; m.fr.needsUpdate = true; }
       sombras.instanceMatrix.needsUpdate = true;
       if (pila && FF) { pila.malla.count = FF.pintaArmas(pila.malla.instanceMatrix.array, pila.malla.instanceMatrix.count, TALLA); pila.malla.instanceMatrix.needsUpdate = true; }   /* FI4: los de la física */
       else if (pila) pila.paso(Tv);
@@ -553,19 +578,21 @@
     const MT = new THREE.Matrix4(), QT = new THREE.Quaternion(), PT = new THREE.Vector3(), ST = new THREE.Vector3(), YT = new THREE.Vector3(0, 1, 0), CT = new THREE.Color();
     const C_PROPIO = new THREE.Color('#e0483a'), C_RIVAL = new THREE.Color(COLOR[1]).lerp(new THREE.Color('#ffffff'), 0.3), C_SEL = new THREE.Color('#ffd76a'), C_ROTO = new THREE.Color('#77716a');
     function rect(malla, i, x, y, a, F, Df, h) { PT.set(x, h, -y); QT.setFromAxisAngle(YT, yawDe(a)); ST.set(F + 3, 1, Df + 3); MT.compose(PT, QT, ST); malla.setMatrixAt(i, MT); }
+    let encima = -1;          /* BT7: el manípulo bajo el ratón */
     let arrastre = null;      /* { dx, dy, a } mientras se arrastra una orden */
     function pintarSuelo() {
       rects.visible = fantasmas.visible = true;
       const al = Math.max(0, Math.min(1, acum / PASO));
       for (const u of S.man) {
-        const p0 = previo[u.id] || u, fuera = u.estado === 'fuera' || u.estado === 'caida';
+        const p0 = previo[u.id] || u, fuera = u.estado === 'fuera' || u.estado === 'caida' || !(sel.includes(u.id) || u.id === encima || (u.lado === 0 && (desp || S.pausa)));   /* BT7: en marcha, solo el elegido y el que está bajo el ratón */
         rect(rects, u.id, p0.x + (u.x - p0.x) * al, p0.y + (u.y - p0.y) * al, mezclaAng(p0.a, u.a, al), fuera ? 0 : Sim.frente(u), fuera ? 0 : Sim.fondo(u), sel.includes(u.id) ? 0.09 : 0.06);
         if (fuera) { ST.set(0, 0, 0); MT.compose(PT, QT, ST); rects.setMatrixAt(u.id, MT); }
         CT.copy(sel.includes(u.id) ? C_SEL : !vivo(u) ? C_ROTO : u.lado === 0 ? C_PROPIO : C_RIVAL); if (!sel.includes(u.id)) CT.multiplyScalar(0.8); rects.setColorAt(u.id, CT);
       }
       rects.instanceMatrix.needsUpdate = true; if (rects.instanceColor) rects.instanceColor.needsUpdate = true;
       let n = 0; flecha.visible = false;
-      if (arrastre) {
+      if (arrastre && arrastre.linea) { for (const q of arrastre.linea) { const u = S.man[q.id]; rect(fantasmas, n++, q.x, q.y, q.a, Sim.frente(u), Sim.fondo(u), 0.12); } }   /* BT7: el frente que se está dibujando */
+      else if (arrastre) {
         let cx = 0, cy = 0; const us = sel.map(i => S.man[i]); for (const u of us) { cx += u.x / us.length; cy += u.y / us.length; }
         for (const u of us) rect(fantasmas, n++, u.x + arrastre.dx, u.y + arrastre.dy, arrastre.a, Sim.frente(u), Sim.fondo(u), 0.12);
         const L = Math.hypot(arrastre.dx, arrastre.dy);
@@ -581,7 +608,7 @@
     let nT = 0, nP = 0; const listaFl = [];
     function unaFlecha(x0, y0, x1, y1, col, punteada, viva) {
       const dx = x1 - x0, dy = y1 - y0, L = Math.hypot(dx, dy); if (L < 3) return;
-      const k = Math.max(1, cam.d / 240), ux = dx / L, uy = dy / L, ry = Math.atan2(-dx, dy), hp = Math.min(6 * k, Math.max(3, L * 0.3)), an = (punteada ? 1.3 : 1.7) * k;   /* de lejos, más gruesas: se leen igual */
+      const k = Math.max(0.22, cam.d / 240), ux = dx / L, uy = dy / L, ry = Math.atan2(-dx, dy), hp = Math.min(6 * k, Math.max(3, L * 0.3)), an = (punteada ? 1.3 : 1.7) * k;   /* de lejos, más gruesas: se leen igual */
       CT.copy(col); if (!viva) CT.multiplyScalar(0.62);
       const y = 0.13 + (viva ? 0.01 : 0), cuerpo = L - hp;
       const tramo = (a, b) => { if (nT >= MAX_TRAMOS || b - a < 0.3) return; PT.set(x0 + ux * a, y, -(y0 + uy * a)); QT.setFromAxisAngle(YT, ry); ST.set(an, 1, b - a); MT.compose(PT, QT, ST); tramos.setMatrixAt(nT, MT); tramos.setColorAt(nT, CT); nT++; };
@@ -666,7 +693,7 @@
     }
     /* BT4: retratos (js/gfx/retratos-mando.js): RETRATO[tropa] y RETRATO.general, imágenes hechas una vez al cargar */
     const RETRATO = {};
-    const CONSEJOS = ['Elige un manípulo: clic en él o en su tarjeta (con Mayús, varios). Tab pasa al siguiente.', 'Las órdenes van en las teclas 1 a 6. Espacio pausa; H esconde los mandos.', 'Mueve la vista con W A S D o las flechas. La rueda acerca.', 'Dos clics en una tarjeta te llevan a ese manípulo.'];
+    const CONSEJOS = ['Arrastra con el botón izquierdo para elegir a varios. Dos clics en uno eligen a todos los de su clase.', 'Clic derecho en el suelo: marchan. Dos clics: a la carrera. En un enemigo: cargan.', 'Arrastra con el botón derecho para dibujar el frente donde quieres que formen.', 'Las órdenes van en las teclas 1 a 6. Espacio pausa; H esconde los mandos.', 'Mueve la vista con W A S D, las flechas o el botón central. La rueda acerca.', 'Dos clics en una tarjeta te llevan a ese manípulo.'];
     /* BT6 · con plan de la pizarra (S.pizarra, js/pizarra.js): al empezar el general lo dice, y si cae un ala recuerda lo que mandaste. Solo lo dice: en vivo mandas tú */
     let planDicho = 0;
     function dichoPlan() {
@@ -1047,7 +1074,7 @@
       const borde = new THREE.LineSegments(new THREE.EdgesGeometry(g), new THREE.LineBasicMaterial({ color: '#ffb3a8', transparent: true, opacity: 0.9 }));
       for (const m of [piso, borde]) { m.rotation.x = -Math.PI / 2; m.position.set((ZONA.x0 + ZONA.x1) / 2, 0.05, -(ZONA.y0 + ZONA.y1) / 2); m.renderOrder = 2; zonaM.add(m); }
       escena.add(zonaM);
-      cinta.push({ t: 'Coloca tu ejército: toca un manípulo y arrástralo. «Al combate» cuando esté listo', tono: '', hasta: performance.now() + 9000 });
+      cinta.push({ t: CON_RATON ? 'Coloca tu ejército: recuadro con el izquierdo para elegir, arrastra con el derecho para dibujar el frente' : 'Coloca tu ejército: toca un manípulo y arrástralo. «Al combate» cuando esté listo', tono: '', hasta: performance.now() + 9000 });
       pintarHud(true);
     }
     function alCombate() {
@@ -1055,7 +1082,7 @@
       if (zonaM) { escena.remove(zonaM); zonaM.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }); zonaM = null; }
       pausa(false); pintarHud(true);
       if (DU && !S.arenga && S.t === 0) arengar();
-      else cinta.push({ t: '¡Al combate! Toca un manípulo tuyo y arrástralo para mandarlo', tono: '', hasta: performance.now() + 6000 });
+      else cinta.push({ t: CON_RATON ? '¡Al combate! Elige con el izquierdo y manda con el derecho' : '¡Al combate! Toca un manípulo tuyo y arrástralo para mandarlo', tono: '', hasta: performance.now() + 6000 });
     }
     $('desp').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || !lista || !desp) return; if (b.dataset.pl) plantilla(b.dataset.pl); else if (b.id === 'mn-desp-go') alCombate(); });
     salidas.push(() => { if (zonaM) { escena.remove(zonaM); zonaM = null; } });
@@ -1090,20 +1117,29 @@
       if (dedos.size === 2) { const [a, b] = [...dedos.values()]; gesto = { tipo: 'pellizco', d0: Math.hypot(a.x - b.x, a.y - b.y) || 1, cd: cam.d, ang0: Math.atan2(b.y - a.y, b.x - a.x), base: desp ? fotoSel() : [], gira: false }; arrastre = null; return; }
       if (dedos.size > 2) return;
       const u = manipuloEn(e.clientX, e.clientY, 0), p = suelo(e.clientX, e.clientY);
+      if (e.pointerType === 'mouse' && oficial == null && S.fase !== 'fin') {   /* BT7: con ratón, como en Total War */
+        const g0 = { x0: e.clientX, y0: e.clientY, p0: p, movido: false, mas: e.shiftKey || e.ctrlKey, t0: performance.now() };
+        if (e.button === 1) { e.preventDefault(); gesto = Object.assign(g0, { tipo: 'camara', raton: true }); return; }
+        if (e.button === 2) { gesto = Object.assign(g0, { tipo: 'mando' }); return; }
+        if (!(u && (sel.includes(u.id) || desp)) || g0.mas) { gesto = Object.assign(g0, { tipo: 'caja', base: g0.mas ? sel.slice() : [] }); return; }
+      }
       if (desp && u && !sel.includes(u.id)) { sel = varios ? sel.concat([u.id]) : [u.id]; verFormas = false; pintarHud(true); }   /* CG5a: en el despliegue se coge y se arrastra de una vez */
       if (u && sel.includes(u.id) && S.fase !== 'fin') gesto = { tipo: 'orden', x0: e.clientX, y0: e.clientY, p0: p, movido: false, t0: performance.now() };
       else gesto = { tipo: 'camara', x0: e.clientX, y0: e.clientY, p0: p, movido: false, t0: performance.now() };
       const g = gesto; clearTimeout(tLargo);   /* UNA-3b: dedo quieto ~0,5 s con algo elegido: «Después…» */
-      if (sel.length && S.fase !== 'fin') tLargo = setTimeout(() => { if (gesto === g && !g.movido && dedos.size === 1) { g.largo = true; arrastre = null; abreDespues(g.x0, g.y0); } }, 520);
+      if (sel.length && S.fase !== 'fin') tLargo = setTimeout(() => { if (gesto === g && !g.movido && dedos.size === 1 && e.pointerType !== 'mouse') { g.largo = true; arrastre = null; abreDespues(g.x0, g.y0); } }, 520);
     }
     function mueve(e) {
+      if (e.pointerType === 'mouse' && !gesto) { sobre(e); return; }
       if (!dedos.has(e.pointerId) || !gesto) return; dedos.set(e.pointerId, { x: e.clientX, y: e.clientY });
       if (gesto.tipo === 'pellizco' && dedos.size >= 2 && gesto.base.length) {   /* CG5a: al desplegar, girar los dedos gira lo elegido (si no giran, es zoom) */
         const [a, b] = [...dedos.values()]; let d = Math.atan2(b.y - a.y, b.x - a.x) - gesto.ang0; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI;
         if (gesto.gira || Math.abs(d) > 0.15) { gesto.gira = true; giraDesp(gesto.base, -d); return; }
       }
       if (gesto.tipo === 'pellizco') { if (dedos.size < 2) return; if (cine) cine.libre(); const [a, b] = [...dedos.values()]; cam.d = gesto.cd * gesto.d0 / (Math.hypot(a.x - b.x, a.y - b.y) || 1); ponCamara(); return; }
-      if (!gesto.movido && Math.hypot(e.clientX - gesto.x0, e.clientY - gesto.y0) < 10) return; gesto.movido = true;
+      if (!gesto.movido && Math.hypot(e.clientX - gesto.x0, e.clientY - gesto.y0) < (e.pointerType === 'mouse' ? 5 : 10)) return; gesto.movido = true;
+      if (gesto.tipo === 'caja') { pintaCaja(gesto, e.clientX, e.clientY); return; }
+      if (gesto.tipo === 'mando') { const p = suelo(e.clientX, e.clientY); if (p && gesto.p0 && sel.length) arrastre = { linea: enFrente(gesto.p0, p), dx: 0, dy: 0, a: 0 }; return; }
       if (gesto.tipo === 'camara') { if (!gesto.p0) return; if (cine) cine.libre(); const p = suelo(e.clientX, e.clientY); if (!p) return; cam.x += gesto.p0.x - p.x; cam.z -= gesto.p0.y - p.y; ponCamara(); return; }
       const p = suelo(e.clientX, e.clientY); if (!p || !gesto.p0) return;
       const dx = p.x - gesto.p0.x, dy = p.y - gesto.p0.y, u0 = S.man[sel[0]];
@@ -1115,6 +1151,9 @@
       if (!dedos.has(e.pointerId)) return; dedos.delete(e.pointerId);
       const g = gesto; if (dedos.size > 0) { if (g && g.tipo === 'pellizco') gesto = null; return; }
       gesto = null; clearTimeout(tLargo); if (!g || g.largo) { arrastre = null; return; }
+      if (g.tipo === 'caja') { caja.hidden = true; if (!g.movido && e.type !== 'pointercancel') clicIzq(e, g); return; }
+      if (g.tipo === 'mando') { const L = arrastre && arrastre.linea; arrastre = null; if (e.type === 'pointercancel') return; if (g.movido && L) mandaFrente(L); else if (!g.movido) clicDer(e); return; }
+      if (g.raton) return;
       if (g.tipo === 'orden' && g.movido && arrastre) {
         const ar = arrastre; arrastre = null;
         if (desp) { colocaDesp(ar.dx, ar.dy); return; }   /* CG5a: colocar, no marchar */
@@ -1126,8 +1165,89 @@
       }
       arrastre = null;
       if (g.movido || g.tipo === 'pellizco') return;
+      if (e.pointerType === 'mouse' && oficial == null) { clicIzq(e, g); return; }
       tocar(e.clientX, e.clientY);
     }
+    /* ---------- BT7: el ratón como en Total War ----------
+       Izquierdo: clic elige; arrastrar hace un recuadro y elige a los que coge (Mayús o Ctrl suman); dos clics, todos los de esa clase.
+       Derecho: clic en el suelo, marchar (dos clics, a la carrera); en un enemigo, cargar; arrastrar dibuja el frente donde formarán.
+       Botón central o W A S D: mover la vista. El dedo sigue como estaba */
+    const caja = document.createElement('div'); caja.id = 'mn-caja'; caja.hidden = true; el.appendChild(caja);
+    function pintaCaja(g, x, y) {
+      const r = el.getBoundingClientRect(), l = Math.min(g.x0, x), t = Math.min(g.y0, y), w = Math.abs(x - g.x0), h = Math.abs(y - g.y0);
+      caja.hidden = false; caja.style.left = l - r.left + 'px'; caja.style.top = t - r.top + 'px'; caja.style.width = w + 'px'; caja.style.height = h + 'px';
+      const q = lienzo.getBoundingClientRect(), dentro = [];
+      for (const u of S.man) {   /* coge al manípulo si el recuadro toca su centro o alguno de sus hombres de las esquinas */
+        if (u.lado !== 0 || !vivo(u)) continue; const c = Math.cos(u.a), s = Math.sin(u.a), F = Sim.frente(u) * 0.35, D = Sim.fondo(u) * 0.35;
+        for (const [i, j] of [[0, 0], [1, 1], [1, -1], [-1, 1], [-1, -1]]) {
+          V3.set(u.x + s * F * i + c * D * j, 1, -(u.y - c * F * i + s * D * j)).project(camara); if (V3.z > 1) continue;
+          const px = q.left + (V3.x + 1) / 2 * q.width, py = q.top + (1 - V3.y) / 2 * q.height;
+          if (px >= l && px <= l + w && py >= t && py <= t + h) { dentro.push(u.id); break; }
+        }
+      }
+      const nuevo = g.base.concat(dentro.filter(i => !g.base.includes(i)));
+      if (nuevo.join() !== sel.join()) { sel = nuevo; modoDespues = null; verFormas = false; pintarHud(true); }
+    }
+    let clicT = 0, clicId = -1, derT = 0;
+    function clicIzq(e, g) {
+      if (modoDespues) { tocar(e.clientX, e.clientY); return; }
+      const u = manipuloEn(e.clientX, e.clientY, undefined, true), ahora = e.timeStamp;
+      if (!u) { if (!g.mas) sel = []; }
+      else if (u.lado === 1) aviso(u.nom + ' (enemigo): ' + Math.round(u.n) + ' hombres' + (sel.length ? '. Clic derecho para cargar' : ''));
+      else if (clicId === u.id && ahora - clicT < 450) sel = S.man.filter(v => v.lado === 0 && vivo(v) && v.tropa === u.tropa).map(v => v.id);
+      else if (g.mas || varios) sel = sel.includes(u.id) ? sel.filter(i => i !== u.id) : sel.concat([u.id]);
+      else { sel = [u.id]; if (!desp) aviso(u.nom + (huyeMio(u) ? ': huyen. Clic derecho donde deban rehacerse' : ': clic derecho para mandarlos')); }
+      clicId = u ? u.id : -1; clicT = ahora; verFormas = false; cierraDespues(); pintarHud(true);
+    }
+    function clicDer(e) {
+      if (!sel.length) { aviso('Elige antes a quién mandas'); return; }
+      const p = suelo(e.clientX, e.clientY), us = sel.map(i => S.man[i]), ahora = e.timeStamp, doble = ahora - derT < 450; derT = ahora; if (!p) return;
+      if (desp) { let x = 0, y = 0; for (const v of us) { x += v.x / us.length; y += v.y / us.length; } colocaDesp(p.x - x, p.y - y); return; }
+      const ene = manipuloEn(e.clientX, e.clientY, 1); if (modoDespues || ene || us.some(huyeMio)) { const v0 = varios; varios = false; mandaEn(p, ene); varios = v0; return; }
+      mandaEn(p, null, doble);
+    }
+    function mandaEn(p, ene, corre) {
+      const us = sel.map(i => S.man[i]), rotos = us.filter(huyeMio);
+      if (rotos.length) { if (ene) aviso('Huyen: primero tienen que rehacerse'); else if (!ordenar({ tipo: 'rehacer', x: p.x, y: p.y, ids: rotos.map(u => u.id) })) aviso('Se rehacen allí'); if (rotos.length === us.length) return; }
+      const ids = us.filter(u => !huyeMio(u)).map(u => u.id);
+      if (ene) { if (modoDespues) despues({ tipo: 'cargar', objetivo: ene.id }); else ordenar({ tipo: 'cargar', objetivo: ene.id, ids }); return; }
+      let x0 = 0, y0 = 0; for (const i of ids) { x0 += S.man[i].x / ids.length; y0 += S.man[i].y / ids.length; }
+      let a = Math.atan2(p.y - y0, p.x - x0); if (Math.cos(a - S.man[ids[0]].a) < -0.3) a = S.man[ids[0]].a;
+      if (modoDespues) { despues({ tipo: 'mover', x: p.x, y: p.y, a }); return; }
+      const o = { tipo: 'mover', x: p.x, y: p.y, a, ids }; if (corre) { o.vel = ids.every(i => clsDe(S.man[i]) === 'cav') ? 7 : 3.4; aviso('¡A la carrera!'); }
+      ordenar(o);
+    }
+    /* el frente de A a B: los elegidos, repartidos a lo largo de la línea y mirando al frente; si no caben, en varias filas */
+    function enFrente(A, B) {
+      const dx = B.x - A.x, dy = B.y - A.y, L = Math.hypot(dx, dy) || 1, tx = dx / L, ty = dy / L, a = Math.atan2(tx, -ty), us = sel.map(i => S.man[i]).filter(u => u && vivo(u));   /* dibujando de izquierda a derecha, miran hacia delante */
+      us.sort((p, q) => p.x * tx + p.y * ty - q.x * tx - q.y * ty);
+      const H = 4, max = Math.max(L, ...us.map(u => Sim.frente(u))), R = []; let fila = [], w = 0;
+      for (const u of us) { const F = Sim.frente(u); if (fila.length && w + H + F > max + 1) { R.push([fila, w]); fila = []; w = 0; } w += (fila.length ? H : 0) + F; fila.push(u); }
+      if (fila.length) R.push([fila, w]);
+      const r = [], ca = Math.cos(a), sa = Math.sin(a); let atras = 0;
+      for (const [f, tot] of R) {
+        const hueco = f.length > 1 ? Math.min(40, H + Math.max(0, L - tot) / (f.length - 1)) : 0, lar = f.reduce((s, u) => s + Sim.frente(u), 0) + hueco * (f.length - 1); let s = L / 2 - lar / 2;
+        for (const u of f) { const F = Sim.frente(u); r.push({ id: u.id, x: A.x + tx * (s + F / 2) - ca * atras, y: A.y + ty * (s + F / 2) - sa * atras, a }); s += F + hueco; }
+        atras += Math.max(...f.map(u => Sim.fondo(u))) + 10;
+      }
+      return r;
+    }
+    function mandaFrente(L) {
+      if (!L.length) return;
+      if (desp) { const us = L.map(q => { const u = S.man[q.id]; u.x = q.x; u.y = q.y; u.a = q.a; u.dest = null; return u; }); dentroZona(us); refresca(); pintarHud(true); return; }
+      let no = ''; for (const q of L) no = Sim.ordenar(S, { tipo: 'mover', lado: 0, ids: [q.id], x: q.x, y: q.y, a: q.a }) || no;
+      if (no) aviso(no); else { aviso('Forman en ese frente'); grita('mover'); } pintarHud(true);
+    }
+    /* el que está bajo el ratón se marca, y el puntero dice qué pasará */
+    let sobreT = 0;
+    function sobre(e) {
+      const t = performance.now(); if (t - sobreT < 60 || !lista || apie || oficial != null) return; sobreT = t;
+      const u = manipuloEn(e.clientX, e.clientY, undefined, true); encima = u ? u.id : -1;
+      const c = u && u.lado === 1 && sel.length ? 'crosshair' : u && u.lado === 0 ? 'pointer' : 'default'; if (lienzo.style.cursor !== c) lienzo.style.cursor = c;
+    }
+    el.addEventListener('contextmenu', e => { if (e.target === lienzo || e.target === caja) e.preventDefault(); });
+    lienzo.addEventListener('mousedown', e => { if (e.button === 1) e.preventDefault(); });
+    lienzo.addEventListener('pointerleave', () => { encima = -1; });
     /* UNA-3a (la colina, D3): toca un manípulo tuyo y luego el sitio (marcha) o un enemigo (carga). Volver a tocar el elegido lo suelta.
        Con «Después…» elegido, el toque siguiente no manda ya: deja la orden pendiente (UNA-3b). A uno que huye: el sitio donde rehacerse */
     function tocar(cx, cy) {
@@ -1336,7 +1456,7 @@
       if (!(real > 0) || real > 0.25) return;   /* pestaña escondida o un tirón suelto: no cuenta */
       resS += real; resN++; resT += real; if (resT < 1.5) return;
       const media = resS / resN; resT = resS = resN = 0; let nueva = escRes;
-      if (media > 1 / 30 && escRes > 0.56) nueva = Math.max(0.55, escRes - (media > 1 / 18 ? 0.2 : 0.1));
+      if (media > 1 / 30 && escRes > 0.71) nueva = Math.max(0.7,   /* BT7: antes bajaba al 55 % y el campo se veía borroso */ escRes - (media > 1 / 18 ? 0.2 : 0.1));
       else if (media < 1 / 50 && escRes < 1) nueva = Math.min(1, escRes + 0.1);
       if (nueva !== escRes) { escRes = nueva; dpr = DPR0 * escRes; renderer.setPixelRatio(dpr); }
     }
@@ -1374,7 +1494,7 @@
         try { if (renderer.compileAsync) await renderer.compileAsync(escena, camara); } catch (e) { /* sin compilar antes: el primer cuadro tarda más */ }
         if (cerrado) { entorno.soltar(); soltarSoldados(); return; }
         if (ES) estandartes = crearEst(ES);
-        if (CI) { cine = CI.crearCine({ THREE, camara, cam, ponCamara, S }); cine.apertura(); }
+        if (CI) { cine = CI.crearCine({ THREE, camara, cam, ponCamara, S, quieta: CON_RATON && !/[?&]cine=1/.test(location.search) }); cine.apertura(); }
         if (FIS) FF = FIS.crearFisicaFiguras({ escala: altoN * TALLA / 1.78 });   /* FI4: radios y escudos a la medida de la figura (TALLA) */
         /* BT1: el primer cuadro (subir texturas y ejemplares del campo y las figuras) se pinta con el velo de carga aún puesto, y se
            espera a que llegue a pantalla: si no, al retomar una batalla guardada el campo se veía negro unos segundos (pase de JG2) */
@@ -1391,7 +1511,7 @@
         if (S.fase === 'fin') finYa();
         else if (cfg.desplegar && S.t === 0) empiezaDesp();   /* CG5a: primero se despliega; la arenga, tras «Al combate» */
         else if (DU && !S.arenga && S.t === 0) arengar();
-        else { cinta.push({ t: 'Toca un manípulo tuyo y arrástralo para moverlo', tono: '', hasta: performance.now() + 7000 }); }
+        else { cinta.push({ t: CON_RATON ? 'Elige con el izquierdo y manda con el derecho' : 'Toca un manípulo tuyo y arrástralo para moverlo', tono: '', hasta: performance.now() + 7000 }); }
       } catch (e) { console.error(e); $('carga-p').textContent = 'No se ha podido cargar la batalla.'; $('carga-s').hidden = false; }
     }
 

@@ -9,7 +9,7 @@ import { THREE } from './models.js';
 import { hazYelmo, puntosCabeza, crearYelmos } from './yelmo.js';
 import { crearCapa } from './capa.js';
 import { agarres, cierraMalla } from './manos.js';
-import { hazPosturas, anadeTestudo, MANERAS, anadeMocap, astaDe } from './testudo.js';
+import { hazPosturas, anadeTestudo, MANERAS, anadeMocap, astaDe, escudoDe } from './testudo.js';
 const AQUI = new URL('../../assets/soldados/', import.meta.url).href;
 /* UNA-2 · lo más fino del muro de hoplitas (gobierno/maquetas/muro), para todos los de la batalla:
    · yelmo: el corintio hecho por código (yelmo.js), medido sobre la cabeza del soldado fino; el yelmo viejo del modelo (un «huevo») se quita.
@@ -73,15 +73,26 @@ const F_COLOR = `#include <map_fragment>
     float polvo = (0.16 + 0.34 * vVar.z) * smoothstep(0.3, 0.8, n); diffuseColor.rgb *= 0.86 + 0.24 * fract(vVar.z * 7.31 + vVar.x * 3.7);
     diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.19, 0.14, 0.09), clamp(barro * 0.85 + polvo * 0.5, 0.0, 0.9)); }`;
 
-function parche(mat, u) {
+/* BT7: los dos niveles lejanos, ligeros: luz sencilla, sin ruido por píxel y con dos huesos por vértice. De lejos no se nota y la tarjeta trabaja bastante menos */
+const F_COLOR_L = F_COLOR.slice(0, F_COLOR.indexOf('#endif')) + '#endif\n  diffuseColor.rgb = mix(diffuseColor.rgb * (0.86 + 0.24 * fract(vVar.z * 7.31 + vVar.x * 3.7)), vec3(0.19, 0.14, 0.09), smoothstep(0.55, 0.0, vObj.y) * (0.15 + 0.3 * vVar.z) + 0.05 * vVar.z);';
+const LIGEROS = typeof location === 'undefined' || !/[?&]ligeros=0/.test(location.search);
+function dosHuesos(g) {
+  const I = g.attributes.aSkinI.array, W = g.attributes.aSkinW.array;
+  for (let v = 0; v < W.length; v += 4) {
+    let a = 0, b = -1; for (let k = 1; k < 4; k++) if (W[v + k] > W[v + a]) a = k; for (let k = 0; k < 4; k++) if (k !== a && (b < 0 || W[v + k] > W[v + b])) b = k;
+    const ia = I[v + a], ib = I[v + b], s = W[v + a] + W[v + b] || 1, wa = Math.round(W[v + a] / s * 255);
+    I[v] = ia; I[v + 1] = ib; I[v + 2] = I[v + 3] = 0; W[v] = wa; W[v + 1] = 255 - wa; W[v + 2] = W[v + 3] = 0;
+  }
+}
+function parche(mat, u, ligero) {
   mat.onBeforeCompile = sh => {
     Object.assign(sh.uniforms, u);
     sh.vertexShader = V_CAB + sh.vertexShader
       .replace('#include <beginnormal_vertex>', V_SK + '\n vec3 objectNormal = normalize(mat3(sk) * n0);')
       .replace('#include <begin_vertex>', '\n vec3 transformed = (sk * vec4(pcab, 1.0)).xyz * oculto; vVar = aVar; vObj = transformed;');
-    sh.fragmentShader = F_CAB + sh.fragmentShader.replace('#include <map_fragment>', F_COLOR);
+    sh.fragmentShader = F_CAB + sh.fragmentShader.replace('#include <map_fragment>', ligero ? F_COLOR_L : F_COLOR);
   };
-  mat.customProgramCacheKey = () => 'gm44c-soldado';
+  mat.customProgramCacheKey = () => 'gm44c-soldado' + (ligero ? '-l' : '');
   return mat;
 }
 const TELAS = ['#8f2f22', '#a03a26', '#7a2a24', '#983624', '#a8946c', '#94452c'], ESCUDOS = ['#8f2a20', '#9c3324', '#7d2620', '#a23a22'];
@@ -124,7 +135,7 @@ function soltarMov(m) { if (!m || --m.usos > 0) return; for (const [k, v] of MOV
 
 /* GM44d: alto del hombre sin las armas largas (la sarisa pasa de 3,9 m): lo más alto por debajo de 2,3 m (un penacho no llega) */
 function altoCuerpo(po, y0) { let y = y0; for (let i = 0; i < po.count; i++) { const v = po.getY(i); if (v < 2.3 && v > y) y = v; } return y - y0; }
-async function uno(nombre, o, eq = null) {
+async function uno(nombre, o, eq = null, eq0 = false) {   /* eq0: lo pide la batalla (BT7: niveles lejanos ligeros) */
   const j = await (await fetch(AQUI + nombre + '.json')).json(), buf = await (await fetch(AQUI + nombre + '.bin')).arrayBuffer(), n = j.verts, off = j.off;
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(buf, off.pos, n * 3), 3)); g.setAttribute('normal', new THREE.BufferAttribute(new Int8Array(buf, off.nor, n * 3), 3, true));
@@ -145,7 +156,8 @@ async function uno(nombre, o, eq = null) {
     uTiroC: { value: new THREE.Vector3(...((j.tiro && j.tiro.c) || [0, 0, 0])) }, uTiroN: { value: new THREE.Vector3(...((j.tiro && j.tiro.n) || [0, 1, 0])) } };
   { const ic = j.huesos.indexOf('head'), si = g.attributes.aSkinI, sw = g.attributes.aSkinW, po = g.attributes.position; let y0 = 9, z0 = 9, z1 = -9;      // pivote: la base del cráneo
     for (let i = 0; i < n; i++) if (si.getX(i) === ic && sw.getX(i) > 0.9) { y0 = Math.min(y0, po.getY(i)); z0 = Math.min(z0, po.getZ(i)); z1 = Math.max(z1, po.getZ(i)); } if (ic >= 0 && y0 < 9) u.uCab.value.set(0, y0 + 0.03, (z0 + z1) / 2 - 0.02, ic); }
-  const mat = parche(new THREE.MeshStandardMaterial({ map: color || null, color: color ? '#ffffff' : '#b8926e', normalMap: normal || null, roughnessMap: orm || null, metalnessMap: orm || null, aoMap: orm || null,
+  const ligero = LIGEROS && !!eq0 && /_(muylejos|fondo)$/.test(nombre); if (ligero) dosHuesos(g);
+  const mat = ligero ? parche(new THREE.MeshLambertMaterial({ map: color || null, color: new THREE.Color(color ? '#ffffff' : '#b8926e').multiplyScalar(1.18), side: THREE.DoubleSide, alphaTest: 0.5 }), u, true) : parche(new THREE.MeshStandardMaterial({ map: color || null, color: color ? '#ffffff' : '#b8926e', normalMap: normal || null, roughnessMap: orm || null, metalnessMap: orm || null, aoMap: orm || null,
     roughness: orm ? 1 : 0.75, metalness: orm ? 1 : 0, side: THREE.DoubleSide, alphaTest: 0.5 }), u);
   g.computeBoundingBox();
   return { j, geo: g, idx0: g.index.array, mat, u, anim, mov, crudo, AG, cab: u.uCab.value, texs: [color, normal, orm, masc].filter(Boolean), alto: altoCuerpo(g.attributes.position, g.boundingBox.min.y) };
@@ -170,7 +182,7 @@ function zancada(s, clip) {
 export async function cargarSoldado(nombre, paleta, { equipo = false } = {}) {   /* UNA-2: equipo = true pone yelmo, capa y manos (EQUIPO); lo pide la batalla (ui-mando.js), no las maquetas */
   try {
     const eq = equipo && !SIN_EQUIPO ? EQUIPO[nombre] || null : null;
-    const o = paleta || PUEBLOS[nombre] || {}, hechos = await Promise.allSettled(NIVELES.map(n => uno(nombre + n, o, eq))), niveles = hechos.map(h => h.value);
+    const o = paleta || PUEBLOS[nombre] || {}, hechos = await Promise.allSettled(NIVELES.map(n => uno(nombre + n, o, eq, equipo))), niveles = hechos.map(h => h.value);
     if (hechos.some(h => h.status !== 'fulfilled')) { soltarSoldado({ niveles: niveles.filter(Boolean) }); return null; }   /* si falla un nivel, se sueltan los que sí cargaron */
     if (eq) try { equipar(niveles, eq, o); } catch (e) { console.warn('[UNA-2] sin equipo', nombre, e); }
     if (equipo) try { await ponPosturas(nombre, niveles); } catch (e) { console.warn('[UNA-5] sin posturas', nombre, e); }
@@ -210,12 +222,12 @@ async function ponPosturas(nombre, niveles) {
     }
   }
   const M = !SIN_DUELO && /^movimientos_escudo/.test(fino.j.anim || '') ? await cargaMocap() : null;
-  const huesos36 = niveles.find(nv => nv.j.huesos.length === (M && M.nb)), asta = M && nombre === 'hoplita' ? astaDe(pos, verticesDe(fino.j, fino.idx0)) : null;
+  const huesos36 = niveles.find(nv => nv.j.huesos.length === (M && M.nb)), asta = M && nombre === 'hoplita' ? astaDe(pos, verticesDe(fino.j, fino.idx0)) : null, escu = M ? escudoDe(pos, verticesDe(fino.j, fino.idx0)) : null;
   if (!T && !(M && huesos36)) return;
   for (const nv of niveles) {
     let crudo = nv.crudo, cuadros = crudo.length / (nv.j.huesos.length * 12); const nuevos = {}, mu = {};
-    if (T) { const R = anadeTestudo(T, nv.j, crudo); crudo = R.crudo; cuadros = R.cuadros; Object.assign(nuevos, R.clips); for (const k in R.clips) mu[k] = MUESTRA_T[nombre] || (nv.j.muestra || {}).quieto || [[0, 1]]; }
-    if (M && huesos36) { const R = anadeMocap(nv.j, crudo, { huesos: huesos36.j.huesos, crudo: M.crudo, clips: M.clips }, asta); crudo = R.crudo; cuadros = R.cuadros; Object.assign(nuevos, R.clips); for (const k in R.clips) mu[k] = MUESTRA_T[nombre] || (nv.j.muestra || {}).guardia || (nv.j.muestra || {}).quieto || [[0, 1]]; }
+    if (T) { const R = anadeTestudo(T, nv.j, crudo); crudo = R.crudo; cuadros = R.cuadros; Object.assign(nuevos, R.clips); for (const k in R.clips) mu[k] = (!(k === 'carga' && nombre === 'triario') && MUESTRA_T[nombre]) || (nv.j.muestra || {}).quieto || [[0, 1]]; nv.j.anchoE = T.anchoE; }
+    if (M && huesos36) { const R = anadeMocap(nv.j, crudo, { huesos: huesos36.j.huesos, crudo: M.crudo, clips: M.clips }, asta, undefined, escu); crudo = R.crudo; cuadros = R.cuadros; Object.assign(nuevos, R.clips); for (const k in R.clips) mu[k] = MUESTRA_T[nombre] || (nv.j.muestra || {}).guardia || (nv.j.muestra || {}).quieto || [[0, 1]]; }
     const nb = nv.j.huesos.length, tex = new THREE.DataTexture(crudo, nb * 3, cuadros, THREE.RGBAFormat, THREE.HalfFloatType);
     tex.minFilter = tex.magFilter = THREE.NearestFilter; tex.generateMipmaps = false; tex.needsUpdate = true;
     if (nv.animPropia) nv.animPropia.dispose(); nv.animPropia = tex; nv.anim = tex; nv.crudo = crudo; nv.u.uHuesos.value = tex;
@@ -253,8 +265,13 @@ export function tropa(s, cap) {
     /* clip y tiempo (s) -> dos filas de la textura y su mezcla; muestra = qué piezas se ven (pilum en mano o no) */
     pose(i, clip, t, muestra = 0) { const c = s.j.clips[clip] || s.j.clips.quieto; let f = t * c.fps; f = c.bucle ? f % (c.n - 1) : Math.min(f, c.n - 1); if (f < 0) f += c.n - 1; const a = Math.floor(f), b = Math.min(a + 1, c.n - 1);
       cu.setXYZ(i, c.ini + a, c.ini + b, f - a); cu.needsUpdate = true; mu.setX(i, muestra); mu.needsUpdate = true; },
+    /* BT7: fundido entre dos movimientos: del cuadro «de» (el último que se vio) al de ahora, k de 0 a 1. Sin esto, al cambiar de movimiento pegaban un salto */
+    cuadro(i) { const z = cu.getZ(i); return z < 0.5 ? cu.getX(i) : cu.getY(i); },
+    funde(i, de, k) { cu.setXYZ(i, de, T.cuadro(i), k); },
     /* la muestra que toca a un clip en el instante t (s) */
     muestra(clip, t) { let v = 0; for (const [t1, k] of (s.j.muestra || {})[clip] || []) if (t >= t1) v = k; return (clip === 'morir' || /^caer/.test(clip)) && t > SUELTA ? v & ~3 : v; },   /* BT1: el caído suelta lo que lleva en la mano (lanza, pilum, espada) al llegar al suelo: no cruza a otros caídos */
+    /* BT7: al acabar el cuadro: sube a la tarjeta solo lo de los hombres que se ven (antes, los huecos de toda la tropa en los cuatro niveles) */
+    sube() { const n = m.count; if (!n) return; for (const a of mo ? [m.instanceMatrix, cu, va, mu, mo] : [m.instanceMatrix, cu, va, mu]) { a.clearUpdateRanges(); a.addUpdateRange(0, n * a.itemSize); } m.instanceMatrix.needsUpdate = true; },
     dispose() { for (const x of extra) { m.remove(x); x.geometry.dispose(); x.material.dispose(); } g.dispose(); } };
   return T;
 }

@@ -49,18 +49,27 @@ const hacia = (y, z) => uni([0, y, z]);
 export const MANERAS = {
   hastatus: {   /* el testudo: muro delante y techo encima (Plutarco, Antonio 45; Dion Casio 49.30) */
     testudo_muro: { baja: 0.22, dobla: 0.20, escudo: { centro: [0.08, 1.02, 0.36], cara: hacia(0.08, 1), largo: hacia(1, -0.08) } },
-    testudo_techo: { baja: 0.15, dobla: 0.12, escudo: { centro: [0.02, 1.75, 0.30], cara: hacia(1, -0.05), largo: hacia(0.05, 1) } },
+    /* BT7: el techo, en tejas: cada escudo algo caído hacia delante, así el de una fila pasa por debajo del de la siguiente y no se cruzan */
+    testudo_techo: { baja: 0.15, dobla: 0.12, escudo: { centro: [0, 1.75, 0.30], cara: hacia(1, 0.17), largo: hacia(-0.17, 1) } },
+    /* los de los lados, con el escudo hacia fuera: el testudo se cierra también por los flancos */
+    testudo_izq: { baja: 0.2, dobla: 0.16, escudo: { centro: [0.40, 1.06, 0.06], cara: [1, 0.06, 0], largo: [-0.06, 1, 0] } },
+    testudo_der: { baja: 0.2, dobla: 0.16, escudo: { centro: [-0.38, 1.06, 0.14], cara: [-1, 0.06, 0], largo: [0.06, 1, 0] } },
+    carga: { de: 'correr', baja: 0, dobla: 0.2, escudo: { centro: [0.13, 1.16, 0.40], cara: hacia(0.14, 1), largo: hacia(1, -0.14) } },
   },
   hoplita: {   /* el muro de escudos: el aspis delante, algo a la izquierda (cubre al de al lado: Tucídides 5.71), y la lanza por encima del hombro */
     muro_frente: { baja: 0.06, dobla: 0.10, escudo: { centro: [0.16, 1.12, 0.36], cara: hacia(0.05, 1), largo: hacia(1, -0.05) }, arma: { mano: [-0.24, 1.58, 0.10], dir: hacia(-0.12, 1), polo: [-1, 0.5, -0.4] } },
     muro_atras: { baja: 0.04, dobla: 0.06, escudo: { centro: [0.14, 1.10, 0.34], cara: hacia(0.05, 1), largo: hacia(1, -0.05) }, arma: { mano: [-0.26, 1.15, 0.12], dir: hacia(1, 0.12), polo: [-1, -0.6, -0.3] } },
+    carga: { de: 'correr', baja: 0, dobla: 0.18, escudo: { centro: [0.16, 1.14, 0.38], cara: hacia(0.12, 1), largo: hacia(1, -0.12) }, arma: { mano: [-0.28, 1.2, 0.06], dir: hacia(0.04, 1), polo: [-1, -0.4, -0.5] } },
   },
   falangita: {  /* la falange: las cinco primeras filas bajan la sarisa; las de detrás la llevan alzada e inclinada (Polibio 18.29-30) */
     falange_baja: { baja: 0.05, dobla: 0.12, arma: { mano: [-0.16, 1.02, -0.12], dir: hacia(-0.03, 1), polo: [-1, -0.7, -0.4] }, dos: 0.75 },
     falange_alta: { baja: 0.0, dobla: 0.03, arma: { mano: [-0.18, 1.05, 0.02], dir: hacia(1, 0.45), polo: [-1, -0.6, -0.3] }, dos: 0.55 },
+    carga: { de: 'correr', baja: 0, dobla: 0.14, arma: { mano: [-0.16, 1.05, -0.08], dir: hacia(0.02, 1), polo: [-1, -0.7, -0.4] }, dos: 0.75 },
   },
 };
-MANERAS.triario = MANERAS.hastatus;
+{ const c = MANERAS.hastatus.carga;
+  MANERAS.triario = { ...MANERAS.hastatus, carga: { ...c, arma: MANERAS.hoplita.carga.arma } };
+  MANERAS.galo = MANERAS.velite = MANERAS.ibero = MANERAS.peltasta = { carga: c }; }
 const marco = (w, l, n, c) => [w[0], l[0], n[0], c[0], w[1], l[1], n[1], c[1], w[2], l[2], n[2], c[2]];
 const centro = vs => esc(vs.reduce(add, [0, 0, 0]), 1 / vs.length);
 
@@ -80,7 +89,7 @@ export function hazPosturas(nv, crudo, maneras) {
   if (Object.values(J).some(v => !v)) return null;
   const quiere = M => (M.escudo ? ['L'] : []).concat(M.arma ? ['R'] : [], M.dos ? ['L'] : []);
   /* el escudo en reposo (si va en la muñeca izquierda): centro, largo (eje mayor), ancho y cara (hacia fuera) */
-  let REP_E = null, medioL = 0;
+  let REP_E = null, medioL = 0, anchoE = 0;
   const enMuneca = pz.escudo_frente && pz.escudo_frente.length && nv.peso(pz.escudo_frente[0]).some(([h, w]) => w > 0.5 && H[h] === 'wrist.L');
   if (enMuneca) {
     const vs = pz.escudo_frente.map(nv.pos), c0 = centro(vs), C = [[0, 0, 0], [0, 0, 0], [0, 0, 0]];
@@ -90,6 +99,7 @@ export function hazPosturas(nv, crudo, maneras) {
     const atras = pz.escudo_dorso && pz.escudo_dorso.length ? centro(pz.escudo_dorso.map(nv.pos)) : null;
     if (atras && dot(sub(c0, atras), n0) < 0) n0 = esc(n0, -1); if (dot(l0, [0, 1, 0]) < 0) l0 = esc(l0, -1);
     for (const p of vs) medioL = Math.max(medioL, Math.abs(dot(sub(p, c0), l0)));
+    { const w0 = cruz(l0, n0); for (const p of vs) anchoE = Math.max(anchoE, 2 * Math.abs(dot(sub(p, c0), w0))); }   /* BT7: lo ancho que es, para separar a los hombres lo justo */
     REP_E = inv(marco(cruz(l0, n0), l0, n0, c0));
   }
   /* el arma de la mano derecha en reposo: su eje (del regatón a la punta) y el punto del asta junto a la muñeca */
@@ -146,11 +156,11 @@ export function hazPosturas(nv, crudo, maneras) {
     return out;
   }
   const clips = {}, filas = []; let n = 0;
-  for (const [man, M] of Object.entries(maneras)) for (const [base, suf] of [['quieto', ''], ['andar', '_andar']]) {
-    const c = j.clips[base]; clips[man + suf] = { ini: n, n: c.n, fps: c.fps, bucle: c.bucle };
+  for (const [man, M] of Object.entries(maneras)) for (const [base, suf] of M.de ? [[M.de, '']] : [['quieto', ''], ['andar', '_andar']]) {
+    const c = j.clips[base]; if (!c) continue; clips[man + suf] = { ini: n, n: c.n, fps: c.fps, bucle: c.bucle };
     for (let k = 0; k < c.n; k++) { filas.push(postura(c.ini + k, M)); n++; }
   }
-  return { clips, n, fila: (f, nombre) => { const h = iH(nombre); return h < 0 ? null : filas[f][h]; }, medioL, quiere };
+  return { clips, n, fila: (f, nombre) => { const h = iH(nombre); return h < 0 ? null : filas[f][h]; }, medioL, anchoE, quiere };
 }
 export const hazTestudo = (nv, crudo) => hazPosturas(nv, crudo, MANERAS.hastatus);
 /* añade las filas a la tabla de un nivel (sus huesos, por nombre; los que no están en el fino quedan como su muñeca) → { crudo nuevo, clips con ini absoluto } */
@@ -168,13 +178,14 @@ export function anadeTestudo(T, j, crudo) {
 export const DUELO_CLIPS = ['guardia1', 'cubre', 'lanzada1', 'lanzada2', 'encaja', 'encaja2', 'abierto', 'empujeA', 'caer1', 'caer2', 'caer3'];
 const LANZA_EN = new Set(['guardia1', 'cubre', 'lanzada1', 'lanzada2', 'empujeA']);
 /* M: { huesos: [nombres], crudo: Uint16Array (cuadros × huesos × 12), clips }. asta: { punta, regaton } en reposo o null. → { crudo, clips, cuadros } */
-export function anadeMocap(j, crudo, M, asta, ajuste = { elev: 10, lat: -0.2 }) {
+/* esc (BT7): { l, n, c } del escudo en reposo (largo, cara y centro; hazPosturas no hace falta) o null */
+export function anadeMocap(j, crudo, M, asta, ajuste = { elev: 10, lat: -0.2 }, escu = null) {
   const nb = j.huesos.length, F0 = crudo.length / (nb * 12), NB = M.huesos.length, iS = n => M.huesos.indexOf(n), iT = n => j.huesos.indexOf(n);
   const fuente = (f, h) => { const o = (f * NB + h) * 12, m = new Array(12); for (let k = 0; k < 12; k++) m[k] = h2f(M.crudo[o + k]); return m; };
   const propio = (f, h) => { const o = (f * nb + h) * 12, m = new Array(12); for (let k = 0; k < 12; k++) m[k] = h2f(crudo[o + k]); return m; };
   const g0 = (j.clips.guardia || j.clips.quieto).ini;
   const K = j.huesos.map((n, h) => { if (iS(n) >= 0) return null; const L = n.slice(-1), w = iT('wrist.' + L), s = iS('wrist.' + L); return w < 0 || s < 0 ? { s: iS('root'), K: ID } : { s, K: mul(inv(propio(g0, w)), propio(g0, h)) }; });
-  const de = j.huesos.map(n => iS(n)), wr = iS('wrist.R');
+  const de = j.huesos.map(n => iS(n)), wr = iS('wrist.R'), wl = iS('wrist.L');
   const mano = asta ? add(asta.regaton, esc(sub(asta.punta, asta.regaton), 0.29)) : null;
   const clips = {}; let n = 0; const filas = [];
   for (const nom of DUELO_CLIPS) { const c = M.clips[nom]; if (!c) continue; clips[nom] = { ini: F0 + n, n: c.n, fps: c.fps, bucle: c.bucle, arma: c.arma, golpe: c.golpe };
@@ -182,12 +193,29 @@ export function anadeMocap(j, crudo, M, asta, ajuste = { elev: 10, lat: -0.2 }) 
       const S = new Map(); const fila = h => { if (!S.has(h)) S.set(h, fuente(c.ini + k, h)); return S.get(h); };
       if (asta && wr >= 0 && LANZA_EN.has(nom)) { const W = fila(wr), pu = ap(W, asta.punta), re = ap(W, asta.regaton), e = ajuste.elev * Math.PI / 180;
         S.set(wr, mul(giraDe(ap(W, mano), sub(pu, re), [ajuste.lat, Math.sin(e), Math.cos(e)]), W)); }
+      if (escu && wl >= 0 && !/^caer/.test(nom)) {   /* BT7: la captura es de un hombre con escudo redondo; el largo (scutum, galo) salía tumbado. Se gira en la mano: de pie y más de cara al enemigo */
+        const W = fila(wl), l = sub(ap(W, add(escu.c, escu.l)), ap(W, escu.c)), q = sub(ap(W, add(escu.c, escu.n)), ap(W, escu.c));
+        const giro = /^encaja|^abierto/.test(nom) ? 0.35 : 0.7, cara = uni(add(esc(uni([q[0], q[1] * 0.4, Math.max(0.05, q[2])]), 1 - giro), esc([0.12, 0.06, 1], giro)));
+        let L2 = sub([0.06, 1, 0], esc(cara, dot([0.06, 1, 0], cara))); L2 = uni(L2);
+        const A = marco(cruz(uni(l), uni(q)), uni(l), uni(q), [0, 0, 0]), B = marco(cruz(L2, cara), L2, cara, [0, 0, 0]), R = mul(B, inv(A)), pm = ap(W, escu.c);
+        const W2 = mul(mul(traslada(pm), mul(R, traslada(esc(pm, -1)))), W);   /* gira sobre el centro del escudo, donde está la mano */
+        S.set(wl, W2);
+      }
       filas.push(j.huesos.map((nm, h) => de[h] >= 0 ? fila(de[h]) : mul(fila(K[h].s), K[h].K))); n++;
     }
   }
   const out = new Uint16Array(crudo.length + n * nb * 12); out.set(crudo);
   filas.forEach((F, f) => F.forEach((m, h) => { const o = ((F0 + f) * nb + h) * 12; for (let k = 0; k < 12; k++) out[o + k] = f2h(m[k]); }));
   return { crudo: out, clips, cuadros: F0 + n };
+}
+/* BT7: el escudo largo en reposo: centro, largo y cara, medidos en el nivel fino; null si es redondo o no lo lleva */
+export function escudoDe(pos, piezas) {
+  const V = piezas.escudo_frente; if (!V || V.length < 8) return null;
+  const vs = V.map(pos), c = centro(vs), C = [[0, 0, 0], [0, 0, 0], [0, 0, 0]]; for (const p of vs) { const d = sub(p, c); for (let a = 0; a < 3; a++) for (let b = 0; b < 3; b++) C[a][b] += d[a] * d[b]; }
+  const pot = ex => { let v = [0.3, 0.8, 0.5]; for (let k = 0; k < 120; k++) { v = [0, 1, 2].map(a => dot(C[a], v)); for (const e of ex) v = sub(v, esc(e, dot(v, e))); v = uni(v); } return v; };
+  let l = pot([]); const w = pot([l]); let n = uni(cruz(w, l)); const ext = e => vs.reduce((m, p) => Math.max(m, Math.abs(dot(sub(p, c), e))), 0); if (ext(l) < 1.25 * ext(w)) return null;
+  const D = piezas.escudo_dorso; if (D && D.length && dot(sub(c, centro(D.map(pos))), n) < 0) n = esc(n, -1); if (l[1] < 0) l = esc(l, -1);
+  return { c, l, n };
 }
 /* el asta en reposo de un nivel (centros de la punta y del regatón), o null */
 export function astaDe(pos, piezas) { const c = vs => esc(vs.map(pos).reduce(add, [0, 0, 0]), 1 / vs.length); return piezas.lanza_punta && piezas.lanza_regaton && piezas.lanza_punta.length && piezas.lanza_regaton.length ? { punta: c(piezas.lanza_punta), regaton: c(piezas.lanza_regaton) } : null; }

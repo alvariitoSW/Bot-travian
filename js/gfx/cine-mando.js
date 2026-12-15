@@ -16,7 +16,7 @@ const QUIETO = 2.4, BAJADA = 3.2;          /* segundos del plano ancho y de la b
 const DESCANSO = 6;                        /* tras tocar tú la cámara (arrastrar, pellizcar, mandar), tantos segundos sin que el cine la coja */
 const ARRASTRE = 0.35;                     /* CG4b: rapidez (1/s) con que la cámara se desliza hacia el choque o el avance */
 
-export function crearCine({ THREE, camara, cam, ponCamara, S }) {
+export function crearCine({ THREE, camara, cam, ponCamara, S, quieta = false }) {   /* BT7: quieta = la vista solo la mueve el jugador (en el ordenador, con ratón, como en Total War) */
   const reloj = () => performance.now() / 1000;
   let modo = 'mando', t0 = 0, tAnt = reloj(), temblor = 0, tLibre = -1e9, primer = true, siguiendo = null;
   const A = { p: new THREE.Vector3(), l: new THREE.Vector3() }, B = { p: new THREE.Vector3(), l: new THREE.Vector3() };
@@ -79,7 +79,7 @@ export function crearCine({ THREE, camara, cam, ponCamara, S }) {
           cam.x += (c.x - cam.x) * k; cam.z += (c.z + 25 - cam.z) * k; cam.d += (siguiendo.d - cam.d) * k;
         }
         ancla = null;
-      } else if (!S.pausa && S.fase !== 'fin' && ahora - tLibre > DESCANSO) {
+      } else if (!quieta && !S.pausa && S.fase !== 'fin' && ahora - tLibre > DESCANSO) {
         /* CG4b: la cámara sigue al choque. Con lucha, se acerca a su centro; sin ella, acompaña el avance sin saltar */
         const l = centroLucha(), k = 1 - Math.exp(-dt * ARRASTRE);
         if (l) { cam.x += (l.x - cam.x) * k; cam.z += (l.z + 25 - cam.z) * k; ancla = null; }
@@ -106,7 +106,7 @@ export function crearCine({ THREE, camara, cam, ponCamara, S }) {
     else if (e.tipo === 'choque') {
       temblor = Math.max(temblor, 0.55 * (0.3 + 0.7 * cerca(x, z)));
       /* el primer choque: si no estás moviendo tú la cámara, se acerca a la línea y la sigue un rato */
-      if (primer && (u.lado === 0 || (v && v.lado === 0)) && reloj() - tLibre > DESCANSO) {
+      if (!quieta && primer && (u.lado === 0 || (v && v.lado === 0)) && reloj() - tLibre > DESCANSO) {
         primer = false; acabaApertura(); siguiendo = { t0: reloj(), hasta: reloj() + 40, d: Math.min(cam.d, 170), c: { x, z } };
       }
     } else if (e.tipo === 'ruptura' || e.tipo === 'desboque') temblor = Math.max(temblor, 0.4 * cerca(x, z));
@@ -116,7 +116,7 @@ export function crearCine({ THREE, camara, cam, ponCamara, S }) {
     apertura, tick, evento,
     toca() { acabaApertura(); tLibre = reloj(); },
     libre() { acabaApertura(); siguiendo = null; tLibre = reloj(); ancla = null; },
-    get modo() { return modo === 'apertura' ? 'apertura' : siguiendo ? 'sigue' : reloj() - tLibre > DESCANSO && !S.pausa && S.fase !== 'fin' ? 'acompana' : 'mando'; },
+    get modo() { return modo === 'apertura' ? 'apertura' : siguiendo ? 'sigue' : !quieta && reloj() - tLibre > DESCANSO && !S.pausa && S.fase !== 'fin' ? 'acompana' : 'mando'; },
     get temblor() { return temblor; }
   };
 }

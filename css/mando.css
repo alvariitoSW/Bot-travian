@@ -264,3 +264,9 @@
 #mn.oficial #mn-tropas,#mn.oficial #mn-mapa,#mn.oficial #mn-ficha{display:none}
 #mn.oficial #mn-abajo{background:none}
 #mn.limpio #mn-abajo,#mn.limpio #mn-mapa,#mn.limpio #mn-cinta,#mn.limpio .mn-e,#mn.limpio #mn-arriba>:not(#mn-pausa):not(#mn-reloj){visibility:hidden}
+
+/* BT7: el recuadro para elegir varias tropas con el ratón */
+#mn-caja { position: absolute; z-index: 3; pointer-events: none; border: 1px solid rgba(255, 226, 150, .95); background: rgba(255, 215, 106, .12); box-shadow: 0 0 0 1px rgba(20, 12, 4, .45); }
+#mn-caja[hidden] { display: none; }
+/* BT7: en el despliegue, el boton de comentar no tapa «Al combate» */
+@media (min-width: 900px) { body:has(#mn-desp:not([hidden])) #cm-b { top: 140px !important; } }

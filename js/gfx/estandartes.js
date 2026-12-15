@@ -68,7 +68,7 @@ export function crearEstandartes({ THREE, escena, n, talla = 1, letras = [], pan
 
   const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), P = new THREE.Vector3(), SC = new THREE.Vector3(), C = new THREE.Color(), PJ = new THREE.Vector3();
   const altos = new Float32Array(n), puestos = [];
-  const BASE = 8 * talla;    /* metros, de cerca: algo más de tres hombres */
+  const BASE = 5.6 * talla;    /* metros, de cerca: algo más de tres hombres */
 
   function pon(i, x, z, celda, lado, estado) { puestos.push([i, x, z, celda, lado, estado]); }
   function fin(camara, altoPx, t) {
@@ -81,7 +81,7 @@ export function crearEstandartes({ THREE, escena, n, talla = 1, letras = [], pan
          no se dibuja: un estandarte de diez metros delante de la cámara tapaba la ficha del manípulo elegido */
       PJ.set(x, 0, z).project(camara);
       if (PJ.z > 1 || PJ.y < -0.56) { M.makeScale(0, 0, 0); astas.setMatrixAt(i, M); panos.setMatrixAt(i, M); altos[i] = 0; continue; }
-      const H = Math.min(Math.max(BASE, 46 * d / kpx) * (estado === 1 ? 1.15 : 1), 0.18 * altoPx * d / kpx), roto = estado === 2;
+      const H = Math.min(Math.max(BASE, 46 * d / kpx) * (estado === 1 ? 1.15 : 1), 0.12 * altoPx * d / kpx), roto = estado === 2;
       altos[i] = H;
       const yawC = Math.atan2(cp.x - x, cp.z - z), inc = roto ? 0.5 : 0;
       E.set(0, yawC, inc, 'YXZ'); Q.setFromEuler(E); M.compose(P.set(x, 0, z), Q, SC.set(H, H, H)); astas.setMatrixAt(i, M);

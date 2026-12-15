@@ -384,6 +384,7 @@
       u.luego = o.forma; u.cambio = u.forma === 'testudo' ? T_DESHACER : FORMAS[o.forma].t;
     } else if (o.tipo === 'cargar') {
       const v = o.objetivo !== undefined ? S.man[o.objetivo] : masCerca(S, u, true); u.obj = v.id; u.orden = 'cargar'; u.dest = null; u.postura = 'empujar'; u.tPost = 0;
+      if (u.forma === 'testudo' && o.por !== 'tribuno' && !(u.cambio > 0)) { u.luego = 'linea'; u.cambio = T_DESHACER; }   /* BT7: en testudo no se carga: primero lo deshacen */
     } else if (o.tipo === 'relevar') {
       const r = quienReleva(S, u); u.relevo = r.relevo = T_RELEVO; u.con = r.id; r.con = u.id; r.dest = null; r.orden = 'quieto';
     } else if (o.tipo === 'retirar') {
@@ -667,10 +668,10 @@
     if (u.orden === 'cargar') {
       const v = S.man[u.obj];
       if (!v || !enCampo(v) || (!vivo(v) && u.mando === 'jugador')) { u.orden = 'quieto'; u.obj = -1; u.carga = false; return; }
-      const d = Math.hypot(v.x - u.x, v.y - u.y), corre = d < (esCab(u.tropa) ? 120 : 60);
+      const d = Math.hypot(v.x - u.x, v.y - u.y), corre = d < (esCab(u.tropa) ? 170 : 110);   /* BT7: salen al trote desde que se manda y los últimos 110 m, a la carrera (antes iban andando hasta los 60 m) */
       u.carga = corre; u.dest = { x: v.x, y: v.y };
-      andar(S, u, dt, F, corre ? (esCab(u.tropa) ? 2.0 : 2.2) : 1);
-      if (corre) u.fatiga = Math.min(1, u.fatiga + dt / 40 * cansa(u));     /* correr cansa (licencia de juego) */
+      andar(S, u, dt, F, corre ? (esCab(u.tropa) ? 2.3 : 2.6) : 1.6);
+      u.fatiga = Math.min(1, u.fatiga + dt / (corre ? 70 : 400) * cansa(u));     /* correr cansa; el trote, poco (licencia de juego): llegan igual de cansados que antes */
       u.dest = null; return;
     }
     if (u.dest) andar(S, u, dt, F, u.dest.atras ? 0.5 : 1);
@@ -681,7 +682,7 @@
       if (D2.a !== undefined) { const e = angDif(u.a, D2.a); u.a += limita(e, -F.giro * dt, F.giro * dt); if (Math.abs(e) > 0.02) return; }
       u.dest = null; if (u.orden !== 'cargar') u.orden = 'quieto'; return;
     }
-    if (D2.vel) { const b = velBase(u) * F.vel * (1 - 0.4 * u.fatiga); ritmo = Math.max(ritmo, Math.min(VEL_APIE, D2.vel / b)); if (ritmo > 1.2) u.fatiga = Math.min(1, u.fatiga + dt / 40 * cansa(u)); }
+    if (D2.vel) { const b = velBase(u) * F.vel * (1 - 0.4 * u.fatiga); ritmo = Math.max(ritmo, Math.min(VEL_APIE, D2.vel / b)); if (ritmo > 1.2) u.fatiga = Math.min(1, u.fatiga + dt / 110 * cansa(u)); }
     const v = velBase(u) * F.vel * (1 - 0.4 * u.fatiga) * ritmo * dt;
     if (D2.atras) { u.x += dx / d * Math.min(v, d); u.y += dy / d * Math.min(v, d); return; }      /* marcha atrás mirando al enemigo */
     const quiere = Math.atan2(dy, dx), e = angDif(u.a, quiere);
