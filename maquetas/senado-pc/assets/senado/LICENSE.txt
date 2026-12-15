@@ -1,0 +1,17 @@
+Imágenes del Senado de AQVILA (SV3, 11/12/2026): rediseño visual del Senado aprobado por el usuario (maqueta V3).
+
+Son renders hechos en AQVILA con el motor del propio juego (three.js), a partir de modelos que ya están en este repositorio:
+- edificios, columnas, estatuas y soldados de 0 A.D. (Wildfire Games), con licencia CC BY-SA 3.0
+  (https://creativecommons.org/licenses/by-sa/3.0/). Crédito: «0 A.D., Wildfire Games».
+- personajes de AQVILA (assets/personajes): los generó el usuario con Meshy y los publica con CC BY-SA 3.0. Crédito: «Meshy».
+Las texturas de pizarra, mármol y hierro y la puerta de la casa (domus.jpg) se dibujaron por procedimiento, sin fotos ni arte ajeno.
+
+columna.jpg       la columna de la fama al anochecer (pantalla «Fama»)
+muro-edictos.jpg  el muro donde cuelgan los edictos
+e-*.jpg           las figuras de cada edicto (estatuas de mármol)
+domus.jpg         la puerta de la casa de una familia
+duelo.jpg         tu casa frente a la familia que se alza (guerra civil)
+pacto.jpg, aplastar.jpg  las dos salidas de la guerra civil
+pizarra.jpg, losa-marmol.jpg, losa-hierro.jpg  texturas de placas y tarjetas
+
+Nada viene de otros juegos comerciales. Estos archivos se comparten con CC BY-SA 3.0.
