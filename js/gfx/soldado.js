@@ -230,7 +230,7 @@ async function ponPosturas(nombre, niveles) {
   for (const nv of niveles) {
     let crudo = nv.crudo, cuadros = crudo.length / (nv.j.huesos.length * 12); const nuevos = {}, mu = {};
     if (T) { const R = anadeTestudo(T, nv.j, crudo); crudo = R.crudo; cuadros = R.cuadros; Object.assign(nuevos, R.clips); for (const k in R.clips) mu[k] = (!(k === 'carga' && nombre === 'triario') && MUESTRA_T[nombre]) || (nv.j.muestra || {}).quieto || [[0, 1]]; nv.j.anchoE = T.anchoE; }
-    if (M && huesos36) { const R = anadeMocap(nv.j, crudo, { huesos: huesos36.j.huesos, crudo: M.crudo, clips: M.clips }, asta, undefined, escu); crudo = R.crudo; cuadros = R.cuadros; Object.assign(nuevos, R.clips); for (const k in R.clips) mu[k] = MUESTRA_T[nombre] || (nv.j.muestra || {}).guardia || (nv.j.muestra || {}).quieto || [[0, 1]]; }
+    if (M && huesos36) { const R = anadeMocap(nv.j, crudo, { huesos: huesos36.j.huesos, crudo: M.crudo, clips: M.clips }, asta, undefined, escu, Q ? Q.clips : {}); crudo = R.crudo; cuadros = R.cuadros; Object.assign(nuevos, R.clips); for (const k in R.clips) mu[k] = MUESTRA_T[nombre] || (nv.j.muestra || {}).guardia || (nv.j.muestra || {}).quieto || [[0, 1]]; }
     if (Q) { const R = anadeTestudo(Q, nv.j, crudo); crudo = R.crudo; cuadros = R.cuadros; Object.assign(nuevos, R.clips); Object.assign(mu, Q.muestra); }
     const nb = nv.j.huesos.length, tex = new THREE.DataTexture(crudo, nb * 3, cuadros, THREE.RGBAFormat, THREE.HalfFloatType);
     tex.minFilter = tex.magFilter = THREE.NearestFilter; tex.generateMipmaps = false; tex.needsUpdate = true;

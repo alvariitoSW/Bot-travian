@@ -17,7 +17,8 @@ const sv = u => u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u), mez = (a, b, k) =
 const BASE = { px: 0, py: -0.03, pz: 0, pc: 0, pg: 0, pa: 0, tc: 0.04, tg: 0, ta: 0, cc: 0, cg: 0,
   ix: 0, iy: 0, iz: 0, ip: 0, ig: 0.12, dx: 0, dy: 0, dz: 0, dp: 0, dg: -0.12,
   ex: 0.24, ey: 1.0, ez: 0.26, efx: 0.45, efy: 0.03, efz: 0.9, el: 0,
-  mx: -0.34, my: 1.0, mz: 0.06, ax: 0, ay: 0.3, az: 1, kx: -0.7, ky: -0.4, kz: -0.8 };
+  mx: -0.34, my: 1.0, mz: 0.06, ax: 0, ay: 0.3, az: 1, kx: -0.7, ky: -0.4, kz: -0.8,
+  pr: 0, vn: 1, sg: 0 };   /* BT11, para caer. pr: giro sobre su propio eje (tumbado de lado); vn 0: escudo y mano se cuentan en el suelo, no con el pecho; sg: el pie, suelto, sigue a la pierna */
 const CLAVES = Object.keys(BASE);
 const P = (...o) => Object.assign({}, BASE, ...o), U = (...o) => Object.assign({}, ...o);   /* P: postura entera; U: solo lo que cambia */
 
@@ -66,8 +67,10 @@ const respira = (g, t, D, a = 1) => { const s = Math.sin(PI2 * t / D), c = Math.
 /* los golpes duran 1 s: hasta 0,34 se arma; a 0,46 llega; hasta 0,58 se queda dentro; luego recoge (los tiempos del duelo, js/gfx/lucha.js) */
 export const T_ARMA = 0.34, T_LLEGA = 0.46, T_DENTRO = 0.58;
 const golpe = (g, arma, llega, dentro = {}) => { const A = P(g, arma), L = P(A, llega), D = P(L, dentro); return { dur: 1, K: [[0, g], [0.08, P(g, { pz: g.pz - 0.015, py: g.py - 0.01 })], [T_ARMA, A], [T_LLEGA, L], [T_DENTRO, D], [0.8, P(g, { pz: g.pz + 0.05, iz: g.iz + 0.04 })], [1, g]] }; };
-function combate(lanza) {
-  const g = lanza ? LANZA : GUARDIA, atras = { pz: -0.09, pg: -0.62, tg: -0.12, tc: 0.08, py: -0.14, dp: 0.02, ey: 1.08, ez: 0.42 };
+/* BT11 · el hoplita: el aspis delante, del mentón a la rodilla, y la lanza por encima del hombro, con la punta algo caída (la guardia de los vasos del VI y V a.C.) */
+const DORI = P(GUARDIA, { ex: 0.12, ey: 1.1, ez: 0.39, efx: 0.12, mx: -0.27, my: 1.56, mz: -0.02, ax: 0.07, ay: -0.08, az: 1, kx: -1, ky: 0.35, kz: -0.55 });
+function combate(lanza, redondo) {
+  const dori = lanza && redondo, g = dori ? DORI : lanza ? LANZA : GUARDIA, atras = { pz: -0.09, pg: -0.62, tg: -0.12, tc: 0.08, py: -0.14, dp: 0.02, ey: 1.08, ez: 0.42 };
   const fondo = { pz: 0.2, py: -0.2, pg: -0.05, tg: 0.42, tc: 0.26, pc: 0.08, iz: 0.46, dz: -0.28, dp: 0.75, dg: -0.45, ex: 0.22, ez: 0.36, efx: 0.35, cc: 0.05 };
   const C = {
     /* por encima del canto del escudo, a la cara */
@@ -77,7 +80,12 @@ function combate(lanza) {
     estoca_baja: golpe(g, { ...atras, py: -0.2, mx: -0.34, my: 0.94, mz: -0.28, ax: 0.14, ay: 0.02, az: 1, kx: -0.3, ky: 0.1, kz: -1 },
       { ...fondo, py: -0.26, mx: -0.2, my: 1.06, mz: lanza ? 0.36 : 0.5, ax: 0.12, ay: 0.05, az: 1, kx: -1, ky: -0.6, kz: -0.2 }, { pz: 0.23, mz: lanza ? 0.4 : 0.54, ay: 0.16 }),
   };
-  C.tajo = lanza ? C.estoca_alta : { dur: 1, K: [[0, g], [T_ARMA, P(g, atras, { mx: -0.34, my: 1.7, mz: -0.06, ax: -0.1, ay: 0.85, az: -0.55, kx: -1, ky: 0.5, kz: -0.1, ta: -0.06 })],
+  if (dori) {   /* por encima del borde del escudo: a la cara, al muslo, y la tercera metida por dentro, al cuello */
+    const arriba = { mx: -0.33, my: 1.64, mz: -0.24, ax: 0.1, ay: -0.1, az: 1, kx: -1, ky: 0.6, kz: -0.5 };
+    C.estoca_alta = golpe(g, { ...atras, ...arriba }, { ...fondo, py: -0.15, mx: -0.12, my: 1.52, mz: 0.42, ax: 0.06, ay: -0.14, az: 1, kx: -1, ky: 0.2, kz: 0 }, { pz: 0.22, mz: 0.45 });
+    C.estoca_baja = golpe(g, { ...atras, ...arriba, my: 1.68, ay: -0.3 }, { ...fondo, py: -0.22, tc: 0.36, mx: -0.16, my: 1.36, mz: 0.42, ax: 0.08, ay: -0.46, az: 1, kx: -1, ky: 0.35, kz: 0 }, { pz: 0.23, mz: 0.45 });
+    C.tajo = golpe(g, { ...atras, ...arriba, mx: -0.42, ax: 0.3 }, { ...fondo, py: -0.13, tg: 0.5, mx: -0.04, my: 1.5, mz: 0.42, ax: 0.2, ay: -0.16, az: 1, kx: -1, ky: 0.2, kz: 0 }, { pz: 0.22, mz: 0.45 });
+  } else C.tajo = lanza ? C.estoca_alta : { dur: 1, K: [[0, g], [T_ARMA, P(g, atras, { mx: -0.34, my: 1.7, mz: -0.06, ax: -0.1, ay: 0.85, az: -0.55, kx: -1, ky: 0.5, kz: -0.1, ta: -0.06 })],
     [0.41, P(g, fondo, { pz: 0.1, iz: 0.36, iy: 0.04, tg: 0.1, mx: -0.28, my: 1.66, mz: 0.3, ax: 0, ay: 0.8, az: 0.6, kx: -1, ky: 0.2, kz: 0.1 })],
     [T_LLEGA, P(g, fondo, { py: -0.16, mx: -0.16, my: 1.44, mz: 0.5, ax: 0.12, ay: 0.02, az: 1, kx: -1, ky: -0.2, kz: 0 })],
     [T_DENTRO, P(g, fondo, { pz: 0.22, tg: 0.5, tc: 0.34, mx: -0.02, my: 1.12, mz: 0.46, ax: 0.5, ay: -0.45, az: 0.75, kx: -1, ky: -0.4, kz: 0 })], [0.82, P(g, { pz: 0.05, my: 1.04 })], [1, g]] };
@@ -97,15 +105,93 @@ function combate(lanza) {
     [0.58, P(g, { pz: -0.12, py: -0.24, tc: 0.34, cc: 0.1, iz: 0.12, dz: -0.46, dp: 0.2, ex: 0.18, ey: 0.96, ez: 0.36 })], [0.8, P(g, { py: -0.17, pz: -0.04, dz: -0.34 })]] };
   C.guardia = { dur: 3, bucle: 1, F: t => respira(g, t, 3) };
   /* la otra guardia: más metido detrás del escudo y con el arma asomando por encima */
-  const g2 = P(g, { py: -0.17, tc: 0.22, ey: 1.08, ez: 0.38, cc: 0.16, mx: -0.36, my: lanza ? 1.5 : 1.36, mz: -0.02, ax: 0.12, ay: 0.1, kx: -1, ky: 0.2, kz: -0.6 });
+  const g2 = P(g, { py: -0.17, tc: 0.22, ey: 1.08, ez: 0.38, cc: 0.16, mx: -0.36, my: dori ? 1.1 : lanza ? 1.5 : 1.36, mz: -0.02, ax: 0.12, ay: 0.1, kx: -1, ky: 0.2, kz: -0.6 });   /* el hoplita, con la lanza baja: descansa el hombro */
   C.guardia2 = { dur: 3.4, bucle: 1, F: t => respira(g2, t, 3.4, 1.2) };
   /* las filas de atrás: el hombro contra el escudo y el escudo contra la espalda del de delante, a empellones */
-  C.empuja = { dur: 1.6, bucle: 1, F: t => { const s = Math.sin(PI2 * t / 1.6), k = s > 0 ? s : s * 0.4; return P(g, { pz: 0.06 + 0.07 * k, py: -0.2 - 0.02 * k, pc: 0.14, tc: 0.3 + 0.05 * k, pg: -0.6, iz: 0.36, dz: -0.46, dp: 0.5 + 0.2 * k, ex: 0.06, ey: 1.08, ez: 0.36 + 0.03 * k, cc: 0.28, mz: -0.06, my: 1.06, ay: 0.5 }); } };
+  C.empuja = { dur: 1.6, bucle: 1, F: t => { const s = Math.sin(PI2 * t / 1.6), k = s > 0 ? s : s * 0.4; return P(g, { pz: 0.06 + 0.07 * k, py: -0.2 - 0.02 * k, pc: 0.14, tc: 0.3 + 0.05 * k, pg: -0.6, iz: 0.36, dz: -0.46, dp: 0.5 + 0.2 * k, ex: 0.06, ey: 1.08, ez: 0.36 + 0.03 * k, cc: 0.28, mz: -0.06, my: dori ? 1.3 : 1.06, ay: dori ? 0.9 : 0.5 }); } };
+  return C;
+}
+
+/* BT11 · el falangita: la sarisa con las dos manos, a la altura de la cadera. La punta va a cinco metros: se mueve poco de lado y mucho de frente */
+const PICA = P({ py: -0.1, pg: -0.5, pc: 0.04, tc: 0.14, tg: 0.12, cc: 0.06, iz: 0.24, ig: 0, dz: -0.28, dx: -0.05, dg: -0.8, dp: 0.15,
+  ex: 0.3, ey: 1, ez: 0.2, mx: -0.2, my: 1.0, mz: -0.16, ax: 0.015, ay: 0.02, az: 1, kx: -1, ky: -0.5, kz: -0.5 });
+function combatePica() {
+  const g = PICA, C = {}, mete = (arma, llega) => golpe(g, { pz: -0.08, pg: -0.62, tg: 0, py: -0.13, mz: -0.32, dp: 0, ...arma }, { pz: 0.2, py: -0.2, pg: -0.3, tg: 0.3, tc: 0.26, pc: 0.08, iz: 0.46, dp: 0.7, mz: 0.08, ...llega }, { pz: 0.22, mz: 0.11 });
+  C.estoca_alta = mete({ my: 1.04, ay: 0.05 }, { my: 1.16, ay: 0.06 });
+  C.estoca_baja = mete({ my: 1.06, ay: 0 }, { my: 1.0, ay: -0.035 });
+  C.tajo = mete({ my: 1.02, ax: 0.06 }, { my: 1.1, ax: -0.03, ay: 0.03 });
+  C.escudazo = { dur: 0.9, K: [[0, g], [0.22, P(g, { pz: -0.1, py: -0.18, mz: -0.3, dp: 0 })], [0.35, P(g, { pz: 0.22, py: -0.2, tc: 0.3, pc: 0.1, iz: 0.46, dp: 0.8, mz: -0.04 })], [0.48, P(g, { pz: 0.21, py: -0.19, tc: 0.28, pc: 0.1, iz: 0.46, dp: 0.7, mz: -0.05 })], [0.9, g]] };
+  /* desviar: levanta la pica, o la baja y la cruza */
+  C.para_alta = { dur: 0.42, K: [[0, g], [0.12, P(g, { py: -0.15, pz: -0.04, my: 1.14, ay: 0.14, ax: 0.05, tg: 0.02 })], [0.2, P(g, { py: -0.17, pz: -0.08, my: 1.12, ay: 0.12, ax: 0.07 })], [0.42, P(g, { pz: -0.03 })]] };
+  C.para_baja = { dur: 0.42, K: [[0, g], [0.12, P(g, { py: -0.17, pz: -0.04, ay: -0.06, ax: -0.05, tg: 0.22 })], [0.2, P(g, { py: -0.18, pz: -0.08, ay: -0.05, ax: -0.07, tg: 0.24 })], [0.42, P(g, { pz: -0.03 })]] };
+  C.encaja = { dur: 0.5, K: [[0, g], [0.09, P(g, { pz: -0.1, py: -0.13, pc: -0.05, tc: -0.16, tg: -0.16, ta: 0.14, cc: -0.35, cg: -0.3, my: 1.1, ay: 0.16, ax: -0.08 })], [0.24, P(g, { pz: -0.17, py: -0.2, tc: 0.3, tg: -0.05, ta: 0.1, cc: 0.3, dz: -0.42, dp: 0.1, my: 0.95, ay: 0.04 })], [0.5, P(g, { pz: -0.06, py: -0.15, tc: 0.22, dz: -0.34 })]] };
+  C.tambalea = { dur: 0.8, K: [[0, g], [0.1, P(g, { pz: -0.1, pc: -0.14, tc: -0.14, cc: -0.1, my: 1.2, ay: 0.3, iy: 0.06, iz: 0.2, ip: -0.4 })], [0.28, P(g, { pz: -0.06, pc: -0.1, pg: -0.2, tc: -0.08, ta: -0.08, iz: -0.3, ip: 0.1, dz: -0.02, dp: -0.1, my: 1.2, ay: 0.36, ax: -0.06 })],
+    [0.42, P(g, { pz: -0.1, py: -0.13, tc: 0.08, ta: 0.06, iz: -0.12, ip: 0.2, dz: -0.2, dy: 0.1, dp: 0.3, my: 1.1, ay: 0.2 })], [0.58, P(g, { pz: -0.12, py: -0.22, tc: 0.32, cc: 0.1, iz: 0.12, dz: -0.46, dp: 0.2, ay: 0.06 })], [0.8, P(g, { py: -0.15, pz: -0.04, dz: -0.34 })]] };
+  C.guardia = { dur: 3, bucle: 1, F: t => { const s = Math.sin(PI2 * t / 3), c = Math.sin(PI2 * 2 * t / 3 + 0.7); return P(g, { py: -0.1 + 0.008 * c, px: 0.015 * s, pz: 0.02 * s, tc: 0.14 + 0.02 * c, mz: g.mz + 0.04 * s, my: 1 + 0.012 * c, ay: 0.02 + 0.008 * c, ax: 0.015 + 0.006 * s }); } };
+  C.guardia2 = { dur: 3.4, bucle: 1, F: t => { const s = Math.sin(PI2 * t / 3.4), c = Math.sin(PI2 * 2 * t / 3.4); return P(g, { py: -0.17 + 0.008 * c, pz: 0.03 * s, tc: 0.24 + 0.02 * c, cc: 0.14, my: 1.08 + 0.014 * c, mz: g.mz + 0.05 * s, ay: 0.03 + 0.01 * s }); } };
+  C.empuja = { dur: 1.6, bucle: 1, F: t => { const s = Math.sin(PI2 * t / 1.6), k = s > 0 ? s : s * 0.4; return P(g, { pz: 0.06 + 0.07 * k, py: -0.18 - 0.02 * k, pc: 0.12, tc: 0.26 + 0.05 * k, iz: 0.36, dz: -0.46, dp: 0.5 + 0.2 * k, cc: 0.2, my: 1.1, ay: 0.07, mz: -0.14 }); } };
+  C.celebra = { dur: 1.5, bucle: 1, F: t => { const k = Math.sin(PI2 * t / 1.5) * 0.5 + 0.5; return P({ py: -0.04 + 0.03 * k, tc: -0.06 * k, cc: -0.25, iz: 0.1, dz: -0.1, dg: -0.4, mx: -0.2, my: 1.0 + 0.24 * k, mz: 0.2, ax: 0, ay: 1, az: 0.06 }); } };
+  return C;
+}
+
+/* BT11 · CAER, de cinco maneras. Todas acaban tendidas en el suelo y quietas: el cuerpo se rinde de abajo arriba (rodillas, cadera, espalda, cabeza) y el arma y el escudo llegan después.
+   g: cómo estaba (la guardia) */
+const SUELO = { vn: 0, sg: 1 };
+function caidas(g) {
+  const C = {}, hace = (dur, K) => ({ dur, fps: 20, cae: true, K: [[0, g], ...K] });
+  const golpeado = { pz: -0.08, py: -0.14, pc: -0.08, tc: -0.24, tg: -0.3, ta: 0.1, cc: -0.5, cg: -0.2, ex: 0.4, ey: 1.06, ez: 0.22, efx: 0.8, efy: 0.1, efz: 0.5, mx: -0.5, my: 1.2, mz: 0.05, ax: -0.4, ay: 0.7, az: 0.6 };
+  const boca = { pc: -1.5, tc: 0.04, tg: 0, ta: 0, pa: 0, cg: 0, cc: -1.5, ...SUELO };
+  /* 1: de espaldas. Dos pasos atrás, las piernas no le aguantan, se sienta y se va entero para atrás */
+  C.caer1 = hace(1.6, [[0.1, P(g, golpeado)],
+    [0.32, P(g, golpeado, { pz: -0.28, py: -0.2, pc: -0.16, tc: -0.12, tg: -0.1, cc: -0.15, iz: 0.16, ip: -0.25, dz: -0.6, dp: 0.2, ex: 0.5, ey: 1.25, ez: 0.05, efx: 0.9, efy: 0.3, mx: -0.6, my: 1.35, mz: -0.1, ax: -0.6, ay: 0.8, az: 0.2, vn: 0.4 })],
+    [0.54, P(g, { pz: -0.44, py: -0.5, pc: -0.42, pg: -0.2, tc: 0.14, tg: 0, cc: -0.1, iz: 0.2, ip: -0.3, dz: -0.42, dp: 0.3, ex: 0.6, ey: 0.95, ez: -0.25, efx: 0.8, efy: 0.6, efz: 0.3, mx: -0.62, my: 0.95, mz: -0.45, ax: -0.6, ay: 0.6, az: 0.5, vn: 0, sg: 0.3 })],
+    [0.74, P(g, { pz: -0.5, py: -0.79, pc: -0.95, pg: -0.12, tc: 0.12, tg: 0, cc: -0.6, iz: 0.28, iy: 0.06, ip: -0.3, dz: -0.2, dp: 0, ex: 0.62, ey: 0.6, ez: -0.6, efx: 0.5, efy: 0.9, efz: 0.2, mx: -0.66, my: 0.45, mz: -0.75, ax: -0.5, ay: 0.3, az: 0.8, vn: 0, sg: 0.7 })],
+    [0.9, P(g, boca, { pz: -0.5, py: -0.82, pg: -0.1, cc: -1.15, iz: 0.34, iy: 0.1, dz: -0.1, ex: 0.64, ey: 0.3, ez: -0.82, efx: 0.2, efy: 1, efz: 0.2, mx: -0.7, my: 0.2, mz: -0.95, ax: -0.5, ay: 0.16, az: 0.86 })],
+    [1.04, P(g, boca, { pz: -0.5, py: -0.82, pg: -0.1, cc: -1.6, iz: 0.34, iy: 0.02, ix: 0.05, dz: -0.04, dx: -0.04, ex: 0.64, ey: 0.16, ez: -0.84, efx: 0.1, efy: 1, efz: 0.16, mx: -0.72, my: 0.07, mz: -1, ax: -0.5, ay: 0.02, az: 0.86 })],
+    [1.4, P(g, boca, { pz: -0.5, py: -0.82, pg: -0.1, iz: 0.36, ix: 0.1, dz: 0.1, dx: -0.14, cg: 0.1, ex: 0.64, ey: 0.14, ez: -0.84, efx: 0.06, efy: 1, efz: 0.14, mx: -0.72, my: 0.06, mz: -1, ax: -0.5, ay: 0.01, az: 0.86 })],
+    [1.6, P(g, boca, { pz: -0.5, py: -0.82, pg: -0.1, iz: 0.36, ix: 0.1, dz: 0.12, dx: -0.16, cg: 0.1, ex: 0.64, ey: 0.14, ez: -0.84, efx: 0.06, efy: 1, efz: 0.14, mx: -0.72, my: 0.06, mz: -1, ax: -0.5, ay: 0.01, az: 0.86 })]]);
+  /* 2: de bruces. Se dobla sobre el vientre, cae de rodillas y de ahí de cara */
+  const bruces = { pc: 1.48, tc: 0.02, tg: 0, ta: 0, pa: 0, cc: 1.45, pg: 0.1, ...SUELO };
+  const rodillas = { pz: 0, py: -0.5, pc: 0.1, pg: -0.1, tc: 0.42, tg: 0.1, cc: 0.75, iz: -0.34, dz: -0.42, ip: 0, dp: 0, ig: 0, dg: 0, dx: 0, ...SUELO };
+  C.caer2 = hace(1.6, [[0.1, P(g, { pz: -0.1, py: -0.2, pc: 0.12, tc: 0.46, tg: 0.1, cc: 0.4, ex: 0.22, ey: 0.95, ez: 0.3, mx: -0.28, my: 0.95, mz: 0.16, ax: 0.3, ay: -0.2, az: 1 })],
+    [0.28, P(g, { pz: -0.02, py: -0.32, pc: 0.16, pg: -0.2, tc: 0.55, tg: 0.1, cc: 0.7, iz: 0.04, dz: -0.36, dp: 0.5, ex: 0.28, ey: 0.75, ez: 0.36, efx: 0.4, mx: -0.3, my: 0.8, mz: 0.22, ax: 0.2, ay: -0.2, az: 1, vn: 0.4, sg: 0.3 })],
+    [0.48, P(g, rodillas, { ex: 0.36, ey: 0.6, ez: 0.36, efx: 0.5, efy: 0.1, efz: 0.8, mx: -0.34, my: 0.5, mz: 0.34, ax: 0.2, ay: -0.1, az: 1 })],
+    [0.66, P(g, rodillas, { pc: 0.2, tc: 0.5, cc: 0.95, ex: 0.4, ey: 0.52, ez: 0.42, efx: 0.5, efy: 0.3, efz: 0.7, mx: -0.38, my: 0.32, mz: 0.42, ax: 0.2, ay: 0, az: 1 })],
+    [0.86, P(g, { pz: 0.16, py: -0.62, pc: 0.9, pg: 0, tc: 0.26, tg: 0, cc: 1.0, iz: -0.4, dz: -0.46, dx: 0, ig: 0, dg: 0, dp: 0, ex: 0.5, ey: 0.36, ez: 0.65, efx: 0.3, efy: 0.8, efz: 0.4, mx: -0.45, my: 0.14, mz: 0.85, ax: 0.2, ay: 0, az: 1, ...SUELO })],
+    [1.0, P(g, bruces, { pz: 0.28, py: -0.8, iz: -0.46, iy: 0.14, dz: -0.5, dy: 0.22, dx: -0.02, dp: 0, cc: 1.15, ex: 0.56, ey: 0.17, ez: 0.8, efx: 0.1, efy: 1, efz: 0.14, mx: -0.46, my: 0.07, mz: 1.15, ax: 0.2, ay: 0.02, az: 1 })],
+    [1.16, P(g, bruces, { pz: 0.28, py: -0.81, iz: -0.6, dz: -0.59, dx: -0.06, dp: 0, ig: 0, dg: 0, ex: 0.56, ey: 0.14, ez: 0.8, efx: 0.06, efy: 1, efz: 0.14, mx: -0.46, my: 0.06, mz: 1.18, ax: 0.2, ay: 0.01, az: 1 })],
+    [1.6, P(g, bruces, { pz: 0.28, py: -0.81, iz: -0.6, dz: -0.58, dx: -0.1, dp: 0, ig: 0, dg: 0, ex: 0.56, ey: 0.14, ez: 0.8, efx: 0.06, efy: 1, efz: 0.14, mx: -0.46, my: 0.06, mz: 1.18, ax: 0.2, ay: 0.01, az: 1 })]]);
+  /* 3: de rodillas, aguanta un momento encogido sobre la herida y se vence hacia la derecha */
+  const lado = { px: -0.12, py: -0.76, pz: 0, pc: 0.1, pg: 0, pa: 1.5, tc: 0.4, tg: 0, ta: 0.04, cc: 0.5, cg: 0, ix: 0.2, iy: 0.14, iz: -0.22, dx: 0.4, dy: 0.02, dz: -0.34, ip: 0, dp: 0, ig: 0, dg: 0, ...SUELO };
+  C.caer3 = hace(2, [[0.1, P(g, { ...golpeado, tc: 0.2, pc: 0, cc: 0.1 })],
+    [0.34, P(g, { pz: -0.04, py: -0.36, pc: 0.06, pg: -0.2, tc: 0.4, tg: 0.1, cc: 0.4, iz: 0.16, dz: -0.42, dp: 0.5, ex: 0.3, ey: 0.8, ez: 0.36, efx: 0.5, mx: -0.3, my: 0.85, mz: 0.2, ax: 0, ay: -0.2, az: 1, vn: 0.3, sg: 0.2 })],
+    [0.58, P(g, rodillas, { py: -0.5, tc: 0.46, ex: 0.32, ey: 0.58, ez: 0.32, efx: 0.6, efy: 0.1, efz: 0.7, mx: -0.26, my: 0.62, mz: 0.3, ax: -0.2, ay: -0.3, az: 1 })],
+    [0.92, P(g, rodillas, { py: -0.54, pa: 0.1, tc: 0.56, ta: 0.08, cc: 1, ex: 0.34, ey: 0.54, ez: 0.34, efx: 0.6, efy: 0.2, efz: 0.7, mx: -0.3, my: 0.4, mz: 0.36, ax: -0.2, ay: -0.2, az: 1 })],
+    [1.14, P(g, rodillas, { px: -0.06, py: -0.58, pa: 0.7, pc: 0.1, tc: 0.48, ta: 0.14, cc: 0.8, ix: 0.06, iy: 0.04, dx: 0.14, ex: 0.1, ey: 0.6, ez: 0.4, efx: 0.5, efy: 0.5, efz: 0.6, mx: -0.6, my: 0.2, mz: 0.4, ax: -0.2, ay: -0.04, az: 1 })],
+    [1.3, P(g, lado, { cc: 0.4, ta: -0.1, ex: -0.2, ey: 0.36, ez: 0.5, efx: 0.2, efy: 0.9, efz: 0.5, mx: -0.72, my: 0.07, mz: 0.46, ax: -0.1, ay: 0.01, az: 1 })],
+    [1.5, P(g, lado, { ex: -0.2, ey: 0.28, ez: 0.54, efx: 0.15, efy: 0.95, efz: 0.4, mx: -0.72, my: 0.06, mz: 0.46, ax: -0.1, ay: 0.01, az: 1 })],
+    [2, P(g, lado, { iz: -0.2, dz: -0.3, ex: -0.2, ey: 0.28, ez: 0.54, efx: 0.15, efy: 0.95, efz: 0.4, mx: -0.72, my: 0.06, mz: 0.46, ax: -0.1, ay: 0.01, az: 1 })]]);
+  /* 4: el golpe le hace girar y cae cruzado, de espaldas */
+  const cruz4 = { ...boca, px: -0.24, pz: -0.14, py: -0.82, pg: 1.5, ix: 0.46, iz: -0.3, dx: 0.6, dz: 0.1, ig: 0, dg: 0, ip: 0, dp: 0 };
+  C.caer4 = hace(1.6, [[0.1, P(g, golpeado, { pg: 0.05, tg: 0.4, cg: 0.4, ta: -0.12, ex: 0.46, ez: 0.1 })],
+    [0.34, P(g, { px: -0.06, pz: -0.1, py: -0.22, pc: -0.1, pg: 0.7, tc: 0, tg: 0.3, ta: -0.1, cc: 0, cg: 1.1, ix: 0.04, iz: 0, ig: 0.6, dx: 0.06, dz: -0.1, dg: 0.2, dp: 0.4, ex: 0.4, ey: 1.2, ez: -0.3, efx: 0.9, efy: 0.2, efz: -0.3, mx: -0.5, my: 1.35, mz: 0.3, ax: -0.7, ay: 0.6, az: 0.4, vn: 0.5 })],
+    [0.56, P(g, { px: -0.16, pz: -0.14, py: -0.5, pc: -0.36, pg: 1.2, tc: 0.12, tg: 0.1, cc: -0.1, cg: 1.4, ix: 0.2, iz: -0.16, ig: 1, ip: -0.1, dx: 0.3, dz: 0.04, dg: 1, dp: 0, ex: -0.2, ey: 1, ez: -0.6, efx: 0.1, efy: 0.6, efz: -0.8, mx: -0.4, my: 0.95, mz: 0.5, ax: -0.7, ay: 0.5, az: 0.5, vn: 0, sg: 0.4 })],
+    [0.76, P(g, cruz4, { pc: -0.95, tc: 0.12, py: -0.79, cc: -0.6, ix: 0.4, iy: 0.06, dx: 0.4, ex: -0.5, ey: 0.6, ez: -0.7, efx: -0.1, efy: 0.9, efz: -0.3, mx: -0.6, my: 0.45, mz: 0.5, ax: -0.7, ay: 0.3, az: 0.6, sg: 0.8 })],
+    [0.92, P(g, cruz4, { cc: -1.15, iy: 0.1, dx: 0.5, ex: -0.62, ey: 0.26, ez: -0.74, efx: -0.14, efy: 1, efz: -0.14, mx: -0.72, my: 0.16, mz: 0.5, ax: -0.7, ay: 0.12, az: 0.7 })],
+    [1.06, P(g, cruz4, { cc: -1.6, iy: 0.01, ex: -0.64, ey: 0.15, ez: -0.75, efx: -0.14, efy: 1, efz: -0.06, mx: -0.74, my: 0.07, mz: 0.5, ax: -0.7, ay: 0.02, az: 0.7 })],
+    [1.6, P(g, cruz4, { dx: 0.5, dz: 0.16, ex: -0.64, ey: 0.14, ez: -0.75, efx: -0.14, efy: 1, efz: -0.06, mx: -0.74, my: 0.06, mz: 0.5, ax: -0.7, ay: 0.01, az: 0.7 })]]);
+  /* 5: corriendo. Las piernas se quedan atrás y el cuerpo sigue: de cabeza y a rastras */
+  const c0 = P(g, { py: -0.1, pc: 0.14, tc: 0.24, cc: 0.1, pg: 0, tg: 0, iz: 0.3, dz: -0.3, dp: 0.8, dg: 0, dx: 0 });
+  C.caer5 = { dur: 1.4, fps: 20, cae: true, K: [[0, c0], [0.16, P(c0, { py: -0.28, pz: 0.06, pc: 0.4, tc: 0.4, cc: 0.3, iz: -0.1, ip: 0.4, dz: -0.36, dp: 0.9, ex: 0.4, ey: 0.95, ez: 0.45, efx: 0.5, efy: 0.3, mx: -0.45, my: 1.0, mz: 0.45, ax: 0, ay: 0.3, az: 1, vn: 0.5, sg: 0.3 })],
+    [0.36, P(c0, { py: -0.58, pz: 0.16, pc: 1.0, tc: 0.2, cc: 0.7, iz: -0.36, iy: 0.06, ip: 0, dz: -0.46, dy: 0.1, dp: 0, ex: 0.5, ey: 0.45, ez: 0.8, efx: 0.3, efy: 0.8, efz: 0.4, mx: -0.48, my: 0.4, mz: 1.0, ax: 0.1, ay: 0.16, az: 1, ...SUELO })],
+    [0.5, P(c0, bruces, { pz: 0.28, py: -0.8, cc: 1.1, iz: -0.42, iy: 0.34, ip: 0, dz: -0.46, dy: 0.24, dp: 0, ex: 0.54, ey: 0.17, ez: 0.92, efx: 0.1, efy: 1, efz: 0.14, mx: -0.46, my: 0.08, mz: 1.22, ax: 0.1, ay: 0.02, az: 1 })],
+    [0.72, P(c0, bruces, { pz: 0.28, py: -0.81, iz: -0.59, iy: 0.02, ip: 0, dz: -0.6, dy: 0.02, dp: 0, ex: 0.54, ey: 0.14, ez: 0.88, efx: 0.06, efy: 1, efz: 0.14, mx: -0.46, my: 0.06, mz: 1.2, ax: 0.1, ay: 0.01, az: 1 })],
+    [1.4, P(c0, bruces, { pz: 0.28, py: -0.81, ix: 0.08, iz: -0.58, ip: 0, dx: -0.04, dz: -0.6, dp: 0, ex: 0.54, ey: 0.14, ez: 0.88, efx: 0.06, efy: 1, efz: 0.14, mx: -0.46, my: 0.06, mz: 1.2, ax: 0.1, ay: 0.01, az: 1 })]] };
   return C;
 }
 
 /* los movimientos de un soldado. arma: 1 lanza, pilum o venablo; 2 espada */
-function receta(tipo, lanza) {
+function receta(tipo, lanza, redondo) {
   const C = {}, ciclo = (o, dur, cuerpo, arma) => ({ dur, bucle: 1, zancada: o.L, arma, F: t => paso(t / dur, o, typeof cuerpo === 'function' ? cuerpo(t / dur) : cuerpo) });
   const porte = { ex: 0.3, ey: 1.0, ez: 0.2, efx: 0.75, efy: 0.02, efz: 0.66 };                                             /* el escudo al costado, la cara hacia fuera y adelante */
   const asta = tipo === 'sarisa' ? { mx: -0.2, my: 1.02, mz: 0.1, ax: 0.05, ay: 1, az: 0.32 } : { mx: -0.35, my: 0.96, mz: 0.04, ax: 0.02, ay: 0.36, az: 1 };   /* el asta en la mano, la punta hacia delante y arriba */
@@ -118,7 +204,7 @@ function receta(tipo, lanza) {
     const a = lanza ? 1 : 2;
     /* la carga: agachado detrás del escudo, el arma lista, de frente al enemigo */
     C.carga = ciclo({ ...CORRER, inclina: 0.48, gira: 0.08, brazo: 0.06, brazoE: 0.01, baja: -0.11 }, 0.76, U({ ex: 0.12, ey: 1.06, ez: 0.36, efx: 0.14, efy: 0.06, efz: 1, cc: 0.02, mx: -0.36, my: lanza ? 1.14 : 1.12, mz: -0.04, ax: 0.04, ay: lanza ? 0.06 : 0.55, az: 1, kx: -0.8, ky: -0.1, kz: -0.9 }), a);
-    for (const [k, c] of Object.entries(combate(lanza))) C[k] = { ...c, arma: a };
+    for (const [k, c] of Object.entries(combate(lanza, redondo))) C[k] = { ...c, arma: a };
     const pie0 = { py: -0.02, iz: 0.07, ix: 0.02, dz: -0.05, dx: -0.04, ig: 0.2, dg: -0.45, pg: -0.08, tg: 0.04, ex: 0.22, ey: 0, ez: 0.32, efx: 0.3, efz: 1, mx: -0.42, my: 0, mz: 0.16, ax: 0, ay: 1, az: 0.03, kx: -0.6, ky: -0.8, kz: -0.5 };   /* ey 0 y my 0: el escudo y el asta, apoyados en el suelo */
     const espera = (D, F) => ({ dur: D, bucle: 1, arma: 1, apoya: true, F: t => { const s = Math.sin(PI2 * t / D), c = Math.sin(PI2 * Math.round(D / 2.6) * t / D); return P(pie0, { px: 0.025 * s, pa: 0.02 * s, py: -0.02 + 0.004 * c, tc: 0.03 + 0.014 * c }, F(s, t / D)); } });
     const mira = (u, a, b, v) => v * sv((u - a) / 0.08) * (1 - sv((u - b) / 0.08));
@@ -126,7 +212,11 @@ function receta(tipo, lanza) {
     C.quieto2 = espera(7.8, (s, u) => ({ cg: mira(u, 0.1, 0.35, 0.75) + mira(u, 0.55, 0.8, -0.6), tg: 0.04 + mira(u, 0.1, 0.35, 0.16) + mira(u, 0.55, 0.8, -0.12) }));
     C.quieto3 = espera(7.8, (s, u) => ({ px: mira(u, 0.2, 0.6, -0.05), pa: mira(u, 0.2, 0.6, -0.05), ta: mira(u, 0.2, 0.6, 0.05), cc: mira(u, 0.3, 0.5, 0.3), dz: -0.05 }));
     /* la victoria: el arma arriba, a golpes, y la cabeza alta */
+    for (const [k, c] of Object.entries(caidas(lanza && redondo ? DORI : lanza ? LANZA : GUARDIA))) C[k] = { ...c, arma: a };
     C.celebra = { dur: 1.5, bucle: 1, arma: a, F: t => { const k = Math.sin(PI2 * t / 1.5) * 0.5 + 0.5; return P({ py: -0.05 + 0.04 * k, tc: -0.08 * k, cc: -0.25, iz: 0.1, dz: -0.1, dg: -0.4, ex: 0.34, ey: 1.04 + 0.06 * k, ez: 0.2, efx: 0.7, efz: 0.7, mx: -0.36, my: 1.5 + 0.28 * k, mz: 0.12, ax: 0, ay: 1, az: 0.15 - 0.2 * k, kx: -1, ky: 0.1, kz: 0.1 }); } };
+  } else {
+    if (tipo === 'sarisa') for (const [k, c] of Object.entries(combatePica())) C[k] = { ...c, arma: 1 };
+    for (const [k, c] of Object.entries(caidas(tipo === 'sarisa' ? PICA : GUARDIA))) C[k] = { ...c, arma: 1 };
   }
   return C;
 }
@@ -148,12 +238,12 @@ export function hazMovimientos(nv, crudo) {
   const f0 = (j.clips.guardia || j.clips.quieto).ini, DEDO = new Map();
   H.forEach((n, h) => { if (/^(finger|metacarpal)/.test(n)) DEDO.set(h, mul(inv(B0(f0, iH('wrist.' + n.slice(-1)))), B0(f0, h))); });
   /* el escudo en reposo: centro, largo, cara */
-  const V0 = pz.escudo_frente, enM = V0 && V0.length && nv.peso(V0[0]).some(([h, w]) => w > 0.5 && H[h] === 'wrist.L'); let REP = null, medioL = 0;
+  const V0 = pz.escudo_frente, enM = V0 && V0.length && nv.peso(V0[0]).some(([h, w]) => w > 0.5 && H[h] === 'wrist.L'); let REP = null, medioL = 0, redondo = false;
   if (enM) {
     const vs = V0.map(nv.pos), c0 = centro(vs), C = [[0, 0, 0], [0, 0, 0], [0, 0, 0]]; for (const p of vs) { const d = sub(p, c0); for (let a = 0; a < 3; a++) for (let b = 0; b < 3; b++) C[a][b] += d[a] * d[b]; }
     const pot = ex => { let v = [0.3, 0.8, 0.5]; for (let k = 0; k < 120; k++) { v = [0, 1, 2].map(a => dot(C[a], v)); for (const e of ex) v = sub(v, esc(e, dot(v, e))); v = uni(v); } return v; }, ext = e => vs.reduce((m, p) => Math.max(m, Math.abs(dot(sub(p, c0), e))), 0);
     let l = pot([]); const w = pot([l]); let n = uni(cruz(w, l)); const D = pz.escudo_dorso; if (D && D.length && dot(sub(c0, centro(D.map(nv.pos))), n) < 0) n = esc(n, -1);
-    if (ext(l) < 1.2 * ext(w)) l = uni(sub(Y, esc(n, dot(Y, n))));   /* redondo: el «largo» es lo que en reposo queda arriba */
+    if (ext(l) < 1.2 * ext(w)) redondo = true; if (redondo) l = uni(sub(Y, esc(n, dot(Y, n))));   /* redondo: el «largo» es lo que en reposo queda arriba */
     if (l[1] < 0) l = esc(l, -1); medioL = ext(l); REP = { m: inv(marco(cruz(l, n), l, n, c0)), c: c0 };
   }
   /* las armas en reposo: hacia dónde apuntan y cuánta asta queda por debajo de la mano */
@@ -165,21 +255,29 @@ export function hazMovimientos(nv, crudo) {
   const largo = { aL: [lar(sub(J.codoL, J.hombroL)), lar(sub(J.munecaL, J.codoL))], aR: [lar(sub(J.codoR, J.hombroR)), lar(sub(J.munecaR, J.codoR))], pL: [lar(sub(J.rodillaL, J.caderaL)), lar(sub(J.tobilloL, J.rodillaL))], pR: [lar(sub(J.rodillaR, J.caderaR)), lar(sub(J.tobilloR, J.rodillaR))] };
   const euler = (c, cab, gui, ala) => mul(gira(c, Y, gui), mul(gira(c, X, cab), gira(c, Z, ala)));
 
+  /* BT11: los vértices del cuerpo (sin manos ni armas), para que nadie se hunda en el suelo al caer */
+  const CUERPO = []; { const cuelga = new Set([].concat(...Object.keys(pz).filter(k => /vaina|funda|capa|escudo|espada|lanza|pilum|jabalina|correa|punal|bolsa/.test(k)).map(k => pz[k]))), mano = H.map(n => /^(wrist|finger|metacarpal)/.test(n)), salto = Math.max(1, Math.floor(N / 700)); for (let v = 0; v < N; v += salto) { if (cuelga.has(v)) continue; const w = nv.peso(v); if (!w.some(([h, k]) => k > 0.3 && mano[h])) CUERPO.push([nv.pos(v), w]); } }
+  const bajoDe = F => { let m = 9; for (const [p, w] of CUERPO) { let y = 0; for (const [h, k] of w) if (k > 0) { const M = F[h]; y += k * (M[4] * p[0] + M[5] * p[1] + M[6] * p[2] + M[7]); } if (y < m) m = y; } return m; };
+
   function postura(g, clip) {
     const out = new Array(nb), pon = (n, m) => { const h = iH(n); if (h >= 0) out[h] = m; };
-    const pel = mul(traslada([g.px, g.py, g.pz]), euler(cad, g.pc, g.pg, g.pa)); for (const n of ['root', 'pelvis.L', 'pelvis.R']) pon(n, pel);
+    const pel = mul(traslada([g.px, g.py, g.pz]), g.pr ? mul(euler(cad, g.pc, g.pg, g.pa), gira(cad, Y, g.pr)) : euler(cad, g.pc, g.pg, g.pa)); for (const n of ['root', 'pelvis.L', 'pelvis.R']) pon(n, pel);
     let M = pel; const RE = [0.12, 0.2, 0.26, 0.26, 0.16];
     COL.forEach((n, i) => { M = mul(M, euler(ART[n], g.tc * RE[i], g.tg * RE[i], g.ta * RE[i])); pon(n, M); });
     const pecho = M; { const c = (g.cc - g.pc - g.tc) / 4, y = (g.cg - g.pg - g.tg) / 4, r = -(g.pa + g.ta) / 4; for (const n of CUE) { M = mul(M, euler(ART[n], c, y, r)); pon(n, M); } }
     /* las piernas */
     for (const [L, q] of [['L', 'i'], ['R', 'd']]) {
       const t = J['tobillo' + L], a = g[q + 'p'], piv = [t[0], 0.015, t[2] + (a > 0 ? 0.125 : -0.05)], F = mul(traslada([g[q + 'x'], g[q + 'y'], g[q + 'z']]), mul(gira(t, Y, g[q + 'g']), gira(piv, X, a)));
-      const ca = ap(pel, J['cadera' + L]), gg = g[q + 'g'] + g.pg * 0.4, r = codo(ca, ap(F, t), ...largo['p' + L], [Math.sin(gg) + (L === 'L' ? 0.1 : -0.1), 0.12, Math.cos(gg)]);
-      const xm = mul(giraDe(ca, sub(ap(pel, J['rodilla' + L]), ca), sub(r.medio, ca)), pel), xp = mul(giraDe(r.medio, sub(ap(xm, t), r.medio), sub(r.fin, r.medio)), xm), F2 = mul(traslada(sub(r.fin, ap(F, t))), F);
+      const ca = ap(pel, J['cadera' + L]), gg = g[q + 'g'] + g.pg * 0.4, r = codo(ca, ap(F, t), ...largo['p' + L], clip.cae ? sub(ap(pel, [L === 'L' ? 0.12 : -0.12, 0.05, 1]), ap(pel, [0, 0, 0])) : [Math.sin(gg) + (L === 'L' ? 0.1 : -0.1), 0.12, Math.cos(gg)]);
+      const xm = mul(giraDe(ca, sub(ap(pel, J['rodilla' + L]), ca), sub(r.medio, ca)), pel), xp = mul(giraDe(r.medio, sub(ap(xm, t), r.medio), sub(r.fin, r.medio)), xm); let F2 = mul(traslada(sub(r.fin, ap(F, t))), F);
+      if (g.sg > 0) {   /* el pie suelto: entre como estaba y como lo deja la pierna */
+        const S2 = mul(xp, gira(t, X, 0.5)), k = Math.min(1, g.sg), c = i => [0, 1, 2].map(q => mez(F2[q * 4 + i], S2[q * 4 + i], k)), ez = uni(c(2)), y0 = c(1), ey = uni(sub(y0, esc(ez, dot(y0, ez)))), R = marco(cruz(ey, ez), ey, ez, [0, 0, 0]);
+        F2 = mul(traslada(sub(r.fin, ap(R, t))), R);
+      }
       pon('upperleg01.' + L, xm); pon('upperleg02.' + L, xm); pon('lowerleg01.' + L, xp); pon('lowerleg02.' + L, xp); pon('foot.' + L, F2);
     }
     /* los brazos: el hombro acompaña un poco, el codo sale hacia «polo» y el antebrazo reparte el giro de la mano */
-    const van = sub(ap(pecho, hom), hom);   /* lo que se ha movido el pecho: escudo y mano van con él */
+    const van = esc(sub(ap(pecho, hom), hom), g.vn);   /* lo que se ha movido el pecho: escudo y mano van con él */
     function brazo(L, w, orienta, polo) {
       const S = J['hombro' + L], cl = [S[0] * 0.15, S[1], S[2]], s0 = ap(pecho, S), c0 = ap(pecho, cl), R0 = giraDe(c0, sub(s0, c0), sub(w, c0)), ang = Math.acos(Math.max(-1, Math.min(1, (R0[0] + R0[5] + R0[10] - 1) / 2))), ej = cruz(uni(sub(s0, c0)), uni(sub(w, c0)));
       const hb = mul(lar(ej) > 1e-4 ? gira(c0, ej, Math.min(0.32, ang * 0.2)) : ID, pecho), s = ap(hb, S); pon('clavicle.' + L, hb); pon('shoulder01.' + L, hb);
@@ -202,14 +300,17 @@ export function hazMovimientos(nv, crudo) {
       const n = uni([g.efx, g.efy, g.efz]); let l = uni(sub(Y, esc(n, dot(Y, n)))); const R = gira([0, 0, 0], n, g.el); l = ap(R, l);
       const c = clip.apoya ? [g.ex, medioL + 0.02, g.ez] : add([g.ex, g.ey, g.ez], van); if (!clip.apoya) c[1] = Math.max(c[1], medioL * Math.abs(l[1]) + 0.06);
       const E = mul(marco(cruz(l, n), l, n, c), REP.m); brazo('L', ap(E, J.munecaL), () => E, [1, -0.7, -0.5]);
-    } else if (tipo === 'sarisa') { const p = add(ap(WR, J.munecaR), esc(dir, 0.42)); brazo('L', add(p, [0.05, 0, 0.02]), null, [1, -0.7, -0.2]); }
+    } else if (clip.cae) brazo('L', add([g.ex, Math.max(0.07, g.ey - 0.1 * (1 - g.vn)), g.ez], van), null, [0.7, -0.4, -0.8]);
+    else if (tipo === 'sarisa') { const p = add(ap(WR, J.munecaR), esc(dir, 0.42)); brazo('L', add(p, [0.05, 0, 0.02]), null, [1, -0.7, -0.2]); }
     else brazo('L', add([0.3, g.my, 0.1 - (g.mz - 0.04) * 1.6], van), null, [0.7, -0.4, -0.8]);
-    return out.map ? Array.from({ length: nb }, (_, h) => out[h] || pecho) : out;
+    const F = Array.from({ length: nb }, (_, h) => out[h] || pecho);
+    if (clip.cae) { const y = bajoDe(F); if (y < 0 || (g.pc < -1.4 || g.pc > 1.4 || g.pa > 1.4)) { const T = traslada([0, -y, 0]); return F.map(m => mul(T, m)); } }   /* tendido: el cuerpo toca el suelo, ni hundido ni en el aire */
+    return F;
   }
 
   const clips = {}, filas = [], muestra = {}; let n = 0;
-  for (const [k, c] of Object.entries(receta(tipo, lanza))) {
-    const nf = Math.round(c.dur * FPS) + 1; clips[k] = { ini: n, n: nf, fps: (nf - 1) / c.dur, bucle: c.bucle ? 1 : 0 }; if (c.zancada) clips[k].zancada = c.zancada;
+  for (const [k, c] of Object.entries(receta(tipo, lanza, redondo))) {
+    const nf = Math.round(c.dur * (c.fps || FPS)) + 1; clips[k] = { ini: n, n: nf, fps: (nf - 1) / c.dur, bucle: c.bucle ? 1 : 0 }; if (c.zancada) clips[k].zancada = c.zancada;
     for (let f = 0; f < nf; f++) { const t = c.dur * f / (nf - 1); filas.push(postura(c.F ? c.F(t) : entre(c.K, t), c)); n++; }
     muestra[k] = tipo === 'suelto' ? [[0, 1]] : [[0, c.arma === 2 ? 2 : 5]];
   }

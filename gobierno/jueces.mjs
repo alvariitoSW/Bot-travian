@@ -778,4 +778,6 @@ const informe = { fecha: new Date().toISOString(), segundos: Math.round((Date.no
 if (!RAPIDO) await mkdir(CAPS, { recursive: true });
 if (!RAPIDO) await writeFile(join(CAPS, 'informe.json'), JSON.stringify(informe, null, 1));
 console.log('\n' + (informe.ok ? 'VEREDICTO: APTO' : 'VEREDICTO: NO APTO (' + fallos.length + ' fallo' + (fallos.length > 1 ? 's' : '') + ')') + ' · ' + pasos.length + ' comprobaciones' + (saltadas ? ' (' + saltadas + ' sin cambios, de memoria)' : '') + ' · ' + informe.segundos + ' s' + (AREA ? ' · área ' + AREA : '') + (LIGA ? ' · liga' : '') + (RAPIDO ? '' : ' · capturas en ' + CAPS.slice(RAIZ.length + 1) + '/'));
+/* en GitHub, cada fallo queda escrito en la página del resultado (sin abrir el registro) */
+if (process.env.GITHUB_ACTIONS) for (const p of fallos.slice(0, 10)) console.log('::error title=' + String(p.nombre).replace(/[\r\n,:]+/g, ' ').slice(0, 120) + '::' + String(p.detalle || 'sin detalle').replace(/%/g, '%25').replace(/\r?\n/g, ' ').slice(0, 600));
 process.exit(informe.ok ? 0 : 1);

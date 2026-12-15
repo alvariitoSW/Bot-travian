@@ -181,7 +181,7 @@ export const DUELO_CLIPS = ['guardia1', 'cubre', 'lanzada1', 'lanzada2', 'encaja
 const LANZA_EN = new Set(['guardia1', 'cubre', 'lanzada1', 'lanzada2', 'empujeA']);
 /* M: { huesos: [nombres], crudo: Uint16Array (cuadros × huesos × 12), clips }. asta: { punta, regaton } en reposo o null. → { crudo, clips, cuadros } */
 /* esc (BT7): { l, n, c } del escudo en reposo (largo, cara y centro; hazPosturas no hace falta) o null */
-export function anadeMocap(j, crudo, M, asta, ajuste = { elev: 10, lat: -0.2 }, escu = null) {
+export function anadeMocap(j, crudo, M, asta, ajuste = { elev: 10, lat: -0.2 }, escu = null, sin = {}) {   /* sin (BT11): los que ya están hechos en casa no se copian */
   const nb = j.huesos.length, F0 = crudo.length / (nb * 12), NB = M.huesos.length, iS = n => M.huesos.indexOf(n), iT = n => j.huesos.indexOf(n);
   const fuente = (f, h) => { const o = (f * NB + h) * 12, m = new Array(12); for (let k = 0; k < 12; k++) m[k] = h2f(M.crudo[o + k]); return m; };
   const propio = (f, h) => { const o = (f * nb + h) * 12, m = new Array(12); for (let k = 0; k < 12; k++) m[k] = h2f(crudo[o + k]); return m; };
@@ -190,7 +190,7 @@ export function anadeMocap(j, crudo, M, asta, ajuste = { elev: 10, lat: -0.2 }, 
   const de = j.huesos.map(n => iS(n)), wr = iS('wrist.R'), wl = iS('wrist.L');
   const mano = asta ? add(asta.regaton, esc(sub(asta.punta, asta.regaton), 0.29)) : null;
   const clips = {}; let n = 0; const filas = [];
-  for (const nom of DUELO_CLIPS) { const c = M.clips[nom]; if (!c) continue; clips[nom] = { ini: F0 + n, n: c.n, fps: c.fps, bucle: c.bucle, arma: c.arma, golpe: c.golpe };
+  for (const nom of DUELO_CLIPS) { const c = M.clips[nom]; if (!c || sin[nom]) continue; clips[nom] = { ini: F0 + n, n: c.n, fps: c.fps, bucle: c.bucle, arma: c.arma, golpe: c.golpe };
     for (let k = 0; k < c.n; k++) {
       const S = new Map(); const fila = h => { if (!S.has(h)) S.set(h, fuente(c.ini + k, h)); return S.get(h); };
       if (asta && wr >= 0 && LANZA_EN.has(nom)) { const W = fila(wr), pu = ap(W, asta.punta), re = ap(W, asta.regaton), e = ajuste.elev * Math.PI / 180;
