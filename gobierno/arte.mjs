@@ -41,6 +41,10 @@ for (const [carpeta, indice, tope, nombre] of [['assets/units', 'units.json', P.
     if (!l.includes(f)) fallos.push('sonido ' + f + ': no está en assets/sonido/LICENSE.txt'); } }
 /* CDe4: modelos de Meshy fuera de las carpetas de arriba (personajes de clases CS3 y edificios griegos CD7): cuentan en la descarga */
 for (const c of ['personajes', 'edificios-griegos', 'laminas', 'iconos', 'mercado']) { const dir = join(RAIZ, 'assets', c); try { const b = await peso(dir); total += b; console.log('assets/' + c + ' · ' + MB(b)); } catch (e) {} }
+/* MAPAS-4 (usuario, 11/12: «Subir el tope y Italia completa»): el mapa vivo de Italia cuenta en la descarga (el tope subió de 57 a 63 MB por él).
+   El de Grecia (AM2) nunca contó aquí: tiene su propio tope de 6 MB en test/mapa-grecia.test.mjs. Se enseña aparte para que se vea. */
+{ const b = await peso(join(RAIZ, 'assets', 'mapa-italia')); total += b; console.log('assets/mapa-italia · ' + MB(b) + ' (cuenta)'); if (b > 5.2 * 1048576) fallos.push('el mapa de Italia pesa ' + MB(b) + ' (máx. ~5 MB)');
+  const g = await peso(join(RAIZ, 'assets', 'mapa-grecia')); console.log('assets/mapa-grecia · ' + MB(g) + ' (aparte: su tope está en test/mapa-grecia.test.mjs)'); }
 /* AR3: el atlas del mercado (NVIDIA SimReady, CC BY 4.0) debe citar a NVIDIA y su licencia */
 try { const l = await readFile(join(RAIZ, 'assets', 'mercado', 'LICENSE.txt'), 'utf8'); if (!/NVIDIA/.test(l) || !/CC BY 4\.0/.test(l)) fallos.push('assets/mercado/LICENSE.txt no cita a NVIDIA y la CC BY 4.0'); } catch (e) {}
 console.log('Descarga total de arte: ' + MB(total) + ' (tope: ' + P.descargaMB + ' MB)');

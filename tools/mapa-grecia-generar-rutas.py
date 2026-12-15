@@ -3,13 +3,14 @@
 Lee assets/mapa-grecia/alturas.png (canal B = distancia a la costa con signo; <0 es mar). Camino más corto por A* sobre la rejilla
 reducida x3 (720x640; una casilla es mar si sus 9 celdas lo son; las pegadas a la costa cuestan más), unido al punto de mar más
 cercano de cada extremo; se simplifica con Douglas-Peucker aceptando un tramo solo si pasa entero por mar en la rejilla fina.
-Uso: python3 -I tools/mapa-grecia-generar-rutas.py   (mismo formato que gobierno/maquetas/mapa-comun/rutas.js)"""
-import heapq, json, math, os
+Uso: python3 -I tools/mapa-grecia-generar-rutas.py [región: grecia | italia]   (MAPAS-4: italia lee y escribe assets/mapa-italia/; mismo formato que gobierno/maquetas/mapa-comun/rutas.js)"""
+import heapq, json, math, os, sys
 import numpy as np
 from PIL import Image
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SAL = os.path.join(RAIZ, 'assets', 'mapa-grecia')
-X0, X1, Y0, Y1 = 19.3, 28.3, 34.7, 41.0
+REGION = sys.argv[1] if len(sys.argv) > 1 else 'grecia'
+SAL = os.path.join(RAIZ, 'assets', 'mapa-' + REGION)
+X0, X1, Y0, Y1 = {'grecia': (19.3, 28.3, 34.7, 41.0), 'italia': (6.5, 19.0, 36.5, 46.8)}[REGION]
 a = np.asarray(Image.open(os.path.join(SAL, 'alturas.png')).convert('RGB')).astype(np.int32)
 D = (a[..., 2] - 128) / 8.0            # distancia con signo en celdas finas (<0 mar)
 mar = D < 0
@@ -18,7 +19,7 @@ def celda(lon, lat): return (min(NZ - 1, max(0, int((Y1 - lat) / (Y1 - Y0) * NZ)
 def lonlat(j, i): return [round(X0 + (i + .5) * (X1 - X0) / NX, 3), round(Y1 - (j + .5) * (Y1 - Y0) / NZ, 3)]
 def centro(j, i): return (j + .5, i + .5)   # posición en celdas finas (fraccionaria)
 # rejilla gruesa
-blo = lambda m, f: f(m.reshape(NZ // K, K, NX // K, K), axis=(1, 3))
+blo = lambda m, f: f(m[:NZ // K * K, :NX // K * K].reshape(NZ // K, K, NX // K, K), axis=(1, 3))   # MAPAS-4: si no es múltiplo de K, se deja fuera la última fila
 marg = blo(mar, np.all); dg = blo(D, np.max) / K        # distancia a tierra de la casilla gruesa (la menos mala), en casillas gruesas
 gj, gi = marg.shape
 from scipy import ndimage as ndi
@@ -93,6 +94,15 @@ R = [('pireo', 'mileto', 'Atenas–Mileto'), ('pireo', 'calcis', 'Atenas–Calci
      ('calcis', 'tasos', 'Calcis–Tracia'), ('giteo', 'occidente', 'Esparta–Tarento'),
      ('pireo', 'paros', 'Atenas–Paros'), ('pireo', 'cnosos', 'Atenas–Creta (Cnosos)'), ('calcis', 'tasos2', 'Calcis–Tasos'), ('golfo_corinto', 'corcira', 'Corinto (golfo)–Corcira'),
      ('mileto', 'rodas', 'Mileto–Rodas'), ('gitio', 'creta_oeste', 'Esparta (Gitio)–Creta'), ('mileto', 'lesbos', 'Mileto–Lesbos'), ('calcis', 'pagasas', 'Calcis–Tesalia (Págasas)')]
+if REGION == 'italia':
+    P = {'ostia': (12.2, 41.72), 'neapolis': (14.24, 40.8), 'tarento': (17.15, 40.43), 'mesina': (15.6, 38.21), 'siracusa': (15.33, 37.05),
+         'emporio': (13.55, 37.21), 'panormo': (13.4, 38.16), 'lilibeo': (12.37, 37.8), 'carales': (9.12, 39.16), 'cartago': (10.37, 36.82),
+         'occidente': (6.7, 43.0), 'oriente': (18.85, 38.6), 'brundisio': (18.0, 40.68), 'alalia': (9.56, 42.1), 'adriatico': (14.3, 44.0), 'regio': (15.62, 38.08)}
+    R = [('ostia', 'neapolis', 'Ostia–Neapolis'), ('neapolis', 'mesina', 'Neapolis–Mesina'), ('mesina', 'siracusa', 'Mesina–Siracusa'), ('siracusa', 'tarento', 'Siracusa–Tarento'),
+         ('tarento', 'oriente', 'Tarento–Grecia'), ('cartago', 'lilibeo', 'Cartago–Lilibeo'), ('cartago', 'panormo', 'Cartago–Panormo'), ('cartago', 'carales', 'Cartago–Carales'),
+         ('carales', 'ostia', 'Carales–Ostia'), ('lilibeo', 'emporio', 'Lilibeo–Acragante'), ('panormo', 'ostia', 'Panormo–Ostia'), ('ostia', 'occidente', 'Ostia–Masalia'),
+         ('siracusa', 'cartago', 'Siracusa–Cartago'), ('mesina', 'panormo', 'Mesina–Panormo'), ('ostia', 'alalia', 'Ostia–Alalia'), ('brundisio', 'oriente', 'Brundisio–Grecia'),
+         ('regio', 'tarento', 'Regio–Tarento'), ('brundisio', 'adriatico', 'Brundisio–Adriático')]
 def en_mar(lon, lat): j, i = celda(lon, lat); return bool(mar[j, i])
 def comprobar(rutas):
     nv = 0

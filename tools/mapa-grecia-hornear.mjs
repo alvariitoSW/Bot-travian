@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 /* AQVILA · AM2 — hornea el suelo del mapa vivo de Grecia: abre tools/mapa-grecia-hornear.html en un navegador sin pantalla,
    pinta los dos estilos y las máscaras (mapa-grecia-pintura.js) y los guarda en assets/mapa-grecia/ (suelo-a.webp, suelo-b.webp, mascaras.webp).
-   Uso: node tools/mapa-grecia-hornear.mjs      (tarda ~1 min; hay que repetirlo si cambia alturas.png, mapa-grecia-pintura.js o las comarcas de datos) */
+   Uso: node tools/mapa-grecia-hornear.mjs [italia]   (MAPAS-4: sin nada, Grecia)
+       (tarda ~1 min; hay que repetirlo si cambia alturas.png, mapa-grecia-pintura.js o las comarcas de datos) */
 import { createRequire } from 'node:module';
 import { createServer } from 'node:http';
 import { readFile, writeFile } from 'node:fs/promises';
@@ -15,6 +16,6 @@ const { chromium } = createRequire(import.meta.url)('playwright');
 const br = await chromium.launch(), page = await br.newPage();
 page.on('pageerror', e => { console.error('ERROR', e.message); process.exitCode = 1; });
 await page.goto('http://127.0.0.1:' + srv.address().port + '/tools/mapa-grecia-hornear.html'); await page.waitForFunction(() => window.__listo);
-const t0 = Date.now(), sal = await page.evaluate(() => window.__hornear());
-for (const [n, b64] of Object.entries(sal)) { const b = Buffer.from(b64, 'base64'); await writeFile(join(RAIZ, 'assets/mapa-grecia', n), b); console.log(n, (b.length / 1024).toFixed(0) + ' KB'); }
+const REG = process.argv[2] || 'grecia', t0 = Date.now(), sal = await page.evaluate(r => window.__hornear(r), REG);
+for (const [n, b64] of Object.entries(sal)) { const b = Buffer.from(b64, 'base64'); await writeFile(join(RAIZ, 'assets/mapa-' + REG, n), b); console.log(n, (b.length / 1024).toFixed(0) + ' KB'); }
 console.log('hecho en', ((Date.now() - t0) / 1000).toFixed(0), 's'); await br.close(); srv.close();

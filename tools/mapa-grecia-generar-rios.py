@@ -2,22 +2,23 @@
 """AQVILA · AM2 — genera assets/mapa-grecia/rios.js: los ríos de Grecia sacados del propio relieve (alturas.png).
 Natural Earth solo trae 4 ríos en este marco; aquí los ríos bajan por el terreno: se rellenan los hoyos (priority-flood desde el
 mar, cada celda drena a la vecina que la alcanzó primero), se acumula el área drenada y se vectorizan las celdas con >= UMBRAL km².
-Uso: python3 -I tools/mapa-grecia-generar-rios.py [umbral km2 (250)] [tolerancia m (120)]
+Uso: python3 -I tools/mapa-grecia-generar-rios.py [umbral km2 (250)] [tolerancia m (120)] [región: grecia | italia]
+MAPAS-4: con «italia» lee y escribe assets/mapa-italia/ (marco lon 6,5..19,0, lat 36,5..46,8; 1728x1906 celdas de ~600 m).
 Marco igual que alturas.png: lon 19,3..28,3 y lat 34,7..41,0; 2160x1920 celdas; fila 0 = norte. Derivado propio del relieve (dominio público).
 """
 import heapq, math, os, sys, json
 import numpy as np
 from PIL import Image
 
-X0, X1, Y0, Y1 = 19.3, 28.3, 34.7, 41.0
-NX, NZ = 2160, 1920
+REGION = sys.argv[3] if len(sys.argv) > 3 else 'grecia'
+X0, X1, Y0, Y1, NX, NZ, LAT_MEDIA = {'grecia': (19.3, 28.3, 34.7, 41.0, 2160, 1920, 38), 'italia': (6.5, 19.0, 36.5, 46.8, 1728, 1906, 41.65)}[REGION]
 UMBRAL = float(sys.argv[1]) if len(sys.argv) > 1 else 250.0
 TOL_KM = (float(sys.argv[2]) if len(sys.argv) > 2 else 120.0) / 1000
-CELDA_KM2 = 0.134
-KMLON, KMLAT = 111.32 * math.cos(math.radians(38)), 110.57
+KMLON, KMLAT = 111.32 * math.cos(math.radians(LAT_MEDIA)), 110.57
+CELDA_KM2 = 0.134 if REGION == 'grecia' else (X1 - X0) / NX * KMLON * (Y1 - Y0) / NZ * KMLAT
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-ENT = os.path.join(RAIZ, 'assets', 'mapa-grecia', 'alturas.png')
-SAL = os.path.join(RAIZ, 'assets', 'mapa-grecia', 'rios.js')
+ENT = os.path.join(RAIZ, 'assets', 'mapa-' + REGION, 'alturas.png')
+SAL = os.path.join(RAIZ, 'assets', 'mapa-' + REGION, 'rios.js')
 
 a = np.asarray(Image.open(ENT).convert('RGB'), np.int32)
 m = ((a[..., 0] * 256 + a[..., 1]) / 6.0 - 5000).astype(np.float32)
@@ -122,6 +123,10 @@ NOMBRES = [('Peneo', 22.4, 39.64), ('Aqueloo', 21.3, 38.6), ('Alfeo', 21.63, 37.
   ('Meandro', 27.6, 37.82), ('Caístro', 27.4, 37.98), ('Hermo', 27.3, 38.6), ('Esperqueo', 22.4, 38.87), ('Pamiso', 22.0, 37.1),
   ('Ínaco', 22.7, 37.66), ('Asopo', 23.4, 38.3), ('Ladón', 21.95, 37.75), ('Aóos', 20.3, 40.2), ('Aracto', 21.05, 39.3)]
 encontrados = []; no = []
+if REGION == 'italia':   # nombres antiguos (en español) de los ríos de Italia; el punto cae sobre su curso
+    NOMBRES = [('Tíber', 12.47, 41.95), ('Tíber', 12.25, 42.5), ('Po', 10.8, 45.03), ('Po', 9.4, 45.1), ('Arno', 10.95, 43.73), ('Volturno', 14.25, 41.15),
+               ('Liris', 13.75, 41.3), ('Aufido', 15.95, 41.25), ('Clanis', 11.95, 42.95), ('Anio', 12.7, 41.95), ('Ádige', 11.6, 45.15), ('Simeto', 14.9, 37.45),
+               ('Crati', 16.3, 39.5), ('Tesino', 8.85, 45.3), ('Ombrone', 11.1, 42.75), ('Bagradas', 9.9, 36.85), ('Metauro', 12.75, 43.7)]
 for n, lon, lat in NOMBRES:
     j0 = int((Y1 - lat) / (Y1 - Y0) * NZ); i0 = int((lon - X0) / (X1 - X0) * NX); r = 20; mejor = None; dmin = 1e9
     for j in range(max(0, j0 - r), min(NZ, j0 + r + 1)):
@@ -149,7 +154,7 @@ for t in fin:
     o = {'n': t['nombre']} if t['nombre'] else {}
     o['w'] = t['w']; o['l'] = [[round(x, 3), round(y, 3)] for x, y in t['P']]
     trozos.append(json.dumps(o, ensure_ascii=False, separators=(',', ':')))
-cab = ('// AQVILA · AM2 — ríos de Grecia. Generado por tools/mapa-grecia-generar-rios.py a partir de alturas.png (no editar a mano).\n'
+cab = ('// AQVILA · AM2 — ríos de ' + ('Grecia' if REGION == 'grecia' else 'Italia') + '. Generado por tools/mapa-grecia-generar-rios.py a partir de alturas.png (no editar a mano).\n'
        f'// Cada tramo: n = nombre antiguo (si lo tiene), w = ancho 1..3 (área drenada 250-800 / 800-3000 / >3000 km²), l = [[lon,lat],…] aguas abajo.\n'
        f'// Los afluentes acaban en un punto del río principal. Umbral {UMBRAL:.0f} km². Derivado propio del relieve (dominio público); ver LICENSE.txt.\n')
 open(SAL, 'w', encoding='utf-8').write(cab + 'export default [\n' + ',\n'.join(trozos) + '\n];\n')

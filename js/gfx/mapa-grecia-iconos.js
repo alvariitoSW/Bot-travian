@@ -13,5 +13,10 @@ export const ICONOS = {
   anguilas: s('<path ' + L + ' stroke-width="3" d="M3 8c3-4 6-2 6 2s3 7 6 4 0-8 5-8"/><circle cx="19.6" cy="5.6" r=".9" fill="#fff"/>'),
   sal: s('<path fill="currentColor" d="M2 20l6-9 3 3 3-7 8 13z"/><path ' + L + ' stroke-width="1.4" d="M18 3v4M16 5h4M5 5v3M3.5 6.5h3"/>'),
   lana: s('<path fill="currentColor" d="M6 18a4 4 0 01-1-7.5A4.5 4.5 0 0112 6a4.5 4.5 0 017 4.5A4 4 0 0118 18z"/><path ' + L + ' stroke-width="1.3" stroke="#0005" d="M8 13c1-1.5 3-1.5 4 0s3 1.5 4 0"/>'),
+  /* MAPAS-4: bienes de Italia */
+  vino: s('<path fill="currentColor" d="M7 3h10c0 5-1.5 8-5 9-3.5-1-5-4-5-9z"/><path ' + L + ' d="M12 12v7M8 21h8"/>'),
+  pieles: s('<path fill="currentColor" d="M6 3c2 1 4 1 6 0 2 1 4 1 6 0l-1 4 3 3-3 2 1 9c-2-1-4-1-6 0-2-1-4-1-6 0l1-9-3-2 3-3z"/>'),
+  marmol: s('<path fill="currentColor" d="M4 20h16v2H4zM6 8h12v11H6zM3 4h18v3H3z"/><path ' + L + ' stroke="#0005" stroke-width="1.3" d="M9 9v9M12 9v9M15 9v9"/>'),
+  maderanaval: s('<path fill="currentColor" d="M2 13h20l-3 6H5z"/><path ' + L + ' d="M12 13V3"/><path fill="currentColor" d="M12 4l6 7h-6z"/>'),
   bronce: s('<path fill="currentColor" d="M3 4c3 2 15 2 18 0-2 5-2 11 0 16-3-2-15-2-18 0 2-5 2-11 0-16z"/>')
 };

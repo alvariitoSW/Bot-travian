@@ -5,9 +5,8 @@
    Casas de cerca, calles, humo, ovejas, nubes y dibujos a tinta: propios, hechos aquí. */
 import { THREE } from './models.js';
 import { preloadStatic, staticMesh, staticInstancedVacio } from './statics.js';
-import { POLIS, ZONAS, X, Z } from './mapa-grecia-datos.js';
+import { POLIS, ZONAS, X, Z, RUTAS, TXT, FORMA as FORMA_REGION } from './mapa-region.js';   // MAPAS-4: la región puesta
 import { KY_CERCA, XI, ZN, ANCHO, FONDO } from './mapa-grecia-suelo.js';
-import RUTAS from '../../assets/mapa-grecia/rutas.js';
 
 const clamp = (x, a, b) => x < a ? a : x > b ? b : x, mix = (a, b, t) => a + (b - a) * t;
 const paso = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
@@ -201,11 +200,11 @@ export class Vida {
     this.margenes = []; let T = '#4a2f1c'; const lam = (dib, z, est) => { const c = document.createElement('canvas'); c.width = 1024; c.height = 256; const g = c.getContext('2d'); g.textAlign = 'center'; g.fillStyle = T; g.strokeStyle = T; g.lineJoin = 'round'; dib(g);
       const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace; const me = new THREE.Mesh(new THREE.PlaneGeometry(56, 14).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: tx, transparent: true, depthTest: false, depthWrite: false, opacity: 0 })); me.position.set(XI + ANCHO / 2, 0.05, z); me.renderOrder = 8; me.frustumCulled = false; me.visible = false; me.userData.est = est; this.g.add(me); this.margenes.push(me); };
     for (const EST of ['b', 'a']) { T = EST === 'b' ? '#4a2f1c' : '#f6efdc';
-      lam(g => { if (EST === 'a') { g.fillStyle = g.strokeStyle = '#27405a'; } g.font = 'italic 96px Georgia, serif'; try { g.letterSpacing = '30px'; } catch (e) {} g.fillText('ΕΛΛΑΣ', 512, 120); try { g.letterSpacing = '6px'; } catch (e) {} g.font = 'italic 34px Georgia, serif'; g.fillText('Carta de las polis de Grecia y de sus riquezas', 512, 180);
+      lam(g => { if (EST === 'a') { g.fillStyle = g.strokeStyle = '#27405a'; } g.font = 'italic 96px Georgia, serif'; try { g.letterSpacing = '30px'; } catch (e) {} g.fillText(TXT.carta, 512, 120); try { g.letterSpacing = '6px'; } catch (e) {} g.font = 'italic 34px Georgia, serif'; g.fillText('Carta de las polis de Grecia y de sus riquezas', 512, 180);
       g.lineWidth = 3; for (const s of [-1, 1]) { g.beginPath(); g.moveTo(512 + s * 130, 214); g.lineTo(512 + s * 430, 214); g.stroke(); g.beginPath(); g.arc(512 + s * 110, 214, 6, 0, 7); g.fill(); } }, ZN - 9.5, EST);
       lam(g => { g.translate(512, 128); g.lineWidth = 2.5; g.beginPath(); g.arc(0, 0, 84, 0, 7); g.stroke(); g.beginPath(); g.arc(0, 0, 74, 0, 7); g.stroke();
       for (let i = 0; i < 16; i++) { const L = i % 4 === 0 ? 116 : i % 2 === 0 ? 82 : 50; g.save(); g.rotate(i * Math.PI / 8); g.beginPath(); g.moveTo(0, -L); g.lineTo(9, 0); g.lineTo(-9, 0); g.closePath(); g.fillStyle = i % 2 ? (EST === 'a' ? '#5f8fae' : '#c9b98c') : (i % 4 === 0 ? (EST === 'a' ? '#e9c46a' : '#7a2b20') : T); g.fill(); g.stroke(); g.restore(); }
-      g.fillStyle = T; g.font = 'italic 30px Georgia, serif'; g.fillText('Céfiro', -300, 10); g.fillText('Euro', 300, 10); g.font = 'bold 26px Georgia, serif'; g.fillText('N', 0, -92); }, ZN + FONDO + 9.5, EST);
+      g.fillStyle = T; g.font = 'italic 30px Georgia, serif'; g.fillText(TXT.vientos ? TXT.vientos[0] : 'Céfiro', -300, 10); g.fillText(TXT.vientos ? TXT.vientos[1] : 'Euro', 300, 10); g.font = 'bold 26px Georgia, serif'; g.fillText('N', 0, -92); }, ZN + FONDO + 9.5, EST);
     }
     /* canteras y minas: dos o tres labores por comarca de piedra o de hierro, donde hay roca o monte */
     this.labores = []; this.tLabor = {}; const rl = azar(53), masc = this.m.masc, geoL = new THREE.PlaneGeometry(1, 1, 6, 6).rotateX(-Math.PI / 2);
@@ -228,7 +227,7 @@ export class Vida {
     /* de lejos (B): la ciudad dibujada a tinta */
     const sello = new THREE.Sprite(new THREE.SpriteMaterial({ map: iconoCiudad(p), transparent: true, depthWrite: false, depthTest: false })); sello.center.set(0.5, 0.42); sello.renderOrder = 5; sello.position.set(P.x, 0, P.z); this.g.add(sello); P.sello = sello;
     /* de cerca: plano de calles tendido sobre el relieve y casas una a una (la polis y, si tiene, su puerto) */
-    const R = 0.05 + p.casas / 300 * 0.032, F = FORMA[p.id] || {}, sem = POLIS.indexOf(p) * 97 + 11; P.R = R;
+    const R = 0.05 + p.casas / 300 * 0.032, F = FORMA_REGION[p.id] || FORMA[p.id] || {}, sem = POLIS.indexOf(p) * 97 + 11; P.R = R;
     if (F.aldeas) { P.barrios = []; for (let i = 0; i < F.aldeas; i++) { const a = 0.6 + i / (F.aldeas - 1) * 6.283, d = i ? R * 1.05 : 0; P.barrios.push(this._barrio({ x: P.x + Math.cos(a) * d, z: P.z + Math.sin(a) * d, color: p.color }, alt, Math.round(p.casas / F.aldeas), R * 0.4, sem + i * 13, i === 0, { nR: 5, acroD: 0.5, acroR: 0.2, alto: 1 })); } }
     else P.barrios = [this._barrio(p, alt, p.casas, R, sem, true, F)];
     if (p.puerto) { /* el puerto: un caserío en la tierra firme más cercana al fondeadero */
@@ -376,7 +375,7 @@ export class Vida {
 /* ciudad dibujada a tinta para la carta (de lejos y a media altura): un caserío con su templo en alto, propio de cada polis
    (Esparta, cuatro aldeas sin peña; Tebas, con su cerca; Atenas y Corinto, la peña alta) */
 function iconoCiudad(p) {
-  const F = FORMA[p.id] || {}, c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'), rr = azar(p.n.length * 13 + 7); g.lineJoin = g.lineCap = 'round';
+  const F = FORMA_REGION[p.id] || FORMA[p.id] || {}, c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'), rr = azar(p.n.length * 13 + 7); g.lineJoin = g.lineCap = 'round';
   g.fillStyle = 'rgba(58,36,22,.2)'; g.beginPath(); g.ellipse(128, 226, 112, 20, 0, 0, 7); g.fill(); g.fillStyle = 'rgba(240,228,194,.8)'; g.beginPath(); g.ellipse(128, 214, 104, 26, 0, 0, 7); g.fill();
   const casa = (x, y, w) => casitaTinta(g, x, y, w, rr(), rr() < 0.45, rr() < 0.3 ? p.color : rr() < 0.5 ? '#b9764a' : '#c9a070', '#f3e8cb');
   if (F.aldeas) { /* aldeas sueltas entre árboles, con un santuario pequeño */

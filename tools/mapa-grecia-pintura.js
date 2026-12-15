@@ -2,7 +2,7 @@
    y deja en assets/mapa-grecia/ las texturas ya pintadas: suelo-a.webp (estilo A, relieve natural), suelo-b.webp (estilo B, carta
    antigua) y mascaras-a.webp y mascaras-b.webp (R = campos de labor, G = bosque, B = roca y cumbre en A, umbría para el rayado a tinta en B). El juego solo las carga: no pinta nada al arrancar.
    Todo el arte es propio (pintado aquí con cuentas sobre el relieve). Uso: ver hornear.mjs. */
-import { MARCO, ZONAS, COPAIS, pesoZonas } from '../js/gfx/mapa-grecia-datos.js';
+import { MARCO, ZONAS, LAGOS, REGION, KM_LON, CELDA_KM, pesoZonas, usarRegion } from '../js/gfx/mapa-region.js';   // MAPAS-4: Grecia o Italia
 
 export const clamp = (x, a, b) => x < a ? a : x > b ? b : x;
 export const mix = (a, b, t) => a + (b - a) * t;
@@ -13,7 +13,7 @@ export function ruido(x, y) { const xi = Math.floor(x), yi = Math.floor(y), fx =
 export function fbm(x, y, o) { let s = 0, a = 0.5, t = 0; for (let i = 0; i < (o || 4); i++) { s += a * ruido(x, y); t += a; x = x * 2.03 + 17.1; y = y * 2.03 + 9.7; a *= 0.5; } return s / t; }
 export function azar(s) { let a = s >>> 0; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 
-export const W = 2304, H = 2048, MW = 1152, MH = 1024;
+export let W = 2304, H = 2048, MW = 1152, MH = 1024;   // Grecia; Italia: 2048x2256 (ver hornear)
 
 export async function cargar(url) {
   const img = new Image(); img.src = url; await img.decode();
@@ -36,7 +36,7 @@ export function preparar(T) {
   const R = 6, S1 = new Float32Array(n), S2 = new Float32Array(n);
   for (let y = 0; y < H; y++) { let s = 0; for (let x = -R; x <= R; x++) s += B[y * W + clamp(x, 0, W - 1)]; for (let x = 0; x < W; x++) { S1[y * W + x] = s / (2 * R + 1); s += B[y * W + clamp(x + R + 1, 0, W - 1)] - B[y * W + clamp(x - R, 0, W - 1)]; } }
   for (let x = 0; x < W; x++) { let s = 0; for (let y = -R; y <= R; y++) s += S1[clamp(y, 0, H - 1) * W + x]; for (let y = 0; y < H; y++) { S2[y * W + x] = s / (2 * R + 1); s += S1[clamp(y + R + 1, 0, H - 1) * W + x] - S1[clamp(y - R, 0, H - 1) * W + x]; } }
-  const PX = (MARCO.x1 - MARCO.x0) * 87.7 * 1000 / W;   // metros por píxel (≈343)
+  const PX = (MARCO.x1 - MARCO.x0) * KM_LON * 1000 / W;   // metros por píxel (≈343 en Grecia, ≈508 en Italia)
   return { B, S2, PX, mC, nx, nz };
 }
 
@@ -49,9 +49,9 @@ export function recorrer(C, est, pintar, masc) {
     for (let x = 0; x < W; x++) { const k = y * W + x, lon = MARCO.x0 + (x + 0.5) * dlon;
       const gx = (B[y * W + Math.min(W - 1, x + 1)] - B[y * W + Math.max(0, x - 1)]) * 0.5, gz = (B[Math.min(H - 1, y + 1) * W + x] - B[Math.max(0, y - 1) * W + x]) * 0.5;
       const ax = -gx * S, az = -gz * S, nn = Math.hypot(ax, 1, az);
-      p.h = B[k]; p.pend = Math.hypot(gx, gz) / PX; p.luz = Math.max(0, (ax * L[0] + L[1] + az * L[2]) / (nn * ln)); p.costa = mC((x + 0.5) / W * nx - 0.5, (y + 0.5) / H * nz - 0.5) * 0.366;   // km
+      p.h = B[k]; p.pend = Math.hypot(gx, gz) / PX; p.luz = Math.max(0, (ax * L[0] + L[1] + az * L[2]) / (nn * ln)); p.costa = mC((x + 0.5) / W * nx - 0.5, (y + 0.5) / H * nz - 0.5) * CELDA_KM;   // km
       p.hueco = clamp((S2[k] - B[k]) / 260, -1, 1); p.x = x; p.y = y; p.lon = lon; p.lat = lat; pesoZonas(lon, lat, zw);
-      const cx = (lon - COPAIS.lon) * 87.7 / COPAIS.rx, cz = (lat - COPAIS.lat) * 111.3 / COPAIS.rz; p.lago = cx * cx + cz * cz < 0.8 + 0.4 * ruido(x * 0.05, y * 0.05) && p.h < 130 && p.h > 0;
+      p.lago = false; for (const LG of LAGOS) { const cx = (lon - LG.lon) * KM_LON / LG.rx, cz = (lat - LG.lat) * 111.3 / LG.rz; if (cx * cx + cz * cz < 0.8 + 0.4 * ruido(x * 0.05, y * 0.05) && p.h < (LG.hmax || 130) && p.h > 0) { p.lago = true; break; } }
       /* máscaras (las mismas cuentas sirven al estilo A y a lo que el juego pinta de cerca) */
       const n1 = fbm(x * 0.0075, y * 0.0075, 4), n2 = fbm(x * 0.0375 + 40, y * 0.0375, 3), n3 = ruido(x * 0.23, y * 0.23); p.n1 = n1; p.n2 = n2; p.n3 = n3;
       const tierra = p.h > 0 && !p.lago ? 1 : 0, llano = 1 - paso(0.03, 0.11, p.pend), bajo = 1 - paso(220, 520, p.h);
@@ -104,16 +104,19 @@ export function pintarB(o, p) {
   o[0] = r * papel; o[1] = g * papel; o[2] = b * papel;
 }
 /* adornos de la carta que solo se ven de lejos: rosa de los vientos y título */
+const ADORNOS = { grecia: { rosa: [20.45, 35.75], titulo: [20.5, 36.62], t: 'HELLAS', sub: 'las polis y sus riquezas' },
+  italia: { rosa: [7.45, 37.85], titulo: [12.2, 39.15], t: 'ITALIA', sub: 'las ciudades y sus riquezas' } };
 export function adornosB(g) {
   const T = '#4a2f1c', px = (lon, lat) => [(lon - MARCO.x0) / (MARCO.x1 - MARCO.x0) * W, (MARCO.y1 - lat) / (MARCO.y1 - MARCO.y0) * H];
-  const c = px(20.45, 35.75); g.save(); g.translate(c[0], c[1]); g.scale(1.6, 1.6); g.strokeStyle = T; g.fillStyle = T; g.lineWidth = 1.2; g.lineJoin = 'round'; g.beginPath(); g.arc(0, 0, 46, 0, 7); g.stroke(); g.beginPath(); g.arc(0, 0, 40, 0, 7); g.stroke();
+  const A = ADORNOS[REGION], c = px(...A.rosa); g.save(); g.translate(c[0], c[1]); g.scale(1.6, 1.6); g.strokeStyle = T; g.fillStyle = T; g.lineWidth = 1.2; g.lineJoin = 'round'; g.beginPath(); g.arc(0, 0, 46, 0, 7); g.stroke(); g.beginPath(); g.arc(0, 0, 40, 0, 7); g.stroke();
   for (let i = 0; i < 16; i++) { const L = i % 4 === 0 ? 62 : i % 2 === 0 ? 44 : 26, a = i * Math.PI / 8; g.save(); g.rotate(a); g.beginPath(); g.moveTo(0, -L); g.lineTo(5, 0); g.lineTo(-5, 0); g.closePath(); g.fillStyle = i % 2 ? '#c9b98c' : (i % 4 === 0 ? '#7a2b20' : T); g.fill(); g.stroke(); g.restore(); }
   g.font = 'bold 20px Georgia, serif'; g.textAlign = 'center'; g.fillStyle = T; g.fillText('N', 0, -68); g.restore();
-  const t = px(20.5, 36.62); g.save(); g.translate(t[0], t[1]); g.textAlign = 'center'; g.fillStyle = 'rgba(74,47,28,.9)'; g.font = 'italic 70px Georgia, serif'; try { g.letterSpacing = '22px'; } catch (e) {} g.fillText('HELLAS', 0, 0);
-  try { g.letterSpacing = '2px'; } catch (e) {} g.font = 'italic 27px Georgia, serif'; g.fillText('las polis y sus riquezas', 0, 40); g.restore();
+  const t = px(...A.titulo); g.save(); g.translate(t[0], t[1]); g.textAlign = 'center'; g.fillStyle = 'rgba(74,47,28,.9)'; g.font = 'italic 70px Georgia, serif'; try { g.letterSpacing = '22px'; } catch (e) {} g.fillText(A.t, 0, 0);
+  try { g.letterSpacing = '2px'; } catch (e) {} g.font = 'italic 27px Georgia, serif'; g.fillText(A.sub, 0, 40); g.restore();
 }
 
-export async function hornear(urlAlturas) {
+export async function hornear(urlAlturas, region) {
+  await usarRegion(region || 'grecia'); if (REGION === 'italia') { W = 2048; H = 2256; MW = 1024; MH = 1128; }
   const T = await cargar(urlAlturas), C = preparar(T);
   const a = recorrer(C, EST_A, pintarA), b = recorrer(C, EST_B, pintarB); adornosB(b.getContext('2d'));
   const chica = m0 => { const m = document.createElement('canvas'); m.width = MW; m.height = MH; const gm = m.getContext('2d'); gm.imageSmoothingQuality = 'high'; gm.drawImage(m0, 0, 0, MW, MH); return m; };

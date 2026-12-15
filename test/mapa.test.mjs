@@ -46,5 +46,9 @@ import { spawnSync } from 'node:child_process';
 const gr = spawnSync(process.execPath, [fileURLToPath(new URL('./mapa-grecia.test.mjs', import.meta.url))], { encoding: 'utf8' });
 console.log((gr.stdout || '') + (gr.stderr || ''));
 ok(gr.status === 0, 'test/mapa-grecia.test.mjs (mapa vivo de Grecia) termina bien');
+// MAPAS-4: el mapa vivo de Italia, igual
+const it = spawnSync(process.execPath, [fileURLToPath(new URL('./mapa-italia.test.mjs', import.meta.url))], { encoding: 'utf8' });
+console.log((it.stdout || '') + (it.stderr || ''));
+ok(it.status === 0, 'test/mapa-italia.test.mjs (mapa vivo de Italia) termina bien');
 console.log(fallos ? fallos + ' fallos' : 'APTO: alturas reales en su sitio');
 process.exit(fallos ? 1 : 0);

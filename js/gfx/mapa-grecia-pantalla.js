@@ -3,7 +3,7 @@
    Uso desde el juego (pase a los comunes):  import('./js/gfx/mapa-grecia-pantalla.js').then(m => m.abrirMapaGrecia());
    Uso en una caja propia:                   const p = await montarMapaGrecia(caja, { estilo: 'a' });   p.mapa es el MapaGrecia. */
 import { MapaGrecia } from './mapa-grecia.js';
-import { POLIS, BASICOS, LUJOS, comarca } from './mapa-grecia-datos.js';
+import { POLIS, BASICOS, LUJOS, TXT, comarca, usarRegion } from './mapa-region.js';   // MAPAS-4: opts.region = 'grecia' (por defecto) o 'italia'
 import { ICONOS } from './mapa-grecia-iconos.js';
 
 const CSS = `
@@ -52,18 +52,25 @@ const CSS = `
 const NOMBRE = { a: 'Relieve natural', b: 'Carta antigua' };
 
 export async function montarMapaGrecia(caja, opts) {
-  opts = opts || {};
+  opts = opts || {}; await usarRegion(opts.region || 'grecia');
   if (!document.getElementById('mgp-css')) { const s = document.createElement('style'); s.id = 'mgp-css'; s.textContent = CSS; document.head.appendChild(s); }
-  let estilo = opts.estilo; if (!estilo) { try { estilo = localStorage.getItem('aqvila-mapa-estilo'); } catch (e) {} } if (estilo !== 'b') estilo = 'a';
+  /* MAPAS-1 (11/12, «un mundo, cinco escalas»): un solo estilo que cambia con el zoom, sin botón. De lejos (más de LEJOS decenas de km de ancho)
+     el mapa se vuelve carta antigua; de cerca (menos de CERCA), relieve. El hueco entre los dos evita que parpadee. Con opts.estilo fijo
+     (maquetas, capturas y jueces) no cambia solo y el botón sigue. */
+  const AUTO = !opts.estilo, LEJOS = 30, CERCA = 22;
+  let estilo = opts.estilo || (opts.vista === 'entera' ? 'b' : 'a'); if (estilo !== 'b') estilo = 'a';
+  let cambiando = false;
+  const estiloPorZoom = m => { if (!AUTO || cambiando || !m.listo) return; const quiere = m.ancho > LEJOS ? 'b' : m.ancho < CERCA ? 'a' : m.est; if (quiere === m.est) return;
+    cambiando = true; m.estilo(quiere).then(pintaEstilo).catch(err => console.warn('No se pudo cambiar el estilo del mapa', err)).then(() => { cambiando = false; }); };
   const rec = (k, o, lujo) => '<span class="rec' + (lujo ? ' lujo' : '') + '"><i style="--c:' + o.color + '">' + ICONOS[k] + '</i>' + o.n + '</span>';
   const raiz = document.createElement('div'); raiz.className = 'mgp' + (opts.enPartida ? ' mgp-partida' : ''); caja.appendChild(raiz);   // AM4: dentro de la partida, sin título ni zoom propios (los pone el juego)
   raiz.innerHTML = '<div class="mgp-mapa"></div>' +
-    '<div class="mgp-arriba">' + (opts.onVolver ? '<button data-a="volver">Volver</button>' : '') + '<div class="mgp-titulo"><b>Grecia</b><span data-r="lema"></span></div><button data-a="estilo" aria-label="Cambiar el estilo del mapa"></button></div>' +
-    '<div class="mgp-leyenda" hidden><span class="f">' + Object.keys(BASICOS).map(k => rec(k, BASICOS[k])).join('') + '<span class="rec lujo"><i style="--c:#cfd6dd">' + ICONOS.plata + '</i>Lujo: solo en una polis</span></span></div>' +
+    '<div class="mgp-arriba">' + (opts.onVolver ? '<button data-a="volver">' + (opts.volverTxt || 'Volver') + '</button>' : '') + '<div class="mgp-titulo"><b>' + TXT.n + '</b><span data-r="lema"></span></div>' + (AUTO ? '' : '<button data-a="estilo" aria-label="Cambiar el estilo del mapa"></button>') + '</div>' +
+    '<div class="mgp-leyenda" hidden><span class="f">' + Object.keys(BASICOS).map(k => rec(k, BASICOS[k])).join('') + '<span class="rec lujo"><i style="--c:#cfd6dd">' + ICONOS.plata + '</i>' + (TXT.lujo || 'Lujo: solo en una polis') + '</span></span></div>' +
     '<div class="mgp-zoom"><button data-a="mas" aria-label="Acercar">+</button><button data-a="menos" aria-label="Alejar">−</button></div>' +
     '<div class="mgp-ficha" hidden></div>' +
-    '<div class="mgp-abajo"><div class="mgp-regla"><span></span><i></i></div><div class="mgp-fila"><button data-a="recursos" aria-pressed="false">Recursos</button><button data-v="entera">Grecia entera</button><button data-v="corazon">Las polis</button></div></div>' +
-    '<div class="mgp-carga">Desplegando el mapa de Grecia…</div>';
+    '<div class="mgp-abajo"><div class="mgp-regla"><span></span><i></i></div><div class="mgp-fila"><button data-a="recursos" aria-pressed="false">Recursos</button><button data-v="entera">' + TXT.entera + '</button><button data-v="corazon">' + TXT.corazon + '</button></div></div>' +
+    '<div class="mgp-carga">Desplegando el mapa de ' + TXT.n + '…</div>';
   const $ = s => raiz.querySelector(s), hoja = $('.mgp-ficha'), regla = $('.mgp-regla'), bEst = $('[data-a="estilo"]'), lema = $('[data-r="lema"]');
   let kmPrev = 0, estVisto = '', huecos = null;
   /* sitio que ocupan los botones: los rótulos del mapa no se meten debajo */
@@ -71,11 +78,12 @@ export async function montarMapaGrecia(caja, opts) {
   new ResizeObserver(() => { huecos = null; }).observe(raiz);
   let mapa; try { mapa = new MapaGrecia($('.mgp-mapa'), Object.assign({}, opts, { estilo, huecos: () => huecos || mideHuecos(), onPolis: p => { if (!(opts.alTocarPolis && opts.alTocarPolis(p))) ficha(p); }, onToque: () => { ficha(null); if (opts.alToque) opts.alToque(); }, onCambio: m => {
     if (opts.alCuadro) opts.alCuadro(m);   // AM4: la partida pinta encima sus marchas y su selección
+    estiloPorZoom(m);
     if (m.est !== estVisto) pintaEstilo(); const km100 = m.kmPor100px(); if (Math.abs(km100 - kmPrev) / km100 < 0.02) return; kmPrev = km100;
     const pasos = [0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50, 100, 200, 500]; let k = pasos[0]; for (const q of pasos) if (q <= km100 * 0.9) k = q;
     regla.firstChild.textContent = k < 1 ? (k * 1000) + ' m' : k + ' km'; regla.lastChild.style.width = Math.round(k / km100 * 100) + 'px';
-    lema.textContent = m.ancho > 30 ? 'Las polis y sus mares' : m.ancho > 1.4 ? 'Comarcas, caminos y puertos' : 'La polis, de cerca'; } })); } catch (e) { raiz.remove(); throw e; }
-  function pintaEstilo() { estVisto = mapa.est; bEst.textContent = opts.enPartida ? (mapa.est === 'a' ? 'Ver carta antigua' : 'Ver relieve') : 'Estilo: ' + NOMBRE[mapa.est]; raiz.classList.toggle('mgp-b', mapa.est === 'b'); }
+    lema.textContent = m.ancho > 30 ? TXT.lejos : m.ancho > 1.4 ? 'Comarcas, caminos y puertos' : TXT.ciudad; } })); } catch (e) { raiz.remove(); throw e; }
+  function pintaEstilo() { estVisto = mapa.est; if (bEst) bEst.textContent = opts.enPartida ? (mapa.est === 'a' ? 'Ver carta antigua' : 'Ver relieve') : 'Estilo: ' + NOMBRE[mapa.est]; raiz.classList.toggle('mgp-b', mapa.est === 'b'); }
   function ficha(p) {
     if (!p) { hoja.hidden = true; return; }
     const c = comarca(p), ic = k => rec(k, BASICOS[k] || LUJOS[k], !!LUJOS[k]);

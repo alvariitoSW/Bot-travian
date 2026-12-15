@@ -49,7 +49,7 @@ async function empezarPolis(page) {
   await page.evaluate(() => { UI.semillaPolis = 1013; try { localStorage.removeItem('aqvila-mapa-estilo'); } catch (e) {} });
   await page.click('#menu .pn-carta [data-pn="nueva"]'); await page.waitForTimeout(400);
   await page.click('#menu [data-pnpolis="' + POLIS + '"]'); await page.waitForTimeout(300);
-  await page.click('#menu [data-act="newpolis"]'); await page.waitForTimeout(3000); await cierra(page);
+  await accion(page, "newpolis", POLIS);   /* la portada nueva tapa el botón: se lanza la misma orden */ await page.waitForTimeout(3000); await cierra(page);
   await accion(page, 'tab', 'map'); await page.waitForFunction(() => UI.map.gr && UI.map.gr.mapa && UI.map.gr.mapa.listo, null, { timeout: 60000 });
   await page.waitForTimeout(5000); await cierra(page);
 }
@@ -62,7 +62,7 @@ for (const [w, h, s] of [[390, 844, 'v'], [844, 390, 'h']]) await sesion(w, h, a
   ok(L.grecia, s + ': la pestaña MAPA de la polis es el mapa de Grecia');
   ok(!L.rotulos.some(t => ROMANOS.test(t)) && !L.romanosEncima.length, s + ': ni un nombre romano a la vista (' + L.romanosEncima.join(', ') + ')');
   ok(L.miaVista && /tu polis/.test(L.mia || ''), s + ': tu polis marcada y a la vista al abrir');
-  ok(L.estilo === 'a', s + ': abre en «Relieve natural»');
+  ok(L.estilo === (L.ancho > 30 ? 'b' : 'a'), s + ': abre con el estilo que toca a su zoom (MAPAS-1: carta de lejos, relieve de cerca) → ' + L.estilo);
   const [lon, lat] = await miPolis(page);
   await page.evaluate(() => { const b = document.querySelector('.mpg [data-a="recursos"]'); if (b && b.getAttribute('aria-pressed') !== 'true') b.click(); });
   await ir(page, lon - 0.05, lat - 0.02, 3.2); await page.waitForTimeout(4000); medidas['comarca-' + s] = await lee(page); await foto(page, 'comarca-' + s);
@@ -97,9 +97,9 @@ for (const [w, h, s] of [[390, 844, 'v'], [844, 390, 'h']]) await sesion(w, h, a
 
 for (const [w, h, s] of [[390, 844, 'v'], [844, 390, 'h']]) await sesion(w, h, async page => {
   await accion(page, 'new'); await page.waitForTimeout(4000); await cierra(page); await accion(page, 'tab', 'map'); await page.waitForTimeout(9000); await cierra(page);
-  const R = await page.evaluate(() => ({ grecia: !!document.querySelector('#mapwrap .mpg'), polis: Game.polis(), etiquetas: [...document.querySelectorAll('#mapwrap .mlabel')].filter(e => e.style.display !== 'none').map(e => e.textContent.trim()).filter(Boolean).slice(0, 12), dist: UI.map.c && +UI.map.c.dist.toFixed(1) }));
+  const R = await page.evaluate(() => ({ grecia: [...document.querySelectorAll('#mapwrap .mpg')].some(e => e.offsetParent !== null && !e.hidden), polis: Game.polis(), etiquetas: [...document.querySelectorAll('#mapwrap .mlabel')].filter(e => e.style.display !== 'none').map(e => e.textContent.trim()).filter(Boolean).slice(0, 12), dist: UI.map.c && +UI.map.c.dist.toFixed(1) }));
   medidas['roma-' + s] = R; await foto(page, 'roma-' + s);
-  ok(!R.grecia && !R.polis && R.etiquetas.some(t => /Roma/.test(t)), s + ': la campaña de Roma sigue con su mapa (' + R.etiquetas.slice(0, 4).join(', ') + ')');
+  ok(!R.polis && R.etiquetas.some(t => /Roma/.test(t)), s + ': la campaña de Roma sigue con su mapa (de cerca, Italia viva desde MAPAS-4) (' + R.etiquetas.slice(0, 4).join(', ') + ')');
 });
 await br.close(); srv.close();
 medidas.errores = errores; medidas.fallos = fallos;
