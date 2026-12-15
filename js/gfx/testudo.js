@@ -40,6 +40,8 @@ function codo(a, b, l1, l2, polo) {
   return { medio: add(a, add(esc(u, x), esc(p, h))), fin: add(a, d) };
 }
 
+export const V = { h2f, f2h, sub, add, esc, dot, cruz, lar, uni, ID, ap, mul, inv, traslada, gira, giraDe, codo, get marco() { return marco; }, get centro() { return centro; } };   /* BT9: las cuentas, para movimientos.js */
+
 /* ---------- LAS MANERAS (UNA-5) ----------
    Cada manera es una postura de formación, sacada de «quieto» y de «andar» (clips <nombre> y <nombre>_andar):
    baja (m) y dobla (rad): el agachado. escudo: dónde queda (centro y cara, en el hombre), solo si va en la muñeca izquierda.
@@ -70,8 +72,8 @@ export const MANERAS = {
 { const c = MANERAS.hastatus.carga;
   MANERAS.triario = { ...MANERAS.hastatus, carga: { ...c, arma: MANERAS.hoplita.carga.arma } };
   MANERAS.galo = MANERAS.velite = MANERAS.ibero = MANERAS.peltasta = { carga: c }; }
-const marco = (w, l, n, c) => [w[0], l[0], n[0], c[0], w[1], l[1], n[1], c[1], w[2], l[2], n[2], c[2]];
-const centro = vs => esc(vs.reduce(add, [0, 0, 0]), 1 / vs.length);
+function marco(w, l, n, c) { return [w[0], l[0], n[0], c[0], w[1], l[1], n[1], c[1], w[2], l[2], n[2], c[2]]; }
+function centro(vs) { return esc(vs.reduce(add, [0, 0, 0]), 1 / vs.length); }
 
 /* nv: el nivel fino { j, n, pos(v) → [x,y,z], peso(v) → [[hueso, w]×4], piezas: nombre → [vértices] }. crudo: su tabla (medio flotante).
    maneras: las de MANERAS[modelo]. → { clips: { nombre: {ini relativo, n, fps, bucle} }, n: filas nuevas, fila(f, nombreHueso) → 12 números } o null */
@@ -193,10 +195,11 @@ export function anadeMocap(j, crudo, M, asta, ajuste = { elev: 10, lat: -0.2 }, 
       const S = new Map(); const fila = h => { if (!S.has(h)) S.set(h, fuente(c.ini + k, h)); return S.get(h); };
       if (asta && wr >= 0 && LANZA_EN.has(nom)) { const W = fila(wr), pu = ap(W, asta.punta), re = ap(W, asta.regaton), e = ajuste.elev * Math.PI / 180;
         S.set(wr, mul(giraDe(ap(W, mano), sub(pu, re), [ajuste.lat, Math.sin(e), Math.cos(e)]), W)); }
-      if (escu && wl >= 0 && !/^caer/.test(nom)) {   /* BT7: la captura es de un hombre con escudo redondo; el largo (scutum, galo) salía tumbado. Se gira en la mano: de pie y más de cara al enemigo */
+      const cae = /^caer/.test(nom) ? Math.max(0, 1 - k / (c.n * 0.3)) : 1;   /* BT9: el que cae empieza con el escudo de pie y lo va soltando */
+      if (escu && wl >= 0 && cae > 0) {   /* BT7: la captura es de un hombre con escudo redondo; el largo (scutum, galo) salía tumbado. Se gira en la mano: de pie y más de cara al enemigo */
         const W = fila(wl), l = sub(ap(W, add(escu.c, escu.l)), ap(W, escu.c)), q = sub(ap(W, add(escu.c, escu.n)), ap(W, escu.c));
-        const giro = /^encaja|^abierto/.test(nom) ? 0.35 : 0.7, cara = uni(add(esc(uni([q[0], q[1] * 0.4, Math.max(0.05, q[2])]), 1 - giro), esc([0.12, 0.06, 1], giro)));
-        let L2 = sub([0.06, 1, 0], esc(cara, dot([0.06, 1, 0], cara))); L2 = uni(L2);
+        const giro = /^encaja|^abierto/.test(nom) ? 0.35 : 0.7 * cae, cara = uni(add(esc(uni([q[0], q[1] * 0.4, Math.max(0.05, q[2])]), 1 - giro), esc([0.12, 0.06, 1], giro)));
+        let L2 = sub([0.06, 1, 0], esc(cara, dot([0.06, 1, 0], cara))); L2 = uni(L2); if (cae < 1) L2 = uni(add(esc(L2, cae), esc(uni(l), 1 - cae)));
         const A = marco(cruz(uni(l), uni(q)), uni(l), uni(q), [0, 0, 0]), B = marco(cruz(L2, cara), L2, cara, [0, 0, 0]), R = mul(B, inv(A)), pm = ap(W, escu.c);
         const W2 = mul(mul(traslada(pm), mul(R, traslada(esc(pm, -1)))), W);   /* gira sobre el centro del escudo, donde está la mano */
         S.set(wl, W2);

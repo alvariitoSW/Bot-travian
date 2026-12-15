@@ -447,28 +447,37 @@
           if (roto && dd > 1e-3) yawM = Math.atan2(dx, dz);
           f.yaw = salto ? yawM : mezclaAng(f.yaw, yawM, Math.min(1, dt * 4));
           f.marcha = f.ve < 0.35 || (lucha && !roto && u.orden !== 'retirar') ? 0 : f.ve > (rapido ? 5 : f.marcha === 2 ? 1.95 : 2.15) ? 2 : 1;   /* BT2: trabados no corren en el sitio (el paso atrás de «apartar» no es una marcha) */
-          if (f.marcha) f.fase += (atras ? -1 : 1) * dd / (f.marcha === 2 ? (rapido ? 2.4 : Math.max(1.75, Math.min(2.4, 1.1 + f.ve * 0.33))) : 1.5) / TALLA;   /* BT7: al trote, zancada más corta */
+          f.roto = roto;
+          if (f.marcha === 2) f.trota = f.ve / TALLA < (f.trota ? 2.5 : 2.2); else f.trota = true;   /* BT9: despacio, trote; deprisa, carrera */
+          if (f.marcha) { const z = zancadaDe(f, pasoDe(f)); f.fase += (atras ? -1 : 1) * dd / (z ? z * escN : f.marcha === 2 ? (rapido ? 2.4 : Math.max(1.75, Math.min(2.4, 1.1 + f.ve * 0.33))) : 1.5) / TALLA; }   /* BT9: cada paso avanza lo que anda el hombre: el pie no patina */
           f.fila = fila; f.lucha = lucha && fila === 0 && !roto; f.apoya = lucha && fila > 0 && !roto; f.carga = !!u.carga; { const cT = u.forma === 'testudo' && Math.max(1, Math.min(n, Math.round(Math.sqrt(n * F / Math.max(1, Df))))); const q = cT ? i % cT : 0, en = cT && fila === Math.ceil(n / cT) - 1 ? n - fila * cT : cT; f.borde = !cT || en < 4 ? 0 : q === 0 ? -1 : q === en - 1 ? 1 : 0; } f.tira = tira && !roto; f.forma = u.forma; f.aguanta = u.orden === 'aguantar' || u.postura === 'escudos';
         }
       }
     }
 
+    /* BT9: con qué paso va, y cuánto avanza en un ciclo (js/gfx/movimientos.js) */
+    const pasoDe = f => f.marcha === 1 ? 'andar' : f.roto && tieneClip(f, 'huir') ? 'huir' : f.carga && tieneClip(f, 'carga') ? 'carga' : f.trota && tieneClip(f, 'trote') ? 'trote' : 'correr';
+    const zancadaDe = (f, k) => { const m = mallas.get(f.key + f.lado), c = m && m.nv && m.nv[0].s.j.clips[k]; return c && c.zancada; };
     /* qué movimiento hace cada figura: [clip, valor, modo] con modo 'c' ciclo (fase), 'p' fracción del clip (0–1), 's' segundos */
     function movimiento(f) {
       if (f.est === 1) { const k = 'caer' + (1 + f.idx % 3); if (tieneClip(f, k)) return [k, (Tv - f.t0) / 1.9, 'p']; return ['morir', (Tv - f.t0) / 2.4, 'p']; }   /* UNA-5: la caída de la captura del muro */
       if (f.dPara) return ['cubrirse', PARADA_N, 'p'];
       if (LUCHA && f.lucha) { const r = LUCHA.mov(f, Tv); if (r) return conCaptura(f, r); } else if (LUCHA) { f.ox = f.oz = 0; f.yawD = null; }
       if (f.est === 0 && POSE_FORMA[f.forma]) { const k = POSE_FORMA[f.forma](f); if (conPose(f, k)) return f.marcha ? [k + '_andar', f.fase, 'c'] : [k, Tv + f.ph, 's']; }   /* UNA-5: testudo (agachados, muro delante y techo encima), muro hoplita y falange (js/gfx/testudo.js) */
-      if (f.marcha === 2) return [f.carga && tieneClip(f, 'carga') ? 'carga' : 'correr', f.fase, 'c'];   /* BT7: en la carga, escudo delante y cuerpo echado hacia el enemigo */
+      if (f.marcha === 2) return [pasoDe(f), f.fase, 'c'];
       if (f.marcha === 1) return ['andar', f.fase, 'c'];
       if (f.lucha) { const q = ((Tv * f.ritmo + f.ph) / 2.2) % 1; return q < 0.45 ? ['golpear', q / 0.45, 'p'] : q < 0.75 ? ['cubrirse', (q - 0.45) / 0.3 * PARADA_N, 'p'] : ['guardia', Tv + f.ph, 's']; }
+      if (S.fase === 'fin' && S.resultado && !f.roto && f.lado === (S.resultado.como === 'victoria' ? 0 : 1) && f.vr[1] < 0.75 && tieneClip(f, 'celebra')) return ['celebra', Tv * (0.85 + 0.3 * f.vr[2]) + f.ph, 's'];   /* BT9: los que ganan lo celebran */
+      if (f.apoya && !f.tira && !LANCEROS.has(f.key) && tieneClip(f, 'empuja')) {   /* BT9 */
+        const q = ((Tv * f.ritmo + f.ph * 5) / (f.fila === 1 ? 6 : 9)) % 1; return f.fila < 3 && q < 0.5 ? ['empuja', Tv + f.ph, 's'] : [q < 0.75 ? 'guardia2' : 'guardia', Tv + f.ph, 's'];
+      }
       if (f.apoya && !f.tira && tieneClip(f, 'guardia1')) {   /* BT7: las filas de atrás también están en la lucha: en guardia, se cubren y empujan */
         const q = ((Tv * f.ritmo + f.ph * 5) / (f.fila === 1 ? 5 : 8)) % 1;
         return q < 0.3 ? ['cubre', Tv + f.ph, 's'] : f.fila < 3 && q < 0.55 ? ['empujeA', (q - 0.3) / 0.25, 'p'] : [LANCEROS.has(f.key) ? 'guardia1' : 'guardia', Tv + f.ph, 's'];
       }
       if (f.tira) { const q = ((Tv * f.ritmo + f.ph) / 2.8) % 1; return q < 0.62 ? ['lanzar', q / 0.62, 'p'] : [f.vq, Tv + f.ph, 's']; }
       if (f.forma === 'testudo' || f.forma === 'muro') return ['cubrirse', PARADA_N, 'p'];
-      if (f.aguanta || f.dGuardia) return ['guardia', Tv + f.ph, 's'];
+      if (f.aguanta || f.dGuardia) return [f.vr[3] < 0.4 && tieneClip(f, 'guardia2') ? 'guardia2' : 'guardia', Tv + f.ph, 's'];
       return [f.vq, Tv + f.ph, 's'];
     }
     /* UNA-5 · el duelo de la primera fila con la captura real del muro (movimientos_ob, js/gfx/testudo.js anadeMocap): lanzada alta o baja, cubrirse,
@@ -476,7 +485,8 @@
     const tieneClip = (f, k) => { const m = mallas.get(f.key + f.lado); return !!(m && m.nv && m.nv[0].s.j.clips[k]); };
     const suaveU = u => u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u);
     function conCaptura(f, r) {
-      const d = f.du; if (!d || !tieneClip(f, 'lanzada1')) return r;
+      const d = f.du; if (!d) return r; if (!LANCEROS.has(f.key) && tieneClip(f, 'estoca_alta')) return conGolpes(f, d);   /* BT9 */
+      if (!tieneClip(f, 'lanzada1')) return r;
       if (!LANCEROS.has(f.key) && (d.st === 'arma' || d.st === 'armaB' || d.st === 'golpe' || d.st === 'recupera' || d.st === 'para' || d.st === 'guardia' || d.st === 'rehace')) return r;   /* BT7: con espada, los golpes de espada (la captura es de lanza) */
       const u = Math.max(0, Math.min(1, (Tv - d.t0) / (d.dur || 0.3))), bajo = d.alt === 'bajo', L = bajo && tieneClip(f, 'lanzada2') ? 'lanzada2' : 'lanzada1', A = bajo ? 0.5 : 0.6, G = 0.9, ph = f.ph || 0;
       switch (d.st) {
@@ -489,6 +499,24 @@
         case 'encaja': return ['encaja', u, 'p'];
         case 'tambalea': return [tieneClip(f, 'encaja2') ? 'encaja2' : 'encaja', u, 'p'];
         default: return ['guardia1', Tv + ph, 's'];
+      }
+    }
+    /* BT9 · los golpes nuevos (js/gfx/movimientos.js): duran 1 s con los tiempos del duelo: arma hasta 0,34, dentro hasta 0,58, recoge hasta 1. El cuerpo ya
+       se echa y da el paso él solo: de la matriz solo queda algo de avance. Quien para, lo hace arriba o abajo según venga el golpe */
+    function conGolpes(f, d) {
+      const u = Math.max(0, Math.min(1, (Tv - d.t0) / (d.dur || 0.3))), ph = f.ph || 0; f.cab = 0; f.lad *= 0.4;
+      if (d.st === 'arma' || d.st === 'armaB' || d.st === 'carga') { if (d.gt !== d.t0) { d.gt = d.t0; d.gk = d.st === 'carga' ? 'escudazo' : d.alt === 'bajo' ? 'estoca_baja' : Math.random() < 0.45 ? 'tajo' : 'estoca_alta'; } }
+      let k = d.gk || 'estoca_baja'; const emp = k === 'escudazo';
+      switch (d.st) {
+        case 'arma': case 'armaB': f.lx *= 0.3; return [k, 0.34 * u, 'p'];
+        case 'golpe': if (emp) k = d.gk = d.alt === 'bajo' ? 'estoca_baja' : 'estoca_alta'; f.lx *= 0.45; return [k, 0.34 + 0.24 * u, 'p'];
+        case 'carga': f.lx *= 0.4; return ['escudazo', 0.22 * u / 0.9, 'p'];
+        case 'empuje': f.lx *= 0.45; return ['escudazo', (0.22 + 0.26 * u) / 0.9, 'p'];
+        case 'recupera': f.lx *= 0.45; return emp ? ['escudazo', (0.48 + 0.42 * u) / 0.9, 'p'] : [k, 0.58 + 0.42 * u, 'p'];
+        case 'para': { const g = d.rival && d.rival.du; f.lx *= 0.6; return [g && g.alt === 'bajo' ? 'para_baja' : 'para_alta', u, 'p']; }
+        case 'encaja': f.lx *= 0.7; return ['encaja', u, 'p'];
+        case 'tambalea': return ['tambalea', u, 'p'];
+        default: return [f.vr[3] < 0.4 ? 'guardia2' : 'guardia', Tv + ph, 's'];
       }
     }
     const LANCEROS = new Set(['hoplitas', 'sagrada', 'falange']);
@@ -511,7 +539,7 @@
       for (let k = 0; k < 2; k++) if (cuenta[k].length > TOPE_N[k]) { cuenta[k].sort((p, q) => p.dc - q.dc); for (let i = TOPE_N[k]; i < cuenta[k].length; i++) { cuenta[k][i].nv = k + 1; if (k === 0) cuenta[1].push(cuenta[k][i]); } }
     }
     /* CG8a: de lejos, las figuras crecen algo (hasta +40 % a 650 m): el bloque se lee como hombres y no como hormigas (licencia de vista) */
-    const FUNDE = 0.2;   /* s de batalla que dura el fundido entre dos movimientos */
+    const FUNDE = 0.2, FUNDE_K = { para_alta: 0.07, para_baja: 0.07, encaja: 0.06, tambalea: 0.07, escudazo: 0.12, caer1: 0.12, caer2: 0.12, caer3: 0.12, trote: 0.3, correr: 0.3, carga: 0.3, andar: 0.3 };   /* s de batalla que dura el fundido entre dos movimientos */
     const lejos = f => 1 + 0.4 * Math.max(0, Math.min(1, ((f.dc || 0) - 150) / 500));
     function pintarFiguras() {
       for (const m of mallas.values()) if (m.nv) for (const t of m.nv) t.limpiar();
@@ -530,7 +558,7 @@
           tr.vars(ii, f.vr); tr.pose(ii, k, tt, tr.muestra(k, tt));
           if (f.nv < 3) {   /* BT7: al cambiar de movimiento, un fundido corto en vez de un salto */
             if (f.clA !== k || f.nvA !== f.nv) { f.tFu = f.nvA === f.nv && f.cuA != null ? Tv : -9; f.deC = f.cuA; f.clA = k; f.nvA = f.nv; }
-            const w = (Tv - f.tFu) / FUNDE; if (w >= 0 && w < 1) tr.funde(ii, f.deC, w * w * (3 - 2 * w)); else f.cuA = tr.cuadro(ii);
+            const w = (Tv - f.tFu) / (FUNDE_K[k] || FUNDE); if (w >= 0 && w < 1) tr.funde(ii, f.deC, w * w * (3 - 2 * w)); else f.cuA = tr.cuadro(ii);
           } else f.clA = null;
           if (tr.mov) tr.mov(ii, 0, f.marcha ? f.ve / TALLA : 0);   /* UNA-2: la capa se queda atrás al andar */
           if (pila) { const su = k === 'lanzar2' ? SOLD.soltarDe(tr.s) : null; if (su != null && f.tl != null && f.tl < su && tt >= su && f.dc < 160) tirarPila(f, sc); f.tl = su != null ? tt : null; }   /* PIL3: suelta el arma: vuela */

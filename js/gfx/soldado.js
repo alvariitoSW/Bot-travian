@@ -10,6 +10,7 @@ import { hazYelmo, puntosCabeza, crearYelmos } from './yelmo.js';
 import { crearCapa } from './capa.js';
 import { agarres, cierraMalla } from './manos.js';
 import { hazPosturas, anadeTestudo, MANERAS, anadeMocap, astaDe, escudoDe } from './testudo.js';
+import { hazMovimientos } from './movimientos.js';
 const AQUI = new URL('../../assets/soldados/', import.meta.url).href;
 /* UNA-2 · lo más fino del muro de hoplitas (gobierno/maquetas/muro), para todos los de la batalla:
    · yelmo: el corintio hecho por código (yelmo.js), medido sobre la cabeza del soldado fino; el yelmo viejo del modelo (un «huevo») se quita.
@@ -206,7 +207,7 @@ function equipar(niveles, eq, o) {
 /* UNA-5: el testudo (testudo.js) en los legionarios: posturas medidas en el nivel fino (una vez por soldado) y puestas, por nombre de hueso,
    al final de la tabla de cada nivel (copia propia). Clips nuevos: testudo_muro, testudo_techo y sus «_andar»; con la espada en la mano */
 const MUESTRA_T = { hastatus: [[0, 2]], triario: [[0, 2]] };   /* con la espada en la mano; los demás, como en «quieto» */
-const TCACHE = new Map();
+const TCACHE = new Map(), MCACHE = new Map(), SIN_MOV9 = typeof location !== 'undefined' && /[?&]mov9=0/.test(location.search);
 let MOCAP = null;   /* UNA-5: los movimientos del duelo (captura real del muro), una sola vez */
 const cargaMocap = () => MOCAP || (MOCAP = fetch(AQUI + 'movimientos_ob.json').then(r => r.json()).then(j => fetch(AQUI + j.anim + '.bin').then(r => r.arrayBuffer()).then(b => ({ crudo: new Uint16Array(b), clips: j.clips, nb: j.huesos }))).catch(() => null));
 const SIN_DUELO = typeof location !== 'undefined' && /[?&]duelo=0/.test(location.search);
@@ -223,11 +224,14 @@ async function ponPosturas(nombre, niveles) {
   }
   const M = !SIN_DUELO && /^movimientos_escudo/.test(fino.j.anim || '') ? await cargaMocap() : null;
   const huesos36 = niveles.find(nv => nv.j.huesos.length === (M && M.nb)), asta = M && nombre === 'hoplita' ? astaDe(pos, verticesDe(fino.j, fino.idx0)) : null, escu = M ? escudoDe(pos, verticesDe(fino.j, fino.idx0)) : null;
-  if (!T && !(M && huesos36)) return;
+  /* BT9: andar, correr, la guardia y los golpes, hechos en casa (movimientos.js). ?mov9=0 deja los de antes */
+  let Q = MCACHE.get(nombre); if (Q === undefined) { Q = null; if (!SIN_MOV9) try { const si = g.aSkinI, sw = g.aSkinW; Q = hazMovimientos({ j: fino.j, n: g.position.count, pos, peso: v => [[si.getX(v), sw.getX(v)], [si.getY(v), sw.getY(v)], [si.getZ(v), sw.getZ(v)], [si.getW(v), sw.getW(v)]], piezas: verticesDe(fino.j, fino.idx0) }, fino.crudo); } catch (e) { console.warn('[BT9] sin movimientos nuevos', nombre, e); } MCACHE.set(nombre, Q); }
+  if (!T && !Q && !(M && huesos36)) return;
   for (const nv of niveles) {
     let crudo = nv.crudo, cuadros = crudo.length / (nv.j.huesos.length * 12); const nuevos = {}, mu = {};
     if (T) { const R = anadeTestudo(T, nv.j, crudo); crudo = R.crudo; cuadros = R.cuadros; Object.assign(nuevos, R.clips); for (const k in R.clips) mu[k] = (!(k === 'carga' && nombre === 'triario') && MUESTRA_T[nombre]) || (nv.j.muestra || {}).quieto || [[0, 1]]; nv.j.anchoE = T.anchoE; }
     if (M && huesos36) { const R = anadeMocap(nv.j, crudo, { huesos: huesos36.j.huesos, crudo: M.crudo, clips: M.clips }, asta, undefined, escu); crudo = R.crudo; cuadros = R.cuadros; Object.assign(nuevos, R.clips); for (const k in R.clips) mu[k] = MUESTRA_T[nombre] || (nv.j.muestra || {}).guardia || (nv.j.muestra || {}).quieto || [[0, 1]]; }
+    if (Q) { const R = anadeTestudo(Q, nv.j, crudo); crudo = R.crudo; cuadros = R.cuadros; Object.assign(nuevos, R.clips); Object.assign(mu, Q.muestra); }
     const nb = nv.j.huesos.length, tex = new THREE.DataTexture(crudo, nb * 3, cuadros, THREE.RGBAFormat, THREE.HalfFloatType);
     tex.minFilter = tex.magFilter = THREE.NearestFilter; tex.generateMipmaps = false; tex.needsUpdate = true;
     if (nv.animPropia) nv.animPropia.dispose(); nv.animPropia = tex; nv.anim = tex; nv.crudo = crudo; nv.u.uHuesos.value = tex;
