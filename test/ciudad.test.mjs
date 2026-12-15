@@ -44,10 +44,10 @@ prueba('ida y vuelta de datos: misma población y mismas casas', () => { const D
 prueba('60 meses tardan menos de 8 s', () => { const t = Date.now(); const F = R.crear(5); R.fundar(F, 172, -196); for (let i = 0; i < 60; i++) R.mes(F); const ms = Date.now() - t; console.log('      (' + ms + ' ms)'); assert.ok(ms < 8000, ms + ' ms'); });
 
 /* ---------- CN2a: catálogo único, costes en 5 recursos, mejoras, siembra y fundación automática ---------- */
-const RES = ['madera', 'piedra', 'hierro', 'grano', 'oro'], suma = c => RES.reduce((t, r) => t + c[r], 0);
-prueba('cada pieza tiene coste de 5 claves y 3 mejoras crecientes', () => { assert.equal(Object.keys(R.EDIF).length, 30); assert.deepEqual([...R.ORDEN].sort(), Object.keys(R.EDIF).sort());
-  for (const [k, D] of Object.entries(R.EDIF)) { assert.deepEqual(Object.keys(D.coste), RES, k); assert.equal(D.mejoras.length, 3, k); let ant = suma(D.coste); assert.ok(ant > 0, k);
-    for (const m of D.mejoras) { assert.deepEqual(Object.keys(m.coste), RES, k); assert.ok(suma(m.coste) > ant, k + ' mejora creciente'); ant = suma(m.coste); } } });
+const RES = ['grano', 'denarios', 'materiales', 'hierro'], suma = c => Object.keys(c).reduce((t, r) => t + c[r], 0);   // una sola cuenta (11/12): los cuatro recursos del juego
+prueba('cada pieza tiene coste en los 4 recursos del juego y 3 mejoras crecientes', () => { assert.equal(Object.keys(R.EDIF).length, 30); assert.deepEqual([...R.ORDEN].sort(), Object.keys(R.EDIF).sort());
+  for (const [k, D] of Object.entries(R.EDIF)) { assert.ok(Object.keys(D.coste).length && Object.keys(D.coste).every(r => RES.includes(r)), k); assert.equal(D.mejoras.length, 3, k); let ant = suma(D.coste); assert.ok(ant > 0, k);
+    for (const m of D.mejoras) { assert.ok(Object.keys(m.coste).every(r => RES.includes(r)), k); assert.ok(suma(m.coste) > ant, k + ' mejora creciente'); ant = suma(m.coste); } } });
 prueba('CDe1-C: las diez obras nuevas existen, se llaman Baños y no «termas», y llevan familia y servicio con el id de necesidades', () => {
   const ids = ['termas', 'acueducto', 'cloaca', 'medico', 'jardin', 'parque', 'curia', 'comicio', 'astillero', 'faro'];
   for (const id of ids) { const D = R.EDIF[id]; assert.ok(D && D.bid === null && D.nombre && D.que && D.w > 0 && D.d > 0 && D.obra > 0, id); assert.ok(R.ORDEN.includes(id), id); }
@@ -59,7 +59,7 @@ prueba('PIEZA_DE es biyectiva con los bid; niveles de mejora', () => { const bid
   for (const [k, D] of Object.entries(R.EDIF)) if (D.bid) assert.equal(R.PIEZA_DE[D.bid], k); else assert.ok(['fuente', 'granero', 'taller', 'compitum', 'dique', 'salinas', 'zanja', 'termas', 'acueducto', 'cloaca', 'medico', 'jardin', 'parque', 'curia', 'comicio', 'astillero', 'faro'].includes(k));
   assert.equal(R.PIEZA_DE.puerto, 'muelle'); assert.deepEqual(R.NIVEL_MEJORA, [1, 3, 6, 10]);
   assert.deepEqual([0, 1, 2, 3, 4, 6, 7, 10].map(R.MEJORA_DE_NIVEL), [-1, 0, 1, 1, 2, 2, 3, 3]); });
-prueba('el coste de mejora I de la granja = niveles 1 y 2 de D.BUILD (40,40,20,10 x1.5 y x2.25)', () => { const c = R.EDIF.granja.mejoras[0].coste; assert.deepEqual(c, { madera: 150, piedra: 150, hierro: 75, grano: 40, oro: 0 }); assert.deepEqual(R.EDIF.granja.coste, { madera: 40, piedra: 40, hierro: 20, grano: 10, oro: 0 }); });
+prueba('el coste de mejora I de la granja = niveles 1 y 2 de D.BUILD (40,40,20,10 x1.5 y x2.25)', () => { const c = R.EDIF.granja.mejoras[0].coste; assert.deepEqual(c, { materiales: 375, denarios: 20 }); assert.deepEqual(R.EDIF.granja.coste, { materiales: 100, denarios: 5 }); /* = R5(150,150,75,40,0) y R5(40,40,20,10,0) traducidos */ });
 prueba('las 7 piezas nuevas se colocan con mejorSitio tras fundar', () => { const F = R.crear(1); R.fundar(F, 172, -196);
   for (const id of ['aserradero', 'cantera', 'mina', 'cuartel', 'establo', 'herreria', 'almacen']) { const s = R.mejorSitio(F, id); assert.ok(s, id + ' sin sitio'); const n = R.notaSitio(F, id, s[0], s[1]); assert.ok(n.vale && n.razones.length, id); const r = R.colocar(F, id, s[0], s[1], true); assert.ok(r.ok, id + ': ' + r.motivo); }
   assert.equal(F.edificios.length, 7); });
@@ -294,8 +294,8 @@ prueba('CN23: ampliar la muralla deja los barrios nuevos dentro; guardar y carga
   prueba('CN13b dique: las casas bajo la marca siguen subiendo de nivel (decidido: solo se premia el dique)', () => {
     const A = mk13(); hastaM(A, 2); R.mes(A); const m = bajas(A).filter(l => l.casa.barro !== undefined); assert.ok(m.length); for (let i = 0; i < 6; i++) R.mes(A); assert.ok(m.some(l => l.casa.ruina === 0), 'se reconstruyen'); });
   prueba('CN13b tejas: plazo, coste y motivo', () => {
-    const F = mk13(), t = R.techoInfo(F, 0); assert.equal(t.plazo, R.TECHO_MESES); assert.ok(t.casas > 10 && t.coste.madera > 0 && t.coste.piedra > t.coste.madera && !t.motivo, JSON.stringify(t));
-    const m0 = F.monedas, r = R.techarBarrio(F, 0); assert.ok(r.ok); assert.equal(F.monedas, m0 - (t.coste.madera + t.coste.piedra)); assert.equal(F.barrios[0].tejas, F.mesN + R.TECHO_MESES);
+    const F = mk13(), t = R.techoInfo(F, 0); assert.equal(t.plazo, R.TECHO_MESES); assert.ok(t.casas > 10 && t.coste.materiales > 0 && !t.motivo, JSON.stringify(t));
+    const m0 = F.monedas, r = R.techarBarrio(F, 0); assert.ok(r.ok); assert.equal(F.monedas, m0 - t.coste.materiales); assert.equal(F.barrios[0].tejas, F.mesN + R.TECHO_MESES);
     assert.ok(!R.tejado(F, 0) && /en marcha/.test(R.techoInfo(F, 0).motivo) && !R.techarBarrio(F, 0).ok, 'en obra: ni protege ni se repite');
     for (let i = 0; i < R.TECHO_MESES; i++) R.mes(F); assert.ok(R.tejado(F, 0)); assert.ok(R.tejada(F, F.parcelas.find(l => l.casa && l.barrio === 0))); assert.match(R.techoInfo(F, 0).motivo, /Ya tiene/);
     const P = mk13(); P.monedas = 5; assert.match(R.techarBarrio(P, 0).motivo, /Faltan/); assert.equal(P.barrios[0].tejas, undefined); assert.ok(!R.techarBarrio(P, 9).ok); assert.equal(P.diario.filter(d => d.a === 'j').length, 0); });
@@ -366,4 +366,32 @@ prueba('CN23: ampliar la muralla deja los barrios nuevos dentro; guardar y carga
     const d = R.aDatos(F); assert.equal(d.plano, 2); const H = R.deDatos(d), q = E2 => E2.edificios.map(e => e.tipo + '@' + e.x.toFixed(1) + ',' + e.z.toFixed(1)).join(' ');
     assert.equal(H.plano, 3); assert.ok(H.urbe, 'tiene urbe'); assert.equal(q(H), q(F)); assert.equal(H.parcelas.filter(l => l.casa).length, F.parcelas.filter(l => l.casa).length, 'mismas casas'); });
 }
+prueba('CI-C1: la escalera de una casa dice qué le falta y casa con el tope', () => { const F = R.crear(2); R.fundar(F, 172, -196);
+  const l = F.parcelas.find(q => q.casa && !q.fuera); const s = R.escaleraCasa(F, l); assert.ok(s && s.nombre && s.pasos.length === 4, 'escalera de 4 pasos');
+  assert.equal(s.nivel, l.casa.nivel); if (s.tope < 4 && !s.humo) assert.ok(s.falta && !s.pasos.find(q => q.n === s.tope + 1).ok, 'lo que falta es el paso que frena');
+  const sp = R.mejorSitio(F, 'fuente'); R.colocar(F, 'fuente', sp[0], sp[1], true); for (let i = 0; i < 3; i++) R.mes(F);
+  const c2 = F.parcelas.filter(q => q.casa && !q.fuera).map(q => R.escaleraCasa(F, q)); assert.ok(c2.some(x => x.pasos[1].ok), 'con fuente, alguna casa ya tiene agua');
+  assert.equal(R.escaleraCasa(F, { x: 0, z: 0 }), null); });
+prueba('CI-A1: con fondo de obras, subir cuesta materiales; sin depósitos (partidas viejas) es gratis; la repetición es igual', () => {
+  const hazla = fondo => { const F = R.crear(5); R.fundar(F, 172, -196); const sp = R.mejorSitio(F, 'fuente'); R.colocar(F, 'fuente', sp[0], sp[1], true);
+    if (fondo !== null) R.depositar(F, fondo); for (let i = 0; i < 8; i++) R.mes(F); return F; };
+  const nv = F => F.parcelas.filter(l => l.casa && l.casa.nivel >= 2).length;
+  const libre = hazla(null), pobre = hazla(1), rico = hazla(5000);
+  assert.ok(nv(libre) > 0, 'sin fondo suben'); assert.equal(nv(pobre), 0, 'con fondo vacío no suben'); assert.ok(nv(rico) > 0 && rico.fondo < 5000, 'con fondo suben y lo gastan');
+  const H = R.deDatos(R.aDatos(rico)); assert.equal(nv(H), nv(rico), 'la repetición da lo mismo'); assert.equal(H.fondo, rico.fondo);
+  assert.ok(R.demandaFondo(pobre) > 0, 'el fondo vacío pide materiales'); });
+prueba('CI-M1: patio con oficio en casas de nivel II; la casa de nivel I no puede; la repetición lo guarda', () => {
+  const F = R.crear(5); R.fundar(F, 172, -196); const sp = R.mejorSitio(F, 'fuente'); R.colocar(F, 'fuente', sp[0], sp[1], true); for (let i = 0; i < 8; i++) R.mes(F);
+  const dos = F.parcelas.find(l => l.casa && !l.casa.ruina && !l.fuera && l.casa.nivel >= 2), uno = F.parcelas.find(l => l.casa && !l.casa.ruina && !l.fuera && l.casa.nivel === 1);
+  assert.ok(dos, 'hay casa de nivel II'); if (uno) assert.ok(!R.ponerOficio(F, uno.id, 'horno', true).ok, 'nivel I no puede');
+  assert.ok(R.ponerOficio(F, dos.id, 'horno', true).ok, 'nivel II pone horno'); assert.ok(!R.ponerOficio(F, dos.id, 'horno', true).ok, 'no repite');
+  assert.equal(R.patios(F).horno, 1); assert.equal(R.escaleraCasa(F, dos).oficio, 'horno');
+  const H = R.deDatos(R.aDatos(F)); assert.equal(R.patios(H).horno, 1, 'la repetición guarda el horno'); assert.equal(H.parcelas[dos.id - 1].casa.oficio, 'horno');
+  dos.casa.nivel = 1; assert.equal(R.patios(F).horno, 0, 'si baja a I, el patio se para'); assert.equal(R.patios(F).parados, 1); });
+prueba('CI-G1: rango por vecinos y obras; Vesta apaga el próximo fuego y Neptuno la próxima crecida; la repetición lo guarda', () => {
+  const F = R.crear(5); R.fundar(F, 172, -196); const r0 = R.rangoCiudad(F); assert.ok(r0.i <= 1, 'recién fundada es aldea o poblado'); assert.ok(r0.sig && r0.faltan.length > 0, 'dice qué falta');
+  const sp = R.mejorSitio(F, 'fuente'); R.colocar(F, 'fuente', sp[0], sp[1], true); for (const e of F.edificios) e.obra = 0; R.sembrarCasas(F, 400); assert.ok(R.rangoCiudad(F).i >= 1, 'con fuente y 400 vecinos, poblado');
+  assert.ok(R.bendecir(F, 'crecida') && R.bendecir(F, 'fuego')); assert.ok(!R.bendecir(F, 'otra'));
+  const H = R.deDatos(R.aDatos(F)); assert.ok(H.bendicion && H.bendicion.crecida >= H.mesN && H.bendicion.fuego >= H.mesN, 'la repetición guarda la bendición');
+  let ok = false; for (let i = 0; i < 14; i++) { const av = R.mes(F); if (av.some(a => /Neptuno/.test(a.t))) ok = true; } assert.ok(ok, 'Neptuno calmó la crecida'); });
 process.exit(fallos.length ? 1 : 0);

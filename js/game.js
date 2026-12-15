@@ -570,6 +570,46 @@
     if (!E) return { coste: null, motivo: 'Solo en tus ciudades.', plazo: CI ? CI.TECHO_MESES : 3, casas: 0, hecho: false, enObra: 0 };
     const o = CI.techoInfo(E, i); if (o.coste) { o.coste = escalaCoste(o.coste); if (!o.motivo && !G.canAfford(limpia(o.coste))) o.motivo = 'Faltan recursos.'; } return o;
   };
+  /* CI-M1 (Manor Lords): poner un oficio en el patio de una casa de nivel II o más. Cobra materiales de obras y lo anota en la ciudad */
+  G.oficioMotivo = function (cid, idParcela, o) { const c = prop(cid), E = c && G.ciudadE(cid); if (!E || !CI.ponerOficio) return 'No se puede'; const m = CI.motivoOficio(E, E.parcelas[idParcela - 1], o); if (m) return m; return G.canAfford(CI.OFICIOS[o].coste) ? null : 'Faltan ' + CI.OFICIOS[o].coste.materiales + ' materiales'; };
+  G.ponerOficio = function (cid, idParcela, o) {
+    const m = G.oficioMotivo(cid, idParcela, o); if (m) return { ok: false, motivo: m }; const c = G.state.cities[cid], E = G.ciudadE(cid);
+    const r = CI.ponerOficio(E, idParcela, o, true); if (!r.ok) return r; conGasto('obras', cid, () => { for (const k in CI.OFICIOS[o].coste) gasta(k, CI.OFICIOS[o].coste[k]); });
+    const rr = regE.get(c); if (rr) { ponerDatos(c, rr); rr.rev = -1; } emit('dirty'); return { ok: true };
+  };
+  /* al cierre del mes: huerto +1 verdura; telar 1 lana -> 3 denarios; horno 1 grano -> pan (c.pan = hornos que cocieron: ánimo de la plebe) */
+  G.PATIO = { verdura: 1, lanaDen: 3, hornoGrano: 1, panAnimo: 3, panTope: 15 };
+  function cierrePatios(s) {
+    if (!CI || !CI.patios) return; const b = s.bienes || (s.bienes = {}), P = G.PATIO;
+    for (const id of G.myCities()) { const c = s.cities[id], E = G.ciudadE(id); if (!E) continue; const p = CI.patios(E);
+      if (p.huerto) b.verdura = (b.verdura || 0) + p.huerto * P.verdura;
+      const tl = Math.min(p.telar, Math.floor(b.lana || 0)); if (tl > 0) { b.lana -= tl; s.res.denarios += tl * P.lanaDen; s.gan.denarios = (s.gan.denarios || 0) + tl * P.lanaDen; apunta(id, 'denarios', tl * P.lanaDen, 'patio'); }
+      const hn = Math.min(p.horno, Math.floor(G.disponible('grano') / P.hornoGrano)); if (hn > 0) gasta('grano', hn * P.hornoGrano, true); c.pan = Math.max(0, hn);
+      c.patio = { huerto: p.huerto, telar: p.telar, tejen: Math.max(0, tl), horno: p.horno, pan: c.pan, parados: p.parados }; }
+  }
+  G.panAnimo = c => Math.min(G.PATIO.panTope, (c && c.pan || 0) * G.PATIO.panAnimo);
+  /* CI-G1 (Age of Mythology, sí de Ale): rango de la ciudad con fiesta y favor del dios patrón (c.dios, el del templo) */
+  const templosE = E => E ? E.edificios.filter(e => e.tipo === 'templo' && !e.obra && !e.ruina).length : 0;
+  function cierreDioses(s) {
+    if (!CI || !CI.rangoCiudad) return; const F = D.FAVOR_DIOS;
+    for (const id of G.myCities()) { const c = s.cities[id], E = G.ciudadE(id); if (!E) continue; const r = CI.rangoCiudad(E).i;
+      if (typeof c.rango !== 'number') c.rango = r;      /* partida vieja: el rango que ya tiene, sin fiesta */
+      else if (r > c.rango) { c.rango = r; (s.fiestas = s.fiestas || []).push({ cid: id, i: r }); G.log('🎉 ' + D.CITIES[id].n + ' ya es ' + CI.RANGOS[r].n + '.', 'good'); emit('alert', D.CITIES[id].n + ' sube a ' + CI.RANGOS[r].n); }
+      if (G.diosDe(c)) c.favorDios = Math.min(F.tope, (c.favorDios || 0) + F.porTemplo * Math.max(1, templosE(E)) + F.porRango * c.rango); }
+  }
+  G.rangoInfo = function (cid) { const c = G.state.cities[cid], E = G.ciudadE(cid); if (!c || !E || !CI.rangoCiudad) return null; const r = CI.rangoCiudad(E), d = G.diosDe(c), F = D.FAVOR_DIOS;
+    return { i: typeof c.rango === 'number' ? c.rango : r.i, rango: CI.RANGOS[typeof c.rango === 'number' ? c.rango : r.i], sig: r.sig, faltan: r.faltan, dios: c.dios || null, diosN: d ? d.n : null, conTemplo: !!d,
+      favor: Math.floor(c.favorDios || 0), tope: F.tope, coste: F.coste, don: c.dios ? F.don[c.dios] : null, puedeDon: !!d && (c.favorDios || 0) >= F.coste, marte: (c.marteHasta || 0) > G.state.t }; };
+  G.fiesta = function () { const s = G.state, f = s && s.fiestas && s.fiestas[0]; if (!f || !s.cities[f.cid]) { if (s && s.fiestas && s.fiestas.length) s.fiestas.shift(); return null; }
+    return { cid: f.cid, nombre: D.CITIES[f.cid].n, rango: CI.RANGOS[f.i], sig: CI.RANGOS[f.i + 1] || null, coste: D.FAVOR_DIOS.fiestaDen * f.i, puede: G.canAfford({ denarios: D.FAVOR_DIOS.fiestaDen * f.i }) }; };
+  G.celebrar = function (conFiesta) { const s = G.state, f = G.fiesta(); if (!f) return null; const c = s.cities[f.cid], F = D.FAVOR_DIOS;
+    if (conFiesta) { if (!f.puede) return { ok: false, motivo: 'Faltan ' + f.coste + ' denarios para la fiesta' }; gasta('denarios', f.coste); c.favorDios = Math.min(F.tope, (c.favorDios || 0) + F.fiesta); G.favorAplica(0, F.fiestaPueblo); G.log('🎉 Fiesta en ' + f.nombre + ': el pueblo celebra que ya es ' + f.rango.n + '.', 'good'); }
+    s.fiestas.shift(); emit('dirty'); return { ok: true }; };
+  G.donDios = function (cid) { const s = G.state, c = s.cities[cid], E = G.ciudadE(cid), i = G.rangoInfo(cid); if (!i || !i.puedeDon) return { ok: false, motivo: i && !i.conTemplo ? 'Hace falta un templo' : 'Falta favor del dios' };
+    if (c.dios === 'ceres') { s.res.grano += 200; s.gan.grano = (s.gan.grano || 0) + 200; }
+    else if (c.dios === 'neptuno' || c.dios === 'vesta') { CI.bendecir(E, c.dios === 'neptuno' ? 'crecida' : 'fuego'); const rr = regE.get(c); if (rr) { ponerDatos(c, rr); rr.rev = -1; } }
+    else if (c.dios === 'marte') c.marteHasta = s.t + 12;
+    c.favorDios -= D.FAVOR_DIOS.coste; G.log('🙏 ' + i.diosN + ' concede a ' + D.CITIES[cid].n + ': ' + i.don.n + '.', 'good'); emit('dirty'); return { ok: true, texto: i.don.n }; };
   G.techarBarrio = function (cid, i) {
     const o = G.techoInfo(cid, i); if (o.motivo) return false; const c = G.state.cities[cid], E = G.ciudadE(cid);
     const r = CI.techarBarrio(E, i, true); if (!r.ok) return false;
@@ -606,7 +646,7 @@
   const memoNB = new WeakMap();
   const nbs = E => { let m = memoNB.get(E); if (!m || m.rev !== E.rev || m.mes !== E.mesN) { m = { rev: E.rev, mes: E.mesN, l: E.barrios.map((b, i) => CI.nivelBarrio(E, i)) }; memoNB.set(E, m); } return m.l; };
   // topes que ponen los servicios de la ciudad entera: sin grano no pasa de 1; para Urbs hace falta además lujo
-  const topeServ = serv => !serv.grano ? 1 : !serv.lujo ? 3 : 4;
+  const topeServ = serv => !serv.grano ? 1 : 4;   /* CI-A1 (Anno, 11/12): el lujo ya no hace falta para subir; da ánimo e impuestos */
   // media de los niveles por casas, redondeada (0,5 sube); campo = 'nivel' (efectivo) u 'obj' (objetivo por servicios)
   const mediaBarrios = (lista, campo) => { let t = 0, w = 0; for (const b of lista) { const k = Math.max(1, b.casas); t += b[campo] * k; w += k; } return w ? Math.max(1, Math.min(D.BARRIO.length - 1, Math.round(t / w + 1e-9))) : 1; };
   G.barrioInfo = function (c) {
@@ -619,7 +659,7 @@
     const nb = nbs(E), barrios = E.barrios.map((b, i) => { const n = nb[i], niv = b.nivel || 1, meses = CI.mesesParaBajar(E, i);
       return { i, nombre: b.nombre, corto: b.corto, caracter: CI.caracterBarrio(E, i), nivel: niv, objetivo: n.nivel, casas: n.casas, falta: niv >= n.nivel ? n.falta : '', meses, texto: CI.textoBarrio(E, i) }; });
     const tope = topeServ(serv), nivel = c.barrio || 1, sig = D.BARRIO[nivel + 1], bajan = barrios.filter(b => b.meses > 0).map(b => b.meses);
-    return { nivel, objetivo: Math.min(tope, mediaBarrios(barrios, 'objetivo')), serv, falta: sig ? sig.pide.filter(k => !serv[k]) : [], meses: bajan.length ? Math.min.apply(null, bajan) : 0, barrios };
+    return { nivel, objetivo: Math.min(tope, mediaBarrios(barrios, 'objetivo')), serv, falta: sig ? sig.pide.filter(k => k !== 'lujo' && !serv[k]) : [], meses: bajan.length ? Math.min.apply(null, bajan) : 0, barrios };
   };
   // nivel de ciudad que sale de los barrios: media de los efectivos por casas, recortada por grano y lujo
   G.nivelDeBarrios = function (c) { const bi = G.barrioInfo(c); return bi.barrios.length ? Math.min(topeServ(bi.serv), mediaBarrios(bi.barrios, 'nivel')) : null; };
@@ -644,7 +684,7 @@
     const pesc = cl.pop > 0 ? Math.min(K.escAnimoTope, K.escAnimo * 100 * cl.esc / cl.pop) : 0;
     return {
       ciu: lim(40 + (sv.lujo ? 20 : 0) + (sv.mercado ? 15 : 0) + (sv.agua ? 15 : 0) + (f - 50) * 0.3),
-      ple: lim(40 + (sv.grano ? 20 : 0) + (sv.templo ? 15 : 0) + (f - 50) * 0.3 - pesc),
+      ple: lim(40 + (sv.grano ? 20 : 0) + (sv.templo ? 15 : 0) + (f - 50) * 0.3 - pesc + G.panAnimo(c) + (G.diosDe(c) && G.diosDe(c).ple ? G.diosDe(c).ple * G.diosNivel(c) : 0)),   /* CI-M1: pan del horno del patio */
       esc: lim((sv.grano ? 65 : 45) - 0.3 * (100 - f))
     };
   };
@@ -660,7 +700,8 @@
   G.cabezasImp = function (c, granoOk) {
     const cl = G.clases(c), a = G.animoClases(c, granoOk);
     const sb = G.sabiosDe(c, granoOk).porClase;   // un sabio no paga impuesto
-    return (cl.ple - sb.ple) + (cl.ciu - sb.ciu) * G.K().impCiu * (a.ciu < G.K().bajo ? 0.5 : 1);
+    const lujo = G.servicios(c, granoOk === undefined ? G.prod().grano >= 0 : granoOk).lujo ? (D.LUJO_IMP || 1) : 1;   /* CI-A1: con lujo, los ricos pagan más */
+    return (cl.ple - sb.ple) + (cl.ciu - sb.ciu) * G.K().impCiu * (a.ciu < G.K().bajo ? 0.5 : 1) * lujo;
   };
   G.darCiudadania = function (cid) {
     const c = G.state.cities[cid]; if (!c || c.owner !== 'roma' || G.motivoCiudadania(c)) return false;
@@ -807,7 +848,7 @@
       for (const a of ac) { if (a.n !== n) continue;
         if (a.a === 'c') { const r = CI.colocar(E, a.tipo, a.x, a.z, true); if (r.ok) r.e.obra = 0; else E.fallos++; }
         else if (a.a === 'u') CI.mejorar(E, a.id, true); else if (a.a === 'v') CI.mover(E, a.id, a.x, a.z); else if (a.a === 'k' && CI.trazarCalle) { const r = CI.trazarCalle(E, a.p, true); if (!r || !r.ok) E.fallos = (E.fallos || 0) + 1; } else if (a.a === 'm') CI.levantarMuralla(E, true); else if (a.a === 'a') CI.ampliarMuralla(E, true);
-        else if (a.a === 's') CI.sembrarCasas(E, a.pob); else if (a.a === 'd') quitar(E, a.id); else if (a.a === 'q') CI.saquearArrabal(E, a.fz); else if (a.a === 'j') CI.techarBarrio(E, a.i, true); else if (a.a === 'f') CI.apagarFuego(E, a.ids); }
+        else if (a.a === 's') CI.sembrarCasas(E, a.pob); else if (a.a === 'd') quitar(E, a.id); else if (a.a === 'q') CI.saquearArrabal(E, a.fz); else if (a.a === 'j') CI.techarBarrio(E, a.i, true); else if (a.a === 'f') CI.apagarFuego(E, a.ids); else if (a.a === 'fo' && CI.depositar) CI.depositar(E, a.v, true); else if (a.a === 'o' && CI.ponerOficio) CI.ponerOficio(E, a.id, a.o, true); else if (a.a === 'v' && CI.bendecir) CI.bendecir(E, a.q); }
       if (n < d.mesN) CI.mes(E);
     }
     E.monedas = d.monedas; (d.barrios || []).forEach((b, i) => { if (E.barrios[i]) { E.barrios[i].nombre = b.nombre; E.barrios[i].corto = b.corto; } }); E.rev++;
@@ -967,11 +1008,18 @@
     if (D.SENADO.sala) G.senadoActo('obra', q.b || (CI && CI.EDIF[q.pieza] && CI.EDIF[q.pieza].bid));   // CE6
     G.log('🏗️ ' + nom + ': ' + txt + '.'); emit('dirty'); G.parar(T.obraHecha(nom, txt));
   }
+  /* CI-A1 (idea de Anno, sí de Ale 11/12): antes de cada mes, el almacén pone los materiales que piden las casas listas para subir.
+     Lo pagado queda en el diario de la ciudad ('fo') para que la repetición sea igual. Si no alcanza, esas casas esperan. */
+  function fondoObras(cid, E) {
+    if (!CI.demandaFondo || !CI.depositar) return; const pide = CI.demandaFondo(E); if (!pide) { if (!E.conFondo) CI.depositar(E, 1); return; }
+    const v = Math.min(pide, Math.floor(G.disponible('materiales'))); if (v <= 0) { if (!E.conFondo) CI.depositar(E, 1); return; }
+    conGasto('obras', cid, () => gasta('materiales', v)); CI.depositar(E, v);
+  }
   // cada mes entero: la ciudad nueva vive un mes y sus avisos importantes pasan al diario del juego (máx. 2 líneas por ciudad)
   function mesCiudades() {
     if (!CI) return; const grupo = {};
     for (const id of G.myCities()) { const c = G.state.cities[id], r = infoC(c); if (!r) continue;
-      const alin = mesAlin(); let av = [], k = 0; while (r.E.mesN < alin && k++ < 36) av = av.concat(CI.mes(r.E)); if (!k) continue;
+      const alin = mesAlin(); let av = [], k = 0; while (r.E.mesN < alin && k++ < 36) { fondoObras(id, r.E); av = av.concat(CI.mes(r.E)); } if (!k) continue;
       sinc(c, r); ponerDatos(c, r);
       if (k === 1 && !G.autoVivoOn() && r.E.fuego && r.E.fuego.mes === r.E.mesN && av.some(a => a.c === 'fuego' && a.cg && a.cg[0])) { const pl = CI.cubosPlan(r.E); if (pl) { const f = { tipo: 'fuego', cid: id, ids: pl.casas.map(q => q.id), t0: G.state.t }; if (!G.state.vivo) G.state.vivo = f; else if (G.state.vivo.cid !== id && !(G.state.vivoCola || (G.state.vivoCola = [])).some(q => q.cid === id)) G.state.vivoCola.push(f); } }   // CN13c: solo en juego vivo y con un solo mes puesto al día; la batalla pendiente va primero (la interfaz la muestra antes)
       for (const a of av) { if (a.c !== 'crecida' && a.c !== 'fuego' && a.c !== 'hambre') continue; if (a.c === 'fuego' && !(a.cg && a.cg[0])) continue; const g = grupo[a.c] = grupo[a.c] || {}, e = g[id] = g[id] || [0, 0]; if (a.cg) { e[0] += a.cg[0]; e[1] += a.cg[1]; } } }
@@ -1807,6 +1855,8 @@
     G.senadoMes(rojo || s.deudaPaga > 0);
     cierreCD(s);   // CDe1-A: ministros, plan del Senado y necesidades de barrio
     cierreAgro(s, mesAhora(s));   // CDe3-F2a: cosecha de los campos, pérdida de lo que se estropea y el mercado del mes
+    cierrePatios(s);   // CI-M1: oficios del patio (huerto, telar, horno)
+    cierreDioses(s);   // CI-G1: rango con fiesta y favor del dios patrón
     for (const id in s.cities) if (s.cities[id].heridos && s.cities[id].owner !== 'roma') delete s.cities[id].heridos;   // CG4b: ciudad perdida, heridos perdidos
     for (const id of G.myCities()) G.curaHeridos(id);   // CG4b: parte de los heridos vuelve a filas cada mes
     for (const id of G.myCities()) {   // barrios: sube un nivel si cumple más; baja tras BARRIO_RETRASO meses de déficit
@@ -1928,7 +1978,7 @@
       heroIn = G.heroAvailable(cid);
       const u = Object.assign({}, c.units); u.vigiles = 20 + 20 * G.nivelMuralla(c);
       me = Object.assign({ units: u, name: 'Roma', col: D.FACTIONS.roma.col, gen: heroIn ? { n: h.name, mando: h.sk.mando, disc: h.sk.disc, lvl: h.lvl } : null }, heroIn ? hm : noHero);
-      { const dg = G.diosDe(c); if (dg && dg.mor) me.mor += dg.mor * G.diosNivel(c); }
+      { const dg = G.diosDe(c); if (dg && dg.mor) me.mor += dg.mor * G.diosNivel(c); if ((c.marteHasta || 0) > G.state.t) me.mor += 10; }
       const g = m.gen;
       foe = { units: m.units, fac: m.owner, name: D.FACTIONS[m.owner].n, col: D.FACTIONS[m.owner].col, gen: g, atkMul: g ? 1 + 0.04 * g.mando : 1, defMul: g ? 1 + 0.03 * g.disc : 1, mor: g ? 4 * g.disc : 0 };
     }

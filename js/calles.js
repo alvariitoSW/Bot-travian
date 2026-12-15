@@ -41,7 +41,7 @@ export function validar(E, pts) {
   const largo = pts && pts.length > 1 ? largoTrazo(pts) : 0, motivo = motivoCalle(E, pts);
   return { ok: !motivo, motivo: motivo || '', largo: Math.round(largo), coste: costeCalle(largo) };
 }
-export const costeTexto = c => ['piedra', 'madera', 'hierro', 'grano', 'oro'].filter(r => c[r]).map(r => c[r] + ' ' + r).join(' · ');
+export const costeTexto = c => ['materiales', 'denarios', 'grano', 'hierro'].filter(r => c[r]).map(r => c[r] + ' ' + r).join(' · ');   // una sola cuenta (11/12)
 
 /* Cuántos solares nuevos saldrían a los lados: cuenta huecos libres cada ~15,5 m, a ~11,5 m de la calle, que no pisen otra parcela */
 export function solaresNuevos(E, pts) {
