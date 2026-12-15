@@ -7,6 +7,7 @@ const CSS = `
 #cm-b{position:fixed;right:14px;bottom:14px;z-index:2147483000;display:flex;align-items:center;gap:7px;min-height:44px;padding:0 16px 0 12px;border-radius:999px;
   background:linear-gradient(#8a2a20,#5c1b15);border:1.5px solid #e9c063;color:#fff3dc;font:700 14px Cinzel,Georgia,serif;letter-spacing:.04em;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.55)}
 #cm-b svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+body:has(#pz) #cm-b{top:9px;bottom:auto;right:104px}
 body:has(#mn) #cm-b{top:58px;bottom:auto;right:10px;min-height:34px;font-size:12px}
 #cm-b.on{background:linear-gradient(#e9c063,#b8862b);color:#1f170b}
 #cm-b i{font-style:normal;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:#1f170b;color:#f6dc9a;font:700 11px/20px system-ui,sans-serif;text-align:center}

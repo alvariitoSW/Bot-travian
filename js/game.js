@@ -2086,8 +2086,8 @@
   G.puebloDe = f => { const T = TRO(); return T && T.PUEBLO && Object.hasOwn(T.PUEBLO, f) ? f : null; };
   // la facción del bando rival de una batalla (battleInfo la apunta en sides[1].fac; si no, por el nombre)
   const facRival = info => { const sd = info.cfg.sides[1] || {}; if (D.FACTIONS[sd.fac]) return sd.fac; return Object.keys(D.FACTIONS).find(f => D.FACTIONS[f].n === sd.name) || null; };
-  // el paisaje del simulador (llano, colina, bosque o mixto) desde el terreno de la batalla
-  const CAMPO_SIM = { llano: 'llano', colina: 'colina', cerro: 'colina', loma: 'colina', bosque: 'bosque', mixto: 'mixto', rio: 'llano', pantano: 'mixto' };
+  // el paisaje del simulador (llano, colina, bosque, mixto o rio) desde el terreno de la batalla
+  const CAMPO_SIM = { llano: 'llano', colina: 'colina', cerro: 'colina', loma: 'colina', bosque: 'bosque', mixto: 'mixto', rio: 'rio', pantano: 'mixto' };
   // cfg de Simulador.crear (y de UIMando / UIBatallaRapida). ch = choque de la maniobra (sus ejércitos) o null (los de la ciudad)
   /* Los modificadores de la campaña (sides[b].atkMul, defMul y mor: héroe, forja, ciencia, murallas, dioses, copia del rival) pasan al simulador
      como cfg.mods (licencia de juego, ver kMod en js/simulador.js). Levas bisoñas (sides[b].bis, fracción 0–1): atk × (1 − 0,3 × bis), el mismo
@@ -2115,7 +2115,7 @@
   G.ESCARAMUZA = {
     tamanos: { pequeno: { n: 'Pequeño', k: 0.5 }, mediano: { n: 'Mediano', k: 1 }, grande: { n: 'Grande', k: 2 } },
     facciones: ['cartago', 'epiro', 'macedonia', 'galos', 'iberos'],
-    campos: { llano: 'Llano', colina: 'Colina', bosque: 'Bosque', mixto: 'Mixto' },
+    campos: { llano: 'Llano', colina: 'Colina', bosque: 'Bosque', mixto: 'Mixto', rio: 'Río' },
     dificultad: { facil: { n: 'Fácil', k: 0.8 }, normal: { n: 'Normal', k: 1 }, dificil: { n: 'Difícil', k: 1.2 } }
     /* CG4b (pase de CG9): sin tabla de ajuste por facción; los precios por tropa y pueblo de js/tropas.js igualan la pelea. op.ajuste sigue como opción */
   };

@@ -11,7 +11,7 @@
    Coordenadas de la escena: X = x del simulador, Z = −y (Roma, en y < 0, queda hacia +Z, cerca de la cámara). */
 const suave = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 /* campo de la escaramuza: solo paisaje (lomas, piedras y árboles alrededor); el simulador aún no tiene terreno */
-const CAMPOS = { llano: { h: 0.35, arb: 140, pie: 120 }, colina: { h: 2.6, arb: 300, pie: 260 }, bosque: { h: 0.9, arb: 900, pie: 160 }, mixto: { h: 1, arb: 400, pie: 200 } };
+const CAMPOS = { llano: { h: 0.35, arb: 140, pie: 120 }, colina: { h: 2.6, arb: 300, pie: 260 }, bosque: { h: 0.9, arb: 900, pie: 160 }, mixto: { h: 1, arb: 400, pie: 200 }, rio: { h: 0.5, arb: 260, pie: 170 } };
 export const LLANO = { x: 640, z: 390 };      /* la zona llana donde se lucha (las figuras van a ras de suelo, y = 0) */
 const ARTE = n => 'gobierno/maquetas/testudo-luz-campo/arte/' + n;   /* las fotos de la maqueta GM43e (ya en la caché de sw.js) */
 /* ---------- BT1 · un solo mundo: lo que comparten la batalla grande (este archivo, js/ui-mando.js) y la escena a pie
@@ -166,7 +166,11 @@ const masSenda = (x, z) => 1 - suave(1.0, 2.6, Math.min(Math.abs(z - sendaZ(x)),
 const masCalva = (x, z) => suave(0.72, 0.82, ruido(x * 0.013 + 0.3, z * 0.013 + 0.3, 1) + (ruido(x * 0.013 + 0.3, z * 0.013 + 0.3, 2) - 0.5) * 0.3);
 const masVerde = (x, z) => suave(0.32, 0.62, ruido(x * 0.0031, z * 0.0031, 0) + (ruido(x * 0.013 + 0.3, z * 0.013 + 0.3, 1) - 0.5) * 0.5);
 
-export async function montarEntorno({ THREE, escena, Gr, St, UNIT_SCALE, campo, renderer }) {
+export async function montarEntorno({ THREE, escena, Gr, St, UNIT_SCALE, campo, renderer, S: S0 }) {
+  /* BT6 · el río: corre a lo largo del campo, por fuera del flanco izquierdo de tu línea, como el Aufidus en Cannas. Solo paisaje: el simulador
+     no lo conoce (quien se meta lo vadea, es somero). rioX(z): su centro; dRio: a cuánto queda un punto de su centro */
+  let rioBase = -330; if (S0 && S0.man && S0.man.length) { let x0 = 1e9; for (const u of S0.man) x0 = Math.min(x0, u.x); rioBase = Math.max(-560, Math.min(-170, x0 - 120)); }
+  const RIO = campo === 'rio', ANR = 17, rioX = z => rioBase + 26 * Math.sin(z * 0.0065 + 0.8) + 9 * Math.sin(z * 0.019), dRio = (x, z) => RIO ? Math.abs(x - rioX(z)) : 1e9;
   const CV = CAMPOS[campo] || CAMPOS.mixto, HORIZ = MUNDO.horiz, puestos = [], texs = [];
   const pon = (o, k) => { o.userData.taller = k || o.userData.taller || 'paisaje'; escena.add(o); puestos.push(o); return o; };   /* BT3: la parte que el Taller puede apagar */
   let semilla = 99; const rnd = () => { semilla = (semilla * 1664525 + 1013904223) >>> 0; return semilla / 4294967296; };
@@ -191,6 +195,7 @@ export async function montarEntorno({ THREE, escena, Gr, St, UNIT_SCALE, campo, 
     let h = CV.h * 3 * f * (1.4 + 1.8 * Math.sin(x * 0.009 + 1.7) * Math.cos(z * 0.008 - 0.6) + 0.9 * Math.sin(x * 0.02 + z * 0.013)) * (1 + d / 400);
     h += f * 30 * ruido(x * 0.0011 + 0.2, z * 0.0011 + 0.6, 0) ** 2;
     const r = Math.hypot(x * 0.8, z); h += 160 * suave(1150, 1700, r) * (0.65 + 0.35 * Math.sin(Math.atan2(x, z) * 4 + 1));
+    if (RIO) h *= suave(45, 190, dRio(x, z));   /* BT6: el río va por su vega, llana */
     return Math.max(0, h);
   }
 
@@ -278,7 +283,11 @@ export async function montarEntorno({ THREE, escena, Gr, St, UNIT_SCALE, campo, 
     for (const ox of [-N, 0, N]) for (const oy of [-N, 0, N]) gb.drawImage(a, ox, oy);
     const t = new THREE.CanvasTexture(b); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; uPincel.value = t; texs.push(t);
   }
-  const GLSL_RASTRO = `
+  const uRioB = { value: rioBase }, GLSL_RIO = RIO ? `
+      { float dr = abs(p.x - (uRioB + 26.0 * sin(p.y * 0.0065 + 0.8) + 9.0 * sin(p.y * 0.019))) + (n3 - 0.5) * 7.0;
+        c = mix(c, verde * vec3(0.8, 0.95, 0.72), (1.0 - smoothstep(24.0, 70.0, dr)) * 0.6);
+        c = mix(c, tierra * vec3(0.66, 0.74, 0.7), 1.0 - smoothstep(19.0, 25.0, dr)); c *= mix(0.55, 1.0, smoothstep(14.0, 21.0, dr)); }` : '';
+  const GLSL_RASTRO = GLSL_RIO + `
       { vec2 q = (vW.xz - uRastroO) / uRastroT; float pis = smoothstep(0.04, 0.85, texture2D(uRastro, q).r);
         pis *= 1.0 - step(1.0, max(abs(q.x - 0.5), abs(q.y - 0.5)) * 2.0);
         vec3 barro = texture2D(uTierra, p * 0.19 + 0.5).rgb * vec3(0.62, 0.52, 0.4), aplast = c * vec3(0.72, 0.64, 0.46);
@@ -292,12 +301,12 @@ export async function montarEntorno({ THREE, escena, Gr, St, UNIT_SCALE, campo, 
   g.computeVertexNormals(); g.deleteAttribute('uv');
   const matSuelo = new THREE.MeshLambertMaterial({ color: 0xffffff });
   if (tSeca && tVerde && tTierra) matSuelo.onBeforeCompile = sh => {
-    Object.assign(sh.uniforms, { uRuido, uSeca: { value: tSeca }, uVerde: { value: tVerde }, uTierra: { value: tTierra }, uRastro, uRastroO, uRastroT, uPincel });
+    Object.assign(sh.uniforms, { uRuido, uSeca: { value: tSeca }, uVerde: { value: tVerde }, uTierra: { value: tTierra }, uRastro, uRastroO, uRastroT, uPincel, uRioB });
     sh.vertexShader = 'varying vec3 vW; varying float vNy;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vW = (modelMatrix * vec4(transformed, 1.0)).xyz; vNy = objectNormal.y;');
     /* BT1: el color del suelo de a pie (SUELO_GLSL) con la senda, la orilla y la lejanía de este campo */
-    sh.fragmentShader = 'varying vec3 vW; varying float vNy; uniform sampler2D uRuido, uSeca, uVerde, uTierra, uRastro, uPincel; uniform vec2 uRastroO, uRastroT;\n' + GLSL_SENDA + GLSL_ESCALA + sh.fragmentShader.replace('#include <map_fragment>', SUELO_GLSL.replace('diffuseColor.rgb *= c * 1.08;', GLSL_RASTRO));   /* SELVA-1: el rastro y la pincelada, solo en este campo */
+    sh.fragmentShader = 'varying vec3 vW; varying float vNy; uniform sampler2D uRuido, uSeca, uVerde, uTierra, uRastro, uPincel; uniform vec2 uRastroO, uRastroT; uniform float uRioB;\n' + GLSL_SENDA + GLSL_ESCALA + sh.fragmentShader.replace('#include <map_fragment>', SUELO_GLSL.replace('diffuseColor.rgb *= c * 1.08;', GLSL_RASTRO));   /* SELVA-1: el rastro y la pincelada, solo en este campo */
   };
-  matSuelo.customProgramCacheKey = () => 'bt1-campo-suelo-selva1';
+  matSuelo.customProgramCacheKey = () => 'bt1-campo-suelo-selva1' + (RIO ? '-rio' : '');
   pon(new THREE.Mesh(g, matSuelo), 'suelo');
 
   /* ---------- piedras: sueltas por el campo y algún peñasco fuera de donde se lucha (una llamada; 80 triángulos cada una) ---------- */
@@ -313,7 +322,7 @@ export async function montarEntorno({ THREE, escena, Gr, St, UNIT_SCALE, campo, 
     }
     gp.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); gp.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); gp.computeVertexNormals();
     const lista = [], o = new THREE.Object3D(), c = new THREE.Color();
-    const piedra = (x, z, s) => { o.position.set(x, alt(x, z) - s * 0.12, z); o.rotation.set((rnd() - 0.5) * 0.5, rnd() * 6.28, (rnd() - 0.5) * 0.5); o.scale.set(s * (0.8 + rnd() * 0.5), s * (0.7 + rnd() * 0.6), s * (0.8 + rnd() * 0.5)); o.updateMatrix(); c.setHSL(0.09 + rnd() * 0.04, 0.12 + rnd() * 0.1, 0.62 + rnd() * 0.2); lista.push([o.matrix.clone(), c.clone()]); };
+    const piedra = (x, z, s) => { if (dRio(x, z) < ANR - 3 && s > 1) return; o.position.set(x, alt(x, z) - s * 0.12, z); o.rotation.set((rnd() - 0.5) * 0.5, rnd() * 6.28, (rnd() - 0.5) * 0.5); o.scale.set(s * (0.8 + rnd() * 0.5), s * (0.7 + rnd() * 0.6), s * (0.8 + rnd() * 0.5)); o.updateMatrix(); c.setHSL(0.09 + rnd() * 0.04, 0.12 + rnd() * 0.1, 0.62 + rnd() * 0.2); lista.push([o.matrix.clone(), c.clone()]); };
     for (let i = 0; i < CV.pie; i++) { const x = (rnd() - 0.5) * 1500, z = (rnd() - 0.5) * 900; piedra(x, z, 0.35 + rnd() * rnd() * 1.4); }
     for (let i = 0; i < 40; i++) { const x = (rnd() - 0.5) * 2 * (LLANO.x + 500), z = (rnd() - 0.5) * 2 * (LLANO.z + 450); if (Math.abs(x) < LLANO.x + 20 && Math.abs(z) < LLANO.z + 20) continue; piedra(x, z, 2.5 + rnd() * 4); }
     for (let i = 0; i < 70; i++) { const x = (rnd() - 0.5) * 1400; piedra(x, sendaZ(x) + (rnd() - 0.5) * 12, 0.3 + rnd() * 0.5); }   /* guijarros junto a la senda */
@@ -326,7 +335,7 @@ export async function montarEntorno({ THREE, escena, Gr, St, UNIT_SCALE, campo, 
   /* ---------- árboles de 0 A.D. alrededor del llano, nunca dentro (taparían a los soldados); una hilera de cipreses junto a la senda ---------- */
   {
     const arboles = { cipres: [], olivo: [], pino: [] }, E = new THREE.Euler(), Q = new THREE.Quaternion(), V = new THREE.Vector3(), SC = new THREE.Vector3();
-    const arbol = (tipo, x, z, k) => { const e = UNIT_SCALE * k * (0.75 + rnd() * 0.6) * (tipo === 'pino' ? 0.8 : 1); arboles[tipo].push(new THREE.Matrix4().compose(V.set(x, alt(x, z) - 0.2, z), Q.setFromEuler(E.set(0, rnd() * 6.28, 0)), SC.set(e, e * (0.9 + rnd() * 0.25), e))); FIJAS.push([x, z, (tipo === 'cipres' ? 1.3 : 2.6) * e, (tipo === 'cipres' ? 6 : 7) * e]); };
+    const arbol = (tipo, x, z, k) => { if (dRio(x, z) < ANR + 5) return; const e = UNIT_SCALE * k * (0.75 + rnd() * 0.6) * (tipo === 'pino' ? 0.8 : 1); arboles[tipo].push(new THREE.Matrix4().compose(V.set(x, alt(x, z) - 0.2, z), Q.setFromEuler(E.set(0, rnd() * 6.28, 0)), SC.set(e, e * (0.9 + rnd() * 0.25), e))); FIJAS.push([x, z, (tipo === 'cipres' ? 1.3 : 2.6) * e, (tipo === 'cipres' ? 6 : 7) * e]); };
     for (let k = 0, intentos = 0; k < CV.arb && intentos < CV.arb * 6; intentos++) {
       const x = (rnd() - 0.5) * 2 * (LLANO.x + 420), z = (rnd() - 0.5) * 2 * (LLANO.z + 380);
       if (Math.abs(x) < LLANO.x + 30 && Math.abs(z) < LLANO.z + 30) continue;
@@ -365,7 +374,7 @@ export async function montarEntorno({ THREE, escena, Gr, St, UNIT_SCALE, campo, 
     function rellena(x0, z0) {
       cx = x0; cz = z0; let n = 0;
       for (let i = Math.floor((x0 - R) / CEL); i <= Math.ceil((x0 + R) / CEL) && n < N; i++) for (let j = Math.floor((z0 - R) / CEL); j <= Math.ceil((z0 + R) / CEL) && n < N; j++) {
-        const x = (i + hash(i, j, 1)) * CEL, z = (j + hash(i, j, 2)) * CEL; if ((x - x0) ** 2 + (z - z0) ** 2 > R * R) continue;
+        const x = (i + hash(i, j, 1)) * CEL, z = (j + hash(i, j, 2)) * CEL; if ((x - x0) ** 2 + (z - z0) ** 2 > R * R || dRio(x, z) < ANR + 1) continue;
         const d = (1 - masSenda(x, z) * 0.9) * (1 - masCalva(x, z) * 0.85) * (0.45 + 0.55 * ruido(x * 0.03, z * 0.03, 2) ** 0.7); if (hash(i, j, 3) > d) continue;
         const pal = hash(i, j, 4) < masVerde(x, z) ? VERDE : SECA; c.copy(pal[Math.floor(hash(i, j, 5) * 3)]).multiplyScalar(0.85 + hash(i, j, 6) * 0.3);
         const e = ESC * (0.6 + hash(i, j, 7) * hash(i, j, 8));
@@ -380,6 +389,43 @@ export async function montarEntorno({ THREE, escena, Gr, St, UNIT_SCALE, campo, 
       if (vy < -0.05 && Math.hypot(x - cx, z - cz) > R * 0.3) rellena(x, z);
     } };
   })();
+
+  /* ---------- BT6: el agua (una cinta que sigue el cauce: reflejo del cielo, corriente y espuma en la orilla) y las cañas de las orillas ---------- */
+  if (RIO) {
+    const pos = [], uv = [], idx = [], N = 150, LZ = 1250, A = ANR + 5;
+    for (let i = 0; i <= N; i++) { const z = -LZ + 2 * LZ * i / N, x = rioX(z); pos.push(x - A, 0.1, z, x + A, 0.1, z); uv.push(-A, z, A, z); if (i < N) { const b = i * 2; idx.push(b, b + 2, b + 1, b + 1, b + 2, b + 3); } }
+    const ga = new THREE.BufferGeometry(); ga.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); ga.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); ga.setIndex(idx);
+    const ma = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, fog: true, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3,
+      uniforms: { ...THREE.UniformsUtils.clone(THREE.UniformsLib.fog), uRuido, uT, uSol: { value: SOL }, uH: { value: new THREE.Color(HORIZ) } },
+      vertexShader: `varying vec2 vUv; varying vec3 vP;
+      #include <fog_pars_vertex>
+      void main(){ vUv = uv; vP = position; vec4 mvPosition = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * mvPosition;
+        #include <fog_vertex>
+      }`,
+      fragmentShader: `varying vec2 vUv; varying vec3 vP; uniform sampler2D uRuido; uniform float uT; uniform vec3 uSol, uH;
+      #include <fog_pars_fragment>
+      void main(){ float n = texture2D(uRuido, vP.xz * 0.013 + 0.3).b, d = abs(vUv.x) + (n - 0.5) * 7.0, hondo = 1.0 - smoothstep(4.0, ${ANR.toFixed(1)}, d), a = 1.0 - smoothstep(${(ANR - 2).toFixed(1)}, ${(ANR + 1).toFixed(1)}, d);
+        vec2 q = vec2(vUv.x, vP.z); float dist = distance(vP, cameraPosition), cerca = 1.0 - smoothstep(60.0, 420.0, dist);
+        vec2 r1 = texture2D(uRuido, q * vec2(0.034, 0.015) + vec2(0.0, -uT * 0.021)).gb - 0.5, r2 = texture2D(uRuido, q * vec2(0.11, 0.06) + vec2(0.13, -uT * 0.05)).bg - 0.5;
+        vec3 nn = normalize(vec3((r1.x * 0.22 + r2.x * 0.2 * cerca), 1.0, (r1.y * 0.22 + r2.y * 0.2 * cerca))), v = normalize(cameraPosition - vP);
+        float fr = 0.04 + 0.45 * pow(1.0 - max(dot(nn, v), 0.0), 4.0);
+        vec3 fondo = mix(vec3(0.17, 0.14, 0.07), vec3(0.045, 0.085, 0.06), hondo) * (0.9 + r1.x * 0.7), cielo = mix(uH * 0.36, vec3(0.2, 0.29, 0.35), clamp(reflect(-v, nn).y * 1.5, 0.0, 1.0));
+        vec3 c = mix(fondo, cielo, clamp(fr + 0.14, 0.0, 0.7));
+        c += vec3(1.0, 0.78, 0.5) * pow(max(dot(reflect(-v, nn), uSol), 0.0), 260.0) * 0.5;
+        float es = smoothstep(${(ANR - 5).toFixed(1)}, ${(ANR - 1).toFixed(1)}, d) * smoothstep(0.08, 0.26, r2.x + r1.y * 0.5); c = mix(c, vec3(0.5, 0.46, 0.38), es * 0.3 * cerca);
+        gl_FragColor = vec4(c, a * mix(0.6, 0.95, smoothstep(0.0, 0.5, hondo)));
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+        #include <fog_fragment>
+      }` });
+    const agua = new THREE.Mesh(ga, ma); agua.frustumCulled = false; pon(agua, 'agua');
+    let sc = 5; const az = () => { sc = (sc * 16807) % 2147483647; return (sc - 1) / 2147483646; }, NC = 1400;
+    const mc = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }); mc.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_begin>', THREE.ShaderChunk.normal_fragment_begin.replace('gl_FrontFacing ? 1.0 : - 1.0', '1.0')); }; mc.customProgramCacheKey = () => 'bt6-canas';   /* la cara de atrás, tan clara */
+    const ca = new THREE.InstancedMesh(geoMata(THREE, 9, az), mc, NC), o = new THREE.Object3D(), cc = new THREE.Color();
+    for (let i = 0; i < NC; i++) { let z = 0; do z = (az() - 0.5) * 1500; while (ruido(z * 0.004, 0.3, 1) < 0.5 && az() < 0.94);   /* en matorrales, no en fila */
+      const lado = az() < 0.5 ? -1 : 1, x = rioX(z) + lado * (ANR - 2 + az() * az() * 9), h = 1.3 + az() * 1.5; o.position.set(x, alt(x, z) - 0.05, z); o.rotation.set(0, az() * 6.28, 0); o.scale.set(1.5 + az(), h, 1.5 + az()); o.updateMatrix(); ca.setMatrixAt(i, o.matrix); ca.setColorAt(i, cc.set(az() < 0.6 ? '#7d8a3e' : '#b0a058').multiplyScalar(0.75 + az() * 0.4)); }
+    ca.frustumCulled = false; pon(ca, 'hierba');
+  }
 
   /* ---------- sombra fija de árboles y peñascos, echada hacia donde cae la sombra del sol (una llamada) ---------- */
   const L2 = Math.hypot(SOL.x, SOL.z), DX = -SOL.x / L2, DZ = -SOL.z / L2, largoSol = L2 / SOL.y;   /* metros de sombra por metro de alto */
@@ -404,7 +450,7 @@ export async function montarEntorno({ THREE, escena, Gr, St, UNIT_SCALE, campo, 
     dentroPuesto = true; if (!S || !S.man || !S.man.length) return;
     let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (const u of S.man) { x0 = Math.min(x0, u.x); x1 = Math.max(x1, u.x); z0 = Math.min(z0, -u.y); z1 = Math.max(z1, -u.y); }
     x0 -= 45; x1 += 45; z0 -= 70; z1 += 70;   /* holgura: el frente que pueden desplegar y la retaguardia; entre los dos ejércitos queda libre */
-    const libre = (x, z, r) => (x < x0 - r || x > x1 + r || z < z0 - r || z > z1 + r) && Math.abs(x) < LLANO.x + 320 && Math.abs(z) < LLANO.z + 300;   /* y una orla de 300 m alrededor del llano */
+    const libre = (x, z, r) => dRio(x, z) > ANR + 4 + r && (x < x0 - r || x > x1 + r || z < z0 - r || z > z1 + r) && Math.abs(x) < LLANO.x + 320 && Math.abs(z) < LLANO.z + 300;   /* y una orla de 300 m alrededor del llano */
     const arb = { cipres: [], olivo: [], pino: [] }, nuevas = [], o = new THREE.Object3D(), E = new THREE.Euler(), Q = new THREE.Quaternion(), V = new THREE.Vector3(), SC = new THREE.Vector3();
     const arbol = (tipo, x, z, k) => { const e = UNIT_SCALE * k * (0.75 + rnd() * 0.6) * (tipo === 'pino' ? 0.8 : 1); arb[tipo].push(new THREE.Matrix4().compose(V.set(x, alt(x, z) - 0.2, z), Q.setFromEuler(E.set(0, rnd() * 6.28, 0)), SC.set(e, e * (0.9 + rnd() * 0.25), e))); nuevas.push([x, z, (tipo === 'cipres' ? 1.3 : 2.6) * e, (tipo === 'cipres' ? 6 : 7) * e]); };
     /* bosquetes de olivos y pinos (las encinas del campo de a pie) */
@@ -476,7 +522,7 @@ export async function montarEntorno({ THREE, escena, Gr, St, UNIT_SCALE, campo, 
 
   /* BT1: para las pruebas (test/graficos-bt1.mjs): el mismo mundo que a pie */
   if (typeof window !== 'undefined') window.__mundo = { rastro: () => { let s = 0, n = 0; for (const v of raD) { s += v; if (v > 40) n++; } return { media: s / raD.length / 255, casillas: n }; }, id: MUNDO.id, sol: sol.color.getHexString(), bruma: escena.fog.color.getHexString(), horiz: escena.background.getHexString(), suelo: SUELO_GLSL.length, exposicion: renderer ? renderer.toneMappingExposure : null, densidad: () => escena.fog.density, vista: () => ultimaD, matas: () => matas.im.visible ? matas.im.count : 0 };
-  return { alt, sol, SOL, HORIZ, sombra: { dx: DX, dz: DZ, largo: largoSol }, tick, golpe,
+  return { rio: RIO ? { x: rioX, an: ANR } : null, alt, sol, SOL, HORIZ, sombra: { dx: DX, dz: DZ, largo: largoSol }, tick, golpe,
     soltar() {
       for (const o of puestos) { escena.remove(o); if (o.geometry) o.geometry.dispose(); }   /* los árboles (grupos) comparten geometría con el resto del juego: no se sueltan */
       for (const t of texs) t.dispose(); puestos.length = 0; texs.length = 0; escena.fog = null; escena.environment = null; if (typeof window !== 'undefined') delete window.__mundo;

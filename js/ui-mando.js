@@ -2,7 +2,7 @@
    La usan las Escaramuzas y, desde CG4b, la campaña (por la hoja de js/ui-batalla-rapida.js). cfg.guardar(S), si está, guarda a mitad.
    Uso: UIMando.abrir(cfg, alTerminar).
      cfg = { S } (un estado ya creado, p. ej. con manípulos a mano: CG5) o { semilla, ejercitos } (o { semilla, manipulos });
-     cfg.campo: llano, colina, bosque o mixto (solo paisaje). cfg.pueblo (o cfg.ejercitos.pueblo): el pueblo de tu bando (roma, cartago, epiro, macedonia, galos, iberos); decide en qué lengua gritan los tuyos (SON5). alTerminar(r) recibe Simulador.resumen(S) (r.estado.resultado = {como, motivo, t, bajas, inicial}).
+     cfg.campo: llano, colina, bosque, mixto o rio (solo paisaje). cfg.pueblo (o cfg.ejercitos.pueblo): el pueblo de tu bando (roma, cartago, epiro, macedonia, galos, iberos); decide en qué lengua gritan los tuyos (SON5). alTerminar(r) recibe Simulador.resumen(S) (r.estado.resultado = {como, motivo, t, bajas, inicial}).
    Cómo se juega: arrastrar en vacío mueve la cámara; pellizcar acerca y aleja. Tocar un manípulo tuyo lo elige (con «Varios», cada toque
    suma o quita); tocar el suelo vacío suelta la elección. Arrastrar DESDE un elegido lo manda allí (mirando hacia donde arrastras;
    si arrastras hacia atrás, retroceden mirando al enemigo). Tocar un enemigo con tropa elegida: cargar contra él. Botones abajo.
@@ -667,7 +667,16 @@
     /* BT4: retratos (js/gfx/retratos-mando.js): RETRATO[tropa] y RETRATO.general, imágenes hechas una vez al cargar */
     const RETRATO = {};
     const CONSEJOS = ['Elige un manípulo: clic en él o en su tarjeta (con Mayús, varios). Tab pasa al siguiente.', 'Las órdenes van en las teclas 1 a 6. Espacio pausa; H esconde los mandos.', 'Mueve la vista con W A S D o las flechas. La rueda acerca.', 'Dos clics en una tarjeta te llevan a ese manípulo.'];
+    /* BT6 · con plan de la pizarra (S.pizarra, js/pizarra.js): al empezar el general lo dice, y si cae un ala recuerda lo que mandaste. Solo lo dice: en vivo mandas tú */
+    let planDicho = 0;
+    function dichoPlan() {
+      const P = S.pizarra, Pz = root.Pizarra; if (!P || !Pz || S.fase === 'fin') return '';
+      const c = Pz.alaCaida(S);
+      if (c >= 0) { if (!planDicho) planDicho = S.t; if (S.t - planDicho < 25) { const o = Pz.SI_CAE.find(x => x.k === P.siCae); return 'Ha caído ' + ['el ala izquierda', 'el centro', 'el ala derecha'][c] + '. Tu plan decía: «' + (o ? o.n : P.siCae) + '».'; } return ''; }
+      return S.t < 8 ? 'Hemos formado como mandaste en la pizarra.' : '';
+    }
     function dichoGeneral() {
+      const dp = dichoPlan(); if (dp) return dp;
       if (desp) return 'Coloca a los tuyos dentro de la zona roja y, cuando estés listo, «Al combate».';
       const ult = cinta.length ? cinta[cinta.length - 1] : null; if (ult && ult.t) return ult.t;
       const mios = S.man.filter(u => u.lado === 0), suyos = S.man.filter(u => u.lado === 1), baja = l => Math.round(l.reduce((s, u) => s + (u.muertos || 0), 0));
@@ -766,6 +775,7 @@
       }
       const sx = W / (MAPA.x1 - MAPA.x0), aX = x => (x - MAPA.x0) * sx, aY = y => (MAPA.y1 - y) * sx;   /* arriba del mapa = hacia el rival, como en la pantalla */
       g.clearRect(0, 0, W, H);
+      if (entorno && entorno.rio) { g.beginPath(); for (let k = 0; k <= 24; k++) { const y = MAPA.y0 + (MAPA.y1 - MAPA.y0) * k / 24, px = aX(entorno.rio.x(-y)); if (k) g.lineTo(px, aY(y)); else g.moveTo(px, aY(y)); } g.lineWidth = Math.max(3, entorno.rio.an * 2 * sx); g.strokeStyle = '#4f7f8c'; g.stroke(); }   /* BT6: el río */
       for (const u of en) {
         const F = Math.max(6, Sim.frente(u) * sx), D = Math.max(4, Sim.fondo(u) * sx), es = sel.includes(u.id), roto = !vivo(u);
         g.save(); g.translate(aX(u.x), aY(u.y)); g.rotate(-u.a + Math.PI / 2);
@@ -1355,7 +1365,7 @@
         await Promise.all([preload([...tipos]), Gr.loadGroundTextures().then(() => St.preloadStatic(['cipres', 'olivo', 'pino'])), nuevos, import('./gfx/sonido.js').catch(() => null)]);   /* SON4: el banco de sonido (global Sonido) para la música y las voces */
         if (cerrado) { soltarSoldados(); return; }
         if (!getUnit('hastati') && !soldados.size) throw new Error('No se han podido cargar los soldados');
-        entorno = await C.montarEntorno({ THREE, escena, Gr, St, UNIT_SCALE, campo: cfg.campo, renderer });
+        entorno = await C.montarEntorno({ THREE, escena, Gr, St, UNIT_SCALE, campo: cfg.campo, renderer, S });
         const [CI, ES] = await Promise.all([import('./gfx/cine-mando.js').catch(() => null), import('./gfx/estandartes.js').catch(() => null)]);   /* CG8a: cámara de cine y estandartes */
         if (cerrado) { entorno.soltar(); soltarSoldados(); return; }
         preparar(); camaraInicial(); colocar(0, true);

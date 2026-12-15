@@ -9,7 +9,7 @@
   if (window.UIPizarra) return;
   const Pz = () => window.Pizarra, UN = () => (window.DATA && window.DATA.UNITS) || {};
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-  const SUELO = { llano: '#6f7446', colina: '#7a6f44', bosque: '#4f6038', mixto: '#66683f' };
+  const SUELO = { llano: '#6f7446', colina: '#7a6f44', bosque: '#4f6038', mixto: '#66683f', rio: 'linear-gradient(90deg,#6f7446 5%,#4f7076 7%,#4f7076 13%,#6f7446 15%)' };
   const FLECHA = { avanzar: '↑', aguantar: '■', flanquear: ['↖', '↑', '↗'], cargar: '⇈', reserva: '⏸' };
   const CORTO = ['Ala izquierda', 'Centro', 'Ala derecha'];
 

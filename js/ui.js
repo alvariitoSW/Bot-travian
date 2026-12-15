@@ -175,7 +175,8 @@ const CAMPO_SVG = {
   llano: '<path d="M0 26h80v18H0z" fill="#6f7d3a"/><path d="M0 26q40-3 80 0" fill="none" stroke="#8a9a4a" stroke-width="1"/>',
   colina: '<path d="M0 30q22-2 34-12t46 10v16H0z" fill="#6a7838"/><path d="M0 34h80v10H0z" fill="#5d6a30"/>',
   bosque: '<path d="M0 27h80v17H0z" fill="#5e6c32"/>' + [8, 18, 27, 52, 61, 70, 40].map((x, i) => '<path d="M' + x + ' ' + (14 + (i % 3) * 2) + 'l5 12h-10z" fill="#2f4420"/>').join(''),
-  mixto: '<path d="M0 30q18-1 28-8t30 6 22 2v14H0z" fill="#6a7838"/>' + [60, 68, 74].map(x => '<path d="M' + x + ' 16l4 11h-8z" fill="#2f4420"/>').join('')
+  mixto: '<path d="M0 30q18-1 28-8t30 6 22 2v14H0z" fill="#6a7838"/>' + [60, 68, 74].map(x => '<path d="M' + x + ' 16l4 11h-8z" fill="#2f4420"/>').join(''),
+  rio: '<path d="M0 26h80v18H0z" fill="#6f7d3a"/><path d="M30 26q6 5-6 9T14 44h16q0-5 12-9t-4-9z" fill="#5f8794"/>'
 };
 const campoPrev = (k, colE) => '<svg viewBox="0 0 80 44" aria-hidden="true"><defs><linearGradient id="ecielo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fb6c4"/><stop offset="1" stop-color="#e7d3a0"/></linearGradient></defs><rect width="80" height="44" fill="url(#ecielo)"/>' + (CAMPO_SVG[k] || CAMPO_SVG.llano) +
   '<rect x="10" y="35" width="16" height="4" fill="#b3261e"/><rect x="54" y="35" width="16" height="4" fill="' + colE + '"/></svg>';

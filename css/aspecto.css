@@ -163,3 +163,11 @@ body.aspecto #sheet .stat { color: var(--as-tinta2); font-size: 12.5px; }
 body.aspecto #sheet .empty { color: #7a3d08; }   /* PN3c: «Sin ruta…» legible sobre papiro (≈ 6:1) */
 /* PN3c: la lección, en tinta sobre papiro (antes blanco sobre crema) */
 html body #linea.leccion #l-texto, html body #linea.leccion #l-nota { color: var(--as-tinta); text-shadow: none; }
+/* BT6: la pregunta de la batalla sobre pergamino: la letra clara de la ventana oscura no se leía */
+body.aspecto #mbox:not(.ro-carta) h2 { color: #7d1d14; }
+body.aspecto #mbox:not(.ro-carta) .yr, body.aspecto #mbox:not(.ro-carta) .pw { color: #4a3a22; }
+body.aspecto #mbox:not(.ro-carta) .pw { font-size: 13.5px; line-height: 1.45; }
+body.aspecto #mbox:not(.ro-carta) p { color: #2c2113; }
+body.aspecto #mbox:not(.ro-carta) .side { background: rgba(255, 246, 214, .45); border-color: rgba(60, 35, 10, .3); }
+body.aspecto #mbox:not(.ro-carta) .side h4 { filter: brightness(.55) !important; }
+body.aspecto #mbox:not(.ro-carta) .btn.ghost { color: #2c2113; border-color: rgba(60, 35, 10, .55); background: rgba(255, 246, 214, .55); }

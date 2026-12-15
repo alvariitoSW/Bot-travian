@@ -22,7 +22,7 @@ const VETS = { novato: 'Novatos', curtido: 'Curtidos', veterano: 'Veteranos' }, 
 const SUF = { novato: '@novato', curtido: '', veterano: '@veterano' };
 const base = k => String(k).split('@')[0], vetDe = k => String(k).split('@')[1] || 'curtido', clave = (t, v) => t + (SUF[v] || '');
 const DIF = { facil: { n: 'Fácil', k: 0.8, d: '20 % menos' }, normal: { n: 'Normal', k: 1, d: 'Lo mismo' }, dificil: { n: 'Difícil', k: 1.25, d: '25 % más' } };
-const CAMPOS = { llano: 'Llano', colina: 'Colina', bosque: 'Bosque', mixto: 'Mixto' };
+const CAMPOS = { llano: 'Llano', colina: 'Colina', bosque: 'Bosque', mixto: 'Mixto', rio: 'Río' };
 const FILTROS = { todas: 'Todas', inf: 'Infantería', tiro: 'Tiro', cab: 'Caballería' };
 const PASOS = ['Bandos', 'Tu ejército', 'Rival', 'Campo'];
 const CLAVE_GUARDADOS = 'aqvila-ejercitos-v1';
