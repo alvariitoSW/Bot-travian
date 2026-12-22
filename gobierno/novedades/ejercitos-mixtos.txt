@@ -1,1 +1,2 @@
 Organiza un ejército mixto en las batallas de campaña. Reparte las tropas entre las alas, el centro y la reserva, activa sus habilidades y sigue el choque de las primeras filas. Prueba «La legión aliada» con 4.200 soldados desde Batallas.
+Las habilidades de tropa cuentan igual si juegas la batalla que si pulsas «Resolver»: el rival las usa en cuanto choca y tú con F.

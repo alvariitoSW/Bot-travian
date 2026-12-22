@@ -25,9 +25,12 @@ const vivo=u=>u.estado==='firme'||u.estado==='duda';
 const clave=(a,b)=>a.lado===0?a.id+'-'+b.id:b.id+'-'+a.id;
 const DT=.2, SUBPASOS=Math.round(DT*HZ), VENTANA=50;
 
+/* BU1: las habilidades y su efecto están en js/simulador.js (las mismas para la batalla jugada y para «Resolver»).
+   Aquí queda solo la muestra hombre a hombre que da los gestos de la primera fila: no toca bajas ni moral. */
+let SIM=null;
 export function iniciar(S,sim){
   if(sim.PASO!==DT)throw Error('Reloj de campaña incompatible');
-  sim.motorCercano={paso,factor,marcha,proteccion};
+  SIM=sim; sim.motorCercano={paso};
   S.cercana??={semilla:S.sem,pares:{},golpes:0,paradas:0,heridas:0};
 }
 
@@ -36,6 +39,7 @@ export function recarga(S,u){
   return Math.max(0,(u.listaEn||0)-S.n)*DT;
 }
 export function activa(S,u){return (u.activaHasta||0)>S.n;}
+/* BU1: el efecto lo pone el simulador; estas tres quedan para la pantalla y las pruebas */
 export function marcha(S,u){
   if(!activa(S,u))return 1;
   const h=perfil(u)?.habilidad;
@@ -45,6 +49,7 @@ export function proteccion(S,u){
   return activa(S,u)&&perfil(u)?.habilidad.cubre?.62:1;
 }
 export function habilidad(S,ids,lado=0){
+  if(SIM&&SIM.habilidad)return SIM.habilidad(S,ids,lado);
   if(S.fase==='fin')return 0;
   let n=0;
   for(const id of new Set(ids)){
@@ -129,7 +134,6 @@ export function paso(S){
       let p=c.pares[k];
       if(!p||p.ticks>=VENTANA)p=nueva(S,a,b);
       siguiente[k]=p;
-      if(recarga(S,b)===0&&b.lucha>=1)habilidad(S,[b.id],1);
       const m=recuperar(p);
       const consigna=[a,b].map(u=>Number(activa(S,u))*2+Number(u.postura==='empujar'||u.carga));
       for(let i=0;i<2;i++)if(consigna[i]!==p.ultima?.[i])
@@ -137,7 +141,7 @@ export function paso(S){
       p.ultima=consigna;
       const r=avanzar(p,m);
       p.ticks++;c.golpes+=r.golpes;c.paradas+=r.paradas;c.heridas+=r.heridas;
-      for(let i=0;i<2;i++){
+      for(let i=0;i<2;i++){   // BU1: cómo va la muestra; se lee en pantalla, no cambia las bajas
         const presion=m.B.bloques[i].terreno*.055+m.saldo[i]-m.saldo[1-i]*.35;
         p.peso[i]=1+Math.max(-.25,Math.min(.25,presion));
       }

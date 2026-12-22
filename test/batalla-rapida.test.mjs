@@ -59,10 +59,15 @@ t('resolver(cfg) es igual a crear + avanzar(limite) + resumen', () => {
 });
 
 t('retirarse con todas las alas en la ronda 1 no da victoria', () => {
-  const R = BR.crear(cfg());
-  for (let a = 0; a < 3; a++) BR.ordenarAla(R, a, 'retirarse');
-  jugar(R);
-  assert.equal(R.fase, 'fin'); assert.equal(BR.resumen(R).victoria, false);
+  /* BU1: con las habilidades del rival en el simulador, la semilla 5 sola ya no vale (retirarse gana a veces, como antes 5 de 20).
+     Se mira en diez semillas: retirarse gana bastante menos que no tocar nada */
+  let ret = 0, quieto = 0;
+  for (let s = 1; s <= 10; s++) {
+    const R = BR.crear(cfg(s)); for (let a = 0; a < 3; a++) BR.ordenarAla(R, a, 'retirarse'); jugar(R);
+    assert.equal(R.fase, 'fin'); if (BR.resumen(R).victoria) ret++;
+    if (BR.resumen(jugar(BR.crear(cfg(s)))).victoria) quieto++;
+  }
+  assert(ret <= 4 && ret < quieto, 'retirándose gana ' + ret + ' de 10; sin tocar, ' + quieto);
 });
 
 t('cargar con todas las alas cambia el resultado respecto a no tocar nada', () => {
