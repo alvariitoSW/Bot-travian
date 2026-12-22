@@ -33,7 +33,7 @@ jobs:
           v0=$(git show "$antes:sw.js" | grep -o "aqvila-v[0-9]*" | head -1)
           v1=$(grep -o "aqvila-v[0-9]*" sw.js | head -1)
           # solo si cambió algo del juego (no solo documentos de gobierno)
-          if git diff --name-only "$antes" HEAD | grep -qvE '^(gobierno/|\.github/|test/|README|CLAUDE)'; then cambio=si; else cambio=no; fi
+          if git diff --name-only "$antes" HEAD | grep -qvE '^(gobierno/|\.github/|test/|README|CLAUDE|AGENTS)'; then cambio=si; else cambio=no; fi
           if [ "$v0" = "$v1" ] && [ "$cambio" = si ]; then echo "poner=si" >> "$GITHUB_OUTPUT"; else echo "poner=no" >> "$GITHUB_OUTPUT"; fi
           echo "antes $v0, ahora $v1, cambio de juego: $cambio"
       - name: Poner número de versión y novedades
