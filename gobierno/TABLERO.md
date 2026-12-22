@@ -1,5 +1,7 @@
 # Tablero de AQVILA
 
+> **Archivo (22/12/2026).** Ya no se lee al empezar ni se actualiza. Las reglas y la meta de ahora están en `CLAUDE.md`.
+
 Lo pendiente, por carriles. Cada tarea es independiente para poder trabajarse en una sesión corta.
 Estado: ⬜ por hacer · 🔶 a medias · ✅ hecho. Al cerrar una tarea, se apunta aquí en una línea y se quita el detalle.
 

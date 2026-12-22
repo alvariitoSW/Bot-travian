@@ -1,6 +1,6 @@
 # Vigía diario (regla del usuario, 15/12): cada mañana avisa si
 #  - hay ramas con trabajo sin unir a main desde hace más de 2 días,
-#  - las pruebas de main están en rojo,
+#  - las pruebas de reglas de main están en rojo (las de pantalla, solo como aviso),
 #  - hay más de 2 trabajos abiertos a la vez.
 # Escribe el parte en una incidencia fija «Vigía diario» (una línea nueva cada día; GitHub manda aviso).
 name: Vigía diario
@@ -40,9 +40,12 @@ jobs:
             const runs = (await github.rest.actions.listWorkflowRuns({ owner, repo, workflow_id: 'pruebas.yml', branch: 'main', per_page: 5 })).data.workflow_runs;
             const ultima = runs.find(x => x.status === 'completed');
             const rojo = ultima && ultima.conclusion !== 'success';
+            /* las pruebas de pantalla no ponen en rojo la subida: se cuentan aparte, como aviso */
+            const pantalla = ultima && (await github.rest.actions.listJobsForWorkflowRun({ owner, repo, run_id: ultima.id })).data.jobs.find(j => /^Pantalla/.test(j.name));
             const avisos = [];
             if (paradas.length) avisos.push(`**${paradas.length} ramas paradas** (más de 2 días sin unir):\n` + paradas.map(x => '- ' + x).join('\n'));
-            if (rojo) avisos.push(`**Pruebas de main en rojo**: ${ultima.html_url}`);
+            if (rojo) avisos.push(`**Pruebas de reglas de main en rojo**: ${ultima.html_url}`);
+            if (pantalla && pantalla.conclusion === 'failure') avisos.push(`Pruebas de pantalla con fallos (avisan, no bloquean): ${pantalla.html_url}`);
             if (abiertas.length > 2) avisos.push(`**${abiertas.length} trabajos abiertos** (tope 2):\n` + abiertas.map(x => '- ' + x).join('\n'));
             const fecha = new Date().toISOString().slice(0, 10);
             const parte = `### Vigía ${fecha}\n` + (avisos.length ? avisos.join('\n\n') : 'Todo en orden: nada parado, pruebas en verde, como mucho 2 trabajos abiertos.')

@@ -1,5 +1,7 @@
 # Gobierno de AQVILA
 
+> **Archivo (22/12/2026).** Ya no se lee al empezar ni se actualiza. Las reglas y la meta de ahora están en `CLAUDE.md`.
+
 Cómo se organiza el trabajo. Reducido a propósito: ocho oficios, tres comandos y un cuadro para el usuario.
 
 ## Los oficios

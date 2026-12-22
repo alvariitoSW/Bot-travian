@@ -1,5 +1,6 @@
 # Pruebas y publicar (regla del usuario, 15/12): las pruebas pasan solas en GitHub, sin usar el PC del jugador.
-# - En cada subida a cualquier rama: jueces (lógica + recorrido en navegador con render por software).
+# - En cada subida a cualquier rama, dos clases (usuario, 22/12): las de REGLAS mandan (en rojo, no entra) y las de PANTALLA avisan:
+#   aquí no hay tarjeta gráfica y fallan por lentitud, así que no ponen en rojo la subida. Su informe y sus capturas se guardan.
 # - En main, además: pone solo el número de versión y las novedades (gobierno/publicar.mjs) y pasa la liga de bots largos.
 name: Pruebas y publicar
 
@@ -47,8 +48,22 @@ jobs:
           git commit -m "Publicar ${v#aqvila-}: número de versión y novedades"
           git push origin HEAD:main
 
-  pruebas:
+  reglas:
+    name: Reglas (mandan)
     runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Pruebas de reglas
+        run: node gobierno/jueces.mjs --rapido
+
+  pantalla:
+    name: Pantalla (avisa)
+    runs-on: ubuntu-latest
+    continue-on-error: true
     timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4

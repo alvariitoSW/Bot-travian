@@ -1,5 +1,7 @@
 # Vigía del cuadro de mando de AQVILA — cómo se trabaja (relevo del 20/11/2026)
 
+> **Archivo (22/12/2026).** Ya no se lee al empezar ni se actualiza. Las reglas y la meta de ahora están en `CLAUDE.md`.
+
 Esta página es lo primero que lee la **sesión fija del vigía**. Sustituye a «lo que dice tu primer mensaje», que se perdió al cambiar
 de sesión. El vigía es la sesión que atiende al usuario entre vueltas, aplica lo que pulsa en el cuadro, abre y cierra sesiones y
 mantiene al día `gobierno/TABLERO.md`, `gobierno/BITACORA.md`, `gobierno/lista.json` y `gobierno/cuadro.json`. **No cambia el código

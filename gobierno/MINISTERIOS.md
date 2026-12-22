@@ -1,5 +1,7 @@
 # Ministerios por área (en vigor desde el 23/11/2026)
 
+> **Archivo (22/12/2026).** Ya no se lee al empezar ni se actualiza. Las reglas y la meta de ahora están en `CLAUDE.md`.
+
 Pedido del usuario: reorganizar el gobierno en ministerios para quitar cuellos de botella. Es su excepción a «nada
 nuevo hasta la 1.0». **Decidido por él el 23/11**: mapa **A**; las reglas valen para **todas** las sesiones desde hoy;
 sin tope de gasto para montarlo, pero midiendo. El código del juego no se ha tocado.

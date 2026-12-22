@@ -2,7 +2,7 @@
 /* AQVILA — jueces: un solo comando que dice si el juego funciona.
    Uso:  node gobierno/jueces.mjs            (todo lo que cambió: JZ1, ver abajo)
          node gobierno/jueces.mjs --todo     (todo, aunque no haya cambiado nada: la subida final de la 1.0)
-         node gobierno/jueces.mjs --rapido   (solo la lógica, sin navegador)
+         node gobierno/jueces.mjs --rapido   (solo las reglas, sin navegador: las que mandan en GitHub)
          node gobierno/jueces.mjs --seguido  (una prueba detrás de otra, como antes de JZ1; para medir o si la máquina va justa)
          node gobierno/jueces.mjs --liga     (J20a: SOLO la liga, sin navegador ni guerra jugada: test/sim.test.js entero con sus bots de
               partida entera, el bot investigador y el de ajustes por nivel. Va aparte de la subida, que corre sim.test.js con
@@ -81,7 +81,7 @@ const bienMal = (r, n) => { const lineas = (r.stdout || '').split('\n').filter(l
 const ultima = r => (((r.stdout || '') + (r.stderr || '')).trim().split('\n').filter(Boolean).slice(-1)[0] || '').slice(0, 200);
 const LOGICA = [
   { id: 'politeia', nombre: 'Politeia (año político, sin pantalla)', f: 'test/politeia.test.mjs', t: 60000, lee: bienMal },   // PL1, 28/11
-  { id: 'politeia-ui', nombre: 'Politeia de pie (pantalla de la plaza)', f: 'test/politeia-ui.test.mjs', t: 180000, lee: bienMal },   // PL3, 28/11
+  { id: 'politeia-ui', nombre: 'Politeia de pie (pantalla de la plaza)', f: 'test/politeia-ui.test.mjs', t: 180000, pantalla: true, lee: bienMal },   // PL3, 28/11
   { id: 'sim', nombre: 'Pruebas de lógica (sin los bots de partida entera: van a la liga)', f: 'test/sim.test.js', t: 5400000, env: { SIM_SIN_BOTS: '1' }, lee: r => ((r.status === 0 ? r.stdout : r.stderr || r.stdout) || '').trim().split('\n').filter(Boolean).slice(r.status === 0 ? -1 : -6).join(' | ').slice(0, 400) },
   { id: 'sim-liga', nombre: 'Liga · pruebas de lógica con los bots de partida entera', f: 'test/sim.test.js', t: 5400000, liga: true, lee: r => ((r.status === 0 ? r.stdout : r.stderr || r.stdout) || '').trim().split('\n').filter(Boolean).slice(r.status === 0 ? -1 : -6).join(' | ').slice(0, 400) },
   // CM6: los % del cuadro y del menú del juego; también depende del tablero y de los .md que la memoria no sigue sola
@@ -128,7 +128,7 @@ function corre(args, timeout, env) {
 }
 /* J20a: la cola se prepara antes (memoria JZ1); las filas «solo» salen de ella y corren en aSolas(), ANTES que nada más */
 function preparaLogica() {
-  const filas = LOGICA.filter(p => !!p.liga === LIGA);   // J20a: la liga y la subida no se mezclan
+  const filas = LOGICA.filter(p => !!p.liga === LIGA && !(RAPIDO && p.pantalla));   // J20a: la liga y la subida no se mezclan; --rapido, solo reglas (sin navegador)
   /* si la prueba abre un navegador o recorre carpetas (o se marca con todo), depende de todo lo que se sirve */
   const huellaDe = p => { const c = cierre([p.f]), todo = !p.archivos && (p.todo || c.some(x => /\.m?js$/.test(x) && /playwright|readdirSync|readdir\(/.test(readFileSync(join(RAIZ, x), 'utf8'))));
     return huella([...c, ...(p.extra || []), ...(todo ? servido() : []), ...(p.archivos ? p.archivos() : []), 'gobierno/jueces.mjs', 'gobierno/jueces-cache.mjs']); };

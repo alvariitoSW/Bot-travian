@@ -1,5 +1,7 @@
 # Método mezclado: plan socialista + spec-kit (PROPUESTA SK1, 27/11/2026)
 
+> **Archivo (22/12/2026).** Ya no se lee al empezar ni se actualiza. Las reglas y la meta de ahora están en `CLAUDE.md`.
+
 **Sin aprobar.** Lo decide el usuario (pregunta en `partes/2026-11-27-SK1.md`). Hasta su «sí», `CLAUDE.md` §7 sigue igual.
 Pedido (literal, 27/11): «Lo probamos mezclar con nuestra forma de trabajo? Una opción a pero algo más mezclado».
 Ideas y textos tomados de **spec-kit** (github/spec-kit, licencia MIT): sus comandos `constitution`, `specify`, `clarify`,

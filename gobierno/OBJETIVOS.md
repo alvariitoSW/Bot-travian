@@ -1,5 +1,7 @@
 # AQVILA 1.0 — objetivos finales
 
+> **Archivo (22/12/2026).** Ya no se lee al empezar ni se actualiza. Las reglas y la meta de ahora están en `CLAUDE.md`.
+
 Aprobado por el usuario el 18/11/2026. **Esta página manda sobre el tablero.** Toda sesión la lee al empezar y dice a
 qué línea sirve su tarea. Si una tarea no sirve a ninguna, no se hace. Solo la cambia el usuario.
 

@@ -1,5 +1,7 @@
 # Bitácora de AQVILA
 
+> **Archivo (22/12/2026).** Ya no se lee al empezar ni se actualiza. Las reglas y la meta de ahora están en `CLAUDE.md`.
+
 Lo que el usuario ha pedido y decidido, y lo que espera algo suyo. Las tareas ya definidas están en `TABLERO.md`.
 Regla: lo nuevo se apunta aquí; cuando el usuario lo aprueba, pasa al tablero. Cómo se lleva: skill `bitacora`.
 La bitácora no es un diario: lo aplicado se resume. **Limpiada el 24/11/2026** (pedido literal: «Ahora quiero hacer una
