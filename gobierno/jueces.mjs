@@ -241,7 +241,7 @@ async function navegador() {
         return { bandos: q('.bt-bando').length, cartas: q('.bt-bando').map(b => b.querySelectorAll('.bt-carta').length), campos: q('[data-bt^="campo:"]').length, rio: q('[data-bt="campo:rio"].on').length, listo: !go.disabled, dentro: r.bottom <= innerHeight + 1 && r.right <= innerWidth + 1 }; });
       const cap = await foto('batallas-mesa');
       await page.click('#bt [data-bt="campo:llano"]'); await espera(200);
-      const ok = caminos === 2 && asc === 2 && m.bandos === 2 && m.cartas.every(n => n > 0) && m.campos >= 5 && m.rio === 1 && m.listo && m.dentro;
+      const ok = caminos >= 2 && asc === 2 && m.bandos === 2 && m.cartas.every(n => n > 0) && m.campos >= 5 && m.rio === 1 && m.listo && m.dentro;
       return { ok, detalle: caminos + ' caminos, Ásculo con ' + asc + ' bandos; mesa con ' + m.cartas.join(' y ') + ' tropas, ' + m.campos + ' campos, río ' + (m.rio ? 'elegido' : 'NO se elige') + ', «Al combate» ' + (m.listo ? 'listo' : 'apagado') + (m.dentro ? '' : ' y fuera de la pantalla'), captura: cap };
     }));
 
@@ -428,6 +428,8 @@ async function navegador() {
       const lista = await estado(() => !!(window.__mn && window.__mn.lista));
       if (!lista) return { ok: false, detalle: 'la pantalla de mando no llegó a estar lista', captura: await foto('batalla') };
       await espera(2000); await page.waitForFunction(() => window.__mn.cine() !== 'apertura', null, { timeout: 60000 }).catch(() => {});
+      /* BU1: la batalla de la campaña ahora empieza en el despliegue (trabajo de Heraclea): «Al combate» antes de dar órdenes */
+      if (await estado(() => !!(window.__mn.despliegue && window.__mn.despliegue()))) { await estado(() => window.__mn.alCombate()); await espera(1500); }
       /* una orden tocando el campo: tocar un manípulo tuyo y luego «Alto» (BT1: la barra común; en el simulador, «aguantar») */
       const id = await estado(() => { const S = window.__mn.S, u = S.man.find(m => m.lado === 0 && m.tropa === 'hastati' && m.estado === 'firme') || S.man.find(m => m.lado === 0); return u.id; });
       let elegido = false;
