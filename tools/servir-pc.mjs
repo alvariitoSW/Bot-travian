@@ -2,7 +2,7 @@
    Sirve la carpeta del juego y guarda las notas del botón «Esto está mal»: una foto (.jpg) y un texto (.json) por nota en
    C:\AQVILA\notas-taller (o la carpeta de NOTAS_TALLER). Solo escucha en este PC (127.0.0.1).
    Uso: node tools/servir-pc.mjs [carpeta del juego] [puerto]   (SIN_SW=1 apaga el service worker para ver los cambios al momento)
-   /combate abre directamente una batalla de infantería (pruebas). */
+   /combate abre directamente una batalla de infantería (pruebas). /combate?mini=hoplitas: un manípulo de hastati contra 120 de esa tropa (la escena de 20 s). */
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -45,7 +45,7 @@ http.createServer((req, res) => {
     res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }); return res.end(JSON.stringify(l));
   }
   if (p === '/combate') {   /* atajo de pruebas: el juego abre directamente una batalla de infantería en vivo */
-    const h = fs.readFileSync(path.join(raiz, 'index.html'), 'utf8').replace('</body>', `<script>(function e(){ if (!window.UIMando || !window.UIMando.abrir || !document.querySelector('#menu .pa-losa')) return setTimeout(e, 500); setTimeout(function(){ var x=[{hastati:480,principes:480,triarii:240},{hoplitas:960,falange:480}]; x.pueblo='roma'; x.pueblos=['roma','tarento']; window.UIMando.abrir({semilla:3,desplegar:/[?&]desplegar/.test(location.search),campo:(/[?&]campo=(\\w+)/.exec(location.search)||[])[1]||'llano',ejercitos:x}, function(){ location.reload(); }); }, 800); })();</script>${COMENTAR}`);
+    const h = fs.readFileSync(path.join(raiz, 'index.html'), 'utf8').replace('</body>', `<script>(function e(){ if (!window.UIMando || !window.UIMando.abrir || !document.querySelector('#menu .pa-losa')) return setTimeout(e, 500); setTimeout(function(){ var mi=(/[?&]mini=(\\w+)/.exec(location.search)||[])[1], x=mi?[{hastati:120},{}]:[{hastati:480,principes:480,triarii:240},{hoplitas:960,falange:480}]; if(mi)x[1][mi]=120; x.pueblo='roma'; x.pueblos=['roma','tarento']; window.UIMando.abrir({semilla:3,desplegar:/[?&]desplegar/.test(location.search),campo:(/[?&]campo=(\\w+)/.exec(location.search)||[])[1]||'llano',ejercitos:x}, function(){ location.reload(); }); }, 800); })();</script>${COMENTAR}`);
     res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' }); return res.end(h);
   }
   if (p.endsWith('/')) p += 'index.html';

@@ -449,7 +449,6 @@
     const mezclaAng = (a, b, k) => { let d = b - a; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; return a + d * k; };
 
     /* UNA-5 · el empuje a oleadas (como en el muro): el bloque trabado va y viene medio paso, cada manípulo a su compás; las de detrás, con retraso */
-    const ola = (u, fila) => Math.sin(Tv * 1.5 + u.id * 1.7 - fila * 0.45) * 0.28 * TALLA;
     /* mueve las figuras hacia su sitio. dt = segundos de batalla (0 en pausa); salto = colocarlas ya (tras saltar tiempo) */
     /* BT2 · cara a cara, sin meterse unos en otros. El simulador lleva bloques: al chocar (y más al cargar de lado) los rectángulos se
        montan unos metros y las figuras de los dos bandos se mezclaban en un amasijo. Aquí, solo en lo que se ve, cada pareja trabada se
@@ -517,6 +516,25 @@
         }
       }
     }
+    /* LU1: toda muerte pasa por aquí (alMorir: para medir con tools/mide-lucha.mjs, antes de que el rival «dé» el golpe) */
+    let alMorir = null;
+    function matar(f, salto) { if (!salto && alMorir) alMorir(f, Tv); f.est = 1; f.t0 = Tv; if (salto) f.t0 = Tv - 9; else if (LUCHA) LUCHA.muere(f, Tv); }
+    function quitar(m, u, i, salto) {
+      const cols = Math.max(1, Math.round(Math.sqrt(m.vivos.length * Sim.frente(u) / Math.max(1, Sim.fondo(u))))), f = m.vivos[i];
+      let j = i; for (; j + cols < m.vivos.length; j += cols) m.vivos[j] = m.vivos[j + cols];   /* el hueco lo cubre el de detrás en su hilera */
+      const cola = m.vivos.pop(); if (j < m.vivos.length) m.vivos[j] = cola;
+      matar(f, salto); if (!salto && entorno && entorno.golpe && f.nv < 2) entorno.golpe(f.x, f.z, 1.2 * TALLA, f.yaw || 0, 0.3);   /* UNA-5: el que cae levanta polvo */
+    }
+    /* LU1 · «quien cae, cae de un golpe» (paso 1 del plan, 22/12). Cuando el simulador quita hombres a un bloque trabado, nadie cae al azar:
+       queda a deber, y muere el primero de su primera fila al que le entra un golpe del rival (js/gfx/lucha.js marca d.pegado al llegar).
+       El simulador sigue decidiendo cuántos mueren; solo cambia cuándo y quién. Si en ESPERA_GOLPE s no llega ningún golpe, cae como antes */
+    const ESPERA_GOLPE = 3, cobrado = new WeakMap();
+    function golpeQueEntra(m) {
+      for (const g of m.vivos) { if (!g.lucha || g.est !== 0) continue;
+        for (const f of figs) { const d = f.du; if (f.est !== 0 || !d || d.rival !== g || !d.pegado || (d.st !== 'golpe' && d.st !== 'empuje')) continue;
+          if (cobrado.get(d) === d.t0) continue; cobrado.set(d, d.t0); return g; } }
+      return null;
+    }
     function colocar(dt, salto) {
       const al = Math.max(0, Math.min(1, acum / PASO));
       apartar(al);
@@ -526,19 +544,20 @@
         let quiero = u.estado === 'caida' ? 0 : u.n <= 0 ? 0 : Math.max(1, Math.ceil(u.n / m.por - 0.35));
         if (u.estado === 'fuera') { for (const f of m.vivos) f.est = 2; m.vivos = []; continue; }
         const lucha = !!(S.cont && S.cont[u.id] && S.cont[u.id].length);
+        if (lucha && LUCHA && !salto && m.vivos.length > quiero && Tv - (m.tDebe ?? Tv) < ESPERA_GOLPE) {
+          m.tDebe ??= Tv;
+          for (let g; m.vivos.length > quiero && (g = golpeQueEntra(m));) quitar(m, u, m.vivos.indexOf(g), false);
+          if (m.vivos.length > quiero) quiero = m.vivos.length; else m.tDebe = null;
+        } else if (m.vivos.length <= quiero) m.tDebe = null;
         while (m.vivos.length > quiero) {
           const cols = Math.max(1, Math.round(Math.sqrt(m.vivos.length * Sim.frente(u) / Math.max(1, Sim.fondo(u)))));
           const i = lucha ? Math.floor(Math.random() * Math.min(cols, m.vivos.length)) : Math.floor(Math.random() * m.vivos.length);
-          const f = m.vivos[i];
-          // El hueco lo cubre el de detrás en su misma hilera. El resto no se mueve.
-          let j=i;for(;j+cols<m.vivos.length;j+=cols)m.vivos[j]=m.vivos[j+cols];
-          const cola=m.vivos.pop();if(j<m.vivos.length)m.vivos[j]=cola;
-          f.est = 1; f.t0 = Tv; if (salto) f.t0 = Tv - 9; else if (LUCHA) LUCHA.muere(f, Tv); if (!salto && entorno && entorno.golpe && f.nv < 2) entorno.golpe(f.x, f.z, 1.2 * TALLA, f.yaw || 0, 0.3);   /* UNA-5: el que cae levanta polvo (como en el muro) */
+          quitar(m, u, i, salto);
         }
         const F = Sim.frente(u), Df = Sim.fondo(u), c = Math.cos(pa), s = Math.sin(pa), yaw = yawDe(pa), n = m.vivos.length, roto = !vivo(u);
         const tira = u.tirando >= 0, rapido = /^(elefantes|equites|numidas|jinetes|tesalios|general)$/.test(u.tropa);
         for (let i = 0; i < n; i++) {
-          const f = m.vivos[i], [lx0, ly0, fila, su0] = sitio(m, u, i, n, F, Df), su = lucha && !roto ? su0 * 0.35 : su0, lx = lx0 + f.jx * su * 2,   /* BT2: trabados, las filas se aprietan (sin desorden de marcha) */ ly = ly0 + f.jy * su * 2 + (lucha && !roto ? ola(u, fila)*(fila?.6:.2) : 0);
+          const f = m.vivos[i], [lx0, ly0, fila, su0] = sitio(m, u, i, n, F, Df), su = lucha && !roto ? su0 * 0.35 : su0, lx = lx0 + f.jx * su * 2,   /* BT2: trabados, las filas se aprietan (sin desorden de marcha) */ ly = ly0 + f.jy * su * 2;   /* LU1: sin la ola que mecía el bloque (Ale: «parece que se empujan») */
           const tx = px + lx * s + ly * c, ty = py - lx * c + ly * s, TX = tx, TZ = -ty;
           const k = salto || dt <= 0 ? (salto ? 1 : 0) : 1 - Math.exp(-dt * 5 * (f.marcha === 2 ? 0.7 + 0.6 * f.vr[0] : 1));   /* BT7: a la carrera, unos se adelantan y otros se retrasan */
           if(salto)f.px=null;
@@ -1978,7 +1997,7 @@
     requestAnimationFrame(t => { antes = t; raf = requestAnimationFrame(cuadro); }); arrancar();
 
     /* ganchos para las pruebas y las capturas (a pocos fotogramas por segundo todo funciona igual) */
-    const gancho = window.__mn = {
+    const gancho = window.__mn = { figuras: () => figs, alMorir: cb => { alMorir = cb; },
       get lista() { return lista; }, get cerrado() { return cerrado; }, get S() { return S; }, Sim,
       estado: () => ({ nitidez: escRes, t: S.t, fin: S.fase === 'fin', res: S.resultado, sel: sel.slice(), pausa: S.pausa, vel, cam: Object.assign({}, cam), tri: renderer.info.render.triangles, llamadas: renderer.info.render.calls,
         figuras: figs.filter(f => f.est === 0).length, caidas: figs.filter(f => f.est === 1).length, niveles: [0, 1, 2, 3].map(k => figs.filter(f => f.est !== 2 && f.nv === k).length) }),

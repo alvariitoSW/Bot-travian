@@ -323,7 +323,13 @@ export function desviar(arma,vecinos,prev){
 // Resolver primero la separación de cuerpos y el espacio para las manos.
 // El pequeño paso de ajuste mueve también casco, capa y sombra; nunca
 // cambia el estado estratégico ni la posición guardada del manípulo.
-const CEDE=2.4,CEDE_SUELTO=12;   // metros por segundo: trabado, y en marcha o huyendo
+const CEDE=2.4,APURO=12;   // metros por segundo: lo normal, y con la mano metida en otro cuerpo
+/* Quien huye o se recoloca corre hacia su puesto, pero con peso: no pasa de
+   MARCHA metros por segundo ni cambia de rumbo de golpe. Quien espera parado
+   solo se aparta un paso, y es el que corre quien lo rodea. */
+const MARCHA=5.2,INERCIA=11,RODEA=1.3;
+// Al cruzarse: lo que se desvía el que corre, lo que se aparta el que espera y a qué paso vuelve luego a su sitio.
+const ESQUIVA=1.2,APARTA=.9,VUELVE=1.2;
 /* Apoyos. Cada pie se queda clavado donde pisó mientras el cuerpo se mueve
    encima. Cuando la cadera se aleja más de la correa, ese pie da un paso
    corto, levantándose, hasta el sitio que le pide la postura. Nunca van los
@@ -356,7 +362,7 @@ export function apoyar(estado,metas,sc,dt,vx=0,vz=0,libre=false){
     return [p.x-x,alza,p.z-z];
   })});
 }
-function separar(gente,anterior,dt,inercia){
+function separar(gente,anterior,dt,inercia,rastro){
   // Al ceder ante un golpe se puede entrar en otra celda. La lista de
   // vecinos debe seguir el movimiento del grupo, incluso en una melé.
   const red=new Map(),pares=[];
@@ -364,6 +370,24 @@ function separar(gente,anterior,dt,inercia){
   for(const h of gente){
     const v=anterior.get(h.id);
     h.dx=inercia?0:(v?.dx||0)*ret;h.dz=inercia?0:(v?.dz||0)*ret;
+    h.ix=h.iz=h.ux=h.uz=h.lado=0;h.asta=null;
+    if(inercia&&h.arma&&(h.suelto||h.anda)){
+      const u=rastro.get(h.id)?.u,l=h.arma.largo+h.arma.cola;
+      if(u&&l>1.3&&l<4&&u[0]*u[0]+u[2]*u[2]>.05)h.asta=u;
+    }
+    // Frenar primero la intención. Partir de donde se le vio, que estaba
+    // libre, deja choques pequeños en lugar de un empujón de medio metro.
+    const p=inercia&&dt>0&&h.suelto&&!h.nuevo&&rastro.get(h.id);
+    if(p){
+      const x=h.x-p.x,z=h.z-p.z;
+      if(x*x+z*z<4){
+        const e=Math.exp(-dt*INERCIA);
+        const vx=x*(1-e)+p.vx*dt*e,vz=z*(1-e)+p.vz*dt*e;
+        const l=Math.hypot(vx,vz),k=Math.min(1,(h.corre?MARCHA:VUELVE)*dt*h.sc/(l||1)),L=Math.hypot(x,z);
+        if(h.corre&&L>.004){h.ux=x/L;h.uz=z/L;}
+        h.dx=h.ix=vx*k-x;h.dz=h.iz=vz*k-z;
+      }
+    }
   }
   anterior.clear();
   function vecinos(){
@@ -378,16 +402,44 @@ function separar(gente,anterior,dt,inercia){
       red.get(k).push(h);
     }
   }
+  // Abrir calle antes del choque. El que corre se desvía hacia el hueco y el
+  // que espera se aparta un paso hacia el otro lado.
+  if(inercia&&dt>0&&gente.some(h=>h.ux||h.uz)){
+    vecinos();
+    for(let i=0;i<pares.length;i+=2){
+      let a=pares[i],b=pares[i+1];
+      if(a.corre===b.corre||!a.suelto||!b.suelto)continue;
+      if(b.corre)[a,b]=[b,a];
+      const x=b.x+b.dx-a.x-a.dx,z=b.z+b.dz-a.z-a.dz,av=x*a.ux+z*a.uz,la=x*a.uz-z*a.ux,an=1.05*a.sc;
+      if(av<-.2||av>2.2||Math.abs(la)>an||!(a.ux||a.uz))continue;
+      const w=(1-Math.abs(la)/an)*(1-Math.max(0,av)/2.6),s=la>=0?1:-1;
+      a.lado-=s*w;
+      b.px=(b.px||0)+a.uz*s*w;b.pz=(b.pz||0)-a.ux*s*w;
+    }
+    const e=Math.exp(-dt*9);
+    for(const h of gente){
+      const p=rastro.get(h.id);if(!p||!h.suelto||h.nuevo)continue;
+      let x=0,z=0;
+      if(h.corre){const v=Math.max(-1,Math.min(1,h.lado*1.6))*ESQUIVA;x=h.uz*v;z=-h.ux*v;}
+      else if(h.px||h.pz){const l=Math.hypot(h.px,h.pz),v=Math.min(1,l*1.6)*APARTA/l;x=h.px*v;z=h.pz*v;}
+      p.ex=(p.ex||0)*e+x*(1-e);p.ez=(p.ez||0)*e+z*(1-e);
+      h.dx+=p.ex*dt;h.ix+=p.ex*dt;h.dz+=p.ez*dt;h.iz+=p.ez*dt;
+    }
+  }
+  function ceder(h,v){
+    const k=Math.min(1,(v*Math.max(0,dt)+.004)*h.sc/(Math.hypot(h.qx,h.qz)||1));
+    h.dx=h.ix+h.qx*k;h.dz=h.iz+h.qz*k;
+  }
   let cambio=0;
-  function alejar(a,b,p,q,r){
+  function alejar(a,b,p,q,r,fuerza=.507){
     const x=p[0]+a.dx-q[0]-b.dx,z=p[2]+a.dz-q[2]-b.dz,d2=x*x+z*z;
     if(d2>=r*r)return;
     const d=Math.sqrt(d2);
-    const f=.507*(r-d)/(d||1);
+    const f=fuerza*(r-d)/(d||1);
     cambio=Math.max(cambio,r-d);
     const dx=d?x*f:f,dz=z*f;
     // Quien acaba de entrar en el plano busca sitio entre los que ya estaban.
-    const w=a.nuevo===b.nuevo?1:a.nuevo?2:0;
+    const w=a.nuevo!==b.nuevo?(a.nuevo?2:0):a.corre===b.corre?1:a.corre?RODEA:2-RODEA;
     a.dx+=dx*w;a.dz+=dz*w;b.dx-=dx*(2-w);b.dz-=dz*(2-w);
   }
   function apartar(a,b){
@@ -411,6 +463,18 @@ function separar(gente,anterior,dt,inercia){
         alejar(a,b,p,[v.a[0]+t*dx,0,v.a[2]+t*dz],Math.sqrt(r2));
     }
   }
+  // Nadie se mete en el asta tumbada de un compañero: girarla después no
+  // basta cuando otro cierra el paso por el lado contrario.
+  function librar(a,b){
+    const q=a.asta,p=a.arma.p;
+    const x=b.c[0]+b.dx-p[0]-a.dx,z=b.c[2]+b.dz-p[2]-a.dz;
+    const t=Math.max(-a.arma.cola,Math.min(a.arma.largo,(x*q[0]+z*q[2])/(q[0]*q[0]+q[2]*q[2])));
+    const y=p[1]+q[1]*t;
+    if(Math.abs(t)<.3||y>1.72*b.sc)return;
+    const o=[p[0]+q[0]*t,0,p[2]+q[2]*t];
+    alejar(a,b,o,b.c,.3*b.sc,.3);
+    if(b.escudo&&Math.abs(y-b.escudo[1])<.6*b.sc)alejar(a,b,o,b.escudo,.3*b.sc,.3);
+  }
   // Un grupo que entra a la vez en el plano necesita más vueltas.
   const vueltas=inercia&&gente.some(h=>h.nuevo)?60:22;
   for(let n=0;n<vueltas;n++){
@@ -424,22 +488,71 @@ function separar(gente,anterior,dt,inercia){
       if(b.escudo)alejar(b,a,b.escudo,a.c,.58*s);
       if(n>1){
         apartar(a,b);apartar(b,a);
+        if(a.asta)librar(a,b);
+        if(b.asta)librar(b,a);
         if(a.arma&&b.arma)alejar(a,b,a.arma.p,b.arma.p,.24*s);
       }
     }
     if(n>=3&&cambio<.003)break;
   }
+  // Compañeros a menos de un brazo de distancia.
+  if(inercia)for(let i=0;i<pares.length;i+=2){
+    const a=pares[i],b=pares[i+1],r=1.7*a.sc;
+    if((a.x+a.dx-b.x-b.dx)**2+(a.z+a.dz-b.z-b.dz)**2<r*r){a.cerca++;b.cerca++;}
+  }
   for(const h of gente){
     if(inercia&&!h.nuevo){
       // Un hombre cede el sitio con un paso, nunca de un salto.
-      const l=Math.hypot(h.dx,h.dz),k=Math.min(1,((h.suelto?CEDE_SUELTO:CEDE)*Math.max(0,dt)+.004)*h.sc/(l||1));
-      h.dx*=k;h.dz*=k;
+      h.qx=h.dx-h.ix;h.qz=h.dz-h.iz;ceder(h,h.corre?MARCHA:CEDE);
     }
+  }
+  // Si aun así la mano queda dentro de otro cuerpo, salir de ahí es lo primero.
+  if(inercia&&dt>0){
+    const dentro=(a,b)=>{
+      if(!a.arma)return false;
+      const p=[a.arma.p[0]+a.dx-b.dx,a.arma.p[1],a.arma.p[2]+a.dz-b.dz];
+      return b.vol.some(v=>intrusion(p,p,a.arma.r+.004,v)>0);
+    };
+    const apuro=new Set();
+    for(let i=0;i<pares.length;i+=2){
+      const a=pares[i],b=pares[i+1];
+      if(dentro(a,b)||dentro(b,a))apuro.add(a).add(b);
+    }
+    for(const h of apuro)if(!h.nuevo)ceder(h,h.suelto?APURO:APURO/2);
+  }
+  for(const h of gente){
     const dx=h.dx,dz=h.dz;
     if(Math.abs(dx)+Math.abs(dz)<.001)continue;
     anterior.set(h.id,{dx,dz});
     trasladar(h,dx,dz);
   }
+}
+
+/* Asta de quien no está golpeando. Entre compañeros se lleva empinada, todo
+   lo que permite el suelo, y gira con peso: nunca salta de un gesto a otro.
+   La pica queda fuera: se maneja con las dos manos y en formación cerrada. */
+const GIRO=9,ALZADA=.94;   // radianes por segundo, y seno de la inclinación máxima
+function llevar(a,p,dt){
+  const h=a.dueno,total=a.largo+a.cola;
+  if(!p||dt<=0||total<1.3||total>4)return;
+  const libre=h.suelto||h.anda;
+  p.k=(p.k||0)+((libre&&h.cerca>(p.k>.5?0:1)?1:0)-(p.k||0))*(1-Math.exp(-dt*(libre?6:14)));
+  let u=a.dir;
+  if(p.k>.01){
+    const y=Math.min(ALZADA,(a.p[1]-a.suelo-.01)/a.cola);
+    if(y>u[1]){
+      const l=Math.hypot(u[0],u[2])||1,m=Math.sqrt(1-y*y)/l;
+      u=unidad(mas(mas([0,0,0],u,1-p.k),[u[0]*m,y,u[2]*m],p.k));
+    }
+  }
+  if(p.u&&libre){
+    const c=Math.max(-1,Math.min(1,dot(p.u,u))),g=Math.acos(c),max=GIRO*dt;
+    if(g>max&&g<3){
+      const t=unidad(mas(u,p.u,-c));
+      u=mas(mas([0,0,0],p.u,Math.cos(max)),t,Math.sin(max));
+    }
+  }
+  a.dir=u;
 }
 
 function trasladar(h,dx,dz){
@@ -456,7 +569,7 @@ function trasladar(h,dx,dz){
 // La corrección devuelta por desplazamiento() es solo la de este fotograma y
 // quien llama la guarda en la posición del soldado.
 export function crearContactos({inercia=false}={}){
-  const apoyos=new Map(),gente=[],pasos=new Map(),cuadros=[],celdas=new Map();
+  const rastro=new Map(),apoyos=new Map(),gente=[],pasos=new Map(),cuadros=[],celdas=new Map();
   let memoria=new Map(),poses=new Map();
   const clave=(x,z)=>Math.floor(x/4)*65536+Math.floor(z/4);
   const poner=(id,a,b,r,tipo,anterior,planos)=>{
@@ -481,7 +594,7 @@ export function crearContactos({inercia=false}={}){
     const E=datos.escudo,vol=[],puntos=new Set();
     const tabla=E&&posarEscudo(E,q=>mundo(mano(E.h,q)),sc);
     if(tabla)vol.push(tabla);
-    const h={id,nuevo:!!nuevo,suelto,M,o,x:M[o+12],z:M[o+14],sc,sombra,c:mundo([0,1,0]),escudo:tabla?.a,vol,puntos};
+    const h={id,nuevo:!!nuevo,suelto,anda,cerca:0,corre:suelto&&anda,M,o,x:M[o+12],z:M[o+14],sc,sombra,c:mundo([0,1,0]),escudo:tabla?.a,vol,puntos};
     const hueso=k=>{
       const q=datos.puntos.get(k);
       return q&&mundo(mano(q.h,q.s));
@@ -514,7 +627,7 @@ export function crearContactos({inercia=false}={}){
     const local=v=>unidad([0,4,8].map(j=>v[0]*M[o+j]+v[1]*M[o+j+1]+v[2]*M[o+j+2]));
     const largo=Math.sqrt(dot(eje,eje));
     puntos.add(p);
-    h.arma={id,tr,i,p,puno,dir,local,r:(a.largo>1?.031:.042)*sc,largo,cola:largo*a.cola/a.largo,suelo:.026*sc,dueno:h,resbala:inercia};
+    h.arma={id,tr,i,p,puno,dir,gesto:dir,local,r:(a.largo>1?.031:.042)*sc,largo,cola:largo*a.cola/a.largo,suelo:.026*sc,dueno:h,resbala:inercia};
     cuadros.push(h.arma);
   }
   // Quien queda fuera del encuadre no se dibuja, pero sigue ocupando su sitio.
@@ -541,6 +654,20 @@ export function crearContactos({inercia=false}={}){
       h.tr.pies(h.i,local(s.sale[0]),local(s.sale[1]));
     }
     for(const id of apoyos.keys())if(!vistos.has(id))apoyos.delete(id);
+  }
+  // Dónde se ha dibujado a cada hombre y a qué velocidad iba.
+  function seguir(dt,actual){
+    const vistos=new Set();
+    for(const h of gente){
+      const x=h.M[h.o+12],z=h.M[h.o+14],p=rastro.get(h.id);
+      vistos.add(h.id);
+      if(!p){rastro.set(h.id,{x,z,vx:0,vz:0});continue;}
+      if(dt>0){const l=Math.hypot(x-p.x,z-p.z),k=l<1?1/dt:0;p.vx=(x-p.x)*k;p.vz=(z-p.z)*k;}
+      p.x=x;p.z=z;
+      const v=h.arma&&actual.get(h.id);
+      p.u=v?unidad(resta(v.b,v.a)):null;
+    }
+    for(const id of rastro.keys())if(!vistos.has(id))rastro.delete(id);
   }
   function pasada(orden){
     celdas.clear();
@@ -602,6 +729,7 @@ export function crearContactos({inercia=false}={}){
       if(obstaculos(mas(a.p,a.dir,-a.cola),mas(a.p,a.dir,a.largo),a.r,otras)>.002)crucesAntes++;
       // Comprobar el resultado contra todas las protecciones. Si no hay
       // salida, cede el combatiente entero en la siguiente pasada.
+      a.clavada=v.fondo>.001;   // se vería dentro de alguien: puede apartarse algo más
       if(v.coste){
         atrapadas.add(a);fallos.set(a,vecinos);
         if(v.cruza||Array.from(vecinos).some(b=>b.anterior&&cruzaEntre(v.a,v.b,a.anterior,b,a.r+b.r)))pendientes++;
@@ -626,8 +754,11 @@ export function crearContactos({inercia=false}={}){
       }
       if(v.antes>.002)antes++;
       if(v.fondo>.00001){despues++;mayor=Math.max(mayor,v.fondo);}
-      if(v.x||v.y){
-        const d=a.local(a.dir),u=a.local(v.u),w=Math.sqrt(2+2*dot(d,u));
+      if(v.x||v.y||a.dir!==a.gesto){
+        let d=a.local(a.gesto);const u=a.local(v.u);
+        // Media vuelta exacta: el eje no está definido. Basta con ladearlo un poco.
+        if(dot(d,u)<-.99999)d=unidad(mas(d,Math.abs(d[1])>.9?[1,0,0]:[0,1,0],.01));
+        const w=Math.sqrt(2+2*dot(d,u));
         giros.push([a,[...cruz(d,u).map(x=>x/w),w/2]]);
         desvios++;
       }
@@ -639,8 +770,11 @@ export function crearContactos({inercia=false}={}){
   const coste=r=>r.datos.despues*100+r.datos.pendientes*5+r.datos.mayor;
   function resolver(dt=1/30){
     for(const a of cuadros)a.retorno=Math.exp(-Math.max(0,dt)*9);
-    separar(gente,pasos,dt,inercia);
-    if(inercia)plantar(Math.max(0,dt));
+    separar(gente,pasos,dt,inercia,rastro);
+    if(inercia){
+      plantar(Math.max(0,dt));
+      for(const a of cuadros)llevar(a,rastro.get(a.id),dt);
+    }
     let r=pasada(cuadros);
     if(r.atrapadas.size){
       // Si el primer atacante bloqueó todas las salidas del segundo,
@@ -669,7 +803,7 @@ export function crearContactos({inercia=false}={}){
           }
         }
         const k=intento===1?-1:1;
-        buscar: for(const d of inercia?[.03,.06,.11,.2]:[.055,.13,.24,.39])for(const lado of [0,k,-k,2,-2,3,-3,4]){
+        buscar: for(const d of inercia?(a.clavada?[.03,.06,.11,.2,.32,.45]:[.03,.06,.11,.2]):[.055,.13,.24,.39])for(const lado of [0,k,-k,2,-2,3,-3,4]){
           const ang=lado*Math.PI/4+intento*.31,c=Math.cos(ang),s=Math.sin(ang);
           const dx=d*(-x*c+z*s),dz=d*(-z*c-x*s);
           const p=mas(a.p,[dx,0,dz],1);
@@ -689,7 +823,53 @@ export function crearContactos({inercia=false}={}){
         r=prueba;
       }else for(const c of cambios)trasladar(c.h,-c.dx,-c.dz);
     }
+    // Si hay un puño atrapado, ceder los dos. Probar solo la separación
+    // relativa primero. El escudo propio se mueve con la mano. Verificar de
+    // nuevo el grupo completo antes de aceptar el paso de los dos soldados.
+    if(inercia&&r.datos.despues){
+      const porId=new Map(gente.map(h=>[h.id,h]));
+      for(const a of [...r.fallos.keys()]){
+        const cerca=r.fallos.get(a),actual=r.actual.get(a.id);
+        if(!cerca||!actual)continue;
+        let tope=0,contra=null;
+        for(const b of cerca){
+          if(b.id===a.id)continue;
+          const d=intrusion(actual.a,actual.b,a.r,b);
+          if(d>tope){tope=d;contra=porId.get(b.id);}
+        }
+        if(!contra||tope<.00001)continue;
+        const h=a.dueno,ang=Math.atan2(a.p[2]-contra.c[2],a.p[0]-contra.c[0]);
+        const libres=[],mios=[],suyos=[];
+        for(const b of cerca)(b.id===a.id?mios:b.id===contra.id?suyos:libres).push(b);
+        const orden=[a,...cuadros.filter(q=>q!==a)];
+        let ensayos=0;
+        buscar: for(const d of [.04,.09,.15,.21])for(const lado of [0,1,-1,2,-2,3,-3,4]){
+          const x=d*Math.cos(ang+lado*Math.PI/4),z=d*Math.sin(ang+lado*Math.PI/4);
+          const desplaza=(p,k)=>[p[0]+x*k,p[1],p[2]+z*k];
+          const p=desplaza(a.p,1);
+          if(obstaculos(p,p,a.r,libres))continue;
+          const prueba=[...libres];
+          for(const b of mios)prueba.push({...b,a:desplaza(b.a,1),b:desplaza(b.b,1)});
+          for(const b of suyos)prueba.push({...b,a:desplaza(b.a,-1),b:desplaza(b.b,-1)});
+          if(obstaculos(p,p,a.r,prueba))continue;
+          if(desviar({...a,p,anterior:null},prueba,null).fondo>.00001)continue;
+          trasladar(h,x,z);trasladar(contra,-x,-z);
+          const otro=pasada(orden);
+          if(coste(otro)<coste(r)){
+            for(const [s,k] of [[h,1],[contra,-1]]){
+              const off=pasos.get(s.id);
+              pasos.set(s.id,{dx:(off?.dx||0)+k*x,dz:(off?.dz||0)+k*z});
+            }
+            r=otro;
+            break buscar;
+          }
+          trasladar(h,-x,-z);trasladar(contra,x,z);
+          if(++ensayos>=4)break buscar;
+        }
+      }
+    }
     for(const [a,q] of r.giros)a.tr.desvia(a.i,a.puno,q);
+    if(inercia)seguir(dt,r.actual);
     memoria=r.actual;
     poses=new Map(gente.map(h=>[h.id,h.vol]));
     informe={...r.datos,impactos:r.impactos,conflictos:Array.from(r.fallos,([a,vecinos])=>{
