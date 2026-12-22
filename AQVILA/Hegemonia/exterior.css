@@ -1,0 +1,119 @@
+/* Cartografía y consejo exterior */
+#mandoMar,#informeMar{position:absolute;z-index:4;right:calc(var(--orilla) + 18px);display:flex;gap:12px}
+#mandoMar{top:17px}
+#informeMar{bottom:calc(var(--pieMar) + 15px);max-width:min(455px,calc(100% - var(--orilla) - 195px));flex-direction:column;align-items:flex-end}
+.capasMar,.abrirExt,.titularMar,.abrirDiario,.claveMar,.soberania,.convoyExt,.urnaMar,.listaExt,.tesoroExt,.lineaExt{display:flex;align-items:center}
+.capasMar{padding:4px}
+.capasMar button,.abrirExt{height:42px;padding:0 12px;font-weight:600;font-size:13px;border-radius:4px;gap:7px}
+.abrirExt{height:52px;padding:0 17px;color:var(--oro);font:700 14px Cinzel,Georgia;position:relative}
+.abrirExt i{width:7px;height:7px;border-radius:50%;background:#fdba5b;box-shadow:0 0 7px #ffc060}
+.marActual,.activoMil{box-shadow:inset 0 0 0 1px #e1ba7d78;background:#e1ba7d22;color:var(--oro)}
+.titularMar{padding:0 10px 0 0;max-width:100%;overflow:hidden}
+.portadaMar{padding:9px 16px;justify-content:start;text-align:left;max-width:100%;min-width:0}
+.portadaMar small{display:block;color:var(--oro);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.065em;margin-bottom:2px}
+.portadaMar b{font-size:13px;line-height:1.35;font-weight:500;display:block}
+.abrirDiario{font-size:13px;color:var(--oro);border-left:1px solid var(--linea);padding:10px 6px 10px 13px}
+.claveMar{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:8px;background:#10212eef;border-radius:4px;border:1px solid var(--linea);font-size:12px}
+.claveMar button{gap:4px;justify-content:start}
+.siglaMar,.estandarteMapa i{background:linear-gradient(130deg,#ffffff22,#00000026),var(--pabellon);box-shadow:inset 0 0 0 1px #ffdead90;color:#fff4d8;text-shadow:0 1px 3px #312217;display:inline-grid;place-items:center;flex:none;width:25px;height:27px;font:700 14px Georgia;border-radius:3px 3px 11px 11px}
+.estandarteMapa{position:absolute;pointer-events:auto;left:0;top:0;z-index:3;gap:0;filter:drop-shadow(0 2px 3px #00101886);border:1px solid #edcb95bd;border-radius:4px;background:#0d202a;color:#fff1cf}
+.estandarteMapa i{border-radius:3px 0 0 3px;width:21px;height:21px;font-size:13px}
+.estandarteMapa b{font:700 12px/1.2 "Segoe UI",sans-serif;padding:0 5px}
+.estandarteMapa:hover:not(:disabled){background:#704d2e;border-color:#fffbe0;z-index:5}
+.estandarteMapa.hostil{box-shadow:0 0 0 2px #f6643e,0 0 13px #fa610e}
+.estandarteMapa.cargaMapa{border-color:#f1d08e}
+.ciudadLiga.dominioMapa{border-color:var(--dominio);box-shadow:0 0 0 1px var(--dominio);background:#101f2a}
+.ciudadLiga.dominioMapa i{background:var(--dominio);color:white;width:16px;height:16px;font:700 11px Georgia}
+.estadoMar{margin:-5px 0 0}
+.soberania{gap:8px;width:100%;padding:0 0 6px;font-size:13px;border-bottom:1px solid var(--linea)}
+.soberania span{margin-left:auto;color:var(--gris)}
+.avanzaMar{color:#ffb18e;font-size:13px;padding:6px 0}
+.exterior{width:min(1040px,96vw);font-size:14px}
+.exterior .portada.conFoto{padding:28px 55px 17px 22px;background:linear-gradient(95deg,#10222bf2,transparent),linear-gradient(0deg,#11242ccc,#10202822),var(--imagen) center 55%/cover}
+.exterior .contenido{padding:0}
+.exterior .contenido>*{margin:0}
+.exterior .pestMil{padding:0 14px}
+.potenciasExt{display:grid;grid-template-columns:190px minmax(0,1fr)}
+.potenciasExt nav{border-right:1px solid var(--linea);background:#061a2388}
+.potenciasExt nav button{text-align:left;padding:13px 10px 13px 14px;display:flex;width:100%;justify-content:start;gap:9px;border-bottom:1px solid #edca8426}
+.potenciasExt nav button strong{margin-left:auto;font-size:12px}
+.potenciasExt nav small,.convoyExt small{display:block;font-size:12px;margin-top:3px}
+.potActiva{box-shadow:inset 3px 0 #f6cc82;background:linear-gradient(90deg,#fbd39527,#ecc77f0e);color:#ffe7b0}
+.expedienteMar{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr)}
+.expedienteMar>section,.expedienteMar>aside,.archivoExt{padding:21px;min-width:0}
+.expedienteMar>aside{background:#0b1c255c;border-left:1px solid var(--linea)}
+.expedienteMar>section>*+*,.expedienteMar>aside>*+*,.archivoExt>*+*{margin-top:13px}
+.expedienteMar p{color:#e1e4dc;font-size:14px}
+.expedienteMar .fila{font-size:13px}
+.tesoroExt{gap:12px;font-size:12px;flex-wrap:wrap}
+.tesoroExt span{display:inline-flex;align-items:center;gap:5px}
+.destacadoMar,.propuestaMar{background:#08192470;padding:13px;border-left:2px solid #dcb46f}
+.destacadoMar>*+*,.propuestaMar>*+*,.acuerdoMar>*+*{margin-top:7px}
+.destacadoMar h3{font-size:17px}
+.destacadoMar p,.acuerdoMar p{font-size:13px}
+.propuestaMar{background:#d9a9550c}
+.propuestaMar h3{font-size:16px}
+.convoyExt{gap:9px;justify-content:start;text-align:left;color:#c3e1e6;width:100%;padding:10px;border:1px solid #82c9d457;border-radius:4px}
+.convoyExt>svg:last-child{margin-left:auto}
+.listaExt{gap:6px;flex-wrap:wrap;font-size:13px;color:var(--gris)}
+.potChica{border:1px solid #debf7b61;padding:6px 10px;border-radius:4px;min-height:32px}
+.potChica .siglaMar,.claveMar .siglaMar{font-size:11px;width:17px;height:19px;border-radius:2px 2px 7px 7px}
+.urnaMar{flex-wrap:wrap;justify-content:space-between;font-size:12px;gap:5px}
+.acuerdoMar .secundario{justify-content:space-between;min-height:39px;padding:7px 10px}
+.acuerdoMar small{display:block}
+.lineaExt{gap:12px;padding:10px 0;border-top:1px solid var(--linea)}
+.lineaExt small{color:var(--oro)}
+.lineaExt .enlaceMil{margin-left:auto;white-space:nowrap}
+.archivoExt{max-height:62dvh;overflow:auto;scrollbar-width:thin}
+.archivoExt .lineaExt{margin-top:4px}
+@media(min-width:1061px){
+  #informeMar{right:calc(var(--orilla) + (100% - var(--orilla)) * .5);transform:translateX(50%);align-items:center;width:450px}
+  .claveMar{grid-template-columns:repeat(4,1fr)}
+}
+@media(max-width:1290px){.detalleLiga .capasMar span,.detalleLiga .rumbo{display:none}.detalleLiga .capasMar button{width:37px;padding:0}}
+@media(max-width:1060px){
+  .capasMar span,.detalleLiga .abrirExt span,.detalleLiga #informeMar{display:none}
+  .capasMar button{width:37px;padding:0}
+  .abrirExt{padding:0 12px}
+  .detalleLiga .grupoMar button span{display:none}
+}
+@media(max-width:900px){
+  .potenciasExt{grid-template-columns:minmax(0,1fr)}
+  .potenciasExt nav{display:flex;overflow:auto;border-bottom:1px solid var(--linea)}
+  .potenciasExt nav button{width:auto;padding:8px 11px}
+  .potenciasExt nav small,.potenciasExt nav strong{display:none}
+  .potActiva{box-shadow:inset 0 -2px var(--oro)}
+  .exterior .pestMil span{display:none}
+  .detalleLiga .volverLiga span{display:none}
+}
+@media(max-width:749px){
+  #mandoMar{right:8px;top:9px;gap:5px}
+  #mandoMar .capasMar{padding:2px}
+  #mandoMar .capasMar button{height:40px;width:34px}
+  #mandoMar .abrirExt{height:46px;font-size:12px;padding:0 9px;gap:5px}
+  #brujula .rumbo{display:none}
+  #informeMar{right:8px;bottom:calc(var(--pieMar) + 8px);max-width:calc(100% - 155px)}
+  .portadaMar{padding:6px 9px}.portadaMar b{font-size:12px}
+  .portadaMar small{font-size:10px}
+  .titularMar{padding:0}
+  .abrirDiario,.claveMar,.detalleLiga #informeMar{display:none}
+  .exterior .portada.conFoto{padding:13px 48px 10px 14px}
+  .exterior .tesoroMil{position:static;padding:0;border:none;margin-top:6px;background:none}
+  .exterior .pestMil{padding:0}
+  .exterior .pestMil button{font-size:13px}
+  .expedienteMar{display:block}
+  .expedienteMar>section,.expedienteMar>aside,.archivoExt{padding:14px}
+  .lineaExt{align-items:flex-start;flex-wrap:wrap;gap:6px}
+  .lineaExt div{flex:1}
+  .lineaExt button{width:100%;justify-content:end}
+  .estandarteMapa b{font-size:11px;padding:0 4px}
+}
+@media(max-width:465px){
+  .volverLiga svg:nth-child(2){display:none}
+  #brujula .volverLiga{padding:0 7px;font-size:12px}
+  #mandoMar .abrirExt i{display:none}
+  #mandoMar .abrirExt span{display:block}
+  .avisoExt{font-size:12px}
+}
+@media(max-width:365px){#mandoMar .abrirExt span{display:none}}
+@media(max-height:530px){#informeMar{display:none}#mandoMar{top:8px}.capasMar button,.abrirExt{height:35px}.abrirExt{height:45px}}

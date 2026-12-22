@@ -1,0 +1,7 @@
+node_modules/
+*.zip
+*.log
+.env
+.env.*
+Hegemonia/diagnostico*.jpg
+Hegemonia/diagnostico*.png

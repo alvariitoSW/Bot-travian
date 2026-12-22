@@ -1,0 +1,107 @@
+.vias .viaGrande{color:#ffd77c}
+.previaCampo{display:grid;gap:8px;padding:12px 14px;border:1px solid var(--linea);border-radius:5px;background:linear-gradient(135deg,#32484a66,#1c303555)}
+.previaCampo p,.previaCampo details{font-size:13px;line-height:1.45}
+.previaCampo b,.previaCampo summary{color:var(--oro)}
+.bandosCampo,.bandosCampo span{display:flex;align-items:center;justify-content:space-between;gap:7px}
+.bandosCampo span,.cuentaCampo strong{font-weight:600;color:#a6e5f7}
+.bandosCampo span+span,.cuentaCampo strong:last-child{color:#ffb6a1}
+.bandosCampo b{font:700 19px Cinzel;color:inherit}
+#granCampo{position:fixed;inset:0;z-index:61;background:#0d2028;overflow:hidden;font-variant-numeric:tabular-nums;--cielo:#0a1c24f5;--brillo:#ffdb91;--borde:#dfc0788a}
+#valle,#valle canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+#valle canvas{cursor:crosshair}
+#granCampo:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(#041018a8,transparent 16%,transparent 73%,#091822bd)}
+.insigniaBatalla,.objetivoBatalla{position:absolute;transform:translate(-50%,-100%);z-index:1;box-shadow:0 2px 6px #13130c70}
+.insigniaBatalla{min-width:45px;padding:3px 8px 5px;color:#edfcff;background:#073b51ed;border:1px solid #8ce2f6;border-radius:4px;font-size:13px;font-weight:700}
+.insigniaBatalla.hostil{color:#ffe8ce;background:#781e16ee;border-color:#ffc69b}
+.insigniaBatalla:after,.fichaBat:after{content:"";position:absolute;height:3px;width:var(--moral,100%);bottom:0;left:0;background:#83d8c6}
+.insigniaBatalla.hostil:after{background:#ff9062}
+.insigniaBatalla.elegido{box-shadow:0 0 0 2px #ffd872,0 2px 6px #211d12a0}
+#granCampo .insigniaBatalla:hover{background:#13262e;z-index:3}
+.objetivoBatalla{font:700 15px Cinzel;min-width:31px;height:31px;background:#1a222ae8;transform:translate(-50%,-50%) rotate(45deg);border:1.5px solid currentColor}
+.objetivoBatalla b{transform:rotate(-45deg)}
+#granCampo .objetivoBatalla:hover{background:#3d3c31}
+.cieloCampo,.pieCampo,#mensajeCampo,.opticaCampo{position:absolute;z-index:4;pointer-events:none}
+#granCampo button{pointer-events:auto}
+.cieloCampo{inset:16px 22px auto;display:grid;grid-template-columns:1fr minmax(310px,34%) 1fr;align-items:start;gap:16px}
+.tituloCampo{text-shadow:0 2px 4px #071412,1px 0 4px #071412}
+.tituloCampo .ceja,.cajaBat .ceja{color:#ffe0a2}.tituloCampo small{color:white}
+.marcadorCampo,.salidasCampo,.panelCampo,.datosCampo,.opticaCampo,.cajaBat{background:linear-gradient(135deg,#1d333af7,var(--cielo));border:1px solid var(--borde);border-radius:6px;box-shadow:0 4px 16px #0e130f55}
+.marcadorCampo{padding:9px 16px 8px;text-align:center;border-top:2px solid #f1c676}
+.cuentaCampo,.cuentaCampo strong,.salidasCampo,.relojCampo,#lineaBat,#estrategiaBat,#despliegueBat,.datosCampo{display:flex;align-items:center;gap:6px;justify-content:space-between}
+.cuentaCampo{font-size:15px}.cuentaCampo b{font:700 21px Cinzel;line-height:1.1}.cuentaCampo time{color:white;font-weight:700;font-size:17px}
+.barraCampo{margin:6px 0 4px;height:4px;background:#db7555;position:relative}.barraCampo i{display:block;height:100%;background:#58bfdc;transition:width .25s}.barraCampo:before{content:"";position:absolute;height:10px;width:2px;background:#ffeac4;left:50%;top:-3px}
+#objetivoBat{color:#fff3d4;font-size:13px}
+.salidasCampo{justify-self:end;padding:4px;gap:0}
+.salidasCampo button,.opticaCampo button,.panelCampo button,.cajaBat button{min-height:36px;font-weight:600;font-size:14px;padding:5px 13px;border-radius:4px}
+.salidasCampo button:first-child{font-family:Cinzel;font-size:17px;color:var(--oro);border-right:1px solid var(--linea)}
+.opticaCampo{display:grid;top:44%;right:18px;transform:translateY(-50%);padding:3px}
+.opticaCampo button{padding:2px;min-width:36px;font-size:22px}
+#mensajeCampo{top:110px;left:50%;transform:translateX(-50%);padding:6px 19px;border-radius:3px;color:#fff4d7;background:#0d232add;font-size:14px;text-align:center;max-width:90%;width:max-content}
+#mensajeCampo:empty{display:none}
+@media(min-width:1050px){
+  #mensajeCampo{top:103px;left:22px;max-width:min(23vw,300px);transform:none;padding:7px 12px;border-left:2px solid #ddb46d;text-align:left;font-size:13px}
+}
+#granCampo .fichaBat[data-bat="todos"]:after{display:none}
+.pieCampo{bottom:15px;left:50%;transform:translateX(-50%);width:min(840px,96%)}
+.datosCampo{padding:6px 15px;font-size:13px;max-width:580px;margin:0 auto 5px;border-bottom:0}
+#ordenBat{color:var(--oro)}
+.panelCampo{display:grid;grid-template-columns:1fr auto;gap:7px 12px;padding:9px 12px}
+#lineaBat{grid-column:1;gap:5px}
+.panelCampo button{flex:1;background:#ffffff08;border:1px solid #d5cca02e}
+.panelCampo .fichaBat{display:grid;gap:0;position:relative;font-size:13px;line-height:1.3;padding:3px 5px 6px}
+.fichaBat b{font-size:15px;color:#c3e9ee}.fichaBat:after{height:2px}
+.panelCampo .activo{background:#38748466;border-color:var(--oro);color:var(--brillo)}
+.panelCampo .jugarBat,.cajaBat .jugarBat{color:#32240e;background:linear-gradient(#ffe4aa,#d9a957);border:1px solid #ffe0a6;font-weight:700;padding:6px 19px;min-width:108px}
+#granCampo .jugarBat:hover{color:#181d20;background:#ffe5a7}
+#estrategiaBat{grid-row:2;grid-column:1}
+#despliegueBat{grid-row:2;grid-column:2}
+#despliegueBat button{font-size:12px;white-space:nowrap;padding:4px 7px}
+.relojCampo button{height:100%}.relojCampo{grid-row:1;grid-column:2}
+.relojCampo button:first-child{font-size:17px;color:var(--oro)}
+#veloBat{position:absolute;inset:0;z-index:8;display:grid;place-items:center;background:#04131885;backdrop-filter:blur(3px)}
+.cajaBat{padding:25px;display:grid;gap:14px;width:min(470px,94%);max-height:92%;overflow:auto;text-align:center;font-size:15px;pointer-events:auto}
+.cajaBat p{color:#e5e3d8;line-height:1.55}
+@media(max-width:900px){
+  .panelCampo{gap:5px;padding:5px;grid-template-columns:1fr auto}
+  .panelCampo button{padding:3px 6px;font-size:13px}
+  .cieloCampo{inset:10px 12px auto;grid-template-columns:1fr 320px 1fr;gap:6px}
+  .cuentaCampo{font-size:13px}.cuentaCampo b{font-size:17px}
+  .tituloCampo small{display:none}.tituloCampo .ceja{font-size:10px}
+  .salidasCampo button{padding:3px 8px;font-size:12px}
+  .pieCampo{bottom:6px}
+  .opticaCampo{right:7px}.opticaCampo button{min-height:32px;min-width:30px}
+}
+@media(max-width:710px){
+  .cieloCampo{grid-template-columns:1fr auto;inset:7px 8px auto}
+  .tituloCampo h2{font-size:21px}
+  .marcadorCampo{grid-column:1/-1;grid-row:2;padding:6px 12px}
+  .salidasCampo{grid-column:2;grid-row:1}
+  #mensajeCampo{top:130px;font-size:12px;padding:5px 8px}
+  .panelCampo{display:flex;flex-wrap:wrap;justify-content:space-between}
+  #lineaBat,#estrategiaBat{width:100%;gap:3px}
+  .relojCampo{order:4;flex:1;gap:2px}
+  .panelCampo .jugarBat{padding:4px;min-width:76px;font-size:12px}
+  .panelCampo .fichaBat{font-size:10px;flex:auto;padding:3px 2px 4px}
+  .fichaBat b{font-size:12px}
+  .panelCampo button{font-size:12px;padding:2px 3px;min-height:32px}
+  #despliegueBat{order:3;gap:2px}
+  #despliegueBat button{font-size:11px;padding:2px 4px}
+  .datosCampo{font-size:11px;padding:5px 6px}
+  .insigniaBatalla{min-width:30px;font-size:10px;padding:3px 4px}
+  .objetivoBatalla{min-width:23px;height:23px;font-size:11px}
+  .opticaCampo{display:flex;right:50%;transform:translateX(50%);top:auto;bottom:196px}
+  .opticaCampo button{min-height:28px;min-width:36px}
+}
+@media(max-height:570px){
+  .tituloCampo h2{font-size:17px}.tituloCampo small,.datosCampo,#mensajeCampo,.tituloCampo .ceja{display:none}
+  .cieloCampo{inset:3px 7px auto;grid-template-columns:1fr 310px 1fr}
+  .marcadorCampo{grid-column:2;grid-row:1;padding:2px 8px}
+  .salidasCampo{grid-column:3;padding:0}
+  .marcadorCampo #objetivoBat{font-size:10px}
+  .barraCampo{margin:2px 0;height:2px}.cuentaCampo time{font-size:13px}
+  .panelCampo{display:grid;padding:3px;gap:3px}.panelCampo button{min-height:22px;font-size:11px}
+  .panelCampo .fichaBat{display:flex;gap:3px;font-size:10px;padding:2px}
+  .fichaBat b{font-size:11px}.relojCampo .jugarBat{min-width:70px;padding:2px}
+  .pieCampo{bottom:3px}.opticaCampo{display:grid;right:6px;top:46%;bottom:auto;transform:translateY(-50%)}
+  .insigniaBatalla{font-size:10px;min-width:28px;padding:2px 5px}
+}

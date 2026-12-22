@@ -1,0 +1,119 @@
+/* Registro de servicio */
+.despachoLiga{display:grid;gap:8px}
+.despachoLiga strong{display:flex;gap:12px}
+@media(min-height:625px) and (min-width:750px){
+  .despachoLiga{position:sticky;bottom:0;background:#10232d;border-top:1px solid var(--linea);box-shadow:0 -5px 12px #06141b4f;margin:0 -20px;padding:12px 20px}
+  #embajada{scroll-padding-bottom:156px}
+}
+.revista3d{width:min(980px,96vw)}
+.revista3d .contenido{padding:0}
+#patioMil{position:relative;height:min(54dvh,520px);overflow:hidden;background:#162c36}
+#patioMil canvas{width:100%;height:100%;cursor:grab;touch-action:none}
+#patioMil canvas:active{cursor:grabbing}
+.guiarMil,#lentesMil{position:absolute;background:#0e202bd9;bottom:15px;border:1px solid var(--linea);border-radius:4px;box-shadow:var(--sombra)}
+.guiarMil{left:16px;padding:8px 13px;color:var(--oro);font-size:13px;pointer-events:none}
+#lentesMil{right:16px;display:flex}
+.revista3d .baseMil{display:grid;align-items:center;gap:12px;grid-template-columns:1fr auto;margin:0;padding:15px}
+.navMil{color:#fbe2bd;background:linear-gradient(180deg,#784639,#493029);box-shadow:inset 0 0 0 1px #ffcf9073}
+.navMil em{position:absolute;right:-4px;top:-6px;background:#d05c39;color:white;border-radius:20px;padding:0 6px}
+.cuartel{width:min(972px,96vw);background:linear-gradient(125deg,#203944,#12242e 48%,#112029);font-size:14px}
+.cuartel .portada.conFoto{padding:33px 56px 18px 26px;background:linear-gradient(90deg,#0d2029 0%,#102028b0 38%,#26191421 73%),linear-gradient(0deg,#0c2028bb,transparent 95%),var(--imagen) center 69%/cover}
+.cuartel .portada h2{font-size:clamp(21px,2.1vw,30px)}
+.cuartel .contenido{padding:0}
+.cuartel .contenido>*{margin:0}
+.tesoroMil,.precioMil,.tesoroMil span,.alConsejo,.oficioMil .fila span,.tropaPuerto,.parteMil,.pestMil,.urnaMil{display:flex;align-items:center;gap:7px}
+.tesoroMil{position:absolute;bottom:15px;right:20px;background:#0d1922de;border:1px solid var(--linea);border-radius:4px;padding:7px 13px;gap:16px;font-weight:650}
+.tesoroMil svg,.alConsejo svg,.enlaceMil{color:var(--oro)}
+.alConsejo{width:100%;gap:11px;padding:10px 12px;border:1px solid var(--linea);border-radius:4px;background:#09192145}
+.alConsejo span{margin-left:auto;font-size:13px;font-weight:400}
+.bandaMil{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-bottom:1px solid var(--linea)}
+.estandarteMil{justify-content:flex-start;gap:14px;padding:14px 18px;text-align:left;background:#0c1a2252}
+.estandarteMil+.estandarteMil{border-left:1px solid var(--linea)}
+.estandarteMil.vigenteMil{background:linear-gradient(110deg,#63423077,#baa87926);box-shadow:inset 0 -3px #e6bc76}
+.estandarteMil b{font:700 16px Cinzel,Georgia,serif;color:#ffebc4}
+.estandarteMil small,.fichaMil small,.afioMil small,.tropaPuerto small{display:block;margin-top:3px}
+.aspis{display:grid;place-items:center;position:relative;width:49px;aspect-ratio:1;flex-shrink:0;border-radius:50%;border:2px solid #c8a05d;outline:1px solid #543522;
+background:radial-gradient(ellipse at 38% 30%,#ffd78257,transparent 56%,#13090094),var(--tinte);box-shadow:inset 0 0 0 2px #4b2e1b,inset 0 0 0 4px #dca757,0 3px 6px #0006;color:#ffdc95}
+.aspis:after{content:"";position:absolute;inset:5px;border:1px dashed #ffe1a0a6;border-radius:50%}
+.aspis svg{filter:drop-shadow(0 1px 1px #461b0b)}
+.pestMil{gap:0;padding:0 16px;background:#081a23a3;border-bottom:1px solid var(--linea)}
+.pestMil button{height:44px;padding:0 14px;font-weight:600;color:#ccd4cb}
+.pestMil button.activoMil{box-shadow:inset 0 -2px var(--oro);color:var(--oro)}
+.pestMil span{margin-left:auto;font-size:13px;color:var(--gris)}
+.columnasMil{display:grid;grid-template-columns:minmax(0,1.22fr) minmax(0,1fr)}
+.columnasMil>section,.columnasMil>aside{padding:22px 25px;min-width:0}
+.columnasMil>aside{border-left:1px solid var(--linea);background:#07182140}
+.columnasMil>section>*+*,.columnasMil>aside>*+*,.peticionMil>*+*{margin-top:13px}
+.columnasMil p{color:#e2e3d8;line-height:1.5}
+.columnasMil small{display:block;font-size:13px;line-height:1.4}
+.cifrasMil{display:flex;justify-content:space-between;text-align:center;padding:0 6px}
+.cifrasMil b{font:600 23px/1.35 Cinzel,Georgia,serif;color:#f6d79d}
+.cifrasMil small{font-size:12px}
+.alineacion{display:grid;grid-template-columns:repeat(8,1fr);gap:5px;background:#06141a69;padding:10px;border:1px solid #c59c5e40;border-radius:5px}
+.plazaMil{border:1px solid #93a6a44a;color:#c7d7d4;background:linear-gradient(150deg,#637c8245,#34495275);height:34px;border-radius:3px;position:relative}
+.plazaMil.licenciado{color:#a6b0a7;background:#1a2931}
+.plazaMil.enfermo{color:#ffa18d;background:#89342450}
+.plazaMil.veterano{color:#ffd590;border-color:#bb975699;background:linear-gradient(145deg,#8b5a2a70,#5f44254d)}
+.plazaMil.elite{color:#ffdc8c;border-color:#fac379;background:#a53723a6}
+.plazaMil.seleccionadoMil{color:#fff3dc;box-shadow:inset 0 0 0 1px #ffd78a;outline:1px solid #ffd78a;border-color:#e4b770}
+.plazaMil small{position:absolute;bottom:0;right:2px;font-size:10px;color:inherit}
+.fichaMil{border-left:2px solid #dcb76d;background:#0d1e26a6;padding:8px 13px;line-height:1.65}
+.fichaMil .fila{color:var(--oro)}
+.barrasMil{display:grid;grid-template-columns:1fr 1fr;gap:19px}
+.barraMil{background:linear-gradient(90deg,var(--tono) var(--pct),#0004 var(--pct));height:5px;border-radius:2px;margin-top:6px}
+.mandatoMil>button{justify-content:space-between;gap:6px}
+.mandatoMil>small,.oficioMil>*+*,.registroMil>*+*{margin-top:6px}
+.enlaceMil{font-size:13px;font-weight:600;min-height:30px}
+.urnaMil{font-size:12px;flex-wrap:wrap;gap:3px 9px;margin-top:7px}
+.oficioMil,.afioMil,.registroMil{padding-top:12px;border-top:1px solid var(--linea)}
+.oficioMil img{height:32px;width:39px}
+.peticionMil{border-left:2px solid var(--oro);padding:13px;background:#a86b2817}
+.noticiaMil{padding:10px 24px;color:#c5edcd;background:#35584765}
+.registroMil summary{cursor:pointer;color:var(--oro);padding:5px 0}
+.vacioMil{display:grid;justify-items:center;text-align:center;gap:14px;padding:28px 8px}
+.parteMil,.tropaPuerto{gap:12px}
+.tropaPuerto .aspis{width:39px}
+.tropaPuerto .aspis svg{width:20px}
+.tropaPuerto .enlaceMil{margin-left:auto}
+.tropaPuerto small{font-size:12px}
+@media(min-width:981px) and (max-width:1160px){.nav{padding:0 10px}.leyendaAtlas{display:none}}
+@media(min-width:750px) and (max-width:914px){.nav span{display:none}.nav{width:41px}.grupoMar button span{display:none}}
+@media(max-width:850px){
+  .estandarteMil{gap:8px;padding:10px}.estandarteMil b{font-size:13px}
+  .columnasMil>section,.columnasMil>aside{padding:15px}
+  .pestMil span{display:none}.pestMil{justify-content:space-evenly}
+}
+@media(max-width:749px){
+  #izquierda{max-width:calc(100vw - 245px)}
+  .cuartel .portada.conFoto{padding:14px 48px 11px 14px}
+  .tesoroMil{position:static;padding:0;gap:12px;background:none;border:none;margin-top:7px;font-size:13px}
+  .tesoroMil span{gap:4px}
+  .cuartel .portada h2{font-size:21px}
+  .columnasMil{display:block}
+  .columnasMil>aside{border-left:0;border-top:1px solid var(--linea)}
+  .estandarteMil{display:flex;flex-direction:column;text-align:center;gap:5px;padding:10px 3px;justify-content:flex-start}
+  .estandarteMil b{font-size:12px;display:block;line-height:1.25}
+  .estandarteMil small{font-size:11px}
+  .aspis{width:35px}.aspis svg{width:19px}
+  .pestMil{padding:0 4px}.pestMil button{padding:0 5px;font-size:13px}
+  .alineacion{gap:4px;padding:6px}.plazaMil{height:32px}
+  .enlaceMil{font-size:12px}
+  .alConsejo{font-size:13px;gap:6px}.alConsejo span{font-size:11px}
+  .grupoMar button{padding:6px}
+  .cuartel h3{font-size:17px}
+}
+@media(max-width:430px){
+  #izquierda{max-width:calc(100vw - 164px)}
+  #accesos{display:grid;grid-template-columns:repeat(3,40px);row-gap:2px}
+  #accesos .nav{width:40px}
+  .grupoMar{gap:3px}.grupoMar button{padding:4px}
+  #marPie{padding:5px}.turnoMar .principal{padding:4px;min-width:57px}
+  .urgente{max-width:76px}
+  .columnasMil small{font-size:12px}
+}
+@media(max-width:670px){
+  .revista3d .baseMil{grid-template-columns:1fr;font-size:13px}
+  .guiarMil{top:6px;bottom:auto;left:8px;padding:4px 8px;font-size:12px}
+  #patioMil{height:45dvh}
+  #lentesMil{right:8px;bottom:6px}
+}

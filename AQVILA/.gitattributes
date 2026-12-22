@@ -1,0 +1,6 @@
+AQVILA-*.html binary linguist-generated=true
+*.jpg binary
+*.webp binary
+*.bin binary
+bot-travian/** linguist-vendored=true
+Polis/** linguist-vendored=true

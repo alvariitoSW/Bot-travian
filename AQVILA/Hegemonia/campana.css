@@ -1,0 +1,132 @@
+/* El atlas y la ciudad comparten moneda, fecha, cabecera y lenguaje visual. */
+.navMapa{background:linear-gradient(180deg,#415c5b,#28424a);box-shadow:inset 0 0 0 1px #e3c18473;color:#ffe4a8}
+.navMapa em{color:white;background:#9c4431;border-radius:50%;width:18px;height:18px;position:absolute;right:-5px;top:-6px;font:bold 13px/18px Georgia;z-index:1}
+.enMapa :is(#camara,#accesos,#rotulos,#ayudaObra,#obras,#izquierda,#pista){display:none!important}
+.enMapa #mapa{visibility:hidden}
+#mediterraneo{position:absolute;inset:var(--tope) 0 0;z-index:2;--orilla:0px;--pieMar:73px;overflow:hidden;background:#0a1c24}
+#mediterraneo:after{content:"";position:absolute;inset:0 var(--orilla) var(--pieMar) 0;box-shadow:inset 0 0 110px #000b1d87;z-index:1;pointer-events:none}
+.detalleLiga #mediterraneo{--orilla:clamp(332px,27vw,400px)}
+#carta,#puertos{position:absolute;top:0;left:0;height:calc(100% - var(--pieMar));width:calc(100% - var(--orilla));overflow:hidden}
+#carta{touch-action:none;cursor:grab}
+#carta:active{cursor:grabbing}
+#puertos{pointer-events:none;z-index:2}
+.tinta,.ciudadLiga{position:absolute;top:0;left:0;white-space:nowrap;will-change:transform}
+.tinta{color:#f9e3b6c4;font:700 clamp(12px,1vw,18px) Cinzel,Georgia,serif;text-shadow:0 1px 5px #221604;letter-spacing:.07em}
+.tinta.mar{color:#a6d9e3d1;font:italic 15px Georgia,serif;text-shadow:0 2px 6px #031721}
+.abierta{--color:#b4edfa}
+.lejana{--color:#ded9bf}
+.aliada{--color:#b5ed9c}
+.peligro{--color:#ff9978}
+.capital{--color:#ffe295}
+.ciudadLiga{pointer-events:auto;font:700 13px/1.2 Cinzel,Georgia,serif;letter-spacing:.02em;gap:7px;padding:6px 11px 6px 9px;border-radius:4px;border:1px solid var(--color);color:var(--color);background:#10232df2;box-shadow:0 3px 8px #08161a72}
+.ciudadLiga i,.leyendaAtlas i{width:7px;height:7px;display:inline-grid;place-items:center;background:var(--color);border-radius:50%;font:700 13px/1 system-ui;font-style:normal}
+.ciudadLiga i:not(:empty){width:14px;height:14px;background:none}
+.ciudadLiga.lejana{font-size:12px;background:#233132d9;border-color:#decd9f94}
+.ciudadLiga.capital{background:#65372c;font-size:15px;box-shadow:0 0 0 2px #513225,inset 0 0 6px #f4c65636}
+.ciudadLiga.peligro{background:#682920}
+.ciudadLiga.actual,.ciudadLiga:hover:not(:disabled){background:#fee1a2;color:#182428;z-index:4;border-color:#fffae9;box-shadow:0 0 14px #f8d98780}
+.ciudadLiga.actual i,.ciudadLiga:hover i{color:#14282c}
+#brujula,#escala,#marPie,#embajada{position:absolute;z-index:4}
+#brujula{top:17px;left:18px;display:flex;align-items:flex-start;gap:12px}
+.volverLiga,.rumbo{height:53px;padding:0 16px}
+.volverLiga{color:var(--oro);font:700 15px Cinzel,Georgia}
+.volverLiga:not(:disabled):hover{background:#28414a;border-color:var(--oro)}
+.rumbo{display:grid;align-content:center;gap:2px}
+.rumbo b{font:700 15px Cinzel,Georgia}
+#escala{bottom:calc(15px + var(--pieMar));left:18px;display:flex;background:var(--fondo);box-shadow:var(--sombra);border-radius:6px;border:1px solid #d6b67a9c}
+#marPie{display:flex;align-items:center;justify-content:space-between;gap:12px;bottom:0;left:0;right:var(--orilla);height:var(--pieMar);padding:10px 18px;box-shadow:0 -4px 16px #0e222855;border-top:1px solid #c29957;background:var(--fondo)}
+.grupoMar,.leyendaAtlas,.leyendaAtlas>span,.ingreso,.cargaLiga,.bancadasLiga,.vias,.relevoLiga,.urgente{display:flex;align-items:center;gap:10px}
+.grupoMar{white-space:nowrap}
+.grupoMar button{width:auto}
+.grupoMar b{color:var(--oro);font-size:14px;font-weight:500}
+.leyendaAtlas{gap:18px;font-size:13px;color:#e4ddcf}
+.leyendaAtlas>span{gap:6px}
+.urgente{font-size:14px;color:#ffba94}
+#embajada{width:var(--orilla);right:0;bottom:0;top:0;overflow:auto;background:linear-gradient(145deg,#19323b,#0d1c25);border-left:1px solid #c2a266;box-shadow:-6px 0 20px #0003;scrollbar-color:#826945 transparent;scrollbar-width:thin}
+.cabEmbajada{position:relative;padding:50px 20px 14px;border-bottom:1px solid var(--linea);background:linear-gradient(0deg,#11262d 5%,#102028b5 63%,#0a1c2322 100%),var(--imagen) center 44% /cover}
+.cabEmbajada .icono{position:absolute;top:9px;right:9px;background:#122831ef;border:1px solid var(--linea)}
+.cabEmbajada h2{margin:3px 0 6px}
+.cargaLiga{display:inline-flex;gap:4px;font-weight:600;color:#f5e1b4}
+.ingreso{gap:4px;font-size:14px}
+.tratado{padding:18px 20px;display:grid;gap:14px;font-size:14px}
+.tratado p{line-height:1.55;color:#e6e2d5}
+.tratado .alerta{color:var(--mal)}
+.vias{gap:0;border:1px solid var(--linea);border-radius:5px}
+.vias button{flex:1;padding:10px 2px;font-weight:600}
+.vias .elegida{box-shadow:0 0 0 1px var(--oro);border-radius:4px;background:#f8ca7124;color:#ffdc91}
+.mision{border-left:2px solid #edcd87;padding-left:12px}
+.mision b{color:var(--oro)}
+.mision p{margin-top:4px}
+.tratado select{font:inherit;width:100%;margin-top:-7px;background:#14232a;border:1px solid var(--linea);border-radius:4px;color:#fff4d8;padding:8px}
+.tratado select+small{margin-top:-7px;font-size:13px}
+.relevoLiga{gap:6px;cursor:pointer;font-size:13px}
+.relevoLiga input{accent-color:var(--oro);width:16px;height:16px}
+.aprobacion,.siguientes{border-top:1px solid var(--linea);padding-top:12px}
+.bancadasLiga{justify-content:space-between;gap:3px;margin-top:8px;font-size:12.5px}
+.riesgo{font-size:13px}
+.riesgo p{margin-top:5px}
+.salto{padding:8px 10px 8px 0;color:#e4c686}
+.directorio{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.directorio button{border:1px solid var(--linea);border-radius:4px;padding:10px;text-align:left;justify-content:space-between}
+.directorio small{display:block;color:var(--color)}
+.directorio button>span:first-child{margin-right:auto}
+.directorio .cargaLiga{font-size:13px}
+#expedicion{position:fixed;inset:0;z-index:50;background:#0a1720}
+#expedicion iframe{width:100%;height:100%;border:0;display:block}
+.esperaLiga{position:absolute;inset:0;display:grid;gap:12px;place-content:center;background:#11232c;color:var(--oro);font:700 21px Cinzel,Georgia}
+@media(max-width:1210px){
+  .detalleLiga .leyendaAtlas{display:none}
+  .grupoMar{gap:6px}
+  .grupoMar button{padding:8px}
+  .ciudadLiga{font-size:12px;padding:5px 8px}
+  .tinta{font-size:11px}
+  .tinta.mar{font-size:13px}
+}
+@media(min-width:750px) and (max-width:980px){
+  .nav{font-size:12px;gap:5px;padding:0 9px}
+  .nav svg{width:18px}
+  .leyendaAtlas{display:none}
+  .detalleLiga .grupoMar button span,.detalleLiga .turnoMar b,.detalleLiga #marPie .urgente{display:none}
+  .detalleLiga .rumbo{display:none}
+}
+@media(max-width:749px){
+  #mediterraneo{--pieMar:61px}
+  .detalleLiga #mediterraneo{--orilla:0px;--pieMar:54dvh}
+  .detalleLiga #escala,.detalleLiga #marPie,.leyendaAtlas,.grupoMar button span,.grupoMar b{display:none}
+  #marPie{padding:6px 9px;gap:4px}
+  .urgente{font-size:11px;gap:2px}
+  .urgente svg{display:none}
+  .turnoMar button{line-height:1.1;min-width:76px;white-space:normal;font-size:13px}
+  .grupoMar button{gap:5px}
+  .turnoMar button svg{display:none}
+  #embajada{width:100%;height:var(--pieMar);top:auto;border-top:1px solid var(--oro);border-left:0}
+  .cabEmbajada{padding:11px 16px}
+  .cabEmbajada h2{font-size:22px;margin:2px 0}
+  .tratado{gap:12px;padding:12px 16px}
+  .tratado select{font-size:16px}
+  #brujula{top:9px;left:8px;gap:6px}
+  .volverLiga,.rumbo{height:46px;padding:0 10px}
+  .volverLiga{gap:5px;font-size:13px}
+  .rumbo b{font-size:12px}
+  .rumbo small{font-size:11px}
+  .directorio{grid-template-columns:1fr}
+  .ciudadLiga,.ciudadLiga.lejana{padding:4px 6px;gap:4px;font-size:11px}
+  .ciudadLiga.capital{font-size:12px}
+  .tinta{font-size:10px}
+  .tinta.mar{font-size:11px}
+  #escala{left:10px;bottom:calc(var(--pieMar) + 10px)}
+  .nav{width:35px}
+  #izquierda{max-width:calc(100vw - 209px)}
+}
+@media(max-width:390px){.nav{width:32px}#izquierda{max-width:calc(100vw - 188px)}.urgente{max-width:78px}.volverLiga svg:nth-child(2){display:none}}
+@media(max-height:530px) and (min-width:750px){
+  #mediterraneo{--pieMar:49px}
+  #marPie{padding:5px 9px}
+  #marPie button{min-height:36px;font-size:13px}
+  #brujula{top:8px;left:10px}
+  .volverLiga,.rumbo{height:42px}
+  .cabEmbajada{padding:9px 16px}
+  .cabEmbajada h2{font-size:22px}
+  .detalleLiga .rumbo{display:none}
+  #escala{left:10px;bottom:59px}
+}
