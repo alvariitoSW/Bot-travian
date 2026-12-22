@@ -64,9 +64,9 @@ export const MANERAS = {
     carga: { de: 'correr', baja: 0, dobla: 0.18, escudo: { centro: [0.16, 1.14, 0.38], cara: hacia(0.12, 1), largo: hacia(1, -0.12) }, arma: { mano: [-0.28, 1.2, 0.06], dir: hacia(0.04, 1), polo: [-1, -0.4, -0.5] } },
   },
   falangita: {  /* la falange: las cinco primeras filas bajan la sarisa; las de detrás la llevan alzada e inclinada (Polibio 18.29-30) */
-    falange_baja: { baja: 0.05, dobla: 0.12, arma: { mano: [-0.16, 1.02, -0.12], dir: hacia(-0.03, 1), polo: [-1, -0.7, -0.4] }, dos: 0.75 },
-    falange_alta: { baja: 0.0, dobla: 0.03, arma: { mano: [-0.18, 1.05, 0.02], dir: hacia(1, 0.45), polo: [-1, -0.6, -0.3] }, dos: 0.55 },
-    carga: { de: 'correr', baja: 0, dobla: 0.14, arma: { mano: [-0.16, 1.05, -0.08], dir: hacia(0.02, 1), polo: [-1, -0.7, -0.4] }, dos: 0.75 },
+    falange_baja: { baja: 0.05, dobla: 0.12, arma: { mano: [-0.32, 1.02, -0.12], dir: hacia(-0.03, 1), polo: [-1, -0.7, -0.4] }, dos: 0.75 },
+    falange_alta: { baja: 0.0, dobla: 0.03, arma: { mano: [-0.32, 1.05, 0.02], dir: hacia(1, 0.45), polo: [-1, -0.6, -0.3] }, dos: 0.55 },
+    carga: { de: 'correr', baja: 0, dobla: 0.14, arma: { mano: [-0.32, 1.05, -0.08], dir: hacia(0.02, 1), polo: [-1, -0.7, -0.4] }, dos: 0.75 },
   },
 };
 { const c = MANERAS.hastatus.carga;

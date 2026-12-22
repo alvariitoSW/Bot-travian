@@ -193,3 +193,58 @@
   .bt-ficha{grid-template-columns:1fr}.bt-f-ret{height:200px}.bt-f-datos{grid-template-columns:1fr 1fr}
   .bt-pie{flex-wrap:wrap}.bt-go{flex:1 1 100%}
 }
+/* El paso del Ática, Ásculo y escaramuza comparten la misma portada. */
+#bt.bt-portada{background:#09141f;overflow:auto;--fil:#d7ad645e}
+.bt-portada .bt-velo{background:linear-gradient(180deg,#061321df,#091522d9 50%,#060f17fa);backdrop-filter:blur(8px)}
+.bt-portada .bt-caminos{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:16px;align-items:stretch;max-width:1550px;width:100%;margin:auto;min-height:535px;max-height:850px;padding:2vh 4vw 5vh}
+.bt-portada .bt-camino{display:block;width:100%;height:auto;min-width:0;color:#ffefce;border:1px solid #efcd8c73;border-radius:14px;text-decoration:none}
+.bt-portada .bt-noche{grid-row:auto;border-color:#e4ba76cc}
+.bt-portada .bt-cam-tx{background:linear-gradient(transparent,#071018dd 50%,#071018fa);padding:75px 22px 18px;gap:4px}
+.bt-portada .bt-cam-tx b{font-size:clamp(22px,2.1vw,32px);line-height:1.1;letter-spacing:0}
+.bt-portada .bt-noche b{font-size:clamp(22px,2.1vw,32px);text-wrap:balance}
+.bt-portada .bt-cam-tx em{font:400 15px/1.35 system-ui;color:#efeee8}
+.bt-portada .bt-cam-tx small{font:700 11px/1.4 system-ui;letter-spacing:.13em;color:#f8cf8e}
+.bt-portada .bt-cam-go{font:700 14px/1.2 system-ui;letter-spacing:0;text-transform:none;padding:11px 17px;border-radius:7px;box-shadow:none;background:#142534c9;border-color:#d6b5788f;color:#ffe8b5}
+.bt-portada .bt-aliados .bt-cam-go{background:linear-gradient(165deg,#ffe2a1,#dba55b);color:#24190e}
+.bt-portada .bt-noche .bt-cam-tx{padding:75px 22px 18px;gap:4px}
+@media(max-width:760px) and (orientation:portrait){
+  .bt-portada .bt-caminos{grid-template-columns:1fr;grid-template-rows:repeat(4,1fr);gap:10px;min-height:730px;padding:6px 14px 15px}
+  .bt-portada .bt-noche{grid-row:auto}
+  .bt-portada .bt-cam-tx,.bt-portada .bt-noche .bt-cam-tx{gap:4px;padding:42px 15px 13px}
+  .bt-portada .bt-camino em{display:none}
+  .bt-portada .bt-cam-go{padding:9px 13px;margin-top:3px}
+  .bt-portada .bt-noche b{font-size:26px}
+  .bt-portada .bt-noche em{font-size:13px}
+  .bt-portada .bt-noche .bt-cam-img{background-position:center 25%}
+}
+@media(max-height:560px) and (orientation:landscape){
+ .bt-portada .bt-caminos{min-height:295px;gap:9px;padding:4px 16px 14px}
+ .bt-portada .bt-camino em{display:none}
+ .bt-portada .bt-cam-tx b,.bt-portada .bt-noche b{font-size:20px}
+ .bt-portada .bt-cam-tx small{font-size:9px}
+ .bt-portada .bt-cam-go{margin-top:0;padding:7px 12px;font-size:12px}
+ .bt-portada .bt-cam-tx,.bt-portada .bt-noche .bt-cam-tx{padding:42px 15px 13px;gap:6px}
+ .bt-portada .bt-cam-tx em{font-size:13px}
+ .bt-portada .bt-cab{padding:5px 16px}
+}
+/* Heraclea comparte portada con las cuatro batallas anteriores. */
+.bt-portada .bt-caminos{grid-template-rows:minmax(155px,.82fr) repeat(2,minmax(192px,1fr));min-height:625px}
+.bt-portada .bt-siris{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:15px 24px;background-size:cover;background-position:center 43%;border-color:#dcaf65;cursor:default}
+.bt-portada .bt-siris:hover{transform:none}
+.bt-siris small{color:#f9cb7c;font:700 12px system-ui;letter-spacing:.14em;text-transform:uppercase}
+.bt-siris h2{color:#fff3dc;font:700 clamp(28px,3vw,44px)/1.1 Cinzel,Georgia,serif;margin:3px 0}
+.bt-siris p{max-width:415px;margin:0;font:15px/1.35 system-ui}
+.bt-siris-acciones{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}
+#bt .bt-siris-acciones button{padding:11px 15px;border-radius:7px;border:1px solid #deb579;background:#101d2aec;color:#ffe9c2;font:650 14px system-ui}
+#bt .bt-siris-acciones button:last-child,#bt .bt-siris-acciones button:hover{background:linear-gradient(165deg,#ffe2a1,#dba55b);color:#24190e}
+@media(max-width:870px),(max-height:560px){
+  .bt-portada .bt-caminos{grid-template-rows:auto repeat(2,minmax(142px,1fr));min-height:max-content}
+  .bt-portada .bt-siris{padding:12px 15px}
+  .bt-siris p{display:none}
+  #bt .bt-siris-acciones button{font-size:12px;padding:9px}
+}
+@media(max-width:760px) and (orientation:portrait),(max-width:575px){
+  .bt-portada .bt-caminos{grid-template-columns:1fr;grid-template-rows:auto repeat(4,166px);min-height:max-content}
+  .bt-portada .bt-siris{align-items:flex-start;flex-direction:column;gap:20px;padding:14px 10px}
+  .bt-siris-acciones{justify-content:flex-start;gap:5px}
+}

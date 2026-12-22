@@ -61,12 +61,19 @@ const CORRER = { L: 2.1, ap: 0.35, del: 0.44, alza: 0.27, talon: 1.25, punta: 0.
 /* ---------- las posturas de combate: con espada y con lanza ---------- */
 const GUARDIA = P({ py: -0.12, pz: 0, pg: -0.38, pc: 0.04, tc: 0.16, tg: 0.1, cc: 0.08, iz: 0.24, ig: 0.02, dz: -0.26, dx: -0.06, dg: -0.75, dp: 0.18,
   ex: 0.1, ey: 1.04, ez: 0.4, efx: 0.1, efy: 0.05, efz: 1, mx: -0.33, my: 1.02, mz: -0.02, ax: 0.1, ay: 0.16, az: 1, kx: -0.6, ky: -0.3, kz: -1 });
-const LANZA = P(GUARDIA, { mx: -0.32, my: 1.16, mz: -0.04, ax: 0.07, ay: 0.06, az: 1, kx: -0.9, ky: 0.1, kz: -0.8 });
+const LANZA = P(GUARDIA, { mx: -0.345, my: 1.16, mz: -0.04, ax: 0.07, ay: 0.06, az: 1, kx: -0.9, ky: 0.1, kz: -0.8 });
 const respira = (g, t, D, a = 1) => { const s = Math.sin(PI2 * t / D), c = Math.sin(PI2 * 2 * t / D + 0.7); return P(g, { py: g.py + 0.008 * a * c, px: g.px + 0.018 * a * s, pz: g.pz + 0.02 * a * s, tc: g.tc + 0.02 * a * c, pg: g.pg + 0.03 * a * s, ey: g.ey + 0.014 * a * c, ez: g.ez + 0.015 * a * s, el: g.el + 0.015 * a * s, my: g.my + 0.018 * a * c, mz: g.mz + 0.03 * a * s, ay: g.ay + 0.06 * a * c, cg: g.cg + 0.06 * a * Math.sin(PI2 * t / D + 1.9) }); };
 
 /* los golpes duran 1 s: hasta 0,34 se arma; a 0,46 llega; hasta 0,58 se queda dentro; luego recoge (los tiempos del duelo, js/gfx/lucha.js) */
 export const T_ARMA = 0.34, T_LLEGA = 0.46, T_DENTRO = 0.58;
-const golpe = (g, arma, llega, dentro = {}) => { const A = P(g, arma), L = P(A, llega), D = P(L, dentro); return { dur: 1, K: [[0, g], [0.08, P(g, { pz: g.pz - 0.015, py: g.py - 0.01 })], [T_ARMA, A], [T_LLEGA, L], [T_DENTRO, D], [0.8, P(g, { pz: g.pz + 0.05, iz: g.iz + 0.04 })], [1, g]] }; };
+/* La mano sale y vuelve por fuera del costado (fuera: cuánto se abre). Sin eso, al recoger, la hoja pasaba por dentro del propio pecho.
+   El pie que da el paso se levanta al ir y al volver, y la cadera baja un poco al recibir el peso */
+const medias = (a, b, k) => { const o = {}; for (const c of CLAVES) o[c] = mez(a[c], b[c], k); return o; };
+const T_VA = 0.4, T_RETIRA = 0.7;
+const golpe = (g, arma, llega, dentro = {}, fuera = 0) => { const A = P(g, arma), L = P(A, llega), D = P(L, dentro), va = medias(A, L, 0.52), R = medias(D, g, 0.6);
+  const abre = (p, k) => fuera ? { mx: Math.min(A.mx, g.mx) - fuera * k, ax: Math.min(p.ax, 0.06), kx: -1 } : {};
+  return { dur: 1, K: [[0, g], [0.08, P(g, { pz: g.pz - 0.015, py: g.py - 0.01 })], [T_ARMA, A], [T_VA, P(va, abre(va, 0.4), { iy: 0.045, ip: -0.12 })], [T_LLEGA, L], [T_DENTRO, D],
+    [T_RETIRA, P(R, abre(R, 1), { iy: 0.035, py: Math.min(R.py, g.py) - 0.015 })], [0.84, P(g, { pz: g.pz + 0.03, py: g.py - 0.012, iz: g.iz + 0.02 })], [1, g]] }; };
 /* BT11 · el hoplita: el aspis delante, del mentón a la rodilla, y la lanza por encima del hombro, con la punta algo caída (la guardia de los vasos del VI y V a.C.) */
 const DORI = P(GUARDIA, { ex: 0.12, ey: 1.1, ez: 0.39, efx: 0.12, mx: -0.27, my: 1.56, mz: -0.02, ax: 0.07, ay: -0.08, az: 1, kx: -1, ky: 0.35, kz: -0.55 });
 function combate(lanza, redondo) {
@@ -75,26 +82,30 @@ function combate(lanza, redondo) {
   const C = {
     /* por encima del canto del escudo, a la cara */
     estoca_alta: golpe(g, { ...atras, mx: -0.36, my: 1.52, mz: -0.12, ax: 0.12, ay: -0.08, az: 1, kx: -1, ky: 0.5, kz: -0.5 },
-      { ...fondo, py: -0.15, mx: -0.1, my: 1.46, mz: lanza ? 0.4 : 0.52, ax: 0.06, ay: -0.12, az: 1, kx: -1, ky: 0.1, kz: 0 }, { pz: 0.22, mz: lanza ? 0.43 : 0.55 }),
+      { ...fondo, py: -0.15, mx: lanza ? -0.27 : -0.1, my: 1.46, mz: lanza ? 0.4 : 0.52, ax: 0.06, ay: -0.12, az: 1, kx: -1, ky: 0.1, kz: 0 }, { pz: 0.22, mz: lanza ? 0.43 : 0.55 }, 0.08),
     /* la del gladius: desde la cadera, por el costado del escudo, al vientre */
     estoca_baja: golpe(g, { ...atras, py: -0.2, mx: -0.34, my: 0.94, mz: -0.28, ax: 0.14, ay: 0.02, az: 1, kx: -0.3, ky: 0.1, kz: -1 },
-      { ...fondo, py: -0.26, mx: -0.2, my: 1.06, mz: lanza ? 0.36 : 0.5, ax: 0.12, ay: 0.05, az: 1, kx: -1, ky: -0.6, kz: -0.2 }, { pz: 0.23, mz: lanza ? 0.4 : 0.54, ay: 0.16 }),
+      { ...fondo, py: -0.26, mx: lanza ? -0.32 : -0.2, my: 1.06, mz: lanza ? 0.36 : 0.5, ax: 0.12, ay: 0.05, az: 1, kx: -1, ky: -0.6, kz: -0.2 }, { pz: 0.23, mz: lanza ? 0.4 : 0.54, ay: 0.16 }, 0.08),
   };
   if (dori) {   /* por encima del borde del escudo: a la cara, al muslo, y la tercera metida por dentro, al cuello */
     const arriba = { mx: -0.33, my: 1.64, mz: -0.24, ax: 0.1, ay: -0.1, az: 1, kx: -1, ky: 0.6, kz: -0.5 };
-    C.estoca_alta = golpe(g, { ...atras, ...arriba }, { ...fondo, py: -0.15, mx: -0.12, my: 1.52, mz: 0.42, ax: 0.06, ay: -0.14, az: 1, kx: -1, ky: 0.2, kz: 0 }, { pz: 0.22, mz: 0.45 });
-    C.estoca_baja = golpe(g, { ...atras, ...arriba, my: 1.68, ay: -0.3 }, { ...fondo, py: -0.22, tc: 0.36, mx: -0.16, my: 1.36, mz: 0.42, ax: 0.08, ay: -0.46, az: 1, kx: -1, ky: 0.35, kz: 0 }, { pz: 0.23, mz: 0.45 });
-    C.tajo = golpe(g, { ...atras, ...arriba, mx: -0.42, ax: 0.3 }, { ...fondo, py: -0.13, tg: 0.5, mx: -0.04, my: 1.5, mz: 0.42, ax: 0.2, ay: -0.16, az: 1, kx: -1, ky: 0.2, kz: 0 }, { pz: 0.22, mz: 0.45 });
+    C.estoca_alta = golpe(g, { ...atras, ...arriba }, { ...fondo, py: -0.15, mx: -0.3, my: 1.52, mz: 0.42, ax: 0.06, ay: -0.14, az: 1, kx: -1, ky: 0.2, kz: 0 }, { pz: 0.22, mz: 0.45 }, 0.06);
+    C.estoca_baja = golpe(g, { ...atras, ...arriba, my: 1.68, ay: -0.3 }, { ...fondo, py: -0.22, tc: 0.36, mx: -0.3, my: 1.36, mz: 0.42, ax: 0.08, ay: -0.46, az: 1, kx: -1, ky: 0.35, kz: 0 }, { pz: 0.23, mz: 0.45 }, 0.06);
+    C.tajo = golpe(g, { ...atras, ...arriba, mx: -0.42, ax: 0.3 }, { ...fondo, py: -0.13, tg: 0.5, mx: -0.27, my: 1.5, mz: 0.42, ax: 0.2, ay: -0.16, az: 1, kx: -1, ky: 0.2, kz: 0 }, { pz: 0.22, mz: 0.45 }, 0.06);
   } else C.tajo = lanza ? C.estoca_alta : { dur: 1, K: [[0, g], [T_ARMA, P(g, atras, { mx: -0.34, my: 1.7, mz: -0.06, ax: -0.1, ay: 0.85, az: -0.55, kx: -1, ky: 0.5, kz: -0.1, ta: -0.06 })],
     [0.41, P(g, fondo, { pz: 0.1, iz: 0.36, iy: 0.04, tg: 0.1, mx: -0.28, my: 1.66, mz: 0.3, ax: 0, ay: 0.8, az: 0.6, kx: -1, ky: 0.2, kz: 0.1 })],
     [T_LLEGA, P(g, fondo, { py: -0.16, mx: -0.16, my: 1.44, mz: 0.5, ax: 0.12, ay: 0.02, az: 1, kx: -1, ky: -0.2, kz: 0 })],
-    [T_DENTRO, P(g, fondo, { pz: 0.22, tg: 0.5, tc: 0.34, mx: -0.02, my: 1.12, mz: 0.46, ax: 0.5, ay: -0.45, az: 0.75, kx: -1, ky: -0.4, kz: 0 })], [0.82, P(g, { pz: 0.05, my: 1.04 })], [1, g]] };
+    [T_DENTRO, P(g, fondo, { pz: 0.22, tg: 0.5, tc: 0.34, mx: -0.02, my: 1.12, mz: 0.46, ax: 0.5, ay: -0.45, az: 0.75, kx: -1, ky: -0.4, kz: 0 })],
+    /* tras el corte, la mano gira hacia fuera y retira la hoja de punta, sin cruzarse el pecho */
+    [0.68, P(g, fondo, { pz: 0.16, py: -0.17, tg: 0.34, tc: 0.24, iz: 0.38, iy: 0.03, dp: 0.45, mx: -0.33, my: 1.02, mz: 0.44, ax: 0.06, ay: -0.02, az: 1, kx: -1, ky: -0.4, kz: -0.2 })],
+    [0.8, P(g, { pz: 0.07, py: -0.14, iz: 0.28, mx: -0.42, my: 1.02, mz: 0.12, ax: 0.04, ay: 0.12, kx: -1 })], [1, g]] };
   /* el escudazo: 0,22 recoge, 0,26 empuja con todo el cuerpo (llega a 0,35), 0,42 vuelve */
   C.escudazo = { dur: 0.9, K: [[0, g], [0.22, P(g, { pz: -0.12, py: -0.18, tc: 0.14, ez: 0.3, ey: 1.0, pg: -0.45, dp: 0 })], [0.35, P(g, { pz: 0.26, py: -0.17, pg: -0.7, tc: 0.24, pc: 0.12, iz: 0.46, dp: 0.8, ex: 0.04, ey: 1.12, ez: 0.56, efy: 0.12, cc: 0.15, mz: -0.1 })],
     [0.48, P(g, { pz: 0.24, py: -0.16, pg: -0.65, tc: 0.22, pc: 0.1, iz: 0.46, dp: 0.7, ex: 0.05, ey: 1.12, ez: 0.54, efy: 0.12, mz: -0.1 })], [0.9, g]] };
   /* parar: el escudo sale al golpe, lo recibe y cede un poco */
-  C.para_alta = { dur: 0.42, K: [[0, g], [0.1, P(g, { py: -0.2, pz: -0.03, tc: 0.2, ex: 0.06, ey: 1.24, ez: 0.45, efy: 0.28, cc: 0.22 })], [0.18, P(g, { py: -0.23, pz: -0.1, tc: 0.1, ex: 0.05, ey: 1.21, ez: 0.34, efy: 0.34, cc: 0.25, dp: 0 })], [0.42, P(g, { py: -0.16, pz: -0.03, ey: 1.12 })]] };
-  C.para_baja = { dur: 0.42, K: [[0, g], [0.1, P(g, { py: -0.24, pz: -0.02, tc: 0.26, ex: 0, ey: 0.9, ez: 0.47, efx: -0.1, efy: -0.1, cc: 0.2 })], [0.18, P(g, { py: -0.25, pz: -0.1, tc: 0.2, ex: 0, ey: 0.9, ez: 0.36, efx: -0.12, efy: -0.05, dp: 0, cc: 0.2 })], [0.42, P(g, { py: -0.16, pz: -0.03, ey: 0.99 })]] };
+  const libra = dori ? {} : { mx: -0.43, ax: 0, kx: -1 };   /* con el escudo al centro, la mano del arma se abre para no cruzarlo */
+  C.para_alta = { dur: 0.42, K: [[0, g], [0.1, P(g, libra, { py: -0.2, pz: -0.03, tc: 0.2, ex: 0.06, ey: 1.24, ez: 0.45, efy: 0.28, cc: 0.22 })], [0.18, P(g, libra, { py: -0.23, pz: -0.1, tc: 0.1, ex: 0.05, ey: 1.21, ez: 0.34, efy: 0.34, cc: 0.25, dp: 0 })], [0.42, P(g, libra, { py: -0.16, pz: -0.03, ey: 1.12, mx: dori ? g.mx : -0.38 })]] };
+  C.para_baja = { dur: 0.42, K: [[0, g], [0.1, P(g, libra, { mx: dori ? g.mx : -0.47, py: -0.24, pz: -0.02, tc: 0.26, ex: 0, ey: 0.9, ez: 0.47, efx: -0.1, efy: -0.1, cc: 0.2 })], [0.18, P(g, libra, { mx: dori ? g.mx : -0.47, py: -0.25, pz: -0.1, tc: 0.2, ex: 0, ey: 0.9, ez: 0.36, efx: -0.12, efy: -0.05, dp: 0, cc: 0.2 })], [0.42, P(g, libra, { py: -0.16, pz: -0.03, ey: 0.99, mx: dori ? g.mx : -0.38 })]] };
   /* encajar: el golpe entra; el tronco se va, la cabeza detrás, el escudo se abre y un paso atrás */
   C.encaja = { dur: 0.5, K: [[0, g], [0.09, P(g, { pz: -0.1, py: -0.14, pc: -0.06, tc: -0.2, tg: -0.35, ta: 0.14, cc: -0.35, cg: -0.3, ex: 0.32, ey: 0.98, ez: 0.3, efx: 0.6, efy: 0.1, el: 0.2, mx: -0.46, my: 1.16, mz: 0.1, ay: 0.7, ax: -0.4 })],
     [0.24, P(g, { pz: -0.17, py: -0.2, tc: 0.3, tg: -0.2, ta: 0.1, cc: 0.3, cg: -0.1, ex: 0.26, ey: 0.94, ez: 0.32, efx: 0.5, dz: -0.42, dp: 0.1, mx: -0.42, my: 0.98, ay: 0.2, ax: -0.2 })], [0.5, P(g, { pz: -0.06, py: -0.17, tc: 0.24, dz: -0.34 })]] };
@@ -105,8 +116,13 @@ function combate(lanza, redondo) {
     [0.58, P(g, { pz: -0.12, py: -0.24, tc: 0.34, cc: 0.1, iz: 0.12, dz: -0.46, dp: 0.2, ex: 0.18, ey: 0.96, ez: 0.36 })], [0.8, P(g, { py: -0.17, pz: -0.04, dz: -0.34 })]] };
   C.guardia = { dur: 3, bucle: 1, F: t => respira(g, t, 3) };
   /* la otra guardia: más metido detrás del escudo y con el arma asomando por encima */
-  const g2 = P(g, { py: -0.17, tc: 0.22, ey: 1.08, ez: 0.38, cc: 0.16, mx: -0.36, my: dori ? 1.1 : lanza ? 1.5 : 1.36, mz: -0.02, ax: 0.12, ay: 0.1, kx: -1, ky: 0.2, kz: -0.6 });   /* el hoplita, con la lanza baja: descansa el hombro */
+  const g2 = P(g, { py: -0.17, tc: 0.22, ey: 1.08, ez: 0.38, cc: 0.16, mx: dori ? -0.42 : -0.36, my: dori ? 1.1 : lanza ? 1.5 : 1.36, mz: -0.02, ax: dori ? 0 : 0.12, ay: 0.1, kx: -1, ky: 0.2, kz: -0.6 });   /* el hoplita, con la lanza baja: descansa el hombro */
   C.guardia2 = { dur: 3.4, bucle: 1, F: t => respira(g2, t, 3.4, 1.2) };
+  if (lanza) {
+    // De segunda fila hacia atrás la punta pasa por encima de los cascos.
+    const apoyo = P(g, { mx: -0.37, my: 1.33, mz: -0.06, ax: 0.02, ay: 1, az: 0.28, tc: 0.19, ez: 0.33 });
+    C.apoyo_lanza = { dur: 2.4, bucle: 1, F: t => respira(apoyo, t, 2.4) };
+  }
   /* las filas de atrás: el hombro contra el escudo y el escudo contra la espalda del de delante, a empellones */
   C.empuja = { dur: 1.6, bucle: 1, F: t => { const s = Math.sin(PI2 * t / 1.6), k = s > 0 ? s : s * 0.4; return P(g, { pz: 0.06 + 0.07 * k, py: -0.2 - 0.02 * k, pc: 0.14, tc: 0.3 + 0.05 * k, pg: -0.6, iz: 0.36, dz: -0.46, dp: 0.5 + 0.2 * k, ex: 0.06, ey: 1.08, ez: 0.36 + 0.03 * k, cc: 0.28, mz: -0.06, my: dori ? 1.3 : 1.06, ay: dori ? 0.9 : 0.5 }); } };
   return C;
@@ -114,7 +130,7 @@ function combate(lanza, redondo) {
 
 /* BT11 · el falangita: la sarisa con las dos manos, a la altura de la cadera. La punta va a cinco metros: se mueve poco de lado y mucho de frente */
 const PICA = P({ py: -0.1, pg: -0.5, pc: 0.04, tc: 0.14, tg: 0.12, cc: 0.06, iz: 0.24, ig: 0, dz: -0.28, dx: -0.05, dg: -0.8, dp: 0.15,
-  ex: 0.3, ey: 1, ez: 0.2, mx: -0.2, my: 1.0, mz: -0.16, ax: 0.015, ay: 0.02, az: 1, kx: -1, ky: -0.5, kz: -0.5 });
+  ex: 0.3, ey: 1, ez: 0.2, mx: -0.33, my: 1.0, mz: -0.16, ax: 0.015, ay: 0.02, az: 1, kx: -1, ky: -0.5, kz: -0.5 });
 function combatePica() {
   const g = PICA, C = {}, mete = (arma, llega) => golpe(g, { pz: -0.08, pg: -0.62, tg: 0, py: -0.13, mz: -0.32, dp: 0, ...arma }, { pz: 0.2, py: -0.2, pg: -0.3, tg: 0.3, tc: 0.26, pc: 0.08, iz: 0.46, dp: 0.7, mz: 0.08, ...llega }, { pz: 0.22, mz: 0.11 });
   C.estoca_alta = mete({ my: 1.04, ay: 0.05 }, { my: 1.16, ay: 0.06 });
@@ -202,8 +218,11 @@ function receta(tipo, lanza, redondo) {
   C.huir = ciclo({ ...CORRER, L: 2.0, inclina: 0.42, brazo: 0.16, brazoE: 0.07, gira: 0.17 }, 0.7, U(porte, asta, { ey: 0.9, ez: 0.1, efx: 0.95, efz: 0.2, el: 0.25, cg: -0.5, cc: 0.1 }, tipo === 'sarisa' ? {} : { ay: 0.1 }), 1);
   if (tipo === 'escudo') {
     const a = lanza ? 1 : 2;
+    /* En contacto se camina con el arma desenvainada. El andar de marcha lleva el pilum. */
+    C.paso_armado = ciclo({ ...ANDAR, L: 1.06, brazo: 0.045, brazoE: 0.035, inclina: 0.22, baja: -0.07 }, 0.91,
+      { ex: 0.14, ey: 1.06, ez: 0.31, efx: 0.25, efy: 0.08, efz: 0.96, cc: 0.1, mx: -0.35, my: lanza ? 1.28 : 1.02, mz: -0.04, ax: 0.04, ay: lanza ? 0.18 : 0.48, az: 1, kx: -0.7, ky: -0.2, kz: -0.8 }, a);
     /* la carga: agachado detrás del escudo, el arma lista, de frente al enemigo */
-    C.carga = ciclo({ ...CORRER, inclina: 0.48, gira: 0.08, brazo: 0.06, brazoE: 0.01, baja: -0.11 }, 0.76, U({ ex: 0.12, ey: 1.06, ez: 0.36, efx: 0.14, efy: 0.06, efz: 1, cc: 0.02, mx: -0.36, my: lanza ? 1.14 : 1.12, mz: -0.04, ax: 0.04, ay: lanza ? 0.06 : 0.55, az: 1, kx: -0.8, ky: -0.1, kz: -0.9 }), a);
+    C.carga = ciclo({ ...CORRER, inclina: 0.48, gira: 0.08, brazo: 0.06, brazoE: 0.01, baja: -0.11 }, 0.76, U({ ex: 0.12, ey: 1.06, ez: 0.36, efx: 0.14, efy: 0.06, efz: 1, cc: 0.02, mx: lanza && redondo ? -0.42 : -0.36, my: lanza ? 1.14 : 1.12, mz: -0.04, ax: lanza && redondo ? 0 : 0.04, ay: lanza ? 0.06 : 0.55, az: 1, kx: -0.8, ky: -0.1, kz: -0.9 }), a);
     for (const [k, c] of Object.entries(combate(lanza, redondo))) C[k] = { ...c, arma: a };
     const pie0 = { py: -0.02, iz: 0.07, ix: 0.02, dz: -0.05, dx: -0.04, ig: 0.2, dg: -0.45, pg: -0.08, tg: 0.04, ex: 0.22, ey: 0, ez: 0.32, efx: 0.3, efz: 1, mx: -0.42, my: 0, mz: 0.16, ax: 0, ay: 1, az: 0.03, kx: -0.6, ky: -0.8, kz: -0.5 };   /* ey 0 y my 0: el escudo y el asta, apoyados en el suelo */
     const espera = (D, F) => ({ dur: D, bucle: 1, arma: 1, apoya: true, F: t => { const s = Math.sin(PI2 * t / D), c = Math.sin(PI2 * Math.round(D / 2.6) * t / D); return P(pie0, { px: 0.025 * s, pa: 0.02 * s, py: -0.02 + 0.004 * c, tc: 0.03 + 0.014 * c }, F(s, t / D)); } });

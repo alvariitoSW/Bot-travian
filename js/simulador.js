@@ -178,7 +178,7 @@
      delante del centro, una línea de infantería (la tropa más numerosa en el centro), una segunda si pasa de 12 manípulos, jinetes en las alas. */
   function desplegar(S, lado, ej, pueblo, vets) {
     const sg = lado === 0 ? -1 : 1, y0 = sg * DIST0 / 2, partes = {};   /* sg: hacia su retaguardia */
-    const trozos = t => { const n = ej[t] || 0, k = Math.max(1, Math.round(n / tam(t))), r = []; for (let i = 0; i < k; i++) r.push(Math.round(n / k)); return n > 0 ? r : []; };
+    const trozos = t => { const n = Math.round(ej[t] || 0), k = Math.max(1, Math.round(n / tam(t))), r = []; for (let i = 0; i < k; i++) r.push(Math.floor(n / k) + (i < n % k ? 1 : 0)); return n > 0 ? r : []; };
     const vetDe = (t, i) => (vets && vets[t] && vets[t][i]) || 'curtido';
     for (const t in ej) if (ej[t] > 0) partes[t] = trozos(t);
     const ancho = (t, n) => Math.ceil(n / FORMAS[sabe(t)[0]].filas) * FORMAS[sabe(t)[0]].hombre;
@@ -232,6 +232,15 @@
     if (cfg.mods) S.mods = [0, 1].map(b => { const m = cfg.mods[b] || {}; return { atk: limita(+m.atk || 1, 0.3, 3), def: limita(+m.def || 1, 0.3, 3), mor: limita(+m.mor || 0, -40, 40) }; });   /* CG4b */
     if (cfg.manipulos) for (const m of cfg.manipulos) manipulo(S, m);
     else for (let b = 0; b < 2; b++) desplegar(S, b, (cfg.ejercitos && cfg.ejercitos[b]) || {}, cfg.ejercitos && cfg.ejercitos.pueblos ? cfg.ejercitos.pueblos[b] || null : null, cfg.ejercitos && cfg.ejercitos.vet ? cfg.ejercitos.vet[b] : null);
+    if(cfg.escenario==='heraclea'){
+      // Dos grupos de elefantes al abrigo de las alas. Las órdenes del jugador
+      // siempre tienen prioridad sobre la espera de los tribunos.
+      S.escenario='heraclea';
+      for(const u of S.man)if(esEle(u.tropa)){
+        u.x=u.x<0?-84:84;u.y=u.lado?159:-159;
+        u.ala=(u.lado?-u.x:u.x)<0?0:2;
+      }
+    }
     for (const u of S.man) S.n0[u.lado][u.tropa] = (S.n0[u.lado][u.tropa] || 0) + u.n0;
     if (S.mods) for (const u of S.man) if (S.mods[u.lado].mor < 0) u.moral = limita(u.moral + S.mods[u.lado].mor / 100, 0.5, 1);   /* CG4b: moral de la campaña baja (puntos/100); la que sube frena la pérdida (kMor) */
     recontar(S);
@@ -426,6 +435,11 @@
   }
 
   function tribuno(S, u) {
+    if(S.escenario==='heraclea'&&esEle(u.tropa)&&!S.salidaElefantes){
+      if(S.t<110&&!(S.cont[u.id]||[]).length&&(S.choqueSiris==null||S.t<S.choqueSiris+8))return;
+      S.salidaElefantes=true;
+      ev(S,'elefantes-siris',u,'Pirro lanza sus elefantes por las alas');
+    }
     const T = S.tribunos[u.lado][u.ala] || TRIBUNOS[0], C = CAR[T.car] || CAR.prudente, plan = S.planes[u.lado][u.ala], por = T.n;
     const mando = o => { o.ids = [u.id]; o.por = por; return ordenar(S, o); };
     const pref = sabe(u.tropa)[0];
@@ -523,12 +537,15 @@
     } else u.lucha = 0;
     if (S.tac && TAC) TAC.paso(S, dt);
     /* tribunos */
+    if(S.escenario==='heraclea'&&S.choqueSiris==null&&M.some(u=>u.tropa==='falange'&&S.cont[u.id]?.length))
+      S.choqueSiris=S.t;
     if (S.n % TIC_TRIBUNO === 0) for (const u of M) if (vivo(u) && u.mando === 'tribuno') tribuno(S, u);
     /* mover */
     for (const u of M) mover(S, u, dt);
     for (const u of M) if (u.cola && u.cola.length) siguiente(S, u);   /* UNA-3b */
     /* proyectiles */
     for (const u of M) if (vivo(u)) { if (esTiro(u.tropa)) tirar(S, u, dt); if (!u.pila) pila(S, u); }
+    if (S.cercana) Simulador.motorCercano.paso(S);
     /* cuerpo a cuerpo: primero se suma el daño de todos, luego se aplica (así el orden de la lista no decide) */
     const dano = M.map(() => 0), danoFl = M.map(() => 0), danoM = M.map(() => 0), golpeF = M.map(() => 0), flanq = M.map(() => false);
     for (const a of M) {
@@ -551,6 +568,7 @@
           golpeF[b.id] += fa * (R ? R : 1);
         }
         if (vivo(b) && S.tac && TAC) d *= TAC.recibe(S, b, cara);   /* TH1 */
+        if (S.cercana && vivo(b)) d *= Simulador.motorCercano.factor(S, a, b, cara);
         const dm = d * (R ? R : defMul(b.tropa) / (VIDA[b.tropa] || 1)) * kMod(S, b);
         dano[b.id] += dm; danoM[b.id] += dm * fm; if (cara !== 'frente' && vivo(b)) danoFl[b.id] += dm;   /* UNA-3c: las bajas que entran por el flanco cuentan como «le pillan el flanco» */
       }
@@ -683,7 +701,7 @@
       u.dest = null; if (u.orden !== 'cargar') u.orden = 'quieto'; return;
     }
     if (D2.vel) { const b = velBase(u) * F.vel * (1 - 0.4 * u.fatiga); ritmo = Math.max(ritmo, Math.min(VEL_APIE, D2.vel / b)); if (ritmo > 1.2) u.fatiga = Math.min(1, u.fatiga + dt / 110 * cansa(u)); }
-    const v = velBase(u) * F.vel * (1 - 0.4 * u.fatiga) * ritmo * dt;
+    const v = velBase(u) * F.vel * (1 - 0.4 * u.fatiga) * ritmo * dt * (S.cercana ? Simulador.motorCercano.marcha(S,u) : 1);
     if (D2.atras) { u.x += dx / d * Math.min(v, d); u.y += dy / d * Math.min(v, d); return; }      /* marcha atrás mirando al enemigo */
     const quiere = Math.atan2(dy, dx), e = angDif(u.a, quiere);
     u.a += limita(e, -F.giro * dt * 1.5, F.giro * dt * 1.5);
@@ -709,7 +727,7 @@
     const F = FORMAS[b.forma];
     /* CG9: el daño del tirador cuenta (daño + perfora, contra el de los vélites, que son la referencia de las jabalinas) */
     let kd = 1; const T = TR(); if (T) { const d = T.datos(u.tropa, u.pueblo, u.vet), r = T.datos('velites', u.pueblo, u.vet); if (d.tiro && r.tiro) kd = (d.tiro.dano + d.tiro.perfora) / (r.tiro.dano + r.tiro.perfora); }
-    const n = u.n * A.tiro * kd * dt * (0.85 + 0.3 * rnd(S)) * kTiro(u, b) * F.tiro * kMod(S, b);
+    const n = u.n * A.tiro * kd * dt * (0.85 + 0.3 * rnd(S)) * kTiro(u, b) * F.tiro * kMod(S, b) * (S.cercana ? Simulador.motorCercano.proteccion(S,b) : 1);
     b.fuego = S.t; quitar(S, b, n / (TR() ? 1 : (VIDA[b.tropa] || 1)), 0.3);
     const mt = morMul(b) * (n / b.n0 * 1.5 + (F.tiro >= 1 ? SUSTO : 0) * dt); b.moral -= mt; motivo(b, 'tiro', mt);
   }
@@ -719,7 +737,7 @@
     let b = null; for (const v of S.man) { if (v.lado === u.lado || !vivo(v)) continue; const [lx, ly] = local(u, v.x, v.y); if (ly > 0 && ly - fondo(v) / 2 - fondo(u) / 2 < SALVA.alc && Math.abs(lx) < frente(u) / 2 + frente(v) / 2) { b = v; break; } }
     if (!b) return;
     u.pila = true;
-    const n = SALVA.parte * u.n * kTiro(u, b, true) * FORMAS[b.forma].tiro * kMod(S, b);
+    const n = SALVA.parte * u.n * kTiro(u, b, true) * FORMAS[b.forma].tiro * kMod(S, b) * (S.cercana ? Simulador.motorCercano.proteccion(S,b) : 1);
     quitar(S, b, n / (TR() ? 1 : (VIDA[b.tropa] || 1)), 0.35); { const mt = morMul(b) * n / b.n0 * 1.5; b.moral -= mt; motivo(b, 'tiro', mt); } b.frenada = 5; b.fuego = S.t;
     ev(S, 'pila', u, u.nom + ' arrojan ' + (ARROJA[u.tropa] === 'pila' ? 'los pila' : 'sus jabalinas') + ' sobre ' + b.nom, { con: b.id, arma: ARROJA[u.tropa] });
   }
@@ -854,7 +872,12 @@
   }
 
   const guardar = S => JSON.stringify(S, (k, v) => k === 'cont' ? undefined : v);
-  function cargar(texto) { const S = JSON.parse(texto); recontar(S); return S; }
+  function cargar(texto) {
+    const S = JSON.parse(texto);
+    if(S.cercana && !Simulador.motorCercano && typeof require !== 'undefined')
+      require('./batalla/campana.js').iniciar(S,Simulador);
+    recontar(S); return S;
+  }
   /* Los contactos no se guardan: se recalculan al cargar (los necesitan las órdenes antes del primer paso) */
   function recontar(S) {
     const g = []; for (const u of S.man) { g[u.id] = { f: frente(u), d: fondo(u) }; if (u.her === undefined) { u.her = 0; u.muertos = Math.max(0, u.n0 - u.n); } }   /* partidas viejas */

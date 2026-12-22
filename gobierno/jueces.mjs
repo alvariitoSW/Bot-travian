@@ -35,7 +35,9 @@ import { ARGS_GL } from './navegador-gl.mjs';   // JZ-WIN: en Windows, la tarjet
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..');
 const RAPIDO = process.argv.includes('--rapido');
 /* JZ1: --todo repite todo aunque nada haya cambiado (subida final de la 1.0); --seguido, una prueba detrás de otra, como antes */
-const TODO = process.argv.includes('--todo'), SEGUIDO = process.argv.includes('--seguido');
+const TODO = process.argv.includes('--todo'), SEGUIDO = process.argv.includes('--seguido') || !!process.env.GITHUB_ACTIONS;   /* BT11: en GitHub, sin tarjeta gráfica y con 4 núcleos, tres navegadores a la vez se ahogan */
+/* BT11: con el dibujo por software una captura o un toque pueden tardar más de 30 s: se espera más y la captura se repite (como ya hacía juez-guerra.mjs) */
+const paciente = page => { page.setDefaultTimeout(120000); const saca = page.screenshot.bind(page); page.screenshot = async o => { for (let i = 0; ; i++) { try { return await saca({ timeout: 180000, ...o }); } catch (e) { if (i >= 2) throw e; } } }; return page; };
 const LIGA = process.argv.includes('--liga');   // J20a: solo la liga (ver arriba)
 const RITMO_MS = process.env.RITMO_MS === undefined ? 2000 : +process.env.RITMO_MS;   // J20a: ver gobierno/ritmo-pruebas.js
 const HILOS_LOGICA = 2;   // pruebas de Node a la vez (sim.test.js ya reparte sus campañas en todos los núcleos)
@@ -81,7 +83,7 @@ const bienMal = (r, n) => { const lineas = (r.stdout || '').split('\n').filter(l
 const ultima = r => (((r.stdout || '') + (r.stderr || '')).trim().split('\n').filter(Boolean).slice(-1)[0] || '').slice(0, 200);
 const LOGICA = [
   { id: 'politeia', nombre: 'Politeia (año político, sin pantalla)', f: 'test/politeia.test.mjs', t: 60000, lee: bienMal },   // PL1, 28/11
-  { id: 'politeia-ui', nombre: 'Politeia de pie (pantalla de la plaza)', f: 'test/politeia-ui.test.mjs', t: 180000, lee: bienMal },   // PL3, 28/11
+  { id: 'politeia-ui', nombre: 'Politeia de pie (pantalla de la plaza)', f: 'test/politeia-ui.test.mjs', t: 900000, lee: bienMal },   // PL3, 28/11
   { id: 'sim', nombre: 'Pruebas de lógica (sin los bots de partida entera: van a la liga)', f: 'test/sim.test.js', t: 5400000, env: { SIM_SIN_BOTS: '1' }, lee: r => ((r.status === 0 ? r.stdout : r.stderr || r.stdout) || '').trim().split('\n').filter(Boolean).slice(r.status === 0 ? -1 : -6).join(' | ').slice(0, 400) },
   { id: 'sim-liga', nombre: 'Liga · pruebas de lógica con los bots de partida entera', f: 'test/sim.test.js', t: 5400000, liga: true, lee: r => ((r.status === 0 ? r.stdout : r.stderr || r.stdout) || '').trim().split('\n').filter(Boolean).slice(r.status === 0 ? -1 : -6).join(' | ').slice(0, 400) },
   // CM6: los % del cuadro y del menú del juego; también depende del tablero y de los .md que la memoria no sigue sola
@@ -185,7 +187,7 @@ async function navegador() {
   const ctx = await br.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, hasTouch: true, isMobile: true });
   /* J20a: fotogramas espaciados (gobierno/ritmo-pruebas.js); RITMO_MS=0 lo quita */
   if (RITMO_MS > 0) await ctx.addInitScript({ content: 'window.__ritmoMs=' + RITMO_MS + ';' + readFileSync(join(RAIZ, 'gobierno', 'ritmo-pruebas.js'), 'utf8') });
-  const page = await ctx.newPage();
+  const page = paciente(await ctx.newPage());
   let sinRed = false;
   page.on('console', m => { if (m.type() === 'error' && !(sinRed && /ERR_INTERNET_DISCONNECTED|Failed to load resource/.test(m.text()))) errores.push(m.text().slice(0, 300)); });
   page.on('pageerror', e => errores.push('EXCEPCIÓN: ' + String(e.message).slice(0, 300)));
@@ -194,6 +196,7 @@ async function navegador() {
   const foto = async nombre => { const f = String(++n).padStart(2, '0') + '-' + nombre + '.jpg'; await page.screenshot({ path: join(CAPS, f), type: 'jpeg', quality: 72 }); return f; };
   const espera = ms => page.waitForTimeout(ms);
   const estado = (fn, arg) => page.evaluate(fn, arg);
+  const mapaListo = () => page.waitForFunction(() => window.UI && UI.map && UI.map.esc && UI.map.c && UI.map.cities && UI.map.cities.roma && UI.map.cities.roma.el, null, { timeout: 90000 });   // BT11: el mapa se crea al abrirlo por primera vez
   // cierra los avisos históricos que tapen la pantalla (no los de batalla)
   const cierraAvisos = async () => { for (let i = 0; i < 12; i++) { const b = page.locator('#modal:not([hidden]) [data-act="close"]').first(); if (!(await b.count())) break; await b.click(); await espera(120); } };
   const paso = async (nombre, quien, fn) => {
@@ -454,7 +457,7 @@ async function navegador() {
 
     await paso('Recargar sin red: la partida sigue', 'musculo', async () => {
       await page.evaluate(() => Game.save());
-      const sw = await page.evaluate(() => 'serviceWorker' in navigator ? Promise.race([navigator.serviceWorker.ready.then(() => true), new Promise(r => setTimeout(() => r(false), 15000))]) : false);
+      const sw = await page.evaluate(() => 'serviceWorker' in navigator ? Promise.race([navigator.serviceWorker.ready.then(() => true), new Promise(r => setTimeout(() => r(false), 90000))]) : false);
       if (!sw) return { ok: false, detalle: 'el service worker no se activó' };
       await page.reload({ waitUntil: 'load' }); await espera(12000);       // segunda carga: llena la caché
       sinRed = true; await ctx.setOffline(true);
@@ -468,7 +471,9 @@ async function navegador() {
     });
 
     await paso('Mapa por escalones: tocar Italia acerca y «← volver» devuelve', { de: 'musculo', para: ['mapas'] }, async () => {
-      await estado(() => { Game.state.speed = 0; UI.dirty = true; document.querySelector('#tabs3 [data-v="mapa"]').click(); const m = document.getElementById('modal'); if (m) m.hidden = true; UI.map.esc.anim = null; UI.map.esc.zona = null; UI.map.esc.pila = []; UI.map.c.x = 94; UI.map.c.z = 46; UI.map.c.dist = 330; UI.map.clamp(); });
+      await estado(() => { Game.state.speed = 0; UI.dirty = true; document.querySelector('#tabs3 [data-v="mapa"]').click(); });
+      await mapaListo();
+      await estado(() => { const m = document.getElementById('modal'); if (m) m.hidden = true; UI.map.esc.anim = null; UI.map.esc.zona = null; UI.map.esc.pila = []; UI.map.c.x = 94; UI.map.c.z = 46; UI.map.c.dist = 330; UI.map.clamp(); });
       await espera(1500);
       /* J20a: las etiquetas de zona se colocan al dibujar; se espera a que estén las ocho (no a un plazo fijo) antes de medir */
       await page.waitForFunction(() => [...document.querySelectorAll('.mlabel.zona')].filter(e => e.style.display !== 'none').length === 8 && [...document.querySelectorAll('.mlabel.zona')].some(e => e.textContent === 'Italia'), null, { timeout: 30000 }).catch(() => { });
@@ -488,7 +493,7 @@ async function navegador() {
 
     await paso('C8b menú del mapa en cinco cosas; se entra tocando Roma y la miga devuelve al mapa (≥44 px, ≥11 px)', { de: 'musculo', para: ['mapas'] }, async () => {
       await estado(() => { Game.state.speed = 0; UI.dirty = true; document.querySelector('#tabs3 [data-v="mapa"]').click(); const m = document.getElementById('modal'); if (m) m.hidden = true; });
-      await espera(1500);
+      await mapaListo(); await espera(1500);
       const ves = () => estado(() => Object.fromEntries(['tira', 'turno', 'tabs3'].map(i => { const e = document.getElementById(i), r = e.getBoundingClientRect(), cs = getComputedStyle(e); return [i, !e.hidden && cs.display !== 'none' && cs.visibility !== 'hidden' && r.width > 0 && r.bottom > 0 && r.top < innerHeight]; })));
       const medir = () => estado(() => ({ tab: UI.tab, tira: !!document.getElementById('tira').getBoundingClientRect().height, sinMiga: !document.getElementById('miga') }));   // CDe3: ya no hay miga; se vuelve al mapa con la pestaña Mapa
       const v = await ves(); await foto('menu-mapa');
@@ -649,7 +654,7 @@ async function partidaPolis(vistos) {
   const br = await chromium.launch({ args: ARGS_GL });
   const ctx = await br.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, hasTouch: true, isMobile: true, serviceWorkers: 'block' });
   if (RITMO_MS > 0) await ctx.addInitScript({ content: 'window.__ritmoMs=' + RITMO_MS + ';' + readFileSync(join(RAIZ, 'gobierno', 'ritmo-pruebas.js'), 'utf8') });
-  const page = await ctx.newPage();
+  const page = paciente(await ctx.newPage());
   page.on('console', m => { if (m.type() === 'error') err.push(m.text().slice(0, 300)); });
   page.on('pageerror', e => err.push('EXCEPCIÓN: ' + String(e.message).slice(0, 300)));
   let n = 0;

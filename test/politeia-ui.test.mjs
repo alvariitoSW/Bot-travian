@@ -28,7 +28,7 @@ if (CAP) fs.mkdirSync(DIR_CAP, { recursive: true });
 const errores = [];
 async function pagina() {
   const ctx = await br.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: CAP7 ? 2 : 1, hasTouch: true, serviceWorkers: 'block' });
-  const p = await ctx.newPage();
+  ctx.setDefaultTimeout(90000); const p = await ctx.newPage();
   p.on('pageerror', e => errores.push('pageerror: ' + e.message));
   p.on('console', m => { if (m.type() === 'error') errores.push('consola: ' + m.text()); });
   return p;

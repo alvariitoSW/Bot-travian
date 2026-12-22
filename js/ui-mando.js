@@ -19,6 +19,12 @@
 <div id="mn-capa"></div>
 <div id="mn-hud">
   <div id="mn-arriba">
+    <div id="mn-desp" hidden>
+      <p>Despliegue <small>Coloca tus tropas en la zona roja</small></p>
+      <div class="mn-desp-g"><button type="button" data-pl="inicial">Restablecer</button><button type="button" data-pl="linea">Línea única</button><button type="button" data-pl="alas">Alas fuertes</button></div>
+      <button id="mn-mezclar" type="button">Organizar ejército</button>
+      <button id="mn-desp-go" class="gordo" type="button" aria-keyshortcuts="Enter" title="Empezar la batalla (Enter)">Al combate <kbd>↵</kbd></button>
+    </div>
     <button id="mn-pausa" class="mn-b1" type="button">Pausa</button>
     <div id="mn-vel"><button type="button" data-v="1" class="on">×1</button><button type="button" data-v="2">×2</button><button type="button" data-v="4">×4</button></div>
     <span id="mn-reloj">0:00</span>
@@ -28,13 +34,33 @@
     <button id="mn-devotio" class="mn-b1 mn-dios" type="button" data-decision="devotio" title="Una vez: tu general se sacrifica; el enemigo vacila y los tuyos se crecen">Devotio</button>
     <button id="mn-retirar" class="mn-b1" type="button">Retirarse</button>
   </div>
-  <canvas id="mn-mapa" width="220" height="146" aria-label="Minimapa: toca para llevar allí la vista"></canvas>
-  <div id="mn-cinta"></div>
-  <div id="mn-desp" hidden>
-    <p>Despliegue · arrastra tus manípulos dentro de la zona roja</p>
-    <div class="mn-desp-g"><button type="button" data-pl="inicial">Como venían</button><button type="button" data-pl="linea">Línea única</button><button type="button" data-pl="alas">Alas fuertes</button></div>
-    <button id="mn-desp-go" class="gordo" type="button">Al combate</button>
+  <div id="mn-vista">
+    <canvas id="mn-mapa" width="220" height="146" aria-label="Minimapa: toca para llevar allí la vista"></canvas>
+    <div id="mn-altura" role="group" aria-label="Altura de la cámara">
+      <button type="button" data-altura="KeyQ" aria-keyshortcuts="Q" aria-label="Subir cámara" title="Subir cámara (Q)"><kbd>Q</kbd> ↑</button>
+      <button type="button" data-altura="KeyE" aria-keyshortcuts="E" aria-label="Bajar cámara" title="Bajar cámara (E)"><kbd>E</kbd> ↓</button>
+    </div>
+    <button id="mn-choque" type="button" aria-keyshortcuts="V" hidden>Primera fila · V</button>
   </div>
+  <div id="mn-cinta"></div>
+  <section id="mn-frente" aria-label="Parte del frente" hidden>
+    <button id="mn-fuerzas" type="button" aria-controls="mn-sectores" aria-expanded="false" title="Parte del frente (P)">
+      <span><b></b><small>Frente</small><b></b></span><i><u></u></i>
+    </button>
+    <button id="mn-tecnica" type="button" title="Habilidad de la selección (F)" hidden></button>
+    <div id="mn-sectores" hidden>
+      <p>En pie · Moral</p>
+      <button type="button" data-sector="0"></button>
+      <button type="button" data-sector="1"></button>
+      <button type="button" data-sector="2"></button>
+      <button type="button" data-sector="3" hidden></button>
+      <button type="button" id="mn-auxilio">Acudir al peligro</button>
+      <button type="button" id="mn-avanzada">Ver la primera fila</button>
+      <button type="button" id="mn-panorama">Ver ambos ejércitos</button>
+      <button type="button" id="mn-ocultar">Ocultar mandos</button>
+    </div>
+  </section>
+  <button type="button" id="mn-mostrar" aria-label="Mostrar mandos" title="Mostrar mandos (H)">◉</button>
   <div id="mn-aviso" hidden></div>
   <div id="mn-golpe" aria-hidden="true"></div>
   <div id="mn-despues" hidden></div>
@@ -86,10 +112,14 @@
   async function abrir(cfg, alTerminar) {
     cerrar(); cfg = cfg || {};
     const Sim = root.Simulador;
-    const S = cfg.S || Sim.crear({ semilla: cfg.semilla, ejercitos: cfg.ejercitos, manipulos: cfg.manipulos, tacticas: cfg.tacticas !== false });   /* TH1: tácticas de la época (js/tacticas.js), si está cargado */
+    const S = cfg.S || Sim.crear({ semilla: cfg.semilla, ejercitos: cfg.ejercitos, manipulos: cfg.manipulos, escenario:cfg.escenario, tacticas: cfg.tacticas !== false });
     const el = document.createElement('div'); el.id = 'mn'; el.innerHTML = HTML; document.body.appendChild(el);
     const a = activa = { el, cerrar: () => {} };
     const $ = id => el.querySelector('#mn-' + id);
+    if(S.escenario==='heraclea'){
+      $('vel').insertAdjacentHTML('afterbegin','<button type="button" data-v="0.5" title="Cámara lenta">×½</button>');
+      $('desp').querySelector('p').innerHTML='Heraclea <small>Siris · 280 a. C. · '+(cfg.ejercitos?.pueblo==='epiro'?'Pirro':'Roma')+'</small>';
+    }
     const sale = () => { if (activa !== a) return; cerrar(); if (alTerminar) alTerminar(Sim.resumen(S)); };   // mientras carga: cuenta como retirada
     $('carga-no').addEventListener('click', sale); $('retirar').addEventListener('click', sale);
     window.__mn = { lista: false, cerrado: false, S };
@@ -98,7 +128,12 @@
       if (activa !== a) return;
       const fin = r => { if (activa === a) { activa = null; el.remove(); } if (alTerminar) alTerminar(r); };
       $('retirar').removeEventListener('click', sale);
-      const P = pantalla({ M, U, Gr, St, C, FB, MV, RO, LU }, el, $, cfg, S, fin); a.cerrar = P.cerrarTodo;
+      const [{leerFrente},cercano,{organizar}]=await Promise.all([
+        import('./batalla/frente.js'),import('./batalla/campana.js'),import('./batalla/ejercito.js')
+      ]);
+      if(activa!==a)return;
+      cercano.iniciar(S,Sim);
+      const P = pantalla({ M, U, Gr, St, C, FB, MV, RO, LU, leerFrente, cercano, organizar }, el, $, cfg, S, fin); a.cerrar = P.cerrarTodo;
     } catch (e) { console.error(e); const p = $('carga-p'); if (p) p.textContent = 'No se ha podido cargar la batalla.'; const s = $('carga-s'); if (s) s.hidden = false; }
     return el;
   }
@@ -136,7 +171,7 @@
     const DU = (propioD === 'romano' || puebloD) && root.DialogosUI && root.Dialogos && root.DialogosUI.quiere(cfg) ? root.DialogosUI.crea({ padre: $('hud'), abajo: '150px', abajoH: '96px', pueblo: puebloD }) : null;
     let preg = null, tPreg = 0, arengando = false;
     function preguntas(dtReal) {
-      if (!DU || preg || arengando || apie || S.pausa || S.fase === 'fin' || !root.Dialogos.preguntasOn()) return;   /* ajuste «Preguntas de oficiales» */
+      if (!DU || preg || arengando || apie || seguirChoque || S.pausa || S.fase === 'fin' || !root.Dialogos.preguntasOn()) return;   /* ajuste «Preguntas de oficiales» */
       tPreg -= dtReal; if (tPreg > 0) return; tPreg = 1;
       const Dl = root.Dialogos, p = Dl.detectar(S, puebloD); if (!p) return;
       Dl.mostrada(S, p); preg = p; sel = [p.uid]; pausa(true); pintarHud(true);
@@ -189,7 +224,10 @@
     /* FI4: la física de las figuras (js/fisica-batalla.js, crearFisicaFiguras): nadie se mete dentro de otro, la carga empuja y los pila
        se clavan o rebotan. Solo cambia dónde se dibuja cada figura (f.fx, f.fz): el simulador no la lee. ?fisica=0 la apaga */
     const FIS = mods.FB && mods.FB.crearFisicaFiguras && !/[?&]fisica=0/.test(root.location ? root.location.search : '') ? mods.FB : null; let FF = null;
-    const LUCHA = mods.LU && !/[?&]lucha=0/.test(root.location ? root.location.search : '') ? mods.LU.crearLucha(TALLA) : null;   /* UNA-1: duelos de la primera fila */
+    const contactos = mods.cercano.crearContactos({inercia:true});
+    const LUCHA = mods.LU && !/[?&]lucha=0/.test(root.location ? root.location.search : '') ? mods.LU.crearLucha(TALLA,
+      (a,b)=>S.cont?.[a.m]?.some(c=>c.id===b.m),
+      (a,b)=>mods.cercano.distanciaGuardia(S.man[a.m],S.man[b.m])*escN*TALLA*(a.talla+b.talla)/2) : null;
     const RAPIDO = /^(elefantes|equites|numidas|jinetes|tesalios|general)$/;
     function leeFig(f, c) {
       if (f.est === 2) return false;
@@ -221,9 +259,22 @@
     /* ---------- cámara tipo Total War: alta y oblicua, mirando hacia el enemigo; d = distancia ---------- */
     const cam = { x: 0, z: 0, d: 300 }, D_MIN = 14, D_MAX = 900;   /* UNA-1: se puede acercar hasta ver el duelo de la primera fila (antes 40 m) */
     const inclina = d => CON_RATON && !vertical ? 0.33 + 0.62 * Math.min(1, Math.max(0, (d - D_MIN) / 520)) : 0.62 + 0.36 * Math.min(1, Math.max(0, (d - D_MIN) / 600));    /* de cerca, más baja; de lejos, casi desde arriba */
+    // Q/E alteran la cota, con el mismo punto de mira y la misma posición en planta.
+    // La rueda conserva su zoom habitual y la altura relativa elegida.
+    let cota=1,cotaOficial=1;
+    function ajustaAltura(delta){
+      if(oficial!=null){
+        cotaOficial=Math.max(.45,Math.min(4,cotaOficial*Math.exp(delta)));
+        camOficial();return;
+      }
+      const base=Math.sin(inclina(cam.d))*cam.d;
+      cota=Math.max(Math.max(1.7/base,.10),Math.min(1350/base,6,cota*Math.exp(delta)));
+      ponCamara();
+    }
     function ponCamara() {
       cam.d = Math.max(D_MIN, Math.min(D_MAX, cam.d)); cam.x = Math.max(-700, Math.min(700, cam.x)); cam.z = Math.max(-420, Math.min(420, cam.z));
-      const p = inclina(cam.d); camara.position.set(cam.x, Math.sin(p) * cam.d, cam.z + Math.cos(p) * cam.d); camara.lookAt(cam.x, 0, cam.z); camara.updateMatrixWorld();
+      const p = inclina(cam.d),y=Math.max(1.7,Math.min(1350,Math.sin(p)*cam.d*cota));
+      camara.position.set(cam.x,y,cam.z + Math.cos(p)*cam.d);camara.lookAt(cam.x,0,cam.z);camara.updateMatrixWorld();
     }
     /* CG4b: el encuadre inicial deja ver los dos ejércitos enteros en la parte libre de la pantalla: entre la barra de arriba
        y la ficha de abajo (en horizontal, también sobre los botones de órdenes, que salen al elegir). Desde detrás de la legión,
@@ -237,6 +288,7 @@
       return { arriba, abajo, izq: 10, der: ancho - 10 };
     }
     function camaraInicial() {
+      cota=1;
       const us = S.man.filter(vivo); if (!us.length) { cam.x = 0; cam.z = 0; cam.d = 300; ponCamara(); return; }
       const L = libre(), pts = [];
       for (const u of us) { const F = Sim.frente(u) / 2 + 2, Df = Sim.fondo(u) / 2 + 2, c = Math.cos(u.a), sn = Math.sin(u.a);
@@ -304,7 +356,7 @@
       { const ref = [...soldados.values()].find(s => s.nombre === 'hastatus'), uh = getUnit('hastati'); altoN = uh ? uh.height : 1.78; escN = altoN / (ref ? ref.alto : ALTO_HASTATUS); }
       for (const id in cuenta) {
         const key = id.slice(0, -1), lado = +id.slice(-1), u = getUnit(key), N = soldados.get(id);
-        if (N) { mallas.set(id, { u, N, nv: N.niveles.map(s => { const t = SOLD.tropa(s, cuenta[id]); escena.add(t.malla); return t; }) }); continue; }
+        if (N) { mallas.set(id, { u, N, nv: N.niveles.map(s => { const t = SOLD.tropa(s, cuenta[id],true); escena.add(t.malla); return t; }) }); continue; }
         if (!u) continue;
         const g = instancedGeometry(u, cuenta[id]), malla = new THREE.InstancedMesh(g, materialDe(u, COLOR[lado]), cuenta[id]); malla.frustumCulled = false; escena.add(malla);
         mallas.set(id, { malla, fr: g.attributes.aFrame, u });
@@ -413,10 +465,55 @@
         for (const c of cs) {
           if (c.id < u.id) continue; const v = S.man[c.id]; if (!v || v.estado === 'fuera' || v.estado === 'caida') continue;
           const A = P[u.id], B = P[v.id], dx = B.x - A.x, dy = B.y - A.y, D = Math.hypot(dx, dy) || 0.01, nx = dx / D, ny = dy / D;
-          const sobra = medio(u, nx, ny) + medio(v, -nx, -ny) + HUECO_FR - D; if (sobra <= 0) continue;
-          const k = Math.min(sobra, 8) / 2;   /* como mucho 4 m cada uno: más sería un salto feo */
+          let sobra=medio(u,nx,ny)+medio(v,-nx,-ny)+HUECO_FR-D;
+          if(mods.cercano.enPrimera(u)&&mods.cercano.enPrimera(v)){
+            // Una ficha representa varios hombres. Calcular el contacto a
+            // partir de los pies de la fila dibujada, no del rectángulo lógico.
+            const fila=h=>{
+              const n=mans[h.id]?.vivos.length||1;
+              const [x,y]=sitio(mans[h.id],h,0,n,Sim.frente(h),Sim.fondo(h)),a=P[h.id].a;
+              return Math.abs(y*(nx*Math.cos(a)+ny*Math.sin(a)))+Math.abs(x*(nx*Math.sin(a)-ny*Math.cos(a)));
+            };
+            const margen=mods.cercano.distanciaGuardia(u,v)*escN*TALLA;
+            sobra=fila(u)+fila(v)+margen-D;
+          }else if(sobra<=0)continue;
           const au = aparta[u.id] || (aparta[u.id] = { x: 0, y: 0 }), av = aparta[v.id] || (aparta[v.id] = { x: 0, y: 0 });
+          const desplazamiento=(av.x-au.x)*nx+(av.y-au.y)*ny;
+          const k=Math.max(-8,Math.min(sobra-desplazamiento,8))/2;
           au.x -= nx * k; au.y -= ny * k; av.x += nx * k; av.y += ny * k;
+        }
+      }
+      enCola(P);
+    }
+    /* Varios manípulos del mismo bando pueden acudir al mismo punto, y el simulador los deja uno encima de otro. El primero que
+       llegó al contacto da la cara. Los demás se dibujan detrás, en espera, y avanzan cuando les toca */
+    const turnoC=new Map(),apilados=new Set();
+    function enCola(P){
+      for(const u of S.man){
+        const c=S.cont[u.id]?.length&&vivo(u)&&mods.cercano.enPrimera(u);
+        // Al romperse el contacto siguen en fila mientras estén encimados.
+        // Si la fila se deshace de golpe, todos vuelven al mismo punto.
+        if(!c&&(!vivo(u)||!apilados.has(u.id)))turnoC.delete(u.id);else if(c&&!turnoC.has(u.id))turnoC.set(u.id,turnoC.size?Math.max(...turnoC.values())+1:0);
+      }
+      apilados.clear();
+      if(!turnoC.size)return;
+      for(const lado of [0,1]){
+        const us=S.man.filter(u=>u.lado===lado&&vivo(u)&&mods.cercano.enPrimera(u)&&P[u.id])
+          .sort((a,b)=>(turnoC.get(a.id)??1e6+a.id)-(turnoC.get(b.id)??1e6+b.id));
+        for(let i=1;i<us.length;i++){
+          const u=us[i],p=P[u.id];
+          for(let j=0;j<i;j++){
+            const v=us[j],q=P[v.id];
+            if(!turnoC.has(v.id)&&!turnoC.has(u.id))continue;
+            if(Math.abs(q.x-p.x)+Math.abs(q.y-p.y)>60||Math.cos(p.a-q.a)<.5)continue;
+            const au=aparta[u.id],av=aparta[v.id],nx=Math.cos(q.a),ny=Math.sin(q.a);
+            const x=p.x+(au?.x||0)-q.x-(av?.x||0),y=p.y+(au?.y||0)-q.y-(av?.y||0);
+            const lado2=(Sim.frente(u)+Sim.frente(v))/2-Math.abs(x*ny-y*nx),dentro=(Sim.fondo(u)+Sim.fondo(v))/2+1.1*TALLA+x*nx+y*ny;
+            if(lado2<=0||dentro<=0||dentro>Sim.fondo(u)+Sim.fondo(v)+4)continue;
+            const k=dentro*Math.min(1,lado2/(.22*Math.min(Sim.frente(u),Sim.frente(v))));
+            const w=au||(aparta[u.id]={x:0,y:0});w.x-=nx*k;w.y-=ny*k;
+            apilados.add(u.id).add(v.id);
+          }
         }
       }
     }
@@ -432,15 +529,19 @@
         while (m.vivos.length > quiero) {
           const cols = Math.max(1, Math.round(Math.sqrt(m.vivos.length * Sim.frente(u) / Math.max(1, Sim.fondo(u)))));
           const i = lucha ? Math.floor(Math.random() * Math.min(cols, m.vivos.length)) : Math.floor(Math.random() * m.vivos.length);
-          const j = i;
-          const f = m.vivos.splice(j, 1)[0]; f.est = 1; f.t0 = Tv; if (salto) f.t0 = Tv - 9; else if (LUCHA) LUCHA.muere(f, Tv); if (!salto && entorno && entorno.golpe && f.nv < 2) entorno.golpe(f.x, f.z, 1.2 * TALLA, f.yaw || 0, 0.3);   /* UNA-5: el que cae levanta polvo (como en el muro) */
+          const f = m.vivos[i];
+          // El hueco lo cubre el de detrás en su misma hilera. El resto no se mueve.
+          let j=i;for(;j+cols<m.vivos.length;j+=cols)m.vivos[j]=m.vivos[j+cols];
+          const cola=m.vivos.pop();if(j<m.vivos.length)m.vivos[j]=cola;
+          f.est = 1; f.t0 = Tv; if (salto) f.t0 = Tv - 9; else if (LUCHA) LUCHA.muere(f, Tv); if (!salto && entorno && entorno.golpe && f.nv < 2) entorno.golpe(f.x, f.z, 1.2 * TALLA, f.yaw || 0, 0.3);   /* UNA-5: el que cae levanta polvo (como en el muro) */
         }
         const F = Sim.frente(u), Df = Sim.fondo(u), c = Math.cos(pa), s = Math.sin(pa), yaw = yawDe(pa), n = m.vivos.length, roto = !vivo(u);
         const tira = u.tirando >= 0, rapido = /^(elefantes|equites|numidas|jinetes|tesalios|general)$/.test(u.tropa);
         for (let i = 0; i < n; i++) {
-          const f = m.vivos[i], [lx0, ly0, fila, su0] = sitio(m, u, i, n, F, Df), su = lucha && !roto ? su0 * 0.35 : su0, lx = lx0 + f.jx * su * 2,   /* BT2: trabados, las filas se aprietan (sin desorden de marcha) */ ly = ly0 + f.jy * su * 2 + (lucha && !roto ? ola(u, fila) : 0);
+          const f = m.vivos[i], [lx0, ly0, fila, su0] = sitio(m, u, i, n, F, Df), su = lucha && !roto ? su0 * 0.35 : su0, lx = lx0 + f.jx * su * 2,   /* BT2: trabados, las filas se aprietan (sin desorden de marcha) */ ly = ly0 + f.jy * su * 2 + (lucha && !roto ? ola(u, fila)*(fila?.6:.2) : 0);
           const tx = px + lx * s + ly * c, ty = py - lx * c + ly * s, TX = tx, TZ = -ty;
           const k = salto || dt <= 0 ? (salto ? 1 : 0) : 1 - Math.exp(-dt * 5 * (f.marcha === 2 ? 0.7 + 0.6 * f.vr[0] : 1));   /* BT7: a la carrera, unos se adelantan y otros se retrasan */
+          if(salto)f.px=null;
           const ox = f.x, oz = f.z; f.x += (TX - f.x) * k; f.z += (TZ - f.z) * k;
           const dx = f.x - ox, dz = f.z - oz, dd = Math.hypot(dx, dz), v = dt > 0 ? dd / dt : 0;
           f.ve = dt > 0 ? f.ve + (v - f.ve) * Math.min(1, dt * 4) : f.ve; if (salto) f.ve = 0;
@@ -463,8 +564,19 @@
     function movimiento(f) {
       if (f.est === 1) { const k = f.marcha === 2 && tieneClip(f, 'caer5') ? 'caer5' : 'caer' + (1 + f.idx * 7 % (tieneClip(f, 'caer4') ? 4 : 3)); if (tieneClip(f, k)) return tieneClip(f, 'caer5') ? [k, Math.max(0, Tv - f.t0) * (0.9 + 0.25 * f.vr[0]), 's1'] : [k, (Tv - f.t0) / 1.9, 'p']; return ['morir', (Tv - f.t0) / 2.4, 'p']; }   /* UNA-5: la caída de la captura del muro */
       if (f.dPara) return ['cubrirse', PARADA_N, 'p'];
-      if (LUCHA && f.lucha) { const r = LUCHA.mov(f, Tv); if (r) return conCaptura(f, r); } else if (LUCHA) { f.ox = f.oz = 0; f.yawD = null; }
+      if (f.anda && f.est===0 && !f.tira && tieneClip(f,f.pasoD) && (!f.lucha || !f.du?.rival || /^(guardia|rehace)$/.test(f.du.st))) {
+        if(LUCHA&&f.lucha)LUCHA.mov(f,Tv);   /* conserva el acercamiento y la mirada al rival */
+        f.lx=f.cab=f.lad=0;return [f.pasoD,f.faseD,'c'];
+      }
+      if (LUCHA && f.lucha) {
+        const r = LUCHA.mov(f, Tv);
+        if (r) return conCaptura(f, r);
+        f.ox = f.oz = f.lx = 0; f.yawD = null;
+        if(mods.cercano.perfil(S.man[f.m])) return ['guardia', Tv+f.ph, 's'];
+      } else if (LUCHA) { f.ox = f.oz = 0; f.yawD = null; }
+      if (f.apoya && !f.tira && f.forma!=='falange' && tieneClip(f,'apoyo_lanza')) return ['apoyo_lanza', f.marcha?f.fase:Tv*.22+f.ph, 'c'];
       if (f.est === 0 && POSE_FORMA[f.forma]) { const k = POSE_FORMA[f.forma](f); if (conPose(f, k)) return f.marcha ? [k + '_andar', f.fase, 'c'] : [k, Tv + f.ph, 's']; }   /* UNA-5: testudo (agachados, muro delante y techo encima), muro hoplita y falange (js/gfx/testudo.js) */
+      if (f.marcha && S.man[f.m].pila && !f.roto && tieneClip(f,'paso_armado')) return [f.marcha===2?'carga':'paso_armado', f.fase, 'c'];
       if (f.marcha === 2) return [pasoDe(f), f.fase, 'c'];
       if (f.marcha === 1) return ['andar', f.fase, 'c'];
       if (f.lucha) { const q = ((Tv * f.ritmo + f.ph) / 2.2) % 1; return q < 0.45 ? ['golpear', q / 0.45, 'p'] : q < 0.75 ? ['cubrirse', (q - 0.45) / 0.3 * PARADA_N, 'p'] : ['guardia', Tv + f.ph, 's']; }
@@ -506,18 +618,31 @@
        se echa y da el paso él solo: de la matriz solo queda algo de avance. Quien para, lo hace arriba o abajo según venga el golpe */
     function conGolpes(f, d) {
       const u = Math.max(0, Math.min(1, (Tv - d.t0) / (d.dur || 0.3))), ph = f.ph || 0; f.cab = 0; f.lad *= 0.4;
-      if (d.st === 'arma' || d.st === 'armaB' || d.st === 'carga') { if (d.gt !== d.t0) { d.gt = d.t0; d.gk = d.st === 'carga' ? 'escudazo' : d.alt === 'bajo' ? 'estoca_baja' : Math.random() < 0.45 ? 'tajo' : 'estoca_alta'; } }
+      if ((d.st === 'arma' || d.st === 'armaB' || d.st === 'carga') && d.gt !== d.t0) {
+        const g=d.rival;
+        d.gt=d.t0;d.turno=(d.turno||0)+1;
+        d.gk=d.st==='carga'?'escudazo':mods.cercano.gesto(S,S.man[f.m],S.man[g.m],(f.idx+g.idx)%3,d.turno)
+          || (d.alt==='bajo'?'estoca_baja':(d.turno+f.idx)%2?'tajo':'estoca_alta');
+        if(d.contra){d.gk=d.alt==='bajo'?'estoca_baja':'estoca_alta';d.contra=false;}
+        if(d.st!=='carga')d.alt=d.gk==='estoca_baja'?'bajo':'alto';
+        const hueco=f.px!=null&&g.px!=null?Math.hypot(f.px-g.px,f.pz-g.pz):
+          Math.hypot(f.x+(f.fx||0)-g.x-(g.fx||0),f.z+(f.fz||0)-g.z-(g.fz||0))-(d.acer||0)-(g.du?.acer||0);
+        d.tope=mods.cercano.extension(S.man[f.m],d.gk,hueco/(escN*TALLA*f.talla)-.42);
+      }
       let k = d.gk || 'estoca_baja'; const emp = k === 'escudazo';
       switch (d.st) {
-        case 'arma': case 'armaB': f.lx *= 0.3; return [k, 0.34 * u, 'p'];
-        case 'golpe': if (emp) k = d.gk = d.alt === 'bajo' ? 'estoca_baja' : 'estoca_alta'; f.lx *= 0.45; return [k, 0.34 + 0.24 * u, 'p'];
+        case 'arma': case 'armaB': f.lx *= 0.3; return [k, .34*(.4*u+.6*suaveU(u)), 'p'];
+        case 'golpe': if (emp) k = d.gk = d.alt === 'bajo' ? 'estoca_baja' : 'estoca_alta'; f.lx *= 0.3; return [k, 0.34 + ((d.tope||.58)-.34) * suaveU(u/.78), 'p'];
         case 'carga': f.lx *= 0.4; return ['escudazo', 0.22 * u / 0.9, 'p'];
         case 'empuje': f.lx *= 0.45; return ['escudazo', (0.22 + 0.26 * u) / 0.9, 'p'];
-        case 'recupera': f.lx *= 0.45; return emp ? ['escudazo', (0.48 + 0.42 * u) / 0.9, 'p'] : [k, 0.58 + 0.42 * u, 'p'];
+        // El tajo sigue su arco de salida. Fundir desde el último apoyo
+        // hasta la recogida del clip evita rebobinar la preparación.
+        case 'recupera': f.lx *= 0.3; return emp ? ['escudazo', (0.48 + 0.42 * u) / 0.9, 'p'] : [k, .58+.42*(u+.17*Math.sin(Math.PI*u)), 'p'];
         case 'para': { const g = d.rival && d.rival.du; f.lx *= 0.6; return [g && g.alt === 'bajo' ? 'para_baja' : 'para_alta', u, 'p']; }
         case 'encaja': f.lx *= 0.7; return ['encaja', u, 'p'];
         case 'tambalea': return ['tambalea', u, 'p'];
-        default: return [f.vr[3] < 0.4 ? 'guardia2' : 'guardia', Tv + ph, 's'];
+        // El hoplita golpea por encima del hombro. Trabado, no baja la lanza entre golpes: al bajarla barría a sus vecinos.
+        default: return [f.vr[3] < 0.4 && f.key !== 'hoplitas' && f.key !== 'sagrada' ? 'guardia2' : 'guardia', Tv + ph, 's'];
       }
     }
     const LANCEROS = new Set(['hoplitas', 'sagrada', 'falange']);
@@ -530,11 +655,27 @@
 
     function niveles() {
       const kpx = alto / (2 * Math.tan(camara.fov * Math.PI / 360)), cp = camara.position, h = altoN * TALLA, cuenta = [[], []];
+      // En la cámara a ras de suelo, un soldado que pasa entre el objetivo
+      // y la pareja puede tapar el plano entero. Recortar únicamente ese
+      // primer término, conservando el combate y los efectivos del simulador.
+      const toma=seguirChoque&&tomaChoque;
+      const dx=OFL.x-cp.x,dz=OFL.z-cp.z,largo=Math.hypot(dx,dz)||1;
       for (const f of figs) {
         if (f.est === 2) continue;
-        const d = Math.max(0.1, Math.hypot(f.x - cp.x, h / 2 - cp.y, f.z - cp.z)), px = h * kpx / d;
+        const x=f.px??f.x,z=f.pz??f.z;
+        const d = Math.max(0.1, Math.hypot(x - cp.x, h / 2 - cp.y, z - cp.z)), px = h * kpx / d;
         let nv = px >= UMBRAL_N[0] ? 0 : px >= UMBRAL_N[1] ? 1 : px >= UMBRAL_N[2] ? 2 : 3;
-        V3.set(f.x, h / 2, f.z).project(camara); f.noVe = V3.z > 1 || Math.abs(V3.x) > 1.12 || Math.abs(V3.y) > 1.2; if (f.noVe) nv = 3;   /* BT7: el que no cabe en la pantalla ni se dibuja */
+        V3.set(x, h / 2, z).project(camara);
+        f.noVe=V3.z>1||Math.abs(V3.x)>1.12||Math.abs(V3.y)>1.2;
+        if(toma&&f!==toma.f&&f!==toma.g){
+          const delante=((x-cp.x)*dx+(z-cp.z)*dz)/largo;
+          const lateral=Math.abs((x-cp.x)*dz-(z-cp.z)*dx)/largo;
+          const margen=f.ocluye ? .18 : 0;
+          f.ocluye=delante>-.45&&delante<largo-.55+margen&&
+            lateral<.85+Math.min(3,largo*.47)*delante/largo+margen;
+          if(f.ocluye)f.noVe=true;
+        }else f.ocluye=false;
+        if(f.noVe)nv=3;
         f.nv = nv; f.dc = d; if (nv < 2) cuenta[nv].push(f);
       }
       for (let k = 0; k < 2; k++) if (cuenta[k].length > TOPE_N[k]) { cuenta[k].sort((p, q) => p.dc - q.dc); for (let i = TOPE_N[k]; i < cuenta[k].length; i++) { cuenta[k][i].nv = k + 1; if (k === 0) cuenta[1].push(cuenta[k][i]); } }
@@ -542,15 +683,51 @@
     /* CG8a: de lejos, las figuras crecen algo (hasta +40 % a 650 m): el bloque se lee como hombres y no como hormigas (licencia de vista) */
     const FUNDE = 0.2, FUNDE_K = { para_alta: 0.07, para_baja: 0.07, encaja: 0.06, tambalea: 0.07, escudazo: 0.12, caer1: 0.12, caer2: 0.12, caer3: 0.12, caer4: 0.12, caer5: 0.16, trote: 0.3, correr: 0.3, carga: 0.3, andar: 0.3 };   /* s de batalla que dura el fundido entre dos movimientos */
     const lejos = f => 1 + 0.4 * Math.max(0, Math.min(1, ((f.dc || 0) - 150) / 500));
+    let tvContactos=0,nContactos=0;
+    /* El sitio que se dibuja (f.px, f.pz) va detrás del sitio que le toca. Las bajas, los relevos y el encuentro de dos bloques cambian
+       ese sitio de golpe; el soldado llega andando. Solo es aspecto: el simulador no lo lee */
+    function andar(f,x,z,yaw,dt){
+      if(f.px==null){f.px=x;f.pz=z;f.yw=yaw;f.sx=f.sz=0;return;}
+      if(f.est===1){f.px=x+f.sx;f.pz=z+f.sz;return;}   /* el caído se queda donde luchaba */
+      const dx=x-f.px,dz=z-f.pz,l=Math.hypot(dx,dz),trabado=f.lucha||f.apoya;
+      // Medir el paso con lo que avanzó de verdad en el fotograma anterior.
+      // Quien está bloqueado por un compañero espera en guardia.
+      const vx=f.qx==null?0:f.px-f.qx,vz=f.qx==null?0:f.pz-f.qz;f.qx=f.px;f.qz=f.pz;
+      if(l>45){f.px=x;f.pz=z;}
+      else if(l>1e-4){
+        const v=(trabado?Math.min(3,1.1+Math.max(0,l-.8)*.9):8)*TALLA;
+        const k=Math.min(trabado?1-Math.exp(-dt*7):1,v*dt/l);
+        f.px+=dx*k;f.pz+=dz*k;
+      }
+      if(dt>0){
+        const m=Math.hypot(vx,vz),del=(vx*Math.sin(f.yw)+vz*Math.cos(f.yw))/(m||1);
+        f.vd=(f.vd||0)+(m/dt-(f.vd||0))*Math.min(1,dt*8);
+        // De lado se camina en guardia. De frente o hacia atrás, con el paso armado.
+        f.anda=trabado&&Math.abs(del)>.7&&f.vd>(f.anda?.5:.85)*TALLA&&l>(f.anda?.2:.55);
+        const paso=f.vd>2.1*TALLA&&tieneClip(f,'carga')?'carga':'paso_armado';
+        if(f.anda){f.pasoD=paso;f.faseD=(f.faseD??f.ph)+(del<0?-1:1)*m/((zancadaDe(f,paso)||1.1)*escN*TALLA*f.talla);}
+      }
+      const g=Math.atan2(Math.sin(yaw-f.yw),Math.cos(yaw-f.yw));f.yw+=Math.max(-dt*5,Math.min(dt*5,g));
+      f.sx=f.px-x;f.sz=f.pz-z;
+    }
     function pintarFiguras() {
       for (const m of mallas.values()) if (m.nv) for (const t of m.nv) t.limpiar();
       niveles();
-      const sm = sombras.instanceMatrix.array;
+      const sm = sombras.instanceMatrix.array, dtC=Math.max(0,Math.min(.1,Tv-tvContactos)), enContacto=[];nContactos++;
       for (const f of figs) {
         const m = mallas.get(f.key + f.lado), q = f.idx * 16;
         if (!m || f.est === 2) { for (let k = 0; k < 16; k++) sm[q + k] = 0; if (m && !m.nv) { const a = m.malla.instanceMatrix.array; for (let k = 0; k < 16; k++) a[f.slot * 16 + k] = 0; } continue; }
         const [clip, val, modo] = movimiento(f);
-        if (f.noVe && m.nv && !f.tira) { f.clA = null; for (let k = 0; k < 16; k++) sm[q + k] = 0; continue; }
+        const du = !!(LUCHA && f.lucha && f.est === 0), cae = !!(LUCHA && f.est === 1), yaw0 = (du || cae) && f.yawD != null ? f.yawD : f.yaw;   /* UNA-1: en duelo, mira a su rival y se le acerca; el que cae, cae donde luchaba */
+        andar(f,f.x+(f.fx||0)+(du||cae?f.ox||0:0),f.z+(f.fz||0)+(du||cae?f.oz||0:0),yaw0,dtC);
+        if (f.noVe && m.nv && !f.tira) {
+          f.clA = null; for (let k = 0; k < 16; k++) sm[q + k] = 0;
+          if(f.est===0&&f.dc<25&&(f.lucha||f.apoya)){
+            contactos.presencia(f.idx,f.px,f.pz,escN*f.talla*TALLA,f.nCon!==nContactos-1);
+            f.nCon=nContactos;enContacto.push(f);
+          }
+          continue;
+        }
         let a, o, sc;
         if (m.nv) {
           const tr = m.nv[f.nv], ii = tr.sig(); if (ii < 0) continue; a = tr.malla.instanceMatrix.array; o = ii * 16; sc = escN * (f.forma === 'testudo' ? 1 : f.talla) * TALLA * lejos(f);   /* en testudo, todos a la misma altura: si no, el techo se cruza */
@@ -559,7 +736,15 @@
           tr.vars(ii, f.vr); tr.pose(ii, k, tt, tr.muestra(k, tt));
           if (f.nv < 3) {   /* BT7: al cambiar de movimiento, un fundido corto en vez de un salto */
             if (f.clA !== k || f.nvA !== f.nv) { f.tFu = f.nvA === f.nv && f.cuA != null ? Tv : -9; f.deC = f.cuA; f.clA = k; f.nvA = f.nv; }
-            const w = (Tv - f.tFu) / (FUNDE_K[k] || FUNDE); if (w >= 0 && w < 1) tr.funde(ii, f.deC, w * w * (3 - 2 * w)); else f.cuA = tr.cuadro(ii);
+            let w=(Tv-f.tFu)/(FUNDE_K[k]||FUNDE);
+            if(f.lucha&&f.du?.st==='recupera'&&k===f.du.gk&&k!=='escudazo'){
+              const t=(Tv-f.du.t0)/f.du.dur;
+              if(t<.34){
+                const apoyo=cl.ini+Math.round((cl.n-1)*(f.du.tope||.58));
+                tr.funde(ii,apoyo,suaveU(t/.34));w=1;
+              }
+            }
+            if(w>=0&&w<1)tr.funde(ii,f.deC,suaveU(w));else f.cuA=tr.cuadro(ii);
           } else f.clA = null;
           if (tr.mov) tr.mov(ii, 0, f.marcha ? f.ve / TALLA : 0);   /* UNA-2: la capa se queda atrás al andar */
           if (pila) { const su = k === 'lanzar2' ? SOLD.soltarDe(tr.s) : null; if (su != null && f.tl != null && f.tl < su && tt >= su && f.dc < 160) tirarPila(f, sc); f.tl = su != null ? tt : null; }   /* PIL3: suelta el arma: vuela */
@@ -568,8 +753,8 @@
           const Cl = m.u.clips, cl = Cl[VIEJO[clip]] || Cl.attack_melee || Cl.idle;
           m.fr.array[f.slot] = !cl ? 0 : modo === 'c' ? cl.start + Math.min(cl.frames - 1, Math.floor((val - Math.floor(val)) * cl.frames)) : modo === 'p' ? frameOnce(cl, Math.min(1, Math.max(0, val)) * cl.dur) : frameOf(cl, val);
         }
-        const du = !!(LUCHA && f.lucha && f.est === 0), cae = !!(LUCHA && f.est === 1), yw = (du || cae) && f.yawD != null ? f.yawD : f.yaw;   /* UNA-1: en duelo, mira a su rival y se le acerca; el que cae, cae donde luchaba */
-        const c = Math.cos(yw), s = Math.sin(yw), lx = du ? f.lx || 0 : 0, px = f.x + (f.fx || 0) + s * lx + (du || cae ? f.ox || 0 : 0), pz = f.z + (f.fz || 0) + c * lx + (du || cae ? f.oz || 0 : 0);
+        const yw = f.yw;
+        const c = Math.cos(yw), s = Math.sin(yw), lx = du ? f.lx || 0 : 0, px = f.px + s * lx, pz = f.pz + c * lx;
         if (du && (f.cab || f.lad)) {   /* UNA-1: el cuerpo se inclina al golpear y al encajar (giro sobre los pies) */
           const cp = Math.cos(f.cab || 0), sp = Math.sin(f.cab || 0), cr = Math.cos(f.lad || 0), sr = Math.sin(f.lad || 0);
           const Ux = s * sp, Uy = cp, Uz = c * sp, Fx = s * cp, Fy = -sp, Fz = c * cp;      /* arriba y delante tras inclinarse */
@@ -581,9 +766,17 @@
           a[o + 8] = s * sc; a[o + 9] = 0; a[o + 10] = c * sc; a[o + 11] = 0;
         }
         a[o + 12] = px; a[o + 13] = 0; a[o + 14] = pz; a[o + 15] = 1;
+        if(m.nv&&f.est===0&&f.dc<90&&(f.lucha||f.apoya||f.dc<12&&oficial!=null))
+{
+          contactos.agregar(f.idx,m.nv[f.nv],o/16,!f.tira,sm,f.dc<20,f.nCon!==nContactos-1&&(f.dc>12||f.nVio!==nContactos-1),!!f.anda||f.marcha>0,!f.lucha&&!f.apoya);
+          f.nCon=nContactos;enContacto.push(f);
+        }
+        f.nVio=nContactos;
         const e = (f.est === 0 ? (m.nv ? 1 : 1.5) : 1.15) * TALLA * lejos(f);   /* CG8a: el caído deja su mancha en el suelo */
         sm[q] = e; sm[q + 1] = 0; sm[q + 2] = 0; sm[q + 3] = 0; sm[q + 4] = 0; sm[q + 5] = 1; sm[q + 6] = 0; sm[q + 7] = 0; sm[q + 8] = 0; sm[q + 9] = 0; sm[q + 10] = e; sm[q + 11] = 0; sm[q + 12] = px; sm[q + 13] = 0.03; sm[q + 14] = pz; sm[q + 15] = 1;
       }
+      contactos.resolver(dtC);tvContactos=Tv;
+      for(const f of enContacto){const c=contactos.desplazamiento(f.idx);if(c){f.px+=c.dx;f.pz+=c.dz;f.sx+=c.dx;f.sz+=c.dz;}}
       for (const m of mallas.values()) { if (m.nv) { for (const t of m.nv) t.sube(); continue; } m.malla.instanceMatrix.needsUpdate = true; m.fr.needsUpdate = true; }
       sombras.instanceMatrix.needsUpdate = true;
       if (pila && FF) { pila.malla.count = FF.pintaArmas(pila.malla.instanceMatrix.array, pila.malla.instanceMatrix.count, TALLA); pila.malla.instanceMatrix.needsUpdate = true; }   /* FI4: los de la física */
@@ -610,7 +803,7 @@
     let encima = -1;          /* BT7: el manípulo bajo el ratón */
     let arrastre = null;      /* { dx, dy, a } mientras se arrastra una orden */
     function pintarSuelo() {
-      rects.visible = fantasmas.visible = true;
+      rects.visible = fantasmas.visible = oficial==null;
       const al = Math.max(0, Math.min(1, acum / PASO));
       for (const u of S.man) {
         const p0 = previo[u.id] || u, fuera = u.estado === 'fuera' || u.estado === 'caida' || !(sel.includes(u.id) || u.id === encima || (u.lado === 0 && (desp || S.pausa)));   /* BT7: en marcha, solo el elegido y el que está bajo el ratón */
@@ -740,7 +933,82 @@
       if (k === CONSEJOS.length && S.t > 5) { const a = baja(mios), b = baja(suyos); return !a && !b ? 'Aún no ha caído nadie. Que no se rompa la línea.' : b > a * 1.3 ? 'Vamos ganando: ellos llevan ' + b + ' caídos y nosotros ' + a + '.' : a > b * 1.3 ? 'Nos están sangrando: ' + a + ' caídos nuestros por ' + b + ' suyos.' : 'Está igualado: ' + a + ' caídos nuestros, ' + b + ' suyos.'; }
       return CONSEJOS[k % CONSEJOS.length];
     }
+    function parteVisible(si) {
+      $('sectores').hidden=!si;
+      $('fuerzas').setAttribute('aria-expanded',String(si));
+    }
+    function pintarParte(){
+      $('frente').hidden=desp||oficial!=null||S.fase==='fin'||!lista;
+      $('choque').hidden=$('frente').hidden||S.escenario!=='heraclea';
+      if($('frente').hidden){parteVisible(false);return;}
+      const {filas,sectores,riesgo}=mods.leerFrente(S);
+      const b=$('fuerzas'),t=b.querySelectorAll('b'),m=b.querySelector('small');
+      t[0].textContent=filas[0];t[1].textContent=filas[1];
+      b.setAttribute('aria-label','Parte del frente. Tus tropas en pie '+filas[0]+'. Rivales en pie '+filas[1]+(riesgo?'. '+riesgo.nombre+' en peligro':''));
+      b.querySelector('u').style.width=100*filas[0]/Math.max(1,filas[0]+filas[1])+'%';
+      m.textContent=riesgo?'⚠ '+riesgo.nombre:'Frente';
+      b.classList.toggle('alerta-ala',!!riesgo);
+      if($('sectores').hidden)return;
+      for(const fila of $('sectores').querySelectorAll('[data-sector]')){
+        const f=sectores[Number(fila.dataset.sector)];
+        fila.hidden=!f;if(!f)continue;
+        fila.disabled=!f.ids.length;
+        fila.classList.toggle('alerta-ala',f.peligro>=2);
+        const texto='<b>'+f.nombre+'</b><span>'+f.hombres+' · '+f.moral+' %</span><small>'+f.estado+'</small>';
+        if(fila.innerHTML!==texto)fila.innerHTML=texto;
+      }
+      $('auxilio').hidden=!riesgo;
+      $('avanzada').disabled=!filas[0];
+      if(riesgo)$('auxilio').textContent='Acudir · '+S.man[riesgo.prioridad].nom;
+    }
+    function enfocar(ids){
+      if(!ids.length||oficial!=null||desp||S.fase==='fin')return;
+      const unidades=ids.map(id=>S.man[id]).filter(vivo);
+      if(!unidades.length)return;
+      sel=unidades.map(u=>u.id);modoDespues=null;verFormas=false;cierraDespues();
+      const xs=unidades.map(u=>u.x),ys=unidades.map(u=>u.y);
+      if(cine)cine.libre();
+      cam.x=(Math.min(...xs)+Math.max(...xs))/2;
+      cam.z=-(Math.min(...ys)+Math.max(...ys))/2;
+      cam.d=Math.max(92,(Math.max(...xs)-Math.min(...xs)+55)/camara.aspect*1.35,(Math.max(...ys)-Math.min(...ys)+35)*2.1);
+      parteVisible(false);ponCamara();pintarHud(true);
+    }
+    $('fuerzas').addEventListener('click',()=>{parteVisible($('sectores').hidden);pintarParte();});
+    $('sectores').addEventListener('click',ev=>{
+      const b=ev.target.closest('button');
+      if(!b||b.disabled)return;
+      const p=mods.leerFrente(S);
+      if(b.dataset.sector!=null)enfocar(p.sectores[+b.dataset.sector].ids);
+      else if(b===$('auxilio')&&p.riesgo)enfocar([p.riesgo.prioridad]);
+      else if(b===$('avanzada'))primeraFila();
+      else if(b===$('panorama')){parteVisible(false);if(cine)cine.libre();camaraInicial();}
+      else if(b===$('ocultar')){parteVisible(false);el.classList.add('limpio');}
+    });
+    $('mostrar').addEventListener('click',()=>el.classList.remove('limpio'));
+    lienzo.addEventListener('pointerdown',()=>parteVisible(false));
+    const cercanos=mods.cercano;
+    function pintarHabilidad(){
+      const boton=$('tecnica'),unidades=sel.map(i=>S.man[i]).filter(u=>u&&!u.lado&&vivo(u)&&cercanos.perfil(u));
+      boton.hidden=desp||!unidades.length||!$('sectores').hidden;
+      if(boton.hidden)return;
+      const listos=unidades.filter(u=>!cercanos.recarga(S,u));
+      const activos=unidades.filter(u=>cercanos.activa(S,u));
+      const nombres=[...new Set(unidades.map(u=>cercanos.perfil(u).habilidad.nombre))];
+      const titulo=nombres.length===1?nombres[0]:'Habilidades';
+      const segundos=activos.length?Math.max(...activos.map(u=>(u.activaHasta-S.n)*Sim.PASO)):Math.min(...unidades.map(u=>cercanos.recarga(S,u)));
+      boton.textContent=listos.length?títuloDeOrden(titulo,listos.length):(activos.length?titulo:'Recarga')+' · '+Math.ceil(segundos)+' s';
+      boton.title='F · '+[...new Set(unidades.map(u=>cercanos.perfil(u).habilidad.texto))].join(' ');
+      boton.classList.toggle('activa',!!activos.length);boton.disabled=!listos.length;
+    }
+    function títuloDeOrden(n,k){return n+(k>1?' ×'+k:'')+'  ·  F';}
+    $('tecnica').addEventListener('click',()=>{
+      if(desp||!lista||oficial!=null)return;
+      const n=cercanos.habilidad(S,sel);
+      if(n){aviso(n===1?'Habilidad activada':n+' manípulos activan su habilidad');pintarHabilidad();guarda();}
+    });
     function pintarHud(fuerza) {
+      pintarParte();
+      pintarHabilidad();
       pintaDecisiones();
       sel = sel.filter(i => S.man[i] && (vivo(S.man[i]) || huyeMio(S.man[i])));
       if (sel.some(i => !vivo(S.man[i]))) sel = sel.filter(i => !vivo(S.man[i])).slice(0, 1);   /* a un roto se le manda solo */
@@ -787,6 +1055,7 @@
         $('varios').setAttribute('aria-pressed', varios ? 'true' : 'false'); $('varios').classList.toggle('on', varios);
       }
       el.classList.toggle('formas', !!formas);   /* BT2: con las formas abiertas, el duelo se aparta (no se pisan) */
+      el.classList.toggle('sin-eleccion',!sel.length);
       pintarTropas(); pintarMapa();
       if (oficial != null && DUELO_BOTONES) {   /* BT2: el rótulo del golpe dice qué pasa ahora, para que se entienda solo */
         const d = ofFig && ofFig.est === 0 && ofFig.lucha && ofFig.du && ofFig.du.rival ? ofFig.du : null;
@@ -1018,6 +1287,7 @@
         else if (e.tipo === 'relevo' && mio) t = e.texto;
         else if (e.tipo === 'caida') { t = e.texto; tono = mio ? 'mal' : 'bien'; }
         else if (e.tipo === 'tactica') { t = e.texto; tono = (e.tac === 'galos-fin' || e.tac === 'falange' || e.tac === 'envuelto' || e.tac === 'copados') === mio ? 'mal' : 'bien'; }   /* TH1 */
+        else if(e.tipo==='elefantes-siris'){t=e.texto;tono=mio?'bien':'mal';}
         else if (e.tipo === 'choque' && !chocaron) { chocaron = true; t = '¡Chocan las líneas!'; }
         else if (mio && (e.tipo === 'encadena' || e.tipo === 'rehecho' || e.tipo === 'vuelven')) { t = e.texto; tono = 'bien'; }   /* UNA-3 */
         else if (mio && e.tipo === 'cola-no') { t = e.texto; tono = 'mal'; }
@@ -1075,7 +1345,8 @@
     }
     function plantilla(k) {
       const mios = S.man.filter(u => u.lado === 0 && vivo(u));
-      if (k === 'inicial') { for (const u of mios) { const p = inicial[u.id]; if (p) { u.x = p.x; u.y = p.y; u.a = p.a; u.linea = p.linea; u.tras = p.tras; u.dest = null; } } refresca(); pintarHud(true); return; }
+      for (const u of mios) delete u.grupo;
+      if (k === 'inicial') { for (const u of mios) { const p = inicial[u.id]; if (p) Object.assign(u,p,{dest:null}); } refresca(); pintarHud(true); return; }
       const inf = mios.filter(u => !['cav', 'ele', 'rng'].includes(clsDe(u))), tiro = mios.filter(u => clsDe(u) === 'rng'), cab = mios.filter(u => clsDe(u) === 'cav'), ele = mios.filter(u => clsDe(u) === 'ele');
       const Y = -120, ANCHO = 330;
       let W;
@@ -1095,8 +1366,8 @@
       refresca(); pintarHud(true);
     }
     function empiezaDesp() {
-      desp = true; pausa(true); $('enpausa').hidden = true; $('desp').hidden = false;
-      for (const u of S.man) if (u.lado === 0) inicial[u.id] = { x: u.x, y: u.y, a: u.a, linea: u.linea, tras: u.tras };
+      desp = S.enDespliegue = true; pausa(true); $('enpausa').hidden = true; $('desp').hidden = false;
+      for (const u of S.man) if (u.lado === 0) inicial[u.id] = { x: u.x, y: u.y, a: u.a, ala: u.ala, linea: u.linea, tras: u.tras };
       const w = ZONA.x1 - ZONA.x0, h = ZONA.y1 - ZONA.y0, g = new THREE.PlaneGeometry(w, h);
       zonaM = new THREE.Group();
       const piso = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: '#e0483a', transparent: true, opacity: 0.14, depthWrite: false }));
@@ -1107,12 +1378,17 @@
       pintarHud(true);
     }
     function alCombate() {
-      if (!desp) return; desp = false; sel = []; verFormas = false; $('desp').hidden = true;
+      if (!desp) return; desp = false; delete S.enDespliegue; sel = []; verFormas = false; $('desp').hidden = true;
+      cinta.length=0;
       if (zonaM) { escena.remove(zonaM); zonaM.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }); zonaM = null; }
-      pausa(false); pintarHud(true);
+      pausa(false); pintarHud(true);guarda();
       if (DU && !S.arenga && S.t === 0) arengar();
       else cinta.push({ t: CON_RATON ? '¡Al combate! Elige con el izquierdo y manda con el derecho' : '¡Al combate! Toca un manípulo tuyo y arrástralo para mandarlo', tono: '', hasta: performance.now() + 6000 });
     }
+    $('mezclar').addEventListener('click',()=>{
+      if(!desp||!lista)return;
+      mods.organizar(el,S,Sim,RETRATO,()=>{sel=[];refresca();pintarHud(true);guarda();});
+    });
     $('desp').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || !lista || !desp) return; if (b.dataset.pl) plantilla(b.dataset.pl); else if (b.id === 'mn-desp-go') alCombate(); });
     salidas.push(() => { if (zonaM) { escena.remove(zonaM); zonaM = null; } });
 
@@ -1336,16 +1612,30 @@
     /* BT2: en el PC, el golpe también con las teclas 1 a 4 (y Esc sube a la colina) */
     const TECLA_DUELO = { Digit1: 'alto', Digit2: 'bajo', Digit3: 'escudo', Digit4: 'empuja', Numpad1: 'alto', Numpad2: 'bajo', Numpad3: 'escudo', Numpad4: 'empuja' };
     const teclas = e => {
+      if(bloqueoCam()||e.target?.isContentEditable||/INPUT|TEXTAREA|SELECT/.test(e.target?.tagName||''))return;
+      if(desp&&lista&&(e.code==='Enter'||e.code==='NumpadEnter')&&!e.ctrlKey&&!e.metaKey&&!e.altKey){
+        e.preventDefault();if(!e.repeat)alCombate();return;
+      }
+      if(e.code==='KeyF'&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!$('tecnica').hidden&&!$('frente').hidden){e.preventDefault();$('tecnica').click();return;}
       if (!el.isConnected) { window.removeEventListener('keydown', teclas); return; }
       if (e.code === 'F2' && lista) { e.preventDefault(); import('./taller-batalla.js').then(T => T.alterna(el, window.__mn)).catch(x => aviso('El Taller no se pudo abrir: ' + x.message)); return; }   /* BT3 */
       if (lista && !e.altKey && !e.metaKey && !/INPUT|TEXTAREA/.test((e.target && e.target.tagName) || '') && !(oficial != null && DUELO_BOTONES && TECLA_DUELO[e.code])) {   /* BT4 */
-        if (CAM_K[e.code] && !e.ctrlKey) { e.preventDefault(); if (oficial == null) { teclasCam.add(e.code); arrancaCam(); } return; }
+        if (CAM_K[e.code] && !e.ctrlKey) { e.preventDefault(); if (!e.repeat) moverCam(e.code); return; }
         if (e.repeat) return;
+        if(e.code==='KeyV'&&!desp&&!e.ctrlKey&&!bloqueoCam()&&S.fase!=='fin'){
+          e.preventDefault();if(oficial!=null)subirColina();else primeraFila();return;
+        }
+        if(!desp&&oficial==null&&!e.ctrlKey&&!$('frente').hidden){
+          if(e.code==='Escape'&&!$('sectores').hidden){parteVisible(false);return;}
+          if(e.code==='KeyP'&&!el.classList.contains('limpio')){e.preventDefault();$('fuerzas').click();return;}
+          const grupo=['KeyJ','KeyK','KeyL','Semicolon'].indexOf(e.code);
+          if(grupo>=0){e.preventDefault();enfocar(mods.leerFrente(S).sectores[grupo]?.ids||[]);return;}
+        }
         const d = /^(?:Digit|Numpad)([1-6])$/.exec(e.code);
         if (d && !e.ctrlKey) { e.preventDefault(); const b = $('ordenes').children[+d[1] - 1]; if (b) { b.classList.add('pulsa'); setTimeout(() => b.classList.remove('pulsa'), 160); b.click(); } return; }
         if (e.code === 'Tab') { e.preventDefault(); const m = S.man.filter(u => u.lado === 0 && vivo(u)); if (m.length) { const i = m.findIndex(u => u.id === sel[0]); sel = [m[(i + (e.shiftKey ? -1 : 1) + m.length) % m.length].id]; verFormas = false; pintarHud(true); } return; }
         if (e.code === 'KeyA' && e.ctrlKey) { e.preventDefault(); sel = S.man.filter(u => u.lado === 0 && vivo(u)).map(u => u.id); verFormas = false; pintarHud(true); return; }
-        if (e.code === 'Space') { e.preventDefault(); pausa(); return; }
+        if (e.code === 'Space') { e.preventDefault(); if(!desp)pausa(); return; }
         if (e.code === 'KeyH' && !e.ctrlKey) { el.classList.toggle('limpio'); aviso(el.classList.contains('limpio') ? 'Vista limpia: H para volver a ver los mandos' : 'Mandos a la vista'); return; }   /* BT5 */
         if (e.code === 'Escape' && oficial == null) { sel = []; verFormas = false; pintarHud(true); return; }
       }
@@ -1357,19 +1647,53 @@
     };
     window.addEventListener('keydown', teclas);
     /* BT4: la vista con W A S D o las flechas, suave mientras se tiene la tecla (más rápida de lejos) */
-    const CAM_K = { KeyW: [0, -1], ArrowUp: [0, -1], KeyS: [0, 1], ArrowDown: [0, 1], KeyA: [-1, 0], ArrowLeft: [-1, 0], KeyD: [1, 0], ArrowRight: [1, 0] }, teclasCam = new Set();
+    const CAM_K = { KeyW: [0, -1], ArrowUp: [0, -1], KeyS: [0, 1], ArrowDown: [0, 1], KeyA: [-1, 0], ArrowLeft: [-1, 0], KeyD: [1, 0], ArrowRight: [1, 0], KeyQ:[0,0,1], KeyE:[0,0,-1] }, teclasCam = new Set();
     let camRaf = 0, camT = 0;
+    const bloqueoCam=()=>apie||cerrado||!el.isConnected||el.querySelector('dialog[open],.velo:not([hidden])');
+    function moverCam(code){
+      const vertical=CAM_K[code][2];
+      if(!lista||bloqueoCam()||(oficial!=null&&!vertical)||teclasCam.has(code))return;
+      if(oficial==null&&cine)cine.libre();
+      // Un toque corto también desplaza la cámara si se suelta entre dos cuadros.
+      if(vertical)ajustaAltura(vertical*.065);
+      teclasCam.add(code);arrancaCam();
+    }
     function arrancaCam() {
       if (camRaf) return; camT = performance.now();
-      const paso = t => { const dt = Math.min(0.05, (t - camT) / 1000); camT = t; if (!teclasCam.size || !el.isConnected || oficial != null) { camRaf = 0; teclasCam.clear(); return; }
-        let dx = 0, dz = 0; for (const k of teclasCam) { dx += CAM_K[k][0]; dz += CAM_K[k][1]; } const v = Math.max(20, cam.d * 0.6) * dt;
-        if (cine) cine.libre(); cam.x += dx * v; cam.z += dz * v; ponCamara(); camRaf = requestAnimationFrame(paso); };
+      const paso = t => { const dt = Math.max(0,Math.min(0.08, (t - camT) / 1000)); camT = t; if (!teclasCam.size || bloqueoCam()) { camRaf = 0; teclasCam.clear(); return; }
+        let dx=0,dz=0,dy=0;
+        for(const k of teclasCam){dx+=CAM_K[k][0];dz+=CAM_K[k][1];dy+=CAM_K[k][2]||0;}
+        if(oficial==null){
+          const v=Math.max(20,cam.d*.6)*dt;
+          cam.x+=dx*v;cam.z+=dz*v;
+          if(!dy)ponCamara();
+        }
+        if(dy)ajustaAltura(dy*dt*1.25);
+        camRaf=requestAnimationFrame(paso); };
       camRaf = requestAnimationFrame(paso);
     }
     const sueltaTecla = e => { if (!el.isConnected) { window.removeEventListener('keyup', sueltaTecla); return; } teclasCam.delete(e.code); };
-    window.addEventListener('keyup', sueltaTecla); window.addEventListener('blur', () => teclasCam.clear());
+    const detenerCam=()=>{teclasCam.clear();cancelAnimationFrame(camRaf);camRaf=0;};
+    window.addEventListener('keyup',sueltaTecla);window.addEventListener('blur',detenerCam);
+    salidas.push(()=>{detenerCam();window.removeEventListener('keydown',teclas);window.removeEventListener('keyup',sueltaTecla);window.removeEventListener('blur',detenerCam);});
+    for(const b of $('altura').querySelectorAll('button')){
+      const k=b.dataset.altura;
+      b.addEventListener('pointerdown',e=>{if(e.button!==0)return;e.preventDefault();b.setPointerCapture(e.pointerId);moverCam(k);});
+      b.addEventListener('lostpointercapture',()=>teclasCam.delete(k));
+      b.addEventListener('click',e=>{if(!e.detail&&!bloqueoCam())ajustaAltura(CAM_K[k][2]*.1);});
+    }
     $('duelo').addEventListener('pointerdown', e => { const b = e.target.closest('button[data-duelo]'); if (!b || !lista) return; e.preventDefault(); const no = tuDuelo(b.dataset.duelo); if (no) aviso(no); });   /* UNA-5: al apretar, sin esperar a soltar (el golpe sale ya) */
-    lienzo.addEventListener('wheel', e => { e.preventDefault(); if (apie) return; if (oficial != null) { if (e.deltaY > 0) subirColina(); return; } if (cine) cine.libre(); cam.d *= Math.exp(e.deltaY * 0.0012); ponCamara(); }, { passive: false });
+    lienzo.addEventListener('wheel', e => {
+      e.preventDefault();if(apie)return;
+      if(oficial!=null){
+        if(!seguirChoque){if(e.deltaY>0)subirColina();return;}
+        zoomChoque=Math.max(.68,zoomChoque*Math.exp(e.deltaY*.0012));
+        if(zoomChoque>1.55)subirColina();
+        return;
+      }
+      if(cine)cine.libre();
+      cam.d*=Math.exp(e.deltaY*.0012);ponCamara();
+    }, { passive:false });
 
     /* ---------- arriba: pausa, velocidad, retirarse ---------- */
     /* CG4b: la campaña guarda la batalla a mitad (cfg.guardar) para retomarla si se recarga la página: cada ~5 s de batalla,
@@ -1379,7 +1703,7 @@
     const alOcultar = () => { if (document.visibilityState === 'hidden') guarda(); };
     window.addEventListener('pagehide', guarda); document.addEventListener('visibilitychange', alOcultar);
     salidas.push(() => { window.removeEventListener('pagehide', guarda); document.removeEventListener('visibilitychange', alOcultar); });
-    function pausa(v) { const p = v === undefined ? !S.pausa : !!v; if (p !== S.pausa && S.fase !== 'fin') { Sim.ordenar(S, { tipo: 'pausa', valor: p }); if (p) guarda(); } $('pausa').textContent = S.pausa ? 'Seguir' : 'Pausa'; $('pausa').classList.toggle('on', S.pausa); $('enpausa').hidden = !S.pausa; }
+    function pausa(v) { const p = v === undefined ? !S.pausa : !!v; if (p !== S.pausa && S.fase !== 'fin') { Sim.ordenar(S, { tipo: 'pausa', valor: p }); if (p) guarda(); } $('pausa').textContent = S.pausa ? 'Seguir' : 'Pausa'; $('pausa').classList.toggle('on', S.pausa); $('enpausa').hidden = desp || !S.pausa; }
     $('pausa').addEventListener('click', () => { if (!lista) return; if (desp) { aviso('Pulsa «Al combate» para empezar'); return; } pausa(); });
     $('vel').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; vel = +b.dataset.v; for (const x of $('vel').children) x.classList.toggle('on', x === b); });
     let pausaAntes = false;
@@ -1473,7 +1797,66 @@
       if (a < 0.004 * TALLA) { sac.a = 0; return; }
       const w = t * 52; camara.position.x += Math.sin(w * 1.3) * a; camara.position.y += Math.cos(w * 1.7) * a * 0.7; camara.position.z += Math.sin(w * 0.9 + 1) * a;
     }
-    function subirColina() { if (oficial == null) return; oficial = null; $('subir').hidden = true; $('duelo').hidden = true; el.classList.remove('oficial'); ponCamara(); pintarHud(true); }
+    let seguirChoque=false,tomaChoque=null,ultimoChoque=-10,zoomChoque=1;
+    function primeraFila(){
+      const rango=u=>Number(!!S.cont?.[u.id]?.some(c=>mods.cercano.enPrimera(S.man[c.id])))*8+
+        Number(mods.cercano.enPrimera(u))*4+Number(sel.includes(u.id))*2+Number(!!S.cont?.[u.id]?.length);
+      const primera=S.man.filter(u=>!u.lado&&vivo(u)).sort((a,b)=>rango(b)-rango(a)||b.y-a.y)[0];
+      if(!primera)return;
+      parteVisible(false);cierraDespues();
+      zoomChoque=cotaOficial=1;seguirChoque=true;tomaChoque=null;
+      verOficial(primera.id);
+    }
+    $('choque').addEventListener('click',primeraFila);
+    function subirColina() { if (oficial == null) return; seguirChoque=false;tomaChoque=null; oficial = null; $('subir').hidden = true; $('duelo').hidden = true; el.classList.remove('oficial'); ponCamara(); pintarHud(true); }
+    // Mirar a lo largo de la línea desde un flanco despejado. Elige un nuevo
+    // encuadre cuando cae la pareja, sin cruzar el campo a toda velocidad.
+    function camChoque(){
+      const frente=f=>f.est===0&&f.lucha&&f.du?.rival?.est===0&&f.du.rival.du?.rival===f;
+      const x=f=>f.px??f.x,z=f=>f.pz??f.z;
+      const valida=tomaChoque&&frente(tomaChoque.f)&&tomaChoque.g===tomaChoque.f.du.rival;
+      if(!valida&&tomaChoque&&ofT&&Tv-tomaChoque.desde<1.6){
+        OFP2.copy(OFP);OFL2.copy(OFL);return true;
+      }
+      if(!valida){
+        let mejor=-Infinity;
+        const anterior=tomaChoque;
+        tomaChoque=null;
+        const duelos=figs.filter(f=>!f.lado&&frente(f)&&mods.cercano.enPrimera(S.man[f.m])&&mods.cercano.enPrimera(S.man[f.du.rival.m]));
+        for(const f of duelos){
+          const g=f.du.rival,mx=(x(f)+x(g))/2,mz=(z(f)+z(g))/2;
+          const dx=x(g)-x(f),dz=z(g)-z(f),dist=Math.hypot(dx,dz);
+          const picas=f.key==='falange'||g.key==='falange';
+          if(dist<.9||dist>(picas?8:3.9))continue;
+          for(const s of [-1,1]){
+            const tx=(s*dz-dx*.29)/dist,tz=(-s*dx-dz*.29)/dist;
+            let puntos=(sel.includes(f.m)?5:0)+(f.m===oficial?1:0)-Math.abs(dist-(picas?5.9:2));
+            if(anterior)puntos+=3*(anterior.tx*tx+anterior.tz*tz);
+            if(!picas)puntos+=cfg.cuerpo?16:2;
+            for(const h of figs){
+              if(h===f||h===g||h.est!==0)continue;
+              const a=x(h)-mx,b=z(h)-mz;
+              if(a*a+b*b>42)continue;
+              const d=a*tx+b*tz, l=Math.abs(b*tx-a*tz);
+              if(d>.32&&d<5.7&&l<1.6)puntos-=8*(1.6-l);
+              if(d<0)puntos+=.11;
+            }
+            if(puntos>mejor){mejor=puntos;tomaChoque={f,g,tx,tz,desde:Tv};}
+          }
+        }
+        if(!tomaChoque){
+          if(ofT&&Tv-ultimoChoque<1.6){OFP2.copy(OFP);OFL2.copy(OFL);return true;}
+          return false;
+        }
+        if(!anterior||anterior.f.m!==tomaChoque.f.m||anterior.tx*tomaChoque.tx+anterior.tz*tomaChoque.tz<0)ofT=0;
+      }
+      const {f,g,tx,tz}=tomaChoque;
+      ultimoChoque=Tv;
+      const mx=(x(f)+x(g))/2,mz=(z(f)+z(g))/2,dist=Math.hypot(x(f)-x(g),z(f)-z(g));
+      const r=Math.max(vertical?6.6:4.65,(dist+1.85)/(.7*camara.aspect))*zoomChoque;
+      OFP2.set(mx+tx*r,1.8+.06*r,mz+tz*r);OFL2.set(mx,1.2,mz);
+      return true;
+    }
     function camOficial() {
       const u = S.man[oficial], m = u && mans[oficial];
       if (!u || !m || u.estado === 'fuera' || u.n <= 0 || !m.vivos.length) { subirColina(); return; }
@@ -1482,9 +1865,10 @@
       let o = null, mejor = -1e9; for (const f of m.vivos) { const del = (f.x - cx) * fx + (f.z - cz) * fz - Math.abs((f.x - cx) * rx + (f.z - cz) * rz) * 0.6; if (del > mejor) { mejor = del; o = f; } }   /* el de delante y al centro */
       const ox = o ? o.x + (o.ox || 0) : cx + fx * Df / 2, oz = o ? o.z + (o.oz || 0) : cz + fz * Df / 2, T = TALLA;
       OFP2.set(ox - fx * 3.4 * T + rx * 0.9 * T, 3.2 * T, oz - fz * 4.2 * T + rz * 0.9 * T); OFL2.set(ox + fx * 20, 1.1 * T, oz + fz * 20);
-      const ahora = performance.now(), k = ofT ? 1 - Math.exp(-(ahora - ofT) / 1000 * 4) : 1; ofT = ahora;
+      if(seguirChoque)camChoque();
+      const ahora = performance.now(), k = ofT ? 1 - Math.exp(-Math.min((ahora - ofT) / 1000,.12) * (seguirChoque?7:4)) : 1; ofT = ahora;
       OFP.lerp(OFP2, k); OFL.lerp(OFL2, k); if (k === 1) { OFP.copy(OFP2); OFL.copy(OFL2); }
-      camara.position.copy(OFP); sacudir(); camara.lookAt(OFL); camara.updateMatrixWorld();   /* PULIR-3: el respingo del golpe */
+      camara.position.copy(OFP); camara.position.y*=cotaOficial; sacudir(); camara.lookAt(OFL); camara.updateMatrixWorld();
     }
     function pinta(dt) { nCuadros++; if (oficial != null) { tickOficial(); camOficial(); } else if (cine) cine.tick(); pintarSuelo(); pintarFiguras(); pintarEstandartes(); if (entorno) entorno.tick(dt || 0, S, Sim, camara, alto * dpr); if (TALLER.off.size || TALLER.usado) { TALLER.usado = true; aplicaTaller(); } renderer.render(escena, camara); pintarBarras(); }
     /* BT2: resolución que se adapta. En un PC flojo la tarjeta no da para pintar el choque de cerca a pantalla entera (medido: 21
@@ -1557,6 +1941,7 @@
           const RM = await import('./gfx/retratos-mando.js');
           for (const [id, N] of soldados) if (id.endsWith('0')) try { RETRATO[id.slice(0, -1)] = RM.retratoTropa(renderer, SOLD, N); } catch (e) { console.warn('[BT4] retrato', id, e); }
           RETRATO.general = await RM.retratoGeneral(renderer).catch(e => { console.warn('[BT4] general', e); return null; });
+          for(const u of S.man)if(!u.lado&&!RETRATO[u.tropa]&&getUnit(u.tropa))RETRATO[u.tropa]=U.realPortrait(u.tropa,COLOR[0]);
         } catch (e) { console.warn('[BT4] sin retratos', e); }
         if (cerrado) return;
         try { pinta(0); } catch (e) { /* el bucle lo volverá a intentar */ }
@@ -1564,7 +1949,19 @@
         if (cerrado) return;   /* cerrarTodo ya lo ha soltado */
         lista = true; if (banda) banda.inicia(); $('carga').hidden = true; pausa(S.pausa); pintarHud(true);
         if (S.fase === 'fin') finYa();
-        else if (cfg.desplegar && S.t === 0) empiezaDesp();   /* CG5a: primero se despliega; la arenga, tras «Al combate» */
+        else if(cfg.choque&&S.escenario==='heraclea'&&S.t===0){
+          // Reproducir la marcha con el mismo reloj y las mismas bajas que al
+          // jugarla. Desde el encuentro, el jugador vuelve a tener el mando.
+          const choque=()=>S.man.some(u=>!u.lado&&mods.cercano.enPrimera(u)&&
+            S.cont?.[u.id]?.some(c=>mods.cercano.enPrimera(S.man[c.id])&&
+              (!cfg.cuerpo||(u.tropa!=='falange'&&S.man[c.id].tropa!=='falange'))));
+          while(S.t<125&&S.fase!=='fin'&&!choque())pasoSim();
+          previo=S.man.map(u=>({x:u.x,y:u.y,a:u.a}));
+          nReg=S.reg.length;chocaron=true;
+          $('vel').querySelector('[data-v="0.5"]').click();
+          colocar(0,true);primeraFila();
+        }
+        else if ((cfg.desplegar||S.enDespliegue) && S.t === 0) empiezaDesp();
         else if (DU && !S.arenga && S.t === 0) arengar();
         else { cinta.push({ t: CON_RATON ? 'Elige con el izquierdo y manda con el derecho' : 'Toca un manípulo tuyo y arrástralo para moverlo', tono: '', hasta: performance.now() + 7000 }); }
       } catch (e) { console.error(e); $('carga-p').textContent = 'No se ha podido cargar la batalla.'; $('carga-s').hidden = false; }
@@ -1616,6 +2013,10 @@
       /* PIL3: pila en el aire o hincados ahora mismo */
       pila: () => pila ? (FF ? FF.proyectiles.length : pila.vivos.length) : 0,
       salva: (de, a) => { const u = S.man[de], t0 = u.tirando; u.tirando = a; let n = 0; for (const f of figs) if (f.m === de && f.est === 0) { tirarPila(f, escN * (f.talla || 1) * TALLA); n++; } u.tirando = t0; return n; },   /* UNA-5: pruebas: una salva de «de» sobre «a» */
+      armas: () => contactos.medir(),
+      primeraFila:()=>tomaChoque&&[tomaChoque.f,tomaChoque.g].map(f=>({
+        id:f.idx,tropa:f.key,gesto:f.du?.st,clip:f.clA,modelo:f.nv,x:f.px,z:f.pz
+      })),
       fisica: () => FF ? FF.medir() : null, fisicaCero: () => FF && FF.cero(),   /* FI4 */
       tiran: id => figs.filter(f => f.m === id && f.est === 0).map(f => movimiento(f)[0] + (f.nv < 2 ? '' : '·lejos')).join(' '),
       retratos: () => Object.assign({}, RETRATO),   /* BT4 */
