@@ -1,6 +1,7 @@
 # Pruebas y publicar (regla del usuario, 15/12): las pruebas pasan solas en GitHub, sin usar el PC del jugador.
 # - En cada subida a cualquier rama, dos clases (usuario, 22/12): las de REGLAS mandan (en rojo, no entra) y las de PANTALLA avisan:
 #   aquí no hay tarjeta gráfica y fallan por lentitud, así que no ponen en rojo la subida. Su informe y sus capturas se guardan.
+# - En main, si las reglas pasan, deja el juego listo en la rama «web» (se rehace entera cada vez): de ahí sale la web pública.
 # - En main, además: pone solo el número de versión y las novedades (gobierno/publicar.mjs) y pasa la liga de bots largos.
 name: Pruebas y publicar
 
@@ -86,6 +87,35 @@ jobs:
             gobierno/capturas-polis/
           if-no-files-found: ignore
           retention-days: 14
+
+  web:
+    name: Preparar la web pública (rama web)
+    if: github.ref == 'refs/heads/main'
+    needs: [publicar, reglas]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main   # con el número de versión que acaba de poner «publicar»
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Copiar solo el juego a la rama web
+        run: |
+          node gobierno/web.mjs "$RUNNER_TEMP/web"
+          url=$(git remote get-url origin)
+          cred=$(git config --get http.https://github.com/.extraheader)
+          v=$(grep -o "aqvila-v[0-9]*" sw.js | head -1)
+          cd "$RUNNER_TEMP/web"
+          git init -q -b web
+          git config user.name "aqvila-publicar"
+          git config user.email "aqvila-publicar@users.noreply.github.com"
+          git config http.https://github.com/.extraheader "$cred"
+          git add -A
+          git commit -q -m "Web ${v#aqvila-}, desde main ${GITHUB_SHA::8}"
+          git push -q --force "$url" web:web
 
   liga:
     if: github.ref == 'refs/heads/main'

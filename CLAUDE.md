@@ -61,6 +61,8 @@ Ciudad, mapa, multijugador y arte esperan. No se añade ninguna batalla ni modo 
 ## 6. Git y publicar
 - El juego es **`main`**. Cada rama nace de `main` y vuelve en 2 días como mucho. Máximo, 2 trabajos abiertos.
 - Lo que pasa las pruebas de reglas entra solo; el usuario quita después lo que no le guste. Sin PR salvo que lo pida.
+- La **web pública** sale de la rama `web`, que rehace sola la Action con `gobierno/web.mjs` si las reglas pasan. No se edita a mano.
+  Archivo nuevo en la raíz que el juego necesite: añadirlo ahí.
 - Las ramas no tocan el número de `sw.js` ni `js/novedades.js`: dejan sus frases en `gobierno/novedades/<rama>.txt`.
 - **Nada se queda solo en un PC**: cada día se guarda copia. El repositorio es público: lo que el usuario no quiera publicar no se sube
   aquí, y su copia va a un sitio privado.

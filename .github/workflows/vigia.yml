@@ -27,7 +27,7 @@ jobs:
             const ramas = await github.paginate(github.rest.repos.listBranches, { owner, repo, per_page: 100 });
             const paradas = [], abiertas = [];
             for (const r of ramas) {
-              if (r.name === 'main') continue;
+              if (r.name === 'main' || r.name === 'web') continue;   // «web» la rehace la publicación
               let c;
               try { c = (await github.rest.repos.compareCommits({ owner, repo, base: 'main', head: r.name })).data; } catch (e) { continue; }
               if (!c.ahead_by) continue;
