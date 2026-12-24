@@ -2,7 +2,8 @@
    Graba el juego de verdad fotograma a fotograma, con el reloj del juego parado entre uno y otro: el vídeo sale fluido y a velocidad
    normal aunque la máquina no tenga tarjeta gráfica. Con --medir no dibuja: solo cuenta lo que se ve (sin rival, muertes con golpe...).
    Uso: node gobierno/graba-lucha.mjs salida.mp4 [--seg 20] [--fps 30] [--ancho 1280] [--alto 720] [--desde 6] [--semilla 3]
-          [--propios hastati] [--ajenos hoplitas] [--n 120] [--dist 9] [--altura 1.6] [--fotos 0,2.5,5 (solo esos segundos, en .jpg)] [--medir] */
+          [--propios hastati] [--ajenos hoplitas] [--n 120] [--dist 9] [--altura 1.6] [--fotos 0,2.5,5 (solo esos segundos, en .jpg)] [--medir]
+          Cámara: [--giro -.35 (menos = más por el lado de los de enfrente)] [--fov 42] [--px 0] [--pz 0]; [--trozo 0-149] graba solo esos fotogramas, para repartir. */
 import { createRequire } from 'node:module';
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
@@ -38,7 +39,7 @@ try {
     const t0 = m.S.t; for (let i = 0; i < DESDE * 30; i++) m.cuadro(1 / 30);
     m.camara({ d: 14 });
     /* la cámara, en la punta de la línea de choque, mirando a lo largo de ella: cada pareja se ve de perfil y las demás detrás, en fila */
-    window.__plano = (c, t) => { const F = m.figs().filter(f => f.est === 0 && f.lucha && f.du && f.du.rival && !f.du.seg); if (!F.length) return; let z = 0, x = -1e9; for (const f of F) { z += (f.z + (f.oz || 0)) / F.length; x = Math.max(x, f.x + (f.ox || 0)); }
+    m.plano = (c, t) => { const F = m.figs().filter(f => f.est === 0 && f.lucha && f.du && f.du.rival && !f.du.seg); if (!F.length) return; let z = 0, x = -1e9; for (const f of F) { z += (f.z + (f.oz || 0)) / F.length; x = Math.max(x, f.x + (f.ox || 0)); }
       const P = window.__pl || (window.__pl = { x, z }); P.z += (z - P.z) * 0.015; P.x += (x - P.x) * 0.01;
       const g = GIRO + 0.03 * Math.sin(t * 0.25); c.fov = FOV; c.near = 0.3; c.updateProjectionMatrix();
       c.position.set(P.x + PX + Math.cos(g) * DIST, ALTURA, P.z + PZ + Math.sin(g) * DIST); c.lookAt(P.x + PX - 3, ALTURA * 0.66, P.z + PZ); c.updateMatrixWorld(); };
@@ -59,12 +60,12 @@ try {
       return { segundos: SEG, primeraFila: +(R.hombreSeg / SEG).toFixed(1), 'sinRival_%': pc(R.sinRival, R.hombreSeg), 'sinNadieCerca_%': pc(R.sinRivalCerca, R.hombreSeg), muertes: R.muertes, 'conGolpe_%': pc(R.conGolpe, R.muertes), por, ataquesPorHombreMin: +(R.ataques / (R.hombreSeg / 60)).toFixed(1), saltos: R.saltos, 'resbala_%': pc(R.resbala, R.hombreSeg), distancia: [0.05, 0.5, 0.95].map(q => +(dists[Math.floor(dists.length * q)] || 0).toFixed(2)), quedan: m.S.man.map(u => [Math.round(u.n), u.estado]), golpes: m.golpes && m.golpes() };
     }, { SEG, FPS }), null, 1));
   else {
-    await p.evaluate(() => { const R = window.__R; R.render = (e, c) => { const o = c.isPerspectiveCamera; if (o) window.__plano(c, window.__mn.S.t); return window.__dibuja(e, c); }; });
+    await p.evaluate(() => { const R = window.__R; R.render = window.__dibuja; });
     const lista = FOTOS ? new Set(FOTOS.map(s => Math.round(s * FPS))) : null; let ff = null, t = Date.now();
     if (!FOTOS) ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-c:v', 'mjpeg', '-framerate', String(FPS), '-i', '-', '-c:v', 'libx264', '-preset', 'medium', '-crf', '20', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', SALIDA], { stdio: ['pipe', 'inherit', 'inherit'] });
     for (let i = 0; i < SEG * FPS + (FOTOS ? 1 : 0); i++) {
       if (i > HASTA) break; const foto = lista ? lista.has(i) : i >= DE;
-      const d = await p.evaluate(({ foto, dt }) => { const m = window.__mn, R = window.__R, r = R.render; if (!foto) R.render = (e, c) => { if (c.isPerspectiveCamera) window.__plano(c, m.S.t); }; window.__reloj(dt); m.cuadro(dt); R.render = r; return foto ? m.taller.lienzo().toDataURL('image/jpeg', 0.92) : null; }, { foto, dt: 1 / FPS });
+      const d = await p.evaluate(({ foto, dt }) => { const m = window.__mn, R = window.__R, r = R.render; if (!foto) R.render = () => {}; window.__reloj(dt); m.cuadro(dt); R.render = r; return foto ? m.taller.lienzo().toDataURL('image/jpeg', 0.92) : null; }, { foto, dt: 1 / FPS });
       if (d) { const b = Buffer.from(d.slice(d.indexOf(',') + 1), 'base64'); if (ff) { if (!ff.stdin.write(b)) await new Promise(r => ff.stdin.once('drain', r)); } else fs.writeFileSync(SALIDA.replace(/\.\w+$/, '') + '-' + (i / FPS).toFixed(2) + '.jpg', b); }
       if (i === 10 || i % 150 === 149) console.log('fotograma', i, ((Date.now() - t) / (i + 1)).toFixed(0), 'ms cada uno');
     }

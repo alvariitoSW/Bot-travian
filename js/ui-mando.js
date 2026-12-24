@@ -557,6 +557,7 @@
     const VIEJO = { quieto: 'idle', quieto2: 'idle', quieto3: 'idle', guardia: 'idle', andar: 'walk', correr: 'run', golpear: 'attack_melee', cubrirse: 'attack_melee', lanzar: 'attack_ranged', morir: 'death', encajar: 'idle' };
 
     function niveles() {
+      if (window.__mn && window.__mn.plano) window.__mn.plano(camara, S.t);   /* la grabadora (gobierno/graba-lucha.mjs) pone aquí su cámara: antes de elegir el detalle de cada hombre */
       const kpx = alto / (2 * Math.tan(camara.fov * Math.PI / 360)), cp = camara.position, h = altoN * TALLA, cuenta = [[], []];
       for (const f of figs) {
         if (f.est === 2) continue;
