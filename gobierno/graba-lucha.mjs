@@ -32,7 +32,8 @@ try {
   await p.evaluate(o => { window.UIMando.abrir({ semilla: o.SEM, campo: 'llano', manipulos: [{ lado: 0, tropa: o.PROPIOS, n: o.N, x: 0, y: -22, a: Math.PI / 2, mando: 'jugador' }, { lado: 1, tropa: o.AJENOS, n: o.N, x: 0, y: 22, a: -Math.PI / 2, mando: 'jugador' }] }, () => {}); }, { SEM, PROPIOS, AJENOS, N });
   await p.waitForFunction(() => window.__mn && window.__mn.lista, null, { polling: 200 });
   const info = await p.evaluate(({ DIST, ALTURA, DESDE, GIRO, PX, PZ, FOV, FIJA, MIRA }) => {
-    const m = window.__mn, R = m.render(), dibuja = R.render.bind(R); window.__R = R; window.__dibuja = dibuja; R.render = () => {};
+    const m = window.__mn, R = m.render(), pinta = R.render.bind(R), dibuja = (e, c) => { if (FIJA) e.traverse(o => { if (o.name === 'estandarte') o.visible = false; }); pinta(e, c); };   /* de cerca, el estandarte (que se agranda para verse de lejos) tapa a los hombres */
+    window.__R = R; window.__dibuja = dibuja; R.render = () => {};
     for (const id of ['mn-hud', 'mn-capa']) { const e = document.getElementById(id); if (e) e.style.display = 'none'; }
     m.pausa(false); m.ordenar({ tipo: 'cargar', lado: 0, ids: [0], objetivo: 1 }); m.Sim.ordenar(m.S, { tipo: 'cargar', lado: 1, ids: [1], objetivo: 0 });
     let k = 0; while (!(m.S.cont && m.S.cont[0] && m.S.cont[0].length) && k++ < 1200) m.cuadro(0.05);

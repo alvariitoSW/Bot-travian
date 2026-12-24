@@ -206,7 +206,10 @@ export function hazMovimientos(nv, crudo) {
     const pecho = M; { const c = (g.cc - g.pc - g.tc) / 4, y = (g.cg - g.pg - g.tg) / 4, r = -(g.pa + g.ta) / 4; for (const n of CUE) { M = mul(M, euler(ART[n], c, y, r)); pon(n, M); } }
     /* las piernas */
     for (const [L, q] of [['L', 'i'], ['R', 'd']]) {
-      const t = J['tobillo' + L], a = g[q + 'p'], piv = [t[0], 0.015, t[2] + (a > 0 ? 0.125 : -0.05)], F = mul(traslada([g[q + 'x'], g[q + 'y'], g[q + 'z']]), mul(gira(t, Y, g[q + 'g']), gira(piv, X, a)));
+      const t = J['tobillo' + L], a = g[q + 'p'], piv = [t[0], 0.015, t[2] + (a > 0 ? 0.125 : -0.05)]; let F = mul(traslada([g[q + 'x'], g[q + 'y'], g[q + 'z']]), mul(gira(t, Y, g[q + 'g']), gira(piv, X, a)));
+      /* la rodilla no se dobla más de lo que da de sí (unos 130°): si la cadera baja encima del talón, el pie se aparta. Plegada del todo, la pantorrilla
+         atravesaba el muslo y la pierna parecía cortada. Solo con el pie en el suelo: al correr, el talón sube de verdad */
+      { const c = ap(pel, J['cadera' + L]), k = ap(F, t), m = 0.44 * (largo['p' + L][0] + largo['p' + L][1]), dy = k[1] - c[1], h = Math.hypot(k[0] - c[0], k[2] - c[2]), H0 = Math.sqrt(Math.max(0, m * m - dy * dy)); if (h < H0 && k[1] < 0.22) { const x = (k[0] - c[0]) + (L === 'L' ? 0.02 : -0.02), z = k[2] - c[2], n = Math.hypot(x, z) || 1; F = mul(traslada([c[0] + x / n * H0 - k[0], 0, c[2] + z / n * H0 - k[2]]), F); } }
       const ca = ap(pel, J['cadera' + L]), gg = g[q + 'g'] + g.pg * 0.4, r = codo(ca, ap(F, t), ...largo['p' + L], [Math.sin(gg) + (L === 'L' ? 0.1 : -0.1), 0.12, Math.cos(gg)]);
       const xm = mul(giraDe(ca, sub(ap(pel, J['rodilla' + L]), ca), sub(r.medio, ca)), pel), xp = mul(giraDe(r.medio, sub(ap(xm, t), r.medio), sub(r.fin, r.medio)), xm), F2 = mul(traslada(sub(r.fin, ap(F, t))), F);
       pon('upperleg01.' + L, xm); pon('upperleg02.' + L, xm); pon('lowerleg01.' + L, xp); pon('lowerleg02.' + L, xp); pon('foot.' + L, F2);

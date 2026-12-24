@@ -602,7 +602,7 @@
         if (PAREJAS) apartaDePicas(m, u, lucha && !roto, dt, salto);
         const tira = u.tirando >= 0, rapido = /^(elefantes|equites|numidas|jinetes|tesalios|general)$/.test(u.tropa);
         for (let i = 0; i < n; i++) {
-          const f = m.vivos[i], [lx0, ly0, fila, su0] = sitio(m, u, i, n, F, Df), su = lucha && !roto ? su0 * 0.35 : su0, lx = lx0 + f.jx * su * 2,   /* BT2: trabados, las filas se aprietan (sin desorden de marcha) */ ly = ly0 - (m.atras || 0) + f.jy * su * 2;   /* LU1: sin la ola que mecía el bloque (Ale: «parece que se empujan») */
+          const f = m.vivos[i], [lx0, ly0, fila, su0] = sitio(m, u, i, n, F, Df), su = lucha && !roto ? su0 * 0.35 : su0, lx = lx0 + f.jx * su * 2,   /* BT2: trabados, las filas se aprietan (sin desorden de marcha) */ ly = ly0 - (m.atras || 0) + f.jy * su * 2 - (PAREJAS && lucha && !roto && fila > 0 && !f.sale && u.forma !== 'testudo' && u.forma !== 'falange' ? 0.7 * TALLA : 0);   /* la segunda fila deja sitio a los que pelean: si no, el cuento de la lanza le cruza el escudo */   /* LU1: sin la ola que mecía el bloque (Ale: «parece que se empujan») */
           const tx = px + lx * s + ly * c, ty = py - lx * c + ly * s, TX = tx, TZ = -ty;
           const k = salto || dt <= 0 ? (salto ? 1 : 0) : 1 - Math.exp(-dt * 5 * (f.marcha === 2 ? 0.7 + 0.6 * f.vr[0] : 1));   /* BT7: a la carrera, unos se adelantan y otros se retrasan */
           if (salto) f.px = null;

@@ -64,7 +64,7 @@ export function crearEstandartes({ THREE, escena, n, talla = 1, letras = [], pan
   const panos = new THREE.InstancedMesh(gP, mP, n); panos.frustumCulled = false;
   for (let i = 0; i < n; i++) panos.setColorAt(i, new THREE.Color(1, 1, 1));
   astas.renderOrder = panos.renderOrder = 5;
-  escena.add(astas); escena.add(panos);
+  astas.name = panos.name = 'estandarte'; escena.add(astas); escena.add(panos);
 
   const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), P = new THREE.Vector3(), SC = new THREE.Vector3(), C = new THREE.Color(), PJ = new THREE.Vector3();
   const altos = new Float32Array(n), puestos = [];

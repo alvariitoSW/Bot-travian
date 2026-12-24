@@ -10,3 +10,5 @@ Heraclea y las demás batallas grandes usan ya la lucha nueva: cada soldado tien
 Cada soldado aguanta heridas: sangra, pelea encorvado y más despacio, y nadie cae de un toque.
 Se pelea por asaltos: atacar, parar, contestar y separarse. Al que va a caer lo tiran de rodillas y lo rematan.
 El cuerpo a cuerpo dura más: da tiempo a ver la pelea.
+Los que entran a pelear se apartan de los caídos en vez de pisarlos, y la segunda fila deja sitio a los que luchan.
+Quien cae herido dobla bien la rodilla: ya no parece que se le corta la pierna.
