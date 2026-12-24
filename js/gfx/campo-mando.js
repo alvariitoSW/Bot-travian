@@ -500,6 +500,12 @@ export async function montarEntorno({ THREE, escena, Gr, St, UNIT_SCALE, campo, 
     const n = Math.round(14 + 10 * fuerza), ca = Math.cos(a), sa = Math.sin(a);
     for (let k = 0; k < n; k++) { const l = (rnd() - 0.5) * ancho; soltarPolvo(x + ca * l + (rnd() - 0.5) * 4, z - sa * l + (rnd() - 0.5) * 4, (10 + rnd() * 9) * fuerza); const i = (sigP + NP - 1) % NP; pVel[i * 2] *= 3; pVel[i * 2 + 1] *= 3; pPos[i * 3 + 1] = 0.5 + rnd() * 2.5; }
   }
+  /* la herida del que cae: unas gotas que saltan hacia donde iba el arma y caen al suelo (una llamada, 200 puntos). Se ve de cerca; de lejos no se nota */
+  const NG = 200, gPos = new Float32Array(NG * 3).fill(-99), gVel = new Float32Array(NG * 3), gVida = new Float32Array(NG).fill(9), gGo = new THREE.BufferGeometry(); let sigG = 0;
+  gGo.setAttribute('position', new THREE.BufferAttribute(gPos, 3));
+  const gotas = new THREE.Points(gGo, new THREE.PointsMaterial({ color: '#6e0d0a', size: 0.045, sizeAttenuation: true, transparent: true, opacity: 0.92, depthWrite: false })); gotas.material.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n  if (length(gl_PointCoord - 0.5) > 0.5) discard;'); }; gotas.frustumCulled = false; gotas.renderOrder = 3; pon(gotas, 'gotas');
+  function herida(x, y, z, dx, dz, n) { for (let k = 0; k < n; k++) { const i = sigG; sigG = (sigG + 1) % NG; const v = 0.4 + rnd() * 1.7; gPos[i * 3] = x + (rnd() - 0.5) * 0.1; gPos[i * 3 + 1] = y + (rnd() - 0.5) * 0.12; gPos[i * 3 + 2] = z + (rnd() - 0.5) * 0.1; gVel[i * 3] = dx * v + (rnd() - 0.5) * 1.3; gVel[i * 3 + 1] = 0.1 + rnd() * 1.1; gVel[i * 3 + 2] = dz * v + (rnd() - 0.5) * 1.3; gVida[i] = 0; } }
+  function mueveGotas(dt) { for (let i = 0; i < NG; i++) { if (gVida[i] > 5) continue; gVida[i] += dt; const j = i * 3; if (gVida[i] > 5) { gPos[j + 1] = -99; continue; } const s = alt(gPos[j], gPos[j + 2]) + 0.03; if (gPos[j + 1] > s) { gVel[j + 1] -= 9.8 * dt; gPos[j] += gVel[j] * dt; gPos[j + 1] = Math.max(s, gPos[j + 1] + gVel[j + 1] * dt); gPos[j + 2] += gVel[j + 2] * dt; } } gGo.attributes.position.needsUpdate = true; }
   let reloj = 0, ultimaD = 400;
   function tick(dt, S, Sim, camara, altoPx) {
     if (!dentroPuesto && S) ponDentro(S);
@@ -508,6 +514,7 @@ export async function montarEntorno({ THREE, escena, Gr, St, UNIT_SCALE, campo, 
     if (camara && altoPx) POL_U.uEsc.value = altoPx / (2 * Math.tan(camara.fov * Math.PI / 360));
     if (S) { pisaTropas(S, Sim, dt); raReloj += dt > 0 ? dt : 0; if (raSucio && (raReloj > 0.25 || !(dt > 0))) { raT.needsUpdate = true; raSucio = false; raReloj = 0; } }   /* SELVA-1: el rastro sube a la gráfica 4 veces por segundo */
     if (!(dt > 0) || !S) return;
+    mueveGotas(dt);
     for (let i = 0; i < NP; i++) if (pVida[i] < 1) { pVida[i] = Math.min(1, pVida[i] + dt / 3.2); pPos[i * 3] += pVel[i * 2] * dt; pPos[i * 3 + 2] += pVel[i * 2 + 1] * dt; pPos[i * 3 + 1] += dt * 0.9; }
     for (const u of S.man) {
       if (u.estado !== 'firme' && u.estado !== 'duda' && u.estado !== 'huye') { antes.delete(u.id); continue; }
@@ -522,7 +529,7 @@ export async function montarEntorno({ THREE, escena, Gr, St, UNIT_SCALE, campo, 
 
   /* BT1: para las pruebas (test/graficos-bt1.mjs): el mismo mundo que a pie */
   if (typeof window !== 'undefined') window.__mundo = { rastro: () => { let s = 0, n = 0; for (const v of raD) { s += v; if (v > 40) n++; } return { media: s / raD.length / 255, casillas: n }; }, id: MUNDO.id, sol: sol.color.getHexString(), bruma: escena.fog.color.getHexString(), horiz: escena.background.getHexString(), suelo: SUELO_GLSL.length, exposicion: renderer ? renderer.toneMappingExposure : null, densidad: () => escena.fog.density, vista: () => ultimaD, matas: () => matas.im.visible ? matas.im.count : 0 };
-  return { rio: RIO ? { x: rioX, an: ANR } : null, alt, sol, SOL, HORIZ, sombra: { dx: DX, dz: DZ, largo: largoSol }, tick, golpe,
+  return { rio: RIO ? { x: rioX, an: ANR } : null, alt, sol, SOL, HORIZ, sombra: { dx: DX, dz: DZ, largo: largoSol }, tick, golpe, herida,
     soltar() {
       for (const o of puestos) { escena.remove(o); if (o.geometry) o.geometry.dispose(); }   /* los árboles (grupos) comparten geometría con el resto del juego: no se sueltan */
       for (const t of texs) t.dispose(); puestos.length = 0; texs.length = 0; escena.fog = null; escena.environment = null; if (typeof window !== 'undefined') delete window.__mundo;

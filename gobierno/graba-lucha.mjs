@@ -15,6 +15,7 @@ const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..'), A = process.ar
 const op = (k, d) => { const i = A.indexOf('--' + k); return i < 0 ? d : typeof d === 'number' ? +A[i + 1] : A[i + 1]; }, MEDIR = A.includes('--medir');
 const SEG = op('seg', 20), FPS = op('fps', 30), ANCHO = op('ancho', 1280), ALTO = op('alto', 720), DESDE = op('desde', 6), SEM = op('semilla', 3), N = op('n', 120);
 const PROPIOS = op('propios', 'hastati'), AJENOS = op('ajenos', 'hoplitas'), DIST = op('dist', 9), ALTURA = op('altura', 1.6), GIRO = op('giro', 0.32), PX = op('px', 0), PZ = op('pz', 0), FOV = op('fov', 32), FOTOS = op('fotos', '') ? op('fotos', '').split(',').map(Number) : null;
+const FIJA = op('fija', '') ? op('fija', '').split(',').map(Number) : null, MIRA = op('mira', 0.75);   /* cámara quieta: x,z,rumbo (radianes; 0 mira hacia +x), y cuánto baja la mirada a 4,5 m */
 const [DE, HASTA] = (op('trozo', '0-99999')).split('-').map(Number);   /* solo esos fotogramas: para grabar en varios procesos a la vez y unirlos */
 const PUERTO = 8830 + Math.floor(Math.random() * 900);
 const srv = spawn(process.execPath, [join(RAIZ, 'gobierno', 'servidor.mjs'), String(PUERTO)], { cwd: RAIZ, stdio: 'ignore' });
@@ -30,7 +31,7 @@ try {
   await p.goto(`http://127.0.0.1:${PUERTO}/`); await p.waitForFunction(() => window.UIMando && window.UIMando.abrir);
   await p.evaluate(o => { window.UIMando.abrir({ semilla: o.SEM, campo: 'llano', manipulos: [{ lado: 0, tropa: o.PROPIOS, n: o.N, x: 0, y: -22, a: Math.PI / 2, mando: 'jugador' }, { lado: 1, tropa: o.AJENOS, n: o.N, x: 0, y: 22, a: -Math.PI / 2, mando: 'jugador' }] }, () => {}); }, { SEM, PROPIOS, AJENOS, N });
   await p.waitForFunction(() => window.__mn && window.__mn.lista, null, { polling: 200 });
-  const info = await p.evaluate(({ DIST, ALTURA, DESDE, GIRO, PX, PZ, FOV }) => {
+  const info = await p.evaluate(({ DIST, ALTURA, DESDE, GIRO, PX, PZ, FOV, FIJA, MIRA }) => {
     const m = window.__mn, R = m.render(), dibuja = R.render.bind(R); window.__R = R; window.__dibuja = dibuja; R.render = () => {};
     for (const id of ['mn-hud', 'mn-capa']) { const e = document.getElementById(id); if (e) e.style.display = 'none'; }
     m.pausa(false); m.ordenar({ tipo: 'cargar', lado: 0, ids: [0], objetivo: 1 }); m.Sim.ordenar(m.S, { tipo: 'cargar', lado: 1, ids: [1], objetivo: 0 });
@@ -39,26 +40,27 @@ try {
     const t0 = m.S.t; for (let i = 0; i < DESDE * 30; i++) m.cuadro(1 / 30);
     m.camara({ d: 14 });
     /* la cámara, en la punta de la línea de choque, mirando a lo largo de ella: cada pareja se ve de perfil y las demás detrás, en fila */
-    m.plano = (c, t) => { const F = m.figs().filter(f => f.est === 0 && f.lucha && f.du && f.du.rival && !f.du.seg); if (!F.length) return; let z = 0, x = -1e9; for (const f of F) { z += (f.z + (f.oz || 0)) / F.length; x = Math.max(x, f.x + (f.ox || 0)); }
+    m.plano = (c, t) => { if (FIJA) { const [x, z, g] = FIJA; c.fov = FOV; c.near = 0.3; c.updateProjectionMatrix(); c.position.set(x + 0.05 * Math.sin(t * 0.4), ALTURA, z + 0.05 * Math.sin(t * 0.3)); c.lookAt(x + 4.5 * Math.cos(g), ALTURA - MIRA, z + 4.5 * Math.sin(g)); c.updateMatrixWorld(); return; } const F = m.figs().filter(f => f.est === 0 && f.lucha && f.du && f.du.rival && !f.du.seg); if (!F.length) return; let z = 0, x = -1e9; for (const f of F) { z += (f.z + (f.oz || 0)) / F.length; x = Math.max(x, f.x + (f.ox || 0)); }
       const P = window.__pl || (window.__pl = { x, z }); P.z += (z - P.z) * 0.015; P.x += (x - P.x) * 0.01;
       const g = GIRO + 0.03 * Math.sin(t * 0.25); c.fov = FOV; c.near = 0.3; c.updateProjectionMatrix();
       c.position.set(P.x + PX + Math.cos(g) * DIST, ALTURA, P.z + PZ + Math.sin(g) * DIST); c.lookAt(P.x + PX - 3, ALTURA * 0.66, P.z + PZ); c.updateMatrixWorld(); };
     return { choque: t0, t: m.S.t, figuras: m.figs().length, n: m.S.man.map(u => u.n) };
-  }, { DIST, ALTURA, DESDE, GIRO, PX, PZ, FOV });
+  }, { DIST, ALTURA, DESDE, GIRO, PX, PZ, FOV, FIJA, MIRA });
   console.log('escena', JSON.stringify(info));
   if (MEDIR) console.log(JSON.stringify(await p.evaluate(({ SEG, FPS }) => {   /* se cuenta mirando a las figuras desde fuera, no lo que dice la lucha de sí misma */
       const m = window.__mn, figs = m.figs(), dt = 1 / FPS, P = f => [f.x + (f.ox || 0), f.z + (f.oz || 0)], dis = (a, b) => { const p = P(a), q = P(b); return Math.hypot(p[0] - q[0], p[1] - q[1]); };
       const antes = new Map(), R = { hombreSeg: 0, sinRival: 0, sinRivalCerca: 0, muertes: 0, conGolpe: 0, saltos: 0, resbala: 0, ataques: 0, minDist: 9 }, por = {}, dists = [];
       for (const f of figs) antes.set(f.idx, { est: f.est, p: P(f), st: '' });
-      for (let i = 0; i < SEG * FPS; i++) { m.cuadro(dt); if (m.S.man.some(u => u.estado === 'roto' || u.estado === 'huye')) { R.rompe = +(i * dt).toFixed(1); break; }   /* lo que pasa al huir no es la lucha */
+      const V = { t: [], caen: [] };
+      for (let i = 0; i < SEG * FPS; i++) { m.cuadro(dt); if (i % 3 === 0) V.t.push(figs.filter(f => f.est < 2).map(f => [f.idx, f.lado, +P(f)[0].toFixed(2), +P(f)[1].toFixed(2), f.est, f.fila])); if (m.S.man.some(u => u.estado === 'roto' || u.estado === 'huye')) { R.rompe = +(i * dt).toFixed(1); break; }   /* lo que pasa al huir no es la lucha */
         for (const f of figs) { const a = antes.get(f.idx), p = P(f), st = f.du ? f.du.st : '';
           if (f.est === 0) { const v = Math.hypot(p[0] - a.p[0], p[1] - a.p[1]) / dt; if (v > 5) R.saltos++;
             if (f.lucha && f.fila === 0) { R.hombreSeg += dt; const g = f.du && f.du.rival; if (!g || g.est !== 0) { R.sinRival += dt; if (!figs.some(h => h.est === 0 && h.lado !== f.lado && dis(f, h) < (f.key === 'falange' || h.key === 'falange' ? 7 : 4))) R.sinRivalCerca += dt; } else dists.push(dis(f, g)); if (v > 0.35 && st !== 'guardia') R.resbala += dt; if (st === 'arma' && a.st !== 'arma') R.ataques++; } }
-          if (f.est === 1 && a.est === 0) { R.muertes++; const g = figs.find(h => h.est === 0 && h.lado !== f.lado && h.du && (h.du.rival === f || (h.du.at && h.du.at.g === f)) && ['golpe', 'recupera'].includes(h.du.st) && dis(f, h) < (h.key === 'falange' ? 7 : 3.6)); if (g) R.conGolpe++; por[f.cae || 'sin golpe'] = (por[f.cae || 'sin golpe'] || 0) + 1; }
+          if (f.est === 1 && a.est === 0) { R.muertes++; V.caen.push([+(i * dt).toFixed(2), f.idx, f.golpeDe, f.cae]); const g = figs.find(h => h.est === 0 && h.lado !== f.lado && h.du && (h.du.rival === f || (h.du.at && h.du.at.g === f)) && ['golpe', 'recupera'].includes(h.du.st) && dis(f, h) < (h.key === 'falange' ? 7 : 3.6)); if (g) R.conGolpe++; por[f.cae || 'sin golpe'] = (por[f.cae || 'sin golpe'] || 0) + 1; }
           a.est = f.est; a.p = p; a.st = st; } }
       dists.sort((a, b) => a - b); const pc = (a, b) => +(100 * a / Math.max(1e-9, b)).toFixed(1);
-      return { segundos: R.rompe || SEG, rompe: R.rompe,  primeraFila: +(R.hombreSeg / (R.rompe || SEG)).toFixed(1), 'sinRival_%': pc(R.sinRival, R.hombreSeg), 'sinNadieCerca_%': pc(R.sinRivalCerca, R.hombreSeg), muertes: R.muertes, 'conGolpe_%': pc(R.conGolpe, R.muertes), por, ataquesPorHombreMin: +(R.ataques / (R.hombreSeg / 60)).toFixed(1), saltos: R.saltos, 'resbala_%': pc(R.resbala, R.hombreSeg), distancia: [0.05, 0.5, 0.95].map(q => +(dists[Math.floor(dists.length * q)] || 0).toFixed(2)), quedan: m.S.man.map(u => [Math.round(u.n), u.estado]), golpes: m.golpes && m.golpes() };
-    }, { SEG, FPS }), null, 1));
+      window.__vuelco = V; return { segundos: R.rompe || SEG, rompe: R.rompe,  primeraFila: +(R.hombreSeg / (R.rompe || SEG)).toFixed(1), 'sinRival_%': pc(R.sinRival, R.hombreSeg), 'sinNadieCerca_%': pc(R.sinRivalCerca, R.hombreSeg), muertes: R.muertes, 'conGolpe_%': pc(R.conGolpe, R.muertes), por, ataquesPorHombreMin: +(R.ataques / (R.hombreSeg / 60)).toFixed(1), saltos: R.saltos, 'resbala_%': pc(R.resbala, R.hombreSeg), distancia: [0.05, 0.5, 0.95].map(q => +(dists[Math.floor(dists.length * q)] || 0).toFixed(2)), quedan: m.S.man.map(u => [Math.round(u.n), u.estado]), golpes: m.golpes && m.golpes() };
+    }, { SEG, FPS }), null, 1)), op('vuelco', '') && fs.writeFileSync(op('vuelco', ''), JSON.stringify(await p.evaluate(() => window.__vuelco)));   /* dónde está cada uno, para elegir el plano */
   else {
     await p.evaluate(() => { const R = window.__R; R.render = window.__dibuja; });
     const lista = FOTOS ? new Set(FOTOS.map(s => Math.round(s * FPS))) : null; let ff = null, t = Date.now();

@@ -11,6 +11,7 @@
    Por figura deja f.ox/f.oz (dónde está respecto a su sitio), f.yawD (hacia dónde mira) y f.lx (lo que se echa adelante). */
 const RADIO = 6, SUELTA = 8.5;                    /* hasta dónde busca rival, y desde dónde lo deja */
 const VEL = 1.15, PRISA = 2.6;                    /* m/s en guardia, y para tomar un sitio lejano */
+const CLAVA = 0.2;                                /* s que el arma se queda dentro del que cae: se ve quién ha sido */
 const lim = (v, a, b) => v < a ? a : v > b ? b : v, sv = u => u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u);
 const giro = d => { while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; return d; };
 
@@ -26,7 +27,7 @@ const MATAN = {
   espada: [['garganta', 'alto', 2], ['estoca_baja', 'bajo', 2], ['tajo', 'cabeza', 1.5], ['entra_baja', 'bajo', 2], ['entra_alta', 'alto', 2]],
   espada_paso: [['entra_alta', 'alto', 3], ['entra_baja', 'bajo', 3]],
   pica: [['pica_baja', 'bajo', 2], ['pica_alta', 'alto', 2]],
-  lanza: [['garganta', 'alto', 3], ['estoca_baja', 'bajo', 2.5], ['estoca_alta', 'alto', 1.5], ['doble', 'alto', 1]],
+  lanza: [['garganta', 'alto', 4], ['estoca_alta', 'alto', 2.5], ['doble', 'alto', 1]],
 };
 const CAE = { alto: ['muere1', 'muere3', 'muere1'], bajo: ['muere2', 'muere2', 'muere1'], cabeza: ['muere3', 'muere1', 'muere3'] };
 /* en qué segundo de cada respuesta está el escudo (o el cuerpo) listo para recibir */
@@ -87,7 +88,7 @@ export function crearParejas(cfg) {
   function llega(f, at, Tv) {
     const g = at.g, d = f.du; at.hecho = true; d.st = 'recupera';
     if (at.res === 'cae') { reserva.set(g.m, Math.max(0, (reserva.get(g.m) || 0) - 1)); at.soltada = true;
-      if (g.est === 0 && cfg.debe(g) > 0) { const L = CAE[at.por] || CAE.alto, k = L[Math.floor(azar(f) * L.length)]; asienta(g); if (cfg.mata(g, f, cfg.clip(g, k) ? k : null)) { cuenta.caen++; cuenta.entran++; g.du.mv = null; d.espera = at.fin + 0.2 + 0.5 * azar(f); return; } }
+      if (g.est === 0 && cfg.debe(g) > 0) { const L = CAE[at.por] || CAE.alto, k = L[Math.floor(azar(f) * L.length)]; asienta(g); if (cfg.mata(g, f, cfg.clip(g, k) ? k : null)) { cuenta.caen++; cuenta.entran++; if (d.mv) { d.mv.clava = Tv; d.mv.fin += CLAVA; at.fin += CLAVA; } g.du.mv = null; d.espera = at.fin + 0.2 + 0.5 * azar(f); return; } }
       at.res = 'encaja'; }
     if (g.est !== 0 || !g.du) return;
     if (at.res === 'encaja' || at.res === 'tambalea') { cuenta.entran++; if (g.du.at && !g.du.at.hecho) suelta(g); haz(g, at.res, Tv, 0.95, 0, at.res); g.du.cede += (at.res === 'tambalea' ? 0.34 : 0.2) * T; g.du.espera = Math.max(g.du.espera, g.du.mv ? g.du.mv.fin + 0.3 : 0); }
@@ -139,7 +140,7 @@ export function crearParejas(cfg) {
           if (lista > 0 && !at.resp && Tv >= at.tL - lista) { at.resp = true; if (at.g.du.at && !at.g.du.at.hecho) { at.res = 'encaja'; } else { if (at.g.du.at) at.g.du.at = null; haz(at.g, at.res, Tv, 1, Math.max(0, Tv - (at.tL - lista)), 'para'); } }
           if (Tv >= at.tL) llega(f, at, Tv);
         }
-        if (d.at && Tv >= d.at.fin) { d.at = null; d.st = 'guardia'; d.espera = Math.max(d.espera, Tv + 0.1 + 0.85 * azar(f) / (f.ritmo || 1)); }
+        if (d.at && Tv >= d.at.fin) { d.at = null; d.st = 'guardia'; d.espera = Math.max(d.espera, Tv + 0.05 + 0.5 * azar(f) / (f.ritmo || 1)); }
       } else if (libre(f, Tv)) {
         if (d.mv) { d.mv = null; d.st = 'guardia'; if (!esPica(f) && azar(f) < 0.3) d.gu = d.gu === 'guardia' ? 'guardia2' : 'guardia'; }
       }
@@ -154,20 +155,21 @@ export function crearParejas(cfg) {
       if (Tv >= d.espera || (pendiente(g) > 0 && Tv > d.espera - 0.7)) {
         const h = d.otro && d.otro.est === 0 && d.otro.du && libre(d.otro, Tv) && (!d.otro.du.at || d.otro.du.at.hecho) && !(d.otro.du.viene && !d.otro.du.viene.hecho) && Math.hypot(d.otro.du.x - d.x, d.otro.du.z - d.z) < mide(f, d.otro) + 0.5 * T && (pendiente(d.otro) > 0 || azar(f) < 0.4) && !(esPica(f) && d.otro.du.dentro) && !(contraPica(f, d.otro) && !d.dentro) ? d.otro : null;   /* con dos encima, reparte */
         if (h) ataca(f, h, Tv, false);
-        else if (pendiente(g) <= 0 && azar(f) < 0.16 && cfg.clip(f, 'tantea')) { haz(f, 'tantea', Tv, 0.9 + 0.3 * azar(f)); d.espera = Tv + 0.55 + 0.4 * azar(f); }
+        else if (pendiente(g) <= 0 && azar(f) < 0.24 && cfg.clip(f, 'tantea')) { haz(f, 'tantea', Tv, 0.9 + 0.3 * azar(f)); d.espera = Tv + 0.5 + 0.3 * azar(f); }
         else ataca(f, g, Tv, false);
       }
     }
     /* lo que se echa adelante el que ataca: justo lo que le falta al arma, medido sobre dónde está el otro ahora */
     for (const f of figs) { const d = f.du; if (!d || f.est !== 0 || !f.lucha) continue; const at = d.at; let lx = 0;
-      if (at) { const E = at.E, falta = Math.hypot(at.g.du.x - d.x, at.g.du.z - d.z) - (at.alc + at.meta) * E; if (!at.hecho) at.x = lim(falta, -0.3 * E, 0.55 * E); lx = at.x * (Tv < at.tL ? sv((Tv - at.t0) / Math.max(0.1, at.tL - at.t0)) : 1 - sv((Tv - at.tL - 0.12) / Math.max(0.2, at.fin - at.tL - 0.2))); }
-      f.lx = lx; f.yawD = d.yaw; f.cab = 0; f.lad = 0; }
+      if (at) { const E = at.E, falta = Math.hypot(at.g.du.x - d.x, at.g.du.z - d.z) - (at.alc + at.meta) * E; if (!at.hecho) at.x = lim(falta, -0.3 * E, 0.55 * E); lx = at.x * (Tv < at.tL ? sv((Tv - at.t0) / Math.max(0.1, at.tL - at.t0)) : 1 - sv((Tv - at.tL - 0.12 - (d.mv && d.mv.clava ? CLAVA : 0)) / Math.max(0.2, at.fin - at.tL - 0.2))); }
+      { const q = lx - (f.lx || 0); f.lx = (f.lx || 0) + lim(q, -2.6 * T * dt, 6 * T * dt); }   /* si se queda a medias, vuelve; no salta */
+      f.yawD = d.yaw; f.cab = 0; f.lad = 0; }
   }
 
   /* qué movimiento lleva f: [clip, valor, modo] como en ui-mando.js, o null si no está en la lucha */
   function mov(f, Tv) {
     const d = f.du; if (!d || d.x == null || !f.lucha || f.est !== 0) return null;
-    const m = d.mv; if (m && Tv < m.fin) return [m.k, (Tv - m.t0) * m.vel / m.dur, 'p'];
+    const m = d.mv; if (m && Tv < m.fin) return [m.k, ((m.clava ? Math.min(Tv, m.clava) + Math.max(0, Tv - m.clava - CLAVA) : Tv) - m.t0) * m.vel / m.dur, 'p'];
     if (d.v > 0.12 * T) { const c = cfg.clip(f, d.v > 1.6 * T ? 'trote' : 'acecha'); if (c && c.zancada) return [d.v > 1.6 * T ? 'trote' : 'acecha', d.pie / (c.zancada * cfg.escala(f) / T), 'c']; }
     return [d.gu, Tv * (0.85 + 0.3 * ((f.ph || 0) % 1)) + (f.ph || 0), 's'];
   }

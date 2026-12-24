@@ -437,7 +437,9 @@
     function quitar(m, i, cols) { const f = m.vivos[i]; if (PAREJAS && cols) { let j = i; while (j + cols < m.vivos.length) { m.vivos[j] = m.vivos[j + cols]; j += cols; } m.vivos.splice(j, 1); } else m.vivos.splice(i, 1); f.est = 1; f.t0 = Tv; return f; }
     function cobrar(f, quien, como) {
       const m = mans[f.m], i = m ? m.vivos.indexOf(f) : -1; if (i < 0 || !(m.debe > 0)) return false;
-      quitar(m, i, m.cols); m.debe--; m.tDebe = Tv; f.cae = como; f.golpeDe = quien.idx; if (entorno && entorno.golpe && f.nv < 2) entorno.golpe(f.x, f.z, 0.8 * TALLA, f.yaw || 0, 0.2); return true;
+      quitar(m, i, m.cols); m.debe--; m.tDebe = Tv; f.cae = como; f.golpeDe = quien.idx; if (entorno && entorno.golpe && f.nv < 2) entorno.golpe(f.x, f.z, 0.8 * TALLA, f.yaw || 0, 0.2);
+      if (entorno && entorno.herida && f.nv < 2) { const q = quien.du, dx = f.x - q.x, dz = f.z - q.z, d = Math.hypot(dx, dz) || 1; entorno.herida(f.x - dx / d * 0.18, (como === 'muere2' ? 1 : como === 'muere3' ? 1.52 : 1.38) * TALLA * escN, f.z - dz / d * 0.18, -dx / d * 0.5, -dz / d * 0.5, 22); }
+      return true;
     }
     const ESPERA_CAIDA = 4;      /* s: si en ese tiempo no ha habido golpe que la cobre (nadie delante, flechas), la caída sale igual */
     function colocar(dt, salto) {
@@ -496,12 +498,13 @@
       if (f.dPara) return ['cubrirse', PARADA_N, 'p'];
       if (LUCHA && f.lucha) { const r = LUCHA.mov(f, Tv); if (r) return PAREJAS ? r : conCaptura(f, r); } else if (LUCHA && !PAREJAS) { f.ox = f.oz = 0; f.yawD = null; }
       if (PAREJAS && f.apoya && f.forma === 'falange' && f.fila < 3 && tieneClip(f, 'pica_baja')) { const q = ((Tv * f.ritmo + f.ph * 5) / 4.5) % 1; if (q < 0.25) return [f.vr[2] < 0.5 ? 'pica_baja' : 'pica_alta', q / 0.25, 'p']; }   /* la segunda y la tercera fila también dan por entre los de delante */
+      if (PAREJAS && f.apoya && !f.tira && f.forma === 'muro' && !f.marcha && tieneClip(f, 'guardia2')) return detras(f);
       if (f.est === 0 && POSE_FORMA[f.forma]) { const k = POSE_FORMA[f.forma](f); if (conPose(f, k)) return f.marcha ? [k + '_andar', f.fase, 'c'] : [k, Tv + f.ph, 's']; }   /* UNA-5: testudo (agachados, muro delante y techo encima), muro hoplita y falange (js/gfx/testudo.js) */
       if (f.marcha === 2) return [pasoDe(f), f.fase, 'c'];
       if (f.marcha === 1) return ['andar', f.fase, 'c'];
       if (f.lucha) { const q = ((Tv * f.ritmo + f.ph) / 2.2) % 1; return q < 0.45 ? ['golpear', q / 0.45, 'p'] : q < 0.75 ? ['cubrirse', (q - 0.45) / 0.3 * PARADA_N, 'p'] : ['guardia', Tv + f.ph, 's']; }
       if (S.fase === 'fin' && S.resultado && !f.roto && f.lado === (S.resultado.como === 'victoria' ? 0 : 1) && f.vr[1] < 0.75 && tieneClip(f, 'celebra')) return ['celebra', Tv * (0.85 + 0.3 * f.vr[2]) + f.ph, 's'];   /* BT9: los que ganan lo celebran */
-      if (PAREJAS && f.apoya && !f.tira && tieneClip(f, 'guardia2')) { const q = ((Tv * f.ritmo + f.ph * 5) / 7) % 1; return q < 0.1 && f.fila === 1 ? ['tantea', q / 0.1, 'p'] : [(f.vr[2] < 0.5) === (q < 0.55) ? 'guardia' : 'guardia2', Tv + f.ph, 's']; }   /* las filas de atrás esperan su turno en guardia: no empujan al aire */
+      if (PAREJAS && f.apoya && !f.tira && tieneClip(f, 'guardia2')) return detras(f);   /* las filas de atrás esperan su turno en guardia: no empujan al aire */
       if (f.apoya && !f.tira && !LANCEROS.has(f.key) && tieneClip(f, 'empuja')) {   /* BT9 */
         const q = ((Tv * f.ritmo + f.ph * 5) / (f.fila === 1 ? 6 : 9)) % 1; return f.fila < 3 && q < 0.5 ? ['empuja', Tv + f.ph, 's'] : [q < 0.75 ? 'guardia2' : 'guardia', Tv + f.ph, 's'];
       }
@@ -518,6 +521,12 @@
        encajar y empujón. js/gfx/lucha.js sigue llevando el duelo (fases y tiempos); aquí solo se cambia el movimiento que se ve. Fuera con ?duelo=0 */
     /* lo que necesita la lucha en pareja (js/gfx/lucha-parejas.js) de cada movimiento: cuánto dura, cuándo da y hasta dónde llega */
     const CLIPS = new Map();
+    /* las filas de detrás de la lucha: en guardia y vivas. La segunda amaga por el hueco, y la que lleva lanza da por encima del hombro del de delante */
+    function detras(f) {
+      const D = f.fila === 1 ? 4.6 : 7.5, w = (Tv * f.ritmo + f.ph * 5) / D, q = w % 1, n = (Math.floor(w) * 7 + f.idx * 3) % 5, g = Tv + f.ph;
+      if (q < 0.99 / D) { if (f.fila === 1 && LANCEROS.has(f.key) && n < 3) return ['estoca_alta', q * D, 'p']; if (n === 3) return ['aguanta', q * D, 'p']; if (f.fila < 3 || n === 0) return ['tantea', q * D, 'p']; }
+      return [((f.vr[2] < 0.5) === (q < 0.6)) ? 'guardia' : 'guardia2', g, 's'];
+    }
     function clipDe(f, k) {
       const q = f.key + f.lado + k; if (CLIPS.has(q)) return CLIPS.get(q);
       const m = mallas.get(f.key + f.lado), c = m && m.nv && m.nv[0].s.j.clips[k], r = c ? { dur: (c.n - 1) / c.fps, llega: c.llega, alcance: c.alcance, zancada: c.zancada } : null; if (m) CLIPS.set(q, r); return r;
@@ -574,7 +583,7 @@
         if (f.est === 2) continue;
         const d = Math.max(0.1, Math.hypot(f.x - cp.x, h / 2 - cp.y, f.z - cp.z)), px = h * kpx / d;
         let nv = px >= UMBRAL_N[0] ? 0 : px >= UMBRAL_N[1] ? 1 : px >= UMBRAL_N[2] ? 2 : 3;
-        V3.set(f.x, h / 2, f.z).project(camara); f.noVe = V3.z > 1 || Math.abs(V3.x) > 1.12 || Math.abs(V3.y) > 1.2; if (f.noVe) nv = 3;   /* BT7: el que no cabe en la pantalla ni se dibuja */
+        V3.set(f.x + (f.ox || 0), h / 2, f.z + (f.oz || 0)); const mg = 2.4 * TALLA * kpx / d / alto; V3.project(camara); f.noVe = V3.z > 1 || Math.abs(V3.x) > 1.12 + mg || Math.abs(V3.y) > 1.2 + mg;   /* de cerca, medio hombre se ve aunque su centro esté fuera */ if (f.noVe) nv = 3;   /* BT7: el que no cabe en la pantalla ni se dibuja */
         f.nv = nv; f.dc = d; if (nv < 2) cuenta[nv].push(f);
       }
       for (let k = 0; k < 2; k++) if (cuenta[k].length > TOPE_N[k]) { cuenta[k].sort((p, q) => p.dc - q.dc); for (let i = TOPE_N[k]; i < cuenta[k].length; i++) { cuenta[k][i].nv = k + 1; if (k === 0) cuenta[1].push(cuenta[k][i]); } }

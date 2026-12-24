@@ -98,10 +98,10 @@ function combate(lanza, g0) {
     [0.28, P(g, { pz: -0.06, py: -0.1, pc: -0.1, pg: 0.25, tc: -0.1, ta: -0.1, iz: -0.3, iy: 0, ip: 0.1, dz: -0.02, dp: -0.1, ex: 0.4, ey: 1.08, ez: 0.18, efx: 0.8, el: -0.2, mx: -0.56, my: 1.28, mz: 0.12, ax: -0.7, ay: 0.6, az: 0.4 })],
     [0.42, P(g, { pz: -0.1, py: -0.13, pg: 0, tc: 0.08, ta: 0.08, iz: -0.12, iy: 0, ip: 0.2, dz: -0.2, dy: 0.1, dp: 0.3, ex: 0.34, ey: 1.02, ez: 0.26, efx: 0.6, mx: -0.5, my: 1.12, ax: -0.3, ay: 0.4 })],
     [0.58, P(g, { pz: -0.12, py: -0.24, tc: 0.34, cc: 0.1, iz: 0.12, dz: -0.46, dp: 0.2, ex: 0.18, ey: 0.96, ez: 0.36 })], [0.8, P(g, { py: -0.17, pz: -0.04, dz: -0.34 })]] };
-  C.guardia = { dur: 3, bucle: 1, F: t => respira(g, t, 3) };
+  C.guardia = { dur: 3, bucle: 1, F: t => respira(g, t, 3, 1.7) };
   /* la otra guardia: más metido detrás del escudo y con el arma asomando por encima */
   const g2 = P(g, { py: -0.17, tc: 0.22, ey: 1.08, ez: 0.38, cc: 0.16, mx: -0.36, my: lanza ? 1.5 : 1.36, mz: -0.02, ax: 0.12, ay: 0.1, kx: -1, ky: 0.2, kz: -0.6 });
-  C.guardia2 = { dur: 3.4, bucle: 1, F: t => respira(g2, t, 3.4, 1.2) };
+  C.guardia2 = { dur: 3.4, bucle: 1, F: t => respira(g2, t, 3.4, 1.9) };
   /* las filas de atrás: el hombro contra el escudo y el escudo contra la espalda del de delante, a empellones */
   C.empuja = { dur: 1.6, bucle: 1, F: t => { const s = Math.sin(PI2 * t / 1.6), k = s > 0 ? s : s * 0.4; return P(g, { pz: 0.06 + 0.07 * k, py: -0.2 - 0.02 * k, pc: 0.14, tc: 0.3 + 0.05 * k, pg: -0.6, iz: 0.36, dz: -0.46, dp: 0.5 + 0.2 * k, ex: 0.06, ey: 1.08, ez: 0.36 + 0.03 * k, cc: 0.28, mz: -0.06, my: 1.06, ay: 0.5 }); } };
   Object.assign(C, golpes(P, g, lanza));   /* los golpes en pareja (js/gfx/golpes.js) */
