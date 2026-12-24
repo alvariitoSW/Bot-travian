@@ -94,7 +94,7 @@
     $('carga-no').addEventListener('click', sale); $('retirar').addEventListener('click', sale);
     window.__mn = { lista: false, cerrado: false, S };
     try {
-      const [M, U, Gr, St, C, FB, MV, RO, LU] = await Promise.all([import('./gfx/models.js'), import('./gfx/units.js'), import('./gfx/ground.js'), import('./gfx/statics.js'), import('./gfx/campo-mando.js'), import('./fisica-batalla.js').catch(() => null), import('./mando-varios.js'), import('../gobierno/maquetas/bloque/rotulos.js').catch(() => null), import('./gfx/lucha.js').catch(() => null)]);   /* FI4: la física de las figuras. BT1: la barra común y las etiquetas que no se pisan */
+      const [M, U, Gr, St, C, FB, MV, RO, LU] = await Promise.all([import('./gfx/models.js'), import('./gfx/units.js'), import('./gfx/ground.js'), import('./gfx/statics.js'), import('./gfx/campo-mando.js'), import('./fisica-batalla.js').catch(() => null), import('./mando-varios.js'), import('../gobierno/maquetas/bloque/rotulos.js').catch(() => null), import(/[?&](duelo=botones|lucha=1)/.test(location.search) ? './gfx/lucha.js' : './gfx/lucha-parejas.js').catch(() => null)]);   /* FI4: la física de las figuras. BT1: la barra común y las etiquetas que no se pisan */
       if (activa !== a) return;
       const fin = r => { if (activa === a) { activa = null; el.remove(); } if (alTerminar) alTerminar(r); };
       $('retirar').removeEventListener('click', sale);
@@ -189,7 +189,7 @@
     /* FI4: la física de las figuras (js/fisica-batalla.js, crearFisicaFiguras): nadie se mete dentro de otro, la carga empuja y los pila
        se clavan o rebotan. Solo cambia dónde se dibuja cada figura (f.fx, f.fz): el simulador no la lee. ?fisica=0 la apaga */
     const FIS = mods.FB && mods.FB.crearFisicaFiguras && !/[?&]fisica=0/.test(root.location ? root.location.search : '') ? mods.FB : null; let FF = null;
-    const LUCHA = mods.LU && !/[?&]lucha=0/.test(root.location ? root.location.search : '') ? mods.LU.crearLucha(TALLA) : null;   /* UNA-1: duelos de la primera fila */
+    const LUCHA = mods.LU && !/[?&]lucha=0/.test(root.location ? root.location.search : '') ? (mods.LU.crearParejas ? mods.LU.crearParejas({ talla: TALLA, escala: f => escN * f.talla * TALLA, clip: clipDe, lanza: f => LANCEROS.has(f.key), debe: f => { const m = mans[f.m]; return m && m.debe || 0; }, mata: cobrar }) : mods.LU.crearLucha(TALLA)) : null, PAREJAS = !!(LUCHA && LUCHA.parejas);   /* UNA-1: duelos de la primera fila */
     const RAPIDO = /^(elefantes|equites|numidas|jinetes|tesalios|general)$/;
     function leeFig(f, c) {
       if (f.est === 2) return false;
@@ -382,14 +382,17 @@
       const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
     }
 
+    /* cuántos hombres de frente. Al llegar al choque, el muro de escudos abre hileras y ocupa su frente entero: cada uno con un rival delante */
+    const columnas = (m, u, n, F, Df) => { const c = Math.max(1, Math.min(n, Math.round(Math.sqrt(n * F / Math.max(1, Df))))); return m.abre && u.forma === 'muro' ? Math.max(c, Math.min(Math.ceil(n / 2), Math.round(F / (1.15 * TALLA)))) : c; };
+    const cercaRival = u => { for (const v of S.man) if (v.lado !== u.lado && vivo(v) && Math.hypot(v.x - u.x, v.y - u.y) < 34) return true; return false; };
     /* reparto en filas dentro del rectángulo: fila 0 = la primera, la que lucha */
     function sitio(m, u, i, n, F, Df) {
-      const cols = Math.max(1, Math.min(n, Math.round(Math.sqrt(n * F / Math.max(1, Df))))), filas = Math.ceil(n / cols), fila = Math.floor(i / cols), col = i % cols;
-      const enFila = fila === filas - 1 ? n - fila * cols : cols;
+      const cols = m.cols || columnas(m, u, n, F, Df), filas = m.cols ? m.filas : Math.ceil(n / cols), fila = Math.floor(i / cols), col = i % cols;
+      const enFila = !m.cols && fila === filas - 1 ? n - fila * cols : cols;
       let ancho = F; if (u.forma === 'cuna') ancho = F * (0.3 + 0.7 * (fila + 0.5) / filas);
       const sueltos = u.forma === 'abierto' ? 0.8 : u.forma === 'testudo' || u.forma === 'falange' ? 0.08 : 0.3;
       const lx = ((col + 0.5) / enFila - 0.5) * ancho, ly = (0.5 - (fila + 0.5) / filas) * Df;
-      const JT = TESTUDO_JUNTO && JUNTOS[u.forma]; if (JT) { const dx = Math.max(JT[0], u.forma === 'testudo' ? anchoEsc(u) * 1.02 : 0) * TALLA * escN, dz = JT[1] * TALLA * escN; return [(col - (enFila - 1) / 2) * dx, ((filas - 1) / 2 - fila) * dz, fila, 0]; }   /* UNA-5: el testudo se cierra hombro con hombro y escudo con escudo: el techo no deja huecos */
+      const JT = TESTUDO_JUNTO && !(m.abre && u.forma === 'muro') && JUNTOS[u.forma]; if (JT) { const dx = Math.max(JT[0], u.forma === 'testudo' ? anchoEsc(u) * 1.02 : 0) * TALLA * escN, dz = JT[1] * TALLA * escN; return [(col - (enFila - 1) / 2) * dx, ((filas - 1) / 2 - fila) * dz, fila, 0]; }   /* UNA-5: el testudo se cierra hombro con hombro y escudo con escudo: el techo no deja huecos */
       return [lx, ly, fila, sueltos];
     }
     /* BT7: lo ancho del escudo de esa tropa (medido en su modelo): en testudo van separados justo eso, y no se atraviesan */
@@ -420,6 +423,14 @@
         }
       }
     }
+    /* LA LUCHA EN PAREJA: el simulador dice cuántos caen (m.debe) y cada caída se cobra en el siguiente golpe que entra. Al caído lo releva el de
+       detrás de su misma hilera; los demás no se mueven de su sitio */
+    function quitar(m, i, cols) { const f = m.vivos[i]; if (PAREJAS && cols) { let j = i; while (j + cols < m.vivos.length) { m.vivos[j] = m.vivos[j + cols]; j += cols; } m.vivos.splice(j, 1); } else m.vivos.splice(i, 1); f.est = 1; f.t0 = Tv; return f; }
+    function cobrar(f, quien, como) {
+      const m = mans[f.m], i = m ? m.vivos.indexOf(f) : -1; if (i < 0 || !(m.debe > 0)) return false;
+      quitar(m, i, m.cols); m.debe--; m.tDebe = Tv; f.cae = como; f.golpeDe = quien.idx; if (entorno && entorno.golpe && f.nv < 2) entorno.golpe(f.x, f.z, 0.8 * TALLA, f.yaw || 0, 0.2); return true;
+    }
+    const ESPERA_CAIDA = 4;      /* s: si en ese tiempo no ha habido golpe que la cobre (nadie delante, flechas), la caída sale igual */
     function colocar(dt, salto) {
       const al = Math.max(0, Math.min(1, acum / PASO));
       apartar(al);
@@ -429,25 +440,35 @@
         let quiero = u.estado === 'caida' ? 0 : u.n <= 0 ? 0 : Math.max(1, Math.ceil(u.n / m.por - 0.35));
         if (u.estado === 'fuera') { for (const f of m.vivos) f.est = 2; m.vivos = []; continue; }
         const lucha = !!(S.cont && S.cont[u.id] && S.cont[u.id].length);
+        if (PAREJAS && !salto) {
+          if (lucha && vivo(u)) { m.debe = Math.max(0, m.vivos.length - quiero); if (!m.debe) m.tDebe = Tv; else if (Tv - (m.tDebe ?? (m.tDebe = Tv)) > ESPERA_CAIDA || m.debe > 0.3 * m.fs.length) { quiero = m.vivos.length - 1; m.tDebe = Tv - ESPERA_CAIDA + 0.4; } else quiero = m.vivos.length; }
+          else { m.debe = 0; if (m.vivos.length > quiero) { if (Tv - (m.tSuelto || -9) > 0.12) { m.tSuelto = Tv; quiero = Math.max(quiero, m.vivos.length - 1); } else quiero = m.vivos.length; } }   /* los que quedaban por caer cuando el manípulo se rompe: de uno en uno, no todos a la vez */
+        }
         while (m.vivos.length > quiero) {
           const cols = Math.max(1, Math.round(Math.sqrt(m.vivos.length * Sim.frente(u) / Math.max(1, Sim.fondo(u)))));
           const i = lucha ? Math.floor(Math.random() * Math.min(cols, m.vivos.length)) : Math.floor(Math.random() * m.vivos.length);
-          const j = i;
-          const f = m.vivos.splice(j, 1)[0]; f.est = 1; f.t0 = Tv; if (salto) f.t0 = Tv - 9; else if (LUCHA) LUCHA.muere(f, Tv); if (!salto && entorno && entorno.golpe && f.nv < 2) entorno.golpe(f.x, f.z, 1.2 * TALLA, f.yaw || 0, 0.3);   /* UNA-5: el que cae levanta polvo (como en el muro) */
+          if (PAREJAS && m.vivos[i].du && LUCHA.asienta) LUCHA.asienta(m.vivos[i]);
+          const f = quitar(m, i, m.cols); if (salto) f.t0 = Tv - 9; else if (LUCHA) LUCHA.muere(f, Tv); if (!salto && entorno && entorno.golpe && f.nv < 2) entorno.golpe(f.x, f.z, 1.2 * TALLA, f.yaw || 0, 0.3);   /* UNA-5: el que cae levanta polvo (como en el muro) */
         }
-        const F = Sim.frente(u), Df = Sim.fondo(u), c = Math.cos(pa), s = Math.sin(pa), yaw = yawDe(pa), n = m.vivos.length, roto = !vivo(u);
+        const F = m.F || Sim.frente(u), Df = Sim.fondo(u), c = Math.cos(pa), s = Math.sin(pa), yaw = yawDe(pa), n = m.vivos.length, roto = !vivo(u);
+        m.abre = PAREJAS && !roto && u.forma === 'muro' && (lucha || cercaRival(u));
+        /* trabados, el frente se queda como estaba al chocar: el que cae deja su hueco al de detrás y las hileras no se recolocan */
+        if (PAREJAS && lucha && !roto && u.forma !== 'testudo') { m.tL = Tv; if (!m.cols || m.formaL !== u.forma) { m.cols = columnas(m, u, n, Sim.frente(u), Df); m.filas = Math.ceil(n / m.cols); m.F = Sim.frente(u); m.formaL = u.forma; } }
+        else if (m.cols && (roto || u.forma !== m.formaL || Tv - m.tL > 6)) m.cols = m.F = m.filas = 0;
         const tira = u.tirando >= 0, rapido = /^(elefantes|equites|numidas|jinetes|tesalios|general)$/.test(u.tropa);
         for (let i = 0; i < n; i++) {
-          const f = m.vivos[i], [lx0, ly0, fila, su0] = sitio(m, u, i, n, F, Df), su = lucha && !roto ? su0 * 0.35 : su0, lx = lx0 + f.jx * su * 2,   /* BT2: trabados, las filas se aprietan (sin desorden de marcha) */ ly = ly0 + f.jy * su * 2 + (lucha && !roto ? ola(u, fila) : 0);
+          const f = m.vivos[i], [lx0, ly0, fila, su0] = sitio(m, u, i, n, F, Df), su = lucha && !roto ? su0 * 0.35 : su0, lx = lx0 + f.jx * su * 2,   /* BT2: trabados, las filas se aprietan (sin desorden de marcha) */ ly = ly0 + f.jy * su * 2 + (lucha && !roto && !PAREJAS ? ola(u, fila) : 0);
           const tx = px + lx * s + ly * c, ty = py - lx * c + ly * s, TX = tx, TZ = -ty;
           const k = salto || dt <= 0 ? (salto ? 1 : 0) : 1 - Math.exp(-dt * 5 * (f.marcha === 2 ? 0.7 + 0.6 * f.vr[0] : 1));   /* BT7: a la carrera, unos se adelantan y otros se retrasan */
-          const ox = f.x, oz = f.z; f.x += (TX - f.x) * k; f.z += (TZ - f.z) * k;
+          const ox = f.x, oz = f.z; let ax = (TX - f.x) * k, az = (TZ - f.z) * k; const enPar = PAREJAS && lucha && !roto;
+          if (enPar && dt > 0 && f.fila != null && !f.lucha) { const q = Math.hypot(ax, az), tope = dt * 2.1 * TALLA; if (q > tope) { ax *= tope / q; az *= tope / q; } }   /* a tomar el sitio de un caído se va andando */
+          f.x += ax; f.z += az;
           const dx = f.x - ox, dz = f.z - oz, dd = Math.hypot(dx, dz), v = dt > 0 ? dd / dt : 0;
           f.ve = dt > 0 ? f.ve + (v - f.ve) * Math.min(1, dt * 4) : f.ve; if (salto) f.ve = 0;
           let yawM = yaw; const atras = dd > 1e-3 && (dx * Math.sin(yaw) + dz * Math.cos(yaw)) < -0.3 * dd;
           if (roto && dd > 1e-3) yawM = Math.atan2(dx, dz);
           f.yaw = salto ? yawM : mezclaAng(f.yaw, yawM, Math.min(1, dt * 4));
-          f.marcha = f.ve < 0.35 || (lucha && !roto && u.orden !== 'retirar') ? 0 : f.ve > (rapido ? 5 : f.marcha === 2 ? 1.95 : 2.15) ? 2 : 1;   /* BT2: trabados no corren en el sitio (el paso atrás de «apartar» no es una marcha) */
+          f.marcha = f.ve < 0.35 || (lucha && !roto && u.orden !== 'retirar' && !(enPar && f.ve > 0.5)) ? 0 : enPar ? 1 : f.ve > (rapido ? 5 : f.marcha === 2 ? 1.95 : 2.15) ? 2 : 1;   /* BT2: trabados no corren en el sitio (el paso atrás de «apartar» no es una marcha) */
           f.roto = roto;
           if (f.marcha === 2) f.trota = f.ve / TALLA < (f.trota ? 2.5 : 2.2); else f.trota = true;   /* BT9: despacio, trote; deprisa, carrera */
           if (f.marcha) { const z = zancadaDe(f, pasoDe(f)); f.fase += (atras ? -1 : 1) * dd / (z ? z * escN : f.marcha === 2 ? (rapido ? 2.4 : Math.max(1.75, Math.min(2.4, 1.1 + f.ve * 0.33))) : 1.5) / TALLA; }   /* BT9: cada paso avanza lo que anda el hombre: el pie no patina */
@@ -461,14 +482,15 @@
     const zancadaDe = (f, k) => { const m = mallas.get(f.key + f.lado), c = m && m.nv && m.nv[0].s.j.clips[k]; return c && c.zancada; };
     /* qué movimiento hace cada figura: [clip, valor, modo] con modo 'c' ciclo (fase), 'p' fracción del clip (0–1), 's' segundos */
     function movimiento(f) {
-      if (f.est === 1) { const k = 'caer' + (1 + f.idx % 3); if (tieneClip(f, k)) return [k, (Tv - f.t0) / 1.9, 'p']; return ['morir', (Tv - f.t0) / 2.4, 'p']; }   /* UNA-5: la caída de la captura del muro */
+      if (f.est === 1) { if (f.cae && tieneClip(f, f.cae)) return [f.cae, (Tv - f.t0) / clipDe(f, f.cae).dur, 'p']; const k = 'caer' + (1 + f.idx % 3); if (tieneClip(f, k)) return [k, (Tv - f.t0) / 1.9, 'p']; return ['morir', (Tv - f.t0) / 2.4, 'p']; }   /* UNA-5: la caída de la captura del muro */
       if (f.dPara) return ['cubrirse', PARADA_N, 'p'];
-      if (LUCHA && f.lucha) { const r = LUCHA.mov(f, Tv); if (r) return conCaptura(f, r); } else if (LUCHA) { f.ox = f.oz = 0; f.yawD = null; }
+      if (LUCHA && f.lucha) { const r = LUCHA.mov(f, Tv); if (r) return PAREJAS ? r : conCaptura(f, r); } else if (LUCHA && !PAREJAS) { f.ox = f.oz = 0; f.yawD = null; }
       if (f.est === 0 && POSE_FORMA[f.forma]) { const k = POSE_FORMA[f.forma](f); if (conPose(f, k)) return f.marcha ? [k + '_andar', f.fase, 'c'] : [k, Tv + f.ph, 's']; }   /* UNA-5: testudo (agachados, muro delante y techo encima), muro hoplita y falange (js/gfx/testudo.js) */
       if (f.marcha === 2) return [pasoDe(f), f.fase, 'c'];
       if (f.marcha === 1) return ['andar', f.fase, 'c'];
       if (f.lucha) { const q = ((Tv * f.ritmo + f.ph) / 2.2) % 1; return q < 0.45 ? ['golpear', q / 0.45, 'p'] : q < 0.75 ? ['cubrirse', (q - 0.45) / 0.3 * PARADA_N, 'p'] : ['guardia', Tv + f.ph, 's']; }
       if (S.fase === 'fin' && S.resultado && !f.roto && f.lado === (S.resultado.como === 'victoria' ? 0 : 1) && f.vr[1] < 0.75 && tieneClip(f, 'celebra')) return ['celebra', Tv * (0.85 + 0.3 * f.vr[2]) + f.ph, 's'];   /* BT9: los que ganan lo celebran */
+      if (PAREJAS && f.apoya && !f.tira && tieneClip(f, 'guardia2')) { const q = ((Tv * f.ritmo + f.ph * 5) / 7) % 1; return q < 0.1 && f.fila === 1 ? ['tantea', q / 0.1, 'p'] : [(f.vr[2] < 0.5) === (q < 0.55) ? 'guardia' : 'guardia2', Tv + f.ph, 's']; }   /* las filas de atrás esperan su turno en guardia: no empujan al aire */
       if (f.apoya && !f.tira && !LANCEROS.has(f.key) && tieneClip(f, 'empuja')) {   /* BT9 */
         const q = ((Tv * f.ritmo + f.ph * 5) / (f.fila === 1 ? 6 : 9)) % 1; return f.fila < 3 && q < 0.5 ? ['empuja', Tv + f.ph, 's'] : [q < 0.75 ? 'guardia2' : 'guardia', Tv + f.ph, 's'];
       }
@@ -483,6 +505,12 @@
     }
     /* UNA-5 · el duelo de la primera fila con la captura real del muro (movimientos_ob, js/gfx/testudo.js anadeMocap): lanzada alta o baja, cubrirse,
        encajar y empujón. js/gfx/lucha.js sigue llevando el duelo (fases y tiempos); aquí solo se cambia el movimiento que se ve. Fuera con ?duelo=0 */
+    /* lo que necesita la lucha en pareja (js/gfx/lucha-parejas.js) de cada movimiento: cuánto dura, cuándo da y hasta dónde llega */
+    const CLIPS = new Map();
+    function clipDe(f, k) {
+      const q = f.key + f.lado + k; if (CLIPS.has(q)) return CLIPS.get(q);
+      const m = mallas.get(f.key + f.lado), c = m && m.nv && m.nv[0].s.j.clips[k], r = c ? { dur: (c.n - 1) / c.fps, llega: c.llega, alcance: c.alcance, zancada: c.zancada } : null; if (m) CLIPS.set(q, r); return r;
+    }
     const tieneClip = (f, k) => { const m = mallas.get(f.key + f.lado); return !!(m && m.nv && m.nv[0].s.j.clips[k]); };
     const suaveU = u => u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u);
     function conCaptura(f, r) {
@@ -540,7 +568,7 @@
       for (let k = 0; k < 2; k++) if (cuenta[k].length > TOPE_N[k]) { cuenta[k].sort((p, q) => p.dc - q.dc); for (let i = TOPE_N[k]; i < cuenta[k].length; i++) { cuenta[k][i].nv = k + 1; if (k === 0) cuenta[1].push(cuenta[k][i]); } }
     }
     /* CG8a: de lejos, las figuras crecen algo (hasta +40 % a 650 m): el bloque se lee como hombres y no como hormigas (licencia de vista) */
-    const FUNDE = 0.2, FUNDE_K = { para_alta: 0.07, para_baja: 0.07, encaja: 0.06, tambalea: 0.07, escudazo: 0.12, caer1: 0.12, caer2: 0.12, caer3: 0.12, trote: 0.3, correr: 0.3, carga: 0.3, andar: 0.3 };   /* s de batalla que dura el fundido entre dos movimientos */
+    const FUNDE = 0.2, FUNDE_K = { para_alta: 0.07, para_baja: 0.07, encaja: 0.06, tambalea: 0.07, escudazo: 0.12, caer1: 0.12, caer2: 0.12, caer3: 0.12, muere1: 0.08, muere2: 0.08, muere3: 0.08, aparta: 0.08, aguanta: 0.09, esquiva: 0.1, estoca_alta: 0.14, estoca_baja: 0.14, tajo: 0.14, reves: 0.14, corte_pierna: 0.14, garganta: 0.14, entra_alta: 0.12, entra_baja: 0.12, doble: 0.14, trote: 0.3, correr: 0.3, carga: 0.3, andar: 0.3 };   /* s de batalla que dura el fundido entre dos movimientos */
     const lejos = f => 1 + 0.4 * Math.max(0, Math.min(1, ((f.dc || 0) - 150) / 500));
     function pintarFiguras() {
       for (const m of mallas.values()) if (m.nv) for (const t of m.nv) t.limpiar();
@@ -569,7 +597,7 @@
           m.fr.array[f.slot] = !cl ? 0 : modo === 'c' ? cl.start + Math.min(cl.frames - 1, Math.floor((val - Math.floor(val)) * cl.frames)) : modo === 'p' ? frameOnce(cl, Math.min(1, Math.max(0, val)) * cl.dur) : frameOf(cl, val);
         }
         const du = !!(LUCHA && f.lucha && f.est === 0), cae = !!(LUCHA && f.est === 1), yw = (du || cae) && f.yawD != null ? f.yawD : f.yaw;   /* UNA-1: en duelo, mira a su rival y se le acerca; el que cae, cae donde luchaba */
-        const c = Math.cos(yw), s = Math.sin(yw), lx = du ? f.lx || 0 : 0, px = f.x + (f.fx || 0) + s * lx + (du || cae ? f.ox || 0 : 0), pz = f.z + (f.fz || 0) + c * lx + (du || cae ? f.oz || 0 : 0);
+        const c = Math.cos(yw), s = Math.sin(yw), lx = du ? f.lx || 0 : 0, px = f.x + (f.fx || 0) + s * lx + (du || cae || PAREJAS ? f.ox || 0 : 0), pz = f.z + (f.fz || 0) + c * lx + (du || cae || PAREJAS ? f.oz || 0 : 0);
         if (du && (f.cab || f.lad)) {   /* UNA-1: el cuerpo se inclina al golpear y al encajar (giro sobre los pies) */
           const cp = Math.cos(f.cab || 0), sp = Math.sin(f.cab || 0), cr = Math.cos(f.lad || 0), sr = Math.sin(f.lad || 0);
           const Ux = s * sp, Uy = cp, Uz = c * sp, Fx = s * cp, Fy = -sp, Fz = c * cp;      /* arriba y delante tras inclinarse */
@@ -1601,6 +1629,7 @@
       pantalla: id => { const u = S.man[id]; V3.set(u.x, 0, -u.y).project(camara); return { x: (V3.x + 1) / 2 * ancho, y: (1 - V3.y) / 2 * alto }; },
       terminar, ver: () => verFormas,
       escena: () => escena, render: () => renderer,
+      figs: () => figs, reloj: () => Tv, golpes: () => LUCHA && LUCHA.cuenta ? Object.assign({}, LUCHA.cuenta) : null,   /* la lucha en pareja: para el examen (gobierno/graba-lucha.mjs) */
       taller: { medida: () => ({ fps: Math.round(1000 / Math.max(1, TALLER.cuadro)), calc: TALLER.calc, cuadro: TALLER.cuadro, nitidez: escRes, auto: TALLER.fija == null, tri: renderer.info.render.triangles, llamadas: renderer.info.render.calls, figuras: figs.filter(f => f.est === 0).length, cerca: figs.filter(f => f.est !== 2 && f.nv < 2).length }), off: TALLER.off, nitidez, detalle: k => { const d = DETALLE[k]; if (d) { TOPE_N[0] = d[0]; TOPE_N[1] = d[1]; } return TOPE_N.slice(); }, pausa: v => pausa(v), lienzo: () => lienzo, cuadroYa: () => pinta(0) },   /* BT3: el Taller   /* BT2: para medir qué pesa en la tarjeta gráfica (pruebas) */
       /* UNA-3: tocar en un punto de pantalla (px CSS), abrir «Después…», elegir su opción, las flechas del suelo y el rótulo de moral */
       toca: (x, y) => { const r = lienzo.getBoundingClientRect(); tocar(r.left + x, r.top + y); return sel.slice(); },

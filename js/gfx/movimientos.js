@@ -5,6 +5,7 @@
    Se calculan al cargar, una vez por soldado (cada uno tiene su escudo y su arma), y se añaden al final de su tabla de huesos, como el testudo.
    Lado del modelo: +z su frente, +y arriba, +x su izquierda. Metros y radianes. Puro (listas de números): corre en Node. */
 import { V } from './testudo.js';
+import { golpes, LLEGA, CON_ESCUDO } from './golpes.js';
 const { h2f, sub, add, esc, dot, cruz, lar, uni, ID, ap, mul, inv, traslada, gira, giraDe, codo, marco, centro } = V;
 const X = [1, 0, 0], Y = [0, 1, 0], Z = [0, 0, 1], PI2 = Math.PI * 2, FPS = 30;
 const sv = u => u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u), mez = (a, b, k) => a + (b - a) * k;
@@ -101,6 +102,7 @@ function combate(lanza) {
   C.guardia2 = { dur: 3.4, bucle: 1, F: t => respira(g2, t, 3.4, 1.2) };
   /* las filas de atrás: el hombro contra el escudo y el escudo contra la espalda del de delante, a empellones */
   C.empuja = { dur: 1.6, bucle: 1, F: t => { const s = Math.sin(PI2 * t / 1.6), k = s > 0 ? s : s * 0.4; return P(g, { pz: 0.06 + 0.07 * k, py: -0.2 - 0.02 * k, pc: 0.14, tc: 0.3 + 0.05 * k, pg: -0.6, iz: 0.36, dz: -0.46, dp: 0.5 + 0.2 * k, ex: 0.06, ey: 1.08, ez: 0.36 + 0.03 * k, cc: 0.28, mz: -0.06, my: 1.06, ay: 0.5 }); } };
+  Object.assign(C, golpes(P, g, lanza));   /* los golpes en pareja (js/gfx/golpes.js) */
   return C;
 }
 
@@ -158,7 +160,7 @@ export function hazMovimientos(nv, crudo) {
   }
   /* las armas en reposo: hacia dónde apuntan y cuánta asta queda por debajo de la mano */
   const arma = (cola, punta) => { const a = [].concat(...Object.keys(pz).filter(k => cola.test(k)).map(k => pz[k])), b = [].concat(...Object.keys(pz).filter(k => punta.test(k)).map(k => pz[k])); if (!a.length || !b.length) return null;
-    const e = uni(sub(centro(b.map(nv.pos)), centro(a.map(nv.pos)))); let bajo = 0; for (const v of a) bajo = Math.max(bajo, dot(sub(J.munecaR, nv.pos(v)), e)); return { e, bajo }; };
+    const e = uni(sub(centro(b.map(nv.pos)), centro(a.map(nv.pos)))); let bajo = 0, largo = 0; for (const v of a) bajo = Math.max(bajo, dot(sub(J.munecaR, nv.pos(v)), e)); for (const v of b) largo = Math.max(largo, dot(sub(nv.pos(v), J.munecaR), e)); return { e, bajo, largo }; };
   const ARMAS = { 1: arma(/^(pilum_asta|pilum_taco|lanza_asta|lanza_regaton|jabalina_asta)$/, /^(pilum_punta|lanza_punta|jabalina_punta)$/) || arma(/^(pilum_taco|pilum_asta)$/, /^pilum_hierro$/), 2: arma(/^espada_puno$/, /^espada_hoja$/) };
   const tipo = /sarisa/.test(j.anim || '') ? 'sarisa' : enM ? 'escudo' : 'suelto', m0 = (j.muestra || {}).guardia, lanza = tipo === 'escudo' && !!m0 && (m0[0][1] & 1) === 1;
   if (tipo === 'escudo' && (!ARMAS[1] || (!lanza && !ARMAS[2]))) return null;
@@ -211,6 +213,8 @@ export function hazMovimientos(nv, crudo) {
   for (const [k, c] of Object.entries(receta(tipo, lanza))) {
     const nf = Math.round(c.dur * FPS) + 1; clips[k] = { ini: n, n: nf, fps: (nf - 1) / c.dur, bucle: c.bucle ? 1 : 0 }; if (c.zancada) clips[k].zancada = c.zancada;
     for (let f = 0; f < nf; f++) { const t = c.dur * f / (nf - 1); filas.push(postura(c.F ? c.F(t) : entre(c.K, t), c)); n++; }
+    /* hasta dónde llega el golpe (metros por delante y de alto, la punta del arma o la cara del escudo): el que ataca se acerca justo lo que falta */
+    const tL = c.llega || LLEGA[k]; if (tL && tipo === 'escudo') { const M = postura(entre(c.K, tL), c), A = ARMAS[c.arma || 1], q = CON_ESCUDO.has(k) ? ap(M[iH('wrist.L')], REP.c) : ap(M[iH('wrist.R')], add(J.munecaR, esc(A.e, A.largo))); clips[k].llega = tL; clips[k].alcance = q.map(v => +v.toFixed(3)); }
     muestra[k] = tipo === 'suelto' ? [[0, 1]] : [[0, c.arma === 2 ? 2 : 5]];
   }
   return { clips, n, muestra, fila: (f, nom) => { const h = iH(nom); return h < 0 ? null : filas[f][h]; } };

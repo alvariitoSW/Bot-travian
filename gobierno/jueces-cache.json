@@ -45,14 +45,14 @@
   "fecha": "2026-12-22T21:48:27.432Z"
  },
  "fichas": {
-  "huella": "86870669fe770ea1",
+  "huella": "aceb97dfc59127ff",
   "ok": true,
-  "fecha": "2026-12-22T21:48:27.477Z"
+  "fecha": "2026-12-24T04:43:01.764Z"
  },
  "mapa": {
-  "huella": "4fd0534731f151ea",
+  "huella": "77c123fbca5c5b64",
   "ok": true,
-  "fecha": "2026-12-22T21:48:27.857Z"
+  "fecha": "2026-12-24T04:43:02.275Z"
  },
  "saber": {
   "huella": "63ac5c739a4c9d47",
@@ -375,9 +375,9 @@
   "fecha": "2026-11-25T14:30:58.640Z"
  },
  "aspecto": {
-  "huella": "841c7bf99b7b4c22",
+  "huella": "6341dbe75b6f8ac8",
   "ok": true,
-  "fecha": "2026-12-22T21:48:44.506Z"
+  "fecha": "2026-12-24T04:43:02.326Z"
  },
  "liga-mitad": {
   "huella": "78d7368d934d2cc4",
@@ -385,9 +385,9 @@
   "fecha": "2026-11-25T16:04:15.444Z"
  },
  "porcentajes": {
-  "huella": "00be73ae4d647342",
+  "huella": "89314b92e442a77f",
   "ok": true,
-  "fecha": "2026-12-22T21:47:58.724Z"
+  "fecha": "2026-12-24T04:43:02.818Z"
  },
  "area:test/comarca.test.mjs": {
   "huella": "cbc43232cc487707",

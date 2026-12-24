@@ -273,7 +273,7 @@ export function tropa(s, cap) {
     cuadro(i) { const z = cu.getZ(i); return z < 0.5 ? cu.getX(i) : cu.getY(i); },
     funde(i, de, k) { cu.setXYZ(i, de, T.cuadro(i), k); },
     /* la muestra que toca a un clip en el instante t (s) */
-    muestra(clip, t) { let v = 0; for (const [t1, k] of (s.j.muestra || {})[clip] || []) if (t >= t1) v = k; return (clip === 'morir' || /^caer/.test(clip)) && t > SUELTA ? v & ~3 : v; },   /* BT1: el caído suelta lo que lleva en la mano (lanza, pilum, espada) al llegar al suelo: no cruza a otros caídos */
+    muestra(clip, t) { let v = 0; for (const [t1, k] of (s.j.muestra || {})[clip] || []) if (t >= t1) v = k; return (clip === 'morir' || /^(caer|muere)/.test(clip)) && t > SUELTA ? v & ~3 : v; },   /* BT1: el caído suelta lo que lleva en la mano (lanza, pilum, espada) al llegar al suelo: no cruza a otros caídos */
     /* BT7: al acabar el cuadro: sube a la tarjeta solo lo de los hombres que se ven (antes, los huecos de toda la tropa en los cuatro niveles) */
     sube() { const n = m.count; if (!n) return; for (const a of mo ? [m.instanceMatrix, cu, va, mu, mo] : [m.instanceMatrix, cu, va, mu]) { a.clearUpdateRanges(); a.addUpdateRange(0, n * a.itemSize); } m.instanceMatrix.needsUpdate = true; },
     dispose() { for (const x of extra) { m.remove(x); x.geometry.dispose(); x.material.dispose(); } g.dispose(); } };
