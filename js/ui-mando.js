@@ -553,8 +553,8 @@
     function releva(m, i, cols, salto) { const f = m.vivos[i]; if (!salto && alMorir) alMorir(f, Tv); if (cols) { let j = i; while (j + cols < m.vivos.length) { m.vivos[j] = m.vivos[j + cols]; j += cols; } m.vivos.splice(j, 1); } else m.vivos.splice(i, 1); f.est = 1; f.t0 = salto ? Tv - 9 : Tv; return f; }
     function cobrar(f, quien, como) {
       const m = mans[f.m], i = m ? m.vivos.indexOf(f) : -1; if (i < 0 || !(m.debe > 0)) return false;
-      releva(m, i, m.cols); m.debe--; m.tDebe = Tv; f.cae = como; f.golpeDe = quien.idx; if (entorno && entorno.golpe && f.nv < 2) entorno.golpe(f.x, f.z, 0.8 * TALLA, f.yaw || 0, 0.2);
-      if (entorno && entorno.herida && f.nv < 2) { const q = quien.du, dx = f.x - q.x, dz = f.z - q.z, d = Math.hypot(dx, dz) || 1; entorno.herida(f.x - dx / d * 0.18, (/_r/.test(como) ? 1.05 : como === 'muere2' ? 0.95 : como === 'muere3' ? 1.34 : 1.24) * TALLA * escN, f.z - dz / d * 0.18, -dx / d * 0.5, -dz / d * 0.5, 22); }
+      releva(m, i, m.cols); m.debe--; m.tDebe = Tv; f.cae = como; f.golpeDe = quien.idx; const x = f.x + (f.fx || 0), z = f.z + (f.fz || 0); if (entorno && entorno.golpe && f.nv < 2) entorno.golpe(x, z, 0.8 * TALLA, f.yaw || 0, 0.2);
+      if (entorno && entorno.herida && f.nv < 2) { const q = quien.du, dx = x - q.x, dz = z - q.z, d = Math.hypot(dx, dz) || 1; entorno.herida(x - dx / d * 0.18, (/_r/.test(como) ? 1.05 : como === 'muere2' ? 0.95 : como === 'muere3' ? 1.34 : 1.24) * TALLA * escN, z - dz / d * 0.18, -dx / d * 0.5, -dz / d * 0.5, 22); }
       return true;
     }
     /* un golpe que entra y no mata: sangre donde ha dado (la mancha la pinta js/gfx/soldado.js con f.her) */
@@ -794,6 +794,13 @@
     let tvContactos=0,nContactos=0;
     /* El sitio que se dibuja (f.px, f.pz) va detrás del sitio que le toca. Las bajas, los relevos y el encuentro de dos bloques cambian
        ese sitio de golpe; el soldado llega andando. Solo es aspecto: el simulador no lo lee */
+    /* La física puede apartar a uno medio metro de un golpe cuando se le cruza otro: se le ve ir andando, no saltar */
+    function suaviza(dt) {
+      for (const f of figs) { const c = f._fc; if (!c || c.fuera) { f.vfx = f.fx || 0; f.vfz = f.fz || 0; continue; }
+        if (f.vfx == null || f.est !== 0) { if (f.vfx == null) { f.vfx = c.fx; f.vfz = c.fz; } }   /* el caído se queda donde cayó */
+        else { const dx = c.fx - f.vfx, dz = c.fz - f.vfz, l = Math.hypot(dx, dz), k = l > 1e-5 ? Math.min(1, 1.4 * TALLA * dt / l) : 1; f.vfx += dx * k; f.vfz += dz * k; }
+        f.fx = f.vfx; f.fz = f.vfz; }
+    }
     function andar(f,x,z,yaw,dt){
       if(PAREJAS){f.px=x;f.pz=z;f.yw=yaw;f.sx=f.sz=0;return;}   /* la lucha en pareja ya lleva a cada hombre andando a su sitio */
       if(f.px==null){f.px=x;f.pz=z;f.yw=yaw;f.sx=f.sz=0;return;}
@@ -1846,7 +1853,7 @@
     function avanza(dtReal) {
       const dt = S.pausa || S.fase === 'fin' ? 0 : Math.min(0.1, dtReal) * vel;
       if (dt > 0) { acum += dt; let k = 0; while (acum >= PASO && k++ < 8) { acum -= PASO; pasoSim(); } if (acum > PASO) acum = PASO; }
-      Tv += dt; colocar(dt, false); if (LUCHA && dt > 0) LUCHA.paso(figs, Tv); if (FF && dt > 0) FF.paso(figs, dt, leeFig);
+      Tv += dt; colocar(dt, false); if (!PAREJAS && LUCHA && dt > 0) LUCHA.paso(figs, Tv); if (FF && dt > 0) FF.paso(figs, dt, leeFig); if (PAREJAS && LUCHA && dt > 0) { if (FF) suaviza(dt); LUCHA.paso(figs, Tv); }   /* en pareja, después de la física: así sabe dónde se ve a cada uno */
       if (cfg.guardar && dt > 0) { tGuarda += dt; if (tGuarda >= 5) guarda(); }
       if (S.fase === 'fin' && !finVisto && !tFin) tFin = setTimeout(finYa, 1500);
     }

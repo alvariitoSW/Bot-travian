@@ -47,7 +47,7 @@ export function crearParejas(cfg) {
   const azar = f => { f.az = (((f.az == null ? f.idx * 7919 + 13 : f.az) * 9301 + 49297) % 233280); return f.az / 233280; };
   const escoge = (f, L) => { const V = L.filter(a => cfg.clip(f, a[0])); if (!V.length) return null; let s = 0; for (const a of V) s += a[0] === f.du.ultimo ? a[2] * 0.25 : a[2]; let r = azar(f) * s; for (const a of V) { r -= a[0] === f.du.ultimo ? a[2] * 0.25 : a[2]; if (r <= 0) return a; } return V[V.length - 1]; };
   const herido = f => (f.nh || 0) > 0;
-  const nuevo = f => (f.du = { st: 'guardia', t0: 0, dur: 0, rival: null, seg: false, espera: 0, mv: null, at: null, x: f.x + (f.ox || 0), z: f.z + (f.oz || 0), v: 0, pie: azar(f), yaw: null, cede: 0, gu: esPica(f) ? 'pica_guardia' : azar(f) < 0.4 ? 'guardia2' : 'guardia', dentro: 0, dados: 0, par: null });
+  const nuevo = f => (f.du = { st: 'guardia', t0: 0, dur: 0, rival: null, seg: false, espera: 0, mv: null, at: null, x: f.x + (f.ox || 0) + (f.fx || 0), z: f.z + (f.oz || 0) + (f.fz || 0), v: 0, pie: azar(f), yaw: null, cede: 0, gu: esPica(f) ? 'pica_guardia' : azar(f) < 0.4 ? 'guardia2' : 'guardia', dentro: 0, dados: 0, par: null });
   const esPica = f => !!(cfg.pica && cfg.pica(f)), contraPica = (f, g) => esPica(g) && !esPica(f);
   const vivo = f => f.est === 0 && f.lucha, dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
   const libre = (f, Tv) => !f.du.mv || Tv >= f.du.mv.fin;
@@ -109,7 +109,7 @@ export function crearParejas(cfg) {
     if (LISTO[res] > 0 && !cfg.clip(g, res)) res = 'aguanta';
     if (par) { par.n++; par.quedan--; par.ult = a[0]; } d.dados++;
     /* lo que le falta al arma para llegar: al escudo si lo para; al cuerpo si entra */
-    const E = cfg.escala(f), es = cfg.clip(g, LISTO[res] > 0 ? res : g.du.gu), fondo = res === 'cae' ? 0.02 : res === 'hiere' ? 0.1 : res === 'esquiva' ? 0.62 : es && es.frente ? es.frente + (res === 'para_arriba' ? 0.08 : 0) + (a[1] === 'escudo' ? 0.18 : 0) : 0.5;   /* escudo contra escudo: chocan las caras, no se meten uno en otro */
+    const E = cfg.escala(f), es = cfg.clip(g, LISTO[res] > 0 ? res : g.du.gu), fondo = res === 'cae' ? -0.02 : res === 'hiere' ? 0.04 : res === 'esquiva' ? 0.62 : es && es.frente ? es.frente + (res === 'para_arriba' ? 0.08 : 0) + (a[1] === 'escudo' ? 0.18 : 0) : 0.5;   /* escudo contra escudo: chocan las caras, no se meten uno en otro */
     d.at = { g, cae, h, por: a[1], k: a[0], tL, t0: Tv, vel, fin: d.mv.fin, res, hecho: false, meta: fondo, alc: c.alcance[2], y: c.alcance[1], x: 0, E };
     g.du.viene = d.at; d.tAt = Tv; cuenta.golpes++; if (contra) cuenta.contras++;
     return true;
@@ -148,14 +148,14 @@ export function crearParejas(cfg) {
   /* deja a medias su ataque (le han dado antes, o ya no hay a quién) */
   function suelta(f) { const at = f.du.at; if (at && at.res === 'cae' && !at.hecho && !at.soltada) { at.soltada = true; reserva.set(at.g.m, Math.max(0, (reserva.get(at.g.m) || 0) - 1)); } f.du.at = null; f.du.mv = null; }
   /* el que cae se queda donde estaba luchando */
-  function asienta(f) { const d = f.du; suelta(f); const s = Math.sin(d.yaw == null ? f.yaw : d.yaw), c = Math.cos(d.yaw == null ? f.yaw : d.yaw); f.x = d.x + s * (f.lx || 0); f.z = d.z + c * (f.lx || 0); f.yaw = d.yaw == null ? f.yaw : d.yaw; f.ox = f.oz = 0; f.lx = 0; f.yawD = null; }
+  function asienta(f) { const d = f.du; suelta(f); const s = Math.sin(d.yaw == null ? f.yaw : d.yaw), c = Math.cos(d.yaw == null ? f.yaw : d.yaw); f.x = d.x + s * (f.lx || 0) - (f.fx || 0); f.z = d.z + c * (f.lx || 0) - (f.fz || 0); f.yaw = d.yaw == null ? f.yaw : d.yaw; f.ox = f.oz = 0; f.lx = 0; f.yawD = null; }
 
   /* los cuerpos de los caídos: nadie pelea con los pies metidos en uno. Cada pareja se corre a un lado lo justo; pasar por encima un instante sí vale.
      Cada cuerpo son cuatro puntos en el suelo, y otro el escudo, según hacia dónde cae: de bruces, de espaldas o de costado */
   let caidos = [], tCai = -1;
   function apunta(figs, Tv) {
     if (tCai >= 0 && Tv - tCai < 0.2 && Tv >= tCai) return; tCai = Tv; caidos = [];
-    for (const f of figs) if (f.est === 1) { const s = Math.sin(f.yaw), c = Math.cos(f.yaw), k = f.cae || 'muere1', L = k === 'muere3' ? [[0.1, 0], [-0.4, -0.1], [-0.85, -0.1], [-1.3, 0]] : k === 'muere2' || k === 'muere_r1' ? [[0, -0.6], [0, 0], [0, 0.55], [0, 1.1]] : [[0, 0.35], [0, -0.3], [0, -0.85], [0, -1.4]]; if (!esPica(f)) L.push([k === 'muere_r1' ? 0.95 : 0.6, 0.1, 1]);   /* y el escudo, que cae a su izquierda */ caidos.push({ x: f.x, z: f.z, p: L.map(([a, b, e]) => [f.x + (c * a + s * b) * T, f.z + (c * b - s * a) * T, e]) }); }
+    for (const f of figs) if (f.est === 1) { const s = Math.sin(f.yaw), c = Math.cos(f.yaw), k = f.cae || 'muere1', L = k === 'muere3' ? [[0.1, 0], [-0.4, -0.1], [-0.85, -0.1], [-1.3, 0]] : k === 'muere2' || k === 'muere_r1' ? [[0, -0.6], [0, 0], [0, 0.55], [0, 1.1]] : [[0, 0.35], [0, -0.3], [0, -0.85], [0, -1.4]]; if (!esPica(f)) L.push([k === 'muere_r1' ? 0.95 : 0.6, 0.1, 1]);   /* y el escudo, que cae a su izquierda */ const X = f.x + (f.fx || 0), Z = f.z + (f.fz || 0); caidos.push({ x: X, z: Z, p: L.map(([a, b, e]) => [X + (c * a + s * b) * T, Z + (c * b - s * a) * T, e]) }); }
   }
   function aparta(f, g, D, cx, cz, ux, uz, par, Tv) {   /* cuánto se corre la pareja hacia (uz, -ux); en par.esv, cuánto avanza */
     if (par.tE && Tv - par.tE < 0.3 && Tv >= par.tE) return par.esq; par.tE = Tv;
@@ -182,7 +182,7 @@ export function crearParejas(cfg) {
     apunta(figs, Tv);
     for (const f of figs) {
       const d = f.du; if (!d || f.est !== 0) continue;
-      if (!f.lucha) { if (d.x != null) { suelta(f); const q = Math.hypot(f.ox || 0, f.oz || 0), k = q > 0.02 ? Math.max(0, 1 - 2.4 * T * dt / q) : 0; f.ox = (f.ox || 0) * k; f.oz = (f.oz || 0) * k; d.x = f.x + f.ox; d.z = f.z + f.oz; d.rival = null; d.seg = false; d.st = 'guardia'; d.yaw = null; d.v = 0; f.lx = 0; f.yawD = null; } continue; }
+      if (!f.lucha) { if (d.x != null) { suelta(f); const q = Math.hypot(f.ox || 0, f.oz || 0), k = q > 0.02 ? Math.max(0, 1 - 2.4 * T * dt / q) : 0; f.ox = (f.ox || 0) * k; f.oz = (f.oz || 0) * k; d.x = f.x + f.ox + (f.fx || 0); d.z = f.z + f.oz + (f.fz || 0); d.rival = null; d.seg = false; d.st = 'guardia'; d.yaw = null; d.v = 0; f.lx = 0; f.yawD = null; } continue; }
       const g = d.rival, at = d.at;
       /* ---- dónde quiere estar: a su distancia, en mitad de los dos sitios; el que ayuda, por el costado ---- */
       let mx = f.x, mz = f.z, mira = f.yaw;
@@ -204,7 +204,7 @@ export function crearParejas(cfg) {
       if (q > 0.45 * T && d.v > 0 && caidos.length) { const w = rodea(d, dx, dz, q); if (w) [dx, dz] = w; }
       if (q > 1e-4 && d.v > 0) { const s = Math.min(q, d.v * dt); d.x += dx / q * s; d.z += dz / q * s; const del = (dx * Math.sin(mira) + dz * Math.cos(mira)) / q; d.pie += (del < -0.2 ? -1 : 1) * s / T; }
       d.yaw = d.yaw == null ? f.yaw : d.yaw + lim(giro(mira - d.yaw), -4.5 * dt, 4.5 * dt);
-      f.ox = d.x - f.x; f.oz = d.z - f.z;
+      f.ox = d.x - f.x - (f.fx || 0); f.oz = d.z - f.z - (f.fz || 0);   /* d.x, d.z es donde se le ve: lo que la física aparta a la figura (f.fx, f.fz) ya va dentro. Sin contarlo, hasta 1 m, la espada mataba sin llegar */
 
       /* ---- el ataque en marcha ---- */
       if (d.par && d.par.cerca && Tv > d.par.cerca && !at) d.par.cerca = 0;

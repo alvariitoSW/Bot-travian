@@ -15,7 +15,7 @@ const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..'), A = process.ar
 const op = (k, d) => { const i = A.indexOf('--' + k); return i < 0 ? d : typeof d === 'number' ? +A[i + 1] : A[i + 1]; }, MEDIR = A.includes('--medir');
 const SEG = op('seg', 20), FPS = op('fps', 30), ANCHO = op('ancho', 1280), ALTO = op('alto', 720), DESDE = op('desde', 6), SEM = op('semilla', 3), N = op('n', 120);
 const PROPIOS = op('propios', 'hastati'), AJENOS = op('ajenos', 'hoplitas'), DIST = op('dist', 9), ALTURA = op('altura', 1.6), GIRO = op('giro', 0.32), PX = op('px', 0), PZ = op('pz', 0), FOV = op('fov', 32), FOTOS = op('fotos', '') ? op('fotos', '').split(',').map(Number) : null;
-const DESLIZA = op('desliza', '') ? op('desliza', '').split(',').map(Number) : null;   /* con --fija: x,z,rumbo a los que se desliza la cámara, y entre qué segundos */
+const DESLIZA = op('desliza', '') ? op('desliza', '').split(',').map(Number) : null;   /* con --fija: x,z,rumbo a los que se desliza la cámara, y entre qué segundos; si se añade otro x,z, va en curva, tirando hacia ese punto */
 const FIJA = op('fija', '') ? op('fija', '').split(',').map(Number) : null, MIRA = op('mira', 0.75);   /* cámara quieta: x,z,rumbo (radianes; 0 mira hacia +x), y cuánto baja la mirada a 4,5 m */
 const [DE, HASTA] = (op('trozo', '0-99999')).split('-').map(Number);   /* solo esos fotogramas: para grabar en varios procesos a la vez y unirlos */
 const PUERTO = 8830 + Math.floor(Math.random() * 900);
@@ -42,7 +42,7 @@ try {
     const t0 = m.S.t; for (let i = 0; i < DESDE * 30; i++) m.cuadro(1 / 30);
     const ini = m.S.t; m.camara({ d: 14 });
     /* la cámara, en la punta de la línea de choque, mirando a lo largo de ella: cada pareja se ve de perfil y las demás detrás, en fila */
-    m.plano = (c, t) => { if (FIJA) { const s0 = DESLIZA ? Math.min(1, Math.max(0, (t - ini - DESLIZA[3]) / (DESLIZA[4] - DESLIZA[3]))) : 0, s = s0 * s0 * (3 - 2 * s0), [x, z, g] = FIJA.map((v, i) => s ? v + (DESLIZA[i] - v) * s : v); c.fov = FOV; c.near = 0.3; c.updateProjectionMatrix(); c.position.set(x + 0.05 * Math.sin(t * 0.4), ALTURA, z + 0.05 * Math.sin(t * 0.3)); c.lookAt(x + 4.5 * Math.cos(g), ALTURA - MIRA, z + 4.5 * Math.sin(g)); c.updateMatrixWorld(); return; } const F = m.figs().filter(f => f.est === 0 && f.lucha && f.du && f.du.rival && !f.du.seg); if (!F.length) return; let z = 0, x = -1e9; for (const f of F) { z += (f.z + (f.oz || 0)) / F.length; x = Math.max(x, f.x + (f.ox || 0)); }
+    m.plano = (c, t) => { if (FIJA) { const s0 = DESLIZA ? Math.min(1, Math.max(0, (t - ini - DESLIZA[3]) / (DESLIZA[4] - DESLIZA[3]))) : 0, s = s0 * s0 * (3 - 2 * s0), [x, z, g] = FIJA.map((v, i) => !s ? v : i < 2 && DESLIZA.length > 6 ? (1 - s) * (1 - s) * v + 2 * s * (1 - s) * DESLIZA[5 + i] + s * s * DESLIZA[i] : v + (DESLIZA[i] - v) * s); c.fov = FOV; c.near = 0.3; c.updateProjectionMatrix(); c.position.set(x + 0.05 * Math.sin(t * 0.4), ALTURA, z + 0.05 * Math.sin(t * 0.3)); c.lookAt(x + 4.5 * Math.cos(g), ALTURA - MIRA, z + 4.5 * Math.sin(g)); c.updateMatrixWorld(); return; } const F = m.figs().filter(f => f.est === 0 && f.lucha && f.du && f.du.rival && !f.du.seg); if (!F.length) return; let z = 0, x = -1e9; for (const f of F) { z += (f.z + (f.oz || 0)) / F.length; x = Math.max(x, f.x + (f.ox || 0)); }
       const P = window.__pl || (window.__pl = { x, z }); P.z += (z - P.z) * 0.015; P.x += (x - P.x) * 0.01;
       const g = GIRO + 0.03 * Math.sin(t * 0.25); c.fov = FOV; c.near = 0.3; c.updateProjectionMatrix();
       c.position.set(P.x + PX + Math.cos(g) * DIST, ALTURA, P.z + PZ + Math.sin(g) * DIST); c.lookAt(P.x + PX - 3, ALTURA * 0.66, P.z + PZ); c.updateMatrixWorld(); };
@@ -50,7 +50,7 @@ try {
   }, { DIST, ALTURA, DESDE, GIRO, PX, PZ, FOV, FIJA, MIRA, DESLIZA });
   console.log('escena', JSON.stringify(info));
   if (MEDIR) console.log(JSON.stringify(await p.evaluate(({ SEG, FPS }) => {   /* se cuenta mirando a las figuras desde fuera, no lo que dice la lucha de sí misma */
-      const m = window.__mn, figs = m.figs(), dt = 1 / FPS, P = f => [f.x + (f.ox || 0), f.z + (f.oz || 0)], dis = (a, b) => { const p = P(a), q = P(b); return Math.hypot(p[0] - q[0], p[1] - q[1]); };
+      const m = window.__mn, figs = m.figs(), dt = 1 / FPS, P = f => [f.x + (f.ox || 0) + (f.fx || 0), f.z + (f.oz || 0) + (f.fz || 0)], dis = (a, b) => { const p = P(a), q = P(b); return Math.hypot(p[0] - q[0], p[1] - q[1]); };
       const antes = new Map(), R = { hombreSeg: 0, sinRival: 0, sinRivalCerca: 0, muertes: 0, conGolpe: 0, saltos: 0, resbala: 0, ataques: 0, minDist: 9 }, por = {}, dists = [];
       for (const f of figs) antes.set(f.idx, { est: f.est, p: P(f), st: '' });
       const V = { t: [], caen: [] };
