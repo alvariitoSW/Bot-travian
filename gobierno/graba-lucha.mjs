@@ -15,6 +15,7 @@ const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..'), A = process.ar
 const op = (k, d) => { const i = A.indexOf('--' + k); return i < 0 ? d : typeof d === 'number' ? +A[i + 1] : A[i + 1]; }, MEDIR = A.includes('--medir');
 const SEG = op('seg', 20), FPS = op('fps', 30), ANCHO = op('ancho', 1280), ALTO = op('alto', 720), DESDE = op('desde', 6), SEM = op('semilla', 3), N = op('n', 120);
 const PROPIOS = op('propios', 'hastati'), AJENOS = op('ajenos', 'hoplitas'), DIST = op('dist', 9), ALTURA = op('altura', 1.6), GIRO = op('giro', 0.32), PX = op('px', 0), PZ = op('pz', 0), FOV = op('fov', 32), FOTOS = op('fotos', '') ? op('fotos', '').split(',').map(Number) : null;
+const DESLIZA = op('desliza', '') ? op('desliza', '').split(',').map(Number) : null;   /* con --fija: x,z,rumbo a los que se desliza la cámara, y entre qué segundos */
 const FIJA = op('fija', '') ? op('fija', '').split(',').map(Number) : null, MIRA = op('mira', 0.75);   /* cámara quieta: x,z,rumbo (radianes; 0 mira hacia +x), y cuánto baja la mirada a 4,5 m */
 const [DE, HASTA] = (op('trozo', '0-99999')).split('-').map(Number);   /* solo esos fotogramas: para grabar en varios procesos a la vez y unirlos */
 const PUERTO = 8830 + Math.floor(Math.random() * 900);
@@ -31,7 +32,7 @@ try {
   await p.goto(`http://127.0.0.1:${PUERTO}/`); await p.waitForFunction(() => window.UIMando && window.UIMando.abrir);
   await p.evaluate(o => { window.UIMando.abrir({ semilla: o.SEM, campo: 'llano', manipulos: [{ lado: 0, tropa: o.PROPIOS, n: o.N, x: 0, y: -22, a: Math.PI / 2, mando: 'jugador' }, { lado: 1, tropa: o.AJENOS, n: o.N, x: 0, y: 22, a: -Math.PI / 2, mando: 'jugador' }] }, () => {}); }, { SEM, PROPIOS, AJENOS, N });
   await p.waitForFunction(() => window.__mn && window.__mn.lista, null, { polling: 200 });
-  const info = await p.evaluate(({ DIST, ALTURA, DESDE, GIRO, PX, PZ, FOV, FIJA, MIRA }) => {
+  const info = await p.evaluate(({ DIST, ALTURA, DESDE, GIRO, PX, PZ, FOV, FIJA, MIRA, DESLIZA }) => {
     const m = window.__mn, R = m.render(), pinta = R.render.bind(R), dibuja = (e, c) => { if (FIJA) e.traverse(o => { if (o.name === 'estandarte') o.visible = false; }); pinta(e, c); };   /* de cerca, el estandarte (que se agranda para verse de lejos) tapa a los hombres */
     window.__R = R; window.__dibuja = dibuja; R.render = () => {};
     for (const id of ['mn-hud', 'mn-capa']) { const e = document.getElementById(id); if (e) e.style.display = 'none'; }
@@ -39,14 +40,14 @@ try {
     let k = 0; while (!(m.S.cont && m.S.cont[0] && m.S.cont[0].length) && k++ < 1200) m.cuadro(0.05);
     { let q = performance.now(); performance.now = () => q; window.__reloj = dt => { q += dt * 1000; }; }   /* capas y banderas, con el reloj del vídeo */
     const t0 = m.S.t; for (let i = 0; i < DESDE * 30; i++) m.cuadro(1 / 30);
-    m.camara({ d: 14 });
+    const ini = m.S.t; m.camara({ d: 14 });
     /* la cámara, en la punta de la línea de choque, mirando a lo largo de ella: cada pareja se ve de perfil y las demás detrás, en fila */
-    m.plano = (c, t) => { if (FIJA) { const [x, z, g] = FIJA; c.fov = FOV; c.near = 0.3; c.updateProjectionMatrix(); c.position.set(x + 0.05 * Math.sin(t * 0.4), ALTURA, z + 0.05 * Math.sin(t * 0.3)); c.lookAt(x + 4.5 * Math.cos(g), ALTURA - MIRA, z + 4.5 * Math.sin(g)); c.updateMatrixWorld(); return; } const F = m.figs().filter(f => f.est === 0 && f.lucha && f.du && f.du.rival && !f.du.seg); if (!F.length) return; let z = 0, x = -1e9; for (const f of F) { z += (f.z + (f.oz || 0)) / F.length; x = Math.max(x, f.x + (f.ox || 0)); }
+    m.plano = (c, t) => { if (FIJA) { const s0 = DESLIZA ? Math.min(1, Math.max(0, (t - ini - DESLIZA[3]) / (DESLIZA[4] - DESLIZA[3]))) : 0, s = s0 * s0 * (3 - 2 * s0), [x, z, g] = FIJA.map((v, i) => s ? v + (DESLIZA[i] - v) * s : v); c.fov = FOV; c.near = 0.3; c.updateProjectionMatrix(); c.position.set(x + 0.05 * Math.sin(t * 0.4), ALTURA, z + 0.05 * Math.sin(t * 0.3)); c.lookAt(x + 4.5 * Math.cos(g), ALTURA - MIRA, z + 4.5 * Math.sin(g)); c.updateMatrixWorld(); return; } const F = m.figs().filter(f => f.est === 0 && f.lucha && f.du && f.du.rival && !f.du.seg); if (!F.length) return; let z = 0, x = -1e9; for (const f of F) { z += (f.z + (f.oz || 0)) / F.length; x = Math.max(x, f.x + (f.ox || 0)); }
       const P = window.__pl || (window.__pl = { x, z }); P.z += (z - P.z) * 0.015; P.x += (x - P.x) * 0.01;
       const g = GIRO + 0.03 * Math.sin(t * 0.25); c.fov = FOV; c.near = 0.3; c.updateProjectionMatrix();
       c.position.set(P.x + PX + Math.cos(g) * DIST, ALTURA, P.z + PZ + Math.sin(g) * DIST); c.lookAt(P.x + PX - 3, ALTURA * 0.66, P.z + PZ); c.updateMatrixWorld(); };
     return { choque: t0, t: m.S.t, figuras: m.figs().length, n: m.S.man.map(u => u.n) };
-  }, { DIST, ALTURA, DESDE, GIRO, PX, PZ, FOV, FIJA, MIRA });
+  }, { DIST, ALTURA, DESDE, GIRO, PX, PZ, FOV, FIJA, MIRA, DESLIZA });
   console.log('escena', JSON.stringify(info));
   if (MEDIR) console.log(JSON.stringify(await p.evaluate(({ SEG, FPS }) => {   /* se cuenta mirando a las figuras desde fuera, no lo que dice la lucha de sí misma */
       const m = window.__mn, figs = m.figs(), dt = 1 / FPS, P = f => [f.x + (f.ox || 0), f.z + (f.oz || 0)], dis = (a, b) => { const p = P(a), q = P(b); return Math.hypot(p[0] - q[0], p[1] - q[1]); };
