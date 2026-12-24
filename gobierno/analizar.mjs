@@ -135,7 +135,7 @@ for (const ref of PLANES) {
   txt.split('\n').forEach((l, i) => { if (NORMA_TOPE.test(l)) h('ALTO', 'regla contraria', `${nombre}:${i + 1}`, 'dice «tope 1,5 M por tarea»; CLAUDE.md §7: sin tope ni corte (usuario 24/11)', 'quitar el tope del plan o que el usuario lo vuelva a poner'); });
 }
 /* la propia skill del plan socialista */
-leer('.claude/skills/plan-socialista/SKILL.md').split('\n').forEach((l, i) => {
+leer('gobierno/archivo/skills/plan-socialista/SKILL.md').split('\n').forEach((l, i) => {
   if (NORMA_TOPE.test(l)) h('ALTO', 'regla contraria', `plan-socialista/SKILL.md:${i + 1}`, 'manda parar si pasa de 1,5 M; CLAUDE.md §7: sin tope ni corte', 'decide el usuario (pregunta del parte SK1)');
 });
 

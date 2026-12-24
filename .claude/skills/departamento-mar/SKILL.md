@@ -19,7 +19,7 @@ y va como pregunta al parte.
 - **El aspecto del agua de Politeia**: cielo, bruma y agua de una pieza (ideas de FF1, MIT) y luz del Mediterráneo,
   nítida y sin borrones (lección de CT1).
 
-## Tus archivos (área `mar`; el vigía la da de alta en `gobierno/areas.json`)
+## Tus archivos (área `mar`; el coordinador la da de alta en `gobierno/areas.json`)
 `js/politeia-mar*.js` (reglas puras del mar, corren en Node), `js/gfx/mar*.js` (lo que se ve), `test/politeia-mar*.mjs`,
 `gobierno/specs/MAR*.md`, `gobierno/historia/MAR*.md`, `gobierno/maquetas/mar*/` y la maqueta `gobierno/maquetas/pl9/mar*`.
 Vetados sin ser «de paso»: `js/game.js`, `js/data.js`, `js/ui.js`, `sw.js`, `index.html` y `css/style.css`. Las reglas de
@@ -43,11 +43,11 @@ la ciudad (`js/politeia.js`, `js/politeia-datos.js`) son de la Mesa de la Polis:
 ## Cómo se prueba
 - Reglas: `node test/politeia-mar.test.mjs` (segundos). Bots en 20 semillas: el prudente, el temerario y el que no
   carga agua. Criterio de oro: dos travesías al mismo sitio cuentan historias distintas, y el temerario pierde barcos.
-- Pantalla: capturas a 390×844 de pie y a 844×390 tumbado, a escala 2, con Chromium por software
+- Pantalla: capturas a 1366×768, a escala 2, con Chromium por software
   (`--use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader`). **Míralas**: nitidez, detalle, que se entienda
   sin explicar, nada solapado. Sin errores de consola.
 - Barco a mano: deslizar para el timón, tocar la vela, mapa para la carta. Medir los cuadros por segundo.
-- Al cerrar: `node gobierno/juez-area.mjs mar` (cuando el vigía la dé de alta; hasta entonces, `--rapido`).
+- Al cerrar: `node gobierno/juez-area.mjs mar` (cuando el coordinador la dé de alta; hasta entonces, `--rapido`).
 
 ## A quién pasas cada cosa
 | Qué | A quién |
@@ -72,4 +72,4 @@ Guías con guiones probados de Scenario Inc. (MIT, RD10), solo para el taller: s
 - Dirige Opus; construyen Sonnet o Haiku. Gasto declarado antes; tope, el doble. Si se va a pasar, parar y avisar.
 - **La información está en el mundo**: ánforas que se vacían, remeros callados y nubes que llegan. Solo una línea arriba.
 - Nada de batalla ni de travesía se enseña al usuario sin un examen de jugabilidad hecho por quien no lo construyó.
-- Cierre: pruebas en verde, capturas miradas y parte en `gobierno/partes/` con gasto, pases, ideas y preguntas. Aviso al vigía.
+- Cierre: como todos los departamentos, `gobierno/reglas/departamentos.md`.

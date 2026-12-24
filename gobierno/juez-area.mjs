@@ -1,14 +1,14 @@
 #!/usr/bin/env node
-/* AQVILA — juez de área y portero de archivos (gobierno/MINISTERIOS.md; tabla en gobierno/areas.json).
+/* AQVILA — juez de área y portero de archivos (gobierno/reglas/departamentos.md; tabla en gobierno/areas.json).
    Uso:  node gobierno/juez-area.mjs batallas              pasa las pruebas del área (lógica y navegador)
          node gobierno/juez-area.mjs batallas --rapido     solo la lógica del área (segundos o pocos minutos)
          node gobierno/juez-area.mjs batallas --archivos [base]   dice de quién es cada archivo cambiado desde <base>
-                                                           (por defecto origin/claude/roman-strategy-mobile-game-bx9oq2)
+                                                           (por defecto origin/main)
          node gobierno/juez-area.mjs --dueno js/ui.js      dice de quién es un archivo
          node gobierno/juez-area.mjs batallas --todo       repite también las pruebas sin cambios (JZ1: por defecto se saltan)
    JZ1: cada prueba guarda en gobierno/jueces-cache.json la huella de sus archivos al dar APTO; si no cambió ninguno, no se repite.
    Sale con código 1 si falla una prueba o si se tocó un archivo vetado (de otra área).
-   NO sustituye a los jueces completos: esos se pasan una vez, antes de subir a main (los pasa la sesión de subida). */
+   NO sustituye a los jueces completos: esos se pasan una vez, antes de subir a main (node gobierno/jueces.mjs --rapido). */
 import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -48,7 +48,7 @@ function cambiados(base) {
 }
 
 if (args.includes('--archivos')) {
-  const base = args[args.indexOf('--archivos') + 1] || 'origin/claude/roman-strategy-mobile-game-bx9oq2';
+  const base = args[args.indexOf('--archivos') + 1] || 'origin/main';
   let vetados = 0, pases = 0;
   for (const r of cambiados(base)) {
     const d = dueno(r);
@@ -62,7 +62,7 @@ if (args.includes('--archivos')) {
   process.exit(vetados ? 1 : 0);
 }
 
-const tocaArte = cambiados('origin/claude/roman-strategy-mobile-game-bx9oq2').some(r => r.startsWith('assets/') || r.startsWith('tools/'));
+const tocaArte = cambiados('origin/main').some(r => r.startsWith('assets/') || r.startsWith('tools/'));
 const lista = [...A.juez.logica, ...(args.includes('--rapido') ? [] : A.juez.navegador), ...(tocaArte ? A.juez.si_toca_arte : [])];
 const t0 = Date.now(); let fallos = 0;
 const MEM = leeMemoria(), TODO = args.includes('--todo'); let saltadas = 0;

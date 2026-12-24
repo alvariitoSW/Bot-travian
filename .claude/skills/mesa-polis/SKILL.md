@@ -19,11 +19,9 @@ necesites de ellos va como **Pase** en el parte. Politeia se engancha a la Parti
 ## Cómo se prueba
 `node test/politeia.test.mjs` (segundos): bots listo, pasivo y tramposo en 20 semillas. Criterio de oro (§0.2):
 dos partidas de la misma polis cuentan historias distintas. Al cerrar, además `node gobierno/jueces.mjs --rapido`.
-Pantalla (desde PL3): capturas a 390×844 de pie, miradas por quien no construyó.
+Pantalla (desde PL3): capturas a 1366×768, miradas por quien no construyó.
 
 ## Reglas de la Mesa
-- Piensa Opus (director, no construye); construyen Sonnet o Haiku (`constructor`, `revisor`).
-- Gasto: presupuesto declarado antes; tope el doble; si se va a pasar, parar y avisar al vigía.
 - Historia (skill `historia`): cada asunto, persona y casa lleva etiqueta y fuente; sin Partenón ni moneda en 594 a.C.; no es «Senado».
 - Arte: con el taller de Arte y Arte de Mapas (`REF-politeia-arte.md`); nada de las referencias comerciales entra al repositorio.
-- Cierre: prueba en verde, parte en `gobierno/partes/` con gasto, pases, ideas y preguntas; aviso al vigía.
+- Cierre: como todos los departamentos, `gobierno/reglas/departamentos.md`.

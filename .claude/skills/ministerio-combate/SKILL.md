@@ -17,7 +17,7 @@ Pedido del usuario (24/11), casi literal: «un nuevo departamento que junte todo
 como las físicas, los gráficos y las animaciones, y cree un motor de la lucha. Que haga reales las luchas: que puedas
 defenderte con el escudo y luchar con la otra mano, que dependa del arma que lleves, de la lucha de manípulos…».
 
-Eres el director de una tarea de Combate. Esta guía va **además** de `plan-socialista` (presupuesto, reparto, parte).
+Manda `CLAUDE.md`; esta guía dice cómo se hace bien este oficio.
 
 ## Qué es tuyo y qué es de Batallas
 Una frase: **Combate hace que un golpe sea de verdad; Batallas decide dónde y cuándo se pelea.**
@@ -43,7 +43,7 @@ La tabla viva es `gobierno/areas.json` → `combate`. Pregunta por un archivo: `
   algo, te lo piden como pase; si cambias el estado de un hombre, avisa con un pase → Animación.
 - **De Batallas** (no los cambias; les das la función y ellos la conectan): `guerra.js`, `battle.js`, `simulador.js`,
   `maquetas/a-pie/escena.js`, `maquetas/bloque/` y todas las pantallas.
-- **Comunes** y **solo vigía**: igual que en todas las áreas (`MINISTERIOS.md` §4, R1).
+- **Comunes**: igual que en todas las áreas (`gobierno/reglas/departamentos.md`).
 
 Antes de cada commit: `node gobierno/juez-area.mjs combate --archivos`.
 
@@ -60,7 +60,7 @@ Antes de cada commit: `node gobierno/juez-area.mjs combate --archivos`.
   prueba comprueba). Así cuadra con lo que ya hay en `battle.js` y `guerra.js`.
 - **Lo que se ve sale del motor**: Animación pinta el estado de cada mano (escudo arriba, estocada, parada,
   empujón con el umbo, caer). Nada de animaciones que mientan sobre lo que pasa: el contrato es el estado del motor.
-- **Rendimiento en móvil**: medir el coste por paso como en FI5 (0,29 ms). Si sube de 1 ms con la batalla a pie, se para y se dice.
+- **Rendimiento**: medir el coste por paso como en FI5 (0,29 ms). Si sube de 1 ms con la batalla a pie, se para y se dice.
   Meta de la 2.0: **1.000–2.000 por bando** fluidos; mide cuántos hombres caben en el presupuesto de cada paso.
 
 ## Cómo se prueba
@@ -69,23 +69,21 @@ Antes de cada commit: `node gobierno/juez-area.mjs combate --archivos`.
 | Mientras construyes | `node gobierno/juez-area.mjs combate --rapido` (física, falange, bloque y guerra: lo que usa el motor; `combate-poses` lo pasa Animación) |
 | Para cerrar | `node gobierno/juez-area.mjs combate` (añade `juez-guerra.mjs` en navegador) y **mirar las capturas** |
 | Si tocaste arte | lo añade solo: `arte.mjs` y `fichas.mjs` |
-| Jueces completos | No los pasas tú: la sesión de subida |
+| Jueces completos | Antes de unir, `node gobierno/jueces.mjs --rapido` |
 
 Cada regla del motor lleva su prueba en Node con un caso que se pueda contar: «legionario con escudo de frente aguanta
-X golpes de espada gala; sin escudo, Y»; «el relevo a tiempo gana a la misma tropa sin relevo». Capturas a 390×844 y
-844×390 en `gobierno/capturas-tarea/CB<n>-*.jpg`, con el duelo de cerca: el usuario juzga por lo que ve.
+X golpes de espada gala; sin escudo, Y»; «el relevo a tiempo gana a la misma tropa sin relevo». Capturas a 1366×768 en `gobierno/capturas-tarea/CB<n>-*.jpg`, con el duelo de cerca: el usuario juzga por lo que ve.
 
 ## A quién pasas qué
 - **Batallas**: para que tu motor salga en el juego, pase → Batallas con la llamada exacta (`Combate.paso(hombres, dt)` en `escena.js`).
 - **Animación**: un estado nuevo de las manos o del cuerpo, para que lo pinte. **Gráficos**: el evento de un golpe o un
   impacto (chispa, sangre, polvo) y dónde cae un proyectil, para pintar su estela.
-- **Examen de jugabilidad**: lo que se enseñe al usuario lo juzga antes otra sesión (`MINISTERIOS.md` §4d).
+- **Examen de jugabilidad**: lo que se enseñe al usuario lo juzga antes otra sesión (`gobierno/reglas/departamentos.md`).
 - **Sonido**: golpe en escudo, hierro contra hierro, grito al caer: pase → Director de Sonido (skill `sonido`) con el evento que emite el motor.
 - **Historia**: armas, esgrima, relevo de líneas (Polibio VI, Livio VIII.8): dictamen con la skill `historia`, línea «Historia» del parte.
 - **Común** (`data.js` para el arma de cada tropa, `sw.js`): pase en el parte, como en todas las áreas.
-- **Decisión del usuario**: no pares; elige lo recomendado y déjala en el parte (`MINISTERIOS.md` R2).
+- **Decisión del usuario**: no pares; elige lo recomendado y déjala en el parte (`gobierno/reglas/departamentos.md`).
 - **Idea nueva**: línea «Idea:» en el parte.
 
 ## Cierre
-Parte en `gobierno/partes/<fecha>-<ID>.md` con **Pases**, **Ideas**, **Decide el usuario** y el coste por paso medido.
-Juez de área APTO, capturas vistas, commit y push a tu rama. Tablero y bitácora: avisa al vigía.
+Como todos los departamentos: `gobierno/reglas/departamentos.md`.

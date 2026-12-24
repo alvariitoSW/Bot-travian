@@ -46,5 +46,5 @@ que queda como licencia de juego y las fuentes consultadas. Un NO APTO no se sal
 
 ## Cómo trabaja (gasto)
 - Los estudios los hace un agente en Sonnet con búsqueda web, una ficha por encargo; el director la lee y la firma.
-- Las propuestas de cambio van a `gobierno/BITACORA.md` como `P<n>`. Cambiar reglas o aspecto por fidelidad lo decide
+- Las propuestas de cambio se cuentan en el hilo. Cambiar reglas o aspecto por fidelidad lo decide
   el usuario.

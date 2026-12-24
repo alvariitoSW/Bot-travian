@@ -8,12 +8,11 @@ description: Departamento de Arte de Mapas de AQVILA (dentro del Músculo, con e
 Creado por el usuario el 25/11 (`gobierno/estudios/PLAN-2.0.md` §0, «M1: añadidos y arranque»), literal:
 «hay que crear el departamento de arte de mapas para que mejoren el mapa básico de roma que hay y lo lleven a otro
 nivel con un mapa vivo bien renderizado». Vive **dentro del Músculo** y trabaja **con el taller de Arte** (licencias y
-presupuesto). Esta guía va **además** de `plan-socialista` y de `arte`, y manda sobre ellas en qué archivos tocas y qué
-juez pasas (`gobierno/MINISTERIOS.md`).
+presupuesto). Manda `CLAUDE.md`; esta guía dice cómo se hace bien este oficio.
 
 ## Qué hace
 1. **Mapa vivo y bien renderizado**: relieve, mar y ríos que se mueven, costas, luz, ciudades que se ven vivas (humo,
-   barcos, caminos), legible a 390 px. Aprueba con **nota ≥ 7** frente a referencias tipo Total War (juez de aspecto,
+   barcos, caminos), legible en una pantalla de ordenador. Aprueba con **nota ≥ 7** frente a referencias tipo Total War (juez de aspecto,
    «Estándar de M1» del plan).
 2. **Grecia con sus polis**: la 2.0 empieza en Grecia (Atenas, Esparta, Corinto y las que traiga PN2). El mapa de Roma
    que hay es la base: se mejora y se lleva a Grecia, no se tira.
@@ -23,16 +22,15 @@ juez pasas (`gobierno/MINISTERIOS.md`).
    tú los **pintas** y los colocas; las cifras van por pase.
 
 ## Cómo trabaja
-1. **Maqueta primero** (AM1): dos o tres propuestas de aspecto en `gobierno/maquetas/mapa-*/`, con capturas a 390×844
+1. **Maqueta primero** (AM1): dos o tres propuestas de aspecto en `gobierno/maquetas/mapa-*/`, con capturas a 1366×768
    (y apaisado), para que el usuario **elija** por lo que ve. Sin tocar el juego.
-2. **Construir lo elegido** (AM2): en `js/gfx/map3d.js` y archivos nuevos `js/gfx/mapa-*.js`. Constructor + verificador.
-3. **Recursos** (AM3): necesita AM2 y PN2. Constructor + revisor.
+2. **Construir lo elegido** (AM2): en `js/gfx/map3d.js` y archivos nuevos `js/gfx/mapa-*.js`.
+3. **Recursos** (AM3): necesita AM2 y PN2.
 Orden y tamaños: `PLAN-2.0.md` §4, carril (d). Puede ir en paralelo a las demás tandas porque sus archivos son suyos.
 
 ## Modelo y gasto
-- **AM1 y AM2 los hace Fable**, por excepción del usuario a «solo Opus»: «**Fable diseña y construye**» (25/11). Es más
-  caro: se mide. AM0, AM3 y lo demás, Opus.
-- Sin tope fijo, pero medido: `node gobierno/gasto.mjs` al volver cada agente y al cerrar; la cifra va en el parte.
+- **AM1 y AM2** los hizo Fable por excepción del usuario (25/11). Ya no vale: rige el punto 6 de `CLAUDE.md`
+- Gasto declarado antes y medido (tope, el doble: `CLAUDE.md`, punto 6): `node gobierno/gasto.mjs` al volver cada agente y al cerrar; la cifra va en el parte.
   Declarado en el plan: AM1 1,0 M (esperable 1,5–2), AM2 2,5 M (4–5), AM3 1,5 M (2–3).
 
 ## Tus archivos (`gobierno/areas.json` → `mapas`; duda: `node gobierno/juez-area.mjs --dueno <ruta>`)
@@ -41,7 +39,7 @@ Orden y tamaños: `PLAN-2.0.md` §4, carril (d). Puede ir en paralelo a las dem�
   `gobierno/captura-mapa-*.mjs`, `gobierno/juez-mapas.mjs`, `gobierno/maquetas/mapa*/`.
 - **Del Músculo, por pase**: `js/gfx/ground.js` y `js/gfx/statics.js` (los usan también ciudad y batalla), fluidez y móvil.
 - **Comunes, por pase**: `js/ui.js` (paneles, minimapa, botones del mapa), `js/game.js`, `js/data.js` (ciudades, rutas,
-  recursos), `index.html`, `sw.js` (los archivos nuevos van a la caché: los sube la sesión de subida).
+  recursos), `index.html`, `sw.js` (los archivos nuevos van a la caché: el número lo pone la publicación).
 - **Vetados**: batalla (`js/guerra.js`, `js/ui-guerra.js`…) y ciudad (`js/gfx/city3d.js`…).
 
 ## Presupuesto
@@ -49,7 +47,7 @@ Orden y tamaños: `PLAN-2.0.md` §4, carril (d). Puede ir en paralelo a las dem�
   **~80 MB** («1A», 25/11) para todo el juego, no solo el mapa. El mapa vivo pide su parte en la maqueta (AM1) con una
   cifra, y la apunta en el parte; si no cabe, se simplifica.
 - Hoy: `alturas.js` ≤ 330 KB y `agua.js` ≤ 60 KB (`test/mapa.test.mjs`). Triángulos y llamadas de cada vista los escribe
-  `gobierno/captura-mapa.mjs`. Fluidez: aquí solo hay render por software; di «no medido» y pide la prueba en su móvil.
+  `gobierno/captura-mapa.mjs`. Fluidez: aquí solo hay render por software; di «no medido» y pide la prueba en su ordenador.
 
 ## Licencias (CLAUDE.md §2 y skill `arte`)
 - Modelos de 0 A.D. (Wildfire Games, **CC BY-SA 3.0**): cita, enlace y misma licencia.
@@ -77,8 +75,5 @@ Guías con guiones probados de Scenario Inc. (MIT, RD10), solo para el taller: s
   o `game_version` de `scenario-blender-hard-surface`.
 - **Antes de meterlo**: `bx_audit.deliverable()` (`scenario-blender-expert`) y exportar con `scenario-blender-export`.
 
-## Lo que vale para todas las áreas
-Igual que en `ministerio-cerebro` («Lo que vale para todas las áreas»): comunes solo por pase; tablero, bitácora y
-skills solo el vigía; `node gobierno/juez-area.mjs mapas --archivos` antes de cada commit («VETADO» se deshace, «PASE»
-se pide); decisiones del usuario como pregunta en el parte, sin parar; parte en `gobierno/partes/<fecha>-<ID>.md` con
-**Pases**, **Ideas** y **Decide el usuario**; avisar al vigía al cerrar.
+## Cierre
+Como todos los departamentos: `gobierno/reglas/departamentos.md`.

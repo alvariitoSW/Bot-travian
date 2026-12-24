@@ -1,79 +1,67 @@
-# AQVILA — reglas del proyecto
+# AQVILA — Constitución
 
-Juego de estrategia **para ordenador primero** (el móvil, después) ambientado en la Antigüedad, 280–146 a.C.: batallas en 3D que se
-ven y se mandan, ciudad, política de Roma y de Grecia, y campaña. HTML, CSS y JavaScript sin compilación; se instala y va sin conexión.
+Juego de estrategia **para ordenador primero** (el móvil, después), en la Antigüedad, 280–146 a.C.: batallas en 3D, ciudad, política de
+Roma y de Grecia, y campaña. HTML, CSS y JavaScript sin compilación; se instala y va sin conexión.
 
-**Esta es la única página de reglas** (usuario, 22/12: una meta, tres papeles, un vídeo, una página). Si otro documento, una skill o
-un parte dice otra cosa, manda esta. `gobierno/TABLERO.md`, `BITACORA.md`, `MINISTERIOS.md`, `METODO.md`, `LEEME.md`, `OBJETIVOS.md`
-y `VIGIA.md` son **archivo**: se consultan si hace falta, no se leen al empezar ni se actualizan.
+**Esta página manda sobre todo lo demás.** Aprobada por el usuario el 24/12/2026, a prueba. Vence: 2027-01-07 (ese día él decide si se
+queda, se corrige o se quita; hasta que conteste, sigue valiendo). Léela entera y, después, solo la hoja de tu trabajo:
+
+| Si vas a… | Lee |
+|---|---|
+| tocar la batalla o enseñar un vídeo | `gobierno/reglas/lucha.md` |
+| tocar código, probar o subir | `gobierno/reglas/codigo.md` |
+| tocar arte, sonido o contenido histórico | `gobierno/reglas/arte-historia.md` |
+| saber de quién es algo y con qué skill se hace | `gobierno/reglas/departamentos.md` |
+
+`gobierno/TABLERO.md`, `BITACORA.md`, `MINISTERIOS.md`, `METODO.md`, `LEEME.md`, `OBJETIVOS.md`, `VIGIA.md`, `gobierno/partes/` y
+`gobierno/archivo/` son **archivo**: se busca en ellos si hace falta; no se leen al empezar ni se actualizan.
 
 ## 1. La meta de ahora
-**20 segundos de lucha creíble**: un manípulo contra otro, vistos de cerca (usuario, 22/12: «Sí, primero la lucha»).
-Ciudad, mapa, multijugador y arte esperan. No se añade ninguna batalla ni modo nuevo hasta que a él le guste esta escena.
+**20 segundos de lucha creíble**, vista de cerca (usuario, 22/12: «Sí, primero la lucha»). Se cumple cuando él la ve y le gusta.
+Ciudad, mapa, política y multijugador esperan; no hay batallas ni modos nuevos. Si pide algo de eso, se le recuerda la meta; si aun así
+lo quiere ya, manda él.
 
-| Paso | Qué | Está hecho cuando |
-|---|---|---|
-| **1. En marcha** | Quien cae, cae de un golpe. Todo hombre de primera fila tiene rival. Sin la ola que mece el bloque | 95 de cada 100 muertes con golpe visible; primera fila sin rival, menos del 5 % del tiempo; el usuario lo ve y le gusta |
-| 2 | Animaciones de ataque y defensa en pareja, por arma. Brazos y piernas por separado | En 20 s no se nota el mismo gesto repetido |
-| 3 | Una sola verdad: el motor hombre a hombre (`js/batalla/motor.js`) en las zonas de choque; «Resolver» con las mismas reglas | Se ve quién va ganando sin mirar números |
-| 4 | El juego del general: terreno, carga, flancos, sonido. Heraclea, Ásculo y Cinoscéfalas muy cuidadas; caballos y elefantes al sistema nuevo | El usuario pierde Heraclea, entiende por qué y quiere repetirla |
-| 5 | Unirlo con la campaña y la política; piezas como mods | Una derrota cambia la política, y al revés |
+## 2. Cómo se trabaja: cuatro pasos
+1. **El usuario decide** qué se hace.
+2. **Uno construye.** Un solo hilo por cosa, hoy en la nube. Nadie más edita lo mismo a la vez.
+3. **Otro examina.** Quien construye no se examina. Mira lo que verá el usuario, no solo los números.
+4. **El usuario juzga.** Su nota vale más que el examen. Si no coinciden, se corrige lo hecho **y también el examen**.
 
-## 2. Quién hace qué
-- **Constructor** de la batalla: uno solo, en el PC del usuario. Nadie más edita esa carpeta a la vez, tampoco ChatGPT ni una sesión suelta.
-- **Examinador**: alguien que no lo ha construido. Mide y mira el vídeo antes de que llegue al usuario.
-- **Coordinador**: ordena. No abre un trabajo nuevo con otro sin unir. No dice «publicado» sin comprobar la web.
-- ChatGPT/Codex trabaja en **su propia copia y su propia rama** (`AGENTS.md`), y lo suyo entra por la misma puerta.
+El **coordinador** ordena y avisa; no construye. ChatGPT/Codex trabaja en su copia y su rama (`AGENTS.md`), con estas mismas reglas.
 
-## 3. Cómo se le enseña al usuario
-- Es médico, no programador: español llano, frases cortas. Juzga por lo que ve.
-- **Un vídeo corto cada dos o tres días.** Empieza ya en la acción, sin pantalla de carga, a velocidad normal y con la cámara donde se
-  vea lo que se quiere juzgar. Quien lo graba mira los fotogramas antes de enviarlo. Sin vídeo, no hay avance.
-- No se le pregunta lo técnico ni lo que se puede deshacer. Sí se le pregunta para quitar algo que él pidió o para cambiar la web pública.
-- Se mide lo que él ve (¿a ese hombre lo ha matado alguien?), no milímetros ni notas de aspecto.
+## 3. Lo que decide el usuario
+La meta · estas reglas · quitar algo que él pidió · el dinero · qué se hace público, incluida la web · los cambios grandes de aspecto.
+Todo lo demás se decide sin preguntarle y se le cuenta. Lo que no se puede deshacer espera siempre a su sí.
 
-## 4. Arquitectura
-- **Sistemas separados**: campaña y ciudad (`js/game.js`, `js/data.js`) y batalla (`js/simulador.js`). La batalla recibe dos ejércitos y
-  devuelve bajas; no sabe de economía.
-- **La lógica no toca la pantalla**: también corre en Node, para las pruebas. Lo visual está en `js/ui*.js` y `js/gfx/`.
+## 4. Cómo se le habla
+Es médico, no programador, y juzga por lo que ve. Español llano, frases cortas, pocas ideas a la vez; el detalle, si lo pide. Se le
+enseña una imagen, un vídeo o una página que se abra con un toque. No se le piden comandos.
+
+## 5. Lo que no se rompe
+- El repositorio es **público**: ni claves, ni datos personales, ni nada de sus otros proyectos.
+- Solo arte con licencia libre verificada y con su crédito. Nada extraído de juegos comerciales.
 - **Un solo motor de batalla.** Nada de maquetas ni motores nuevos aparte.
-- **Sin dependencias** salvo three.js 0.170, copiado en `js/vendor/`.
-- Guardado en `localStorage` (`aqvila-save-v1`); al añadir campos, migrarlos en `G.load`.
+- Ninguna prueba se quita ni se afloja para que salga verde.
+- Nunca `reset`, `clean`, `checkout` ni borrado encima del trabajo sin guardar de otro.
+- No se dice «hecho» ni «publicado» sin haberlo comprobado.
 
-| Archivo | Qué hace |
-|---|---|
-| `js/simulador.js` | La batalla: unidades, órdenes, moral, bajas |
-| `js/ui-mando.js` | La batalla en pantalla: coloca a los hombres, cámara y mando |
-| `js/gfx/lucha.js` | Parejas y golpes de la primera fila |
-| `js/gfx/movimientos.js`, `soldado.js` | Gestos y modelo del soldado |
-| `js/batalla/motor.js`, `duelo.js`, `tropas.js` | Motor hombre a hombre, donde el golpe mata de verdad |
-| `js/data.js`, `js/registro.js` | Datos del juego; ficha de arte y fuente histórica de cada pieza |
-| `js/game.js`, `js/ui.js` | Campaña, ciudad y guardado; paneles y menús |
-| `js/gfx/map3d.js`, `city3d.js` | Mapa y ciudad en 3D |
+## 6. Modelo y gasto
+- Se trabaja con Opus y Sonnet. **Sin Fable** (usuario, 18/11).
+- Cada tarea dice lo que piensa gastar antes de empezar. Si va a pasar del **doble**, para y se le pregunta (usuario, 28/11).
+- Sin ayudantes en paralelo salvo que él lo pida o una tarea grande lo necesite.
 
-## 5. Pruebas: dos clases
-- **Las de reglas mandan**: `node gobierno/jueces.mjs --rapido` (unos 2 min). Si fallan, no entra.
-- **Las de pantalla avisan**: `node gobierno/jueces.mjs`. En GitHub no hay tarjeta gráfica y fallan por lentitud, así que ahí no bloquean.
-  Lo que cambie la pantalla se comprueba en el PC del usuario, sin nada pesado mientras juega, y mirando las capturas.
-- No se desactiva ni se afloja una prueba para que salga verde.
-- Trampas: un comentario `//` en una línea larga anula el resto; en plantillas de texto, `\/` se pierde.
-
-## 6. Git y publicar
+## 7. Entregar
 - El juego es **`main`**. Cada rama nace de `main` y vuelve en 2 días como mucho. Máximo, 2 trabajos abiertos.
-- Lo que pasa las pruebas de reglas entra solo; el usuario quita después lo que no le guste. Sin PR salvo que lo pida.
-- La **web pública** sale de la rama `web`, que rehace sola la Action con `gobierno/web.mjs` si las reglas pasan. No se edita a mano.
-  Archivo nuevo en la raíz que el juego necesite: añadirlo ahí.
-- Las ramas no tocan el número de `sw.js` ni `js/novedades.js`: dejan sus frases en `gobierno/novedades/<rama>.txt`.
-- **Nada se queda solo en un PC**: cada día se guarda copia. El repositorio es público: lo que el usuario no quiera publicar no se sube
-  aquí, y su copia va a un sitio privado.
-- Nunca `reset`, `clean` ni `checkout` encima de cambios sin guardar de otro.
+- Lo que pasa `node gobierno/jueces.mjs --rapido` entra solo; él quita después lo que no le guste (usuario, 15/12).
+- La **web pública** solo cambia con su sí.
+- Nada se queda en un solo sitio: lo hecho se sube a su rama al terminar cada sesión.
 
-## 7. Arte e historia
-- Solo arte con licencia libre verificada y con su crédito (`assets/*/LICENSE.txt`). El de 0 A.D. es CC BY-SA 3.0: citar y compartir igual.
-- Nada extraído de Rome II ni de otro juego comercial: se toman ideas. Sin imágenes nuevas de IA ni Meshy.
-- Los vídeos de referencia de juegos comerciales no se guardan en el repositorio.
-- Lo histórico lleva fuente; lo inventado para jugar se marca como licencia de juego.
-- En la batalla normal no hay botones de duelo; eso es un modo aparte.
+## 8. Organización
+Cuatro ministerios reparten el trabajo, sin votos ni reuniones: **Corazón** (batalla, en marcha), **Cerebro** (ciudad y política, en
+espera), **Músculo** (mapa y manejo, en espera) y **Talleres** (arte, sonido e historia, cuando se les llama). Dentro, los departamentos;
+cada uno tiene su skill, que es su manual. Un departamento solo se abre si sirve a la meta de ahora.
 
-## 8. Redacción
-Todo en español: interfaz, comentarios y documentos. Los botones dicen lo que hacen.
+## 9. Limpieza y cambios de reglas
+- Cada semana, el coordinador trae una lista corta: ramas que sobran, skills que se contradicen, memoria vieja. Propone; no borra solo.
+- Estas reglas solo las cambia el usuario. Si dos chocan, vale su decisión más reciente, y se corrige aquí el mismo día.
+- Una regla provisional lleva `Vence: AAAA-MM-DD`. Lo que entra nuevo sustituye a algo: esta página no pasa de 7.000 bytes.

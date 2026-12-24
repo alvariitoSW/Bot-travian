@@ -17,11 +17,11 @@ Se estudia **una mecánica**, no un juego entero. Sale una propuesta, no código
 1. **Pregunta**: una frase. «¿Cómo decide Rome 2 quién gana un choque de frente?»
 2. **Observación**: qué hace el jugador, qué ve, qué decide el juego por él. Tres a seis hechos, cada uno con su fuente.
 3. **Por qué funciona**: qué problema del jugador resuelve.
-4. **Traducción a AQVILA**: cómo quedaría con nuestras reglas. Móvil a 390 px, offline, partidas cortas, dos sistemas separados. Di en qué archivo viviría.
+4. **Traducción a AQVILA**: cómo quedaría con nuestras reglas. Ordenador primero, sin conexión, dos sistemas separados. Di en qué archivo viviría.
 5. **Coste y riesgo**: sesiones aproximadas, qué podría romper y cómo lo vería el usuario.
 6. **Versión mínima**: lo más pequeño que ya se nota al jugar.
 
 ## Salida
-- Una propuesta `P<n>` en `gobierno/BITACORA.md`, con dos líneas de resumen.
+- Una propuesta en el hilo, con dos líneas de resumen.
 - Si hace falta más detalle: `gobierno/estudios/<mecanica>.md`, una página como mucho, con las fuentes.
-- Nada entra al tablero sin que el usuario lo apruebe.
+- Nada se construye sin que el usuario lo apruebe.
