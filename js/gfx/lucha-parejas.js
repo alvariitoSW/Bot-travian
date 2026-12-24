@@ -155,6 +155,10 @@ export function crearParejas(cfg) {
       if (esPica(f) && g.du.dentro) continue;      /* al que ya está dentro, la pica no le alcanza */
       const cerca = Math.hypot(g.du.x - d.x, g.du.z - d.z) < mide(f, g) + 0.55 * T, G = g.du;
       if (d.contra && Tv >= d.contra) { d.contra = 0; if (cerca && g.est === 0 && (!G.at || G.at.hecho)) { G.at = null; ataca(f, g, Tv, true); continue; } }
+      /* demasiado encima el uno del otro: se separan un paso antes de volver a pegar, y así caben todos los golpes */
+      if (!esPica(f) && !esPica(g) && libre(f, Tv) && !(d.viene && !d.viene.hecho) && pendiente(g) <= 0 && Math.hypot(G.x - d.x, G.z - d.z) < 0.84 * mide(f, g)) { if (!d.aparte || Tv - d.aparte > 2.6) d.aparte = Tv; if (Tv - d.aparte < 0.75) continue; }
+      /* el que espera su turno no se queda de estatua: amaga */
+      if (libre(f, Tv) && !(d.viene && !d.viene.hecho) && !esPica(f) && d.v < 0.1 * T && Tv - d.t0 - d.dur > 1 + 0.6 * ((f.idx * 0.37) % 1) && (G.at || G.viene || !libre(g, Tv) || !cerca) && cfg.clip(f, 'tantea')) { haz(f, 'tantea', Tv, 0.85 + 0.3 * azar(f)); continue; }
       if (!libre(f, Tv) || !cerca || (d.viene && !d.viene.hecho) || (G.viene && !G.viene.hecho) || (G.at && !G.at.hecho) || !libre(g, Tv)) continue;
       if (Tv >= d.espera || (pendiente(g) > 0 && Tv > d.espera - 0.7)) {
         const h = d.otro && d.otro.est === 0 && d.otro.du && libre(d.otro, Tv) && (!d.otro.du.at || d.otro.du.at.hecho) && !(d.otro.du.viene && !d.otro.du.viene.hecho) && Math.hypot(d.otro.du.x - d.x, d.otro.du.z - d.z) < mide(f, d.otro) + 0.5 * T && (pendiente(d.otro) > 0 || azar(f) < 0.4) && !(esPica(f) && d.otro.du.dentro) && !(contraPica(f, d.otro) && !d.dentro) ? d.otro : null;   /* con dos encima, reparte */
