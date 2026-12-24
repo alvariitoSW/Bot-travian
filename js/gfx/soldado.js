@@ -253,6 +253,37 @@ async function ponPosturas(nombre, niveles) {
 const DE_ESCUDO = /^escudo_/, DE_ARMA = /^(pilum_|lanza_|jabalina_(?!rep)|espada_(?!env))/;
 /* la muñeca: el modelo cambiaba de antebrazo a mano en medio centímetro y al doblarla se abría un escalón. La piel pasa de uno a otra poco a poco
    (según dónde está cada vértice, así los dos lados de una costura van juntos). Medidas del cuerpo de MakeHuman, el mismo en todos */
+/* El costado de la cota iba atado al brazo casi hasta la cintura: al levantarlo para dar por encima del escudo, la malla se estiraba como el ala de un
+   murciélago (examen del 24/12). Lo que cae lejos del brazo, por debajo o por delante y por detrás, se queda con el tronco: copia a su vecino */
+function sueltaSobaco(nv, fuera) {
+  const po = nv.geo.attributes.position, no = nv.geo.attributes.normal, si = nv.geo.attributes.aSkinI, sw = nv.geo.attributes.aSkinW, H = nv.j.huesos, n = po.count, P = v => [po.getX(v), po.getY(v), po.getZ(v)];
+  const pesos = v => [[si.getX(v), sw.getX(v)], [si.getY(v), sw.getY(v)], [si.getZ(v), sw.getZ(v)], [si.getW(v), sw.getW(v)]].filter(q => q[1] > 0.004);
+  const deBrazo = H.map(h => /^(upperarm|lowerarm|wrist|metacarpal|finger)/.test(h)), W = Array.from({ length: n }, (_, v) => pesos(v)), brazo = W.map(w => w.reduce((a, [h, x]) => a + (deBrazo[h] ? x : 0), 0));
+  const tronco = []; for (let v = 0; v < n; v++) if (!fuera.has(v) && brazo[v] < 0.01 && W[v].some(([h, x]) => x > 0.3 && /^(spine|breast|clavicle|shoulder01)/.test(H[h]))) tronco.push(v);
+  if (tronco.length < 20) return; const tocados = new Set();
+  for (const L of ['L', 'R']) {
+    const x = L === 'L' ? 1 : -1, S = [0.14 * x, 1.4, 0.015], e = [0.722 * x, -0.692, 0], u = [-0.692 * x, -0.722, 0], suyo = new Set(H.flatMap((h, i) => h === 'upperarm01.' + L || h === 'upperarm02.' + L ? [i] : []));   /* e: del hombro al codo en reposo; u: hacia la axila */
+    for (let v = 0; v < n; v++) {
+      if (fuera.has(v) || !W[v].some(([h, w]) => suyo.has(h) && w > 0.02)) continue;
+      const p = P(v), d = p.map((c, i) => c - S[i]), t = d[0] * e[0] + d[1] * e[1], a = d[0] * u[0] + d[1] * u[1], r = Math.hypot(Math.max(0, a), d[2]); if (t < -0.05) continue;
+      /* el costado mira hacia el brazo; el bajo de la manga, hacia fuera de él: con la normal se distinguen aunque se toquen */
+      const m = no ? (no.getX(v) * (d[0] - t * e[0]) + no.getY(v) * (d[1] - t * e[1]) + no.getZ(v) * d[2]) / Math.max(0.01, Math.hypot(d[0] - t * e[0], d[1] - t * e[1], d[2])) : 1;
+      const q = Math.max(0, Math.min(1, (r - 0.09) / 0.045), r > 0.045 + 0.2 * t && t > 0.02 && t < 0.13 ? Math.min(1, (0.15 - m) / 0.3) : 0), k = q * q * (3 - 2 * q); if (k <= 0) continue;
+      let mejor = -1, md = 9; for (const c of tronco) { const D = (po.getX(c) - p[0]) ** 2 + (po.getY(c) - p[1]) ** 2 + (po.getZ(c) - p[2]) ** 2; if (D < md) { md = D; mejor = c; } }
+      const M = new Map(); for (const [h, w] of W[v]) M.set(h, (M.get(h) || 0) + w * (1 - k)); for (const [h, w] of W[mejor]) M.set(h, (M.get(h) || 0) + w * k);
+      const F = [...M].sort((A, B) => B[1] - A[1]).slice(0, 4), s = F.reduce((A, f) => A + f[1], 0), E = F.map(f => Math.round(255 * f[1] / s)); E[0] += 255 - E.reduce((A, c) => A + c, 0); while (F.length < 4) { F.push([0, 0]); E.push(0); }
+      si.setXYZW(v, F[0][0], F[1][0], F[2][0], F[3][0]); sw.array.set(E, v * 4); tocados.add(v);
+    }
+  }
+  /* y se reparte entre vecinos, para que no quede un escalón donde acaba la manga */
+  const idx = nv.idx0 || nv.geo.index.array, sitio = new Map(), id = new Int32Array(n); for (let v = 0; v < n; v++) { const k = P(v).map(c => Math.round(c * 2000)).join(); if (!sitio.has(k)) sitio.set(k, sitio.size); id[v] = sitio.get(k); }
+  const zona = new Set(); for (const v of tocados) zona.add(id[v]); const vec = new Map(), de = new Map();
+  for (let q = 0; q < idx.length; q += 3) for (let a = 0; a < 3; a++) { const A = id[idx[q + a]]; for (const c of [1, 2]) { const B = id[idx[q + (a + c) % 3]]; if (A === B || fuera.has(idx[q + a])) continue; if (!vec.has(A)) vec.set(A, new Set()); vec.get(A).add(B); } }
+  for (let k = 0; k < 2; k++) for (const A of [...zona]) for (const B of vec.get(A) || []) zona.add(B);
+  for (let v = 0; v < n; v++) if (!fuera.has(v) && vec.has(id[v]) && !de.has(id[v])) de.set(id[v], new Map(pesos(v).map(([h, w]) => [h, w])));
+  for (let k = 0; k < 6; k++) { const nu = new Map(); for (const A of zona) { if (!de.has(A)) continue; const L = [...(vec.get(A) || [])].filter(B => de.has(B)); if (!L.length) continue; const M = new Map(); for (const [h, w] of de.get(A)) M.set(h, w * 0.4); for (const B of L) for (const [h, w] of de.get(B)) M.set(h, (M.get(h) || 0) + 0.6 * w / L.length); nu.set(A, M); } for (const [A, M] of nu) de.set(A, M); }
+  for (let v = 0; v < n; v++) if (!fuera.has(v) && zona.has(id[v]) && de.has(id[v])) { const F = [...de.get(id[v])].sort((A, B) => B[1] - A[1]).slice(0, 4), s = F.reduce((A, f) => A + f[1], 0), E = F.map(f => Math.round(255 * f[1] / s)); E[0] += 255 - E.reduce((A, c) => A + c, 0); while (F.length < 4) { F.push([0, 0]); E.push(0); } si.setXYZW(v, F[0][0], F[1][0], F[2][0], F[3][0]); sw.array.set(E, v * 4); }
+}
 /* El antebrazo de las tropas con túnica o malla acababa en un corte más ancho que la muñeca de la mano, y parecía un guante
    suelto. Se afina poco a poco (los últimos 12 cm) hasta el grueso de la mano: así el brazo entra en la mano sin escalón. */
 function afinaMuneca(nv, vs) {
@@ -279,6 +310,7 @@ function huesosSueltos(nv, crudo, cuadros, Q, clips) {
   for (const k in pz) if (DE_ESCUDO.test(k)) esc.push(...pz[k]); else if (DE_ARMA.test(k)) arm.push(...pz[k]);
   if (!esc.length || !arm.length) return crudo;
   if (pz.piel_mano && pz.cuerpo) afinaMuneca(nv, pz.cuerpo);
+  sueltaSobaco(nv, new Set([...esc, ...arm]));
   suavizaMuneca(nv, new Set([...esc, ...arm]));
   const he = si.getX(esc[0]), ha = si.getX(arm[0]), n2 = nb + 2, out = new Uint16Array(cuadros * n2 * 12), f2h = THREE.DataUtils.toHalfFloat;
   for (let f = 0; f < cuadros; f++) { const a = f * nb * 12, b = f * n2 * 12; out.set(crudo.subarray(a, a + nb * 12), b); out.set(crudo.subarray(a + he * 12, a + he * 12 + 12), b + nb * 12); out.set(crudo.subarray(a + ha * 12, a + ha * 12 + 12), b + nb * 12 + 12); }
