@@ -118,9 +118,9 @@ function parche(mat, u, ligero) {
       .replace('#include <begin_vertex>', '\n vec3 transformed = (sk * vec4(pcab, 1.0)).xyz; if(desv) transformed=aPuno+desviar(transformed-aPuno); transformed+=apoyo(position.y); transformed*=oculto; vVar = aVar; vObj = pcab; vHer = aSet > 0.5 ? 0.0 : floor(aMuestra / 256.0 + 0.001);');
     sh.fragmentShader = F_CAB + sh.fragmentShader.replace('#include <map_fragment>', ligero ? F_COLOR_L : F_COLOR)
       /* el sol de refilón en el metal salía blanco puro (el cubrenuca del yelmo): el brillo tiene tope y conserva su color */
-      .replace('#include <opaque_fragment>', '{ float bri = max(outgoingLight.r, max(outgoingLight.g, outgoingLight.b)), top = ' + (ligero ? '0.7' : 'mix(0.7, 0.3, metalnessFactor)') + '; if (bri > top) outgoingLight *= (top + (bri - top) * 0.08) / bri; }\n#include <opaque_fragment>');
+      .replace('#include <opaque_fragment>', '{ float bri = max(outgoingLight.r, max(outgoingLight.g, outgoingLight.b)), top = ' + (ligero ? '0.7' : 'mix(0.7, 0.3, metalnessFactor)') + '; if (bri > top) outgoingLight *= (top + (bri - top) * 0.08) / bri; }\n if (!gl_FrontFacing) outgoingLight = max(outgoingLight, vec3(0.055, 0.036, 0.02));\n#include <opaque_fragment>')   /* por dentro de la ropa, sombra parda: en negro puro parecía un agujero al arrodillarse */;
   };
-  mat.customProgramCacheKey = () => 'gm45-soldado' + (ligero ? '-l' : '');
+  mat.customProgramCacheKey = () => 'gm46-soldado' + (ligero ? '-l' : '');
   return mat;
 }
 const TELAS = ['#8f2f22', '#a03a26', '#7a2a24', '#983624', '#a8946c', '#94452c'], ESCUDOS = ['#8f2a20', '#9c3324', '#7d2620', '#a23a22'];
