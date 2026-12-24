@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Tarento · Tres golpes en el pozo</title>
+<style>
+*{box-sizing:border-box}html,body{overflow:hidden;margin:0;background:#03080f;color:#f6deb0;user-select:none;font:17px Georgia,serif}
+canvas{display:block;width:100vw;height:100vh;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
+#shade{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 51% 47%,transparent 42%,#06081440 83%,#02050a8f)}
+#help,#prompt,#place,#load{position:fixed;pointer-events:none;transition:opacity .6s;text-shadow:0 2px 6px black;text-align:center}
+#load{inset:0;display:grid;align-content:center;justify-content:center;gap:12px;background:radial-gradient(ellipse at center,#1d2c37,#05090e)}
+#place{top:6%;width:100%;text-align:center}
+#help{bottom:4%;left:0;right:0;font:13px 'Segoe UI',sans-serif;letter-spacing:.045em;color:#ffefcf}
+#help .extra{display:block;color:#ddc39d;font-size:12px;margin:9px auto 0}
+#help span,#prompt span{padding:10px 24px;display:inline-block;background:linear-gradient(90deg,transparent,#070a0cca 9%,#070a0cca 91%,transparent)}
+#prompt{bottom:14%;width:100%;font-size:clamp(16px,1.52vw,25px)}
+small{font:11px/1.6 'Segoe UI',sans-serif;letter-spacing:.38em;text-transform:uppercase;display:block}
+strong{font:normal clamp(23px,2.4vw,47px) Georgia;letter-spacing:.15em;text-transform:uppercase}
+kbd{font:600 12px 'Segoe UI',sans-serif;color:#f5ce8b;border:1px solid #deb77a94;display:inline-block;padding:2px 6px;margin:0 3px 0 11px;background:#110d0b72}
+#credits{position:fixed;inset:9%;padding:4vw;background:#091119eb;border:1px solid #a87d51;overflow:auto;white-space:pre-wrap;user-select:text;font:14px/1.6 'Segoe UI',sans-serif}
+[hidden]{display:none!important}.off{opacity:0}
+#trama{position:fixed;inset:0;pointer-events:none;color:#fff4d8;text-shadow:0 2px 6px #000,0 1px 3px #030607}
+#mision{position:absolute;top:4.7%;left:3.3%;min-width:236px;padding:12px 26px 13px 15px;background:linear-gradient(90deg,#090e14c4,transparent);border-left:2px solid #d5ab64}
+#mision small,#vital small{color:#e6c17e;letter-spacing:.21em;font:600 10px 'Segoe UI',sans-serif;letter-spacing:.21em}
+#objetivo{display:block;font:normal clamp(16px,1.48vw,23px)/1.55 Georgia,serif}
+#rumbo{position:absolute;top:5.8%;right:3.6%;display:grid;place-items:center;gap:6px;color:#ffdfa9;font:600 13px 'Segoe UI',sans-serif}
+#brujula{display:grid;place-items:center;width:42px;height:42px;border:1px solid #e6bf77b0;border-radius:50%;background:#05090ed1;box-shadow:0 0 0 3px #0e0e0f8a}
+#aguja{width:19px;height:29px;display:block;background:linear-gradient(90deg,#ab753d 50%,#ffdfa0 50%);clip-path:polygon(50% 1%,100% 97%,50% 71%,0 97%)}
+#vital{position:absolute;bottom:5%;left:3.3%;width:clamp(148px,14vw,218px);display:grid;gap:5px}
+#vital div{background:#04080ada;box-shadow:0 1px 4px #000;height:5px;margin-bottom:4px}
+#vital i{display:block;height:100%;transform-origin:left;background:#eeb05c}
+#vital #aire{background:#a9d8c6}
+#acecho{position:absolute;right:3.4%;bottom:6%;color:#ffcca3;font-style:italic}
+#peligro{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse,transparent 43%,#600e03ad 100%);opacity:0}
+#velo{position:fixed;inset:0;display:grid;place-items:center;background:linear-gradient(90deg,#04080fbd,#0a0d1485);padding:3vh 4vw}
+#panel{background:linear-gradient(135deg,#16222bf7,#090e14fb 75%);box-shadow:0 12px 76px #000b;border-block:1px solid #ac8b54;outline:1px solid #ad8b5355;outline-offset:-7px;width:min(566px,94vw);padding:clamp(22px,4vw,48px);max-height:92vh;overflow:auto;text-align:left}
+#panel small{color:#dfb06c;font-size:10px}
+#panel h1{color:#ffedc8;font:normal clamp(23px,3vw,36px)/1.12 Georgia,serif;margin:13px 0 21px}
+#panel p{font-size:clamp(16px,1.4vw,20px);line-height:1.55;color:#e6e2d9;margin:12px 0}
+#panel em{color:#f5cf90}
+#panel button{display:block;width:100%;margin:12px 0 0;border:1px solid #9a794b8a;background:#b4864112;color:#fff0d3;padding:10px 12px;text-align:left;cursor:pointer;font:16px Georgia,serif}
+#panel button:hover,#panel button:focus-visible{background:#b886413d;border-color:#deb77a}
+#panel kbd{margin:0 10px 0 0}
+#panel footer{color:#adbac6;font:13px/1.5 'Segoe UI',sans-serif;margin:18px 0}
+#ayudaBreve{position:absolute;right:3.4%;bottom:4%;font:12px 'Segoe UI',sans-serif;color:#f6deb0}
+#help{bottom:2%;max-width:100%;z-index:2}
+#help span{background:#060c13df;border-block:1px solid #c296504d}
+#help:not(.off)~#trama #ayudaBreve{display:none}
+@media(max-width:900px){#place{display:none}#help{font-size:12px}#help span{padding:7px}#prompt{bottom:20%}#mision{min-width:0}#mision small{font-size:9px}}
+#load{z-index:5;pointer-events:auto;background:linear-gradient(90deg,rgba(4,9,15,.98) 0%,rgba(4,9,15,.87) 21%,rgba(4,9,15,.48) 45%,transparent 73%),linear-gradient(0deg,#03070bd9,transparent 36%),url("data:image/jpeg;base64,PORTADA_JPG") center 40% / cover;display:flex;align-items:center;text-align:left;overflow:auto}
+#portada{width:min(90%,578px);margin:auto auto auto 7.3vw;padding:26px 0}
+#portada header{display:flex;gap:14px;align-items:center;font:small-caps 16px Georgia;letter-spacing:.35em;color:#e3be80}
+#portada header:after{content:"";height:1px;width:86px;background:linear-gradient(90deg,#d9af66,transparent)}
+#portada svg{width:26px;stroke:#e3be80;fill:none;stroke-width:1.55}
+#portada h1{font:normal clamp(40px,6vw,90px)/.99 Georgia,serif;color:#fff4db;letter-spacing:-.043em;margin:.42em 0 .4em}
+#portada p{max-width:380px;color:#e8e4de;font:clamp(16px,1.34vw,21px)/1.52 Georgia,serif;margin:0 10% 1.8em 0}
+#jugar{border:1px solid #e8c283;outline:1px solid #e8c28366;outline-offset:4px;padding:14px 28px;background:#d9b677;color:#17150f;letter-spacing:.16em;font:600 14px 'Segoe UI',sans-serif;letter-spacing:.11em;text-transform:uppercase;cursor:pointer}
+#jugar:hover,#jugar:focus-visible{background:#ffdfa4}
+#jugar:disabled{opacity:.55}
+#state{font:13px/1.5 'Segoe UI',sans-serif;color:#d9c6a9;letter-spacing:.024em;text-transform:none;max-width:370px;margin-top:1.55em}
+#teclas{font:13px 'Segoe UI',sans-serif;letter-spacing:.013em;margin-top:4.8vh;color:#d1d1c9}
+#teclas b{font-weight:600;color:#f0cb8b}
+@media(max-width:700px){#load{background-position:60% 50%}#portada{width:84%}#portada p{font-size:16px}#portada header{font-size:13px}}
+</style></head>
+<body><canvas id="view"></canvas><div id="shade"></div>
+<div id="place" class="off"><small>Magna Grecia &nbsp; ◆ &nbsp; Tarento</small><strong>Tres golpes</strong></div>
+<div id="help" class="off"><span><kbd>WASD</kbd> Caminar <kbd>Ratón</kbd> Arrastrar para mirar <kbd>Rueda</kbd> Cámara <kbd>Mayús</kbd> Correr <kbd>E</kbd> Interactuar <kbd>F</kbd> Lámpara <kbd>H</kbd> Ayuda<i class="extra"><kbd>Q</kbd> <b id="quality">Modo ligero</b> <kbd>V</kbd> Vista <kbd>J</kbd> Diario y pausa <kbd>P</kbd> Pantalla completa <kbd>M</kbd> Silencio <kbd>R</kbd> Reiniciar <kbd>L</kbd> Créditos</i></span></div>
+<div id="peligro"></div><div id="trama">
+<div id="mision"><small id="capitulo">I · El pozo</small><span id="objetivo">Escucha el pozo</span></div>
+<div id="rumbo"><div id="brujula"><i id="aguja"></i></div><span id="metros"></span></div>
+<div id="vital" hidden><small>Aceite</small><div><i id="aceite"></i></div><small>Aliento</small><div><i id="aire"></i></div></div>
+<div id="acecho" hidden></div><div id="ayudaBreve">J &nbsp; Diario &nbsp; · &nbsp; H &nbsp; Ayuda</div></div>
+<div id="prompt"></div>
+<div id="load"><main id="portada">
+<header><svg viewBox="0 0 32 42" aria-hidden="true"><path d="M16 40V12M16 30Q4 29 3 19Q15 20 16 30ZM16 23Q5 21 5 12Q15 13 16 23ZM16 16Q10 10 16 2Q22 10 16 16ZM16 23Q27 21 27 12Q17 13 16 23ZM16 30Q28 29 29 19Q17 20 16 30Z"/></svg>AQVILA &nbsp;·&nbsp; TARENTO</header>
+<h1>Tres golpes<br>en el pozo</h1>
+<p>Hace seis días enterraste a tu hermano. Esta noche, desde el fondo del pozo, alguien llama como lo hacía él.</p>
+<button id="jugar" type="button">Jugar &nbsp; ›</button>
+<small id="state">Modo ligero · La escena 3D se cargará al empezar.</small>
+<div id="teclas"><b>WASD</b> Caminar &nbsp; · &nbsp; <b>E</b> Interactuar &nbsp; · &nbsp; <b>J</b> Diario y pausa</div>
+</main></div><div id="credits" hidden></div>
+<div id="velo" hidden><section id="panel" role="dialog" aria-modal="true" aria-labelledby="titular"></section></div>
+<script>/*ESCENA*/</script></body></html>
