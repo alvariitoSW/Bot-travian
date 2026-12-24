@@ -20,10 +20,10 @@ const giro = d => { while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d
 
 /* los ataques de cada arma: [movimiento, por dónde va, peso]. Los que dan un paso, para quien tiene el arma corta */
 const ATAQUES = {
-  espada: [['estoca_alta', 'alto', 2], ['estoca_baja', 'bajo', 3], ['tajo', 'alto', 2], ['reves', 'alto', 1.6], ['corte_pierna', 'pierna', 1.6], ['descarga', 'arriba', 2], ['escudazo', 'escudo', 1.4]],
-  espada_paso: [['entra_alta', 'alto', 3], ['entra_baja', 'bajo', 3], ['descarga', 'arriba', 2], ['embiste', 'escudo', 1.3], ['escudazo', 'escudo', 0.8]],
+  espada: [['estoca_alta', 'alto', 2], ['estoca_baja', 'bajo', 3], ['tajo', 'alto', 2], ['reves', 'alto', 1.6], ['corte_pierna', 'pierna', 1.6], ['descarga', 'arriba', 2], ['escudazo', 'escudo', 0.7]],
+  espada_paso: [['entra_alta', 'alto', 3], ['entra_baja', 'bajo', 3], ['descarga', 'arriba', 2], ['embiste', 'escudo', 0.7], ['escudazo', 'escudo', 0.5]],
   pica: [['pica_baja', 'bajo', 3], ['pica_alta', 'alto', 2.4]],
-  lanza: [['estoca_alta', 'alto', 3], ['estoca_baja', 'bajo', 2.4], ['doble', 'alto', 1.4], ['garganta', 'alto', 1], ['lanza_pierna', 'pierna', 1.6], ['descarga', 'arriba', 2], ['embiste', 'escudo', 0.7], ['escudazo', 'escudo', 0.9]],
+  lanza: [['estoca_alta', 'alto', 3], ['estoca_baja', 'bajo', 2.4], ['doble', 'alto', 1.4], ['garganta', 'alto', 1], ['lanza_pierna', 'pierna', 1.6], ['descarga', 'arriba', 2], ['lanza_corta', 'arriba', 3], ['embiste', 'escudo', 0.3], ['escudazo', 'escudo', 0.4]],
 };
 /* los que matan, y cómo se cae de cada uno */
 const MATAN = {
@@ -68,6 +68,11 @@ export function crearParejas(cfg) {
     /* los que sobran ayudan: uno por pareja como mucho */
     for (const l of L) for (const f of l) { f.du.otro = null; if (f.du.seg && f.du.rival) en2.set(f.du.rival, f); }
     for (const k of [0, 1]) for (const f of L[k]) { if (f.du.rival) continue; let m = null, dm = R * 1.25; for (const g of L[1 - k]) { if (en2.has(g) || !g.du.rival) continue; const q = dist(f.du, g.du); if (q < dm) { dm = q; m = g; } } if (m) { f.du.rival = m; f.du.seg = true; f.du.espera = Tv + 0.4 + 0.6 * azar(f); en2.set(m, f); } }
+    /* al que le sobra enemigo delante y no tiene a quién, le sale al paso uno de la segunda fila de enfrente; cuando acaba, vuelve a su sitio. Así nadie se queda mirando */
+    for (const l of L) for (const f of l) if (f.sale && !f.du.rival) { f.sale = 0; f.lucha = false; }
+    for (const k of [0, 1]) for (const f of L[k]) { const d = f.du; if ((d.rival && !d.seg) || esPica(f) || !f.lucha || f.sale) { d.solo = 0; continue; } if (!d.solo) d.solo = Tv; if (Tv - d.solo < 0.5) continue;
+      let m = null, dm = 5.5 * T; for (const h of figs) { if (h.est !== 0 || h.lado === f.lado || !h.apoya || h.lucha || h.fila !== 1 || h.aguanta || esPica(h) || h.forma === 'testudo' || h.forma === 'falange') continue; const q = Math.hypot(h.x + (h.ox || 0) - d.x, h.z + (h.oz || 0) - d.z); if (q < dm) { dm = q; m = h; } }
+      if (m) { nuevo(m); m.sale = 1; m.lucha = true; d.rival = m; m.du.rival = f; d.seg = m.du.seg = false; d.solo = 0; d.par = m.du.par = { n: 0, quedan: 4 + Math.floor(3 * azar(f)), ult: '' }; m.du.espera = d.espera = Tv + 0.6 + 0.5 * azar(f); } }
     for (const [g, f] of en2) g.du.otro = f;      /* el que tiene dos encima sabe quién es el segundo */
   }
 
@@ -127,7 +132,7 @@ export function crearParejas(cfg) {
       if (!esPica(f) && !esPica(g)) { separa(0); G.espera += 0.5; }   /* la herida pesa: se encoge, cede terreno y tarda en volver */
     } else if (at.res === 'tropieza') { cuenta.entran++; if (G.at && !G.at.hecho) suelta(g); G.at = null; haz(g, 'tropieza', Tv, 1, 0, 'tambalea'); G.cede += 0.15 * T; G.contra = 0; G.rodilla = Tv + 1.5; G.espera = G.mv.fin + 0.2; d.contra = Tv + 0.5;
     } else if (at.res === 'tambalea') { cuenta.entran++; if (G.at && !G.at.hecho) suelta(g); G.at = null; haz(g, 'tambalea', Tv, 0.95, 0, 'tambalea'); G.cede += 0.3 * T; G.contra = 0; G.espera = Math.max(G.espera, G.mv ? G.mv.fin : 0); if (azar(f) < 0.75) d.contra = Tv + 0.34; }
-    else { cuenta.paran++; if (par && cfg.lanza(f) !== cfg.lanza(g)) { if (!cfg.lanza(f) && !par.cerca && at.res !== 'esquiva' && azar(f) < 0.45) par.cerca = Tv + 2.6 + 1.4 * azar(f); }   /* el de la espada se ha metido por dentro de la lanza: un rato se pelea cuerpo a cuerpo */ if (at.res === 'aguanta' || at.res === 'para_arriba') G.cede += 0.1 * T;
+    else { cuenta.paran++; if (par && cfg.lanza(f) !== cfg.lanza(g)) { if (!cfg.lanza(f) && !par.cerca && at.res !== 'esquiva' && azar(f) < 0.3) par.cerca = Tv + 2 + azar(f); }   /* el de la espada se ha metido por dentro de la lanza: un rato se pelea cuerpo a cuerpo */ if (at.res === 'aguanta' || at.res === 'para_arriba') G.cede += 0.1 * T;
       if (contraPica(g, f)) { if (G.rival === f && !G.dentro && at.res !== 'esquiva' && azar(g) < 0.5) entra(g, Tv); }   /* apartada la pica, se mete por dentro */
       else if (!esPica(f) && !esPica(g)) {
         /* el asalto: contesta el que ha parado, o insiste el que pega; al acabarse, se separan y se miden */

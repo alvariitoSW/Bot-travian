@@ -618,7 +618,7 @@
           f.roto = roto;
           if (f.marcha === 2) f.trota = f.ve / TALLA < (f.trota ? 2.5 : 2.2); else f.trota = true;   /* BT9: despacio, trote; deprisa, carrera */
           if (f.marcha) { const z = zancadaDe(f, conHierro(f) ? DE_HIERRO[pasoDe(f)] || pasoDe(f) : pasoDe(f)); f.fase += (atras ? -1 : 1) * dd / (z ? z * escN : f.marcha === 2 ? (rapido ? 2.4 : Math.max(1.75, Math.min(2.4, 1.1 + f.ve * 0.33))) : 1.5) / TALLA; }   /* BT9: cada paso avanza lo que anda el hombre: el pie no patina */
-          f.fila = fila; f.lucha = lucha && fila === 0 && !roto; f.apoya = lucha && fila > 0 && !roto; f.carga = !!u.carga; { const cT = u.forma === 'testudo' && Math.max(1, Math.min(n, Math.round(Math.sqrt(n * F / Math.max(1, Df))))); const q = cT ? i % cT : 0, en = cT && fila === Math.ceil(n / cT) - 1 ? n - fila * cT : cT; f.borde = !cT || en < 4 ? 0 : q === 0 ? -1 : q === en - 1 ? 1 : 0; } f.tira = tira && !roto; f.forma = u.forma; f.aguanta = u.orden === 'aguantar' || u.postura === 'escudos';
+          f.fila = fila; if (!fila) f.sale = 0; f.lucha = lucha && (fila === 0 || (f.sale && fila === 1)) && !roto; f.apoya = lucha && fila > 0 && !roto; f.carga = !!u.carga; { const cT = u.forma === 'testudo' && Math.max(1, Math.min(n, Math.round(Math.sqrt(n * F / Math.max(1, Df))))); const q = cT ? i % cT : 0, en = cT && fila === Math.ceil(n / cT) - 1 ? n - fila * cT : cT; f.borde = !cT || en < 4 ? 0 : q === 0 ? -1 : q === en - 1 ? 1 : 0; } f.tira = tira && !roto; f.forma = u.forma; f.aguanta = u.orden === 'aguantar' || u.postura === 'escudos';
         }
       }
     }
