@@ -128,7 +128,7 @@ function receta(tipo, lanza) {
   /* huir: el escudo estorba y va bajo, y de vez en cuando mira atrás */
   C.huir = ciclo({ ...CORRER, L: 2.0, inclina: 0.42, brazo: 0.16, brazoE: 0.07, gira: 0.17 }, 0.7, U(porte, asta, { ey: 0.9, ez: 0.1, efx: 0.95, efz: 0.2, el: 0.25, cg: -0.5, cc: 0.1 }, tipo === 'sarisa' ? {} : { ay: 0.2 }), 1);
   /* la lucha con la pica: dar a fondo, bajo y alto; aguantar al que se mete por debajo; y caer */
-  if (tipo === 'sarisa') { const T = combate(true, PICA); for (const k of ['encaja', 'tambalea', 'aguanta', 'acecha', 'muere1', 'muere2', 'muere3']) C[k] = { ...T[k], arma: 1 };
+  if (tipo === 'sarisa') { const T = combate(true, PICA); for (const k of ['encaja', 'tambalea', 'aguanta', 'herido_pierna', 'herido_brazo', 'herido_cara', 'acecha', 'muere1', 'muere2', 'muere3']) C[k] = { ...T[k], arma: 1 };
     for (const [k, c] of Object.entries(picas(P, PICA))) C[k] = { ...c, arma: 1 }; C.pica_guardia = { dur: 3, bucle: 1, arma: 1, F: t => respira(PICA, t, 3, 0.8) }; C.guardia = C.guardia2 = C.pica_guardia;   /* en ningún momento la lleva con una sola mano */ }
   if (tipo === 'escudo') {
     const a = lanza ? 1 : 2;

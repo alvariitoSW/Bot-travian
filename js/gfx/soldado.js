@@ -52,7 +52,7 @@ attribute vec3 aCuadro; attribute vec4 aVar; attribute float aMuestra;
   #define apoyo(y) vec3(0.0)
 #endif
 vec3 desviar(vec3 v){return v+2.0*cross(aDesvio.xyz,cross(aDesvio.xyz,v)+aDesvio.w*v);}
-uniform sampler2D uHuesos; uniform vec4 uCab; uniform vec3 uTiroC; uniform vec3 uTiroN; varying vec4 vVar; varying vec3 vObj;
+uniform sampler2D uHuesos; uniform vec4 uCab; uniform vec3 uTiroC; uniform vec3 uTiroN; varying vec4 vVar; varying vec3 vObj; varying float vHer;
 mat4 hueso(float h, int f) { int x = int(h + 0.5) * 3; vec4 a = texelFetch(uHuesos, ivec2(x, f), 0), b = texelFetch(uHuesos, ivec2(x + 1, f), 0), c = texelFetch(uHuesos, ivec2(x + 2, f), 0);
   return mat4(vec4(a.x, b.x, c.x, 0.0), vec4(a.y, b.y, c.y, 0.0), vec4(a.z, b.z, c.z, 0.0), vec4(a.w, b.w, c.w, 1.0)); }
 mat4 piel(int f) { mat4 m = hueso(aSkinI.x, f) * aSkinW.x; if (aSkinW.y > 0.0) m += hueso(aSkinI.y, f) * aSkinW.y; if (aSkinW.z > 0.0) m += hueso(aSkinI.z, f) * aSkinW.z; if (aSkinW.w > 0.0) m += hueso(aSkinI.w, f) * aSkinW.w; return m; }
@@ -67,10 +67,14 @@ const V_SK = `mat4 sk = pielF(aCuadro.x); if (aCuadro.z > 0.001) { mat4 s2 = pie
   float gira = (abs(aSet - 1.0) < 0.5 && mod(floor(aMuestra / 8.0 + 0.001), 2.0) > 0.5) ? 1.0 : 0.0; vec3 n0 = normal;
   if (gira > 0.5) { vec3 dq = pcab - uTiroC; pcab = uTiroC + 2.0 * uTiroN * dot(uTiroN, dq) - dq; n0 = 2.0 * uTiroN * dot(uTiroN, n0) - n0; }
   float oculto = (aSet > 0.5 && mod(floor(aMuestra / exp2(aSet - 1.0) + 0.001), 2.0) < 0.5) ? 0.0 : 1.0;`;
-const F_CAB = `varying vec4 vVar; varying vec3 vObj; uniform sampler2D uMasc; uniform float uHayMasc; uniform vec3 uTela[6]; uniform vec3 uEscudo[4]; uniform vec3 uPiel[2]; uniform vec3 uPelo[2]; uniform vec3 uBarba;
+const F_CAB = `varying vec4 vVar; varying vec3 vObj; varying float vHer; uniform sampler2D uMasc; uniform float uHayMasc; uniform vec3 uTela[6]; uniform vec3 uEscudo[4]; uniform vec3 uPiel[2]; uniform vec3 uPelo[2]; uniform vec3 uBarba;
 float ruido(vec3 p) { vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); float n = dot(i, vec3(1.0, 57.0, 113.0));
   vec4 a = fract(sin(vec4(n, n + 1.0, n + 57.0, n + 58.0)) * 43758.5453), b = fract(sin(vec4(n + 113.0, n + 114.0, n + 170.0, n + 171.0)) * 43758.5453);
   vec4 m = mix(a, b, f.z); vec2 q = mix(m.xy, m.zw, f.y); return mix(q.x, q.y, f.x); }
+/* 24/12: las heridas se ven. Una mancha en cada sitio (1 muslo, 2 pecho, 4 vientre, 8 cara y cuello) que chorrea hacia abajo */
+float mancha(vec3 c, float r, float n) { vec3 d = vObj - c; d.y *= d.y < 0.0 ? 0.36 : 1.25; return smoothstep(r, r * 0.55, length(d) + (n - 0.5) * r * 0.9); }
+float sangra(float n) { float h = vHer + 0.01, s = 0.0; if (mod(h, 2.0) >= 1.0) s = max(s, mancha(vec3(0.13, 0.66, 0.09), 0.15, n)); if (mod(floor(h / 2.0), 2.0) >= 1.0) s = max(s, mancha(vec3(0.10, 1.33, 0.10), 0.15, n));
+  if (mod(floor(h / 4.0), 2.0) >= 1.0) s = max(s, mancha(vec3(0.05, 1.08, 0.13), 0.18, n)); if (mod(floor(h / 8.0), 2.0) >= 1.0) s = max(s, mancha(vec3(0.03, 1.53, 0.09), 0.095, n)); return s; }
 `;
 const F_COLOR = `#include <map_fragment>
 #ifdef USE_MAP
@@ -86,10 +90,11 @@ const F_COLOR = `#include <map_fragment>
   { float alto = vObj.y; float n = ruido(vObj * 9.0 + vVar.z * 31.0) * 0.6 + ruido(vObj * 31.0 + vVar.z * 7.0) * 0.4;
     float barro = smoothstep(0.55, 0.0, alto) * (0.35 + 0.65 * vVar.z) * smoothstep(0.25, 0.75, n + 0.25 * (1.0 - alto));
     float polvo = (0.16 + 0.34 * vVar.z) * smoothstep(0.3, 0.8, n); diffuseColor.rgb *= 0.86 + 0.24 * fract(vVar.z * 7.31 + vVar.x * 3.7);
-    diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.19, 0.14, 0.09), clamp(barro * 0.85 + polvo * 0.5, 0.0, 0.9)); }`;
+    diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.19, 0.14, 0.09), clamp(barro * 0.85 + polvo * 0.5, 0.0, 0.9));
+    if (vHer > 0.5) diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.20, 0.010, 0.008), 0.88 * sangra(ruido(vObj * 38.0 + vVar.z * 11.0))); }`;
 
 /* BT7: los dos niveles lejanos, ligeros: luz sencilla, sin ruido por píxel y con dos huesos por vértice. De lejos no se nota y la tarjeta trabaja bastante menos */
-const F_COLOR_L = F_COLOR.slice(0, F_COLOR.indexOf('#endif')) + '#endif\n  diffuseColor.rgb = mix(diffuseColor.rgb * (0.86 + 0.24 * fract(vVar.z * 7.31 + vVar.x * 3.7)), vec3(0.19, 0.14, 0.09), smoothstep(0.55, 0.0, vObj.y) * (0.15 + 0.3 * vVar.z) + 0.05 * vVar.z);';
+const F_COLOR_L = F_COLOR.slice(0, F_COLOR.indexOf('#endif')) + '#endif\n  diffuseColor.rgb = mix(diffuseColor.rgb * (0.86 + 0.24 * fract(vVar.z * 7.31 + vVar.x * 3.7)), vec3(0.19, 0.14, 0.09), smoothstep(0.55, 0.0, vObj.y) * (0.15 + 0.3 * vVar.z) + 0.05 * vVar.z); if (vHer > 0.5) diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.20, 0.010, 0.008), 0.8 * sangra(0.5));';
 const LIGEROS = typeof location === 'undefined' || !/[?&]ligeros=0/.test(location.search);
 function dosHuesos(g) {
   const I = g.attributes.aSkinI.array, W = g.attributes.aSkinW.array;
@@ -102,7 +107,7 @@ function dosHuesos(g) {
 /* 24/12 · sombra de verdad de los de cerca: el mismo hombre, con sus huesos, visto desde el sol. La enciende la batalla (ui-mando.js, SOMBRA) */
 function matSombra(u) {
   const mat = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide });
-  mat.onBeforeCompile = sh => { Object.assign(sh.uniforms, u); sh.vertexShader = V_CAB + sh.vertexShader.replace('#include <begin_vertex>', V_SK.replace('vec3 n0 = normal;', 'vec3 n0 = vec3(0.0, 1.0, 0.0);') + '\n vec3 transformed = (sk * vec4(pcab, 1.0)).xyz * oculto; vVar = aVar; vObj = pcab;'); };
+  mat.onBeforeCompile = sh => { Object.assign(sh.uniforms, u); sh.vertexShader = V_CAB + sh.vertexShader.replace('#include <begin_vertex>', V_SK.replace('vec3 n0 = normal;', 'vec3 n0 = vec3(0.0, 1.0, 0.0);') + '\n vec3 transformed = (sk * vec4(pcab, 1.0)).xyz * oculto; vVar = aVar; vObj = pcab; vHer = aSet > 0.5 ? 0.0 : floor(aMuestra / 256.0 + 0.001);'); };
   mat.customProgramCacheKey = () => 'gm45-sombra'; return mat;
 }
 function parche(mat, u, ligero) {
@@ -110,7 +115,7 @@ function parche(mat, u, ligero) {
     Object.assign(sh.uniforms, u);
     sh.vertexShader = V_CAB + sh.vertexShader
       .replace('#include <beginnormal_vertex>', V_SK + '\n bool desv = aSet > 0.5 && aSet < 2.5 && aDesvio.w > 0.0; vec3 objectNormal = normalize(mat3(sk) * n0); if(desv) objectNormal=desviar(objectNormal);')
-      .replace('#include <begin_vertex>', '\n vec3 transformed = (sk * vec4(pcab, 1.0)).xyz; if(desv) transformed=aPuno+desviar(transformed-aPuno); transformed+=apoyo(position.y); transformed*=oculto; vVar = aVar; vObj = pcab;');
+      .replace('#include <begin_vertex>', '\n vec3 transformed = (sk * vec4(pcab, 1.0)).xyz; if(desv) transformed=aPuno+desviar(transformed-aPuno); transformed+=apoyo(position.y); transformed*=oculto; vVar = aVar; vObj = pcab; vHer = aSet > 0.5 ? 0.0 : floor(aMuestra / 256.0 + 0.001);');
     sh.fragmentShader = F_CAB + sh.fragmentShader.replace('#include <map_fragment>', ligero ? F_COLOR_L : F_COLOR)
       /* el sol de refilón en el metal salía blanco puro (el cubrenuca del yelmo): el brillo tiene tope y conserva su color */
       .replace('#include <opaque_fragment>', '{ float bri = max(outgoingLight.r, max(outgoingLight.g, outgoingLight.b)), top = ' + (ligero ? '0.7' : 'mix(0.7, 0.3, metalnessFactor)') + '; if (bri > top) outgoingLight *= (top + (bri - top) * 0.08) / bri; }\n#include <opaque_fragment>');

@@ -38,6 +38,10 @@
 
   /* ---------- copiado de js/guerra.js (mismos nombres y cifras; allí no se exportan) ---------- */
   const K_BAJAS = 1.55;             /* hombres por segundo que causa una fuerza de 1 */
+  /* 24/12 (Ale, sobre la lucha de cerca: «se tocan y se mueren… la vida de los soldados»): el cuerpo a cuerpo va al 70 % de velocidad. Bajas, moral y
+     cansancio bajan juntos. Medido con 20-40 semillas por ejército: a 0,7 gana el mismo; a 0,5, no (hastati contra hoplitas se daba la vuelta).
+     Quien se retira no cruza golpes: sufre al ritmo de siempre. */
+  const RITMO_CHOQUE = 0.7;
   const BASE_FATIGA = 1 / 42;       /* empujando sin parar, una línea se agota en unos 40 s */
   const DESCANSO = 1 / 120;         /* una línea en retaguardia recobra el aliento despacio */
   const T_RELEVO = 3.2;             /* lo que tarda una línea en pasar por los huecos de la otra */
@@ -571,7 +575,7 @@
     for (const u of M) if (vivo(u)) { if (esTiro(u.tropa)) tirar(S, u, dt); if (!u.pila) pila(S, u); }
     if (S.cercana && Simulador.motorCercano) Simulador.motorCercano.paso(S);   /* BU1: solo lo que se ve; no cambia el resultado */
     /* cuerpo a cuerpo: primero se suma el daño de todos, luego se aplica (así el orden de la lista no decide) */
-    const dano = M.map(() => 0), danoFl = M.map(() => 0), danoM = M.map(() => 0), golpeF = M.map(() => 0), flanq = M.map(() => false);
+    const ritmo = b => dt * (vivo(b) && b.orden !== 'retirar' ? RITMO_CHOQUE : 1), dano = M.map(() => 0), danoFl = M.map(() => 0), danoM = M.map(() => 0), golpeF = M.map(() => 0), flanq = M.map(() => false);
     for (const a of M) {
       if (!vivo(a) || !S.cont[a.id].length) continue;
       const blancos = S.cont[a.id].filter(c => c.cara === 'frente'); if (!blancos.length) continue;
@@ -579,7 +583,7 @@
       for (const c of blancos) {
         const b = M[c.id], cara = S.cont[b.id].find(x => x.id === a.id).cara, T = car(b.tropa), F = FORMAS[b.forma];
         const R = razon(a, b, cara);
-        let d = fa * K_BAJAS * dt * ruido * escala(a), fm = 0.5;
+        let d = fa * K_BAJAS * ritmo(b) * ruido * escala(a), fm = 0.5;
         if (R && vivo(b)) { const db = dd(b); fm = limita(0.25 + 0.45 * (dd(a).perfora + dd(a).dano * 10 / (10 + db.armadura)) / db.vida, 0.25, 0.75); }
         if (!vivo(b)) { fm = 0.6; d *= 2; }                                      /* persecución: el que huye no se defiende (licencia de juego) */
         else {
@@ -602,12 +606,12 @@
       const lucha = S.cont[b.id].length > 0;
       if (dano[b.id] > 0) quitar(S, b, dano[b.id], danoM[b.id] / dano[b.id]);
       if (vivo(b) && lucha) {
-        const rb = S.cont[b.id][0], Rb = rb ? razon(b, M[rb.id], 'frente') : null, fb = fuerza(b) * (Rb || 1), T = car(b.tropa);
-        const kM = (S.tac && TAC ? TAC.moral(S, b) : 1) * (b.mod ? b.mod.moral : 1) * kMor(S, b) * morMul(b), mB = dano[b.id] / b.n0 * MORAL_BAJA, mF = (flanq[b.id] ? 0.028 : 0) * dt, mE = golpeF[b.id] > fb ? 0.013 * (golpeF[b.id] - fb) * dt : 0, mC = b.fatiga > 0.85 ? 0.006 * dt : 0;
-        b.moral -= kM * (mB + TENSION * dt + mF + mE + mC);
+        const dc = ritmo(b), rb = S.cont[b.id][0], Rb = rb ? razon(b, M[rb.id], 'frente') : null, fb = fuerza(b) * (Rb || 1), T = car(b.tropa);
+        const kM = (S.tac && TAC ? TAC.moral(S, b) : 1) * (b.mod ? b.mod.moral : 1) * kMor(S, b) * morMul(b), mB = dano[b.id] / b.n0 * MORAL_BAJA, mF = (flanq[b.id] ? 0.028 : 0) * dc, mE = golpeF[b.id] > fb ? 0.013 * (golpeF[b.id] - fb) * dc : 0, mC = b.fatiga > 0.85 ? 0.006 * dc : 0;
+        b.moral -= kM * (mB + TENSION * dc + mF + mE + mC);
         const mBF = danoFl[b.id] / b.n0 * MORAL_BAJA; motivo(b, 'bajas', kM * (mB - mBF)); motivo(b, 'flanco', kM * (mF + mBF)); motivo(b, 'empuje', kM * mE); motivo(b, 'cansancio', kM * mC);   /* UNA-3c: por qué cae (la tensión de luchar no es un motivo: la sufren todos) */
-        if (b.postura === 'aguantar' && !flanq[b.id]) b.moral += 0.004 * dt;
-        b.fatiga = limita(b.fatiga + (b.postura === 'empujar' ? BASE_FATIGA * cansa(b) * (b.mod ? b.mod.cansa : 1) : -BASE_FATIGA * 0.22) * dt, 0, 1);
+        if (b.postura === 'aguantar' && !flanq[b.id]) b.moral += 0.004 * dc;
+        b.fatiga = limita(b.fatiga + (b.postura === 'empujar' ? BASE_FATIGA * cansa(b) * (b.mod ? b.mod.cansa : 1) : -BASE_FATIGA * 0.22) * dc, 0, 1);
         if (flanq[b.id] && !b.flanqueado && S.t - (b.tFlanco || -99) > 8) b.tFlanco = S.t, ev(S, S.cont[b.id].some(c => c.cara === 'retaguardia') ? 'retaguardia' : 'flanqueo', b, b.nom + (S.cont[b.id].some(c => c.cara === 'retaguardia') ? ': ¡les atacan por la espalda!' : ': ¡les atacan por el flanco!'));
         b.flanqueado = flanq[b.id];
         if (esEle(b.tropa) && !b.desboque && (b.fatiga > 0.7 || b.n < 0.5 * b.n0)) desbocar(S, b);

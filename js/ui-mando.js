@@ -225,7 +225,7 @@
        se clavan o rebotan. Solo cambia dónde se dibuja cada figura (f.fx, f.fz): el simulador no la lee. ?fisica=0 la apaga */
     const FIS = mods.FB && mods.FB.crearFisicaFiguras && !/[?&]fisica=0/.test(root.location ? root.location.search : '') ? mods.FB : null; let FF = null;
     const contactos = mods.cercano.crearContactos({inercia:true});
-    const LUCHA = mods.LU && !/[?&]lucha=0/.test(root.location ? root.location.search : '') ? (mods.LU.crearParejas ? mods.LU.crearParejas({ talla: TALLA, escala: f => escN * f.talla * TALLA, clip: clipDe, lanza: f => LANCEROS.has(f.key), pica: f => f.key === 'falange' && f.forma === 'falange' && tieneClip(f, 'pica_baja'), debe: f => { const m = mans[f.m]; return m && m.debe || 0; }, mata: cobrar, choca: impacto }) : mods.LU.crearLucha(TALLA,
+    const LUCHA = mods.LU && !/[?&]lucha=0/.test(root.location ? root.location.search : '') ? (mods.LU.crearParejas ? mods.LU.crearParejas({ talla: TALLA, escala: f => escN * f.talla * TALLA, clip: clipDe, lanza: f => LANCEROS.has(f.key), pica: f => f.key === 'falange' && f.forma === 'falange' && tieneClip(f, 'pica_baja'), debe: f => { const m = mans[f.m]; return m && m.debe || 0; }, mata: cobrar, choca: impacto, hiere: hiereA, apura: f => { const m = mans[f.m]; return !!(m && m.debe && Tv - (m.tDebe ?? Tv) > 7); } }) : mods.LU.crearLucha(TALLA,
       (a,b)=>S.cont?.[a.m]?.some(c=>c.id===b.m),
       (a,b)=>mods.cercano.distanciaGuardia(S.man[a.m],S.man[b.m])*escN*TALLA*(a.talla+b.talla)/2)) : null, PAREJAS = !!(LUCHA && LUCHA.parejas);   /* UNA-1: duelos de la primera fila */
     const RAPIDO = /^(elefantes|equites|numidas|jinetes|tesalios|general)$/;
@@ -554,15 +554,21 @@
     function cobrar(f, quien, como) {
       const m = mans[f.m], i = m ? m.vivos.indexOf(f) : -1; if (i < 0 || !(m.debe > 0)) return false;
       releva(m, i, m.cols); m.debe--; m.tDebe = Tv; f.cae = como; f.golpeDe = quien.idx; if (entorno && entorno.golpe && f.nv < 2) entorno.golpe(f.x, f.z, 0.8 * TALLA, f.yaw || 0, 0.2);
-      if (entorno && entorno.herida && f.nv < 2) { const q = quien.du, dx = f.x - q.x, dz = f.z - q.z, d = Math.hypot(dx, dz) || 1; entorno.herida(f.x - dx / d * 0.18, (como === 'muere2' ? 0.95 : como === 'muere3' ? 1.34 : 1.24) * TALLA * escN, f.z - dz / d * 0.18, -dx / d * 0.5, -dz / d * 0.5, 22); }
+      if (entorno && entorno.herida && f.nv < 2) { const q = quien.du, dx = f.x - q.x, dz = f.z - q.z, d = Math.hypot(dx, dz) || 1; entorno.herida(f.x - dx / d * 0.18, (/_r/.test(como) ? 1.05 : como === 'muere2' ? 0.95 : como === 'muere3' ? 1.34 : 1.24) * TALLA * escN, f.z - dz / d * 0.18, -dx / d * 0.5, -dz / d * 0.5, 22); }
       return true;
+    }
+    /* un golpe que entra y no mata: sangre donde ha dado (la mancha la pinta js/gfx/soldado.js con f.her) */
+    const ALTO_HERIDA = { 1: 0.6, 2: 1.36, 4: 1.04, 8: 1.55 };
+    function hiereA(f, quien, bit, alto) {
+      if (!entorno || !entorno.herida || f.nv >= 2) return; const p = f.du, q = quien.du, dx = p.x - q.x, dz = p.z - q.z, d = Math.hypot(dx, dz) || 1;
+      entorno.herida(p.x - dx / d * 0.16, (alto || ALTO_HERIDA[bit] || 1.2) * TALLA * escN, p.z - dz / d * 0.16, -dx / d * 0.5, -dz / d * 0.5, 14);
     }
     /* el arma da en el escudo (o en el otro hierro, si lo aparta con el arma): solo en los hombres de cerca */
     function impacto(f, g, res, por) {
       if (!entorno || !entorno.impacto || g.nv >= 2) return; const q = f.du, p = g.du, dx = q.x - p.x, dz = q.z - p.z, d = Math.hypot(dx, dz) || 1, k = TALLA * escN;
       entorno.impacto(p.x + dx / d * 0.44 * k, (por === 'bajo' ? 0.92 : por === 'escudo' ? 1.1 : 1.3) * k, p.z + dz / d * 0.44 * k, dx / d, dz / d, res === 'aparta' ? 'hierro' : 'madera');
     }
-    const ESPERA_CAIDA = 4;      /* s: si en ese tiempo no ha habido golpe que la cobre (nadie delante, flechas), la caída sale igual */
+    const ESPERA_CAIDA = 14;     /* s: si en ese tiempo no ha habido golpe que la cobre (nadie delante, flechas), la caída sale igual: el más herido no puede más */
     function colocar(dt, salto) {
       const al = Math.max(0, Math.min(1, acum / PASO));
       apartar(al);
@@ -583,7 +589,8 @@
         } else if (m.vivos.length <= quiero) m.tDebe = null;
         while (m.vivos.length > quiero) {
           const cols = Math.max(1, Math.round(Math.sqrt(m.vivos.length * Sim.frente(u) / Math.max(1, Sim.fondo(u)))));
-          const i = lucha ? Math.floor(Math.random() * Math.min(cols, m.vivos.length)) : Math.floor(Math.random() * m.vivos.length);
+          let peor = -1; if (PAREJAS && lucha && !salto) for (let q = 0; q < m.vivos.length; q++) if ((m.vivos[q].nh || 0) > (peor < 0 ? 0 : m.vivos[peor].nh)) peor = q;
+          const i = peor >= 0 ? peor : lucha ? Math.floor(Math.random() * Math.min(cols, m.vivos.length)) : Math.floor(Math.random() * m.vivos.length);
           if (PAREJAS) { const f = m.vivos[i]; if (f.du && LUCHA.asienta) LUCHA.asienta(f); releva(m, i, m.cols, salto); if (!salto) LUCHA.muere(f, Tv); if (!salto && entorno && entorno.golpe && f.nv < 2) entorno.golpe(f.x, f.z, 1.2 * TALLA, f.yaw || 0, 0.3); }   /* UNA-5: el que cae levanta polvo */
           else quitar(m, u, i, salto);
         }
@@ -835,7 +842,7 @@
           const tr = m.nv[f.nv], ii = tr.sig(); if (ii < 0) continue; a = tr.malla.instanceMatrix.array; o = ii * 16; sc = escN * (f.forma === 'testudo' ? 1 : f.talla) * TALLA * lejos(f);   /* en testudo, todos a la misma altura: si no, el techo se cruza */
           const k0 = clip === 'lanzar' && tr.s.j.clips.lanzar2 && ((tr.s.j.muestra || {}).lanzar2 || []).length === 3 ? 'lanzar2' : clip;      /* lanzamiento nuevo (pilum, jabalina, venablo): quien lo trae lo usa; el hondero sigue con el suyo */
           const k = tr.s.j.clips[k0] ? k0 : 'quieto', cl = tr.s.j.clips[k], dur = (cl.n - 1) / cl.fps, tt = modo === 's' ? val : modo === 's1' ? Math.min(dur, val) : modo === 'c' ? (val - Math.floor(val)) * dur : Math.min(1, Math.max(0, val)) * dur;
-          tr.vars(ii, f.vr); tr.pose(ii, k, tt, tr.muestra(k, tt));
+          tr.vars(ii, f.vr); tr.pose(ii, k, tt, tr.muestra(k, tt) + 256 * (f.her || 0));
           if (f.nv < 3) {   /* BT7: al cambiar de movimiento, un fundido corto en vez de un salto */
             if (f.clA !== k || f.nvA !== f.nv) { f.tFu = f.nvA === f.nv && f.cuA != null ? Tv : -9; f.deC = f.cuA; f.deV = f.cuV || 0; f.deF = f.cuF; f.clA = k; f.cuT = null; f.nvA = f.nv; }
             let w = (Tv - f.tFu) / (FUNDE_K[k] || FUNDE); const cu = tr.cuadro(ii);
