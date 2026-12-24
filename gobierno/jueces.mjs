@@ -86,6 +86,8 @@ const LOGICA = [
   { id: 'sim-liga', nombre: 'Liga · pruebas de lógica con los bots de partida entera', f: 'test/sim.test.js', t: 5400000, liga: true, lee: r => ((r.status === 0 ? r.stdout : r.stderr || r.stdout) || '').trim().split('\n').filter(Boolean).slice(r.status === 0 ? -1 : -6).join(' | ').slice(0, 400) },
   // CM6: los % del cuadro y del menú del juego; también depende del tablero y de los .md que la memoria no sigue sola
   { id: 'porcentajes', nombre: 'Porcentajes del cuadro y del menú (CM6)', f: 'test/cuadro-porcentajes.test.mjs', t: 180000, extra: ['gobierno/TABLERO.md', 'gobierno/BITACORA.md', 'gobierno/cuadro.mjs', 'gobierno/cuadro.json'], lee: bienMal },
+  // La Constitución: tamaño, hojas, skills y fecha. Depende de textos que la memoria no sigue sola
+  { id: 'constitucion', nombre: 'Constitución (tamaño, hojas y skills)', f: 'test/constitucion.test.mjs', t: 60000, extra: ['CLAUDE.md', 'AGENTS.md', ...listaDe('gobierno/reglas', /\.md$/), ...listaDe('.claude/agents', /\.md$/), ...skillsPropias()], lee: bienMal },
   { id: 'pausas', nombre: 'Pausas del reloj con motivo', f: 'test/pausas.test.mjs', t: 120000, lee: bienMal },
   { id: 'encargos', nombre: 'Encargos del Senado e hitos', f: 'test/encargos.test.mjs', t: 60000, lee: bienMal },
   { id: 'movil', nombre: 'Copia de la partida, nota y parada', f: 'test/movil.test.mjs', t: 60000, lee: bienMal },
@@ -111,6 +113,7 @@ const LOGICA = [
   { id: 'liga-mitad', nombre: 'Liga · bots desde partidas a medias', f: 'gobierno/liga.mjs', t: 1800000, liga: true, archivos: () => listaDe('gobierno/liga/partidas', /\.json$/), lee: ultima },
 ];
 /* J20b: archivos de los que dependen pasos con memoria propia */
+function skillsPropias() { try { return readdirSync(join(RAIZ, '.claude/skills')).map(d => '.claude/skills/' + d + '/SKILL.md').filter(f => { try { return statSync(join(RAIZ, f)).isFile(); } catch (e) { return false; } }); } catch (e) { return []; } }
 function listaDe(dir, re) { try { return readdirSync(join(RAIZ, dir)).filter(f => re.test(f)).map(f => dir + '/' + f); } catch (e) { return []; } }
 function archivosAspecto() {
   const fichas = listaDe('gobierno/aspecto', /\.md$/), citados = [];

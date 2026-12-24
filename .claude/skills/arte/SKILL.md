@@ -11,7 +11,7 @@ description: Ministerio de Arte de AQVILA. Dueño de `tools/`, de las licencias 
 - El presupuesto: `gobierno/arte.json`. Lo cambia solo el usuario.
 - El juez: `node gobierno/arte.mjs` (peso, triángulos por pieza, licencias y créditos).
 
-## Taller común (ministerios por área, 23/11; `gobierno/MINISTERIOS.md`)
+## Taller común (ministerios por área, 23/11; `gobierno/reglas/departamentos.md`)
 - El taller guarda las reglas, las licencias, el presupuesto y las herramientas de **todo** el arte.
 - Cada área lleva el arte de lo suyo: **Arte de Mapas** (skill `arte-mapas`, 25/11), el mapa de campaña (`assets/mapa/`, `assets/mapa-*/`, `tools/mapa-*`); el taller, **edificios y menús** (`assets/static/`, `fuentes/`, el resto de `tools/`).
 - **Sonido y música**: Taller de Sonido (skill `sonido`, 23/11): `assets/sonido/`, `assets/musica/`, `tools/sonido*`. Usa estas mismas reglas de licencia.
@@ -31,7 +31,7 @@ barco, no cómo se mueve. Vino de Combate (que lo tuvo desde el 24/11). Ficha: `
   cómo se ve la escena alrededor y el dibujo del estandarte en el campo (Gráficos, `ministerio-graficos`:
   `js/gfx/estandartes.js`; tú das el diseño del paño y el emblema por pase), y el motor (Motor de guerra).
 - **Juez**: `node gobierno/juez-area.mjs arte` (`arte.mjs`, `fichas.mjs`): licencia limpia, peso medido, variedad (PLAN-2.0).
-  Cada pieza nueva se enseña junto a un soldado de hoy, a 390 px, y pasa el examen de otra sesión antes de enseñarla al usuario.
+  Cada pieza nueva se enseña junto a un soldado de hoy, en una pantalla de ordenador, y pasa el examen de otra sesión antes de enseñarla al usuario.
 
 ## Herramientas de Blender: cuándo usar cuál
 Guías con guiones probados de Scenario Inc. (MIT, RD10), solo para el taller: se lanzan con `/opt/aqvila-taller/blender-py -c "import bpy,runpy,sys; sys.argv=sys.argv[1:]; runpy.run_path(sys.argv[0],run_name='__main__')" <guion>.py -- args` (a pelo fallan: `bmesh` necesita `import bpy` antes; RD10b) y empiezan por `scenario-blender-expert` (el protocolo: construir de lo grande a lo pequeño y medir en cada paso). Las de arjun988 (`asset-optimization`, `export-pipeline`…) son solo texto: ideas, no medidas.
@@ -41,7 +41,7 @@ Guías con guiones probados de Scenario Inc. (MIT, RD10), solo para el taller: s
 | Sacar el `.glb` para three.js | `scenario-blender-export` | preset `gltf` (o `web`: WebP + meshopt, solo si `js/` lo lee); `glb_summary` cuenta triángulos e imágenes |
 | Aligerar una pieza a su tope de `arte.json` | `scenario-blender-retopology` | `quadriflow`, auditoría de la malla; antes de hornear |
 | Atlas y horneado (normal, AO) | `scenario-blender-uv-baking` | `uv_qa`, `texel_density`, `bake_high_to_low` |
-| Material que lea bien a 390 px | `scenario-blender-texturing-shading` | PBR, desgaste, suciedad; luego se hornea |
+| Material que lea bien en una pantalla de ordenador | `scenario-blender-texturing-shading` | PBR, desgaste, suciedad; luego se hornea |
 | Escudos, armas, cascos, barcos | `scenario-blender-hard-surface` | biseles, booleanos, `game_version` y `tri_count` |
 | Pesos y huesos de un soldado | `scenario-blender-rigging` | `weight_report` (espejo izquierda/derecha), `apply_pose_as_rest` |
 
@@ -52,7 +52,7 @@ Guías con guiones probados de Scenario Inc. (MIT, RD10), solo para el taller: s
 4. **Coherencia de época**: 280–146 a.C. Cada pueblo con lo suyo (romano, cartaginés, griego, galo, íbero). Sin legionarios imperiales ni castillos.
 5. **Arte derivado** (retoques, atlas, iconos hechos a partir de 0 A.D.) hereda la CC BY-SA. El arte propio hecho desde cero lleva su licencia apuntada.
 
-## Presupuesto (provisional hasta que el usuario lo apruebe y se mida en un móvil real)
+## Presupuesto (provisional hasta que el usuario lo apruebe y se mida en su ordenador)
 Está en `gobierno/arte.json`: descarga total, triángulos por unidad y por edificio. Si una pieza no cabe, se simplifica o no entra. Subir el tope es una decisión del usuario.
 
 ## Al añadir o cambiar arte
@@ -72,5 +72,5 @@ Está en `gobierno/arte.json`: descarga total, triángulos por unidad y por edif
    Exportar desde Blender: `scenario-blender-export` preset `web` y comprobar a mano (medir → exportar → reimportar → `compare`);
    el Blender del taller **no trae meshopt** y lo salta sin avisar. Para el `.glb` final, mejor `tools/aligerar_*.mjs` (archivos más pequeños).
    Luego `node gobierno/arte.mjs` y `node gobierno/jueces.mjs`: los dos APTO.
-5. Mira las capturas: escala junto a un soldado, color junto al resto, lectura a 390 px.
+5. Mira las capturas: escala junto a un soldado, color junto al resto, lectura en una pantalla de ordenador.
 6. En el parte: piezas añadidas, megas que suma y triángulos de la mayor.

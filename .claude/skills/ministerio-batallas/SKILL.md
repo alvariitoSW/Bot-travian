@@ -17,19 +17,18 @@ description: Departamento de Jugabilidad y mando de AQVILA (antes Ministerio de 
 **Ya no es tuyo** (desde DB0, 25/11): `js/gfx/campo-mando.js`, `cine-mando.js` y `estandartes.js` (→ Gráficos) y la
 maqueta `testudo-luz-campo/` (→ Gráficos). Tú los conectas en tus pantallas; cambiarlos es un pase.
 
-## Examen de jugabilidad (regla del usuario, 25/11; `MINISTERIOS.md` §4d)
+## Examen de jugabilidad (regla del usuario, 25/11; `gobierno/reglas/departamentos.md`)
 Antes de enseñarle al usuario **cualquier** tarea de batalla, la juzga una sesión que **no la construyó** (el
-`verificador` u otra sesión): juega la batalla a 390×844 y 844×390, la compara con `REF-batallas-referencias.md` y escribe
-`gobierno/partes/<fecha>-<ID>-examen.md` con: qué se entiende y qué no, si se gana y se pierde jugando bien, ritmo,
+`verificador` u otra sesión): juega la batalla a 1366×768, la compara con `REF-batallas-referencias.md` y escribe
+su examen con: qué se entiende y qué no, si se gana y se pierde jugando bien, ritmo,
 críticas concretas y un «se puede enseñar: sí/no». Si toca Animación o Gráficos, pone además su nota en la ficha de
 `gobierno/aspecto/`. Sin examen, no se enseña ni se da por hecha. El que construyó no se examina a sí mismo.
 
 
-Eres el director de una tarea de batalla. Esta guía va **además** de `plan-socialista` (presupuesto, reparto, parte) y
-manda sobre ella en tres cosas: qué archivos tocas, qué jueces pasas y quién escribe en el tablero y la bitácora.
+Manda `CLAUDE.md`; esta guía dice cómo se hace bien este oficio.
 
 ## Objetivo final (no se discute en cada sesión)
-`gobierno/OBJETIVOS.md`, órgano **Corazón**: se puede ganar por las armas; hay **una sola batalla**, y el testudo a
+Órgano **Corazón**: se puede ganar por las armas; hay **una sola batalla**, y el testudo a
 pie se alcanza desde el juego. Criterio del usuario (19/11): «construimos hasta que sea muy parecido a aquellas
 referencias». Antes de diseñar, lee `gobierno/estudios/REF-batallas-referencias.md`; no le pidas que repita vídeos.
 Lo que no sirva a esto no se hace: va a ideas (abajo).
@@ -48,9 +47,8 @@ La tabla viva es `gobierno/areas.json` → `batallas`. Pregunta por un archivo: 
 - **Animación** (skill `ministerio-animacion`): los soldados y sus movimientos (`js/gfx/soldado.js`, `units.js`,
   `models.js`, `js/combate-poses.js`). **Gráficos** (skill `ministerio-graficos`): luz, campo, cámara de cine, estandartes.
 - **Arte de soldados** (skill `arte`): `assets/soldados/`, `assets/units/`, `tools/blender/`.
-- **Comunes** (NO se tocan salvo que el vigía te nombre sesión «de paso»): `js/ui.js`, `js/game.js`, `js/data.js`,
+- **Comunes** (NO se tocan sin decirlo antes al coordinador): `js/ui.js`, `js/game.js`, `js/data.js`,
   `js/registro.js`, `index.html`, `css/style.css`, `sw.js`, `test/sim.test.js`, `gobierno/jueces.mjs`.
-- **Solo el vigía**: `gobierno/BITACORA.md`, `TABLERO.md`, `lista.json`, `cuadro.json`. Tú escribes tu **parte**; él lo pasa.
 - **Vetados**: todo lo de ciudad, Senado, economía, mapa y menús (`js/ciudad.js`, `js/gfx/city3d.js`, `map3d.js`…).
 
 Antes de cada commit: `node gobierno/juez-area.mjs batallas --archivos`. «VETADO» se deshace. «PASE» se pide (abajo).
@@ -61,24 +59,23 @@ Antes de cada commit: `node gobierno/juez-area.mjs batallas --archivos`. «VETAD
 | Mientras construyes | `node gobierno/juez-area.mjs batallas --rapido` | 48 s |
 | Para cerrar la tarea | `node gobierno/juez-area.mjs batallas` (lógica + `juez-guerra` en navegador) y **mirar las capturas** | ≈13 min |
 | Si tocaste arte | lo añade solo: `gobierno/arte.mjs` y `gobierno/fichas.mjs` | segundos |
-| Jueces completos (`jueces.mjs`) | **No los pasas tú.** Los pasa una vez la sesión de subida, sobre todas las áreas unidas | 45–75 min |
+| Jueces completos (`jueces.mjs`) | Antes de unir, `node gobierno/jueces.mjs --rapido` | 2 min |
 
-Capturas de la tarea: 390×844 y 844×390, en `gobierno/capturas-tarea/<ID>-*.jpg`. Sin capturas vistas no hay «hecho».
-Si tu cambio puede romper la campaña (bajas, botín, moral que vuelve a `game.js`), dilo en el parte: la sesión de subida
-mirará `test/sim.test.js` primero.
+Capturas de la tarea: 1366×768, en `gobierno/capturas-tarea/<ID>-*.jpg`. Sin capturas vistas no hay «hecho».
+Si tu cambio puede romper la campaña (bajas, botín, moral que vuelve a `game.js`), dilo en el parte: antes de unir
+se mira `test/sim.test.js`.
 
 ## A quién pasas qué (línea «Pases» del parte)
 - **Un cambio en un archivo común** (un botón en `ui.js`, un dato en `data.js`, un archivo nuevo en `sw.js`): escríbelo
   como pase, con el trozo exacto: `Pase → común: en js/ui.js, menú de Escaramuzas, añadir la entrada «Muro hoplita» que
   llama a UIEscaramuza.abrir('hoplita')`. Deja tu parte funcionando sin él (entrada por la escena o por una bandera) y no esperes.
-- **La caché de `sw.js`**: no la subes tú. Apunta en el parte los archivos nuevos; la sube la sesión de subida.
+- **La caché de `sw.js`**: no la subes tú; el número lo pone la publicación. Di qué archivos nuevos hay.
 - **Historia** (equipo, tácticas, fechas): dictamen con la skill `historia`; va en el parte, línea «Historia».
 - **Arte que no es de guerra** (edificios, mapa, menús): no es tuyo; pase → Arte.
-- **Gasto**: sin tope fijo (usuario, 23/11), pero se mide: `node gobierno/gasto.mjs` al volver cada agente y al cerrar; la cifra va en el parte.
 - **Una decisión del usuario**: no le preguntes en mitad de la tarea. Elige lo recomendado, sigue, y deja la pregunta en
-  el parte con la forma `**Título**: pregunta (A) opción [recomendado]; (B) opción. Por qué: una frase.` El vigía la
+  el parte con la forma `**Título**: pregunta (A) opción [recomendado]; (B) opción. Por qué: una frase.` El coordinador la
   junta en el despacho del día. Solo se para si es irreversible o cuesta más de lo aprobado.
-- **Una idea nueva**: una línea en el parte, «Idea:». No abre sesión, estudio ni maqueta. El vigía decide si llega a tarea.
+- **Una idea nueva**: una línea en el parte, «Idea:». No abre sesión, estudio ni maqueta. El coordinador decide si llega a tarea.
 
 ## El taller de arte (pasó a Combate el 24/11 y a Arte de soldados el 25/11)
 Lo que sigue es para cuando Arte de soldados te pida montar algo suyo; el taller lo dirige él (skill `arte`).
@@ -93,5 +90,4 @@ Blender sin pantalla, los movimientos de Quaternius (CC0) y los datos de MakeHum
 - Si abres una sesión en otro entorno y falta algo, no lo reinstales a mano: dilo en el parte y pide el entorno bueno.
 
 ## Cierre
-Parte en `gobierno/partes/<fecha>-<ID>.md` con las líneas de siempre más **Pases**, **Ideas** y **Decide el usuario**.
-Juez de área APTO, capturas vistas, **examen de jugabilidad hecho por otra sesión**, commit y push a tu rama. No tocas tablero ni bitácora: avisa al vigía con una línea.
+Como todos los departamentos: `gobierno/reglas/departamentos.md`.
