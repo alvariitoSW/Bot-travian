@@ -70,6 +70,13 @@ export function golpes(P, g, lanza) {
   }
   return C;
 }
+/* desliza: el asta corre por la mano izquierda, que apenas se mueve.
+   Con la sarisa, a dos manos: recoge, da a fondo con un paso corto y vuelve. Baja, al vientre o a la pierna; alta, a la cara */
+export function picas(P, g) {
+  const atras = { pz: -0.1, py: -0.12, pg: -0.45, tc: 0.08, mz: -0.34 }, fondo = { pz: 0.2, py: -0.18, pg: -0.12, tc: 0.3, pc: 0.06, iz: 0.46, dp: 0.7, cc: 0.05 };
+  const da = (a, l) => ({ dur: 1.15, llega: 0.46, desliza: 1, K: [[0, g], [0.32, P(g, atras, a)], [0.46, P(g, fondo, l, { mz: 0.2 })], [0.58, P(g, fondo, l, { pz: 0.23, mz: 0.23 })], [0.88, P(g, { pz: 0.04, iz: 0.28, mz: -0.18 })], [1.15, g]] });
+  return { pica_baja: da({ my: 1.04 }, { my: 1.06, ay: -0.06 }), pica_alta: da({ my: 1.12, ay: 0.06 }, { my: 1.24, ay: 0.07 }) };
+}
 /* cuándo da cada golpe de los que ya estaban en movimientos.js */
 export const LLEGA = { estoca_alta: 0.46, estoca_baja: 0.46, tajo: 0.46, escudazo: 0.35 };
 export const CON_ESCUDO = new Set(['escudazo']);

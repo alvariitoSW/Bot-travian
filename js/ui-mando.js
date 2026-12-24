@@ -189,7 +189,7 @@
     /* FI4: la física de las figuras (js/fisica-batalla.js, crearFisicaFiguras): nadie se mete dentro de otro, la carga empuja y los pila
        se clavan o rebotan. Solo cambia dónde se dibuja cada figura (f.fx, f.fz): el simulador no la lee. ?fisica=0 la apaga */
     const FIS = mods.FB && mods.FB.crearFisicaFiguras && !/[?&]fisica=0/.test(root.location ? root.location.search : '') ? mods.FB : null; let FF = null;
-    const LUCHA = mods.LU && !/[?&]lucha=0/.test(root.location ? root.location.search : '') ? (mods.LU.crearParejas ? mods.LU.crearParejas({ talla: TALLA, escala: f => escN * f.talla * TALLA, clip: clipDe, lanza: f => LANCEROS.has(f.key), debe: f => { const m = mans[f.m]; return m && m.debe || 0; }, mata: cobrar }) : mods.LU.crearLucha(TALLA)) : null, PAREJAS = !!(LUCHA && LUCHA.parejas);   /* UNA-1: duelos de la primera fila */
+    const LUCHA = mods.LU && !/[?&]lucha=0/.test(root.location ? root.location.search : '') ? (mods.LU.crearParejas ? mods.LU.crearParejas({ talla: TALLA, escala: f => escN * f.talla * TALLA, clip: clipDe, lanza: f => LANCEROS.has(f.key), pica: f => f.key === 'falange' && f.forma === 'falange' && tieneClip(f, 'pica_baja'), debe: f => { const m = mans[f.m]; return m && m.debe || 0; }, mata: cobrar }) : mods.LU.crearLucha(TALLA)) : null, PAREJAS = !!(LUCHA && LUCHA.parejas);   /* UNA-1: duelos de la primera fila */
     const RAPIDO = /^(elefantes|equites|numidas|jinetes|tesalios|general)$/;
     function leeFig(f, c) {
       if (f.est === 2) return false;
@@ -386,6 +386,15 @@
     const columnas = (m, u, n, F, Df) => { const c = Math.max(1, Math.min(n, Math.round(Math.sqrt(n * F / Math.max(1, Df))))); return m.abre && u.forma === 'muro' ? Math.max(c, Math.min(Math.ceil(n / 2), Math.round(F / (1.15 * TALLA)))) : c; };
     const cercaRival = u => { for (const v of S.man) if (v.lado !== u.lado && vivo(v) && Math.hypot(v.x - u.x, v.y - u.y) < 34) return true; return false; };
     /* reparto en filas dentro del rectángulo: fila 0 = la primera, la que lucha */
+    /* contra la falange, el bloque entero se queda donde llegan las picas (el simulador junta los rectángulos; esto es solo aspecto) */
+    function apartaDePicas(m, u, lucha, dt, salto) {
+      let quiere = 0; const c = lucha && S.cont[u.id].find(c => c.cara === 'frente' && S.man[c.id].tropa === 'falange' && S.man[c.id].forma === 'falange' && S.cont[c.id].some(k => k.id === u.id && k.cara === 'frente')), r = c && mans[c.id];
+      if (r && LUCHA.punta && m.vivos.length && r.vivos.length) {
+        const media = L => { let x = 0, z = 0, k = 0; for (const f of L) if (f.fila === 0) { x += f.x; z += f.z; k++; } return k ? [x / k, z / k] : null; }, a = media(m.vivos), b = media(r.vivos), g = r.vivos[0];
+        if (a && b) { const hueco = (a[0] - b[0]) * Math.sin(g.yaw) + (a[1] - b[1]) * Math.cos(g.yaw), falta = LUCHA.punta(g) - hueco; quiere = Math.max(0, Math.min(4, (m.atras || 0) + falta * (u.tropa === 'falange' ? 0.5 : 1))); }
+      }
+      const q = quiere - (m.atras || 0), t = 1.1 * TALLA * dt; m.atras = salto ? 0 : (m.atras || 0) + Math.max(-t, Math.min(t, q));
+    }
     function sitio(m, u, i, n, F, Df) {
       const cols = m.cols || columnas(m, u, n, F, Df), filas = m.cols ? m.filas : Math.ceil(n / cols), fila = Math.floor(i / cols), col = i % cols;
       const enFila = !m.cols && fila === filas - 1 ? n - fila * cols : cols;
@@ -455,9 +464,10 @@
         /* trabados, el frente se queda como estaba al chocar: el que cae deja su hueco al de detrás y las hileras no se recolocan */
         if (PAREJAS && lucha && !roto && u.forma !== 'testudo') { m.tL = Tv; if (!m.cols || m.formaL !== u.forma) { m.cols = columnas(m, u, n, Sim.frente(u), Df); m.filas = Math.ceil(n / m.cols); m.F = Sim.frente(u); m.formaL = u.forma; } }
         else if (m.cols && (roto || u.forma !== m.formaL || Tv - m.tL > 6)) m.cols = m.F = m.filas = 0;
+        if (PAREJAS) apartaDePicas(m, u, lucha && !roto, dt, salto);
         const tira = u.tirando >= 0, rapido = /^(elefantes|equites|numidas|jinetes|tesalios|general)$/.test(u.tropa);
         for (let i = 0; i < n; i++) {
-          const f = m.vivos[i], [lx0, ly0, fila, su0] = sitio(m, u, i, n, F, Df), su = lucha && !roto ? su0 * 0.35 : su0, lx = lx0 + f.jx * su * 2,   /* BT2: trabados, las filas se aprietan (sin desorden de marcha) */ ly = ly0 + f.jy * su * 2 + (lucha && !roto && !PAREJAS ? ola(u, fila) : 0);
+          const f = m.vivos[i], [lx0, ly0, fila, su0] = sitio(m, u, i, n, F, Df), su = lucha && !roto ? su0 * 0.35 : su0, lx = lx0 + f.jx * su * 2,   /* BT2: trabados, las filas se aprietan (sin desorden de marcha) */ ly = ly0 - (m.atras || 0) + f.jy * su * 2 + (lucha && !roto && !PAREJAS ? ola(u, fila) : 0);
           const tx = px + lx * s + ly * c, ty = py - lx * c + ly * s, TX = tx, TZ = -ty;
           const k = salto || dt <= 0 ? (salto ? 1 : 0) : 1 - Math.exp(-dt * 5 * (f.marcha === 2 ? 0.7 + 0.6 * f.vr[0] : 1));   /* BT7: a la carrera, unos se adelantan y otros se retrasan */
           const ox = f.x, oz = f.z; let ax = (TX - f.x) * k, az = (TZ - f.z) * k; const enPar = PAREJAS && lucha && !roto;
@@ -485,6 +495,7 @@
       if (f.est === 1) { if (f.cae && tieneClip(f, f.cae)) return [f.cae, (Tv - f.t0) / clipDe(f, f.cae).dur, 'p']; const k = 'caer' + (1 + f.idx % 3); if (tieneClip(f, k)) return [k, (Tv - f.t0) / 1.9, 'p']; return ['morir', (Tv - f.t0) / 2.4, 'p']; }   /* UNA-5: la caída de la captura del muro */
       if (f.dPara) return ['cubrirse', PARADA_N, 'p'];
       if (LUCHA && f.lucha) { const r = LUCHA.mov(f, Tv); if (r) return PAREJAS ? r : conCaptura(f, r); } else if (LUCHA && !PAREJAS) { f.ox = f.oz = 0; f.yawD = null; }
+      if (PAREJAS && f.apoya && f.forma === 'falange' && f.fila < 3 && tieneClip(f, 'pica_baja')) { const q = ((Tv * f.ritmo + f.ph * 5) / 4.5) % 1; if (q < 0.25) return [f.vr[2] < 0.5 ? 'pica_baja' : 'pica_alta', q / 0.25, 'p']; }   /* la segunda y la tercera fila también dan por entre los de delante */
       if (f.est === 0 && POSE_FORMA[f.forma]) { const k = POSE_FORMA[f.forma](f); if (conPose(f, k)) return f.marcha ? [k + '_andar', f.fase, 'c'] : [k, Tv + f.ph, 's']; }   /* UNA-5: testudo (agachados, muro delante y techo encima), muro hoplita y falange (js/gfx/testudo.js) */
       if (f.marcha === 2) return [pasoDe(f), f.fase, 'c'];
       if (f.marcha === 1) return ['andar', f.fase, 'c'];

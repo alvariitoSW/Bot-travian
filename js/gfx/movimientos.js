@@ -5,7 +5,7 @@
    Se calculan al cargar, una vez por soldado (cada uno tiene su escudo y su arma), y se añaden al final de su tabla de huesos, como el testudo.
    Lado del modelo: +z su frente, +y arriba, +x su izquierda. Metros y radianes. Puro (listas de números): corre en Node. */
 import { V } from './testudo.js';
-import { golpes, LLEGA, CON_ESCUDO } from './golpes.js';
+import { golpes, picas, LLEGA, CON_ESCUDO } from './golpes.js';
 const { h2f, sub, add, esc, dot, cruz, lar, uni, ID, ap, mul, inv, traslada, gira, giraDe, codo, marco, centro } = V;
 const X = [1, 0, 0], Y = [0, 1, 0], Z = [0, 0, 1], PI2 = Math.PI * 2, FPS = 30;
 const sv = u => u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u), mez = (a, b, k) => a + (b - a) * k;
@@ -62,13 +62,15 @@ const CORRER = { L: 2.1, ap: 0.35, del: 0.44, alza: 0.27, talon: 1.25, punta: 0.
 const GUARDIA = P({ py: -0.12, pz: 0, pg: -0.38, pc: 0.04, tc: 0.16, tg: 0.1, cc: 0.08, iz: 0.24, ig: 0.02, dz: -0.26, dx: -0.06, dg: -0.75, dp: 0.18,
   ex: 0.1, ey: 1.04, ez: 0.4, efx: 0.1, efy: 0.05, efz: 1, mx: -0.33, my: 1.02, mz: -0.02, ax: 0.1, ay: 0.16, az: 1, kx: -0.6, ky: -0.3, kz: -1 });
 const LANZA = P(GUARDIA, { mx: -0.32, my: 1.16, mz: -0.04, ax: 0.07, ay: 0.06, az: 1, kx: -0.9, ky: 0.1, kz: -0.8 });
+/* la sarisa, a dos manos y a la altura de la cadera (como falange_baja, js/gfx/testudo.js) */
+const PICA = P(GUARDIA, { py: -0.1, pg: -0.3, tg: 0, tc: 0.14, mx: -0.16, my: 1.02, mz: -0.12, ax: 0, ay: -0.03, az: 1, kx: -1, ky: -0.7, kz: -0.4 });
 const respira = (g, t, D, a = 1) => { const s = Math.sin(PI2 * t / D), c = Math.sin(PI2 * 2 * t / D + 0.7); return P(g, { py: g.py + 0.008 * a * c, px: g.px + 0.018 * a * s, pz: g.pz + 0.02 * a * s, tc: g.tc + 0.02 * a * c, pg: g.pg + 0.03 * a * s, ey: g.ey + 0.014 * a * c, ez: g.ez + 0.015 * a * s, el: g.el + 0.015 * a * s, my: g.my + 0.018 * a * c, mz: g.mz + 0.03 * a * s, ay: g.ay + 0.06 * a * c, cg: g.cg + 0.06 * a * Math.sin(PI2 * t / D + 1.9) }); };
 
 /* los golpes duran 1 s: hasta 0,34 se arma; a 0,46 llega; hasta 0,58 se queda dentro; luego recoge (los tiempos del duelo, js/gfx/lucha.js) */
 export const T_ARMA = 0.34, T_LLEGA = 0.46, T_DENTRO = 0.58;
 const golpe = (g, arma, llega, dentro = {}) => { const A = P(g, arma), L = P(A, llega), D = P(L, dentro); return { dur: 1, K: [[0, g], [0.08, P(g, { pz: g.pz - 0.015, py: g.py - 0.01 })], [T_ARMA, A], [T_LLEGA, L], [T_DENTRO, D], [0.8, P(g, { pz: g.pz + 0.05, iz: g.iz + 0.04 })], [1, g]] }; };
-function combate(lanza) {
-  const g = lanza ? LANZA : GUARDIA, atras = { pz: -0.09, pg: -0.62, tg: -0.12, tc: 0.08, py: -0.14, dp: 0.02, ey: 1.08, ez: 0.42 };
+function combate(lanza, g0) {
+  const g = g0 || (lanza ? LANZA : GUARDIA), atras = { pz: -0.09, pg: -0.62, tg: -0.12, tc: 0.08, py: -0.14, dp: 0.02, ey: 1.08, ez: 0.42 };
   const fondo = { pz: 0.2, py: -0.2, pg: -0.05, tg: 0.42, tc: 0.26, pc: 0.08, iz: 0.46, dz: -0.28, dp: 0.75, dg: -0.45, ex: 0.22, ez: 0.36, efx: 0.35, cc: 0.05 };
   const C = {
     /* por encima del canto del escudo, a la cara */
@@ -116,6 +118,9 @@ function receta(tipo, lanza) {
   C.correr = ciclo(CORRER, 0.76, U(porte, asta, tipo === 'sarisa' ? {} : { ay: 0.22 }), 1);
   /* huir: el escudo estorba y va bajo, y de vez en cuando mira atrás */
   C.huir = ciclo({ ...CORRER, L: 2.0, inclina: 0.42, brazo: 0.16, brazoE: 0.07, gira: 0.17 }, 0.7, U(porte, asta, { ey: 0.9, ez: 0.1, efx: 0.95, efz: 0.2, el: 0.25, cg: -0.5, cc: 0.1 }, tipo === 'sarisa' ? {} : { ay: 0.1 }), 1);
+  /* la lucha con la pica: dar a fondo, bajo y alto; aguantar al que se mete por debajo; y caer */
+  if (tipo === 'sarisa') { const T = combate(true, PICA); for (const k of ['encaja', 'tambalea', 'aguanta', 'acecha', 'muere1', 'muere2', 'muere3']) C[k] = { ...T[k], arma: 1 };
+    for (const [k, c] of Object.entries(picas(P, PICA))) C[k] = { ...c, arma: 1 }; C.pica_guardia = { dur: 3, bucle: 1, arma: 1, F: t => respira(PICA, t, 3, 0.8) }; }
   if (tipo === 'escudo') {
     const a = lanza ? 1 : 2;
     /* la carga: agachado detrás del escudo, el arma lista, de frente al enemigo */
@@ -204,7 +209,7 @@ export function hazMovimientos(nv, crudo) {
       const n = uni([g.efx, g.efy, g.efz]); let l = uni(sub(Y, esc(n, dot(Y, n)))); const R = gira([0, 0, 0], n, g.el); l = ap(R, l);
       const c = clip.apoya ? [g.ex, medioL + 0.02, g.ez] : add([g.ex, g.ey, g.ez], van); if (!clip.apoya) c[1] = Math.max(c[1], medioL * Math.abs(l[1]) + 0.06);
       const E = mul(marco(cruz(l, n), l, n, c), REP.m); brazo('L', ap(E, J.munecaL), () => E, [1, -0.7, -0.5]);
-    } else if (tipo === 'sarisa') { const p = add(ap(WR, J.munecaR), esc(dir, 0.42)); brazo('L', add(p, [0.05, 0, 0.02]), null, [1, -0.7, -0.2]); }
+    } else if (tipo === 'sarisa') { const p = add(ap(WR, J.munecaR), esc(dir, 0.42 - (clip.desliza ? 0.75 * (g.mz + 0.12) : 0))); brazo('L', add(p, [0.05, 0, 0.02]), null, [1, -0.7, -0.2]); }
     else brazo('L', add([0.3, g.my, 0.1 - (g.mz - 0.04) * 1.6], van), null, [0.7, -0.4, -0.8]);
     return out.map ? Array.from({ length: nb }, (_, h) => out[h] || pecho) : out;
   }
@@ -214,7 +219,7 @@ export function hazMovimientos(nv, crudo) {
     const nf = Math.round(c.dur * FPS) + 1; clips[k] = { ini: n, n: nf, fps: (nf - 1) / c.dur, bucle: c.bucle ? 1 : 0 }; if (c.zancada) clips[k].zancada = c.zancada;
     for (let f = 0; f < nf; f++) { const t = c.dur * f / (nf - 1); filas.push(postura(c.F ? c.F(t) : entre(c.K, t), c)); n++; }
     /* hasta dónde llega el golpe (metros por delante y de alto, la punta del arma o la cara del escudo): el que ataca se acerca justo lo que falta */
-    const tL = c.llega || LLEGA[k]; if (tL && tipo === 'escudo') { const M = postura(entre(c.K, tL), c), A = ARMAS[c.arma || 1], q = CON_ESCUDO.has(k) ? ap(M[iH('wrist.L')], REP.c) : ap(M[iH('wrist.R')], add(J.munecaR, esc(A.e, A.largo))); clips[k].llega = tL; clips[k].alcance = q.map(v => +v.toFixed(3)); }
+    const tL = c.llega || LLEGA[k]; if (tL && tipo !== 'suelto' && ARMAS[c.arma || 1]) { const M = postura(entre(c.K, tL), c), A = ARMAS[c.arma || 1], q = CON_ESCUDO.has(k) ? ap(M[iH('wrist.L')], REP.c) : ap(M[iH('wrist.R')], add(J.munecaR, esc(A.e, A.largo))); clips[k].llega = tL; clips[k].alcance = q.map(v => +v.toFixed(3)); }
     muestra[k] = tipo === 'suelto' ? [[0, 1]] : [[0, c.arma === 2 ? 2 : 5]];
   }
   return { clips, n, muestra, fila: (f, nom) => { const h = iH(nom); return h < 0 ? null : filas[f][h]; } };
