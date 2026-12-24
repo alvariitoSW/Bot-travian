@@ -184,9 +184,17 @@ const U_MASA = { value: 1 };   /* cuánta sombra llevan las filas de detrás (1 
 const IK_GLSL = (FIN) => `uniform sampler2D uIK;
 mat4 corrIK(int x) { vec4 a = texelFetch(uIK, ivec2(x, gl_InstanceID), 0), b = texelFetch(uIK, ivec2(x + 1, gl_InstanceID), 0), c = texelFetch(uIK, ivec2(x + 2, gl_InstanceID), 0);
   return mat4(vec4(a.x, b.x, c.x, 0.0), vec4(a.y, b.y, c.y, 0.0), vec4(a.z, b.z, c.z, 0.0), vec4(a.w, b.w, c.w, 1.0)); }
-mat4 huesoIK(float h, int f) { mat4 m = hueso(h, f); int ih = int(h + 0.5); if (ih >= 14) return corrIK(ih >= 19 && ih <= ${FIN} ? 21 : 18) * m; if (ih < 2 || ih > 12 || ih == 7) return m;
-  int s = ih < 7 ? (ih < 4 ? 0 : ih < 6 ? 1 : 2) : (ih < 10 ? 3 : ih < 12 ? 4 : 5);
-  return corrIK(s * 3) * m; }
+mat4 huesoIK(float h, int f) {
+  mat4 m = hueso(h, f);
+  int ih = int(h + 0.5);
+  if (ih >= 14) {
+    m = corrIK(ih >= 19 && ih <= ${FIN} ? 21 : 18) * m;
+  } else if (ih >= 2 && ih <= 12 && ih != 7) {
+    int s = ih < 7 ? (ih < 4 ? 0 : ih < 6 ? 1 : 2) : (ih < 10 ? 3 : ih < 12 ? 4 : 5);
+    m = corrIK(s * 3) * m;
+  }
+  return m;
+}
 `;
 function texIK(cap) { const d = new Float32Array(cap * 24 * 4), tex = new THREE.DataTexture(d, 24, cap, THREE.RGBAFormat, THREE.FloatType); tex.minFilter = tex.magFilter = THREE.NearestFilter; tex.generateMipmaps = false;
   const fila = (i, C) => { const o = i * 96; if (!C) { for (let s = 0; s < 6; s++) d.set(ID12, o + s * 12); } else d.set(C, o); tex.needsUpdate = true; };

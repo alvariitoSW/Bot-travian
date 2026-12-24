@@ -109,6 +109,8 @@ function combate(lanza, g0) {
   C.guardia2 = { dur: 3.4, bucle: 1, F: t => respira(g2, t, 3.4, 1.9) };
   /* las filas de atrás: el hombro contra el escudo y el escudo contra la espalda del de delante, a empellones */
   C.empuja = { dur: 1.6, bucle: 1, F: t => { const s = Math.sin(PI2 * t / 1.6), k = s > 0 ? s : s * 0.4; return P(g, { pz: 0.06 + 0.07 * k, py: -0.2 - 0.02 * k, pc: 0.14, tc: 0.3 + 0.05 * k, pg: -0.6, iz: 0.36, dz: -0.46, dp: 0.5 + 0.2 * k, ex: 0.06, ey: 1.08, ez: 0.36 + 0.03 * k, cc: 0.28, mz: -0.06, my: 1.06, ay: 0.5 }); } };
+  /* de la segunda fila hacia atrás, la punta pasa por encima de los cascos */
+  if (lanza && !g0) { const apoyo = P(g, { mx: -0.37, my: 1.33, mz: -0.06, ax: 0.02, ay: 1, az: 0.28, tc: 0.19, ez: 0.33 }); C.apoyo_lanza = { dur: 2.4, bucle: 1, F: t => respira(apoyo, t, 2.4) }; }
   Object.assign(C, golpes(P, g, lanza));   /* los golpes en pareja (js/gfx/golpes.js) */
   return C;
 }
@@ -128,6 +130,9 @@ function receta(tipo, lanza) {
     for (const [k, c] of Object.entries(picas(P, PICA))) C[k] = { ...c, arma: 1 }; C.pica_guardia = { dur: 3, bucle: 1, arma: 1, F: t => respira(PICA, t, 3, 0.8) }; }
   if (tipo === 'escudo') {
     const a = lanza ? 1 : 2;
+    /* en contacto se camina con el arma desenvainada; el andar de marcha lleva el pilum */
+    C.paso_armado = ciclo({ ...ANDAR, L: 1.06, brazo: 0.045, brazoE: 0.035, inclina: 0.22, baja: -0.07 }, 0.91,
+      { ex: 0.14, ey: 1.06, ez: 0.31, efx: 0.25, efy: 0.08, efz: 0.96, cc: 0.1, mx: -0.35, my: lanza ? 1.28 : 1.02, mz: -0.04, ax: 0.04, ay: lanza ? 0.18 : 0.48, az: 1, kx: -0.7, ky: -0.2, kz: -0.8 }, a);
     /* la carga: agachado detrás del escudo, el arma lista, de frente al enemigo */
     C.carga = ciclo({ ...CORRER, inclina: 0.48, gira: 0.08, brazo: 0.06, brazoE: 0.01, baja: -0.11 }, 0.76, U({ ex: 0.12, ey: 1.06, ez: 0.36, efx: 0.14, efy: 0.06, efz: 1, cc: 0.02, mx: -0.36, my: lanza ? 1.14 : 1.12, mz: -0.04, ax: 0.04, ay: lanza ? 0.06 : 0.55, az: 1, kx: -0.8, ky: -0.1, kz: -0.9 }), a);
     for (const [k, c] of Object.entries(combate(lanza))) C[k] = { ...c, arma: a };

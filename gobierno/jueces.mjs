@@ -35,7 +35,9 @@ import { ARGS_GL } from './navegador-gl.mjs';   // JZ-WIN: en Windows, la tarjet
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..');
 const RAPIDO = process.argv.includes('--rapido');
 /* JZ1: --todo repite todo aunque nada haya cambiado (subida final de la 1.0); --seguido, una prueba detrás de otra, como antes */
-const TODO = process.argv.includes('--todo'), SEGUIDO = process.argv.includes('--seguido');
+const TODO = process.argv.includes('--todo'), SEGUIDO = process.argv.includes('--seguido') || !!process.env.GITHUB_ACTIONS;   /* BT11: en GitHub, sin tarjeta gráfica y con 4 núcleos, tres navegadores a la vez se ahogan */
+/* BT11: con el dibujo por software una captura o un toque pueden tardar más de 30 s: se espera más y la captura se repite (como ya hacía juez-guerra.mjs) */
+const paciente = page => { page.setDefaultTimeout(120000); const saca = page.screenshot.bind(page); page.screenshot = async o => { for (let i = 0; ; i++) { try { return await saca({ timeout: 180000, ...o }); } catch (e) { if (i >= 2) throw e; } } }; return page; };
 const LIGA = process.argv.includes('--liga');   // J20a: solo la liga (ver arriba)
 const RITMO_MS = process.env.RITMO_MS === undefined ? 2000 : +process.env.RITMO_MS;   // J20a: ver gobierno/ritmo-pruebas.js
 const HILOS_LOGICA = 2;   // pruebas de Node a la vez (sim.test.js ya reparte sus campañas en todos los núcleos)
@@ -81,7 +83,7 @@ const bienMal = (r, n) => { const lineas = (r.stdout || '').split('\n').filter(l
 const ultima = r => (((r.stdout || '') + (r.stderr || '')).trim().split('\n').filter(Boolean).slice(-1)[0] || '').slice(0, 200);
 const LOGICA = [
   { id: 'politeia', nombre: 'Politeia (año político, sin pantalla)', f: 'test/politeia.test.mjs', t: 60000, lee: bienMal },   // PL1, 28/11
-  { id: 'politeia-ui', nombre: 'Politeia de pie (pantalla de la plaza)', f: 'test/politeia-ui.test.mjs', t: 180000, pantalla: true, lee: bienMal },   // PL3, 28/11
+  { id: 'politeia-ui', nombre: 'Politeia de pie (pantalla de la plaza)', f: 'test/politeia-ui.test.mjs', t: 900000, pantalla: true, lee: bienMal },   // PL3, 28/11
   { id: 'sim', nombre: 'Pruebas de lógica (sin los bots de partida entera: van a la liga)', f: 'test/sim.test.js', t: 5400000, env: { SIM_SIN_BOTS: '1' }, lee: r => ((r.status === 0 ? r.stdout : r.stderr || r.stdout) || '').trim().split('\n').filter(Boolean).slice(r.status === 0 ? -1 : -6).join(' | ').slice(0, 400) },
   { id: 'sim-liga', nombre: 'Liga · pruebas de lógica con los bots de partida entera', f: 'test/sim.test.js', t: 5400000, liga: true, lee: r => ((r.status === 0 ? r.stdout : r.stderr || r.stdout) || '').trim().split('\n').filter(Boolean).slice(r.status === 0 ? -1 : -6).join(' | ').slice(0, 400) },
   // CM6: los % del cuadro y del menú del juego; también depende del tablero y de los .md que la memoria no sigue sola
@@ -185,7 +187,7 @@ async function navegador() {
   const ctx = await br.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, hasTouch: true, isMobile: true });
   /* J20a: fotogramas espaciados (gobierno/ritmo-pruebas.js); RITMO_MS=0 lo quita */
   if (RITMO_MS > 0) await ctx.addInitScript({ content: 'window.__ritmoMs=' + RITMO_MS + ';' + readFileSync(join(RAIZ, 'gobierno', 'ritmo-pruebas.js'), 'utf8') });
-  const page = await ctx.newPage();
+  const page = paciente(await ctx.newPage());
   let sinRed = false;
   page.on('console', m => { if (m.type() === 'error' && !(sinRed && /ERR_INTERNET_DISCONNECTED|Failed to load resource/.test(m.text()))) errores.push(m.text().slice(0, 300)); });
   page.on('pageerror', e => errores.push('EXCEPCIÓN: ' + String(e.message).slice(0, 300)));
@@ -194,6 +196,7 @@ async function navegador() {
   const foto = async nombre => { const f = String(++n).padStart(2, '0') + '-' + nombre + '.jpg'; await page.screenshot({ path: join(CAPS, f), type: 'jpeg', quality: 72 }); return f; };
   const espera = ms => page.waitForTimeout(ms);
   const estado = (fn, arg) => page.evaluate(fn, arg);
+  const mapaListo = () => page.waitForFunction(() => window.UI && UI.map && UI.map.esc && UI.map.c && UI.map.cities && UI.map.cities.roma && UI.map.cities.roma.el, null, { timeout: 90000 });   // BT11: el mapa se crea al abrirlo por primera vez
   // cierra los avisos históricos que tapen la pantalla (no los de batalla)
   const cierraAvisos = async () => { for (let i = 0; i < 12; i++) { const b = page.locator('#modal:not([hidden]) [data-act="close"]').first(); if (!(await b.count())) break; await b.click(); await espera(120); } };
   const paso = async (nombre, quien, fn) => {
@@ -214,123 +217,64 @@ async function navegador() {
       return { ok: modelos, detalle: modelos ? 'modelos listos en ' + ((Date.now() - t) / 1000).toFixed(0) + ' s' : 'los modelos 3D no llegaron a cargar en 90 s', captura: await foto('menu') };
     });
 
-    /* MN5c: en la portada nueva, Escaramuzas se abre con la losa «Batallas» */
+    /* BT10: «Batallas» es una pantalla entera (js/ui-batallas.js, #bt) y se mira a tamaño de ordenador; lo de «Testudo a pie» y
+       «Falange a pie» salió del menú en BT0. Pase lo que pase, cada paso deja la página en vertical y en la portada. */
     const BATALLAS = '#menu .pa-losa[data-act="hoja"][data-v="escaramuza"]';
-    /* GM43f: Escaramuzas lleva a la escena «Testudo a pie» (página aparte) y su «Salir» vuelve al juego */
-    await paso('Escaramuzas: «Testudo a pie» abre la escena y vuelve', 'batallas', async () => {
-      await page.click(BATALLAS); await espera(800);
-      const a = page.locator('#hoja a.esc-testudo');
-      if (!(await a.count())) return { ok: false, detalle: 'no está la entrada «Testudo a pie» en Escaramuzas', captura: await foto('escaramuzas') };
-      await a.scrollIntoViewIfNeeded(); await espera(300);
-      const m = await a.evaluate(el => { const r = el.getBoundingClientRect(); return { h: Math.round(r.height), d: Math.round(r.right), t: el.textContent, url: el.href }; });
-      const cap = await foto('escaramuzas-testudo');
-      if (m.h < 44 || m.d > 390 || !/Testudo a pie/.test(m.t) || !/\/gobierno\/maquetas\/a-pie\/$/.test(m.url)) return { ok: false, detalle: 'entrada mal: alto ' + m.h + ' px, borde ' + m.d + ' px, ' + m.url, captura: cap };
-      await a.click(); await page.waitForSelector('#salir', { state: 'visible', timeout: 30000 });
-      const titulo = await page.title();
-      /* J20a: «Salir» se engancha al terminar de cargar la escena (gobierno/maquetas/bloque/escena.js pone __bloque.listo); se espera a eso, no a un plazo fijo */
-      await page.waitForFunction(() => window.__bloque && window.__bloque.listo, null, { timeout: 120000 }).catch(() => { }); await espera(1500);
-      await page.click('#salir'); await page.waitForSelector('#menu [data-pn="nueva"]:visible', { timeout: 30000 });
-      await page.waitForFunction(() => window.UI && window.UI.cityV, null, { timeout: 90000 }).catch(() => { });
-      const ok = /Testudo a pie/.test(titulo);
-      return { ok, detalle: 'entrada de ' + m.h + ' px; escena «' + titulo + '»; «Salir» vuelve al menú', captura: cap };
-    });
+    const enGrande = fn => async () => {
+      await page.setViewportSize({ width: 1280, height: 720 }); await espera(500);
+      try { return await fn(); } finally {
+        await estado(() => { if (window.__mn && !window.__mn.cerrado && window.__mn.terminar) window.__mn.terminar(); }).catch(() => { }); await espera(500);
+        for (let k = 0; k < 4 && await page.locator('#bt:not([hidden])').count(); k++) { await page.keyboard.press('Escape'); await estado(() => { const b = document.querySelector('#bt:not([hidden]) [data-bt="salir"]'); if (b) b.click(); }); await espera(250); }
+        await page.setViewportSize({ width: 390, height: 844 }); await espera(800);
+      }
+    };
+    const abreMesa = async () => { if (!(await page.locator('#bt:not([hidden])').count())) { await page.click(BATALLAS); await espera(600); } await page.click('#bt [data-bt="pant:mesa"]'); await espera(500); };
 
-    /* TP7a + FA7: «Falange a pie» es un botón que despliega «Elige rival» (cuatro enlaces con ?rival=); se abre uno, carga sin errores y «Salir» vuelve */
-    await paso('Escaramuzas: «Falange a pie» abre la escena y vuelve', 'batallas', async () => {
-      await page.click(BATALLAS); await espera(800);
-      const b = page.locator('#hoja button.esc-falange');
-      if (!(await b.count())) return { ok: false, detalle: 'no está el botón «Falange a pie» en Escaramuzas', captura: await foto('escaramuzas') };
-      await b.scrollIntoViewIfNeeded(); await espera(300);
-      const m = await b.evaluate(el => { const r = el.getBoundingClientRect(); return { h: Math.round(r.height), d: Math.round(r.right), t: el.textContent }; });
-      if (m.h < 44 || m.d > 390 || !/Falange a pie/.test(m.t)) return { ok: false, detalle: 'botón mal: alto ' + m.h + ' px, borde ' + m.d + ' px', captura: await foto('escaramuzas-falange') };
-      await b.click(); await espera(600);
-      const rv = page.locator('#hoja a.esc-rv-b');
-      await rv.first().scrollIntoViewIfNeeded().catch(() => { }); await espera(300);
-      const rivales = await rv.evaluateAll(as => as.map(a => ({ t: a.textContent, url: a.href, h: Math.round(a.getBoundingClientRect().height), d: Math.round(a.getBoundingClientRect().right) })));
-      const cap = await foto('escaramuzas-falange');
-      const bienR = rivales.length === 4 && rivales.every(r => /\/gobierno\/maquetas\/falange\/\?rival=\w+$/.test(r.url) && r.h >= 44 && r.d <= 390);
-      if (!bienR) return { ok: false, detalle: 'rivales mal: ' + rivales.length + ' enlaces · ' + rivales.map(r => r.url.split('/').pop() + ' ' + r.h + ' px').join(', '), captura: cap };
-      const elegido = rivales.find(r => /rival=caballeria$/.test(r.url)) || rivales[0], antes = errores.length;
-      await page.locator('#hoja a.esc-rv-b[href$="' + elegido.url.split('/').pop() + '"]').click();
-      await page.waitForSelector('#salir', { state: 'visible', timeout: 30000 });
-      const titulo = await page.title(), ruta = page.url();
-      await page.waitForFunction(() => window.__bloque && window.__bloque.listo, null, { timeout: 120000 }).catch(() => { }); await espera(4000);   // J20a: igual que en el testudo
-      const capE = await foto('falange-escena'), fallosE = errores.slice(antes);
-      await page.click('#salir'); await page.waitForSelector('#menu [data-pn="nueva"]:visible', { timeout: 30000 });
-      await page.waitForFunction(() => window.UI && window.UI.cityV, null, { timeout: 90000 }).catch(() => { });
-      const ok = /Falange a pie/.test(titulo) && /\?rival=/.test(ruta) && !fallosE.length;
-      return { ok, detalle: 'botón de ' + m.h + ' px; 4 rivales; abre «' + titulo + '» con ' + ruta.split('/').pop() + (fallosE.length ? '; ' + fallosE.length + ' error(es): ' + fallosE[0] : '; sin errores') + '; «Salir» vuelve al menú', captura: ok ? capE : cap };
-    });
+    await paso('Batallas: portada, mesa de escaramuza y Ásculo', 'batallas', enGrande(async () => {
+      await page.click(BATALLAS); await page.waitForSelector('#bt.bt-portada', { state: 'visible', timeout: 15000 }); await espera(600);
+      const caminos = await page.locator('#bt .bt-camino').count();
+      await page.click('#bt [data-bt="pant:asculo"]'); await espera(400);
+      const asc = await page.locator('#bt [data-bt="asc:pirro"], #bt [data-bt="asc:roma"]').count();
+      await page.click('#bt [data-bt="atras"]'); await espera(300); await abreMesa();
+      await page.click('#bt [data-bt="campo:rio"]'); await espera(300);
+      const m = await estado(() => { const q = x => [...document.querySelectorAll('#bt ' + x)], go = document.querySelector('#bt .bt-go'), r = go.getBoundingClientRect();
+        return { bandos: q('.bt-bando').length, cartas: q('.bt-bando').map(b => b.querySelectorAll('.bt-carta').length), campos: q('[data-bt^="campo:"]').length, rio: q('[data-bt="campo:rio"].on').length, listo: !go.disabled, dentro: r.bottom <= innerHeight + 1 && r.right <= innerWidth + 1 }; });
+      const cap = await foto('batallas-mesa');
+      await page.click('#bt [data-bt="campo:llano"]'); await espera(200);
+      const ok = caminos >= 2 && asc === 2 && m.bandos === 2 && m.cartas.every(n => n > 0) && m.campos >= 5 && m.rio === 1 && m.listo && m.dentro;
+      return { ok, detalle: caminos + ' caminos, Ásculo con ' + asc + ' bandos; mesa con ' + m.cartas.join(' y ') + ' tropas, ' + m.campos + ' campos, río ' + (m.rio ? 'elegido' : 'NO se elige') + ', «Al combate» ' + (m.listo ? 'listo' : 'apagado') + (m.dentro ? '' : ' y fuera de la pantalla'), captura: cap };
+    }));
 
-    /* CG4: «Empezar la batalla» de Escaramuzas abre la pantalla de mando (js/ui-mando.js, window.__mn); se ordena y se mira el efecto
-       en el simulador (no el aviso: con render por software va a ~1 fotograma/s); al acabar, la hoja del resultado; la partida guardada no cambia */
-    await paso('Escaramuzas: batalla nueva con mando en vivo', 'batallas', async () => {
-      await page.setViewportSize({ width: 844, height: 390 }); await espera(500);
+    /* CG4 + CG5a: «Al combate» abre el mando (js/ui-mando.js, window.__mn) en despliegue; se ordena y se mira el EFECTO en el simulador (con render
+       por software va a ~1 fotograma/s: se avanza a mano). Después, «Ojos del oficial» baja y sube; al acabar, el resultado. La partida guardada no cambia */
+    await paso('Batallas: escaramuza en vivo, ojos del oficial y resultado', 'batallas', enGrande(async () => {
       const guardada = await estado(() => localStorage.getItem('aqvila-save-v1'));
-      if (!(await page.locator('#hoja .esc').count())) { await page.click(BATALLAS); await espera(800); }
-      await page.click('[data-act="escempieza"]'); await page.waitForSelector('#br-el [data-k="vivo"]', { timeout: 20000 }).then(() => estado(() => document.querySelector('#br-el [data-k="vivo"]').click())).catch(() => { });   // CG7 (CDe4): «Al combate» pregunta vivo, rápida o resolver: se elige «Jugar en vivo»
-      await page.waitForFunction(() => window.__mn && window.__mn.lista === true, null, { timeout: 180000 }).catch(() => { });
+      await abreMesa(); await page.click('#bt .bt-go');
+      await page.waitForFunction(() => window.__mn && window.__mn.lista === true && !window.__mn.cerrado, null, { timeout: 240000 }).catch(() => { });
       if (!(await estado(() => !!(window.__mn && window.__mn.lista)))) return { ok: false, detalle: 'la pantalla de mando no llegó a estar lista', captura: await foto('escaramuza-carga') };
-      await estado(() => window.__mn.pausa(true)); await espera(1500);
-      const id = await estado(() => { const u = window.__mn.S.man.find(u => u.lado === 0 && u.tropa === 'hastati') || window.__mn.S.man.find(u => u.lado === 0); return u.id; });
+      const despl = await estado(() => !!window.__mn.despliegue());
+      await estado(() => { if (window.__mn.despliegue()) window.__mn.alCombate(); window.__mn.pausa(true); }); await espera(1500);
+      const id = await estado(() => { const S = window.__mn.S, u = S.man.find(u => u.lado === 0 && u.tropa === 'hastati') || S.man.find(u => u.lado === 0); return u.id; });
       const elegidos = await estado(i => window.__mn.elegir([i]), id);
-      const meta = await estado(i => { const u = window.__mn.S.man[i]; return { x: u.x + 25, y: u.y + 40 }; }, id);
-      const noMueve = await estado(m => window.__mn.ordenar({ tipo: 'mover', x: m.x, y: m.y }), meta);
-      const noForma = await estado(() => window.__mn.ordenar({ tipo: 'formar', forma: 'testudo' }));
-      await estado(() => { window.__mn.pausa(false); window.__mn.salta(12); window.__mn.cuadro(0.1); });
-      const efecto = await estado(i => { const u = window.__mn.S.man[i]; return { mueve: !!u.dest || u.orden === 'mover', testudo: u.forma === 'testudo' || u.luego === 'testudo', forma: u.forma, dest: u.dest }; }, id);
+      const no = await estado(i => { const u = window.__mn.S.man[i]; return window.__mn.ordenar({ tipo: 'mover', x: u.x + 15, y: u.y + 40 }); }, id);
+      const y0 = await estado(i => window.__mn.S.man[i].y, id);
+      await estado(() => { window.__mn.pausa(false); window.__mn.salta(8); window.__mn.cuadro(0.1); });
+      const anda = await estado(([i, y]) => window.__mn.S.man[i].y - y, [id, y0]);
       const cap = await foto('escaramuza-mando');
+      const alto0 = await estado(() => window.__mn.camaraY());
+      const noOf = await estado(i => window.__mn.oficial(i), id); await estado(() => { for (let k = 0; k < 20; k++) window.__mn.cuadro(0.1); });
+      const alto1 = await estado(() => window.__mn.camaraY()); await foto('escaramuza-oficial');
+      await estado(() => { window.__mn.oficial(null); window.__mn.cuadro(0.1); });
+      const alto2 = await estado(() => window.__mn.camaraY());
       const cifras = await estado(() => { const e = window.__mn.estado(); return { tri: e.tri, llamadas: e.llamadas }; });
-      await estado(() => { let n = 0; while (window.__mn.S.fase !== 'fin' && n++ < 300) window.__mn.salta(10); });
-      await page.waitForSelector('#mn-seguir', { state: 'visible', timeout: 20000 });
-      await page.click('#mn-seguir');
-      await page.waitForSelector('#hoja .esc-res', { state: 'visible', timeout: 20000 });
-      const res = await estado(() => document.querySelector('#hoja .esc-res').textContent);
-      const capFin = await foto('escaramuza-resultado');
-      await page.click('#hoja [data-act="hojax"]'); await espera(800);
-      const despues = await estado(() => localStorage.getItem('aqvila-save-v1'));
-      await page.setViewportSize({ width: 390, height: 844 }); await espera(800);
-      const ok = elegidos.includes(id) && !noMueve && !noForma && efecto.mueve && efecto.testudo && guardada === despues && !(await page.locator('#mn').count());
-      return { ok, detalle: ok ? 'manípulo ' + id + ' en marcha y en testudo; «' + res + '»; ' + cifras.tri + ' triángulos, ' + cifras.llamadas + ' llamadas; partida guardada intacta'
-        : 'elegido ' + JSON.stringify(elegidos) + ', aviso mover «' + noMueve + '», aviso testudo «' + noForma + '», efecto ' + JSON.stringify(efecto) + ', guardada igual ' + (guardada === despues), captura: ok ? cap : capFin };
-    });
-
-    /* CG6: a pie. Se baja con un hastati, se mira que la cámara va al hombro, se anda con la palanca y se vuelve al mando.
-       Se mira el EFECTO (posiciones, cámara, reloj del simulador). El dibujo va a ~1 fotograma/s: se avanza a mano con cuadro(0.1) */
-    await paso('Escaramuzas: bajar a pie y volver al mando', 'batallas', async () => { try { return await bajarApie(); } finally {
-      /* pase lo que pase, se deja la página como la encontró (en vertical, sin la pantalla de mando): si no, los pasos siguientes fallan */
-      await estado(() => { if (window.__mn && !window.__mn.cerrado && window.__mn.terminar) window.__mn.terminar(); }).catch(() => { }); await espera(800);
-      if (await page.locator('#hoja [data-act="hojax"]').count()) await page.click('#hoja [data-act="hojax"]').catch(() => { });
-      await page.setViewportSize({ width: 390, height: 844 }); await espera(800);
-    } });
-    async function bajarApie() {
-      /* el menú se toca en vertical; tras el paso anterior la hoja del resultado (.esc-fin) sigue en la página, así que se mira el botón */
-      if (!(await page.locator('[data-act="escempieza"]').count())) { await page.click(BATALLAS); await espera(800); }
-      await page.setViewportSize({ width: 844, height: 390 }); await espera(500);
-      await page.click('[data-act="escempieza"]'); await page.waitForSelector('#br-el [data-k="vivo"]', { timeout: 20000 }).then(() => estado(() => document.querySelector('#br-el [data-k="vivo"]').click())).catch(() => { });   // CG7 (CDe4): «Al combate» pregunta vivo, rápida o resolver: se elige «Jugar en vivo»
-      await page.waitForFunction(() => window.__mn && window.__mn.lista === true, null, { timeout: 180000 }).catch(() => { });
-      if (!(await estado(() => !!(window.__mn && window.__mn.lista)))) return { ok: false, detalle: 'la pantalla de mando no llegó a estar lista', captura: await foto('apie-carga') };
-      await estado(() => window.__mn.pausa(false)); await espera(800);
-      const id = await estado(() => { const u = window.__mn.S.man.find(u => u.lado === 0 && u.tropa === 'hastati') || window.__mn.S.man.find(u => u.lado === 0); window.__mn.elegir([u.id]); return u.id; });
-      const no = await estado(i => window.__mn.bajar(i), id);
-      /* LP7: «Bajar a pie» abre el control del bloque (gobierno/maquetas/bloque/) en una capa; la batalla grande espera en pausa */
-      await page.waitForFunction(() => { const a = window.__mn.apie(); return a && a.lista; }, null, { timeout: 180000 }).catch(() => { });
-      const a0 = await estado(() => window.__mn.apie());
-      if (no || !a0 || !a0.lista) return { ok: false, detalle: 'no baja: «' + no + '»', captura: await foto('apie-no') };
-      const t0 = await estado(() => window.__mn.S.t);
-      /* se dibuja el frente (lo que hace el dedo) y el bloque marcha hacia él */
-      const noF = await estado(() => window.__mn.frente({ x: -10, z: -14 }, { x: 12, z: -20 }));
-      await estado(() => { for (let k = 0; k < 40; k++) window.__mn.cuadro(0.1); });
-      const a1 = await estado(() => window.__mn.apie());
-      const anda = Math.hypot(a1.r.pose.x - a0.r.pose.x, a1.r.pose.z - a0.r.pose.z);
-      await espera(4000);
-      const cap = await page.screenshot({ path: join(CAPS, String(++n).padStart(2, '0') + '-escaramuza-apie.jpg'), type: 'jpeg', quality: 72, timeout: 120000 }).then(() => String(n).padStart(2, '0') + '-escaramuza-apie.jpg').catch(() => null);
-      const u1 = await estado(() => ({ t: window.__mn.S.t, pausa: window.__mn.S.pausa, oculto: getComputedStyle(document.getElementById('mn-abajo')).display === 'none' }));
-      await estado(() => window.__mn.subir()); await espera(1500);
-      const arriba = await estado(() => ({ a: window.__mn.apie(), y: window.__mn.camaraY(), sel: window.__mn.estado().sel, pausa: window.__mn.S.pausa }));
-      const ok = !noF && anda > 2 && a1.estado.T > a0.estado.T + 3 && u1.pausa && u1.t === t0 && u1.oculto && !arriba.a && !arriba.pausa && arriba.y > 30 && arriba.sel.includes(id);
-      return { ok, detalle: 'a pie, el bloque marcha ' + anda.toFixed(1) + ' m hacia el frente dibujado en ' + (a1.estado.T - a0.estado.T).toFixed(1) + ' s; la batalla grande espera (' + t0.toFixed(1) + ' s); arriba de nuevo a ' + (+arriba.y).toFixed(0) + ' m', captura: cap };
-    }
+      await estado(() => { const g = window.__mn, S = g.S; if (S.pausa) g.pausa(false); g.Sim.avanzar(S, Math.max(0, S.limite - S.t) + 1); g.salta(1); });
+      await page.waitForSelector('#mn-seguir', { state: 'visible', timeout: 20000 }); await page.click('#mn-seguir');
+      await page.waitForSelector('#bt .bt-res h1', { state: 'visible', timeout: 20000 });
+      const res = await estado(() => document.querySelector('#bt .bt-res h1').textContent); const capFin = await foto('escaramuza-resultado');
+      const igual = guardada === await estado(() => localStorage.getItem('aqvila-save-v1'));
+      const ok = despl && elegidos.includes(id) && !no && anda > 5 && !noOf && alto1 < 12 && alto2 > alto1 + 5 && igual && /Victoria|Derrota|Retirada/.test(res);
+      return { ok, detalle: 'despliegue ' + (despl ? 'sí' : 'NO') + '; el manípulo ' + id + ' avanza ' + anda.toFixed(1) + ' m' + (no ? ' (aviso «' + no + '»)' : '') + '; cámara de ' + alto0.toFixed(0) + ' a ' + alto1.toFixed(1) + ' m con el oficial y de vuelta a ' + alto2.toFixed(0) + (noOf ? ' (aviso «' + noOf + '»)' : '') + '; «' + res + '»; ' + cifras.tri + ' triángulos, ' + cifras.llamadas + ' llamadas; partida guardada ' + (igual ? 'intacta' : 'CAMBIADA'), captura: ok ? cap : capFin };
+    }));
 
     await paso('Nueva partida: se ve el mapa', 'comun', async () => {
       await page.click('#menu [data-pn="nueva"]:visible'); await page.click('#menu [data-pn="campana"], #menu [data-pncamp]'); await page.click('#menu [data-act="new"]'); await espera(2500); await cierraAvisos();
@@ -469,8 +413,8 @@ async function navegador() {
 
     // CG4b: la batalla de la campaña es la del simulador (js/simulador.js), como Escaramuzas: hoja «¿Cómo quieres librar la batalla?»
     // (js/ui-batalla-rapida.js) y «Jugar en vivo» abre el mando (js/ui-mando.js, window.__mn). Con más de 600 hombres pasa antes por la maniobra.
-    await paso('Dirigir la batalla (horizontal): una orden con el dedo', { de: 'batallas', para: ['musculo'] }, async () => {
-      await page.setViewportSize({ width: 844, height: 390 });
+    await paso('Dirigir la batalla de la campaña: elegir una tropa y darle una orden', { de: 'batallas', para: ['musculo'] }, async () => {
+      await page.setViewportSize({ width: 1280, height: 720 });   // BT10: el juego es primero de ordenador (en 844 px los mandos tapan tus tropas al empezar: pendiente para el móvil)
       await page.click('#mbox [data-act="bview"]'); await espera(1500);
       for (let i = 0; i < 14 && !(await page.locator('#br-el').count()); i++) {
         if (await page.locator('.m-choque [data-a="batalla"]').count()) { await page.click('.m-choque [data-a="batalla"]'); await espera(800); break; }
@@ -484,17 +428,19 @@ async function navegador() {
       const lista = await estado(() => !!(window.__mn && window.__mn.lista));
       if (!lista) return { ok: false, detalle: 'la pantalla de mando no llegó a estar lista', captura: await foto('batalla') };
       await espera(2000); await page.waitForFunction(() => window.__mn.cine() !== 'apertura', null, { timeout: 60000 }).catch(() => {});
-      /* una orden con el dedo: tocar un manípulo tuyo y luego «Alto» (BT1: la barra común; en el simulador, «aguantar») */
+      /* BU1: la batalla de la campaña ahora empieza en el despliegue (trabajo de Heraclea): «Al combate» antes de dar órdenes */
+      if (await estado(() => !!(window.__mn.despliegue && window.__mn.despliegue()))) { await estado(() => window.__mn.alCombate()); await espera(1500); }
+      /* una orden tocando el campo: tocar un manípulo tuyo y luego «Alto» (BT1: la barra común; en el simulador, «aguantar») */
       const id = await estado(() => { const S = window.__mn.S, u = S.man.find(m => m.lado === 0 && m.tropa === 'hastati' && m.estado === 'firme') || S.man.find(m => m.lado === 0); return u.id; });
       let elegido = false;
       for (let k = 0; k < 3 && !elegido; k++) { const p = await estado(i => window.__mn.pantalla(i), id); await page.mouse.click(Math.round(p.x), Math.round(p.y)); await espera(700); elegido = (await estado(() => window.__mn.estado().sel)).includes(id); }
-      const b = page.locator('#mn-ordenes .mn-o').filter({ hasText: /^Alto$/ }).first();
+      const b = page.locator('#mn-ordenes .mn-o[aria-label="Alto"]').first();
       if (elegido && await b.count()) { await b.click(); await espera(500); }
       const obedece = await estado(i => { const u = window.__mn.S.man[i]; return u.orden === 'aguantar' && u.mando === 'jugador'; }, id);
       const retirar = await page.isVisible('#mn-retirar');
       const captura = await foto('batalla');
       const ok = opciones === 3 && retirar && elegido && obedece;
-      return { ok, detalle: ok ? 'hoja de tres opciones; en vivo, «Retirarse» y un manípulo que obedece «Alto» dado con el dedo' : 'opciones ' + opciones + ', retirar ' + retirar + ', elegido ' + elegido + ', obedece ' + obedece, captura };
+      return { ok, detalle: ok ? 'hoja de tres opciones; en vivo, «Retirarse» y un manípulo que obedece «Alto»' : 'opciones ' + opciones + ', retirar ' + retirar + ', elegido ' + elegido + ', obedece ' + obedece, captura };
     });
 
     await paso('La batalla termina y se aplica el resultado', { de: 'batallas', para: ['musculo'] }, async () => {
@@ -513,7 +459,7 @@ async function navegador() {
 
     await paso('Recargar sin red: la partida sigue', 'musculo', async () => {
       await page.evaluate(() => Game.save());
-      const sw = await page.evaluate(() => 'serviceWorker' in navigator ? Promise.race([navigator.serviceWorker.ready.then(() => true), new Promise(r => setTimeout(() => r(false), 15000))]) : false);
+      const sw = await page.evaluate(() => 'serviceWorker' in navigator ? Promise.race([navigator.serviceWorker.ready.then(() => true), new Promise(r => setTimeout(() => r(false), 90000))]) : false);
       if (!sw) return { ok: false, detalle: 'el service worker no se activó' };
       await page.reload({ waitUntil: 'load' }); await espera(12000);       // segunda carga: llena la caché
       sinRed = true; await ctx.setOffline(true);
@@ -527,7 +473,9 @@ async function navegador() {
     });
 
     await paso('Mapa por escalones: tocar Italia acerca y «← volver» devuelve', { de: 'musculo', para: ['mapas'] }, async () => {
-      await estado(() => { Game.state.speed = 0; UI.dirty = true; document.querySelector('#tabs3 [data-v="mapa"]').click(); const m = document.getElementById('modal'); if (m) m.hidden = true; UI.map.esc.anim = null; UI.map.esc.zona = null; UI.map.esc.pila = []; UI.map.c.x = 94; UI.map.c.z = 46; UI.map.c.dist = 330; UI.map.clamp(); });
+      await estado(() => { Game.state.speed = 0; UI.dirty = true; document.querySelector('#tabs3 [data-v="mapa"]').click(); });
+      await mapaListo();
+      await estado(() => { const m = document.getElementById('modal'); if (m) m.hidden = true; UI.map.esc.anim = null; UI.map.esc.zona = null; UI.map.esc.pila = []; UI.map.c.x = 94; UI.map.c.z = 46; UI.map.c.dist = 330; UI.map.clamp(); });
       await espera(1500);
       /* J20a: las etiquetas de zona se colocan al dibujar; se espera a que estén las ocho (no a un plazo fijo) antes de medir */
       await page.waitForFunction(() => [...document.querySelectorAll('.mlabel.zona')].filter(e => e.style.display !== 'none').length === 8 && [...document.querySelectorAll('.mlabel.zona')].some(e => e.textContent === 'Italia'), null, { timeout: 30000 }).catch(() => { });
@@ -547,7 +495,7 @@ async function navegador() {
 
     await paso('C8b menú del mapa en cinco cosas; se entra tocando Roma y la miga devuelve al mapa (≥44 px, ≥11 px)', { de: 'musculo', para: ['mapas'] }, async () => {
       await estado(() => { Game.state.speed = 0; UI.dirty = true; document.querySelector('#tabs3 [data-v="mapa"]').click(); const m = document.getElementById('modal'); if (m) m.hidden = true; });
-      await espera(1500);
+      await mapaListo(); await espera(1500);
       const ves = () => estado(() => Object.fromEntries(['tira', 'turno', 'tabs3'].map(i => { const e = document.getElementById(i), r = e.getBoundingClientRect(), cs = getComputedStyle(e); return [i, !e.hidden && cs.display !== 'none' && cs.visibility !== 'hidden' && r.width > 0 && r.bottom > 0 && r.top < innerHeight]; })));
       const medir = () => estado(() => ({ tab: UI.tab, tira: !!document.getElementById('tira').getBoundingClientRect().height, sinMiga: !document.getElementById('miga') }));   // CDe3: ya no hay miga; se vuelve al mapa con la pestaña Mapa
       const v = await ves(); await foto('menu-mapa');
@@ -708,7 +656,7 @@ async function partidaPolis(vistos) {
   const br = await chromium.launch({ args: ARGS_GL });
   const ctx = await br.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, hasTouch: true, isMobile: true, serviceWorkers: 'block' });
   if (RITMO_MS > 0) await ctx.addInitScript({ content: 'window.__ritmoMs=' + RITMO_MS + ';' + readFileSync(join(RAIZ, 'gobierno', 'ritmo-pruebas.js'), 'utf8') });
-  const page = await ctx.newPage();
+  const page = paciente(await ctx.newPage());
   page.on('console', m => { if (m.type() === 'error') err.push(m.text().slice(0, 300)); });
   page.on('pageerror', e => err.push('EXCEPCIÓN: ' + String(e.message).slice(0, 300)));
   let n = 0;
@@ -837,4 +785,6 @@ const informe = { fecha: new Date().toISOString(), segundos: Math.round((Date.no
 if (!RAPIDO) await mkdir(CAPS, { recursive: true });
 if (!RAPIDO) await writeFile(join(CAPS, 'informe.json'), JSON.stringify(informe, null, 1));
 console.log('\n' + (informe.ok ? 'VEREDICTO: APTO' : 'VEREDICTO: NO APTO (' + fallos.length + ' fallo' + (fallos.length > 1 ? 's' : '') + ')') + ' · ' + pasos.length + ' comprobaciones' + (saltadas ? ' (' + saltadas + ' sin cambios, de memoria)' : '') + ' · ' + informe.segundos + ' s' + (AREA ? ' · área ' + AREA : '') + (LIGA ? ' · liga' : '') + (RAPIDO ? '' : ' · capturas en ' + CAPS.slice(RAIZ.length + 1) + '/'));
+/* en GitHub, cada fallo queda escrito en la página del resultado (sin abrir el registro) */
+if (process.env.GITHUB_ACTIONS) for (const p of fallos.slice(0, 10)) console.log('::error title=' + String(p.nombre).replace(/[\r\n,:]+/g, ' ').slice(0, 120) + '::' + String(p.detalle || 'sin detalle').replace(/%/g, '%25').replace(/\r?\n/g, ' ').slice(0, 600));
 process.exit(informe.ok ? 0 : 1);

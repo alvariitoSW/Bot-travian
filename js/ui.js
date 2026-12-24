@@ -261,6 +261,7 @@ function showMenu() {
       '<div class="pa-rej"><button class="pa-losa" data-act="mpanel" data-v="nueva">' + PA_ICO.rollo + 'Vive la historia</button>' +
       '<button class="pa-losa" data-act="hoja" data-v="escaramuza">' + PA_ICO.espada + 'Batallas</button>' +
       '<button class="pa-losa" data-act="politeia" data-v="menu">' + PA_ICO.urna + 'Politeia</button></div>' +
+      '<a class="pa-atenas" href="atenas.html">' + PA_ICO.urna + '<span><small>Capítulo de Atenas</small>El precio del pan</span><i aria-hidden="true">›</i></a>' +
       '<button class="pa-amigos" disabled aria-disabled="true">' + PA_ICO.amigos + 'Con amigos · próximamente</button></div>';
   $('menu').innerHTML = fondoPortada(inf) +
     '<header class="mtop"><div><h1>AQVILA</h1><div class="sub">Vida en la Antigüedad</div></div></header>' + cuerpo + novedadesHtml();
@@ -1923,13 +1924,25 @@ function renderSheet() {
 }
 
 /* ---------- envío de tropas ---------- */
+function contingente(c,ks){
+  if(!ks.length)return '';
+  return '<section class="pk-ej"><h3>Componer ejército</h3><div class="pk-cuantos" aria-live="polite"></div>'+
+    '<div class="pk-botones"><button type="button" data-fraccion="1">Todos</button>'+
+    '<button type="button" data-fraccion=".75">Enviar el 75 %</button>'+
+    '<button type="button" data-fraccion="0">Vaciar</button></div>'+
+    ks.map(k=>`<div class="pick"><div class="pt">${pt(k)}</div><div>
+      <label for="pk-${k}">${D.UNITS[k].n} <span>de ${c.units[k]}</span></label>
+      <input id="pk-${k}" type="range" min="0" max="${c.units[k]}" value="${c.units[k]}" data-k="${k}"></div>
+      <input aria-label="Cantidad de ${D.UNITS[k].n}" id="pv-${k}" type="number" inputmode="numeric" min="0" max="${c.units[k]}" value="${c.units[k]}" data-cantidad="${k}"></div>`).join('')+
+    '<div class="pk-lineas"></div></section>';
+}
 function showPicker(from, to) {
   const s = S(), c = s.cities[from], own = s.cities[to].owner === 'roma', hero = G.heroAvailable(from);
   if (G.edge(from, to)[2] && !(c.b.puerto > 0)) { carta('<div class="yr">RUTA MARÍTIMA</div><h2>Hace falta un puerto</h2><p>Para embarcar un ejército desde ' + D.CITIES[from].n + ' hacia ' + D.CITIES[to].n + ' necesitas construir antes un <b>Puerto</b> en ' + D.CITIES[from].n + '.</p><div class="acts"><button class="btn ghost" data-act="close">Cerrar</button><button class="btn gold" data-act="goport" data-v="' + from + '">Ir a la ciudad</button></div>'); return; }
   const ks = Object.keys(c.units).filter(k => c.units[k] > 0);
   let h = '<div class="yr">DESDE ' + D.CITIES[from].n.toUpperCase() + ' · ' + ('LLEGAN ' + llegaEn(G.llegada(s.t + G.travel(from, to, false) * G.puertasViaje(from, to)))).toUpperCase() + '</div><h2>' + (own ? 'Reforzar ' : 'Atacar ') + D.CITIES[to].n + '</h2>';
   if (!ks.length && !hero) h += '<p>No hay tropas en ' + D.CITIES[from].n + '. Recluta en la pestaña Ejército.</p>';
-  h += ks.map(k => '<div class="pick"><div class="pt">' + pt(k) + '</div><div><label><span>' + D.UNITS[k].n + '</span><span><b id="pv-' + k + '">' + c.units[k] + '</b> / ' + c.units[k] + '</span></label><input type="range" min="0" max="' + c.units[k] + '" value="' + c.units[k] + '" data-k="' + k + '"></div></div>').join('');
+  h += contingente(c,ks);
   { const tl = G.tribunos().filter(t => t.libre), lib = tl[0]; h += '<div class="pw">' + (lib ? 'Sin el general, manda el tribuno <b>' + esc(lib.n) + '</b> (' + esc(lib.car) + '). Tribunos libres: ' + tl.length + ' de ' + G.maxEjercitos() + '.' : (hero ? 'No quedan tribunos libres: solo puede partir el ejército con el general.' : 'No quedan tribunos libres: ningún ejército más puede partir.')) + '</div>'; }
   if (hero) h += '<label class="chk"><input type="checkbox" id="pk-hero" checked> ' + D.GUERRA_ICON.aguila + ' El general acompaña al ejército</label>';
   if (!own) { const bo = G.botin(to); h += '<label class="chk"><input type="checkbox" id="pk-saq"> 💰 Solo saquear, sin conquistar: las tropas vuelven</label><div class="pw">Botín: ' + D.RES.map(r => bo[r] + ' ' + D.RES_ICON[r]).join(' · ') + '</div>'; }
@@ -1946,7 +1959,7 @@ function showSalir(cid, eid) {
   h += sal.sitios.map(x => { const ch = x.ok && primero ? ' checked' : ''; if (x.ok) primero = false; return '<label class="chk"><input type="radio" name="sl-sitio" value="' + x.id + '" data-ap="' + (x.apostable ? 1 : 0) + '"' + (x.ok ? '' : ' disabled') + ch + '> <span><b>' + esc(x.n) + '</b> · ' + D.RASGOS[x.r] + (x.ok ? '' : '<br><small>' + esc(x.motivo) + '</small>') + '</span></label>'; }).join('');
   h += '<label class="chk"><input type="checkbox" id="sl-apostar"> 🌿 Apostar: esconderse (solo en bosque o loma)</label>';
   h += elijo ? '<label class="chk"><span>Hora&nbsp;</span><select id="sl-hora"><option value="">Lo que venga</option><option value="amanecer">Amanecer</option><option value="mediodia">Mediodía</option><option value="atardecer">Atardecer</option>' + (sal.niebla ? '<option value="niebla">Amanecer con niebla</option>' : '') + '<option value="noche" hidden>Noche (solo con emboscada)</option></select></label>' : '<div class="pw">La hora sale al azar (ajuste de la partida).</div>';
-  h += ks.map(k => '<div class="pick"><div class="pt">' + pt(k) + '</div><div><label><span>' + D.UNITS[k].n + '</span><span><b id="pv-' + k + '">' + c.units[k] + '</b> / ' + c.units[k] + '</span></label><input type="range" min="0" max="' + c.units[k] + '" value="' + c.units[k] + '" data-k="' + k + '"></div></div>').join('');
+  h += contingente(c,ks);
   if (hero) h += '<label class="chk"><input type="checkbox" id="pk-hero" checked> ' + D.GUERRA_ICON.aguila + ' El general acompaña al ejército</label>';
   h += '<div class="acts"><button class="btn ghost" data-act="close">Cancelar</button><button class="btn" data-act="salirgo" data-v="' + cid + '" data-m="' + eid + '">Salir a esperarlo</button></div>';
   modal(h); pickUpdate();
@@ -1954,8 +1967,31 @@ function showSalir(cid, eid) {
   if (ap && nn) ap.addEventListener('change', () => { nn.hidden = !ap.checked; nn.disabled = !ap.checked; if (!ap.checked && $('sl-hora').value === 'noche') $('sl-hora').value = ''; });
 }
 function pickUnits() { const u = {}; document.querySelectorAll('#mbox input[type=range]').forEach(i => { u[i.dataset.k] = +i.value; }); return u; }
-function pickUpdate() { const u = pickUnits(); for (const k in u) { const e = $('pv-' + k); if (e) e.textContent = u[k]; } const p = $('pk-pw'); if (p) p.textContent = G.power(u); }
-$('mbox').addEventListener('input', pickUpdate);
+function pickUpdate(ev){
+  const el=$('mbox').querySelector('.pk-ej');if(!el)return;
+  const entrada=ev?.target, clave=entrada?.dataset.cantidad;
+  if(clave)$('pk-'+clave).value=Math.floor(Number(entrada.value)||0);
+  const u=pickUnits(),lineas={Infantería:0,Lanzas:0,Tiradores:0,Caballería:0,Elefantes:0};
+  let total=0,tipos=0,disponibles=0;
+  for(const [k,n] of Object.entries(u)){
+    const campo=$('pv-'+k);
+    if(!campo)continue;
+    if(k!==clave||ev.type==='change'||Number(campo.value)!==n)campo.value=n;
+    disponibles+=Number(campo.max);total+=n;if(n>0)tipos++;
+    const fila={spear:'Lanzas',rng:'Tiradores',cav:'Caballería',ele:'Elefantes'}[D.UNITS[k].cls]||'Infantería';
+    lineas[fila]+=n;
+  }
+  el.querySelector('.pk-cuantos').textContent=total+' soldados · '+tipos+(tipos===1?' tipo':' tipos')+' · Quedan '+(disponibles-total)+' en la ciudad';
+  el.querySelector('.pk-lineas').textContent=Object.entries(lineas).filter(([,n])=>n).map(([k,n])=>k+' '+n).join(' · ');
+  const p=$('pk-pw');if(p)p.textContent=G.power(u);
+}
+$('mbox').addEventListener('input',pickUpdate);
+$('mbox').addEventListener('change',pickUpdate);
+$('mbox').addEventListener('click',ev=>{
+  const b=ev.target.closest('[data-fraccion]');if(!b)return;
+  for(const r of $('mbox').querySelectorAll('.pk-ej input[type=range]'))r.value=Math.floor(r.max*Number(b.dataset.fraccion));
+  pickUpdate();
+});
 
 /* ---------- batalla ---------- */
 function sideHtml(sd) {
@@ -2004,7 +2040,12 @@ function iniciaNueva2(info, pl, resto) {
   /* CG4b: el choque es la misma batalla de Escaramuzas (js/simulador.js): la hoja «Jugar en vivo / Batalla rápida / Resolver» (js/ui-batalla-rapida.js)
      y el mando en vivo (js/ui-mando.js). Se guarda a mitad (cfg.guardar → G.guardarGuerra) para retomarla si se recarga la página; al acabar se borra. */
   const fin = estM => r => { G.borrarGuerra(); endBattle(G.resultadoNueva(info, r, estM)); };
-  const cfgDe = (ch, estM) => { const c = Object.assign(G.cfgSim(info, ch), { guardar: S => G.guardarGuerra(info, S, estM) }); c.S = window.Simulador.crear(c); if (G.tienePlan() && window.Pizarra) window.Pizarra.aplicar(c.S, G.planPendiente()); return c; };   // JG1: con plan, Roma forma como en la pizarra   // el estado ya creado lleva los modificadores y el tribuno de la campaña (UIMando y la hoja usan cfg.S)
+  const cfgDe = (ch, estM) => {
+    const c = Object.assign(G.cfgSim(info, ch), { desplegar: !resto, guardar: S => G.guardarGuerra(info, S, estM) });
+    c.S = window.Simulador.crear(c);
+    if (G.tienePlan() && window.Pizarra) window.Pizarra.aplicar(c.S, G.planPendiente());
+    return c;
+  };
   if (!window.UIMando || !window.Simulador) { UI.nueva = false; toast('No se ha podido cargar la batalla.', 'bad'); battlePrompt(); return; }
   if (resto) { window.UIMando.abrir(Object.assign(cfgDe(null, resto.estM), { S: resto.estado }), fin(resto.estM)); return; }
   const alChoque = (ch, estM, volver) => {
@@ -2262,7 +2303,16 @@ showMenu(); requestAnimationFrame(frame);
 // MR3b: se cuentan uno a uno para la barra de la pantalla de carga (Carga, js/carga.js); la portada se va con el menú y los modelos
 const CG = window.Carga || { fase() { }, progreso() { }, menuListo() { }, todoListo() { } }, cuenta = { n: 0, t: 0, i: 0, u: false, c: false };
 const unoMas = () => { cuenta.n++; if (cuenta.i >= 2) CG.progreso(cuenta.n, cuenta.t); else CG.fase('Soldados y edificios', 60); };   // la cuenta, cuando se sabe el total (los dos índices)
-const finCarga = () => { if (cuenta.u && cuenta.c) CG.todoListo(); };
+const finCarga = () => {
+  if (!cuenta.u || !cuenta.c) return;
+  CG.todoListo();
+  const consulta=new URLSearchParams(location.search),batalla=consulta.get('batalla');
+  if(batalla==='aliados'||batalla==='heraclea'){
+    BTL.abrir({init:{pt,escudoSvg,campoPrev}});
+    if(batalla==='heraclea')BTL.heraclea(consulta.get('bando'),consulta.get('vista')==='choque',consulta.get('vista')==='duelo');
+    else BTL.aliados();
+  }
+};
 CG.fase('Dibujando el mapa', 45); CG.menuListo();
 loadIndex().then(idx => { const ks = Object.keys(idx); cuenta.t += ks.length; cuenta.i++; return Promise.all(ks.map(k => preload([k]).then(unoMas, unoMas))); }).then(() => { UI.dirty = true; cuenta.u = true; finCarga(); }, () => { cuenta.u = true; finCarga(); });
 loadStaticIndex().then(idx => { const ks = Object.keys(idx).filter(k => !k.startsWith('__')); cuenta.t += ks.length + 1; cuenta.i++; return Promise.all([...ks.map(k => preloadStatic([k]).then(unoMas, unoMas)), loadGroundTextures().then(unoMas, unoMas)]); }).then(() => {

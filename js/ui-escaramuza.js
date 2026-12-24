@@ -196,6 +196,18 @@ export function asculo(bando) {
   return { semilla: (Math.random() * 1e9) >>> 0, campo: 'mixto', fac: el, pueblo: yo, ejercitos, escenario: 'asculo' };
 }
 
+// Heraclea, tras el cruce del Siris (Plutarco, Pirro 16–17).
+// Escala jugable. La distribución y el momento de soltar la reserva son de juego.
+export function heraclea(bando='roma'){
+  const roma={hastati:960,principes:480,triarii:240,velites:240,equites:240};
+  const epiro={falange:960,hoplitas:600,peltastas:240,tesalios:240,elefantes:20};
+  const pirro=bando==='pirro';
+  const ejercitos=pirro?[epiro,roma]:[roma,epiro];
+  ejercitos.pueblos=pirro?['epiro','roma']:['roma','epiro'];
+  ejercitos.pueblo=ejercitos.pueblos[0];
+  return {semilla:280,escenario:'heraclea',campo:'rio',pueblo:ejercitos.pueblo,fac:ejercitos.pueblos[1],ejercitos};
+}
+
 /* ---------- pintar ---------- */
 const col = p => (Dt().FACTIONS[p] || { col: '#555' }).col;
 function retrato(t, p) {

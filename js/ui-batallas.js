@@ -9,7 +9,8 @@ import * as ESC from './ui-escaramuza.js';
 const A = () => ESC.API, S = () => ESC.API.S(), Dt = () => window.DATA;
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const den = n => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
-const ARTE = { escaramuza: 'assets/batallas/escaramuza.jpg', asculo: 'assets/batallas/asculo.jpg' };
+const ARTE = { aliados:'assets/batallas/aliados.jpg', escaramuza: 'assets/batallas/escaramuza.jpg', asculo: 'assets/batallas/asculo.jpg' };
+ARTE.heraclea='assets/batallas/heraclea.jpg';
 const CONSEJOS = [
   'Toca un manípulo tuyo y luego el sitio: allí marcha. Toca un enemigo: carga.',
   'Antes de empezar puedes mover y girar tus tropas. Nada se mueve hasta «Al combate».',
@@ -67,9 +68,11 @@ function alToque(e) {
     case 'fquita': { const e2 = S().ej[V.ficha.l], kk = e2[Z.clave(V.ficha.t, V.vet)] ? Z.clave(V.ficha.t, V.vet) : Object.keys(e2).find(q => Z.base(q) === V.ficha.t);
       if (kk) ESC.accion('baja:' + V.ficha.l + ',' + kk); break; }
     case 'go': return empieza(ESC.batalla(), 'escaramuza');
+    case 'aliados': return aliados();
+    case 'heraclea': return heraclea(x,x==='choque');
+    case 'otra': if(V.ultimo==='heraclea')return heraclea(V.bando); if(V.ultimo==='aliados')return aliados(); V.pant = V.ultimo === 'asculo' ? 'asculo' : 'mesa'; break;
     case 'asc': return empieza(ESC.asculo(x), 'asculo');
     case 'rapida': case 'resolver': return rapida(k);
-    case 'otra': V.pant = V.ultimo === 'asculo' ? 'asculo' : 'mesa'; break;
     default: ESC.accion(v);   /* sube, baja, bolsa, dif, gusto, campo, tipico, vacia, guarda, carga, borra: las reglas de siempre */
   }
   if (!V.aviso) V.aviso = S().aviso || '';
@@ -89,8 +92,15 @@ const fondo = (img, cls) => '<div class="bt-fondo ' + (cls || '') + '" style="ba
 const cab = (titulo, vuelve) => '<header class="bt-cab"><button class="bt-atras" data-bt="' + (vuelve ? 'atras' : 'salir') + '"><i aria-hidden="true">‹</i>' + (vuelve ? 'Batallas' : 'Menú') + '</button><h1>' + titulo + '</h1><span></span></header>';
 
 function portada() {
-  return fondo(ARTE.escaramuza, 'bt-lento') + cab('Batallas') +
+  return fondo('assets/batallas/noche.jpg', 'bt-lento') + cab('Batallas') +
     '<main class="bt-caminos">' +
+    '<section class="bt-camino bt-siris" style="background-image:linear-gradient(90deg,#09121cf5 0%,#09121ca6 45%,#09121c22),url('+ARTE.heraclea+')">' +
+      '<div><small>Lucania · 280 a. C.</small><h2>Heraclea</h2><p>Roma ha cruzado el Siris. Pirro aguarda con la falange y veinte elefantes.</p></div>' +
+      '<div class="bt-siris-acciones"><button data-bt="heraclea:roma">Mandar Roma</button><button data-bt="heraclea:pirro">Ser Pirro</button><button data-bt="heraclea:choque">Ver el choque</button></div></section>' +
+    '<button class="bt-camino bt-aliados" data-bt="aliados"><span class="bt-cam-img" style="background-image:url(' + ARTE.aliados + ')"></span>' +
+      '<span class="bt-cam-tx"><small>Ejército mixto · 4.200 soldados</small><b>La legión aliada</b><em>Despliega seis tipos de tropa. Frena al enemigo con los hoplitas y envuelve sus alas con la caballería.</em><span class="bt-cam-go">Organizar el ejército</span></span></button>' +
+    '<a class="bt-camino bt-noche" href="atenas.html?reto=noche"><span class="bt-cam-img" style="background-image:url(assets/batallas/noche.jpg)"></span>' +
+      '<span class="bt-cam-tx"><small>Combate cercano · 4 modos</small><b>El paso del Ática</b><em>Elige tropas para una escolta, un asalto, el estandarte o un duelo personal.</em><span class="bt-cam-go">Librar batalla</span></span></a>' +
     '<button class="bt-camino" data-bt="pant:mesa"><span class="bt-cam-img" style="background-image:url(' + ARTE.escaramuza + ')"></span>' +
       '<span class="bt-cam-tx"><small>A tu medida</small><b>Escaramuza</b><em>Elige dos pueblos, compra cada ejército tropa a tropa, colócalo en el campo y lucha.</em><span class="bt-cam-go">Montar la batalla</span></span></button>' +
     '<button class="bt-camino" data-bt="pant:asculo"><span class="bt-cam-img" style="background-image:url(' + ARTE.asculo + ')"></span>' +
@@ -195,16 +205,33 @@ function ficha() {
 }
 
 /* ---------- carga y batalla ---------- */
+export function heraclea(bando,choque=false,cuerpo=false){
+  V.bando=bando==='pirro'?'pirro':'roma';
+  empieza({...ESC.heraclea(V.bando),choque:choque||cuerpo,cuerpo},'heraclea');
+}
+export function aliados(){
+  const ejercitos=[{hastati:720,hoplitas:480,triarii:240,galos:240,velites:240,equites:180},
+    {galos:1080,hoplitas:480,hastati:360,jinetes:180}];
+  ejercitos.pueblos=['roma','galos'];
+  empieza({ejercitos,semilla:987,pueblo:'roma',fac:'galos',campo:'llano'},'aliados');
+}
+
 function empieza(e, arte) {
   if (arte === 'escaramuza' && !ESC.listo()) { V.aviso = 'Los dos bandos necesitan tropas.'; return pinta(); }
   if (!window.UIMando) { V.aviso = 'No se ha podido cargar la batalla.'; return pinta(); }
   const Z = A(), fac = (Dt().FACTIONS || {})[e.fac] || {};
   V.ultimo = arte; V.carga = { arte, t: Z.NOMBRE[e.pueblo] + ' contra ' + Z.NOMBRE[e.fac], sub: (e.escenario === 'asculo' ? 'Ásculo, 279 a.C. · ' : '') + Z.CAMPOS[e.campo], pc: 4, consejo: CONSEJOS[(Math.random() * CONSEJOS.length) | 0] };
+  if(arte==='heraclea'){
+    V.carga.t='Heraclea';
+    V.carga.sub='Río Siris · 280 a. C. · '+(e.pueblo==='roma'?'Roma':'Epiro');
+    V.carga.consejo=e.choque?'Q y E cambian la altura. Pulsa V para volver al mando.':
+      e.pueblo==='roma'?'Rodea la falange y guarda lanceros para los elefantes.':'Protege los flancos. Los elefantes esperan en reserva hasta el choque.';
+  }
   V.pant = 'carga'; pinta();
-  const cfg = { semilla: e.semilla, ejercitos: e.ejercitos, campo: e.campo, col: fac.col, desplegar: true };
+  const cfg = { semilla: e.semilla, ejercitos: e.ejercitos, campo: e.campo, col: fac.col, desplegar: true, escenario:e.escenario, choque:e.choque, cuerpo:e.cuerpo };
   const fin = r => { const B = r && r.estado; V.res = { R: (B && B.resultado) || { como: 'retirada', motivo: '', t: 0, bajas: [0, 0], inicial: [0, 0] }, yo: e.pueblo, el: e.fac }; V.pant = 'res'; el.hidden = false; pinta(); };
   setTimeout(() => {   /* deja pintar la carga antes de que el motor ocupe el procesador */
-    try { window.UIMando.abrir(cfg, fin); } catch (x) { V.pant = arte === 'asculo' ? 'asculo' : 'mesa'; V.aviso = 'No se ha podido cargar la batalla.'; pinta(); return; }
+    try { window.UIMando.abrir(cfg, fin); } catch (x) { V.pant = arte==='heraclea'?'portada':arte === 'asculo' ? 'asculo' : 'mesa'; V.aviso = 'No se ha podido cargar la batalla.'; pinta(); return; }
     clearInterval(cargaT); const t0 = Date.now();
     cargaT = setInterval(() => {
       const m = window.__mn, ya = m && m.lista, fuera = m && m.cerrado;

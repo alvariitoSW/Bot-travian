@@ -28,7 +28,7 @@ export const MURO = {
   vAndar: 1.1, vFalange: 0.7, vEmpuje: 0.5, vEmpujeLarga: 0.8,   /* VIVA-2 (solo larga): la línea gana y pierde metros en cada oleada; viva.js puede ablandar el muelle de un bloque (b.muelleViva) en su crisis */ vCorre: 3.4, vHombre: 1.5,
   muelle: 0.35,                                 /* lo que une una columna a sus vecinas (más bajo: la línea se comba más) */
   rompe: 0.2, vacila: 0.4, cadaFila: 0.5, bajasLarga: 1.4,   /* ING1 (solo { larga: true }): las bajas pesan menos de fondo porque cada caído ya resta de golpe por su motivo («cae el de al lado», viva.js) */       /* moral con la que se rompe y con la que la última fila vacila; s entre fila y fila al huir */
-  falange: { dura: 14, recarga: 9, empuje: 1.3, defensa: 12 },
+  falange: TROPAS.hoplita.habilidad,
   aprieta: 0.9, hueco1: 1.3, enFila: 0.86,                                /* m entre filas cuando la columna empuja trabada (ōthismos) */
   relevo: 0.45                                  /* vida por debajo de la que el de la primera fila pide relevo */
 };
@@ -42,9 +42,9 @@ export function crearBatalla({ semilla = 1, bloques = [], tu = null, vivo = fals
   const rnd = crearAzar(semilla), rnd2 = crearAzar((semilla * 7919 + 104729) >>> 0), H = [], BL = [], porId = new Map();
   const B = { t: 0, larga: !!larga, hombres: H, bloques: BL, eventos: [], D: vivo ? Object.assign({}, DUELO, VIVO) : DUELO };   /* CERCA-1: vivo = el duelo jugable, con amago, tanteo y ritmo irregular */
   for (const o of bloques) {
-    const tropa = TROPAS[o.tropa || 'hoplita'], b = { id: o.id, bando: o.bando, tropa, tropaV: tropa, frente: o.frente, filas: o.filas, total: o.frente * o.filas,
+    const tropa = TROPAS[o.tropa || 'hoplita'], habilidad = tropa.habilidad, b = { habilidad, id: o.id, bando: o.bando, tropa, tropaV: tropa, frente: o.frente, filas: o.filas, total: o.frente * o.filas,
       x: o.x, z: o.z, yaw: o.yaw || 0, x0: o.x, z0: o.z, cols: [], orden: { avance: 0, giro: 0 }, postura: 'normal', tPostura: -99, moral: 1, causa: 'firme',
-      roto: false, tRoto: null, muertos: 0, huidos: 0, terreno: 0, tropaF: Object.assign({}, tropa, { defensa: tropa.defensa + MURO.falange.defensa }) };
+      roto: false, tRoto: null, muertos: 0, huidos: 0, terreno: 0, tropaF: Object.assign({}, tropa, { defensa: tropa.defensa + habilidad.defensa, ataque: tropa.ataque + (habilidad.ataque || 0) }) };
     for (let c = 0; c < b.frente; c++) b.cols.push({ d: 0, ids: [], tChoque: null, trabada: null, empuje: 0 });
     for (let f = 0; f < b.filas; f++) for (let c = 0; c < b.frente; c++) {
       const id = b.id + ':' + f + ':' + c, h = { id, bando: b.bando, bloque: b, col: c, fila: f, x: 0, z: 0, vx: 0, vz: 0, yaw: b.yaw, tropa, escudoTipo: tropa.escudo,
@@ -102,7 +102,7 @@ export function crearBatalla({ semilla = 1, bloques = [], tu = null, vivo = fals
     const o = b.orden.avance, kOrden = b.roto ? 0 : o > 0.1 ? 1 + 0.25 * o : o < -0.1 ? 0.5 : 0.85;
     const cab = col.ids[0], kCab = cab.recula > B.t || cab.vida < MURO.relevo ? 0.7 : 1;
     const carga = col.tChoque != null && B.t - col.tChoque < 10 && col.cargaba ? 1 + b.tropa.carga / 100 * (1 - (B.t - col.tChoque) / 10) : 1;
-    return Math.sqrt(Math.min(8, vivos)) * (1 - 0.5 * cans) * (b.postura === 'falange' ? MURO.falange.empuje : 1) * (0.6 + 0.4 * Math.min(1, b.moral / 0.7)) * kOrden * kCab * carga * (B.larga && col.kViva != null ? col.kViva : 1);   /* VIVA-2: con { larga: true }, js/batalla/viva.js da a cada columna su ímpetu (oleadas, aliento); sin la opción vale 1 */
+    return Math.sqrt(Math.min(8, vivos)) * (1 - 0.5 * cans) * (b.postura !== 'normal' ? b.habilidad.empuje : 1) * (0.6 + 0.4 * Math.min(1, b.moral / 0.7)) * kOrden * kCab * carga * (B.larga && col.kViva != null ? col.kViva : 1);   /* VIVA-2: con { larga: true }, js/batalla/viva.js da a cada columna su ímpetu (oleadas, aliento); sin la opción vale 1 */
   }
 
   /* ---------- el bloque: columnas, empuje, giro ---------- */
@@ -119,10 +119,11 @@ export function crearBatalla({ semilla = 1, bloques = [], tu = null, vivo = fals
     }); }
     for (const b of BL) {
       const [Fx, Fz] = fr(b.yaw); let trabadas = 0;
-      const vel = (b.postura === 'falange' ? MURO.vFalange : MURO.vAndar) * b.orden.avance;
+      const fijo = b.postura !== 'normal' && b.habilidad.fijo;
+      const vel = fijo ? 0 : (b.postura === 'falange' ? MURO.vFalange : MURO.vAndar) * b.orden.avance;
       b.cols.forEach(col => {
         if (b.roto) return;
-        if (col.nEmp) { trabadas++; col.d += (col.empuje / col.nEmp + (b.orden.avance < -0.1 ? 0.3 * b.orden.avance : 0) - (col.cede || 0)) * dt; return; }
+        if (col.nEmp) { trabadas++; col.d += ((fijo ? Math.min(0, col.empuje) : col.empuje) / col.nEmp + (b.orden.avance < -0.1 ? 0.3 * b.orden.avance : 0) - (col.cede || 0)) * dt; return; }
         col.tChoque = null; let v = vel; const cab = col.ids[0];
         if (cab && v > 0) { const [o, d] = delanteDe(cab); if (o) v = Math.min(v, Math.max(0, (d - MURO.contacto) * 1.5)); }
         /* OB-P1v10c · CIERRA EL HUECO: si cae el de enfrente y el que da el paso al frente se queda tras el cuerpo, la columna parada (sin orden de
@@ -142,10 +143,10 @@ export function crearBatalla({ semilla = 1, bloques = [], tu = null, vivo = fals
       let m = 0, n = 0; for (const col of b.cols) if (col.ids.length) { m += col.d; n++; } if (n) { m /= n; b.x += Fx * m; b.z += Fz * m; for (const col of b.cols) col.d -= m; }
       if (!b.roto && trabadas < 2 && b.orden.giro) b.yaw += b.orden.giro * 0.35 * dt;
       b.terreno = b.xC == null ? 0 : (b.x - b.xC) * Fx + (b.z - b.zC) * Fz;   /* el suelo ganado (+) o perdido (−) desde el choque */
-      if (b.postura === 'falange' && B.t - b.tPostura > MURO.falange.dura) ponPostura(b, 'normal');
+      if (b.postura !== 'normal' && B.t - b.tPostura > b.habilidad.dura) ponPostura(b, 'normal');
     }
   }
-  function ponPostura(b, p) { b.postura = p; b.tPostura = B.t; b.tropaV = p === 'falange' ? b.tropaF : b.tropa; for (const h of H) if (h.bloque === b) h.tropa = b.tropaV; }
+  function ponPostura(b, p) { b.postura = p; b.tPostura = B.t; b.tropaV = p !== 'normal' ? b.tropaF : b.tropa; for (const h of H) if (h.bloque === b) h.tropa = b.tropaV; }
 
   /* ---------- los hombres: andan a su puesto, nadie se mete en nadie ---------- */
   function mueveHombres(dt) {
@@ -290,7 +291,7 @@ export function crearBatalla({ semilla = 1, bloques = [], tu = null, vivo = fals
     return true;
   }
   function resuelve(h) {
-    const r = porId.get(h.d.rival), t = B.t; h.golpes++; h.cansancio = Math.min(1, h.cansancio + ARMAS.hasta.cansa);
+    const r = porId.get(h.d.rival), t = B.t; h.golpes++; h.cansancio = Math.min(1, h.cansancio + ARMAS[h.tropa.arma].cansa);
     if (!r || !r.vivo || r.huye || Math.hypot(r.x - h.x, r.z - h.z) > h.tropa.alcance + 0.4) { h.d = { fase: 'recupera', hasta: t + DUELO.recupera }; ev({ tipo: 'golpe', de: h.id, a: r ? r.id : null, res: 'aire', resp: 'aire' }); return; }
     h.cargaK = h.bloque.cols[h.col].cargaba && h.bloque.cols[h.col].tChoque != null && t - h.bloque.cols[h.col].tChoque < 10 ? h.tropa.carga / 100 * (1 - (t - h.bloque.cols[h.col].tChoque) / 10) : 0;
     const R = h.mortal === r.id ? { res: 'muerte', dano: 1 } : impacto(h, r, rnd); h.mortal = null;
@@ -350,8 +351,21 @@ export function crearBatalla({ semilla = 1, bloques = [], tu = null, vivo = fals
     return B.eventos;
   };
   B.orden = (id, o) => { const b = bloque(id); if (b) Object.assign(b.orden, o); };
-  B.habilidad = id => { const b = bloque(id); if (!b || b.roto) return false; if (b.postura === 'falange') { ponPostura(b, 'normal'); return true; } if (B.t - b.tPostura < MURO.falange.recarga && b.tPostura > 0) return false; ponPostura(b, 'falange'); return true; };
-  B.recarga = id => { const b = bloque(id); if (!b) return 1; if (b.postura === 'falange') return 1 - (B.t - b.tPostura) / MURO.falange.dura; return Math.max(0, 1 - (B.t - b.tPostura) / MURO.falange.recarga) * (b.tPostura > 0 ? -1 : 0); };
+  B.habilidad = id => {
+    const b = bloque(id);
+    if (!b || b.roto) return false;
+    if (b.postura !== 'normal') { ponPostura(b, 'normal'); return true; }
+    if (B.recarga(id) < 0) return false;
+    ponPostura(b, b.habilidad.id);
+    return true;
+  };
+  B.recarga = id => {
+    const b = bloque(id);
+    if (!b) return 1;
+    const dt = B.t - b.tPostura;
+    if (b.postura !== 'normal') return Math.max(0, 1 - dt / b.habilidad.dura);
+    return Math.min(0, dt / b.habilidad.recarga - 1);
+  };
   B.bloque = bloque; B.puesto = puesto; B.porId = id => porId.get(id); B.rivalDe = rivalDe;
   /* para las pruebas y para forzar momentos en la página: cansar o vaciar columnas, forzar la moral, matar a un hombre */
   B.forzar = {

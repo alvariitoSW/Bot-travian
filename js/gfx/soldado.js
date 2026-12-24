@@ -40,6 +40,18 @@ export const NIVELES = ['', '_lejos', '_muylejos', '_fondo'];
 
 const V_CAB = `attribute vec4 aSkinI; attribute vec4 aSkinW; attribute float aSet;
 attribute vec3 aCuadro; attribute vec4 aVar; attribute float aMuestra;
+#ifdef AQVILA_CONTACTOS
+  attribute vec4 aDesvio; attribute vec3 aPuno; attribute vec4 aPies; uniform vec4 uPiernas;
+  /* el pie clavado: la pierna se inclina desde la cadera hasta donde pisa. Cada par guarda avance de lado (con lo que se alza, en cuartos de cm) y de frente */
+  vec3 pisar(float a, float z){ float n = floor(a * 0.5 + 0.5); return vec3(a - 2.0 * n, n * 0.0025, abs(z) > 0.9 ? 0.0 : z); }
+  float deLa(vec2 r){ vec4 d = step(vec4(r.x - 0.5), aSkinI) * step(aSkinI, vec4(r.y + 0.5)); return dot(d, aSkinW); }
+  vec3 apoyo(float y){ return aSet > 0.5 ? vec3(0.0) : (pisar(aPies.x, aPies.y) * deLa(uPiernas.xy) + pisar(aPies.z, aPies.w) * deLa(uPiernas.zw)) * clamp((0.88 - y) / 0.79, 0.0, 1.0); }
+#else
+  #define aDesvio vec4(0.0)
+  #define aPuno vec3(0.0)
+  #define apoyo(y) vec3(0.0)
+#endif
+vec3 desviar(vec3 v){return v+2.0*cross(aDesvio.xyz,cross(aDesvio.xyz,v)+aDesvio.w*v);}
 uniform sampler2D uHuesos; uniform vec4 uCab; uniform vec3 uTiroC; uniform vec3 uTiroN; varying vec4 vVar; varying vec3 vObj;
 mat4 hueso(float h, int f) { int x = int(h + 0.5) * 3; vec4 a = texelFetch(uHuesos, ivec2(x, f), 0), b = texelFetch(uHuesos, ivec2(x + 1, f), 0), c = texelFetch(uHuesos, ivec2(x + 2, f), 0);
   return mat4(vec4(a.x, b.x, c.x, 0.0), vec4(a.y, b.y, c.y, 0.0), vec4(a.z, b.z, c.z, 0.0), vec4(a.w, b.w, c.w, 1.0)); }
@@ -97,8 +109,8 @@ function parche(mat, u, ligero) {
   mat.onBeforeCompile = sh => {
     Object.assign(sh.uniforms, u);
     sh.vertexShader = V_CAB + sh.vertexShader
-      .replace('#include <beginnormal_vertex>', V_SK + '\n vec3 objectNormal = normalize(mat3(sk) * n0);')
-      .replace('#include <begin_vertex>', '\n vec3 transformed = (sk * vec4(pcab, 1.0)).xyz * oculto; vVar = aVar; vObj = pcab;');
+      .replace('#include <beginnormal_vertex>', V_SK + '\n bool desv = aSet > 0.5 && aSet < 2.5 && aDesvio.w > 0.0; vec3 objectNormal = normalize(mat3(sk) * n0); if(desv) objectNormal=desviar(objectNormal);')
+      .replace('#include <begin_vertex>', '\n vec3 transformed = (sk * vec4(pcab, 1.0)).xyz; if(desv) transformed=aPuno+desviar(transformed-aPuno); transformed+=apoyo(position.y); transformed*=oculto; vVar = aVar; vObj = pcab;');
     sh.fragmentShader = F_CAB + sh.fragmentShader.replace('#include <map_fragment>', ligero ? F_COLOR_L : F_COLOR)
       /* el sol de refilón en el metal salía blanco puro (el cubrenuca del yelmo): el brillo tiene tope y conserva su color */
       .replace('#include <opaque_fragment>', '{ float bri = max(outgoingLight.r, max(outgoingLight.g, outgoingLight.b)), top = ' + (ligero ? '0.7' : 'mix(0.7, 0.3, metalnessFactor)') + '; if (bri > top) outgoingLight *= (top + (bri - top) * 0.08) / bri; }\n#include <opaque_fragment>');
@@ -167,6 +179,8 @@ async function uno(nombre, o, eq = null, eq0 = false) {   /* eq0: lo pide la bat
     uTiroC: { value: new THREE.Vector3(...((j.tiro && j.tiro.c) || [0, 0, 0])) }, uTiroN: { value: new THREE.Vector3(...((j.tiro && j.tiro.n) || [0, 1, 0])) } };
   { const ic = j.huesos.indexOf('head'), si = g.attributes.aSkinI, sw = g.attributes.aSkinW, po = g.attributes.position; let y0 = 9, z0 = 9, z1 = -9;      // pivote: la base del cráneo
     for (let i = 0; i < n; i++) if (si.getX(i) === ic && sw.getX(i) > 0.9) { y0 = Math.min(y0, po.getY(i)); z0 = Math.min(z0, po.getZ(i)); z1 = Math.max(z1, po.getZ(i)); } if (ic >= 0 && y0 < 9) u.uCab.value.set(0, y0 + 0.03, (z0 + z1) / 2 - 0.02, ic); }
+  { const r = l => { const k = j.huesos.map((h, i) => /^(upperleg0[12]|lowerleg0[12]|foot)\./.test(h) && h.endsWith(l) ? i : -1).filter(i => i >= 0); return k.length ? [Math.min(...k), Math.max(...k)] : [-9, -9]; };
+    u.uPiernas = { value: new THREE.Vector4(...r('.L'), ...r('.R')) }; }
   const ligero = LIGEROS && !!eq0 && /_(muylejos|fondo)$/.test(nombre); if (ligero) dosHuesos(g);
   const mat = ligero ? parche(new THREE.MeshLambertMaterial({ map: color || null, color: new THREE.Color(color ? '#ffffff' : '#b8926e').multiplyScalar(1.18), side: THREE.DoubleSide, alphaTest: 0.5 }), u, true) : parche(new THREE.MeshStandardMaterial({ map: color || null, color: color ? '#ffffff' : '#b8926e', normalMap: normal || null, roughnessMap: orm || null, metalnessMap: orm || null, aoMap: orm || null,
     roughness: orm ? 1 : 0.75, metalness: orm ? 1 : 0, side: THREE.DoubleSide, alphaTest: 0.5 }), u);
@@ -197,6 +211,21 @@ export async function cargarSoldado(nombre, paleta, { equipo = false } = {}) {  
     if (hechos.some(h => h.status !== 'fulfilled')) { soltarSoldado({ niveles: niveles.filter(Boolean) }); return null; }   /* si falla un nivel, se sueltan los que sí cargaron */
     if (eq) try { equipar(niveles, eq, o); } catch (e) { console.warn('[UNA-2] sin equipo', nombre, e); }
     if (equipo) try { await ponPosturas(nombre, niveles); } catch (e) { console.warn('[UNA-5] sin posturas', nombre, e); }
+    if(eq?.manos&&nombre==='hoplita'){
+      // Dejar sitio a los dedos entre la empuñadura y el bronce. Medir
+      // la normal en la malla fina y mantener el ajuste al cambiar de nivel.
+      const fino=niveles[0],piezas=verticesDe(fino.j,fino.idx0);
+      const centro=ids=>ids.reduce((v,i)=>v.add(new THREE.Vector3().fromBufferAttribute(fino.geo.attributes.position,i)),new THREE.Vector3()).divideScalar(ids.length);
+      if(piezas.escudo_frente?.length&&piezas.escudo_dorso?.length){
+        const paso=centro(piezas.escudo_frente).sub(centro(piezas.escudo_dorso)).setLength(.048);
+        for(const nv of niveles){
+          const p=nv.geo.attributes.position,partes=verticesDe(nv.j,nv.idx0);
+          const tabla=new Set(Object.entries(partes).filter(([k])=>k.startsWith('escudo_')&&k!=='escudo_asa').flatMap(([,v])=>v));
+          for(const i of tabla)p.setXYZ(i,p.getX(i)+paso.x,p.getY(i)+paso.y,p.getZ(i)+paso.z);
+          p.needsUpdate=true;
+        }
+      }
+    }
     const s = niveles[0], c = s.j.clips, dur = k => c[k] ? (c[k].n - 1) / c[k].fps : 1;
     return { nombre, niveles, alto: s.alto, zw: zancada(s, 'andar'), zr: zancada(s, 'correr'), dw: dur('andar'), dr: dur('correr'), clips: c };
   } catch (e) { return null; }
@@ -240,7 +269,7 @@ async function ponPosturas(nombre, niveles) {
   for (const nv of niveles) {
     let crudo = nv.crudo, cuadros = crudo.length / (nv.j.huesos.length * 12); const nuevos = {}, mu = {};
     if (T) { const R = anadeTestudo(T, nv.j, crudo); crudo = R.crudo; cuadros = R.cuadros; Object.assign(nuevos, R.clips); for (const k in R.clips) mu[k] = (!(k === 'carga' && nombre === 'triario') && MUESTRA_T[nombre]) || (nv.j.muestra || {}).quieto || [[0, 1]]; nv.j.anchoE = T.anchoE; }
-    if (M && huesos36) { const R = anadeMocap(nv.j, crudo, { huesos: huesos36.j.huesos, crudo: M.crudo, clips: M.clips }, asta, undefined, escu); crudo = R.crudo; cuadros = R.cuadros; Object.assign(nuevos, R.clips); for (const k in R.clips) mu[k] = MUESTRA_T[nombre] || (nv.j.muestra || {}).guardia || (nv.j.muestra || {}).quieto || [[0, 1]]; }
+    if (M && huesos36) { const R = anadeMocap(nv.j, crudo, { huesos: huesos36.j.huesos, crudo: M.crudo, clips: M.clips }, asta, undefined, escu, Q ? Q.clips : {}); crudo = R.crudo; cuadros = R.cuadros; Object.assign(nuevos, R.clips); for (const k in R.clips) mu[k] = MUESTRA_T[nombre] || (nv.j.muestra || {}).guardia || (nv.j.muestra || {}).quieto || [[0, 1]]; }
     if (Q) { const R = anadeTestudo(Q, nv.j, crudo); crudo = R.crudo; cuadros = R.cuadros; Object.assign(nuevos, R.clips); Object.assign(mu, Q.muestra); if (Q.sueltos) crudo = huesosSueltos(nv, crudo, cuadros, Q, R.clips); }
     const nb = nv.j.huesos.length, tex = new THREE.DataTexture(crudo, nb * 3, cuadros, THREE.RGBAFormat, THREE.HalfFloatType);
     tex.minFilter = tex.magFilter = THREE.NearestFilter; tex.generateMipmaps = false; tex.needsUpdate = true;
@@ -323,11 +352,21 @@ export function soltarSoldado(S) { if (!S) return; for (const s of S.niveles) { 
 /* Una tropa: hasta cap hombres de un mismo soldado (un nivel) en una llamada. Cada cuadro: limpiar() y luego, por hombre,
    i = sig(), matriz en malla.instanceMatrix.array[i*16..], vars(i, [4 números 0–1]) y pose(i, clip, t, muestra). */
 const SUELTA = 1.1;   /* BT1: s del clip «morir» en que el arma de la mano deja de verse */
-export function tropa(s, cap) {
+export function tropa(s, cap, contactos=false) {
   const g = new THREE.BufferGeometry(); for (const k in s.geo.attributes) g.setAttribute(k, s.geo.attributes[k]); g.setIndex(s.geo.index);
   const cu = new THREE.InstancedBufferAttribute(new Float32Array(cap * 3), 3), va = new THREE.InstancedBufferAttribute(new Float32Array(cap * 4), 4), mu = new THREE.InstancedBufferAttribute(new Float32Array(cap), 1);
   cu.setUsage(THREE.DynamicDrawUsage); va.setUsage(THREE.DynamicDrawUsage); mu.setUsage(THREE.DynamicDrawUsage); g.setAttribute('aCuadro', cu); g.setAttribute('aVar', va); g.setAttribute('aMuestra', mu);
   const m = new THREE.InstancedMesh(g, s.mat, cap); m.castShadow = false; m.receiveShadow = false; m.frustumCulled = false; const ms = matSombra(s.u); m.customDepthMaterial = ms; m.count = 0;
+  // El muro clásico emplea los 16 atributos de WebGL para su propia IK.
+  // Reservar los del puño solo en las dos vistas que resuelven desvíos.
+  let giroArma,puno,pies;
+  if(contactos){
+    giroArma=new THREE.InstancedBufferAttribute(new Float32Array(cap*4),4).setUsage(THREE.DynamicDrawUsage);
+    puno=new THREE.InstancedBufferAttribute(new Float32Array(cap*3),3).setUsage(THREE.DynamicDrawUsage);
+    pies=new THREE.InstancedBufferAttribute(new Float32Array(cap*4),4).setUsage(THREE.DynamicDrawUsage);
+    g.setAttribute('aDesvio',giroArma);g.setAttribute('aPuno',puno);g.setAttribute('aPies',pies);
+    s.mat.defines={...s.mat.defines,AQVILA_CONTACTOS:1};s.mat.needsUpdate=true;
+  }
   m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.userData.nivel = s;   /* BT1: la medida de choques (bloque/fisica.js medirChoques) lee sus huesos */
   const M = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Vector3(1, 1, 1), p = new THREE.Vector3(), Y = new THREE.Vector3(0, 1, 0);
   /* UNA-2: yelmo y capa, hijos de la malla (entran en la escena con ella) y con las MISMAS matrices, cuadros y suerte de cada hombre */
@@ -338,7 +377,10 @@ export function tropa(s, cap) {
   const cuenta = () => { for (const x of extra) x.count = m.count; };
   const T = { malla: m, s,
     limpiar() { m.count = 0; cuenta(); for (const x of extra) if (x.userData.capa) x.userData.capa.limpiar(performance.now() / 1000); },
-    sig() { const i = m.count < cap ? m.count++ : -1; cuenta(); return i; },
+    sig() { const i = m.count < cap ? m.count++ : -1; cuenta(); if (giroArma && i>=0 && giroArma.getW(i)) { giroArma.setXYZW(i,0,0,0,0); giroArma.needsUpdate=true; } if (pies && i>=0 && (pies.getX(i)||pies.getY(i)||pies.getZ(i)||pies.getW(i))) { pies.setXYZW(i,0,0,0,0); pies.needsUpdate=true; } return i; },
+    /* lo que cada pie se aparta de su sitio en la postura: [de lado, arriba, de frente], en metros de figura */
+    pies(i, a, b) { if (!pies) return; const v = d => Math.max(-.45, Math.min(.45, d)), n = d => 2 * Math.round(Math.max(0, d) * 400); pies.setXYZW(i, v(a[0]) + n(a[1]), v(a[2]), v(b[0]) + n(b[1]), v(b[2])); pies.needsUpdate = true; },
+    desvia(i, centro, q) { puno.setXYZ(i,...centro); giroArma.setXYZW(i,...q); puno.needsUpdate=giroArma.needsUpdate=true; },
     /* matriz ya hecha (16 números, por columnas) */
     matriz(i, m16) { m.instanceMatrix.array.set(m16, i * 16); m.instanceMatrix.needsUpdate = true; if (i >= m.count) m.count = i + 1; cuenta(); },
     vars(i, v) { va.setXYZW(i, v[0], v[1], v[2], v[3]); va.needsUpdate = true; if (mo) { mo.setZ(i, v[2]); mo.setW(i, 1); mo.needsUpdate = true; } },
