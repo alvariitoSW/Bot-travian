@@ -45,7 +45,7 @@ export function crearParejas(cfg) {
   const libre = (f, Tv) => !f.du.mv || Tv >= f.du.mv.fin;
   /* a qué distancia se miden: la de la espada; si uno lleva lanza, la suya */
   const punta = p => { const c = cfg.clip(p, 'pica_baja'); return c && c.alcance ? (c.alcance[2] + 0.5) * cfg.escala(p) : 4.2 * T; };   /* contra la pica se está donde ella llega a fondo; para herir al que la lleva hay que meterse entre las astas (Livio 44.41, Pidna) */
-  const mide = (a, b) => (esPica(a) && !b.du.dentro) || (esPica(b) && !a.du.dentro) ? punta(esPica(a) ? a : b) : (cfg.lanza(a) || cfg.lanza(b) ? 2.3 : 1.95) * T;
+  const mide = (a, b) => (esPica(a) && !b.du.dentro) || (esPica(b) && !a.du.dentro) ? punta(esPica(a) ? a : b) : (cfg.lanza(a) || cfg.lanza(b) ? 2.5 : 1.95) * T;
 
   function emparejar(figs, Tv) {
     const L = [[], []], en2 = new Map();
@@ -70,7 +70,10 @@ export function crearParejas(cfg) {
   /* f ataca a g. contra: contesta a un golpe que acaba de parar. Devuelve true si empieza */
   function ataca(f, g, Tv, contra) {
     const d = f.du, corta = !cfg.lanza(f), paso = corta && (cfg.lanza(g) || dist(d, g.du) > 2.12 * T), arma = esPica(f) ? 'pica' : corta ? (paso ? 'espada_paso' : 'espada') : 'lanza';
-    const mata = pendiente(g) > 0, a = escoge(f, (mata ? MATAN : ATAQUES)[arma]); if (!a) return false;
+    const mata = pendiente(g) > 0, hueco = (dist(d, g.du) - 0.5 * (g.lx || 0)) / cfg.escala(f);
+    /* solo lo que cabe en el sitio que hay: ni un escudazo desde lejos, ni un lanzazo con el otro ya encima (el asta le atravesaría el escudo) */
+    const cabe = a => { const c = cfg.clip(f, a[0]); if (!c || !c.alcance) return true; const x = hueco - c.alcance[2] - (mata ? 0.02 : 0.45); return x < 0.62 && (mata || x > -0.42); };
+    const a = escoge(f, (mata ? MATAN : ATAQUES)[arma].filter(cabe)) || (mata ? escoge(f, MATAN[arma]) : null); if (!a) return false;
     const c = cfg.clip(f, a[0]), vel = (contra ? 1.12 : 0.92 + 0.2 * azar(f)) * (0.97 + 0.03 * (f.ritmo || 1)); if (!c.llega) return false;
     d.ultimo = a[0]; haz(f, a[0], Tv, vel, contra ? 0.1 : 0, 'arma'); const tL = Tv + (c.llega - (contra ? 0.1 : 0)) / vel;
     let r = azar(g), res;
@@ -79,7 +82,7 @@ export function crearParejas(cfg) {
     else if (a[1] === 'escudo') res = r < 0.6 ? 'tambalea' : 'aguanta';
     else res = r < 0.36 ? (a[1] === 'bajo' ? 'para_baja' : 'para_alta') : r < 0.6 ? 'aparta' : r < 0.74 ? 'esquiva' : r < 0.86 ? 'aguanta' : 'encaja';
     /* lo que le falta al arma para llegar: al escudo si lo para; al cuerpo si entra */
-    const E = cfg.escala(f), fondo = res === 'cae' || res === 'encaja' ? 0.02 : res === 'esquiva' ? 0.4 : a[1] === 'escudo' ? 0.42 : 0.5;
+    const E = cfg.escala(f), es = cfg.clip(g, LISTO[res] > 0 ? res : g.du.gu), fondo = res === 'cae' ? 0.02 : res === 'esquiva' ? 0.62 : es && es.frente ? es.frente + (res === 'encaja' ? -0.06 : 0) : 0.5;
     d.at = { g, por: a[1], k: a[0], tL, t0: Tv, vel, fin: d.mv.fin, res, hecho: false, meta: fondo, alc: c.alcance[2], x: 0, E };
     g.du.viene = d.at; cuenta.golpes++; if (contra) cuenta.contras++;
     return true;
@@ -91,6 +94,7 @@ export function crearParejas(cfg) {
       if (g.est === 0 && cfg.debe(g) > 0) { const L = CAE[at.por] || CAE.alto, k = L[Math.floor(azar(f) * L.length)]; asienta(g); if (cfg.mata(g, f, cfg.clip(g, k) ? k : null)) { cuenta.caen++; cuenta.entran++; if (d.mv) { d.mv.clava = Tv; d.mv.fin += CLAVA; at.fin += CLAVA; } g.du.mv = null; d.espera = at.fin + 0.2 + 0.5 * azar(f); return; } }
       at.res = 'encaja'; }
     if (g.est !== 0 || !g.du) return;
+    if (cfg.choca && at.res !== 'esquiva') cfg.choca(f, g, at.res, at.por);   /* donde el arma da en el escudo o en el hierro: polvo, astillas o chispas */
     if (at.res === 'encaja' || at.res === 'tambalea') { cuenta.entran++; if (g.du.at && !g.du.at.hecho) suelta(g); haz(g, at.res, Tv, 0.95, 0, at.res); g.du.cede += (at.res === 'tambalea' ? 0.34 : 0.2) * T; g.du.espera = Math.max(g.du.espera, g.du.mv ? g.du.mv.fin + 0.3 : 0); }
     else { cuenta.paran++; if (at.res === 'aguanta') g.du.cede += 0.12 * T;
       /* contesta: el que ha parado tiene al otro estirado delante */
@@ -161,7 +165,7 @@ export function crearParejas(cfg) {
     }
     /* lo que se echa adelante el que ataca: justo lo que le falta al arma, medido sobre dónde está el otro ahora */
     for (const f of figs) { const d = f.du; if (!d || f.est !== 0 || !f.lucha) continue; const at = d.at; let lx = 0;
-      if (at) { const E = at.E, falta = Math.hypot(at.g.du.x - d.x, at.g.du.z - d.z) - (at.alc + at.meta) * E; if (!at.hecho) at.x = lim(falta, -0.3 * E, 0.55 * E); lx = at.x * (Tv < at.tL ? sv((Tv - at.t0) / Math.max(0.1, at.tL - at.t0)) : 1 - sv((Tv - at.tL - 0.12 - (d.mv && d.mv.clava ? CLAVA : 0)) / Math.max(0.2, at.fin - at.tL - 0.2))); }
+      if (at) { const E = at.E, falta = Math.hypot(at.g.du.x - d.x, at.g.du.z - d.z) - (at.g.lx || 0) - (at.alc + at.meta) * E; if (!at.hecho) at.x = lim(falta, -0.5 * E, 0.6 * E); lx = at.x * (Tv < at.tL ? sv((Tv - at.t0) / Math.max(0.1, at.tL - at.t0)) : 1 - sv((Tv - at.tL - 0.12 - (d.mv && d.mv.clava ? CLAVA : 0)) / Math.max(0.2, at.fin - at.tL - 0.2))); }
       { const q = lx - (f.lx || 0); f.lx = (f.lx || 0) + lim(q, -2.6 * T * dt, 6 * T * dt); }   /* si se queda a medias, vuelve; no salta */
       f.yawD = d.yaw; f.cab = 0; f.lad = 0; }
   }

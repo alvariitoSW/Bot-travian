@@ -253,6 +253,19 @@ async function ponPosturas(nombre, niveles) {
 const DE_ESCUDO = /^escudo_/, DE_ARMA = /^(pilum_|lanza_|jabalina_(?!rep)|espada_(?!env))/;
 /* la muñeca: el modelo cambiaba de antebrazo a mano en medio centímetro y al doblarla se abría un escalón. La piel pasa de uno a otra poco a poco
    (según dónde está cada vértice, así los dos lados de una costura van juntos). Medidas del cuerpo de MakeHuman, el mismo en todos */
+/* El antebrazo de las tropas con túnica o malla acababa en un corte más ancho que la muñeca de la mano, y parecía un guante
+   suelto. Se afina poco a poco (los últimos 12 cm) hasta el grueso de la mano: así el brazo entra en la mano sin escalón. */
+function afinaMuneca(nv, vs) {
+  const po = nv.geo.attributes.position, si = nv.geo.attributes.aSkinI, H = nv.j.huesos;
+  for (const x of [1, -1]) {
+    const l = x > 0 ? '.L' : '.R', mu = [0.478 * x, 1.066, 0.204], e = [0.555 * x, -0.49, 0.67], L = [];
+    for (const v of vs) { const h = H[si.getX(v)] || ''; if (!h.endsWith(l) || !/^(lowerarm|wrist)/.test(h)) continue; const d = [po.getX(v) - mu[0], po.getY(v) - mu[1], po.getZ(v) - mu[2]], s = d[0] * e[0] + d[1] * e[1] + d[2] * e[2]; if (s > -0.12 && s < 0.05) L.push([v, s, d.map((c, i) => c - s * e[i])]); }
+    const fin = L.filter((q) => q[1] > -0.012); if (fin.length < 6) continue;
+    const R = fin.reduce((a, q) => a + Math.hypot(...q[2]), 0) / fin.length, f = Math.min(1, 0.0235 / R); if (f > 0.95) continue;
+    for (const [v, s, r] of L) { const u = Math.min(1, (s + 0.12) / 0.11), k = (1 - f) * u * u * (3 - 2 * u); po.setXYZ(v, po.getX(v) - r[0] * k, po.getY(v) - r[1] * k, po.getZ(v) - r[2] * k); }
+  }
+  po.needsUpdate = true;
+}
 function suavizaMuneca(nv, fuera) {
   const po = nv.geo.attributes.position, si = nv.geo.attributes.aSkinI, sw = nv.geo.attributes.aSkinW, H = nv.j.huesos;
   for (const [L, x] of [['L', 1], ['R', -1]]) {
@@ -265,6 +278,7 @@ function huesosSueltos(nv, crudo, cuadros, Q, clips) {
   const pz = verticesDe(nv.j, nv.idx0 || nv.geo.index.array), si = nv.geo.attributes.aSkinI, sw = nv.geo.attributes.aSkinW, nb = nv.j.huesos.length, esc = [], arm = [];
   for (const k in pz) if (DE_ESCUDO.test(k)) esc.push(...pz[k]); else if (DE_ARMA.test(k)) arm.push(...pz[k]);
   if (!esc.length || !arm.length) return crudo;
+  if (pz.piel_mano && pz.cuerpo) afinaMuneca(nv, pz.cuerpo);
   suavizaMuneca(nv, new Set([...esc, ...arm]));
   const he = si.getX(esc[0]), ha = si.getX(arm[0]), n2 = nb + 2, out = new Uint16Array(cuadros * n2 * 12), f2h = THREE.DataUtils.toHalfFloat;
   for (let f = 0; f < cuadros; f++) { const a = f * nb * 12, b = f * n2 * 12; out.set(crudo.subarray(a, a + nb * 12), b); out.set(crudo.subarray(a + he * 12, a + he * 12 + 12), b + nb * 12); out.set(crudo.subarray(a + ha * 12, a + ha * 12 + 12), b + nb * 12 + 12); }

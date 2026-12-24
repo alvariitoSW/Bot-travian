@@ -506,6 +506,27 @@ export async function montarEntorno({ THREE, escena, Gr, St, UNIT_SCALE, campo, 
   const gotas = new THREE.Points(gGo, new THREE.PointsMaterial({ color: '#6e0d0a', size: 0.045, sizeAttenuation: true, transparent: true, opacity: 0.92, depthWrite: false })); gotas.material.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n  if (length(gl_PointCoord - 0.5) > 0.5) discard;'); }; gotas.frustumCulled = false; gotas.renderOrder = 3; pon(gotas, 'gotas');
   function herida(x, y, z, dx, dz, n) { for (let k = 0; k < n; k++) { const i = sigG; sigG = (sigG + 1) % NG; const v = 0.4 + rnd() * 1.7; gPos[i * 3] = x + (rnd() - 0.5) * 0.1; gPos[i * 3 + 1] = y + (rnd() - 0.5) * 0.12; gPos[i * 3 + 2] = z + (rnd() - 0.5) * 0.1; gVel[i * 3] = dx * v + (rnd() - 0.5) * 1.3; gVel[i * 3 + 1] = rnd() * 0.7 - 0.1; gVel[i * 3 + 2] = dz * v + (rnd() - 0.5) * 1.3; gVida[i] = 0; } }
   function mueveGotas(dt) { for (let i = 0; i < NG; i++) { if (gVida[i] > 5) continue; gVida[i] += dt; const j = i * 3; if (gVida[i] > 5) { gPos[j + 1] = -99; continue; } const s = alt(gPos[j], gPos[j + 2]) + 0.03; if (gPos[j + 1] > s) { gVel[j + 1] -= 9.8 * dt; gPos[j] += gVel[j] * dt; gPos[j + 1] = Math.max(s, gPos[j + 1] + gVel[j + 1] * dt); gPos[j + 2] += gVel[j + 2] * dt; } } gGo.attributes.position.needsUpdate = true; }
+  /* el golpe que da en el escudo o en otro hierro: polvo y astillas del cuero y la madera, o unas pocas chispas (una llamada, 240 puntos) */
+  const NI = 240, iPos = new Float32Array(NI * 3).fill(-99), iVel = new Float32Array(NI * 3), iVida = new Float32Array(NI).fill(9), iDura = new Float32Array(NI).fill(1), iCol = new Float32Array(NI * 4), iTam = new Float32Array(NI), gIm = new THREE.BufferGeometry(); let sigI = 0, hayIm = 0;
+  gIm.setAttribute('position', new THREE.BufferAttribute(iPos, 3)); gIm.setAttribute('aCol', new THREE.BufferAttribute(iCol, 4)); gIm.setAttribute('aTam', new THREE.BufferAttribute(iTam, 1));
+  const impactos = new THREE.Points(gIm, new THREE.ShaderMaterial({ uniforms: { uAlto: { value: 720 } }, transparent: true, depthWrite: false,
+    vertexShader: 'attribute vec4 aCol; attribute float aTam; uniform float uAlto; varying vec4 vC; void main() { vC = aCol; vec4 m = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * m; gl_PointSize = clamp(aTam * projectionMatrix[1][1] * uAlto * 0.5 / max(0.3, -m.z), 0.0, uAlto * 0.2); }',
+    fragmentShader: 'varying vec4 vC; void main() { float r = length(gl_PointCoord - 0.5) * 2.0; float a = vC.a * (vC.a > 0.6 ? step(r, 1.0) : pow(max(0.0, 1.0 - r), 1.5)); if (a < 0.01) discard; gl_FragColor = vec4(vC.rgb, a); }' }));
+  impactos.frustumCulled = false; impactos.renderOrder = 5; pon(impactos, 'impactos');
+  function mota(x, y, z, vx, vy, vz, tam, dura, r, g, b, a) { const i = sigI, j = i * 3; sigI = (sigI + 1) % NI; iPos[j] = x; iPos[j + 1] = y; iPos[j + 2] = z; iVel[j] = vx; iVel[j + 1] = vy; iVel[j + 2] = vz; iTam[i] = tam; iDura[i] = dura; iVida[i] = 0; iCol.set([r, g, b, a], i * 4); hayIm = 1; }
+  function impacto(x, y, z, dx, dz, que) {
+    const al = (v) => (rnd() - 0.5) * v;
+    if (que === 'hierro') for (let k = 0; k < 7; k++) { const v = 1 + rnd() * 2.4; mota(x, y, z, dx * v * 0.5 + al(3), rnd() * 2.2, dz * v * 0.5 + al(3), 0.011 + rnd() * 0.008, 0.12 + rnd() * 0.2, 1, 0.78, 0.42, 0.95); }
+    else for (let k = 0; k < 5; k++) mota(x, y, z, dx * (0.8 + rnd()) + al(1.8), 0.4 + rnd() * 1.4, dz * (0.8 + rnd()) + al(1.8), 0.012 + rnd() * 0.014, 0.45 + rnd() * 0.3, 0.27, 0.16, 0.08, 0.9);
+    for (let k = 0; k < (que === 'hierro' ? 1 : 4); k++) mota(x + al(0.12), y + al(0.2), z + al(0.12), dx * 0.35 + al(0.5), 0.1 + rnd() * 0.25, dz * 0.35 + al(0.5), 0.22 + rnd() * 0.16, 0.45 + rnd() * 0.35, 0.62, 0.52, 0.38, 0.26);
+  }
+  function mueveImpactos(dt, altoPx) {
+    if (altoPx) impactos.material.uniforms.uAlto.value = altoPx; if (!hayIm) return; hayIm = 0;
+    for (let i = 0; i < NI; i++) { if (iVida[i] >= iDura[i]) continue; const j = i * 3; iVida[i] += dt; if (iVida[i] >= iDura[i]) { iPos[j + 1] = -99; continue; } hayIm = 1; const nube = iTam[i] > 0.1;
+      if (nube) { const f = Math.exp(-3 * dt); iVel[j] *= f; iVel[j + 2] *= f; iTam[i] += 0.5 * dt; iCol[i * 4 + 3] = 0.26 * (1 - iVida[i] / iDura[i]); } else iVel[j + 1] -= 9.8 * dt;
+      for (let c = 0; c < 3; c++) iPos[j + c] += iVel[j + c] * dt; }
+    for (const k in gIm.attributes) gIm.attributes[k].needsUpdate = true;
+  }
   let reloj = 0, ultimaD = 400;
   function tick(dt, S, Sim, camara, altoPx) {
     if (!dentroPuesto && S) ponDentro(S);
@@ -514,7 +535,7 @@ export async function montarEntorno({ THREE, escena, Gr, St, UNIT_SCALE, campo, 
     if (camara && altoPx) POL_U.uEsc.value = altoPx / (2 * Math.tan(camara.fov * Math.PI / 360));
     if (S) { pisaTropas(S, Sim, dt); raReloj += dt > 0 ? dt : 0; if (raSucio && (raReloj > 0.25 || !(dt > 0))) { raT.needsUpdate = true; raSucio = false; raReloj = 0; } }   /* SELVA-1: el rastro sube a la gráfica 4 veces por segundo */
     if (!(dt > 0) || !S) return;
-    mueveGotas(dt);
+    mueveGotas(dt); mueveImpactos(dt, altoPx);
     for (let i = 0; i < NP; i++) if (pVida[i] < 1) { pVida[i] = Math.min(1, pVida[i] + dt / 3.2); pPos[i * 3] += pVel[i * 2] * dt; pPos[i * 3 + 2] += pVel[i * 2 + 1] * dt; pPos[i * 3 + 1] += dt * 0.9; }
     for (const u of S.man) {
       if (u.estado !== 'firme' && u.estado !== 'duda' && u.estado !== 'huye') { antes.delete(u.id); continue; }
@@ -529,7 +550,7 @@ export async function montarEntorno({ THREE, escena, Gr, St, UNIT_SCALE, campo, 
 
   /* BT1: para las pruebas (test/graficos-bt1.mjs): el mismo mundo que a pie */
   if (typeof window !== 'undefined') window.__mundo = { rastro: () => { let s = 0, n = 0; for (const v of raD) { s += v; if (v > 40) n++; } return { media: s / raD.length / 255, casillas: n }; }, id: MUNDO.id, sol: sol.color.getHexString(), bruma: escena.fog.color.getHexString(), horiz: escena.background.getHexString(), suelo: SUELO_GLSL.length, exposicion: renderer ? renderer.toneMappingExposure : null, densidad: () => escena.fog.density, vista: () => ultimaD, matas: () => matas.im.visible ? matas.im.count : 0 };
-  return { rio: RIO ? { x: rioX, an: ANR } : null, alt, sol, SOL, HORIZ, sombra: { dx: DX, dz: DZ, largo: largoSol }, tick, golpe, herida,
+  return { rio: RIO ? { x: rioX, an: ANR } : null, alt, sol, SOL, HORIZ, sombra: { dx: DX, dz: DZ, largo: largoSol }, tick, golpe, herida, impacto,
     soltar() {
       for (const o of puestos) { escena.remove(o); if (o.geometry) o.geometry.dispose(); }   /* los árboles (grupos) comparten geometría con el resto del juego: no se sueltan */
       for (const t of texs) t.dispose(); puestos.length = 0; texs.length = 0; escena.fog = null; escena.environment = null; if (typeof window !== 'undefined') delete window.__mundo;

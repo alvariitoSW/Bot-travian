@@ -310,7 +310,9 @@ const poloL = dir[1] > 0.5 ? [1, 0.1, 0.5] : [1, -0.8, -0.35], m = kR > 0 ? suel
     for (const m of tramo(c, nf)) { filas.push(m); n++; }
     /* hasta dónde llega el golpe (metros por delante y de alto, la punta del arma o la cara del escudo): el que ataca se acerca justo lo que falta */
     const tL = c.llega || LLEGA[k]; if (tL && tipo !== 'suelto' && ARMAS[c.arma || 1]) { const M = filas[clips[k].ini + Math.round(tL * FPS)], A = ARMAS[c.arma || 1], q = CON_ESCUDO.has(k) ? ap(M.escudo, REP.c) : ap(M.arma, add(J.munecaR, esc(A.e, A.largo))); clips[k].llega = tL; clips[k].alcance = q.map(v => +v.toFixed(3)); }
+    { const M = REP && filas[clips[k].ini + Math.min(nf - 1, Math.round(0.15 * FPS))].escudo; if (M) clips[k].frente = +ap(M, REP.c)[2].toFixed(3) + 0.06; }   /* a cuánto lleva el escudo por delante: ahí se para el arma del otro */
     muestra[k] = tipo === 'suelto' ? [[0, 1]] : [[0, c.arma === 2 ? 2 : 5]];
   }
-  return { clips, n, muestra, sueltos: tipo !== 'suelto' && !!REP, fila: (f, nom) => { const h = iH(nom); return h < 0 ? (nom === 'escudo' || nom === 'arma' ? filas[f][nom] || null : null) : filas[f][h]; } };
+  return { clips, n, muestra, sueltos: tipo !== 'suelto' && !!REP, fila: (f, nom) => { if (nom === 'escudo' || nom === 'arma') return filas[f][nom] || null; const h = iH(nom); return h < 0 ? null : filas[f][h]; }   /* primero los sueltos: al llegar aquí el soldado de cerca ya los tiene en su lista de huesos */
+  };
 }

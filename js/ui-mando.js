@@ -189,7 +189,7 @@
     /* FI4: la física de las figuras (js/fisica-batalla.js, crearFisicaFiguras): nadie se mete dentro de otro, la carga empuja y los pila
        se clavan o rebotan. Solo cambia dónde se dibuja cada figura (f.fx, f.fz): el simulador no la lee. ?fisica=0 la apaga */
     const FIS = mods.FB && mods.FB.crearFisicaFiguras && !/[?&]fisica=0/.test(root.location ? root.location.search : '') ? mods.FB : null; let FF = null;
-    const LUCHA = mods.LU && !/[?&]lucha=0/.test(root.location ? root.location.search : '') ? (mods.LU.crearParejas ? mods.LU.crearParejas({ talla: TALLA, escala: f => escN * f.talla * TALLA, clip: clipDe, lanza: f => LANCEROS.has(f.key), pica: f => f.key === 'falange' && f.forma === 'falange' && tieneClip(f, 'pica_baja'), debe: f => { const m = mans[f.m]; return m && m.debe || 0; }, mata: cobrar }) : mods.LU.crearLucha(TALLA)) : null, PAREJAS = !!(LUCHA && LUCHA.parejas);   /* UNA-1: duelos de la primera fila */
+    const LUCHA = mods.LU && !/[?&]lucha=0/.test(root.location ? root.location.search : '') ? (mods.LU.crearParejas ? mods.LU.crearParejas({ talla: TALLA, escala: f => escN * f.talla * TALLA, clip: clipDe, lanza: f => LANCEROS.has(f.key), pica: f => f.key === 'falange' && f.forma === 'falange' && tieneClip(f, 'pica_baja'), debe: f => { const m = mans[f.m]; return m && m.debe || 0; }, mata: cobrar, choca: impacto }) : mods.LU.crearLucha(TALLA)) : null, PAREJAS = !!(LUCHA && LUCHA.parejas);   /* UNA-1: duelos de la primera fila */
     const RAPIDO = /^(elefantes|equites|numidas|jinetes|tesalios|general)$/;
     function leeFig(f, c) {
       if (f.est === 2) return false;
@@ -442,6 +442,11 @@
       if (entorno && entorno.herida && f.nv < 2) { const q = quien.du, dx = f.x - q.x, dz = f.z - q.z, d = Math.hypot(dx, dz) || 1; entorno.herida(f.x - dx / d * 0.18, (como === 'muere2' ? 0.95 : como === 'muere3' ? 1.34 : 1.24) * TALLA * escN, f.z - dz / d * 0.18, -dx / d * 0.5, -dz / d * 0.5, 22); }
       return true;
     }
+    /* el arma da en el escudo (o en el otro hierro, si lo aparta con el arma): solo en los hombres de cerca */
+    function impacto(f, g, res, por) {
+      if (!entorno || !entorno.impacto || g.nv >= 2) return; const q = f.du, p = g.du, dx = q.x - p.x, dz = q.z - p.z, d = Math.hypot(dx, dz) || 1, k = TALLA * escN;
+      entorno.impacto(p.x + dx / d * 0.44 * k, (por === 'bajo' ? 0.92 : por === 'escudo' ? 1.1 : 1.3) * k, p.z + dz / d * 0.44 * k, dx / d, dz / d, res === 'aparta' ? 'hierro' : 'madera');
+    }
     const ESPERA_CAIDA = 4;      /* s: si en ese tiempo no ha habido golpe que la cobre (nadie delante, flechas), la caída sale igual */
     function colocar(dt, salto) {
       const al = Math.max(0, Math.min(1, acum / PASO));
@@ -530,7 +535,7 @@
     }
     function clipDe(f, k) {
       const q = f.key + f.lado + k; if (CLIPS.has(q)) return CLIPS.get(q);
-      const m = mallas.get(f.key + f.lado), c = m && m.nv && m.nv[0].s.j.clips[k], r = c ? { dur: (c.n - 1) / c.fps, llega: c.llega, alcance: c.alcance, zancada: c.zancada } : null; if (m) CLIPS.set(q, r); return r;
+      const m = mallas.get(f.key + f.lado), c = m && m.nv && m.nv[0].s.j.clips[k], r = c ? { dur: (c.n - 1) / c.fps, llega: c.llega, alcance: c.alcance, frente: c.frente, zancada: c.zancada } : null; if (m) CLIPS.set(q, r); return r;
     }
     const tieneClip = (f, k) => { const m = mallas.get(f.key + f.lado); return !!(m && m.nv && m.nv[0].s.j.clips[k]); };
     const suaveU = u => u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u);
