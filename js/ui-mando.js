@@ -438,7 +438,7 @@
     function cobrar(f, quien, como) {
       const m = mans[f.m], i = m ? m.vivos.indexOf(f) : -1; if (i < 0 || !(m.debe > 0)) return false;
       quitar(m, i, m.cols); m.debe--; m.tDebe = Tv; f.cae = como; f.golpeDe = quien.idx; if (entorno && entorno.golpe && f.nv < 2) entorno.golpe(f.x, f.z, 0.8 * TALLA, f.yaw || 0, 0.2);
-      if (entorno && entorno.herida && f.nv < 2) { const q = quien.du, dx = f.x - q.x, dz = f.z - q.z, d = Math.hypot(dx, dz) || 1; entorno.herida(f.x - dx / d * 0.18, (como === 'muere2' ? 1 : como === 'muere3' ? 1.52 : 1.38) * TALLA * escN, f.z - dz / d * 0.18, -dx / d * 0.5, -dz / d * 0.5, 22); }
+      if (entorno && entorno.herida && f.nv < 2) { const q = quien.du, dx = f.x - q.x, dz = f.z - q.z, d = Math.hypot(dx, dz) || 1; entorno.herida(f.x - dx / d * 0.18, (como === 'muere2' ? 0.95 : como === 'muere3' ? 1.34 : 1.24) * TALLA * escN, f.z - dz / d * 0.18, -dx / d * 0.5, -dz / d * 0.5, 22); }
       return true;
     }
     const ESPERA_CAIDA = 4;      /* s: si en ese tiempo no ha habido golpe que la cobre (nadie delante, flechas), la caída sale igual */

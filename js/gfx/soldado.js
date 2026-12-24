@@ -91,9 +91,11 @@ function parche(mat, u, ligero) {
     sh.vertexShader = V_CAB + sh.vertexShader
       .replace('#include <beginnormal_vertex>', V_SK + '\n vec3 objectNormal = normalize(mat3(sk) * n0);')
       .replace('#include <begin_vertex>', '\n vec3 transformed = (sk * vec4(pcab, 1.0)).xyz * oculto; vVar = aVar; vObj = transformed;');
-    sh.fragmentShader = F_CAB + sh.fragmentShader.replace('#include <map_fragment>', ligero ? F_COLOR_L : F_COLOR);
+    sh.fragmentShader = F_CAB + sh.fragmentShader.replace('#include <map_fragment>', ligero ? F_COLOR_L : F_COLOR)
+      /* el sol de refilón en el metal salía blanco puro (el cubrenuca del yelmo): el brillo tiene tope y conserva su color */
+      .replace('#include <opaque_fragment>', '{ float bri = max(outgoingLight.r, max(outgoingLight.g, outgoingLight.b)); if (bri > 0.7) outgoingLight *= (0.7 + (bri - 0.7) * 0.08) / bri; }\n#include <opaque_fragment>');
   };
-  mat.customProgramCacheKey = () => 'gm44c-soldado' + (ligero ? '-l' : '');
+  mat.customProgramCacheKey = () => 'gm44d-soldado' + (ligero ? '-l' : '');
   return mat;
 }
 const TELAS = ['#8f2f22', '#a03a26', '#7a2a24', '#983624', '#a8946c', '#94452c'], ESCUDOS = ['#8f2a20', '#9c3324', '#7d2620', '#a23a22'];
