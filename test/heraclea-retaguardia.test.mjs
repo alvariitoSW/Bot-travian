@@ -5,6 +5,9 @@ import assert from 'node:assert/strict';
 import {readFileSync as leer} from 'node:fs';
 import {pathToFileURL} from 'node:url';
 import {anadeTestudo} from '../js/gfx/testudo.js';
+// Desde el 24/12 el escudo y el arma tienen hueso propio: se montan igual que en el juego.
+import {huesosSueltos} from '../js/gfx/soldado.js';
+import {THREE} from '../js/gfx/models.js';
 import {hazMovimientos} from '../js/gfx/movimientos.js';
 // Con AQVILA_ARMAS=<archivo> se mide otra versión del motor.
 const {crearContactos}=await import(process.env.AQVILA_ARMAS?pathToFileURL(process.env.AQVILA_ARMAS):'../js/batalla/armas.js');
@@ -19,7 +22,11 @@ function soldado(n){
   for(const [k,m] of Object.entries(j.piezas)){piezas[k]=[...new Set(idx.subarray(l,l+m*3))];l+=m*3;}
   const Q=hazMovimientos({j,n:N,pos:v=>[p.getX(v),p.getY(v),p.getZ(v)],peso:v=>['getX','getY','getZ','getW'].map(g=>[si[g](v),sw[g](v)/255]),piezas},base);
   const R=anadeTestudo(Q,j,base);Object.assign(j.clips,R.clips);
-  return {j,geo:{index:{array:idx},attributes},idx0:idx,crudo:R.crudo};
+  const B=(a,k,norma)=>new THREE.BufferAttribute(a,k,norma);
+  attributes.position=B(p.array,3);attributes.normal=B(new Float32Array(N*3),3);attributes.aSkinI=B(si.array,4);attributes.aSkinW=B(sw.array,4,true);
+  const nv={j,geo:{index:{array:idx},attributes},idx0:idx};
+  nv.crudo=Q.sueltos?huesosSueltos(nv,R.crudo,R.cuadros,Q,R.clips):R.crudo;
+  return nv;
 }
 function tropa(s,cap){
   const cu=new Float32Array(cap*3),mu=new Float32Array(cap).fill(1),M=new Float32Array(cap*16),giros=new Map();

@@ -107,10 +107,12 @@ function medir(s){
       const z=dot(resta(v,c),e);min=Math.min(z,min);max=Math.max(z,max);
     }
     // La empuñadura de una lanza se localiza por los vértices de la mano.
+    // Desde el 24/12 el arma tiene hueso propio: la mano que la empuña es la muñeca derecha.
+    const mano=j.huesos[a.h]==='arma'?j.huesos.indexOf('wrist.R'):a.h;
     let suma=0,peso=0;
     if(a!==partes.espada_puno){
       for(let i=0;i<p.count;i++){
-        if(si.getX(i)!==a.h||geo.attributes.aSet.getX(i)!==0)continue;
+        if(si.getX(i)!==mano||geo.attributes.aSet.getX(i)!==0)continue;
         const q=resta([p.getX(i),p.getY(i),p.getZ(i)],c),z=dot(q,e);
         if(dot(q,q)-z*z<.0144){suma+=z;peso++;}
       }

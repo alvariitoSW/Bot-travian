@@ -5,3 +5,4 @@ Los bloques ya no se mecen al chocar, y el hueco del que cae lo ocupa andando el
 El soldado coge de verdad el arma y el escudo, y la pica se lleva con las dos manos. Al caer, suelta el escudo y el arma.
 Los gestos se encadenan sin cortes, y la lanza se para en el escudo en vez de atravesarlo.
 De cerca hay sombras de verdad, y polvo, astillas o chispas donde da el golpe.
+Quien ya ha sacado la espada la conserva: ya no le vuelve a aparecer el pilum en la mano al andar.

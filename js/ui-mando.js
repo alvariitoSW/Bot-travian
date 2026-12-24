@@ -610,7 +610,7 @@
           f.marcha = f.ve < 0.35 || (lucha && !roto && u.orden !== 'retirar' && !(enPar && f.ve > 0.5)) ? 0 : enPar ? 1 : f.ve > (rapido ? 5 : f.marcha === 2 ? 1.95 : 2.15) ? 2 : 1;   /* BT2: trabados no corren en el sitio (el paso atrás de «apartar» no es una marcha) */
           f.roto = roto;
           if (f.marcha === 2) f.trota = f.ve / TALLA < (f.trota ? 2.5 : 2.2); else f.trota = true;   /* BT9: despacio, trote; deprisa, carrera */
-          if (f.marcha) { const z = zancadaDe(f, pasoDe(f)); f.fase += (atras ? -1 : 1) * dd / (z ? z * escN : f.marcha === 2 ? (rapido ? 2.4 : Math.max(1.75, Math.min(2.4, 1.1 + f.ve * 0.33))) : 1.5) / TALLA; }   /* BT9: cada paso avanza lo que anda el hombre: el pie no patina */
+          if (f.marcha) { const z = zancadaDe(f, conHierro(f) ? DE_HIERRO[pasoDe(f)] || pasoDe(f) : pasoDe(f)); f.fase += (atras ? -1 : 1) * dd / (z ? z * escN : f.marcha === 2 ? (rapido ? 2.4 : Math.max(1.75, Math.min(2.4, 1.1 + f.ve * 0.33))) : 1.5) / TALLA; }   /* BT9: cada paso avanza lo que anda el hombre: el pie no patina */
           f.fila = fila; f.lucha = lucha && fila === 0 && !roto; f.apoya = lucha && fila > 0 && !roto; f.carga = !!u.carga; { const cT = u.forma === 'testudo' && Math.max(1, Math.min(n, Math.round(Math.sqrt(n * F / Math.max(1, Df))))); const q = cT ? i % cT : 0, en = cT && fila === Math.ceil(n / cT) - 1 ? n - fila * cT : cT; f.borde = !cT || en < 4 ? 0 : q === 0 ? -1 : q === en - 1 ? 1 : 0; } f.tira = tira && !roto; f.forma = u.forma; f.aguanta = u.orden === 'aguantar' || u.postura === 'escudos';
         }
       }
@@ -620,7 +620,14 @@
     const pasoDe = f => f.marcha === 1 ? 'andar' : f.roto && tieneClip(f, 'huir') ? 'huir' : f.carga && tieneClip(f, 'carga') ? 'carga' : f.trota && tieneClip(f, 'trote') ? 'trote' : 'correr';
     const zancadaDe = (f, k) => { const m = mallas.get(f.key + f.lado), c = m && m.nv && m.nv[0].s.j.clips[k]; return c && c.zancada; };
     /* qué movimiento hace cada figura: [clip, valor, modo] con modo 'c' ciclo (fase), 'p' fracción del clip (0–1), 's' segundos */
+    /* quien ya ha sacado la espada la conserva: ni al andar ni al esperar vuelve a tener el pilum en la mano (examen del 24/12: cambiaba de un cuadro a otro) */
+    const conHierro = f => PAREJAS && f.hierro && !f.roto && !f.tira && tieneClip(f, 'paso_armado');
+    const DE_HIERRO = { andar: 'paso_armado', trote: 'carga', correr: 'carga', quieto: 'guardia', quieto2: 'guardia2', quieto3: 'guardia' };
     function movimiento(f) {
+      if (f.est === 0) { if (f.tira) f.hierro = false; else if ((f.lucha || f.apoya) && !LANCEROS.has(f.key)) f.hierro = true; }
+      const r = ademan(f); if (DE_HIERRO[r[0]] && f.est === 0 && conHierro(f)) r[0] = DE_HIERRO[r[0]]; return r;
+    }
+    function ademan(f) {
       if (f.est === 1) { if (f.cae && tieneClip(f, f.cae)) return [f.cae, (Tv - f.t0) / clipDe(f, f.cae).dur, 'p']; }
       if (f.est === 1) { const k = f.marcha === 2 && tieneClip(f, 'caer5') ? 'caer5' : 'caer' + (1 + f.idx * 7 % (tieneClip(f, 'caer4') ? 4 : 3)); if (tieneClip(f, k)) return tieneClip(f, 'caer5') ? [k, Math.max(0, Tv - f.t0) * (0.9 + 0.25 * f.vr[0]), 's1'] : [k, (Tv - f.t0) / 1.9, 'p']; return ['morir', (Tv - f.t0) / 2.4, 'p']; }   /* UNA-5: la caída de la captura del muro */
       if (f.dPara) return ['cubrirse', PARADA_N, 'p'];

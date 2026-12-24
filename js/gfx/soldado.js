@@ -334,7 +334,7 @@ function suavizaMuneca(nv, fuera) {
       const u = Math.max(0, Math.min(1, (s + 0.055) / 0.077)), k = Math.round(255 * u * u * (3 - 2 * u)); si.setXYZW(v, k > 127 ? w : a, k > 127 ? a : w, 0, 0); sw.array.set(k > 127 ? [k, 255 - k, 0, 0] : [255 - k, k, 0, 0], v * 4); }
   }
 }
-function huesosSueltos(nv, crudo, cuadros, Q, clips) {
+export function huesosSueltos(nv, crudo, cuadros, Q, clips) {
   const pz = verticesDe(nv.j, nv.idx0 || nv.geo.index.array), si = nv.geo.attributes.aSkinI, sw = nv.geo.attributes.aSkinW, nb = nv.j.huesos.length, esc = [], arm = [];
   for (const k in pz) if (DE_ESCUDO.test(k)) esc.push(...pz[k]); else if (DE_ARMA.test(k)) arm.push(...pz[k]);
   if (!esc.length || !arm.length) return crudo;

@@ -51,6 +51,7 @@ import {hazMovimientos} from '../js/gfx/movimientos.js';
   assert(Math.acos(Math.min(1,s.u[0]*u[0]+s.u[1]*u[1]+s.u[2]*u[2]))<.5,'no da la vuelta');
 }
 // Las guardias y las paradas dejan libre el propio escudo, con las mallas del juego.
+// Desde el 24/12 el escudo y el arma tienen hueso propio, y se miden donde el juego los dibuja.
 const A=new URL('../assets/soldados/',import.meta.url);
 const GESTOS={hastatus:['guardia','guardia2','para_alta','para_baja'],triario:['guardia','guardia2','para_alta','para_baja'],hoplita:['guardia','guardia2','carga','paso_armado','para_alta','para_baja']};
 const res=(a,b)=>a.map((x,i)=>x-b[i]),dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
@@ -67,7 +68,7 @@ for(const [n,gestos] of Object.entries(GESTOS)){
   for(const k of gestos){
     const cl=m.clips[k];assert(cl,n+' '+k);
     for(let f=0;f<cl.n;f++){
-      const ap=(q,p)=>{const M=m.fila(cl.ini+f,j.huesos[q]);return [0,4,8].map(i=>M[i]*p[0]+M[i+1]*p[1]+M[i+2]*p[2]+M[i+3]);};
+      const ap=(q,p)=>{const M=(m.sueltos&&m.fila(cl.ini+f,q===hE?'escudo':'arma'))||m.fila(cl.ini+f,j.huesos[q]);return [0,4,8].map(i=>M[i]*p[0]+M[i+1]*p[1]+M[i+2]*p[2]+M[i+3]);};
       const d=intrusion(ap(h,c.map((x,i)=>x+u[i]*mi)),ap(h,c.map((x,i)=>x+u[i]*ma)),asta?.031:.042,posarEscudo(E,p=>ap(hE,p)));
       assert(d<.002,`${n} ${k} ${f}: el arma entra ${(d*100).toFixed(1)} cm en su escudo`);
     }
