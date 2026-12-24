@@ -11,6 +11,7 @@ const SK = `attribute vec4 aSkinI; attribute vec4 aSkinW; attribute vec3 aCuadro
 mat4 huesoC(float h, int f) { int x = int(h + 0.5) * 3; vec4 a = texelFetch(uHuesos, ivec2(x, f), 0), b = texelFetch(uHuesos, ivec2(x + 1, f), 0), c = texelFetch(uHuesos, ivec2(x + 2, f), 0);
   return mat4(vec4(a.x, b.x, c.x, 0.0), vec4(a.y, b.y, c.y, 0.0), vec4(a.z, b.z, c.z, 0.0), vec4(a.w, b.w, c.w, 1.0)); }
 mat4 pielC(int f) { return huesoC(aSkinI.x, f) * aSkinW.x + huesoC(aSkinI.y, f) * aSkinW.y; }
+mat4 pielCF(float f) { float i = floor(f + 0.001), r = f - i; mat4 m = pielC(int(i + 0.5)); if (r > 0.004) m = m * (1.0 - r) + pielC(int(i + 1.5)) * r; return m; }
 `;
 
 export function crearCapa(nv, tex, color, cap) {
@@ -35,7 +36,7 @@ export function crearCapa(nv, tex, color, cap) {
   const mat = new THREE.MeshLambertMaterial({ color: '#ffffff', side: THREE.DoubleSide }), uBando = { value: new THREE.Color(color) };
   mat.onBeforeCompile = sh => {
     sh.uniforms.uHuesos = { value: tex }; sh.uniforms.uT = uT; sh.uniforms.uBando = uBando;
-    sh.vertexShader = SK + sh.vertexShader.replace('#include <beginnormal_vertex>', `mat4 sk = pielC(int(aCuadro.x + 0.5)); if (aCuadro.z > 0.001) sk = sk * (1.0 - aCuadro.z) + pielC(int(aCuadro.y + 0.5)) * aCuadro.z;
+    sh.vertexShader = SK + sh.vertexShader.replace('#include <beginnormal_vertex>', `mat4 sk = pielCF(aCuadro.x); if (aCuadro.z > 0.001) sk = sk * (1.0 - aCuadro.z) + pielCF(aCuadro.y) * aCuadro.z;
   if (aMez.y > 0.001) sk = sk * (1.0 - aMez.y) + pielC(int(aMez.x + 0.5)) * aMez.y;
   /* el paño: cuelga (v = 0 arriba, 1 en el bajo). Se queda atrás al andar, ondea y hace pliegues a lo ancho */
   float v = aPano.y, v2 = v * v, fs = aMov.z * 6.283, vel = length(aMov.xy);

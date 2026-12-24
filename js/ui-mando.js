@@ -206,6 +206,7 @@
     const renderer = new THREE.WebGLRenderer({ canvas: lienzo, antialias: true, powerPreference: 'high-performance' });
     let dpr = Math.min(window.devicePixelRatio || 1, 2); renderer.setPixelRatio(dpr);
     import('./gfx/embellecer.js').then(E => E.montar(lienzo)).catch(() => null);   /* ARTE: embellecer (apagado de serie; se enciende en el Taller F2) */
+    renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     C.prepararLuz(THREE, renderer);   /* la gradación de color de GM43e (js/gfx/campo-mando.js) */
     const escena = new THREE.Scene(), camara = new THREE.PerspectiveCamera(45, 1, 1, 12000);
     let entorno = null;
@@ -312,7 +313,7 @@
       /* sombra de cada figura, alargada hacia donde la echa el sol bajo (sin mapa de sombras: no cuesta ni una llamada más) */
       const so = entorno.sombra, gso = new THREE.CircleGeometry(0.62, 12), kso = Math.max(1, 2.1 * so.largo / 1.24);
       gso.scale(1, kso, 1).translate(0, 0.62 * (kso - 1) * 0.92, 0).rotateX(-Math.PI / 2).rotateY(Math.atan2(so.dx, so.dz) + Math.PI);
-      sombras = new THREE.InstancedMesh(gso, new THREE.MeshBasicMaterial({ color: '#1c140a', transparent: true, opacity: 0.34, depthWrite: false }), figs.length);
+      if (entorno.sol) entorno.sol.shadow.mapSize.set(2048, 2048); sombras = new THREE.InstancedMesh(gso, new THREE.MeshBasicMaterial({ color: '#1c140a', transparent: true, opacity: 0.34, depthWrite: false }), figs.length);
       sombras.frustumCulled = false; sombras.renderOrder = 1; escena.add(sombras);
       /* el rectángulo de cada manípulo en el suelo (borde grueso = su frente), y los fantasmas dorados del destino */
       const tex = texturaRect(), geo = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
@@ -576,6 +577,21 @@
     const JUNTOS = { testudo: [0.64, 0.72], muro: [0.66, 0.78], falange: [0.72, 0.85] };
     const VIEJO = { quieto: 'idle', quieto2: 'idle', quieto3: 'idle', guardia: 'idle', andar: 'walk', correr: 'run', golpear: 'attack_melee', cubrirse: 'attack_melee', lanzar: 'attack_ranged', morir: 'death', encajar: 'idle' };
 
+    /* 24/12 · SOMBRA DE VERDAD (Ale: «que se vea como un videojuego real»): los hombres de cerca (niveles 0 y 1) echan su propia sombra, con su forma y su
+       gesto, y se hacen sombra unos a otros. Un solo mapa que sigue a lo que mira la cámara. Los de lejos siguen con el círculo. Si el PC no da
+       (resolucion() ha tenido que bajar), se apaga sola. ?sombras=0 la quita */
+    const SOMBRA = { si: !/[?&]sombras=0/.test(location.search), puesta: false, r: 0 };
+    function ponSombra() {
+      const c = SOMBRA; if (!c.si || !entorno || !entorno.sol) return;
+      let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9, n = 0;
+      for (const f of figs) if (f.nv < 2 && f.est !== 2 && f.dc < 60 * TALLA) { const x = f.x + (f.ox || 0), z = f.z + (f.oz || 0); if (x < x0) x0 = x; if (x > x1) x1 = x; if (z < z0) z0 = z; if (z > z1) z1 = z; n++; }
+      const on = n > 0 && escRes > 0.85; if (on !== c.puesta) { c.puesta = on; entorno.sol.castShadow = on; for (const m of mallas.values()) if (m.nv) m.nv.forEach((t, k) => { if (k < 2) { t.malla.castShadow = on; t.malla.receiveShadow = on; t.s.mat.needsUpdate = true; } }); }
+      if (!on) return;
+      const sol = entorno.sol, sh = sol.shadow, r = Math.min(34 * TALLA, Math.ceil((Math.max(x1 - x0, z1 - z0) / 2 + 3 * TALLA) / 6) * 6), cx = Math.max(Math.min((x0 + x1) / 2, 1e6), -1e6), cz = (z0 + z1) / 2;
+      if (r !== c.r) { c.r = r; Object.assign(sh.camera, { left: -r, right: r, top: r, bottom: -r, near: 1, far: 400 }); sh.camera.updateProjectionMatrix(); sh.radius = 2; sh.bias = -0.0006; sh.normalBias = 0.03; }
+      const q = 2 * r / 2048 * 8, X0 = Math.round(cx / q) * q, Z0 = Math.round(cz / q) * q;   /* a saltos de unos pocos puntos: el borde no tiembla al mover la cámara */
+      if (!sol.target.parent) escena.add(sol.target); sol.target.position.set(X0, 0, Z0); sol.position.copy(entorno.SOL).multiplyScalar(200); sol.position.x += X0; sol.position.z += Z0; sol.target.updateMatrixWorld();
+    }
     function niveles() {
       if (window.__mn && window.__mn.plano) window.__mn.plano(camara, S.t);   /* la grabadora (gobierno/graba-lucha.mjs) pone aquí su cámara: antes de elegir el detalle de cada hombre */
       const kpx = alto / (2 * Math.tan(camara.fov * Math.PI / 360)), cp = camara.position, h = altoN * TALLA, cuenta = [[], []];
@@ -589,11 +605,11 @@
       for (let k = 0; k < 2; k++) if (cuenta[k].length > TOPE_N[k]) { cuenta[k].sort((p, q) => p.dc - q.dc); for (let i = TOPE_N[k]; i < cuenta[k].length; i++) { cuenta[k][i].nv = k + 1; if (k === 0) cuenta[1].push(cuenta[k][i]); } }
     }
     /* CG8a: de lejos, las figuras crecen algo (hasta +40 % a 650 m): el bloque se lee como hombres y no como hormigas (licencia de vista) */
-    const FUNDE = 0.2, FUNDE_K = { para_alta: 0.07, para_baja: 0.07, encaja: 0.06, tambalea: 0.07, escudazo: 0.12, caer1: 0.12, caer2: 0.12, caer3: 0.12, muere1: 0.08, muere2: 0.08, muere3: 0.08, aparta: 0.08, aguanta: 0.09, esquiva: 0.1, estoca_alta: 0.14, estoca_baja: 0.14, tajo: 0.14, reves: 0.14, corte_pierna: 0.14, garganta: 0.14, entra_alta: 0.12, entra_baja: 0.12, doble: 0.14, trote: 0.3, correr: 0.3, carga: 0.3, andar: 0.3 };   /* s de batalla que dura el fundido entre dos movimientos */
+    const FUNDE = 0.2, FUNDE_K = { para_alta: 0.07, para_baja: 0.07, encaja: 0.06, tambalea: 0.07, escudazo: 0.12, caer1: 0.12, caer2: 0.12, caer3: 0.12, muere1: 0.08, muere2: 0.08, muere3: 0.08, aparta: 0.08, aguanta: 0.09, esquiva: 0.1, estoca_alta: 0.18, estoca_baja: 0.18, tajo: 0.18, reves: 0.18, corte_pierna: 0.18, garganta: 0.18, entra_alta: 0.12, entra_baja: 0.12, doble: 0.14, trote: 0.3, correr: 0.3, carga: 0.3, andar: 0.3 };   /* s de batalla que dura el fundido entre dos movimientos */
     const lejos = f => 1 + 0.4 * Math.max(0, Math.min(1, ((f.dc || 0) - 150) / 500));
     function pintarFiguras() {
       for (const m of mallas.values()) if (m.nv) for (const t of m.nv) t.limpiar();
-      niveles();
+      niveles(); ponSombra();
       const sm = sombras.instanceMatrix.array;
       for (const f of figs) {
         const m = mallas.get(f.key + f.lado), q = f.idx * 16;
@@ -607,8 +623,11 @@
           const k = tr.s.j.clips[k0] ? k0 : 'quieto', cl = tr.s.j.clips[k], dur = (cl.n - 1) / cl.fps, tt = modo === 's' ? val : modo === 'c' ? (val - Math.floor(val)) * dur : Math.min(1, Math.max(0, val)) * dur;
           tr.vars(ii, f.vr); tr.pose(ii, k, tt, tr.muestra(k, tt));
           if (f.nv < 3) {   /* BT7: al cambiar de movimiento, un fundido corto en vez de un salto */
-            if (f.clA !== k || f.nvA !== f.nv) { f.tFu = f.nvA === f.nv && f.cuA != null ? Tv : -9; f.deC = f.cuA; f.clA = k; f.nvA = f.nv; }
-            const w = (Tv - f.tFu) / (FUNDE_K[k] || FUNDE); if (w >= 0 && w < 1) tr.funde(ii, f.deC, w * w * (3 - 2 * w)); else f.cuA = tr.cuadro(ii);
+            if (f.clA !== k || f.nvA !== f.nv) { f.tFu = f.nvA === f.nv && f.cuA != null ? Tv : -9; f.deC = f.cuA; f.deV = f.cuV || 0; f.deF = f.cuF; f.clA = k; f.cuT = null; f.nvA = f.nv; }
+            const w = (Tv - f.tFu) / (FUNDE_K[k] || FUNDE); const cu = tr.cuadro(ii);
+            { const q = f.cuT != null && Tv > f.cuT ? (cu - f.cuU) / (Tv - f.cuT) : -1; if (q >= 0 && q < 90) f.cuV = q; else if (f.cuT == null) f.cuV = 0; f.cuU = cu; f.cuT = Tv; }
+            if (w >= 0 && w < 1) tr.funde(ii, Math.min(f.deF, f.deC + f.deV * (Tv - f.tFu)), w * w * (3 - 2 * w));   /* 24/12: el gesto que se deja sigue andando mientras entra el nuevo: no se congela */
+            if (!(w >= 0 && w < 0.6)) { f.cuA = cu; f.cuF = cl.ini + cl.n - 1; }
           } else f.clA = null;
           if (tr.mov) tr.mov(ii, 0, f.marcha ? f.ve / TALLA : 0);   /* UNA-2: la capa se queda atrás al andar */
           if (pila) { const su = k === 'lanzar2' ? SOLD.soltarDe(tr.s) : null; if (su != null && f.tl != null && f.tl < su && tt >= su && f.dc < 160) tirarPila(f, sc); f.tl = su != null ? tt : null; }   /* PIL3: suelta el arma: vuela */
@@ -630,7 +649,8 @@
           a[o + 8] = s * sc; a[o + 9] = 0; a[o + 10] = c * sc; a[o + 11] = 0;
         }
         a[o + 12] = px; a[o + 13] = 0; a[o + 14] = pz; a[o + 15] = 1;
-        const e = (f.est === 0 ? (m.nv ? 1 : 1.5) : 1.15) * TALLA * lejos(f);   /* CG8a: el caído deja su mancha en el suelo */
+        const e0 = (f.est === 0 ? (m.nv ? 1 : 1.5) : 1.15) * TALLA * lejos(f);   /* CG8a: el caído deja su mancha en el suelo */
+        const e = SOMBRA.puesta && f.nv < 2 && m.nv ? e0 * 0.5 : e0;   /* con sombra de verdad, el círculo se queda en el roce de los pies con el suelo */
         sm[q] = e; sm[q + 1] = 0; sm[q + 2] = 0; sm[q + 3] = 0; sm[q + 4] = 0; sm[q + 5] = 1; sm[q + 6] = 0; sm[q + 7] = 0; sm[q + 8] = 0; sm[q + 9] = 0; sm[q + 10] = e; sm[q + 11] = 0; sm[q + 12] = px; sm[q + 13] = 0.03; sm[q + 14] = pz; sm[q + 15] = 1;
       }
       for (const m of mallas.values()) { if (m.nv) { for (const t of m.nv) t.sube(); continue; } m.malla.instanceMatrix.needsUpdate = true; m.fr.needsUpdate = true; }

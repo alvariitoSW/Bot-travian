@@ -117,9 +117,10 @@ export function viejos(nVerts, piezas) {
 const SK = `attribute vec3 aCuadro; attribute vec2 aMez; attribute vec2 aGesto; attribute vec4 aVar; attribute vec3 aYel; uniform sampler2D uHuesos; uniform vec4 uCab; varying vec3 vRest; varying vec4 vYVar; varying vec3 vYel;
 mat4 huesoY(int f) { int x = int(uCab.w + 0.5) * 3; vec4 a = texelFetch(uHuesos, ivec2(x, f), 0), b = texelFetch(uHuesos, ivec2(x + 1, f), 0), c = texelFetch(uHuesos, ivec2(x + 2, f), 0);
   return mat4(vec4(a.x, b.x, c.x, 0.0), vec4(a.y, b.y, c.y, 0.0), vec4(a.z, b.z, c.z, 0.0), vec4(a.w, b.w, c.w, 1.0)); }
+mat4 huesoYF(float f) { float i = floor(f + 0.001), r = f - i; mat4 m = huesoY(int(i + 0.5)); if (r > 0.004) m = m * (1.0 - r) + huesoY(int(i + 1.5)) * r; return m; }
 `;
 /* el mismo giro y la misma escala de cabeza que js/gfx/soldado.js (líneas de fc) y soldados.js (aGesto), con peso de cabeza 1 */
-const V_POSE = `mat4 sk = huesoY(int(aCuadro.x + 0.5)); if (aCuadro.z > 0.001) sk = sk * (1.0 - aCuadro.z) + huesoY(int(aCuadro.y + 0.5)) * aCuadro.z;
+const V_POSE = `mat4 sk = huesoYF(aCuadro.x); if (aCuadro.z > 0.001) sk = sk * (1.0 - aCuadro.z) + huesoYF(aCuadro.y) * aCuadro.z;
   if (aMez.y > 0.001) sk = sk * (1.0 - aMez.y) + huesoY(int(aMez.x + 0.5)) * aMez.y;
   vec3 fc = vec3(0.94 + 0.12 * fract(aVar.z * 23.7), 0.96 + 0.09 * fract(aVar.y * 31.3), 0.95 + 0.10 * fract(aVar.x * 17.9));
   vec3 pcab = uCab.xyz + (position - uCab.xyz) * fc, nq = normal / fc;

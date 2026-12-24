@@ -308,7 +308,7 @@ export async function montarEntorno({ THREE, escena, Gr, St, UNIT_SCALE, campo, 
     sh.fragmentShader = 'varying vec3 vW; varying float vNy; uniform sampler2D uRuido, uSeca, uVerde, uTierra, uRastro, uPincel; uniform vec2 uRastroO, uRastroT; uniform float uRioB;\n' + GLSL_SENDA + GLSL_ESCALA + sh.fragmentShader.replace('#include <map_fragment>', SUELO_GLSL.replace('diffuseColor.rgb *= c * 1.08;', GLSL_RASTRO));   /* SELVA-1: el rastro y la pincelada, solo en este campo */
   };
   matSuelo.customProgramCacheKey = () => 'bt1-campo-suelo-selva1' + (RIO ? '-rio' : '');
-  pon(new THREE.Mesh(g, matSuelo), 'suelo');
+  pon(new THREE.Mesh(g, matSuelo), 'suelo').receiveShadow = true;   /* solo cuenta si la batalla enciende las sombras de verdad (ui-mando.js, SOMBRA) */
 
   /* ---------- piedras: sueltas por el campo y algún peñasco fuera de donde se lucha (una llamada; 80 triángulos cada una) ---------- */
   const FIJAS = [];   /* [x, z, ancho, largo] de lo que echa sombra fija */

@@ -44,8 +44,10 @@ uniform sampler2D uHuesos; uniform vec4 uCab; uniform vec3 uTiroC; uniform vec3 
 mat4 hueso(float h, int f) { int x = int(h + 0.5) * 3; vec4 a = texelFetch(uHuesos, ivec2(x, f), 0), b = texelFetch(uHuesos, ivec2(x + 1, f), 0), c = texelFetch(uHuesos, ivec2(x + 2, f), 0);
   return mat4(vec4(a.x, b.x, c.x, 0.0), vec4(a.y, b.y, c.y, 0.0), vec4(a.z, b.z, c.z, 0.0), vec4(a.w, b.w, c.w, 1.0)); }
 mat4 piel(int f) { mat4 m = hueso(aSkinI.x, f) * aSkinW.x; if (aSkinW.y > 0.0) m += hueso(aSkinI.y, f) * aSkinW.y; if (aSkinW.z > 0.0) m += hueso(aSkinI.z, f) * aSkinW.z; if (aSkinW.w > 0.0) m += hueso(aSkinI.w, f) * aSkinW.w; return m; }
+/* 24/12: la fila puede llevar decimales: se mezcla con la siguiente, también durante un fundido (antes, al cambiar de gesto se iba a saltos de 1/30 s) */
+mat4 pielF(float f) { float i = floor(f + 0.001), r = f - i; mat4 m = piel(int(i + 0.5)); if (r > 0.004) m = m * (1.0 - r) + piel(int(i + 1.5)) * r; return m; }
 `;
-const V_SK = `mat4 sk = piel(int(aCuadro.x + 0.5)); if (aCuadro.z > 0.001) { mat4 s2 = piel(int(aCuadro.y + 0.5)); sk = sk * (1.0 - aCuadro.z) + s2 * aCuadro.z; }
+const V_SK = `mat4 sk = pielF(aCuadro.x); if (aCuadro.z > 0.001) { mat4 s2 = pielF(aCuadro.y); sk = sk * (1.0 - aCuadro.z) + s2 * aCuadro.z; }
   /* cada hombre, su cabeza: algo más ancha, más larga o más honda (el yelmo va con ella) */
   float wc = 0.0; if (abs(aSkinI.x - uCab.w) < 0.5) wc += aSkinW.x; if (abs(aSkinI.y - uCab.w) < 0.5) wc += aSkinW.y; if (abs(aSkinI.z - uCab.w) < 0.5) wc += aSkinW.z; if (abs(aSkinI.w - uCab.w) < 0.5) wc += aSkinW.w;
   vec3 fc = vec3(0.94 + 0.12 * fract(aVar.z * 23.7), 0.96 + 0.09 * fract(aVar.y * 31.3), 0.95 + 0.10 * fract(aVar.x * 17.9)); vec3 pcab = uCab.xyz + (position - uCab.xyz) * mix(vec3(1.0), fc, wc);
@@ -85,17 +87,23 @@ function dosHuesos(g) {
     I[v] = ia; I[v + 1] = ib; I[v + 2] = I[v + 3] = 0; W[v] = wa; W[v + 1] = 255 - wa; W[v + 2] = W[v + 3] = 0;
   }
 }
+/* 24/12 · sombra de verdad de los de cerca: el mismo hombre, con sus huesos, visto desde el sol. La enciende la batalla (ui-mando.js, SOMBRA) */
+function matSombra(u) {
+  const mat = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide });
+  mat.onBeforeCompile = sh => { Object.assign(sh.uniforms, u); sh.vertexShader = V_CAB + sh.vertexShader.replace('#include <begin_vertex>', V_SK.replace('vec3 n0 = normal;', 'vec3 n0 = vec3(0.0, 1.0, 0.0);') + '\n vec3 transformed = (sk * vec4(pcab, 1.0)).xyz * oculto; vVar = aVar; vObj = pcab;'); };
+  mat.customProgramCacheKey = () => 'gm45-sombra'; return mat;
+}
 function parche(mat, u, ligero) {
   mat.onBeforeCompile = sh => {
     Object.assign(sh.uniforms, u);
     sh.vertexShader = V_CAB + sh.vertexShader
       .replace('#include <beginnormal_vertex>', V_SK + '\n vec3 objectNormal = normalize(mat3(sk) * n0);')
-      .replace('#include <begin_vertex>', '\n vec3 transformed = (sk * vec4(pcab, 1.0)).xyz * oculto; vVar = aVar; vObj = transformed;');
+      .replace('#include <begin_vertex>', '\n vec3 transformed = (sk * vec4(pcab, 1.0)).xyz * oculto; vVar = aVar; vObj = pcab;');
     sh.fragmentShader = F_CAB + sh.fragmentShader.replace('#include <map_fragment>', ligero ? F_COLOR_L : F_COLOR)
       /* el sol de refilón en el metal salía blanco puro (el cubrenuca del yelmo): el brillo tiene tope y conserva su color */
-      .replace('#include <opaque_fragment>', '{ float bri = max(outgoingLight.r, max(outgoingLight.g, outgoingLight.b)); if (bri > 0.7) outgoingLight *= (0.7 + (bri - 0.7) * 0.08) / bri; }\n#include <opaque_fragment>');
+      .replace('#include <opaque_fragment>', '{ float bri = max(outgoingLight.r, max(outgoingLight.g, outgoingLight.b)), top = ' + (ligero ? '0.7' : 'mix(0.7, 0.3, metalnessFactor)') + '; if (bri > top) outgoingLight *= (top + (bri - top) * 0.08) / bri; }\n#include <opaque_fragment>');
   };
-  mat.customProgramCacheKey = () => 'gm44d-soldado' + (ligero ? '-l' : '');
+  mat.customProgramCacheKey = () => 'gm45-soldado' + (ligero ? '-l' : '');
   return mat;
 }
 const TELAS = ['#8f2f22', '#a03a26', '#7a2a24', '#983624', '#a8946c', '#94452c'], ESCUDOS = ['#8f2a20', '#9c3324', '#7d2620', '#a23a22'];
@@ -233,13 +241,38 @@ async function ponPosturas(nombre, niveles) {
     let crudo = nv.crudo, cuadros = crudo.length / (nv.j.huesos.length * 12); const nuevos = {}, mu = {};
     if (T) { const R = anadeTestudo(T, nv.j, crudo); crudo = R.crudo; cuadros = R.cuadros; Object.assign(nuevos, R.clips); for (const k in R.clips) mu[k] = (!(k === 'carga' && nombre === 'triario') && MUESTRA_T[nombre]) || (nv.j.muestra || {}).quieto || [[0, 1]]; nv.j.anchoE = T.anchoE; }
     if (M && huesos36) { const R = anadeMocap(nv.j, crudo, { huesos: huesos36.j.huesos, crudo: M.crudo, clips: M.clips }, asta, undefined, escu); crudo = R.crudo; cuadros = R.cuadros; Object.assign(nuevos, R.clips); for (const k in R.clips) mu[k] = MUESTRA_T[nombre] || (nv.j.muestra || {}).guardia || (nv.j.muestra || {}).quieto || [[0, 1]]; }
-    if (Q) { const R = anadeTestudo(Q, nv.j, crudo); crudo = R.crudo; cuadros = R.cuadros; Object.assign(nuevos, R.clips); Object.assign(mu, Q.muestra); }
+    if (Q) { const R = anadeTestudo(Q, nv.j, crudo); crudo = R.crudo; cuadros = R.cuadros; Object.assign(nuevos, R.clips); Object.assign(mu, Q.muestra); if (Q.sueltos) crudo = huesosSueltos(nv, crudo, cuadros, Q, R.clips); }
     const nb = nv.j.huesos.length, tex = new THREE.DataTexture(crudo, nb * 3, cuadros, THREE.RGBAFormat, THREE.HalfFloatType);
     tex.minFilter = tex.magFilter = THREE.NearestFilter; tex.generateMipmaps = false; tex.needsUpdate = true;
     if (nv.animPropia) nv.animPropia.dispose(); nv.animPropia = tex; nv.anim = tex; nv.crudo = crudo; nv.u.uHuesos.value = tex;
     Object.assign(nv.j.clips, nuevos); nv.j.cuadros = cuadros; nv.j.muestra = Object.assign({}, nv.j.muestra || {}, mu);
   }
-}export function soltarSoldado(S) { if (!S) return; for (const s of S.niveles) { if (s.animPropia) s.animPropia.dispose(); s.geo.dispose(); s.mat.dispose(); if (s.mov) soltarMov(s.mov); else s.anim.dispose(); for (const t of s.texs) t.dispose(); } }
+}
+/* 24/12: dos huesos más, «escudo» y «arma». Iban soldados a la muñeca (o al antebrazo), y para enderezar el escudo la muñeca se partía. Ahora la mano
+   se cierra sobre ellos y al caer se sueltan. En los movimientos de antes siguen a su mano, como estaban */
+const DE_ESCUDO = /^escudo_/, DE_ARMA = /^(pilum_|lanza_|jabalina_(?!rep)|espada_(?!env))/;
+/* la muñeca: el modelo cambiaba de antebrazo a mano en medio centímetro y al doblarla se abría un escalón. La piel pasa de uno a otra poco a poco
+   (según dónde está cada vértice, así los dos lados de una costura van juntos). Medidas del cuerpo de MakeHuman, el mismo en todos */
+function suavizaMuneca(nv, fuera) {
+  const po = nv.geo.attributes.position, si = nv.geo.attributes.aSkinI, sw = nv.geo.attributes.aSkinW, H = nv.j.huesos;
+  for (const [L, x] of [['L', 1], ['R', -1]]) {
+    const w = H.indexOf('wrist.' + L), a = H.indexOf('lowerarm02.' + L); if (w < 0 || a < 0) continue; const mu = [0.478 * x, 1.066, 0.204], e = [0.555 * x, -0.49, 0.67], suyo = new Set(H.flatMap((n, h) => n.endsWith('.' + L) && /^(lowerarm|wrist|metacarpal|finger)/.test(n) ? [h] : []));
+    for (let v = 0; v < po.count; v++) { if (fuera.has(v) || !suyo.has(si.getX(v))) continue; const d = [po.getX(v) - mu[0], po.getY(v) - mu[1], po.getZ(v) - mu[2]], s = d[0] * e[0] + d[1] * e[1] + d[2] * e[2]; if (s < -0.065 || s > 0.022 || Math.hypot(...d) > 0.1) continue;
+      const u = Math.max(0, Math.min(1, (s + 0.055) / 0.077)), k = Math.round(255 * u * u * (3 - 2 * u)); si.setXYZW(v, k > 127 ? w : a, k > 127 ? a : w, 0, 0); sw.array.set(k > 127 ? [k, 255 - k, 0, 0] : [255 - k, k, 0, 0], v * 4); }
+  }
+}
+function huesosSueltos(nv, crudo, cuadros, Q, clips) {
+  const pz = verticesDe(nv.j, nv.idx0 || nv.geo.index.array), si = nv.geo.attributes.aSkinI, sw = nv.geo.attributes.aSkinW, nb = nv.j.huesos.length, esc = [], arm = [];
+  for (const k in pz) if (DE_ESCUDO.test(k)) esc.push(...pz[k]); else if (DE_ARMA.test(k)) arm.push(...pz[k]);
+  if (!esc.length || !arm.length) return crudo;
+  suavizaMuneca(nv, new Set([...esc, ...arm]));
+  const he = si.getX(esc[0]), ha = si.getX(arm[0]), n2 = nb + 2, out = new Uint16Array(cuadros * n2 * 12), f2h = THREE.DataUtils.toHalfFloat;
+  for (let f = 0; f < cuadros; f++) { const a = f * nb * 12, b = f * n2 * 12; out.set(crudo.subarray(a, a + nb * 12), b); out.set(crudo.subarray(a + he * 12, a + he * 12 + 12), b + nb * 12); out.set(crudo.subarray(a + ha * 12, a + ha * 12 + 12), b + nb * 12 + 12); }
+  for (const [k, c] of Object.entries(Q.clips)) for (let f = 0; f < c.n; f++) ['escudo', 'arma'].forEach((h, q) => { const m = Q.fila(c.ini + f, h); if (m) for (let i = 0; i < 12; i++) out[((clips[k].ini + f) * n2 + nb + q) * 12 + i] = f2h(m[i]); });
+  for (const [vs, h] of [[esc, nb], [arm, nb + 1]]) for (const v of vs) { si.setXYZW(v, h, 0, 0, 0); sw.array.set([255, 0, 0, 0], v * 4); }
+  si.needsUpdate = sw.needsUpdate = true; nv.j.huesos.push('escudo', 'arma'); return out;
+}
+export function soltarSoldado(S) { if (!S) return; for (const s of S.niveles) { if (s.animPropia) s.animPropia.dispose(); s.geo.dispose(); s.mat.dispose(); if (s.mov) soltarMov(s.mov); else s.anim.dispose(); for (const t of s.texs) t.dispose(); } }
 
 /* Una tropa: hasta cap hombres de un mismo soldado (un nivel) en una llamada. Cada cuadro: limpiar() y luego, por hombre,
    i = sig(), matriz en malla.instanceMatrix.array[i*16..], vars(i, [4 números 0–1]) y pose(i, clip, t, muestra). */
@@ -248,7 +281,7 @@ export function tropa(s, cap) {
   const g = new THREE.BufferGeometry(); for (const k in s.geo.attributes) g.setAttribute(k, s.geo.attributes[k]); g.setIndex(s.geo.index);
   const cu = new THREE.InstancedBufferAttribute(new Float32Array(cap * 3), 3), va = new THREE.InstancedBufferAttribute(new Float32Array(cap * 4), 4), mu = new THREE.InstancedBufferAttribute(new Float32Array(cap), 1);
   cu.setUsage(THREE.DynamicDrawUsage); va.setUsage(THREE.DynamicDrawUsage); mu.setUsage(THREE.DynamicDrawUsage); g.setAttribute('aCuadro', cu); g.setAttribute('aVar', va); g.setAttribute('aMuestra', mu);
-  const m = new THREE.InstancedMesh(g, s.mat, cap); m.castShadow = false; m.receiveShadow = false; m.frustumCulled = false; m.count = 0;
+  const m = new THREE.InstancedMesh(g, s.mat, cap); m.castShadow = false; m.receiveShadow = false; m.frustumCulled = false; const ms = matSombra(s.u); m.customDepthMaterial = ms; m.count = 0;
   m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.userData.nivel = s;   /* BT1: la medida de choques (bloque/fisica.js medirChoques) lee sus huesos */
   const M = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Vector3(1, 1, 1), p = new THREE.Vector3(), Y = new THREE.Vector3(0, 1, 0);
   /* UNA-2: yelmo y capa, hijos de la malla (entran en la escena con ella) y con las MISMAS matrices, cuadros y suerte de cada hombre */
@@ -269,16 +302,15 @@ export function tropa(s, cap) {
     pon(i, x, z, giro, semilla, talla = 1) { p.set(x, 0, z); q.setFromAxisAngle(Y, giro); const an = 0.95 + 0.12 * (Math.abs(Math.sin(semilla * 91.7)) % 1); e.set(talla * an, talla, talla * an); M.compose(p, q, e); m.setMatrixAt(i, M); const r = k => { const v = Math.sin(semilla * 127.1 + k * 311.7) * 43758.5453; return v - Math.floor(v); };
       T.vars(i, [r(1), r(2), r(3), r(4)]); m.instanceMatrix.needsUpdate = true; if (i >= m.count) m.count = i + 1; cuenta(); },
     /* clip y tiempo (s) -> dos filas de la textura y su mezcla; muestra = qué piezas se ven (pilum en mano o no) */
-    pose(i, clip, t, muestra = 0) { const c = s.j.clips[clip] || s.j.clips.quieto; let f = t * c.fps; f = c.bucle ? f % (c.n - 1) : Math.min(f, c.n - 1); if (f < 0) f += c.n - 1; const a = Math.floor(f), b = Math.min(a + 1, c.n - 1);
-      cu.setXYZ(i, c.ini + a, c.ini + b, f - a); cu.needsUpdate = true; mu.setX(i, muestra); mu.needsUpdate = true; },
+    pose(i, clip, t, muestra = 0) { const c = s.j.clips[clip] || s.j.clips.quieto; let f = t * c.fps; f = c.bucle ? f % (c.n - 1) : Math.min(f, c.n - 1); if (f < 0) f += c.n - 1; cu.setXYZ(i, c.ini + f, c.ini + f, 0); cu.needsUpdate = true; mu.setX(i, muestra); mu.needsUpdate = true; },
     /* BT7: fundido entre dos movimientos: del cuadro «de» (el último que se vio) al de ahora, k de 0 a 1. Sin esto, al cambiar de movimiento pegaban un salto */
-    cuadro(i) { const z = cu.getZ(i); return z < 0.5 ? cu.getX(i) : cu.getY(i); },
+    cuadro(i) { return cu.getY(i); },
     funde(i, de, k) { cu.setXYZ(i, de, T.cuadro(i), k); },
     /* la muestra que toca a un clip en el instante t (s) */
-    muestra(clip, t) { let v = 0; for (const [t1, k] of (s.j.muestra || {})[clip] || []) if (t >= t1) v = k; return (clip === 'morir' || /^(caer|muere)/.test(clip)) && t > SUELTA ? v & ~3 : v; },   /* BT1: el caído suelta lo que lleva en la mano (lanza, pilum, espada) al llegar al suelo: no cruza a otros caídos */
+    muestra(clip, t) { let v = 0; for (const [t1, k] of (s.j.muestra || {})[clip] || []) if (t >= t1) v = k; return (clip === 'morir' || /^(caer|muere)/.test(clip)) && t > SUELTA && !(s.j.huesos.includes('arma') && /^muere/.test(clip)) ? v & ~3 : v; },   /* BT1: el caído suelta lo que lleva en la mano (lanza, pilum, espada) al llegar al suelo: no cruza a otros caídos */
     /* BT7: al acabar el cuadro: sube a la tarjeta solo lo de los hombres que se ven (antes, los huecos de toda la tropa en los cuatro niveles) */
     sube() { const n = m.count; if (!n) return; for (const a of mo ? [m.instanceMatrix, cu, va, mu, mo] : [m.instanceMatrix, cu, va, mu]) { a.clearUpdateRanges(); a.addUpdateRange(0, n * a.itemSize); } m.instanceMatrix.needsUpdate = true; },
-    dispose() { for (const x of extra) { m.remove(x); x.geometry.dispose(); x.material.dispose(); } g.dispose(); } };
+    dispose() { ms.dispose(); for (const x of extra) { m.remove(x); x.geometry.dispose(); x.material.dispose(); } g.dispose(); } };
   return T;
 }
 
