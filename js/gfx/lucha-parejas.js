@@ -142,6 +142,7 @@ export function crearParejas(cfg) {
         else if (!at.hecho) {
           const lista = LISTO[at.res]; d.st = Tv > at.tL - 0.12 ? 'golpe' : 'arma';
           if (lista > 0 && !at.resp && Tv >= at.tL - lista) { at.resp = true; if (at.g.du.at && !at.g.du.at.hecho) { at.res = 'encaja'; } else { if (at.g.du.at) at.g.du.at = null; haz(at.g, at.res, Tv, 1, Math.max(0, Tv - (at.tL - lista)), 'para'); } }
+          if (at.res === 'cae' && at.por === 'bajo' && !at.resp && Tv >= at.tL - 0.22 && !esPica(at.g) && cfg.clip(at.g, 'abre')) { at.resp = true; suelta(at.g); haz(at.g, 'abre', Tv, 1, 0, 'para'); }   /* al que matan por abajo, antes le ganan el escudo */
           if (Tv >= at.tL) llega(f, at, Tv);
         }
         if (d.at && Tv >= d.at.fin) { d.at = null; d.st = 'guardia'; d.espera = Math.max(d.espera, Tv + 0.05 + 0.5 * azar(f) / (f.ritmo || 1)); }
