@@ -1,68 +1,68 @@
 {
  "pausas": {
-  "huella": "d9bf64de0520b469",
+  "huella": "4e9bd674395d981a",
   "ok": true,
-  "fecha": "2026-12-25T06:31:04.920Z"
+  "fecha": "2026-12-25T06:44:28.184Z"
  },
  "encargos": {
-  "huella": "1aac2f0780d37e12",
+  "huella": "2548831c94e201a1",
   "ok": true,
-  "fecha": "2026-12-25T06:31:09.825Z"
+  "fecha": "2026-12-25T06:44:32.530Z"
  },
  "movil": {
-  "huella": "48b7bb1b6bd6a4c7",
+  "huella": "71e1512da8130f76",
   "ok": true,
-  "fecha": "2026-12-25T06:31:16.947Z"
+  "fecha": "2026-12-25T06:44:38.243Z"
  },
  "ciudad": {
-  "huella": "4cf82b62303241ab",
+  "huella": "cda567073478900a",
   "ok": true,
-  "fecha": "2026-12-25T06:30:41.578Z"
+  "fecha": "2026-12-25T06:44:07.776Z"
  },
  "senado": {
-  "huella": "f981e714f1306fb8",
+  "huella": "6ae8dda78960d935",
   "ok": true,
-  "fecha": "2026-12-25T06:31:31.486Z"
+  "fecha": "2026-12-25T06:44:53.013Z"
  },
  "campo": {
-  "huella": "0c9a881b80033b7a",
+  "huella": "6b4d741d3051211d",
   "ok": true,
-  "fecha": "2026-12-25T06:31:45.753Z"
+  "fecha": "2026-12-25T06:45:03.889Z"
  },
  "guerra": {
-  "huella": "aa01389a8c6a7e9b",
+  "huella": "b1c447f587c15555",
   "ok": true,
-  "fecha": "2026-12-25T06:31:46.130Z"
+  "fecha": "2026-12-25T06:45:04.132Z"
  },
  "simulador": {
-  "huella": "8f9e7eeeee09ff16",
+  "huella": "6490c0103dcbb3cd",
   "ok": true,
-  "fecha": "2026-12-25T06:30:50.191Z"
+  "fecha": "2026-12-25T06:44:16.447Z"
  },
  "guerra-juego": {
-  "huella": "2b805e731d7e70c0",
+  "huella": "ade8865237a9044c",
   "ok": true,
-  "fecha": "2026-12-25T06:31:56.825Z"
+  "fecha": "2026-12-25T06:45:11.438Z"
  },
  "fichas": {
-  "huella": "1a41af214e2e46e6",
+  "huella": "a52825c84cb3805f",
   "ok": true,
-  "fecha": "2026-12-25T06:31:56.887Z"
+  "fecha": "2026-12-25T06:45:11.495Z"
  },
  "mapa": {
-  "huella": "b7b704413b2bc7ef",
+  "huella": "6a0de0921711a4fb",
   "ok": true,
-  "fecha": "2026-12-25T06:31:57.383Z"
+  "fecha": "2026-12-25T06:45:12.112Z"
  },
  "saber": {
-  "huella": "5d911a69488af27b",
+  "huella": "47a60e7d098371dc",
   "ok": true,
-  "fecha": "2026-12-25T06:32:21.999Z"
+  "fecha": "2026-12-25T06:45:30.753Z"
  },
  "sim": {
-  "huella": "5941bb46bae4f390",
+  "huella": "12e6d92f4da93a2a",
   "ok": true,
-  "fecha": "2026-12-25T06:32:56.284Z"
+  "fecha": "2026-12-25T06:45:57.688Z"
  },
  "investigador": {
   "huella": "d36857ff0556723d",
@@ -70,14 +70,14 @@
   "fecha": "2026-11-25T15:56:31.025Z"
  },
  "diplomacia": {
-  "huella": "975d8f93c2ebdf36",
+  "huella": "c862f4466c34a812",
   "ok": true,
-  "fecha": "2026-12-25T06:32:32.213Z"
+  "fecha": "2026-12-25T06:45:36.660Z"
  },
  "sonido-ciudad": {
-  "huella": "51db4217a0ba6da8",
+  "huella": "f31d41c6f483a5c8",
   "ok": true,
-  "fecha": "2026-12-25T06:03:32.882Z"
+  "fecha": "2026-12-25T06:45:40.720Z"
  },
  "ajustes": {
   "huella": "8dccbf67aba158ca",
@@ -375,9 +375,9 @@
   "fecha": "2026-12-25T04:24:56.635Z"
  },
  "aspecto": {
-  "huella": "9581418eaba1be24",
+  "huella": "25b35a2f44244589",
   "ok": true,
-  "fecha": "2026-12-25T06:03:32.924Z"
+  "fecha": "2026-12-25T06:45:40.756Z"
  },
  "liga-mitad": {
   "huella": "78d7368d934d2cc4",
@@ -385,9 +385,9 @@
   "fecha": "2026-11-25T16:04:15.444Z"
  },
  "porcentajes": {
-  "huella": "0fa9a3826c2d8c0c",
+  "huella": "9555df664c3debe1",
   "ok": true,
-  "fecha": "2026-12-25T06:30:53.258Z"
+  "fecha": "2026-12-25T06:44:19.653Z"
  },
  "area:test/comarca.test.mjs": {
   "huella": "cbc43232cc487707",
@@ -754,9 +754,9 @@
   ]
  },
  "politeia": {
-  "huella": "32e1363c4296aab3",
+  "huella": "77ce368d4a9b44e7",
   "ok": true,
-  "fecha": "2026-12-25T06:00:46.801Z"
+  "fecha": "2026-12-25T06:44:16.661Z"
  },
  "area:test/politeia.test.mjs": {
   "huella": "c601db9a5f835dc6",
@@ -774,9 +774,9 @@
   "fecha": "2026-12-05T15:17:45.102Z"
  },
  "politeia-ui": {
-  "huella": "1517a0f6aa8dc2d8",
+  "huella": "e6c3bc1416b1f89f",
   "ok": true,
-  "fecha": "2026-12-25T02:07:19.267Z"
+  "fecha": "2026-12-25T06:08:28.052Z"
  },
  "area:test/politeia-epoca.test.mjs": {
   "huella": "b6122396af70dbf4",
@@ -784,14 +784,14 @@
   "fecha": "2026-12-04T10:54:56.651Z"
  },
  "constitucion": {
-  "huella": "e3dd6e000c28159a",
+  "huella": "9c627ab318f10266",
   "ok": true,
-  "fecha": "2026-12-25T06:30:53.324Z"
+  "fecha": "2026-12-25T06:44:19.701Z"
  },
  "ciudad-pc": {
-  "huella": "4a64d8a9a9199c20",
+  "huella": "35c542b8b89bd2d0",
   "ok": true,
-  "fecha": "2026-12-25T06:32:39.276Z"
+  "fecha": "2026-12-25T06:45:40.659Z"
  },
  "ordenador": {
   "huella": "d054830728fe2fa9",
@@ -799,8 +799,8 @@
   "fecha": "2026-12-25T04:07:59.277Z"
  },
  "epoca": {
-  "huella": "c786960dc6b521ef",
+  "huella": "631aea3020afe08b",
   "ok": true,
-  "fecha": "2026-12-25T06:31:38.029Z"
+  "fecha": "2026-12-25T06:44:58.368Z"
  }
 }

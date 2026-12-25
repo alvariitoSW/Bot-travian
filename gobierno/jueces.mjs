@@ -89,7 +89,7 @@ const bienMal = (r, n) => { const lineas = (r.stdout || '').split('\n').filter(l
 const ultima = r => (((r.stdout || '') + (r.stderr || '')).trim().split('\n').filter(Boolean).slice(-1)[0] || '').slice(0, 200);
 const LOGICA = [
   { id: 'politeia', nombre: 'Politeia (año político, sin pantalla)', f: 'test/politeia.test.mjs', t: 60000, lee: bienMal },   // PL1, 28/11
-  { id: 'politeia-ui', nombre: 'Politeia de pie (pantalla de la plaza)', f: 'test/politeia-ui.test.mjs', t: 180000, pantalla: true, lee: bienMal },   // PL3, 28/11
+  { id: 'politeia-ui', nombre: 'Politeia de pie (pantalla de la plaza)', f: 'test/politeia-ui.test.mjs', t: 480000, pantalla: true, lee: bienMal },   // PL3, 28/11; 25/12: tarda 90 s aquí y 124-180 s en GitHub: con 180 s se cortaba a medias
   { id: 'sim', nombre: 'Pruebas de lógica (sin los bots de partida entera: van a la liga)', f: 'test/sim.test.js', t: 5400000, env: { SIM_SIN_BOTS: '1' }, lee: r => ((r.status === 0 ? r.stdout : r.stderr || r.stdout) || '').trim().split('\n').filter(Boolean).slice(r.status === 0 ? -1 : -6).join(' | ').slice(0, 400) },
   { id: 'sim-liga', nombre: 'Liga · pruebas de lógica con los bots de partida entera', f: 'test/sim.test.js', t: 5400000, liga: true, lee: r => ((r.status === 0 ? r.stdout : r.stderr || r.stdout) || '').trim().split('\n').filter(Boolean).slice(r.status === 0 ? -1 : -6).join(' | ').slice(0, 400) },
   // CM6: los % del cuadro y del menú del juego; también depende del tablero y de los .md que la memoria no sigue sola
@@ -133,10 +133,10 @@ function archivosAspecto() {
 /* lanza un proceso sin parar a los demás; devuelve lo mismo que spawnSync (status, stdout, stderr) */
 function corre(args, timeout, env) {
   return new Promise(ok => {
-    const h = spawn(process.execPath, args, { cwd: RAIZ, env: env ? Object.assign({}, process.env, env) : process.env }); let out = '', err = '', fin = false;
+    const h = spawn(process.execPath, args, { cwd: RAIZ, env: env ? Object.assign({}, process.env, env) : process.env }); let out = '', err = '', fin = false, cortada = false;
     h.stdout.on('data', d => { out += d; }); h.stderr.on('data', d => { err += d; });
-    const reloj = setTimeout(() => { if (!fin) h.kill('SIGKILL'); }, timeout);
-    h.on('close', status => { fin = true; clearTimeout(reloj); ok({ status, stdout: out, stderr: err }); });
+    const reloj = setTimeout(() => { if (!fin) { cortada = true; h.kill('SIGKILL'); } }, timeout);
+    h.on('close', status => { fin = true; clearTimeout(reloj); ok({ status, stdout: out, stderr: err, cortada }); });
   });
 }
 /* J20a: la cola se prepara antes (memoria JZ1); las filas «solo» salen de ella y corren en aSolas(), ANTES que nada más */
@@ -156,7 +156,7 @@ function preparaLogica() {
 }
 async function correFila(p, nota) {
   const t = Date.now(), r = await corre([p.f, ...(p.args || [])], p.t, p.env), ok = r.status === 0;
-  apunta(p.nombre, ok, p.lee(r) + ' (' + Math.round((Date.now() - t) / 1000) + ' s' + (nota || '') + ')');
+  apunta(p.nombre, ok, (r.cortada ? 'se cortó por tiempo a los ' + p.t / 1000 + ' s, sin acabar: ' : '') + p.lee(r) + ' (' + Math.round((Date.now() - t) / 1000) + ' s' + (nota || '') + ')');
   if (ok) NUEVA[p.id] = { huella: p.huella, ok: true, fecha: new Date().toISOString() };
 }
 /* J20a: las pruebas «solo» miden tiempos con el reloj de pared: corren primero, en serie, sin lógica ni navegador compitiendo */
