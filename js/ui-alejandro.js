@@ -119,7 +119,7 @@
     return '<svg class="alj-ruta" viewBox="0 0 ' + MAPA.W + ' ' + MAPA.H + '" preserveAspectRatio="none"><path class="hecho" style="stroke-width:' + 9 * f + '" d="' + trazo(ls) + '"/>' + un.map(l => { const [x, y] = punto(l), t = rot[l]; return '<g class="' + (l === ult ? 'ahora' : '') + '"><circle cx="' + x + '" cy="' + y + '" r="' + (l === ult ? 20 : 11) * f + '"/>' + (t ? '<text x="' + t[0] + '" y="' + t[1] + '" text-anchor="' + t[2] + '">' + esc(A.D.LUGARES[l][2]) + '</text>' : '') + '</g>'; }).join('') + '</svg>';
   }
   /* ventana del mapa centrada en un sitio: zoom z sobre un hueco de ancho×alto (px CSS) */
-  function ventana(l, z, w, hh) { const [x, y] = punto(l), W = w * z, H = W * MAPA.H / MAPA.W, px = x / MAPA.W * W, py = y / MAPA.H * H; const ox = Math.max(w - W, Math.min(0, w / 2 - px)), oy = Math.max(hh - H, Math.min(0, hh / 2 - py)); return 'width:' + W + 'px;height:' + H + 'px;transform:translate(' + ox + 'px,' + oy + 'px)'; }
+  function ventana(l, z, w, hh, cx) { const [x, y] = punto(l), W = w * z, H = W * MAPA.H / MAPA.W, px = x / MAPA.W * W, py = y / MAPA.H * H; const ox = Math.max(w - W, Math.min(0, w * (cx || .5) - px)), oy = Math.max(hh - H, Math.min(0, hh / 2 - py)); return 'width:' + W + 'px;height:' + H + 'px;transform:translate(' + ox + 'px,' + oy + 'px)'; }
 
   /* ---------- pantallas ---------- */
   function pinta() {
@@ -137,8 +137,8 @@
       '<p class="alj-nota">Nueve capítulos y seis batallas. Tú decides por él; después de cada decisión ves lo que hizo de verdad, y quién lo cuenta.</p></main><p class="alj-cred">Láminas y retratos hechos con modelos de 0 A.D. · Wildfire Games · CC BY-SA 3.0</p>';
   }
   function capitulo() {
-    const e = A.escena(s), c = A.D.CAPITULOS[e.c], w = innerWidth, hh = innerHeight, sig = A.D.ESCENAS.filter(x => x.c === e.c && x.c < 8).map(x => x.l), foco = sig[Math.floor(sig.length / 2)] || 'babilonia';
-    return '<div class="alj-mapa alj-mapa-cap"><div class="alj-lienzo" style="' + ventana(foco, 2.1, w, hh) + '"><img src="' + BASE + 'mapa.webp" alt="">' + mapaSvg(1) + '</div></div><div class="alj-velo cap"></div><main class="alj-capi"><p class="alj-num">Capítulo ' + ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX'][e.c] + '</p><h1>' + esc(c.n) + '</h1><p class="alj-anos">' + esc(c.a) + '</p><p class="alj-cx">' + esc(c.x) + '</p><button class="alj-sello alj-principal" data-al="sigue">Seguir</button></main>';
+    const e = A.escena(s), c = A.D.CAPITULOS[e.c], z = innerWidth >= 1700 && innerHeight >= 900 ? 1.25 : 1, w = innerWidth / z, hh = innerHeight / z, sig = A.D.ESCENAS.filter(x => x.c === e.c && x.c < 8).map(x => x.l), foco = sig[Math.floor(sig.length / 2)] || 'babilonia';
+    return '<div class="alj-mapa alj-mapa-cap"><div class="alj-lienzo" style="' + ventana(foco, w > 820 ? 1.9 : 3.4, w, hh, w > 820 ? .7 : .5) + '"><img src="' + BASE + 'mapa.webp" alt="">' + mapaSvg(1) + '</div></div><div class="alj-velo cap"></div><main class="alj-capi izq"><p class="alj-num">Capítulo ' + ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX'][e.c] + '</p><h1>' + esc(c.n) + '</h1><p class="alj-anos">' + esc(c.a) + '</p><p class="alj-cx">' + esc(c.x) + '</p><button class="alj-sello alj-principal" data-al="sigue">Seguir</button></main>';
   }
   function mini(e) { return '<button class="alj-mini" data-al="panel:mapa" aria-label="Abrir el mapa del viaje"><span class="alj-lienzo" style="' + ventana(e.l, 3.4, 232, 132) + '"><img src="' + BASE + 'mapa.webp" alt="">' + mapaSvg(0) + '</span><b>' + esc(A.D.LUGARES[e.l][2]) + '</b></button>'; }
   function hoja(e, dentro) { return fondo(e.lam, 'lento') + barra(e) + mini(e) + '<main class="alj-hoja">' + dentro + '</main>'; }
