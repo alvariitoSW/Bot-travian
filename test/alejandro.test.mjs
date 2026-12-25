@@ -72,6 +72,15 @@ for (const id of Object.keys(D.BATALLAS)) {
   A.trasBatalla(s, 'repite', antes); ok(D.BATALLAS[id].n + ': se puede volver a luchar', s.fase === 'escena' && A.escena(s).b === id && JSON.stringify(s.ej) === JSON.stringify(antes.ej));
 }
 {
+  const RAIZ = join(ARTE, '..', '..'), units = JSON.parse(readFileSync(join(RAIZ, 'assets/units/units.json'), 'utf8')), mal2 = [];
+  for (const id in D.BATALLAS) for (const [k, v] of Object.entries(D.BATALLAS[id].aspecto || {})) {
+    const t = k.slice(0, -1), n = v.split(':')[0];
+    if (k.slice(-1) !== '1' || !D.BATALLAS[id].rival[t]) mal2.push(id + ': ' + k);
+    if (units[n] ? !existsSync(join(RAIZ, 'assets/units', n + '.bin')) || !existsSync(join(RAIZ, 'assets/units', n + '.webp')) : ['', '_lejos', '_muylejos', '_fondo'].some(q => !existsSync(join(RAIZ, 'assets/soldados', n + q + '.bin')))) mal2.push(id + ': falta ' + n);
+  }
+  ok('persas e indios llevan su modelo, y está', !mal2.length && ['granico', 'isos', 'gaugamela', 'puertas', 'hidaspes'].every(b => D.BATALLAS[b].aspecto), mal2.join(', '));
+}
+{
   const { s } = recorre(comoEl, e => e.b === 'isos'), r = ganada(); r.victoria = false; A.anota(s, 'isos', 0, r); A.trasBatalla(s, 'acepta'); ok('aceptar una derrota acaba la historia', s.fase === 'fin' && s.fin === 'caido');
 }
 console.log(mal ? mal + ' mal' : 'Todo bien'); process.exit(mal ? 1 : 0);

@@ -154,3 +154,9 @@ CC BY-SA 3.0 (los diez soldados de Meshy con plan de pago) obliga a citar a Mesh
 estos archivos y sus cambios con la misma licencia.
 CC0 no obliga a citar, pero se cita. El detalle de la conversión está en gobierno/maquetas/soldado-rome2/LEEME.md.
 Esta licencia se aplica solo al contenido de assets/soldados/. El código del juego es independiente.
+
+- Persas e indios de la campaña de Alejandro (persa-ligero*, persa-guardia*, indio-ligero*, indio-infante*): el cuerpo y la ropa son los del peltasta
+  y la lanza, la del hoplita (ver arriba); la tiara persa, los turbantes, el escudo grande de mimbre y los escudos indios, con sus texturas,
+  son de 0 A.D., Copyright (C) Wildfire Games (https://play0ad.com), licencia Creative Commons Attribution-Share Alike 3.0:
+  https://creativecommons.org/licenses/by-sa/3.0/ . Cambios: ajustados a la cabeza y a la mano del soldado del juego y puestos en su textura;
+  calzones y mangas, pintados por código (tools/alejandro/disfraza.py). Estos archivos se comparten enteros con CC BY-SA 3.0.

@@ -89,7 +89,7 @@
   function cfgBatalla(s, id, plan, semilla) {
     const b = D.BATALLAS[id], p = b.planes[plan] || b.planes[0], d = DIF[s.dif], yo = p.yo || {}, el = p.el || {};
     const animo = lim((s.ind.mac - 50) / 4, -10, 10), cab = lim((s.ind.comp - 50) / 600, -.07, .07), cuerpo = s.ind.cuerpo < 35 ? -.04 : 0;
-    return { semilla: semilla || 1 + Math.floor(Math.random() * 1e9), campo: b.campo, pueblo: 'macedonia', col: b.col, desplegar: true, limite: 420, tacticas: true,
+    return { semilla: semilla || 1 + Math.floor(Math.random() * 1e9), campo: b.campo, pueblo: 'macedonia', col: b.col, aspecto: b.aspecto || null, desplegar: true, limite: 420, tacticas: true,
       ejercitos: [mias(s, id), Object.assign({}, b.rival)], planes: [p.al.slice(), id === 'puertas' ? ['aguantar', 'aguantar', 'aguantar'] : ['avanzar', 'avanzar', 'avanzar']],
       mods: [{ atk: (yo.atk || 1) * d.atk + cab + cuerpo, def: yo.def || 1, mor: (yo.mor || 0) + d.mor + animo }, { atk: el.atk || 1, def: el.def || 1, mor: el.mor || 0 }] };
   }

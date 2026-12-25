@@ -22,7 +22,7 @@ Los finales que no ocurrieron llevan «Esto no pasó».
 - **Consecuencias.** Lo que ocurre si no se hace lo que él hizo está inventado con lo que se sabe de cada personaje.
 - **Las cuatro cuentas** (macedonios, Compañeros, Asia, cuerpo), el tesoro entre escenas y los refuerzos son aproximados. Las cifras de salida son de Diodoro 17.17.
 - **Batallas.** Usan el motor del juego, a escala. No hay carros con hoces, ni río que cruzar, ni desfiladero que trepar: eso va en el plan y en el texto.
-- **Mazeo, los mercenarios persas, los indios** llevan en el campo los soldados que ya tiene el juego (hoplitas, peltastas, jinetes, honderos, elefantes).
+- **Persas e indios llevan en el campo su propia ropa.** Persas: tiara de fieltro, calzones y mangas de colores, pelta de mimbre (Heródoto 7.61; mosaico de Issos; «sarcófago de Alejandro»); el jinete, casco cónico y capa. El escudo grande de mimbre de la guardia de Ariobarzanes es de un siglo antes: licencia de juego. Indios: algodón blanco, turbante, escudo de cuero estrecho y casi tan alto como ellos, y jabalinas en lugar del arco, que Arriano también les da (*Indica* 16); los infantes van con lanza y no con el espadón (licencia). Los elefantes llevan guía y arquero. Citas de memoria, sin cotejar. El reparto de colores es licencia de juego.
 
 ## Lo que no es exacto en las láminas
 - Son ilustraciones con modelos de 0 A.D. Alejandro lleva el equipo de su héroe en ese juego. Las caras no son retratos: no se sabe cómo eran casi ninguno.

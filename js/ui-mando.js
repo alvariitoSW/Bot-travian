@@ -267,7 +267,7 @@
     }
 
     /* ---------- figuras: cada manípulo, k figuras dentro de su rectángulo frente × fondo ---------- */
-    const mans = [], figs = [], mallas = new Map();
+    const mans = [], figs = [], mallas = new Map(), ASPECTO = cfg.aspecto || {};   /* { 'jinetes1': 'persa_jinete', 'peltastas1': 'persa-ligero' }: tropa+lado → otro modelo (assets/units o assets/soldados); sin él, todo como siempre */
     let Tv = 0, acum = 0, vel = 1, lista = false, cerrado = false, sel = [], varios = false, porFig = 4;
     let previo = S.man.map(u => ({ x: u.x, y: u.y, a: u.a }));
     function cuantas(u) {
@@ -303,7 +303,7 @@
       }
       { const ref = [...soldados.values()].find(s => s.nombre === 'hastatus'), uh = getUnit('hastati'); altoN = uh ? uh.height : 1.78; escN = altoN / (ref ? ref.alto : ALTO_HASTATUS); }
       for (const id in cuenta) {
-        const key = id.slice(0, -1), lado = +id.slice(-1), u = getUnit(key), N = soldados.get(id);
+        const key = id.slice(0, -1), lado = +id.slice(-1), u = getUnit(ASPECTO[id] || key), N = soldados.get(id);
         if (N) { mallas.set(id, { u, N, nv: N.niveles.map(s => { const t = SOLD.tropa(s, cuenta[id]); escena.add(t.malla); return t; }) }); continue; }
         if (!u) continue;
         const g = instancedGeometry(u, cuenta[id]), malla = new THREE.InstancedMesh(g, materialDe(u, COLOR[lado]), cuenta[id]); malla.frustumCulled = false; escena.add(malla);
@@ -1533,9 +1533,9 @@
     function soltarSoldados() { for (const s of soldados.values()) { try { SOLD.soltarSoldado(s); } catch (e) { /* ya suelto */ } } soldados.clear(); }
     async function arrancar() {
       try {
-        const tipos = new Set(['hastati']); for (const u of S.man) tipos.add(u.tropa);
+        const tipos = new Set(['hastati']); for (const u of S.man) tipos.add(!NUEVO[u.tropa] && ASPECTO[u.tropa + u.lado] || u.tropa);
         const quiero = new Set(); for (const u of S.man) if (NUEVO[u.tropa]) quiero.add(u.tropa + u.lado);
-        const nuevos = !quiero.size ? null : import('./gfx/soldado.js').then(Mod => { SOLD = Mod; return Promise.all([...quiero].map(id => { const lado = +id.slice(-1), [nom, pueblo = nom] = NUEVO[id.slice(0, -1)].split(':'), propio = Mod.ROMANOS.has(pueblo) === (lado === 0), pal = Mod.PUEBLOS[pueblo];
+        const nuevos = !quiero.size ? null : import('./gfx/soldado.js').then(Mod => { SOLD = Mod; return Promise.all([...quiero].map(id => { const lado = +id.slice(-1), [nom, pueblo = nom] = (ASPECTO[id] || NUEVO[id.slice(0, -1)]).split(':'), propio = ASPECTO[id] || Mod.ROMANOS.has(pueblo) === (lado === 0), pal = Mod.PUEBLOS[pueblo];
           return Mod.cargarSoldado(nom, propio ? pal || null : Mod.gama(COLOR[lado], pal), { equipo: true }).then(s => { if (s) soldados.set(id, s); }); })); }).catch(() => { /* sin soldado nuevo: 0 A.D. */ });
         await Promise.all([preload([...tipos]), Gr.loadGroundTextures().then(() => St.preloadStatic(['cipres', 'olivo', 'pino'])), nuevos, import('./gfx/sonido.js').catch(() => null)]);   /* SON4: el banco de sonido (global Sonido) para la música y las voces */
         if (cerrado) { soltarSoldados(); return; }

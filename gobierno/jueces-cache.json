@@ -45,14 +45,14 @@
   "fecha": "2026-12-25T03:42:50.719Z"
  },
  "fichas": {
-  "huella": "14ebc347972cd75d",
+  "huella": "74d07c03eef32720",
   "ok": true,
-  "fecha": "2026-12-25T03:42:50.764Z"
+  "fecha": "2026-12-25T03:58:44.761Z"
  },
  "mapa": {
-  "huella": "3027d1ebad5ba24d",
+  "huella": "629ec6a98eca57d2",
   "ok": true,
-  "fecha": "2026-12-25T03:42:51.257Z"
+  "fecha": "2026-12-25T03:58:45.259Z"
  },
  "saber": {
   "huella": "24af5be825233534",
@@ -375,9 +375,9 @@
   "fecha": "2026-11-25T14:30:58.640Z"
  },
  "aspecto": {
-  "huella": "458f122500ac3c16",
+  "huella": "df51cebc0e1c0c43",
   "ok": true,
-  "fecha": "2026-12-25T03:36:46.822Z"
+  "fecha": "2026-12-25T03:58:45.298Z"
  },
  "liga-mitad": {
   "huella": "78d7368d934d2cc4",
@@ -385,9 +385,9 @@
   "fecha": "2026-11-25T16:04:15.444Z"
  },
  "porcentajes": {
-  "huella": "342335e71890590e",
+  "huella": "4109ddc802a1c370",
   "ok": true,
-  "fecha": "2026-12-25T03:42:07.113Z"
+  "fecha": "2026-12-25T03:58:46.492Z"
  },
  "area:test/comarca.test.mjs": {
   "huella": "cbc43232cc487707",
@@ -784,9 +784,9 @@
   "fecha": "2026-12-04T10:54:56.651Z"
  },
  "constitucion": {
-  "huella": "180590742c9a3157",
+  "huella": "2eebc37663cea41b",
   "ok": true,
-  "fecha": "2026-12-25T03:42:07.153Z"
+  "fecha": "2026-12-25T03:58:43.477Z"
  },
  "ciudad-pc": {
   "huella": "031faed04bd197b2",
@@ -794,8 +794,8 @@
   "fecha": "2026-12-25T03:43:17.779Z"
  },
  "alejandro": {
-  "huella": "bb658e44cb231b47",
+  "huella": "a8e8de6c604a70d0",
   "ok": true,
-  "fecha": "2026-12-25T03:42:44.267Z"
+  "fecha": "2026-12-25T03:58:44.710Z"
  }
 }

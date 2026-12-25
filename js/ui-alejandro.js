@@ -75,7 +75,8 @@
     antes = copia(); const cfg = A.crea(s, id, V.plan), plan = V.plan; V.luchando = true; pintaCarga(id, plan);
     const vuelve = r => { clearInterval(relojCarga); document.body.classList.remove('alj-batalla'); V.luchando = false; el.hidden = false; el.classList.remove('alj-sale');
       if (!r || !r.estado || !r.estado.resultado || r.estado.t < 1) { V.aviso = 'La batalla no llegó a empezar.'; return pinta(); } A.anota(s, id, plan, r); s.antes = antes; A.guarda(s); pinta(); };
-    setTimeout(() => {
+    setTimeout(async () => {
+      try { await import('./gfx/asia.js'); } catch (e) { cfg.aspecto = null; }   /* sin sus modelos, el rival sale con los de siempre */
       document.body.classList.add('alj-batalla');
       try { const q = window.UIMando.abrir(cfg, vuelve); if (q && q.catch) q.catch(() => { V.aviso = 'No se ha podido abrir la batalla en 3D. Puedes resolverla sin mirar.'; vuelve(null); }); }
       catch (e) { return vuelve(null); }

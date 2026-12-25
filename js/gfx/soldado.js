@@ -223,7 +223,7 @@ async function ponPosturas(nombre, niveles) {
     }
   }
   const M = !SIN_DUELO && /^movimientos_escudo/.test(fino.j.anim || '') ? await cargaMocap() : null;
-  const huesos36 = niveles.find(nv => nv.j.huesos.length === (M && M.nb)), asta = M && nombre === 'hoplita' ? astaDe(pos, verticesDe(fino.j, fino.idx0)) : null, escu = M ? escudoDe(pos, verticesDe(fino.j, fino.idx0)) : null;
+  const huesos36 = niveles.find(nv => nv.j.huesos.length === (M && M.nb)), asta = M && /^(hoplita|persa-guardia|indio-infante)$/.test(nombre) ? astaDe(pos, verticesDe(fino.j, fino.idx0)) : null, escu = M ? escudoDe(pos, verticesDe(fino.j, fino.idx0)) : null;
   /* BT9: andar, correr, la guardia y los golpes, hechos en casa (movimientos.js). ?mov9=0 deja los de antes */
   let Q = MCACHE.get(nombre); if (Q === undefined) { Q = null; if (!SIN_MOV9) try { const si = g.aSkinI, sw = g.aSkinW; Q = hazMovimientos({ j: fino.j, n: g.position.count, pos, peso: v => [[si.getX(v), sw.getX(v)], [si.getY(v), sw.getY(v)], [si.getZ(v), sw.getZ(v)], [si.getW(v), sw.getW(v)]], piezas: verticesDe(fino.j, fino.idx0) }, fino.crudo); } catch (e) { console.warn('[BT9] sin movimientos nuevos', nombre, e); } MCACHE.set(nombre, Q); }
   if (!T && !Q && !(M && huesos36)) return;

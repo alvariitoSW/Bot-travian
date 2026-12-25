@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Resuelve actores de 0 A.D. (cuerpo + piezas + texturas + animaciones) a un manifiesto JSON.
 
-Uso: python3 -I tools/resolve_units.py <ruta art de 0 A.D.> [--files]
+Uso: python3 -I tools/resolve_units.py <ruta art de 0 A.D.> [--files] [--solo=unidad,unidad]
 Con --files imprime solo la lista de archivos necesarios (para el sparse-checkout).
 El arte de 0 A.D. es de Wildfire Games, licencia CC BY-SA 3.0.
 """
@@ -36,6 +36,10 @@ UNITS = {
     'numidas': 'units/carthaginians/cavalry_javelinist_b_m.xml',
     'tesalios': 'units/macedonians/cavalry_spearman_a_m.xml',
     'elefantes': 'units/carthaginians/elephantry_c_m.xml',
+    # campaña de Alejandro: el aspecto de persas e indios (js/alejandro-datos.js, `aspecto`)
+    'persa_jinete': 'units/persians/cavalry_spearman_a_m.xml',
+    'indio_jinete': 'units/mauryas/cavalry_javelinist_b_m.xml',
+    'indio_elefante': 'units/mauryas/elephantry_archer_b_m.xml',
 }
 ANIMS = {'idle': 1, 'walk': 1, 'run': 1, 'attack_melee': 2, 'attack_ranged': 1, 'death': 1}  # nombres en minúsculas
 
@@ -72,6 +76,9 @@ def variant_content(art, v, out, take_all, seen=None):
             out['tex'] = t.get('file')
         elif t.get('name') in ('aoTex', 'normTex', 'specTex') and not (t.get('file') or '').startswith('default'):
             out[t.get('name')[:-3]] = t.get('file')   # ao, norm, spec (solo los usan los edificios)
+    c = v.find('color')
+    if c is not None and c.text:
+        out['color'] = [int(x) for x in c.text.split()]   # tinte de barbas y telas (material objectcolor)
     for p in v.findall('props/prop'):
         ap = p.get('attachpoint')
         if p.get('actor'):
@@ -127,7 +134,8 @@ def files(node, acc):
 
 def main():
     art = sys.argv[1]
-    manifest = {k: resolve(art, v) for k, v in UNITS.items()}
+    solo = [a[7:].split(',') for a in sys.argv[2:] if a.startswith('--solo=')]   # --solo=a,b: solo esas unidades
+    manifest = {k: resolve(art, v) for k, v in UNITS.items() if not solo or k in solo[0]}
     if '--files' in sys.argv:
         acc = set()
         for n in manifest.values():
