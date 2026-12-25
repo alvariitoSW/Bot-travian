@@ -1528,10 +1528,10 @@ function cpMotivos(l, n) {
   return '<div class="cp-mot">' + l.slice(0, n || l.length).map(x => '<div class="' + (x.d > 0 ? 'mas' : 'menos') + '"><span>' + esc(x.t) + '</span><b>' + (x.d > 0 ? '+' : '−') + Math.abs(x.d) + '</b></div>').join('') + '</div>';
 }
 // CE6: los bandos del Senado (familia, escaños, humor y lo que piden); los que aún no han entrado, al pie
-// RC1-F / SV3: aviso o guerra civil en curso, arriba del Senado: una línea que lleva a su escena (allí se decide)
+// RC1-F / SV3: aviso o crisis en curso, arriba del Senado: una línea que lleva a su escena (allí se decide)
 function civilHtml() {
   const c = G.civilEstado && G.civilEstado(); if (!c) return '';
-  return '<button class="sv-civil" data-act="sent" data-v="civil">' + (c.fase === 'aviso' ? 'Los ' + esc(c.fam) + ' amenazan · ' + c.quedan + (c.quedan === 1 ? ' mes' : ' meses') : 'Guerra civil: los ' + esc(c.fam) + ' se alzan · decide') + '</button>';   // SV3: aviso corto; la escena y la decisión, en la pestaña de la guerra civil
+  return '<button class="sv-civil" data-act="sent" data-v="civil">' + (c.fase === 'aviso' ? esc(c.crisis.n) + ' · ' + c.quedan + (c.quedan === 1 ? ' mes' : ' meses') : esc(c.crisis.n) + ' · decide') + '</button>';   // SV3: aviso corto; la escena y la decisión, en la pestaña de la crisis
 }
 // RC1-A: la fama de Roma, en dos líneas: el nivel y lo que da y cuesta
 function famaHtml() {
@@ -1759,12 +1759,12 @@ const SEN_X = ['edictos', 'fama', 'civil', 'familia'];   // SV1: partes del Sena
 function viewSenado() {
   const sala = G.senadoSala && G.senadoSala(), t = SEN_T.some(x => x[0] === UI.senT) || SEN_X.includes(UI.senT) ? UI.senT : 'hoy';
   if (t === 'hoy' && sala) return viewSala(sala);   // SN2: con votación abierta, la sala
-  if (SEN_X.includes(t)) {   // SV1: edictos, fama y guerra civil, desde el Foro (el aspecto nuevo llega en SV3)
+  if (SEN_X.includes(t)) {   // SV1: edictos, fama y crisis, desde el Foro (el aspecto nuevo llega en SV3)
     const c = S().cities[UI.city], pie = '</div><div class="ro-palo"></div></div>';
     let o = '<div class="ro ro-sen"><div class="ro-palo"></div><div class="ro-papiro sn sen-' + t + '">' + senTabs(t, !!sala);
     if (t === 'edictos') o += c && c.owner === 'roma' && D.EDICTOS ? SVA.edictosVista({ E: D.EDICTOS, puesto: c.ed || '', espera: G.edictoEspera(c), usados: G.edictosUsados(), max: G.famaRoma ? G.famaRoma().edictos : 0, ciudad: D.CITIES[UI.city].n }) : '<div class="empty sn-nada">Elige una ciudad tuya.</div>';
     if (t === 'fama') { const F = G.famaRoma && G.famaRoma(); o += F && F.n ? SVA.famaVista(F, D.FAMA) : '<div class="empty sn-nada">Roma aún no tiene fama.</div>'; }
-    if (t === 'civil') { const cv = G.civilEstado && G.civilEstado(); o += cv ? SVA.civilVista(cv, D.CIVIL) : '<div class="empty sn-nada">Ninguna familia amenaza con alzarse.</div>'; }
+    if (t === 'civil') { const cv = G.civilEstado && G.civilEstado(); o += cv ? SVA.civilVista(cv, D.CIVIL) : '<div class="empty sn-nada">Roma está tranquila: ninguna crisis a la vista.</div>'; }
     if (t === 'familia') o += svFamilia() || '<div class="empty sn-nada">Esa casa aún no está en el Senado.</div>';
     return o + pie;
   }

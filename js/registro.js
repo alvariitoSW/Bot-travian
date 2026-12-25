@@ -658,6 +658,17 @@
     pro: f(SIN_BAN, h('Cicerón, In Verrem 2.4.89 (los Claudios Marcelos, patronos de Sicilia desde la toma de Siracusa, 212 a.C.)', 'historico', LIC_BAN, 'Los Claudios Marcelos tomaron Siracusa en 212 a.C. y desde entonces fueron patronos de toda Sicilia.')),
     pue: f(SIN_BAN, h('Livio 23–25 (Ti. Sempronio Graco, cónsul en 215 y 213 a.C.); Plutarco, Tiberio Graco (tribuno de la plebe en 133 a.C.)', 'probable', LIC_BAN + '; los Gracos, tribunos del pueblo, son de después del 146 a.C.', 'Los Sempronios: sus nietos, los Gracos, fueron los grandes tribunos de la plebe. Por eso aquí llevan al pueblo.'))
   };
+  // ---- Crisis de la República (D.CRISIS, H1): una por bando. El suceso es de la fuente; el año en que salta, que lo encabece esa familia y sus cifras son licencia de juego. ----
+  const SIN_CRI = { sin: 'una crisis usa las imágenes del Senado (assets/senado)' }, LIC_CRI = 'el suceso es de la fuente; el año en que salta en la partida, que lo encabece esa familia, los soldados o ciudades que se van y las dos salidas: licencia de juego';
+  const crisis = {
+    ter: f(SIN_CRI, h('Polibio 2.21; Cicerón, Sobre la invención 2.52 y Sobre la vejez 11; Valerio Máximo 5.4.5 (ley de Cayo Flaminio, 232 a.C.)', 'probable', LIC_CRI)),
+    mer: f(SIN_CRI, h('Livio 25.1 y 25.3–4 (Marco Postumio de Pirgos, 213–212 a.C.)', 'historico', LIC_CRI)),
+    mil: f(SIN_CRI, h('Livio 38.50–60; Polibio 23.14 (procesos de los Escipiones, 187–184 a.C.)', 'probable', LIC_CRI + '. El propio Livio avisa de que hay versiones que no casan')),
+    sac: f(SIN_CRI, h('Livio 39.8–19; senadoconsulto de las Bacanales, CIL I² 581 (186 a.C.)', 'historico', LIC_CRI)),
+    ita: f(SIN_CRI, h('Livio 27.9–10 (doce colonias latinas, 209 a.C.); Polibio 1.65 y Zonaras 8.18 (Falerios, 241 a.C.)', 'historico', LIC_CRI + '. Las doce colonias no se separaron de Roma: solo se negaron a dar tropas y dinero')),
+    pro: f(SIN_CRI, h('Livio 23.32 y 23.40–41 (Hampsícora, 215 a.C.)', 'historico', LIC_CRI)),
+    pue: f(SIN_CRI, h('Livio, Periocha 11; Plinio, Historia natural 16.37 (secesión al Janículo y ley Hortensia, hacia 287 a.C.)', 'historico', LIC_CRI))
+  };
   // ---- Provincias del Senado (D.PROVINCIAS, CE6): agrupan ciudades y dan sus escaños a un bando afín. El Senado no representaba territorios: licencia de juego. ----
   const SIN_PRO = { sin: 'una provincia del Senado no tiene modelo 3D' }, LIC_PRO = 'agrupación de ciudades, bando afín y escaños: licencia de juego';
   const provincia = {};
@@ -703,7 +714,7 @@
   const LJP = ' Los bonos y las cifras del juego son licencia de juego, no vienen de la fuente. Pasaje por cotejar.';
   const polis = {
     atenas: f(SIN_POLIS, h('Heródoto 7.144; Aristóteles, Constitución de Atenas 22.7', 'probable', 'Temístocles y la plata del Laurion para construir la flota (Heródoto 7.144); el pasaje exacto, por cotejar.' + LJP, 'Las minas de plata del Laurion pagaron los trescientos barcos con que Atenas ganó en Salamina. El Pireo fue su puerto de guerra y de comercio.')),
-    esparta: f(SIN_POLIS, h('Plutarco, Licurgo 9 y 16; Jenofonte, República de los lacedemonios 2', 'probable', 'La moneda de hierro y la crianza de los niños (agogé) las cuenta Plutarco; son de época tardía y la tradición es dudosa.' + LJP, 'En Esparta los niños se criaban en común desde los siete años para ser soldados. Su moneda era de hierro, pesada y poco útil fuera de casa, para frenar el afán de riqueza.')),
+    esparta: f(SIN_POLIS, h('Tucídides 1.10 (aldeas sin muralla); Plutarco, Licurgo 1, 9 y 16; Jenofonte, República de los lacedemonios 2; Plutarco, Cleómenes 11', 'probable', 'La moneda de hierro y la agogé las cuenta Plutarco, muy tardío; la fecha de Licurgo es discutida. En el juego llegan en 795 a.C. (H6).' + LJP, 'Esparta era un grupo de aldeas sin muralla. Las leyes que la tradición da a Licurgo sacaban a los niños de casa a los siete años para criarlos como soldados: la agogé. Su moneda era de hierro, para frenar la riqueza. Siglos después aquello casi se perdió, y el rey Cleómenes III lo recuperó hacia 227 a.C.')),
     corinto: f(SIN_POLIS, h('Estrabón 8.6.20-22; Tucídides 1.13', 'probable', 'Corinto «de los dos mares» (Estrabón); el díolkos para arrastrar barcos por el istmo, por cotejar su fecha en esta época.' + LJP, 'Corinto estaba en el istmo, entre dos mares, y cobraba por el paso de mercancías. Los barcos pequeños se arrastraban por tierra sobre una calzada, el díolkos.')),
     argos: f(SIN_POLIS, h('Pausanias 2.17; Heródoto 6.77-83', 'probable', 'El Hereo era el gran santuario de Hera entre Argos y Micenas (Pausanias 2.17); Los Mil como cuerpo escogido, por cotejar.' + LJP, 'Entre Argos y Micenas se alzaba el Hereo, el santuario de Hera donde se reunía toda la comarca. Argos presumía de una llanura criadora de caballos y de un viejo pasado heroico.')),
     tebas: f(SIN_POLIS, h('Tucídides 4.93-96; Jenofonte, Helénicas 6.4', 'probable', 'La batalla de Delio (424 a.C.) muestra la caballería y la infantería beocias (Tucídides 4.93-96); su fama como granero y los lagos, por cotejar.' + LJP, 'Tebas mandaba en Beocia, una llanura rica en cereal y en caballos. Sus jinetes y su infantería profunda eran temidos en todas las guerras de Grecia.')),
@@ -712,7 +723,7 @@
     calcis: f(SIN_POLIS, h('Estrabón 10.1.9; Heródoto 5.77', 'probable', 'Calcis, «la de bronce», con minas de cobre y hierro en Eubea y los Hipóbotas («criadores de caballos») (Estrabón 10.1.9; Heródoto 5.77); pasaje exacto, por cotejar.' + LJP, 'Calcis, en la isla de Eubea, trabajaba el bronce y el hierro de sus minas. Su clase dirigente de terratenientes se llamaba los Hipóbotas, los criadores de caballos.'))
   };
 
-  R.fichas = { obra, sistema, vida, calzada, puerto, rumbo, tribu, monumento, adorno, sitio, terreno, piezaTerreno, edificio, tropa, fiesta, leva, remedio, ciudad, hecho, mision, ley, encargo, hito, colonia, region, modo, zona, faccion, mejora, tipo, especial, especialGr, recurso, veta, vetaGr, bien, bienAgro, invest, edad: edades, pueblo, bando, provincia, polis };
+  R.fichas = { obra, sistema, vida, calzada, puerto, rumbo, tribu, monumento, adorno, sitio, terreno, piezaTerreno, edificio, tropa, fiesta, leva, remedio, ciudad, hecho, mision, ley, encargo, hito, colonia, region, modo, zona, faccion, mejora, tipo, especial, especialGr, recurso, veta, vetaGr, bien, bienAgro, invest, edad: edades, pueblo, bando, crisis, provincia, polis };
 
   /* De qué tabla de data.js sale cada tipo y qué campos son obligatorios allí (lo usa el juez).
      numericos: números sueltos · mapas: objetos de números (costes, guarnición) · textos: cadenas · segunClase: extra según cls. */
@@ -733,6 +744,7 @@
     mision: { tabla: 'MISIONES', numericos: ['desde', 'plazo'], textos: ['n', 'texto'] },
     ley: { tabla: 'LEYES', numericos: [], textos: ['n', 'texto'] },
     bando: { tabla: 'BANDOS', numericos: [], textos: ['n', 'fam'] },
+    crisis: { tabla: 'CRISIS', numericos: [], textos: ['n', 'la', 'amenaza', 'estalla', 'aviso', 'real'] },   // H1
     provincia: { tabla: 'PROVINCIAS', numericos: [], textos: ['n'] },
     encargo: { tabla: 'ENCARGOS', numericos: ['plazo'], textos: ['n', 'texto'] },
     hito: { tabla: 'HITOS', numericos: [], textos: ['n', 'texto'] },
