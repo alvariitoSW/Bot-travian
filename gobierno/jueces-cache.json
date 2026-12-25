@@ -1,68 +1,68 @@
 {
  "pausas": {
-  "huella": "73e843d1176dcad0",
+  "huella": "0654232918d22734",
   "ok": true,
-  "fecha": "2026-12-25T04:26:12.466Z"
+  "fecha": "2026-12-25T04:29:15.320Z"
  },
  "encargos": {
-  "huella": "20b896831fbf092c",
+  "huella": "d9f25f4becba92ac",
   "ok": true,
-  "fecha": "2026-12-25T04:26:16.438Z"
+  "fecha": "2026-12-25T04:29:19.120Z"
  },
  "movil": {
-  "huella": "5022f8b2babd242c",
+  "huella": "dd04ef4e5d896343",
   "ok": true,
-  "fecha": "2026-12-25T04:26:21.588Z"
+  "fecha": "2026-12-25T04:29:24.233Z"
  },
  "ciudad": {
-  "huella": "ef49ed83b40a0d95",
+  "huella": "b80f48386a2b4972",
   "ok": true,
-  "fecha": "2026-12-25T04:25:53.751Z"
+  "fecha": "2026-12-25T04:28:56.338Z"
  },
  "senado": {
-  "huella": "01a42f6be75ab85a",
+  "huella": "2aa5b58926e80e13",
   "ok": true,
-  "fecha": "2026-12-25T04:26:34.465Z"
+  "fecha": "2026-12-25T04:29:36.915Z"
  },
  "campo": {
-  "huella": "07e06138826034b1",
+  "huella": "da0054b1f624f135",
   "ok": true,
-  "fecha": "2026-12-25T04:26:39.385Z"
+  "fecha": "2026-12-25T04:29:41.973Z"
  },
  "guerra": {
-  "huella": "5468ae8fc7820e9b",
+  "huella": "6e722813fc7a125f",
   "ok": true,
-  "fecha": "2026-12-25T04:26:39.573Z"
+  "fecha": "2026-12-25T04:29:42.182Z"
  },
  "simulador": {
-  "huella": "bd68c7e5b0af2255",
+  "huella": "58e7cc06e0dd13a1",
   "ok": true,
-  "fecha": "2026-12-25T04:26:01.680Z"
+  "fecha": "2026-12-25T04:29:04.477Z"
  },
  "guerra-juego": {
-  "huella": "23392b24dea278ba",
+  "huella": "a101b42c1fd3ee58",
   "ok": true,
-  "fecha": "2026-12-25T04:26:45.955Z"
+  "fecha": "2026-12-25T04:29:48.643Z"
  },
  "fichas": {
-  "huella": "063efc332909bcf7",
+  "huella": "216d6ea788071776",
   "ok": true,
-  "fecha": "2026-12-25T04:26:46.006Z"
+  "fecha": "2026-12-25T04:29:48.689Z"
  },
  "mapa": {
-  "huella": "c3a7965d72debbe2",
+  "huella": "913d5fc5a99ebf3f",
   "ok": true,
-  "fecha": "2026-12-25T04:26:46.460Z"
+  "fecha": "2026-12-25T04:29:49.175Z"
  },
  "saber": {
-  "huella": "5a272850ce4c4bb8",
+  "huella": "fa4857f1d2d0ba45",
   "ok": true,
-  "fecha": "2026-12-25T04:27:03.332Z"
+  "fecha": "2026-12-25T04:30:06.204Z"
  },
  "sim": {
-  "huella": "a6dce46a0b3f5928",
+  "huella": "e57d0d5f8d56bcfe",
   "ok": true,
-  "fecha": "2026-12-25T04:27:31.675Z"
+  "fecha": "2026-12-25T04:30:34.648Z"
  },
  "investigador": {
   "huella": "d36857ff0556723d",
@@ -70,14 +70,14 @@
   "fecha": "2026-11-25T15:56:31.025Z"
  },
  "diplomacia": {
-  "huella": "e72e355214f9863d",
+  "huella": "ca9dcece152f2696",
   "ok": true,
-  "fecha": "2026-12-25T04:27:08.596Z"
+  "fecha": "2026-12-25T04:30:11.791Z"
  },
  "sonido-ciudad": {
-  "huella": "ecde58cd3fa218fb",
+  "huella": "651a1ddb90be777b",
   "ok": true,
-  "fecha": "2026-12-25T04:27:12.668Z"
+  "fecha": "2026-12-25T04:30:15.710Z"
  },
  "ajustes": {
   "huella": "8dccbf67aba158ca",
@@ -375,9 +375,9 @@
   "fecha": "2026-12-25T04:24:56.635Z"
  },
  "aspecto": {
-  "huella": "941a2f58c891c914",
+  "huella": "acbbbc97c79aa8e1",
   "ok": true,
-  "fecha": "2026-12-25T04:27:12.709Z"
+  "fecha": "2026-12-25T04:30:15.747Z"
  },
  "liga-mitad": {
   "huella": "78d7368d934d2cc4",
@@ -385,9 +385,9 @@
   "fecha": "2026-11-25T16:04:15.444Z"
  },
  "porcentajes": {
-  "huella": "f25bcb8aaabc7dae",
+  "huella": "5210108df13e2088",
   "ok": true,
-  "fecha": "2026-12-25T04:26:04.390Z"
+  "fecha": "2026-12-25T04:29:07.393Z"
  },
  "area:test/comarca.test.mjs": {
   "huella": "cbc43232cc487707",
@@ -754,9 +754,9 @@
   ]
  },
  "politeia": {
-  "huella": "f4a075761f1898eb",
+  "huella": "21788a5242b33d7b",
   "ok": true,
-  "fecha": "2026-12-25T04:26:01.878Z"
+  "fecha": "2026-12-25T04:29:04.691Z"
  },
  "area:test/politeia.test.mjs": {
   "huella": "c601db9a5f835dc6",
@@ -784,14 +784,14 @@
   "fecha": "2026-12-04T10:54:56.651Z"
  },
  "constitucion": {
-  "huella": "e6e14188795f60cf",
+  "huella": "03a285be607de297",
   "ok": true,
-  "fecha": "2026-12-25T04:26:04.464Z"
+  "fecha": "2026-12-25T04:29:07.444Z"
  },
  "ciudad-pc": {
-  "huella": "0ffe2cc841794258",
+  "huella": "4f30e283befa6096",
   "ok": true,
-  "fecha": "2026-12-25T04:27:12.609Z"
+  "fecha": "2026-12-25T04:30:15.646Z"
  },
  "ordenador": {
   "huella": "d054830728fe2fa9",
