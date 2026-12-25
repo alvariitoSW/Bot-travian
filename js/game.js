@@ -272,7 +272,7 @@
       const mo = G.manoObraDe(c, G.popEfectiva(c, gOk)) * G.inqMul(c), tp = G.tipoDe(c), rm = tp.rec || 1, dg = G.diosDe(c), cer = dg && dg.grano ? 1 + dg.grano * G.diosNivel(c) : 1;
       const dM = ((4 + G.rateCampo(c, 'aserradero')) * rp.aserradero + (4 + G.rateCampo(c, 'cantera')) * rp.cantera) / 5 * mo * rm * D.MAT_MUL; p.materiales += dM;   // CE2: aserradero y cantera dan materiales
       const dH = (G.vetaHierro(id) ? 4 + G.rateCampo(c, 'mina') : G.rateCampo(c, 'mina') * D.VETA_POBRE) * rp.mina / 5 * mo * rm; p.hierro += dH;   // CE2: hierro solo con veta; una mina vieja fuera, al 25 %
-      const ed = G.edictoDe(c), dG = (6 + G.rateCampo(c, 'granja')) * rp.granja / 5 * mo * rm * (cGra ? G.bonoMul('grano', rm) : 1) * cer * (ed.grano || 1); p.grano += dG; if (ed.paga) { p.denarios -= ed.paga; det.edictos = (det.edictos || 0) + ed.paga; }   // RC1-H: el edicto de concordia se paga cada mes   // CP2: el edicto puede subir la cosecha
+      const ed = G.edictoDe(c), dG = (6 + G.rateCampo(c, 'granja')) * rp.granja / 5 * mo * rm * (cGra ? G.bonoMul('grano', rm) : G.epocaBono('grano', 1)) * cer * (ed.grano || 1); p.grano += dG; if (ed.paga) { p.denarios -= ed.paga; det.edictos = (det.edictos || 0) + ed.paga; }   // RC1-H: el edicto de concordia se paga cada mes   // CP2: el edicto puede subir la cosecha
       const cFaro = 1 + G.civicaDe(c, 'faro'), oF = (G.rate(c.b.foro) * 0.5 + 5 * (c.b.puerto || 0)) * (tp.oroCom || 1) * (cOro ? G.bonoMul('oroCom', tp.oroCom || 1) : ocm) * (c.puertas ? D.PUERTAS.comercio : 1) * (ed.comercio || 1) * cFaro, oI = G.cabezasImp(c, gOk) * 0.03 * G.impMult(c) * imm * D.BARRIO[c.barrio || 1].imp * (ed.imp || 1) * (1 + G.civicaDe(c, 'curia')), oP = cFaro * ((tp.oroPuerto || 0) + (dg && dg.oroPuerto ? dg.oroPuerto * G.diosNivel(c) : 0)) * (c.b.puerto || 0);
       const pb = G.puebloProd(id, gOk); for (const r in pb) p[r] += pb[r];   // pueblos (J3)
       const pcc = pc[id] = { cosecha: { materiales: dM, hierro: dH, grano: dG }, impuestos: 0, comercio: oF + oP, comida: 0, legiones: 0 }; for (const r in pb) pcc.cosecha[r] = (pcc.cosecha[r] || 0) + pb[r];   // CDe4: por ciudad, para «Este año»
@@ -320,10 +320,11 @@
   G.bonoMul = function (campo, tipoMul) { const fm = (campo === 'obra' || campo === 'instr') ? G.factor(campo) : 1; return fm === 1 ? bonoMul0(campo, tipoMul) : bonoMul0(campo, tipoMul) * fm; };   // I8: el modo acorta obras e instrucción
   const bonoMul0 = function (campo, tipoMul) { let m = 1; const e = G.especiales(); for (const k in e) { const v = D.ESPECIAL[k].bono[campo]; if (v) m *= v; }
     const pb = G.polisBono(); if (pb && pb[campo]) m *= pb[campo];   // PN2: el rasgo de la polis elegida (solo en partida de polis)
+    const eb = G.epocaBono(campo, 1); if (eb !== 1) m *= eb;   // grandes obras de la República
     const im = G.invMul(campo); if (im === 1) return m;   // sin ciencia: idéntico a siempre
     const tm = tipoMul || 1, sin = m * tm; return G.techoFinal(campo, sin, sin * im) / tm;   // 3.ª fuente: ciencia, con el techo del resultado final (bienes + tipo + ciencia)
   };
-  G.bonoSum = function (campo) { let m = 0; const e = G.especiales(); for (const k in e) m += D.ESPECIAL[k].bono[campo] || 0; const pb = G.polisBono(); if (pb) m += pb[campo] || 0; return m + G.invSum(campo); };
+  G.bonoSum = function (campo) { let m = 0; const e = G.especiales(); for (const k in e) m += D.ESPECIAL[k].bono[campo] || 0; const pb = G.polisBono(); if (pb) m += pb[campo] || 0; return m + G.invSum(campo) + G.epocaBono(campo, 0); };
   // tipo 'edificio' (nivel = el actual, se quiere subir al siguiente) o 'tropa': devuelve el bien que falta o null
   G.faltaEspecial = function (tipo, id, nivel) {
     const e = G.especiales();
@@ -1970,6 +1971,7 @@
     const rs = typeof G.riesgosImperio === 'function' ? (G.riesgosImperio() || []).filter(r => r.meses <= G.avisoMeses()).sort((a, b) => b.p - a.p) : [];
     if (rs.length) { const r = rs[0]; out.unshift({ k: 'bad', x: r.a || r.t }); rec = rec || r.remedio || null; }
     if (s.ultFuego && s.t - s.ultFuego.t < 3) out.unshift({ k: '', x: s.ultFuego.x });   // CN13c: una línea con el resultado de los cubos
+    { const a = G.epocaActiva(); if (a) out.push({ k: '', x: 'Roma espera tu decisión: ' + a.d.n + '. ' + (a.quedan === 1 ? 'Queda una estación.' : 'Quedan ' + a.quedan + ' estaciones.') }); }
     const llenos = D.RES.filter(r => s.alm[r] >= G.capDe(r) - 1).map(r => D.RES_NOM[r].toLowerCase()).concat(Object.keys(G.bienes()).filter(k => D.BIENES[k] && G.bienes()[k] >= D.BIEN_TOPE - 1e-9).map(k => D.ESPECIAL[k].n.toLowerCase()));   // CE2: también los bienes
     if (llenos.length) out.push({ k: '', x: T.llenoAlm(llenos.slice(0, 3).join(', ') + (llenos.length > 3 ? '…' : '')) });
     for (const id of mis) { const pd = G.arca(id).pide; if (pd) { out.push({ k: '', x: pd }); break; } }   // CN13a: el arca pide una ofrenda
@@ -3411,7 +3413,7 @@
   G.senadoEstacion = function () {
     const s = G.state; if (!SALA() || !s || s.over) return; const q = SQ(), tn = G.turnoN(s.t); if (q.turnoVista === tn) return;
     if (q.votacion) G.dejarPasar(true);
-    peticionesCierra(s, q); civilEstacion(s, q); q.turnoVista = tn; entran(s, true); G.escanos(true); peticionesAbre(s, q, tn); const id = G.propuestaEstacion(); q.votacion = id ? { id: id, turno: tn, cambiada: false } : null;
+    peticionesCierra(s, q); civilEstacion(s, q); epocaEstacion(s); q.turnoVista = tn; entran(s, true); G.escanos(true); peticionesAbre(s, q, tn); const id = G.propuestaEstacion(); q.votacion = id ? { id: id, turno: tn, cambiada: false } : null;
     if (q.votacion) G.log('🏛️ El Senado vota: ' + G.leyDe(id).n + '.', ''); emit('dirty');
   };
   // ----- peticiones (CE6): una por bando activo y estación, sin azar; se miden con lo que contó G.senadoActo -----
@@ -3530,6 +3532,81 @@
     }
     sincFavor(s); emit('dirty');
   }
+  /* ---------- Décadas (25/12): decisiones y grandes obras de 240–151 a.C. (D.DECISIONES, D.GRANDES_OBRAS, D.EPOCA) ----------
+     s.epoca = { hechas: { id: opción }, activa: { id, hasta (turno), dinero: [{ paga, gana }] } | null, obra: { id, n, parada } | null, obras: { id: año }, rentas: [{ d (denarios al mes), hasta (mes) }], ult (turno de la última) }.
+     Una partida vieja no lo trae: se crea al mirarlo y empieza por la primera decisión que siga en su plazo. */
+  const epoca = s => { if (!s.epoca || typeof s.epoca !== 'object') s.epoca = { hechas: {}, activa: null, obra: null, obras: {}, rentas: [], ult: -99 }; return s.epoca; };
+  const hayEpoca = s => !!(s && SALA() && D.DECISIONES && !s.polis && !s.modo && G.yearOf(s.t) <= D.EPOCA.desde);   // son cosas de Roma, y de la campaña larga
+  G.epocaBono = function (campo, base) {   // 1 para lo que multiplica, 0 para lo que suma
+    const e = G.state && G.state.epoca; let v = base; if (!e || !e.obras) return v;
+    for (const id in e.obras) { const o = D.GRANDES_OBRAS[id], b = o && o.bono[campo]; if (b) v = base ? v * b : v + b; }
+    return v;
+  };
+  const parteTesoro = (f, min) => Math.max(min || D.EPOCA.piso, Math.round(f * G.reserva('denarios') / 10) * 10);
+  G.epocaActiva = function () {
+    const s = G.state, a = s && s.epoca && s.epoca.activa, d = a && D.DECISIONES[a.id]; if (!d) return null;
+    return { d: d, quedan: Math.max(1, a.hasta - G.turnoN(s.t)), op: d.op.map((o, i) => ({ n: o.n, i: i, paga: a.dinero[i].paga, gana: a.dinero[i].gana, puede: G.canAfford({ denarios: a.dinero[i].paga }), lineas: epocaLineas(o.efecto, a.dinero[i]) })) };
+  };
+  // lo que da y cuesta una opción, en líneas: [{ x: texto, b: bueno (1), malo (-1) o neutro (0) }]
+  function epocaLineas(e, din) {
+    const l = [], pon = (b, x) => l.push({ b: b, x: x }), sg = n => (n > 0 ? '+' : '−') + Math.abs(n);
+    if (din.paga) pon(-1, '−' + din.paga + ' denarios'); if (din.gana) pon(1, '+' + din.gana + ' denarios');
+    if (e.renta) pon(1, '+' + Math.round(din.paga * e.renta[0]) + ' denarios por estación, ' + e.renta[1] / 4 + ' años');
+    if (e.obra) { const o = D.GRANDES_OBRAS[e.obra]; const c = obraCuota(); pon(-1, '−' + c.denarios + ' denarios y −' + c.materiales + ' materiales por estación, ' + o.est + ' estaciones'); pon(1, 'Al acabar: ' + o.da); }
+    if (e.gente) pon(-1, 'Muere el ' + Math.round(-e.gente * 100) + ' % de tus vecinos');
+    for (const k in e.hombres || {}) pon(1, '+' + e.hombres[k] + ' ' + D.UNITS[k].n);
+    if (e.pueblo) pon(Math.sign(e.pueblo), sg(e.pueblo) + ' favor del pueblo'); if (e.senado) pon(Math.sign(e.senado), sg(e.senado) + ' favor del Senado');
+    const q = G.state.senado, A = q ? act(q) : [];
+    for (const b in e.humor || {}) if (A.includes(b)) pon(Math.sign(e.humor[b]), 'Los ' + D.BANDOS[b].fam + ' ' + sg(e.humor[b]));
+    return l;
+  }
+  G.epocaDecide = function (i, sola) {
+    const s = G.state, e = epoca(s), a = e.activa, d = a && D.DECISIONES[a.id], o = d && d.op[i]; if (!o) return { ok: false, motivo: 'No hay nada que decidir' };
+    const din = a.dinero[i], f = o.efecto, q = SQ(), cap = s.cities[G.capital()];
+    if (din.paga && !G.canAfford({ denarios: din.paga })) return { ok: false, motivo: 'Faltan denarios: ' + din.paga };
+    if (din.paga) conGasto('senado', null, () => gasta('denarios', din.paga));
+    if (din.gana) { s.res.denarios += din.gana; apunta(null, 'denarios', din.gana, 'otros'); }
+    if (f.renta) e.rentas.push({ d: Math.round(din.paga * f.renta[0]) / D.TURNO_MESES, hasta: mesAhora(s) + f.renta[1] * D.TURNO_MESES });
+    if (f.gente) for (const id of G.myCities()) s.cities[id].pop = Math.max(1, s.cities[id].pop * (1 + f.gente));
+    if (f.hombres && cap) merge(cap.units, f.hombres);
+    if (f.pueblo || f.senado) G.favorAplica(f.senado || 0, f.pueblo || 0);
+    for (const b in f.humor || {}) sumaHumor(s, b, f.humor[b], d.n + ': ' + minusc(o.n));
+    sincFavor(s); e.hechas[d.id] = i; e.activa = null; e.ult = G.turnoN(s.t);
+    G.log('📜 ' + d.n + ': ' + (sola ? 'se acabó el plazo y queda así: ' : '') + minusc(o.n) + '.', sola ? 'bad' : 'hist');
+    if (sola) emit('decidida', { d: d, o: o, sola: true });
+    if (f.obra) G.granObra(f.obra);
+    emit('dirty'); return { ok: true, motivo: '', d: d, o: o };
+  };
+  // las obras que se pueden empezar ya: llegó su año, no están hechas ni en marcha, y Roma ya las debatió (o se pasó la fecha). La que se derriba no se ofrece más
+  const obraDebatida = (e, id, y) => { const x = Object.values(D.DECISIONES).find(q => q.op.some(o => o.efecto.obra === id)); if (!x) return true; const h = e.hechas[x.id]; return h === undefined ? y < x.anios[1] : !x.op[h].efecto.niega; };
+  G.granObras = function () {
+    const s = G.state; if (!hayEpoca(s)) return null; const e = epoca(s), y = G.yearOf(s.t), a = e.activa && D.DECISIONES[e.activa.id], pend = a ? a.op.map(o => o.efecto.obra) : [];
+    const va = e.obra && D.GRANDES_OBRAS[e.obra.id] ? Object.assign({ id: e.obra.id, quedan: D.GRANDES_OBRAS[e.obra.id].est - e.obra.n, parada: !!e.obra.parada, pausa: !!e.obra.pausa, cuota: obraCuota() }, { o: D.GRANDES_OBRAS[e.obra.id] }) : null;
+    return { va: va, hechas: Object.keys(e.obras).filter(id => D.GRANDES_OBRAS[id]), cola: (e.cola || []).slice(), libres: Object.keys(D.GRANDES_OBRAS).filter(id => y <= D.GRANDES_OBRAS[id].y && !e.obras[id] && !(e.obra && e.obra.id === id) && !(e.cola || []).includes(id) && !pend.includes(id) && obraDebatida(e, id, y)) };
+  };
+  G.granObra = function (id) {
+    const s = G.state, e = epoca(s), o = D.GRANDES_OBRAS[id]; if (!o || e.obras[id] || (e.obra && e.obra.id === id)) return { ok: false, motivo: 'Esa obra ya está' };
+    if (e.obra) { e.cola = e.cola || []; if (e.cola.includes(id)) return { ok: false, motivo: 'Ya espera su turno' }; e.cola.push(id); G.log('🏗️ ' + o.n + ': empezará al acabar ' + D.GRANDES_OBRAS[e.obra.id].n + '.', ''); emit('dirty'); return { ok: true, motivo: '' }; }
+    e.obra = { id: id, n: 0 }; G.log('🏗️ Empieza una gran obra: ' + o.n + '. Se paga cada estación, durante ' + o.est + ' estaciones.', 'good'); emit('dirty'); return { ok: true, motivo: '' };
+  };
+  G.granObraPausa = function () { const s = G.state, e = epoca(s); if (!e.obra) return false; e.obra.pausa = !e.obra.pausa; emit('dirty'); return true; };   // tú decides cuándo se paga
+  const obraCuota = () => { const p = G.prod(), E = D.EPOCA, h = G.state.hoja && G.state.hoja.entra, ob = G.state.epoca && G.state.epoca.obra, pago = (ob && ob.pago) || {}, entra = r => { const x = h && h[r]; return x ? x.recogido - Math.max(0, x.gastado - (x.ordenado || 0)) + (pago[r] || 0) : p[r] * D.TURNO_MESES; };   // lo que entró de verdad la última estación (con mercado y tributos)
+    const c = r => Math.max(E.obraPiso, Math.round(E.obraParte * Math.max(0, entra(r))), Math.round(E.obraGuardado * G.reserva(r))); return { denarios: c('denarios'), materiales: c('materiales') }; };
+  function epocaEstacion(s) {
+    if (!hayEpoca(s)) return; const e = epoca(s), tn = G.turnoN(s.t), y = G.yearOf(s.t);
+    if (e.obra && D.GRANDES_OBRAS[e.obra.id]) {
+      const o = D.GRANDES_OBRAS[e.obra.id], c = obraCuota();
+      const pagada = e.obra.n; if (e.obra.pausa) e.obra.parada = false; else if (G.canAfford(c)) { conGasto('senado', null, () => { for (const r in c) gasta(r, c[r]); }); e.obra.pago = c; e.obra.n++; e.obra.parada = false; }
+      else { if (!e.obra.parada) G.log('🏗️ ' + o.n + ': la obra se para. Faltan denarios o materiales.', 'bad'); e.obra.parada = true; }
+      if (e.obra.n === pagada) e.obra.pago = null;
+      if (e.obra.n >= o.est) { e.obras[e.obra.id] = y; e.obra = null; G.log('🏛️ Roma estrena ' + o.n + ': ' + o.da + '.', 'good'); const sig = (e.cola || []).shift(); if (sig) G.granObra(sig); }
+    }
+    if (e.activa && (!D.DECISIONES[e.activa.id] || tn >= e.activa.hasta)) { const d = D.DECISIONES[e.activa.id]; if (d) G.epocaDecide(d.sin, true); else e.activa = null; }
+    if (e.activa || tn - e.ult < D.EPOCA.espera || (s.civil && s.civil.fase === 'lucha')) return;   // una cosa cada vez
+    const d = Object.values(D.DECISIONES).find(x => e.hechas[x.id] === undefined && y <= x.anios[0] && y >= x.anios[1]); if (!d) return;
+    e.activa = { id: d.id, hasta: tn + D.EPOCA.plazo, dinero: d.op.map(o => ({ paga: o.efecto.paga ? parteTesoro(o.efecto.paga, o.efecto.min) : 0, gana: o.efecto.gana ? parteTesoro(o.efecto.gana) : 0 })) };
+    G.log('📜 Roma tiene que decidir: ' + d.n + '.', 'hist'); emit('decision', d); emit('dirty');
+  }
   // RC1-F: lo que decide el jugador cuando la crisis estalla: 'pactar' (ceder) o 'aplastar' (no ceder)
   G.civilDecide = function (que) {
     const s = G.state, q = SQ(), c = s.civil, C = D.CIVIL; if (!c || c.fase !== 'lucha' || !q) return { ok: false, motivo: 'No hay ninguna crisis que decidir' };
@@ -3592,6 +3669,7 @@
   G.senadoMensual = function () {
     const s = G.state, q = SQ(), mes = mesAhora(s); if (!q) return;
     q.gastos = q.gastos.filter(g => g.hasta > mes); for (const g of q.gastos) s.res.denarios += g.denarios;
+    if (s.epoca && s.epoca.rentas && s.epoca.rentas.length) { s.epoca.rentas = s.epoca.rentas.filter(r => r.hasta > mes); for (const r of s.epoca.rentas) s.res.denarios += r.d; }
     if (G.disponible('grano') <= 0) G.senadoActo('hambre');   // ES20: sin grano en toda la reserva
     /* El Senado paga una legión todos los meses. Antes dependía de votar una guerra, y como «Guerra a Tarento» o «a Cartago» salían cada año, la paga no faltaba nunca:
        al dejar de repetir esas leyes se conserva la paga, para no cambiar la dificultad de la campaña (con ella Roma cae ante Aníbal en 9 de 34 partidas de prueba, y con el juego de antes en 9 de 35; sin el tope, en menos). */

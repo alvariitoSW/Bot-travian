@@ -669,6 +669,11 @@
     pro: f(SIN_CRI, h('Livio 23.32 y 23.40–41 (Hampsícora, 215 a.C.)', 'historico', LIC_CRI)),
     pue: f(SIN_CRI, h('Livio, Periocha 11; Plinio, Historia natural 16.37 (secesión al Janículo y ley Hortensia, hacia 287 a.C.)', 'historico', LIC_CRI))
   };
+  // ---- Decisiones y grandes obras de 240–151 a.C. (D.DECISIONES, D.GRANDES_OBRAS). La fuente está escrita una sola vez, en data.js; aquí se lee de allí. ----
+  const SIN_DEC = { sin: 'una decisión es una carta escrita' }, SIN_GO = { sin: 'la gran obra se cuenta en el Senado; aún no se ve en la ciudad' }, LIC_DEC = 'el suceso es de la fuente; las salidas, sus cifras y sus efectos: licencia de juego';
+  const DAT = root.DATA || (typeof require !== 'undefined' ? require('./data.js') : {}), decision = {}, granObra = {};
+  for (const d of Object.values(DAT.DECISIONES || {})) decision[d.id] = f(SIN_DEC, h(d.fuente, d.dictamen, LIC_DEC + (d.dictamen === 'probable' ? '. Cita de memoria, sin cotejar con el pasaje' : ''), d.real));
+  for (const id in (DAT.GRANDES_OBRAS || {})) { const o = DAT.GRANDES_OBRAS[id]; granObra[id] = f(SIN_GO, h(o.fuente, o.dictamen, 'lo que cuesta, lo que tarda y lo que da: licencia de juego' + (o.dictamen === 'probable' ? '. Cita de memoria, sin cotejar con el pasaje' : ''))); }
   // ---- Provincias del Senado (D.PROVINCIAS, CE6): agrupan ciudades y dan sus escaños a un bando afín. El Senado no representaba territorios: licencia de juego. ----
   const SIN_PRO = { sin: 'una provincia del Senado no tiene modelo 3D' }, LIC_PRO = 'agrupación de ciudades, bando afín y escaños: licencia de juego';
   const provincia = {};
@@ -723,7 +728,7 @@
     calcis: f(SIN_POLIS, h('Estrabón 10.1.9; Heródoto 5.77', 'probable', 'Calcis, «la de bronce», con minas de cobre y hierro en Eubea y los Hipóbotas («criadores de caballos») (Estrabón 10.1.9; Heródoto 5.77); pasaje exacto, por cotejar.' + LJP, 'Calcis, en la isla de Eubea, trabajaba el bronce y el hierro de sus minas. Su clase dirigente de terratenientes se llamaba los Hipóbotas, los criadores de caballos.'))
   };
 
-  R.fichas = { obra, sistema, vida, calzada, puerto, rumbo, tribu, monumento, adorno, sitio, terreno, piezaTerreno, edificio, tropa, fiesta, leva, remedio, ciudad, hecho, mision, ley, encargo, hito, colonia, region, modo, zona, faccion, mejora, tipo, especial, especialGr, recurso, veta, vetaGr, bien, bienAgro, invest, edad: edades, pueblo, bando, crisis, provincia, polis };
+  R.fichas = { obra, sistema, vida, calzada, puerto, rumbo, tribu, monumento, adorno, sitio, terreno, piezaTerreno, edificio, tropa, fiesta, leva, remedio, ciudad, hecho, mision, ley, encargo, hito, colonia, region, modo, zona, faccion, mejora, tipo, especial, especialGr, recurso, veta, vetaGr, bien, bienAgro, invest, edad: edades, pueblo, bando, crisis, decision, granObra, provincia, polis };
 
   /* De qué tabla de data.js sale cada tipo y qué campos son obligatorios allí (lo usa el juez).
      numericos: números sueltos · mapas: objetos de números (costes, guarnición) · textos: cadenas · segunClase: extra según cls. */
@@ -745,6 +750,8 @@
     ley: { tabla: 'LEYES', numericos: [], textos: ['n', 'texto'] },
     bando: { tabla: 'BANDOS', numericos: [], textos: ['n', 'fam'] },
     crisis: { tabla: 'CRISIS', numericos: [], textos: ['n', 'la', 'amenaza', 'estalla', 'aviso', 'real'] },   // H1
+    decision: { tabla: 'DECISIONES', numericos: [], textos: ['n', 'texto', 'real'] },
+    granObra: { tabla: 'GRANDES_OBRAS', numericos: ['y', 'est'], textos: ['n', 'da'] },
     provincia: { tabla: 'PROVINCIAS', numericos: [], textos: ['n'] },
     encargo: { tabla: 'ENCARGOS', numericos: ['plazo'], textos: ['n', 'texto'] },
     hito: { tabla: 'HITOS', numericos: [], textos: ['n', 'texto'] },
