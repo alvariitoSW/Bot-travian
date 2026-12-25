@@ -313,11 +313,14 @@ async function navegador() {
       const ele = await estado(() => window.__mn.S.man.filter(u => u.lado === 1 && u.tropa === 'elefantes').reduce((s, u) => s + u.n, 0));
       await page.click('#mn-desp-go'); await espera(500);
       const a = await estado(() => { const M = window.__mn; M.pausa(false); M.salta(1); M.cuadro(0.1); const u = M.S.man.find(u => u.lado === 0 && u.tropa === 'hastati'); M.elegir([u.id]); return { id: u.id, y: M.camaraY(), t: M.S.t, n: M.S.man.length }; });
-      await page.click('#mn-ficha [data-oficial]');
-      await estado(() => { for (let k = 0; k < 40; k++) window.__mn.cuadro(0.1); });
+      /* cuarenta cuadros seguidos: se lee un punto del lienzo cada diez para que la máquina los termine de dibujar antes de tocar nada
+         (sin tarjeta gráfica se quedaban en cola más de 30 s y el toque siguiente no llegaba) */
+      const avanza = () => estado(() => { const g = document.querySelector('#mn canvas').getContext('webgl2'), px = new Uint8Array(4); for (let k = 1; k <= 40; k++) { window.__mn.cuadro(0.1); if (g && k % 10 === 0) g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, px); } });
+      await page.click('#mn-ficha [data-oficial]', { timeout: 120000 });
+      await avanza();
       const b = await estado(() => ({ y: window.__mn.camaraY(), t: window.__mn.S.t, n: window.__mn.S.man.length })), duelo = await page.isVisible('#mn-duelo');
       const cap = await foto('ojos-del-oficial');
-      await page.click('#mn-subir'); await estado(() => { for (let k = 0; k < 40; k++) window.__mn.cuadro(0.1); });
+      await page.click('#mn-subir', { timeout: 120000 }); await avanza();
       const c = await estado(() => window.__mn.camaraY()), res = await terminaBatalla(); await alMenu();
       const ok = ele === 20 && b.y < 6 && b.y < a.y / 3 && b.t > a.t + 3 && b.n === a.n && !duelo && c > 20 && /^(Victoria|Derrota)/.test(res);
       return { ok, detalle: (ok ? '' : 'MAL: ') + ele + ' elefantes de Pirro; la vista baja de ' + a.y.toFixed(0) + ' a ' + b.y.toFixed(1) + ' m y la batalla sigue (' + (b.t - a.t).toFixed(1) + ' s); ' + (duelo ? 'con' : 'sin') + ' botones de duelo; arriba de nuevo a ' + c.toFixed(0) + ' m; «' + res + '»', captura: cap };
@@ -509,7 +512,10 @@ async function navegador() {
        lleva a este mismo servidor (los navegadores tratan *.localhost como sitio seguro). La partida se copia allí */
     await paso('Recargar sin red: la partida sigue y se puede luchar', { de: 'musculo', partida: true }, async () => {
       const era = await estado(() => { Game.save(); return { k: JSON.stringify([Game.state.t, Game.state.stats.battles, Game.myCities()]), s: localStorage.getItem('aqvila-save-v1') }; });
-      const p2 = await ctx.newPage(); let fuera = false;
+      /* ventana aparte: quitar la red aquí no se la quita a la partida que siguen usando los demás pasos */
+      const ctx2 = await br.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, hasTouch: true, isMobile: true });
+      if (RITMO_MS > 0) await ctx2.addInitScript({ content: 'window.__ritmoMs=' + RITMO_MS + ';' + readFileSync(join(RAIZ, 'gobierno', 'ritmo-pruebas.js'), 'utf8') });
+      const p2 = await ctx2.newPage(); let fuera = false;
       p2.on('pageerror', e => errores.push('EXCEPCIÓN (sin red): ' + String(e.message).slice(0, 300)));
       p2.on('console', m => { if (m.type() === 'error' && !(fuera && /ERR_INTERNET_DISCONNECTED|Failed to load resource/.test(m.text()))) errores.push(m.text().slice(0, 300)); });
       try {
@@ -517,7 +523,7 @@ async function navegador() {
         await p2.evaluate(s => localStorage.setItem('aqvila-save-v1', s), era.s);
         const sw = await p2.evaluate(() => 'serviceWorker' in navigator ? Promise.race([navigator.serviceWorker.ready.then(() => true), new Promise(r => setTimeout(() => r(false), 120000))]) : false);   // «ready» llega cuando está todo guardado (57 MB)
         if (!sw) return { ok: false, detalle: 'el service worker no se activó en 2 min' };
-        fuera = true; await ctx.setOffline(true);
+        fuera = true; await ctx2.setOffline(true);
         await p2.reload({ waitUntil: 'load' });
         await p2.waitForSelector('#menu [data-act="continue"]', { timeout: 30000 }); await p2.click('#menu [data-act="continue"]');
         const sigue = await p2.waitForFunction(k => window.Game && Game.state && !UI.menu && JSON.stringify([Game.state.t, Game.state.stats.battles, Game.myCities()]) === k, era.k, { timeout: 30000 }).then(() => true, () => false);
@@ -527,7 +533,7 @@ async function navegador() {
         const lucha = await p2.waitForFunction(() => window.__mn && window.__mn.lista && window.__mn.estado().figuras > 100, null, { timeout: 120000 }).then(() => true, () => false);
         const ok = sigue && modelos && lucha;
         return { ok, detalle: !sigue ? 'la partida guardada no se recuperó' : !modelos ? 'la partida vuelve, pero los modelos 3D no cargan sin red' : !lucha ? 'la partida vuelve, pero la batalla no carga sin red' : 'partida, ciudad en 3D y una escaramuza, sin conexión', captura: f };
-      } finally { await ctx.setOffline(false); await p2.close().catch(() => { }); }
+      } finally { await ctx2.close().catch(() => { }); }
     });
 
     /* MAPAS-1/3/4 (11/12, «un mundo, cinco escalas»): la pestaña Mapa abre en el mapa vivo de cerca (en la campaña, Italia); «Mediterráneo» lleva al
@@ -541,19 +547,21 @@ async function navegador() {
     const abreMapa = async () => { await estado(() => { Game.state.speed = 0; const m = document.getElementById('modal'); if (m) m.hidden = true; if (UI.closeSheet) UI.closeSheet(); }); await page.click('#tabs3 [data-v="mapa"]'); };
     await paso('Mapa por escalones: Italia de cerca, «Mediterráneo», y tocar una zona acerca y «← volver» devuelve', { partida: true, de: 'musculo', para: ['mapas'] }, async () => {
       const fallos = [];
-      const ciudades = () => estado(() => [...document.querySelectorAll('.mpg .mg-polis, .mpg .mpg-ciu')].filter(e => e.offsetParent).map(e => e.textContent.trim()));
+      const ciudades = () => estado(() => [...document.querySelectorAll('.mpg .mg-polis, .mpg .mpg-ciu')].filter(e => e.offsetParent).map(e => e.textContent.trim().replace(/(\d+|sin fundar)$/, '').trim()));   // MAPAS-7: detrás del nombre va la guarnición
       const vista = () => estado(() => ({ x: UI.map.roma.c.x, z: UI.map.roma.c.z, dist: UI.map.roma.c.dist, migas: document.querySelector('.mmigas').innerText.replace(/\s+/g, ' '), volver: !!document.querySelector('.mmigas [data-volver]') }));
       await abreMapa(); if (!(await italiaDeCerca())) return { ok: false, detalle: 'desde la pestaña Mapa no se llega a Italia de cerca', captura: await foto('escalon-no-abre') };
-      const c0 = await ciudades(); if (!c0.includes('Roma') || c0.length < 5) fallos.push('de cerca faltan ciudades: ' + c0.join(', '));
+      let c0 = []; for (let k = 0; k < 20 && !c0.includes('Roma'); k++) { c0 = await ciudades(); await espera(500); } if (!c0.includes('Roma') || c0.length < 5) fallos.push('de cerca faltan ciudades: ' + c0.join(', '));
       const fotoZona = await foto('escalon-italia');
       await page.click('.mpg [data-a="volver"]'); if (!(await mapaGrande())) fallos.push('«Mediterráneo» no lleva al mapa grande con sus ocho zonas');
-      await estado(() => { const m = UI.map.roma; m.esc.anim = null; m.esc.zona = null; m.esc.pila = []; m.c.x = 94; m.c.z = 46; m.c.dist = 330; m.clamp(); }); await espera(2500); if (!(await mapaGrande())) fallos.push('el mapa grande no enseña sus ocho zonas');
+      /* la cámara llega deslizándose (MAPAS-7): se mide cuando ya está quieta */
+      const quieta = () => page.waitForFunction(() => { const m = UI.map.roma, e = m.esc; return !e.anim && !m.zoomA && e.aRoma === undefined; }, null, { timeout: 30000, polling: 500 }).catch(() => { });
+      await quieta(); await espera(2500); await quieta(); if (!(await mapaGrande())) fallos.push('el mapa grande no enseña sus ocho zonas');
       await foto('escalon-mare'); const antes = await vista();
       await zona('Africa'); await espera(1500); await page.waitForFunction(() => !UI.map.esc.anim, null, { timeout: 20000 }).catch(() => { }); const dentro = await vista();
       if (!(dentro.dist < antes.dist * 0.6 && /Africa/.test(dentro.migas) && dentro.volver)) fallos.push('tocar Africa no acerca (' + Math.round(antes.dist) + ' a ' + Math.round(dentro.dist) + ', «' + dentro.migas + '»)');
       if (dentro.volver) await page.click('.mmigas [data-volver]'); await espera(1000); await page.waitForFunction(() => !UI.map.esc.anim, null, { timeout: 20000 }).catch(() => { }); const fin = await vista();
       if (!(Math.abs(fin.x - antes.x) < 0.01 && Math.abs(fin.z - antes.z) < 0.01 && Math.abs(fin.dist - antes.dist) < 0.01 && !/Africa/.test(fin.migas))) fallos.push('«← volver» no deja la vista como estaba: ' + JSON.stringify({ antes, fin }));
-      if (await mapaGrande()) { await zona('Italia'); if (!(await mapaVivo())) fallos.push('tocar Italia no abre su mapa de cerca'); else if (!(await ciudades()).includes('Roma')) fallos.push('Italia de cerca, sin Roma'); }
+      if (await mapaGrande()) { await zona('Italia'); if (!(await mapaVivo())) fallos.push('tocar Italia no abre su mapa de cerca'); else { let c = []; for (let k = 0; k < 20 && !c.includes('Roma'); k++) { c = await ciudades(); await espera(500); } if (!c.includes('Roma')) fallos.push('Italia de cerca, sin Roma (' + c.join(', ') + ')'); } }
       return { ok: !fallos.length, detalle: fallos.length ? fallos.join('; ') : 'abre en Italia de cerca (' + c0.length + ' ciudades); «Mediterráneo», ocho zonas; Africa acerca la cámara (' + Math.round(antes.dist) + ' a ' + Math.round(dentro.dist) + ') y «← volver» la devuelve; tocar Italia vuelve a entrar', captura: fotoZona };
     });
 
