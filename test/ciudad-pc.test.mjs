@@ -82,6 +82,7 @@ bien('el rango sale de los vecinos que viven');
   assert.ok(G.felicidadMotivos(c()).motivos.some(m => m.t === 'Circo Máximo' && m.d === D.CIVICAS.circo[0]), 'y se dice en Gobierno: ' + f0);
   for (let k = 1; k < CI.EDIF.circo.fases.length; k++) { const m = G.mejoraInfo(cid, e().id); assert.ok(m && !m.max); for (const r in m.coste) G.state.res[r] = 9000; c().obras.length = 0; const r = G.mejorarPieza(cid, e().id); assert.ok(r.ok, r.motivo); pasa(D.OBRA_ESTACIONES_MAX); assert.equal(e().mejora, k); }
   assert.ok(G.mejoraInfo(cid, e().id).max, 'acabado'); assert.equal(CI.topeMejora('columna'), 0); assert.equal(CI.topeMejora('templo'), 3);
+  { const x = e(); llena(); const s = G.mejorSitio(cid, 'circo'); if (s) assert.ok(G.moverPieza(cid, x.id, s[0], s[1]).ok, 'se puede cambiar de sitio'); }
   const antes = JSON.stringify(E().edificios.map(q => [q.tipo, q.x, q.z, q.mejora])); G.importar(G.exportar()); assert.equal(JSON.stringify(E().edificios.map(q => [q.tipo, q.x, q.z, q.mejora])), antes, 'al cargar, igual'); G.piezaInfo(cid, 'circo'); assert.ok(E().abiertas.includes('circo')); }
 bien('los monumentos se levantan por fases');
 console.log('\nTodo bien (ciudad en ordenador)');

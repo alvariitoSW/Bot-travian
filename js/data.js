@@ -262,7 +262,7 @@
       op: [{ n: 'Mandar la flota', efecto: { paga: 0.25, renta: [0.1, 16], humor: { mer: 10, mil: 5 } } }, { n: 'Que cada cual cuide su barco', efecto: { humor: { mer: -8 }, pueblo: -2 } }],
       real: 'En 229 a.C. Roma mandó 200 barcos. Teuta se rindió al año siguiente y aceptó pagar tributo.', fuente: 'Polibio 2.8 y 2.11–12', dictamen: 'probable' },
     { id: 'circo-flaminio', anios: [220, 217], n: 'Un circo para la plebe', texto: 'El censor Cayo Flaminio quiere levantar un circo nuevo en el Campo de Marte, y ponerle su nombre. Los nobles tuercen el gesto.', sin: 1,
-      op: [{ n: 'Levantar el circo', efecto: { obra: 'circo', humor: { pue: 8, ter: -4 } } }, { n: 'Roma ya tiene uno', efecto: { humor: { pue: -4, ter: 3 } } }],
+      op: [{ n: 'Levantar el circo', efecto: { obra: 'circo', humor: { pue: 8, ter: -4 } } }, { n: 'No hace falta otro gasto', efecto: { humor: { pue: -4, ter: 3 } } }],
       real: 'Flaminio fue censor en 220 a.C. Dejó el Circo Flaminio y la vía Flaminia, que aún hoy sale de Roma hacia el norte.', fuente: 'Livio, Períocas 20', dictamen: 'probable' },
     { id: 'cautivos', anios: [216, 214], n: 'Los cautivos de Cannas', texto: 'Aníbal ofrece devolver a los romanos que capturó en el campamento, a cambio de un rescate. Sus familias llenan el Foro y lloran a las puertas del Senado.', sin: 1,
       op: [{ n: 'Pagar el rescate', efecto: { paga: 0.35, min: 600, pueblo: 8, senado: -6, hombres: { hastati: 120, principes: 60 }, humor: { mil: -5 } } }, { n: 'Roma no compra soldados', efecto: { pueblo: -4, senado: 6, humor: { mil: 5 } } }],

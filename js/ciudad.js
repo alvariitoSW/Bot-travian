@@ -530,6 +530,8 @@ const EFECTO_SITIO = {
 };
 /* cuánto sube y baja el suelo bajo una pieza grande: esquinas, medios lados y centro */
 function desnivel(x, z, rot, w, d) { const c = Math.cos(rot), s = Math.sin(rot); let a = 1e9, b = -1e9; for (const u of [-w / 2, 0, w / 2]) for (const t of [-d / 2, 0, d / 2]) { const h = alt(x + u * c - t * s, z + u * s + t * c); a = Math.min(a, h); b = Math.max(b, h); } return b - a; }
+/* un monumento ocupa mucho: se talan los árboles de su planta */
+function talarPlanta(E, x, z, rot, w, d) { const c = Math.cos(rot), s = Math.sin(rot); for (const a of E.arboles) { const u = (a.x - x) * c + (a.z - z) * s, t = -(a.x - x) * s + (a.z - z) * c; if (Math.abs(u) < w / 2 + 2 && Math.abs(t) < d / 2 + 2) a.talado = true; } }
 /* ¿hay río entre el foro y este sitio? */
 function cruzaRio(E, x, z) { const L = Math.hypot(x - E.foro.x, z - E.foro.z), n = Math.ceil(L / 8); for (let i = 1; i < n; i++) if (esAgua(E.foro.x + (x - E.foro.x) * i / n, E.foro.z + (z - E.foro.z) * i / n)) return true; return false; }
 /* ¿una pieza grande queda a caballo de la línea de la muralla? La que se ve va por fuera del caserío (radio de la urbe + 7: cercoVista de city3d.js); sin urbe, por el recinto */
@@ -631,6 +633,7 @@ export function colocar(E, id, x, z, gratis, pago) {
   if (r) { const c = Math.cos(rot), sn = Math.sin(rot), pts = r.filter(q => { const u = (q[0] - x) * c + (q[1] - z) * sn, t = -(q[0] - x) * sn + (q[1] - z) * c; return Math.abs(u) > D.w / 2 + 1 || Math.abs(t) > D.d / 2 + 1; });
     if (pts.length > 1) nuevaVia(E, alisar(engancha(E, pts)), sendas ? 1.8 : 2.4, sendas ? 'senda' : 'calle'); }
   if (id === 'granja') { const c = Math.cos(rot), sn = Math.sin(rot); e.campo = [[-36, 11], [36, 11], [36, 62], [-36, 62]].map(([u, t]) => [x + u * c - t * sn, z + u * sn + t * c]); e.vega = vega(x, z); for (const a of E.arboles) { const u = (a.x - x) * c + (a.z - z) * sn, t = -(a.x - x) * sn + (a.z - z) * c; if (Math.abs(u) < 39 && t > 8 && t < 65) a.talado = true; } }
+  if (D.monumento) talarPlanta(E, x, z, rot, D.w, D.d);
   if (id === 'compitum') { const n = E.barrios.length, nombre = drio(x, z) < 200 ? 'del Vado' : alt(x, z) > 8 ? 'de la Loma' : ['del Olivar', 'de los Pastores', 'de la Vía'][n % 3];
     E.barrios.push({ nombre: 'Barrio ' + nombre, corto: nombre.replace(/^(del|de la|de los) /, ''), x, z, tipo: 'compitum', nivel: 1, bdef: 0, caracter: drio(x, z) < 200 ? 'ribera' : alt(x, z) > 8 ? 'loma' : 'llano' });
     const a = s.ang, dv = E.dVia[k]; for (const sg of [-1, 1]) { const o = sg < 0 ? 7 : dv + 9, b = { x: x + Math.cos(a) * o * sg, z: z + Math.sin(a) * o * sg, dx: Math.cos(a) * sg, dz: Math.sin(a) * sg, hecha: false }; const v = callejon(E, b, 96); if (v) { v.t = 'via'; v.w = 3; v.punta = null; } } }
@@ -713,6 +716,7 @@ export function mover(E, id, x, z) {
   huella(E, x, z, rot, D.w + 2, D.d + 2, (o, q) => { if (o === 3) { const l = E.parcelas[E.lote[q] - 1]; if (l && !l.casa) quitarParcela(E, l); } return false; });
   sello(E, x, z, rot, D.w, D.d, 2); if (campo) marcarCampo(E, e, rot); e.radio = alcance(E, e.tipo, x, z, e.mejora || 0);
   if (e.tipo === 'granja') { const c = Math.cos(rot), sn = Math.sin(rot); e.campo = [[-36, 11], [36, 11], [36, 62], [-36, 62]].map(([u, t]) => [x + u * c - t * sn, z + u * sn + t * c]); e.vega = vega(x, z); for (const a of E.arboles) { const u = (a.x - x) * c + (a.z - z) * sn, t = -(a.x - x) * sn + (a.z - z) * c; if (Math.abs(u) < 39 && t > 8 && t < 65) a.talado = true; } }
+  if (EDIF[e.tipo].monumento) talarPlanta(E, x, z, rot, EDIF[e.tipo].w, EDIF[e.tipo].d);
   E.diario.push({ a: 'v', n: E.mesN, id, x, z }); puertas(E); reparcelar(E); return { ok: true, e };
 }
 /* ---------- mejoras I, II, III (solo datos mínimos: la economía real es CN2) ---------- */
