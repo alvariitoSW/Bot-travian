@@ -90,11 +90,14 @@ float sombraNube(vec2 p){ float n = texture2D(tRuido, p * 0.011 + vec2(t * 0.004
 float borde(vec2 p){ vec2 e = vec2(1.0) / uMarco.zw, q = min(p - uMarco.xy, uMarco.xy + e - p); return smoothstep(-0.5, 3.5, min(q.x, q.y)); }
 /* más allá del marco: en A, bruma y bancos de nubes; en B, el margen del pergamino con su doble filete */
 uniform float uCarta;
-vec3 fuera(vec3 c, vec2 p){ vec2 e = vec2(1.0) / uMarco.zw, q = min(p - uMarco.xy, uMarco.xy + e - p); float d = min(q.x, q.y);
+vec3 fueraD(vec3 c, vec2 p, float d){
   if (uCarta > 0.5) { vec3 papel = cNiebla * (0.95 + 0.1 * texture2D(tRuido, p * 0.05).b); float w = max(0.12, uPx * 1.6);
     c = mix(papel, c, smoothstep(-0.2, 0.2, d / w)); float f1 = smoothstep(w, 0.0, abs(d + 0.6)) + smoothstep(w * 0.6, 0.0, abs(d + 1.0)); return mix(c, vec3(0.29, 0.19, 0.12), clamp(f1, 0.0, 1.0) * 0.9); }
   float n = texture2D(tRuido, p * 0.03 + vec2(t * 0.002, 0.0)).b * 0.6 + texture2D(tRuido, p * 0.11).r * 0.4; float n2 = texture2D(tRuido, p * 0.27 + vec2(t * 0.004, 0.0)).g; vec3 bruma = mix(cNiebla * vec3(0.9, 0.94, 0.99), vec3(0.98, 0.98, 0.97), smoothstep(0.52, 0.8, n * 0.75 + n2 * 0.25) * 0.85);
   return mix(bruma, c, smoothstep(0.2, 3.0 + n * 6.0, d)); }
+vec3 fuera(vec3 c, vec2 p){ vec2 e = vec2(1.0) / uMarco.zw, q = min(p - uMarco.xy, uMarco.xy + e - p); return fueraD(c, p, min(q.x, q.y)); }
+/* MAPAS-7: fuera del mapa, por el oeste, un cabo estrecho se estiraba en una franja recta de tierra: si a los lados hay mar, no se pinta */
+bool cabo(vec2 p){ return p.x < uMarco.x && min(altM(p + vec2(0.0, 2.5)), altM(p - vec2(0.0, 2.5))) < 0.0; }
 float bordeMar(vec2 p){ vec2 e = vec2(1.0) / uMarco.zw; return smoothstep(-0.5, 3.5, min(p.y - uMarco.y, uMarco.x + e.x - p.x)) * smoothstep(-34.0, -12.0, p.x - uMarco.x) * smoothstep(-40.0, -14.0, uMarco.y + e.y - p.y); }
 `;
 const GLSL_FORMAS = `
@@ -123,7 +126,7 @@ const FRAG_SUELO_A = `
 uniform sampler2D tMacro, tMasc; varying vec3 vW;` + GLSL_COMUN + GLSL_FORMAS + `
 vec3 cultivo(float h){ return h < 0.26 ? vec3(0.86, 0.74, 0.40) : h < 0.46 ? vec3(0.60, 0.66, 0.36) : h < 0.62 ? vec3(0.66, 0.53, 0.37) : h < 0.80 ? vec3(0.78, 0.72, 0.48) : vec3(0.68, 0.64, 0.42); }
 void main(){
-  vec2 p = vW.xz, uv = uvM(p), pc = p + (texture2D(tRuido, p * 0.35).rg - 0.5) * 0.13; float a = altM(p), ac = altCosta(p, a);
+  vec2 p = vW.xz, uv = uvM(p), pc = p + (texture2D(tRuido, p * 0.35).rg - 0.5) * 0.13; float a = altM(p), ac = altCosta(p, a); if (cabo(p)) discard;
   vec3 c = texture2D(tMacro, uv).rgb, m = texture2D(tMasc, uv).rgb;
   float campos = m.r, bosque = m.g, roca = m.b, lum = dot(c, vec3(0.35, 0.5, 0.15));
   float g1 = grano(p, 0.006), g2 = grano(p + 5.3, 0.0015);
@@ -166,7 +169,7 @@ uniform sampler2D tMacro, tMasc; varying vec3 vW;` + GLSL_COMUN + GLSL_FORMAS + 
 float raya(vec2 p, float ang, float k){ float l = log2(k / uPx), f = exp2(floor(l)), b = fract(l), u = dot(p, vec2(cos(ang), sin(ang)));
   return mix(smoothstep(0.16, 0.06, abs(fract(u * f) - 0.5)), smoothstep(0.16, 0.06, abs(fract(u * f * 2.0) - 0.5)), b); }
 void main(){
-  vec2 p = vW.xz, uv = uvM(p), pc = p + (texture2D(tRuido, p * 0.35).rg - 0.5) * 0.22; float a = altM(p), ac = altCosta(p, a);
+  vec2 p = vW.xz, uv = uvM(p), pc = p + (texture2D(tRuido, p * 0.35).rg - 0.5) * 0.22; float a = altM(p), ac = altCosta(p, a); if (cabo(p)) discard;
   vec3 c = texture2D(tMacro, uv).rgb, m = texture2D(tMasc, uv).rgb, tinta = vec3(0.29, 0.19, 0.12);
   float campos = m.r, bosque = m.g, sombra = m.b, g1 = grano(p, 0.006), g2 = grano(p + 5.3, 0.0015);
   /* rayado de las umbrías: una trama, y otra cruzada donde más oscuro */
@@ -205,7 +208,8 @@ void main(){
   vec2 p = vW.xz, u = uvM(p); float ext = step(u.x, 0.0) + step(1.0, u.x) + step(u.y, 0.0) + step(1.0, u.y);
   float a = altM(p); if (ext < 0.5 && a > 60.0) discard;                       // tierra firme: el mar no tiene nada que pintar
   float ac = altCosta(p, a), dk = -costaKm(p);
-  if (ext > 0.5) { vec2 e0 = vec2(1.0) / uMarco.zw, q0 = max(uMarco.xy - p, p - uMarco.xy - e0); float s0 = smoothstep(0.0, 1.5, max(q0.x, q0.y)); ac = -mix(clamp(-a, 400.0, 3000.0), 1800.0, s0); dk = 9.0; }
+  if (ext > 0.5) { vec2 e0 = vec2(1.0) / uMarco.zw, q0 = max(uMarco.xy - p, p - uMarco.xy - e0); float s0 = smoothstep(0.0, 1.5, max(q0.x, q0.y)); ac = -mix(clamp(-a, 400.0, 3000.0), 1800.0, s0); if (p.x < uMarco.x || p.y > uMarco.y + e0.y) ac = -1800.0; dk = 9.0; }
+  else if (ac < 0.0) { float o0 = min(p.x - uMarco.x, uMarco.y + 1.0 / uMarco.w - p.y); ac = mix(-1800.0, ac, max(smoothstep(0.0, 5.0, o0), smoothstep(-6.0, 0.0, ac))); }   // MAPAS-7: por el oeste y el sur el fondo llega ya hondo al borde: sin escalón con el mar de fuera
   if (ac > 1.0 && ext < 0.5) discard;
   float hondo = max(0.0, -ac), px = uPx * 10.0;                                   // px: km por píxel
   /* distancia a la orilla: de lejos, la del dato; de cerca, la que da el fondo (así sigue a la orilla fina) */
@@ -230,7 +234,8 @@ void main(){
   esp = mix(esp, step(0.4, esp), uDura); c = mix(c, cEspuma, esp * uEspuma * mix(0.6, 1.0, uCerca));
   if (uTinta > 0.0) c = mix(c, vec3(0.2, 0.13, 0.09), mix(smoothstep(1.0, 0.15, abs(costaKm(p)) / max(0.25, uPx * 14.0)), smoothstep(2.4, 1.0, abs(ac) / max(fwidth(ac), 1e-5)) * step(abs(costaKm(p)), 0.35), uCerca) * 0.9 * uTinta * (1.0 - ext));   // la carta: la tinta de la orilla también por el lado del mar
   c *= sombraNube(p); vec2 e2 = vec2(1.0) / uMarco.zw;
-  if (uCarta > 0.5 || p.y < uMarco.y + 4.0 || p.x > uMarco.x + e2.x - 4.0) c = fuera(c, p); else c = mix(cNiebla, c, bordeMar(p));
+  /* MAPAS-7: la bruma del norte y del este entra poco a poco (antes empezaba de golpe a 4 unidades y dejaba un escalón recto en el mar del noroeste) */
+  if (uCarta > 0.5) c = fuera(c, p); else c = mix(cNiebla, fueraD(c, p, min(p.y - uMarco.y, uMarco.x + e2.x - p.x)), bordeMar(p));
   gl_FragColor = vec4(c, ext > 0.5 ? 1.0 : smoothstep(1.0, -1.5, ac));
 }`;
 

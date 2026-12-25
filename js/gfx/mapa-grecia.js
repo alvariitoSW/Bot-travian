@@ -9,6 +9,7 @@ import { MARCO, POLIS, ZONAS, BASICOS, LUJOS, CAMINOS, LUGARES, CLASES, VISTAS, 
 import { Suelo, cargarRelieve, leerImagen, cintas, suave, materialLinea, ESTILOS, ANCHO, FONDO, XI, ZN, KY_CERCA, KY_LEJOS } from './mapa-grecia-suelo.js';
 import { Vida } from './mapa-grecia-vida.js';
 import { ICONOS } from './mapa-grecia-iconos.js';
+import { pasoRueda } from './mapa-manejo.js';   // MAPAS-7: ratón y teclado
 
 const clamp = (x, a, b) => x < a ? a : x > b ? b : x, mix = (a, b, t) => a + (b - a) * t;
 const paso = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
@@ -96,8 +97,14 @@ export class MapaGrecia {
   recursos(si) { this.recursosOn = si === undefined ? !this.recursosOn : !!si; this.host.classList.toggle('mg-rec', this.recursosOn); this.com.uRec.value = this.recursosOn ? 1 : 0; this.cercos.visible = this.recursosOn; for (const e of this.etq) e.w = 0; return this.recursosOn; }
   get ancho() { return this.V.upx * 390; }   // ancho que se vería en un móvil de 390 px, en decenas de km (la «altura» del zoom)
   vista(n, ms) { const v = typeof n === 'string' ? (VISTAS[n] || POLIS.find(p => p.id === n) || VISTAS.corazon) : n; this.irA(X(v.lon), Z(v.lat), (v.a || 0.5) / 390, ms || 0); }
-  irA(x, z, upx, ms) { if (!ms) { this.V.x = x; this.V.z = z; if (upx) this.V.upx = upx; this.anim = null; this.vel.x = this.vel.z = 0; return; }
+  irA(x, z, upx, ms) { this.zoomA = null; if (!ms) { this.V.x = x; this.V.z = z; if (upx) this.V.upx = upx; this.anim = null; this.vel.x = this.vel.z = 0; return; }
     this.anim = { x0: this.V.x, z0: this.V.z, u0: Math.log(this.V.upx), x1: x, z1: z, u1: Math.log(upx || this.V.upx), t0: performance.now(), ms }; }
+  /* MAPAS-7: mover la vista tantos píxeles de pantalla (teclado) */
+  mover(dx, dy) { this.anim = null; this.zoomA = null; this.vel.x = this.vel.z = 0; this._empuja(dx * this.V.upx, dy * this.V.upx / Math.sin(this._el || 1)); }
+  /* mueve la vista y, si el mapa se acaba por ese lado, cuenta cuánto se sigue empujando (alBorde: en la campaña, se sale al mapa grande) */
+  _empuja(mx, mz) { const V = this.V, L = this._lim; V.x += mx; V.z += mz; if (!L || !this.o.alBorde) return; const x = clamp(V.x, L[0], L[1]), z = clamp(V.z, L[2], L[3]), ex = V.x - x, ez = V.z - z;
+    if (!ex && !ez) { this.topado = [0, 0]; return; } const T = this.topado || (this.topado = [0, 0]); T[0] += ex; T[1] += ez; V.x = x; V.z = z;
+    if (Math.hypot(T[0], T[1]) > 220 * V.upx) { const q = T.slice(); this.topado = [0, 0]; this.o.alBorde(q[0], q[1]); } }
   /* escala gráfica: cuántos km son 100 px de pantalla */
   kmPor100px() { return this.V.upx * 1000; }
   info() { const i = this.r.info; return { arranqueMs: this.arranqueMs, triangulos: i.render.triangles, llamadas: i.render.calls, texturas: i.memory.textures, geometrias: i.memory.geometries, msPorCuadro: +(this.medida.ms / Math.max(1, this.medida.n)).toFixed(1), cuadros: this.medida.n, dpr: this.dpr, ancho: +this.ancho.toFixed(2), estilo: this.est }; }
@@ -127,11 +134,11 @@ export class MapaGrecia {
     this.etq.sort((a, b) => a.pri - b.pri);
   }
   _pintaRotulos(w, h) {
-    const a = this.ancho, cajas = this.o.huecos ? this.o.huecos().slice() : [], v3 = this._v3, ky = this.com.uKy.value, alzaPolis = this.vida.alzaRotulo(); let guias = '';
+    const a = this.ancho, cajas = (this.o.huecos ? this.o.huecos() : []).concat(this.cajasExtra || []), v3 = this._v3, ky = this.com.uKy.value, alzaPolis = this.vida.alzaRotulo(); let guias = '';
     /* PN3c: de lejos (más de 200 km de ancho), cada polis lleva un punto en su sitio que ningún otro nombre tapa */
     let cx = 0, cy = 0, cn = 0;   // centro del grupo de polis: el nombre que se aparta, hacia fuera (la línea no cruza el grupo)
     if (a > 20) for (const e of this.etq) if (e.polis) { v3.set(e.x, Math.max(0, this.rel.altura(e.x, e.z)) * ky + alzaPolis, e.z).project(this.cam); const x = (v3.x * 0.5 + 0.5) * w, y = (-v3.y * 0.5 + 0.5) * h;
-      if (v3.z <= 1 && x > 0 && x < w && y > 0 && y < h) { const c = [x - 6, y - 6, x + 6, y + 6]; c.yo = e; cajas.push(c); if (!e.d.classList.contains('mia')) { cx += x; cy += y; cn++; } guias += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="4.5" fill="' + e.polis.color + '"/>'; } }
+      if (v3.z <= 1 && x > 0 && x < w && y > 0 && y < h) { const c = [x - 6, y - 6, x + 6, y + 6]; c.yo = e; cajas.push(c); if (!e.d.classList.contains('mia')) { cx += x; cy += y; cn++; } guias += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="4.5" fill="' + (e.color || e.polis.color) + '"/>'; } }
     for (const e of this.etq) {
       let ver = a >= e.rango[0] && a <= e.rango[1] && (!e.zona || this.recursosOn);
       if (ver) { v3.set(e.x, Math.max(0, this.rel.altura(e.x, e.z)) * ky + (e.polis ? alzaPolis : 0), e.z).project(this.cam); if (v3.z > 1) ver = false; }
@@ -144,7 +151,7 @@ export class MapaGrecia {
         const fuera = q => q[2] < m[3] || q[0] > w - m[1] || q[1] < m[0] || q[3] > h - m[2];
         if (fuera(c) && !(e.polis && x > m[3] && x < w - m[1] && y > m[0] - 20 && y < h - m[2] + 20)) ver = false;   // PN3c: la polis cuyo sitio se ve, aunque su nombre roce un botón, busca otro hueco
         else if (!e.polis && (c[0] < 2 || c[2] > w - 2)) ver = false;
-        else { const choca = q => { for (const o of cajas) if (o.yo !== e && q[0] < o[2] + 3 && q[2] > o[0] - 3 && q[1] < o[3] + 2 && q[3] > o[1] - 2) return true; return false; };
+        else { const choca = q => { for (const o of cajas) if (o.yo !== e && !(o.deCampana && e.polis) && q[0] < o[2] + 3 && q[2] > o[0] - 3 && q[1] < o[3] + 2 && q[3] > o[1] - 2) return true; return false; };
           if (e.polis && (fuera(c) || choca(c))) { ver = false; let ux = cn ? x - cx / cn : 0, uy = cn ? y - cy / cn : 0; const un = Math.hypot(ux, uy) || 1; ux /= un; uy /= un;
             const nota = d => Math.hypot(d[0], d[1] * 1.3) - 0.8 * (d[0] * ux + d[1] * uy), cand = ux || uy ? DESV_POLIS.slice().sort((p, q) => nota(p) - nota(q)) : DESV_POLIS;
             for (const d of cand) { const q = [c[0] + d[0], c[1] + d[1], c[2] + d[0], c[3] + d[1]]; if (q[0] > m[3] && q[2] < w - m[1] && q[1] > m[0] && q[3] < h - m[2] && !choca(q)) { c[0] = q[0]; c[1] = q[1]; c[2] = q[2]; c[3] = q[3]; ver = true;
@@ -162,16 +169,24 @@ export class MapaGrecia {
     const sinEl = () => Math.sin(this._el || 1), punto = (cx, cy) => { const r = cv.getBoundingClientRect(); return [cx - r.left - r.width / 2, cy - r.top - r.height / 2]; };
     const zoom = (f, cx, cy) => { if (f > 1 && this._upxMax && this.V.upx >= this._upxMax * 0.995 && this.o.alSalir) { this.o.alSalir(); return; }   // MAPAS-1: alejar más allá de Grecia sale al Mediterráneo
       const [ox, oy] = punto(cx, cy), u0 = this.V.upx, u1 = clamp(u0 * f, UPX_MIN, this._upxMax || 0.2); this.V.x += ox * (u0 - u1); this.V.z += oy * (u0 - u1) / sinEl(); this.V.upx = u1; };
-    cv.addEventListener('pointerdown', e => { D.set(e.pointerId, [e.clientX, e.clientY]); try { cv.setPointerCapture(e.pointerId); } catch (x) {} pell = 0; movido = 0; this.anim = null; this.vel.x = this.vel.z = 0; tPrev = performance.now(); });
-    cv.addEventListener('pointermove', e => { const a = D.get(e.pointerId); if (!a) return; const dx = e.clientX - a[0], dy = e.clientY - a[1]; D.set(e.pointerId, [e.clientX, e.clientY]); movido += Math.abs(dx) + Math.abs(dy);
-      if (D.size === 1) { const k = this.V.upx, mx = -dx * k, mz = -dy * k / sinEl(), ahora = performance.now(), dt = Math.max(8, ahora - tPrev); tPrev = ahora; this.V.x += mx; this.V.z += mz; this.vel.x = mix(this.vel.x, mx / dt, 0.5); this.vel.z = mix(this.vel.z, mz / dt, 0.5); }
+    /* MAPAS-7: el gesto puede empezar encima de un nombre (rueda y arrastre también valen ahí); el mapa se queda el gesto cuando el ratón se mueve,
+       y si no, el clic es del nombre. El botón derecho y el del medio solo arrastran. */
+    let enNombre = false, elige = true; cv.style.cursor = 'grab';
+    const coge = id => { try { cv.setPointerCapture(id); } catch (x) {} };
+    const baja = e => { if (e.currentTarget !== cv && D.has(e.pointerId)) return; enNombre = e.currentTarget !== cv; elige = e.button === 0 && !enNombre; D.set(e.pointerId, [e.clientX, e.clientY]); if (!enNombre) coge(e.pointerId); pell = 0; movido = 0; this.topado = [0, 0]; this.anim = null; this.zoomA = null; this.vel.x = this.vel.z = 0; tPrev = performance.now(); };
+    const mueve = e => { const a = D.get(e.pointerId); if (!a) return; if (e.pointerType === 'mouse' && !e.buttons) { D.delete(e.pointerId); return; } const dx = e.clientX - a[0], dy = e.clientY - a[1]; D.set(e.pointerId, [e.clientX, e.clientY]); movido += Math.abs(dx) + Math.abs(dy);
+      if (enNombre) { if (movido < 6) return; enNombre = false; coge(e.pointerId); }
+      if (D.size === 1) { cv.style.cursor = 'grabbing'; const k = this.V.upx, mx = -dx * k, mz = -dy * k / sinEl(), ahora = performance.now(), dt = Math.max(8, ahora - tPrev); tPrev = ahora; this._empuja(mx, mz); this.vel.x = mix(this.vel.x, mx / dt, 0.5); this.vel.z = mix(this.vel.z, mz / dt, 0.5); }
       else if (D.size === 2) { const q = [...D.values()], d = Math.hypot(q[0][0] - q[1][0], q[0][1] - q[1][1]), cx = (q[0][0] + q[1][0]) / 2, cy = (q[0][1] + q[1][1]) / 2;
-        if (pell && d > 1) { zoom(pell / d, cx, cy); this.V.x -= (cx - ux) * this.V.upx; this.V.z -= (cy - uy) * this.V.upx / sinEl(); } pell = d; ux = cx; uy = cy; this.vel.x = this.vel.z = 0; } });
-    const suelta = e => { if (!D.has(e.pointerId)) return; D.delete(e.pointerId); pell = 0; const ahora = performance.now();
-      if (D.size === 0 && movido < 8) { this.vel.x = this.vel.z = 0; if (ahora - ultimo < 320 && Math.hypot(e.clientX - tx0, e.clientY - ty0) < 40) { const [ox, oy] = punto(e.clientX, e.clientY), u1 = clamp(this.V.upx / 2.2, UPX_MIN, 1); this.irA(this.V.x + ox * (this.V.upx - u1), this.V.z + oy * (this.V.upx - u1) / sinEl(), u1, 320); ultimo = 0; } else { ultimo = ahora; tx0 = e.clientX; ty0 = e.clientY; if (this.o.onToque) this.o.onToque(); } }
+        if (pell && d > 1) { zoom(pell / d, cx, cy); this.V.x -= (cx - ux) * this.V.upx; this.V.z -= (cy - uy) * this.V.upx / sinEl(); } pell = d; ux = cx; uy = cy; this.vel.x = this.vel.z = 0; } };
+    const suelta = e => { if (!D.has(e.pointerId)) return; D.delete(e.pointerId); pell = 0; if (!D.size) cv.style.cursor = 'grab'; const ahora = performance.now();
+      if (D.size === 0 && movido < 8) { this.vel.x = this.vel.z = 0; if (!elige) return; if (ahora - ultimo < 320 && Math.hypot(e.clientX - tx0, e.clientY - ty0) < 40) { const [ox, oy] = punto(e.clientX, e.clientY), u1 = clamp(this.V.upx / 2.2, UPX_MIN, 1); this.irA(this.V.x + ox * (this.V.upx - u1), this.V.z + oy * (this.V.upx - u1) / sinEl(), u1, 320); ultimo = 0; } else { ultimo = ahora; tx0 = e.clientX; ty0 = e.clientY; if (this.o.onToque) this.o.onToque(); } }
       else if (D.size === 0 && ahora - tPrev > 90) this.vel.x = this.vel.z = 0; };
-    cv.addEventListener('pointerup', suelta); cv.addEventListener('pointercancel', e => { D.delete(e.pointerId); pell = 0; this.vel.x = this.vel.z = 0; });
-    cv.addEventListener('wheel', e => { e.preventDefault(); this.anim = null; zoom(Math.exp(clamp(e.deltaY, -120, 120) * 0.0022), e.clientX, e.clientY); }, { passive: false });
+    /* la rueda acerca hacia lo que hay bajo el ratón, y suave: la distancia pedida se alcanza en unos cuadros (_colocar). Alejar del todo sale al mapa grande */
+    const rueda = e => { e.preventDefault(); this.anim = null; this.vel.x = this.vel.z = 0; const f = pasoRueda(e), M = this._upxMax || 0.2;
+      if (f > 1 && this.V.upx >= M * 0.995 && this.o.alSalir) { this.zoomA = null; this.o.alSalir(); return; }
+      const [ox, oy] = punto(e.clientX, e.clientY); this.zoomA = { u: clamp((this.zoomA ? this.zoomA.u : this.V.upx) * f, UPX_MIN, M), ox, oy }; };
+    for (const q of [cv, this.rot]) { q.addEventListener('pointerdown', baja); q.addEventListener('pointermove', mueve); q.addEventListener('pointerup', suelta); q.addEventListener('pointercancel', e => { D.delete(e.pointerId); pell = 0; this.vel.x = this.vel.z = 0; }); q.addEventListener('contextmenu', e => e.preventDefault()); q.addEventListener('wheel', rueda, { passive: false }); }
   }
 
   /* ---------- cámara ---------- */
@@ -180,9 +195,10 @@ export class MapaGrecia {
     if (this._w !== w || this._h !== h || this._dpr !== this.dpr) { this._w = w; this._h = h; this._dpr = this.dpr; R.setPixelRatio(this.dpr); R.setSize(w, h, false); }
     if (this.anim) { const A = this.anim, f = clamp((performance.now() - A.t0) / A.ms, 0, 1), s = f * f * (3 - 2 * f); V.x = mix(A.x0, A.x1, s); V.z = mix(A.z0, A.z1, s); V.upx = Math.exp(mix(A.u0, A.u1, s)); if (f >= 1) this.anim = null; }
     else if (this.vel.x || this.vel.z) { V.x += this.vel.x * dt; V.z += this.vel.z * dt; const k = Math.exp(-dt / 260); this.vel.x *= k; this.vel.z *= k; if (Math.abs(this.vel.x) + Math.abs(this.vel.z) < V.upx * 0.01) this.vel.x = this.vel.z = 0; }
+    if (this.zoomA) { const A = this.zoomA, u0 = V.upx, fin = Math.abs(A.u - u0) < u0 * 0.004, u1 = fin ? A.u : u0 + (A.u - u0) * (1 - Math.exp(-dt / 70)); V.x += A.ox * (u0 - u1); V.z += A.oy * (u0 - u1) / Math.sin(this._el || 1); V.upx = u1; if (fin) this.zoomA = null; }   // MAPAS-7
     const lz = Math.log(V.upx * 390), el = mix(EL_CERCA, EL_LEJOS, paso(Math.log(1.2), Math.log(60), lz)); this._el = el;
     this._upxMax = Math.min(ANCHO / w, FONDO * 1.8 * Math.sin(el) / h); V.upx = clamp(V.upx, UPX_MIN, this._upxMax);
-    const mx = Math.min(ANCHO / 2, w * V.upx * 0.42), mz = Math.min(FONDO / 2, h * V.upx / Math.sin(el) * 0.42); V.x = clamp(V.x, XI + mx, XI + ANCHO - mx); V.z = clamp(V.z, ZN + mz * 0.86, ZN + FONDO - Math.min(mz, FONDO * 0.35));
+    const mx = Math.min(ANCHO / 2, w * V.upx * 0.42), mz = Math.min(FONDO / 2, h * V.upx / Math.sin(el) * 0.42); const L = this._lim = [XI + mx, XI + ANCHO - mx, ZN + mz * 0.86, ZN + FONDO - Math.min(mz, FONDO * 0.35)]; V.x = clamp(V.x, L[0], L[1]); V.z = clamp(V.z, L[2], L[3]);
     const a = V.upx * 390, ky = mix(KY_CERCA, KY_LEJOS, paso(Math.log(4), Math.log(40), Math.log(a))), U = this.com;
     U.uKy.value = ky; U.uPx.value = V.upx; U.uCerca.value = 1 - paso(0.004, 0.02, V.upx);
     const cam = this.cam, d = h * V.upx / (2 * Math.tan(FOV * Math.PI / 360)), yT = Math.max(0, this.rel.altura(V.x, V.z)) * ky;

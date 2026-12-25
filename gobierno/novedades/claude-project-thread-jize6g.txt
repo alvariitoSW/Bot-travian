@@ -1,0 +1,4 @@
+El mapa se maneja con ratón y teclado: el suelo sigue a la mano, la rueda acerca hacia donde apuntas, y las flechas o W A S D mueven la vista.
+El minimapa sale abierto abajo a la derecha: pincha o arrastra en él para ir a cualquier sitio, también de Italia a Grecia.
+En Italia y Grecia de cerca se ven la guarnición de cada ciudad, con quién estás en guerra y los sitios donde fundar colonias.
+Al salir de una ciudad, el mapa vuelve a como lo dejaste.
