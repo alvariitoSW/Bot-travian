@@ -4,6 +4,29 @@
 (function (root) {
   'use strict';
   const NOVEDADES = [
+    { v: 219, fecha: '25/12/2026', cosas: [
+      'Las 17 decisiones y las 10 grandes obras de la campaña larga ya tienen su fuente comprobada; se han corregido varios textos, y donde queda duda se dice.'] },
+    { v: 218, fecha: '25/12/2026', cosas: [
+      'Tres monumentos nuevos que se ven crecer por fases al llegar a Urbe: el Circo Máximo y la Columna de Duilio en Roma, y un teatro de piedra en las ciudades griegas',
+      'En la ciudad de ordenador ya puedes tomar las decisiones de Roma y empezar o parar sus grandes obras'] },
+    { v: 217, fecha: '25/12/2026', cosas: [
+      'Entre el 240 y el 150 a.C. Roma tiene 17 decisiones de verdad: los cautivos de Cannas, los piratas de Teuta, la peste…',
+      'Cada decisión te cuenta después lo que hizo Roma en realidad, con su fuente.',
+      'Diez grandes obras para gastar lo que sobra: el Circo Flaminio, el puerto del Tíber, la vía Emilia y otras.'] },
+    { v: 216, fecha: '25/12/2026', cosas: [
+      'La Curia sube los impuestos, el Comicio alegra al pueblo, el Astillero abarata las obras y el Faro mejora el comercio. Antes no daban nada.',
+      'El rango de la ciudad sale de los vecinos que viven en ella, y llegar a Urbe cuesta más.',
+      'El granero y el almacén se pueden poner también fuera de las murallas, junto a una calle.'] },
+    { v: 215, fecha: '25/12/2026', cosas: [
+      'En el móvil, al salir al mapa del Mediterráneo la vista se queda quieta y ya no tira hacia Italia.'] },
+    { v: 214, fecha: '25/12/2026', cosas: [
+      'Partida corta: el Senado no firma la paz con el rival que hay que vencer y conserva la paga con la que se midió.',
+      'Prueba en ordenador: termina de dibujar la batalla antes de tocar o hacer la foto.'] },
+    { v: 213, fecha: '25/12/2026', cosas: [
+      'En el Senado, el botón «Votar» ya se ve entero en la pantalla del ordenador.',
+      'En el móvil, los paneles de la batalla ya no se montan unos encima de otros.'] },
+    { v: 212, fecha: '25/12/2026', cosas: [
+      'Las casas griegas y las murallas ya no se ven arrugadas de lejos.'] },
     { v: 211, fecha: '25/12/2026', cosas: [
       'El Senado ya no repite las mismas leyes toda la partida: trae cada una en su año, y si no hay nada que votar puedes proponerla tú.',
       'Hay trece leyes nuevas con su fuente, de la moneda de plata a la Ley Opia y el fin del tributo.',

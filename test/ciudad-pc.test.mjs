@@ -59,4 +59,30 @@ bien('jardines y parques dan felicidad y se dice');
 /* 8. la página de ordenador trae lo que hace falta para que el legado libre una batalla (sin ello, el primer ataque paraba la partida) */
 { const h = readFileSync(new URL('../ciudad-pc.html', import.meta.url), 'utf8'); for (const f of ['maniobra', 'guerra', 'tacticas', 'tropas', 'simulador', 'batalla-rapida', 'pizarra']) assert.ok(h.includes('js/' + f + '.js"'), 'ciudad-pc.html carga ' + f); }
 bien('la página carga los guiones de la batalla');
+
+/* 9. la curia y el comicio dan lo que dicen, y basta con uno; el rango se mide por los que viven y no se pierde */
+{ for (const id of ['curia', 'comicio']) if (!E().abiertas.includes(id)) E().abiertas.push(id); c().obras.length = 0;
+  for (const k in (c().nec || {}).mem || {}) c().nec.mem[k].revuelta = false;      // un barrio en revuelta no paga
+  const imp = () => G.prod().pc[cid].impuestos, i0 = imp(), f0 = G.felicidadBase(c()); let e = null;
+  const hecho = (id, mejora) => { const s = G.mejorSitio(cid, id); assert.ok(s, id); const r = CI.colocar(E(), id, s[0], s[1], true); assert.ok(r.ok, id); e = E().edificios[E().edificios.length - 1]; e.obra = 0; e.mejora = mejora; E().rev++; return e; };
+  hecho('curia', 0); assert.equal(G.civicaDe(c(), 'curia'), D.CIVICAS.curia[0]); const i1 = imp(); assert.ok(Math.abs(i1 / i0 - 1 - D.CIVICAS.curia[0]) < 0.02, 'impuestos ' + i0 + ' -> ' + i1);
+  e.mejora = 2; E().rev++; assert.equal(G.civicaDe(c(), 'curia'), D.CIVICAS.curia[2], 'con mejoras da más'); e.ruina = true; E().rev++; assert.equal(G.civicaDe(c(), 'curia'), 0, 'en ruinas no da nada'); e.ruina = false; E().rev++;
+  hecho('comicio', 0); assert.equal(G.felicidadBase(c()), Math.min(100, f0 + D.CIVICAS.comicio[0])); assert.ok(G.felicidadMotivos(c()).motivos.some(m => m.t === 'Comicio' && m.d === D.CIVICAS.comicio[0]));
+  { const m0 = G.obraMul(c()); const ed = E().edificios; ed.push({ id: -1, tipo: 'astillero', x: 0, z: 0, mejora: 1 }); E().rev++; assert.ok(Math.abs(G.obraMul(c()) / m0 - (1 - D.CIVICAS.astillero[1])) < 1e-9, 'el astillero abarata las obras'); ed.pop(); E().rev++; }
+  llena(); assert.ok(/basta con uno/.test(G.piezaInfo(cid, 'curia').motivo)); }
+bien('la curia y el comicio dan lo que dicen');
+{ const r = CI.rangoCiudad(E(), 100, 2); assert.equal(r.i, 2, 'el rango ganado no se pierde'); assert.equal(r.sig.k, 'colonia'); assert.ok(r.faltan.some(t => /viven 100/.test(t)));
+  assert.equal(CI.rangoCiudad(E(), 100).i, 0, 'con pocos vecinos, aldea, por muchas casas que haya'); }
+bien('el rango sale de los vecinos que viven');
+/* 10. monumentos: cerrados hasta el rango más alto, cada uno en su ciudad, por fases, y se recuerdan al cargar */
+{ c().rango = 3; E().rev++; assert.ok(/Urbe/.test(G.monumentoFalta(cid, 'circo'))); assert.equal(G.monumentoFalta(cid, 'teatro'), null, 'el teatro es de las polis'); assert.ok(!E().abiertas.includes('circo')); assert.ok(/Urbe/.test(G.piezaInfo(cid, 'circo').motivo));
+  c().rango = 4; E().rev++; llena(); c().obras.length = 0; assert.equal(G.monumentoFalta(cid, 'circo'), ''); G.piezaInfo(cid, 'circo'); assert.ok(E().abiertas.includes('circo'));
+  if (G.yearOf(G.state.t) > 260) assert.ok(/260/.test(G.piezaInfo(cid, 'columna').motivo), 'la columna espera a la batalla de Milas');
+  const f0 = G.felicidadMotivos(c()).motivos.reduce((s, x) => s + x.d, 0); pon('circo'); pasa(D.OBRA_ESTACIONES_MAX); const e = () => E().edificios.find(q => q.tipo === 'circo'); assert.ok(e() && !e().obra, 'primera fase acabada'); assert.equal(G.civicaDe(c(), 'circo'), D.CIVICAS.circo[0]);
+  assert.ok(G.felicidadMotivos(c()).motivos.some(m => m.t === 'Circo Máximo' && m.d === D.CIVICAS.circo[0]), 'y se dice en Gobierno: ' + f0);
+  for (let k = 1; k < CI.EDIF.circo.fases.length; k++) { const m = G.mejoraInfo(cid, e().id); assert.ok(m && !m.max); for (const r in m.coste) G.state.res[r] = 9000; c().obras.length = 0; const r = G.mejorarPieza(cid, e().id); assert.ok(r.ok, r.motivo); pasa(D.OBRA_ESTACIONES_MAX); assert.equal(e().mejora, k); }
+  assert.ok(G.mejoraInfo(cid, e().id).max, 'acabado'); assert.equal(CI.topeMejora('columna'), 0); assert.equal(CI.topeMejora('templo'), 3);
+  { const x = e(); llena(); const s = G.mejorSitio(cid, 'circo'); if (s) assert.ok(G.moverPieza(cid, x.id, s[0], s[1]).ok, 'se puede cambiar de sitio'); }
+  const antes = JSON.stringify(E().edificios.map(q => [q.tipo, q.x, q.z, q.mejora])); G.importar(G.exportar()); assert.equal(JSON.stringify(E().edificios.map(q => [q.tipo, q.x, q.z, q.mejora])), antes, 'al cargar, igual'); G.piezaInfo(cid, 'circo'); assert.ok(E().abiertas.includes('circo')); }
+bien('los monumentos se levantan por fases');
 console.log('\nTodo bien (ciudad en ordenador)');

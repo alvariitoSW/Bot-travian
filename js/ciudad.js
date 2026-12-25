@@ -93,7 +93,7 @@ export const EDIF = {
   aserradero: { nombre: 'Aserradero', bid: 'aserradero', coste: R5(30, 50, 20, 20, 0), obra: 1, w: 20, d: 16, radio: 0, desde: 0, que: 'Da madera; va junto al bosque' },
   cantera: { nombre: 'Cantera', bid: 'cantera', coste: R5(50, 20, 30, 20, 0), obra: 1, w: 22, d: 22, radio: 0, desde: 0, que: 'Da piedra; va en una ladera de roca' },
   mina: { nombre: 'Mina de hierro', bid: 'mina', coste: R5(50, 40, 15, 25, 0), obra: 2, w: 20, d: 20, radio: 0, desde: 0, que: 'Da hierro; va en una ladera' },
-  almacen: { nombre: 'Almacén', bid: 'almacen', coste: R5(70, 60, 30, 20, 0), obra: 1, w: 20, d: 18, radio: 0, desde: 0, que: 'Guarda más recursos; va dentro del surco, cerca del foro' },
+  almacen: { nombre: 'Almacén', bid: 'almacen', coste: R5(70, 60, 30, 20, 0), obra: 1, w: 20, d: 18, radio: 0, desde: 0, que: 'Guarda más recursos; mejor dentro del surco y cerca del foro' },
   templo: { nombre: 'Templo', bid: 'templo', coste: R5(80, 100, 30, 60, 50), obra: 2, w: 18, d: 34, radio: 100, desde: 0, que: 'Las casas con agua suben a nivel III' },
   mercado: { nombre: 'Mercado', bid: 'mercado', coste: R5(80, 70, 30, 30, 40), obra: 2, w: 26, d: 21, radio: 110, desde: 450, que: 'Cambia recursos y da renta por cada casa cercana' },
   taller: { nombre: 'Taller', bid: null, coste: R5(50, 40, 40, 15, 20), obra: 2, w: 17, d: 17, radio: 75, desde: 700, que: 'Da monedas; su humo molesta' },
@@ -106,17 +106,22 @@ export const EDIF = {
   establo: { nombre: 'Establo', bid: 'establo', coste: R5(110, 60, 80, 70, 0), obra: 2, w: 26, d: 20, radio: 0, desde: 500, que: 'Recluta caballería; en llano y junto a una puerta' },
   muralla: { nombre: 'Muralla', bid: 'muralla', coste: R5(40, 120, 30, 20, 0), obra: 3, radio: 0, desde: 1000, accion: true, que: 'Sigue el surco' },
   dique: { nombre: 'Dique', bid: null, coste: R5(40, 70, 10, 0, 0), obra: 2, w: 26, d: 7, radio: 110, desde: 0, que: 'Guarda del Tíber las casas de la ribera baja; va en la ribera, junto al río' },
-  compitum: { nombre: 'Abrir barrio', bid: null, coste: R5(40, 40, 10, 20, 20), obra: 1, w: 9, d: 9, radio: 0, desde: 1400, que: 'Capilla de cruce: nace un barrio' },
+  compitum: { nombre: 'Abrir barrio', bid: null, coste: R5(40, 40, 10, 20, 20), obra: 1, w: 9, d: 9, radio: 0, desde: 900, que: 'Capilla de cruce: nace un barrio' },
   termas: { nombre: 'Baños', bid: null, coste: R5(80, 90, 10, 0, 30), obra: 2, w: 22, d: 18, radio: 80, desde: 150, que: 'Aseo y salud: las casas cercanas enferman menos' },
   cloaca: { nombre: 'Cloaca', bid: null, coste: R5(30, 100, 20, 0, 20), obra: 2, w: 20, d: 8, radio: 80, desde: 200, que: 'Se llevan las aguas sucias de las casas cercanas' },
   medico: { nombre: 'Médico', bid: null, coste: R5(50, 30, 10, 20, 30), obra: 1, w: 14, d: 14, radio: 80, desde: 150, que: 'Un médico atiende a los enfermos del barrio' },
   jardin: { nombre: 'Jardín', bid: null, coste: R5(20, 10, 0, 10, 5), obra: 1, w: 14, d: 14, radio: 60, desde: 0, que: 'Verde y calma para las casas de alrededor' },
   parque: { nombre: 'Parque', bid: null, coste: R5(40, 30, 0, 10, 15), obra: 1, w: 22, d: 22, radio: 90, desde: 250, que: 'Paseo público entre árboles para el barrio' },
   acueducto: { nombre: 'Acueducto', bid: null, coste: R5(40, 200, 40, 0, 80), obra: 3, w: 30, d: 8, radio: 130, desde: 900, que: 'Trae agua de lejos: las casas cercanas tienen agua sin fuente' },
-  curia: { nombre: 'Curia', bid: null, coste: R5(100, 150, 20, 0, 90), obra: 3, w: 28, d: 22, radio: 0, desde: 1000, que: 'Sede del Senado de la ciudad; cerca del foro' },
-  comicio: { nombre: 'Comicio', bid: null, coste: R5(60, 100, 10, 0, 50), obra: 2, w: 30, d: 30, radio: 0, desde: 1100, que: 'Plaza donde vota el pueblo; cerca del foro' },
-  astillero: { nombre: 'Astillero', bid: null, coste: R5(130, 60, 60, 0, 60), obra: 2, w: 26, d: 32, radio: 0, desde: 800, terreno: 'costa', que: 'Solo en la costa: construye y repara naves' },
-  faro: { nombre: 'Faro', bid: null, coste: R5(60, 160, 20, 0, 50), obra: 2, w: 12, d: 12, radio: 0, desde: 900, terreno: 'costa', que: 'Solo en la costa: guía a los barcos de noche' }
+  curia: { nombre: 'Curia', bid: null, coste: R5(100, 150, 20, 0, 90), obra: 3, w: 28, d: 22, radio: 0, desde: 1000, que: 'El consejo lleva el censo: la ciudad paga más impuestos; cerca del foro' },
+  comicio: { nombre: 'Comicio', bid: null, coste: R5(60, 100, 10, 0, 50), obra: 2, w: 30, d: 30, radio: 0, desde: 1100, que: 'El pueblo vota en su plaza: más felicidad; cerca del foro' },
+  astillero: { nombre: 'Astillero', bid: null, coste: R5(130, 60, 60, 0, 60), obra: 2, w: 26, d: 32, radio: 0, desde: 800, terreno: 'costa', que: 'Solo en la costa: sus carpinteros abaratan las obras de la ciudad' },
+  faro: { nombre: 'Faro', bid: null, coste: R5(60, 160, 20, 0, 50), obra: 2, w: 12, d: 12, radio: 0, desde: 900, terreno: 'costa', que: 'Solo en la costa: guía a los barcos y la ciudad gana más con el comercio' },
+  /* Monumentos (25/12/2026): lo último que levanta la ciudad, por fases. fases = nombre de cada una (la 1.ª es la obra nueva; las demás, sus mejoras).
+     No los abre la población: los abre game.js (abreMonumentos) con el rango más alto, según la cultura, la ciudad y el año. */
+  circo: { nombre: 'Circo Máximo', bid: null, coste: R5(1200, 1000, 0, 0, 1000), obra: 6, w: 92, d: 36, radio: 0, desde: 5000, monumento: true, cultura: 'roma', solo: 'roma', que: 'Las carreras de carros de toda Roma: el pueblo está más contento', fases: ['Pista y puertas de salida', 'Gradas de madera a un lado', 'Gradas alrededor', 'Los siete huevos que cuentan las vueltas'] },
+  teatro: { nombre: 'Teatro de piedra', bid: null, coste: R5(700, 1300, 0, 0, 900), obra: 6, w: 44, d: 36, radio: 0, desde: 5000, monumento: true, cultura: 'grie', que: 'La ciudad se reúne a ver tragedias y comedias: el pueblo está más contento', fases: ['Orquestra y escena de madera', 'Primeras gradas de piedra', 'Gradas hasta arriba', 'Escena de piedra con columnas'] },
+  columna: { nombre: 'Columna de Duilio', bid: null, coste: R5(0, 300, 100, 0, 400), obra: 3, w: 8, d: 8, radio: 0, desde: 5000, monumento: true, cultura: 'roma', solo: 'roma', anio: 260, que: 'Espolones de barcos de Cartago, por la victoria de Milas: el pueblo está orgulloso', fases: ['Columna con espolones'] }
 };
 /* id de D.BUILD -> id de pieza; y nivel de D.BUILD equivalente a cada mejora (0, I, II, III). */
 export const PIEZA_DE = Object.fromEntries(Object.entries(EDIF).filter(([, D]) => D.bid).map(([k, D]) => [D.bid, k]));
@@ -126,7 +131,7 @@ export const MEJORA_DE_NIVEL = n => n < 1 ? -1 : n === 1 ? 0 : n <= 3 ? 1 : n <=
    Sin bid: coste base × 1.5 por mejora. radioMul = cuánto crece su radio; rinde = multiplicador de lo que da (provisional). */
 const SALTA = [[1, 2], [3, 4, 5], [6, 7, 8, 9]], MEJ = [[1.15, 1.2], [1.3, 1.5], [1.5, 2]];
 for (const D of Object.values(EDIF)) { D.mejoras = MEJ.map(([radioMul, rinde], k) => ({ coste: a4(D.bid ? sumaCostes(SALTA[k].map(L => costeNivel(D.coste, L))) : costeNivel(D.coste, k + 1)), radioMul, rinde })); D.coste = a4(D.coste); }   // una sola cuenta: se traduce tras calcular las mejoras, así las cifras no cambian
-export const ORDEN = ['fuente', 'granero', 'granja', 'salinas', 'zanja', 'aserradero', 'cantera', 'mina', 'almacen', 'templo', 'mercado', 'taller', 'muelle', 'herreria', 'escuela', 'cuartel', 'establo', 'muralla', 'compitum', 'dique', 'jardin', 'termas', 'medico', 'cloaca', 'parque', 'astillero', 'acueducto', 'faro', 'curia', 'comicio'];
+export const ORDEN = ['fuente', 'granero', 'granja', 'salinas', 'zanja', 'aserradero', 'cantera', 'mina', 'almacen', 'templo', 'mercado', 'taller', 'muelle', 'herreria', 'escuela', 'cuartel', 'establo', 'muralla', 'compitum', 'dique', 'jardin', 'termas', 'medico', 'cloaca', 'parque', 'astillero', 'acueducto', 'faro', 'curia', 'comicio', 'circo', 'teatro', 'columna'];
 /* Monedero interno E.monedas: solo para pruebas y modo normal sin juego. Un coste en 5 recursos vale la suma de sus números. */
 const valor = c => Object.keys(c || {}).reduce((s, r) => s + (c[r] || 0), 0);
 /* Cobro: pago(coste)->bool lo decide el juego; sin pago se descuenta del monedero interno. */
@@ -327,16 +332,18 @@ export function patios(E) { const o = { huerto: 0, telar: 0, horno: 0, parados: 
    le toca por vecinos y obras, y qué le falta para el siguiente. Nombres y cifras provisionales: licencia de juego (pasan por historia). */
 export const RANGOS = [
   { k: 'aldea', n: 'Aldea', pob: 0, pide: [] },
-  { k: 'poblado', n: 'Poblado', pob: 300, pide: ['fuente'] },
-  { k: 'municipio', n: 'Municipio', pob: 700, pide: ['templo', 'mercado'] },
-  { k: 'colonia', n: 'Colonia', pob: 1300, pide: ['empalizada', 'barrios3'] },
-  { k: 'urbe', n: 'Urbe', pob: 2200, pide: ['piedra', 'termas'] }];
+  { k: 'poblado', n: 'Poblado', pob: 200, pide: ['fuente'] },
+  { k: 'municipio', n: 'Municipio', pob: 600, pide: ['templo', 'mercado'] },
+  { k: 'colonia', n: 'Colonia', pob: 1500, pide: ['empalizada', 'barrios3'] },
+  { k: 'urbe', n: 'Urbe', pob: 5000, pide: ['piedra', 'termas'] }];
 const PIDE_TXT = { fuente: 'una fuente', templo: 'un templo', mercado: 'un mercado', empalizada: 'empalizada o muralla', barrios3: 'dos barrios de nivel III', piedra: 'muralla de piedra', termas: 'unas termas' };
 function cumple(E, q) { if (q === 'empalizada') return (E.muralla && E.muralla.fase || 0) >= 1; if (q === 'piedra') return (E.muralla && E.muralla.fase || 0) >= 2;
   if (q === 'barrios3') return E.barrios.filter(b => (b.nivel || 1) >= 3).length >= 2; return hechos(E, q).length > 0; }
-export function rangoCiudad(E) { if (!E || !E.fundada) return { i: 0, rango: RANGOS[0], sig: RANGOS[1], faltan: [] }; const pob = poblacion(E); let i = 0;
+/* vecinos: los que viven hoy (game.js); si no se dan, las plazas de las casas. desde: rango que ya tiene (no se pierde) */
+export function rangoCiudad(E, vecinos, desde) { if (!E || !E.fundada) return { i: 0, rango: RANGOS[0], sig: RANGOS[1], faltan: [] }; const viven = typeof vecinos === 'number', pob = viven ? Math.floor(vecinos) : poblacion(E); let i = 0;
   for (let k = 1; k < RANGOS.length; k++) { const R = RANGOS[k]; if (pob >= R.pob && R.pide.every(q => cumple(E, q))) i = k; else break; }
-  const sig = RANGOS[i + 1] || null, faltan = sig ? (pob < sig.pob ? ['casas para ' + mil0(sig.pob) + ' vecinos (hay para ' + mil0(pob) + ')'] : []).concat(sig.pide.filter(q => !cumple(E, q)).map(q => PIDE_TXT[q])) : [];
+  i = Math.max(i, Math.min(RANGOS.length - 1, desde || 0));
+  const sig = RANGOS[i + 1] || null, faltan = sig ? (pob < sig.pob ? [viven ? mil0(sig.pob) + ' vecinos (viven ' + mil0(pob) + ')' : 'casas para ' + mil0(sig.pob) + ' vecinos (hay para ' + mil0(pob) + ')'] : []).concat(sig.pide.filter(q => !cumple(E, q)).map(q => PIDE_TXT[q])) : [];
   return { i, rango: RANGOS[i], sig, faltan }; }
 const mil0 = n => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
 /* Bendición del dios patrón que toca la ciudad (diario 'v'): Neptuno calma la próxima crecida; Vesta apaga el próximo incendio. Dura 12 meses o hasta usarse */
@@ -521,6 +528,15 @@ const EFECTO_SITIO = {
   parque: ctx => ({ n: ctx.c, txt: ctx.c ? '+' + ctx.c + (ctx.c === 1 ? ' casa con parque' : ' casas con parque') : '0 casas con parque', tono: ctx.c ? 'bien' : 'neutro' }),
   acueducto: ctx => ({ n: ctx.c, txt: ctx.c ? '+' + ctx.c + (ctx.c === 1 ? ' casa con agua' : ' casas con agua') : '0 casas con agua', tono: ctx.c ? 'bien' : 'neutro' }),
 };
+/* cuánto sube y baja el suelo bajo una pieza grande: esquinas, medios lados y centro */
+function desnivel(x, z, rot, w, d) { const c = Math.cos(rot), s = Math.sin(rot); let a = 1e9, b = -1e9; for (const u of [-w / 2, 0, w / 2]) for (const t of [-d / 2, 0, d / 2]) { const h = alt(x + u * c - t * s, z + u * s + t * c); a = Math.min(a, h); b = Math.max(b, h); } return b - a; }
+/* un monumento ocupa mucho: se talan los árboles de su planta */
+function talarPlanta(E, x, z, rot, w, d) { const c = Math.cos(rot), s = Math.sin(rot); for (const a of E.arboles) { const u = (a.x - x) * c + (a.z - z) * s, t = -(a.x - x) * s + (a.z - z) * c; if (Math.abs(u) < w / 2 + 2 && Math.abs(t) < d / 2 + 2) a.talado = true; } }
+/* ¿hay río entre el foro y este sitio? */
+function cruzaRio(E, x, z) { const L = Math.hypot(x - E.foro.x, z - E.foro.z), n = Math.ceil(L / 8); for (let i = 1; i < n; i++) if (esAgua(E.foro.x + (x - E.foro.x) * i / n, E.foro.z + (z - E.foro.z) * i / n)) return true; return false; }
+/* ¿una pieza grande queda a caballo de la línea de la muralla? La que se ve va por fuera del caserío (radio de la urbe + 7: cercoVista de city3d.js); sin urbe, por el recinto */
+function pisaMuro(E, x, z, rot, w, d) { const c = Math.cos(rot), s = Math.sin(rot), R = E.urbe ? E.urbe.RU : E.RM || E.RS, K = E.urbe ? 7 : 0; if (!R) return false; let den = 0, fue = 0;
+  for (let i = -4; i <= 4; i++) for (const t of [-d / 2, 0, d / 2]) { const u = i / 4 * w / 2, px = x + u * c - t * s, pz = z + u * s + t * c, q = Math.hypot(px - E.foro.x, pz - E.foro.z) - radioDe(R, E, px, pz) - K; if (q < 9) den++; if (q > -9) fue++; } return den > 0 && fue > 0; }
 export function notaSitio(E, id, x, z, cx) {
   const D = EDIF[id], k = ci(x, z); cx = cx || contexto(E);
   if (k < 0 || Math.abs(x) > 460 || z < Z0 + 20 || z > Z0 + LADO - 20) return { nota: -99, vale: false, razones: ['Fuera del territorio'] };
@@ -553,8 +569,8 @@ export function notaSitio(E, id, x, z, cx) {
     const c = cuantas(radio, c => ribera(E, c.x, c.z, E.mesN + 1)); ctx.c = c;
     if (c) { const p = Math.min(3, Math.ceil(c / 4)); n += p; raz.push('Protegería ' + c + ' casas de la crecida +' + p); } else { n -= 1; raz.push('No hay casas en la ribera baja cerca \u22121'); }
     if (zanjaCerca(E, x, z)) { n -= 1; raz.push('Pisa otra zanja \u22121'); } }
-  else if (id === 'granero') { if (!den) return mal('El granero va dentro del surco'); const dp = Math.min(...E.puertas.map(p => Math.hypot(p.x - x, p.z - z)), 999);
-    n += 1; raz.push('Dentro del surco +1'); if (dp < 75) { n += 2; raz.push('Cerca de una puerta: los carros llegan +2'); } else { n -= 1; raz.push('Lejos de las puertas −1'); } }
+  else if (id === 'granero') { if (!den && !(E.dVia[k] < 40)) return mal('Fuera del surco, el granero va junto a una calle'); const dp = Math.min(...E.puertas.map(p => Math.hypot(p.x - x, p.z - z)), 999);
+    if (den) { n += 1; raz.push('Dentro del surco +1'); } else { n -= 1; raz.push('Fuera del surco −1'); } if (dp < 75) { n += 2; raz.push('Cerca de una puerta: los carros llegan +2'); } else { n -= 1; raz.push('Lejos de las puertas −1'); } }
   else if (id === 'taller') { if (d > 170) return mal('El taller necesita agua: ponlo cerca de la orilla'); const c = cuantas(radio); ctx.c = c;
     n += 1; raz.push('Tiene agua +1'); if (c) { n -= Math.min(3, 1 + Math.ceil(c / 6)); raz.push('Su humo molestaría a ' + c + ' casas −' + Math.min(3, 1 + Math.ceil(c / 6))); } else { n += 2; raz.push('Lejos de las casas +2'); } }
   else if (id === 'granja') { if (den) return mal('Dentro del surco no se labra'); if (cuantas(40)) return mal('Demasiado pegada a las casas'); if (E.plano >= 2 && !campoLibre(E, x, z, ang + Math.PI / 2)) return mal('El campo pisaría una calle, un edificio o casas');
@@ -568,7 +584,7 @@ export function notaSitio(E, id, x, z, cx) {
     if (PEND[k] < mn) return mal(id === 'cantera' ? 'Sin roca: la cantera pide ladera' : 'Sin veta: la mina pide ladera'); if (den) return mal('Dentro del surco no se excava');
     n += PEND[k] > mn + 0.08 ? 3 : 2; raz.push(id === 'cantera' ? 'Ladera de roca +' + (PEND[k] > mn + 0.08 ? 3 : 2) : 'Ladera con veta +' + (PEND[k] > mn + 0.08 ? 3 : 2));
     if (E.dVia[k] < 60) { n += 1; raz.push('Junto a una calle +1'); } const c = cuantas(45); if (c) { n -= 1; raz.push('Ruido y polvo para ' + c + ' casas −1'); } }
-  else if (id === 'almacen') { if (!den) return mal('El almacén va dentro del surco');
+  else if (id === 'almacen') { if (!den) { if (!(E.dVia[k] < 40)) return mal('Fuera del surco, el almacén va junto a una calle'); n -= 2; raz.push('Fuera del surco −2'); }
     if (dF < 100) { n += 2; raz.push('Cerca del foro +2'); } else { n += 0; raz.push('Lejos del foro'); } if (E.dVia[k] < 40) { n += 1; raz.push('Junto a una calle +1'); } }
   else if (id === 'cuartel' || id === 'establo') { const dp = Math.min(...E.puertas.map(p => Math.hypot(p.x - x, p.z - z)), 999);
     if (dp > 120) return mal(id === 'cuartel' ? 'El cuartel va junto a una puerta del surco' : 'El establo va junto a una puerta del surco');
@@ -586,6 +602,9 @@ export function notaSitio(E, id, x, z, cx) {
     if (c) { const p = Math.min(3, Math.ceil(c / 6)); n += p; raz.push('Llega a ' + c + ' casas +' + p); } else raz.push('Sin casas cerca');
     if (id !== 'cloaca' && id !== 'acueducto' && E.edificios.some(q => q.tipo === id && !q.ruina && Math.hypot(q.x - x, q.z - z) < radio * 0.8)) { n -= 1; raz.push('Pisa a otro igual \u22121'); } }
   else if (id === 'curia' || id === 'comicio') { if (dF > 240) return mal('Va cerca del foro'); if (dF <= 170) { n += 2; raz.push('Cerca del foro +2'); } else raz.push('Algo lejos del foro'); }
+  else if (D.monumento) { const e = desnivel(x, z, ang + Math.PI / 2, D.w, D.d); if (e > 6) return mal('Necesita un llano más grande'); if (pisaMuro(E, x, z, ang + Math.PI / 2, D.w, D.d)) return mal('Se cruzaría con la muralla'); if (id === 'columna' && dF > 240) return mal('Va cerca del foro');
+    if (dF <= 170) { n += 2; raz.push('Cerca del foro +2'); } else raz.push('Algo lejos del foro'); if (e < 2.5) { n += 1; raz.push('Terreno llano +1'); }
+    if (cruzaRio(E, x, z)) { n -= 4; raz.push('Al otro lado del río \u22124'); } if (dF > 170 && E.dVia[k] > D.d / 2 + 25) { n -= 1; raz.push('Lejos de las calles \u22121'); } }
   else if (id === 'astillero' || id === 'faro') { if (terr(E) !== 'costa') return mal('Solo se abre en la costa'); if (d > reglas('costa').salinasDrio) return mal('Va junto al agua'); n += 2; raz.push('Junto al agua +2'); }
   if (inu) { n -= 3; raz.push(id === 'granja' ? 'Ribera baja: se inunda −3' : 'Se inunda en primavera −3'); }
   return { nota: n, vale: true, razones: raz, radio, ang, efecto: (EFECTO_SITIO[id] || (() => null))(ctx) };
@@ -614,6 +633,7 @@ export function colocar(E, id, x, z, gratis, pago) {
   if (r) { const c = Math.cos(rot), sn = Math.sin(rot), pts = r.filter(q => { const u = (q[0] - x) * c + (q[1] - z) * sn, t = -(q[0] - x) * sn + (q[1] - z) * c; return Math.abs(u) > D.w / 2 + 1 || Math.abs(t) > D.d / 2 + 1; });
     if (pts.length > 1) nuevaVia(E, alisar(engancha(E, pts)), sendas ? 1.8 : 2.4, sendas ? 'senda' : 'calle'); }
   if (id === 'granja') { const c = Math.cos(rot), sn = Math.sin(rot); e.campo = [[-36, 11], [36, 11], [36, 62], [-36, 62]].map(([u, t]) => [x + u * c - t * sn, z + u * sn + t * c]); e.vega = vega(x, z); for (const a of E.arboles) { const u = (a.x - x) * c + (a.z - z) * sn, t = -(a.x - x) * sn + (a.z - z) * c; if (Math.abs(u) < 39 && t > 8 && t < 65) a.talado = true; } }
+  if (D.monumento) talarPlanta(E, x, z, rot, D.w, D.d);
   if (id === 'compitum') { const n = E.barrios.length, nombre = drio(x, z) < 200 ? 'del Vado' : alt(x, z) > 8 ? 'de la Loma' : ['del Olivar', 'de los Pastores', 'de la Vía'][n % 3];
     E.barrios.push({ nombre: 'Barrio ' + nombre, corto: nombre.replace(/^(del|de la|de los) /, ''), x, z, tipo: 'compitum', nivel: 1, bdef: 0, caracter: drio(x, z) < 200 ? 'ribera' : alt(x, z) > 8 ? 'loma' : 'llano' });
     const a = s.ang, dv = E.dVia[k]; for (const sg of [-1, 1]) { const o = sg < 0 ? 7 : dv + 9, b = { x: x + Math.cos(a) * o * sg, z: z + Math.sin(a) * o * sg, dx: Math.cos(a) * sg, dz: Math.sin(a) * sg, hecha: false }; const v = callejon(E, b, 96); if (v) { v.t = 'via'; v.w = 3; v.punta = null; } } }
@@ -696,10 +716,13 @@ export function mover(E, id, x, z) {
   huella(E, x, z, rot, D.w + 2, D.d + 2, (o, q) => { if (o === 3) { const l = E.parcelas[E.lote[q] - 1]; if (l && !l.casa) quitarParcela(E, l); } return false; });
   sello(E, x, z, rot, D.w, D.d, 2); if (campo) marcarCampo(E, e, rot); e.radio = alcance(E, e.tipo, x, z, e.mejora || 0);
   if (e.tipo === 'granja') { const c = Math.cos(rot), sn = Math.sin(rot); e.campo = [[-36, 11], [36, 11], [36, 62], [-36, 62]].map(([u, t]) => [x + u * c - t * sn, z + u * sn + t * c]); e.vega = vega(x, z); for (const a of E.arboles) { const u = (a.x - x) * c + (a.z - z) * sn, t = -(a.x - x) * sn + (a.z - z) * c; if (Math.abs(u) < 39 && t > 8 && t < 65) a.talado = true; } }
+  if (EDIF[e.tipo].monumento) talarPlanta(E, x, z, rot, EDIF[e.tipo].w, EDIF[e.tipo].d);
   E.diario.push({ a: 'v', n: E.mesN, id, x, z }); puertas(E); reparcelar(E); return { ok: true, e };
 }
 /* ---------- mejoras I, II, III (solo datos mínimos: la economía real es CN2) ---------- */
-export function mejoraSiguiente(E, id) { const e = E.edificios.find(q => q.id === id); if (!e || e.obra || e.ruina || !EDIF[e.tipo].mejoras || (e.mejora || 0) >= 3) return null; const m = EDIF[e.tipo].mejoras[e.mejora || 0]; return { nombre: EDIF[e.tipo].nombre + ' ' + ROMANOS[(e.mejora || 0) + 1], coste: m.coste, radioMul: m.radioMul, rinde: m.rinde }; }
+/* cuántas mejoras admite una pieza: tres; un monumento, las fases que tenga después de la primera */
+export const topeMejora = tipo => { const D = EDIF[tipo]; return !D || !D.mejoras ? 0 : D.fases ? D.fases.length - 1 : 3; };
+export function mejoraSiguiente(E, id) { const e = E.edificios.find(q => q.id === id); if (!e || e.obra || e.ruina || (e.mejora || 0) >= topeMejora(e.tipo)) return null; const m = EDIF[e.tipo].mejoras[e.mejora || 0]; return { nombre: EDIF[e.tipo].nombre + ' ' + ROMANOS[(e.mejora || 0) + 1], coste: m.coste, radioMul: m.radioMul, rinde: m.rinde }; }
 export function mejorar(E, id, gratis, pago) { const s = mejoraSiguiente(E, id); if (!s) return { ok: false, motivo: 'No se puede mejorar' };
   if (!gratis) { const mo = cobrar(E, s.coste, pago); if (mo) return { ok: false, motivo: mo }; }
   const e = E.edificios.find(q => q.id === id); e.mejora = (e.mejora || 0) + 1; e.radio = alcance(E, e.tipo, e.x, e.z, e.mejora); E.diario.push({ a: 'u', n: E.mesN, id }); E.rev++; return { ok: true, e }; }
@@ -829,13 +852,13 @@ export function mes(E) {
     else { b.bdef = 0; b.nivel = a; } });
   for (const v of E.vias) { if (v.t === 'camino' || v.t === 'senda' || v.emp) continue; const q = v.p[v.p.length >> 1], b = barrioDe(E, q[0], q[1]); if (b >= 0 && (E.barrios[b].nivel || 1) >= (v.t === 'callejon' ? 4 : 3)) v.emp = true; }
   /* fichas nuevas al crecer */
-  const pob = poblacion(E); for (const id of ORDEN) if (!E.abiertas.includes(id) && pob >= EDIF[id].desde && (!EDIF[id].terreno || EDIF[id].terreno === terr(E))) { E.abiertas.push(id); di('Nueva obra en la bandeja: ' + EDIF[id].nombre + ' — ' + EDIF[id].que.toLowerCase(), 3, 'ficha'); }
+  const pob = poblacion(E); for (const id of ORDEN) if (!EDIF[id].monumento && !E.abiertas.includes(id) && pob >= EDIF[id].desde && (!EDIF[id].terreno || EDIF[id].terreno === terr(E))) { E.abiertas.push(id); di('Nueva obra en la bandeja: ' + EDIF[id].nombre + ' — ' + EDIF[id].que.toLowerCase(), 3, 'ficha'); }
   E.rev++; av.sort((a, b) => b.p - a.p); return av;
 }
 export function estado(E) { const cs = casas(E), f = fecha(E); return { fecha: f.texto, mesN: E.mesN, fundada: E.fundada, monedas: Math.round(E.monedas), ingreso: ingreso(E), poblacion: poblacion(E), casas: cs.length, niveles: [1, 2, 3, 4].map(n => cs.filter(l => l.casa.nivel === n && !l.casa.ruina).length), ruinas: cs.filter(l => l.casa.ruina).length, arrabal: cs.filter(l => l.arrabal).length,
   parcelasLibres: E.parcelas.filter(l => !l.casa && !l.fuera).length, vias: E.vias.length, callejones: E.vias.filter(v => v.t === 'callejon').length, empedradas: E.vias.filter(v => v.emp).length, edificios: E.edificios.map(e => e.tipo + (e.obra ? '(obra)' : e.ruina ? '(ruina)' : '')), barrios: E.barrios.map((b, i) => textoBarrio(E, i)), muralla: E.muralla, puertas: E.puertas.length, abiertas: E.abiertas.slice(), hambre: E.hambre }; }
 /* el mejor sitio para una ficha (lo usan las pruebas y el botón de ayuda) */
-export function mejorSitio(E, id, cerca) { const m = mapaCalor(E, id); let b = -1e9, bx = null; for (let j = 0; j < N_CALOR; j++) for (let i = 0; i < N_CALOR; i++) { const x = X0 + (i + 0.5) * PASO_CALOR, z = Z0 + (j + 0.5) * PASO_CALOR; let n = m[j * N_CALOR + i]; if (n < -8) continue; if (cerca) n -= Math.hypot(x - cerca[0], z - cerca[1]) / 400; else if (E.foro) n -= Math.hypot(x - E.foro.x, z - E.foro.z) / 2000; if (n > b) { b = n; bx = [x, z]; } } return bx; }
+export function mejorSitio(E, id, cerca) { const m = mapaCalor(E, id); let b = -1e9, bx = null; for (let j = 0; j < N_CALOR; j++) for (let i = 0; i < N_CALOR; i++) { const x = X0 + (i + 0.5) * PASO_CALOR, z = Z0 + (j + 0.5) * PASO_CALOR; let n = m[j * N_CALOR + i]; if (n < -8) continue; if (cerca) n -= Math.hypot(x - cerca[0], z - cerca[1]) / 400; else if (E.foro) n -= Math.hypot(x - E.foro.x, z - E.foro.z) / (EDIF[id] && EDIF[id].monumento ? 100 : 2000); if (n > b) { b = n; bx = [x, z]; } } return bx; }
 
 /* ---------- arranque de una ciudad ya hecha (CN2) ---------- */
 /* Hace nacer casas sin esperar meses, con el mismo atractivo de siempre, hasta poblacion(E) >= poblacion o hasta que no queden

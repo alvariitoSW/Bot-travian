@@ -99,7 +99,8 @@ function material(p, o = {}) {
 const ligeras = new Map();
 function ligera(clave, diagMin, areaFrac = 0) {
   const id = clave + '|' + diagMin + '|' + areaFrac; if (ligeras.has(id)) return ligeras.get(id);
-  const st = pieza(clave), par = [], idv = new Map(), tri = [], f = x => { while (par[x] !== x) { par[x] = par[par[x]]; x = par[x]; } return x; };
+  /* las piezas indexadas (tools/indexar_static.mjs) se abren antes: aquí se leen los triángulos de tres en tres vértices. Sin esto, de lejos salían casas y murallas arrugadas */
+  const st0 = pieza(clave), st = { ...st0, parts: st0.parts.map(p => p.geo.index ? { ...p, geo: p.geo.toNonIndexed() } : p) }, par = [], idv = new Map(), tri = [], f = x => { while (par[x] !== x) { par[x] = par[par[x]]; x = par[x]; } return x; };
   st.parts.forEach((p, pi) => { const A = p.geo.attributes.position.array; for (let i = 0; i + 8 < A.length; i += 9) { const v = [0, 3, 6].map(k => { const key = Math.round(A[i + k] * 50) + ',' + Math.round(A[i + k + 1] * 50) + ',' + Math.round(A[i + k + 2] * 50); let n = idv.get(key); if (n === undefined) { n = par.length; par.push(n); idv.set(key, n); } return n; }); par[f(v[1])] = f(v[0]); par[f(v[2])] = f(v[0]);
     const ax = A[i + 3] - A[i], ay = A[i + 4] - A[i + 1], az = A[i + 5] - A[i + 2], bx = A[i + 6] - A[i], by = A[i + 7] - A[i + 1], bz = A[i + 8] - A[i + 2]; tri.push({ pi, i: i / 3, v: v[0], area: Math.hypot(ay * bz - az * by, az * bx - ax * bz, ax * by - ay * bx) }); } });
   const caja = new Map(); for (const t of tri) { const c = f(t.v), A = st.parts[t.pi].geo.attributes.position.array; let b = caja.get(c); if (!b) caja.set(c, b = [1e9, 1e9, 1e9, -1e9, -1e9, -1e9]); for (let k = t.i * 3; k < t.i * 3 + 9; k += 3) for (let d = 0; d < 3; d++) { b[d] = Math.min(b[d], A[k + d]); b[d + 3] = Math.max(b[d + 3], A[k + d]); } }
@@ -146,7 +147,7 @@ class Lote {
     for (const v of nv) { for (const m of v.mallas) m.count = v.n; if (v.n) for (const a of [v.iM, v.iA, v.iT]) { a.clearUpdateRanges(); a.addUpdateRange(0, v.n * a.itemSize); a.needsUpdate = true; } }
   }
 }
-const tris1 = k => { const st = pieza(k); return st ? st.parts.reduce((s, p) => s + p.geo.attributes.position.count / 3, 0) : 0; };
+const tris1 = k => { const st = pieza(k); return st ? st.parts.reduce((s, p) => s + (p.geo.index || p.geo.attributes.position).count / 3, 0) : 0; };
 function lote(clave, cupo, o = {}) { const st = pieza(clave); if (!st) { console.warn('Falta la pieza ' + clave); return { poner() {}, n: 0 }; }
   const niveles = [st, ...(o.ligeras || []).map(a => ligera(clave, a[0], a[1]))]; if (o.cartel) niveles.push(cartel(clave)); return new Lote(clave, niveles, cupo, o); }
 const _q = new THREE.Quaternion(), _e = new THREE.Euler();
@@ -411,7 +412,8 @@ const PZ = { foro: ['foro', 0.78, 0, 0.2], fuente: ['prop_pozo', 2.2, 0, 0.1], g
   cantera: ['cantera', 0.8, 0, 0.3], mina: ['mina', 1.0, 0, 0.3], templo: ['templo', 0.86, 0, 1.2], mercado: ['mercado', 0.82, 0, 0.2], herreria: ['aserradero', 0.95, 0, 0.2], escuela: ['mercado', 0.7, 0, 0.2], cuartel: ['cuartel', 1.1, 0, 0.3], establo: ['establo', 1.1, 0, 0.3],
   muelle: ['puerto', 0.85, 0, 0], salinas: ['almacen', 0.8, 0, 0.3], zanja: ['prop_pozo', 1.2, 0, 0.1], compitum: ['vesta', 0.5, 0, 0.6], dique: ['muro', 1.0, 0, 0.2],
   termas: ['termas', 0.7, 0, 0.2], acueducto: ['acueducto', 0.8, 0, 0.2], cloaca: ['prop_pozo', 1.4, 0, 0.1], medico: ['casa_c', 0.9, 0, 0.3], jardin: ['olivo', 1.4, 0, 0], parque: ['cipres', 1.4, 0, 0],
-  curia: ['foro', 0.55, 0, 0.2], comicio: ['mercado', 0.95, 0, 0.2], astillero: ['puerto', 0.8, 0, 0], faro: ['torre', 1.6, 0, 0.2] };       // herrería usa el taller reducido (aún no hay pieza propia); la fuente espera a prop_pozo
+  curia: ['foro', 0.55, 0, 0.2], comicio: ['mercado', 0.95, 0, 0.2], astillero: ['puerto', 0.8, 0, 0], faro: ['torre', 1.6, 0, 0.2],
+  circo: ['rs_circo3', 1, 0, 0.1], teatro: ['rs_teatro3', 1, 0, 0.1], columna: ['rs_columna', 1.3, 0, 0.1] };       // herrería usa el taller reducido (aún no hay pieza propia); la fuente espera a prop_pozo
 const PIEL_U = { muro: [0.93, 0.86, 0.76], teja: [0.86, 0.8, 0.76, 0.15] };
 const L = {}, G = {};                 // lotes y mallas sueltas
 let pinM, sueloJ, rio, crecida, dinM, andM, andL, estM, anilloM, surcoM, gromaM, aradoM, chozaM, tiendaM, plazaM, plazaF = '';
@@ -439,6 +441,7 @@ export async function montar() {
   for (const k of [...CASAS_C.grie, ...CASAS_C.cart]) if (pieza(k)) L[k] = lote(k, k === 'cart_casa' ? 440 : 220, { ligeras: [[3, 0], [6, 0]], cortes: [0.09, 0.05] });
   for (const k in GRIEGAS) if (pieza(k)) L[k] = lote(k, 4);          // CD7
   for (const k of ['grie_templo', 'cart_templo']) if (pieza(k)) L[k] = lote(k, 4, tris1(k) > 4000 ? { ligeras: [[0, 0.012]], cortes: [0.12] } : {});
+  for (const k of Object.values(RS.MONUMENTO).flat()) L[k] = lote(k, 2, { sinTeja: true });      // uno por ciudad; el segundo sitio es el del fantasma
   for (const t in PZ) { const k = PZ[t][0]; if (!L[k]) L[k] = lote(k, t === 'fuente' ? 24 : 12, tris1(k) > 4000 ? { ligeras: [[0, 0.012]], cortes: [0.12], sinTeja: t === 'fuente' } : { sinTeja: t === 'fuente' }); }
   L.muro = lote('muro', 48, { sinTeja: true, ligeras: [[3, 0], [4, 0]], cortes: [0.11, 0.06] }); L.torre = lote('torre', 40, { sinTeja: true, ligeras: [[3, 0], [4, 0]], cortes: [0.11, 0.06] }); L.puerta = lote('puerta', 10, { sinTeja: true, ligeras: [[3, 0], [4, 0]], cortes: [0.11, 0.06] });
   L.arbol = {}; for (const k of ['cipres', 'olivo', 'pino', 'algarrobo']) L.arbol[k] = lote(k, k === 'olivo' || k === 'cipres' ? 4800 : 3200, { arbol: true, cartel: true, cortes: [0.05] });
@@ -511,7 +514,7 @@ function anillo(x, z, r, color, ancho = 1.6) { if (!r) { anilloM.visible = false
 const COLOR = { verde: '#9be07a', ocre: '#f2c45a', rojo: '#f07a5a', nada: '#f07a5a' }, TINTE_F = { verde: [0.75, 1.35, 0.7], ocre: [1.4, 1.15, 0.6], rojo: [1.6, 0.55, 0.45], nada: [1.6, 0.55, 0.45] };
 export function calor(notas) { sueloJ.calor(notas); }
 export function ponerGroma(g) { if (!g) { gromaM.visible = false; if (!fantasma) anillo(0, 0, 0); return; } gromaM.visible = true; gromaM.position.set(g.x, altura(g.x, g.z), g.z); gromaM.scale.setScalar(Math.max(1, cam.d / 260)); anillo(g.x, g.z, 150, COLOR[g.color], 1.4); }
-export function ponerFantasma(f) { fantasma = f; pinM.visible = !!f; if (f) { const d = PZ[f.id] || ['', 1], st = d[0] ? pieza(d[0]) : null; pinM.position.set(f.x, altura(f.x, f.z) + (st ? st.bb[4] * d[1] : 8) + 3, f.z); pinM.material.color.set(COLOR[f.color]); pinM.scale.setScalar(Math.max(1, cam.d / 330)); }
+export function ponerFantasma(f) { fantasma = f; if (!pinM) return; pinM.visible = !!f; if (f) { const d = PZ[f.id] || ['', 1], st = d[0] ? pieza(d[0]) : null; pinM.position.set(f.x, altura(f.x, f.z) + (st ? st.bb[4] * d[1] : 8) + 3, f.z); pinM.material.color.set(COLOR[f.color]); pinM.scale.setScalar(Math.max(1, cam.d / 330)); }
   if (!f) anillo(0, 0, 0); else anillo(f.x, f.z, f.radio || Math.max(CI.EDIF[f.id].w, CI.EDIF[f.id].d) * 0.75, COLOR[f.color], f.radio ? 1.6 : 0.9); edificios(); rellenoVista(); pedirReparto = true; }
 
 /* CI1-7: relleno de la vista (casas de fondo, ínsulas, patios y huertos del arrabal) en las celdas libres; cede ante calles, parcelas, edificios y el fantasma */
@@ -592,14 +595,18 @@ function casas(t) {
   return anim;
 }
 /* CI1: pieza romana de su siglo para un tipo, o null. El templo toscano hasta 146 a.C.; desde entonces, el de mármol (Veleyo 1.11) */
+/* un monumento enseña la fase que tiene acabada; sin fase (carta y fantasma), entero */
+const faseMon = (tipo, d, fase) => { const F = RS.MONUMENTO[tipo]; return F && fase !== undefined ? [F[Math.min(F.length - 1, fase)], d[1], d[2], d[3]] : d; };
+/* circo y teatro tienen suelo propio: se apoyan en lo más alto de su planta (el zócalo baja 7) para que la hierba no tape la arena */
+const sobreTierra = (tipo, x, z, ang) => { const D = CI.EDIF[tipo], c = Math.cos(ang + Math.PI / 2), s = Math.sin(ang + Math.PI / 2); let h = -1e9; for (let i = -6; i <= 6; i++) for (let j = -3; j <= 3; j++) { const u = i / 12 * D.w, t = j / 6 * D.d; h = Math.max(h, altura(x + u * c - t * s, z + u * s + t * c)); } return h - suelo(x, z, 7); };
 function piezaRS(tipo) { if (!romaS()) return null; if (tipo === 'templo' && planoBaseOn) return null; if (tipo === 'templo' && CI.fecha(E).ano > 146) return ['rs_templo', 1, 0, 0.3]; if (tipo === 'dique') return ['rs_dique', 1.0, 0, 0.2]; return null; }
 function edificios() {
   contornoSucio = true;      // E5: el contorno se rehace con las matrices nuevas
-  const por = {}; for (const t in PZ) por[PZ[t][0]] = []; for (const k of TEMPLO_PZ) por[k] = []; for (const k of ['rs_templo', 'rs_dique', 'rs_tabernas']) por[k] = [];
-  const pon = (tipo, x, z, ang, sy, piel, dy = 0) => { let d = PZ[tipo]; if (!d) return; if (tipo === 'templo' && TEMPLO_C[cul] && L[TEMPLO_C[cul][0]]) d = [TEMPLO_C[cul][0], TEMPLO_C[cul][1], d[2], d[3]]; d = piezaRS(tipo) || d; d = piezaGriega(tipo, d) || d; const y = tipo === 'muelle' ? NIVEL_RIO + 1.4 : suelo(x, z, tipo === 'fuente' || tipo === 'compitum' ? 2 : 7) - d[3]; por[d[0]].push({ m: matriz(x, y + dy, z, Math.PI / 2 - ang + d[2], d[1], d[1] * sy, d[1]), ...piel }); };
+  const por = {}; for (const t in PZ) por[PZ[t][0]] = []; for (const k of TEMPLO_PZ) por[k] = []; for (const k of ['rs_templo', 'rs_dique', 'rs_tabernas', ...Object.values(RS.MONUMENTO).flat()]) por[k] = [];
+  const pon = (tipo, x, z, ang, sy, piel, dy = 0, fase) => { let d = PZ[tipo]; if (!d) return; d = faseMon(tipo, d, fase); if (tipo === 'templo' && TEMPLO_C[cul] && L[TEMPLO_C[cul][0]]) d = [TEMPLO_C[cul][0], TEMPLO_C[cul][1], d[2], d[3]]; d = piezaRS(tipo) || d; d = piezaGriega(tipo, d) || d; const y = tipo === 'muelle' ? NIVEL_RIO + 1.4 : suelo(x, z, tipo === 'fuente' || tipo === 'compitum' ? 2 : tipo === 'columna' ? 3 : 7) - d[3] + (tipo === 'circo' || tipo === 'teatro' ? sobreTierra(tipo, x, z, ang) : 0); por[d[0]].push({ m: matriz(x, y + dy, z, Math.PI / 2 - ang + d[2], d[1], d[1] * sy, d[1]), ...piel }); };
   if (E.foro && ahora() >= esperaSurco) { const f = E.foro; pon('foro', f.x - Math.cos(f.ang) * 8, f.z - Math.sin(f.ang) * 8, f.ang, 1, PIEL_U); }
-  for (const e of E.edificios) { const pr = e.obra ? 1 - e.obra / (e.total + 0.6) : 1; pon(e.tipo, e.x, e.z, e.ang, e.ruina ? 0.55 : 0.3 + 0.7 * pr, e.ruina ? { muro: [0.3, 0.27, 0.24], teja: [0.22, 0.2, 0.19, 0] } : e.obra ? { muro: [0.86, 0.82, 0.76], teja: [0.8, 0.76, 0.72, 0.3] } : PIEL_U); }
-  for (const o of obrasF) if (o.nuevo) pon(o.pieza, o.x, o.z, o.ang, 0.12 + 0.88 * o.av, { muro: [0.86, 0.82, 0.76], teja: [0.8, 0.76, 0.72, 0.3] });      // obra nueva: crece con el avance
+  for (const e of E.edificios) { const pr = e.obra ? 1 - e.obra / (e.total + 0.6) : 1; pon(e.tipo, e.x, e.z, e.ang, e.ruina ? 0.55 : 0.3 + 0.7 * pr, e.ruina ? { muro: [0.3, 0.27, 0.24], teja: [0.22, 0.2, 0.19, 0] } : e.obra ? { muro: [0.86, 0.82, 0.76], teja: [0.8, 0.76, 0.72, 0.3] } : PIEL_U, 0, e.mejora || 0); }
+  for (const o of obrasF) if (o.nuevo) pon(o.pieza, o.x, o.z, o.ang, 0.12 + 0.88 * o.av, { muro: [0.86, 0.82, 0.76], teja: [0.8, 0.76, 0.72, 0.3] }, 0, 0);      // obra nueva: crece con el avance
   if (fantasma) pon(fantasma.id, fantasma.x, fantasma.z, fantasma.ang, 1, { muro: TINTE_F[fantasma.color], teja: [...TINTE_F[fantasma.color], 0.5] }, 0.4);
   if (romaS() && E.foro && ahora() >= esperaSurco) for (const q of RS.tabernasForo(E.foro)) por.rs_tabernas.push({ m: matriz(q.x, suelo(q.x, q.z, 6) - 0.1, q.z, q.giro, 1), ...PIEL_U });      // CI1: tiendas en los lados largos del foro
   for (const k in por) if (L[k]) L[k].poner(por[k]);

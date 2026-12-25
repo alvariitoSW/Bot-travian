@@ -107,7 +107,8 @@
   D.OBRAS = {
     termas: { n: 'Baños', fam: 'infra' }, acueducto: { n: 'Acueducto', fam: 'infra' }, cloaca: { n: 'Cloaca', fam: 'infra' }, medico: { n: 'Médico', fam: 'infra' },
     jardin: { n: 'Jardín', fam: 'infra' }, parque: { n: 'Parque', fam: 'infra' }, curia: { n: 'Curia', fam: 'politica' }, comicio: { n: 'Comicio', fam: 'politica' },
-    astillero: { n: 'Astillero', fam: 'puerto' }, faro: { n: 'Faro', fam: 'puerto' }
+    astillero: { n: 'Astillero', fam: 'puerto' }, faro: { n: 'Faro', fam: 'puerto' },
+    circo: { n: 'Circo Máximo', fam: 'politica' }, teatro: { n: 'Teatro de piedra', fam: 'politica' }, columna: { n: 'Columna de Duilio', fam: 'politica' }
   };
   for (const id in D.OBRAS) D.FAMILIA_PIEZA[id] = D.OBRAS[id].fam;
   /* CDe1-C: reglas y cargos de la ciudad nueva que tienen ficha de historia en registro.js (ministros, necesidades, revuelta, plan del Senado). */
@@ -241,6 +242,79 @@
       pactar: { n: 'Ceder', d: 'Alivias sus deudas y aceptas su ley.' }, aplastar: { n: 'No ceder', d: 'Que baje el que tenga hambre.' },
       real: 'Hacia 287 a.C. la plebe se fue al Janículo por las deudas. Volvió con el dictador Quinto Hortensio: desde entonces, lo que votaba la plebe obligaba a todos los romanos.' }
   };
+  /* DÉCADAS (25/12): lo que se decide en Roma entre 240 y 151 a.C., para que esos años no pasen vacíos y el dinero sirva. Una cada vez, en su año.
+     Las lleva js/game.js (G.epoca…) y se guardan en s.epoca. anios = [desde, hasta]; plazo en estaciones (D.EPOCA.plazo): si no decides, sale la opción `sin` (siempre gratis).
+     efecto de cada opción: paga / gana = parte de tu tesoro (con un mínimo, D.EPOCA.piso); pueblo, senado = favor; humor = { bando: puntos }; hombres = { tropa: n } que llegan a la capital;
+     bajas = parte de tus soldados; gente = parte de tus vecinos; renta = [parte de lo pagado por estación, estaciones]; obra = gran obra que empieza; niega = esa obra no se vuelve a ofrecer; min = precio mínimo. El suceso es de la fuente; las cifras y las salidas, licencia de juego. */
+  D.EPOCA = { desde: 240, plazo: 4, espera: 4, piso: 100, obraParte: 0.6, obraGuardado: 0.06, obraPiso: 25 };
+  D.DECISIONES = {};
+  [
+    { id: 'teatro-andronico', anios: [240, 236], n: 'La primera obra de teatro', texto: 'Livio Andrónico, un griego de Tarento, quiere estrenar en los juegos una obra con argumento, en latín. Nadie ha visto nada igual en Roma.', sin: 1,
+      op: [{ n: 'Pagar unos juegos grandes', efecto: { paga: 0.15, pueblo: 8, humor: { pue: 6 } } }, { n: 'Un tablado y basta', efecto: { pueblo: 1 } }],
+      real: 'En 240 a.C. Livio Andrónico estrenó en Roma la primera obra en latín. Los romanos contaban desde ese año la historia de su literatura.', fuente: 'Cicerón, Bruto 72–73', dictamen: 'historico' },
+    { id: 'cerdena', anios: [238, 234], n: 'Cerdeña, sin dueño', texto: 'Cartago lucha contra sus propios mercenarios, a los que no pagó. Los que se han alzado en Cerdeña ofrecen la isla a Roma. Hay un tratado de paz firmado.', sin: 1,
+      op: [{ n: 'Aceptar y exigir dinero', efecto: { gana: 0.2, senado: -6, humor: { mil: 6, mer: 4 } } }, { n: 'Respetar el tratado', efecto: { senado: 4, humor: { mil: -4, sac: 4 } } }],
+      real: 'En 238 a.C. Roma se quedó con Cerdeña y exigió a Cartago 1.200 talentos más. Polibio lo llama una injusticia, y una de las causas de la guerra de Aníbal.', fuente: 'Polibio 1.88, 3.10 y 3.28', dictamen: 'historico' },
+    { id: 'jano', anios: [235, 231], n: 'Las puertas de Jano', texto: 'El templo de Jano solo se cierra cuando Roma está en paz con todos. No se cierra desde tiempos del rey Numa. El cónsul Tito Manlio pregunta si ha llegado el día.', sin: 1,
+      op: [{ n: 'Cerrarlas con una gran fiesta', efecto: { paga: 0.1, pueblo: 6, humor: { sac: 8, mil: -5 } } }, { n: 'Dejarlas abiertas', efecto: { humor: { mil: 3 } } }],
+      real: 'El cónsul Tito Manlio las cerró en 235 a.C. Varrón dice que se abrieron ese mismo año. No volvieron a cerrarse hasta Augusto, dos siglos después.', fuente: 'Varrón, La lengua latina 5.165; Livio 1.19', dictamen: 'historico' },
+    { id: 'teuta', anios: [230, 226], n: 'Los piratas de la reina Teuta', texto: 'Barcos ilirios asaltan a los mercaderes itálicos. Roma envió dos embajadores a quejarse ante la reina Teuta. Uno ha muerto asesinado a la vuelta.', sin: 1,
+      op: [{ n: 'Mandar la flota', efecto: { paga: 0.25, renta: [0.1, 16], humor: { mer: 10, mil: 5 } } }, { n: 'Que cada cual cuide su barco', efecto: { humor: { mer: -8 }, pueblo: -2 } }],
+      real: 'En 229 a.C. Roma mandó 200 barcos. Teuta se rindió al año siguiente y aceptó pagar tributo.', fuente: 'Polibio 2.8 y 2.11–12', dictamen: 'historico' },
+    { id: 'circo-flaminio', anios: [220, 217], n: 'Un circo para la plebe', texto: 'El censor Cayo Flaminio quiere un circo nuevo junto al Campo de Marte, en los prados Flaminios. Los nobles, que no lo tragan, tuercen el gesto.', sin: 1,
+      op: [{ n: 'Levantar el circo', efecto: { obra: 'circo', humor: { pue: 8, ter: -4 } } }, { n: 'No hace falta otro gasto', efecto: { humor: { pue: -4, ter: 3 } } }],
+      real: 'Flaminio fue censor en 220 a.C. y dejó el circo y la vía Flaminia, que aún hoy sale de Roma hacia el norte. Hoy se cree que el circo era más una plaza que un estadio con gradas.', fuente: 'Livio, Períocas 20; Varrón, La lengua latina 5.154; Wiseman, «The Circus Flaminius» (1974)', dictamen: 'historico' },
+    { id: 'cautivos', anios: [216, 214], n: 'Los cautivos de Cannas', texto: 'Aníbal ofrece devolver a los romanos que capturó en el campamento, a cambio de un rescate. Sus familias llenan el Foro y lloran a las puertas del Senado.', sin: 1,
+      op: [{ n: 'Pagar el rescate', efecto: { paga: 0.35, min: 600, pueblo: 8, senado: -6, hombres: { hastati: 120, principes: 60 }, humor: { mil: -5 } } }, { n: 'Roma no compra soldados', efecto: { pueblo: -4, senado: 6, humor: { mil: 5 } } }],
+      real: 'El Senado se negó. Eran ocho mil, según Polibio, y pedían tres minas por cada uno. Quería que sus soldados supieran que solo quedaba vencer o morir.', fuente: 'Polibio 6.58; Livio 22.58–61', dictamen: 'historico' },
+    { id: 'magna-mater', anios: [205, 201], n: 'La piedra negra de Asia', texto: 'Los libros sagrados dicen que el invasor se irá de Italia si llega a Roma la Madre de los dioses. Es una piedra negra, y la guardan en Pesinunte, en Asia.', sin: 1,
+      op: [{ n: 'Traerla y darle un templo', efecto: { paga: 0.1, obra: 'magnamater', pueblo: 4, humor: { sac: 10 } } }, { n: 'Ya hay bastantes dioses', efecto: { pueblo: -2, humor: { sac: -8, ter: 3 } } }],
+      real: 'La piedra llegó en 204 a.C. Escipión Nasica y las matronas fueron a Ostia a recibirla. El templo del Palatino se dedicó en 191.', fuente: 'Livio 29.10–14 y 36.36; lo del color, Arnobio 7.49', dictamen: 'historico' },
+    { id: 'deuda-guerra', anios: [200, 197], n: 'Lo que Roma debe a los suyos', texto: 'En lo peor de la guerra, muchos prestaron su oro al Estado. Toca devolver el último plazo, y otra guerra pide dinero. Los acreedores están en la puerta.', sin: 1,
+      op: [{ n: 'Pagar en moneda', efecto: { paga: 0.3, senado: 6, humor: { mer: 10, pue: 4 } } }, { n: 'Pagar con tierra pública', efecto: { humor: { mer: 2, ter: 4, pue: -5 } } }],
+      real: 'En 200 a.C. el Senado les dio a elegir tierras públicas a menos de cincuenta millas de Roma, casi sin renta.', fuente: 'Livio 31.13', dictamen: 'historico' },
+    { id: 'griegos-libres', anios: [196, 194], n: 'La libertad de los griegos', texto: 'Filipo está vencido. En los juegos del Istmo, miles de griegos esperan oír qué hará Roma con sus ciudades.', sin: 1,
+      op: [{ n: 'Libres, y las legiones a casa', efecto: { gana: 0.1, senado: 5, humor: { mil: -6, pro: 6 } } }, { n: 'Dejar guarniciones', efecto: { humor: { mil: 6, pro: -6 }, senado: -2 } }],
+      real: 'Flaminino hizo leer en 196 a.C. que los griegos eran libres. El grito fue tal, cuenta Plutarco, que cayeron unos cuervos que volaban por encima.', fuente: 'Polibio 18.46; Livio 33.32–33; Plutarco, Flaminino 10', dictamen: 'historico' },
+    { id: 'emporio', anios: [193, 189], n: 'Un puerto a la medida de Roma', texto: 'El grano, el vino y la madera se amontonan en la orilla del Tíber. Dos ediles, Emilio Lépido y Emilio Paulo, proponen un muelle y un pórtico fuera de la puerta Trigémina.', sin: 1,
+      op: [{ n: 'Construir el muelle', efecto: { obra: 'emporio', humor: { mer: 10 } } }, { n: 'La orilla sirve', efecto: { humor: { mer: -6 } } }],
+      real: 'Los ediles de 193 a.C. hicieron el pórtico y el muelle. En 174 los censores empedraron la explanada. Fue el puerto fluvial de Roma durante siglos.', fuente: 'Livio 35.10 y 41.27', dictamen: 'historico' },
+    { id: 'botin-asia', anios: [187, 184], n: 'El oro de Asia', texto: 'Las legiones de Manlio Vulsón vuelven de Asia cargadas de oro, camas de bronce y cocineros. Durante la guerra, el pueblo adelantó dinero al Estado.', sin: 1,
+      op: [{ n: 'Devolver al pueblo lo que puso', efecto: { paga: 0.3, pueblo: 12, humor: { pue: 10, ita: 3 } } }, { n: 'Guardarlo en el tesoro', efecto: { gana: 0.1, pueblo: -5, humor: { pue: -6 } } }],
+      real: 'En 187 a.C. el Senado mandó devolver el tributo con el dinero de ese triunfo. Livio cree que con aquel ejército entró el lujo en Roma.', fuente: 'Livio 39.6–7', dictamen: 'historico' },
+    { id: 'censura-caton', anios: [184, 181], n: 'La censura de Catón', texto: 'Catón es censor y no perdona a nadie. Quiere limpiar las cloacas, hacer otras nuevas, y que paguen caro los vestidos, las joyas y los carruajes.', sin: 2,
+      op: [{ n: 'Cloacas nuevas', efecto: { obra: 'cloacas', pueblo: 3, humor: { pue: 4 } } }, { n: 'Cargar el lujo', efecto: { gana: 0.15, pueblo: 2, senado: -8, humor: { mer: -6 } } }, { n: 'Pedirle calma', efecto: { senado: 2, pueblo: -2 } }],
+      real: 'Catón hizo las dos cosas en 184 a.C. También sacó a siete hombres del Senado, y levantó la basílica Porcia.', fuente: 'Livio 39.42–44; Plutarco, Catón el Viejo 17–19', dictamen: 'historico' },
+    { id: 'puente-emilio', anios: [179, 176], n: 'Un puente con pilares de piedra', texto: 'En Roma, el Tíber se cruza sobre madera. El censor Fulvio Nobilior quiere hincar pilares de piedra en el río.', sin: 1,
+      op: [{ n: 'Hacer el puente', efecto: { obra: 'puente', humor: { mer: 6, ita: 4 } } }, { n: 'La madera aguanta', efecto: { humor: { mer: -3 } } }],
+      real: 'Los pilares son de 179 a.C.; los arcos llegaron en 142. De ese puente, rehecho muchas veces, queda un arco en medio del río. Los romanos lo llaman Ponte Rotto, el puente roto.', fuente: 'Livio 40.51', dictamen: 'historico' },
+    { id: 'peste', anios: [174, 171], n: 'La peste', texto: 'El año pasado murieron los bueyes. Ahora mueren las personas, y pocos pasan del séptimo día. No hay bastantes manos para enterrar a tantos.', sin: 1,
+      op: [{ n: 'Pagar entierros, agua y pan', efecto: { paga: 0.25, gente: -0.02, pueblo: 8, humor: { pue: 6, sac: 4 } } }, { n: 'Rezar y esperar', efecto: { gente: -0.08, pueblo: -4, humor: { sac: 2 } } }],
+      real: 'Livio cuenta que en 174 a.C. los cuerpos de los esclavos quedaban sin enterrar en las calles. A los cónsules les costó mucho completar la leva.', fuente: 'Livio 41.21', dictamen: 'historico' },
+    { id: 'filosofos', anios: [155, 153], n: 'Tres filósofos en Roma', texto: 'Atenas manda de embajadores a tres filósofos. Un día Carnéades defiende la justicia, y al siguiente la ataca igual de bien. Los jóvenes no hablan de otra cosa.', sin: 1,
+      op: [{ n: 'Abrir escuelas griegas', efecto: { paga: 0.15, pueblo: 3, senado: -4, humor: { pro: 6, ter: -5 } } }, { n: 'Despacharlos pronto, como pide Catón', efecto: { senado: 3, humor: { ter: 4, pro: -4 } } }],
+      real: 'En 155 a.C. Catón pidió al Senado que resolviera su asunto cuanto antes, y que se volvieran a sus escuelas. Los dos discursos sobre la justicia los cuentan autores muy posteriores, y hoy se duda de ellos.', fuente: 'Plutarco, Catón el Viejo 22; los discursos, Lactancio, Instituciones divinas 5.14–15', dictamen: 'historico' },
+    { id: 'teatro-piedra', anios: [154, 152], n: 'El teatro de piedra', texto: 'Los censores están levantando el primer teatro de piedra de Roma. Escipión Nasica dice que sentarse a ver comedias ablanda a la gente, y pide derribarlo.', sin: 1,
+      op: [{ n: 'Terminarlo', efecto: { obra: 'teatro', pueblo: 6, senado: -6, humor: { pue: 8, sac: -4 } } }, { n: 'Derribarlo', efecto: { niega: 1, pueblo: -5, senado: 6, humor: { ter: 3 } } }],
+      real: 'Se derribó casi acabado, hacia 151 a.C. Durante un tiempo los juegos se vieron de pie, y Roma no tuvo teatro de piedra hasta el de Pompeyo, en 55 a.C.', fuente: 'Livio, Períocas 48', dictamen: 'historico' },
+    { id: 'leva-hispania', anios: [151, 149], n: 'Nadie quiere ir a Hispania', texto: 'De Hispania llegan noticias de emboscadas sin fin. Los jóvenes no se alistan, y los tribunos han metido en la cárcel a los cónsules por hacer la leva sin excepciones.', sin: 2,
+      op: [{ n: 'Pagar bien a los voluntarios', efecto: { paga: 0.25, min: 600, hombres: { hastati: 150, equites: 30 }, humor: { mil: 8 } } }, { n: 'Leva por la fuerza', efecto: { hombres: { hastati: 120 }, pueblo: -8, humor: { pue: -8 } } }, { n: 'Dar la razón a los tribunos', efecto: { pueblo: 4, senado: -4, humor: { mil: -6, pue: 5 } } }],
+      real: 'En 151 a.C. los tribunos encarcelaron a los dos cónsules. Entonces Escipión Emiliano, con unos 34 años, se ofreció a ir, y a otros les dio vergüenza quedarse.', fuente: 'Livio, Períocas 48; Polibio 35.4', dictamen: 'historico' }
+  ].forEach(d => { D.DECISIONES[d.id] = d; });
+  /* Grandes obras: se pagan solas, estación a estación, en denarios y materiales: lo mayor entre D.EPOCA.obraParte de lo que entra y D.EPOCA.obraGuardado de lo guardado. Una cada vez. Si se rechazan, se pueden empezar más tarde.
+     est = estaciones; bono = lo que da para siempre (los mismos campos que los saberes: fel suma; el resto multiplica); da = cómo se cuenta. Que des esos beneficios es licencia de juego. */
+  D.GRANDES_OBRAS = {
+    circo: { n: 'Circo Flaminio', y: 220, est: 20, bono: { fel: 3 }, da: '+3 de ánimo en todas tus ciudades', fuente: 'Livio, Períocas 20', dictamen: 'historico' },
+    magnamater: { n: 'Templo de la Gran Madre', y: 204, est: 20, bono: { fel: 2 }, da: '+2 de ánimo en todas tus ciudades', fuente: 'Livio 36.36: contratado en 204, dedicado en 191', dictamen: 'historico' },
+    emporio: { n: 'Emporio del Tíber', y: 193, est: 24, bono: { oroCom: 1.1 }, da: '+10 % de dinero del comercio', fuente: 'Livio 35.10', dictamen: 'historico' },
+    cloacas: { n: 'Cloacas nuevas', y: 184, est: 20, bono: { crece: 1.15 }, da: 'tus ciudades crecen un 15 % más deprisa', fuente: 'Livio 39.44', dictamen: 'historico' },
+    puente: { n: 'Puente Emilio', y: 179, est: 24, bono: { impuestos: 1.05 }, da: '+5 % de impuestos', fuente: 'Livio 40.51: pilares en 179, arcos en 142', dictamen: 'historico' },
+    teatro: { n: 'Teatro de piedra', y: 154, est: 16, bono: { fel: 3 }, da: '+3 de ánimo en todas tus ciudades', fuente: 'Livio, Períocas 48', dictamen: 'historico' },
+    honor: { n: 'Templo de Honor y Virtud', y: 205, est: 16, bono: { instr: 0.9 }, da: 'tus tropas se instruyen un 10 % antes', fuente: 'Livio 27.25 y 29.11: Marcelo lo prometió en 222 y su hijo lo dedicó en 205', dictamen: 'historico' },
+    viaemilia: { n: 'Vía Emilia', y: 187, est: 24, bono: { grano: 1.05 }, da: '+5 % de grano', fuente: 'Livio 39.2', dictamen: 'historico' },
+    basilica: { n: 'Basílica Emilia', y: 179, est: 20, bono: { oroCom: 1.05 }, da: '+5 % de dinero del comercio', fuente: 'Livio 40.51; el nombre, Varrón, La lengua latina 6.4', dictamen: 'historico' },
+    portico: { n: 'Pórtico de Octavio', y: 167, est: 16, bono: { fel: 2 }, da: '+2 de ánimo en todas tus ciudades', fuente: 'Plinio, Historia natural 34.13; Veleyo 2.1. Octavio celebró su triunfo naval en 167; el año exacto de la obra no se sabe', dictamen: 'probable' }
+  };
   D.FAMA = [
     { n: 'Ciudad del Lacio', desde: 0, trib: 0, edictos: 2, paga: 1, humor: 0 },
     { n: 'Cabeza del Lacio', desde: 5, trib: 0, edictos: 3, paga: 1, humor: 0 },   // el primer paso solo da
@@ -254,6 +328,13 @@
   D.ARCA = { valor: { materiales: 0.55, hierro: 0.8, grano: 0.5, denarios: 1 }, umbrales: [0.02, 0.1, 0.25, 0.5], pide: 3 };
   D.FELICIDAD_BASE = 55;   // + 5 del municipio (tipo por defecto) = 60, como antes de I4
   D.VERDE = { jardin: 1, parque: 2, tope: 6 };   // felicidad que da cada jardín y cada parque, con tope por ciudad (antes no daban nada). Licencia de juego
+  /* Lo que dan la Curia, el Comicio, el Astillero y el Faro: recién hechos y con 1, 2 y 3 mejoras. Uno por ciudad. Licencia de juego, elegida el 25/12/2026 (fácil de cambiar aquí). */
+  D.CIVICAS = { curia: [0.06, 0.08, 0.10, 0.12],      // impuestos: el consejo lleva el censo de la ciudad
+    comicio: [4, 5, 6, 7],                            // felicidad: el pueblo vota en su plaza
+    astillero: [0.06, 0.08, 0.10, 0.12],              // las obras de la ciudad cuestan menos: sus carpinteros de ribera trabajan también en tierra
+    faro: [0.10, 0.15, 0.20, 0.25],                 // comercio de la ciudad: entran más barcos
+    circo: [2, 3, 4, 6], teatro: [2, 3, 4, 6], columna: [2] };   // monumentos: felicidad, según las fases acabadas
+  D.MONUMENTO_RANGO = 4;   // rango de la ciudad (0 aldea … 4 Urbe) que abre los monumentos. Con 99 no se abre ninguno
   D.RESERVA_OBRAS = 120;   // materiales que el fondo de los vecinos nunca toca: son para las obras del jugador. Licencia de juego
   D.FELICIDAD_MIN_CRECER = 40;
   D.FELICIDAD_EDIF = { templo: 4, mercado: 2 };   // CN10: sin termas ni anfiteatro (no existían antes del 146 a.C.), su felicidad pasa al templo y al mercado

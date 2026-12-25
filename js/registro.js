@@ -669,11 +669,17 @@
     pro: f(SIN_CRI, h('Livio 23.32 y 23.40–41 (Hampsícora, 215 a.C.)', 'historico', LIC_CRI)),
     pue: f(SIN_CRI, h('Livio, Periocha 11; Plinio, Historia natural 16.37 (secesión al Janículo y ley Hortensia, hacia 287 a.C.)', 'historico', LIC_CRI))
   };
+  // ---- Decisiones y grandes obras de 240–151 a.C. (D.DECISIONES, D.GRANDES_OBRAS). La fuente está escrita una sola vez, en data.js; aquí se lee de allí. ----
+  const SIN_DEC = { sin: 'una decisión es una carta escrita' }, SIN_GO = { sin: 'la gran obra se cuenta en el Senado; aún no se ve en la ciudad' }, LIC_DEC = 'el suceso es de la fuente; las salidas, sus cifras y sus efectos: licencia de juego';
+  const DAT = root.DATA || (typeof require !== 'undefined' ? require('./data.js') : {}), decision = {}, granObra = {};
+  for (const d of Object.values(DAT.DECISIONES || {})) decision[d.id] = f(SIN_DEC, h(d.fuente, d.dictamen, LIC_DEC, d.real));
+  for (const id in (DAT.GRANDES_OBRAS || {})) { const o = DAT.GRANDES_OBRAS[id]; granObra[id] = f(SIN_GO, h(o.fuente, o.dictamen, 'lo que cuesta, lo que tarda y lo que da: licencia de juego')); }
   // ---- Provincias del Senado (D.PROVINCIAS, CE6): agrupan ciudades y dan sus escaños a un bando afín. El Senado no representaba territorios: licencia de juego. ----
   const SIN_PRO = { sin: 'una provincia del Senado no tiene modelo 3D' }, LIC_PRO = 'agrupación de ciudades, bando afín y escaños: licencia de juego';
   const provincia = {};
   for (const id of ['lacio', 'campania', 'etruria', 'magnagrecia', 'cisalpina', 'sicilia', 'cerdena', 'hispania', 'grecia', 'galia', 'africa']) provincia[id] = f(SIN_PRO, h('Livio 23.23 (unos 300 senadores); Cicerón, In Verrem 2.2.2 (Sicilia, primera provincia)', 'licencia de juego', LIC_PRO));
   /* CDe1-C: las diez obras de ciudad nuevas (js/ciudad.js, EDIF). Arte: piezas ya cargadas de 0 A.D. reutilizadas; no hay modelo propio de cada obra. */
+  const f_propio = nota => ({ sin: nota + ': arte propio, sin archivo de arte ni licencia ajena' });
   const obra = {
     termas: f(est('termas', { credito: 'AQVILA (hecho desde cero con tools/propio_static.mjs)', nota: 'sala con bóveda de cañón, pórtico, ábside y chimenea; 0 A.D. no trae ninguna. Es un balneum republicano idealizado' }), h('Plauto (balneae); las grandes termas son de Agripa, 25 a.C.', 'probable', 'baños de pago en el siglo II a.C.; por eso se llaman «Baños» y no «termas»; su efecto sobre salud y limpieza es licencia de juego')),
     acueducto: f(est('acueducto', { credito: 'AQVILA (hecho desde cero con tools/propio_static.mjs)', nota: 'arcada de seis arcos de medio punto con canal; 0 A.D. no trae ninguna' }), h('Frontino, Acueductos 1.5 (Aqua Appia, 312 a.C., censura de Apio Claudio)', 'historico')),
@@ -684,7 +690,10 @@
     curia: f(est('foro', { nota: 'RESERVA PROVISIONAL en las ciudades romanas: el centro cívico de 0 A.D. no es una curia. En las griegas, bouleuterion de Meshy (assets/edificios-griegos/curia.glb, generado por el usuario con Meshy, CC BY-SA 3.0)', provisional: true }), h('Livio 1.30 (Curia Hostilia); Tucídides 2.15 (sinecismo y bouleuterion de Atenas); Diodoro 14.7 y 16.70 (Siracusa)', 'probable', 'Curia en Roma; en la ciudad griega el Consejo (boulé) se reúne en el bouleuterion. El modelo de Meshy es una sala de piedra con frontón y columnas: forma de templo más que de sala de gradas; se acepta como licencia de juego')),
     comicio: f(est('mercado', { nota: 'plaza con la pieza del mercado, provisional', provisional: true }), h('Livio 1.36 (el comicio, junto al foro); Polibio 6.14', 'probable', 'plaza donde vota el pueblo; su coste y sitio son licencia de juego')),
     astillero: f(est('puerto', { nota: 'con la pieza del puerto' }), h('Polibio 1.20-1.21 (la flota de 260 a.C., construida deprisa); Livio 40.51 (arsenal)', 'probable', 'obra de la costa; coste y sitio son licencia de juego')),
-    faro: f(est('torre', { nota: 'torre de 0 A.D., provisional', provisional: true }), h('Suetonio, Claudio 20 (faro de Ostia, siglo I d.C.); Estrabón 17.1.6 (Faros de Alejandría, 280 a.C.)', 'probable', 'en Roma no hay faro antes de 146; el de Alejandría es de 280 a.C.; el juego lo deja en la costa como licencia de juego'))
+    faro: f(est('torre', { nota: 'torre de 0 A.D., provisional', provisional: true }), h('Suetonio, Claudio 20 (faro de Ostia, siglo I d.C.); Estrabón 17.1.6 (Faros de Alejandría, 280 a.C.)', 'probable', 'en Roma no hay faro antes de 146; el de Alejandría es de 280 a.C.; el juego lo deja en la costa como licencia de juego')),
+    circo: f(f_propio('pista, puertas, gradas y huevos por código (js/gfx/roma-siglo.js), mucho más pequeño que el real'), h('Livio 1.35 (gradas de madera de Tarquinio), 8.20 (primeras puertas de salida, 329 a.C.) y 41.27 (los huevos para contar las vueltas, 174 a.C.)', 'probable', 'en 280 a.C. la pista ya existía; que se levante de cero, su orden, coste y efecto son licencia de juego. Los huevos llegan antes de 174 si el jugador corre')),
+    teatro: f(f_propio('orquestra, gradas y escena por código (js/gfx/roma-siglo.js)'), h('Pausanias 2.27.5 (teatro de Epidauro); Vitruvio 5.7 (teatro griego)', 'probable', 'las gradas de piedra se extienden desde el siglo IV a.C.; Atenas ya tenía el suyo. Citas de memoria, sin cotejar con el pasaje. Que cada ciudad lo levante de cero, su coste y efecto son licencia de juego')),
+    columna: f(f_propio('columna con espolones por código (js/gfx/roma-siglo.js)'), h('Plinio, Historia natural 34.20; Quintiliano 1.7.12; Servio, Geórgicas 3.29 (columna rostrata de Cayo Duilio, por Milas, 260 a.C.)', 'probable', 'forma ideal: solo queda la inscripción, rehecha en época imperial; coste y efecto son licencia de juego'))
   };
   /* CDe1-C: reglas y cargos de la ciudad nueva (D.SISTEMAS). Sin modelo 3D. */
   const SIN_REGLA = { sin: 'una regla o un cargo no tiene modelo 3D' };
@@ -723,7 +732,7 @@
     calcis: f(SIN_POLIS, h('Estrabón 10.1.9; Heródoto 5.77', 'probable', 'Calcis, «la de bronce», con minas de cobre y hierro en Eubea y los Hipóbotas («criadores de caballos») (Estrabón 10.1.9; Heródoto 5.77); pasaje exacto, por cotejar.' + LJP, 'Calcis, en la isla de Eubea, trabajaba el bronce y el hierro de sus minas. Su clase dirigente de terratenientes se llamaba los Hipóbotas, los criadores de caballos.'))
   };
 
-  R.fichas = { obra, sistema, vida, calzada, puerto, rumbo, tribu, monumento, adorno, sitio, terreno, piezaTerreno, edificio, tropa, fiesta, leva, remedio, ciudad, hecho, mision, ley, encargo, hito, colonia, region, modo, zona, faccion, mejora, tipo, especial, especialGr, recurso, veta, vetaGr, bien, bienAgro, invest, edad: edades, pueblo, bando, crisis, provincia, polis };
+  R.fichas = { obra, sistema, vida, calzada, puerto, rumbo, tribu, monumento, adorno, sitio, terreno, piezaTerreno, edificio, tropa, fiesta, leva, remedio, ciudad, hecho, mision, ley, encargo, hito, colonia, region, modo, zona, faccion, mejora, tipo, especial, especialGr, recurso, veta, vetaGr, bien, bienAgro, invest, edad: edades, pueblo, bando, crisis, decision, granObra, provincia, polis };
 
   /* De qué tabla de data.js sale cada tipo y qué campos son obligatorios allí (lo usa el juez).
      numericos: números sueltos · mapas: objetos de números (costes, guarnición) · textos: cadenas · segunClase: extra según cls. */
@@ -745,6 +754,8 @@
     ley: { tabla: 'LEYES', numericos: [], textos: ['n', 'texto'] },
     bando: { tabla: 'BANDOS', numericos: [], textos: ['n', 'fam'] },
     crisis: { tabla: 'CRISIS', numericos: [], textos: ['n', 'la', 'amenaza', 'estalla', 'aviso', 'real'] },   // H1
+    decision: { tabla: 'DECISIONES', numericos: [], textos: ['n', 'texto', 'real'] },
+    granObra: { tabla: 'GRANDES_OBRAS', numericos: ['y', 'est'], textos: ['n', 'da'] },
     provincia: { tabla: 'PROVINCIAS', numericos: [], textos: ['n'] },
     encargo: { tabla: 'ENCARGOS', numericos: ['plazo'], textos: ['n', 'texto'] },
     hito: { tabla: 'HITOS', numericos: [], textos: ['n', 'texto'] },

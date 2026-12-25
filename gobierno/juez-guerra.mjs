@@ -142,7 +142,7 @@ for (let k = 0; k < 3 && !elegido; k++) {
   elegido = (await mn('estado')).sel.includes(id);
 }
 bien(elegido, 'tocar con el dedo un manípulo tuyo lo elige (' + toques + ' toque(s))');
-const boton = page.locator('#mn-ordenes .mn-o').filter({ hasText: /^Alto$/ }).first();
+const boton = page.locator('#mn-ordenes .mn-o[aria-label="Alto"]').first();
 let obedece = false;
 if (elegido && await boton.count()) { await boton.tap({ noWaitAfter: true, timeout: 45000 }).catch(() => boton.evaluate(e => e.click())); toques++; await esp(600); obedece = await page.evaluate(i => { const u = window.__mn.S.man[i]; return u.orden === 'aguantar' && u.mando === 'jugador'; }, id); }
 const tEfecto = (await page.evaluate(() => window.__mn.S.t)) - btLista;
