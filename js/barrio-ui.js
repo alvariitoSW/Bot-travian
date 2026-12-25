@@ -10,7 +10,7 @@ export const GEO = { X0: -480, Z0: -520, C: 4 };
 export const CABEN = [0, 15, 25, 40, 60];              // vecinos por nivel de casa (igual que ciudad.js)
 export const CLASE_NOMBRE = { ple: 'plebe', ciu: 'ciudadanos', esc: 'esclavos' };
 export const TIPO_JUEGO = { guardia: 'cuartel' };      // el servicio «guardia» (orden) lo da hoy el cuartel
-const SERV_DE = { cuartel: 'guardia' };
+const SERV_DE = NEC.SERVICIO_DE_PIEZA;
 const geoDe = E => ({ N: Math.round(Math.sqrt(E.ocup.length)), X0: (E.geo && E.geo.X0) ?? GEO.X0, Z0: (E.geo && E.geo.Z0) ?? GEO.Z0, C: (E.geo && E.geo.C) ?? GEO.C });
 const celdaDe = (g, x, z) => { const i = Math.floor((x - g.X0) / g.C), j = Math.floor((z - g.Z0) / g.C); return i < 0 || j < 0 || i >= g.N || j >= g.N ? -1 : j * g.N + i; };
 export const centroCelda = (g, k) => [g.X0 + (k % g.N + 0.5) * g.C, g.Z0 + (Math.floor(k / g.N) + 0.5) * g.C];
@@ -41,6 +41,7 @@ export function datosCiudad(E, clasesTot, nec) {
     servicios.push({ id: e.id, tipo, celda, x: e.x, z: e.z });
   }
   const alc = NEC.calcularAlcances(red, servicios, casas);
+  if (!E.geo) for (const c of casas) if (CI.bebeDelRio(c.x, c.z)) alc.porCasa[c.id].agua = true;      // junto al río se bebe del río, como en game.js (una rejilla propia, E.geo, no tiene ese río)
   const tot = clasesTot && (clasesTot.ple + clasesTot.ciu + clasesTot.esc) > 0 ? clasesTot : { ple: 0.7, ciu: 0.2, esc: 0.1 };
   const sum = (tot.ple + tot.ciu + tot.esc) || 1;
   const barrios = E.barrios.map((b, i) => {
@@ -89,6 +90,29 @@ export function remedioBarrio(D, b) {
     if (r.casas > 0 && CI.EDIF[r.tipoJuego]) { util = r; break; }
   }
   return util || primero;
+}
+
+/* el remedio con su sitio (pantalla de ordenador): prueba las necesidades del barrio de la que más pesa a la que menos y, para cada obra que la cubre,
+   busca el sitio libre desde el que llega POR LA CALLE a más casas que no la tienen. Solo aconseja lo que de verdad ayuda: null si nada llega.
+   puede(tipoJuego) dice si hoy se puede levantar. Lo que echa humo (taller), solo si nada más sirve. -> { necesidad, tipoJuego, casas, sitio: [x, z] } */
+const HUMO = { taller: true };
+export function remedioConSitio(D, b, puede) {
+  const E = D.E, g = D.g, pesos = NEC.PESOS[b.dom], N = CI.N_CALOR, P = CI.PASO_CALOR, mapas = {};
+  const pend = b.ficha.necesidades.filter(n => n.estado !== 'cubierta').sort((p, q) => pesos[q.id] * (1 - q.frac) - pesos[p.id] * (1 - p.frac)); let conHumo = null;
+  for (const n of pend) {
+    const sin = casasSin(D, n.id, b.i).filter(c => c.celda >= 0); if (!sin.length) continue; let mejor = null;
+    for (const t in NEC.SERVICIOS) {
+      const tipo = TIPO_JUEGO[t] || t; if (!NEC.SERVICIOS[t].cubre.includes(n.id) || !CI.EDIF[tipo] || (puede && !puede(tipo))) continue;
+      const llega = new Map(); for (const c of sin) for (const k of NEC.distancias(D.red, [c.celda], NEC.SERVICIOS[t].alcance).keys()) llega.set(k, (llega.get(k) || 0) + 1);      // desde cada calle, a cuántas casas sin servicio se llega
+      const m = mapas[tipo] || (mapas[tipo] = CI.mapaCalor(E, tipo)), pz = CI.EDIF[tipo], rad = Math.max(pz.w || 0, pz.d || 0) / 2 + 12, op = [];
+      for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const nota = m[j * N + i]; if (nota < -8) continue; const x = g.X0 + (i + 0.5) * P, z = g.Z0 + (j + 0.5) * P, k = calleCerca(D.red, g, x, z, rad), v = k >= 0 ? llega.get(k) || 0 : 0; if (v) op.push({ v, nota, x, z }); }
+      if (!op.length) continue; const tope = op.reduce((a, o) => Math.max(a, o.v), 0), o = op.filter(q => q.v >= tope * 0.8).reduce((a, q) => q.nota > a.nota ? q : a);
+      const r = { necesidad: n.id, tipoJuego: tipo, casas: o.v, sitio: [o.x, o.z] };
+      if (HUMO[tipo]) { if (!conHumo) conHumo = r; } else if (!mejor || r.casas > mejor.casas) mejor = r;
+    }
+    if (mejor) return mejor;
+  }
+  return conHumo;
 }
 
 /* ---------- aspecto ---------- */

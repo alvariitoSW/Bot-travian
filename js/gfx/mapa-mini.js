@@ -2,7 +2,7 @@
    y, cuando el hilo de batallas lo quiera, el campo de batalla. Solo dibuja en un lienzo 2D: no sabe nada del juego ni de three.js.
    Quien lo usa le da el fondo (un lienzo ya pintado), el marco del mundo en sus propias unidades y, en cada repintado, lo que hay encima.
    Uso:
-     const mm = new MiniMapa(host, { titulo: 'Mare Nostrum', pista: 'Toca una zona para ir', fondo: () => lienzo, mundo: [x0, z0, ancho, alto],
+     const mm = new MiniMapa(host, { titulo: 'Mare Nostrum', pista: 'Pincha para ir', fondo: () => lienzo, mundo: [x0, z0, ancho, alto],
                                      alTocar: (x, z) => …, alCerrar: () => … });
      mm.abrir(true);  mm.pinta({ titulo, recuadros: [{ x0, z0, x1, z1 }], puntos: [{ x, z, col, mia }], encuadre: [[x, z] ×4] });
    Lleva su hoja de estilos; si la página ya tiene la de .mmini (css/style.css), manda la de la página. */
@@ -25,10 +25,14 @@ export class MiniMapa {
     host.appendChild(m); this.cv = m.querySelector('canvas');
     for (const t of ['pointerdown', 'pointermove', 'click', 'wheel']) m.addEventListener(t, ev => ev.stopPropagation(), { passive: true });
     m.querySelector('[data-cerrar]').addEventListener('click', () => { this.abrir(false); if (this.o.alCerrar) this.o.alCerrar(); });
-    this.cv.addEventListener('pointerup', ev => {
-      const r = this.cv.getBoundingClientRect(), [x0, z0, an, al] = this.o.mundo; if (!r.width || !this.o.alTocar) return;
-      this.o.alTocar(x0 + (ev.clientX - r.left) / r.width * an, z0 + (ev.clientY - r.top) / r.height * al);
-    });
+    /* MAPAS-7: pinchar lleva ahí; con el botón pulsado, la vista sigue al ratón */
+    const ir = ev => { const r = this.cv.getBoundingClientRect(), [x0, z0, an, al] = this.o.mundo; if (!r.width || !this.o.alTocar) return;
+      const f = (v, a, b) => Math.max(0, Math.min(1, (v - a) / b)); this.o.alTocar(x0 + f(ev.clientX, r.left, r.width) * an, z0 + f(ev.clientY, r.top, r.height) * al); };
+    let cogido = false, ult = 0;
+    this.cv.addEventListener('pointerdown', ev => { if (ev.button) return; cogido = true; ult = performance.now(); try { this.cv.setPointerCapture(ev.pointerId); } catch (e) {} ir(ev); });
+    this.cv.addEventListener('pointermove', ev => { if (cogido && performance.now() - ult > 90) { ult = performance.now(); ir(ev); } });
+    const suelta = () => { cogido = false; };
+    this.cv.addEventListener('pointerup', suelta); this.cv.addEventListener('pointercancel', suelta);
   }
   abrir(on) { this.on = on === undefined ? !this.on : !!on; this.el.hidden = !this.on; return this.on; }
   pinta(q) {

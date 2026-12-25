@@ -386,10 +386,11 @@
   G.fuentesExtra.push(function (k) { const l = []; for (const r of G.rutasAbiertas()) if (!r.parada && r.f !== 'roma' && D.CITIES[r.b].esp === k && G.state.cities[r.b].owner === r.f) l.push(r.b); return l; });
   /* ---------- felicidad e impuestos ---------- */
   G.impMult = c => (D.IMPUESTOS[c.imp] || D.IMPUESTOS.normal).mult;
+  G.verdeDe = c => { const r = infoC(c); return (r && r.verde) || 0; };   // jardines y parques
   G.felicidadBase = function (c) {
     let f = D.FELICIDAD_BASE + (D.IMPUESTOS[c.imp] || D.IMPUESTOS.normal).f;
     for (const b in D.FELICIDAD_EDIF) f += D.FELICIDAD_EDIF[b] * ((c.b && c.b[b]) || 0);
-    f += (G.tipoDe(c).fel || 0) + G.bonoSum('fel') + G.racionDe(c).f + G.fiestaFel(c) + G.triunfoFel(c) + (G.edictoDe(c).f || 0);   // CP2: el edicto de la ciudad
+    f += (G.tipoDe(c).fel || 0) + G.bonoSum('fel') + G.racionDe(c).f + G.fiestaFel(c) + G.triunfoFel(c) + (G.edictoDe(c).f || 0) + G.verdeDe(c);   // CP2: el edicto de la ciudad
     return Math.max(0, Math.min(100, Math.round(f)));
   };
   // felicidad con la inquietud de los esclavos (Q6): con ánimo de esclavos muy bajo, -8
@@ -405,6 +406,7 @@
     pon(im.n, im.f);
     const NOM = { templo: 'Templo', mercado: 'Mercado' };
     for (const b in D.FELICIDAD_EDIF) { const n = (c.b && c.b[b]) || 0; if (n) pon((NOM[b] || b) + (n > 1 ? ' (nivel ' + n + ')' : ''), D.FELICIDAD_EDIF[b] * n); }
+    pon('Jardines y parques', G.verdeDe(c));
     const tp = G.tipoDe(c); pon(tp.n ? 'Es ' + tp.n.toLowerCase() : 'Tipo de ciudad', tp.fel || 0);
     pon('Saberes y bienes especiales', G.bonoSum('fel'));
     const rc = G.racionDe(c); pon(rc.n, rc.f);
@@ -815,7 +817,7 @@
       r.rev = E.rev; r.cap = poblacionE(E); let casas = 0; for (const l of E.parcelas) if (l.casa && !l.casa.ruina && !l.fuera) casas++; r.casas = casas;
       const her = c.heredado || {}, campo = {};
       for (const b of G.CAMPOS) { let L = her[b] || 0, w = L; const pz = CI.PIEZA_DE[b]; for (const e of E.edificios) if (e.tipo === pz && !e.ruina && !e.obra) { const n = D.NIVEL_PIEZA[e.mejora || 0]; L += n; w += n * bonoSitio(e.nota) * (b === 'granja' ? CI.rindeGranja(E, e).mul : 1); } campo[b] = L > 0 ? G.rate(Math.min(D.MAX_LVL, L)) * w / L : 0; }   // CE3: rinde el nivel TOTAL (la curva 1-3-6-10-15 no se parte entre piezas); el sitio de cada pieza pesa según los niveles que aporta
-      r.campo = campo; r.oroT = CI.oroTerreno(E);      // CN19-A: oro de las salinas
+      r.campo = campo; r.oroT = CI.oroTerreno(E); { let v = 0; for (const e of E.edificios) if (D.VERDE[e.tipo] && !e.obra && !e.ruina) v += D.VERDE[e.tipo]; r.verde = Math.min(D.VERDE.tope, v); }      // CN19-A: oro de las salinas
     }
     return r;
   }
@@ -847,8 +849,8 @@
     for (let n = E.n0; n <= d.mesN; n++) {
       for (const a of ac) { if (a.n !== n) continue;
         if (a.a === 'c') { const r = CI.colocar(E, a.tipo, a.x, a.z, true); if (r.ok) r.e.obra = 0; else E.fallos++; }
-        else if (a.a === 'u') CI.mejorar(E, a.id, true); else if (a.a === 'v') CI.mover(E, a.id, a.x, a.z); else if (a.a === 'k' && CI.trazarCalle) { const r = CI.trazarCalle(E, a.p, true); if (!r || !r.ok) E.fallos = (E.fallos || 0) + 1; } else if (a.a === 'm') CI.levantarMuralla(E, true); else if (a.a === 'a') CI.ampliarMuralla(E, true);
-        else if (a.a === 's') CI.sembrarCasas(E, a.pob); else if (a.a === 'd') quitar(E, a.id); else if (a.a === 'q') CI.saquearArrabal(E, a.fz); else if (a.a === 'j') CI.techarBarrio(E, a.i, true); else if (a.a === 'f') CI.apagarFuego(E, a.ids); else if (a.a === 'fo' && CI.depositar) CI.depositar(E, a.v, true); else if (a.a === 'o' && CI.ponerOficio) CI.ponerOficio(E, a.id, a.o, true); else if (a.a === 'v' && CI.bendecir) CI.bendecir(E, a.q); }
+        else if (a.a === 'u') CI.mejorar(E, a.id, true); else if (a.a === 'v' && a.q) { if (CI.bendecir) CI.bendecir(E, a.q); } else if (a.a === 'v') CI.mover(E, a.id, a.x, a.z); else if (a.a === 'r' && CI.activarAcueducto) CI.activarAcueducto(E); else if (a.a === 'k' && CI.trazarCalle) { const r = CI.trazarCalle(E, a.p, true); if (!r || !r.ok) E.fallos = (E.fallos || 0) + 1; } else if (a.a === 'm') CI.levantarMuralla(E, true); else if (a.a === 'a') CI.ampliarMuralla(E, true);
+        else if (a.a === 's') CI.sembrarCasas(E, a.pob); else if (a.a === 'd') quitar(E, a.id); else if (a.a === 'q') CI.saquearArrabal(E, a.fz); else if (a.a === 'j') CI.techarBarrio(E, a.i, true); else if (a.a === 'f') CI.apagarFuego(E, a.ids); else if (a.a === 'fo' && CI.depositar) CI.depositar(E, a.v, true); else if (a.a === 'o' && CI.ponerOficio) CI.ponerOficio(E, a.id, a.o, true); }
       if (n < d.mesN) CI.mes(E);
     }
     E.monedas = d.monedas; (d.barrios || []).forEach((b, i) => { if (E.barrios[i]) { E.barrios[i].nombre = b.nombre; E.barrios[i].corto = b.corto; } }); E.rev++;
@@ -1010,16 +1012,19 @@
   }
   /* CI-A1 (idea de Anno, sí de Ale 11/12): antes de cada mes, el almacén pone los materiales que piden las casas listas para subir.
      Lo pagado queda en el diario de la ciudad ('fo') para que la repetición sea igual. Si no alcanza, esas casas esperan. */
+  G.fondoVecinos = function (cid, on) { const c = prop(cid); if (!c) return false; if (on) delete c.sinFondo; else c.sinFondo = true; emit('dirty'); return true; };   // dar o no materiales a los vecinos para subir sus casas
   function fondoObras(cid, E) {
     if (!CI.demandaFondo || !CI.depositar) return; const pide = CI.demandaFondo(E); if (!pide) { if (!E.conFondo) CI.depositar(E, 1); return; }
-    const v = Math.min(pide, Math.floor(G.disponible('materiales'))); if (v <= 0) { if (!E.conFondo) CI.depositar(E, 1); return; }
+    const cF = G.state.cities[cid]; if (cF && cF.sinFondo) { if (!E.conFondo) CI.depositar(E, 1); return; }   // el jugador ha parado las subidas para ahorrar
+    const v = Math.min(pide, Math.floor(G.disponible('materiales')) - D.RESERVA_OBRAS); if (v <= 0) { if (!E.conFondo) CI.depositar(E, 1); return; }
     conGasto('obras', cid, () => gasta('materiales', v)); CI.depositar(E, v);
   }
   // cada mes entero: la ciudad nueva vive un mes y sus avisos importantes pasan al diario del juego (máx. 2 líneas por ciudad)
   function mesCiudades() {
     if (!CI) return; const grupo = {};
     for (const id of G.myCities()) { const c = G.state.cities[id], r = infoC(c); if (!r) continue;
-      const alin = mesAlin(); let av = [], k = 0; while (r.E.mesN < alin && k++ < 36) { fondoObras(id, r.E); av = av.concat(CI.mes(r.E)); } if (!k) continue;
+      const alin = mesAlin(); let av = [], k = 0; if (!r.E.acu && CI.activarAcueducto && r.E.edificios.some(e => e.tipo === 'acueducto')) CI.activarAcueducto(r.E);   // estrena la regla del acueducto; queda en el diario
+      while (r.E.mesN < alin && k++ < 36) { fondoObras(id, r.E); av = av.concat(CI.mes(r.E)); } if (!k) continue;
       sinc(c, r); ponerDatos(c, r);
       if (k === 1 && !G.autoVivoOn() && r.E.fuego && r.E.fuego.mes === r.E.mesN && av.some(a => a.c === 'fuego' && a.cg && a.cg[0])) { const pl = CI.cubosPlan(r.E); if (pl) { const f = { tipo: 'fuego', cid: id, ids: pl.casas.map(q => q.id), t0: G.state.t }; if (!G.state.vivo) G.state.vivo = f; else if (G.state.vivo.cid !== id && !(G.state.vivoCola || (G.state.vivoCola = [])).some(q => q.cid === id)) G.state.vivoCola.push(f); } }   // CN13c: solo en juego vivo y con un solo mes puesto al día; la batalla pendiente va primero (la interfaz la muestra antes)
       for (const a of av) { if (a.c !== 'crecida' && a.c !== 'fuego' && a.c !== 'hambre') continue; if (a.c === 'fuego' && !(a.cg && a.cg[0])) continue; const g = grupo[a.c] = grupo[a.c] || {}, e = g[id] = g[id] || [0, 0]; if (a.cg) { e[0] += a.cg[0]; e[1] += a.cg[1]; } } }
@@ -1058,31 +1063,59 @@
     if (r.vale && G.CAMPOS.some(b => CI.PIEZA_DE[b] === pz)) { const n = Math.round((bonoSitio(r.nota) - 1) * 100); r.efecto = { n, txt: n ? 'Rinde ' + (n > 0 ? '+' : '\u2212') + Math.abs(n) + ' %' : 'Rinde igual', tono: n > 0 ? 'bien' : n < 0 ? 'mal' : 'neutro' }; }   // el rendimiento de los 4 campos
     return r; };
   G.mapaCalor = function (cid, tipo) { const E = G.ciudadE(cid), pz = tipoPz(tipo); return E && pz ? CI.mapaCalor(E, pz) : null; };
+  /* por qué no se puede levantar hoy esa pieza, sin mirar el sitio ni el dinero (null = se puede) */
+  function motivoNueva(cid, c, E, pz, sinCola) {   // sinCola: sin contar si hay cuadrillas libres
+    if (!sinCola && G.huecosLibres(c) === 0) return sinHueco(c);
+    const b = CI.EDIF[pz].bid; if (b && G.obraDe(c, b)) return 'Ya se está mejorando';
+    if (b && !G.CAMPOS.includes(b) && libs()) { const m = MIN.topeForo(c, b, (c.b[b] || 0) + 1); if (m) return m; }   // CDe1: tope del Foro en todas las vías, salvo los campos (una partida nueva ya los trae por encima del Foro)
+    if (b && (D.BUILD[b].sea && !D.CITIES[cid].sea)) return 'Aquí no hay mar';
+    if (b && G.faltaInv(b)) return G.faltaInv(b);
+    if (b && G.faltaEspecial('edificio', b, c.b[b] || 0)) return 'Falta un bien especial';
+    if (pz === 'compitum' && CI.casas(E).length >= CI.MAX_CASAS) return 'La ciudad ya tiene todas las casas que caben (' + CI.MAX_CASAS + '): otro barrio se quedaría vacío';
+    if (b === 'mina' && !G.vetaHierro(cid)) return G.minaMotivo(cid);   // CE2: sin veta, el motivo (no «Faltan recursos»)
+    if (pz === 'escuela') { if (!E.abiertas.includes('escuela')) return 'La Escuela se abre con ' + CI.EDIF.escuela.desde + ' habitantes'; if ((c.b.escuela || 0) >= 1 || E.edificios.some(q => q.tipo === 'escuela') || c.obras.some(o => o.pieza === 'escuela')) return 'Ya hay una Escuela en esta ciudad'; }
+    return null;
+  }
+  G.piezaInfo = function (cid, tipo) {   // para la pantalla: lo que cuesta, lo que tarda (estaciones), qué falta en el almacén y por qué no se puede
+    const c = prop(cid), E = c && G.ciudadE(cid), pz = tipoPz(tipo); if (!E || !pz || CI.EDIF[pz].accion) return null;
+    const e = especNueva(c, E, pz, 0, 0); return infoObra(limpia(e.coste), e.dur, motivoNueva(cid, c, E, pz));
+  };
+  function infoObra(coste, dur, motivo) { const falta = {}; for (const r in coste) { const f = Math.ceil(coste[r] - G.disponible(r)); if (f > 0) falta[r] = f; } return { coste, est: G.estaciones(dur), motivo, falta: Object.keys(falta).length ? falta : null }; }
+  G.mejorSitio = (cid, tipo) => { const E = G.ciudadE(cid), pz = tipoPz(tipo); return E && pz ? mejorSitioG(E, pz) : null; };
   G.colocar = function (cid, tipo, x, z) {
     const c = prop(cid), E = c && G.ciudadE(cid), pz = tipoPz(tipo); if (!E || !pz || CI.EDIF[pz].accion) return { ok: false, motivo: 'No se puede' };
     if (!isFinite(x) || !isFinite(z)) return { ok: false, motivo: 'Sitio no válido' };
-    if (G.huecosLibres(c) === 0) return { ok: false, motivo: sinHueco(c) };
-    const b = CI.EDIF[pz].bid; if (b && G.obraDe(c, b)) return { ok: false, motivo: 'Ya se está mejorando' };
-    if (b && !G.CAMPOS.includes(b) && libs()) { const m = MIN.topeForo(c, b, (c.b[b] || 0) + 1); if (m) return { ok: false, motivo: m }; }   // CDe1: tope del Foro en todas las vías, salvo los campos (una partida nueva ya los trae por encima del Foro)
-    if (b && (D.BUILD[b].sea && !D.CITIES[cid].sea)) return { ok: false, motivo: 'Aquí no hay mar' };
-    if (b && G.faltaInv(b)) return { ok: false, motivo: G.faltaInv(b) };
-    if (b && G.faltaEspecial('edificio', b, c.b[b] || 0)) return { ok: false, motivo: 'Falta un bien especial' };
-    if (b === 'mina' && !G.vetaHierro(cid)) return { ok: false, motivo: G.minaMotivo(cid) };   // CE2: sin veta, el motivo (no «Faltan recursos»)
-    if (pz === 'escuela') { if (!E.abiertas.includes('escuela')) return { ok: false, motivo: 'La Escuela se abre con ' + CI.EDIF.escuela.desde + ' habitantes' }; if ((c.b.escuela || 0) >= 1 || E.edificios.some(q => q.tipo === 'escuela') || c.obras.some(o => o.pieza === 'escuela')) return { ok: false, motivo: 'Ya hay una Escuela en esta ciudad' }; }
+    const mo = motivoNueva(cid, c, E, pz); if (mo) return { ok: false, motivo: mo };
+    const b = CI.EDIF[pz].bid;
     const n = CI.notaSitio(E, pz, x, z); if (!n.vale) return { ok: false, motivo: n.razones[0] };
     if (b === 'templo' && !G.diosDe(c)) c.dios = D.DIOSES[c.dios] && !(D.DIOSES[c.dios].sea && !D.CITIES[cid].sea) ? c.dios : 'marte';
     const nq = empezar(c, especNueva(c, E, pz, x, z)); if (!nq) return { ok: false, motivo: 'Faltan recursos' };
     return { ok: true, obra: nq };
   };
+  function motivoMejora(cid, c, e) {
+    const idPieza = e.id;
+    if (!CI.EDIF[e.tipo].mejoras || (e.mejora || 0) >= 3) return 'Ya está al máximo';
+    if (G.huecosLibres(c) === 0) return sinHueco(c);
+    if (c.obras.some(q => q.eid === idPieza) || (CI.EDIF[e.tipo].bid && G.obraDe(c, CI.EDIF[e.tipo].bid))) return 'Ya se está mejorando';
+    if (e.obra || e.ruina) return 'Ahora no se puede mejorar';
+    const b = CI.EDIF[e.tipo].bid; if (b && G.faltaInv(b)) return G.faltaInv(b); if (b && G.faltaEspecial('edificio', b, c.b[b] || 0)) return 'Falta un bien especial';
+    if (b && !G.CAMPOS.includes(b) && libs()) { const m = MIN.topeForo(c, b, (c.b[b] || 0) + 1); if (m) return m; }   // CDe1: tope del Foro en todas las vías, salvo los campos (una partida nueva ya los trae por encima del Foro)
+    if (b === 'mina' && !G.vetaHierro(cid)) return G.minaMotivo(cid);   // CE2: sin veta, el motivo
+    return null;
+  }
+  G.mejoraInfo = function (cid, idPieza) {   // para la pantalla: igual que G.piezaInfo, para mejorar una pieza; { max: true } si ya no sube más
+    const c = prop(cid), E = c && G.ciudadE(cid), e = E && E.edificios.find(p => p.id === idPieza); if (!e) return null;
+    if (!CI.EDIF[e.tipo].mejoras || (e.mejora || 0) >= 3) return { max: true };
+    const q = especMejora(c, e); return infoObra(limpia(q.coste), q.dur, motivoMejora(cid, c, e));
+  };
+  G.murallaInfo = function (cid) {   // siguiente paso de la muralla: { nombre, accion: 'levantar' | 'ampliar', coste, falta } o { obra: meses } o null
+    const c = prop(cid), E = c && G.ciudadE(cid); if (!E) return null; const m = E.muralla; if (m.obra || m.ampl) return { obra: m.obra || m.ampl };
+    const l = CI.murallaSiguiente(E), a = l ? null : CI.murallaAmpliar(E), q = l || a; if (!q) return null;
+    return Object.assign({ nombre: q.nombre, accion: l ? 'levantar' : 'ampliar', abierta: E.abiertas.includes('muralla') || m.fase > 0 }, infoObra(limpia(q.coste), 0, null));
+  };
   G.mejorarPieza = function (cid, idPieza) {
     const c = prop(cid), E = c && G.ciudadE(cid), e = E && E.edificios.find(p => p.id === idPieza); if (!e) return { ok: false, motivo: 'No existe esa pieza' };
-    if (!CI.EDIF[e.tipo].mejoras || (e.mejora || 0) >= 3) return { ok: false, motivo: 'Ya está al máximo' };
-    if (G.huecosLibres(c) === 0) return { ok: false, motivo: sinHueco(c) };
-    if (c.obras.some(q => q.eid === idPieza) || (CI.EDIF[e.tipo].bid && G.obraDe(c, CI.EDIF[e.tipo].bid))) return { ok: false, motivo: 'Ya se está mejorando' };
-    if (e.obra || e.ruina) return { ok: false, motivo: 'Ahora no se puede mejorar' };
-    const b = CI.EDIF[e.tipo].bid; if (b && G.faltaInv(b)) return { ok: false, motivo: G.faltaInv(b) }; if (b && G.faltaEspecial('edificio', b, c.b[b] || 0)) return { ok: false, motivo: 'Falta un bien especial' };
-    if (b && !G.CAMPOS.includes(b) && libs()) { const m = MIN.topeForo(c, b, (c.b[b] || 0) + 1); if (m) return { ok: false, motivo: m }; }   // CDe1: tope del Foro en todas las vías, salvo los campos (una partida nueva ya los trae por encima del Foro)
-    if (b === 'mina' && !G.vetaHierro(cid)) return { ok: false, motivo: G.minaMotivo(cid) };   // CE2: sin veta, el motivo
+    const mo = motivoMejora(cid, c, e); if (mo) return { ok: false, motivo: mo };
     const nq = empezar(c, especMejora(c, e)); if (!nq) return { ok: false, motivo: 'Faltan recursos' };
     return { ok: true, obra: nq };
   };
@@ -3577,16 +3610,18 @@
 
   /* ----- necesidades de los barrios (CD5a) ----- */
   const celdaXZ = (x, z) => { const a = Math.max(0, Math.min(CI.N - 1, Math.floor((x - CI.X0) / CI.C))), b = Math.max(0, Math.min(CI.N - 1, Math.floor((z - CI.Z0) / CI.C))); return b * CI.N + a; };
-  const casasDeE = E => { const r = []; for (const l of E.parcelas) if (l.casa && !l.casa.ruina && !l.fuera) r.push({ id: l.id, celda: celdaXZ(l.x, l.z), barrio: l.barrio }); return r; };
+  const enCalle = (red, x, z, rad) => { const k = celdaXZ(x, z), q = NEC.calleCercana(red, k, rad / CI.C); return q >= 0 ? q : k; };   // la calle a la que da: el centro de una casa o de una obra no la toca
+  const casasDeE = (E, red) => { const r = []; for (const l of E.parcelas) if (l.casa && !l.casa.ruina && !l.fuera) r.push({ id: l.id, celda: enCalle(red, l.x, l.z, 20), barrio: l.barrio }); return r; };
   const ciudadDeE = E => { const cs = G.state && G.state.cities; if (cs) for (const id in cs) { const r = regE.get(cs[id]); if (r && r.E === E) return cs[id]; } return null; };
   /* servicios de E para necesidades.js: [{id, tipo, celda}]. Piezas con el mismo id (fuente, granero, taller, termas, cloaca, medico, escuela, templo, mercado…) y,
      de lo heredado (templo, mercado, escuela sin pieza), un servicio en el primer barrio. */
   G.necServicios = function (E, c) {
     const out = []; if (!NEC || !E || !CI) return out; c = c || ciudadDeE(E);
     const tiene = {};
-    for (const e of E.edificios) { if (e.obra || e.ruina || !NEC.SERVICIOS[e.tipo]) continue; out.push({ id: e.id, tipo: e.tipo, celda: celdaXZ(e.x, e.z) }); tiene[e.tipo] = true; }
+    const red = NEC.redDeCiudad(E);
+    for (const e of E.edificios) { const t = NEC.SERVICIO_DE_PIEZA[e.tipo] || e.tipo; if (e.obra || e.ruina || !NEC.SERVICIOS[t]) continue; out.push({ id: e.id, tipo: t, celda: enCalle(red, e.x, e.z, Math.max(e.w || 0, e.d || 0) / 2 + 12) }); tiene[e.tipo] = true; }
     const b0 = E.barrios && E.barrios[0], her = (c && c.heredado) || {};
-    if (b0 && typeof b0.x === 'number') for (const b of ['templo', 'mercado', 'escuela']) if ((her[b] || 0) > 0 && !tiene[b] && NEC.SERVICIOS[b]) out.push({ id: 'her-' + b, tipo: b, celda: celdaXZ(b0.x, b0.z) });
+    if (b0 && typeof b0.x === 'number') for (const b of ['templo', 'mercado', 'escuela']) if ((her[b] || 0) > 0 && !tiene[b] && NEC.SERVICIOS[b]) out.push({ id: 'her-' + b, tipo: b, celda: enCalle(red, b0.x, b0.z, 20) });
     return out;
   };
   const memoNec = new WeakMap();   // objeto ciudad -> { E, rev, alc, casas, red }: se recalcula al subir E.rev
@@ -3594,7 +3629,8 @@
     if (!NEC || !CI) return null; const E = ELBAR(c); if (!E) return null;
     let m = memoNec.get(c);
     if (!m || m.E !== E || m.rev !== E.rev) {
-      const casas = casasDeE(E), red = NEC.redDeCiudad(E), alc = NEC.calcularAlcances(red, G.necServicios(E, c), casas);
+      const red = NEC.redDeCiudad(E), casas = casasDeE(E, red), alc = NEC.calcularAlcances(red, G.necServicios(E, c), casas);
+      for (const l of E.parcelas) if (alc.porCasa[l.id] && CI.bebeDelRio && CI.bebeDelRio(l.x, l.z)) alc.porCasa[l.id].agua = true;   // junto al río se bebe del río, igual que en la escalera de la casa
       m = { E, rev: E.rev, alc, casas, red }; memoNec.set(c, m);
     }
     const n = necDe(c); if (n.alc !== m.alc) Object.defineProperty(n, 'alc', { value: m.alc, writable: true, configurable: true, enumerable: false });   // alc no se guarda
@@ -3701,6 +3737,14 @@
     };
   };
 
+  /* ¿puede el jugador poner hoy algo que cubra esa necesidad? Lo que aún no se puede levantar (faltan vecinos, un saber o un bien especial, o solo cabe una por
+     ciudad) se echa en falta, pero no lleva a la revuelta. No cuenta como impedimento que las cuadrillas estén ocupadas ni que falten recursos */
+  function necAlAlcance(cid, E, nec) {
+    const de = {}, c = G.state.cities[cid]; for (const pz in NEC.SERVICIO_DE_PIEZA) de[NEC.SERVICIO_DE_PIEZA[pz]] = pz;
+    return Object.keys(NEC.SERVICIOS).some(t => { if (!NEC.SERVICIOS[t].cubre.includes(nec)) return false;
+      return [t, de[t]].some(pz => { if (!pz || !CI.EDIF[pz] || !E.abiertas.includes(pz)) return false; const m = motivoNueva(cid, c, E, pz, true); return !m || m === 'Ya se está mejorando'; }); });
+  }
+  G.necAlAlcance = (cid, nec) => { const E = G.ciudadE(cid); return !!(E && NEC && necAlAlcance(cid, E, nec)); };
   function necesidadesEstacion(s, mes) {
     if (!NEC || !CI || mes % D.TURNO_MESES !== 0) return;
     for (const id of G.myCities()) {
@@ -3708,7 +3752,8 @@
       const nom = D.CITIES[id].n, mem = necDe(c).mem, hechos = {}; let dichos = 0;   // CDe2: votos, protesta y obras cuentan una vez por ciudad y estación (no por barrio)
       m.E.barrios.forEach((b, i) => {
         const x = calcBarrio(c, m, i); if (!x.cs.length) return;
-        const r = NEC.estacion(mem[i], x.cob, x.an), share = x.cs.length / m.casas.length, nb = (b && b.nombre) || ('barrio ' + (i + 1));
+        const cobR = Object.assign({}, x.cob); for (const n in cobR) if (cobR[n] < NEC.UMBRAL.mal && !necAlAlcance(id, m.E, n)) cobR[n] = NEC.UMBRAL.mal;
+        const r = NEC.estacion(mem[i], cobR, x.an), share = x.cs.length / m.casas.length, nb = (b && b.nombre) || ('barrio ' + (i + 1));
         r.mem.sube = typeof (mem[i] || {}).an === 'number' && x.an >= 60 && x.an > mem[i].an + 3; r.mem.an = x.an;   // CDe2: andamios si mejora
         mem[i] = r.mem;
         for (const su of r.sucesos) {

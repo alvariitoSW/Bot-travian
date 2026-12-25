@@ -56,7 +56,7 @@ const POR_ID = Object.fromEntries(NECESIDADES.map(n => [n.id, n]));
 export function redDeRejilla(N, esCalle) { return { N, esCalle }; }
 export function redDeCiudad(E) {
   const N = Math.round(Math.sqrt(E.ocup.length));
-  return { N, esCalle: k => E.ocup[k] === 1 };
+  return { N, esCalle: k => E.ocup[k] === 1, esPaso: k => E.ocup[k] === 1 || E.ocup[k] === 4 };      // 4 = la plaza del foro: se cruza a pie, aunque nadie viva en ella
 }
 
 /* Celdas de calle que tocan la celda (ella misma si es calle). Sin calle al lado: []. */
@@ -72,9 +72,21 @@ export function accesos(red, celda) {
   return r;
 }
 
+/* La celda de calle más cercana a una celda, a no más de `radio` celdas (-1 si no hay). Las casas y las obras se guardan por su centro,
+   que casi nunca toca la calle: sin esto ningún servicio llegaba a ninguna casa. */
+export function calleCercana(red, celda, radio = 5) {
+  const N = red.N; if (celda < 0 || celda >= N * N) return -1; if (red.esCalle(celda)) return celda;
+  const i0 = celda % N, j0 = (celda - i0) / N, n = Math.ceil(radio); let mejor = -1, md = radio + 1e-6;
+  for (let j = Math.max(0, j0 - n); j <= Math.min(N - 1, j0 + n); j++) for (let i = Math.max(0, i0 - n); i <= Math.min(N - 1, i0 + n); i++) {
+    const d = Math.hypot(i - i0, j - j0); if (d > radio || (mejor >= 0 && d >= md) || !red.esCalle(j * N + i)) continue; md = d; mejor = j * N + i; }
+  return mejor;
+}
+/* Piezas de la ciudad que dan un servicio con otro nombre: el cuartel pone la ronda nocturna y el acueducto trae agua como una fuente. */
+export const SERVICIO_DE_PIEZA = { cuartel: 'guardia', acueducto: 'fuente' };
+
 /* BFS por calles desde las celdas de inicio: Map celda -> pasos (<= tope). */
 export function distancias(red, celdasInicio, tope) {
-  const N = red.N, d = new Map();
+  const N = red.N, d = new Map(), paso = red.esPaso || red.esCalle;
   let cola = [];
   for (const c of celdasInicio) if (!d.has(c)) { d.set(c, 0); cola.push(c); }
   for (let p = 0; p < tope && cola.length; p++) {
@@ -85,7 +97,10 @@ export function distancias(red, celdasInicio, tope) {
       if (i > 0) vec.push(c - 1);
       if (i < N - 1) vec.push(c + 1);
       if (j < N - 1) vec.push(c + N);
-      for (const v of vec) if (!d.has(v) && red.esCalle(v)) { d.set(v, p + 1); sig.push(v); }
+      // una calle en diagonal es una escalera de celdas que solo se tocan por la esquina (ciudad.js las une así): sin esto la red salía cortada
+      if (i > 0 && j > 0) vec.push(c - N - 1); if (i < N - 1 && j > 0) vec.push(c - N + 1);
+      if (i > 0 && j < N - 1) vec.push(c + N - 1); if (i < N - 1 && j < N - 1) vec.push(c + N + 1);
+      for (const v of vec) if (!d.has(v) && paso(v)) { d.set(v, p + 1); sig.push(v); }
     }
     cola = sig;
   }
