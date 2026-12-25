@@ -248,4 +248,8 @@ t('la paga del Senado nunca pasa de lo que cuesta el ejército', () => {
   const s = nueva(), d = u => { s.cities.roma.units = u; const m = G.mantenimiento().tropas, a = s.res.denarios; G.senadoMensual(); return [s.res.denarios - a, m]; };
   s.senado.gastos = []; const [p, c] = d({ hastati: 100 }); assert(c > 0 && p <= c + 1e-6, p + ' > ' + c); const [p2, c2] = d({ hastati: 6000 }); assert(p2 < c2);
 });
+t('en la partida corta el Senado no propone la paz con el rival al que hay que vencer', () => {
+  const paces = s => { G.turnos = false; G.onEvent = null; s.senado.votacion = null; s.senado.choques = { epiro: 0 }; return G.leyesProponibles().filter(i => (G.leyDe(i).efecto || {}).tregua === 'epiro'); };
+  assert(paces(G.newGame('Larga')).length > 0, 'en la campaña larga sí se puede pedir'); assert.deepStrictEqual(paces(G.newGame('Corta', null, { modo: 'corta', inicio: 'enPie' })), []);
+});
 console.log(mal ? 'FALLOS: ' + mal : 'Senado nuevo: ' + n + ' comprobaciones bien'); process.exit(mal ? 1 : 0);
