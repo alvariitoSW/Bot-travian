@@ -516,7 +516,10 @@
       "taller": [],
       "juez": {
         "logica": [
-          "test/mapa.test.mjs"
+          "test/mapa.test.mjs",
+          "test/mapa-manejo.test.mjs",
+          "test/mapa-italia.test.mjs",
+          "test/mapa-grecia.test.mjs"
         ],
         "navegador": [
           "gobierno/juez-mapas.mjs"
