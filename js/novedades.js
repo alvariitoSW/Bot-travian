@@ -4,6 +4,10 @@
 (function (root) {
   'use strict';
   const NOVEDADES = [
+    { v: 216, fecha: '25/12/2026', cosas: [
+      'La Curia sube los impuestos, el Comicio alegra al pueblo, el Astillero abarata las obras y el Faro mejora el comercio. Antes no daban nada.',
+      'El rango de la ciudad sale de los vecinos que viven en ella, y llegar a Urbe cuesta más.',
+      'El granero y el almacén se pueden poner también fuera de las murallas, junto a una calle.'] },
     { v: 215, fecha: '25/12/2026', cosas: [
       'En el móvil, al salir al mapa del Mediterráneo la vista se queda quieta y ya no tira hacia Italia.'] },
     { v: 214, fecha: '25/12/2026', cosas: [
