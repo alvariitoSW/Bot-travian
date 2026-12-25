@@ -232,4 +232,10 @@ t('la hoja pone primero lo grave y la Crónica no se llena de rutina', () => {
   const s = nueva(); for (let i = 0; i < 30; i++) G.log('⚖️ Se pierden ' + i + ' de verdura', '', true); assert.strictEqual(s.log.filter(l => /verdura/.test(l.x)).length, 1);
   G.log('⚔️ Capua cae en manos de Cartago.', 'bad'); for (let i = 0; i < 80; i++) { s.t += 0.1; G.log('🏛️ El Senado vota: ley ' + i + '.', ''); } assert(/Capua cae/.test(G.anales(400).map(l => l.x).join('|')));
 });
+t('la paz no se firma sola, y no se propone con quien ya no existe; una polis no vota leyes de Roma', () => {
+  const s = nueva(), q = s.senado; s.t = 60; s.favor.pueblo = 80; q.choques = { etruscos: 50 }; assert(G.candidatas().includes('paz:etruscos'), 'medio año parada: alguien pide la paz');
+  q.permisos.etruscos = 99999; for (const b of q.bandos) q.humor[b] = 95; q.votacion = { id: 'paz:etruscos', turno: 1, cambiada: false }; G.dejarPasar(true); assert(!q.votacion && q.permisos.etruscos === 99999 && !G.enTregua('etruscos'), 'se aplaza');
+  q.ultimas = {}; for (const id in s.cities) if (s.cities[id].owner === 'etruscos') s.cities[id].owner = 'roma'; assert(!G.leyesProponibles().includes('paz:etruscos'), 'sin ciudades no hay con quién firmar');
+  const polis = G.polis; G.polis = () => 'atenas'; try { assert(!G.leyesProponibles().some(i => G.leyDe(i).anios)); } finally { G.polis = polis; }
+});
 console.log(mal ? 'FALLOS: ' + mal : 'Senado nuevo: ' + n + ' comprobaciones bien'); process.exit(mal ? 1 : 0);

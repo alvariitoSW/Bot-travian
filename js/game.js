@@ -1798,7 +1798,7 @@
   G.hojaEstacion = () => (G.state && G.state.hoja) || null;
   G.pasarEstacion = function () {
     const s = G.state; if (!s || s.over || s.pending.length || s.vivo || G.fundando() || G.arando()) return false;   // CN13c: un fuego por decidir también para el reloj
-    if (D.SENADO.sala && s.senado && s.senado.votacion) G.dejarPasar();   // SN1: la votación que quedó abierta se hace sola
+    if (D.SENADO.sala && s.senado && s.senado.votacion) G.dejarPasar(true);   // SN1: la votación que quedó abierta se hace sola
     const fin = G.finTurno(); let n = 0;
     if (!s.hojaVa || s.hojaVa.fin !== fin) { const z = () => { const o = {}; for (const r of D.RES) o[r] = 0; return o; }; const ya = reservaAhora(), r0 = s.hojaR0 && typeof s.hojaR0 === 'object' ? Object.assign({}, s.hojaR0) : ya, ord = z(); for (const r of D.RES) { if (typeof r0[r] !== 'number') r0[r] = ya[r]; ord[r] = Math.max(0, r0[r] - ya[r]); } s.hojaVa = { fin: fin, de: tituloEst(s.t), r0: r0, ord: ord, e: z(), x: z(), per: z(), acaba: [], pasa: [] }; }   // ES20: r0 = reserva al empezar la estación (al cerrar la anterior), así cuenta lo ordenado antes de pulsar
     pasando = true;
@@ -3038,7 +3038,7 @@
      Informes: gobierno/estudios/senado-nuevo.md y CE6-encargo.md. Interruptor D.SENADO.sala: con false no se ejecuta nada de este bloque y el juego es el de Q7.
      s.senado = { v:2, bandos:[activos, en orden], humor:{bando}, escanos:{bando}, familia (escaños de tu familia), total, pide:{bando:{id,texto,turno,n}}, actos:{contadores de la estación},
        votacion:{id,turno,cambiada}|null, promesas:[], permisos:{fac: mes de fin}, fs (último favor del Senado sincronizado), turnoVista, treguas, gastos, obras (misiones por abrir),
-       victorias (meses), levaHasta, pagaHasta, ciudadania:{ciudad: mes de fin}, ultimas:{ley: turno} }.
+       victorias (meses), levaHasta, ciudadania:{ciudad: mes de fin}, ultimas:{ley: turno} }.
      El favor del Senado de Q7 (s.favor.senado) sigue siendo la cifra que lee el resto del juego: es la media de los humores de los bandos activos por escaños (tu familia no cuenta).
      Lo que Q7 (y las pruebas viejas) escriban en s.favor.senado se reparte entre los humores en la lectura siguiente (sincFavor). */
   const SALA = () => !!D.SENADO.sala, BANDOS = ['ter', 'mer', 'mil'], MESES_DUR = () => D.SENADO.duracion * D.TURNO_MESES;
@@ -3107,7 +3107,7 @@
       const md = s.modo && D.MODOS && D.MODOS[s.modo.id]; if (md && md.rival) perm[md.rival] = 99999;
       if (s.marches) for (const m of s.marches) if (!m.colonos && s.cities[m.to]) { const o = m.owner === 'roma' ? s.cities[m.to].owner : m.owner; if (o !== 'roma') perm[o] = 99999; }
       if (s === G.state) for (const id of propias(s)) for (const n of G.neighbors(id)) { if (G.edge(id, n) && G.edge(id, n)[2]) continue; const o = s.cities[n] && s.cities[n].owner; if (o && o !== 'roma') perm[o] = 99999; }   // vecinas al empezar: nadie se queda sin poder jugar el principio
-      s.senado = { v: 1, humor: { ter: f, mer: f, mil: f }, escanos: { ter: 10, mer: 10, mil: 10 }, votacion: null, promesas: [], permisos: perm, fs: f, turnoVista: -1, treguas: {}, gastos: [], obras: [], victorias: [], levaHasta: 0, pagaHasta: 0, ciudadania: {}, ultimas: {} };
+      s.senado = { v: 1, humor: { ter: f, mer: f, mil: f }, escanos: { ter: 10, mer: 10, mil: 10 }, votacion: null, promesas: [], permisos: perm, fs: f, turnoVista: -1, treguas: {}, gastos: [], obras: [], victorias: [], levaHasta: 0, ciudadania: {}, ultimas: {} };
     }
     // CE6: de v1 a v2 (los humores de los tres de siempre se conservan)
     const q = s.senado; q.v = 2;
@@ -3189,12 +3189,12 @@
   function leyFaccion(id, tipo, fac) {
     const F = D.FACTIONS[fac]; if (!F || fac === 'roma') return null; if (cacheLey[id]) return cacheLey[id];
     const g = tipo === 'guerra', nom = G.nomFac(fac), l = { id: id, tipo: tipo, n: (g ? 'Guerra contra ' : 'Paz con ') + nom, fuente: 'Polibio, Historias 6.14', dictamen: 'licencia de juego', chips: { ple: g ? -2 : 3 },
-      texto: g ? 'Pides permiso para hacer la guerra contra ' + nom + '. Con él, atacar sus ciudades no enfada al Senado y tus victorias cuentan para el triunfo.' : 'Se firma una tregua con ' + nom + '. Durante ' + D.SENADO.dura.paz / 4 + ' años no habrá ataques contra tus ciudades, y tú necesitarás otra votación para volver a la guerra.',
+      texto: g ? 'Pides permiso para hacer la guerra contra ' + nom + '. Con él, atacar sus ciudades no enfada al Senado y tus victorias cuentan para el triunfo.' : 'Se firma una tregua con ' + nom + '. Durante ' + D.SENADO.dura.paz / 4 + ' años no habrá incursiones contra tus ciudades (las grandes invasiones de la historia, como la de Aníbal, llegan igual). Tú necesitarás otra votación para volver a la guerra.',
       h: 'En Roma era el pueblo reunido quien votaba la guerra, la paz y las alianzas.', postura: g ? { ter: -1, mer: 0, mil: 2 } : { ter: 1, mer: 2, mil: -2 } };
     l.efecto = g ? { permiso: fac } : { tregua: fac };
     return (cacheLey[id] = l);
   }
-  const CHOQUE_MESES = 24;
+  const CHOQUE_MESES = 24, faccionViva = (s, f) => Object.values(s.cities).some(c => c.owner === f);
   // facciones con las que hay guerra de verdad: ejércitos en camino ahora, o algún ataque (suyo o tuyo) en los dos últimos años
   const enConflicto = (s, q, fac) => G.hayGuerraCon(fac) || (q.choques && q.choques[fac] !== undefined && mesAhora(s) - q.choques[fac] < CHOQUE_MESES);
   const apuntaChoque = (s, fac) => { const q = s.senado; if (!q || fac === 'roma') return; if (!q.choques || typeof q.choques !== 'object') q.choques = {}; q.choques[fac] = mesAhora(s); };
@@ -3203,13 +3203,14 @@
   G.permisoGuerra = fac => { const s = G.state; if (!SALA() || !s) return true; return permitida(SQ(), mesAhora(s), fac); };
   const idGuerra = fac => { const l = D.LEYES_ORDEN.map(i => D.LEYES[i]).find(x => x.efecto && x.efecto.permiso === fac); return l && enAnios(l, G.anioReglas(G.state.t)) ? l.id : 'guerra:' + fac; };
   const idPaz = fac => { const l = D.LEYES_ORDEN.map(i => D.LEYES[i]).find(x => x.efecto && x.efecto.tregua === fac); return l && enAnios(l, G.anioReglas(G.state.t)) ? l.id : 'paz:' + fac; };
-  const enAnios = (l, y) => !l.anios || (y <= l.anios[0] && y >= l.anios[1]);
+  const enAnios = (l, y) => !l.anios ? true : G.polis() ? false : (y <= l.anios[0] && y >= l.anios[1]);
   const permitida = (q, mes, fac) => q.permisos[fac] !== undefined && q.permisos[fac] > mes;
   const enProgreso = (s, q, id) => (s.mision && s.mision.id === id) || q.obras.includes(id);
   // ¿tiene sentido proponerla ahora? (sin azar)
   const sirve = function (s, q, l) {
     const mes = mesAhora(s), e = l.efecto || {};
     if (l.mision) return !s.misionesHechas[l.id] && !enProgreso(s, q, l.id);
+    if (l.anios && G.polis()) return false;   // las leyes con fecha son de Roma: la Asamblea de una polis no vota la ley Opia
     if (q.hechas && q.hechas[l.id]) return false;   // las leyes con fecha salen una sola vez
     if (l.tras && !(q.hechas && q.hechas[l.tras])) return false;
     if (l.cuando === 'enemigo' && !vieneEnemigo(s)) return false;
@@ -3234,7 +3235,7 @@
     if (!s.mision && !q.obras.length && mis.length) pon(mis[0]);
     if (vieneEnemigo(s)) { for (const m of s.marches) if (m.owner !== 'roma' && s.cities[m.to] && s.cities[m.to].owner === 'roma') pon(idGuerra(m.owner)); D.LEYES_ORDEN.filter(i => D.LEYES[i].tipo === 'leva' && enAnios(D.LEYES[i], y)).forEach(pon); }
     if (s.favor.pueblo < 40) pon('ley-grano-barato');
-    for (const f in q.choques || {}) if (rojo || s.favor.pueblo < 40 || (!G.hayGuerraCon(f) && mes - q.choques[f] >= 6)) pon(idPaz(f));   // si la guerra pesa, o lleva medio año parada, alguien pide la paz
+    for (const f in q.choques || {}) if (faccionViva(s, f) && (rojo || s.favor.pueblo < 40 || (!G.hayGuerraCon(f) && mes - q.choques[f] >= 6))) pon(idPaz(f));   // si la guerra pesa, o lleva medio año parada, alguien pide la paz
     D.LEYES_ORDEN.filter(i => D.LEYES[i].anios && enAnios(D.LEYES[i], y) && (D.LEYES[i].tipo !== 'guerra' || q.ultimas[i] === undefined) && (D.LEYES[i].tipo !== 'leva' || Object.keys(q.choques || {}).some(f => enConflicto(s, q, f)))).forEach(pon);   // una leva, solo con guerra
     mis.forEach(pon);
     return r.out;
@@ -3314,7 +3315,7 @@
   G.senadoEfecto = function (l) {
     const s = G.state, q = s.senado, e = l.efecto || {}, mes = mesAhora(s), dur = ((D.SENADO.dura || {})[l.tipo] || D.SENADO.duracion) * D.TURNO_MESES, ch = l.chips || {};
     if (l.anios && !e.permiso && !e.tregua) { if (!q.hechas || typeof q.hechas !== 'object') q.hechas = {}; q.hechas[l.id] = G.yearOf(s.t); }
-    if (e.permiso) { q.permisos[e.permiso] = mes + dur; delete q.treguas[e.permiso]; q.pagaHasta = mes + MESES_DUR(); }
+    if (e.permiso) { q.permisos[e.permiso] = mes + dur; delete q.treguas[e.permiso]; }
     if (e.tregua) { q.treguas[e.tregua] = mes + dur; delete q.permisos[e.tregua]; }
     if (e.leva) q.levaHasta = mes + e.leva * D.TURNO_MESES;
     if (e.oroEstacion) q.gastos.push({ id: l.id, hasta: mes + dur, denarios: e.oroEstacion / D.TURNO_MESES });
@@ -3351,11 +3352,14 @@
     if (coste > 0 && !G.canAfford({ denarios: coste })) return { ok: false, motivo: 'Faltan denarios' };
     return cerrar(s, q, l, tr);
   };
-  G.dejarPasar = function () { const s = G.state, q = SQ(), v = q && q.votacion; if (!v) return { ok: false, motivo: 'No hay votación abierta' }; return cerrar(s, q, G.leyDe(v.id), []); };
+  // solo = se cierra sola al pasar la estación. Una paz no se firma sin ti: borraría tu permiso de guerra y te ataría a una tregua que no elegiste
+  G.dejarPasar = function (solo) { const s = G.state, q = SQ(), v = q && q.votacion; if (!v) return { ok: false, motivo: 'No hay votación abierta' };
+    if (solo && G.leyDe(v.id).tipo === 'paz') { q.ultimas[v.id] = G.turnoN(s.t); q.votacion = null; G.log('🏛️ Nadie defiende «' + G.leyDe(v.id).n + '» y se aplaza.', ''); return { ok: true, sale: false, aplazada: true }; }
+    return cerrar(s, q, G.leyDe(v.id), []); };
   // una vez por estación: escaños nuevos y votación nueva (la anterior, si seguía abierta, se hace sola)
   G.senadoEstacion = function () {
     const s = G.state; if (!SALA() || !s || s.over) return; const q = SQ(), tn = G.turnoN(s.t); if (q.turnoVista === tn) return;
-    if (q.votacion) G.dejarPasar();
+    if (q.votacion) G.dejarPasar(true);
     peticionesCierra(s, q); civilEstacion(s, q); q.turnoVista = tn; entran(s, true); G.escanos(true); peticionesAbre(s, q, tn); const id = G.propuestaEstacion(); q.votacion = id ? { id: id, turno: tn, cambiada: false } : null;
     if (q.votacion) G.log('🏛️ El Senado vota: ' + G.leyDe(id).n + '.', ''); emit('dirty');
   };
@@ -3537,7 +3541,9 @@
     const s = G.state, q = SQ(), mes = mesAhora(s); if (!q) return;
     q.gastos = q.gastos.filter(g => g.hasta > mes); for (const g of q.gastos) s.res.denarios += g.denarios;
     if (G.disponible('grano') <= 0) G.senadoActo('hambre');   // ES20: sin grano en toda la reserva
-    if (q.pagaHasta > mes) { const m = G.mantenimiento().tropas, n = Math.max(1, tropasTotal(s)); s.res.denarios += 1200 * m / n; }
+    /* El Senado paga una legión todos los meses. Antes dependía de votar una guerra, y como «Guerra a Tarento» o «a Cartago» salían cada año, la paga no faltaba nunca:
+       al dejar de repetir esas leyes se conserva la paga, para no cambiar la dificultad de la campaña (sin ella Roma caía ante Aníbal en 6 de 15 partidas de prueba; con ella, en 2 de 12, igual que antes: 2 de 13). */
+    { const m = G.mantenimiento().tropas, n = Math.max(1, tropasTotal(s)); s.res.denarios += 1200 * m / n; }
     G.promesasMes();
   };
   // ataque sin permiso del Senado (se llama desde G.send): -10 a los tres bandos; la marcha queda sin triunfo

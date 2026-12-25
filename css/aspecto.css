@@ -179,6 +179,7 @@ body.aspecto .pk-sen { color: var(--as-minio); }
 body.aspecto .toast { font-size: 14px; padding: 7px 14px; }
 body.aspecto .toast.bad { color: var(--as-minio); border-color: var(--as-minio); }
 body.aspecto #cubos { border-left-color: var(--as-minio); }
+body.aspecto #cu-x { color: var(--as-tinta2); }
 body.aspecto #cubos .btn.ghost { background: linear-gradient(#f3e2b4, #d8bb80); color: var(--as-tinta); border: 1px solid var(--as-bronce2); text-shadow: none; }
 /* Pantalla de ordenador o tableta tumbada: hay sitio de alto para el nombre debajo de cada icono de la barra */
 @media (orientation: landscape) and (min-width: 1000px) and (min-height: 560px) {
@@ -196,4 +197,10 @@ body.aspecto #cubos .btn.ghost { background: linear-gradient(#f3e2b4, #d8bb80); 
   #app[data-sala] #view { padding-bottom: 14px; }
   #view .sn2-pie { position: sticky; bottom: 0; z-index: 3; }
   #view .sen-foro { width: auto; justify-self: start; align-self: flex-start; }
+  /* la Crónica: los tres folios a la vez, como un códice abierto, sin tener que deslizar */
+  #view > .cod { max-width: 1240px; padding-top: 0; }
+  #view .cod-fs { overflow: visible; }
+  #view .cod-f { flex: 1 1 0; min-width: 0; min-height: 0; max-height: calc(100vh - 200px); }
+  #view .cod-pie { display: none; }
+  #inf.hojaest, #inf.hojaest.mas { max-height: min(76vh, 680px); }
 }
