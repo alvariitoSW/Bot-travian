@@ -554,7 +554,7 @@ async function navegador() {
       const fotoZona = await foto('escalon-italia');
       await page.click('.mpg [data-a="volver"]'); if (!(await mapaGrande())) fallos.push('«Mediterráneo» no lleva al mapa grande con sus ocho zonas');
       /* la cámara llega deslizándose (MAPAS-7): se mide cuando ya está quieta */
-      const quieta = () => page.waitForFunction(() => { const m = UI.map.roma, e = m.esc; return !e.anim && !m.zoomA && e.aRoma === undefined; }, null, { timeout: 30000, polling: 500 }).catch(() => { });
+      const quieta = () => page.waitForFunction(() => { const m = UI.map.roma, e = m.esc; return !e.anim && !m.zoomA && e.aRoma === undefined; }, null, { timeout: 30000, polling: 500 }).catch(() => { fallos.push('la cámara no llega a pararse al salir al mapa grande'); });
       await quieta(); await espera(2500); await quieta(); if (!(await mapaGrande())) fallos.push('el mapa grande no enseña sus ocho zonas');
       await foto('escalon-mare'); const antes = await vista();
       await zona('Africa'); await espera(1500); await page.waitForFunction(() => !UI.map.esc.anim, null, { timeout: 20000 }).catch(() => { }); const dentro = await vista();

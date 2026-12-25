@@ -1438,7 +1438,8 @@ export class MapView3D {
   /* MAPAS-7: mover la vista tantos píxeles de pantalla (teclado) */
   mover(dx, dy) { const c = this.c, k = 2 * c.dist * Math.tan(this.cam.fov * Math.PI / 360) / (this.host.clientHeight || 1); const x = dx * k, z = dy * k / Math.sin(c.pitch), a = this.zoomA; this.esc.anim = null; this.esc.aRoma = undefined; if (a) { a.gx += x; a.gz += z; } c.x += x; c.z += z; this.clamp(); }
   /* sube la cámara con suavidad hasta esa distancia, sobre el mismo sitio; las teclas siguen moviendo mientras tanto */
-  alejarA(d) { const r = this.cv.getBoundingClientRect(); this.esc.anim = null; this.zoomA = { d, x: r.left + r.width / 2, y: r.top + r.height / 2, gx: this.c.x, gz: this.c.z }; }
+  alejarA(d) { const r = this.cv.getBoundingClientRect(); this.esc.anim = null; d = Math.min(d, this.mareD || 330);   /* en el móvil de pie el tope queda por debajo de lo pedido: sin esto no llegaba nunca y seguía tirando de la cámara */
+    this.zoomA = { d, x: r.left + r.width / 2, y: r.top + r.height / 2, gx: this.c.x, gz: this.c.z }; }
   /* punto del suelo bajo el ratón, desde el centro de la vista */
   _suelo(cx, cy) { const r = this.cv.getBoundingClientRect(); return sueloBajo(cx - r.left, cy - r.top, r.width || 1, r.height || 1, this.c, this.cam.fov); }
   /* MAPAS-7: la rueda acerca hacia lo que hay bajo el ratón, y suave: cada muesca suma a la distancia pedida y la cámara la alcanza en unos cuadros */
