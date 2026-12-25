@@ -245,7 +245,7 @@
      Las lleva js/game.js (G.epoca…) y se guardan en s.epoca. anios = [desde, hasta]; plazo en estaciones (D.EPOCA.plazo): si no decides, sale la opción `sin` (siempre gratis).
      efecto de cada opción: paga / gana = parte de tu tesoro (con un mínimo, D.EPOCA.piso); pueblo, senado = favor; humor = { bando: puntos }; hombres = { tropa: n } que llegan a la capital;
      bajas = parte de tus soldados; gente = parte de tus vecinos; renta = [parte de lo pagado por estación, estaciones]; obra = gran obra que empieza. El suceso es de la fuente; las cifras y las salidas, licencia de juego. */
-  D.EPOCA = { desde: 240, plazo: 4, espera: 4, piso: 100, obraParte: 0.5, obraPiso: 25 };
+  D.EPOCA = { desde: 240, plazo: 4, espera: 4, piso: 100, obraParte: 0.5, obraGuardado: 0.04, obraPiso: 25 };
   D.DECISIONES = {};
   [
     { id: 'teatro-andronico', anios: [240, 236], n: 'La primera obra de teatro', texto: 'Livio Andrónico, un griego de Tarento, quiere estrenar en los juegos una obra con argumento, en latín. Nadie ha visto nada igual en Roma.', sin: 1,
@@ -300,7 +300,7 @@
       op: [{ n: 'Pagar bien a los voluntarios', efecto: { paga: 0.25, hombres: { hastati: 150, equites: 30 }, humor: { mil: 8 } } }, { n: 'Leva por la fuerza', efecto: { hombres: { hastati: 120 }, pueblo: -8, humor: { pue: -8 } } }, { n: 'Dar la razón a los tribunos', efecto: { pueblo: 4, senado: -4, humor: { mil: -6, pue: 5 } } }],
       real: 'En 151 a.C. los tribunos encarcelaron a los dos cónsules. Entonces Escipión Emiliano, que tenía 34 años, se ofreció a ir, y muchos lo siguieron.', fuente: 'Livio, Períocas 48; Polibio 35.4', dictamen: 'historico' }
   ].forEach(d => { D.DECISIONES[d.id] = d; });
-  /* Grandes obras: se pagan solas, estación a estación, con D.EPOCA.obraParte de lo que entra en denarios y materiales. Una cada vez. Si se rechazan, se pueden empezar más tarde.
+  /* Grandes obras: se pagan solas, estación a estación, en denarios y materiales: lo mayor entre D.EPOCA.obraParte de lo que entra y D.EPOCA.obraGuardado de lo guardado. Una cada vez. Si se rechazan, se pueden empezar más tarde.
      est = estaciones; bono = lo que da para siempre (los mismos campos que los saberes: fel suma; el resto multiplica); da = cómo se cuenta. Que des esos beneficios es licencia de juego. */
   D.GRANDES_OBRAS = {
     circo: { n: 'Circo Flaminio', y: 220, est: 10, bono: { fel: 3 }, da: '+3 de ánimo en todas tus ciudades', fuente: 'Livio, Períocas 20', dictamen: 'probable' },

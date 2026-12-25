@@ -3549,7 +3549,7 @@
     const l = [], pon = (b, x) => l.push({ b: b, x: x }), sg = n => (n > 0 ? '+' : '−') + Math.abs(n);
     if (din.paga) pon(-1, '−' + din.paga + ' denarios'); if (din.gana) pon(1, '+' + din.gana + ' denarios');
     if (e.renta) pon(1, '+' + Math.round(din.paga * e.renta[0]) + ' denarios por estación, ' + e.renta[1] / 4 + ' años');
-    if (e.obra) { const o = D.GRANDES_OBRAS[e.obra]; pon(-1, 'La mitad de lo que entre, ' + o.est + ' estaciones'); pon(1, 'Al acabar: ' + o.da); }
+    if (e.obra) { const o = D.GRANDES_OBRAS[e.obra]; const c = obraCuota(); pon(-1, '−' + c.denarios + ' denarios y −' + c.materiales + ' materiales por estación, ' + o.est + ' estaciones'); pon(1, 'Al acabar: ' + o.da); }
     if (e.gente) pon(-1, 'Muere el ' + Math.round(-e.gente * 100) + ' % de tus vecinos');
     for (const k in e.hombres || {}) pon(1, '+' + e.hombres[k] + ' ' + D.UNITS[k].n);
     if (e.pueblo) pon(Math.sign(e.pueblo), sg(e.pueblo) + ' favor del pueblo'); if (e.senado) pon(Math.sign(e.senado), sg(e.senado) + ' favor del Senado');
@@ -3582,9 +3582,9 @@
   G.granObra = function (id) {
     const s = G.state, e = epoca(s), o = D.GRANDES_OBRAS[id]; if (!o || e.obras[id] || (e.obra && e.obra.id === id)) return { ok: false, motivo: 'Esa obra ya está' };
     if (e.obra) { e.cola = e.cola || []; if (e.cola.includes(id)) return { ok: false, motivo: 'Ya espera su turno' }; e.cola.push(id); G.log('🏗️ ' + o.n + ': empezará al acabar ' + D.GRANDES_OBRAS[e.obra.id].n + '.', ''); emit('dirty'); return { ok: true, motivo: '' }; }
-    e.obra = { id: id, n: 0 }; G.log('🏗️ Empieza una gran obra: ' + o.n + '. Se lleva la mitad de lo que entre, durante ' + o.est + ' estaciones.', 'good'); emit('dirty'); return { ok: true, motivo: '' };
+    e.obra = { id: id, n: 0 }; G.log('🏗️ Empieza una gran obra: ' + o.n + '. Se paga cada estación, durante ' + o.est + ' estaciones.', 'good'); emit('dirty'); return { ok: true, motivo: '' };
   };
-  const obraCuota = () => { const p = G.prod(), E = D.EPOCA, c = r => Math.max(E.obraPiso, Math.round(E.obraParte * Math.max(0, p[r]) * D.TURNO_MESES)); return { denarios: c('denarios'), materiales: c('materiales') }; };
+  const obraCuota = () => { const p = G.prod(), E = D.EPOCA, c = r => Math.max(E.obraPiso, Math.round(E.obraParte * Math.max(0, p[r]) * D.TURNO_MESES), Math.round(E.obraGuardado * G.reserva(r))); return { denarios: c('denarios'), materiales: c('materiales') }; };
   function epocaEstacion(s) {
     if (!hayEpoca(s)) return; const e = epoca(s), tn = G.turnoN(s.t), y = G.yearOf(s.t);
     if (e.obra && D.GRANDES_OBRAS[e.obra.id]) {

@@ -1561,7 +1561,7 @@ function epocaVista() {
   if (a) o += '<div class="ro-tabla ep-hoja"><h3>' + esc(a.d.n) + '</h3><p>' + esc(a.d.texto) + '</p>' + epocaOps(a) + '<p class="ep-pie">Si no decides en ' + a.quedan + (a.quedan === 1 ? ' estación' : ' estaciones') + ', quedará así: ' + esc(a.d.op[a.d.sin].n) + '.</p></div>';
   if (!g || !(g.va || g.libres.length || g.hechas.length || g.cola.length)) return o || '<div class="empty sn-nada">Nada que decidir por ahora.</div>';
   const O = D.GRANDES_OBRAS, fila = (id, der) => '<div class="ep-fila"><span><b>' + esc(O[id].n) + '</b><small>' + esc(O[id].da.charAt(0).toUpperCase() + O[id].da.slice(1)) + '</small></span>' + der + '</div>';
-  o += '<div class="sec ro-rubrica">Grandes obras de Roma</div><p class="sn-ex">Una cada vez. Se paga sola con la mitad de los denarios y los materiales que entran.</p>';
+  o += '<div class="sec ro-rubrica">Grandes obras de Roma</div><p class="sn-ex">Una cada vez. Se paga sola, cada estación, con parte de lo que entra y de lo que guardas.</p>';
   if (g.va) o += fila(g.va.id, '<span class="ep-der">' + (g.va.parada ? '<b class="mal">Parada: falta dinero</b>' : '<b>Faltan ' + g.va.quedan + (g.va.quedan === 1 ? ' estación' : ' estaciones') + '</b>') + '<small>−' + fmt(g.va.cuota.denarios) + ' denarios y −' + fmt(g.va.cuota.materiales) + ' materiales por estación</small></span>') +
     '<div class="sn-bar ep-bar"><i style="width:' + Math.round(100 * (1 - g.va.quedan / g.va.o.est)) + '%"></i></div>';
   for (const id of g.cola) o += fila(id, '<span class="ep-der"><b>Espera su turno</b></span>');
