@@ -165,7 +165,7 @@ export function crearParejas(cfg) {
       for (const l of [-1, 1]) for (const a of [0.3, -0.05, -0.45]) { const x = cx + ux * (l * D / 2 - l * a * T) + uz * e, z = cz + uz * (l * D / 2 - l * a * T) - ux * e; for (const b of cerca) for (const q of b.p) c += Math.max(0, (q[2] ? 0.6 : 0.85) - Math.hypot(q[0] - x, q[1] - z) / T) * (q[2] ? 5 : 12); }
       for (const l of [-1, 1]) { const x = cx + ux * l * D / 2 + uz * e, z = cz + uz * l * D / 2 - ux * e; for (const h of otros) c += Math.max(0, 0.9 - Math.hypot(h.du.x - x, h.du.z - z) / T) * 2; }
       if (i === e0 && v === v0) ma = c; if (c < mc) { mc = c; mejor = e; mv = v; } }
-    if (ma != null && ma - mc < 3) return par.esq || 0;   /* si donde están vale casi igual, no se mueven: cambiar de idea cada poco los tenía andando sin pegar */
+    if (ma != null && ma - mc < 3) return (par.esq = par.esq || 0);   /* si donde están vale casi igual, no se mueven: cambiar de idea cada poco los tenía andando sin pegar */
     par.esv = mv; return (par.esq = mejor);
   }
 
@@ -196,11 +196,11 @@ export function crearParejas(cfg) {
       }
       if (d.seg && !esPica(f)) for (const b of caidos) { if (Math.abs(b.x - mx) + Math.abs(b.z - mz) > 4 * T) continue; for (const p of b.p) { const ex = mx - p[0], ez = mz - p[1], w = Math.hypot(ex, ez) || 0.01, k = 0.62 * T - w; if (k > 0) { mx += ex / w * k; mz += ez / w * k; } } }   /* el que ayuda no se planta en un cuerpo */
       /* que dos compañeros no ocupen el mismo sitio */
-      if (!esPica(f)) for (const h of filas[f.lado ? 1 : 0]) { if (h === f || h.est !== 0 || !h.du) continue; const ex = d.x - h.du.x, ez = d.z - h.du.z, e = Math.abs(ex) + Math.abs(ez); if (e > 2 * T) continue; const w = Math.hypot(ex, ez), hueco = 1.22 * T - w; if (hueco > 0) { const k = hueco * 1.8 / Math.max(0.05, w); mx += (w > 0.05 ? ex : (f.idx < h.idx ? 0.05 : -0.05)) * k; mz += ez * k; } }
+      if (!esPica(f)) for (const h of filas[f.lado ? 1 : 0]) { if (h === f || h.est !== 0 || !h.du) continue; const ex = d.x - h.du.x, ez = d.z - h.du.z, e = Math.abs(ex) + Math.abs(ez); if (e > 2.4 * T) continue; const w = Math.hypot(ex, ez), hueco = 1.45 * T - w; if (hueco > 0) { const k = hueco * 1.8 / Math.max(0.05, w); mx += (w > 0.05 ? ex : (f.idx < h.idx ? 0.05 : -0.05)) * k; mz += ez * k; } }
       d.cede = lim(d.cede, 0, 0.9 * T) * Math.exp(-dt * 0.25);
       const quieto = !libre(f, Tv) || (d.viene && !d.viene.hecho && d.viene.tL > Tv); let dx = mx - d.x, dz = mz - d.z; const q = Math.hypot(dx, dz), pisa = !!(d.par && (d.par.esq || d.par.esv)), hol = d.v > 0.02 || pisa ? 0.05 * T : 0.16 * T;
       d.lejos = pisa && q > 0.2 * T;
-      let v = quieto || q < hol ? 0 : Math.min(q > 1.5 * T || (d.dentro && q > 0.6 * T) ? PRISA : herido(f) ? VEL * 0.8 : VEL, q / T * 2.2 + 0.25) * T; d.v += (v - d.v) * Math.min(1, dt * 7); if (v === 0 && (quieto || d.v < 0.05 * T)) d.v = Math.max(0, d.v - dt * 5 * T);
+      let v = quieto || q < hol ? 0 : Math.min(q > 1.5 * T || (d.dentro && q > 0.6 * T) ? PRISA : d.lejos ? 1.55 : herido(f) ? VEL * 0.8 : VEL, q / T * 2.2 + 0.25) * T; d.v += (v - d.v) * Math.min(1, dt * 7); if (v === 0 && (quieto || d.v < 0.05 * T)) d.v = Math.max(0, d.v - dt * 5 * T);
       if (q > 0.45 * T && d.v > 0 && caidos.length) { const w = rodea(d, dx, dz, q); if (w) [dx, dz] = w; }
       if (q > 1e-4 && d.v > 0) { const s = Math.min(q, d.v * dt); d.x += dx / q * s; d.z += dz / q * s; const del = (dx * Math.sin(mira) + dz * Math.cos(mira)) / q; d.pie += (del < -0.2 ? -1 : 1) * s / T; }
       d.yaw = d.yaw == null ? f.yaw : d.yaw + lim(giro(mira - d.yaw), -4.5 * dt, 4.5 * dt);
@@ -228,7 +228,7 @@ export function crearParejas(cfg) {
       if (esPica(f) && g.du.dentro) continue;      /* al que ya está dentro, la pica no le alcanza */
       const cerca = Math.hypot(g.du.x - d.x, g.du.z - d.z) < Math.max(mide(f, g), cfg.lanza(f) || cfg.lanza(g) ? 2.3 * T : 0) + 0.6 * T, G = g.du;
       /* con un caído de por medio, primero se colocan y luego se contesta */
-      if (d.contra && Tv >= d.contra && (d.lejos || G.lejos) && Tv - d.contra < 0.8 && !esPica(f) && !esPica(g)) continue;
+      if (d.contra && Tv >= d.contra && (d.lejos || G.lejos) && Tv - d.contra < 1.2 && !esPica(f) && !esPica(g)) continue;
       if (d.contra && Tv >= d.contra) { d.contra = 0; if ((cerca || G.rodilla > Tv) && g.est === 0 && (!G.at || G.at.hecho)) { G.at = null; ataca(f, g, Tv, true); continue; } }
       if (d.at) continue;
       /* demasiado encima el uno del otro: se separan un paso antes de volver a pegar, y así caben todos los golpes */
@@ -238,8 +238,8 @@ export function crearParejas(cfg) {
       if (!libre(f, Tv) || !cerca || (d.viene && !d.viene.hecho) || (G.viene && !G.viene.hecho) || (G.at && !G.at.hecho) || !libre(g, Tv)) continue;
       /* golpe y respuesta: al que acaba de pegar le toca esperar un poco, si el otro puede contestar */
       if (!esPica(f) && !esPica(g) && !puede(f, g) && G.rival === f && (d.tAt || 0) > (G.tAt || 0) && Tv - d.tAt < 1.1) continue;
-      /* si hay un caído donde van a pelear, primero se colocan a un lado; como mucho, poco más de un segundo, y no dos veces seguidas */
-      if (d.par && G.par === d.par && (d.lejos || G.lejos) && !esPica(f) && !esPica(g)) { if (!d.par.tL || Tv - d.par.tL > 5) d.par.tL = Tv; if (Tv - d.par.tL < 1.2) continue; }
+      /* si hay un caído donde van a pelear, primero se colocan a un lado; como mucho, casi dos segundos, y no dos veces seguidas */
+      if (d.par && G.par === d.par && (d.lejos || G.lejos) && !esPica(f) && !esPica(g)) { if (!d.par.tL || Tv - d.par.tL > 3.6) d.par.tL = Tv; if (Tv - d.par.tL < 1.8) continue; }
       if (Tv >= d.espera || (puede(f, g) && Tv > d.espera - 0.7)) {
         const h = d.otro && d.otro.est === 0 && d.otro.du && libre(d.otro, Tv) && (!d.otro.du.at || d.otro.du.at.hecho) && !(d.otro.du.viene && !d.otro.du.viene.hecho) && Math.hypot(d.otro.du.x - d.x, d.otro.du.z - d.z) < mide(f, d.otro) + 0.5 * T && (puede(f, d.otro) || azar(f) < 0.4) && !(esPica(f) && d.otro.du.dentro) && !(contraPica(f, d.otro) && !d.dentro) ? d.otro : null;   /* con dos encima, reparte */
         if (h) ataca(f, h, Tv, false);

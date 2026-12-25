@@ -436,7 +436,7 @@
     }
 
     /* cuántos hombres de frente. Al llegar al choque, el muro de escudos abre hileras y ocupa su frente entero: cada uno con un rival delante */
-    const columnas = (m, u, n, F, Df) => { const c = Math.max(1, Math.min(n, Math.round(Math.sqrt(n * F / Math.max(1, Df))))); return m.abre && u.forma === 'muro' ? Math.max(c, Math.min(Math.ceil(n / 2), Math.round(F / (1.15 * TALLA)))) : c; };
+    const columnas = (m, u, n, F, Df) => { const c = Math.max(1, Math.min(n, Math.round(Math.sqrt(n * F / Math.max(1, Df))))); const k = Math.max(1, Math.round(F / (1.6 * TALLA)));   /* 25/12: hombro con hombro, dos parejas se confundían en una */ return !m.abre && !(PAREJAS && m.trab) ? c : u.forma === 'muro' ? Math.max(Math.min(c, k), Math.min(Math.ceil(n / 2), k)) : u.forma === 'linea' || u.forma === 'abierto' ? Math.min(c, k) : c; };
     const cercaRival = u => { for (const v of S.man) if (v.lado !== u.lado && vivo(v) && Math.hypot(v.x - u.x, v.y - u.y) < 34) return true; return false; };
     /* reparto en filas dentro del rectángulo: fila 0 = la primera, la que lucha */
     /* contra la falange, el bloque entero se queda donde llegan las picas (el simulador junta los rectángulos; esto es solo aspecto) */
@@ -597,7 +597,7 @@
         const F = m.F || Sim.frente(u), Df = Sim.fondo(u), c = Math.cos(pa), s = Math.sin(pa), yaw = yawDe(pa), n = m.vivos.length, roto = !vivo(u);
         m.abre = PAREJAS && !roto && u.forma === 'muro' && (lucha || cercaRival(u));
         /* trabados, el frente se queda como estaba al chocar: el que cae deja su hueco al de detrás y las hileras no se recolocan */
-        if (PAREJAS && lucha && !roto && u.forma !== 'testudo') { m.tL = Tv; if (!m.cols || m.formaL !== u.forma) { m.cols = columnas(m, u, n, Sim.frente(u), Df); m.filas = Math.ceil(n / m.cols); m.F = Sim.frente(u); m.formaL = u.forma; } }
+        if (PAREJAS && lucha && !roto && u.forma !== 'testudo') { m.tL = Tv; if (!m.cols || m.formaL !== u.forma) { m.trab = true; m.cols = columnas(m, u, n, Sim.frente(u), Df); m.trab = false; m.filas = Math.ceil(n / m.cols); m.F = Sim.frente(u); m.formaL = u.forma; } }
         else if (m.cols && (roto || u.forma !== m.formaL || Tv - m.tL > 6)) m.cols = m.F = m.filas = 0;
         if (PAREJAS) apartaDePicas(m, u, lucha && !roto, dt, salto);
         const tira = u.tirando >= 0, rapido = /^(elefantes|equites|numidas|jinetes|tesalios|general)$/.test(u.tropa);
