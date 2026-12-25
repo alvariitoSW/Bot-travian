@@ -23,7 +23,7 @@ export function datosForo(G, D) {
     peor: peor ? { id: peor.id, fam: peor.fam || peor.n, humor: peor.humor, col: peor.col, mal: peor.humor <= umbral } : null,
     edictos: [G.edictosUsados ? G.edictosUsados() : 0, F && F.edictos < 99 ? F.edictos : 0],
     fama: F && F.n ? { i: F.i, n: F.n, rom: ROMANOS[F.i - 1] || String(F.i) } : null,
-    civil
+    civil, epoca: G.epocaActiva ? G.epocaActiva() : null
   };
 }
 
@@ -57,6 +57,7 @@ export function lugaresForo(E, d, solar) {
   else L.push({ id: 'fiestas', rot: 'FIESTAS', ancla: null, va: 'fiestas', dato: 'Sin templo aún', aria: 'Las fiestas' });
   if (d.civil) L.push({ id: 'guerra', rot: 'CRISIS', ancla: null, va: 'civil', rojo: true,
     dato: d.civil.fase === 'aviso' ? 'Los ' + d.civil.fam + ' amenazan · ' + d.civil.quedan + (d.civil.quedan === 1 ? ' mes' : ' meses') : 'Los ' + d.civil.fam + ' no esperan: decide', aria: d.civil.crisis ? 'Crisis: ' + d.civil.crisis.n : 'Crisis' });
+  if (d.epoca) L.push({ id: 'epoca', rot: 'ROMA DECIDE', ancla: null, va: 'epoca', rojo: true, dato: d.epoca.d.n, aria: 'Roma decide: ' + d.epoca.d.n });
   return L;
 }
 

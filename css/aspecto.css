@@ -204,3 +204,18 @@ body.aspecto #cubos .btn.ghost { background: linear-gradient(#f3e2b4, #d8bb80); 
   #view .cod-pie { display: none; }
   #inf.hojaest, #inf.hojaest.mas { max-height: min(76vh, 680px); }
 }
+
+/* Décadas (25/12): la decisión de la época y las grandes obras */
+.ep-ops { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin: 12px 0; }
+.ep-op { display: flex; flex-direction: column; gap: 3px; min-height: 48px; padding: 10px 12px; text-align: left; border: 2px solid #8a6115; border-radius: 4px; background: #f8edcc; color: #2b1c0a; font: 15px/1.3 'EB Garamond', Georgia, serif; cursor: pointer; }
+.ep-op b { font: 700 16px/1.2 Cinzel, Georgia, serif; margin-bottom: 4px; }
+.ep-op .si { color: #2f5d1c; } .ep-op .no { color: #96230f; } .ep-op em { color: #5a4220; }
+.ep-op:hover:not(:disabled), .ep-op:focus-visible { border-color: #b8321f; box-shadow: 0 0 0 2px rgba(184, 50, 31, .35); }
+.ep-op:disabled { opacity: .6; cursor: default; }
+.ep-hoja { padding: 14px 16px; margin-bottom: 12px; } .ep-hoja h3 { margin: 0 0 6px; } .ep-pie { font-size: 15px; }
+#mbox.ro-carta .ep-fu { font-size: 14px; font-style: italic; color: var(--tinta2); }
+.ep-fila { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 4px; border-top: 1px solid rgba(60, 35, 10, .25); color: #2b1c0a; }
+.ep-fila b { display: block; font: 700 16px Cinzel, Georgia, serif; } .ep-fila small { display: block; font-size: 14px; color: #4a3a22; }
+.ep-der { text-align: right; } .ep-der .mal { color: #96230f; } .ep-der .bien { color: #2f5d1c; } .ep-bar { margin: 0 4px 10px; }
+.sv-civil.ep-lin.obra { border-color: #8a6115; color: #fbeaa8; background: rgba(50, 34, 10, .92); }
+@media (min-width: 1000px) and (min-height: 560px) and (orientation: landscape) { #mbox.ep-carta { max-width: 760px; width: 760px; } }

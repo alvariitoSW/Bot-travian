@@ -129,6 +129,7 @@ G.onEvent = function (type, p) {
   if (type === 'parar') return;   // ES20: sin reloj no hay nada que parar
   if (type === 'event') carta('<div class="yr">' + p.y + ' A.C.</div><h2>' + esc(p.t) + '</h2><p>' + esc(p.x) + '</p><div class="acts"><button class="btn" data-act="close">Continuar</button></div>');
   else if (type === 'alert') toast(p, 'bad', null, true);
+  else if (type === 'decision') epocaCarta();
   else if (type === 'log') { if (!p.mudo) { if (p.k === 'good') toast(p.x, '', null, true); else if (p.k === 'bad') toast(p.x, 'bad', null, true); } UI.dirty = true; }
   else if (type === 'dirty') UI.dirty = true;
   else if (type === 'colonos') { const d = D.COLONIAS[p.sitio]; if (d) carta('<div class="yr">COLONOS</div><h2>Han llegado a ' + esc(d.n) + '</h2><p>Los colonos esperan tu orden. Elige el lugar del foro y el arado trazará el surco sagrado.</p><div class="acts"><button class="btn ghost" data-act="close">Más tarde</button><button class="btn gold" data-act="fundar" data-v="' + p.sitio + '">Fundar ' + esc(d.n) + '</button></div>'); }
@@ -1534,8 +1535,39 @@ function cpMotivos(l, n) {
 // CE6: los bandos del Senado (familia, escaños, humor y lo que piden); los que aún no han entrado, al pie
 // RC1-F / SV3: aviso o crisis en curso, arriba del Senado: una línea que lleva a su escena (allí se decide)
 function civilHtml() {
-  const c = G.civilEstado && G.civilEstado(); if (!c) return '';
-  return '<button class="sv-civil" data-act="sent" data-v="civil">' + (c.fase === 'aviso' ? esc(c.crisis.n) + ' · ' + c.quedan + (c.quedan === 1 ? ' mes' : ' meses') : esc(c.crisis.n) + ' · decide') + '</button>';   // SV3: aviso corto; la escena y la decisión, en la pestaña de la crisis
+  const c = G.civilEstado && G.civilEstado(); if (!c) return epocaLinea();
+  return epocaLinea() + '<button class="sv-civil" data-act="sent" data-v="civil">' + (c.fase === 'aviso' ? esc(c.crisis.n) + ' · ' + c.quedan + (c.quedan === 1 ? ' mes' : ' meses') : esc(c.crisis.n) + ' · decide') + '</button>';   // SV3: aviso corto; la escena y la decisión, en la pestaña de la crisis
+}
+/* Décadas (25/12): la decisión de la época, en una carta con sus salidas; «Luego» la deja en el Senado hasta que se acabe el plazo */
+const epocaOps = a => '<div class="ep-ops">' + a.op.map(o => '<button class="ep-op" data-act="epoca" data-v="' + o.i + '"' + (o.puede ? '' : ' disabled') + '><b>' + esc(o.n) + '</b>' + o.lineas.map(l => '<span class="' + (l.b > 0 ? 'si' : l.b < 0 ? 'no' : '') + '">' + esc(l.x) + '</span>').join('') + (o.puede ? '' : '<em>No te llega el dinero</em>') + '</button>').join('') + '</div>';
+function epocaCarta() {
+  const a = G.epocaActiva(); if (!a) return;
+  modal('<i class="ro-carta-sello">' + RO_LACRE + '</i><div class="yr">' + G.yearOf(S().t) + ' A.C. · ROMA DECIDE</div><h2>' + esc(a.d.n) + '</h2><p>' + esc(a.d.texto) + '</p>' + epocaOps(a) +
+    '<div class="acts"><button class="btn ro-tinta" data-act="close">Lo pienso: quedan ' + a.quedan + (a.quedan === 1 ? ' estación' : ' estaciones') + '</button></div>', false, 'ro-carta ep-carta');
+}
+function epocaDecidida(r) {   // después de decidir: lo que hizo Roma de verdad
+  carta('<div class="yr">HAS DECIDIDO</div><h2>' + esc(r.o.n) + '</h2><p><b>Lo que pasó de verdad.</b> ' + esc(r.d.real) + '</p><p class="ep-fu">' + esc(r.d.fuente) + '</p><div class="licl"><span class="lic">licencia de juego</span> Las salidas, sus cifras y sus efectos.</div><div class="acts"><button class="btn" data-act="close">Continuar</button></div>');
+}
+// arriba del Senado: lo que espera respuesta o la gran obra en marcha, en una línea que lleva a su hoja
+function epocaLinea() {
+  const a = G.epocaActiva && G.epocaActiva(), g = G.granObras && G.granObras(); let o = '';
+  if (a) o += '<button class="sv-civil ep-lin" data-act="sent" data-v="epoca">Roma decide: ' + esc(a.d.n) + ' · ' + a.quedan + (a.quedan === 1 ? ' estación' : ' estaciones') + '</button>';
+  else if (g && g.va) o += '<button class="sv-civil ep-lin obra" data-act="sent" data-v="epoca">' + esc(g.va.o.n) + (g.va.parada ? ' · parada' : ' · faltan ' + g.va.quedan) + '</button>';
+  else if (g && g.libres.length) o += '<button class="sv-civil ep-lin obra" data-act="sent" data-v="epoca">Grandes obras: ' + g.libres.length + ' por empezar</button>';
+  return o;
+}
+function epocaVista() {
+  const a = G.epocaActiva(), g = G.granObras(); let o = '';
+  if (a) o += '<div class="ro-tabla ep-hoja"><h3>' + esc(a.d.n) + '</h3><p>' + esc(a.d.texto) + '</p>' + epocaOps(a) + '<p class="ep-pie">Si no decides en ' + a.quedan + (a.quedan === 1 ? ' estación' : ' estaciones') + ', quedará así: ' + esc(a.d.op[a.d.sin].n) + '.</p></div>';
+  if (!g || !(g.va || g.libres.length || g.hechas.length || g.cola.length)) return o || '<div class="empty sn-nada">Nada que decidir por ahora.</div>';
+  const O = D.GRANDES_OBRAS, fila = (id, der) => '<div class="ep-fila"><span><b>' + esc(O[id].n) + '</b><small>' + esc(O[id].da.charAt(0).toUpperCase() + O[id].da.slice(1)) + '</small></span>' + der + '</div>';
+  o += '<div class="sec ro-rubrica">Grandes obras de Roma</div><p class="sn-ex">Una cada vez. Se paga sola con la mitad de los denarios y los materiales que entran.</p>';
+  if (g.va) o += fila(g.va.id, '<span class="ep-der">' + (g.va.parada ? '<b class="mal">Parada: falta dinero</b>' : '<b>Faltan ' + g.va.quedan + (g.va.quedan === 1 ? ' estación' : ' estaciones') + '</b>') + '<small>−' + fmt(g.va.cuota.denarios) + ' denarios y −' + fmt(g.va.cuota.materiales) + ' materiales por estación</small></span>') +
+    '<div class="sn-bar ep-bar"><i style="width:' + Math.round(100 * (1 - g.va.quedan / g.va.o.est)) + '%"></i></div>';
+  for (const id of g.cola) o += fila(id, '<span class="ep-der"><b>Espera su turno</b></span>');
+  for (const id of g.libres) o += fila(id, '<button class="btn ro-bronce" data-act="ep-obra" data-v="' + id + '">' + (g.va ? 'Poner en espera' : 'Empezar') + '</button>');
+  for (const id of g.hechas) o += fila(id, '<span class="ep-der"><b class="bien">Terminada</b></span>');
+  return o;
 }
 // RC1-A: la fama de Roma, en dos líneas: el nivel y lo que da y cuesta
 function famaHtml() {
@@ -1759,7 +1791,7 @@ function abrirForo() {
   if (!mia(UI.city)) { const id = G.myCities().find(mia); if (!id) return false; UI.city = id; }
   return UI.foroUI.abrir();
 }
-const SEN_X = ['edictos', 'fama', 'civil', 'familia'];   // SV1: partes del Senado a las que se llega desde el Foro (sin pestaña propia)
+const SEN_X = ['edictos', 'fama', 'civil', 'familia', 'epoca'];   // SV1: partes del Senado a las que se llega desde el Foro (sin pestaña propia)
 function viewSenado() {
   const sala = G.senadoSala && G.senadoSala(), t = SEN_T.some(x => x[0] === UI.senT) || SEN_X.includes(UI.senT) ? UI.senT : 'hoy';
   if (t === 'hoy' && sala) return viewSala(sala);   // SN2: con votación abierta, la sala
@@ -1769,6 +1801,7 @@ function viewSenado() {
     if (t === 'edictos') o += c && c.owner === 'roma' && D.EDICTOS ? SVA.edictosVista({ E: D.EDICTOS, puesto: c.ed || '', espera: G.edictoEspera(c), usados: G.edictosUsados(), max: G.famaRoma ? G.famaRoma().edictos : 0, ciudad: D.CITIES[UI.city].n }) : '<div class="empty sn-nada">Elige una ciudad tuya.</div>';
     if (t === 'fama') { const F = G.famaRoma && G.famaRoma(); o += F && F.n ? SVA.famaVista(F, D.FAMA) : '<div class="empty sn-nada">Roma aún no tiene fama.</div>'; }
     if (t === 'civil') { const cv = G.civilEstado && G.civilEstado(); o += cv ? SVA.civilVista(cv, D.CIVIL) : '<div class="empty sn-nada">Roma está tranquila: ninguna crisis a la vista.</div>'; }
+    if (t === 'epoca') o += epocaVista();
     if (t === 'familia') o += svFamilia() || '<div class="empty sn-nada">Esa casa aún no está en el Senado.</div>';
     return o + pie;
   }
@@ -2136,6 +2169,8 @@ document.addEventListener('click', function (e) {
     case 'racion': if (G.setRacion(UI.city, v)) render(); break;
     case 'techar': if (G.techarBarrio(UI.city, +v)) render(); break;
     case 'imp': if (G.setImp(UI.city, el.dataset.v)) render(); break;
+    case 'epoca': { const r = G.epocaDecide(+v); if (!r.ok) { toast(r.motivo); break; } if (UI.modalOpen) closeModal(); epocaDecidida(r); G.save(); render(); break; }
+    case 'ep-obra': { const r = G.granObra(v); if (!r.ok) toast(r.motivo); G.save(); render(); break; }
     case 'civil': { const r = G.civilDecide(el.dataset.v); if (!r.ok && r.motivo) toast(r.motivo); render(); break; }   // RC1-F
     case 'edicto': { const c0 = S().cities[UI.city], r = G.setEdicto(UI.city, (c0 && c0.ed === el.dataset.v) ? null : (el.dataset.v || null)); /* RC1-H: tocar el edicto puesto lo quita */ if (!r.ok && r.motivo) toast(r.motivo); render(); break; }
     case 'ciud': if (G.darCiudadania(UI.city)) render(); break;
