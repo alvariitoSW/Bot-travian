@@ -1,6 +1,7 @@
 # Pruebas y publicar (regla del usuario, 15/12): las pruebas pasan solas en GitHub, sin usar el PC del jugador.
 # - En cada subida a cualquier rama, dos clases (usuario, 22/12): las de REGLAS mandan (en rojo, no entra) y las de PANTALLA avisan:
-#   aquí no hay tarjeta gráfica y fallan por lentitud, así que no ponen en rojo la subida. Su informe y sus capturas se guardan.
+#   aquí no hay tarjeta gráfica y pueden fallar por lentitud, así que no ponen en rojo la subida. Su informe y sus capturas se guardan.
+#   Cada parte va en su propia máquina (25/12): juntas competían por el procesador y se pisaban los tiempos.
 # - En main, si las reglas pasan, deja el juego listo en la rama «web» (se rehace entera cada vez): de ahí sale la web pública.
 # - En main, además: pone solo el número de versión y las novedades (gobierno/publicar.mjs) y pasa la liga de bots largos.
 name: Pruebas y publicar
@@ -62,9 +63,13 @@ jobs:
         run: node gobierno/jueces.mjs --rapido
 
   pantalla:
-    name: Pantalla (avisa)
+    name: Pantalla (avisa) · ${{ matrix.parte }}
     runs-on: ubuntu-latest
     continue-on-error: true
+    strategy:
+      fail-fast: false
+      matrix:
+        parte: [recorrido, guerra, polis, ordenador, logica]
     timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4
@@ -76,15 +81,16 @@ jobs:
           npm i --no-save --no-package-lock playwright@1.63.0
           npx playwright install --with-deps chromium
       - name: Jueces
-        run: node gobierno/jueces.mjs
+        run: node gobierno/jueces.mjs --parte ${{ matrix.parte }} --todo
       - name: Guardar capturas e informe
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: capturas-${{ github.sha }}
+          name: capturas-${{ matrix.parte }}-${{ github.sha }}
           path: |
             gobierno/capturas/
             gobierno/capturas-polis/
+            gobierno/capturas-ordenador/
           if-no-files-found: ignore
           retention-days: 14
 

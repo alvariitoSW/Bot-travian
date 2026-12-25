@@ -1345,6 +1345,9 @@ body.contemplando .mlabels, body.contemplando #toasts, body.contemplando #pausa 
 .sn2-tri > b { font: 700 11px var(--serif); letter-spacing: .1em; text-transform: uppercase; }
 .sn2-pie .sn2-jue b { font-size: 16px; letter-spacing: .04em; }
 .ro-pie.sn2-pie { display: flex; gap: 8px; padding-top: 6px; }
+/* apaisado (ordenador): la ley no cabe entera en 768 px y «Votar» quedaba cortado por abajo; se queda pegado al borde mientras se lee
+   (-68: #view deja 76 px de aire abajo y «sticky» cuenta desde ahí) */
+@media (orientation: landscape) { .ro-pie.sn2-pie { position: sticky; bottom: -68px; z-index: 2; } }
 .sn2-pie .sn2-pasar { flex: 0 0 104px; min-height: 56px; font-size: 14px; white-space: normal; line-height: 1.15; }
 .sn2-pie .sn2-votar { flex: 1; min-height: 56px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; }
 .sn2-votar b { font: 700 19px var(--serif); letter-spacing: .1em; text-transform: uppercase; }
