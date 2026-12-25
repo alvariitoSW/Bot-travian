@@ -107,7 +107,8 @@
   D.OBRAS = {
     termas: { n: 'Baños', fam: 'infra' }, acueducto: { n: 'Acueducto', fam: 'infra' }, cloaca: { n: 'Cloaca', fam: 'infra' }, medico: { n: 'Médico', fam: 'infra' },
     jardin: { n: 'Jardín', fam: 'infra' }, parque: { n: 'Parque', fam: 'infra' }, curia: { n: 'Curia', fam: 'politica' }, comicio: { n: 'Comicio', fam: 'politica' },
-    astillero: { n: 'Astillero', fam: 'puerto' }, faro: { n: 'Faro', fam: 'puerto' }
+    astillero: { n: 'Astillero', fam: 'puerto' }, faro: { n: 'Faro', fam: 'puerto' },
+    circo: { n: 'Circo Máximo', fam: 'politica' }, teatro: { n: 'Teatro de piedra', fam: 'politica' }, columna: { n: 'Columna de Duilio', fam: 'politica' }
   };
   for (const id in D.OBRAS) D.FAMILIA_PIEZA[id] = D.OBRAS[id].fam;
   /* CDe1-C: reglas y cargos de la ciudad nueva que tienen ficha de historia en registro.js (ministros, necesidades, revuelta, plan del Senado). */
@@ -261,7 +262,7 @@
       op: [{ n: 'Mandar la flota', efecto: { paga: 0.25, renta: [0.1, 16], humor: { mer: 10, mil: 5 } } }, { n: 'Que cada cual cuide su barco', efecto: { humor: { mer: -8 }, pueblo: -2 } }],
       real: 'En 229 a.C. Roma mandó 200 barcos. Teuta se rindió al año siguiente y aceptó pagar tributo.', fuente: 'Polibio 2.8 y 2.11–12', dictamen: 'historico' },
     { id: 'circo-flaminio', anios: [220, 217], n: 'Un circo para la plebe', texto: 'El censor Cayo Flaminio quiere un circo nuevo junto al Campo de Marte, en los prados Flaminios. Los nobles, que no lo tragan, tuercen el gesto.', sin: 1,
-      op: [{ n: 'Levantar el circo', efecto: { obra: 'circo', humor: { pue: 8, ter: -4 } } }, { n: 'Roma ya tiene uno', efecto: { humor: { pue: -4, ter: 3 } } }],
+      op: [{ n: 'Levantar el circo', efecto: { obra: 'circo', humor: { pue: 8, ter: -4 } } }, { n: 'No hace falta otro gasto', efecto: { humor: { pue: -4, ter: 3 } } }],
       real: 'Flaminio fue censor en 220 a.C. y dejó el circo y la vía Flaminia, que aún hoy sale de Roma hacia el norte. Hoy se cree que el circo era más una plaza que un estadio con gradas.', fuente: 'Livio, Períocas 20; Varrón, La lengua latina 5.154; Wiseman, «The Circus Flaminius» (1974)', dictamen: 'historico' },
     { id: 'cautivos', anios: [216, 214], n: 'Los cautivos de Cannas', texto: 'Aníbal ofrece devolver a los romanos que capturó en el campamento, a cambio de un rescate. Sus familias llenan el Foro y lloran a las puertas del Senado.', sin: 1,
       op: [{ n: 'Pagar el rescate', efecto: { paga: 0.35, min: 600, pueblo: 8, senado: -6, hombres: { hastati: 120, principes: 60 }, humor: { mil: -5 } } }, { n: 'Roma no compra soldados', efecto: { pueblo: -4, senado: 6, humor: { mil: 5 } } }],
@@ -331,7 +332,9 @@
   D.CIVICAS = { curia: [0.06, 0.08, 0.10, 0.12],      // impuestos: el consejo lleva el censo de la ciudad
     comicio: [4, 5, 6, 7],                            // felicidad: el pueblo vota en su plaza
     astillero: [0.06, 0.08, 0.10, 0.12],              // las obras de la ciudad cuestan menos: sus carpinteros de ribera trabajan también en tierra
-    faro: [0.10, 0.15, 0.20, 0.25] };                 // comercio de la ciudad: entran más barcos
+    faro: [0.10, 0.15, 0.20, 0.25],                 // comercio de la ciudad: entran más barcos
+    circo: [2, 3, 4, 6], teatro: [2, 3, 4, 6], columna: [2] };   // monumentos: felicidad, según las fases acabadas
+  D.MONUMENTO_RANGO = 4;   // rango de la ciudad (0 aldea … 4 Urbe) que abre los monumentos. Con 99 no se abre ninguno
   D.RESERVA_OBRAS = 120;   // materiales que el fondo de los vecinos nunca toca: son para las obras del jugador. Licencia de juego
   D.FELICIDAD_MIN_CRECER = 40;
   D.FELICIDAD_EDIF = { templo: 4, mercado: 2 };   // CN10: sin termas ni anfiteatro (no existían antes del 146 a.C.), su felicidad pasa al templo y al mercado

@@ -245,7 +245,77 @@ function huerto() { const m = new Malla(), a = 3.3, h = 0.5, e = 0.28;
   m.caja(-a, 0, -a, a, h, -a + e, R.toba2, 4, 0.5, 'fbxXt'); m.caja(-a, 0, a - e, a, h, a, R.toba2, 4, 0.5, 'fbxXt'); m.caja(-a, 0, -a + e, -a + e, h, a - e, R.toba2, 4, 0.5, 'xXt'); m.caja(a - e, 0, -a + e, a, h, a - e, R.toba2, 4, 0.5, 'xXt');
   for (const sx of [-1, 1]) for (const sz of [-1, 1]) { const x0 = sx > 0 ? 0.25 : -2.75, z0 = sz > 0 ? 0.25 : -2.75; m.caja(x0, 0, z0, x0 + 2.5, 0.4, z0 + 2.5, { t: R.huerto, f: R.huerto, b: R.huerto, x: R.huerto, X: R.huerto }, 2.5, 2.5, 'fbxXt'); }
   return m.geo(); }
-const HACER = { rs_templo: templo, rs_muro: muro, rs_dique: muro, rs_fondo: domus, rs_fondo3: insulaPatio, rs_patio: corral, rs_huerto: huerto, rs_taber: taber, rs_torre: torre, rs_puerta: puerta, rs_insula: insulaPatio, rs_dom: domus, rs_tabernas: tabernas };
+/* ---------- monumentos por fases (25/12/2026): la fase n enseña lo acabado hasta n (0 = la primera). Frente hacia +Z ---------- */
+/* cara de cuatro puntos (en orden alrededor) vuelta hacia la dirección dada */
+function cuad(m, p, Rg, hacia) { const n = cruz(sub(p[1], p[0]), sub(p[3], p[0])); m.poli(punto(n, hacia) < 0 ? p.slice().reverse() : p, Rg); }
+/* graderío en arco: centro (cx, cz), radio del primer escalón r0; n escalones de fondo f y alto a, del ángulo a0 al a1 (0 = +X, 90° = +Z) */
+function gradasArco(m, cx, cz, r0, n, f, a, a0, a1, seg, Rg, y0 = 0.5) {
+  const P = (r, t, y) => [cx + Math.cos(t) * r, y, cz + Math.sin(t) * r], r1 = r0 + n * f, top = y0 + n * a;
+  for (let s = 0; s < seg; s++) { const t0 = a0 + (a1 - a0) * s / seg, t1 = a0 + (a1 - a0) * (s + 1) / seg, tm = (t0 + t1) / 2, den = [-Math.cos(tm), 0, -Math.sin(tm)];
+    for (let i = 0; i < n; i++) { const r = r0 + i * f, y = y0 + i * a;
+      cuad(m, [P(r, t0, i ? y : -1), P(r, t1, i ? y : -1), P(r, t1, y + a), P(r, t0, y + a)], Rg.alza, den); cuad(m, [P(r, t0, y + a), P(r, t1, y + a), P(r + f, t1, y + a), P(r + f, t0, y + a)], Rg.pisa, [0, 1, 0]); }
+    cuad(m, [P(r1, t0, -7), P(r1, t1, -7), P(r1, t1, top + 0.6), P(r1, t0, top + 0.6)], Rg.muro, [-den[0], 0, -den[2]]);
+    cuad(m, [P(r1 - 0.4, t0, top), P(r1 - 0.4, t1, top), P(r1 - 0.4, t1, top + 0.6), P(r1 - 0.4, t0, top + 0.6)], Rg.muro, den); cuad(m, [P(r1 - 0.4, t0, top + 0.6), P(r1 - 0.4, t1, top + 0.6), P(r1, t1, top + 0.6), P(r1, t0, top + 0.6)], Rg.muro, [0, 1, 0]); }
+  for (const [t, sg] of [[a0, -1], [a1, 1]]) for (let i = 0; i < n; i++) { const r = r0 + i * f, h = [-Math.sin(t) * sg, 0, Math.cos(t) * sg]; cuad(m, [P(r, t, -7), P(r + f, t, -7), P(r + f, t, y0 + (i + 1) * a), P(r, t, y0 + (i + 1) * a)], Rg.muro, h); }
+}
+/* graderío recto de x0 a x1: el primer escalón en z, hacia fuera según sg (±1) */
+function gradasRectas(m, x0, x1, z, sg, n, f, a, Rg, y0 = 0.5) {
+  for (let i = 0; i < n; i++) { const za = z + sg * i * f, y = y0 + i * a; m.caja(x0, i ? y : -1, Math.min(za, za + sg * f), x1, y + a, Math.max(za, za + sg * f), { f: Rg.alza, b: Rg.alza, x: Rg.muro, X: Rg.muro, t: Rg.pisa }, 6, 2, (sg > 0 ? 'b' : 'f') + 't'); }
+  const zf = z + sg * n * f, top = y0 + n * a; m.caja(x0, -7, Math.min(zf, zf - sg * 0.4), x1, top + 0.6, Math.max(zf, zf - sg * 0.4), Rg.muro, 6, 4, 'fbxXt');
+  for (const [x, c] of [[x0, 'x'], [x1, 'X']]) for (let i = 0; i < n; i++) { const za = z + sg * i * f; m.caja(x, -7, Math.min(za, za + sg * f), x, y0 + (i + 1) * a, Math.max(za, za + sg * f), Rg.muro, 6, 4, c); }
+}
+function estatua(m, x, y, z, k, Rg) { m.caja(x - 0.5 * k, y, z - 0.5 * k, x + 0.5 * k, y + 1 * k, z + 0.5 * k, R.toba2, null, null); m.cil(0.42 * k, 0.3 * k, 1.5 * k, 6, x, y + k, z, Rg); m.cil(0.34 * k, 0.4 * k, 0.6 * k, 6, x, y + 2.4 * k, z, Rg); m.cil(0.2 * k, 0.16 * k, 0.5 * k, 6, x, y + 3 * k, z, Rg); m.caja(x + 0.2 * k, y + 2.5 * k, z - 0.12 * k, x + 1.1 * k, y + 2.75 * k, z + 0.12 * k, Rg, null, null); }
+function circo(fase) {
+  const m = new Malla(), XI = -38, XC = 28, RP = 10.5, seg = 12, H = Math.PI / 2, mad = { alza: R.madera, pisa: R.madera, muro: R.madera };
+  m.caja(XI - 5, -7, -RP, XC, 0.25, RP, { f: R.toba, b: R.toba, x: R.toba, X: R.toba, t: R.tierra }, 8, 7);
+  const arco = []; for (let i = 0; i <= seg; i++) { const t = -H + Math.PI * i / seg; arco.push([XC + Math.cos(t) * RP, 0.25, Math.sin(t) * RP]); } m.poli(arco, R.tierra, true);
+  /* puertas de salida (carceres): ocho vanos de madera con cornisa pintada */
+  for (let i = 0; i < 8; i++) { const z = -RP + 0.6 + i * (2 * RP - 1.2) / 8, w = (2 * RP - 1.2) / 8; m.caja(XI - 4, 0, z + 0.3, XI, 3.4, z + w - 0.3, { X: R.madera, f: R.madera, b: R.madera, x: R.madera }, null, null, 'xX'); m.caja(XI - 4.2, 0, z - 0.3, XI + 0.2, 4.2, z + 0.3, R.cal, 3, 4.2, 'fbxX'); }
+  m.caja(XI - 4.2, 0, RP - 0.9, XI + 0.2, 4.2, RP - 0.3, R.cal, 3, 4.2, 'fbxX'); m.caja(XI - 4.4, 3.4, -RP, XI + 0.4, 4.5, RP, { f: R.friso, b: R.friso, x: R.friso, X: R.friso, t: R.madera }, 4, null);
+  /* las dos metas: tres conos sobre un zócalo; entre ellas, el lomo de tierra */
+  for (const x of [-24, 24]) { m.caja(x - 1.6, 0, -1.1, x + 1.6, 1.1, 1.1, R.toba2, 3, 1.1); for (const d of [-1, 0, 1]) m.cil(0.5, 0.12, 2.8, 8, x + d, 1.1, 0, R.madera); }
+  m.caja(-22, 0.2, -0.7, 22, 0.75, 0.7, { f: R.toba2, b: R.toba2, x: R.toba2, X: R.toba2, t: R.tierra }, 5, 0.6);
+  const valla = (x0, z0, x1, z1) => { const L = Math.hypot(x1 - x0, z1 - z0), n = Math.max(1, Math.round(L / 4)); for (let i = 0; i <= n; i++) m.cil(0.13, 0.13, 1.5, 4, x0 + (x1 - x0) * i / n, 0, z0 + (z1 - z0) * i / n, R.madera); m.caja(Math.min(x0, x1) - 0.06, 1.1, Math.min(z0, z1) - 0.06, Math.max(x0, x1) + 0.06, 1.35, Math.max(z0, z1) + 0.06, R.madera, 4, 0.3); };
+  if (fase < 1) valla(XI, -RP + 0.2, XC, -RP + 0.2); if (fase < 2) { valla(XI, RP - 0.2, XC, RP - 0.2); for (let i = 0; i < seg; i++) m.cil(0.13, 0.13, 1.5, 4, arco[i][0], 0, arco[i][2], R.madera); }
+  if (fase >= 1) gradasRectas(m, XI + 1, XC, -RP, -1, 6, 1.05, 0.8, mad);
+  if (fase >= 2) { gradasRectas(m, XI + 1, XC, RP, 1, 6, 1.05, 0.8, mad); gradasArco(m, XC, 0, RP, 6, 1.05, 0.8, -H, H, seg, mad); }
+  if (fase >= 3) { for (const x of [-9, 9]) { for (const s of [-1.9, 1.9]) m.cil(0.28, 0.24, 3.6, 8, x + s, 0.7, 0, R.columna); m.caja(x - 2.6, 4.3, -0.5, x + 2.6, 4.8, 0.5, R.toba2, 4, 0.5);
+      for (let i = 0; i < 7; i++) { m.cil(0.08, 0.27, 0.35, 6, x - 2.1 + i * 0.7, 4.8, 0, R.cal); m.cil(0.27, 0.05, 0.42, 6, x - 2.1 + i * 0.7, 5.15, 0, R.cal); } }
+    m.caja(-1.2, 0.7, -0.8, 1.2, 2, 0.8, R.toba2, 2, 1.3); m.caja(-1.4, 2, -1, 1.4, 2.3, 1, R.friso, 3, null); estatua(m, -16, 0.7, 0, 1.1, R.timpano); estatua(m, 16, 0.7, 0, 1.1, R.timpano);
+    for (let x = XI + 5; x < XC; x += 10) for (const z of [-RP - 6.1, RP + 6.1]) { m.cil(0.12, 0.09, 4.4, 5, x, 5.3, z, R.madera); m.caja(x, 8.1, z - 0.05, x + 2.4, 9.5, z + 0.05, R.zocalo, null, null, 'fb'); } }
+  return m.geo();
+}
+function teatro(fase) {
+  const m = new Malla(), CZ = 3, RO = 6.6, G = Math.PI / 180, pi = { alza: R.toba2, pisa: R.cal, muro: R.toba }, n = [0, 5, 11, 11][fase], a0 = 172 * G, a1 = 368 * G;
+  m.caja(-13, -7, fase ? CZ - 6 : CZ - 13, 13, 0.1, 16.5, { f: R.toba, b: R.toba, x: R.toba, X: R.toba, t: R.tierra }, 6, 7);
+  const co = [], ci = []; for (let i = 0; i < 24; i++) { const t = i / 24 * Math.PI * 2; co.push([Math.cos(t) * RO, 0.22, CZ + Math.sin(t) * RO]); ci.push([Math.cos(t) * (RO - 0.6), 0.3, CZ + Math.sin(t) * (RO - 0.6)]); } m.poli(co, R.cal, true); m.poli(ci, R.tierra, true);
+  m.cil(0.7, 0.6, 1, 8, 0, 0.3, CZ, R.toba2); m.caja(-0.8, 1.3, CZ - 0.8, 0.8, 1.5, CZ + 0.8, R.cal, null, null);      // altar de Dioniso
+  if (n) gradasArco(m, 0, CZ, RO + 0.8, n, 1.12, 0.78, a0, a1, 22, pi);
+  else { for (let i = 0; i < 3; i++) for (const s of [-1, 1]) m.caja(s > 0 ? 1.2 : -7.2, 0, CZ - 8.2 - i * 1.5, s > 0 ? 7.2 : -1.2, 0.6 + i * 0.5, CZ - 7.4 - i * 1.5, R.madera, 3, 0.8); }
+  /* escaleras: calles que parten las gradas */
+  if (n) for (let k = 1; k < 6; k++) { const t = a0 + (a1 - a0) * k / 6, c = Math.cos(t), s = Math.sin(t), P = (r, u, y) => [c * r - s * u, y, CZ + s * r + c * u];
+    for (let i = 0; i < n; i++) { const r = RO + 0.8 + i * 1.12, y = 0.5 + i * 0.78; for (const [q, h] of [[0, 0.39], [0.56, 0.8]]) { cuad(m, [P(r + q - 0.56, -0.5, y), P(r + q - 0.56, 0.5, y), P(r + q - 0.56, 0.5, y + h), P(r + q - 0.56, -0.5, y + h)], R.toba, [-c, 0, -s]); cuad(m, [P(r + q - 0.56, -0.5, y + h), P(r + q - 0.56, 0.5, y + h), P(r + q, 0.5, y + h), P(r + q, -0.5, y + h)], R.toba, [0, 1, 0]); } } }
+  if (fase < 3) { m.caja(-8, 0, 12, 8, 4.2, 15.5, R.madera, 4, 4.2); m.caja(-8.3, 4.2, 11.7, 8.3, 4.5, 15.8, R.madera, 4, 0.4); for (const x of [-4.5, 0, 4.5]) m.caja(x - 0.9, 0, 11.93, x + 0.9, 2.8, 12, R.oscuro, null, null, 'b'); }
+  else { /* escena de piedra: proscenio con columnas delante y piso alto detrás, con tejado */
+    m.caja(-11, 0, 12.6, 11, 7.2, 16.4, R.cal, 5, 4); m.caja(-11.3, 6.6, 12.3, 11.3, 7.2, 16.7, R.friso, 4, null, 'fbxX'); { const g = [[-11.6, 7.2, 12], [11.6, 7.2, 12], [11.6, 8.9, 14.5], [-11.6, 8.9, 14.5]], b = [[-11.6, 7.2, 17], [11.6, 7.2, 17], [11.6, 8.9, 14.5], [-11.6, 8.9, 14.5]]; m.poli(g, R.teja, true); m.poli(b, R.teja, true); for (const s of [-1, 1]) cuad(m, [[s * 11, 7.2, 12.3], [s * 11, 7.2, 16.7], [s * 11, 8.8, 14.5], [s * 11, 8.8, 14.5]].slice(0, 3).concat([[s * 11, 8.0, 13.4]]), R.cal, [s, 0, 0]); }
+    m.caja(-10, 3.4, 10.4, 10, 3.9, 12.6, { b: R.friso, x: R.friso, X: R.friso, f: R.friso, t: R.madera }, 4, null); for (let i = 0; i <= 10; i++) m.cil(0.3, 0.26, 3.4, 8, -9.6 + i * 1.92, 0, 10.8, R.columna);
+    for (const x of [-7, -2.4, 2.4, 7]) m.caja(x - 1, 3.95, 12.53, x + 1, 6.2, 12.6, R.oscuro, null, null, 'b'); m.caja(-9.8, 0, 12.53, 9.8, 3.4, 12.6, R.oscuro, null, null, 'b');
+    for (const s of [-1, 1]) estatua(m, s * 12.4, 0.1, 9.6, 1.2, R.columna); }
+  return m.geo();
+}
+/* columna rostrada: basa de tres gradas, fuste de toba y tres pares de espolones de bronce; encima, la estatua */
+function columnaD() {
+  const m = new Malla(), br = R.timpano; m.caja(-3, -4, -3, 3, 0.5, 3, R.toba, 3, 4); m.caja(-2.4, 0.5, -2.4, 2.4, 1, 2.4, R.toba2, 3, 0.6); m.caja(-1.5, 1, -1.5, 1.5, 3.2, 1.5, R.cal, 3, 2.2); m.caja(-1.8, 3.2, -1.8, 1.8, 3.6, 1.8, R.toba2, 3, 0.5);
+  m.cil(0.95, 0.8, 9.4, 14, 0, 3.6, 0, R.columna); m.cil(0.8, 1.25, 0.5, 14, 0, 13, 0, R.columna); m.caja(-1.35, 13.5, -1.35, 1.35, 13.95, 1.35, R.toba2, 3, 0.5); estatua(m, 0, 13.95, 0, 1.15, br);
+  for (const y of [5.2, 7.9, 10.6]) for (const s of [-1, 1]) { const b = [s * 0.75, y], P = [[b[0], y, -0.55], [b[0], y, 0.55], [b[0], y + 1.1, 0.55], [b[0], y + 1.1, -0.55]], q = [[s * 2.6, y + 0.1, -0.08], [s * 2.6, y + 0.1, 0.08], [s * 2, y + 1.35, 0.08], [s * 2, y + 1.35, -0.08]];
+    cuad(m, [P[1], q[1], q[2], P[2]], R.madera, [0, 0, 1]); cuad(m, [P[0], q[0], q[3], P[3]], R.madera, [0, 0, -1]); cuad(m, [P[3], P[2], q[2], q[3]], br, [0, 1, 0]); cuad(m, [P[0], P[1], q[1], q[0]], br, [0, -1, 0]); cuad(m, q, br, [s, 0, 0]);
+    for (const d of [0.05, 0.4]) m.caja(Math.min(s * 2.2, s * 3.1), y + d, -0.16, Math.max(s * 2.2, s * 3.1), y + d + 0.16, 0.16, br, null, null, 'fbxXt'); }
+  return m.geo();
+}
+/* piezas de los monumentos por fase: MONUMENTO[tipo][fase] */
+export const MONUMENTO = { circo: [0, 1, 2, 3].map(i => 'rs_circo' + i), teatro: [0, 1, 2, 3].map(i => 'rs_teatro' + i), columna: ['rs_columna'] };
+const HACER = { rs_columna: columnaD, ...Object.fromEntries([0, 1, 2, 3].flatMap(i => [['rs_circo' + i, () => circo(i)], ['rs_teatro' + i, () => teatro(i)]])),
+ rs_templo: templo, rs_muro: muro, rs_dique: muro, rs_fondo: domus, rs_fondo3: insulaPatio, rs_patio: corral, rs_huerto: huerto, rs_taber: taber, rs_torre: torre, rs_puerta: puerta, rs_insula: insulaPatio, rs_dom: domus, rs_tabernas: tabernas };
 const hechas = new Map();
 export function pieza(k) {
   if (hechas.has(k)) return hechas.get(k); const f = HACER[k]; if (!f) return null;

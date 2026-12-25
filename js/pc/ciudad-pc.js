@@ -21,7 +21,7 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const mil = n => Math.round(n).toLocaleString('es-ES');
 
-/* familias de obras para el teclado (1-7). Solo se enseñan las piezas que existen en ciudad.js */
+/* familias de obras para el teclado (1-8). Solo se enseñan las piezas que existen en ciudad.js */
 const FAMILIAS = [
   ['Barrios', ['compitum', 'jardin', 'parque']],
   ['Agua y salud', ['fuente', 'cloaca', 'termas', 'medico', 'acueducto', 'dique', 'zanja']],
@@ -29,7 +29,8 @@ const FAMILIAS = [
   ['Materiales', ['aserradero', 'cantera', 'mina', 'almacen']],
   ['Comercio', ['mercado', 'taller', 'muelle', 'astillero', 'faro']],
   ['Templos y saber', ['templo', 'escuela', 'curia', 'comicio']],
-  ['Ejército', ['cuartel', 'establo', 'herreria']]
+  ['Ejército', ['cuartel', 'establo', 'herreria']],
+  ['Monumentos', ['circo', 'teatro', 'columna']]
 ].map(([n, ids]) => [n, ids.filter(id => CI.EDIF[id])]);
 const RECS = { denarios: ['D', 'Denarios'], grano: ['G', 'Grano'], materiales: ['M', 'Materiales'], hierro: ['H', 'Hierro'] };
 
@@ -98,22 +99,24 @@ function motivoTxt(m, bid) {
 const noCabe = k => { const r = Object.keys(k || {}).find(r => G.capDe && k[r] > G.capDe(r)); return r ? 'Cuesta ' + mil(k[r]) + ' ' + RECS[r][1].toLowerCase() + ' y solo te caben ' + mil(G.capDe(r)) + ': levanta o mejora un almacén' : ''; };
 const faltaTxt = (f, coste) => noCabe(coste) || 'Faltan ' + Object.keys(f).map(r => mil(f[r]) + ' ' + (RECS[r] ? RECS[r][1].toLowerCase() : r)).join(' y ');
 /* cuándo se abre una pieza: el juego lo mira al cerrar el mes, por las plazas que hay en las casas */
-const abreTxt = id => { const n = CI.EDIF[id].desde, hay = CI.poblacion(Eh()); return hay >= n ? 'Se abre al pasar la estación' : 'Se abre con casas para ' + mil(n) + ' vecinos (hay para ' + mil(hay) + ')'; };
+const abreTxt = id => { if (CI.EDIF[id].monumento) return G.monumentoFalta(cid(), id) || 'No es de esta ciudad'; const n = CI.EDIF[id].desde, hay = CI.poblacion(Eh()); return hay >= n ? 'Se abre al pasar la estación' : 'Se abre con casas para ' + mil(n) + ' vecinos (hay para ' + mil(hay) + ')'; };
 const estTxt = n => G.estTxt ? G.estTxt(n) : n + ' estaciones';
 /* lo que dan la curia, el comicio, el astillero y el faro, con su número; n = mejoras */
 const CIV_TXT = { curia: v => '+' + Math.round(v * 100) + ' % de impuestos', comicio: v => '+' + v + ' de felicidad', astillero: v => 'Las obras cuestan un ' + Math.round(v * 100) + ' % menos', faro: v => '+' + Math.round(v * 100) + ' % de comercio' };
-const civTxt = (id, n) => D.CIVICAS[id] ? CIV_TXT[id](D.CIVICAS[id][Math.min(3, n || 0)]) : '';
+for (const k of ['circo', 'teatro', 'columna']) CIV_TXT[k] = CIV_TXT.comicio;
+const fasesDe = id => CI.EDIF[id].fases || null;
+const civTxt = (id, n) => D.CIVICAS[id] ? CIV_TXT[id](D.CIVICAS[id][Math.min(D.CIVICAS[id].length - 1, n || 0)]) : '';
 const costeTxt = k => Object.keys(k || {}).filter(r => k[r] > 0).map(r => mil(k[r]) + ' ' + (RECS[r] ? RECS[r][1].toLowerCase() : r)).join(' · ') || 'gratis';
 function pintaTira() {
   const E = Eh(); if (!E) { tira.innerHTML = ''; return; }
   if (!minis && vista.listo) { try { minis = vista.miniaturas(); } catch (e) { minis = {}; } }
   let h = '<div class="fams">' + FAMILIAS.map(([n], i) => '<button type="button" data-f="' + i + '"' + (i === familia ? ' class="on"' : '') + '><kbd>' + (i + 1) + '</kbd>' + esc(n) + '</button>').join('') + '</div>';
   if (familia >= 0 && !modo) {      // al colocar, las cartas se quitan: tapaban media ciudad
-    h += '<div class="cartas">' + FAMILIAS[familia][1].filter(id => !CI.EDIF[id].terreno || CI.EDIF[id].terreno === E.terreno).map(id => { const P = CI.EDIF[id], ab = E.abiertas.includes(id), img = minis && minis[id], i = ab ? G.piezaInfo(cid(), id) : null, no = !ab ? abreTxt(id) : i && (i.motivo ? motivoTxt(i.motivo, P.bid) : i.falta ? faltaTxt(i.falta, i.coste) : '');
+    h += '<div class="cartas">' + FAMILIAS[familia][1].filter(id => (!CI.EDIF[id].terreno || CI.EDIF[id].terreno === E.terreno) && (!CI.EDIF[id].monumento || G.monumentoFalta(cid(), id) !== null)).map(id => { const P = CI.EDIF[id], ab = E.abiertas.includes(id), img = minis && minis[id], i = ab ? G.piezaInfo(cid(), id) : null, no = !ab ? abreTxt(id) : i && (i.motivo ? motivoTxt(i.motivo, P.bid) : i.falta ? faltaTxt(i.falta, i.coste) : '');
       const n = E.edificios.filter(e => e.tipo === id).length;
       return '<button type="button" class="carta' + (no ? ' cerrada' : '') + (modo && modo.id === id ? ' on' : '') + '" data-pz="' + id + '"' + (no ? ' aria-disabled="true" data-no="' + esc(no) + '"' : '') + '>' +
-        (img ? '<img src="' + img + '" alt="">' : '<span class="sinimg">' + esc(P.nombre[0]) + '</span>') + '<b>' + esc(P.nombre) + (n ? ' <i>· ' + n + '</i>' : '') + '</b>' + (i ? '<small>' + esc(costeTxt(i.coste)) + ' · ' + esc(estTxt(i.est)) + '</small>' : '') + (no ? '<small class="no">' + esc(no) + '</small>' : '') +
-        '<em>' + esc(P.que) + (civTxt(id) ? '. ' + civTxt(id, Math.max(0, ...E.edificios.filter(e => e.tipo === id).map(e => e.mejora || 0))) : '') + '</em></button>'; }).join('') + '</div>';
+        (img ? '<img src="' + img + '" alt="">' : '<span class="sinimg">' + esc(P.nombre[0]) + '</span>') + '<b>' + esc(P.nombre) + (n ? ' <i>·\u00a0' + n + '</i>' : '') + '</b>' + (i ? '<small>' + esc(costeTxt(i.coste)) + ' · ' + esc(estTxt(i.est)) + '</small>' : '') + (no ? '<small class="no">' + esc(no) + '</small>' : '') +
+        '<em>' + esc(P.que) + (P.fases && P.fases.length > 1 ? '. Se hace en ' + P.fases.length + ' fases' : '') + (civTxt(id) ? '. ' + civTxt(id, Math.max(0, ...E.edificios.filter(e => e.tipo === id).map(e => e.mejora || 0))) : '') + '</em></button>'; }).join('') + '</div>';
   }
   if (tira._h !== h) { tira._h = h; tira.innerHTML = h; }
 }
@@ -197,14 +200,14 @@ const obraNombre = q => { const P = q.pieza && CI.EDIF[q.pieza]; return (P ? P.n
 function trozoEdif(e) {
   const P = CI.EDIF[e.tipo], c = ciudad(); if (!P) return '';
   const q = c.obras.find(o => o.eid === e.id), quieto = !!(e.obra || e.ruina || q);
-  let h = '<h2>' + esc(P.nombre) + '</h2><div class="sub">' + (e.obra ? 'En obra' : e.ruina ? 'En ruinas' : (e.mejora ? 'Mejorado ' + e.mejora + (e.mejora === 1 ? ' vez' : ' veces') + ' de 3' : P.bid && c.b[P.bid] ? 'La ciudad tiene nivel ' + c.b[P.bid] + ' de ' + D.MAX_LVL : 'Sin mejoras')) + '</div><p>' + esc(P.que) + '.</p>';
-  if (civTxt(e.tipo)) h += fila('Da a la ciudad', civTxt(e.tipo, e.mejora)) + ((e.mejora || 0) < 3 ? fila('Con otra mejora', civTxt(e.tipo, (e.mejora || 0) + 1)) : '');
+  let h = '<h2>' + esc(P.nombre) + '</h2><div class="sub">' + (e.obra ? 'En obra' : e.ruina ? 'En ruinas' : P.fases ? (P.fases.length > 1 ? 'Fase ' + ((e.mejora || 0) + 1) + ' de ' + P.fases.length + ': ' : '') + (P.fases.length > 1 ? P.fases[e.mejora || 0].toLowerCase() : P.fases[0]) : (e.mejora ? 'Mejorado ' + e.mejora + (e.mejora === 1 ? ' vez' : ' veces') + ' de 3' : P.bid && c.b[P.bid] ? 'La ciudad tiene nivel ' + c.b[P.bid] + ' de ' + D.MAX_LVL : 'Sin mejoras')) + '</div><p>' + esc(P.que) + '.</p>';
+  if (civTxt(e.tipo)) h += fila('Da a la ciudad', civTxt(e.tipo, e.mejora)) + ((e.mejora || 0) < CI.topeMejora(e.tipo) ? fila(P.fases ? 'Con la fase siguiente' : 'Con otra mejora', civTxt(e.tipo, (e.mejora || 0) + 1)) : '');
   if (P.radio) h += fila('Casas a su alcance', CI.casasEnRadio(Eh(), e.tipo, e.x, e.z, e.mejora || 0));
-  if (q) return h + '<p class="estado">Se está mejorando: acaba en ' + esc(estTxt(G.estaciones(q.t1 - S().t))) + '.</p>';
+  if (q) return h + '<p class="estado">' + (P.fases ? 'La fase siguiente está en obra' : 'Se está mejorando') + ': acaba en ' + esc(estTxt(G.estaciones(q.t1 - S().t))) + '.</p>';
   if (e.obra) return h + '<p class="estado">La obra aún no ha acabado. Pasa la estación.</p>';
   const m = G.mejoraInfo(cid(), e.id);
-  if (m && (m.max || m.motivo === 'Ya está al máximo')) h += '<p class="estado">Ya está al máximo.</p>';
-  else if (m) h += boton('data-mejora="' + e.id + '"', 'Mejorar', costeTxt(m.coste) + ' · ' + estTxt(m.est) + (P.radio ? ' · llega más lejos' : ' · da más'), m.motivo ? motivoTxt(m.motivo, P.bid) : m.falta ? faltaTxt(m.falta, m.coste) + '.' : '');
+  if (m && (m.max || m.motivo === 'Ya está al máximo')) h += '<p class="estado">' + (P.fases ? 'Está acabado.' : 'Ya está al máximo.') + '</p>';
+  else if (m) h += boton('data-mejora="' + e.id + '"', P.fases ? 'Siguiente fase: ' + P.fases[(e.mejora || 0) + 1].toLowerCase() : 'Mejorar', costeTxt(m.coste) + ' · ' + estTxt(m.est) + (P.radio ? ' · llega más lejos' : ' · da más'), m.motivo ? motivoTxt(m.motivo, P.bid) : m.falta ? faltaTxt(m.falta, m.coste) + '.' : '');
   if (!quieto) h += '<div class="par">' + boton('data-mueve="' + e.id + '"', 'Cambiar de sitio', 'Gratis', '', 'gris') + (e.tipo === 'compitum' ? '' : boton('data-derriba="' + e.id + '"', 'Derribar', 'No devuelve nada', '', 'gris')) + '</div>';
   return h;
 }
@@ -215,7 +218,7 @@ function trozoForo() {
 }
 function trozoObras(c) {
   const n = G.huecosObra(c), l = c.obras || [];
-  return '<h3>Obras · ' + l.length + ' de ' + n + (n === 1 ? ' cuadrilla' : ' cuadrillas') + '</h3>' + (l.length ? '<ul class="lista">' + l.map(q => '<li><b>' + esc(obraNombre(q)) + '</b><span>' + esc(estTxt(G.estaciones(q.t1 - S().t))) + '</span></li>').join('') + '</ul>' : '<p>Ninguna en marcha. Elige una familia de obras abajo (teclas 1 a 7).</p>');
+  return '<h3>Obras · ' + l.length + ' de ' + n + (n === 1 ? ' cuadrilla' : ' cuadrillas') + '</h3>' + (l.length ? '<ul class="lista">' + l.map(q => '<li><b>' + esc(obraNombre(q)) + '</b><span>' + esc(estTxt(G.estaciones(q.t1 - S().t))) + '</span></li>').join('') + '</ul>' : '<p>Ninguna en marcha. Elige una familia de obras abajo (teclas 1 a ' + FAMILIAS.length + ').</p>');
 }
 function trozoMuralla() {
   const E = Eh(), m = G.murallaInfo(cid()), f = E.muralla.fase || 0, que = ['sin muralla', 'empalizada de madera', 'muralla de piedra'][f] || 'muralla de piedra con torres'; let h = '<h3>Muralla</h3>' + fila('Ahora', que);
@@ -316,6 +319,23 @@ function trozoGobierno() {
   const es = G.edictoEspera(c); h += '<h3>Edicto de la ciudad</h3><p class="ayuda junto">Uno por ciudad. Se puede cambiar una vez al año.' + (es ? ' Faltan ' + es + (es === 1 ? ' mes.' : ' meses.') : '') + '</p><div class="ops una">' +
     Object.keys(D.EDICTOS).map(k => op('data-edicto="' + k + '"', c.ed === k, D.EDICTOS[k].n, D.EDICTOS[k].d, es ? 'Aún no se puede cambiar.' : '')).join('') + op('data-edicto=""', !c.ed, 'Sin edicto', 'Todo como siempre.', es ? 'Aún no se puede cambiar.' : '') + '</div>';
   h += '<h3>Casas de los vecinos</h3><p class="ayuda junto">Los vecinos usan tus materiales para mejorar sus casas. Nunca bajan de ' + mil(D.RESERVA_OBRAS) + ' en tu almacén.</p><div class="ops">' + op('data-fondo="1"', !c.sinFondo, 'Darles materiales', 'Las casas suben de nivel') + op('data-fondo="0"', !!c.sinFondo, 'Guardarlos', 'Las casas no suben') + '</div>';
+  h += trozoGrandesObras();
+  return h;
+}
+
+/* grandes obras de Roma (campaña larga): las empieza y las para el Senado; se pagan solas cada estación */
+function trozoGrandesObras() {
+  const ep = G.epocaActiva && G.epocaActiva(), pide = ep ? '<h3>Roma tiene que decidir</h3>' + boton('data-epoca="1"', ep.d.n, (ep.quedan === 1 ? 'Queda 1 estación' : 'Quedan ' + ep.quedan + ' estaciones') + ' para decidir') : '';
+  return pide + trozoObrasRoma();
+}
+function trozoObrasRoma() {
+  const g = G.granObras && G.granObras(), O = D.GRANDES_OBRAS; if (!g || !(g.va || g.libres.length || g.hechas.length || g.cola.length)) return '';
+  const est = n => n + (n === 1 ? ' estación' : ' estaciones'), may = t => t.charAt(0).toUpperCase() + t.slice(1);
+  let h = '<h3>Grandes obras de Roma</h3><p class="ayuda junto">Una cada vez. Se pagan solas, estación a estación. Todavía no se ven en la ciudad.</p>';
+  if (g.va) h += fila(g.va.o.n, g.va.pausa ? 'Parada por ti' : g.va.parada ? 'Parada: faltan recursos' : 'Faltan ' + est(g.va.quedan)) + '<p class="ayuda junto">Cada estación: ' + esc(costeTxt(g.va.cuota)) + '. Al acabar: ' + esc(g.va.o.da) + '.</p>' + boton('data-gopausa="1"', g.va.pausa ? 'Seguir la obra' : 'Parar la obra', g.va.pausa ? 'Vuelve a pagarse sola' : 'No se paga mientras esté parada', '', 'gris');
+  for (const k of g.cola) h += fila(O[k].n, 'Espera su turno');
+  for (const k of g.libres) h += boton('data-gobra="' + k + '"', (g.va ? 'Poner en espera: ' : 'Empezar: ') + O[k].n, may(O[k].da) + ' · ' + est(O[k].est), '', 'gris');
+  for (const k of g.hechas) h += fila(O[k].n, 'Terminada');
   return h;
 }
 
@@ -362,7 +382,7 @@ function ordenes(e) {
   if (d('mejor')) { const s = G.mejorSitio(id, modo.id); if (!s) aviso('No hay ningún sitio libre para eso. Derriba o cambia de sitio algo.', true); else { vista.mirar(s[0], s[1]); mover(s[0], s[1]); } return true; }
   if (d('aqui')) { ponerEn(modo.x, modo.z); return true; }
   if (d('cancela')) { salir(); pintaTira(); return true; }
-  if ((q = d('mejora'))) { r = G.mejorarPieza(id, +q.mejora); hecho(r.ok ? 'Mejora en marcha.' : motivoTxt(r.motivo), !r.ok); return true; }
+  if ((q = d('mejora'))) { r = G.mejorarPieza(id, +q.mejora); hecho(r.ok ? 'Obra en marcha.' : motivoTxt(r.motivo), !r.ok); return true; }
   if ((q = d('mueve'))) { const x = Eh().edificios.find(p => p.id === +q.mueve); if (x) empezarMover(x); return true; }
   if ((q = d('derriba'))) { const x = Eh().edificios.find(p => p.id === +q.derriba); if (x) abreVentana({ titulo: 'Derribar ' + CI.EDIF[x.tipo].nombre.toLowerCase(), texto: 'Se pierde el edificio y no se recupera lo que costó.', botones: [
     { t: 'Dejarlo como está', pri: true, fn: cierraVentana }, { t: 'Derribarlo', fn: () => { cierraVentana(); const w = G.derribarPieza(id, x.id); if (w.ok) ficha = null; hecho(w.ok ? 'Derribado.' : w.motivo, !w.ok); } }] }); return true; }
@@ -373,6 +393,9 @@ function ordenes(e) {
   if ((q = d('rac'))) { r = G.setRacion(id, q.rac); hecho(r ? 'Ración cambiada.' : 'No se ha podido.', !r); return true; }
   if ((q = d('fiesta'))) { r = G.hacerFiesta(id, q.fiesta); hecho(r ? D.FIESTAS[q.fiesta].n + ': el pueblo lo celebra.' : 'No se ha podido.', !r); return true; }
   if ((q = d('edicto'))) { r = G.setEdicto(id, q.edicto || null); hecho(r.ok ? (q.edicto ? 'Edicto: ' + D.EDICTOS[q.edicto].n + '.' : 'Sin edicto.') : r.motivo + '.', !r.ok); return true; }
+  if (d('epoca')) { epocaLuego = ''; pintaSuceso(); return true; }
+  if ((q = d('gobra'))) { r = G.granObra(q.gobra); hecho(r.ok ? D.GRANDES_OBRAS[q.gobra].n + ': en marcha o a la espera de su turno.' : r.motivo + '.', !r.ok); return true; }
+  if ((q = d('gopausa'))) { r = G.granObraPausa(); hecho(r ? 'Hecho.' : 'No hay ninguna obra en marcha.', !r); return true; }
   if ((q = d('fondo'))) { G.fondoVecinos(id, q.fondo === '1'); hecho(q.fondo === '1' ? 'Los vecinos vuelven a mejorar sus casas.' : 'Guardas los materiales para tus obras.'); return true; }
   return false;
 }
@@ -436,7 +459,9 @@ function pasar() {
   panel._h = ''; pintaPanel(); pintaTira(); pintaBarra(); pintaSuceso();
 }
 
-/* ---------- sucesos por decidir (batalla, incendio): ventana del marco ---------- */
+/* ---------- sucesos por decidir (batalla, incendio, decisión de Roma): ventana del marco ---------- */
+let decidido = null, epocaLuego = '';      // lo último que ha decidido Roma, para contarlo; y la decisión que se ha dejado para luego
+G.onEvent = (t, p) => { if (t === 'decidida' && p) decidido = p; };      // se acabó el plazo y se decidió sola
 function pintaSuceso() {
   if (ventana) return marco.suceso(ventana);
   const s = S(), pb = s.pending && s.pending[0];
@@ -456,6 +481,13 @@ function pintaSuceso() {
     nota: 'Una fiesta cuesta ' + mil(fi.coste) + ' denarios: +' + D.FAVOR_DIOS.fiesta + ' de favor del dios y el pueblo contento.',
     botones: [{ t: 'Celebrar la fiesta', pri: true, off: !fi.puede, fn: () => { const r = G.celebrar(true); aviso(r && r.ok ? '¡Fiesta en ' + fi.nombre + '!' : (r && r.motivo) || 'No se pudo.', !(r && r.ok)); guarda(); panel._h = ''; pintaSuceso(); } },
       { t: 'Sin fiesta', fn: () => { G.celebrar(false); guarda(); pintaSuceso(); } }] });
+  if (decidido) { const r = decidido; return marco.suceso({ titulo: r.o.n, texto: 'Lo que pasó de verdad. ' + r.d.real, nota: r.d.fuente + '. Las salidas y sus cifras son del juego.', botones: [{ t: 'Continuar', pri: true, fn: () => { decidido = null; pintaSuceso(); } }] }); }
+  const ep = G.epocaActiva && G.epocaActiva();
+  const claveEp = ep && ep.d.id + (ep.quedan <= 1 ? '!' : '');      // se puede dejar para luego; la última estación se pregunta una vez más
+  if (ep && epocaLuego !== claveEp) { const ult = ep.quedan <= 1;
+    return marco.suceso({ titulo: 'Roma decide: ' + ep.d.n, texto: ep.d.texto, nota: (ult ? 'Es la última estación para decidir. ' : 'Quedan ' + ep.quedan + ' estaciones. ') + 'Si no decides, quedará así: ' + ep.d.op[ep.d.sin].n + '.',
+      botones: ep.op.map((o, k) => ({ t: o.n, d: o.lineas.map(l => l.x).join(' · ') + (o.puede ? '' : ' · No te llega el dinero'), pri: !k, off: !o.puede, fn: () => { const r = G.epocaDecide(o.i); if (!r.ok) { aviso(r.motivo + '.', true); return; } decidido = r; guarda(); panel._h = ''; pintaPanel(); pintaBarra(); pintaSuceso(); } }))
+        .concat([{ t: 'Decidir más tarde', fn: () => { epocaLuego = claveEp; panel._h = ''; pintaPanel(); pintaSuceso(); } }]) }); }
   const tr = G.tributoPendiente && G.tributoPendiente();
   if (tr && tributoLuego !== s.tributo.anio) { const f = tr.falta, op = tr.opciones.tributo, hum = op.humor || 0;
     const paga = k => () => { const r = G.resolverTributo(k); hecho(r.ok ? 'Las tropas cobran.' : r.motivo + '.', !r.ok); pintaSuceso(); };
