@@ -4,6 +4,10 @@
 (function (root) {
   'use strict';
   const NOVEDADES = [
+    { v: 217, fecha: '25/12/2026', cosas: [
+      'Entre el 240 y el 150 a.C. Roma tiene 17 decisiones de verdad: los cautivos de Cannas, los piratas de Teuta, la peste…',
+      'Cada decisión te cuenta después lo que hizo Roma en realidad, con su fuente.',
+      'Diez grandes obras para gastar lo que sobra: el Circo Flaminio, el puerto del Tíber, la vía Emilia y otras.'] },
     { v: 216, fecha: '25/12/2026', cosas: [
       'La Curia sube los impuestos, el Comicio alegra al pueblo, el Astillero abarata las obras y el Faro mejora el comercio. Antes no daban nada.',
       'El rango de la ciudad sale de los vecinos que viven en ella, y llegar a Urbe cuesta más.',
