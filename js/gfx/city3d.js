@@ -99,7 +99,8 @@ function material(p, o = {}) {
 const ligeras = new Map();
 function ligera(clave, diagMin, areaFrac = 0) {
   const id = clave + '|' + diagMin + '|' + areaFrac; if (ligeras.has(id)) return ligeras.get(id);
-  const st = pieza(clave), par = [], idv = new Map(), tri = [], f = x => { while (par[x] !== x) { par[x] = par[par[x]]; x = par[x]; } return x; };
+  /* las piezas indexadas (tools/indexar_static.mjs) se abren antes: aquí se leen los triángulos de tres en tres vértices. Sin esto, de lejos salían casas y murallas arrugadas */
+  const st0 = pieza(clave), st = { ...st0, parts: st0.parts.map(p => p.geo.index ? { ...p, geo: p.geo.toNonIndexed() } : p) }, par = [], idv = new Map(), tri = [], f = x => { while (par[x] !== x) { par[x] = par[par[x]]; x = par[x]; } return x; };
   st.parts.forEach((p, pi) => { const A = p.geo.attributes.position.array; for (let i = 0; i + 8 < A.length; i += 9) { const v = [0, 3, 6].map(k => { const key = Math.round(A[i + k] * 50) + ',' + Math.round(A[i + k + 1] * 50) + ',' + Math.round(A[i + k + 2] * 50); let n = idv.get(key); if (n === undefined) { n = par.length; par.push(n); idv.set(key, n); } return n; }); par[f(v[1])] = f(v[0]); par[f(v[2])] = f(v[0]);
     const ax = A[i + 3] - A[i], ay = A[i + 4] - A[i + 1], az = A[i + 5] - A[i + 2], bx = A[i + 6] - A[i], by = A[i + 7] - A[i + 1], bz = A[i + 8] - A[i + 2]; tri.push({ pi, i: i / 3, v: v[0], area: Math.hypot(ay * bz - az * by, az * bx - ax * bz, ax * by - ay * bx) }); } });
   const caja = new Map(); for (const t of tri) { const c = f(t.v), A = st.parts[t.pi].geo.attributes.position.array; let b = caja.get(c); if (!b) caja.set(c, b = [1e9, 1e9, 1e9, -1e9, -1e9, -1e9]); for (let k = t.i * 3; k < t.i * 3 + 9; k += 3) for (let d = 0; d < 3; d++) { b[d] = Math.min(b[d], A[k + d]); b[d + 3] = Math.max(b[d + 3], A[k + d]); } }
@@ -146,7 +147,7 @@ class Lote {
     for (const v of nv) { for (const m of v.mallas) m.count = v.n; if (v.n) for (const a of [v.iM, v.iA, v.iT]) { a.clearUpdateRanges(); a.addUpdateRange(0, v.n * a.itemSize); a.needsUpdate = true; } }
   }
 }
-const tris1 = k => { const st = pieza(k); return st ? st.parts.reduce((s, p) => s + p.geo.attributes.position.count / 3, 0) : 0; };
+const tris1 = k => { const st = pieza(k); return st ? st.parts.reduce((s, p) => s + (p.geo.index || p.geo.attributes.position).count / 3, 0) : 0; };
 function lote(clave, cupo, o = {}) { const st = pieza(clave); if (!st) { console.warn('Falta la pieza ' + clave); return { poner() {}, n: 0 }; }
   const niveles = [st, ...(o.ligeras || []).map(a => ligera(clave, a[0], a[1]))]; if (o.cartel) niveles.push(cartel(clave)); return new Lote(clave, niveles, cupo, o); }
 const _q = new THREE.Quaternion(), _e = new THREE.Euler();
