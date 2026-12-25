@@ -1381,7 +1381,7 @@ export class MapView3D {
   restaurar() { const v = this.vuelta, st = this.esc; st.entrando = false; if (!v) return; this.c.x = v.x; this.c.z = v.z; this.c.dist = v.dist; st.zona = v.zona; st.pila = v.pila; this.vuelta = null; st.dentro = true; this.clamp(); }
   /* al acercar a mano sobre una ciudad propia (pellizco libre) se entra sola; se rearma al alejarse */
   autoEntrada() {
-    const st = this.esc, c = this.c; if (st.anim || st.entrando || !this.opts.puedeEntrar) return;
+    const st = this.esc, c = this.c; if (st.anim || st.entrando || !this.opts.puedeEntrar || this.sinAuto) return;   // sinAuto (MAPAS-7): aquí toma el relevo el mapa de cerca
     if (c.dist > ZOOM_CIUDAD * 1.3) { st.dentro = false; return; }
     if (st.dentro || c.dist >= ZOOM_CIUDAD) return;
     for (const id in this.cities) { const k = this.cities[id]; if (k.grp.visible && Math.hypot(k.x - c.x, k.z - c.z) < 5 && this.opts.puedeEntrar(id)) { this.entrarCiudad(id); return; } }

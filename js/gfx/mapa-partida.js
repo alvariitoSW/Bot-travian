@@ -81,7 +81,7 @@ export class MapaPartida {
   /* MAPAS-7: ¿el mapa es lo que se está usando? (es la pestaña abierta y no hay nada encima) */
   _enUso() {
     if (performance.now() - this.ultCuadro > 1500) return false; const U = globalThis.UI; if (U && (U.menu || U.modalOpen || U.battle)) return false;
-    return !['modal', 'hoja', 'popsheet', 'cuentas', 'tpanel'].some(id => { const e = document.getElementById(id); return e && !e.hidden; }) && !document.getElementById('mn');
+    return !['modal', 'inf', 'hoja', 'popsheet', 'cuentas', 'tpanel'].some(id => { const e = document.getElementById(id); return e && !e.hidden; }) && !document.getElementById('mn');
   }
   /* el mapa que tiene la cámara: el de cerca, si ya está a la vista, o el grande */
   get _camara() { const g = this._vivo; return g && g.mapa ? g.mapa : this.roma; }
@@ -115,7 +115,7 @@ export class MapaPartida {
   _quizaGrecia() {
     const R = this.roma; if (!R.c || !R.cam || (R.esc && R.esc.entrando) || performance.now() < (this.sinGreciaHasta || 0)) return;
     const v = this._vistaRoma(), Z0 = r => v.lon >= r.zona.lon0 && v.lon <= r.zona.lon1 && v.lat >= r.zona.lat0 && v.lat <= r.zona.lat1;
-    const reg = REGIONES.find(Z0); if (!reg) return;
+    const reg = REGIONES.find(Z0); R.sinAuto = !!reg; if (!reg) return;   // MAPAS-7: con la rueda deprisa sobre Roma se caía dentro de la ciudad antes de que saliera el mapa de cerca
     const km = kmRegion(this.host, reg);
     if (v.km < PREVIO * ENTRA * km) this._previo(reg.id);   // MAPAS-4: ya cerca, se baja su arte sin que se vea (al entrar no hay espera)
     if (v.km > ENTRA * km || !this.listas[reg.id]) return;
@@ -229,7 +229,7 @@ class Grecia {
   _polisDe(id) { if (id === 'roma' && !this.campana) return this.p; const A = ALIAS_DE(); return POLIS.find(q => q.id === id || A[q.id] === id) || null; }
   _idDe(p) { if (p.id === this.polisId) return 'roma'; const id = this.campana && ALIAS_DE()[p.id] || p.id; return this.state && this.state.cities[id] ? id : null; }
   /* en la campaña, cualquier ciudad del juego tiene su sitio real (lon, lat), aunque caiga fuera del mapa de Grecia */
-  _lugar(id) { const p = id && this._polisDe(id); if (p) return [X(p.lon), Z(p.lat)]; const c = this.campana && id && globalThis.DATA && globalThis.DATA.CITIES[id]; return c ? [X(c.lon), Z(c.lat)] : null; }
+  _lugar(id) { const p = id && this._polisDe(id); if (p) return [X(p.lon), Z(p.lat)]; const D = globalThis.DATA, c = this.campana && id && D && (D.CITIES[id] || (D.COLONIAS && D.COLONIAS[id])); return c ? [X(c.lon), Z(c.lat)] : null; }
   _lugarEn(id) { const c = id && globalThis.DATA && globalThis.DATA.CITIES[id]; return !!(this._polisDe(id) || (c && dentro(c.lon, c.lat))); }
   _tocarPolis(p) {
     const id = this._idDe(p); if (!id) { if (this.opts.onSelect) this.opts.onSelect(null); return false; }   // polis que no está en la partida: su ficha de comarca y recursos
@@ -269,7 +269,7 @@ class Grecia {
       const pa = aPx(a), pb = aPx(b), pq = aPx(q); if (pa && pb) trazos.push([mio ? '#f6ecd0' : '#d24a3a', pa, pb]);
       vistas.add(mc.id); let el = this.marcas.get(mc.id);
       if (!el) { el = document.createElement('div'); el.className = 'mpg-ej ' + (mio ? 'mine' : 'foe'); el.style.setProperty('--c', col); this.mapa.rot.appendChild(el); this.marcas.set(mc.id, el); }
-      const hombres = G && G.men ? G.men(mc.units || {}) : 0, n = hombres ? hombres.toLocaleString('es-ES') : '', txt = mio ? (b === fuera ? n + ' → poniente' : n) : (a === fuera ? 'De poniente · ' : b === fuera ? 'Hacia poniente · ' : '') + n;
+      const hombres = G && G.men ? G.men(mc.units || {}) : 0, n = hombres ? hombres.toLocaleString('es-ES') : '', txt = this.campana ? (mc.colonos ? 'Colonos a ' + G.lugar(mc.to).n : (mio ? '' : (mc.label || (D && D.FACTIONS[mc.owner] || {}).n || '') + ' · ') + n) : mio ? (b === fuera ? n + ' → poniente' : n) : (a === fuera ? 'De poniente · ' : b === fuera ? 'Hacia poniente · ' : '') + n;
       if (el.dataset.t !== txt) { el.dataset.t = txt; el.innerHTML = '<b>⚔</b>' + txt; el._w = 0; }
       if (!pq || pq[0] < -40 || pq[0] > w + 40 || pq[1] < -40 || pq[1] > h + 40) el.style.display = 'none';
       else { el.style.display = ''; if (!el._w) { el._w = el.offsetWidth; el._h = el.offsetHeight; }

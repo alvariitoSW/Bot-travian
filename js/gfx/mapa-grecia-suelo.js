@@ -98,7 +98,9 @@ vec3 fueraD(vec3 c, vec2 p, float d){
 vec3 fuera(vec3 c, vec2 p){ vec2 e = vec2(1.0) / uMarco.zw, q = min(p - uMarco.xy, uMarco.xy + e - p); return fueraD(c, p, min(q.x, q.y)); }
 /* MAPAS-7: fuera del mapa, por el oeste, un cabo estrecho se estiraba en una franja recta de tierra: si a los lados hay mar, no se pinta */
 bool cabo(vec2 p){ return p.x < uMarco.x && min(altM(p + vec2(0.0, 2.5)), altM(p - vec2(0.0, 2.5))) < 0.0; }
-float bordeMar(vec2 p){ vec2 e = vec2(1.0) / uMarco.zw; return smoothstep(-0.5, 3.5, min(p.y - uMarco.y, uMarco.x + e.x - p.x)) * smoothstep(-34.0, -12.0, p.x - uMarco.x) * smoothstep(-40.0, -14.0, uMarco.y + e.y - p.y); }
+/* cuánta bruma toca en el borde este: toda junto a la tierra que sigue y nada donde ese borde es mar abierto (el Jónico, al este de Italia) */
+float brumaEste(vec2 p){ float x = uMarco.x + 1.0 / uMarco.z, s = 0.0; if (x - p.x > 9.0) return 1.0; for (int i = -6; i <= 6; i++) s = max(s, smoothstep(-5.0, 1.0, costaKm(vec2(x - 0.3, p.y + float(i) * 2.0))) * (1.0 - abs(float(i)) / 7.0)); return smoothstep(0.0, 0.85, s); }
+float bordeMar(vec2 p, float b){ vec2 e = vec2(1.0) / uMarco.zw; return smoothstep(-0.5, 3.5, p.y - uMarco.y) * mix(1.0, smoothstep(-0.5, 3.5, uMarco.x + e.x - p.x), b) * smoothstep(-34.0, -12.0, p.x - uMarco.x) * smoothstep(-40.0, -14.0, uMarco.y + e.y - p.y); }
 `;
 const GLSL_FORMAS = `
 /* copas de árbol vistas desde arriba: en cada casilla de lado d, un redondel con su luz y su sombra */
@@ -208,8 +210,8 @@ void main(){
   vec2 p = vW.xz, u = uvM(p); float ext = step(u.x, 0.0) + step(1.0, u.x) + step(u.y, 0.0) + step(1.0, u.y);
   float a = altM(p); if (ext < 0.5 && a > 60.0) discard;                       // tierra firme: el mar no tiene nada que pintar
   float ac = altCosta(p, a), dk = -costaKm(p);
-  if (ext > 0.5) { vec2 e0 = vec2(1.0) / uMarco.zw, q0 = max(uMarco.xy - p, p - uMarco.xy - e0); float s0 = smoothstep(0.0, 1.5, max(q0.x, q0.y)); ac = -mix(clamp(-a, 400.0, 3000.0), 1800.0, s0); if (p.x < uMarco.x || p.y > uMarco.y + e0.y) ac = -1800.0; dk = 9.0; }
-  else if (ac < 0.0) { float o0 = min(p.x - uMarco.x, uMarco.y + 1.0 / uMarco.w - p.y); ac = mix(-1800.0, ac, max(smoothstep(0.0, 5.0, o0), smoothstep(-6.0, 0.0, ac))); }   // MAPAS-7: por el oeste y el sur el fondo llega ya hondo al borde: sin escalón con el mar de fuera
+  if (ext > 0.5) { vec2 e0 = vec2(1.0) / uMarco.zw, q0 = max(uMarco.xy - p, p - uMarco.xy - e0); float s0 = smoothstep(0.0, 1.5, max(q0.x, q0.y)); ac = -mix(clamp(-a, 400.0, 3000.0), 1800.0, s0); if (p.x < uMarco.x || p.x > uMarco.x + e0.x || p.y > uMarco.y + e0.y) ac = -1800.0; dk = 9.0; }
+  else if (ac < 0.0) { float o0 = min(min(p.x - uMarco.x, uMarco.x + 1.0 / uMarco.z - p.x), uMarco.y + 1.0 / uMarco.w - p.y); ac = mix(-1800.0, ac, max(smoothstep(0.0, 5.0, o0), smoothstep(-6.0, 0.0, ac))); }   // MAPAS-7: por el oeste y el sur el fondo llega ya hondo al borde: sin escalón con el mar de fuera
   if (ac > 1.0 && ext < 0.5) discard;
   float hondo = max(0.0, -ac), px = uPx * 10.0;                                   // px: km por píxel
   /* distancia a la orilla: de lejos, la del dato; de cerca, la que da el fondo (así sigue a la orilla fina) */
@@ -235,7 +237,7 @@ void main(){
   if (uTinta > 0.0) c = mix(c, vec3(0.2, 0.13, 0.09), mix(smoothstep(1.0, 0.15, abs(costaKm(p)) / max(0.25, uPx * 14.0)), smoothstep(2.4, 1.0, abs(ac) / max(fwidth(ac), 1e-5)) * step(abs(costaKm(p)), 0.35), uCerca) * 0.9 * uTinta * (1.0 - ext));   // la carta: la tinta de la orilla también por el lado del mar
   c *= sombraNube(p); vec2 e2 = vec2(1.0) / uMarco.zw;
   /* MAPAS-7: la bruma del norte y del este entra poco a poco (antes empezaba de golpe a 4 unidades y dejaba un escalón recto en el mar del noroeste) */
-  if (uCarta > 0.5) c = fuera(c, p); else c = mix(cNiebla, fueraD(c, p, min(p.y - uMarco.y, uMarco.x + e2.x - p.x)), bordeMar(p));
+  if (uCarta > 0.5) c = fuera(c, p); else { float b = brumaEste(p), n = p.y - uMarco.y; c = mix(cNiebla, mix(fueraD(c, p, n), fueraD(c, p, min(n, uMarco.x + e2.x - p.x)), b), bordeMar(p, b)); }
   gl_FragColor = vec4(c, ext > 0.5 ? 1.0 : smoothstep(1.0, -1.5, ac));
 }`;
 
