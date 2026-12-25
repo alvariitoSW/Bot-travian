@@ -8,7 +8,7 @@
    Todo es licencia de juego: el reparto de lugares es una ayuda para orientarse, no una planta histórica. */
 
 export const ROMANOS = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'];
-const HUMOR_MAL = 30;   // por debajo, la familia sale con punto rojo (el mismo umbral que la guerra civil, D.CIVIL.humor)
+const HUMOR_MAL = 30;   // por debajo, la familia sale con punto rojo (el mismo umbral que las crisis, D.CIVIL.humor)
 
 /* ---------- lo que cambia con la partida ---------- */
 export function datosForo(G, D) {
@@ -55,8 +55,8 @@ export function lugaresForo(E, d, solar) {
   if (te) L.push({ id: 'fiestas', rot: 'FIESTAS', ancla: [te.x, te.z, 12], va: 'fiestas', dato: 'Ya hay templo: convoca fiestas', aria: 'El templo: las fiestas' });
   else if (solar) L.push({ id: 'fiestas', rot: 'SOLAR · TEMPLO', ancla: [solar[0], solar[1], 2], va: 'construir', solar: true, dato: 'Levanta un templo: habrá fiestas', aria: 'Solar vacío: con un templo se abren las fiestas' });
   else L.push({ id: 'fiestas', rot: 'FIESTAS', ancla: null, va: 'fiestas', dato: 'Sin templo aún', aria: 'Las fiestas' });
-  if (d.civil) L.push({ id: 'guerra', rot: 'GUERRA CIVIL', ancla: null, va: 'civil', rojo: true,
-    dato: d.civil.fase === 'aviso' ? 'Los ' + d.civil.fam + ' amenazan · ' + d.civil.quedan + (d.civil.quedan === 1 ? ' mes' : ' meses') : 'Los ' + d.civil.fam + ' luchan: decide', aria: 'Guerra civil' });
+  if (d.civil) L.push({ id: 'guerra', rot: 'CRISIS', ancla: null, va: 'civil', rojo: true,
+    dato: d.civil.fase === 'aviso' ? 'Los ' + d.civil.fam + ' amenazan · ' + d.civil.quedan + (d.civil.quedan === 1 ? ' mes' : ' meses') : 'Los ' + d.civil.fam + ' no esperan: decide', aria: d.civil.crisis ? 'Crisis: ' + d.civil.crisis.n : 'Crisis' });
   return L;
 }
 

@@ -133,7 +133,7 @@ export function escudoSvg(b, w, h) {
     (animo === 'enfadada' ? '<path d="M50 26l-7 22l9 16l-10 20l8 18l-6 22l5 20" fill="none" stroke="#120604" stroke-width="2.6" stroke-linejoin="round"/><path d="M52 64l10 6M42 84l-10 6" fill="none" stroke="#120604" stroke-width="1.8"/>' : '') + '</svg>';
 }
 
-/* ---------- SV3: Fama, Edictos, la casa de una familia y la guerra civil (maqueta V3) ----------
+/* ---------- SV3: Fama, Edictos, la casa de una familia y la crisis (maqueta V3) ----------
    Las imágenes son renders de AQVILA (assets/senado, ver su LICENSE.txt); encima, el estado real de la partida. */
 export const IMG = 'assets/senado/';
 const ROM = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'];
@@ -192,19 +192,20 @@ export function familiaVista(b, x) {
   if (x.jefe && x.jefe.n) h += '<div class="sv3-jefe"><b>' + H(x.jefe.n) + '</b>' + (x.jefe.cargo ? '<span>' + H(x.jefe.cargo) + '</span>' : '') + (x.jefe.dice ? '<q>' + H(x.jefe.dice) + '</q>' : '') + '</div>';   // el jefe de la casa y su frase (datos de historia: D.BANDOS[b].jefe)
   if (x.pide) h += '<div class="sv3-quiere"><span>Quieren</span><b>' + H(x.pide) + '</b>' + (x.motivo ? '<small>' + H(x.motivo) + '</small>' : '') + '</div>' + (x.pideBoton ? '<button class="sv3-bt grande" data-act="' + x.pideBoton[0] + '" data-v="' + x.pideBoton[1] + '">' + H(x.pideBoton[2]) + '</button>' : '');
   else if (x.motivo) h += '<div class="sv3-quiere"><span>Por qué</span><b>' + H(x.motivo) + '</b></div>';
-  h += '<div class="sv3-pie">' + (x.mania ? '<span>' + ico(ICO.paga, '#f1c84a', 18) + ' Manía: ' + H(x.mania) + '</span>' : '<span></span>') + (x.civil ? '<button class="sv3-bt rojo" data-act="sent" data-v="civil">Guerra civil</button>' : '') + '</div></div>';
+  h += '<div class="sv3-pie">' + (x.mania ? '<span>' + ico(ICO.paga, '#f1c84a', 18) + ' Manía: ' + H(x.mania) + '</span>' : '<span></span>') + (x.civil ? '<button class="sv3-bt rojo" data-act="sent" data-v="civil">Crisis</button>' : '') + '</div></div>';
   return h;
 }
 
-/* la guerra civil: tu casa frente a la familia que se alza; la clepsidra cuenta los meses del aviso; al estallar, Pactar o Aplastar.
-   c = G.civilEstado(), x = { aplastar: D.CIVIL.aplastar, pactar: D.CIVIL.pactar } */
+/* la crisis de una familia (H1; antes «guerra civil»): tu casa frente a la suya; la clepsidra cuenta los meses del aviso; al estallar, ceder o no ceder.
+   c = G.civilEstado() (c.crisis = su ficha de D.CRISIS), x = D.CIVIL */
 export function civilVista(c, x) {
-  const guerra = c.fase !== 'aviso', ag = Math.round(x.aplastar.desercion * 100);
-  let h = '<div class="sv3 sv3-civil"><div class="sv3-duelo"><div class="sv3-tit"><h2>GUERRA CIVIL</h2><p>Los ' + H(c.fam) + (guerra ? ' se alzan' : (c.secesion ? ' amenazan con irse' : ' amenazan con alzarse')) + '</p></div>' +
+  const ya = c.fase !== 'aviso', K = c.crisis, ag = Math.round(x.aplastar.desercion * 100);
+  let h = '<div class="sv3 sv3-civil"><div class="sv3-duelo"><div class="sv3-tit"><h2>' + H(K.n.toUpperCase()) + '</h2><p>Los ' + H(c.fam) + ' ' + H(ya ? K.estalla : K.amenaza) + '</p></div>' +
     '<span class="sv3-yo">TU CASA</span><span class="sv3-el">' + H(c.fam.toUpperCase()) + '</span>' +
-    (guerra ? '<div class="sv3-reloj ya"><b>¡Ya!</b><span>decide antes de que acabe la estación</span></div>' : '<div class="sv3-reloj"><b>' + c.quedan + '</b><span>' + (c.quedan === 1 ? 'mes' : 'meses') + '</span><i class="sv3-agua" style="--q:' + Math.max(0, Math.min(1, c.quedan / 12)) + '"></i></div>') + '</div>';
-  if (guerra) h += '<div class="sv3-dos"><button class="sv3-op marmol" data-act="civil" data-v="pactar"><img src="' + IMG + 'pacto.jpg" alt="" loading="lazy"><b>PACTAR</b><span class="no">' + ico(ICO.paga, null, 15) + '−' + c.precio + ' denarios</span><span class="si">' + ico(ICO.feliz, null, 15) + 'vuelven a ' + x.pactar.humor + '</span></button>' +
-    '<button class="sv3-op hierro" data-act="civil" data-v="aplastar"><img src="' + IMG + 'aplastar.jpg" alt="" loading="lazy"><b>APLASTAR</b><span class="no">' + ico(ICO.tropas, null, 15) + '−' + ag + ' % tropas</span><span class="si">' + ico(ICO.sala, null, 15) + '+' + x.aplastar.otros + ' los demás</span></button></div>';
-  else h += '<div class="sv3-dos aviso"><div class="sv3-op"><b>Súbeles el humor</b><span>o quítales escaños antes de que pase el plazo</span></div><button class="sv3-bt" data-act="sv-casa" data-v="' + H(c.bando) + '">Ver su casa</button></div>';
-  return h + '</div>';
+    (ya ? '<div class="sv3-reloj ya"><b>¡Ya!</b><span>decide antes de que acabe la estación</span></div>' : '<div class="sv3-reloj"><b>' + c.quedan + '</b><span>' + (c.quedan === 1 ? 'mes' : 'meses') + '</span><i class="sv3-agua" style="--q:' + Math.max(0, Math.min(1, c.quedan / 12)) + '"></i></div>') +
+    '<p class="sv3-pasa">' + H(K.aviso) + '</p></div>';
+  if (ya) h += '<div class="sv3-dos"><button class="sv3-op marmol" data-act="civil" data-v="pactar"><img src="' + IMG + 'pacto.jpg" alt="" loading="lazy"><b>' + H(K.pactar.n) + '</b><em>' + H(K.pactar.d) + '</em><span class="no">' + ico(ICO.paga, null, 15) + '−' + c.precio + ' denarios</span><span class="si">' + ico(ICO.feliz, null, 15) + 'vuelven a ' + x.pactar.humor + '</span></button>' +
+    '<button class="sv3-op hierro" data-act="civil" data-v="aplastar"><img src="' + IMG + 'aplastar.jpg" alt="" loading="lazy"><b>' + H(K.aplastar.n) + '</b><em>' + H(K.aplastar.d) + '</em><span class="no">' + ico(ICO.tropas, null, 15) + '−' + ag + ' % tropas</span><span class="si">' + ico(ICO.sala, null, 15) + '+' + x.aplastar.otros + ' los demás</span></button></div>';
+  else h += '<div class="sv3-dos aviso"><div class="sv3-op"><b>Súbeles el humor</b><span>o quítales escaños. Si no, ' + (c.secesion ? 'perderás hasta ' + x.ciudades + ' ciudades' : 'perderás ' + Math.round(x.desercion * 100) + ' de cada 100 soldados') + '</span></div><button class="sv3-bt" data-act="sv-casa" data-v="' + H(c.bando) + '">Ver su casa</button></div>';
+  return h + '<p class="sv3-real"><b>Pasó de verdad</b>' + H(K.real) + '</p></div>';
 }
