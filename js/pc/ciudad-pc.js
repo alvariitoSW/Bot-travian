@@ -115,7 +115,7 @@ function pintaTira() {
     h += '<div class="cartas">' + FAMILIAS[familia][1].filter(id => (!CI.EDIF[id].terreno || CI.EDIF[id].terreno === E.terreno) && (!CI.EDIF[id].monumento || G.monumentoFalta(cid(), id) !== null)).map(id => { const P = CI.EDIF[id], ab = E.abiertas.includes(id), img = minis && minis[id], i = ab ? G.piezaInfo(cid(), id) : null, no = !ab ? abreTxt(id) : i && (i.motivo ? motivoTxt(i.motivo, P.bid) : i.falta ? faltaTxt(i.falta, i.coste) : '');
       const n = E.edificios.filter(e => e.tipo === id).length;
       return '<button type="button" class="carta' + (no ? ' cerrada' : '') + (modo && modo.id === id ? ' on' : '') + '" data-pz="' + id + '"' + (no ? ' aria-disabled="true" data-no="' + esc(no) + '"' : '') + '>' +
-        (img ? '<img src="' + img + '" alt="">' : '<span class="sinimg">' + esc(P.nombre[0]) + '</span>') + '<b>' + esc(P.nombre) + (n ? ' <i>· ' + n + '</i>' : '') + '</b>' + (i ? '<small>' + esc(costeTxt(i.coste)) + ' · ' + esc(estTxt(i.est)) + '</small>' : '') + (no ? '<small class="no">' + esc(no) + '</small>' : '') +
+        (img ? '<img src="' + img + '" alt="">' : '<span class="sinimg">' + esc(P.nombre[0]) + '</span>') + '<b>' + esc(P.nombre) + (n ? ' <i>·\u00a0' + n + '</i>' : '') + '</b>' + (i ? '<small>' + esc(costeTxt(i.coste)) + ' · ' + esc(estTxt(i.est)) + '</small>' : '') + (no ? '<small class="no">' + esc(no) + '</small>' : '') +
         '<em>' + esc(P.que) + (P.fases && P.fases.length > 1 ? '. Se hace en ' + P.fases.length + ' fases' : '') + (civTxt(id) ? '. ' + civTxt(id, Math.max(0, ...E.edificios.filter(e => e.tipo === id).map(e => e.mejora || 0))) : '') + '</em></button>'; }).join('') + '</div>';
   }
   if (tira._h !== h) { tira._h = h; tira.innerHTML = h; }
@@ -325,6 +325,10 @@ function trozoGobierno() {
 
 /* grandes obras de Roma (campaña larga): las empieza y las para el Senado; se pagan solas cada estación */
 function trozoGrandesObras() {
+  const ep = G.epocaActiva && G.epocaActiva(), pide = ep ? '<h3>Roma tiene que decidir</h3>' + boton('data-epoca="1"', ep.d.n, 'Quedan ' + ep.quedan + (ep.quedan === 1 ? ' estación' : ' estaciones') + ' para decidir') : '';
+  return pide + trozoObrasRoma();
+}
+function trozoObrasRoma() {
   const g = G.granObras && G.granObras(), O = D.GRANDES_OBRAS; if (!g || !(g.va || g.libres.length || g.hechas.length || g.cola.length)) return '';
   const est = n => n + (n === 1 ? ' estación' : ' estaciones'), may = t => t.charAt(0).toUpperCase() + t.slice(1);
   let h = '<h3>Grandes obras de Roma</h3><p class="ayuda junto">Una cada vez. Se pagan solas, estación a estación. Todavía no se ven en la ciudad.</p>';
@@ -389,6 +393,7 @@ function ordenes(e) {
   if ((q = d('rac'))) { r = G.setRacion(id, q.rac); hecho(r ? 'Ración cambiada.' : 'No se ha podido.', !r); return true; }
   if ((q = d('fiesta'))) { r = G.hacerFiesta(id, q.fiesta); hecho(r ? D.FIESTAS[q.fiesta].n + ': el pueblo lo celebra.' : 'No se ha podido.', !r); return true; }
   if ((q = d('edicto'))) { r = G.setEdicto(id, q.edicto || null); hecho(r.ok ? (q.edicto ? 'Edicto: ' + D.EDICTOS[q.edicto].n + '.' : 'Sin edicto.') : r.motivo + '.', !r.ok); return true; }
+  if (d('epoca')) { epocaLuego = ''; pintaSuceso(); return true; }
   if ((q = d('gobra'))) { r = G.granObra(q.gobra); hecho(r.ok ? D.GRANDES_OBRAS[q.gobra].n + ': en marcha o a la espera de su turno.' : r.motivo + '.', !r.ok); return true; }
   if ((q = d('gopausa'))) { r = G.granObraPausa(); hecho(r ? 'Hecho.' : 'No hay ninguna obra en marcha.', !r); return true; }
   if ((q = d('fondo'))) { G.fondoVecinos(id, q.fondo === '1'); hecho(q.fondo === '1' ? 'Los vecinos vuelven a mejorar sus casas.' : 'Guardas los materiales para tus obras.'); return true; }
@@ -478,10 +483,11 @@ function pintaSuceso() {
       { t: 'Sin fiesta', fn: () => { G.celebrar(false); guarda(); pintaSuceso(); } }] });
   if (decidido) { const r = decidido; return marco.suceso({ titulo: r.o.n, texto: 'Lo que pasó de verdad. ' + r.d.real, nota: r.d.fuente + '. Las salidas y sus cifras son del juego.', botones: [{ t: 'Continuar', pri: true, fn: () => { decidido = null; pintaSuceso(); } }] }); }
   const ep = G.epocaActiva && G.epocaActiva();
-  if (ep && (epocaLuego !== ep.d.id || ep.quedan <= 1 && epocaLuego !== ep.d.id + '!')) { const ult = ep.quedan <= 1;
+  const claveEp = ep && ep.d.id + (ep.quedan <= 1 ? '!' : '');      // se puede dejar para luego; la última estación se pregunta una vez más
+  if (ep && epocaLuego !== claveEp) { const ult = ep.quedan <= 1;
     return marco.suceso({ titulo: 'Roma decide: ' + ep.d.n, texto: ep.d.texto, nota: (ult ? 'Es la última estación para decidir. ' : 'Quedan ' + ep.quedan + ' estaciones. ') + 'Si no decides, quedará así: ' + ep.d.op[ep.d.sin].n + '.',
       botones: ep.op.map((o, k) => ({ t: o.n, d: o.lineas.map(l => l.x).join(' · ') + (o.puede ? '' : ' · No te llega el dinero'), pri: !k, off: !o.puede, fn: () => { const r = G.epocaDecide(o.i); if (!r.ok) { aviso(r.motivo + '.', true); return; } decidido = r; guarda(); panel._h = ''; pintaPanel(); pintaBarra(); pintaSuceso(); } }))
-        .concat([{ t: 'Decidir más tarde', fn: () => { epocaLuego = ep.d.id + (ult ? '!' : ''); pintaSuceso(); } }]) }); }
+        .concat([{ t: 'Decidir más tarde', fn: () => { epocaLuego = claveEp; panel._h = ''; pintaPanel(); pintaSuceso(); } }]) }); }
   const tr = G.tributoPendiente && G.tributoPendiente();
   if (tr && tributoLuego !== s.tributo.anio) { const f = tr.falta, op = tr.opciones.tributo, hum = op.humor || 0;
     const paga = k => () => { const r = G.resolverTributo(k); hecho(r.ok ? 'Las tropas cobran.' : r.motivo + '.', !r.ok); pintaSuceso(); };

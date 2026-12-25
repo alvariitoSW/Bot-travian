@@ -530,6 +530,8 @@ const EFECTO_SITIO = {
 };
 /* cuánto sube y baja el suelo bajo una pieza grande: esquinas, medios lados y centro */
 function desnivel(x, z, rot, w, d) { const c = Math.cos(rot), s = Math.sin(rot); let a = 1e9, b = -1e9; for (const u of [-w / 2, 0, w / 2]) for (const t of [-d / 2, 0, d / 2]) { const h = alt(x + u * c - t * s, z + u * s + t * c); a = Math.min(a, h); b = Math.max(b, h); } return b - a; }
+/* ¿hay río entre el foro y este sitio? */
+function cruzaRio(E, x, z) { const L = Math.hypot(x - E.foro.x, z - E.foro.z), n = Math.ceil(L / 8); for (let i = 1; i < n; i++) if (esAgua(E.foro.x + (x - E.foro.x) * i / n, E.foro.z + (z - E.foro.z) * i / n)) return true; return false; }
 /* ¿una pieza grande queda a caballo de la línea de la muralla? La que se ve va por fuera del caserío (radio de la urbe + 7: cercoVista de city3d.js); sin urbe, por el recinto */
 function pisaMuro(E, x, z, rot, w, d) { const c = Math.cos(rot), s = Math.sin(rot), R = E.urbe ? E.urbe.RU : E.RM || E.RS, K = E.urbe ? 7 : 0; if (!R) return false; let den = 0, fue = 0;
   for (let i = -4; i <= 4; i++) for (const t of [-d / 2, 0, d / 2]) { const u = i / 4 * w / 2, px = x + u * c - t * s, pz = z + u * s + t * c, q = Math.hypot(px - E.foro.x, pz - E.foro.z) - radioDe(R, E, px, pz) - K; if (q < 9) den++; if (q > -9) fue++; } return den > 0 && fue > 0; }
@@ -599,7 +601,8 @@ export function notaSitio(E, id, x, z, cx) {
     if (id !== 'cloaca' && id !== 'acueducto' && E.edificios.some(q => q.tipo === id && !q.ruina && Math.hypot(q.x - x, q.z - z) < radio * 0.8)) { n -= 1; raz.push('Pisa a otro igual \u22121'); } }
   else if (id === 'curia' || id === 'comicio') { if (dF > 240) return mal('Va cerca del foro'); if (dF <= 170) { n += 2; raz.push('Cerca del foro +2'); } else raz.push('Algo lejos del foro'); }
   else if (D.monumento) { const e = desnivel(x, z, ang + Math.PI / 2, D.w, D.d); if (e > 6) return mal('Necesita un llano más grande'); if (pisaMuro(E, x, z, ang + Math.PI / 2, D.w, D.d)) return mal('Se cruzaría con la muralla'); if (id === 'columna' && dF > 240) return mal('Va cerca del foro');
-    if (dF <= 170) { n += 2; raz.push('Cerca del foro +2'); } else raz.push('Algo lejos del foro'); if (e < 2.5) { n += 1; raz.push('Terreno llano +1'); } }
+    if (dF <= 170) { n += 2; raz.push('Cerca del foro +2'); } else raz.push('Algo lejos del foro'); if (e < 2.5) { n += 1; raz.push('Terreno llano +1'); }
+    if (cruzaRio(E, x, z)) { n -= 4; raz.push('Al otro lado del río \u22124'); } if (dF > 170 && E.dVia[k] > D.d / 2 + 25) { n -= 1; raz.push('Lejos de las calles \u22121'); } }
   else if (id === 'astillero' || id === 'faro') { if (terr(E) !== 'costa') return mal('Solo se abre en la costa'); if (d > reglas('costa').salinasDrio) return mal('Va junto al agua'); n += 2; raz.push('Junto al agua +2'); }
   if (inu) { n -= 3; raz.push(id === 'granja' ? 'Ribera baja: se inunda −3' : 'Se inunda en primavera −3'); }
   return { nota: n, vale: true, razones: raz, radio, ang, efecto: (EFECTO_SITIO[id] || (() => null))(ctx) };
@@ -851,7 +854,7 @@ export function mes(E) {
 export function estado(E) { const cs = casas(E), f = fecha(E); return { fecha: f.texto, mesN: E.mesN, fundada: E.fundada, monedas: Math.round(E.monedas), ingreso: ingreso(E), poblacion: poblacion(E), casas: cs.length, niveles: [1, 2, 3, 4].map(n => cs.filter(l => l.casa.nivel === n && !l.casa.ruina).length), ruinas: cs.filter(l => l.casa.ruina).length, arrabal: cs.filter(l => l.arrabal).length,
   parcelasLibres: E.parcelas.filter(l => !l.casa && !l.fuera).length, vias: E.vias.length, callejones: E.vias.filter(v => v.t === 'callejon').length, empedradas: E.vias.filter(v => v.emp).length, edificios: E.edificios.map(e => e.tipo + (e.obra ? '(obra)' : e.ruina ? '(ruina)' : '')), barrios: E.barrios.map((b, i) => textoBarrio(E, i)), muralla: E.muralla, puertas: E.puertas.length, abiertas: E.abiertas.slice(), hambre: E.hambre }; }
 /* el mejor sitio para una ficha (lo usan las pruebas y el botón de ayuda) */
-export function mejorSitio(E, id, cerca) { const m = mapaCalor(E, id); let b = -1e9, bx = null; for (let j = 0; j < N_CALOR; j++) for (let i = 0; i < N_CALOR; i++) { const x = X0 + (i + 0.5) * PASO_CALOR, z = Z0 + (j + 0.5) * PASO_CALOR; let n = m[j * N_CALOR + i]; if (n < -8) continue; if (cerca) n -= Math.hypot(x - cerca[0], z - cerca[1]) / 400; else if (E.foro) n -= Math.hypot(x - E.foro.x, z - E.foro.z) / 2000; if (n > b) { b = n; bx = [x, z]; } } return bx; }
+export function mejorSitio(E, id, cerca) { const m = mapaCalor(E, id); let b = -1e9, bx = null; for (let j = 0; j < N_CALOR; j++) for (let i = 0; i < N_CALOR; i++) { const x = X0 + (i + 0.5) * PASO_CALOR, z = Z0 + (j + 0.5) * PASO_CALOR; let n = m[j * N_CALOR + i]; if (n < -8) continue; if (cerca) n -= Math.hypot(x - cerca[0], z - cerca[1]) / 400; else if (E.foro) n -= Math.hypot(x - E.foro.x, z - E.foro.z) / (EDIF[id] && EDIF[id].monumento ? 100 : 2000); if (n > b) { b = n; bx = [x, z]; } } return bx; }
 
 /* ---------- arranque de una ciudad ya hecha (CN2) ---------- */
 /* Hace nacer casas sin esperar meses, con el mismo atractivo de siempre, hasta poblacion(E) >= poblacion o hasta que no queden

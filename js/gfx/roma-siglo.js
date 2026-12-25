@@ -287,7 +287,7 @@ function circo(fase) {
 }
 function teatro(fase) {
   const m = new Malla(), CZ = 3, RO = 6.6, G = Math.PI / 180, pi = { alza: R.toba2, pisa: R.cal, muro: R.toba }, n = [0, 5, 11, 11][fase], a0 = 172 * G, a1 = 368 * G;
-  m.caja(-13, -7, CZ - 6, 13, 0.1, 16.5, { f: R.toba, b: R.toba, x: R.toba, X: R.toba, t: R.tierra }, 6, 7);
+  m.caja(-13, -7, fase ? CZ - 6 : CZ - 13, 13, 0.1, 16.5, { f: R.toba, b: R.toba, x: R.toba, X: R.toba, t: R.tierra }, 6, 7);
   const co = [], ci = []; for (let i = 0; i < 24; i++) { const t = i / 24 * Math.PI * 2; co.push([Math.cos(t) * RO, 0.22, CZ + Math.sin(t) * RO]); ci.push([Math.cos(t) * (RO - 0.6), 0.3, CZ + Math.sin(t) * (RO - 0.6)]); } m.poli(co, R.cal, true); m.poli(ci, R.tierra, true);
   m.cil(0.7, 0.6, 1, 8, 0, 0.3, CZ, R.toba2); m.caja(-0.8, 1.3, CZ - 0.8, 0.8, 1.5, CZ + 0.8, R.cal, null, null);      // altar de Dioniso
   if (n) gradasArco(m, 0, CZ, RO + 0.8, n, 1.12, 0.78, a0, a1, 22, pi);
