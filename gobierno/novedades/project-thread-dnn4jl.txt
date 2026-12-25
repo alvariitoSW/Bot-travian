@@ -4,3 +4,7 @@ Ciudad en ordenador: cada barrio dice qué le falta y te lleva al mejor sitio pa
 Ciudad en ordenador: al pasar la estación ves qué ha entrado, qué ha salido y qué ha pasado.
 Ciudad en ordenador: el primer ataque enemigo ya no deja la partida parada.
 El acueducto da agua a las casas, y los jardines y parques alegran la ciudad.
+La Curia sube los impuestos, el Comicio alegra al pueblo, el Astillero acorta los viajes por mar y el Faro mejora el comercio. Antes no daban nada.
+Las casas griegas y las murallas ya no se ven arrugadas de lejos.
+El rango de la ciudad sale de los vecinos que viven en ella, y llegar a Urbe cuesta más.
+El granero y el almacén se pueden poner también fuera de las murallas, junto a una calle.

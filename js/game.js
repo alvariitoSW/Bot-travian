@@ -273,7 +273,7 @@
       const dM = ((4 + G.rateCampo(c, 'aserradero')) * rp.aserradero + (4 + G.rateCampo(c, 'cantera')) * rp.cantera) / 5 * mo * rm * D.MAT_MUL; p.materiales += dM;   // CE2: aserradero y cantera dan materiales
       const dH = (G.vetaHierro(id) ? 4 + G.rateCampo(c, 'mina') : G.rateCampo(c, 'mina') * D.VETA_POBRE) * rp.mina / 5 * mo * rm; p.hierro += dH;   // CE2: hierro solo con veta; una mina vieja fuera, al 25 %
       const ed = G.edictoDe(c), dG = (6 + G.rateCampo(c, 'granja')) * rp.granja / 5 * mo * rm * (cGra ? G.bonoMul('grano', rm) : 1) * cer * (ed.grano || 1); p.grano += dG; if (ed.paga) { p.denarios -= ed.paga; det.edictos = (det.edictos || 0) + ed.paga; }   // RC1-H: el edicto de concordia se paga cada mes   // CP2: el edicto puede subir la cosecha
-      const oF = (G.rate(c.b.foro) * 0.5 + 5 * (c.b.puerto || 0)) * (tp.oroCom || 1) * (cOro ? G.bonoMul('oroCom', tp.oroCom || 1) : ocm) * (c.puertas ? D.PUERTAS.comercio : 1) * (ed.comercio || 1), oI = G.cabezasImp(c, gOk) * 0.03 * G.impMult(c) * imm * D.BARRIO[c.barrio || 1].imp * (ed.imp || 1), oP = ((tp.oroPuerto || 0) + (dg && dg.oroPuerto ? dg.oroPuerto * G.diosNivel(c) : 0)) * (c.b.puerto || 0);
+      const cFaro = 1 + G.civicaDe(c, 'faro'), oF = (G.rate(c.b.foro) * 0.5 + 5 * (c.b.puerto || 0)) * (tp.oroCom || 1) * (cOro ? G.bonoMul('oroCom', tp.oroCom || 1) : ocm) * (c.puertas ? D.PUERTAS.comercio : 1) * (ed.comercio || 1) * cFaro, oI = G.cabezasImp(c, gOk) * 0.03 * G.impMult(c) * imm * D.BARRIO[c.barrio || 1].imp * (ed.imp || 1) * (1 + G.civicaDe(c, 'curia')), oP = cFaro * ((tp.oroPuerto || 0) + (dg && dg.oroPuerto ? dg.oroPuerto * G.diosNivel(c) : 0)) * (c.b.puerto || 0);
       const pb = G.puebloProd(id, gOk); for (const r in pb) p[r] += pb[r];   // pueblos (J3)
       const pcc = pc[id] = { cosecha: { materiales: dM, hierro: dH, grano: dG }, impuestos: 0, comercio: oF + oP, comida: 0, legiones: 0 }; for (const r in pb) pcc.cosecha[r] = (pcc.cosecha[r] || 0) + pb[r];   // CDe4: por ciudad, para «Este año»
       const oE = (c.esc || 0) * G.K().escRenta, rT = CI ? info(c) : null, oT = rT && rT.oroT ? rT.oroT : 0; const rv = 1 - G.revueltaParte(c); pc[id].impuestos = (oI + oE) * rv; pc[id].comercio += oT; p.denarios += oF + (oI + oE) * rv + oP + oT; det.foro += oF + oP + oT; det.impuestos += (oI + oE) * rv;   // CDe1-A: un barrio en revuelta no paga   // Villa esclavista: renta por esclavo (0 sin ese saber)   // foro + impuestos de la población + comercio del puerto
@@ -387,10 +387,11 @@
   /* ---------- felicidad e impuestos ---------- */
   G.impMult = c => (D.IMPUESTOS[c.imp] || D.IMPUESTOS.normal).mult;
   G.verdeDe = c => { const r = infoC(c); return (r && r.verde) || 0; };   // jardines y parques
+  G.civicaDe = (c, id) => { const r = c && c.owner === 'roma' ? infoC(c) : null; return (r && r.civ && r.civ[id]) || 0; };   // curia, comicio, astillero y faro: lo que dan hoy (D.CIVICAS); 0 si no hay
   G.felicidadBase = function (c) {
     let f = D.FELICIDAD_BASE + (D.IMPUESTOS[c.imp] || D.IMPUESTOS.normal).f;
     for (const b in D.FELICIDAD_EDIF) f += D.FELICIDAD_EDIF[b] * ((c.b && c.b[b]) || 0);
-    f += (G.tipoDe(c).fel || 0) + G.bonoSum('fel') + G.racionDe(c).f + G.fiestaFel(c) + G.triunfoFel(c) + (G.edictoDe(c).f || 0) + G.verdeDe(c);   // CP2: el edicto de la ciudad
+    f += (G.tipoDe(c).fel || 0) + G.bonoSum('fel') + G.racionDe(c).f + G.fiestaFel(c) + G.triunfoFel(c) + (G.edictoDe(c).f || 0) + G.verdeDe(c) + G.civicaDe(c, 'comicio');   // CP2: el edicto de la ciudad
     return Math.max(0, Math.min(100, Math.round(f)));
   };
   // felicidad con la inquietud de los esclavos (Q6): con ánimo de esclavos muy bajo, -8
@@ -406,7 +407,7 @@
     pon(im.n, im.f);
     const NOM = { templo: 'Templo', mercado: 'Mercado' };
     for (const b in D.FELICIDAD_EDIF) { const n = (c.b && c.b[b]) || 0; if (n) pon((NOM[b] || b) + (n > 1 ? ' (nivel ' + n + ')' : ''), D.FELICIDAD_EDIF[b] * n); }
-    pon('Jardines y parques', G.verdeDe(c));
+    pon('Jardines y parques', G.verdeDe(c)); pon('Comicio', G.civicaDe(c, 'comicio'));
     const tp = G.tipoDe(c); pon(tp.n ? 'Es ' + tp.n.toLowerCase() : 'Tipo de ciudad', tp.fel || 0);
     pon('Saberes y bienes especiales', G.bonoSum('fel'));
     const rc = G.racionDe(c); pon(rc.n, rc.f);
@@ -594,12 +595,12 @@
   const templosE = E => E ? E.edificios.filter(e => e.tipo === 'templo' && !e.obra && !e.ruina).length : 0;
   function cierreDioses(s) {
     if (!CI || !CI.rangoCiudad) return; const F = D.FAVOR_DIOS;
-    for (const id of G.myCities()) { const c = s.cities[id], E = G.ciudadE(id); if (!E) continue; const r = CI.rangoCiudad(E).i;
+    for (const id of G.myCities()) { const c = s.cities[id], E = G.ciudadE(id); if (!E) continue; const r = CI.rangoCiudad(E, c.pop, c.rango).i;
       if (typeof c.rango !== 'number') c.rango = r;      /* partida vieja: el rango que ya tiene, sin fiesta */
       else if (r > c.rango) { c.rango = r; (s.fiestas = s.fiestas || []).push({ cid: id, i: r }); G.log('🎉 ' + D.CITIES[id].n + ' ya es ' + CI.RANGOS[r].n + '.', 'good'); emit('alert', D.CITIES[id].n + ' sube a ' + CI.RANGOS[r].n); }
       if (G.diosDe(c)) c.favorDios = Math.min(F.tope, (c.favorDios || 0) + F.porTemplo * Math.max(1, templosE(E)) + F.porRango * c.rango); }
   }
-  G.rangoInfo = function (cid) { const c = G.state.cities[cid], E = G.ciudadE(cid); if (!c || !E || !CI.rangoCiudad) return null; const r = CI.rangoCiudad(E), d = G.diosDe(c), F = D.FAVOR_DIOS;
+  G.rangoInfo = function (cid) { const c = G.state.cities[cid], E = G.ciudadE(cid); if (!c || !E || !CI.rangoCiudad) return null; const r = CI.rangoCiudad(E, c.pop, c.rango), d = G.diosDe(c), F = D.FAVOR_DIOS;
     return { i: typeof c.rango === 'number' ? c.rango : r.i, rango: CI.RANGOS[typeof c.rango === 'number' ? c.rango : r.i], sig: r.sig, faltan: r.faltan, dios: c.dios || null, diosN: d ? d.n : null, conTemplo: !!d,
       favor: Math.floor(c.favorDios || 0), tope: F.tope, coste: F.coste, don: c.dios ? F.don[c.dios] : null, puedeDon: !!d && (c.favorDios || 0) >= F.coste, marte: (c.marteHasta || 0) > G.state.t }; };
   G.fiesta = function () { const s = G.state, f = s && s.fiestas && s.fiestas[0]; if (!f || !s.cities[f.cid]) { if (s && s.fiestas && s.fiestas.length) s.fiestas.shift(); return null; }
@@ -752,7 +753,7 @@
   G.travel = function (a, b, withHero) {
     const pa = G.pos(a), pb = G.pos(b), e = G.edge(a, b), s = G.state;
     let t = Math.hypot(pa[0] - pb[0], pa[1] - pb[1]) / 60;
-    if (e && e[2]) { t *= s.mods.sea * Math.max(0.6, 1 - 0.05 * ((s.cities[a].b.puerto || 1) - 1)); if (s.cities[a].owner === 'roma') t *= (G.tipoDe(s.cities[a]).viajeMar || 1) * G.bonoMul('viajeMar') * (G.diosDe(s.cities[a]) && G.diosDe(s.cities[a]).mar ? 1 - G.diosDe(s.cities[a]).mar * G.diosNivel(s.cities[a]) : 1); }
+    if (e && e[2]) { t *= s.mods.sea * Math.max(0.6, 1 - 0.05 * ((s.cities[a].b.puerto || 1) - 1)); if (s.cities[a].owner === 'roma') t *= (G.tipoDe(s.cities[a]).viajeMar || 1) * G.bonoMul('viajeMar') * (G.diosDe(s.cities[a]) && G.diosDe(s.cities[a]).mar ? 1 - G.diosDe(s.cities[a]).mar * G.diosNivel(s.cities[a]) : 1) * (1 - G.civicaDe(s.cities[a], 'astillero')); }
     if (s.cities[a] && s.cities[a].owner === 'roma') t = G.viajeCiencia(e && e[2] ? 'viajeMar' : 'viajeTierra', t);   // ciencia: resta en meses, nunca bajo 3
     if (withHero) t /= 1 + 0.08 * s.hero.sk.log;
     return Math.max(0.5, t);
@@ -817,7 +818,7 @@
       r.rev = E.rev; r.cap = poblacionE(E); let casas = 0; for (const l of E.parcelas) if (l.casa && !l.casa.ruina && !l.fuera) casas++; r.casas = casas;
       const her = c.heredado || {}, campo = {};
       for (const b of G.CAMPOS) { let L = her[b] || 0, w = L; const pz = CI.PIEZA_DE[b]; for (const e of E.edificios) if (e.tipo === pz && !e.ruina && !e.obra) { const n = D.NIVEL_PIEZA[e.mejora || 0]; L += n; w += n * bonoSitio(e.nota) * (b === 'granja' ? CI.rindeGranja(E, e).mul : 1); } campo[b] = L > 0 ? G.rate(Math.min(D.MAX_LVL, L)) * w / L : 0; }   // CE3: rinde el nivel TOTAL (la curva 1-3-6-10-15 no se parte entre piezas); el sitio de cada pieza pesa según los niveles que aporta
-      r.campo = campo; r.oroT = CI.oroTerreno(E); { let v = 0; for (const e of E.edificios) if (D.VERDE[e.tipo] && !e.obra && !e.ruina) v += D.VERDE[e.tipo]; r.verde = Math.min(D.VERDE.tope, v); }      // CN19-A: oro de las salinas
+      r.campo = campo; r.oroT = CI.oroTerreno(E); { let v = 0; for (const e of E.edificios) if (D.VERDE[e.tipo] && !e.obra && !e.ruina) v += D.VERDE[e.tipo]; r.verde = Math.min(D.VERDE.tope, v); } r.civ = {}; for (const e of E.edificios) if (D.CIVICAS[e.tipo] && !e.obra && !e.ruina) r.civ[e.tipo] = Math.max(r.civ[e.tipo] || 0, D.CIVICAS[e.tipo][Math.min(3, e.mejora || 0)]);      // CN19-A: oro de las salinas
     }
     return r;
   }
@@ -1071,6 +1072,7 @@
     if (b && (D.BUILD[b].sea && !D.CITIES[cid].sea)) return 'Aquí no hay mar';
     if (b && G.faltaInv(b)) return G.faltaInv(b);
     if (b && G.faltaEspecial('edificio', b, c.b[b] || 0)) return 'Falta un bien especial';
+    if (D.CIVICAS[pz] && (E.edificios.some(q => q.tipo === pz) || c.obras.some(o => o.pieza === pz))) return CI.EDIF[pz].nombre + ': basta con uno por ciudad. Mejora el que tienes';
     if (pz === 'compitum' && CI.casas(E).length >= CI.MAX_CASAS) return 'La ciudad ya tiene todas las casas que caben (' + CI.MAX_CASAS + '): otro barrio se quedaría vacío';
     if (b === 'mina' && !G.vetaHierro(cid)) return G.minaMotivo(cid);   // CE2: sin veta, el motivo (no «Faltan recursos»)
     if (pz === 'escuela') { if (!E.abiertas.includes('escuela')) return 'La Escuela se abre con ' + CI.EDIF.escuela.desde + ' habitantes'; if ((c.b.escuela || 0) >= 1 || E.edificios.some(q => q.tipo === 'escuela') || c.obras.some(o => o.pieza === 'escuela')) return 'Ya hay una Escuela en esta ciudad'; }
