@@ -135,3 +135,4 @@ h2,h3,.marca,kbd,#pc-abajo button,#pc-sello{font-family:Cinzel,Georgia,serif}
 .btn{width:100%;box-sizing:border-box}.btn.of b{font-size:15px}
 .par .btn{display:flex;flex-direction:column;justify-content:center}
 .dioses .btn:not(.sel){background:rgba(60,32,14,.7);color:var(--oro)}
+@media (max-width:1500px){.cartas{gap:7px}.carta{width:147px}}

@@ -77,7 +77,7 @@ function pintaBarra() {
   const s = S(), c = ciudad(), cap = G.cap ? G.cap() : 0;
   let prod = {}; try { prod = G.prod() || {}; } catch (e) { }
   const recs = Object.keys(RECS).filter(r => r in s.res).map(r => { const v = G.disponible ? G.disponible(r) : s.res[r], tope = G.capDe ? G.capDe(r) : cap, p = prod[r];
-    return { l: RECS[r][0], n: RECS[r][1], v: mil(v), d: (typeof p === 'number' ? (p >= 0 ? '+' : '') + mil(p) + ' al mes' : '') + (tope ? ' · tope ' + mil(tope) : ''), mal: tope && v >= tope }; });
+    return { l: RECS[r][0], n: RECS[r][1], v: mil(v), d: tope && v >= tope ? 'lleno: lo que entre se pierde' : (typeof p === 'number' ? (p >= 0 ? '+' : '') + mil(p) + ' al mes' : '') + (tope ? ' · tope ' + mil(tope) : ''), mal: tope && v >= tope }; });
   if (c) recs.push({ l: 'V', n: 'Vecinos', v: mil(c.pop || 0), d: 'caben ' + mil(G.popCap(c)) });
   marco.barra({ fecha: G.estacion(s.t) + ' · ' + G.yearOf(s.t) + ' a. C.', ciudad: D.CITIES[cid()] ? D.CITIES[cid()].n : '', recs });
   marco.sello(!s.over, 'Pasar a la estación siguiente');
@@ -90,6 +90,7 @@ function motivoTxt(m, bid) {
   if (m === 'Falta un bien especial') { const k = bid && c && G.faltaEspecial('edificio', bid, c.b[bid] || 0); return (k ? 'Hace falta ' + D.ESPECIAL[k].n.toLowerCase() : m) + ': lo da una ciudad que lo tenga. Se consigue en el mapa.'; }
   if (m === 'Sube el foro para otra obra' || m === 'Ya hay una obra en curso en esta ciudad') { const n = c ? G.huecosObra(c) : 1; return (n === 1 ? 'Tu cuadrilla está ocupada' : 'Tus ' + n + ' cuadrillas están ocupadas') + '. Pasa la estación para que acaben.' + (c && (c.b.foro || 1) < D.MAX_LVL ? ' Con más casas crece el foro y habrá más cuadrillas.' : ''); }
   if (/^Sube antes el Foro/.test(m)) return 'El foro aún es pequeño. Crece solo, con más casas y más barrios.';
+  if (m === 'Ya está al máximo') return 'La ciudad ya no admite más: está al máximo. Puedes cambiar de sitio lo que ya tienes';
   if (/^Pide estudiar/.test(m)) return m.replace(/ \(Saber\)$/, '') + ', en la pantalla Saber del juego completo.';
   return m;
 }
@@ -119,6 +120,8 @@ tira.addEventListener('click', e => {
   if (p.getAttribute('aria-disabled')) { aviso(CI.EDIF[p.dataset.pz].nombre + ': ' + p.dataset.no, true); return; }
   empezar(p.dataset.pz);
 });
+
+tira.addEventListener('wheel', e => { const c = e.target.closest('.cartas'); if (c && c.scrollWidth > c.clientWidth) { c.scrollLeft += e.deltaY || e.deltaX; e.preventDefault(); } }, { passive: false });      // la rueda pasa las cartas que no caben
 
 /* ---------- colocar ---------- */
 function empezar(id, sitio) {
@@ -191,13 +194,13 @@ const obraNombre = q => { const P = q.pieza && CI.EDIF[q.pieza]; return (P ? P.n
 function trozoEdif(e) {
   const P = CI.EDIF[e.tipo], c = ciudad(); if (!P) return '';
   const q = c.obras.find(o => o.eid === e.id), quieto = !!(e.obra || e.ruina || q);
-  let h = '<h2>' + esc(P.nombre) + '</h2><div class="sub">' + (e.obra ? 'En obra' : e.ruina ? 'En ruinas' : (e.mejora ? 'Mejorado ' + e.mejora + (e.mejora === 1 ? ' vez' : ' veces') + ' de 3' : 'Sin mejoras')) + '</div><p>' + esc(P.que) + '.</p>';
+  let h = '<h2>' + esc(P.nombre) + '</h2><div class="sub">' + (e.obra ? 'En obra' : e.ruina ? 'En ruinas' : (e.mejora ? 'Mejorado ' + e.mejora + (e.mejora === 1 ? ' vez' : ' veces') + ' de 3' : P.bid && c.b[P.bid] ? 'La ciudad tiene nivel ' + c.b[P.bid] + ' de ' + D.MAX_LVL : 'Sin mejoras')) + '</div><p>' + esc(P.que) + '.</p>';
   if (SOLO_ADORNO.includes(e.tipo)) h += '<p class="aviso-p">Por ahora solo se ve: todavía no da nada a la ciudad.</p>';
   if (P.radio) h += fila('Casas a su alcance', CI.casasEnRadio(Eh(), e.tipo, e.x, e.z, e.mejora || 0));
   if (q) return h + '<p class="estado">Se está mejorando: acaba en ' + esc(estTxt(G.estaciones(q.t1 - S().t))) + '.</p>';
   if (e.obra) return h + '<p class="estado">La obra aún no ha acabado. Pasa la estación.</p>';
   const m = G.mejoraInfo(cid(), e.id);
-  if (m && m.max) h += '<p class="estado">Ya está al máximo.</p>';
+  if (m && (m.max || m.motivo === 'Ya está al máximo')) h += '<p class="estado">Ya está al máximo.</p>';
   else if (m) h += boton('data-mejora="' + e.id + '"', 'Mejorar', costeTxt(m.coste) + ' · ' + estTxt(m.est) + (P.radio ? ' · llega más lejos' : ' · da más'), m.motivo ? motivoTxt(m.motivo, P.bid) : m.falta ? faltaTxt(m.falta) + '.' : '');
   if (!quieto) h += '<div class="par">' + boton('data-mueve="' + e.id + '"', 'Cambiar de sitio', 'Gratis', '', 'gris') + (e.tipo === 'compitum' ? '' : boton('data-derriba="' + e.id + '"', 'Derribar', 'No devuelve nada', '', 'gris')) + '</div>';
   return h;
@@ -225,7 +228,7 @@ function trozoCiudad() {
   const niv = [0, 0, 0, 0, 0]; let ruinas = 0; for (const l of E.parcelas) if (l.casa && !l.fuera) { if (l.casa.ruina) ruinas++; else niv[l.casa.nivel]++; }
   const cap = G.popCap(c), fel = Math.round(G.felicidad(c));
   h += '<h2>' + esc(D.CITIES[cid()].n) + '</h2><div class="sub">Viven ' + mil(c.pop) + ' · sitio para ' + mil(cap) + ' · ' + CI.casas(E).length + ' casas</div>';
-  if (c.pop > cap * 0.95) h += '<p class="aviso-p">Ya no cabe más gente: haz que las casas suban de nivel' + (CI.casas(E).length < CI.MAX_CASAS ? ' o abre otro barrio' : '') + '.</p>';
+  if (c.pop > cap * 0.95) h += '<p class="aviso-p">Ya no cabe más gente: haz que las casas suban de nivel' + (E.abiertas.includes('compitum') && CI.casas(E).length < CI.MAX_CASAS ? ' o abre otro barrio' : '') + '.</p>';
   h += '<div class="niveles">' + [1, 2, 3, 4].map(k => '<div><b>' + niv[k] + '</b><span>' + esc(CI.NOMBRE_CASA[k]) + '</span></div>').join('') + '</div>';
   h += '<div class="medida ' + (fel >= 60 ? 'bien' : fel >= D.FELICIDAD_MIN_CRECER ? 'falta' : 'mal') + '"><i style="width:' + fel + '%"></i><span>Felicidad ' + fel + ' de 100' + (fel < D.FELICIDAD_MIN_CRECER ? ': no llega gente nueva' : '') + '</span></div>';
   const rs = (() => { try { return CI.riesgos(E) || []; } catch (e) { return []; } })().map(r => r.c === 'crecida' && E.abiertas.includes('dique') ? r.a.replace(/: no edifiques.*$/, ': un dique en la orilla las guarda.') : r.a), rev = E.barrios.filter((b, i) => c.nec && c.nec.mem && c.nec.mem[i] && c.nec.mem[i].revuelta).map(b => b.nombre + ': en revuelta, no paga impuestos.');
@@ -275,7 +278,7 @@ function trozoBarrios() {
   const E = Eh(); if (!E) return trozoCiudad(); const Db = datosBarrios();
   let h = '<h2>Barrios</h2><div class="sub">Cada barrio pide ocho cosas. Un servicio llega por la calle.</div>';
   h += Db.barrios.map(b => {
-    let t = '<section class="barrio"><h3>' + esc(b.nombre) + '</h3><div class="sub">' + b.n + (b.n === 1 ? ' casa' : ' casas') + ' · ' + (b.revuelta ? 'En revuelta' : NOMBRE_ESTADO[b.estado]) + '</div>';
+    let t = '<section class="barrio"><h3>' + esc(b.nombre) + '</h3><div class="sub">' + b.n + (b.n === 1 ? ' casa' : ' casas') + ' · ' + (!b.n ? 'aún vacío' : b.revuelta ? 'En revuelta' : (b.ficha.avisos || []).some(a => /revuelta/.test(a)) ? 'A punto de sublevarse' : NOMBRE_ESTADO[b.estado]) + '</div>';
     if (!b.n) return t + '<p>Aún no tiene casas: llegarán en los próximos meses.</p></section>';
     t += '<div class="necs">' + NEC.NECESIDADES.map(n => { const v = Math.round(100 * (b.cob[n.id] || 0)), e = NEC.estadoNecesidad(b.cob[n.id] || 0); return '<div class="' + (e === 'cubierta' ? 'bien' : e) + '"><i style="width:' + v + '%"></i><span>' + esc(n.nombre) + '</span><b>' + v + '\u00a0%</b></div>'; }).join('') + '</div>';
     if (b.revuelta) { const c = ciudad();
@@ -283,10 +286,10 @@ function trozoBarrios() {
     else for (const a of (b.ficha.avisos || []).slice(0, 2)) t += '<p class="aviso-p">' + esc(a) + '</p>';
     const nv = CI.nivelBarrio(E, b.i); t += '<div class="fila"><span>Sus casas</span><b>' + (nv.falta ? 'suben con ' + esc(nv.falta.replace(/ \(.*/, '')) : 'tienen lo que piden') + '</b></div>';
     const r = consejo(b), nec = r && NEC.NECESIDADES.find(n => n.id === r.necesidad).nombre.toLowerCase(), haceObra = r && ciudad().obras.some(q => q.pieza === r.tipoJuego && !q.eid);
-    if (r) t += '<p class="estado">Lo que más ayuda ahora: ' + esc(CI.EDIF[r.tipoJuego].nombre.toLowerCase()) + '. Daría ' + esc(nec) + ' a ' + r.casas + (r.casas === 1 ? ' casa.' : ' casas.') + (haceObra ? ' Ya hay una en obra: espera a que acabe.' : '') + '</p>' + botonPon(r.tipoJuego, r.sitio[0], r.sitio[1], true);
-    else t += '<p class="estado">' + (b.ficha.necesidades.every(n => n.estado === 'cubierta') ? 'Lo tiene todo.' : 'Lo que le falta no se puede poner hoy.') + '</p>' + porque(b);
-    const sube = nv.falta && b.n ? { agua: 'fuente', templo: 'templo', mercado: 'mercado' }[nv.falta.split(' ')[0]] : null;      // lo que hace subir de nivel a sus casas, si no es ya el consejo de arriba
+    const sube = nv.falta ? { agua: 'fuente', templo: 'templo', mercado: 'mercado' }[nv.falta.split(' ')[0]] : null;      // lo que hace subir de nivel a sus casas, si no es ya el consejo de abajo
     if (sube && !(r && r.tipoJuego === sube)) t += botonPon(sube, b.x, b.z);
+    if (r) t += '<p class="estado">Lo que más ayuda ahora: ' + esc(CI.EDIF[r.tipoJuego].nombre.toLowerCase()) + '. Daría ' + esc(nec) + ' a ' + r.casas + (r.casas === 1 ? ' casa.' : ' casas.') + (haceObra ? ' Ya hay una en obra: espera a que acabe.' : '') + '</p>' + botonPon(r.tipoJuego, r.sitio[0], r.sitio[1], true);
+    else t += '<p class="estado">' + (b.ficha.necesidades.every(n => n.estado === 'cubierta') ? 'Lo tiene todo.' : 'Otras cosas que pide y hoy no se le pueden dar:') + '</p>' + porque(b);
     const te = G.techoInfo(cid(), b.i);
     if (te.enObra) t += '<p>Se están poniendo tejas contra el fuego.</p>'; else if (te.hecho) t += '<p>Tejas puestas: el fuego no pasa de casa en casa.</p>';
     else if (te.coste) t += boton('data-techa="' + b.i + '"', 'Poner tejas contra el fuego', costeTxt(te.coste) + ' · ' + estTxt(G.estaciones(te.plazo)), te.motivo ? motivoTxt(te.motivo) + ' Cuesta ' + costeTxt(te.coste) + '.' : '', 'gris');
@@ -312,7 +315,7 @@ function trozoGobierno() {
 }
 
 /* ---------- hoja «Estación»: qué ha pasado al cerrarla ---------- */
-const sinIcono = t => String(t).replace(/^[^\p{L}\p{N}«¡¿]+/u, '');
+const sinIcono = t => String(t).replace(/ Decide cómo cubrirlos en «Este año»\./, '').replace(/^[^\p{L}\p{N}«¡¿]+/u, '');
 function trozoEstacion() {
   const k = G.hojaEstacion(); if (!k) return '<h2>Estación</h2><p>Aquí verás lo que ha entrado y lo que ha pasado cuando pase la primera estación.</p>';
   let h = '<h2>' + esc(k.titulo) + '</h2><div class="sub">Lo que ha dejado: ' + esc(String(k.de || '').replace(/^./, x => x.toLowerCase())) + '</div><table class="cuenta"><tr><th></th><th>Entra</th><th>Sale</th><th>Hay</th></tr>' +
@@ -439,9 +442,10 @@ function pintaSuceso() {
       botones: [{ t: 'Que la libre el legado', pri: true, fn: () => { let r = null; try { r = G.resolverPendiente(); } catch (e) { console.error(e); abreVentana({ titulo: 'La batalla no se ha podido librar', texto: 'Ábrela en el juego completo: es la misma partida y te espera allí.', botones: [{ t: 'Abrir el juego', pri: true, fn: () => { guarda(); location.href = 'index.html'; } }, { t: 'Seguir aquí', fn: cierraVentana }] }); return; } guarda();
         const g = r && r.out && (r.out.win ?? r.out.gana); aviso(g === undefined ? 'Batalla librada.' : g ? 'Victoria en ' + donde + '.' : 'Derrota en ' + donde + '.', g === false); pintaSuceso(); } }] }); }
   const v = G.vivoInfo && G.vivoInfo();
-  if (v) return marco.suceso({ titulo: 'Incendio en ' + v.nombre, texto: 'Arde un barrio. Con cubos y vecinos se puede' + (v.plan.casas.length === 1 ? ' salvar 1 casa.' : 'n salvar ' + v.plan.casas.length + ' casas.'),
-    nota: 'Cubos: ' + mil(v.plan.coste) + ' denarios.', botones: [{ t: 'Mandar los cubos', pri: true, off: !v.puede, fn: () => { const r = G.apagarFuego(v.cid); aviso(r && r.ok ? 'Fuego apagado: ' + (r.salvadas || 0) + ' casas salvadas, ' + (r.perdidas || 0) + ' perdidas.' : (r && r.motivo) || 'No se pudo.', !(r && r.ok)); guarda(); pintaSuceso(); } },
-      { t: 'Dejar que arda', fn: () => { G.dejarArder(v.cid); guarda(); pintaSuceso(); } }] });
+  if (v) { const arden = v.plan.casas.length, salva = v.plan.casas.filter(q => q.salva).length, casas = n => n + (n === 1 ? ' casa' : ' casas');
+    return marco.suceso({ titulo: 'Incendio en ' + v.nombre, texto: (arden === 1 ? 'Arde 1 casa. ' : 'Arden ' + arden + ' casas. ') + (salva ? 'Con cubos se ' + (salva === 1 ? 'salva ' : 'salvan ') + casas(salva) + '.' : 'El agua queda lejos: los cubos no salvarían ninguna. Pon una fuente en ese barrio para la próxima vez.'),
+    nota: salva ? 'Cubos: ' + mil(v.plan.coste) + ' denarios.' : '', botones: [{ t: 'Mandar los cubos', pri: !!salva, off: !v.puede || !salva, fn: () => { const r = G.apagarFuego(v.cid); aviso(r && r.ok ? 'Fuego apagado: ' + casas(r.salvadas || 0) + ' a salvo' + (r.perdidas ? ' y ' + casas(r.perdidas) + ' en ruinas' : '') + '.' : (r && r.motivo) || 'No se pudo.', !(r && r.ok)); guarda(); pintaSuceso(); } },
+      { t: salva ? 'Dejar que arda' : 'Seguir', pri: !salva, fn: () => { G.dejarArder(v.cid); guarda(); pintaSuceso(); } }] }); }
   const fi = G.fiesta && G.fiesta();
   if (fi) return marco.suceso({ titulo: fi.nombre + ' ya es ' + fi.rango.n, texto: 'La ciudad ha crecido y sube de rango. Su dios patrón gana un punto más de favor cada mes.' + (fi.sig ? ' Siguiente rango: ' + fi.sig.n + '.' : ' Es el rango más alto.'),
     nota: 'Una fiesta cuesta ' + mil(fi.coste) + ' denarios: +' + D.FAVOR_DIOS.fiesta + ' de favor del dios y el pueblo contento.',
@@ -449,9 +453,9 @@ function pintaSuceso() {
       { t: 'Sin fiesta', fn: () => { G.celebrar(false); guarda(); pintaSuceso(); } }] });
   const tr = G.tributoPendiente && G.tributoPendiente();
   if (tr && tributoLuego !== s.tributo.anio) { const f = tr.falta, op = tr.opciones.tributo, hum = op.humor || 0;
-    const paga = k => () => { const r = G.resolverTributo(k); hecho(r.ok ? 'Las legiones cobran.' : r.motivo + '.', !r.ok); pintaSuceso(); };
-    return marco.suceso({ titulo: 'Tributo de guerra', texto: 'Faltan ' + mil(f) + ' denarios para pagar a las legiones este año.', nota: 'Tienes ' + mil(G.disponible('denarios')) + ' denarios.',
-      botones: [{ t: 'Pagar ' + mil(f) + ' de la caja', pri: true, off: G.disponible('denarios') < f, fn: paga('caja') }, { t: 'Cobrarlo a los ciudadanos' + (hum ? ' (ánimo ' + signo(hum) + ')' : ''), off: !op.posible, fn: paga('tributo') },
+    const paga = k => () => { const r = G.resolverTributo(k); hecho(r.ok ? 'Las tropas cobran.' : r.motivo + '.', !r.ok); pintaSuceso(); };
+    return marco.suceso({ titulo: 'Tributo de guerra', texto: 'Faltan ' + mil(f) + ' denarios para pagar a las tropas este año.', nota: 'Tienes ' + mil(G.disponible('denarios')) + ' denarios.' + (op.posible ? '' : ' No hay ciudadanos a quienes cobrárselo.'),
+      botones: [{ t: 'Pagar ' + mil(f) + ' de la caja', pri: true, off: G.disponible('denarios') < f, fn: paga('caja') }, { t: 'Cobrarlo a los ciudadanos' + (hum && op.posible ? ' (ánimo ' + signo(hum) + ')' : ''), off: !op.posible, fn: paga('tributo') },
         { t: 'Decidir más tarde', fn: () => { tributoLuego = s.tributo.anio; pintaSuceso(); } }] }); }
   return marco.suceso(null);
 }
