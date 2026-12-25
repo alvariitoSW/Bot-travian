@@ -117,4 +117,19 @@ t('PN3e: en la polis, la crónica habla de la Asamblea y los hoplitas; en Roma, 
   assert.strictEqual(G.state.log[1].x, '🏛️ Peticiones de la Asamblea: cumples con los optimates.'); assert.strictEqual(G.state.log[0].x, '🏛️ Tributo de guerra: faltan 5 denarios para pagar a los hoplitas.');
   nueva(null); G.log('🏛️ Peticiones del Senado: x.', ''); assert.strictEqual(G.state.log[0].x, '🏛️ Peticiones del Senado: x.');
 });
+t('H6: Esparta empieza como cuatro aldeas; las leyes de Licurgo traen la agogé, con su aviso, y se guarda', () => {
+  const s = nueva('esparta'), E = D.POLIS.esparta, av = []; G.onEvent = (k, p) => { if (k === 'event') av.push(p.t); };
+  assert.strictEqual(D.anio, 800); assert.strictEqual(E.rasgo.n, 'Cuatro aldeas en armas'); assert.ok(!E.rasgo.bono.oroCom && E.edificio.n !== 'Agogé' && E.tropa.n !== 'Espartiatas');
+  while (D.anio > D.LEYES_LICURGO && !s.over) { G.pasarEstacion(); s.pending.length = 0; }
+  assert.strictEqual(E.rasgo.n, 'La agogé'); assert.strictEqual(E.edificio.n, 'Agogé'); assert.strictEqual(E.tropa.n, 'Espartiatas'); assert.strictEqual(E.rasgo.bono.instr, 0.85); assert.strictEqual(G.polisBono().oroCom, 0.90);
+  assert.deepStrictEqual(av, ['Las leyes de Licurgo']); assert.ok(s.log.some(x => /Licurgo/.test(x.x))); assert.deepStrictEqual(s.evP, { [D.LEYES_LICURGO]: 1 }); G.onEvent = null;
+  nueva('atenas'); assert.strictEqual(D.CITIES.esparta.h, 'Cuatro aldeas sin muralla junto al Eurotas.');
+});
+t('H6: una partida vieja de Esparta (sin evP) ya pasada la fecha se abre con la agogé y no repite avisos', () => {
+  const mem = {}; globalThis.localStorage = { getItem: k => (k in mem ? mem[k] : null), setItem: (k, v) => { mem[k] = String(v); }, removeItem: k => { delete mem[k]; } };
+  const s = nueva('esparta'); s.t = 12 * 20; delete s.evP; mem['aqvila-save-v1'] = JSON.stringify(s); nueva('atenas');
+  assert.ok(G.load()); const av = []; G.onEvent = (k, p) => { if (k === 'event') av.push(p.t); };
+  for (let i = 0; i < 5; i++) { G.pasarEstacion(); G.state.pending.length = 0; }
+  assert.strictEqual(D.POLIS.esparta.rasgo.n, 'La agogé'); assert.strictEqual(av.length, 0); assert.strictEqual(G.state.evP[D.LEYES_LICURGO], 1); G.onEvent = null; delete globalThis.localStorage;
+});
 console.log(mal ? '\n' + mal + ' fallos de ' + (n + mal) : '\nPOLIS: APTO (' + n + ' pruebas)'); process.exit(mal ? 1 : 0);

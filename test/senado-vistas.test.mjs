@@ -33,11 +33,13 @@ t('la casa: furiosos = «Te han cerrado la puerta» y escudo partido; lo que qui
   ok(/Apio Claudio/.test(A.familiaVista(g, { jefe: { n: 'Apio Claudio', cargo: 'censor', dice: 'Hola' } })) && !/sv3-jefe/.test(A.familiaVista(g, {})), 'jefe');
   ok(/Te abren la puerta/.test(A.familiaVista(Object.assign({}, g, { humor: 80, animo: 'contenta', tend: 2 }), {})), 'contentos');
 });
-t('guerra civil: con aviso, los meses que quedan y «Ver su casa»; al estallar, Pactar y Aplastar con las cifras de D.CIVIL', () => {
-  const av = A.civilVista({ fase: 'aviso', bando: 'mil', fam: 'Escipiones', quedan: 7, precio: 600 }, D.CIVIL);
+t('crisis (H1): con aviso, los meses que quedan y «Ver su casa»; al estallar, las dos salidas de D.CRISIS con las cifras de D.CIVIL', () => {
+  const av = A.civilVista({ fase: 'aviso', bando: 'mil', crisis: D.CRISIS.mil, fam: 'Escipiones', quedan: 7, precio: 600 }, D.CIVIL);
   ok(/>7</.test(av) && /meses/.test(av) && /data-act="sv-casa" data-v="mil"/.test(av) && !/data-act="civil"/.test(av), 'aviso');
-  const gu = A.civilVista({ fase: 'guerra', bando: 'mil', fam: 'Escipiones', quedan: 0, precio: 600 }, D.CIVIL);
-  ok(/data-v="pactar"/.test(gu) && /data-v="aplastar"/.test(gu) && /−600 denarios/.test(gu) && /vuelven a 55/.test(gu) && /−15 % tropas/.test(gu) && /\+4 los demás/.test(gu), 'guerra');
+  const gu = A.civilVista({ fase: 'lucha', bando: 'mil', crisis: D.CRISIS.mil, fam: 'Escipiones', quedan: 0, precio: 600 }, D.CIVIL);
+  ok(/data-v="pactar"/.test(gu) && /data-v="aplastar"/.test(gu) && /−600 denarios/.test(gu) && /vuelven a 55/.test(gu) && /−15 % tropas/.test(gu) && /\+4 los demás/.test(gu), 'estalla');
+  ok(gu.includes(D.CRISIS.mil.pactar.n) && gu.includes(D.CRISIS.mil.aplastar.n) && av.includes(D.CRISIS.mil.aviso) && [av, gu].every(x => x.includes(D.CRISIS.mil.real) && !/guerra civil/i.test(x)), 'textos de la crisis');
+  for (const b of D.CIVIL.secesion) ok(/perderás hasta 2 ciudades/.test(A.civilVista({ fase: 'aviso', bando: b, crisis: D.CRISIS[b], fam: 'X', quedan: 3, precio: 0, secesion: true }, D.CIVIL)), 'secesión ' + b);
 });
 t('con la partida de verdad: la fama de G.famaRoma se pinta sin errores', () => { nueva(); const F = G.famaRoma(); ok(A.famaVista(F, D.FAMA).includes(F.n), 'nombre'); });
 t('las imágenes del Senado están en el repositorio y en la caché', () => {

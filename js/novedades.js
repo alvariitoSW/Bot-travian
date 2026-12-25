@@ -4,6 +4,13 @@
 (function (root) {
   'use strict';
   const NOVEDADES = [
+    { v: 208, fecha: '25/12/2026', cosas: [
+      'En el ordenador, la escena y la decisión de cada crisis se ven juntas, sin tener que bajar.'] },
+    { v: 207, fecha: '25/12/2026', cosas: [
+      'La guerra civil, que en Roma no llegó hasta el 88 a.C., deja su sitio a siete crisis de la época: las tierras de Flaminio, los barcos hundidos, el juicio de los Escipiones, las Bacanales, la secesión de la plebe, los aliados y las provincias.',
+      'Cada crisis cuenta qué pasa, te da un año de aviso, te hace elegir y te dice lo que pasó de verdad.',
+      'Las partidas guardadas con una guerra civil a medias siguen y se resuelven igual.',
+      'Esparta empieza como cuatro aldeas; en el 795 a.C. llegan las leyes de Licurgo, y con ellas la agogé y la moneda de hierro.'] },
     { v: 206, fecha: '15/12/2026', cosas: [
       'Roma tiene política nueva: bandos en el Senado, edictos, Fama, Familia y aviso de guerra civil.',
       'El Senado y el Foro se ven de otra manera, con salas pintadas y losas de mármol y hierro.',

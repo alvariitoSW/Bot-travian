@@ -2129,7 +2129,7 @@ body.conhojaest #turno { display: none !important; }
 @keyframes s-incl-b { 0%, 35%, 90%, 100% { transform: none; } 45%, 80% { transform: rotate(-6deg); } }
 @keyframes sv-late { 50% { opacity: .45; } }
 @media (prefers-reduced-motion: reduce) { .sv-sala *, .sv-casa .sv-hueco { animation: none !important; } .s-brazo-habla { opacity: 0; } }
-/* SV3: Fama, Edictos, la casa de una familia y la guerra civil (maqueta V3). Escenas a todo lo ancho del rollo */
+/* SV3: Fama, Edictos, la casa de una familia y la crisis (maqueta V3). Escenas a todo lo ancho del rollo */
 .sv3 { position: relative; margin: 0 -10px 10px; border-radius: 6px; overflow: hidden; color: #f6e7bf; font-family: 'EB Garamond', Georgia, serif; box-shadow: 0 4px 14px rgba(0,0,0,.5); background: #0a0b1a; }
 .sv3 h2 { margin: 0; font: 700 32px/1 Cinzel, Georgia, serif; letter-spacing: .12em; color: #fff0cf; text-shadow: 0 2px 8px #000; }
 .sv3-tit { position: relative; z-index: 2; padding: 16px 14px 0; text-align: center; }
@@ -2196,11 +2196,16 @@ body.conhojaest #turno { display: none !important; }
 .sv3-quiere b { font: 700 22px/1.15 Cinzel, Georgia, serif; letter-spacing: .04em; color: #fff0cf; }
 .sv3-quiere small { font-size: 15px; color: #ffc0b2; }
 .sv3-familia .sv3-pie { justify-content: space-between; }
-/* la guerra civil: el duelo */
+/* la crisis: el duelo */
 .sv3-civil { background: #120806; }
 .sv3-duelo { position: relative; aspect-ratio: 390 / 580; background: url(../assets/senado/duelo.jpg) center / cover no-repeat; }
 .sv3-yo, .sv3-el { position: absolute; top: 25%; font: 700 15px Cinzel, Georgia, serif; letter-spacing: .12em; text-shadow: 0 1px 4px #000; }
 .sv3-yo { left: 13%; color: #fbeaa8; } .sv3-el { right: 9%; color: #ffc0b2; }
+.sv3-civil h2 { font-size: 27px; line-height: 1.1; letter-spacing: .06em; }
+.sv3-pasa { position: absolute; left: 0; right: 0; bottom: 0; margin: 0; padding: 34px 16px 12px; font-size: 17px; line-height: 1.3; text-align: center; color: #fff0cf; text-shadow: 0 1px 4px #000; background: linear-gradient(180deg, rgba(18,8,6,0), rgba(18,8,6,.88) 45%); }
+.sv3-real { margin: 0; padding: 10px 14px 14px; font-size: 16px; line-height: 1.35; color: #e6d6b4; border-top: 1px solid rgba(230,195,90,.35); }
+.sv3-real b { display: block; font: 700 14px Cinzel, Georgia, serif; letter-spacing: .08em; color: #f1c84a; }
+.sv3-op em { padding: 0 10px; font-size: 16px; font-style: italic; }
 .sv3-reloj { position: absolute; left: 50%; top: 30%; transform: translateX(-50%); display: flex; align-items: baseline; gap: 6px; text-shadow: 0 2px 6px #000; }
 .sv3-reloj b { font: 700 54px/1 Cinzel, Georgia, serif; color: #fff0cf; }
 .sv3-reloj span { font-size: 19px; }
@@ -2211,12 +2216,23 @@ body.conhojaest #turno { display: none !important; }
 .sv3-dos.aviso { grid-template-columns: 1fr auto; align-items: center; }
 .sv3-op { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 0 0 10px; border-radius: 4px; overflow: hidden; text-align: left; font: inherit; color: inherit; cursor: pointer; border: 2px solid #e6c35a; background: #1a0d08; }
 .sv3-op img { width: 100%; aspect-ratio: 352 / 248; object-fit: cover; display: block; }
-.sv3-op b { padding: 4px 10px 0; font: 700 22px Cinzel, Georgia, serif; letter-spacing: .06em; }
+.sv3-op b { padding: 4px 10px 0; font: 700 19px/1.15 Cinzel, Georgia, serif; letter-spacing: .03em; }
+@media (max-width: 480px) { .sv3-civil h2 { font-size: 24px; } .sv3-op b { font-size: 16px; letter-spacing: 0; } .sv3-op em, .sv3-op span { font-size: 15px; } }
 .sv3-op span { padding: 0 10px; font-size: 15px; }
 .sv3-op.marmol { color: #3a2608; background: #e8e0d0 url(../assets/senado/losa-marmol.jpg) center / cover; }
 .sv3-op.marmol .no { color: #9a2a1a; } .sv3-op.marmol .si { color: #2f6a1a; }
 .sv3-op.hierro { border-color: #e0533f; background: #2a1410 url(../assets/senado/losa-hierro.jpg) center / cover; }
 .sv3-dos.aviso .sv3-op { border: 0; background: none; cursor: default; padding: 0; } .sv3-dos.aviso .sv3-op b { padding: 0; font-size: 18px; } .sv3-dos.aviso .sv3-op span { padding: 0; }
+/* en ordenador, la crisis a dos columnas: la escena a la izquierda y la decisión al lado, sin tener que bajar */
+@media (min-width: 900px) and (orientation: landscape) {
+  #view > .ro:has(.sv3-civil) { max-width: 1000px; }
+  .sv3-civil { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto 1fr; }
+  .sv3-duelo { grid-row: 1 / 3; aspect-ratio: auto; height: clamp(400px, calc(100vh - 290px), 640px); background-position: 50% 20%; }
+  .sv3-civil h2 { font-size: 24px; }
+  .sv3-yo, .sv3-el { top: 27%; }
+  .sv3-reloj { top: 33%; }
+  .sv3-dos { padding: 14px 14px 10px; }
+}
 .sv-civil { display: block; width: 100%; min-height: 44px; margin: 0 0 8px; padding: 6px 12px; border: 1px solid #e0533f; border-radius: 3px; font: 700 15px Cinzel, Georgia, serif; letter-spacing: .04em; color: #ffd2c6; background: rgba(70,12,8,.9); cursor: pointer; }
 @keyframes sv3-pasa { to { background-position: -250% 0; } }
 @keyframes sv3-ondea { 50% { transform: skewY(.8deg); } }
