@@ -4,6 +4,9 @@
 (function (root) {
   'use strict';
   const NOVEDADES = [
+    { v: 218, fecha: '25/12/2026', cosas: [
+      'Tres monumentos nuevos que se ven crecer por fases al llegar a Urbe: el Circo Máximo y la Columna de Duilio en Roma, y un teatro de piedra en las ciudades griegas',
+      'En la ciudad de ordenador ya puedes tomar las decisiones de Roma y empezar o parar sus grandes obras'] },
     { v: 217, fecha: '25/12/2026', cosas: [
       'Entre el 240 y el 150 a.C. Roma tiene 17 decisiones de verdad: los cautivos de Cannas, los piratas de Teuta, la peste…',
       'Cada decisión te cuenta después lo que hizo Roma en realidad, con su fuente.',
