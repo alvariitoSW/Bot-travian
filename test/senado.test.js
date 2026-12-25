@@ -201,4 +201,51 @@ t('CP4: cada victoria del año da escaños a tu familia (con tope); al año se p
   s.t = 40; G.escanos(true); assert.strictEqual(q.familia, f0, 'al año se olvidan');
   const E = G.escanos(true), T = G.senadoTotal(); assert.strictEqual(sumaEsc(E) + T.familia, T.total);
 });
+/* ---------- 25/12/2026: lo que salió al jugar la campaña entera ---------- */
+const cierra = (s, q, f) => { s.pending = []; s.vivo = null; s.marches = []; f && f(); s.t += D.TURNO_MESES; q.turnoVista = -9; G.senadoEstacion(); };
+t('en 60 años de paz el Senado no repite una ley con fecha que ya salió, ni la trae fuera de sus años', () => {
+  const s = nueva(), q = s.senado, sale = {}; for (let i = 0; i < 240; i++) {
+    const v = q.votacion && G.leyDe(q.votacion.id), y = G.anioReglas(s.t); if (v && v.anios) assert(y <= v.anios[0] && y >= v.anios[1], v.id + ' en ' + y);
+    if (v) { for (const b of q.bandos) q.humor[b] = 95; s.favor.senado = q.fs = 95; s.favor.pueblo = 80; const r = G.votar([]); if (r.sale && v.anios) { assert(!sale[v.id], 'repetida: ' + v.id); sale[v.id] = 1; } } cierra(s, q); }
+  assert(Object.keys(sale).length >= 6, 'salen leyes de su año: ' + Object.keys(sale));
+});
+t('sin nada que votar, puedes llevar tú una ley: cuesta favor y solo una por estación', () => {
+  const s = nueva(), q = s.senado; q.votacion = null; q.votadoEn = -1; assert(G.puedeProponer()); const l = G.leyesProponibles(), h = G.humores(); assert(l.length);
+  assert(G.cambiarPropuesta(l[0]).ok && q.votacion.id === l[0]); for (const b of bandos) assert(Math.abs(G.humores()[b] - (h[b] + D.SENADO.proponer)) < 1e-6);
+  G.votar([]); assert(!q.votacion && !G.puedeProponer() && !G.cambiarPropuesta(l[1] || l[0]).ok, 'la segunda, a la estación siguiente');
+});
+t('puedes pedir la guerra contra cualquier vecina, y con permiso atacar no cuesta favor', () => {
+  const s = nueva(), q = s.senado, to = G.neighbors('roma').find(i => s.cities[i].owner !== 'roma' && !(G.edge('roma', i)[2])), f = s.cities[to].owner; q.permisos = {}; q.votacion = null; q.votadoEn = -1;
+  const id = G.leyesProponibles().find(i => G.leyDe(i).efecto.permiso === f); assert(id, 'guerra contra ' + f); assert(!G.permisoGuerra(f)); G.senadoEfecto(G.leyDe(id)); assert(G.permisoGuerra(f));
+  s.cities.roma.units = { hastati: 200 }; const h = G.humores(); assert(G.send('roma', to, { hastati: 50 })); assert.deepStrictEqual(G.humores(), h);
+});
+t('la paz se cumple: con tregua esa facción no ataca; atacarla tú la rompe', () => {
+  const s = nueva(), q = s.senado, f = 'galos', azar = Math.random; const ataca = () => { s.marches = []; for (const id in s.cities) if (s.cities[id].owner === f) s.cities[id].units = { hastati: 1800 }; G.state.t = 12 * 20; q.turnoVista = 9999; Math.random = () => 0.001; try { for (let i = 0; i < 4; i++) { s.t += 2.9; G.tick(0.2); s.pending = []; s.vivo = null; } } finally { Math.random = azar; } return s.marches.some(m => m.owner === f) || (q.choques && q.choques[f] !== undefined); };
+  const vec = Object.keys(s.cities).find(i => s.cities[i].owner === f); for (const n of G.neighbors(vec)) if (s.cities[n].owner !== f) G.incorporar(s.cities[n], { hastati: 500 }, false);
+  q.choques = {}; assert(ataca(), 'sin tregua, los galos atacan'); q.choques = {}; q.treguas[f] = 99999; assert(!ataca(), 'con tregua, no');
+  q.choques = {}; delete q.permisos[f]; G.senadoAtaque({}, f); assert(!G.enTregua(f), 'atacar rompe la tregua');
+});
+t('los bandos no piden denarios que no caben en el almacén', () => {
+  const s = nueva(), q = s.senado; for (let i = 0; i < 8; i++) { s.alm.denarios = G.capDe('denarios'); cierra(s, q); for (const b in q.pide) if (q.pide[b].id === 'denarios') assert(q.pide[b].n <= G.capDe('denarios'), q.pide[b].texto); }
+});
+t('la hoja pone primero lo grave y la Crónica no se llena de rutina', () => {
+  const s = nueva(); for (let i = 0; i < 30; i++) G.log('⚖️ Se pierden ' + i + ' de verdura', '', true); assert.strictEqual(s.log.filter(l => /verdura/.test(l.x)).length, 1);
+  G.log('⚔️ Capua cae en manos de Cartago.', 'bad'); for (let i = 0; i < 80; i++) { s.t += 0.1; G.log('🏛️ El Senado vota: ley ' + i + '.', ''); } assert(/Capua cae/.test(G.anales(400).map(l => l.x).join('|')));
+});
+t('la paz no se firma sola, y no se propone con quien ya no existe; una polis no vota leyes de Roma', () => {
+  const s = nueva(), q = s.senado; s.t = 60; s.favor.pueblo = 80; q.choques = { etruscos: 50 }; assert(G.candidatas().includes('paz:etruscos'), 'medio año parada: alguien pide la paz');
+  q.permisos.etruscos = 99999; for (const b of q.bandos) q.humor[b] = 95; q.votacion = { id: 'paz:etruscos', turno: 1, cambiada: false }; G.dejarPasar(true); assert(!q.votacion && q.permisos.etruscos === 99999 && !G.enTregua('etruscos'), 'se aplaza');
+  q.ultimas = {}; for (const id in s.cities) if (s.cities[id].owner === 'etruscos') s.cities[id].owner = 'roma'; assert(!G.leyesProponibles().includes('paz:etruscos'), 'sin ciudades no hay con quién firmar');
+  const polis = G.polis; G.polis = () => 'atenas'; try { assert(!G.leyesProponibles().some(i => G.leyDe(i).anios)); } finally { G.polis = polis; }
+});
+t('al firmar la paz, las incursiones en camino vuelven a casa y las invasiones con nombre siguen', () => {
+  const s = nueva(), id = Object.keys(s.cities).find(c => s.cities[c].owner === 'etruscos'), antes = s.cities[id].units.hoplitas || 0;
+  const m = (id0, label) => ({ id: id0, owner: 'etruscos', from: id, fromXY: null, to: 'roma', units: { hoplitas: 20 }, gen: null, t0: s.t, t1: s.t + 9, label });
+  s.marches = [m(901, null), m(902, 'Invasión')]; G.senadoEfecto(G.leyDe('paz:etruscos'));
+  assert.deepStrictEqual(s.marches.map(x => x.id), [902]); assert.strictEqual(s.cities[id].units.hoplitas, antes + 20); assert(G.enTregua('etruscos'));
+});
+t('la paga del Senado nunca pasa de lo que cuesta el ejército', () => {
+  const s = nueva(), d = u => { s.cities.roma.units = u; const m = G.mantenimiento().tropas, a = s.res.denarios; G.senadoMensual(); return [s.res.denarios - a, m]; };
+  s.senado.gastos = []; const [p, c] = d({ hastati: 100 }); assert(c > 0 && p <= c + 1e-6, p + ' > ' + c); const [p2, c2] = d({ hastati: 6000 }); assert(p2 < c2);
+});
 console.log(mal ? 'FALLOS: ' + mal : 'Senado nuevo: ' + n + ' comprobaciones bien'); process.exit(mal ? 1 : 0);

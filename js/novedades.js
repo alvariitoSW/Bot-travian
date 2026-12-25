@@ -4,6 +4,20 @@
 (function (root) {
   'use strict';
   const NOVEDADES = [
+    { v: 211, fecha: '25/12/2026', cosas: [
+      'El Senado ya no repite las mismas leyes toda la partida: trae cada una en su año, y si no hay nada que votar puedes proponerla tú.',
+      'Hay trece leyes nuevas con su fuente, de la moneda de plata a la Ley Opia y el fin del tributo.',
+      'La paz que firma el Senado se cumple: durante tres años esa facción no hace incursiones contra ti.',
+      'Puedes pedir permiso para la guerra contra cualquier vecino, y antes de atacar se avisa si no lo tienes.',
+      'La hoja de la estación pone primero lo grave, sin avisos repetidos, y la tecla Esc cierra las cartas.',
+      'En ordenador los menús son más anchos, la barra lleva nombres y los carteles se leen bien.'] },
+    { v: 210, fecha: '25/12/2026', cosas: [
+      'Los barrios ya reciben el agua, la comida y los demás servicios que construyes. Antes no les llegaba nada y acababan todos en revuelta.',
+      'Ciudad en ordenador: ya se puede mejorar, cambiar de sitio y derribar edificios, levantar la muralla y poner impuestos, fiestas y edictos.',
+      'Ciudad en ordenador: cada barrio dice qué le falta y te lleva al mejor sitio para ponerlo.',
+      'Ciudad en ordenador: al pasar la estación ves qué ha entrado, qué ha salido y qué ha pasado.',
+      'Ciudad en ordenador: el primer ataque enemigo ya no deja la partida parada.',
+      'El acueducto da agua a las casas, y los jardines y parques alegran la ciudad.'] },
     { v: 209, fecha: '25/12/2026', cosas: [
       'El mapa se maneja con ratón y teclado: el suelo sigue a la mano, la rueda acerca hacia donde apuntas, y las flechas o W A S D mueven la vista.',
       'El minimapa sale abierto abajo a la derecha: pincha o arrastra en él para ir a cualquier sitio, también de Italia a Grecia.',
