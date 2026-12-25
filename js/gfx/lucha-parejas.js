@@ -86,7 +86,9 @@ export function crearParejas(cfg) {
   /* ¿puede caer ya? Tiene que estar herido, haber peleado y que se haya visto la pelea. Con mucha deuda atrasada basta una herida */
   let ahora = 0;
   const maduro = (f, g) => { if (ahora - (g.du.tHer ?? -9) < 1.7) return false; const p = f.du.rival === g && g.du.rival === f ? f.du.par : null, prisa = cfg.apura && cfg.apura(g); return (g.nh || 0) >= (prisa ? 1 : esPica(g) ? 1 : HERIDAS) && (esPica(f) || esPica(g) || (g.du.dados >= (prisa ? 1 : 2) && (!p || p.n >= (prisa ? 3 : CAMBIOS)))); };
-  const puede = (f, g) => pendiente(g) > 0 && maduro(f, g);
+  const puede = (f, g) => (g.du.guarda ? cfg.debe(g) : pendiente(g)) > 0 && maduro(f, g);
+  /* al que van a hacer caer de rodillas se le guarda su baja desde el empujón: si otro la gasta mientras tanto, se queda ahí abierto y nadie lo remata */
+  const libera = g => { if (g.du && g.du.guarda) { g.du.guarda = 0; reserva.set(g.m, Math.max(0, (reserva.get(g.m) || 0) - 1)); } };
 
   /* f ataca a g. contra: contesta a un golpe que acaba de parar. Devuelve true si empieza */
   function ataca(f, g, Tv, contra) {
@@ -102,8 +104,8 @@ export function crearParejas(cfg) {
     let r = azar(g), res, h = null; const pend = pendiente(g), grave = (g.nh || 0) >= HERIDAS;
     /* lo que puede entrar: nunca el primer golpe del asalto; más si el simulador debe bajas; al que ya está para caer, no se le hiere más: se defiende como puede */
     const entraP = grave || Tv - (g.du.tHer ?? -9) < 1.7 || (par && par.n < 2) || a[1] === 'escudo' || !c.alcance ? 0 : (esPica(f) || esPica(g) ? 0.3 : 0.27) + Math.min(0.4, 0.18 * Math.max(0, pend)) + (herido(g) ? 0.06 : 0);
-    let cae = null; if (mata) { const L = CAE[a[1]] || CAE.alto; cae = suelo ? (azar(f) < 0.5 ? 'muere_r1' : 'muere_r2') : L[Math.floor(azar(f) * L.length)]; res = 'cae'; reserva.set(g.m, (reserva.get(g.m) || 0) + 1); }
-    else if (prepara && a[1] === 'escudo') res = 'tropieza';
+    let cae = null; if (mata) { const L = CAE[a[1]] || CAE.alto; if (suelo) cuenta.remates = (cuenta.remates || 0) + 1; cae = suelo ? (azar(f) < 0.5 ? 'muere_r1' : 'muere_r2') : L[Math.floor(azar(f) * L.length)]; res = 'cae'; libera(g); reserva.set(g.m, (reserva.get(g.m) || 0) + 1); }
+    else if (prepara && a[1] === 'escudo') { res = 'tropieza'; if (!g.du.guarda) reserva.set(g.m, (reserva.get(g.m) || 0) + 1); g.du.guarda = tL + 0.3; }
     else if (azar(g) < entraP) { res = 'hiere'; h = heridaA(c.alcance[1]); if (!cfg.clip(g, h[2])) h = [h[0], h[1], 'encaja', '']; }
     else if (esPica(g)) res = 'aguanta';
     else if (a[1] === 'escudo') res = r < (grave ? 0.85 : 0.65) ? 'tambalea' : 'aguanta';
@@ -135,7 +137,7 @@ export function crearParejas(cfg) {
       haz(g, at.h[2], Tv, 1, 0, 'herido'); G.cede += 0.5 * T; G.contra = 0; G.espera = Math.max(G.espera, G.mv ? G.mv.fin : 0);
       if (!esPica(f) && !esPica(g)) { separa(0); G.espera += 0.5;   /* la herida pesa: se encoge, cede terreno y tarda en volver */
         if (azar(f) < 0.7) d.contra = Tv + 0.6 + 0.3 * azar(f); }   /* y el otro no espera: aprieta mientras se rehace (ese golpe no vuelve a herir: lo para como puede) */
-    } else if (at.res === 'tropieza') { cuenta.entran++; if (G.at && !G.at.hecho) suelta(g); G.at = null; haz(g, 'tropieza', Tv, 1, 0, 'tambalea'); G.cede += 0.15 * T; G.contra = 0; G.rodilla = Tv + 1.5; G.espera = G.mv.fin + 0.2; d.contra = Tv + 0.5;
+    } else if (at.res === 'tropieza') { cuenta.entran++; if (G.at && !G.at.hecho) suelta(g); G.at = null; haz(g, 'tropieza', Tv, 1, 0, 'tambalea'); G.cede += 0.15 * T; G.contra = 0; G.rodilla = Tv + 1.5; G.espera = G.mv.fin + 0.2; d.contra = Tv + 0.5; cuenta.rodillas = (cuenta.rodillas || 0) + 1; if (G.guarda) G.guarda = Tv + 1.6;
     } else if (at.res === 'tambalea') { cuenta.entran++; if (G.at && !G.at.hecho) suelta(g); G.at = null; haz(g, 'tambalea', Tv, 0.95, 0, 'tambalea'); G.cede += 0.3 * T; G.contra = 0; G.espera = Math.max(G.espera, G.mv ? G.mv.fin : 0); if (azar(f) < 0.75) d.contra = Tv + 0.34; }
     else { cuenta.paran++; if (par && cfg.lanza(f) !== cfg.lanza(g)) { if (!cfg.lanza(f) && !par.cerca && at.res !== 'esquiva' && azar(f) < 0.3) par.cerca = Tv + 2 + azar(f); }   /* el de la espada se ha metido por dentro de la lanza: un rato se pelea cuerpo a cuerpo */ if (at.res === 'aguanta' || at.res === 'para_arriba') G.cede += 0.1 * T;
       if (contraPica(g, f)) { if (G.rival === f && !G.dentro && at.res !== 'esquiva' && azar(g) < 0.5) entra(g, Tv); }   /* apartada la pica, se mete por dentro */
@@ -175,7 +177,7 @@ export function crearParejas(cfg) {
 
   /* quien no tiene pareja con que correrse, o va de camino, rodea el cuerpo: [x, z] de adónde ir desde d */
   function rodea(d, dx, dz, q) {
-    let m = null, dm = 0.62 * T; for (const b of caidos) { if (Math.abs(b.x - d.x) + Math.abs(b.z - d.z) > 4 * T) continue; for (const p of b.p) { const ex = p[0] - d.x, ez = p[1] - d.z, w = Math.hypot(ex, ez); if (w < dm && ex * dx + ez * dz > 0) { dm = w; m = [ex / (w || 1), ez / (w || 1)]; } } }
+    let m = null, dm = 0.82 * T; for (const b of caidos) { if (Math.abs(b.x - d.x) + Math.abs(b.z - d.z) > 4 * T) continue; for (const p of b.p) { const ex = p[0] - d.x, ez = p[1] - d.z, w = Math.hypot(ex, ez); if (w < dm && ex * dx + ez * dz > 0) { dm = w; m = [ex / (w || 1), ez / (w || 1)]; } } }
     if (!m) return null; const l = dx * m[1] - dz * m[0] >= 0 ? 1 : -1, tx = m[1] * l - m[0] * 0.35, tz = -m[0] * l - m[1] * 0.35, w = Math.hypot(tx, tz); return [tx / w * q, tz / w * q];
   }
   function paso(figs, Tv) {
@@ -185,7 +187,8 @@ export function crearParejas(cfg) {
     if (tPar < 0 || Tv - tPar > 0.25 || Tv < tPar) { emparejar(figs, Tv); tPar = Tv; }
     apunta(figs, Tv);
     for (const f of figs) {
-      const d = f.du; if (!d || f.est !== 0) continue;
+      const d = f.du; if (d && d.guarda && (Tv > d.guarda || f.est !== 0 || !f.lucha)) libera(f);
+      if (!d || f.est !== 0) continue;
       if (!f.lucha) { if (d.x != null) { suelta(f); const q = Math.hypot(f.ox || 0, f.oz || 0), k = q > 0.02 ? Math.max(0, 1 - 2.4 * T * dt / q) : 0; f.ox = (f.ox || 0) * k; f.oz = (f.oz || 0) * k; d.x = f.x + f.ox + (f.fx || 0); d.z = f.z + f.oz + (f.fz || 0); d.rival = null; d.seg = false; d.st = 'guardia'; d.yaw = null; d.v = 0; f.lx = 0; f.yawD = null; } continue; }
       const g = d.rival, at = d.at;
       /* ---- dónde quiere estar: a su distancia, en mitad de los dos sitios; el que ayuda, por el costado ---- */
@@ -205,7 +208,7 @@ export function crearParejas(cfg) {
       const quieto = !libre(f, Tv) || (d.viene && !d.viene.hecho && d.viene.tL > Tv); let dx = mx - d.x, dz = mz - d.z; const q = Math.hypot(dx, dz), pisa = !!(d.par && (d.par.esq || d.par.esv)), hol = d.v > 0.02 || pisa ? 0.05 * T : 0.16 * T;
       d.lejos = pisa && q > 0.2 * T;
       let v = quieto || q < hol ? 0 : Math.min(q > 1.5 * T || (d.dentro && q > 0.6 * T) ? PRISA : d.lejos ? 1.55 : herido(f) ? VEL * 0.8 : VEL, q / T * 2.2 + 0.25) * T; d.v += (v - d.v) * Math.min(1, dt * 7); if (v === 0 && (quieto || d.v < 0.05 * T)) d.v = Math.max(0, d.v - dt * 5 * T);
-      if (q > 0.45 * T && d.v > 0 && caidos.length) { const w = rodea(d, dx, dz, q); if (w) [dx, dz] = w; }
+      if (q > 0.2 * T && d.v > 0 && caidos.length) { const w = rodea(d, dx, dz, q); if (w) [dx, dz] = w; }
       if (q > 1e-4 && d.v > 0) { const s = Math.min(q, d.v * dt); d.x += dx / q * s; d.z += dz / q * s; const del = (dx * Math.sin(mira) + dz * Math.cos(mira)) / q; d.pie += (del < -0.2 ? -1 : 1) * s / T; }
       d.yaw = d.yaw == null ? f.yaw : d.yaw + lim(giro(mira - d.yaw), -4.5 * dt, 4.5 * dt);
       f.ox = d.x - f.x - (f.fx || 0); f.oz = d.z - f.z - (f.fz || 0);   /* d.x, d.z es donde se le ve: lo que la física aparta a la figura (f.fx, f.fz) ya va dentro. Sin contarlo, hasta 1 m, la espada mataba sin llegar */
@@ -232,7 +235,7 @@ export function crearParejas(cfg) {
       if (esPica(f) && g.du.dentro) continue;      /* al que ya está dentro, la pica no le alcanza */
       const cerca = Math.hypot(g.du.x - d.x, g.du.z - d.z) < Math.max(mide(f, g), cfg.lanza(f) || cfg.lanza(g) ? 2.3 * T : 0) + 0.6 * T, G = g.du;
       /* con un caído de por medio, primero se colocan y luego se contesta */
-      if (d.contra && Tv >= d.contra && (d.lejos || G.lejos) && Tv - d.contra < 1.2 && !esPica(f) && !esPica(g)) continue;
+      if (d.contra && Tv >= d.contra && (d.lejos || G.lejos) && !(G.rodilla > Tv) && Tv - d.contra < 0.6 && !esPica(f) && !esPica(g)) continue;
       if (d.contra && Tv >= d.contra) { d.contra = 0; if ((cerca || G.rodilla > Tv) && g.est === 0 && (!G.at || G.at.hecho)) { G.at = null; ataca(f, g, Tv, true); continue; } }
       if (d.at) continue;
       /* demasiado encima el uno del otro: se separan un paso antes de volver a pegar, y así caben todos los golpes */
@@ -243,7 +246,7 @@ export function crearParejas(cfg) {
       /* golpe y respuesta: al que acaba de pegar le toca esperar un poco, si el otro puede contestar */
       if (!esPica(f) && !esPica(g) && !puede(f, g) && G.rival === f && (d.tAt || 0) > (G.tAt || 0) && Tv - d.tAt < 1.1) continue;
       /* si hay un caído donde van a pelear, primero se colocan a un lado; como mucho, casi dos segundos, y no dos veces seguidas */
-      if (d.par && G.par === d.par && (d.lejos || G.lejos) && !esPica(f) && !esPica(g)) { if (!d.par.tL || Tv - d.par.tL > 3.6) d.par.tL = Tv; if (Tv - d.par.tL < 1.8) continue; }
+      if (d.par && G.par === d.par && (d.lejos || G.lejos) && !esPica(f) && !esPica(g)) { if (!d.par.tL || Tv - d.par.tL > 4.5) d.par.tL = Tv; if (Tv - d.par.tL < 1.3) continue; }
       if (Tv >= d.espera || (puede(f, g) && Tv > d.espera - 0.7)) {
         const h = d.otro && d.otro.est === 0 && d.otro.du && libre(d.otro, Tv) && (!d.otro.du.at || d.otro.du.at.hecho) && !(d.otro.du.viene && !d.otro.du.viene.hecho) && Math.hypot(d.otro.du.x - d.x, d.otro.du.z - d.z) < mide(f, d.otro) + 0.5 * T && (puede(f, d.otro) || azar(f) < 0.4) && !(esPica(f) && d.otro.du.dentro) && !(contraPica(f, d.otro) && !d.dentro) ? d.otro : null;   /* con dos encima, reparte */
         if (h) ataca(f, h, Tv, false);
