@@ -216,7 +216,7 @@ body.aspecto #cubos .btn.ghost { background: linear-gradient(#f3e2b4, #d8bb80); 
 #mbox.ro-carta .ep-fu { font-size: 14px; font-style: italic; color: var(--tinta2); }
 .ep-fila { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 4px; border-top: 1px solid rgba(60, 35, 10, .25); color: #2b1c0a; }
 .ep-fila b { display: block; font: 700 16px Cinzel, Georgia, serif; } .ep-fila small { display: block; font-size: 14px; color: #4a3a22; }
-.ep-der { text-align: right; } .ep-der .mal { color: #96230f; } .ep-der .bien { color: #2f5d1c; } .ep-bar { margin: 0 4px 10px; }
+.ep-der { text-align: right; margin-left: auto; } .ep-der .mal { color: #96230f; } .ep-der .bien { color: #2f5d1c; } .ep-bar { margin: 0 4px 10px; }
 .sv-civil.ep-lin.obra { border-color: #8a6115; color: #fbeaa8; background: rgba(50, 34, 10, .92); }
 @media (min-width: 1000px) and (min-height: 560px) and (orientation: landscape) { #mbox.ep-carta { max-width: 760px; width: 760px; } }
 #mbox.ro-carta .licl { color: var(--tinta2); font-size: 14px; }

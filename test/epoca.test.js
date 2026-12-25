@@ -29,6 +29,7 @@ t('sin dinero la opción cara no se puede; si no decides, al acabar el plazo sal
 t('la gran obra se lleva la mitad de lo que entra, se para sin dinero, y al acabar da su ventaja para siempre', () => {
   const s = en(220); solo(s, 'circo-flaminio'); G.senadoEstacion(); assert.strictEqual(G.epocaActiva().d.id, 'circo-flaminio'); const c = s.cities.roma, f0 = G.felicidad(c); assert(G.epocaDecide(0).ok); assert.strictEqual(G.granObras().va.id, 'circo');
   s.res.denarios = 0; s.res.materiales = 0; s.alm.materiales = 0; pasa(s); assert(G.granObras().va.parada && G.granObras().va.quedan === O.circo.est);
+  G.granObraPausa(); s.res.denarios = 9000; s.res.materiales = 9000; { const q = G.granObras().va.quedan, dn = s.res.denarios; pasa(s); assert(G.granObras().va.quedan === q && s.res.denarios >= dn, 'parada por ti, no cobra'); } G.granObraPausa();
   for (let i = 0; i < O.circo.est; i++) { s.res.denarios = 9000; s.res.materiales = 9000; pasa(s); }
   assert.deepStrictEqual(G.granObras().hechas, ['circo']); assert.strictEqual(G.epocaBono('fel', 0), O.circo.bono.fel); assert(G.felicidadMotivos(c).motivos.some(m => /Saberes/.test(m.t)) && f0 >= 0);
 });

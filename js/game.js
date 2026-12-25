@@ -3578,7 +3578,7 @@
   const obraDebatida = (e, id, y) => { const x = Object.values(D.DECISIONES).find(q => q.op.some(o => o.efecto.obra === id)); if (!x) return true; const h = e.hechas[x.id]; return h === undefined ? y < x.anios[1] : !x.op[h].efecto.niega; };
   G.granObras = function () {
     const s = G.state; if (!hayEpoca(s)) return null; const e = epoca(s), y = G.yearOf(s.t), a = e.activa && D.DECISIONES[e.activa.id], pend = a ? a.op.map(o => o.efecto.obra) : [];
-    const va = e.obra && D.GRANDES_OBRAS[e.obra.id] ? Object.assign({ id: e.obra.id, quedan: D.GRANDES_OBRAS[e.obra.id].est - e.obra.n, parada: !!e.obra.parada, cuota: obraCuota() }, { o: D.GRANDES_OBRAS[e.obra.id] }) : null;
+    const va = e.obra && D.GRANDES_OBRAS[e.obra.id] ? Object.assign({ id: e.obra.id, quedan: D.GRANDES_OBRAS[e.obra.id].est - e.obra.n, parada: !!e.obra.parada, pausa: !!e.obra.pausa, cuota: obraCuota() }, { o: D.GRANDES_OBRAS[e.obra.id] }) : null;
     return { va: va, hechas: Object.keys(e.obras).filter(id => D.GRANDES_OBRAS[id]), cola: (e.cola || []).slice(), libres: Object.keys(D.GRANDES_OBRAS).filter(id => y <= D.GRANDES_OBRAS[id].y && !e.obras[id] && !(e.obra && e.obra.id === id) && !(e.cola || []).includes(id) && !pend.includes(id) && obraDebatida(e, id, y)) };
   };
   G.granObra = function (id) {
@@ -3586,12 +3586,13 @@
     if (e.obra) { e.cola = e.cola || []; if (e.cola.includes(id)) return { ok: false, motivo: 'Ya espera su turno' }; e.cola.push(id); G.log('🏗️ ' + o.n + ': empezará al acabar ' + D.GRANDES_OBRAS[e.obra.id].n + '.', ''); emit('dirty'); return { ok: true, motivo: '' }; }
     e.obra = { id: id, n: 0 }; G.log('🏗️ Empieza una gran obra: ' + o.n + '. Se paga cada estación, durante ' + o.est + ' estaciones.', 'good'); emit('dirty'); return { ok: true, motivo: '' };
   };
+  G.granObraPausa = function () { const s = G.state, e = epoca(s); if (!e.obra) return false; e.obra.pausa = !e.obra.pausa; emit('dirty'); return true; };   // tú decides cuándo se paga
   const obraCuota = () => { const p = G.prod(), E = D.EPOCA, c = r => Math.max(E.obraPiso, Math.round(E.obraParte * Math.max(0, p[r]) * D.TURNO_MESES), Math.round(E.obraGuardado * G.reserva(r))); return { denarios: c('denarios'), materiales: c('materiales') }; };
   function epocaEstacion(s) {
     if (!hayEpoca(s)) return; const e = epoca(s), tn = G.turnoN(s.t), y = G.yearOf(s.t);
     if (e.obra && D.GRANDES_OBRAS[e.obra.id]) {
       const o = D.GRANDES_OBRAS[e.obra.id], c = obraCuota();
-      if (G.canAfford(c)) { conGasto('senado', null, () => { for (const r in c) gasta(r, c[r]); }); e.obra.n++; e.obra.parada = false; }
+      if (e.obra.pausa) e.obra.parada = false; else if (G.canAfford(c)) { conGasto('senado', null, () => { for (const r in c) gasta(r, c[r]); }); e.obra.n++; e.obra.parada = false; }
       else { if (!e.obra.parada) G.log('🏗️ ' + o.n + ': la obra se para. Faltan denarios o materiales.', 'bad'); e.obra.parada = true; }
       if (e.obra.n >= o.est) { e.obras[e.obra.id] = y; e.obra = null; G.log('🏛️ Roma estrena ' + o.n + ': ' + o.da + '.', 'good'); const sig = (e.cola || []).shift(); if (sig) G.granObra(sig); }
     }

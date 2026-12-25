@@ -303,12 +303,16 @@
   /* Grandes obras: se pagan solas, estación a estación, en denarios y materiales: lo mayor entre D.EPOCA.obraParte de lo que entra y D.EPOCA.obraGuardado de lo guardado. Una cada vez. Si se rechazan, se pueden empezar más tarde.
      est = estaciones; bono = lo que da para siempre (los mismos campos que los saberes: fel suma; el resto multiplica); da = cómo se cuenta. Que des esos beneficios es licencia de juego. */
   D.GRANDES_OBRAS = {
-    circo: { n: 'Circo Flaminio', y: 220, est: 10, bono: { fel: 3 }, da: '+3 de ánimo en todas tus ciudades', fuente: 'Livio, Períocas 20', dictamen: 'probable' },
-    magnamater: { n: 'Templo de la Gran Madre', y: 204, est: 8, bono: { fel: 2 }, da: '+2 de ánimo en todas tus ciudades', fuente: 'Livio 36.36', dictamen: 'probable' },
-    emporio: { n: 'Emporio del Tíber', y: 193, est: 12, bono: { oroCom: 1.1 }, da: '+10 % de dinero del comercio', fuente: 'Livio 35.10', dictamen: 'probable' },
-    cloacas: { n: 'Cloacas nuevas', y: 184, est: 10, bono: { crece: 1.15 }, da: 'tus ciudades crecen un 15 % más deprisa', fuente: 'Livio 39.44', dictamen: 'historico' },
-    puente: { n: 'Puente Emilio', y: 179, est: 10, bono: { impuestos: 1.05 }, da: '+5 % de impuestos', fuente: 'Livio 40.51', dictamen: 'probable' },
-    teatro: { n: 'Teatro de piedra', y: 154, est: 8, bono: { fel: 3 }, da: '+3 de ánimo en todas tus ciudades', fuente: 'Livio, Períocas 48', dictamen: 'historico' }
+    circo: { n: 'Circo Flaminio', y: 220, est: 20, bono: { fel: 3 }, da: '+3 de ánimo en todas tus ciudades', fuente: 'Livio, Períocas 20', dictamen: 'probable' },
+    magnamater: { n: 'Templo de la Gran Madre', y: 204, est: 20, bono: { fel: 2 }, da: '+2 de ánimo en todas tus ciudades', fuente: 'Livio 36.36', dictamen: 'probable' },
+    emporio: { n: 'Emporio del Tíber', y: 193, est: 24, bono: { oroCom: 1.1 }, da: '+10 % de dinero del comercio', fuente: 'Livio 35.10', dictamen: 'probable' },
+    cloacas: { n: 'Cloacas nuevas', y: 184, est: 20, bono: { crece: 1.15 }, da: 'tus ciudades crecen un 15 % más deprisa', fuente: 'Livio 39.44', dictamen: 'historico' },
+    puente: { n: 'Puente Emilio', y: 179, est: 24, bono: { impuestos: 1.05 }, da: '+5 % de impuestos', fuente: 'Livio 40.51', dictamen: 'probable' },
+    teatro: { n: 'Teatro de piedra', y: 154, est: 16, bono: { fel: 3 }, da: '+3 de ánimo en todas tus ciudades', fuente: 'Livio, Períocas 48', dictamen: 'historico' },
+    honor: { n: 'Templo de Honor y Virtud', y: 205, est: 16, bono: { instr: 0.9 }, da: 'tus tropas se instruyen un 10 % antes', fuente: 'Livio 27.25 y 29.11', dictamen: 'probable' },
+    viaemilia: { n: 'Vía Emilia', y: 187, est: 24, bono: { grano: 1.05 }, da: '+5 % de grano', fuente: 'Livio 39.2', dictamen: 'probable' },
+    basilica: { n: 'Basílica Emilia', y: 179, est: 20, bono: { oroCom: 1.05 }, da: '+5 % de dinero del comercio', fuente: 'Livio 40.51', dictamen: 'probable' },
+    portico: { n: 'Pórtico de Octavio', y: 168, est: 16, bono: { fel: 2 }, da: '+2 de ánimo en todas tus ciudades', fuente: 'Plinio, Historia natural 34.13; Veleyo 2.1', dictamen: 'probable' }
   };
   D.FAMA = [
     { n: 'Ciudad del Lacio', desde: 0, trib: 0, edictos: 2, paga: 1, humor: 0 },

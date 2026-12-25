@@ -1553,7 +1553,7 @@ function epocaDecidida(r) {   // después de decidir: lo que hizo Roma de verdad
 function epocaLinea() {
   const a = G.epocaActiva && G.epocaActiva(), g = G.granObras && G.granObras(); let o = '';
   if (a) o += '<button class="sv-civil ep-lin" data-act="sent" data-v="epoca">Roma decide: ' + esc(a.d.n) + ' · ' + a.quedan + (a.quedan === 1 ? ' estación' : ' estaciones') + '</button>';
-  else if (g && g.va) o += '<button class="sv-civil ep-lin obra" data-act="sent" data-v="epoca">' + esc(g.va.o.n) + (g.va.parada ? ' · parada' : ' · faltan ' + g.va.quedan) + '</button>';
+  else if (g && g.va) o += '<button class="sv-civil ep-lin obra" data-act="sent" data-v="epoca">' + esc(g.va.o.n) + (g.va.pausa || g.va.parada ? ' · parada' : ' · faltan ' + g.va.quedan) + '</button>';
   else if (g && g.libres.length) o += '<button class="sv-civil ep-lin obra" data-act="sent" data-v="epoca">Grandes obras: ' + g.libres.length + ' por empezar</button>';
   return o;
 }
@@ -1563,7 +1563,7 @@ function epocaVista() {
   if (!g || !(g.va || g.libres.length || g.hechas.length || g.cola.length)) return o || '<div class="empty sn-nada">Nada que decidir por ahora.</div>';
   const O = D.GRANDES_OBRAS, fila = (id, der) => '<div class="ep-fila"><span><b>' + esc(O[id].n) + '</b><small>' + esc(O[id].da.charAt(0).toUpperCase() + O[id].da.slice(1)) + '</small></span>' + der + '</div>';
   o += '<div class="sec ro-rubrica">Grandes obras de Roma</div><p class="sn-ex">Una cada vez. Se paga sola, cada estación, con parte de lo que entra y de lo que guardas.</p>';
-  if (g.va) o += fila(g.va.id, '<span class="ep-der">' + (g.va.parada ? '<b class="mal">Parada: faltan denarios o materiales</b>' : '<b>Faltan ' + g.va.quedan + (g.va.quedan === 1 ? ' estación' : ' estaciones') + '</b>') + '<small>−' + fmt(g.va.cuota.denarios) + ' denarios y −' + fmt(g.va.cuota.materiales) + ' materiales por estación</small></span>') +
+  if (g.va) o += fila(g.va.id, '<span class="ep-der">' + (g.va.pausa ? '<b>Parada por ti</b>' : g.va.parada ? '<b class="mal">Parada: faltan denarios o materiales</b>' : '<b>Faltan ' + g.va.quedan + (g.va.quedan === 1 ? ' estación' : ' estaciones') + '</b>') + '<small>−' + fmt(g.va.cuota.denarios) + ' denarios y −' + fmt(g.va.cuota.materiales) + ' materiales por estación</small></span><button class="btn ro-bronce" data-act="ep-pausa">' + (g.va.pausa ? 'Seguir' : 'Parar') + '</button>') +
     '<div class="sn-bar ep-bar"><i style="width:' + Math.round(100 * (1 - g.va.quedan / g.va.o.est)) + '%"></i></div>';
   for (const id of g.cola) o += fila(id, '<span class="ep-der"><b>Espera su turno</b></span>');
   for (const id of g.libres) o += fila(id, '<button class="btn ro-bronce" data-act="ep-obra" data-v="' + id + '">' + (g.va ? 'Poner en espera' : 'Empezar') + '</button>');
@@ -2171,6 +2171,7 @@ document.addEventListener('click', function (e) {
     case 'techar': if (G.techarBarrio(UI.city, +v)) render(); break;
     case 'imp': if (G.setImp(UI.city, el.dataset.v)) render(); break;
     case 'epoca': { const r = G.epocaDecide(+v); if (!r.ok) { toast(r.motivo); break; } if (UI.modalOpen) closeModal(); epocaDecidida(r); G.save(); render(); break; }
+    case 'ep-pausa': G.granObraPausa(); G.save(); render(); break;
     case 'ep-obra': { const r = G.granObra(v); if (!r.ok) toast(r.motivo); G.save(); render(); break; }
     case 'civil': { const r = G.civilDecide(el.dataset.v); if (!r.ok && r.motivo) toast(r.motivo); render(); break; }   // RC1-F
     case 'edicto': { const c0 = S().cities[UI.city], r = G.setEdicto(UI.city, (c0 && c0.ed === el.dataset.v) ? null : (el.dataset.v || null)); /* RC1-H: tocar el edicto puesto lo quita */ if (!r.ok && r.motivo) toast(r.motivo); render(); break; }
