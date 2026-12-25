@@ -13,7 +13,7 @@ t('cada decisión tiene fuente, salida gratis si no decides y efectos que existe
   for (const d of L) {
     assert(d.fuente && d.real && ['historico', 'probable'].includes(d.dictamen), d.id); assert(d.anios[0] <= 240 && d.anios[1] >= 146 && d.anios[0] >= d.anios[1], d.id);
     const g = d.op[d.sin].efecto; assert(!g.paga && !g.obra, d.id + ': lo que sale solo no cuesta dinero'); assert(d.op.length >= 2 && d.op.length <= 3);
-    for (const o of d.op) for (const k in o.efecto) assert(['paga', 'gana', 'pueblo', 'senado', 'humor', 'hombres', 'gente', 'renta', 'obra'].includes(k), d.id + ' ' + k);
+    for (const o of d.op) for (const k in o.efecto) assert(['paga', 'gana', 'pueblo', 'senado', 'humor', 'hombres', 'gente', 'renta', 'obra', 'min', 'niega'].includes(k), d.id + ' ' + k);
     for (const o of d.op) { for (const b in o.efecto.humor || {}) assert(D.BANDOS[b], b); for (const u in o.efecto.hombres || {}) assert(D.UNITS[u], u); if (o.efecto.obra) assert(O[o.efecto.obra], o.efecto.obra); }
   }
 });
@@ -40,6 +40,14 @@ t('la peste quita vecinos, los cautivos traen soldados y la flota de Iliria da d
   let s = en(174); solo(s, 'peste'); G.senadoEstacion(); const p = s.cities.roma.pop; G.epocaDecide(1); assert(Math.abs(s.cities.roma.pop - p * 0.92) < 1e-6);
   s = en(216); solo(s, 'cautivos'); G.senadoEstacion(); const h = s.cities.roma.units.hastati || 0; G.epocaDecide(0); assert.strictEqual(s.cities.roma.units.hastati, h + 120);
   s = en(229); solo(s, 'teuta'); G.senadoEstacion(); G.epocaDecide(0); assert.strictEqual(s.epoca.rentas.length, 1); s.t += 60; G.senadoMensual(); assert.strictEqual(s.epoca.rentas.length, 0, 'se acaba a los cuatro años');
+});
+t('una obra no se ofrece antes de su debate, y el teatro derribado no vuelve; los cautivos nunca salen casi gratis', () => {
+  let s = en(153); solo(s, 'teatro-piedra'); assert(!G.granObras().libres.includes('teatro'), 'aún se va a debatir'); G.senadoEstacion(); assert.strictEqual(G.epocaActiva().d.id, 'teatro-piedra'); G.epocaDecide(1); assert(!G.granObras().libres.includes('teatro'));
+  s = en(216, 0); solo(s, 'cautivos'); G.senadoEstacion(); assert.strictEqual(G.epocaActiva().op[0].paga, 600);
+});
+t('la decisión pendiente no tapa el aviso de un ejército que llega', () => {
+  const s = en(216); solo(s, 'cautivos'); G.senadoEstacion(); s.marches = [{ id: 9, owner: 'cartago', from: null, fromXY: [0, 0], to: 'roma', units: { libios: 500 }, gen: null, t0: s.t, t1: G.finTurno(), label: null }];
+  assert(G.consejo().some(l => /Cartago/.test(l.x)));
 });
 t('se guarda y se carga; una partida vieja no se rompe; en una polis no sale', () => {
   let s = abre(240); G.save(); assert(G.load()); assert.strictEqual(G.epocaActiva().d.id, 'teatro-andronico'); G.epocaDecide(1);

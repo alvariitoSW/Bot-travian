@@ -1969,7 +1969,7 @@
     const rs = typeof G.riesgosImperio === 'function' ? (G.riesgosImperio() || []).filter(r => r.meses <= G.avisoMeses()).sort((a, b) => b.p - a.p) : [];
     if (rs.length) { const r = rs[0]; out.unshift({ k: 'bad', x: r.a || r.t }); rec = rec || r.remedio || null; }
     if (s.ultFuego && s.t - s.ultFuego.t < 3) out.unshift({ k: '', x: s.ultFuego.x });   // CN13c: una línea con el resultado de los cubos
-    { const a = G.epocaActiva(); if (a) out.unshift({ k: 'bad', x: 'Roma espera tu decisión: ' + a.d.n + '. ' + (a.quedan === 1 ? 'Queda una estación.' : 'Quedan ' + a.quedan + ' estaciones.') }); }
+    { const a = G.epocaActiva(); if (a) out.push({ k: '', x: 'Roma espera tu decisión: ' + a.d.n + '. ' + (a.quedan === 1 ? 'Queda una estación.' : 'Quedan ' + a.quedan + ' estaciones.') }); }
     const llenos = D.RES.filter(r => s.alm[r] >= G.capDe(r) - 1).map(r => D.RES_NOM[r].toLowerCase()).concat(Object.keys(G.bienes()).filter(k => D.BIENES[k] && G.bienes()[k] >= D.BIEN_TOPE - 1e-9).map(k => D.ESPECIAL[k].n.toLowerCase()));   // CE2: también los bienes
     if (llenos.length) out.push({ k: '', x: T.llenoAlm(llenos.slice(0, 3).join(', ') + (llenos.length > 3 ? '…' : '')) });
     for (const id of mis) { const pd = G.arca(id).pide; if (pd) { out.push({ k: '', x: pd }); break; } }   // CN13a: el arca pide una ofrenda
@@ -3539,7 +3539,7 @@
     for (const id in e.obras) { const o = D.GRANDES_OBRAS[id], b = o && o.bono[campo]; if (b) v = base ? v * b : v + b; }
     return v;
   };
-  const parteTesoro = f => Math.max(D.EPOCA.piso, Math.round(f * G.reserva('denarios') / 10) * 10);
+  const parteTesoro = (f, min) => Math.max(min || D.EPOCA.piso, Math.round(f * G.reserva('denarios') / 10) * 10);
   G.epocaActiva = function () {
     const s = G.state, a = s && s.epoca && s.epoca.activa, d = a && D.DECISIONES[a.id]; if (!d) return null;
     return { d: d, quedan: Math.max(1, a.hasta - G.turnoN(s.t)), op: d.op.map((o, i) => ({ n: o.n, i: i, paga: a.dinero[i].paga, gana: a.dinero[i].gana, puede: G.canAfford({ denarios: a.dinero[i].paga }), lineas: epocaLineas(o.efecto, a.dinero[i]) })) };
@@ -3569,15 +3569,17 @@
     if (f.pueblo || f.senado) G.favorAplica(f.senado || 0, f.pueblo || 0);
     for (const b in f.humor || {}) sumaHumor(s, b, f.humor[b], d.n + ': ' + minusc(o.n));
     sincFavor(s); e.hechas[d.id] = i; e.activa = null; e.ult = G.turnoN(s.t);
-    G.log('📜 ' + d.n + ': ' + (sola ? 'nadie decide, y queda así: ' : '') + minusc(o.n) + '.', sola ? '' : 'hist');
+    G.log('📜 ' + d.n + ': ' + (sola ? 'se acabó el plazo y queda así: ' : '') + minusc(o.n) + '.', sola ? 'bad' : 'hist');
+    if (sola) emit('decidida', { d: d, o: o, sola: true });
     if (f.obra) G.granObra(f.obra);
     emit('dirty'); return { ok: true, motivo: '', d: d, o: o };
   };
-  // las obras que se pueden empezar ya: llegó su año y no están hechas ni en marcha
+  // las obras que se pueden empezar ya: llegó su año, no están hechas ni en marcha, y Roma ya las debatió (o se pasó la fecha). La que se derriba no se ofrece más
+  const obraDebatida = (e, id, y) => { const x = Object.values(D.DECISIONES).find(q => q.op.some(o => o.efecto.obra === id)); if (!x) return true; const h = e.hechas[x.id]; return h === undefined ? y < x.anios[1] : !x.op[h].efecto.niega; };
   G.granObras = function () {
     const s = G.state; if (!hayEpoca(s)) return null; const e = epoca(s), y = G.yearOf(s.t), a = e.activa && D.DECISIONES[e.activa.id], pend = a ? a.op.map(o => o.efecto.obra) : [];
     const va = e.obra && D.GRANDES_OBRAS[e.obra.id] ? Object.assign({ id: e.obra.id, quedan: D.GRANDES_OBRAS[e.obra.id].est - e.obra.n, parada: !!e.obra.parada, cuota: obraCuota() }, { o: D.GRANDES_OBRAS[e.obra.id] }) : null;
-    return { va: va, hechas: Object.keys(e.obras).filter(id => D.GRANDES_OBRAS[id]), cola: (e.cola || []).slice(), libres: Object.keys(D.GRANDES_OBRAS).filter(id => y <= D.GRANDES_OBRAS[id].y && !e.obras[id] && !(e.obra && e.obra.id === id) && !(e.cola || []).includes(id) && !pend.includes(id)) };
+    return { va: va, hechas: Object.keys(e.obras).filter(id => D.GRANDES_OBRAS[id]), cola: (e.cola || []).slice(), libres: Object.keys(D.GRANDES_OBRAS).filter(id => y <= D.GRANDES_OBRAS[id].y && !e.obras[id] && !(e.obra && e.obra.id === id) && !(e.cola || []).includes(id) && !pend.includes(id) && obraDebatida(e, id, y)) };
   };
   G.granObra = function (id) {
     const s = G.state, e = epoca(s), o = D.GRANDES_OBRAS[id]; if (!o || e.obras[id] || (e.obra && e.obra.id === id)) return { ok: false, motivo: 'Esa obra ya está' };
@@ -3596,7 +3598,7 @@
     if (e.activa && (!D.DECISIONES[e.activa.id] || tn >= e.activa.hasta)) { const d = D.DECISIONES[e.activa.id]; if (d) G.epocaDecide(d.sin, true); else e.activa = null; }
     if (e.activa || tn - e.ult < D.EPOCA.espera || (s.civil && s.civil.fase === 'lucha')) return;   // una cosa cada vez
     const d = Object.values(D.DECISIONES).find(x => e.hechas[x.id] === undefined && y <= x.anios[0] && y >= x.anios[1]); if (!d) return;
-    e.activa = { id: d.id, hasta: tn + D.EPOCA.plazo, dinero: d.op.map(o => ({ paga: o.efecto.paga ? parteTesoro(o.efecto.paga) : 0, gana: o.efecto.gana ? parteTesoro(o.efecto.gana) : 0 })) };
+    e.activa = { id: d.id, hasta: tn + D.EPOCA.plazo, dinero: d.op.map(o => ({ paga: o.efecto.paga ? parteTesoro(o.efecto.paga, o.efecto.min) : 0, gana: o.efecto.gana ? parteTesoro(o.efecto.gana) : 0 })) };
     G.log('📜 Roma tiene que decidir: ' + d.n + '.', 'hist'); emit('decision', d); emit('dirty');
   }
   // RC1-F: lo que decide el jugador cuando la crisis estalla: 'pactar' (ceder) o 'aplastar' (no ceder)

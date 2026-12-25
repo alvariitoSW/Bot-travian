@@ -244,7 +244,7 @@
   /* DÉCADAS (25/12): lo que se decide en Roma entre 240 y 151 a.C., para que esos años no pasen vacíos y el dinero sirva. Una cada vez, en su año.
      Las lleva js/game.js (G.epoca…) y se guardan en s.epoca. anios = [desde, hasta]; plazo en estaciones (D.EPOCA.plazo): si no decides, sale la opción `sin` (siempre gratis).
      efecto de cada opción: paga / gana = parte de tu tesoro (con un mínimo, D.EPOCA.piso); pueblo, senado = favor; humor = { bando: puntos }; hombres = { tropa: n } que llegan a la capital;
-     bajas = parte de tus soldados; gente = parte de tus vecinos; renta = [parte de lo pagado por estación, estaciones]; obra = gran obra que empieza. El suceso es de la fuente; las cifras y las salidas, licencia de juego. */
+     bajas = parte de tus soldados; gente = parte de tus vecinos; renta = [parte de lo pagado por estación, estaciones]; obra = gran obra que empieza; niega = esa obra no se vuelve a ofrecer; min = precio mínimo. El suceso es de la fuente; las cifras y las salidas, licencia de juego. */
   D.EPOCA = { desde: 240, plazo: 4, espera: 4, piso: 100, obraParte: 0.5, obraGuardado: 0.04, obraPiso: 25 };
   D.DECISIONES = {};
   [
@@ -260,11 +260,11 @@
     { id: 'teuta', anios: [230, 226], n: 'Los piratas de la reina Teuta', texto: 'Barcos ilirios asaltan a los mercaderes itálicos. Roma envió dos embajadores a quejarse ante la reina Teuta. Uno ha muerto asesinado a la vuelta.', sin: 1,
       op: [{ n: 'Mandar la flota', efecto: { paga: 0.25, renta: [0.1, 16], humor: { mer: 10, mil: 5 } } }, { n: 'Que cada cual cuide su barco', efecto: { humor: { mer: -8 }, pueblo: -2 } }],
       real: 'En 229 a.C. Roma mandó 200 barcos. Teuta se rindió al año siguiente y aceptó pagar tributo.', fuente: 'Polibio 2.8 y 2.11–12', dictamen: 'probable' },
-    { id: 'circo-flaminio', anios: [222, 219], n: 'Un circo para la plebe', texto: 'El censor Cayo Flaminio quiere levantar un circo nuevo en el Campo de Marte, y ponerle su nombre. Los nobles tuercen el gesto.', sin: 1,
+    { id: 'circo-flaminio', anios: [220, 217], n: 'Un circo para la plebe', texto: 'El censor Cayo Flaminio quiere levantar un circo nuevo en el Campo de Marte, y ponerle su nombre. Los nobles tuercen el gesto.', sin: 1,
       op: [{ n: 'Levantar el circo', efecto: { obra: 'circo', humor: { pue: 8, ter: -4 } } }, { n: 'Roma ya tiene uno', efecto: { humor: { pue: -4, ter: 3 } } }],
       real: 'Flaminio fue censor en 220 a.C. Dejó el Circo Flaminio y la vía Flaminia, que aún hoy sale de Roma hacia el norte.', fuente: 'Livio, Períocas 20', dictamen: 'probable' },
     { id: 'cautivos', anios: [216, 214], n: 'Los cautivos de Cannas', texto: 'Aníbal ofrece devolver a los romanos que capturó en el campamento, a cambio de un rescate. Sus familias llenan el Foro y lloran a las puertas del Senado.', sin: 1,
-      op: [{ n: 'Pagar el rescate', efecto: { paga: 0.35, pueblo: 8, senado: -6, hombres: { hastati: 120, principes: 60 }, humor: { mil: -5 } } }, { n: 'Roma no compra soldados', efecto: { pueblo: -4, senado: 6, humor: { mil: 5 } } }],
+      op: [{ n: 'Pagar el rescate', efecto: { paga: 0.35, min: 600, pueblo: 8, senado: -6, hombres: { hastati: 120, principes: 60 }, humor: { mil: -5 } } }, { n: 'Roma no compra soldados', efecto: { pueblo: -4, senado: 6, humor: { mil: 5 } } }],
       real: 'El Senado se negó. Polibio cuenta que quería que sus soldados supieran que solo quedaba vencer o morir.', fuente: 'Polibio 6.58; Livio 22.58–61', dictamen: 'probable' },
     { id: 'magna-mater', anios: [205, 201], n: 'La piedra negra de Asia', texto: 'Los libros sagrados dicen que Aníbal se irá de Italia si llega a Roma la Madre de los dioses. Es una piedra negra, y está en Pesinunte, en Asia.', sin: 1,
       op: [{ n: 'Traerla y darle un templo', efecto: { paga: 0.1, obra: 'magnamater', pueblo: 4, humor: { sac: 10 } } }, { n: 'Ya hay bastantes dioses', efecto: { pueblo: -2, humor: { sac: -8, ter: 3 } } }],
@@ -294,10 +294,10 @@
       op: [{ n: 'Abrir escuelas griegas', efecto: { paga: 0.15, pueblo: 3, senado: -4, humor: { pro: 6, ter: -5 } } }, { n: 'Despacharlos pronto, como pide Catón', efecto: { senado: 3, humor: { ter: 4, pro: -4 } } }],
       real: 'En 155 a.C. Catón pidió al Senado que resolviera su asunto cuanto antes, para que volvieran a sus escuelas y la juventud romana a sus leyes.', fuente: 'Plutarco, Catón el Viejo 22', dictamen: 'historico' },
     { id: 'teatro-piedra', anios: [154, 152], n: 'El teatro de piedra', texto: 'Los censores están levantando el primer teatro de piedra de Roma. Escipión Nasica dice que sentarse a ver comedias ablanda a la gente, y pide derribarlo.', sin: 1,
-      op: [{ n: 'Terminarlo', efecto: { obra: 'teatro', pueblo: 6, senado: -6, humor: { pue: 8, sac: -4 } } }, { n: 'Derribarlo', efecto: { pueblo: -5, senado: 6, humor: { ter: 3 } } }],
+      op: [{ n: 'Terminarlo', efecto: { obra: 'teatro', pueblo: 6, senado: -6, humor: { pue: 8, sac: -4 } } }, { n: 'Derribarlo', efecto: { niega: 1, pueblo: -5, senado: 6, humor: { ter: 3 } } }],
       real: 'Se derribó. Durante un tiempo se vieron los juegos de pie, y Roma no tuvo teatro de piedra hasta el de Pompeyo, en 55 a.C.', fuente: 'Livio, Períocas 48', dictamen: 'historico' },
     { id: 'leva-hispania', anios: [151, 149], n: 'Nadie quiere ir a Hispania', texto: 'De Hispania llegan noticias de emboscadas sin fin. Los jóvenes no se alistan, y los tribunos han metido en la cárcel a los cónsules por hacer la leva sin excepciones.', sin: 2,
-      op: [{ n: 'Pagar bien a los voluntarios', efecto: { paga: 0.25, hombres: { hastati: 150, equites: 30 }, humor: { mil: 8 } } }, { n: 'Leva por la fuerza', efecto: { hombres: { hastati: 120 }, pueblo: -8, humor: { pue: -8 } } }, { n: 'Dar la razón a los tribunos', efecto: { pueblo: 4, senado: -4, humor: { mil: -6, pue: 5 } } }],
+      op: [{ n: 'Pagar bien a los voluntarios', efecto: { paga: 0.25, min: 600, hombres: { hastati: 150, equites: 30 }, humor: { mil: 8 } } }, { n: 'Leva por la fuerza', efecto: { hombres: { hastati: 120 }, pueblo: -8, humor: { pue: -8 } } }, { n: 'Dar la razón a los tribunos', efecto: { pueblo: 4, senado: -4, humor: { mil: -6, pue: 5 } } }],
       real: 'En 151 a.C. los tribunos encarcelaron a los dos cónsules. Entonces Escipión Emiliano, que tenía 34 años, se ofreció a ir, y muchos lo siguieron.', fuente: 'Livio, Períocas 48; Polibio 35.4', dictamen: 'historico' }
   ].forEach(d => { D.DECISIONES[d.id] = d; });
   /* Grandes obras: se pagan solas, estación a estación, en denarios y materiales: lo mayor entre D.EPOCA.obraParte de lo que entra y D.EPOCA.obraGuardado de lo guardado. Una cada vez. Si se rechazan, se pueden empezar más tarde.

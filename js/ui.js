@@ -130,6 +130,7 @@ G.onEvent = function (type, p) {
   if (type === 'event') carta('<div class="yr">' + p.y + ' A.C.</div><h2>' + esc(p.t) + '</h2><p>' + esc(p.x) + '</p><div class="acts"><button class="btn" data-act="close">Continuar</button></div>');
   else if (type === 'alert') toast(p, 'bad', null, true);
   else if (type === 'decision') epocaCarta();
+  else if (type === 'decidida') epocaDecidida(p);
   else if (type === 'log') { if (!p.mudo) { if (p.k === 'good') toast(p.x, '', null, true); else if (p.k === 'bad') toast(p.x, 'bad', null, true); } UI.dirty = true; }
   else if (type === 'dirty') UI.dirty = true;
   else if (type === 'colonos') { const d = D.COLONIAS[p.sitio]; if (d) carta('<div class="yr">COLONOS</div><h2>Han llegado a ' + esc(d.n) + '</h2><p>Los colonos esperan tu orden. Elige el lugar del foro y el arado trazará el surco sagrado.</p><div class="acts"><button class="btn ghost" data-act="close">Más tarde</button><button class="btn gold" data-act="fundar" data-v="' + p.sitio + '">Fundar ' + esc(d.n) + '</button></div>'); }
@@ -1546,7 +1547,7 @@ function epocaCarta() {
     '<div class="acts"><button class="btn ro-tinta" data-act="close">Lo pienso: quedan ' + a.quedan + (a.quedan === 1 ? ' estación' : ' estaciones') + '</button></div>', false, 'ro-carta ep-carta');
 }
 function epocaDecidida(r) {   // después de decidir: lo que hizo Roma de verdad
-  carta('<div class="yr">HAS DECIDIDO</div><h2>' + esc(r.o.n) + '</h2><p><b>Lo que pasó de verdad.</b> ' + esc(r.d.real) + '</p><p class="ep-fu">' + esc(r.d.fuente) + '</p><div class="licl"><span class="lic">licencia de juego</span> Las salidas, sus cifras y sus efectos.</div><div class="acts"><button class="btn" data-act="close">Continuar</button></div>');
+  carta('<div class="yr">' + (r.sola ? 'SE ACABÓ EL PLAZO: QUEDA ASÍ' : 'HAS DECIDIDO') + '</div><h2>' + esc(r.o.n) + '</h2><p><b>Lo que pasó de verdad.</b> ' + esc(r.d.real) + '</p><p class="ep-fu">' + esc(r.d.fuente) + '</p><div class="licl"><span class="lic">licencia de juego</span> Las salidas, sus cifras y sus efectos.</div><div class="acts"><button class="btn" data-act="close">Continuar</button></div>');
 }
 // arriba del Senado: lo que espera respuesta o la gran obra en marcha, en una línea que lleva a su hoja
 function epocaLinea() {
@@ -1562,7 +1563,7 @@ function epocaVista() {
   if (!g || !(g.va || g.libres.length || g.hechas.length || g.cola.length)) return o || '<div class="empty sn-nada">Nada que decidir por ahora.</div>';
   const O = D.GRANDES_OBRAS, fila = (id, der) => '<div class="ep-fila"><span><b>' + esc(O[id].n) + '</b><small>' + esc(O[id].da.charAt(0).toUpperCase() + O[id].da.slice(1)) + '</small></span>' + der + '</div>';
   o += '<div class="sec ro-rubrica">Grandes obras de Roma</div><p class="sn-ex">Una cada vez. Se paga sola, cada estación, con parte de lo que entra y de lo que guardas.</p>';
-  if (g.va) o += fila(g.va.id, '<span class="ep-der">' + (g.va.parada ? '<b class="mal">Parada: falta dinero</b>' : '<b>Faltan ' + g.va.quedan + (g.va.quedan === 1 ? ' estación' : ' estaciones') + '</b>') + '<small>−' + fmt(g.va.cuota.denarios) + ' denarios y −' + fmt(g.va.cuota.materiales) + ' materiales por estación</small></span>') +
+  if (g.va) o += fila(g.va.id, '<span class="ep-der">' + (g.va.parada ? '<b class="mal">Parada: faltan denarios o materiales</b>' : '<b>Faltan ' + g.va.quedan + (g.va.quedan === 1 ? ' estación' : ' estaciones') + '</b>') + '<small>−' + fmt(g.va.cuota.denarios) + ' denarios y −' + fmt(g.va.cuota.materiales) + ' materiales por estación</small></span>') +
     '<div class="sn-bar ep-bar"><i style="width:' + Math.round(100 * (1 - g.va.quedan / g.va.o.est)) + '%"></i></div>';
   for (const id of g.cola) o += fila(id, '<span class="ep-der"><b>Espera su turno</b></span>');
   for (const id of g.libres) o += fila(id, '<button class="btn ro-bronce" data-act="ep-obra" data-v="' + id + '">' + (g.va ? 'Poner en espera' : 'Empezar') + '</button>');
