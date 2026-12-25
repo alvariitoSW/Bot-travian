@@ -3323,7 +3323,15 @@
     const s = G.state, q = s.senado, e = l.efecto || {}, mes = mesAhora(s), dur = ((D.SENADO.dura || {})[l.tipo] || D.SENADO.duracion) * D.TURNO_MESES, ch = l.chips || {};
     if (l.anios && !e.permiso && !e.tregua) { if (!q.hechas || typeof q.hechas !== 'object') q.hechas = {}; q.hechas[l.id] = G.yearOf(s.t); }
     if (e.permiso) { q.permisos[e.permiso] = mes + dur; delete q.treguas[e.permiso]; }
-    if (e.tregua) { q.treguas[e.tregua] = mes + dur; delete q.permisos[e.tregua]; }
+    if (e.tregua) {
+      q.treguas[e.tregua] = mes + dur; delete q.permisos[e.tregua];
+      // sus incursiones en camino se vuelven a casa; las grandes invasiones con nombre (Aníbal, Pirro) siguen
+      const vuelven = s.marches.filter(m => m.owner === e.tregua && !m.label && m.from);
+      if (vuelven.length) {
+        for (const m of vuelven) if (s.cities[m.from] && s.cities[m.from].owner === m.owner) merge(s.cities[m.from].units, m.units);
+        s.marches = s.marches.filter(m => !vuelven.includes(m)); G.rutasRevisar(); G.log('🕊️ Con la paz, los soldados que venían contra ti se vuelven a casa.', 'good');
+      }
+    }
     if (e.leva) q.levaHasta = mes + e.leva * D.TURNO_MESES;
     if (e.oroEstacion) q.gastos.push({ id: l.id, hasta: mes + dur, denarios: e.oroEstacion / D.TURNO_MESES });
     if (e.denarios) s.res.denarios += e.denarios;
@@ -3550,8 +3558,8 @@
     q.gastos = q.gastos.filter(g => g.hasta > mes); for (const g of q.gastos) s.res.denarios += g.denarios;
     if (G.disponible('grano') <= 0) G.senadoActo('hambre');   // ES20: sin grano en toda la reserva
     /* El Senado paga una legión todos los meses. Antes dependía de votar una guerra, y como «Guerra a Tarento» o «a Cartago» salían cada año, la paga no faltaba nunca:
-       al dejar de repetir esas leyes se conserva la paga, para no cambiar la dificultad de la campaña (sin ella Roma caía ante Aníbal en 6 de 15 partidas de prueba; con ella, en 2 de 12, igual que antes: 2 de 13). */
-    { const m = G.mantenimiento().tropas, n = Math.max(1, tropasTotal(s)); s.res.denarios += 1200 * m / n; }
+       al dejar de repetir esas leyes se conserva la paga, para no cambiar la dificultad de la campaña (con ella Roma cae ante Aníbal en 9 de 34 partidas de prueba, y con el juego de antes en 9 de 35; sin el tope, en menos). */
+    { const m = G.mantenimiento().tropas, n = Math.max(1, tropasTotal(s)); s.res.denarios += m * Math.min(1, 1200 / n); }   // nunca más de lo que cuesta el ejército
     G.promesasMes();
   };
   // ataque sin permiso del Senado (se llama desde G.send): -10 a los tres bandos; la marcha queda sin triunfo

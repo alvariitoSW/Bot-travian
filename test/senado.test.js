@@ -238,4 +238,14 @@ t('la paz no se firma sola, y no se propone con quien ya no existe; una polis no
   q.ultimas = {}; for (const id in s.cities) if (s.cities[id].owner === 'etruscos') s.cities[id].owner = 'roma'; assert(!G.leyesProponibles().includes('paz:etruscos'), 'sin ciudades no hay con quién firmar');
   const polis = G.polis; G.polis = () => 'atenas'; try { assert(!G.leyesProponibles().some(i => G.leyDe(i).anios)); } finally { G.polis = polis; }
 });
+t('al firmar la paz, las incursiones en camino vuelven a casa y las invasiones con nombre siguen', () => {
+  const s = nueva(), id = Object.keys(s.cities).find(c => s.cities[c].owner === 'etruscos'), antes = s.cities[id].units.hoplitas || 0;
+  const m = (id0, label) => ({ id: id0, owner: 'etruscos', from: id, fromXY: null, to: 'roma', units: { hoplitas: 20 }, gen: null, t0: s.t, t1: s.t + 9, label });
+  s.marches = [m(901, null), m(902, 'Invasión')]; G.senadoEfecto(G.leyDe('paz:etruscos'));
+  assert.deepStrictEqual(s.marches.map(x => x.id), [902]); assert.strictEqual(s.cities[id].units.hoplitas, antes + 20); assert(G.enTregua('etruscos'));
+});
+t('la paga del Senado nunca pasa de lo que cuesta el ejército', () => {
+  const s = nueva(), d = u => { s.cities.roma.units = u; const m = G.mantenimiento().tropas, a = s.res.denarios; G.senadoMensual(); return [s.res.denarios - a, m]; };
+  s.senado.gastos = []; const [p, c] = d({ hastati: 100 }); assert(c > 0 && p <= c + 1e-6, p + ' > ' + c); const [p2, c2] = d({ hastati: 6000 }); assert(p2 < c2);
+});
 console.log(mal ? 'FALLOS: ' + mal : 'Senado nuevo: ' + n + ' comprobaciones bien'); process.exit(mal ? 1 : 0);

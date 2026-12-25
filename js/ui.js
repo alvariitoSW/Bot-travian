@@ -382,7 +382,7 @@ function hojaEstHtml(h, mas) {
   const sen = D.SENADO.sala && !G.polis() && G.senadoSala() ? '<button class="btn ro-bronce" data-act="inf-senado" id="inf-senado">Ir al Senado</button>' : '';   // SN2
   return '<i class="inf-sello">' + RO_LACRE + '</i><div class="inf-t">' + esc(h.titulo || G.dateStr(S().t)) + '</div><div class="he-cu">' +
     '<div class="he-s he-entra"><b class="he-st">Entra</b><div class="he-rs">' + res + '</div></div>' +
-    sec('acaba', 'Se acaba', 'Nada terminó esta estación.') + sec('siguiente', 'La próxima estación', 'Nada termina la próxima estación.') + sec('pasa', 'Pasa', '') + sec('avisos', 'Consejo', '') + '</div>' +
+    sec('acaba', 'Se acaba', 'Nada terminó esta estación.') + sec('siguiente', 'La próxima estación', 'Nada termina la próxima estación.') + sec('pasa', 'Pasa', 'Sin novedades.') + sec('avisos', 'Consejo', 'Nada urgente esta estación.') + '</div>' +
     '<div class="inf-b">' + (hayMas ? '<button class="btn ro-tinta" data-act="inf-mas" id="inf-mas">' + (mas ? 'Ver menos' : 'Ver más') + '</button>' : '') + sen + '<button class="btn ro-sello" data-act="inf-cierra" id="inf-seguir">Empezar la estación</button></div>';
 }
 function hojaEstMuestra(mas) {
@@ -606,7 +606,11 @@ function hojaCierra(sinDock) { if ($('hoja').classList.contains('enmenu')) { con
   const fin = e => { clearTimeout(UI.hjT); UI.hjT = setTimeout(() => { UI.hjDown = false; }, 120); if (y0 == null) return; const dy = e.type === 'pointercancel' ? 0 : e.clientY - y0; y0 = null; $('hoja').style.transform = ''; if (!UI.hoja) return;
     if (Math.abs(dy) < 8) { if (via === 'asa' && e.type !== 'pointercancel') hojaAlt((UI.hoja.alt + 1) % 3); } else if (dy > 50) { if (UI.hoja.alt > 0) hojaAlt(UI.hoja.alt - 1); else hojaCierra(); } else if (dy < -50) hojaAlt(UI.hoja.alt + 1); };
   document.addEventListener('pointerup', fin); document.addEventListener('pointercancel', fin);
-  document.addEventListener('keydown', e => { if (e.key === 'Escape' && UI.hoja) hojaCierra(); }); }
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Escape') return;
+    if (UI.modalOpen) { if (!UI.sticky) closeModal(); return; }   // la carta de encima se cierra antes que la hoja; las que piden decidir (sticky) no
+    if (UI.hoja) hojaCierra();
+  }); }
 function cityMenuHtml() {
   const s = S(); cityOk();
   return G.myCities().map(id => '<button class="' + (id === UI.city ? 'on' : '') + '" data-act="city" data-v="' + id + '">' + D.CITIES[id].n + (s.hero.city === id ? ' ' + D.GUERRA_ICON.aguila : '') + '<small>' + Math.floor(s.cities[id].pop) + ' hab.</small></button>').join('');
