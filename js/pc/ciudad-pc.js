@@ -325,7 +325,7 @@ function trozoGobierno() {
 
 /* grandes obras de Roma (campaña larga): las empieza y las para el Senado; se pagan solas cada estación */
 function trozoGrandesObras() {
-  const ep = G.epocaActiva && G.epocaActiva(), pide = ep ? '<h3>Roma tiene que decidir</h3>' + boton('data-epoca="1"', ep.d.n, 'Quedan ' + ep.quedan + (ep.quedan === 1 ? ' estación' : ' estaciones') + ' para decidir') : '';
+  const ep = G.epocaActiva && G.epocaActiva(), pide = ep ? '<h3>Roma tiene que decidir</h3>' + boton('data-epoca="1"', ep.d.n, (ep.quedan === 1 ? 'Queda 1 estación' : 'Quedan ' + ep.quedan + ' estaciones') + ' para decidir') : '';
   return pide + trozoObrasRoma();
 }
 function trozoObrasRoma() {
