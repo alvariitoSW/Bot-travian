@@ -27,6 +27,9 @@ Los finales que no ocurrieron llevan «Esto no pasó».
 ## Lo que no es exacto en las láminas
 - Son ilustraciones con modelos de 0 A.D. Alejandro lleva el equipo de su héroe en ese juego. Las caras no son retratos: no se sabe cómo eran casi ninguno.
 - Pela, Corinto y Mieza usan edificios griegos genéricos; Tiro, edificios púnicos; Taxila y Poro, edificios de época maurya, algo posterior.
+- La tinaja de Diógenes, el collar de Beso, el trono y los estantes de rollos son formas sencillas hechas por nosotros. En «Un rey sin barcos» el águila es un cuervo del juego, visto de lejos.
+- En «De rodillas» los persas se inclinan sin llegar a tocar el suelo: no había un modelo con ese gesto.
+- El glosario (palabras con raya de puntos) redondea: un talento, 26 kilos de plata y unos 6.000 dracmas; un dracma, la paga de un día.
 - El faro de Alejandría estaba en obras en 283; se ve más acabado de lo que estaría.
 - No hay estribos, y las sarisas están más cortas de lo real (unos cinco metros).
 

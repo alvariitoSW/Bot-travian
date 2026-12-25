@@ -5,6 +5,11 @@
 (function () {
   'use strict';
   const BASE = 'assets/alejandro/', esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  /* glosario: explica la primera vez que sale cada palabra en la pantalla. No se explica a quien ya tiene su retrato delante */
+  let dichas = new Set(), glos = null;
+  const gl = t => { if (!glos) glos = A.D.GLOSARIO.map(g => [new RegExp('(^|[^\\p{L}])(' + g[0] + ')(?![\\p{L}])', 'u'), g[1], g[0]]);
+    let h = esc(t); const pon = []; for (const [re, d, k] of glos) if (!dichas.has(k) && re.test(h)) { dichas.add(k); h = h.replace(re, (m, a, b) => { pon.push('<span class="alj-gl" tabindex="0" data-nota="' + esc(d) + '">' + b + '</span>'); return a + '\u0001' + (pon.length - 1) + '\u0002'; }); }
+    return h.replace(/\u0001(\d+)\u0002/g, (m, i) => pon[+i]); };
   const tx = v => typeof v === 'function' ? v(s) : v;
   const mil = n => String(Math.round(Math.abs(n))).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
   const MAPA = { X0: 17, X1: 79, Y0: 22, Y1: 45.5, W: 3840, H: 1774 }, my = b => Math.log(Math.tan(Math.PI / 4 + b * Math.PI / 360));
@@ -24,11 +29,21 @@
     await carga();
     if (!el) {
       el = document.createElement('div'); el.id = 'alj'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Campaña de Alejandro Magno'); document.body.appendChild(el);
-      el.addEventListener('click', toque); document.addEventListener('keydown', tecla);
+      el.addEventListener('click', toque); for (const v of ['mouseover', 'focusin']) el.addEventListener(v, nota); for (const v of ['mouseout', 'focusout']) el.addEventListener(v, () => { if (globo) globo.hidden = true; }); document.addEventListener('keydown', tecla);
     }
     s = A.carga(); V.portada = true; V.panel = null; V.seguro = false; el.hidden = false; pinta();
   }
   function cerrar() { if (el) el.hidden = true; clearInterval(relojCarga); }
+
+  /* ---------- la nota que explica una palabra o un medidor ---------- */
+  let globo = null;
+  function nota(ev) {
+    const q = ev.target.closest && ev.target.closest('[data-nota]'); if (!q) return;
+    if (!globo) { globo = document.createElement('div'); globo.className = 'alj-globo'; globo.setAttribute('role', 'tooltip'); }
+    if (globo.parentNode !== el) el.appendChild(globo); globo.textContent = q.dataset.nota; globo.hidden = false;
+    const r = q.getClientRects()[0], g = globo.getBoundingClientRect(), k = g.width / globo.offsetWidth || 1, arriba = r.top > g.height + 80;
+    globo.style.left = Math.max(12, Math.min(innerWidth - g.width - 12, r.left + r.width / 2 - g.width / 2)) / k + 'px'; globo.style.top = (arriba ? r.top - g.height - 8 : r.bottom + 8) / k + 'px';
+  }
 
   /* ---------- mandos ---------- */
   function tecla(e) {
@@ -92,14 +107,15 @@
   const GRADO = { cierto: 'Bien contado', discutido: 'Las fuentes no coinciden', leyenda: 'Quizá leyenda' };
   const ICO = { mac: 'M12 2v20M9 6h6M8 22h8', comp: 'M5 19l9-9m0 0l5-7-7 5M7 13l4 4M4 20l2-2', asia: 'M4 20h16M6 20V9l6-5 6 5v11M10 20v-6h4v6', cuerpo: 'M12 21C5 15 3 12 3 8.5a4.500 4.5 0 0 1 9-1 4.5 4.5 0 0 1 9 1C21 12 19 15 12 21z', tes: 'M12 3a9 9 0 1 0 .01 0M12 7v10M9 9.5h4.500a2 2 0 0 1 0 4H9' };
   const ico = k => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + (ICO[k] || ICO.mac) + '"/></svg>';
+  const NOTA = { mac: 'El ánimo de la tropa. Cuenta en cada batalla. Si se agota, el ejército se va a casa sin él.', comp: 'Los nobles que cabalgan con él. Contentos, cargan mejor. Hartos, conspiran.', asia: 'Cómo lo miran los persas y los demás pueblos vencidos. De ellos depende qué quedará de su reino.', cuerpo: 'Heridas, marchas y fiebres. Si llega al fondo, muere antes de tiempo.', tes: 'Con qué se paga al ejército. Un talento es la paga de un mes para doscientos hombres. Si no llega, la tropa se enfada.' };
   function barra(e) {
-    const t = ['mac', 'comp', 'asia', 'cuerpo'].filter(k => k !== 'asia' || e.c >= 2).map(k => '<span class="alj-ind" data-n="' + Math.min(4, Math.floor(s.ind[k] / 20)) + '" title="' + esc(A.NOM[k]) + '">' + ico(k) + '<span><small>' + esc(A.NOM[k]) + '</small><b>' + esc(A.palabra(k, s.ind[k])) + '</b></span></span>').join('') +
-      (e.c >= 1 ? '<span class="alj-ind" title="Tesoro">' + ico('tes') + '<span><small>Tesoro</small><b>' + mil(s.tes) + ' talentos</b></span></span>' : '');
+    const t = ['mac', 'comp', 'asia', 'cuerpo'].filter(k => k !== 'asia' || e.c >= 2).map(k => '<span class="alj-ind" data-n="' + Math.min(4, Math.floor(s.ind[k] / 20)) + '" tabindex="0" data-nota="' + esc(NOTA[k]) + '">' + ico(k) + '<span><small>' + esc(A.NOM[k]) + '</small><b>' + esc(A.palabra(k, s.ind[k])) + '</b></span></span>').join('') +
+      (e.c >= 1 ? '<span class="alj-ind" tabindex="0" data-nota="' + esc(NOTA.tes) + '">' + ico('tes') + '<span><small>Tesoro</small><b>' + mil(s.tes) + ' talentos</b></span></span>' : '');
     return '<header class="alj-cab"><button class="alj-b" data-al="menu" aria-label="Volver a la portada de la campaña">‹</button><div class="alj-cuando"><small>' + esc(A.D.LUGARES[e.l][2]) + '</small><b>' + esc(e.f) + '</b></div><div class="alj-inds">' + t + '</div>' +
       '<nav><button class="alj-b" data-al="panel:mapa">Mapa</button><button class="alj-b" data-al="panel:vida">Su vida</button></nav></header>';
   }
-  const cambios = c => c && c.length ? '<ul class="alj-cam">' + c.filter(x => x.v).map(x => '<li class="' + (x.v > 0 ? 'mas' : 'menos') + '">' + (x.k in A.NOM ? '<b>' + esc(x.n) + '</b>, a ' + (x.v > 0 ? 'mejor' : 'peor') + ': ' + esc(x.p.charAt(0).toLowerCase() + x.p.slice(1)) : x.k === 'tes' ? '<b>Tesoro</b> ' + (x.v > 0 ? '+' : '−') + mil(x.v) + ' talentos' : x.k === 'paga' ? '<b>No alcanza para la paga</b>' : '<b>' + esc(x.n) + '</b> ' + (x.v > 0 ? '+' : '−') + mil(x.v) + ' hombres') + '</li>').join('') + '</ul>' : '';
-  const paso = e => e.p ? '<aside class="alj-paso"><h3>Lo que se sabe<em class="g-' + e.g + '">' + GRADO[e.g] + '</em></h3><p>' + esc(e.p) + '</p><cite>' + esc(e.s) + '</cite></aside>' : '';
+  const cambios = c => c && c.length ? '<ul class="alj-cam">' + c.filter(x => x.v).map(x => '<li class="' + (x.v > 0 ? 'mas' : 'menos') + '">' + (x.k in A.NOM ? '<b>' + esc(x.n) + '</b>, ' + (x.igual ? 'un poco ' + (x.v > 0 ? 'mejor' : 'peor') : (x.v > 0 ? 'a mejor' : 'a peor') + ': ' + esc(x.p.charAt(0).toLowerCase() + x.p.slice(1))) : x.k === 'tes' ? '<b>Tesoro</b> ' + (x.v > 0 ? '+' : '−') + mil(x.v) + ' talentos' : x.k === 'paga' ? '<b>No alcanza para la paga</b>' : '<b>' + esc(x.n) + '</b> ' + (x.v > 0 ? '+' : '−') + mil(x.v) + ' hombres') + '</li>').join('') + '</ul>' : '';
+  const paso = e => e.p ? '<aside class="alj-paso"><h3>Lo que se sabe<em class="g-' + e.g + '">' + GRADO[e.g] + '</em></h3><p>' + gl(tx(e.p)) + '</p><cite>' + esc(e.s) + '</cite></aside>' : '';
 
   /* camino recorrido: los sitios por orden, sin repetir seguidos */
   const RODEO = { 'siwa>gaugamela': ['menfis', 'tiro'], 'danubio>tebas': ['pela'], 'corinto>troya': ['pela'] };
@@ -125,6 +141,7 @@
   /* ---------- pantallas ---------- */
   function pinta() {
     if (!el || el.hidden) return;
+    dichas = new Set(); { const e = !V.portada && s && A.escena(s); if (e) { const n = A.D.GENTE[e.q][0]; for (const g of A.D.GLOSARIO) if (n.includes(g[0])) dichas.add(g[0]); } }
     const h = V.portada ? portada() : s.fase === 'fin' ? final() : s.fase === 'cap' ? capitulo() : s.fase === 'parte' ? parte() : s.fase === 'res' ? resultado() : A.escena(s).b ? consejo() : escena();
     el.innerHTML = h + (V.panel && !V.portada ? panel() : ''); V.aviso = '';
     const p = el.querySelector('.alj-panel [data-foco]') || el.querySelector('.alj-principal'); if (p) p.focus({ preventScroll: true });
@@ -146,20 +163,20 @@
   function hoja(e, dentro) { return fondo(e.lam, 'lento') + barra(e) + mini(e) + '<main class="alj-hoja">' + dentro + '</main>'; }
   function escena() {
     const e = A.escena(s), o = A.opciones(s);
-    return hoja(e, '<div class="alj-tit">' + cara(e.q) + '</div><h1>' + esc(e.t) + '</h1>' + (s.llegan ? '<p class="alj-llegan">' + esc(s.llegan) + '</p>' : '') + e.x.map(p => '<p class="alj-x">' + esc(tx(p)) + '</p>').join('') +
+    return hoja(e, '<div class="alj-tit">' + cara(e.q) + '</div><h1>' + esc(e.t) + '</h1>' + (s.llegan ? '<p class="alj-llegan">' + esc(s.llegan) + '</p>' : '') + e.x.map(p => '<p class="alj-x">' + gl(tx(p)) + '</p>').join('') +
       (o.length ? '<div class="alj-ops">' + o.map((q, i) => '<button data-al="op:' + q.n + '"><i>' + (i + 1) + '</i><span><b>' + esc(tx(q.t)) + '</b>' + (q.d ? '<small>' + esc(tx(q.d)) + '</small>' : '') + '</span></button>').join('') + '</div>' : paso(e) + '<button class="alj-sello alj-principal" data-al="sigue">Seguir</button>'));
   }
   function resultado() {
     const e = A.escena(s), n = s.dec[e.id], o = e.o && e.o[n], b = e.b && s.bat[e.b], hh = s.res && s.res.h;
     const etq = hh === 1 ? '<span class="alj-igual">Como él</span>' : hh === 2 ? '' : '<span class="alj-otro">Él hizo otra cosa</span>';
     return hoja(e, '<div class="alj-tit chico">' + cara(e.q) + '</div><h1 class="res">' + esc(o ? tx(o.t) : b ? b.gan ? 'Victoria en ' + A.D.BATALLAS[e.b].n : 'Derrota en ' + A.D.BATALLAS[e.b].n : e.t) + '</h1>' + etq +
-      (o ? '<p class="alj-x">' + esc(s.res.r) + '</p>' : '') + (o ? cambios(s.res.cam) : '') + paso(e) + '<button class="alj-sello alj-principal" data-al="sigue">Seguir</button>');
+      (o ? '<p class="alj-x">' + gl(s.res.r) + '</p>' : '') + (o ? cambios(s.res.cam) : '') + paso(e) + '<button class="alj-sello alj-principal" data-al="sigue">Seguir</button>');
   }
   const UNI = { falange: 'Falangitas', jinetes: 'Compañeros y jinetes', tesalios: 'Tesalios', hoplitas: 'Hoplitas', peltastas: 'Ligeros', general: 'Escuadrón real', honderos: 'Honderos', elefantes: 'Elefantes' };
-  const fuerza = (f, nom) => '<ul>' + Object.keys(f).map(t => '<li><b>' + mil(f[t]) + '</b> ' + esc((nom && nom[t]) || UNI[t] || t) + '</li>').join('') + '</ul>';
+  const fuerza = (f, nom) => '<ul>' + Object.keys(f).map(t => '<li><b>' + mil(f[t]) + '</b> ' + gl((nom && nom[t]) || UNI[t] || t) + '</li>').join('') + '</ul>';
   function consejo() {
     const e = A.escena(s), b = A.D.BATALLAS[e.b], yo = A.mias(s, e.b), sum = f => Object.values(f).reduce((a, x) => a + x, 0), a = sum(yo), c = sum(b.rival), mio = Object.assign({}, b.mio);
-    return hoja(e, '<div class="alj-tit chico">' + cara(e.q) + '</div><h1>' + esc(e.t) + '</h1>' + (s.llegan ? '<p class="alj-llegan">' + esc(s.llegan) + '</p>' : '') + e.x.map(p => '<p class="alj-x">' + esc(tx(p)) + '</p>').join('') +
+    return hoja(e, '<div class="alj-tit chico">' + cara(e.q) + '</div><h1>' + esc(e.t) + '</h1>' + (s.llegan ? '<p class="alj-llegan">' + esc(s.llegan) + '</p>' : '') + e.x.map(p => '<p class="alj-x">' + gl(tx(p)) + '</p>').join('') +
       '<div class="alj-planes">' + b.planes.map((p, i) => '<button data-al="plan:' + i + '" class="' + (V.plan === i ? 'on' : '') + '" aria-pressed="' + (V.plan === i) + '"><b>' + esc(p.t) + '</b><small>' + esc(p.d) + '</small></button>').join('') + '</div>' +
       '<div class="alj-acc"><button class="alj-sello" data-al="lucha"' + (V.plan == null ? ' disabled' : '') + '>Mandar la batalla<small>en 3D, tú das las órdenes</small></button><button class="alj-sec" data-al="resuelve"' + (V.plan == null ? ' disabled' : '') + '>Que la cuente Ptolomeo<small>se resuelve sin mirar</small></button></div>' +
       (V.aviso ? '<p class="alj-aviso" role="status">' + esc(V.aviso) + '</p>' : V.plan == null ? '<p class="alj-aviso">Elige primero un plan.</p>' : '')) +

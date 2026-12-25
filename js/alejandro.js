@@ -36,7 +36,7 @@
     const cam = [];
     for (const k in ef || {}) {
       const v = ef[k]; if (!v) continue;
-      if (k in s.ind) { const a = s.ind[k], b = lim(a + (v > 0 && a > 70 ? Math.ceil(v * (110 - a) / 40) : v), 0, 100); s.ind[k] = b; cam.push({ k, n: NOM[k], v: b - a, p: palabra(k, b) }); }
+      if (k in s.ind) { const a = s.ind[k], b = lim(a + (v > 0 && a > 70 ? Math.ceil(v * (110 - a) / 40) : v), 0, 100); s.ind[k] = b; cam.push({ k, n: NOM[k], v: b - a, p: palabra(k, b), igual: palabra(k, b) === palabra(k, a) ? 1 : 0 }); }
       else if (k === 'tes') { s.tes += v; cam.push({ k, n: 'Tesoro', v }); }
       else if (k in s.ej) { const a = s.ej[k]; s.ej[k] = Math.max(0, a + v); cam.push({ k, n: CUERPOS[k], v: s.ej[k] - a, h: 1 }); }
     }
@@ -136,6 +136,7 @@
     y(m.quemado, 'De Persépolis quedaron las escaleras y las columnas.'); y(m.quemado == null && s.dec.incendio != null, 'Persépolis no ardió. Sus archivos, tampoco.');
     y(m.calistenes === 'vivo', 'La primera historia de Alejandro la escribió Calístenes, y no lo perdona.'); y(m.desierto, 'En Gedrosia siguen apareciendo hebillas.');
     y(m.heredero, 'Había un hijo en Pela, y los generales tuvieron que inventarse otra excusa.'); y(m.poro, 'Poro reinó hasta que un general macedonio lo mandó asesinar. Alejandro ya no estaba.'); y(m.cuerpoEgipto, 'Está enterrado en Alejandría. O lo estuvo.');
+    y(s.ind.asia >= 70, 'En Persia se afeitaron la cabeza de luto, como por uno de los suyos.'); y(s.ind.asia < 30, 'En Persia nadie cerró la tienda el día que se supo.');
     return r;
   }
 

@@ -19,6 +19,8 @@ f = faltan(E.map(e => e.o && (e.o.length < 2 || !e.o.some(o => o.h) || e.o.some(
 f = faltan(Object.keys(D.BATALLAS).map(k => { const b = D.BATALLAS[k]; return (b.planes.length !== 3 || b.planes.filter(p => p.h).length !== 1 || !b.real || !E.some(e => e.b === k)) && k; })); ok('seis batallas, con tres planes y uno solo el suyo', Object.keys(D.BATALLAS).length === 6 && !f, f);
 const lam = [...new Set(E.map(e => e.lam).concat(Object.values(D.FINALES).map(x => x.lam), 'portada'))];
 f = faltan(lam.map(l => !existsSync(join(ARTE, l + '.webp')) && l)); ok('están las ' + lam.length + ' láminas', !f, f);
+f = faltan(lam.map(l => E.filter(e => e.lam === l).length > 2 && l).concat(E.map((e, i) => i && e.lam === E[i - 1].lam && e.id))); ok('ninguna lámina se repite seguida ni sale más de dos veces', !f, f);
+{ const todo = JSON.stringify([E, D.BATALLAS, 'Falangitas'], (k, v) => typeof v === 'function' ? String(v) : v); f = faltan(D.GLOSARIO.map(g => (!g[1] || !new RegExp('(^|[^\\p{L}])(' + g[0] + ')(?![\\p{L}])', 'u').test(todo)) && g[0])); ok('cada palabra del glosario sale en algún texto', !f, f); }
 f = faltan(Object.keys(D.GENTE).map(l => !existsSync(join(ARTE, 'cara-' + l + '.webp')) && l)); ok('están los ' + Object.keys(D.GENTE).length + ' retratos', !f, f);
 ok('el arte lleva su licencia', existsSync(join(ARTE, 'LICENSE.txt')) && /CC BY-SA 3\.0/.test(readFileSync(join(ARTE, 'LICENSE.txt'), 'utf8')));
 const sw = readFileSync(join(RAIZ, 'sw.js'), 'utf8');

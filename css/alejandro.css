@@ -53,6 +53,8 @@
 #alj .alj-hoja h1{font-size:34px;line-height:1.12;color:#fff4dc}
 #alj .alj-hoja h1.res{font-size:27px}#alj .alj-hoja h1.gan{color:var(--oro2);font-size:46px}#alj .alj-hoja h1.per{color:#f0866c;font-size:46px}
 .alj-x{max-width:60ch;text-wrap:pretty}
+.alj-gl{text-decoration:underline dotted 1.5px;text-decoration-color:currentColor;text-underline-offset:4px;cursor:help}.alj-x .alj-gl{text-decoration-color:var(--oro)}.alj-gl:hover{color:var(--oro2)}.alj-paso .alj-gl:hover{color:#6b2413}[data-nota]:focus-visible{outline:2px solid var(--oro2);outline-offset:3px;border-radius:4px}.alj-ind{cursor:help}
+.alj-globo{position:fixed;z-index:20;max-width:300px;padding:10px 14px;border-radius:10px;border:1px solid var(--oro);background:#1b1209;color:var(--tinta);font-size:15.5px;line-height:1.4;box-shadow:0 8px 26px rgba(0,0,0,.6);pointer-events:none;text-align:left}.alj-globo[hidden]{display:none}
 .alj-llegan{padding-left:14px;border-left:2px solid var(--oro);font-size:15.5px;line-height:1.4;color:#eadcb8}
 .alj-ops{display:grid;gap:9px;margin-top:4px}
 .alj-ops button{display:flex;gap:14px;align-items:center;text-align:left;padding:10px 16px 10px 12px;border-radius:11px;border:1px solid var(--fil);background:var(--vidrio);transition:background .15s,border-color .15s}
