@@ -1,68 +1,68 @@
 {
  "pausas": {
-  "huella": "314e912784d1d021",
+  "huella": "fe252c14556711c9",
   "ok": true,
-  "fecha": "2026-12-24T20:49:48.937Z"
+  "fecha": "2026-12-25T03:04:35.641Z"
  },
  "encargos": {
-  "huella": "1bee9e9e7df208a7",
+  "huella": "2413ce3fae64c4aa",
   "ok": true,
-  "fecha": "2026-12-24T20:49:53.406Z"
+  "fecha": "2026-12-25T03:04:39.095Z"
  },
  "movil": {
-  "huella": "49f0f49056af7dd6",
+  "huella": "5ec7079ae069ccfa",
   "ok": true,
-  "fecha": "2026-12-24T20:49:59.314Z"
+  "fecha": "2026-12-25T03:04:43.922Z"
  },
  "ciudad": {
-  "huella": "bf6f86a625e48a10",
+  "huella": "17c232a5b49e6f1c",
   "ok": true,
-  "fecha": "2026-12-24T20:49:26.815Z"
+  "fecha": "2026-12-25T03:04:18.644Z"
  },
  "senado": {
-  "huella": "dd10d479514e3e12",
+  "huella": "df64f2424140cc17",
   "ok": true,
-  "fecha": "2026-12-24T20:50:11.054Z"
+  "fecha": "2026-12-25T03:04:53.048Z"
  },
  "campo": {
-  "huella": "9c09b005bafb0651",
+  "huella": "9ef619cbbfff116a",
   "ok": true,
-  "fecha": "2026-12-24T20:50:17.243Z"
+  "fecha": "2026-12-25T03:04:57.657Z"
  },
  "guerra": {
-  "huella": "642862cbaa0cc741",
+  "huella": "20865ab7c899b6e1",
   "ok": true,
-  "fecha": "2026-12-24T20:50:17.478Z"
+  "fecha": "2026-12-25T03:04:57.865Z"
  },
  "simulador": {
-  "huella": "57d8821875121d99",
+  "huella": "322d9b9e1c75c877",
   "ok": true,
-  "fecha": "2026-12-24T20:49:35.581Z"
+  "fecha": "2026-12-25T03:04:25.457Z"
  },
  "guerra-juego": {
-  "huella": "9638dae561803a00",
+  "huella": "623f5e855be2a8c0",
   "ok": true,
-  "fecha": "2026-12-24T20:50:25.122Z"
+  "fecha": "2026-12-25T03:05:03.762Z"
  },
  "fichas": {
-  "huella": "b873c2820e8bcb4f",
+  "huella": "9c414ecda65b4dce",
   "ok": true,
-  "fecha": "2026-12-24T20:50:25.176Z"
+  "fecha": "2026-12-25T03:05:03.810Z"
  },
  "mapa": {
-  "huella": "d2aeda20e58f50fa",
+  "huella": "2217394580ae2cbc",
   "ok": true,
-  "fecha": "2026-12-24T20:50:25.627Z"
+  "fecha": "2026-12-25T03:05:04.254Z"
  },
  "saber": {
-  "huella": "aa32fa6a4c33c60a",
+  "huella": "d60fa97c421d55c0",
   "ok": true,
-  "fecha": "2026-12-24T20:50:44.844Z"
+  "fecha": "2026-12-25T03:05:19.856Z"
  },
  "sim": {
-  "huella": "03f4b95a4b11e90a",
+  "huella": "bfa64efe50b08bc0",
   "ok": true,
-  "fecha": "2026-12-24T20:51:15.686Z"
+  "fecha": "2026-12-25T03:05:50.774Z"
  },
  "investigador": {
   "huella": "d36857ff0556723d",
@@ -70,14 +70,14 @@
   "fecha": "2026-11-25T15:56:31.025Z"
  },
  "diplomacia": {
-  "huella": "c3844a7d034870b2",
+  "huella": "a9bbc4609381447c",
   "ok": true,
-  "fecha": "2026-12-24T20:50:50.854Z"
+  "fecha": "2026-12-25T03:05:24.858Z"
  },
  "sonido-ciudad": {
-  "huella": "5615d212bd332d2a",
+  "huella": "68a3a7422ed7da4b",
   "ok": true,
-  "fecha": "2026-12-24T20:50:50.900Z"
+  "fecha": "2026-12-25T03:05:28.433Z"
  },
  "ajustes": {
   "huella": "8dccbf67aba158ca",
@@ -375,9 +375,9 @@
   "fecha": "2026-11-25T14:30:58.640Z"
  },
  "aspecto": {
-  "huella": "111c729c076d6680",
+  "huella": "0213fb49cc96fcb2",
   "ok": true,
-  "fecha": "2026-12-24T20:50:50.938Z"
+  "fecha": "2026-12-25T03:05:28.466Z"
  },
  "liga-mitad": {
   "huella": "78d7368d934d2cc4",
@@ -385,9 +385,9 @@
   "fecha": "2026-11-25T16:04:15.444Z"
  },
  "porcentajes": {
-  "huella": "c45b5d0924ba0fbc",
+  "huella": "bc767e054f2098a1",
   "ok": true,
-  "fecha": "2026-12-24T20:49:40.311Z"
+  "fecha": "2026-12-25T03:04:28.554Z"
  },
  "area:test/comarca.test.mjs": {
   "huella": "cbc43232cc487707",
@@ -754,9 +754,9 @@
   ]
  },
  "politeia": {
-  "huella": "19e8c04b6f5b081d",
+  "huella": "069759e238aeda12",
   "ok": true,
-  "fecha": "2026-12-24T20:49:35.790Z"
+  "fecha": "2026-12-25T03:04:25.688Z"
  },
  "area:test/politeia.test.mjs": {
   "huella": "c601db9a5f835dc6",
@@ -784,8 +784,13 @@
   "fecha": "2026-12-04T10:54:56.651Z"
  },
  "constitucion": {
-  "huella": "7b84c9a87316bf31",
+  "huella": "8f4abcb822924667",
   "ok": true,
-  "fecha": "2026-12-24T20:49:40.348Z"
+  "fecha": "2026-12-25T03:04:28.594Z"
+ },
+ "ciudad-pc": {
+  "huella": "d81d9122b8844b0e",
+  "ok": true,
+  "fecha": "2026-12-25T03:05:28.369Z"
  }
 }
