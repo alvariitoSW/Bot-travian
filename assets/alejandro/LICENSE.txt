@@ -1,0 +1,18 @@
+AQVILA · campaña de Alejandro — de dónde sale cada archivo
+
+Láminas (pela.webp, bucefalo.webp, …, portada.webp) y retratos (cara-*.webp): imágenes hechas por nosotros (Blender 5.3,
+  scripts en tools/alejandro/) con modelos, texturas y animaciones de 0 A.D. 0.0.26, © Wildfire Games,
+  https://play0ad.com/, https://releases.wildfiregames.com/ — Creative Commons Attribution-ShareAlike 3.0 (CC BY-SA 3.0),
+  https://creativecommons.org/licenses/by-sa/3.0/. Cambios: soldados, edificios, animales y plantas colocados en escenas propias,
+  con luz, terreno, cielo, fuego y color nuestros; algunas cabezas cambiadas entre figuras para que se distingan los personajes.
+  Al derivar de ellos, estas imágenes se comparten con la misma licencia, CC BY-SA 3.0.
+  Son ilustraciones, no reconstrucciones: varias figuras y edificios son de otra ciudad o de un siglo cercano (se dice en
+  gobierno/historia/alejandro.md).
+
+mapa.webp: relieve de Pela a la India (lon 17..79, lat 22..45,5), pintado por nosotros (tools/alejandro/mapa.py) sobre las Terrain Tiles
+  (formato Terrarium) de Mapzen/Tilezen, alojadas en AWS Open Data (https://registry.opendata.aws/terrain-tiles/; atribución:
+  https://github.com/tilezen/joerd/blob/master/docs/attribution.md). Fuentes de las teselas usadas:
+  - ETOPO1 (NOAA National Centers for Environmental Information; Amante y Eakins, 2009). Dominio público; se pide citar la fuente.
+  - GMTED2010 (U.S. Geological Survey y National Geospatial-Intelligence Agency). Dominio público; se pide citar la fuente.
+
+Nada procede de juegos comerciales ni de generadores de imágenes.

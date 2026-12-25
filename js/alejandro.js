@@ -36,7 +36,7 @@
     const cam = [];
     for (const k in ef || {}) {
       const v = ef[k]; if (!v) continue;
-      if (k in s.ind) { const a = s.ind[k], b = lim(a + v, 0, 100); s.ind[k] = b; cam.push({ k, n: NOM[k], v: b - a, p: palabra(k, b) }); }
+      if (k in s.ind) { const a = s.ind[k], b = lim(a + (v > 0 && a > 70 ? Math.ceil(v * (110 - a) / 40) : v), 0, 100); s.ind[k] = b; cam.push({ k, n: NOM[k], v: b - a, p: palabra(k, b) }); }
       else if (k === 'tes') { s.tes += v; cam.push({ k, n: 'Tesoro', v }); }
       else if (k in s.ej) { const a = s.ej[k]; s.ej[k] = Math.max(0, a + v); cam.push({ k, n: CUERPOS[k], v: s.ej[k] - a, h: 1 }); }
     }
@@ -68,7 +68,7 @@
     const e = escena(s); if (s.fin) { s.fase = 'fin'; return s; }
     if (s.fase === 'escena' && e.o) return s;
     if (s.fase === 'escena' && e.b) return s;
-    if (e.id === 'medio' && s.m.reposo && s.ind.cuerpo >= 60) { s.fin = 'sano'; s.fase = 'fin'; return s; }
+    if (e.id === 'medio' && s.m.reposo && s.ind.cuerpo >= 65) { s.fin = 'sano'; s.fase = 'fin'; return s; }
     s.i++; if (s.i >= E.length) { s.fin = 'historia'; s.fase = 'fin'; return s; }
     return entra(s);
   }
@@ -93,7 +93,7 @@
       ejercitos: [mias(s, id), Object.assign({}, b.rival)], planes: [p.al.slice(), id === 'puertas' ? ['aguantar', 'aguantar', 'aguantar'] : ['avanzar', 'avanzar', 'avanzar']],
       mods: [{ atk: (yo.atk || 1) * d.atk + cab + cuerpo, def: yo.def || 1, mor: (yo.mor || 0) + d.mor + animo }, { atk: el.atk || 1, def: el.def || 1, mor: el.mor || 0 }] };
   }
-  const MIOS = { falange: 'Falange', jinetes: 'Compañeros', tesalios: 'Tesalios', hoplitas: 'Hoplitas aliados', peltastas: 'Agrianos y jabalineros', general: 'Escuadrón real' };
+  const MIOS = { falange: 'Falangitas', jinetes: 'Compañeros', tesalios: 'Tesalios', hoplitas: 'Hoplitas aliados', peltastas: 'Agrianos y jabalineros', general: 'Compañeros reales' };
   /* crea la batalla con el motor de siempre y le pone a cada unidad su nombre */
   function crea(s, id, plan, semilla) {
     const cfg = cfgBatalla(s, id, plan, semilla), b = D.BATALLAS[id], S = sim().crear(cfg);

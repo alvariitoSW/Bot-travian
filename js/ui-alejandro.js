@@ -100,11 +100,22 @@
   const paso = e => e.p ? '<aside class="alj-paso"><h3>Lo que se sabe<em class="g-' + e.g + '">' + GRADO[e.g] + '</em></h3><p>' + esc(e.p) + '</p><cite>' + esc(e.s) + '</cite></aside>' : '';
 
   /* camino recorrido: los sitios por orden, sin repetir seguidos */
-  function camino(h) { const r = []; A.D.ESCENAS.slice(0, h + 1).forEach((e, i) => { if (e.c > 7 || (i < h && e.si && !(e.id in s.dec))) return; if (r[r.length - 1] !== e.l) r.push(e.l); }); return r; }
+  const RODEO = { 'siwa>gaugamela': ['menfis', 'tiro'], 'danubio>tebas': ['pela'], 'corinto>troya': ['pela'] };
+  function camino(h) { const r = []; A.D.ESCENAS.slice(0, h + 1).forEach((e, i) => { if (e.c > 7 || (i < h && e.si && !(e.id in s.dec))) return; const u = r[r.length - 1]; if (u !== e.l) { for (const v of RODEO[u + '>' + e.l] || []) r.push(v); r.push(e.l); } }); return r; }
   function trazo(ls) { if (ls.length < 2) return ''; const p = ls.map(punto); let d = 'M' + p[0].map(Math.round); for (let i = 1; i < p.length; i++) { const [a, b] = p[i - 1], [x, y] = p[i], k = (i % 2 ? .12 : -.10); d += 'Q' + [Math.round((a + x) / 2 + (y - b) * k), Math.round((b + y) / 2 - (x - a) * k), Math.round(x), Math.round(y)].join(' '); } return d; }
+  /* rótulos: del último sitio al primero; el que no cabe a la derecha prueba a la izquierda, arriba y abajo, y si no, se queda en punto */
+  function rotulos(un, ult) {
+    const ya = un.map(l => { const [x, y] = punto(l); return [x - 13, y - 13, x + 13, y + 13]; }), r = {}, choca = c => ya.some(k => c[0] < k[2] && c[2] > k[0] && c[1] < k[3] && c[3] > k[1]);
+    for (const l of [ult].concat(un.filter(x => x !== ult).reverse())) {
+      const [x, y] = punto(l), w = A.D.LUGARES[l][2].length * 25 + 14, d = l === ult ? 26 : 18;
+      const P = [[x + d, y + 13, 'start', [x + d, y - 19, x + d + w, y + 19]], [x - d, y + 13, 'end', [x - d - w, y - 19, x - d, y + 19]], [x, y - d - 6, 'middle', [x - w / 2, y - d - 38, x + w / 2, y - d]], [x, y + d + 32, 'middle', [x - w / 2, y + d, x + w / 2, y + d + 38]]];
+      const v = P.find(q => q[3][0] > 4 && q[3][2] < MAPA.W - 4 && !choca(q[3])); if (v) { r[l] = v; ya.push(v[3]); }
+    }
+    return r;
+  }
   function mapaSvg(gr) {
-    const h = Math.min(s.i, A.D.ESCENAS.length - 1), ls = camino(h), ult = ls[ls.length - 1], un = [...new Set(ls)], f = gr ? 1 : 2.6;
-    return '<svg class="alj-ruta" viewBox="0 0 ' + MAPA.W + ' ' + MAPA.H + '" preserveAspectRatio="none"><path class="hecho" style="stroke-width:' + 9 * f + '" d="' + trazo(ls) + '"/>' + un.map(l => { const [x, y] = punto(l), der = x > MAPA.W * .9 || l === 'susa' && false; return '<g class="' + (l === ult ? 'ahora' : '') + '"><circle cx="' + x + '" cy="' + y + '" r="' + (l === ult ? 20 : 11) * f + '"/>' + (gr ? '<text x="' + (x + (der ? -26 : 24)) + '" y="' + (y + 13) + '"' + (der ? ' text-anchor="end"' : '') + '>' + esc(A.D.LUGARES[l][2]) + '</text>' : '') + '</g>'; }).join('') + '</svg>';
+    const h = Math.min(s.i, A.D.ESCENAS.length - 1), ls = camino(h), ult = ls[ls.length - 1], un = [...new Set(ls)], f = gr ? 1 : 2.6, rot = gr ? rotulos(un, ult) : {};
+    return '<svg class="alj-ruta" viewBox="0 0 ' + MAPA.W + ' ' + MAPA.H + '" preserveAspectRatio="none"><path class="hecho" style="stroke-width:' + 9 * f + '" d="' + trazo(ls) + '"/>' + un.map(l => { const [x, y] = punto(l), t = rot[l]; return '<g class="' + (l === ult ? 'ahora' : '') + '"><circle cx="' + x + '" cy="' + y + '" r="' + (l === ult ? 20 : 11) * f + '"/>' + (t ? '<text x="' + t[0] + '" y="' + t[1] + '" text-anchor="' + t[2] + '">' + esc(A.D.LUGARES[l][2]) + '</text>' : '') + '</g>'; }).join('') + '</svg>';
   }
   /* ventana del mapa centrada en un sitio: zoom z sobre un hueco de ancho×alto (px CSS) */
   function ventana(l, z, w, hh) { const [x, y] = punto(l), W = w * z, H = W * MAPA.H / MAPA.W, px = x / MAPA.W * W, py = y / MAPA.H * H; const ox = Math.max(w - W, Math.min(0, w / 2 - px)), oy = Math.max(hh - H, Math.min(0, hh / 2 - py)); return 'width:' + W + 'px;height:' + H + 'px;transform:translate(' + ox + 'px,' + oy + 'px)'; }
@@ -141,7 +152,7 @@
     return hoja(e, '<div class="alj-tit chico">' + cara(e.q) + '</div><h1 class="res">' + esc(o ? o.t : b ? b.gan ? 'Victoria en ' + A.D.BATALLAS[e.b].n : 'Derrota en ' + A.D.BATALLAS[e.b].n : e.t) + '</h1>' + etq +
       (o ? '<p class="alj-x">' + esc(s.res.r) + '</p>' : '') + (o ? cambios(s.res.cam) : '') + paso(e) + '<button class="alj-sello alj-principal" data-al="sigue">Seguir</button>');
   }
-  const UNI = { falange: 'Falange', jinetes: 'Jinetes', tesalios: 'Tesalios', hoplitas: 'Hoplitas', peltastas: 'Ligeros', general: 'Escuadrón real', honderos: 'Honderos', elefantes: 'Elefantes' };
+  const UNI = { falange: 'Falangitas', jinetes: 'Compañeros y jinetes', tesalios: 'Tesalios', hoplitas: 'Hoplitas', peltastas: 'Ligeros', general: 'Escuadrón real', honderos: 'Honderos', elefantes: 'Elefantes' };
   const fuerza = (f, nom) => '<ul>' + Object.keys(f).map(t => '<li><b>' + mil(f[t]) + '</b> ' + esc((nom && nom[t]) || UNI[t] || t) + '</li>').join('') + '</ul>';
   function consejo() {
     const e = A.escena(s), b = A.D.BATALLAS[e.b], yo = A.mias(s, e.b), sum = f => Object.values(f).reduce((a, x) => a + x, 0), a = sum(yo), c = sum(b.rival), mio = Object.assign({}, b.mio);
@@ -157,7 +168,7 @@
   }
   function parte() {
     const e = A.escena(s), b = A.D.BATALLAS[e.b], r = s.bat[e.b], pc = (x, y) => Math.round(100 * x / (y || 1));
-    const n = r.dano > .5 ? 'El escuadrón real quedó deshecho, y él dentro.' : r.dano > .2 ? 'El escuadrón real ha sufrido.' : 'El escuadrón real apenas se despeinó.';
+    const n = r.dano > .9 ? 'Del Escuadrón real quedan cuatro caballos, y él en uno.' : r.dano > .4 ? 'El Escuadrón real ha pagado su parte.' : 'El escuadrón real apenas se despeinó.';
     return hoja(e, '<p class="alj-pre">' + esc(b.n) + ' · ' + esc(b.f) + '</p><h1 class="' + (r.gan ? 'gan' : 'per') + '">' + (r.gan ? 'Victoria' : 'Derrota') + '</h1><p class="alj-x">' + (r.gan ? (pc(r.bajas[0], r.ini[0]) < 25 ? 'El campo es nuestro, y barato.' : 'El campo es nuestro. Ha costado contar a los nuestros.') : 'Nos hemos ido del campo antes que ellos. Eso es perder, lo cuente quien lo cuente.') + ' ' + n + '</p>' +
       '<table class="alj-tabla"><tr><th></th><th>' + esc(b.yoN) + '</th><th>' + esc(b.rivalN) + '</th></tr><tr><td>En el campo</td><td>' + mil(r.ini[0]) + '</td><td>' + mil(r.ini[1]) + '</td></tr><tr><td>Fuera de combate</td><td>' + mil(r.bajas[0]) + '</td><td>' + mil(r.bajas[1]) + '</td></tr>' + (r.muertos ? '<tr><td>Muertos, a escala real</td><td>' + mil(r.muertos) + '</td><td></td></tr>' : '') + '</table>' +
       '<p class="alj-real"><b>La de verdad.</b> ' + esc(b.real) + '</p><div class="alj-acc">' + (r.gan ? '<button class="alj-sello alj-principal" data-al="sigue">Seguir</button>' + (antes ? '<button class="alj-sec" data-al="repite">Volver a lucharla</button>' : '')
@@ -171,7 +182,7 @@
   }
 
   /* ---------- paneles: el mapa grande y «Su vida» (cuerpo, gente, decisiones) ---------- */
-  const SITIO = { 'Gránico': [100, 26], 'Tarso': [100, 60], 'Isos': [86, 205], 'Gaza': [66, 92], 'cerca de Maracanda': [112, 268], 'Cirópolis': [104, 70], 'valles del Coaspes y Masaga': [134, 94], 'ciudadela de los malios': [116, 112] };
+  const SITIO = { 'Gránico': [100, 26], 'Tarso': [112, 58], 'Isos': [86, 205], 'Gaza': [66, 92], 'cerca de Maracanda': [112, 268], 'Cirópolis': [89, 74], 'valles del Coaspes y Masaga': [134, 94], 'ciudadela de los malios': [116, 112] };
   function vida() {
     const T = { cuerpo: 'El cuerpo', gente: 'La gente', hechos: 'Lo decidido', tropa: 'El ejército' }; let h = '';
     if (V.tab === 'cuerpo') h = '<div class="alj-cuerpo"><svg viewBox="0 0 200 400" aria-hidden="true"><g class="fig"><ellipse cx="100" cy="38" rx="19" ry="24"/><path d="M90 58h20l3 14 30 8c9 3 12 9 13 18l8 62 6 40-11 3-10-38-13-44-3 40 5 50 4 70-3 62 10 14h-24l-5-14-7-70-10-58-10 58-7 70-5 14H57l10-14-3-62 4-70 5-50-3-40-13 44-10 38-11-3 6-40 8-62c1-9 4-15 13-18l30-8z"/></g>' + s.her.map((x, i) => { const p = SITIO[x.s] || [100, 150]; return '<g class="hr"><circle cx="' + p[0] + '" cy="' + p[1] + '" r="9"/><text x="' + p[0] + '" y="' + (p[1] + 4) + '">' + (i + 1) + '</text></g>'; }).join('') + '</svg><div><p class="alj-est">' + esc(A.palabra('cuerpo', s.ind.cuerpo)) + '</p>' + (s.her.length ? '<ol>' + s.her.map(x => '<li><b>' + esc(x.t) + '</b><small>' + esc(x.s) + '</small></li>').join('') + '</ol>' : '<p>Ni un rasguño, de momento.</p>') + '</div></div>';
@@ -195,7 +206,7 @@
     const m = document.getElementById('menu'); if (!m) return;
     const pon = () => { const r = m.querySelector('.pa-home .pa-rej'); if (!r || m.querySelector('.alj-entrada')) return; const b = document.createElement('button'); b.type = 'button'; b.className = 'alj-entrada';
       b.innerHTML = '<span><b>Alejandro Magno</b><small>Su vida entera, de Pela a la India</small></span>'; b.addEventListener('click', e => { e.stopPropagation(); b.disabled = true; abrir().catch(x => console.error(x)).then(() => { b.disabled = false; }); }); r.parentNode.insertBefore(b, r); };
-    if (!document.getElementById('alj-ent-css')) { const c = document.createElement('style'); c.id = 'alj-ent-css'; c.textContent = '#menu .alj-entrada{position:relative;display:flex;align-items:flex-end;width:100%;min-height:92px;padding:12px 16px;border:0;border-radius:14px;overflow:hidden;cursor:pointer;text-align:left;color:#fff4dc;background:linear-gradient(90deg,rgba(8,5,3,.86),rgba(8,5,3,.15) 70%),url(' + new URL(BASE + 'portada.webp', document.baseURI).href + ') 60% 42%/cover;box-shadow:inset 0 0 0 1.5px rgba(226,182,90,.75)}#menu .alj-entrada:hover{filter:brightness(1.15)}#menu .alj-entrada:focus-visible{outline:2px solid #f6dc9a;outline-offset:2px}#menu .alj-entrada b{display:block;font:700 19px/1.15 Cinzel,Georgia,serif;letter-spacing:.03em}#menu .alj-entrada small{display:block;margin-top:3px;font:14px/1.3 Georgia,serif;opacity:.88}@media (max-height:520px){#menu .alj-entrada{min-height:58px;padding:8px 12px}}'; document.head.appendChild(c); }
+    if (!document.getElementById('alj-ent-css')) { const c = document.createElement('style'); c.id = 'alj-ent-css'; c.textContent = '#menu .alj-entrada{position:relative;display:flex;align-items:flex-end;width:100%;min-height:92px;padding:12px 16px;border:0;border-radius:14px;overflow:hidden;cursor:pointer;text-align:left;color:#fff4dc;background:linear-gradient(90deg,rgba(8,5,3,.86),rgba(8,5,3,.86) 38%,rgba(8,5,3,0) 62%),url(' + new URL(BASE + 'portada.webp', document.baseURI).href + ') 100% 40%/62% auto no-repeat,#1a110a;box-shadow:inset 0 0 0 1.5px rgba(226,182,90,.75)}#menu .alj-entrada:hover{filter:brightness(1.15)}#menu .alj-entrada:focus-visible{outline:2px solid #f6dc9a;outline-offset:2px}#menu .alj-entrada b{display:block;font:700 19px/1.15 Cinzel,Georgia,serif;letter-spacing:.03em}#menu .alj-entrada small{display:block;margin-top:3px;font:14px/1.3 Georgia,serif;opacity:.88}@media (max-height:520px){#menu .alj-entrada{min-height:58px;padding:8px 12px}}'; document.head.appendChild(c); }
     new MutationObserver(pon).observe(m, { childList: true, subtree: true }); pon();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', entrada); else entrada();
