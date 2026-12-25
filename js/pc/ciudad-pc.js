@@ -101,7 +101,7 @@ const faltaTxt = (f, coste) => noCabe(coste) || 'Faltan ' + Object.keys(f).map(r
 const abreTxt = id => { const n = CI.EDIF[id].desde, hay = CI.poblacion(Eh()); return hay >= n ? 'Se abre al pasar la estación' : 'Se abre con casas para ' + mil(n) + ' vecinos (hay para ' + mil(hay) + ')'; };
 const estTxt = n => G.estTxt ? G.estTxt(n) : n + ' estaciones';
 /* lo que dan la curia, el comicio, el astillero y el faro, con su número; n = mejoras */
-const CIV_TXT = { curia: v => '+' + Math.round(v * 100) + ' % de impuestos', comicio: v => '+' + v + ' de felicidad', astillero: v => 'Viajes por mar un ' + Math.round(v * 100) + ' % más cortos', faro: v => '+' + Math.round(v * 100) + ' % de comercio' };
+const CIV_TXT = { curia: v => '+' + Math.round(v * 100) + ' % de impuestos', comicio: v => '+' + v + ' de felicidad', astillero: v => 'Las obras cuestan un ' + Math.round(v * 100) + ' % menos', faro: v => '+' + Math.round(v * 100) + ' % de comercio' };
 const civTxt = (id, n) => D.CIVICAS[id] ? CIV_TXT[id](D.CIVICAS[id][Math.min(3, n || 0)]) : '';
 const costeTxt = k => Object.keys(k || {}).filter(r => k[r] > 0).map(r => mil(k[r]) + ' ' + (RECS[r] ? RECS[r][1].toLowerCase() : r)).join(' · ') || 'gratis';
 function pintaTira() {
@@ -113,7 +113,7 @@ function pintaTira() {
       const n = E.edificios.filter(e => e.tipo === id).length;
       return '<button type="button" class="carta' + (no ? ' cerrada' : '') + (modo && modo.id === id ? ' on' : '') + '" data-pz="' + id + '"' + (no ? ' aria-disabled="true" data-no="' + esc(no) + '"' : '') + '>' +
         (img ? '<img src="' + img + '" alt="">' : '<span class="sinimg">' + esc(P.nombre[0]) + '</span>') + '<b>' + esc(P.nombre) + (n ? ' <i>· ' + n + '</i>' : '') + '</b>' + (i ? '<small>' + esc(costeTxt(i.coste)) + ' · ' + esc(estTxt(i.est)) + '</small>' : '') + (no ? '<small class="no">' + esc(no) + '</small>' : '') +
-        '<em>' + esc(P.que) + (civTxt(id) ? '. ' + civTxt(id) : '') + '</em></button>'; }).join('') + '</div>';
+        '<em>' + esc(P.que) + (civTxt(id) ? '. ' + civTxt(id, Math.max(0, ...E.edificios.filter(e => e.tipo === id).map(e => e.mejora || 0))) : '') + '</em></button>'; }).join('') + '</div>';
   }
   if (tira._h !== h) { tira._h = h; tira.innerHTML = h; }
 }

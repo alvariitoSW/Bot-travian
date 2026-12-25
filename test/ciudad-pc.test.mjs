@@ -68,6 +68,7 @@ bien('la página carga los guiones de la batalla');
   hecho('curia', 0); assert.equal(G.civicaDe(c(), 'curia'), D.CIVICAS.curia[0]); const i1 = imp(); assert.ok(Math.abs(i1 / i0 - 1 - D.CIVICAS.curia[0]) < 0.02, 'impuestos ' + i0 + ' -> ' + i1);
   e.mejora = 2; E().rev++; assert.equal(G.civicaDe(c(), 'curia'), D.CIVICAS.curia[2], 'con mejoras da más'); e.ruina = true; E().rev++; assert.equal(G.civicaDe(c(), 'curia'), 0, 'en ruinas no da nada'); e.ruina = false; E().rev++;
   hecho('comicio', 0); assert.equal(G.felicidadBase(c()), Math.min(100, f0 + D.CIVICAS.comicio[0])); assert.ok(G.felicidadMotivos(c()).motivos.some(m => m.t === 'Comicio' && m.d === D.CIVICAS.comicio[0]));
+  { const m0 = G.obraMul(c()); const ed = E().edificios; ed.push({ id: -1, tipo: 'astillero', x: 0, z: 0, mejora: 1 }); E().rev++; assert.ok(Math.abs(G.obraMul(c()) / m0 - (1 - D.CIVICAS.astillero[1])) < 1e-9, 'el astillero abarata las obras'); ed.pop(); E().rev++; }
   llena(); assert.ok(/basta con uno/.test(G.piezaInfo(cid, 'curia').motivo)); }
 bien('la curia y el comicio dan lo que dicen');
 { const r = CI.rangoCiudad(E(), 100, 2); assert.equal(r.i, 2, 'el rango ganado no se pierde'); assert.equal(r.sig.k, 'colonia'); assert.ok(r.faltan.some(t => /viven 100/.test(t)));

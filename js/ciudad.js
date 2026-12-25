@@ -115,7 +115,7 @@ export const EDIF = {
   acueducto: { nombre: 'Acueducto', bid: null, coste: R5(40, 200, 40, 0, 80), obra: 3, w: 30, d: 8, radio: 130, desde: 900, que: 'Trae agua de lejos: las casas cercanas tienen agua sin fuente' },
   curia: { nombre: 'Curia', bid: null, coste: R5(100, 150, 20, 0, 90), obra: 3, w: 28, d: 22, radio: 0, desde: 1000, que: 'El consejo lleva el censo: la ciudad paga más impuestos; cerca del foro' },
   comicio: { nombre: 'Comicio', bid: null, coste: R5(60, 100, 10, 0, 50), obra: 2, w: 30, d: 30, radio: 0, desde: 1100, que: 'El pueblo vota en su plaza: más felicidad; cerca del foro' },
-  astillero: { nombre: 'Astillero', bid: null, coste: R5(130, 60, 60, 0, 60), obra: 2, w: 26, d: 32, radio: 0, desde: 800, terreno: 'costa', que: 'Solo en la costa: tus viajes por mar desde aquí son más cortos' },
+  astillero: { nombre: 'Astillero', bid: null, coste: R5(130, 60, 60, 0, 60), obra: 2, w: 26, d: 32, radio: 0, desde: 800, terreno: 'costa', que: 'Solo en la costa: sus carpinteros abaratan las obras de la ciudad' },
   faro: { nombre: 'Faro', bid: null, coste: R5(60, 160, 20, 0, 50), obra: 2, w: 12, d: 12, radio: 0, desde: 900, terreno: 'costa', que: 'Solo en la costa: guía a los barcos y la ciudad gana más con el comercio' }
 };
 /* id de D.BUILD -> id de pieza; y nivel de D.BUILD equivalente a cada mejora (0, I, II, III). */

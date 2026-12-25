@@ -38,7 +38,7 @@
      Lo que antes acortaba la obra (foro -4 %/nivel, bonoMul('obra'), modo) ahora la abarata en la misma proporción: G.obraMul(c) multiplica el coste. */
   G.estaciones = m => Math.max(1, Math.ceil((m || 0) / D.ESTACION - 1e-9));
   G.obraEstNivel = L => D.OBRA_ESTACIONES[Math.max(1, Math.min(L, D.OBRA_ESTACIONES.length - 1))] || D.OBRA_ESTACIONES_MAX;
-  G.obraMul = c => (1 - 0.04 * ((c && c.b && c.b.foro) || 0)) * G.bonoMul('obra');
+  G.obraMul = c => (1 - 0.04 * ((c && c.b && c.b.foro) || 0)) * G.bonoMul('obra') * (1 - G.civicaDe(c, 'astillero'));
   const abarata = (o, m) => { if (m === 1) return o; const r = {}; for (const k in o) r[k] = o[k] > 0 ? Math.max(1, Math.round(o[k] * m)) : o[k]; return r; };
   G.abarata = abarata;
   G.obraEstaciones = (c, b) => G.obraEstNivel(((c && c.b && c.b[b]) || 0) + 1);   // para la pantalla: estaciones de la próxima obra de b en la ciudad c
@@ -753,7 +753,7 @@
   G.travel = function (a, b, withHero) {
     const pa = G.pos(a), pb = G.pos(b), e = G.edge(a, b), s = G.state;
     let t = Math.hypot(pa[0] - pb[0], pa[1] - pb[1]) / 60;
-    if (e && e[2]) { t *= s.mods.sea * Math.max(0.6, 1 - 0.05 * ((s.cities[a].b.puerto || 1) - 1)); if (s.cities[a].owner === 'roma') t *= (G.tipoDe(s.cities[a]).viajeMar || 1) * G.bonoMul('viajeMar') * (G.diosDe(s.cities[a]) && G.diosDe(s.cities[a]).mar ? 1 - G.diosDe(s.cities[a]).mar * G.diosNivel(s.cities[a]) : 1) * (1 - G.civicaDe(s.cities[a], 'astillero')); }
+    if (e && e[2]) { t *= s.mods.sea * Math.max(0.6, 1 - 0.05 * ((s.cities[a].b.puerto || 1) - 1)); if (s.cities[a].owner === 'roma') t *= (G.tipoDe(s.cities[a]).viajeMar || 1) * G.bonoMul('viajeMar') * (G.diosDe(s.cities[a]) && G.diosDe(s.cities[a]).mar ? 1 - G.diosDe(s.cities[a]).mar * G.diosNivel(s.cities[a]) : 1); }
     if (s.cities[a] && s.cities[a].owner === 'roma') t = G.viajeCiencia(e && e[2] ? 'viajeMar' : 'viajeTierra', t);   // ciencia: resta en meses, nunca bajo 3
     if (withHero) t /= 1 + 0.08 * s.hero.sk.log;
     return Math.max(0.5, t);
@@ -1072,7 +1072,7 @@
     if (b && (D.BUILD[b].sea && !D.CITIES[cid].sea)) return 'Aquí no hay mar';
     if (b && G.faltaInv(b)) return G.faltaInv(b);
     if (b && G.faltaEspecial('edificio', b, c.b[b] || 0)) return 'Falta un bien especial';
-    if (D.CIVICAS[pz] && (E.edificios.some(q => q.tipo === pz) || c.obras.some(o => o.pieza === pz))) return CI.EDIF[pz].nombre + ': basta con uno por ciudad. Mejora el que tienes';
+    if (D.CIVICAS[pz] && (E.edificios.some(q => q.tipo === pz) || c.obras.some(o => o.pieza === pz))) return 'Ya hay en la ciudad, y basta con uno';
     if (pz === 'compitum' && CI.casas(E).length >= CI.MAX_CASAS) return 'La ciudad ya tiene todas las casas que caben (' + CI.MAX_CASAS + '): otro barrio se quedaría vacío';
     if (b === 'mina' && !G.vetaHierro(cid)) return G.minaMotivo(cid);   // CE2: sin veta, el motivo (no «Faltan recursos»)
     if (pz === 'escuela') { if (!E.abiertas.includes('escuela')) return 'La Escuela se abre con ' + CI.EDIF.escuela.desde + ' habitantes'; if ((c.b.escuela || 0) >= 1 || E.edificios.some(q => q.tipo === 'escuela') || c.obras.some(o => o.pieza === 'escuela')) return 'Ya hay una Escuela en esta ciudad'; }

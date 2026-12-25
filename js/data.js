@@ -257,7 +257,7 @@
   /* Lo que dan la Curia, el Comicio, el Astillero y el Faro: recién hechos y con 1, 2 y 3 mejoras. Uno por ciudad. Licencia de juego, elegida el 25/12/2026 (fácil de cambiar aquí). */
   D.CIVICAS = { curia: [0.06, 0.08, 0.10, 0.12],      // impuestos: el consejo lleva el censo de la ciudad
     comicio: [4, 5, 6, 7],                            // felicidad: el pueblo vota en su plaza
-    astillero: [0.10, 0.15, 0.20, 0.25],              // viajes por mar que salen de la ciudad, más cortos
+    astillero: [0.06, 0.08, 0.10, 0.12],              // las obras de la ciudad cuestan menos: sus carpinteros de ribera trabajan también en tierra
     faro: [0.10, 0.15, 0.20, 0.25] };                 // comercio de la ciudad: entran más barcos
   D.RESERVA_OBRAS = 120;   // materiales que el fondo de los vecinos nunca toca: son para las obras del jugador. Licencia de juego
   D.FELICIDAD_MIN_CRECER = 40;
