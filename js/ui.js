@@ -29,7 +29,7 @@ const estTxt = n => n + (n === 1 ? ' estación' : ' estaciones');
 const mesesEst = m => estTxt(G.estaciones(m));
 const quedanTxt = t1 => { const n = G.estacionesRestan({ t1 }); return n > 0 ? 'acaba en ' + estTxt(n) : 'acaba al pasar estación'; };
 const llegaEn = t1 => { const n = G.estacionesRestan({ t1 }); return n > 0 ? 'en ' + estTxt(n) : 'al cerrar la estación'; };
-const months = m => m >= 12 ? (m / 12).toFixed(1).replace('.', ',') + ' años' : mesesEst(m);   // ES20: en estaciones (o años)
+const months = m => m >= 12 ? (Math.round(m / 12 * 10) / 10 === 1 ? '1 año' : String(Math.round(m / 12 * 10) / 10).replace('.', ',') + ' años') : mesesEst(m);   // ES20: en estaciones (o años)
 /* Iconos de línea de la guía de arte (E1b), dibujados aquí en SVG: sustituyen en pantalla a los emojis de data.js */
 const svgIco = (d, oro) => '<svg class="ico' + (oro ? ' oro' : '') + '" viewBox="0 0 24 24" aria-hidden="true">' + d + '</svg>';
 /* CE2: cuatro recursos guardados (grano, denarios, materiales, hierro). Madera y piedra quedan como iconos de sus edificios */
@@ -333,7 +333,7 @@ const s_name = () => (S() && S().hero && S().hero.name) || 'General';
 /* ---------- HUD ---------- */
 /* CDe3: UNA tira arriba (recursos clave, fecha y «Pasar estación»). Al tocarla se despliega #tpanel con todo lo demás.
    TIRA es la lista de lo que enseña la tira: la fase 2 la cambia en esta línea (si un nombre no está en s.res ni en s.bienes, no se pinta). */
-const TIRA = ['denarios', 'grano', 'aceite', 'vino', 'materiales'];
+const TIRA = ['denarios', 'grano', 'aceite', 'vino', 'materiales', 'hierro'];
 const fmtK = n => { n = Math.floor(n); return n >= 10000 ? Math.round(n / 1000) + 'k' : n >= 1000 ? (n / 1000).toFixed(1).replace('.', ',') + 'k' : String(n); };
 const valorTira = (s, r) => s.res && typeof s.res[r] === 'number' ? G.reserva(r) :   /* ES20: una sola reserva */ s.bienes && typeof s.bienes[r] === 'number' ? s.bienes[r] : null;
 const iconoTira = r => D.RES_ICON[r] || (window.MERCADO && window.MERCADO.PRODUCTOS[r] && window.MERCADO.PRODUCTOS[r].i) || (D.ESPECIAL && D.ESPECIAL[r] && D.ESPECIAL[r].i) || '';
@@ -382,7 +382,7 @@ function hojaEstHtml(h, mas) {
   const sen = D.SENADO.sala && !G.polis() && G.senadoSala() ? '<button class="btn ro-bronce" data-act="inf-senado" id="inf-senado">Ir al Senado</button>' : '';   // SN2
   return '<i class="inf-sello">' + RO_LACRE + '</i><div class="inf-t">' + esc(h.titulo || G.dateStr(S().t)) + '</div><div class="he-cu">' +
     '<div class="he-s he-entra"><b class="he-st">Entra</b><div class="he-rs">' + res + '</div></div>' +
-    sec('acaba', 'Se acaba', 'Nada terminó esta estación.') + sec('siguiente', 'La próxima estación', 'Nada termina la próxima estación.') + sec('pasa', 'Pasa', '') + sec('avisos', 'Consejo', '') + '</div>' +
+    sec('acaba', 'Se acaba', 'Nada terminó esta estación.') + sec('siguiente', 'La próxima estación', 'Nada termina la próxima estación.') + sec('pasa', 'Pasa', 'Sin novedades.') + sec('avisos', 'Consejo', 'Nada urgente esta estación.') + '</div>' +
     '<div class="inf-b">' + (hayMas ? '<button class="btn ro-tinta" data-act="inf-mas" id="inf-mas">' + (mas ? 'Ver menos' : 'Ver más') + '</button>' : '') + sen + '<button class="btn ro-sello" data-act="inf-cierra" id="inf-seguir">Empezar la estación</button></div>';
 }
 function hojaEstMuestra(mas) {
@@ -606,7 +606,11 @@ function hojaCierra(sinDock) { if ($('hoja').classList.contains('enmenu')) { con
   const fin = e => { clearTimeout(UI.hjT); UI.hjT = setTimeout(() => { UI.hjDown = false; }, 120); if (y0 == null) return; const dy = e.type === 'pointercancel' ? 0 : e.clientY - y0; y0 = null; $('hoja').style.transform = ''; if (!UI.hoja) return;
     if (Math.abs(dy) < 8) { if (via === 'asa' && e.type !== 'pointercancel') hojaAlt((UI.hoja.alt + 1) % 3); } else if (dy > 50) { if (UI.hoja.alt > 0) hojaAlt(UI.hoja.alt - 1); else hojaCierra(); } else if (dy < -50) hojaAlt(UI.hoja.alt + 1); };
   document.addEventListener('pointerup', fin); document.addEventListener('pointercancel', fin);
-  document.addEventListener('keydown', e => { if (e.key === 'Escape' && UI.hoja) hojaCierra(); }); }
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Escape') return;
+    if (UI.modalOpen) { if (!UI.sticky) closeModal(); return; }   // la carta de encima se cierra antes que la hoja; las que piden decidir (sticky) no
+    if (UI.hoja) hojaCierra();
+  }); }
 function cityMenuHtml() {
   const s = S(); cityOk();
   return G.myCities().map(id => '<button class="' + (id === UI.city ? 'on' : '') + '" data-act="city" data-v="' + id + '">' + D.CITIES[id].n + (s.hero.city === id ? ' ' + D.GUERRA_ICON.aguila : '') + '<small>' + Math.floor(s.cities[id].pop) + ' hab.</small></button>').join('');
@@ -724,7 +728,7 @@ const impHtml = c => {
 const edictoHtml = c => {
   if (c.owner !== 'roma' || !D.EDICTOS) return '';
   const e = G.edictoDe(c), w = G.edictoEspera(c);
-  return '<div class="cp-ed"><b>Edicto de la ciudad</b> <small>' + (G.famaRoma ? 'en uso ' + G.edictosUsados() + ' de ' + G.famaRoma().edictos + ' · ' : '') + (w > 0 ? 'se puede cambiar dentro de ' + w + (w === 1 ? ' mes' : ' meses') : 'uno a la vez; cambiarlo te ata ' + D.EDICTO_PAUSA + ' meses') + '</small><div class="impb">' +
+  return '<div class="cp-ed"><b>Edicto de la ciudad</b> <small>' + (G.famaRoma ? 'en uso ' + G.edictosUsados() + ' de ' + G.famaRoma().edictos + ' · ' : '') + (w > 0 ? 'se puede cambiar dentro de ' + mesesEst(w) : 'uno a la vez; cambiarlo te ata ' + mesesEst(D.EDICTO_PAUSA)) + '</small><div class="impb">' +
     Object.keys(D.EDICTOS).map(k => { const x = D.EDICTOS[k]; /* RC1-H: cuatro edictos; el puesto se quita tocándolo otra vez */ return '<button class="chip ' + ((c.ed || '') === k ? 'on' : '') + '" data-act="edicto" data-v="' + k + '"' + (w > 0 && (c.ed || '') !== k ? ' disabled' : '') + '>' + (x ? x.i + ' ' + x.n : 'Ninguno') + '</button>'; }).join('') +
     '</div>' + (c.ed ? '<small class="cp-ed-d">' + esc(e.d) + '</small>' : '') + '</div>';
 };
@@ -1610,16 +1614,25 @@ function sn2Resultado(r) {
   UI.sn2 = null; UI.codice = null; UI.vistas = false; UI.cityList = false; setTab('city'); toast(r.linea, r.sale ? 'good' : 'bad');
 }
 function sn2Cambiar() {
-  const alt = G.propuestasAlternativas();
+  const alt = G.leyesProponibles(), nueva = !G.senadoSala();
   if (!alt.length) { toast('No hay otra ley que proponer ahora.', 'bad'); return; }
-  carta('<div class="yr">CAMBIAR LA PROPUESTA</div><h2>¿Qué ley propones?</h2><p>Cambiarla cuesta ' + (-D.SENADO.cambiar) + ' de favor con los tres bandos. Solo una vez por estación.</p>' +
+  carta('<div class="yr">' + (nueva ? 'LLEVAR UNA LEY AL SENADO' : 'CAMBIAR LA PROPUESTA') + '</div><h2>¿Qué ley propones?</h2><p>' + (nueva ? 'Llevarla' : 'Cambiarla') + ' cuesta ' + (-(nueva ? D.SENADO.proponer : D.SENADO.cambiar)) + ' de favor con todos los bandos. Solo una por estación.</p>' +
     alt.map(id => { const l = G.leyDe(id), v = G.votos(l, []); return '<div class="card sn2-alt"><div class="bd"><div class="tt">' + esc(l.n) + '</div><div class="ds">' + esc(l.texto) + '</div><div class="ds">Hoy: ' + v.si + ' sí · ' + v.duda + ' dudan · ' + v.no + ' no</div></div><button class="btn gold" data-act="sn2-proponer" data-v="' + esc(id) + '">Proponer</button></div>'; }).join('') +
-    '<div class="acts"><button class="btn ghost" data-act="close">No cambiar</button></div>');
+    '<div class="acts"><button class="btn ghost" data-act="close">' + (nueva ? 'No proponer nada' : 'No cambiar') + '</button></div>');
 }
 /* MN2: el Senado en cuatro pestañas de cera. «Hoy se vota» es la sala (SN2) o, sin votación, la misión y el encargo;
    «Tu carrera» y «Fiestas» dejan el sitio que llenan CE7 (Autoridad y cargos) y CE9 (banquete, juegos y rito) */
 const SEN_T = [['hoy', 'Hoy se vota'], ['bandos', 'Bandos'], ['carrera', 'Tu carrera'], ['fiestas', 'Fiestas'], ['plan', 'Plan'], ['ministros', 'Ministros']];
 const senTabs = (t, vota) => (UI.cityV && !G.polis() ? '<button class="btn ro-bronce sen-foro" data-act="foro" aria-label="Volver al Foro">← Foro</button>' : '') + '<div class="sen-tabs ro-tablilla" role="tablist" aria-label="Senado">' + SEN_T.map(x => '<button role="tab" data-act="sent" data-v="' + x[0] + '" class="' + (x[0] === t ? 'on' : '') + '" aria-selected="' + (x[0] === t) + '">' + x[1] + (x[0] === 'hoy' && vota ? '<i class="sen-voto" aria-label="hay votación"></i>' : '') + '</button>').join('') + '</div>';
+/* lo que pide de verdad el camino de la política (js/caminos.js), con lo que llevas */
+function senMeta() {
+  if (!window.CAMINOS || G.polis()) return ''; let f; try { f = CAMINOS.foto(S(), G); } catch (e) { return ''; }
+  const P = CAMINOS.CIFRAS.politica, V = CAMINOS.VALOR.politica, ap = Math.round(Math.min(1, V.bandos(f)) * 100), pl = V.planes(f), fs = Math.round(f.favorSenado), ok = v => v ? '✔ ' : '';
+  const fila = (t, v, n, txt, hecho) => '<div class="sen-aut"><span>' + ok(hecho) + t + '</span><div class="sen-cinta"><i style="width:' + Math.max(0, Math.min(100, v / n * 100)) + '%"></i></div><b>' + txt + '</b></div>';
+  return '<div class="sec ro-rubrica">Camino de la política</div>' + fila('Príncipe del Senado', fs, P.favorPrinceps, 'favor ' + fs + ' de ' + P.favorPrinceps, fs >= P.favorPrinceps) +
+    fila('Apoyo de los bandos', ap, 100, ap + ' %', V.bandos(f) >= 1) + fila('Planes bien juzgados', pl, P.planesBien, pl + ' de ' + P.planesBien, pl >= P.planesBien) +
+    '<p class="sn-ex">Apoyo: que ' + Math.round(P.apoyo * 100) + ' de cada 100 escaños estén con humor de ' + P.humorApoyo + ' o más, y ningún bando por debajo de ' + P.hostil + '. Los planes se votan en la pestaña Plan. Hay que mantenerlo ' + CAMINOS.CIFRAS.sostener.politica / 12 + ' años.</p>';
+}
 const SEN_CARGOS = [['Edil', 'Cuida mercados, calles y juegos'], ['Pretor', 'Juzga y manda un ejército'], ['Cónsul', 'Manda las legiones y preside el Senado'], ['Príncipe del Senado', 'Habla el primero en la sala']];
 /* CDe1-B: pantalla «Plan» del Senado. Solo pinta; las reglas son de js/plan-senado.js y las acciones de G.plan*. */
 const PLAN = () => window.PLAN_SENADO;
@@ -1772,9 +1785,9 @@ function viewSenado() {
   if (t === 'carrera') {
     o += barra('Senado', f.senado, 'sen') + barra('Pueblo', f.pueblo, 'pue') +
       '<p class="sn-ex">El pueblo sigue el ánimo de tus ciudades. El Senado sube con las misiones cumplidas y baja con las falladas o con los denarios en rojo al cerrar la estación.</p>' +
-      '<div class="sec ro-rubrica">Cargos</div><div class="sen-aut"><span>Autoridad</span><div class="sen-cinta"><i></i></div><b>—</b></div>' +
+      senMeta() + '<div class="sec ro-rubrica">Los cargos de Roma</div>' +
       '<ol class="sen-cursus">' + SEN_CARGOS.map((c, i) => '<li><span class="sen-med">' + (i + 1) + '</span><b>' + c[0] + '</b><small>' + c[1] + '</small></li>').join('') + '</ol>' +
-      '<p class="sn-ex sen-pronto">Pronto: ganarás Autoridad con lo que hagas y subirás de cargo, de edil a príncipe del Senado.</p>' + hitosHtml();
+      '<p class="sn-ex">Así subía una familia en Roma. En el juego solo cuenta el último: príncipe del Senado.</p>' + hitosHtml();
     return o + pie;
   }
   if (t === 'plan') return o + viewPlan() + pie;
@@ -1788,7 +1801,7 @@ function viewSenado() {
   }
   o += barra('Senado', f.senado, 'sen') + barra('Pueblo', f.pueblo, 'pue');
   if (mot) o += '<div class="sn-av">' + esc(mot) + '</div>';
-  if (D.SENADO.sala) o += '<p class="sn-ex">El Senado no vota nada esta estación. Al pasar estación propondrá una ley.</p>';
+  if (D.SENADO.sala) o += G.puedeProponer() ? '<p class="sn-ex">El Senado no trae ninguna ley esta estación. Puedes llevar tú una: una guerra, una paz o una obra. Cuesta ' + (-D.SENADO.proponer) + ' de favor.</p><button class="btn ro-sello sn-propon" data-act="sn2-cambiar">Proponer una ley</button>' : '<p class="sn-ex">El Senado ya votó esta estación.</p>';
   o += encargoHtml();
   if (!mi) return o + RO_HIEDRA + '<div class="empty sn-nada">El Senado no te pide nada por ahora.</div>' + pie;
   const m = mi.m, tot = Math.max(1, mi.t1 - mi.t0);
@@ -1816,10 +1829,10 @@ function viewCodice() {
 function viewLog() {
   if (UI.codice && window.CODICE) return viewCodice();
   // K12b: Crónica en estilo Códice. Tres folios con scroll-snap horizontal (sin scroll infinito): Campaña, Línea del tiempo y Crónica reciente.
-  const s = S(), year = G.yearOf(s.t), left = G.anioReglas(s.t) - D.END_YEAR + 1, cap = ch => '<span class="cod-cap">' + ch + '</span>';
-  const f1 = '<section class="cod-f"><div class="cod-h">' + cap('C') + '<div><h2>' + (G.regionId() === 'mediterraneo' ? 'Carthago delenda est' : 'Dominar ' + esc(G.region().n)) + '</h2><i>Folio I · La campaña</i></div></div><p>Conquista <b>' + D.CITIES[G.region().capitalRival].n + '</b> antes de que termine el año ' + G.region().hasta + ' a.C. Si Roma cae, la campaña termina.</p><p class="cod-st">⏳ Quedan <b>' + left + '</b> años · 🏛️ ' + G.myCities().length + '/' + G.ciudadesRegion().length + ' ciudades · ' + D.GUERRA_ICON.espadas + ' ' + s.stats.wins + '/' + s.stats.battles + ' batallas</p>' + (window.CODICE ? '<button class="btn ro-bronce cod-b" data-act="codice" data-v="tropas">' + D.BUILD_ICON.escuela + ' Abrir el Códice</button>' : '') + '<button class="btn ro-tinta cod-b" data-act="tomenu">Guardar y salir al menú</button></section>';
+  const s = S(), year = G.yearOf(s.t), left = G.anioReglas(s.t) - D.END_YEAR + 1, largo = G.regionId() === 'mediterraneo' && !G.modo() && !G.polis(), cap = ch => '<span class="cod-cap">' + ch + '</span>';
+  const f1 = '<section class="cod-f"><div class="cod-h">' + cap('C') + '<div><h2>' + (largo ? 'Roma, señora del mar' : 'Dominar ' + esc(G.region().n)) + '</h2><i>Folio I · La campaña</i></div></div><p>' + (largo ? 'Ganas al cumplir <b>3 de tus 4 caminos</b>: armas, comercio, política y ciudad. No hay plazo; los ves en Imperio.' : 'Conquista <b>' + D.CITIES[G.region().capitalRival].n + '</b> antes de que termine el año ' + G.region().hasta + ' a.C.') + ' Si Roma cae, la campaña termina.</p><p class="cod-st">' + (largo ? '' : '⏳ Quedan <b>' + left + '</b> años · ') + '🏛️ ' + G.myCities().length + '/' + G.ciudadesRegion().length + ' ciudades · ' + D.GUERRA_ICON.espadas + ' ' + s.stats.wins + '/' + s.stats.battles + ' batallas</p>' + (window.CODICE ? '<button class="btn ro-bronce cod-b" data-act="codice" data-v="tropas">' + D.BUILD_ICON.escuela + ' Abrir el Códice</button>' : '') + '<button class="btn ro-tinta cod-b" data-act="tomenu">Guardar y salir al menú</button></section>';
   const f2 = '<section class="cod-f"><div class="cod-h">' + cap('L') + '<div><h2>Línea del tiempo</h2><i>Folio II · Lo que fue y lo que viene</i></div></div><div class="tl cod-tl">' + D.EVENTS.map((e, i) => '<div class="' + (s.ev[i] ? 'done' : '') + '"' + (s.ev[i] ? ' data-act="ev" data-v="' + i + '"' : '') + '><b>' + e.y + ' a.C.</b>' + (s.ev[i] ? esc(e.t) : '···') + '</div>').join('') + '</div></section>';
-  const f3 = '<section class="cod-f"><div class="cod-h">' + cap('A') + '<div><h2>Anales</h2><i>Folio III · Lo último que ocurrió</i></div></div>' + (s.log.length ? '<div class="cod-an">' + s.log.slice(0, 10).map(l => '<div class="logl ' + l.k + '"><small>' + D.MONTHS[Math.floor(l.t) % 12] + ' · ' + G.yearOf(l.t) + ' a.C.</small>' + esc(l.x) + '</div>').join('') + '</div>' : '<div class="empty">Aún no ha ocurrido nada.</div>') + '</section>';
+  const f3 = '<section class="cod-f"><div class="cod-h">' + cap('A') + '<div><h2>Anales</h2><i>Folio III · Lo más importante que ocurrió</i></div></div>' + (s.log.length ? '<div class="cod-an">' + G.anales(30).map(l => '<div class="logl ' + l.k + '"><small>' + G.estacion(l.t) + ' · ' + G.yearOf(l.t) + ' a.C.</small>' + esc(l.x) + '</div>').join('') + '</div>' : '<div class="empty">Aún no ha ocurrido nada.</div>') + '</section>';
   return '<div class="cod ro-cod"><div class="cod-fs">' + f1 + f2 + f3 + '</div><div class="cod-pie">Tres folios · desliza ↔</div></div>';
 }
 
@@ -1934,6 +1947,7 @@ function showPicker(from, to) {
   if (hero) h += '<label class="chk"><input type="checkbox" id="pk-hero" checked> ' + D.GUERRA_ICON.aguila + ' El general acompaña al ejército</label>';
   if (!own) { const bo = G.botin(to); h += '<label class="chk"><input type="checkbox" id="pk-saq"> 💰 Solo saquear, sin conquistar: las tropas vuelven</label><div class="pw">Botín: ' + D.RES.map(r => bo[r] + ' ' + D.RES_ICON[r]).join(' · ') + '</div>'; }
   if (!own) h += '<div class="pw">Fuerza enemiga: ' + G.power(s.cities[to].units) + ' · ' + FASE_MURALLA[G.faseMuralla(s.cities[to])].toLowerCase() + ' (defensa ' + G.nivelMuralla(s.cities[to]) + ')<br>Tu fuerza: <b id="pk-pw"></b></div>';
+  if (!own && !G.permisoGuerra(s.cities[to].owner)) h += '<div class="pw pk-sen">🏛️ ' + (G.enTregua(s.cities[to].owner) ? 'Hay una tregua firmada con ' + esc(G.nomFac(s.cities[to].owner)) + ': atacar la rompe y' : 'No tienes permiso del Senado para esta guerra: atacar') + ' cuesta <b>' + (-D.SENADO.sinPermiso) + ' de favor con todos los bandos</b>. Puedes pedirlo antes en el Senado.</div>';
   h += '<div class="acts"><button class="btn ghost" data-act="close">Cancelar</button>' + (ks.length || hero ? '<button class="btn" data-act="send" data-from="' + from + '" data-to="' + to + '">' + (own ? 'Enviar' : '¡A las armas!') + '</button>' : '') + '</div>';
   modal(h); pickUpdate();
 }
@@ -2074,7 +2088,8 @@ document.addEventListener('click', function (e) {
     case 'plan-prio': case 'plan-est': case 'plan-nuevo': case 'plan-sug': case 'plan-add': case 'plan-cierra': case 'plan-ciu': case 'plan-poner': case 'plan-quitar': case 'plan-mover': case 'plan-votar': case 'plan-aband': case 'plan-aband-no': case 'plan-aband-si': planAccion(a, v); break;
     case 'sent': UI.senT = v; render(); { const vw = $('view'); if (vw) vw.scrollTop = 0; } break;   // MN2: pestañas del Senado
     case 'codice': UI.codice = v || null; render(); { const vw = $('view'); if (vw) vw.scrollTop = 0; } break;
-    case 'turno': { if (UI.pasando || UI.hojaPend || $('inf')) break;   // con la hoja a la vista no se pasa: primero «Empezar la estación» if (s.vivo) { toast('🔥 Primero decide qué hacer con el fuego.', 'bad'); break; } if (s.over || s.pending.length || UI.modalOpen) break;
+    case 'turno': { if (UI.pasando || UI.hojaPend || $('inf')) break;   // con la hoja a la vista no se pasa: primero «Empezar la estación»
+      if (s.vivo) { toast('🔥 Primero decide qué hacer con el fuego.', 'bad'); break; } if (s.over || s.pending.length || UI.modalOpen) break;
       UI.pasando = true; $('turno').hidden = true; AV.acum = []; let hecho = false;   // ES20: cerrojo: una pulsación, una estación (se abre al salir la hoja)
       try { hecho = G.pasarEstacion(); } finally { const l = AV.acum; AV.acum = null; if (!hecho) { UI.pasando = false; toastResumen(l); } else if (!UI.hojaPend && !$('inf')) UI.pasando = false; }
       UI.dirty = true; tickUI(); break; }   // lo pasado va a la hoja de estación; si una batalla o un fuego la cortan, un aviso

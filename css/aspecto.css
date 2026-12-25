@@ -171,3 +171,36 @@ body.aspecto #mbox:not(.ro-carta) p { color: #2c2113; }
 body.aspecto #mbox:not(.ro-carta) .side { background: rgba(255, 246, 214, .45); border-color: rgba(60, 35, 10, .3); }
 body.aspecto #mbox:not(.ro-carta) .side h4 { filter: brightness(.55) !important; }
 body.aspecto #mbox:not(.ro-carta) .btn.ghost { color: #2c2113; border-color: rgba(60, 35, 10, .55); background: rgba(255, 246, 214, .55); }
+
+/* ===== Campaña en ordenador (25/12/2026) =====
+   El aspecto pone --glass en color papiro; estos carteles seguían con letra clara encima y no se leían. */
+body.aspecto .toast, body.aspecto #cubos, body.aspecto #pausa, body.aspecto #popsheet, body.aspecto .cpop { background: var(--as-hoja); color: var(--as-tinta); font-family: var(--as-letra); backdrop-filter: none; -webkit-backdrop-filter: none; border-color: var(--as-bronce2); }
+body.aspecto .pk-sen { color: var(--as-minio); }
+body.aspecto .toast { font-size: 14px; padding: 7px 14px; }
+body.aspecto .toast.bad { color: var(--as-minio); border-color: var(--as-minio); }
+body.aspecto #cubos { border-left-color: var(--as-minio); }
+body.aspecto #cu-x { color: var(--as-tinta2); }
+body.aspecto #cubos .btn.ghost { background: linear-gradient(#f3e2b4, #d8bb80); color: var(--as-tinta); border: 1px solid var(--as-bronce2); text-shadow: none; }
+/* Pantalla de ordenador o tableta tumbada: hay sitio de alto para el nombre debajo de cada icono de la barra */
+@media (orientation: landscape) and (min-width: 1000px) and (min-height: 560px) {
+  body.aspecto #tabs3 { padding-left: 2px; padding-right: 2px; }
+  body.aspecto #tabs3 button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; font-size: 11px; line-height: 1; }
+  body.aspecto #tabs3 button span { display: block; font: 700 10px var(--as-letra); text-transform: none; letter-spacing: 0; }
+  body.aspecto #tabs3 button i img { width: 28px; height: 28px; }
+  /* los rollos eran una columna de móvil con dos tercios de pantalla vacíos: más anchos, y las listas en dos columnas */
+  #view > * { max-width: 920px; }
+  #view .mar-imp, #view .mos { max-width: 920px; }
+  #view .imp-lista { display: grid; grid-template-columns: 1fr 1fr; column-gap: 22px; align-content: start; }
+  #view .imp-vacio { grid-column: 1 / -1; }
+  /* la sala de votos: con siete bandos, «Votar» quedaba por debajo de la pantalla; tratos en dos columnas y los botones siempre a la vista */
+  #view .sn2-tratos { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 8px; align-items: stretch; }
+  #app[data-sala] #view { padding-bottom: 14px; }
+  #view .sn2-pie { position: sticky; bottom: 0; z-index: 3; }
+  #view .sen-foro { width: auto; justify-self: start; align-self: flex-start; }
+  /* la Crónica: los tres folios a la vez, como un códice abierto, sin tener que deslizar */
+  #view > .cod { max-width: 1240px; padding-top: 0; }
+  #view .cod-fs { overflow: visible; }
+  #view .cod-f { flex: 1 1 0; min-width: 0; min-height: 0; max-height: calc(100vh - 200px); }
+  #view .cod-pie { display: none; }
+  #inf.hojaest, #inf.hojaest.mas { max-height: min(76vh, 680px); }
+}
