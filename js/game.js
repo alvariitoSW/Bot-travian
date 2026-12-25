@@ -3255,6 +3255,7 @@
     if (l.tras && !(q.hechas && q.hechas[l.tras])) return false;
     if (l.cuando === 'enemigo' && !vieneEnemigo(s)) return false;
     if (e.permiso) return !permitida(q, mes, e.permiso);
+    if (e.tregua && G.modo() && G.modo().rival === e.tregua) return false;   // en la partida corta se gana tomando su capital: el Senado no trae la paz con quien hay que vencer
     if (e.tregua) return enConflicto(s, q, e.tregua) && !G.enTregua(e.tregua);
     if (e.leva) return !(q.levaHasta > mes);
     if (e.oroEstacion) return !q.gastos.some(g => g.id === l.id && g.hasta > mes);
@@ -3592,7 +3593,7 @@
     if (G.disponible('grano') <= 0) G.senadoActo('hambre');   // ES20: sin grano en toda la reserva
     /* El Senado paga una legión todos los meses. Antes dependía de votar una guerra, y como «Guerra a Tarento» o «a Cartago» salían cada año, la paga no faltaba nunca:
        al dejar de repetir esas leyes se conserva la paga, para no cambiar la dificultad de la campaña (con ella Roma cae ante Aníbal en 9 de 34 partidas de prueba, y con el juego de antes en 9 de 35; sin el tope, en menos). */
-    { const m = G.mantenimiento().tropas, n = Math.max(1, tropasTotal(s)); s.res.denarios += m * Math.min(1, 1200 / n); }   // nunca más de lo que cuesta el ejército
+    { const m = G.mantenimiento().tropas, n = Math.max(1, tropasTotal(s)); s.res.denarios += m * (s.modo ? 1200 / n : Math.min(1, 1200 / n)); }   // en la campaña larga, nunca más de lo que cuesta el ejército; la partida corta conserva la paga con la que se midió (sin ella el bot gana 4 de 10; con ella, 12 de 18)
     G.promesasMes();
   };
   // ataque sin permiso del Senado (se llama desde G.send): -10 a los tres bandos; la marcha queda sin triunfo

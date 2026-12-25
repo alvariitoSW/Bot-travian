@@ -4,6 +4,9 @@
 (function (root) {
   'use strict';
   const NOVEDADES = [
+    { v: 214, fecha: '25/12/2026', cosas: [
+      'Partida corta: el Senado no firma la paz con el rival que hay que vencer y conserva la paga con la que se midió.',
+      'Prueba en ordenador: termina de dibujar la batalla antes de tocar o hacer la foto.'] },
     { v: 213, fecha: '25/12/2026', cosas: [
       'En el Senado, el botón «Votar» ya se ve entero en la pantalla del ordenador.',
       'En el móvil, los paneles de la batalla ya no se montan unos encima de otros.'] },
