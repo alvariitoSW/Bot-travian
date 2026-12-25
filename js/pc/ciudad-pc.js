@@ -281,10 +281,12 @@ function trozoBarrios() {
     if (b.revuelta) { const c = ciudad();
       t += '<p class="aviso-p">No paga impuestos hasta que lo calmes. Después, dale lo que le falta.</p>' + ['juegos', 'grano', 'tropas'].map(r => boton('data-calma="' + r + '" data-b="' + b.i + '"', { juegos: 'Calmar con juegos', grano: 'Repartir grano', tropas: 'Mandar a la guarnición' }[r], { juegos: 'Cuesta denarios', grano: 'Cuesta grano de tu almacén', tropas: 'Gratis: hoy hay ' + mil(G.men(c.units || {})) + ' hombres en la ciudad' }[r])).join(''); }
     else for (const a of (b.ficha.avisos || []).slice(0, 2)) t += '<p class="aviso-p">' + esc(a) + '</p>';
-    const nv = CI.nivelBarrio(E, b.i); t += '<div class="fila"><span>Sus casas</span><b>' + (nv.falta ? 'suben con ' + esc(nv.falta) : 'tienen lo que piden') + '</b></div>';
+    const nv = CI.nivelBarrio(E, b.i); t += '<div class="fila"><span>Sus casas</span><b>' + (nv.falta ? 'suben con ' + esc(nv.falta.replace(/ \(.*/, '')) : 'tienen lo que piden') + '</b></div>';
     const r = consejo(b), nec = r && NEC.NECESIDADES.find(n => n.id === r.necesidad).nombre.toLowerCase(), haceObra = r && ciudad().obras.some(q => q.pieza === r.tipoJuego && !q.eid);
     if (r) t += '<p class="estado">Lo que más ayuda ahora: ' + esc(CI.EDIF[r.tipoJuego].nombre.toLowerCase()) + '. Daría ' + esc(nec) + ' a ' + r.casas + (r.casas === 1 ? ' casa.' : ' casas.') + (haceObra ? ' Ya hay una en obra: espera a que acabe.' : '') + '</p>' + botonPon(r.tipoJuego, r.sitio[0], r.sitio[1], true);
-    else t += '<p class="estado">' + (b.ficha.necesidades.every(n => n.estado === 'cubierta') ? 'Lo tiene todo.' : 'Lo que le falta no se puede poner hoy:') + '</p>' + porque(b);
+    else t += '<p class="estado">' + (b.ficha.necesidades.every(n => n.estado === 'cubierta') ? 'Lo tiene todo.' : 'Lo que le falta no se puede poner hoy.') + '</p>' + porque(b);
+    const sube = nv.falta && b.n ? { agua: 'fuente', templo: 'templo', mercado: 'mercado' }[nv.falta.split(' ')[0]] : null;      // lo que hace subir de nivel a sus casas, si no es ya el consejo de arriba
+    if (sube && !(r && r.tipoJuego === sube)) t += botonPon(sube, b.x, b.z);
     const te = G.techoInfo(cid(), b.i);
     if (te.enObra) t += '<p>Se están poniendo tejas contra el fuego.</p>'; else if (te.hecho) t += '<p>Tejas puestas: el fuego no pasa de casa en casa.</p>';
     else if (te.coste) t += boton('data-techa="' + b.i + '"', 'Poner tejas contra el fuego', costeTxt(te.coste) + ' · ' + estTxt(G.estaciones(te.plazo)), te.motivo ? motivoTxt(te.motivo) + ' Cuesta ' + costeTxt(te.coste) + '.' : '', 'gris');
@@ -454,13 +456,20 @@ function pintaSuceso() {
   return marco.suceso(null);
 }
 
+/* al abrir y al cambiar de ciudad: todas las casas en pantalla (el panel tapa la derecha, así que se mira un poco más a ese lado) */
+function encuadra() {
+  const E = Eh(); if (!E) return; mirada = cid(); const l = E.parcelas.filter(q => q.casa && !q.fuera); if (!l.length) return;
+  const x = l.reduce((a, q) => a + q.x, 0) / l.length, z = l.reduce((a, q) => a + q.z, 0) / l.length, r = Math.max(60, ...l.map(q => Math.hypot(q.x - x, q.z - z))), d = Math.min(620, Math.max(230, r * 2.3));
+  vista.mirar(x + Math.cos(cam.az) * d * 0.09, z - Math.sin(cam.az) * d * 0.09, d);
+}
+
 /* ---------- bucle ---------- */
 let t0 = performance.now(), cuenta = 0, mirada = null;
 function bucle(now) {
   const dt = Math.min(0.1, (now - t0) / 1000); t0 = now;
   moverCamara(dt);
-  if (cid() && cid() !== mirada && vista.listo && Eh()) { mirada = cid(); const f = Eh().foro; if (f) vista.mirar(f.x, f.z); }      // al abrir y al cambiar de ciudad, el foro en el centro
   const s = S(); if (cid()) vista.update(s.cities[cid()], cid(), null, now / 1000);
+  if (cid() && cid() !== mirada && vista.listo) encuadra();
   if (++cuenta % 15 === 0) { pintaBarra(); pintaTira(); pintaSuceso(); if (!modo && cuenta % 60 === 0) pintaPanel(); }
   requestAnimationFrame(bucle);
 }

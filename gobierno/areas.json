@@ -208,6 +208,7 @@
         "js/gfx/mundo.js",
         "js/gfx/sonido-ciudad.js",
         "test/ciudad.test.mjs",
+        "test/ciudad-pc.test.mjs",
         "test/senado.test.js",
         "test/saber.test.mjs",
         "test/diplomacia.test.mjs",
@@ -272,6 +273,7 @@
       "juez": {
         "logica": [
           "test/ciudad.test.mjs",
+          "test/ciudad-pc.test.mjs",
           "test/senado.test.js",
           "test/saber.test.mjs",
           "test/diplomacia.test.mjs",
