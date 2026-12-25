@@ -245,7 +245,7 @@
      Las lleva js/game.js (G.epoca…) y se guardan en s.epoca. anios = [desde, hasta]; plazo en estaciones (D.EPOCA.plazo): si no decides, sale la opción `sin` (siempre gratis).
      efecto de cada opción: paga / gana = parte de tu tesoro (con un mínimo, D.EPOCA.piso); pueblo, senado = favor; humor = { bando: puntos }; hombres = { tropa: n } que llegan a la capital;
      bajas = parte de tus soldados; gente = parte de tus vecinos; renta = [parte de lo pagado por estación, estaciones]; obra = gran obra que empieza; niega = esa obra no se vuelve a ofrecer; min = precio mínimo. El suceso es de la fuente; las cifras y las salidas, licencia de juego. */
-  D.EPOCA = { desde: 240, plazo: 4, espera: 4, piso: 100, obraParte: 0.5, obraGuardado: 0.04, obraPiso: 25 };
+  D.EPOCA = { desde: 240, plazo: 4, espera: 4, piso: 100, obraParte: 0.6, obraGuardado: 0.06, obraPiso: 25 };
   D.DECISIONES = {};
   [
     { id: 'teatro-andronico', anios: [240, 236], n: 'La primera obra de teatro', texto: 'Livio Andrónico, un griego de Tarento, quiere estrenar en los juegos una obra con argumento, en latín. Nadie ha visto nada igual en Roma.', sin: 1,

@@ -3587,13 +3587,15 @@
     e.obra = { id: id, n: 0 }; G.log('🏗️ Empieza una gran obra: ' + o.n + '. Se paga cada estación, durante ' + o.est + ' estaciones.', 'good'); emit('dirty'); return { ok: true, motivo: '' };
   };
   G.granObraPausa = function () { const s = G.state, e = epoca(s); if (!e.obra) return false; e.obra.pausa = !e.obra.pausa; emit('dirty'); return true; };   // tú decides cuándo se paga
-  const obraCuota = () => { const p = G.prod(), E = D.EPOCA, c = r => Math.max(E.obraPiso, Math.round(E.obraParte * Math.max(0, p[r]) * D.TURNO_MESES), Math.round(E.obraGuardado * G.reserva(r))); return { denarios: c('denarios'), materiales: c('materiales') }; };
+  const obraCuota = () => { const p = G.prod(), E = D.EPOCA, h = G.state.hoja && G.state.hoja.entra, ob = G.state.epoca && G.state.epoca.obra, pago = (ob && ob.pago) || {}, entra = r => { const x = h && h[r]; return x ? x.recogido - Math.max(0, x.gastado - (x.ordenado || 0)) + (pago[r] || 0) : p[r] * D.TURNO_MESES; };   // lo que entró de verdad la última estación (con mercado y tributos)
+    const c = r => Math.max(E.obraPiso, Math.round(E.obraParte * Math.max(0, entra(r))), Math.round(E.obraGuardado * G.reserva(r))); return { denarios: c('denarios'), materiales: c('materiales') }; };
   function epocaEstacion(s) {
     if (!hayEpoca(s)) return; const e = epoca(s), tn = G.turnoN(s.t), y = G.yearOf(s.t);
     if (e.obra && D.GRANDES_OBRAS[e.obra.id]) {
       const o = D.GRANDES_OBRAS[e.obra.id], c = obraCuota();
-      if (e.obra.pausa) e.obra.parada = false; else if (G.canAfford(c)) { conGasto('senado', null, () => { for (const r in c) gasta(r, c[r]); }); e.obra.n++; e.obra.parada = false; }
+      const pagada = e.obra.n; if (e.obra.pausa) e.obra.parada = false; else if (G.canAfford(c)) { conGasto('senado', null, () => { for (const r in c) gasta(r, c[r]); }); e.obra.pago = c; e.obra.n++; e.obra.parada = false; }
       else { if (!e.obra.parada) G.log('🏗️ ' + o.n + ': la obra se para. Faltan denarios o materiales.', 'bad'); e.obra.parada = true; }
+      if (e.obra.n === pagada) e.obra.pago = null;
       if (e.obra.n >= o.est) { e.obras[e.obra.id] = y; e.obra = null; G.log('🏛️ Roma estrena ' + o.n + ': ' + o.da + '.', 'good'); const sig = (e.cola || []).shift(); if (sig) G.granObra(sig); }
     }
     if (e.activa && (!D.DECISIONES[e.activa.id] || tn >= e.activa.hasta)) { const d = D.DECISIONES[e.activa.id]; if (d) G.epocaDecide(d.sin, true); else e.activa = null; }
