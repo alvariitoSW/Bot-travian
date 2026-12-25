@@ -201,7 +201,8 @@ async function navegador() {
   page.on('pageerror', e => errores.push('EXCEPCIÓN: ' + String(e.message).slice(0, 300)));
 
   let n = 0;
-  const foto = async nombre => { const f = String(++n).padStart(2, '0') + '-' + nombre + '.jpg'; await page.screenshot({ path: join(CAPS, f), type: 'jpeg', quality: 72 }); return f; };
+  /* sin tarjeta gráfica, tras avanzar una batalla con cuadro() quedan fotogramas en cola y la foto espera a que se dibujen (en GitHub, más de 30 s) */
+  const foto = async nombre => { const f = String(++n).padStart(2, '0') + '-' + nombre + '.jpg'; await page.screenshot({ path: join(CAPS, f), type: 'jpeg', quality: 72, timeout: 120000 }); return f; };
   const espera = ms => page.waitForTimeout(ms);
   const estado = (fn, arg) => page.evaluate(fn, arg);
   // cierra los avisos históricos que tapen la pantalla (no los de batalla)
@@ -229,7 +230,8 @@ async function navegador() {
       if (window.ForoUI && ForoUI.activo) ForoUI.cerrar();
       pulsa('#hoja:not([hidden]) [data-act="hojax"]'); if (window.UI && UI.infoCierra) UI.infoCierra();
     }).catch(() => { });
-    await page.setViewportSize({ width: 390, height: 844 }).catch(() => { }); await espera(500);
+    /* si la página iba atascada, el cambio de tamaño puede no entrar a la primera, y todo lo de después saldría tumbado */
+    for (let k = 0; k < 4; k++) { await page.setViewportSize({ width: 390, height: 844 }).catch(() => { }); await espera(500); if (await estado(() => innerWidth === 390 && innerHeight === 844).catch(() => false)) break; }
     await cierraAvisos().catch(() => { });
   };
   /* los pasos de dentro de la partida empiezan en ella aunque el que la abría haya fallado (ese fallo ya está apuntado) */
