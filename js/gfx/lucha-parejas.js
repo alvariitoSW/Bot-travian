@@ -93,29 +93,33 @@ export function crearParejas(cfg) {
   /* f ataca a g. contra: contesta a un golpe que acaba de parar. Devuelve true si empieza */
   function ataca(f, g, Tv, contra) {
     const d = f.du, corta = !cfg.lanza(f), paso = corta && (cfg.lanza(g) || dist(d, g.du) > 2.12 * T), arma = esPica(f) ? 'pica' : corta ? (paso ? 'espada_paso' : 'espada') : 'lanza';
-    const listo = puede(f, g), suelo = g.du.rodilla > Tv, aPie = !esPica(f) && !esPica(g) && !!cfg.clip(g, 'tropieza') && !!cfg.clip(f, 'remate'), prepara = listo && aPie && !suelo, mata = listo && !prepara, par = d.rival === g && g.du.rival === f ? d.par : null, hueco = (dist(d, g.du) - 0.5 * (g.lx || 0)) / cfg.escala(f);
+    const listo = puede(f, g), suelo = g.du.rodilla > Tv, aPie = !esPica(f) && !esPica(g) && !!cfg.clip(g, 'tropieza') && !!cfg.clip(f, 'remate'), dePie = g.du.guarda ? false : d.modo ? d.modo === 'rodilla' : azar(g) < 0.4, prepara = listo && aPie && !suelo && !dePie, mata = listo && !prepara, par = d.rival === g && g.du.rival === f ? d.par : null, hueco = (dist(d, g.du) - 0.5 * (g.lx || 0)) / cfg.escala(f);
     /* solo lo que cabe en el sitio que hay: ni un escudazo desde lejos, ni un lanzazo con el otro ya encima (el asta le atravesaría el escudo) */
     const cabe = a => { const c = cfg.clip(f, a[0]); if (!c || !c.alcance) return true; const x = hueco - c.alcance[2] - (mata ? 0.02 : 0.45); return x < 0.62 && (mata || prepara || x > -0.52); };
     const L0 = mata && suelo ? [['remate', 'cabeza', 1]] : mata ? MATAN[arma] : prepara ? [['embiste', 'escudo', 2], ['escudazo', 'escudo', 1]].filter(cabe) : ATAQUES[arma].filter(cabe), hist = d.hist || (d.hist = []);
     if (suelo && !mata) return false;      /* al que está en el suelo, o se le remata o se le deja levantar */
-    const a = escoge(f, L0.filter(a => !hist.includes(a[0]))) || escoge(f, L0) || (prepara ? escoge(f, ATAQUES[arma].filter(cabe)) : null); if (!a) return false;
-    const c = cfg.clip(f, a[0]), vel = (contra ? 1.1 : 0.94 + 0.14 * azar(f)) * (herido(f) ? 0.84 : 1); if (!c.llega) return false;
-    d.ultimo = a[0]; hist.push(a[0]); if (hist.length > 2) hist.shift(); haz(f, a[0], Tv, vel, contra ? 0.1 : 0, 'arma'); const tL = Tv + (c.llega - (contra ? 0.1 : 0)) / vel;
-    let r = azar(g), res, h = null; const pend = pendiente(g), grave = (g.nh || 0) >= HERIDAS;
+    let a = escoge(f, L0.filter(a => !hist.includes(a[0]))) || escoge(f, L0) || (prepara ? escoge(f, ATAQUES[arma].filter(cabe)) : null); if (!a) return false;
+    let c = cfg.clip(f, a[0]); const pend = pendiente(g), grave = (g.nh || 0) >= HERIDAS;
     /* lo que puede entrar: nunca el primer golpe del asalto; más si el simulador debe bajas; al que ya está para caer, no se le hiere más: se defiende como puede */
-    const entraP = grave || Tv - (g.du.tHer ?? -9) < 1.7 || (par && par.n < 2) || a[1] === 'escudo' || !c.alcance ? 0 : (esPica(f) || esPica(g) ? 0.3 : 0.27) + Math.min(0.4, 0.18 * Math.max(0, pend)) + (herido(g) ? 0.06 : 0);
-    let cae = null; if (mata) { const L = CAE[a[1]] || CAE.alto; if (suelo) cuenta.remates = (cuenta.remates || 0) + 1; cae = suelo ? (azar(f) < 0.5 ? 'muere_r1' : 'muere_r2') : L[Math.floor(azar(f) * L.length)]; res = 'cae'; libera(g); reserva.set(g.m, (reserva.get(g.m) || 0) + 1); }
+    const entraP = mata || grave || Tv - (g.du.tHer ?? -9) < 1.7 || (par && par.n < 2) || a[1] === 'escudo' || !c.alcance ? 0 : (esPica(f) || esPica(g) ? 0.3 : 0.27) + Math.min(0.4, 0.18 * Math.max(0, pend)) + (herido(g) ? 0.06 : 0), entra = azar(g) < entraP;
+    /* ninguna herida repetida: ni al mismo hombre en el mismo sitio, ni la que este acaba de hacer a otro. Si toca, se cambia de golpe */
+    if (entra && !esPica(f)) { const bit = a => { const q = cfg.clip(f, a[0]); return q && q.alcance && a[1] !== 'escudo' ? heridaA(q.alcance[1])[1] : 0; }, ya = g.her || 0, otra = L => L.filter(a => { const b = bit(a); return b && !(b & ya) && b !== d.uh; });
+      if ((bit(a) & ya) || bit(a) === d.uh) { const b = escoge(f, otra(L0)) || escoge(f, L0.filter(a => bit(a) && !(bit(a) & ya))); if (b) { a = b; c = cfg.clip(f, a[0]); } } }
+    const vel = (contra ? 1.1 : 0.94 + 0.14 * azar(f)) * (herido(f) ? 0.84 : 1); if (!c.llega) return false;
+    d.ultimo = a[0]; hist.push(a[0]); if (hist.length > 2) hist.shift(); haz(f, a[0], Tv, vel, contra ? 0.1 : 0, 'arma'); const tL = Tv + (c.llega - (contra ? 0.1 : 0)) / vel;
+    let r = azar(g), res, h = null;
+    let cae = null; if (mata) { const L1 = CAE[a[1]] || CAE.alto, L2 = L1.filter(k => k !== d.uc), L = L2.length ? L2 : L1; if (aPie) d.modo = suelo ? 'rodilla' : 'pie'; if (suelo) cuenta.remates = (cuenta.remates || 0) + 1; cae = suelo ? (azar(f) < 0.5 ? 'muere_r1' : 'muere_r2') : L[Math.floor(azar(f) * L.length)]; if (suelo && cae === d.uc) cae = cae === 'muere_r1' ? 'muere_r2' : 'muere_r1'; d.uc = cae; res = 'cae'; libera(g); reserva.set(g.m, (reserva.get(g.m) || 0) + 1); }
     else if (prepara && a[1] === 'escudo') { res = 'tropieza'; if (!g.du.guarda) reserva.set(g.m, (reserva.get(g.m) || 0) + 1); g.du.guarda = tL + 0.3; }
-    else if (azar(g) < entraP) { res = 'hiere'; h = heridaA(c.alcance[1]); if (!cfg.clip(g, h[2])) h = [h[0], h[1], 'encaja', '']; }
+    else if (entra) { res = 'hiere'; h = heridaA(c.alcance[1]); d.uh = h[1]; if (!cfg.clip(g, h[2])) h = [h[0], h[1], 'encaja', '']; }
     else if (esPica(g)) res = 'aguanta';
     else if (a[1] === 'escudo') res = r < (grave ? 0.85 : 0.65) ? 'tambalea' : 'aguanta';
     else if (a[1] === 'arriba') res = r < 0.72 ? 'para_arriba' : 'esquiva';
     else if (a[1] === 'pierna') res = r < 0.6 ? 'para_baja' : 'esquiva';
     else res = r < 0.34 ? (a[1] === 'bajo' ? 'para_baja' : 'para_alta') : r < 0.54 ? 'aparta' : r < 0.72 ? 'desvia' : r < 0.86 ? 'esquiva' : 'aguanta';
     if (LISTO[res] > 0 && !cfg.clip(g, res)) res = 'aguanta';
-    if (par) { par.n++; par.quedan--; par.ult = a[0]; } d.dados++;
+    if (par) { par.racha = par.de === f.idx ? (par.racha || 0) + 1 : 1; par.de = f.idx; par.n++; par.quedan--; par.ult = a[0]; } d.dados++;
     /* lo que le falta al arma para llegar: al escudo si lo para; al cuerpo si entra */
-    const E = cfg.escala(f), es = cfg.clip(g, LISTO[res] > 0 ? res : g.du.gu), fondo = res === 'cae' ? -0.02 : res === 'hiere' ? 0.04 : res === 'esquiva' ? 0.62 : es && es.frente ? es.frente + (res === 'para_arriba' ? 0.08 : 0) + (a[1] === 'escudo' ? 0.18 : 0) : 0.5;   /* escudo contra escudo: chocan las caras, no se meten uno en otro */
+    const E = cfg.escala(f), es = cfg.clip(g, LISTO[res] > 0 ? res : g.du.gu), fondo = res === 'cae' ? -0.02 : res === 'hiere' ? 0.04 : res === 'esquiva' ? 0.4 : es && es.frente ? es.frente + (res === 'para_arriba' ? 0.08 : 0) + (a[1] === 'escudo' ? 0.18 : 0) : 0.5;   /* escudo contra escudo: chocan las caras, no se meten uno en otro */
     d.at = { g, cae, h, por: a[1], k: a[0], tL, t0: Tv, vel, fin: d.mv.fin, res, hecho: false, meta: fondo, alc: c.alcance[2], y: c.alcance[1], x: 0, E };
     g.du.viene = d.at; d.tAt = Tv; cuenta.golpes++; if (contra) cuenta.contras++;
     return true;
@@ -236,6 +240,8 @@ export function crearParejas(cfg) {
       const cerca = Math.hypot(g.du.x - d.x, g.du.z - d.z) < Math.max(mide(f, g), cfg.lanza(f) || cfg.lanza(g) ? 2.3 * T : 0) + 0.6 * T, G = g.du;
       /* con un caído de por medio, primero se colocan y luego se contesta */
       if (d.contra && Tv >= d.contra && (d.lejos || G.lejos) && !(G.rodilla > Tv) && Tv - d.contra < 0.6 && !esPica(f) && !esPica(g)) continue;
+      /* ida y vuelta: quien ha pegado tres veces seguidas deja que el otro conteste, si puede. Así los dos se ganan la pelea */
+      if (!esPica(f) && !esPica(g) && G.rival === f && d.par && d.par === G.par && d.par.de === f.idx && d.par.racha >= 3 && Tv - d.tAt < 1.5 && !(G.rodilla > Tv) && !puede(f, g)) { d.contra = 0; if (d.at) continue; if (G.espera > Tv) G.espera = Tv; if (!G.contra && !G.at && libre(g, Tv) && !(G.viene && !G.viene.hecho)) G.contra = Tv + 0.12; }
       if (d.contra && Tv >= d.contra) { d.contra = 0; if ((cerca || G.rodilla > Tv) && g.est === 0 && (!G.at || G.at.hecho)) { G.at = null; ataca(f, g, Tv, true); continue; } }
       if (d.at) continue;
       /* demasiado encima el uno del otro: se separan un paso antes de volver a pegar, y así caben todos los golpes */
@@ -244,7 +250,7 @@ export function crearParejas(cfg) {
       if (libre(f, Tv) && !(d.viene && !d.viene.hecho) && !esPica(f) && d.v < 0.1 * T && Tv - d.t0 - d.dur > (Tv - (G.tHer ?? -9) < 2.5 ? 0.1 : 0.45 + 0.6 * ((f.idx * 0.37) % 1)) && (G.at || G.viene || !libre(g, Tv) || !cerca || Tv < d.espera - 0.4) && cfg.clip(f, 'tantea')) { haz(f, 'tantea', Tv, 0.85 + 0.3 * azar(f)); continue; }
       if (!libre(f, Tv) || !cerca || (d.viene && !d.viene.hecho) || (G.viene && !G.viene.hecho) || (G.at && !G.at.hecho) || !libre(g, Tv)) continue;
       /* golpe y respuesta: al que acaba de pegar le toca esperar un poco, si el otro puede contestar */
-      if (!esPica(f) && !esPica(g) && !puede(f, g) && G.rival === f && (d.tAt || 0) > (G.tAt || 0) && Tv - d.tAt < 1.1) continue;
+      if (!esPica(f) && !esPica(g) && !puede(f, g) && G.rival === f && (d.tAt || 0) > (G.tAt || 0) && Tv - d.tAt < (d.par && d.par.racha >= 3 ? 1.5 : 1.1)) continue;
       /* si hay un caído donde van a pelear, primero se colocan a un lado; como mucho, casi dos segundos, y no dos veces seguidas */
       if (d.par && G.par === d.par && (d.lejos || G.lejos) && !esPica(f) && !esPica(g)) { if (!d.par.tL || Tv - d.par.tL > 4.5) d.par.tL = Tv; if (Tv - d.par.tL < 1.3) continue; }
       if (Tv >= d.espera || (puede(f, g) && Tv > d.espera - 0.7)) {
