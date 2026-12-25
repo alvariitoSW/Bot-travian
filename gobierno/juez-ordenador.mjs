@@ -27,7 +27,11 @@ const RITMO_MS = process.env.RITMO_MS === undefined ? 2000 : +process.env.RITMO_
 const fallos = []; let page, n = 0;
 const bien = (ok, texto) => { console.log((ok ? '  bien: ' : '  MAL: ') + texto); if (!ok) fallos.push(texto); return !!ok; };
 const esp = ms => page.waitForTimeout(ms), E = (f, a) => page.evaluate(f, a);
-const foto = async nom => { await page.screenshot({ path: join(CAPS, String(++n).padStart(2, '0') + '-' + nom + '.jpg'), type: 'jpeg', quality: 80 }); };
+/* sin tarjeta gráfica, los cuadros de batalla que se avanzan de golpe quedan en cola y lo siguiente (un toque, una foto) se agota esperando:
+   leer un punto del lienzo obliga a terminarlos */
+const dibujado = () => E(() => { const c = document.querySelector('#mn-lienzo'), g = c && c.getContext('webgl2'); if (g) g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, new Uint8Array(4)); });
+const cuarenta = async () => { for (let v = 0; v < 4; v++) { await E(() => { window.__mn.pausa(false); for (let k = 0; k < 10; k++) window.__mn.cuadro(0.1); window.__mn.pausa(true); }); await dibujado(); } };
+const foto = async nom => { await dibujado(); await page.screenshot({ timeout: 120000, path: join(CAPS, String(++n).padStart(2, '0') + '-' + nom + '.jpg'), type: 'jpeg', quality: 80 }); };
 /* espera a que algo se cumpla en la página; devuelve si llegó (no a un plazo fijo: la máquina de las pruebas es lenta) */
 const llega = (f, a, ms = 60000) => page.waitForFunction(f, a, { timeout: ms, polling: 100 }).then(() => true, () => false);
 /* botones y textos que se salen de la pantalla por los lados o por debajo (los que están a la vista, no los de una lista con desplazamiento) */
@@ -38,7 +42,7 @@ async function bloque(letra, nombre, fn) {
   console.log(letra + ' · ' + nombre); const t = Date.now();
   const ctx = await br.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 1, serviceWorkers: 'block' });
   if (RITMO_MS > 0) await ctx.addInitScript({ content: 'window.__ritmoMs=' + RITMO_MS + ';' + await readFile(join(RAIZ, 'gobierno', 'ritmo-pruebas.js'), 'utf8') });
-  page = await ctx.newPage(); page.setDefaultTimeout(60000);
+  page = await ctx.newPage(); page.setDefaultTimeout(120000);
   const err = [];
   page.on('console', m => { if (m.type() === 'error' && !/GPU stall|GL Driver/.test(m.text())) err.push(m.text().slice(0, 250)); });
   page.on('pageerror', e => err.push('EXCEPCIÓN: ' + String(e.message).slice(0, 250)));
@@ -143,10 +147,10 @@ await bloque('E', 'escaramuza, de montar el ejército al resultado', async () =>
 
   /* Ojos del oficial: la misma batalla vista desde la primera fila, sin los botones del duelo */
   await E(i => window.__mn.elegir([i]), inf.id); const alto0 = await E(() => window.__mn.camaraY());
-  await page.click('#mn-ficha [data-oficial]'); await E(() => { window.__mn.pausa(false); for (let k = 0; k < 40; k++) window.__mn.cuadro(0.1); window.__mn.pausa(true); });
+  await page.click('#mn-ficha [data-oficial]'); await cuarenta();
   const alto1 = await E(() => window.__mn.camaraY()); bien(alto1 < 6 && alto1 < alto0 / 3, '«Ojos del oficial» baja la vista a la primera fila (de ' + alto0.toFixed(0) + ' a ' + alto1.toFixed(1) + ' m)');
   bien(!(await page.isVisible('#mn-duelo')), 'sin botones de duelo en la batalla (usuario, 11/12)'); await hudCabe('con los ojos del oficial'); await foto('oficial');
-  await page.click('#mn-subir'); await E(() => { window.__mn.pausa(false); for (let k = 0; k < 40; k++) window.__mn.cuadro(0.1); window.__mn.pausa(true); });
+  await page.click('#mn-subir'); await cuarenta();
   const alto2 = await E(() => window.__mn.camaraY()); bien(alto2 > 20 && !(await page.isVisible('#mn-subir')), '«Subir a la colina» devuelve la vista de mando (' + alto2.toFixed(0) + ' m)');
 
   /* final */

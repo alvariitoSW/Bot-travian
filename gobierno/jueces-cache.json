@@ -45,14 +45,14 @@
   "fecha": "2026-12-25T03:50:39.250Z"
  },
  "fichas": {
-  "huella": "06d6fc7ebdaf30c0",
+  "huella": "d054830728fe2fa9",
   "ok": true,
-  "fecha": "2026-12-25T03:50:39.295Z"
+  "fecha": "2026-12-25T04:08:14.411Z"
  },
  "mapa": {
-  "huella": "cd995e85da22671f",
+  "huella": "0a49bb3e97124fe1",
   "ok": true,
-  "fecha": "2026-12-25T03:50:39.771Z"
+  "fecha": "2026-12-25T04:08:14.946Z"
  },
  "saber": {
   "huella": "41181e60185e29f4",
@@ -385,9 +385,9 @@
   "fecha": "2026-11-25T16:04:15.444Z"
  },
  "porcentajes": {
-  "huella": "810cdb3303eb632e",
+  "huella": "1feaa8789ae82d34",
   "ok": true,
-  "fecha": "2026-12-25T03:49:56.218Z"
+  "fecha": "2026-12-25T04:08:14.883Z"
  },
  "area:test/comarca.test.mjs": {
   "huella": "cbc43232cc487707",
@@ -784,13 +784,18 @@
   "fecha": "2026-12-04T10:54:56.651Z"
  },
  "constitucion": {
-  "huella": "42ec9824569d5522",
+  "huella": "f8b504513694a7fb",
   "ok": true,
-  "fecha": "2026-12-25T03:49:56.263Z"
+  "fecha": "2026-12-25T04:08:14.343Z"
  },
  "ciudad-pc": {
   "huella": "ca975d9fb3c64c24",
   "ok": true,
   "fecha": "2026-12-25T03:51:06.662Z"
+ },
+ "ordenador": {
+  "huella": "d054830728fe2fa9",
+  "ok": true,
+  "fecha": "2026-12-25T04:07:59.277Z"
  }
 }
