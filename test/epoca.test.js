@@ -37,6 +37,11 @@ t('la obra rechazada se puede empezar después; dos a la vez no: la segunda espe
   const s = en(178); solo(s, 'nada'); assert(G.granObras().libres.includes('circo') && !G.granObras().libres.includes('teatro')); assert(G.granObra('circo').ok && G.granObra('puente').ok); assert.strictEqual(G.granObras().cola[0], 'puente'); assert(!G.granObra('puente').ok);
   s.epoca.obra.n = O.circo.est - 1; s.res.denarios = 9000; s.res.materiales = 9000; pasa(s); assert.strictEqual(G.granObras().va.id, 'puente');
 });
+t('cada gran obra mueve de verdad lo que promete', () => {
+  const s = en(170); solo(s, 'nada'); const c = s.cities.roma; c.b.granja = 3; c.b.foro = 3;
+  const mide = () => ({ fel: G.bonoSum('fel'), oroCom: G.prod().pc.roma.comercio, impuestos: G.prod().pc.roma.impuestos, grano: G.prod().pc.roma.cosecha.grano, crece: G.bonoMul('crece'), instr: -G.instrMul(c, 'hastati') });
+  for (const id in O) { s.epoca.obras = {}; const a = mide(); s.epoca.obras = { [id]: 170 }; const b = mide(); for (const k in O[id].bono) assert(b[k] > a[k], id + ' ' + k + ' ' + a[k] + ' ' + b[k]); }
+});
 t('la peste quita vecinos, los cautivos traen soldados y la flota de Iliria da dinero cada mes', () => {
   let s = en(174); solo(s, 'peste'); G.senadoEstacion(); const p = s.cities.roma.pop; G.epocaDecide(1); assert(Math.abs(s.cities.roma.pop - p * 0.92) < 1e-6);
   s = en(216); solo(s, 'cautivos'); G.senadoEstacion(); const h = s.cities.roma.units.hastati || 0; G.epocaDecide(0); assert.strictEqual(s.cities.roma.units.hastati, h + 120);
