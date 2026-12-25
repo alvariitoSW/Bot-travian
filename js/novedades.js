@@ -4,6 +4,8 @@
 (function (root) {
   'use strict';
   const NOVEDADES = [
+    { v: 212, fecha: '25/12/2026', cosas: [
+      'Las casas griegas y las murallas ya no se ven arrugadas de lejos.'] },
     { v: 211, fecha: '25/12/2026', cosas: [
       'El Senado ya no repite las mismas leyes toda la partida: trae cada una en su año, y si no hay nada que votar puedes proponerla tú.',
       'Hay trece leyes nuevas con su fuente, de la moneda de plata a la Ley Opia y el fin del tributo.',
