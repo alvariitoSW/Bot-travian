@@ -15,7 +15,8 @@ const RADIO = 6, SUELTA = 8.5;                    /* hasta dónde busca rival, y
 const VEL = 1.15, PRISA = 2.6;                    /* m/s en guardia, y para tomar un sitio lejano */
 const HERIDAS = 2, CAMBIOS = 5;                    /* heridas que aguanta un hombre, y golpes que cruza la pareja como mínimo antes de una muerte */
 const CLAVA = 0.2;                                /* s que el arma se queda dentro del que cae: se ve quién ha sido */
-const GANA = 0.35, CORRE = 0.45, PASILLO = 1.15, CEDE = 1.35;   /* en tallas: lo que una pareja se adelanta al correrse y a qué paso (por s) si está a golpes; el sitio que guarda a cada lado; y el que deja la fila de atrás a los suyos */
+const ESCUDO = { muere1: [0.91, -0.64], muere2: [0.99, 0.13], muere3: [0.79, 0.44], muere_r1: [0.99, 0.13], muere_r2: [0.91, -0.51] };   /* dónde queda el escudo de cada caído: dejaE en golpes.js */
+const RE = 0.8, PE = 9, GANA = 0.35, CORRE = 0.45, PASILLO = 1.15, CEDE = 1.35;   /* en tallas: lo que una pareja se adelanta al correrse y a qué paso (por s) si está a golpes; el sitio que guarda a cada lado; y el que deja la fila de atrás a los suyos */
 const lim = (v, a, b) => v < a ? a : v > b ? b : v, sv = u => u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u);
 const giro = d => { while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; return d; };
 
@@ -102,6 +103,8 @@ export function crearParejas(cfg) {
     const cabe = a => { const c = cfg.clip(f, a[0]); if (!c || !c.alcance) return true; if (a[1] === 'escudo') { const x = hueco - c.alcance[2] - 0.72; return x < 0.55 && x > -0.15; }   /* el empujón necesita sitio: si no, el cuerpo tendría que echarse atrás a la vez que empuja, y no se ve nada (examen del 25/12) */
       const x = hueco - c.alcance[2] - (mata ? 0.02 : 0.45); return x < 0.62 && (mata || prepara || x > -0.42); };
     const L0 = mata && suelo ? [['remate', 'cabeza', 1]] : mata ? MATAN[arma] : prepara ? [['embiste', 'escudo', 2], ['escudazo', 'escudo', 1]].filter(cabe) : ATAQUES[arma].filter(cabe), hist = d.hist || (d.hist = []);
+    /* con un vecino metido en el pasillo, nada de tirarse a fondo ni de empujar con el escudo: se pega desde el sitio */
+    if (par && par.hw > 0.2 && !mata && !prepara) { const L = L0.filter(a => a[1] !== 'escudo' && !/^entra_/.test(a[0])); if (L.length) L0.splice(0, L0.length, ...L); }
     if (suelo && !mata) return false;      /* al que está en el suelo, o se le remata o se le deja levantar */
     let a = escoge(f, L0.filter(a => !hist.includes(a[0]))) || escoge(f, L0) || (prepara ? escoge(f, ATAQUES[arma].filter(cabe)) : null); if (!a) return false;
     let c = cfg.clip(f, a[0]); const pend = pendiente(g), grave = (g.nh || 0) >= HERIDAS;
@@ -170,14 +173,14 @@ export function crearParejas(cfg) {
   let caidos = [], tCai = -1;
   function apunta(figs, Tv) {
     if (tCai >= 0 && Tv - tCai < 0.2 && Tv >= tCai) return; tCai = Tv; caidos = [];
-    for (const f of figs) if (f.est === 1) { const s = Math.sin(f.yaw), c = Math.cos(f.yaw), k = f.cae || 'muere1', L = k === 'muere3' ? [[0.1, 0], [-0.4, -0.1], [-0.85, -0.1], [-1.3, 0]] : k === 'muere2' || k === 'muere_r1' ? [[0, -0.6], [0, 0], [0, 0.55], [0, 1.1]] : [[0, 0.35], [0, -0.3], [0, -0.85], [0, -1.4]]; if (!esPica(f)) L.push([k === 'muere_r1' ? 0.95 : 0.6, 0.1, 1]);   /* y el escudo, que cae a su izquierda */ const X = f.x + (f.fx || 0), Z = f.z + (f.fz || 0); caidos.push({ x: X, z: Z, k, t0: f.t0 || 0, p: L.map(([a, b, e]) => [X + (c * a + s * b) * T, Z + (c * b - s * a) * T, e]) }); }
+    for (const f of figs) if (f.est === 1) { const s = Math.sin(f.yaw), c = Math.cos(f.yaw), k = f.cae || 'muere1', L = k === 'muere3' ? [[0.1, 0], [-0.4, -0.1], [-0.85, -0.1], [-1.3, 0]] : k === 'muere2' || k === 'muere_r1' ? [[0, -0.6], [0, 0], [0, 0.55], [0, 1.1]] : [[0, 0.35], [0, -0.3], [0, -0.85], [0, -1.4]]; if (!esPica(f)) L.push([...(ESCUDO[k] || ESCUDO.muere1), 1]);   /* y el escudo, que cae a su izquierda */ const X = f.x + (f.fx || 0), Z = f.z + (f.fz || 0); caidos.push({ x: X, z: Z, k, t0: f.t0 || 0, p: L.map(([a, b, e]) => [X + (c * a + s * b) * T, Z + (c * b - s * a) * T, e]) }); }
   }
   function aparta(f, g, D, cx, cz, ux, uz, par, Tv) {   /* cuánto se corre la pareja hacia (uz, -ux); en par.esv, cuánto avanza */
     if (par.tE && Tv - par.tE < 0.3 && Tv >= par.tE) return par.esq; par.tE = Tv;
     const cerca = caidos.filter(b => Math.hypot(b.x - cx, b.z - cz) < 3.6 * T); if (!cerca.length) { par.esv = 0; return (par.esq = 0); }
     const otros = filas[0].concat(filas[1]).filter(h => h !== f && h !== g && h.du && h.est === 0 && Math.hypot(h.du.x - cx, h.du.z - cz) < 3.6 * T); let mejor = 0, mv = 0, mc = 1e9, ma = null; const x0 = cx, z0 = cz, hx = (f.du.x + g.du.x) / 2, hz = (f.du.z + g.du.z) / 2, e0 = Math.round((par.esq || 0) / (0.1 * T)), v0 = par.esv || 0;
     for (const v of [0, -0.35, 0.35, -0.7, 0.7, -1.05, 1.05]) for (let i = -16; i <= 16; i++) { const e = i * 0.1 * T; cx = x0 + ux * v * T; cz = z0 + uz * v * T; let c = Math.abs(e) * 0.5 + Math.abs(v) * 0.4 + 0.9 * Math.hypot(cx + uz * e - hx, cz - ux * e - hz) / T;
-      for (const l of [-1, 1]) for (const a of [0.3, -0.05, -0.45]) { const x = cx + ux * (l * D / 2 - l * a * T) + uz * e, z = cz + uz * (l * D / 2 - l * a * T) - ux * e; for (const b of cerca) for (const q of b.p) c += Math.max(0, (q[2] ? 0.6 : 0.85) - Math.hypot(q[0] - x, q[1] - z) / T) * (q[2] ? 5 : 12); }
+      for (const l of [-1, 1]) for (const a of [0.3, -0.05, -0.45]) { const x = cx + ux * (l * D / 2 - l * a * T) + uz * e, z = cz + uz * (l * D / 2 - l * a * T) - ux * e; for (const b of cerca) for (const q of b.p) c += Math.max(0, (q[2] ? RE : 0.85) - Math.hypot(q[0] - x, q[1] - z) / T) * (q[2] ? PE : 12); }
       for (const l of [-1, 1]) { const x = cx + ux * l * D / 2 + uz * e, z = cz + uz * l * D / 2 - ux * e; for (const h of otros) c += Math.max(0, 0.9 - Math.hypot(h.du.x - x, h.du.z - z) / T) * 2; }
       if (i === e0 && v === v0) ma = c; if (c < mc) { mc = c; mejor = e; mv = v; } }
     if (ma != null && ma - mc < 3) return (par.esq = par.esq || 0);   /* si donde están vale casi igual, no se mueven: cambiar de idea cada poco los tenía andando sin pegar */
@@ -195,7 +198,7 @@ export function crearParejas(cfg) {
       for (const h of V) { if (h === f || h === g || h.du.rival === f || h.du.rival === g) continue; const e = h.du, u = lim(((e.x - a.x) * vx + (e.z - a.z) * vz) / L2, 0, 1); let ex = a.x + vx * u - e.x, ez = a.z + vz * u - e.z, w = Math.hypot(ex, ez); if (w >= PASILLO * T) continue;
         if (w < 0.05 * T) { const l = Math.sqrt(L2), s = f.idx < h.idx ? 1 : -1; ex = vz / l * s; ez = -vx / l * s; w = 1; }
         const k = (PASILLO * T - Math.min(w, PASILLO * T)) / w; p.hx += ex * k; p.hz += ez * k; const q = e.par; if (q && q !== p && q.hx != null && !e.seg) { q.hx -= ex * k; q.hz -= ez * k; } } }
-    for (const [f, g, p] of P) { const w = Math.hypot(p.hx, p.hz), c = Math.exp(-dt * 0.4); p.sx = (p.sx || 0) * c; p.sz = (p.sz || 0) * c; if (w < 0.05 * T) continue;
+    for (const [f, g, p] of P) { const w = Math.hypot(p.hx, p.hz), c = Math.exp(-dt * 0.4); p.hw = w / T; p.sx = (p.sx || 0) * c; p.sz = (p.sz || 0) * c; if (w < 0.05 * T) continue;
       /* aunque estén a golpes, los dos se van corriendo a la vez hacia el hueco: entre ellos no cambia la distancia */
       if (w > 0.1 * T) { let hx = p.hx / w, hz = p.hz / w; const suelto = libre(f, ahora) && libre(g, ahora), v = (suelto ? 0.9 : CORRE) * T, s = Math.min(w * 0.5, v * dt);
         for (const e of [f.du, g.du]) for (const b of caidos) { if (Math.abs(b.x - e.x) + Math.abs(b.z - e.z) > 4 * T) continue; for (const q of b.p) { const x = q[0] - e.x, z = q[1] - e.z, l = Math.hypot(x, z); if (l > 0.85 * T || l < 0.01) continue; const a = (hx * x + hz * z) / l; if (a > 0) { hx -= x / l * a; hz -= z / l * a; } } }   /* hacia un caído, no */
