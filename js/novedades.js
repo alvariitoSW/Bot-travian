@@ -4,6 +4,13 @@
 (function (root) {
   'use strict';
   const NOVEDADES = [
+    { v: 220, fecha: '25/12/2026', cosas: [
+      'Campaña nueva: Alejandro Magno, su vida entera de Pela a la India, en nueve capítulos.',
+      'Decides por él en más de cuarenta momentos; después ves lo que hizo de verdad y quién lo cuenta.',
+      'Seis batallas: Queronea, Gránico, Isos, Gaugamela, las Puertas Persas y el Hidaspes. Puedes mandarlas en 3D o dejar que Ptolomeo las cuente.',
+      'Mapa del viaje, retratos de su gente y el parte de sus heridas.',
+      'Los persas y los indios de Alejandro ya no parecen griegos: tiara y calzones de colores, turbantes, jinetes con capa y elefantes de guerra indios.',
+      'La campaña de Alejandro tiene 25 láminas nuevas, y las palabras y nombres difíciles se explican al pasar el ratón.'] },
     { v: 219, fecha: '25/12/2026', cosas: [
       'Las 17 decisiones y las 10 grandes obras de la campaña larga ya tienen su fuente comprobada; se han corregido varios textos, y donde queda duda se dice.'] },
     { v: 218, fecha: '25/12/2026', cosas: [
