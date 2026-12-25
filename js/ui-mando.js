@@ -283,9 +283,10 @@
     function libre() {   /* arriba se dejan 54 px más: los estandartes miden al menos 46 en pantalla (js/gfx/estandartes.js) */
       const r = id => { const e = $(id); return e && !e.hidden ? e.getBoundingClientRect() : null; };
       const ar = r('arriba'), ab = r('ficha');
-      let arriba = (ar ? ar.bottom + 8 : 60) + 54, abajo = ab && ab.height ? ab.top - 8 : alto - 80;
+      const bajo = alto < 480;   /* el móvil tumbado: poco alto, cada píxel cuenta */
+      let arriba = (ar ? ar.bottom + 8 : 60) + (bajo ? 26 : 54), abajo = ab && ab.height ? ab.top - 8 : alto - 80;
       if (!vertical) abajo = Math.min(abajo, alto - 160);   /* en horizontal, por encima de los botones de órdenes y las tarjetas (unos 150 px; aún no están pintados cuando se coloca la cámara) */
-      if (abajo - arriba < alto * 0.3) { arriba = alto * 0.12; abajo = alto * 0.8; }
+      if (abajo - arriba < alto * (bajo ? 0.2 : 0.3)) { arriba = alto * 0.12; abajo = alto * 0.8; }
       return { arriba, abajo, izq: 10, der: ancho - 10 };
     }
     function camaraInicial() {
@@ -308,6 +309,13 @@
         if (!q.atras && q.a >= L.arriba && q.b <= L.abajo && q.l >= L.izq && q.r <= L.der) { mejor = d; break; }
       }
       cam.d = mejor || D_MAX; enZ();
+      /* en el móvil, un ejército grande se veía como puntos, desde 750 m de alto: si no caben los dos de cerca, se empieza por el tuyo (el otro, en el mapa pequeño) */
+      if (!CON_RATON && cam.d > 560) {
+        const mio = us.filter(u => u.lado === 0), z = mio.map(u => -u.y).sort((a, b) => a - b), x = mio.map(u => u.x); if (!mio.length) return;
+        cam.d = 460; cam.x = (Math.min(...x) + Math.max(...x)) / 2; const zm = (z[0] + z[z.length - 1]) / 2, meta = L.arriba + 0.62 * (L.abajo - L.arriba);
+        let lo = -900, hi = 900; for (let k = 0; k < 40; k++) { cam.z = (lo + hi) / 2; ponCamara(); V3.set(cam.x, 0, zm).project(camara); if (V3.z > 1 || (1 - V3.y) / 2 * alto > meta) lo = cam.z; else hi = cam.z; }
+        ponCamara(); return;
+      }
       if (!CON_RATON || vertical) return;
       /* BT7: en el ordenador se empieza más cerca y más bajo, detrás de los tuyos, con el enemigo al fondo: se ven hombres y campo, no puntos */
       const lejosD = cam.d, zL = cam.z, xL = cam.x, mios = us.filter(u => u.lado === 0), ellos = us.filter(u => u.lado !== 0); if (!mios.length) return;

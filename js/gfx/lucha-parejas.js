@@ -25,12 +25,12 @@ const ATAQUES = {
   pica: [['pica_baja', 'bajo', 3], ['pica_alta', 'alto', 2.4]],
   lanza: [['estoca_alta', 'alto', 3], ['estoca_baja', 'bajo', 2.4], ['doble', 'alto', 1.4], ['garganta', 'alto', 1], ['lanza_pierna', 'pierna', 1.6], ['descarga', 'arriba', 2], ['lanza_corta', 'arriba', 3], ['embiste', 'escudo', 0.3], ['escudazo', 'escudo', 0.4]],
 };
-/* los que matan, y cómo se cae de cada uno */
+/* los que matan, y cómo se cae de cada uno. Solo los que entran sin cruzar el escudo del que cae: la descarga y la estocada con paso (abajo) lo atravesaban al caer él, y el golpe doble de lanza, al herir (contado el 25/12) */
 const MATAN = {
-  espada: [['garganta', 'alto', 2], ['estoca_baja', 'bajo', 2], ['tajo', 'cabeza', 1.5], ['descarga', 'cabeza', 2.5], ['entra_baja', 'bajo', 2], ['entra_alta', 'alto', 2]],
-  espada_paso: [['entra_alta', 'alto', 2], ['entra_baja', 'bajo', 3], ['descarga', 'cabeza', 2]],
+  espada: [['garganta', 'alto', 2], ['estoca_baja', 'bajo', 2], ['tajo', 'cabeza', 1.5], ['entra_alta', 'alto', 2]],
+  espada_paso: [['entra_alta', 'alto', 1]],
   pica: [['pica_baja', 'bajo', 2], ['pica_alta', 'alto', 2]],
-  lanza: [['garganta', 'alto', 4], ['estoca_alta', 'alto', 2.5], ['doble', 'alto', 1], ['descarga', 'alto', 2.5]],
+  lanza: [['garganta', 'alto', 4], ['estoca_alta', 'alto', 2.5]],
 };
 const CAE = { alto: ['muere1', 'muere3', 'muere1'], bajo: ['muere2', 'muere2', 'muere1'], cabeza: ['muere3', 'muere1', 'muere3'] };
 /* en qué segundo de cada respuesta está el escudo (o el cuerpo) listo para recibir */
@@ -38,7 +38,8 @@ const LISTO = { para_arriba: 0.2, desvia: 0.16, para_alta: 0.13, para_baja: 0.13
 /* dónde hiere el arma lo dice la altura a la que llega la punta: [desde qué altura, bit de la mancha de sangre (js/gfx/soldado.js), cómo lo acusa, por dónde
    se le abre antes el escudo]. Así la sangre sale donde toca, y ninguna herida entra a través del escudo */
 const HERIDA = [[1.4, 8, 'herido_cara', 'abre_abajo'], [1.12, 2, 'herido_brazo', 'abre_abajo'], [0.72, 4, 'herido_vientre', 'abre'], [-9, 1, 'herido_pierna', 'abre_arriba']];
-const heridaA = y => HERIDA.find(h => y >= h[0]), ABRE = 0.26;   /* s antes del golpe en que empieza a abrírsele el escudo */
+const heridaA = (y, k) => k === 'descarga' && y > 1.2 ? HERIDA[1] : HERIDA.find(h => y >= h[0]),   /* el tajo de arriba abajo, al hombro */
+  ABRE = 0.26;   /* s antes del golpe en que empieza a abrírsele el escudo */
 
 /* cfg: { talla, escala(f) → tamaño de la figura en el campo, clip(f, nombre) → { dur, llega, alcance } o null, lanza(f) → lleva lanza,
           pica(f) → lleva la sarisa a dos manos y va en falange; debe(f) → cuántos de los suyos tienen que caer aún, mata(f, quién, cómo) → true si cae } */
@@ -104,16 +105,16 @@ export function crearParejas(cfg) {
     let a = escoge(f, L0.filter(a => !hist.includes(a[0]))) || escoge(f, L0) || (prepara ? escoge(f, ATAQUES[arma].filter(cabe)) : null); if (!a) return false;
     let c = cfg.clip(f, a[0]); const pend = pendiente(g), grave = (g.nh || 0) >= HERIDAS;
     /* lo que puede entrar: nunca el primer golpe del asalto; más si el simulador debe bajas; al que ya está para caer, no se le hiere más: se defiende como puede */
-    const entraP = mata || grave || Tv - (g.du.tHer ?? -9) < 1.7 || (par && par.n < 2) || a[1] === 'escudo' || !c.alcance ? 0 : (esPica(f) || esPica(g) ? 0.3 : 0.27) + Math.min(0.4, 0.18 * Math.max(0, pend)) + (herido(g) ? 0.06 : 0), entra = azar(g) < entraP;
+    const entraP = mata || grave || Tv - (g.du.tHer ?? -9) < 1.7 || (par && par.n < 2) || a[1] === 'escudo' || a[0] === 'doble' || !c.alcance ? 0 : (esPica(f) || esPica(g) ? 0.3 : 0.27) + Math.min(0.4, 0.18 * Math.max(0, pend)) + (herido(g) ? 0.06 : 0), entra = azar(g) < entraP;
     /* ninguna herida repetida: ni al mismo hombre en el mismo sitio, ni la que este acaba de hacer a otro. Si toca, se cambia de golpe */
-    if (entra && !esPica(f)) { const bit = a => { const q = cfg.clip(f, a[0]); return q && q.alcance && a[1] !== 'escudo' ? heridaA(q.alcance[1])[1] : 0; }, ya = g.her || 0, otra = L => L.filter(a => { const b = bit(a); return b && !(b & ya) && b !== d.uh; });
+    if (entra && !esPica(f)) { const bit = a => { const q = cfg.clip(f, a[0]); return q && q.alcance && a[1] !== 'escudo' && a[0] !== 'doble' ? heridaA(q.alcance[1], a[0])[1] : 0; }, ya = g.her || 0, otra = L => L.filter(a => { const b = bit(a); return b && !(b & ya) && b !== d.uh; });
       if ((bit(a) & ya) || bit(a) === d.uh) { const b = escoge(f, otra(L0)) || escoge(f, L0.filter(a => bit(a) && !(bit(a) & ya))); if (b) { a = b; c = cfg.clip(f, a[0]); } } }
     const vel = (contra ? 1.1 : 0.94 + 0.14 * azar(f)) * (herido(f) ? 0.84 : 1); if (!c.llega) return false;
     d.ultimo = a[0]; hist.push(a[0]); if (hist.length > 2) hist.shift(); haz(f, a[0], Tv, vel, contra ? 0.1 : 0, 'arma'); const tL = Tv + (c.llega - (contra ? 0.1 : 0)) / vel;
     let r = azar(g), res, h = null;
     let cae = null; if (mata) { const L1 = CAE[a[1]] || CAE.alto, vis = ultimaCaida(d), L2 = L1.filter(k => k !== d.uc && k !== vis), L = L2.length ? L2 : L1; if (aPie) d.modo = suelo ? 'rodilla' : 'pie'; if (suelo) cuenta.remates = (cuenta.remates || 0) + 1; cae = suelo ? (azar(f) < 0.5 ? 'muere_r1' : 'muere_r2') : L[Math.floor(azar(f) * L.length)]; if (suelo && cae === (vis && /^muere_r/.test(vis) ? vis : d.uc)) cae = cae === 'muere_r1' ? 'muere_r2' : 'muere_r1'; d.uc = cae; res = 'cae'; libera(g); reserva.set(g.m, (reserva.get(g.m) || 0) + 1); }
     else if (prepara && a[1] === 'escudo') { res = 'tropieza'; if (!g.du.guarda) reserva.set(g.m, (reserva.get(g.m) || 0) + 1); g.du.guarda = tL + 0.3; }
-    else if (entra) { res = 'hiere'; h = heridaA(c.alcance[1]); d.uh = h[1]; if (!cfg.clip(g, h[2])) h = [h[0], h[1], 'encaja', '']; }
+    else if (entra) { res = 'hiere'; h = heridaA(c.alcance[1], a[0]); d.uh = h[1]; if (!cfg.clip(g, h[2])) h = [h[0], h[1], 'encaja', '']; }
     else if (esPica(g)) res = 'aguanta';
     else if (a[1] === 'escudo') res = r < (grave ? 0.85 : 0.65) ? 'tambalea' : 'aguanta';
     else if (a[1] === 'arriba') res = r < 0.72 ? 'para_arriba' : 'esquiva';
@@ -208,6 +209,7 @@ export function crearParejas(cfg) {
           const par = d.par && d.par === G.par ? d.par : null, e = !par ? 0 : s0 > 0 ? aparta(f, g, D, (f.x + g.x) / 2, (f.z + g.z) / 2, ux, uz, par, Tv) : par.esq || 0, qt = par && (par.esq || par.esv) ? 0.25 : 1, lb = la * qt + s0 * e, vb = va * qt + (par ? s0 * (par.esv || 0) * T : 0), cx = (f.x + g.x) / 2 + vb * ux + lb * uz, cz = (f.z + g.z) / 2 + vb * uz - lb * ux; mx = cx - ux * D / 2; mz = cz - uz * D / 2; }
         else { const h = G.rival, bx = h && h.du ? h.du.x - G.x : -ux, bz = h && h.du ? h.du.z - G.z : -uz, w = Math.atan2(bx, bz), l = giro(Math.atan2(f.x - G.x, f.z - G.z) - w) >= 0 ? 1 : -1, y = w + l * 0.95; mx = G.x + Math.sin(y) * D; mz = G.z + Math.cos(y) * D; }
       }
+      if (at && at.res === 'cae' && at.hecho && d.yaw != null && Tv < at.tL + 0.45) mira = d.yaw;   /* con el arma aún dentro del que cae no se gira a por otro: la hoja barría el escudo del muerto (examen del 25/12) */
       if (d.seg && !esPica(f)) for (const b of caidos) { if (Math.abs(b.x - mx) + Math.abs(b.z - mz) > 4 * T) continue; for (const p of b.p) { const ex = mx - p[0], ez = mz - p[1], w = Math.hypot(ex, ez) || 0.01, k = 0.62 * T - w; if (k > 0) { mx += ex / w * k; mz += ez / w * k; } } }   /* el que ayuda no se planta en un cuerpo */
       /* que dos compañeros no ocupen el mismo sitio */
       if (!esPica(f)) for (const h of filas[f.lado ? 1 : 0]) { if (h === f || h.est !== 0 || !h.du) continue; const ex = d.x - h.du.x, ez = d.z - h.du.z, e = Math.abs(ex) + Math.abs(ez); if (e > 2.4 * T) continue; const w = Math.hypot(ex, ez), hueco = 1.45 * T - w; if (hueco > 0) { const k = hueco * 1.8 / Math.max(0.05, w); mx += (w > 0.05 ? ex : (f.idx < h.idx ? 0.05 : -0.05)) * k; mz += ez * k; } }
@@ -228,7 +230,7 @@ export function crearParejas(cfg) {
           const lista = LISTO[at.res]; d.st = Tv > at.tL - 0.12 ? 'golpe' : 'arma';
           if (lista > 0 && !at.resp && Tv >= at.tL - lista) { at.resp = true; if (at.g.du.at && !at.g.du.at.hecho) { at.res = 'tambalea'; } else { if (at.g.du.at) at.g.du.at = null; haz(at.g, at.res, Tv, 1, Math.max(0, Tv - (at.tL - lista)), 'para'); } }
           /* al que van a herir o a matar, antes le ganan el escudo: se le va abajo, arriba o a un lado, y por ahí entra el arma */
-          if ((at.res === 'cae' || at.res === 'hiere') && !at.resp && Tv >= at.tL - ABRE && !esPica(at.g)) { at.resp = true; const k = at.res === 'hiere' ? at.h[3] : /^muere_r/.test(at.cae) ? '' : at.cae === 'muere1' ? 'abre_abajo' : 'abre'; if (k && cfg.clip(at.g, k)) { suelta(at.g); haz(at.g, k, Tv, 1, 0, 'para'); } }
+          if ((at.res === 'cae' || at.res === 'hiere') && !at.resp && Tv >= at.tL - ABRE && !esPica(at.g)) { at.resp = true; const k = at.res === 'hiere' ? at.h[3] : /^muere_r/.test(at.cae) ? '' : at.y > 1.2 ? 'abre_abajo' : 'abre'; if (k && cfg.clip(at.g, k)) { suelta(at.g); haz(at.g, k, Tv, 1, 0, 'para'); } }
           if (Tv >= at.tL) llega(f, at, Tv);
         }
         if (d.at && Tv >= d.at.fin) { d.at = null; d.st = 'guardia'; d.espera = Math.max(d.espera, Tv + 0.05 + 0.5 * azar(f) / (f.ritmo || 1)); }
