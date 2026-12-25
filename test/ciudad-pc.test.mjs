@@ -1,0 +1,62 @@
+/* Ciudad en ordenador (25/12/2026): lo que falló al jugar muchos meses seguidos, para que no vuelva. Sin pantalla.
+   Uso: node test/ciudad-pc.test.mjs */
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+import { readFileSync } from 'node:fs';
+const req = createRequire(import.meta.url), D = req('../js/data.js'), G = req('../js/game.js');
+const CI = await import('../js/ciudad.js'), NEC = await import('../js/necesidades.js'), AGRO = await import('../js/agricultura.js'), COMARCA = await import('../js/comarca.js');
+G.usarCiudad(CI); G.usarNecesidades(NEC); G.usarAgricultura(AGRO); G.usarComarca(COMARCA);
+let semilla = 7; Math.random = () => { semilla = (semilla + 0x6D2B79F5) >>> 0; let t = semilla; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+const bien = t => console.log('bien  ' + t);
+
+G.newGame('Prueba', 'mediterraneo', {}); G.autoVivo = false;
+const cid = G.capital(), c = () => G.state.cities[cid], E = () => G.ciudadE(cid);
+const llena = () => { for (const r of ['denarios', 'materiales', 'grano', 'hierro']) G.state.res[r] = 4000; };
+const pasa = n => { for (let i = 0; i < n; i++) { let g = 0; while (g++ < 9 && (G.state.pending.length || G.vivoInfo() || G.fiesta())) { if (G.state.pending.length) G.state.pending.length = 0; else if (G.vivoInfo()) G.dejarArder(G.vivoInfo().cid); else G.celebrar(false); } llena(); G.pasarEstacion(); } };
+const pon = id => { const s = G.mejorSitio(cid, id); assert.ok(s, 'hay sitio para ' + id); llena(); const r = G.colocar(cid, id, s[0], s[1]); assert.ok(r.ok, id + ': ' + r.motivo); };
+
+/* 1. los servicios llegan a las casas: el centro de una casa no toca la calle, y antes ninguna quedaba cubierta */
+pon('fuente'); pasa(3);
+{ const cob = E().barrios.map((b, i) => G.necBarrio(cid, i)).filter(Boolean); assert.ok(cob.some(x => x.cob.agua > 0.5), 'con fuentes, algún barrio tiene agua: ' + JSON.stringify(cob.map(x => x.cob.agua))); }
+bien('los servicios llegan a las casas por la calle más cercana');
+
+/* 2. un barrio no se subleva por algo que aún no se puede levantar */
+for (const n of NEC.NECESIDADES) assert.equal(typeof G.necAlAlcance(cid, n.id), 'boolean');
+bien('se sabe qué necesidad está ya al alcance del jugador');
+
+/* 3. la ficha de una obra dice lo mismo que pasa al ponerla */
+{ const i = G.piezaInfo(cid, 'fuente'); assert.ok(i.coste && i.est >= 1); G.state.res.denarios = G.state.res.materiales = 0; G.state.alm.denarios = G.state.alm.materiales = 0; assert.ok(G.piezaInfo(cid, 'fuente').falta, 'sin nada en el almacén dice qué falta'); llena(); }
+pon('granja'); while (G.huecosLibres(c()) > 0) pon('fuente');
+{ const i = G.piezaInfo(cid, 'fuente'), s = G.mejorSitio(cid, 'fuente'), r = G.colocar(cid, 'fuente', s[0], s[1]); assert.equal(r.ok, false); assert.equal(i.motivo, r.motivo); }
+pasa(2);
+bien('el motivo que se enseña es el mismo que impide la obra');
+
+/* 4. mover una pieza y la bendición del dios se guardan las dos (compartían letra en el diario) */
+{ const e = E().edificios.find(q => q.tipo === 'fuente' && !q.obra); let m = null;
+  for (let x = -200; x <= 200 && !m; x += 20) for (let z = -200; z <= 200 && !m; z += 20) { if (Math.hypot(x - e.x, z - e.z) < 30) continue; const r = G.moverPieza(cid, e.id, x, z); if (r.ok) m = [e.x, e.z]; }
+  assert.ok(m, 'la fuente se puede mover');
+  CI.bendecir(E(), 'fuego'); CI.bendecir(E(), 'crecida'); pasa(1);
+  const foto = () => JSON.stringify([CI.estado(E()), E().edificios.map(q => [q.id, q.tipo, q.x, q.z, q.mejora || 0]), E().bend || E().bendicion || null]), antes = foto();
+  G.importar(G.exportar()); assert.equal(foto(), antes, 'la ciudad vuelve igual al cargar');
+  const q = E().edificios.find(k => k.id === e.id); assert.deepEqual([q.x, q.z], m);
+  assert.equal(E().diario.filter(a => a.a === 'v' && a.q).length, 2); assert.equal(E().diario.filter(a => a.a === 'v' && !a.q).length, 1);
+  const E2 = CI.deDatos(CI.aDatos(E())); const q2 = E2.edificios.find(k => k.id === e.id); assert.deepEqual([q2.x, q2.z], m, 'también al rehacerla sin el juego'); }
+bien('mover y bendecir se guardan los dos');
+
+/* 5. el acueducto da agua, y queda apuntado en el diario */
+{ const e0 = E(); assert.ok(!e0.acu); assert.equal(CI.activarAcueducto(e0), true); assert.equal(CI.activarAcueducto(e0), false); assert.equal(e0.diario.filter(a => a.a === 'r').length, 1);
+  G.importar(G.exportar()); assert.equal(E().acu, true); }
+bien('el acueducto se estrena una vez y se guarda');
+
+/* 6. las casas de los vecinos no se comen los últimos materiales; se puede parar del todo */
+{ G.fondoVecinos(cid, false); assert.equal(c().sinFondo, true); G.fondoVecinos(cid, true); assert.ok(!c().sinFondo); assert.ok(D.RESERVA_OBRAS > 0); }
+bien('el fondo de los vecinos se para y se vuelve a abrir');
+
+/* 7. los motivos de la felicidad suman la felicidad, también con jardines */
+{ llena(); if (!E().abiertas.includes('jardin')) E().abiertas.push('jardin'); const a = G.verdeDe(c()); if (G.huecosLibres(c()) > 0) { pon('jardin'); pasa(2); assert.ok(G.verdeDe(c()) > a, 'un jardín acabado da felicidad'); } const m = G.felicidadMotivos(c()); assert.ok(Math.abs(Math.max(0, Math.min(100, m.base + m.motivos.reduce((s, x) => s + x.d, 0))) - m.total) <= 2, JSON.stringify(m)); }
+bien('jardines y parques dan felicidad y se dice');
+
+/* 8. la página de ordenador trae lo que hace falta para que el legado libre una batalla (sin ello, el primer ataque paraba la partida) */
+{ const h = readFileSync(new URL('../ciudad-pc.html', import.meta.url), 'utf8'); for (const f of ['maniobra', 'guerra', 'tacticas', 'tropas', 'simulador', 'batalla-rapida', 'pizarra']) assert.ok(h.includes('js/' + f + '.js"'), 'ciudad-pc.html carga ' + f); }
+bien('la página carga los guiones de la batalla');
+console.log('\nTodo bien (ciudad en ordenador)');

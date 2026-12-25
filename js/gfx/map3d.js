@@ -1,5 +1,6 @@
 /* AQVILA — mapa de campaña en 3D: relieve del Mediterráneo, ciudades, rutas y ejércitos en marcha */
 import { MiniMapa } from './mapa-mini.js';   // MAPAS-3: el minimapa común
+import { pasoRueda, sueloBajo } from './mapa-manejo.js';   // MAPAS-7: ratón y teclado
 import { THREE, uTime, unitGeometry, unitMaterial } from './models.js';
 import { staticMesh, getStatic, CULTURA, staticInstancedVacio } from './statics.js';
 import COSTA from '../../assets/mapa/costa.js';
@@ -806,7 +807,7 @@ export class MapView3D {
      que estás y el encuadre de la cámara. Se abre y se cierra desde la hoja «Guerra». Tocarlo lleva a esa zona (como los nombres de zona
      de C6). Solo se repinta si está abierto, cuatro veces por segundo; no añade nada a la escena 3D. */
   miniCrear() {   // MAPAS-3: la pieza es la común (js/gfx/mapa-mini.js); aquí solo se le da el mundo, el fondo y qué hacer al tocarlo
-    this.mm = new MiniMapa(this.host, { titulo: 'Mare Nostrum', pista: 'Toca una zona para ir', fondo: () => this.miniFondo(), mundo: [OX, OZ, ANCHO, ALTO],
+    this.mm = new MiniMapa(this.host, { titulo: 'Mare Nostrum', pista: 'Pincha o arrastra para ir', fondo: () => this.miniFondo(), mundo: [OX, OZ, ANCHO, ALTO],
       alTocar: (x, z) => this.opts.alTocarMini ? this.opts.alTocarMini(x, z) : this.irMinimapa(x, z), alCerrar: () => this.minimapa(false) });
     this.mini = this.mm.el; this.miniCv = this.mm.cv; this.miniOn = false;
   }
@@ -827,7 +828,7 @@ export class MapView3D {
   }
   /* MAPAS-3: encuadre = las cuatro esquinas de lo que se ve, en unidades de este mapa; si no se da, las de esta cámara (con Grecia de
      cerca, mapa-partida.js le pasa las del mapa de Grecia) */
-  miniPinta(state, encuadre) {
+  miniPinta(state, encuadre, titulo) {
     const st = this.esc, q = { puntos: [], recuadros: [] };
     if (st.zona) {   // la zona en la que estás: recuadro dorado alrededor de sus ciudades
       let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (const id of this.zonaCiudades(st.zona, state)) { const c = this.cities[id]; x0 = Math.min(x0, c.x); x1 = Math.max(x1, c.x); z0 = Math.min(z0, c.z); z1 = Math.max(z1, c.z); }
@@ -841,18 +842,15 @@ export class MapView3D {
         const k = dd.y < -1e-3 ? Math.min(-o.y / dd.y, lim) : lim; encuadre.push([o.x + dd.x * k, o.z + dd.z * k]);
       }
     }
-    q.encuadre = encuadre; q.titulo = st.zona ? D.ZONAS[st.zona].n : 'Mare Nostrum';
+    q.encuadre = encuadre; q.titulo = titulo || (st.zona ? D.ZONAS[st.zona].n : 'Mare Nostrum');
     this.mm.pinta(q);
   }
-  /* tocar el minimapa: la zona de la ciudad más cercana (C6); fuera de las zonas, la cámara se desliza hasta allí */
+  /* MAPAS-7: pinchar en el minimapa lleva la cámara justo ahí (antes, a la zona entera, y dentro de la misma zona no hacía nada). Desde
+     Mare Nostrum se acerca hasta ver una región; si ya estabas cerca, se mantiene la altura. */
   irMinimapa(x, z) {
-    const st = this.esc, c = this.c, state = G.state; if (!state || st.entrando) return;
-    let best = null, bd = 9; for (const id in this.cities) { if (!state.cities[id]) continue; const k = this.cities[id], d = Math.hypot(k.x - x, k.z - z); if (d < bd) { bd = d; best = id; } }
-    const zona = best && D.zonaDe(best);
-    if (G.regionId() === 'mediterraneo' && zona) {
-      if (zona === st.zona) return; const base = st.pila[0];
-      this.entrarZona(zona); if (base) st.pila = [base];   // «volver» sigue llevando a Mare Nostrum
-    } else st.anim = { d: 0.6, de: { x: c.x, z: c.z, dist: c.dist }, a: { x: x, z: z, dist: Math.min(c.dist, this.umbralMare() * 0.6) } };
+    const st = this.esc, c = this.c; if (!G.state || st.entrando) return;
+    st.aRoma = undefined; this.zoomA = null; st.zona = null; st.pila = [];
+    st.anim = { d: 0.35, de: { x: c.x, z: c.z, dist: c.dist }, a: { x: x, z: z, dist: Math.min(c.dist, this.umbralMare() * 0.4) } };
     this.miniT = -1;
   }
 
@@ -1233,7 +1231,7 @@ export class MapView3D {
     if (W && Hh && (W !== this.mW || Hh !== this.mH)) { this.mW = W; this.mH = Hh; this.ajustarMare(); }   // C8: el encuadre de Mare Nostrum sigue al tamaño real
     const cpos = this.cam.position, alc = this.alcance, place = (el, x, y, z) => { if (alc && Math.hypot(x - cpos.x, y - cpos.y, z - cpos.z) > alc) { el.style.display = 'none'; return; } v.set(x, y, z).project(this.cam); if (v.z > 1 || v.x < -1.2 || v.x > 1.2 || v.y < -1.2 || v.y > 1.2) { el.style.display = 'none'; return; } el.style.display = ''; el.style.transform = 'translate(' + ((v.x + 1) / 2 * W).toFixed(1) + 'px,' + ((1 - v.y) / 2 * Hh).toFixed(1) + 'px) translate(-50%,-100%)'; };
     if (this.labels.scrollLeft || this.labels.scrollTop) { this.labels.scrollLeft = 0; this.labels.scrollTop = 0; }
-    this.escalon(state, dt, place);
+    this._zoomSuave(dt); this.escalon(state, dt, place);
     if (this.miniOn && (this.miniT < 0 || this.t - this.miniT > 0.25)) { this.miniT = this.t; this.miniPinta(state); }   // C18
     const mare = this.esc.mare;
     this.alDiaMundo();
@@ -1242,7 +1240,7 @@ export class MapView3D {
       if (!ver) { q.grp.visible = false; q.el.style.display = 'none'; continue; }
       q.grp.visible = true; q.ring.visible = true; q.ring.rotation.z = this.t * 0.8; q.ring.scale.setScalar(k.estado === 'pendiente' ? 1 + 0.12 * Math.sin(this.t * 4) : 1);
       q.grp.scale.setScalar(k.estado === 'libre' ? 1 : 1.15);
-      if (q.est !== k.estado) { q.est = k.estado; q.flag.color.set(k.estado === 'libre' ? '#e9c063' : k.estado === 'camino' ? '#9aa4b0' : '#7fd060'); q.el.dataset.est = k.estado; q.em.textContent = k.estado === 'libre' ? D.COLONIAS[id].anio + ' a.C.' : k.estado === 'camino' ? 'colonos en camino' : '¡funda aquí!'; }
+      if (q.est !== k.estado) { q.est = k.estado; q.flag.color.set(k.estado === 'libre' ? '#e9c063' : k.estado === 'camino' ? '#9aa4b0' : '#7fd060'); q.el.dataset.est = k.estado; q.em.textContent = k.estado === 'libre' ? 'sin fundar' : k.estado === 'camino' ? 'colonos en camino' : '¡funda aquí!'; }
       q.el.classList.toggle('sel', sel === id); place(q.el, q.x, q.grp.position.y + q.top, q.z); if (mare) q.el.style.display = 'none';
     }
     for (const id in this.monumentos) {   // C9: nombre del monumento solo de cerca; el fuego del Faro parpadea
@@ -1354,8 +1352,9 @@ export class MapView3D {
     todos.sort((m, n) => m.p - n.p || m.r.top - n.r.top);
     const puestos = [], choca = (r, dy) => puestos.some(q => r.left < q.right && r.right > q.left && r.top + dy < q.bottom && r.bottom + dy > q.top);
     for (const o of todos) {
-      const h = o.r.height + 2; let dy = 0;
-      for (const k of [0, -1, 1, -2, 2, -3, 3]) { dy = k * h; if (!choca(o.r, dy)) break; }
+      const h = o.r.height + 2; let dy = 0, cabe = false;
+      for (const k of o.p === 3 ? [0, -1, 1] : [0, -1, 1, -2, 2, -3, 3]) { dy = k * h; if (!choca(o.r, dy)) { cabe = true; break; } }
+      if (!cabe && o.p === 3) { o.e.style.display = 'none'; continue; }   // MAPAS-7: una colonia sin fundar nunca tapa a una ciudad: sale al acercarse
       if (dy) o.e.style.transform += ' translateY(' + dy.toFixed(0) + 'px)';
       puestos.push({ left: o.r.left, right: o.r.right, top: o.r.top + dy, bottom: o.r.bottom + dy });
     }
@@ -1382,7 +1381,7 @@ export class MapView3D {
   restaurar() { const v = this.vuelta, st = this.esc; st.entrando = false; if (!v) return; this.c.x = v.x; this.c.z = v.z; this.c.dist = v.dist; st.zona = v.zona; st.pila = v.pila; this.vuelta = null; st.dentro = true; this.clamp(); }
   /* al acercar a mano sobre una ciudad propia (pellizco libre) se entra sola; se rearma al alejarse */
   autoEntrada() {
-    const st = this.esc, c = this.c; if (st.anim || st.entrando || !this.opts.puedeEntrar) return;
+    const st = this.esc, c = this.c; if (st.anim || st.entrando || !this.opts.puedeEntrar || this.sinAuto) return;   // sinAuto (MAPAS-7): aquí toma el relevo el mapa de cerca
     if (c.dist > ZOOM_CIUDAD * 1.3) { st.dentro = false; return; }
     if (st.dentro || c.dist >= ZOOM_CIUDAD) return;
     for (const id in this.cities) { const k = this.cities[id]; if (k.grp.visible && Math.hypot(k.x - c.x, k.z - c.z) < 5 && this.opts.puedeEntrar(id)) { this.entrarCiudad(id); return; } }
@@ -1435,7 +1434,24 @@ export class MapView3D {
   /* Centra y acerca la cámara según la ficha de la región (lon, lat, zoom) */
   encuadre() { const r = G.region(), cm = r && r.camara; if (!cm) return; const p = D.proj(cm.lon, cm.lat); this.c.x = p[0] * K; this.c.z = p[1] * K; this.c.dist = 46 * (cm.zoom || 1); this.clamp(); }
   center(id) { const p = G.pos(id); this.c.x = p[0] * K; this.c.z = p[1] * K; this.clamp(); }
-  zoom(f) { this.c.dist /= f; this.clamp(); }
+  zoom(f) { this.c.dist /= f; this.zoomA = null; this.clamp(); }
+  /* MAPAS-7: mover la vista tantos píxeles de pantalla (teclado) */
+  mover(dx, dy) { const c = this.c, k = 2 * c.dist * Math.tan(this.cam.fov * Math.PI / 360) / (this.host.clientHeight || 1); const x = dx * k, z = dy * k / Math.sin(c.pitch), a = this.zoomA; this.esc.anim = null; this.esc.aRoma = undefined; if (a) { a.gx += x; a.gz += z; } c.x += x; c.z += z; this.clamp(); }
+  /* sube la cámara con suavidad hasta esa distancia, sobre el mismo sitio; las teclas siguen moviendo mientras tanto */
+  alejarA(d) { const r = this.cv.getBoundingClientRect(); this.esc.anim = null; this.zoomA = { d, x: r.left + r.width / 2, y: r.top + r.height / 2, gx: this.c.x, gz: this.c.z }; }
+  /* punto del suelo bajo el ratón, desde el centro de la vista */
+  _suelo(cx, cy) { const r = this.cv.getBoundingClientRect(); return sueloBajo(cx - r.left, cy - r.top, r.width || 1, r.height || 1, this.c, this.cam.fov); }
+  /* MAPAS-7: la rueda acerca hacia lo que hay bajo el ratón, y suave: cada muesca suma a la distancia pedida y la cámara la alcanza en unos cuadros */
+  _rueda(e) {
+    e.preventDefault(); const st = this.esc, c = this.c, D = this.mareD || 330; if (st.entrando) return;
+    st.anim = null; st.aRoma = undefined; st.aMano = performance.now(); const a = this.zoomA, g = this._suelo(e.clientX, e.clientY);
+    this.zoomA = { d: Math.max(14, Math.min(D, (a ? a.d : c.dist) * pasoRueda(e))), x: e.clientX, y: e.clientY, gx: c.x + g[0], gz: c.z + g[1] };
+  }
+  _zoomSuave(dt) {
+    const a = this.zoomA, c = this.c; if (!a) return; const f = 1 - Math.exp(-dt * 14), fin = Math.abs(a.d - c.dist) < c.dist * 0.004;
+    c.dist = fin ? a.d : c.dist + (a.d - c.dist) * f; this.esc.aMano = performance.now(); this.clamp();   // clamp pone también la inclinación de esa altura
+    const g = this._suelo(a.x, a.y); c.x = a.gx - g[0]; c.z = a.gz - g[1]; this.clamp(); if (fin) this.zoomA = null;
+  }
   /* C8 · límites de la cámara. La distancia máxima es la de Mare Nostrum (el núcleo del Mediterráneo llena el alto útil); el centro
      no deja ver más de un margen corto de pergamino fuera del mundo. C9: el mundo pasa del núcleo (160×80) al marco ancho (ANCHO×ALTO),
      así que de lejos también se arrastra arriba y abajo (Galia del norte, Egipto); el alto visible se estima con el de Mare Nostrum. */
@@ -1460,17 +1476,25 @@ export class MapView3D {
     this.mareD = d; this.mareZ = (a + b) / 2; this.clamp();
   }
   bind() {
-    const P = new Map(), cv = this.cv; let st = null;
-    cv.addEventListener('pointerdown', e => { this.esc.anim = null; cv.setPointerCapture(e.pointerId); P.set(e.pointerId, [e.clientX, e.clientY]); if (P.size === 1) st = { mv: 0, d: 0 }; else if (st) { st.mv = 99; st.d = 0; } });
-    cv.addEventListener('pointermove', e => {
-      if (!P.has(e.pointerId)) return; const pr = P.get(e.pointerId), dx = e.clientX - pr[0], dy = e.clientY - pr[1]; P.set(e.pointerId, [e.clientX, e.clientY]);
-      if (P.size === 1 && st) { this.esc.aRoma = undefined; st.mv += Math.abs(dx) + Math.abs(dy); const k = this.c.dist * 0.0019; this.c.x -= dx * k; this.c.z -= dy * k * 1.25; }
-      else if (P.size === 2 && st) { const v = [...P.values()], d = Math.hypot(v[0][0] - v[1][0], v[0][1] - v[1][1]); if (st.d) { this.c.dist *= st.d / d; this.esc.aMano = performance.now(); } st.d = d; }
+    /* MAPAS-7: el gesto puede empezar encima de un nombre (la rueda y el arrastre también valen ahí). Solo cuando el ratón se ha movido se
+       queda el gesto el mapa; si no, el clic es del nombre. Botón izquierdo: elegir y arrastrar; el del medio y el derecho: solo arrastrar. */
+    const P = new Map(), cv = this.cv, cajas = [cv, this.labels]; let st = null; cv.style.cursor = 'grab';
+    const baja = e => { this.esc.anim = null; this.esc.aRoma = undefined; this.zoomA = null; const enNombre = e.currentTarget !== cv; if (!enNombre) cv.setPointerCapture(e.pointerId); P.set(e.pointerId, [e.clientX, e.clientY]); if (P.size === 1) st = { mv: 0, d: 0, nombre: enNombre, elige: e.button === 0 && !enNombre }; else if (st) { st.mv = 99; st.d = 0; } };
+    const mueve = e => {
+      if (!P.has(e.pointerId)) return; const pr = P.get(e.pointerId), dx = e.clientX - pr[0], dy = e.clientY - pr[1];
+      if (e.pointerType === 'mouse' && !e.buttons) { P.delete(e.pointerId); return; }   // se soltó fuera, sin aviso
+      P.set(e.pointerId, [e.clientX, e.clientY]);
+      if (P.size === 1 && st) {
+        const c = this.c; st.mv += Math.abs(dx) + Math.abs(dy); if (st.nombre && st.mv >= 6) { st.nombre = false; try { cv.setPointerCapture(e.pointerId); } catch (x) {} } if (st.nombre) return;
+        /* el suelo cogido se queda bajo el ratón (antes el mapa corría al doble que la mano); cerca del horizonte, un tope para que no salte */
+        const a = this._suelo(pr[0], pr[1]), b = this._suelo(e.clientX, e.clientY), tope = c.dist * 0.006 * (Math.abs(dx) + Math.abs(dy)), t = v => Math.max(-tope, Math.min(tope, v));
+        cv.style.cursor = 'grabbing'; c.x += t(a[0] - b[0]); c.z += t(a[1] - b[1]);
+      } else if (P.size === 2 && st) { const v = [...P.values()], d = Math.hypot(v[0][0] - v[1][0], v[0][1] - v[1][1]); if (st.d) { this.c.dist *= st.d / d; this.esc.aMano = performance.now(); } st.d = d; }
       this.clamp();
-    });
+    };
     const up = e => {
-      if (!P.has(e.pointerId)) return; P.delete(e.pointerId);
-      if (st && st.mv < 10 && e.type === 'pointerup' && !P.size) {
+      if (!P.has(e.pointerId)) return; P.delete(e.pointerId); if (!P.size) cv.style.cursor = 'grab';
+      if (st && st.elige && st.mv < 10 && e.type === 'pointerup' && !P.size) {
         const rc = cv.getBoundingClientRect(), ray = new THREE.Raycaster(); ray.setFromCamera(new THREE.Vector2((e.clientX - rc.left) / rc.width * 2 - 1, -((e.clientY - rc.top) / rc.height) * 2 + 1), this.cam);
         const o = ray.ray.origin, d = ray.ray.direction, k = (0.3 - o.y) / d.y, x = o.x + d.x * k, z = o.z + d.z * k; let best = null, bd = 2.6;
         for (const id in this.cities) { const c = this.cities[id], dd = Math.hypot(c.x - x, c.z - z); if (dd < bd) { bd = dd; best = id; } }
@@ -1479,8 +1503,7 @@ export class MapView3D {
       }
       if (!P.size) st = null; else if (st) st.d = 0;
     };
-    cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
-    cv.addEventListener('wheel', e => { this.esc.aMano = performance.now(); this.c.dist *= e.deltaY > 0 ? 1.1 : 0.9; this.clamp(); e.preventDefault(); }, { passive: false });
+    for (const q of cajas) { q.addEventListener('pointerdown', baja); q.addEventListener('pointermove', mueve); q.addEventListener('pointerup', up); q.addEventListener('pointercancel', up); q.addEventListener('contextmenu', e => e.preventDefault()); q.addEventListener('wheel', e => this._rueda(e), { passive: false }); }
   }
   resize() { const w = this.host.clientWidth || 1, h = this.host.clientHeight || 1; this.r.setSize(w, h, false); this.cam.aspect = w / h; this.cam.fov = w < h ? 50 : 36; this.cam.updateProjectionMatrix(); this.pitchBajo = Math.max(0.2, this.cam.fov * Math.PI / 360 - 0.09); this.ajustarMare(); }
 }

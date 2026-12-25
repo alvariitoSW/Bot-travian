@@ -1528,10 +1528,10 @@ function cpMotivos(l, n) {
   return '<div class="cp-mot">' + l.slice(0, n || l.length).map(x => '<div class="' + (x.d > 0 ? 'mas' : 'menos') + '"><span>' + esc(x.t) + '</span><b>' + (x.d > 0 ? '+' : '−') + Math.abs(x.d) + '</b></div>').join('') + '</div>';
 }
 // CE6: los bandos del Senado (familia, escaños, humor y lo que piden); los que aún no han entrado, al pie
-// RC1-F / SV3: aviso o guerra civil en curso, arriba del Senado: una línea que lleva a su escena (allí se decide)
+// RC1-F / SV3: aviso o crisis en curso, arriba del Senado: una línea que lleva a su escena (allí se decide)
 function civilHtml() {
   const c = G.civilEstado && G.civilEstado(); if (!c) return '';
-  return '<button class="sv-civil" data-act="sent" data-v="civil">' + (c.fase === 'aviso' ? 'Los ' + esc(c.fam) + ' amenazan · ' + c.quedan + (c.quedan === 1 ? ' mes' : ' meses') : 'Guerra civil: los ' + esc(c.fam) + ' se alzan · decide') + '</button>';   // SV3: aviso corto; la escena y la decisión, en la pestaña de la guerra civil
+  return '<button class="sv-civil" data-act="sent" data-v="civil">' + (c.fase === 'aviso' ? esc(c.crisis.n) + ' · ' + c.quedan + (c.quedan === 1 ? ' mes' : ' meses') : esc(c.crisis.n) + ' · decide') + '</button>';   // SV3: aviso corto; la escena y la decisión, en la pestaña de la crisis
 }
 // RC1-A: la fama de Roma, en dos líneas: el nivel y lo que da y cuesta
 function famaHtml() {
@@ -1750,12 +1750,12 @@ const SEN_X = ['edictos', 'fama', 'civil', 'familia'];   // SV1: partes del Sena
 function viewSenado() {
   const sala = G.senadoSala && G.senadoSala(), t = SEN_T.some(x => x[0] === UI.senT) || SEN_X.includes(UI.senT) ? UI.senT : 'hoy';
   if (t === 'hoy' && sala) return viewSala(sala);   // SN2: con votación abierta, la sala
-  if (SEN_X.includes(t)) {   // SV1: edictos, fama y guerra civil, desde el Foro (el aspecto nuevo llega en SV3)
+  if (SEN_X.includes(t)) {   // SV1: edictos, fama y crisis, desde el Foro (el aspecto nuevo llega en SV3)
     const c = S().cities[UI.city], pie = '</div><div class="ro-palo"></div></div>';
     let o = '<div class="ro ro-sen"><div class="ro-palo"></div><div class="ro-papiro sn sen-' + t + '">' + senTabs(t, !!sala);
     if (t === 'edictos') o += c && c.owner === 'roma' && D.EDICTOS ? SVA.edictosVista({ E: D.EDICTOS, puesto: c.ed || '', espera: G.edictoEspera(c), usados: G.edictosUsados(), max: G.famaRoma ? G.famaRoma().edictos : 0, ciudad: D.CITIES[UI.city].n }) : '<div class="empty sn-nada">Elige una ciudad tuya.</div>';
     if (t === 'fama') { const F = G.famaRoma && G.famaRoma(); o += F && F.n ? SVA.famaVista(F, D.FAMA) : '<div class="empty sn-nada">Roma aún no tiene fama.</div>'; }
-    if (t === 'civil') { const cv = G.civilEstado && G.civilEstado(); o += cv ? SVA.civilVista(cv, D.CIVIL) : '<div class="empty sn-nada">Ninguna familia amenaza con alzarse.</div>'; }
+    if (t === 'civil') { const cv = G.civilEstado && G.civilEstado(); o += cv ? SVA.civilVista(cv, D.CIVIL) : '<div class="empty sn-nada">Roma está tranquila: ninguna crisis a la vista.</div>'; }
     if (t === 'familia') o += svFamilia() || '<div class="empty sn-nada">Esa casa aún no está en el Senado.</div>';
     return o + pie;
   }
@@ -1837,7 +1837,7 @@ function sheetSitio(id) {
   const K = G.COLONOS, coste = D.POP_ICON + ' ' + K.pop + ' · ' + coste5({ grano: K.grano, denarios: K.denarios });
   let h = '<button class="x" data-act="unsel" aria-label="Cerrar la ficha">✕</button><h3>' + esc(d.n) + '<span class="tagf" style="background:#8a6a2c">' + (TIPO_COL[d.tipo] || 'Colonia') + '</span></h3><p>' + esc(d.h) + '</p>';
   { const T = D.TERRENOS && D.TERRENOS[D.terrenoDe(id)]; if (T) h += '<span class="stat">⛰️ ' + esc(T.n) + '</span><p>' + esc(T.d) + '</p>'; }
-  h += '<span class="stat">📜 Fundada en ' + d.anio + ' a.C.</span><span class="stat">🏛️ ' + (k.estado === 'libre' ? 'Sitio libre' : k.estado === 'camino' ? 'Colonos en camino' : 'Colonos esperando') + '</span>';
+  h += '<span class="stat">📜 En la historia, colonia desde el ' + d.anio + ' a.C.</span><span class="stat">🏛️ ' + (k.estado === 'libre' ? 'Sitio libre' : k.estado === 'camino' ? 'Colonos en camino' : 'Colonos esperando') + '</span>';
   h += '<div class="acts">';
   if (k.estado === 'libre') {
     h += '<label class="orig"><span>Salen de</span><select id="col-desde" aria-label="Ciudad de origen de los colonos">' + orig.map(o => '<option value="' + o + '"' + (o === UI.colDesde ? ' selected' : '') + '>' + esc(D.CITIES[o].n) + ' · ' + llegaEn(G.llegada(s.t + G.travel(o, id, false))) + '</option>').join('') + '</select></label>';
@@ -1907,7 +1907,7 @@ function renderSheet() {
   const src = G.neighbors(id).filter(n => s.cities[n].owner === 'roma'), inc = s.marches.filter(m => m.to === id && !m.sitio), esp = s.marches.filter(m => m.sitio && m.from === id), sal = c.owner === 'roma' ? G.salidasPosibles(id, G.heroAvailable(id)) : [];
   const key = esp.map(m => m.id + (m.postura || '')).join() + sal.map(x => x.m.id).join() + id + c.owner + G.rutasAbiertas().length + JSON.stringify(c.units) + src.join() + inc.map(m => m.id + G.turnosFaltan(m)).join();
   if (key === UI.sheetKey && !sh.hidden) return; UI.sheetKey = key;
-  let h = '<button class="x" data-act="unsel">✕</button><h3>' + d.n + '<span class="tagf" style="background:' + f.col + '">' + (mine && id === 'roma' && G.polis() ? 'tu polis' : f.n === d.n ? 'polis rival' : f.n) + '</span></h3><p>' + esc(d.h) + '</p>';
+  let h = '<button class="x" data-act="unsel">✕</button><h3>' + d.n + '<span class="tagf" style="background:' + f.col + '">' + (mine && id === 'roma' && G.polis() ? 'tu polis' : mine ? 'tu ciudad' : f.n === d.n ? 'polis rival' : f.n) + '</span></h3><p>' + esc(d.h) + '</p>';
   h += '<span class="stat">🧱 ' + (id === 'roma' && mine && G.faseMuralla(c) === 1 ? 'Muralla vieja de toba' : FASE_MURALLA[G.faseMuralla(c)]) + ' · Defensa ' + G.nivelMuralla(c) + '</span><span class="stat">💰 ' + '★'.repeat(c.w || d.w) + '</span><span class="stat">⚔ Fuerza ' + G.power(c.units) + '</span>' + ((id === 'roma' ? G.polisFicha() : d.griega && D.POLIS[id]) ? (pf => '<span class="stat">Lujo: ' + (D.ESPECIAL[d.esp] ? D.ESPECIAL[d.esp].i + ' ' : '') + esc(pf.lujoN) + ' (' + esc(pf.lujoDe) + ')' + (D.ESPECIAL[d.esp] ? ' · ' + esc(D.ESPECIAL[d.esp].d) : '') + '</span>')(id === 'roma' ? G.polisFicha() : D.POLIS[id]) : D.ESPECIAL[d.esp] ? '<span class="stat">Bien: ' + D.ESPECIAL[d.esp].i + ' ' + D.ESPECIAL[d.esp].n + '</span>' : '');   // PN3c/PN3d: las 8 polis (la tuya y las rivales) dicen su lujo y qué da, con el mismo formato
   { const tr = G.rutasAbiertas().find(r => r.b === id && r.f !== 'roma'); if (tr) h += '<span class="stat">⚖️ Tratado de comercio con Roma</span>'; }
   h += '<div class="units">' + (Object.keys(c.units).filter(k => c.units[k] > 0).map(k => '<span>' + D.UNITS[k].n + ' <b>' + c.units[k] + '</b></span>').join('') || '<span>Sin guarnición</span>') + '</div>';
@@ -2164,7 +2164,7 @@ document.addEventListener('click', function (e) {
     case 'skill': if (G.skill(v)) render(); break;
     case 'ev': { const ev = D.EVENTS[+v]; carta('<div class="yr">' + ev.y + ' A.C.</div><h2>' + esc(ev.t) + '</h2><p>' + esc(ev.x) + '</p>' + licHtml(ev) + '<div class="acts"><button class="btn" data-act="close">Cerrar</button></div>'); break; }
     case 'zoom': if (UI.map) UI.map.zoom(+v); break;
-    case 'home': if (UI.map) UI.map.center(s.hero.city || 'roma'); break;
+    case 'home': if (UI.map) UI.map.center(s.hero.city || 'roma'); if (UI.hoja) hojaCierra(); break;   // MAPAS-7: la hoja se quedaba abierta tapando el mapa
     case 'unsel': UI.sel = null; renderSheet(); break;
     case 'goto': UI.city = v; setTab('city'); break;
     case 'goport': { closeModal(); UI.city = v; const E = G.ciudadE(v), e = E && E.edificios.find(q => q.tipo === 'muelle'); UI.bsel = e ? { k: 'pieza', id: e.id, x: e.x, z: e.z } : null; setTab('city'); break; }

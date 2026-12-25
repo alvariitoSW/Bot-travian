@@ -1,4 +1,4 @@
-/* AQVILA — RC1: ideas del estudio de campaña, política y saber (manías, poder que rinde, saber que gobierna, edicto de concordia, fama de Roma, guerra civil). node test/rc1.test.js */
+/* AQVILA — RC1: ideas del estudio de campaña, política y saber (manías, poder que rinde, saber que gobierna, edicto de concordia, fama de Roma, crisis). node test/rc1.test.js */
 const assert = require('assert');
 const D = require('../js/data.js'), G = require('../js/game.js');
 let n = 0, mal = 0;
@@ -93,7 +93,7 @@ t('A: con poca fama no caben más edictos que los que da su nivel', () => {
   assert.strictEqual(ok, Math.min(tope, mis.length)); const libre = mis.find(id => !s.cities[id].ed); if (libre) assert(/edictos a la vez/.test(G.setEdicto(libre, 'feria').motivo));
 });
 
-// ---- F: guerra civil con aviso ----
+// ---- F: crisis con aviso ----
 const peligro = (s, b) => { const q = s.senado; s.t = 200; s.fama = { vic: 40, nivel: 6 }; q.bandos = Array.from(new Set(q.bandos.concat([b]))); for (const x of q.bandos) { q.humor[x] = 60; q.escanos[x] = 3; } q.humor[b] = 10; q.escanos[b] = 20; q.familia = 3; q.manias = {}; for (const x of q.bandos) q.manias[x] = 'juegos'; };
 const estacion = (s, b) => { const q = s.senado; if (b) { for (const x of q.bandos) q.escanos[x] = 3; q.escanos[b] = 20; q.familia = 3; } q.turnoVista = -9; G.senadoEstacion(); };   // la sala recalcula los escaños: se vuelven a poner
 t('F: sin fama alta, o en los primeros años, no hay peligro', () => {
@@ -103,7 +103,7 @@ t('F: sin fama alta, o en los primeros años, no hay peligro', () => {
 });
 t('F: primero un aviso; si se calman, se acaba; si siguen un año, estalla la lucha por Roma y se decide', () => {
   const s = nueva(); peligro(s, 'mil'); for (const id of G.myCities()) s.cities[id].units = { hastati: 1000 };
-  estacion(s); assert.strictEqual(G.civilEstado().fase, 'aviso'); assert(s.log.some(x => /guerra civil/.test(x.x)));
+  estacion(s); assert.strictEqual(G.civilEstado().fase, 'aviso'); assert(s.log.some(x => x.x.includes(D.CRISIS.mil.n) && /un año/.test(x.x))); assert(!s.log.some(x => /guerra civil/i.test(x.x)), 'H1: ya no se habla de guerra civil');
   s.senado.humor.mil = 70; estacion(s); assert.strictEqual(G.civilEstado(), null, 'se calman');
   peligro(s, 'mil'); estacion(s); s.t += D.CIVIL.aviso; s.senado.humor.mil = 10; estacion(s, 'mil');
   const c = G.civilEstado(); assert(c && c.fase === 'lucha' && c.bando === 'mil', JSON.stringify(c));
@@ -120,7 +120,25 @@ t('F: los provinciales no luchan por Roma: se separan con ciudades de fuera de I
   const s = nueva(); dueno(s, ['syracusae', 'agrigentum', 'lilybaeum'].filter(id => s.cities[id])); peligro(s, 'pro'); const n0 = G.myCities().length;
   estacion(s); s.t += D.CIVIL.aviso; s.senado.humor.pro = 10; estacion(s, 'pro');
   assert.strictEqual(G.civilEstado(), null); assert(G.myCities().length < n0 && G.myCities().length >= n0 - D.CIVIL.ciudades, n0 + ' -> ' + G.myCities().length);
-  assert(s.log.some(x => /Secesión|se separan/.test(x.x)));
+  assert(s.log.some(x => /se separa de Roma/.test(x.x)) && s.log.some(x => x.x.includes(D.CRISIS.pro.n)));
+});
+t('H1: cada bando tiene su crisis de la época, con aviso, salida y lo que pasó de verdad (280–146 a.C.)', () => {
+  assert.deepStrictEqual(Object.keys(D.CRISIS).sort(), D.BANDOS_ORDEN.slice().sort());
+  for (const b in D.CRISIS) { const K = D.CRISIS[b]; assert.strictEqual(!!(K.pactar && K.aplastar && K.va), !D.CIVIL.secesion.includes(b), b + ': salidas');
+    const anios = (K.real.match(/(?<![.\d])\b\d{3}\b/g) || []).map(Number); assert(anios.length && anios.every(a => a <= 287 && a >= 146), b + ': ' + anios); }
+});
+t('H1: una partida guardada en plena guerra civil de antes se abre y se decide', () => {
+  const mem = {}; global.localStorage = { getItem: k => (k in mem ? mem[k] : null), setItem: (k, v) => { mem[k] = String(v); }, removeItem: k => { delete mem[k]; } };
+  for (const [fase, que] of [['aviso'], ['lucha', 'pactar'], ['lucha', 'aplastar']]) for (const b of ['ter', 'mer', 'mil', 'sac', 'pue']) {
+    const s = nueva(); peligro(s, b); for (const id of G.myCities()) s.cities[id].units = { hastati: 1000 };
+    s.civil = { fase, bando: b, mes: 195, paz: 0 }; s.log.push({ t: 195, x: '⚔️ ¡Guerra civil! Los Fabios se alzan y luchan por Roma.', k: 'bad' }); s.res.denarios = 99999; mem['aqvila-save-v1'] = JSON.stringify(s);
+    assert(G.load(), 'carga'); const c = G.civilEstado(); assert(c && c.fase === fase && c.crisis === D.CRISIS[b] && c.fam, b);
+    if (que) { assert(G.civilDecide(que).ok); assert.strictEqual(G.civilEstado(), null); }
+  }
+  delete global.localStorage;
+});
+t('H1: las crisis son de Roma: en una polis griega no saltan', () => {
+  const s = G.newGame('T', 'italia', { polis: 'esparta' }); peligro(s, 'mil'); assert.strictEqual(G.civilPeligro(), null);
 });
 
 console.log(mal ? 'FALLOS: ' + mal : 'RC1: ' + n + ' comprobaciones bien'); process.exit(mal ? 1 : 0);
