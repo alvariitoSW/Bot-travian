@@ -59,6 +59,12 @@ const comoEl = ops => (ops.find(o => o.h) || ops[0]).n;
 {
   const s = A.entra(A.nueva('general')); A.empieza(s); const t = JSON.parse(JSON.stringify(s)); ok('la partida se guarda y vuelve igual', JSON.stringify(t) === JSON.stringify(s) && A.escena(t).id === E[0].id);
 }
+{
+  const { s } = recorre(comoEl, e => e.id === 'dario'); ok('el tesoro y los tesalios son cuentas aparte', s.ej.tsl < 2400 && s.tes > 5000 && !('tes' in s.ej), JSON.stringify([s.ej, s.tes]));
+  const lee = (s, id) => { const e = E.find(x => x.id === id); return JSON.stringify([e.x, (e.o || []).map(o => [o.t, o.d, o.r])].flat(4).map(v => A.dato(v, s))); };
+  const no = { m: {}, bat: {} }, si = { m: { bucefalo: 1, roxana: 1, flecha: 1, sisigambis: 1 }, bat: {} };
+  ok('no se habla de lo que en esta vida no pasó', !/Bucéfalo/.test(lee(no, 'poro')) && /Bucéfalo/.test(lee(si, 'poro')) && !/Roxana/.test(lee(no, 'epilogo') + lee(no, 'muerte')) && !/pulmón/.test(lee(no, 'autopsia')) && !/su madre/.test(lee(no, 'dario')));
+}
 /* ---------- las batallas, con el motor de siempre ---------- */
 for (const id of Object.keys(D.BATALLAS)) {
   const { s } = recorre(comoEl, e => e.b === id), r = A.resuelve(A.crea(s, id, 0, 4242)), antes = JSON.parse(JSON.stringify(s)), res = A.anota(s, id, 0, r);

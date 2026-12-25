@@ -1,6 +1,6 @@
 /* AQVILA · CAMPAÑA DE ALEJANDRO — las reglas, sin pantalla (corre en Node y en el navegador: global `Alejandro`).
    Datos: js/alejandro-datos.js. Pantalla: js/ui-alejandro.js. Las batallas las juega js/simulador.js, el mismo motor de siempre.
-   Estado s: { v, dif, i (escena), fase, ind {mac, comp, asia, cuerpo}, tes, ej {fal, cab, tes, gri, lig}, m (marcas), her (heridas), dec {escena: opción}, bat {id: resultado}, fin }
+   Estado s: { v, dif, i (escena), fase, ind {mac, comp, asia, cuerpo}, tes, ej {fal, cab, tsl, gri, lig}, m (marcas), her (heridas), dec {escena: opción}, bat {id: resultado}, fin }
    fase: 'cap' (rótulo de capítulo) → 'escena' → 'res' (qué pasó) → siguiente; en las batallas 'escena' (elegir plan) → 'lucha' → 'parte' → 'res'.
    Reglas: las cuatro cuentas van de 0 a 100 y se enseñan con palabras. El ánimo de los macedonios y de los Compañeros entra en cada batalla. Si uno de los dos
    se agota después de Persépolis, o el cuerpo llega a cero, la historia acaba antes. Números: licencia de juego. */
@@ -10,7 +10,7 @@
   const D = nodo ? require('./alejandro-datos.js') : raiz.AlejandroDatos;
   const sim = () => nodo ? require('./simulador.js') : raiz.Simulador;
   const CLAVE = 'aqvila_alejandro_v1', E = D.ESCENAS;
-  const ref = { fal: 12000, cab: 2700, tes: 2400, gri: 12000, lig: 8000 }, CUERPOS = { fal: 'Falange', cab: 'Compañeros y jinetes', tes: 'Tesalios', gri: 'Hoplitas griegos', lig: 'Ligeros' };
+  const ref = { fal: 12000, cab: 2700, tsl: 2400, gri: 12000, lig: 8000 }, CUERPOS = { fal: 'Falange', cab: 'Compañeros y jinetes', tsl: 'Tesalios', gri: 'Hoplitas griegos', lig: 'Ligeros' };
   const TAM = { falange: 120, hoplitas: 120, peltastas: 120, jinetes: 60, tesalios: 60, general: 30 };
   const DIF = { historia: { n: 'Para vivirla', d: 'Las batallas se ganan casi siempre', atk: 1.12, mor: 10 }, general: { n: 'Como general', d: 'Un mal plan se paga', atk: 1, mor: 0 } };
   const lim = (x, a, b) => Math.max(a, Math.min(b, x));

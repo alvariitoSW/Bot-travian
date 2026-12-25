@@ -10,7 +10,7 @@
 .alj-fondo.lento{animation:aljZoom 46s ease-in-out infinite alternate}
 @keyframes aljZoom{from{transform:scale(1)}to{transform:scale(1.07) translateX(-1%)}}
 .alj-velo{position:absolute;inset:0;background:linear-gradient(90deg,rgba(9,6,4,.93) 0,rgba(9,6,4,.82) 32%,rgba(9,6,4,.28) 56%,rgba(9,6,4,0) 72%),linear-gradient(rgba(9,6,4,.72),transparent 17%,transparent 74%,rgba(9,6,4,.6))}
-.alj-velo.cap{background:linear-gradient(90deg,rgba(9,6,4,.985) 0,rgba(9,6,4,.96) 28%,rgba(9,6,4,.3) 50%,rgba(9,6,4,0) 66%)}
+.alj-velo.cap{background:linear-gradient(90deg,#090604 0,#090604 31%,rgba(9,6,4,.3) 51%,rgba(9,6,4,0) 66%)}
 
 /* botones */
 .alj-b{min-height:40px;padding:0 15px;border-radius:9px;border:1px solid var(--fil);background:var(--vidrio);font-size:15px!important}
@@ -127,3 +127,5 @@ body.alj-batalla #mn-augurio,body.alj-batalla #mn-devotio{display:none!important
 @media (max-width:1180px){.alj-inds{gap:12px}.alj-ind small{display:none}.alj-fuer{display:none}}
 @media (max-width:820px){.alj-velo.cap{background:rgba(9,6,4,.74)}.alj-cuando b{font-size:14.5px}.alj-velo{background:linear-gradient(rgba(9,6,4,.72),rgba(9,6,4,.35) 22%,rgba(9,6,4,.92) 55%)}.alj-inds,.alj-mini{display:none}.alj-cuando{flex:1;min-width:0}.alj-hoja{padding:6px 16px 20px;width:100%;justify-content:safe flex-end}.alj-panel{inset:10px}.alj-cab{padding:10px 12px}.alj-cuerpo{gap:16px}.alj-cuerpo svg{max-height:300px}.alj-pan{padding:14px}.alj-tabs button{padding:8px 9px 10px}.alj-cred{display:none}}
 @media (prefers-reduced-motion:reduce){.alj-fondo.lento{animation:none}}
+
+.alj-otra{margin-right:10px}

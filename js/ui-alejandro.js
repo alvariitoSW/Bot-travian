@@ -45,17 +45,17 @@
       case 'salir': return cerrar();
       case 'menu': V.portada = true; V.panel = null; break;
       case 'dif': V.dif = x; break;
-      case 'nueva': if (s && s.fase !== 'fin' && !V.seguro) { V.seguro = true; break; } s = A.entra(A.nueva(V.dif)); antes = null; A.guarda(s); V.portada = false; V.seguro = false; V.plan = null; break;
+      case 'nueva': if (s && s.fase !== 'fin' && !V.seguro) { V.seguro = true; break; } s = A.entra(A.nueva(V.dif)); A.guarda(s); V.portada = false; V.seguro = false; V.plan = null; break;
       case 'continua': V.portada = false; V.plan = null; if (s.fase === 'lucha') s.fase = 'escena'; break;
       case 'op': A.elige(s, +x); A.guarda(s); break;
       case 'plan': V.plan = +x; break;
       case 'sigue':
-        if (s.fase === 'cap') A.empieza(s); else if (s.fase === 'parte') A.trasBatalla(s, 'sigue'); else A.sigue(s);
+        if (s.fase === 'cap') A.empieza(s); else if (s.fase === 'parte') { delete s.antes; A.trasBatalla(s, 'sigue'); } else A.sigue(s);
         V.plan = null; A.guarda(s); break;
       case 'lucha': return lucha();
       case 'resuelve': return resuelve();
-      case 'repite': A.trasBatalla(s, 'repite', antes); A.guarda(s); V.plan = null; break;
-      case 'acepta': A.trasBatalla(s, 'acepta'); A.guarda(s); break;
+      case 'repite': A.trasBatalla(s, 'repite', s.antes); A.guarda(s); V.plan = null; break;
+      case 'acepta': delete s.antes; A.trasBatalla(s, 'acepta'); A.guarda(s); break;
       case 'panel': V.panel = V.panel === x ? null : x; break;
       case 'tab': V.tab = x; break;
       case 'cierra': V.panel = null; break;
@@ -65,16 +65,16 @@
   }
 
   /* ---------- batallas ---------- */
-  const copia = () => JSON.parse(JSON.stringify(s));
+  const copia = () => { const q = JSON.parse(JSON.stringify(s)); delete q.antes; return q; };
   function resuelve() {
     const id = A.escena(s).b; if (V.plan == null) return; antes = copia(); V.aviso = 'Luchan…'; const b = el.querySelector('[data-al="resuelve"]'); if (b) { b.disabled = true; b.textContent = 'Luchan…'; }
-    setTimeout(() => { A.anota(s, id, V.plan, A.resuelve(A.crea(s, id, V.plan))); A.guarda(s); pinta(); }, 40);
+    setTimeout(() => { A.anota(s, id, V.plan, A.resuelve(A.crea(s, id, V.plan))); s.antes = antes; A.guarda(s); pinta(); }, 40);
   }
   function lucha() {
     const id = A.escena(s).b; if (V.plan == null) return; if (!window.UIMando) { V.aviso = 'No se ha podido cargar la batalla.'; return pinta(); }
     antes = copia(); const cfg = A.crea(s, id, V.plan), plan = V.plan; V.luchando = true; pintaCarga(id, plan);
     const vuelve = r => { clearInterval(relojCarga); document.body.classList.remove('alj-batalla'); V.luchando = false; el.hidden = false; el.classList.remove('alj-sale');
-      if (!r || !r.estado || !r.estado.resultado || r.estado.t < 1) { V.aviso = 'La batalla no llegó a empezar.'; return pinta(); } A.anota(s, id, plan, r); A.guarda(s); pinta(); };
+      if (!r || !r.estado || !r.estado.resultado || r.estado.t < 1) { V.aviso = 'La batalla no llegó a empezar.'; return pinta(); } A.anota(s, id, plan, r); s.antes = antes; A.guarda(s); pinta(); };
     setTimeout(() => {
       document.body.classList.add('alj-batalla');
       try { const q = window.UIMando.abrir(cfg, vuelve); if (q && q.catch) q.catch(() => { V.aviso = 'No se ha podido abrir la batalla en 3D. Puedes resolverla sin mirar.'; vuelve(null); }); }
@@ -97,7 +97,7 @@
     return '<header class="alj-cab"><button class="alj-b" data-al="menu" aria-label="Volver a la portada de la campaña">‹</button><div class="alj-cuando"><small>' + esc(A.D.LUGARES[e.l][2]) + '</small><b>' + esc(e.f) + '</b></div><div class="alj-inds">' + t + '</div>' +
       '<nav><button class="alj-b" data-al="panel:mapa">Mapa</button><button class="alj-b" data-al="panel:vida">Su vida</button></nav></header>';
   }
-  const cambios = c => c && c.length ? '<ul class="alj-cam">' + c.filter(x => x.v).map(x => '<li class="' + (x.v > 0 ? 'mas' : 'menos') + '">' + (x.k in A.NOM ? '<b>' + esc(x.n) + '</b> ' + esc(x.p.charAt(0).toLowerCase() + x.p.slice(1)) : x.k === 'tes' ? '<b>Tesoro</b> ' + (x.v > 0 ? '+' : '−') + mil(x.v) + ' talentos' : x.k === 'paga' ? '<b>No alcanza para la paga</b>' : '<b>' + esc(x.n) + '</b> ' + (x.v > 0 ? '+' : '−') + mil(x.v) + ' hombres') + '</li>').join('') + '</ul>' : '';
+  const cambios = c => c && c.length ? '<ul class="alj-cam">' + c.filter(x => x.v).map(x => '<li class="' + (x.v > 0 ? 'mas' : 'menos') + '">' + (x.k in A.NOM ? '<b>' + esc(x.n) + '</b>, a ' + (x.v > 0 ? 'mejor' : 'peor') + ': ' + esc(x.p.charAt(0).toLowerCase() + x.p.slice(1)) : x.k === 'tes' ? '<b>Tesoro</b> ' + (x.v > 0 ? '+' : '−') + mil(x.v) + ' talentos' : x.k === 'paga' ? '<b>No alcanza para la paga</b>' : '<b>' + esc(x.n) + '</b> ' + (x.v > 0 ? '+' : '−') + mil(x.v) + ' hombres') + '</li>').join('') + '</ul>' : '';
   const paso = e => e.p ? '<aside class="alj-paso"><h3>Lo que se sabe<em class="g-' + e.g + '">' + GRADO[e.g] + '</em></h3><p>' + esc(e.p) + '</p><cite>' + esc(e.s) + '</cite></aside>' : '';
 
   /* camino recorrido: los sitios por orden, sin repetir seguidos */
@@ -119,7 +119,7 @@
     return '<svg class="alj-ruta" viewBox="0 0 ' + MAPA.W + ' ' + MAPA.H + '" preserveAspectRatio="none"><path class="hecho" style="stroke-width:' + 9 * f + '" d="' + trazo(ls) + '"/>' + un.map(l => { const [x, y] = punto(l), t = rot[l]; return '<g class="' + (l === ult ? 'ahora' : '') + '"><circle cx="' + x + '" cy="' + y + '" r="' + (l === ult ? 20 : 11) * f + '"/>' + (t ? '<text x="' + t[0] + '" y="' + t[1] + '" text-anchor="' + t[2] + '">' + esc(A.D.LUGARES[l][2]) + '</text>' : '') + '</g>'; }).join('') + '</svg>';
   }
   /* ventana del mapa centrada en un sitio: zoom z sobre un hueco de ancho×alto (px CSS) */
-  function ventana(l, z, w, hh, cx) { const [x, y] = punto(l), W = w * z, H = W * MAPA.H / MAPA.W, px = x / MAPA.W * W, py = y / MAPA.H * H; const ox = Math.max(w - W, Math.min(0, w * (cx || .5) - px)), oy = Math.max(hh - H, Math.min(0, hh / 2 - py)); return 'width:' + W + 'px;height:' + H + 'px;transform:translate(' + ox + 'px,' + oy + 'px)'; }
+  function ventana(l, z, w, hh, cx, libre) { const [x, y] = punto(l), W = w * z, H = W * MAPA.H / MAPA.W, px = x / MAPA.W * W, py = y / MAPA.H * H; const ox = Math.max(w - W, Math.min(libre || 0, w * (cx || .5) - px)), oy = Math.max(hh - H, Math.min(0, hh / 2 - py)); return 'width:' + W + 'px;height:' + H + 'px;transform:translate(' + ox + 'px,' + oy + 'px)'; }
 
   /* ---------- pantallas ---------- */
   function pinta() {
@@ -134,17 +134,18 @@
       (hay ? '<button class="alj-sello alj-principal" data-al="continua">Continuar<small>' + esc(e.f) + ' · ' + esc(e.t) + '</small></button>' : '') +
       '<div class="alj-difs" role="radiogroup" aria-label="Cómo quieres jugar">' + Object.keys(A.DIF).map(k => '<button role="radio" aria-checked="' + (V.dif === k) + '" class="' + (V.dif === k ? 'on' : '') + '" data-al="dif:' + k + '"><b>' + A.DIF[k].n + '</b><small>' + A.DIF[k].d + '</small></button>').join('') + '</div>' +
       '<button class="' + (hay ? 'alj-b alj-otra' : 'alj-sello alj-principal') + '" data-al="nueva">' + (V.seguro ? 'Se borrará la que tienes. ¿Empezar?' : hay ? 'Empezar de nuevo' : 'Empezar') + '</button>' +
+      (s && s.fase === 'fin' ? '<button class="alj-b alj-otra" data-al="continua">Repasar tu última vida</button>' : '') +
       '<p class="alj-nota">Nueve capítulos y seis batallas. Tú decides por él; después de cada decisión ves lo que hizo de verdad, y quién lo cuenta.</p></main><p class="alj-cred">Láminas y retratos hechos con modelos de 0 A.D. · Wildfire Games · CC BY-SA 3.0</p>';
   }
   function capitulo() {
     const e = A.escena(s), c = A.D.CAPITULOS[e.c], z = innerWidth >= 1700 && innerHeight >= 900 ? 1.25 : 1, w = innerWidth / z, hh = innerHeight / z, sig = A.D.ESCENAS.filter(x => x.c === e.c && x.c < 8).map(x => x.l), foco = sig[Math.floor(sig.length / 2)] || 'babilonia';
-    return '<div class="alj-mapa alj-mapa-cap"><div class="alj-lienzo" style="' + ventana(foco, w > 820 ? 1.9 : 3.4, w, hh, w > 820 ? .7 : .5) + '"><img src="' + BASE + 'mapa.webp" alt="">' + mapaSvg(1) + '</div></div><div class="alj-velo cap"></div><main class="alj-capi izq"><p class="alj-num">Capítulo ' + ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX'][e.c] + '</p><h1>' + esc(c.n) + '</h1><p class="alj-anos">' + esc(c.a) + '</p><p class="alj-cx">' + esc(c.x) + '</p><button class="alj-sello alj-principal" data-al="sigue">Seguir</button></main>';
+    return '<div class="alj-mapa alj-mapa-cap"><div class="alj-lienzo" style="' + ventana(foco, w > 820 ? (e.c < 2 ? 3 : 1.9) : 3.4, w, hh, w > 820 ? .7 : .5, w > 820 ? w * .3 : 0) + '"><img src="' + BASE + 'mapa.webp" alt="">' + mapaSvg(1) + '</div></div><div class="alj-velo cap"></div><main class="alj-capi izq"><p class="alj-num">Capítulo ' + ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX'][e.c] + '</p><h1>' + esc(c.n) + '</h1><p class="alj-anos">' + esc(c.a) + '</p><p class="alj-cx">' + esc(c.x) + '</p><button class="alj-sello alj-principal" data-al="sigue">Seguir</button></main>';
   }
   function mini(e) { return '<button class="alj-mini" data-al="panel:mapa" aria-label="Abrir el mapa del viaje"><span class="alj-lienzo" style="' + ventana(e.l, 3.4, 232, 132) + '"><img src="' + BASE + 'mapa.webp" alt="">' + mapaSvg(0) + '</span><b>' + esc(A.D.LUGARES[e.l][2]) + '</b></button>'; }
   function hoja(e, dentro) { return fondo(e.lam, 'lento') + barra(e) + mini(e) + '<main class="alj-hoja">' + dentro + '</main>'; }
   function escena() {
     const e = A.escena(s), o = A.opciones(s);
-    return hoja(e, '<div class="alj-tit">' + cara(e.q) + '</div><h1>' + esc(e.t) + '</h1>' + (s.llegan ? '<p class="alj-llegan">' + esc(s.llegan) + '</p>' : '') + e.x.map(p => '<p class="alj-x">' + esc(p) + '</p>').join('') +
+    return hoja(e, '<div class="alj-tit">' + cara(e.q) + '</div><h1>' + esc(e.t) + '</h1>' + (s.llegan ? '<p class="alj-llegan">' + esc(s.llegan) + '</p>' : '') + e.x.map(p => '<p class="alj-x">' + esc(tx(p)) + '</p>').join('') +
       (o.length ? '<div class="alj-ops">' + o.map((q, i) => '<button data-al="op:' + q.n + '"><i>' + (i + 1) + '</i><span><b>' + esc(tx(q.t)) + '</b>' + (q.d ? '<small>' + esc(tx(q.d)) + '</small>' : '') + '</span></button>').join('') + '</div>' : paso(e) + '<button class="alj-sello alj-principal" data-al="sigue">Seguir</button>'));
   }
   function resultado() {
@@ -157,7 +158,7 @@
   const fuerza = (f, nom) => '<ul>' + Object.keys(f).map(t => '<li><b>' + mil(f[t]) + '</b> ' + esc((nom && nom[t]) || UNI[t] || t) + '</li>').join('') + '</ul>';
   function consejo() {
     const e = A.escena(s), b = A.D.BATALLAS[e.b], yo = A.mias(s, e.b), sum = f => Object.values(f).reduce((a, x) => a + x, 0), a = sum(yo), c = sum(b.rival), mio = Object.assign({}, b.mio);
-    return hoja(e, '<div class="alj-tit chico">' + cara(e.q) + '</div><h1>' + esc(e.t) + '</h1>' + (s.llegan ? '<p class="alj-llegan">' + esc(s.llegan) + '</p>' : '') + e.x.map(p => '<p class="alj-x">' + esc(p) + '</p>').join('') +
+    return hoja(e, '<div class="alj-tit chico">' + cara(e.q) + '</div><h1>' + esc(e.t) + '</h1>' + (s.llegan ? '<p class="alj-llegan">' + esc(s.llegan) + '</p>' : '') + e.x.map(p => '<p class="alj-x">' + esc(tx(p)) + '</p>').join('') +
       '<div class="alj-planes">' + b.planes.map((p, i) => '<button data-al="plan:' + i + '" class="' + (V.plan === i ? 'on' : '') + '" aria-pressed="' + (V.plan === i) + '"><b>' + esc(p.t) + '</b><small>' + esc(p.d) + '</small></button>').join('') + '</div>' +
       '<div class="alj-acc"><button class="alj-sello" data-al="lucha"' + (V.plan == null ? ' disabled' : '') + '>Mandar la batalla<small>en 3D, tú das las órdenes</small></button><button class="alj-sec" data-al="resuelve"' + (V.plan == null ? ' disabled' : '') + '>Que la cuente Ptolomeo<small>se resuelve sin mirar</small></button></div>' +
       (V.aviso ? '<p class="alj-aviso" role="status">' + esc(V.aviso) + '</p>' : V.plan == null ? '<p class="alj-aviso">Elige primero un plan.</p>' : '')) +
@@ -170,14 +171,14 @@
   function parte() {
     const e = A.escena(s), b = A.D.BATALLAS[e.b], r = s.bat[e.b], pc = (x, y) => Math.round(100 * x / (y || 1));
     const n = r.dano > .9 ? 'Del Escuadrón real quedan cuatro caballos, y él en uno.' : r.dano > .4 ? 'El Escuadrón real ha pagado su parte.' : 'El escuadrón real apenas se despeinó.';
-    return hoja(e, '<p class="alj-pre">' + esc(b.n) + ' · ' + esc(b.f) + '</p><h1 class="' + (r.gan ? 'gan' : 'per') + '">' + (r.gan ? 'Victoria' : 'Derrota') + '</h1><p class="alj-x">' + (r.gan ? (pc(r.bajas[0], r.ini[0]) < 25 ? 'El campo es nuestro, y barato.' : 'El campo es nuestro. Ha costado contar a los nuestros.') : 'Nos hemos ido del campo antes que ellos. Eso es perder, lo cuente quien lo cuente.') + ' ' + n + '</p>' +
+    return hoja(e, '<p class="alj-pre">' + esc(b.n) + ' · ' + esc(b.f) + '</p><h1 class="' + (r.gan ? 'gan' : 'per') + '">' + (r.gan ? 'Victoria' : 'Derrota') + '</h1><p class="alj-x">' + (r.gan ? (pc(r.bajas[0], r.ini[0]) < 25 ? 'El campo es nuestro, y barato.' : 'El campo es nuestro, y lo hemos pagado.') : 'Nos hemos ido del campo antes que ellos. Eso es perder, lo cuente quien lo cuente.') + ' ' + n + '</p>' +
       '<table class="alj-tabla"><tr><th></th><th>' + esc(b.yoN) + '</th><th>' + esc(b.rivalN) + '</th></tr><tr><td>En el campo</td><td>' + mil(r.ini[0]) + '</td><td>' + mil(r.ini[1]) + '</td></tr><tr><td>Fuera de combate</td><td>' + mil(r.bajas[0]) + '</td><td>' + mil(r.bajas[1]) + '</td></tr>' + (r.muertos ? '<tr><td>Muertos, a escala real</td><td>' + mil(r.muertos) + '</td><td></td></tr>' : '') + '</table>' +
-      '<p class="alj-real"><b>La de verdad.</b> ' + esc(b.real) + '</p><div class="alj-acc">' + (r.gan ? '<button class="alj-sello alj-principal" data-al="sigue">Seguir</button>' + (antes ? '<button class="alj-sec" data-al="repite">Volver a lucharla</button>' : '')
-        : (antes ? '<button class="alj-sello alj-principal" data-al="repite">Volver a intentarlo</button>' : '') + '<button class="alj-sec" data-al="acepta">Aceptar la derrota<small>' + (e.b === 'queronea' ? 'Filipo ganará por su lado' : 'la historia acaba aquí') + '</small></button>') + '</div>');
+      '<p class="alj-real"><b>La de verdad.</b> ' + esc(b.real) + '</p><div class="alj-acc">' + (r.gan ? '<button class="alj-sello alj-principal" data-al="sigue">Seguir</button>' + (s.antes ? '<button class="alj-sec" data-al="repite">Volver a lucharla</button>' : '')
+        : (s.antes ? '<button class="alj-sello alj-principal" data-al="repite">Volver a intentarlo</button>' : '') + '<button class="alj-sec" data-al="acepta">Aceptar la derrota<small>' + (e.b === 'queronea' ? 'Filipo ganará por su lado' : 'la historia acaba aquí') + '</small></button>') + '</div>');
   }
   function final() {
     const f = A.D.FINALES[s.fin] || A.D.FINALES.historia, q = A.fidelidad(s), b = A.balance(s), g = Object.keys(s.bat).filter(k => s.bat[k].gan).length, t = Object.keys(s.bat).length, casi = q.de ? q.si / q.de : 0;
-    return fondo(f.lam, 'lento') + '<button class="alj-b alj-sal" data-al="menu">‹ Portada</button><main class="alj-fin"><p class="alj-pre">' + (f.falso ? 'Esto no pasó' : 'Así acabó') + '</p><h1>' + esc(f.t) + '</h1><p class="alj-x">' + esc(f.x) + '</p>' + (b.length ? '<ul class="alj-bala">' + b.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>' : '') +
+    return fondo(f.lam, 'lento') + '<button class="alj-b alj-sal" data-al="menu">‹ Portada</button><main class="alj-fin"><p class="alj-pre">' + (f.falso ? 'Esto no pasó' : 'Así acabó') + '</p><h1>' + esc(f.t) + '</h1><p class="alj-x">' + esc(tx(f.x)) + '</p>' + (b.length ? '<ul class="alj-bala">' + b.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>' : '') +
       '<p class="alj-cuenta">Decidiste como él en <b>' + q.si + ' de ' + q.de + '</b> ocasiones, ' + (casi > .8 ? 'y ya has visto adónde lleva.' : casi > .5 ? 'y en las otras le llevaste la contraria.' : 'y casi siempre le llevaste la contraria.') + (t ? ' Ganaste ' + g + ' de ' + t + (t === 1 ? ' batalla.' : ' batallas.') : '') + '</p>' +
       '<div class="alj-acc"><button class="alj-sello alj-principal" data-al="nueva">Empezar otra vida</button><button class="alj-sec" data-al="panel:vida">Repasar su vida</button><button class="alj-sec" data-al="salir">Volver al juego</button></div></main>';
   }
@@ -189,8 +190,8 @@
     if (V.tab === 'cuerpo') h = '<div class="alj-cuerpo"><svg viewBox="0 0 200 400" aria-hidden="true"><g class="fig"><ellipse cx="100" cy="38" rx="19" ry="24"/><path d="M90 58h20l3 14 30 8c9 3 12 9 13 18l8 62 6 40-11 3-10-38-13-44-3 40 5 50 4 70-3 62 10 14h-24l-5-14-7-70-10-58-10 58-7 70-5 14H57l10-14-3-62 4-70 5-50-3-40-13 44-10 38-11-3 6-40 8-62c1-9 4-15 13-18l30-8z"/></g>' + s.her.map((x, i) => { const p = SITIO[x.s] || [100, 150]; return '<g class="hr"><circle cx="' + p[0] + '" cy="' + p[1] + '" r="9"/><text x="' + p[0] + '" y="' + (p[1] + 4) + '">' + (i + 1) + '</text></g>'; }).join('') + '</svg><div><p class="alj-est">' + esc(A.palabra('cuerpo', s.ind.cuerpo)) + '</p>' + (s.her.length ? '<ol>' + s.her.map(x => '<li><b>' + esc(x.t) + '</b><small>' + esc(x.s) + '</small></li>').join('') + '</ol>' : '<p>Ni un rasguño, de momento.</p>') + '</div></div>';
     else if (V.tab === 'gente') {
       const m = s.m, ya = new Set(A.D.ESCENAS.slice(0, s.i + 1).filter(e => !e.si || e.id in s.dec).map(e => e.q)), pas = id => id in s.dec || A.D.ESCENAS.findIndex(e => e.id === id) < s.i;
-      const suerte = { filipo: pas('egas') && 'Asesinado en Egas, 336', parmenion: m.parmenion === 'muerto' ? 'Muerto por orden del rey, 330' : m.parmenion && 'En Ecbatana, sin hablar', filotas: m.filotas === 'muerto' ? 'Condenado, 330' : m.filotas && 'Expulsado', clito: m.clito === 'muerto' ? 'Muerto en Maracanda, 328' : m.clito === 'lejos' ? 'Lejos, escribiendo insultos' : 0, calistenes: m.calistenes === 'muerto' ? 'Muerto en prisión' : m.calistenes === 'vivo' && 'En Atenas, escribiendo', dario: pas('dario') && 'Asesinado por los suyos, 330', beso: pas('beso') && 'Ejecutado', memnon: pas('gordio') && 'Muerto de enfermedad, 333', hefestion: pas('hefestion') && 'Muerto en Ecbatana, 324', roxana: m.roxana && 'Su mujer', poro: m.poro && 'Rey, y aliado', ceno: pas('malios') && 'Muerto de enfermedad, 326', calano: m.calano && 'En la columna' };
-      h = '<div class="alj-gente">' + Object.keys(A.D.GENTE).filter(k => ya.has(k) && k !== 'soldado').map(k => { const g = A.D.GENTE[k], z = suerte[k], mu = z && /uert|sesin|onden|jecut/.test(z); return '<figure class="' + (mu ? 'mu' : '') + '">' + cara(k, 'solo') + '<figcaption><b>' + esc(g[0]) + '</b><small>' + esc(z || g[1]) + '</small></figcaption></figure>'; }).join('') + '</div>';
+      const suerte = { filipo: pas('egas') && 'Asesinado en Egas, 336', parmenion: m.parmenion === 'muerto' ? 'Muerto por orden del rey, 330' : m.parmenion && 'En Ecbatana, sin hablar', filotas: m.filotas === 'muerto' ? 'Condenado, 330' : m.filotas && 'Expulsado', clito: m.clito === 'muerto' ? 'Muerto en Maracanda, 328' : m.clito === 'lejos' ? 'Lejos, escribiendo insultos' : 0, calistenes: m.calistenes === 'muerto' ? 'Muerto en prisión' : m.calistenes === 'vivo' && 'En Atenas, escribiendo', dario: pas('dario') && 'Asesinado por los suyos, 330', beso: pas('beso') && 'Ejecutado', memnon: pas('gordio') && 'Muerto de enfermedad, 333', hefestion: pas('hefestion') && 'Muerto en Ecbatana, 324', roxana: m.roxana && 'Su mujer', poro: m.poro && 'Rey, y aliado', ceno: pas('malios') && 'Muerto de enfermedad, 326', calano: m.sabios ? 'Ahorcado en Taxila' : m.calano && 'En la columna' };
+      h = '<div class="alj-gente">' + Object.keys(A.D.GENTE).filter(k => ya.has(k) && k !== 'soldado').map(k => { const g = A.D.GENTE[k], z = suerte[k], mu = z && /uert|sesin|onden|jecut|horcado/.test(z); return '<figure class="' + (mu ? 'mu' : '') + '">' + cara(k, 'solo') + '<figcaption><b>' + esc(g[0]) + '</b><small>' + esc(z || g[1]) + '</small></figcaption></figure>'; }).join('') + '</div>';
     } else if (V.tab === 'hechos') {
       const L = A.D.ESCENAS.filter(e => e.id in s.dec); h = L.length ? '<table class="alj-dec"><tr><th>Cuándo</th><th>Tú</th><th>Él</th></tr>' + L.map(e => { const os = e.b ? A.D.BATALLAS[e.b].planes : e.o, n = s.dec[e.id], r = os.filter(o => o.h), yo = os[n]; return '<tr class="' + (yo.h ? 'ig' : '') + '"><td><b>' + esc(e.t) + '</b><small>' + esc(e.f) + '</small></td><td>' + esc(tx(yo.t)) + '</td><td>' + (yo.h === 1 ? 'Lo mismo' : r[0] && r[0].h === 2 ? 'No se sabe seguro' : r[0] ? esc(tx(r[0].t)) : '') + '</td></tr>'; }).join('') + '</table>' : '<p>Todavía no has decidido nada.</p>';
     } else h = '<div class="alj-ejer">' + Object.keys(A.CUERPOS).map(k => '<div><span>' + esc(A.CUERPOS[k]) + '</span><i><b style="width:' + Math.min(100, s.ej[k] / 180) + '%"></b></i><em>' + mil(s.ej[k]) + '</em></div>').join('') + '<p>' + (A.escena(s) && A.escena(s).c < 2 ? 'El ejército que cruzará a Asia en 334, según Diodoro (17.17).' : 'Hombres con el rey. Las cifras de partida son de Diodoro (17.17); las siguientes, aproximadas.') + '</p></div>';
