@@ -672,8 +672,8 @@
   // ---- Decisiones y grandes obras de 240–151 a.C. (D.DECISIONES, D.GRANDES_OBRAS). La fuente está escrita una sola vez, en data.js; aquí se lee de allí. ----
   const SIN_DEC = { sin: 'una decisión es una carta escrita' }, SIN_GO = { sin: 'la gran obra se cuenta en el Senado; aún no se ve en la ciudad' }, LIC_DEC = 'el suceso es de la fuente; las salidas, sus cifras y sus efectos: licencia de juego';
   const DAT = root.DATA || (typeof require !== 'undefined' ? require('./data.js') : {}), decision = {}, granObra = {};
-  for (const d of Object.values(DAT.DECISIONES || {})) decision[d.id] = f(SIN_DEC, h(d.fuente, d.dictamen, LIC_DEC + (d.dictamen === 'probable' ? '. Cita de memoria, sin cotejar con el pasaje' : ''), d.real));
-  for (const id in (DAT.GRANDES_OBRAS || {})) { const o = DAT.GRANDES_OBRAS[id]; granObra[id] = f(SIN_GO, h(o.fuente, o.dictamen, 'lo que cuesta, lo que tarda y lo que da: licencia de juego' + (o.dictamen === 'probable' ? '. Cita de memoria, sin cotejar con el pasaje' : ''))); }
+  for (const d of Object.values(DAT.DECISIONES || {})) decision[d.id] = f(SIN_DEC, h(d.fuente, d.dictamen, LIC_DEC, d.real));
+  for (const id in (DAT.GRANDES_OBRAS || {})) { const o = DAT.GRANDES_OBRAS[id]; granObra[id] = f(SIN_GO, h(o.fuente, o.dictamen, 'lo que cuesta, lo que tarda y lo que da: licencia de juego')); }
   // ---- Provincias del Senado (D.PROVINCIAS, CE6): agrupan ciudades y dan sus escaños a un bando afín. El Senado no representaba territorios: licencia de juego. ----
   const SIN_PRO = { sin: 'una provincia del Senado no tiene modelo 3D' }, LIC_PRO = 'agrupación de ciudades, bando afín y escaños: licencia de juego';
   const provincia = {};
