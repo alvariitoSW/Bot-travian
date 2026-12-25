@@ -204,12 +204,43 @@
   /* RC1-A (licencia de juego): Fama de Roma. Puntos = ciudades tuyas + victorias de toda la partida. Cada nivel deja tener más tribunos (trib, sobre el tope de siempre)
      y más edictos a la vez (edictos), pero la paga de las tropas sube (paga) y cada estación todos los bandos pierden humor (humor): cuanto más grande es Roma, más quiere cada familia.
      La idea de que la expansión enriquece a unos pocos y tensa la República, histórica (Salustio, Yugurta 41; Apiano, Guerras civiles 1.7); niveles y cifras, invención del juego. */
-  /* RC1-F (propuesta 5): guerra civil con aviso. Solo puede estallar con fama >= fama, cuando un bando tiene >= esc de la sala y su humor es <= humor.
-     Nunca en los primeros proteccion meses ni en los proteccion meses tras otra. aviso = meses entre el aviso y el estallido.
-     Final: los bandos de secesion se llevan hasta ciudades ciudades (vuelven a sus dueños de antes); los demás luchan por Roma: deserta desercion de tus tropas y eliges pactar o aplastar.
-     Historia: Sila marcha sobre Roma (88 a.C.; Apiano, Guerras civiles 1.55–60; Plutarco, Sila 9) y Sertorio se hace fuerte en Hispania (Plutarco, Sertorio 6–14). Cifras: licencia de juego. */
+  /* RC1-F (propuesta 5), con historia de la época desde el 25/12 (H1): crisis de la República con aviso. Solo puede estallar con fama >= fama, cuando un bando tiene >= esc de la sala
+     y su humor es <= humor. Nunca en los primeros proteccion meses ni en los proteccion meses tras otra. aviso = meses entre el aviso y el estallido.
+     Final: los bandos de secesion se llevan hasta ciudades ciudades (vuelven a sus dueños de antes); con los demás, dejan las armas desercion de tus tropas y eliges pactar (ceder) o aplastar (no ceder).
+     Las cifras son licencia de juego. Entre 280 y 146 a.C. Roma no tuvo guerra civil: la de Sila es de 88 a.C. Qué crisis trae cada bando, en D.CRISIS. */
   D.CIVIL = { fama: 4, esc: 0.35, humor: 30, aviso: 12, proteccion: 120, secesion: ['pro', 'ita'], ciudades: 2, desercion: 0.3,
     pactar: { denarios: 300, humor: 55 }, aplastar: { desercion: 0.15, humor: 15, otros: 4 } };
+  /* H1: la crisis de cada bando (clave de D.BANDOS), sacada de una de verdad. n = título; la = con artículo, para la Crónica; amenaza y estalla siguen a «Los <familia>»;
+     aviso = qué está pasando; va = sigue a «<N> soldados»; pactar y aplastar = las dos salidas; real = lo que pasó de verdad.
+     Licencia de juego: el año en que salta, que la encabece esa familia y sus cifras. Fuentes y dictamen, en js/registro.js (crisis). */
+  D.CRISIS = {
+    ter: { n: 'El pleito de la tierra', la: 'el pleito de la tierra', amenaza: 'amenazan con parar la leva', estalla: 'sacan a su gente de las legiones',
+      aviso: 'Un tribuno quiere repartir tierra pública entre los pobres. Los grandes propietarios no piensan soltarla, y los Fabios hablan por ellos.', va: 'vuelven a los campos de sus patronos',
+      pactar: { n: 'Dejarles la tierra', d: 'No habrá reparto.' }, aplastar: { n: 'Repartirla', d: 'Lotes para los pobres.' },
+      real: 'En 232 a.C. el tribuno Cayo Flaminio repartió la tierra quitada a los galos, con el Senado en contra. Cuentan que su propio padre lo bajó de la tribuna.' },
+    mer: { n: 'Los barcos hundidos', la: 'el fraude de los barcos', amenaza: 'amenazan con cortar los suministros', estalla: 'cortan los suministros',
+      aviso: 'Unos contratistas hunden barcos viejos y casi vacíos, y cobran al Estado como si fueran llenos. Dos tribunos quieren juzgarlos. Los Emilios los protegen.', va: 'se marchan: no llega el pan ni la paga',
+      pactar: { n: 'Tapar el asunto', d: 'Pagas sus barcos y callas.' }, aplastar: { n: 'Juzgarlos', d: 'Al destierro o a la cárcel.' },
+      real: 'En 212 a.C. los publicanos de Marco Postumio de Pirgos reventaron la votación de su juicio. Él huyó al destierro, y muchos de los suyos acabaron allí o en la cárcel.' },
+    mil: { n: 'El juicio de los Escipiones', la: 'el juicio de los Escipiones', amenaza: 'amenazan con irse con sus veteranos', estalla: 'se van, y sus veteranos con ellos',
+      aviso: 'Les piden cuentas por el dinero de la guerra. Uno de ellos ha roto los libros delante de todo el Senado y ha tirado los trozos al suelo.', va: 'siguen a su antiguo general',
+      pactar: { n: 'Archivar el juicio', d: 'Nadie vuelve a pedir cuentas.' }, aplastar: { n: 'Condenarlos', d: 'La fama no libra de la ley.' },
+      real: 'Entre 187 y 184 a.C. acusaron a Escipión, el vencedor de Aníbal. El día del juicio era el aniversario de Zama: se fue al Capitolio, y la gente lo siguió. Luego se retiró de Roma para siempre.' },
+    sac: { n: 'Las Bacanales', la: 'las Bacanales', amenaza: 'exigen acabar con los ritos secretos', estalla: 'te culpan del desorden',
+      aviso: 'De noche, junto al Tíber, miles de personas se juran secreto en los ritos de Baco. Los Valerios dicen que eso ofende a los dioses de Roma, y te culpan a ti.', va: 'huyen: habían jurado en los ritos',
+      pactar: { n: 'Perseguir los ritos', d: 'Pagas a los delatores.' }, aplastar: { n: 'Tolerarlos', d: 'Muchos no vuelven a filas.' },
+      real: 'En 186 a.C. el Senado persiguió las Bacanales. Livio habla de más de 7.000 personas, y de más ejecutados que presos. Después dejó el rito solo con permiso y para cinco personas como mucho.' },
+    ita: { n: 'Los aliados dicen basta', la: 'la rebelión de los aliados', amenaza: 'avisan: los aliados se van', estalla: 'pierden la paciencia, y los aliados se van',
+      aviso: 'Demasiadas levas. Las ciudades de Italia dicen que ya no les quedan hombres ni dinero, y los Fulvios hablan por ellas en la Curia.',
+      real: 'En 209 a.C. doce de las treinta colonias latinas se negaron a dar más hombres y dinero. Antes, en 241, la ciudad de Falerios se rebeló y perdió la mitad de su tierra.' },
+    pro: { n: 'Las provincias se levantan', la: 'la rebelión de las provincias', amenaza: 'avisan: las provincias se van', estalla: 'no las sujetan, y las provincias se levantan',
+      aviso: 'Fuera de Italia se quejan de los impuestos y del grano que se les quita. Los Claudios, sus patronos, te avisan: así no aguantan.',
+      real: 'En 215 a.C. se rebeló Cerdeña, harta del tributo y del grano que le sacaban. La encabezó Hampsícora, un rico de la isla. Su hijo murió en la batalla, y él se mató esa noche.' },
+    pue: { n: 'La secesión de la plebe', la: 'la secesión de la plebe', amenaza: 'y la plebe amenazan con irse de Roma', estalla: 'y la plebe se van al Janículo',
+      aviso: 'Las deudas ahogan a la plebe. En las tabernas se habla de cruzar el río, subir al Janículo y dejar Roma vacía.', va: 'cruzan el río con sus familias',
+      pactar: { n: 'Ceder', d: 'Alivias sus deudas y aceptas su ley.' }, aplastar: { n: 'No ceder', d: 'Que baje el que tenga hambre.' },
+      real: 'Hacia 287 a.C. la plebe se fue al Janículo por las deudas. Volvió con el dictador Quinto Hortensio: desde entonces, lo que votaba la plebe obligaba a todos los romanos.' }
+  };
   D.FAMA = [
     { n: 'Ciudad del Lacio', desde: 0, trib: 0, edictos: 2, paga: 1, humor: 0 },
     { n: 'Cabeza del Lacio', desde: 5, trib: 0, edictos: 3, paga: 1, humor: 0 },   // el primer paso solo da
@@ -454,16 +485,38 @@
      Colores, lujo y su origen: los de js/gfx/mapa-grecia-datos.js (una prueba comprueba que coinciden). Fuentes en js/registro.js.
      TODOS LOS NÚMEROS (bonos, leva) SON LICENCIA DE JUEGO: no vienen de las fuentes. bono usa las claves de G.bonoMul (productos) y G.bonoSum (fel, suma).
      tropa.id es una unidad griega de D.UNITS (hoplitas, peltastas o jinetes); tropa.n es el nombre local que ve el jugador. */
+  /* H6 (25/12): Esparta no nace con la agogé. La partida de polis empieza en 800 a.C.; hasta D.LEYES_LICURGO es una ciudad de cuatro aldeas, y las leyes de Licurgo
+     traen la agogé y la moneda de hierro (D.HECHOS_POLIS). El año es licencia de juego: los antiguos no se ponían de acuerdo (Plutarco, Licurgo 1). D.POLIS.esparta mira el año en curso (D.anio),
+     así que no hay nada que guardar. En la portada (sin polis abierta) se ve como empieza. */
+  D.LEYES_LICURGO = 795;
+  const ESP_ANTES = { lema: 'Cuatro aldeas sin muralla junto al Eurotas',
+    rasgo: { n: 'Cuatro aldeas en armas', d: 'Instruir tropas es un 8 % más rápido. En ' + D.LEYES_LICURGO + ' a.C. llegan las leyes de Licurgo: la agogé y la moneda de hierro.', bono: { instr: 0.92 } },
+    edificio: { id: 'cuartel', n: 'Casa de guerreros', d: 'Donde se juntan los hombres de las aldeas para la guerra. Con las leyes de Licurgo será la agogé.' },
+    tropa: { id: 'hoplitas', n: 'Guerreros de las aldeas', d: 'Hombres de las cuatro aldeas, con lanza y escudo. Con las leyes de Licurgo serán los espartiatas.' } };
+  const ESP_LEYES = { lema: 'Soldados desde niños; moneda de hierro',
+    rasgo: { n: 'La agogé', d: 'Instruir tropas es un 15 % más rápido y el comercio da un 10 % menos de oro (moneda de hierro).', bono: { instr: 0.85, oroCom: 0.90 } },
+    edificio: { id: 'cuartel', n: 'Agogé', d: 'La educación militar de los jóvenes espartanos.' },
+    tropa: { id: 'hoplitas', n: 'Espartiatas', d: 'Ciudadanos-soldado de Esparta, la mejor infantería pesada.' } };
+  const ESP = () => (D.polis && D.anio <= D.LEYES_LICURGO ? ESP_LEYES : ESP_ANTES);
+  /* Hechos propios de una polis (los de D.EVENTS son de la campaña de Roma y no saltan aquí). y = año a.C.; mismo aspecto que un hecho. s.evP guarda los que ya salieron. */
+  D.HECHOS_POLIS = { esparta: [
+    { y: D.LEYES_LICURGO, t: 'Las leyes de Licurgo', x: 'Licurgo vuelve de sus viajes y cambia Esparta de arriba abajo. Los hombres cenan juntos, en mesas de quince. El oro y la plata se prohíben: la moneda será de hierro, pesada y fea. Y a los siete años cada niño deja su casa para criarse con los demás. A eso lo llamarán la agogé.\n\nEn el juego: tus tropas se instruyen un 15 % más rápido y tus soldados son ya espartiatas, pero el comercio da un 10 % menos.',
+      fuente: 'Plutarco, Licurgo 1, 9, 12 y 16', dictamen: 'probable', lic: 'El año es licencia de juego: unos antiguos ponen a Licurgo en 776 a.C. y otros mucho antes. Muchos historiadores dudan de que existiera y creen que estas costumbres nacieron más tarde y poco a poco' },
+    { y: 743, t: 'La guerra de Mesenia', x: 'Al otro lado del monte Taigeto está Mesenia, con la mejor tierra del Peloponeso. Esparta la quiere. La guerra durará veinte años, hasta que caiga la fortaleza del monte Itome. Los mesenios que se queden trabajarán su propia tierra para sus nuevos amos: serán ilotas.',
+      fuente: 'Pausanias 4.5–4.13', dictamen: 'probable', lic: 'Fechas de Pausanias (743–724 a.C.), que escribe nueve siglos después; la arqueología la pone hacia 730–710' },
+    { y: 706, t: 'Los hijos sin padre fundan Tarento', x: 'En los años de guerra nacieron en Esparta muchos niños a los que nadie quiso reconocer. Los llaman partenias, «hijos de doncellas». No les dan tierra ni voto. Falanto los embarca hacia Italia, y allí fundan Taras: la Tarento que un día llamará a Pirro contra Roma.',
+      fuente: 'Estrabón 6.3.2–3; Eusebio (706 a.C.)', dictamen: 'probable' },
+    { y: 669, t: 'Derrota en Hisias', x: 'Los de Argos esperan a los espartanos en Hisias y los vencen. En el camino quedan las tumbas comunes de los argivos. Esparta tardará en olvidarlo.',
+      fuente: 'Pausanias 2.24.7', dictamen: 'probable', lic: 'Solo la cuenta Pausanias; algunos historiadores dudan de que ocurriera' }
+  ] };
   D.POLIS = {
     atenas: { n: 'Atenas', color: '#2f5fa8', sello: 'ΑΘΕ', lema: 'Plata del Laurion y la flota del Pireo', lujo: 'plata', lujoN: 'Plata', lujoDe: 'minas del Laurion',
       rasgo: { n: 'Plata del Laurion', d: 'Los impuestos rinden un 10 % más.', bono: { impuestos: 1.10 } },
       edificio: { id: 'puerto', n: 'El Pireo', d: 'Puerto de guerra y comercio de Atenas.' },
       tropa: { id: 'peltastas', n: 'Peltastas tracios', d: 'Tropa ligera con jabalinas, contratada en el norte.' },
       heroe: 'Polemarco de Atenas', leva: { hoplitas: 25, peltastas: 25 } },
-    esparta: { n: 'Esparta', color: '#a8262b', sello: 'Λ', lema: 'Soldados desde niños; moneda de hierro', lujo: 'purpura', lujoN: 'Púrpura', lujoDe: 'caracolas de Laconia y Citera',
-      rasgo: { n: 'La agogé', d: 'Instruir tropas es un 15 % más rápido y el comercio da un 10 % menos de oro (moneda de hierro).', bono: { instr: 0.85, oroCom: 0.90 } },
-      edificio: { id: 'cuartel', n: 'Agogé', d: 'La educación militar de los jóvenes espartanos.' },
-      tropa: { id: 'hoplitas', n: 'Espartiatas', d: 'Ciudadanos-soldado de Esparta, la mejor infantería pesada.' },
+    esparta: { n: 'Esparta', color: '#a8262b', sello: 'Λ', get lema() { return ESP().lema; }, lujo: 'purpura', lujoN: 'Púrpura', lujoDe: 'caracolas de Laconia y Citera',
+      get rasgo() { return ESP().rasgo; }, get edificio() { return ESP().edificio; }, get tropa() { return ESP().tropa; },
       heroe: 'Polemarco de Esparta', leva: { hoplitas: 50, peltastas: 8 } },
     corinto: { n: 'Corinto', color: '#b7791f', sello: 'Ϙ', lema: 'Ciudad de dos mares y del díolkos', lujo: 'ceramica', lujoN: 'Cerámica fina', lujoDe: 'vasos corintios',
       rasgo: { n: 'Ciudad de dos mares', d: 'El comercio da un 15 % más de oro.', bono: { oroCom: 1.15 } },
@@ -541,7 +594,7 @@
     for (const id of otras) {
       const f = D.POLIS[id], q = D.POLIS_GR[id], g = {};
       for (const k in f.leva) g[k] = f.leva[k] * 3;
-      D.CITIES[id] = { n: f.n, lon: q.lon, lat: q.lat, f: id, esp: D.bienPolis(id), tipo: q.tipo, w: q.w, wl: q.wl, g, sea: q.costa, griega: true, h: f.lema + '.' };   // PN3d: el lujo va en su línea «Lujo: …» de la hoja, como en tu polis
+      D.CITIES[id] = { n: f.n, lon: q.lon, lat: q.lat, f: id, esp: D.bienPolis(id), tipo: q.tipo, w: q.w, wl: q.wl, g, sea: q.costa, griega: true, get h() { return f.lema + '.'; } };   // PN3d: el lujo va en su línea «Lujo: …» de la hoja, como en tu polis
       D.FACTIONS[id] = { n: f.n, col: f.color, raid: true, from: 280, griega: true };
     }
     for (const e of D.POLIS_CAMINOS) { const a = e[0] === p ? 'roma' : e[0], b = e[1] === p ? 'roma' : e[1], r = [a, b, !!e[2]]; r.griega = true; D.EDGES.push(r); }

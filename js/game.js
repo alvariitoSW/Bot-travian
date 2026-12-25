@@ -1597,6 +1597,13 @@
     });
     rumores(s, year, hechos);
     ligustino(s, year);
+    hechosPolis(s, year);
+  }
+  /* H6: hechos propios de tu polis (D.HECHOS_POLIS). s.evP = { año: 1 } los que ya salieron. Una partida vieja no lo trae: lo que ya pasó se da por contado, sin aviso. */
+  function hechosPolis(s, year) {
+    const l = s.polis && D.HECHOS_POLIS[s.polis]; if (!l) return;
+    if (!s.evP) { s.evP = {}; for (const h of l) if (year < h.y) s.evP[h.y] = 1; }
+    for (const h of l) if (!s.evP[h.y] && year <= h.y) { s.evP[h.y] = 1; G.log('📜 ' + h.y + ' a.C. — ' + h.t, 'hist'); emit('event', h); }
   }
   /* I3 (historia, 11/12): los Ligustinos (D.LIGUSTINO). Una vez al año mira tus batallas y escribe en la Crónica. s.lig se crea al aparecer Numerio
      (tras tu primera batalla): f = fase (alta, veterano, centurion, muerto), y0 = año en que entró, b/w = batallas y victorias que ya contó. */
@@ -3404,48 +3411,49 @@
     if (s === G.state) G.log('👁️ Los bandos miran tu ciudad: ' + l.map(x => 'los ' + D.BANDOS[x.b].n.toLowerCase() + ' ' + (x.d > 0 ? '+' : '') + x.d + ' (' + x.t.toLowerCase() + ')').join('; ') + '.', l.reduce((a, x) => a + x.d, 0) >= 0 ? 'good' : 'bad');
     return l;
   }
-  /* RC1-F: guerra civil con aviso. s.civil = { fase: 'aviso' | 'lucha', bando, mes (del aviso o del estallido), paz (mes de la última, para la protección) } */
+  /* RC1-F: crisis de la República con aviso (antes «guerra civil»; H1, 25/12: el contenido sale de D.CRISIS y las reglas de D.CIVIL). El guardado no cambia:
+     s.civil = { fase: 'aviso' | 'lucha', bando, mes (del aviso o del estallido), paz (mes de la última, para la protección) } */
   G.civilPeligro = function (s0, q0) {
-    const s = s0 || G.state, q = q0 || s.senado, C = D.CIVIL; if (!C || !q || !q.escanos || !D.SENADO.sala) return null;
+    const s = s0 || G.state, q = q0 || s.senado, C = D.CIVIL; if (!C || !q || !q.escanos || !D.SENADO.sala || s.polis) return null;   // son crisis de Roma: en una polis griega no saltan
     if (G.famaRoma().i < C.fama) return null; const m = mesAhora(s), paz = (s.civil && s.civil.paz) || 0; if (m < C.proteccion || (paz && m - paz < C.proteccion)) return null;
     const tot = totalDe(q); let peor = null;
     for (const b of act(q)) if (tot && (q.escanos[b] || 0) / tot >= C.esc && q.humor[b] <= C.humor && (!peor || q.humor[b] < q.humor[peor])) peor = b;
     return peor;
   };
-  const nomCivil = b => (b === 'pue' ? 'el pueblo' : 'los ' + D.BANDOS[b].fam);
+  const nomCivil = b => 'los ' + D.BANDOS[b].fam, mayus = t => t.charAt(0).toUpperCase() + t.slice(1);
   function civilEstacion(s, q) {
     const C = D.CIVIL; if (!C) return; const m = mesAhora(s), c = s.civil, b = G.civilPeligro(s, q), yo = s === G.state;
     if (c && c.fase === 'lucha') { G.civilDecide(c.bando ? (G.canAfford({ denarios: civilPrecio() }) ? 'pactar' : 'aplastar') : 'pactar'); return; }   // una estación sin decidir: se decide solo
     if (c && c.fase === 'aviso') {
-      if (b !== c.bando) { s.civil = { paz: c.paz || 0 }; if (yo) G.log('🕊️ ' + nomCivil(c.bando).charAt(0).toUpperCase() + nomCivil(c.bando).slice(1) + ' se calman: ya no hay amenaza de guerra civil.', 'good'); return; }
+      if (b !== c.bando) { s.civil = { paz: c.paz || 0 }; if (yo) G.log('🕊️ ' + mayus(nomCivil(c.bando)) + ' se calman: ' + D.CRISIS[c.bando].la + ' no va a más.', 'good'); return; }
       if (m - c.mes >= C.aviso) civilEstalla(s, q, b); return;
     }
-    if (b) { s.civil = { fase: 'aviso', bando: b, mes: m, paz: (c && c.paz) || 0 }; if (yo) G.log('⚠️ ' + nomCivil(b).charAt(0).toUpperCase() + nomCivil(b).slice(1) + ' tienen demasiados escaños y están furiosos. Si en un año siguen así, habrá guerra civil.', 'bad'); }
+    if (b) { const K = D.CRISIS[b]; s.civil = { fase: 'aviso', bando: b, mes: m, paz: (c && c.paz) || 0 }; if (yo) G.log('⚠️ ' + K.n + ': los ' + D.BANDOS[b].fam + ' ' + K.amenaza + '. Tienes un año para calmarlos.', 'bad'); }
   }
   const civilPrecio = () => D.CIVIL.pactar.denarios * G.famaRoma().i;
   const desertan = (s, f) => { let n = 0; for (const id of propias(s)) { const u = s.cities[id].units; for (const k in u) { const x = Math.floor(u[k] * f); u[k] -= x; n += x; if (u[k] <= 0) delete u[k]; } } return n; };
   function civilEstalla(s, q, b) {
-    const C = D.CIVIL, m = mesAhora(s), yo = s === G.state;
+    const C = D.CIVIL, K = D.CRISIS[b], m = mesAhora(s), yo = s === G.state;
     if (C.secesion.includes(b)) {
       const fuera = b === 'pro', l = propias(s).filter(id => id !== G.capital() && (fuera ? !enItalia(s, id) : enItalia(s, id) && provDe(s, id) !== 'lacio')).sort((x, y) => G.felicidad(s.cities[x]) - G.felicidad(s.cities[y])).slice(0, C.ciudades);
-      for (const id of l) rebelion(id, null, '⚔️ Secesión: ' + D.CITIES[id].n + ' se separa de Roma con ' + nomCivil(b) + '.');
-      sumaHumor(s, b, 50 - q.humor[b], 'Se fueron con sus ciudades'); s.civil = { paz: m }; if (yo) G.log('⚔️ Guerra civil: ' + nomCivil(b) + ' se separan y se llevan ' + (l.length === 1 ? 'una ciudad' : l.length + ' ciudades') + '.', 'bad');
+      for (const id of l) rebelion(id, null, '⚔️ ' + D.CITIES[id].n + ' se separa de Roma.');
+      sumaHumor(s, b, 50 - q.humor[b], 'Se fueron ciudades que ellos defendían'); s.civil = { paz: m }; if (yo) G.log('⚔️ ' + K.n + ': ' + (l.length ? 'pierdes ' + (l.length === 1 ? 'una ciudad' : l.length + ' ciudades') : 'esta vez no pierdes ninguna ciudad') + '.', 'bad');
     } else {
       const n = desertan(s, C.desercion); s.civil = { fase: 'lucha', bando: b, mes: m, paz: (s.civil && s.civil.paz) || 0 };
-      if (yo) G.log('⚔️ ¡Guerra civil! ' + nomCivil(b).charAt(0).toUpperCase() + nomCivil(b).slice(1) + ' se alzan y luchan por Roma: ' + n + ' soldados se pasan a su bando. Decide en el Senado: pactar o aplastarlos.', 'bad');
+      if (yo) G.log('⚔️ ' + K.n + ': ' + nomCivil(b) + ' ' + K.estalla + '. ' + n + ' soldados ' + K.va + '. Decide en el Senado: ' + K.pactar.n.toLowerCase() + ' o ' + K.aplastar.n.toLowerCase() + '.', 'bad');
     }
     sincFavor(s); emit('dirty');
   }
-  // RC1-F: lo que decide el jugador en una lucha por Roma
+  // RC1-F: lo que decide el jugador cuando la crisis estalla: 'pactar' (ceder) o 'aplastar' (no ceder)
   G.civilDecide = function (que) {
-    const s = G.state, q = SQ(), c = s.civil, C = D.CIVIL; if (!c || c.fase !== 'lucha' || !q) return { ok: false, motivo: 'No hay guerra civil' };
-    const b = c.bando, m = mesAhora(s);
-    if (que === 'pactar') { const p = { denarios: civilPrecio() }; if (!G.canAfford(p)) return { ok: false, motivo: 'Faltan denarios: ' + p.denarios }; pay(p); sumaHumor(s, b, C.pactar.humor - q.humor[b], 'Pactaste con ellos tras la guerra civil'); G.log('🤝 Pactas con ' + nomCivil(b) + ': pagas ' + p.denarios + ' denarios y vuelve la paz.', ''); }
-    else if (que === 'aplastar') { const n = desertan(s, C.aplastar.desercion); sumaHumor(s, b, C.aplastar.humor - q.humor[b], 'Los aplastaste en la guerra civil'); for (const o of act(q)) if (o !== b) sumaHumor(s, o, C.aplastar.otros, 'Aplastaste la revuelta de los ' + D.BANDOS[b].n.toLowerCase()); G.log('⚔️ Aplastas a ' + nomCivil(b) + '. Pierdes otros ' + n + ' soldados, pero los demás bandos respiran.', ''); }
+    const s = G.state, q = SQ(), c = s.civil, C = D.CIVIL; if (!c || c.fase !== 'lucha' || !q) return { ok: false, motivo: 'No hay ninguna crisis que decidir' };
+    const b = c.bando, K = D.CRISIS[b], m = mesAhora(s);
+    if (que === 'pactar') { const p = { denarios: civilPrecio() }; if (!G.canAfford(p)) return { ok: false, motivo: 'Faltan denarios: ' + p.denarios }; pay(p); sumaHumor(s, b, C.pactar.humor - q.humor[b], 'Cediste en ' + K.la); G.log('🤝 ' + K.n + ': ' + K.pactar.n.toLowerCase() + '. Te cuesta ' + p.denarios + ' denarios, y ' + nomCivil(b) + ' se calman.', ''); }
+    else if (que === 'aplastar') { const n = desertan(s, C.aplastar.desercion); sumaHumor(s, b, C.aplastar.humor - q.humor[b], 'No cediste en ' + K.la); for (const o of act(q)) if (o !== b) sumaHumor(s, o, C.aplastar.otros, 'Te plantaste ante ' + nomCivil(b)); G.log('⚔️ ' + K.n + ': ' + K.aplastar.n.toLowerCase() + '. Pierdes otros ' + n + ' soldados, pero los demás bandos respiran.', ''); }
     else return { ok: false, motivo: 'No se puede' };
     s.civil = { paz: m }; sincFavor(s); emit('dirty'); return { ok: true };
   };
-  G.civilEstado = function () { const s = G.state, c = s && s.civil; if (!c || !c.fase) return null; const C = D.CIVIL; return { fase: c.fase, bando: c.bando, fam: D.BANDOS[c.bando].fam, n: D.BANDOS[c.bando].n, quedan: c.fase === 'aviso' ? Math.max(0, C.aviso - (mesAhora(s) - c.mes)) : 0, precio: civilPrecio(), secesion: C.secesion.includes(c.bando) }; };
+  G.civilEstado = function () { const s = G.state, c = s && s.civil; if (!c || !c.fase || !D.BANDOS[c.bando]) return null; const C = D.CIVIL; return { fase: c.fase, bando: c.bando, fam: D.BANDOS[c.bando].fam, n: D.BANDOS[c.bando].n, crisis: D.CRISIS[c.bando], quedan: c.fase === 'aviso' ? Math.max(0, C.aviso - (mesAhora(s) - c.mes)) : 0, precio: civilPrecio(), secesion: C.secesion.includes(c.bando) }; };
   // CP1: los motivos de un bando, sumados por texto: [{ t, d }] de más a menos peso (los del último año)
   G.senadoMotivos = function (b) {
     const s = G.state; if (!SALA() || !s) return []; const q = SQ(); if (!q || !q.motivos || !q.motivos[b]) return [];

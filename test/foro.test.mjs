@@ -52,10 +52,10 @@ t('familia por debajo del umbral de guerra civil: punto rojo en «Familias»', (
   const d = datosForo((nueva(), G), D); d.peor = { id: 'ter', fam: 'Fabios', humor: D.CIVIL.humor - 1, mal: true };
   ok(lugaresForo(ciudad(), d, null).find(l => l.id === 'familias').aviso === 'punto', 'punto');
 });
-t('aviso de guerra civil: aparece el lugar rojo «Guerra civil» con los meses que quedan; sin aviso no sale', () => {
+t('aviso de crisis: aparece el lugar rojo «Crisis» con los meses que quedan; sin aviso no sale', () => {
   const s = nueva(); s.civil = { fase: 'aviso', bando: D.BANDOS_ORDEN[0], mes: 0 };
   const d = datosForo(G, D), g = lugaresForo(ciudad(), d, null).find(l => l.id === 'guerra');
-  ok(g && g.rojo && g.va === 'civil' && /mes/.test(g.dato), JSON.stringify(g));
+  ok(g && g.rot === 'CRISIS' && g.aria.includes(D.CRISIS[D.BANDOS_ORDEN[0]].n) && g.rojo && g.va === 'civil' && /mes/.test(g.dato), JSON.stringify(g));
   s.civil = null; ok(!lugaresForo(ciudad(), datosForo(G, D), null).some(l => l.id === 'guerra'), 'sin aviso, sin lugar');
 });
 t('la fama de Roma va en números romanos (medallón de arriba)', () => {
