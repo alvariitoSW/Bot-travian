@@ -4,6 +4,8 @@
 (function (root) {
   'use strict';
   const NOVEDADES = [
+    { v: 219, fecha: '25/12/2026', cosas: [
+      'Las 17 decisiones y las 10 grandes obras de la campaña larga ya tienen su fuente comprobada; se han corregido varios textos, y donde queda duda se dice.'] },
     { v: 218, fecha: '25/12/2026', cosas: [
       'Tres monumentos nuevos que se ven crecer por fases al llegar a Urbe: el Circo Máximo y la Columna de Duilio en Roma, y un teatro de piedra en las ciudades griegas',
       'En la ciudad de ordenador ya puedes tomar las decisiones de Roma y empezar o parar sus grandes obras'] },
