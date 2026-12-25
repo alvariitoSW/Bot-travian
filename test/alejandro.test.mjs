@@ -68,6 +68,8 @@ const comoEl = ops => (ops.find(o => o.h) || ops[0]).n;
   ok('no se habla de lo que en esta vida no pasó', !/Bucéfalo/.test(lee(no, 'poro')) && /Bucéfalo/.test(lee(si, 'poro')) && !/Roxana/.test(lee(no, 'epilogo') + lee(no, 'muerte')) && !/pulmón/.test(lee(no, 'autopsia')) && !/su madre/.test(lee(no, 'dario')));
 }
 /* ---------- las batallas, con el motor de siempre ---------- */
+{ const flojos = []; for (const id of Object.keys(D.BATALLAS)) for (let p = 0; p < 3; p++) { let g = 0; for (let k = 0; k < 4; k++) { const s = A.entra(A.nueva('historia')); g += !!A.resuelve(A.crea(s, id, p, 500 + k * 13)).victoria; } if (g < 3) flojos.push(id + ' ' + (p + 1) + ': ' + g + ' de 4'); }
+  ok('«Para vivirla»: cualquier plan gana casi siempre', !flojos.length, flojos.join(', ')); }
 for (const id of Object.keys(D.BATALLAS)) {
   const { s } = recorre(comoEl, e => e.b === id), r = A.resuelve(A.crea(s, id, 0, 4242)), antes = JSON.parse(JSON.stringify(s)), res = A.anota(s, id, 0, r);
   ok(D.BATALLAS[id].n + ': se lucha y deja parte', s.fase === 'parte' && res.bajas[1] > 0 && res.ini[0] > 200 && typeof res.gan === 'boolean', JSON.stringify(res).slice(0, 160));

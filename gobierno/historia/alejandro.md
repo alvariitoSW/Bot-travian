@@ -27,7 +27,7 @@ Los finales que no ocurrieron llevan «Esto no pasó».
 ## Lo que no es exacto en las láminas
 - Son ilustraciones con modelos de 0 A.D. Alejandro lleva el equipo de su héroe en ese juego. Las caras no son retratos: no se sabe cómo eran casi ninguno.
 - Pela, Corinto y Mieza usan edificios griegos genéricos; Tiro, edificios púnicos; Taxila y Poro, edificios de época maurya, algo posterior.
-- La tinaja de Diógenes, el collar de Beso, el trono y los estantes de rollos son formas sencillas hechas por nosotros. En «Un rey sin barcos» el águila es un cuervo del juego, visto de lejos.
+- La tinaja de Diógenes (él sale de pie dentro, no tumbado), el collar de Beso, la tarima, el trono y los estantes de rollos son formas sencillas hechas por nosotros. En «Un rey sin barcos» el águila es un cuervo del juego, visto de lejos.
 - En «De rodillas» los persas se inclinan sin llegar a tocar el suelo: no había un modelo con ese gesto.
 - El glosario (palabras con raya de puntos) redondea: un talento, 26 kilos de plata y unos 6.000 dracmas; un dracma, la paga de un día.
 - El faro de Alejandría estaba en obras en 283; se ve más acabado de lo que estaría.
@@ -50,7 +50,7 @@ Once o doce días de fiebre que sube por la noche, según los Diarios Reales que
 | Primavera de 335 a.C. | El otro lado del Danubio | cierto | Arriano 1.3–4 |
 | Otoño de 335 a.C. | Tebas | cierto | Arriano 1.7–9; Diodoro 17.8–14; Plutarco, Alejandro 11–13 |
 | Aquella misma noche | Timoclea | discutido | Plutarco, Alejandro 12 |
-| Corinto | El hombre de la tinaja | leyenda | Plutarco, Alejandro 14; Diógenes Laercio 6.38 |
+| Otoño de 336 a.C. | El hombre de la tinaja | leyenda | Plutarco, Alejandro 14; Diógenes Laercio 6.38 |
 | Invierno de 335–334 a.C. | Un hijo antes de la guerra | cierto | Diodoro 17.16 |
 | Primavera de 334 a.C. | La lanza en la arena | cierto | Arriano 1.11–12; Plutarco, Alejandro 15; Diodoro 17.17 |
 | Mayo de 334 a.C. | El Gránico | discutido | Arriano 1.13–16; Plutarco, Alejandro 16; Diodoro 17.19–21 |

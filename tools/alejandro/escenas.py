@@ -1,6 +1,6 @@
 """AQVILA · campaña de Alejandro: las láminas. Uso: python escenas.py <carpeta de salida> [escena …]
 Modelos, texturas y movimientos: 0 A.D. (Wildfire Games, CC BY-SA 3.0). Composición y luz: propias. Sin imágenes de IA."""
-import os, sys, math
+import os, sys, math, bpy
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from estudio import *
 from mathutils import noise
@@ -382,11 +382,11 @@ def timoclea(o):
 def diogenes(o):
     s = Escena(sol=(36, -35), fuerza=5.5, calor=(1, .88, .66), cielo=((.16, .36, .66), (.72, .78, .78)), niebla=(.74, .74, .66), lejos=(60, 500), denso=.5, semilla=45)
     s.suelo(s.terreno_mat('desert_city_tile.dds', 'desert_dirt_persia_1.png', 7, tono=(.95, .9, .8)), lomas(150, 160, base=.05)); s.pon('structures/hellenes/temple.xml', 22, 78, -20, esc=1.5); s.pon('structures/hellenes/stoa.xml' if os.path.exists(ARTE + '/actors/structures/hellenes/stoa.xml') else 'structures/hellenes/propylaea.xml', -30, 56, 30, esc=1.2)
-    # la tinaja, tumbada: cuerpo torneado
+    # la tinaja, medio enterrada, y él de pie dentro
     import bpy as B; barro = s.color((.42, .17, .07), .8); per = [(0, .75), (.12, .95), (.3, .92), (.55, 1.25), (1.1, 1.75), (2.0, 2.05), (3.0, 1.9), (3.9, 1.35), (4.5, .55), (4.6, 0)]; n = 40
     v = [(r * math.cos(2 * math.pi * j / n), r * math.sin(2 * math.pi * j / n), z) for z, r in per for j in range(n)]; c = [(i * n + j, i * n + (j + 1) % n, (i + 1) * n + (j + 1) % n, (i + 1) * n + j) for i in range(len(per) - 1) for j in range(n)]
-    me = B.data.meshes.new('tinaja'); me.from_pydata(v, [], c); [setattr(p, 'use_smooth', True) for p in me.polygons]; me.materials.append(barro); t = B.data.objects.new('tinaja', me); t.location = (10.2, 13.5, 1.9); t.rotation_euler = (math.radians(90), 0, math.radians(125)); s.sc.collection.objects.link(t); so = t.modifiers.new('g', 'SOLIDIFY'); so.thickness = .16; t.scale = (1.15, 1.15, 1.15)
-    s.pon('units/hellenes/healer.xml', 8.6, 10.6, -60, bando=BLANCO, quita=('root', 'weapon_R', 'shield', 'cape'), anim=('death',), fase=1); s.pon('fauna/mastiff.xml', 14.5, 11, -40, anim=('idle',)); s.pon(ALEJ_PIE, 3.2, 12, 85, bando=ROJO, quita=('helmet', 'shield', 'weapon_R'))
+    me = B.data.meshes.new('tinaja'); me.from_pydata(v, [], c); [setattr(p, 'use_smooth', True) for p in me.polygons]; me.materials.append(barro); t = B.data.objects.new('tinaja', me); t.location = (9.6, 12.4, 3.1); t.rotation_euler = (math.radians(180), 0, 0); s.sc.collection.objects.link(t); so = t.modifiers.new('g', 'SOLIDIFY'); so.thickness = .16; t.scale = (1.1, 1.1, .72)
+    s.pon('units/hellenes/healer.xml', 9.6, 12.4, -70, z=.25, bando=BLANCO, quita=('weapon_R', 'shield', 'cape')); s.pon('fauna/mastiff.xml', 14.5, 11, -40, anim=('idle',)); s.pon(ALEJ_PIE, 3.2, 12, 85, bando=ROJO, quita=('helmet', 'shield', 'weapon_R'))
     s.masa([GUARDIA, PASTOR], [(-1, 15), (-3.5, 13), (-2, 18), (1, 19), (4, 20)], mira(9, 12), 14, bando=ROJO, quita=('helmet', 'shield'), mold=5); s.masa(CIUD, [(16, 26), (20, 24), (12, 30), (25, 32), (5, 34)], 0, 60, bando=BLANCO); s.camara((3, -9, 4.6), (4.5, 14, 3.4), 32, foco=20, f=2.4); s.revela(o, expo=.4)
 
 @escena
@@ -452,13 +452,13 @@ def noche(o):
 @escena
 def filotas(o):
     s = Escena(sol=(20, 70), fuerza=3.4, calor=(1, .80, .62), cielo=((.22, .26, .34), (.62, .54, .48)), niebla=(.56, .48, .42), lejos=(40, 420), denso=.75, semilla=53); s.suelo(s.terreno_mat('desert_dirt_persia_rocks.png', 'desert_dirt_cracks.dds', 8, tono=(.85, .76, .66)), lomas(110, 180, base=.25))
-    s.pon(MAC + 'hero_infantry_swordsman_craterus.xml', 8.5, 13, -40, bando=BLANCO, quita=('helmet', 'shield', 'weapon_R', 'cape')); s.pon(ALEJ_PIE, 9.5, 26, 0, z=1.7, bando=ROJO, quita=('helmet', 'shield')); s.caja(9.5, 26.5, .8, 9, 5, 1.8, s.color((.30, .20, .12))); s.masa([GUARDIA] + PICAS, [(9 + 17 * math.cos(a) * r, 20 + 13 * math.sin(a) * r) for r in (1, 1.22, 1.45, 1.7) for a in [math.radians(k) for k in range(-28, 212, 9)] if abs(9 + 17 * math.cos(a) * r - 9.5) > 5 or r > 1.3], mira(9, 14), 8, bando=ROJO, mold=9)
+    s.pon(MAC + 'hero_infantry_swordsman_craterus.xml', 8.5, 13, -40, bando=BLANCO, quita=('helmet', 'shield', 'weapon_R', 'cape')); s.pon(ALEJ_PIE, 9.5, 26, 0, z=1.7, bando=ROJO, quita=('helmet', 'shield')); s.caja(9.5, 26.5, .8, 9, 5, 1.8, s.terreno_mat('desert_city_tile_pers.png', None, 4, tono=(.8, .65, .5))); s.masa([GUARDIA] + PICAS, [(9 + 17 * math.cos(a) * r, 20 + 13 * math.sin(a) * r) for r in (1, 1.22, 1.45, 1.7) for a in [math.radians(k) for k in range(-28, 212, 9)] if abs(9 + 17 * math.cos(a) * r - 9.5) > 5 or r > 1.3], mira(9, 14), 8, bando=ROJO, mold=9)
     [s.pon(GUARDIA, x, 25, g, bando=ROJO) for x, g in ((4, 20), (15, -20))]; s.pon(TIENDA2, 9, 58, 0, esc=1.3); s.pon(TIENDA, -20, 60, 20, esc=1.2); s.pon(TIENDA, 38, 58, -20, esc=1.2); s.camara((3, -8, 5.6), (5, 20, 3.6), 30, foco=23, f=2.6); s.revela(o, expo=.45)
 
 @escena
 def beso(o):
     s = Escena(sol=(40, -60), fuerza=6, calor=(1, .90, .70), cielo=((.26, .40, .60), (.92, .82, .64)), niebla=(.90, .80, .62), lejos=(50, 520), denso=.7, semilla=54); s.suelo(s.terreno_mat('desert_dirt_persia_1.png', 'desert_dirt_cracks.dds', 8, tono=(1, .88, .7)), lomas(60, 220, base=.3))
-    s.pon(PASTOR, 9, 11, -20, quita=('helmet', 'weapon_R', 'shield'), bando=BLANCO); mad = s.color((.20, .11, .05)); s.caja(9, 11, 3.5, 2.5, 1.1, .2, mad, -20); s.masa([GUARDIA], [(12.5, 13), (6.4, 13.5)], -10, 10, bando=ROJO)
+    s.pon(IND + 'fisherman.xml', 9, 11, -20, quita=('helmet', 'weapon_R', 'weapon_L', 'shield'), bando=BLANCO); mad = s.color((.20, .11, .05)); bpy.ops.mesh.primitive_torus_add(major_radius=.52, minor_radius=.13, major_segments=8, location=(9, 11, 3.62), rotation=(.12, 0, .3)); bpy.context.object.data.materials.append(mad); s.masa([GUARDIA], [(12.5, 13), (6.4, 13.5)], -10, 10, bando=ROJO)
     s.pon(ALEJ, 1, 19, 65, bando=ROJO, anim=('walk',)); s.masa(CAB, [(-5, 22), (-9, 26), (-3, 28), (2, 30), (-12, 32), (-6, 35)], 65, 7, bando=ROJO, anim=('walk',), mold=4); s.masa([PER + 'infantry_spearman_c.xml', PER + 'healer.xml'], [(18, 17), (21, 20), (16, 21), (24, 17), (20, 25)], mira(9, 11), 10, bando=PURPURA); [s.pon('structures/persians/house.xml', x, y, g, esc=1.1) for x, y, g in ((30, 58, 0), (50, 62, 90), (10, 72, 0))]
     s.camara((3.5, -7, 4.4), (5, 16, 3.8), 31, foco=18.5, f=2.4); s.revela(o, expo=.3)
 
@@ -498,7 +498,7 @@ def poro(o):
 
 @escena
 def opis(o):
-    s = Escena(sol=(34, -130), fuerza=5.5, calor=(1, .86, .62), cielo=((.20, .36, .58), (.92, .78, .56)), niebla=(.90, .76, .54), lejos=(50, 480), denso=.65, semilla=60); s.suelo(s.terreno_mat('desert_dirt_persia_1.png', 'desert_dirt_cracks.dds', 8, tono=(1, .86, .66)), lomas(20, 340, base=.2)); mad = s.color((.42, .27, .14)); s.caja(9, 13, 1.3, 9, 6, 2.6, mad); [s.caja(4.1 - i * .9, 13, 1.0 - i * .33, .9, 3, 2.0 - i * .66, mad) for i in range(3)]; s.luz(4, -4, 8, 6000, (1, .85, .65), 3)
+    s = Escena(sol=(34, -130), fuerza=5.5, calor=(1, .86, .62), cielo=((.20, .36, .58), (.92, .78, .56)), niebla=(.90, .76, .54), lejos=(50, 480), denso=.65, semilla=60); s.suelo(s.terreno_mat('desert_dirt_persia_1.png', 'desert_dirt_cracks.dds', 8, tono=(1, .86, .66)), lomas(20, 340, base=.2)); mad = s.terreno_mat('desert_city_tile_pers.png', None, 4, tono=(.95, .72, .5)); s.caja(9, 13, 1.3, 9, 6, 2.6, mad); [s.caja(4.1 - i * .9, 13, 1.0 - i * .33, .9, 3, 2.0 - i * .66, mad) for i in range(3)]; s.luz(4, -4, 8, 6000, (1, .85, .65), 3)
     s.pon(ALEJ_PIE, 8.4, 13, 178, z=2.6, bando=ROJO, quita=('helmet', 'shield', 'weapon_R'), anim=('attack_melee',), fase=.45); s.masa([GUARDIA], [(5.6, 9), (13.6, 9)], 180, 5, bando=ROJO); s.masa([GUARDIA] + PICAS, s.filas(-26, 40, 23, 54, 2.8, 3.6, .3), mira(8.4, 13), 10, bando=ROJO, anim=('attack_melee', 'idle'), mold=10); s.masa(PERSAS, s.filas(34, 62, 20, 60, 3, 4, .08), -60, 4, bando=PURPURA, mold=6)
     s.pon('structures/persians/wall_gate.xml', 14, 110, 0, esc=1.4, bando=AZUL); [s.pon('structures/persians/wall_long.xml', 14 + k * 50, 110, 0, esc=1.4, bando=AZUL) for k in (-3, -2, -1, 1, 2)]; bosque(s, 'flora/trees/palm_date_new.xml', [(-34, 70), (-28, 78), (64, 76)]); s.camara((3, -10, 8.4), (5, 24, 3.6), 30, foco=24, f=3); s.revela(o, expo=.35)
 

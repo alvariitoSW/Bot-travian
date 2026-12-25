@@ -49,9 +49,10 @@
   function tecla(e) {
     if (!el || el.hidden || V.luchando) return;
     if (e.key === 'Escape') { e.stopPropagation(); if (V.panel) { V.panel = null; pinta(); } else if (!V.portada) { V.portada = true; pinta(); } else cerrar(); return; }
+    if (e.key === 'Tab') { const L = [...(el.querySelector('.alj-panel') || el).querySelectorAll('button:not(:disabled),[tabindex="0"]')], a = L[0], z = L[L.length - 1]; if (L.length && (!el.contains(document.activeElement) || document.activeElement === (e.shiftKey ? a : z))) { (e.shiftKey ? z : a).focus(); e.preventDefault(); } }
     if (V.portada || V.panel) return;
     if (/^[1-4]$/.test(e.key)) { const b = el.querySelectorAll('[data-al^="op:"],[data-al^="plan:"]')[+e.key - 1]; if (b) { b.click(); e.preventDefault(); } }
-    else if (e.key === 'Enter' && !(e.target.closest && e.target.closest('button'))) { const b = el.querySelector('[data-al="sigue"]'); if (b) { b.click(); e.preventDefault(); } }
+    else if (e.key === 'Enter' && !(e.target.closest && e.target.closest('button,[data-nota]'))) { const b = el.querySelector('[data-al="sigue"]'); if (b) { b.click(); e.preventDefault(); } }
   }
   function toque(ev) {
     const b = ev.target.closest('[data-al]'); if (!b || b.disabled) return;
@@ -136,7 +137,7 @@
     return '<svg class="alj-ruta" viewBox="0 0 ' + MAPA.W + ' ' + MAPA.H + '" preserveAspectRatio="none"><path class="hecho" style="stroke-width:' + 9 * f + '" d="' + trazo(ls) + '"/>' + un.map(l => { const [x, y] = punto(l), t = rot[l]; return '<g class="' + (l === ult ? 'ahora' : '') + '"><circle cx="' + x + '" cy="' + y + '" r="' + (l === ult ? 20 : 11) * f + '"/>' + (t ? '<text x="' + t[0] + '" y="' + t[1] + '" text-anchor="' + t[2] + '">' + esc(A.D.LUGARES[l][2]) + '</text>' : '') + '</g>'; }).join('') + '</svg>';
   }
   /* ventana del mapa centrada en un sitio: zoom z sobre un hueco de ancho×alto (px CSS) */
-  function ventana(l, z, w, hh, cx, libre) { const [x, y] = punto(l), W = w * z, H = W * MAPA.H / MAPA.W, px = x / MAPA.W * W, py = y / MAPA.H * H; const ox = Math.max(w - W, Math.min(libre || 0, w * (cx || .5) - px)), oy = Math.max(hh - H, Math.min(0, hh / 2 - py)); return 'width:' + W + 'px;height:' + H + 'px;transform:translate(' + ox + 'px,' + oy + 'px)'; }
+  function ventana(l, z, w, hh, cx, libre, ya) { const [x, y] = punto(l), W = w * z, H = W * MAPA.H / MAPA.W, px = x / MAPA.W * W, py = y / MAPA.H * H; let bx = w * (cx || .5), by = hh / 2; if (ya) { const v = by + punto(ya)[1] / MAPA.H * H - py; by += v < hh * .2 ? hh * .2 - v : v > hh * .8 ? hh * .8 - v : 0; const u = bx + punto(ya)[0] / MAPA.W * W - px; bx += u < w * .6 ? w * .6 - u : u > w * .84 ? w * .84 - u : 0; } const ox = Math.max(w - W, Math.min(libre || 0, bx - px)), oy = Math.max(hh - H, Math.min(0, by - py)); return 'width:' + W + 'px;height:' + H + 'px;transform:translate(' + ox + 'px,' + oy + 'px)'; }
 
   /* ---------- pantallas ---------- */
   function pinta() {
@@ -156,8 +157,8 @@
       '<p class="alj-nota">Nueve capítulos y seis batallas. Tú decides por él; después de cada decisión ves lo que hizo de verdad, y quién lo cuenta.</p></main><p class="alj-cred">Láminas y retratos hechos con modelos de 0 A.D. · Wildfire Games · CC BY-SA 3.0</p>';
   }
   function capitulo() {
-    const e = A.escena(s), c = A.D.CAPITULOS[e.c], z = innerWidth >= 1700 && innerHeight >= 900 ? 1.25 : 1, w = innerWidth / z, hh = innerHeight / z, sig = A.D.ESCENAS.filter(x => x.c === e.c && x.c < 8).map(x => x.l), foco = sig[Math.floor(sig.length / 2)] || 'babilonia';
-    return '<div class="alj-mapa alj-mapa-cap"><div class="alj-lienzo" style="' + ventana(foco, w > 820 ? (e.c < 2 ? 3 : 1.9) : 3.4, w, hh, w > 820 ? .7 : .5, w > 820 ? w * .3 : 0) + '"><img src="' + BASE + 'mapa.webp" alt="">' + mapaSvg(1) + '</div></div><div class="alj-velo cap"></div><main class="alj-capi izq"><p class="alj-num">Capítulo ' + ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX'][e.c] + '</p><h1>' + esc(c.n) + '</h1><p class="alj-anos">' + esc(c.a) + '</p><p class="alj-cx">' + esc(c.x) + '</p><button class="alj-sello alj-principal" data-al="sigue">Seguir</button></main>';
+    const e = A.escena(s), c = A.D.CAPITULOS[e.c], z = innerWidth >= 1700 && innerHeight >= 900 ? 1.25 : 1, w = innerWidth / z, hh = innerHeight / z, sig = A.D.ESCENAS.filter(x => x.c === e.c && x.c < 8).map(x => x.l), foco = sig[Math.floor(sig.length / 2)] || 'babilonia', cam = camino(Math.min(s.i, A.D.ESCENAS.length - 1)), ult = cam[cam.length - 1];
+    return '<div class="alj-mapa alj-mapa-cap"><div class="alj-lienzo" style="' + ventana(foco, w > 820 ? (e.c < 2 ? 3 : 1.9) : 3.4, w, hh, w > 820 ? .7 : .5, w > 820 ? w * .42 : 0, w > 820 && ult) + '"><img src="' + BASE + 'mapa.webp" alt="">' + mapaSvg(1) + '</div></div><div class="alj-velo cap"></div><main class="alj-capi izq"><p class="alj-num">Capítulo ' + ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX'][e.c] + '</p><h1>' + esc(c.n) + '</h1><p class="alj-anos">' + esc(c.a) + '</p><p class="alj-cx">' + esc(c.x) + '</p><button class="alj-sello alj-principal" data-al="sigue">Seguir</button></main>';
   }
   function mini(e) { return '<button class="alj-mini" data-al="panel:mapa" aria-label="Abrir el mapa del viaje"><span class="alj-lienzo" style="' + ventana(e.l, 3.4, 232, 132) + '"><img src="' + BASE + 'mapa.webp" alt="">' + mapaSvg(0) + '</span><b>' + esc(A.D.LUGARES[e.l][2]) + '</b></button>'; }
   function hoja(e, dentro) { return fondo(e.lam, 'lento') + barra(e) + mini(e) + '<main class="alj-hoja">' + dentro + '</main>'; }
@@ -188,7 +189,7 @@
   }
   function parte() {
     const e = A.escena(s), b = A.D.BATALLAS[e.b], r = s.bat[e.b], pc = (x, y) => Math.round(100 * x / (y || 1));
-    const n = r.dano > .9 ? 'Del Escuadrón real quedan cuatro caballos, y él en uno.' : r.dano > .4 ? 'El Escuadrón real ha pagado su parte.' : 'El escuadrón real apenas se despeinó.';
+    const n = r.dano > .9 ? 'Del Escuadrón real quedan cuatro caballos, y él en uno.' : r.dano > .4 ? 'El Escuadrón real ha pagado su parte.' : 'El Escuadrón real apenas se despeinó.';
     return hoja(e, '<p class="alj-pre">' + esc(b.n) + ' · ' + esc(b.f) + '</p><h1 class="' + (r.gan ? 'gan' : 'per') + '">' + (r.gan ? 'Victoria' : 'Derrota') + '</h1><p class="alj-x">' + (r.gan ? (pc(r.bajas[0], r.ini[0]) < 25 ? 'El campo es nuestro, y barato.' : 'El campo es nuestro, y lo hemos pagado.') : 'Nos hemos ido del campo antes que ellos. Eso es perder, lo cuente quien lo cuente.') + ' ' + n + '</p>' +
       '<table class="alj-tabla"><tr><th></th><th>' + esc(b.yoN) + '</th><th>' + esc(b.rivalN) + '</th></tr><tr><td>En el campo</td><td>' + mil(r.ini[0]) + '</td><td>' + mil(r.ini[1]) + '</td></tr><tr><td>Fuera de combate</td><td>' + mil(r.bajas[0]) + '</td><td>' + mil(r.bajas[1]) + '</td></tr>' + (r.muertos ? '<tr><td>Muertos, a escala real</td><td>' + mil(r.muertos) + '</td><td></td></tr>' : '') + '</table>' +
       '<p class="alj-real"><b>La de verdad.</b> ' + esc(b.real) + '</p><div class="alj-acc">' + (r.gan ? '<button class="alj-sello alj-principal" data-al="sigue">Seguir</button>' + (s.antes ? '<button class="alj-sec" data-al="repite">Volver a lucharla</button>' : '')
