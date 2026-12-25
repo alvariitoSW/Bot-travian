@@ -1850,7 +1850,7 @@ function sheetSitio(id) {
   const K = G.COLONOS, coste = D.POP_ICON + ' ' + K.pop + ' · ' + coste5({ grano: K.grano, denarios: K.denarios });
   let h = '<button class="x" data-act="unsel" aria-label="Cerrar la ficha">✕</button><h3>' + esc(d.n) + '<span class="tagf" style="background:#8a6a2c">' + (TIPO_COL[d.tipo] || 'Colonia') + '</span></h3><p>' + esc(d.h) + '</p>';
   { const T = D.TERRENOS && D.TERRENOS[D.terrenoDe(id)]; if (T) h += '<span class="stat">⛰️ ' + esc(T.n) + '</span><p>' + esc(T.d) + '</p>'; }
-  h += '<span class="stat">📜 Fundada en ' + d.anio + ' a.C.</span><span class="stat">🏛️ ' + (k.estado === 'libre' ? 'Sitio libre' : k.estado === 'camino' ? 'Colonos en camino' : 'Colonos esperando') + '</span>';
+  h += '<span class="stat">📜 En la historia, colonia desde el ' + d.anio + ' a.C.</span><span class="stat">🏛️ ' + (k.estado === 'libre' ? 'Sitio libre' : k.estado === 'camino' ? 'Colonos en camino' : 'Colonos esperando') + '</span>';
   h += '<div class="acts">';
   if (k.estado === 'libre') {
     h += '<label class="orig"><span>Salen de</span><select id="col-desde" aria-label="Ciudad de origen de los colonos">' + orig.map(o => '<option value="' + o + '"' + (o === UI.colDesde ? ' selected' : '') + '>' + esc(D.CITIES[o].n) + ' · ' + llegaEn(G.llegada(s.t + G.travel(o, id, false))) + '</option>').join('') + '</select></label>';
@@ -1920,7 +1920,7 @@ function renderSheet() {
   const src = G.neighbors(id).filter(n => s.cities[n].owner === 'roma'), inc = s.marches.filter(m => m.to === id && !m.sitio), esp = s.marches.filter(m => m.sitio && m.from === id), sal = c.owner === 'roma' ? G.salidasPosibles(id, G.heroAvailable(id)) : [];
   const key = esp.map(m => m.id + (m.postura || '')).join() + sal.map(x => x.m.id).join() + id + c.owner + G.rutasAbiertas().length + JSON.stringify(c.units) + src.join() + inc.map(m => m.id + G.turnosFaltan(m)).join();
   if (key === UI.sheetKey && !sh.hidden) return; UI.sheetKey = key;
-  let h = '<button class="x" data-act="unsel">✕</button><h3>' + d.n + '<span class="tagf" style="background:' + f.col + '">' + (mine && id === 'roma' && G.polis() ? 'tu polis' : f.n === d.n ? 'polis rival' : f.n) + '</span></h3><p>' + esc(d.h) + '</p>';
+  let h = '<button class="x" data-act="unsel">✕</button><h3>' + d.n + '<span class="tagf" style="background:' + f.col + '">' + (mine && id === 'roma' && G.polis() ? 'tu polis' : mine ? 'tu ciudad' : f.n === d.n ? 'polis rival' : f.n) + '</span></h3><p>' + esc(d.h) + '</p>';
   h += '<span class="stat">🧱 ' + (id === 'roma' && mine && G.faseMuralla(c) === 1 ? 'Muralla vieja de toba' : FASE_MURALLA[G.faseMuralla(c)]) + ' · Defensa ' + G.nivelMuralla(c) + '</span><span class="stat">💰 ' + '★'.repeat(c.w || d.w) + '</span><span class="stat">⚔ Fuerza ' + G.power(c.units) + '</span>' + ((id === 'roma' ? G.polisFicha() : d.griega && D.POLIS[id]) ? (pf => '<span class="stat">Lujo: ' + (D.ESPECIAL[d.esp] ? D.ESPECIAL[d.esp].i + ' ' : '') + esc(pf.lujoN) + ' (' + esc(pf.lujoDe) + ')' + (D.ESPECIAL[d.esp] ? ' · ' + esc(D.ESPECIAL[d.esp].d) : '') + '</span>')(id === 'roma' ? G.polisFicha() : D.POLIS[id]) : D.ESPECIAL[d.esp] ? '<span class="stat">Bien: ' + D.ESPECIAL[d.esp].i + ' ' + D.ESPECIAL[d.esp].n + '</span>' : '');   // PN3c/PN3d: las 8 polis (la tuya y las rivales) dicen su lujo y qué da, con el mismo formato
   { const tr = G.rutasAbiertas().find(r => r.b === id && r.f !== 'roma'); if (tr) h += '<span class="stat">⚖️ Tratado de comercio con Roma</span>'; }
   h += '<div class="units">' + (Object.keys(c.units).filter(k => c.units[k] > 0).map(k => '<span>' + D.UNITS[k].n + ' <b>' + c.units[k] + '</b></span>').join('') || '<span>Sin guarnición</span>') + '</div>';
@@ -2179,7 +2179,7 @@ document.addEventListener('click', function (e) {
     case 'skill': if (G.skill(v)) render(); break;
     case 'ev': { const ev = D.EVENTS[+v]; carta('<div class="yr">' + ev.y + ' A.C.</div><h2>' + esc(ev.t) + '</h2><p>' + esc(ev.x) + '</p>' + licHtml(ev) + '<div class="acts"><button class="btn" data-act="close">Cerrar</button></div>'); break; }
     case 'zoom': if (UI.map) UI.map.zoom(+v); break;
-    case 'home': if (UI.map) UI.map.center(s.hero.city || 'roma'); break;
+    case 'home': if (UI.map) UI.map.center(s.hero.city || 'roma'); if (UI.hoja) hojaCierra(); break;   // MAPAS-7: la hoja se quedaba abierta tapando el mapa
     case 'unsel': UI.sel = null; renderSheet(); break;
     case 'goto': UI.city = v; setTab('city'); break;
     case 'goport': { closeModal(); UI.city = v; const E = G.ciudadE(v), e = E && E.edificios.find(q => q.tipo === 'muelle'); UI.bsel = e ? { k: 'pieza', id: e.id, x: e.x, z: e.z } : null; setTab('city'); break; }

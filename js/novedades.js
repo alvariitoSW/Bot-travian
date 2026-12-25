@@ -4,6 +4,12 @@
 (function (root) {
   'use strict';
   const NOVEDADES = [
+    { v: 209, fecha: '25/12/2026', cosas: [
+      'El mapa se maneja con ratón y teclado: el suelo sigue a la mano, la rueda acerca hacia donde apuntas, y las flechas o W A S D mueven la vista.',
+      'El minimapa sale abierto abajo a la derecha: pincha o arrastra en él para ir a cualquier sitio, también de Italia a Grecia.',
+      'En Italia y Grecia de cerca se ven la guarnición de cada ciudad, con quién estás en guerra y los sitios donde fundar colonias.',
+      'Al salir de una ciudad, el mapa vuelve a como lo dejaste.',
+      'Al acercar deprisa con la rueda sobre Roma ya no caes dentro de la ciudad sin querer.'] },
     { v: 208, fecha: '25/12/2026', cosas: [
       'En el ordenador, la escena y la decisión de cada crisis se ven juntas, sin tener que bajar.'] },
     { v: 207, fecha: '25/12/2026', cosas: [

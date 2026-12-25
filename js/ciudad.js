@@ -132,7 +132,7 @@ const valor = c => Object.keys(c || {}).reduce((s, r) => s + (c[r] || 0), 0);
 /* Cobro: pago(coste)->bool lo decide el juego; sin pago se descuenta del monedero interno. */
 function cobrar(E, coste, pago) { if (pago) return pago(coste) ? null : 'Faltan recursos'; const v = valor(coste); if (E.monedas < v) return 'Faltan ' + Math.ceil(v - E.monedas) + ' monedas'; E.monedas -= v; return null; }
 const CABEN = [0, 15, 25, 40, 60], RENTA = [0, 0.2, 0.5, 1, 1.6];
-const MAX_CASAS = 200, R_BARRIO = 150, R_AGUA_RIO = 90;
+export const MAX_CASAS = 200; const R_BARRIO = 150, R_AGUA_RIO = 90;
 
 /* ---------- estado ---------- */
 export function crear(semilla = 1) {
@@ -267,9 +267,13 @@ export function alcance(E, tipo, x, z, mejora = 0) { const D = EDIF[tipo]; if (!
 /* Casas que quedarían dentro de ese radio. */
 export function casasEnRadio(E, tipo, x, z, mejora = 0) { const r = alcance(E, tipo, x, z, mejora); return r ? E.parcelas.reduce((n, l) => n + (l.casa && !l.fuera && Math.hypot(l.x - x, l.z - z) < r ? 1 : 0), 0) : 0; }
 export const radioTemplo = (E, x, z) => Math.max(100, Math.min(230, 100 + 7 * (alt(x, z) - (E.foro ? alt(E.foro.x, E.foro.z) : 0))));
-function servicios(E) { return { fu: hechos(E, 'fuente'), te: hechos(E, 'templo'), me: hechos(E, 'mercado'), ta: E.edificios.filter(e => e.tipo === 'taller' && !e.ruina) }; }
+/* El acueducto da agua a las casas de su alcance (no apaga fuegos: para eso, la fuente). Hasta el 25/12 decía darla y no la daba: cada ciudad
+   lo estrena en un mes concreto, apuntado en el diario ('r'), para que las partidas guardadas de antes se rehagan igual. */
+export function activarAcueducto(E) { if (E.acu) return false; E.acu = true; E.diario.push({ a: 'r', n: E.mesN }); E.rev++; return true; }
+export const bebeDelRio = (x, z) => drio(x, z) < R_AGUA_RIO;
+function servicios(E) { const fu = hechos(E, 'fuente'); return { fu, ag: E.acu ? fu.concat(hechos(E, 'acueducto')) : fu, te: hechos(E, 'templo'), me: hechos(E, 'mercado'), ta: E.edificios.filter(e => e.tipo === 'taller' && !e.ruina) }; }
 const cerca = (l, x, z, r) => l.some(e => Math.hypot(e.x - x, e.z - z) < (r || e.radio));
-function sirve(S, x, z) { return { agua: drio(x, z) < R_AGUA_RIO || cerca(S.fu, x, z), fuente: cerca(S.fu, x, z), templo: cerca(S.te, x, z), mercado: cerca(S.me, x, z), humo: cerca(S.ta, x, z) }; }
+function sirve(S, x, z) { return { agua: bebeDelRio(x, z) || cerca(S.ag, x, z), fuente: cerca(S.fu, x, z), templo: cerca(S.te, x, z), mercado: cerca(S.me, x, z), humo: cerca(S.ta, x, z) }; }
 const topeNivel = s => s.humo ? 1 : !s.agua ? 1 : !s.templo ? 2 : !s.mercado ? 3 : 4;
 function atractivo(E, S, l, mn) { const s = sirve(S, l.x, l.z), b = E.barrios[l.barrio], d = Math.hypot(l.x - b.x, l.z - b.z);
   return (s.agua ? 2 : 0) + (s.templo ? 1.2 : 0) + (s.mercado ? 1.2 : 0) - (s.humo ? 3 : 0) - (ribera(E, l.x, l.z, mn) ? 4 : 0) - pend(l.x, l.z) * 8 - d / 45 - (l.arrabal ? 1.2 : 0) + (b.tipo === 'foro' ? 0.6 : 0); }
@@ -332,7 +336,7 @@ function cumple(E, q) { if (q === 'empalizada') return (E.muralla && E.muralla.f
   if (q === 'barrios3') return E.barrios.filter(b => (b.nivel || 1) >= 3).length >= 2; return hechos(E, q).length > 0; }
 export function rangoCiudad(E) { if (!E || !E.fundada) return { i: 0, rango: RANGOS[0], sig: RANGOS[1], faltan: [] }; const pob = poblacion(E); let i = 0;
   for (let k = 1; k < RANGOS.length; k++) { const R = RANGOS[k]; if (pob >= R.pob && R.pide.every(q => cumple(E, q))) i = k; else break; }
-  const sig = RANGOS[i + 1] || null, faltan = sig ? (pob < sig.pob ? [mil0(sig.pob) + ' vecinos (hay ' + mil0(pob) + ')'] : []).concat(sig.pide.filter(q => !cumple(E, q)).map(q => PIDE_TXT[q])) : [];
+  const sig = RANGOS[i + 1] || null, faltan = sig ? (pob < sig.pob ? ['casas para ' + mil0(sig.pob) + ' vecinos (hay para ' + mil0(pob) + ')'] : []).concat(sig.pide.filter(q => !cumple(E, q)).map(q => PIDE_TXT[q])) : [];
   return { i, rango: RANGOS[i], sig, faltan }; }
 const mil0 = n => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
 /* Bendición del dios patrón que toca la ciudad (diario 'v'): Neptuno calma la próxima crecida; Vesta apaga el próximo incendio. Dura 12 meses o hasta usarse */
@@ -581,7 +585,7 @@ export function notaSitio(E, id, x, z, cx) {
   else if (id === 'termas' || id === 'cloaca' || id === 'medico' || id === 'jardin' || id === 'parque' || id === 'acueducto') { const c = cuantas(radio); ctx.c = c;
     if (c) { const p = Math.min(3, Math.ceil(c / 6)); n += p; raz.push('Llega a ' + c + ' casas +' + p); } else raz.push('Sin casas cerca');
     if (id !== 'cloaca' && id !== 'acueducto' && E.edificios.some(q => q.tipo === id && !q.ruina && Math.hypot(q.x - x, q.z - z) < radio * 0.8)) { n -= 1; raz.push('Pisa a otro igual \u22121'); } }
-  else if (id === 'curia' || id === 'comicio') { if (dF > 170) return mal('Va cerca del foro'); n += 2; raz.push('Cerca del foro +2'); }
+  else if (id === 'curia' || id === 'comicio') { if (dF > 240) return mal('Va cerca del foro'); if (dF <= 170) { n += 2; raz.push('Cerca del foro +2'); } else raz.push('Algo lejos del foro'); }
   else if (id === 'astillero' || id === 'faro') { if (terr(E) !== 'costa') return mal('Solo se abre en la costa'); if (d > reglas('costa').salinasDrio) return mal('Va junto al agua'); n += 2; raz.push('Junto al agua +2'); }
   if (inu) { n -= 3; raz.push(id === 'granja' ? 'Ribera baja: se inunda −3' : 'Se inunda en primavera −3'); }
   return { nota: n, vale: true, razones: raz, radio, ang, efecto: (EFECTO_SITIO[id] || (() => null))(ctx) };
@@ -752,7 +756,7 @@ function rehacer(datos, plano) {
   if (datos.sitio) fundar(E, datos.sitio.x, datos.sitio.z);
   const ac = datos.acciones || [];
   for (let n = datos.n0 || 0; n <= datos.mesN; n++) {
-    for (const a of ac) { if (a.n !== n) continue; if (a.a === 'c') { const r = colocar(E, a.tipo, a.x, a.z, true); if (!r.ok) E.fallos++; if (r.ok && E.modoJuego) r.e.obra = 0; } else if (a.a === 'u') mejorar(E, a.id, true); else if (a.a === 'm') levantarMuralla(E, true); else if (a.a === 'a') ampliarMuralla(E, true); else if (a.a === 's') sembrarCasas(E, a.pob); else if (a.a === 'q') saquearArrabal(E, a.fz); else if (a.a === 'j') techarBarrio(E, a.i, true); else if (a.a === 'f') apagarFuego(E, a.ids); else if (a.a === 'fo') depositar(E, a.v, true); else if (a.a === 'o') ponerOficio(E, a.id, a.o, true); else if (a.a === 'v') bendecir(E, a.q); else if (a.a === 'k') { const r = trazarCalle(E, a.p, true); if (!r || !r.ok) E.fallos++; } }
+    for (const a of ac) { if (a.n !== n) continue; if (a.a === 'c') { const r = colocar(E, a.tipo, a.x, a.z, true); if (!r.ok) E.fallos++; if (r.ok && E.modoJuego) r.e.obra = 0; } else if (a.a === 'u') mejorar(E, a.id, true); else if (a.a === 'm') levantarMuralla(E, true); else if (a.a === 'a') ampliarMuralla(E, true); else if (a.a === 's') sembrarCasas(E, a.pob); else if (a.a === 'q') saquearArrabal(E, a.fz); else if (a.a === 'j') techarBarrio(E, a.i, true); else if (a.a === 'f') apagarFuego(E, a.ids); else if (a.a === 'fo') depositar(E, a.v, true); else if (a.a === 'o') ponerOficio(E, a.id, a.o, true); else if (a.a === 'v' && a.q) bendecir(E, a.q); else if (a.a === 'v') mover(E, a.id, a.x, a.z); else if (a.a === 'r') activarAcueducto(E); else if (a.a === 'k') { const r = trazarCalle(E, a.p, true); if (!r || !r.ok) E.fallos++; } }
     if (n < datos.mesN) mes(E);
   }
   E.monedas = datos.monedas; (datos.barrios || []).forEach((b, i) => { if (E.barrios[i]) { E.barrios[i].nombre = b.nombre; E.barrios[i].corto = b.corto; } }); E.rev++;
