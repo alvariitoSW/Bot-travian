@@ -222,6 +222,8 @@
   /* El arca del foro cuenta lo que el tope del almacén va a hacer perder. valor = denarios que vale cada unidad (mercado); umbrales = fracción del tope (en denarios) para los niveles 1 a 4. */
   D.ARCA = { valor: { materiales: 0.55, hierro: 0.8, grano: 0.5, denarios: 1 }, umbrales: [0.02, 0.1, 0.25, 0.5], pide: 3 };
   D.FELICIDAD_BASE = 55;   // + 5 del municipio (tipo por defecto) = 60, como antes de I4
+  D.VERDE = { jardin: 1, parque: 2, tope: 6 };   // felicidad que da cada jardín y cada parque, con tope por ciudad (antes no daban nada). Licencia de juego
+  D.RESERVA_OBRAS = 120;   // materiales que el fondo de los vecinos nunca toca: son para las obras del jugador. Licencia de juego
   D.FELICIDAD_MIN_CRECER = 40;
   D.FELICIDAD_EDIF = { templo: 4, mercado: 2 };   // CN10: sin termas ni anfiteatro (no existían antes del 146 a.C.), su felicidad pasa al templo y al mercado
   D.FORO_CASAS = 15;   // CN2b: el foro de una ciudad con ciudad nueva sube 1 nivel por cada 15 casas (más 1 por barrio extra). CE3: era 25; con el Foro topando los edificios, Roma se quedaba en Foro 3 (61 casas) toda la partida y el bot agresivo no ganaba nunca. Con 15, Foro 5 hacia las 60 casas. Licencia de juego
