@@ -3,7 +3,7 @@ import {spawnSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {existsSync} from 'node:fs';
 const dir=fileURLToPath(new URL('.',import.meta.url));
-const archivos=['pruebas.mjs','pruebas-ejercito.mjs','pruebas-mundo.mjs','pruebas-campal.mjs','pruebas-gobierno.mjs'];
+const archivos=['pruebas.mjs','pruebas-ejercito.mjs','pruebas-mundo.mjs','pruebas-campal.mjs','pruebas-gobierno.mjs','pruebas-mercado.mjs','pruebas-ciudad.mjs'];
 for(const prueba of archivos){
   console.log('\nHegemonía · '+prueba);
   const r=spawnSync(process.execPath,[prueba],{cwd:dir,stdio:'inherit'});
@@ -13,7 +13,7 @@ for(const prueba of archivos){
     process.exit(r.status||1);
   }
 }
-console.log('\nHegemonía · Cinco grupos de pruebas de reglas superados.');
+console.log('\nHegemonía · Siete grupos de pruebas de reglas superados.');
 console.log(existsSync(new URL('../AQVILA-Hegemonia.html',import.meta.url))
   ?'La edición portátil está presente. Para probar su interfaz ejecuta las pruebas de navegador.'
   :'Para crear la edición portátil ejecuta node compilar.mjs desde Hegemonia.');

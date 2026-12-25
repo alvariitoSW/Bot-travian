@@ -1,5 +1,7 @@
 # El gobierno de la Liga
 
+En la [fase 6](MERCADO.md) los barrios con agua, abasto y ocio mejoran la intención de voto. La inflación la reduce, sobre todo entre la Montaña. Las ordenanzas de Calípolis duran cuatro cierres y comparten el turno legislativo con las leyes permanentes.
+
 Abre [Hegemonía](../AQVILA-Hegemonia.html) y pulsa **G**. Si prefieres empezar con una decisión urgente, abre [El invierno de Siracusa](Invierno.html). Se guarda por separado. El menú permite reiniciar ese escenario o volver a la campaña.
 
 ## El consejo de Siracusa
@@ -51,7 +53,7 @@ En el cuarto invierno necesitas **16 de los 30 escaños** y completar al menos u
 
 | Vía | Condiciones |
 | --- | --- |
-| Mandato de Calípolis | 68 habitantes, 65 de concordia, 3 leyes, 3 aliadas y 40 de apoyo en cada bancada. |
+| Mandato de Calípolis | 68 habitantes, 65 de concordia, 3 leyes, 3 aliadas con entregas y 40 de apoyo en cada bancada. |
 | Liga de ciudades libres | 4 aliadas autónomas con 2 entregas y 50 de lealtad cada una, 4 tratados, 55 de concordia y 2 leyes. |
 | Prosperidad de la ciudad | 72 habitantes, 70 de concordia, 55 de plata, 3 leyes y 12 de grano. Puedes ganar sin alianzas. |
 | Conquistas duraderas | 3 plazas incorporadas por las armas con 2 entregas y 40 de lealtad cada una, 3 victorias, 50 de concordia y un máximo de 49 de desgaste. |
@@ -60,6 +62,6 @@ Si pierdes una ciudad, se reinicia su contador de entregas al recuperarla. Una d
 
 ## Partidas y comprobaciones
 
-La campaña, [El estrecho](Siracusa.html) y [El invierno](Invierno.html) usan guardados distintos. Al abrir una partida anterior se crean consejos autónomos y se recupera el historial disponible de los generales. El juego intenta conservar una copia local con el sufijo `.antesDelGobierno`. Las partidas antiguas sin registro del origen de las alianzas empiezan con las ciudades existentes como pactadas y sin entregas contabilizadas. Se mantienen los ejércitos y las expediciones pendientes.
+La campaña, [El estrecho](Siracusa.html), [El invierno](Invierno.html) y [El precio de la paz](Precio.html) usan guardados distintos. Al abrir una partida anterior se crean consejos autónomos y se recupera el historial disponible de los generales. El juego intenta conservar una copia local con el sufijo `.antesDelGobierno`. Las partidas antiguas sin registro del origen de las alianzas empiezan con las ciudades existentes como pactadas y sin entregas contabilizadas. Se mantienen los ejércitos y las expediciones pendientes.
 
 Desde la carpeta AQVILA, `node Hegemonia/verificar.mjs` comprueba las reglas. Para regenerar y probar el HTML ejecuta `node Hegemonia/compilar.mjs` y luego `node Hegemonia/probar-gobierno.mjs`. Las pruebas de navegador requieren Playwright y Edge.

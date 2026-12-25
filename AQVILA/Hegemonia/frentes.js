@@ -69,6 +69,9 @@ class Frentes{
     this.dominios.visible=politica;
     if(politica)this.colorear(w);
     const accesibles=Mundo.conectadas(s);
+    const comercioActual=comercio?Mercado.parte(s):null;
+    const recorrido=comercioActual?.nodos[seleccion]?.ruta||comercioActual?.envio?.ruta||[];
+    const trayecto=new Set(recorrido.slice(1).map((id,i)=>Mundo.ady[recorrido[i]][id].id));
     for(const {l,d} of Object.values(this.rutas)){
       const aliada=accesibles.has(d.a)&&accesibles.has(d.b);
       const abierta=accesibles.has(d.a)||accesibles.has(d.b);
@@ -77,6 +80,10 @@ class Frentes{
       l.material.color.set(bloqueo?'#ff7754':elegida?'#fff5b0':aliada?'#aeffb0':abierta?'#97e6ff':d.tierra?'#7b542c':'#d9e5e9');
       l.material.opacity=elegida?.97:aliada?.86:abierta?.69:comercio?.47:politica?.09:.18;
       l.material.dashSize=aliada?.46:.145;
+      if(comercio&&trayecto.size){
+        if(trayecto.has(d.id)){l.material.color.set('#ffda72');l.material.opacity=1;l.material.dashSize=2}
+        else l.material.opacity=bloqueo?.8:.21;
+      }
     }
     for(const f of this.fichas){
       const {k,el,mercante}=f,propia=k==='cali',g=w.guardia;

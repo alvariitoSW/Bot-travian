@@ -83,7 +83,8 @@ class Carta {
     suelo.rotateX(-Math.PI/2);suelo.translate((x0+x1)/2,0,(39-(y1+y0)/2)*1.24);
     const v=suelo.attributes.position;
     for(let i=0;i<v.count;i++)v.setY(i,elevar(cota[i]));
-    this.scene.add(new T.Mesh(suelo,new T.MeshBasicMaterial({map:mapaPintado()})));
+    const textura=mapaPintado();
+    this.scene.add(new T.Mesh(suelo,new T.MeshBasicMaterial({map:textura})));
     const sol=new T.DirectionalLight('#fff1cb',2.45);sol.position.set(-11,14,4);
     this.scene.add(sol,new T.HemisphereLight('#fff6de','#e3bf94',1.8));
     this.ciudades={};this.rotulos=[];
@@ -110,12 +111,27 @@ class Carta {
       el.setAttribute('aria-label',c.nombre);this.labels.append(el);
       this.ciudades[c.id]={c,g,marca,el,tam,p:g.position};
     }
+    // La miniatura usa la misma textura y proyección de la carta grande.
+    this.fondo=textura.image;
+    const mini=this.mini=document.createElement('canvas');
+    mini.id='miniLiga';mini.width=400;mini.height=210;
+    mini.setAttribute('aria-label','Vista general del Mediterráneo. Arrastra para mover la carta.');
+    mini.title='Arrastra para navegar · WASD o flechas';
+    canvas.parentElement.append(mini);
+    const situar=e=>{
+      const r=mini.getBoundingClientRect();
+      this.x=x0+clamp((e.clientX-r.left)/r.width,0,1)*ancho;
+      this.z=(39-y1)*1.24+clamp((e.clientY-r.top)/r.height,0,1)*alto;
+      this.dibujar(performance.now());
+    };
+    mini.onpointerdown=e=>{mini.setPointerCapture(e.pointerId);situar(e)};
+    mini.onpointermove=e=>{if(mini.hasPointerCapture(e.pointerId))situar(e)};
     this.frentes=new Frentes(this);
     this.eventos();
     this.medida=new ResizeObserver(()=>this.medir());this.medida.observe(canvas);
   }
   actualizar(s,id,capa){
-    this.sel=id;
+    this.sel=id;this.partida=s;this.huellaMini=null;
     this.frentes.actualizar(s,id,capa);
     for(const {c,marca,el} of Object.values(this.ciudades)){
       const est=Liga.estado(s,c);
@@ -193,7 +209,27 @@ class Carta {
       const [x,y]=colocar(p,el,0);
       if(presentes.some(([u,v])=>Math.abs(x-u)<105&&Math.abs(y-v)<26))el.hidden=true;
     }
+    this.vistaGeneral(a,b);
     this.r.render(this.scene,this.cam);
+  }
+  vistaGeneral(a,b){
+    const s=this.partida,m=this.mini;
+    if(!s||this.w<760||this.h<540)return;
+    const clave=[this.x,this.z,a,b].join(',');
+    if(this.huellaMini===clave)return;
+    this.huellaMini=clave;
+    const ctx=m.getContext('2d'),X=x=>(x-x0)/ancho*m.width,Y=y=>(y1-y)*1.24/alto*m.height;
+    ctx.drawImage(this.fondo,0,0,m.width,m.height);
+    ctx.fillStyle='#0719254d';ctx.fillRect(0,0,m.width,m.height);
+    for(const c of Object.values(Liga.ciudades)){
+      const est=Liga.estado(s,c);
+      ctx.beginPath();ctx.arc(X(c.x),Y(c.y),c.id==='cali'||this.sel===c.id?6:3.5,0,Math.PI*2);
+      ctx.fillStyle=this.sel===c.id?'white':colores[est];ctx.fill();
+      ctx.strokeStyle='#132836';ctx.lineWidth=1.5;ctx.stroke();
+    }
+    const l=X(this.x-a),t=Y(39-(this.z-b/.84)/1.24),w=2*a/ancho*m.width,h=2*b/.84/alto*m.height;
+    ctx.fillStyle='#ffeca21d';ctx.fillRect(l,t,w,h);
+    ctx.strokeStyle='#ffe9ae';ctx.lineWidth=3;ctx.strokeRect(l,t,w,h);
   }
   mostrar(si){
     this.activo=si;cancelAnimationFrame(this.raf);

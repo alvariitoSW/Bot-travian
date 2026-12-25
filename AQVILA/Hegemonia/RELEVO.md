@@ -1,6 +1,6 @@
-# Relevo de Hegemonía · Cinco fases jugables
+# Relevo de Hegemonía · Seis fases jugables
 
-La campaña griega de Calípolis reúne las cinco fases de [RUMBO.md](RUMBO.md). El desarrollo sigue en Codex. Para revisar el trabajo compartido con Claude consulta la rama `codex/hegemonia` en `alvariitoSW/Bot-travian`. El ZIP de la fase 3 es anterior a esta rama.
+La campaña griega de Calípolis reúne las seis fases de [RUMBO.md](RUMBO.md). El desarrollo sigue en Codex. Para revisar el trabajo compartido con Claude consulta la rama `codex/hegemonia` en `alvariitoSW/Bot-travian`. El ZIP de la fase 3 es anterior a esta rama.
 
 ## Qué quiere mantener el jugador
 
@@ -35,6 +35,8 @@ Una sola partida que conecte el constructor de ciudades, el gobierno, el ejérci
 
 **Fase 4.** Los consejos administran reservas, población, muelles y lealtad. La Asamblea puede auxiliar a las ciudades, cobrar tributo o asumir el gobierno directo. Los bloqueos, la escasez y las huelgas suspenden los envíos.
 
+**Fase 6.** [El precio de la paz](MERCADO.md) añade el menú municipal con B y la lonja con C. [El escenario](Precio.html) tiene su propio guardado. La revisión de las propuestas de la versión romana está en [REVISION-CALIPOLIS.md](REVISION-CALIPOLIS.md).
+
 **Fase 5.** Los seis dirigentes recuerdan promesas, victorias y bajas. El jugador puede atribuir los méritos y pactar coaliciones. Cada invierno hay escrutinio. El desgaste de guerra puede provocar una censura. El cuarto invierno exige 16 escaños y una vía de victoria. Véase [GOBIERNO.md](GOBIERNO.md).
 
 ### Límites actuales que conviene conocer
@@ -53,6 +55,8 @@ Una sola partida que conecte el constructor de ciudades, el gobierno, el ejérci
 | `gobierno.js`, `gobierno.css` | Ciudades, dirigentes, elecciones y comparación de propuestas antes de confirmar. |
 | `liga.js` | Puertos, alianzas, acceso, votos, costes, expediciones, resultados y validación general. |
 | `ejercito.js` | Registro militar, oficios, nóminas, mandos, formación del destacamento y regreso. |
+| `mercado.js`, `lonja.js` | Precios, contratos, almacén, seguridad y presión comercial. |
+| `civitas.js`, `ciudad.js`, `monumentos.js`, `anales.js` | Gobierno municipal, solares, ordenanzas, debates y archivo de la campaña romana. |
 | `mediterraneo.js` | Potencias, red, movimientos, convoyes, comercio, relaciones, órdenes exteriores y cierre de estación. |
 | `relieve.js` | Rejilla de cotas, ríos, curva de ruta y selección de campo. Se comparte entre carta y simulación. |
 | `campal.js` | Combate determinista, despliegue, órdenes, IA, objetivos, moral, bajas, restauración y parte. |
@@ -83,7 +87,7 @@ node verificar.mjs
 node compilar.mjs
 ```
 
-El primer comando encadena las cinco pruebas de reglas. El segundo reemplaza el HTML de Hegemonía situado un nivel más arriba. Para una comparación limpia hazlo en una copia de la rama. No ejecutes el compilador de Polis ni un proceso de publicación para construir esta campaña.
+El primer comando encadena las siete pruebas de reglas. El segundo reemplaza el HTML de Hegemonía situado un nivel más arriba. Para una comparación limpia hazlo en una copia de la rama. No ejecutes el compilador de Polis ni un proceso de publicación para construir esta campaña.
 
 | Prueba | Lo que comprueba |
 | --- | --- |
@@ -91,11 +95,14 @@ El primer comando encadena las cinco pruebas de reglas. El segundo reemplaza el 
 | `pruebas-ejercito.mjs` | Identidades, oficios, experiencia, bajas, salud, mandos, familias, leyes y migraciones. |
 | `pruebas-mundo.mjs` | Decisiones, acuerdos, reanudación, 24 mundos durante 60 estaciones y cuatro respuestas a la invasión. La opción `--escenario` vuelve a escribir la partida de ejemplo. |
 | `pruebas-campal.mjs` | Cinco terrenos, marcha terrestre, desembarco, bloqueo, refuerzos, retirada, guardado y una matriz controlada de 20 puertos por 4 estaciones. |
+| `pruebas-mercado.mjs`, `pruebas-ciudad.mjs` | Fletes, precios, guardados, 11 obras, 13 ordenanzas y las dos respuestas a cada debate. |
 | `pruebas-gobierno.mjs` | Consejos, crisis, memoria, censura, guardados y tres campañas de 16 estaciones. La vía militar usa partes de victoria simulados. |
 
 Las pruebas de interfaz son independientes. Usan Playwright con Edge en un perfil temporal. La instalación local utilizada tiene Playwright 1.65.2. La copia portátil no contiene navegadores ni `node_modules`. Si faltan en otro equipo, se puede seguir jugando en un navegador con WebGL 2 y ejecutando las pruebas lógicas. Para automatizar allí, instala Playwright en la raíz de la copia y utiliza Edge.
 
 ```powershell
+node probar-ciudad.mjs
+node probar-mercado.mjs
 node probar-gobierno.mjs
 node probar-campal.mjs
 node probar-estrecho.mjs

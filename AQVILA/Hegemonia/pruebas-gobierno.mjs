@@ -160,6 +160,9 @@ for(const via of [1,2,3]){
       if(Number.isInteger(+k))bien(P.hacer(s,{tipo:'construir',id:+k,edificio:v}));
       else bien(P.hacer(s,{tipo:({e:'evento',p:'prometer',l:'ley',m:'mejorar'})[k],id:k==='m'?+v:v}));
     }
+    // La Liga vende el excedente, la vía civil protege sus rutas sin tropas.
+    if(via===1&&s.turno===10)bien(P.hacer(s,{tipo:'comercio',id:'canteros'}));
+    if(via===2&&[10,14].includes(s.turno))bien(Mercado.orden(s,'mutua','',true));
     const puerto=['tarento','atenas','siracusa','corinto'][s.turno-11];
     if(puerto&&via===1)bien(L.enviar(s,puerto,'pacto'));
     if(puerto&&via===3&&s.turno<=13){

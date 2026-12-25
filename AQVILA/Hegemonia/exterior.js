@@ -30,17 +30,20 @@ function controlesMar(){
     btn('capaMar:'+k,ico(icon,17)+'<span>'+t+'</span>',k===capaMar?'marActual':'','title="'+t+'" aria-label="'+t+'" aria-pressed="'+(k===capaMar)+'"')).join('')+'</div>'+
     btn('exterior',ico('pergamino',18)+'<span>Exterior</span>'+(o||av?'<i></i>':''),'abrirExt cristal','title="Exterior (X)" aria-label="Exterior"');
   const noticia=w.historial.find(n=>n.t===w.hoy&&['alerta','conquista','choque'].includes(n.tipo));
-  const top=av?lugarMar(av.k)+' marcha a '+lugarMar(av.id)+' · '+tiempoMar(av.e):
+  const flete=capaMar==='comercio'?Mercado.parte(s).envio:null;
+  const top=flete?(flete.motivo||lugarMar(flete.id)+' · +'+flete.n+' de '+flete.bien+' por '+flete.coste+' de plata'):av?lugarMar(av.k)+' marcha a '+lugarMar(av.id)+' · '+tiempoMar(av.e):
     noticia?noticia.texto:o?lugarMar(o.k)+' propone '+Mundo.contratos[o.tipo].motivo.toLowerCase()+'.':'Consulta los movimientos de esta estación.';
   const leyenda=capaMar==='dominios'?'<div class="claveMar">'+Mundo.ids.map(k=>btn('potencia:'+k,circuloMar(k)+lugarMar(k))).join('')+'</div>':'';
   const cuenta=capaMar==='comercio'?Mundo.ids.filter(k=>datosMar(k).convoy).length+' convoyes de trigo':capaMar==='campana'?Mundo.ids.filter(k=>datosMar(k).e.a).length+' ejércitos en marcha':'Zonas de influencia';
-  $('informeMar').innerHTML=leyenda+'<div class="titularMar cristal">'+btn(av?'potencia:'+av.k:noticia?'diarioMar':o?'ofertaMar':'diarioMar','<span><small>'+cuenta+'</small><b>'+top+'</b></span>','portadaMar')+btn('diarioMar',ico('libro',18)+'Diario','abrirDiario')+'</div>';
+  $('informeMar').innerHTML=leyenda+'<div class="titularMar cristal">'+btn(capaMar==='comercio'?'lonja:rutas:'+(flete?.id||''):av?'potencia:'+av.k:noticia?'diarioMar':o?'ofertaMar':'diarioMar','<span><small>'+cuenta+'</small><b>'+top+'</b></span>','portadaMar')+(capaMar==='comercio'?btn('lonja:rutas:'+(destino||flete?.id||''),ico('barco',18)+'Lonja','abrirDiario'):btn('diarioMar',ico('libro',18)+'Diario','abrirDiario'))+'</div>';
 }
 function puertoExterior(c){
   const w=ext(),p=w.p[c.id],k=p.dueno;
   const avisos=Mundo.ataques(s,c.id).filter(k=>!s.liga.socios.includes(c.id)||(!Mundo.pacto(s,k)&&datosMar(k).rel<32&&datosMar(k).e.fin>p.salvo));
   const soberania=btn('potencia:'+k,circuloMar(k)+'<b>'+lugarMar(k)+'</b><span>Defensa '+p.def+'</span>'+afinMar(w.f[k].rel)+ico('ir',14),'soberania');
-  return '<div class="estadoMar">'+soberania+avisos.map(j=>btn('potencia:'+j,ico('alerta',15)+lugarMar(j)+' · '+w.f[j].e.n+' efectivos · '+tiempoMar(w.f[j].e),'avanzaMar')).join('')+
+  const lugar=Mercado.parte(s).nodos[c.id];
+  const precio=btn('lonja:rutas:'+c.id+':grano',ico('barco',16)+'Lonja · '+(lugar.cierre||('12 de grano por '+lugar.granoPrecio.compra+' de plata'))+ico('ir',14),'saludLonja');
+  return '<div class="estadoMar">'+soberania+precio+avisos.map(j=>btn('potencia:'+j,ico('alerta',15)+lugarMar(j)+' · '+w.f[j].e.n+' efectivos · '+tiempoMar(w.f[j].e),'avanzaMar')).join('')+
     (p.corte>=w.hoy?'<small class="mal">Puerto saqueado · Sin entregas hasta la próxima estación.</small>':'')+
     (w.guardia?.id===c.id?'<small class="bien">Guarnición de '+Ejercito.nombres[w.guardia.i]+'</small>':'')+'</div>';
 }
@@ -150,6 +153,7 @@ function ordenExterior(a){
   return true;
 }
 function presentarEstrecho(){
+  if(enPrecio)return inicioPrecio();
   if(enInvierno)return inicioInvierno();
   if(!enEstrecho)return;
   document.title='El estrecho de Siracusa · Hegemonía';

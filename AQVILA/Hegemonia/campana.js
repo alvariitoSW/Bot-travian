@@ -24,6 +24,9 @@ function legadoLiga(){
 function actualizarLiga(){
   const l=s.liga;
   if(!s.fin)notificarMar();
+  const riesgo=!s.fin&&Mercado.parte(s).expuesto;
+  const mercado=$('accesos').querySelector('[data-a="comercio"]');
+  if(mercado&&riesgo){mercado.title='Comercio · '+cantidadMil(riesgo,'tramo sin cubrir','tramos sin cubrir');mercado.classList.add('navMapa');mercado.insertAdjacentHTML('beforeend','<em>!</em>')}
   if(!s.fin&&hayConsejo())$('izquierda').insertAdjacentHTML('beforeend',btn('consejoMilitar',ico('escudoMil',18)+'<span>'+(l.ejercito.duelos.length?'Familias de los caídos':'Honores pendientes')+'</span>','pacto cristal peligro'));
   if(!s.fin&&(l.expedicion||l.amenaza)){
     const c=Liga.ciudades[(l.expedicion||l.amenaza).id];
@@ -212,6 +215,8 @@ function abrirBatalla(){
   },15000);
 }
 function ordenLiga(a){
+  if(ordenCivil(a))return true;
+  if(ordenLonja(a))return true;
   if(ordenGobierno(a))return true;
   if(ordenExterior(a))return true;
   if(ordenCuartel(a))return true;
@@ -258,16 +263,18 @@ function teclaLiga(e){
   if(window.operacionPolis)return true;
   if(e.target.tagName==='SELECT')return true;
   const k=e.key.toLowerCase();
+  if(k==='b'){e.preventDefault();capital();return true}
+  if(k==='c'){e.preventDefault();abrirLonja();return true}
   if(k==='g'){e.preventDefault();abrirGobierno();return true}
   if(k==='x'){e.preventDefault();exterior();return true}
   if(k==='j'){e.preventDefault();cuartel();return true}
   if(k==='m'){e.preventDefault();enMapa?volverCiudad():irMapa();return true}
   if(!enMapa)return false;
-  const m={arrowleft:[-55,0],arrowright:[55,0],arrowup:[0,-55],arrowdown:[0,55]};
+  const m={a:[-55,0],d:[55,0],w:[0,-55],s:[0,55],arrowleft:[-55,0],arrowright:[55,0],arrowup:[0,-55],arrowdown:[0,55]};
   if(k==='escape')destino?elegirDestino(null):volverCiudad();
   else if(k==='+'||k==='-')carta.escala(k==='+'?1.2:.83);
   else if(m[k])carta.mover(...m[k]);
-  else if(k==='a')asamblea();
+  else if(k==='v')asamblea();
   else if(k===' '&&!document.activeElement?.matches('button:focus-visible'))pasar();
   else return true;
   e.preventDefault();return true;

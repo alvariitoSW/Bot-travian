@@ -1,0 +1,22 @@
+# Del trabajo de anoche a Calípolis
+
+El punto de comparación es [la campaña romana en v219](https://github.com/alvariitoSW/Bot-travian/commit/f0316029). Revisé su historial de las versiones 207 a 219 y los cambios de ciudad, política, mapa e historia frente a la edición anterior. Hegemonía conserva el motor de Polis, sus 100 parcelas, su reloj de 16 estaciones y la partida de la Liga. Integrar las dos ramas completas habría arrastrado otra ciudad, otra forma de guardar y otro calendario.
+
+| Trabajo revisado | Aplicación en Hegemonía |
+| --- | --- |
+| [Servicios urbanos](https://github.com/alvariitoSW/Bot-travian/commit/8c09cc89) y [revisión de barrios](https://github.com/alvariitoSW/Bot-travian/commit/8c6c4b42) | Censo real, tres coberturas, recomendación de solar o mejora con número de beneficiarios, traslado conservando el nivel, saldo del último cierre. |
+| [Rango y edificios cívicos](https://github.com/alvariitoSW/Bot-travian/commit/ad848c13) | El rango depende de los vecinos, las atarazanas reducen costes, la Casa del Consejo recauda y el faro reduce portes. El agua de verano y el almacenamiento siguen las reglas locales. |
+| [Monumentos por fases](https://github.com/alvariitoSW/Bot-travian/commit/02fdb050) y [ocupación del suelo](https://github.com/alvariitoSW/Bot-travian/commit/93aa3483) | Geometría propia de Calípolis en el solar elegido. Se evita superponer árboles y obras en el lote. Diez obras y una muralla costera. El teatro, el estadio y la columna usan las proporciones de esta ciudad. |
+| [Debates y obras](https://github.com/alvariitoSW/Bot-travian/commit/7029ef16), [saldo real](https://github.com/alvariitoSW/Bot-travian/commit/18664801) y [aplazamientos](https://github.com/alvariitoSW/Bot-travian/commit/567b2e8f) | Diecisiete dilemas locales, dos respuestas y efectos durante dos cierres. El orden depende de la ciudad y la Liga. Se permiten pausas y cancelación de obras. Se contabiliza el último saldo al fijar la contribución. |
+| [Crisis](https://github.com/alvariitoSW/Bot-travian/commit/6b3a490f) y [presentación](https://github.com/alvariitoSW/Bot-travian/commit/861653bb) | Los conflictos por tierra, naufragios, cuentas públicas, cultos, hambre y relaciones con aliadas se traducen en debates con plazo. Se ven juntos el problema y las dos respuestas en ordenador. La crónica conserva el desenlace. |
+| [Senado y paz](https://github.com/alvariitoSW/Bot-travian/commit/a9ef7436) y [correcciones](https://github.com/alvariitoSW/Bot-travian/commit/9c7fe987) | Trece ordenanzas adicionales sin repeticiones, avisos por prioridad, mayorías y recuerdos de los dirigentes. Se conserva la autorización por misión, el veto a agresiones durante el libre tránsito y la vuelta de tropas enemigas en camino hacia aliados al pactar. El acuerdo además protege las rutas civiles. |
+| [Navegación](https://github.com/alvariitoSW/Bot-travian/commit/4b78de51) | El atlas conserva su zoom y la vista al regresar. Se añaden un minimapa arrastrable en ordenador, WASD y rutas comerciales. En el atlas la Asamblea se abre con V. En la ciudad se mantiene A. |
+| [Revisión de las fuentes romanas](https://github.com/alvariitoSW/Bot-travian/commit/7b74556d) | Archivo romano conserva el desenlace y las referencias de los sucesos y las referencias de obras. El relato local distingue historia y ficción. |
+
+El archivo de datos históricos procede de `js/data.js` de esa versión del proyecto. Ninguna regla de la campaña romana se ejecuta en Hegemonía. No importamos el motor de décadas, el árbol de tecnologías, los modelos antiguos, los fallos específicos de la PWA ni las condiciones de la partida corta que obligan a vencer a un enemigo determinado. Las ramas de Alejandro, Tarento, publicación y combate permanecen independientes.
+
+## Reparto del trabajo
+
+- La ciudad, el comercio, las decisiones de gobierno y el atlas de esta entrega viven en `codex/hegemonia`, bajo `AQVILA/Hegemonia/`. Para proponer una mejora de estos sistemas, partir de esa rama y consultar [MERCADO.md](MERCADO.md).
+- Las batallas de Claude continúan en sus propias ramas. Esta entrega no altera el simulador ni los modelos de combate. Hegemonía consulta el estado de las compañías y del mapa. Sus operaciones civiles se bloquean si hay una expedición pendiente.
+- Las fuentes de Polis y los recursos de compilación se conservan como entradas estables. El empalme se comprueba al compilar. El único HTML de salida es `AQVILA-Hegemonia.html`.

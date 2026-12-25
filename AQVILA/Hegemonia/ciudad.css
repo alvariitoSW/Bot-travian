@@ -1,0 +1,45 @@
+/* Calípolis */
+#miniLiga{position:absolute;z-index:4;right:calc(var(--orilla) + 15px);bottom:calc(var(--pieMar) + 15px);width:min(192px,18vw);height:auto;cursor:crosshair;touch-action:none;border-radius:4px;border:2px solid #d5b87f;box-shadow:0 6px 16px #01132188}
+@media(max-width:759px),(max-height:539px){#miniLiga{display:none}}
+.portalPolis b,.portalPolis small{display:block}
+.portalPolis b{font:700 16px Cinzel,Georgia,serif;color:#f4d59c}
+.portalPolis small{margin-top:3px;font-size:12px}
+#izquierda{max-height:calc(100% - var(--tope) - 198px);overflow-y:auto;scrollbar-width:thin}
+.civil .contenido{gap:14px}
+.civil .cajaLonja{gap:8px;padding:15px}
+.civil small,.civil summary{line-height:1.45}
+.civil h3{font-size:18px}
+.civil .pestMil{display:grid;grid-template-columns:repeat(5,1fr)}
+.censoPolis{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}
+.censoPolis .saldoPolis{font-size:13px;flex-wrap:wrap}
+.lineaPolis{display:grid;grid-template-columns:60px 1fr 54px;align-items:center;gap:8px;font-size:14px}
+.lineaPolis b{font-variant-numeric:tabular-nums;text-align:right}
+.lineaPolis i,.lineaPolis em{height:6px;display:block;border-radius:4px;background:#a1654570}
+.lineaPolis em{background:linear-gradient(90deg,#4c918d,#99c9a8)}
+.mejoraPolis{color:#ebc980;font-size:13px;align-self:start;padding:2px 0 6px}
+.doblePolis{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px;align-items:start}
+.catalogoPolis{display:grid;gap:5px}
+.catalogoPolis button,.opcionPolis,.fasesPolis span{padding:10px 12px;border:1px solid var(--linea);border-radius:5px;background:#0a1e2bb0;text-align:left;justify-content:space-between;gap:10px}
+.catalogoPolis button small{color:#c3b79f;white-space:nowrap}
+.catalogoPolis button:hover,.opcionPolis:hover,.catalogoPolis .elegidaPolis{border-color:var(--oro);background:#47382d;color:#ffdf9f}
+.civil .opcionPolis{display:grid;justify-content:stretch;gap:8px;font-size:15px}
+.civil .opcionPolis b{font-size:17px}
+.vozPolis{font:19px/1.5 Georgia,serif;color:#f6e1bf}
+.fasesPolis{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.fasesPolis span{text-align:center;padding:7px 2px;font-size:13px}
+.fasesPolis .completa{background:#215954;color:#bce6c7}
+#solarCivil{background:#122533;color:#f4dfbb;border:1px solid var(--linea);width:100%;margin-top:5px;padding:8px;font-size:16px}
+.civil details summary{color:var(--oro);cursor:pointer}
+@media(max-width:750px){
+  .civil .pestMil{grid-template-columns:repeat(2,1fr)}
+  .civil .pestMil button:last-child{grid-column:span 2}
+  .civil .pestMil button{white-space:normal;min-width:0;padding:7px 2px;font-size:13px}
+  .civil .dosLonja,.doblePolis{grid-template-columns:1fr}
+  .civil .cajaLonja{padding:11px}
+  .civil .fila{flex-wrap:wrap}
+  .ficha .portalPolis{display:none}
+  .portalPolis b{font-size:13px}
+  .portalPolis small{font-size:11px}
+  #izquierda{max-height:calc(100% - var(--tope) - 170px)}
+}
+@media(max-height:500px){#izquierda{max-height:calc(100% - var(--tope) - 94px)}}

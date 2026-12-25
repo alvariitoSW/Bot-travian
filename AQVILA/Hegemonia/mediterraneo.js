@@ -205,7 +205,8 @@ globalThis.Mundo=(()=>{
         const hambre=f.grano<13&&c.bien==='grano',interes=c.bien===cfg.prioridad;
         const prioridad=hambre?23:interes?12:0;
         const guerra=afinidad(w,k,otro);
-        const presion=aliado?(f.rel<0?9:-5)-Math.round(f.rel/5):0;
+        const disuasion=aliado&&s.liga.mercado?.flete?.id===a?Mercado.guardia(s).patrulla*4:0;
+        const presion=aliado?(f.rel<0?9:-5)-Math.round(f.rel/5)-disuasion:0;
         v+=cfg.belica+prioridad+presion+Math.round((e.n-q.def-guarnicion*.68-guardia*.75)*.68-guerra*.41);
         if(otro===a)v-=4;
         if(f.ultimo===a)v-=16;
@@ -542,7 +543,9 @@ globalThis.Mundo=(()=>{
       case 'aceptar':{
         const o=w.oferta;
         if(!o||o.k!==k||o.vence<s.turno)return no('Esta oferta ya no está disponible.');
-        const t=contratos[o.tipo];r.texto='Aceptar la oferta';r.coste={...t.coste,acciones:1};
+        const t=contratos[o.tipo];
+        if(f.plata<(t.premio.plata||0)||f.grano<(t.premio.grano||0))bloqueo='Han cambiado las reservas del proveedor.';
+        r.texto='Aceptar la oferta';r.coste={...t.coste,acciones:1};
         r.efecto=t.texto+' Relación +12.';bando=t.bando;r.apoyo={[bando]:3};extra+=civil?10:4;
         ejecutar=()=>{
           for(const [bien,n] of Object.entries(t.premio))s[bien]+=n;

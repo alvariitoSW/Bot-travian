@@ -121,11 +121,12 @@ globalThis.Senado=(()=>{
   }
   function escrutinio(s){
     const p=registro(s),r=rivales(s)[0];
+    const servicios=Math.floor(6*Civitas.distrito(s).cubiertos/Math.max(1,s.poblacion));
     const grupos=Polis.asamblea(s).grupos.map(g=>{
       const voz=p.personas[bandos.indexOf(g.id)];
-      const factores={apoyo:Math.round((g.apoyo-40)*.58),concordia:Math.round((s.concordia-45)*.24),
-        memoria:Math.round(voz.confianza*.36),guerra:-Math.round(p.guerra*.43),pactos:cap(2*s.cumplidas-4*s.rotas,8,-14),
-        alianzas:Math.min(9,s.liga.socios.length*3),rival:-Math.round(Math.max(0,r.fuerza-30)*(r.b===g.id?.38:.13)),
+      const factores={servicios,apoyo:Math.round((g.apoyo-40)*.58),concordia:Math.round((s.concordia-45)*.24),
+        memoria:Math.round(voz.confianza*.36),carestia:-Math.floor(s.liga.mercado.inflacion/(g.id==='montana'?2:4)),guerra:-Math.round(p.guerra*.43),pactos:cap(2*s.cumplidas-4*s.rotas,8,-14),
+        alianzas:Math.min(9,Mercado.activas(s)*3),rival:-Math.round(Math.max(0,r.fuerza-30)*(r.b===g.id?.38:.13)),
         coalicion:p.pacto&&aliado(s,p.pacto.i)?(bando(p.pacto.i)===g.id?15:3):0};
       const porcentaje=cap(43+Object.values(factores).reduce((a,b)=>a+b,0));
       const votos=Math.round(g.escanos*porcentaje/100);
@@ -138,7 +139,7 @@ globalThis.Senado=(()=>{
     const villas=s.liga.socios.map(id=>s.liga.gobierno.villas[id]);
     const leales=villas.filter(v=>v.lealtad>=50&&v.entregas>=2&&v.regimen==='autonomia').length;
     const firmes=villas.filter(v=>v.lealtad>=40&&v.entregas>=2&&v.origen==='armas').length;
-    const base=[['Habitantes',s.poblacion,68],['Concordia',s.concordia,65],['Leyes',s.leyes.length,3],['Alianzas',villas.length,3],['Apoyo mínimo',Math.min(...Object.values(s.apoyo)),40]];
+    const base=[['Habitantes',s.poblacion,68],['Concordia',s.concordia,65],['Leyes',s.leyes.length,3],['Aliadas con entregas',Mercado.activas(s),3],['Apoyo mínimo',Math.min(...Object.values(s.apoyo)),40]];
     const metas=[
       ['Mandato de Calípolis',base],
       ['Liga de ciudades libres',[['Aliadas autónomas fieles',leales,4],['Tratados',s.liga.tratados,4],['Concordia',s.concordia,55],['Leyes',s.leyes.length,2]]],

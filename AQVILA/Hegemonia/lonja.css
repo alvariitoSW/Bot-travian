@@ -1,0 +1,90 @@
+/* Comercio en Calípolis */
+dialog.lonja{width:min(980px,96vw)}
+.lonja .portada.conFoto,.consultaLonja .portada.conFoto{padding-top:36px;background-position:50% 49%}
+.lonja .contenido{padding:14px 22px 18px}
+.lonja .pestMil{margin:0}
+.lonja h3{margin:0}
+.estadoLonja{display:flex;align-items:center;justify-content:space-between;background:#0a1c24a8;border-radius:4px;flex-wrap:wrap}
+.estadoLonja button,.lonja .enlaceMil{font-size:14px;padding:8px 10px}
+.estadoLonja b,.ordenLonja>strong{font-variant-numeric:tabular-nums}
+.dosLonja{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+.cajaLonja,.ordenLonja,.avisoLonja,.transLonja,.tablaLonja button,.caminoLonja{border-radius:6px;border:1px solid var(--linea);background:#09192266}
+.cajaLonja,.detalleLonja{display:flex;flex-direction:column;gap:12px;min-width:0}
+.cajaLonja{padding:16px}
+.cabezaLonja{display:flex;align-items:center;gap:13px}
+.cabezaLonja img{width:63px;height:63px;object-fit:contain}
+.cabezaLonja strong{font:700 29px Cinzel;margin-left:auto;color:var(--oro);display:flex;gap:5px;align-items:center}
+.cabezaLonja strong svg{width:24px;height:24px}
+.cajaLonja h3,.detalleLonja h3{font-size:20px;line-height:1.28}
+.grafLonja{background:linear-gradient(180deg,#0b1924ad,#0f273369);border-radius:5px;padding:8px 12px}
+.grafLonja b{font-size:13px;color:var(--oro)}
+.barrasLonja{display:flex;gap:10px;height:80px;padding:20px 0 16px;justify-content:flex-end}
+.barraLonja{position:relative;flex:1;display:flex;align-items:center;justify-content:end;flex-direction:column;border-bottom:1px solid var(--linea)}
+.barraLonja i{position:relative;background:linear-gradient(0deg,#397984,#76c4c6);border-radius:3px 3px 0 0;width:min(34px,100%);flex-shrink:0}
+.barraLonja:last-child i{background:linear-gradient(0deg,#b68947,#ffdc8d)}
+.barraLonja b{position:absolute;bottom:calc(var(--barra) + 1px);color:#e5eee7;font-weight:600}
+.barraLonja small{position:absolute;top:100%;font-size:11px}
+.transLonja,.ordenLonja,.pieLonja,.selectorBien,.ordenLonja>strong{display:flex;align-items:center;gap:9px}
+.transLonja,.ordenLonja{width:100%;text-align:left;padding:11px;justify-content:space-between;line-height:1.35}
+.transLonja span,.ordenLonja>span{display:grid;gap:3px;flex:1}
+.transLonja strong{font:700 18px Cinzel}
+.transLonja strong,.ordenLonja>strong,.ordenLonja>svg,.pieLonja,.tablaLonja strong,.cajaLonja .fila b{color:var(--oro);flex-shrink:0}
+.ordenLonja>strong{font-size:14px}
+.ordenLonja .precio+.precio{margin:0}
+.pieLonja{justify-content:end;font-size:14px}
+.pieLonja span{margin-right:auto;color:#c3d2ce}
+.contLonja p,.detalleLonja p,.ordenLonja small{font-size:13px;color:#d2ddd9}
+.bandasLonja{display:flex;gap:5px}
+.bandasLonja i{height:8px;flex:1;border-radius:3px;background:#ffffff20}
+.bandasLonja .cubierta{background:#80c8b7}
+.bandasLonja .roja{background:#e29973}
+.contLonja .fila,.rutasLonja .fila,.desgloseLonja{font-size:14px}
+.lonja .contenido .mal{color:#ffa68a}
+.lonja .contenido .bien{color:#96dcac}
+.avisoLonja{display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding:9px 13px;font-size:14px;border-color:#80c8b788}
+.avisoLonja>div{flex:1;min-width:170px}
+.selectorBien button{flex:1;padding:9px;border-radius:5px}
+.selectorBien .activoMil,.tablaLonja .selPrecio{border-color:var(--oro);color:var(--oro);background:#e8c5921c}
+.tablaLonja{max-height:362px;overflow:auto;position:relative;display:grid;gap:6px;margin-top:8px;scrollbar-width:thin;scrollbar-color:#bca16b #12252d}
+.tablaLonja button{display:grid;grid-template-columns:1.23fr 1.1fr auto;padding:10px;text-align:left;font-size:14px}
+.tablaLonja button>span,.tablaLonja strong,.detalleLonja .fila b{display:flex;align-items:center;gap:7px}
+.caminoLonja{display:flex;flex-wrap:wrap;gap:7px;padding:13px;font-size:14px;color:#9acecd}
+.caminoLonja b:last-child{color:var(--oro)}
+.desgloseLonja{border-block:1px solid var(--linea);padding:10px 0;display:grid;gap:6px}
+.desgloseLonja>div:last-child{color:var(--oro)}
+.saltoLonja{display:none}
+.cuentaLonja{font-variant-numeric:tabular-nums}
+.cuentaLonja>div{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--linea);font-size:14px}
+.cuentaLonja>div>:not(:first-child){text-align:right}
+.cuentaLonja>div:first-child{color:var(--oro)}
+.saludLonja{font-size:13px;padding:9px;color:#fee1a2;justify-content:space-between;border:1px solid var(--linea);border-radius:4px;width:100%}
+@media(max-width:800px){
+ .lonja .contenido{padding:12px}
+ .lonja .pestMil{display:flex;gap:2px;flex-wrap:wrap}
+ .lonja .pestMil span{display:none}
+ .lonja .pestMil button{flex:1;font-size:13px;padding:10px 4px;white-space:nowrap}
+ .lonja .portada.conFoto{padding:17px 47px 11px 15px}
+ .lonja .portada h2{font-size:21px}
+ .lonja .tesoroMil{position:static}
+ .cotizaciones,.contLonja,.rutasLonja,.cotizaciones+.dosLonja{grid-template-columns:1fr}
+ .tablaLonja{display:none}
+ .saltoLonja{display:flex;align-items:center;gap:8px;margin-top:8px}
+ .saltoLonja select{padding:9px;font-size:16px;min-width:0;flex:1;color:#ffe1a0;background:#11252f}
+ .estadoLonja button{font-size:12px;flex:1 1 auto;padding:6px}
+ .cajaLonja{padding:11px;gap:10px}
+ .cabezaLonja img{width:49px;height:49px}
+ .cabezaLonja h3{font-size:17px}
+ .cabezaLonja strong{font-size:23px}
+ .dosLonja{gap:9px}
+ .transLonja{font-size:14px;padding:8px;gap:4px}
+ .transLonja strong{font-size:16px}
+ .ordenLonja{flex-wrap:wrap}
+ .ordenLonja>span{min-width:145px}
+ .detalleLonja .secundario{font-size:13px;padding:9px 4px}
+ .lonja .enlaceMil{font-size:13px;padding:7px 4px}
+}
+@media(max-width:370px){
+ .lonja .pestMil{display:grid;grid-template-columns:1fr 1fr}
+ .transLonja{flex-wrap:wrap}
+ .lonja .fila{flex-wrap:wrap}
+}

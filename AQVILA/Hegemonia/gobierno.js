@@ -112,14 +112,14 @@ function hemicicloGob(a){
 function vistaElecciones(){
   const p=s.liga.politica,a=Senado.escrutinio(s),r=Senado.nombre(a.rival);
   const grupos=a.grupos.map(g=>'<details class="bancadaGob"><summary><span style="color:'+color[g.id]+'">'+g.nombre+'</span><b>'+g.votos+' de '+g.total+'</b></summary>'+
-    '<p>Base 43 · '+Object.entries(g.factores).map(([k,n])=>({coalicion:'coalición'}[k]||k)+' '+signo(n)).join(' · ')+' → '+g.porcentaje+'% de la bancada.</p></details>').join('');
+    '<p>Base 43 · '+Object.entries(g.factores).map(([k,n])=>({coalicion:'coalición',carestia:'carestía'}[k]||k)+' '+signo(n)).join(' · ')+' → '+g.porcentaje+'% de la bancada.</p></details>').join('');
   const vias=Senado.vias(s).map((v,i)=>'<div class="viaGob"><div class="fila"><b>'+v.nombre+'</b><small class="'+(v.lista?'bien':'')+'">'+(v.lista?'Cumplida':v.objetivos.filter(([,a,b,max])=>max?a<=b:a>=b).length+' / '+v.objetivos.length)+'</small></div><div>'+
     v.objetivos.map(([t,n,m,max])=>'<span class="'+((max?n<=m:n>=m)?'bien':'')+'">'+t+' <b>'+n+(max?' ≤ ':' / ')+m+'</b></span>').join('')+'</div>'+
     (i===1?'<small>Con dos entregas y lealtad de 50 o más.</small>':i===3?'<small>Ganadas por las armas, con dos entregas y lealtad de 40 o más.</small>':'')+'</div>').join('');
   return '<div class="columnasGob"><section><div class="ceja">'+(s.fin?'Cierre del mandato':'Intención de voto actual')+'</div>'+
     '<div class="recuentoGob">'+hemicicloGob(a)+'<div class="fila"><b>Gobierno · '+a.votos+'</b><b>'+r+' · '+(30-a.votos)+'</b></div></div>'+
     grupos+'<div class="dictamenGob"><b class="'+(p.guerra>=60?'mal':'')+'">Desgaste de guerra · '+p.guerra+' / 100</b><p>Al llegar a 60, perder la mayoría en invierno provoca una moción de censura. Cada estación sin campaña reduce el desgaste en 4.</p></div>'+
-    btn('gob:dirigentes:'+a.rival,'Negociar con '+r+ico('ir',15),'secundario')+
+    avisoLonja()+btn('gob:dirigentes:'+a.rival,'Negociar con '+r+ico('ir',15),'secundario')+
     '</section><section><div class="ceja">'+(s.libre?'Juego libre':'Cuarto invierno · 16 escaños')+'</div><h3>Cuatro vías de victoria</h3>'+
     '<p>'+(s.libre?'El resultado de las votaciones ya no pone fin a la partida.':'Completa una vía y conserva la mayoría al cierre. Cada bancada responde a las promesas, el desgaste y sus dirigentes.')+'</p>'+
     vias+(p.inviernos.length?'<div class="ceja">Escrutinios anteriores</div>'+p.inviernos.map(y=>'<small>Invierno '+y.t/4+' · '+y.votos+' escaños frente a '+Senado.nombre(y.rival)+' · Desgaste '+y.guerra+'</small>').join(''):'')+

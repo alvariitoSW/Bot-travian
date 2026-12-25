@@ -26,7 +26,11 @@ Los [consejos de las ciudades aliadas](GOBIERNO.md) administran sus graneros y m
 
 Los tres portavoces y los tres mandos recuerdan los acuerdos, las campañas y los honores. **Gobierno → Elecciones** muestra los 30 escaños, la oposición y las condiciones de cada vía de victoria. La Asamblea puede censurarte en invierno por el desgaste de la guerra.
 
-## Las cinco fases jugables
+## Fase 6 terminada
+
+[El precio de la paz](MERCADO.md) integra la economía de los puertos, los barrios y la política. La [revisión de Calípolis](REVISION-CALIPOLIS.md) identifica la procedencia de las ideas recuperadas.
+
+## Las seis fases jugables
 
 | Prioridad | Qué cambia para el jugador | Cómo comprobarlo |
 | --- | --- | --- |
@@ -35,6 +39,7 @@ Los tres portavoces y los tres mandos recuerdan los acuerdos, las campañas y lo
 | 3. Campos de batalla ligados al mapa · Jugable | El lugar y el momento determinan el terreno, el despliegue y los refuerzos. El campo propio de Hegemonía convive con las misiones del Ática. | El mismo ejército pelea de manera distinta en un desfiladero y en una llanura. Las bajas se contabilizan una sola vez al cambiar de escala. |
 | 4. Ciudades con autonomía · Jugable | Cada aliada tiene población, puerto, gobierno local y necesidades. Puedes proteger su autonomía, cobrar tributo o asumir el gobierno directo. | Siracusa puede suspender una entrega si tiene hambre. Enviar ayuda beneficia a la alianza y divide a los votantes de Calípolis. |
 | 5. Política con memoria · Jugable | Generales y portavoces envejecen, rivalizan y reclaman el mérito de las campañas. Una guerra impopular puede costarte el gobierno. | Un general victorioso puede convertirse en tu rival electoral. Se puede ganar con alianzas, prosperidad o conquistas sostenibles. |
+| 6. El precio de la paz · Jugable | Precios regionales, seguros, fletes y crisis. Censo, ordenanzas, debates y obras visibles en Calípolis. | Abre [el escenario](Precio.html) para comparar el seguro y la Guardia. En una ciudad nueva pulsa B y vota el faro. Comprueba los portes tres cierres después. |
 
 ## El invierno de Siracusa
 

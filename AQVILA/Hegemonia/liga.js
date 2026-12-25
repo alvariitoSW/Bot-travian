@@ -42,7 +42,7 @@ globalThis.Liga=(()=>{
   };
   function inicial(semilla=1,turno=1,fin=null){
     const liga={v:3,ejercito:Ejercito.inicial(),socios:[],amenaza:null,ultima:0,triunfos:0,reveses:0,tratados:0,expedicion:null,parte:null};
-    liga.gobierno=Aliadas.inicial(semilla);liga.politica=Senado.inicial();
+    liga.gobierno=Aliadas.inicial(semilla);liga.politica=Senado.inicial();liga.mercado=Mercado.inicial();liga.ciudad=Civitas.inicial();
     Mundo.inicial({liga,semilla,turno,fin});
     return liga;
   }
@@ -166,7 +166,7 @@ globalThis.Liga=(()=>{
     return l.parte;
   }
   function validar(s){
-    if(s.liga===undefined){s.liga=inicial(s.semilla,s.turno,s.fin);return}
+    if(s.liga===undefined){s.liga=inicial(s.semilla,s.turno,s.fin);Civitas.fijar(s);return}
     const l=s.liga;
     const comprobar=v=>{if(!v)throw Error('La campaña guardada es incompatible.')};
     const natural=(n,lim)=>Number.isInteger(n)&&n>=0&&n<=lim;
@@ -188,7 +188,7 @@ globalThis.Liga=(()=>{
     }
     Ejercito.validar(s,comprobar,natural,destino,l.v===1);
     Mundo.validar(s,comprobar,natural,antigua);
-    Aliadas.validar(s,comprobar,natural);Senado.validar(s,comprobar,natural);
+    Aliadas.validar(s,comprobar,natural);Senado.validar(s,comprobar,natural);Mercado.validar(s,comprobar,natural);Civitas.validar(s,comprobar,natural);
     if(e?.grande)Campal.validar(s,e,comprobar,natural);
     else if(e)comprobar(viable(s,ciudades[e.id])&&(e.rival===ciudades[e.id].rival||e.rival===Mundo.rival(s,ciudades[e.id])));
     if(l.parte){

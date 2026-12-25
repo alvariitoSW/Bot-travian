@@ -115,7 +115,8 @@ for(const militar of [false,true]){
     'e:bronce 57:casa',
     'l:dionisias 64:casa',
     'e:abierto 65:casa',
-    'm:14',
+    // Vender una partida de piedra financia las tres embajadas.
+    'm:14 c:canteros',
     'e:reparar',
     'm:18',
     'e:comprar d:atenas',

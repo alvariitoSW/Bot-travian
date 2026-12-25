@@ -15,7 +15,7 @@ Esta es la campaña de Calípolis. El desarrollo continúa en paralelo con Codex
 1. Lee [RELEVO.md](RELEVO.md) para entender el flujo, las comprobaciones y los riesgos. [LEEME.md](LEEME.md) explica cómo jugar.
 2. Revisa [RUMBO.md](RUMBO.md) y, según la tarea, [EJERCITO.md](EJERCITO.md), [MEDITERRANEO.md](MEDITERRANEO.md), [CAMPOS.md](CAMPOS.md) o [GOBIERNO.md](GOBIERNO.md).
 3. Inspecciona `compilar.mjs` y los módulos implicados antes de editar. El HTML portátil contiene recursos binarios codificados y es demasiado grande para leerlo completo como texto.
-4. Las cinco fases de [RUMBO.md](RUMBO.md) ya son jugables. Para comprobar las más recientes abre [El invierno de Siracusa](Invierno.html) y pulsa **G**. Si te piden una revisión, resume lo que has verificado. Si te encargan una mejora, prueba y recompila.
+4. Las seis fases de [RUMBO.md](RUMBO.md) ya son jugables. Para revisar la fase 6 abre [El precio de la paz](Precio.html) y prueba B y C. Consulta [la revisión de Calípolis](REVISION-CALIPOLIS.md) antes de proponer cambios de ciudad o política. Para probar los consejos abre [El invierno de Siracusa](Invierno.html) y pulsa **G**. Si te piden una revisión, resume lo que has verificado. Si te encargan una mejora, prueba y recompila.
 
 ## Reglas que hay que conservar
 
