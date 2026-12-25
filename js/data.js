@@ -327,6 +327,11 @@
   D.ARCA = { valor: { materiales: 0.55, hierro: 0.8, grano: 0.5, denarios: 1 }, umbrales: [0.02, 0.1, 0.25, 0.5], pide: 3 };
   D.FELICIDAD_BASE = 55;   // + 5 del municipio (tipo por defecto) = 60, como antes de I4
   D.VERDE = { jardin: 1, parque: 2, tope: 6 };   // felicidad que da cada jardín y cada parque, con tope por ciudad (antes no daban nada). Licencia de juego
+  /* Lo que dan la Curia, el Comicio, el Astillero y el Faro: recién hechos y con 1, 2 y 3 mejoras. Uno por ciudad. Licencia de juego, elegida el 25/12/2026 (fácil de cambiar aquí). */
+  D.CIVICAS = { curia: [0.06, 0.08, 0.10, 0.12],      // impuestos: el consejo lleva el censo de la ciudad
+    comicio: [4, 5, 6, 7],                            // felicidad: el pueblo vota en su plaza
+    astillero: [0.06, 0.08, 0.10, 0.12],              // las obras de la ciudad cuestan menos: sus carpinteros de ribera trabajan también en tierra
+    faro: [0.10, 0.15, 0.20, 0.25] };                 // comercio de la ciudad: entran más barcos
   D.RESERVA_OBRAS = 120;   // materiales que el fondo de los vecinos nunca toca: son para las obras del jugador. Licencia de juego
   D.FELICIDAD_MIN_CRECER = 40;
   D.FELICIDAD_EDIF = { templo: 4, mercado: 2 };   // CN10: sin termas ni anfiteatro (no existían antes del 146 a.C.), su felicidad pasa al templo y al mercado

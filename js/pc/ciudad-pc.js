@@ -94,23 +94,26 @@ function motivoTxt(m, bid) {
   if (/^Pide estudiar/.test(m)) return m.replace(/ \(Saber\)$/, '') + ', en la pantalla Saber del juego completo.';
   return m;
 }
-const faltaTxt = f => 'Faltan ' + Object.keys(f).map(r => mil(f[r]) + ' ' + (RECS[r] ? RECS[r][1].toLowerCase() : r)).join(' y ');
+/* si algo cuesta más de lo que cabe, esperar no sirve: se dice */
+const noCabe = k => { const r = Object.keys(k || {}).find(r => G.capDe && k[r] > G.capDe(r)); return r ? 'Cuesta ' + mil(k[r]) + ' ' + RECS[r][1].toLowerCase() + ' y solo te caben ' + mil(G.capDe(r)) + ': levanta o mejora un almacén' : ''; };
+const faltaTxt = (f, coste) => noCabe(coste) || 'Faltan ' + Object.keys(f).map(r => mil(f[r]) + ' ' + (RECS[r] ? RECS[r][1].toLowerCase() : r)).join(' y ');
 /* cuándo se abre una pieza: el juego lo mira al cerrar el mes, por las plazas que hay en las casas */
 const abreTxt = id => { const n = CI.EDIF[id].desde, hay = CI.poblacion(Eh()); return hay >= n ? 'Se abre al pasar la estación' : 'Se abre con casas para ' + mil(n) + ' vecinos (hay para ' + mil(hay) + ')'; };
 const estTxt = n => G.estTxt ? G.estTxt(n) : n + ' estaciones';
-/* piezas que hoy solo se ven: el juego todavía no les da ningún efecto, y se dice antes de pagar */
-const SOLO_ADORNO = ['curia', 'comicio', 'astillero', 'faro'];
+/* lo que dan la curia, el comicio, el astillero y el faro, con su número; n = mejoras */
+const CIV_TXT = { curia: v => '+' + Math.round(v * 100) + ' % de impuestos', comicio: v => '+' + v + ' de felicidad', astillero: v => 'Las obras cuestan un ' + Math.round(v * 100) + ' % menos', faro: v => '+' + Math.round(v * 100) + ' % de comercio' };
+const civTxt = (id, n) => D.CIVICAS[id] ? CIV_TXT[id](D.CIVICAS[id][Math.min(3, n || 0)]) : '';
 const costeTxt = k => Object.keys(k || {}).filter(r => k[r] > 0).map(r => mil(k[r]) + ' ' + (RECS[r] ? RECS[r][1].toLowerCase() : r)).join(' · ') || 'gratis';
 function pintaTira() {
   const E = Eh(); if (!E) { tira.innerHTML = ''; return; }
   if (!minis && vista.listo) { try { minis = vista.miniaturas(); } catch (e) { minis = {}; } }
   let h = '<div class="fams">' + FAMILIAS.map(([n], i) => '<button type="button" data-f="' + i + '"' + (i === familia ? ' class="on"' : '') + '><kbd>' + (i + 1) + '</kbd>' + esc(n) + '</button>').join('') + '</div>';
   if (familia >= 0 && !modo) {      // al colocar, las cartas se quitan: tapaban media ciudad
-    h += '<div class="cartas">' + FAMILIAS[familia][1].filter(id => !CI.EDIF[id].terreno || CI.EDIF[id].terreno === E.terreno).map(id => { const P = CI.EDIF[id], ab = E.abiertas.includes(id), img = minis && minis[id], i = ab ? G.piezaInfo(cid(), id) : null, no = !ab ? abreTxt(id) : i && (i.motivo ? motivoTxt(i.motivo, P.bid) : i.falta ? faltaTxt(i.falta) : '');
+    h += '<div class="cartas">' + FAMILIAS[familia][1].filter(id => !CI.EDIF[id].terreno || CI.EDIF[id].terreno === E.terreno).map(id => { const P = CI.EDIF[id], ab = E.abiertas.includes(id), img = minis && minis[id], i = ab ? G.piezaInfo(cid(), id) : null, no = !ab ? abreTxt(id) : i && (i.motivo ? motivoTxt(i.motivo, P.bid) : i.falta ? faltaTxt(i.falta, i.coste) : '');
       const n = E.edificios.filter(e => e.tipo === id).length;
       return '<button type="button" class="carta' + (no ? ' cerrada' : '') + (modo && modo.id === id ? ' on' : '') + '" data-pz="' + id + '"' + (no ? ' aria-disabled="true" data-no="' + esc(no) + '"' : '') + '>' +
         (img ? '<img src="' + img + '" alt="">' : '<span class="sinimg">' + esc(P.nombre[0]) + '</span>') + '<b>' + esc(P.nombre) + (n ? ' <i>· ' + n + '</i>' : '') + '</b>' + (i ? '<small>' + esc(costeTxt(i.coste)) + ' · ' + esc(estTxt(i.est)) + '</small>' : '') + (no ? '<small class="no">' + esc(no) + '</small>' : '') +
-        '<em>' + esc(P.que) + (SOLO_ADORNO.includes(id) ? '. Por ahora solo se ve: todavía no da nada' : '') + '</em></button>'; }).join('') + '</div>';
+        '<em>' + esc(P.que) + (civTxt(id) ? '. ' + civTxt(id, Math.max(0, ...E.edificios.filter(e => e.tipo === id).map(e => e.mejora || 0))) : '') + '</em></button>'; }).join('') + '</div>';
   }
   if (tira._h !== h) { tira._h = h; tira.innerHTML = h; }
 }
@@ -139,7 +142,7 @@ function mover(x, z) {
 }
 function ponerEn(x, z) {
   mover(x, z); const P = CI.EDIF[modo.id], r = modo.eid ? G.moverPieza(cid(), modo.eid, x, z) : G.colocar(cid(), modo.id, x, z);
-  if (!r.ok) { const i = !modo.eid && G.piezaInfo(cid(), modo.id); aviso(r.motivo === 'Faltan recursos' && i && i.falta ? faltaTxt(i.falta) + '.' : motivoTxt(r.motivo), true); return false; }
+  if (!r.ok) { const i = !modo.eid && G.piezaInfo(cid(), modo.id); aviso(r.motivo === 'Faltan recursos' && i && i.falta ? faltaTxt(i.falta, i.coste) + '.' : motivoTxt(r.motivo), true); return false; }
   aviso(modo.eid ? P.nombre + ': ya está en su nuevo sitio.' : P.nombre + ': obra en marcha.' + (r.obra ? ' Acaba en ' + estTxt(G.estaciones(r.obra.t1 - S().t)) + '.' : '')); guarda(); salir(); pintaTira(); pintaBarra(); return true;
 }
 function colocarAqui(px, py) {
@@ -185,7 +188,7 @@ function trozoCasa(l) {
 /* «Poner X cerca»: abre el modo de colocar en el mejor sitio junto a ese punto; si no se puede, dice por qué */
 function botonPon(id, x, z, justo) {
   const P = CI.EDIF[id], ab = Eh().abiertas.includes(id), i = ab ? G.piezaInfo(cid(), id) : null;
-  const no = !ab ? abreTxt(id) + '.' : i && i.motivo ? motivoTxt(i.motivo, P.bid) : i && i.falta ? faltaTxt(i.falta) + '.' : '';
+  const no = !ab ? abreTxt(id) + '.' : i && i.motivo ? motivoTxt(i.motivo, P.bid) : i && i.falta ? faltaTxt(i.falta, i.coste) + '.' : '';
   return '<button type="button" class="btn fino" data-pon="' + id + '" data-x="' + Math.round(x) + '" data-z="' + Math.round(z) + '"' + (justo ? ' data-justo="1"' : '') + (no ? ' disabled' : '') + '>Poner ' + esc(P.nombre.toLowerCase()) + ' cerca' + (i && !no ? ' · ' + esc(costeTxt(i.coste)) : '') + '</button>' + (no ? '<p class="aviso-p">' + esc(no) + '</p>' : '');
 }
 const boton = (attr, t, d, no, cls) => '<button type="button" class="btn of ' + (cls || '') + '" ' + attr + (no ? ' disabled' : '') + '><b>' + esc(t) + '</b>' + (d || no ? '<em>' + esc(no || d) + '</em>' : '') + '</button>';
@@ -195,13 +198,13 @@ function trozoEdif(e) {
   const P = CI.EDIF[e.tipo], c = ciudad(); if (!P) return '';
   const q = c.obras.find(o => o.eid === e.id), quieto = !!(e.obra || e.ruina || q);
   let h = '<h2>' + esc(P.nombre) + '</h2><div class="sub">' + (e.obra ? 'En obra' : e.ruina ? 'En ruinas' : (e.mejora ? 'Mejorado ' + e.mejora + (e.mejora === 1 ? ' vez' : ' veces') + ' de 3' : P.bid && c.b[P.bid] ? 'La ciudad tiene nivel ' + c.b[P.bid] + ' de ' + D.MAX_LVL : 'Sin mejoras')) + '</div><p>' + esc(P.que) + '.</p>';
-  if (SOLO_ADORNO.includes(e.tipo)) h += '<p class="aviso-p">Por ahora solo se ve: todavía no da nada a la ciudad.</p>';
+  if (civTxt(e.tipo)) h += fila('Da a la ciudad', civTxt(e.tipo, e.mejora)) + ((e.mejora || 0) < 3 ? fila('Con otra mejora', civTxt(e.tipo, (e.mejora || 0) + 1)) : '');
   if (P.radio) h += fila('Casas a su alcance', CI.casasEnRadio(Eh(), e.tipo, e.x, e.z, e.mejora || 0));
   if (q) return h + '<p class="estado">Se está mejorando: acaba en ' + esc(estTxt(G.estaciones(q.t1 - S().t))) + '.</p>';
   if (e.obra) return h + '<p class="estado">La obra aún no ha acabado. Pasa la estación.</p>';
   const m = G.mejoraInfo(cid(), e.id);
   if (m && (m.max || m.motivo === 'Ya está al máximo')) h += '<p class="estado">Ya está al máximo.</p>';
-  else if (m) h += boton('data-mejora="' + e.id + '"', 'Mejorar', costeTxt(m.coste) + ' · ' + estTxt(m.est) + (P.radio ? ' · llega más lejos' : ' · da más'), m.motivo ? motivoTxt(m.motivo, P.bid) : m.falta ? faltaTxt(m.falta) + '.' : '');
+  else if (m) h += boton('data-mejora="' + e.id + '"', 'Mejorar', costeTxt(m.coste) + ' · ' + estTxt(m.est) + (P.radio ? ' · llega más lejos' : ' · da más'), m.motivo ? motivoTxt(m.motivo, P.bid) : m.falta ? faltaTxt(m.falta, m.coste) + '.' : '');
   if (!quieto) h += '<div class="par">' + boton('data-mueve="' + e.id + '"', 'Cambiar de sitio', 'Gratis', '', 'gris') + (e.tipo === 'compitum' ? '' : boton('data-derriba="' + e.id + '"', 'Derribar', 'No devuelve nada', '', 'gris')) + '</div>';
   return h;
 }
@@ -217,7 +220,7 @@ function trozoObras(c) {
 function trozoMuralla() {
   const E = Eh(), m = G.murallaInfo(cid()), f = E.muralla.fase || 0, que = ['sin muralla', 'empalizada de madera', 'muralla de piedra'][f] || 'muralla de piedra con torres'; let h = '<h3>Muralla</h3>' + fila('Ahora', que);
   if (!m) return h + '<p>Es la mejor muralla posible.</p>'; if (m.obra) return h + '<p class="estado">En obra: faltan ' + m.obra + (m.obra === 1 ? ' mes.' : ' meses.') + '</p>';
-  return h + boton('data-muralla="' + m.accion + '"', m.nombre, costeTxt(m.coste), !m.abierta ? abreTxt('muralla') + '.' : m.falta ? faltaTxt(m.falta) + '.' : '');
+  return h + boton('data-muralla="' + m.accion + '"', m.nombre, costeTxt(m.coste), !m.abierta ? abreTxt('muralla') + '.' : m.falta ? faltaTxt(m.falta, m.coste) + '.' : '');
 }
 function trozoCiudad() {
   const E = Eh(), c = ciudad(), mis = G.myCities();
@@ -237,6 +240,8 @@ function trozoCiudad() {
   if (pr.grano < 0 && mes < 36) eco.push('Se come más grano del que entra: se acaba en ' + Math.max(1, Math.round(mes)) + ' meses. Pon o mejora una granja.');
   if (pr.materiales < 60) eco.push('Entran pocos materiales (' + signo(Math.round(pr.materiales)) + ' al mes): con otro aserradero o cantera construirás mucho más deprisa.');
   if (pr.denarios < 0) eco.push('Gastas más denarios de los que entran (' + signo(Math.round(pr.denarios)) + ' al mes): sube los impuestos o pon un mercado.');
+  { const llenos = ['denarios', 'grano', 'materiales'].filter(r => G.disponible(r) >= G.capDe(r) - 1), a = c.b.almacen || 0;      // almacén a rebosar: qué hacer
+    if (llenos.length >= 2 && a < D.MAX_LVL) eco.push('Tus almacenes están llenos y lo que entra se pierde: ' + (a ? 'mejora el almacén o levanta otro' : 'levanta un almacén') + ' y podrás pagar obras mayores.'); }
   const av = rev.concat(eco, rs);
   h += '<h3>Avisos</h3>' + (av.length ? '<ul class="avisos">' + av.slice(0, 5).map(t => '<li>' + esc(t) + '</li>').join('') + '</ul>' : '<p>Nada urgente.</p>');
   h += trozoObras(c);
