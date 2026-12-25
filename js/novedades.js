@@ -4,6 +4,8 @@
 (function (root) {
   'use strict';
   const NOVEDADES = [
+    { v: 208, fecha: '25/12/2026', cosas: [
+      'En el ordenador, la escena y la decisión de cada crisis se ven juntas, sin tener que bajar.'] },
     { v: 207, fecha: '25/12/2026', cosas: [
       'La guerra civil, que en Roma no llegó hasta el 88 a.C., deja su sitio a siete crisis de la época: las tierras de Flaminio, los barcos hundidos, el juicio de los Escipiones, las Bacanales, la secesión de la plebe, los aliados y las provincias.',
       'Cada crisis cuenta qué pasa, te da un año de aviso, te hace elegir y te dice lo que pasó de verdad.',
