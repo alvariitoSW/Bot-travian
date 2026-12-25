@@ -311,7 +311,8 @@ try {
     { const v = [];
       await pg.evaluate(() => document.querySelector('#tabs3 [data-v="senado"]').click()); await pg.waitForTimeout(400); v.push(await pg.evaluate(() => UI.tab));
       await pg.evaluate(() => { const b = document.createElement('button'); b.dataset.act = 'inf-senado'; document.body.appendChild(b); b.click(); b.remove(); }); await pg.waitForTimeout(400); v.push(await pg.evaluate(() => UI.tab));
-      await pg.evaluate(() => { UI.tab = 'senado'; UI.dirty = true; }); await pg.waitForTimeout(600); v.push(await pg.evaluate(() => UI.tab));
+      await pg.evaluate(() => { UI.tab = 'senado'; UI.dirty = true; }); await pg.waitForFunction(() => UI.tab !== 'senado', null, { timeout: 20000 }).catch(() => { });   /* lo corrige el siguiente repintado: en una máquina lenta tarda más de 0,6 s; si no llega, sigue siendo MAL */
+      v.push(await pg.evaluate(() => UI.tab));
       const r = await pg.evaluate(t => ({ tabs: t, boton: document.querySelectorAll('#inf-senado').length, sala: !!document.querySelector('.sn2-sala, .sen-tabs') }), v);
       ok(r.tabs.every(t => t !== 'senado') && r.boton === 0 && !r.sala, 'PL4c partida de polis: no se entra al Senado romano por la barra, «Ir al Senado» ni el estado guardado (' + JSON.stringify(r) + ')'); }
     // PL4d (examen SB26, usuario «2A»): el mercado de la polis no lleva al Senado romano, y la portada no habla de Roma

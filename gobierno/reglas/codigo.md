@@ -24,6 +24,8 @@ Manda `CLAUDE.md`. Todo en español: interfaz, comentarios y documentos. Los bot
 - **Las de reglas mandan**: `node gobierno/jueces.mjs --rapido` (unos 2 min). Si fallan, no entra.
 - **Las de pantalla avisan**: `node gobierno/jueces.mjs`. En GitHub y en la nube no hay tarjeta gráfica y fallan por lentitud, así que
   ahí no bloquean. Lo que cambie la pantalla se comprueba mirando capturas a 1366×768.
+  Por partes: `--parte recorrido|guerra|polis|ordenador|logica` (así las lanza GitHub, una máquina cada una). «ordenador» recorre portada,
+  batallas y campaña a 1366×768 (`gobierno/juez-ordenador.mjs`).
 - La fluidez solo se mide en el ordenador del usuario, sin nada pesado mientras juega. En la nube se dice «no medido».
 - No se desactiva ni se afloja una prueba para que salga verde.
 - Trampas: un comentario `//` en una línea larga anula el resto; en plantillas de texto, `\/` se pierde.
