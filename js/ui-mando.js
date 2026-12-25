@@ -647,6 +647,7 @@
       if (f.est === 1) { const k = f.marcha === 2 && tieneClip(f, 'caer5') ? 'caer5' : 'caer' + (1 + f.idx * 7 % (tieneClip(f, 'caer4') ? 4 : 3)); if (tieneClip(f, k)) return tieneClip(f, 'caer5') ? [k, Math.max(0, Tv - f.t0) * (0.9 + 0.25 * f.vr[0]), 's1'] : [k, (Tv - f.t0) / 1.9, 'p']; return ['morir', (Tv - f.t0) / 2.4, 'p']; }   /* UNA-5: la caída de la captura del muro */
       if (f.dPara) return ['cubrirse', PARADA_N, 'p'];
       if (PAREJAS && LUCHA && f.lucha) { const r = LUCHA.mov(f, Tv); if (r) return r; }
+      if (PAREJAS && LUCHA && f.apoya && !f.lucha && !f.tira && !f.marcha && LUCHA.cede) { const r = LUCHA.cede(f); if (r) return r; }   /* se aparta, a pasos, del compañero que recula */
       if (PAREJAS && f.apoya && f.forma === 'falange' && f.fila < 3 && tieneClip(f, 'pica_baja')) { const q = ((Tv * f.ritmo + f.ph * 5) / 4.5) % 1; if (q < 0.25) return [f.vr[2] < 0.5 ? 'pica_baja' : 'pica_alta', q / 0.25, 'p']; }   /* la segunda y la tercera fila también dan por entre los de delante */
       if (PAREJAS && f.apoya && !f.tira && f.forma === 'muro' && !f.marcha && tieneClip(f, 'guardia2')) return detras(f);
       if (!PAREJAS) {

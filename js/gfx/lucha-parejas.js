@@ -15,6 +15,7 @@ const RADIO = 6, SUELTA = 8.5;                    /* hasta dónde busca rival, y
 const VEL = 1.15, PRISA = 2.6;                    /* m/s en guardia, y para tomar un sitio lejano */
 const HERIDAS = 2, CAMBIOS = 5;                    /* heridas que aguanta un hombre, y golpes que cruza la pareja como mínimo antes de una muerte */
 const CLAVA = 0.2;                                /* s que el arma se queda dentro del que cae: se ve quién ha sido */
+const GANA = 0.35, CORRE = 0.45, PASILLO = 1.15, CEDE = 1.35;   /* en tallas: lo que una pareja se adelanta al correrse y a qué paso (por s) si está a golpes; el sitio que guarda a cada lado; y el que deja la fila de atrás a los suyos */
 const lim = (v, a, b) => v < a ? a : v > b ? b : v, sv = u => u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u);
 const giro = d => { while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; return d; };
 
@@ -183,6 +184,43 @@ export function crearParejas(cfg) {
     par.esv = mv; return (par.esq = mejor);
   }
 
+  /* cada pareja necesita su pasillo: del uno al otro no cabe nadie más. Si un tercero está metido ahí, las dos parejas se abren, cada una la mitad.
+     Sin esto, quien se tiraba a fondo acababa dentro del vecino (examen del 25/12: le pasaba a uno de cada cuatro golpes) */
+  function pasillos(dt) {
+    const P = []; for (const f of filas[0]) { const d = f.du, g = d && d.rival; if (g && !d.seg && g.du && g.du.rival === f && d.par && d.par === g.du.par && !esPica(f) && !esPica(g)) P.push([f, g, d.par]); }
+    for (const [, , p] of P) { p.hx = 0; p.hz = 0; }
+    for (const l of filas) for (const h of l) if (h.du) h.du.cor = 0;
+    const V = filas[0].concat(filas[1]).filter(h => h.est === 0 && h.lucha && h.du && !esPica(h));
+    for (const [f, g, p] of P) { const a = f.du, b = g.du, vx = b.x - a.x, vz = b.z - a.z, L2 = vx * vx + vz * vz || 1;
+      for (const h of V) { if (h === f || h === g || h.du.rival === f || h.du.rival === g) continue; const e = h.du, u = lim(((e.x - a.x) * vx + (e.z - a.z) * vz) / L2, 0, 1); let ex = a.x + vx * u - e.x, ez = a.z + vz * u - e.z, w = Math.hypot(ex, ez); if (w >= PASILLO * T) continue;
+        if (w < 0.05 * T) { const l = Math.sqrt(L2), s = f.idx < h.idx ? 1 : -1; ex = vz / l * s; ez = -vx / l * s; w = 1; }
+        const k = (PASILLO * T - Math.min(w, PASILLO * T)) / w; p.hx += ex * k; p.hz += ez * k; const q = e.par; if (q && q !== p && q.hx != null && !e.seg) { q.hx -= ex * k; q.hz -= ez * k; } } }
+    for (const [f, g, p] of P) { const w = Math.hypot(p.hx, p.hz), c = Math.exp(-dt * 0.4); p.sx = (p.sx || 0) * c; p.sz = (p.sz || 0) * c; if (w < 0.05 * T) continue;
+      /* aunque estén a golpes, los dos se van corriendo a la vez hacia el hueco: entre ellos no cambia la distancia */
+      if (w > 0.1 * T) { let hx = p.hx / w, hz = p.hz / w; const suelto = libre(f, ahora) && libre(g, ahora), v = (suelto ? 0.9 : CORRE) * T, s = Math.min(w * 0.5, v * dt);
+        for (const e of [f.du, g.du]) for (const b of caidos) { if (Math.abs(b.x - e.x) + Math.abs(b.z - e.z) > 4 * T) continue; for (const q of b.p) { const x = q[0] - e.x, z = q[1] - e.z, l = Math.hypot(x, z); if (l > 0.85 * T || l < 0.01) continue; const a = (hx * x + hz * z) / l; if (a > 0) { hx -= x / l * a; hz -= z / l * a; } } }   /* hacia un caído, no */
+        for (const h of [f, g]) { const e = h.du; e.x += hx * s; e.z += hz * s; e.cor = Math.hypot(hx, hz) * s / Math.max(dt, 1e-3); e.pie += (hx * Math.sin(e.yaw || 0) + hz * Math.cos(e.yaw || 0) < -0.2 ? -1 : 1) * e.cor * dt / T; } }
+      /* se corre a pasos, y no más de lo que han andado ya: si no, se pasan de largo y luego vuelven, sin pegar */
+      const ax = (f.du.x + g.du.x - f.x - g.x) / 2, az = (f.du.z + g.du.z - f.z - g.z) / 2, ade = ((p.sx - ax) * p.hx + (p.sz - az) * p.hz) / w; if (ade > GANA * T) continue;
+      const k = Math.min(1, dt * 3) * Math.min(1, 0.6 * T / w); p.sx = lim(p.sx + p.hx * k, -2 * T, 2 * T); p.sz = lim(p.sz + p.hz * k, -2 * T, 2 * T); }
+  }
+
+  /* las filas de atrás ceden: si uno de los suyos que pelea se les echa encima, se apartan a pasos, y vuelven cuando se va. f.rx, f.rz es lo apartado */
+  function ceden(figs, Tv, dt) {
+    for (const f of figs) {
+      const toca = f.est === 0 && f.apoya && !f.lucha && (f.fila === 1 || f.fila === 2) && !esPica(f) && !f.marcha && f.forma !== 'testudo' && f.forma !== 'falange'; if (!toca && !f.rx && !f.rz) { f.rv = 0; continue; } if (f.est !== 0) continue;
+      if (f.lucha) { f.rx = f.rz = f.rv = 0; continue; }
+      if (f.rT == null || Tv - f.rT > 0.2 || Tv < f.rT) { f.rT = Tv; let x = f.x + (f.fx || 0), z = f.z + (f.fz || 0); const x0 = x, z0 = z;
+        if (toca) { const C = []; for (const h of filas[f.lado ? 1 : 0]) if (h.est === 0 && h.du && h.du.x != null && Math.abs(h.du.x - x) + Math.abs(h.du.z - z) < 4.2 * T) C.push([h.du.x + Math.sin(h.du.yaw || 0) * (h.lx || 0), h.du.z + Math.cos(h.du.yaw || 0) * (h.lx || 0)]);
+          for (let k = 0; k < 4; k++) for (const c of C) { let ex = x - c[0], ez = z - c[1], w = Math.hypot(ex, ez); if (w >= CEDE * T) continue; if (w < 0.1 * T) { ex = -Math.sin(f.yaw); ez = -Math.cos(f.yaw); w = 1; } const q = CEDE * T - Math.min(w, CEDE * T); x += ex / w * q; z += ez / w * q; } }
+        const w = Math.hypot(x - x0, z - z0), k = w > 1.6 * T ? 1.6 * T / w : 1; f.rX = (x - x0) * k; f.rZ = (z - z0) * k; }
+      const dx = f.rX - (f.rx || 0), dz = f.rZ - (f.rz || 0), q = Math.hypot(dx, dz), v = q < (f.rv > 0.02 ? 0.05 : 0.18) * T ? 0 : Math.min(1.5, q / T * 2.5 + 0.3) * T; f.rv = (f.rv || 0) + (v - (f.rv || 0)) * Math.min(1, dt * 8);
+      if (v > 0) { const s = Math.min(q, f.rv * dt); f.rx = (f.rx || 0) + dx / q * s; f.rz = (f.rz || 0) + dz / q * s; f.rp = (f.rp || 0) + (dx * Math.sin(f.yaw) + dz * Math.cos(f.yaw) < -0.2 * q ? -1 : 1) * s / T; } else if (f.rv < 0.05 * T) { f.rv = 0; if (!toca && q < 0.06 * T) f.rx = f.rz = 0; }
+    }
+  }
+  /* el paso del que cede, o null */
+  function cede(f) { if (!(f.rv > 0.12 * T)) return null; const c = cfg.clip(f, 'acecha'); return c && c.zancada ? ['acecha', f.rp / (c.zancada * cfg.escala(f) / T), 'c'] : null; }
+
   /* quien no tiene pareja con que correrse, o va de camino, rodea el cuerpo: [x, z] de adónde ir desde d */
   function rodea(d, dx, dz, q) {
     let m = null, dm = 0.82 * T; for (const b of caidos) { if (Math.abs(b.x - d.x) + Math.abs(b.z - d.z) > 4 * T) continue; for (const p of b.p) { const ex = p[0] - d.x, ez = p[1] - d.z, w = Math.hypot(ex, ez); if (w < dm && ex * dx + ez * dz > 0) { dm = w; m = [ex / (w || 1), ez / (w || 1)]; } } }
@@ -193,11 +231,11 @@ export function crearParejas(cfg) {
     if (tAnt == null || Tv < tAnt) tAnt = Tv; const dt = Math.min(0.1, Tv - tAnt); tAnt = Tv;
     for (const f of figs) if (vivo(f) && (!f.du || f.du.x == null)) nuevo(f);
     if (tPar < 0 || Tv - tPar > 0.25 || Tv < tPar) { emparejar(figs, Tv); tPar = Tv; }
-    apunta(figs, Tv);
+    apunta(figs, Tv); pasillos(dt); for (const f of figs) if (!f.lucha && f.est === 0) { f.ox = (f.ox || 0) - (f.rx || 0); f.oz = (f.oz || 0) - (f.rz || 0); } ceden(figs, Tv, dt);
     for (const f of figs) {
       const d = f.du; if (d && d.guarda && (Tv > d.guarda || f.est !== 0 || !f.lucha)) libera(f);
-      if (!d || f.est !== 0) continue;
-      if (!f.lucha) { if (d.x != null) { suelta(f); const q = Math.hypot(f.ox || 0, f.oz || 0), k = q > 0.02 ? Math.max(0, 1 - 2.4 * T * dt / q) : 0; f.ox = (f.ox || 0) * k; f.oz = (f.oz || 0) * k; d.x = f.x + f.ox + (f.fx || 0); d.z = f.z + f.oz + (f.fz || 0); d.rival = null; d.seg = false; d.st = 'guardia'; d.yaw = null; d.v = 0; f.lx = 0; f.yawD = null; } continue; }
+      if (!d || f.est !== 0) { if (f.est === 0 && !f.lucha) { f.ox = f.rx || 0; f.oz = f.rz || 0; } continue; }
+      if (!f.lucha) { if (d.x != null) { suelta(f); const q = Math.hypot(f.ox || 0, f.oz || 0), k = q > 0.02 ? Math.max(0, 1 - 2.4 * T * dt / q) : 0; f.ox = (f.ox || 0) * k; f.oz = (f.oz || 0) * k; f.ox += f.rx || 0; f.oz += f.rz || 0; d.x = f.x + f.ox + (f.fx || 0); d.z = f.z + f.oz + (f.fz || 0); d.rival = null; d.seg = false; d.st = 'guardia'; d.yaw = null; d.v = 0; f.lx = 0; f.yawD = null; } continue; }
       const g = d.rival, at = d.at;
       /* ---- dónde quiere estar: a su distancia, en mitad de los dos sitios; el que ayuda, por el costado ---- */
       let mx = f.x, mz = f.z, mira = f.yaw;
@@ -206,7 +244,7 @@ export function crearParejas(cfg) {
         if (esPica(f)) { const a = lim(giro(mira - f.yaw), -0.2, 0.2); mira = f.yaw + a; mx = f.x - Math.sin(f.yaw) * d.cede * 0.5; mz = f.z - Math.cos(f.yaw) * d.cede * 0.5; }   /* la falange no se mueve de su sitio: las picas, al frente */
         else if (esPica(g)) { const nx = Math.sin(g.yaw), nz = Math.cos(g.yaw), l = d.dentro ? 0.4 * T : lim((f.x - G.x) * nz - (f.z - G.z) * nx, -(d.seg ? d.ancho ? 3.2 : 1.7 : 0.7) * T, (d.seg ? d.ancho ? 3.2 : 1.7 : 0.7) * T) + 0.15 * T * Math.sin(Tv * 0.6 + f.idx), D1 = D + (d.dentro ? 0 : d.cede + 0.16 * T * Math.sin(Tv * 0.8 + f.idx * 1.7)); mx = G.x + nx * D1 + nz * l; mz = G.z + nz * D1 - nx * l; }
         else if (!d.seg) { const s0 = f.lado ? -1 : 1, fa = Math.min(f.idx, g.idx) * 1.7, va = 0.5 * (G.cede - d.cede) + s0 * 0.36 * T * Math.sin(Tv * 1.1 + fa) * Math.sin(Tv * 0.31 + fa * 0.6), la = s0 * 0.26 * T * Math.sin(Tv * 0.8 + fa * 2.3);   /* ganan y pierden terreno, a pasos; nunca clavados en el sitio */
-          const par = d.par && d.par === G.par ? d.par : null, e = !par ? 0 : s0 > 0 ? aparta(f, g, D, (f.x + g.x) / 2, (f.z + g.z) / 2, ux, uz, par, Tv) : par.esq || 0, qt = par && (par.esq || par.esv) ? 0.25 : 1, lb = la * qt + s0 * e, vb = va * qt + (par ? s0 * (par.esv || 0) * T : 0), cx = (f.x + g.x) / 2 + vb * ux + lb * uz, cz = (f.z + g.z) / 2 + vb * uz - lb * ux; mx = cx - ux * D / 2; mz = cz - uz * D / 2; }
+          const par = d.par && d.par === G.par ? d.par : null, e = !par ? 0 : s0 > 0 ? aparta(f, g, D, (f.x + g.x) / 2, (f.z + g.z) / 2, ux, uz, par, Tv) : par.esq || 0, qt = par && (par.esq || par.esv) ? 0.25 : 1, lb = la * qt + s0 * e, vb = va * qt + (par ? s0 * (par.esv || 0) * T : 0), cx = (f.x + g.x) / 2 + vb * ux + lb * uz + (par && par.sx || 0), cz = (f.z + g.z) / 2 + vb * uz - lb * ux + (par && par.sz || 0); mx = cx - ux * D / 2; mz = cz - uz * D / 2; }
         else { const h = G.rival, bx = h && h.du ? h.du.x - G.x : -ux, bz = h && h.du ? h.du.z - G.z : -uz, w = Math.atan2(bx, bz), l = giro(Math.atan2(f.x - G.x, f.z - G.z) - w) >= 0 ? 1 : -1, y = w + l * 0.95; mx = G.x + Math.sin(y) * D; mz = G.z + Math.cos(y) * D; }
       }
       if (at && at.res === 'cae' && at.hecho && d.yaw != null && Tv < at.tL + 0.45) mira = d.yaw;   /* con el arma aún dentro del que cae no se gira a por otro: la hoja barría el escudo del muerto (examen del 25/12) */
@@ -278,10 +316,10 @@ export function crearParejas(cfg) {
   function mov(f, Tv) {
     const d = f.du; if (!d || d.x == null || !f.lucha || f.est !== 0) return null;
     const m = d.mv; if (m && Tv < m.fin) return [m.k, ((m.clava ? Math.min(Tv, m.clava) + Math.max(0, Tv - m.clava - m.cl) : Tv) - m.t0) * m.vel / m.dur, 'p'];
-    if (d.v > 0.12 * T) { const k = d.v > 1.6 * T ? 'trote' : herido(f) && cfg.clip(f, 'acecha_herida') ? 'acecha_herida' : 'acecha', c = cfg.clip(f, k); if (c && c.zancada) return [k, d.pie / (c.zancada * cfg.escala(f) / T), 'c']; }
+    if (d.v > 0.12 * T || d.cor > 0.12 * T) { const k = d.v > 1.6 * T ? 'trote' : herido(f) && cfg.clip(f, 'acecha_herida') ? 'acecha_herida' : 'acecha', c = cfg.clip(f, k); if (c && c.zancada) return [k, d.pie / (c.zancada * cfg.escala(f) / T), 'c']; }
     const g = d.rival, w = d.viene, cerca = cfg.lanza(f) && !esPica(f) && g && g.du && cfg.clip(f, 'apoyo_lanza') && ((w && w.por === 'escudo' && !w.hecho) || dist(d, g.du) < 2.12 * T);   /* con el otro metido dentro, la lanza va en alto: baja, le cruzaría la cabeza */
     if ((f.nh || 0) >= 1 && !esPica(f) && !cerca && cfg.clip(f, 'guardia_herida')) return ['guardia_herida', Tv * (1 + 0.2 * ((f.ph || 0) % 1)) + (f.ph || 0), 's'];
     return [cerca ? (herido(f) && cfg.clip(f, 'apoyo_herida') ? 'apoyo_herida' : 'apoyo_lanza') : d.gu, Tv * (0.85 + 0.3 * ((f.ph || 0) % 1)) + (f.ph || 0), 's'];
   }
-  return { parejas: true, punta, paso, mov, muere() { }, asienta, cuenta, estado: f => f.du && f.du.st };
+  return { parejas: true, punta, paso, mov, cede, muere() { }, asienta, cuenta, estado: f => f.du && f.du.st };
 }
