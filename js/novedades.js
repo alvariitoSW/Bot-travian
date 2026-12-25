@@ -4,6 +4,8 @@
 (function (root) {
   'use strict';
   const NOVEDADES = [
+    { v: 215, fecha: '25/12/2026', cosas: [
+      'En el móvil, al salir al mapa del Mediterráneo la vista se queda quieta y ya no tira hacia Italia.'] },
     { v: 214, fecha: '25/12/2026', cosas: [
       'Partida corta: el Senado no firma la paz con el rival que hay que vencer y conserva la paga con la que se midió.',
       'Prueba en ordenador: termina de dibujar la batalla antes de tocar o hacer la foto.'] },
