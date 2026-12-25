@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<base href="/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RD8 · Cielo físico de three-geospatial sobre la ciudad griega</title>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#000;font-family:system-ui,sans-serif}
+#info{position:fixed;left:6px;right:6px;top:6px;padding:5px 8px;border-radius:10px;background:rgba(20,14,8,.66);color:#f3e6d0;font-size:12px}</style>
+<!-- Solo estudio. Las librerías (MIT) se sirven desde la carpeta temporal del estudio, no desde el juego. -->
+<script type="importmap">{"imports":{
+  "three":"/js/vendor/three.module.min.js","three/addons/":"/ext/",
+  "postprocessing":"/nm/postprocessing/build/index.js",
+  "@takram/three-geospatial":"/nm/@takram/three-geospatial/build/index.js",
+  "@takram/three-geospatial/shaders":"/nm/@takram/three-geospatial/build/shaders.js",
+  "@takram/three-geospatial-effects":"/nm/@takram/three-geospatial-effects/build/index.js",
+  "@takram/three-atmosphere":"/nm/@takram/three-atmosphere/build/index.js"}}</script>
+</head>
+<body><div id="info">Cargando…</div>
+<script type="module">
+import { EffectComposer, EffectPass, RenderPass, ToneMappingEffect, ToneMappingMode } from 'postprocessing';
+import * as THREE from 'three';
+import { AerialPerspectiveEffect, getSunDirectionECEF, PrecomputedTexturesGenerator, SkyLightProbe, SkyMaterial, SunDirectionalLight } from '@takram/three-atmosphere';
+import { Ellipsoid, Geodetic, radians } from '@takram/three-geospatial';
+import { DitheringEffect } from '@takram/three-geospatial-effects';
+import { loadStatic, staticMesh } from '/js/gfx/statics.js';
+
+const P = new URLSearchParams(location.search); const HORA = +(P.get('hora') || 17.5);
+// Atenas, a 150 m
+const pos = new Geodetic(radians(23.72), radians(37.97), 150).toECEF();
+const cam = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, 1, 1e6);
+const esc = new THREE.Scene();
+const sky = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new SkyMaterial()); sky.frustumCulled = false; esc.add(sky);
+const skyLight = new SkyLightProbe(); skyLight.position.copy(pos); esc.add(skyLight);
+const sun = new SunDirectionalLight({ distance: 300 }); sun.target.position.copy(pos); esc.add(sun, sun.target);
+const g = new THREE.Group(); Ellipsoid.WGS84.getEastNorthUpFrame(pos).decompose(g.position, g.quaternion, g.scale); esc.add(g);
+// ENU: x este, y norte, z arriba. Dentro, una capa en Y-arriba para nuestras piezas.
+const loc = new THREE.Group(); loc.rotation.x = Math.PI / 2; g.add(loc);
+const suelo = new THREE.Mesh(new THREE.PlaneGeometry(3000, 3000), new THREE.MeshPhongMaterial({ color: '#a39a6c' })); suelo.rotation.x = -Math.PI / 2; loc.add(suelo);
+await Promise.all(['grie_templo', 'grie_casa', 'grie_casa_b', 'olivo', 'cipres', 'pino'].map(loadStatic));
+const pon = (k, x, z, r = 0, e = 1) => { const m = staticMesh(k); m.position.set(x, 0, z); m.rotation.y = r; m.scale.setScalar(e); loc.add(m); };
+pon('grie_templo', 0, -40); pon('grie_casa', -22, -12, .2); pon('grie_casa_b', 22, -12, -.2);
+for (let i = 0; i < 14; i++) pon(['olivo', 'cipres', 'pino'][i % 3], -70 + i * 11, -70 - (i % 4) * 9, i, .7);
+for (let i = 0; i < 6; i++) pon('cipres', -30 + i * 12, 8, i, .7);
+loc.updateMatrixWorld(true);
+const ojo = new THREE.Vector3(0, innerWidth < innerHeight ? 30 : 16, innerWidth < innerHeight ? 95 : 52), mira = new THREE.Vector3(0, 8, -25);
+loc.localToWorld(ojo); loc.localToWorld(mira); cam.position.copy(ojo); cam.up.copy(Ellipsoid.WGS84.getSurfaceNormal(pos)); cam.lookAt(mira);
+
+const ae = new AerialPerspectiveEffect(cam);
+const ren = new THREE.WebGLRenderer({ depth: false, logarithmicDepthBuffer: true }); ren.setPixelRatio(Math.min(devicePixelRatio, 2)); ren.setSize(innerWidth, innerHeight);
+ren.toneMapping = THREE.NoToneMapping; ren.toneMappingExposure = 10; document.body.prepend(ren.domElement);
+const comp = new EffectComposer(ren, { frameBufferType: THREE.HalfFloatType });
+comp.addPass(new RenderPass(esc, cam)); comp.addPass(new EffectPass(cam, ae)); comp.addPass(new EffectPass(cam, new ToneMappingEffect({ mode: ToneMappingMode.AGX }), new DitheringEffect()));
+const t0 = performance.now(); const gen = new PrecomputedTexturesGenerator(ren); await gen.update(); const tGen = performance.now() - t0;
+const tx = gen.textures; Object.assign(sky.material, tx); sun.transmittanceTexture = tx.transmittanceTexture; skyLight.irradianceTexture = tx.irradianceTexture; Object.assign(ae, tx);
+const dir = new THREE.Vector3(); getSunDirectionECEF(new Date(Date.UTC(2000, 5, 21, HORA - 3, (HORA % 1) * 60)), dir);
+sky.material.sunDirection.copy(dir); sun.sunDirection.copy(dir); skyLight.sunDirection.copy(dir); ae.sunDirection.copy(dir); sun.update(); skyLight.update();
+let n = 0, ti = 0; window.__fps = null;
+ren.setAnimationLoop(t => { comp.render(); if (!ti) ti = t; n++; if (t - ti > 3000 && window.__fps === null) window.__fps = +(n * 1000 / (t - ti)).toFixed(1); });
+window.__extra = { genMs: Math.round(tGen) };
+document.getElementById('info').textContent = `Cielo y bruma físicos (three-geospatial), Atenas, ${HORA} h, 21 de junio · cálculo inicial ${Math.round(tGen)} ms`;
+window.__listo = true;
+</script></body></html>

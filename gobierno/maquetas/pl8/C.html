@@ -1,0 +1,79 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PL8 · Maqueta C · La jornada</title><link rel="stylesheet" href="comun.css">
+<style>
+.ruta{position:absolute;inset:0;z-index:2}
+.para{position:absolute;transform:translate(-50%,-50%);z-index:3;display:flex;align-items:center;gap:6px}
+.para .nu{width:46px;height:46px;border-radius:50%;background:var(--r);border:3px solid var(--o);display:grid;place-items:center;font-size:22px;font-weight:bold}
+.para.hecho .nu{background:var(--v)}
+.para.prox .nu{background:#1b1210;border-color:var(--g);opacity:.9}
+.para .et{background:#1b1210e6;border-radius:8px;padding:3px 8px;font-size:14px;line-height:1.15}
+.para .et small{display:block;font-size:12px;opacity:.8}
+.hoy{position:absolute;left:10px;right:10px;bottom:16px;z-index:4;background:#1b1210f0;border:2px solid var(--o);border-radius:14px;padding:12px}
+.hoy .k{font-size:13px;opacity:.8;font-variant:small-caps;letter-spacing:.06em}
+.hoy h3{font-size:20px;margin:2px 0 4px}
+.noche{filter:brightness(.55) saturate(.8) hue-rotate(-10deg)}
+.bur{position:absolute;z-index:4;max-width:62%;background:#f4e7c8;color:var(--n);border-radius:14px;padding:8px 10px;font-size:15px;line-height:1.25;box-shadow:0 3px 10px #000a}
+.bur:after{content:"";position:absolute;bottom:-10px;left:22px;border:10px solid transparent;border-top-color:#f4e7c8;border-bottom:0}
+.arg{display:flex;gap:10px;align-items:center;background:#f4e7c8;color:var(--n);border-radius:12px;padding:8px 10px;border:3px solid var(--o);text-align:left;width:100%;min-height:64px}
+.arg b{font-size:16px;display:block}
+.arg .ef{margin-left:auto;display:flex;align-items:center;gap:2px;font-size:13px;white-space:nowrap}
+.medidor{height:16px;border-radius:8px;background:#b3261e;overflow:hidden;border:2px solid var(--c);position:relative}
+.medidor i{position:absolute;left:0;top:0;bottom:0;background:var(--v)}
+.medidor:after{content:"";position:absolute;left:52.4%;top:-4px;bottom:-4px;width:3px;background:var(--o)}
+.opc{display:flex;flex-direction:column;gap:10px}
+.sell{position:absolute;z-index:4;transform:rotate(-8deg);background:#1b1210e8;border:3px solid;border-radius:12px;padding:6px 10px;font-size:15px;font-weight:bold;text-align:center}
+</style></head><body>
+<div id="app" class="pant"></div><div class="marca">Maqueta C · dibujo, no es el juego</div>
+<script src="../../../js/politeia-arte.js"></script><script src="comun.js"></script>
+<script>
+const app = document.getElementById('app');
+const V = {
+  mapa() {
+    let s = '<div class="fondo" style="background-image:url(' + ART + 'escena-ciudad.webp)"></div><div class="velo"></div>' + barra({ sinPasos: 1 });
+    s += '<div class="fin" style="position:absolute;left:10px;right:10px;top:98px;z-index:4;background:#1b1210d0;border-left:4px solid var(--o);border-radius:8px;padding:6px 10px;font-size:14px"><b>Tu tarea:</b> que Atenas aguante 5 años sin romperse.</div><div style="position:absolute;left:10px;right:10px;top:146px;z-index:4">' + problema('Esta noche se vota en la asamblea.') + '</div>';
+    s += '<svg class="ruta" viewBox="0 0 390 844" preserveAspectRatio="none"><path d="M94 557 C 100 470, 130 420, 144 363 S 190 440, 195 490" fill="none" stroke="#e3a548" stroke-width="5" stroke-dasharray="2 12" stroke-linecap="round"/></svg>';
+    s += '<div class="para hecho" style="left:24%;top:66%"><span class="nu">✓</span><span class="et">Mañana · Ágora<small>Oíste al pueblo</small></span></div>';
+    s += '<div class="para" style="left:37%;top:43%"><span class="nu">2</span><span class="et">Tarde · una casa<small>Elige a quién visitas</small></span></div>';
+    s += '<div class="para prox" style="left:50%;top:58%"><span class="nu">3</span><span class="et">Noche · Asamblea<small>Se vota</small></span></div>';
+    s += '<div class="hoy"><div class="k">Medio año 1 · tarde</div><h3 class="tit">¿A qué casa vas?</h3><div style="display:flex;justify-content:space-between;margin:6px 0 10px">' +
+      CASAS.map(c => '<button style="display:flex;flex-direction:column;align-items:center;gap:2px;font-size:13px">' + emb(c.id, 54) + c.nombre + '</button>').join('') +
+      '</div></div>';
+    return s;
+  },
+  asamblea() {
+    return '<div class="fondo noche" style="background-image:url(' + ART + 'escena-asamblea.webp);background-position:50% 75%"></div><div class="velo" style="background:linear-gradient(#0000 30%,#1b1210 70%)"></div>' + barra({ sinPasos: 1 }) +
+      '<div class="bur" style="left:12px;top:150px"><b>Megacles</b> (Caballo): «Si perdonas las deudas, la llanura se arruina.»</div>' +
+      '<div style="position:absolute;left:12px;top:222px;z-index:4">' + emb('caballo', 44) + '</div>' +
+      '<div class="bur" style="right:12px;left:auto;top:268px"><b>Lico</b> (Carnero): «Mis pastores están en cadenas.»</div>' +
+      '<div style="position:absolute;right:16px;top:340px;z-index:4">' + emb('carnero', 44) + '</div>' +
+      '<div style="position:absolute;left:12px;right:12px;bottom:14px;z-index:4;display:flex;flex-direction:column;gap:8px">' +
+      '<div style="display:flex;justify-content:space-between;font-size:15px"><span>Sí 9</span><span>hacen falta 11</span><span>No 12</span></div><div class="medidor"><i style="width:43%"></i></div>' +
+      '<h2 class="tit" style="font-size:20px;margin-top:4px">Sube a la bema. ¿Qué dices?</h2>' +
+      '<button class="arg"><img src="' + ART + 'hito-salamina.svg" width="44" height="44" style="border-radius:50%" alt=""><span><b>Por Salamina</b>«Hombres libres luchan mejor»</span><span class="ef">' + emb('gallo', 26) + '+3</span></button>' +
+      '<button class="arg"><img src="' + ART + 'vineta-santuario.svg" width="44" height="44" style="border-radius:50%;object-fit:cover" alt=""><span><b>Por los dioses</b>«La ciudad está manchada»</span><span class="ef">' + emb('delfin', 26) + '+2 ' + emb('caballo', 26) + '+1</span></button>' +
+      '<button class="arg"><img src="' + ART + 'vineta-agora.svg" width="44" height="44" style="border-radius:50%;object-fit:cover" alt=""><span><b>Por el pan</b>«Sin campo no hay grano»</span><span class="ef">Pueblo +2</span></button></div>';
+  },
+  casa() {
+    return '<div class="fondo" style="background-image:url(' + ART + 'escena-casa.webp);background-position:50% 40%"></div><div class="velo" style="background:linear-gradient(#0000 25%,#1b1210 62%)"></div>' + barra({ sinPasos: 1 }) +
+      '<div style="position:absolute;left:0;right:0;top:120px;display:flex;justify-content:center;z-index:3">' + emb('gallo', 120) + '</div>' +
+      '<div class="bur" style="left:20px;top:262px;max-width:80%;font-size:17px"><b>Aristón</b>, jefe del Gallo:<br>«Mis 3 votos son tuyos si llevas a mis hombres a Salamina.»</div>' +
+      '<div style="position:absolute;left:12px;right:12px;bottom:14px;z-index:4;display:flex;flex-direction:column;gap:10px">' +
+      '<div style="display:flex;gap:8px;align-items:center;font-size:14px;opacity:.9"><img src="' + ART + 'hito-deudas.svg" width="28" height="28" style="border-radius:50%" alt="">Recuerda: dejaste crecer las deudas.</div>' +
+      '<div style="display:flex;gap:8px;align-items:center;justify-content:space-between;font-size:14px"><span>Trato: ni amigo ni enemigo</span>' + trato(0) + '</div>' +
+      '<div class="opc"><button class="bt">Trato hecho<small>Leva el próximo medio año · +3 votos</small></button>' +
+      '<button class="bt sec">No prometo nada<small>No te vota · no te debe nada</small></button></div></div>';
+  },
+  resumen() {
+    return '<div class="fondo" style="background-image:url(' + ART + 'escena-ciudad.webp);background-position:50% 60%"></div><div class="velo" style="background:linear-gradient(#0000 35%,#1b1210 66%)"></div>' + barra({ sinPasos: 1 }) +
+      '<div class="sell" style="left:24px;top:170px;border-color:var(--v);color:#b6d36a">Deudas<br>perdonadas</div>' +
+      '<div class="sell" style="right:22px;top:250px;border-color:var(--r);color:#ff8a70;transform:rotate(6deg)">' + emb('caballo', 30) + '<br>rencor</div>' +
+      '<div class="sell" style="left:120px;top:330px;border-color:var(--o);color:var(--o);transform:rotate(-3deg)">' + emb('gallo', 30) + '<br>espera la leva</div>' +
+      '<div style="position:absolute;left:12px;right:12px;bottom:14px;z-index:4;display:flex;flex-direction:column;gap:10px">' +
+      '<h2 class="tit" style="font-size:22px">Así queda Atenas</h2>' +
+      '<div class="jarras" style="background:#2a1a12;border-radius:12px;padding:10px">' + jarra('Concordia', 6, 'var(--conc)', 1) + jarra('Bonanza', 3, 'var(--bon)') + jarra('Lazos', 1, 'var(--laz)') + '</div>' +
+      '<div class="probl"><div class="ic" style="background:#3f6f8f"><img src="' + ART + 'hito-salamina.svg" width="40" height="40" style="border-radius:50%" alt=""></div><div><b>Mañana: lluvias</b><span>Mégara se arma por Salamina.</span></div></div>' +
+      '<button class="bt">Empieza el medio año 2</button></div>';
+  }
+};
+app.innerHTML = (V[P] || V.mapa)();
+</script></body></html>

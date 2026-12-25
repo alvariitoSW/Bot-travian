@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<base href="../../../">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Politeia, Atenas 594</title>
+<script type="importmap">{"imports":{"three":"./js/vendor/three.module.min.js"}}</script>
+<style>
+  @font-face{font-family:Cinzel;font-weight:400;src:url(assets/fuentes/cinzel-400.woff2) format("woff2")}
+  @font-face{font-family:Cinzel;font-weight:700;src:url(assets/fuentes/cinzel-700.woff2) format("woff2")}
+  html,body{margin:0;height:100%;background:#cfe3ee;overflow:hidden;font-family:Georgia,"Times New Roman",serif;color:#fff6df;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+  canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+  #linea{position:fixed;left:50%;transform:translateX(-50%);top:max(10px,env(safe-area-inset-top));font:700 12px/1 Cinzel,Georgia,serif;letter-spacing:.06em;white-space:nowrap;
+    padding:7px 12px;border-radius:14px;background:rgba(24,16,8,.58);color:#fbeccb;pointer-events:none;text-shadow:0 1px 2px #0008}
+  #mapa{position:fixed;right:10px;top:max(8px,env(safe-area-inset-top));width:48px;height:48px;border-radius:50%;padding:0;cursor:pointer;
+    background:#2a1d10;border:2px solid #e9cf8f;box-shadow:0 2px 8px #0007;display:grid;place-items:center;z-index:5}
+  #mapa svg{width:28px;height:28px}
+  #rotulos{position:fixed;inset:0;overflow:clip;pointer-events:none}
+  .rot{position:absolute;left:0;top:0;transform:translate(-50%,-100%);font:700 13px/1 Cinzel,Georgia,serif;letter-spacing:.05em;color:#fff3d4;white-space:nowrap;
+    background:rgba(28,19,10,.78);border:1.5px solid #d9bd7e;border-radius:12px;padding:6px 10px;text-shadow:0 1px 1px #000;display:none;will-change:transform}
+  .rot.btn{pointer-events:auto;cursor:pointer;font-size:14px;padding:8px 12px}
+  .rot.espera{border-color:#ffd44a;color:#ffe8a0;box-shadow:0 0 0 3px rgba(255,212,74,.35)}
+  .rot.espera::before{content:"";position:absolute;left:50%;top:calc(100% + 6px);width:34px;height:34px;margin-left:-17px;border-radius:50%;border:3px solid #ffd44a;animation:pulso 1.4s ease-out infinite;box-sizing:border-box}
+  @keyframes pulso{0%{transform:scale(.6);opacity:1}100%{transform:scale(1.7);opacity:0}}
+  .nombre{font:700 12px/1 Cinzel,Georgia,serif;pointer-events:none;background:rgba(24,16,8,.55);border:0;padding:4px 8px;border-radius:9px}
+  #pista{position:fixed;left:50%;transform:translateX(-50%);bottom:max(18px,env(safe-area-inset-bottom));max-width:84vw;text-align:center;font:16px/1.3 Georgia,serif;
+    padding:9px 14px;border-radius:14px;background:rgba(28,19,10,.72);color:#fff0cc;pointer-events:none;transition:opacity .6s}
+  #bocadillo{position:fixed;left:8px;right:8px;bottom:max(8px,env(safe-area-inset-bottom));box-sizing:border-box;max-width:560px;margin:0 auto;
+    padding:12px 14px;border-radius:16px;color:#33200c;background:linear-gradient(#f3e6c3,#e3d0a0);border:2px solid #86642f;box-shadow:0 4px 18px #000a;display:none;z-index:6}
+  #bocadillo.abierto{display:block}
+  #bocadillo .quien{font:17px/1.35 Georgia,serif;margin:0 0 10px}
+  #bocadillo .quien b{font-family:Cinzel,Georgia,serif;font-size:15px;color:#6a1c14}
+  #bocadillo .frases{display:flex;flex-direction:column;gap:7px}
+  #bocadillo button{font:inherit;text-align:left;color:#2c1a08;background:rgba(255,250,232,.85);border:1.5px solid #86642f;border-radius:11px;padding:9px 12px;cursor:pointer}
+  #bocadillo button b{display:block;font-size:17px;font-weight:700;line-height:1.25}
+  #bocadillo button small{display:block;font-size:14px;color:#6b4a22;margin-top:2px;line-height:1.25}
+  #fundido{position:fixed;inset:0;background:#2a2014;display:grid;place-items:center;font:700 18px Cinzel,Georgia,serif;letter-spacing:.1em;color:#eed9a8;transition:opacity .6s;z-index:9}
+</style>
+</head>
+<body>
+<canvas id="lienzo"></canvas>
+<div id="rotulos"></div>
+<div id="linea">Primavera · año 1 · Solón, 44 años</div>
+<button id="mapa" aria-label="Ver el mapa de la ciudad"><svg viewBox="0 0 28 28" fill="none" stroke="#f1dca6" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M3 6l7-3 8 3 7-3v19l-7 3-8-3-7 3z"/><path d="M10 3v19M18 6v19"/></svg></button>
+<div id="pista"></div>
+<div id="bocadillo"></div>
+<div id="fundido">POLITEIA</div>
+<script type="module" src="gobierno/maquetas/pl9/polis.js"></script>
+</body>
+</html>

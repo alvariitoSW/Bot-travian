@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Maqueta RD7 Tíber</title>
+<style>
+  html,body{margin:0;height:100%;background:#0b0a14;overflow:hidden;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#f3e6d0}
+  canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+  #vineta{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 55%,transparent 55%,rgba(8,6,16,.45) 100%)}
+  #fundido{position:fixed;inset:0;pointer-events:none;background:#07060d;opacity:1}
+  .barra{position:fixed;left:10px;right:10px;top:max(8px,env(safe-area-inset-top));display:flex;gap:8px;align-items:center;justify-content:space-between}
+  .rotulo{font-size:11px;line-height:1.25;padding:5px 9px;border-radius:12px;background:rgba(14,10,24,.55);text-shadow:0 1px 2px #000;min-width:0}
+  button{font:inherit;font-size:11px;color:#f3e6d0;background:rgba(14,10,24,.62);border:1px solid rgba(243,230,208,.35);border-radius:12px;padding:6px 11px;cursor:pointer;flex:none}
+  #calidad{position:fixed;right:10px;top:calc(max(8px,env(safe-area-inset-top)) + 40px);font-size:10px;padding:3px 8px;border-radius:10px;background:rgba(14,10,24,.55)}
+  #abajo{position:fixed;left:10px;right:10px;bottom:max(10px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:flex-start;gap:6px;pointer-events:none}
+  #abajo>*{pointer-events:auto}
+  #panel{display:none;margin:0;padding:8px 10px 8px 24px;max-width:min(360px,100%);max-height:50vh;overflow:auto;font-size:11px;line-height:1.35;background:rgba(14,10,24,.72);border-radius:12px;box-sizing:border-box}
+  #panel li{margin:0 0 4px}
+  #panel.abierto{display:block}
+</style>
+</head>
+<body>
+<canvas id="lienzo"></canvas>
+<div id="vineta"></div>
+<div id="fundido"></div>
+<div class="barra">
+  <div class="rotulo">Maqueta RD7 · Remontando el Tíber al anochecer</div>
+  <button id="reiniciar" type="button">Reiniciar</button>
+</div>
+<div id="calidad">Calidad: alta</div>
+<div id="abajo">
+  <ol id="panel">
+    <li><b>Agua:</b> refleja el cielo del ocaso, con ondas y el brillo del sol bajo; espuma clara donde toca la orilla.</li>
+    <li><b>Bruma y antorchas:</b> niebla del color del cielo y 4 luces de fuego con parpadeo suave.</li>
+    <li><b>Sin flechas:</b> un farolillo flota delante; al acercarte se encienden el embarcadero y luego Roma.</li>
+    <li><b>Barca y cámara:</b> casco y remero de cajas; la cámara la sigue con muelle. Arrastra el dedo para mirar; vuelve sola.</li>
+    <li><b>Vida pequeña:</b> aves que cruzan, luciérnagas junto a la orilla y cañas que se mecen.</li>
+    <li><b>Calidad que baja sola:</b> si va lento, reduce píxeles (1 · 0,75 · 0,5) y al final 30 imágenes por segundo.</li>
+    <li><b>Todo por código:</b> formas sencillas; sin modelos ni texturas externas.</li>
+  </ol>
+  <button id="info" type="button">Qué estás viendo</button>
+</div>
+<script type="importmap">{"imports":{"three":"../../../js/vendor/three.module.min.js"}}</script>
+<script type="module" src="./escena.js"></script>
+</body>
+</html>

@@ -1,0 +1,275 @@
+<title>Historias de partida</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Alegreya:ital,wght@0,400;0,500;0,700;1,400&display=swap">
+<style>
+/* Maqueta de pantallas del juego: fondo de noche (cera), tarjetas de papiro como los menús de AQVILA. Un solo aspecto, oscuro, a propósito. */
+:root {
+  --noche: #15110c; --cera: #2a2016; --cera2: #3a2c1c; --linea: #5a4630;
+  --papiro: #ecdcb0; --papiro2: #dcc48e; --tinta: #2b1f12; --tinta2: #5b4a33;
+  --minio: #9b2a1a; --oro: #e0b354; --verde: #45602f; --claro: #efe3c6; --suave: #b9a682;
+  --titulo: 'Cinzel', 'Trajan Pro', Georgia, serif;
+  --texto: 'Alegreya', Georgia, 'Noto Serif', serif;
+  color-scheme: dark;
+}
+body { background: var(--noche); color: var(--claro); font-family: var(--texto); font-size: 17px; line-height: 1.45;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 20px 40px; }
+main { max-width: 440px; margin: 0 auto; display: grid; gap: 34px; }
+h1, h2, h3 { font-family: var(--titulo); text-wrap: balance; margin: 0; letter-spacing: .02em; }
+h1 { font-size: 27px; color: var(--oro); }
+p { margin: 0; }
+.intro { display: grid; gap: 10px; color: var(--suave); }
+.intro strong { color: var(--claro); }
+.ej { display: grid; gap: 14px; }
+.ej-cab { display: grid; gap: 4px; border-top: 1px solid var(--linea); padding-top: 16px; }
+.eti { font-family: var(--titulo); font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--oro); }
+.ej-cab h2 { font-size: 21px; color: var(--claro); }
+.trama { font-size: 15px; color: var(--suave); }
+.paso { font-family: var(--titulo); font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--suave); display: flex; align-items: center; gap: 8px; }
+.paso::after { content: ""; flex: 1; height: 1px; background: var(--linea); }
+
+/* la tarjeta de suceso: lo que verías en el juego */
+.carta { background: var(--papiro); color: var(--tinta); border-radius: 6px; padding: 16px 16px 14px; display: grid; gap: 10px;
+  box-shadow: 0 0 0 1px #b99a5c inset, 0 6px 18px rgba(0,0,0,.45); }
+.carta .arriba { display: flex; justify-content: space-between; gap: 8px; font-family: var(--titulo); font-size: 11.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--minio); }
+.carta h3 { font-size: 19px; color: var(--tinta); }
+.carta .quien { display: flex; gap: 10px; align-items: center; }
+.cara { flex: none; width: 42px; height: 42px; border-radius: 50%; background: var(--papiro2); border: 2px solid var(--tinta2); display: grid; place-items: center;
+  font-family: var(--titulo); font-weight: 700; font-size: 17px; color: var(--tinta); }
+.quien small { display: block; font-size: 14px; color: var(--tinta2); line-height: 1.2; }
+.quien b { font-size: 16px; }
+.carta .dice { font-style: italic; }
+.ops { display: grid; gap: 8px; margin-top: 2px; }
+.op { border: 1.5px solid var(--tinta2); border-radius: 5px; padding: 9px 11px; display: grid; gap: 2px; background: #f4e8c6; }
+.op b { font-size: 16px; }
+.op span { font-size: 14px; color: var(--tinta2); }
+.op.elegida { border-color: var(--minio); box-shadow: 0 0 0 2px var(--minio); background: #f8edd0; }
+.op.elegida b::before { content: "▸ "; color: var(--minio); }
+.carta .nota { font-size: 14px; color: var(--tinta2); border-top: 1px dashed #b99a5c; padding-top: 8px; }
+.sello { display: inline-block; font-family: var(--titulo); font-size: 11.5px; letter-spacing: .08em; text-transform: uppercase; background: var(--minio); color: var(--papiro); border-radius: 3px; padding: 3px 7px; justify-self: start; }
+.dos { display: grid; gap: 12px; }
+.rama { font-family: var(--titulo); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--oro); }
+
+/* el arco del héroe: cinco momentos */
+.arco { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
+.arco div { display: grid; justify-items: center; gap: 4px; font-size: 12.5px; text-align: center; color: var(--tinta2); line-height: 1.15; }
+.arco i { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--tinta2); background: transparent; }
+.arco .hecho i { background: var(--tinta2); }
+.arco .ahora i { background: var(--minio); border-color: var(--minio); box-shadow: 0 0 0 3px #e8c3a8; }
+.arco .ahora { color: var(--minio); font-weight: 700; }
+
+.cronica { background: var(--cera); border: 1px solid var(--linea); border-radius: 6px; padding: 14px 16px; display: grid; gap: 8px; }
+.cronica .eti { color: var(--suave); }
+.cronica p { font-style: italic; color: var(--claro); }
+.fuente { font-size: 14.5px; color: var(--suave); display: grid; gap: 6px; }
+.fuente b { color: var(--claro); font-weight: 500; }
+.tag { font-family: var(--titulo); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; border-radius: 3px; padding: 1px 6px; white-space: nowrap; }
+.t-h { background: var(--verde); color: var(--claro); }
+.t-p { background: #7a5a1e; color: var(--claro); }
+.t-l { background: var(--minio); color: var(--claro); }
+
+table { border-collapse: collapse; width: 100%; font-size: 15px; }
+th, td { text-align: left; vertical-align: top; padding: 8px 6px; border-bottom: 1px solid var(--linea); }
+th { font-family: var(--titulo); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--oro); font-weight: 500; }
+td:first-child { color: var(--claro); font-weight: 500; width: 30%; }
+td { color: var(--suave); }
+.preg { display: grid; gap: 14px; }
+.preg ol { margin: 0; padding-left: 22px; display: grid; gap: 12px; }
+.preg li { color: var(--claro); }
+.preg li p { color: var(--suave); font-size: 15.5px; }
+.rec { color: var(--oro); font-weight: 500; }
+.cierre { font-family: var(--titulo); color: var(--oro); font-size: 17px; }
+</style>
+
+<main>
+  <header class="intro">
+    <h1>Historias de partida</h1>
+    <p><strong>Cómo se vería una historia dentro del juego.</strong> Son tres maquetas de tarjetas de suceso, escritas de verdad, con sus elecciones y lo que pasa después. No están en el juego todavía.</p>
+    <p>En cada tarjeta, la opción marcada en rojo es la que «eligió» el jugador de ejemplo. Debajo de cada historia: qué es real y qué es inventado para jugar.</p>
+  </header>
+
+  <!-- EJEMPLO 1 -->
+  <section class="ej">
+    <div class="ej-cab">
+      <span class="eti">1 · Roma · campaña</span>
+      <h2>El oro de Pirro</h2>
+      <p class="trama">Trama: <b>vencer al monstruo</b> (Pirro). Momento del héroe: <b>conoces a tu mentor</b>.</p>
+    </div>
+
+    <div class="paso">Pantalla 1 · Invierno de 280 a.C.</div>
+    <article class="carta">
+      <div class="arriba"><span>Suceso</span><span>Roma · invierno</span></div>
+      <h3>Regalos del embajador</h3>
+      <p>Cineas, el embajador del rey Pirro, va de casa en casa de los senadores con regalos. A tu esposa, Cornelia, le ha dejado un collar de oro.</p>
+      <p>Pirro ofrece la paz si Roma deja en paz a los griegos del sur. Mañana vota el Senado.</p>
+      <div class="ops">
+        <div class="op"><b>Devolver el collar</b><span>Tu honra sube. Nada más cambia.</span></div>
+        <div class="op"><b>Quedártelo y votar la paz</b><span>+200 denarios. Alguien lo recordará.</span></div>
+        <div class="op elegida"><b>Ir a ver al viejo Apio Claudio</b><span>Es ciego y ya no va al Senado. Pero lo escuchan.</span></div>
+      </div>
+    </article>
+
+    <div class="paso">Pantalla 2 · A la mañana siguiente</div>
+    <article class="carta">
+      <div class="arriba"><span>Personaje nuevo</span><span>Tu mentor</span></div>
+      <div class="quien"><div class="cara">AC</div><div><b>Apio Claudio, el Ciego</b><small>Antiguo censor. Hizo la Vía Apia.</small></div></div>
+      <p>Sus hijos lo llevan al Senado en litera. Se levanta y habla:</p>
+      <p class="dice">«Que Pirro salga de Italia. Entonces hablaremos de paz.»</p>
+      <p>El Senado despide a Cineas sin trato. Al salir, el viejo te busca la mano: «Tú me trajiste. Vuelve a verme».</p>
+      <div class="ops">
+        <div class="op elegida"><b>Volver a verlo cada invierno</b><span>Te avisará antes de cada voto grande.</span></div>
+        <div class="op"><b>Darle las gracias y seguir solo</b><span>Sin consejero. Más libertad, más riesgo.</span></div>
+      </div>
+      <p class="nota">Desde ahora, Apio Claudio aparece en otras tarjetas. Y si un día te quedaste el oro, puede ser él quien te lo eche en cara.</p>
+    </article>
+
+    <div class="fuente">
+      <p><span class="tag t-h">histórico</span> <b>Cineas y sus regalos</b> a senadores y a sus mujeres; nadie los aceptó (Plutarco, <i>Pirro</i> 18). <b>El discurso de Apio Claudio</b>, ya ciego, llevado al Senado: no hay paz mientras Pirro siga en Italia (Plutarco, <i>Pirro</i> 19; Apiano, <i>Samnitas</i> 10).</p>
+      <p><span class="tag t-p">probable</span> El año: 280 o 279 a.C., según la fuente.</p>
+      <p><span class="tag t-l">licencia de juego</span> Cornelia y el collar; que Apio Claudio sea tu mentor; las cifras.</p>
+    </div>
+  </section>
+
+  <!-- EJEMPLO 2 -->
+  <section class="ej">
+    <div class="ej-cab">
+      <span class="eti">2 · Roma · el arco del héroe</span>
+      <h2>Las puertas de Roma</h2>
+      <p class="trama">Trama: <b>caída y regreso</b>. Salta sola cuando pierdes una batalla grande, no en una fecha fija.</p>
+    </div>
+
+    <div class="paso">Pantalla 1 · Tras perder dos legiones</div>
+    <article class="carta">
+      <div class="arriba"><span>La noche oscura</span><span>Tu general</span></div>
+      <h3>Vuelves derrotado</h3>
+      <p>Lucio llega a Roma de noche con lo que queda del ejército. En la puerta Capena le espera gente con antorchas.</p>
+      <p>No sabe si vienen a insultarlo o a recibirlo.</p>
+      <div class="ops">
+        <div class="op elegida"><b>Entrar a pie, de cara a la gente</b><span>Te verán herido. Puede salir bien o muy mal.</span></div>
+        <div class="op"><b>Entrar de noche por otra puerta</b><span>Seguro hoy. El pueblo lo sabrá mañana.</span></div>
+        <div class="op"><b>No entrar: retirarte a tu finca</b><span>Dejas el mando. Tu historia acaba aquí… o no.</span></div>
+      </div>
+    </article>
+
+    <div class="paso">Pantalla 2 · El Senado</div>
+    <article class="carta">
+      <div class="arriba"><span>Regreso</span><span>Curia</span></div>
+      <h3>No has desesperado de Roma</h3>
+      <p>Los senadores salen a tu encuentro. Te dan las gracias por no haber abandonado la República.</p>
+      <p>Te piden otra legión. No hay hombres: tendrás que armar a esclavos voluntarios y a muchachos.</p>
+      <div class="ops">
+        <div class="op elegida"><b>Aceptar la legión de esclavos</b><span>Nueva leva. Si vencen, serán libres.</span></div>
+        <div class="op"><b>Pedir que mande otro</b><span>Tu héroe se aparta. Otro general toma el relevo.</span></div>
+      </div>
+      <div class="arco" aria-label="Arco del héroe en esta partida">
+        <div class="hecho"><i></i>Llamada</div>
+        <div class="hecho"><i></i>Mentor</div>
+        <div class="hecho"><i></i>Prueba</div>
+        <div class="hecho"><i></i>Caída</div>
+        <div class="ahora"><i></i>Regreso</div>
+      </div>
+    </article>
+
+    <div class="cronica">
+      <span class="eti">Al final de la partida · la crónica</span>
+      <p>«Lucio Cornelio perdió dos legiones junto al Trebia y volvió a Roma a pie. El Senado le dio las gracias. Con esclavos y muchachos venció en Zama. Fue una historia de caída y regreso.»</p>
+    </div>
+
+    <div class="fuente">
+      <p><span class="tag t-h">histórico</span> Tras Cannas (216 a.C.), el Senado salió a recibir al cónsul Varrón y le dio las gracias «por no haber desesperado de la República» (Livio 22.61). Roma armó a 8.000 esclavos voluntarios (Livio 22.57), que luego fueron libres por su valor (Livio 24.16).</p>
+      <p><span class="tag t-l">licencia de juego</span> Que le pase a tu general, el lugar y el momento. Lo dispara tu partida, no el calendario.</p>
+    </div>
+  </section>
+
+  <!-- EJEMPLO 3 -->
+  <section class="ej">
+    <div class="ej-cab">
+      <span class="eti">3 · Atenas, 594 a.C. · Politeia</span>
+      <h2>La piedra en el campo</h2>
+      <p class="trama">Historia pequeña de una persona de la calle. Empieza en tierra y puede acabar en el mar.</p>
+    </div>
+
+    <div class="paso">Pantalla 1 · Primavera de 594 · junto a la fuente</div>
+    <article class="carta">
+      <div class="arriba"><span>Gente de la calle</span><span>Ágora</span></div>
+      <div class="quien"><div class="cara">E</div><div><b>Eudemo de Acarnas</b><small>Campesino. Debe seis medidas de grano.</small></div></div>
+      <p>En su campo han clavado una piedra: el campo ya es del acreedor. Si no paga en la cosecha, venderán a su hijo Calias fuera del Ática.</p>
+      <p class="dice">«Arconte, tú das las leyes. ¿Qué hago?»</p>
+      <div class="ops">
+        <div class="op"><b>Pagar tú la deuda</b><span>−2 de plata. Eudemo no lo olvidará.</span></div>
+        <div class="op elegida"><b>«Espera a mi ley»</b><span>Nada ahora. Si la ley no sale, pierde al hijo.</span></div>
+        <div class="op"><b>«No es asunto mío»</b><span>La Montaña lo sabrá.</span></div>
+      </div>
+    </article>
+
+    <div class="paso">Pantalla 2 · Dos caminos, según tu ley</div>
+    <div class="dos">
+      <article class="carta">
+        <span class="rama" style="color: var(--verde)">Si la ley de las deudas salió</span>
+        <div class="arriba"><span>Verano de 594</span><span>Barca a Salamina</span></div>
+        <p>De noche, en la barca que cruza a Salamina, un hoplita te saluda. Es Eudemo, con su hijo al lado.</p>
+        <p class="dice">«Me devolviste a Calias. Vamos los primeros.»</p>
+        <span class="sello">En la batalla: + ánimo</span>
+      </article>
+      <article class="carta">
+        <span class="rama" style="color: var(--minio)">Si la ley no salió</span>
+        <div class="arriba"><span>Verano de 594</span><span>Puerto de Egina</span></div>
+        <p>En el mercado del puerto, un muchacho ático con grilletes. Lo reconoces: es Calias, el hijo de Eudemo.</p>
+        <div class="ops">
+          <div class="op"><b>Comprarlo y llevarlo a casa</b><span>−3 de plata. Vuelve contigo en el barco.</span></div>
+          <div class="op"><b>Seguir viaje</b><span>Se apunta en la crónica.</span></div>
+        </div>
+      </article>
+    </div>
+
+    <div class="cronica">
+      <span class="eti">Al final de la época · la crónica</span>
+      <p>«Eudemo de Acarnas, a quien el arconte devolvió el hijo, murió viejo en un campo sin piedra.»</p>
+    </div>
+
+    <div class="fuente">
+      <p><span class="tag t-h">histórico</span> Las piedras de deuda (<i>horoi</i>) en los campos y la venta de deudores fuera del Ática; Solón dice en un poema que trajo de vuelta a muchos vendidos fuera (Aristóteles, <i>Const. Aten.</i> 2, 6 y 12.4; Plutarco, <i>Solón</i> 15). Los hoplitas que cruzan de noche a Salamina (Plutarco, <i>Solón</i> 8–9).</p>
+      <p><span class="tag t-l">licencia de juego</span> Eudemo, Calias y su deuda; Calias vendido en Egina; las cifras.</p>
+    </div>
+  </section>
+
+  <!-- TRAMAS -->
+  <section class="ej">
+    <div class="ej-cab">
+      <span class="eti">De dónde salen</span>
+      <h2>Las siete tramas, con nuestra época</h2>
+      <p class="trama">Según Christopher Booker (2004). Cada partida acabaría contando una de ellas, según lo que hagas.</p>
+    </div>
+    <div style="overflow-x:auto">
+      <table>
+        <thead><tr><th>Trama</th><th>Ejemplo real</th></tr></thead>
+        <tbody>
+          <tr><td>Vencer al monstruo</td><td>Escipión vence a Aníbal en Zama, 202 a.C. (Polibio 15.9–16)</td></tr>
+          <tr><td>De pobre a rico</td><td>Catón, un «hombre nuevo» de Túsculo, llega a cónsul y censor (Plutarco, <i>Catón</i> 1 y 16)</td></tr>
+          <tr><td>La búsqueda</td><td>Escipión va a Hispania a vengar a su padre y a su tío, 210 a.C. (Livio 26.18–19)</td></tr>
+          <tr><td>Viaje y regreso</td><td>Solón viaja diez años y vuelve a una Atenas con tirano (Heródoto 1.29; Plutarco, <i>Solón</i> 29)</td></tr>
+          <tr><td>Comedia</td><td>Pisístrato vuelve en carro con una mujer vestida de Atenea, y se casa para sellar un pacto (Heródoto 1.60–61)</td></tr>
+          <tr><td>Tragedia</td><td>Milcíades vence en Maratón, fracasa en Paros, lo juzgan y muere (Heródoto 6.132–136)</td></tr>
+          <tr><td>Renacimiento</td><td>Roma tras Cannas: no se rinde y se rehace (Polibio 3.118 y 6.58; Livio 22.57–61)</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- PREGUNTAS -->
+  <section class="ej preg">
+    <div class="ej-cab">
+      <span class="eti">Lo que decides tú</span>
+      <h2>Tres preguntas</h2>
+      <p class="trama">Coste estimado: Politeia, +1 sesión (≈1,5 M) dentro de lo que ya se construye. Roma: 6 sesiones (≈8 M).</p>
+    </div>
+    <ol>
+      <li><b>Politeia</b>
+        <p>(A) Las historias pequeñas y la trama en la crónica entran en Politeia ahora, dentro de su motor y de su crónica. <span class="rec">[recomendado]</span><br>(B) Se dejan para cuando Politeia esté entera.</p></li>
+      <li><b>Roma</b>
+        <p>(A) Las tarjetas de suceso y el arco del héroe de la campaña, después de la 1.0 (se apuntan en la lista de «después»). <span class="rec">[recomendado]</span><br>(B) Entran en la 1.0, sacando otra línea que digas tú.</p></li>
+      <li><b>Personajes</b>
+        <p>(A) Mezclar personas reales (Apio Claudio, Solón) con gente inventada de la calle, cada una con su etiqueta. <span class="rec">[recomendado]</span><br>(B) Las tarjetas, solo con gente inventada; las personas reales, solo en los hechos de la historia.</p></li>
+    </ol>
+    <p class="cierre">Dime los números y las letras.</p>
+  </section>
+</main>

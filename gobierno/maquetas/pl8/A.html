@@ -1,0 +1,86 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PL8 · Maqueta A · Paseo por la ciudad</title><link rel="stylesheet" href="comun.css">
+<style>
+.ab{position:absolute;left:10px;right:10px;bottom:22px;z-index:4;display:flex;flex-direction:column;gap:8px}
+.fin{position:absolute;left:10px;right:10px;top:98px;z-index:4;background:#1b1210d0;border-left:4px solid var(--o);border-radius:8px;padding:6px 10px;font-size:14px}
+.cab{position:relative;height:30vh;min-height:200px}
+.cab .velo{background:linear-gradient(#1b121055,#1b1210 96%)}
+.cuerpo{padding:0 12px 12px;position:relative;z-index:2}
+.h2{font-size:20px;margin:-34px 0 2px;position:relative}
+.sub{font-size:14px;opacity:.85;margin-bottom:6px}
+.bloque{display:flex;gap:10px;align-items:center;background:#2a1a12;border-radius:12px;padding:10px;margin-top:8px;font-size:15px}
+.bloque .k{font-size:12px;opacity:.75;display:block;font-variant:small-caps;letter-spacing:.05em}
+.acc{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.lin{display:flex;gap:10px;align-items:center;padding:7px 0;font-size:15px;border-bottom:1px solid #f4e7c822}
+.pt{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:4px;border:1px solid var(--c)}
+.solo-tum{display:none}
+.lin .n{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;flex:none;font-weight:bold}
+@media (orientation:landscape){
+ .asam{display:grid;grid-template-columns:44% 56%;height:100vh}
+ .asam .cab{height:100vh}
+ .asam .izq{position:absolute;left:0;right:0;bottom:8px;padding:0 10px;z-index:3}
+ .asam .cuerpo{padding-top:8px;overflow:hidden}
+ .asam .h2{margin:0}
+ .asam .fila{padding:3px 0}.asam .fila .nm small{display:none}.asam .bt small{display:none}
+ .solo-tum{display:block;background:#1b1210c0;border-radius:12px;padding:4px}.solo-pie{display:none}
+ .asam .izq .cuenta{background:#1b1210c0;border-radius:10px;padding:2px}
+}
+</style></head><body>
+<div id="app" class="pant"></div><div class="marca">Maqueta A · dibujo, no es el juego</div>
+<script src="../../../js/politeia-arte.js"></script><script src="comun.js"></script>
+<script>
+const app = document.getElementById('app');
+const LUG = [
+  { x: 60, y: 25, nom: 'Santuario', img: 'vineta-santuario.svg' },
+  { x: 50, y: 58, nom: 'Asamblea', img: 'vineta-asamblea.svg', vota: 1 },
+  { x: 24, y: 66, nom: 'Ágora', img: 'vineta-agora.svg' },
+  { x: 30, y: 79, nom: 'Puerto', img: 'vineta-puerto.svg' }
+];
+const PCASA = { caballo: [16, 53], gallo: [37, 43], carnero: [82, 42], delfin: [82, 62] };
+const V = {
+  mapa() {
+    let s = '<div class="fondo" style="background-image:url(' + ART + 'escena-ciudad.webp)"></div><div class="velo"></div>' + barra();
+    s += '<div class="fin"><b>Tu tarea:</b> que Atenas aguante 5 años sin romperse.</div>';
+    LUG.forEach(l => s += '<div class="pin' + (l.vota ? ' vota' : '') + '" style="left:' + l.x + '%;top:' + l.y + '%"><div class="ro"><img src="' + ART + l.img + '" width="90" height="54" style="object-fit:cover" alt=""></div><span class="et">' + l.nom + (l.vota ? ' · vota hoy' : '') + '</span></div>');
+    CASAS.forEach(c => { const [x, y] = PCASA[c.id]; s += '<div class="pin" style="left:' + x + '%;top:' + y + '%"><div class="ro" style="background:none;border:0">' + emb(c.id, 50) + '</div><span class="glob">' + cara(c.cara, 22) + '</span><span class="et">' + c.nombre + '</span></div>'; });
+    s += '<div class="ab">' + problema('La asamblea lo vota al acabar el medio año.') + '<div style="font-size:14px;text-align:center;opacity:.9">Toca un lugar: cada visita gasta 1 paso.</div></div>';
+    return s;
+  },
+  asamblea() {
+    const leyenda = '<div class="cuenta" style="font-size:14px"><span><i class="pt" style="background:#7a9a3c"></i>Sí 9</span><span><i class="pt" style="background:#8c7b66"></i>Duda 7</span><span><i class="pt" style="background:#b3261e"></i>No 5</span></div>';
+    let filas = '';
+    CASAS.forEach(c => filas += '<div class="fila">' + emb(c.id, 40) + '<div class="nm">' + c.nombre + ' · ' + c.votos + ' votos<small>Quiere: ' + c.quiere[0].toLowerCase() + c.quiere.slice(1) + '</small></div>' +
+      (c.voto === 'duda' ? '<button class="mini">Convencer<br><small>1 paso</small></button>' : '<span class="voto ' + c.voto + '">' + VOTO[c.voto] + '</span>') + '</div>');
+    filas += '<div class="fila"><span class="emb" style="width:40px;height:40px;border-radius:50%;background:#cf6a34;color:#1b1210;font-weight:bold">P</span><div class="nm">Pueblo · 4 votos<small>Quiere: pan y no ser esclavo</small></div><span class="voto si">Sí</span></div>';
+    return '<div class="asam"><div class="cab"><div class="fondo" style="background-image:url(' + ART + 'escena-asamblea.webp);background-position:50% 60%"></div><div class="velo"></div>' +
+      '<div class="izq"><div class="solo-tum">' + hemiciclo() + '</div><div class="cuenta"><span>Sí <b style="color:#b6d36a">9</b></span><span>Duda <b>7</b></span><span>No <b style="color:#ff8a70">5</b></span></div></div></div>' +
+      '<div class="cuerpo"><h2 class="h2 tit">Asamblea en la Pnyx</h2><div class="sub">¿Perdonar las deudas? Hacen falta <b>11 votos</b>.</div><div class="solo-pie">' + hemiciclo() + leyenda + '</div>' +
+      '<div class="falta">Te faltan <b>2</b>. Convence al Gallo o al Delfín.</div>' + filas +
+      '<div style="margin-top:10px"><button class="bt">Votar ahora<small>Sí 9 · No 5 · los que dudan se reparten</small></button></div></div></div>';
+  },
+  casa() {
+    const c = CASAS[3];
+    return '<div class="cab"><div class="fondo" style="background-image:url(' + ART + 'escena-casa.webp)"></div><div class="velo"></div></div>' +
+      '<div class="cuerpo"><div style="display:flex;gap:12px;align-items:flex-end;margin-top:-60px;position:relative">' + emb(c.id, 84) +
+      '<div><h2 class="tit" style="font-size:22px">Casa del Gallo</h2><div class="sub" style="margin:0">' + c.quien + ' · 3 votos</div></div></div>' +
+      '<div class="bloque">' + cara('', 34) + '<div><span class="k">Su jefe, Aristón, dice</span>«Mis hombres votan contigo si vamos a por Salamina.»</div></div>' +
+      '<div class="bloque"><img src="' + ART + 'hito-salamina.svg" width="34" height="34" style="border-radius:50%" alt=""><div><span class="k">Quiere</span>' + c.quiere + '</div></div>' +
+      '<div class="bloque"><img src="' + ART + 'hito-deudas.svg" width="34" height="34" style="border-radius:50%" alt=""><div><span class="k">Recuerda</span>' + c.recuerda + ' (594)</div></div>' +
+      '<div class="bloque" style="justify-content:space-between"><span><span class="k">Trato contigo</span>Ni amigo ni enemigo</span>' + trato(0) + '</div>' +
+      '<div class="acc"><button class="bt">Pactar<small>Prometes la leva · te da 3 votos · 1 paso</small></button>' +
+      '<button class="bt sec">Pedirle que pague el grano<small>−1 trato · ahorras tu plata</small></button></div></div>';
+  },
+  resumen() {
+    const lin = (col, txt, n) => '<div class="lin"><span class="n" style="background:' + col + '">' + n + '</span><span>' + txt + '</span></div>';
+    return '<div class="cab" style="height:34vh"><div class="fondo" style="background-image:url(' + ART + 'escena-ciudad.webp);background-position:50% 70%"></div><div class="velo"></div></div>' +
+      '<div class="cuerpo"><h2 class="h2 tit">Acaba el medio año 1</h2><div class="sub">Sol, 594 a.C.</div>' +
+      '<div class="jarras" style="background:#2a1a12;border-radius:12px;padding:10px">' + jarra('Concordia', 6, 'var(--conc)', 1) + jarra('Bonanza', 3, 'var(--bon)') + jarra('Lazos', 1, 'var(--laz)') + '</div>' +
+      lin('var(--v)', '<b>Se perdonan las deudas</b> (12 votos a 9). El campo respira.', '✓') +
+      '<div class="lin">' + emb('caballo', 34) + '<span>El Caballo no lo olvida: <b>−1 trato</b>.</span></div>' +
+      '<div class="lin">' + emb('gallo', 34) + '<span>El Gallo espera su leva el próximo medio año.</span></div>' +
+      '<div class="probl" style="margin:10px 0"><div class="ic" style="background:#3f6f8f"><img src="' + ART + 'hito-salamina.svg" width="40" height="40" style="border-radius:50%" alt=""></div><div><b>Lo que viene: lluvias</b><span>Mégara se arma por Salamina.</span></div></div>' +
+      '<button class="bt">Siguiente medio año</button></div>';
+  }
+};
+app.innerHTML = (V[P] || V.mapa)();
+</script></body></html>
