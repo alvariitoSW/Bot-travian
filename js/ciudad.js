@@ -116,7 +116,12 @@ export const EDIF = {
   curia: { nombre: 'Curia', bid: null, coste: R5(100, 150, 20, 0, 90), obra: 3, w: 28, d: 22, radio: 0, desde: 1000, que: 'El consejo lleva el censo: la ciudad paga más impuestos; cerca del foro' },
   comicio: { nombre: 'Comicio', bid: null, coste: R5(60, 100, 10, 0, 50), obra: 2, w: 30, d: 30, radio: 0, desde: 1100, que: 'El pueblo vota en su plaza: más felicidad; cerca del foro' },
   astillero: { nombre: 'Astillero', bid: null, coste: R5(130, 60, 60, 0, 60), obra: 2, w: 26, d: 32, radio: 0, desde: 800, terreno: 'costa', que: 'Solo en la costa: sus carpinteros abaratan las obras de la ciudad' },
-  faro: { nombre: 'Faro', bid: null, coste: R5(60, 160, 20, 0, 50), obra: 2, w: 12, d: 12, radio: 0, desde: 900, terreno: 'costa', que: 'Solo en la costa: guía a los barcos y la ciudad gana más con el comercio' }
+  faro: { nombre: 'Faro', bid: null, coste: R5(60, 160, 20, 0, 50), obra: 2, w: 12, d: 12, radio: 0, desde: 900, terreno: 'costa', que: 'Solo en la costa: guía a los barcos y la ciudad gana más con el comercio' },
+  /* Monumentos (25/12/2026): lo último que levanta la ciudad, por fases. fases = nombre de cada una (la 1.ª es la obra nueva; las demás, sus mejoras).
+     No los abre la población: los abre game.js (abreMonumentos) con el rango más alto, según la cultura, la ciudad y el año. */
+  circo: { nombre: 'Circo Máximo', bid: null, coste: R5(1200, 1000, 0, 0, 1000), obra: 6, w: 92, d: 36, radio: 0, desde: 5000, monumento: true, cultura: 'roma', solo: 'roma', que: 'Las carreras de carros de toda Roma: el pueblo está más contento', fases: ['Pista y puertas de salida', 'Gradas de madera a un lado', 'Gradas alrededor', 'Los siete huevos que cuentan las vueltas'] },
+  teatro: { nombre: 'Teatro de piedra', bid: null, coste: R5(700, 1300, 0, 0, 900), obra: 6, w: 44, d: 36, radio: 0, desde: 5000, monumento: true, cultura: 'grie', que: 'La ciudad se reúne a ver tragedias y comedias: el pueblo está más contento', fases: ['Orquestra y escena de madera', 'Primeras gradas de piedra', 'Gradas hasta arriba', 'Escena de piedra con columnas'] },
+  columna: { nombre: 'Columna de Duilio', bid: null, coste: R5(0, 300, 100, 0, 400), obra: 3, w: 8, d: 8, radio: 0, desde: 5000, monumento: true, cultura: 'roma', solo: 'roma', anio: 260, que: 'Espolones de barcos de Cartago, por la victoria de Milas: el pueblo está orgulloso', fases: ['Columna con espolones'] }
 };
 /* id de D.BUILD -> id de pieza; y nivel de D.BUILD equivalente a cada mejora (0, I, II, III). */
 export const PIEZA_DE = Object.fromEntries(Object.entries(EDIF).filter(([, D]) => D.bid).map(([k, D]) => [D.bid, k]));
@@ -126,7 +131,7 @@ export const MEJORA_DE_NIVEL = n => n < 1 ? -1 : n === 1 ? 0 : n <= 3 ? 1 : n <=
    Sin bid: coste base × 1.5 por mejora. radioMul = cuánto crece su radio; rinde = multiplicador de lo que da (provisional). */
 const SALTA = [[1, 2], [3, 4, 5], [6, 7, 8, 9]], MEJ = [[1.15, 1.2], [1.3, 1.5], [1.5, 2]];
 for (const D of Object.values(EDIF)) { D.mejoras = MEJ.map(([radioMul, rinde], k) => ({ coste: a4(D.bid ? sumaCostes(SALTA[k].map(L => costeNivel(D.coste, L))) : costeNivel(D.coste, k + 1)), radioMul, rinde })); D.coste = a4(D.coste); }   // una sola cuenta: se traduce tras calcular las mejoras, así las cifras no cambian
-export const ORDEN = ['fuente', 'granero', 'granja', 'salinas', 'zanja', 'aserradero', 'cantera', 'mina', 'almacen', 'templo', 'mercado', 'taller', 'muelle', 'herreria', 'escuela', 'cuartel', 'establo', 'muralla', 'compitum', 'dique', 'jardin', 'termas', 'medico', 'cloaca', 'parque', 'astillero', 'acueducto', 'faro', 'curia', 'comicio'];
+export const ORDEN = ['fuente', 'granero', 'granja', 'salinas', 'zanja', 'aserradero', 'cantera', 'mina', 'almacen', 'templo', 'mercado', 'taller', 'muelle', 'herreria', 'escuela', 'cuartel', 'establo', 'muralla', 'compitum', 'dique', 'jardin', 'termas', 'medico', 'cloaca', 'parque', 'astillero', 'acueducto', 'faro', 'curia', 'comicio', 'circo', 'teatro', 'columna'];
 /* Monedero interno E.monedas: solo para pruebas y modo normal sin juego. Un coste en 5 recursos vale la suma de sus números. */
 const valor = c => Object.keys(c || {}).reduce((s, r) => s + (c[r] || 0), 0);
 /* Cobro: pago(coste)->bool lo decide el juego; sin pago se descuenta del monedero interno. */
@@ -523,6 +528,11 @@ const EFECTO_SITIO = {
   parque: ctx => ({ n: ctx.c, txt: ctx.c ? '+' + ctx.c + (ctx.c === 1 ? ' casa con parque' : ' casas con parque') : '0 casas con parque', tono: ctx.c ? 'bien' : 'neutro' }),
   acueducto: ctx => ({ n: ctx.c, txt: ctx.c ? '+' + ctx.c + (ctx.c === 1 ? ' casa con agua' : ' casas con agua') : '0 casas con agua', tono: ctx.c ? 'bien' : 'neutro' }),
 };
+/* cuánto sube y baja el suelo bajo una pieza grande: esquinas, medios lados y centro */
+function desnivel(x, z, rot, w, d) { const c = Math.cos(rot), s = Math.sin(rot); let a = 1e9, b = -1e9; for (const u of [-w / 2, 0, w / 2]) for (const t of [-d / 2, 0, d / 2]) { const h = alt(x + u * c - t * s, z + u * s + t * c); a = Math.min(a, h); b = Math.max(b, h); } return b - a; }
+/* ¿una pieza grande queda a caballo de la línea de la muralla? La que se ve va por fuera del caserío (radio de la urbe + 7: cercoVista de city3d.js); sin urbe, por el recinto */
+function pisaMuro(E, x, z, rot, w, d) { const c = Math.cos(rot), s = Math.sin(rot), R = E.urbe ? E.urbe.RU : E.RM || E.RS, K = E.urbe ? 7 : 0; if (!R) return false; let den = 0, fue = 0;
+  for (let i = -4; i <= 4; i++) for (const t of [-d / 2, 0, d / 2]) { const u = i / 4 * w / 2, px = x + u * c - t * s, pz = z + u * s + t * c, q = Math.hypot(px - E.foro.x, pz - E.foro.z) - radioDe(R, E, px, pz) - K; if (q < 9) den++; if (q > -9) fue++; } return den > 0 && fue > 0; }
 export function notaSitio(E, id, x, z, cx) {
   const D = EDIF[id], k = ci(x, z); cx = cx || contexto(E);
   if (k < 0 || Math.abs(x) > 460 || z < Z0 + 20 || z > Z0 + LADO - 20) return { nota: -99, vale: false, razones: ['Fuera del territorio'] };
@@ -588,6 +598,8 @@ export function notaSitio(E, id, x, z, cx) {
     if (c) { const p = Math.min(3, Math.ceil(c / 6)); n += p; raz.push('Llega a ' + c + ' casas +' + p); } else raz.push('Sin casas cerca');
     if (id !== 'cloaca' && id !== 'acueducto' && E.edificios.some(q => q.tipo === id && !q.ruina && Math.hypot(q.x - x, q.z - z) < radio * 0.8)) { n -= 1; raz.push('Pisa a otro igual \u22121'); } }
   else if (id === 'curia' || id === 'comicio') { if (dF > 240) return mal('Va cerca del foro'); if (dF <= 170) { n += 2; raz.push('Cerca del foro +2'); } else raz.push('Algo lejos del foro'); }
+  else if (D.monumento) { const e = desnivel(x, z, ang + Math.PI / 2, D.w, D.d); if (e > 6) return mal('Necesita un llano más grande'); if (pisaMuro(E, x, z, ang + Math.PI / 2, D.w, D.d)) return mal('Se cruzaría con la muralla'); if (id === 'columna' && dF > 240) return mal('Va cerca del foro');
+    if (dF <= 170) { n += 2; raz.push('Cerca del foro +2'); } else raz.push('Algo lejos del foro'); if (e < 2.5) { n += 1; raz.push('Terreno llano +1'); } }
   else if (id === 'astillero' || id === 'faro') { if (terr(E) !== 'costa') return mal('Solo se abre en la costa'); if (d > reglas('costa').salinasDrio) return mal('Va junto al agua'); n += 2; raz.push('Junto al agua +2'); }
   if (inu) { n -= 3; raz.push(id === 'granja' ? 'Ribera baja: se inunda −3' : 'Se inunda en primavera −3'); }
   return { nota: n, vale: true, razones: raz, radio, ang, efecto: (EFECTO_SITIO[id] || (() => null))(ctx) };
@@ -701,7 +713,9 @@ export function mover(E, id, x, z) {
   E.diario.push({ a: 'v', n: E.mesN, id, x, z }); puertas(E); reparcelar(E); return { ok: true, e };
 }
 /* ---------- mejoras I, II, III (solo datos mínimos: la economía real es CN2) ---------- */
-export function mejoraSiguiente(E, id) { const e = E.edificios.find(q => q.id === id); if (!e || e.obra || e.ruina || !EDIF[e.tipo].mejoras || (e.mejora || 0) >= 3) return null; const m = EDIF[e.tipo].mejoras[e.mejora || 0]; return { nombre: EDIF[e.tipo].nombre + ' ' + ROMANOS[(e.mejora || 0) + 1], coste: m.coste, radioMul: m.radioMul, rinde: m.rinde }; }
+/* cuántas mejoras admite una pieza: tres; un monumento, las fases que tenga después de la primera */
+export const topeMejora = tipo => { const D = EDIF[tipo]; return !D || !D.mejoras ? 0 : D.fases ? D.fases.length - 1 : 3; };
+export function mejoraSiguiente(E, id) { const e = E.edificios.find(q => q.id === id); if (!e || e.obra || e.ruina || (e.mejora || 0) >= topeMejora(e.tipo)) return null; const m = EDIF[e.tipo].mejoras[e.mejora || 0]; return { nombre: EDIF[e.tipo].nombre + ' ' + ROMANOS[(e.mejora || 0) + 1], coste: m.coste, radioMul: m.radioMul, rinde: m.rinde }; }
 export function mejorar(E, id, gratis, pago) { const s = mejoraSiguiente(E, id); if (!s) return { ok: false, motivo: 'No se puede mejorar' };
   if (!gratis) { const mo = cobrar(E, s.coste, pago); if (mo) return { ok: false, motivo: mo }; }
   const e = E.edificios.find(q => q.id === id); e.mejora = (e.mejora || 0) + 1; e.radio = alcance(E, e.tipo, e.x, e.z, e.mejora); E.diario.push({ a: 'u', n: E.mesN, id }); E.rev++; return { ok: true, e }; }
@@ -831,7 +845,7 @@ export function mes(E) {
     else { b.bdef = 0; b.nivel = a; } });
   for (const v of E.vias) { if (v.t === 'camino' || v.t === 'senda' || v.emp) continue; const q = v.p[v.p.length >> 1], b = barrioDe(E, q[0], q[1]); if (b >= 0 && (E.barrios[b].nivel || 1) >= (v.t === 'callejon' ? 4 : 3)) v.emp = true; }
   /* fichas nuevas al crecer */
-  const pob = poblacion(E); for (const id of ORDEN) if (!E.abiertas.includes(id) && pob >= EDIF[id].desde && (!EDIF[id].terreno || EDIF[id].terreno === terr(E))) { E.abiertas.push(id); di('Nueva obra en la bandeja: ' + EDIF[id].nombre + ' — ' + EDIF[id].que.toLowerCase(), 3, 'ficha'); }
+  const pob = poblacion(E); for (const id of ORDEN) if (!EDIF[id].monumento && !E.abiertas.includes(id) && pob >= EDIF[id].desde && (!EDIF[id].terreno || EDIF[id].terreno === terr(E))) { E.abiertas.push(id); di('Nueva obra en la bandeja: ' + EDIF[id].nombre + ' — ' + EDIF[id].que.toLowerCase(), 3, 'ficha'); }
   E.rev++; av.sort((a, b) => b.p - a.p); return av;
 }
 export function estado(E) { const cs = casas(E), f = fecha(E); return { fecha: f.texto, mesN: E.mesN, fundada: E.fundada, monedas: Math.round(E.monedas), ingreso: ingreso(E), poblacion: poblacion(E), casas: cs.length, niveles: [1, 2, 3, 4].map(n => cs.filter(l => l.casa.nivel === n && !l.casa.ruina).length), ruinas: cs.filter(l => l.casa.ruina).length, arrabal: cs.filter(l => l.arrabal).length,

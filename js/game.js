@@ -388,11 +388,12 @@
   /* ---------- felicidad e impuestos ---------- */
   G.impMult = c => (D.IMPUESTOS[c.imp] || D.IMPUESTOS.normal).mult;
   G.verdeDe = c => { const r = infoC(c); return (r && r.verde) || 0; };   // jardines y parques
+  const ALEGRAN = ['comicio', 'circo', 'teatro', 'columna'];   // piezas de D.CIVICAS que dan felicidad
   G.civicaDe = (c, id) => { const r = c && c.owner === 'roma' ? infoC(c) : null; return (r && r.civ && r.civ[id]) || 0; };   // curia, comicio, astillero y faro: lo que dan hoy (D.CIVICAS); 0 si no hay
   G.felicidadBase = function (c) {
     let f = D.FELICIDAD_BASE + (D.IMPUESTOS[c.imp] || D.IMPUESTOS.normal).f;
     for (const b in D.FELICIDAD_EDIF) f += D.FELICIDAD_EDIF[b] * ((c.b && c.b[b]) || 0);
-    f += (G.tipoDe(c).fel || 0) + G.bonoSum('fel') + G.racionDe(c).f + G.fiestaFel(c) + G.triunfoFel(c) + (G.edictoDe(c).f || 0) + G.verdeDe(c) + G.civicaDe(c, 'comicio');   // CP2: el edicto de la ciudad
+    f += (G.tipoDe(c).fel || 0) + G.bonoSum('fel') + G.racionDe(c).f + G.fiestaFel(c) + G.triunfoFel(c) + (G.edictoDe(c).f || 0) + G.verdeDe(c) + ALEGRAN.reduce((t, k) => t + G.civicaDe(c, k), 0);   // CP2: el edicto de la ciudad
     return Math.max(0, Math.min(100, Math.round(f)));
   };
   // felicidad con la inquietud de los esclavos (Q6): con ánimo de esclavos muy bajo, -8
@@ -408,7 +409,7 @@
     pon(im.n, im.f);
     const NOM = { templo: 'Templo', mercado: 'Mercado' };
     for (const b in D.FELICIDAD_EDIF) { const n = (c.b && c.b[b]) || 0; if (n) pon((NOM[b] || b) + (n > 1 ? ' (nivel ' + n + ')' : ''), D.FELICIDAD_EDIF[b] * n); }
-    pon('Jardines y parques', G.verdeDe(c)); pon('Comicio', G.civicaDe(c, 'comicio'));
+    pon('Jardines y parques', G.verdeDe(c)); for (const k of ALEGRAN) pon(CI ? CI.EDIF[k].nombre : k, G.civicaDe(c, k));
     const tp = G.tipoDe(c); pon(tp.n ? 'Es ' + tp.n.toLowerCase() : 'Tipo de ciudad', tp.fel || 0);
     pon('Saberes y bienes especiales', G.bonoSum('fel'));
     const rc = G.racionDe(c); pon(rc.n, rc.f);
@@ -820,13 +821,23 @@
   };
 
   const poblacionE = E => CI.poblacion(E);
+  /* Monumentos (EDIF.monumento): qué le falta a esta ciudad para poder levantarlo. '' = ya se puede; null = no es de esta ciudad */
+  function faltaMonumento(c, E, pz) {
+    const P = CI.EDIF[pz]; if (P.cultura && P.cultura !== (E.cultura || 'roma')) return null; if (P.solo && idDe(c) !== P.solo) return null;
+    if ((c.rango || 0) < D.MONUMENTO_RANGO) return CI.RANGOS[D.MONUMENTO_RANGO] ? 'Se abre cuando la ciudad sea ' + CI.RANGOS[D.MONUMENTO_RANGO].n : null;
+    if (P.anio && G.yearOf(G.state.t) > P.anio) return 'Se abre en el año ' + P.anio + ' a. C.';
+    return '';
+  }
+  G.monumentoFalta = (cid, pz) => { const c = prop(cid), E = c && G.ciudadE(cid); return E && CI.EDIF[pz] && CI.EDIF[pz].monumento ? faltaMonumento(c, E, pz) : null; };
+  function abreMonumentos(c, E) { for (const pz of MONUMENTOS()) if (!E.abiertas.includes(pz) && faltaMonumento(c, E, pz) === '') E.abiertas.push(pz); }   // no va al diario: se vuelve a mirar al cargar
+  let monL = null; const MONUMENTOS = () => monL || (monL = Object.keys(CI.EDIF).filter(k => CI.EDIF[k].monumento));
   function info(c) {                     // E y cifras derivadas de una ciudad propia (se recalculan si E cambió)
-    let r = regE.get(c); if (!r) return null; const E = r.E;
+    let r = regE.get(c); if (!r) return null; const E = r.E; abreMonumentos(c, E);
     if (r.rev !== E.rev) {
       r.rev = E.rev; r.cap = poblacionE(E); let casas = 0; for (const l of E.parcelas) if (l.casa && !l.casa.ruina && !l.fuera) casas++; r.casas = casas;
       const her = c.heredado || {}, campo = {};
       for (const b of G.CAMPOS) { let L = her[b] || 0, w = L; const pz = CI.PIEZA_DE[b]; for (const e of E.edificios) if (e.tipo === pz && !e.ruina && !e.obra) { const n = D.NIVEL_PIEZA[e.mejora || 0]; L += n; w += n * bonoSitio(e.nota) * (b === 'granja' ? CI.rindeGranja(E, e).mul : 1); } campo[b] = L > 0 ? G.rate(Math.min(D.MAX_LVL, L)) * w / L : 0; }   // CE3: rinde el nivel TOTAL (la curva 1-3-6-10-15 no se parte entre piezas); el sitio de cada pieza pesa según los niveles que aporta
-      r.campo = campo; r.oroT = CI.oroTerreno(E); { let v = 0; for (const e of E.edificios) if (D.VERDE[e.tipo] && !e.obra && !e.ruina) v += D.VERDE[e.tipo]; r.verde = Math.min(D.VERDE.tope, v); } r.civ = {}; for (const e of E.edificios) if (D.CIVICAS[e.tipo] && !e.obra && !e.ruina) r.civ[e.tipo] = Math.max(r.civ[e.tipo] || 0, D.CIVICAS[e.tipo][Math.min(3, e.mejora || 0)]);      // CN19-A: oro de las salinas
+      r.campo = campo; r.oroT = CI.oroTerreno(E); { let v = 0; for (const e of E.edificios) if (D.VERDE[e.tipo] && !e.obra && !e.ruina) v += D.VERDE[e.tipo]; r.verde = Math.min(D.VERDE.tope, v); } r.civ = {}; for (const e of E.edificios) if (D.CIVICAS[e.tipo] && !e.obra && !e.ruina) r.civ[e.tipo] = Math.max(r.civ[e.tipo] || 0, D.CIVICAS[e.tipo][Math.min(D.CIVICAS[e.tipo].length - 1, e.mejora || 0)]);      // CN19-A: oro de las salinas
     }
     return r;
   }
@@ -1080,6 +1091,7 @@
     if (b && (D.BUILD[b].sea && !D.CITIES[cid].sea)) return 'Aquí no hay mar';
     if (b && G.faltaInv(b)) return G.faltaInv(b);
     if (b && G.faltaEspecial('edificio', b, c.b[b] || 0)) return 'Falta un bien especial';
+    if (CI.EDIF[pz].monumento) { const m = faltaMonumento(c, E, pz); if (m !== '') return m || 'No es de esta ciudad'; }
     if (D.CIVICAS[pz] && (E.edificios.some(q => q.tipo === pz) || c.obras.some(o => o.pieza === pz))) return 'Ya hay en la ciudad, y basta con uno';
     if (pz === 'compitum' && CI.casas(E).length >= CI.MAX_CASAS) return 'La ciudad ya tiene todas las casas que caben (' + CI.MAX_CASAS + '): otro barrio se quedaría vacío';
     if (b === 'mina' && !G.vetaHierro(cid)) return G.minaMotivo(cid);   // CE2: sin veta, el motivo (no «Faltan recursos»)
@@ -1104,7 +1116,7 @@
   };
   function motivoMejora(cid, c, e) {
     const idPieza = e.id;
-    if (!CI.EDIF[e.tipo].mejoras || (e.mejora || 0) >= 3) return 'Ya está al máximo';
+    if ((e.mejora || 0) >= CI.topeMejora(e.tipo)) return 'Ya está al máximo';
     if (G.huecosLibres(c) === 0) return sinHueco(c);
     if (c.obras.some(q => q.eid === idPieza) || (CI.EDIF[e.tipo].bid && G.obraDe(c, CI.EDIF[e.tipo].bid))) return 'Ya se está mejorando';
     if (e.obra || e.ruina) return 'Ahora no se puede mejorar';
@@ -1115,7 +1127,7 @@
   }
   G.mejoraInfo = function (cid, idPieza) {   // para la pantalla: igual que G.piezaInfo, para mejorar una pieza; { max: true } si ya no sube más
     const c = prop(cid), E = c && G.ciudadE(cid), e = E && E.edificios.find(p => p.id === idPieza); if (!e) return null;
-    if (!CI.EDIF[e.tipo].mejoras || (e.mejora || 0) >= 3) return { max: true };
+    if ((e.mejora || 0) >= CI.topeMejora(e.tipo)) return { max: true };
     const q = especMejora(c, e); return infoObra(limpia(q.coste), q.dur, motivoMejora(cid, c, e));
   };
   G.murallaInfo = function (cid) {   // siguiente paso de la muralla: { nombre, accion: 'levantar' | 'ampliar', coste, falta } o { obra: meses } o null

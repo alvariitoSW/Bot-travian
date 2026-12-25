@@ -30,9 +30,9 @@ export function montarMarco(root, o = {}) {
     /* d = { titulo, texto, nota, botones: [{ t, fn, pri, off }] } o null para cerrarla. Devuelve si está abierta */
     suceso(d) {
       if (!d) { suc.hidden = true; suc._k = ''; return false; }
-      botones = d.botones || []; const k = JSON.stringify([d.titulo, d.texto, d.nota, botones.map(b => [b.t, !!b.off])]);
+      botones = d.botones || []; const k = JSON.stringify([d.titulo, d.texto, d.nota, botones.map(b => [b.t, b.d, !!b.off])]);
       if (suc._k !== k) { suc._k = k; suc.innerHTML = '<h2>' + esc(d.titulo) + '</h2><p>' + esc(d.texto || '') + '</p>' + (d.nota ? '<p class="nota">' + esc(d.nota) + '</p>' : '') +
-        '<div class="bts">' + botones.map((b, i) => '<button type="button" data-i="' + i + '" class="' + (b.pri ? 'pri' : 'sec') + '"' + (b.off ? ' disabled' : '') + '>' + esc(b.t) + '</button>').join('') + '</div>'; }
+        '<div class="bts' + (botones.some(b => b.d) ? ' largos' : '') + '">' + botones.map((b, i) => '<button type="button" data-i="' + i + '" class="' + (b.pri ? 'pri' : 'sec') + '"' + (b.off ? ' disabled' : '') + '>' + esc(b.t) + (b.d ? '<small>' + esc(b.d) + '</small>' : '') + '</button>').join('') + '</div>'; }
       suc.hidden = false; return true;
     },
     avisaSuceso() { suc.classList.remove('late'); void suc.offsetWidth; suc.classList.add('late'); }

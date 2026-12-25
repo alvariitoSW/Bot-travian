@@ -45,7 +45,7 @@ prueba('60 meses tardan menos de 8 s', () => { const t = Date.now(); const F = R
 
 /* ---------- CN2a: catálogo único, costes en 5 recursos, mejoras, siembra y fundación automática ---------- */
 const RES = ['grano', 'denarios', 'materiales', 'hierro'], suma = c => Object.keys(c).reduce((t, r) => t + c[r], 0);   // una sola cuenta (11/12): los cuatro recursos del juego
-prueba('cada pieza tiene coste en los 4 recursos del juego y 3 mejoras crecientes', () => { assert.equal(Object.keys(R.EDIF).length, 30); assert.deepEqual([...R.ORDEN].sort(), Object.keys(R.EDIF).sort());
+prueba('cada pieza tiene coste en los 4 recursos del juego y 3 mejoras crecientes', () => { assert.equal(Object.keys(R.EDIF).length, 33); assert.deepEqual([...R.ORDEN].sort(), Object.keys(R.EDIF).sort());
   for (const [k, D] of Object.entries(R.EDIF)) { assert.ok(Object.keys(D.coste).length && Object.keys(D.coste).every(r => RES.includes(r)), k); assert.equal(D.mejoras.length, 3, k); let ant = suma(D.coste); assert.ok(ant > 0, k);
     for (const m of D.mejoras) { assert.ok(Object.keys(m.coste).every(r => RES.includes(r)), k); assert.ok(suma(m.coste) > ant, k + ' mejora creciente'); ant = suma(m.coste); } } });
 prueba('CDe1-C: las diez obras nuevas existen, se llaman Baños y no «termas», y llevan familia y servicio con el id de necesidades', () => {
@@ -56,7 +56,7 @@ prueba('CDe1-C: las diez obras nuevas existen, se llaman Baños y no «termas»,
   const E3 = R.crear(1); R.fundar(E3, 172, -196); const s = R.mejorSitio(E3, 'termas'), r = R.colocar(E3, 'termas', s[0], s[1], true); assert.ok(r.ok, 'baños colocados');
   const nb = R.notaSitio(E3, 'cloaca', s[0] + 40, s[1]); assert.ok(!nb.vale || /casa/.test(nb.efecto.txt), 'efecto de cloaca: ' + JSON.stringify(nb.efecto)); });
 prueba('PIEZA_DE es biyectiva con los bid; niveles de mejora', () => { const bids = Object.values(R.EDIF).map(D => D.bid).filter(Boolean); assert.equal(bids.length, 13); assert.equal(Object.keys(R.PIEZA_DE).length, 13);
-  for (const [k, D] of Object.entries(R.EDIF)) if (D.bid) assert.equal(R.PIEZA_DE[D.bid], k); else assert.ok(['fuente', 'granero', 'taller', 'compitum', 'dique', 'salinas', 'zanja', 'termas', 'acueducto', 'cloaca', 'medico', 'jardin', 'parque', 'curia', 'comicio', 'astillero', 'faro'].includes(k));
+  for (const [k, D] of Object.entries(R.EDIF)) if (D.bid) assert.equal(R.PIEZA_DE[D.bid], k); else assert.ok(['fuente', 'granero', 'taller', 'compitum', 'dique', 'salinas', 'zanja', 'termas', 'acueducto', 'cloaca', 'medico', 'jardin', 'parque', 'curia', 'comicio', 'astillero', 'faro', 'circo', 'teatro', 'columna'].includes(k));
   assert.equal(R.PIEZA_DE.puerto, 'muelle'); assert.deepEqual(R.NIVEL_MEJORA, [1, 3, 6, 10]);
   assert.deepEqual([0, 1, 2, 3, 4, 6, 7, 10].map(R.MEJORA_DE_NIVEL), [-1, 0, 1, 1, 2, 2, 3, 3]); });
 prueba('el coste de mejora I de la granja = niveles 1 y 2 de D.BUILD (40,40,20,10 x1.5 y x2.25)', () => { const c = R.EDIF.granja.mejoras[0].coste; assert.deepEqual(c, { materiales: 375, denarios: 20 }); assert.deepEqual(R.EDIF.granja.coste, { materiales: 100, denarios: 5 }); /* = R5(150,150,75,40,0) y R5(40,40,20,10,0) traducidos */ });
