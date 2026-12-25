@@ -90,12 +90,15 @@ export function crearParejas(cfg) {
   /* al que van a hacer caer de rodillas se le guarda su baja desde el empujón: si otro la gasta mientras tanto, se queda ahí abierto y nadie lo remata */
   const libera = g => { if (g.du && g.du.guarda) { g.du.guarda = 0; reserva.set(g.m, Math.max(0, (reserva.get(g.m) || 0) - 1)); } };
 
+  /* cómo cayó el último de por aquí: dos caídas seguidas en el mismo sitio no se repiten */
+  const ultimaCaida = d => { let m = null; for (const b of caidos) if (Math.hypot(b.x - d.x, b.z - d.z) < 5 * T && (!m || b.t0 > m.t0)) m = b; return m && m.k; };
   /* f ataca a g. contra: contesta a un golpe que acaba de parar. Devuelve true si empieza */
   function ataca(f, g, Tv, contra) {
     const d = f.du, corta = !cfg.lanza(f), paso = corta && (cfg.lanza(g) || dist(d, g.du) > 2.12 * T), arma = esPica(f) ? 'pica' : corta ? (paso ? 'espada_paso' : 'espada') : 'lanza';
     const listo = puede(f, g), suelo = g.du.rodilla > Tv, aPie = !esPica(f) && !esPica(g) && !!cfg.clip(g, 'tropieza') && !!cfg.clip(f, 'remate'), dePie = g.du.guarda ? false : d.modo ? d.modo === 'rodilla' : azar(g) < 0.4, prepara = listo && aPie && !suelo && !dePie, mata = listo && !prepara, par = d.rival === g && g.du.rival === f ? d.par : null, hueco = (dist(d, g.du) - 0.5 * (g.lx || 0)) / cfg.escala(f);
     /* solo lo que cabe en el sitio que hay: ni un escudazo desde lejos, ni un lanzazo con el otro ya encima (el asta le atravesaría el escudo) */
-    const cabe = a => { const c = cfg.clip(f, a[0]); if (!c || !c.alcance) return true; const x = hueco - c.alcance[2] - (mata ? 0.02 : 0.45); return x < 0.62 && (mata || prepara || x > -0.52); };
+    const cabe = a => { const c = cfg.clip(f, a[0]); if (!c || !c.alcance) return true; if (a[1] === 'escudo') { const x = hueco - c.alcance[2] - 0.72; return x < 0.55 && x > -0.15; }   /* el empujón necesita sitio: si no, el cuerpo tendría que echarse atrás a la vez que empuja, y no se ve nada (examen del 25/12) */
+      const x = hueco - c.alcance[2] - (mata ? 0.02 : 0.45); return x < 0.62 && (mata || prepara || x > -0.42); };
     const L0 = mata && suelo ? [['remate', 'cabeza', 1]] : mata ? MATAN[arma] : prepara ? [['embiste', 'escudo', 2], ['escudazo', 'escudo', 1]].filter(cabe) : ATAQUES[arma].filter(cabe), hist = d.hist || (d.hist = []);
     if (suelo && !mata) return false;      /* al que está en el suelo, o se le remata o se le deja levantar */
     let a = escoge(f, L0.filter(a => !hist.includes(a[0]))) || escoge(f, L0) || (prepara ? escoge(f, ATAQUES[arma].filter(cabe)) : null); if (!a) return false;
@@ -108,7 +111,7 @@ export function crearParejas(cfg) {
     const vel = (contra ? 1.1 : 0.94 + 0.14 * azar(f)) * (herido(f) ? 0.84 : 1); if (!c.llega) return false;
     d.ultimo = a[0]; hist.push(a[0]); if (hist.length > 2) hist.shift(); haz(f, a[0], Tv, vel, contra ? 0.1 : 0, 'arma'); const tL = Tv + (c.llega - (contra ? 0.1 : 0)) / vel;
     let r = azar(g), res, h = null;
-    let cae = null; if (mata) { const L1 = CAE[a[1]] || CAE.alto, L2 = L1.filter(k => k !== d.uc), L = L2.length ? L2 : L1; if (aPie) d.modo = suelo ? 'rodilla' : 'pie'; if (suelo) cuenta.remates = (cuenta.remates || 0) + 1; cae = suelo ? (azar(f) < 0.5 ? 'muere_r1' : 'muere_r2') : L[Math.floor(azar(f) * L.length)]; if (suelo && cae === d.uc) cae = cae === 'muere_r1' ? 'muere_r2' : 'muere_r1'; d.uc = cae; res = 'cae'; libera(g); reserva.set(g.m, (reserva.get(g.m) || 0) + 1); }
+    let cae = null; if (mata) { const L1 = CAE[a[1]] || CAE.alto, vis = ultimaCaida(d), L2 = L1.filter(k => k !== d.uc && k !== vis), L = L2.length ? L2 : L1; if (aPie) d.modo = suelo ? 'rodilla' : 'pie'; if (suelo) cuenta.remates = (cuenta.remates || 0) + 1; cae = suelo ? (azar(f) < 0.5 ? 'muere_r1' : 'muere_r2') : L[Math.floor(azar(f) * L.length)]; if (suelo && cae === (vis && /^muere_r/.test(vis) ? vis : d.uc)) cae = cae === 'muere_r1' ? 'muere_r2' : 'muere_r1'; d.uc = cae; res = 'cae'; libera(g); reserva.set(g.m, (reserva.get(g.m) || 0) + 1); }
     else if (prepara && a[1] === 'escudo') { res = 'tropieza'; if (!g.du.guarda) reserva.set(g.m, (reserva.get(g.m) || 0) + 1); g.du.guarda = tL + 0.3; }
     else if (entra) { res = 'hiere'; h = heridaA(c.alcance[1]); d.uh = h[1]; if (!cfg.clip(g, h[2])) h = [h[0], h[1], 'encaja', '']; }
     else if (esPica(g)) res = 'aguanta';
@@ -165,7 +168,7 @@ export function crearParejas(cfg) {
   let caidos = [], tCai = -1;
   function apunta(figs, Tv) {
     if (tCai >= 0 && Tv - tCai < 0.2 && Tv >= tCai) return; tCai = Tv; caidos = [];
-    for (const f of figs) if (f.est === 1) { const s = Math.sin(f.yaw), c = Math.cos(f.yaw), k = f.cae || 'muere1', L = k === 'muere3' ? [[0.1, 0], [-0.4, -0.1], [-0.85, -0.1], [-1.3, 0]] : k === 'muere2' || k === 'muere_r1' ? [[0, -0.6], [0, 0], [0, 0.55], [0, 1.1]] : [[0, 0.35], [0, -0.3], [0, -0.85], [0, -1.4]]; if (!esPica(f)) L.push([k === 'muere_r1' ? 0.95 : 0.6, 0.1, 1]);   /* y el escudo, que cae a su izquierda */ const X = f.x + (f.fx || 0), Z = f.z + (f.fz || 0); caidos.push({ x: X, z: Z, p: L.map(([a, b, e]) => [X + (c * a + s * b) * T, Z + (c * b - s * a) * T, e]) }); }
+    for (const f of figs) if (f.est === 1) { const s = Math.sin(f.yaw), c = Math.cos(f.yaw), k = f.cae || 'muere1', L = k === 'muere3' ? [[0.1, 0], [-0.4, -0.1], [-0.85, -0.1], [-1.3, 0]] : k === 'muere2' || k === 'muere_r1' ? [[0, -0.6], [0, 0], [0, 0.55], [0, 1.1]] : [[0, 0.35], [0, -0.3], [0, -0.85], [0, -1.4]]; if (!esPica(f)) L.push([k === 'muere_r1' ? 0.95 : 0.6, 0.1, 1]);   /* y el escudo, que cae a su izquierda */ const X = f.x + (f.fx || 0), Z = f.z + (f.fz || 0); caidos.push({ x: X, z: Z, k, t0: f.t0 || 0, p: L.map(([a, b, e]) => [X + (c * a + s * b) * T, Z + (c * b - s * a) * T, e]) }); }
   }
   function aparta(f, g, D, cx, cz, ux, uz, par, Tv) {   /* cuánto se corre la pareja hacia (uz, -ux); en par.esv, cuánto avanza */
     if (par.tE && Tv - par.tE < 0.3 && Tv >= par.tE) return par.esq; par.tE = Tv;
@@ -238,6 +241,8 @@ export function crearParejas(cfg) {
       if (contraPica(f, g) && !d.dentro) { if (libre(f, Tv) && !(d.viene && !d.viene.hecho) && (Tv >= d.espera || puede(f, g))) { if (puede(f, g) || azar(f) < 0.4) entra(f, Tv); else { haz(f, azar(f) < 0.5 ? 'tantea' : 'aparta', Tv, 0.9 + 0.2 * azar(f)); d.espera = Tv + 0.9 + 1.2 * azar(f); } } continue; }
       if (esPica(f) && g.du.dentro) continue;      /* al que ya está dentro, la pica no le alcanza */
       const cerca = Math.hypot(g.du.x - d.x, g.du.z - d.z) < Math.max(mide(f, g), cfg.lanza(f) || cfg.lanza(g) ? 2.3 * T : 0) + 0.6 * T, G = g.du;
+      /* los que se acaban de encontrar no se quedan midiéndose: el primer golpe sale en cuanto llegan */
+      const primero = !esPica(f) && !esPica(g) && !d.seg && !!d.par && d.par === G.par && d.par.n === 0 && cerca; if (primero && !d.par.junta) { d.par.junta = Tv; d.espera = Math.min(d.espera, Tv + 0.2 + 0.5 * azar(f)); G.espera = Math.min(G.espera, Tv + 0.2 + 0.5 * azar(g)); }
       /* con un caído de por medio, primero se colocan y luego se contesta */
       if (d.contra && Tv >= d.contra && (d.lejos || G.lejos) && !(G.rodilla > Tv) && Tv - d.contra < 0.6 && !esPica(f) && !esPica(g)) continue;
       /* ida y vuelta: quien ha pegado tres veces seguidas deja que el otro conteste, si puede. Así los dos se ganan la pelea */
@@ -247,16 +252,16 @@ export function crearParejas(cfg) {
       /* demasiado encima el uno del otro: se separan un paso antes de volver a pegar, y así caben todos los golpes */
       if (!esPica(f) && !esPica(g) && libre(f, Tv) && !(d.viene && !d.viene.hecho) && !puede(f, g) && Math.hypot(G.x - d.x, G.z - d.z) < 0.84 * mide(f, g)) { if (!d.aparte || Tv - d.aparte > 2.6) d.aparte = Tv; if (Tv - d.aparte < 0.55) continue; }
       /* el que espera su turno no se queda de estatua: amaga */
-      if (libre(f, Tv) && !(d.viene && !d.viene.hecho) && !esPica(f) && d.v < 0.1 * T && Tv - d.t0 - d.dur > (Tv - (G.tHer ?? -9) < 2.5 ? 0.1 : 0.45 + 0.6 * ((f.idx * 0.37) % 1)) && (G.at || G.viene || !libre(g, Tv) || !cerca || Tv < d.espera - 0.4) && cfg.clip(f, 'tantea')) { haz(f, 'tantea', Tv, 0.85 + 0.3 * azar(f)); continue; }
+      if (!primero && libre(f, Tv) && !(d.viene && !d.viene.hecho) && !esPica(f) && d.v < 0.1 * T && Tv - d.t0 - d.dur > (Tv - (G.tHer ?? -9) < 2.5 ? 0.1 : 0.45 + 0.6 * ((f.idx * 0.37) % 1)) && (G.at || G.viene || !libre(g, Tv) || !cerca || Tv < d.espera - 0.4) && cfg.clip(f, 'tantea')) { haz(f, 'tantea', Tv, 0.85 + 0.3 * azar(f)); continue; }
       if (!libre(f, Tv) || !cerca || (d.viene && !d.viene.hecho) || (G.viene && !G.viene.hecho) || (G.at && !G.at.hecho) || !libre(g, Tv)) continue;
       /* golpe y respuesta: al que acaba de pegar le toca esperar un poco, si el otro puede contestar */
       if (!esPica(f) && !esPica(g) && !puede(f, g) && G.rival === f && (d.tAt || 0) > (G.tAt || 0) && Tv - d.tAt < (d.par && d.par.racha >= 3 ? 1.5 : 1.1)) continue;
       /* si hay un caído donde van a pelear, primero se colocan a un lado; como mucho, casi dos segundos, y no dos veces seguidas */
-      if (d.par && G.par === d.par && (d.lejos || G.lejos) && !esPica(f) && !esPica(g)) { if (!d.par.tL || Tv - d.par.tL > 4.5) d.par.tL = Tv; if (Tv - d.par.tL < 1.3) continue; }
+      if (d.par && G.par === d.par && (d.lejos || G.lejos) && !esPica(f) && !esPica(g)) { if (!d.par.tL || Tv - d.par.tL > 4.5) d.par.tL = Tv; if (Tv - d.par.tL < (primero ? 0.5 : 1.3)) continue; }
       if (Tv >= d.espera || (puede(f, g) && Tv > d.espera - 0.7)) {
         const h = d.otro && d.otro.est === 0 && d.otro.du && libre(d.otro, Tv) && (!d.otro.du.at || d.otro.du.at.hecho) && !(d.otro.du.viene && !d.otro.du.viene.hecho) && Math.hypot(d.otro.du.x - d.x, d.otro.du.z - d.z) < mide(f, d.otro) + 0.5 * T && (puede(f, d.otro) || azar(f) < 0.4) && !(esPica(f) && d.otro.du.dentro) && !(contraPica(f, d.otro) && !d.dentro) ? d.otro : null;   /* con dos encima, reparte */
         if (h) ataca(f, h, Tv, false);
-        else if (!puede(f, g) && azar(f) < 0.12 && cfg.clip(f, 'tantea')) { haz(f, 'tantea', Tv, 0.9 + 0.3 * azar(f)); d.espera = Tv + 0.5 + 0.3 * azar(f); }
+        else if (!primero && !puede(f, g) && azar(f) < 0.12 && cfg.clip(f, 'tantea')) { haz(f, 'tantea', Tv, 0.9 + 0.3 * azar(f)); d.espera = Tv + 0.5 + 0.3 * azar(f); }
         else ataca(f, g, Tv, false);
       }
     }

@@ -90,8 +90,8 @@ function combate(lanza, g0) {
     [T_LLEGA, P(g, fondo, { py: -0.16, mx: -0.16, my: 1.44, mz: 0.5, ax: 0.12, ay: 0.02, az: 1, kx: -1, ky: -0.2, kz: 0 })],
     [T_DENTRO, P(g, fondo, { pz: 0.22, tg: 0.5, tc: 0.34, mx: -0.02, my: 1.12, mz: 0.46, ax: 0.5, ay: -0.45, az: 0.75, kx: -1, ky: -0.4, kz: 0 })], [0.82, P(g, { pz: 0.05, my: 1.04 })], [1, g]] };
   /* el escudazo: 0,22 recoge, 0,26 empuja con todo el cuerpo (llega a 0,35), 0,42 vuelve */
-  C.escudazo = { dur: 0.9, K: [[0, g], [0.22, P(g, { pz: -0.12, py: -0.18, tc: 0.14, ez: 0.3, ey: 1.0, pg: -0.45, dp: 0 })], [0.35, P(g, { pz: 0.26, py: -0.17, pg: -0.7, tc: 0.24, pc: 0.12, iz: 0.46, dp: 0.8, ex: 0.04, ey: 1.12, ez: 0.56, efy: 0.12, cc: 0.15, mz: -0.1 })],
-    [0.48, P(g, { pz: 0.24, py: -0.16, pg: -0.65, tc: 0.22, pc: 0.1, iz: 0.46, dp: 0.7, ex: 0.05, ey: 1.12, ez: 0.54, efy: 0.12, mz: -0.1 })], [0.9, g]] };
+  C.escudazo = { dur: 0.9, K: [[0, g], [0.22, P(g, { pz: -0.16, py: -0.24, tc: 0.2, tg: 0.3, ez: 0.24, ey: 0.98, pg: -0.3, dp: 0 })], [0.35, P(g, { pz: 0.36, py: -0.19, pg: -0.78, tc: 0.34, pc: 0.14, iz: 0.62, dp: 0.8, ex: 0.04, ey: 1.14, ez: 0.6, efy: 0.14, cc: 0.1, mz: -0.14 })],
+    [0.5, P(g, { pz: 0.35, py: -0.18, pg: -0.72, tc: 0.32, pc: 0.12, iz: 0.62, dp: 0.7, ex: 0.05, ey: 1.13, ez: 0.58, efy: 0.12, mz: -0.13 })], [0.72, P(g, { pz: 0.14, iz: 0.46, iy: 0.04, pg: -0.6 })], [0.9, g]] };
   /* parar: el escudo sale al golpe, lo recibe y cede un poco */
   const libra = { mx: g.mx - (lanza ? 0.02 : 0.06), ax: lanza ? 0 : 0.03 };   /* con el escudo al centro, la mano del arma se abre para no cruzarlo */
   C.para_alta = { dur: 0.42, K: [[0, g], [0.1, P(g, libra, { py: -0.2, pz: -0.03, tc: 0.2, ex: 0.06, ey: 1.24, ez: 0.45, efy: 0.28, cc: 0.22 })], [0.18, P(g, libra, { py: -0.23, pz: -0.1, tc: 0.1, ex: 0.05, ey: 1.21, ez: 0.34, efy: 0.34, cc: 0.25, dp: 0 })], [0.42, P(g, { mx: g.mx - 0.02, py: -0.16, pz: -0.03, ey: 1.12 })]] };
