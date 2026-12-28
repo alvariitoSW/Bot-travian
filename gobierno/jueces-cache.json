@@ -1,68 +1,68 @@
 {
  "pausas": {
-  "huella": "ff08ed96aa77268e",
+  "huella": "74a880f95bbfaca7",
   "ok": true,
-  "fecha": "2026-12-28T13:08:17.017Z"
+  "fecha": "2026-12-28T13:42:36.840Z"
  },
  "encargos": {
-  "huella": "ea02370944e93972",
+  "huella": "6795363aeb0835aa",
   "ok": true,
-  "fecha": "2026-12-28T13:08:20.119Z"
+  "fecha": "2026-12-28T13:42:39.721Z"
  },
  "movil": {
-  "huella": "b4b9106d74edd1c2",
+  "huella": "12176e138c9bd410",
   "ok": true,
-  "fecha": "2026-12-28T13:08:24.536Z"
+  "fecha": "2026-12-28T13:42:43.491Z"
  },
  "ciudad": {
-  "huella": "4e1b840150889b9e",
+  "huella": "4d890406ee191ab0",
   "ok": true,
-  "fecha": "2026-12-28T13:08:03.826Z"
+  "fecha": "2026-12-28T13:42:24.824Z"
  },
  "senado": {
-  "huella": "70bb4cd1cc7421e1",
+  "huella": "63dac398cc2451e8",
   "ok": true,
-  "fecha": "2026-12-28T13:08:35.206Z"
+  "fecha": "2026-12-28T13:42:52.912Z"
  },
  "campo": {
-  "huella": "5c211857477e6d38",
+  "huella": "c0628f668a56081f",
   "ok": true,
-  "fecha": "2026-12-28T13:08:43.309Z"
+  "fecha": "2026-12-28T13:42:59.972Z"
  },
  "guerra": {
-  "huella": "b23bfa0bd2dd230b",
+  "huella": "7bfb9389a907f37d",
   "ok": true,
-  "fecha": "2026-12-28T13:08:43.504Z"
+  "fecha": "2026-12-28T13:43:00.128Z"
  },
  "simulador": {
-  "huella": "3018106799c02fec",
+  "huella": "f5894e372ddd1c53",
   "ok": true,
-  "fecha": "2026-12-28T13:08:09.719Z"
+  "fecha": "2026-12-28T13:42:30.382Z"
  },
  "guerra-juego": {
-  "huella": "82f0e0728dbd5903",
+  "huella": "1161e2d6e41453d9",
   "ok": true,
-  "fecha": "2026-12-28T13:08:53.628Z"
+  "fecha": "2026-12-28T13:43:09.013Z"
  },
  "fichas": {
-  "huella": "d8926a335eea4e7c",
+  "huella": "39ed490af15ef5f7",
   "ok": true,
-  "fecha": "2026-12-28T13:08:53.672Z"
+  "fecha": "2026-12-28T13:43:09.047Z"
  },
  "mapa": {
-  "huella": "a1d44bdfaf5fcc0f",
+  "huella": "d9c79d4ae826facb",
   "ok": true,
-  "fecha": "2026-12-28T13:08:54.044Z"
+  "fecha": "2026-12-28T13:43:09.396Z"
  },
  "saber": {
-  "huella": "c01ad20d5949bb9e",
+  "huella": "5b91c214d5f7a7b4",
   "ok": true,
-  "fecha": "2026-12-28T13:09:07.914Z"
+  "fecha": "2026-12-28T13:43:21.392Z"
  },
  "sim": {
-  "huella": "eaea4e5191625c01",
+  "huella": "01f027d733e4e233",
   "ok": true,
-  "fecha": "2026-12-28T13:09:26.848Z"
+  "fecha": "2026-12-28T13:43:33.384Z"
  },
  "investigador": {
   "huella": "d36857ff0556723d",
@@ -70,14 +70,14 @@
   "fecha": "2026-11-25T15:56:31.025Z"
  },
  "diplomacia": {
-  "huella": "07a1f42375a7b677",
+  "huella": "67dcb75b5e48a198",
   "ok": true,
-  "fecha": "2026-12-28T13:09:12.395Z"
+  "fecha": "2026-12-28T13:43:25.180Z"
  },
  "sonido-ciudad": {
-  "huella": "1da01b58a8a00e4d",
+  "huella": "187ae7f40debe83f",
   "ok": true,
-  "fecha": "2026-12-28T13:09:26.888Z"
+  "fecha": "2026-12-28T13:43:33.421Z"
  },
  "ajustes": {
   "huella": "8dccbf67aba158ca",
@@ -375,9 +375,9 @@
   "fecha": "2026-12-25T04:24:56.635Z"
  },
  "aspecto": {
-  "huella": "ac14d1d645730478",
+  "huella": "19609040bffc09fd",
   "ok": true,
-  "fecha": "2026-12-28T13:09:26.920Z"
+  "fecha": "2026-12-28T13:43:33.448Z"
  },
  "liga-mitad": {
   "huella": "78d7368d934d2cc4",
@@ -385,9 +385,9 @@
   "fecha": "2026-11-25T16:04:15.444Z"
  },
  "porcentajes": {
-  "huella": "49c889bd923a4e51",
+  "huella": "c5e6890623dbcbde",
   "ok": true,
-  "fecha": "2026-12-28T13:08:10.354Z"
+  "fecha": "2026-12-28T13:42:30.922Z"
  },
  "area:test/comarca.test.mjs": {
   "huella": "cbc43232cc487707",
@@ -754,9 +754,9 @@
   ]
  },
  "politeia": {
-  "huella": "4f8877e039570fc0",
+  "huella": "7141e964ec5894cd",
   "ok": true,
-  "fecha": "2026-12-28T13:08:09.881Z"
+  "fecha": "2026-12-28T13:42:30.531Z"
  },
  "area:test/politeia.test.mjs": {
   "huella": "c601db9a5f835dc6",
@@ -784,14 +784,14 @@
   "fecha": "2026-12-04T10:54:56.651Z"
  },
  "constitucion": {
-  "huella": "a9160f84d9d37aae",
+  "huella": "1bf6d7625674d0ab",
   "ok": true,
-  "fecha": "2026-12-28T13:08:10.385Z"
+  "fecha": "2026-12-28T13:42:30.952Z"
  },
  "ciudad-pc": {
-  "huella": "917d489c81d572f2",
+  "huella": "33783b7a698c0700",
   "ok": true,
-  "fecha": "2026-12-28T13:09:15.776Z"
+  "fecha": "2026-12-28T13:43:28.112Z"
  },
  "ordenador": {
   "huella": "d054830728fe2fa9",
@@ -799,18 +799,18 @@
   "fecha": "2026-12-25T04:07:59.277Z"
  },
  "epoca": {
-  "huella": "d7b60e4228f59b89",
+  "huella": "0c8117c8bf369766",
   "ok": true,
-  "fecha": "2026-12-28T13:08:39.263Z"
+  "fecha": "2026-12-28T13:42:56.472Z"
  },
  "alejandro": {
-  "huella": "2b03477de195c091",
+  "huella": "035e591ec527b6f5",
   "ok": true,
-  "fecha": "2026-12-28T13:08:48.327Z"
+  "fecha": "2026-12-28T13:43:04.375Z"
  },
  "lustro": {
-  "huella": "bf6fffc539f04af0",
+  "huella": "7a81d48d5bb1f24d",
   "ok": true,
-  "fecha": "2026-12-28T13:09:38.595Z"
+  "fecha": "2026-12-28T13:43:48.264Z"
  }
 }

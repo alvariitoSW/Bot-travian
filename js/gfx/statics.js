@@ -4,6 +4,13 @@ import { THREE } from './models.js';
 const BASE = 'assets/static/';
 let index = null; const loaded = new Map(), pending = new Map(), texs = new Map(), mats = new Map();
 
+/* baja un archivo de modelo; con mala cobertura lo intenta tres veces antes de rendirse */
+export async function bajar(url) {
+  for (let k = 0; ; k++) {
+    try { const r = await fetch(url); if (!r.ok) throw new Error(url + ': ' + r.status); return await r.arrayBuffer(); }
+    catch (e) { if (k >= 2) throw e; await new Promise(ok => setTimeout(ok, 700 * (k + 1))); }
+  }
+}
 export async function loadStaticIndex() {
   if (index) return index;
   try { const r = await fetch(BASE + 'static.json'); index = r.ok ? await r.json() : {}; } catch (e) { index = {}; console.warn('Sin edificios reales', e); }
@@ -58,7 +65,7 @@ export function loadStatic(key) {
   if (pending.has(key)) return pending.get(key);
   const p = (async () => {
     await loadStaticIndex(); const u = index[key]; if (!u) return null;
-    const buf = await fetch(BASE + key + '.bin').then(r => r.arrayBuffer());
+    const buf = await bajar(BASE + key + '.bin');
     const parts = u.nv === undefined ? partesAntiguas(buf, u) : partesIndexadas(buf, u);
     const st = { key: key, parts: parts, bb: u.bb }; loaded.set(key, st); return st;
   })().catch(e => { console.warn('No se pudo cargar ' + key, e); return null; });

@@ -8,7 +8,7 @@
    Una sola vista a la vez: el estado vive en este módulo (como en la maqueta). El humo, la gente y el atrezo grandes son de CN11 (people() es provisional).
    Sin SLOTS ni recinto rectangular ni medallas: los edificios están donde los puso la ciudad (E.edificios) y las casas en sus parcelas. */
 import { THREE } from './models.js';
-import { preloadStatic, getStatic, CULTURA } from './statics.js';
+import { preloadStatic, getStatic, CULTURA, bajar } from './statics.js';
 import * as UN from './units.js';
 import * as vida from './vida.js';
 import * as Civicas from './civicas.js';          // CN15d: dique, arca del foro y (con tinteC) tejado por barrio
@@ -45,7 +45,7 @@ const pieza = k => griegas.get(k) || (RS.esPieza(k) ? RS.pieza(k) : getStatic(k)
 const GRIEGAS = { grie_templo_m: 'assets/edificios-griegos/templo.glb', grie_bouleuterion: 'assets/edificios-griegos/curia.glb', ald_plebeyo: 'assets/personajes/plebeyo.glb', ald_plebeya: 'assets/personajes/plebeya.glb', ald_artesano: 'assets/personajes/artesano.glb', ald_artesana: 'assets/personajes/artesana.glb' };      // PN3b2: los cuatro últimos son los aldeanos (Meshy, assets/personajes)
 const griegas = new Map();
 async function piezaGLB(clave, url) {
-  const buf = await (await fetch(url)).arrayBuffer(), dv = new DataView(buf); let off = 12, js = null, bin = 0;
+  const buf = await bajar(url), dv = new DataView(buf); let off = 12, js = null, bin = 0;
   while (off + 8 <= buf.byteLength) { const n = dv.getUint32(off, true), t = dv.getUint32(off + 4, true); if (t === 0x4E4F534A) js = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, off + 8, n))); else if (t === 0x004E4942) bin = off + 8; off += 8 + n; }
   const TIPO = { 5126: Float32Array, 5125: Uint32Array, 5123: Uint16Array, 5122: Int16Array, 5120: Int8Array }, NC = { SCALAR: 1, VEC2: 2, VEC3: 3 }, MAXN = { 5122: 32767, 5120: 127, 5123: 65535 };
   const acc = i => { const a = js.accessors[i], v = js.bufferViews[a.bufferView], T = TIPO[a.componentType], n = NC[a.type], o = bin + (v.byteOffset || 0) + (a.byteOffset || 0); let r; if (!v.byteStride) r = new T(buf.slice(o, o + a.count * n * T.BYTES_PER_ELEMENT)); else { r = new T(a.count * n); for (let k = 0; k < a.count; k++) r.set(new T(buf.slice(o + k * v.byteStride, o + k * v.byteStride + n * T.BYTES_PER_ELEMENT)), k * n); }
@@ -925,7 +925,7 @@ export class CityView3D {
     this.armyEl.addEventListener('click', ev => { ev.stopPropagation(); this.view('ejercito'); if (this.opts.onArmy) this.opts.onArmy(); }); this.labels.appendChild(this.armyEl);
     const self = this; this.c = { get dist() { return cam.d; }, set dist(v) { cam.d = v; ponerCamara(); }, get yaw() { return cam.az; }, set yaw(v) { cam.az = v; ponerCamara(); } };      // compatibilidad con captura-ciudad.mjs
     this.resize(); this.bind();
-    montar().then(texturasListas).then(() => { this.listo = true; }).catch(e => console.error('Ciudad 3D: no se pudo montar', e));
+    montar().then(texturasListas).then(() => { this.fallo = !getStatic('casa'); this.listo = true; }).catch(e => { this.fallo = true; console.error('Ciudad 3D: no se pudo montar', e); });
   }
   /* ganchos de CN3 (los conectan CN4 y CN5) */
   calor(notas) { if (sueloJ) sueloJ.calor(notas); }
