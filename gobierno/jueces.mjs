@@ -179,7 +179,7 @@ function servidor(vistos) {   // JG3: con «vistos» (un Set), apunta cada archi
     const s = createServer(async (req, res) => {
       try {
         let ruta = normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname)).replace(/^([/\\])+/, '');
-        if (ruta === '' || /[/\\]$/.test(ruta)) ruta += 'juegos.html';   // JZ-WIN: en Windows normalize() deja «\» al final
+        if (ruta === '') ruta = 'juegos.html'; else if (/[/\\]$/.test(ruta)) ruta += 'index.html';   // JZ-WIN: en Windows normalize() deja «\» al final
         if (ruta.startsWith('..')) throw new Error('fuera');
         const datos = await readFile(join(RAIZ, ruta)); if (vistos) vistos.add(ruta.split(/[\\/]/).join('/'));
         res.writeHead(200, { 'Content-Type': TIPOS[extname(ruta)] || 'application/octet-stream', 'Cache-Control': 'no-cache' }); res.end(datos);

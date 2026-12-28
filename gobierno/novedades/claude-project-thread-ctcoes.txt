@@ -1,0 +1,1 @@
+Construir Roma funciona sin conexión desde la primera vez, sin tener que jugarla antes con red.
