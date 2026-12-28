@@ -19,7 +19,8 @@
   // apunta en «Este año» (cantidad > 0 entra, < 0 sale); ciudad vacía = '_imperio'
   const apunta = (cid, r, n, mot) => { const s = G.state, e = EA(); if (!e || !s || !s.esteAno || !s.esteAno.actual || typeof n !== 'number' || !isFinite(n) || n === 0) return; e.apunta(s.esteAno.actual, cid || '_imperio', r, n, mot); };
   G.apunta = apunta;
-  const SAVE_KEY = 'aqvila-save-v1';
+  let SAVE_KEY = 'aqvila-save-v1';   // la partida de «Construir Roma» se guarda en otra clave (G.claveGuardado), para no tocar la de la campaña
+  G.claveGuardado = k => { if (k) SAVE_KEY = k; return SAVE_KEY; };
   const emit = (type, p) => { if (G.onEvent) G.onEvent(type, p); };
   const sum = o => { let n = 0; for (const k in o) n += o[k]; return n; };
 
@@ -285,6 +286,7 @@
     p.rutas = 0; if (!merc()) for (const r of G.rutasAbiertas()) if (!r.parada) p.rutas += G.rutaRenta(r);   // CDe3-F2a: con el mercado nuevo las rutas pagan en el cierre de mes (MERCADO.mes), no aquí
     p.denarios += p.rutas; det.rutas = p.rutas;
     p.mant = G.mantenimiento(); p.denarios -= p.mant.total;
+    if (s.reglas) for (const r in s.reglas) if (p[r] > 0) p[r] *= s.reglas[r];   // Construir Roma: lo que rinde la ciudad en esta partida (js/lustro.js)
     p.sabios = G.pagaSabios(gOk);   // solo dato: se cobra al cerrar el mes (G.cierreMes), no entra en p.denarios
     return p;
   };
@@ -1201,7 +1203,8 @@
       s.anio0 = D.ANIO_POLIS; const sem = Number.isFinite(opciones.semilla) && opciones.semilla > 0 ? Math.floor(opciones.semilla) : 1 + Math.floor(Math.random() * 99990);
       s.comarca = COM ? COM.generar(s.polis, sem) : null; Object.assign(s.res, D.POLIS_RES);
     }
-    const ciudades = D.regionCiudades(region).filter(id => (inicioId !== 'fundar' || D.CITIES[id].f !== 'roma') && (!s.polis || D.CITIES[id].f !== 'roma' || id === 'roma'));   // con polis: solo la capital es del jugador (sin Capua)   // «fundar de la nada»: ni Roma ni Capua existen en la partida
+    const ciudades = D.regionCiudades(region).filter(id => (inicioId !== 'fundar' || D.CITIES[id].f !== 'roma') && (!s.polis || D.CITIES[id].f !== 'roma' || id === 'roma') && (!opciones.paz || id === 'roma'));   // paz: solo Roma, sin rivales ni ejércitos (Construir Roma, 28/12)
+    if (opciones.paz) s.paz = true;   // con polis: solo la capital es del jugador (sin Capua)   // «fundar de la nada»: ni Roma ni Capua existen en la partida
     for (const id of ciudades) {
       const d = D.CITIES[id];
       s.cities[id] = { owner: d.f, barrio: 1, bdef: 0, tipo: 'municipio', tipoElegido: false, units: Object.assign({}, d.g), obras: [], train: [], levas: [], reparto: G.repartoBase(id), fiesta: { ofrenda: -99, juegos: -99 }, puertas: false, vetB: 0, rac: 'normal', b: G.edificiosBase(id, d.w, d.wl), pueblos: (d.pueblos || []).map(() => 0), pobra: null };
@@ -1219,7 +1222,7 @@
     if (inicioId === 'enPie') s.capital = 'roma';
     s.ajustes.hist.push([mesAlin() + 1, { dif: dif0, suc: Object.assign({}, s.ajustes.suc) }]);   // Roma y Capua ya nacieron en Normal: la elegida cuenta desde el mes siguiente
     s.evN = D.EVENTS.length; s.evV = EV_VERSION; D.anio = G.anio0();   // PN3: en la partida de polis (800 a.C.) no salta ningún hecho romano
-    if (s.cities.roma && !s.polis) for (const k in D.LEVA_INICIAL) s.cities.roma.units[k] = (s.cities.roma.units[k] || 0) + D.LEVA_INICIAL[k];   // H13b: preparación inicial (licencia de juego)
+    if (s.paz) s.cities.roma.units = {}; else if (s.cities.roma && !s.polis) for (const k in D.LEVA_INICIAL) s.cities.roma.units[k] = (s.cities.roma.units[k] || 0) + D.LEVA_INICIAL[k];   // H13b: preparación inicial (licencia de juego)
     checkEvents(G.anio0());
     G.migrarSenado(s); G.migrarInv(s); G.migrarDeuda(s); G.migrarColonias(s); DIP.migrar(s); G.migrarCD(s); G.migrarAgro(s); G.migrarAjustes(s); G.migrarTribunos(s); G.senadoAsignar(); if (D.SENADO.sala) G.senadoEstacion();
     if (inicioId === 'fundar') { s.hero.city = null; s.colonias[D.MODOS[modoId].inicio.fundar.sitio] = { estado: 'pendiente', desde: null }; }
@@ -1607,7 +1610,7 @@
   };
 
   function checkEvents(year) {
-    const s = G.state;
+    const s = G.state; if (s.paz) return;   // sin guerra no hay hechos de guerra
     const hechos = G.region().hechos;
     D.EVENTS.forEach((ev, i) => {
       if (s.ev[i] || year > ev.y) return;
@@ -3043,7 +3046,7 @@
   };
   // cada cierre de mes: el pueblo se acerca al ánimo medio; oro en rojo baja al Senado; se evalúa la misión
   G.senadoMes = function (rojo) {
-    const s = G.state; G.migrarSenado(s); const S = D.SENADO, mes = Math.floor(s.t + 1e-9), mis = propias(s);
+    const s = G.state; if (s.paz) return; G.migrarSenado(s); const S = D.SENADO, mes = Math.floor(s.t + 1e-9), mis = propias(s);
     if (mis.length) { let a = 0; for (const id of mis) a += G.felicidad(s.cities[id]); a /= mis.length; s.favor.pueblo += (a - s.favor.pueblo) * S.inercia; }
     if (rojo || s.res.denarios < 0) { s.favor.senado += S.oroRojo; G.log('🏛️ El Senado desconfía: la estación acaba con los denarios en rojo.', 'bad'); }
     const x = s.mision, m = x && D.MISIONES[x.id];
@@ -3423,7 +3426,7 @@
     return cerrar(s, q, G.leyDe(v.id), []); };
   // una vez por estación: escaños nuevos y votación nueva (la anterior, si seguía abierta, se hace sola)
   G.senadoEstacion = function () {
-    const s = G.state; if (!SALA() || !s || s.over) return; const q = SQ(), tn = G.turnoN(s.t); if (q.turnoVista === tn) return;
+    const s = G.state; if (!SALA() || !s || s.over || s.paz) return; const q = SQ(), tn = G.turnoN(s.t); if (q.turnoVista === tn) return;
     if (q.votacion) G.dejarPasar(true);
     peticionesCierra(s, q); civilEstacion(s, q); epocaEstacion(s); q.turnoVista = tn; entran(s, true); G.escanos(true); peticionesAbre(s, q, tn); const id = G.propuestaEstacion(); q.votacion = id ? { id: id, turno: tn, cambiada: false } : null;
     if (q.votacion) G.log('🏛️ El Senado vota: ' + G.leyDe(id).n + '.', ''); emit('dirty');
@@ -3856,6 +3859,7 @@
     return s.ultGuerra !== undefined && s.t - s.ultGuerra < 12;
   };
   function tributoPrimavera(s, mes) {
+    if (s.paz) return;
     const e = EA(); if (!e || !s.esteAno || (s.senado && s.senado.sinTributo) || !guerraAbierta(s, mes)) return;
     let botin = 0, ind = 0; const ant = s.esteAno.anterior;
     if (ant && ant.c) for (const id in ant.c) { const d = ant.c[id].denarios; if (d && d.entra) { botin += d.entra.botin || 0; ind += d.entra.indemnizacion || 0; } }
@@ -4082,7 +4086,7 @@
     }
     if (M) {
       const r = M.mes(s, G.mercadoAyuda()); aplicaDelta(s, r.delta);
-      for (const a of r.avisos || []) G.log('⚖️ ' + a.texto, a.tono === 'bueno' ? 'good' : a.tono === 'malo' ? 'bad' : '', true);
+      if (!s.paz) for (const a of r.avisos || []) G.log('⚖️ ' + a.texto, a.tono === 'bueno' ? 'good' : a.tono === 'malo' ? 'bad' : '', true);
     }
   }
   /* ----- comercio: precios por ciudad, rutas que van solas, viajes a mano y contratos del Senado (MERCADO). Todos devuelven { ok, motivo } ----- */

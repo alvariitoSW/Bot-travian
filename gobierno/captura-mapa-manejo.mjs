@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 import { ARGS_GL } from './navegador-gl.mjs';
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..'), op = Object.fromEntries(process.argv.slice(2).map(a => a.split('='))), DIR = join(RAIZ, op.dir || 'gobierno/capturas-tarea');
 const TIPOS = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml' };
-const srv = createServer(async (q, r) => { try { let p = decodeURIComponent(q.url.split('?')[0]); if (p === '/') p = '/index.html'; if (p.includes('..')) throw 0; const d = await readFile(join(RAIZ, p)); r.writeHead(200, { 'content-type': TIPOS[extname(p)] || 'application/octet-stream', 'cache-control': 'no-store' }); r.end(d); } catch (e) { r.writeHead(404); r.end(); } });
+const srv = createServer(async (q, r) => { try { let p = decodeURIComponent(q.url.split('?')[0]); if (p === '/') p = '/juegos.html'; if (p.includes('..')) throw 0; const d = await readFile(join(RAIZ, p)); r.writeHead(200, { 'content-type': TIPOS[extname(p)] || 'application/octet-stream', 'cache-control': 'no-store' }); r.end(d); } catch (e) { r.writeHead(404); r.end(); } });
 await new Promise(ok => srv.listen(0, '127.0.0.1', ok)); await mkdir(DIR, { recursive: true });
 const { chromium } = createRequire(import.meta.url)('playwright'), br = await chromium.launch({ args: ARGS_GL });
 const page = await (await br.newContext({ viewport: { width: 1366, height: 768 }, serviceWorkers: 'block' })).newPage(), errores = []; let fallos = 0;

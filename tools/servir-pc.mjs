@@ -45,11 +45,11 @@ http.createServer((req, res) => {
     res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }); return res.end(JSON.stringify(l));
   }
   if (p === '/combate') {   /* atajo de pruebas: el juego abre directamente una batalla de infantería en vivo */
-    const h = fs.readFileSync(path.join(raiz, 'index.html'), 'utf8').replace('</body>', `<script>(function e(){ if (!window.UIMando || !window.UIMando.abrir || !document.querySelector('#menu .pa-losa')) return setTimeout(e, 500); setTimeout(function(){ var x=[{hastati:480,principes:480,triarii:240},{hoplitas:960,falange:480}]; x.pueblo='roma'; x.pueblos=['roma','tarento']; window.UIMando.abrir({semilla:3,desplegar:/[?&]desplegar/.test(location.search),campo:(/[?&]campo=(\\w+)/.exec(location.search)||[])[1]||'llano',ejercitos:x}, function(){ location.reload(); }); }, 800); })();</script>${COMENTAR}`);
+    const h = fs.readFileSync(path.join(raiz, 'juegos.html'), 'utf8').replace('</body>', `<script>(function e(){ if (!window.UIMando || !window.UIMando.abrir || !document.querySelector('#menu .pa-losa')) return setTimeout(e, 500); setTimeout(function(){ var x=[{hastati:480,principes:480,triarii:240},{hoplitas:960,falange:480}]; x.pueblo='roma'; x.pueblos=['roma','tarento']; window.UIMando.abrir({semilla:3,desplegar:/[?&]desplegar/.test(location.search),campo:(/[?&]campo=(\\w+)/.exec(location.search)||[])[1]||'llano',ejercitos:x}, function(){ location.reload(); }); }, 800); })();</script>${COMENTAR}`);
     res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' }); return res.end(h);
   }
   if (p.endsWith('/')) p += 'index.html';
-  if (p === '/index.html') { const h = fs.readFileSync(path.join(raiz, 'index.html'), 'utf8').replace('</body>', COMENTAR); res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' }); return res.end(h); }
+  if (p === '/juegos.html') { const h = fs.readFileSync(path.join(raiz, 'juegos.html'), 'utf8').replace('</body>', COMENTAR); res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' }); return res.end(h); }
   if (process.env.SIN_SW && p === '/sw.js') { res.writeHead(200, { 'Content-Type': 'text/javascript', 'Cache-Control': 'no-store' }); return res.end("self.addEventListener('install',()=>self.skipWaiting());self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.map(x=>caches.delete(x)))).then(()=>self.registration.unregister())));"); }
   const f = path.join(raiz, p);
   if (!f.startsWith(raiz)) { res.writeHead(403); return res.end(); }

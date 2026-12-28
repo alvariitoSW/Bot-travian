@@ -17,9 +17,10 @@ queda, se corrige o se quita; hasta que conteste, sigue valiendo). Léela entera
 `gobierno/archivo/` son **archivo**: se busca en ellos si hace falta; no se leen al empezar ni se actualizan.
 
 ## 1. La meta de ahora
-**20 segundos de lucha creíble**, vista de cerca (usuario, 22/12: «Sí, primero la lucha»). Se cumple cuando él la ve y le gusta.
-Ciudad, mapa, política y multijugador esperan; no hay batallas ni modos nuevos. Si pide algo de eso, se le recuerda la meta; si aun así
-lo quiere ya, manda él.
+**Terminar un solo juego: construir Roma, barrio a barrio, en ordenador y sin batallas** (usuario, 28/12: «Construir tu ciudad»). Ahora
+toca una primera partida corta con meta, principio y fin; se cumple cuando él la juega y quiere repetir. La base es `ciudad-pc.html`.
+Batallas, mapa, Politeia, Alejandro, polis y multijugador quedan congelados: no se borran ni se tocan. Si pide algo de eso, se le recuerda
+la meta; si aun así lo quiere ya, manda él.
 
 ## 2. Cómo se trabaja: cuatro pasos
 1. **El usuario decide** qué se hace.
@@ -57,8 +58,8 @@ enseña una imagen, un vídeo o una página que se abra con un toque. No se le p
 - Nada se queda en un solo sitio: lo hecho se sube a su rama al terminar cada sesión.
 
 ## 8. Organización
-Cuatro ministerios reparten el trabajo, sin votos ni reuniones: **Corazón** (batalla, en marcha), **Cerebro** (ciudad y política, en
-espera), **Músculo** (mapa y manejo, en espera) y **Talleres** (arte, sonido e historia, cuando se les llama). Dentro, los departamentos;
+Cuatro ministerios reparten el trabajo, sin votos ni reuniones: **Cerebro** (ciudad, en marcha), **Talleres** (arte, sonido e historia,
+cuando se les llama), **Corazón** (batalla, en espera) y **Músculo** (mapa y manejo, en espera). Dentro, los departamentos;
 cada uno tiene su skill, que es su manual. Un departamento solo se abre si sirve a la meta de ahora.
 
 ## 9. Limpieza y cambios de reglas

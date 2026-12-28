@@ -16,7 +16,7 @@ const PAGINA = `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta
 const srv = createServer((req, res) => {
   const u = decodeURIComponent(req.url.split('?')[0]);
   if (u === '/__pt.html') { res.writeHead(200, { 'content-type': MIME['.html'] }); return res.end(PAGINA); }
-  const f = path.join(RAIZ, u === '/' ? 'index.html' : u);
+  const f = path.join(RAIZ, u === '/' ? 'juegos.html' : u);
   if (!f.startsWith(RAIZ) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); return res.end('no'); }
   res.writeHead(200, { 'content-type': MIME[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(res);
 });
@@ -293,7 +293,7 @@ try {
   }
 
   // PL3b: la barra de abajo. Partida de polis: botón «Politeia» que abre la política. Partida romana: ni botón ni hueco.
-  const menu = async pg => { await pg.goto(URL0 + '/index.html', { waitUntil: 'load' }); await pg.waitForSelector('#menu .pn-carta [data-pn="nueva"]', { timeout: 30000 }); await pg.waitForTimeout(1200); };
+  const menu = async pg => { await pg.goto(URL0 + '/juegos.html', { waitUntil: 'load' }); await pg.waitForSelector('#menu .pn-carta [data-pn="nueva"]', { timeout: 30000 }); await pg.waitForTimeout(1200); };
   const cierraModal = pg => pg.evaluate(() => { const m = document.getElementById('modal'); if (m) m.hidden = true; const h = document.getElementById('popsheet'); if (h) h.hidden = true; });
   {
     const pg = await pagina(); pg.on('dialog', d => d.accept()); await menu(pg);
@@ -413,7 +413,7 @@ try {
   // ---------- 2. El juego entero ----------
   const errAntes = errores.length;
   const q = await pagina();
-  await q.goto(URL0 + '/index.html', { waitUntil: 'load' });
+  await q.goto(URL0 + '/juegos.html', { waitUntil: 'load' });
   await q.waitForFunction(() => typeof window.POLITEIA_UI === 'object' && typeof window.POLITEIA === 'object', null, { timeout: 20000 }).catch(() => {});
   ok(await q.evaluate(() => typeof window.POLITEIA_UI === 'object' && typeof POLITEIA_UI.abrir === 'function'), 'index.html carga POLITEIA_UI');
   const uiSrc = fs.readFileSync(path.join(RAIZ, 'js/ui.js'), 'utf8');
@@ -421,7 +421,7 @@ try {
   const sw = fs.readFileSync(path.join(RAIZ, 'sw.js'), 'utf8');
   ok(['js/politeia-ui.js', 'css/politeia.css', 'assets/politeia/ciudad.svg'].every(f => sw.includes(f)), 'sw.js lista los archivos nuevos');
   { // PN7 E1→E2: index.html?pol=E1 abre la elección; tocar «Atenas, 594 a.C.» abre la ciudad 3D y Solón se presenta
-    const e1 = await pagina(); await e1.goto(URL0 + '/index.html?pol=E1', { waitUntil: 'load' }); await e1.waitForSelector('.pt-ep-tarj[data-ep="modo-pasear"]', { timeout: 20000 }).catch(() => {});
+    const e1 = await pagina(); await e1.goto(URL0 + '/juegos.html?pol=E1', { waitUntil: 'load' }); await e1.waitForSelector('.pt-ep-tarj[data-ep="modo-pasear"]', { timeout: 20000 }).catch(() => {});
     const b = e1.locator('.pt-ep-tarj[data-ep="modo-pasear"]'); ok(await b.count() === 1, 'PN7 index.html?pol=E1 abre la elección de Politeia');
     if (await b.count()) { const bb = await b.boundingBox(); await e1.touchscreen.tap(bb.x + bb.width / 2, bb.y + bb.height / 2);
       await e1.waitForFunction(() => window.__pciudad && window.__pciudad.listo, null, { timeout: 60000 }).catch(() => {});

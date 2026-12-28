@@ -46,7 +46,7 @@ try {
     }
     await fin(p, `vivo-${o}`);
   }
-  const BLOQUE = [['testudo', 'gobierno/maquetas/a-pie/?semilla=7&nivel=normal&fase=testudo'], ['asculo', 'gobierno/maquetas/bloque/index.html?formacion=combinada&escenario=asculo&bando=pirro&semilla=7&nivel=normal&fase=lucha']];
+  const BLOQUE = [['testudo', 'gobierno/maquetas/a-pie/?semilla=7&nivel=normal&fase=testudo'], ['asculo', 'gobierno/maquetas/bloque/juegos.html?formacion=combinada&escenario=asculo&bando=pirro&semilla=7&nivel=normal&fase=lucha']];
   for (const [k, ruta] of BLOQUE) {
     if (!quiere(k)) continue;
     for (const [w, h, o] of ORI) {

@@ -5,11 +5,11 @@ si sirve a la meta de ahora. Su skill (`.claude/skills/<nombre>/SKILL.md`) dice 
 
 | Ministerio | Departamento | Skill |
 |---|---|---|
-| **Corazón** (en marcha) | Motor de guerra | `ministerio-combate` |
+| **Corazón** (en espera) | Motor de guerra | `ministerio-combate` |
 | | Animación | `ministerio-animacion` |
 | | Gráficos | `ministerio-graficos` |
 | | Mando y jugabilidad | `ministerio-batallas` |
-| **Cerebro** (en espera) | Ciudades | `ministerio-cerebro` |
+| **Cerebro** (en marcha) | Ciudades | `ministerio-cerebro` |
 | | Política de Roma | `ministerio-cerebro` |
 | | Polis griegas | `mesa-polis` |
 | **Músculo** (en espera) | Mapas | `arte-mapas` |
