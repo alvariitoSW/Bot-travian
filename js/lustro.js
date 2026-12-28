@@ -12,7 +12,7 @@ export const ESTACIONES = 20, CID = 'roma', GANA = 4;      // GANA: metas que ha
 export const REGLAS = { materiales: 0.42, denarios: 0.4, grano: 0.35 }, INICIO = 0.7;      // lo que rinde la ciudad y con cuánto se empieza: sin escasez no hay nada que decidir
 export const BARRIO_MIN = 5;      // casas para que un barrio cuente
 export const METAS = [
-  { id: 'barrios', n: 'Barrios habitados', pide: 3, u: '', como: 'Pon la capilla de «Abrir barrio» (tecla 1). Se abre cuando haya sitio para bastantes vecinos.' },
+  { id: 'barrios', n: 'Barrios habitados', pide: 3, u: '', como: 'Pon la capilla de «Abrir barrio», en la familia «Barrios». Se abre cuando haya sitio para bastantes vecinos.' },
   { id: 'agua', n: 'Casas con agua', pide: 80, u: ' %', como: 'Fuentes: el agua llega por la calle, así que ponlas cerca de las casas que no la tienen.' },
   { id: 'dignas', n: 'Casas que ya no son chozas', pide: 60, u: ' %', como: 'Una choza sube a casa de adobe con agua cerca, y a casa de atrio con un templo cerca. El humo del taller lo impide.' },
   { id: 'calma', n: 'Barrios en revuelta', pide: 0, u: '', alReves: true, como: 'Un barrio se subleva si pasa un año sin algo que pide. Mira la hoja «Barrios».' }
@@ -73,7 +73,7 @@ function buscaPeticion(G, D) {
 }
 const COSAS = { alimento: 'comida', agua: 'agua', limpieza: 'limpieza', salud: 'un médico', trabajo: 'trabajo', cultura: 'una escuela', culto: 'un templo', orden: 'vigilancia' };
 const nomNec = id => COSAS[id];
-const PIEZAS = { alimento: 'un granero o un mercado', agua: 'una fuente', limpieza: 'una cloaca o unas termas', salud: 'un médico o unas termas', trabajo: 'un taller o un mercado', cultura: 'una escuela', culto: 'un templo', orden: 'una ronda nocturna' };
+const PIEZAS = { alimento: 'un granero o un mercado', agua: 'una fuente', limpieza: 'una cloaca o unos baños', salud: 'un médico o unos baños', trabajo: 'un taller o un mercado', cultura: 'una escuela', culto: 'un templo', orden: 'una ronda nocturna' };
 /* la petición abierta, dicha para la pantalla (null si no hay) */
 export function peticion(G) {
   const l = estado(G), p = l && l.pet; if (!p) return null; const { E } = est(G);

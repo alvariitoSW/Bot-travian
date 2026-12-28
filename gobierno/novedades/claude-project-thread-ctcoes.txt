@@ -1,0 +1,2 @@
+Construir Roma funciona sin conexión desde la primera vez, sin tener que jugarla antes con red.
+Construir Roma se juega también en el móvil: la ciudad a la vista, un panel cada vez y todo con el dedo.

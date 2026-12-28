@@ -12,7 +12,7 @@ import * as COMARCA from '../comarca.js';
 import { datosCiudad, remedioConSitio } from '../barrio-ui.js';
 import { preload, loadIndex } from '../gfx/units.js';
 import { preloadStatic, loadStaticIndex } from '../gfx/statics.js';
-import { CityView3D, cam, ponerCamara } from '../gfx/city3d.js';
+import { CityView3D, cam, ponerCamara, aPantalla } from '../gfx/city3d.js';
 import { montarMarco } from './marco.js';
 import * as L from '../lustro.js';
 
@@ -59,9 +59,20 @@ const guarda = () => { try { G.save(); } catch (e) { } };
 
 /* ---------- pantalla ---------- */
 const root = $('pc');
+/* PANTALLA ESTRECHA (28/12: el usuario lo abrió en el móvil y los paneles se montaban unos encima de otros). La ciudad queda a la vista y se abre
+   una sola cosa cada vez, desde abajo: las obras, la ciudad (la ficha y las cuatro hojas) o las metas. Con el dedo, tocar el suelo mueve la obra
+   y un botón la levanta. En ordenador no cambia nada. */
+const estrecha = matchMedia('(max-width: 1000px), (max-height: 520px)');
+const movil = () => LUS && estrecha.matches;
+let abierto = '';           // '', 'obras', 'panel' o 'metas'
+function abre(que) { abierto = que; root.dataset.abre = que; for (const b of pie.children) { const on = b.dataset.pie === (modo && que ? 'obras' : que); b.classList.toggle('on', on); b.setAttribute('aria-expanded', on); } if (que === 'panel') { panel._h = ''; pintaPanel(); } else if (LUS) vista.senala(null); }
+const pie = document.createElement('nav'); pie.id = 'pc-pie'; pie.setAttribute('aria-label', 'Construir y ver la ciudad');
+pie.innerHTML = '<button type="button" data-pie="obras">Construir</button><button type="button" data-pie="panel">Ciudad</button>';
+/* mirar un punto dejándolo en la parte de la ciudad que no tapa el panel de abajo */
+const mira = (x, z, d) => { const k = movil() && innerHeight > innerWidth ? (d || cam.d) * 0.3 : 0; vista.mirar(x + Math.sin(cam.az) * k, z + Math.cos(cam.az) * k, d); };
 const marco = montarMarco(root, { pantalla: 'ciudad', pantallas: !LUS, onMarca: LUS ? () => { guarda(); location.href = 'index.html'; } : null, onPasar: pasar, onPantalla: id => { if (id !== 'ciudad') otraPantalla(id); } });
 const host = $('pc-vista');
-const vista = new CityView3D(host, { planoBase: false, onSuelo: (x, y) => colocarAqui(x, y), onPick: (b, ed, g) => elegir(ed, g, b) });
+const vista = new CityView3D(host, { planoBase: false, onSuelo: (x, y) => colocarAqui(x, y), onPick: (b, ed, g, x, y) => elegir(ed, g, b, x, y) });
 window.CiudadPC = { vista, G };
 let minis = null;
 /* Construir Roma no usa ejércitos ni casas de otros pueblos: la vista carga sola lo que enseña y se abre antes (menos de la mitad de peso) */
@@ -131,10 +142,11 @@ function pintaTira() {
         (img ? '<img src="' + img + '" alt="">' : '<span class="sinimg">' + esc(P.nombre[0]) + '</span>') + '<b>' + esc(P.nombre) + (n ? ' <i>·\u00a0' + n + '</i>' : '') + '</b>' + (i ? '<small>' + esc(costeTxt(i.coste)) + ' · ' + esc(estTxt(i.est)) + '</small>' : '') + (no ? '<small class="no">' + esc(no) + '</small>' : '') +
         '<em>' + esc(P.que) + (P.fases && P.fases.length > 1 ? '. Se hace en ' + P.fases.length + ' fases' : '') + (civTxt(id) ? '. ' + civTxt(id, Math.max(0, ...E.edificios.filter(e => e.tipo === id).map(e => e.mejora || 0))) : '') + '</em></button>'; }).join('') + '</div>';
   }
+  if (movil() && familia < 0) h = '<p class="elige">¿Qué quieres construir?</p>' + h;
   if (tira._h !== h) { tira._h = h; tira.innerHTML = h; }
 }
 tira.addEventListener('click', e => {
-  const f = e.target.closest('[data-f]'); if (f) { familia = familia === +f.dataset.f ? -1 : +f.dataset.f; salir(); pintaTira(); return; }
+  const f = e.target.closest('[data-f]'); if (f) { familia = familia === +f.dataset.f && !movil() ? -1 : +f.dataset.f; salir(); if (movil()) abre('obras'); pintaTira(); return; }
   const p = e.target.closest('[data-pz]'); if (!p) return;
   if (p.getAttribute('aria-disabled')) { aviso(CI.EDIF[p.dataset.pz].nombre + ': ' + p.dataset.no, true); return; }
   empezar(p.dataset.pz);
@@ -145,6 +157,7 @@ tira.addEventListener('wheel', e => { const c = e.target.closest('.cartas'); if 
 /* ---------- colocar ---------- */
 function empezar(id, sitio) {
   if (!Eh()) return; modo = { id }; ficha = null; tip.hidden = true; vista.calor(G.mapaCalor(cid(), id));
+  if (movil()) { abre('panel'); if (!sitio) { sitio = G.mejorSitio(cid(), id); if (sitio) mira(sitio[0], sitio[1], Math.min(cam.d, 200)); } }      // con el dedo se empieza ya en el mejor sitio
   const g = sitio || vista.sueloEn(innerWidth / 2, innerHeight / 2) || [Eh().foro.x, Eh().foro.z]; mover(g[0], g[1]);
   pintaTira(); pintaPanel();
 }
@@ -162,14 +175,28 @@ function ponerEn(x, z) {
   aviso(modo.eid ? P.nombre + ': ya está en su nuevo sitio.' : P.nombre + ': obra en marcha.' + (r.obra ? ' Acaba en ' + estTxt(G.estaciones(r.obra.t1 - S().t)) + '.' : '')); guarda(); salir(); pintaTira(); pintaBarra(); return true;
 }
 function colocarAqui(px, py) {
-  if (!modo) return false; const g = vista.sueloEn(px, py); if (g) ponerEn(g[0], g[1]); return true;
+  if (!modo) return false; const g = vista.sueloEn(px, py); if (g) { if (movil()) mover(g[0], g[1]); else ponerEn(g[0], g[1]); } return true;
 }
-function salir() { modo = null; vista.ponerFantasma(null); vista.calor(null); pintaPanel(); }
+function salir() { if (modo && movil()) abre(''); modo = null; vista.ponerFantasma(null); vista.calor(null); pintaPanel(); }
 
 /* ---------- elegir con clic ---------- */
 function casaCerca(g, r = 12) { const E = Eh(); if (!E || !g) return null; let m = r, hit = null; for (const l of E.parcelas) { if (!l.casa || l.fuera) continue; const d = Math.hypot(l.x - g[0], l.z - g[1]); if (d < m) { m = d; hit = l; } } return hit; }
-function elegir(ed, g, b) {
+/* con el dedo se elige lo que se ve bajo él (el tejado, no el suelo de detrás). Casi todas las casas de Roma son decorado: si toca una de esas, la suya más cercana */
+function bajoDedo(x, y) {
+  const E = Eh(); if (!E || x === undefined) return null; let casa = null, dc = 280, ed = null, de = 40;
+  for (const l of E.parcelas) { if (!l.casa || l.fuera) continue; const p = aPantalla(l.x, l.z, 3), d = Math.hypot(p.x - x, p.y - y); if (p.ok && d < dc) { dc = d; casa = l; } }
+  for (const q of E.edificios) { const p = aPantalla(q.x, q.z, 4), d = Math.hypot(p.x - x, p.y - y); if (p.ok && d < de) { de = d; ed = q; } }
+  return ed && de <= dc ? { tipo: 'edif', id: ed.id, x: ed.x, z: ed.z } : casa ? { tipo: 'casa', id: casa.id, x: casa.x, z: casa.z, lejos: dc > 90 } : null;
+}
+function elegir(ed, g, b, px, py) {
   if (modo) return;
+  if (movil()) {
+    if (abierto && !ficha) { abre(''); return; }      // tocar la ciudad cierra lo que esté abierto
+    const q = b === 'foro' && !ed ? { tipo: 'foro', x: Eh().foro.x, z: Eh().foro.z } : ed ? { tipo: 'edif', id: ed.id, x: ed.x, z: ed.z } : bajoDedo(px, py);
+    ficha = q; if (q) mira(q.x, q.z, Math.min(cam.d, 200)); else aviso('Esas casas son de los alrededores. Toca más cerca del foro.');
+    if (q && q.lejos) aviso('Ahí solo hay alrededores. Esta es la casa más cercana de tu ciudad.');
+    abre(q ? 'panel' : ''); pintaPanel(); return;
+  }
   if (b === 'foro' && !ed) ficha = { tipo: 'foro' };
   else if (ed) ficha = { tipo: 'edif', id: ed.id };
   else { const l = casaCerca(g); ficha = l ? { tipo: 'casa', id: l.id } : null; }
@@ -231,7 +258,7 @@ function trozoForo() {
 }
 function trozoObras(c) {
   const n = G.huecosObra(c), l = c.obras || [];
-  return '<h3>Obras · ' + l.length + ' de ' + n + (n === 1 ? ' cuadrilla' : ' cuadrillas') + '</h3>' + (l.length ? '<ul class="lista">' + l.map(q => '<li><b>' + esc(obraNombre(q)) + '</b><span>' + esc(estTxt(G.estaciones(q.t1 - S().t))) + '</span></li>').join('') + '</ul>' : '<p>Ninguna en marcha. Elige una familia de obras abajo (teclas 1 a ' + FAMILIAS.length + ').</p>');
+  return '<h3>Obras · ' + l.length + ' de ' + n + (n === 1 ? ' cuadrilla' : ' cuadrillas') + '</h3>' + (l.length ? '<ul class="lista">' + l.map(q => '<li><b>' + esc(obraNombre(q)) + '</b><span>' + esc(estTxt(G.estaciones(q.t1 - S().t))) + '</span></li>').join('') + '</ul>' : '<p>Ninguna en marcha. ' + (movil() ? 'Toca «Construir».' : 'Elige una familia de obras abajo (teclas 1 a ' + FAMILIAS.length + ').') + '</p>');
 }
 function trozoMuralla() {
   const E = Eh(), m = G.murallaInfo(cid()), f = E.muralla.fase || 0, que = ['sin muralla', 'empalizada de madera', 'muralla de piedra'][f] || 'muralla de piedra con torres'; let h = '<h3>Muralla</h3>' + fila('Ahora', que);
@@ -275,7 +302,7 @@ function trozoCiudad() {
       h += '<button type="button" class="btn of" data-don="1"' + (ri.puedeDon ? '' : ' disabled') + '><b>Pedir: ' + esc(ri.don.n) + '</b><em>' + esc(ri.don.d) + ' · ' + ri.coste + ' de favor</em></button>' + (ri.marte ? '<p class="patio">El escudo de Marte guarda la ciudad.</p>' : ''); } } }
   if (!LUS) h += trozoMuralla();
   if (LUS) h += '<h3>Créditos</h3><p class="ayuda junto">Edificios y personajes: 0 A.D. © Wildfire Games (CC BY-SA 3.0), adaptados. Personajes de clase: generados con Meshy (CC BY-SA 3.0). Termas y acueducto: propios (CC BY-SA 3.0).</p>';
-  h += '<p class="ayuda">Pasa el ratón por una casa para ver qué le falta. Clic en una casa, un edificio o el foro para su ficha.</p>';
+  h += '<p class="ayuda">' + (movil() ? 'Toca una casa, un edificio o el foro para ver su ficha. Con dos dedos acercas y giras.' : 'Pasa el ratón por una casa para ver qué le falta. Clic en una casa, un edificio o el foro para su ficha.') + '</p>';
   return h;
 }
 
@@ -318,7 +345,7 @@ function trozoBarrios() {
     else if (te.coste) t += boton('data-techa="' + b.i + '"', 'Poner tejas contra el fuego', costeTxt(te.coste) + ' · ' + estTxt(G.estaciones(te.plazo)), te.motivo ? motivoTxt(te.motivo) + ' Cuesta ' + costeTxt(te.coste) + '.' : '', 'gris');
     return t + '</section>'; }).join('');
   const cr = E.abiertas.includes('compitum');
-  return h + '<p class="ayuda">' + (cr ? 'Para abrir otro barrio: tecla 1, «Abrir barrio».' : 'Otro barrio: ' + esc(abreTxt('compitum').replace(/^Se/, 'se')) + '.') + '</p>';
+  return h + '<p class="ayuda">' + (cr ? movil() ? 'Para abrir otro barrio: «Construir», «Barrios», «Abrir barrio».' : 'Para abrir otro barrio: tecla 1, «Abrir barrio».' : 'Otro barrio: ' + esc(abreTxt('compitum').replace(/^Se/, 'se')) + '.') + '</p>';
 }
 
 /* ---------- hoja «Gobierno»: impuestos, comida, fiestas, edicto y obras de los vecinos ---------- */
@@ -374,7 +401,7 @@ function trozoColocar() {
     '<button type="button" class="btn" data-mejor="1">Llévame al mejor sitio</button><div class="par">' + boton('data-aqui="1"', modo.eid ? 'Ponerlo aquí' : 'Levantarlo aquí', '', '', modo.vale ? '' : 'apagado') + boton('data-cancela="1"', 'Cancelar', '', '', 'gris') + '</div>' +      /* arriba: con la lista de dioses debajo, los botones quedaban fuera de la vista */
     '<ul class="razones">' + (modo.razones || []).slice(0, 5).map(r => '<li>' + esc(r) + '</li>').join('') + '</ul>' + (P.radio ? '<p class="ayuda junto">El círculo es su alcance.</p>' : '') +
     (modo.id === 'templo' && !modo.eid && !(G.rangoInfo(cid()) || { conTemplo: 1 }).conTemplo ? '<h3>¿A qué dios?</h3><p class="ayuda junto">Es para siempre. Si no eliges, será ' + (LUS ? 'Ceres' : 'Marte') + '.</p>' + trozoDioses(ciudad().dios) : '') +
-    '<p class="ayuda">Clic en el suelo para levantarlo · Esc para cancelar</p>';
+    (movil() ? '<p class="ayuda">Toca el suelo para probar otro sitio.</p>' : '<p class="ayuda">Clic en el suelo para levantarlo · Esc para cancelar</p>');
 }
 const HOJAS = [['resumen', 'Resumen', trozoCiudad], ['barrios', 'Barrios', trozoBarrios], ['gobierno', 'Gobierno', trozoGobierno], ['estacion', 'Estación', trozoEstacion]];
 function pintaPanel() {
@@ -386,18 +413,24 @@ function pintaPanel() {
   if (h && !modo) h = '<button type="button" class="volver" data-volver>← Volver</button>' + h;
   if (!h) { if (!modo) ficha = null; const v = cid() ? HOJAS.find(q => q[0] === hoja) || HOJAS[0] : HOJAS[0];
     h = (cid() ? '<nav class="hojas">' + HOJAS.map(q => '<button type="button" data-hoja="' + q[0] + '"' + (q === v ? ' class="on" aria-current="true"' : '') + '>' + q[1] + '</button>').join('') + '</nav>' : '') + v[2](); }
+  if (movil() && !modo) h = '<button type="button" class="cierra" data-cierra aria-label="Cerrar">✕</button>' + h;
+  root.classList.toggle('coloca', !!modo); root.classList.toggle('con-ficha', !!ficha && !modo);
+  if (movil() && !modo) { const q = ficha && abierto === 'panel' && E && (ficha.tipo === 'casa' ? E.parcelas : ficha.tipo === 'edif' ? E.edificios : []).find(w => w.id === ficha.id); vista.senala(q || null); }
   if (panel._h !== h) { const y = panel.scrollTop, k = modo ? 'modo' : ficha ? ficha.tipo + ficha.id : hoja, igual = panel._k === k; panel._k = k; panel._h = h; panel.innerHTML = h; panel.scrollTop = igual ? y : 0; }
 }
+/* el dios del templo es para siempre: con el dedo la elección queda debajo del panel, así que se pregunta antes de levantarlo */
+const faltaDios = () => modo.id === 'templo' && !modo.eid && modo.vale && !lus().dios && !(G.rangoInfo(cid()) || { conTemplo: 1 }).conTemplo;
+const preguntaDios = () => abreVentana({ titulo: '¿A qué dios?', texto: 'El templo será suyo para siempre.', botones: Object.keys(D.DIOSES).filter(k => k !== 'marte' && !(D.DIOSES[k].sea && !D.CITIES[cid()].sea)).map((k, i) => ({ t: D.DIOSES[k].n, d: D.FAVOR_DIOS.don[k] ? D.FAVOR_DIOS.don[k].d : '', pri: !i, fn: () => { cierraVentana(); if (modo && G.elegirDios(cid(), k)) { lus().dios = true; ponerEn(modo.x, modo.z); } } })).concat([{ t: 'Volver', fn: cierraVentana }]) });
 /* tras una orden: guardar y pintar otra vez lo que haya podido cambiar */
 function hecho(t, malo) { aviso(t, malo); guarda(); panel._h = ''; pintaPanel(); pintaTira(); pintaBarra(); pintaMetas(); }
 function ordenes(e) {
   const d = k => { const b = e.target.closest('[data-' + k + ']'); return b && !b.disabled ? b.dataset : null; }, id = cid(); let q, r;
   if ((q = d('hoja'))) { hoja = q.hoja; pintaPanel(); return true; }
   if ((q = d('ciudad'))) { elegida = q.ciudad; ficha = null; claveB = ''; panel._h = ''; pintaPanel(); pintaTira(); pintaBarra(); return true; }
-  if ((q = d('mira'))) { const [x, z, i] = q.mira.split(',').map(Number); vista.mirar(x, z, 120); ficha = { tipo: 'casa', id: i }; pintaPanel(); return true; }
+  if ((q = d('mira'))) { const [x, z, i] = q.mira.split(',').map(Number); mira(x, z, 120); ficha = { tipo: 'casa', id: i }; if (movil()) mira(x, z, 160); pintaPanel(); return true; }
   if ((q = d('ir'))) { guarda(); location.href = q.ir; return true; }
-  if (d('mejor')) { const s = G.mejorSitio(id, modo.id); if (!s) aviso('No hay ningún sitio libre para eso. Derriba o cambia de sitio algo.', true); else { vista.mirar(s[0], s[1]); mover(s[0], s[1]); } return true; }
-  if (d('aqui')) { ponerEn(modo.x, modo.z); return true; }
+  if (d('mejor')) { const s = G.mejorSitio(id, modo.id); if (!s) aviso('No hay ningún sitio libre para eso. Derriba o cambia de sitio algo.', true); else { mira(s[0], s[1]); mover(s[0], s[1]); } return true; }
+  if (d('aqui')) { if (movil() && faltaDios()) preguntaDios(); else ponerEn(modo.x, modo.z); return true; }
   if (d('cancela')) { salir(); pintaTira(); return true; }
   if ((q = d('mejora'))) { r = G.mejorarPieza(id, +q.mejora); hecho(r.ok ? 'Obra en marcha.' : motivoTxt(r.motivo), !r.ok); return true; }
   if ((q = d('mueve'))) { const x = Eh().edificios.find(p => p.id === +q.mueve); if (x) empezarMover(x); return true; }
@@ -417,15 +450,16 @@ function ordenes(e) {
   return false;
 }
 panel.addEventListener('click', e => {
+  if (e.target.closest('[data-cierra]')) { ficha = null; abre(''); return; }
   if (ordenes(e)) return;
   if (e.target.closest('[data-volver]')) { ficha = null; pintaPanel(); return; }
-  const dz = e.target.closest('[data-dios]'); if (dz) { const ok = G.elegirDios(cid(), dz.dataset.dios); aviso(ok ? D.DIOSES[dz.dataset.dios].n + ' será el dios patrón.' : 'No se puede cambiar.', !ok); guarda(); panel._h = ''; pintaPanel(); return; }
+  const dz = e.target.closest('[data-dios]'); if (dz) { const ok = G.elegirDios(cid(), dz.dataset.dios); if (ok && LUS) lus().dios = true; aviso(ok ? D.DIOSES[dz.dataset.dios].n + ' será el dios patrón.' : 'No se puede cambiar.', !ok); guarda(); panel._h = ''; pintaPanel(); return; }
   const dn = e.target.closest('[data-don]'); if (dn) { if (dn.disabled) return; const r = G.donDios(cid()); aviso(r.ok ? 'Concedido: ' + r.texto + '.' : r.motivo, !r.ok); guarda(); panel._h = ''; pintaPanel(); pintaBarra(); return; }
   const of = e.target.closest('[data-oficio]'); if (of) { if (of.disabled) return; const r = G.ponerOficio(cid(), +of.dataset.l, of.dataset.oficio); aviso(r.ok ? CI.OFICIOS[of.dataset.oficio].nombre + ' puesto en el patio.' : r.motivo, !r.ok); if (r.ok) { guarda(); } panel._h = ''; pintaPanel(); pintaBarra(); return; }
   const b = e.target.closest('[data-pon]'); if (!b || b.disabled) return;
   const x = +b.dataset.x, z = +b.dataset.z, id = b.dataset.pon, m = (b.dataset.justo && [x, z]) || CI.mejorSitio(Eh(), id, [x, z]) || G.mejorSitio(cid(), id);
   if (!m) { aviso('No hay ningún sitio libre cerca para eso.', true); return; }
-  vista.mirar(m[0], m[1]); familia = FAMILIAS.findIndex(f => f[1].includes(id)); empezar(id, m);
+  mira(m[0], m[1]); familia = FAMILIAS.findIndex(f => f[1].includes(id)); empezar(id, m);
 });
 
 /* ---------- ratón encima ---------- */
@@ -441,6 +475,8 @@ vista.cv.addEventListener('pointermove', e => {
     (s.humo ? '<span class="no">✗ humo del taller</span>' : '') + '<small>Clic: ver la casa</small>';
   tip.hidden = false; const r = root.getBoundingClientRect(); const tope = panel.getBoundingClientRect().left - r.left - (tip.offsetWidth || 260) - 12, x = e.clientX - r.left + 18; tip.style.left = (x > tope ? e.clientX - r.left - (tip.offsetWidth || 260) - 18 : x) + 'px'; tip.style.top = Math.max(84, e.clientY - r.top - 20) + 'px';
 });
+/* con el dedo, el navegador repite el toque como un clic: caía en el panel recién abierto y lo cambiaba */
+vista.cv.addEventListener('touchend', e => { if (movil() && e.cancelable) e.preventDefault(); }, { passive: false });
 vista.cv.addEventListener('pointerleave', () => { tip.hidden = true; });
 
 /* ---------- teclado ---------- */
@@ -448,8 +484,8 @@ const teclas = new Set();
 addEventListener('keydown', e => {
   if (e.target && /INPUT|TEXTAREA/.test(e.target.tagName)) return;
   if (e.ctrlKey || e.metaKey || e.altKey) return;
-  if (e.key >= '1' && e.key <= String(FAMILIAS.length)) { const i = +e.key - 1; familia = familia === i ? -1 : i; salir(); pintaTira(); return; }
-  if (e.key === 'Escape') { if (ventana) cierraVentana(); else if (modo) salir(); else if (ficha) { ficha = null; pintaPanel(); } else { familia = -1; pintaTira(); } return; }
+  if (e.key >= '1' && e.key <= String(FAMILIAS.length)) { const i = +e.key - 1; familia = familia === i ? -1 : i; salir(); if (movil()) abre(familia < 0 ? '' : 'obras'); pintaTira(); return; }
+  if (e.key === 'Escape') { if (ventana) cierraVentana(); else if (modo) salir(); else if (ficha) { ficha = null; pintaPanel(); } else { familia = -1; if (movil()) abre(''); pintaTira(); } return; }
   if (e.code === 'Space') { e.preventDefault(); if (!e.repeat && !ventana) pasar(); return; }      // una pulsación, una estación (mantenerla pasaba años)
   teclas.add(e.code);
 });
@@ -465,14 +501,26 @@ function moverCamara(dt) {
 }
 
 /* ---------- pasar la estación ---------- */
+/* pantalla estrecha: la hoja «Estación» está cerrada, así que lo grave (una revuelta, una promesa) se dice en una ventana */
+const enRevuelta = () => { const E = Eh(), m = (ciudad() && ciudad().nec || {}).mem || {}; return E ? E.barrios.map((b, i) => m[i] && m[i].revuelta ? i : -1).filter(i => i >= 0) : []; };
+let revueltas = null;
+function cuentaGrave(di) {
+  const hoy = enRevuelta(), antes = revueltas || []; revueltas = hoy; if (!LUS || !movil() || lus().fin) return;
+  const dicho = di.filter(q => q.aviso), malo = dicho.some(q => q.k === 'bad'), otros = hoy.filter(i => !antes.includes(i)).map(i => Eh().barrios[i].nombre).filter(n => !dicho.some(q => q.x.includes(n)));
+  const t = dicho.map(q => q.x).concat(otros.map(n => n + ' se subleva: lleva demasiado tiempo sin algo que pide.')); if (!t.length) return;
+  const rev = malo || otros.length; abreVentana({ titulo: rev ? 'Un barrio se subleva' : 'Promesa cumplida', texto: t.join(' '), nota: rev ? 'Mientras dure no paga impuestos, y el censo lo cuenta en contra.' : '',
+    botones: (rev ? [{ t: 'Ver cómo calmarlo', pri: true, fn: () => { hoja = 'barrios'; ficha = null; cierraVentana(); abre('panel'); } }] : []).concat([{ t: 'Seguir', pri: !rev, fn: cierraVentana }]) });
+}
 function pasar() {
-  const s = S(); if (modo) salir();
+  const s = S(); if (modo) salir(); if (movil()) abre('');
   if (s.over) { aviso('La partida ha terminado.', true); return; }
   if (pintaSuceso()) { marco.avisaSuceso(); return; }      /* primero se decide el suceso; el sello no se apaga */
-  const antes = Eh() ? Eh().abiertas.slice() : []; let ok = false; try { ok = G.pasarEstacion(); } catch (e) { console.error(e); } if (LUS && ok) { const di = L.cerrarEstacion(G); lus().diario = di; } aMedias = LUS && !ok; guarda();
+  const lleno = () => G.disponible('materiales') >= G.capDe('materiales'), yaLleno = lleno(); if (!revueltas) revueltas = enRevuelta(); let di = [];
+  const antes = Eh() ? Eh().abiertas.slice() : []; let ok = false; try { ok = G.pasarEstacion(); } catch (e) { console.error(e); } if (LUS && ok) { di = L.cerrarEstacion(G); lus().diario = di; } aMedias = LUS && !ok; guarda();
   nuevas = Eh() ? Eh().abiertas.filter(id => !antes.includes(id) && CI.EDIF[id] && !FUERA.includes(id) && (!LUS || FAMILIAS.some(f => f[1].includes(id)))) : [];
-  if (!aMedias) aviso(ok ? G.estacion(S().t) + ' de ' + G.yearOf(S().t) + ' a. C.' + (nuevas.length ? ' Ya puedes construir: ' + nuevas.map(id => CI.EDIF[id].nombre.toLowerCase()).join(', ') + '.' : '') : 'La estación no ha pasado entera: hay algo por decidir.', !ok);
+  if (!aMedias) aviso(ok ? G.estacion(S().t) + ' de ' + G.yearOf(S().t) + ' a. C.' + (nuevas.length ? ' Ya puedes construir: ' + nuevas.map(id => CI.EDIF[id].nombre.toLowerCase()).join(', ') + '.' : '') + (movil() && !yaLleno && lleno() ? ' Almacén lleno: los materiales que entren se pierden.' : '') : 'La estación no ha pasado entera: hay algo por decidir.', !ok);
   if (ok && !ficha && hoja === 'resumen') hoja = 'estacion';
+  if (ok) cuentaGrave(di);
   panel._h = ''; pintaPanel(); pintaTira(); pintaBarra(); pintaMetas(); pintaSuceso();
 }
 
@@ -526,10 +574,10 @@ const otra = () => { L.empezar(G); guarda(); location.reload(); };
 const valorMeta = m => m.v + m.u, pideMeta = m => m.alReves ? 'ninguno' : m.pide + m.u;
 const metasBox = document.createElement('section'); metasBox.id = 'pc-metas'; metasBox.setAttribute('aria-label', 'Lo que mirarán los censores'); if (LUS) root.append(metasBox);
 function pista(l) {
-  const c = ciudad(), E = Eh(); if (l.n > 3) return '';
-  if (l.n === 0) return c.obras.length ? 'Obra en marcha. Pon otra si puedes, o pulsa Espacio para pasar la estación.' : 'Empieza por el agua: pulsa la tecla 2, elige la fuente y ponla junto a las casas.';
-  if (l.n === 1) return 'Mira la hoja «Barrios», a la derecha: dice qué falta y dónde ponerlo.';
-  return E.edificios.some(e => e.tipo === 'templo') ? 'Pasa el ratón por una casa: verás qué le falta para mejorar.' : 'Con agua y un templo cerca, las chozas se convierten en casas.';
+  const c = ciudad(), E = Eh(), t = movil(); if (l.n > 3) return '';
+  if (l.n === 0) return c.obras.length ? 'Obra en marcha. Pon otra si puedes, o ' + (t ? 'toca «Pasar estación».' : 'pulsa Espacio para pasar la estación.') : t ? 'Empieza por el agua: toca «Construir», «Agua y salud» y la fuente.' : 'Empieza por el agua: pulsa la tecla 2, elige la fuente y ponla junto a las casas.';
+  if (l.n === 1) return t ? 'Toca «Ciudad» y luego «Barrios»: dice qué falta y dónde ponerlo.' : 'Mira la hoja «Barrios», a la derecha: dice qué falta y dónde ponerlo.';
+  return E.edificios.some(e => e.tipo === 'templo') ? t ? 'Toca una casa: verás qué le falta. Con dos dedos acercas y giras.' : 'Pasa el ratón por una casa: verás qué le falta para mejorar.' : 'Con agua y un templo cerca, las chozas se convierten en casas.';
 }
 function pintaMetas() {
   const l = lus(); if (!l || !Eh()) return; const m = L.medir(G, datosBarrios()), p = L.peticion(G), mr = marca(); let h;
@@ -540,9 +588,13 @@ function pintaMetas() {
   if (p && p.hasta) h += '<p class="promesa">Prometido: ' + esc(p.cosa) + ' a ' + esc(p.barrio) + '. ' + (p.quedan === 1 ? 'Queda ' : 'Quedan ') + nEst(p.quedan) + '.</p>';
   const t = !l.fin && pista(l); if (t) h += '<p class="pista">' + esc(t) + '</p>';
   if (l.fin) h += '<button type="button" class="btn" data-otra="1">Empezar otra Roma</button>';
+  /* pantalla estrecha: una tira con las cuatro medidas; al tocarla se abre la tarjeta entera */
+  if (movil()) { const v = m.metas.filter(q => q.ok).length;
+    h = '<button type="button" class="tirita" data-metas aria-expanded="' + (abierto === 'metas') + '"><b>' + (l.fin ? 'Roma sigue' : 'Censo en ' + nEst(m.quedan)) + '</b><span>' + v + ' de 4 metas</span>' + m.metas.map(q => '<i class="' + (q.ok ? 'ok' : 'no') + '"><em>' + esc({ barrios: 'Barrios', agua: 'Agua', dignas: 'Casas', calma: 'Calma' }[q.id]) + '</em><small>' + (q.alReves ? (q.ok ? '✓' : q.v) : q.v + '/' + q.pide) + '</small></i>').join('') + '</button>' +
+      (p && p.hasta ? '<p class="pista corta">Prometido: ' + esc(p.cosa) + ' a ' + esc(p.barrio) + '. ' + (p.quedan === 1 ? 'Queda ' : 'Quedan ') + nEst(p.quedan) + '.</p>' : t ? '<p class="pista corta">' + esc(t) + '</p>' : '') + '<div class="cuerpo">' + h + '</div>'; }
   if (metasBox._h !== h) { metasBox._h = h; metasBox.innerHTML = h; }
 }
-metasBox.addEventListener('click', e => { if (e.target.closest('[data-otra]')) { preguntaOtra(); return; } const b = e.target.closest('[data-meta]'); if (b) aviso(L.METAS.find(m => m.id === b.dataset.meta).como); });
+metasBox.addEventListener('click', e => { if (e.target.closest('[data-metas]')) { abre(abierto === 'metas' ? '' : 'metas'); return; } if (e.target.closest('[data-otra]')) { preguntaOtra(); return; } const b = e.target.closest('[data-meta]'); if (b) aviso(L.METAS.find(m => m.id === b.dataset.meta).como); });
 const preguntaOtra = () => abreVentana({ titulo: 'Empezar otra Roma', texto: 'La Roma que tienes ahora se pierde. Tu mejor censo se guarda.', botones: [{ t: 'Seguir con esta', pri: true, fn: cierraVentana }, { t: 'Empezar otra', fn: otra }] });
 function trozoFamilias() {
   if (!lus()) return ''; const fs = L.familias(G, datosBarrios());
@@ -573,6 +625,7 @@ function sucesoCenso(f) {
 function encuadra() {
   const E = Eh(); if (!E) return; mirada = cid(); const l = E.parcelas.filter(q => q.casa && !q.fuera); if (!l.length) return;
   const x = l.reduce((a, q) => a + q.x, 0) / l.length, z = l.reduce((a, q) => a + q.z, 0) / l.length, r = Math.max(60, ...l.map(q => Math.hypot(q.x - x, q.z - z))), d = Math.min(620, Math.max(230, r * 2.3));
+  if (movil()) { vista.mirar(x, z, d); return; }
   vista.mirar(x + Math.cos(cam.az) * d * 0.09, z - Math.sin(cam.az) * d * 0.09, d);
 }
 
@@ -582,13 +635,27 @@ function bucle(now) {
   const dt = Math.min(0.1, (now - t0) / 1000); t0 = now;
   moverCamara(dt);
   const s = S(); if (cid()) vista.update(s.cities[cid()], cid(), null, now / 1000);
-  if (cid() && cid() !== mirada && vista.listo) encuadra();
+  pintaCarga(now); if (cid() && cid() !== mirada && vista.listo) encuadra();
   if (++cuenta % 15 === 0) { pintaBarra(); pintaTira(); pintaMetas(); pintaSuceso(); if (!modo && cuenta % 60 === 0) pintaPanel(); }
   requestAnimationFrame(bucle);
 }
-addEventListener('resize', () => vista.resize());
+/* mientras bajan los edificios se dice, con lo que falta; si la conexión se corta, se puede volver a intentar */
+const carga = document.createElement('div'); carga.id = 'pc-carga'; carga.setAttribute('role', 'status'); if (LUS) root.append(carga);
+const PIEZAS = window.PIEZAS || 105; let traidas = -1, ultimaPieza = 0;
+function pintaCarga(now) {
+  if (!LUS || carga.hidden) return; if (vista.listo && !vista.fallo) { carga.hidden = true; carga.innerHTML = ''; return; }
+  const n = performance.getEntriesByType('resource').filter(r => /\/assets\//.test(r.name)).length + (window.traido ? window.traido() : 0); if (n !== traidas) { traidas = n; ultimaPieza = now; }
+  const mal = vista.fallo || now - ultimaPieza > 45000, p = Math.min(99, Math.round(100 * n / PIEZAS));
+  const h = mal ? '<b>La ciudad no termina de llegar</b><span>Parece la conexión. Tu partida está guardada.</span><button type="button" class="btn">Probar otra vez</button>' : '<b>Levantando la ciudad</b><span>' + p + ' %</span><div class="medida falta"><i style="width:' + p + '%"></i></div>';
+  if (carga._h !== h) { carga._h = h; carga.innerHTML = h; }
+}
+carga.addEventListener('click', e => { if (e.target.closest('button')) { guarda(); location.reload(); } });
+pie.addEventListener('click', e => { const b = e.target.closest('[data-pie]'); if (!b) return; const q = b.dataset.pie, cierra = abierto === q; if (modo) salir(); ficha = null; abre(cierra ? '' : q); pintaTira(); });
+if (LUS) root.append(pie);
+const mide = () => { root.classList.toggle('movil', movil()); if (!movil() || !abierto) abre(''); panel._h = ''; pintaPanel(); pintaTira(); pintaMetas(); vista.resize(); };
+addEventListener('resize', mide);
 if (LUS) { root.classList.add('roma'); document.title = 'Construir Roma'; if (NUEVA && partida && L.estado(G)) preguntaOtra(); }      // «Empezar de nuevo» en la portada: se pregunta antes de borrar
-pintaBarra(); pintaTira(); pintaPanel(); pintaMetas();
+pintaBarra(); pintaTira(); pintaPanel(); pintaMetas(); mide();
 requestAnimationFrame(bucle);
 /* para las pruebas de navegador: abrir la ficha de una casa o pieza sin apuntar con el ratón */
 window.ciudadPC = { L, S, hoja: h => { hoja = h; ficha = null; panel._h = ''; pintaPanel(); }, ficha: (tipo, id) => { ficha = { tipo, id }; panel._h = ''; pintaPanel(); } };
