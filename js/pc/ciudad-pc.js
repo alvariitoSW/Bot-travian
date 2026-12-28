@@ -44,7 +44,8 @@ if (LUS) delete RECS.hierro;
 
 /* ---------- partida ---------- */
 let partida = false; if (LUS) G.claveGuardado(L.CLAVE);
-try { partida = !(LUS && /[?&]nueva\b/.test(location.search)) && G.load(); } catch (e) { partida = false; }
+const NUEVA = LUS && /[?&]nueva\b/.test(location.search);
+try { partida = G.load(); } catch (e) { partida = false; }
 if (LUS) { if (!partida || !L.estado(G)) { L.empezar(G); try { G.save(); } catch (e) { } } if (location.search) history.replaceState(null, '', location.pathname); }      // sin el «?nueva»: recargar no borra la partida
 else if (!partida || !G.state) G.newGame('Lucio Cornelio Escipión', 'mediterraneo', {});
 const lus = () => LUS ? L.estado(G) : null;
@@ -309,7 +310,7 @@ function trozoBarrios() {
     const nv = CI.nivelBarrio(E, b.i); t += '<div class="fila"><span>Sus casas</span><b>' + (nv.falta ? 'suben con ' + esc(nv.falta.replace(/ \(.*/, '')) : 'tienen lo que piden') + '</b></div>';
     const r = consejo(b), nec = r && NEC.NECESIDADES.find(n => n.id === r.necesidad).nombre.toLowerCase(), haceObra = r && ciudad().obras.some(q => q.pieza === r.tipoJuego && !q.eid);
     const sube = nv.falta ? { agua: 'fuente', templo: 'templo', mercado: 'mercado' }[nv.falta.split(' ')[0]] : null;      // lo que hace subir de nivel a sus casas, si no es ya el consejo de abajo
-    if (sube && !(r && r.tipoJuego === sube)) t += botonPon(sube, b.x, b.z);
+    if (sube && !(r && r.tipoJuego === sube) && !(LUS && sube === 'mercado')) t += botonPon(sube, b.x, b.z);
     if (r) t += '<p class="estado">Lo que más ayuda ahora: ' + esc(CI.EDIF[r.tipoJuego].nombre.toLowerCase()) + '. Daría ' + esc(nec) + ' a ' + r.casas + (r.casas === 1 ? ' casa.' : ' casas.') + (haceObra ? ' Ya hay una en obra: espera a que acabe.' : '') + '</p>' + botonPon(r.tipoJuego, r.sitio[0], r.sitio[1], true);
     else t += '<p class="estado">' + (b.ficha.necesidades.every(n => n.estado === 'cubierta') ? 'Lo tiene todo.' : 'Otras cosas que pide y hoy no se le pueden dar:') + '</p>' + porque(b);
     const te = G.techoInfo(cid(), b.i);
@@ -326,7 +327,7 @@ function trozoGobierno() {
   const c = ciudad(); if (!c) return trozoCiudad(); const f = G.felicidadMotivos(c);
   const op = (attr, on, t, d, no) => '<button type="button" class="op' + (on ? ' on' : '') + '" ' + attr + (on ? ' aria-pressed="true"' : '') + (no && !on ? ' disabled' : '') + '><b>' + esc(t) + '</b><em>' + esc(no && !on ? no : d) + '</em></button>';
   let h = '<h2>Gobierno</h2><div class="medida ' + (f.total >= 60 ? 'bien' : f.total >= D.FELICIDAD_MIN_CRECER ? 'falta' : 'mal') + '"><i style="width:' + f.total + '%"></i><span>Felicidad ' + f.total + ' de 100</span></div>';
-  h += '<ul class="lista"><li><b>De partida</b><span>' + f.base + '</span></li>' + f.motivos.map(m => '<li><b>' + esc(m.t) + '</b><span class="' + (m.d < 0 ? 'neg' : 'pos') + '">' + signo(m.d) + '</span></li>').join('') + '</ul><p class="ayuda">Por debajo de ' + D.FELICIDAD_MIN_CRECER + ' no llega gente nueva.</p>';
+  h += '<ul class="lista"><li><b>De partida</b><span>' + f.base + '</span></li>' + f.motivos.map(m => '<li><b>' + esc(LUS && m.t === 'Es municipio' ? 'Derechos de ciudadanía' : m.t) + '</b><span class="' + (m.d < 0 ? 'neg' : 'pos') + '">' + signo(m.d) + '</span></li>').join('') + '</ul><p class="ayuda">Por debajo de ' + D.FELICIDAD_MIN_CRECER + ' no llega gente nueva.</p>';
   h += '<h3>Impuestos</h3><div class="ops">' + ['bajo', 'normal', 'alto'].map(k => { const I = D.IMPUESTOS[k]; return op('data-imp="' + k + '"', (c.imp || 'normal') === k, { bajo: 'Bajos', normal: 'Normales', alto: 'Altos' }[k], 'Cobras el ' + Math.round(I.mult * 100) + '\u00a0%' + (I.f ? ' · felicidad ' + signo(I.f) : '')); }).join('') + '</div>';
   h += '<h3>Comida</h3><div class="ops">' + Object.keys(D.RACION).map(k => { const R = D.RACION[k]; return op('data-rac="' + k + '"', (c.rac || 'normal') === k, R.n, R.f ? 'Gasta un ' + Math.round((1 - R.grano) * 100) + '\u00a0% menos · felicidad ' + signo(R.f) : R.d); }).join('') + '</div>';
   h += '<h3>Fiestas</h3>' + ['ofrenda', 'juegos'].map(k => { const F = D.FIESTAS[k], i = G.fiestaInfo(cid(), k); return boton('data-fiesta="' + k + '"', F.n, 'Felicidad ' + signo(F.fel) + ' durante una estación · ' + (i.pago ? costeTxt(i.pago) : ''), i.activa ? 'Ya se celebra: el pueblo lo agradece.' : i.motivo ? i.motivo + (i.reposo ? '' : k === 'juegos' ? ' Cuestan ' + mil(i.coste) + ' denarios.' : '') : ''); }).join('');
@@ -366,13 +367,13 @@ function trozoEstacion() {
   const lista = (t, l) => l && l.length ? '<h3>' + t + '</h3><ul class="diario">' + l.map(x => '<li class="' + (x.k || '') + '">' + esc(sinIcono(typeof x === 'string' ? x : x.x || x.t || '')) + '</li>').join('') + '</ul>' : '';
   return h + lista('Ha terminado', k.acaba) + lista('Ha pasado', k.pasa) + lista('Terminará en la próxima', G.proximas());
 }
-const trozoDioses = sel => '<div class="dioses">' + Object.keys(D.DIOSES).filter(k => !(D.DIOSES[k].sea && !D.CITIES[cid()].sea)).map(k => '<button type="button" class="btn dio' + (sel === k ? ' sel' : '') + '" data-dios="' + k + '"><b>' + esc(D.DIOSES[k].n) + '</b><em>' + esc(D.FAVOR_DIOS.don[k] ? D.FAVOR_DIOS.don[k].d : '') + '</em></button>').join('') + '</div>';
+const trozoDioses = sel => '<div class="dioses">' + Object.keys(D.DIOSES).filter(k => !(LUS && k === 'marte') && !(D.DIOSES[k].sea && !D.CITIES[cid()].sea)).map(k => '<button type="button" class="btn dio' + (sel === k ? ' sel' : '') + '" data-dios="' + k + '"><b>' + esc(D.DIOSES[k].n) + '</b><em>' + esc(D.FAVOR_DIOS.don[k] ? D.FAVOR_DIOS.don[k].d : '') + '</em></button>').join('') + '</div>';
 function trozoColocar() {
   const P = CI.EDIF[modo.id], col = modo.vale ? CI.color(modo.nota) : 'rojo', i = modo.eid ? null : G.piezaInfo(cid(), modo.id);
   return '<h2>' + esc(P.nombre) + '</h2><div class="sub">' + (modo.eid ? 'Cambiar de sitio · gratis' : i ? esc(costeTxt(i.coste)) + ' · ' + esc(estTxt(i.est)) : '') + '</div><p class="sitio ' + col + '">' + (modo.vale ? { verde: 'Buen sitio', ocre: 'Sitio regular', rojo: 'Mal sitio' }[col] : 'Aquí no se puede') + '</p>' +
+    '<button type="button" class="btn" data-mejor="1">Llévame al mejor sitio</button><div class="par">' + boton('data-aqui="1"', modo.eid ? 'Ponerlo aquí' : 'Levantarlo aquí', '', '', modo.vale ? '' : 'apagado') + boton('data-cancela="1"', 'Cancelar', '', '', 'gris') + '</div>' +      /* arriba: con la lista de dioses debajo, los botones quedaban fuera de la vista */
     '<ul class="razones">' + (modo.razones || []).slice(0, 5).map(r => '<li>' + esc(r) + '</li>').join('') + '</ul>' + (P.radio ? '<p class="ayuda junto">El círculo es su alcance.</p>' : '') +
-    (modo.id === 'templo' && !modo.eid && !(G.rangoInfo(cid()) || { conTemplo: 1 }).conTemplo ? '<h3>¿A qué dios?</h3><p class="ayuda junto">Es para siempre. Si no eliges, será Marte.</p>' + trozoDioses(ciudad().dios) : '') +
-    '<button type="button" class="btn" data-mejor="1">Llévame al mejor sitio</button><div class="par">' + boton('data-aqui="1"', modo.eid ? 'Ponerlo aquí' : 'Levantarlo aquí', '', '', modo.vale ? '' : 'apagado') + boton('data-cancela="1"', 'Cancelar', '', '', 'gris') + '</div>' +
+    (modo.id === 'templo' && !modo.eid && !(G.rangoInfo(cid()) || { conTemplo: 1 }).conTemplo ? '<h3>¿A qué dios?</h3><p class="ayuda junto">Es para siempre. Si no eliges, será ' + (LUS ? 'Ceres' : 'Marte') + '.</p>' + trozoDioses(ciudad().dios) : '') +
     '<p class="ayuda">Clic en el suelo para levantarlo · Esc para cancelar</p>';
 }
 const HOJAS = [['resumen', 'Resumen', trozoCiudad], ['barrios', 'Barrios', trozoBarrios], ['gobierno', 'Gobierno', trozoGobierno], ['estacion', 'Estación', trozoEstacion]];
@@ -564,7 +565,7 @@ function sucesoCenso(f) {
   return { titulo: f.titulo, texto: f.texto, clase: 'censo ' + (f.gana ? 'gana' : 'pierde'),
     html: '<div class="cuenta-censo"><b>' + mil(f.vecinos) + '</b><span>vecinos en ' + f.casas + ' casas</span></div><ul class="actas">' + f.metas.map(m => '<li class="' + (m.ok ? 'ok' : 'no') + '"><i>' + (m.ok ? '✓' : '✗') + '</i><span>' + esc(m.n) + '</span><b>' + esc(valorMeta(m)) + '</b><small>pedían ' + esc(pideMeta(m)) + '</small></li>').join('') + '</ul>' +
       '<div class="tres">' + f.fam.map(q => '<div><b>' + esc(q.n) + '</b><span>' + esc(q.casa) + (q.agua ? ', con agua' : ', sin agua') + '</span></div>').join('') + '</div>',
-    nota: (peor ? 'La próxima vez: ' + peor.como.replace(/^./, x => x.toLowerCase()) + ' ' : '') + (nueva ? 'Es tu mejor censo hasta hoy.' : mr ? 'Tu mejor censo: ' + mr.k + ' de 4, con ' + mil(mr.vecinos) + ' vecinos.' : ''),
+    nota: (peor ? 'La próxima vez: ' + peor.como.replace(/^./, x => x.toLowerCase()) + ' ' : '') + (nueva && f.k ? 'Es tu mejor censo hasta hoy.' : mr ? 'Tu mejor censo: ' + mr.k + ' de 4, con ' + mil(mr.vecinos) + ' vecinos.' : ''),
     botones: [{ t: 'Empezar otra Roma', pri: true, fn: otra }, { t: 'Seguir con esta', fn: () => { lus().libre = true; guarda(); pintaMetas(); pintaSuceso(); } }] };
 }
 
@@ -586,7 +587,7 @@ function bucle(now) {
   requestAnimationFrame(bucle);
 }
 addEventListener('resize', () => vista.resize());
-if (LUS) { root.classList.add('roma'); document.title = 'Construir Roma'; }
+if (LUS) { root.classList.add('roma'); document.title = 'Construir Roma'; if (NUEVA && partida && L.estado(G)) preguntaOtra(); }      // «Empezar de nuevo» en la portada: se pregunta antes de borrar
 pintaBarra(); pintaTira(); pintaPanel(); pintaMetas();
 requestAnimationFrame(bucle);
 /* para las pruebas de navegador: abrir la ficha de una casa o pieza sin apuntar con el ratón */

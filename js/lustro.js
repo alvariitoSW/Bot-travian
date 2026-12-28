@@ -32,6 +32,7 @@ export function empezar(G, nombre = 'Cayo Publicio') {
   const s = G.state; s.reglas = { ...REGLAS };
   for (const r of ['denarios', 'materiales', 'grano']) { s.alm[r] = Math.round(INICIO * ((s.alm[r] || 0) + (s.res[r] || 0))); s.res[r] = 0; }
   if (s.inv && s.inv.hechas) s.inv.hechas.griego = 0;      // la escuela no espera a una pantalla que aquí no existe
+  s.cities[CID].dios = 'ceres';      // si no se elige otro al levantar el templo (Marte solo da moral a las tropas)
   { const m = G.ciudadE(CID).edificios.find(e => e.tipo === 'mina'); if (m) G.derribarPieza(CID, m.id); }      // el hierro es cosa de la guerra (y su mástil parecía una cruz cristiana)
   s.lustro = { v: 1, n: 0, intro: true, fam: [], pet: null, dichas: 0, cumplidas: 0, faltas: 0, fin: null, libre: false };
   repartir(G); return s.lustro;
@@ -108,7 +109,7 @@ export function censo(G) {
   const D = datos(G), m = medir(G, D), l = estado(G), k = m.cumplidas, gana = k >= GANA;
   const t = gana ? ['Roma aprueba', 'Los censores no encuentran nada que reprochar. Roma ha crecido y su gente vive mejor que hace cinco años.']
     : k === 3 ? ['Por muy poco', 'A los censores solo les falla una cosa, pero esa cosa basta. Roma ha crecido; no lo suficiente.']
-    : k === 2 ? ['Roma se queda a medias', 'Los censores ven obras empezadas y demasiadas promesas por cumplir. No te vuelven a elegir.']
+    : k === 2 ? ['Roma se queda a medias', 'Los censores ven la mitad hecha y la otra mitad por hacer. No te vuelven a elegir.']
     : ['Los censores te reprueban', 'Roma ha pasado cinco años sin que nadie se ocupe de ella. Otro tendrá que hacerlo.'];
   return { gana, k, titulo: t[0], texto: t[1], metas: m.metas.map(q => ({ id: q.id, n: q.n, v: q.v, pide: q.pide, u: q.u, ok: q.ok, alReves: !!q.alReves, como: q.como })), vecinos: m.vecinos, casas: m.casas,
     fam: familias(G, D).map(f => ({ n: f.n, of: f.of, casa: f.ruina ? 'Casa en ruinas' : f.casa, agua: f.agua, nivel: f.nivel })), dichas: l.dichas, cumplidas: l.cumplidas };
