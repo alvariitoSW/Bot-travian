@@ -63,8 +63,9 @@ const host = $('pc-vista');
 const vista = new CityView3D(host, { planoBase: false, onSuelo: (x, y) => colocarAqui(x, y), onPick: (b, ed, g) => elegir(ed, g, b) });
 window.CiudadPC = { vista, G };
 let minis = null;
-loadIndex().then(idx => preload(Object.keys(idx))).catch(() => { });
-loadStaticIndex().then(idx => preloadStatic(Object.keys(idx).filter(k => !k.startsWith('__')))).catch(() => { });
+/* Construir Roma no usa ejércitos ni casas de otros pueblos: la vista carga sola lo que enseña y se abre antes (menos de la mitad de peso) */
+if (!LUS) loadIndex().then(idx => preload(Object.keys(idx))).catch(() => { });
+if (!LUS) loadStaticIndex().then(idx => preloadStatic(Object.keys(idx).filter(k => !k.startsWith('__')))).catch(() => { });
 
 const panel = $('pc-panel'), tip = $('pc-tip'), tira = $('pc-tira'), toast = $('pc-aviso');
 let modo = null;            // { id, x, z, vale, nota, razones } mientras se coloca
@@ -272,6 +273,7 @@ function trozoCiudad() {
     else { h += '<h3>Dios patrón · ' + esc(ri.diosN) + '</h3><div class="favor"><i style="width:' + Math.round(100 * ri.favor / ri.tope) + '%"></i><span>Favor ' + ri.favor + ' de ' + ri.tope + '</span></div>';
       h += '<button type="button" class="btn of" data-don="1"' + (ri.puedeDon ? '' : ' disabled') + '><b>Pedir: ' + esc(ri.don.n) + '</b><em>' + esc(ri.don.d) + ' · ' + ri.coste + ' de favor</em></button>' + (ri.marte ? '<p class="patio">El escudo de Marte guarda la ciudad.</p>' : ''); } } }
   if (!LUS) h += trozoMuralla();
+  if (LUS) h += '<h3>Créditos</h3><p class="ayuda junto">Edificios y personajes: 0 A.D. © Wildfire Games (CC BY-SA 3.0), adaptados. Personajes de clase: generados con Meshy (CC BY-SA 3.0). Termas y acueducto: propios (CC BY-SA 3.0).</p>';
   h += '<p class="ayuda">Pasa el ratón por una casa para ver qué le falta. Clic en una casa, un edificio o el foro para su ficha.</p>';
   return h;
 }
