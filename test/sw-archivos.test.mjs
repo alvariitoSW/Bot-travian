@@ -8,7 +8,7 @@ const sw = readFileSync(join(R, 'sw.js'), 'utf8');
 const files = new Set([...sw.matchAll(/'([^']+)'/g)].map(m => m[1]));
 const pend = [], vistos = new Set(), falta = [];
 const mira = (rel, desde) => { const n = posix.normalize(rel); if (vistos.has(n)) return; vistos.add(n); if (!existsSync(join(R, n))) return; if (!files.has(n)) falta.push(n + '  (lo carga ' + desde + ')'); pend.push(n); };
-const html = readFileSync(join(R, 'index.html'), 'utf8');
+const html = ['index.html', 'juegos.html', 'ciudad-pc.html'].map(f => readFileSync(join(R, f), 'utf8')).join('\n');
 for (const m of html.matchAll(/src="([^"?#]+\.js)/g)) mira(m[1].replace(/^\.\//, ''), 'index.html');
 for (const m of html.matchAll(/from\s+['"]\.\/([^'"]+\.js)['"]|import\(\s*['"]\.\/([^'"]+\.js)['"]/g)) mira(m[1] || m[2], 'index.html');
 for (const f of files) if (f.endsWith('.js') && existsSync(join(R, f))) { vistos.add(f); pend.push(f); }   // también lo que ya está en FILES (maquetas, assets): sus import deben estar

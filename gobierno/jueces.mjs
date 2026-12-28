@@ -115,6 +115,7 @@ const LOGICA = [
   { id: 'ajustes', nombre: 'Ajustes y dificultades (bot por nivel)', f: 'test/ajustes.test.mjs', t: 1800000, lee: ultima, liga: true },
   { id: 'diplomacia', nombre: 'Diplomacia (alianza, tributo, IA construye)', f: 'test/diplomacia.test.mjs', t: 60000, lee: bienMal },
   { id: 'ciudad-pc', nombre: 'Ciudad en ordenador (servicios, guardar, motivos)', f: 'test/ciudad-pc.test.mjs', t: 120000, lee: ultima },
+  { id: 'lustro', nombre: 'Construir Roma (censo final; ni parado ni al azar se gana)', f: 'test/lustro.test.mjs', t: 180000, lee: ultima },
   { id: 'sonido-ciudad', nombre: 'Sonido de la ciudad', f: 'test/sonido-ciudad.test.mjs', t: 60000, lee: ultima },
   /* J20b: juez de aspecto en la subida: toda ficha gobierno/aspecto/<id>.md (nota ≥ 8,5, 8–12 cosas, referencias, captura de partida,
      exámenes que cierran con nota). Sin navegador, segundos. Su memoria: las fichas y lo que citan (archivosAspecto), no todo lo servido */
@@ -178,7 +179,7 @@ function servidor(vistos) {   // JG3: con «vistos» (un Set), apunta cada archi
     const s = createServer(async (req, res) => {
       try {
         let ruta = normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname)).replace(/^([/\\])+/, '');
-        if (ruta === '' || /[/\\]$/.test(ruta)) ruta += 'index.html';   // JZ-WIN: en Windows normalize() deja «\» al final
+        if (ruta === '' || /[/\\]$/.test(ruta)) ruta += 'juegos.html';   // JZ-WIN: en Windows normalize() deja «\» al final
         if (ruta.startsWith('..')) throw new Error('fuera');
         const datos = await readFile(join(RAIZ, ruta)); if (vistos) vistos.add(ruta.split(/[\\/]/).join('/'));
         res.writeHead(200, { 'Content-Type': TIPOS[extname(ruta)] || 'application/octet-stream', 'Cache-Control': 'no-cache' }); res.end(datos);

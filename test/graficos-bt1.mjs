@@ -65,7 +65,7 @@ try {
   /* 3 · Ásculo: la cámara abierta, sin bruma sobre las tropas */
   {
     const p = await pagina();
-    await p.goto(URL0 + 'gobierno/maquetas/bloque/index.html?formacion=combinada&escenario=asculo&bando=pirro&semilla=7&nivel=normal&fase=lucha', { waitUntil: 'load' });
+    await p.goto(URL0 + 'gobierno/maquetas/bloque/juegos.html?formacion=combinada&escenario=asculo&bando=pirro&semilla=7&nivel=normal&fase=lucha', { waitUntil: 'load' });
     await p.waitForFunction(() => window.__bloque && window.__bloque.listo, null, { timeout: 240000 }); await p.waitForTimeout(4000);
     const b = await p.evaluate(BRUMA);
     t('Ásculo: la bruma no tapa las tropas (< 10 % a 1,5 veces la distancia de juego)', b && b.a15 < 0.1, b);

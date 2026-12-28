@@ -10,7 +10,7 @@ const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..'), SALIDA = join(
 const arg = process.argv.slice(2), op = Object.fromEntries(arg.filter(a => a.includes('=')).map(a => a.split('=')));
 const vistas = (arg.find(a => /^[vh]+$/.test(a)) || 'vh').split(''), fis = op.fisica === '0' ? 0 : 1, pref = op.pref || 'FI4-esc-';
 const TIPOS = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.glb': 'model/gltf-binary', '.bin': 'application/octet-stream', '.ogg': 'audio/ogg', '.mp3': 'audio/mpeg', '.svg': 'image/svg+xml' };
-const srv = createServer(async (q, r) => { try { let p = decodeURIComponent(q.url.split('?')[0]); if (p === '/') p = '/index.html'; if (p.includes('..')) throw 0; const d = await readFile(p === '/js/ui-mando.js' && op.mando ? op.mando : join(RAIZ, p)); r.writeHead(200, { 'content-type': TIPOS[extname(p)] || 'application/octet-stream' }); r.end(d); } catch (e) { r.writeHead(404); r.end(); } });
+const srv = createServer(async (q, r) => { try { let p = decodeURIComponent(q.url.split('?')[0]); if (p === '/') p = '/juegos.html'; if (p.includes('..')) throw 0; const d = await readFile(p === '/js/ui-mando.js' && op.mando ? op.mando : join(RAIZ, p)); r.writeHead(200, { 'content-type': TIPOS[extname(p)] || 'application/octet-stream' }); r.end(d); } catch (e) { r.writeHead(404); r.end(); } });
 await new Promise(ok => srv.listen(0, '127.0.0.1', ok));
 const { chromium } = createRequire(import.meta.url)('playwright');
 const br = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
@@ -21,7 +21,7 @@ for (const v of vistas) {
   const ctx = await br.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 1, hasTouch: true, isMobile: true });
   const page = await ctx.newPage();
   page.on('console', m => { if (m.type() === 'error') errores.push(v + ': ' + m.text()); }); page.on('pageerror', e => errores.push(v + ': ' + e.message));
-  await page.goto(`http://127.0.0.1:${srv.address().port}/index.html?fisica=${fis}`);
+  await page.goto(`http://127.0.0.1:${srv.address().port}/juegos.html?fisica=${fis}`);
   await page.waitForFunction('window.UIMando && window.Simulador && window.DATA', null, { timeout: 60000 });
   await page.evaluate(() => { const e = [{ hastati: 960, principes: 960, triarii: 480, velites: 640, equites: 120 }, { galos: 2400, iberos: 960, numidas: 240 }]; e.pueblo = 'roma'; window.UIMando.abrir({ semilla: 20261124, ejercitos: e, campo: 'llano' }, () => {}); });
   await page.waitForFunction('window.__mn && window.__mn.lista === true', null, { timeout: 180000 });

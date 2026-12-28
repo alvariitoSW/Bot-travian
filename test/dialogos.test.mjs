@@ -64,7 +64,7 @@ ok(D.PRIORIDAD.every(t => D.PREGUNTAS[t].ops.filter(o => !o.req && !o.solo).leng
   ok(D.DICHOS.every(f => Reg.sonidos[f.id] && Reg.sonidos[f.id].archivo === 'assets/voces/' + f.id + '.mp3' && /CC BY 3.0/.test(Reg.sonidos[f.id].licencia)), 'cada mp3 tiene su ficha en js/registro.js (CC BY 3.0, con el crédito de la voz)');
   const sw = readFileSync(RAIZ + 'sw.js', 'utf8'); ok(D.DICHOS.every(f => sw.includes('assets/voces/' + f.id + '.mp3')) && sw.includes('js/dialogos.js') && sw.includes('js/gfx/dialogos-ui.js'), 'sw.js lleva los mp3 y los dos archivos nuevos (para jugar sin conexión)');
   const lic = readFileSync(RAIZ + 'assets/voces/LICENSE.txt', 'utf8'); ok(/SON9/.test(lic) && D.DICHOS.every(f => lic.includes(f.id) || /dl-/.test(lic)), 'assets/voces/LICENSE.txt cuenta las frases de SON9');
-  const ix = readFileSync(RAIZ + 'index.html', 'utf8'); ok(/js\/dialogos\.js/.test(ix) && /js\/gfx\/dialogos-ui\.js/.test(ix), 'index.html carga los dos archivos nuevos');
+  const ix = readFileSync(RAIZ + 'juegos.html', 'utf8'); ok(/js\/dialogos\.js/.test(ix) && /js\/gfx\/dialogos-ui\.js/.test(ix), 'index.html carga los dos archivos nuevos');
 }
 
 

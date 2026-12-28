@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..'), destino = process.argv[2];
 if (!destino) { console.error('Falta la carpeta de destino.'); process.exit(2); }
-const ENTRA = /^((index|ciudad-pc|tiber|atenas)\.html|manifest\.webmanifest|sw\.js|README\.md|\.nojekyll|(css|icons|js|assets|gobierno\/maquetas)\/.+)$/;
+const ENTRA = /^((index|juegos|ciudad-pc|tiber|atenas)\.html|manifest\.webmanifest|sw\.js|README\.md|\.nojekyll|(css|icons|js|assets|gobierno\/maquetas)\/.+)$/;
 const archivos = execFileSync('git', ['ls-files', '-z'], { cwd: RAIZ, encoding: 'utf8', maxBuffer: 1 << 26 }).split('\0').filter(f => ENTRA.test(f));
 let peso = 0;
 for (const f of archivos) {

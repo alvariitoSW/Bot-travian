@@ -18,7 +18,7 @@ const PAGINA = `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta
 const srv = createServer((req, res) => {
   const u = decodeURIComponent(req.url.split('?')[0]);
   if (u === '/__pc.html') { res.writeHead(200, { 'content-type': MIME['.html'] }); return res.end(PAGINA); }
-  const f = path.join(RAIZ, u === '/' ? 'index.html' : u);
+  const f = path.join(RAIZ, u === '/' ? 'juegos.html' : u);
   if (!f.startsWith(RAIZ) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); return res.end('no'); }
   res.writeHead(200, { 'content-type': MIME[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(res);
 });
@@ -820,7 +820,7 @@ try {
     const vista = () => P(() => { const G = window.__pciudad; return { alto: G.altoGobernante(), el: G.elevacion(), aro: G.vistaAro(), guia: G.guia() }; });
     const aroBien = (v) => v.aro.hay && ((v.aro.dentro && !v.aro.tapado) || v.aro.flecha);
     const quieto = async () => { for (let i = 0; i < 40; i++) { await esperar(g, 700); if (await P(() => !window.__pciudad.gobernante().anda && !window.__pciudad.estado.destino)) break; } await esperar(g, 2500); };   // por software va a ~1 imagen/s: deja asentarse la cámara
-    await g.goto(URL0 + '/index.html', { waitUntil: 'load' });
+    await g.goto(URL0 + '/juegos.html', { waitUntil: 'load' });
     await g.evaluate(() => { try { localStorage.removeItem('aqvila-politeia-guia-v1'); } catch (e) { /* sin almacenamiento */ } });
     await g.waitForSelector('#menu [data-act="politeia"]', { timeout: 30000 }); await esperar(g, 1200);
     ok(await toca('#menu [data-act="politeia"]'), 'PN7b ' + nom + ': en la portada se toca «Politeia»');
