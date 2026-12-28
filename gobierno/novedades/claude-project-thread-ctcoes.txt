@@ -1,4 +1,0 @@
-La portada tiene un solo juego y un solo botón: Construir Roma. Los demás están guardados, enteros, en un enlace de la portada.
-Construir Roma ya tiene principio, meta y final: cinco años, cuatro cosas que cumplir y un censo que las mira.
-Los barrios piden cosas: puedes prometerlas o decir que no, y se acuerdan de lo que contestes.
-La ciudad ya no tiene guerra: ni tributos, ni ataques, ni Senado.

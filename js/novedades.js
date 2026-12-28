@@ -4,6 +4,11 @@
 (function (root) {
   'use strict';
   const NOVEDADES = [
+    { v: 221, fecha: '28/12/2026', cosas: [
+      'La portada tiene un solo juego y un solo botón: Construir Roma. Los demás están guardados, enteros, en un enlace de la portada.',
+      'Construir Roma ya tiene principio, meta y final: cinco años, cuatro cosas que cumplir y un censo que las mira.',
+      'Los barrios piden cosas: puedes prometerlas o decir que no, y se acuerdan de lo que contestes.',
+      'La ciudad ya no tiene guerra: ni tributos, ni ataques, ni Senado.'] },
     { v: 220, fecha: '25/12/2026', cosas: [
       'Campaña nueva: Alejandro Magno, su vida entera de Pela a la India, en nueve capítulos.',
       'Decides por él en más de cuarenta momentos; después ves lo que hizo de verdad y quién lo cuenta.',
