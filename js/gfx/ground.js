@@ -4,6 +4,7 @@ import { THREE, uTime } from './models.js';
 import { loadStaticIndex } from './statics.js';
 import { azar, fbm, altura, RIO, NIVEL_RIO } from './mundo.js';
 import { X0, Z0, LADO, N_CALOR } from '../ciudad.js';
+import { ESTILO as ES, v3 } from './estilo.js';
 
 /* Navegadores antiguos no tienen roundRect: sin esquinas redondas se ve casi igual y no rompe la ciudad. */
 if (typeof CanvasRenderingContext2D !== 'undefined' && !CanvasRenderingContext2D.prototype.roundRect) CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h) { this.rect(x, y, w, h); };
@@ -199,7 +200,8 @@ function pintarBase3(M, T, bosquetes, fino, rnd) {
 
 /* lo que ha hecho el jugador (y lo que ha nacido solo) */
 export const OPC_SUELO = { apretado: false };          // CI1: lo pone city3d según la cultura (Roma de su siglo)
-function pintarCiudad3(M, T, E, fino) {
+function pintarCiudad3(M, T, E, fino, casas) {
+  if (ES && fino) return pintarEstilo(M, T, E, casas);
   const px = fino ? EC * 2 / TC3 : EP * 2 / TP3;
   M.globalCompositeOperation = 'source-over';
   /* campos de las granjas */
@@ -231,6 +233,33 @@ function pintarCiudad3(M, T, E, fino) {
   if (E.muralla.fase && E.surco && !E.urbe) trazo(T, E.surco, 8, 5, '48,42,34', 0.5, true);      /* CV4a: con la urbe grande la muralla se dibuja por fuera (cercoVista): la franja oscura del surco dejaba un anillo en mitad del caserío */
 }
 
+/* estilos nuevos: la ciudad se dibuja como un plano limpio. Jardín verde entre las casas, calles de tierra clara con borde, vías y plaza de losa,
+   y la sombra de contacto de TODAS las casas (también las de relleno). T guarda la luz (128 = neutro) */
+function pintarEstilo(M, T, E, casas = []) {
+  M.globalCompositeOperation = T.globalCompositeOperation = 'source-over';
+  for (const e of E.edificios) if (e.campo) { T.fillStyle = 'rgba(176,160,92,0.8)'; poli(T, e.campo); T.fill(); T.strokeStyle = 'rgba(60,70,30,0.7)'; T.lineWidth = 1.5; T.stroke(); M.fillStyle = 'rgb(0,0,0)'; poli(M, e.campo); M.fill(); }
+  for (const q of casas) mancha(M, q.x, q.z, 9, 9, 0, '70,0,190', 0.8);
+  for (const l of E.parcelas) if (l.casa && !l.fuera) mancha(M, l.x, l.z, 11, 11, 0, '70,0,190', 0.8);
+  for (const e of E.edificios) mancha(M, e.x, e.z, 20, 20, 0, '225,0,0', 0.95);
+  const calles = [...(E.urbe ? E.urbe.calles.map(c => [c.p, c.w * 1.55, 0]) : []), ...E.vias.map(c => [c.p, c.w * (c.t === 'via' ? 2.5 : 2), c.t === 'via' || c.emp ? 1 : 0])];
+  for (const [p, w] of calles) trazo(T, p, w + 1.6, 0.8, '84,78,70', 0.75);
+  for (const [p, w, b] of calles) { trazo(M, p, w, 0.5, b ? '40,255,0' : '255,0,0'); trazo(T, p, w, 0.6, b ? '136,132,126' : '132,129,124', 1); trazo(T, p, w * 0.45, w * 0.25, '144,140,132', 0.6); }
+  if (E.foro) { const f = E.foro, c = Math.cos(f.ang), s = Math.sin(f.ang), rect = k => [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([u, v]) => [f.x + u * (f.w / 2 + k) * c - v * (f.d / 2 + k) * s, f.z + u * (f.w / 2 + k) * s + v * (f.d / 2 + k) * c]);
+    T.fillStyle = 'rgb(84,78,70)'; poli(T, rect(1.4)); T.fill(); M.fillStyle = 'rgb(40,255,0)'; poli(M, rect(1)); M.fill(); T.fillStyle = 'rgb(140,137,130)'; poli(T, rect(0)); T.fill(); }
+  const huella = (x, z, ang, w, d, m, a) => { T.save(); T.translate(x, z); T.rotate(ang); for (let k = 0; k < 3; k++) { const e = m * (1 - k / 3); T.fillStyle = `rgba(52,46,48,${a * [0.25, 0.4, 0.7][k]})`; T.beginPath(); T.roundRect(-w / 2 - e, -d / 2 - e, w + 2 * e, d + 2 * e, e + 0.5); T.fill(); } T.restore(); };
+  if (ES.brillo) for (const q of casas) if (q.luz) mancha(T, q.x - Math.sin(q.giro) * 5, q.z - Math.cos(q.giro) * 5, 6.5, 6.5, 0, '255,150,60', 0.75);      // luz de la tienda abierta, sobre la calle
+  const fuerza = ES.tinta ? 0.3 : 0.6;
+  for (const q of casas) huella(q.x, q.z, -q.giro, 6 * (q.sx || 1), 6, 1.5, fuerza);
+  for (const e of E.edificios) huella(e.x, e.z, e.ang + Math.PI / 2, e.w * 0.9, e.d * 0.9, 2.5, fuerza);
+}
+const GLSL_ESTILO = !ES ? '' : `
+      { float lt = dot(tc, vec3(0.3, 0.5, 0.2)) * 2.0, lp = mix(dot(tp, vec3(0.3, 0.5, 0.2)) * 2.0, lt, kc), gr = ${ES.tinta ? '1.0' : '0.72 + 0.56 * dot(texture2D(tDirt, q / 13.0).rgb, vec3(1.0)) / 1.0'};
+      float mz = smoothstep(0.3, 0.7, g2 * 0.6 + g1 * 0.4);
+      vec3 hi = mix(${v3(ES.hierba[0])}, ${v3(ES.hierba[1])}, ${ES.tinta ? 'floor(mz * 3.0) / 3.0' : 'mz'}) * (${ES.tinta ? '1.0' : '0.7 + 0.6 * dot(texture2D(tGreen, q / 11.0).rgb, vec3(1.0))'});
+      vec3 cz = ${v3(ES.tierra)} * gr, cl = ${v3(ES.calle)} * gr; float lo = dot(texture2D(tPav, q / 9.0).rgb, vec3(0.333)); vec3 ls = ${v3(ES.losa)} * ${ES.tinta ? '1.0' : '(0.45 + 1.7 * lo)'};
+      col = mix(hi, cz, smoothstep(0.2, 0.5, tierra)); col = mix(col, cl, smoothstep(0.75, 0.95, mc.r * kc)); col = mix(col, ls, smoothstep(0.45, 0.6, losa));
+      col = mix(col, mix(vec3(0.42, 0.36, 0.12), ${v3(ES.hierba[1])}, g3), clamp(labor, 0.0, 1.0) * 0.6);
+      col *= mix(1.0, clamp(lp, 0.0, 1.3), ${ES.tinta ? '0.8' : '1.0'}); ${ES.brillo ? 'col += vec3(1.5, 0.62, 0.14) * max(tc.r - tc.b - 0.05, 0.0) * kc;' : ''} float le = smoothstep(500.0, 1800.0, length(q)); col = mix(col, ${v3(ES.hierba[0])} * 0.8, le * 0.6); }`;
 /* CN15a: tintes por estación (primavera, verano, otoño, invierno). MULTIPLICADORES, no repintan texturas: así el terreno futuro (CN19) también los recibe.
    Suaves: primavera verde fresco, verano dorado y seco, otoño ocre, invierno apagado y frío. Mezcla de la estación k hacia la siguiente con f (0..1). */
 const EST_SUELO = [[0.94, 1.06, 0.92], [1.03, 1.0, 0.93], [1.10, 0.95, 0.80], [0.90, 1.0, 0.95]];   // MN4b: invierno algo más verde
@@ -284,6 +313,7 @@ export function crearSuelo3(texs, U, bosquetes) {
       float monte = smoothstep(0.36, 0.56, g2 * 0.55 + g1 * 0.6) * smoothstep(1100.0, 1900.0, length(vWP.xz)); col = mix(col, vec3(0.16, 0.20, 0.12) * (0.7 + 0.6 * g3), monte * 0.8); col *= mix(1.0, 0.8, lejos); col = mix(col, vec3(0.17, 0.21, 0.14) * (0.75 + 0.5 * g1), smoothstep(30.0, 170.0, vWP.y) * smoothstep(800.0, 1300.0, length(vWP.xz)) * 0.75);
       float lj = smoothstep(1500.0, 2300.0, length(vWP.xz)), g4 = texture2D(uRuido, vWP.xz * 0.0052 + 0.4).b;
       col = mix(col, vec3(0.42, 0.40, 0.27) * (0.8 + 0.4 * g3), lj * smoothstep(0.45, 0.62, g4 + g2 * 0.3) * 0.7); col = mix(col, vec3(0.07, 0.10, 0.06), lj * smoothstep(0.40, 0.56, g1 * 0.75 + g4 * 0.4) * 0.8); col = mix(col, vec3(0.60, 0.57, 0.52), lj * smoothstep(0.62, 0.78, g3 * 0.55 + g4 * 0.6) * smoothstep(60.0, 220.0, vWP.y) * 0.7);
+${GLSL_ESTILO}
       vec2 uh = (vWP.xz - vec2(${X0.toFixed(1)}, ${Z0.toFixed(1)})) / ${LADO.toFixed(1)}; vec4 ca = texture2D(uCalor, clamp(uh, 0.0, 1.0));
       float lum = dot(col, vec3(0.3, 0.5, 0.2)); col = mix(col, ca.rgb * (0.55 + 0.9 * lum), ca.a * uCal * step(0.0, uh.x) * step(uh.x, 1.0) * step(0.0, uh.y) * step(uh.y, 1.0));
       /* CV4a: en la vista de plano el suelo se lee como un mapa: prado verde oliva con color (no pardo lavado), calles claras y sin sombra de nubes. De cerca (uPlano = 0) no cambia nada */
@@ -295,7 +325,7 @@ export function crearSuelo3(texs, U, bosquetes) {
       vec3 calleP = mix(col, vec3(0.86, 0.82, 0.74) * (0.7 + 0.7 * lp), 0.8);
       prado = mix(prado, pradoP, uPol); calle = mix(calle, calleP, uPol);
       col = mix(col, mix(prado, calle, kCalle), uPlano * (1.0 - ca.a * uCal));
-      diffuseColor.rgb = col * mix(uEst, vec3(1.0), uPlano * 0.6) * uTer * mix(nubes(vWP), 1.0, uPlano);`);
+      diffuseColor.rgb = col * mix(uEst, vec3(1.0), uPlano * 0.6) * uTer * mix(${ES ? `max(nubes(vWP), ${ES.nubes.toFixed(2)})` : 'nubes(vWP)'}, 1.0, uPlano);`);
   };
   mat.customProgramCacheKey = () => 'q1k-suelo';
   const malla = new THREE.Mesh(geo, mat); malla.receiveShadow = true;
@@ -305,9 +335,9 @@ export function crearSuelo3(texs, U, bosquetes) {
     terreno(t) { uTer.value.set(...(TINTE_TERRENO[t] || [1, 1, 1])); },
     estacion(k, f) { uEst.value.set(...tintesEstacion(k, f).suelo); },
     /* repinta lo construido sobre el terreno base */
-    pintar(E) { uPol.value = E.cultura === 'grie' && typeof window !== 'undefined' && window.Game && window.Game.state && window.Game.state.polis ? 1 : 0;      // CV1b: suelo de tarde en la partida de polis
+    pintar(E, casas) { uPol.value = E.cultura === 'grie' && typeof window !== 'undefined' && window.Game && window.Game.state && window.Game.state.polis ? 1 : 0;      // CV1b: suelo de tarde en la partida de polis
       const fb = E.edificios.map(e => e.tipo === 'granja' ? (e.obra ? 'o' : e.ruina ? 'r' : 'g') : '').join('') + '|' + E.vias.length + '|' + E.vias.filter(v => v.emp).length + '|' + E.muralla.fase + '|' + !!E.foro, basto = fb !== this.fb; this.fb = fb;
-      for (const J of basto ? [Cj, Pj] : [Cj]) { for (const [g, b] of [[J.M, J.bM], [J.T, J.bT]]) { g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'copy'; g.drawImage(b, 0, 0); g.globalCompositeOperation = 'source-over'; } J.pon(); pintarCiudad3(J.M, J.T, E, J.fino); J.m.needsUpdate = J.t.needsUpdate = true; } },
+      for (const J of basto ? [Cj, Pj] : [Cj]) { for (const [g, b] of [[J.M, J.bM], [J.T, J.bT]]) { g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'copy'; g.drawImage(b, 0, 0); g.globalCompositeOperation = 'source-over'; } J.pon(); pintarCiudad3(J.M, J.T, E, J.fino, casas); J.m.needsUpdate = J.t.needsUpdate = true; } },
     /* notas (Float32Array N_CALOR²) o null para apagar */
     calor(notas) { if (!notas) { uCal.value = 0; return; } const im = cg.createImageData(N_CALOR, N_CALOR), d = im.data;
       for (let i = 0; i < notas.length; i++) { const n = notas[i], o = i * 4; if (n <= -99) { d[o + 3] = 0; continue; } const c = n >= 3 ? [70, 170, 60] : n >= 0 ? [215, 165, 50] : [190, 50, 36]; d[o] = c[0]; d[o + 1] = c[1]; d[o + 2] = c[2]; d[o + 3] = n >= 3 ? 150 : n >= 0 ? 95 : n <= -9 ? 100 : 135; }

@@ -1,0 +1,64 @@
+/* AQVILA — paneles de los tres estilos a elegir (28/12/2026). Solo se carga con ?estilo=… (js/gfx/estilo.js); no toca el aspecto de siempre.
+   --papel fondo de panel · --caja cajas de dentro · --tit títulos · --borde líneas · --act botón principal */
+.estilo{--placa:var(--papel);--oro:var(--tit);--oro2:var(--borde)}
+.estilo body{color:var(--tinta)}
+.estilo :is(#pc-panel,#pc-metas,#pc-suceso,#pc-tira,#pc-carga){color:var(--tinta);color-scheme:var(--esq)}
+.estilo :is(.op,.niveles div,.esc li,.medida,.necs>div,.diario li,.fams button,.carta img,.carta .sinimg,#pc-suceso .pide li,.tres div,.btn.gris,.dioses .btn:not(.sel),.btn:disabled,.op:disabled,.meta,.favor,.cierra){background:var(--caja);border-color:var(--borde);color:var(--tinta)}
+.estilo :is(.btn,.op.on,.hojas button.on,.ciudades button.on,.fams button.on,#pc-suceso button.pri,#pc-pie button.on){background:var(--act);color:var(--actt);border-color:var(--actb)}
+.estilo .op.on em{color:inherit}.estilo :is(.btn.gris,.dioses .btn:not(.sel)){background:var(--caja);color:var(--tit)}
+.estilo :is(.medida span,.necs span,.necs b,.meta span,.meta b,.favor span){text-shadow:none;color:var(--tinta)}
+.estilo :is(.medida i,.necs i,.meta.ok i){background:var(--bien)}.estilo :is(.medida.falta i,.necs .falta i,.meta i,.favor i){background:var(--medio)}.estilo :is(.medida.mal i,.necs .mal i){background:var(--mal)}
+.estilo :is(.pos,.lista li span.pos,.actas .ok i,.actas .ok b,.sitio.verde){color:var(--tbien)}.estilo :is(.neg,.lista li span.neg,.carta small.no,.esc li.falta em,.actas .no i,.actas .no b,.sitio.rojo,#pc-suceso.pierde h2){color:var(--tmal)}.estilo .sitio.ocre,.estilo .aviso-p,.estilo .patio{color:var(--tit)}
+.estilo .avisos li,.estilo .promesa{background:var(--mal)}.estilo .estado,.estilo .pista{background:var(--caja);border-color:var(--tit)}
+.estilo .carta small{color:var(--tinta)}.estilo #pc-suceso{background:var(--papel)}.estilo #pc-suceso button.sec{background:var(--caja)}
+.estilo #pc-aviso{background:var(--papel);color:var(--tinta)}.estilo.estilo #pc.movil :is(#pc-panel,#pc-tira){background:var(--papel);color:var(--tinta)}
+/* iconos */
+.estilo .rec i{font-size:0;background:none;border-radius:0;width:20px;height:20px}
+.estilo .rec i::before,.estilo #pc-pie button::before,.estilo .movil #pc-sello::before{content:"";display:block;width:20px;height:20px;background:currentColor;-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat}
+.estilo .rec i{color:var(--tit)}
+.rec:nth-child(1){--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='9.2' fill='none' stroke='%23000' stroke-width='2.2'/%3E%3Cpath d='M8.5 7l7 10M15.5 7l-7 10M12 6v12' stroke='%23000' stroke-width='1.8'/%3E%3C/svg%3E")}.rec:nth-child(2){--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 22V9' stroke='%23000' stroke-width='2'/%3E%3Cpath d='M12 9c-2-2-2-5 0-7 2 2 2 5 0 7zM11 14c-3 0-5-2-5-5 3 0 5 2 5 5zM13 14c3 0 5-2 5-5-3 0-5 2-5 5zM11 19c-3 0-5-2-5-5 3 0 5 2 5 5zM13 19c3 0 5-2 5-5-3 0-5 2-5 5z'/%3E%3C/svg%3E")}.rec:nth-child(3){--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M2 14h9v6H2zM13 14h9v6h-9zM7 6h10v6H7z'/%3E%3C/svg%3E")}.rec:nth-child(4){--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='8' cy='7' r='3.6'/%3E%3Cpath d='M1.5 20c0-5 3-8 6.500-8s6.500 3 6.500 8z'/%3E%3Ccircle cx='17' cy='8' r='3'/%3E%3Cpath d='M16 20h6.500c0-4.500-2.500-7-5.500-7-.8 0-1.600.2-2.200.5C15.600 15 16 17.500 16 20z'/%3E%3C/svg%3E")}
+#pc-pie button:nth-child(1){--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 7l5-5 8 3 1 3-3 3-3-1-8 11-2-2 8-11-2-1z M15 12l3-2 4 10-2 2z'/%3E%3C/svg%3E")}#pc-pie button:nth-child(2){--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2l10 6v2H2V8zM4 11h3v8H4zM10.500 11h3v8h-3zM17 11h3v8h-3zM2 20h20v2H2z'/%3E%3C/svg%3E")}#pc-sello{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 2h14v3l-5 7 5 7v3H5v-3l5-7-5-7z'/%3E%3C/svg%3E")}
+/* móvil, común: cabecera baja, metas en una línea y el consejo abajo, junto a los botones; la ciudad gana sitio */
+.estilo .movil .rec{display:grid;grid-template-columns:20px auto;gap:0 6px;justify-content:center;align-items:center;padding:3px 4px}.estilo .movil .rec i{display:block}.estilo .movil .rec span{text-align:left;font-size:17px}.estilo .movil .rec em{font-size:11px}
+.estilo .movil .pista.corta{position:fixed;left:10px;right:10px;bottom:calc(var(--pie) + 10px);margin:0;z-index:8;padding:10px 14px;font-size:16px;line-height:1.25}
+.estilo .movil #pc-pie button{grid-auto-flow:row;gap:2px;align-content:center;font-size:14px}
+.estilo .movil #pc-sello{font-size:14px;line-height:1.15;text-align:center}.estilo .movil #pc-sello br{display:none}.estilo .movil #pc-sello::before{margin:0 auto 2px}.e-noche .movil #pc-sello br{display:inline}
+
+/* ---------- SOL: tablilla de mármol, letra roja de inscripción ---------- */
+.e-sol{--esq:light;--papel:#f7f2e8;--caja:#ece3d2;--tit:#96291c;--borde:#cdbfa4;--tinta:#33271f;--gris:#75654f;--act:#a8321f;--actt:#fff6e6;--actb:#7d2013;--bien:#b9d3a0;--medio:#ecd08d;--mal:#f0c0ae;--tbien:#39702a;--tmal:#a92a14}
+.e-sol .movil #pc-arriba,.e-sol #pc-arriba{background:linear-gradient(180deg,#fffdf8,#f1eadc);border-bottom:0;box-shadow:0 1px 0 #cdbfa4,0 4px 14px rgba(60,40,20,.28)}
+.e-sol .movil .recs{gap:0}.e-sol .rec{background:none;border:0;border-radius:0}.e-sol .movil .rec+.rec{border-left:1px solid #d8ccb4}
+.e-sol .movil #pc-metas{left:10px;right:10px;top:98px;background:none;border:0;box-shadow:none;border-radius:0}
+.e-sol .tirita{background:#fbf7ee;border-radius:10px;box-shadow:0 3px 12px rgba(50,35,20,.3);padding:7px 10px 9px}.e-sol .tirita i{display:grid;gap:3px;padding:4px 0 0;background:none;border:0;border-top:3px solid #dcae4a;border-radius:0;justify-content:start}.e-sol .tirita i.ok{background:none;border-color:#5e9a45}.e-sol .tirita i{grid-auto-flow:column;justify-content:space-between}.e-sol .tirita i.ok small{color:#39702a}
+.e-sol .movil .cuerpo{background:#fbf7ee;border-radius:0 0 10px 10px}
+.e-sol .movil .pista.corta{background:#fbf7ee;border-radius:10px;border-left:4px solid #a8321f;box-shadow:0 3px 14px rgba(50,35,20,.35)}
+.e-sol .movil #pc-pie{background:linear-gradient(180deg,#fffdf8,#ece3d2);border-top:0;box-shadow:0 -1px 0 #cdbfa4,0 -4px 14px rgba(60,40,20,.25)}
+.e-sol #pc-pie button{background:#fff;border:1px solid #cdbfa4;color:#6d2418;box-shadow:0 1px 0 #cdbfa4}
+.e-sol #pc-sello{background:linear-gradient(180deg,#bf3f29,#962817);border-color:#7d2013;color:#fff6e6}
+
+/* ---------- NOCHE: la pantalla Fama. Azul noche, bronce y estandartes ---------- */
+.e-noche{--esq:dark;--papel:rgba(22,20,52,.95);--caja:rgba(74,70,132,.34);--tit:#f3cd85;--borde:rgba(196,146,78,.75);--tinta:#f5ebdb;--gris:#b9b1d2;--act:linear-gradient(180deg,#f0c878,#b27a36);--actt:#241536;--actb:#f6dda4;--bien:#3d7a58;--medio:#8a5c2c;--mal:rgba(150,40,50,.65);--tbien:#9fe0a8;--tmal:#ffa38c}
+.e-noche #pc-arriba,.e-noche .movil #pc-arriba{background:linear-gradient(180deg,rgba(16,14,42,.97) 55%,rgba(22,18,54,.78));border-bottom:1px solid rgba(196,146,78,.8)}
+.e-noche .rec{background:none;border:0}.e-noche .rec i{filter:drop-shadow(0 0 5px rgba(255,190,90,.6))}
+.e-noche .movil #pc-metas{left:8px;right:8px;top:89px;background:none;border:0;box-shadow:none;border-radius:0}
+.e-noche .tirita{padding:0;gap:0 8px;padding:0 4px}.e-noche .tirita b,.e-noche .tirita>span{order:2;text-shadow:0 1px 4px #0b0920,0 0 10px #0b0920;padding-top:5px}.e-noche .tirita>span{color:#f5ebdb}
+.e-noche .tirita i{order:1;display:grid;justify-content:stretch;justify-items:center;gap:1px;height:62px;padding:7px 2px 0;box-sizing:border-box;align-content:start;border:0;border-radius:0;background:linear-gradient(180deg,#a5322c,#6f1b20);clip-path:polygon(0 0,100% 0,100% 80%,50% 100%,0 80%);box-shadow:inset 0 3px 0 #d9a65a;font-family:Cinzel,serif;font-size:12px;font-weight:700}.e-noche .tirita i small{font-size:16px;color:#ffe2a6;font-family:"Alegreya Sans",sans-serif}.e-noche .tirita i.ok{background:linear-gradient(180deg,#34509e,#1d2c66)}
+.e-noche .movil[data-abre=metas] #pc-metas{background:var(--papel);border-bottom:1px solid var(--borde)}.e-noche .cuerpo{margin-top:6px}
+.e-noche .movil .pista.corta{background:linear-gradient(90deg,rgba(22,20,52,.94),rgba(22,20,52,.8));border:1px solid var(--borde);border-radius:4px;text-align:center}
+.e-noche .movil #pc-pie{background:linear-gradient(180deg,rgba(24,20,58,.88),rgba(12,10,34,.98));border-top:1px solid rgba(196,146,78,.8)}
+.e-noche #pc-pie button{border:0;background:none;color:#f3cd85}.e-noche .movil #pc-pie{grid-template-columns:1fr 92px 1fr}.e-noche #pc-pie button:nth-child(2){grid-column:3}
+.e-noche .movil #pc-sello{right:auto;left:50%;transform:translateX(-50%);width:92px;height:92px;bottom:calc(8px + env(safe-area-inset-bottom,0px));border-radius:50%;border:3px solid #e2b062;background:radial-gradient(circle at 38% 30%,#cf4634,#7a1719 72%);box-shadow:0 0 0 3px #1a1740,0 0 22px rgba(255,170,80,.55);font-size:12px;color:#ffeccb;line-height:1.05;padding:0 8px}
+.e-noche .movil .pista.corta{bottom:calc(var(--pie) + 34px)}.e-noche :is(#pc.movil[data-abre=panel],#pc.movil[data-abre=obras]) #pc-sello{z-index:8}
+
+/* ---------- FRESCO: papel de cal, línea negra y pigmentos ---------- */
+.e-fresco{--esq:light;--papel:#f6e8c8;--caja:#fff6df;--tit:#8e1f12;--borde:#2a120c;--tinta:#2a120c;--gris:#6d4c36;--act:#c23a1e;--actt:#fff3d8;--actb:#2a120c;--bien:#9cc3a4;--medio:#efb653;--mal:#eaa186;--tbien:#1f6b58;--tmal:#a52310}
+.e-fresco #pc-arriba,.e-fresco .movil #pc-arriba{background:#b5351d;border-bottom:3px solid #2a120c;color:#fff0d0}.e-fresco button.marca,.e-fresco .fecha b{color:#ffe9bd}
+.e-fresco .rec{background:#f6e8c8;border:2px solid #2a120c;border-radius:4px;color:#2a120c}.e-fresco .rec em{color:#6d4c36}
+.e-fresco .movil #pc-metas{left:0;right:0;top:88px;border-radius:0;background:none;border:0;box-shadow:none}
+.e-fresco .tirita{background:#f6e8c8;border-bottom:3px solid #2a120c;gap:5px;padding:6px 10px 14px;background-image:repeating-linear-gradient(90deg,#2a120c 0 7px,#f6e8c8 7px 14px);background-size:100% 6px;background-repeat:no-repeat;background-position:0 100%}
+.e-fresco .tirita i{border:2px solid #2a120c;border-radius:4px;background:#efb653;font-weight:700}.e-fresco .tirita i.ok{background:#6fb09e;border-color:#2a120c}
+.e-fresco .movil .pista.corta{background:#fff6df;border:2px solid #2a120c;border-radius:4px;box-shadow:4px 4px 0 rgba(42,18,12,.85)}
+.e-fresco .movil #pc-pie{background:#f6e8c8;border-top:3px solid #2a120c}.e-fresco #pc-pie button{border:2px solid #2a120c;border-radius:4px;background:#efb653;color:#2a120c}.e-fresco #pc-pie button:nth-child(2){background:#6fb09e}
+.e-fresco #pc-sello,.e-fresco .movil #pc-sello{background:#c23a1e;border:2px solid #2a120c;color:#fff3d8;border-radius:4px}
+.e-fresco :is(.btn,.op,.carta,.fams button,.hojas button,#pc-suceso button){border-width:2px;border-radius:4px}.e-fresco :is(#pc-suceso,#pc-panel){border-color:#2a120c}
+.movil:is([data-abre=panel],[data-abre=obras],[data-abre=metas]) .pista.corta{display:none!important}

@@ -21,6 +21,8 @@ import * as Calles from '../calles.js';           // CD2a: calles con el dedo y 
 import * as Calles3d from './calles3d.js';
 import { crearBarra } from '../calles-ui.js';
 import * as RS from './roma-siglo.js';
+import { ESTILO as ES, elige } from './estilo.js';            // 28/12: tres aspectos nuevos a elegir (?estilo=…); null = como siempre
+import { PIEZAS as PIEZAS_E, FORMAS } from './casas-estilo.js';
 import * as Campos from './campos.js';          // CI1-8: campos de trigo en franjas alrededor de la ciudad (solo vista)          // CI1: Roma de su siglo (templo toscano, muralla de toba, ínsulas, tabernas); RS.ROMA_SIGLO = false la apaga
 const { PUENTE } = CI;
 const D = window.DATA;
@@ -88,7 +90,13 @@ function material(p, o = {}) {
       muro = mix(muro, muro * vec3(1.12, 1.08, 0.98), uPlano);
       vec3 c = mix(muro, tj, teja);
       c *= mix(${PIEL.base.toFixed(2)}, 1.0, max(teja, smoothstep(-0.5, 5.5, vAlt + (lum - 0.5) * 2.0)));`}
-      diffuseColor.rgb *= c * mix(nubes(vWP), 1.0, uPlano);`)
+${ES && !o.arbol ? `
+      { float tj2 = teja * ${o.sinTeja ? '0.0' : '1.0'}; vec3 mu = mix(tx.rgb, vec3(lum), 0.12) * vMuro * ${p.file === RS.ATLAS ? '1.0' : '1.35'}; c = mix(mu, vTeja.rgb * clamp(${ES.tinta ? 'mix(1.0, lum / 0.17, 0.35)' : 'lum / 0.17'}, 0.35, 1.9), tj2); c *= mix(${ES.tinta ? '0.9' : '0.72'}, 1.0, max(tj2, smoothstep(-0.5, 3.0, vAlt))); }` : ''}
+      diffuseColor.rgb *= c * mix(${ES ? `max(nubes(vWP), ${ES.nubes.toFixed(2)})` : 'nubes(vWP)'}, 1.0, uPlano);`)
+      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+      ${ES && ES.brillo && p.file === RS.ATLAS ? `{ vec2 a = vMapUv * 4.0, l = fract(a); float ven = step(1.0, a.y) * step(a.y, 2.0) * step(a.x, 1.0) * step(0.38, l.x) * step(l.x, 0.62) * step(0.26, l.y) * step(l.y, 0.62);
+        float ti = step(1.0, a.y) * step(a.y, 2.0) * step(1.0, a.x) * step(a.x, 2.0) * step(0.17, l.x) * step(l.x, 0.83) * step(0.26, l.y) * (1.0 - smoothstep(0.012, 0.03, lum));
+        float hz = fract(sin(dot(floor(vWP / 2.7), vec3(12.99, 78.23, 37.72))) * 43758.5); totalEmissiveRadiance += vec3(3.0, 1.35, 0.34) * (ven * step(0.42, hz) * (0.7 + 0.6 * hz) + ti * 0.75); }` : ''}`)
       .replace('#include <aomap_fragment>', '#include <aomap_fragment>\n #ifdef USE_AOMAP\n reflectedLight.directDiffuse *= mix(1.0, ambientOcclusion, 0.55);\n #endif');
   };
   m.customProgramCacheKey = () => 'q1k|' + id;
@@ -255,9 +263,10 @@ function ambientePlano() {
   const pol = esPolis(); hemi.intensity = hemiBase * (1 + PLANO_LUZ.hemi * k); sol.intensity = solBase * (1 + PLANO_LUZ.sol * k); renderer.toneMappingExposure = (1.02 + PLANO_LUZ.exposicion * k) * (pol ? 1.06 - 0.14 * k : 1);
   /* CV4a: en plano la luz es clara y neutra (sin el tinte frío o dorado de la estación en tejados y suelo) y las sombras, más suaves; de cerca no cambia nada */
   const kn = k * (pol ? 0.35 : 0.85);      // CV1: en la polis, la vista de arriba conserva buena parte del atardecer
+  if (ES) renderer.toneMappingExposure = ES.expo;
   U.uPlano.value = k; sol.color.copy(_solC).lerp(LUZ_PLANO.sol, kn); hemi.color.copy(_hemC).lerp(LUZ_PLANO.cielo, kn); hemi.groundColor.copy(_hemG).lerp(LUZ_PLANO.suelo, kn); if (sol.shadow) sol.shadow.intensity = 1 - PLANO_LUZ.sombra * k;
-  { const kq = Math.round(k * 20) / 20; if (kq !== kqLuz) { kqLuz = kq; _dirP.copy(SOL).lerp(SOL_P, kq).normalize(); sol.position.set(0, 0, -70).addScaledVector(_dirP, 1500); const sc = sol.shadow && sol.shadow.camera; if (sc) { const RS = 600 + 340 * kq; sc.left = -RS; sc.right = RS; sc.top = RS; sc.bottom = -RS; sc.updateProjectionMatrix(); } sombraPend = true; } }
-  if (rio && rio.material) rio.material.color.copy(pol ? MAR_VINO : _rio0).lerp(pol ? MAR_PLANO : AZUL_RIO, k);      // CV1: en la polis, mar color vino
+  { const kq = Math.round(k * 20) / 20; if (kq !== kqLuz) { kqLuz = kq; _dirP.copy(SOL).lerp(SOL_P, kq).normalize(); sol.position.set(0, 0, -70).addScaledVector(_dirP, 1500); const sc = sol.shadow && sol.shadow.camera; if (sc) { const RS = (ES ? 400 : 600) + 340 * kq; sc.left = -RS; sc.right = RS; sc.top = RS; sc.bottom = -RS; sc.updateProjectionMatrix(); } sombraPend = true; } }
+  if (rio && rio.material) rio.material.color.copy(pol ? MAR_VINO : _rio0).lerp(pol ? MAR_PLANO : AZUL_RIO, k); if (ES && rio && rio.material) rio.material.color.set(ES.agua);      // CV1: en la polis, mar color vino
   if (copasM) { copasM.visible = k > 0.02 && copasM.count > 0; copasM.material.opacity = k; }
 }
 function luz() {
@@ -266,11 +275,12 @@ function luz() {
   const fm = t - Math.floor(t), oro = DIA_NOCHE ? Math.min(1, _sm((fm - 0.7) / 0.25) + 1 - _sm(fm / 0.12)) : 0;          // tarde dorada: sube al final del mes y baja al empezar el siguiente
   noche = DIA_NOCHE ? Math.min(1, _sm((fm - 0.85) / 0.12) + 1 - _sm(fm / 0.08)) : 0;
   const at = (esPolis() || ROMA_ATARDECER) ? ATARDECER : null, kd = ks + (at ? 10 : 0);      // CV1: en la polis, sol bajo de atardecer; ARTE II: también en Roma
-  if (kd !== estSolD) { estSolD = kd; estSol = ks; SOL.copy(at ? at.dir : ANCLAS[ks].dir); sol.position.set(0, 0, -70).addScaledVector(SOL, 1500); if (cieloU) cieloU.uSol.value.copy(SOL); sombraPend = true; }
+  if (kd !== estSolD) { estSolD = kd; estSol = ks; SOL.copy(at ? at.dir : ANCLAS[ks].dir); if (ES) SOL.set(...ES.dir).normalize(); sol.position.set(0, 0, -70).addScaledVector(SOL, 1500); if (cieloU) cieloU.uSol.value.copy(SOL); sombraPend = true; }
   _solC.copy(A.sol).lerp(B.sol, f).lerp(ORO.sol, oro * 0.75); solBase = (A.si + (B.si - A.si) * f) * (1 - 0.3 * oro);
   _hemC.copy(A.hc).lerp(B.hc, f).lerp(ORO.hc, oro * 0.45); _hemG.copy(A.hg).lerp(B.hg, f); hemiBase = (A.hi + (B.hi - A.hi) * f) * (1 - 0.18 * oro);
   _c1.copy(A.h).lerp(B.h, f).lerp(ORO.h, oro * 0.5); nieblaBase = A.fog + (B.fog - A.fog) * f;
   if (at) { _solC.lerp(at.sol, 0.85); solBase = at.si; _hemC.lerp(at.hc, 0.8); _hemG.lerp(at.hg, 0.7); hemiBase = at.hi; _c1.lerp(at.h, 0.85); nieblaBase = at.fog; }
+  if (ES) { _solC.set(ES.sol); solBase = ES.si; _hemC.set(ES.hc); _hemG.set(ES.hg); hemiBase = ES.hi; _c1.set(ES.h); nieblaBase = ES.fog; }
   scene.background.copy(_c1); scene.fog.color.copy(_c1); ambientePlano();
   if (cieloU) for (const c of cieloU.uH) c.copy(_c1);
 }
@@ -414,7 +424,7 @@ const PZ = { foro: ['foro', 0.78, 0, 0.2], fuente: ['prop_pozo', 2.2, 0, 0.1], g
   termas: ['termas', 0.7, 0, 0.2], acueducto: ['acueducto', 0.8, 0, 0.2], cloaca: ['prop_pozo', 1.4, 0, 0.1], medico: ['casa_c', 0.9, 0, 0.3], jardin: ['olivo', 1.4, 0, 0], parque: ['cipres', 1.4, 0, 0],
   curia: ['foro', 0.55, 0, 0.2], comicio: ['mercado', 0.95, 0, 0.2], astillero: ['puerto', 0.8, 0, 0], faro: ['torre', 1.6, 0, 0.2],
   circo: ['rs_circo3', 1, 0, 0.1], teatro: ['rs_teatro3', 1, 0, 0.1], columna: ['rs_columna', 1.3, 0, 0.1] };       // herrería usa el taller reducido (aún no hay pieza propia); la fuente espera a prop_pozo
-const PIEL_U = { muro: [0.93, 0.86, 0.76], teja: [0.86, 0.8, 0.76, 0.15] };
+const PIEL_U = ES ? { muro: ES.muro[0].map(x => x * 0.95), teja: [...ES.teja[0], 0] } : { muro: [0.93, 0.86, 0.76], teja: [0.86, 0.8, 0.76, 0.15] };
 const L = {}, G = {};                 // lotes y mallas sueltas
 let pinM, sueloJ, rio, crecida, dinM, andM, andL, estM, anilloM, surcoM, gromaM, aradoM, chozaM, tiendaM, plazaM, plazaF = '';
 let estQ = 0, estClave = -1;       // CN15a: paso discreto de la mezcla de estación (0..8) y clave k*9+paso para repintar solo al cambiar
@@ -433,6 +443,7 @@ export async function montar() {
   /* CI1: atlas pintado por código y lotes de las piezas romanas de su siglo */
   texs.set(RS.ATLAS, RS.atlas()); L.rs_templo = lote('rs_templo', 12); L.rs_dique = lote('rs_dique', 12, { sinTeja: true }); L.rs_tabernas = lote('rs_tabernas', 4); L.rs_insula = lote('rs_insula', 220); L.rs_dom = lote('rs_dom', 260); L.rs_taber = lote('rs_taber', RS.CUPO.taber);
   L.rs_fondo = lote('rs_fondo', RS.CUPO.fondo); L.rs_fondo3 = lote('rs_fondo3', RS.CUPO.fondo3); L.rs_patio = lote('rs_patio', RS.CUPO.patio, { sinTeja: true }); L.rs_huerto = lote('rs_huerto', RS.CUPO.huerto, { sinTeja: true });      // CI1-7: relleno de manzanas y arrabal
+  if (ES) { RS.registrar(PIEZAS_E); for (const k in PIEZAS_E) L[k] = lote(k, 2600); }
   Campos.iniciar({ scene, altura, distRio, NIVEL_RIO, CI, uPlano: U.uPlano });
   Campos.fijarPlantado(() => { const Gm = window.Game, cid = window.UI && window.UI.city; if (!Gm || !Gm.parcelas || !Gm.state || !cid || !Gm.state.cities[cid]) return null; const ps = Gm.parcelas(cid); return { clave: cid + '|' + (Gm.saberesHechos ? Gm.saberesHechos().join() : '') + '|' + ps.map(p => p.campo + p.suelo + p.mejoras.join('+')).join(','), hechos: Gm.saberesHechos(), plantados: ps.map(p => ({ campo: p.campo, suelo: p.suelo, mejoras: p.mejoras, granja: !!p.granja })) }; });
   L.rs_muro = lote('rs_muro', 64, { sinTeja: true }); L.rs_torre = lote('rs_torre', 96, { sinTeja: true }); L.rs_puerta = lote('rs_puerta', 12, { sinTeja: true });
@@ -523,8 +534,12 @@ export function ponerFantasma(f) { fantasma = f; if (!pinM) return; pinM.visible
 let rellenoC = null, rellenoN = -1;
 /* CD5b: teja con tono por casa: rojizo, anaranjado u ocre, ±8 % (la teja nueva, más viva). h: azar fijo 0..1 de la casa */
 const TEJAS_T = [[1.16, 0.74, 0.72], [1.12, 1.0, 0.78], [1.04, 1.3, 1.2]];
+const muroE = (x, z) => { const h = hashXZ(z + 1.7, x), v = 0.94 + 0.1 * hashXZ(x + 5, z), b = elige(ES.muro, h); return b.map(c => c * v); };
+/* reparte las casas entre las formas del estilo; sin estilo, todas a la pieza de siempre */
+function repartirFormas(k, lista) { if (!ES || !FORMAS[k]) { L[k].poner(lista); return; } L[k].poner([]); formasE[k] = lista; const por = {}; for (const f in PIEZAS_E) por[f] = []; for (const q in formasE) for (const e of formasE[q]) { const m = e.m.elements, h = hashXZ(m[12] + 2, m[14] - 3); por[elige(FORMAS[q], h)].push(e); } for (const f in por) L[f].poner(por[f]); }
+const formasE = {};
 const hashXZ = (x, z) => { const v = Math.sin(x * 12.9898 + z * 78.233) * 43758.5453; return v - Math.floor(v); };
-const tejaTono = (h, nueva) => { if (nueva) return TEJA_NUEVA.slice(0, 3); const b = TEJAS_T[Math.floor(h * 3) % 3], v = 1 + (((h * 37) % 1) - 0.5) * 0.16; return [b[0] * v, b[1] * v, b[2] * v]; };
+const tejaTono = (h, nueva) => { if (ES) { const b = elige(ES.teja, h), v = 0.9 + 0.2 * ((h * 37) % 1); return b.map(x => x * v); } if (nueva) return TEJA_NUEVA.slice(0, 3); const b = TEJAS_T[Math.floor(h * 3) % 3], v = 1 + (((h * 37) % 1) - 0.5) * 0.16; return [b[0] * v, b[1] * v, b[2] * v]; };
 /* CD5b: estado de un barrio a la vista. 'sube' = andamios en unas casas; 'cae' = casas tapiadas y tejados rotos; 'revuelta' = gentío apiñado y humo.
    Se fuerza con estadoBarrioVista(i, estado) (la ficha de barrio y las capturas) y, si no, se lee de E.barrios[i].estado (o .sube / .cae / .revuelta). null = como siempre. */
 let estJuego = '';   // CDe2: firma de los estados que dio el juego (estadosBarrios)
@@ -556,10 +571,13 @@ function aplicarEstados() {
   sombraPend = true; pedirReparto = true;
 }
 const hayEstados = () => estForzado.size > 0 || !!(E && E.barrios && E.barrios.some(b => b.estado || b.revuelta || b.sube || b.cae));
+const rellenoDe = f => RS.relleno(E, { X0: CI.X0, Z0: CI.Z0, C: CI.C, N: CI.N, barrioDe: CI.barrioDe, cercado: CI.cercado, altura, distRio, NIVEL_RIO }, f, CI.EDIF);
+/* todas las casas con su sitio y giro, para que el suelo les pinte jardín y sombra */
+function casasPlano() { const r = rellenoDe(null), o = r ? ['fondo', 'fondo3', 'patio', 'huerto', 'taber'].flatMap(n => n === 'taber' || n === 'fondo3' ? r[n].map(q => ({ ...q, luz: 1 })) : r[n]) : [], hp = RS.huellasParcelas(E); for (const l of E.parcelas) { const h = hp.get(l.id); if (l.casa && !l.fuera && h && h.k) o.push({ x: l.x, z: l.z, giro: -l.ang, sx: h.s }); } return o; }
 function rellenoVista() {
   const r = romaS() && E ? RS.relleno(E, { X0: CI.X0, Z0: CI.Z0, C: CI.C, N: CI.N, barrioDe: CI.barrioDe, cercado: CI.cercado, altura, distRio, NIVEL_RIO }, fantasma, CI.EDIF) : null;
-  const tm = q => { const v = 0.86 + 0.2 * q.tono, h = hashXZ(q.x, q.z); return { muro: [v, v * 0.96, v * 0.9], teja: [...tejaTono(h, false), 0.05 + 0.25 * h] }; };
-  for (const n of ['fondo', 'fondo3', 'patio', 'huerto', 'taber']) L['rs_' + n].poner(r ? r[n].map(q => ({ m: matriz(q.x, suelo(q.x, q.z, 4) - 0.1, q.z, q.giro, q.sx || 1, q.sy, q.sz || 1), ...tm(q) })) : []);
+  const tm = q => { const v = 0.86 + 0.2 * q.tono, h = hashXZ(q.x, q.z); return { muro: ES ? muroE(q.x, q.z) : [v, v * 0.96, v * 0.9], teja: [...tejaTono(h, false), 0.05 + 0.25 * h] }; };
+  for (const n of ['fondo', 'fondo3', 'patio', 'huerto', 'taber']) repartirFormas('rs_' + n, r ? r[n].map(q => ({ m: matriz(q.x, suelo(q.x, q.z, 4) - 0.1, q.z, q.giro, q.sx || 1, q.sy, q.sz || 1), ...tm(q) })) : []);
   ultR = r; { const hu = [], ro = [];      // CD5b: humo de hornos (tabernas y casas al azar fijo) y ropa tendida en los patios de las ínsulas
     if (r) { for (const q of r.taber) if (hashXZ(q.x + 3, q.z) < 0.16) hu.push({ x: q.x, z: q.z, y: 6 }); for (const q of r.fondo) if (hashXZ(q.x, q.z + 5) < 0.02) hu.push({ x: q.x, z: q.z, y: 6 });
       for (const q of r.fondo3) if (hashXZ(q.x + 1, q.z + 9) < 0.55) ro.push({ x: q.x, z: q.z, giro: q.giro, s: 1, y: suelo(q.x, q.z, 4) - 0.1 + 6.4 * (q.sy || 1) });
@@ -580,7 +598,7 @@ function casas(t) {
     if (c.ruina) { const k = fam[fam.length - 1 - l.id % 2]; por[k].push({ m: matriz(l.x, suelo(l.x, l.z, 5) - 0.3, l.z, giro, 0.8 * EC, 0.22 * EC, 0.8 * EC), muro: c.arde ? [0.2, 0.17, 0.15] : [0.3, 0.27, 0.23], teja: [0.2, 0.18, 0.17, 0] }); continue; }
     if (rs && E.urbe && hp && !(c.nivel === 1 && !E.urbe)) { const h = hp.get(l.id); if (!h || !h.k) continue;
       const nbr = E.barrios && E.barrios[l.barrio], hh = hashXZ(l.x, l.z), tj = tinteK(l.tono * 0.8 + 0.1, l.teja, nbr ? nbr.nivel : undefined, l.arrabal, nbr && nbr.tejas, nbr ? CI.caracterBarrio(E, l.barrio) : undefined), ss = h.s * (u < 0 ? 0.001 : 0.8 + 0.2 * f);
-      por[h.k].push({ m: matriz(l.x, suelo(l.x, l.z, 3.3 * h.s) - 0.1, l.z, giro, ss, ss * 0.85 * (0.15 + 0.85 * f), ss), muro: tj.muro, teja: [...tejaTono(hh, !!(nbr && nbr.tejas)), tj.teja[3]] }); continue; }
+      por[h.k].push({ m: matriz(l.x, suelo(l.x, l.z, 3.3 * h.s) - 0.1, l.z, giro, ss, ss * 0.85 * (0.15 + 0.85 * f), ss), muro: ES ? muroE(l.x, l.z) : tj.muro, teja: [...tejaTono(hh, !!(nbr && nbr.tejas)), tj.teja[3]] }); continue; }
     const n1 = c.nivel === 1 && rs && !!E.urbe;      // UR1: en la Roma en pie, la casa de nivel I es una casa baja de teja, no una choza de paja en mitad del foro
     if (c.nivel === 1 && !n1) { const tienda = c.desde === 0 && E.mesN < 8, i = tienda ? nt++ : nc++, e = (tienda ? 0.82 + 0.3 * l.tono : 0.8 + 0.2 * l.tono) * (E.sinUrbe ? (tienda ? 2.4 : 1.8) : 1);   /* PN3c: en la aldea de la polis, a su escala (antes ×1,6) */ if (i < (tienda ? 40 : 220)) { const mm = matriz(l.x, suelo(l.x, l.z, 4) - 0.05, l.z, giro + (tienda ? l.tipo * 3 : Math.PI / 2 + (l.tipo - 0.5) * 0.5), e * sx, e * sy, e * sx), cc = _c.setScalar(0.8 + 0.34 * l.teja); for (const m of tienda ? [tiendaM] : chozaM) { m.setMatrixAt(i, mm); m.setColorAt(i, cc); } } continue; }
     const nb = E.barrios && E.barrios[l.barrio] ? E.barrios[l.barrio].nivel : undefined;
@@ -592,7 +610,7 @@ function casas(t) {
     /* CI1: pared con pared: se estira a lo largo de la calle hasta tocar a la vecina; la ínsula, a su tamaño */
     const ins = k === 'rs_insula', eX = ins ? 1 : e * EC, eY = ins ? (c.nivel === 4 ? 1 : 0.9) : e * EC * alto, vv = vec && vec.get(l.id), dv = vv ? Math.min(vv.iz || 99, vv.de || 99) : 0, kx = dv ? Math.min(1.45, Math.max(1, (dv + 0.6) / ((ins ? 14.4 : 15) * eX))) : 1;
     por[k].push({ m: matriz(l.x, suelo(l.x, l.z, 6 * e) - (ins ? 0.1 : 0.25), l.z, giro, eX * sx * kx, eY * sy, eX * sx), ...tinteK(tn, tj, E.barrios && E.barrios[l.barrio] ? E.barrios[l.barrio].nivel : undefined, l.arrabal, E.barrios && E.barrios[l.barrio] && E.barrios[l.barrio].tejas, E.barrios && E.barrios[l.barrio] ? CI.caracterBarrio(E, l.barrio) : undefined) }); }
-  for (const k in por) L[k].poner(por[k]);
+  for (const k in por) repartirFormas(k, por[k]);
   tiendaM.count = nt; for (const m of [...chozaM, tiendaM]) { if (m !== tiendaM) m.count = nc; m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; }
   return anim;
 }
@@ -613,8 +631,18 @@ function edificios() {
   if (romaS() && E.foro && ahora() >= esperaSurco) for (const q of RS.tabernasForo(E.foro)) por.rs_tabernas.push({ m: matriz(q.x, suelo(q.x, q.z, 6) - 0.1, q.z, q.giro, 1), ...PIEL_U });      // CI1: tiendas en los lados largos del foro
   for (const k in por) if (L[k]) L[k].poner(por[k]);
 }
+/* estilos nuevos: cipreses, pinos y olivos en los huecos de la ciudad que no son calle, casa ni obra. Solo vista */
+let huecoK = '', huecoL = [];
+function arbolesHueco() {
+  if (!ES || !E || !E.foro || !romaS()) return []; const k = E.rev + '|' + (fantasma ? 1 : 0); if (k === huecoK) return huecoL; huecoK = k; huecoL = [];
+  const ocupa = new Set(), cel = (x, z) => Math.round(x / 3) + ',' + Math.round(z / 3), pon = (x, z, r) => { for (let i = -r; i <= r; i += 2.5) for (let j = -r; j <= r; j += 2.5) if (i * i + j * j <= r * r) ocupa.add(cel(x + i, z + j)); };
+  for (const [p, w] of [...E.vias.map(v => [v.p, v.w + 1.5]), ...(E.urbe ? E.urbe.calles.map(v => [v.p, v.w + 1]) : [])]) for (let i = 1; i < p.length; i++) { const L0 = Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]); for (let s = 0; s <= L0; s += 2) pon(p[i - 1][0] + (p[i][0] - p[i - 1][0]) * s / (L0 || 1), p[i - 1][1] + (p[i][1] - p[i - 1][1]) * s / (L0 || 1), w); }
+  for (const q of casasPlano()) pon(q.x, q.z, 5.5); for (const e of [...E.edificios, ...(fantasma ? [fantasma] : [])]) pon(e.x, e.z, 24); pon(E.foro.x, E.foro.z, Math.max(E.foro.w, E.foro.d) * 0.62);
+  const r = azar(77); for (let i = 0; i < 6000 && huecoL.length < 700; i++) { const a = r() * 6.283, d = 30 + 300 * Math.sqrt(r()), x = E.foro.x + Math.cos(a) * d, z = E.foro.z + Math.sin(a) * d, g = r(), t = r(); if (ocupa.has(cel(x, z)) || distRio(x, z) < 48 || altura(x, z) < NIVEL_RIO + 1) continue; pon(x, z, 4); huecoL.push({ x, z, pieza: g < 0.55 ? 'cipres' : g < 0.85 ? 'olivo' : 'algarrobo', esc: 0.5 + 0.25 * t, tono: t, ang: g * 6 }); }
+  return huecoL;
+}
 function arboles() { const n = E.arboles.reduce((s, a) => s + (a.talado ? 1 : 0), 0), fa = ANDAMIO_NUEVO ? obrasF.filter(o => !o.pausa).map(o => o.x + ',' + o.z).join('|') : ''; if (n === nTalados && fa === firmaArb) return; nTalados = n; firmaArb = fa; const act = ANDAMIO_NUEVO ? obrasF.filter(o => !o.pausa) : []; const arb = {}, te = LUZ_ESTACIONAL ? tintesEstacion(estK, estQ / 8).arbol : [1, 1, 1];      // te: tinte de la estación (multiplica el color de cada árbol)
-  const polT = esPolis(); for (const a of [...E.arboles, ...Campos.arbolesExtra(), ...arbolesP]) { if (a.talado) continue; if (act.length && act.some(o => Math.hypot(a.x - o.x, a.z - o.z) < 3.5)) continue; if (rellenoC && rellenoC.has(Math.floor((a.z - CI.Z0) / CI.C) * CI.N + Math.floor((a.x - CI.X0) / CI.C))) continue; if (Campos.tapa(a.x, a.z)) continue; const pz = polT && (a.pieza === 'algarrobo' || a.pieza === 'pino') ? (a.tono < 0.2 ? 'cipres' : 'olivo') : a.pieza, y = altura(a.x, a.z), v = 0.62 + 0.3 * a.tono, col = polT ? (pz === 'olivo' ? [v * 1.78, v * 1.58, v * 1.32] : [v * 1.5, v * 1.38, v * 1.1]) : pz === 'olivo' ? [v * 1.7, v * 1.7, v * 1.5] : pz === 'cipres' ? [v * 1.5, v * 1.5, v * 1.2] : [v * 1.9, v * 1.75, v * 1.25];      /* CV1d: en la polis, verde oliva seco de verano */ (arb[pz] = arb[pz] || []).push({ m: matriz(a.x, y - 0.3, a.z, a.ang, a.esc, a.esc * (0.9 + 0.3 * a.tono), a.esc), muro: [col[0] * te[0], col[1] * te[1], col[2] * te[2]] }); }
+  const polT = esPolis(); for (const a of [...E.arboles, ...Campos.arbolesExtra(), ...arbolesP, ...arbolesHueco()]) { if (a.talado) continue; if (act.length && act.some(o => Math.hypot(a.x - o.x, a.z - o.z) < 3.5)) continue; if (rellenoC && rellenoC.has(Math.floor((a.z - CI.Z0) / CI.C) * CI.N + Math.floor((a.x - CI.X0) / CI.C))) continue; if (Campos.tapa(a.x, a.z)) continue; const pz = polT && (a.pieza === 'algarrobo' || a.pieza === 'pino') ? (a.tono < 0.2 ? 'cipres' : 'olivo') : a.pieza, y = altura(a.x, a.z), v = 0.62 + 0.3 * a.tono, col = polT ? (pz === 'olivo' ? [v * 1.78, v * 1.58, v * 1.32] : [v * 1.5, v * 1.38, v * 1.1]) : pz === 'olivo' ? [v * 1.7, v * 1.7, v * 1.5] : pz === 'cipres' ? [v * 1.5, v * 1.5, v * 1.2] : [v * 1.9, v * 1.75, v * 1.25];      /* CV1d: en la polis, verde oliva seco de verano */ (arb[pz] = arb[pz] || []).push({ m: matriz(a.x, y - 0.3, a.z, a.ang, a.esc, a.esc * (0.9 + 0.3 * a.tono), a.esc), muro: ES ? ES.arbol.map(c => c * (0.8 + 0.4 * a.tono)) : [col[0] * te[0], col[1] * te[1], col[2] * te[2]] }); }
   for (const k in L.arbol) L.arbol[k].poner(arb[k] || []);
   copas(te); }
 /* CV1: en plano cada árbol lleva una copa redonda plana (disco con borde oscuro) sobre su cartel; solo se ve en plano */
@@ -771,7 +799,7 @@ let revAgro = '';
 export function sincronizar(forzar) {
   const kAgro = Campos.claveDatos();   // CDe3-F2c: si el jugador planta o mejora un campo, la vega se rehace
   if (!E || (!forzar && E.rev === revVista && kAgro === revAgro) || ahora() < esperaSurco) return; revVista = E.rev; revAgro = kAgro;
-  sueloJ.pintar(E); if (Campos.poner(E, estK, estF)) nTalados = -1; polisAlDia(); edificios(); rellenoVista(); arboles(); dinamico(); plazas();
+  sueloJ.pintar(E, ES && romaS() ? casasPlano() : undefined); if (Campos.poner(E, estK, estF)) nTalados = -1; polisAlDia(); edificios(); rellenoVista(); arboles(); dinamico(); plazas();
   if (surcoM) surcoM.visible = E.muralla.fase < 2 && !(E.urbe && E.muralla.fase >= 1);      /* CV4a: con muralla por fuera, la cinta del surco no deja un anillo dentro del caserío */
   if (casas(ahora())) animHasta = Math.max(animHasta, ahora() + 2.6);
   sombraPend = true; pedirReparto = true;
@@ -829,6 +857,27 @@ const SHADER_TONO = {
   uniforms: { tDiffuse: { value: null }, uTono: { value: new THREE.Vector3(1, 1, 1) }, uSat: { value: 1 }, uVig: { value: 0 } },
   vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
   fragmentShader: 'uniform sampler2D tDiffuse; uniform vec3 uTono; uniform float uSat, uVig; varying vec2 vUv; void main() { vec4 c = texture2D(tDiffuse, vUv); float l = dot(c.rgb, vec3(0.2126, 0.7152, 0.0722)); vec3 r = mix(vec3(l), c.rgb, uSat) * uTono; r = 0.18 * pow(max(r, vec3(0.0)) / 0.18, vec3(1.12)); r *= mix(vec3(0.94, 0.95, 1.04), vec3(1.05, 1.0, 0.92), smoothstep(0.03, 0.5, l)); float d = length((vUv - 0.5) * vec2(1.0, 1.15)) * 1.414; r *= 1.0 - uVig * smoothstep(0.55, 1.15, d); gl_FragColor = vec4(r, c.a);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}' };      // va a pantalla: hace también el ACES y el sRGB (una sola pasada; sin OutputPass)
+/* estilos nuevos: la última pasada lee también la profundidad. Sombra de rincón (8 muestras) o línea de tinta, según el estilo */
+function prepararProfundidad(c, w, h, pr) {
+  for (const t of [c.renderTarget1, c.renderTarget2]) { const d = new THREE.DepthTexture(Math.max(1, w * pr), Math.max(1, h * pr)); d.type = THREE.UnsignedIntType; t.depthTexture = d; }
+  const base = fxTono.render; fxTono.render = function (r, wb, rb, a, b) { this.uniforms.tProf.value = rb.depthTexture; this.uniforms.uPx.value.set(1 / rb.width, 1 / rb.height); return base.call(this, r, wb, rb, a, b); };
+}
+function shaderEstilo() {
+  const f = x => x.toFixed(3);
+  return { uniforms: { ...SHADER_TONO.uniforms, tProf: { value: null }, uPx: { value: new THREE.Vector2() }, uCam: { value: new THREE.Vector4(2, 20000, 1, 1) } }, vertexShader: SHADER_TONO.vertexShader,
+    fragmentShader: `uniform sampler2D tDiffuse, tProf; uniform vec3 uTono; uniform float uSat, uVig; uniform vec2 uPx; uniform vec4 uCam; varying vec2 vUv;
+    float zed(vec2 u) { float d = texture2D(tProf, u).x; return uCam.x * uCam.y / (uCam.y - d * (uCam.y - uCam.x)); }
+    void main() { vec4 c = texture2D(tDiffuse, vUv); float z0 = zed(vUv), esc = 1.0 / (2.0 * uCam.z * z0); vec2 r1 = vec2(esc / uCam.w, esc);
+      float oc = 0.0; for (int i = 0; i < 8; i++) { float a = float(i) * 0.7854 + fract(sin(dot(gl_FragCoord.xy, vec2(12.9, 78.2))) * 437.5) * 0.7854, r = i % 2 == 0 ? 1.3 : 3.0; vec2 o = vec2(cos(a), sin(a)) * r * r1; float d1 = z0 - zed(vUv + o), d2 = z0 - zed(vUv - o); float s = max(d1 + d2, 0.0); oc += smoothstep(0.15, 1.6, s) * (1.0 - smoothstep(6.0, 16.0, s)); }
+      c.rgb *= mix(vec3(1.0), vec3(0.30, 0.30, 0.42), clamp(oc / 8.0 * 1.7, 0.0, 1.0) * ${f(ES.ao)} * (1.0 - smoothstep(500.0, 1100.0, z0)));
+      ${ES.brillo ? `vec3 br = vec3(0.0); float gi = fract(sin(dot(gl_FragCoord.xy, vec2(12.9, 78.2))) * 437.5) * 6.283; for (int i = 0; i < 20; i++) { float a = float(i) * 2.4 + gi, r = 1.5 + 14.0 * sqrt(float(i) / 20.0); vec3 q = min(texture2D(tDiffuse, vUv + vec2(cos(a), sin(a)) * r * uPx).rgb, vec3(1.6)); br += q * smoothstep(0.75, 1.5, q.r - q.b * 0.6) * (1.0 - r / 17.0); } c.rgb += br * vec3(0.10, 0.055, 0.02);` : ''}
+      float l = dot(c.rgb, vec3(0.2126, 0.7152, 0.0722)); vec3 r = mix(vec3(l), c.rgb, uSat) * uTono; r = 0.18 * pow(max(r, vec3(0.0)) / 0.18, vec3(${f(ES.contraste)}));
+      ${ES.tinta ? `float g = 1.15; vec2 ax = vec2(uPx.x * g, 0.0), ay = vec2(0.0, uPx.y * g); float zx = zed(vUv + ax) + zed(vUv - ax) - 2.0 * z0, zy = zed(vUv + ay) + zed(vUv - ay) - 2.0 * z0; float bo = smoothstep(0.0011, 0.0034, max(abs(zx), abs(zy)) / z0) * (1.0 - smoothstep(420.0, 1000.0, z0)); r = mix(r, vec3(0.055, 0.022, 0.016), bo * 0.85);` : ''}
+      float d = length((vUv - 0.5) * vec2(1.0, 1.15)) * 1.414; r *= 1.0 - uVig * smoothstep(0.55, 1.15, d); gl_FragColor = vec4(r, c.a);
+ #include <tonemapping_fragment>
+ #include <colorspace_fragment>
+ }` };
+}
 function montarComposer() {
   if (composer || !FX || fxFallo) return !!composer;
   try {
@@ -838,7 +887,7 @@ function montarComposer() {
     c.addPass(new FX.RenderPass(scene, camara));
     fxContorno = new FX.OutlinePass(new THREE.Vector2(w, h), scene, camara); fxContorno.edgeStrength = 5; fxContorno.edgeThickness = 1; fxContorno.edgeGlow = 0; fxContorno.pulsePeriod = 0;
     fxContorno.visibleEdgeColor.set('#ffc94a'); fxContorno.hiddenEdgeColor.set('#7a5614'); fxContorno.enabled = false; c.addPass(fxContorno);
-    fxTono = new FX.ShaderPass(SHADER_TONO); c.addPass(fxTono);      // última pasada, a pantalla: tono, viñeta, ACES y sRGB juntos (el OutputPass sobraría: una pasada menos)
+    fxTono = new FX.ShaderPass(ES ? shaderEstilo() : SHADER_TONO); c.addPass(fxTono); if (ES) prepararProfundidad(c, w, h, pr);      // última pasada, a pantalla: tono, viñeta, ACES y sRGB juntos (el OutputPass sobraría: una pasada menos)
     composer = c; contornoSucio = true;
   } catch (e) { fxFallo = true; composer = null; console.warn('Ciudad 3D: no se pudo montar el ambiente', e); }
   return !!composer;
@@ -846,6 +895,7 @@ function montarComposer() {
 /* mezcla suave del tono entre la estación de la que se parte (k) y la siguiente según f; neutro = sin tono ni viñeta (para comparar con el dibujo directo) */
 function ponerTono() {
   const A = TONO_E[estK], B = TONO_E[(estK + 1) % 4], f = estF, u = fxTono.uniforms;
+  if (ES) { u.uTono.value.set(...ES.tono); u.uSat.value = ES.sat; u.uVig.value = ES.vig; u.uCam.value.set(camara.near, camara.far, Math.tan(camara.fov * Math.PI / 360), camara.aspect); return; }
   if (neutro) { u.uTono.value.set(1, 1, 1); u.uSat.value = 1; u.uVig.value = 0; return; }
   u.uTono.value.set(A.m[0] + (B.m[0] - A.m[0]) * f, A.m[1] + (B.m[1] - A.m[1]) * f, A.m[2] + (B.m[2] - A.m[2]) * f); u.uSat.value = A.s + (B.s - A.s) * f; u.uVig.value = 0.3;
 }

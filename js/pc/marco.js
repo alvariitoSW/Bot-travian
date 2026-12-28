@@ -11,7 +11,7 @@ export function montarMarco(root, o = {}) {
   arriba.innerHTML = (o.onMarca ? '<button type="button" class="marca" title="Volver a la portada">AQVILA</button>' : '<div class="marca">AQVILA</div>') + '<div class="fecha"><b id="pc-fecha">—</b><span id="pc-ciudad"></span></div><div class="recs" id="pc-recs"></div>';
   const abajo = document.createElement('nav'); abajo.id = 'pc-abajo'; abajo.setAttribute('aria-label', 'Pantallas');
   abajo.innerHTML = PANTALLAS.map(([id, n, l]) => '<button type="button" data-p="' + id + '"' + (id === o.pantalla ? ' class="on" aria-current="page"' : '') + '><span>' + l + '</span>' + n + '</button>').join('');
-  const sello = document.createElement('button'); sello.type = 'button'; sello.id = 'pc-sello'; sello.innerHTML = 'Pasar<br>estación<small>Espacio</small>';
+  const sello = document.createElement('button'); sello.type = 'button'; sello.id = 'pc-sello'; sello.innerHTML = 'Pasar <br>estación<small>Espacio</small>';
   root.append(arriba, sello); if (o.pantallas !== false) root.append(abajo);
   if (o.onMarca) arriba.querySelector('.marca').addEventListener('click', o.onMarca);
   abajo.addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (!b) return; if (o.onPantalla) o.onPantalla(b.dataset.p); });

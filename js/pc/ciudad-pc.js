@@ -5,6 +5,7 @@
    Ratón: pasar por encima de una casa dice qué le falta (idea de Caesar III, regla CI.escaleraCasa); clic abre su ficha a la derecha.
    A la derecha, cuatro hojas: Resumen, Barrios (qué falta y su remedio), Gobierno (impuestos, comida, fiestas, edictos) y Estación (qué ha pasado).
    Teclado: 1-7 familias de obras · Esc cancela · WASD o flechas mueven · Q/E giran · rueda acerca · Espacio pasa la estación. */
+import '../gfx/estilo.js';      // el primero: lee ?estilo= antes de que se limpie la dirección
 import * as CI from '../ciudad.js';
 import * as NEC from '../necesidades.js';
 import * as AGRO from '../agricultura.js';

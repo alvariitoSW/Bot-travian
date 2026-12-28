@@ -4,6 +4,7 @@
    prop_puesto_cart. Postes, toldos, cuerdas y paños son cajas por código con color por vértice, en una sola malla y SIN sombra.
    No toca la lógica: lee E (js/ciudad.js) y no guarda nada. Todo el azar sale de ctx.azar(semilla): dos cargas dibujan lo mismo.
    Se rehace solo cuando cambia E.rev. Con una constante en false no se crea nada (cero triángulos). */
+import { ESTILO } from './estilo.js';
 import { THREE } from './models.js';
 
 export const FACHADAS_PUESTOS = true;
@@ -108,6 +109,7 @@ function puestos(E, B, lista) {
 
 /* ---------- (b) fachadas por barrio ---------- */
 function barrios(E, B, lista) {
+  if (ESTILO) return;      // las casas de los estilos nuevos traen sus toldos; estos caían a la altura de las viejas
   if (!E.fundada) return;
   const f = E.foro || { x: 0, z: 0 }, alt = C.altura, M = C.matriz;
   const de = t => E.edificios.filter(e => e.tipo === t && !e.obra && !e.ruina), merc = de('mercado'), fuen = de('fuente'), temp = de('templo');
@@ -160,6 +162,7 @@ export function actualizar(E, camD) {
 
 /* CD5b: ropa tendida en los patios de las ínsulas, vista desde arriba: una cuerda a cada lado del hueco con paños de colores. lista: [{ x, z, giro, s, y }] (y = altura de la cuerda) */
 export function ropaPatios(lista) {
+  if (ESTILO) lista = [];
   if (!C) return; const f = lista.map(q => Math.round(q.x) + ',' + Math.round(q.z)).join('|'); if (f === ropaF && (mallaR || !lista.length)) return; ropaF = f;
   if (mallaR) { C.scene.remove(mallaR); mallaR.geometry.dispose(); mallaR = null; }
   if (!FACHADAS_ROPA || !lista.length) return;

@@ -11,6 +11,7 @@
      rs_tabernas fila de tiendas del foro con pórtico de postes y tejado de teja. Frente hacia +Z.
    ROMA_SIGLO = false deja la ciudad romana como antes (piezas de 0 A.D.). */
 import { THREE } from './models.js';
+import { ESTILO } from './estilo.js';
 
 export const ROMA_SIGLO = true;
 export const ATLAS = 'rs_atlas';           // nombre de la textura (city3d la registra con este nombre)
@@ -19,11 +20,11 @@ export const esPieza = k => typeof k === 'string' && k.startsWith('rs_');
 
 /* ---------- atlas: 1024 × 1024, regiones en píxeles [x, y, ancho, alto] ---------- */
 const A = 1024;
-const R = {
+export const R = {
   toba: [0, 0, 256, 256], cal: [256, 0, 256, 256], teja: [512, 0, 256, 256], zocalo: [768, 0, 256, 256],
   ventana: [0, 256, 256, 256], taberna: [256, 256, 256, 256], columna: [512, 256, 256, 256], madera: [768, 256, 256, 256],
   timpano: [0, 512, 512, 256], friso: [512, 512, 512, 128], oscuro: [512, 640, 256, 128], toba2: [768, 640, 256, 128],
-  agua: [0, 768, 256, 128], huerto: [256, 768, 256, 128], tierra: [512, 768, 256, 128]
+  agua: [0, 768, 256, 128], huerto: [256, 768, 256, 128], tierra: [512, 768, 256, 128], verde: [768, 768, 256, 128], toldo: [0, 896, 256, 128]
 };
 function semilla(s) { let a = s >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 const rgb = (c, k = 1) => `rgb(${Math.round(Math.min(255, c[0] * k))},${Math.round(Math.min(255, c[1] * k))},${Math.round(Math.min(255, c[2] * k))})`;
@@ -89,7 +90,22 @@ function pintarAtlas() {
   g.fillStyle = rgb([64, 116, 150]); g.fillRect(...R.agua); for (let i = 0; i < 40; i++) { g.fillStyle = `rgba(190,225,240,${0.15 + 0.2 * rnd()})`; g.fillRect(R.agua[0] + rnd() * 240, R.agua[1] + rnd() * 120, 14 + rnd() * 30, 3); }
   g.fillStyle = rgb([100, 134, 58]); g.fillRect(...R.huerto); for (let y = 0; y < 128; y += 16) { g.fillStyle = rgb([78, 62, 40]); g.fillRect(R.huerto[0], R.huerto[1] + y, 256, 5); g.fillStyle = rgb([128, 160, 70]); g.fillRect(R.huerto[0], R.huerto[1] + y + 7, 256, 4); }
   g.fillStyle = rgb([140, 122, 90]); g.fillRect(...R.tierra); ruido(R.tierra, 0.3, 3);
+  if (ESTILO) repintar(g, rnd, ruido, clip);
   const t = new THREE.CanvasTexture(cv); t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; t.needsUpdate = true; return t;
+}
+/* estilos nuevos: cal limpia, ventana con marco y postigos, tienda más alegre, teja de canal marcada, verde de jardín y toldo a rayas */
+function repintar(g, rnd, ruido, clip) {
+  const plano = ESTILO.id === 'fresco', cal = Rg => { g.fillStyle = 'rgb(226,218,202)'; g.fillRect(...Rg); if (plano) return; ruido(Rg, 0.07, 2); const [x, y, w, h] = Rg, q = g.createLinearGradient(0, y + h * 0.72, 0, y + h); q.addColorStop(0, 'rgba(150,120,90,0)'); q.addColorStop(1, 'rgba(140,108,76,0.35)'); g.fillStyle = q; g.fillRect(x, y, w, h); };
+  cal(R.cal); cal(R.ventana); cal(R.taberna);
+  { const [x0, y0, w, h] = R.ventana, ww = w * 0.24, wh = h * 0.36, wx = x0 + (w - ww) / 2, wy = y0 + h * 0.26; g.fillStyle = 'rgb(176,150,112)'; g.fillRect(wx - 9, wy - 9, ww + 18, wh + 18); g.fillStyle = 'rgb(40,32,30)'; g.fillRect(wx, wy, ww, wh);
+    g.fillStyle = plano ? 'rgb(60,120,112)' : 'rgb(98,120,98)'; for (const x of [wx - 9 - ww * 0.62, wx + ww + 9]) { g.fillRect(x, wy - 4, ww * 0.62, wh + 8); g.fillStyle = 'rgba(20,26,20,0.35)'; for (let k = 1; k < 6; k++) g.fillRect(x + 3, wy + wh * k / 6, ww * 0.62 - 6, 3); g.fillStyle = plano ? 'rgb(60,120,112)' : 'rgb(98,120,98)'; } g.fillStyle = 'rgb(196,178,146)'; g.fillRect(wx - 16, wy + wh + 9, ww + 32, 8); }
+  { const [x0, y0, w, h] = R.taberna, ax = x0 + w * 0.17, aw = w * 0.66, r = aw / 2, top = y0 + h * 0.24; g.fillStyle = 'rgb(168,66,44)'; g.fillRect(x0, y0 + h * 0.76, w, h * 0.24); const arco = e => { g.beginPath(); g.moveTo(ax - e, y0 + h); g.lineTo(ax - e, top + r); g.arc(ax + r, top + r, r + e, Math.PI, 0); g.lineTo(ax + aw + e, y0 + h); g.closePath(); g.fill(); };
+    g.fillStyle = 'rgb(200,184,152)'; arco(12); g.fillStyle = 'rgb(42,32,28)'; arco(0); g.fillStyle = 'rgb(138,96,60)'; g.fillRect(ax, y0 + h * 0.78, aw * 0.6, h * 0.22); for (let i = 0; i < 3; i++) { g.fillStyle = 'rgb(190,112,66)'; g.beginPath(); g.ellipse(ax + aw * 0.7 + i * 15, y0 + h * 0.86, 7, 18, 0, 0, 7); g.fill(); } }
+  clip(R.teja, () => { const [x0, y0, w, h] = R.teja, p = 32, q = 42.67; g.fillStyle = 'rgb(168,80,52)'; g.fillRect(x0, y0, w, h);
+    for (let y = 0; y < h; y += q) for (let x = 0; x < w; x += p) { const v = plano ? 1 : 0.8 + rnd() * 0.36; g.fillStyle = rgb([168, 80, 52], v); g.fillRect(x0 + x, y0 + y, p, q); g.fillStyle = `rgba(60,20,12,${plano ? 0.3 : 0.45})`; g.fillRect(x0 + x, y0 + y + q - 6, p, 6); }
+    for (let x = 0; x < w; x += p) { const q2 = g.createLinearGradient(x0 + x + p * 0.55, 0, x0 + x + p, 0); q2.addColorStop(0, 'rgba(60,20,10,0.5)'); q2.addColorStop(0.35, 'rgba(236,150,110,0.8)'); q2.addColorStop(0.75, 'rgba(190,96,62,0.5)'); q2.addColorStop(1, 'rgba(50,16,8,0.65)'); g.fillStyle = q2; g.fillRect(x0 + x + p * 0.55, y0, p * 0.45, h); } });
+  g.fillStyle = 'rgb(92,124,56)'; g.fillRect(...R.verde); if (!plano) for (let i = 0; i < 1500; i++) { g.fillStyle = rgb([92, 124, 56], 0.6 + rnd() * 0.85); g.fillRect(R.verde[0] + rnd() * 250, R.verde[1] + rnd() * 122, 5, 4); }
+  { const [x, y, w, h] = R.toldo; for (let i = 0; i < 8; i++) { g.fillStyle = i % 2 ? 'rgb(236,226,204)' : 'rgb(60,104,130)'; g.fillRect(x + i * w / 8, y, w / 8, h); } }
 }
 let atlasT = null;
 export function atlas() { return atlasT || (atlasT = pintarAtlas()); }
@@ -98,7 +114,7 @@ export function atlas() { return atlasT || (atlasT = pintarAtlas()); }
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], suma = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]], esc = (a, k) => [a[0] * k, a[1] * k, a[2] * k];
 const cruz = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], lon = a => Math.hypot(a[0], a[1], a[2]), uni = a => esc(a, 1 / (lon(a) || 1)), punto = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 const uvR = (Rg, s, t) => [(Rg[0] + 2 + s * (Rg[2] - 4)) / A, (Rg[1] + 2 + (1 - t) * (Rg[3] - 4)) / A];
-class Malla {
+export class Malla {
   constructor() { this.P = []; this.N = []; this.U = []; }
   v(p, n, uv) { this.P.push(p[0], p[1], p[2]); this.N.push(n[0], n[1], n[2]); this.U.push(uv[0], uv[1]); }
   /* cara plana o-ax-ay (ax × ay apunta hacia fuera); tw, th: tamaño de una tesela de la región (null = la región entera estirada) */
@@ -316,6 +332,7 @@ function columnaD() {
 export const MONUMENTO = { circo: [0, 1, 2, 3].map(i => 'rs_circo' + i), teatro: [0, 1, 2, 3].map(i => 'rs_teatro' + i), columna: ['rs_columna'] };
 const HACER = { rs_columna: columnaD, ...Object.fromEntries([0, 1, 2, 3].flatMap(i => [['rs_circo' + i, () => circo(i)], ['rs_teatro' + i, () => teatro(i)]])),
  rs_templo: templo, rs_muro: muro, rs_dique: muro, rs_fondo: domus, rs_fondo3: insulaPatio, rs_patio: corral, rs_huerto: huerto, rs_taber: taber, rs_torre: torre, rs_puerta: puerta, rs_insula: insulaPatio, rs_dom: domus, rs_tabernas: tabernas };
+export const registrar = o => Object.assign(HACER, o);
 const hechas = new Map();
 export function pieza(k) {
   if (hechas.has(k)) return hechas.get(k); const f = HACER[k]; if (!f) return null;
