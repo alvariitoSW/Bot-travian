@@ -25,9 +25,9 @@
   "fecha": "2026-12-28T13:42:52.912Z"
  },
  "campo": {
-  "huella": "c0628f668a56081f",
+  "huella": "20dde5de551f5a5b",
   "ok": true,
-  "fecha": "2026-12-28T13:42:59.972Z"
+  "fecha": "2026-12-28T16:29:05.120Z"
  },
  "guerra": {
   "huella": "7bfb9389a907f37d",
@@ -45,14 +45,14 @@
   "fecha": "2026-12-28T13:43:09.013Z"
  },
  "fichas": {
-  "huella": "6b68328a309e274d",
+  "huella": "8fe39c4e10b9419f",
   "ok": true,
-  "fecha": "2026-12-28T14:11:20.229Z"
+  "fecha": "2026-12-28T16:29:09.710Z"
  },
  "mapa": {
-  "huella": "880fe27d8652a311",
+  "huella": "c38aa4befdf24cfb",
   "ok": true,
-  "fecha": "2026-12-28T14:11:20.758Z"
+  "fecha": "2026-12-28T16:29:10.360Z"
  },
  "saber": {
   "huella": "5b91c214d5f7a7b4",
@@ -60,9 +60,9 @@
   "fecha": "2026-12-28T13:43:21.392Z"
  },
  "sim": {
-  "huella": "01f027d733e4e233",
+  "huella": "40e58395431f2768",
   "ok": true,
-  "fecha": "2026-12-28T13:43:33.384Z"
+  "fecha": "2026-12-28T16:30:04.251Z"
  },
  "investigador": {
   "huella": "d36857ff0556723d",
@@ -385,9 +385,9 @@
   "fecha": "2026-11-25T16:04:15.444Z"
  },
  "porcentajes": {
-  "huella": "9bd3fa16c00ee3b0",
+  "huella": "20bccbf069281744",
   "ok": true,
-  "fecha": "2026-12-28T14:11:20.153Z"
+  "fecha": "2026-12-28T16:29:01.239Z"
  },
  "area:test/comarca.test.mjs": {
   "huella": "cbc43232cc487707",
@@ -784,9 +784,9 @@
   "fecha": "2026-12-04T10:54:56.651Z"
  },
  "constitucion": {
-  "huella": "055632aa013c09b3",
+  "huella": "a48dd195446c282a",
   "ok": true,
-  "fecha": "2026-12-28T14:11:19.635Z"
+  "fecha": "2026-12-28T16:29:01.287Z"
  },
  "ciudad-pc": {
   "huella": "33783b7a698c0700",
@@ -804,13 +804,13 @@
   "fecha": "2026-12-28T13:42:56.472Z"
  },
  "alejandro": {
-  "huella": "020be1d172425892",
+  "huella": "72a44f12c5268f81",
   "ok": true,
-  "fecha": "2026-12-28T14:11:25.327Z"
+  "fecha": "2026-12-28T16:29:09.668Z"
  },
  "lustro": {
-  "huella": "4d0777709e206d02",
+  "huella": "ab9c3b9995dcf38e",
   "ok": true,
-  "fecha": "2026-12-28T14:11:49.293Z"
+  "fecha": "2026-12-28T16:29:32.352Z"
  }
 }
