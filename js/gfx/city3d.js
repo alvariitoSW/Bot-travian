@@ -514,6 +514,8 @@ function anillo(x, z, r, color, ancho = 1.6) { if (!r) { anilloM.visible = false
 const COLOR = { verde: '#9be07a', ocre: '#f2c45a', rojo: '#f07a5a', nada: '#f07a5a' }, TINTE_F = { verde: [0.75, 1.35, 0.7], ocre: [1.4, 1.15, 0.6], rojo: [1.6, 0.55, 0.45], nada: [1.6, 0.55, 0.45] };
 export function calor(notas) { sueloJ.calor(notas); }
 export function ponerGroma(g) { if (!g) { gromaM.visible = false; if (!fantasma) anillo(0, 0, 0); return; } gromaM.visible = true; gromaM.position.set(g.x, altura(g.x, g.z), g.z); gromaM.scale.setScalar(Math.max(1, cam.d / 260)); anillo(g.x, g.z, 150, COLOR[g.color], 1.4); }
+/* una flecha dorada sobre la casa cuya ficha está abierta (pantalla estrecha) */
+export function senala(p) { if (fantasma || !pinM) return; pinM.visible = !!p; if (p) { pinM.position.set(p.x, altura(p.x, p.z) + 11, p.z); pinM.material.color.set('#ffd873'); pinM.scale.setScalar(Math.max(0.8, cam.d / 330)); } }
 export function ponerFantasma(f) { fantasma = f; if (!pinM) return; pinM.visible = !!f; if (f) { const d = PZ[f.id] || ['', 1], st = d[0] ? pieza(d[0]) : null; pinM.position.set(f.x, altura(f.x, f.z) + (st ? st.bb[4] * d[1] : 8) + 3, f.z); pinM.material.color.set(COLOR[f.color]); pinM.scale.setScalar(Math.max(1, cam.d / 330)); }
   if (!f) anillo(0, 0, 0); else anillo(f.x, f.z, f.radio || Math.max(CI.EDIF[f.id].w, CI.EDIF[f.id].d) * 0.75, COLOR[f.color], f.radio ? 1.6 : 0.9); edificios(); rellenoVista(); pedirReparto = true; }
 
@@ -931,6 +933,7 @@ export class CityView3D {
   calor(notas) { if (sueloJ) sueloJ.calor(notas); }
   ponerFantasma(f) { if (this.listo) ponerFantasma(f); }
   ponerGroma(g) { if (this.listo) ponerGroma(g); }
+  senala(p) { if (this.listo) senala(p); }
   sueloEn(px, py) { return sueloEn(px, py); }
   aPantalla(x, z, dy) { return aPantalla(x, z, dy); }
   miniaturas() { return miniaturas(); }
@@ -1019,7 +1022,7 @@ export class CityView3D {
     const g = sueloEn(x, y); let b = null, ed = null;
     if (g && E) { if (E.foro && Math.hypot(g[0] - E.foro.x, g[1] - E.foro.z) < 26) b = 'foro';
       else { ed = E.edificios.find(q => Math.hypot(q.x - g[0], q.z - g[1]) < Math.max(q.w, q.d) * 0.6) || null; const bid = ed && CI.EDIF[ed.tipo] && CI.EDIF[ed.tipo].bid; if (bid && D.BUILD[bid]) b = bid; } }
-    if (this.opts.onPick) this.opts.onPick(b, ed, g);      // CN4: id D.BUILD (o null), la pieza tocada de E.edificios (o null) y el punto del suelo
+    if (this.opts.onPick) this.opts.onPick(b, ed, g, x, y);      // CN4: id D.BUILD (o null), la pieza tocada de E.edificios (o null) y el punto del suelo
   }
   /* dedos y ratón: un dedo arrastra el suelo; dos dedos acercan, giran y arrastran; la rueda acerca; el botón derecho o Mayús gira */
   bind() {

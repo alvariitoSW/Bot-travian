@@ -73,7 +73,7 @@ function buscaPeticion(G, D) {
 }
 const COSAS = { alimento: 'comida', agua: 'agua', limpieza: 'limpieza', salud: 'un médico', trabajo: 'trabajo', cultura: 'una escuela', culto: 'un templo', orden: 'vigilancia' };
 const nomNec = id => COSAS[id];
-const PIEZAS = { alimento: 'un granero o un mercado', agua: 'una fuente', limpieza: 'una cloaca o unas termas', salud: 'un médico o unas termas', trabajo: 'un taller o un mercado', cultura: 'una escuela', culto: 'un templo', orden: 'una ronda nocturna' };
+const PIEZAS = { alimento: 'un granero o un mercado', agua: 'una fuente', limpieza: 'una cloaca o unos baños', salud: 'un médico o unos baños', trabajo: 'un taller o un mercado', cultura: 'una escuela', culto: 'un templo', orden: 'una ronda nocturna' };
 /* la petición abierta, dicha para la pantalla (null si no hay) */
 export function peticion(G) {
   const l = estado(G), p = l && l.pet; if (!p) return null; const { E } = est(G);
