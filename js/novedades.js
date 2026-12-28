@@ -4,6 +4,9 @@
 (function (root) {
   'use strict';
   const NOVEDADES = [
+    { v: 222, fecha: '28/12/2026', cosas: [
+      'Construir Roma funciona sin conexión desde la primera vez, sin tener que jugarla antes con red.',
+      'Construir Roma se juega también en el móvil: la ciudad a la vista, un panel cada vez y todo con el dedo.'] },
     { v: 221, fecha: '28/12/2026', cosas: [
       'La portada tiene un solo juego y un solo botón: Construir Roma. Los demás están guardados, enteros, en un enlace de la portada.',
       'Construir Roma ya tiene principio, meta y final: cinco años, cuatro cosas que cumplir y un censo que las mira.',
