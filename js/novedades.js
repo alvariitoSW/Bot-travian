@@ -4,6 +4,9 @@
 (function (root) {
   'use strict';
   const NOVEDADES = [
+    { v: 223, fecha: '29/12/2026', cosas: [
+      'Nosala, el juego nuevo, da su primer paso: una página que mide si tu portátil puede con la isla.',
+      'Si puede, ya se anda por la playa mientras la marea tapa y destapa el barco roto.'] },
     { v: 222, fecha: '28/12/2026', cosas: [
       'Construir Roma funciona sin conexión desde la primera vez, sin tener que jugarla antes con red.',
       'Construir Roma se juega también en el móvil: la ciudad a la vista, un panel cada vez y todo con el dedo.'] },
