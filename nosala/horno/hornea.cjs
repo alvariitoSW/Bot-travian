@@ -1,0 +1,4 @@
+// node hornea.cjs guion.js "consulta" carpeta [antes]
+const {chromium}=require('playwright');const fs=require('fs');const [,,g,q,dir,antes='']=process.argv;(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:320,height:200}});p.setDefaultTimeout(280000);p.on('console',m=>{const t=m.text();if(/^>>|error/i.test(t)&&!/Driver/.test(t))console.log(t.slice(0,400))});p.on('pageerror',e=>console.log('ERR',e.message));
+await p.goto('http://127.0.0.1:8140/_g/i.html?'+q);await p.waitForFunction('window.listo||window.__f');const f=await p.evaluate('window.__f');if(f)console.log('FALLO',f);if(antes)await p.evaluate(antes);
+fs.mkdirSync(dir,{recursive:true});const ks=await p.evaluate('('+fs.readFileSync(g,'utf8')+')(window.X).then(o=>{window.__o=o;return Object.keys(o)})');for(const k of ks){const s=await p.evaluate(k=>window.__o[k],k);fs.writeFileSync(dir+'/'+k,Buffer.from(s,'base64'))}await b.close();console.log(dir,ks.length,'archivos')})()

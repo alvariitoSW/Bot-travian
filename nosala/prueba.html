@@ -1,0 +1,9 @@
+<!doctype html><meta charset=utf-8><style>html,body{margin:0;background:#111;overflow:hidden}canvas{display:block;width:100vw;height:100vh}</style><canvas id=c></canvas>
+<script>addEventListener('error',e=>window.__f=String(e.message));addEventListener('unhandledrejection',e=>window.__f=String(e.reason&&e.reason.stack||e.reason))</script>
+<script type=importmap>{"imports":{"three":"/_g/npm/node_modules/three/build/three.module.js"}}</script>
+<script type=module>import {crea} from './motor.js';import {alt} from './terreno.js';
+const q=new URLSearchParams(location.search);const M=window.M=await crea({canvas:document.getElementById('c'),lee:async f=>(await fetch('datos/'+f)).arrayBuffer(),aa:!q.has("noaa"),ancho:innerWidth,alto:innerHeight});M.alt=alt;
+const s=M.s=M.soldado();s.o.position.set(-1.25,alt(-1.25,-1)-.012,-1);s.o.rotation.y=Math.PI-.42;s.w.quieto=1;s.fa.quieto=.1;s.pon();M.daSombra(M.gCu,s.tex,0,s.o);const g=M.g=M.gente(8);M.daSombra(g.im[0].geometry,M.D.tMov,g,g.o);
+for(let i=0;i<8;i++){const a=i/8*6.283;g.pon(i,.75+Math.cos(a)*5,6+Math.sin(a)*5,-a,'ronda',i*.13)}g.sube();
+M.tiempo=async(n=4)=>{const px=new Uint8Array(4);const t=[];for(let i=0;i<n;i++){const a=performance.now();M.dibuja(1/30,s.o.position);M.gl.readPixels(0,0,1,1,M.gl.RGBA,M.gl.UNSIGNED_BYTE,px);t.push(performance.now()-a)}return t.map(x=>Math.round(x))};
+window.listo=1</script>
