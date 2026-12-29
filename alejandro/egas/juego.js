@@ -30,12 +30,12 @@ function reparto() {
   const v = P.v, g = (id, x, y, ag = [], o = {}) => pers(id, GENTE[id].tipo, x, y, { k: id, ag, ...o });
   g('pausanias', 9, 9, [[12, -17, 9], [22, -39.5, 25.2], [43, ...CITAR(v)], [63, 15, 8], [88, 13, 7]], { v: 3.2 });
   g('perdicas', 17, 11.5); g('cleopatra', -6, 5, [[60, 25, 24]]); g('neoptolemo', -3, 13.5); g('critobulo', -14, 28); g('mozo', -41.5, 27.6); g('veterano', 31, 28);
-  g('heromenes', 40, 25, [[12, 28, 25.6], ...(v === 'lin' ? [[38, -26, 27.8], [63, 28, 25.6]] : [])], { v: 2.9 }); g('artemas', 12, 28.4);
+  g('heromenes', 40, 25, [[12, 28, 25.6], ...(v === 'lin' ? [[38, -26, 27.8], [63, 28, 25.6]] : [])], { v: 2.9 }); g('artemas', 12.4, 28.3);
   pers('arrabeo', 'noble', 41, 24, { ag: [[12, 27, 27.4], ...(v === 'lin' ? [[38, -24.5, 26.4], [63, 27, 27.4]] : [])], v: 2.9 });
   g('filipo', 45, 26, [[71, 25, 25.2]], { v: 2.6, fuera: 1 });
   [[32.5, 26.6], [29.6, 28.4], [33.4, 28]].forEach((p, i) => pers('s' + i, 'guardia', ...p)); pers('g0', 'guardia', 19, 9); pers('g1', 'guardia', -19, 9);
   pers('c0', 'caballo', -43.5, 25); pers('c1', 'caballo', -43.5, 28);
-  [[-34, 24], [-6, 27], [4, 24.5], [20, 27.5], [-20, 24.4], [38, 28]].forEach((p, i) => pers('v' + i, i % 3 == 1 ? 'mujer' : 'vecino', ...p, { vaga: 1, casa: p, v: 1.3, t: i * 2 }));
+  [[-34, 24], [-6, 27], [4, 24.5], [20, 27.5], [-19.6, 24.2], [38, 28]].forEach((p, i) => pers('v' + i, i % 3 == 1 ? 'mujer' : 'vecino', ...p, { vaga: 1, casa: p, v: 1.3, t: i * 2 }));
   for (const k in D.H) aplica(k);
 }
 const aplica = k => { if (k === 'paus' && A.pausanias) A.pausanias.ag = [[0, 11, 6]]; if (k === 'medico' && A.critobulo) A.critobulo.ag = [[0, 11, 11]]; if (k === 'dispuesto' && A.critobulo) A.critobulo.ag = [[0, 21, 12]]; };
@@ -59,6 +59,8 @@ function paso_(dt) {
     mueve(a, dt); }
   if (fase === 'dia') { sucesos(); if (D.T >= D.tr - 14 && !D.aviso) { D.aviso = 1; suena(2); toast('La procesión se acerca. Entrará en el teatro en cuanto suene la trompeta.'); } if (D.T >= D.tr) escena(); }
 }
+// aunque el aparato vaya a tirones, la gente anda a su velocidad: pasos de una décima como mucho
+function anda_(s, f) { while (s > 1e-4 && fase === f) { const q = Math.min(s, .1); paso_(q); s -= q; } }
 function sucesos() {
   for (const s of R.SUCESOS) { if (D.W[s.id] || D.T < s.de || D.T > s.a) continue; const q = A[s.quien], p = s.id === 'cita' ? CITAR(P.v) : s.p; if (dp(q, p) > 3) continue;
     if (s.id === 'cita') { if (P.v === 'lin' && dp(A.heromenes, p) > 5) continue; q.an = 'habla';
@@ -119,7 +121,7 @@ function pinta() {
 const ET = new Map(); function etiqueta(id, txt, cl, f) { let e = ET.get(id); if (!e) { e = document.createElement('button'); e.className = 'et ' + cl; e.tabIndex = -1; e.onclick = ev => { const m = ev.detail ? enPunto(ev.clientX, ev.clientY, 15) : null; m ? tocaGente(m) : f(); }; $('ets').append(e); ET.set(id, e); } if (e.textContent !== txt) e.textContent = txt; return e; }
 function etiquetas() {
   for (const e of ET.values()) e.hidden = true; if (fase !== 'dia') return; const W = innerWidth, H = innerHeight, put = (e, x, y) => { if (x < 6 || y < 60 || x > W - 6 || y > H - 40) return; e.hidden = false; e.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-100%)`; };
-  const puestas = [];
+  const puestas = []; { const a = A.ale, e = etiqueta('yo', 'Tú', 'yo', () => mando ? tocaGente(a) : 0), [x, y] = M.aPantalla(a.x, a.y, M.altura(a.x, a.y) + 2.3); puestas.push([x, y]); put(e, x, y); }
   for (const k in A) { const a = A[k]; if (!(a.k || a.am) || a.al < .5 || a.fuera) continue; if (a.am && dist(a, A.ale) < 9 && (vista === 'cerca' || a.sigue === 'ale')) continue; const e = etiqueta('p' + k, a.am ? AM[k] : GENTE[a.k].n, a.am ? 'am' : 'ge', () => tocaGente(A[k])); let [x, y] = M.aPantalla(a.x, a.y, M.altura(a.x, a.y) + 2.3); for (const q of puestas) if (Math.abs(q[0] - x) < 84 && Math.abs(q[1] - y) < 26) y = q[1] - 27; puestas.push([x, y]); put(e, x, y); }
   if (vista === 'arriba') for (const k in R.LUG) { const l = R.LUG[k], e = etiqueta('l' + k, l.n, 'lu', () => tocaSuelo(...l.p)); let [x, y] = M.aPantalla(...l.p, 0); y += 30; const pisa = () => puestas.some(q => Math.abs(q[0] - x) < 88 && Math.abs(q[1] - y) < 26); for (let i = 0; i < 2 && pisa(); i++) y += 26; if (pisa()) continue; puestas.push([x, y]); put(e, x, y); }
 }
@@ -127,21 +129,23 @@ function reloj() { const u = Math.min(1, D.T / D.tr), S = $('sol'); S.style.left
 // ---------- cámara ----------
 function camara(dt) {
   const est = innerWidth < 800; let o;
-  if (objetivo) o = objetivo; else if (vista === 'cerca' || fase === 'charla') { const a = A.ale; o = { x: a.x, y: a.y - (fase === 'charla' && est ? 6 : 1), w: (est ? 24 : 42) * zoom, h: (est ? 30 : 26) * zoom }; if (fase === 'charla' && !est) o.x += 6; }
+  if (objetivo) o = objetivo; else if (vista === 'cerca' || fase === 'charla') { const a = A.ale; o = { x: a.x, y: a.y - (fase === 'charla' && est ? 5 : .5), w: (est ? 15 : 29) * zoom, h: (est ? 24 : 19) * zoom }; if (fase === 'charla' && !est) o.x += 4; }
   else { o = manual || (est ? { x: A.ale.x, y: 9 } : { x: 0, y: 8 }); o = { ...o, w: (est ? 58 : 98) * zoom, h: (est ? 40 : 56) * zoom }; o.x = Math.max(-46 + (est ? 22 : 40), Math.min(46 - (est ? 22 : 40), o.x)); }
   const k = Math.min(1, dt * 4.5); for (const q in camp) camp[q] += (o[q] - camp[q]) * k; M.camara(camp.x, camp.y, camp.w, camp.h);
 }
 let antes = 0, FPS = 0; const ritmo = [];
 function cuadroJuego(h) {
-  requestAnimationFrame(cuadroJuego); let dt = (h - antes) / 1000; antes = h; if (fase === 'nada' || fase === 'vaso' || document.hidden) return; dt = Math.min(dt, .1); ritmo.push(dt); if (ritmo.length > 60) ritmo.shift(); FPS = ritmo.length / ritmo.reduce((a, b) => a + b, 0);
-  if (fase === 'dia' && !mando && $('libro').hidden) { teclas(dt); persigue(dt); for (let i = 0; i < (rapido ? 6 : 1) && fase === 'dia'; i++) paso_(dt); } else if (fase === 'escena' || fase === 'asamblea') paso_(dt);
+  requestAnimationFrame(cuadroJuego); let dt = (h - antes) / 1000; antes = h; if (fase === 'nada' || fase === 'vaso' || document.hidden) return; dt = Math.min(dt, .5); ritmo.push(dt); if (ritmo.length > 60) ritmo.shift(); FPS = ritmo.length / ritmo.reduce((a, b) => a + b, 0);
+  if (fase === 'dia' && !mando && $('libro').hidden) { teclas(dt); persigue(dt); anda_(dt * (rapido ? 6 : 1), 'dia'); } else if (fase === 'escena' || fase === 'asamblea') anda_(dt, fase);
   if (!D) return; for (const k in A) { const a = A[k], v = a.fuera ? 0 : seVe(a) ? 1 : 0; a.al += (v - a.al) * Math.min(1, dt * 5); if (a.fuera) a.al = 0; M.pon(k, a.x, a.y, a.dir, a.an, a.al); }
-  camara(dt); M.hora(fase === 'asamblea' ? .95 : .55 * Math.min(1, D.T / D.tr)); M.pinta(dt); etiquetas(); if (fase === 'dia') reloj();
+  camara(dt); M.hora(fase === 'asamblea' ? .95 : .55 * Math.min(1, D.T / D.tr)); if (!window.SINDIBUJO || Math.random() < 1 / 60) M.pinta(dt); nitidez(dt); etiquetas(); if (fase === 'dia') reloj();
   const m = $('marca'); if (MAR && (MAR.t -= dt) > 0) { const [x, y] = M.aPantalla(...MAR.p, 0); m.hidden = false; m.style.transform = `translate(${x}px,${y}px) scale(${.6 + MAR.t * .5})`; } else m.hidden = true;
 }
-const TE = {}; function teclas(dt) { const x = (TE.r ? 1 : 0) - (TE.l ? 1 : 0), y = (TE.u ? 1 : 0) - (TE.d ? 1 : 0); if (!x && !y) return; const a = A.ale, l = Math.hypot(x, y), s = a.v * dt; dest = null; a.cam = []; const nx = a.x + x / l * s, ny = a.y + y / l * s; if (M.libre(nx, ny)) { a.x = nx; a.y = ny; } else if (M.libre(nx, a.y)) a.x = nx; else if (M.libre(a.x, ny)) a.y = ny; a.dir = Math.atan2(y, x); a.an = 'corre'; a.habla = 0; a.tec = 1; }
+// si el aparato no puede, se baja la nitidez poco a poco
+let NIT = 0, tN = 0; const NITS = [1, .8, .62, .48]; function nitidez(dt) { if (!M.calidad || window.SINDIBUJO) return; if (FPS > 27 || ritmo.length < 60) { tN = 0; return; } if ((tN += dt) > 1.5 && NIT < 3) { NIT++; tN = 0; ritmo.length = 0; M.calidad(NITS[NIT]); } }
+const TE = {}; function teclas(dt) { const x = (TE.r ? 1 : 0) - (TE.l ? 1 : 0), y = (TE.u ? 1 : 0) - (TE.d ? 1 : 0); if (!x && !y) return; const a = A.ale, l = Math.hypot(x, y), s = a.v * Math.min(dt, .15); dest = null; a.cam = []; const nx = a.x + x / l * s, ny = a.y + y / l * s; if (M.libre(nx, ny)) { a.x = nx; a.y = ny; } else if (M.libre(nx, a.y)) a.x = nx; else if (M.libre(a.x, ny)) a.y = ny; a.dir = Math.atan2(y, x); a.an = 'corre'; a.habla = 0; a.tec = 1; }
 // ---------- el teatro ----------
-const lejos = v => ({ x: 3, y: v || 4, w: innerWidth < 800 ? 26 : 44, h: innerWidth < 800 ? 34 : 27 });
+const lejos = v => ({ x: 3, y: v || 4, w: innerWidth < 800 ? 18 : 34, h: innerWidth < 800 ? 26 : 21 });
 const anda = (id, x, y, v) => new Promise(r => { const a = A[id]; if (v) a.v = v; ir(a, x, y); if (!a.cam.length) return r(); a.llega = () => { a.llega = null; r(); }; });
 const di = async (s, ms) => { $('sub').textContent = s; $('sub').hidden = false; await espera(ms || 900 + s.length * 48); };
 async function escena() {
@@ -149,13 +153,13 @@ async function escena() {
   const K = A.filipo, U = A.pausanias, yo = A.ale; yo.cam = []; for (const k of ['hef', 'leo']) { A[k].sigue = null; A[k].cam = []; }
   objetivo = { ...lejos(9), x: 9 }; K.fuera = 0; if (dp(K, [25, 25.2]) > 8) { K.x = 25; K.y = 25; } K.ag = U.ag = null; for (const k in A) if (A[k].ag) A[k].ag = null;
   publico(); if (D.H.canto) await di('Neoptólemo ha cantado tres himnos. Ahora sí, suena la trompeta.'); else await di('Suena la trompeta. Pasan los doce dioses, y detrás, tu padre.');
-  await anda('filipo', 20, 13, 3); objetivo = lejos();
+  await anda('filipo', 20, 13, 4); objetivo = lejos();
   if (D.H.guardia) { anda('pausanias', 6, 4.5, 3); anda('perdicas', 6, 0, 3); anda('g0', 8, 2, 3); } else if (D.H.apartado) { anda('perdicas', 13, 9, 3); anda('pausanias', 14.5, 8.4, 3); } else anda('pausanias', 13, 7, 4);
-  $('sub').textContent = D.H.guardia ? 'Tu padre entra con la guardia pegada a la espalda.' : 'Tu padre entra solo, de blanco. La guardia se queda atrás.'; await anda('filipo', 3.2, 2.4, 2.6); await espera(700);
+  $('sub').textContent = D.H.guardia ? 'Tu padre entra con la guardia pegada a la espalda.' : 'Tu padre entra solo, de blanco. La guardia se queda atrás.'; await anda('filipo', 3.2, 2.4, 3.2); await espera(700);
   const cer = (p, r) => Object.keys(AM).filter(k => dp(A[k], p) < r).map(k => AM[k]);
   const cerca = { rey: cer([3.2, 2.4], 9), huida: [...new Set([...cer(R.PARRA, 10), ...cer(R.LUG.caballos.p, 9), ...cer([-19, 10], 8)])] };
   let x = null, res;
-  if (D.H.paus) { await anda('pausanias', 5, 3, 2); await di('Pausanias cruza la orquesta andando. Llega hasta el rey y deja un puñal en el suelo.'); await di('«Átalo», dice. Y tu padre, que lo entiende, manda callar a la música.'); }
+  if (D.H.paus) { await anda('pausanias', 5, 3, 2.6); await di('Pausanias cruza la orquesta andando. Llega hasta el rey y deja un puñal en el suelo.'); await di('«Átalo», dice. Y tu padre, que lo entiende, manda callar a la música.'); }
   else if (D.H.apartado) { await di('Perdicas le abre la capa a Pausanias. El puñal cae al suelo.'); await di('En las gradas nadie se entera. Tu padre, sí. Te busca con la mirada.'); }
   else if (D.H.guardia) { await anda('pausanias', 4.2, 3, 8); K.an = 'tumbado'; K.cam = []; golpe(); await di('El más cercano era él. Un paso, y el puñal entra entre las costillas.'); await di('Los guardias se le echan encima. Lo tienen, vivo.'); }
   else {
@@ -246,9 +250,9 @@ const suelta = e => { dedos.delete(e.pointerId); if (e.type === 'pointerup' && i
 CV.addEventListener('pointerup', suelta); CV.addEventListener('pointercancel', suelta); addEventListener('wheel', e => { if (e.target === CV) zoom = Math.max(.55, Math.min(1.6, zoom * Math.exp(e.deltaY * .001))); }, { passive: true });
 const TK = { ArrowUp: 'u', KeyW: 'u', ArrowDown: 'd', KeyS: 'd', ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r' }; addEventListener('keydown', e => { const k = TK[e.code]; if (k && fase === 'dia') { TE[k] = 1; e.preventDefault(); } if (fase === 'dia' && !e.repeat) { if (e.code === 'Tab' || e.code === 'KeyQ') { if (e.code === 'KeyQ') ponVista(vista === 'cerca' ? 'arriba' : 'cerca'); } if (e.code === 'Digit1') manda('hef'); if (e.code === 'Digit2') manda('leo'); if (e.code === 'KeyC') $('libro').hidden ? libro() : $('libro').hidden = true; } if (e.code === 'Escape') { $('libro').hidden = true; mando = null; if (fase === 'charla' && interl) cierraCharla(); pinta(); } }); addEventListener('keyup', e => { const k = TK[e.code]; if (k) { TE[k] = 0; if (A.ale) A.ale.an = 'quieto'; } }); addEventListener('blur', () => { for (const k in TE) TE[k] = 0; });
 $('bv').onclick = () => ponVista(vista === 'cerca' ? 'arriba' : 'cerca'); $('b-hef').onclick = () => manda('hef'); $('b-leo').onclick = () => manda('leo'); $('besp').onclick = () => { rapido = !rapido; pinta(); }; $('cuad').onclick = libro; $('lc').onclick = () => $('libro').hidden = true;
-$('mudo').onclick = () => { mudo = !mudo; VB.muted = VA.muted = mudo; $('mudo').textContent = mudo ? 'Poner sonido' : 'Quitar sonido'; }; addEventListener('resize', () => M.tam());
+$('mudo').onclick = () => { mudo = !mudo; VB.muted = VA.muted = mudo; $('mudo').textContent = mudo ? 'Poner sonido' : 'Quitar sonido'; }; addEventListener('resize', () => { M.tam(); if (NIT) M.calidad(NITS[NIT]); });
 const vieja = lee(); if (vieja?.v && vieja.vueltas) { $('sigue').hidden = false; $('sigue').onclick = () => { P = vieja; arranca(() => amanece()); }; }
-const arranca = async f => { await listo; if (!MAPA) rejilla(); f(); };
-const listo = M.inicia(CV); $('ir').onclick = () => { P = R.nueva(); arranca(() => peli(() => amanece(1))); }; $('directo').onclick = () => { P = R.nueva(); arranca(() => amanece(1)); }; requestAnimationFrame(cuadroJuego);
-window.JUEGO = { get P() { return P; }, get D() { return D; }, get A() { return A; }, get fase() { return fase; }, get fps() { return FPS; }, tocaSuelo, tocaGente, manda, paso_, camino, pinta, nueva(v) { P = R.nueva(v); arranca(() => amanece(1)); }, set v(x) { P.v = x; } };
+let hecho = false; const arranca = async f => { if (!hecho) { $('ini').hidden = true; $('prep').hidden = false; } await listo; $('prep').hidden = true; if (!MAPA) rejilla(); f(); };
+const listo = espera(350).then(() => M.inicia(CV)).then(() => { hecho = true; }); listo.catch(() => { $('ini').hidden = true; $('prep').hidden = false; $('prep').textContent = 'Este aparato no puede dibujar la ciudad en 3D. Prueba en otro, o cierra otras pestañas y vuelve a abrirlo.'; }); $('ir').onclick = () => { P = R.nueva(); arranca(() => peli(() => amanece(1))); }; $('directo').onclick = () => { P = R.nueva(); arranca(() => amanece(1)); }; requestAnimationFrame(cuadroJuego);
+window.JUEGO = { get P() { return P; }, get D() { return D; }, get A() { return A; }, get fase() { return fase; }, get fps() { return FPS; }, tocaSuelo, tocaGente, manda, paso_, camino, pinta, get nit() { return NIT; }, nueva(v) { P = R.nueva(v); arranca(() => amanece(1)); }, set v(x) { P.v = x; } };
 })();
