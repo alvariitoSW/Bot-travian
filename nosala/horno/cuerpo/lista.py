@@ -1,8 +1,8 @@
 # captura, desde, hasta (segundos), tipo — q quieto · a andar · c correr · g girar en el sitio
 L='''
 77_02 .1 7.6 q
-137_28 .2 11.6 q
-137_28 12.2 30.4 q
+137_28 .2 4.3 q
+137_28 26.8 30.4 q
 82_08 .3 9.0 q
 104_19 .2 7.5 a
 104_22 .4 15.0 a

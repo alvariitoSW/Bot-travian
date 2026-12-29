@@ -6,19 +6,24 @@ const ANC=[[-.1175,1.3708,.0278],[-.1432,1.4027,-.0057],[-.1307,1.4372,-.065],[-
 const BUL=[['spine05',[.018,.97,-.005],[.018,1.18,-.01],.175,.160],['spine03',[.018,1.18,-.01],[.018,1.42,-.03],.160,.140],
  // omóplatos y hombreras, de lado a lado; y la cadera con el faldar
  ['spine02',[-.150,1.385,-.075],[.180,1.385,-.075],.085,.085],['spine02',[-.165,1.300,-.070],[.200,1.300,-.070],.115,.112],['spine02',[-.150,1.215,-.050],[.185,1.215,-.050],.120,.115],['root',[-.060,.93,-.040],[.100,.93,-.040],.150,.150],
- ['upperleg01.L',[.095,.90,-.02],[.110,.70,-.02],.165,.172],['upperleg01.R',[-.060,.90,-.02],[-.075,.70,-.02],.165,.172],['upperleg01.L',[.125,.80,-.01],[.160,.50,.01],.140,.105],['upperleg01.R',[-.088,.80,-.01],[-.104,.50,.01],.140,.105],
+ ['upperleg01.L',[.095,.90,-.02],[.110,.70,-.02],.172,.182],['upperleg01.R',[-.060,.90,-.02],[-.075,.70,-.02],.172,.182],['upperleg01.L',[.125,.80,-.01],[.160,.50,.01],.140,.105],['upperleg01.R',[-.088,.80,-.01],[-.104,.50,.01],.140,.105],
  ['lowerleg01.L',[.166,.495,-.01],[.211,.09,-.04],.090,.070],['lowerleg01.R',[-.106,.495,-.01],[-.137,.09,-.04],.090,.070],['upperarm01.L',[.196,1.378,-.012],[.353,1.193,.016],.105,.075],['upperarm01.R',[-.168,1.378,-.012],[-.334,1.173,.014],.105,.075],['head',[.018,1.60,.0],[.018,1.68,.0],.135,.135]].map(b=>[J[b[0]],b[1],b[2],b[3],b[4]]);
+// brazos, manos y espada: la capa les cae siempre por encima, nunca la atraviesan
+const BRA=[['root',[-.060,.93,-.040],[.100,.93,-.040],.150,.150],['upperleg01.L',[.095,.90,-.02],[.110,.70,-.02],.172,.182],['upperleg01.R',[-.060,.90,-.02],[-.075,.70,-.02],.172,.182],['upperarm01.L',[.196,1.378,-.012],[.353,1.193,.016],.104,.106],['upperarm01.R',[-.168,1.378,-.012],[-.334,1.173,.014],.104,.106],['lowerarm01.L',[.353,1.193,.016],[.478,1.064,.204],.085,.060],['lowerarm01.R',[-.334,1.173,.014],[-.478,1.064,.204],.066,.055],['wrist.R',[-.478,1.064,.204],[-.535,.985,.27],.070,.065],['wrist.R',[-.52,.975,.25],[-.172,1.379,.69],.050,.040]].map(b=>[J[b[0]],b[1],b[2],b[3],b[4]]);
 const ESC={c:[.493,1.167,.159],n:[.678,.722,.136],r:.335},cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
-export const W=19,H=16,SF=3,FW=(W-1)*SF+1,FH=H*2-1,LARGO=1.04;
+export const W=19,H=16,SF=3,FW=(W-1)*SF+1,FH=H*2-1,LARGO=.92;
 /** C = juntas en reposo; alt(x,z) = suelo */
 export function capa(C,alt){const n=W*H,P=new Float32Array(n*3),Q=new Float32Array(n*3),N=new Float32Array(n*3),A=new Float32Array(W*3),A0=new Float32Array(W*3),R=[],lx=new Float32Array(H),ly=LARGO/(H-1);let vivo=false,t=0;
  // hacia fuera del cuerpo
  const signo=-1;
- for(let j=0;j<H;j++){const u=j/(H-1);lx[j]=(.58+.36*u**.8)/(W-1)*(1.30-.12*u)}
+ for(let j=0;j<H;j++){const u=j/(H-1);lx[j]=(.56+.28*u**.8)/(W-1)*(1.30-.12*u)}
  for(let i=0;i<W;i++){const u=i/(W-1)*(ANC.length-1),k=Math.min(ANC.length-2,Math.floor(u)),f=u-k,pl=.017*Math.sin(i/(W-1)*Math.PI*2*4.5+.4);R.push([0,1,2].map(c=>ANC[k][c]*(1-f)+ANC[k+1][c]*f+(c===2?-pl-.006:0)))}
- const v=[0,0,0],B=BUL.map(()=>new Float32Array(8)),E=new Float32Array(6),T1=new Float32Array(6),T2=new Float32Array(6);
+ const v=[0,0,0],B=BUL.map(()=>new Float32Array(8)),BR=BRA.map(()=>new Float32Array(12)),FU=new Float32Array(3),V0=new Float32Array(3),E=new Float32Array(6),AA=new Float32Array(3),T1=new Float32Array(6),T2=new Float32Array(6);
  const lleva=(s,j,p,o,k)=>{qrot(v,0,s.G,j*4,p[0]-C[j*3],p[1]-C[j*3+1],p[2]-C[j*3+2]);o[k]=s.x+s.X[j*3]+v[0];o[k+1]=s.ys+s.X[j*3+1]+v[1];o[k+2]=s.z+s.X[j*3+2]+v[2]};
- const cuerpo=s=>{BUL.forEach((b,i)=>{lleva(s,b[0],b[1],B[i],0);lleva(s,b[0],b[2],B[i],3);B[i][6]=b[3];B[i][7]=b[4]});const f=J['lowerarm01.L'];lleva(s,f,ESC.c,E,0);qrot(E,3,s.G,f*4,...ESC.n);
+ const cuerpo=s=>{BUL.forEach((b,i)=>{lleva(s,b[0],b[1],B[i],0);lleva(s,b[0],b[2],B[i],3);B[i][6]=b[3];B[i][7]=b[4]});BRA.forEach((b,i)=>{lleva(s,b[0],b[1],BR[i],0);lleva(s,b[0],b[2],BR[i],3);BR[i][6]=b[3];BR[i][7]=b[4]});
+  // «fuera» es hacia la espalda, en llano
+  qrot(FU,0,s.G,12,0,0,-1);{const l=Math.hypot(FU[0],FU[2])||1;FU[0]/=l;FU[1]=0;FU[2]/=l}for(const b of BR){b[8]=b[0]*FU[0]+b[2]*FU[2];b[9]=b[3]*FU[0]+b[5]*FU[2];b[10]=b[0]*FU[2]-b[2]*FU[0];b[11]=b[3]*FU[2]-b[5]*FU[0]}
+  const f=J['lowerarm01.L'];lleva(s,f,ESC.c,E,0);qrot(E,3,s.G,f*4,...ESC.n);
   // detrás de la espalda: dos planos, alto y bajo
   lleva(s,3,[.018,1.35,-.03],T1,0);qrot(T1,3,s.G,12,0,.05,-1);lleva(s,1,[.018,1.0,0],T2,0);qrot(T2,3,s.G,4,0,0,-1)};
  const anclas=(s,o)=>{for(let i=0;i<W;i++)lleva(s,3,R[i],o,i*3)};
@@ -29,12 +34,13 @@ export function capa(C,alt){const n=W*H,P=new Float32Array(n*3),Q=new Float32Arr
    {const h=Math.min(1,j*1.5),m1=.02-.05*h-.22*cl((tc-.35)/.65)*Math.max(0,1-j*3.4),d=(x-T1[0])*T1[3]+(y-T1[1])*T1[4]+(z-T1[2])*T1[5];if(h<1&&d<m1){const q=(m1-d)*(1-h);x+=T1[3]*q;y+=T1[4]*q;z+=T1[5]*q}const m2=-.02-.12*j-.05*tc,e=(x-T2[0])*T2[3]+(y-T2[1])*T2[4]+(z-T2[2])*T2[5];if(e<m2){const q=(m2-e)*h*.7;x+=T2[3]*q;y+=T2[4]*q;z+=T2[5]*q}}
    {const dx=x-E[0],dy=y-E[1],dz=z-E[2],h=dx*E[3]+dy*E[4]+dz*E[5];if(h>-.06&&h<.26&&dx*dx+dy*dy+dz*dz-h*h<ESC.r*ESC.r){const q=-.06-h;x+=E[3]*q;y+=E[4]*q;z+=E[5]*q}}
    for(let c=0;c<B.length;c++){const b=B[c],ax=b[3]-b[0],ay=b[4]-b[1],az=b[5]-b[2],px=x-b[0],py=y-b[1],pz=z-b[2],u=cl((px*ax+py*ay+pz*az)/(ax*ax+ay*ay+az*az)),r=b[6]+(b[7]-b[6])*u+.010,dx=px-ax*u,dy=py-ay*u,dz=pz-az*u,l2=dx*dx+dy*dy+dz*dz;if(l2<r*r){const l=Math.sqrt(l2)||1e-6,q=(r-l)/l;x+=dx*q;y+=dy*q;z+=dz*q}}
+   if(j>.12){const pl=x*FU[2]-z*FU[0];let pf=x*FU[0]+z*FU[2],p0=pf;for(let c=0;c<BR.length;c++){const b=BR[c],ax=b[11]-b[10],ay=b[4]-b[1],u=cl(((pl-b[10])*ax+(y-b[1])*ay)/(ax*ax+ay*ay+1e-6)),r=b[6]+(b[7]-b[6])*u,dx=pl-b[10]-ax*u,dy=y-b[1]-ay*u,d2=dx*dx+dy*dy;if(d2>=r*r)continue;const h=b[8]+(b[9]-b[8])*u+Math.sqrt(r*r-d2);if(pf<h&&pf>h-.40)pf=h}if(pf>p0){const q=Math.min(pf-p0,.05);x+=FU[0]*q;z+=FU[2]*q;Q[a]+=FU[0]*q*.7;Q[a+2]+=FU[2]*q*.7}}
    P[a]=x;P[a+1]=y;P[a+2]=z}};
- function paso(dt,s,quieta){t+=dt;const g=-9.8*dt*dt,ra=1+.55*Math.sin(t*.9)+.35*Math.sin(t*2.3+1)+.2*Math.sin(t*5.1),wx=quieta?0:.40*ra,wz=quieta?0:.55*ra,am=quieta?.9:.992;
-  for(let k=W;k<n;k++){const a=k*3;let vx=(P[a]-Q[a])*am,vy=(P[a+1]-Q[a+1])*am,vz=(P[a+2]-Q[a+2])*am;const l=Math.sqrt(vx*vx+vy*vy+vz*vz),mx=8*dt;if(l>mx){const q=mx/l;vx*=q;vy*=q;vz*=q}
+ function paso(dt,s,quieta){t+=dt;const g=-9.8*dt*dt,ra=1+.55*Math.sin(t*.9)+.35*Math.sin(t*2.3+1)+.2*Math.sin(t*5.1),wx=quieta?0:.40*ra,wz=quieta?0:.55*ra,am=quieta?.9:.992,niv=s.niv??-99;V0[0]=(A[27]-AA[0])/dt;V0[1]=(A[28]-AA[1])/dt;V0[2]=(A[29]-AA[2])/dt;AA[0]=A[27];AA[1]=A[28];AA[2]=A[29];
+  for(let k=W;k<n;k++){const a=k*3;let vx=(P[a]-Q[a])*am,vy=(P[a+1]-Q[a+1])*am,vz=(P[a+2]-Q[a+2])*am;const moja=P[a+1]<niv;if(!quieta){const ex=vx-V0[0]*dt,ey=vy-V0[1]*dt,ez=vz-V0[2]*dt,e=Math.sqrt(ex*ex+ey*ey+ez*ez)/dt,k_=moja?.10:Math.min(.12,dt*(.8+1.6*Math.max(0,e-1.2)));if(moja){vx*=1-k_;vy*=1-k_;vz*=1-k_}else{vx-=ex*k_;vy-=ey*k_*.5;vz-=ez*k_}}const l=Math.sqrt(vx*vx+vy*vy+vz*vz),mx=8*dt;if(l>mx){const q=mx/l;vx*=q;vy*=q;vz*=q}
    // el aire empuja según le da de plano o de canto
    const rx=wx-vx/dt,ry=-vy/dt,rz=wz-vz/dt,nn=N[a]*rx+N[a+1]*ry+N[a+2]*rz,re=1+.35*Math.sin(k*.61+t*7.3)*Math.sin(k*.17+t*3.1),f=nn*Math.min(6,Math.abs(nn)+.5)*.50*dt*dt*re,q=.10*dt*dt*Math.sqrt(rx*rx+ry*ry+rz*rz);
-   Q[a]=P[a];Q[a+1]=P[a+1];Q[a+2]=P[a+2];P[a]+=vx+N[a]*f+rx*q;P[a+1]+=vy+g+N[a+1]*f+ry*q;P[a+2]+=vz+N[a+2]*f+rz*q}
+   Q[a]=P[a];Q[a+1]=P[a+1];Q[a+2]=P[a+2];P[a]+=vx+N[a]*f+rx*q;P[a+1]+=vy+(moja?g*Math.max(-.12,1-(niv-P[a+1])*9):g)+N[a+1]*f+ry*q;P[a+2]+=vz+N[a+2]*f+rz*q}
   for(let i=0;i<W*3;i++){Q[i]=P[i];P[i]=A[i]}
   for(let it=0;it<5;it++){for(let j=0;j<H;j++)for(let i=0;i<W;i++){const a=(j*W+i)*3;if(i<W-1&&j)un(a,a+3,lx[j],1,.06);if(j<H-1)un(a,a+W*3,ly,1);if(i<W-1&&j<H-1){const D=Math.hypot(lx[j],ly);un(a,a+W*3+3,D,.35,.05);un(a+3,a+W*3,D,.35,.05)}if(j<H-2)un(a,a+W*6,ly*2,.18);if(i<W-2&&j)un(a,a+6,lx[j]*1.93,.07,.02)}
    if(it===2||it===4)choca()}
@@ -56,7 +62,7 @@ export function capa(C,alt){const n=W*H,P=new Float32Array(n*3),Q=new Float32Arr
     for(let i=0;i<FW;i++){const b=Math.min(W-1,i/SF|0),t=i-b*SF,w=PES[t],r=j*W,a0=(r+Math.max(0,b-1))*3,a1=(r+b)*3,a2=(r+Math.min(W-1,b+1))*3,a3=(r+Math.min(W-1,b+2))*3,d=(j*FW+i)*3;for(let c=0;c<3;c++)F[d+c]=S[a0+c]*w[0]+S[a1+c]*w[1]+S[a2+c]*w[2]+S[a3+c]*w[3];Z[j*FW+i]=K[b]+(K[Math.min(W-1,b+1)]-K[b])*t/SF}}
    const w=FW*3;for(let j=0;j<FH;j++)for(let i=0;i<FW;i++){const d=(j*FW+i)*3,b=((j>>1)*FW+i)*3;if(j&1){const u=j>1?b-w:b,e=j<FH-2?b+2*w:b+w;for(let q=0;q<3;q++)pos[d+q]=(-F[u+q]+9*F[b+q]+9*F[b+w+q]-F[e+q])/16}else{pos[d]=F[b];pos[d+1]=F[b+1];pos[d+2]=F[b+2]}}
    normales(pos,FW,FH,NF);
-   for(let j=0;j<FH;j++)for(let i=0;i<FW;i++){const m=j*FW+i,d=m*3,b=(j>>1)*FW+i,z=j&1?(Z[b]+Z[b+FW])/2:Z[b],v=j/(FH-1),bo=Math.min(1,Math.min(i,FW-1-i)/4+.25),on=Math.sin(ONDA[m]),am=.044*Math.sqrt(z)*(.30+.70*Math.min(1,v*2.6))*bo,h=am*(on+.45)*signo;pos[d]+=NF[d]*h;pos[d+1]+=NF[d+1]*h;pos[d+2]+=NF[d+2]*h;
+   for(let j=0;j<FH;j++)for(let i=0;i<FW;i++){const m=j*FW+i,d=m*3,b=(j>>1)*FW+i,z=j&1?(Z[b]+Z[b+FW])/2:Z[b],v=j/(FH-1),bo=Math.min(1,Math.min(i,FW-1-i)/4+.25),on=Math.sin(ONDA[m]),am=.044*Math.sqrt(z)*(.30+.70*Math.min(1,v*2.6))*bo,h=am*(on+.95)*signo;pos[d]+=NF[d]*h;pos[d+1]+=NF[d+1]*h;pos[d+2]+=NF[d+2]*h;
     // los valles de los pliegues, más oscuros; las crestas, más claras
     col[d]=col[d+1]=col[d+2]=cl(1+on*Math.min(.42,am*22)-.05,.42,1.3)}
    normales(pos,FW,FH,nor)}};

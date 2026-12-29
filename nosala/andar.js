@@ -18,18 +18,25 @@ export function caminante(B,ob,{x=0,z=0,g=0,huella=()=>{},tela=true}={}){
  const hon=(x,z,h)=>niv-alt(x,z)>1.05&&niv-alt(x,z)>h,fuera=(x,z)=>Math.abs(x)>30||z>40||z<-50,no=(x,z,dentro,h)=>!dentro&&ob.ocupa(x,z)||hon(x,z,h)||fuera(x,z);
  // avance permitido desde un sitio: entero, o resbalando por el eje que quede libre
  const choca=(x,z,ax,az)=>{const d=ob.ocupa(x,z),h=niv-alt(x,z)+1e-4;if(!no(x+ax,z+az,d,h))return[ax,az];if(Math.abs(ax)>=Math.abs(az)){if(!no(x+ax,z,d,h))return[ax,0];if(!no(x,z+az,d,h))return[0,az]}else{if(!no(x,z+az,d,h))return[0,az];if(!no(x+ax,z,d,h))return[ax,0]}return[0,0]};
- const s={x,z,g,y:c.ys,v:0,agua:0,lib:1,saca:false,mira:null,alto:0,c,ge,tela:cp,VA,VR,pon(x,z,g){c.coloca(x,z,g);cp&&cp.olvida();s.v=0;s.lib=1;s.saca=false;copia()},
+ const s={x,z,g,y:c.ys,v:0,agua:0,lib:1,saca:false,frena:false,mira:null,alto:0,c,ge,tela:cp,VA,VR,pon(x,z,g){c.coloca(x,z,g);cp&&cp.olvida();s.v=0;s.lib=1;s.saca=s.frena=false;copia()},
   paso(dt,ox,oz,corre,nivel){niv=nivel;const L=Math.hypot(ox,oz),h=s.agua=niv-alt(c.x,c.z);
    // el agua frena, y con ella por la rodilla ya no se corre: se vadea
    let v=0,rum=null;if(L>.05){v=corre?lp(VR,1.30,ss(.12,.55,h)):VA;v*=1-.55*ss(.15,.95,h);ox/=L;oz/=L}
    if(h>1.12)s.saca=true;else if(h<.95)s.saca=false;if(s.saca&&ob.sale){[ox,oz]=ob.sale(c.x,c.z);v=cl(.9+(h-1.05)*4,.9,1.7)}
+   // cuesta: hacia dónde va, cuánto sube el suelo. Subir cuesta; bajar, se frena un poco
+   const di=v>0?[ox,oz]:[Math.sin(c.g),Math.cos(c.g)],cu=(alt(c.x+di[0]*.5,c.z+di[1]*.5)-alt(c.x-di[0]*.3,c.z-di[1]*.3))/.8;v*=1-cl(cu>0?cu*.75:-cu*.30,0,.4);
+   // lanzado y con la orden contraria: primero clava el pie y frena, luego sale
+   const vs=Math.hypot(c.svx,c.svz);if(v>0&&vs>1.9&&(c.svx*ox+c.svz*oz)/vs<-.45)s.frena=true;else if(vs<1.0||!v||(c.svx*ox+c.svz*oz)/vs>.2)s.frena=false;
    // rodea lo que tiene delante; si no hay por dónde, se para
-   s.lib=1;if(v>0){const d0=ob.ocupa(c.sx,c.sz),q=v>2?.42:.26,a0=Math.atan2(ox,oz);let k=0;if(!s.saca||!d0){k=-1;for(const r of RUEDA){const a=a0+r*lado,X=Math.sin(a),Z=Math.cos(a);if(!no(c.sx+X*q,c.sz+Z*q,d0,h)&&!no(c.sx+X*q*.5,c.sz+Z*q*.5,d0,h)){k=Math.cos(r);if(Math.abs(r)>.1)lado=Math.sign(r*lado);ox=X;oz=Z;break}}}else k=1;if(k<0){s.lib=0;v=0;rum=a0}else{s.lib=k;v*=k**.6;rum=Math.atan2(ox,oz)}}
+   s.lib=1;if(v>0){const d0=ob.ocupa(c.sx,c.sz),q=v>2?.42:.26,a0=Math.atan2(ox,oz);let k=0;if(!s.saca||!d0){k=-1;for(const r of RUEDA){const a=a0+r*lado,X=Math.sin(a),Z=Math.cos(a);if(!no(c.sx+X*q,c.sz+Z*q,d0,h)&&!no(c.sx+X*q*.5,c.sz+Z*q*.5,d0,h)){k=Math.cos(r);if(Math.abs(r)>.1)lado=Math.sign(r*lado);ox=X;oz=Z;break}}}else k=1;if(k<0){s.lib=0;v=0;rum=a0}else{s.lib=k;v*=k**.6;rum=Math.atan2(ox,oz);
+    // y si va lanzado hacia algo, afloja antes de llegar
+    if(v>1.6&&!s.saca){let l=.5;while(l<1.5&&!no(c.sx+ox*l,c.sz+oz*l,false,h))l+=.2;if(l<1.5)v=Math.min(v,Math.max(1.0,(l-.35)*2.6))}}}
+   if(s.frena)v=0;
    const va=Math.hypot(c.vx,c.vz),re=v>0&&h>.15?cl(v/VA,.5,1):1;
-   c.paso(dt*re,ox*v/re,oz*v/re,rum,{hv:v>2||va>2?.16:.20,hg:v>2?.15:.18,choca,vetado:Math.max(v,va)<1.9?veto:null});
+   c.paso(dt*re,ox*v/re,oz*v/re,rum,{hv:!v?.14:v>2||va>2?.16:.20,hg:v>2?.15:.18,choca,vetado:Math.max(v,va)<1.9?veto:null});
    // último recurso: si algo lo encierra y el agua sigue subiendo, lo saca flotando
    if(h>1.3&&va<.4&&ob.sale){const[ux,uz]=ob.sale(c.x,c.z);c.x+=ux*1.6*dt;c.z+=uz*1.6*dt;c.sx=c.x;c.sz=c.z}
-   c.asienta(dt,{retoca:P=>ge.haz(P,c,dt,{mirada:s.mira,alto:s.alto}),pisada:(x,z,r,izq)=>huella(x,z,r,izq,niv)});cp&&cp.paso(dt,c);copia()}};
+   c.asienta(dt,{retoca:P=>ge.haz(P,c,dt,{mirada:s.mira,alto:s.alto,cuesta:cu,agua:h}),pisada:(x,z,r,izq)=>huella(x,z,r,izq,niv)});c.niv=niv;cp&&cp.paso(dt,c);copia()}};
  const copia=()=>{s.x=c.x;s.z=c.z;s.g=c.g;s.y=c.ys;s.v=Math.hypot(c.vx,c.vz)};return s}
 export function camara(cam){const c={yaw:Math.PI,pit:.16,dist:3.7,d:3.7,x:0,y:0,z:0,li:false,
  pon(dt,s,niv,al=1.62){const sx=s.x,sy=s.y+al,sz=s.z,k=1-Math.exp(-dt*14),ky=1-Math.exp(-dt*7);if(!c.li){c.x=sx;c.y=sy;c.z=sz;c.li=true}c.x=lp(c.x,sx,k);c.z=lp(c.z,sz,k);c.y=lp(c.y,sy,ky);

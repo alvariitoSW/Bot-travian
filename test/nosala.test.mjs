@@ -1,5 +1,5 @@
 // Nosala, etapa 1: los pies no patinan, el agua frena, los obstáculos paran y la marea cubre y descubre el barco. Sin pantalla.
-import fs from 'fs';import {alt,ALTA,BAJA} from '../nosala/terreno.js';import {caminante} from '../nosala/andar.js';import {banco} from '../nosala/mov.js';import {J} from '../nosala/cuerpo.js';import {W,H,LARGO} from '../nosala/capa.js';
+import fs from 'fs';import {alt,ALTA,BAJA} from '../nosala/terreno.js';import {caminante} from '../nosala/andar.js';import {banco} from '../nosala/mov.js';import {J} from '../nosala/cuerpo.js';import {W,H,LARGO} from '../nosala/capa.js';import {asoma} from './util/nosala-capa.mjs';
 let mal=0;const di=(ok,t)=>{console.log((ok?'bien ':'MAL ')+t);if(!ok)mal++};
 const A=new URL('../nosala/datos/',import.meta.url),lee=f=>JSON.parse(fs.readFileSync(new URL(f,A))),bf=fs.readFileSync(new URL('mov.bin',A)),B=banco(lee('mov.json'),bf.buffer.slice(bf.byteOffset,bf.byteOffset+bf.length),lee('indice.json').huesos);
 const libre={ocupa:()=>false},HZ=[60,47,25];
@@ -19,5 +19,6 @@ const med=a=>a.reduce((x,y)=>x+y,0)/a.length;for(const hz of HZ){const a=patina(
 {const muro={ocupa:(x,z)=>Math.hypot(x-2,z+4)<1.1},s=caminante(B,muro,{x:0,z:2,g:0});let peor=0,nan=false,est=0,hund=0,an=null;const G=[[1,0,0,0],[2,0,-1,0],[1.5,1,-1,1],[1,0,0,0],[1.5,-1,0,1],[.4,1,0,1],[.3,0,1,0],[2,0,-1,1],[1,.3,1,0],[2,0,0,0]];
  for(const[d,x,z,c]of G)for(let i=0;i<d*60;i++){s.paso(1/60,x,z,!!c,-9);const P=Array.from(s.c.X);nan||=P.some(isNaN)||s.tela.P.some(isNaN);if(an)for(const j of[J['wrist.R'],J['head'],0]){const v=Math.hypot(P[j*3]-an[j*3],P[j*3+1]-an[j*3+1],P[j*3+2]-an[j*3+2])*60;if(v>peor)peor=v}an=P;const T=s.tela.P;for(let k=0;k<W;k++){const a=k*3,b=((H-1)*W+k)*3;est=Math.max(est,Math.hypot(T[a]-T[b],T[a+1]-T[b+1],T[a+2]-T[b+2])/LARGO);hund=Math.min(hund,T[b+1]-alt(T[b],T[b+2]))}}
  di(!nan,'nada se rompe con órdenes bruscas');di(peor<9,`lo más rápido que se mueve una mano o la cabeza es ${peor.toFixed(1)} m/s (tope 9)`);di(est<1.05&&hund>-.02,`la capa no se estira (${(est*100).toFixed(0)} %) ni se mete en la arena`)}
+for(const[n,g,ini]of[['al parar corriendo',[[1,0,0],[3,1,0,1],[2.5,0,0]],[-20,2,1.57]],['quieto',[[20,0,0]],[-2,6,3.14]],['cuesta arriba',[[1,0,0],[6,.3,1]],[-2,8,0]],['al girar corriendo',[[1,0,0],[1.5,0,-1,1],[1.5,0,1,1],[1.5,1,0,1]],[-5,2,3.14]]]){const R=asoma(g,ini),w=Math.max(...R.map(r=>r[1]));di(R.length>20&&w<40,`${n}, ni la mano ni la espada atraviesan la capa (${w} puntos fuera en el peor momento, tope 40)`)}
 {const b=alt(5,-24.5);di(b>BAJA+.2&&b<ALTA-1.2,'la marea descubre el barco y lo vuelve a tapar');di(alt(.75,6)>ALTA+.4,'la marea alta no llega a la hoguera')}
 process.exit(mal?1:0);

@@ -24,7 +24,7 @@ export function banco(ind,bin,huesos){const n=ind.n,Q=new Int16Array(bin,0,n*NJ*
  for(const[a,b,w]of GR){let s=0;for(let i=a;i<b;i++){let m=0,v=0;for(let f=0;f<N;f++)m+=R[f*NF+i];m/=N;for(let f=0;f<N;f++)v+=(R[f*NF+i]-m)**2;me[i]=m;s+=Math.sqrt(v/N)}s/=b-a;for(let i=a;i<b;i++)es[i]=w/s}
  for(let f=0;f<N;f++)for(let i=0;i<NF;i++)R[f*NF+i]=(R[f*NF+i]-me[i])*es[i];
  /** el mejor cuadro para la pregunta q (ya normalizada); evita los finales y lo de justo al lado del actual */
- const busca=(q,act,coste,vetado)=>{let mj=act,mc=coste;for(let f=0;f<N;f++){const b=f<n?f:f-n;if(resta[b]<8)continue;if(vetado&&vetado[clip[b]])continue;if(act>=0&&Math.abs(f-act)<12)continue;const r=f*NF;let d=0;for(let i=15;i<27;i++){const x=q[i]-R[r+i];d+=x*x}if(d>=mc)continue;for(let i=0;i<15;i++){const x=q[i]-R[r+i];d+=x*x}if(d<mc){mc=d;mj=f}}return[mj,mc]};
+ const busca=(q,act,coste,vetado,queda=8)=>{let mj=act,mc=coste;for(let f=0;f<N;f++){const b=f<n?f:f-n;if(resta[b]<queda)continue;if(vetado&&vetado[clip[b]])continue;if(act>=0&&Math.abs(f-act)<12)continue;const r=f*NF;let d=0;for(let i=15;i<27;i++){const x=q[i]-R[r+i];d+=x*x}if(d>=mc)continue;for(let i=0;i<15;i++){const x=q[i]-R[r+i];d+=x*x}if(d<mc){mc=d;mj=f}}return[mj,mc]};
  const coste=(q,f)=>{let d=0;for(let i=0;i<NF;i++){const x=q[i]-R[f*NF+i];d+=x*x}return d};
  return{n,N,E,S,clip,resta,ini,fin,clips:ind.clips,lee,av,R,me,es,busca,coste,NF}}
 // muelle sin rebote hacia una velocidad (x sigue a v)
@@ -71,7 +71,7 @@ export function cuerpo(B,{x=0,z=0,g=0,alt=()=>0,vida=.12}={}){const E=B.E,L=new 
     let px=s.sx,pz=s.sz;const t={svx:s.svx,svz:s.svz,sax:s.sax,saz:s.saz};let gi=s.sg,gw=s.sw,te=0;TR.forEach((d,i)=>{const h=d/FPS-te;te=d/FPS;px+=muelleV(t,0,'svx','sax',dx,yv,h);pz+=muelleV(t,0,'svz','saz',dz,yv,h);const x_=ang(gi-rumbo),j=gw+x_*yg,e=Math.exp(-yg*h);gi=rumbo+e*(x_+j*h);gw=e*(gw-j*yg*h);const X_=px-s.x,Z_=pz-s.z;q[15+i*2]=X_*co-Z_*si;q[16+i*2]=X_*si+Z_*co;const a=ang(gi-s.g);q[21+i*2]=Math.sin(a);q[22+i*2]=Math.cos(a)});
     for(let i=15;i<27;i++)q[i]=(q[i]-B.me[i])*B.es[i];const act=s.f+(s.esp?n:0),parado=cv<.05&&Math.hypot(s.svx,s.svz)<.15&&Math.abs(ang(s.g-rumbo))<.3;
     let c=acaba?1e9:B.coste(q,act)-(parado&&B.clips[cq][1]==='q'?1e3:.25+.95*cl((s.firme-.35)/.6));// quieto, al acabar un gesto pasa a otro distinto
-    let vt=vetado;if(acaba&&parado){vt=B.clips.map((_,i)=>!!(vetado&&vetado[i])||i===cq||i===s.antes||B.clips[i][1]!=='q');s.antes=cq}const[m,mc]=B.busca(q,act,c,vt);if(m!==act||acaba)salta(m>=n?m-n:m,m>=n?1:0);s.coste=mc}
+    let vt=vetado;if(acaba&&parado){vt=B.clips.map((_,i)=>!!(vetado&&vetado[i])||i===cq||i===s.antes||B.clips[i][1]!=='q');s.antes=cq}const[m,mc]=B.busca(q,act,c,vt,vt!==vetado?70:8);if(m!==act||acaba)salta(m>=n?m-n:m,m>=n?1:0);s.coste=mc}
   // 3. avanza el movimiento; un poco más vivo o más lento para casar con lo que pide
   {const va=Math.hypot(s.vx,s.vz),vs=Math.hypot(s.svx,s.svz),k=va>.5&&vs>.4?cl(vs/va,.88,1.16):1;s.ritmo+=(k-s.ritmo)*(1-Math.exp(-dt*5))}
   s.fr+=dt*FPS*s.ritmo;while(s.fr>=1){s.fr-=1;if(s.f<B.fin[B.clip[s.f]])s.f++}
