@@ -15,9 +15,9 @@ const GENTE = {
     { id: 'donde', t: '¿Dónde estará la guardia?', r: '«Lejos. Orden suya: quiere que Grecia lo vea entrar solo, sin miedo a nadie».', da: 'ensayo' },
     { id: 'quien', t: '¿Qué le pasa a Pausanias?', si: P => !P.K.afrenta, r: '«Es de mi tierra. Buen soldado. Desde lo de Átalo casi no habla». Baja la voz. «Pregúntale a tu hermana. A mí no me gusta contarlo».' },
     { id: 'pasa', t: 'Deja pasar a Critóbulo, el médico', si: (P, D) => D.H.dispuesto && !D.H.medico, r: '«¿Un médico en una boda?». Te mira un buen rato. «Que pase. Pero que nadie le vea los hierros».', hace: 'medico', sec: 'medico' },
-    { id: 'cerca', t: 'Que la guardia no se aparte', si: P => P.K.ensayo, r: '«Eso me lo tiene que mandar él. Llega por el este, poco antes de la trompeta».' },
+    { id: 'cerca', t: 'Que la guardia no se aparte', si: P => P.K.ensayo, r: '«Eso me lo tiene que mandar él. Está en el palacio. A media mañana bajará por el camino del este».' },
   ] },
-  cleopatra: { n: 'Cleopatra', q: 'Tu hermana, la novia', tipo: 'mujer', a: () => '«No pongas esa cara. La que se casa soy yo».', op: [
+  cleopatra: { n: 'Cleopatra', q: 'Tu hermana, la novia', tipo: 'mujer', a: (P, D) => D.T < 16 ? '«No pongas esa cara. La que se casa soy yo. Y date prisa, que tengo que ir a Euclea a dejar la ofrenda».' : D.T < 60 ? '«Le he dejado una trenza a la diosa. La abuela decía que Euclea se acuerda de quien le trae algo».' : '«Ya casi es la hora. ¿Dónde está padre?».', op: [
     { id: 'atalo', t: '¿Qué pasó entre Pausanias y Átalo?', r: '«Átalo lo emborrachó en una cena y se lo entregó a sus mozos. Pausanias pidió justicia. Padre le dio regalos y un puesto en su guardia. A Átalo no lo tocó: lo necesita en Asia».', da: 'afrenta' },
     { id: 'padre', t: 'Padre y yo apenas hablamos', r: '«En su última boda sacó la espada contra ti. No va a pedirte perdón. Háblale de Queronea: cuando lo cuenta, el héroe eres tú. Pero a ti no te lo ha dicho».', da: 'padre' },
     { id: 'falta', t: '¿Ha venido todo el mundo?', r: '«Los de Lincestis llegaron los primeros y no han pasado a saludarme. Están con los soldados, invitando a vino».' },
@@ -54,7 +54,7 @@ const GENTE = {
     { id: 'oro', t: '¿Cobras en oro persa?', r: '«En Asia cobra así todo el mundo. Arqueros de oro. A tu padre tampoco le molestan».', da: 'oro' },
     { id: 'guardia', t: '¿Ha venido por aquí un guardia?', r: P => ({ lin: '«Los guardias miran y no compran».', persia: '«Muchos. Compran cintas». Ha empezado a doblar una tela que ya estaba doblada.', solo: '«Uno. Me vendió un broche bueno por cuatro monedas de cobre. Me dio pena».' })[P.v] },
   ] },
-  filipo: { n: 'Filipo', q: 'Tu padre, el rey', tipo: 'filipo', a: (P, D) => D.H.padre ? '«Dime».' : '«¿Vienes a decirme que me ponga la coraza? Hoy no».', op: [
+  filipo: { n: 'Filipo', q: 'Tu padre, el rey', tipo: 'filipo', a: (P, D) => D.H.padre ? '«Dime».' : (D.T < 56 ? 'Le están ajustando la capa blanca. ' : '') + '«¿Vienes a decirme que me ponga la coraza? Hoy no».', op: [
     { id: 'cuida', t: 'Ten cuidado hoy', si: (P, D) => !D.H.padre, r: '«Siempre lo tengo. Por eso me queda un ojo».' },
     { id: 'quero', t: '¿Te acuerdas de Queronea?', si: P => P.K.padre, no: 'No sabes cómo hablarle. Alguien de la familia, sí', r: 'Se para. «Rompiste su ala antes de que yo diera la orden. No te lo dije». Te pone la mano en la nuca. «Te lo digo ahora».', hace: 'padre', sec: 'padre' },
     { id: 'guardia', t: 'No apartes a la guardia', si: P => P.K.ensayo, r: (P, D) => D.H.padre ? '«Si te deja más tranquilo». Hace una seña y los guardias se pegan a él. Pausanias, el primero.' : '«¿Y que digan que tengo miedo en mi propia casa?».', hace: (P, D) => D.H.padre ? 'guardia' : null },

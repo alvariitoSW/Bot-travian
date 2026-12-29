@@ -5,7 +5,7 @@ const PL={
  nada:{v:'lin',k:{},do:[],x:null,ac:'nada'},
  dorado:{v:'lin',k:{afrenta:1,cita:1,caballos:1},hef:'pausanias',do:[['pausanias','atalo','jura','rompe']],ac:'lin',pr:'Que hable'},
  verdad:{v:'persia',k:{caballos:1,vino:1},hefp:[-29,24.5],do:[['veterano','que','izq','tira']],x:'Gritar',ac:'persia',pr:'Que hable'},
- regente:{v:'solo',k:{medico:1,caballos:1},do:[['critobulo','ven2'],['perdicas','pasa']],x:'Gritar',ac:'solo'},
+ regente:{v:'solo',k:{medico:1,caballos:1},do:[['critobulo','ven2'],['perdicas','pasa']],x:'Gritar',ac:'solo',pr:'No tengo'},
  escudo:{v:'lin',k:{medico:1,caballos:1},do:[['critobulo','ven2'],['perdicas','pasa']],x:'medio',ac:'atalo',pr:'.'},
  heredero:{v:'solo',k:{padre:1,afrenta:1,caballos:1},espera:80,do:[['filipo','quero','pau']],ac:'solo',pr:'humill'},
  muerte:{v:'lin',k:{},do:[],x:'medio'},
@@ -21,5 +21,5 @@ const PL={
  await corre(90);const yo=await p.evaluate(()=>{const a=JUEGO.A.ale;a.x=7;a.y=7;a.cam=[];return JUEGO.D.T.toFixed(0)});await corre(120);
  if(q.x){await p.waitForSelector('#hoja.grave:not([hidden])');await p.waitForTimeout(300);await foto('grave');await p.locator('#db button',{hasText:new RegExp(q.x)}).click();await p.waitForTimeout(2500);await foto('golpe')}
  else if(n=='nada'){await p.waitForSelector('#hoja.grave:not([hidden])');await p.locator('#db button').first().click()}
- if(q.ac){await p.waitForSelector('#hoja:not(.grave):not([hidden])',{timeout:70000});await p.waitForTimeout(300);await foto('asamblea');const t=await p.evaluate(a=>R.ACUSA.find(x=>x.id==a).t,q.ac);await p.locator('#db button',{hasText:t}).click();if(q.pr){await p.waitForTimeout(100);await p.locator('#db button',{hasText:new RegExp(q.pr)}).first().click();if(/Que hable|^\.$/.test(q.pr)){await p.waitForTimeout(200);await p.locator('#db button',{hasText:'Seguir'}).click()}}}
+ if(q.ac){await p.waitForSelector('#hoja:not(.grave):not([hidden])',{timeout:70000});await p.waitForTimeout(300);await foto('asamblea');const t=await p.evaluate(a=>R.ACUSA.find(x=>x.id==a).t,q.ac);await p.locator('#db button',{hasText:t}).click();if(q.pr){await p.waitForTimeout(100);console.log(n,'pruebas:',(await p.locator('#db button').allTextContents()).join(' / '));await p.locator('#db button',{hasText:new RegExp(q.pr)}).first().click();if(/Que hable|^\.$/.test(q.pr)){await p.waitForTimeout(200);await p.locator('#db button',{hasText:'Seguir'}).click()}}}
  await p.waitForSelector('#fin:not([hidden])');await p.waitForTimeout(900);await foto('fin');console.log(n,'->',await p.textContent('#fn'),'| W',await p.evaluate(()=>JSON.stringify([JUEGO.D.W,JUEGO.D.H,JUEGO.D.rey,JUEGO.D.pau])));}catch(e){console.log(n,'FALLO',e.message.slice(0,250),await p.evaluate(()=>[JUEGO.fase,JUEGO.D?.T,document.getElementById('dt').textContent]).catch(()=>0));await foto('fallo')}}));await b.close()})()

@@ -9,8 +9,20 @@ R.COSTE = 1.5;                // lo que cuesta cada pregunta
 R.LUG = {
   altar: { n: 'Altar', p: [2, 1] }, escena: { n: 'Escena', p: [-4, 13] }, paso: { n: 'Paso de la guardia', p: [16, 10] },
   medico: { n: 'El médico', p: [-18, 26.4] }, telas: { n: 'Telas de Sardes', p: [17.5, 26.6] }, soldados: { n: 'Soldados', p: [24.6, 26.2] },
-  parra: { n: 'La parra', p: [-27, 25.5] }, caballos: { n: 'Los caballos', p: [-40.5, 26] }, camino: { n: 'Camino de palacio', p: [43, 26] }, gradas: { n: 'Gradas', p: [-9, -8] },
+  parra: { n: 'La parra', p: [-27, 25.5] }, caballos: { n: 'Los caballos', p: [-40.5, 26] }, camino: { n: 'Camino de palacio', p: [41, 24.5] }, gradas: { n: 'Gradas', p: [-9, -8] },
+  palacio: { n: 'Palacio', p: [66, -106] }, euclea: { n: 'Santuario de Euclea', p: [17.6, 80] }, agora: { n: 'Ágora', p: [20, 93] }, madre: { n: 'Madre de los Dioses', p: [93, -10] }, puertano: { n: 'Puerta noroeste', p: [-120, 56] }, puertae: { n: 'Puerta este', p: [149, 30] }, tumulos: { n: 'Túmulos de los reyes', p: [-168, 98] }, rio: { n: 'Río Haliacmón', p: [20, 197] },
 };
+// Lo que se cuenta la primera vez que pisas cada sitio. Solo datos con respaldo; lo discutido se dice.
+R.SITIOS = [
+  ['teatro', 'El teatro', [0, 2], 12, 'Solo la primera fila era de piedra. Los demás se sentaban en la ladera. Lo encontraron en 1982, y aquí mataron a Filipo.'],
+  ['palacio', 'El palacio', [66, -106], 22, 'Lo levantó Filipo en una terraza, para que se viera desde toda la llanura. Es uno de los edificios más grandes de la Grecia clásica: dieciséis columnas a cada lado del patio.'],
+  ['euclea', 'El santuario de Euclea', [17.6, 80], 9, 'Euclea es la buena fama. Eurídice, tu abuela, le dedicó aquí estatuas. Su nombre se lee todavía en la base.'],
+  ['agora', 'El ágora', [20, 95], 9, 'En 2008 apareció aquí, enterrada junto a unos huesos quemados, una corona de oro con hojas de roble. No se sabe con certeza de quién eran.'],
+  ['madre', 'La Madre de los Dioses', [93, -10], 14, 'Un santuario que por fuera parece una casa. Se la veneraba bajo techo, sin gran templo.'],
+  ['puertano', 'La puerta noroeste', [-120, 56], 16, 'Por aquí se sale hacia las tumbas de los reyes.'],
+  ['tumulos', 'Los túmulos', [-168, 98], 26, 'Aquí se enterraba a los reyes de Macedonia. En 1977 Manolis Andrónikos halló una tumba real intacta. Muchos creen que es la de tu padre; aún se discute.'],
+  ['rio', 'El Haliacmón', [20, 197], 20, 'El río más largo de los que hoy corren enteros por Grecia. Egas está cerca de su orilla, al pie de los montes de Pieria.'],
+];
 R.PARRA = [-27, 25];
 R.nueva = (v) => ({ v: v || R.CULPABLES[Math.floor(Math.random() * 3)], K: {}, fines: {}, sec: {}, vueltas: 0, victoria: 0 });
 R.dia = () => ({ T: 0, tr: R.TROMPETA, H: {}, W: {}, dicho: {} });
@@ -34,9 +46,9 @@ R.SABER = {
 };
 R.txt = (x, v) => typeof x === 'object' ? x[v] : x;
 R.HILOS = [
-  ['punal', 'El puñal', P => { const k = P.K; if (!k.afrenta) return '¿Qué tiene Pausanias contra tu padre? Tu hermana conoce todas las historias de palacio.'; if (!k.cita && !k.confesion) return '¿Con quién habla Pausanias a media mañana? Si vas tú, callará. Manda a un amigo que lo siga.'; return 'Ya sabes lo que lleva dentro. Habla con él antes de la trompeta.'; }],
+  ['punal', 'El puñal', P => { const k = P.K; if (!k.afrenta) return '¿Qué tiene Pausanias contra tu padre? Tu hermana conoce todas las historias de palacio. Pasa la mañana en el santuario de Euclea.'; if (!k.cita && !k.confesion) return '¿Con quién habla Pausanias a media mañana? Si vas tú, callará. Manda a un amigo que lo siga.'; return 'Ya sabes lo que lleva dentro. Habla con él antes de la trompeta.'; }],
   ['caballos', 'Los caballos', P => !P.K.caballos ? 'Había más de un caballo esperando, al final de la calle, hacia el oeste.' : !P.K.mozo ? '¿Para quién es el segundo caballo?' : 'Huirá hacia allí y tropezará en la parra. Un amigo puesto en ese camino lo cogería vivo.'],
-  ['padre', 'Tu padre', P => !P.K.ensayo ? '¿Dónde estará la guardia? Lo sabe Perdicas, junto al teatro.' : !P.K.padre ? 'Tu padre y tú apenas os habláis. ¿Quién sabe cómo ablandarlo?' : !P.K.afrenta || !P.K.caballos ? 'Llega por el este antes de la trompeta. Si vas a acusar a uno de los suyos, lleva motivo y huida.' : 'Llega por el este antes de la trompeta. Ya tienes con qué convencerlo.'],
+  ['padre', 'Tu padre', P => !P.K.ensayo ? '¿Dónde estará la guardia? Lo sabe Perdicas, junto al teatro.' : !P.K.padre ? 'Tu padre y tú apenas os habláis. ¿Quién sabe cómo ablandarlo?' : !P.K.afrenta || !P.K.caballos ? 'Está en el palacio, y a media mañana baja hacia el teatro. Si vas a acusar a uno de los suyos, lleva motivo y huida.' : 'Está en el palacio, y a media mañana baja hacia el teatro. Ya tienes con qué convencerlo.'],
   ['medico', 'El médico y el actor', P => !P.K.medico ? 'En la calle vive un médico que ya salvó una vez a tu padre.' : !P.sec.medico ? 'Critóbulo vendrá si le das un motivo. Después hay que lograr que lo dejen pasar.' : !P.K.canto ? 'Neoptólemo ensaya en la escena. Un buen actor sabe ganar tiempo.' : 'Con el médico dentro, una puñalada no siempre mata.'],
   ['ejercito', 'Los soldados', P => !P.K.vino ? 'Si tu padre muere, el ejército elige. Están bebiendo al este de la calle.' : !P.sec.queronea ? 'Los veteranos no se fían de un príncipe. ¿Qué les importa a ellos?' : 'Los de Queronea te seguirían. Cada mañana hay que volver a ganárselos.'],
 ];
