@@ -1,5 +1,5 @@
 // Motor ligero de Nosala: la misma isla de las fotos, pensada para un portátil. three.js r188.
-import * as T from 'three';import {alt,ALTA,BAJA,cl,ss,lp} from './terreno.js';import {pintor,cielo,arenaA,arenaB,arenaS,TINTE,losa,NIEBLA,PANO,ZONA} from './texturas.js';import {abre} from './datos.js';
+import * as T from 'three';import {alt,ALTA,BAJA,cl,ss,lp} from './terreno.js';import {pintor,cielo,arenaA,arenaB,arenaS,TINTE,losa,NIEBLA,PANO,ZONA} from './texturas.js';import {abre} from './datos.js';import {FW,FH} from './capa.js';
 const V=T.Vector3;
 // ---- niebla y revelado, dentro de cada material (sin pasadas de más) ----
 const C=T.ShaderChunk;
@@ -105,16 +105,19 @@ void main(){vec2 P=w.xz;vec3 Vv=cameraPosition-w;float ds=length(Vv);Vv/=ds;bool
   pz(gCu,new T.MeshStandardMaterial({map:X.sol_c,normalMap:X.sol_n,roughnessMap:X.sol_o,metalnessMap:X.sol_o,aoMap:X.sol_o,metalness:1,roughness:1,envMapIntensity:1.5,side:2}),{k:'carne',f:carne});
   pz(gMe,new T.MeshStandardMaterial({vertexColors:true,metalness:1,roughness:1,envMapIntensity:1.2,side:2}),{k:'metal',f:metal});
   pz(gEs,new T.MeshStandardMaterial({map:X.esc_c,normalMap:X.esc_n,roughnessMap:X.esc_o,metalnessMap:X.esc_o,aoMap:X.esc_o,metalness:1,roughness:1,envMapIntensity:1.5,normalScale:new T.Vector2(1,-1),side:2}),{k:'escudo'});
-  const cp=capa();o.add(cp.malla);e.add(o);const w={},fa={};return{o,tex,Mz,cp,w,fa,
+  const cp=capa();o.add(cp.malla);let cv=null;e.add(o);const w={},fa={};return{o,tex,Mz,cp,w,fa,
+   // el cuerpo vivo: los huesos y la capa se calculan en el momento; ya vienen girados hacia donde mira
+   viste(s,tela){if(!cv){cp.malla.visible=false;cv=mallaCapa(FW,FH);o.add(cv.malla)}s.E.matrices(s.G,s.X,Mz);tex.image.data.set(Mz);tex.needsUpdate=true;o.position.set(s.x,s.ys-.008,s.z);o.rotation.y=0;tela.pinta(cv.P,cv.N,cv.K,s.x,s.ys-.008,s.z);cv.sube()},
    // mezcla los movimientos según su peso; «fa» es la fase de cada uno, de 0 a 1
    pon(giroCapa=0){Mz.fill(0);let s=0;for(const k in w)if(w[k]>.001)s+=w[k];const C_=[];for(const k in w){if(w[k]<=.001)continue;const c=D.clips[k],q=w[k]/s,f=(fa[k]%1+1)%1*c.n,i=Math.floor(f)%c.n,j=(i+1)%c.n,u=f-Math.floor(f),L=nh*12,a=i*L,b=j*L,A=q*(1-u),B=q*u,M=c.M;for(let n=0;n<L;n++)Mz[n]+=A*M[a+n]+B*M[b+n];C_.push([c,q])}tex.image.data.set(Mz);tex.needsUpdate=true;cp.pon(w,fa,s,giroCapa)}}}
- // ---- capa: la simulación buena, grabada y mezclada ----
- function capa(){const W=D.ind.CW,H=D.ind.FR,n=W*H,g=new T.BufferGeometry(),P=new Float32Array(n*3),N=new Float32Array(n*3),K=new Float32Array(n*3).fill(1),I=[];for(let j=0;j<H-1;j++)for(let i=0;i<W-1;i++){const a=j*W+i,b=a+W;I.push(a,b,a+1,b,b+1,a+1)}g.setAttribute('position',new T.BufferAttribute(P,3).setUsage(T.DynamicDrawUsage));g.setAttribute('normal',new T.BufferAttribute(N,3).setUsage(T.DynamicDrawUsage));g.setAttribute('color',new T.BufferAttribute(K,3).setUsage(T.DynamicDrawUsage));g.setIndex(I);
-  const malla=new T.Mesh(g,prep(new T.MeshStandardMaterial({color:'#4e1312',roughness:.92,side:2,vertexColors:true,envMapIntensity:.8}),'capa'));malla.castShadow=malla.receiveShadow=true;malla.frustumCulled=false;
+ const mallaCapa=(W,H)=>{const n=W*H,g=new T.BufferGeometry(),P=new Float32Array(n*3),N=new Float32Array(n*3),K=new Float32Array(n*3).fill(1),I=[];for(let j=0;j<H-1;j++)for(let i=0;i<W-1;i++){const a=j*W+i,b=a+W;I.push(a,b,a+1,b,b+1,a+1)}g.setAttribute('position',new T.BufferAttribute(P,3).setUsage(T.DynamicDrawUsage));g.setAttribute('normal',new T.BufferAttribute(N,3).setUsage(T.DynamicDrawUsage));g.setAttribute('color',new T.BufferAttribute(K,3).setUsage(T.DynamicDrawUsage));g.setIndex(I);
+  const malla=new T.Mesh(g,prep(new T.MeshStandardMaterial({color:'#4e1312',roughness:.92,side:2,vertexColors:true,envMapIntensity:.8}),'capa'));malla.castShadow=malla.receiveShadow=true;malla.frustumCulled=false;return{malla,P,N,K,sube(){g.attributes.position.needsUpdate=g.attributes.normal.needsUpdate=g.attributes.color.needsUpdate=true}}};
+ // ---- capa grabada: la llevan los que se ven de lejos ----
+ function capa(){const W=D.ind.CW,H=D.ind.FR,n=W*H,{malla,P,N,K,sube}=mallaCapa(W,H);
   return{malla,pon(w,fa,s,giro){P.fill(0);let k0=0;for(const k in w){if(w[k]<=.001)continue;const c=D.clips[k].capa;if(!c)continue;k0+=w[k]}if(!k0){malla.visible=false;return}let pri=true;for(const k in w){if(w[k]<=.001)continue;const c=D.clips[k].capa;if(!c)continue;const q=w[k]/k0,f=(fa[k]%1+1)%1*c.n,i=Math.floor(f)%c.n,j=(i+1)%c.n,u=f-Math.floor(f),a=i*n,b=j*n,A=q*(1-u),B=q*u;for(let m=0;m<n*3;m++)P[m]+=A*c.P[a*3+m]+B*c.P[b*3+m];for(let m=0;m<n;m++){const v=(A*c.C[a+m]+B*c.C[b+m])/255*1.35;if(pri)K[m*3]=v;else K[m*3]+=v}pri=false}for(let m=0;m<n;m++)K[m*3+1]=K[m*3+2]=K[m*3];
    if(Math.abs(giro)>.001)for(let j=1;j<H;j++){const an=-giro*(j/(H-1))**1.5,co=Math.cos(an),si=Math.sin(an);for(let i=0;i<W;i++){const m=(j*W+i)*3,x=P[m],z=P[m+2];P[m]=x*co+z*si;P[m+2]=z*co-x*si}}
    for(let j=0;j<H;j++)for(let i=0;i<W;i++){const a=(j*W+Math.min(W-1,i+1))*3,b=(j*W+Math.max(0,i-1))*3,c=(Math.min(H-1,j+1)*W+i)*3,d=(Math.max(0,j-1)*W+i)*3,x1=P[a]-P[b],y1=P[a+1]-P[b+1],z1=P[a+2]-P[b+2],x2=P[c]-P[d],y2=P[c+1]-P[d+1],z2=P[c+2]-P[d+2];let x=y2*z1-z2*y1,y=z2*x1-x2*z1,z=x2*y1-y2*x1;const l=Math.hypot(x,y,z)||1,m=(j*W+i)*3;N[m]=x/l;N[m+1]=y/l;N[m+2]=z/l}
-   g.attributes.position.needsUpdate=g.attributes.normal.needsUpdate=g.attributes.color.needsUpdate=true}}}
+   sube()}}}
  // ---- los que miran: todos en tres dibujos ----
  function gente(n){const o=new T.Group(),filas=new T.InstancedBufferAttribute(new Float32Array(n),1).setUsage(T.DynamicDrawUsage),im=[];const con=(g,m,f)=>{g.setAttribute('aF',filas);const a=new T.InstancedMesh(g,conPiel(m,f.k,D.tMov,{gente:true,f:f.f}),n);a.instanceMatrix.setUsage(T.DynamicDrawUsage);a.frustumCulled=false;a.receiveShadow=true;a.castShadow=true;a.customDepthMaterial=fondo(D.tMov,true);o.add(a);im.push(a);return a};
   con(D.geo('m.cuerpo'),new T.MeshStandardMaterial({map:X.lej_c,normalMap:X.lej_n,color:'#6a523c',roughness:.95,metalness:0,side:2}),{k:'gente'});

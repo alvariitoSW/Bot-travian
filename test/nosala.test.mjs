@@ -1,21 +1,23 @@
 // Nosala, etapa 1: los pies no patinan, el agua frena, los obstáculos paran y la marea cubre y descubre el barco. Sin pantalla.
-import fs from 'fs';import {alt,ALTA,BAJA} from '../nosala/terreno.js';import {caminante} from '../nosala/andar.js';
+import fs from 'fs';import {alt,ALTA,BAJA} from '../nosala/terreno.js';import {caminante} from '../nosala/andar.js';import {banco} from '../nosala/mov.js';import {J} from '../nosala/cuerpo.js';import {W,H,LARGO} from '../nosala/capa.js';
 let mal=0;const di=(ok,t)=>{console.log((ok?'bien ':'MAL ')+t);if(!ok)mal++};
-const A=new URL('../nosala/datos/',import.meta.url),ind=JSON.parse(fs.readFileSync(new URL('indice.json',A))),bf=fs.readFileSync(new URL('mundo.bin',A)),bin=bf.buffer.slice(bf.byteOffset,bf.byteOffset+bf.length);
-const h2=v=>{const s=v&32768?-1:1,e=v>>10&31,m=v&1023;return s*(e?2**(e-15)*(1+m/1024):2**-14*m/1024)},nh=ind.huesos.length;
-const clips={};for(const[k,a]of Object.entries(ind.a))clips[k]={n:a.n,fps:a.fps,v:a.v,dur:a.n/a.fps,perfil:a.perfil,M:Float32Array.from(new Uint16Array(bin,a.k,a.n*nh*12),h2)};
-const D={ind,clips},libre={ocupa:()=>false};
-// el tobillo en el mundo, con la misma mezcla que hace el dibujo
-const pie=(s,l)=>{const h=ind.huesos.indexOf('foot.'+l),J=ind.junta[h],m=new Float64Array(12);let t=0;for(const k in s.w)t+=s.w[k];for(const k in s.w){if(s.w[k]<=.001)continue;const c=clips[k],f=((s.f[k]%1)+1)%1*c.n,i=Math.floor(f)%c.n,j=(i+1)%c.n,u=f-Math.floor(f);for(let q=0;q<12;q++)m[q]+=s.w[k]/t*((1-u)*c.M[(i*nh+h)*12+q]+u*c.M[(j*nh+h)*12+q])}
- const p=[0,1,2].map(r=>m[r*4]*J[0]+m[r*4+1]*J[1]+m[r*4+2]*J[2]+m[r*4+3]),c=Math.cos(s.g),e=Math.sin(s.g);return[s.x+p[0]*c+p[2]*e,p[1],s.z-p[0]*e+p[2]*c]};
-// lo que se desliza el tobillo mientras ese pie está abajo del todo (a menos de «alto» de su punto más bajo)
-const patina=(corre,alto)=>{const s=caminante(D,libre,{x:0,z:2,g:Math.PI/2}),dt=1/60;for(let i=0;i<120;i++)s.paso(dt,1,0,corre,-9);s.x=-25;const F={L:[],R:[]};for(let i=0;i<360;i++){s.paso(dt,1,0,corre,-9);for(const l of'LR')F[l].push(pie(s,l))}
- const des=[];for(const l of'LR'){const bajo=Math.min(...F[l].map(p=>p[1]))+alto;let e=null;for(const p of F[l]){if(p[1]<bajo){e??=[p[0],p[0]];e[0]=Math.min(e[0],p[0]);e[1]=Math.max(e[1],p[0])}else if(e){des.push(e[1]-e[0]);e=null}}}return des};
-const med=a=>a.reduce((x,y)=>x+y,0)/a.length,w=med(patina(false,.012))*100,r=med(patina(true,.03))*100;
-di(w<4,`al andar el pie apoyado se desliza ${w.toFixed(1)} cm (tope 4)`);di(r<14,`al correr se desliza ${r.toFixed(1)} cm (tope 14)`);
-{const s=caminante(D,libre,{x:0,z:0,g:Math.PI});for(let i=0;i<1500;i++)s.paso(1/60,0,-1,true,-.5);const h=-.5-alt(s.x,s.z);di(h>.7&&h<1.3,`el agua lo para cuando le llega a ${h.toFixed(2)} m`)}
-{const muro={ocupa:(x,z)=>z<-3},s=caminante(D,muro,{x:0,z:0,g:Math.PI});for(let i=0;i<300;i++)s.paso(1/60,0,-1,true,-9);di(s.z>=-3.01,'no atraviesa las cosas');for(let i=0;i<120;i++)s.paso(1/60,1,-1,false,-9);di(s.x>.6,'resbala a lo largo de ellas')}
-{const muro={ocupa:(x,z)=>z<-3},s=caminante(D,muro,{x:0,z:0,g:Math.PI});for(let i=0;i<300;i++)s.paso(1/60,0,-1,true,-9);di(s.w.quieto>.9,'de frente contra algo, las piernas se paran')}
-{const s=caminante(D,libre,{x:0,z:0,g:0});let n=0;while(s.v<1.2&&n<60){s.paso(1/60,0,1,false,-9);n++}di(n<18,`arranca en ${Math.round(n/.06)} ms`);n=0;while(s.v>.05&&n<60){s.paso(1/60,0,0,false,-9);n++}di(n<15,`para en ${Math.round(n/.06)} ms`)}
+const A=new URL('../nosala/datos/',import.meta.url),lee=f=>JSON.parse(fs.readFileSync(new URL(f,A))),bf=fs.readFileSync(new URL('mov.bin',A)),B=banco(lee('mov.json'),bf.buffer.slice(bf.byteOffset,bf.byteOffset+bf.length),lee('indice.json').huesos);
+const libre={ocupa:()=>false},HZ=[60,47,25];
+const v2=(a,b)=>Math.hypot(a[0]-b[0],a[2]-b[2]);
+// lo que se desliza la suela mientras ese pie está abajo del todo (a menos de «tope» de la arena), por pisada
+const patina=(corre,hz)=>{const s=caminante(B,libre,{x:-25,z:2,g:Math.PI/2,tela:false}),dt=1/hz,des=[];let e=[null,null];for(let i=0;i<hz*9;i++){s.paso(dt,1,0,corre,-9);if(i<hz*2){if(s.x>-20)s.pon(-25,2,Math.PI/2);continue}s.c.pies.forEach((p,l)=>{const u=p.ult[1],b=u[1]-alt(u[0],u[2])<.022;if(b){if(e[l])e[l].d+=v2(u,e[l].u),e[l].u=u;else e[l]={u,d:0}}else if(e[l]){des.push(e[l].d);e[l]=null}})}return des};
+const med=a=>a.reduce((x,y)=>x+y,0)/a.length;for(const hz of HZ){const a=patina(false,hz),r=patina(true,hz);di(a.length>8&&med(a)*100<4,`a ${hz} img/s, al andar el pie apoyado se desliza ${(med(a)*100).toFixed(1)} cm por paso, peor ${(Math.max(...a)*100).toFixed(1)} (tope 4 de media)`);di(r.length>8&&med(r)*100<14,`a ${hz} img/s, al correr ${(med(r)*100).toFixed(1)} cm, peor ${(Math.max(...r)*100).toFixed(1)} (tope 14 de media)`)}
+{const s=caminante(B,libre,{x:0,z:0,g:Math.PI,tela:false});for(let i=0;i<1500;i++)s.paso(1/60,0,-1,true,-.5);const h=-.5-alt(s.x,s.z);di(h>.7&&h<1.3,`el agua lo para cuando le llega a ${h.toFixed(2)} m`)}
+{const muro={ocupa:(x,z)=>z<-3},s=caminante(B,muro,{x:0,z:0,g:Math.PI,tela:false});let mz=9;for(let i=0;i<300;i++){s.paso(1/60,0,-1,true,-9);mz=Math.min(mz,s.z)}di(mz>=-3.01,'no atraviesa las cosas');di(s.v<.35,`de frente contra algo se para (va a ${s.v.toFixed(2)} m/s)`);const x0=s.x;for(let i=0;i<120;i++)s.paso(1/60,1,-1,false,-9);di(s.x-x0>.6,'resbala a lo largo de ellas')}
+{const palo={ocupa:(x,z,r=.28)=>Math.hypot(x,z+4)<.4+r},s=caminante(B,palo,{x:.05,z:0,g:Math.PI,tela:false});let toca=false;for(let i=0;i<420;i++){s.paso(1/60,0,-1,false,-9);toca||=palo.ocupa(s.x,s.z)}di(s.z<-5.5&&!toca,'rodea un palo que tiene delante')}
+{const s=caminante(B,libre,{x:0,z:0,g:0,tela:false});for(let i=0;i<60;i++)s.paso(1/60,0,0,false,-9);let n=0;while(s.v<.7&&n<90){s.paso(1/60,0,1,false,-9);n++}di(n<=30,`echa a andar en ${Math.round(n/.06)} ms`);for(let i=0;i<120;i++)s.paso(1/60,0,1,false,-9);di(Math.abs(s.v-s.VA)<.25,`anda a ${s.v.toFixed(2)} m/s`);
+ // un cuerpo de verdad no se para en seco: da el paso que le falta. Lo que se mide es cuánto se pasa de donde soltaste
+ const frena=(corre,ex)=>{s.pon(0,-3,0);for(let i=0;i<90+ex;i++)s.paso(1/60,0,1,corre,-9);const z0=s.z;let n=0;while(s.v>.5&&n<90){s.paso(1/60,0,0,false,-9);n++}for(let i=0;i<60;i++)s.paso(1/60,0,0,false,-9);return[s.z-z0,n/.06]};
+ for(const[c,t_,m_,d_]of[[false,'andando',850,.75],[true,'corriendo',950,1.25]]){const R=[0,7,14,21,28,35].map(e=>frena(c,e)),d=Math.max(...R.map(r=>r[0])),q=Math.max(...R.map(r=>r[1]));di(d<d_&&q<m_,`${t_}, al soltar frena en ${q.toFixed(0)} ms y ${d.toFixed(2)} m, en el peor momento del paso (topes ${m_} y ${d_})`)}
+ s.pon(0,-3,0);for(let i=0;i<30;i++)s.paso(1/60,0,0,false,-9);n=0;while(s.v<2&&n<90){s.paso(1/60,0,1,true,-9);n++}di(n<48,`echa a correr en ${Math.round(n/.06)} ms`)}
+// ni saltos ni posturas rotas: nada del cuerpo se mueve más deprisa de lo que puede una persona, y la capa ni se estira ni se cuela
+{const muro={ocupa:(x,z)=>Math.hypot(x-2,z+4)<1.1},s=caminante(B,muro,{x:0,z:2,g:0});let peor=0,nan=false,est=0,hund=0,an=null;const G=[[1,0,0,0],[2,0,-1,0],[1.5,1,-1,1],[1,0,0,0],[1.5,-1,0,1],[.4,1,0,1],[.3,0,1,0],[2,0,-1,1],[1,.3,1,0],[2,0,0,0]];
+ for(const[d,x,z,c]of G)for(let i=0;i<d*60;i++){s.paso(1/60,x,z,!!c,-9);const P=Array.from(s.c.X);nan||=P.some(isNaN)||s.tela.P.some(isNaN);if(an)for(const j of[J['wrist.R'],J['head'],0]){const v=Math.hypot(P[j*3]-an[j*3],P[j*3+1]-an[j*3+1],P[j*3+2]-an[j*3+2])*60;if(v>peor)peor=v}an=P;const T=s.tela.P;for(let k=0;k<W;k++){const a=k*3,b=((H-1)*W+k)*3;est=Math.max(est,Math.hypot(T[a]-T[b],T[a+1]-T[b+1],T[a+2]-T[b+2])/LARGO);hund=Math.min(hund,T[b+1]-alt(T[b],T[b+2]))}}
+ di(!nan,'nada se rompe con órdenes bruscas');di(peor<9,`lo más rápido que se mueve una mano o la cabeza es ${peor.toFixed(1)} m/s (tope 9)`);di(est<1.05&&hund>-.02,`la capa no se estira (${(est*100).toFixed(0)} %) ni se mete en la arena`)}
 {const b=alt(5,-24.5);di(b>BAJA+.2&&b<ALTA-1.2,'la marea descubre el barco y lo vuelve a tapar');di(alt(.75,6)>ALTA+.4,'la marea alta no llega a la hoguera')}
 process.exit(mal?1:0);

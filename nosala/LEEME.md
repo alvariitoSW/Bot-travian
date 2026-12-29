@@ -5,17 +5,25 @@ Juego de supervivencia en una isla, 325 a. C. (nombre y punto de partida: Arrian
 | Archivo | Qué hace |
 |---|---|
 | `terreno.js` | Altura de la playa y niveles de la marea. Sin pantalla |
-| `andar.js` | Obstáculos, pasos sin patinar, agua y cámara. Sin pantalla |
+| `mov.js` | El cuerpo: busca en minutos de actores reales el movimiento que mejor sigue y clava los pies en la arena. Sin pantalla |
+| `cuerpo.js`, `gesto.js` | Esqueleto; peso del escudo y la espada, mirada y respiración |
+| `capa.js` | La capa: tela calculada en cada cuadro |
+| `andar.js` | Obstáculos, agua y cámara; dice al cuerpo a qué velocidad y hacia dónde. Sin pantalla |
 | `motor.js`, `texturas.js`, `datos.js` | Dibujo ligero: arena mojada, mar, cielo, soldado, figuras y hoguera |
 | `juego.js`, `index.html` | La página: mide y, si llega, deja andar |
 | `datos/` | Lo horneado: mallas aligeradas, movimientos, capa y texturas |
-| `horno/` | Cómo se hornea desde las escenas de las fotos |
+| `horno/` | Cómo se hornea desde las escenas de las fotos; `horno/cuerpo/`, de las capturas a `datos/mov.*` |
 | `empaqueta.mjs` | Junta todo en una página que se puede compartir |
 
-Usa three.js r188 (la batalla sigue con la suya, 0.170). La página pesa unos 7 MB.
+Usa three.js r188 (la batalla sigue con la suya, 0.170). La página pesa unos 10 MB.
+
+La prueba (`test/nosala.test.mjs`) medía al soldado antiguo, que arrancaba y paraba en seco en un cuarto de segundo. Un cuerpo de verdad da
+el paso que le falta: ahora se mide lo que tarda en responder y cuántos metros se pasa. Lo demás se exige igual o más.
 
 ## Créditos
-- Soldado: hecho con Meshy, CC BY 4.0. Movimientos de andar y correr: CMU Graphics Lab Motion Capture Database.
-  Reposo y brazos al correr: Quaternius, CC0.
+- Soldado: hecho con Meshy, CC BY 4.0. Sus movimientos son de actores: CMU Graphics Lab Motion Capture Database
+  (mocap.cs.cmu.edu; creada con fondos de la NSF, EIA-0196217), en la versión BVH de B. Hahne. Uso libre, también comercial, salvo revender
+  las capturas. Sujetos 08, 16, 35, 38, 69, 77, 82, 91, 104, 127, 128, 137 y 143.
+- Figuras de la noche: andar, CMU; reposo, Quaternius, CC0.
 - Luz del amanecer: «dawn», Poly Haven, CC0. three.js: MIT. meshoptimizer: MIT.
 - Barco, choza, hoguera, rocas, arena y mar: propios.

@@ -1,2 +1,2 @@
-Nosala, el juego nuevo, da su primer paso: una página que mide si tu portátil puede con la isla.
-Si puede, ya se anda por la playa mientras la marea tapa y destapa el barco roto.
+El soldado de Nosala se mueve con movimientos de actores de verdad: anda, corre, gira, frena y espera como una persona, sin patinar.
+La capa es tela que cuelga y ondea, y el escudo y la espada pesan.

@@ -1,0 +1,125 @@
+// Elige el movimiento: busca, entre miles de cuadros de actores de verdad, el que mejor sigue desde donde está el cuerpo
+// hacia donde quiere ir el jugador («motion matching»), y cambia de uno a otro sin salto (inercia). No dibuja nada.
+import {NJ,J,PA,esqueleto,qmul,qinv,qnor,qrot,qeje,qde} from './cuerpo.js';
+const FPS=30,NF=27,TR=[10,20,30],cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));export const ang=a=>{a=(a+Math.PI)%(2*Math.PI);return a<0?a+Math.PI:a-Math.PI};
+// a qué articulación pasa cada una en el espejo
+const ESP=[0,1,2,3,4,5,6,11,12,13,14,7,8,9,10,18,19,20,15,16,17];
+/** Banco de movimientos: ind=mov.json, bin=mov.bin, huesos=nombres de los huesos de la malla */
+export function banco(ind,bin,huesos){const n=ind.n,Q=new Int16Array(bin,0,n*NJ*4),A=new Int16Array(bin,n*NJ*8,n*7),E=esqueleto(ind.juntas,huesos);const S=['L','R'].map(s=>ind.suela[s]);
+ const clip=new Uint8Array(n),resta=new Uint16Array(n),ini=ind.clips.map(c=>c[2]),fin=ind.clips.map(c=>c[2]+c[3]-1);ind.clips.forEach((c,k)=>{for(let i=0;i<c[3];i++){clip[c[2]+i]=k;resta[c[2]+i]=c[3]-1-i}});
+ // giros locales del cuadro f (con espejo si e), en L desde 0
+ const lee=(f,e,L)=>{const o=f*NJ*4;for(let j=0;j<NJ;j++){const a=o+(e?ESP[j]:j)*4,b=j*4;L[b]=Q[a];L[b+1]=e?-Q[a+1]:Q[a+1];L[b+2]=e?-Q[a+2]:Q[a+2];L[b+3]=Q[a+3]}};
+ const av=(f,e,o)=>{const a=f*7,s=e?-1:1;o.vx=s*A[a]/4000;o.vz=A[a+1]/4000;o.om=s*A[a+2]/3000;o.x=s*A[a+3]/16000;o.y=A[a+4]/16000;o.z=A[a+5]/16000;const c=A[a+6];o.c=e?((c>>2)&3)|((c&3)<<2):c};
+ // rasgos de cada cuadro: pies (sitio y velocidad), cadera y por dónde va a ir en el próximo segundo
+ const N=n*2,R=new Float32Array(N*NF);{const L=new Float32Array(NJ*4),G=new Float32Array(NJ*4),X=new Float32Array(NJ*3),o={},t=[0,0,0];const bola=[0,1].map(()=>new Float32Array(n*3)),cad=new Float32Array(n*3),px=new Float32Array(n),pz=new Float32Array(n),pa=new Float32Array(n);
+  for(let k=0;k<ini.length;k++){let x=0,z=0,a=0;for(let f=ini[k];f<=fin[k];f++){lee(f,0,L);for(let i=0;i<NJ*4;i++)L[i]/=32767;av(f,0,o);px[f]=x;pz[f]=z;pa[f]=a;E.fk(L,o.x,o.y,o.z,G,X);const c=Math.cos(a),s=Math.sin(a);[[J['foot.L'],0],[J['foot.R'],1]].forEach(([j,l])=>{const b=S[l][1];qrot(t,0,G,j*4,b[0]-E.C[j*3],b[1]-E.C[j*3+1],b[2]-E.C[j*3+2]);const X_=X[j*3]+t[0],Y_=X[j*3+1]+t[1],Z_=X[j*3+2]+t[2];bola[l][f*3]=x+X_*c+Z_*s;bola[l][f*3+1]=Y_;bola[l][f*3+2]=z-X_*s+Z_*c});cad[f*3]=x+o.x*c+o.z*s;cad[f*3+1]=o.y;cad[f*3+2]=z-o.x*s+o.z*c;
+    x+=(o.vx*c+o.vz*s)/FPS;z+=(-o.vx*s+o.vz*c)/FPS;a+=o.om/FPS}
+   for(let f=ini[k];f<=fin[k];f++){const c=Math.cos(pa[f]),s=Math.sin(pa[f]),r=f*NF,loc=(i,x,y,z)=>{R[i]=x*c-z*s;R[i+1]=y;R[i+2]=x*s+z*c};const g=Math.min(fin[k],f+1),h=Math.max(ini[k],f-1),q=FPS/Math.max(1,g-h);
+    [bola[0],bola[1]].forEach((B,l)=>{loc(r+l*3,B[f*3]-px[f],B[f*3+1],B[f*3+2]-pz[f]);loc(r+6+l*3,(B[g*3]-B[h*3])*q,(B[g*3+1]-B[h*3+1])*q,(B[g*3+2]-B[h*3+2])*q)});loc(r+12,(cad[g*3]-cad[h*3])*q,(cad[g*3+1]-cad[h*3+1])*q,(cad[g*3+2]-cad[h*3+2])*q);
+    TR.forEach((d,i)=>{let e=f+d,x,z,a;if(e<=fin[k]){x=px[e];z=pz[e];a=pa[e]}else{e-=fin[k];const F=fin[k];av(F-2,0,o);const v=Math.hypot(o.vx,o.vz)<.2?0:1,ca=Math.cos(pa[F]),sa=Math.sin(pa[F]);x=px[F]+v*(o.vx*ca+o.vz*sa)*e/FPS;z=pz[F]+v*(-o.vx*sa+o.vz*ca)*e/FPS;a=pa[F]+v*o.om*.5*Math.min(e,12)/FPS}x-=px[f];z-=pz[f];a-=pa[f];R[r+15+i*2]=x*c-z*s;R[r+16+i*2]=x*s+z*c;R[r+21+i*2]=Math.sin(a);R[r+22+i*2]=Math.cos(a)});
+    // el mismo cuadro en el espejo
+    const m=(n+f)*NF;for(let i=0;i<NF;i++)R[m+i]=R[r+i];for(const b of[0,6])for(let i=0;i<3;i++){R[m+b+i]=R[r+b+3+i];R[m+b+3+i]=R[r+b+i]}for(const i of[0,3,6,9,12,15,17,19,21,23,25])R[m+i]=-R[m+i]}}}
+ // escala por grupos, con el peso de cada uno
+ const GR=[[0,3,.75],[3,6,.75],[6,9,1],[9,12,1],[12,15,1],[15,17,1],[17,19,1],[19,21,1],[21,23,1.3],[23,25,1.3],[25,27,1.3]],me=new Float32Array(NF),es=new Float32Array(NF);
+ for(const[a,b,w]of GR){let s=0;for(let i=a;i<b;i++){let m=0,v=0;for(let f=0;f<N;f++)m+=R[f*NF+i];m/=N;for(let f=0;f<N;f++)v+=(R[f*NF+i]-m)**2;me[i]=m;s+=Math.sqrt(v/N)}s/=b-a;for(let i=a;i<b;i++)es[i]=w/s}
+ for(let f=0;f<N;f++)for(let i=0;i<NF;i++)R[f*NF+i]=(R[f*NF+i]-me[i])*es[i];
+ /** el mejor cuadro para la pregunta q (ya normalizada); evita los finales y lo de justo al lado del actual */
+ const busca=(q,act,coste,vetado)=>{let mj=act,mc=coste;for(let f=0;f<N;f++){const b=f<n?f:f-n;if(resta[b]<8)continue;if(vetado&&vetado[clip[b]])continue;if(act>=0&&Math.abs(f-act)<12)continue;const r=f*NF;let d=0;for(let i=15;i<27;i++){const x=q[i]-R[r+i];d+=x*x}if(d>=mc)continue;for(let i=0;i<15;i++){const x=q[i]-R[r+i];d+=x*x}if(d<mc){mc=d;mj=f}}return[mj,mc]};
+ const coste=(q,f)=>{let d=0;for(let i=0;i<NF;i++){const x=q[i]-R[f*NF+i];d+=x*x}return d};
+ return{n,N,E,S,clip,resta,ini,fin,clips:ind.clips,lee,av,R,me,es,busca,coste,NF}}
+// muelle sin rebote hacia una velocidad (x sigue a v)
+const muelleV=(s,k,vk,ak,meta,y,dt)=>{const j0=s[vk]-meta,j1=s[ak]+j0*y,e=Math.exp(-y*dt);const x=e*((-j1)/(y*y)+(-j0-j1*dt)/y)+j1/(y*y)+j0/y+meta*dt;s[vk]=e*(j0+j1*dt)+meta;s[ak]=e*(s[ak]-j1*y*dt);return x};
+const Y=h=>2*.69314718/Math.max(1e-4,h)*1.0;
+/** Un cuerpo que se mueve con el banco. alt(x,z) = suelo.  */
+export function cuerpo(B,{x=0,z=0,g=0,alt=()=>0,vida=.12}={}){const E=B.E,L=new Float32Array(NJ*4),La=new Float32Array(NJ*4),Lb=new Float32Array(NJ*4),Lp=new Float32Array(NJ*4),dQ=new Float32Array(NJ*3),wQ=new Float32Array(NJ*3),G=new Float32Array(NJ*4),X=new Float32Array(NJ*3),q=new Float32Array(B.NF);const a0={},a1={},r4=[0,0,0,1],s4=[0,0,0,1],t3=[0,0,0];
+ const quieto=B.clips.findIndex(c=>c[1]==='q');
+ const s={x,z,g,y:alt(x,z),L,G,X,E,B,
+  // lo que manda el jugador, con peso: sitio, velocidad y rumbo
+  sx:x,sz:z,svx:0,svz:0,sax:0,saz:0,sg:g,sw:0,f:B.ini[quieto]+10,esp:0,fr:0,ritmo:1,tb:0,vx:0,vz:0,om:0,ox:0,oy:0,oz:0,dv:[0,0,0],dva:[0,0,0],doff:[0,0,0],doffv:[0,0,0],con:0,firme:0,metaAnt:[0,0,g],cambios:0,vida};
+ /** lo pone en otro sitio, quieto y sin arrastrar nada de antes */
+ s.coloca=(x,z,g)=>{Object.assign(s,{x,z,g,sx:x,sz:z,sg:g,svx:0,svz:0,sax:0,saz:0,sw:0,f:B.ini[quieto]+10,esp:0,fr:0,ritmo:1,tb:0,vx:0,vz:0,om:0,metaAnt:[0,0,g],firme:0,baja:0,bajav:0});dQ.fill(0);wQ.fill(0);for(const v of[s.dv,s.dva,s.doff,s.doffv])v.fill(0);for(const p of s.pies){p.on=-1;p.ult=null;p.k=undefined;p.suelta=0;p.d=[0,0,0];p.v=[0,0,0];p.m=[0,0,0]}s.ys=s.y=alt(x,z)};
+ const lee1=(f,e,O)=>{B.lee(f,e,O);for(let i=0;i<NJ*4;i++)O[i]/=32767};
+ const muestra=(f,e,u,O,o)=>{const g_=Math.min(B.fin[B.clip[f]],f+1);lee1(f,e,O);lee1(g_,e,Lb);for(let j=0;j<NJ;j++){const b=j*4;const d=O[b]*Lb[b]+O[b+1]*Lb[b+1]+O[b+2]*Lb[b+2]+O[b+3]*Lb[b+3],k=d<0?-u:u;for(let c=0;c<4;c++)O[b+c]=O[b+c]*(1-u)+Lb[b+c]*k;qnor(O,b)}B.av(f,e,o);B.av(g_,e,a1);for(const k of['vx','vz','om','x','y','z'])o[k]=o[k]*(1-u)+a1[k]*u};
+ // de giro a vector (eje·ángulo) y vuelta
+ const logq=(q,o,i)=>{let[a,b,c,w]=q;if(w<0){a=-a;b=-b;c=-c;w=-w}const l=Math.hypot(a,b,c),k=l<1e-6?2:2*Math.atan2(l,w)/l;o[i]=a*k;o[i+1]=b*k;o[i+2]=c*k};
+ const expq=(o,i)=>{const a=Math.hypot(o[i],o[i+1],o[i+2]);if(a<1e-6)return[0,0,0,1];const k=Math.sin(a/2)/a;return[o[i]*k,o[i+1]*k,o[i+2]*k,Math.cos(a/2)]};
+ const amort=(x,v,i,y,dt,e)=>{const j=v[i]+x[i]*y;x[i]=e*(x[i]+j*dt);v[i]=e*(v[i]-j*y*dt)};
+ const A={},P={};let Lz=null;
+ // pasa al cuadro nuevo guardando la diferencia, que se apaga sola
+ const salta=(f,e)=>{const u=s.fr;muestra(s.f,s.esp,u,La,A);lee1(Math.max(B.ini[B.clip[s.f]],s.f-1),s.esp,Lp);lee1(Math.min(B.fin[B.clip[s.f]],s.f+1),s.esp,Lb);
+   const na=new Float32Array(NJ*4),nb=new Float32Array(NJ*4),nc=new Float32Array(NJ*4),o={};lee1(f,e,na);lee1(Math.min(B.fin[B.clip[f]],f+1),e,nb);B.av(f,e,o);
+   const w1=[0,0,0],w2=[0,0,0],d=[0,0,0];const va0=new Float32Array(3);lee1(s.f,s.esp,nc);
+   for(let j=0;j<NJ;j++){const i=j*4,k=j*3;
+     // velocidad de giro de antes y de después
+     qinv(r4,0,nc,i);qmul(r4,0,Lb,i,r4,0);logq(r4,w1,0);qinv(r4,0,na,i);qmul(r4,0,nb,i,r4,0);logq(r4,w2,0);
+     // diferencia total: la que quedaba, más la nueva
+     const e0=expq(dQ,k);qmul(s4,0,e0,0,La,i);qinv(r4,0,na,i);qmul(s4,0,s4,0,r4,0);qnor(s4,0);logq(s4,d,0);dQ[k]=d[0];dQ[k+1]=d[1];dQ[k+2]=d[2];for(let c=0;c<3;c++)wQ[k+c]+=(w1[c]-w2[c])*FPS}
+   s.dv[0]+=A.vx-o.vx;s.dv[1]+=A.vz-o.vz;s.dv[2]+=A.om-o.om;s.doff[0]+=A.x-o.x;s.doff[1]+=A.y-o.y;s.doff[2]+=A.z-o.z;s.f=f;s.esp=e;s.fr=0;s.cambios++};
+ /** un paso: (dx,dz) velocidad que se pide en el mundo, rumbo pedido (o null) */
+ s.paso=(dt,dx,dz,rumbo,{hv=.22,hg=.16,choca=null,vetado=null}={})=>{const n=B.n,cv=Math.hypot(dx,dz);if(rumbo===null||rumbo===undefined){
+   // parado, manda el actor: el cuerpo cambia el peso y se gira un poco, y el mando se queda donde esté él
+   if(Math.hypot(s.svx,s.svz)<.12&&B.clips[B.clip[s.f]][1]==='q'){const k=1-Math.exp(-dt*6);s.sg=ang(s.sg+ang(s.g-s.sg)*k);s.sx+=(s.x-s.sx)*k;s.sz+=(s.z-s.sz)*k;s.sw*=1-k}rumbo=s.sg}
+  // 1. el mando con peso
+  const yv=Y(hv),yg=Y(hg),ax=muelleV(s,0,'svx','sax',dx,yv,dt),az=muelleV(s,0,'svz','saz',dz,yv,dt);
+  if(choca){const c=choca(s.sx,s.sz,ax,az);s.sx+=c[0];s.sz+=c[1];const p=Math.hypot(ax,az);if(p>1e-5){const k=(c[0]*ax+c[1]*az)/(p*p);if(k<.98){s.svx=c[0]/dt;s.svz=c[1]/dt;s.sax=s.saz=0}}}else{s.sx+=ax;s.sz+=az}
+  {const x_=ang(s.sg-rumbo),j=s.sw+x_*yg,e=Math.exp(-yg*dt);s.sg=ang(rumbo+e*(x_+j*dt));s.sw=e*(s.sw-j*yg*dt)}
+  // 2. ¿otro movimiento? cada décima, o al momento si cambia lo que pide
+  s.tb-=dt;const cam=Math.hypot(dx-s.metaAnt[0],dz-s.metaAnt[1])>.6||Math.abs(ang(rumbo-s.metaAnt[2]))>.7;if(cam){s.metaAnt=[dx,dz,rumbo];s.firme=0}else s.firme+=dt;
+  const cq=B.clip[s.f],acaba=s.f+1>=B.fin[cq]-1;
+  if(s.tb<=0||cam||acaba){s.tb=.12;const co=Math.cos(s.g),si=Math.sin(s.g),r=(s.esp?n:0)*B.NF+s.f*B.NF;for(let i=0;i<15;i++)q[i]=B.R[r+i];
+    // por dónde irá en el próximo segundo
+    let px=s.sx,pz=s.sz;const t={svx:s.svx,svz:s.svz,sax:s.sax,saz:s.saz};let gi=s.sg,gw=s.sw,te=0;TR.forEach((d,i)=>{const h=d/FPS-te;te=d/FPS;px+=muelleV(t,0,'svx','sax',dx,yv,h);pz+=muelleV(t,0,'svz','saz',dz,yv,h);const x_=ang(gi-rumbo),j=gw+x_*yg,e=Math.exp(-yg*h);gi=rumbo+e*(x_+j*h);gw=e*(gw-j*yg*h);const X_=px-s.x,Z_=pz-s.z;q[15+i*2]=X_*co-Z_*si;q[16+i*2]=X_*si+Z_*co;const a=ang(gi-s.g);q[21+i*2]=Math.sin(a);q[22+i*2]=Math.cos(a)});
+    for(let i=15;i<27;i++)q[i]=(q[i]-B.me[i])*B.es[i];const act=s.f+(s.esp?n:0),parado=cv<.05&&Math.hypot(s.svx,s.svz)<.15&&Math.abs(ang(s.g-rumbo))<.3;
+    let c=acaba?1e9:B.coste(q,act)-(parado&&B.clips[cq][1]==='q'?1e3:.25+.95*cl((s.firme-.35)/.6));// quieto, al acabar un gesto pasa a otro distinto
+    let vt=vetado;if(acaba&&parado){vt=B.clips.map((_,i)=>!!(vetado&&vetado[i])||i===cq||i===s.antes||B.clips[i][1]!=='q');s.antes=cq}const[m,mc]=B.busca(q,act,c,vt);if(m!==act||acaba)salta(m>=n?m-n:m,m>=n?1:0);s.coste=mc}
+  // 3. avanza el movimiento; un poco más vivo o más lento para casar con lo que pide
+  {const va=Math.hypot(s.vx,s.vz),vs=Math.hypot(s.svx,s.svz),k=va>.5&&vs>.4?cl(vs/va,.88,1.16):1;s.ritmo+=(k-s.ritmo)*(1-Math.exp(-dt*5))}
+  s.fr+=dt*FPS*s.ritmo;while(s.fr>=1){s.fr-=1;if(s.f<B.fin[B.clip[s.f]])s.f++}
+  muestra(s.f,s.esp,s.fr,L,P);const y=Y(s.vida)*1.0,e=Math.exp(-y*dt);for(let i=0;i<NJ*3;i++)amort(dQ,wQ,i,y,dt,e);for(let i=0;i<3;i++){amort(s.dv,s.dva,i,y,dt,e);amort(s.doff,s.doffv,i,y,dt,e)}
+  for(let j=0;j<NJ;j++){const o=expq(dQ,j*3);qmul(L,j*4,o,0,L,j*4);qnor(L,j*4)}
+  s.vx=(P.vx+s.dv[0])*s.ritmo;s.vz=(P.vz+s.dv[1])*s.ritmo;s.om=(P.om+s.dv[2])*s.ritmo;s.ox=P.x+s.doff[0];s.oy=P.y+s.doff[1];s.oz=P.z+s.doff[2];s.con=P.c;
+  // 4. el cuerpo avanza con lo que hizo el actor…
+  const co=Math.cos(s.g),si=Math.sin(s.g);let mx=(s.vx*co+s.vz*si)*dt,mz=(-s.vx*si+s.vz*co)*dt;s.g=ang(s.g+s.om*dt);
+  // …y se acerca al mando sin que se note: solo mientras ya se mueve
+  const va=Math.hypot(s.vx,s.vz),dX=s.sx-s.x-mx,dZ=s.sz-s.z-mz,k=1-Math.exp(-dt*4.6),mxA=(.30*va+.02)*dt,l=Math.hypot(dX,dZ)*k,q_=l>mxA?mxA/l:1;mx+=dX*k*q_;mz+=dZ*k*q_;
+  {const d=ang(s.sg-s.g),kg=1-Math.exp(-dt*5.5),mg=(.45*Math.abs(s.om)+.42*Math.min(1.6,va)+.03)*dt;s.g=ang(s.g+cl(d*kg,-mg,mg))}
+  if(choca){const c=choca(s.x,s.z,mx,mz);if(Math.abs(c[0]-mx)+Math.abs(c[1]-mz)>1e-7){mx=c[0];mz=c[1];s.sx+=(s.x+mx-s.sx)*.25;s.sz+=(s.z+mz-s.sz)*.25}}
+  s.x+=mx;s.z+=mz;{const d=Math.hypot(s.sx-s.x,s.sz-s.z),mxd=.20;if(d>mxd){s.x=s.sx-(s.sx-s.x)*mxd/d;s.z=s.sz-(s.sz-s.z)*mxd/d}const a=ang(s.sg-s.g),ma=1.25;if(Math.abs(a)>ma)s.g=ang(s.sg-Math.sign(a)*ma)}
+  s.dt=dt;return s};
+ // ---- el cuerpo en el mundo: cadera, suelo, pies que no patinan ----
+ const PI=['L','R'].map((k,l)=>({u:J['upperleg01.'+k],r:J['lowerleg01.'+k],f:J['foot.'+k],S:B.S[l],on:-1,p:[0,0,0],d:[0,0,0],v:[0,0,0],m:[0,0,0],suelta:0}));const C=E.C,sub=(a,b)=>[C[a*3]-C[b*3],C[a*3+1]-C[b*3+1],C[a*3+2]-C[b*3+2]];for(const p of PI){p.L1=Math.hypot(...sub(p.r,p.u));p.L2=Math.hypot(...sub(p.f,p.r));p.a=sub(p.r,p.u);p.b=sub(p.f,p.r)}
+ s.pies=PI;s.baja=0;s.bajav=0;s.ys=alt(x,z);const Yq=[0,0,0,1],v3=[0,0,0],w3=[0,0,0];const nor=v=>{const l=Math.hypot(...v)||1;v[0]/=l;v[1]/=l;v[2]/=l;return v};
+ const gira=(j,de,a)=>{const g_=qde(nor(de),nor(a));qmul(G,j*4,g_,0,G,j*4);qnor(G,j*4)};
+ const incl=(x,z)=>{const d=.12;return nor([(alt(x-d,z)-alt(x+d,z))/(2*d),1,(alt(x,z-d)-alt(x,z+d))/(2*d)])};
+ /** capa(L): retoques de los giros locales antes de colocar el cuerpo. pisada(x,z,rumbo,izquierdo) */
+ s.asienta=(dt,{retoca=null,pisada=null,fijo=true}={})=>{const y0=alt(s.x,s.z);s.ys+=(y0-s.ys)*(1-Math.exp(-dt*12));s.y=s.ys;if(retoca)retoca(L,s);
+  Yq[1]=Math.sin(s.g/2);Yq[3]=Math.cos(s.g/2);const gu=L.slice(0,4);qmul(L,0,Yq,0,L,0);const co=Math.cos(s.g),si=Math.sin(s.g),hx=s.ox*co+s.oz*si,hz=-s.ox*si+s.oz*co;E.fk(L,hx,s.oy,hz,G,X);for(let c=0;c<4;c++)L[c]=gu[c];
+  // coordenadas: el mundo, contado desde (s.x, s.ys, s.z)
+  let pide=0;for(let l=0;l<2;l++){const p=PI[l],toca=(s.con>>(l*2+1))&1?1:(s.con>>(l*2))&1?0:-1;
+    const pt=k=>{const S=p.S[k];qrot(v3,0,G,p.f*4,S[0]-C[p.f*3],S[1]-C[p.f*3+1],S[2]-C[p.f*3+2]);return[X[p.f*3]+v3[0],X[p.f*3+1]+v3[1],X[p.f*3+2]+v3[2]]};
+    // el pie se tumba con la cuesta cuando está cerca del suelo
+    {const t=pt(1),h=Math.max(0,Math.min(pt(0)[1],t[1])),w=cl(1-h/.12);if(w>0){const n=incl(s.x+X[p.f*3],s.z+X[p.f*3+2]);const g_=qde([0,1,0],nor([n[0]*w,1-w+n[1]*w,n[2]*w]));qmul(G,p.f*4,g_,0,G,p.f*4);qnor(G,p.f*4)}}
+    // sitio del pie según el actor, sobre este suelo
+    const k=toca<0?(p.on<0?1:p.on):toca,t=pt(k),wx=s.x+t[0],wz=s.z+t[2],m=[wx,t[1]+alt(wx,wz),wz];
+    // lo que se ve ahora en ese punto del pie
+    const visto=p.on===k||p.on<0&&k===p.k?[p.m[0]+p.d[0],p.m[1]+p.d[1],p.m[2]+p.d[2]]:null;
+    if(fijo&&toca>=0&&p.suelta<=0){if(p.on!==toca){const v=p.ult&&p.ult[toca]?p.ult[toca]:m;const x_=v[0],z_=v[2],lejos=Math.hypot(x_-m[0],z_-m[2])>.12;const nx=lejos?m[0]:x_,nz=lejos?m[2]:z_,era=p.on;p.on=toca;p.p=[nx,alt(nx,nz)+p.S[toca][1]*.35,nz];p.d=[v[0]-p.p[0],v[1]-p.p[1],v[2]-p.p[2]];p.v=[0,0,0];if(pisada&&toca===1&&s.vx*s.vx+s.vz*s.vz>.06){qrot(w3,0,G,p.f*4,0,0,1);pisada(nx,nz,Math.atan2(w3[0],w3[2]),l===0)}}
+      p.m=p.p;if(Math.hypot(p.p[0]-m[0],p.p[2]-m[2])>.17){const v=p.ult[k];p.on=-1;p.suelta=.10;p.d=[v[0]-m[0],v[1]-m[1],v[2]-m[2]];p.v=[0,0,0];p.m=m}}
+    else{if(p.on>=0||p.k!==k){const v=p.ult&&p.ult[k];p.on=-1;if(v){p.d=[v[0]-m[0],v[1]-m[1],v[2]-m[2]];p.v=[0,0,0]}}p.m=m}
+    p.suelta-=dt;p.k=k;{const y=Y(.055),e=Math.exp(-y*dt);for(let i=0;i<3;i++)amort(p.d,p.v,i,y,dt,e)}
+    // tobillo que deja ese punto en su sitio
+    let tx=p.m[0]+p.d[0]-s.x,ty=p.m[1]+p.d[1]-s.ys,tz=p.m[2]+p.d[2]-s.z;{const S=p.S[k];qrot(v3,0,G,p.f*4,C[p.f*3]-S[0],C[p.f*3+1]-S[1],C[p.f*3+2]-S[2]);tx+=v3[0];ty+=v3[1];tz+=v3[2]}
+    // nada del pie se hunde
+    let hu=0;for(let i=0;i<3;i++){const S=p.S[i];qrot(v3,0,G,p.f*4,S[0]-C[p.f*3],S[1]-C[p.f*3+1],S[2]-C[p.f*3+2]);const q_=ty+v3[1]-(alt(s.x+tx+v3[0],s.z+tz+v3[2])-s.ys);if(q_<hu)hu=q_}ty-=hu;p.t=[tx,ty,tz];
+    // ¿llega la pierna? si no, baja la cadera
+    const R_=(p.L1+p.L2)*.9985,dx=tx-X[p.u*3],dz=tz-X[p.u*3+2],h=Math.sqrt(Math.max(.01,R_*R_-dx*dx-dz*dz)),falta=ty+h-X[p.u*3+1];if((p.on>=0||s.con===0)&&falta<pide)pide=falta}
+  pide=Math.max(-.28,pide);{const y=Y(pide<s.baja?.045:.09),e=Math.exp(-y*dt),x_=s.baja-pide,j=s.bajav+x_*y;s.baja=pide+e*(x_+j*dt);s.bajav=e*(s.bajav-j*y*dt)}if(Math.abs(s.baja)>1e-5)for(let j=0;j<NJ;j++)X[j*3+1]+=s.baja;
+  for(const p of PI){const S0=X[p.u*3],S1=X[p.u*3+1],S2=X[p.u*3+2];let vx=p.t[0]-S0,vy=p.t[1]-S1,vz=p.t[2]-S2,d=Math.hypot(vx,vy,vz)||1;const D=Math.min(d,(p.L1+p.L2)*.9988);vx/=d;vy/=d;vz/=d;
+    // la rodilla dobla hacia donde doblaba el actor
+    let rx=X[p.r*3]-S0,ry=X[p.r*3+1]-S1,rz=X[p.r*3+2]-S2;const pr=rx*vx+ry*vy+rz*vz;let ox=rx-vx*pr,oy=ry-vy*pr,oz=rz-vz*pr;const l=Math.hypot(ox,oy,oz);qrot(w3,0,G,p.u*4,0,0,1);const pf=w3[0]*vx+w3[1]*vy+w3[2]*vz,fx=w3[0]-vx*pf,fy=w3[1]-vy*pf,fz=w3[2]-vz*pf,w=cl((l-.012)/.03);ox=ox/(l||1)*w+fx*(1-w);oy=oy/(l||1)*w+fy*(1-w);oz=oz/(l||1)*w+fz*(1-w);const o=nor([ox,oy,oz]);
+    const a=(p.L1*p.L1-p.L2*p.L2+D*D)/(2*D),h=Math.sqrt(Math.max(p.L1*p.L1-a*a,1e-8)),e0=S0+vx*a+o[0]*h,e1=S1+vy*a+o[1]*h,e2=S2+vz*a+o[2]*h,q0=S0+vx*D,q1=S1+vy*D,q2=S2+vz*D;
+    qrot(v3,0,G,p.u*4,...p.a);gira(p.u,[...v3],[e0-S0,e1-S1,e2-S2]);qrot(v3,0,G,p.r*4,...p.b);gira(p.r,[...v3],[q0-e0,q1-e1,q2-e2]);X[p.r*3]=e0;X[p.r*3+1]=e1;X[p.r*3+2]=e2;X[p.f*3]=q0;X[p.f*3+1]=q1;X[p.f*3+2]=q2;
+    // dónde ha quedado cada punto de la suela, para el cuadro siguiente
+    p.ult=[0,1,2].map(i=>{const S=p.S[i];qrot(v3,0,G,p.f*4,S[0]-C[p.f*3],S[1]-C[p.f*3+1],S[2]-C[p.f*3+2]);return[s.x+q0+v3[0],s.ys+q1+v3[1],s.z+q2+v3[2]]})}
+  return s};
+ return s}

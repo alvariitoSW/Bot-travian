@@ -1,5 +1,5 @@
-// Andar por la playa: obstáculos, agua, pasos sin patinar y cámara detrás. No dibuja; mueve al soldado y a la cámara.
-import {alt,ALTA,cl,ss,lp} from './terreno.js';
+// Andar por la playa: obstáculos, agua y cámara detrás. El movimiento lo pone el cuerpo (mov.js). No dibuja; mueve al soldado y a la cámara.
+import {alt,ALTA,cl,ss,lp} from './terreno.js';import {cuerpo} from './mov.js';import {gestos} from './gesto.js';import {capa} from './capa.js';
 const X0=-32,Z0=-52,C=.25,W=256,H=384;
 // casillas ocupadas: lo que queda entre la rodilla y la cabeza de alguien que anda por ahí
 export function obstaculos(P,I){const g=new Uint8Array(W*H);const pon=(x,y,z)=>{const i=Math.floor((x-X0)/C),j=Math.floor((z-Z0)/C);if(i<0||j<0||i>=W||j>=H)return;const h=y-alt(x,z);if(h>.30&&h<1.75)g[j*W+i]=1};
@@ -12,30 +12,25 @@ export function obstaculos(P,I){const g=new Uint8Array(W*H);const pon=(x,y,z)=>{
  a=0;abre(true);
  ob.sale=(x,z)=>{const i=cl(Math.floor((x-X0)/C),0,W-1),j=cl(Math.floor((z-Z0)/C),0,H-1);let k=lejos[j*W+i],q=[0,1];for(const[dx,dy]of V8){const u=i+dx,v=j+dy;if(u<0||v<0||u>=W||v>=H)continue;const l=lejos[v*W+u];if(l>=0&&l<k){k=l;q=[X0+(u+.5)*C-x,Z0+(v+.5)*C-z]}}const L=Math.hypot(...q)||1;return[q[0]/L,q[1]/L]};
  return ob}
-const ang=a=>{a=(a+Math.PI)%(2*Math.PI);return a<0?a+Math.PI:a-Math.PI};
-export function caminante(D,ob,{x=0,z=0,g=0,huella=()=>{}}={}){
- const A=D.clips.andar,R=D.clips.correr,mA=A.perfil.reduce((a,b)=>a+b)/A.n,VA=mA*1.32,VR=2.85*1.12,zA=mA*A.dur,zR=2.85*R.dur;const ap=D.ind.a.andar.apoyo,ar=D.ind.a.correr.apoyo,DF=ar[0][0]/R.n-ap[0][0]/A.n;
- const s={x,z,y:alt(x,z),g,v:0,fa:0,tq:0,giro:0,vg:0,agua:0,lib:1,saca:false,w:{quieto:1,andar:0,correr:0},f:{quieto:0,andar:0,correr:0},VA,VR,
-  paso(dt,ox,oz,corre,niv){const L=Math.hypot(ox,oz),h=niv-alt(s.x,s.z);s.agua=h;const fr=1-.72*ss(.05,.85,h);let meta=L>.05?(corre?VR:VA)*fr:0;
-   // si la marea le llega al pecho, sale él solo hacia la arena
-   if(h>1.12)s.saca=true;else if(h<.95)s.saca=false;if(s.saca&&ob.sale){[ox,oz]=ob.sale(s.x,s.z);meta=cl(.9+(h-1.05)*4,.9,1.9)}const va=s.saca&&ob.sale?1:L;
-   if(va>.05){const d=ang(Math.atan2(ox,oz)-s.g),mx=(s.v>2?6.5:8.5)*dt,p=cl(d*(1-Math.exp(-dt*11)),-mx,mx);s.vg=lp(s.vg,p/dt,1-Math.exp(-dt*8));s.g=ang(s.g+p);if(Math.abs(d)>1.7)meta*=.25;if(s.saca)s.g=ang(s.g+d*(1-Math.exp(-dt*5)))}else s.vg=lp(s.vg,0,1-Math.exp(-dt*8));
-   s.giro=lp(s.giro,cl(s.vg*.10,-.45,.45),1-Math.exp(-dt*6));
-   s.v=meta>s.v?Math.min(meta,s.v+dt*6.5):Math.max(meta,s.v-dt*9);
-   // «lib» es cuánto avanza de verdad: contra una pared, las piernas se paran
-   const vv=s.v*s.lib,k=cl((vv-VA)/(VR-VA)),a=cl(vv/(VA*.55));s.w.quieto=1-a;s.w.andar=a*(1-k);s.w.correr=a*k;
-   // la fase sale de lo andado: el pie apoyado se queda donde cayó
-   const f0=s.fa,n=A.n,q=((f0%1+1)%1)*n,i=Math.floor(q)%n,pe=lp(A.perfil[i],A.perfil[(i+1)%n],q-Math.floor(q))/mA,inst=s.v*lp(pe,1,k);const zan=lp(zA,zR,k);s.fa+=vv*dt/zan;s.tq+=dt;
-   s.f.andar=s.fa;s.f.correr=s.fa+DF;s.f.quieto=s.tq/D.clips.quieto.dur;
-   // pasos: huella donde se apoya cada pie
-   if(s.v>.3){const cj=Math.cos(s.g),sj=Math.sin(s.g);ap.forEach(([fr_,px,pz],lado)=>{const c=fr_/n;if(Math.floor(s.fa-c)!==Math.floor(f0-c)){const lx=lp(px,ar[lado][1],k),lz=lp(pz,ar[lado][2],k)+.06;huella(s.x+lx*cj+lz*sj,s.z-lx*sj+lz*cj,s.g,lado===0,niv)}})}
-   // mover, resbalando por los obstáculos
-   let mx=Math.sin(s.g)*inst*dt,mz=Math.cos(s.g)*inst*dt;const ax=s.x,az=s.z,pide=Math.hypot(mx,mz);const hon=(x,z)=>niv-alt(x,z)>1.05&&niv-alt(x,z)>h;const no=(x,z)=>ob.ocupa(x,z)&&!ob.ocupa(s.x,s.z)||hon(x,z)||Math.abs(x)>30||z>40||z<-50;
-   if(!no(s.x+mx,s.z+mz)){s.x+=mx;s.z+=mz}else if(Math.abs(mx)>pide*.05&&!no(s.x+mx,s.z))s.x+=mx;else if(Math.abs(mz)>pide*.05&&!no(s.x,s.z+mz))s.z+=mz;
-   if(pide>1e-4)s.lib=lp(s.lib,cl(Math.hypot(s.x-ax,s.z-az)/pide),1-Math.exp(-dt*12));else s.lib=1;
+/** El soldado: B = banco de movimientos (mov.js). Decide a qué velocidad y hacia dónde puede ir; el cuerpo hace el resto. */
+export function caminante(B,ob,{x=0,z=0,g=0,huella=()=>{},tela=true}={}){
+ const VA=1.40,VR=3.2,c=cuerpo(B,{x,z,g,alt}),ge=gestos(B),cp=tela?capa(B.E.C,alt):null,veto=B.clips.map(k=>k[1]==='c'),RUEDA=[0,.26,-.26,.52,-.52,.79,-.79,1.05,-1.05,1.31,-1.31];let niv=-9,lado=1;
+ const hon=(x,z,h)=>niv-alt(x,z)>1.05&&niv-alt(x,z)>h,fuera=(x,z)=>Math.abs(x)>30||z>40||z<-50,no=(x,z,dentro,h)=>!dentro&&ob.ocupa(x,z)||hon(x,z,h)||fuera(x,z);
+ // avance permitido desde un sitio: entero, o resbalando por el eje que quede libre
+ const choca=(x,z,ax,az)=>{const d=ob.ocupa(x,z),h=niv-alt(x,z)+1e-4;if(!no(x+ax,z+az,d,h))return[ax,az];if(Math.abs(ax)>=Math.abs(az)){if(!no(x+ax,z,d,h))return[ax,0];if(!no(x,z+az,d,h))return[0,az]}else{if(!no(x,z+az,d,h))return[0,az];if(!no(x+ax,z,d,h))return[ax,0]}return[0,0]};
+ const s={x,z,g,y:c.ys,v:0,agua:0,lib:1,saca:false,mira:null,alto:0,c,ge,tela:cp,VA,VR,pon(x,z,g){c.coloca(x,z,g);cp&&cp.olvida();s.v=0;s.lib=1;s.saca=false;copia()},
+  paso(dt,ox,oz,corre,nivel){niv=nivel;const L=Math.hypot(ox,oz),h=s.agua=niv-alt(c.x,c.z);
+   // el agua frena, y con ella por la rodilla ya no se corre: se vadea
+   let v=0,rum=null;if(L>.05){v=corre?lp(VR,1.30,ss(.12,.55,h)):VA;v*=1-.55*ss(.15,.95,h);ox/=L;oz/=L}
+   if(h>1.12)s.saca=true;else if(h<.95)s.saca=false;if(s.saca&&ob.sale){[ox,oz]=ob.sale(c.x,c.z);v=cl(.9+(h-1.05)*4,.9,1.7)}
+   // rodea lo que tiene delante; si no hay por dónde, se para
+   s.lib=1;if(v>0){const d0=ob.ocupa(c.sx,c.sz),q=v>2?.42:.26,a0=Math.atan2(ox,oz);let k=0;if(!s.saca||!d0){k=-1;for(const r of RUEDA){const a=a0+r*lado,X=Math.sin(a),Z=Math.cos(a);if(!no(c.sx+X*q,c.sz+Z*q,d0,h)&&!no(c.sx+X*q*.5,c.sz+Z*q*.5,d0,h)){k=Math.cos(r);if(Math.abs(r)>.1)lado=Math.sign(r*lado);ox=X;oz=Z;break}}}else k=1;if(k<0){s.lib=0;v=0;rum=a0}else{s.lib=k;v*=k**.6;rum=Math.atan2(ox,oz)}}
+   const va=Math.hypot(c.vx,c.vz),re=v>0&&h>.15?cl(v/VA,.5,1):1;
+   c.paso(dt*re,ox*v/re,oz*v/re,rum,{hv:v>2||va>2?.16:.20,hg:v>2?.15:.18,choca,vetado:Math.max(v,va)<1.9?veto:null});
    // último recurso: si algo lo encierra y el agua sigue subiendo, lo saca flotando
-   if(h>1.3&&s.lib<.3&&ob.sale){const[ux,uz]=ob.sale(s.x,s.z);s.x+=ux*1.6*dt;s.z+=uz*1.6*dt}
-   const y=alt(s.x,s.z);s.y=lp(s.y,y,1-Math.exp(-dt*18))}};return s}
+   if(h>1.3&&va<.4&&ob.sale){const[ux,uz]=ob.sale(c.x,c.z);c.x+=ux*1.6*dt;c.z+=uz*1.6*dt;c.sx=c.x;c.sz=c.z}
+   c.asienta(dt,{retoca:P=>ge.haz(P,c,dt,{mirada:s.mira,alto:s.alto}),pisada:(x,z,r,izq)=>huella(x,z,r,izq,niv)});cp&&cp.paso(dt,c);copia()}};
+ const copia=()=>{s.x=c.x;s.z=c.z;s.g=c.g;s.y=c.ys;s.v=Math.hypot(c.vx,c.vz)};return s}
 export function camara(cam){const c={yaw:Math.PI,pit:.16,dist:3.7,d:3.7,x:0,y:0,z:0,li:false,
  pon(dt,s,niv,al=1.62){const sx=s.x,sy=s.y+al,sz=s.z,k=1-Math.exp(-dt*14),ky=1-Math.exp(-dt*7);if(!c.li){c.x=sx;c.y=sy;c.z=sz;c.li=true}c.x=lp(c.x,sx,k);c.z=lp(c.z,sz,k);c.y=lp(c.y,sy,ky);
   // solo la frena la arena; lo que tape al soldado se abre a su alrededor (motor.js, «hoyo»)
