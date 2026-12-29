@@ -47,7 +47,7 @@ async function guarda(r){try{const db=await window.claude?.use?.('db');if(!db){$
 // ---------- andar ----------
 const TE={},MAREA=210;let vivo=false,sigue=false,arr=null,reloj_=0;
 const marea=t=>{const f=(t/MAREA)%1,k=.5-.5*Math.cos(f*2*Math.PI);return[lp(BAJA,ALTA-.12,k),f<.5]};
-async function pasear(){if(vivo)return;await carga();M.pon('dia');gen.o.visible=false;Object.assign(s,{x:-2.6,z:2.2,g:2.75,v:0});s.y=alt(s.x,s.z);cam.li=false;cam.yaw=2.72;cam.pit=.17;cam.dist=4.5;reloj_=0;try{ALTO=+localStorage.getItem('nosala-a')||ALTO}catch{}const TOPE=ALTO;tam();pantalla('paseo');vivo=true;sigue=true;$('pa').hidden=true;$('ayu').classList.remove('fuera');setTimeout(()=>$('ayu').classList.add('fuera'),9000);let a=await espera(),len=0,buenos=0;const med=[];
+async function pasear(){if(vivo)return;await carga();M.pon('dia');gen.o.visible=false;Object.assign(s,{x:-2.6,z:2.2,g:2.75,v:0});s.y=alt(s.x,s.z);cam.li=false;cam.yaw=2.72;cam.pit=.17;cam.dist=4.5;reloj_=0;try{ALTO=+localStorage.getItem('nosala-a')||ALTO}catch{}const TOPE=ALTO;tam();pantalla('paseo');vivo=true;sigue=true;$('pa').hidden=true;$('ayu').hidden=$('mar').hidden=false;$('ayu').classList.remove('fuera');setTimeout(()=>$('ayu').classList.add('fuera'),9000);let a=await espera(),len=0,buenos=0;const med=[];
  while(vivo){const b=await espera(),dt=Math.min((b-a)/1000,.06),real=(b-a)/1000;a=b;if(!sigue)continue;reloj_+=dt;const[niv,sube]=marea(reloj_);M.U.niv.value=niv;
   let x=0,z=0;if(TE.KeyW||TE.ArrowUp)z++;if(TE.KeyS||TE.ArrowDown)z--;if(TE.KeyA||TE.ArrowLeft)x--;if(TE.KeyD||TE.ArrowRight)x++;const L=Math.hypot(x,z)||1,sy=Math.sin(cam.yaw),cy=Math.cos(cam.yaw),ox=(z*sy-x*cy)/L,oz=(z*cy+x*sy)/L;
   for(let r=dt;r>0;r-=1/60)s.paso(Math.min(r,1/60),x||z?ox:0,x||z?oz:0,TE.ShiftLeft||TE.ShiftRight,niv);
@@ -57,17 +57,17 @@ async function pasear(){if(vivo)return;await carga();M.pon('dia');gen.o.visible=
   if(real<.5){med.push(real);if(med.length>=90){const m=med.reduce((p,q)=>p+q)/med.length;med.length=0;if(m>1/27&&ALTO>480){ALTO-=60;tam()}else if(m<1/45&&ALTO<TOPE){if(++buenos>5){ALTO+=60;tam();buenos=0}}else buenos=0;ff.push(1/m);if(ff.length===15)apuntaPaseo()}}}}
 // fluidez de verdad mientras se anda: se guarda una vez, para saber si aguanta
 const ff=[];const apuntaPaseo=async()=>{try{const db=await window.claude?.use?.('db'),f=new Date().toISOString();await db?.doc('paseos/'+f.replace(/[^0-9]/g,'').slice(0,17)).set({fecha:f,fps:ff.map(x=>+x.toFixed(1)),alto:ALTO,tarjeta:tarjeta(M.gl)})}catch(e){console.warn(e)}};
-const pausa=p=>{if(!vivo)return;sigue=!p;$('pa').hidden=!p;if(p){arr=null;document.exitPointerLock?.()}if(p)for(const k in TE)TE[k]=0};
+const pausa=p=>{if(!vivo)return;sigue=!p;$('pa').hidden=!p;if(p)arr=null;$('ayu').hidden=$('mar').hidden=p;if(p)for(const k in TE)TE[k]=0};
 // sin tocar el ratón, la cámara se va poniendo sola detrás del soldado
 let raton=0;const vuelta=a=>Math.atan2(Math.sin(a),Math.cos(a));
 const mira=(dx,dy)=>{raton=performance.now();cam.yaw-=dx*.0026;cam.pit=cl(cam.pit+dy*.0022,-.32,.95)};
 addEventListener('keydown',e=>{if(!vivo)return;if(e.code==='Escape'){pausa(sigue);return}if(/^(Key[WASD]|Arrow|Shift|Space)/.test(e.code)){TE[e.code]=1;e.preventDefault();if(!sigue)return;$('ayu').classList.add('fuera')}});
 addEventListener('keyup',e=>{TE[e.code]=0});addEventListener('blur',()=>{if(vivo&&sigue)pausa(true)});document.addEventListener('visibilitychange',()=>{if(document.hidden&&vivo)pausa(true)});
-// el ratón gira la vista: suelto si el navegador lo deja; si no, arrastrando
-cv.addEventListener('pointerdown',e=>{if(!vivo||!sigue)return;arr=[e.clientX,e.clientY];cv.setPointerCapture?.(e.pointerId);try{const r=cv.requestPointerLock?.();r?.catch?.(()=>{})}catch{}});
-addEventListener('pointerup',()=>arr=null);addEventListener('pointermove',e=>{if(!vivo||!sigue)return;if(document.pointerLockElement===cv)mira(e.movementX,e.movementY);else if(arr){mira(e.clientX-arr[0],e.clientY-arr[1]);arr=[e.clientX,e.clientY]}});
-document.addEventListener('pointerlockchange',()=>{if(!document.pointerLockElement&&vivo&&sigue&&!arr)pausa(true)});addEventListener('wheel',e=>{if(vivo)cam.dist=cl(cam.dist+e.deltaY*.003,2.2,6.5)},{passive:true});
-$('an').onclick=$('an0').onclick=pasear;try{$('an0').hidden=!(window.NOSALA_PASEO&&+localStorage.getItem('nosala-n')>=20)}catch{}$('se').onclick=()=>{pausa(false);cv.focus?.()};$('sa').onclick=()=>{vivo=false;document.exitPointerLock?.();pantalla(ultimo?'fin':'inicio')};window.NOSALA_PASEAR=pasear;
+// el ratón gira la vista mientras se mantiene pulsado
+cv.addEventListener('pointerdown',e=>{if(!vivo||!sigue)return;arr=[e.clientX,e.clientY];cv.setPointerCapture?.(e.pointerId);});
+addEventListener('pointerup',()=>arr=null);addEventListener('pointermove',e=>{if(!vivo||!sigue)return;if(arr){mira(e.clientX-arr[0],e.clientY-arr[1]);arr=[e.clientX,e.clientY]}});
+addEventListener('wheel',e=>{if(vivo)cam.dist=cl(cam.dist+e.deltaY*.003,2.2,6.5)},{passive:true});
+$('an').onclick=$('an0').onclick=pasear;try{$('an0').hidden=!(window.NOSALA_PASEO&&+localStorage.getItem('nosala-n')>=20)}catch{}$('se').onclick=()=>{pausa(false);cv.focus?.()};$('sa').onclick=()=>{vivo=false;if(!ultimo)$('an0').hidden=!window.NOSALA_PASEO;pantalla(ultimo?'fin':'inicio')};window.NOSALA_PASEAR=pasear;
 if(movil)pantalla('movil');else pantalla('inicio');
 $('me').onclick=medir;$('ot').onclick=medir;addEventListener('resize',()=>{if(M&&!ocupado)tam()});window.NOSALA_MEDIR=medir;window.NOSALA_ENSENA=ensena;
 if(q.has('ya'))medir();if(q.has('paseo'))pasear();
