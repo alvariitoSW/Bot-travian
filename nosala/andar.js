@@ -18,10 +18,12 @@ export function caminante(B,ob,{x=0,z=0,g=0,huella=()=>{},tela=true}={}){
  const hon=(x,z,h)=>niv-alt(x,z)>1.05&&niv-alt(x,z)>h,fuera=(x,z)=>Math.abs(x)>30||z>40||z<-50,no=(x,z,dentro,h)=>!dentro&&ob.ocupa(x,z)||hon(x,z,h)||fuera(x,z);
  // avance permitido desde un sitio: entero, o resbalando por el eje que quede libre
  const choca=(x,z,ax,az)=>{const d=ob.ocupa(x,z),h=niv-alt(x,z)+1e-4;if(!no(x+ax,z+az,d,h))return[ax,az];if(Math.abs(ax)>=Math.abs(az)){if(!no(x+ax,z,d,h))return[ax,0];if(!no(x,z+az,d,h))return[0,az]}else{if(!no(x,z+az,d,h))return[0,az];if(!no(x+ax,z,d,h))return[ax,0]}return[0,0]};
- const s={x,z,g,y:c.ys,v:0,agua:0,lib:1,saca:false,frena:false,mira:null,alto:0,c,ge,tela:cp,VA,VR,pon(x,z,g){c.coloca(x,z,g);cp&&cp.olvida();s.v=0;s.lib=1;s.saca=s.frena=false;copia()},
-  paso(dt,ox,oz,corre,nivel){niv=nivel;const L=Math.hypot(ox,oz),h=s.agua=niv-alt(c.x,c.z);
+ const s={x,z,g,y:c.ys,v:0,agua:0,lib:1,saca:false,frena:false,pide:false,paso1:0,dir:[0,0,false],real:0,trab:0,quieto:0,ax:x,az:z,mira:null,alto:0,c,ge,tela:cp,VA,VR,pon(x,z,g){c.coloca(x,z,g);cp&&cp.olvida();s.v=0;s.lib=1;s.saca=s.frena=s.pide=false;s.paso1=s.real=s.trab=s.quieto=0;s.ax=x;s.az=z;copia()},
+  paso(dt,ox,oz,corre,nivel){niv=nivel;let L=Math.hypot(ox,oz);const dt0=s.dt0||dt,h=s.agua=niv-alt(c.x,c.z);
    // el agua frena, y con ella por la rodilla ya no se corre: se vadea
-   let v=0,rum=null;if(L>.05){v=corre?lp(VR,1.30,ss(.12,.55,h)):VA;v*=1-.55*ss(.15,.95,h);ox/=L;oz/=L}
+   let v=0,rum=null;
+   // un toque corto también da un paso entero
+   if(L>.05){if(!s.pide)s.paso1=.32;s.pide=true;s.dir=[ox,oz,corre]}else{s.pide=false;if(s.paso1>0)[ox,oz,corre]=s.dir}s.paso1-=dt;L=Math.hypot(ox,oz);if(L>.05){v=corre?lp(VR,1.30,ss(.12,.55,h)):VA;v*=1-.55*ss(.15,.95,h);ox/=L;oz/=L}
    if(h>1.12)s.saca=true;else if(h<.95)s.saca=false;if(s.saca&&ob.sale){[ox,oz]=ob.sale(c.x,c.z);v=cl(.9+(h-1.05)*4,.9,1.7)}
    // cuesta: hacia dónde va, cuánto sube el suelo. Subir cuesta; bajar, se frena un poco
    const di=v>0?[ox,oz]:[Math.sin(c.g),Math.cos(c.g)],cu=(alt(c.x+di[0]*.5,c.z+di[1]*.5)-alt(c.x-di[0]*.3,c.z-di[1]*.3))/.8;v*=1-cl(cu>0?cu*.75:-cu*.30,0,.4);
@@ -31,11 +33,15 @@ export function caminante(B,ob,{x=0,z=0,g=0,huella=()=>{},tela=true}={}){
    s.lib=1;if(v>0){const d0=ob.ocupa(c.sx,c.sz),q=v>2?.42:.26,a0=Math.atan2(ox,oz);let k=0;if(!s.saca||!d0){k=-1;for(const r of RUEDA){const a=a0+r*lado,X=Math.sin(a),Z=Math.cos(a);if(!no(c.sx+X*q,c.sz+Z*q,d0,h)&&!no(c.sx+X*q*.5,c.sz+Z*q*.5,d0,h)){k=Math.cos(r);if(Math.abs(r)>.1)lado=Math.sign(r*lado);ox=X;oz=Z;break}}}else k=1;if(k<0){s.lib=0;v=0;rum=a0}else{s.lib=k;v*=k**.6;rum=Math.atan2(ox,oz);
     // y si va lanzado hacia algo, afloja antes de llegar
     if(v>1.6&&!s.saca){let l=.5;while(l<1.5&&!no(c.sx+ox*l,c.sz+oz*l,false,h))l+=.2;if(l<1.5)v=Math.min(v,Math.max(1.0,(l-.35)*2.6))}}}
-   if(s.frena)v=0;
+   if(s.frena){v=0;if(vs>1.7)rum=Math.atan2(c.svx,c.svz)}
+   // si las piernas andan y él no avanza, se para: algo lo sujeta
+   {const r=Math.hypot(c.x-s.ax,c.z-s.az)/Math.max(dt0,1e-3);s.ax=c.x;s.az=c.z;s.real+=(r-s.real)*(1-Math.exp(-dt0*9));s.dt0=dt}
+   if(v>0&&s.v>.7&&s.real<.3*s.v)s.trab+=dt;else s.trab=Math.max(0,s.trab-dt*2);if(s.trab>.25){s.quieto=.6;s.trab=0}s.quieto-=dt;if(s.quieto>0&&!s.saca){v=0;s.lib=0}
    const va=Math.hypot(c.vx,c.vz),re=v>0&&h>.15?cl(v/VA,.5,1):1;
-   c.paso(dt*re,ox*v/re,oz*v/re,rum,{hv:!v?.14:v>2||va>2?.16:.20,hg:v>2?.15:.18,choca,vetado:Math.max(v,va)<1.9?veto:null});
-   // último recurso: si algo lo encierra y el agua sigue subiendo, lo saca flotando
-   if(h>1.3&&va<.4&&ob.sale){const[ux,uz]=ob.sale(c.x,c.z);c.x+=ux*1.6*dt;c.z+=uz*1.6*dt;c.sx=c.x;c.sz=c.z}
+   const bx=c.x,bz=c.z;
+   c.paso(dt*re,ox*v/re,oz*v/re,rum,{hv:s.frena?.20:!v?.14:v>2||va>2?.16:.20,hg:v>2?.15:.18,choca,vetado:Math.max(v,va)<1.9?veto:null});
+   // último recurso: si con el agua al cuello no avanza hacia la arena (algo lo encierra), el agua pone lo que falta
+   if(h>1.2&&ob.sale){const[ux,uz]=ob.sale(bx,bz),e=1.8*cl((h-1.2)/.12,0,1)*dt-(c.x-bx)*ux-(c.z-bz)*uz;if(e>0){c.x+=ux*e;c.z+=uz*e;c.sx=c.x;c.sz=c.z}}
    c.asienta(dt,{retoca:P=>ge.haz(P,c,dt,{mirada:s.mira,alto:s.alto,cuesta:cu,agua:h}),pisada:(x,z,r,izq)=>huella(x,z,r,izq,niv)});c.niv=niv;cp&&cp.paso(dt,c);copia()}};
  const copia=()=>{s.x=c.x;s.z=c.z;s.g=c.g;s.y=c.ys;s.v=Math.hypot(c.vx,c.vz)};return s}
 export function camara(cam){const c={yaw:Math.PI,pit:.16,dist:3.7,d:3.7,x:0,y:0,z:0,li:false,

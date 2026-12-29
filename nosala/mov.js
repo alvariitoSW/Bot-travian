@@ -57,8 +57,8 @@ export function cuerpo(B,{x=0,z=0,g=0,alt=()=>0,vida=.12}={}){const E=B.E,L=new 
    s.dv[0]+=A.vx-o.vx;s.dv[1]+=A.vz-o.vz;s.dv[2]+=A.om-o.om;s.doff[0]+=A.x-o.x;s.doff[1]+=A.y-o.y;s.doff[2]+=A.z-o.z;s.f=f;s.esp=e;s.fr=0;s.cambios++};
  /** un paso: (dx,dz) velocidad que se pide en el mundo, rumbo pedido (o null) */
  s.paso=(dt,dx,dz,rumbo,{hv=.22,hg=.16,choca=null,vetado=null}={})=>{const n=B.n,cv=Math.hypot(dx,dz);if(rumbo===null||rumbo===undefined){
-   // parado, manda el actor: el cuerpo cambia el peso y se gira un poco, y el mando se queda donde esté él
-   if(Math.hypot(s.svx,s.svz)<.12&&B.clips[B.clip[s.f]][1]==='q'){const k=1-Math.exp(-dt*6);s.sg=ang(s.sg+ang(s.g-s.sg)*k);s.sx+=(s.x-s.sx)*k;s.sz+=(s.z-s.sz)*k;s.sw*=1-k}rumbo=s.sg}
+   // parado, manda el actor: el cuerpo cambia el peso y se gira un poco, pero no se va andando solo
+   if(Math.hypot(s.svx,s.svz)<.12&&B.clips[B.clip[s.f]][1]==='q'){const k=1-Math.exp(-dt*6);s.sg=ang(s.sg+ang(s.g-s.sg)*k);s.sw*=1-k}rumbo=s.sg}
   // 1. el mando con peso
   const yv=Y(hv),yg=Y(hg),ax=muelleV(s,0,'svx','sax',dx,yv,dt),az=muelleV(s,0,'svz','saz',dz,yv,dt);
   if(choca){const c=choca(s.sx,s.sz,ax,az);s.sx+=c[0];s.sz+=c[1];const p=Math.hypot(ax,az);if(p>1e-5){const k=(c[0]*ax+c[1]*az)/(p*p);if(k<.98){s.svx=c[0]/dt;s.svz=c[1]/dt;s.sax=s.saz=0}}}else{s.sx+=ax;s.sz+=az}
@@ -73,7 +73,7 @@ export function cuerpo(B,{x=0,z=0,g=0,alt=()=>0,vida=.12}={}){const E=B.E,L=new 
     let c=acaba?1e9:B.coste(q,act)-(parado&&B.clips[cq][1]==='q'?1e3:.25+.95*cl((s.firme-.35)/.6));// quieto, al acabar un gesto pasa a otro distinto
     let vt=vetado;if(acaba&&parado){vt=B.clips.map((_,i)=>!!(vetado&&vetado[i])||i===cq||i===s.antes||B.clips[i][1]!=='q');s.antes=cq}const[m,mc]=B.busca(q,act,c,vt,vt!==vetado?70:8);if(m!==act||acaba)salta(m>=n?m-n:m,m>=n?1:0);s.coste=mc}
   // 3. avanza el movimiento; un poco más vivo o más lento para casar con lo que pide
-  {const va=Math.hypot(s.vx,s.vz),vs=Math.hypot(s.svx,s.svz),k=va>.5&&vs>.4?cl(vs/va,.88,1.16):1;s.ritmo+=(k-s.ritmo)*(1-Math.exp(-dt*5))}
+  {const va=Math.hypot(s.vx,s.vz),vs=Math.hypot(s.svx,s.svz),k=va>.5&&vs>.4?cl(vs/va,.72,1.16):1;s.ritmo+=(k-s.ritmo)*(1-Math.exp(-dt*5))}
   s.fr+=dt*FPS*s.ritmo;while(s.fr>=1){s.fr-=1;if(s.f<B.fin[B.clip[s.f]])s.f++}
   muestra(s.f,s.esp,s.fr,L,P);const y=Y(s.vida)*1.0,e=Math.exp(-y*dt);for(let i=0;i<NJ*3;i++)amort(dQ,wQ,i,y,dt,e);for(let i=0;i<3;i++){amort(s.dv,s.dva,i,y,dt,e);amort(s.doff,s.doffv,i,y,dt,e)}
   for(let j=0;j<NJ;j++){const o=expq(dQ,j*3);qmul(L,j*4,o,0,L,j*4);qnor(L,j*4)}

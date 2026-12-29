@@ -16,9 +16,9 @@ export const W=19,H=16,SF=3,FW=(W-1)*SF+1,FH=H*2-1,LARGO=.92;
 export function capa(C,alt){const n=W*H,P=new Float32Array(n*3),Q=new Float32Array(n*3),N=new Float32Array(n*3),A=new Float32Array(W*3),A0=new Float32Array(W*3),R=[],lx=new Float32Array(H),ly=LARGO/(H-1);let vivo=false,t=0;
  // hacia fuera del cuerpo
  const signo=-1;
- for(let j=0;j<H;j++){const u=j/(H-1);lx[j]=(.56+.28*u**.8)/(W-1)*(1.30-.12*u)}
+ for(let j=0;j<H;j++){const u=j/(H-1);lx[j]=(.54+.16*u**.8)/(W-1)*(1.30-.12*u)}
  for(let i=0;i<W;i++){const u=i/(W-1)*(ANC.length-1),k=Math.min(ANC.length-2,Math.floor(u)),f=u-k,pl=.017*Math.sin(i/(W-1)*Math.PI*2*4.5+.4);R.push([0,1,2].map(c=>ANC[k][c]*(1-f)+ANC[k+1][c]*f+(c===2?-pl-.006:0)))}
- const v=[0,0,0],B=BUL.map(()=>new Float32Array(8)),BR=BRA.map(()=>new Float32Array(12)),FU=new Float32Array(3),V0=new Float32Array(3),E=new Float32Array(6),AA=new Float32Array(3),T1=new Float32Array(6),T2=new Float32Array(6);
+ const v=[0,0,0],B=BUL.map(()=>new Float32Array(8)),BR=BRA.map(()=>new Float32Array(12)),FU=new Float32Array(3),V0=new Float32Array(3),V1=new Float32Array(3),DV=new Float32Array(3),E=new Float32Array(6),AA=new Float32Array(3),T1=new Float32Array(6),T2=new Float32Array(6);
  const lleva=(s,j,p,o,k)=>{qrot(v,0,s.G,j*4,p[0]-C[j*3],p[1]-C[j*3+1],p[2]-C[j*3+2]);o[k]=s.x+s.X[j*3]+v[0];o[k+1]=s.ys+s.X[j*3+1]+v[1];o[k+2]=s.z+s.X[j*3+2]+v[2]};
  const cuerpo=s=>{BUL.forEach((b,i)=>{lleva(s,b[0],b[1],B[i],0);lleva(s,b[0],b[2],B[i],3);B[i][6]=b[3];B[i][7]=b[4]});BRA.forEach((b,i)=>{lleva(s,b[0],b[1],BR[i],0);lleva(s,b[0],b[2],BR[i],3);BR[i][6]=b[3];BR[i][7]=b[4]});
   // «fuera» es hacia la espalda, en llano
@@ -37,7 +37,9 @@ export function capa(C,alt){const n=W*H,P=new Float32Array(n*3),Q=new Float32Arr
    if(j>.12){const pl=x*FU[2]-z*FU[0];let pf=x*FU[0]+z*FU[2],p0=pf;for(let c=0;c<BR.length;c++){const b=BR[c],ax=b[11]-b[10],ay=b[4]-b[1],u=cl(((pl-b[10])*ax+(y-b[1])*ay)/(ax*ax+ay*ay+1e-6)),r=b[6]+(b[7]-b[6])*u,dx=pl-b[10]-ax*u,dy=y-b[1]-ay*u,d2=dx*dx+dy*dy;if(d2>=r*r)continue;const h=b[8]+(b[9]-b[8])*u+Math.sqrt(r*r-d2);if(pf<h&&pf>h-.40)pf=h}if(pf>p0){const q=Math.min(pf-p0,.05);x+=FU[0]*q;z+=FU[2]*q;Q[a]+=FU[0]*q*.7;Q[a+2]+=FU[2]*q*.7}}
    P[a]=x;P[a+1]=y;P[a+2]=z}};
  function paso(dt,s,quieta){t+=dt;const g=-9.8*dt*dt,ra=1+.55*Math.sin(t*.9)+.35*Math.sin(t*2.3+1)+.2*Math.sin(t*5.1),wx=quieta?0:.40*ra,wz=quieta?0:.55*ra,am=quieta?.9:.992,niv=s.niv??-99;V0[0]=(A[27]-AA[0])/dt;V0[1]=(A[28]-AA[1])/dt;V0[2]=(A[29]-AA[2])/dt;AA[0]=A[27];AA[1]=A[28];AA[2]=A[29];
-  for(let k=W;k<n;k++){const a=k*3;let vx=(P[a]-Q[a])*am,vy=(P[a+1]-Q[a+1])*am,vz=(P[a+2]-Q[a+2])*am;const moja=P[a+1]<niv;if(!quieta){const ex=vx-V0[0]*dt,ey=vy-V0[1]*dt,ez=vz-V0[2]*dt,e=Math.sqrt(ex*ex+ey*ey+ez*ez)/dt,k_=moja?.10:Math.min(.12,dt*(.8+1.6*Math.max(0,e-1.2)));if(moja){vx*=1-k_;vy*=1-k_;vz*=1-k_}else{vx-=ex*k_;vy-=ey*k_*.5;vz-=ez*k_}}const l=Math.sqrt(vx*vx+vy*vy+vz*vz),mx=8*dt;if(l>mx){const q=mx/l;vx*=q;vy*=q;vz*=q}
+  // la tela no recibe el tirón entero al arrancar o al girar: parte del empuje se lo da el cuerpo
+  if(!quieta)for(let i=0;i<3;i++){const s_=V1[i];V1[i]+=(V0[i]-V1[i])*Math.min(1,dt*25);DV[i]=cl((V1[i]-s_)*.55,-.3,.3)*(i===1?.3:1)*dt}else V1.set(V0);
+  for(let k=W;k<n;k++){const a=k*3;let vx=(P[a]-Q[a])*am+DV[0],vy=(P[a+1]-Q[a+1])*am+DV[1],vz=(P[a+2]-Q[a+2])*am+DV[2];const moja=P[a+1]<niv;if(!quieta){const ex=vx-V0[0]*dt,ey=vy-V0[1]*dt,ez=vz-V0[2]*dt,e=Math.sqrt(ex*ex+ey*ey+ez*ez)/dt,k_=moja?.10:Math.min(.12,dt*(.8+1.6*Math.max(0,e-1.2)));if(moja){vx*=1-k_;vy*=1-k_;vz*=1-k_}else{vx-=ex*k_;vy-=ey*k_*.5;vz-=ez*k_}}const l=Math.sqrt(vx*vx+vy*vy+vz*vz),mx=8*dt;if(l>mx){const q=mx/l;vx*=q;vy*=q;vz*=q}
    // el aire empuja según le da de plano o de canto
    const rx=wx-vx/dt,ry=-vy/dt,rz=wz-vz/dt,nn=N[a]*rx+N[a+1]*ry+N[a+2]*rz,re=1+.35*Math.sin(k*.61+t*7.3)*Math.sin(k*.17+t*3.1),f=nn*Math.min(6,Math.abs(nn)+.5)*.50*dt*dt*re,q=.10*dt*dt*Math.sqrt(rx*rx+ry*ry+rz*rz);
    Q[a]=P[a];Q[a+1]=P[a+1];Q[a+2]=P[a+2];P[a]+=vx+N[a]*f+rx*q;P[a+1]+=vy+(moja?g*Math.max(-.12,1-(niv-P[a+1])*9):g)+N[a+1]*f+ry*q;P[a+2]+=vz+N[a+2]*f+rz*q}

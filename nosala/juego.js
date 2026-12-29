@@ -45,10 +45,10 @@ function ensena(r){const n=r.numero,L=r.ligero,c=n>=30?'v':n>=20?'a':'r',mejor=M
  $('ay').hidden=$('ay2').hidden=!(/intel/i.test(r.tarjeta)&&c!=='v');$('ay1').hidden=true;$('an').hidden=!window.NOSALA_PASEO||mejor<20;try{localStorage.setItem('nosala-n',mejor);localStorage.setItem('nosala-a',c==='v'?720:540)}catch{}pantalla('fin')}
 async function guarda(r){try{const db=await window.claude?.use?.('db');if(!db){$('gu').textContent='Dime este número en el chat.';return}await db.doc('medidas/'+r.fecha.replace(/[^0-9]/g,'').slice(0,17)).set(r);$('gu').textContent='El resultado queda guardado: no tienes que copiarlo.'}catch(e){console.warn(e);$('gu').textContent='Dime este número en el chat.'}}
 // ---------- andar ----------
-const TE={},MAREA=210;let vivo=false,sigue=false,arr=null,reloj_=0;
+const TE={},MAREA=210;let vivo=0,vez=0,sigue=false,arr=null,reloj_=0;
 const marea=t=>{const f=(t/MAREA)%1,k=.5-.5*Math.cos(f*2*Math.PI);return[lp(BAJA,ALTA-.12,k),f<.5]};
-async function pasear(){if(vivo)return;await carga();M.pon('dia');gen.o.visible=false;s.pon(-2.6,2.2,2.75);cam.li=false;cam.yaw=2.72;cam.pit=.17;cam.dist=4;reloj_=0;try{ALTO=+localStorage.getItem('nosala-a')||ALTO}catch{}const TOPE=ALTO;tam();pantalla('paseo');vivo=true;sigue=true;$('pa').hidden=true;$('ayu').hidden=$('mar').hidden=false;$('ayu').classList.remove('fuera');setTimeout(()=>$('ayu').classList.add('fuera'),9000);let a=await espera(),len=0,buenos=0;const med=[];
- while(vivo){const b=await espera(),dt=Math.min((b-a)/1000,.06),real=(b-a)/1000;a=b;if(!sigue)continue;reloj_+=dt;const[niv,sube]=marea(reloj_);M.U.niv.value=niv;
+async function pasear(){if(vivo)return;await carga();M.pon('dia');gen.o.visible=false;s.pon(-2.6,2.2,2.75);cam.li=false;cam.yaw=2.72;cam.pit=.17;cam.dist=4;reloj_=0;try{ALTO=+localStorage.getItem('nosala-a')||ALTO}catch{}const TOPE=ALTO;tam();pantalla('paseo');const yo=vivo=++vez;sigue=true;$('pa').hidden=true;$('ayu').hidden=$('mar').hidden=false;$('ayu').classList.remove('fuera');setTimeout(()=>$('ayu').classList.add('fuera'),9000);let a=await espera(),len=0,buenos=0;const med=[];
+ while(vivo===yo){const b=await espera(),dt=Math.min((b-a)/1000,.06),real=(b-a)/1000;a=b;if(!sigue)continue;reloj_+=dt;const[niv,sube]=marea(reloj_);M.U.niv.value=niv;
   let x=0,z=0;if(TE.KeyW||TE.ArrowUp)z++;if(TE.KeyS||TE.ArrowDown)z--;if(TE.KeyA||TE.ArrowLeft)x--;if(TE.KeyD||TE.ArrowRight)x++;const L=Math.hypot(x,z)||1,sy=Math.sin(cam.yaw),cy=Math.cos(cam.yaw),ox=(z*sy-x*cy)/L,oz=(z*cy+x*sy)/L;
   s.mira=cam.yaw;s.alto=cam.pit-.17;for(let k=Math.ceil(dt/.034),i=0;i<k;i++)s.paso(dt/k,x||z?ox:0,x||z?oz:0,TE.ShiftLeft||TE.ShiftRight,niv);
   if(performance.now()-raton>1400&&(x||z)&&s.v>.4){const d=vuelta(s.g-cam.yaw);cam.yaw+=Math.sin(d)*(Math.abs(d)>2.4?0:1)*.75*dt}viste();cam.pon(dt,s,niv,1.42);M.borraHuellas(niv,dt);M.dibuja(dt,sol_.o.position);
@@ -61,13 +61,16 @@ const pausa=p=>{if(!vivo)return;sigue=!p;$('pa').hidden=!p;if(p)arr=null;$('ayu'
 // sin tocar el ratón, la cámara se va poniendo sola detrás del soldado
 let raton=0;const vuelta=a=>Math.atan2(Math.sin(a),Math.cos(a));
 const mira=(dx,dy)=>{raton=performance.now();cam.yaw-=dx*.0026;cam.pit=cl(cam.pit+dy*.0022,-.32,.95)};
-addEventListener('keydown',e=>{if(!vivo)return;if(e.code==='Escape'){pausa(sigue);return}if(/^(Key[WASD]|Arrow|Shift|Space)/.test(e.code)){TE[e.code]=1;e.preventDefault();if(!sigue)return;$('ayu').classList.add('fuera')}});
+addEventListener('keydown',e=>{if(!vivo)return;if(e.code==='Escape'){pausa(sigue);return}if(/^(Key[WASD]|Arrow|Shift)/.test(e.code)||e.code==='Space'&&sigue){TE[e.code]=1;e.preventDefault();if(!sigue)return;$('ayu').classList.add('fuera')}});
 addEventListener('keyup',e=>{TE[e.code]=0});addEventListener('blur',()=>{if(vivo&&sigue)pausa(true)});document.addEventListener('visibilitychange',()=>{if(document.hidden&&vivo)pausa(true)});
 // el ratón gira la vista mientras se mantiene pulsado
 cv.addEventListener('pointerdown',e=>{if(!vivo||!sigue)return;arr=[e.clientX,e.clientY];cv.setPointerCapture?.(e.pointerId);});
-addEventListener('pointerup',()=>arr=null);addEventListener('pointermove',e=>{if(!vivo||!sigue)return;if(arr){mira(e.clientX-arr[0],e.clientY-arr[1]);arr=[e.clientX,e.clientY]}});
+for(const n of['pointerup','pointercancel','lostpointercapture'])addEventListener(n,()=>arr=null);cv.addEventListener('contextmenu',e=>{if(vivo&&sigue)e.preventDefault()});addEventListener('pointermove',e=>{if(!vivo||!sigue)return;if(arr){mira(e.clientX-arr[0],e.clientY-arr[1]);arr=[e.clientX,e.clientY]}});
 addEventListener('wheel',e=>{if(vivo)cam.dist=cl(cam.dist+e.deltaY*.003,2.2,6.5)},{passive:true});
-$('an').onclick=$('an0').onclick=pasear;try{$('an0').hidden=!(window.NOSALA_PASEO&&+localStorage.getItem('nosala-n')>=20)}catch{}$('se').onclick=()=>{pausa(false);cv.focus?.()};$('sa').onclick=()=>{vivo=false;if(!ultimo)$('an0').hidden=!window.NOSALA_PASEO;pantalla(ultimo?'fin':'inicio')};window.NOSALA_PASEAR=pasear;
+$('an').onclick=$('an0').onclick=pasear;
+// el portátil ya está medido: lo primero al abrir es andar
+if(window.NOSALA_PASEO){const i=$('inicio');i.querySelector('h1').textContent='Nosala';i.querySelector('p').textContent='Acabas de despertar en la playa. Anda, corre y para. La marea sube y baja en tres minutos y medio.';const a=$('an0'),m=$('me');a.hidden=false;a.className='';m.className='se';m.before(a)}
+$('se').onclick=()=>{pausa(false);cv.focus?.()};$('sa').onclick=()=>{vivo=0;pantalla(ultimo?'fin':'inicio')};window.NOSALA_PASEAR=pasear;
 if(movil)pantalla('movil');else pantalla('inicio');
 $('me').onclick=medir;$('ot').onclick=medir;addEventListener('resize',()=>{if(M&&!ocupado)tam()});window.NOSALA_MEDIR=medir;window.NOSALA_ENSENA=ensena;
 if(q.has('ya'))medir();if(q.has('paseo'))pasear();

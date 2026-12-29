@@ -1,5 +1,5 @@
 // Nosala, etapa 1: los pies no patinan, el agua frena, los obstáculos paran y la marea cubre y descubre el barco. Sin pantalla.
-import fs from 'fs';import {alt,ALTA,BAJA} from '../nosala/terreno.js';import {caminante} from '../nosala/andar.js';import {banco} from '../nosala/mov.js';import {J} from '../nosala/cuerpo.js';import {W,H,LARGO} from '../nosala/capa.js';import {asoma} from './util/nosala-capa.mjs';
+import fs from 'fs';import {alt,ALTA,BAJA} from '../nosala/terreno.js';import {caminante,obstaculos} from '../nosala/andar.js';import {banco} from '../nosala/mov.js';import {J} from '../nosala/cuerpo.js';import {W,H,LARGO} from '../nosala/capa.js';import {asoma} from './util/nosala-capa.mjs';
 let mal=0;const di=(ok,t)=>{console.log((ok?'bien ':'MAL ')+t);if(!ok)mal++};
 const A=new URL('../nosala/datos/',import.meta.url),lee=f=>JSON.parse(fs.readFileSync(new URL(f,A))),bf=fs.readFileSync(new URL('mov.bin',A)),B=banco(lee('mov.json'),bf.buffer.slice(bf.byteOffset,bf.byteOffset+bf.length),lee('indice.json').huesos);
 const libre={ocupa:()=>false},HZ=[60,47,25];
@@ -21,4 +21,10 @@ const med=a=>a.reduce((x,y)=>x+y,0)/a.length;for(const hz of HZ){const a=patina(
  di(!nan,'nada se rompe con órdenes bruscas');di(peor<9,`lo más rápido que se mueve una mano o la cabeza es ${peor.toFixed(1)} m/s (tope 9)`);di(est<1.05&&hund>-.02,`la capa no se estira (${(est*100).toFixed(0)} %) ni se mete en la arena`)}
 for(const[n,g,ini]of[['al parar corriendo',[[1,0,0],[3,1,0,1],[2.5,0,0]],[-20,2,1.57]],['quieto',[[20,0,0]],[-2,6,3.14]],['cuesta arriba',[[1,0,0],[6,.3,1]],[-2,8,0]],['al girar corriendo',[[1,0,0],[1.5,0,-1,1],[1.5,0,1,1],[1.5,1,0,1]],[-5,2,3.14]]]){const R=asoma(g,ini),w=Math.max(...R.map(r=>r[1]));di(R.length>20&&w<40,`${n}, ni la mano ni la espada atraviesan la capa (${w} puntos fuera en el peor momento, tope 40)`)}
 {const b=alt(5,-24.5);di(b>BAJA+.2&&b<ALTA-1.2,'la marea descubre el barco y lo vuelve a tapar');di(alt(.75,6)>ALTA+.4,'la marea alta no llega a la hoguera')}
+// la isla de verdad: subiendo la marea, nadie se queda bajo el agua pegado al barco o a las rocas, y un toque de tecla da un paso
+{const r=JSON.parse(fs.readFileSync(new URL('util/nosala-isla.json',import.meta.url))).r,P=[],I=[];let i=0;for(let k=0;k<r.length;k+=2){i+=r[k];for(let n=r[k+1];n--;i++){const x=-32+(i%256+.5)*.25,z=-52+((i/256|0)+.5)*.25,q=P.length/3;P.push(x,alt(x,z)+1,z,x+.02,alt(x,z)+1,z,x,alt(x,z)+1,z+.02);I.push(q,q+1,q+2)}}
+ const ob=obstaculos(P,I);di(ob.g.reduce((a,b)=>a+b)===r.reduce((a,n,k)=>a+(k%2?n:0),0),'el mapa de obstáculos de la prueba es el de la isla');const marea=t=>BAJA+(ALTA-.12-BAJA)*(.5-.5*Math.cos(t/105*Math.PI));let peor=0,donde='';
+ for(const[x,z,t0,ox,oz]of[[-13.68,-29.22,48,0,-1],[10.3,-26.5,42,1,0],[5.1,-22.5,54,-1,0],[13.2,-29.7,54,0,-1],[13.2,-29.7,42,0,1],[13.2,-29.7,48,1,0]]){const s=caminante(B,ob,{x,z,g:0,tela:false});s.c.asienta=()=>{};let b=0;for(let t=t0;t<98;t+=1/30){const n=marea(t);s.paso(1/30,t<88?ox:0,t<88?oz:0,false,n);b=n-alt(s.x,s.z)>1.5?b+1/30:0;if(b>peor){peor=b;donde=`${x}, ${z}`}}}
+ di(peor<2,`con la marea subiendo no se queda bajo el agua contra el barco ni las rocas (${peor.toFixed(1)} s como mucho${donde&&' en '+donde}; tope 2)`)}
+{const s=caminante(B,libre,{x:0,z:0,g:0,tela:false});for(let i=0;i<60;i++)s.paso(1/60,0,0,false,-9);const z0=s.z;for(let i=0;i<120;i++)s.paso(1/60,0,i<7?1:0,false,-9);di(s.z-z0>.2&&s.z-z0<.75,`un toque de tecla es un paso de ${((s.z-z0)*100).toFixed(0)} cm (entre 20 y 75)`)}
 process.exit(mal?1:0);
