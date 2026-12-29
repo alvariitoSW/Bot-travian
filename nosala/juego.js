@@ -10,7 +10,7 @@ const tam=(h=ALTO)=>{const a=cl(innerWidth/Math.max(1,innerHeight),1.25,2.4),H=M
 let tapada=false;document.addEventListener('visibilitychange',()=>{if(document.hidden)tapada=true});
 const espera=()=>new Promise(r=>requestAnimationFrame(r));
 export async function carga(){if(M)return;pantalla('carga');const[w,h]=tam();M=await crea({canvas:cv,lee:window.NOSALA_LEE||(async f=>(await fetch('datos/'+f)).arrayBuffer()),ancho:w,alto:h,avisa:p=>$('ll').style.width=p*100+'%'});
- sol_=M.soldado();gen=M.gente(8);M.daSombra(M.gCu,sol_.tex,0,sol_.o);M.daSombra(gen.im[0].geometry,M.D.tMov,gen,gen.o);const g=M.cosas.sombra.geometry;ob=obstaculos(g.attributes.position.array,g.index.array);s=caminante(M.D,ob,{x:-3,z:1,g:Math.PI*.8,huella:(x,z,g,i,niv)=>{if(alt(x,z)>niv-.02)M.huella(x,z,g,i)}});cam=camara(M.cam,ob);window.NOSALA={M,s,cam,ob,gen,sol_}
+ sol_=M.soldado();gen=M.gente(8);M.daSombra(M.gCu,sol_.tex,0,sol_.o);M.daSombra(gen.im[0].geometry,M.D.tMov,gen,gen.o);const g=M.cosas.sombra.geometry;ob=obstaculos(g.attributes.position.array,g.index.array);s=caminante(M.D,ob,{x:-3,z:1,g:Math.PI*.8,huella:(x,z,g,i,niv)=>{if(alt(x,z)>niv-.02)M.huella(x,z,g,i)}});cam=camara(M.cam);window.NOSALA={M,s,cam,ob,gen,sol_}
  // se preparan de antemano los dos momentos, para que no dé tirones
  for(const h of['dia','fuego','dia']){M.pon(h);gen.o.visible=h==='fuego';viste(0);M.dibuja(0,sol_.o.position);await espera()}$('ll').style.width='100%'}
 const viste=()=>{sol_.o.position.set(s.x,s.y-.012,s.z);sol_.o.rotation.y=s.g;Object.assign(sol_.w,s.w);Object.assign(sol_.fa,s.f);sol_.pon(s.giro)};

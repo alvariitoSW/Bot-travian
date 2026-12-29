@@ -15,7 +15,10 @@ function guarda(k,A,I,extra={}){const n=A.p.length/3,mi=[1e9,1e9,1e9],ma=[-1e9,-
 const Q={p:[3,2e4],n:[3,40],u:[2,2000],c:[3,100]};
 // --- mundo ---
 const mundo=JSON.parse(fs.readFileSync(D+'/dia/mundo.json'));const META={mar_mah:14000,mar_are:5200,mar_pie:2600,casa_hue:4200,casa_are:7000,casa_pie:900,casa_mad:600,casa_car:760,casa_mah:1100,casa_lis:800};
-for(const k in mundo){const A={p:f32(`dia/geo_${k}.p`),n:f32(`dia/geo_${k}.n`),u:f32(`dia/geo_${k}.u`),c:f32(`dia/geo_${k}.c`)};let I=u32(`dia/geo_${k}.i`);let[B,J]=suelda(A,I,Q);let e;[B,J,e]=simp(B,J,META[k]*3,{err:.004,at:['n','u','c'],w:{n:.35,u:.05,c:.1}});let cm=0;for(const x of B.c)cm=Math.max(cm,x);guarda('w.'+k,B,J,{cm:Math.max(1,cm)});ind.g['w.'+k].m=mundo[k].m;ind.g['w.'+k].err=e}
+for(const k in mundo){const A={p:f32(`dia/geo_${k}.p`),n:f32(`dia/geo_${k}.n`),u:f32(`dia/geo_${k}.u`),c:f32(`dia/geo_${k}.c`)};let I=u32(`dia/geo_${k}.i`);
+ // la vela que techa la choza va entera: de cerca, los rotos de la foto se veían a cuadros
+ if(k==='casa_are'){const o=[],W=171;for(let i=0;i<I.length;i+=3)if(Math.min(I[i],I[i+1],I[i+2])>=W*191)o.push(I[i],I[i+1],I[i+2]);for(let j=0;j<190;j++)for(let i=0;i<170;i++){const a=j*W+i,b=a+W;o.push(a,b,a+1,a+1,b,b+1)}I=Uint32Array.from(o);const V=W*191,n=new Float32Array(V*3),q=(x,c)=>A.p[x*3+c];for(let i=o.length-190*170*6;i<o.length;i+=3){const[a,b,d]=[o[i],o[i+1],o[i+2]],u=[0,1,2].map(c=>q(b,c)-q(a,c)),v=[0,1,2].map(c=>q(d,c)-q(a,c)),m=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];for(const x of[a,b,d])for(let c=0;c<3;c++)n[x*3+c]+=m[c]}for(let x=0;x<V;x++){const l=Math.hypot(n[x*3],n[x*3+1],n[x*3+2])||1;for(let c=0;c<3;c++)A.n[x*3+c]=n[x*3+c]/l}}
+ let[B,J]=suelda(A,I,Q);let e;[B,J,e]=simp(B,J,META[k]*3,{err:.004,at:['n','u','c'],w:{n:.35,u:.05,c:.1}});let cm=0;for(const x of B.c)cm=Math.max(cm,x);guarda('w.'+k,B,J,{cm:Math.max(1,cm)});ind.g['w.'+k].m=mundo[k].m;ind.g['w.'+k].err=e}
 // --- soldado ---
 const meta=JSON.parse(fs.readFileSync(D+'/sol/meta.json')),hu=meta.huesos;
 let c={p:f32('sol/c.p'),n:f32('sol/c.n'),u:f32('sol/c.u'),si:u8('sol/c.si'),sw:u8('sol/c.sw')};[c]=[c];let[ca,ci]=compacta(c,u32('sol/c.i'));
