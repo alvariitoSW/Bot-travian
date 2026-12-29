@@ -7,16 +7,18 @@ let P = null, D = null, A = {}, fase = 'nada', vista = 'cerca', mando = null, ra
 const guarda = () => { try { localStorage.setItem(CLAVE, JSON.stringify(P)); } catch (e) {} };
 const lee = () => { try { return JSON.parse(localStorage.getItem(CLAVE)); } catch (e) { return null; } };
 // ---------- caminos ----------
-const X0 = -46, Y0 = -15, NX = 93, NY = 46; let MAPA = null;
+let X0 = -46, Y0 = -15, NX = 93, NY = 46, MAPA = null; // el suelo que se pisa: lo da la ciudad en MUNDO.limites
 const casilla = (x, y) => [Math.max(0, Math.min(NX - 1, Math.round(x - X0))), Math.max(0, Math.min(NY - 1, Math.round(y - Y0)))];
-function rejilla() { MAPA = new Uint8Array(NX * NY); for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++) MAPA[j * NX + i] = M.libre(i + X0, j + Y0) ? 1 : 0; }
+function rejilla() { if (M.limites) { const [a, b, c, d] = M.limites; X0 = Math.floor(a); Y0 = Math.floor(b); NX = Math.ceil(c) - X0 + 1; NY = Math.ceil(d) - Y0 + 1; } MAPA = new Uint8Array(NX * NY); for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++) MAPA[j * NX + i] = M.libre(i + X0, j + Y0) ? 1 : 0; }
 function cercana(x, y) { let [a, b] = casilla(x, y); if (MAPA[b * NX + a]) return [a, b]; let m = null, md = 1e9; for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++) if (MAPA[j * NX + i]) { const q = (i + X0 - x) ** 2 + (j + Y0 - y) ** 2; if (q < md) { md = q; m = [i, j]; } } return m; }
 function recta(a, b) { const n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / .5); for (let i = 1; i < n; i++) if (!M.libre(a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n)) return false; return true; }
 function camino(de, a) {
   const fin = M.libre(...a) ? a : (() => { const c = cercana(...a); return [c[0] + X0, c[1] + Y0]; })(); if (recta(de, fin)) return [fin];
   const s = cercana(...de), e = cercana(...fin), N = NX * NY, g = new Float32Array(N).fill(1e9), v = new Int32Array(N).fill(-1), S = s[1] * NX + s[0], E = e[1] * NX + e[0], Q = [[0, S]]; g[S] = 0;
-  while (Q.length) { let m = 0; for (let i = 1; i < Q.length; i++) if (Q[i][0] < Q[m][0]) m = i; const [, n] = Q[m]; Q[m] = Q[Q.length - 1]; Q.pop(); if (n === E) break; const x = n % NX, y = n / NX | 0;
-    for (let dy = -1; dy < 2; dy++) for (let dx = -1; dx < 2; dx++) { if (!dx && !dy) continue; const i = x + dx, j = y + dy; if (i < 0 || j < 0 || i >= NX || j >= NY) continue; const k = j * NX + i; if (!MAPA[k] || (dx && dy && (!MAPA[y * NX + i] || !MAPA[j * NX + x]))) continue; const c = g[n] + (dx && dy ? 1.414 : 1); if (c < g[k]) { g[k] = c; v[k] = n; Q.push([c + Math.hypot(i - e[0], j - e[1]), k]); } } }
+  // montón: el de menos coste, siempre arriba
+  const mete = q => { let i = Q.push(q) - 1; while (i) { const p = (i - 1) >> 1; if (Q[p][0] <= Q[i][0]) break; [Q[p], Q[i]] = [Q[i], Q[p]]; i = p; } }, saca = () => { const t = Q[0], u = Q.pop(); if (Q.length) { Q[0] = u; let i = 0; for (;;) { let k = 2 * i + 1; if (k >= Q.length) break; if (k + 1 < Q.length && Q[k + 1][0] < Q[k][0]) k++; if (Q[i][0] <= Q[k][0]) break; [Q[i], Q[k]] = [Q[k], Q[i]]; i = k; } } return t; };
+  while (Q.length) { const [, n] = saca(); if (n === E) break; const x = n % NX, y = n / NX | 0;
+    for (let dy = -1; dy < 2; dy++) for (let dx = -1; dx < 2; dx++) { if (!dx && !dy) continue; const i = x + dx, j = y + dy; if (i < 0 || j < 0 || i >= NX || j >= NY) continue; const k = j * NX + i; if (!MAPA[k] || (dx && dy && (!MAPA[y * NX + i] || !MAPA[j * NX + x]))) continue; const c = g[n] + (dx && dy ? 1.414 : 1); if (c < g[k]) { g[k] = c; v[k] = n; mete([c + Math.hypot(i - e[0], j - e[1]), k]); } } }
   if (v[E] < 0) return []; const R1 = []; for (let n = E; n !== S && n >= 0; n = v[n]) R1.unshift([n % NX + X0, (n / NX | 0) + Y0]); R1[R1.length - 1] = fin;
   const o = []; let p = de; for (let i = 0; i < R1.length;) { let j = Math.min(R1.length - 1, i + 14); while (j > i && !recta(p, R1[j])) j--; o.push(R1[j]); p = R1[j]; i = j + 1; } return o;
 }
