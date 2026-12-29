@@ -9,7 +9,7 @@ si sirve a la meta de ahora. Su skill (`.claude/skills/<nombre>/SKILL.md`) dice 
 | | Animación | `ministerio-animacion` |
 | | Gráficos | `ministerio-graficos` |
 | | Mando y jugabilidad | `ministerio-batallas` |
-| **Cerebro** (en marcha) | Ciudades | `ministerio-cerebro` |
+| **Cerebro** (guardado) | Ciudades | `ministerio-cerebro` |
 | | Política de Roma | `ministerio-cerebro` |
 | | Polis griegas | `mesa-polis` |
 | **Músculo** (en espera) | Mapas | `arte-mapas` |

@@ -32,7 +32,7 @@ export async function crea({canvas,lee,ancho=1280,alto=720,aa=true,avisa=()=>{}}
  const p=pintor(r),HORAS={
   dia:{L:[-.03,.12,-.99],nB:[.17,.19,.235,0],nS:[.74,.42,.25,4],nD:[-.0303,-.9995,.62,0],sol:['#ffb878',4.2],clave:['#ffd9ae',.9],hemi:['#8fa0c0','#6a5a4a',.5],amb:.55,expo:1,cie:1},
   luna:{L:[.80,.36,.62],nB:[.013,.021,.038,0],nS:[.040,.046,.062,1],nD:[1,0,0,1],sol:['#a9c0ea',2.4],clave:['#6f86b8',.01],hemi:['#3b4c78','#15110e',1],amb:.05,expo:1.4,cie:1,noche:1},
-  fuego:{L:[.80,.36,.62],nB:[.013,.021,.038,0],nS:[.040,.046,.062,1],nD:[1,0,0,1],sol:['#a9c0ea',.35],clave:['#6f86b8',.01],hemi:['#3b4c78','#15110e',.10],amb:.05,expo:.46,cie:.3,noche:1,fuego:1}};
+  fuego:{L:[.80,.36,.62],nB:[.013,.021,.038,0],nS:[.040,.046,.062,1],nD:[1,0,0,1],sol:['#a9c0ea',.35],clave:['#6f86b8',.01],hemi:['#3b4c78','#15110e',.22],amb:.05,expo:.46,cie:.3,noche:1,fuego:1}};
  const ponU=H=>{U.L.value.set(...H.L).normalize();U.nB.value.set(...H.nB);U.nS.value.set(...H.nS);U.nD.value.set(...H.nD)};
  const cieloDe=H=>{if(!H.tex){ponU(H);H.tex=cielo(p,{L:U.L,nB:U.nB,nS:U.nS,nD:U.nD},H.noche,1,H.noche?3072:2048)}return H.tex};
  cieloDe(HORAS.dia);HORAS.luna.tex=cieloDe(HORAS.fuego);avisa(.65);
@@ -85,7 +85,7 @@ void main(){vec2 P=w.xz;vec3 Vv=cameraPosition-w;float ds=length(Vv);Vv/=ds;bool
  vec3 cu=mix(hon1,hon2,smoothstep(.2,2.5,dep));float at=1.-exp(-dep*turb);
  float fn=texture2D(tL,P*vec2(.19,.40)+vec2(.3,t*.004)).r,fz=n1.y;float bo=smoothstep(.085+.10*fz,.0,dep)*smoothstep(.30,.62,fn);float cresta=0.;
  for(int i=0;i<3;i++){float fi=float(i),fa=t*.075+fi*.333+.9*texture2D(tL,P*vec2(.0045,.0012)+fi*.31).g,q=fract(fa);float d0=mix(1.75,-.05,q)+.18*(fz-.5);float dd=dep-d0;float an=mix(.10,.22,q);float ro=texture2D(tL,P*vec2(.0125,.004)+vec2(fi*.37+floor(fa)*.13,.2)).r;cresta=max(cresta,smoothstep(.0,.02,dd)*smoothstep(an,.02,dd)*smoothstep(.40,.58,ro)*smoothstep(.0,.12,q)*smoothstep(.34,.62,fn+.28*smoothstep(.06,.0,dd)));}
- float ori=smoothstep(.0,.035,dep);float es=clamp(bo*.8+cresta*.95,0.,1.);vec3 col=F*re+(1.-F)*at*cu;float a=1.-(1.-F)*(1.-at);col=mix(col,esp,es);a=mix(a,1.,es);float fF=1.-exp(-fogDensity*fogDensity*ds*ds*.12);col=mix(col,niebla(-Vv)*a,fF);gl_FragColor=vec4(col*ori,a*ori);
+ float ori=smoothstep(.0,.035,dep);float es=clamp(bo*.5+cresta*.95,0.,1.);vec3 col=F*re+(1.-F)*at*cu;float a=1.-(1.-F)*(1.-at);col=mix(col,esp,es);a=mix(a,1.,es);float fF=1.-exp(-fogDensity*fogDensity*ds*ds*.12);col=mix(col,niebla(-Vv)*a,fF);gl_FragColor=vec4(col*ori,a*ori);
 #include <tonemapping_fragment>
 #include <colorspace_fragment>
 }`}));
@@ -146,6 +146,9 @@ void main(){vec2 p=vec2((u.x-.5)*2.,u.y);float T_=t+fa;p.x+=(texture2D(tL,vec2(p
  // ---- huellas ----
  const NHU=220,tHu=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d'),d=x.createImageData(128,128);const S=(a,b,v)=>{const t=cl((v-a)/(b-a));return t*t*(3-2*t)};for(let j=0;j<128;j++)for(let i=0;i<128;i++){const u=(i/127-.5)*.40,v=(.5-j/127)*.40;const K=(cx,cy,rx,ry)=>Math.hypot((u-cx)/rx,(v-cy)/ry);let k=Math.min(K(0,-.082,.036,.045),K(.004,.05,.046,.075),K(-.004,-.02,.032,.085));const o=1-S(.55,1.14,k),b=S(1.7,1.15,k)*S(.95,1.15,k),q=(j*128+i)*4;d.data[q]=255*o;d.data[q+1]=255*b;d.data[q+2]=0;d.data[q+3]=255}x.putImageData(d,0,0);const t=new T.CanvasTexture(c);t.anisotropy=aniso;return t})();
  const gHu=new T.PlaneGeometry(.40,.40).rotateX(-Math.PI/2);const aHu=new T.InstancedBufferAttribute(new Float32Array(NHU),1).setUsage(T.DynamicDrawUsage);gHu.setAttribute('aV',aHu);const huM=new T.InstancedMesh(gHu,sueltos({tHu:{value:tHu}},new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.CustomBlending,blendSrc:T.DstColorFactor,blendDst:T.SrcColorFactor,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-4,vertexShader:'attribute float aV;varying float v;varying vec2 u;void main(){u=uv;v=aV;gl_Position=projectionMatrix*viewMatrix*instanceMatrix*vec4(position,1.);}',fragmentShader:'varying float v;varying vec2 u;uniform sampler2D tHu;void main(){vec4 c=texture2D(tHu,u);gl_FragColor=vec4(.5-v*(vec3(.085,.10,.115)*c.r-vec3(.045)*c.g),1.);}'})),NHU);huM.frustumCulled=false;huM.renderOrder=0;huM.instanceMatrix.setUsage(T.DynamicDrawUsage);e.add(huM);let iHu=0;const hAlt=new Float32Array(NHU).fill(99);
+ // sombra blanda justo debajo de los pies del soldado, para que pese sobre la arena
+ const pisa=new T.Mesh(new T.PlaneGeometry(1.25,1.25).rotateX(-Math.PI/2),sueltos({},new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.CustomBlending,blendSrc:T.ZeroFactor,blendDst:T.SrcColorFactor,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-8,vertexShader:'varying vec2 u;void main(){u=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec2 u;void main(){float r=dot(u,u);float s=.42*exp(-r*7.)*(1.-smoothstep(.6,1.,r));gl_FragColor=vec4(1.-s*vec3(1.,.96,.88),1.);}'})));pisa.frustumCulled=false;pisa.renderOrder=0;e.add(pisa);
+ const apoya=(x,z)=>{const d=.35;pisa.position.set(x,alt(x,z)+.012,z);pisa.quaternion.setFromUnitVectors(new V(0,1,0),new V((alt(x-d,z)-alt(x+d,z))/(2*d),1,(alt(x,z-d)-alt(x,z+d))/(2*d)).normalize())};
  const huella=(x,z,g,izq)=>{const h=alt(x,z),d=.12,nx=(alt(x-d,z)-alt(x+d,z))/(2*d),nz=(alt(x,z-d)-alt(x,z+d))/(2*d),n=new V(nx,1,nz).normalize(),q=new T.Quaternion().setFromUnitVectors(new V(0,1,0),n).multiply(new T.Quaternion().setFromAxisAngle(new V(0,1,0),g));huM.setMatrixAt(iHu,new T.Matrix4().compose(new V(x,h+.006,z),q,new V(izq?-1:1,1,1)));aHu.array[iHu]=1;hAlt[iHu]=h;iHu=(iHu+1)%NHU;huM.instanceMatrix.needsUpdate=aHu.needsUpdate=true};
  const borraHuellas=(niv,dt)=>{let c=false;for(let i=0;i<NHU;i++)if(aHu.array[i]>0&&hAlt[i]<niv+.04){aHu.array[i]=Math.max(0,aHu.array[i]-dt*1.2);c=true}if(c)aHu.needsUpdate=true};
  // ---- hora del día ----
@@ -157,7 +160,7 @@ void main(){vec2 p=vec2((u.x-.5)*2.,u.y);float T_=t+fa;p.x+=(texture2D(tL,vec2(p
   const s=sol.shadow.camera;s.left=-22;s.right=22;s.top=N?14:8;s.bottom=N?-14:-7;s.near=1;s.far=140;s.updateProjectionMatrix()}
  // ---- dibujar ----
  const cen=new V(),eyX=new V(),eyY=new V();let tv=0;
- function dibuja(dt,foco){tv+=dt;U.t.value=tv;mar.position.y=U.niv.value;
+ function dibuja(dt,foco){if(foco)apoya(foco.x,foco.z);tv+=dt;U.t.value=tv;mar.position.y=U.niv.value;
   if(sol.castShadow){cen.copy(foco);eyX.crossVectors(new V(0,1,0),dirL).normalize();eyY.crossVectors(dirL,eyX);const px=44/2048,py=(sol.shadow.camera.top-sol.shadow.camera.bottom)/1024,a=cen.dot(eyX),b=cen.dot(eyY);cen.addScaledVector(eyX,Math.round(a/px)*px-a).addScaledVector(eyY,Math.round(b/py)*py-b);sol.target.position.copy(cen);sol.position.copy(cen).addScaledVector(dirL,70);sol.target.updateMatrixWorld()}else{sol.position.copy(dirL).multiplyScalar(70)}
   if(llamas.visible){const k=1+.10*Math.sin(tv*11.3)+.07*Math.sin(tv*17.9+1.2)+.05*Math.sin(tv*29.1);U.fueK.value=k;fogata.intensity=78*k}
   r.info.reset();r.render(e,cam)}

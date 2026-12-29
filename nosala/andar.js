@@ -1,10 +1,17 @@
 // Andar por la playa: obstáculos, agua, pasos sin patinar y cámara detrás. No dibuja; mueve al soldado y a la cámara.
-import {alt,cl,ss,lp} from './terreno.js';
+import {alt,ALTA,cl,ss,lp} from './terreno.js';
 const X0=-32,Z0=-52,C=.25,W=256,H=384;
 // casillas ocupadas: lo que queda entre la rodilla y la cabeza de alguien que anda por ahí
 export function obstaculos(P,I){const g=new Uint8Array(W*H);const pon=(x,y,z)=>{const i=Math.floor((x-X0)/C),j=Math.floor((z-Z0)/C);if(i<0||j<0||i>=W||j>=H)return;const h=y-alt(x,z);if(h>.30&&h<1.75)g[j*W+i]=1};
  for(let t=0;t<I.length;t+=3){const a=I[t]*3,b=I[t+1]*3,c=I[t+2]*3,L=Math.max(Math.hypot(P[b]-P[a],P[b+2]-P[a+2],P[b+1]-P[a+1]),Math.hypot(P[c]-P[a],P[c+2]-P[a+2],P[c+1]-P[a+1]),Math.hypot(P[c]-P[b],P[c+2]-P[b+2],P[c+1]-P[b+1])),n=Math.min(40,Math.ceil(L/.15));for(let i=0;i<=n;i++)for(let j=0;j<=n-i;j++){const u=i/n,v=j/n,w=1-u-v;pon(P[a]*w+P[b]*u+P[c]*v,P[a+1]*w+P[b+1]*u+P[c+1]*v,P[a+2]*w+P[b+2]*u+P[c+2]*v)}}
- return{g,ocupa(x,z,r=.28){for(let j=Math.floor((z-r-Z0)/C);j<=Math.floor((z+r-Z0)/C);j++)for(let i=Math.floor((x-r-X0)/C);i<=Math.floor((x+r-X0)/C);i++){if(i<0||j<0||i>=W||j>=H)return true;if(!g[j*W+i])continue;const qx=cl(x,X0+i*C,X0+(i+1)*C),qz=cl(z,Z0+j*C,Z0+(j+1)*C);if((x-qx)**2+(z-qz)**2<r*r)return true}return false}}}
+ const ob={g,ocupa(x,z,r=.28){for(let j=Math.floor((z-r-Z0)/C);j<=Math.floor((z+r-Z0)/C);j++)for(let i=Math.floor((x-r-X0)/C);i<=Math.floor((x+r-X0)/C);i++){if(i<0||j<0||i>=W||j>=H)return true;if(!g[j*W+i])continue;const qx=cl(x,X0+i*C,X0+(i+1)*C),qz=cl(z,Z0+j*C,Z0+(j+1)*C);if((x-qx)**2+(z-qz)**2<r*r)return true}return false}};
+ // desde cada casilla, por dónde se llega a la arena seca rodeando las cosas: por ahí empuja el agua cuando sube
+ const N=W*H,lejos=new Int32Array(N).fill(-1),cola=new Int32Array(N);let a=0,b=0;const cx=i=>X0+(i%W+.5)*C,cz=i=>Z0+((i/W|0)+.5)*C;const pared=new Uint8Array(N);for(let i=0;i<N;i++){pared[i]=ob.ocupa(cx(i),cz(i),.3)?1:0;if(!pared[i]&&alt(cx(i),cz(i))>ALTA-.35){lejos[i]=0;cola[b++]=i}}
+ const V8=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,1],[1,-1],[-1,-1]];const abre=ciego=>{while(a<b){const i=cola[a++],x=i%W,y=i/W|0;for(const[dx,dy]of V8){const u=x+dx,v=y+dy;if(u<0||v<0||u>=W||v>=H)continue;const j=v*W+u;if(lejos[j]>=0||pared[j]&&!ciego)continue;if(!ciego&&dx&&dy&&(pared[y*W+u]||pared[v*W+x]))continue;lejos[j]=lejos[i]+1;cola[b++]=j}}};abre(false);
+ // los huecos cerrados (dentro del casco) también tienen salida
+ a=0;abre(true);
+ ob.sale=(x,z)=>{const i=cl(Math.floor((x-X0)/C),0,W-1),j=cl(Math.floor((z-Z0)/C),0,H-1);let k=lejos[j*W+i],q=[0,1];for(const[dx,dy]of V8){const u=i+dx,v=j+dy;if(u<0||v<0||u>=W||v>=H)continue;const l=lejos[v*W+u];if(l>=0&&l<k){k=l;q=[X0+(u+.5)*C-x,Z0+(v+.5)*C-z]}}const L=Math.hypot(...q)||1;return[q[0]/L,q[1]/L]};
+ return ob}
 const ang=a=>{a=(a+Math.PI)%(2*Math.PI);return a<0?a+Math.PI:a-Math.PI};
 export function caminante(D,ob,{x=0,z=0,g=0,huella=()=>{}}={}){
  const A=D.clips.andar,R=D.clips.correr,mA=A.perfil.reduce((a,b)=>a+b)/A.n,VA=mA*1.32,VR=2.85*1.12,zA=mA*A.dur,zR=2.85*R.dur;const ap=D.ind.a.andar.apoyo,ar=D.ind.a.correr.apoyo,DF=ar[0][0]/R.n-ap[0][0]/A.n;
@@ -22,7 +29,7 @@ export function caminante(D,ob,{x=0,z=0,g=0,huella=()=>{}}={}){
    // mover, resbalando por los obstáculos
    let mx=Math.sin(s.g)*inst*dt,mz=Math.cos(s.g)*inst*dt;const hon=(x,z)=>niv-alt(x,z)>1.15&&niv-alt(x,z)>h;const no=(x,z)=>ob.ocupa(x,z)&&!ob.ocupa(s.x,s.z)||hon(x,z)||Math.abs(x)>30||z>40||z<-50;
    if(!no(s.x+mx,s.z+mz)){s.x+=mx;s.z+=mz}else if(!no(s.x+mx,s.z))s.x+=mx;else if(!no(s.x,s.z+mz))s.z+=mz;else s.v=Math.min(s.v,.25);
-   if(h>1.05){const e=(h-1.05)*2.2*dt;if(!ob.ocupa(s.x,s.z+e))s.z+=e}
+   if(h>1.05){const e=Math.min(2.4,(h-1.05)*9)*dt,[ux,uz]=ob.sale?ob.sale(s.x,s.z):[0,1];if(!ob.sale&&ob.ocupa(s.x,s.z+e));else{s.x+=ux*e;s.z+=uz*e}}
    const y=alt(s.x,s.z);s.y=lp(s.y,y,1-Math.exp(-dt*18))}};return s}
 export function camara(cam,ob){const c={yaw:Math.PI,pit:.16,dist:3.7,d:3.7,x:0,y:0,z:0,li:false,
  pon(dt,s,niv,al=1.62){const sx=s.x,sy=s.y+al,sz=s.z,k=1-Math.exp(-dt*14),ky=1-Math.exp(-dt*7);if(!c.li){c.x=sx;c.y=sy;c.z=sz;c.li=true}c.x=lp(c.x,sx,k);c.z=lp(c.z,sz,k);c.y=lp(c.y,sy,ky);

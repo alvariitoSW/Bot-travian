@@ -17,10 +17,12 @@ queda, se corrige o se quita; hasta que conteste, sigue valiendo). Léela entera
 `gobierno/archivo/` son **archivo**: se busca en ellos si hace falta; no se leen al empezar ni se actualizan.
 
 ## 1. La meta de ahora
-**Terminar un solo juego: construir Roma, barrio a barrio, en ordenador y sin batallas** (usuario, 28/12: «Construir tu ciudad»). Ahora
-toca una primera partida corta con meta, principio y fin; se cumple cuando él la juega y quiere repetir. La base es `ciudad-pc.html`.
-Batallas, mapa, Politeia, Alejandro, polis y multijugador quedan congelados: no se borran ni se tocan. Si pide algo de eso, se le recuerda
-la meta; si aun así lo quiere ya, manda él.
+**Terminar un solo juego: Nosala** (usuario, 29/12: «Sí, empieza así»). Supervivencia histórica: eres un soldado de
+Alejandro, náufrago en una isla en 325 a.C.; la marea es el reloj, el fuego protege pero ciega. En ordenador, con la cámara detrás. Va por
+etapas y cada una se para si a él no le convence: medir su portátil y pasear; una noche de tres minutos; el día que decide la noche; diez
+minutos con dos finales. Vive en `nosala/`, con motor propio, aparte de la batalla. Pocas cosas, simples y muy bien hechas.
+Construir Roma (`ciudad-pc.html`) queda guardada. Batallas, mapa, Politeia, Alejandro, polis y multijugador siguen congelados: no se borran
+ni se tocan. Si pide algo de eso, se le recuerda la meta; si aun así lo quiere ya, manda él.
 
 ## 2. Cómo se trabaja: cuatro pasos
 1. **El usuario decide** qué se hace.
@@ -58,7 +60,7 @@ enseña una imagen, un vídeo o una página que se abra con un toque. No se le p
 - Nada se queda en un solo sitio: lo hecho se sube a su rama al terminar cada sesión.
 
 ## 8. Organización
-Cuatro ministerios reparten el trabajo, sin votos ni reuniones: **Cerebro** (ciudad, en marcha), **Talleres** (arte, sonido e historia,
+Cuatro ministerios reparten el trabajo, sin votos ni reuniones: **Cerebro** (ciudad, guardada), **Talleres** (arte, sonido e historia,
 cuando se les llama), **Corazón** (batalla, en espera) y **Músculo** (mapa y manejo, en espera). Dentro, los departamentos;
 cada uno tiene su skill, que es su manual. Un departamento solo se abre si sirve a la meta de ahora.
 
