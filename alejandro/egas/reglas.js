@@ -8,11 +8,10 @@ R.TROMPETA = 100;
 R.COSTE = 1.5;                // lo que cuesta cada pregunta
 R.LUG = {
   altar: { n: 'Altar', p: [2, 1] }, escena: { n: 'Escena', p: [-4, 13] }, paso: { n: 'Paso de la guardia', p: [16, 10] },
-  medico: { n: 'El médico', p: [-14, 27.6] }, telas: { n: 'Telas de Sardes', p: [12, 27.6] }, soldados: { n: 'Soldados', p: [31, 26.5] },
+  medico: { n: 'El médico', p: [-18, 26.4] }, telas: { n: 'Telas de Sardes', p: [17.5, 26.6] }, soldados: { n: 'Soldados', p: [24.6, 26.2] },
   parra: { n: 'La parra', p: [-27, 25.5] }, caballos: { n: 'Los caballos', p: [-40.5, 26] }, camino: { n: 'Camino de palacio', p: [43, 26] }, gradas: { n: 'Gradas', p: [-9, -8] },
 };
-R.PARRA = [-29, 23.4];
-R.CITA = { lin: [-26, 27.6], persia: [10, 26.4], solo: [-9, -8] };
+R.PARRA = [-27, 25];
 R.nueva = (v) => ({ v: v || R.CULPABLES[Math.floor(Math.random() * 3)], K: {}, fines: {}, sec: {}, vueltas: 0, victoria: 0 });
 R.dia = () => ({ T: 0, tr: R.TROMPETA, H: {}, W: {}, dicho: {} });
 
@@ -49,7 +48,7 @@ R.SUCESOS = [
   { id: 'caballos', de: 25, a: 40, quien: 'pausanias', p: [-39.5, 25.5], r: 13, t: 'le aprieta la cincha a dos caballos ensillados y le da algo al mozo.', k: 'caballos', suj: 1 },
   { id: 'cita', de: 50, a: 60, quien: 'pausanias', r: 14, k: 'cita', discreto: 1,
     t: { lin: 'Pausanias está con los hermanos de Lincestis. «Después», le dicen. «Después serás el primero de la guardia».', persia: 'Artemas le pone una bolsa de oro en la mano a Pausanias. Él no la abre. «No es por esto», dice.', solo: 'Pausanias se ha sentado solo en las gradas. Ha contado los pasos hasta el altar y ha llorado. No lo espera nadie.' } },
-  { id: 'vino', de: 18, a: 34, quien: 'heromenes', p: [28, 25], r: 12, t: 'Herómenes llena las copas de los soldados y les pregunta a quién seguirían si faltara el rey.', k: 'vino' },
+  { id: 'vino', de: 18, a: 34, quien: 'heromenes', p: [21.6, 25], r: 12, t: 'Herómenes llena las copas de los soldados y les pregunta a quién seguirían si faltara el rey.', k: 'vino' },
 ];
 // ---------- El momento del puñal ----------
 R.LEJOS = 12;

@@ -23,18 +23,18 @@ function camino(de, a) {
 // ---------- gente ----------
 const pers = (id, tipo, x, y, o = {}) => { A[id] = { id, x, y, dir: 0, v: 2.4, cam: [], an: 'quieto', al: 1, ...o }; M.persona(id, tipo); return A[id]; };
 const AM = { hef: 'Hefestión', leo: 'Leonato' };
-const CITAR = v => ({ lin: [-27.5, 26.6], persia: [10.5, 26], solo: [-9, -8] })[v];
+const CITAR = v => ({ lin: [-27.5, 26.6], persia: [16, 26], solo: [-9, -8] })[v];
 function reparto() {
   for (const k in A) M.quita(k); A = {};
   pers('ale', 'alejandro', 3, 7, { v: 5.4 }); pers('hef', 'amigo', 5.5, 6, { v: 4.6, am: 1 }); pers('leo', 'amigo', .8, 5, { v: 4.6, am: 1 });
   const v = P.v, g = (id, x, y, ag = [], o = {}) => pers(id, GENTE[id].tipo, x, y, { k: id, ag, ...o });
   g('pausanias', 9, 9, [[12, -17, 9], [22, -39.5, 25.2], [43, ...CITAR(v)], [63, 15, 8], [88, 13, 7]], { v: 3.2 });
-  g('perdicas', 17, 11.5); g('cleopatra', -6, 5, [[60, 25, 24]]); g('neoptolemo', -3, 13.5); g('critobulo', -14, 28); g('mozo', -41.5, 27.6); g('veterano', 31, 28);
-  g('heromenes', 40, 25, [[12, 28, 25.6], ...(v === 'lin' ? [[38, -26, 27.8], [63, 28, 25.6]] : [])], { v: 2.9 }); g('artemas', 12.4, 28.3);
-  pers('arrabeo', 'noble', 41, 24, { ag: [[12, 27, 27.4], ...(v === 'lin' ? [[38, -24.5, 26.4], [63, 27, 27.4]] : [])], v: 2.9 });
-  g('filipo', 45, 26, [[71, 25, 25.2]], { v: 2.6, fuera: 1 });
-  [[32.5, 26.6], [29.6, 28.4], [33.4, 28]].forEach((p, i) => pers('s' + i, 'guardia', ...p)); pers('g0', 'guardia', 19, 9); pers('g1', 'guardia', -19, 9);
-  pers('c0', 'caballo', -43.5, 25); pers('c1', 'caballo', -43.5, 28);
+  g('perdicas', 17, 11.5); g('cleopatra', -2.4, 7.6, [[60, 20, 14]]); g('neoptolemo', .5, 13.2); g('critobulo', -18, 27.6); g('mozo', -38.6, 27.6); g('veterano', 24.8, 28.2);
+  g('heromenes', 40, 25, [[12, 21.6, 25], ...(v === 'lin' ? [[38, -26, 27.8], [63, 21.6, 25]] : [])], { v: 2.9 }); g('artemas', 17.6, 28);
+  pers('arrabeo', 'noble', 41, 24, { ag: [[12, 21.8, 26.8], ...(v === 'lin' ? [[38, -24.5, 26.4], [63, 21.8, 26.8]] : [])], v: 2.9 });
+  g('filipo', 45, 26, [[71, 24, 23.8]], { v: 2.6, fuera: 1 });
+  [[23.2, 27.4], [26.4, 28.4], [26, 26.8]].forEach((p, i) => pers('s' + i, 'guardia', ...p)); pers('g0', 'guardia', 19, 9); pers('g1', 'guardia', -19, 9);
+  pers('c0', 'caballo', -41.4, 25.2); pers('c1', 'caballo', -40.6, 28.6);
   [[-34, 24], [-6, 27], [4, 24.5], [20, 27.5], [-19.6, 24.2], [38, 28]].forEach((p, i) => pers('v' + i, i % 3 == 1 ? 'mujer' : 'vecino', ...p, { vaga: 1, casa: p, v: 1.3, t: i * 2 }));
   for (const k in D.H) aplica(k);
 }
@@ -57,7 +57,7 @@ function paso_(dt) {
     if (fase === 'dia' && a.ag) { const n = a.ag.filter(e => e[0] <= D.T).length; if (n !== a.ni) { a.ni = n; if (n) { a.fuera = 0; ir(a, a.ag[n - 1][1], a.ag[n - 1][2]); } } }
     if (a.vaga && !a.cam.length && (a.t -= dt) < 0) { a.t = 3 + Math.random() * 6; ir(a, a.casa[0] + (Math.random() - .5) * 18, 24 + Math.random() * 4.5); }
     mueve(a, dt); }
-  if (fase === 'dia') { sucesos(); if (D.T >= D.tr - 14 && !D.aviso) { D.aviso = 1; suena(2); toast('La procesión se acerca. Entrará en el teatro en cuanto suene la trompeta.'); } if (D.T >= D.tr) escena(); }
+  if (fase === 'dia') { sucesos(); if (D.T >= D.tr - 18 && !D.aviso) { D.aviso = 1; rapido = false; pinta(); suena(2); toast('La procesión se acerca. Vuelve al teatro: tu padre entrará en cuanto suene la trompeta, y tienes que estar cerca.', 9000); } if (D.T >= D.tr) escena(); }
 }
 // aunque el aparato vaya a tirones, la gente anda a su velocidad: pasos de una décima como mucho
 function anda_(s, f) { while (s > 1e-4 && fase === f) { const q = Math.min(s, .1); paso_(q); s -= q; } }
@@ -108,7 +108,7 @@ function tocaGente(a) {
 }
 function persigue(dt) { if (!dest || fase !== 'dia') return; const a = A.ale; if (dist(a, dest) < 2.4) { const q = dest; dest = null; a.cam = []; habla(q); return; } if ((a.rt -= dt) <= 0) { a.rt = .5; ir(a, dest.x, dest.y); if (!a.cam.length) dest = null; } }
 function manda(k) { mando = mando === k ? null : k; if (mando) { ponVista('arriba'); $('toast').hidden = true; } pinta(); }
-function ponVista(v) { vista = v; manual = null; zoom = 1; if (v === 'cerca') mando = null; pinta(); }
+let vioArr = 0; function ponVista(v) { vista = v; manual = null; zoom = 1; if (v === 'cerca') mando = null; else if (innerWidth < 800 && !vioArr) { vioArr = 1; toast('Arrastra para ver el resto de la ciudad. Solo se ve a la gente que tenéis cerca tú o tus amigos.', 6500); } pinta(); }
 let MAR = null; function marca(p, q) { MAR = { p, t: 1.4, q }; }
 // ---------- pantalla ----------
 function pinta() {
@@ -118,14 +118,14 @@ function pinta() {
   $('orden').hidden = !(dia && mando); if (mando) $('orden').textContent = `El tiempo se ha parado. Toca adónde va ${AM[mando]}, o a quién sigue.${innerWidth < 800 ? ' Arrastra para ver el resto.' : ''}`;
   document.body.dataset.vista = vista; document.body.dataset.mando = mando || '';
 }
-const ET = new Map(); function etiqueta(id, txt, cl, f) { let e = ET.get(id); if (!e) { e = document.createElement('button'); e.className = 'et ' + cl; e.tabIndex = -1; e.onclick = ev => { const m = ev.detail ? enPunto(ev.clientX, ev.clientY, 15) : null; m ? tocaGente(m) : f(); }; $('ets').append(e); ET.set(id, e); } if (e.textContent !== txt) e.textContent = txt; return e; }
+const ET = new Map(); function etiqueta(id, txt, cl, f) { let e = ET.get(id); if (!e) { e = document.createElement('button'); e.className = 'et ' + cl; e.tabIndex = -1; e.onclick = ev => { const m = ev.detail ? enPunto(ev.clientX, ev.clientY, 15) : null; m ? tocaGente(m) : f(); }; $('ets').append(e); ET.set(id, e); } if (e.textContent !== txt) { e.textContent = txt; e.hidden = false; e.an = e.offsetWidth; } return e; }
 function etiquetas() {
-  for (const e of ET.values()) e.hidden = true; if (fase !== 'dia') return; const W = innerWidth, H = innerHeight, put = (e, x, y) => { if (x < 6 || y < 60 || x > W - 6 || y > H - 40) return; e.hidden = false; e.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-100%)`; };
+  for (const e of ET.values()) e.hidden = true; if (fase !== 'dia') return; const W = innerWidth, H = innerHeight, put = (e, x, y) => { if (x < 6 || y < 60 || x > W - 6 || y > H - 40) return; const m = (e.an || 80) / 2 + 5; x = Math.max(m, Math.min(W - m, x)); e.hidden = false; e.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-100%)`; };
   const puestas = []; { const a = A.ale, e = etiqueta('yo', 'Tú', 'yo', () => mando ? tocaGente(a) : 0), [x, y] = M.aPantalla(a.x, a.y, M.altura(a.x, a.y) + 2.3); puestas.push([x, y]); put(e, x, y); }
   for (const k in A) { const a = A[k]; if (!(a.k || a.am) || a.al < .5 || a.fuera) continue; if (a.am && dist(a, A.ale) < 9 && (vista === 'cerca' || a.sigue === 'ale')) continue; const e = etiqueta('p' + k, a.am ? AM[k] : GENTE[a.k].n, a.am ? 'am' : 'ge', () => tocaGente(A[k])); let [x, y] = M.aPantalla(a.x, a.y, M.altura(a.x, a.y) + 2.3); for (const q of puestas) if (Math.abs(q[0] - x) < 84 && Math.abs(q[1] - y) < 26) y = q[1] - 27; puestas.push([x, y]); put(e, x, y); }
   if (vista === 'arriba') for (const k in R.LUG) { const l = R.LUG[k], e = etiqueta('l' + k, l.n, 'lu', () => tocaSuelo(...l.p)); let [x, y] = M.aPantalla(...l.p, 0); y += 30; const pisa = () => puestas.some(q => Math.abs(q[0] - x) < 88 && Math.abs(q[1] - y) < 26); for (let i = 0; i < 2 && pisa(); i++) y += 26; if (pisa()) continue; puestas.push([x, y]); put(e, x, y); }
 }
-function reloj() { const u = Math.min(1, D.T / D.tr), S = $('sol'); S.style.left = 6 + u * 88 + '%'; S.style.top = 24 - Math.sin(u * 1.45) * 20 + 'px'; const q = D.tr - D.T; $('hora').textContent = q > 75 ? 'Amanece' : q > 45 ? 'Primera hora' : q > 28 ? 'Media mañana' : q > 14 ? 'Falta poco' : 'Ya vienen'; $('ui').classList.toggle('prisa', q < 14); }
+function reloj() { const u = Math.min(1, D.T / D.tr), S = $('sol'); S.style.left = 6 + u * 88 + '%'; S.style.top = 24 - Math.sin(u * 1.45) * 20 + 'px'; const q = D.tr - D.T; $('hora').textContent = q > 75 ? 'Amanece' : q > 45 ? 'Primera hora' : q > 28 ? 'Media mañana' : q > 18 ? 'Falta poco' : 'Ya vienen'; $('ui').classList.toggle('prisa', q < 18); }
 // ---------- cámara ----------
 function camara(dt) {
   const est = innerWidth < 800; let o;
@@ -151,7 +151,7 @@ const di = async (s, ms) => { $('sub').textContent = s; $('sub').hidden = false;
 async function escena() {
   if (fase !== 'dia') return; fase = 'escena'; interl = null; mando = null; dest = null; rapido = false; $('hoja').hidden = true; $('toast').hidden = true; pinta(); suena(3);
   const K = A.filipo, U = A.pausanias, yo = A.ale; yo.cam = []; for (const k of ['hef', 'leo']) { A[k].sigue = null; A[k].cam = []; }
-  objetivo = { ...lejos(9), x: 9 }; K.fuera = 0; if (dp(K, [25, 25.2]) > 8) { K.x = 25; K.y = 25; } K.ag = U.ag = null; for (const k in A) if (A[k].ag) A[k].ag = null;
+  objetivo = { ...lejos(9), x: 9 }; K.fuera = 0; if (dp(K, [24, 23.8]) > 8) { K.x = 24; K.y = 23.8; } K.ag = U.ag = null; for (const k in A) if (A[k].ag) A[k].ag = null;
   publico(); if (D.H.canto) await di('Neoptólemo ha cantado tres himnos. Ahora sí, suena la trompeta.'); else await di('Suena la trompeta. Pasan los doce dioses, y detrás, tu padre.');
   await anda('filipo', 20, 13, 4); objetivo = lejos();
   if (D.H.guardia) { anda('pausanias', 6, 4.5, 3); anda('perdicas', 6, 0, 3); anda('g0', 8, 2, 3); } else if (D.H.apartado) { anda('perdicas', 13, 9, 3); anda('pausanias', 14.5, 8.4, 3); } else anda('pausanias', 13, 7, 4);
@@ -163,9 +163,9 @@ async function escena() {
   else if (D.H.apartado) { await di('Perdicas le abre la capa a Pausanias. El puñal cae al suelo.'); await di('En las gradas nadie se entera. Tu padre, sí. Te busca con la mirada.'); }
   else if (D.H.guardia) { await anda('pausanias', 4.2, 3, 8); K.an = 'tumbado'; K.cam = []; golpe(); await di('El más cercano era él. Un paso, y el puñal entra entre las costillas.'); await di('Los guardias se le echan encima. Lo tienen, vivo.'); }
   else {
-    U.v = 7; ir(U, 6.5, 4); await espera(650); U.cam = []; x = await elige('Pausanias echa a correr', 'Lleva el puñal en la mano. Tu padre no lo ha visto.', R.opciones(D, cerca, dist(yo, K)), { cl: 'grave' });
+    { const e = innerWidth < 800; objetivo = { x: e ? 7 : 11, y: e ? -1 : 4, w: e ? 17 : 32, h: e ? 27 : 20 }; } U.v = 5; ir(U, 6.5, 4); await espera(650); U.cam = []; x = await elige('Pausanias echa a correr', 'Lleva el puñal en la mano. Tu padre no lo ha visto.', R.opciones(D, cerca, dist(yo, K)), { cl: 'grave' });
   }
-  res = R.golpe(D, x, cerca); Object.assign(D, { rey: res.rey, pau: res.pau, yo: res.yo });
+  if (x) objetivo = lejos(); res = R.golpe(D, x, cerca); Object.assign(D, { rey: res.rey, pau: res.pau, yo: res.yo });
   if (x) await pelea(x, res);
   $('sub').hidden = true; if (res.yo === 'muerto') return rompe('El puñal entra hasta el mango. Oyes a tu padre decir tu nombre. No hay ningún médico.');
   await espera(500); asamblea();
@@ -179,7 +179,7 @@ async function pelea(x, r) {
   await anda('pausanias', 4.1, 2.9, 7); golpe(); K.an = 'tumbado'; K.cam = [];
   if (r.rey === 'herido') { anda('critobulo', 4, 3.6, 5); await di('El puñal entra, pero no donde iba. Critóbulo tapa la herida con las dos manos. El rey respira.'); } else await di(x === 'grita' ? 'Se ha girado, y aun así el puñal entra. Tu padre cae junto al altar.' : 'Tu padre cae junto al altar. No dice nada.');
   if (x === 'amigo') { await di(`${r.quien} derriba a Pausanias antes de que dé tres pasos. Está vivo.`); return; }
-  objetivo = { ...lejos(), x: -26, y: 19 }; U.v = 7.5; U.cam = []; U.x = Math.min(U.x, -14); U.y = 9; if (x === 'parra') { yo.x = -21; yo.y = 13; ir(yo, R.PARRA[0] + 1.5, R.PARRA[1] + 1); } await anda('pausanias', ...R.PARRA, 7); U.an = 'tumbado'; U.cam = [];
+  objetivo = { x: -26, y: 24.5, w: innerWidth < 800 ? 14 : 26, h: innerWidth < 800 ? 22 : 16 }; U.v = 7.5; U.cam = []; U.x = Math.min(U.x, -14); U.y = 9; if (x === 'parra') { yo.x = -21; yo.y = 13; ir(yo, R.PARRA[0] + 1.5, R.PARRA[1] + 1); } await anda('pausanias', ...R.PARRA, 7); U.an = 'tumbado'; U.cam = [];
   if (r.pau === 'preso') await di(x === 'parra' ? 'Se le engancha el pie en la parra. Cuando levanta la cabeza, estás tú delante.' : `Se le engancha el pie en la parra. ${r.quien} ya estaba allí, y le pone la rodilla en la espalda. Está vivo.`);
   else { A.perdicas.x = -20; A.perdicas.y = 14; await anda('perdicas', R.PARRA[0] + 1, R.PARRA[1] - .5, 7); golpe(); await di('Se le engancha el pie en la parra. Perdicas llega primero y no pregunta. Pausanias ya no dirá nada.'); }
 }
@@ -237,7 +237,7 @@ async function amanece(nueva_) {
   await negro(1); $('fin').hidden = true; $('hoja').hidden = true; $('sub').hidden = true; fase = 'vaso'; if (!nueva_ && P.vueltas) { await negro(0); await atras(); await negro(1); }
   $('cine').hidden = true; D = R.dia(); P.vueltas++; guarda(); vista = 'cerca'; mando = null; objetivo = null; manual = null; rapido = false; zoom = 1; reparto(); D.T = 0; for (const k of ['hef', 'leo']) { A[k].sigue = 'ale'; A[k].ord = 'Contigo'; }
   A.filipo.fuera = 1; Object.assign(camp, { x: 3, y: 6, w: 50, h: 50 }); fase = 'charla'; pinta(); reloj(); $('ui').hidden = false; VB.loop = true; VB.volume = .5; VB.muted = mudo; VB.play().catch(() => {}); await negro(0);
-  if (P.vueltas === 1) await elige('Vuelve a amanecer', ['Has visto morir a tu padre. Y ahora es otra vez la mañana de la boda, y él está vivo.', 'Tienes hasta que suene la trompeta. Averigua quién empuja a Pausanias y decide cómo acaba esta historia.', 'Si sale mal, la vasija se rompe y vuelves aquí. Lo que aprendas no se te olvida.'], [{ id: 1, t: 'Empezar la mañana' }], { sub: 'Eres Alejandro. Tienes veinte años.' });
+  if (P.vueltas === 1) await elige('Vuelve a amanecer', ['Has visto morir a tu padre. Y ahora es otra vez la mañana de la boda, y él está vivo.', 'Tienes hasta que suene la trompeta. Averigua quién empuja a Pausanias y decide cómo acaba esta historia.', 'Empieza por tu hermana Cleopatra: está a tu lado y conoce a todo el mundo. En el cuaderno tienes los hilos por seguir.', 'Si sale mal, la vasija se rompe y vuelves aquí. Lo que aprendas no se te olvida.'], [{ id: 1, t: 'Empezar la mañana' }], { sub: 'Eres Alejandro. Tienes veinte años.' });
   else toast(`Amanece otra vez. Es la mañana número ${P.vueltas}. Nadie más se acuerda.`, 5000);
   fase = 'dia'; pinta(); if (P.vueltas === 1) toast('Toca el suelo para andar y a la gente para hablar. Tus amigos van contigo hasta que los mandes.', 9000);
 }
