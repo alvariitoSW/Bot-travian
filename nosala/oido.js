@@ -1,8 +1,8 @@
 // Pone sonido a la noche: traduce los sucesos de partida.js a ruidos, y lleva el viento, el mar, los fuegos, los grillos y el latido.
-import {ruidos} from './ruidos.js';import {HABLAN} from './voces.js';import {alt,cl,ss,lp} from './terreno.js';const {hypot,min,max,random}=Math;
+import {ruidos} from './ruidos.js';import {sumaMar} from './ruidos-mar.js';import {alRaso} from './cielo-reglas.js';import {pasos} from './pasos.js';import {RUIDO} from './ciego.js';import {HABLAN} from './voces.js';import {alt,cl,ss,lp} from './terreno.js';const {hypot,min,max,random}=Math;
 // sin voces, él no dice palabras: resuella, gruñe o ruge, y lo dicho se lee
 const SIN={quien:['aliento',1.35,1.3],carnero:['aliento',1.15,1.1],tuno:['rugido',.78,.7],nadie_e:['dolor',.62,.8],nadie:null};
-export function oido(so,M,P){const SR=24000,lz=so.R??=so.suma(ruidos(SR),SR),luego=[];let tL=0,gr=0,susto=0,ac=null,ta=0;
+export function oido(so,M,P,Q=null){const SR=24000,lz=so.R??=so.suma(ruidos(SR),SR),mar=Q&&sumaMar(so),pie=pasos(so,M),luego=[];let tS=3,tL=0,gr=0,susto=0,ac=null,ta=0;
  const en=(n,o,k={})=>{if(!HABLAN&&n in SIN){const q=SIN[n];if(!q)return;n=q[0];k={tono:q[1],vol:q[2],...k}}return so.pon(n,o?{x:o.x,y:o.y??alt(o.x,o.z)+1,z:o.z,...k}:k)},cab=()=>P.N.cabeza(),de=(s,f)=>luego.push([s,f]);
  const A={
   pisada:q=>en('pisada',q,{vol:(q.v>3?1.25:q.v>1?.9:.6)*(q.calla?.22:1),tono:q.v>3?1.12:1}),para:()=>{en('aliento',cab(),{vol:.8});if(random()<.6)de(.5,()=>en('lengua',cab()))},
@@ -15,15 +15,19 @@ export function oido(so,M,P){const SR=24000,lz=so.R??=so.suma(ruidos(SR),SR),lue
   quema:q=>{en('llamarada',q,{vol:.8});en('dolor',cab(),{tono:1.12});susto=1},harto_fuego:()=>en('rugido',cab(),{tono:1.15,vol:.7}),saca:()=>en('madera',null),guarda:()=>en('madera',null,{tono:.85}),sienta:()=>de(.9,()=>en('suelta',null,{vol:.4})),
   fin:q=>{if(q.f==='mata'){en('rugido',cab(),{tono:.82});de(2.7,()=>en('mazazo',P.N.c,{vol:1.3,tono:.85}))}else if(q.f==='despena'){en('rugido',cab(),{tono:1.1});de(3.3,()=>{en('mazazo',{x:P.N.c.x,y:0,z:P.N.c.z},{tono:.7});en('agua',{x:P.N.c.x,y:0,z:P.N.c.z},{vol:4,tono:.5})})}else if(q.f==='muere')en('muere',null)}};
  let tuno=-9;
- return{huella(x,z,v,agach){const c=M.camino(x,z)<.9;so.pon(v>2?'corre':'paso',{vol:(c?.8:.55)*(agach?.36:1),tono:(c?1:.84)*(agach?.9:1)});if(!c&&!agach)en('rasca',null,{vol:v>2?1:.6})},
+ return{
+  /** el trueno: llega de donde cayó el rayo, y cuanto más lejos, más bajo y más sordo */
+  trueno(q){const p=M.cam.position,u=cl((q.d-420)/540),l=hypot(q.x-p.x,q.z-p.z)||1;so.pon('trueno',{x:p.x+(q.x-p.x)/l*60,y:p.y+30,z:p.z+(q.z-p.z)/l*60,vol:lp(1.25,.8,u),tono:lp(1.1,.86,u)})},
+  tira(){if(mar){mar.lluvia(0,.4);mar.temporal(0,.4)}lz.grillos?.(0,.3)},
+  huella(x,z,v,agach,izq){{const N=P.N,C=N?.c,d=C&&C.hp>0?hypot(C.x-x,C.z-z):99,ra=agach?RUIDO.agach:v>4.2?RUIDO.esprinta:v>2.1?RUIDO.corre:RUIDO.anda;/* suben según lo cerca que está de oírlos: así se aprende qué suena y qué no */pie(x,z,{v,agach,izq,mojado:Q?.mojado||0,oye:ss(2.6,.9,d/ra)*(N?.fin?0:1)})}},
   paso(ev,dt,cam){const N=P.N,C=N.c,J=N.j,f=ev.some(q=>q.t==='harto');if(f)tuno=N.t+1;for(const q of ev)A[q.t]?.(q);for(let i=luego.length;i--;)if((luego[i][0]-=dt)<=0)luego.splice(i,1)[0][1]();
    // el brazo corta el aire antes de llegar: es el aviso
    if(C.acto!==ac){ac=C.acto;ta=ac==='manotazo'?.62:ac==='machaca'?.85:0}if(ta&&C.at>ta){ta=0;en('zumba',{x:C.x+Math.sin(C.g)*2,y:alt(C.x,C.z)+2,z:C.z+Math.cos(C.g)*2},{tono:C.acto==='machaca'?.75:1})}
    // tensar el arco cruje
    if(P.apunta&&P.mano==='arco'&&!P.oT)en('tensa',null);P.oT=P.apunta&&P.mano==='arco';
    const p=M.cam.position,d=hypot(C.x-J.x,C.z-J.z),fr=N.frente(p.x,p.z),b=M.borde(p.x,p.z);so.oyente(p.x,p.y,p.z,cam.yaw);let F=null,fd=1e9;for(const q of N.fuegos()){const e=hypot(q.x-p.x,q.z-p.z)-(q.tipo==='hoguera'?2:0);if(e<fd){fd=e;F=q}}
-   so.ambiente({fuego:F?(F.tipo==='hoguera'?.72:.34):0,...(F?{fx:F.x,fy:alt(F.x,F.z)+(F.tipo==='mano'?1.5:.4),fz:F.z}:{}),dia:0,alba:0,nube:0,mar:lp(.46,.10,ss(4,45,b)),viento:.10+.85*fr,tension:N.fin?0:cl(N.tension*1.05-.12)});
+   so.ambiente({fuego:F?(F.tipo==='hoguera'?.72:.34):0,...(F?{fx:F.x,fy:alt(F.x,F.z)+(F.tipo==='mano'?1.5:.4),fz:F.z}:{}),dia:0,alba:0,nube:0,mar:lp(.46,.10,ss(4,45,b)),viento:Q?.38+.5*max(fr,Q.tapa()):.10+.85*fr,tension:N.fin?0:cl(N.tension*1.05-.12)});
    // los grillos callan cuando anda cerca o ha pasado algo gordo
-   susto=max(0,susto-dt*.16);const g=C.hp<=0?1:cl(ss(15,27,d)*(1-1.6*susto)*(1-.6*fr)*(C.hum==='furia'?.2:C.hum==='acecha'?.6*ss(24,34,d):1));gr+=(g-gr)*(1-Math.exp(-dt*(g<gr?7:.55)));lz.grillos(gr);
+   susto=max(0,susto-dt*.16);const g=C.hp<=0?1:cl(ss(15,27,d)*(1-1.6*susto)*(1-.6*fr)*(C.hum==='furia'?.2:C.hum==='acecha'?.6*ss(24,34,d):1));if(Q){const r=alRaso(hypot(p.x-M.arb.pies[0][0],p.z-M.arb.pies[0][1]));mar.lluvia(Q.agua*lp(.55,1,r),.5);mar.temporal(.22*Q.agua+.5*Q.tapa(),.6);/* la lluvia sisea en las ascuas */if(F&&(tS-=dt)<=0){tS=3+5*random();en('apaga',F,{vol:.10+.10*random(),tono:1.2+.3*random()})}}gr+=((Q?0:g)-gr)*(1-Math.exp(-dt*(g<gr?7:.55)));lz.grillos(gr);
    // el corazón
    const k=N.fin?0:max(J.vida===1?.55:0,C.hp>0&&C.hum!=='ronda'?ss(20,5,d):C.hp>0?.7*ss(11,4,d):0);if(k>.08&&(tL-=dt)<=0){tL=lp(1.05,.52,k);so.pon('latido',{vol:.5+1.6*k})}}}}

@@ -1,20 +1,22 @@
 // El Ciego: qué oye, qué se cree y qué hace; y qué le pasa al soldado. No dibuja ni suena: deja «sucesos» para quien pinte y quien suene.
 // Corre igual en Node, donde se prueba con miles de noches (test/nosala-ciego.test.mjs). Diseño: /mnt/project-files/nosala/etapa2/CIEGO.md
 // Regla de la casa: no hace trampa. Nunca sabe dónde estás, solo dónde sonó algo; y lo que oye es lo que tú has hecho.
-import {cl,ss,lp} from './terreno.js';
+import {cl,ss,lp} from './terreno.js';import {llama,TEA_AGUA} from './cielo-reglas.js';
 const {hypot,atan2,sin,cos,PI,abs,min,max,exp,floor}=Math;export const ang=a=>{a=(a+PI)%(2*PI);return a<0?a+PI:a-PI};
 export const VIDAS=3,FLECHAS=5,AGUANTE=7,AIRE=8,TEA=80;
 /** hasta dónde llega el miedo al fuego, en metros: la hoguera, la antorcha en la mano y la clavada en el suelo */
 export const MIEDO={hoguera:8,mano:6.4,suelo:6};
 /** alcance en metros de cada ruido, sin viento */
-export const RUIDO={agach:5,anda:14,corre:30,jadeo:10,piedra:24,roca:22,clava:20,cuerda:16,conchas:17,voz:38,silbo:36,grito:26,crepita:8};
+export const RUIDO={agach:5,anda:14,corre:30,esprinta:40,jadeo:10,piedra:24,roca:22,clava:20,cuerda:16,conchas:17,voz:38,silbo:36,grito:26,crepita:8};
 /** segundos de cada gesto suyo y momento del golpe: los mismos que los de datos/ciclope.json (lo vigila la prueba) */
 export const ACTO={oye:[2.5,0],pregunta:[2.6,0],nadie:[3.6,0],ruge:[3,1.04],manotazo:[2.08,1],machaca:[2.2,1.2],coge_roca:[2.4,1],lanza:[1.58,.67],herido:[1.5,.04],cae:[4,2.7],despena:[3.2,0],quema:[1.5,.04]};
 /** cuánto daño hace una flecha y cuánto tarda en arrancársela. Mientras se la arranca se tapa la cara: otra ahí le da en el brazo. Con cinco seguidas no cae; hay que esperar, o recoger alguna */
 export const HERIDA={cabeza:2,cuerpo:.5,tapado:.3,saca:1.05,cubre:.2,malo:3};
 const VEL={anda:1.3,tantea:.78,furia:4.8,huye:2.3,escapa:3.3},VID=7,ALC=3.7,BR=2.75;
+/** cielo (solo si hay tormenta): tapa() 0..1 lo que no se oye por la lluvia y el trueno · agua(x,z) 0..1 cuánto llueve ahí · trueno() segundos que lleva sonando, o −1.
+ *  Con agua, la hierba mojada calla y el camino chapotea; el fuego encoge y la antorcha dura poco; y él, cuando truena, levanta la cara hacia el mar: es su padre */
 /** mundo: alt, borde(x,z) metros hasta el acantilado, camino(x,z), mata(x,z) −1..1, racha(x,z) 0..1, CIR [[x,z,r]], ARB, CUR */
-export function ciego({mundo:W,semilla=1,dureza=1,ini=[4,14],arco=null,hoguera=null,aguante:AGU=AGUANTE,aire:AIR=AIRE}={}){
+export function ciego({mundo:W,semilla=1,dureza=1,ini=[4,14],arco=null,hoguera=null,aguante:AGU=AGUANTE,aire:AIR=AIRE,cielo:Q=null}={}){
  let s_=(semilla*2654435761)>>>0||1;const az=()=>{s_^=s_<<13;s_>>>=0;s_^=s_>>>17;s_^=s_<<5;s_>>>=0;return s_/4294967296},en=(a,b)=>a+(b-a)*az();
  const[AX,AZ]=W.ARB;
  const N={AIR,t:0,fin:null,suc:[],ondas:[],vola:[],puestas:[],tension:0,
@@ -29,11 +31,12 @@ export function ciego({mundo:W,semilla=1,dureza=1,ini=[4,14],arco=null,hoguera=n
  N.hog=hoguera&&{x:hoguera[0],z:hoguera[1],tipo:'hoguera'};N.tea=null;// N.tea = la antorcha clavada en el suelo {x,z,q}
  N.fuegos=()=>{const L=[];if(N.hog)L.push(N.hog);if(J.tea>0)L.push({x:J.x,z:J.z,tipo:'mano'});if(N.tea)L.push(N.tea);return L};
  /** el fuego que más cerca le queda, y cuánto se ha metido en su corro (>0 = dentro) */
- const quema=(x,z,m=0)=>{let b=null;for(const f of N.fuegos()){const d=hypot(f.x-x,f.z-z),k=MIEDO[f.tipo]+m-d;if(k>0&&(!b||k>b.k))b={f,k,d}}return b};N.quema=quema;
+ const corro=f=>MIEDO[f.tipo]*(Q&&f.tipo==='hoguera'?llama(Q.agua(f.x,f.z)):1);N.corro=corro;
+ const quema=(x,z,m=0)=>{let b=null;for(const f of N.fuegos()){const d=hypot(f.x-x,f.z-z),k=corro(f)+m-d;if(k>0&&(!b||k>b.k))b={f,k,d}}return b};N.quema=quema;
  // ---- viento ----
  /** fuerza del frente en un punto, 0..1: entra de golpe y se va despacio */
  N.frente=(x,z)=>{const u=V.s-(x*W.VIE[0]+z*W.VIE[1]);return V.f*ss(-7,3,u)*ss(58,34,u)};
- const racha=W.racha||N.frente;
+ const racha=Q?(x,z)=>max(N.frente(x,z),Q.tapa()):W.racha||N.frente,llueve=(x,z)=>Q?Q.agua(x,z):0;let tru=-1;N.racha=racha;
  // ---- ruido ----
  /** algo suena en (x,z) y llega a R metros. mio=false: lo ha hecho él y no se engaña a sí mismo */
  const suena=N.suena=(x,z,R,tipo,o={})=>{const r=racha(x,z),A=R*(1-.80*r);N.ondas.push({x,z,R:A,t:N.t,tipo});di('onda',{x,z,R:A,tipo});if(C.hp<=0||N.fin==='despena')return 0;
@@ -47,7 +50,7 @@ export function ciego({mundo:W,semilla=1,dureza=1,ini=[4,14],arco=null,hoguera=n
  const libre=(x,z,q=.95)=>{for(const[a,b,R]of W.CIR)if((x-a)**2+(z-b)**2<(R*.8+q)**2)return false;return true};
  const RUEDA=[0,.35,-.35,.7,-.7,1.05,-1.05,1.45,-1.45,1.9,-1.9];
  const gira=(a,w,dt)=>{const d=ang(a-C.g);C.g=ang(C.g+cl(d,-w*dt,w*dt));return abs(d)};
- const anda=(dt,tx,tz,v,{clip='anda',ciegas=false}={})=>{{const q=C.hp>0&&!(C.valor>0)&&quema(tx,tz,1.6);if(q){const{f}=q,a=atan2(C.x-f.x,C.z-f.z)+.45*C.lado,R=MIEDO[f.tipo]+2;tx=f.x+sin(a)*R;tz=f.z+cos(a)*R;C.corro=.4}}const d=hypot(tx-C.x,tz-C.z);C.clip=clip;if(d<.25){C.v=max(0,C.v-dt*3);return d}const a0=atan2(tx-C.x,tz-C.z);let a=null;const dn=libre(C.x,C.z,.8);
+ const anda=(dt,tx,tz,v,{clip='anda',ciegas=false}={})=>{{const q=C.hp>0&&!(C.valor>0)&&quema(tx,tz,1.6);if(q){const{f}=q,a=atan2(C.x-f.x,C.z-f.z)+.45*C.lado,R=corro(f)+2;tx=f.x+sin(a)*R;tz=f.z+cos(a)*R;C.corro=.4}}const d=hypot(tx-C.x,tz-C.z);C.clip=clip;if(d<.25){C.v=max(0,C.v-dt*3);return d}const a0=atan2(tx-C.x,tz-C.z);let a=null;const dn=libre(C.x,C.z,.8);
   for(const r of RUEDA){const b=a0+r*C.lado,X=C.x+sin(b)*1.5,Z=C.z+cos(b)*1.5;if(dn&&!libre(X,Z))continue;if(!ciegas&&W.borde(X,Z)<6.5&&W.borde(X,Z)<W.borde(C.x,C.z))continue;a=b;if(abs(r)>.1)C.lado=Math.sign(r*C.lado);break}
   if(a===null){C.v=max(0,C.v-dt*4);C.atasco+=dt;return d}
   const f=gira(a,ciegas?1.9:1.15,dt),me=v*cl(1.25-f*1.1,.12,1);C.v+=cl(me-C.v,-dt*(ciegas?1.6:2.4),dt*(ciegas?1.5:1.1));C.x+=sin(C.g)*C.v*dt;C.z+=cos(C.g)*C.v*dt;C.atasco=max(0,C.atasco-dt);return d};
@@ -100,7 +103,7 @@ export function ciego({mundo:W,semilla=1,dureza=1,ini=[4,14],arco=null,hoguera=n
  const palpa=()=>{if(J.inv>0||J.caido>0)return;const m=N.mano(),d=dist(C,J);if(C.clip==='tantea'&&hypot(m.x-J.x,m.z-J.z)<(N.callado()?.5:.85)||d<(N.callado()?.95:1.25)){C.cree={x:J.x,z:J.z,t:N.t,r:0,tipo:'toca'};C.alarma=1.1;C.calla=false;di('toca');if(C.hum!=='furia'){humor('furia');C.furia=en(8,11);C.puede=true}acto('manotazo',{pronto:true})}};
  // ---- gestos ----
  const G_={
-  oye(dt,t){para(dt);if(C.hum!=='ronda')gira(hacia(C,C.cree),.5,dt);if(C.nuevo&&t>.9&&C.hum!=='ronda'){C.nuevo=false;C.acto=null}},
+  oye(dt,t){para(dt);if(C.dato?.mar)gira(atan2(-W.VIE[0],-W.VIE[1]),1.1,dt);else if(C.hum!=='ronda')gira(hacia(C,C.cree),.5,dt);if(C.nuevo&&t>.9&&C.hum!=='ronda'){C.nuevo=false;C.acto=null}},
   pregunta(dt){para(dt);gira(hacia(C,C.cree),.5,dt)},
   // «Nadie». Se queda clavado: la última vez que lo oyó perdió el ojo
   nadie(dt){para(dt);C.nuevo=false},
@@ -132,8 +135,8 @@ export function ciego({mundo:W,semilla=1,dureza=1,ini=[4,14],arco=null,hoguera=n
   N.vola=N.vola.filter(p=>!p.fin||p.fin==='clavada')};
  // ---- lo que hace el soldado (la página le dice dónde está; la marcha, el cuerpo) ----
  /** un pie en el suelo: v en m/s */
- N.pisa=(x,z,v,agach)=>{const h=max(0,W.mata(x,z)),c=W.camino(x,z)<1.1?.82:1;suena(x,z,RUIDO[agach?'agach':v>2.1?'corre':'anda']*(1+.42*h)*c,agach?'agach':v>2.1?'corre':'anda')};
- N.puede={correr:()=>J.aguante>.2&&J.caido<=0};
+ N.pisa=(x,z,v,agach)=>{const h=max(0,W.mata(x,z)),a=llueve(x,z),c=W.camino(x,z)<1.1?lp(.82,1.12,a):1;suena(x,z,RUIDO[agach?'agach':v>4.2?'esprinta':v>2.1?'corre':'anda']*(1+lp(.42,-.12,a)*h)*c,agach?'agach':v>2.1?'corre':'anda')};
+ N.puede={correr:()=>J.aguante>.2&&J.caido<=0,/* cada zancada larga gasta por dos y media: es para salir de un apuro */esprintar:()=>{if(J.aguante<.9)J.sinA=true;else if(J.aguante>AGU*.4)J.sinA=false;return!J.sinA&&J.caido<=0}};
  N.tira=(x,y,z,vx,vy,vz)=>{if(!J.piedras||J.caido>0||N.fin)return false;J.piedras--;N.vola.push({tipo:'piedra',x,y,z,x0:x,z0:z,vx,vy,vz,t:0});di('tira');return true};
  N.dispara=(x,y,z,vx,vy,vz)=>{if(!J.arco||!J.flechas||J.caido>0||N.fin)return false;J.flechas--;N.cuentas.flechas++;N.vola.push({tipo:'flecha',x,y,z,x0:x,z0:z,vx,vy,vz,t:0});di('cuerda');suena(x,z,RUIDO.cuerda,'cuerda');return true};
  /** «Nadie» */
@@ -155,10 +158,12 @@ export function ciego({mundo:W,semilla=1,dureza=1,ini=[4,14],arco=null,hoguera=n
   V.sig-=dt;if(V.f>0){V.s+=V.vel*dt;if(V.s>150){V.f=0;V.sig=en(3.5,8.5)}}else if(V.sig<=0){V.s=-105;V.f=1;V.vel=en(12,15);di('racha')}
   J.inv=max(0,J.inv-dt);J.caido=max(0,J.caido-dt);J.quieto=J.v<.25?J.quieto+dt:0;
   if(J.agach&&J.quieto>.4)J.aire=min(AIR+.01,J.aire+dt);else J.aire=max(0,J.aire-dt*2.5);if(J.aire>AIR){J.aire=0;J.quieto=0;di('suelta_aire');suena(J.x,J.z,RUIDO.jadeo*.8,'jadeo')}
-  if(J.v>2.1)J.aguante=max(0,J.aguante-dt);else J.aguante=min(AGU,J.aguante+dt*(J.v<.3?1.5:.8));if(J.aguante<.6)J.jadea=1;else if(J.aguante>AGU*.55)J.jadea=0;J.tj=max(0,J.tj-dt);
+  if(J.v>2.1)J.aguante=max(0,J.aguante-dt*(J.v>4.2?2.5:1));else J.aguante=min(AGU,J.aguante+dt*(J.v<.3?1.5:.8));if(J.aguante<.6)J.jadea=1;else if(J.aguante>AGU*.55)J.jadea=0;J.tj=max(0,J.tj-dt);
   // la antorcha se gasta; con la racha encima, el doble. Y crepita: él la oye venir
-  if(J.tea>0){J.tea-=dt*(1+1.2*racha(J.x,J.z));if((N.tcr=(N.tcr||0)-dt)<=0){N.tcr=en(1.1,2.2);suena(J.x,J.z,RUIDO.crepita,'crepita')}if(J.tea<=0){J.tea=0;di('apaga',{x:J.x,z:J.z})}}if(N.tea&&(N.tea.q-=dt*(1+1.2*racha(N.tea.x,N.tea.z)))<=0){di('apaga',{x:N.tea.x,z:N.tea.z});N.tea=null}
+  if(J.tea>0){J.tea-=dt*(1+1.2*racha(J.x,J.z)+TEA_AGUA*llueve(J.x,J.z));if((N.tcr=(N.tcr||0)-dt)<=0){N.tcr=en(1.1,2.2);suena(J.x,J.z,RUIDO.crepita,'crepita')}if(J.tea<=0){J.tea=0;di('apaga',{x:J.x,z:J.z})}}if(N.tea&&(N.tea.q-=dt*(1+1.2*racha(N.tea.x,N.tea.z)+TEA_AGUA*llueve(N.tea.x,N.tea.z)))<=0){di('apaga',{x:N.tea.x,z:N.tea.z});N.tea=null}
   if((J.jadea||J.tj>0||J.vida===1&&J.quieto<2.5)&&!N.fin&&!N.callado()&&(N.tJ=(N.tJ||0)-dt)<=0){N.tJ=1.25;suena(J.x,J.z,RUIDO.jadeo*(J.vida===1?1.15:1)*(J.agach?.7:1),'jadeo');di('jadeo')}
+  // el trueno: si andaba de ronda, se para y levanta la cara hacia el mar
+  if(Q){const u=Q.trueno();if(u>=0&&(tru<0||u<tru)){di('trueno');if(C.hp>0&&C.hum==='ronda'&&(!C.acto||C.dato?.rut))acto('oye',{mar:true})}tru=u}
   // ---- él ----
   C.th=(C.th||0)+dt;C.duro=max(0,C.duro-dt);C.sordo=max(0,C.sordo-dt);C.barre+=dt*2*PI/3;C.alarma=max(0,C.alarma-dt*(C.hum==='furia'?0:C.hum==='busca'?.018:C.hum==='acecha'?.035:.055));
   C.valor=max(0,(C.valor||0)-dt);C.huye=max(0,(C.huye||0)-dt);C.corro=max(0,(C.corro||0)-dt);C.sustos=max(0,(C.sustos||0)-dt*.06);

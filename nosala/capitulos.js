@@ -7,7 +7,9 @@ export const CAPS={
  orilla:{nombre:'La orilla',linea:'',det:.6,sitio:(c,E)=>loma({calidad:c,lugar:'cala',hora:HORAS[(E?.vueltas||0)%HORAS.length],semilla:1+(E?.vueltas||0),fuego:true}),crea:orilla},
  tarde:{nombre:'La tarde',linea:'El camino sube hasta un árbol.',sitio:c=>loma({calidad:c,fuego:true}),crea:tarde},
  noche:{nombre:'La noche',linea:'',sitio:c=>loma({calidad:c,noche:true}),crea:noche},
+ temporal:{nombre:'La noche de tormenta',linea:'El mar viene a por él.',sigue:'alba',sitio:c=>loma({calidad:c,noche:true}),crea:X=>noche(X,{tormenta:true})},
  alba:{nombre:'El alba',linea:'Amanece.',det:.6,sitio:c=>loma({calidad:c,lugar:'cala',hora:'alba'}),crea:alba}};
-export const ORDEN=Object.keys(CAPS);
+// la de tormenta no va en la fila: sale sola cuando el mar te devuelve, y se puede elegir en la portada
+export const ORDEN=Object.keys(CAPS).filter(n=>n!=='temporal'),MOMENTOS=Object.keys(CAPS);
 // pruebas sueltas: se eligen en la portada y no tocan la partida
 export const PRUEBAS=['lanza'];CAPS.lanza={nombre:'Prueba: la primera lanza',linea:'',prueba:true,sitio:c=>loma({calidad:c}),crea:lanza_};
