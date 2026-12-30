@@ -145,16 +145,21 @@ export function cuerpo(B,{x=0,z=0,g=0,alt=()=>0,vida=.12}={}){const E=B.E,L=new 
     // la pierna que se queda atrás y no llega levanta más el talón, como cualquiera: gira el pie sobre la bola
     const R_=(p.L1+p.L2)*.9985;{const top=p.on===1?.55*cl((Math.hypot(s.vx,s.vz)-.25)/.4):0,S=p.S[1],b=[0,0,0];let ta=p.ta*Math.exp(-dt*13);qrot(b,0,G,p.f*4,C[p.f*3]-S[0],C[p.f*3+1]-S[1],C[p.f*3+2]-S[2]);qrot(w3,0,G,p.f*4,0,0,1);const fl=Math.hypot(w3[0],w3[2])||1,fx=w3[0]/fl,fz=w3[2]/fl,at=-(b[0]*fx+b[2]*fz),ar=b[1],ux=tx-X[p.u*3],uy=ty-X[p.u*3+1],uz=tz-X[p.u*3+2],ade=ux*fx+uz*fz,lad2=ux*ux+uz*uz-ade*ade,largo=a=>{const c=Math.cos(a),n=Math.sin(a);return Math.sqrt(lad2+(ade+at+(-at*c+ar*n))**2+(uy-ar+(ar*c+at*n))**2)};
      if(top>0&&ade<0&&largo(ta)>R_){let lo=ta,hi=Math.max(ta,top);if(largo(hi)>R_)lo=hi;else for(let i=0;i<9;i++){const m=(lo+hi)/2;if(largo(m)>R_)lo=m;else hi=m}ta=lo}
-     p.ta=ta<.002?0:ta;if(p.ta){const c=Math.cos(p.ta),n=Math.sin(p.ta),da=at*(1-c)+ar*n,du=ar*(c-1)+at*n;tx+=fx*da;tz+=fz*da;ty+=du;qmul(G,p.f*4,qeje(fz,0,-fx,p.ta),0,G,p.f*4);qnor(G,p.f*4);p.t=[tx,ty,tz]}}
+     /* el talón se despega deprisa, pero no de golpe */ta=Math.min(ta,p.ta+14*dt);p.ta=ta<.002?0:ta;if(p.ta){const c=Math.cos(p.ta),n=Math.sin(p.ta),da=at*(1-c)+ar*n,du=ar*(c-1)+at*n;tx+=fx*da;tz+=fz*da;ty+=du;qmul(G,p.f*4,qeje(fz,0,-fx,p.ta),0,G,p.f*4);qnor(G,p.f*4);p.t=[tx,ty,tz]}}
     // ¿sigue sin llegar? entonces baja la cadera
     {let b=9;for(let i=0;i<3;i++){const S=p.S[i];qrot(v3,0,G,p.f*4,S[0]-C[p.f*3],S[1]-C[p.f*3+1],S[2]-C[p.f*3+2]);b=Math.min(b,ty+v3[1]-(alt(s.x+tx+v3[0],s.z+tz+v3[2])-s.ys))}p.hb=b}
     const dx=tx-X[p.u*3],dz=tz-X[p.u*3+2],h=Math.sqrt(Math.max(.01,R_*R_-dx*dx-dz*dz)),falta=ty+h-X[p.u*3+1];if((p.on>=0||s.con===0)&&falta<pide)pide=falta}
   // andando siempre hay un pie en el suelo: si al pasar de un trozo a otro quedan los dos en el aire, baja entero hasta que uno pise
   {const f=Math.max(0,Math.min(PI[0].hb,PI[1].hb)-.003)*(s.ges?0:1-cl((Math.max(Math.hypot(s.vx,s.vz),Math.hypot(s.svx,s.svz))-1.75)/.5));s.fl=Math.min(f,(s.fl||0)+(f-(s.fl||0))*(1-Math.exp(-dt*28)));if(s.fl>.0005){for(let j=0;j<NJ;j++)X[j*3+1]-=s.fl;for(const p of PI)p.t[1]-=s.fl}}
   pide=Math.max(-.28,pide);{const y=Y(pide<s.baja?.045:.09),e=Math.exp(-y*dt),x_=s.baja-pide,j=s.bajav+x_*y;s.baja=pide+e*(x_+j*dt);s.bajav=e*(s.bajav-j*y*dt)}if(Math.abs(s.baja)>1e-5)for(let j=0;j<NJ;j++)X[j*3+1]+=s.baja;
-  for(const p of PI){const S0=X[p.u*3],S1=X[p.u*3+1],S2=X[p.u*3+2];let vx=p.t[0]-S0,vy=p.t[1]-S1,vz=p.t[2]-S2,d=Math.hypot(vx,vy,vz)||1;const D=Math.min(d,(p.L1+p.L2)*.9988);vx/=d;vy/=d;vz/=d;
+  for(const p of PI){const S0=X[p.u*3],S1=X[p.u*3+1],S2=X[p.u*3+2];let vx=p.t[0]-S0,vy=p.t[1]-S1,vz=p.t[2]-S2,d=Math.hypot(vx,vy,vz)||1;let D=Math.min(d,(p.L1+p.L2)*.9988);
+    // la rodilla de la pierna que va por el aire no se abre ni se dobla de golpe (una persona no pasa de unos 900 grados por segundo)
+    {const A_=p.L1*p.L1+p.L2*p.L2,B_=2*p.L1*p.L2,fi=Math.acos(Math.max(-1,Math.min(1,(D*D-A_)/B_)));let f=fi;if(p.fi!==undefined&&p.on<0&&!s.ges){const m=12*dt;f=Math.max(p.fi-m*1,Math.min(p.fi+m,fi));if(f!==fi)D=Math.min(Math.sqrt(A_+B_*Math.cos(f)),(p.L1+p.L2)*.9988)}p.fi=f}vx/=d;vy/=d;vz/=d;
     // la rodilla dobla hacia donde doblaba el actor
     const o=[0,0,0];qrot(o,0,qde(p.n,[vx,vy,vz]),0,...p.o);
+    // …y no se le va de un lado a otro en un cuadro: con la pierna casi estirada, o al pasar de un movimiento a otro, esa dirección se vuelve loca. Gira como mucho a 10 radianes por segundo
+    if(p.oa){qrot(w3,0,G,0,...p.oa);const q=w3[0]*vx+w3[1]*vy+w3[2]*vz;w3[0]-=vx*q;w3[1]-=vy*q;w3[2]-=vz*q;nor(w3);const x=vy*w3[2]-vz*w3[1],y=vz*w3[0]-vx*w3[2],z=vx*w3[1]-vy*w3[0],g_=Math.atan2(o[0]*x+o[1]*y+o[2]*z,o[0]*w3[0]+o[1]*w3[1]+o[2]*w3[2]),mx=10*dt;if(Math.abs(g_)>mx){const c=Math.cos(mx),n=Math.sin(mx)*Math.sign(g_);o[0]=w3[0]*c+x*n;o[1]=w3[1]*c+y*n;o[2]=w3[2]*c+z*n}}
+    {const h=[-G[0],-G[1],-G[2],G[3]];p.oa=[0,0,0];qrot(p.oa,0,h,0,o[0],o[1],o[2])}
     const a=(p.L1*p.L1-p.L2*p.L2+D*D)/(2*D),h=Math.sqrt(Math.max(p.L1*p.L1-a*a,1e-8)),e0=S0+vx*a+o[0]*h,e1=S1+vy*a+o[1]*h,e2=S2+vz*a+o[2]*h,q0=S0+vx*D,q1=S1+vy*D,q2=S2+vz*D;
     qrot(v3,0,G,p.u*4,...p.a);gira(p.u,[...v3],[e0-S0,e1-S1,e2-S2]);qrot(v3,0,G,p.r*4,...p.b);gira(p.r,[...v3],[q0-e0,q1-e1,q2-e2]);X[p.r*3]=e0;X[p.r*3+1]=e1;X[p.r*3+2]=e2;X[p.f*3]=q0;X[p.f*3+1]=q1;X[p.f*3+2]=q2;
     // dónde ha quedado cada punto de la suela, para el cuadro siguiente
