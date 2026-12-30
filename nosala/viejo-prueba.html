@@ -1,13 +1,14 @@
-<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><style>html,body{margin:0;background:#050404;overflow:hidden}canvas{display:block;width:100vw;height:100vh}#d{position:fixed;left:0;right:0;bottom:5vh;text-align:center;color:#f3e7d2;font:17px Georgia,serif;text-shadow:0 1px 5px #000}</style><canvas id=c></canvas><div id=d></div>
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><style>html,body{margin:0;background:#050404;overflow:hidden}canvas{display:block;width:100vw;height:100vh}#voz{position:fixed;left:0;right:0;top:21vh;padding:0 24px;text-align:center;text-wrap:balance;color:#e9eefb;font:italic clamp(24px,3.1vw,40px)/1.5 Georgia,serif;text-shadow:0 1px 9px rgba(4,8,18,.95),0 0 2px rgba(4,8,18,.9)}</style><canvas id=c></canvas><div id=voz></div>
 <script>addEventListener('error',e=>window.__f=String(e.message));addEventListener('unhandledrejection',e=>window.__f=String(e.reason&&e.reason.stack||e.reason))</script>
 <script type=importmap>{"imports":{"three":"/_g/npm/node_modules/three/build/three.module.js"}}</script>
 <script type=module>import {crea} from './motor.js';import {loma} from './loma.js';import {lumbre} from './lumbre.js';import {viejo} from './viejo.js';import {cuento} from './cuento.js';import {alt} from './terreno.js';
 // banco de pruebas del viejo y su cuento. ?ocaso=1 tarde · ?ver=1 lo cuenta entero, con su reloj · M.cu(s) avanza el cuento s segundos sin dibujar
 const q=new URLSearchParams(location.search),lee=async f=>{const r=await fetch('datos/'+f);if(!r.ok)throw new Error('falta '+f);return r.arrayBuffer()},M=window.M=await crea({canvas:document.getElementById('c'),lee,ancho:innerWidth,alto:innerHeight,sitio:loma({calidad:+(q.get('c')||.6),noche:!q.get('ocaso'),fuego:true})});
 const H=M.HOGUERA,lu=lumbre({...M,luces:M.luces}),so=await M.soldado();lu.hoguera(...H);M.alt=alt;const S=[H[0]+1.75,H[1]-.15],gS=Math.atan2(H[0]-S[0],H[1]-S[1]),vi=M.vi=await viejo(M,lee);let t=0,clip='sentado',Q=null;const foco={x:H[0]-1.95,y:alt(H[0]-1.95,H[1]+.25),z:H[1]+.25};
-const di=(a,ms)=>{document.getElementById('d').textContent=a};if(so?.o)so.o.visible=false;
+const di=(a,ms)=>{document.getElementById('voz').textContent=a};if(so?.o)so.o.visible=false;
 M.vive=(dt,k=clip,tt=null)=>{t+=dt;clip=k;lu.pon(t,{rh:.2,ra:.2});vi.pon(dt,{x:S[0],z:S[1],g:gS,clip:k,t:tt})};
-M.cu=s=>{Q??=cuento({M,so:null,viejo:vi,di});let f=0;for(let k=0;k<s-1e-6&&!f;k+=1/20){M.vive(1/20,'cuenta');f=Q.paso(1/20)}return f};M.Q=()=>Q;
+M.cu=s=>{Q??=cuento({M,so:null,viejo:vi,di});let f=0;for(let k=0;k<s-1e-6&&!f;k+=1/20){M.vive(1/20,'cuenta');f=Q.paso(1/20)}return f};M.Q=()=>Q;M.va=s=>{const f=M.cu(s-(M.rel||0));M.rel=s;return f};   // M.va(s): hasta el segundo s del cuento
+
 // cámara a d metros de la cara, a az grados a su izquierda
 M.cara=(d=.7,az=20,al=.02,fov=30)=>{const{p,d:f}=vi.cara(),a=Math.atan2(f.x,f.z)+az*Math.PI/180;M.cam.fov=fov;M.cam.updateProjectionMatrix();M.cam.position.set(p.x+Math.sin(a)*d,p.y+al,p.z+Math.cos(a)*d);M.cam.lookAt(p.x,p.y-.035,p.z)};
 M.lejos=(d=2.6,az=20,h=.9,fov=40)=>{const a=gS+az*Math.PI/180;M.cam.fov=fov;M.cam.updateProjectionMatrix();M.cam.position.set(S[0]+Math.sin(a)*d,alt(...S)+h,S[1]+Math.cos(a)*d);M.cam.lookAt(S[0],alt(...S)+.38,S[1])};

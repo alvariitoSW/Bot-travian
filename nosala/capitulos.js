@@ -1,9 +1,9 @@
-// Los capítulos de la primera parte, en orden. sitio(calidad) dice qué se carga; crea, qué se juega. «linea» se lee mientras carga.
+// Los capítulos de la primera parte, en orden. sitio(calidad) dice qué se carga; crea, qué se juega; det, hasta dónde puede subir la hierba. «linea» se lee mientras carga.
 import {loma} from './loma.js';import {barco} from './barco.js';import {tormenta} from './tormenta.js';import {orilla} from './cap-orilla.js';import {tarde} from './cap-tarde.js';import {noche} from './cap-noche.js';import {alba} from './cap-alba.js';
 export const CAPS={
  tormenta:{nombre:'La tormenta',linea:'325 a. C. Una nave de Nearco, camino de Persia.',sitio:c=>barco({calidad:c}),crea:tormenta},
- orilla:{nombre:'La orilla',linea:'',sitio:c=>loma({calidad:c,lugar:'cala',hora:'manana',fuego:true}),crea:orilla},
+ orilla:{nombre:'La orilla',linea:'',det:.6,sitio:c=>loma({calidad:c,lugar:'cala',hora:'manana',fuego:true}),crea:orilla},
  tarde:{nombre:'La tarde',linea:'El camino sube a un árbol.',sitio:c=>loma({calidad:c,fuego:true}),crea:tarde},
  noche:{nombre:'La noche',linea:'',sitio:c=>loma({calidad:c,noche:true}),crea:noche},
- alba:{nombre:'El alba',linea:'Amanece.',sitio:c=>loma({calidad:c,lugar:'cala',hora:'alba'}),crea:alba}};
+ alba:{nombre:'El alba',linea:'Amanece.',det:.6,sitio:c=>loma({calidad:c,lugar:'cala',hora:'alba'}),crea:alba}};
 export const ORDEN=Object.keys(CAPS);

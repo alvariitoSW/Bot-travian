@@ -2,19 +2,20 @@
 //   derecho: arrastrar = mirar · toque = usar · dos toques = silbar o contestar · mantener = apuntar, soltar = tirar · hacia abajo = agacharse · hacia arriba = levantarse o tablilla
 //   ordenador: W A S D y Mayúsculas · ratón, mirar · clic o E, usar · F, dos toques · botón derecho, mantener · C, abajo · M, arriba · B, la capa
 // quien = {activo(), toque(px,py)→algo o nada, doble(), abajo(), arriba(), agacha(), tablilla(), capa(), mantiene(si)→bool, gira(dx,dy), pausa()}; lo que falte, no hace nada
+// los tiempos salen de la hora del propio dedo (timeStamp): si el aparato va a tirones, un toque sigue siendo un toque
 const {hypot,abs,max}=Math,$=i=>document.getElementById(i),ya=()=>performance.now();export const vibra=n=>{try{navigator.vibrate?.(n)}catch{}};
 export function manos(cv,quien){const TE={};let D=null,palo=null,ap=false,uT=0,uK=null,rat=0;const h=(n,...a)=>quien[n]?.(...a),pun=(x,y)=>[x/innerWidth*2-1,1-y/innerHeight*2];
  const gira=(dx,dy,k)=>{rat=ya();h('gira',dx*.0026*k,dy*.0022*k)};
- const toque=(x=innerWidth/2,y=innerHeight/2)=>{const t=ya();if(t-uT<340&&!uK){uT=0;h('doble');return}uT=t;uK=h('toque',...pun(x,y));if(uK)vibra(8)},mant=v=>{if(v===ap)return;ap=v?h('mantiene',true)!==false:(h('mantiene',false),false);if(ap)vibra(14)};
+ const toque=(x=innerWidth/2,y=innerHeight/2,t=ya())=>{if(t-uT<340&&!uK){uT=0;h('doble');return}uT=t;uK=h('toque',...pun(x,y));if(uK)vibra(8)},mant=v=>{if(v===ap)return;ap=v?h('mantiene',true)!==false:(h('mantiene',false),false);if(ap)vibra(14)};
  cv.addEventListener('pointerdown',e=>{if(!h('activo'))return;const tac=e.pointerType==='touch';if(!tac&&document.pointerLockElement!==cv)try{cv.requestPointerLock?.()?.catch?.(()=>{})}catch{}
   try{cv.setPointerCapture(e.pointerId)}catch{}if(!tac&&e.button===2){mant(true);return}
-  if(tac&&e.clientX<innerWidth*.44&&!palo){palo={id:e.pointerId,x:e.clientX,y:e.clientY,dx:0,dy:0,t:ya(),m:0};return}
-  if(!D){const d=D={id:e.pointerId,x0:e.clientX,y0:e.clientY,x:e.clientX,y:e.clientY,t:ya(),gx:0,gy:0,m:false,ap:false,tac};if(tac)d.r=setTimeout(()=>{if(D===d&&!d.m){mant(true);d.ap=ap}},230)}});
+  if(tac&&e.clientX<innerWidth*.44&&!palo){palo={id:e.pointerId,x:e.clientX,y:e.clientY,dx:0,dy:0,t:e.timeStamp,m:0};return}
+  if(!D){const d=D={id:e.pointerId,x0:e.clientX,y0:e.clientY,x:e.clientX,y:e.clientY,t:e.timeStamp,gx:0,gy:0,m:false,ap:false,tac};if(tac)d.r=setTimeout(()=>{if(D===d&&!d.m){mant(true);d.ap=ap}},230)}});
  addEventListener('pointermove',e=>{if(!h('activo'))return;if(document.pointerLockElement===cv&&e.pointerType!=='touch'){gira(e.movementX,e.movementY,.8);if(D)D.lk=true;return}
   if(palo&&e.pointerId===palo.id){palo.dx=e.clientX-palo.x;palo.dy=e.clientY-palo.y;const l=hypot(palo.dx,palo.dy);palo.m=max(palo.m,l);if(palo.m>9){const p=$('pal'),k=max(1,l/48);p.hidden=false;p.style.left=palo.x+'px';p.style.top=palo.y+'px';p.firstElementChild.style.transform=`translate(${palo.dx/k}px,${palo.dy/k}px)`}}
   else if(D&&e.pointerId===D.id){if(!D.m&&hypot(e.clientX-D.x0,e.clientY-D.y0)>(D.tac?11:5))D.m=true;if(D.m||D.ap){const dx=e.clientX-D.x,dy=e.clientY-D.y;D.gx+=dx;D.gy+=dy;gira(dx,dy,D.tac?1.75:1)}D.x=e.clientX;D.y=e.clientY}});
- const suelta=(e,no)=>{if(e.pointerType!=='touch'&&e.button===2){mant(false);return}if(palo?.id===e.pointerId){const p=palo;palo=null;$('pal').hidden=true;if(!no&&p.m<9&&ya()-p.t<260)toque(e.clientX,e.clientY)}
-  if(D?.id===e.pointerId){const d=D,t=ya()-d.t,dx=e.clientX-d.x0,dy=e.clientY-d.y0;D=null;clearTimeout(d.r);if(d.ap){mant(false);return}if(no)return;if(!d.m||d.lk){if(t<320)toque(d.lk?innerWidth/2:e.clientX,d.lk?innerHeight/2:e.clientY)}
+ const suelta=(e,no)=>{if(e.pointerType!=='touch'&&e.button===2){mant(false);return}if(palo?.id===e.pointerId){const p=palo;palo=null;$('pal').hidden=true;if(!no&&p.m<12&&e.timeStamp-p.t<320)toque(e.clientX,e.clientY,e.timeStamp)}
+  if(D?.id===e.pointerId){const d=D,t=e.timeStamp-d.t,dx=e.clientX-d.x0,dy=e.clientY-d.y0;D=null;clearTimeout(d.r);if(d.ap){mant(false);return}if(no)return;if(!d.m||d.lk){if(t<320)toque(d.lk?innerWidth/2:e.clientX,d.lk?innerHeight/2:e.clientY,e.timeStamp)}
    // un gesto rápido no debe mover la vista: se deshace lo girado
    else if(d.tac&&t<300&&abs(dy)>52&&abs(dy)>1.6*abs(dx)){gira(-d.gx,-d.gy,1.75);rat=0;vibra(6);dy>0?h('abajo'):h('arriba')}}};
  addEventListener('pointerup',e=>suelta(e,false));addEventListener('pointercancel',e=>suelta(e,true));cv.addEventListener('contextmenu',e=>e.preventDefault());
