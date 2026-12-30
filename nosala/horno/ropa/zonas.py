@@ -10,11 +10,12 @@ def rui(p,f,s=0):
             for c in(0,1):r=r+az(i[:,0]+a,i[:,1]+b,i[:,2]+c)*(u[:,0] if a else 1-u[:,0])*(u[:,1] if b else 1-u[:,1])*(u[:,2] if c else 1-u[:,2])
     return r
 fbm=lambda p,f,s=0,o=3:sum(rui(p,f*2.1**k,s+k)*.5**k for k in range(o))/sum(.5**k for k in range(o))
+linea=lambda ax,zf:np.where(zf>-53,np.interp(zf,[-52,-40,-32,-28,-19,-7,2,8,16],[-24,-23,-11,4,18,33,52,66,74])-3*np.exp(-(ax/10)**2)*(zf>16),np.where(zf>-104,14+(-62-zf)*-.2,-96.))
 def zonas(X,N):# X en metros, N normal: devuelve cuánto hay de pelo, barba y ceja en cada punto, y las medidas
     q=loc(X);xs,y,zf=q[:,0],q[:,1],q[:,2];ax=np.abs(xs);nl=np.stack([N@ej,N@up,N@fr],1);fre=ss(-.1,.3,nl[:,2]);o=(rui(X,55,6)-.5)*9+(rui(X,190,7)-.5)*7
     ore=np.exp(-((zf+92)/22)**2-((y+22)/38)**2)*(ax>60)
-    # la frente: entradas a los lados y un pico bajo en el centro, irregular
-    raya=68-3.5*np.exp(-(ax/9)**2)+5*np.exp(-((ax-34)/11)**2)-ss(40,60,ax)*8;hl=np.where(zf>-40,raya+ss(50,66,ax)*-20,raya);cue=-78+ss(-60,-150,zf)*-18;lin=np.where(zf>-62,hl,np.where(zf>-104,14+(-62-zf)*-.2,cue));pel=ss(-5,6,y-lin+o)*(ore<.35)
+    # nacimiento del pelo, medido en la lámina: frente, entrada de la sien, patilla, por encima de la oreja y nuca
+    lin=linea(ax,zf);pel=ss(-5,6,y-lin+o)*(ore<.35)
     lab=np.exp(-(ax/25.5)**6-np.abs((y+71)/9)**4)*fre
     big=ss(-50,-56,y)*ss(34,27,ax)*ss(-67,-62,y)*(1-.75*np.exp(-(ax/3.2)**2))*fre           # bigote, con el surco del centro más ralo
     men=ss(-78,-86,y)*ss(44,32,ax)*fre;mos=np.exp(-(ax/6)**2-((y+82)/4)**2)*fre*.8

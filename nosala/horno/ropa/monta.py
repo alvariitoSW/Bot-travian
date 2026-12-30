@@ -24,14 +24,20 @@ def mete(nom,P,N,W_,caras,uv,reg):
             q.append(key[k])
         # la diagonal corta: dobla mejor
         a,b=P[f[0]]-P[f[2]],P[f[1]]-P[f[3]];T+=[[q[0],q[1],q[2]],[q[0],q[2],q[3]]] if a@a<b@b else [[q[0],q[1],q[3]],[q[1],q[2],q[3]]]
-    ix=np.array(ix);PZ.append((nom,P[ix],N[ix],W_[ix],np.array(U)/LAD,np.array(T),np.full(len(ix),reg),FI[ix]*(reg==4),SO['aov'][ix],PAR[ix]))
+    ix=np.array(ix);PZ.append((nom,P[ix],N[ix],W_[ix],np.array(U)/(LC if reg==5 else LAD),np.array(T),np.full(len(ix),reg),FI[ix]*(reg in(4,5)),SO['aov'][ix],PAR[ix]))
 def lados(nom,m,reg):
     f=F[m];mete(nom,PL,NL,WB,np.vstack([f,ESP[f][:,::-1]]),np.concatenate([UN[m],UN[m][:,::-1]]),reg)
 r=lambda *k:np.isin(REG,[NR.index(q) for q in k]);ym=PL[F].mean(1)[:,1]
 tb=((P0[F].mean(1)-Ca[hn.index('upperarm01.L')])@nor(Ca[hn.index('lowerarm01.L')]-Ca[hn.index('upperarm01.L')]))/np.linalg.norm(Ca[hn.index('lowerarm01.L')]-Ca[hn.index('upperarm01.L')])
 lados('hombros',r('brazo')&(tb>.02)&(tb<=.33),0);lados('brazos',r('brazo')&(tb>.33),0);lados('manos',r('mano'),1);lados('muslos',r('pierna')&(ym>.455)&(ym<.745),2);lados('caderas',r('pierna')&(ym>=.745)&(ym<.86),2);lados('espinillas',r('pierna')&(ym<=.455),2);lados('pies',r('pie'),3)
-LF=_l(PC[F].mean(1));or_=(np.abs(LF[:,0])>69)&(LF[:,2]<-62)&(LF[:,2]>-122)&(np.abs(LF[:,1]+16)<40)
-q=r('cara','nucai','nucad')&~tapa[F].all(1)&~or_;mete('cara',PL,NL,WB,F[q],UN[q],4);q=r('orejas')|r('cara')&or_&~tapa[F].all(1);mete('orejas',PL,NL,WB,F[q],UN[q],4)
+OL_,OR_=cab['l'][:3],cab['r'][:3];LF=_l(PC[F].mean(1));or_=(np.abs(LF[:,0])>69)&(LF[:,2]<-62)&(LF[:,2]>-122)&(np.abs(LF[:,1]+16)<40)
+# la sien y la frente siguen un poco por debajo del pelo: donde la melena clarea se ve piel, no un hueco. Esas caras no tienen sitio en la hoja: copian, en espejo, el de sus vecinas
+from scipy.spatial import cKDTree as _KD;_fc=r('cara');_u={int(v):UN[f,k] for f in np.where(_fc)[0] for k,v in enumerate(F[f])};_kv=np.array(sorted(_u));_kv=_kv[(_l(PC[_kv])[:,2]>-95)&(np.abs(_l(PC[_kv])[:,0])<90)];_kt=_KD(PC[_kv]);fal=(REG==-1)&(LF[:,1]>0)&(LF[:,2]>-88)&(PC[F].mean(1)[:,1]>1.4);UN=UN.astype(float).copy()
+for f in np.where(fal)[0]:
+    for k,v in enumerate(F[f]):
+        if int(v) in _u:UN[f,k]=_u[int(v)]
+        else:p_=PC[v];c_=PC[_kv[_kt.query(p_)[1]]];UN[f,k]=_u[int(_kv[_kt.query(p_+2*(c_-p_))[1]])]
+print('sien bajo el pelo',fal.sum());q=(_fc|fal)&~tapa[F].all(1)&~or_;mete('cara',PL,NL,WB,F[q],UN[q],5);q=r('nucai','nucad')&~tapa[F].all(1)&~or_;mete('nuca',PL,NL,WB,F[q],UN[q],4);q=r('orejas');_c=LF-np.where(LF[:,:1]>0,_l(OL_[None]),_l(OR_[None]));q&=_c[:,2]>1.0;print('párpado por dentro',q.sum());mete('ojos',PL,NL,WB,F[q],UN[q],4);q=r('cara')&or_&~tapa[F].all(1);mete('orejas',PL,NL,WB,F[q],UN[q],5)
 # el cuello y el pecho que deja ver la boca de la túnica, y un dedo más por debajo de la tela
 q=r('pecho');q&=(niv(PL[F].reshape(-1,3)).reshape(-1,4).min(1)<.16)|(PL[F][:,:,1].min(1)>1.462);mete('pecho',PL,NL,WB,F[q],UN[q],4)
 # ---- los ojos: casquetes con la córnea abombada; su sitio en milímetros va en la hoja (u,v) y el dibujo lo hace el sombreador ----
@@ -44,12 +50,12 @@ for O_ in(OL,OR):
     for j in range(len(an)-2):
         for k in range(nt):a_=1+j*nt+k;b_=1+j*nt+(k+1)%nt;T+=[[a_,a_+nt,b_],[b_,a_+nt,b_+nt]]
     X=np.array(X);w=np.zeros((len(X),len(HU)));w[:,HU.index('head')]=1;PZ.append(('ojos',X,normas(X,np.array(T)),w,np.array(Uo),np.array(T),np.full(len(X),6),np.zeros(len(X)),np.ones(len(X)),np.zeros((len(X),3))))
-DT=dict(hombros='brazo',brazos='brazo',manos='mano',muslos='pierna',caderas='pierna',espinillas='pierna',pies='pie',cara='cara',orejas='orejas',pecho='pecho',ojos='cara')
+DT=dict(nuca='nucai',hombros='brazo',brazos='brazo',manos='mano',muslos='pierna',caderas='pierna',espinillas='pierna',pies='pie',cara='cara',orejas='orejas',pecho='pecho',ojos='cara')
 # cuánto se quita: de lejos (más de tres metros) y para la sombra
-LEJ=dict(hombros=.7,brazos=.55,manos=.20,muslos=.8,caderas=.8,espinillas=.7,pies=.22,cara=.45,orejas=.35,pecho=.6,ojos=1.);SOM=dict(hombros=.3,brazos=.22,manos=.09,muslos=.4,caderas=.3,espinillas=.4,pies=.10,cara=.12,orejas=.10,pecho=.12,ojos=0)
+LEJ=dict(nuca=1.,hombros=.7,brazos=.55,manos=.20,muslos=.8,caderas=.8,espinillas=.7,pies=.22,cara=.45,orejas=.35,pecho=.6,ojos=1.);SOM=dict(nuca=.5,hombros=.3,brazos=.22,manos=.09,muslos=.4,caderas=.3,espinillas=.4,pies=.10,cara=.12,orejas=.10,pecho=.12,ojos=0)
 Px,Nx,Ux,Sx,Vx,Ix,Qx,Mx=[],[],[],[],[],[],[],[];gr_=[];o=k=0;lig={'lejos':[],'sombra':[]}
 for nom,X,N,W_,U,T,reg,fino,aov,mv in PZ:
-    b=np.argsort(-W_,1)[:,:4];v=np.take_along_axis(W_,b,1);v/=v.sum(1,keepdims=True);q=np.floor(v*255).astype(int);q[:,0]+=255-q.sum(1);Px.append(X);Nx.append(N);Ux.append(U);Sx.append(b);Vx.append(q);Ix.append(T+o);Qx.append(np.stack([reg*40,np.full(len(X),int(round(LAD/(A_['DEN'][DT[nom]])/.020))),np.round(fino*255).astype(int),np.round(np.clip(aov/.95,0,1)*255).astype(int)],1));Mx.append(np.round(np.clip(mv/.016,-1,1)*127).astype(np.int8))
+    b=np.argsort(-W_,1)[:,:4];v=np.take_along_axis(W_,b,1);v/=v.sum(1,keepdims=True);q=np.floor(v*255).astype(int);q[:,0]+=255-q.sum(1);Px.append(X);Nx.append(N);Ux.append(U);Sx.append(b);Vx.append(q);Ix.append(T+o);Qx.append(np.stack([reg*40,np.full(len(X),16 if reg[0]==5 else int(round(LAD/(A_['DEN'][DT[nom]])/.020))),np.round(fino*255).astype(int),np.round(np.clip(aov/.95,0,1)*255).astype(int)],1));Mx.append(np.round(np.clip(mv/.016,-1,1)*127).astype(np.int8))
     for q_,FR in(('lejos',LEJ),('sombra',SOM)):t_=aligera(X,T,int(len(T)*FR[nom]),q_=='sombra') if 0<FR[nom]<1 else T if FR[nom] else np.zeros((0,3),int);lig[q_].append((nom,t_+o))
     gr_.append([nom,k,len(T)*3]);o+=len(X);k+=len(T)*3
 LG={}
@@ -66,4 +72,4 @@ g=dict(n=n,t=len(Ix),mi=mi.tolist(),e=e.tolist(),us=1/65535,u0=0);g['p']=pon(np.
 from scipy.spatial.transform import Rotation as RR
 man={s:dict(j=np.round(DD['J'][s].reshape(-1,3),5).tolist(),p={k:np.round(RR.from_rotvec(v).as_quat(),5).tolist() for k,v in DD['PO'][s].items()},agarre=np.round(np.r_[DD['AG'][s]['p'],DD['AG'][s]['d']],5).tolist()) for s in 'LR'}
 json.dump(dict(huesos=HU,a={},g={'piel':g},grupos=gr_,**LG,parpado=par,manos=man,muñeca={s:np.round(C['Cn']['wrist.'+s],5).tolist() for s in 'LR'}),open(SAL+'/piel.json','w'),ensure_ascii=False,separators=(',',':'));open(SAL+'/piel.bin','wb').write(b);print('vértices',n,'triángulos',len(Ix),'bytes',len(b),gr_)
-for f in('piel_c.webp','piel_n.webp'):shutil.copy(f,SAL+'/'+f)
+for f in('piel_c.webp','piel_n.webp','cara0_c.webp','cara0_n.webp','cara1_c.webp','cara1_n.webp'):shutil.copy(f,SAL+'/'+f)

@@ -3,7 +3,7 @@
 // Banco ligero: solo el soldado, con las luces de la mañana, la tarde, la noche y la antorcha. window.foto({luz,az,al,d,y,pose,ropa,moj}) coloca y dibuja. ?movil: como en el teléfono.
 import * as T from 'three';import {crea} from '../../motor.js';import {armario,LLEVA} from '../../ropa.js';import {caminante} from '../../andar.js';import {une,banco} from '../../mov.js';import {bancoDe} from '../../dia.js';import {posesDia} from '../../pose-dia.js';
 const q=new URLSearchParams(location.search),lee=async f=>(await fetch('../../datos/'+f)).arrayBuffer(),js=b=>JSON.parse(new TextDecoder().decode(b));
-const LUZ={plana:{sol:'#fff3e6',I:.95,clave:['#ffffff',.30],hemi:['#ffffff','#a89c92',1.45],amb:.20,expo:1,L:[.05,.62,.80],f:'#828282'},dia:{sol:'#ffdfae',I:4.1,clave:['#ffe6c8',.25],hemi:['#a6cbe2','#e8c8a0',1.45],amb:.57,expo:1,L:[.62,.52,.58],f:'#a9b9bd'},
+const LUZ={plana:{sol:'#fff3e6',I:1.10,clave:['#ffffff',.35],hemi:['#ffffff','#a89c92',1.68],amb:.23,expo:1,L:[.05,.62,.80],f:'#828282'},dia:{sol:'#ffdfae',I:4.1,clave:['#ffe6c8',.25],hemi:['#a6cbe2','#e8c8a0',1.45],amb:.57,expo:1,L:[.62,.52,.58],f:'#a9b9bd'},
  tarde:{sol:'#ffb066',I:4.4,clave:['#ffd2a0',.25],hemi:['#9dbbe0','#8a7348',.95],amb:.42,expo:1,L:[-.80,.26,.50],f:'#8d7a6c'},
  contra:{sol:'#ffb066',I:4.4,clave:['#ffd2a0',.25],hemi:['#9dbbe0','#8a7348',.95],amb:.42,expo:1,L:[.45,.30,-.85],f:'#5d564c'},
  noche:{sol:'#a9c2f2',I:2.0,clave:['#7d97cc',.10],hemi:['#4a6296','#1a1c26',.78],amb:.07,expo:1.55,L:[-.5,.55,.55],f:'#0c1220'}};LUZ.tea={...LUZ.noche,L:[-.6,.5,-.5],tea:1};
