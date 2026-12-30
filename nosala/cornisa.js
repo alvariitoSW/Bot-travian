@@ -21,10 +21,10 @@ export function pon(X){const{e,cam,D,N,As,pinta,bajo}=X,{alt}=D,cu=new T.Catmull
   if(pl<.99){vec3 Nr=N,c=roca(w,wx,wy,Nr,ds,h);o=c*bañaR(N,Nr,so,ao);}
   if(pl>.01){ // lajas gastadas; en medio, donde se pisa, polvo y tierra. Las juntas siguen la cornisa
    vec3 ta=wx*dFdx(k.x)+wy*dFdy(k.x);ta/=length(ta)+1e-6;vec3 ti_=normalize(cross(N,ta));vec4 a=texture2D(tPa,vec2(k.x*.105+n2*.10,k.y*.150+.35+(n1-.5)*.05)),b=texture2D(tPa,vec2(k.y*.36+.2,k.x*.31));float d_=abs(k.y+.15+(n1-.5)*.9),laja=n2*.42+n1*.34+n4*.12+.17*smoothstep(.5,1.7,d_)-.035;/* el polvo se queda en las juntas: la laja asoma con su forma */laja=smoothstep(.44,.52,laja+(a.b-.42)*.22+(b.b-.45)*.12)*smoothstep(3.,11.,k.x+n1*4.);
-   vec3 la=mix(vec3(.46,.285,.185),vec3(.66,.475,.335),smoothstep(.32,.68,n2*.5+n1*.5))*(.24+1.26*a.b)*(.50+.96*b.b)*(.86+.28*n4),ti=mix(vec3(.40,.245,.15),vec3(.56,.38,.24),n1)*(.80+.3*n2)*(.70+.60*n4);
+   vec3 la=mix(vec3(.36,.290,.232),vec3(.50,.412,.334),smoothstep(.32,.68,n2*.5+n1*.5))*(.50+.80*a.b)*(.66+.66*b.b)*(.86+.28*n4),ti=mix(vec3(.36,.248,.170),vec3(.50,.375,.270),n1)*(.80+.3*n2)*(.70+.60*n4);
    vec3 e1=texture2D(tTi,P/2.1).rgb,e2=texture2D(tTi,mat2(.8,.6,-.6,.8)*P/2.9+.37).rgb,d=mix(e1,e2,smoothstep(.42,.58,n2)),r9=texture2D(tRo,P*.62).rgb;d.xy=d.xy*2.-1.;float kk=smoothstep(34.,9.,ds);
-   ti*=mix(1.,.12+1.80*d.z,kk);la*=mix(1.,.40+1.20*r9.z,kk);vec3 c=mix(ti,la,laja);/* hojas y tierra que se juntan contra la pared */c=mix(c,vec3(.27,.175,.105)*(.6+.8*n4),smoothstep(1.35,2.3,k.y+(n1-.5)*.8)*.45*k.w);c*=mix(vec3(1.),vec3(1.44,.96,.70),(1.-so)*.78);
-   vec3 N2=normalize(N+laja*(ta*(a.x-.5+(b.y-.5)*.8)-ti_*(a.y-.5+(b.x-.5)*.8))*1.5-vec3(d.x,0.,d.y)*.85*kk*(1.-laja)-laja*kk*vec3(r9.x-.5,0.,r9.y-.5)*1.1);
+   ti*=mix(1.,.12+1.80*d.z,kk);la*=mix(1.,.40+1.20*r9.z,kk);vec3 c=mix(ti,la,laja);/* hojas y tierra que se juntan contra la pared */c=mix(c,vec3(.27,.175,.105)*(.6+.8*n4),smoothstep(1.35,2.3,k.y+(n1-.5)*.8)*.45*k.w);c*=mix(vec3(1.),vec3(1.44,.96,.70),(1.-so)*.26);
+   vec3 N2=normalize(N+laja*(ta*(a.x-.5+(b.y-.5)*.8)-ti_*(a.y-.5+(b.x-.5)*.8))*.75-vec3(d.x,0.,d.y)*.85*kk*(1.-laja)-laja*kk*vec3(r9.x-.5,0.,r9.y-.5)*1.1);
    o=mix(o,c*baña(N2,so,ao*mix(.72,1.,smoothstep(.10,.5,a.b)))*1.05,pl);}
   o*=1.-.42*smoothstep(.62,.06,distance(P,yo.xy));gl_FragColor=vec4(aire(o,w),1.);`,{side:2});
  const o=new T.Mesh(g0,m);o.name='cornisa';o.matrixAutoUpdate=false;o.renderOrder=0;e.add(o);const s=g0.boundingSphere;
