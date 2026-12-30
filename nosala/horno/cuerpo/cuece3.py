@@ -14,19 +14,30 @@ def pega(A,B,w=7):
     k=np.arange(1,w+1)/(w+1);k=(k*k*(3-2*k))[:,None,None];q=c2.slerp(A['q'][-w:],B['q'][:w],k);K=dict(A);K['q']=conti(np.concatenate([A['q'][:-w],q,B['q'][w:]]))
     for c in('v','om','off','con4'):K[c]=np.concatenate([A[c],B[c][w:]])
     return K
+NUDO={'L':(.542,1.016,.288),'R':(-.543,1.016,.288)}   # el nudillo del medio en la malla (piel.json): la palma está a medio camino desde la muñeca
+def palma(s,S,to,pro):
+    """ángulos del brazo que dejan la palma en `to` (F×3), con el hombro en S y el codo hacia fuera y atrás"""
+    u,l,m=[IX[n+'.'+s] for n in('upperarm01','lowerarm01','wrist')];sg=1 if s=='L' else -1;L1=np.linalg.norm(np.subtract(VE[s][1],VE[s][0]));L2=np.linalg.norm(np.subtract(VE[s][2],VE[s][1]))+.08;t=to.copy();g=np.degrees;pal=(np.array(NUDO[s])-C[m])/2
+    for _ in range(8):
+        v=t-S;d=np.minimum(np.linalg.norm(v,axis=1),(L1+L2)*.985);v=n1(v);h=np.tile(n1(np.array([sg*.75,-.1,-.65])),(len(t),1));h=n1(h-v*np.sum(h*v,1)[:,None]);a=(L1*L1-L2*L2+d*d)/(2*d);E=v*a[:,None]+h*np.sqrt(np.maximum(L1*L1-a*a,1e-6))[:,None];x=n1(E);f=n1(v*d[:,None]-E)
+        h0=np.tile([-1.,0,0],(len(t),1));h0=n1(h0-x*np.sum(h0*x,1)[:,None]);b=np.cross(x,n1(f-x*np.sum(f*x,1)[:,None]));an=np.stack([g(np.arctan2(x[:,2],-x[:,1])),g(np.arcsin(sg*x[:,0])),g(np.arccos(np.clip(np.sum(x*f,1),-1,1))),sg*g(np.arctan2(np.sum(np.cross(h0,b)*x,1),np.sum(h0*b,1)))],1)
+        U,Fo=brazo(s,*an.T,pro);W=U@Fo;t=t+to-(S+U@(C[l]-C[u])+W@(C[m]-C[l])+W@pal)
+    return an
 def arena(dur):
-    """se sacude la arena de la ropa: tres pasadas con cada mano, mirándose"""
+    """se sacude la arena de la ropa: tres pasadas cortas con cada mano, de la tripa al muslo, mirándose. La palma va por la tela y se despega para volver a subir"""
     F=int(dur*30);t=np.arange(F)/30;b=uno(['139_02','1','1.6','q']);q0=b['q'][5];L=am(np.tile(q0,(F,1,1)));D=L.copy()
     for j in range(1,NJ):D[:,j]=D[:,PA[j]]@L[:,j]
     D=ry(-np.arctan2(D[0,0,0,2],D[0,0,2,2]))@D;x=np.array([[1.,0,0]]*F);sua=lambda k,s=3:gauss(np.interp(t,*zip(*k))[:,None],s)[:,0]
-    a=np.radians(sua([(0,0),(.55,15),(2.4,17),(3.0,0),(9,0)]));c=np.radians(sua([(0,0),(.5,20),(2.5,22),(3.1,0),(9,0)]))
+    a=np.radians(sua([(0,0),(.55,15),(2.2,17),(2.9,0),(9,0)]));c=np.radians(sua([(0,0),(.5,20),(2.3,22),(3.0,0),(9,0)]))
     for j in range(1,7):D[:,j]=eje(x,a*(.45 if j==1 else .8 if j==2 else 1))@D[:,j]
     for j,k in((4,.3),(5,.65),(6,1.)):D[:,j]=eje(x,c*k)@D[:,j]
     for j in(7,11):D[:,j]=eje(x,a)@D[:,j]
-    for s,o in(('L',.26),('R',0.)):
-        k=[(0,(1,11,15,20)),(.42+o*.5,(16,9,66,34))]
-        for i in range(3):k+=[(.72+o+i*.52,(10,16,24,16)),(.72+o+i*.52+.25,(17,9,64,34))]
-        k[-1]=(k[-1][0]+.1,(8,13,30,18));k+=[(3.05,(1,11,15,20)),(9,(1,11,15,20))];p=np.stack([sua([(x,y[i]) for x,y in k],1.8) for i in range(4)],1);U,Fo=brazo(s,*p.T);u,l,m=[IX[n+'.'+s] for n in('upperarm01','lowerarm01','wrist')];D[:,u]=U;D[:,l]=U@Fo;D[:,m]=D[:,l]
+    P=fk(D,np.tile(C[0],(F,1)));tela=lambda y:np.interp(y,[.70,.80,.90,1.0,1.1,1.25],[.20,.185,.16,.145,.145,.15])   # hasta dónde llega la túnica por delante, inclinado (medido en la malla: delante.mjs)
+    for s,o in(('L',0.),('R',.26)):
+        sg=1 if s=='L' else -1;cl=IX['clavicle.'+s];u,l,m=[IX[n+'.'+s] for n in('upperarm01','lowerarm01','wrist')];S=P[:,cl]+D[:,3]@(C[u]-C[cl]);k=[]
+        for i,(x0,y0,x1,y1) in enumerate([(.05,1.08,.14,.88),(.07,1.0,.17,.80),(.09,.95,.18,.77)]):T=.55+o+i*.52;k+=[(T-.12,x0,y0,.07),(T,x0,y0,0),(T+.24,x1,y1,0),(T+.31,x1+.03,y1,.045)]
+        X,Y_,al=[sua([(q[0],q[i]) for q in k],1.1) for i in(1,2,3)];an=palma(s,S,np.stack([sg*X,Y_,tela(Y_)+.03+al],1),sua([(q[0],8 if i%4<2 else 40) for i,q in enumerate(k)],1.5))
+        w=np.interp(t,[k[0][0]-.32,k[0][0]+.04,k[-1][0],k[-1][0]+.5],[0,1,1,0]);w=(w*w*(3-2*w))[:,None];an=np.array([1,11,15,20])*(1-w)+an*w;U,Fo=brazo(s,*an.T,w[:,0]*24);D[:,u]=U;D[:,l]=U@Fo;D[:,m]=D[:,l]
     T=dict(D=D,raiz=np.tile(C[0],(F,1)));T['P']=fk(D,T['raiz']);K=cuece(T);K['v']*=0;K['om']*=0;return K
 def llega(K,peso):
     """el juego les baja los hombros a los actores (mov.js, HOMBROS) y el brazo entero baja con ellos: la mano que iba a la frente tiene que seguir llegando a la frente"""
