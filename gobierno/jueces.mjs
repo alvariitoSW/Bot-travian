@@ -86,6 +86,8 @@ function apunta(nombre, ok, detalle, captura, arrastrado) {   // arrastrado: no 
    desde su último APTO no se repite. Los criterios de cada prueba no cambian. */
 const bienMal = (r, n) => { const lineas = (r.stdout || '').split('\n').filter(l => /^(bien|MAL)\s/.test(l)), mal = lineas.filter(l => /^MAL/.test(l));
   return (r.status === 0 ? lineas.length + ' comprobaciones bien' : (mal.slice(0, 3).join(' | ') || (r.stderr || '').trim().split('\n').slice(-3).join(' | '))).slice(0, n || 400); };
+// las pruebas escritas con node:test: cuántas pasan o, si falla, cuáles
+const nodeTest = (r, n) => { const o = r.stdout || '', mal = o.split('\n').filter(l => /^\s*not ok|^\s*✖/.test(l)); return (r.status === 0 ? (o.match(/^(?:#|ℹ) pass (\d+)/m)?.[1] || '?') + ' comprobaciones bien' : mal.slice(0, 3).join(' | ') || (r.stderr || '').trim().split('\n').slice(-3).join(' | ')).slice(0, n || 400); };
 const ultima = r => (((r.stdout || '') + (r.stderr || '')).trim().split('\n').filter(Boolean).slice(-1)[0] || '').slice(0, 200);
 const LOGICA = [
   { id: 'politeia', nombre: 'Politeia (año político, sin pantalla)', f: 'test/politeia.test.mjs', t: 60000, lee: bienMal },   // PL1, 28/11
@@ -110,6 +112,8 @@ const LOGICA = [
   { id: 'nosala-tormenta', nombre: 'Nosala: la noche de tormenta', f: 'test/nosala-tormenta.test.mjs', t: 120000, lee: bienMal },
   { id: 'nosala-musica', nombre: 'Nosala: qué música suena en cada momento', f: 'test/nosala-musica.test.mjs', t: 60000, lee: bienMal },
   { id: 'nosala-pasos', nombre: 'Nosala: a qué suena cada suelo', f: 'test/nosala-pasos.test.mjs', t: 60000, lee: bienMal },
+  { id: 'nosala-carga', nombre: 'Nosala: de un capítulo a otro sin cargas', f: 'test/nosala-carga.test.mjs', t: 60000, lee: nodeTest },
+  { id: 'nosala-pasto', nombre: 'Nosala: pasto alto, tumbarse y viento que guía', f: 'test/nosala-pasto.test.mjs', t: 60000, lee: nodeTest },
   { id: 'nosala-fuerza', nombre: 'Nosala: cada aparato dibuja lo que puede', f: 'test/nosala-fuerza.test.mjs', t: 60000, lee: bienMal },
   { id: 'alejandro', nombre: 'Campaña de Alejandro (textos, finales y batallas)', f: 'test/alejandro.test.mjs', t: 120000, lee: bienMal },
   { id: 'simulador', nombre: 'Simulador de batallas (manípulos)', f: 'test/simulador.test.mjs', t: 120000, solo: true, lee: bienMal },
