@@ -1,7 +1,7 @@
 """Cuece la lista de capturas → datos/mov.bin + mov.json.   python3 cuece.py salida/ [lista]"""
 import sys,os,json,importlib;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from pasa import *;from estilo import *
-META={'q':(1.,3.,4.),'g':(1.,3.5,5.),'a':(2.,5.,3.),'c':(7.,13.,0.),'e':(11.,17.,2.),'s':(20,37,2),'d':(9,14,22)}   # tronco adelante entre … y …, cabeza hacia abajo
+META={'q':(-1.5,.5,4.),'g':(-.5,2.,5.),'a':(2.,5.,3.),'c':(7.,13.,0.),'e':(11.,17.,2.),'s':(20,37,2),'d':(9,14,22)}   # tronco adelante entre … y …, cabeza hacia abajo
 RECTA={'q':(.9985,60),'g':(.9965,85),'a':(.9955,92),'c':(.968,92),'e':(.968,92),'d':(.9955,92)}
 def eje_lat(D):
     f=D[:,0,:,2]*[1,0,1];f=n1(f);return np.stack([f[:,2],0*f[:,0],-f[:,0]],1)
@@ -15,8 +15,16 @@ def endereza(D,P,lo,hi,ca):
     c=np.degrees(np.arcsin(np.clip(-D[:,IX['head'],1,2],-1,1))).mean();dc=np.radians(ca-c);dc=np.clip(dc,-.6,.6)
     for j,k in((4,.35),(5,.7),(6,1.)):D[:,j]=rot(e,dc*k)@D[:,j]
     return d,dc
+PLOMO={'q':.062,'g':.062}   # parado: cuánto cae la cadera por delante de los tobillos (m)
+def plomo(T,meta,tope=.09):
+    """la cadera, encima de los pies: el esqueleto de los actores la trae unos centímetros adelantada y de pie parecía que se iba de bruces. Los pies no se mueven y las piernas siguen igual de estiradas"""
+    D,r=T['D'],T['raiz'];ca,to=[IX['upperleg01.'+s] for s in'LR'],[IX['foot.'+s] for s in'LR'];P=fk(D,r);t=P[:,to].copy();fr=n1(gauss(n1(D[:,0,:,2]*[1,0,1]),15));q=float(np.clip(np.mean(np.sum((P[:,ca]-t).mean(1)*fr,1))-meta,0,tope))
+    la=np.linalg.norm(P[:,ca]-t,axis=2);P=P-(fr*q)[:,None];v=P[:,ca]-t;r=r-fr*q+[0,np.mean(np.sqrt(np.maximum(la**2-v[...,0]**2-v[...,2]**2,.01))-v[...,1]),0];P=fk(D,r)
+    for i,s in enumerate('LR'):pierna(D,P,s,t[:,i])
+    T['raiz']=r;T['P']=fk(D,r);return q
 def uno(l):
     f,a,z,t=l[:4];o=dict(x.split('=') for x in l[4:]);T=pasa('bvh/%s.bvh'%f,float(a),float(z),fino=True,recta=RECTA.get(t));D=T['D'];lo,hi,ca=META[t]
+    if t in PLOMO:plomo(T,PLOMO[t])
     if t=='c' and np.linalg.norm(cuece(T)['v'],axis=1).min()<.6:lo=2.5
     d,dc=endereza(D,T['P'],lo,hi,ca)
     K=cuece(T);w=float(o.get('brazos',1));inf=brazos(D,K['ang'],K['v'],t,w) if w>0 else{'L':(0,1),'R':(0,1)};cabeza(D,K['ang'],float(o.get('cabeza',.65)))
