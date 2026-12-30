@@ -4,14 +4,17 @@
 import fs from 'node:fs';import zlib from 'node:zlib';import * as N from '../../isla-nosala.js';import {cerro} from '../../isla.js';
 const {hypot,abs,max,min,round,cos,sin,PI}=Math,t0=Date.now();
 export const X0=-100,Z0=-160,RES=.5,Q=1024,PASO=.01,M=Q/2; // 512 × 512 m; altura cada medio metro, en centímetros
-const A=new Float32Array(Q*Q),k_=new Int16Array(Q*Q);for(let j=0;j<Q;j++)for(let i=0;i<Q;i++){const k=j*Q+i,y=max(-14,N.crudo(X0+i*RES,Z0+j*RES));k_[k]=round(y/(y<-2.5?.1:PASO))*(y<-2.5?10:1);A[k]=k_[k]*PASO}
+const A=new Float32Array(Q*Q),k_=new Int16Array(Q*Q);for(let j=0;j<Q;j++)for(let i=0;i<Q;i++){A[j*Q+i]=max(-14,N.crudo(X0+i*RES,Z0+j*RES))}
+// el fondo del mar se alisa (donde se juntan la loma y la cala tenía escalones, y se veían por el agua clara) y acaba hondo en el borde del mapa, para que no se note
+{const B=new Float32Array(Q*Q),bo=k=>min(k%Q,Q-1-k%Q,k/Q|0,Q-1-(k/Q|0))*RES;for(let k=0;k<Q*Q;k++)if(A[k]<-1){const t=min(1,bo(k)/34);A[k]=-14+(A[k]+14)*t*t*(3-2*t)}for(let v=0;v<60;v++){const d=v<30?8:3;B.set(A);for(let j=d;j<Q-d;j++)for(let i=d;i<Q-d;i++){const k=j*Q+i;if(B[k]<-1)A[k]=min(-1,(B[k]*2+B[k-d]+B[k+d]+B[k-d*Q]+B[k+d*Q])/6)}}}
+for(let k=0;k<Q*Q;k++){const y=A[k];k_[k]=round(y/(y<-2.5?.1:PASO))*(y<-2.5?10:1);A[k]=k_[k]*PASO}
 console.log('alturas',((Date.now()-t0)/1000).toFixed(0)+' s');
 // lo que se guarda no es la altura, sino lo que se aparta de lo que dirían sus tres vecinos: casi todo son ceros y unos
 const zz=v=>v<0?-2*v-1:2*v,lo=new Uint8Array(Q*Q),hi=new Uint8Array(Q*Q);for(let j=0;j<Q;j++)for(let i=0;i<Q;i++){const k=j*Q+i,a=i?k_[k-1]:0,b=j?k_[k-Q]:0,c=i&&j?k_[k-Q-1]:0,v=zz(k_[k]-(i&&j?a+b-c:a+b));lo[k]=v&255;hi[k]=v>>8}
 // camino: metros hasta él, hasta 3, de cuarenta en cuarenta avos
 const cam=new Uint8Array(Q*Q);for(let j=0;j<Q;j++)for(let i=0;i<Q;i++)if(A[j*Q+i]>0)cam[j*Q+i]=max(0,round((3-N.camino(X0+i*RES,Z0+j*RES))*40));
 // por dónde se anda: sin paredes, sin fondo del mar, y solo lo que está unido a la cala (así no hay sitio del que no se vuelva)
-const pasa=new Uint8Array(Q*Q),al=(i,j)=>A[j*Q+i];for(let j=1;j<Q-1;j++)for(let i=1;i<Q-1;i++){const x=X0+i*RES,z=Z0+j*RES,g=hypot(al(i+1,j)-al(i-1,j),al(i,j+1)-al(i,j-1));pasa[j*Q+i]=al(i,j)>-.8&&(g<.95||N.trepa(x,z)<1.25)?1:0}
+const pasa=new Uint8Array(Q*Q),al=(i,j)=>A[j*Q+i];for(let j=1;j<Q-1;j++)for(let i=1;i<Q-1;i++){const x=X0+i*RES,z=Z0+j*RES,g=hypot(al(i+1,j)-al(i-1,j),al(i,j+1)-al(i,j-1));pasa[j*Q+i]=al(i,j)>-.8&&(g<.95||N.trepa(x,z)<1.9)?1:0}
 // un hilo de una casilla no es un paso: se pide sitio para el cuerpo
 const an=new Uint8Array(Q*Q);for(let j=1;j<Q-1;j++)for(let i=1;i<Q-1;i++){const k=j*Q+i;an[k]=pasa[k]&pasa[k+1]&pasa[k-1]&pasa[k+Q]&pasa[k-Q]}
 const anda=new Uint8Array(Q*Q);{const s=N.S.cala,c=[round((s.z-Z0)/RES)*Q+round((s.x-X0)/RES)];anda[c[0]]=1;for(let h=0;h<c.length;h++){const k=c[h];for(const d of[1,-1,Q,-Q])if(an[k+d]&&!anda[k+d]){anda[k+d]=1;c.push(k+d)}}console.log('se anda',(c.length*.25/1e4).toFixed(2),'ha')}
