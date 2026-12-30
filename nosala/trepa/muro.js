@@ -1,0 +1,25 @@
+// De cajas a piedra: la malla de lo que se trepa, con cantos mellados, sombra de rincón y sol calculados al cargar. Una malla para lo fijo y otra por cada piedra floja.
+import * as T from 'three';import {fb,cl,lp,ss} from '../terreno.js';import {PIEDRA_V,PIEDRA_F} from './piedra.js';
+const {hypot,min,max,abs,round}=Math,QUE={muro:5,repisa:5,canto:1,floja:4,viga:3};
+/** M = la escena de loma.js; W = mundo de trepa.js; pie = altura del suelo al pie */
+export function piedra(M,W,pie,{paso=.42,rayos=9}={}){const mat=M.pinta({},PIEDRA_V,PIEDRA_F(M.fuego),{side:T.DoubleSide}),SOL=M.SOL,sl=[SOL.x,SOL.y,SOL.z];
+ const DIR=[];for(let i=0;i<rayos;i++){const y=1-(i+.5)/rayos*1.0,r=Math.sqrt(1-y*y),a=i*2.39996;DIR.push([r*Math.cos(a),y,r*Math.sin(a)])}
+ const saca=(L)=>{const P=[],N=[],U=[],Sv=[],I=[];for(const c of L){const q=QUE[c.q]??0,fino=c.q==='canto'||c.q==='floja'||c.q==='viga',lim=[[c.x0,c.x1],[c.y0,c.y1],[c.z0,c.z1]],am=fino?.012:c.q==='repisa'?.03:.045,pa=fino?.11:c.q==='repisa'?.2:paso;
+   // el canto se come hacia dentro según el sitio, así las caras vecinas casan
+   const mella=p=>{const o=[...p],sg=[0,0,0];let bo=0;/* donde sigue otra piedra no hay canto que comer */for(let k=0;k<3;k++){const s=abs(p[k]-lim[k][0])<1e-6?1:abs(p[k]-lim[k][1])<1e-6?-1:0;if(!s)continue;const f=p.map((x,q)=>q===k?x-s*.06:cl(x,lim[q][0]+.03,lim[q][1]-.03)),t=W.dentro(...f);if(t&&t!==c&&t.q!=='canto'&&t.q!=='floja'&&t.q!=='viga')continue;sg[k]=s;bo++}for(let k=0;k<3;k++){const s=sg[k];if(!s)continue;const n=fb(p[(k+1)%3]*1.9+k*7+31,p[(k+2)%3]*1.9+3,3)-.28;o[k]+=s*am*(max(0,n)*2+(bo>1?.4+3.2*max(0,fb(p[0]*2.7+p[1]*1.3+9,p[2]*2.7-p[1]*1.1+40,2)-.36):0))*(k===1&&s===-1&&!fino?.35:1)}return o};
+   for(let k=0;k<3;k++)for(const s of[0,1]){const u=(k+1)%3,v=(k+2)%3,Lu=lim[u][1]-lim[u][0],Lv=lim[v][1]-lim[v][0];if(k===1&&s===0&&!fino&&c.q!=='repisa')continue;const n=[0,0,0];n[k]=s?1:-1;
+    // las caras que tapa otra caja no se hacen
+    const nu=max(1,round(Lu/pa)),nv=max(1,round(Lv/pa)),o=P.length/3,vis=new Uint8Array((nu+1)*(nv+1));for(let j=0;j<=nv;j++)for(let i=0;i<=nu;i++){const p=[0,0,0];p[k]=lim[k][s];p[u]=lerp(lim[u],i/nu);p[v]=lerp(lim[v],j/nv);const m=mella(p),e=p.map((x,q_)=>x+n[q_]*.05),ce=[cl(e[0],c.x0+.03,c.x1-.03),cl(e[1],c.y0+.03,c.y1-.03),cl(e[2],c.z0+.03,c.z1-.03)];ce[k]=e[k];const t=W.dentro(...ce);vis[j*(nu+1)+i]=t&&t!==c&&t.q!=='floja'&&t.q!=='canto'?0:1;let ao=0,na=0;const og=ce;if(vis[j*(nu+1)+i]){for(const d of DIR){let dd=d;const w=d[0]*n[0]+d[1]*n[1]+d[2]*n[2];if(w<-.05)dd=d.map((x,q_)=>x-2*w*n[q_]);const r=W.rayo(og,dd,2.6,!fino);ao+=r===null?1:r/2.6*.75;na++}}const h=m[1]-pie,A=na?lp(.36,1,ss(.05,.95,ao/na)):.4,luz=n[0]*sl[0]+n[1]*sl[1]+n[2]*sl[2]>0&&vis[j*(nu+1)+i]?(W.rayo(og,sl,60)===null?1:0):0;
+     P.push(...m);N.push(...n);U.push(k===0?p[2]:k===2?p[0]:p[0]+p[2]*.3,q===0?max(h,fino?.7:0):q===1?1.2+(p[1]-c.y0):h,q,A);Sv.push(luz)}
+    for(let j=0;j<nv;j++)for(let i=0;i<nu;i++){const a=o+j*(nu+1)+i,b=a+1,d=a+nu+1,e=d+1;if(!(vis[a-o]|vis[b-o]|vis[d-o]|vis[e-o]))continue;s?I.push(a,b,d,b,e,d):I.push(a,d,b,b,d,e)}}}
+  // normales un poco dobladas por las mellas
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(new Float32Array(P),3));g.setIndex(I);g.computeVertexNormals();const nn=g.attributes.normal.array;for(let i=0;i<nn.length;i++)nn[i]=nn[i]*.75+N[i]*.25;g.setAttribute('aU',new T.BufferAttribute(new Float32Array(U),4));g.setAttribute('aLuz',new T.BufferAttribute(new Float32Array(Sv),1));return g};
+ const lerp=(l,t)=>l[0]+(l[1]-l[0])*t;
+ const o=new T.Group();const pon=(g)=>{const m=new T.Mesh(g,mat);m.castShadow=true;m.receiveShadow=false;m.frustumCulled=true;g.computeBoundingSphere();o.add(m);return m};
+ pon(saca(W.S.filter(c=>c.q!=='floja')));const flojas=new Map();for(const c of W.S)if(c.q==='floja')flojas.set(c,pon(saca([c])));M.e.add(o);
+ return{o,mat,flojas,tri:o.children.reduce((a,m)=>a+m.geometry.index.count/3,0),
+  /** las flojas tiemblan, caen y vuelven */
+  paso(dt,t){for(const h of W.H){const m=h.sol&&flojas.get(h.sol);if(!m||!h.floja)continue;if(h.rota){m.v=(m.v||0)+9.8*dt;m.position.y-=m.v*dt;m.visible=m.position.y>-40}else{m.v=0;m.visible=true;const k=h.t0?ss(.3,1.5,h.t0)*.012:0;m.position.set(Math.sin(t*71)*k,Math.sin(t*93)*k,Math.sin(t*83+1)*k)}}}}}
+/** la hierba, el camino y la sombra del monumento en el mapa del suelo de loma.js. dentro(x,z) = metros a la planta (negativo, dentro) */
+export function pisado(M,W,planta,{QX,QZ,QL,QN},medio){const tx=M.W.tM.value,D=tx.image.data,H=T.DataUtils.toHalfFloat,F=T.DataUtils.fromHalfFloat,R=QL/QN,S=M.SOL;for(let j=0;j<QN;j++)for(let i=0;i<QN;i++){const x=QX+(i+.5)*R,z=QZ+(j+.5)*R,k=(j*QN+i)*4;if(hypot(x-medio[0],z-medio[1])>75)continue;const d=planta(x,z);if(d<2.6){const g=F(D[k+1]),n=fb(x*.6,z*.6,2);D[k+1]=H(d<.25?-1:min(g,lp(-1,g,ss(.3,2.4,d+(n-.4)*1.6))));D[k+2]=H(max(F(D[k+2]),ss(1.9,.2,d+(n-.4)*1.2)*.8))}
+   if(d>0){const y=W.suelo(x,z)+.3;let s=0;for(const[a,b]of[[-.3,0],[.3,.2],[0,-.3]])if(W.rayo([x+a,y,z+b],[S.x,S.y,S.z],170,true)!==null)s++;if(s)D[k+3]=H(F(D[k+3])*(1-s/3*.95))}}tx.needsUpdate=true}

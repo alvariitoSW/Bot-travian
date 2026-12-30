@@ -1,0 +1,10 @@
+<!doctype html><meta charset=utf-8><style>html,body{margin:0;background:#111;overflow:hidden}canvas{display:block;width:100vw;height:100vh}</style><canvas id=c></canvas>
+<script>addEventListener('error',e=>window.__f=String(e.message));addEventListener('unhandledrejection',e=>window.__f=String(e.reason&&e.reason.stack||e.reason))</script>
+<script type=importmap>{"imports":{"three":"/_g/npm/node_modules/three/build/three.module.js"}}</script>
+<script type=module>import * as T from 'three';import {crea} from './motor.js';import {loma} from './loma.js';import {escalada} from './trepa/partida.js';
+// banco de pruebas de la escalada: M.Y es la partida; M.corre(seg, mando) avanza sin dibujar; M.foto() dibuja
+const q=new URLSearchParams(location.search),lee=async f=>(await fetch('datos/'+f)).arrayBuffer();
+const M=window.M=await crea({canvas:document.getElementById('c'),lee,ancho:innerWidth,alto:innerHeight,sitio:loma({calidad:+(q.get('c')||.5),fuego:q.has('f')})});window.T=T;M.reg=[];const Y=M.Y=await escalada({M,lee,avisa:(k,d)=>M.reg.push(k)});
+M.corre=(seg,m={},dt=1/30)=>{for(let t=0;t<seg-1e-6;t+=dt)Y.paso(dt,typeof m==='function'?m(Y):m)};
+M.foto=(a,b,fov)=>{if(a){M.cam.position.set(...a);M.cam.lookAt(...b)}if(fov){M.cam.fov=fov;M.cam.updateProjectionMatrix()}const f=Y.so.o.position;M.dibuja(1e-3,f);M.dibuja(1e-3,f);const g=M.gl,px=new Uint8Array(4);g.readPixels(0,0,1,1,g.RGBA,g.UNSIGNED_BYTE,px);return{tri:M.r.info.render.triangles,ll:M.r.info.render.calls,torre:Y.muro.tri,err:window.__f}};
+window.listo=1</script>

@@ -41,3 +41,15 @@ Pisadas de Freesound, de la colección FSD50K (E. Fonseca, X. Favory, J. Pons, F
 | cesped-corre | Slave2theLight | [Running through grass](https://freesound.org/s/157037/) | CC BY 3.0 |
 | cesped-corre | Shadowedhunter | [Grass Running.aif](https://freesound.org/s/155920/) | CC0 1.0 |
 
+
+## Lo que suena al trepar (`datos/trepa.bin`)
+
+| Sonido | Autor | Título | Licencia |
+|---|---|---|---|
+| mano y pie en la piedra | KieranKeegan | [Footsteps_Stone_2.wav](https://freesound.org/s/422756/) | CC0 1.0 |
+| mano y pie en la piedra | KieranKeegan | [Footsteps_Stone_4.wav](https://freesound.org/s/422762/) | CC0 1.0 |
+| piedras que caen | TicAshfield | [Pebbles On The Beach 01.aif](https://freesound.org/s/245674/) | CC0 1.0 |
+| caída | Adam_N | [Body fall 01](https://freesound.org/s/346695/), [02](https://freesound.org/s/346694/), [04](https://freesound.org/s/346692/) | CC0 1.0 |
+| caída | 000600 | [BodyFall.wav](https://freesound.org/s/187136/) | CC0 1.0 |
+| la ropa al saltar | memuse | [flapping cloth.wav](https://freesound.org/s/280205/) | CC0 1.0 |
+| aliento cansado | dragdark | [breathing](https://freesound.org/s/202271/) | CC0 1.0 |
