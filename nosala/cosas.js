@@ -36,6 +36,8 @@ export function bolsa({semilla=1,E={}}={}){E.bolsa??=[];E.bolsaN??=E.bolsa.reduc
   puede(a,b){const p=da(a),q=da(b);if(!p||!q||p===q)return null;const k=sale(p.k,q.k);
    // de cada cosa hecha, una: así nadie se queda sin palos para la balsa por jugar
    if(!k||B.hay(k))return null;const g=[p,q].filter(o=>HECHAS[k][o.k]);for(const m in HECHAS[k]){let n=HECHAS[k][m]-g.filter(o=>o.k===m).length;for(const o of E.bolsa){if(n<=0)break;if(o.k===m&&!g.includes(o)){g.push(o);n--}}if(n>0)return null}
+   // en la loma, el último palo es para el fuego: sin fuego no se sale de la tarde
+   if(E.en==='tarde'&&!E.fuegoDia&&k!=='haz'&&!B.hay('haz')&&B.cuantas('rama')-(HECHAS[k].rama||0)<1)return null;
    return{k,gasta:g.map(o=>o.i)}},
   /** las junta: {k,i,gasta}, o null y todo se queda como estaba */
   junta(a,b){const r=B.puede(a,b);if(!r)return null;for(const i of r.gasta)fuera(da(i));return{...r,i:mete(r.k).i}},
