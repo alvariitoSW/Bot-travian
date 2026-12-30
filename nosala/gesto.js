@@ -12,7 +12,7 @@ const TOPE={L:[[[-.167,-.292,-.020,.942],[-.174,-.145,.016,.974],[.030,-.053,.59
 export function gestos(B){const ref=porte(B),calma=porte(B,'q',-1,.05);const HOJA=nor([.363,.421,.460]),ANTE=nor([-.145,-.109,.190]),baja=nor(cruz(HOJA,ANTE)),codo=nor(cruz([-.166,-.205,.026],[-.144,-.109,.190])),codoI=nor(cruz([.157,-.185,.028],[.125,-.129,.188]));
  // lo que hace cuando no hace nada: trozos de actor que solo mandan de la cintura para arriba (mov2, tipo Q)
  const RE=B.clips.filter(c=>c[1]==='Q').map(c=>({nom:c[0],ini:c[2],n:c[3]})),QA=new Float32Array(NJ*4),QB=new Float32Array(NJ*4),ult=[];let sem=0,nA=0;const azar=()=>{const a=sin(++nA*12.9898+sem)*43758.5453;return a-Math.floor(a)};
- const g={po:1,su:0,corre:0,para:0,ladeo:0,cuesta:0,agua:0,vado:0,solo:0,oj:0,ojT:3,ojN:0,mira:0,cabeceo:0,fatiga:0,al:0,inc:0,pe:0,ca:0,pl:0,plM:.8,plT:5,plV:0,tope:0,cu:0,hw:null,hv:0,agi:0,ruA:null,eq:0,re:null,reK:0,reT:4.5,
+ const g={po:1,su:0,corre:0,para:0,ladeo:0,cuesta:0,agua:0,vado:0,solo:0,oj:0,ojT:3,ojN:0,mira:0,cabeceo:0,fatiga:0,al:0,inc:0,pe:0,ca:0,pl:0,plM:.8,plT:5,plV:0,tope:0,cu:0,lad:0,can:0,hw:null,hv:0,agi:0,ruA:null,eq:0,re:null,reK:0,reT:4.5,
   /** manos, para quien las dibuje: puño 0…1 y abierta 0…1. Sueltas, las dos a cero */
   mano:{L:{puno:0,abre:0},R:{puno:0,abre:0}},
   /** mirada = hacia dónde mira la cámara (rumbo del mundo), o null · rumbo = hacia dónde quiere ir, o null · suelto = un gesto entero manda · agach = agachado · tope = algo le corta el paso, y pared = a cuánto está · ocupa = tiene una mano en algo · dos = tiene las dos (apunta, dibuja, enciende): no aparta la vista · mar() = rumbo del mar */
@@ -59,7 +59,9 @@ export function gestos(B){const ref=porte(B),calma=porte(B,'q',-1,.05);const HOJ
    // ---- el cuello gira al final, sobre la vertical aunque vaya doblado, y con freno: la cabeza nunca pasa de unos 480 grados por segundo ----
    {const y0=hypot(sin(s.g/2),cos(s.g/2));HQ[0]=HQ[2]=0;HQ[1]=sin(s.g/2)/y0;HQ[3]=cos(s.g/2)/y0;for(let j=0;j<4;j++)qmul(HQ,0,HQ,0,L,j*4);qrot(HV,0,HQ,0,0,0,1);const pe=Math.atan2(HV[0],HV[2]);for(let c=0;c<4;c++)HC[c]=HQ[c];for(let j=4;j<7;j++)qmul(HC,0,HC,0,L,j*4);qrot(HV,0,HC,0,0,0,1);const ya=Math.atan2(HV[0],HV[2]),q=ang(ya+g.cu);
     if(g.hw===null||li<.02||dt<=0){g.hw=q;g.hv=0}else{const y=36,x=ang(g.hw-q),e=exp(-y*dt),u=g.hv+x*y,n=q+e*(x+u*dt),w=cl(ang(n-g.hw)/dt,-8.2,8.2);g.hv=cl(e*(g.hv-u*y*dt),-8.2,8.2);g.hw=ang(g.hw+w*dt);const r=ang(g.hw-pe);if(abs(r)>1.36){g.hw=ang(pe+(r>0?1.36:-1.36));g.hv=0}}
-    const h=lp(g.cu,ang(g.hw-ya),li);for(const[j,w]of[[4,.30],[5,.34],[6,.36]]){qrot(HV,0,[-HQ[0],-HQ[1],-HQ[2],HQ[3]],0,0,1,0);pon(j,HV[0],HV[1],HV[2],h*w,true);qmul(HQ,0,HQ,0,L,j*4)}}
+    const h=lp(g.cu,ang(g.hw-ya),li);for(const[j,w]of[[4,.30],[5,.34],[6,.36]]){qrot(HV,0,[-HQ[0],-HQ[1],-HQ[2],HQ[3]],0,0,1,0);pon(j,HV[0],HV[1],HV[2],h*w,true);qmul(HQ,0,HQ,0,L,j*4)}
+    // y no la lleva caída hacia un hombro: algo sí, que es una persona; derrengado, la baja y mira al suelo
+    qrot(HV,0,HQ,0,1,0,0);g.lad+=(-Math.asin(cl(HV[1],-1,1))*lp(.35,.86,g.can+=(cansado*(1-gw)-g.can)*K(2))*li-g.lad)*K(14);pon(6,0,0,1,g.lad);if(g.can>.01){const w=g.can*cl(v/.4)*li;pon(5,1,0,0,.12*w,true);pon(6,1,0,0,.16*w,true)}}
    // ---- las manos ----
    {const M=g.mano,q=s.ges&&MANO[s.ges.nom]?.find(m=>s.ges.t>=m[0]&&s.ges.t<m[1]),re=g.re?.nom,o={L:[max(po,.72*r),0],R:[max(po,.72*r),0]};if(q){o.L=[q[2],q[3]];o.R=[q[4],q[5]]}else if(!s.ges){const ab=max(g.tp,g.vado*.45,agach?.12:0);o.L[1]=o.R[1]=ab*(1-po);if(gw>.1&&re){const c=re==='frio'?[.15,.1]:re==='jarras'?[.35,0]:/^mar/.test(re)?[0,.35]:[0,.3];o.L[0]=max(o.L[0],c[0]*gw);o.R[0]=max(o.R[0],c[0]*gw);o.L[1]=max(o.L[1],c[1]*gw);o.R[1]=max(o.R[1],c[1]*gw)}}
     const e=K(11);for(const l of['L','R']){const ag=s.agarra?.[l]||0,ap=s.apoya?.[l]||0,p=max(o[l][0]*(1-ap),ag),a=max(o[l][1],ap)*(1-ag);for(const[k,m]of[['puno',p],['abre',a]]){const x=M[l][k]+(m-M[l][k])*e;M[l][k]=x<.002&&m<.002?0:x}}}}};return g}
