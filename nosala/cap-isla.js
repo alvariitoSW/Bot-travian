@@ -27,5 +27,5 @@ export async function isla_(X){const{M,so,lee,dedo}=X,D=M.IS,pie=pasos(so,M);
    if(D.repisa(s.x,s.z)){seco+=dt;if(seco>1.5){seco=-9;devuelve()}}else seco=Math.min(0,seco+dt);
    let q=null;for(const o of SITIOS)if(hypot(o.x-s.x,o.z-s.z)<Math.max(5,o.r*.8)&&(!q||o.r<q.r))q=o;if(q&&q.k!==cer&&(q.k!=='ciudad'&&q.k!=='torre'&&q.k!=='muelle'||D.ciudad)){const seg=de?Math.round(t-tr):0;X.voz(q.n+(de&&de!==q.k&&seg<900?` · ${seg} s`:''),3200);de=q.k;tr=t}cer=q?.k??cer;if(q)tr=t;
    if(!vis&&!D.ciudad&&enPena(s.x,s.z)){vis={t:0,a:0,y0:W.cam.yaw,p:M.cam.position.clone(),q:M.cam.quaternion.clone()};X.vibra?.([30,60,30])}return[]},
-  /* [sendas] */A:An,toca:()=>An?.toca(),agacha(){if(An?.B.lleva)An.fijo=!An.fijo;else s.agach=!s.agach},abajo(){s.agach=true},arriba(){s.agach=false},gira(a,b){if(!vis)W.gira(a,b)},rueda:W.rueda}}
+  /* [sendas] */A:An,toque:()=>An?.toca()||undefined,toca:()=>An?.toca(),agacha(){if(An?.B.lleva)An.fijo=!An.fijo;else s.agach=!s.agach},abajo(){s.agach=true},arriba(){s.agach=false},gira(a,b){if(!vis)W.gira(a,b)},rueda:W.rueda}}
 const suena=(so,M,W)=>{const p=M.cam.position,e=M.cam.matrixWorld.elements,b=M.borde(p.x,p.z);so.oyente(p.x,p.y,p.z,Math.atan2(-e[8],-e[10]));so.ambiente({mz:1,fuego:0,dia:1,viento:.2+.6*W.vi,nube:0,tension:0,alba:0,mar:Math.max(.1,.62-b/90)})};

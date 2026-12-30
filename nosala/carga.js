@@ -8,14 +8,14 @@ export function tinaja({agua=1,az=Math.random}={}){let lim=0,gra=0,vo=0,va=0,ga=
  const y={lleva:false,agua,e:0,ola:0,sujeta:false,/** 'coge', 'deja', 'suelo' (no la lleva) o 'hombro' */est:'suelo',te:0,/** 0 suelta, 1 con las dos manos */dos:0,luz:1,t:0,tropiezos:0,caidas:0,
   coge(){if(y.est!=='suelo')return false;y.est='coge';y.te=0;return true},deja(){if(y.est!=='hombro')return false;y.est='deja';y.te=0;return true},
   /** v: metros por segundo · g: rumbo · cuesta: hacia donde va, lo que sube por metro · ladera: lo que cae hacia su izquierda (+) · suelta: 0 a 1, piedra suelta · viento: racha 0 a 1 y de qué lado · senda: suma de lo pisado */
-  paso(dt,{v=0,g=0,cuesta=0,ladera=0,suelta=0,viento=0,lado=1,senda=0}={}){t+=dt;y.te+=dt;if(y.est==='coge'&&y.te>=CARGA.coge){y.est='hombro';y.lleva=true;y.e=0;gra=1}if(y.est==='deja'&&y.te>=CARGA.deja){y.est='suelo';y.lleva=false}if(y.est!=='hombro'){y.dos+=((y.est==='suelo'?0:1)-y.dos)*(1-exp(-dt*7));va=v;ga=g;return null}
+  paso(dt,{v=0,g=0,cuesta=0,ladera=0,suelta=0,viento=0,lado=1,senda=0,/* va al trote: es lo que él quiere, no lo que la cuesta le deja */corre=false}={}){t+=dt;y.te+=dt;if(y.est==='coge'&&y.te>=CARGA.coge){y.est='hombro';y.lleva=true;y.e=0;gra=1}if(y.est==='deja'&&y.te>=CARGA.deja){y.est='suelo';y.lleva=false}if(y.est!=='hombro'){y.dos+=((y.est==='suelo'?0:1)-y.dos)*(1-exp(-dt*7));va=v;ga=g;return null}
    y.t+=dt;const giro=cl(sin(g-ga)/max(dt,1e-3),-4,4),ace=cl((v-va)/max(dt,1e-3),-6,6);va=v;ga=g;/* parado, la abraza solo */const su=y.sujeta||v<.25;y.dos+=((su?1:0)-y.dos)*(1-exp(-dt*(su?6:4)));
-   const r=(f,o)=>sin(t*f+o)*.6+sin(t*f*1.7+o*2.3)*.4,k=min(1.4,v/1.2),tr=max(0,v-CARGA.trote),firme=senda>=6?.35:senda>=3?.7:1,pe=.35+.65*y.agua;
-   let m=sign(ladera)*max(0,abs(ladera)-CARGA.ladera)*2.4*k+suelta*1.75*r(1.9,1)*k+lado*max(0,viento-.5)*1.5*(.4+.6*min(1,k))+giro*v*.17+r(2.6,3)*(.10*k+tr*2.6)+(cuesta<-.22?r(2.1,5)*(-cuesta-.22)*max(0,v-1.7)*14*firme:0);
+   const r=(f,o)=>sin(t*f+o)*.6+sin(t*f*1.7+o*2.3)*.4,k=min(1.4,v/1.2),tr=corre?.55*cl((v-1.1)/1.1,0,1):max(0,v-CARGA.trote),firme=senda>=6?.35:senda>=3?.7:1,pe=.35+.65*y.agua;
+   let m=sign(ladera)*max(0,abs(ladera)-CARGA.ladera)*1.15*k+suelta*3.3*r(1.9,1)*(.45+.55*k)+lado*max(0,viento-.5)*1.5*(.4+.6*min(1,k))+giro*v*.17+r(2.6,3)*(.10*k+tr*2.6)+(cuesta<-.22?r(2.1,5)*(-cuesta-.22)*max(0,v-1)*(corre?26:3)*firme:0);
    m*=firme*pe*(1-.78*y.dos)*(gra>0?.25:1);gra-=dt;y.e=cl(y.e+(m-y.e*lp(1.05,3.4,y.dos))*dt,-1.4,1.4);
    /* el agua va con retraso: por eso tira de él al parar */const w=2*PI*CARGA.vaiven;vo+=(-w*w*y.ola-1.5*vo+giro*v*2.2+ace*1.6+m*6)*dt;y.ola=cl(y.ola+vo*dt,-1,1);
-   y.agua=max(0,y.agua-dt*y.agua*((tr>0?.0032+.0028*tr:0)+(abs(y.e)>.8?.02:0)));
-   if(abs(y.e)>1)lim+=dt;else lim=max(0,lim-dt*2);if(lim>CARGA.aguanta){lim=0;gra=CARGA.gracia;const cae=v>CARGA.trote&&cuesta<-.3;y.lado=sign(y.e);y.e*=.3;if(cae){y.caidas++;y.agua*=CARGA.mitad;y.est='suelo';y.lleva=false;return'cae'}y.tropiezos++;y.agua*=CARGA.sextos;y.trop=0;return'tropieza'}
+   y.agua=max(0,y.agua-dt*y.agua*((tr>0?.0008+.0010*tr:0)+(abs(y.e)>.8?.012:0)));
+   if(abs(y.e)>1)lim+=dt;else lim=max(0,lim-dt*2);if(lim>CARGA.aguanta){lim=0;gra=CARGA.gracia;const cae=(corre||v>CARGA.trote)&&cuesta<-.3;y.lado=sign(y.e);y.e*=.3;if(cae){y.caidas++;y.agua*=CARGA.mitad;y.est='suelo';y.lleva=false;return'cae'}y.tropiezos++;y.agua*=CARGA.sextos;y.trop=0;return'tropieza'}
    return abs(y.e)>.5?'avisa':null},
   /** se le va el pie */resbala(l=1){y.e=cl(y.e+l*.42*(1-.6*y.dos),-1.2,1.2)}};return y}
 // ---------- cómo la lleva ----------

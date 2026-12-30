@@ -4,7 +4,8 @@
 import * as T from 'three';import {cl,ss,lp,fb} from './terreno.js';import {trozos} from './pena.js';
 const {hypot,cos,sin,min,max,abs,floor,round,sqrt}=Math,hs=(a,b=0)=>{const s=sin(a*127.1+b*311.7)*43758.5453;return s-floor(s)};
 export {traza} from './pasaje.js';
-export async function pon(X){const{e,cam,D,As,SOL,alt,bajo}=X,Cj=X.callejon;if(!Cj||!X.mPena)return null;const{L,n,PA,en,libre,alto,grueso,ES,HU}=Cj,P=[],C=[],N=[],TI=[],gajos=[],yo=s=>{let y=0;for(const d of[-1,0,1])y+=alt(...en(cl(s+d*1.2,0,L)));return y/3};
+export async function pon(X){const{e,cam,D,As,SOL,alt,bajo}=X,Cj=X.callejon;if(!Cj||!X.mPena)return null;/* las rutas, con dos metros libres: la piedra que caiga en medio se aparta a un lado */for(const{puntos:R}of X.rutas||[])for(const q of D.I.rocas)for(let i=1;i<R.length-1;i++){const[a,b]=R[i],h=hypot(R[i+1][0]-a,R[i+1][1]-b),tx=(R[i+1][0]-a)/h,tz=(R[i+1][1]-b)/h,u=(q[0]-a)*tx+(q[2]-b)*tz,v=(q[2]-b)*tx-(q[0]-a)*tz;if(u<-.5||u>h+.5||abs(v)>q[3]+1.2)continue;const m=(v<0?-1:1)*(q[3]+1.5)-v,ci=X.CIR.filter(c=>hypot(c[0]-q[0],c[1]-q[2])<.3);for(const c of ci){c[0]-=tz*m;c[1]+=tx*m}q[0]-=tz*m;q[2]+=tx*m;q[1]=alt(q[0],q[2])}
+ const{L,n,PA,en,libre,alto,grueso,ES,HU}=Cj,P=[],C=[],N=[],TI=[],gajos=[],yo=s=>{let y=0;for(const d of[-1,0,1])y+=alt(...en(cl(s+d*1.2,0,L)));return y/3};
  const FI=24,DE=12,CI=4,cols=Math.floor((n-1)/4)*4+1;
  for(const l of[-1,1]){const o0=P.length/3;for(let i=0;i<cols;i++){const s=i*L/(cols-1),h0=libre(s),H=alto(s,l),G=grueso(s,l),y0=yo(s);
    for(let f=0;f<FI;f++){let d,y,k;const u=s*.62+l*31;
