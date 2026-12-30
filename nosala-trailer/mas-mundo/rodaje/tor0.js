@@ -1,0 +1,1 @@
+let fa='';window.TOMA={d:60,paso(t,dt,N){const f=N.cap.fase;if(f!==fa){fa=f;console.log('FASE',f,t.toFixed(2))}if(f=='pregunta'&&!this.c){this.c=1;this.tc=t}if(this.c==1&&t>this.tc+1){this.c=2;N.cap.doble()}return f=='cubre'&&t>1?{ox:0,oz:-.9}:f=='nada'?{ox:-.7,oz:-.7}:{}}};

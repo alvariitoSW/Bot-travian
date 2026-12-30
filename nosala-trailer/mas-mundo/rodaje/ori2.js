@@ -1,0 +1,2 @@
+let g0,x0,z0;window.TOMA={d:8,tramos:[[20,28.5]],async ini(N){await listo()},paso(t,dt,N){const s=N.cap.s;if(!this.p&&t>17){this.p=1;s.pon(-9,-3.2,1.35);for(let i=0;i<40;i++)s.paso(1/40,0,0,false,-99)}if(this.p&&t>18.6)return{ox:Math.sin(1.42),oz:Math.cos(1.42)};return{}},
+cam(t,c,N){if(t<17)return;const s=N.cap.s,k=SS(20,28.5,t);TRAS(c,s,LP(-1.9,-1.45,k),LP(3.0,8.5,k),LP(.8,4.2,k*k),[LP(3,6,k),LP(1.3,1.2,k),LP(.8,1.3,k)],42);MANO(c,t)},foco:(t,N)=>N.cap.foco()};

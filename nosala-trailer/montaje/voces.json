@@ -1,0 +1,221 @@
+[
+{
+"f": "tormenta1_1.wav",
+"en": "t1",
+"t": 1.35,
+"fin": 1.15,
+"sala": "gruta",
+"gs": -10,
+"g": 1
+},
+{
+"f": "yo_0.wav",
+"en": "t1",
+"t": 3.0,
+"g": 2,
+"sala": "gruta",
+"gs": -10
+},
+{
+"f": "tormenta2_1.wav",
+"en": "t2",
+"t": 0.55,
+"g": 2,
+"sala": "gruta",
+"gs": -10
+},
+{
+"f": "oraculo_1.wav",
+"en": "t3",
+"t": 1.7,
+"g": -2.5,
+"sala": "nave",
+"gs": -6,
+"cerca": 0.5
+},
+{
+"f": "ep_1.wav",
+"en": "d1",
+"t": 4.6,
+"ini": 0,
+"fin": 2.6,
+"sala": "sala",
+"gs": -22,
+"cerca": 0.3
+},
+{
+"f": "ep_1.wav",
+"en": "l1",
+"t": 1.3,
+"ini": 2.82,
+"fin": 5.75,
+"sala": "sala",
+"gs": -22,
+"cerca": 0.3
+},
+{
+"f": "ep_1.wav",
+"en": "d2",
+"t": 1.2,
+"ini": 6.1,
+"fin": 8.05,
+"sala": "sala",
+"gs": -22,
+"cerca": 0.3
+},
+{
+"f": "ep_1.wav",
+"en": "j1",
+"t": 0.9,
+"ini": 8.6,
+"fin": 9.5,
+"sala": "sala",
+"gs": -22,
+"cerca": 0.3
+},
+{
+"f": "ep_1.wav",
+"en": "j1",
+"t": 2.7,
+"ini": 9.9,
+"fin": 10.85,
+"sala": "sala",
+"gs": -22,
+"cerca": 0.3
+},
+{
+"f": "ep_1.wav",
+"en": "j5",
+"t": 1.5,
+"ini": 11.45,
+"fin": 12.95,
+"sala": "sala",
+"gs": -22,
+"cerca": 0.3
+},
+{
+"f": "viejo_2.wav",
+"en": "vas",
+"t": 0.7,
+"sala": "gruta",
+"gs": -15,
+"g": 1,
+"cerca": 0.3
+},
+{
+"f": "ep_1.wav",
+"en": "n1",
+"t": 1.6,
+"ini": 13.65,
+"fin": 15.1,
+"sala": "sala",
+"gs": -20,
+"cerca": 0.3
+},
+{
+"f": "ep_1.wav",
+"en": "n3",
+"t": 0.9,
+"ini": 15.5,
+"fin": 17.3,
+"sala": "sala",
+"gs": -20,
+"cerca": 0.3
+},
+{
+"f": "epi_2.wav",
+"en": "n3",
+"t": 2.9,
+"g": -11,
+"sala": "nave",
+"gs": 0,
+"lo": 300,
+"pan": -0.7
+},
+{
+"f": "ep_1.wav",
+"en": "n4",
+"t": 1.1,
+"ini": 17.5,
+"fin": 19.3,
+"sala": "sala",
+"gs": -20,
+"cerca": 0.3
+},
+{
+"f": "epi_2.wav",
+"en": "n4",
+"t": 2.7,
+"g": -9,
+"sala": "nave",
+"gs": 0,
+"lo": 300,
+"pan": 0.7
+},
+{
+"f": "epi_2.wav",
+"en": "n5",
+"t": 0.3,
+"g": -7,
+"sala": "nave",
+"gs": 0,
+"lo": 250,
+"pan": -0.7
+},
+{
+"f": "epi_2.wav",
+"en": "n5",
+"t": 1.5,
+"g": -5,
+"sala": "nave",
+"gs": 0,
+"lo": 250,
+"pan": 0.6
+},
+{
+"f": "hermolao_2.wav",
+"en": "n7",
+"t": 0.45,
+"g": 0,
+"sala": "nave",
+"gs": -10,
+"cerca": 0.4
+},
+{
+"f": "nino_2.wav",
+"en": "g1",
+"t": 1.7,
+"g": -1,
+"sala": "sala",
+"gs": -26
+},
+{
+"f": "ep_1.wav",
+"en": "h2",
+"t": 0.75,
+"ini": 19.9,
+"fin": 21.35,
+"sala": "sala",
+"gs": -20,
+"cerca": 0.3
+},
+{
+"f": "ep_1.wav",
+"en": "h1",
+"t": 0.35,
+"ini": 21.5,
+"fin": 22.8,
+"sala": "sala",
+"gs": -20,
+"cerca": 0.3,
+"g": 2
+},
+{
+"f": "fin_2.wav",
+"en": "fin",
+"t": 1.0,
+"g": 0,
+"sala": "nave",
+"gs": -8
+}
+]
