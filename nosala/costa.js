@@ -40,7 +40,7 @@ export function costa(M){const{pinta,e,r,W,U,azar,alt,mSue,calidad,LU,SOL,prep,s
  // ---- el agua de cerca: una malla que sigue la media luna. Se ve el fondo ----
  const VA=`varying vec3 w;void main(){w=position;float s=mar_(w.xz),a,b;w.y=agua_(w.xz,s,lam(w.x).x,a,b)*smoothstep(70.,60.,abs(w.x));vec4 q=viewMatrix*vec4(w,1.);gl_Position=projectionMatrix*q;q.xyz*=1.-.09/length(q.xyz);vec4 k=projectionMatrix*q;gl_Position.z=k.z/k.w*gl_Position.w;}`;
  const mAg=pinta({},VA,`varying vec3 w;
- void main(){vec2 P=w.xz;float s=mar_(P);vec4 L_=lam(P.x);float ed,dc,a0,b0,y=agua_(P,s,L_.x,ed,dc);vec4 M=mapa(P);float dep=y-M.r;if(dep<.0)discard;vec3 d=w-cameraPosition;float l=length(d);vec3 v=d/l;vec2 n_=nor_(P.x);
+ void main(){vec2 P=w.xz;float s=mar_(P);vec4 L_=lam(P.x);float ed,dc,a0,b0,y=agua_(P,s,L_.x,ed,dc);vec4 M=mapa(P);float dep=y-M.r;if(dep<.0||distance(P,vec2(${CALA.charca.x.toFixed(2)},${CALA.charca.z.toFixed(2)}))<${(CALA.charca.r*1.3).toFixed(2)})discard;vec3 d=w-cameraPosition;float l=length(d);vec3 v=d/l;vec2 n_=nor_(P.x);
  float dy=(agua_(P+n_*.2,s+.2,L_.x,a0,b0)-agua_(P-n_*.2,s-.2,L_.x,a0,b0))/.4,f=1./(1.+l*.0035),lejos=smoothstep(2.,16.,s);
  // la lámina que sube arrastra su dibujo
  vec2 Q=P+n_*L_.x*${(1/PEN*.8).toFixed(1)}*(1.-lejos);vec4 a=texture2D(tL,P*.0075-VI*t*.0042),b=texture2D(tL,Q*vec2(.045,.038)-n_*t*-.010),c=${calidad<.6?'l>45.?vec4(.5,.5,0.,0.):textureGrad(tL,Q*vec2(.15,.12)-VI*t*.05*lejos,dFdx(Q)*vec2(.15,.12),dFdy(Q)*vec2(.15,.12))':'texture2D(tL,Q*vec2(.15,.12)-VI*t*.05*lejos)'};vec2 g=(a.zw*.30*lejos+b.zw*.45*(.6+.4*lejos)+c.zw*.75*f*(.7+.3*lejos))*f*.62;float ra=racha(P*.55);g*=.75+.6*ra*lejos;vec3 N=normalize(vec3(-g.x-n_.x*dy,1.,-g.y-n_.y*dy));

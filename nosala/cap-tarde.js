@@ -1,6 +1,6 @@
 // Capítulo: la tarde en la loma. Subes con el sol bajo, enciendes la hoguera con lo que traes, un viejo te pide sitio y cuenta por qué hay que tener miedo; y lo que parecía una colina, respira.
 import * as T from 'three';
-import {alt,ss,lp} from './terreno.js';import {dia} from './dia.js';import {ambienta} from './pasea.js';import {bicho} from './bicho.js';import {viejo} from './viejo.js';import {cuento} from './cuento.js';import {armas} from './arco.js';import {ARB} from './isla.js';import {ruidos} from './ruidos.js';import {ang} from './mov.js';
+import {alt,ss,lp} from './terreno.js';import {dia} from './dia.js';import {ambienta} from './pasea.js';import {bicho} from './bicho.js';import {viejo} from './viejo.js';import {cuento} from './cuento.js';import {voces} from './voces.js';import {armas} from './arco.js';import {ARB} from './isla.js';import {ruidos} from './ruidos.js';import {ang} from './mov.js';
 const {hypot,sin,cos,atan2,PI,exp,min,max,abs}=Math;
 // dónde se echa a dormir: junto al arco, con el árbol detrás; un poco hundido, que la hierba lo tape
 const Y_=.5,ARCO=[ARB[0]-3.2,ARB[1]+4.6],CAMA=[ARB[0]-7.6,ARB[1]+3.2,.4];
@@ -11,6 +11,7 @@ export async function tarde(X){const{M,E,so,voz,lee}=X,H=M.HOGUERA;if(E.en!=='ta
  const c=await bicho(M,lee,'ciclope',{tex:M.movil?.5:1}),arco=armas(M).arco();M.e.add(arco.o);arco.o.position.set(ARCO[0],alt(...ARCO)+.60,ARCO[1]);arco.o.rotation.set(.16,.7,.10);arco.tensa(0);
  const DU=c.D.ind.a.duerme?'duerme':'cae',FI=DU==='cae'?c.D.ind.a.cae.n/c.D.ind.a.cae.fps-.05:null;let tb=0,tr=1,vi=0;if(so)so.R??=so.suma(ruidos(24000),24000);const duerme=dt=>{tb+=dt;c.pon(dt,DU,{t:FI,x:CAMA[0],y:alt(CAMA[0],CAMA[1])-Y_,z:CAMA[1],g:CAMA[2],funde:.01});if(FI!==null){c.o.scale.set(1,1+.022*sin(tb*1.15),1+.010*sin(tb*1.15));c.o.updateMatrixWorld()}};duerme(.02);duerme(.02);
  const vj=await viejo(M,lee);let Q=null,fase=E.fuegoDia===true?'corta':'anda',OT=(E.vueltas||0)>0,t=0,tt=0,an=0,neg=0,ya=0,v1=0,gy=0;const pasa=n=>{fase=n;t=0;neg=0};
+ const VO=OT?await voces(so,lee,{viejo_otra:['viejo_otra',[1,3,.4,0,0,12]],viejo_mientras:['viejo_mientras',[1,3,.4,0,0,12]]}):{},dice=(n,tx,ms)=>{if(VO[n])so.pon(n,{});voz(tx,max(ms,(VO[n]||0)*1000+500))};
  // tú de espaldas al camino y él enfrente: el fuego en medio y el árbol al fondo
  const VE=M.cam.aspect<1,MIO=[H[0]-(VE?1.5:1.95),H[1]+.25,1.75],SUYO=[H[0]+(VE?1.4:1.75),H[1]-.15],gS=atan2(H[0]-SUYO[0],H[1]-SUYO[1]),p=(k,a,b)=>X.pista(k,a,b),anciano=(dt,cl)=>vj.pon(dt,{x:SUYO[0],z:SUYO[1],g:gS,clip:cl});
  const pistas=()=>{const d=C.delante()?.k,h=hypot(s.x-H[0],s.z-H[1]);if(!an&&t>1.6){an=1;X.di('Enciende un fuego antes de que caiga el sol.',5200);X.calla(6);return}if(C.manta.abierta){if(C.manta.est==='puesta'&&B.lista.length)p('o_junta','Toca algo para usarlo. Toca dos cosas y, si casan, se juntan.');return}
@@ -26,7 +27,7 @@ export async function tarde(X){const{M,E,so,voz,lee}=X,H=M.HOGUERA;if(E.en!=='ta
     s.agach=false;s.paso(dt,0,0,false,-99);s.c.vie=[M.VIE[0]*(1.4+5*vi),M.VIE[1]*(1.4+5*vi)];D.viste(s.c,s.tela);F.paso(dt,{});
     if(fase==='corta'){if(!neg){neg=1;X.tel(true,.7);C.calla?.()}if(t>1.0){X.det?.(.5);D.o.visible=true;s.encara=null;s.pon(MIO[0],MIO[1],MIO[2]);s.c.haz('sienta',{alto:true,rumbo:MIO[2],desde:3.8});s.paso(1/50,0,0,false,-99);D.viste(s.c,s.tela);M.cam.fov=VE?62:50;M.cam.updateProjectionMatrix();if(!OT)Q=cuento({M,so,viejo:vj,di:(a,b)=>voz(a,b),lee});pasa(OT?'otra':'viejo');X.tel(false,1.1)}}
     // si el mar ya te devolvió, no repite el cuento: te dice por qué
-    if(fase==='otra'){anciano(dt,t<4?'sentado':'cuenta');if(t<3.6)plano(t);else cerca(t-3.6);vj.mira=t>3.2?M.cam.position:null;vj.habla=t>1.3&&t<2.2||t>4.3&&t<7.4?.25+.75*abs(sin(t*8.3)*sin(t*3.1)):0;if(t>1.3&&!v1){v1=1;voz('Otra vez tú.',2100)}if(t>4.3&&v1<2){v1=2;voz('Mientras él busque a Nadie, el mar te devuelve.',4600)}if(t>9.8){vj.habla=0;vj.mira=null;pasa('colina')}}
+    if(fase==='otra'){anciano(dt,t<4?'sentado':'cuenta');if(t<3.6)plano(t);else cerca(t-3.6);vj.mira=t>3.2?M.cam.position:null;vj.habla=t>1.3&&t<2.2||t>4.3&&t<7.4?.25+.75*abs(sin(t*8.3)*sin(t*3.1)):0;if(t>1.3&&!v1){v1=1;dice('viejo_otra','Otra vez tú.',2100)}if(t>4.3&&v1<2){v1=2;dice('viejo_mientras','Mientras él busque a Nadie, el mar te devuelve.',4600)}if(t>9.8){vj.habla=0;vj.mira=null;pasa('colina')}}
     if(fase==='viejo'){anciano(dt,'sentado');plano(t);if(t>1.6&&!v1){v1=1;Q.primera?.()}if(t>5.2)pasa('cuenta')}
     else if(fase==='cuenta'){anciano(dt,'cuenta');if(Q.paso(dt)){pasa('colina');voz('')}}
     else if(fase==='colina'){anciano(dt,'sentado');colina(t);if(t>7.4&&!neg){neg=1;X.tel(true,1)}if(t>8.6&&!ya){ya=1;X.va('noche')}}}
