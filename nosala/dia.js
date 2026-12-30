@@ -81,7 +81,7 @@ export async function dia(ctx){const{M,lee,so:so_=null,di:di_=()=>{},voz=()=>{},
  for(const q of L){const h=ob.haz_(q.k,q.i),d=.18;q.o=h.o;q.y=pt(q.x,q.z);nor.set(pt(q.x-d,q.z)-pt(q.x+d,q.z),2*d,pt(q.x,q.z-d)-pt(q.x,q.z+d)).normalize();q.o.position.set(q.x,q.y-(q.k==='rama'?.004:0),q.z);q.o.quaternion.setFromUnitVectors(y1,nor).multiply(qa.setFromAxisAngle(y1,q.g));q.o.visible=q.hay;e.add(q.o)}
  const chi=chispas(M,L);let pq=0;
  // el arpón y lo que lleva en la mano
- const arp=ob.haz_('arpon',0,{sombra:false}).o;arp.visible=false;e.add(arp);C.arp=arp;C.pd=pd;/* [obra] */
+ const arp=ob.haz_('arpon',0,{sombra:false}).o;arp.visible=false;e.add(arp);C.arp=arp;C.pd=pd;C.ob=ob;/* [obra] */
  const mano=(l,o=V())=>{if(so.puño)return so.puño(l,o);const j=J['wrist.'+l],K=B.E.C,a=J['lowerarm01.'+l],q=[0,0,0],d=[K[j*3]-K[a*3],K[j*3+1]-K[a*3+1],K[j*3+2]-K[a*3+2]],l_=hypot(...d);qrot(q,0,c.G,j*4,d[0]/l_*.075,d[1]/l_*.075,d[2]/l_*.075);return o.set(c.x+c.X[j*3]+q[0],c.ys-.008+c.X[j*3+1]+q[1],c.z+c.X[j*3+2]+q[2])};
  const libre=C.libre=()=>!c.ges&&!C.vuelta&&!C.hace&&!C.cogiendo&&!mt.abierta&&!fu.ocupado&&!pe?.activa&&!C.fin&&!C.mas?.some(u=>u.ocupado);/* [obra] */
  const hay=()=>L.filter(q=>q.hay);
@@ -114,7 +114,7 @@ export async function dia(ctx){const{M,lee,so:so_=null,di:di_=()=>{},voz=()=>{},
    if(hayF){C.va={x:fu.x,z:fu.z,t:0,R:1.9,ya:()=>fu.toque()};s.agach=false;return'va'}}
   if(o)return usa(o);return null};
  C.doble=()=>mt.doble?.()||null;/* [obra] */const baja=v=>{if(mt.abierta){mt.cierra();return}if(pe?.activa){pe.sale();return}if(fu.ocupado){fu.deja();return}if(libre())s.agach=v??!s.agach};C.abajo=()=>baja(true);C.agacha=()=>baja();C.arriba=()=>{if(mt.abierta){mt.cierra();return}if(pe?.activa){pe.sale();return}if(s.agach)s.agach=false;else C.capa()};
- C.mantiene=v=>{if(fu.ocupado)return fu.mantiene(v);if(pe?.activa)return pe.mantiene(v);for(const u of C.mas||[])if(u.mantiene?.(v))return true;/* [obra] */return false};C.gira=(dx,dy)=>mt.gira(dx,dy);
+ C.mantiene=v=>{if(fu.ocupado)return fu.mantiene(v);if(pe?.activa)return pe.mantiene(v);for(const u of C.mas||[])if(u.mantiene?.(v))return true;/* [obra] */return false};C.gira=(dx,dy)=>mt.gira(dx,dy)||!!C.mas?.some(u=>u.gira?.(dx,dy));/* [obra] con las manos ocupadas, el ratón es de la obra */C.trabaja=()=>mt.trabaja()||!!C.mas?.some(u=>u.trabaja?.());C.dedo=(...a)=>{const u=!mt.trabaja()&&C.mas?.find(u=>u.trabaja?.()||u.ocupado&&u.dedo);u?u.dedo(...a):mt.dedo(...a)};// [obra]
  // un trozo de suelo limpio donde tenderla: si delante hay una roca, agua o el fuego, se vuelve hacia donde no
  const mata_=M.lugar==='cala'?mC:mL,hierba=(x,z)=>M.W&&M.mando?mata_(x,z):-1;
  const claro=(X=c.x,Z=c.z,Y=c.ys)=>{let b=0,m=1e9;const PI_=(M.piedras||[]).filter(p=>hypot(p[0]-X,p[1]-Z)<p[2]+2.1);for(const o of[0,.35,-.35,.7,-.7,1.1,-1.1,1.6,-1.6,2.2,-2.2,3.1]){const S=sin(c.g+o),K=cos(c.g+o);let q=abs(o)*.12;for(const h of hay())if(hypot(h.x-X-S*1.02,h.z-Z-K*1.02)<.85)q+=.8;for(const[u,v]of[[0,.45],[0,.95],[0,1.5],[.55,.5],[-.55,.5],[.55,1.35],[-.55,1.35]]){const x=X+K*u+S*v,z=Z-S*u+K*v,y=alt(x,z);q+=max(0,abs(y-Y)-.07)*2.2+.55*ss(-.32,.02,hierba(x,z));for(const p of PI_)if(hypot(p[0]-x,p[1]-z)<p[2]*1.05+.22)q+=1.2;if(M.ob.ocupa(x,z,.12)||A.cuenco&&hypot(x-A.cuenco[0],z-A.cuenco[1])<1.8||pe&&hypot(x-A.charca.x,z-A.charca.z)<pe.orilla(x,z)||fu.est!=='nada'&&hypot(x-fu.x,z-fu.z)<.95||A.agua&&A.agua(x,z,M.U?.t?.value??C.t)>y+.02)q+=1}if(q<m-.02){m=q;b=o}}return[b,m]};

@@ -5,39 +5,18 @@
 // Cómo está hecho: todo se piensa en los ejes del cuerpo (x a su izquierda, y hacia arriba, z hacia delante; x de pantalla hacia la derecha es −x). Primero se mueve la COSA; las manos van a donde la cosa pide que se la coja, y los brazos se calculan
 // desde ahí hasta el hombro. Por eso nada flota. Va colgado de po.haz (pose-dia.js), que se llama justo antes de colocar el cuerpo: manos y cosas salen en el mismo cuadro.
 // Las reglas (qué casa, qué se gasta, cuándo revienta) son de oficio.js y cosas.js; lo que dice el dedo, de trazo.js; cómo se ven las cosas, de piezas.js.
-import * as T from 'three';import {cl,ss,lp} from './terreno.js';import {J} from './cuerpo.js';import {faena,clase,firme,oye,baila,tira,revienta,GASTA} from './oficio.js';import {COSAS,mideQ} from './cosas.js';import {brota} from './objetos.js';
-import {trazo,doble,asiento,borde,brazo,tiron,alLargo,CRUZ,LARGO} from './trazo.js';import {ruidosTaller} from './taller.js';import {ruidosObra,muestrasObra} from './ruidos-obra.js';
+import * as T from 'three';import {cl,ss,lp} from './terreno.js';import {faena,clase,firme,oye,baila,tira,revienta,GASTA} from './oficio.js';import {COSAS,mideQ} from './cosas.js';import {brota} from './objetos.js';
+import {brazos,DE,EL} from './brazos-obra.js';import {trazo,doble,asiento,borde,brazo,tiron,alLargo,CRUZ,LARGO} from './trazo.js';import {ruidosTaller} from './taller.js';import {ruidosObra,muestrasObra} from './ruidos-obra.js';
 const {sin,cos,atan2,PI,abs,min,max,hypot,exp,random}=Math,V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),Q_=()=>new T.Quaternion(),P2=2*PI,ex=(dt,k)=>1-exp(-dt*k);
 /** los ruidos del oficio, una sola vez por partida. Al llegar las grabaciones, so.tea(volumen,segundos) maneja la antorcha encendida */
 export function suena(so,lee){if(!so?.suma||so.obra)return;so.obra=1;so.suma(ruidosTaller(24000),24000);so.suma(ruidosObra(24000),24000);muestrasObra(lee).then(R=>{so.tea=so.suma(R,24000).tea}).catch(e=>console.warn(e))}
-// la mano en reposo (piel.json): g = el centro de lo que coge un puño, a = su eje, del meñique al pulgar; pz = donde se tocan las yemas del pulgar y el índice
-const MANO={L:{g:V(.51387,.99376,.27241),a:V(-.5031,.58348,.63753),pz:V(.495,.976,.330)},R:{g:V(-.51487,.99376,.27241),a:V(.5031,.58348,.63753),pz:V(-.495,.976,.330)}};
-// los dedos: cuánto agarra, y cada uno [índice, corazón, anular, meñique, pulgar] (más, se cierra; menos, se estira)
-const DE={palo:[1,0,0,0,0,0],suelta:[0,.25,.32,.40,.46,.12],pinza:[0,.60,.86,1.06,1.12,.62],cabo:[0,.72,.90,1.02,1.08,.80],puño:[.86,.12,.10,.10,.10,.25],piedra:[0,.40,.42,.50,.58,.22],cuenco:[0,.26,.30,.36,.42,-.12],nucleo:[0,.42,.48,.52,.56,.45],bola:[0,.16,.14,.18,.24,-.10],va:[0,.12,.16,.22,.28,-.05]};
-const EL={L:V(.40,.60,.06),R:V(-.40,.60,.06)};// por dónde anda el codo: la mano sale recta de ahí
 /** dónde se trabaja: j = la junta; d = hacia dónde mira la cabeza del palo; y = qué lado va arriba; g = a qué distancia de la junta coge la izquierda */
 const SITIO={lanza:{j:[-.045,.790,.500],d:[-.90,.17,.20],y:[.05,.86,-.50],g:.170},hacha:{j:[-.035,.800,.500],d:[-.90,.20,.14],y:[.12,.56,.80],g:.150},antorcha:{j:[-.050,.800,.500],d:[-.86,.30,.18],y:[.05,.86,-.50],g:.165},afila:{j:[-.045,.770,.500],d:[-.90,.10,.22],y:[.05,.86,-.50],g:.235}};
 export function obrador({M,s,so,po,PZ,bolsa:B,di=()=>{},son=()=>{},vibra=()=>{},capa}){const c=s.c,E=B.E,cam=M.cam,O=new T.Group(),v1=V(),v2=V(),v3=V(),v4=V(),v5=V(),v6=V(),q1=Q_(),q2=Q_(),q3=Q_(),m1=new T.Matrix4(),m2=new T.Matrix4(),UNO=V(1,1,1);O.visible=false;O.matrixAutoUpdate=true;M.e.add(O);
- const base=(q,x,y)=>{v1.copy(x).normalize();v2.copy(y).addScaledVector(v1,-v1.dot(y)).normalize();v3.crossVectors(v1,v2);return q.setFromRotationMatrix(m1.makeBasis(v1,v2,v3))};
  const ob={est:'nada',que:null,t:0,ev:[],cu:[innerWidth*.6,innerHeight*.5],V:null};let tt=0,izq=null,der=null,kc=0,frio=0,quie=0,hizo={},tac=false,mudo=false;
- // ---------------------------------------------------------------- los brazos
- const C=c.E.C,pj=(j,v=V())=>v.set(C[j*3],C[j*3+1],C[j*3+2]),B_={};for(const l of['L','R']){const sh=J['upperarm01.'+l],el=J['lowerarm01.'+l],wr=J['wrist.'+l],A=pj(el).sub(pj(sh)),D=pj(wr).sub(pj(el)),h=V().crossVectors(A,D).normalize(),w0=pj(wr),m=MANO[l],b={sh,el,wr,cla:J['clavicle.'+l],l1:A.length(),l2:D.length(),w0,qa:base(Q_(),A,h).invert(),qb:base(Q_(),D,h).invert(),eje:D.clone().normalize(),polo:V(l==='L'?.75:-.75,-.62,-.30)};
-  b.puño={p:m.g.clone().sub(w0),q:base(Q_(),m.a,V().copy(m.g).sub(w0)).invert()};b.pinza={p:m.pz.clone().sub(w0),q:base(Q_(),V().copy(m.pz).sub(w0),m.a).invert()};b.pz0=b.pinza.p.clone();b.sg=l==='R'?1:-1;b.palma={p:m.g.clone().sub(w0),q:b.pinza.q};
-  // lo que se le pide a la mano: que el punto p de su puño (o de sus yemas) caiga en g, con el eje x por x y lo demás hacia y
-  Object.assign(b,{modo:'puño',g:V(),x:V(1,0,0),y:V(0,0,1),w:V(),Q:Q_(),wa:V(),Qa:Q_(),k:1,T:.3,peso:0,dd:[0,.2,.2,.2,.2,0],de:DE.suelta,w1:V(),Q1:Q_(),vd:14,doblez:0,giro:0});B_[l]=b}
- const cambia=(l,T_=.3)=>{const b=B_[l];b.wa.copy(b.w1);b.Qa.copy(b.Q1);b.k=0;b.T=T_};
- const Lq=Q_(),G_=Q_(),qu=Q_(),ql=Q_(),qr=Q_(),S_=V(),W_=V(),me=V(),po_=V(),hh=V();
- const saca4=(q,L,j)=>q.set(L[j*4],L[j*4+1],L[j*4+2],L[j*4+3]),mete4=(L,j,q,w)=>{saca4(Lq,L,j).slerp(q,w);L[j*4]=Lq.x;L[j*4+1]=Lq.y;L[j*4+2]=Lq.z;L[j*4+3]=Lq.w};
- const mide=(b,dt)=>{// dónde cae la muñeca. Al cerrar más los dedos, las yemas se juntan un poco más adentro
-  {const z=b.de.pz,k=ex(dt,b.vd),p=b.pinza.p,o=b.pz0;p.x+=(o.x+(z?z[0]*b.sg:0)-p.x)*k;p.y+=(o.y+(z?z[1]:0)-p.y)*k;p.z+=(o.z+(z?z[2]:0)-p.z)*k}
-  const r=b[b.modo];base(b.Q,b.x,b.y).multiply(r.q);b.w.copy(r.p).applyQuaternion(b.Q).negate().add(b.g);if(!b.k)b.T=max(b.T,b.wa.distanceTo(b.w)*.56);b.k=min(1,b.k+dt/b.T);const k=ss(0,1,b.k);if(k<1){b.w1.copy(b.wa).lerp(b.w,k);b.w1.y+=.035*sin(k*PI)*min(1,b.wa.distanceTo(b.w)*4);b.Q1.copy(b.Qa).slerp(b.Q,k)}else{b.w1.copy(b.w);b.Q1.copy(b.Q)}};
- const pinta1=(b,L)=>{if(b.peso<.004)return;S_.set(po.X[b.sh*3],po.X[b.sh*3+1],po.X[b.sh*3+2]);W_.copy(b.w1).sub(S_);const R=min(W_.length(),(b.l1+b.l2)*.996);W_.normalize();po_.copy(b.polo).addScaledVector(W_,-W_.dot(b.polo)).normalize();const k=(b.l1**2-b.l2**2+R*R)/(2*R),h=Math.sqrt(max(1e-6,b.l1**2-k*k));me.copy(W_).multiplyScalar(k).addScaledVector(po_,h);W_.multiplyScalar(R).sub(me);hh.crossVectors(me,W_).normalize();
-  base(qu,me,hh).multiply(b.qa);base(ql,W_,hh).multiply(b.qb);
-  // el retorcido se lo lleva casi todo el antebrazo hacia el lado que aguanta la muñequera; hacia el otro, la muñeca
-  qr.copy(ql).invert().multiply(b.Q1);if(qr.w<0)qr.set(-qr.x,-qr.y,-qr.z,-qr.w);const tw=2*Math.atan2(qr.x*b.eje.x+qr.y*b.eje.y+qr.z*b.eje.z,qr.w);b.giro=tw;ql.multiply(q3.setFromAxisAngle(b.eje,-b.sg*lp(ob.rp??.15,-b.sg*tw*.86,ss(-.1,.5,-b.sg*tw))));qr.copy(ql).invert().multiply(b.Q1);b.doblez=2*Math.acos(min(1,abs(qr.w)));
-  saca4(G_,po.G,b.cla).invert().multiply(qu);mete4(L,b.sh,G_,b.peso);mete4(L,b.el,G_.copy(qu).invert().multiply(ql),b.peso);mete4(L,b.wr,qr,b.peso)};
+ // ---------------------------------------------------------------- los brazos: en brazos-obra.js, los mismos para todo
+ const br=brazos(c,so,po),{B_,base,cambia,mide,pinta1,yemas,pide}=br,dedos=(l,dt)=>br.dedos(l,dt,frio,tt);
  const haz0=po.haz;po.haz=(L,cc,dt)=>{if(ob.est==='nada'&&!B_.L.peso&&!B_.R.peso){haz0(L,cc,dt);return}if(ob.est!=='nada')piensa(dt);const o=po.pide;if(ob.est!=='nada'){for(const l of['L','R']){const b=B_[l],a=l==='L'?PL:PR;a[0]=b.w1.x;a[1]=b.w1.y;a[2]=b.w1.z}o.L=PL;o.R=PR;o.vivo=40;o.rodilla=1;o.cabeza=.75}haz0(L,cc,dt);for(const l of['L','R']){const b=B_[l];b.peso=cl(b.peso+(ob.est!=='nada'?dt/.22:-dt/.30));pinta1(b,L)}};const PL=[0,0,0],PR=[0,0,0];
- const dedos=(l,dt)=>{const b=B_[l],m=so.mano?.[l];if(!m)return;const k=ex(dt,b.vd);for(let i=0;i<6;i++)b.dd[i]+=(b.de[i]-b.dd[i])*k;m.agarra=b.dd[0];m.puno=m.abierta=0;m.prisa=60;const q=m.q??=[0,0,0,0,0];const tr=frio*.10;for(let i=0;i<5;i++)q[i]=b.dd[i+1]+tr*sin(tt*(41+i*3)+i*2)+.018*sin(tt*(1.1+.2*i)+i*1.9)};
  // ---------------------------------------------------------------- las cosas que están en las manos
  // una cosa: o = su dibujo, colgado de O; p,q = dónde está; al ir de un sitio a otro sale de p0,q0 y tarda T
  const cosa=(o,i,k)=>({o,i,k,p:V(),q:Q_(),p0:V(),q0:Q_(),k_:1,T:.4,alza:.05,en:false}),desde=(a,T_=.4,alza=.04)=>{a.p0.copy(a.p);a.q0.copy(a.q);a.k_=0;a.T=T_;a.alza=alza};
@@ -108,8 +87,7 @@ export function obrador({M,s,so,po,PZ,bolsa:B,di=()=>{},son=()=>{},vibra=()=>{},
    const P=cl(r.p),R=.0205*(r.u>-.075*P?lp(.25,1,cl(-r.u/.075)):1);const ped=a.k==='pedernal',h_=R+.004+r.al;if(ped)enVista(r.u,-h_*.92,h_*.30,v4);else enVista(r.u,h_*.62,h_*.78,v4);/* el pedernal trabaja por el lado de acá: así se ve la madera */if(ped)base(q1,v5.set(-.855,-.19,.165),v6.set(-.2,.9,0));else base(q1,v5.set(.16,-.62,-.76),v6.set(-.80,.55,.1));q2.copy(izq.q).multiply(q1);v4.addScaledVector(v6.set(1,0,0).applyQuaternion(q2),ped?0:-.040);if(ped)v4.addScaledVector(v6.set(0,0,1).applyQuaternion(q2),-.050);lleva(a,v4,q2,dt);{const n=izq.pu?.n;aPunta();if(izq.pu.n!==n&&n!==undefined){enPalo(izq.x1-.03,.012,.008,v4);triza(v4,3,{k:1,co:[1.2,1.03,.76],v:.45,l:.005,ab:.03})}}if(r.p>=1&&!r.ya){r.ya=1;afilada()}}
   else if(ob.que==='unta'){const o=izq.ob,n=unt;let x=0;if(ob.uso&&(!tac||g.en))x=cl(uw().x+.055,-.075,.06);const x0=n.sx;muelle(n,'sx','vx',x,25,dt);muelle(n,'ap','vp',g.en?1:0,25,dt);const d=abs(n.sx-x0);if(g.en&&d>0){n.so+=d;n.p+=d;rodar+=d*7;if(n.so>.055){n.so=0;son('unta',{vol:.9,tono:.92+.16*random()});vibra(4)}if(n.p>.10){n.p=0;const e=B.unta(izq.i,a.i,.12);if(e){izq.H.pinta(o);izq.sucia=1;if(!B.da(a.i)||o.br>=1)acabaDer()}}}
    enVista(izq.xj-izq.x1+n.sx,-.056+.016*n.ap,.018,v4);base(q2,v5.set(-.9,.1,.2),v6.set(-.10,.80,-.55));lleva(a,v4,q2,dt)}};
- const cuerpoR=V(),PF=V(),PG=V();/* dónde están de verdad las yemas y el puño de la derecha */const yemas=(l,o,q='pinza')=>{const b=B_[l];return o.copy(b[q].p).applyQuaternion(b.Q1).add(b.w1)};
- const pide=(l,modo,gx,X_,Y_,de,vd=14)=>{const b=B_[l];b.modo=modo;b.g.copy(gx);b.x.copy(X_);b.y.copy(Y_);b.de=de;b.vd=vd};
+ const cuerpoR=V(),PF=V(),PG=V();
  const manoL=()=>{const a=izq;if(!a){pide('L','puño',v4.set(.20,.40,.24),v5.set(-.3,.35,.9),v6.set(0,-1,.35),DE.suelta,7);return}
   if(a.H||a.pu){v4.set(W.xg,0,0).applyQuaternion(a.q).add(a.p);pide('L','puño',v4,v5.set(1,0,0).applyQuaternion(a.q),v6.copy(v4).sub(EL.L),a.en?DE.palo:DE.va,a.en?18:12)}
   else if(a.pano)pide('L','pinza',a.en?ras.L:v4.copy(a.p).add(v6.set(.02,.02,0)),v5.copy(a.en?ras.L:a.p).sub(EL.L),v6.set(-.75,.55,-.25),a.en?DE.pinza:DE.va);
@@ -130,7 +108,6 @@ export function obrador({M,s,so,po,PZ,bolsa:B,di=()=>{},son=()=>{},vibra=()=>{},
   if(a.k==='pedernal'){pide('R','palma',v4.copy(a.p).add(PED.a),v5.copy(v4).sub(EL.R),PED.ay,DE.bola);return}
   // la cabeza o la lasca, entre las yemas: se coge por detrás, por donde no corta
   const at=ob.que==='pone'?(a.k==='lasca'?-.022:-.045):-.030;v4.set(at,.004,0).applyQuaternion(a.q).add(a.p);const cr=ob.que==='pone'?mR.gi||0:0;if(cr)v4.addScaledVector(v6.set(-.02,.026,0),cr);v5.copy(v4).sub(EL.R);v5.x+=.05;pide('R','pinza',v4,v5,v6.set(lp(.62,.34,cr),lp(.70,.90,cr),-.30),DE.pinza,18)};
- DE.puño2=[0,.95,1.05,1.12,1.15,1.05];DE.puño2.pz=[.002,.008,-.021];DE.cabo.pz=[.002,.002,-.010];
  // ---------------------------------------------------------------- las virutas y el paño que se rasga
  const hoja=(n,m,capa_,co,m_,bo)=>{const G=new T.BufferGeometry(),A={};for(const[k,z]of[['position',3],['normal',3],['color',3],['aU',3],['aM',4]])G.setAttribute(k,A[k]=new T.BufferAttribute(new Float32Array(n*m*z),z).setUsage(T.DynamicDrawUsage));const I=[];for(let i=0;i<n-1;i++)for(let j=0;j<m-1;j++){const a=i*m+j,b=a+m;I.push(a,a+1,b,a+1,b+1,b)}G.setIndex(I);for(let i=0;i<n*m;i++){A.color.setXYZ(i,...co);A.aM.setXYZW(i,capa_,...m_)}const o=new T.Mesh(G,PZ.mat);o.castShadow=o.receiveShadow=true;o.frustumCulled=false;o.visible=false;return{o,A,G,n,m,ya(){for(const k of['position','aU'])A[k].needsUpdate=true;G.computeVertexNormals()},tira(){o.removeFromParent();G.dispose()}}};
  // trizas: esquirlas de piedra (5) y astillas de madera (1), con sus caras; caen, botan una vez y se quedan un rato
