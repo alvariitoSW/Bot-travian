@@ -57,14 +57,14 @@ async function monta(n,o={}){quien=n;const C=CAPS[n],t0=performance.now(),donde=
  deja();$('sal').hidden=$('cre').hidden=$('otra').hidden=true;pri=4;if(!K)await enciende();
  let F=K.prox?.clave===donde?K.prox:null;const antes=F?F.listo?2:F.hecho?1:0:-1;if(!F){if(!cabe)K.vacia();F=K.prepara(donde,C.sitio(CAL,E),{atrezo:C.atrezo,vuelo:6})}
  while(!F.hecho&&!F.mal&&!F.fuera){await espera();K.marcha(28);if(!graba&&ya()-t1>600)tapa(n,o)}if(!F.hecho)throw F.mal||new Error('sin sitio');while(!F.listo){await espera();K.antes(40)}const t2=ya();
- const V=K.pasa(F);M=F.M;/* al sobrado, toda la hierba desde el principio */const hierba=v=>{F_.detx=v;F_.det=movil&&T0.recio&&F_.det>=.6?v:min(F_.det,v);if(M?.mando)M.mando.det=F_.det};hierba(C.det||1);ctx.det=hierba;{const m=K.vestuario?.piel?.un?.moj;if(m)m.value=0}
+ const V=K.pasa(F),np=K.r.info.programs.length;M=F.M;/* al sobrado, toda la hierba desde el principio */const hierba=v=>{F_.detx=v;F_.det=movil&&T0.recio&&F_.det>=.6?v:min(F_.det,v);if(M?.mando)M.mando.det=F_.det};hierba(C.det||1);ctx.det=hierba;{const m=K.vestuario?.piel?.un?.moj;if(m)m.value=0}
  ctx.M=M;ctx.E=E;ctx.sigue=C.sigue||ORDEN[ORDEN.indexOf(n)+1]||null;ctx.so=so;ctx.semilla=E.semilla;ctx.op=o;if(!o.voz)so?.sigue?.();ctx.B=C.dia?await banco():null;cap=await C.crea(ctx);tam();if(!C.prueba){E.cap=n;guarda()}paso(1/60);const t3=ya();
  // lo que aún no tenga dibujante no se espera más de un segundo: sale en cuanto lo tiene
- if(graba){try{await Promise.race([M.r.compileAsync(M.e,M.cam),duerme(30000)])}catch(e){console.warn(e)}}else for(let k=K.portero(M);k&&M.porVer&&ya()-t3<1100;){await espera();K.abre(M)}
+ if(graba){try{await Promise.race([M.r.compileAsync(M.e,M.cam),duerme(30000)])}catch(e){console.warn(e)}}else for(K.portero(M);K.tapados(M)&&ya()-t3<1100;){await espera();K.abre(M)}
  const falta=M.porVer?.length||0;M.dibuja(1/60,cap.foco());K.suelta(V);await espera();const t4=ya();
  // la voz de antes acaba de hablar; y si hubo espera, su frase se lee entera
  if(o.voz)await duerme(max(0,o.voz-ya()));const lee_=!$('paso').hidden&&C.linea&&!o.sin?performance.now()-$('paso').t:-1;if(lee_>=0&&!graba)await duerme(max(0,1700-lee_));$('paso').hidden=true;tp=0;med.length=0;so?.sigue?.();ctx.tel(false,C.abre??.9);if(C.linea&&!o.sin&&!graba&&lee_<0)letra('lin',C.linea,3000);
- window.NOSALA={M,K,cap,ctx,E,paso:cuadro,quien:n,va:ctx.va};window.CARGA={cap:n,de,antes,ms:t4,velo:t1,sitio:t2-t1,capitulo:t3-t2,imagen:t4-t3,falta,partes:de?[]:K.partes,par:F.par,dibs:F.dibs.sort((a,b)=>b[1]-a[1]).slice(0,8),peor:F.peor,...K.cuenta()};apunta('carga',window.CARGA);
+ window.NOSALA={M,K,cap,ctx,E,paso:cuadro,quien:n,va:ctx.va};window.CARGA={cap:n,de,antes,ms:t4,velo:t1,sitio:t2-t1,capitulo:t3-t2,imagen:t4-t3,falta,partes:de?[]:K.partes,par:F.par,dibs:F.dibs.sort((a,b)=>b[1]-a[1]).slice(0,8),nuevos:K.r.info.programs.slice(np).map(p=>/onBeforeCompile/.test(p.cacheKey)?'S'+p.cacheKey.split(',').slice(0,2).join('/'):p.cacheKey.split(',').pop().slice(0,22)),/* los que no se habían pedido antes: si salen aquí, faltan en atrezo.js */peor:F.peor,...K.cuenta()};apunta('carga',window.CARGA);
  // si se fue a otra ventana mientras cargaba, le espera en pausa
  if(!graba&&vivo&&(document.hidden||fuera))pausa(true);if(!graba)luego(n)}
 let fuera=false;addEventListener('blur',()=>fuera=true);for(const n of['focus','pointerdown','keydown'])addEventListener(n,()=>fuera=false,true);

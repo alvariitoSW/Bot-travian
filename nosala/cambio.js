@@ -63,7 +63,8 @@ export function cambio(K){const{r,U,fijos}=K,P=r.properties,hecho=new Map(),guar
   /** lo que aún no tiene dibujante no se dibuja: aparece en cuanto lo tiene. Así nadie espera por una cosa que falta */
   portero(M){const L=[];M.e.traverse(o=>{if(!dib(o)||!o.material||!o.layers.mask)return;if(!mats(o).every(m=>P.get(m).programs))compila(o,M);if(!mats(o).every(listo)){L.push([o,o.layers.mask]);o.layers.mask=0}});M.porVer=L.length?L:null;return L.length},
   abre(M){if(M?.porVer){M.porVer=M.porVer.filter(([o,k])=>{if(!mats(o).every(listo))return true;o.layers.mask=k;return false});if(!M.porVer.length)M.porVer=null}},
-  falta(M,L){return L.filter(o=>o&&!mats(o).every(listo)).length},
+  /** cuántas de las que faltan se verían ya (una chispa apagada no cuenta: no hay que esperarla) */
+  tapados:M=>(M.porVer||[]).filter(([o])=>{for(let q=o;q;q=q.parent)if(!q.visible)return false;return true}).length,
   async solo(sitio,avisa){const F=ficha('solo');actual=F;pone(F.ctx);return levanta(F,sitio,{avisa})},
   /** se queda el motor, sin sitio */
   vacia(){abandona();const F=actual;actual=null;suelta(F)},
