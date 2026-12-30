@@ -117,6 +117,7 @@ const LOGICA = [
   { id: 'nosala-faena', nombre: 'Nosala: talar, el casco y la lanza', f: 'test/nosala-faena.test.mjs', t: 60000, lee: nodeTest },
   { id: 'nosala-aguante', nombre: 'Nosala: el cuerpo, la sed y el sueño', f: 'test/nosala-aguante.test.mjs', t: 60000, lee: nodeTest },
   { id: 'nosala-tacto', nombre: 'Nosala: los dedos se cierran hasta tocar', f: 'test/nosala-tacto.test.mjs', t: 60000, lee: bienMal },
+  { id: 'nosala-atar', nombre: 'Nosala: las dos manos trabajan juntas', f: 'test/nosala-atar.test.mjs', t: 60000, lee: bienMal },
   { id: 'nosala-tormenta', nombre: 'Nosala: la noche de tormenta', f: 'test/nosala-tormenta.test.mjs', t: 120000, lee: bienMal },
   { id: 'nosala-musica', nombre: 'Nosala: qué música suena en cada momento', f: 'test/nosala-musica.test.mjs', t: 60000, lee: bienMal },
   { id: 'nosala-pasos', nombre: 'Nosala: a qué suena cada suelo', f: 'test/nosala-pasos.test.mjs', t: 60000, lee: bienMal },
