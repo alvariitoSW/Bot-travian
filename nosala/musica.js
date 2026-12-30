@@ -41,7 +41,7 @@ export function musica({ so, trae = async n => { const r = await fetch('musica/'
     paso(dt, e = {}) {
       if (!viva || yaNo || ctx.state !== 'running' || !(dt > 0)) return; reloj += Math.min(dt, .25);
       for (const n in D) if (D[n].va && reloj > D[n].fin) suelta(n);
-      if (reloj < espera) return; const sig = e.viene && pieza(e.viene); if (sig && !(mal[sig] > reloj)) crudo(sig); const o = objetivo = elige(m, Math.min(dt, .25), e), quiere = o.n;
+      if (reloj < espera) return; const sig = e.viene && (e.viene === 'noche' ? 'hoguera' : pieza(e.viene)); /* la noche empieza sentado al fuego */ if (sig && !(mal[sig] > reloj) && (suena || !e.cap)) crudo(sig); /* primero, la de ahora */ const o = objetivo = elige(m, Math.min(dt, .25), e), quiere = o.n;
       for (const n in D) if (n !== quiere) apaga(n, o.sale);
       // sitio: la que toca (o la última de calma) y, de noche, la de peligro siempre lista
       const guarda = e.cap === 'noche' ? ['peligro', quiere && quiere !== 'peligro' ? quiere : m.junto ? 'hoguera' : 'cueva'] : [quiere || (e.cap ? m.n : sig)]; for (const n in D) if (!guarda.includes(n) && !D[n].s) delete D[n];
