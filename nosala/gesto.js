@@ -15,8 +15,8 @@ export function gestos(B){const ref=porte(B),calma=porte(B,'q',-1,.05);const HOJ
  const g={po:1,su:0,corre:0,para:0,ladeo:0,cuesta:0,agua:0,vado:0,solo:0,oj:0,ojT:3,ojN:0,mira:0,cabeceo:0,fatiga:0,al:0,inc:0,pe:0,ca:0,pl:0,plM:.8,plT:5,plV:0,tope:0,topeV:0,eq:0,re:null,reK:0,reT:4.5,
   /** manos, para quien las dibuje: puño 0…1 y abierta 0…1. Sueltas, las dos a cero */
   mano:{L:{puno:0,abre:0},R:{puno:0,abre:0}},
-  /** mirada = hacia dónde mira la cámara (rumbo del mundo), o null · rumbo = hacia dónde quiere ir, o null · suelto = un gesto entero manda · agach = agachado · tope = algo le corta el paso · ocupa = tiene las manos en algo · mar() = rumbo del mar */
-  haz(L,s,dt,{mirada=null,alto=0,cuesta=0,agua=0,porte=1,suelto=0,rumbo=null,agach=false,tope=0,ocupa=false,cansado=0,frio=0,mar=()=>PI}={}){const v=hypot(s.vx,s.vz),K=t=>1-exp(-dt*t),k=K(5);g.corre+=(cl((v-1.7)/1.2)-g.corre)*k;const r=g.corre,sg=sin(s.g),cg=cos(s.g);
+  /** mirada = hacia dónde mira la cámara (rumbo del mundo), o null · rumbo = hacia dónde quiere ir, o null · suelto = un gesto entero manda · agach = agachado · tope = algo le corta el paso · ocupa = tiene una mano en algo · dos = tiene las dos (apunta, dibuja, enciende): no aparta la vista · mar() = rumbo del mar */
+  haz(L,s,dt,{mirada=null,alto=0,cuesta=0,agua=0,porte=1,suelto=0,rumbo=null,agach=false,tope=0,ocupa=false,dos=false,cansado=0,frio=0,mar=()=>PI}={}){const v=hypot(s.vx,s.vz),K=t=>1-exp(-dt*t),k=K(5);g.corre+=(cl((v-1.7)/1.2)-g.corre)*k;const r=g.corre,sg=sin(s.g),cg=cos(s.g);
    g.po+=(porte-g.po)*K(7);g.su+=(suelto-g.su)*K(7);g.para+=(cl(1-v/.35)-g.para)*K(4);const po=g.po,li=1-g.su;
    const pon=(j,x,y,z,a,antes)=>{const q=qeje(x,y,z,a);if(antes)qmul(L,j*4,q,0,L,j*4);else qmul(L,j*4,L,j*4,q,0);qnor(L,j*4)};
    if(po>.01){// el escudo pesa: ese brazo se balancea la mitad y al correr no sube a la cara. Parado, los brazos cuelgan con lo que llevan
@@ -25,13 +25,13 @@ export function gestos(B){const ref=porte(B),calma=porte(B,'q',-1,.05);const HOJ
     // el brazo de la espada, algo separado; la hoja, hacia abajo y hacia delante
     pon(J['upperarm01.R'],0,0,1,-lp(.10,.16,r)*po,true);pon(J['upperarm01.L'],0,0,1,lp(.05,.10,r)*po,true);pon(J['wrist.R'],...baja,lp(.80,.75,r)*po);pon(J['lowerarm01.R'],...codo,-lp(.24,.05,r)*po,true)}
    // ---- cuando no hace nada: un gesto cada bastantes segundos, nunca el mismo seguido; si se mueve, se corta ----
-   const nada=hypot(s.svx,s.svz)<.15&&v<.6&&rumbo===null&&!agach&&!suelto&&!ocupa&&porte<.5&&!tope;let gw=0;
+   const para=hypot(s.svx,s.svz)<.15&&v<.6&&rumbo===null&&!agach&&!suelto&&!dos&&porte<.5&&!tope,nada=para&&!ocupa;let gw=0;
    if(RE.length){if(!nada){g.reT=max(g.reT,3.5+3*azar());g.reK=max(0,g.reK-dt/.16)}else if(g.re){const q=g.re;g.reK=q.t>q.n/30-.5?max(0,g.reK-dt/.45):min(1,g.reK+dt/.45)}else if((g.reT-=dt)<0){
      const rm=mar(),dm=abs(ang(rm-s.g)),pe=q=>ult.includes(q.nom.slice(0,3))?0:/^mar/.test(q.nom)?dm<1.25?3:.35:q.nom==='frio'?frio>.3||cansado>.3?1.6:0:q.nom==='jarras'?cansado>.3?.3:1:1;let S=0;for(const q of RE)S+=pe(q);let a=azar()*S;const q=RE.find(q=>(a-=pe(q))<0);
      if(q){g.re={...q,t:0,e:q.nom==='jarras'||q.nom==='frio'?azar()<.5?1:0:azar()<.3?1:0,ma:/^mar/.test(q.nom)&&dm<1.25?1:0,mar:rm};ult.push(q.nom.slice(0,3));if(ult.length>(RE.length>5?3:2))ult.shift()}else g.reT=4}
     if(g.re){const q=g.re;q.t+=dt;if(g.reK<=0&&q.t>.3||q.t*30>=q.n-1){g.re=null;g.reK=0;g.reT=7+8*azar()}else{gw=ss(0,1,g.reK);const x=min(q.t*30,q.n-1.001),f=x|0,u=x-f;B.lee(q.ini+f,q.e,QA);B.lee(q.ini+f+1,q.e,QB);for(let j=1;j<15;j++){slerp(QA,j*4,QA,j*4,QB,j*4,u);slerp(L,j*4,L,j*4,QA,j*4,gw)}}}}
    // ---- el peso en una pierna: la cadera se va a ese lado, el otro lado baja y los hombros lo compensan ----
-   if((g.plT-=dt)<0){g.plT=6+8*azar();g.plM=(g.plM>0?-1:1)*(.7+.3*azar())}{const y=3.2,m=nada?g.plM*(1-.5*gw):0,x=g.pl-m,e=exp(-y*dt*(nada?1:2.2)),q=g.plV+x*y;g.pl=m+e*(x+q*dt);g.plV=e*(g.plV-q*y*dt)}
+   if((g.plT-=dt)<0){g.plT=6+8*azar();g.plM=(g.plM>0?-1:1)*(.7+.3*azar())}{const y=3.2,m=para?g.plM*(1-.5*gw):0,x=g.pl-m,e=exp(-y*dt*(para?1:2.2)),q=g.plV+x*y;g.pl=m+e*(x+q*dt);g.plV=e*(g.plV-q*y*dt)}
    if(abs(g.pl)>.004){const w=g.pl;s.ox+=.030*w;s.oy-=.004*abs(w);pon(0,0,0,1,.060*w,true);pon(0,0,1,0,.07*w,true);pon(1,0,0,1,-.045*w,true);pon(2,0,0,1,-.035*w,true);pon(3,0,0,1,-.020*w,true);pon(2,0,1,0,-.05*w,true);pon(6,0,0,1,.045*w,true);pon(6,0,1,0,-.02*w,true)}
    // ---- al salir se echa adelante y empuja; al frenar, el peso atrás y las rodillas ceden ----
    {const a=(s.sax*sg+s.saz*cg)*li*(agach?.35:1),m=cl(a*(a>0?.034:.030),-.17,.13);g.inc+=(m-g.inc)*K(m>g.inc===m>0?16:7);const w=g.inc;if(abs(w)>.002){s.oz+=w*(w>0?.16:.22);if(w<0)s.oy+=w*.16;pon(0,1,0,0,w*.36,true);pon(1,1,0,0,w*.30,true);pon(2,1,0,0,w*.22,true);pon(3,1,0,0,w*.12,true);pon(4,1,0,0,-w*.30,true);pon(6,1,0,0,-w*.42,true)}}
@@ -46,7 +46,7 @@ export function gestos(B){const ref=porte(B),calma=porte(B,'q',-1,.05);const HOJ
    if(tope&&!g.topeV&&v>.5){g.tope=min(1,.40+v*.26);g.topeT=.20}g.topeV=tope;g.topeT=(g.topeT||0)-dt;if(g.topeT<0)g.tope=max(0,g.tope-dt/.55);g.tp=(g.tp||0)+(g.tope*li-(g.tp||0))*K(g.topeT>0?20:7);
    if(g.tp>.01){const w=g.tp*(1-po)*.95;pon(1,1,0,0,-.08*g.tp,true);pon(2,0,1,0,.10*g.tp,true);for(const l of['L','R']){const a=J['upperarm01.'+l]*4;slerp(L,a,L,a,TOPE[l][0],0,w);slerp(L,a+4,L,a+4,TOPE[l][1],0,w)}}
    // ---- la mirada. Al girar manda el sitio adonde va: primero la cabeza, luego los hombros, y la cadera detrás ----
-   if(v<.6&&rumbo===null&&(mirada===null||abs(ang(mirada-(g.mAnt??mirada)))<.002))g.solo+=dt;else g.solo=0;g.mAnt=mirada;if(g.solo>2.5&&!g.re){g.ojT-=dt;if(g.ojT<0){g.ojN++;const q=azar();g.oj=g.ojN%2?(q<.5?-1:1)*(.40+.5*q):0;g.ojT=g.ojN%2?1.3+2*q:2+3.5*q}}else{g.oj=0;g.ojT=.8}
+   if(v<.6&&rumbo===null&&!dos&&(mirada===null||abs(ang(mirada-(g.mAnt??mirada)))<.002))g.solo+=dt;else g.solo=0;g.mAnt=mirada;if(g.solo>2.5&&!g.re){g.ojT-=dt;if(g.ojT<0){g.ojN++;const q=azar();g.oj=g.ojN%2?(q<.5?-1:1)*(.40+.5*q):0;g.ojT=g.ojN%2?1.3+2*q:2+3.5*q}}else{g.oj=0;g.ojT=.8}
    const d=rumbo===null?0:ang(rumbo-s.g),gi=ss(.12,.55,abs(d))*li;let m=0,c=0;if(mirada!==null){const e=ang(mirada-s.g),lim=lp(1.05,.45,cl(v/1.2));m=abs(e)>2.5?0:cl(e,-lim,lim);c=cl(alto,-.35,.35)*.6}if(g.re?.ma){m=cl(ang(g.re.mar-s.g),-1.25,1.25)*.9;c=0}m=cl(lp(m+g.oj,cl(d,-1.2,1.2),gi),-1.2,1.2);
    {const km=K(lp(v>.3?3.2:g.solo>2.5?3.4:2.4,13,gi));g.mira+=(m-g.mira)*km;g.cabeceo+=(c-g.cabeceo)*K(3.2)}g.pe+=(cl(d,-.62,.62)*.62*gi*(agach?.6:1)-g.pe)*K(gi>.1?9:5);
    {const p=g.pe+g.mira*.12;pon(1,0,1,0,p*.28,true);pon(2,0,1,0,p*.36,true);pon(3,0,1,0,p*.36,true);const h=cl(g.mira-p,-1.05,1.05);pon(4,0,1,0,h*.30,true);pon(5,0,1,0,h*.34,true);pon(6,0,1,0,h*.36,true);pon(6,1,0,0,g.cabeceo,true)}

@@ -12,7 +12,7 @@ Juego de supervivencia en una isla, 325 a. C. (nombre y punto de partida: Arrian
 | `motor.js`, `texturas.js`, `datos.js` | Dibujo ligero: arena mojada, mar, cielo, soldado, figuras y hoguera |
 | `juego.js`, `index.html` | La página: mide y, si llega, deja andar |
 | `datos/` | Lo horneado: mallas aligeradas, movimientos, capa y texturas |
-| `horno/` | Cómo se hornea desde las escenas de las fotos; `horno/cuerpo/`, de las capturas a `datos/mov.*`, `mov2.*` y `ges.*` |
+| `horno/` | Cómo se hornea desde las escenas de las fotos; `horno/cuerpo/`, de las capturas a `datos/mov.*`, `mov2.*`, `esp.*` y `ges.*` |
 | `empaqueta.mjs` | Junta todo en una página que se puede compartir |
 
 Usa three.js r188 (la batalla sigue con la suya, 0.170). La página pesa unos 10 MB.
@@ -21,11 +21,12 @@ La prueba (`test/nosala.test.mjs`) medía al soldado antiguo, que arrancaba y pa
 el paso que le falta: ahora se mide lo que tarda en responder y cuántos metros se pasa. Lo demás se exige igual o más.
 
 ## Movimientos
-`bancoDe` (`mov.js`) junta tres bancos: `mov.*` (andar, correr, girar; `cuece.py` + `lista.py`), `mov2.*` (parado, agachado, derrengado y gestos de
-reposo; `cuece3.py` + `lista3.py`) y los gestos que se pidan de `ges.*` (`cuece2.py` + `lista2.py`). `estilo.py` pone a todos los actores los mismos
-brazos sueltos y la cabeza quieta. Los guiones se lanzan desde una carpeta que tenga las capturas en `bvh/`.
+`bancoDe` (`mov.js`) junta cuatro bancos: `mov.*` (andar, correr, girar; `cuece.py` + `lista.py`), `mov2.*` (parado, agachado, derrengado y gestos de
+reposo; `cuece3.py` + `lista3.py`), `esp.*` (esprintar; `esprinta.py`) y los gestos que se pidan de `ges.*` (`cuece2.py` + `lista2.py`). `estilo.py`
+pone a todos los actores los mismos brazos sueltos y la cabeza quieta. Los guiones se lanzan desde una carpeta que tenga las capturas en `bvh/`.
+Al cargar, el juego deja las clavículas como en la malla: cada actor encogía los hombros lo suyo, siempre igual.
 
-Tipos de captura: `q` parado · `a` andar · `c` correr · `g` girar en el sitio · `s` agachado andando · `k` agachado quieto · `d` derrengado ·
+Tipos de captura: `q` parado · `a` andar · `c` correr · `e` esprintar · `g` girar en el sitio · `s` agachado andando · `k` agachado quieto · `d` derrengado ·
 `Q` gesto de reposo, solo de cintura para arriba · `G` gesto entero.
 
 Lo que otros archivos pueden tocar en el caminante `s` (y en su cuerpo `s.c`):
@@ -36,7 +37,7 @@ Lo que otros archivos pueden tocar en el caminante `s` (y en su cuerpo `s.c`):
 ## Créditos
 - Soldado: hecho con Meshy, CC BY 4.0. Sus movimientos son de actores: CMU Graphics Lab Motion Capture Database
   (mocap.cs.cmu.edu; creada con fondos de la NSF, EIA-0196217), en la versión BVH de B. Hahne. Uso libre, también comercial, salvo revender
-  las capturas. Sujetos 08, 16, 35, 38, 69, 77, 82, 91, 104, 127, 128, 137 y 143;
+  las capturas. Sujetos 08, 16, 35, 38, 69, 77, 82, 91, 104, 127, 128, 137 y 143; esprintar, 78, 127 y 143;
   parado, agachado, arrancar, derrengado y gestos de reposo, 16, 40, 62, 80, 81, 105, 136, 139 y 140. Sacudirse la arena está hecho a mano.
 - Figuras de la noche: andar, CMU; reposo, Quaternius, CC0.
 - Agacharse, coger, tirar, sentarse, caer y levantarse: actores de la CMU (sentarse 114_16 y 82_05; levantarse 140_03).

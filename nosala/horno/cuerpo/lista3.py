@@ -1,7 +1,7 @@
 # Segundo banco del juego (mov2): parado, agachado, derrengado y gestos de cuando no hace nada. Se cuece con cuece3.py.
 # captura, desde, hasta (segundos), tipo y opciones:
 #   q parado · s agachado andando · k agachado quieto · d derrengado (recién salido del mar) · Q gesto en reposo (solo tronco, cuello y brazos)
-#   R = radio de la curva (m) · vida = postura fija que respira como otra captura · nom = nombre del gesto · con = trozo que sigue
+#   R = radio de la curva (m) · vida = postura fija que respira como otra captura · nom = nombre del gesto · con = trozo que sigue · cara = la mano sigue llegando a la frente aunque bajen los hombros
 L3='''
 40_11 .3 3.4 q
 139_02 .2 7.6 q
@@ -18,7 +18,7 @@ L3='''
 16_31 .05 3.4 a
 40_10 18.45 21.55 Q nom=mar
 40_11 26.0 28.6 Q nom=mar2
-81_18 .25 2.3 Q nom=frente con=81_01:4.65:5.85
+81_18 .25 2.3 Q nom=frente con=81_01:4.65:5.85 cara=.85
 40_10 38.7 43.7 Q nom=jarras
 80_41 .9 8.3 Q nom=frio
 - 0 3.4 Q nom=arena

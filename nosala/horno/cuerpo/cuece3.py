@@ -28,6 +28,20 @@ def arena(dur):
         for i in range(3):k+=[(.72+o+i*.52,(10,16,24,16)),(.72+o+i*.52+.25,(17,9,64,34))]
         k[-1]=(k[-1][0]+.1,(8,13,30,18));k+=[(3.05,(1,11,15,20)),(9,(1,11,15,20))];p=np.stack([sua([(x,y[i]) for x,y in k],1.8) for i in range(4)],1);U,Fo=brazo(s,*p.T);u,l,m=[IX[n+'.'+s] for n in('upperarm01','lowerarm01','wrist')];D[:,u]=U;D[:,l]=U@Fo;D[:,m]=D[:,l]
     T=dict(D=D,raiz=np.tile(C[0],(F,1)));T['P']=fk(D,T['raiz']);K=cuece(T);K['v']*=0;K['om']*=0;return K
+def llega(K,peso):
+    """el juego les baja los hombros a los actores (mov.js, HOMBROS) y el brazo entero baja con ellos: la mano que iba a la frente tiene que seguir llegando a la frente"""
+    F=len(K['q']);L=am(K['q']);D=L.copy();v3=lambda M,v:np.einsum('fab,b->fa',M,v)
+    for j in range(1,NJ):D[:,j]=D[:,PA[j]]@L[:,j]
+    P=fk(D,np.zeros((F,3)));cara=P[:,IX['head']]+v3(D[:,IX['head']],np.array([0,.06,.06]))
+    for s in'LR':
+        c_,u,l,m=[IX[k+'.'+s] for k in('clavicle','upperarm01','lowerarm01','wrist')];me,co,Dm=P[:,m].copy(),P[:,l].copy(),D[:,m].copy();w=np.clip((.36-np.linalg.norm(me-cara,axis=1))/.14,0,1);w=peso*gauss((w*w*(3-2*w))[:,None],2)
+        D[:,c_]=D[:,PA[c_]];S=P[:,c_]+v3(D[:,c_],C[u]-C[c_]);b1,b2=C[l]-C[u],C[m]-C[l];L1,L2=np.linalg.norm(b1),np.linalg.norm(b2);t=(S+v3(D[:,u],b1)+v3(D[:,l],b2))*(1-w)+me*w-S;d=np.linalg.norm(t,axis=1);k=np.minimum(d,(L1+L2)*.995);t/=d[:,None]
+        o=co-S;o=n1(o-t*np.sum(o*t,1)[:,None]);x=(L1*L1-L2*L2+k*k)/(2*k);e=t*x[:,None]+o*np.sqrt(np.maximum(L1*L1-x*x,1e-9))[:,None];W0=T_(D[:,l])@D[:,m]
+        for j,b,q in((u,b1,e),(l,b2,t*k[:,None]-e)):
+            f=n1(v3(D[:,j],b));q=n1(q);ej=np.cross(f,q);si=np.linalg.norm(ej,axis=1);D[:,j]=exp(ej*(np.arctan2(si,np.sum(f*q,1))/np.maximum(si,1e-9))[:,None])@D[:,j]
+        D[:,m]=mez(D[:,l]@W0,Dm,w[:,0])
+        for j in(c_,u,l,m):L[:,j]=T_(D[:,PA[j]])@D[:,j]
+    K['q']=conti(aq(L));return K
 def una(l):
     f,a,z,t,*o=l;op=dict(x.split('=') for x in o)
     if f=='-':K=arena(float(z))
@@ -40,6 +54,7 @@ def una(l):
         K=uno([f,a,z,'q','brazos=0','cabeza=.3'])
         if 'con' in op:g,x,y=op['con'].split(':');K=pega(K,uno([g,x,y,'q','brazos=0','cabeza=.3']))
     else:K=uno(l)
+    if 'cara' in op:K=llega(K,float(op['cara']))
     K['n']=op.get('nom',f);K['t']=t;return K
 if __name__=='__main__':
     R=[una(l.split()) for l in L3.strip().split('\n')]
