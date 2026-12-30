@@ -61,12 +61,12 @@ export function dedos(man,mun,huesos){const h=n=>huesos.indexOf(n),q=new Float64
     const pal=dir(Mz,c.wr,c.pal),tr=dir(Mz,c.wr,c.tr),gr=.30*9.8/280*(1-r*.3);
     dF=tanh((dot(E.x,pal)-gr*pal[1])/.085/.36)*.33;const dL=tanh((dot(E.x,tr)-gr*tr[1])/.085/.17)*.15;
     // a dónde quiere ir sin contar el peso, en grados: doblar hacia la palma, ladear hacia el pulgar, girar la palma hacia atrás
-    let fl=lp(D?1:4,2,an),la=-3,tw=lp(D?5:13,D?12:22,an)+7*fw*an;fl=lp(fl,lp(-13,-7,esp),r);la=lp(la,3,r);tw=lp(tw,lp(9,4,esp)+13*fw,r);fl=lp(fl,-17,I.agach*(1-r));tw=lp(tw,34,I.agach*(1-r));fl=lp(fl,-38,m.gesto?0:I.tope);
+    let fl=lp(D?1:4,2,an),la=-3,tw=lp(D?5:13,D?12:22,an)+7*fw*an;fl=lp(fl,lp(-13,-7,esp),r);la=lp(la,3,r);tw=lp(tw,lp(9,4,esp)+13*fw,r);fl=lp(fl,-17,I.agach*(1-r));tw=lp(tw,27,I.agach*(1-r));fl=lp(fl,-38,m.gesto?0:I.tope);
     fl+=(2.4*sin(t*.43+i*2)+1.2*sin(t*.97+i))*(1-an)*(1-r);tw+=3.2*sin(t*.31+i*3)*(1-an)*(1-r);if(ne>.01){fl-=6*ne;fl+=1.5*ne*sin(t*52+i*2)*(.55+.45*sin(t*1.9+i))}if(I.cansa>.05)fl+=3*I.cansa*sin(I.al);
     if(ev){const w=e.ev.t;fl+=ev[2]?.(w)||0;tw+=ev[3]?.(w)||0}
     const y=K(9);E.fl+=(fl*li-E.fl)*y;E.la+=(la*li-E.la)*y;E.tw+=(tw*li-E.tw)*y;let sF=0,sT=0;if(sa){const k=ss(0,.12,sa)*ss(.98,.35,sa);sF=k*.40*sin(sa*27);sT=k*.16*sin(sa*27+.9)}
     // ---- la mano no se mete en la túnica: el antebrazo se aparta lo justo desde el codo ----
-    let pus=0,nx=0,nz=0;for(const[a_,b_]of[[.10,.018],[.125,.032+.030*cl(E.u[3]*1.6)]]){const p=pun(Mz,c.wr,[c.w[0]+c.fd[0]*a_+c.pal[0]*b_,c.w[1]+c.fd[1]*a_+c.pal[1]*b_,c.w[2]+c.fd[2]*a_+c.pal[2]*b_]);
+    let pus=0,nx=0,nz=0;for(const[a_,b_]of[[.10,.018],[.125,.032+.030*cl(E.u[3]*1.6+E.te*1.4)]]){const p=pun(Mz,c.wr,[c.w[0]+c.fd[0]*a_+c.pal[0]*b_,c.w[1]+c.fd[1]*a_+c.pal[1]*b_,c.w[2]+c.fd[2]*a_+c.pal[2]*b_]);
      for(const b of[raiz,c.mu]){// arriba la falda va con la cadera; abajo, con el muslo
       const d0=p[0]-Mz[b+3],d1=p[1]-Mz[b+7],d2=p[2]-Mz[b+11],y=Mz[b+1]*d0+Mz[b+5]*d1+Mz[b+9]*d2,x=(Mz[b]*d0+Mz[b+4]*d1+Mz[b+8]*d2-.018)*c.s,z=Mz[b+2]*d0+Mz[b+6]*d1+Mz[b+10]*d2;if(y<.50||x<0||(b===raiz?y<.80||y>1.05:y>.90))continue;
       let k=0;while(k<FALDA.length-2&&y>FALDA[k+1][0])k++;const m=FALDA[k],n=FALDA[k+1],w=cl((y-m[0])/(n[0]-m[0])),ax=lp(m[1],n[1],w)+.014,z0=lp(m[2],n[2],w),z1=lp(m[3],n[3],w),ro=1-((z-(z0+z1)/2)/((z1-z0)/2+.014))**2,fu=ro>0?(ax*Math.sqrt(ro)-x)*ss(1.05,.95,y):0;
@@ -83,7 +83,8 @@ export function dedos(man,mun,huesos){const h=n=>huesos.indexOf(n),q=new Float64
     u=lp(u,-.85,ab);u=lp(u,.96,pu);if(f===0)u=min(u,mx+.12);
     // cierran deprisa y abren despacio, cada uno a lo suyo; con prisa (coger algo), todos a la vez
     const d=u-E.u[f],le=ab>.1||ev||sa?2.6:lp(1,1.9,an),w=max(pr,d>0?CIE[f]:ABRE[f]*le),x=-d,g_=exp(-w*dt),k=(E.v[f]+w*x)*dt;E.u[f]=u+(x+k)*g_;E.v[f]=(E.v[f]-w*k)*g_;if(f)mx+=E.u[f]*(f<3?.5:0);
-    E.ag[f]+=(ag-E.ag[f])*K((P.prisa||11)*(ag>E.ag[f]?1+.10*(4-f):1-.10*(4-f)))}
+    // y la que lleva algo, de vez en cuando afloja un dedo y lo vuelve a asentar
+    const rea=ag>.6&&e.ev?.i===i&&(f===e.ev.k||f===e.ev.k+1)?ag*(1-.30*bu(e.ev.t,0,.8)):ag;E.ag[f]+=(rea-E.ag[f])*K((P.prisa||11)*(rea>E.ag[f]?1+.10*(4-f):1-.10*(4-f)))}
    const p=c.p;cadena(c,Mz,Z,o+(l==='L'?0:15*12),(f,i_,k)=>{let u=E.u[f];if(ne>.01)u+=.05*ne*sin(t*(47+f*3)+f*1.9+i)*(.5+.5*sin(t*(1.3+.2*f)+f*2+i));// la punta llega un poco después que el nudillo
      const a=k*4;q[0]=p.floja[a];q[1]=p.floja[a+1];q[2]=p.floja[a+2];q[3]=p.floja[a+3];const w=i_?1:.92;if(u<0)hacia(q,p.abierta,k,min(1,-u));else if(u<.62)hacia(q,p.trote,k,min(1,u*w/.62));else{hacia(q,p.trote,k,1);hacia(q,p.prieto,k,min(1,(u-.62)/.38))}
      if(E.li>.004)hacia(q,p.lista,k,E.li*(1-.6*cl(u-.1)));if(E.te>.004)hacia(q,p.tensa,k,E.te);if(E.ag[f]>.004)hacia(q,p.agarra,k,min(1,E.ag[f]))})})}
