@@ -17,7 +17,7 @@ def uno(l):
     for j,k in((4,.35),(5,.7),(6,1.)):D[:,j]=rot(e,dc*k)@D[:,j]
     K=cuece(T);w=float(o.get('brazos',1));inf=brazos(D,K['ang'],K['v'],t,w) if w>0 else{'L':(0,1),'R':(0,1)};cabeza(D,K['ang'],float(o.get('cabeza',.65)))
     if 'R' in o:T=curva(T,float(o['R']))
-    T['P']=fk(T['D'],T['raiz']);K=cuece(T);K['n']=o.get('nom',f);K['t']=t;K['d']=(float(np.degrees(d)),float(np.degrees(dc)));K['inf']=inf;K['T']=(T['gs'],T['sube']);return K
+    T['P']=fk(T['D'],T['raiz']);K=cuece(T,vap=.9);K['n']=o.get('nom',f);K['t']=t;K['d']=(float(np.degrees(d)),float(np.degrees(dc)));K['inf']=inf;K['T']=(T['gs'],T['sube']);return K
 def guarda(R,o,nom='mov',g=None):
     ini=0;cl=[];Q=[];A=[]
     for K in R:F=len(K['q']);cl.append([K['n'],K['t'],ini,F]);ini+=F;Q.append(K['q'].reshape(F,-1));A.append(np.concatenate([K['v']*4000,K['om'][:,None]*3000,K['off']*16000,K['con4']@np.array([1,2,4,8])[:,None]],1))

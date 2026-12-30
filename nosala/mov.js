@@ -120,7 +120,7 @@ export function cuerpo(B,{x=0,z=0,g=0,alt=()=>0,vida=.12}={}){const E=B.E,L=new 
     // el pie se tumba con la cuesta cuando está cerca del suelo
     {const t=pt(1),h=Math.max(0,Math.min(pt(0)[1],t[1])+(s.hunde||0)),w=cl(1-h/.12);if(w>0){const n=incl(s.x+X[p.f*3],s.z+X[p.f*3+2]);const g_=qde([0,1,0],nor([n[0]*w,1-w+n[1]*w,n[2]*w]));qmul(G,p.f*4,g_,0,G,p.f*4);qnor(G,p.f*4)}}
     // sitio del pie según el actor, sobre este suelo
-    const k=toca<0?(p.on<0?1:p.on):toca,t=pt(k),wx=s.x+t[0],wz=s.z+t[2],m=[wx,t[1]+alt(wx,wz)+(s.hunde||0)+(s.alza||0)*.12*cl((t[1]-.02)/.05),wz],desde=v=>{p.d=[v[0]-p.m[0],v[1]-p.m[1]-p.al,v[2]-p.m[2]];p.v=[0,0,0]};
+    const k=toca<0?(p.on<0?1:p.on):toca,t=pt(k),wx=s.x+t[0],wz=s.z+t[2],m=[wx,Math.max(t[1],0)+alt(wx,wz)+(s.hunde||0)+(s.alza||0)*.12*cl((t[1]-.02)/.05),wz],desde=v=>{p.d=[v[0]-p.m[0],v[1]-p.m[1]-p.al,v[2]-p.m[2]];p.v=[0,0,0]};
     /* quieto, los pies se recolocan de uno en uno: mientras el otro da su pasito, este aguanta */const ot=PI[1-l],espera=s.quedo&&(ot.suelta>0||ot.al>.006);
     if(fijo&&toca>=0&&p.suelta<=0){if(p.on!==toca){const v=p.ult&&p.ult[toca]?p.ult[toca]:m;const x_=v[0],z_=v[2],lejos=Math.hypot(x_-m[0],z_-m[2])>.12&&!espera;const nx=lejos?m[0]:x_,nz=lejos?m[2]:z_,era=p.on;p.on=toca;p.m=p.p=[nx,alt(nx,nz)+p.S[toca][1]*.35,nz];desde(v);if(pisada&&toca===1&&s.vx*s.vx+s.vz*s.vz>.06){qrot(w3,0,G,p.f*4,0,0,1);pisada(nx,nz,Math.atan2(w3[0],w3[2]),l===0)}}
       p.m=p.p;if(Math.hypot(p.p[0]-m[0],p.p[2]-m[2])>(espera?.34:.17)){const v=p.ult[k];p.on=-1;p.suelta=.10;p.m=m;desde(v)}}

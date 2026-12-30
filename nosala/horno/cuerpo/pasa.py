@@ -118,17 +118,17 @@ def pasa(ruta,t0=0,t1=None,suelo=None,pie=None,fps=30,fino=False,recta=None):
     for s in'LR':pierna(D,X,s,tob[s])
     X=fk(D,raiz);D,X,raiz=D[a:z],X[a:z],raiz[a:z]
     return dict(D=D,P=X,raiz=raiz,cal=cal,k=esc,g=g,gs=gs,sube=sube)
-def cuece(T,fps=30):
-    """separa el avance (un punto liso en el suelo) del cuerpo"""
+def cuece(T,fps=30,vap=.32):
+    """separa el avance (un punto liso en el suelo) del cuerpo; vap = corriendo, por debajo de qué velocidad (m/s) se da por apoyado un pie que está en el suelo (andando, .32)"""
     D,raiz=T['D'],T['raiz'];F=len(D);w=min(15,F-1-(F%2==0));w-=1-w%2;w2=min(27,F-1);w2-=1-w2%2
     pos=savgol(raiz[:,[0,2]],w);fr=D[:,0,[0,2],2];ang=np.unwrap(np.arctan2(fr[:,0],fr[:,1]));ang=savgol(ang[:,None],w2)[:,0]
     dp=np.gradient(pos,axis=0)*fps;c,s=np.cos(ang),np.sin(ang);v=np.stack([dp[:,0]*c-dp[:,1]*s,dp[:,0]*s+dp[:,1]*c],1);om=np.gradient(ang)*fps
     o=raiz.copy();o[:,[0,2]]-=pos;off=np.stack([o[:,0]*c-o[:,2]*s,o[:,1],o[:,0]*s+o[:,2]*c],1)
     Y=np.array([ry(-a) for a in ang]);G=D.copy();G[:,0]=Y@D[:,0];L=G.copy()
     for j in range(1,NJ):L[:,j]=np.swapaxes(D[:,PA[j]],1,2)@D[:,j]
-    q=conti(aq(L));con=[];c4=[]
+    q=conti(aq(L));con=[];c4=[];um=(.32+(vap-.32)*np.clip((np.linalg.norm(v,axis=1)-1.5)/1.,0,1))[:,None]
     for s in'LR':
-        S=suela(D,T['P'],s);vel=np.linalg.norm(np.gradient(S,axis=0),axis=2)*fps;ok=(vel[:,:2]<.32)&(S[:,:2,1]<.05);con.append(ok.any(1));c4+=[ok[:,0],ok[:,1]]
+        S=suela(D,T['P'],s);vel=np.linalg.norm(np.gradient(S,axis=0),axis=2)*fps;ok=(vel[:,:2]<um)&(S[:,:2,1]<.05);con.append(ok.any(1));c4+=[ok[:,0],ok[:,1]]
     con=np.array(con).T
     # quita apoyos y huecos de un solo cuadro
     for k in range(2):
