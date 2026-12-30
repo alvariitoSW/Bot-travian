@@ -8,7 +8,7 @@ Hace el cuerpo del soldado (cara, ojos, pelo, barba, brazos, manos con dedos, pi
 5. `dedos.py`: quince huesos por mano y cuatro posturas: suelta, abierta, puño y agarrar un palo.
 6. `tela.py`: la túnica: camisa, falda, ribete y cinto.
 7. `atlas.py` y `sombra.py`: el reparto de las hojas y la sombra que se hace el propio cuerpo. La cara tiene hoja propia de 1.024; el resto del cuerpo, la de 2.048.
-8. `piel.py`; después, en `lamina/`, `pinta.py` y `acaba.py` (la hoja de la cara, joven y curtida); y `cara.py` y `hoja.py` (cuello, escote y resto del cuerpo, con el mismo tono).
+8. `piel.py`; después, en `lamina/`, `pinta.py`, `acaba.py` y `remate.py` (la hoja de la cara, joven y curtida); y `cara.py` y `hoja.py` (cuello, escote y resto del cuerpo, con el mismo tono).
 9. `lamina/melena.py` → `melena.npz`, `melena.png`, `orilla.png`: el pelo de la lámina como volumen. `mechas.py` → `pelo.webp`. `pelo.py`: planta la melena, los mechones sueltos, las pestañas y la barba.
 10. `monta.py <datos>` → `piel.json/.bin` y las hojas. `hornea.py <datos>` → `ropa.json/.bin` y `pelo.webp`. Los dos usan `aligera.py` para la malla de lejos y la de sombra.
 
@@ -17,8 +17,9 @@ Trabaja con dos láminas, `joven.jpg` y `curtida.jpg` (frente, tres cuartos y pe
 
 - `marcas.py`: busca 478 puntos de la cara en cada vista. `ajusta.py`, `resuelve.py` y `campo.py`: mueven la malla de MPFB hasta que ojos, nariz, boca, orejas y perfil caen encima, y dan las tres cámaras → `ajuste.npz`.
 - `luz.py`: qué parte de la lámina es luz. `pinta.py`: proyecta las tres vistas en la hoja y las cose. `acaba.py`: quita luz y mechones, saca relieve, poro y brillo → `cara0_*` (joven) y `cara1_*` (curtida).
+- `remate.py`: el último repaso, después de `acaba.py`: tono igual al de los brazos, rojo del sol, pelo corto pintado bajo el nacimiento, espalda de la oreja y ojeras más suaves en la joven. Escribe los `.webp` definitivos y `orejas.npz` (qué puntos son oreja), que usan `monta.py` y `pelo.py`.
 - `camaras.py` → `camaras.json`: las cámaras de la lámina, para que `banco.html` fotografíe desde el mismo sitio (`foto({cv:…, luz:'plana'})`).
-- `iguala.py j|c`: compara esa foto con la lámina y corrige el color por zonas. Se repite `iguala.py`, `acaba.py`, `monta.py` hasta que deja de cambiar (cuatro vueltas la joven, dos la curtida).
+- `iguala.py j|c`: compara esa foto con la lámina y corrige el color por zonas. Se repite `iguala.py`, `acaba.py`, `remate.py`, `monta.py` hasta que deja de cambiar (cuatro vueltas la joven, dos la curtida).
 
 `piel_mh.py` parte de dos hojas de piel de MakeHuman, CC0: `skin_middleage_caucasian_male.jpg` y `skin_old_caucasian_male.jpg` (paquete npm `ara3d-data` 1.4.0, con la licencia en `LICENSE.txt`; la propia imagen lleva el sello de dominio público). Se guardan en la carpeta de trabajo como `mh_piel.jpg` y `mh_vieja.jpg`. Solo las usan brazos, piernas y manos.
 

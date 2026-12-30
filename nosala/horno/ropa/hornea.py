@@ -30,5 +30,5 @@ g=guarda_(*map(np.vstack,L),np.vstack(Is));print('ropa',o,gr,LG)
 K=pickle.load(open('pelo.pkl','rb'));gp=guarda_(K['p'],K['n'],K['c'],K['q'],K['u'],K['w'],K['I']);mm=np.where(np.abs(K['m']).max(1)>1e-5)[0];par=[pon(mm.astype(np.uint16)),len(mm)];par.append(pon(np.round(np.clip(K['m'][mm]/.016,-1,1)*127).astype(np.int8)))
 z=np.zeros(len(I),np.uint8);z[casco]=1;z[tela]=2;z[greba]=3;z[bajo&(cla==0)]=4;z[nuca]=5;z[np.load('homb.npy')&(z!=4)]=5
 z[(cla==0)&(cabe>.5)&(z==0)]=6;z[(z==0)&(brazo>.5)]=7;pie_=tw(di('foot'));z[(z==0)&(y<.47)&((pie_>.3)|(y<.14))]=9;z[(z==0)&(y<.86)&(np.abs(cen[:,0])<.4)&(brazo<.3)]=8;print('piezas',np.bincount(z))
-json.dump(dict(huesos=hu,a={},g={'ropa':g,'pelo':gp},grupos=gr,**LG,pelo=[[a,b*3,c*3] for a,b,c in K['GR']],manto=K['manto']*3,barba=K['barba'],parpado=par,piezas=[pon(z),len(z)]),open(SAL+'/ropa.json','w'),separators=(',',':'));open(SAL+'/ropa.bin','wb').write(b);print('bytes',len(b),K['GR'])
+json.dump(dict(huesos=hu,a={},g={'ropa':g,'pelo':gp},grupos=gr,**LG,pelo=[[a,b*3,c*3] for a,b,c in K['GR']],manto=K['manto']*3,barba=K['barba'],alto=pon(K['h'].astype(np.int8)),parpado=par,piezas=[pon(z),len(z)]),open(SAL+'/ropa.json','w'),separators=(',',':'));open(SAL+'/ropa.bin','wb').write(b);print('bytes',len(b),K['GR'])
 import shutil;shutil.copy('pelo.webp',SAL+'/pelo.webp')

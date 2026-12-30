@@ -33,9 +33,10 @@ def mecha(p,di,largo,ancho,lev,caja,c0,seg=4,riza=.2,alza=.3,cae=.10,tapa=None,g
 PEL=np.array([.046,.030,.0205])# castaño oscuro; el sol y la sal le aclaran las puntas
 tono=lambda a,b:PEL*rng.uniform(a,b)*np.array([1,rng.uniform(.95,1.05),rng.uniform(.9,1.05)])
 # ---- la melena: el volumen y el dibujo del pelo de la lámina (lamina/melena.py) ----
-import os;ML=np.load(os.environ.get('LAMINA','lamina')+'/melena.npz');lin,y_,zf,ore=q['lin'],q['y'],q['zf'],q['ore'];x,y,w,h=CAJ['melena'][0];o0=o_;PM_=ML['P'].astype(float);NM_=ML['N'].astype(float);CM=ML['col'].astype(float)*1.10*np.array([.96,1.,1.04]);kM=cKDTree(PM_);jm,wm=kd.query(PM_,1)[1],None
+import os;ML=np.load(os.environ.get('LAMINA','lamina')+'/melena.npz');lin,y_,zf,ore=q['lin'],q['y'],q['zf'],q['ore'];x,y,w,h=CAJ['melena'][0];o0=o_;PM_=ML['P'].astype(float);NM_=ML['N'].astype(float);CM=ML['col'].astype(float)*1.38;kM=cKDTree(PM_);jm,wm=kd.query(PM_,1)[1],None
 vm=.90+.30*fbm(PM_,42,4);TM_=nor(-up*.8+(PM_-(E0+(up*96-fr*118)/1000))*4)
-for a in range(len(PM_)):V['p'].append(PM_[a]);V['n'].append(NM_[a]);V['u'].append((np.array([x,y])+ML['uv'][a]*w)/LH);V['q'].append([200,*(127.5+127.5*TM_[a]).astype(int)]);V['w'].append(Wc[jm[a]]);V['c'].append(CM*vm[a]);V['m'].append(np.zeros(3));V['z'].append(PM_[a])
+UVM=ML['uv'].astype(float).copy();_i=loc(PM_)[:,0]<-1;_b=ss(6,26,ML['db'])[:,None];ax=q['ax'];_c=UVM.mean(0);_d=UVM-_c;_a=.16*_b;_g=np.concatenate([_d[:,:1]*np.cos(_a)-_d[:,1:]*np.sin(_a),_d[:,:1]*np.sin(_a)+_d[:,1:]*np.cos(_a)],1)*(1-.17*_b);_o=np.stack([fbm(PM_,22,31)-.5,fbm(PM_,22,37)-.5],1)*.10*_b;UVM[_i]=(_c+_g+_o)[_i]# el lado derecho mira otro trozo del dibujo: sin espejo
+for a in range(len(PM_)):V['p'].append(PM_[a]);V['n'].append(NM_[a]);V['u'].append((np.array([x,y])+UVM[a]*w)/LH);V['q'].append([200,*(127.5+127.5*TM_[a]).astype(int)]);V['w'].append(Wc[jm[a]]);V['c'].append(CM*.42*vm[a]);V['m'].append(np.zeros(3));V['z'].append(PM_[a])
 I.extend((ML['T']+o0).tolist());o_+=len(PM_);NMAN=len(I)
 den=ss(4,12,y_-lin)*(ore<.2);np.save('tapa.npy',z['idx'][np.where((den>.99)&(ore<.012)&(cKDTree(PM_[ML['db']>14]).query(X)[0]<.018)&(cKDTree(PM_[ML['al']<.95]).query(X)[0]>.030))[0]])
 cor=E0+(up*96+fr*-118+ej*9)/1000
@@ -78,18 +79,41 @@ for i_,(o_p,n_p) in enumerate(PLN):
 den2=ss(10,20,y_-lin)*(ore<.2)*(1-ss(50,60,np.abs(q['xs']))*ss(34,24,y_)*(zf>-112))*(1-(zf>-34)*ss(30,18,y_-lin))*ss(-52,-38,y_)
 for p in siembra(den2,.021):suelto(p,rng.uniform(.020,.032)*(1 if loc(p)[1]>40 else .75),rng.uniform(.006,.010),rng.uniform(-.001,.0015),rng.uniform(.000,.003),rng.uniform(1.0,2.0),lg(),CM*rng.uniform(.95,1.5),6)
 for p in siembra(den2*np.exp(-(q['xs']/17)**2)*(y_>30),.0095):suelto(p,rng.uniform(.022,.036),rng.uniform(.008,.013),rng.uniform(-.0005,.002),rng.uniform(.000,.003),rng.uniform(1.0,2.0),lg(),CM*rng.uniform(.9,1.45),6)# tapan la raya donde se juntan las dos mitades
+# ---- la capa de encima: mechones anchos por toda la cabeza, para que el volumen lo hagan ellos y no el dibujo ----
+for p in siembra(np.maximum(den2,ss(3,9,y_-lin)*(zf>-34)*ss(66,56,ax)),.0098):suelto(p,rng.uniform(.024,.040)*(1 if loc(p)[1]>30 else .72),rng.uniform(.013,.020),rng.uniform(-.0005,.0025),rng.uniform(.000,.004),rng.uniform(.7,1.5),CAJ['largo'][rng.integers(5)],CM*rng.uniform(.75,1.45),4)
+# ---- el borde: flequillo desigual, sienes y patillas ----
+fz_=ss(-24,-12,zf)*ss(64,54,ax);d_=y_-lin
+def borde(m,sep,di,la,an,lev,on,alza,cj='largo',tapa=(.55,.80,1.0),br=(.7,1.2),pu=(0,.003),cae=.10,seg=5):
+    for p in siembra(m,sep):
+        l=loc(p);t_=tM[kB.query(p,3)[1]].mean();f=di(l,p)+rng.normal(size=3)*.22;rizo(p,f,rng.uniform(*la)*np.interp(fbm(p[None],38,51)[0],[.32,.68],[.62,1.55]),rng.uniform(*an),min(t_,.006)*.5+rng.uniform(*lev),CAJ[cj][rng.integers(len(CAJ[cj]))],CM*rng.uniform(*br),seg,rng.uniform(*on),alza,rng.uniform(*pu),np.interp(np.linspace(0,1,seg+1),[0,.35,1],tapa),cae,.35)
+ond_=lambda p,s:(fbm(p[None],30,s)[0]-.5)*3.2
+fle=lambda l,p:-up*1.0+fr*.45+ej*(ond_(p,41)*1.5+.45)+ej*rng.normal()*.35
+borde(fz_*ss(-4,1,d_)*ss(20,12,d_),.0055,fle,(.011,.028),(.010,.017),(.0015,.004),(.5,1.5),.35)
+borde(fz_*ss(-9,-3,d_+(fbm(X,30,53)-.5)*16)*ss(6,1,d_),.0078,fle,(.007,.017),(.007,.012),(.0008,.002),(.5,1.3),.25,br=(.8,1.3))
+sie=ss(44,52,ax)*ss(-12,-22,zf)*ss(-72,-64,zf)*(ore<.25)*ss(5,10,y_)
+borde(sie*ss(-3,2,d_)*ss(16,8,d_),.0066,lambda l,p:-up*1.0+fr*(.35+ond_(p,43)*.4),(.010,.018),(.009,.014),(.0006,.0018),(.4,1.1),.22)
+borde(sie*ss(-6,-3,d_)*ss(3,0,d_)*ss(12,16,y_),.0066,lambda l,p:-up*1.0+fr*(.15+ond_(p,43)*.4),(.007,.013),(.005,.007),(.0003,.0010),(.2,.8),.15,'ralo',(.9,1.,1.1),(.8,1.2),seg=3)
+pat=ss(58,63,ax)*ss(-54,-60,zf)*ss(-84,-76,zf)*ss(-7,-3,y_)*ss(22,14,y_)
+borde(pat,.0052,lambda l,p:-up*1.0+fr*(.12-.5*(l[1]<-10)),(.008,.013),(.008,.012),(.0003,.0010),(.1,.6),.15,br=(.75,1.15),seg=4)
+_oj=np.load(os.environ.get('LAMINA','lamina')+'/orejas.npz');_ej=(cKDTree(X[np.isin(z['idx'],np.r_[_oj['l'],_oj['r']])]).query(X)[0]>.004)*1.# nunca desde la propia oreja
+borde(_ej*ss(60,66,ax)*ss(-107,-111,zf)*ss(-128,-122,zf)*ss(-34,-28,y_)*ss(20,14,y_),.0058,lambda l,p:-up*1.0-fr*.8,(.007,.012),(.006,.010),(.0002,.0008),(.2,.6),.08)# detrás de la oreja
+# ---- mechones pegados: solo salen con el pelo mojado; caen por la frente y las sienes ----
+MO0=o_
+for a_ in np.r_[np.linspace(-50,50,17)+rng.normal(size=17)*2.0,[-62,-60,61,63]]:
+    s_=abs(a_)>55;k=np.argmin(np.where(NN@fr>-.3,(q['xs']-a_)**2+(y_-lin-(3 if s_ else 6+rng.uniform(-2,3)))**2+(0 if not s_ else (zf+44)**2),1e9));rizo(X[k],-up+fr*.4+ej*rng.normal()*.35,rng.uniform(.024,.044)*(.6 if s_ else 1),rng.uniform(.0055,.0095),.0010,lg(),CM*.8,6,rng.uniform(.25,.8),.12,.0003,np.linspace(.8,1.05,7),.12,.1)
+MO1=o_
 fin('pelo')
 # ---- cejas: tiras cortas que van de dentro afuera, abiertas arriba al principio ----
 # (las cejas vienen pintadas de la lámina)
 # ---- pestañas: una tira por párpado; el borde se busca tirando rayos desde delante del ojo ----
 me=trimesh.Trimesh(X,T,process=False);from trimesh.ray.ray_pyembree import RayMeshIntersector as RI;R_=RI(me);PEST={}
-for s_,O in((1,OL),(-1,OR)):
+for s_,O in zip((1,-1),globos()):
     c,r=O[:3],O[3]
     for arr_ in(1,):
         BO=[]
         for a in np.radians(np.linspace(14,166,9) if arr_ else np.linspace(-150,-30,7)):
             e=ej*np.cos(a)+up*np.sin(a);g=np.linspace(2,24,90)/1000;ori=c+np.outer(g,e)+fr*.06;loc_,ir,_=R_.intersects_location(ori,np.tile(-fr,(len(g),1)),multiple_hits=False);ok=(loc_-c)@fr>np.sqrt(np.maximum(r*r-(g[ir]**2),0))-.0005;k=np.argmin(np.where(ok,ir,999));BO.append(loc_[k])
-        BO=np.array(BO);BO[1:-1]=BO[1:-1]*.5+(BO[2:]+BO[:-2])*.25;PEST[(s_,arr_)]=BO;x,y,w,h=CAJ['pest'][0];k=len(BO);lar=.0075 if arr_ else .0040
+        BO=np.array(BO);BO[1:-1]=BO[1:-1]*.5+(BO[2:]+BO[:-2])*.25;PEST[(s_,arr_)]=BO;x,y,w,h=CAJ['pest'][0];k=len(BO);lar=.0052 if arr_ else .0040
         for i,p in enumerate(BO):
             v=i/(k-1);ec=nor((p-c)-fr*((p-c)@fr));dd=nor(fr*1.0+ec*(.75 if arr_ else .55)+ej*(v-.5)*(-1.1));f_=lar*(.55+.45*np.sin(np.pi*np.clip(v*.8+.1,0,1)));j=kd.query(p)[1];mv=PAR[kd.query(p,4)[1]];mv=mv[np.argmax(np.linalg.norm(mv,axis=1))] if arr_ else np.zeros(3)
             for vv,pp in((0,p-fr*.0002),(1,p+dd*f_)):V['p'].append(pp);V['n'].append(NS[j]);V['u'].append([(x+w*(.01+.98*v))/LH,(y+h*vv*.99+.5)/LH]);V['q'].append([255*vv,*(127.5+127.5*dd).astype(int)]);V['w'].append(Wc[j]);V['c'].append(PEL*.35);V['m'].append(mv);V['z'].append(p)
@@ -103,11 +127,12 @@ def dirb(p):
     if l[1]>-64 and ax<33:return -up*.75+ej*s*(.25+.040*ax)+fr*.35,l
     if ax<30:return -up+fr*.45-ej*s*.012*ax,l
     return -up*1.0+fr*(.38 if l[2]>-60 else .10)-ej*s*.10,l
-for k_,(sep,lo,br) in enumerate(((.0060,.95,1.0),(.0072,1.2,1.5))):
+for k_,(sep,lo,br) in enumerate(((.0052,.85,1.0),(.0062,1.05,1.4))):
     for p in siembra(np.clip((bar-.5)*2.4,0,1)*(y_>-112)*ss(-50,-64,y_+.30*np.maximum(0,np.abs(q['xs'])-34)),sep):# en las mejillas basta la foto; en relieve, solo bigote, mentón y quijada
         f,l=dirb(p);bi=l[1]>-64 and abs(l[0])<33;men=l[1]<-80 and abs(l[0])<34;pa=l[1]>-40;b=np.clip(kd.query(p)[0]*0+bar[kd.query(p)[1]],0,1)
         la=(rng.uniform(.0085,.0125) if bi else rng.uniform(.014,.022) if men else rng.uniform(.007,.011) if pa else rng.uniform(.010,.016))*lo*(.6+.4*b);mecha(p,f+rng.normal(size=3)*.30,la,rng.uniform(.0048,.0075),.0014+.0012*k_,CAJ['barba'][rng.integers(8)],tono(.75,1.25)*br*np.array([1.12,1.0,.88]),2,rng.uniform(.05,.45),rng.uniform(.35,.75),.05,tapa=np.array([.70,.95,1.15]),suave=.5)
 fin('barba')
 Pb=np.array(V['p'][VB0:]);Mb=(np.array(V['m'][VB0:]));RZ=np.array(V['z'][VB0:]);V['m'][VB0:]=list((RZ-Pb))
 print(GR,'puntos',o_);print('abertura de los ojos mm',[(k,np.round(loc(v)[[0,len(v)//2,-1]]-loc(np.array([OL[:3] if k[0]>0 else OR[:3]])),1).tolist()) for k,v in PEST.items()])
-pickle.dump({**{k:np.array(v) for k,v in V.items()},'barba':[VB0,o_],'I':np.array(I),'GR':GR,'pest':PEST,'manto':NMAN},open('pelo.pkl','wb'))
+PV=np.array(V['p']);_,jv=kd.query(PV);hh=np.clip(((PV-X[jv])*NN[jv]).sum(1)*1000*4,0,60).round();_k=np.arange(o_)>=MO1;hh[_k]=0;hh[VB0:]=127;hh[MO0:MO1]=-127
+pickle.dump({'h':hh,**{k:np.array(v) for k,v in V.items()},'barba':[VB0,o_],'I':np.array(I),'GR':GR,'pest':PEST,'manto':NMAN},open('pelo.pkl','wb'))
