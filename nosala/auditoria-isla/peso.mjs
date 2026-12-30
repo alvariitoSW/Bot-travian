@@ -1,0 +1,3 @@
+import * as I from './nosala-isla.js';import z from 'zlib';
+I.VISTA.ciudad=true;for(const p of [1,2]){const W=Math.ceil(1044/p),H=Math.ceil(768/p),a=new Int16Array(W*H),b=new Uint8Array(W*H),d=new Int16Array(W*H);let k=0;for(let j=0;j<H;j++)for(let i=0;i<W;i++,k++){const x=-72+i*p,Z=-372+j*p;a[k]=Math.round(I.crudo(x,Z)*50);d[k]=a[k]-(i?a[k-1]:0);b[k]=Math.max(0,I.pasto(x,Z))*15}
+const g=u=>z.gzipSync(Buffer.from(u.buffer)).length;console.log('paso',p,'m',W,H,'alturas MB',(a.byteLength/1e6).toFixed(2),'comprimido',(g(d)/1e6).toFixed(2),'pasto',(g(b)/1e6).toFixed(2));const t=performance.now();z.gunzipSync(z.gzipSync(Buffer.from(d.buffer)));console.log((performance.now()-t).toFixed(0),'ms')}
