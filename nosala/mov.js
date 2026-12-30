@@ -27,7 +27,7 @@ export function banco(ind,bin,huesos){const n=ind.n,Q=new Int16Array(bin,0,n*NJ*
     // el mismo cuadro en el espejo
     const m=(n+f)*NF;for(let i=0;i<NF;i++)R[m+i]=R[r+i];for(const b of[0,6])for(let i=0;i<3;i++){R[m+b+i]=R[r+b+3+i];R[m+b+3+i]=R[r+b+i]}for(const i of[0,3,6,9,12,15,17,19,21,23,25])R[m+i]=-R[m+i]}}}
  // escala por grupos, con el peso de cada uno
- const base=new Uint8Array(n);let NB=0;for(let f=0;f<n;f++)if(!/[sG]/.test(ind.clips[clip[f]][1])){base[f]=1;NB+=2}
+ const base=new Uint8Array(n);let NB=0;for(let f=0;f<n;f++)if(!/[sGe]/.test(ind.clips[clip[f]][1])){base[f]=1;NB+=2}
  const GR=[[0,3,.75],[3,6,.75],[6,9,1],[9,12,1],[12,15,1],[15,17,1],[17,19,1],[19,21,1],[21,23,1.3],[23,25,1.3],[25,27,1.3]],me=new Float32Array(NF),es=new Float32Array(NF);
  for(const[a,b,w]of GR){let s=0;for(let i=a;i<b;i++){let m=0,v=0;for(let f=0;f<N;f++)if(base[f<n?f:f-n])m+=R[f*NF+i];m/=NB;for(let f=0;f<N;f++)if(base[f<n?f:f-n])v+=(R[f*NF+i]-m)**2;me[i]=m;s+=Math.sqrt(v/NB)}s/=b-a;for(let i=a;i<b;i++)es[i]=w/s}
  for(let f=0;f<N;f++)for(let i=0;i<NF;i++)R[f*NF+i]=(R[f*NF+i]-me[i])*es[i];

@@ -1,6 +1,6 @@
 // La tormenta: un barco de la flota de Nearco, de noche, en un mar de seis metros. Es un «sitio» para crea({sitio}) de motor.js, como loma.js.
 // Todo se calcula aquí: el casco, las olas, la lluvia, los rayos. Un solo viento (VIE) para olas, lluvia, vela, cabos y espuma. La popa mira a −z; la proa, a +z.
-import * as T from 'three';import {cl,ss,lp,usa} from './terreno.js';import {losa} from './texturas.js';import {esqueleto,J,PA,NJ,qrot,qeje,qmul,qde,qnor} from './cuerpo.js';
+import * as T from 'three';import {cl,ss,lp,usa} from './terreno.js';import {losa} from './texturas.js';import {destello} from './cielo-reglas.js';import {esqueleto,J,PA,NJ,qrot,qeje,qmul,qde,qnor} from './cuerpo.js';
 const V=T.Vector3,{sin,cos,abs,hypot,PI,min,max,exp,sqrt,floor,round,atan2}=Math,col=h=>new T.Color(h);
 /** hacia dónde van el viento y las olas: de proa a popa y de través. Por ahí está la costa */
 export const VIE=(l=>[-.56/l,-.83/l])(hypot(.56,.83));
@@ -242,8 +242,8 @@ void main(){if(co!=0.&&(lo.z+1.1+.8*(texture2D(tL,vec2(lo.x*.19+lo.y*.23,.4)).r-
    if(lam.visible){const l=W.la.value;l.z+=dt;if(l.z>1.15)lam.visible=false}
    goK*=exp(-dt*1.2);W.go.value+=(max(goK,M.agacha||0)-W.go.value)*(1-exp(-dt*8));
    for(const f of flotan)if(f.o.visible){const y=marEn(f.x,f.z,f.q),a=marEn(f.x+.8,f.z)-marEn(f.x-.8,f.z),b=marEn(f.x,f.z+.8)-marEn(f.x,f.z-.8);f.x+=(f.q[0]*.16+VIE[0]*1.1)*dt;f.z+=(f.q[1]*.16+VIE[1]*1.1)*dt;f.g+=dt*.12;f.o.position.set(f.x,y+f.h+.02*sin(tv*1.9+f.k),f.z);v1.set(-a/1.6,1,-b/1.6).normalize();f.o.quaternion.setFromUnitVectors(UP,v1).multiply(q2.setFromAxisAngle(UP,f.g))}
-   // el rayo parpadea dos o tres veces y se apaga
-   if(ra){const u=ra.t+=dt,g=(a,d)=>u>a?exp(-(u-a)*d):0;W.fl.value=ra.f*(g(0,17)+.75*g(.13,13)+.55*g(.30,5.5));kR.value=u<.42?min(1.6,ra.f)*max(0,1-u/.42)*(u>.07&&u<.12?.25:1):0;ray.visible=kR.value>.01;if(u>1.3){ra=null;W.fl.value=0}}
+   // un destello y un resplandor que se va despacio: no parpadea (cielo-reglas.js)
+   if(ra){const u=ra.t+=dt,su=!!M.suave?.();W.fl.value=ra.f*1.1*destello(u,su);kR.value=u<.42&&!su?min(1.6,ra.f)*max(0,1-u/.42):0;ray.visible=kR.value>.01;if(u>(su?3:2)){ra=null;W.fl.value=0}}
    sol.intensity=W.fl.value*3.4;sol.position.copy(W.flD.value).multiplyScalar(50);sol.target.position.set(0,0,0);
    cabos();
    // el fanal de popa cuelga y se queda a plomo mientras el barco se inclina

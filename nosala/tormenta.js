@@ -1,12 +1,12 @@
 // Capítulo 1: la tormenta. En cubierta, alguien te busca a tientas; un rayo, el palo, el agua; y nadar hacia un fuego hasta que el mar te traga. Todo en primera persona. No se puede perder.
 //   CAPS.tormenta={nombre:'La tormenta',sitio:c=>barco({calidad:c}),crea:tormenta} · acaba con fin='orilla' y ctx.va(ctx.sigue)
 // Las voces son datos/voz-{quien,nadie,agarrate,grita,fondo}.mp3. Si falta alguna, queda su hueco y su subtítulo; si está, la escena dura lo que dure la voz.
-import * as T from 'three';import {cl,ss,lp} from './terreno.js';import {armario,LLEVA} from './ropa.js';import {caminante} from './andar.js';import {une,banco,ang} from './mov.js';import {poses} from './pose.js';import {J,qrot} from './cuerpo.js';import {borda,ancho,VIE} from './barco.js';import {mano} from './despierta.js';import {sumaMar,voces} from './ruidos-mar.js';
+import * as T from 'three';import {cl,ss,lp} from './terreno.js';import {armario,LLEVA} from './ropa.js';import {caminante} from './andar.js';import {une,banco,ang} from './mov.js';import {poses} from './pose.js';import {J,qrot} from './cuerpo.js';import {borda,ancho,VIE} from './barco.js';import {mano} from './despierta.js';import {sumaMar,voces} from './ruidos-mar.js';import {pasos} from './pasos.js';
 const {hypot,sin,cos,atan2,PI,abs,min,max,exp,random,floor}=Math,js=b=>JSON.parse(new TextDecoder().decode(b)),V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),az=(a,b)=>a+(b-a)*random();
 export async function tormenta(ctx){const{M,lee,so=null,di=()=>{},voz=()=>{},tel=null}=ctx,C=M.cam,W=M.W;M.usa();
  const[a,b,g1,g2,VO]=await Promise.all([lee('mov.json'),lee('mov.bin'),lee('ges.json'),lee('ges.bin'),voces(ctx)]),B=banco(...une([[js(a),b],[js(g1),g2,(t,n)=>['cae','levanta','coge'].includes(n)?'G':null]]),M.D.ind.huesos),mar=sumaMar(so);
  // ---- Caricles: el soldado de siempre, con capa azul y un fanal en la mano ----
- const AR=await armario(M,lee),cu=M.soldado();cu.desarma();AR.viste(cu,LLEVA.barco);M.nave.add(cu.o);const po=poses(B.E),K={tea:1,saca:0},ob2={ocupa:()=>false,fuera:()=>false,alto:()=>0},q=caminante(B,ob2,{x:.1,z:-6.4,g:0,armado:false,retoca:(L,c,dt)=>po.haz(L,c,{tea:K.tea})});q.c.vie=[VIE[0]*6,VIE[1]*6];for(let i=0;i<40;i++)q.paso(1/40,0,0,false,-99);cu.viste(q.c,q.tela);cu.o.children.at(-1).material.color.set('#22343c');cu.o.visible=false;
+ const AR=await armario(M,lee),cu=M.soldado();cu.desarma();AR.viste(cu,LLEVA.barco);/* calado, y con el asa del fanal en el puño */AR.piel.un.moj.value=1;if(cu.mano)cu.mano.L.agarra=1;M.nave.add(cu.o);const po=poses(B.E),K={tea:1,saca:0},ob2={ocupa:()=>false,fuera:()=>false,alto:()=>0},q=caminante(B,ob2,{x:.1,z:-6.4,g:0,armado:false,retoca:(L,c,dt)=>po.haz(L,c,{tea:K.tea})});q.c.vie=[VIE[0]*6,VIE[1]*6];for(let i=0;i<40;i++)q.paso(1/40,0,0,false,-99);cu.viste(q.c,q.tela);cu.o.children.at(-1).material.color.set('#22343c');cu.o.visible=false;
  // el lino y el bronce, calados: el fanal no los quema
  cu.o.children[0].material.color.set('#8b8781');cu.o.children[0].material.roughness=.7;cu.o.children[1].material.color.multiplyScalar(.7);
  const F2=M.fanales[1],vM=V();
@@ -16,12 +16,12 @@ export async function tormenta(ctx){const{M,lee,so=null,di=()=>{},voz=()=>{},tel
  const br=[AR.piel.suelto(),AR.piel.suelto(true)];for(const m of br){M.e.add(m.o);m.o.visible=false;m.dedos([-.16,-.18,-.18,-.14,-.1])}
  // ---- un velo propio: la espuma en los ojos y el negro del fondo ----
  const velo=document.createElement('div');velo.setAttribute('aria-hidden','true');Object.assign(velo.style,{position:'fixed',inset:'0',pointerEvents:'none',zIndex:3,opacity:0,background:'#000'});document.body.append(velo);let vo=-1,vc='';const pinta=(c,o)=>{if(c!==vc){vc=c;velo.style.background=c}if(abs(o-vo)>.008||o===0&&vo){vo=o;velo.style.opacity=o.toFixed(3)}},lz=M.r.domElement;let bo=0;const borra=k=>{k=k<.3?0:k;if(abs(k-bo)>.25||!k&&bo){bo=k;lz.style.filter=k?`blur(${k.toFixed(1)}px)`:''}};
- const cam={yaw:PI+.12,pit:.02,dist:0,d:0,li:true,pon(){}},s={x:-1.12,y:0,z:9.9,g:PI,v:0};
+ M.suave=ctx.suave;const pie=pasos(so,M);const cam={yaw:PI+.12,pit:.02,dist:0,d:0,li:true,pon(){}},s={x:-1.12,y:0,z:9.9,g:PI,v:0};
  let fase='cubre',t=0,tf=0,up=0,vx=0,vz=0,paso=0,ant=0,bal=0,anda=0,tR=2.3,hinc=0,caeA=0,golpe=0,moja=0,cola=[],ev=[],fin=null,ho=0,ySur=null,bz=0,quieto=0,bajo=false,tBajo=0,sF=0,ro=0,emb=0,hint=0,mira=0,baja=0;
  const A0=atan2(M.FU.x,M.FU.z),E3=new T.Euler(),qa=new T.Quaternion(),qb=new T.Quaternion(),p1=V(),p2=V(),e1=V(),yo=V(),mZ=new T.Matrix4(),pw=[0,0],or=[0,0];
  const en=(s_,f)=>cola.push([t+s_,f]),pasa=f=>{fase=f;tf=0;ev.push({t:f})},son=(n,o)=>so?.pon(n,o),dice=(n,txt,d,p)=>{const L=VO[n]||0;if(L)son('voz_'+n,p||{});di('',0);voz(txt,max(1200,(L||d)*1000+500));ev.push({t:'voz',n});return L||d};
  // el trueno llega después que la luz: lejos, varios segundos; la distancia se exagera un poco menos que la de verdad
- const rayo=o=>{const d=M.rayo(o),dl=W.flD.value;ev.push({t:'rayo'});if(o.en){son('rayo',{});return}const u=cl((d-120)/420);en(.35+d/300,()=>son('trueno',{x:C.position.x+dl.x*60,y:30,z:C.position.z+dl.z*60,vol:lp(1.25,.6,u),tono:lp(1.1,.82,u)}))};
+ const rayo=o=>{tR=max(tR,az(8.5,12));const d=M.rayo(o),dl=W.flD.value;ev.push({t:'rayo'});if(o.en){son('rayo',{});return}const u=cl((d-120)/420);en(.35+d/300,()=>son('trueno',{x:C.position.x+dl.x*60,y:30,z:C.position.z+dl.z*60,vol:lp(1.25,.6,u),tono:lp(1.1,.82,u)}))};
  const amb=(x,s_=.4)=>{if(mar)for(const k in x)mar[k]?.(x[k],s_)};const miraA=(yw,k,pt=null)=>{cam.yaw+=ang(yw-cam.yaw)*k;if(pt!==null)cam.pit+=(pt-cam.pit)*k};
  // ---------- la respuesta ----------
  const contesta=()=>{if(fase!=='pregunta')return false;pasa('nadie');di('');const d=dice('nadie','«Nadie.»',.9,{});en(d+.45,()=>{K.rie=1;const D=dice('agarrate','«Pues agárrate, Nadie.»',2.5,boca());en(D+1.1,elRayo)});return true};
@@ -51,7 +51,7 @@ export async function tormenta(ctx){const{M,lee,so=null,di=()=>{},voz=()=>{},tel
   // anda agarrándose; el suelo lo lleva hacia donde se inclina
   const ve=.98*ss(.3,1,up),tx=mu?m.ox*ve:0,tz=mu?m.oz*ve:0,k=1-exp(-dt*(mu?4.5:7));vx+=(tx-vx)*k;vz+=(tz-vz)*k;if(fase!=='cubre'&&s.z>5.5)vz-=dt*3.2*min(1.6,s.z-5.4);const ag=mu?1:.22;vx-=9.8*sin(F.rz)*.34*dt*ag;vz+=9.8*sin(F.px)*.26*dt*ag;
   const no=(x,z)=>z>10.6||z<3.9||M.ob.ocupa(x,z)||hypot(x-q.x,z-q.z)<.95&&cu.o.visible;let nx=s.x+vx*dt,nz=s.z+vz*dt;if(!no(nx,nz)||no(s.x,s.z)&&nz<10.6){s.x=nx;s.z=nz}else if(!no(nx,s.z)){s.x=nx;vz*=.6}else if(!no(s.x,nz)){s.z=nz;vx*=.6}else vx=vz=0;{const l=lp(.52,ancho(s.z)-.80,ss(4.7,6.9,s.z));if(abs(s.x)>l)s.x+=(Math.sign(s.x)*l-s.x)*(1-exp(-dt*9))}
-  const v=s.v=hypot(vx,vz);paso+=v*dt;if(floor(paso/.62)!==ant){ant=floor(paso/.62);if(v>.2){son('mojado',{vol:.8});if(random()<.3)son('cruje',{x:s.x+az(-1,1),y:0,z:s.z+az(-1,1),vol:.6})}}bal+=(cl(v/1.1)-bal)*(1-exp(-dt*6));
+  const v=s.v=hypot(vx,vz);paso+=v*dt;if(floor(paso/.62)!==ant){ant=floor(paso/.62);if(v>.2){pie(s.x,s.z,{v,izq:!!(ant&1),suelo:'madera'});son('mojado',{vol:.30});if(random()<.3)son('cruje',{x:s.x+az(-1,1),y:0,z:s.z+az(-1,1),vol:.6})}}bal+=(cl(v/1.1)-bal)*(1-exp(-dt*6));
   // ojos: balanceo del paso, y el cuerpo que se echa contra la cuesta
   const be=.026*bal*abs(sin(paso/.62*PI)),la=.018*bal*sin(paso/.62*PI),agz=.055*sin(t*.9)*.3,y=lp(.90,1.62,ss(0,1,up))-be+.012*sin(t*1.7);p1.set(s.x+la*cos(cam.yaw)+sin(F.rz)*.22,y,s.z).applyMatrix4(M.nave.matrixWorld);const g=golpe*golpe*.045;p1.x+=g*sin(t*41);p1.y+=g*sin(t*53+1);C.position.copy(p1);
   E3.set(-cam.pit+agz+g*.6*sin(t*37),cam.yaw+PI,-la*.5+F.rz*.10+g*.8*sin(t*29+2)+lp(.10,0,up),'YXZ');qa.setFromEuler(E3);qb.identity().slerp(M.nave.quaternion,.60);C.quaternion.copy(qb.multiply(qa))};
@@ -78,7 +78,7 @@ export async function tormenta(ctx){const{M,lee,so=null,di=()=>{},voz=()=>{},tel
    for(const e of M.mueve(dt)){if(fase==='nada'||fase==='fondo')continue;const p=p2.set(2.2,.5,e.z).applyMatrix4(M.nave.matrixWorld);son('golpemar',{x:p.x,y:p.y,z:p.z,vol:e.f});son('cruje',{x:0,y:-1,z:2,vol:.9});golpe=max(golpe,.45*e.f);ev.push(e)}
    if(fase!=='fondo'&&fase!=='fin')borra(9*moja*moja);
    // rayos sueltos, de vez en cuando, hacia donde se mira
-   if((tR-=dt)<0&&fase!=='rayo'&&fase!=='cae'&&fase!=='fondo'){tR=fase==='nada'?az(3.2,6.5):az(5,8.5);rayo({rumbo:cam.yaw+az(-.75,.75),lejos:az(190,430),f:az(.75,1.05)})}
+   if((tR-=dt)<0&&fase!=='rayo'&&fase!=='cae'&&fase!=='fondo'){rayo({rumbo:cam.yaw+az(-.75,.75),lejos:az(190,430),f:az(.75,1.05)})}
    if(fase==='nada'||fase==='fondo'){// el barco se queda atrás y se va hundiendo
     M.deriva.addScaledVector(p1.set(VIE[0],0,VIE[1]),dt*.95);if(fase==='nada'){// partido, el agua entra por el corte: la popa se levanta ardiendo, se queda de pie y se va al fondo cuando le llega la última ola
       M.cab=.30*ss(6.9,10.5,tf)+.30*ss(11,20,tf)+.42*ss(20,24.6,tf);M.esc=.16*ss(8,17,tf);M.hun=-1.1*ss(7.2,11,tf)-2.3*ss(12,21,tf)-13*ss(24.1,26.6,tf);if(tf>24.9&&M.arde){M.arde=0;M.fanales[0].v=0;son('traga',{x:0,y:0,z:0,vol:1.6,tono:.7})}}}

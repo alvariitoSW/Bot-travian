@@ -11,7 +11,7 @@ export async function alba(X){const{M,E,so,di,voz,T:T_,vibra,op={}}=X,C=M.CALA,[
  let fase='anda',t=0,co=null,va=null,ti=9,av=0,sx=bx,sz=bz,neg=0,vel=0,tm=0,lle=0;const pasa=n=>{fase=n;t=0;neg=0},toca=T_('Toca','E');
  if(op.playa)W.pon(bx-4,bz-9,.4);else W.pon(C.salida[0]+.6,C.salida[1]+2.5,.16);cam.yaw=s.g;cam.pit=.06;
  const libre=()=>fase==='anda'&&!s.c.ges&&!co,falta=()=>LLEVA[E.balsa],delante=()=>{if(!libre())return null;let b=null,m=1.55;for(const q of L)if(q.hay){const d=hypot(q.x-s.x,q.z-s.z);if(d<m){m=d;b={k:'cosa',q,x:q.x,y:q.o.position.y+.22,z:q.z}}}if(b)return b;const d=hypot(bx-s.x,bz-s.z);if(d<2.9){if(E.balsa>=LLEVA.length)return{k:'empuja',x:bx,y:ba.o.position.y+.7,z:bz};if(B.hay(falta()))return{k:'monta',x:bx,y:ba.o.position.y+.5,z:bz}}return null};
- const Y={cam,s,fin:null,L,B,foco:W.foco,W,estado:()=>({fase,t:+t.toFixed(1),x:+s.x.toFixed(1),z:+s.z.toFixed(1),balsa:E.balsa,lleva:E.bolsa.map(q=>q.k).join()}),ve:pasa,delante,
+ const Y={cam,s,fin:null,ico:()=>fase==='anda'&&libre()?{dos:s.agach?'pie':'agach'}:null,L,B,foco:W.foco,W,estado:()=>({fase,t:+t.toFixed(1),x:+s.x.toFixed(1),z:+s.z.toFixed(1),balsa:E.balsa,lleva:E.bolsa.map(q=>q.k).join()}),ve:pasa,delante,
   paso(dt,m){t+=dt;tm+=dt;
    // va por su pie hasta lo que se ha tocado
    if(va){const d=hypot(va.x-s.x,va.z-s.z);va.t+=dt;if(fase!=='anda'||hypot(m.ox||0,m.oz||0)>.05||va.t>14||va.q&&!va.q.hay)va=null;else if(libre()&&(d<va.R||va.t>.6&&s.lib===0&&d<va.R+.7)){va=null;Y.toque()}else if(!s.c.ges)m={...m,ox:(va.x-s.x)/d,oz:(va.z-s.z)/d,corre:d>7}}
