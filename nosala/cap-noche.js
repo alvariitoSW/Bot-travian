@@ -8,7 +8,7 @@ export async function noche(X){const{M,so,E,di,voz,T:T_,vibra,pista,op={}}=X;let
  const DA=5.2,DB=4.6,mp=V(),mq=new Quaternion();let intro=0,fase='juega',tfin=0,tj=0,pre=-99,ronda=16,porque='',ojo=0,vg=0,sP=false,ap=false,uk=0,va=null,sinA=0,cae_=null;
  function plano(t){P.luce=t<3.4;const c=M.cam,A=P.N.arco,v=c.aspect<1;mp.copy(c.position);mq.copy(c.quaternion);
   if(t<DA){// primero el arco solo; al decir «Él también», la cámara se vuelve y ahí está
-   const k=ss(2.5,4.3,t),g=t*.03,x=A.x+lp((v?.45:.62)+g,1.9,k),z=A.z+lp((v?2.0:1.32)-g,3.1,k),y0=alt(A.x,A.z);c.position.set(x,max(alt(x,z)+.3,y0+lp(.72,1.0,k)),z);const w=lp(0,v?.95:.62,k);c.lookAt(lp(A.x,P.N.c.x,w),y0+lp(.78,2.35,k),lp(A.z,P.N.c.z,w));return}
+   const k=ss(2.5,4.3,t),g=t*.03,x=A.x+lp((v?-1.05:-.85)+g,1.9,k),z=A.z+lp((v?1.65:1.12)-g,3.1,k),y0=alt(A.x,A.z);c.position.set(x,max(alt(x,z)+.3,y0+lp(.72,1.0,k)),z);const w=lp(0,v?.95:.62,k);c.lookAt(lp(A.x,P.N.c.x,w),y0+lp(.78,2.35,k),lp(A.z,P.N.c.z,w));return}
   const k=ss(.9,DB,t-DA),h=M.HOGUERA,x=h[0]+.05,z=h[1]-2.35,m=k*k*(3-2*k);c.position.set(x,alt(x,z)+.58,z);
   // rodea el fuego en vez de cruzarlo
   const a0=atan2(x-h[0],z-h[1]),r0=hypot(x-h[0],z-h[1]),r1=hypot(mp.x-h[0],mp.z-h[1]);let d=atan2(mp.x-h[0],mp.z-h[1])-a0;while(d>PI)d-=2*PI;while(d<-PI)d+=2*PI;const a=a0+d*m,r=lp(r0,r1,m)+.9*sin(m*PI),y=lp(c.position.y,mp.y,m)+.35*sin(m*PI),X_=h[0]+sin(a)*r,Z_=h[1]+cos(a)*r;c.position.set(X_,max(y,alt(X_,Z_)+.35),Z_);c.lookAt(P.s.x+.75*(1-m),P.s.y+.66,P.s.z-.3*(1-m));c.quaternion.slerp(mq,ss(.62,1,m))}
@@ -30,7 +30,7 @@ export async function noche(X){const{M,so,E,di,voz,T:T_,vibra,pista,op={}}=X;let
   setTimeout(()=>{if(P.N!==N)return;X.fin(FIN[f],causa(),f==='muere'?T_('Toca para volver al fuego.','Pulsa para volver al fuego.'):T_('Toca para seguir.','Pulsa para seguir.'),()=>{if(f==='muere'||!X.sigue)otra();else X.va(X.sigue)})},{muere:3400,mata:5600,despena:5200}[f]||1500)}
  const otra=()=>{X.tel(true,.6);setTimeout(()=>{X.finFuera();empieza(false);X.tel(false,1.1)},720)};
  // el día decide la noche: el agua da aguante, la comida da aire
- function empieza(con){cae_=null;P.empieza(undefined,{sentado:true,...(E.dia?{aguante:E.bebio?7:5,aire:E.comio?8:5}:{})});M.rafaga?.(0);ap=false;tj=0;pre=-99;ronda=16;porque='';ojo=0;fase=con?'intro':'juega';intro=con?1e-3:0;if(con)Object.assign(P.N.c,{x:P.N.arco.x-3.4,z:P.N.arco.z-1.2,g:.5,acto:'oye',at:0,clip:'oye',dato:{rut:true}})}
+ function empieza(con){cae_=null;P.empieza(undefined,{sentado:true,...(E.dia?{aguante:E.bebio?7:5,aire:E.comio?8:5}:{})});M.rafaga?.(0);ap=false;tj=0;pre=-99;ronda=16;porque='';ojo=0;fase=con?'intro':'juega';intro=con?1e-3:0;if(con)Object.assign(P.N.c,{x:P.N.arco.x-3.9,z:P.N.arco.z-1.6,g:.5,acto:'oye',at:0,clip:'oye',dato:{rut:true}})}
  empieza(!op.sin);
  // ---------- las manos ----------
  const salta=()=>{if(fase==='intro'&&intro>.5){intro=intro<DA?DA:DA+DB;return true}return false};
@@ -48,6 +48,8 @@ export async function noche(X){const{M,so,E,di,voz,T:T_,vibra,pista,op={}}=X;let
     if(m.apunta===undefined)m.apunta=ap;
     if(!J.arco&&s.z>43&&!sinA){sinA=1;di('Tu arco sigue en el árbol.',3600)}else if(s.z<36)sinA=0;
     if(va){va.t+=dt;const d=hypot(va.x-s.x,va.z-s.z);if(m.mueve||va.t>12||P.mapa||P.apunta)va=null;else if(P.delante()?.k===va.k){va=null;P.usa()}else if(d<va.R*.5||va.t>1.5&&s.lib===0&&d<va.R)va=null;else if(!P.sit&&!s.c.ges)m={...m,ox:(va.x-s.x)/d,oz:(va.z-s.z)/d,corre:false}}if(ap&&!P.apunta&&!P.puedeApuntar())ap=false}
+   // mientras se le presenta, está donde tiene que estar: quieto, escuchando, de cara
+   if(fase==='intro'&&intro<DA)Object.assign(P.N.c,{x:P.N.arco.x-3.9,z:P.N.arco.z-1.6,g:.86,v:0,acto:'oye',at:.1,clip:'oye'});
    const ev=P.vive(dt,m);
    if(fase==='intro'){const t0=intro;intro+=dt;const t=intro;if(t0<.9&&t>=.9)di((E.vueltas||0)?'Irse no basta.':'Tu arco está en el árbol.',2300);if(t0<3.3&&t>=3.3){di((E.vueltas||0)?'Mientras él viva, el mar te devuelve.':'Él también.',(E.vueltas||0)?2300:1700);const q=P.N.cabeza();so?.pon('aliento',{x:q.x,y:q.y,z:q.z,vol:1.2})}if(t<DA&&t>DA-.42&&!uk){uk=1;X.tel(true,.36)}if(t0<DA&&t>=DA){uk=0;X.tel(false,.8);di('')}if(t>=DA+DB){fase='juega';intro=0;tj=0}else plano(t)}
    if(fase==='fin'){tfin+=dt;const c=P.N.c;if(P.N.fin==='muere'){// se acerca y palpa lo que ha tirado

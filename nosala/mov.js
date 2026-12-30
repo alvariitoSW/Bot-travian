@@ -106,9 +106,9 @@ export function cuerpo(B,{x=0,z=0,g=0,alt=()=>0,vida=.12}={}){const E=B.E,L=new 
   let pide=0;for(let l=0;l<2;l++){const p=PI[l],toca=(s.con>>(l*2+1))&1?1:(s.con>>(l*2))&1?0:-1;
     const pt=k=>{const S=p.S[k];qrot(v3,0,G,p.f*4,S[0]-C[p.f*3],S[1]-C[p.f*3+1],S[2]-C[p.f*3+2]);return[X[p.f*3]+v3[0],X[p.f*3+1]+v3[1],X[p.f*3+2]+v3[2]]};
     // el pie se tumba con la cuesta cuando está cerca del suelo
-    {const t=pt(1),h=Math.max(0,Math.min(pt(0)[1],t[1])),w=cl(1-h/.12);if(w>0){const n=incl(s.x+X[p.f*3],s.z+X[p.f*3+2]);const g_=qde([0,1,0],nor([n[0]*w,1-w+n[1]*w,n[2]*w]));qmul(G,p.f*4,g_,0,G,p.f*4);qnor(G,p.f*4)}}
+    {const t=pt(1),h=Math.max(0,Math.min(pt(0)[1],t[1])+(s.hunde||0)),w=cl(1-h/.12);if(w>0){const n=incl(s.x+X[p.f*3],s.z+X[p.f*3+2]);const g_=qde([0,1,0],nor([n[0]*w,1-w+n[1]*w,n[2]*w]));qmul(G,p.f*4,g_,0,G,p.f*4);qnor(G,p.f*4)}}
     // sitio del pie según el actor, sobre este suelo
-    const k=toca<0?(p.on<0?1:p.on):toca,t=pt(k),wx=s.x+t[0],wz=s.z+t[2],m=[wx,t[1]+alt(wx,wz),wz];
+    const k=toca<0?(p.on<0?1:p.on):toca,t=pt(k),wx=s.x+t[0],wz=s.z+t[2],m=[wx,t[1]+alt(wx,wz)+(s.hunde||0),wz];
     // lo que se ve ahora en ese punto del pie
     const visto=p.on===k||p.on<0&&k===p.k?[p.m[0]+p.d[0],p.m[1]+p.d[1],p.m[2]+p.d[2]]:null;
     if(fijo&&toca>=0&&p.suelta<=0){if(p.on!==toca){const v=p.ult&&p.ult[toca]?p.ult[toca]:m;const x_=v[0],z_=v[2],lejos=Math.hypot(x_-m[0],z_-m[2])>.12;const nx=lejos?m[0]:x_,nz=lejos?m[2]:z_,era=p.on;p.on=toca;p.p=[nx,alt(nx,nz)+p.S[toca][1]*.35,nz];p.d=[v[0]-p.p[0],v[1]-p.p[1],v[2]-p.p[2]];p.v=[0,0,0];if(pisada&&toca===1&&s.vx*s.vx+s.vz*s.vz>.06){qrot(w3,0,G,p.f*4,0,0,1);pisada(nx,nz,Math.atan2(w3[0],w3[2]),l===0)}}

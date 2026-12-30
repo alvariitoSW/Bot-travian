@@ -41,6 +41,7 @@ export function manta({M,s,so,po,ob,bolsa:B,piso,di=()=>{},son=()=>{},br=null}){
   abre(){if(m.est!=='nada'||c.ges)return false;m.est='abre';m.t=0;m.sel=null;m.acto=null;m.cur=[0,-.1];m.usaCur=false;m.hizo={};for(const i of[...m.items.keys()])borra(i);s.agach=false;return true},
   cierra(){if(m.est!=='puesta')return false;m.est='cierra';m.t=0;m.sel=null;m.acto=null;m.hizo={};D.set(P);son('tela_posa');return true},
   /** el ratón mueve un brillo por la tela; devuelve si se lo queda */gira(dx,dy){if(!m.abierta)return false;m.usaCur=true;m.cur[0]=cl(m.cur[0]+dx*1.25/max(.8,M.cam.aspect*.6),-.95,.95);m.cur[1]=cl(m.cur[1]-dy*1.7,-.95,.95);return true},
+  /** sin poder coger el ratón, el brillo va donde está el cursor */cursor(px,py){if(!m.abierta)return false;m.usaCur=true;m.cur=[cl(px,-.97,.97),cl(py,-.97,.97)];return true},
   /** qué cosa hay bajo ese punto de la pantalla */bajo(px,py){const v=V(),as=M.cam.aspect;let b=null,mj=as<1?.125:.105;for(const q of m.items.values()){if(!q.g.visible||q.gasta)continue;const w=COSAS[q.k].w*.42,n=w>.2?4:w>.09?1:0;for(let i=-n;i<=n;i++){const x=n?i/n*w:0;v.set(q.p.x+cos(q.gi)*x,q.p.y+.03,q.p.z-sin(q.gi)*x).project(M.cam);const d=hypot((v.x-px)*as,v.y-py)*.5-(n===4?0:.022);if(d<mj){mj=d;b=q}}}return b},
   toque(px,py){if(m.est!=='puesta'||m.acto)return m.abierta?{t:'espera'}:null;if(px===0&&py===0&&m.usaCur)[px,py]=m.cur;const q=m.bajo(px,py);
    if(!q){// en la tela, suelta lo que tenía; fuera, recoge

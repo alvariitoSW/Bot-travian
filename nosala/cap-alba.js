@@ -8,7 +8,7 @@ export async function alba(X){const{M,E,so,di,voz,T:T_,vibra,op={}}=X,C=M.CALA,[
  const L=reparte({sitios:C.restos.filter(q=>hypot(q[0]-bx,q[1]-bz)>4&&hypot(q[0]-bx,q[1]-bz)<26),semilla:E.semilla+E.vueltas*7+3,desde:[bx,bz],que:ALBA}).map((q,i)=>{const o=ob.haz_(q.k,i);o.o.position.set(q.x,su(q.x,q.z),q.z);o.o.rotation.y=q.g;o.o.scale.setScalar(q.k==='rama'?1.5:1.25);M.e.add(o.o);return{...q,o:o.o,hay:true}});
  // ---- la balsa, a trozos ----
  if(B.hay('balsa')){B.quita('balsa');E.balsa=LLEVA.length}/* si ya la hizo de día, ahí está */const ba=C.balsa(),pon=E.balsa??=0;ba.o.position.set(bx,su(bx,bz)+.02,bz);ba.o.rotation.y=C.botadura[2]||0;M.e.add(ba.o);ba.pon(pon,LLEVA.length);
- let fase='anda',t=0,co=null,va=null,ti=9,av=0,sx=bx,sz=bz,neg=0,vel=0,tm=0;const pasa=n=>{fase=n;t=0;neg=0},toca=T_('Toca','E');
+ let fase='anda',t=0,co=null,va=null,ti=9,av=0,sx=bx,sz=bz,neg=0,vel=0,tm=0,lle=0;const pasa=n=>{fase=n;t=0;neg=0},toca=T_('Toca','E');
  if(op.playa)W.pon(bx-4,bz-9,.4);else W.pon(C.salida[0]+.6,C.salida[1]+2.5,.16);cam.yaw=s.g;cam.pit=.06;
  const libre=()=>fase==='anda'&&!s.c.ges&&!co,falta=()=>LLEVA[E.balsa],delante=()=>{if(!libre())return null;let b=null,m=1.55;for(const q of L)if(q.hay){const d=hypot(q.x-s.x,q.z-s.z);if(d<m){m=d;b={k:'cosa',q,x:q.x,y:q.o.position.y+.22,z:q.z}}}if(b)return b;const d=hypot(bx-s.x,bz-s.z);if(d<2.9){if(E.balsa>=LLEVA.length)return{k:'empuja',x:bx,y:ba.o.position.y+.7,z:bz};if(B.hay(falta()))return{k:'monta',x:bx,y:ba.o.position.y+.5,z:bz}}return null};
  const Y={cam,s,fin:null,L,B,foco:W.foco,W,estado:()=>({fase,t:+t.toFixed(1),x:+s.x.toFixed(1),z:+s.z.toFixed(1),balsa:E.balsa,lleva:E.bolsa.map(q=>q.k).join()}),ve:pasa,delante,
@@ -16,7 +16,7 @@ export async function alba(X){const{M,E,so,di,voz,T:T_,vibra,op={}}=X,C=M.CALA,[
    // va por su pie hasta lo que se ha tocado
    if(va){const d=hypot(va.x-s.x,va.z-s.z);va.t+=dt;if(fase!=='anda'||hypot(m.ox||0,m.oz||0)>.05||va.t>14||va.q&&!va.q.hay)va=null;else if(libre()&&(d<va.R||va.t>.6&&s.lib===0&&d<va.R+.7)){va=null;Y.toque()}else if(!s.c.ges)m={...m,ox:(va.x-s.x)/d,oz:(va.z-s.z)/d,corre:d>7}}
    W.paso(dt,m,{manda:fase==='anda'});
-   if(co&&(co.t-=dt)<=0){const q=co;co=null;if(q.k==='cosa'){q.q.hay=false;q.q.o.visible=false;B.coge(q.q.k);voz(COSAS[q.q.k].n.replace(/^./,l=>l.toUpperCase()),1300);so?.pon('coge');vibra(10);}
+   if(co&&(co.t-=dt)<=0){const q=co;co=null;if(q.k==='cosa'){q.q.hay=false;q.q.o.visible=false;B.coge(q.q.k);voz(COSAS[q.q.k].n.replace(/^./,l=>l.toUpperCase()),1300);so?.pon('coge');vibra(10);if(q.q.k===falta()&&!E.balsa&&!lle){lle=1;di('Llévalo al tronco de la orilla.',4200)}}
      else if(q.k==='monta'){while(B.hay(falta())&&LLEVA[E.balsa]===q.que){B.quita(falta());E.balsa++;if(q.que!=='rama')break}ba.pon(E.balsa,LLEVA.length);so?.pon('madera');so?.pon('coge');vibra(16);X.guarda();if(E.balsa>=LLEVA.length)di(toca+': échala al agua.',3600)}}
    if(fase==='anda'){if(!av&&t>1.8){av=1;di(E.rota?'El mar está en calma.':'Baja a la playa. Vete de aquí.',4600)}const d=hypot(bx-s.x,bz-s.z);if(d<16&&av===1&&E.balsa<LLEVA.length){av=2;di('Haz una balsa: tres palos, una cuerda y una vela.',5600)}}
    else navega(dt);
@@ -27,7 +27,7 @@ export async function alba(X){const{M,E,so,di,voz,T:T_,vibra,op={}}=X,C=M.CALA,[
    if(!o)return null;if(o.k==='empuja'){pasa('empuja');s.c.haz('coge',{ritmo:.8,rumbo:atan2(bx-s.x,bz-s.z)});so?.pon('madera',{tono:.7,vol:1.3});return 1}W.coge(o.x,o.z);co={t:.6,k:o.k,q:o.q,que:falta()};return o.k},
   agacha(){s.agach=!s.agach},abajo(){s.agach=true},arriba(){s.agach=false},gira(a,b){if(fase==='anda')W.gira(a,b);else{gy-=a;gp=cl(gp+b,-.3,.5)}},rueda:W.rueda,tira(){O?.fuera()}};let gy=0,gp=0,O=null;
  // lo que hay por la playa, con un brillo que llama desde lejos
- const cerca=()=>{if(fase!=='anda')return null;let b=null,m=13;for(const q of L)if(q.hay&&q.k===falta()&&!B.hay(q.k)){const d=hypot(q.x-s.x,q.z-s.z);if(d<m){m=d;b=q}}return b&&{x:b.x,y:b.o.position.y+.25,z:b.z}};
+ const cerca=()=>{if(fase!=='anda')return null;/* con lo que falta encima, lo que llama es la balsa */if(E.balsa>=LLEVA.length||B.hay(falta()))return{x:bx,y:ba.o.position.y+.55,z:bz};let b=null,m=13;for(const q of L)if(q.hay&&q.k===falta()&&!B.hay(q.k)){const d=hypot(q.x-s.x,q.z-s.z);if(d<m){m=d;b=q}}return b&&{x:b.x,y:b.o.position.y+.25,z:b.z}};
  // ---------- el mar: la balsa entra, sube y baja, y se aleja hacia el sol ----------
  function navega(dt){const v=M.cam.aspect<1;
   if(fase==='empuja'){W.libre=false;if(t>.9&&!neg){neg=1;X.tel(true,.7)}if(t>1.8){pasa('mar');W.libre=true;sz=bz+15;X.tel(false,1.4);W.sentado(bx,sz,0);so?.pon('agua',{vol:.7})}return}
