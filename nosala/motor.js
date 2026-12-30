@@ -19,8 +19,8 @@ export async function crea({canvas,lee,ancho=1280,alto=720,aa=true,avisa=()=>{},
  const D=await abre(lee);avisa(.35);
  // ---- texturas ----
  const aniso=Math.min(4,r.capabilities.getMaxAnisotropy());const tx=async(f,s,{rep=true,fy=true}={})=>{const b=new Blob([await lee(f+'.webp')],{type:'image/webp'}),im=await createImageBitmap(b,{imageOrientation:fy?'flipY':'none',colorSpaceConversion:'none',premultiplyAlpha:'none'});const t=new T.Texture(im);t.flipY=false;t.generateMipmaps=true;if(rep)t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=aniso;if(s)t.colorSpace=T.SRGBColorSpace;t.needsUpdate=true;return t};
- const nom=['are_c','are_n','mah_c','mah_n','hue_c','hue_n','pie_c','pie_n','esc_c','esc_n','esc_o','sol_c','sol_n','sol_o','lej_c','lej_n'].filter(n=>!sitio||/^(sol|esc)/.test(n)),X={};
- await Promise.all(nom.map(async n=>{X[n]=await tx(n,/_c$/.test(n),{rep:!/^(sol|lej|esc)/.test(n),fy:!/^(sol|lej)/.test(n)})}));avisa(.55);
+ const nom=['are_c','are_n','mah_c','mah_n','hue_c','hue_n','pie_c','pie_n','esc_c','esc_n','esc_o','sol_c','sol_n','sol_o','lej_c','lej_n'].filter(n=>!sitio||/^(sol|esc)/.test(n)).concat(sitio?.losas||[]),X={};
+ await Promise.all(nom.map(async n=>{X[n]=await tx(n,/_c$/.test(n),{rep:!/^(sol|lej|esc)/.test(n),fy:!/^(sol|lej|tie|yer|cor)/.test(n)})}));avisa(.55);
  // luz de ambiente (Poly Haven «dawn», CC0) reducida a 256×128
  let entorno;{const b=new Uint8Array(await lee('env.rgbe')),n=b.length/4,f=new Uint16Array(n*4);for(let i=0;i<n;i++){const k=2**(b[i*4+3]-128)/255.99;for(let c=0;c<3;c++)f[i*4+c]=T.DataUtils.toHalfFloat((b[i*4+c]+.5)*k);f[i*4+3]=15360}const t=new T.DataTexture(f,256,128,T.RGBAFormat,T.HalfFloatType);t.mapping=T.EquirectangularReflectionMapping;t.minFilter=t.magFilter=T.LinearFilter;t.needsUpdate=true;const pm=new T.PMREMGenerator(r);entorno=pm.fromEquirectangular(t).texture;pm.dispose();t.dispose()}
  e.environment=entorno;e.environmentIntensity=.55;e.fog=new T.FogExp2('#000',.006);
