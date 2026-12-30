@@ -8,8 +8,10 @@ Se cargan igual que siempre: `await bicho(M, lee, 'ibice', {ancho:1.6, alto:1.7,
 | `vivo.js` | Lo que se mueve encima del gesto: mirada, orejas, respiración, cola, y el cuerpo que se pega a la cuesta |
 | `crin.js` | Crin, flequillo y cola de pelo suelto con peso, viento y choque con el cuello. Sale sola si el animal trae `crin` en su `.json` (hoy, Janto) |
 | `salpica.js` | Agua que salta: `const A=salpica(M); A.rompe(x,z,{giro,largo,fuerza}); A.pon(dt)` |
+| `ave.js` | El camino por el aire del cuervo: posado, despegar, dar vueltas y volver a posarse |
 | `criatura-prueba.html` | Banco de pruebas dentro del juego: `?n=hambriento,ibice&hora=ocaso&lugar=loma` (`&antes=1`, sin pelo) |
 | `horno/fauna/pasa.mjs` | Pasa un animal de Fur Loop (GLB) a este formato |
+| `horno/fauna/vuela.py` | Al cuervo de `pasa.mjs` le pone alas, cola en abanico y vuelo, y saca `cuervo_lejos` |
 
 - **`b.vi.mira = Vector3 | null`**: a dónde mira. **`b.vi.ansia = 0…1`**: miedo. **`b.pj.u.moj.value = 0…1`**: mojado.
 - **Sombra**: el mapa de sombra propio solo sirve para **una** criatura a la vez. Todas las demás, con `sombra:'plana'`.
@@ -19,7 +21,7 @@ Se cargan igual que siempre: `await bicho(M, lee, 'ibice', {ancho:1.6, alto:1.7,
 | Animal | Gestos | Talla |
 |---|---|---|
 | `hambriento`, `llama_joven`, `llama_viejo`, `rompehuesos` | quieta anda corre huye huele muerde roba teme_fuego herida cae frena; y `avisa` (joven), `se_sienta sentado habla se_levanta` (viejo), `embiste` (rompehuesos) | 1 · 0,78 · 1,15 · 1,1 |
-| `ibice`, `gacela`, `jabali_monte`, `lobo`, `vaca`, `oveja`, `cuervo` | anda corre quieta mira come (el cuervo, sin corre ni mira) | ya aplicada |
+| `ibice`, `gacela`, `jabali_monte`, `lobo`, `vaca`, `oveja`, `cuervo` | anda corre quieta mira come (el cuervo, sin corre ni mira, pero vuela: ver abajo) | ya aplicada |
 | `jabali` (el de Calidón, monstruo) | quieta anda corre huye huele muerde (cornada) roba teme_fuego herida cae frena `embiste` | 1,3 |
 | `cocodrilo` | anda corre quieta echado (al sol, boca abierta) muerde herida cae; en el agua, nada flota embosca (salta) gira | 4,5 m |
 | `janto` (el caballo) | anda 1,35 m/s · trota 3,1 · galopa 4,7 · corre 9,6 · frena quieta pasta relincha sacude asusta encabrita `lapida` (llora con la crin en la arena) `frente` (apoya la frente en tu pecho) | 1,5 m a la cruz |
@@ -38,9 +40,22 @@ De esa costa constan la cabra salvaje, la gacela y el lobo. **Del jabalí no hay
 - Los demás animales: Fur Loop (github.com/offbyone1/fur-loop), CC0, sobre mallas de Quaternius, CC0. Cuernos de la gacela, pelo y ojos, hechos aquí.
 
 ## Manadas de lejos
-`bicho(M,lee,'oveja',{pelaje:true,ligera:700})`: sin capas de pelo, malla resumida y sombra plana. Contando la sombra: gacela 1.076, íbice 1.068, oveja 1.320, cuervo 1.136, jabalí de monte 1.210. Desde unos 8 m no se nota. Con pelo, en cambio: de 52.000 a 59.000 a 3 m, unos 38.000 a 7 m, unos 23.000 a 12 m y 8.400 a 25 m (el cuervo, siempre 8.400).
+`bicho(M,lee,'oveja',{pelaje:true,ligera:700})`: sin capas de pelo, malla resumida y sombra plana. Contando la sombra: gacela 1.076, íbice 1.068, oveja 1.320, jabalí de monte 1.210. Desde unos 8 m no se nota. Con pelo, en cambio: de 52.000 a 59.000 a 3 m, unos 38.000 a 7 m, unos 23.000 a 12 m y 7.600 a 25 m (el cuervo, siempre 7.303).
 
-Movimientos: `quieta`, `mira` (levanta la cabeza y vigila), `come` (pasta), `anda`, `corre` (huir). El cuervo solo tiene `quieta`, `come` y `anda`: **no vuela ni se posa**.
+Movimientos: `quieta`, `mira` (levanta la cabeza y vigila), `come` (pasta), `anda`, `corre` (huir). El cuervo, `quieta`, `come`, `anda` y el vuelo: `despega`, `aletea`, `planea`, `posa`.
+
+## El cuervo que vuela (`ave.js`)
+```js
+const c = await bicho(M,lee,'cuervo',{pelaje:true,ligera:6000}), l = await bicho(M,lee,'cuervo_lejos',{pelaje:true,ligera:6000,sombra:'ninguna'});
+const a = ave(c,{lejos:l, x,y,z,g, semilla:1});   // empieza posado: mira y picotea solo
+a.vuela({x,z,r:9,base:altura_del_suelo,h:12,lado:1});   // despega y da vueltas a ese centro; lado:-1, al revés; se puede llamar otra vez para mudarlo
+a.posa(x,y,z,g);                                  // baja y se posa ahí (g, hacia dónde mira; si falta, como llegue)
+a.paso(dt, M.cam.position);                       // cada cuadro. a.o = dónde va; a.estado = posado, despega, vuela, llega, posa
+```
+- Solo planeando a lo lejos: `ave(l,{…})` no sirve (la silueta no despega); se usa `l.pon(dt,'planea',{x,y,z,g,v})` y se ladea solo al girar. `aletea` también está.
+- Triángulos: el de cerca, 7.303 con su sombra; la silueta, 77 (cambia sola a 26 m, `desde`). Mide 1,1 m de punta a punta: a más de 200 m son un par de píxeles. Para que se vean como buitres, `l.o.scale.setScalar(2.2)`.
+- Vuela a 7,5 m/s y bate 3,3 veces por segundo. Radio de giro mínimo, unos 7 m. No mira obstáculos: el centro, el alto y el sitio donde se posa los elige quien lo usa.
+- `despega` y `posa` no se mueven del sitio: su camino va en `via` (alto y avance por cuadro) y lo aplica `ave.js`.
 
 ## Montar a Janto (`monta.js`)
 `const J=crea({M,b,s,cu,cam,so,mirado})`. `J.pon(x,z,g)` lo deja suelto. Cada cuadro: `if(!J.paso(dt,mando,niv)){ s.paso(…); J.remata(dt); cu.viste(…); cam.pon(…) }`. `mando` es lo que da `manos.js` (`{ox,oz,mueve,corre:0|1|2}`). Si `paso` devuelve `true`, el soldado **y la cámara** los lleva él: no se llama a nadie más.

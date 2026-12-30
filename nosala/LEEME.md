@@ -11,7 +11,7 @@ Juego de supervivencia en una isla, 325 a. C. (nombre y punto de partida: Arrian
 | `capa.js` | La capa: tela calculada en cada cuadro |
 | `andar.js` | Obstáculos, agua y cámara; dice al cuerpo a qué velocidad y hacia dónde. Sin pantalla |
 | `motor.js`, `texturas.js`, `datos.js` | Dibujo ligero: arena mojada, mar, cielo, soldado, figuras y hoguera |
-| `bicho.js`, `pelaje.js`, `vivo.js`, `crin.js`, `salpica.js`, `monta.js` | Las criaturas y los animales, y montar a caballo: ver `ANIMALES.md`. `monta-prueba.html` lo deja probar en la loma |
+| `bicho.js`, `pelaje.js`, `vivo.js`, `crin.js`, `salpica.js`, `monta.js`, `ave.js` | Las criaturas y los animales, y montar a caballo: ver `ANIMALES.md`. `monta-prueba.html` lo deja probar en la loma |
 | `pieles.js`, `piezas.js` | Lo que se fabrica, visto de cerca: ocho pieles en un solo material, y las piezas sueltas y montadas |
 | `faena.js`, `faena-reglas.js`, `pino.js`, `muesca.js`, `pecio.js`, `vuela.js`, `bulto.js` | De pie por la playa, desde sus ojos: talar el pino, arrancar lo del casco, tirar la lanza y encender la antorcha (`datos/faena.*` ya no lo carga el juego: solo lo lee la prueba) |
 | `brazos-obra.js` | Los dos brazos vistos desde sus ojos, los mismos para la capa y para la faena |

@@ -10,10 +10,12 @@ export function vivo(D,Mz,{alt,tope=1.15,largo:l=.45,resuella=.010}={}){const{hu
  const crece=(i,k)=>{const o=i*12,j=J[i];for(let f=0;f<3;f++){const p=Mz[o+f*4]*j[0]+Mz[o+f*4+1]*j[1]+Mz[o+f*4+2]*j[2]+Mz[o+f*4+3];for(let c=0;c<3;c++)Mz[o+f*4+c]*=k;Mz[o+f*4+3]=p-(Mz[o+f*4]*j[0]+Mz[o+f*4+1]*j[1]+Mz[o+f*4+2]*j[2])}};
  const V={mira:null,oye:null,ansia:0,
   /** o = su grupo (sitio y giro ya puestos); v = velocidad; clip; suelto = 0 a 1, cuánto se le deja mandar a la cabeza en este gesto */
-  paso(dt,o,{v=0,suelto=1}={}){t+=dt;const p=o.position,g=o.rotation.y;
+  paso(dt,o,{v=0,suelto=1,aire=false}={}){t+=dt;const p=o.position,g=o.rotation.y;
    if(g0!==null&&dt>1e-4){gi+=(cl(lim(g-g0)/dt,-4,4)-gi)*(1-Math.exp(-dt*6))}g0=g;cur+=(cl(gi*(.35+v*.10),-1,1)-cur)*(1-Math.exp(-dt*5));
+   // en el aire no hay cuesta: se ladea lo que pida la curva
+   if(aire){const k=1-Math.exp(-dt*5);pit+=(-(V.sube||0)-pit)*k;rol+=(-Math.atan(cl(gi*v/9.8,-1.2,1.2))-rol)*k;o.rotation.order='YXZ';o.rotation.x=pit;o.rotation.z=rol}
    // la cuesta: el cuerpo se echa como el suelo
-   if(alt&&!V.fijo){const S=sin(g),C=cos(g),a=(alt(p.x+S*l,p.z+C*l)-alt(p.x-S*l,p.z-C*l))/(2*l),b=(alt(p.x+C*.25,p.z-S*.25)-alt(p.x-C*.25,p.z+S*.25))/.5,k=1-Math.exp(-dt*9);pit+=(-Math.atan(cl(a,-.7,.7))-pit)*k;rol+=(Math.atan(cl(b,-.5,.5))*.8-cur*.14*min(1,v/3)-rol)*k;o.rotation.order='YXZ';o.rotation.x=pit;o.rotation.z=rol}
+   else if(alt&&!V.fijo){const S=sin(g),C=cos(g),a=(alt(p.x+S*l,p.z+C*l)-alt(p.x-S*l,p.z-C*l))/(2*l),b=(alt(p.x+C*.25,p.z-S*.25)-alt(p.x-C*.25,p.z+S*.25))/.5,k=1-Math.exp(-dt*9);pit+=(-Math.atan(cl(a,-.7,.7))-pit)*k;rol+=(Math.atan(cl(b,-.5,.5))*.8-cur*.14*min(1,v/3)-rol)*k;o.rotation.order='YXZ';o.rotation.x=pit;o.rotation.z=rol}
    // respira: más deprisa si corre o tiene miedo
    const r=(1.5+V.ansia*3+min(1,v/5)*4)*t+fase,re=resuella*(1+V.ansia)*(.5+.5*sin(r));for(const i of PE)crece(i,1+re);
    // la cabeza va a lo que mira, con algo de retraso y sin pasarse
