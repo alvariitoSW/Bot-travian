@@ -13,3 +13,4 @@ export const CAPS={
 export const ORDEN=Object.keys(CAPS).filter(n=>n!=='temporal'),MOMENTOS=Object.keys(CAPS);
 // pruebas sueltas: se eligen en la portada y no tocan la partida
 export const PRUEBAS=['lanza'];CAPS.lanza={nombre:'Prueba: la primera lanza',linea:'',prueba:true,sitio:c=>loma({calidad:c}),crea:lanza_};
+PRUEBAS.push('isla');CAPS.isla={nombre:'Prueba: la isla entera, en gris',linea:'',prueba:true,sitio:c=>async X=>(await import('./isla-gris.js')).isla({calidad:c})(X),crea:async X=>(await import('./cap-isla.js')).isla_(X)};
