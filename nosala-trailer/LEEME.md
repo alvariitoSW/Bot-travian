@@ -22,3 +22,9 @@ Regla de Ale para todo Nosala: español de España con acento griego; latino, pr
 Truco: el modelo griego de Chatterbox Multilingual V3 (MIT) lee español escrito en letras griegas (θ para la z, χ para la j).
 `gr.py` lo traduce, `fabrica.py lista.json` saca varias tomas y se queda con la mejor según un reconocedor de fonemas (`ipa.py`).
 `montaje/son3.py` y `babilonia/son23.py` mezclan con ellas (`voces3.json`); la música y los efectos no cambian.
+
+## voces-actuadas/ — las que se prueban ahora (30/12, mediodía)
+Ale suspendió las de `voces-espana/` (sonaban a latino). Estas parten de España: VoxCPM2 con el ajuste castellano de Z3NN001 (Apache 2.0).
+Protagonista: voz de davefx (CC0). Los demás se crean describiendo a la persona en inglés entre paréntesis.
+Cada frase lleva su dirección («susurro aterrado», «voz rota») y una referencia que ya actúa: la emoción se contagia de la referencia.
+Listas y direcciones en `tomas_trailer.json`; cuatro tomas por frase; quitar el chasquido suelto del final. Mezcla: `montaje/son4.py`.
