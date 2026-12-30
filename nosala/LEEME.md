@@ -29,6 +29,8 @@ después `corre.py salida/`, que se las añade y hace `esp.*`.
 postura encima era lo que le hacía correr como un muñeco (abría el codo por delante, con la mano tendida). Casi todo lo corre el mismo hombre, el
 sujeto 104: arranca, trota, esprinta y para. A los demás solo se les acerca la media de los brazos a la suya. Las vueltas de correr son zancadas
 dobles que se muerden la cola: cinco suyas distintas, rectas y en curva, más otras para cuando va sin aliento; cada una vale también en espejo.
+Encima, `gesto.js` pone tres cosas pequeñas: la muñeca va suelta (la mano llega un poco después que el antebrazo; se apaga si agarra, se apoya o hace
+un gesto entero), ninguna zancada sale igual que otra, y el brazo que lleva algo en la mano se balancea menos.
 En `mov.json` y `esp.json` un clip puede llevar dos datos más al final: `1` si ya viene con los hombros en su sitio, y cuánto se le evita (0 = nada).
 Al cargar, el juego deja las clavículas como en la malla: cada actor encogía los hombros lo suyo, siempre igual.
 
