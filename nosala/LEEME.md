@@ -32,6 +32,7 @@ Tipos de captura: `q` parado · `a` andar · `c` correr · `e` esprintar · `g` 
 Lo que otros archivos pueden tocar en el caminante `s` (y en su cuerpo `s.c`):
 - `s.cansado` (0…1) recién salido del mar, anda derrengado · `s.frio` (0…1) tirita si se queda quieto · `borde` (al crearlo) por dónde cae el mar, para mirarlo.
 - `s.c.fija` (0…1) lo clava en el sitio, de rodillas · `s.c.agarra` y `s.c.apoya` = `{L,R}` (0…1), lo que hace cada mano con algo.
+- `s.muro` = contra qué se ha parado (o nada), **solo para leer**. Una pared lo para; un poste o una peña los rodea (`acaba`, en `andar.js`).
 - `s.mano` = `{L:{puno,abre},R:{puno,abre}}`, de 0 a 1 y suavizado, **solo para leer**: sueltas (0, 0), puño al correr o agarrar, abiertas al apoyarse o caer.
 
 ## Créditos
