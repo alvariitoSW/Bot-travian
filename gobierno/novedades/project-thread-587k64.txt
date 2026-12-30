@@ -1,8 +1,6 @@
-Nosala: las voces habladas quedan apagadas hasta tener unas que suenen a español de España. Todo lo que se dice sale escrito, y el cíclope resuella y gruñe.
-Nosala: el camino, la hierba, la corteza, la roca y la arena tienen detalle de cerca, y los móviles con fuerza dibujan más nítido.
-Nosala: el cíclope se tapa la cara, se arranca las flechas y las puedes recoger; herido, se aparta y te acecha callado. Los golpes levantan polvo y hierba, y ya no os atravesáis.
-Nosala: de noche la hierba ya no brilla más que el gigante, en la playa la arena devuelve luz a quien está de espaldas al sol, y las esquinas de la pantalla se oscurecen menos.
-Nosala: al correr y al andar se alternan varios movimientos en vez de repetir siempre el mismo, y de rodillas se respira.
-Nosala: en la loma ya no te pierdes. Un trapo rojo grande marca dónde hacer el fuego; si lo dejas atrás o llevas un rato parado, el juego te dice qué toca. Y si llegas al árbol de día, la colina respira.
-Nosala: el barco roto ya no se queda flotando en llamas. La proa se va primero, la popa se levanta ardiendo y la última ola se la lleva al fondo.
 Nosala: el soldado tiene cuerpo nuevo. Cara con barba, brazos con venas, manos con dedos y pies descalzos; sale del mar mojado y se seca al sol, y de noche agarra de verdad la antorcha y el arco. La armadura ya se pone y se quita por piezas.
+Nosala: los pasos son grabaciones de verdad y cambian con el suelo: arena, arena mojada, tierra, camino, hierba, roca, madera, agua y barro. Van de fondo; de noche suben si el cíclope está cerca para oírte.
+Nosala: se puede esprintar, a fondo con el pulgar o con Espacio. Dura nueve segundos y se oye de lejos.
+Nosala: la noche de tormenta. Sale cuando el mar te devuelve a la isla; cuando truena, él no te oye.
+Nosala: lo que sirve brilla un momento en el suelo cuando te paras, y dos dibujos pequeños recuerdan cómo agacharse y cómo abrir la capa.
+Nosala: al ver al cíclope dormido se entiende qué es, cuándo despierta y a qué le tiene miedo.
