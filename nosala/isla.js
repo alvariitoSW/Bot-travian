@@ -22,3 +22,5 @@ export const crudo=(x,z)=>{let h=isla(x,z);for(const c of CE_)if(Math.abs(x-c.a)
 export const QX=-90,QZ=-150,QL=220,QN=512,RES=QL/QN;
 // cuánta hierba hay en un punto: de −1 (nada) a 1 (hasta el pecho)
 export const mata=(x,z)=>{const d=borde(x,z),c=camino(x,z)+(fb(x*.5,z*.5,3)-.45)*1.5,ra=Math.hypot(x-ARB[0],z-ARB[1]);let g=ss(.36,.50,fb(x*.042+9,z*.042+2,3)+.06)*ss(15,27,d)*ss(1.3,3.8,c)*ss(13,24,ra);for(const[a,b]of HITOS){const q=Math.hypot(x-a,z-b);if(q<4)g=Math.min(g,lp(-.5,.5,ss(.7,4,q)))}if(c<1.8)g=Math.min(g,lp(-.36,.02,ss(1.02,1.8,c)));if(d<3.4+2.2*fb(x*.4,z*.4,2)||c<1.02||ra<3.6)g=-1;else if(g>=0&&ra<12)g=Math.min(g,.02);return g};
+// dónde arde la hoguera de la primera noche
+export const HOGUERA=[6.8,9.4];
