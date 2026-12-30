@@ -4,6 +4,8 @@
 (function (root) {
   'use strict';
   const NOVEDADES = [
+    { v: 233, fecha: '30/12/2026', cosas: [
+      '«Esto no me gusta», con señalar, escribir y una mesa de cuatro opiniones.'] },
     { v: 232, fecha: '30/12/2026', cosas: [
       'Movimientos desde personas grabadas, el método y encargos para otras IA.'] },
     { v: 231, fecha: '30/12/2026', cosas: [

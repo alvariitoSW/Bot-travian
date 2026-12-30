@@ -9,6 +9,13 @@ Un solo sitio para ver y mejorar al protagonista. Usa el cuerpo, la ropa y los m
 - `lista.json`: los 125 gestos y cómo va cada uno (`juego`, `marcha`, `medias`, `hecho` = hecho sin meter, `falta`).
 - `jugadas.js`: qué se puede ver, propuestas y medidas (sin dibujar). `anatomia.js`: los topes de cada articulación y la corrección. `escena.js`: suelo, luces y útiles. `armadura.js`: las piezas de Iso. `propuestas.json`: las que trae puestas.
 
+## «Esto no me gusta»
+Para el movimiento, deja volver hasta seis segundos atrás, señalar una parte del cuerpo y escribir. Sale una nota (`nota.js`) que se entiende sin abrir la página: gesto, segundo, parte, desde dónde se miraba, sus palabras tal cual, los cuadros de alrededor en centímetros y grados y los fallos medidos.
+- `encargo`: el texto entero (menos de 32.000 caracteres). `corto`: lo mismo en menos de 2.500.
+- `mesa`: cuatro papeles que opinan sin verse (cuerpos, animador, jugador y quien lleva la contraria). `cierre`: el texto para la segunda vuelta, donde se leen y sacan una sola propuesta. **Primero se habla y se planea; no se toca nada hasta que quien dirige dice que sí.**
+
+**Dentro de otra página:** `laboratorio.html?dentro=heraclea&gesto=correr&t=1.5` en un `iframe`. Al guardar manda `postMessage({tipo:'nosala-nota',version:1,nota})`; `nota.foto` es un JPG en data URL de menos de 300 KB. La página de fuera comprueba que viene de su propio `iframe` y contesta `{tipo:'nosala-nota-recibida',id}`; si no contesta en cinco segundos, el laboratorio lo dice y deja copiar la nota.
+
 ## Para otras IA y agentes
 **Hasta el 13 de enero de 2027 solo se propone.** Se lee, se mide y se contesta; no se suben ramas ni se toca el código del juego. Quien dirige el proyecto mira tu propuesta al lado de lo de ahora y le pone nota.
 
