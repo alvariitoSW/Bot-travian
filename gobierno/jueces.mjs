@@ -86,6 +86,8 @@ function apunta(nombre, ok, detalle, captura, arrastrado) {   // arrastrado: no 
    desde su último APTO no se repite. Los criterios de cada prueba no cambian. */
 const bienMal = (r, n) => { const lineas = (r.stdout || '').split('\n').filter(l => /^(bien|MAL)\s/.test(l)), mal = lineas.filter(l => /^MAL/.test(l));
   return (r.status === 0 ? lineas.length + ' comprobaciones bien' : (mal.slice(0, 3).join(' | ') || (r.stderr || '').trim().split('\n').slice(-3).join(' | '))).slice(0, n || 400); };
+const tapa = r => { const l = (r.stdout || '').split('\n').filter(x => /^(not )?ok \d/.test(x)), mal = l.filter(x => /^not/.test(x));   // las que escriben con node:test
+  return r.status === 0 ? l.length + ' comprobaciones bien' : (mal.slice(0, 3).join(' | ') || (r.stderr || '').trim().split('\n').slice(-3).join(' | ')).slice(0, 400); };
 const ultima = r => (((r.stdout || '') + (r.stderr || '')).trim().split('\n').filter(Boolean).slice(-1)[0] || '').slice(0, 200);
 const LOGICA = [
   { id: 'politeia', nombre: 'Politeia (año político, sin pantalla)', f: 'test/politeia.test.mjs', t: 60000, lee: bienMal },   // PL1, 28/11
@@ -108,6 +110,9 @@ const LOGICA = [
   { id: 'nosala-ciego', nombre: 'Nosala: la noche del Ciego', f: 'test/nosala-ciego.test.mjs', t: 60000, lee: bienMal },
   { id: 'nosala-cosas', nombre: 'Nosala: las cosas del día', f: 'test/nosala-cosas.test.mjs', t: 60000, lee: bienMal },
   { id: 'nosala-oficio', nombre: 'Nosala: fabricar con las manos', f: 'test/nosala-oficio.test.mjs', t: 60000, lee: bienMal },
+  { id: 'nosala-obrador', nombre: 'Nosala: el trazo del ratón y del dedo', f: 'test/nosala-obrador.test.mjs', t: 60000, lee: bienMal },
+  { id: 'nosala-faena', nombre: 'Nosala: talar, el casco y la lanza', f: 'test/nosala-faena.test.mjs', t: 60000, lee: tapa },
+  { id: 'nosala-aguante', nombre: 'Nosala: el cuerpo, la sed y el sueño', f: 'test/nosala-aguante.test.mjs', t: 60000, lee: tapa },
   { id: 'nosala-tormenta', nombre: 'Nosala: la noche de tormenta', f: 'test/nosala-tormenta.test.mjs', t: 120000, lee: bienMal },
   { id: 'nosala-musica', nombre: 'Nosala: qué música suena en cada momento', f: 'test/nosala-musica.test.mjs', t: 60000, lee: bienMal },
   { id: 'nosala-pasos', nombre: 'Nosala: a qué suena cada suelo', f: 'test/nosala-pasos.test.mjs', t: 60000, lee: bienMal },
