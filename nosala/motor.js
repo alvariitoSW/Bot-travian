@@ -30,7 +30,9 @@ export async function motor({canvas,lee,ancho=1280,alto=720,aa=true,avisa=()=>{}
  // ---- variables que comparten todos los materiales ----
  const U={hoyo:{value:new T.Vector4(0,0,1,1)},hoyoW:{value:1e9},cieK:{value:1},uRes:{value:new T.Vector2(1/ancho,1/alto)},nB:{value:new T.Vector4()},nS:{value:new T.Vector4()},nD:{value:new T.Vector4()},niv:{value:BAJA},alta:{value:ALTA},t:{value:0},tCie:{value:null},L:{value:new V()},brasa:{value:0},fue:{value:new V()},fueK:{value:0}};
  const prep=(m,clave,f)=>{m.onBeforeCompile=s=>{Object.assign(s.uniforms,U);f&&f(s)};m.customProgramCacheKey=()=>clave;return m};
- const sueltos=(un,m)=>{m.uniforms={...un,...U};return m};
+ // Leer una textura diciéndole sus derivadas (textureGrad) cuesta hasta cuatro veces más que darle el nivel ya sacado. En la cala, entre el suelo y las rocas, era casi la mitad de la imagen: aquí se cambia en todos los materiales, y a la vista queda igual
+ const NIVEL='vec4 nivel_(sampler2D s,vec2 u,vec2 a,vec2 b){vec2 z=vec2(textureSize(s,0));a*=z;b*=z;float p=dot(a,a),q=dot(b,b);return textureLod(s,u,.5*log2(max(mix(max(p,q),min(p,q),.5),1e-8)));}\n';
+ const sueltos=(un,m)=>{m.uniforms={...un,...U};if(/\btextureGrad\(/.test(m.fragmentShader))m.fragmentShader=NIVEL+m.fragmentShader.replace(/\btextureGrad\(/g,'nivel_(');return m};
  // ---- un mundo vacío: su cámara, su niebla y sus luces ----
  const p=pintor(r),escena=()=>{const e=new T.Scene(),cam=new T.PerspectiveCamera(50,ancho/alto,.1,900);e.environment=entorno;e.environmentIntensity=.55;e.fog=new T.FogExp2('#000',.006);
  const sol=new T.DirectionalLight('#fff',1);sol.castShadow=true;sol.shadow.mapSize.set(2048,1024);sol.shadow.bias=-.0008;sol.shadow.normalBias=.02;e.add(sol,sol.target);const clave=new T.DirectionalLight('#fff',1);clave.position.set(-3,3,4);e.add(clave,clave.target);const hemi=new T.HemisphereLight();e.add(hemi);
