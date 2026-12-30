@@ -1,6 +1,6 @@
 // La ropa del soldado por piezas: sin la coraza se le ve la túnica de lana, y sin las grebas, las piernas. Se hornea en horno/ropa (datos/ropa.json y .bin).
 //   const R=await ropa(M,lee);R.viste(so,{casco:true,coraza:false,grebas:false,capa:false})   so = M.soldado(). El cuerpo de debajo (brazos, manos, piernas y cara) lo pone piel.js, con armadura y sin ella.
-import * as T from 'three';import {abre} from './datos.js';import {piel} from './piel.js';
+import * as T from 'three';import {abre} from './datos.js';import {piel} from './piel.js';import {fina} from './sombra.js';
 const LANA=s=>{s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec4 aQ;varying float vTi;varying vec3 vCu,vMe;varying vec2 vHi;').replace('#include <begin_vertex>','#include <begin_vertex>\nvTi=aQ.x;vMe=aQ.yzw;vCu=position;vHi=uv;');
  s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
 varying float vTi;varying vec3 vCu,vMe;varying vec2 vHi;uniform float moj;
@@ -39,4 +39,4 @@ export async function ropa(M,lee){const[D,C,bin]=await Promise.all([abre(lee,'ro
    for(const x of so.o.children)if(x.material?.customProgramCacheKey?.()==='capa')x.material.visible=capa;
    const y=m0.attributes.position.array,J=m0.index.array,K=[];for(let i=0;i<J.length;i+=3)if(capa||y[J[i]*3+1]<1.34)K.push(J[i],J[i+1],J[i+2]);const h=m0.clone();h.setIndex(K);if(!me.userData.ajusta)me.userData.ajusta=ciñe(m0);h.setAttribute('position',me.userData.ajusta);me.geometry=h;
    let r=so.ropa;if(r){so.o.remove(r);r.geometry.dispose()}
-   r=so.ropa=new T.Mesh(trozo(G,k=>k==='ojos'||k==='barba'||(k==='pelo'?!casco:!coraza)),conPiel(new T.MeshStandardMaterial({vertexColors:true,metalness:0,envMapIntensity:1.2,side:2}),'ropa',so.tex,{f:s=>{s.uniforms.moj=C.un.moj;LANA(s)}}));r.frustumCulled=false;r.castShadow=r.receiveShadow=true;r.customDepthMaterial=fondo(so.tex);so.o.add(r)}}}
+   r=so.ropa=new T.Mesh(trozo(G,k=>k==='ojos'||k==='barba'||(k==='pelo'?!casco:!coraza)),conPiel(new T.MeshStandardMaterial({vertexColors:true,metalness:0,envMapIntensity:1.2,side:2}),'ropa',so.tex,{f:s=>{s.uniforms.moj=C.un.moj;LANA(s)}}));r.frustumCulled=false;r.castShadow=r.receiveShadow=true;r.customDepthMaterial=fondo(so.tex);fina(r);so.o.add(r)}}}

@@ -1,5 +1,5 @@
 // Motor ligero de Nosala: la misma isla de las fotos, pensada para un portátil. three.js r188.
-import * as T from 'three';import {alt,ALTA,BAJA,cl,ss,lp} from './terreno.js';import {pintor,cielo,arenaA,arenaB,arenaS,TINTE,losa,NIEBLA,PANO,ZONA} from './texturas.js';import {abre} from './datos.js';import {FW,FH} from './capa.js';import {J} from './cuerpo.js';import {cambio} from './cambio.js';
+import * as T from 'three';import {alt,ALTA,BAJA,cl,ss,lp} from './terreno.js';import {pintor,cielo,arenaA,arenaB,arenaS,TINTE,losa,NIEBLA,PANO,ZONA} from './texturas.js';import {abre} from './datos.js';import {FW,FH} from './capa.js';import {J} from './cuerpo.js';import {cambio} from './cambio.js';import {fina} from './sombra.js';
 const V=T.Vector3;
 // ---- niebla y revelado, dentro de cada material (sin pasadas de más) ----
 const C=T.ShaderChunk;
@@ -48,7 +48,7 @@ export async function motor({canvas,lee,ancho=1280,alto=720,aa=true,avisa=()=>{}
    .replace('#include <normal_fragment_maps>',C.normal_fragment_maps.replace('mapN.xy *= normalScale;','mapN.xy *= normalScale*(vMan>.5?0.:1.);')).replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\n material.specularF90=mix(material.specularF90,.34,metalnessFactor);')};
  const metal=s=>{s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec4 aQ;varying vec2 vQ;').replace('#include <begin_vertex>','#include <begin_vertex>\nvQ=aQ.xy;');s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec2 vQ;').replace('#include <roughnessmap_fragment>','float roughnessFactor=vQ.y;').replace('#include <metalnessmap_fragment>','float metalnessFactor=vQ.x;')};
  const gCu=D.geo('s.cuerpo'),gMe=D.geo('s.metal'),gEs=D.geo('s.escudo');
- function soldado(e){const J_=J.spine03,CAB=D.ind.huesos.flatMap((n,i)=>/^(head|neck0[123])$/.test(n)?[i]:[]),o=new T.Group(),nh=D.nh,Mz=new Float32Array(nh*12),tex=tHue(nh*3);const pz=(g,m,f)=>{const a=new T.Mesh(g,conPiel(m,f.k,tex,{f:f.f}));a.frustumCulled=false;a.castShadow=a.receiveShadow=true;a.customDepthMaterial=fondo(tex);o.add(a);return a};
+ function soldado(e){const J_=J.spine03,CAB=D.ind.huesos.flatMap((n,i)=>/^(head|neck0[123])$/.test(n)?[i]:[]),o=new T.Group(),nh=D.nh,Mz=new Float32Array(nh*12),tex=tHue(nh*3);const pz=(g,m,f)=>{const a=new T.Mesh(g,conPiel(m,f.k,tex,{f:f.f}));a.frustumCulled=false;a.castShadow=a.receiveShadow=true;a.customDepthMaterial=fondo(tex);fina(a);o.add(a);return a};
   pz(gCu,new T.MeshStandardMaterial({map:X.sol_c,normalMap:X.sol_n,roughnessMap:X.sol_o,metalnessMap:X.sol_o,aoMap:X.sol_o,metalness:1,roughness:1,envMapIntensity:1.5,side:2}),{k:'carne',f:carne});
   pz(gMe,new T.MeshStandardMaterial({vertexColors:true,metalness:1,roughness:1,envMapIntensity:1.2,side:2}),{k:'metal',f:metal});
   pz(gEs,new T.MeshStandardMaterial({map:X.esc_c,normalMap:X.esc_n,roughnessMap:X.esc_o,metalnessMap:X.esc_o,aoMap:X.esc_o,metalness:1,roughness:1,envMapIntensity:1.5,normalScale:new T.Vector2(1,-1),side:2}),{k:'escudo'});
