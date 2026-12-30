@@ -21,7 +21,8 @@ const pieza=(k,f,caja,s,pasos,{gi=yo,corta=0}={})=>{const L_=[];for(const paso o
   if(hay>40.9)throw Error('no cabe '+k+' '+hay);L_.push({t:I.length/3,P:mete(P),N:mete(No),A:mete(A),I:mete(n>65535?new Uint32Array(I):new Uint16Array(I))});console.log(k,paso,I.length/3,'triángulos',seg())}
  cab.piezas[k]={s:{x:s.x,y:+s.y.toFixed(3),z:s.z,g:PI/2-s.mira},L:L_}};
 const y=(x,z)=>N.crudo(x,z);
-/* ESPEJO=1: el coloso del revés, para ver cómo se lee con el brazo entero hacia el pozo (prueba; los agarres irían también en espejo) */const re=process.env.ESPEJO?p=>[-p[0],p[1],p[2]]:p=>p;
+// El coloso va en espejo (su x cambiada de signo): del pozo se le ve de perfil, y así ese lado es el del brazo entero, con la mano en la rodilla. Al derecho se veía el muñón y no se entendía. ESPEJO=0 lo deja como en piezas/. Lo que se apoye en él (agarres, higueras, puertas) lleva también la x cambiada.
+export const re=process.env.ESPEJO==='0'?p=>p:p=>[-p[0],p[1],p[2]];
 pieza('coloso',P=>C.piedra(re(P)),C.CAJA_S,C.SENTADO,[.62,.92,1.3,2],{corta:1.2});
 pieza('cabeza',C.cara,C.CAJA_C,{...C.CABEZA,y:y(C.CABEZA.x,C.CABEZA.z)-C.CABEZA.hunde+3.3},[.40,.70,1.15],{gi:C.cabezaMundo});
 {const r=L.RUINAS.find(r=>r.t==='puerta'),n=[-sin(r.g),cos(r.g)],y0=y(r.x,r.z),J=[[1,r.alto],[-1,r.alto*.52]].map(([s,h])=>({s,f:O.jamba(h,s+r.x),d:y(r.x+n[0]*3.5*s,r.z+n[1]*3.5*s)-y0}));
@@ -33,5 +34,5 @@ const ALTO=6;for(const[k,sem]of[['a',31],['b',907]])cab.arboles[k]=[1,.40,.085].
  console.log('acacia',k,det,I.length/3,seg());return{t:I.length/3,P:mete(P),N:mete(No),C:mete(Q),O:mete(Oc),U:mete(U),I:mete(I)}});
 {let az=5;const r=()=>(az=az*16807%2147483647)/2147483647;for(const a of L.ARBOLES){if(a.t!=='acacia')continue;let{x,z}=a;for(let i=0;i<12&&N.camino(x,z)<2.6;i++){const e=.5,u=N.camino(x+e,z)-N.camino(x-e,z),v=N.camino(x,z+e)-N.camino(x,z-e),l=hypot(u,v)||1;x+=u/l*.5;z+=v/l*.5}cab.donde.push([+x.toFixed(1),+y(x,z).toFixed(2),+z.toFixed(1),+(a.h).toFixed(2),+(r()*6.283).toFixed(2),r()<.5?0:1])}}
 cab.alto=ALTO;cab.rastro=L.RASTRO.map(q=>[q.x,q.z,q.k,q.g].map(v=>+v.toFixed(2)));cab.postes=L.POSTES.filter(q=>q.x<330).map(q=>{const[x,z]=N.junto(q.x,q.z);return[x,z,q.g,q.cae,q.alto].map(v=>+v.toFixed(2))});
-{let m=0;const s=C.SENTADO;for(const[a,b]of N.TREPA)for(let q=0;q<5;q++){const h=N.crudo(a,b)+.4+q*.4,g=PI/2-s.mira,c=cos(g),n=sin(g),dx=a-s.x,dz=b-s.z,l=[dx*c-dz*n,h-s.y,dx*n+dz*c];if(C.piedra(l)<.35){m++;if(q===0)console.log('la subida choca con el coloso en',a.toFixed(1),b.toFixed(1),'local',l.map(v=>v.toFixed(1)).join(' '))}}console.log('choques con la subida',m)}
+{let m=0;const s=C.SENTADO;for(const[a,b]of N.TREPA)for(let q=0;q<5;q++){const h=N.crudo(a,b)+.4+q*.4,g=PI/2-s.mira,c=cos(g),n=sin(g),dx=a-s.x,dz=b-s.z,l=[dx*c-dz*n,h-s.y,dx*n+dz*c];if(C.piedra(re(l))<.35){m++;if(q===0)console.log('la subida choca con el coloso en',a.toFixed(1),b.toFixed(1),'local',l.map(v=>v.toFixed(1)).join(' '))}}console.log('choques con la subida',m)}
 const h=Buffer.from(JSON.stringify(cab)),l4=Buffer.alloc(4);l4.writeUInt32LE(h.length);const bin=Buffer.concat([l4,h,zlib.deflateRawSync(Buffer.concat(partes),{level:9})]);fs.writeFileSync(new URL('../../datos/llena.bin',import.meta.url),bin);console.log('llena.bin',(bin.length/1000).toFixed(0)+' KB ·',(p/1000).toFixed(0)+' KB sin comprimir ·',cab.donde.length,'acacias ·',seg());
