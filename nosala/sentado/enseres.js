@@ -56,13 +56,13 @@ export function pon(M,{atada=true}={}){const{cosa,T:Th}=M,su=(x,z,y0)=>{let y=y0
  cosa(T(estaca,[-.06,.06,-.06,.17,-.06,.48],.012),MA,[10.35,11.75,-25.05],-PI/2);
  const S=I.SOGA,pan=(a,b,h,n=6)=>Array.from({length:n+1},(_,i)=>{const t=i/n;return a.map((v,k)=>v+(b[k]-v)*t-(k===1?h*4*t*(1-t):0))});
  const lazo=[],suelta=[];const X=S.boca[0],vu=(dy,dz=0)=>[[X+.90,11.93+dy*.3,-25.22],[X+.62,11.93+dy*.7,-24.86+dz],[X+.32,11.93+dy,-24.62+dz],[X,11.93+dy,-24.555+dz],[X-.32,11.93+dy,-24.62+dz],[X-.62,11.93+dy*.7,-24.86+dz],[X-.90,11.93+dy*.3,-25.22]];
- lazo.push(M.soga([[10.02,11.84,-25.05],...pan([9.6,11.95,-25.08],S.agujero,.0,2),...pan(S.agujero,vu(.07)[0],.12,8).slice(1),...vu(.07).slice(1),...pan(vu(.07)[6],S.anilla,.03,4).slice(1)],.062));
- for(const d of[-.05,-.17])lazo.push(M.soga([[X+.93,11.95,-25.5],...vu(d,d<-.1?-.02:.01),[X-.93,11.95,-25.5]],.062)); // tres vueltas: le tapan la boca
+ lazo.push(M.soga([[10.02,11.84,-25.05],...pan([9.6,11.95,-25.08],S.agujero,.0,2),...pan(S.agujero,vu(.07)[0],.12,8).slice(1),...vu(.07).slice(1),...pan(vu(.07)[6],S.anilla,.03,4).slice(1)],.042));
+ for(const d of[-.05,-.17])lazo.push(M.soga([[X+.93,11.95,-25.5],...vu(d,d<-.1?-.02:.01),[X-.93,11.95,-25.5]],.042)); // tres vueltas: le tapan la boca
  
  // al soltarla se corre dos metros y medio: el nudo gordo topa en el agujero del cuarto y la soga cuelga por delante del pecho. Tirando de ella se vuelve a atar
  const cae=k=>{const a=[S.agujero[0],S.agujero[1],S.agujero[2]],b=S.anilla;return[[10.02,11.84-.5*k,-25.05],[9.2,11.98,-25.1],a,...Array.from({length:17},(_,i)=>{const t=(i+1)/18,w=4*t*(1-t);return[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t-3.6*k*w,a[2]+(b[2]-a[2])*t+w*lp(.45,2.3,Math.min(1,k*1.6))]}),b]};
- suelta.push(M.soga(cae(1),.062));let cay=null;
- /** la caída, de 0 (atada) a 1 (colgando): para el momento en que la sueltas */M.cae=k=>{for(const l of lazo)l.visible=k<=0;for(const l of suelta)l.visible=k>=1;if(cay){M.e.remove(cay);cay.geometry.dispose();cay=null}if(k>0&&k<1)cay=M.soga(cae(k),.062)};
+ suelta.push(M.soga(cae(1),.042));let cay=null;
+ /** la caída, de 0 (atada) a 1 (colgando): para el momento en que la sueltas */M.cae=k=>{for(const l of lazo)l.visible=k<=0;for(const l of suelta)l.visible=k>=1;if(cay){M.e.remove(cay);cay.geometry.dispose();cay=null}if(k>0&&k<1)cay=M.soga(cae(k),.042)};
  // la que baja al suelo, enrollada hasta que la echas
  const baja=M.soga([[-6.75,11.2,-24.4],[-6.75,10.7,-22.75],[-6.75,10.2,-22.3],[-6.75,7,-22.3],[-6.75,4,-22.3]],.05);baja.visible=false;M.echa=(v=true)=>baja.visible=v;
  // el tramo de la anilla a la losa se mueve con ella
