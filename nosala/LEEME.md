@@ -30,6 +30,8 @@ el paso que le falta: ahora se mide lo que tarda en responder y cuántos metros 
   (mocap.cs.cmu.edu; creada con fondos de la NSF, EIA-0196217), en la versión BVH de B. Hahne. Uso libre, también comercial, salvo revender
   las capturas. Sujetos 08, 16, 35, 38, 69, 77, 82, 91, 104, 127, 128, 137 y 143.
 - Figuras de la noche: andar, CMU; reposo, Quaternius, CC0.
+- Tumbarse y arrastrarse (`datos/sigilo`): movimientos base de Mesh2Motion, CC0.
+- Hojas, hierba, pasto alto y el soplo del viento que guía: pintados y calculados aquí.
 - Agacharse, coger, tirar, sentarse, caer y levantarse: actores de la CMU (sentarse 114_16 y 82_05; levantarse 140_03).
 - El cíclope y la mantícora: hechos aquí (`horno/ciclope`, `horno/manticora`). Parten del cuerpo y la cabeza humanos de MPFB /
   MakeHuman, CC0. El andar del cíclope lleva encima el de un actor corpulento (CMU 17_08) y el tanteo, el de la 77_28.
