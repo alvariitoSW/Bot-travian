@@ -15,7 +15,7 @@ export function obstaculos(P,I){const g=new Uint8Array(W*H),hh=new Float32Array(
 /** El soldado: B = banco de movimientos (mov.js). Decide a qué velocidad y hacia dónde puede ir; el cuerpo hace el resto. */
 export function caminante(B,ob,{x=0,z=0,g=0,huella=()=>{},tela=true}={}){
  const VA=1.40,VR=3.2,c=cuerpo(B,{x,z,g,alt}),ge=gestos(B),cp=tela?capa(B.E.C,alt):null,veto=B.clips.map(k=>k[1]==='c'),RUEDA=[0,.26,-.26,.52,-.52,.79,-.79,1.05,-1.05,1.31,-1.31];let niv=-9,lado=1;
- const hon=(x,z,h)=>niv-alt(x,z)>1.05&&niv-alt(x,z)>h,fuera=(x,z)=>Math.abs(x)>30||z>40||z<-50,no=(x,z,dentro,h)=>!dentro&&ob.ocupa(x,z)||hon(x,z,h)||fuera(x,z);
+ const hon=(x,z,h)=>niv-alt(x,z)>1.05&&niv-alt(x,z)>h,fuera=ob.fuera||((x,z)=>Math.abs(x)>30||z>40||z<-50),no=(x,z,dentro,h)=>!dentro&&ob.ocupa(x,z)||hon(x,z,h)||fuera(x,z);
  // avance permitido desde un sitio: entero, o resbalando por el eje que quede libre
  const choca=(x,z,ax,az)=>{const d=ob.ocupa(x,z),h=niv-alt(x,z)+1e-4;if(!no(x+ax,z+az,d,h))return[ax,az];if(Math.abs(ax)>=Math.abs(az)){if(!no(x+ax,z,d,h))return[ax,0];if(!no(x,z+az,d,h))return[0,az]}else{if(!no(x,z+az,d,h))return[0,az];if(!no(x+ax,z,d,h))return[ax,0]}return[0,0]};
  const s={x,z,g,y:c.ys,v:0,agua:0,lib:1,saca:false,frena:false,pide:false,paso1:0,dir:[0,0,false],real:0,trab:0,quieto:0,ax:x,az:z,mira:null,alto:0,c,ge,tela:cp,VA,VR,pon(x,z,g){c.coloca(x,z,g);cp&&cp.olvida();s.v=0;s.lib=1;s.saca=s.frena=s.pide=false;s.paso1=s.real=s.trab=s.quieto=0;s.ax=x;s.az=z;copia()},
@@ -47,5 +47,5 @@ export function caminante(B,ob,{x=0,z=0,g=0,huella=()=>{},tela=true}={}){
 export function camara(cam){const c={yaw:Math.PI,pit:.16,dist:3.7,d:3.7,x:0,y:0,z:0,li:false,
  pon(dt,s,niv,al=1.62){const sx=s.x,sy=s.y+al,sz=s.z,k=1-Math.exp(-dt*14),ky=1-Math.exp(-dt*7);if(!c.li){c.x=sx;c.y=sy;c.z=sz;c.li=true}c.x=lp(c.x,sx,k);c.z=lp(c.z,sz,k);c.y=lp(c.y,sy,ky);
   // solo la frena la arena; lo que tape al soldado se abre a su alrededor (motor.js, «hoyo»)
-  const cp=Math.cos(c.pit),dx=-Math.sin(c.yaw)*cp,dy=Math.sin(c.pit),dz=-Math.cos(c.yaw)*cp;let D=c.dist;for(let q=1.2;q<=c.dist;q+=.2)if(c.y+dy*q<alt(c.x+dx*q,c.z+dz*q)+.28){D=Math.max(1.6,q-.2);break}
+  const cp=Math.cos(c.pit),dx=-Math.sin(c.yaw)*cp,dy=Math.sin(c.pit),dz=-Math.cos(c.yaw)*cp;let D=c.dist;for(let q=1.2;q<=c.dist;q+=.2)if(c.y+dy*q<alt(c.x+dx*q,c.z+dz*q)+.28||c.tapa&&c.tapa(c.x+dx*q,c.z+dz*q)){D=Math.max(1.6,q-.2);break}
   c.d=D<c.d?lp(c.d,D,1-Math.exp(-dt*18)):lp(c.d,D,1-Math.exp(-dt*3));const lx=.42*Math.cos(c.yaw),lz=-.42*Math.sin(c.yaw);const px=c.x+dx*c.d-lx,pz=c.z+dz*c.d-lz,py=Math.max(c.y+dy*c.d,alt(px,pz)+.3,niv+.3);cam.position.set(px,py,pz);cam.lookAt(c.x-lx-dx*6,c.y-dy*6,c.z-lz-dz*6)}};return c}

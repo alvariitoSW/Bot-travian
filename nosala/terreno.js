@@ -7,4 +7,6 @@ export const fb=(x,z,o=5)=>{let s=0,a=.5;for(let i=0;i<o;i++){s+=a*vn(x,z);x=x*2
 const PF=[[-900,-30],[-300,-14],[-120,-6.5],[-70,-3.7],[-52,-2.75],[-40,-2.3],[-28,-1.85],[-19,-1.35],[-12,-.62],[-7,.15],[-3,.82],[1,1.12],[6,1.42],[10,1.9],[14,3.1],[18,4.7],[21,5.35],[26,4.7],[60,6.5],[140,12],[900,20]];
 const lin=z=>{for(let i=1;i<PF.length;i++)if(z<PF[i][0])return lp(PF[i-1][1],PF[i][1],(z-PF[i-1][0])/(PF[i][0]-PF[i-1][0]));return 20};
 const perf=z=>(lin(z-3)+lin(z-1.5)+lin(z)*2+lin(z+1.5)+lin(z+3))/6;
-export const alt=(x,z)=>{const zz=z-x*x*.0022+2.6*Math.sin(x*.052+.7);return perf(zz)+(fb(x*.09,z*.13)-.5)*(.30+1.3*ss(9,20,zz))+(fb(x*.55,z*.5,3)-.5)*(.07+.16*ss(8,16,zz))};
+const playa=(x,z)=>{const zz=z-x*x*.0022+2.6*Math.sin(x*.052+.7);return perf(zz)+(fb(x*.09,z*.13)-.5)*(.30+1.3*ss(9,20,zz))+(fb(x*.55,z*.5,3)-.5)*(.07+.16*ss(8,16,zz))};
+// el sitio donde se anda: la playa, salvo que se elija otro (loma.js)
+let suelo=playa;export const usa=f=>{suelo=f||playa};export const alt=(x,z)=>suelo(x,z);

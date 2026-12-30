@@ -13,13 +13,13 @@ const PIEL_V=`uniform highp sampler2D tH;attribute vec4 aI,aW;\n#ifdef GENTE\nat
 const pielV=s=>{const nor=s.includes('#include <beginnormal_vertex>\n	#include <morphinstance_vertex>')||s.includes('defaultnormal_vertex')&&!s.includes('USE_DISPLACEMENTMAP');s=s.replace('#include <common>','#include <common>\n'+PIEL_V);
  s=s.replace('void main() {','void main() {\n huesos();');s=s.replace('#include <beginnormal_vertex>','#include <beginnormal_vertex>\n objectNormal=vec3(dot(hA_.xyz,objectNormal),dot(hB_.xyz,objectNormal),dot(hC_.xyz,objectNormal));');
  return s.replace('#include <begin_vertex>','#include <begin_vertex>\n {vec4 q=vec4(transformed,1.);transformed=vec3(dot(hA_,q),dot(hB_,q),dot(hC_,q));}')};
-export async function crea({canvas,lee,ancho=1280,alto=720,aa=true,avisa=()=>{}}){
+export async function crea({canvas,lee,ancho=1280,alto=720,aa=true,avisa=()=>{},sitio=null}){
  const r=new T.WebGLRenderer({canvas,antialias:aa,powerPreference:'high-performance',stencil:true,alpha:false});r.setPixelRatio(1);r.setSize(ancho,alto,false);r.toneMapping=T.ACESFilmicToneMapping;r.shadowMap.enabled=true;r.shadowMap.type=T.PCFShadowMap;r.info.autoReset=false;
  const gl=r.getContext(),e=new T.Scene(),cam=new T.PerspectiveCamera(50,ancho/alto,.1,900);
  const D=await abre(lee);avisa(.35);
  // ---- texturas ----
  const aniso=Math.min(4,r.capabilities.getMaxAnisotropy());const tx=async(f,s,{rep=true,fy=true}={})=>{const b=new Blob([await lee(f+'.webp')],{type:'image/webp'}),im=await createImageBitmap(b,{imageOrientation:fy?'flipY':'none',colorSpaceConversion:'none',premultiplyAlpha:'none'});const t=new T.Texture(im);t.flipY=false;t.generateMipmaps=true;if(rep)t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=aniso;if(s)t.colorSpace=T.SRGBColorSpace;t.needsUpdate=true;return t};
- const nom=['are_c','are_n','mah_c','mah_n','hue_c','hue_n','pie_c','pie_n','esc_c','esc_n','esc_o','sol_c','sol_n','sol_o','lej_c','lej_n'],X={};
+ const nom=['are_c','are_n','mah_c','mah_n','hue_c','hue_n','pie_c','pie_n','esc_c','esc_n','esc_o','sol_c','sol_n','sol_o','lej_c','lej_n'].filter(n=>!sitio||/^(sol|esc)/.test(n)),X={};
  await Promise.all(nom.map(async n=>{X[n]=await tx(n,/_c$/.test(n),{rep:!/^(sol|lej|esc)/.test(n),fy:!/^(sol|lej)/.test(n)})}));avisa(.55);
  // luz de ambiente (Poly Haven «dawn», CC0) reducida a 256×128
  let entorno;{const b=new Uint8Array(await lee('env.rgbe')),n=b.length/4,f=new Uint16Array(n*4);for(let i=0;i<n;i++){const k=2**(b[i*4+3]-128)/255.99;for(let c=0;c<3;c++)f[i*4+c]=T.DataUtils.toHalfFloat((b[i*4+c]+.5)*k);f[i*4+3]=15360}const t=new T.DataTexture(f,256,128,T.RGBAFormat,T.HalfFloatType);t.mapping=T.EquirectangularReflectionMapping;t.minFilter=t.magFilter=T.LinearFilter;t.needsUpdate=true;const pm=new T.PMREMGenerator(r);entorno=pm.fromEquirectangular(t).texture;pm.dispose();t.dispose()}
@@ -35,11 +35,39 @@ export async function crea({canvas,lee,ancho=1280,alto=720,aa=true,avisa=()=>{}}
   fuego:{L:[.80,.36,.62],nB:[.013,.021,.038,0],nS:[.040,.046,.062,1],nD:[1,0,0,1],sol:['#a9c0ea',.35],clave:['#6f86b8',.01],hemi:['#6a7fb4','#3a2d22',1.1],amb:.16,expo:.46,cie:.3,noche:1,fuego:1}};
  const ponU=H=>{U.L.value.set(...H.L).normalize();U.nB.value.set(...H.nB);U.nS.value.set(...H.nS);U.nD.value.set(...H.nD)};
  const cieloDe=H=>{if(!H.tex){ponU(H);H.tex=cielo(p,{L:U.L,nB:U.nB,nS:U.nS,nD:U.nD},H.noche,1,H.noche?3072:2048)}return H.tex};
- cieloDe(HORAS.dia);HORAS.luna.tex=cieloDe(HORAS.fuego);avisa(.65);
+ if(!sitio){cieloDe(HORAS.dia);HORAS.luna.tex=cieloDe(HORAS.fuego)}avisa(.65);
  const domo=new T.Mesh(new T.SphereGeometry(60,32,16),sueltos({cK:{value:1}},new T.ShaderMaterial({side:T.BackSide,depthWrite:false,vertexShader:'varying vec3 vD;void main(){vD=position;gl_Position=projectionMatrix*mat4(mat3(viewMatrix))*vec4(position,1.);gl_Position.z=gl_Position.w*.99999;}',fragmentShader:'#include <common>\nvarying vec3 vD;uniform sampler2D tCie;uniform float cK;'+PANO+'void main(){gl_FragColor=vec4(textureLod(tCie,pano(normalize(vD)),0.).rgb*cK,1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}'})));domo.frustumCulled=false;domo.renderOrder=2;e.add(domo);
  // ---- luces ----
  const sol=new T.DirectionalLight('#fff',1);sol.castShadow=true;sol.shadow.mapSize.set(2048,1024);sol.shadow.bias=-.0008;sol.shadow.normalBias=.02;e.add(sol,sol.target);const clave=new T.DirectionalLight('#fff',1);clave.position.set(-3,3,4);e.add(clave,clave.target);const hemi=new T.HemisphereLight();e.add(hemi);
  const fogata=new T.PointLight('#ff9040',78,17,1.9);fogata.castShadow=true;fogata.shadow.mapSize.set(512,512);fogata.shadow.bias=-.004;fogata.shadow.normalBias=.03;fogata.shadow.camera.near=.06;fogata.shadow.autoUpdate=false;fogata.visible=false;e.add(fogata);
+ // ---- soldado ----
+ const tHue=(w,h=1,a)=>{const t=new T.DataTexture(a||new Float32Array(w*h*4),w,h,T.RGBAFormat,T.FloatType);t.needsUpdate=true;return t};
+ const conPiel=(m,clave,tex,{gente=false,f}={})=>{if(gente)m.defines={...(m.defines||{}),GENTE:1};return prep(m,clave,s=>{s.uniforms.tH={value:tex};s.vertexShader=pielV(s.vertexShader);f&&f(s)})};
+ const fondo=(tex,gente)=>{const m=new T.MeshDepthMaterial({side:2});return conPiel(m,'fondo'+(gente?'-g':''),tex,{gente})};
+ const carne=s=>{s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec4 aQ;varying float vMan;').replace('#include <begin_vertex>','#include <begin_vertex>\nvMan=aQ.x;');
+  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying float vMan;').replace('#include <map_fragment>','#include <map_fragment>\n if(vMan>.5)diffuseColor.rgb*=vec3(.815,.617,.479)*.95;if(!gl_FrontFacing&&vMan<.5)diffuseColor.rgb=vec3(.069,.0103,.008);')
+   .replace('#include <normal_fragment_maps>',C.normal_fragment_maps.replace('mapN.xy *= normalScale;','mapN.xy *= normalScale*(vMan>.5?0.:1.);')).replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\n material.specularF90=mix(material.specularF90,.34,metalnessFactor);')};
+ const metal=s=>{s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec4 aQ;varying vec2 vQ;').replace('#include <begin_vertex>','#include <begin_vertex>\nvQ=aQ.xy;');s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec2 vQ;').replace('#include <roughnessmap_fragment>','float roughnessFactor=vQ.y;').replace('#include <metalnessmap_fragment>','float metalnessFactor=vQ.x;')};
+ const gCu=D.geo('s.cuerpo'),gMe=D.geo('s.metal'),gEs=D.geo('s.escudo');
+ function soldado(){const o=new T.Group(),nh=D.nh,Mz=new Float32Array(nh*12),tex=tHue(nh*3);const pz=(g,m,f)=>{const a=new T.Mesh(g,conPiel(m,f.k,tex,{f:f.f}));a.frustumCulled=false;a.castShadow=a.receiveShadow=true;a.customDepthMaterial=fondo(tex);o.add(a);return a};
+  pz(gCu,new T.MeshStandardMaterial({map:X.sol_c,normalMap:X.sol_n,roughnessMap:X.sol_o,metalnessMap:X.sol_o,aoMap:X.sol_o,metalness:1,roughness:1,envMapIntensity:1.5,side:2}),{k:'carne',f:carne});
+  pz(gMe,new T.MeshStandardMaterial({vertexColors:true,metalness:1,roughness:1,envMapIntensity:1.2,side:2}),{k:'metal',f:metal});
+  pz(gEs,new T.MeshStandardMaterial({map:X.esc_c,normalMap:X.esc_n,roughnessMap:X.esc_o,metalnessMap:X.esc_o,aoMap:X.esc_o,metalness:1,roughness:1,envMapIntensity:1.5,normalScale:new T.Vector2(1,-1),side:2}),{k:'escudo'});
+  const cp=capa();o.add(cp.malla);let cv=null;e.add(o);const w={},fa={};return{o,tex,Mz,cp,w,fa,
+   // el cuerpo vivo: los huesos y la capa se calculan en el momento; ya vienen girados hacia donde mira
+   viste(s,tela){if(!cv){cp.malla.visible=false;cv=mallaCapa(FW,FH);o.add(cv.malla)}s.E.matrices(s.G,s.X,Mz);tex.image.data.set(Mz);tex.needsUpdate=true;o.position.set(s.x,s.ys-.008,s.z);o.rotation.y=0;tela.pinta(cv.P,cv.N,cv.K,s.x,s.ys-.008,s.z);cv.sube()},
+   // mezcla los movimientos según su peso; «fa» es la fase de cada uno, de 0 a 1
+   pon(giroCapa=0){Mz.fill(0);let s=0;for(const k in w)if(w[k]>.001)s+=w[k];const C_=[];for(const k in w){if(w[k]<=.001)continue;const c=D.clips[k],q=w[k]/s,f=(fa[k]%1+1)%1*c.n,i=Math.floor(f)%c.n,j=(i+1)%c.n,u=f-Math.floor(f),L=nh*12,a=i*L,b=j*L,A=q*(1-u),B=q*u,M=c.M;for(let n=0;n<L;n++)Mz[n]+=A*M[a+n]+B*M[b+n];C_.push([c,q])}tex.image.data.set(Mz);tex.needsUpdate=true;cp.pon(w,fa,s,giroCapa)}}}
+ const mallaCapa=(W,H)=>{const n=W*H,g=new T.BufferGeometry(),P=new Float32Array(n*3),N=new Float32Array(n*3),K=new Float32Array(n*3).fill(1),I=[];for(let j=0;j<H-1;j++)for(let i=0;i<W-1;i++){const a=j*W+i,b=a+W;I.push(a,b,a+1,b,b+1,a+1)}g.setAttribute('position',new T.BufferAttribute(P,3).setUsage(T.DynamicDrawUsage));g.setAttribute('normal',new T.BufferAttribute(N,3).setUsage(T.DynamicDrawUsage));g.setAttribute('color',new T.BufferAttribute(K,3).setUsage(T.DynamicDrawUsage));g.setIndex(I);
+  const malla=new T.Mesh(g,prep(new T.MeshStandardMaterial({color:'#4e1312',roughness:.92,side:2,vertexColors:true,envMapIntensity:.8}),'capa'));malla.castShadow=malla.receiveShadow=true;malla.frustumCulled=false;return{malla,P,N,K,sube(){g.attributes.position.needsUpdate=g.attributes.normal.needsUpdate=g.attributes.color.needsUpdate=true}}};
+ // ---- capa grabada: la llevan los que se ven de lejos ----
+ function capa(){const W=D.ind.CW,H=D.ind.FR,n=W*H,{malla,P,N,K,sube}=mallaCapa(W,H);
+  return{malla,pon(w,fa,s,giro){P.fill(0);let k0=0;for(const k in w){if(w[k]<=.001)continue;const c=D.clips[k].capa;if(!c)continue;k0+=w[k]}if(!k0){malla.visible=false;return}let pri=true;for(const k in w){if(w[k]<=.001)continue;const c=D.clips[k].capa;if(!c)continue;const q=w[k]/k0,f=(fa[k]%1+1)%1*c.n,i=Math.floor(f)%c.n,j=(i+1)%c.n,u=f-Math.floor(f),a=i*n,b=j*n,A=q*(1-u),B=q*u;for(let m=0;m<n*3;m++)P[m]+=A*c.P[a*3+m]+B*c.P[b*3+m];for(let m=0;m<n;m++){const v=(A*c.C[a+m]+B*c.C[b+m])/255*1.35;if(pri)K[m*3]=v;else K[m*3]+=v}pri=false}for(let m=0;m<n;m++)K[m*3+1]=K[m*3+2]=K[m*3];
+   if(Math.abs(giro)>.001)for(let j=1;j<H;j++){const an=-giro*(j/(H-1))**1.5,co=Math.cos(an),si=Math.sin(an);for(let i=0;i<W;i++){const m=(j*W+i)*3,x=P[m],z=P[m+2];P[m]=x*co+z*si;P[m+2]=z*co-x*si}}
+   for(let j=0;j<H;j++)for(let i=0;i<W;i++){const a=(j*W+Math.min(W-1,i+1))*3,b=(j*W+Math.max(0,i-1))*3,c=(Math.min(H-1,j+1)*W+i)*3,d=(Math.max(0,j-1)*W+i)*3,x1=P[a]-P[b],y1=P[a+1]-P[b+1],z1=P[a+2]-P[b+2],x2=P[c]-P[d],y2=P[c+1]-P[d+1],z2=P[c+2]-P[d+2];let x=y2*z1-z2*y1,y=z2*x1-x2*z1,z=x2*y1-y2*x1;const l=Math.hypot(x,y,z)||1,m=(j*W+i)*3;N[m]=x/l;N[m+1]=y/l;N[m+2]=z/l}
+   sube()}}}
+ // otro sitio con el mismo soldado, la misma luz y el mismo dibujo: aquí se le deja todo listo y él pone lo suyo
+ if(sitio){domo.visible=false;return sitio({T,r,gl,e,cam,D,U,X,prep,sueltos,pintor:p,soldado,gCu,sol,clave,hemi,aniso,canvas,avisa})}
  // ---- cosas fijas ----
  const fijos=new T.Group();e.add(fijos);const cosas={};
  const MAT={mah:{n:.6,r:.62,s:2},are:{n:.8,r:1,s:2,i:.5},pie:{n:1.4,r:.6,s:0},hue:{n:.8,r:.78,s:0},mad:{n:1,r:1,s:0,t:'mah'},car:{r:1,s:0},lis:{r:.42,m:.35,s:2}};
@@ -92,32 +120,6 @@ void main(){vec2 P=w.xz;vec3 Vv=cameraPosition-w;float ds=length(Vv);Vv/=ds;bool
 #include <colorspace_fragment>
 }`}));
  const mar=new T.Mesh(new T.PlaneGeometry(1600,1600).rotateX(-Math.PI/2),mMar);mar.renderOrder=3;mar.frustumCulled=false;e.add(mar);
- // ---- soldado ----
- const tHue=(w,h=1,a)=>{const t=new T.DataTexture(a||new Float32Array(w*h*4),w,h,T.RGBAFormat,T.FloatType);t.needsUpdate=true;return t};
- const conPiel=(m,clave,tex,{gente=false,f}={})=>{if(gente)m.defines={...(m.defines||{}),GENTE:1};return prep(m,clave,s=>{s.uniforms.tH={value:tex};s.vertexShader=pielV(s.vertexShader);f&&f(s)})};
- const fondo=(tex,gente)=>{const m=new T.MeshDepthMaterial({side:2});return conPiel(m,'fondo'+(gente?'-g':''),tex,{gente})};
- const carne=s=>{s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec4 aQ;varying float vMan;').replace('#include <begin_vertex>','#include <begin_vertex>\nvMan=aQ.x;');
-  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying float vMan;').replace('#include <map_fragment>','#include <map_fragment>\n if(vMan>.5)diffuseColor.rgb*=vec3(.815,.617,.479)*.95;if(!gl_FrontFacing&&vMan<.5)diffuseColor.rgb=vec3(.069,.0103,.008);')
-   .replace('#include <normal_fragment_maps>',C.normal_fragment_maps.replace('mapN.xy *= normalScale;','mapN.xy *= normalScale*(vMan>.5?0.:1.);')).replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\n material.specularF90=mix(material.specularF90,.34,metalnessFactor);')};
- const metal=s=>{s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec4 aQ;varying vec2 vQ;').replace('#include <begin_vertex>','#include <begin_vertex>\nvQ=aQ.xy;');s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec2 vQ;').replace('#include <roughnessmap_fragment>','float roughnessFactor=vQ.y;').replace('#include <metalnessmap_fragment>','float metalnessFactor=vQ.x;')};
- const gCu=D.geo('s.cuerpo'),gMe=D.geo('s.metal'),gEs=D.geo('s.escudo');
- function soldado(){const o=new T.Group(),nh=D.nh,Mz=new Float32Array(nh*12),tex=tHue(nh*3);const pz=(g,m,f)=>{const a=new T.Mesh(g,conPiel(m,f.k,tex,{f:f.f}));a.frustumCulled=false;a.castShadow=a.receiveShadow=true;a.customDepthMaterial=fondo(tex);o.add(a);return a};
-  pz(gCu,new T.MeshStandardMaterial({map:X.sol_c,normalMap:X.sol_n,roughnessMap:X.sol_o,metalnessMap:X.sol_o,aoMap:X.sol_o,metalness:1,roughness:1,envMapIntensity:1.5,side:2}),{k:'carne',f:carne});
-  pz(gMe,new T.MeshStandardMaterial({vertexColors:true,metalness:1,roughness:1,envMapIntensity:1.2,side:2}),{k:'metal',f:metal});
-  pz(gEs,new T.MeshStandardMaterial({map:X.esc_c,normalMap:X.esc_n,roughnessMap:X.esc_o,metalnessMap:X.esc_o,aoMap:X.esc_o,metalness:1,roughness:1,envMapIntensity:1.5,normalScale:new T.Vector2(1,-1),side:2}),{k:'escudo'});
-  const cp=capa();o.add(cp.malla);let cv=null;e.add(o);const w={},fa={};return{o,tex,Mz,cp,w,fa,
-   // el cuerpo vivo: los huesos y la capa se calculan en el momento; ya vienen girados hacia donde mira
-   viste(s,tela){if(!cv){cp.malla.visible=false;cv=mallaCapa(FW,FH);o.add(cv.malla)}s.E.matrices(s.G,s.X,Mz);tex.image.data.set(Mz);tex.needsUpdate=true;o.position.set(s.x,s.ys-.008,s.z);o.rotation.y=0;tela.pinta(cv.P,cv.N,cv.K,s.x,s.ys-.008,s.z);cv.sube()},
-   // mezcla los movimientos según su peso; «fa» es la fase de cada uno, de 0 a 1
-   pon(giroCapa=0){Mz.fill(0);let s=0;for(const k in w)if(w[k]>.001)s+=w[k];const C_=[];for(const k in w){if(w[k]<=.001)continue;const c=D.clips[k],q=w[k]/s,f=(fa[k]%1+1)%1*c.n,i=Math.floor(f)%c.n,j=(i+1)%c.n,u=f-Math.floor(f),L=nh*12,a=i*L,b=j*L,A=q*(1-u),B=q*u,M=c.M;for(let n=0;n<L;n++)Mz[n]+=A*M[a+n]+B*M[b+n];C_.push([c,q])}tex.image.data.set(Mz);tex.needsUpdate=true;cp.pon(w,fa,s,giroCapa)}}}
- const mallaCapa=(W,H)=>{const n=W*H,g=new T.BufferGeometry(),P=new Float32Array(n*3),N=new Float32Array(n*3),K=new Float32Array(n*3).fill(1),I=[];for(let j=0;j<H-1;j++)for(let i=0;i<W-1;i++){const a=j*W+i,b=a+W;I.push(a,b,a+1,b,b+1,a+1)}g.setAttribute('position',new T.BufferAttribute(P,3).setUsage(T.DynamicDrawUsage));g.setAttribute('normal',new T.BufferAttribute(N,3).setUsage(T.DynamicDrawUsage));g.setAttribute('color',new T.BufferAttribute(K,3).setUsage(T.DynamicDrawUsage));g.setIndex(I);
-  const malla=new T.Mesh(g,prep(new T.MeshStandardMaterial({color:'#4e1312',roughness:.92,side:2,vertexColors:true,envMapIntensity:.8}),'capa'));malla.castShadow=malla.receiveShadow=true;malla.frustumCulled=false;return{malla,P,N,K,sube(){g.attributes.position.needsUpdate=g.attributes.normal.needsUpdate=g.attributes.color.needsUpdate=true}}};
- // ---- capa grabada: la llevan los que se ven de lejos ----
- function capa(){const W=D.ind.CW,H=D.ind.FR,n=W*H,{malla,P,N,K,sube}=mallaCapa(W,H);
-  return{malla,pon(w,fa,s,giro){P.fill(0);let k0=0;for(const k in w){if(w[k]<=.001)continue;const c=D.clips[k].capa;if(!c)continue;k0+=w[k]}if(!k0){malla.visible=false;return}let pri=true;for(const k in w){if(w[k]<=.001)continue;const c=D.clips[k].capa;if(!c)continue;const q=w[k]/k0,f=(fa[k]%1+1)%1*c.n,i=Math.floor(f)%c.n,j=(i+1)%c.n,u=f-Math.floor(f),a=i*n,b=j*n,A=q*(1-u),B=q*u;for(let m=0;m<n*3;m++)P[m]+=A*c.P[a*3+m]+B*c.P[b*3+m];for(let m=0;m<n;m++){const v=(A*c.C[a+m]+B*c.C[b+m])/255*1.35;if(pri)K[m*3]=v;else K[m*3]+=v}pri=false}for(let m=0;m<n;m++)K[m*3+1]=K[m*3+2]=K[m*3];
-   if(Math.abs(giro)>.001)for(let j=1;j<H;j++){const an=-giro*(j/(H-1))**1.5,co=Math.cos(an),si=Math.sin(an);for(let i=0;i<W;i++){const m=(j*W+i)*3,x=P[m],z=P[m+2];P[m]=x*co+z*si;P[m+2]=z*co-x*si}}
-   for(let j=0;j<H;j++)for(let i=0;i<W;i++){const a=(j*W+Math.min(W-1,i+1))*3,b=(j*W+Math.max(0,i-1))*3,c=(Math.min(H-1,j+1)*W+i)*3,d=(Math.max(0,j-1)*W+i)*3,x1=P[a]-P[b],y1=P[a+1]-P[b+1],z1=P[a+2]-P[b+2],x2=P[c]-P[d],y2=P[c+1]-P[d+1],z2=P[c+2]-P[d+2];let x=y2*z1-z2*y1,y=z2*x1-x2*z1,z=x2*y1-y2*x1;const l=Math.hypot(x,y,z)||1,m=(j*W+i)*3;N[m]=x/l;N[m+1]=y/l;N[m+2]=z/l}
-   sube()}}}
  // ---- los que miran: todos en tres dibujos ----
  function gente(n){const o=new T.Group(),filas=new T.InstancedBufferAttribute(new Float32Array(n),1).setUsage(T.DynamicDrawUsage),im=[];const con=(g,m,f)=>{g.setAttribute('aF',filas);const a=new T.InstancedMesh(g,conPiel(m,f.k,D.tMov,{gente:true,f:f.f}),n);a.instanceMatrix.setUsage(T.DynamicDrawUsage);a.frustumCulled=false;a.receiveShadow=true;a.castShadow=true;a.customDepthMaterial=fondo(D.tMov,true);o.add(a);im.push(a);return a};
   con(D.geo('m.cuerpo'),new T.MeshStandardMaterial({map:X.lej_c,normalMap:X.lej_n,color:'#6a523c',roughness:.95,metalness:0,side:2}),{k:'gente'});
