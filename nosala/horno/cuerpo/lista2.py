@@ -68,4 +68,6 @@ arrastra 81_08:.95:10.6 golpe=2.35 fin=10.4 sost=4.4:9.9 mira=viene
 tira 113_24:6.35:7.7:1.15 golpe=7.15 fin=7.55
 roba 127_38:.03:1.62 golpe=.55 fin=1.3 mira=va
 señal 62_07:1.35:6.4 golpe=+1.2 fin=+4.6 sost=+1.1:+4.1 piedras mira=med
+sienta 114_16:2.5:6.95:1.25,82_05:.3:18.0:.9 golpe=+3.3 fin=+22.5 sost=+3.9:+22.6 mira=fin
+alza 140_03:3.55:6.25:1.15 golpe=5.3 fin=6.0 mira=ini
 '''

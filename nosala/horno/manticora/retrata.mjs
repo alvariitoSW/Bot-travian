@@ -1,0 +1,5 @@
+// Saca fotos del visor con un navegador sin pantalla.   node retrata.mjs <trabajo.json> <carpeta>    trabajo: {w,h,fotos:[{sal,clip,t,luz,ojo,mira,...}]}
+import fs from 'fs';import {createRequire} from 'module';const req=createRequire(process.env.PW||'/opt/node22/lib/node_modules/');const {chromium}=req('playwright');
+const J=JSON.parse(fs.readFileSync(process.argv[2])),S=process.argv[3];fs.mkdirSync(S,{recursive:true});const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
+const p=await b.newPage({viewport:{width:J.w,height:J.h}});p.on('console',m=>m.type()==='error'&&console.log(m.text().slice(0,400)));p.on('pageerror',e=>console.log('ERROR',e.message));await p.goto(`${process.env.WEB||'http://127.0.0.1:8140'}/nosala/horno/manticora/mira.html?w=${J.w}&h=${J.h}`);await p.waitForFunction('window.listo',null,{timeout:60000});
+const t0=Date.now();for(const f of J.fotos){await p.evaluate(o=>{window.foto(o)},f);await p.screenshot({path:S+'/'+f.sal,type:'jpeg',quality:J.cal||88})}console.log(J.fotos.length,'fotos',((Date.now()-t0)/1000).toFixed(1),'s');await b.close();

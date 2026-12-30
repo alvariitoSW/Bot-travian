@@ -54,6 +54,8 @@ export async function crea({canvas,lee,ancho=1280,alto=720,aa=true,avisa=()=>{},
   pz(gMe,new T.MeshStandardMaterial({vertexColors:true,metalness:1,roughness:1,envMapIntensity:1.2,side:2}),{k:'metal',f:metal});
   pz(gEs,new T.MeshStandardMaterial({map:X.esc_c,normalMap:X.esc_n,roughnessMap:X.esc_o,metalnessMap:X.esc_o,aoMap:X.esc_o,metalness:1,roughness:1,envMapIntensity:1.5,normalScale:new T.Vector2(1,-1),side:2}),{k:'escudo'});
   const cp=capa();o.add(cp.malla);let cv=null;e.add(o);const w={},fa={};return{o,tex,Mz,cp,w,fa,
+   // sin escudo ni espada: fuera las piezas que cuelgan de la mano
+   desarma(){const[,me,es]=o.children;es.visible=false;const g=gMe.clone(),I=gMe.index.array,A=gMe.attributes.aI.array,W=gMe.attributes.aW.array,ma=new Set(D.ind.huesos.map((n,i)=>/^wrist/.test(n)?i:-1)),fu=v=>{let k=0;for(let c=1;c<4;c++)if(W[v*4+c]>W[v*4+k])k=c;return ma.has(A[v*4+k])},Pm=gMe.attributes.position.array,an=D.ind.huesos.indexOf('lowerarm02.L'),es_=v=>{let k=0;for(let c=1;c<4;c++)if(W[v*4+c]>W[v*4+k])k=c;const y=Pm[v*3+1],z=Pm[v*3+2],x=Pm[v*3];return A[v*4+k]===an&&!(y>1.04&&y<1.15&&x>.41&&x<.51&&z>.10&&z<.23)},n=[];for(let i=0;i<I.length;i+=3)if(!fu(I[i])&&!es_(I[i])&&!es_(I[i+1]))n.push(I[i],I[i+1],I[i+2]);g.setIndex(n);me.geometry=g},
    // el cuerpo vivo: los huesos y la capa se calculan en el momento; ya vienen girados hacia donde mira
    viste(s,tela){if(!cv){cp.malla.visible=false;cv=mallaCapa(FW,FH);o.add(cv.malla)}s.E.matrices(s.G,s.X,Mz);tex.image.data.set(Mz);tex.needsUpdate=true;o.position.set(s.x,s.ys-.008,s.z);o.rotation.y=0;tela.pinta(cv.P,cv.N,cv.K,s.x,s.ys-.008,s.z);cv.sube()},
    // mezcla los movimientos según su peso; «fa» es la fase de cada uno, de 0 a 1
@@ -67,7 +69,7 @@ export async function crea({canvas,lee,ancho=1280,alto=720,aa=true,avisa=()=>{},
    for(let j=0;j<H;j++)for(let i=0;i<W;i++){const a=(j*W+Math.min(W-1,i+1))*3,b=(j*W+Math.max(0,i-1))*3,c=(Math.min(H-1,j+1)*W+i)*3,d=(Math.max(0,j-1)*W+i)*3,x1=P[a]-P[b],y1=P[a+1]-P[b+1],z1=P[a+2]-P[b+2],x2=P[c]-P[d],y2=P[c+1]-P[d+1],z2=P[c+2]-P[d+2];let x=y2*z1-z2*y1,y=z2*x1-x2*z1,z=x2*y1-y2*x1;const l=Math.hypot(x,y,z)||1,m=(j*W+i)*3;N[m]=x/l;N[m+1]=y/l;N[m+2]=z/l}
    sube()}}}
  // otro sitio con el mismo soldado, la misma luz y el mismo dibujo: aquí se le deja todo listo y él pone lo suyo
- if(sitio){domo.visible=false;return sitio({T,r,gl,e,cam,D,U,X,prep,sueltos,pintor:p,soldado,gCu,sol,clave,hemi,aniso,canvas,avisa})}
+ if(sitio){domo.visible=false;return sitio({piel:{conPiel,fondo,tHue},T,r,gl,e,cam,D,U,X,prep,sueltos,pintor:p,soldado,gCu,sol,clave,hemi,aniso,canvas,avisa})}
  // ---- cosas fijas ----
  const fijos=new T.Group();e.add(fijos);const cosas={};
  const MAT={mah:{n:.6,r:.62,s:2},are:{n:.8,r:1,s:2,i:.5},pie:{n:1.4,r:.6,s:0},hue:{n:.8,r:.78,s:0},mad:{n:1,r:1,s:0,t:'mah'},car:{r:1,s:0},lis:{r:.42,m:.35,s:2}};

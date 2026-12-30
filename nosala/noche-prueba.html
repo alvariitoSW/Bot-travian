@@ -1,0 +1,15 @@
+<!doctype html><meta charset=utf-8><style>html,body{margin:0;background:#111;overflow:hidden}canvas{display:block;width:100vw;height:100vh}</style><canvas id=c></canvas>
+<script>addEventListener('error',e=>window.__f=String(e.message));addEventListener('unhandledrejection',e=>window.__f=String(e.reason&&e.reason.stack||e.reason))</script>
+<script type=importmap>{"imports":{"three":"/_g/npm/node_modules/three/build/three.module.js"}}</script>
+<script type=module>import {crea} from './motor.js';import {loma} from './loma.js';import {partida} from './partida.js';import {alt} from './terreno.js';
+// banco de pruebas de la noche: M.P es la partida; M.corre(seg, mando) la hace avanzar sin dibujar
+const q=new URLSearchParams(location.search),lee=async f=>(await fetch('datos/'+f)).arrayBuffer();const M=window.M=await crea({canvas:document.getElementById('c'),lee,ancho:innerWidth,alto:innerHeight,sitio:loma({calidad:+(q.get('c')||1),noche:true})});
+const P=M.P=await partida(M,lee);P.empieza(+(q.get('s')||7));M.alt=alt;M.reg=[];
+M.corre=(seg,m={},dt=1/30)=>{for(let t=0;t<seg-1e-6;t+=dt){const e=P.vive(dt,typeof m==='function'?m(P,t):m);for(const q of e)if(!/onda|pisada/.test(q.t))M.reg.push([+P.N.t.toFixed(1),q.t])}};
+// coloca a los dos
+M.sit=(x,z,g,X,Z,G,h)=>{P.s.pon(x,z,g);P.s.c.sg=g;Object.assign(P.N.j,{x,z,g});if(X!==undefined)Object.assign(P.N.c,{x:X,z:Z,g:G??0});if(h)P.N.c.hum=h;P.cam.li=false};
+M.cama=(yaw,pit=.1,dist=4.1)=>{P.cam.yaw=yaw;P.cam.pit=pit;P.cam.dist=dist};
+M.ve=(x,y,z,yaw,pit)=>{M.cam.position.set(x,alt(x,z)+y,z);M.cam.lookAt(x+Math.sin(yaw)*Math.cos(pit)*10,alt(x,z)+y+Math.sin(pit)*10,z+Math.cos(yaw)*Math.cos(pit)*10)};
+M.mira=(a,b,h=2)=>{const y=alt(a[0],a[1])+a[2];M.cam.position.set(a[0],y,a[1]);M.cam.lookAt(b[0],alt(b[0],b[1])+h,b[1])};
+M.foto=()=>{M.dibuja(1e-3,P.so.o.position);M.dibuja(1e-3,P.so.o.position);const g=M.gl,px=new Uint8Array(4);g.readPixels(0,0,1,1,g.RGBA,g.UNSIGNED_BYTE,px);const r=M.reg.splice(0);return{tri:M.r.info.render.triangles,ll:M.r.info.render.calls,hum:P.N.c.hum,clip:P.N.c.clip,reg:r.slice(-12),err:window.__f}};
+window.listo=1</script>

@@ -3,7 +3,7 @@
 <script type=importmap>{"imports":{"three":"/_g/npm/node_modules/three/build/three.module.js"}}</script>
 <script type=module>import {crea} from './motor.js';import {loma} from './loma.js';import {alt} from './terreno.js';import {caminante,camara} from './andar.js';import {banco} from './mov.js';
 // banco de pruebas de la loma: ?c=calidad; M.ve(x,z,alto,yaw,pit) pone la cámara donde se quiera
-const q=new URLSearchParams(location.search),lee=async f=>(await fetch('datos/'+f)).arrayBuffer();const M=window.M=await crea({canvas:document.getElementById('c'),lee,aa:!q.has('noaa'),ancho:innerWidth,alto:innerHeight,sitio:loma({calidad:+(q.get('c')||1)})});M.alt=alt;
+const q=new URLSearchParams(location.search),lee=async f=>(await fetch('datos/'+f)).arrayBuffer();const M=window.M=await crea({canvas:document.getElementById('c'),lee,aa:!q.has('noaa'),ancho:innerWidth,alto:innerHeight,sitio:loma({calidad:+(q.get('c')||1),noche:q.has('noche')})});M.alt=alt;
 const mv=JSON.parse(new TextDecoder().decode(await lee('mov.json'))),so=M.soldado(),s=M.s=caminante(banco(mv,await lee('mov.bin'),M.D.ind.huesos),M.ob,{x:0,z:6,g:Math.PI+.1}),ca=M.ca=camara(M.cam);ca.tapa=(x,z)=>{for(const[a,b,R]of M.CIR)if((x-a)**2+(z-b)**2<(R+.22)**2)return true;return false};
 M.anda=(seg,ox=0,oz=0,corre=false,dt=1/30)=>{for(let t=0;t<seg;t+=dt){const k=1.4+6*M.racha(s.x,s.z);s.c.vie=[M.VIE[0]*k,M.VIE[1]*k];s.paso(dt,ox,oz,corre,-99)}so.viste(s.c,s.tela)};
 M.pon=(x,z,g=Math.PI)=>{s.pon(x,z,g);M.anda(.5)};
