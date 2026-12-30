@@ -28,3 +28,9 @@ Ale suspendió las de `voces-espana/` (sonaban a latino). Estas parten de Españ
 Protagonista: voz de davefx (CC0). Los demás se crean describiendo a la persona en inglés entre paréntesis.
 Cada frase lleva su dirección («susurro aterrado», «voz rota») y una referencia que ya actúa: la emoción se contagia de la referencia.
 Listas y direcciones en `tomas_trailer.json`; cuatro tomas por frase; quitar el chasquido suelto del final. Mezcla: `montaje/son4.py`.
+
+### Drama (30/12, tarde)
+Las frases sueltas y cortas salen planas: se graba la escena entera (`escenas.json`) y se corta (`montaje/hazson5.py`).
+`emo.py` mide activación y valencia (modelo de audeering, solo para medir, CC BY-NC-SA: no va en el juego); `mira.py` lo da trozo a trozo.
+Se elige la toma por emoción. La misma semilla repite la toma exacta: se repite en 48 kHz con `ALTA=1`.
+La mezcla iguala el volumen por escena, no por frase: el susurro sigue siendo susurro.

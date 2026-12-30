@@ -1,0 +1,311 @@
+[
+[
+"nadie",
+[
+"voz4/ep10.wav",
+"es4/p_davefx_ref.wav"
+],
+[
+"shouting into a storm, desperate, throat raw",
+"screaming in panic, defiant"
+],
+"¡Nadie!",
+0.95,
+0.15
+],
+[
+"ep1",
+[
+"es4/a_dav_3.wav",
+"voz4/ep1.wav",
+"es4/a_dav_1.wav"
+],
+[
+"a man confessing his worst secret at night, very low voice, heavy breathing, slow, bitter",
+"exhausted, ashamed, close to the microphone, almost no voice left"
+],
+"Una vez... le salvé la vida a un rey.",
+0.28,
+0.25
+],
+[
+"ep2",
+[
+"es4/a_dav_1.wav",
+"voz4/ep2.wav"
+],
+[
+"crying, voice cracks on the last words, he can barely finish the sentence",
+"choking back sobs, grief and guilt, trembling"
+],
+"A mis cinco amigos... los mataron... a pedradas.",
+0.6,
+0.15
+],
+[
+"ep3",
+[
+"es4/a_dav_3.wav",
+"voz4/ep3.wav"
+],
+[
+"long sigh of relief, tired tender voice, almost smiling",
+"soft, warm, lonely, speaking to himself"
+],
+"De día... esta isla es tranquila.",
+0.3,
+0.6
+],
+[
+"ep4",
+[
+"es4/a_dav_3.wav",
+"voz4/ep4.wav"
+],
+[
+"soft, warm, peaceful, a faint smile",
+"quiet wonder, gentle"
+],
+"Hay agua... Hay pesca.",
+0.35,
+0.65
+],
+[
+"ep6",
+[
+"es4/a_dav_3.wav",
+"es4/a_dav_1.wav"
+],
+[
+"whispering, smile fading into sorrow, voice breaking at the end",
+"tender and sad whisper, lost in memory"
+],
+"Casi... se me olvida.",
+0.25,
+0.3
+],
+[
+"ep7",
+[
+"es4/a_dav_0.wav",
+"voz4/ep7.wav"
+],
+[
+"whispering, terrified, holding his breath, listening to the dark",
+"frozen with fear, barely audible, shaking"
+],
+"Pero de noche... vienen.",
+0.35,
+0.12
+],
+[
+"ep8",
+[
+"es4/a_dav_0.wav",
+"voz4/ep8.wav"
+],
+[
+"whispering in terror, voice trembling, about to cry",
+"haunted, shaking whisper, breath catching"
+],
+"Y me llaman... por mi nombre.",
+0.45,
+0.12
+],
+[
+"ep9",
+[
+"es4/a_dav_1.wav",
+"voz4/ep9.wav"
+],
+[
+"panicking, breathless, pleading, on the edge of tears, then breaking down",
+"desperate denial, voice cracking, sobbing"
+],
+"Yo no se lo he dicho a nadie. ¡A nadie!",
+0.8,
+0.12
+],
+[
+"ep10",
+[
+"voz4/ep9.wav",
+"es4/a_dav_1.wav"
+],
+[
+"screaming a warning nobody listens to, desperate, voice tearing, crying",
+"frantic, horrified, out of breath, shouting"
+],
+"¡El rey va a morir!",
+0.92,
+0.12
+],
+[
+"ep11",
+[
+"es4/a_dav_1.wav",
+"es4/a_dav_0.wav"
+],
+[
+"devastated, broken whisper, alone, giving up, voice cracking",
+"crushed by guilt, sobbing quietly"
+],
+"Y solo yo... lo sé.",
+0.3,
+0.15
+],
+[
+"ora",
+[
+"es4/r_oraculo_2.wav",
+"es4/r_oraculo_0.wav"
+],
+[
+"ancient oracle in a trance, hoarse, menacing, very slow, sinking to a whisper on the last word",
+"cruel prophecy, cold, deep, echoing, slow"
+],
+"Lo que lo salvó... una vez... lo matará.",
+0.4,
+0.1
+],
+[
+"quien",
+[
+"es4/r_soldado_2.wav",
+"voz4/quien.wav"
+],
+[
+"screaming over thunder, panicked",
+"terrified sailor yelling into the storm"
+],
+"¡Eh! ¿Quién hay ahí?",
+0.98,
+0.2
+],
+[
+"agarrate",
+[
+"es4/r_soldado_2.wav",
+"voz4/agarrate.wav"
+],
+[
+"laughing madly in the face of death, screaming over thunder",
+"roaring with wild laughter, yelling"
+],
+"¡Ja! ¡Pues agárrate, Nadie!",
+0.98,
+0.6
+],
+[
+"vie1",
+[
+"es4/r_viejo_1.wav",
+"voz4/vie1.wav"
+],
+[
+"old man telling a scary tale by the fire, playing the giant: huge, slow, threatening voice",
+"raspy old storyteller, suspenseful, growling like a monster"
+],
+"¿Quién eres tú?... preguntó el gigante.",
+0.55,
+0.2
+],
+[
+"vie2a",
+[
+"es4/r_viejo_1.wav",
+"voz4/vie2a.wav"
+],
+[
+"old storyteller, mischievous, lowering his voice, building suspense",
+"sly old man, chuckling, conspiratorial"
+],
+"Y Odiseo... que era muy listo... le dijo...",
+0.45,
+0.55
+],
+[
+"vie2b",
+[
+"es4/r_viejo_1.wav",
+"voz4/vie2b.wav"
+],
+[
+"old man, chilling slow whisper",
+"hoarse, ominous whisper"
+],
+"Nadie.",
+0.3,
+0.15
+],
+[
+"her1",
+[
+"es4/r_hermano_1.wav",
+"es4/r_hermano_2.wav"
+],
+[
+"a dead friend, forgiving, tender, tears in his voice, very soft",
+"hollow ghost, gentle, heartbroken, breathy"
+],
+"No vengo... a reñirte.",
+0.3,
+0.2
+],
+[
+"her2",
+[
+"es4/r_hermano_1.wav",
+"voz4/her2.wav"
+],
+[
+"a dead friend, voice breaking with love and sorrow, almost crying",
+"gentle, heartbroken, breathy, trembling"
+],
+"Vengo a preguntarte... si te dolió.",
+0.38,
+0.12
+],
+[
+"nin",
+[
+"es4/r_nino_2.wav",
+"es4/r_nino_1.wav"
+],
+[
+"small child, whispering, a little scared",
+"innocent child, quiet, worried"
+],
+"¿Con quién hablabas... anoche?",
+0.4,
+0.3
+],
+[
+"fin",
+[
+"es4/r_hermano_0.wav",
+"voz4/fin.wav"
+],
+[
+"terrified whisper in the dark, breath shaking",
+"ghostly whisper, hollow, very slow"
+],
+"¿Quién... hay ahí?",
+0.3,
+0.12
+],
+[
+"llama",
+[
+"es4/r_hermano_1.wav",
+"es4/r_chico_1.wav"
+],
+[
+"a dead man calling his friend from far away, mournful, long drawn out, pleading",
+"ghosts wailing a name in the distance, sorrowful"
+],
+"¡Epímenes...! ¡Epímenes...!",
+0.6,
+0.12
+]
+]
