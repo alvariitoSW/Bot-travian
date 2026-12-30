@@ -64,7 +64,7 @@ export function manta({M,s,so,po,ob,bolsa:B,piso,di=()=>{},son=()=>{},br=null,PZ
    else{const ma=mano(COGE_,m.t);o.L=ma[0];o.R=ma[1];o.cabeza=ss(1.1,.4,m.t);o.rodilla=m.t<1.30?1:0;una('sac',.86,()=>son('tela_sacude',.7));una('fuera',.52,()=>{for(const i of[...m.items.keys()])borra(i)});if(m.t>1.62)o.L=o.R=null;if(m.t>=T_CE){m.est='nada';o.L=o.R=null;o.rodilla=o.cabeza=0;m.ev.push({t:'puesta'})}}
    actua(dt,o);if(om)for(const q of om.paso(dt))m.ev.push(q);if(m.ev2){m.ev.push(...m.ev2);m.ev2=null}mueve(dt);return m.ev},
   /** la cámara se asoma por encima del hombro */
-  camara(){if(m.k<.004&&!(m.kb>.004))return;const k=ss(0,1,m.k),v=M.cam.aspect<1,g=m.est==='nada'||m.est==='abre'&&m.t<SUEL?c.g:m.g,F=[sin(g),cos(g)],Z=[cos(g),-sin(g)],C=M.cam,p=C.position.clone(),q=C.quaternion.clone(),q0=v?[-.06,2.20,.80,.0,.0,1.30]:[-.08,1.98,.82,.0,.0,1.30],y=lp(c.ys,m.est==='nada'?c.ys:YP[24]||c.ys,.6);
+  camara(){if(m.k<.004&&!(m.kb>.004))return;const k=ss(0,1,m.k),v=M.cam.aspect<1,g=m.est==='nada'||m.est==='abre'&&m.t<SUEL?c.g:m.g,F=[sin(g),cos(g)],Z=[cos(g),-sin(g)],C=M.cam,p=C.position.clone(),q=C.quaternion.clone(),q0=v?[-.06,2.20,.80,.0,.0,1.30]:[-.02,1.52,.70,.01,.02,1.02],y=lp(c.ys,m.est==='nada'?c.ys:YP[24]||c.ys,.6);
    C.position.set(c.x+Z[0]*q0[0]+F[0]*q0[2],y+q0[1],c.z+Z[1]*q0[0]+F[1]*q0[2]);C.up.set(0,1,0);C.lookAt(c.x+Z[0]*q0[3]+F[0]*q0[5],y+q0[4],c.z+Z[1]*q0[3]+F[1]*q0[5]);
    C.position.lerp(p,1-k);C.position.y+=.25*sin(k*PI)*(m.est==='cierra'?0:1)*.4;C.quaternion.slerp(q,1-k);
    // al comer y al beber se le ve la cara. Va después de volver: así sirve también sin la capa tendida (el manantial)
