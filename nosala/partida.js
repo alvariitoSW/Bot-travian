@@ -27,7 +27,7 @@ export async function partida(M,lee,{huella=()=>{},cielo=null}={}){
   if(k==='tea')return{k,x:P.N.tea.x,y:alt(P.N.tea.x,P.N.tea.z)+.3,z:P.N.tea.z};if(k==='fuego')return{k,x:P.N.hog.x,y:alt(P.N.hog.x,P.N.hog.z)+.5,z:P.N.hog.z};
   const h=P.N.c.hum;if((h==='ronda'||h==='muerto')&&hypot(P.N.c.x-s.x,P.N.c.z-s.z)>7){let b=null,m=3.2;for(const q of SITIOS){const d=hypot(s.x-q[0],s.z-q[1]);if(d<m){m=d;b=q}}if(b)return{k:'sienta',q:b,x:b[0],y:alt(b[0],b[1])+.45,z:b[1]}}return null};
  P.usa=()=>{if(P.sit==='sentado'){P.levanta();return'alza'}const o=P.delante();if(!o)return null;if(o.k==='sienta'){P.va={q:o.q,t:0};s.agach=false}
-  else{s.c.haz('coge',{ritmo:1.25,rumbo:atan2(o.x-s.x,o.z-s.z)});P.coge={t:.62,k:o.k}}return o.k};
+  else{s.c.haz('coge',{ritmo:1.25,rumbo:atan2(o.x-s.x,o.z-s.z),en:o});P.coge={t:.62,k:o.k}}return o.k};
  P.levanta=()=>{if(P.sit!=='sentado')return;P.sit='alza';s.c.haz('alza');P.ev.push({t:'alza'})};
  P.agacha=v=>{if(P.sit||P.N?.fin)return;s.agach=v??!s.agach};const suelto=()=>!P.sit&&!P.N?.fin&&!P.mapa&&P.N?.j.caido<=0;/** agachado sobre pasto alto: el siguiente escalón es echarse */P.echa=()=>s.agach&&!s.tumba&&(M.prado?.pasto(s.x,s.z)||0)>.2;P.baja=()=>suelto()&&s.baja();P.tumba=()=>suelto()&&s.tumbate();P.escalon=()=>{if(suelto())s.tumba||s.agach&&!P.echa()?s.sube():s.baja()};
  /** saca o guarda la tablilla. El mundo sigue */
@@ -57,7 +57,7 @@ export async function partida(M,lee,{huella=()=>{},cielo=null}={}){
   if(J_.empuja&&J_.empuja.t>0){const E=J_.empuja,k=E.v*dt*ss(0,.5,E.t),q=M.ob;E.t-=dt;const X=c.x+sin(E.a)*k,Z=c.z+cos(E.a)*k;if(!q.ocupa(X,Z)&&!q.fuera(X,Z)){c.x=X;c.z=Z;c.sx=X;c.sz=Z}}
   if(P.cae===1&&J_.caido<1.85&&N.fin!=='muere'){P.cae=2;c.haz('levanta',{ritmo:2.1,desde:1.0})}if(P.cae===2&&!c.ges)P.cae=0;
   // coger y tirar: la mano llega un poco después
-  if(P.coge&&(P.coge.t-=dt)<=0){const k=N.coge(P.coge.k);P.coge=null;if(k==='arco'){P.mano='arco'}if(k)P.ev.push({t:'cogido',k})}
+  if(P.coge&&(P.coge.t-=s.espera?.()?0:dt)<=0){const k=N.coge(P.coge.k);P.coge=null;if(k==='arco'){P.mano='arco'}if(k)P.ev.push({t:'cogido',k})}
   if(P.lanza&&(P.lanza.t-=dt)<=0){const o=mano('R',v2);const V_=tiro(o,P.lanza.b,17,true);N.tira(o.x,o.y,o.z,...V_);P.lanza=null}
   // apuntar: se queda quieto y de perfil
   if(m.apunta&&!P.apunta&&P.puedeApuntar()){P.apunta=true;P.te=0;if(P.mano==='arco')N.clava()}else if(!m.apunta&&P.apunta)P.suelta();if(P.apunta&&!P.puedeApuntar())P.apunta=false;P.sale=max(0,(P.sale||0)-dt);
