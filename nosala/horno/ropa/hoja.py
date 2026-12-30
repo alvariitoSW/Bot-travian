@@ -4,9 +4,10 @@ from PIL import ImageDraw
 from scipy.ndimage import distance_transform_edt,gaussian_filter
 A_=pickle.load(open('atlas.pkl','rb'));Z=np.load('persona.npz',allow_pickle=True);fi,ba,TR,UN,REG,NR,DEN=A_['fi'],A_['ba'],A_['TR'],A_['UN'],A_['REG'],A_['NR'],A_['DEN'];P0=Z['P'];F=Z['F'];hn=list(Z['hu']);Ca=Z['Ca'];W=Z['W'];LAD=2048;J=lambda h:Ca[hn.index(h)]
 z=np.load('piel-cuerpo.npz');H=z['H'].copy();C=z['C'].copy();MA=fi>=0;rg=REG[TR[fi[MA],0]];rng=np.random.default_rng(5)
+to=np.load('tono.npy');br=rg==NR.index('brazo');C=C*(to*np.array([1.,.97,.95])/np.median(C[br],0));print('tono',to.round(3))
 Rg=np.full(len(H),.60,np.float32);Rg[z['UNA']>.5]=.34
 if os.path.exists('cara.npz'):
-    q=np.load('cara.npz');m=np.isin(rg,[NR.index(k) for k in('cara','orejas','nucai','nucad','pecho')]);C[m]=q['C'];H[m]=q['H'];Rg[m]=q['R']
+    q=np.load('cara.npz');m=np.isin(rg,[NR.index(k) for k in('orejas','nucai','nucad','pecho')]);C[m]=q['C'];H[m]=q['H'];Rg[m]=q['R']
 # ---- vello: trazos finos que siguen el brazo y la pierna, dibujados al doble y reducidos ----
 nor=lambda v:v/np.linalg.norm(v);V3=np.stack([F[TR[:,0],TR[:,j]] for j in(1,2,3)],1);X3=P0[V3];U3=A_['UT'];ar=.5*np.linalg.norm(np.cross(X3[:,1]-X3[:,0],X3[:,2]-X3[:,0]),axis=1);ce=X3.mean(1);fn=np.cross(X3[:,1]-X3[:,0],X3[:,2]-X3[:,0]);fn/=np.linalg.norm(fn,axis=1,keepdims=True)+1e-12
 EL,WR,KN,AN=J('lowerarm01.L'),J('wrist.L'),J('lowerleg01.L'),J('foot.L');fd=nor(J('finger3-1.L')-WR);tr=J('finger2-1.L')-J('finger5-1.L');tr=nor(tr-fd*(tr@fd));pal=np.cross(fd,tr);pal*=np.sign((J('finger3-3.L')-J('finger3-1.L'))@pal);RT=REG[TR[:,0]];r_=lambda k:RT==NR.index(k);dor=-(fn@pal)
