@@ -4,6 +4,36 @@
 (function (root) {
   'use strict';
   const NOVEDADES = [
+    { v: 233, fecha: '30/12/2026', cosas: [
+      '«Esto no me gusta», con señalar, escribir y una mesa de cuatro opiniones.'] },
+    { v: 232, fecha: '30/12/2026', cosas: [
+      'Movimientos desde personas grabadas, el método y encargos para otras IA.'] },
+    { v: 231, fecha: '30/12/2026', cosas: [
+      'Vídeos de Nosala: tráiler «Más mundo» ligero, fotos y lista para HERACLEA.',
+      'Tráiler «Más mundo»: voces improvisadas y montaje final.',
+      'Tráiler «Más mundo»: rodaje, vasijas, música y montaje.',
+      'Tráiler de Nosala: voces con drama, elegidas por emoción medida.',
+      'Tráiler de Nosala: voces de España actuadas, con reparto.',
+      'Tráiler y Babilonia de Nosala: voces en español de España con acento griego.'] },
+    { v: 230, fecha: '30/12/2026', cosas: [
+      'La caída no se toca, los pies se posan al sentarse y los dos van a la par.',
+      'Suelo, capa y tirones tras el examen de la anatomía.',
+      'Anatomía, choques, prueba del cuerpo y copia suelta para otras IA.',
+      'Laboratorio del soldado: comparar de cerca, noche más clara y nada que lo tape.',
+      'Laboratorio del soldado.'] },
+    { v: 229, fecha: '30/12/2026', cosas: [
+      'Nosala: el juego ya sabe qué música toca en cada parte: camino de día, cueva de noche, hoguera junto al fuego, y silencio cuando algo te acecha.'] },
+    { v: 228, fecha: '30/12/2026', cosas: [
+      'Nosala: la partida ya no se pierde. «Ir a un momento» no toca lo guardado, al ganar la noche se sigue por el alba, y lo que coges se guarda al momento, también si se corta la imagen o sales mientras carga.',
+      'Nosala: agacharte mientras corres te frena y te agacha, aunque te falte el aliento.',
+      'Nosala: en la loma, el último palo es para el fuego: ya no puedes quedarte sin leña y sin salida.'] },
+    { v: 227, fecha: '30/12/2026', cosas: [
+      'Nosala: el soldado tiene cuerpo nuevo. Cara con barba, brazos con venas, manos con dedos y pies descalzos; sale del mar mojado y se seca al sol, y de noche agarra de verdad la antorcha y el arco. La armadura ya se pone y se quita por piezas.',
+      'Nosala: los pasos son grabaciones de verdad y cambian con el suelo: arena, arena mojada, tierra, camino, hierba, roca, madera, agua y barro. Van de fondo; de noche suben si el cíclope está cerca para oírte.',
+      'Nosala: se puede esprintar, a fondo con el pulgar o con Espacio. Dura nueve segundos y se oye de lejos.',
+      'Nosala: la noche de tormenta. Sale cuando el mar te devuelve a la isla; cuando truena, él no te oye.',
+      'Nosala: lo que sirve brilla un momento en el suelo cuando te paras, y dos dibujos pequeños recuerdan cómo agacharse y cómo abrir la capa.',
+      'Nosala: al ver al cíclope dormido se entiende qué es, cuándo despierta y a qué le tiene miedo.'] },
     { v: 226, fecha: '30/12/2026', cosas: [
       'Nosala: las voces habladas quedan apagadas hasta tener unas que suenen a español de España. Todo lo que se dice sale escrito, y el cíclope resuella y gruñe.',
       'Nosala: el camino, la hierba, la corteza, la roca y la arena tienen detalle de cerca, y los móviles con fuerza dibujan más nítido.',

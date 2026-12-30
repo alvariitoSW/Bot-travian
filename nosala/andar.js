@@ -22,7 +22,7 @@ export function caminante(B,ob,{x=0,z=0,g=0,huella=()=>{},tela=true,armado=true,
  const s={agach:false,/** segundos que puede esprintar sin parar; sin aliento, corre pero no esprinta. Infinity: lo lleva otro */fuelle:FUELLE,FUELLE,sinA:false,esp:false,x,z,g,y:c.ys,v:0,agua:0,lib:1,saca:false,frena:false,pide:false,paso1:0,dir:[0,0,false],real:0,trab:0,quieto:0,ax:x,az:z,mira:null,alto:0,c,ge,tela:cp,VA,VR,pon(x,z,g){c.coloca(x,z,g);cp&&cp.olvida();s.v=0;s.lib=1;s.saca=s.frena=s.pide=false;s.paso1=s.real=s.trab=s.quieto=0;s.ax=x;s.az=z;copia()},
   paso(dt,ox,oz,corre,nivel){niv=nivel;let L=Math.hypot(ox,oz);const dt0=s.dt0||dt,h=s.agua=niv-alt(c.x,c.z);
    // el agua frena, y con ella por la rodilla ya no se corre: se vadea
-   let v=0,rum=null;if(typeof s.encara==='number')rum=s.encara;if(c.ges){s.frena=s.pide=false;s.paso1=0;L=0}if(corre&&L>.05)s.agach=false;
+   let v=0,rum=null;if(typeof s.encara==='number')rum=s.encara;if(c.ges){s.frena=s.pide=false;s.paso1=0;L=0}/* agacharse a la carrera frena y agacha; se vuelve a correr al soltar y pedirlo otra vez */if(!(s.quiere??corre)||!s.agach)s.baja=false;else if(!s.agA)s.baja=true;if(s.baja)corre=false;if(corre&&L>.05)s.agach=false;s.agA=s.agach;
    // esprintar (corre===2) gasta el aliento; se recobra andando, y más quieto
    {const e=s.esp=corre===2&&L>.05&&h<.25&&!s.sinA&&!c.ges;if(s.fuelle<1e6){s.fuelle=cl(s.fuelle+dt*(e?-1:s.v<.3?1.9:s.v<2?1.3:.55),0,FUELLE);if(s.fuelle<=0)s.sinA=true;else if(s.fuelle>FUELLE*.4)s.sinA=false}}
    // un toque corto también da un paso entero
