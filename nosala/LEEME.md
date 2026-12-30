@@ -39,6 +39,9 @@ abren dedo a dedo; con frío o miedo, tensas y con temblor. La que agarra algo s
 Cuando el cuerpo ya trae puesta la muñeca (mano en la cadera, palmas en la pared), `s.mano.L.fija` y `R.fija` van a 1 y `dedos.js` no la dobla otra vez.
 Los gestos que apoyan la mano o la enseñan (cadera, cinto, limpia, palma; tabla `VIDA`, en `gesto.js`) dicen un sitio del cuerpo, no ángulos, y `alcanza`
 (`cuerpo.js`) lleva la mano allí: valen igual para los dos brazos. `test/nosala-manos.test.mjs` viste la malla y mide que ningún brazo entre en el tronco.
+`frente` se cuenta desde la cabeza (`en:'cabeza'`) y se coloca al final, con el cuello ya girado. Al coger algo, el brazo izquierdo cuelga por delante de la
+rodilla (`en:'hombro'`). `test/nosala-atraviesa.test.mjs` mide con la malla que no cruce la pierna, que ningún dedo atraviese la capa andando, que la mano
+no se hunda en la falda parado y que la frente se toque. En `capa.js`, muy doblado, los brazos dejan de empujar la tela: antes se la echaban a la cabeza.
 Las posturas nuevas se hornean con `horno/ropa/vivas.py`, detrás de `dedos.py`, y se pegan en `dedos.js`.
 
 ## Movimientos

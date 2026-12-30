@@ -167,12 +167,12 @@ export function cuerpo(B,{x=0,z=0,g=0,alt=()=>0,vida=.12}={}){const E=B.E,L=new 
   if(aparta>0)manos(dt,aparta);
   return s};
  // ---- las manos no se meten en las piernas: se apartan girando el brazo desde el hombro, lo justo y sin tirón ----
- const NU={L:[.064,-.048,.084],R:[-.064,-.048,.084]},MA=['L','R'].map((k,l)=>({u:J['upperarm01.'+k],e:J['lowerarm01.'+k],w:J['wrist.'+k],n:NU[k],sg:l?-1:1,o:[0,0,0]})),m3=[0,0,0],c3=[0,0,0],q4=[0,0,0,1];
+ const NU={L:[.064,-.048,.084],R:[-.064,-.048,.084]},MA=['L','R'].map((k,l)=>({l:k,u:J['upperarm01.'+k],e:J['lowerarm01.'+k],w:J['wrist.'+k],n:NU[k],sg:l?-1:1,o:[0,0,0]})),m3=[0,0,0],c3=[0,0,0],q4=[0,0,0,1];
  const manos=(dt,W)=>{{const h=J.head;qrot(c3,0,G,h*4,0,.075,.03);for(let i=0;i<3;i++)c3[i]+=X[h*3+i]}const k=1-Math.exp(-dt*16),lx=Math.cos(s.g),lz=-Math.sin(s.g);for(const b of MA){let ex=0,ey=0,ez=0;const wx=X[b.w*3]+b.o[0],wy=X[b.w*3+1]+b.o[1],wz=X[b.w*3+2]+b.o[2];
    // tres puntos de la mano (muñeca, palma y dedos) contra el muslo y la espinilla de cada pierna
    for(const[f,ra]of[[0,.035],[.7,.035],[1.5,.025]]){qrot(m3,0,G,b.w*4,b.n[0]*f,b.n[1]*f,b.n[2]*f);let hx=wx+m3[0],hy=wy+m3[1],hz=wz+m3[2];for(const p of PI)for(const[a,c,r0,r1]of[[p.u,p.r,.135,.092],[p.r,p.f,.078,.055]]){const A=a*3,D=c*3,dx=X[D]-X[A],dy=X[D+1]-X[A+1],dz=X[D+2]-X[A+2],t=cl(((hx-X[A])*dx+(hy-X[A+1])*dy+(hz-X[A+2])*dz)/(dx*dx+dy*dy+dz*dz)),nx=hx-X[A]-dx*t,ny=hy-X[A+1]-dy*t,nz=hz-X[A+2]-dz*t,d=Math.hypot(nx,ny,nz)||1e-6,h=r0+(r1-r0)*t+ra-d;if(h>0){/* sale por donde está más cerca, y siempre algo hacia fuera */let ux=nx/d+lx*b.sg*.7,uz=nz/d+lz*b.sg*.7,uy=ny/d*.6;const l=Math.hypot(ux,uy,uz)||1,g=h/l*(1.15);ex+=ux*g;ey+=uy*g;ez+=uz*g;hx+=ux*g;hy+=uy*g;hz+=uz*g}}
-    // …ni en la cabeza, cuando se seca la frente
-    {const nx=hx-c3[0],ny=hy-c3[1],nz=hz-c3[2],d=Math.hypot(nx,ny,nz)||1e-6,h=.128+ra-d;if(h>0){const g=h/d;ex+=nx*g;ey+=ny*g;ez+=nz*g}}}
+    // …ni en la cabeza, salvo la que se está secando la frente, que ya va medida (gesto.js)
+    if(!(s.toca?.l===b.l)){const nx=hx-c3[0],ny=hy-c3[1],nz=hz-c3[2],d=Math.hypot(nx,ny,nz)||1e-6,h=.128+ra-d;if(h>0){const g=h/d;ex+=nx*g;ey+=ny*g;ez+=nz*g}}}
    b.o[0]+=ex*k*W;b.o[1]+=ey*k*W;b.o[2]+=ez*k*W;if(!ex&&!ey&&!ez)for(let i=0;i<3;i++)b.o[i]*=1-(1-Math.exp(-dt*5));const l=Math.hypot(...b.o);if(l<.002)continue;if(l>.16)for(let i=0;i<3;i++)b.o[i]*=.16/l;
    const S0=X[b.u*3],S1=X[b.u*3+1],S2=X[b.u*3+2],a=[X[b.w*3]-S0,X[b.w*3+1]-S1,X[b.w*3+2]-S2],g_=qde(nor([...a]),nor([a[0]+b.o[0],a[1]+b.o[1],a[2]+b.o[2]]));for(const j of[b.e,b.w]){qrot(m3,0,g_,0,X[j*3]-S0,X[j*3+1]-S1,X[j*3+2]-S2);X[j*3]=S0+m3[0];X[j*3+1]=S1+m3[1];X[j*3+2]=S2+m3[2]}for(const j of[b.u,b.e,b.w]){qmul(q4,0,g_,0,G,j*4);for(let c=0;c<4;c++)G[j*4+c]=q4[c]}}};
  return s}
