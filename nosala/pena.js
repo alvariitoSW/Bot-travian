@@ -23,12 +23,13 @@ export function costra({D,As,cx,cz,r0,r1,na,nf,k=1.12,llano=()=>0,semilla=3}){co
  return{P,No,C,aC,W,nf,gajos,cx,cz}}
 export function pon(X){const{e,cam,D,N,As,pinta,SOL}=X,bajo=X.bajo,{alt}=D;
  const mR=pinta(As.uR,'attribute vec4 aC;varying vec3 w,nn;varying vec4 k;void main(){w=position;nn=normal;k=aC;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}',`varying vec3 w,nn;varying vec4 k;${As.ROCA}void main(){vec3 N=normalize(nn),wx=dFdx(w),wy=dFdy(w);float ds=distance(w,cameraPosition),h;vec3 fa=normalize(cross(wx,wy));if(dot(fa,N)<0.)fa=-fa;N=normalize(mix(N,fa,.45*smoothstep(90.,20.,ds)));
-  vec3 c=roca(w,wx,wy,N,ds,h);float n=texture2D(tL,w.xz*.35+w.y*.2).r,ao=k.y*k.y;c=mix(c,vec3(.30,.245,.085)*(.6+.8*n),smoothstep(.72,.95,nn.y)*smoothstep(.46,.62,n)*.5);
+  vec3 c=roca(w,wx,wy,N,ds,h);float n=texture2D(tL,w.xz*.35+w.y*.2).r,ao=.13+.87*k.y*k.y;c=mix(c,vec3(.30,.245,.085)*(.6+.8*n),smoothstep(.72,.95,nn.y)*smoothstep(.46,.62,n)*.5);
   float so=k.z*nube(w.xz)*smoothstep(.10,.55,k.y+.35*h)*smoothstep(-.12,.15,dot(normalize(nn),L));{vec2 d=w.xz-yo.xy;if(dot(d,d)<9.){vec3 q=(mSh*vec4(w,1.)).xyz;q.z-=.001;if(q.z<1.&&q.z>0.&&q.x>0.&&q.x<1.&&q.y>0.&&q.y<1.)so*=.2+.8*texture(tSh,q);}}
   vec3 o=c*mix(.42,1.,ao)*baña(N,so*.64,ao*k.x);gl_FragColor=vec4(aire(o,w),1.);`,{side:2});
  const pena=costra({D,As,cx:N.PENA[0],cz:N.PENA[1],r0:36,r1:3.2,na:bajo?224:288,nf:bajo?81:101,llano:(x,z)=>ss(2.3,1.5,N.trepa(x,z))}),
   // el corte al pie del que se abrió el pozo
-  corte=costra({D,As,cx:135,cz:69,r0:29,r1:8,na:192,nf:45,k:1,semilla:7,llano:(x,z)=>ss(2.6,1.5,N.camino(x,z))}),CO=[pena,corte],gs=CO.flatMap(Co=>Co.gajos.map(g=>{const o=new T.Mesh(g.L[0],mR);o.matrixAutoUpdate=false;o.renderOrder=0;e.add(o);return{...g,o,cx:Co.cx,cz:Co.cz}}));
+  corte=costra({D,As,cx:135,cz:69,r0:29,r1:8,na:192,nf:45,k:1,semilla:7,llano:(x,z)=>ss(2.6,1.5,N.camino(x,z))}),CO=[pena,corte],/* donde la costra sale a la altura del cuerpo no se pasa: casillas de medio metro */roca=X.roca=new Set(),gs=CO.flatMap(Co=>Co.gajos.map(g=>{const o=new T.Mesh(g.L[0],mR);o.matrixAutoUpdate=false;o.renderOrder=0;e.add(o);return{...g,o,cx:Co.cx,cz:Co.cz}}));
+ for(const{P,C,W,nf}of CO)for(let i=0;i<W*nf;i++){if(C[i*4]<190)continue;const x=P[i*3],z=P[i*3+2],h=P[i*3+1]-alt(x,z);if(h>.3&&h<1.9&&N.trepa(x,z)>1.7&&N.camino(x,z)>1.4)roca.add(Math.floor(x*2)*65536+Math.floor(z*2))}
  const v=new T.Vector3();return{CO,gs,
   /** el sol de cada punto: se mira hacia él por encima de las alturas */hora(){const h=hypot(SOL.x,SOL.z),ta=SOL.y/h,ux=SOL.x/h,uz=SOL.z/h;for(const{P,No,C,W,nf,aC}of CO){for(let i=0;i<W*nf;i++){const x=P[i*3]+No[i*3]*.5,y=P[i*3+1]+.25,z=P[i*3+2]+No[i*3+2]*.5;let q=9;for(let d=.8;d<130&&q>-.12;d+=.5+d*.09)q=min(q,ta+(y-alt(x+ux*d,z+uz*d))/d);C[i*4+2]=255*cl(.5+q*7,0,1)}aC.needsUpdate=true}},
   paso(){const c=cam.position;for(const g of gs){const d=c.distanceTo(g.s.center)-g.s.radius,f=(c.x-g.cx)*g.n[0]+(c.z-g.cz)*g.n[1];/* los gajos de la otra cara no se ven */g.o.visible=f>-9||hypot(c.x-g.cx,c.z-g.cz)<14;g.o.geometry=g.L[d<(bajo?16:26)?0:d<(bajo?75:120)?1:2]}}}}

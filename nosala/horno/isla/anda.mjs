@@ -1,5 +1,5 @@
 // Andar por la isla sin dibujarla: caminos por donde de verdad cabe el cuerpo, y el soldado de verdad (mov.js, andar.js) siguiéndolos. Lo usan mide.mjs y test/nosala-isla.test.mjs.
-import fs from 'node:fs';import {usa} from '../../terreno.js';import {abreIsla} from '../../suelo.js';import * as N from '../../isla-nosala.js';import {une,banco} from '../../mov.js';import {caminante} from '../../andar.js';
+import fs from 'node:fs';import {usa} from '../../terreno.js';import {abreIsla} from '../../suelo.js';import * as N from '../../isla-mas.js';import {une,banco} from '../../mov.js';import {caminante} from '../../andar.js';
 const {hypot,sin,cos,atan2,max,min,round}=Math,lee=f=>fs.readFileSync(new URL('../../datos/'+f,import.meta.url)),js=f=>JSON.parse(lee(f));
 export const D=await abreIsla(lee('isla.bin'));usa(D.alt);
 export const CIR=[...N.TRONCOS,...D.I.circulos],HA=new Map();for(const c of CIR)for(let j=(c[1]-c[2]-1)>>3;j<=(c[1]+c[2]+1)>>3;j++)for(let i=(c[0]-c[2]-1)>>3;i<=(c[0]+c[2]+1)>>3;i++){const k=i*4096+j;(HA.get(k)||HA.set(k,[]).get(k)).push(c)}
