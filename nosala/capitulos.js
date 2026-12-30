@@ -19,3 +19,6 @@ export const CAPS={
 export const ORDEN=Object.keys(CAPS).filter(n=>n!=='temporal'&&n!=='vivir'/* [obra] */),MOMENTOS=Object.keys(CAPS);
 // pruebas sueltas: se eligen en la portada y no tocan la partida
 export const PRUEBAS=['lanza'];CAPS.lanza={nombre:'Prueba: la primera lanza',tapa:'hojas',linea:'',prueba:true,donde:()=>'loma ocaso',sitio:c=>loma({calidad:c}),atrezo:[soldado('isla')],luego:()=>null,crea:lanza_};
+// la isla entera, por trozos (mundo.js) y con su aspecto (isla-bella.js); con ?gris, la de bultos, casas y gente (isla-gris.js)
+PRUEBAS.push('isla');const GRIS=/[?&]gris/.test(globalThis.location?.search||''),P_=k=>new URLSearchParams(globalThis.location?.search||'').get(k);
+CAPS.isla={nombre:'Prueba: la isla entera',tapa:'hojas',linea:'',prueba:true,donde:()=>'isla'+(GRIS?' gris':' '+(P_('hora')||'')),sitio:c=>GRIS?async X=>(await import('./isla-gris.js')).isla({calidad:c,base:P_('mundo')||'isla'})(X):Object.assign(async X=>(await import('./isla-bella.js')).isla({calidad:c})(X),{losas:['tie_n','yer_n','roc_n','arn_n','cor_n']}),atrezo:[soldado('isla')],luego:()=>null,crea:async X=>(await import('./cap-isla.js')).isla_(X)};
