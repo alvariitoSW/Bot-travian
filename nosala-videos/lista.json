@@ -1,0 +1,28 @@
+{
+ "que_es": "Vídeos y fotos de Nosala para enseñar. Lo último, primero.",
+ "entregas": [
+  {
+   "titulo": "Tráiler «Más mundo»",
+   "fecha": "2026-12-30T17:13",
+   "departamento": "trailer",
+   "tipo": "video",
+   "archivo": "video.mp4",
+   "enlace": "",
+   "que_es": "Tráiler de 2:48 contado por Aristóteles: naufragio, isla, noche, un gigante y el viaje a otras islas. Mezcla escenas grabadas dentro del juego con planos preparados y vasijas griegas animadas. El hambriento y el rey aún no están en el juego. Las voces son sintéticas, en español de España, e improvisan sobre un guion base.",
+   "pregunta": "¿Suenan las voces a personas que lo están viviendo? ¿Cuál convence menos?",
+   "estado": "propuesto",
+   "carpeta": "2026-12-30-trailer-mas-mundo",
+   "video": "https://raw.githubusercontent.com/alvariitoSW/Bot-travian/main/nosala-videos/2026-12-30-trailer-mas-mundo/video.mp4",
+   "portada": "https://raw.githubusercontent.com/alvariitoSW/Bot-travian/main/nosala-videos/2026-12-30-trailer-mas-mundo/portada.jpg",
+   "fotos": [
+    "https://raw.githubusercontent.com/alvariitoSW/Bot-travian/main/nosala-videos/2026-12-30-trailer-mas-mundo/f1.jpg",
+    "https://raw.githubusercontent.com/alvariitoSW/Bot-travian/main/nosala-videos/2026-12-30-trailer-mas-mundo/f2.jpg",
+    "https://raw.githubusercontent.com/alvariitoSW/Bot-travian/main/nosala-videos/2026-12-30-trailer-mas-mundo/f3.jpg",
+    "https://raw.githubusercontent.com/alvariitoSW/Bot-travian/main/nosala-videos/2026-12-30-trailer-mas-mundo/f4.jpg",
+    "https://raw.githubusercontent.com/alvariitoSW/Bot-travian/main/nosala-videos/2026-12-30-trailer-mas-mundo/f5.jpg",
+    "https://raw.githubusercontent.com/alvariitoSW/Bot-travian/main/nosala-videos/2026-12-30-trailer-mas-mundo/f6.jpg",
+    "https://raw.githubusercontent.com/alvariitoSW/Bot-travian/main/nosala-videos/2026-12-30-trailer-mas-mundo/f7.jpg"
+   ]
+  }
+ ]
+}

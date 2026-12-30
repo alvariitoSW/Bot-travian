@@ -1,0 +1,130 @@
+[
+{
+"id": "g_c_quien",
+"p": "cic",
+"t": "¿Quién hay ahí?",
+"ex": 0.7,
+"n": 6,
+"min": 4
+},
+{
+"id": "g_c_carnero",
+"p": "cic",
+"t": "¿Carnero? ¿Eres tú?",
+"ex": 0.6,
+"n": 6,
+"min": 4
+},
+{
+"id": "g_c_tuno",
+"p": "cic",
+"t": "¡Tú no eres mi carnero!",
+"ex": 0.9,
+"n": 6,
+"min": 4
+},
+{
+"id": "g_c_nadie",
+"p": "cic",
+"t": "¿Nadie?",
+"ex": 0.6,
+"n": 6,
+"min": 4
+},
+{
+"id": "g_c_ronda",
+"p": "cic",
+"t": "Carnero mío.",
+"ex": 0.4,
+"n": 6,
+"min": 4
+},
+{
+"id": "g_o_fin",
+"p": "ora",
+"t": "Nadie sale de Nosala.",
+"ex": 0.4,
+"n": 6,
+"min": 4
+},
+{
+"id": "g_v1",
+"p": "vie",
+"t": "Hazme sitio, hijo.",
+"ex": 0.6,
+"n": 6,
+"min": 4
+},
+{
+"id": "g_v2",
+"p": "vie",
+"t": "Un hombre se metió en la cueva de un gigante. El gigante tenía un solo ojo, y un rebaño.",
+"ex": 0.6,
+"n": 6,
+"min": 4
+},
+{
+"id": "g_v3",
+"p": "vie",
+"t": "¿Quién eres tú?, preguntó el gigante. Y Odiseo, que era muy listo, le dijo: Nadie.",
+"ex": 0.6,
+"n": 6,
+"min": 4
+},
+{
+"id": "g_v4",
+"p": "vie",
+"t": "Esa noche, le quemaron el ojo con una estaca.",
+"ex": 0.6,
+"n": 6,
+"min": 4
+},
+{
+"id": "g_v5",
+"p": "vie",
+"t": "Gritó: ¡Nadie me mata! Y nadie fue a ayudarle.",
+"ex": 0.7,
+"n": 6,
+"min": 4
+},
+{
+"id": "g_v6",
+"p": "vie",
+"t": "Se escaparon agarrados a la tripa de los carneros. Él los iba palpando, uno por uno.",
+"ex": 0.6,
+"n": 6,
+"min": 4
+},
+{
+"id": "g_v7",
+"p": "vie",
+"t": "Al más grande le dijo: carnero mío, ¿por qué hoy sales el último?",
+"ex": 0.6,
+"n": 6,
+"min": 4
+},
+{
+"id": "g_v8",
+"p": "vie",
+"t": "Desde entonces no ve. Pero oye.",
+"ex": 0.6,
+"n": 6,
+"min": 4
+},
+{
+"id": "g_s_nadie",
+"p": "ep",
+"t": "Nadie.",
+"ex": 0.4,
+"n": 6,
+"min": 4
+},
+{
+"id": "g_k_grita",
+"p": "tor",
+"t": "¡Nadie! ¡Nadie!",
+"ex": 1.0,
+"n": 6,
+"min": 4
+}
+]

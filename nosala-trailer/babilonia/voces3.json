@@ -1,0 +1,162 @@
+[
+{
+"f": "b_s1.wav",
+"en": "b1",
+"t": 4.2,
+"g": -5,
+"hi": 620,
+"sala": "nave",
+"gs": -3
+},
+{
+"f": "b_s1.wav",
+"en": "b5",
+"t": 4.0,
+"g": -10,
+"hi": 480,
+"sala": "nave",
+"gs": -2
+},
+{
+"f": "x_e1.wav",
+"en": "b2",
+"t": -0.15,
+"g": 1,
+"sala": "sala",
+"gs": -19,
+"cerca": 0.35
+},
+{
+"f": "b_e2.wav",
+"en": "b5",
+"t": 2.1,
+"g": 3,
+"sala": "sala",
+"gs": -19,
+"cerca": 0.35
+},
+{
+"f": "b_v1.wav",
+"en": "pal",
+"t": -0.2,
+"g": 1,
+"sala": "sala",
+"gs": -18,
+"cerca": 0.2
+},
+{
+"f": "b_v2.wav",
+"en": "pal",
+"t": 8.4,
+"g": 1,
+"sala": "sala",
+"gs": -18,
+"cerca": 0.2
+},
+{
+"f": "b_a1.wav",
+"en": "p4",
+"t": 1.4,
+"sala": "sala",
+"gs": -24,
+"cerca": 0.3
+},
+{
+"f": "b_a2.wav",
+"en": "p5a",
+"t": -0.5,
+"g": 1,
+"sala": "sala",
+"gs": -24,
+"cerca": 0.3
+},
+{
+"f": "b_a3.wav",
+"en": "p5a",
+"t": 5.45,
+"g": 1,
+"sala": "sala",
+"gs": -24,
+"cerca": 0.3
+},
+{
+"f": "b_e3.wav",
+"en": "p6a",
+"t": 0.9,
+"g": 2.5,
+"sala": "sala",
+"gs": -24,
+"cerca": 0.35
+},
+{
+"f": "b_e4.wav",
+"en": "r1",
+"t": 0.6,
+"g": 6,
+"sala": "nave",
+"gs": -8,
+"cerca": 0.3
+},
+{
+"f": "b_a3.wav",
+"en": "p5b",
+"t": 0.7,
+"g": 1,
+"sala": "sala",
+"gs": -24,
+"cerca": 0.3
+},
+{
+"f": "b_e5.wav",
+"en": "p6b",
+"t": 0.8,
+"g": 1,
+"sala": "sala",
+"gs": -24,
+"cerca": 0.35
+},
+{
+"f": "b_e6.wav",
+"en": "r2",
+"t": 2.7,
+"g": 6,
+"sala": "nave",
+"gs": -8,
+"cerca": 0.3
+},
+{
+"f": "b_a3.wav",
+"en": "p5c",
+"t": 1.0,
+"sala": "sala",
+"gs": -24,
+"cerca": 0.3
+},
+{
+"f": "b_e7.wav",
+"en": "p6c",
+"t": 3.3,
+"g": 1,
+"sala": "sala",
+"gs": -24,
+"cerca": 0.35
+},
+{
+"f": "x_a4.wav",
+"en": "p5d",
+"t": 0.1,
+"g": 1,
+"sala": "sala",
+"gs": -24,
+"cerca": 0.3
+},
+{
+"f": "b_e8.wav",
+"en": "b7",
+"t": 1.8,
+"g": 4,
+"sala": "sala",
+"gs": -16,
+"cerca": 0.35
+}
+]

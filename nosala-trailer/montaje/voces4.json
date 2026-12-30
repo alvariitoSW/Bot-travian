@@ -1,0 +1,214 @@
+[
+{
+"f": "quien.wav",
+"en": "t1",
+"t": 1.35,
+"sala": "gruta",
+"gs": -10,
+"g": 1
+},
+{
+"f": "nadie.wav",
+"en": "t1",
+"t": 3.0,
+"g": 2,
+"sala": "gruta",
+"gs": -10
+},
+{
+"f": "agarrate.wav",
+"en": "t2",
+"t": 0.95,
+"g": 2,
+"sala": "gruta",
+"gs": -10
+},
+{
+"f": "ora.wav",
+"en": "t3",
+"t": 1.7,
+"g": -2.5,
+"sala": "nave",
+"gs": -6,
+"cerca": 0.5
+},
+{
+"f": "ep1.wav",
+"en": "d1",
+"t": 3.95,
+"sala": "sala",
+"gs": -22,
+"cerca": 0.3
+},
+{
+"f": "ep2.wav",
+"en": "l1",
+"t": 1.5,
+"sala": "sala",
+"gs": -22,
+"cerca": 0.3
+},
+{
+"f": "ep3.wav",
+"en": "d2",
+"t": 0.9,
+"sala": "sala",
+"gs": -22,
+"cerca": 0.3
+},
+{
+"f": "ep4.wav",
+"en": "j1",
+"t": 0.9,
+"sala": "sala",
+"gs": -22,
+"cerca": 0.3
+},
+{
+"f": "ep6.wav",
+"en": "j5",
+"t": 1.5,
+"sala": "sala",
+"gs": -22,
+"cerca": 0.3
+},
+{
+"f": "vie1.wav",
+"en": "vas",
+"t": 0.7,
+"sala": "gruta",
+"gs": -15,
+"g": 1,
+"cerca": 0.3
+},
+{
+"f": "vie2a.wav",
+"en": "vas",
+"t": 4.3,
+"sala": "gruta",
+"gs": -15,
+"g": 1,
+"cerca": 0.3
+},
+{
+"f": "vie2b.wav",
+"en": "vas",
+"t": 8.45,
+"sala": "gruta",
+"gs": -15,
+"g": 1,
+"cerca": 0.3
+},
+{
+"f": "ep7.wav",
+"en": "n1",
+"t": 1.4,
+"sala": "sala",
+"gs": -20,
+"cerca": 0.3
+},
+{
+"f": "ep8.wav",
+"en": "n3",
+"t": 0.8,
+"sala": "sala",
+"gs": -20,
+"cerca": 0.3
+},
+{
+"f": "ep9.wav",
+"en": "n4",
+"t": 1.0,
+"sala": "sala",
+"gs": -20,
+"cerca": 0.3
+},
+{
+"f": "llama.wav",
+"en": "n3",
+"t": 2.9,
+"g": -11,
+"sala": "nave",
+"gs": 0,
+"lo": 280,
+"pan": -0.7
+},
+{
+"f": "llama.wav",
+"en": "n4",
+"t": 2.9,
+"g": -9,
+"sala": "nave",
+"gs": 0,
+"lo": 280,
+"pan": 0.7
+},
+{
+"f": "llama.wav",
+"en": "n5",
+"t": 0.3,
+"g": -7,
+"sala": "nave",
+"gs": 0,
+"lo": 280,
+"pan": -0.7
+},
+{
+"f": "llama.wav",
+"en": "n5",
+"t": 1.5,
+"g": -5,
+"sala": "nave",
+"gs": 0,
+"lo": 280,
+"pan": 0.6
+},
+{
+"f": "her1.wav",
+"en": "n7",
+"t": 0.2,
+"sala": "nave",
+"gs": -10,
+"cerca": 0.4
+},
+{
+"f": "her2.wav",
+"en": "n7",
+"t": 2.8,
+"sala": "nave",
+"gs": -10,
+"cerca": 0.4
+},
+{
+"f": "nin.wav",
+"en": "g1",
+"t": 1.6,
+"g": -1,
+"sala": "sala",
+"gs": -26
+},
+{
+"f": "ep10.wav",
+"en": "h2",
+"t": 0.45,
+"sala": "sala",
+"gs": -20,
+"cerca": 0.3
+},
+{
+"f": "ep11.wav",
+"en": "h1",
+"t": 0.15,
+"sala": "sala",
+"gs": -20,
+"cerca": 0.3,
+"g": 2
+},
+{
+"f": "fin.wav",
+"en": "fin",
+"t": 0.9,
+"sala": "nave",
+"gs": -8
+}
+]

@@ -4,6 +4,21 @@
 (function (root) {
   'use strict';
   const NOVEDADES = [
+    { v: 232, fecha: '30/12/2026', cosas: [
+      'Movimientos desde personas grabadas, el método y encargos para otras IA.'] },
+    { v: 231, fecha: '30/12/2026', cosas: [
+      'Vídeos de Nosala: tráiler «Más mundo» ligero, fotos y lista para HERACLEA.',
+      'Tráiler «Más mundo»: voces improvisadas y montaje final.',
+      'Tráiler «Más mundo»: rodaje, vasijas, música y montaje.',
+      'Tráiler de Nosala: voces con drama, elegidas por emoción medida.',
+      'Tráiler de Nosala: voces de España actuadas, con reparto.',
+      'Tráiler y Babilonia de Nosala: voces en español de España con acento griego.'] },
+    { v: 230, fecha: '30/12/2026', cosas: [
+      'La caída no se toca, los pies se posan al sentarse y los dos van a la par.',
+      'Suelo, capa y tirones tras el examen de la anatomía.',
+      'Anatomía, choques, prueba del cuerpo y copia suelta para otras IA.',
+      'Laboratorio del soldado: comparar de cerca, noche más clara y nada que lo tape.',
+      'Laboratorio del soldado.'] },
     { v: 229, fecha: '30/12/2026', cosas: [
       'Nosala: el juego ya sabe qué música toca en cada parte: camino de día, cueva de noche, hoguera junto al fuego, y silencio cuando algo te acecha.'] },
     { v: 228, fecha: '30/12/2026', cosas: [
