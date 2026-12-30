@@ -1,7 +1,7 @@
 // La isla grande con su aspecto: qué se carga y en qué orden. El suelo por niveles es suelo.js; la hierba que se recicla, pradera.js; la luz y los materiales, aspecto.js; la peña, pena.js; lo puesto (pozo, hitos, bloques), puesto.js; la ciudad, ciudad.js.
 // Da lo mismo que isla-gris.js y loma.js, para que un capítulo no note la diferencia. ?gris enseña la de antes.
 import * as T from 'three';import {cl,ss,lp,usa} from './terreno.js';import {abreIsla,mapas,suelo,suelo_v,lejanas} from './suelo.js';import {pradera,mata,pluma} from './pradera.js';import * as N from './isla-mas.js';import {VIE,ARB} from './isla.js';import {arbol} from './arbol.js';import {hojas} from './hojas.js';import {aspecto,HORAS} from './aspecto.js';
-const HUNDE=`{vec2 d=(w.xz-vec2(${N.PENA.map(v=>v.toFixed(1))}))/vec2(1.12,1.);if(dot(d,d)<1300.){vec2 n=textureLod(tN,uvN(w.xz),0.).xy*2.-1.;w.y-=2.6*smoothstep(.62,.86,length(n));}}`;
+const HUNDE=`{vec2 d=(w.xz-vec2(${N.PENA.map(v=>v.toFixed(1))}))/vec2(1.12,1.);if(dot(d,d)<1300.){vec2 n=textureLod(tN,uvN(w.xz),0.).xy*2.-1.;w.y-=2.6*smoothstep(.62,.86,length(n));}d=w.xz-vec2(135.,86.);if(dot(d,d)<330.){vec2 n=textureLod(tN,uvN(w.xz),0.).xy*2.-1.;w.y-=1.2*smoothstep(.60,.80,length(n));}}`;
 const V=T.Vector3,{hypot,exp,min,max}=Math,PIDE=()=>new URLSearchParams(globalThis.location?.search||'');
 export const LOSAS=['tie_n','yer_n','roc_n','arn_n','cor_n'];
 export const isla=({calidad=1,hora=PIDE().get('hora'),lee}={})=>Object.assign(async X=>{const{piel,r,e,cam,D:D_,U,X:Tx,pintor,prep,sueltos,soldado,sol,clave,hemi,avisa}=X;if(!HORAS[hora])hora='tarde';const mar_={};let t1=performance.now();const reloj=k=>{const t=performance.now();mar_[k]=Math.round(t-t1);t1=t};

@@ -52,7 +52,7 @@ vec3 cieloB(vec3 d){float h=max(d.y,0.),s=max(dot(d,L),0.);vec3 c=mix(hor(d),hA,
 float turbio(float l,float y){return 1.-exp(-(bru.x+bru.y*exp(-max(0.,y)*bru.z))*max(0.,l-14.));}
 vec3 aire(vec3 c,vec3 w){vec3 d=w-cameraPosition;float l=length(d);return mix(c,hor(d)*(.86+.14*smoothstep(-.3,.0,d.y/l)),turbio(l,(w.y+cameraPosition.y)*.5)*.965);}
 // lo que recibe una cara: cielo, rebote del suelo y sol
-/* lo que mira de frente a un sol bajo no se quema */float hombro(float x){return x*(1.42-.72*x);}vec3 baña(vec3 N,float so,float ao){return cCie*(.45+.55*N.y)*ao*(1.55-.55*so)+cReb*(1.-N.y)*1.3*ao+cSol*so*hombro(max(dot(N,L)*.92+.08,0.));}
+/* lo que mira de frente a un sol bajo no se quema */float hombro(float x){return x*(1.42-.72*x);}vec3 baña(vec3 N,float so,float ao){return cCie*(.45+.55*N.y)*ao*(1.55-.55*so)+cReb*min(1.-N.y,1.1)*1.25*ao+cSol*so*hombro(max(dot(N,L)*.92+.08,0.));}
 // color de la hierba a la altura v (0 raíz, 1 punta)
 vec3 hierba(vec2 P,float al,float v,float az,float so,float ra,vec3 w){vec3 vd=normalize(w-cameraPosition);float tr=pow(max(dot(vd,L),0.),3.);
  vec3 ra1=mix(vec3(.105,.140,.036),vec3(.020,.052,.046),smoothstep(.25,1.,al)),me=mix(vec3(.105,.155,.034),vec3(.150,.175,.075),al),pu=mix(vec3(.36,.30,.072),vec3(.52,.43,.20),al);
@@ -86,7 +86,7 @@ vec3 suelo(vec3 w,vec2 rn){vec2 P=w.xz,V9=vec2(-VI.y,VI.x);wx_=dFdx(w);wy_=dFdy(
  // calvas: donde la hierba ralea asoma la tierra
  float cal=smoothstep(-.22,-.62,g+(n1-.5)*.55+(n4-.5)*.25)*lla*(1.-.5*ola(P)*step(436.,P.x)),pel=smoothstep(24.,12.,length((P-vec2(330.,-30.))*vec2(.86,1.))+(n2-.5)*14.)*step(38.,w.y);vec3 o=vec3(0.),l1=baña(N,so,ao);
  ve*=1.-pel*.75*smoothstep(.35,.62,n2*.6+n1*.4);float suel=max(max(max(ca,cal),max(pie,are)),lla*(1.-ve));
- if(lla<.99){float h;vec3 Nr=N,c=roca(w,wx_,wy_,Nr,ds,h);o=c*baña(Nr,so,ao)*(1.-.0*h);o*=mix(.42,1.,smoothstep(.1,1.1,w.y+n1*.6-.3));} // roca
+ if(lla<.99){float h;vec3 Nr=N,c=roca(w,wx_,wy_,Nr,ds,h);o=c*baña(Nr,so*smoothstep(-.12,.15,dot(N,L)),ao);/* de espaldas al sol, ni un canto se enciende */o*=mix(.42,1.,smoothstep(.1,1.1,w.y+n1*.6-.3));} // roca
  if(suel>.005){ // lo que no tiene hierba: tierra pisada, polvo, limo y canto, piedra lavada, arena. La misma losa de cerca para todo
   vec3 ti=mix(vec3(.40,.245,.15),vec3(.55,.37,.23),n1)*(.78+.3*n2)*(.70+.60*n4);ti=mix(ti,vec3(.62,.50,.38),smoothstep(.52,.74,T3(vec2(.9,0.),vec2(0.,.9),vec2(0.),P).g)*.22);
   vec3 ri=mix(vec3(.30,.235,.18),vec3(.55,.455,.35),smoothstep(.34,.66,n2*.4+n1*.6))*(.70+.50*n4);ri=mix(ri,vec3(.215,.185,.150),smoothstep(.54,.64,texture2D(tL,P*vec2(.09,.05)+.6).g)*.75);ti=mix(ti,ri,pie);
