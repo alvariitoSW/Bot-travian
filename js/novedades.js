@@ -4,6 +4,13 @@
 (function (root) {
   'use strict';
   const NOVEDADES = [
+    { v: 227, fecha: '30/12/2026', cosas: [
+      'Nosala: el soldado tiene cuerpo nuevo. Cara con barba, brazos con venas, manos con dedos y pies descalzos; sale del mar mojado y se seca al sol, y de noche agarra de verdad la antorcha y el arco. La armadura ya se pone y se quita por piezas.',
+      'Nosala: los pasos son grabaciones de verdad y cambian con el suelo: arena, arena mojada, tierra, camino, hierba, roca, madera, agua y barro. Van de fondo; de noche suben si el cíclope está cerca para oírte.',
+      'Nosala: se puede esprintar, a fondo con el pulgar o con Espacio. Dura nueve segundos y se oye de lejos.',
+      'Nosala: la noche de tormenta. Sale cuando el mar te devuelve a la isla; cuando truena, él no te oye.',
+      'Nosala: lo que sirve brilla un momento en el suelo cuando te paras, y dos dibujos pequeños recuerdan cómo agacharse y cómo abrir la capa.',
+      'Nosala: al ver al cíclope dormido se entiende qué es, cuándo despierta y a qué le tiene miedo.'] },
     { v: 226, fecha: '30/12/2026', cosas: [
       'Nosala: las voces habladas quedan apagadas hasta tener unas que suenen a español de España. Todo lo que se dice sale escrito, y el cíclope resuella y gruñe.',
       'Nosala: el camino, la hierba, la corteza, la roca y la arena tienen detalle de cerca, y los móviles con fuerza dibujan más nítido.',
