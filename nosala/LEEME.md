@@ -17,6 +17,8 @@ Juego de supervivencia en una isla, 325 a. C. (nombre y punto de partida: Arrian
 | `cap-vivir.js`, `refugio.js`, `vela.js`, `brazos-pie.js`, `aguante.js` | «Vivir en la playa»: un capítulo suelto, sin final y con su propia partida. Días y noches, el refugio de tres varas, cuerda y vela, y el cuerpo, que se nota en él y no en barras |
 | `tapa.js` | Lo que se ve y se oye si hay que esperar: nunca negro mudo ni barra. Cada capítulo dice la suya en `capitulos.js` (`tapa`, y `mientras` si no tiene `linea`) |
 | `cambio.js`, `atrezo.js` | Un solo motor para toda la partida: el sitio que viene se hace a raciones de 4 ms mientras se juega, y el que se deja se suelta. Una espera dentro de un sitio va siempre por `cede.a(...)`. También las hojas pintadas (`hojas.js`: `await pausa(x,cede)` cada pocos trazos) y el pasto. Lo que un capítulo cree y lleve dibujante propio (el viento que guía) va además en su `atrezo` |
+| `nosala.js` → `pista(clave,dedo,tecla,vale)` | Cada cosa se explica una vez. `vale` dice hasta cuándo es verdad: si ya te has agachado, la frase «agacharte» se quita. Lo que echado no se puede hacer no se propone |
+| `loma.js` → `vB`, `chico` | `vB`: la hierba corta, de lejos, se ensancha para que las laderas no se queden peladas. `chico`: en cualquier móvil, el suelo y las briznas llevan menos esquinas |
 | `mapas.js`, `horno/sitios/hornea.mjs` | Alturas, hierba y camino de la loma y la cala, ya hechos (`datos/loma.bin`, `datos/cala.bin`). Si se tocan `isla.js`, `cala.js` o `terreno.js`, se vuelve a hornear |
 | `juego.js`, `index.html` | La página: mide y, si llega, deja andar |
 | `datos/` | Lo horneado: mallas aligeradas, movimientos, capa y texturas |
