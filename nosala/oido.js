@@ -5,11 +5,11 @@ const SIN={quien:['aliento',1.35,1.3],carnero:['aliento',1.15,1.1],tuno:['rugido
 export function oido(so,M,P){const SR=24000,lz=so.R??=so.suma(ruidos(SR),SR),luego=[];let tL=0,gr=0,susto=0,ac=null,ta=0;
  const en=(n,o,k={})=>{if(!HABLAN&&n in SIN){const q=SIN[n];if(!q)return;n=q[0];k={tono:q[1],vol:q[2],...k}}return so.pon(n,o?{x:o.x,y:o.y??alt(o.x,o.z)+1,z:o.z,...k}:k)},cab=()=>P.N.cabeza(),de=(s,f)=>luego.push([s,f]);
  const A={
-  pisada:q=>en('pisada',q,{vol:q.v>3?1.25:q.v>1?.9:.6,tono:q.v>3?1.12:1}),para:()=>{en('aliento',cab(),{vol:.8});if(random()<.6)de(.5,()=>en('lengua',cab()))},
+  pisada:q=>en('pisada',q,{vol:(q.v>3?1.25:q.v>1?.9:.6)*(q.calla?.22:1),tono:q.v>3?1.12:1}),para:()=>{en('aliento',cab(),{vol:.8});if(random()<.6)de(.5,()=>en('lengua',cab()))},
   pregunta:()=>de(.35,()=>en('quien',cab())),carnero:q=>de(.9,()=>en(q.n>1?'aliento':'carnero',cab())),harto:()=>en('tuno',cab()),
   nadie:q=>{en('nadie',null);if(q.n===1)de(1.25,()=>en('nadie_e',cab()))},ruge:()=>{const h=P.N.t<tuno?0:1;if(h)en('rugido',cab());susto=1},
   golpe:q=>{en('mazazo',q,{vol:q.n==='machaca'?1.2:.7,tono:q.n==='machaca'?1:1.2});susto=1},impacto:q=>{en('mazazo',q);en('piedra',q,{vol:.7,tono:.6});susto=1},roca:()=>en('aliento',cab(),{tono:.9}),lanza:()=>{en('dolor',cab(),{tono:.8,vol:.8});en('zumba',cab(),{tono:.8})},
-  herida:q=>{en('herida',null);de(.45,()=>en('cae',q))},diana:q=>{en('carne',q);en('dolor',cab(),{tono:q.ca?1.1:1})},rebota:q=>{en('madera',q);en('aliento',cab())},toca:()=>{en('rasca',null,{vol:3});en('dolor',cab(),{vol:.5,tono:.85})},
+  herida:q=>{en('herida',null);de(.45,()=>en('cae',q))},diana:q=>{en('carne',q,{vol:q.fuerte?1.35:.8,tono:q.fuerte?.9:1.15});if(q.fuerte)en('dolor',cab(),{tono:1.1})},arranca:q=>{en('carne',q,{vol:.6,tono:1.4});en('dolor',cab(),{vol:.7,tono:.9})},cae_flecha:q=>en('madera',q,{vol:.5,tono:1.3}),huye_herido:()=>{en('dolor',cab(),{tono:.78});susto=1},acecha:()=>de(.8,()=>en('aliento',cab(),{vol:.45,tono:.85})),salta:()=>{en('rugido',cab(),{tono:1.3,vol:.9});susto=1},rebota:q=>{en('madera',q);en('aliento',cab())},toca:()=>{en('rasca',null,{vol:3});en('dolor',cab(),{vol:.5,tono:.85})},
   silba:()=>en('silbo',null),tira:()=>en('zumba',null,{vol:.14,tono:1.9}),piedra:q=>en('piedra',q,{vol:.8}),clava:q=>en('clava',q),cuerda:()=>en('cuerda',null),jadeo:()=>en('jadeo',null,{vol:.34,tono:1.12}),suelta_aire:()=>en('jadeo',null,{vol:.55,tono:1.05}),
   coge:q=>{if(q.q==='arco')en('conchas',null);else if(q.q==='fuego'||q.q==='tea')en('tizon',null);else en('coge',null)},prende:()=>en('llamarada',null),apaga:q=>en('apaga',q),clava_tea:q=>{en('suelta',q,{vol:.6})},
   quema:q=>{en('llamarada',q,{vol:.8});en('dolor',cab(),{tono:1.12});susto=1},harto_fuego:()=>en('rugido',cab(),{tono:1.15,vol:.7}),saca:()=>en('madera',null),guarda:()=>en('madera',null,{tono:.85}),sienta:()=>de(.9,()=>en('suelta',null,{vol:.4})),
@@ -24,6 +24,6 @@ export function oido(so,M,P){const SR=24000,lz=so.R??=so.suma(ruidos(SR),SR),lue
    const p=M.cam.position,d=hypot(C.x-J.x,C.z-J.z),fr=N.frente(p.x,p.z),b=M.borde(p.x,p.z);so.oyente(p.x,p.y,p.z,cam.yaw);let F=null,fd=1e9;for(const q of N.fuegos()){const e=hypot(q.x-p.x,q.z-p.z)-(q.tipo==='hoguera'?2:0);if(e<fd){fd=e;F=q}}
    so.ambiente({fuego:F?(F.tipo==='hoguera'?.72:.34):0,...(F?{fx:F.x,fy:alt(F.x,F.z)+(F.tipo==='mano'?1.5:.4),fz:F.z}:{}),dia:0,alba:0,nube:0,mar:lp(.46,.10,ss(4,45,b)),viento:.10+.85*fr,tension:N.fin?0:cl(N.tension*1.05-.12)});
    // los grillos callan cuando anda cerca o ha pasado algo gordo
-   susto=max(0,susto-dt*.16);const g=C.hp<=0?1:cl(ss(15,27,d)*(1-1.6*susto)*(1-.6*fr)*(C.hum==='furia'?.2:1));gr+=(g-gr)*(1-Math.exp(-dt*(g<gr?7:.55)));lz.grillos(gr);
+   susto=max(0,susto-dt*.16);const g=C.hp<=0?1:cl(ss(15,27,d)*(1-1.6*susto)*(1-.6*fr)*(C.hum==='furia'?.2:C.hum==='acecha'?.6*ss(24,34,d):1));gr+=(g-gr)*(1-Math.exp(-dt*(g<gr?7:.55)));lz.grillos(gr);
    // el corazón
    const k=N.fin?0:max(J.vida===1?.55:0,C.hp>0&&C.hum!=='ronda'?ss(20,5,d):C.hp>0?.7*ss(11,4,d):0);if(k>.08&&(tL-=dt)<=0){tL=lp(1.05,.52,k);so.pon('latido',{vol:.5+1.6*k})}}}}

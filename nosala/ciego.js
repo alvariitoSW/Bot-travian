@@ -10,7 +10,9 @@ export const MIEDO={hoguera:8,mano:6.4,suelo:6};
 export const RUIDO={agach:5,anda:14,corre:30,jadeo:10,piedra:24,roca:22,clava:20,cuerda:16,conchas:17,voz:38,silbo:36,grito:26,crepita:8};
 /** segundos de cada gesto suyo y momento del golpe: los mismos que los de datos/ciclope.json (lo vigila la prueba) */
 export const ACTO={oye:[2.5,0],pregunta:[2.6,0],nadie:[3.6,0],ruge:[3,1.04],manotazo:[2.08,1],machaca:[2.2,1.2],coge_roca:[2.4,1],lanza:[1.58,.67],herido:[1.5,.04],cae:[4,2.7],despena:[3.2,0],quema:[1.5,.04]};
-const VEL={anda:1.3,tantea:.78,furia:4.8,huye:2.3},VID=6,ALC=3.7,BR=2.75;
+/** cuánto daño hace una flecha y cuánto tarda en arrancársela. Mientras se la arranca se tapa la cara: otra ahí le da en el brazo. Con cinco seguidas no cae; hay que esperar, o recoger alguna */
+export const HERIDA={cabeza:2,cuerpo:.5,tapado:.3,saca:1.05,cubre:.2,malo:3};
+const VEL={anda:1.3,tantea:.78,furia:4.8,huye:2.3,escapa:3.3},VID=7,ALC=3.7,BR=2.75;
 /** mundo: alt, borde(x,z) metros hasta el acantilado, camino(x,z), mata(x,z) −1..1, racha(x,z) 0..1, CIR [[x,z,r]], ARB, CUR */
 export function ciego({mundo:W,semilla=1,dureza=1,ini=[4,14],arco=null,hoguera=null,aguante:AGU=AGUANTE,aire:AIR=AIRE}={}){
  let s_=(semilla*2654435761)>>>0||1;const az=()=>{s_^=s_<<13;s_>>>=0;s_^=s_>>>17;s_^=s_<<5;s_>>>=0;return s_/4294967296},en=(a,b)=>a+(b-a)*az();
@@ -19,9 +21,9 @@ export function ciego({mundo:W,semilla=1,dureza=1,ini=[4,14],arco=null,hoguera=n
   // el viento: un frente que barre la loma desde el mar, cada tanto
   viento:{s:-150,f:0,sig:4,vel:13},
   j:{x:ini[0],z:ini[1],g:PI,v:0,agach:false,vida:VIDAS,aguante:AGU,jadea:0,tj:0,piedras:2,arco:false,flechas:0,inv:0,caido:0,quieto:0,nadie:0,silbos:0,aire:0,visto:false,tea:0},
-  c:{x:AX-6,z:AZ+9,g:0,v:0,hum:'ronda',acto:null,at:0,hecho:false,clip:'tantea',alarma:0,cree:{x:AX,z:AZ,t:-99,r:9},hp:VID,meta:null,sig:en(6,9),busca:0,punto:0,furia:0,atasco:0,lado:1,oyeK:0,preg:0,silbos:0,barre:0,despues:null,golpes:0,sordo:0,va:[0,0]},
+  c:{x:AX-6,z:AZ+9,g:0,v:0,hum:'ronda',acto:null,at:0,hecho:false,clip:'tantea',alarma:0,cree:{x:AX,z:AZ,t:-99,r:9},hp:VID,meta:null,sig:en(6,9),busca:0,punto:0,furia:0,atasco:0,lado:1,oyeK:0,preg:0,silbos:0,barre:0,despues:null,golpes:0,sordo:0,va:[0,0],duro:0,calla:false,fue:false,hasta:0},
   arco:arco||{x:AX-3.2,z:AZ+4.6,hay:true},
-  cuentas:{oidos:0,dudas:0,furias:0,golpes:0,heridas:0,rocas:0,nadie:0,flechas:0,dianas:0}};
+  cuentas:{oidos:0,dudas:0,furias:0,golpes:0,heridas:0,rocas:0,nadie:0,flechas:0,dianas:0,acechos:0}};
  const J=N.j,C=N.c,V=N.viento,di=(t,o={})=>N.suc.push({t,...o}),dist=(a,b)=>hypot(a.x-b.x,a.z-b.z),hacia=(a,b)=>atan2(b.x-a.x,b.z-a.z);
  // ---- fuego: la hoguera no se acaba en una noche; la antorcha, sí. Lo cegaron con una estaca ardiendo ----
  N.hog=hoguera&&{x:hoguera[0],z:hoguera[1],tipo:'hoguera'};N.tea=null;// N.tea = la antorcha clavada en el suelo {x,z,q}
@@ -74,17 +76,28 @@ export function ciego({mundo:W,semilla=1,dureza=1,ini=[4,14],arco=null,hoguera=n
    C.busca-=dt;if(C.nuevo){C.nuevo=false;C.busca=max(C.busca,en(7,10));C.punto=0}
    if(C.punto===0){const d=anda(dt,C.cree.x,C.cree.z,dist(C,C.cree)>(C.manso?11:5.5)?VEL.anda*(C.manso?.9:1.12):VEL.tantea,{clip:dist(C,C.cree)>(C.manso?11:5.5)?'anda':'tantea'});if(d<2.1||C.atasco>1.4){C.atasco=0;C.punto=1;C.meta=cerca(1.5,4.5)}}
    else{const d=anda(dt,C.meta.x,C.meta.z,VEL.tantea,{clip:'tantea'});if(d<1||C.atasco>1.2){C.atasco=0;C.punto++;C.meta=cerca(2,6);if(C.punto%2===0){acto(C.preg<2&&N.t-(C.tp||-99)>14?(C.preg++,C.tp=N.t,di('pregunta'),'pregunta'):'oye',{});return}}}
-   palpa();if(C.busca<=0){C.manso=false;C.alarma=.2;humor('ronda');C.sig=en(3,6);ronda()}},
+   palpa();if(C.busca<=0){const m=C.manso;C.manso=false;C.alarma=.2;if(!m&&az()<.6){aparta(6.5,11);return}humor('ronda');C.sig=en(3,6);ronda()}},
+  // hace como que se va: anda unos pasos, se planta y calla. Si vuelves a sonar, viene despacio y sin ruido, y salta de cerca
+  acecha(dt){const d=dist(C,C.cree),viejo=N.t-C.cree.t,oy=C.nuevo,ya=N.t>C.hasta;C.nuevo=false;// por reloj: mientras escucha no se cuenta aquí
+   if(C.punto===0){const h=C.fue&&C.th<6,q=anda(dt,C.meta.x,C.meta.z,h?VEL.escapa:VEL.anda,{clip:h?'corre':'anda'});palpa();if(C.hum==='acecha'&&(q<1.2||C.atasco>1.3||ya)){C.atasco=0;C.punto=1;C.calla=true;C.hasta=N.t+en(13,19);C.alarma=min(C.alarma,.3);acto('oye',{});di('acecha')}return}
+   if(oy&&/corre|voz|grito|toca/.test(C.cree.tipo)&&C.alarma>.6){d<16?salta():enfada();return}
+   if(C.punto===1){para(dt);if(C.alarma>.5&&viejo<4){C.punto=2;C.hasta=N.t+9}else if(ya){C.calla=false;humor('ronda');C.sig=en(3,6);ronda();return}else acto('oye',{})}
+   else{anda(dt,C.cree.x,C.cree.z,VEL.tantea*1.25,{clip:'tantea'});if(d<6&&viejo<2.5&&C.alarma>.62){salta();return}if(d<1.6||C.atasco>1.4||ya){C.atasco=0;C.punto=1;C.hasta=N.t+en(6,9);C.alarma=min(C.alarma,.4);acto('oye',{})}}
+   palpa()},
   furia(dt){C.furia-=dt;C.nuevo=false;const d=dist(C,C.cree),viejo=N.t-C.cree.t;if(C.furia<=0||viejo>7){C.alarma=.75;humor('busca');C.busca=en(9,13);C.punto=1;C.meta=cerca(1,4);return}
    // de lejos y con el sitio fresco, a veces tira una roca
    if(d>13&&viejo<1.4&&C.puede!==false&&az()<dt*.9){C.puede=false;acto('coge_roca');di('roca');return}
    if(C.corro>0&&(C.rabia=(C.rabia||0)+dt)>4.5&&viejo<4&&d>5.5){C.rabia=0;acto('coge_roca');di('roca');return}
    const m=antes(),dm=dist(C,m);if(C.corro>0){anda(dt,m.x,m.z,VEL.anda*1.5,{});return}if(dm<3.3&&abs(ang(hacia(C,m)-C.g))<.7){acto(d<2.9&&az()<.45?'machaca':'manotazo');return}if(d<1.2){acto('machaca');return}
-   anda(dt,m.x,m.z,VEL.furia,{ciegas:true,clip:'corre'});palpa();if(C.atasco>1){C.atasco=0;acto('manotazo')}},
+   anda(dt,m.x,m.z,VEL.furia*(C.hp<=HERIDA.malo?.84:1),{ciegas:true,clip:'corre'});palpa();if(C.atasco>1){C.atasco=0;acto('manotazo')}},
   muerto(){}};
- const enfada=()=>{C.manso=false;humor('furia');C.furia=en(11,15);C.alarma=1.1;C.puede=true;C.nuevo=false;acto('ruge',{corto:dist(C,C.cree)<20});di('ruge')};
+ /** se aparta de donde cree que estás, entre r0 y r1 metros, para acechar */
+ const aparta=(r0,r1)=>{const a0=hacia(C.cree,C);let m=null;for(let i=0;i<26&&!m;i++){const a=a0+en(-1,1)*(.5+i*.1),r=en(r0,r1),x=C.cree.x+sin(a)*r,z=C.cree.z+cos(a)*r;if(W.borde(x,z)>8&&libre(x,z,1.3))m={x,z}}C.meta=m||{x:C.x,z:C.z};humor('acecha');N.cuentas.acechos++;C.punto=0;C.hasta=N.t+13;C.calla=false;C.nuevo=false;C.manso=false};
+ // de cerca no avisa: ni ruge ni pregunta
+ const salta=()=>{C.calla=false;humor('furia');C.furia=en(7,10);C.alarma=1.1;C.puede=false;C.nuevo=false;di('salta')};
+ const enfada=()=>{C.manso=false;C.calla=false;humor('furia');C.furia=en(11,15);C.alarma=1.1;C.puede=true;C.nuevo=false;acto('ruge',{corto:dist(C,C.cree)<20});di('ruge')};
  // si la mano te toca, ya sabe dónde estás
- const palpa=()=>{if(J.inv>0||J.caido>0)return;const m=N.mano(),d=dist(C,J);if(C.clip==='tantea'&&hypot(m.x-J.x,m.z-J.z)<(N.callado()?.5:.85)||d<(N.callado()?.95:1.25)){C.cree={x:J.x,z:J.z,t:N.t,r:0,tipo:'toca'};C.alarma=1.1;di('toca');if(C.hum!=='furia'){humor('furia');C.furia=en(8,11);C.puede=true}acto('manotazo',{pronto:true})}};
+ const palpa=()=>{if(J.inv>0||J.caido>0)return;const m=N.mano(),d=dist(C,J);if(C.clip==='tantea'&&hypot(m.x-J.x,m.z-J.z)<(N.callado()?.5:.85)||d<(N.callado()?.95:1.25)){C.cree={x:J.x,z:J.z,t:N.t,r:0,tipo:'toca'};C.alarma=1.1;C.calla=false;di('toca');if(C.hum!=='furia'){humor('furia');C.furia=en(8,11);C.puede=true}acto('manotazo',{pronto:true})}};
  // ---- gestos ----
  const G_={
   oye(dt,t){para(dt);if(C.hum!=='ronda')gira(hacia(C,C.cree),.5,dt);if(C.nuevo&&t>.9&&C.hum!=='ronda'){C.nuevo=false;C.acto=null}},
@@ -96,23 +109,26 @@ export function ciego({mundo:W,semilla=1,dureza=1,ini=[4,14],arco=null,hoguera=n
   machaca(dt,t){para(dt);if(t<.7)gira(hacia(C,antes(.4)),1.9,dt);if(!C.hecho&&t>=ACTO.machaca[1]){C.hecho=true;C.sordo=.7;if(!pega('machaca'))C.falla=(C.falla||0)+1;else C.falla=0}},
   coge_roca(dt){para(dt);gira(hacia(C,C.cree),.9,dt)},
   lanza(dt,t){para(dt);gira(hacia(C,C.cree),1.2,dt);if(!C.hecho&&t>=ACTO.lanza[1]){C.hecho=true;const d=dist(C,C.cree);N.cuentas.rocas++;N.vola.push({tipo:'roca',x:C.x+sin(C.g)*1.6,y:W.alt(C.x,C.z)+5,z:C.z+cos(C.g)*1.6,...(()=>{const T=.55+d*.035,x0=C.x+sin(C.g)*1.6,z0=C.z+cos(C.g)*1.6,y0=W.alt(C.x,C.z)+5,y1=W.alt(C.cree.x,C.cree.z);return{vx:(C.cree.x-x0)/T,vz:(C.cree.z-z0)/T,vy:(y1-y0+4.9*T*T)/T}})(),t:0});di('lanza')}},
-  herido(dt){para(dt)},
+  // se arranca lo que lleve clavado y lo tira delante: esa flecha se puede volver a coger
+  herido(dt,t){para(dt);if(!C.hecho&&t>=HERIDA.saca){C.hecho=true;arranca()}},
   // el calor en la cara: retrocede sin volverse, y si detrás no hay suelo, se va por ahí
   quema(dt,t){const f=C.dato.f,a=atan2(C.x-f.x,C.z-f.z),k=2.4*ss(1.4,.2,t)*dt;C.v=0;gira(a+PI,1.2,dt);const X=C.x+sin(a)*k,Z=C.z+cos(a)*k;if(libre(X,Z,.8)){C.x=X;C.z=Z}},
   cae(dt){para(dt)},
   despena(dt,t){C.v=max(C.v,1.2);if(t<.9){C.x+=sin(C.g)*C.v*dt;C.z+=cos(C.g)*C.v*dt}C.vy=(C.vy||0)+(t>.35?9.8*dt:0);C.y0=(C.y0||0)-C.vy*dt}};
+ const arranca=()=>{let n=0;for(const p of N.vola)if(p.fin==='clavada'){const k=N.cabeza(),a=C.g+en(-.6,.6),v=en(1.5,2.6);Object.assign(p,{fin:null,libre:true,t:0,x:k.x,y:k.y-(p.en==='cabeza'?0:1.1),z:k.z,vx:sin(a)*v,vy:1.4,vz:cos(a)*v,pega:0});n++;di('arranca',{x:p.x,y:p.y,z:p.z})}return n};
  const acaba=()=>{const a=C.acto;C.acto=null;if(a==='coge_roca'){acto('lanza');return}if(a==='nadie'){humor('busca');C.busca=en(12,15);C.punto=0;C.alarma=.66;C.manso=true;return}
-  if(a==='cae'||a==='despena'){C.hum='muerto';C.clip='cae';return}if(a==='herido'){// ruge con la primera flecha; con las siguientes ya sabe de dónde vienen, y va
+  if(a==='cae'||a==='despena'){C.hum='muerto';C.clip='cae';return}if(a==='herido'){if(C.hp<=HERIDA.malo&&!C.fue){C.fue=true;di('huye_herido');aparta(16,23);return}// malherido, se aparta a lo oscuro y espera
+   // ruge con la primera flecha; con las siguientes ya sabe de dónde vienen, y va
    if(C.hum==='furia'){C.furia=en(11,15);C.alarma=1.1;C.puede=true;C.nuevo=false}else enfada();return}if(a==='quema'){C.nuevo=false;C.alarma=min(C.alarma,.8);if(C.hum!=='furia'){humor('busca');C.busca=en(5,8);C.punto=1}C.huye=1.8;return}
   if((a==='manotazo'||a==='machaca')&&C.hum==='furia'&&(C.falla||0)>=2&&N.t-C.cree.t>2.5){C.falla=0;C.alarma=.8;humor('busca');C.busca=en(9,12);C.punto=1;C.meta=cerca(1,4)}
   if(a==='pregunta'&&C.hum==='duda'&&C.alarma>.4)C.alarma=max(.3,C.alarma-.12)};
  // ---- lo que vuela: piedras, flechas y rocas ----
  const cab=()=>{const e=C.clip==='cae'?0:1;return{x:C.x+sin(C.g)*1.45*e,y:W.alt(C.x,C.z)+(C.acto==='ruge'?4.3:3.75),z:C.z+cos(C.g)*1.45*e}};N.cabeza=cab;
  const vuela=dt=>{for(const p of N.vola){if(p.fin)continue;p.t+=dt;const n=max(1,Math.ceil(dt*hypot(p.vx,p.vy,p.vz)/.35)),h=dt/n;for(let i=0;i<n&&!p.fin;i++){p.vy-=9.8*h;p.x+=p.vx*h;p.y+=p.vy*h;p.z+=p.vz*h;
-   if(p.tipo!=='roca'&&C.hp>0&&C.acto!=='despena'){const k=N.cabeza(),dc=hypot(p.x-k.x,p.y-k.y,p.z-k.z),dy=p.y-W.alt(C.x,C.z),dx=hypot(p.x-C.x-sin(C.g)*.5*ss(1.5,3.6,dy),p.z-C.z-cos(C.g)*.5*ss(1.5,3.6,dy));if(dc<.62||dy>.1&&dy<3.9&&dx<lp(.7,1.15,ss(1,2.6,dy))){const ca=dc<.62;p.fin=p.tipo==='flecha'?'clavada':'rebota';
-     if(p.tipo==='flecha'){N.cuentas.dianas++;p.en=ca?'cabeza':'cuerpo';C.hp-=ca?2:.6;di('diana',{x:p.x,y:p.y,z:p.z,ca});const e=dist(C,J)*.13,a=en(-PI,PI);C.cree={x:J.x+sin(a)*e,z:J.z+cos(a)*e,t:N.t,r:e,tipo:'grito'};if(C.hp<=0){C.hum='furia';acto('cae');N.fin='mata';N.tfin=N.t;di('fin',{f:'mata'})}else if(C.acto!=='herido'){acto('herido');di('herido')}}
+   if(p.tipo!=='roca'&&!p.libre&&C.hp>0&&C.acto!=='despena'){const k=N.cabeza(),dc=hypot(p.x-k.x,p.y-k.y,p.z-k.z),dy=p.y-W.alt(C.x,C.z),dx=hypot(p.x-C.x-sin(C.g)*.5*ss(1.5,3.6,dy),p.z-C.z-cos(C.g)*.5*ss(1.5,3.6,dy));if(dc<.62||dy>.1&&dy<3.9&&dx<lp(.7,1.15,ss(1,2.6,dy))){const ca=dc<.62;p.fin=p.tipo==='flecha'?'clavada':'rebota';
+     if(p.tipo==='flecha'){N.cuentas.dianas++;p.en=ca?'cabeza':'cuerpo';const du=C.duro>0,va=C.hum==='furia'&&(C.v>2.2||C.acto&&C.acto!=='ruge');C.hp-=du?HERIDA.tapado:ca?HERIDA.cabeza:HERIDA.cuerpo;di('diana',{x:p.x,y:p.y,z:p.z,ca,fuerte:ca&&!du,vx:p.vx,vz:p.vz});const e=dist(C,J)*.13,a=en(-PI,PI);C.cree={x:J.x+sin(a)*e,z:J.z+cos(a)*e,t:N.t,r:e,tipo:'grito'};if(C.hp<=0){C.hum='furia';acto('cae');N.fin='mata';N.tfin=N.t;di('fin',{f:'mata'})}/* lanzado no lo para una flecha en el pecho; en la cabeza, sí */else if(ca?!du:C.acto!=='herido'&&!du&&(!va||C.hp<=HERIDA.malo&&!C.fue)){C.calla=false;C.duro=ACTO.herido[0]+HERIDA.cubre;acto('herido');di('herido')}}
      else{C.cree={x:p.x0,z:p.z0,t:N.t,r:2,tipo:'grito'};C.alarma=max(C.alarma,.9);di('rebota',{x:p.x,y:p.y,z:p.z})}break}}
-   const y=W.alt(p.x,p.z);if(p.y<=y){p.y=y;p.fin='suelo';if(W.borde(p.x,p.z)<-2)break;if(p.tipo==='roca'){di('impacto',{x:p.x,z:p.z});N.ondas.push({x:p.x,z:p.z,R:14,t:N.t,tipo:'roca'});if(!N.fin&&J.inv<=0&&hypot(p.x-J.x,p.z-J.z)<1.9)duele(2,hacia(p,J),'roca')}else{di(p.tipo==='piedra'?'piedra':'clava',{x:p.x,y,z:p.z});suena(p.x,p.z,p.tipo==='piedra'?RUIDO.piedra:RUIDO.clava*.7,p.tipo==='piedra'?'piedra':'clava');if(p.tipo==='flecha')N.puestas.push({x:p.x,z:p.z,hay:true})}}}}
+   const y=W.alt(p.x,p.z);if(p.y<=y){p.y=y;p.fin='suelo';if(W.borde(p.x,p.z)<-2)break;if(p.libre){N.puestas.push({x:p.x,z:p.z,hay:true});di('cae_flecha',{x:p.x,y,z:p.z});break}if(p.tipo==='roca'){di('impacto',{x:p.x,z:p.z});N.ondas.push({x:p.x,z:p.z,R:14,t:N.t,tipo:'roca'});if(!N.fin&&J.inv<=0&&hypot(p.x-J.x,p.z-J.z)<1.9)duele(2,hacia(p,J),'roca')}else{di(p.tipo==='piedra'?'piedra':'clava',{x:p.x,y,z:p.z});suena(p.x,p.z,p.tipo==='piedra'?RUIDO.piedra:RUIDO.clava*.7,p.tipo==='piedra'?'piedra':'clava');if(p.tipo==='flecha')N.puestas.push({x:p.x,z:p.z,hay:true})}}}}
   N.vola=N.vola.filter(p=>!p.fin||p.fin==='clavada')};
  // ---- lo que hace el soldado (la página le dice dónde está; la marcha, el cuerpo) ----
  /** un pie en el suelo: v en m/s */
@@ -144,7 +160,7 @@ export function ciego({mundo:W,semilla=1,dureza=1,ini=[4,14],arco=null,hoguera=n
   if(J.tea>0){J.tea-=dt*(1+1.2*racha(J.x,J.z));if((N.tcr=(N.tcr||0)-dt)<=0){N.tcr=en(1.1,2.2);suena(J.x,J.z,RUIDO.crepita,'crepita')}if(J.tea<=0){J.tea=0;di('apaga',{x:J.x,z:J.z})}}if(N.tea&&(N.tea.q-=dt*(1+1.2*racha(N.tea.x,N.tea.z)))<=0){di('apaga',{x:N.tea.x,z:N.tea.z});N.tea=null}
   if((J.jadea||J.tj>0||J.vida===1&&J.quieto<2.5)&&!N.fin&&!N.callado()&&(N.tJ=(N.tJ||0)-dt)<=0){N.tJ=1.25;suena(J.x,J.z,RUIDO.jadeo*(J.vida===1?1.15:1)*(J.agach?.7:1),'jadeo');di('jadeo')}
   // ---- él ----
-  C.th=(C.th||0)+dt;C.sordo=max(0,C.sordo-dt);C.barre+=dt*2*PI/3;C.alarma=max(0,C.alarma-dt*(C.hum==='furia'?0:C.hum==='busca'?.018:.055));
+  C.th=(C.th||0)+dt;C.duro=max(0,C.duro-dt);C.sordo=max(0,C.sordo-dt);C.barre+=dt*2*PI/3;C.alarma=max(0,C.alarma-dt*(C.hum==='furia'?0:C.hum==='busca'?.018:C.hum==='acecha'?.035:.055));
   C.valor=max(0,(C.valor||0)-dt);C.huye=max(0,(C.huye||0)-dt);C.corro=max(0,(C.corro||0)-dt);C.sustos=max(0,(C.sustos||0)-dt*.06);
   if(C.hp>0&&!C.valor&&!/quema|cae|despena|herido|nadie/.test(C.acto||'')){const q=quema(C.x,C.z);
    // a la tercera quemadura de la misma antorcha, se la quita de la mano de un manotazo
@@ -155,7 +171,7 @@ export function ciego({mundo:W,semilla=1,dureza=1,ini=[4,14],arco=null,hoguera=n
   // se ha ido por el borde
   if(C.hp>0&&C.acto!=='despena'&&C.hum==='furia'&&!C.acto&&W.borde(C.x,C.z)<1.6){acto('despena');C.clip='cae';C.hp=0;N.fin='despena';N.tfin=N.t;di('fin',{f:'despena'})}
   vuela(dt);
-  const d=dist(C,J);N.tension+=((C.hp<=0?0:cl({ronda:.10,duda:.42,busca:.55,furia:1,muerto:0}[C.hum]*(1.25-d/60)+(d<9?.25:0)))-N.tension)*(1-exp(-dt*1.4));
+  const d=dist(C,J);N.tension+=((C.hp<=0?0:cl({ronda:.10,duda:.42,busca:.55,acecha:C.punto?.36:.3,furia:1,muerto:0}[C.hum]*(1.25-d/60)+(d<9?.25:0)))-N.tension)*(1-exp(-dt*1.4));
   if(!N.fin&&J.arco&&J.z>44){N.fin=C.hum==='furia'||C.hum==='busca'?'huye':N.cuentas.furias?'sale':'limpio';N.tfin=N.t;di('fin',{f:N.fin})}
   if(N.fin==='mata'||N.fin==='despena')C.hp=0;while(N.ondas.length&&N.t-N.ondas[0].t>3)N.ondas.shift();return N};
  return N}
