@@ -10,6 +10,7 @@ Juego de supervivencia en una isla, 325 a. C. (nombre y punto de partida: Arrian
 | `capa.js` | La capa: tela calculada en cada cuadro |
 | `andar.js` | Obstáculos, agua y cámara; dice al cuerpo a qué velocidad y hacia dónde. Sin pantalla |
 | `motor.js`, `texturas.js`, `datos.js` | Dibujo ligero: arena mojada, mar, cielo, soldado, figuras y hoguera |
+| `tapa.js` | Lo que se ve y se oye si hay que esperar: nunca negro mudo ni barra. Cada capítulo dice la suya en `capitulos.js` (`tapa`, y `mientras` si no tiene `linea`) |
 | `cambio.js`, `atrezo.js` | Un solo motor para toda la partida: el sitio que viene se hace a raciones de 4 ms mientras se juega, y el que se deja se suelta. Una espera dentro de un sitio va siempre por `cede.a(...)` |
 | `mapas.js`, `horno/sitios/hornea.mjs` | Alturas, hierba y camino de la loma y la cala, ya hechos (`datos/loma.bin`, `datos/cala.bin`). Si se tocan `isla.js`, `cala.js` o `terreno.js`, se vuelve a hornear |
 | `juego.js`, `index.html` | La página: mide y, si llega, deja andar |
