@@ -44,7 +44,7 @@ export function caminante(B,ob,{x=0,z=0,g=0,huella=()=>{},tela=true,armado=true,
    if(v>0&&s.v>.7&&s.real<.3*s.v)s.trab+=dt;else s.trab=Math.max(0,s.trab-dt*2);if(s.trab>.25){s.quieto=.6;s.trab=0}s.quieto-=dt;if(s.quieto>0&&!s.saca){v=0;s.lib=0}
    const va=Math.hypot(c.vx,c.vz),re=v>0&&h>.15?cl(v/VA,.5,1):1;
    const bx=c.x,bz=c.z;
-   c.paso(dt*re,ox*v/re,oz*v/re,rum,{hv:s.frena?.20:!v?.14:v>4||va>4?.26:v>2||va>2?.16:.20,hg:va>4?.24:v>2?.15:.18,choca,vetado:s.agach?vetoA:v>4&&va>2.6||va>4.1?vetoE:Math.max(v,va)>=1.9?vetoR:s.cansado>.3&&va<1.5?vetoD:veto});
+   c.paso(dt*re,ox*v/re,oz*v/re,rum,{hv:s.frena?.20:!v?(va>1.9?.165:.14):v>4||va>4?.26:v>2||va>2?.16:.20,hg:va>4?.24:v>2?.15:.18,choca,vetado:s.agach?vetoA:v>4&&va>2.6||va>4.1?vetoE:Math.max(v,va)>=1.9||!v&&va>.3&&TIP[B.clip[c.f]]==='c'?vetoR:/* parando a la carrera, el que ya frena acaba de frenar */s.cansado>.3&&va<1.5?vetoD:veto});
    // último recurso: si con el agua al cuello no avanza hacia la arena (algo lo encierra), el agua pone lo que falta
    if(h>1.2&&ob.sale){const[ux,uz]=ob.sale(bx,bz),e=1.8*cl((h-1.2)/.12,0,1)*dt-(c.x-bx)*ux-(c.z-bz)*uz;if(e>0){c.x+=ux*e;c.z+=uz*e;c.sx=c.x;c.sz=c.z}}
    c.asienta(dt,{retoca:P=>{ge.haz(P,c,dt,{mirada:c.ges&&!c.ges.g.sost?null:s.mira,alto:s.alto,cuesta:cu,agua:h,porte:armado?1:0,suelto:c.ges?1:0,rumbo:qr,agach:s.agach,tope:s.lib===0&&L>.05?1:0,ocupa:oc>0||Math.max(ag.L,ag.R)>.3,dos:Math.max(ag.L,ap.L)>.3&&Math.max(ag.R,ap.R)>.3,cansado:s.cansado,frio:s.frio,mar});
