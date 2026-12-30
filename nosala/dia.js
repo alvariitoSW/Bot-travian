@@ -122,6 +122,7 @@ export async function dia(ctx){const{M,lee,so:so_=null,di:di_=()=>{},voz=()=>{},
  C.capa=()=>{if(mt.abierta){mt.cierra();return true}if(s.T?.act){s.agach=false;C.cola={capa:1,t:2.2};return true}if(!libre()){if(c.ges||C.cogiendo)C.cola={capa:1,t:1.3};return false}C.va=null;const[o,m]=claro();if(m>.55&&!C.busca){let b=null,mj=m-.25;for(const R of[.9,1.7,2.6])for(let i=0;i<10;i++){const a=c.g+i*.628,x=c.x+sin(a)*R,z=c.z+cos(a)*R;if(M.ob.ocupa(x,z,.35)||M.ob.fuera?.(x,z)||pe&&hypot(x-A.charca.x,z-A.charca.z)<pe.orilla(x,z)+.3)continue;const q=claro(x,z,alt(x,z))[1]+R*.16;if(q<mj){mj=q;b=[x,z]}}if(b){C.va={x:b[0],z:b[1],t:0,R:.35,mudo:1,ya:()=>{C.busca=1;C.capa();C.busca=0}};s.agach=false;return true}}C.vuelta={g:c.g+o,t:0};return true};
  // ---- un cuadro ----
  C.paso=(dt,m={})=>{C.ev.length=0;if(C.ev2){C.ev.push(...C.ev2);C.ev2=null}C.t+=dt;if(C.cola){const q=C.cola;if((q.t-=dt)<0)C.cola=null;else if(libre()){C.cola=null;q.capa?C.capa():C.toque(q.px,q.py)}}let ox=m.ox||0,oz=m.oz||0,corre=m.corre;const mu=hypot(ox,oz)>.05;
+  /* andar corta el gesto; si aún no lo había cogido, ahí se queda */{const q=c.corta(mu&&!s.tumba);if(q?.nom==='coge'&&C.cogiendo&&!C.cogiendo.ya)C.cogiendo=null}
   if(C.solo>0&&(C.solo-=dt)<=0)pe?.mantiene(false);
   if(mu){C.va=C.cola=C.vuelta=null;if(mt.est==='puesta'&&!mt.acto)mt.cierra();if(pe?.activa&&!pe.man&&pe.golpe<=0&&!pe.pilla&&hypot(ox,oz)>.4)pe.sale()}
   if(C.vuelta){const v=C.vuelta;v.t+=dt;s.encara=v.g;if(abs(ang(v.g-c.g))<.22||v.t>1.2){C.vuelta=null;s.encara=null;if(mt.abre())C.ev.push({t:'capa'})}}

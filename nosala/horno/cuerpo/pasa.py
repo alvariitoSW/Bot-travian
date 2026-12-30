@@ -11,6 +11,7 @@ PA=[-1,0,1,2,3,4,5,3,7,8,9,3,11,12,13,0,15,16,0,18,19];NJ=len(ART);IX={a:i for i
 # por dónde va el brazo que SE VE (centro de la carne en hombro, codo y muñeca): el pivote del codo está en la flexura y hacía parecer el codo 10° más doblado
 VE={'L':([.228,1.36,-.018],[.362,1.190,-.010],[.481,1.064,.210]),'R':([-.200,1.36,-.018],[-.343,1.170,-.012],[-.482,1.064,.210])}
 C=np.array([JU[a] for a in ART],float) # juntas medidas en la malla (tools: juntas.mjs), no las del esqueleto de fábrica
+SRC100={'Neck1':'Neck'} # 100STYLE tiene un solo hueso de cuello
 SRC=['Hips','LowerBack','Spine','Spine1','Neck','Neck1','Head']+[S+b for S in('Left','Right') for b in('Shoulder','Arm','ForeArm','Hand')]+[S+b for S in('Left','Right') for b in('UpLeg','Leg','Foot')]
 SIG={'clavicle':('Shoulder','upperarm01','Arm'),'upperarm01':('Arm','lowerarm01','ForeArm'),'lowerarm01':('ForeArm','wrist','Hand'),'upperleg01':('UpLeg','lowerleg01','Leg'),'lowerleg01':('Leg','foot','Foot')}
 # la suela de verdad de la malla: talón, bola y punta
@@ -50,7 +51,7 @@ def pasa(ruta,t0=0,t1=None,suelo=None,pie=None,fps=30,fino=False,recta=None):
     """fino = brazos por donde se ven y suelo medido en cada pie (los actores vienen con una rodilla torcida de calibrado); recta = extensión de la pierna que apoya (0…1, o 'actor' = la suya), subiendo la cadera"""
     b=leer(ruta);sana(b);nf=len(b['M']);paso=int(round(1/fps/b['dt']));J={n:i for i,n in enumerate(b['nom']) if n!='_fin'}
     R,P=mundo(b,np.arange(nf));R0=R[0];P0=P[0];R=R[1:];P=P[1:]
-    si=[J[s] for s in SRC];A=np.zeros((NJ,3,3))
+    si=[J[s] if s in J else J[SRC100[s]] for s in SRC];A=np.zeros((NJ,3,3))
     for i,a in enumerate(ART):
         k,_,s=a.partition('.');S={'L':'Left','R':'Right'}.get(s)
         if k in SIG:

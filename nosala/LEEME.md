@@ -80,6 +80,7 @@ Lo que otros archivos pueden tocar en el caminante `s` (y en su cuerpo `s.c`):
   (mocap.cs.cmu.edu; creada con fondos de la NSF, EIA-0196217), en la versión BVH de B. Hahne. Uso libre, también comercial, salvo revender
   las capturas. Sujetos 08, 09, 16, 35, 38, 69, 77, 82, 91, 102, 104, 127, 128, 137 y 143 (correr, sobre todo el 104; esprintar, 102, 104 y 127);
   parado, agachado, arrancar, derrengado y gestos de reposo, 16, 40, 62, 80, 81, 105, 136, 139 y 140. Sacudirse la arena está hecho a mano.
+- Andar en curva: los mismos actores que andan recto (CMU 16_47, 16_58 y 35_01), con el camino doblado (`horno/cuerpo/curvas.py`).
 - Figuras de la noche: andar, CMU; reposo, Quaternius, CC0.
 - Tumbarse y arrastrarse (`datos/sigilo`): movimientos base de Mesh2Motion, CC0.
 - Hojas, hierba, pasto alto y el soplo del viento que guía: pintados y calculados aquí.
@@ -96,3 +97,9 @@ Lo que otros archivos pueden tocar en el caminante `s` (y en su cuerpo `s.c`):
 - Talar, tirar la lanza, martillear y plantar (`datos/faena.*`): gestos de Mesh2Motion, CC0 1.0, recortados y pasados a este cuerpo en `horno/faena`.
 - Pieles de lo que se fabrica (`datos/pz_*.webp`): fotos de ambientCG (ambientcg.com), CC0 1.0: Bark002, Wood011, Rope001, Fabric061, Fabric036,
   Leather028, Leather033C, Metal017 y Metal058C, retocadas en `horno/piezas`. La piedra, el hueso y todas las formas (`piezas.js`): propios.
+
+## El motor del cuerpo: lo que hay que saber para usarlo (mov.js)
+- **Dedos del pie.** Los calcula el motor en cada pie (`s.pies[i].de`, radianes). No son una articulación más: siguen siendo 21, y los bancos no cambian.
+- **Cortar un gesto.** `c.corta(mueve)` en cada cuadro, antes de `paso`. Si se corta, devuelve `{nom, hecho}`: con `hecho` falso, el objeto ni se ha cogido ni se ha tirado. Los tiempos, en `CORTA`.
+- **Un gesto encima del paso.** `c.encima('tira', {zona:'alto', pie:'L'})`: el brazo y el tronco a lo suyo y las piernas siguen andando. `zona` es `D`, `I` o `alto`. Mientras dura, `c.enc.q` no es nulo.
+- **Inclinarse en la curva.** Solo, andando; los de correr ya vienen inclinados.
