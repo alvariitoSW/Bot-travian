@@ -21,11 +21,14 @@ export function pesca({M,s,ob,bolsa:B,charca:H,di=()=>{},son=()=>{}}){const{suel
  const p={F,ys,activa:false,k:0,al:0,man:false,golpe:0,calma:0,blanco:V(H.x,ys,H.z),pilla:null,ev:[],
   /** lo cerca que está del agua, para saber si se puede pescar */borde:()=>hypot(s.x-H.x,s.z-H.z)-R_(s.x,s.z),/** hasta dónde llega el agua hacia (x,z), desde el centro */orilla:R_,
   cerca(){return!p.activa&&p.borde()<1.25&&F.some(f=>f.vis)},
-  entra(){p.activa=true;p.calma=0;s.agach=false;p.cog=atan2(H.x-s.x,H.z-s.z);p.yaw=null},sale(){p.activa=false;p.man=false},
+  /** el dedo está aquí (−1…1): si hay un pez debajo, se le sigue */apunta(px,py){p.dedo=[px,py];let b=null,m=cam.aspect<1?.075:.06;for(const f of F){if(!f.vis)continue;const q=piel(f).project(cam),w=hypot((q.x-px)*cam.aspect,q.y-py)*.5;if(w<m){m=w;b=f}}p.pez=b},
+  entra(){p.dedo=p.pez=null;p.activa=true;p.calma=0;s.agach=false;p.cog=atan2(H.x-s.x,H.z-s.z);p.yaw=null},sale(){p.activa=false;p.man=false},
   mantiene(v){if(!p.activa||p.golpe>0)return false;if(v){p.man=true;p.tm=0;return true}if(p.man){p.man=false;if(p.al>.45){p.golpe=.62;p.dio=0}}return true},
   arma:()=>B.hay('arpon')};
- // dónde da el centro de la pantalla en el agua, sin pasarse de lo que alcanza
- const rayo=()=>{const d=cam.getWorldDirection(V()),o=cam.position,t=d.y<-.02?(ys-o.y)/d.y:9;let x=o.x+d.x*t,z=o.z+d.z*t;const al=p.arma()?1.95:1.30,l=hypot(x-s.x,z-s.z);if(l>al){x=s.x+(x-s.x)*al/l;z=s.z+(z-s.z)*al/l}const q=hypot(x-H.x,z-H.z);const m=R_(x,z)*.94;if(q>m){x=H.x+(x-H.x)*m/q;z=H.z+(z-H.z)*m/q}p.blanco.set(x,ys,z)};
+ // dónde se ve un pez en la piel del agua (el agua lo sube): lo mismo que hace el dibujo
+ const piel=f=>{const C=cam.position,Y=ys-f.y*.70,k=(ys-C.y)/min(Y-C.y,-.01);return V(C.x+(f.x-C.x)*k,ys,C.z+(f.z-C.z)*k)};
+ // dónde da en el agua el centro de la pantalla (o el dedo), sin pasarse de lo que alcanza
+ const rayo=()=>{if(p.pez&&!p.pez.vis)p.pez=null;const u=p.pez,d=p.dedo?V(p.dedo[0],p.dedo[1],.5).unproject(cam).sub(cam.position).normalize():cam.getWorldDirection(V()),o=cam.position,t=d.y<-.02?(ys-o.y)/d.y:9;let x=o.x+d.x*t,z=o.z+d.z*t;if(u){const l=hypot(u.x-s.x,u.z-s.z)||1,k=u.y*.42/l;x=u.x-(u.x-s.x)*k;z=u.z-(u.z-s.z)*k}const al=p.arma()?1.95:1.30,l=hypot(x-s.x,z-s.z);if(l>al){x=s.x+(x-s.x)*al/l;z=s.z+(z-s.z)*al/l}const q=hypot(x-H.x,z-H.z);const m=R_(x,z)*.94;if(q>m){x=H.x+(x-H.x)*m/q;z=H.z+(z-H.z)*m/q}p.blanco.set(x,ys,z)};
  const da=()=>{// el golpe entra en el agua y sigue recto hasta el fondo del pez; el pez no está donde se ve
   const b=p.blanco,l=hypot(b.x-s.x,b.z-s.z)||1,ux=(b.x-s.x)/l,uz=(b.z-s.z)/l;let mj=(p.arma()?.26:.20)+min(.08,(p.mal||0)*.02),pz=null,cer=9;for(const f of F){if(!f.vis)continue;const X=b.x+ux*f.y*.42,Z=b.z+uz*f.y*.42,d=max(0,hypot(f.x-X,f.z-Z)-.03);cer=min(cer,d);if(d<mj){mj=d;pz=f}}
   onda(b.x,b.z,1);go.lanza(b.x,ys+.02,b.z,{n:26,v:2.0,arriba:1.5,ab:.08});son('chapuz',1,b);for(const f of F)if(f!==pz&&hypot(f.x-b.x,f.z-b.z)<1.6){f.huye=1.1+.6*random();f.a=atan2(f.x-b.x,f.z-b.z)+(random()-.5)}p.calma=-.4;

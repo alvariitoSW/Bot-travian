@@ -45,7 +45,9 @@ export function manta({M,s,so,po,ob,bolsa:B,piso,di=()=>{},son=()=>{},br=null}){
   toque(px,py){if(m.est!=='puesta'||m.acto)return m.abierta?{t:'espera'}:null;if(px===0&&py===0&&m.usaCur)[px,py]=m.cur;const q=m.bajo(px,py);
    if(!q){// en la tela, suelta lo que tenía; fuera, recoge
     const v=V(px,py,.5).unproject(M.cam).sub(M.cam.position).normalize(),o=M.cam.position,h=alto(0,0)+.03,t=(h-o.y)/(v.y||-1),X=o.x+v.x*t-m.x,Z=o.z+v.z*t-m.z,x=X*cos(m.g)-Z*sin(m.g),z=X*sin(m.g)+Z*cos(m.g);if(t>0&&abs(x)<AN/2+.02&&abs(z)<FO/2+.02){if(m.sel){m.sel=null;return{t:'suelta'}}return{t:'nada'}}m.cierra();return{t:'recoge'}}
-   const k=COSAS[q.k];if(!m.sel){m.sel=q;di(k.n);son('coge',.5);return{t:'elige',k:q.k}}
+   const k=COSAS[q.k];// lo que solo sirve para comer o beber, se come o se bebe al primer toque
+   if(!m.sel&&(k.come||k.bebe)&&![...m.items.values()].some(o=>o!==q&&B.puede(q.o.i,o.o.i))){di(k.n);m.acto={t:0,que:k.bebe?'bebe':'come',a:q};return{t:k.bebe?'bebe':'come',k:q.k}}
+   if(!m.sel){m.sel=q;di(k.n);son('coge',.5);return{t:'elige',k:q.k}}
    if(m.sel===q){if(k.come||k.bebe){m.acto={t:0,que:k.bebe?'bebe':'come',a:q};m.sel=null;return{t:k.bebe?'bebe':'come',k:q.k}}m.sel=null;return{t:'suelta'}}
    const a=m.sel,r=B.puede(a.o.i,q.o.i);m.sel=null;const L=r?r.gasta.map(i=>m.items.get(i)):[a,q];if(r&&!L.includes(q))L.push(q);if(r&&!L.includes(a))L.push(a);m.acto={t:0,que:'junta',a,b:q,r,L};return r?{t:'junta',k:r.k}:{t:'no'}},
   paso(dt){tv+=dt;m.ev.length=0;m.k+=((m.est==='abre'&&m.t>.30||m.est==='puesta'||m.est==='cierra'&&m.t<.95?1:0)-m.k)*(1-exp(-dt*(m.est==='cierra'?4.2:3.4)));m.kb=(m.kb||0)+((m.acto&&m.acto.que!=='junta'&&m.acto.t<(m.acto.que==='bebe'?2.1:1.4)||m.cara?1:0)-(m.kb||0))*(1-exp(-dt*4.2));if(m.est==='nada'){if(m.k<.002)m.k=0;return m.ev}m.t+=dt;const o=po.pide,una=(n,t,f)=>{if(m.t>=t&&!m.hizo[n]){m.hizo[n]=1;f()}};o.vivo=m.est==='puesta'?9:22;

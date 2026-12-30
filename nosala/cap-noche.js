@@ -5,31 +5,32 @@ export async function noche(X){const{M,so,E,di,voz,T:T_,vibra,pista,op={}}=X;let
  // si están las voces grabadas, sustituyen a las calculadas
  const VO=await voces(so,X.lee,{ronda:['c_ronda',[0,6,.55,1,.02,8]],quien:['c_quien',[3,6,.55,1,.02,9]],carnero:['c_carnero',[2,6,.55,1,.02,9]],tuno:['c_tuno',[4,6,.55,1,.02,10]],nadie_e:['c_nadie',[3,6,.55,1,.02,10]],nadie:['s_nadie',[-4,3,.8,0,.01,9]]});
  // ---------- la llegada: el árbol y él; después, tú junto al fuego ----------
- const DA=5.2,DB=4.6,mp=V(),mq=new Quaternion();let intro=0,fase='juega',tfin=0,tj=0,pre=-99,ronda=16,porque='',ojo=0,vg=0,sP=false,ap=false,uk=0;
- function plano(t){const c=M.cam,A=P.N.arco,v=c.aspect<1;mp.copy(c.position);mq.copy(c.quaternion);
-  if(t<DA){const k=ss(0,1,t/DA),x=A.x+lp(1.75,2.3,k),z=A.z+lp(1.35,2.5,k),y0=alt(A.x,A.z);c.position.set(x,max(alt(x,z)+.3,y0+lp(.62,1.0,k)),z);const w=lp(v?.4:.12,v?.92:.55,ss(.15,.7,k));c.lookAt(lp(A.x,P.N.c.x,w),y0+lp(.95,2.35,ss(.1,.75,k)),lp(A.z,P.N.c.z,w));return}
+ const DA=5.2,DB=4.6,mp=V(),mq=new Quaternion();let intro=0,fase='juega',tfin=0,tj=0,pre=-99,ronda=16,porque='',ojo=0,vg=0,sP=false,ap=false,uk=0,va=null,sinA=0,cae_=null;
+ function plano(t){P.luce=t<3.4;const c=M.cam,A=P.N.arco,v=c.aspect<1;mp.copy(c.position);mq.copy(c.quaternion);
+  if(t<DA){// primero el arco solo; al decir «Él también», la cámara se vuelve y ahí está
+   const k=ss(2.5,4.3,t),g=t*.03,x=A.x+lp((v?.45:.62)+g,1.9,k),z=A.z+lp((v?2.0:1.32)-g,3.1,k),y0=alt(A.x,A.z);c.position.set(x,max(alt(x,z)+.3,y0+lp(.72,1.0,k)),z);const w=lp(0,v?.95:.62,k);c.lookAt(lp(A.x,P.N.c.x,w),y0+lp(.78,2.35,k),lp(A.z,P.N.c.z,w));return}
   const k=ss(.9,DB,t-DA),h=M.HOGUERA,x=h[0]+.05,z=h[1]-2.35,m=k*k*(3-2*k);c.position.set(x,alt(x,z)+.58,z);
   // rodea el fuego en vez de cruzarlo
   const a0=atan2(x-h[0],z-h[1]),r0=hypot(x-h[0],z-h[1]),r1=hypot(mp.x-h[0],mp.z-h[1]);let d=atan2(mp.x-h[0],mp.z-h[1])-a0;while(d>PI)d-=2*PI;while(d<-PI)d+=2*PI;const a=a0+d*m,r=lp(r0,r1,m)+.9*sin(m*PI),y=lp(c.position.y,mp.y,m)+.35*sin(m*PI),X_=h[0]+sin(a)*r,Z_=h[1]+cos(a)*r;c.position.set(X_,max(y,alt(X_,Z_)+.35),Z_);c.lookAt(P.s.x+.75*(1-m),P.s.y+.66,P.s.z-.3*(1-m));c.quaternion.slerp(mq,ss(.62,1,m))}
  // ---------- cada cosa se explica una vez, y cuando hace falta ----------
  const TOCA=T_('Toca','E');
- function pistas(dt,ev){tj+=dt;const N=P.N,C=N.c,J=N.j,d=hypot(C.x-J.x,C.z-J.z),ag=P.s.agach;
+ function pistas(dt,ev){tj+=dt;if(P.mapa){if(!P.leyo){P.leyo=1;di('')}return}P.leyo=0;const N=P.N,C=N.c,J=N.j,d=hypot(C.x-J.x,C.z-J.z),ag=P.s.agach;
   // en paz, el pastor llama al carnero que le falta
   if(VO.ronda&&C.hp>0&&C.hum==='ronda'&&N.t>ronda&&N.t-pre>9&&d>9&&d<60){ronda=N.t+27+16*Math.random();const q=N.cabeza();so.pon('ronda',{x:q.x,y:q.y,z:q.z});if(d<27)voz('Carnero mío.',1700)}if(ev.some(q=>q.t==='pregunta')&&d<62)pre=N.t;if(N.t-pre<3&&d<62&&E.visto.nadie!==2&&tj>1){E.visto.nadie=2;di(T_('Dos toques: contestar.','F: contestar.'),4200);X.calla(5)}if(C.hum==='furia'||fase!=='juega')return;
-  if(tj>.8)pista('anda','Pulgar izquierdo: andar. Más lejos, correr.','W A S D: andar. Mayúsculas: correr.');if(ojo<.3&&tj>8)pista('mira','Arrastra el derecho: mirar.','El ratón: mirar.');
+  if(tj>.8&&!X.sabe('o_anda'))pista('anda','Pulgar izquierdo: andar. Más lejos, correr.','W A S D: andar. Mayúsculas: correr.');if(ojo<.3&&tj>8&&!X.sabe('o_anda'))pista('mira','Arrastra el derecho: mirar.','El ratón: mirar.');
   const o=P.delante()?.k;if(o==='fuego')pista('fuego',TOCA+': coger fuego. Él lo teme.');if(o==='piedra')pista('piedra',TOCA+': coger una piedra.');if(o==='arco')pista('arco',TOCA+': tu arco.');if(o==='sienta')pista('sienta',TOCA+': sentarte.');if(J.tea>0&&J.tea<74)pista('tea','El fuego cruje. Te oirá venir.');
   if(C.hp>0&&d<42)pista('agacha','Desliza hacia abajo: agacharte.','C: agacharte.');if(C.acto==='oye'&&d<32)pista('oye','Está escuchando. No te muevas.');if(N.frente(J.x,J.z)>.55&&tj>14)pista('viento','Cuando el viento cruza la hierba, no te oye.');
   if(ag&&J.piedras>0&&d<46)pista('tira','Mantén el derecho y suelta: tirar una piedra.','Botón derecho, y suelta: tirar una piedra.');if(tj>30&&C.hum==='ronda')pista('tabla','Desliza hacia arriba: tu tablilla.','M: tu tablilla.');if(tj>42&&C.hp>0&&C.hum==='ronda'&&d>15&&d<48)pista('silba','Dos toques: silbar. Creerá que es su carnero.','F: silbar. Creerá que es su carnero.');
-  if(J.arco&&!E.visto.sal){E.visto.sal=1;di('Vuelve por el camino y vete tierra adentro.',6500);X.calla(7.5)}else if(J.arco&&!ag)pista('flecha','De pie, mantén y suelta: una flecha.','Botón derecho, y suelta: una flecha.')}
+  if(J.arco&&!E.visto.sal){E.visto.sal=1;di((E.vueltas||0)?'Vuelve por el camino… o quédate y acaba con él.':'Vuelve por el camino, a la playa.',6500);X.calla(7.5)}else if(J.arco&&!ag)pista('flecha','De pie, mantén y suelta: una flecha.','Botón derecho, y suelta: una flecha.')}
  // ---------- cómo acaba ----------
  const FIN={muere:'Te oyó.',limpio:'Nadie estuvo aquí.',sale:'Te oyó. No te encontró.',huye:'Te vas con él detrás.',mata:'Ya no pregunta.',despena:'El mar lo oyó caer.'};
- const causa=()=>{const N=P.N,c=N.cuentas;if(N.fin==='muere')return{corre:'Corrías. Eso se oye desde lejos.',voz:'«Nadie» solo sirve una vez.',silbo:'El tercer silbido no era de un carnero.',grito:'Le hiciste daño y te quedaste en el sitio.',cuerda:'Una cuerda de arco suena. Dispara y muévete.',anda:'La hierba alta suena más que el camino.',jadeo:'Jadeabas. Quieto y agachado, no te oye.',toca:'Te encontró su mano.',roca:'Tiró a donde sonaste. Muévete después.'}[porque]||'Muévete con el viento.';
+ const causa=()=>{const N=P.N,c=N.cuentas;if(N.fin==='muere')return{corre:'Corrías. Eso se oye desde lejos.',voz:'«Nadie» solo sirve una vez.',silbo:'El tercer silbido no era de un carnero.',grito:'Le hiciste daño y te quedaste en el sitio.',cuerda:'Una cuerda de arco suena. Dispara y muévete.',anda:M.camino(N.j.x,N.j.z)<1.8?`Ibas de pie. Cerca de él, agáchate: ${T_('desliza hacia abajo','tecla C')}.`:'La hierba alta suena más que el camino.',jadeo:'Jadeabas. Quieto y agachado, no te oye.',toca:'Te encontró su mano.',roca:'Tiró a donde sonaste. Muévete después.'}[porque]||'Muévete con el viento.';
   if(N.fin==='mata')return c.nadie?'Era pastor. Tuvo un carnero.':'Llevaba años solo.';if(N.fin==='despena')return'No sabía dónde acababa la isla.';if(N.fin==='limpio')return'Él sigue buscando a su carnero.';return N.fin==='sale'?'También se puede salir sin que lo sepa.':'Te ha seguido hasta el camino.'};
  function acaba(){fase='fin';tfin=0;di('');voz('');const N=P.N,f=N.fin;X.apunta?.('noche',{fin:f,seg:Math.round(N.t),porque,...N.cuentas});if(f!=='muere'){E.arco=!!N.j.arco;E.flechas=N.j.flechas;E.rota=f==='mata'||f==='despena';E.noche=f;E.heridas=3-N.j.vida;X.guarda()}
   setTimeout(()=>{if(P.N!==N)return;X.fin(FIN[f],causa(),f==='muere'?T_('Toca para volver al fuego.','Pulsa para volver al fuego.'):T_('Toca para seguir.','Pulsa para seguir.'),()=>{if(f==='muere'||!X.sigue)otra();else X.va(X.sigue)})},{muere:3400,mata:5600,despena:5200}[f]||1500)}
  const otra=()=>{X.tel(true,.6);setTimeout(()=>{X.finFuera();empieza(false);X.tel(false,1.1)},720)};
  // el día decide la noche: el agua da aguante, la comida da aire
- function empieza(con){P.empieza(undefined,{sentado:true,...(E.dia?{aguante:E.bebio?7:5,aire:E.comio?8:5}:{})});M.rafaga?.(0);ap=false;tj=0;pre=-99;ronda=16;porque='';ojo=0;fase=con?'intro':'juega';intro=con?1e-3:0;if(con)Object.assign(P.N.c,{x:P.N.arco.x-3.4,z:P.N.arco.z-1.2,g:.5,acto:'oye',at:0,clip:'oye',dato:{rut:true}})}
+ function empieza(con){cae_=null;P.empieza(undefined,{sentado:true,...(E.dia?{aguante:E.bebio?7:5,aire:E.comio?8:5}:{})});M.rafaga?.(0);ap=false;tj=0;pre=-99;ronda=16;porque='';ojo=0;fase=con?'intro':'juega';intro=con?1e-3:0;if(con)Object.assign(P.N.c,{x:P.N.arco.x-3.4,z:P.N.arco.z-1.2,g:.5,acto:'oye',at:0,clip:'oye',dato:{rut:true}})}
  empieza(!op.sin);
  // ---------- las manos ----------
  const salta=()=>{if(fase==='intro'&&intro>.5){intro=intro<DA?DA:DA+DB;return true}return false};
@@ -38,18 +39,26 @@ export async function noche(X){const{M,so,E,di,voz,T:T_,vibra,pista,op={}}=X;let
    else if(q.t==='ruge')porque=C.cree.tipo;else if(q.t==='toca')porque='toca';else if(q.t==='herida'){if(q.por==='roca')porque='roca';X.san()}else if(q.t==='pisada'&&d<13)vibra(d<6?16:8);else if(q.t==='golpe'&&d<10||q.t==='impacto'&&d<14)vibra(28);else if(q.t==='fin')acaba()}
   // los bordes se cierran al contener el aliento y con la última vida
   const g=fase==='fin'?.35:max(.18,.75*ss(.25,1,P.aire()),J.vida===1?.62+.08*sin(N.t*5):J.vida===2?.34:0);vg+=(g-vg)*(1-exp(-dt*4));X.vig(vg);X.punto(P.apunta)}
+ const v3=V();
  const Y={P,cam:P.cam,s:P.s,fin:null,estado:()=>({fase,intro}),empieza,foco:()=>P.so.o.position,mide:f=>{P.fov=f},
   paso(dt,m){const s=P.s,C=P.cam,J=P.N.j;if(fase!=='juega')m={};else{// de pie, el arco; agachado, la piedra. Si solo queda una cosa, esa
     if(!P.apunta&&P.kA<.05){const fl=J.arco&&J.flechas>0;P.mano=fl&&(!s.agach||!J.piedras)?'arco':'piedra'}
     // la cámara se va poniendo detrás si no la mueve nadie
     if(!P.apunta&&m.mueve&&s.v>.4&&(X.mo?.mirado()??9)>1.5){const d=atan2(sin(s.g-C.yaw),cos(s.g-C.yaw));C.yaw+=sin(d)*(abs(d)>2.4?0:1)*.55*dt}
-    if(m.apunta===undefined)m.apunta=ap;if(ap&&!P.apunta&&!P.puedeApuntar())ap=false}
+    if(m.apunta===undefined)m.apunta=ap;
+    if(!J.arco&&s.z>43&&!sinA){sinA=1;di('Tu arco sigue en el árbol.',3600)}else if(s.z<36)sinA=0;
+    if(va){va.t+=dt;const d=hypot(va.x-s.x,va.z-s.z);if(m.mueve||va.t>12||P.mapa||P.apunta)va=null;else if(P.delante()?.k===va.k){va=null;P.usa()}else if(d<va.R*.5||va.t>1.5&&s.lib===0&&d<va.R)va=null;else if(!P.sit&&!s.c.ges)m={...m,ox:(va.x-s.x)/d,oz:(va.z-s.z)/d,corre:false}}if(ap&&!P.apunta&&!P.puedeApuntar())ap=false}
    const ev=P.vive(dt,m);
-   if(fase==='intro'){const t0=intro;intro+=dt;const t=intro;if(t0<.9&&t>=.9)di('Tu arco está en el árbol.',2300);if(t0<3.3&&t>=3.3)di('Él también.',1700);if(t<DA&&t>DA-.42&&!uk){uk=1;X.tel(true,.36)}if(t0<DA&&t>=DA){uk=0;X.tel(false,.8);di('')}if(t>=DA+DB){fase='juega';intro=0;tj=0}else plano(t)}
+   if(fase==='intro'){const t0=intro;intro+=dt;const t=intro;if(t0<.9&&t>=.9)di((E.vueltas||0)?'Irse no basta.':'Tu arco está en el árbol.',2300);if(t0<3.3&&t>=3.3){di((E.vueltas||0)?'Mientras él viva, el mar te devuelve.':'Él también.',(E.vueltas||0)?2300:1700);const q=P.N.cabeza();so?.pon('aliento',{x:q.x,y:q.y,z:q.z,vol:1.2})}if(t<DA&&t>DA-.42&&!uk){uk=1;X.tel(true,.36)}if(t0<DA&&t>=DA){uk=0;X.tel(false,.8);di('')}if(t>=DA+DB){fase='juega';intro=0;tj=0}else plano(t)}
    if(fase==='fin'){tfin+=dt;const c=P.N.c;if(P.N.fin==='muere'){// se acerca y palpa lo que ha tirado
-     if(!P.N.pal&&tfin>1.6){P.N.pal=1;Object.assign(c,{hum:'busca',acto:null,alarma:.5,manso:true,punto:0,busca:99,cree:{x:J.x,z:J.z,t:P.N.t,r:0,tipo:'silbo'}})}C.pit+=(.34-C.pit)*(1-exp(-dt*.5));C.dist+=(6-C.dist)*(1-exp(-dt*.3))}}
+     if(!P.N.pal&&tfin>1.6){P.N.pal=1;Object.assign(c,{hum:'busca',acto:null,alarma:.5,manso:true,punto:0,busca:99,cree:{x:J.x,z:J.z,t:P.N.t,r:0,tipo:'silbo'}})}C.pit+=(.34-C.pit)*(1-exp(-dt*.5));C.dist+=(6-C.dist)*(1-exp(-dt*.3))}
+    else if(P.N.fin==='mata'||P.N.fin==='despena'){// y a él se le ve caer: la cámara se le acerca
+     const k=ss(.25,1.7,tfin),de=P.N.fin==='despena';if(!cae_){const a=atan2(J.x-c.x,J.z-c.z)+.35,D=de?9.5:8.2;cae_={x:c.x+sin(a)*D,z:c.z+cos(a)*D,mx:c.x,mz:c.z}}const y=alt(cae_.x,cae_.z)+lp(2.3,1.5,ss(1,6,tfin));mp.copy(M.cam.position);mq.copy(M.cam.quaternion);M.cam.position.set(cae_.x,y,cae_.z);M.cam.lookAt(c.x,alt(cae_.mx,cae_.mz)+lp(2.6,de?-1.5:1.0,ss(.8,3.4,tfin)),c.z);M.cam.position.lerp(mp,1-k);M.cam.position.y=max(M.cam.position.y,alt(M.cam.position.x,M.cam.position.z)+.5);M.cam.quaternion.slerp(mq,1-k);if(P.so.o&&k>.5)P.so.o.visible=true}}
    nota(ev,dt);if(fase==='juega')pistas(dt,ev);oi?.paso(ev,dt,C);return ev},
   gira(dx,dy){if(fase==='intro')return;const z=P.apunta?.45:P.mapa?.35:1;ojo+=abs(dx);C_.yaw-=dx*z;C_.pit=cl(C_.pit+dy*z,P.apunta?-.62:-.42,.95)},rueda(d){C_.dist=cl(C_.dist+d*.003,2.4,7)},
-  toque(){if(salta())return'salta';if(fase!=='juega')return null;if(P.mapa){P.saca(false);return'tabla'}return P.usa()},doble(){if(fase!=='juega')return;if(P.N.t-pre<6.5&&P.N.c.hp>0){P.nadie();vibra(10);pre=-99}else if(P.silba())vibra(10)},
+  toque(px=0,py=0){if(salta())return'salta';if(fase!=='juega')return null;if(P.mapa){P.saca(false);return'tabla'}va=null;
+   // con el dedo: lo que se toca, aunque esté a unos pasos; va andando, o agachado si lo estaba
+   if(px||py){const N=P.N,L=[['fuego',N.hog.x,N.hog.z,.5,2]];if(N.arco.hay)L.push(['arco',N.arco.x,N.arco.z,.7,1.3]);for(const p of N.puestas)if(p.hay&&N.j.arco)L.push(['flecha',p.x,p.z,.4,1.1]);if(N.j.piedras<3)for(const[x,z,r]of M.piedras||[])L.push(['piedra',x,z,.3,r+.8]);let b=null,m=M.cam.aspect<1?.10:.085;for(const[k,x,z,h,R]of L){if(hypot(x-P.s.x,z-P.s.z)>14)continue;v3.set(x,alt(x,z)+h,z).project(M.cam);if(v3.z>1)continue;const w=hypot((v3.x-px)*M.cam.aspect,v3.y-py)*.5;if(w<m){m=w;b={k,x,z,R,t:0}}}if(b&&P.delante()?.k!==b.k){va=b;if(P.sit==='sentado')P.levanta();return'va'}}
+   return P.usa()},doble(){if(fase!=='juega')return;if(P.N.t-pre<6.5&&P.N.c.hp>0){P.nadie();vibra(10);pre=-99}else if(P.silba())vibra(10)},
   abajo(){if(fase==='juega')P.mapa?P.saca(false):P.agacha(true)},arriba(){if(fase==='juega'&&!P.mapa)P.s.agach?P.agacha(false):P.saca(true)},agacha(){if(fase==='juega')P.agacha()},tablilla(){if(fase==='juega')P.saca()},
-  mantiene(v){if(fase!=='juega'||P.mapa)return ap=false;return ap=v&&P.puedeApuntar()},tira(){}};const C_=P.cam;return Y}
+  mantiene(v){if(fase!=='juega'||P.mapa)return ap=false;return ap=v&&P.puedeApuntar()},tira(){so?.R?.grillos?.(0,.3)}};const C_=P.cam;return Y}

@@ -5,15 +5,15 @@ const {sin,cos,min,max,exp,PI,atan2,hypot}=Math,V=T.Vector3,ss=(a,b,x)=>{x=min(1
 /** [voz, segundos si falta la voz, [parte de la frase en que entra, subtítulo]…] */
 const FRASES=[['v1',2.0,[0,'Hazme sitio, hijo.']],
  ['v2',6.6,[0,'Un hombre se metió en la cueva de un gigante.'],[.52,'El gigante tenía un solo ojo, y un rebaño.']],
- ['v3',7.0,[0,'«¿Quién eres tú?», preguntó el gigante.'],[.40,'Y Odiseo, que era muy listo, le dijo: «Nadie».']],
+ ['v3',7.0,[0,'«¿Quién eres tú?», preguntó el gigante.'],[.45,'Y Odiseo, que era muy listo, le dijo: «Nadie».']],
  ['v4',4.2,[0,'Esa noche le quemaron el ojo con una estaca.']],
  ['v5',5.0,[0,'Gritó: «¡Nadie me mata!»'],[.52,'Y nadie fue a ayudarle.']],
- ['v6',6.4,[0,'Se escaparon agarrados a la tripa de los carneros.'],[.55,'Él los iba palpando, uno por uno.']],
- ['v7',5.4,[0,'Al más grande le dijo: «Carnero mío,'],[.45,'¿por qué hoy sales el último?»']],
+ ['v6',6.4,[0,'Se escaparon agarrados a la tripa de los carneros.'],[.58,'Él los iba palpando, uno por uno.']],
+ ['v7',5.4,[0,'Al más grande le dijo: «Carnero mío,'],[.60,'¿por qué hoy sales el último?»']],
  ['v8',4.0,[0,'Desde entonces no ve.'],[.56,'Pero oye.']]];
 const GIRO=1.05,ENTRA=2.1,DE_V8=.56;   // segundos de vuelta entre escena y escena; los que se ve la vasija entera al llegar; dónde se parte la última frase si no hay voz: la vasija, y otra vez su cara
 // la letra del cuento va abajo, en la franja oscura que le deja la vasija: arriba taparía las caras
-const HOJA='html[data-cuento] #voz{top:auto;bottom:max(4.4vh,calc(env(safe-area-inset-bottom) + 10px));font-size:clamp(18px,2.5vw,27px);line-height:1.3}html[data-cuento] #sal{bottom:auto;left:auto;right:12px;top:max(12px,env(safe-area-inset-top));transform:none}',
+const HOJA='html[data-cuento] #voz{top:auto;bottom:max(4.4vh,calc(env(safe-area-inset-bottom) + 10px));font-size:clamp(18px,2.5vw,27px);line-height:1.3}html[data-cuento] #dice{bottom:auto;top:max(5vh,env(safe-area-inset-top))}html[data-cuento] #sal{bottom:auto;left:auto;right:12px;top:max(12px,env(safe-area-inset-top));transform:none}',
  letrero=si=>{const d=globalThis.document;if(!d)return;clearTimeout(letrero.r);if(si){if(!d.getElementById('hoja-cuento')){const h=d.createElement('style');h.id='hoja-cuento';h.textContent=HOJA;d.head.append(h)}d.documentElement.dataset.cuento='1'}else letrero.r=setTimeout(()=>{delete d.documentElement.dataset.cuento},750)};
 /** M = la loma; so = sonido (o null); viejo = lo que devuelve viejo.js, ya colocado; di(texto, ms) = subtítulo; lee = lector de datos/ */
 export function cuento({M,so,viejo,di=()=>{},lee}){const cam=M.cam,va=vasija(M),H=M.HOGUERA,alt=M.alt,fov0=cam.fov,B={},up=new V(0,1,0);lee??=async f=>{const r=await fetch('datos/'+f);if(!r.ok)throw 0;return r.arrayBuffer()};
@@ -40,7 +40,7 @@ export function cuento({M,so,viejo,di=()=>{},lee}){const cam=M.cam,va=vasija(M),
   acaba=()=>{if(fin)return;fin=true;calla();letrero(0);velo(0);isla();cam.fov=fov0;cam.updateProjectionMatrix();viejo.habla=0;viejo.mira=null;di('',0)};
  const C={vasija:va,get corte(){return B.v8?.co},get fase(){return fase+(fase==='vasija'?i:'')},
   /** la primera frase, si quien llama prefiere tenerla con su propia cámara */
-  primera(){letrero(1);habl=true;ulti={i:0,t:0};voz('v1');dicho=-1},
+  primera(){letrero(1);habl=true;ulti={i:0,t:0};voz('v1');di(FRASES[0][2][1],2600);dicho=-1},
   /** un cuadro; devuelve true cuando se acaba. Antes, en el mismo cuadro, viejo.pon(…) */
   paso(dt){if(fin)return true;uv.t.value+=dt;t+=dt;if(fase===null){letrero(1);if(habl)pasa('cara');else{pasa('sitio');ulti=null}}
    if(sal){sal+=dt;const k=ss(0,.35,sal);if(sal<.36)velo(max(uv.k.value,k));else{acaba();return true}}

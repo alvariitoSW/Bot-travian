@@ -27,4 +27,7 @@ export const ruidosDia=(sr=24000)=>{const R={},pon=(n,cfg,...m)=>R[n]={m,n:cfg};
  // soplar a la yesca, y el humo que prende
  {const B=nuevo(sr,1.0),a=reso(sr),b=reso(sr);for(let i=0;i<B.length;i++){const t=i/sr,v=ss(0,.18,t)*ss(1,.5,t),r=ru();B[i]=(a(r,520,420)+b(r,1700,1100)*.5)*v}pon('sopla',[-15,1.5,1,0,.05,4],norma(B))}
  {const B=nuevo(sr,1.2);let p=0;for(let i=0;i<B.length;i++){const t=i/sr;if(random()<(20+90*t)/sr)p=(.3+.7*random())*(random()<.5?-1:1);p*=.965;B[i]=p*ss(0,.1,t)*ss(1.2,.9,t)}pon('prende_y',[-14,1.5,1,0,.05,4],norma(B))}
+ // el palo que se posa y la llamarada (los mismos de la noche, que aquí aún no se ha cargado)
+ {const f=420,d=30,B=nuevo(sr,.4),a=reso(sr);for(let i=0;i<B.length;i++){const t=i/sr;B[i]=sin(P2*f*t*(1-t*.6))*exp(-t*d)+a(ru(),f*4.2,300)*exp(-t*d*2.2)*2.2+sin(P2*f*2.76*t)*exp(-t*d*1.8)*.4}pon('madera',[-14,1.5,1,0,.05,3],norma(B))}
+ {const B=nuevo(sr,.7),a=reso(sr);for(let i=0;i<B.length;i++){const t=i/sr;B[i]=a(random()*2-1,lp(300,900,ss(0,.3,t)),500)*ss(0,.12,t)*exp(-Math.max(0,t-.15)*7)}pon('llamarada',[-7,2,1,0,.06,5],norma(B))}
  return R};

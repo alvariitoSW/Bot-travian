@@ -2,10 +2,12 @@
 import {alt,cl,ss,lp} from './terreno.js';import {caminante,camara} from './andar.js';import {une,banco,ang} from './mov.js';import {Sprite,SpriteMaterial,CanvasTexture,AdditiveBlending} from 'three';
 const {hypot,sin,cos,atan2,PI,abs,exp,max}=Math,js=b=>JSON.parse(new TextDecoder().decode(b)),GES=['coge','tira','cae','levanta','sienta','alza'];
 /** el oído en la cámara, y el fondo: mar según lo cerca que esté, viento según la racha */
-export const ambienta=(M,so,vi=.2,{mar,...x}={})=>{if(!so)return;const p=M.cam.position,e=M.cam.matrixWorld.elements;so.oyente(p.x,p.y,p.z,atan2(-e[8],-e[10]));so.ambiente({fuego:0,dia:1,viento:cl(.22+.62*vi),nube:0,tension:0,alba:0,...x,mar:mar??lp(.62,.12,ss(4,45,M.borde?.(p.x,p.z)??20))})};
+export const ambienta=(M,so,vi=.2,{mar,...x}={})=>{if(!so)return;const p=M.cam.position,e=M.cam.matrixWorld.elements;so.oyente(p.x,p.y,p.z,atan2(-e[8],-e[10]));so.ambiente({mz:M.CALA?.agua?1:-1,fuego:0,dia:1,viento:cl(.22+.62*vi),nube:0,tension:0,alba:0,...x,mar:mar??lp(.62,.12,ss(4,45,M.borde?.(p.x,p.z)??20))})};
+/** cuánta agua hay donde pisa, para que suene a agua */
+export const hondo=(M,x,z)=>M.CALA?.agua?M.CALA.agua(x,z)-M.alt(x,z):-1;
 export async function pasea({M,lee,so,dedo},{ini,retoca=null,mar=.3,dia=1}={}){
  const[a,b,c,d,e,f]=await Promise.all(['mov.json','mov.bin','mov2.json','mov2.bin','ges.json','ges.bin'].map(lee)),B=banco(...une([[js(a),b],[js(c),d,t=>t==='s'||t==='k'?t:null],[js(e),f,(t,n)=>GES.includes(n)?'G':null]]),M.D.ind.huesos),o=M.soldado();o.desarma();
- const s=caminante(B,M.ob,{x:ini[0],z:ini[1],g:ini[2],armado:false,huella:(x,z,r,izq)=>{const c=M.camino?.(x,z)<.9;so?.pon(s.v>2?'corre':'paso',{vol:c?.8:.5,tono:c?1:.86});M.CALA?.pisa?.(x,z,s.g,izq)},retoca}),cam=camara(M.cam);cam.tapa=(x,z)=>{for(const[a,b,R]of M.CIR||[])if((x-a)**2+(z-b)**2<(R+.22)**2)return true;return false};
+ const s=caminante(B,M.ob,{x:ini[0],z:ini[1],g:ini[2],armado:false,huella:(x,z,r,izq)=>{const c=M.camino?.(x,z)<.9,h=hondo(M,x,z);if(h>.03)so?.pon(h>.25?'vadea':'agua',{vol:h>.25?.55:.6});else so?.pon(s.v>2?'corre':'paso',{vol:c?.8:.5,tono:c?1:.86});M.CALA?.pisa?.(x,z,s.g,izq)},retoca}),cam=camara(M.cam);cam.tapa=(x,z)=>{for(const[a,b,R]of M.CIR||[])if((x-a)**2+(z-b)**2<(R+.22)**2)return true;return false};
  const cv=document.createElement('canvas');cv.width=cv.height=64;{const g=cv.getContext('2d'),r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'rgba(255,255,255,1)');r.addColorStop(.18,'rgba(255,255,255,.55)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,64,64)}
  const br=new Sprite(M.prep(new SpriteMaterial({map:new CanvasTexture(cv),color:'#ffe6b8',transparent:true,depthWrite:false,blending:AdditiveBlending,opacity:0,fog:false}),'brillo'));br.scale.setScalar(.5);br.renderOrder=8;M.e.add(br);
  const niv=()=>M.CALA?.agua?M.CALA.agua(s.x,s.z):-99;

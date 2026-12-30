@@ -102,7 +102,8 @@ export function ciego({mundo:W,semilla=1,dureza=1,ini=[4,14],arco=null,hoguera=n
   cae(dt){para(dt)},
   despena(dt,t){C.v=max(C.v,1.2);if(t<.9){C.x+=sin(C.g)*C.v*dt;C.z+=cos(C.g)*C.v*dt}C.vy=(C.vy||0)+(t>.35?9.8*dt:0);C.y0=(C.y0||0)-C.vy*dt}};
  const acaba=()=>{const a=C.acto;C.acto=null;if(a==='coge_roca'){acto('lanza');return}if(a==='nadie'){humor('busca');C.busca=en(12,15);C.punto=0;C.alarma=.66;C.manso=true;return}
-  if(a==='cae'||a==='despena'){C.hum='muerto';C.clip='cae';return}if(a==='herido'){enfada();return}if(a==='quema'){C.nuevo=false;C.alarma=min(C.alarma,.8);if(C.hum!=='furia'){humor('busca');C.busca=en(5,8);C.punto=1}C.huye=1.8;return}
+  if(a==='cae'||a==='despena'){C.hum='muerto';C.clip='cae';return}if(a==='herido'){// ruge con la primera flecha; con las siguientes ya sabe de dónde vienen, y va
+   if(C.hum==='furia'){C.furia=en(11,15);C.alarma=1.1;C.puede=true;C.nuevo=false}else enfada();return}if(a==='quema'){C.nuevo=false;C.alarma=min(C.alarma,.8);if(C.hum!=='furia'){humor('busca');C.busca=en(5,8);C.punto=1}C.huye=1.8;return}
   if((a==='manotazo'||a==='machaca')&&C.hum==='furia'&&(C.falla||0)>=2&&N.t-C.cree.t>2.5){C.falla=0;C.alarma=.8;humor('busca');C.busca=en(9,12);C.punto=1;C.meta=cerca(1,4)}
   if(a==='pregunta'&&C.hum==='duda'&&C.alarma>.4)C.alarma=max(.3,C.alarma-.12)};
  // ---- lo que vuela: piedras, flechas y rocas ----
