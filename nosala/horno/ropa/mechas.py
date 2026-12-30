@@ -40,6 +40,6 @@ for c in CAJ['pest']:
     PE=[]
     for k in range(46):x0=(k+rng.uniform(.1,.9))/46;l=rng.uniform(.55,.97);px=x0+(x0-.42)*.10+rng.normal()*.012;x=x0+(px-x0)*t**1.6;PE.append((np.stack([np.clip(x,.005,.995),t*l],1),2.2*(1-.8*t)+.3,.25))
     pinta(c,PE)
-import os;AJ=os.environ.get('LAMINA','lamina');_m=np.asarray(Image.open(AJ+'/melena.png')).astype(np.float32)/255;x,y,w,h=CAJ['melena'][0];A[y:y+h,x:x+w]=_m;A[320:446,448:1024]=np.asarray(Image.open(AJ+'/orilla.png')).astype(np.float32)/255
+import os;AJ=os.environ.get('LAMINA','lamina');_m=np.asarray(Image.open(AJ+'/melena.png')).astype(np.float32)/255;x,y,w,h=CAJ['melena'][0];A[y:y+h,x:x+w]=_m;_o=np.asarray(Image.open(AJ+'/orilla.png')).astype(np.float32)/255;_o[...,3]*=np.clip((np.arange(126)%42-7)/5,0,1)[:,None];A[320:446,448:1024]=_o# las puntas, con 8 píxeles de aire: si no, de lejos cogen la raíz de la tira de al lado y sale un hilo flotando alrededor del pelo
 if __name__=='__main__':
     im=(np.clip(A,0,1)*255+.5).astype(np.uint8);Image.fromarray(im,'RGBA').save('pelo.webp',quality=82,alpha_quality=88,method=5,exact=True);import os;print('pelo.webp',os.path.getsize('pelo.webp'));Image.composite(Image.fromarray(im[...,[0,0,0]]),Image.new('RGB',(L,L),'#557'),Image.fromarray(im[...,3])).save('mechas.jpg')

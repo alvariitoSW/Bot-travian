@@ -30,7 +30,7 @@ def repasa(e):
     li_=llena(S,w,(3,6,12,24,48));fino=S-np.stack([g(S[...,k],3.) for k in range(3)],-1);li_=li_+(R1[...,None]-.5)*.022+(R3[...,None]-.5)*.022
     k=g(np.where(fz>.05,1-w,0),2.0)[...,None];k=np.clip(k*1.6,0,1);S=S*(1-k)+li_*k
     # ---- las sienes: los pelos que las cruzan se funden con la piel de al lado; queda el grano ----
-    tz=ss(47,58,ax)*ss(8,16,y)*ss(-80,-66,z_)*(1-OMs)*(1-.95*np.exp(-((ax-32)/23)**6-((y-15)/9)**4))*(1-PEL_);W_=((sk0>.9)&(ax<57)&(y>-34)&((y<8)|((y>25)&(y<46)))&~((ax>10)&(ax<56)&(y>-14)&(y<8))).astype(np.float32);lS=np.log(np.clip(S,.02,1));TT=nb(lS,W_,45);S=np.exp(lS+(TT-g_3(lS,5.))*tz[...,None]*.92-.35*np.clip(lS-g_3(lS,5.),-.5,.5)*tz[...,None])
+    tz=ss(47,58,ax)*ss(8,16,y)*ss(-90,-58,z_)*(1-OMs)*(1-.95*np.exp(-((ax-32)/23)**6-((y-15)/9)**4))*(1-PEL_);W_=((sk0>.9)&(ax<57)&(y>-34)&((y<8)|((y>25)&(y<46)))&~((ax>10)&(ax<56)&(y>-14)&(y<8))).astype(np.float32);lS=np.log(np.clip(S,.02,1));TT=nb(lS,W_,45);S=np.exp(lS+(TT-g_3(lS,5.))*tz[...,None]*.92-.35*np.clip(lS-g_3(lS,5.),-.5,.5)*tz[...,None])
     # ---- las orejas: fuera el pelo que se les proyecta encima ----
     ls=S@np.array([.3,.59,.11],np.float32);bue=(minimum_filter(ls,5)>.36)&OM;Se=llena(S,bue.astype(np.float32),(2,4,8,16));k=g(np.where(OM&~bue,1.,0.).astype(np.float32),1.6)*OM;S=S*(1-k[...,None])+Se*k[...,None]
     # ---- la luz gruesa: brillo de frente y pómulos fuera, sombra de los lados fuera; las cuencas se quedan algo hundidas ----

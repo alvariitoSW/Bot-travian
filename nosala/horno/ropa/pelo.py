@@ -71,7 +71,7 @@ for i_,(o_p,n_p) in enumerate(PLN):
         k_=int(d_[-1]/9);C2=np.stack([np.interp(np.linspace(0,d_[-1],k_+1),d_,C_[:,c]) for c in range(3)],1);dd_,jj=kL.query(C2,4);ww=1/(dd_+.5);ww/=ww.sum(1,keepdims=True);nn=nor((VNm[jj]*ww[...,None]).sum(1));hh=(HB[jj]*ww).sum(1);bb_=(DBm[jj]*ww).sum(1);ok=(hh>13)&(bb_>9);x,y,w,h=CAJ['orilla'][rng.integers(3)];le=k_*9/330;u0=rng.uniform(.10,max(.101,.90-le)) if le<.8 else .10;fl=rng.random()<.5;ba0=o_
         for a in range(k_+1):
             uu=u0+(a*9/330 if not fl else (k_-a)*9/330);uu=np.clip(uu,.01,.99);nw=mun(nn[a]);bp=E0+mun(C2[a])/1000;jw=kd.query(bp)[1];tw=rng.normal()*.0022
-            for vv,hh_ in((.99,-6.),(.01,10.)):V['p'].append(bp+nw*(hh_*.92)/1000+nor(np.cross(nw,up+fr*.3))*tw*(hh_>0));V['n'].append(nw);V['u'].append([(x+w*uu)/LH,(y+h*vv)/LH]);V['q'].append([210,*(127.5+127.5*nor(nw*.4-up*.5)).astype(int)]);V['w'].append(Wc[jw]);V['c'].append(CM*(1.05 if vv<.5 else .8));V['m'].append(np.zeros(3));V['z'].append(bp)
+            for vv,hh_ in((.99,-6.),(.19,7.06)):V['p'].append(bp+nw*(hh_*.92)/1000+nor(np.cross(nw,up+fr*.3))*tw*(hh_>0));V['n'].append(nw);V['u'].append([(x+w*uu)/LH,(y+h*vv)/LH]);V['q'].append([210,*(127.5+127.5*nor(nw*.4-up*.5)).astype(int)]);V['w'].append(Wc[jw]);V['c'].append(CM*(1.05 if vv<.5 else .8));V['m'].append(np.zeros(3));V['z'].append(bp)
         for a in range(k_):
             if ok[a] and ok[a+1]:c_=ba0+a*2;I.extend([[c_,c_+1,c_+2],[c_+1,c_+3,c_+2]])
         o_+=2*(k_+1)
