@@ -47,5 +47,5 @@ export function caminante(B,ob,{x=0,z=0,g=0,huella=()=>{},tela=true}={}){
 export function camara(cam){const c={yaw:Math.PI,pit:.16,dist:3.7,d:3.7,x:0,y:0,z:0,li:false,
  pon(dt,s,niv,al=1.62){const sx=s.x,sy=s.y+al,sz=s.z,k=1-Math.exp(-dt*14),ky=1-Math.exp(-dt*7);if(!c.li){c.x=sx;c.y=sy;c.z=sz;c.li=true}c.x=lp(c.x,sx,k);c.z=lp(c.z,sz,k);c.y=lp(c.y,sy,ky);
   // solo la frena la arena; lo que tape al soldado se abre a su alrededor (motor.js, «hoyo»)
-  const cp=Math.cos(c.pit),dx=-Math.sin(c.yaw)*cp,dy=Math.sin(c.pit),dz=-Math.cos(c.yaw)*cp;let D=c.dist;for(let q=1.2;q<=c.dist;q+=.2)if(c.y+dy*q<alt(c.x+dx*q,c.z+dz*q)+.28||c.tapa&&c.tapa(c.x+dx*q,c.z+dz*q)){D=Math.max(1.6,q-.2);break}
-  c.d=D<c.d?lp(c.d,D,1-Math.exp(-dt*18)):lp(c.d,D,1-Math.exp(-dt*3));const lx=.42*Math.cos(c.yaw),lz=-.42*Math.sin(c.yaw);const px=c.x+dx*c.d-lx,pz=c.z+dz*c.d-lz,py=Math.max(c.y+dy*c.d,alt(px,pz)+.3,niv+.3);cam.position.set(px,py,pz);cam.lookAt(c.x-lx-dx*6,c.y-dy*6,c.z-lz-dz*6)}};return c}
+  const cp=Math.cos(c.pit),dx=-Math.sin(c.yaw)*cp,dy=Math.sin(c.pit),dz=-Math.cos(c.yaw)*cp;let D=c.dist;for(let q=c.tapa?.3:1.2;q<=c.dist;q+=.2)if(c.y+dy*q<alt(c.x+dx*q,c.z+dz*q)+.28||c.tapa&&c.tapa(c.x+dx*q,c.z+dz*q)){D=Math.max(c.tapa?.45:1.6,q-.2);break}
+  c.d=D<c.d?lp(c.d,D,1-Math.exp(-dt*18)):lp(c.d,D,1-Math.exp(-dt*3));const lx=.42*Math.cos(c.yaw),lz=-.42*Math.sin(c.yaw);const px=c.x+dx*c.d-lx,pz=c.z+dz*c.d-lz,py=Math.max(c.y+dy*c.d+Math.max(0,1.4-c.d)*.22,alt(px,pz)+.3,niv+.3);cam.position.set(px,py,pz);cam.lookAt(c.x-lx-dx*6,c.y-dy*6,c.z-lz-dz*6)}};return c}
