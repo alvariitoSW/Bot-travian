@@ -1,0 +1,303 @@
+                                      dobla mal  se atraviesa  mal en el suelo  tirón
+Quieto · como viene                      0%       0%        0%           0.9 cm
+Quieto · corregido                       0%       0%        0%           0.7 cm
+Andar · como viene                       0%      <1%        0%           4.0 cm
+      La mano entra en el muslo: 1% del tiempo, hasta 1.5 cm
+Andar · corregido                        6%       0%        0%           4.0 cm
+      El hombro izquierdo gira de más: 6% del tiempo, hasta 33°
+Correr · como viene                    100%      19%        0%           5.6 cm
+      El codo derecho se tuerce de lado de más: 100% del tiempo, hasta 11°
+      El codo izquierdo se tuerce de lado de más: 100% del tiempo, hasta 7°
+      El antebrazo entra en el pecho: 15% del tiempo, hasta 4.1 cm
+      La mano entra en el muslo: 4% del tiempo, hasta 3.6 cm
+      El antebrazo entra en la barriga: 4% del tiempo, hasta 3.2 cm
+      El pie entra en la otra pierna: 2% del tiempo, hasta 1.7 cm
+Correr · corregido                       0%       2%        0%           5.6 cm
+      El pie entra en la otra pierna: 2% del tiempo, hasta 1.6 cm
+Esprintar · como viene                 100%      <1%        0%           7.9 cm
+      El codo izquierdo se tuerce de lado de más: 100% del tiempo, hasta 15°
+      La cadera izquierda dobla de más: 21% del tiempo, hasta 31°
+      La cadera derecha dobla de más: 18% del tiempo, hasta 19°
+      La rodilla izquierda se tuerce de lado de más: 10% del tiempo, hasta 14°
+      La rodilla derecha se tuerce de lado de más: 2% del tiempo, hasta 9°
+      El antebrazo entra en el pecho: 1% del tiempo, hasta 1.6 cm
+      La mano entra en el muslo: 1% del tiempo, hasta 1.4 cm
+Esprintar · corregido                   38%      <1%        0%           7.4 cm
+      La cadera izquierda dobla de más: 21% del tiempo, hasta 31°
+      La cadera derecha dobla de más: 18% del tiempo, hasta 19°
+      El pie entra en la otra pierna: 1% del tiempo, hasta 1.4 cm
+Arrancar y parar · como viene           38%      24%        0%           5.5 cm
+      El codo izquierdo se tuerce de lado de más: 36% del tiempo, hasta 15°
+      El codo derecho se tuerce de lado de más: 6% del tiempo, hasta 7°
+      El antebrazo entra en el pecho: 23% del tiempo, hasta 3.8 cm
+      El brazo entra en el pecho: 13% del tiempo, hasta 1.9 cm
+      La mano entra en el muslo: 1% del tiempo, hasta 2.6 cm
+      El pie entra en el otro pie: 1% del tiempo, hasta 3.6 cm
+      El pie entra en la otra pierna: 1% del tiempo, hasta 2.8 cm
+      La pierna entra en la otra pierna: 1% del tiempo, hasta 2.1 cm
+Arrancar y parar · corregido             3%       2%        0%           5.5 cm
+      El hombro izquierdo gira de más: 3% del tiempo, hasta 42°
+      La mano entra en el muslo: 1% del tiempo, hasta 3.4 cm
+      El pie entra en el otro pie: 1% del tiempo, hasta 3.6 cm
+      El pie entra en la otra pierna: 1% del tiempo, hasta 2.8 cm
+      La pierna entra en la otra pierna: 1% del tiempo, hasta 2.0 cm
+Girar · como viene                       1%       2%        0%           6.7 cm
+      El tobillo derecho dobla de más: 1% del tiempo, hasta 10°
+      La mano entra en el muslo: 2% del tiempo, hasta 2.8 cm
+      La pierna entra en la otra pierna: 1% del tiempo, hasta 3.4 cm
+      El pie entra en la otra pierna: 1% del tiempo, hasta 3.0 cm
+Girar · corregido                        0%      <1%        0%           6.3 cm
+      La pierna entra en la otra pierna: 1% del tiempo, hasta 3.4 cm
+      El pie entra en la otra pierna: 1% del tiempo, hasta 3.0 cm
+Agachado · como viene                    0%       0%        0%           0.8 cm
+Agachado · corregido                     0%       0%        0%           1.0 cm
+Andar agachado · como viene              3%      22%        0%           1.5 cm
+      El tobillo derecho dobla de más: 3% del tiempo, hasta 6°
+      La rodilla izquierda se tuerce de lado de más: 1% del tiempo, hasta 6°
+      La mano entra en el muslo: 22% del tiempo, hasta 3.7 cm
+      La mano entra en la pierna: 1% del tiempo, hasta 1.4 cm
+Andar agachado · corregido               0%       0%        0%           1.6 cm
+Tumbarse · como viene                  100%       0%       99%           3.1 cm
+      El cuello dobla de más: 100% del tiempo, hasta 39°
+      La cadera izquierda gira de más: 77% del tiempo, hasta 10°
+      El tobillo izquierdo dobla de más: 2% del tiempo, hasta 36°
+      El tobillo derecho dobla de más: 5% del tiempo, hasta 14°
+      La cadera derecha gira de más: 3% del tiempo, hasta 14°
+      El tobillo izquierdo se tuerce de lado de más: 2% del tiempo, hasta 9°
+      El tobillo derecho se tuerce de lado de más: 3% del tiempo, hasta 7°
+      La muñeca izquierda se tuerce de lado de más: 1% del tiempo, hasta 11°
+Tumbarse · corregido                    82%      <1%        0%           3.1 cm
+      La cadera izquierda gira de más: 75% del tiempo, hasta 10°
+      El tobillo derecho dobla de más: 6% del tiempo, hasta 7°
+      La cadera derecha gira de más: 2% del tiempo, hasta 12°
+      La rodilla izquierda dobla de más: 1% del tiempo, hasta 10°
+      El antebrazo entra en el muslo: 1% del tiempo, hasta 2.3 cm
+      El antebrazo entra en la pierna: 1% del tiempo, hasta 2.0 cm
+Arrastrarse · como viene               100%       0%        0%           0.9 cm
+      El cuello dobla de más: 100% del tiempo, hasta 48°
+      La cadera izquierda gira de más: 76% del tiempo, hasta 25°
+      La cadera derecha gira de más: 69% del tiempo, hasta 27°
+      La cadera izquierda abre de más: 12% del tiempo, hasta 11°
+      La cadera derecha abre de más: 12% del tiempo, hasta 10°
+Arrastrarse · corregido                100%       0%        0%           1.0 cm
+      La cadera izquierda gira de más: 76% del tiempo, hasta 25°
+      La cadera derecha gira de más: 69% del tiempo, hasta 27°
+      La cadera izquierda abre de más: 12% del tiempo, hasta 11°
+      La cadera derecha abre de más: 12% del tiempo, hasta 10°
+Ir a gatas · como viene                 53%       5%        0%           1.1 cm
+      El tobillo derecho se tuerce de lado de más: 51% del tiempo, hasta 16°
+      El codo izquierdo gira de más: 2% del tiempo, hasta 10°
+      El muslo entra en el otro muslo: 5% del tiempo, hasta 4.3 cm
+Ir a gatas · corregido                   0%       5%        0%           1.1 cm
+      El muslo entra en el otro muslo: 5% del tiempo, hasta 3.8 cm
+Trepar · como viene                    100%       0%        0%           2.0 cm
+      El tobillo izquierdo dobla de más: 58% del tiempo, hasta 34°
+      El tobillo derecho dobla de más: 62% del tiempo, hasta 30°
+      La muñeca derecha se tuerce de lado de más: 31% del tiempo, hasta 40°
+      La muñeca izquierda se tuerce de lado de más: 27% del tiempo, hasta 34°
+      La muñeca derecha dobla de más: 10% del tiempo, hasta 11°
+      La muñeca izquierda dobla de más: 8% del tiempo, hasta 10°
+      La cadera izquierda dobla de más: 1% del tiempo, hasta 5°
+Trepar · corregido                      <1%       0%        0%           2.0 cm
+      La cadera izquierda dobla de más: 1% del tiempo, hasta 5°
+Colgarse · como viene                   10%       0%        0%           0.8 cm
+      La muñeca izquierda se tuerce de lado de más: 10% del tiempo, hasta 6°
+Colgarse · corregido                     0%       0%        0%           0.8 cm
+Subir a un palo · como viene           100%      64%        0%           1.2 cm
+      El codo derecho gira de más: 100% del tiempo, hasta 29°
+      El codo izquierdo gira de más: 81% del tiempo, hasta 30°
+      La muñeca derecha se tuerce de lado de más: 58% del tiempo, hasta 30°
+      La muñeca izquierda se tuerce de lado de más: 59% del tiempo, hasta 26°
+      El tobillo derecho dobla de más: 30% del tiempo, hasta 15°
+      El hombro derecho gira de más: 15% del tiempo, hasta 19°
+      El cuello dobla de más: 13% del tiempo, hasta 8°
+      El tobillo izquierdo dobla de más: 6% del tiempo, hasta 13°
+Subir a un palo · corregido              8%       7%        0%           5.0 cm
+      El tobillo derecho se tuerce de lado de más: 8% del tiempo, hasta 8°
+      El muslo entra en el otro muslo: 5% del tiempo, hasta 5.0 cm
+      La pierna entra en el otro muslo: 2% del tiempo, hasta 3.7 cm
+      El pie entra en el otro pie: 3% del tiempo, hasta 1.9 cm
+      El pie entra en la otra pierna: 2% del tiempo, hasta 1.5 cm
+      La pierna entra en la otra pierna: 1% del tiempo, hasta 2.7 cm
+Coger del suelo · como viene            82%      34%        0%           3.7 cm
+      El cuello dobla de más: 27% del tiempo, hasta 19°
+      El tobillo derecho dobla de más: 27% del tiempo, hasta 15°
+      El codo izquierdo se tuerce de lado de más: 55% del tiempo, hasta 7°
+      El tobillo izquierdo dobla de más: 12% del tiempo, hasta 8°
+      La rodilla izquierda se tuerce de lado de más: 4% del tiempo, hasta 8°
+      El antebrazo entra en el muslo: 33% del tiempo, hasta 8.1 cm
+      La mano entra en la pierna: 10% del tiempo, hasta 5.0 cm
+      La mano entra en el muslo: 4% del tiempo, hasta 4.7 cm
+Coger del suelo · corregido              0%       0%        0%           3.7 cm
+Algo pesado · como viene                89%       6%       55%           1.0 cm
+      El codo izquierdo gira de más: 87% del tiempo, hasta 32°
+      El codo derecho gira de más: 87% del tiempo, hasta 32°
+      La muñeca derecha se tuerce de lado de más: 13% del tiempo, hasta 22°
+      La muñeca izquierda se tuerce de lado de más: 9% del tiempo, hasta 20°
+      Se hunde en el suelo: 55% del tiempo, hasta 6.1 cm
+      El antebrazo entra en el muslo: 7% del tiempo, hasta 4.3 cm
+      El antebrazo entra en el pecho: 2% del tiempo, hasta 2.3 cm
+Algo pesado · corregido                  2%       0%        0%           1.1 cm
+      La cadera izquierda dobla de más: 2% del tiempo, hasta 7°
+De una mesa · como viene                64%      13%        3%           1.8 cm
+      La muñeca izquierda se tuerce de lado de más: 38% del tiempo, hasta 28°
+      La rodilla derecha dobla de más: 20% del tiempo, hasta 29°
+      La muñeca derecha se tuerce de lado de más: 14% del tiempo, hasta 11°
+      El antebrazo entra en el pecho: 11% del tiempo, hasta 1.3 cm
+      Se hunde en el suelo: 3% del tiempo, hasta 2.4 cm
+      La mano entra en el muslo: 2% del tiempo, hasta 2.4 cm
+De una mesa · corregido                  0%       0%        0%           1.8 cm
+Sentarse · como viene                   14%      51%        6%           3.3 cm
+      El tobillo izquierdo dobla de más: 10% del tiempo, hasta 10°
+      El hombro derecho gira de más: 1% del tiempo, hasta 37°
+      La muñeca derecha dobla de más: 2% del tiempo, hasta 19°
+      El codo derecho gira de más: 1% del tiempo, hasta 18°
+      La cadera izquierda abre de más: 1% del tiempo, hasta 6°
+      La muñeca derecha se tuerce de lado de más: 1% del tiempo, hasta 10°
+      El antebrazo entra en el muslo: 35% del tiempo, hasta 5.8 cm
+      La mano entra en el muslo: 19% del tiempo, hasta 5.6 cm
+Sentarse · corregido                     2%       1%        0%           4.0 cm
+      El hombro derecho gira de más: 1% del tiempo, hasta 17°
+      La cadera izquierda abre de más: 1% del tiempo, hasta 6°
+      La cadera izquierda dobla de más: 1% del tiempo, hasta 9°
+      El antebrazo entra en el muslo: 1% del tiempo, hasta 1.5 cm
+      La mano entra en el muslo: 1% del tiempo, hasta 1.2 cm
+Talar · como viene                      84%      20%        0%           4.2 cm
+      La muñeca izquierda se tuerce de lado de más: 80% del tiempo, hasta 45°
+      La muñeca derecha se tuerce de lado de más: 70% del tiempo, hasta 38°
+      El codo izquierdo gira de más: 26% del tiempo, hasta 89°
+      El codo derecho gira de más: 20% del tiempo, hasta 16°
+      La espalda gira de más: 16% del tiempo, hasta 9°
+      El codo izquierdo se tuerce de lado de más: 2% del tiempo, hasta 17°
+      La mano entra en el muslo: 16% del tiempo, hasta 8.7 cm
+      El antebrazo entra en el pecho: 10% del tiempo, hasta 3.4 cm
+Talar · corregido                        0%      12%        0%           4.8 cm
+      El antebrazo entra en el pecho: 18% del tiempo, hasta 9.8 cm
+      El antebrazo entra en la barriga: 7% del tiempo, hasta 6.3 cm
+      La mano entra en el muslo: 1% del tiempo, hasta 5.2 cm
+      El brazo entra en el pecho: 1% del tiempo, hasta 1.8 cm
+Clavar una estaca · como viene         100%      25%        3%           8.5 cm
+      La muñeca derecha se tuerce de lado de más: 100% del tiempo, hasta 55°
+      El tobillo derecho dobla de más: 82% del tiempo, hasta 38°
+      El codo derecho gira de más: 40% del tiempo, hasta 75°
+      La muñeca izquierda se tuerce de lado de más: 73% del tiempo, hasta 33°
+      El tobillo izquierdo dobla de más: 80% del tiempo, hasta 27°
+      La rodilla derecha dobla de más: 8% del tiempo, hasta 15°
+      El hombro derecho gira de más: 2% del tiempo, hasta 8°
+      La mano entra en el pecho: 17% del tiempo, hasta 16.2 cm
+Clavar una estaca · corregido           13%       8%        0%          10.1 cm
+      El hombro derecho gira de más: 13% del tiempo, hasta 14°
+      La mano entra en el pecho: 9% del tiempo, hasta 15.2 cm
+      El antebrazo entra en el pecho: 2% del tiempo, hasta 2.7 cm
+Plantar un poste · como viene           56%      22%        0%           1.3 cm
+      El codo izquierdo gira de más: 35% del tiempo, hasta 88°
+      El tobillo derecho dobla de más: 42% del tiempo, hasta 24°
+      El tobillo izquierdo dobla de más: 40% del tiempo, hasta 24°
+      La muñeca derecha se tuerce de lado de más: 32% del tiempo, hasta 29°
+      La muñeca izquierda se tuerce de lado de más: 24% del tiempo, hasta 28°
+      La cadera derecha dobla de más: 3% del tiempo, hasta 7°
+      La cadera izquierda dobla de más: 3% del tiempo, hasta 6°
+      El antebrazo entra en el muslo: 29% del tiempo, hasta 5.1 cm
+Plantar un poste · corregido             7%      10%        0%           4.2 cm
+      La cadera derecha dobla de más: 7% del tiempo, hasta 12°
+      La cadera izquierda dobla de más: 6% del tiempo, hasta 10°
+      El antebrazo entra en el muslo: 8% del tiempo, hasta 4.8 cm
+      El antebrazo entra en la pierna: 5% del tiempo, hasta 5.5 cm
+      El antebrazo entra en el pecho: 4% del tiempo, hasta 5.6 cm
+      El brazo entra en el pecho: 2% del tiempo, hasta 4.2 cm
+      El antebrazo entra en la barriga: 1% del tiempo, hasta 1.9 cm
+Atar · como viene                       46%      65%       78%           2.0 cm
+      La muñeca derecha se tuerce de lado de más: 28% del tiempo, hasta 36°
+      La muñeca izquierda se tuerce de lado de más: 17% del tiempo, hasta 9°
+      El tobillo derecho dobla de más: 5% del tiempo, hasta 22°
+      El antebrazo entra en el muslo: 64% del tiempo, hasta 7.9 cm
+      Se hunde en el suelo: 78% del tiempo, hasta 6.4 cm
+      El antebrazo entra en la pierna: 63% del tiempo, hasta 6.5 cm
+      La mano entra en el muslo: 1% del tiempo, hasta 1.9 cm
+Atar · corregido                         6%       0%        0%           4.1 cm
+      El tobillo derecho dobla de más: 6% del tiempo, hasta 21°
+Tirar de una soga · como viene         100%      50%        0%           2.1 cm
+      El codo derecho gira de más: 100% del tiempo, hasta 74°
+      El codo izquierdo gira de más: 65% del tiempo, hasta 67°
+      La muñeca izquierda se tuerce de lado de más: 79% del tiempo, hasta 55°
+      La muñeca derecha se tuerce de lado de más: 61% del tiempo, hasta 55°
+      El tobillo derecho dobla de más: 100% del tiempo, hasta 32°
+      La mano entra en la otra mano: 18% del tiempo, hasta 5.1 cm
+      La mano entra en el otro brazo: 17% del tiempo, hasta 5.0 cm
+      La mano entra en el otro antebrazo: 23% del tiempo, hasta 2.8 cm
+Tirar de una soga · corregido            0%       0%        0%           2.5 cm
+Labrar · como viene                    100%      49%        0%           6.0 cm
+      El codo derecho gira de más: 85% del tiempo, hasta 90°
+      La muñeca derecha se tuerce de lado de más: 73% del tiempo, hasta 43°
+      La muñeca izquierda se tuerce de lado de más: 66% del tiempo, hasta 46°
+      El codo izquierdo gira de más: 29% del tiempo, hasta 87°
+      El tobillo derecho dobla de más: 39% del tiempo, hasta 24°
+      El tobillo izquierdo dobla de más: 9% del tiempo, hasta 14°
+      El hombro derecho va atrás de más: 1% del tiempo, hasta 7°
+      La mano entra en el pecho: 67% del tiempo, hasta 11.4 cm
+Labrar · corregido                       2%       9%        0%           7.3 cm
+      El hombro izquierdo cruza por delante de más: 2% del tiempo, hasta 6°
+      La mano entra en la barriga: 3% del tiempo, hasta 13.8 cm
+      El antebrazo entra en la cabeza: 5% del tiempo, hasta 9.2 cm
+      La mano entra en el pecho: 3% del tiempo, hasta 7.5 cm
+      La mano entra en el muslo: 1% del tiempo, hasta 1.7 cm
+Sembrar · como viene                    40%       0%       57%           2.5 cm
+      La muñeca derecha se tuerce de lado de más: 16% del tiempo, hasta 19°
+      La muñeca izquierda se tuerce de lado de más: 21% del tiempo, hasta 15°
+      La rodilla izquierda dobla de más: 6% del tiempo, hasta 9°
+      La cadera izquierda dobla de más: 7% del tiempo, hasta 7°
+      Se hunde en el suelo: 57% del tiempo, hasta 18.7 cm
+Sembrar · corregido                      0%       0%        0%           3.2 cm
+Tirar la jabalina · como viene          53%      14%       11%           4.1 cm
+      La muñeca derecha se tuerce de lado de más: 27% del tiempo, hasta 46°
+      El codo derecho gira de más: 18% del tiempo, hasta 56°
+      La rodilla izquierda dobla de más: 12% del tiempo, hasta 30°
+      El hombro derecho gira de más: 10% del tiempo, hasta 23°
+      El hombro derecho va atrás de más: 2% del tiempo, hasta 13°
+      La muñeca izquierda se tuerce de lado de más: 2% del tiempo, hasta 6°
+      El muslo entra en el otro muslo: 14% del tiempo, hasta 5.2 cm
+      Se hunde en el suelo: 11% del tiempo, hasta 3.3 cm
+Tirar la jabalina · corregido           16%       4%        0%           4.7 cm
+      El hombro derecho gira de más: 15% del tiempo, hasta 25°
+      El codo derecho dobla de más: 1% del tiempo, hasta 6°
+      El muslo entra en el otro muslo: 4% del tiempo, hasta 4.4 cm
+Tirar una piedra · como viene           51%      76%        0%          45.3 cm
+      El codo izquierdo se tuerce de lado de más: 44% del tiempo, hasta 8°
+      El tobillo derecho dobla de más: 6% del tiempo, hasta 9°
+      El antebrazo entra en el pecho: 75% del tiempo, hasta 8.0 cm
+      El antebrazo entra en la barriga: 36% del tiempo, hasta 8.7 cm
+      El brazo entra en el pecho: 25% del tiempo, hasta 1.8 cm
+      El antebrazo entra en el muslo: 1% del tiempo, hasta 5.6 cm
+      El antebrazo entra en la pierna: 1% del tiempo, hasta 2.7 cm
+Tirar una piedra · corregido             0%      <1%        0%          45.3 cm
+      El antebrazo entra en el muslo: 1% del tiempo, hasta 6.8 cm
+      El antebrazo entra en la pierna: 1% del tiempo, hasta 2.7 cm
+Dos tajos · como viene                   0%      82%        0%          12.4 cm
+      La mano entra en la cabeza: 82% del tiempo, hasta 10.1 cm
+Dos tajos · corregido                    0%       0%        0%          12.4 cm
+Encajar un golpe · como viene           58%     100%        0%          38.1 cm
+      El cuello dobla de más: 58% del tiempo, hasta 20°
+      El codo izquierdo dobla de más: 42% del tiempo, hasta 6°
+      El tobillo izquierdo dobla de más: 1% del tiempo, hasta 7°
+      La mano entra en la cabeza: 136% del tiempo, hasta 10.0 cm
+      La mano entra en el pecho: 8% del tiempo, hasta 5.5 cm
+Encajar un golpe · corregido             0%       1%        0%          38.1 cm
+      La mano entra en el pecho: 1% del tiempo, hasta 2.0 cm
+Caer y levantarse · como viene          74%      31%        0%           4.7 cm
+      El tobillo derecho se tuerce de lado de más: 47% del tiempo, hasta 32°
+      La cadera izquierda gira de más: 6% del tiempo, hasta 121°
+      El codo izquierdo se tuerce de lado de más: 43% del tiempo, hasta 8°
+      El hombro derecho gira de más: 5% del tiempo, hasta 69°
+      La cadera izquierda dobla de más: 4% del tiempo, hasta 80°
+      El codo derecho gira de más: 4% del tiempo, hasta 65°
+      La cadera izquierda abre de más: 7% del tiempo, hasta 40°
+      La cadera derecha gira de más: 2% del tiempo, hasta 12°
+Caer y levantarse · corregido            8%       2%        0%           4.8 cm
+      La cadera izquierda gira de más: 6% del tiempo, hasta 121°
+      La cadera izquierda dobla de más: 4% del tiempo, hasta 80°
+      La cadera izquierda abre de más: 7% del tiempo, hasta 40°
+      El hombro derecho gira de más: 4% del tiempo, hasta 33°
+      La cadera derecha gira de más: 2% del tiempo, hasta 12°
+      La cadera derecha dobla de más: 1% del tiempo, hasta 8°
+      El hombro izquierdo gira de más: 1% del tiempo, hasta 6°
+      El antebrazo entra en el muslo: 1% del tiempo, hasta 2.0 cm
