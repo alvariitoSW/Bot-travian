@@ -1,0 +1,2 @@
+window.TOMA={d:7,pre:3,async ini(N){await listo();N.cap.s.pon(9,30,-2.8)},paso(t,dt,N){const s=N.cap.s,C=[[7,24],[4,14],[1,2],[-5,-10]];const q=C.find(p=>p[1]<s.z-1.5)||C[3],d=Math.hypot(q[0]-s.x,q[1]-s.z);s.mira=null;return{ox:(q[0]-s.x)/d,oz:(q[1]-s.z)/d}},
+cam(t,c,N){const s=N.cap.s,k=SS(0,7,t);TRAS(c,s,LP(.75,.35,k),LP(3.0,5.2,k),LP(.55,2.6,k*k),[LP(2,8,k),LP(1.25,1.15,k),LP(-.7,.5,k)],38);MANO(c,t)},foco:(t,N)=>N.cap.foco()};

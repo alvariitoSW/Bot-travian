@@ -86,8 +86,8 @@ function apunta(nombre, ok, detalle, captura, arrastrado) {   // arrastrado: no 
    desde su último APTO no se repite. Los criterios de cada prueba no cambian. */
 const bienMal = (r, n) => { const lineas = (r.stdout || '').split('\n').filter(l => /^(bien|MAL)\s/.test(l)), mal = lineas.filter(l => /^MAL/.test(l));
   return (r.status === 0 ? lineas.length + ' comprobaciones bien' : (mal.slice(0, 3).join(' | ') || (r.stderr || '').trim().split('\n').slice(-3).join(' | '))).slice(0, n || 400); };
-const tapa = r => { const l = (r.stdout || '').split('\n').filter(x => /^(not )?ok \d/.test(x)), mal = l.filter(x => /^not/.test(x));   // las que escriben con node:test
-  return r.status === 0 ? l.length + ' comprobaciones bien' : (mal.slice(0, 3).join(' | ') || (r.stderr || '').trim().split('\n').slice(-3).join(' | ')).slice(0, 400); };
+// las pruebas escritas con node:test: cuántas pasan o, si falla, cuáles
+const nodeTest = (r, n) => { const o = r.stdout || '', mal = o.split('\n').filter(l => /^\s*not ok|^\s*✖/.test(l)); return (r.status === 0 ? (o.match(/^(?:#|ℹ) pass (\d+)/m)?.[1] || '?') + ' comprobaciones bien' : mal.slice(0, 3).join(' | ') || (r.stderr || '').trim().split('\n').slice(-3).join(' | ')).slice(0, n || 400); };
 const ultima = r => (((r.stdout || '') + (r.stderr || '')).trim().split('\n').filter(Boolean).slice(-1)[0] || '').slice(0, 200);
 const LOGICA = [
   { id: 'politeia', nombre: 'Politeia (año político, sin pantalla)', f: 'test/politeia.test.mjs', t: 60000, lee: bienMal },   // PL1, 28/11
@@ -108,15 +108,22 @@ const LOGICA = [
   { id: 'guerra', nombre: 'Guerra nueva (motor sin pantalla)', f: 'test/guerra.test.mjs', t: 120000, lee: bienMal },
   { id: 'nosala', nombre: 'Nosala: pies, agua, choques y marea', f: 'test/nosala.test.mjs', t: 60000, lee: bienMal },
   { id: 'nosala-ciego', nombre: 'Nosala: la noche del Ciego', f: 'test/nosala-ciego.test.mjs', t: 60000, lee: bienMal },
+  { id: 'nosala-piernas', nombre: 'Nosala: corre con piernas de persona y no deja las manos muertas', f: 'test/nosala-piernas.test.mjs', t: 60000, lee: bienMal },
+  { id: 'nosala-manos', nombre: 'Nosala: los brazos no se meten en el cuerpo y las manos llegan a donde van', f: 'test/nosala-manos.test.mjs', t: 60000, lee: bienMal },
+  { id: 'nosala-atraviesa', nombre: 'Nosala: ni brazos, ni manos, ni capa se atraviesan al coger, al andar ni parado', f: 'test/nosala-atraviesa.test.mjs', t: 90000, lee: bienMal },
   { id: 'nosala-cosas', nombre: 'Nosala: las cosas del día', f: 'test/nosala-cosas.test.mjs', t: 60000, lee: bienMal },
   { id: 'nosala-oficio', nombre: 'Nosala: fabricar con las manos', f: 'test/nosala-oficio.test.mjs', t: 60000, lee: bienMal },
   { id: 'nosala-obrador', nombre: 'Nosala: el trazo del ratón y del dedo', f: 'test/nosala-obrador.test.mjs', t: 60000, lee: bienMal },
-  { id: 'nosala-faena', nombre: 'Nosala: talar, el casco y la lanza', f: 'test/nosala-faena.test.mjs', t: 60000, lee: tapa },
-  { id: 'nosala-aguante', nombre: 'Nosala: el cuerpo, la sed y el sueño', f: 'test/nosala-aguante.test.mjs', t: 60000, lee: tapa },
+  { id: 'nosala-faena', nombre: 'Nosala: talar, el casco y la lanza', f: 'test/nosala-faena.test.mjs', t: 60000, lee: nodeTest },
+  { id: 'nosala-aguante', nombre: 'Nosala: el cuerpo, la sed y el sueño', f: 'test/nosala-aguante.test.mjs', t: 60000, lee: nodeTest },
+  { id: 'nosala-tacto', nombre: 'Nosala: los dedos se cierran hasta tocar', f: 'test/nosala-tacto.test.mjs', t: 60000, lee: bienMal },
   { id: 'nosala-tormenta', nombre: 'Nosala: la noche de tormenta', f: 'test/nosala-tormenta.test.mjs', t: 120000, lee: bienMal },
   { id: 'nosala-musica', nombre: 'Nosala: qué música suena en cada momento', f: 'test/nosala-musica.test.mjs', t: 60000, lee: bienMal },
   { id: 'nosala-pasos', nombre: 'Nosala: a qué suena cada suelo', f: 'test/nosala-pasos.test.mjs', t: 60000, lee: bienMal },
+  { id: 'nosala-carga', nombre: 'Nosala: de un capítulo a otro sin cargas', f: 'test/nosala-carga.test.mjs', t: 60000, lee: nodeTest },
+  { id: 'nosala-pasto', nombre: 'Nosala: pasto alto, tumbarse y viento que guía', f: 'test/nosala-pasto.test.mjs', t: 60000, lee: nodeTest },
   { id: 'nosala-fuerza', nombre: 'Nosala: cada aparato dibuja lo que puede', f: 'test/nosala-fuerza.test.mjs', t: 60000, lee: bienMal },
+  { id: 'nosala-nota', nombre: 'Nosala: la nota del laboratorio', f: 'test/nosala-nota.test.mjs', t: 60000, lee: bienMal },
   { id: 'alejandro', nombre: 'Campaña de Alejandro (textos, finales y batallas)', f: 'test/alejandro.test.mjs', t: 120000, lee: bienMal },
   { id: 'simulador', nombre: 'Simulador de batallas (manípulos)', f: 'test/simulador.test.mjs', t: 120000, solo: true, lee: bienMal },
   { id: 'guerra-juego', nombre: 'Guerra en el juego (bot y guardar a mitad)', f: 'test/guerra-juego.test.mjs', t: 120000, lee: r => bienMal(r, 300) },

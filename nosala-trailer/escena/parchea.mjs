@@ -1,0 +1,28 @@
+// copia los módulos del juego y les abre lo que el plató necesita (no toca el juego)
+import fs from 'fs';const O='/home/user/Bot-travian/nosala/';const cam=(t,a,b)=>{if(!t.includes(a))throw new Error('no está: '+a.slice(0,80));return t.replace(a,()=>b)};
+for(const f of['datos','cuerpo','gesto','capa','terreno','andar'])fs.copyFileSync(O+f+'.js',f+'.js');
+let m=fs.readFileSync(O+'mov.js','utf8');m=cam(m,"const quieto=B.clips.findIndex(c=>c[1]==='q')","const quieto=Math.max(0,B.clips.findIndex(c=>/[qvkn]/.test(c[1])))");m=m.replaceAll("[1]==='q'","[1].match(/[qvkn]/)").replaceAll("[1]!=='q'","[1].match(/[^qvkn]/)");
+m=cam(m,"let c=acaba?1e9:","let c=acaba||vetado&&vetado[cq]?1e9:");fs.writeFileSync('mov.js',m);
+let x=fs.readFileSync(O+'texturas.js','utf8');x=cam(x,"cielo=(p,un,noche,k,w=2048)=>","cielo=(p,un,noche,k,w=2048,V=null)=>");x=cam(x,"+(noche?\n","+(V?V:noche?\n");fs.writeFileSync('texturas.js',x);
+let t=fs.readFileSync(O+'motor.js','utf8');
+t=cam(t,"gl_FragColor=vec4(pow(c/(1.+c*.55),vec3(.4545)),a);","gl_FragColor=vec4(c*2.6,a);");
+t=cam(t,"antialias:aa,","antialias:false,preserveDrawingBuffer:true,");
+t=cam(t,"sol.shadow.mapSize.set(2048,1024)","sol.shadow.mapSize.set(4096,2048)");t=cam(t,"fogata.shadow.mapSize.set(512,512)","fogata.shadow.mapSize.set(1024,1024)");
+t=cam(t,"const aniso=Math.min(4,","const aniso=Math.min(12,");
+t=cam(t,"cieK:{value:1},uRes","cieK:{value:1},arN:{value:new V(1,1,1)},moj:{value:0},uRes");
+t=cam(t,"uniform float niv,alta,cieK;${PANO}","uniform float niv,alta,cieK,moj;uniform vec3 arN;${PANO}");
+t=cam(t,"vec3 moj=ac*vec3(.27,.255,.26);diffuseColor.rgb=mix(ac,moj,gWet)","ac*=arN;gWet=max(gWet,moj*smoothstep(.35,.75,A_.y));vec3 mo_=ac*vec3(.27,.255,.26);diffuseColor.rgb=mix(ac,mo_,gWet)");
+t=cam(t,"H.tex=cielo(p,{L:U.L,nB:U.nB,nS:U.nS,nD:U.nD},H.noche,1,H.noche?3072:2048)","H.tex=cielo(p,{L:U.L,nB:U.nB,nS:U.nS,nD:U.nD},H.noche,1,4096,H.V)");
+t=cam(t,"noche:1,fuego:1}};","noche:1,fuego:1},...EXTRA};");
+t=cam(t,"export async function crea({canvas,","export async function crea({EXTRA={},canvas,");
+t=cam(t,"cieloDe(HORAS.dia);HORAS.luna.tex=cieloDe(HORAS.fuego);","");
+t=cam(t,"U.tCie.value=H.tex;","U.tCie.value=cieloDe(H);ponU(H);U.arN.value.set(...(H.arena||[1,1,1]));U.moj.value=H.moj||0;e.fog.density=H.niebla||.006;mMar.uniforms.fogDensity.value=H.niebla||.006;");
+t=cam(t,"const u=mMar.uniforms;u.noc.value","const u=mMar.uniforms;if(H.mar){u.noc.value=N?1:0;u.spC.value.set(...H.mar.sp);u.hon1.value.set(...H.mar.a);u.hon2.value.set(...H.mar.b);u.esp.value.set(...H.mar.e);u.turb.value=H.mar.t||1.5}else u.noc.value");
+t=cam(t,"u.spC.value.set(...(N?","if(!H.mar)u.spC.value.set(...(N?");t=cam(t,"u.hon1.value.set(...(N?","if(!H.mar)u.hon1.value.set(...(N?");t=cam(t,"u.hon2.value.set(...(N?","if(!H.mar)u.hon2.value.set(...(N?");t=cam(t,"u.esp.value.set(...(N?","if(!H.mar)u.esp.value.set(...(N?");t=cam(t,"u.turb.value=N?2.2:1.5;","if(!H.mar)u.turb.value=N?2.2:1.5;");
+t=cam(t,"sol.castShadow=!F;","sol.castShadow=true;");t=cam(t,"for(const o of sombras)o.visible=F;","");
+t=cam(t,"s.left=-22;s.right=22;s.top=N?14:8;s.bottom=N?-14:-7;","const A=H.som||12;s.left=-22;s.right=22;s.top=A;s.bottom=-A;");
+t=cam(t,"/2048,py=","/4096,py=");t=cam(t,"sol.shadow.camera.bottom)/1024","sol.shadow.camera.bottom)/2048");
+t=cam(t,"fogata.intensity=78*k}","fogata.intensity=78*k*(M_.fk??1);U.fueK.value*=M_.fk??1;fogata.shadow.needsUpdate=true}");
+t=cam(t,"r.info.reset();r.render(e,cam)}","U.hoyoW.value=M_.hoyo?U.hoyoW.value:1e9;r.info.reset();r.render(e,cam)}");
+t=cam(t,"return{T,X,r,gl,","const M_={hemi,clave,fk:1,hoyo:false,conPiel,fondo,tHue,prep,sueltos,llamas,domo,mMar,tL,T,X,r,gl,");t=cam(t,"get hora(){return hora}}}","get hora(){return hora}};return M_}");
+fs.writeFileSync('motor.js',t);

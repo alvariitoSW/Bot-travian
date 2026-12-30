@@ -3,7 +3,7 @@
 import * as T from 'three';import {abre} from './datos.js';
 const {sin,cos,atan2,exp,min,max,hypot,PI}=Math,V=T.Vector3,ss=(a,b,x)=>{x=min(1,max(0,(x-a)/(b-a)));return x*x*(3-2*x)};
 /** M = lo que devuelve la loma; lee = lector de archivos */
-export async function viejo(M,lee){const D=await abre(lee,'viejo'),nh=D.nh,Mz=new Float32Array(nh*12),{conPiel,fondo,tHue}=M.piel,tex=tHue(nh*3),o=new T.Group(),J=D.ind.junta,W=M.W,alt=M.alt;
+export async function viejo(M,lee){{const p=M.previo?.viejo;if(p){delete M.previo.viejo;return p}}/* ya estaba hecho (atrezo.js) */const D=await abre(lee,'viejo'),nh=D.nh,Mz=new Float32Array(nh*12),{conPiel,fondo,tHue}=M.piel,tex=tHue(nh*3),o=new T.Group(),J=D.ind.junta,W=M.W,alt=M.alt;
  const foto=async(f,s)=>{const im=await createImageBitmap(new Blob([await lee('viejo'+f+'.webp')],{type:'image/webp'}),{imageOrientation:'none',colorSpaceConversion:'none',premultiplyAlpha:'none'}),t=new T.Texture(im);t.flipY=false;t.anisotropy=8;t.generateMipmaps=true;if(s)t.colorSpace=T.SRGBColorSpace;t.needsUpdate=true;return t},[c,n]=await Promise.all([foto('_c',true),foto('_n',false)]);
  const un={fg:W.fg||{value:[new T.Vector4(),new T.Vector4()]},t:W.t||{value:0},ra:{value:.2},vi:{value:new T.Vector3()},br:{value:0}};
  const vivo=s=>{Object.assign(s.uniforms,{fgV:un.fg,tV:un.t,raV:un.ra,viV:un.vi});

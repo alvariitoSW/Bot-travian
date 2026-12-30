@@ -1,0 +1,4 @@
+[
+{"gesto":"coge","titulo":"Se agacha con las piernas","porque":"Baja doblando las rodillas y la mano llega de verdad al suelo. Movimiento hecho y sin meter en el juego.","haz":["coge2"],"banco":"gestos"},
+{"gesto":"correr","titulo":"Brazos sueltos y pecho adelante","porque":"Ejemplo de lo que puede mandar otra IA: solo cambia grados. Los brazos bajan, la barbilla baja y el cuerpo se echa algo adelante.","giros":[{"hueso":"spine05","eje":"x","grados":4},{"hueso":"neck03","eje":"x","grados":-2},{"hueso":"upperarm01.L","eje":"x","grados":14},{"hueso":"upperarm01.R","eje":"x","grados":14},{"hueso":"lowerarm01.L","eje":"x","grados":12},{"hueso":"lowerarm01.R","eje":"x","grados":12}]}
+]

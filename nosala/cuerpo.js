@@ -12,6 +12,22 @@ export const qeje=(x,y,z,a)=>{const s=Math.sin(a/2);return[x*s,y*s,z*s,Math.cos(
 export const qde=(a,b)=>{const q=[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0],1+a[0]*b[0]+a[1]*b[1]+a[2]*b[2]];if(q[3]<1e-5)return[1,0,0,0];qnor(q,0);return q};
 export const slerp=(o,k,a,i,b,j,t)=>{let d=a[i]*b[j]+a[i+1]*b[j+1]+a[i+2]*b[j+2]+a[i+3]*b[j+3];const s=d<0?-1:1;for(let c=0;c<4;c++)o[k+c]=a[i+c]*(1-t)+b[j+c]*t*s;qnor(o,k)};
 const nor=v=>{const l=Math.hypot(...v)||1;return v.map(x=>x/l)};
+// ---- llevar una mano a un sitio del cuerpo ----
+const cru=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],pto=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],baseq=(a,b,c,d)=>{/* giro que lleva los ejes (a, b) a los (c, d); b y d, a escuadra de a y c */const e=cru(a,b),f=cru(c,d),m=(i,j)=>c[i]*a[j]+d[i]*b[j]+f[i]*e[j],t=m(0,0)+m(1,1)+m(2,2),q=[0,0,0,0];if(t>0){const s=Math.sqrt(t+1)*2;q[3]=s/4;q[0]=(m(2,1)-m(1,2))/s;q[1]=(m(0,2)-m(2,0))/s;q[2]=(m(1,0)-m(0,1))/s}else{const i=m(0,0)>m(1,1)&&m(0,0)>m(2,2)?0:m(1,1)>m(2,2)?1:2,j=(i+1)%3,k=(i+2)%3,s=Math.sqrt(1+m(i,i)-m(j,j)-m(k,k))*2;q[i]=s/4;q[3]=(m(k,j)-m(j,k))/s;q[j]=(m(j,i)+m(i,j))/s;q[k]=(m(k,i)+m(i,k))/s}qnor(q,0);return q},esc=(a,b)=>{const k=pto(a,b);return nor([b[0]-a[0]*k,b[1]-a[1]*k,b[2]-a[2]*k])};
+/** dedos y palma de la mano izquierda en reposo (dedos.js, H.fd y H.pal); la derecha, su espejo */
+const FD=nor([.552,-.415,.723]),PAL=esc(FD,[-.688,-.717,.114]);
+/** Los giros locales del brazo l para que la muñeca llegue a m y la mano mire a donde se dice. Todo contado desde la cadera, en el cuerpo en reposo, y con «lado» hacia fuera: así un brazo es el espejo del otro aunque no midan lo mismo.
+ *  m = [lado, alto, delante] de la muñeca · codo = hacia dónde sale el codo · fd = hacia dónde van los dedos · pal = hacia dónde mira la palma. Devuelve [brazo, antebrazo, muñeca]
+ *  en = desde dónde se cuenta, si no es desde la cadera: 'cabeza' (m, fd y pal giran con ella) u 'hombro' (a plomo, por doblado que vaya el cuerpo) */
+export function alcanza(C,L,l,{m,codo,fd,pal,en}){const s=l==='L'?1:-1,H=J['upperarm01.'+l],A=J['lowerarm01.'+l],M=J['wrist.'+l],es=v=>[v[0]*s,v[1],v[2]],c=j=>[C[j*3],C[j*3+1],C[j*3+2]],men=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],ej=c(0)[0];
+ let Q=[0,0,0,1],X=c(0),pj=0;const v=[0,0,0];for(const j of[1,2,3,J['clavicle.'+l],H]){qrot(v,0,Q,0,...men(c(j),c(pj)));X=[X[0]+v[0],X[1]+v[1],X[2]+v[2]];if(j!==H)qmul(Q,0,Q,0,L,j*4);pj=j}
+ let T=[ej+m[0]*s,m[1],m[2]];if(en){let O=X,q=[0,0,0,1];const gi=a=>{const o=[0,0,0];qrot(o,0,q,0,...es(a));return o};if(en==='hombro'){qinv(q,0,L,0);codo=es(gi(codo))}else{O=c(0);let p=0;for(const j of[1,2,3,4,5,6]){qrot(v,0,q,0,...men(c(j),c(p)));O=[O[0]+v[0],O[1]+v[1],O[2]+v[2]];qmul(q,0,q,0,L,j*4);p=j}}
+  /* la cara no está justo encima del cuello: 13 mm hacia su izquierda */const d=gi(en==='cabeza'?[m[0]+.013*s,m[1],m[2]]:m);T=[O[0]+d[0],O[1]+d[1],O[2]+d[2]];fd=es(gi(fd));pal=es(gi(pal))}
+ const u0=men(c(A),c(H)),f0=men(c(M),c(A)),a=Math.hypot(...u0),b=Math.hypot(...f0),h0=nor(cru(u0,f0)),d=men(T,X),D=Math.min(Math.hypot(...d),(a+b)*.995),n=nor(d),k=esc(n,es(codo)),x=(a*a-b*b+D*D)/(2*D),y=Math.sqrt(Math.max(1e-6,a*a-x*x)),u1=nor([n[0]*x+k[0]*y,n[1]*x+k[1]*y,n[2]*x+k[2]*y]),f1=nor([n[0]*(D-x)-k[0]*y,n[1]*(D-x)-k[1]*y,n[2]*(D-x)-k[2]*y]),h1=nor(cru(u1,f1));
+ const qu=baseq(nor(u0),h0,u1,h1),qa=baseq(nor(f0),h0,f1,h1),e=nor(es(fd)),qm=baseq(es(FD),es(PAL),e,esc(e,es(pal))),i=[0,0,0,1],r=[0,0,0,1],o=[];
+ // lo que gira la mano sobre el eje del antebrazo lo gira el antebrazo entero, no la muñeca
+ qinv(i,0,qa,0);qmul(r,0,qm,0,i,0);let g=2*Math.atan2(r[0]*f1[0]+r[1]*f1[1]+r[2]*f1[2],r[3]);if(g>Math.PI)g-=2*Math.PI;if(g<-Math.PI)g+=2*Math.PI;qmul(qa,0,qeje(...f1,g),0,qa,0);
+ const loc=(q,p)=>{const z=[0,0,0,1];qinv(z,0,p,0);qmul(z,0,z,0,q,0);qnor(z,0);o.push(z)};loc(qu,Q);loc(qa,qu);loc(qm,qa);return o}
 /** Esqueleto: juntas (21×3) y nombres de los huesos de la malla. */
 export function esqueleto(juntas,huesos){const C=new Float32Array(juntas.flat()),nh=huesos.length,h=n=>huesos.indexOf(n);
  // de qué articulación cuelga cada hueso de la malla

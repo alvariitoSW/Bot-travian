@@ -19,7 +19,7 @@ export function posesDia(E){const C=E.C,en=j=>[C[j*3],C[j*3+1],C[j*3+2]],G=new F
   // dónde quedan las manos (puño cerrado) en coordenadas del cuerpo, después de colocarlas
   haz(L,c,dt){const o=P.pide,k=v=>1-exp(-dt*v);P.ro+=(o.rodilla-P.ro)*k(o.rodilla?4.6:4.0);if(!o.rodilla&&P.ro<.003)P.ro=0;P.ca+=((o.cabeza||0)-P.ca)*k(5);
    for(const s of['L','R']){const m=o[s],w='w'+s,M_=P['m'+s];P[w]+=((m?1:0)-P[w])*k(m?8:5);if(P[w]<.004)P[w]=0;if(m){const v=P[w]<.05?1:k(o.vivo||13);for(let i=0;i<3;i++)M_[i]+=(m[i]-M_[i])*v}}
-   if(!P.vivo)return;const w=ss(P.ro);
+   c.fija=ss(P.ro);if(!P.vivo)return;const w=ss(P.ro);
    if(w>.001){// la rodilla derecha en tierra, el pie izquierdo delante; la cadera baja entre los dos
     for(let j=0;j<NJ;j++)if(j<7||j>14){const a=qeje(0,1,0,0);slerp(L,j*4,L,j*4,a,0,w*(j<7?.85:1))}
     const ad=o.ade||0/* metros que se echa adelante la cadera, con los pies donde están, para llegar a lo que queda lejos */,oy=C[1]-hip[1]+.455-.35*ad;c.oy=lp(c.oy,oy,w);c.ox=lp(c.ox,.0,w);c.oz=lp(c.oz,-.02+ad,w);pon(L,0,1,0,0,.10*w)}
@@ -33,7 +33,10 @@ export function posesDia(E){const C=E.C,en=j=>[C[j*3],C[j*3+1],C[j*3+2]],G=new F
     const y0=.0;miembro(L,'pL',[.135,.095+y0,.300],[.25,.35,1],w);miembro(L,'pR',[-.115,.205+y0,-.415],[-.10,-.85,1],w);
     // el pie de atrás apoya los dedos
     {const j=J['foot.R'],a=qeje(1,0,0,1.02);ponG(L,j,a,w)}{const j=J['foot.L'];ponG(L,j,[0,0,0,1],w)}c.con=w>.12?0:c.con}
-   for(const s of['L','R'])if(P['w'+s]>.004){const l=s==='L'?1:-1;miembro(L,'b'+s,P['m'+s],[l*.8,-.55,-.35],ss(P['w'+s]))}}};
+   const cu=o.L&&o.R&&hypot(...mas(o.L,o.R,-1))<.13;// las dos juntas: en cuenco, para el agua
+   for(const s of['L','R'])if(P['w'+s]>.004){const l=s==='L'?1:-1,w=ss(P['w'+s]),m=o[s];miembro(L,'b'+s,P['m'+s],[l*.8,-.55,-.35],w);
+    // los dedos (andar.js, s.mano): en el suelo se apoya abierta, en la rodilla descansa, y en el aire sujeta algo (o.vacias = se mira las manos vacías)
+    if(m&&c.agarra){const ro=m[1]>.38&&m[1]<.48&&(m[0]>.16||m[0]<-.16),ap=o.vacias?.6:ro?.35:m[1]<.14&&!cu?.8:0;if(ap)c.apoya[s]=max(c.apoya[s],ap*w);else c.agarra[s]=max(c.agarra[s],(cu?.35:.8)*w)}}}};
  return P}
 /** del mundo al cuerpo y del cuerpo al mundo */
 export const alCuerpo=(c,x,y,z)=>{const a=x-c.x,b=z-c.z,s=sin(c.g),k=cos(c.g);return[a*k-b*s,y-c.ys,a*s+b*k]};
