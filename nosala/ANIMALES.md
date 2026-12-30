@@ -22,7 +22,7 @@ Se cargan igual que siempre: `await bicho(M, lee, 'ibice', {ancho:1.6, alto:1.7,
 | `ibice`, `gacela`, `jabali_monte`, `lobo`, `vaca`, `oveja`, `cuervo` | anda corre quieta mira come (el cuervo, sin corre ni mira) | ya aplicada |
 | `jabali` (el de Calidón, monstruo) | quieta anda corre huye huele muerde (cornada) roba teme_fuego herida cae frena `embiste` | 1,3 |
 | `cocodrilo` | anda corre quieta echado (al sol, boca abierta) muerde herida cae; en el agua, nada flota embosca (salta) gira | 4,5 m |
-| `janto` (el caballo) | anda 1,35 m/s · trota 3,1 · galopa 4,7 · corre 8 · frena quieta pasta relincha sacude asusta encabrita `lapida` (llora con la crin en la arena) `frente` (apoya la frente en tu pecho) | 1,5 m a la cruz |
+| `janto` (el caballo) | anda 1,35 m/s · trota 3,1 · galopa 4,7 · corre 9,6 · frena quieta pasta relincha sacude asusta encabrita `lapida` (llora con la crin en la arena) `frente` (apoya la frente en tu pecho) | 1,5 m a la cruz |
 
 **Janto**: `bicho(M,lee,'janto',{ancho:2.3,alto:3.4,pelaje:true})`. La sombra propia hace falta para que la crin se dé sombra. `b.cr.ra` = fuerza del viento en la crin (1,2 si no se dice). Para pararse, igual que los demás: `anda.frena` y `sale`; `asusta` lo deja 42 cm atrás. La crin son 216 cuerdas de 9 nudos calculadas en el procesador; de cerca, unos 140.000 triángulos, y se aligera sola con la distancia. **Sin medir en un ordenador ni en un móvil de verdad.**
 
