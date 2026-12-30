@@ -11,25 +11,28 @@ const KT=20;
 export const toro=P=>{const p=[P[0]/KT,P[1]/KT,P[2]/KT],m=[Math.abs(p[0]),p[1],p[2]];
  let d=ca(p,[0,.74,-.46],[0,.76,.34],.235,.265);d=sm(d,el(p,[0,.60,-.05],[.225,.24,.42]),.08);d=sm(d,el(m,[.09,.72,-.50],[.17,.24,.20]),.06);d=sm(d,el(m,[.10,.70,.36],[.16,.26,.20]),.06); // tronco, ancas y hombros
  for(const[z,f]of[[.42,.02],[-.52,-.05]]){d=sm(d,ca(m,[.135,.60,z],[.135,.30,z+f],.120,.082),.05);d=sm(d,ca(m,[.135,.30,z+f],[.135,.05,z+f*.4],.074,.072),.03);d=sm(d,cj(m,[.135,.035,z+f*.4+.02],[.095,.045,.115],.02),.02)}
- d=sm(d,cj(p,[0,.30,-.05],[.040,.34,.50],.02),.03); // la piedra que queda entre las patas: por ahí es hueco
- d=sm(d,ca(p,[0,.86,.36],[0,1.14,.60],.190,.125),.09);for(let i=0;i<4;i++){const t=.2+i*.2;d=sm(d,ca(m,[0,.80+t*.26,.52+t*.30],[.15,.90+t*.22,.42+t*.26],.024,.018),.02)} // cuello con sus pliegues
- d=sm(d,el(p,[0,1.16,.68],[.118,.125,.150]),.05);d=sm(d,ca(p,[0,1.10,.76],[0,.93,.93],.095,.085),.05);d=sm(d,el(p,[0,.915,.955],[.098,.066,.062]),.03);d=sm(d,ca(m,[.045,1.225,.78],[.112,1.20,.70],.022,.020),.02);d=sm(d,el(m,[.108,1.150,.755],[.028,.034,.036]),.010);d=sm(d,ca(m,[.10,1.20,.585],[.215,1.150,.500],.042,.020),.02);{const u=cl((p[1]-.42)/.58),z=.52+.30*Math.sin(u*1.75)-.02;d=sm(d,Math.max(Math.abs(p[0])-.028,p[2]-z,.42-p[1],p[1]-1.02,.3-p[2])*.8,.05)}d=sm(d,el(p,[0,1.00,.22],[.12,.10,.20]),.07); // cabeza, ojo y oreja
- {let c=1e9;const Q=[[0,1.24,.74],[0,1.36,.90],[0,1.49,.93],[0,1.62,.84]];for(let i=0;i<3;i++)c=Math.min(c,ca(p,Q[i],Q[i+1],.050-.013*i,.037-.012*i));d=sm(d,c,.03)} // el cuerno
+ d=sm(d,cj(p,[0,.28,-.05],[.050,.30,.115],.02),.04); // el pilar de la puerta: lo demás, entre las patas, es aire
+ d=sm(d,el(p,[0,1.00,.20],[.15,.15,.24]),.09); // la cruz
+ d=sm(d,ca(p,[0,.86,.36],[0,1.14,.60],.215,.150),.09);for(let i=0;i<4;i++){const t=.2+i*.2;d=sm(d,ca(m,[0,.80+t*.26,.52+t*.30],[.15,.90+t*.22,.42+t*.26],.024,.018),.02)} // cuello con sus pliegues
+ {const e=1.36,q=[p[0]/e,1.12+(p[1]-1.12)/e,.60+(p[2]-.60)/e],qm=[Math.abs(q[0]),q[1],q[2]];let t=1e9;t=sm(t,el(q,[0,1.16,.68],[.118,.125,.150]),.05);t=sm(t,ca(q,[0,1.10,.76],[0,.93,.93],.095,.085),.05);t=sm(t,el(q,[0,.915,.955],[.098,.066,.062]),.03);t=sm(t,ca(qm,[.045,1.225,.78],[.112,1.20,.70],.022,.020),.02);t=sm(t,el(qm,[.108,1.150,.755],[.028,.034,.036]),.010);t=sm(t,ca(qm,[.10,1.20,.585],[.215,1.150,.500],.042,.020),.02);d=sm(d,t*e,.05)}{const u=cl((p[1]-.42)/.58),z=.52+.30*Math.sin(u*1.75)-.02;d=sm(d,Math.max(Math.abs(p[0])-.028,p[2]-z,.42-p[1],p[1]-1.02,.3-p[2])*.8,.05)}d=sm(d,el(p,[0,1.00,.22],[.12,.10,.20]),.07); // cabeza, ojo y oreja
+ {let c=1e9;const Q=[[0,1.27,.76],[0,1.38,1.00],[0,1.50,1.05],[0,1.635,.93]];for(let i=0;i<3;i++)c=Math.min(c,ca(p,Q[i],Q[i+1],.066-.016*i,.050-.015*i));d=sm(d,c,.03)} // el cuerno
  {const c=Math.abs(p[1]-.70-(p[2]-.2)*.55),b=el(p,[0,.72,.26],[.285,.34,.34]);d=sm(d,Math.max(b,c-.022),.008)} // la manta cruzada de los sellos
  d=sm(d,ca(p,[0,.86,-.70],[0,.30,-.76],.026,.020),.02);d=sm(d,el(p,[0,.26,-.76],[.040,.08,.040]),.02);
  d=Math.min(d,cj(p,[0,-.06,-.05],[.30,.10,.80],.02)); // la basa
  {const M=[m[0]*KT,P[1],P[2]+1];d=Math.min(d,cj(M,[1.2,2.9,0],[1.5,3.0,2.5],.12)/KT);d=Math.max(d,-cj(M,[3.2,2.55,0],[2.6,1.75,1.15],.05)/KT)} // la puerta, entre las patas; la hay en los dos costados
  return d*KT+bloq(P,2.7,1.4,.20)+(fb(P[0]*.16+3,P[1]*.16+P[2]*.13,3)-.45)*1.3+(fb(P[0]*.8,P[1]*.8+P[2]*.7,2)-.375)*.30};
-export const CAJA_TO=[-7,7,-3.4,33,-17,20.5];
-export const cuernoRoto=P=>Math.max(toro(P),(P[1]-27.2)+(fb(P[0],P[2],2)-.4)*2); // al que cayó se le partió el cuerno
-export const puntaCuerno=P=>Math.max(toro(P),(27.6-P[1])-(fb(P[0],P[2],2)-.4)*2),CAJA_PU=[-1.6,1.6,26.4,33,12,20];
+export const CAJA_TO=[-7.4,7.4,-3.4,33.6,-17,24.5];
+export const cuernoRoto=P=>Math.max(toro(P),(P[1]-27.2)+(fb(P[0],P[2],2)-.4)*2,1.35-P[1]+(fb(P[0]*.5,P[2]*.5,2)-.4)*1.2); // al que cayó se le partió el cuerno
+export const puntaCuerno=P=>Math.max(toro(P),(27.6-P[1])-(fb(P[0],P[2],2)-.4)*2),CAJA_PU=[-2,2,26.4,33.6,12,24];
 /** la escalera que baja: pozo cuadrado de 29 m de boca y 28 de hondo, contado desde el suelo (y = 0). Dos pisos de escalones, doce metros de pared lisa (se cayeron) y dos pisos más abajo. Boca en el suelo; puerta a 13 m de hondo, en la cara +x */
 export const pozo=P=>{const[x,y,z]=P,ax=Math.abs(x),az=Math.abs(z),m=Math.max(ax,az),u=ax>az?z:x,rot=(fb(x*.35+4,z*.35+y*.3,3)-.42)*1.6;
  const A=[14.4,12.85,11.3,11.3,11.3,6.9,5.3],Y=i=>-4*(i+1);let h=1e9;for(const i of[0,1,4,5,6])h=Math.min(h,Math.max(m-A[i],Y(i)-y)); // el hueco
  let d=Math.max(-h,m-16.6,y-.7-rot*.5,-31-y);
  for(const i of[0,1,5,6]){const w=((u/7.2+.5+(i%2)*.5)%1+1)%1,q=Math.ceil((1-Math.abs(w-.5)*2)*11)/11*4,s=Math.max(A[i]-.95-m,m-A[i]-.3,y-(Y(i)+q-.05),Y(i)-.3-y);d=Math.min(d,s*.8)}
- d=Math.max(d,-Math.max(Math.abs(y+11.7)-1.4,Math.abs(z-1.5)-1.0,7-x,x-15.5));d=Math.min(d,Math.max(Math.abs(y+13.25)-.22,Math.abs(z-1.5)-1.7,10.3-x,x-12)); // la puerta y su umbral
- d=Math.max(d,-Math.max(Math.abs(y+26.4)-1.6,Math.abs(z+1)-1.3,x+4,-9-x)); // por aquí llega la cueva
+ for(const i of[2,3,4]){const w=((u/7.2+.5+(i%2)*.5)%1+1)%1,q=Math.ceil((1-Math.abs(w-.5)*2)*11)/11*4,s=Math.max(11.3-.8-m,m-11.6,y-(Y(i)+q-.05),Y(i)+q-1.1-y,((i===2?.40:.52)-fb(u*.42+i*7+(ax>az?3:9)*Math.sign(ax>az?x:z),y*.3+i,3))*5);d=Math.min(d,s*.7)} // lo que queda de los escalones que se cayeron: muñones
+ d=Math.max(d,-Math.max(Math.abs(y+11.7)-1.4,Math.abs(z-1.5)-1.0,7-x,x-15.5));d=Math.min(d,Math.max(Math.abs(y+13.25)-.22,Math.abs(z-1.5)-1.7,10.3-x,x-12)); d=Math.min(d,Math.max(Math.abs(y+9.1)-.32,Math.abs(z-1.5)-2.4,9.3-x,x-12)); // la puerta y su umbral; encima, un alero: descolgándose no se llega
+ d=Math.max(d,-Math.max(Math.abs(y+22.4)-1.5,Math.abs(z+1)-1.3,x+5.5,-11-x)); // por aquí llega la cueva, a la repisa de abajo
+ d=Math.max(d,-Math.max(Math.abs(y+27)-.95,Math.abs(z-2)-1.0,x+4.6,-6.1-x)); // la compuerta, en su ranura
  d=Math.min(d,Math.max(y+26.9+(fb(x*.5,z*.5,3)-.3)*4,m-5.4)); // escombro en el fondo
  return d*.75+bloq([P[0]*1.6,P[1]*1.6,P[2]*1.6],2.7,1.4,.10)+(y<-8&&y>-20?rot*.35:rot*.10)+(fb(x*.9,y*.9+z*.7,2)-.375)*.18};
 export const CAJA_PO=[-17.4,17.4,-29.5,1.8,-17.4,17.4];

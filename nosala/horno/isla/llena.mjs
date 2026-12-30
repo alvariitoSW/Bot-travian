@@ -24,7 +24,7 @@ const y=(x,z)=>N.crudo(x,z);
 // El coloso va en espejo (su x cambiada de signo): del pozo se le ve de perfil, y así ese lado es el del brazo entero, con la mano en la rodilla. Al derecho se veía el muñón y no se entendía. ESPEJO=0 lo deja como en piezas/. Lo que se apoye en él (agarres, higueras, puertas) lleva también la x cambiada.
 export const re=process.env.ESPEJO==='0'?p=>p:p=>[-p[0],p[1],p[2]];
 pieza('coloso',P=>C.piedra(re(P)),C.CAJA_S,C.SENTADO,[.62,.92,1.3,2],{corta:1.2});
-pieza('cabeza',C.cara,C.CAJA_C,{...C.CABEZA,y:y(C.CABEZA.x,C.CABEZA.z)-N.ribazo(C.CABEZA.x,C.CABEZA.z)-C.CABEZA.hunde+3.3},[.40,.70,1.15],{gi:C.cabezaMundo});
+pieza('cabeza',C.cara,C.CAJA_C,{...C.CABEZA,y:y(C.CABEZA.x,C.CABEZA.z)-N.ribazo(C.CABEZA.x,C.CABEZA.z)-C.CABEZA.hunde+3.3},[.29,.46,.9],{gi:C.cabezaMundo});
 {const r=L.RUINAS.find(r=>r.t==='puerta'),n=[-sin(r.g),cos(r.g)],y0=y(r.x,r.z),J=[[1,r.alto],[-1,r.alto*.52]].map(([s,h])=>({s,f:O.jamba(h,s+r.x),d:y(r.x+n[0]*3.5*s,r.z+n[1]*3.5*s)-y0}));
  pieza('puerta',P=>min(...J.map(j=>j.f([P[0],P[1]-j.d,P[2]-3.5*j.s]))),[-2.6,2.6,-2.8,r.alto+1.6,-6.2,6.2],{x:r.x,y:y0,z:r.z,mira:PI/2+r.g},[.26,.42,.8])}
 {const r=L.RUINAS.find(r=>r.t==='brazo');pieza('brazo',O.brazo,[-2.4,2.4,-1.6,2.8,-5.4,5.4],{x:r.x,y:y(r.x,r.z)-.35,z:r.z,mira:PI/2-r.g},[.24,.5])}
