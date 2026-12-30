@@ -7,7 +7,7 @@ const {min,max,floor,abs}=Math,ahora=()=>performance.now(),dib=o=>o.isMesh||o.is
 // ---- de quién es cada cosa que hay en la tarjeta: three.js pide que le avisen cuando se tire, y ahí se apunta ----
 let de=null;{const P=T.EventDispatcher.prototype,f=P.addEventListener;P.addEventListener=function(t,g){if(t==='dispose'&&de)de.add(this);return f.call(this,t,g)}}
 export const nunca=()=>Promise.resolve();nunca.ya=()=>false;nunca.a=p=>p;nunca.n=()=>{};nunca.no=true;
-export function cambio(K){const{r,U,fijos}=K,P=r.properties,hecho=new Map(),visto=new Set(),conoce=new WeakSet();let actual=null,prox=null,sig=null,fin=0,fuera=null,den=null;
+export function cambio(K){const{r,U,fijos}=K,P=r.properties,hecho=new Map(),guardas=new Map(),visto=new Set(),conoce=new WeakSet();let actual=null,prox=null,sig=null,fin=0,fuera=null,den=null;
  // ---- lo que cambia de un sitio a otro ----
  const lleva=()=>{const u={};for(const k in U){if(k==='uRes')continue;const v=U[k].value;u[k]=v?.clone&&!v.isTexture?v.clone():v}return{u,ex:r.toneMappingExposure,su:pisado(),de}},
   pone=c=>{for(const k in c.u){const v=U[k].value,n=c.u[k];if(v?.copy&&n&&!v.isTexture)v.copy(n);else U[k].value=n}r.toneMappingExposure=c.ex;usa(c.su);de=c.de},base=lleva();
@@ -17,7 +17,7 @@ export function cambio(K){const{r,U,fijos}=K,P=r.properties,hecho=new Map(),vist
  const una=F=>async(k,az,fn)=>{let h=hecho.get(k);if(!h){const v=await fn();hecho.set(k,h={v,s:az?.s,us:new Set()})}else if(az)az.s=h.s;h.us.add(F);return h.v};
  async function levanta(F,sitio,{cede=nunca,avisa=()=>{}}={}){await cede.a(K.trae(sitio.losas));cede.n('hojas');const s=K.escena(),M=F.M=await sitio({...K,...s,cede,una:una(F),avisa});
   // el armario del soldado (sus hojas y sus mallas) es de todos los sitios
-  for(const n of['armario','vestuario'])Object.defineProperty(M,n,{configurable:true,enumerable:true,get:()=>K[n],set:v=>{K[n]=v}});M.movil=K.movil;if(M.casa){M.piso=await pisos(M,cede);cede.n('suelo que se pisa')}return M}
+  for(const n of['armario','vestuario'])Object.defineProperty(M,n,{configurable:true,enumerable:true,get:()=>K[n],set:v=>{K[n]=v}});M.movil=K.movil;M.motor=K;if(M.casa){M.piso=await pisos(M,cede);cede.n('suelo que se pisa')}return M}
  // ---- dibujantes ----
  const listo=m=>{const q=P.get(m).programs;if(!q)return false;for(const p of q.values())if(!p.isReady())return false;return true},
   nombre=m=>{const k=m.customProgramCacheKey?.()||'';return k&&k.length<30?k:'S'+(m.fragmentShader?.length||m.type)};
@@ -45,8 +45,14 @@ export function cambio(K){const{r,U,fijos}=K,P=r.properties,hecho=new Map(),vist
     await dibujantes(F,cede,vuelo);cede.n('pedir dibujantes');M.e.remove(g);g.clear();F.pend=porEstrenar(M);for(const f of atrezo)if(f.n)visto.add(f.n);F.hecho=true}catch(x){if(x!==ADIOS){F.mal=x;console.error(x)}}finally{if(den===F)sale()}})();return F}
  // ---- a quién llega lo que hay en una escena ----
  function alcanza(e,S){const v=x=>{if(x?.isTexture){S.add(x);if(x.renderTarget)S.add(x.renderTarget)}else if(Array.isArray(x))x.forEach(v)};e.traverse(o=>{if(o.geometry){S.add(o.geometry);for(const a of Object.values(o.geometry.attributes))S.add(a)}if(dib(o))S.add(o);if(o.shadow?.map)S.add(o.shadow.map);for(const m of[...mats(o),o.customDepthMaterial]){if(!m||S.has(m))continue;S.add(m);for(const k in m)if(m[k]?.isTexture)v(m[k]);for(const q of[m.uniforms,P.get(m).uniforms])for(const k in q||{})v(q[k]?.value)}})}
- function suelta(F){if(!F?.de.size)return;const S=new Set(fijos);for(const n in K.X)S.add(K.X[n]);for(const f of[actual,prox])if(f&&f!==F&&f.M)alcanza(f.M.e,S);const a=de,hereda=(actual&&actual!==F?actual:prox)?.de;de=null;
-  for(const x of F.de){if(S.has(x)||x.isBufferGeometry&&Object.values(x.attributes).some(q=>S.has(q))){if(!fijos.has(x))hereda?.add(x);continue}/* a los materiales no se les dice adiós: se los lleva el olvido, y sus dibujantes se quedan puestos para el próximo que los pida (volver a hacerlos costaría segundos) */if(!x.isMaterial)x.dispose()}de=a===F.de?null:a;F.de.clear();for(const[k,h]of hecho){h.us.delete(F);if(!h.us.size)hecho.delete(k)}if(actual===F)actual=null;F.M=null;F.ctx=null;F.falso=null}
+ /** suelta lo que solo usaba F: sus mallas, sus hojas y sus lienzos. Los dibujantes se quedan puestos: volver a hacerlos costaría segundos.
+  Un material corriente se va solo, por olvido. A los de fórmulas three.js los recuerda hasta que se les dice adiós, y si es el último de su clase se lleva el dibujante: ese último se queda de guarda, vacío */
+ function suelta(F){if(!F?.de.size)return;const S=new Set(fijos),S0=new Set(),vivas=new Set();for(const n in K.X)S.add(K.X[n]);for(const f of[actual,prox])if(f&&f!==F&&f.M)alcanza(f.M.e,S);if(F.M)alcanza(F.M.e,S0);for(const x of S)if(x.isMaterial){vivas.add(x.uniforms);vivas.add(P.get(x).uniforms)}
+  const a=de,hereda=(actual&&actual!==F?actual:prox)?.de;de=null;
+  for(const x of F.de){if(S.has(x)||x.isBufferGeometry&&Object.values(x.attributes).some(q=>S.has(q))){if(!fijos.has(x))hereda?.add(x);continue}
+   if(x.isShaderMaterial){const q=P.get(x).programs,us=[x.uniforms,P.get(x).uniforms];let guarda=false;if(q)for(const p of q.values())if(p.usedTimes===1&&!guardas.has(p.cacheKey)){guardas.set(p.cacheKey,x);guarda=true}if(!guarda)x.dispose();if(S0.has(x))for(const u of us)if(u&&!vivas.has(u))for(const n in u)delete u[n]}
+   else if(!x.isMaterial)x.dispose()}
+  de=a===F.de?null:a;F.de.clear();for(const[k,h]of hecho){h.us.delete(F);if(!h.us.size)hecho.delete(k)}if(actual===F)actual=null;F.M=null;F.ctx=null;F.falso=null}
  Object.defineProperties(K,{prox:{get:()=>prox},actual:{get:()=>actual}});return Object.assign(K,{prepara,abandona,suelta,compila,listo,
   /** una ración de lo que viene, después de dibujar. Que sea lo último del cuadro */
   marcha(ms){if(!sig||fuera||!prox)return false;const s=sig;sig=null;entra(prox);fin=ahora()+ms;s();return true},
