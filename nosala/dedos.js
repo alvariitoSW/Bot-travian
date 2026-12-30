@@ -69,9 +69,9 @@ export function dedos(man,mun,huesos){const h=n=>huesos.indexOf(n),q=new Float64
     let pus=0,nx=0,nz=0;for(const[a_,b_]of[[.10,.018],[.125,.032+.030*cl(E.u[3]*1.6+E.te*1.4)]]){const p=pun(Mz,c.wr,[c.w[0]+c.fd[0]*a_+c.pal[0]*b_,c.w[1]+c.fd[1]*a_+c.pal[1]*b_,c.w[2]+c.fd[2]*a_+c.pal[2]*b_]);
      for(const b of[raiz,c.mu]){// arriba la falda va con la cadera; abajo, con el muslo
       const d0=p[0]-Mz[b+3],d1=p[1]-Mz[b+7],d2=p[2]-Mz[b+11],y=Mz[b+1]*d0+Mz[b+5]*d1+Mz[b+9]*d2,x=(Mz[b]*d0+Mz[b+4]*d1+Mz[b+8]*d2-.018)*c.s,z=Mz[b+2]*d0+Mz[b+6]*d1+Mz[b+10]*d2;if(y<.50||x<0||(b===raiz?y<.80||y>1.05:y>.90))continue;
-      let k=0;while(k<FALDA.length-2&&y>FALDA[k+1][0])k++;const m=FALDA[k],n=FALDA[k+1],w=cl((y-m[0])/(n[0]-m[0])),ax=lp(m[1],n[1],w)+.014,z0=lp(m[2],n[2],w),z1=lp(m[3],n[3],w),ro=1-((z-(z0+z1)/2)/((z1-z0)/2+.014))**2,fu=ro>0?(ax*Math.sqrt(ro)-x)*ss(1.05,.95,y):0;
+      let k=0;while(k<FALDA.length-2&&y>FALDA[k+1][0])k++;const m=FALDA[k],n=FALDA[k+1],w=cl((y-m[0])/(n[0]-m[0])),/* de arriba, la falda es más cuadrada que un óvalo */ax=lp(m[1],n[1],w)+.020,z0=lp(m[2],n[2],w),z1=lp(m[3],n[3],w),ro=1-Math.abs((z-(z0+z1)/2)/((z1-z0)/2+.020))**3,fu=ro>0?(ax*Math.cbrt(ro)-x)*ss(1.05,.95,y):0;
       if(fu>pus){pus=fu;const e0=Mz[b]*c.s,e2=Mz[b+8]*c.s,l_=hypot(e0,e2);nx=e0/l_;nz=e2/l_}}}
-    E.ap+=(min(.24,pus/.34)*(ges?.3:1)*(1-ag)*(1-apo)*su-E.ap)*K(16);
+    E.ap+=(min(.34,pus/.34)*(ges?.3:1)*(1-ag)*(1-apo)*su-E.ap)*K(16);
     if(E.ap>1e-4){const ej=nor(cruz(u,nx||nz?[nx,0,nz]:(E.n||[c.s,0,0])));if(nx||nz)E.n=[nx,0,nz];for(const k of[c.a1,c.a2,c.wr])gira(Mz,k,pe,ej,E.ap)}
     const p2=pun(Mz,c.wr,c.w),u2=nor(men(p2,pe)),gi=(E.tw*G*su+sT)*c.s,vi=e.lib*E.k;gira(Mz,c.wr,p2,u2,gi);gira(Mz,c.a2,p2,u2,gi*.72);gira(Mz,c.a1,p2,u2,gi*.30);
     gira(Mz,c.wr,p2,nor(dir(Mz,c.wr,c.ef)),(E.fl*G+(dF*(.25+.75*vi))*(1-.8*ag))*su+sF);gira(Mz,c.wr,p2,nor(dir(Mz,c.wr,c.el)),(E.la*G+dL*(.25+.75*vi)*(1-.8*ag))*su)}
