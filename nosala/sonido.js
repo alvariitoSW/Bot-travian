@@ -18,8 +18,9 @@ const N = {
 export async function sonido({ lee = async f => (await fetch('datos/' + f)).arrayBuffer(), ctx } = {}) {
   ctx ||= new AudioContext({ latencyHint: 'balanced' }); const fuera = !!ctx.startRendering; // «fuera»: se está grabando, no jugando
   // ---------- muestras ----------
+  const mitad = new OfflineAudioContext(1, 1, 24000); // casi todo se abre a 24000: ocupa la mitad y no pierde nada que se oiga. Los golpes con brillo (s.f), enteros
   const B = {}, banco = async f => { const [j, bin] = await Promise.all([lee(f + '.json'), lee(f + '.bin')]), ind = JSON.parse(new TextDecoder().decode(j)).s;
-  await Promise.all(Object.entries(ind).map(async ([n, s]) => { B[n] = await Promise.all(s.m.map(([p, l]) => ctx.decodeAudioData(bin.slice(p, p + l)))); if (s.lazo) B[n].lazo = s.lazo; if (n.startsWith('p_')) N[n] = [-3, 5, 1, 0, .045, 1] })) };
+  await Promise.all(Object.entries(ind).map(async ([n, s]) => { B[n] = await Promise.all(s.m.map(([p, l]) => (s.f ? ctx : mitad).decodeAudioData(bin.slice(p, p + l)))); if (s.lazo) B[n].lazo = s.lazo; if (s.real) { B[n].real = 1; B[n].db = s.db || 0; if (N[n]) N[n] = [N[n][0] + B[n].db, ...N[n].slice(1)] } if (n.startsWith('p_')) N[n] = [-3, 5, 1, 0, .045, 1] })) };
   await Promise.all([banco('son'), banco('pasos').catch(e => console.warn(e))]); // los pasos (pasos.js): se oyen desde el pie, y casi sin perder al alejarse la cámara
   // ---------- mesa de mezclas: fondo + golpes → limitador → tope suave → volumen general ----------
   const G = (v, a) => { const g = ctx.createGain(); g.gain.value = v; if (a) g.connect(a); return g }, F = (tipo, f, a, q = .5) => { const b = ctx.createBiquadFilter(); b.type = tipo; b.frequency.value = f; b.Q.value = q; b.connect(a); return b };
@@ -33,7 +34,7 @@ export async function sonido({ lee = async f => (await fetch('datos/' + f)).arra
   // cambia un mando sin escalones, y solo si de verdad cambia
   const va = (P, v, t = .15) => { if (Math.abs((P._v ?? 1e9) - v) > Math.abs(v) * .01 + 1e-5) { P._v = v; P.setTargetAtTime(v, ctx.currentTime, t) } };
   // ---------- lo que suena siempre ----------
-  const lazo = (n, a, desde = 0) => { const s = ctx.createBufferSource(), [i, f] = B[n].lazo; s.buffer = B[n][0]; s.loop = true; s.loopStart = i; s.loopEnd = f; s.connect(a); s.start(0, i + desde * (f - i)); return s };
+  const lazo = (n, a, desde = 0) => { const s = ctx.createBufferSource(), [i, f] = B[n].lazo; s.buffer = B[n][0]; s.loop = true; s.loopStart = i; s.loopEnd = f; if (B[n].db) s.connect(G(DB(B[n].db), a)); else s.connect(a); s.start(0, i + desde * (f - i)); return s };
   const L = { x: 0, y: 1.6, z: 0, sx: 0, cz: 1 }, marF = F('lowpass', 900, fondo), marG = G(0, marF), mI = sitio(-18, 0, -14, 1, 0, 0, marG), mD = sitio(18, 0, -14, 1, 0, 0, marG), rumI = G(0, mI), rumD = G(0, mD); lazo('rumor', rumI, 0); lazo('rumor', rumD, .47);
   const vieG = G(0, fondo), vieF = F('lowpass', 500, vieG); lazo('viento', vieF, .2);
   const fueP = sitio(0, .3, 0, 2, 1.1, 0, fondo), fueF = F('lowpass', 9000, fueP), llaG = G(0, fueF), bajG = G(0, fueF), braG = G(0, fueF); lazo('llama', llaG); lazo('baja', bajG, .3); lazo('brasas', braG, .6);
@@ -45,7 +46,7 @@ export async function sonido({ lee = async f => (await fetch('datos/' + f)).arra
   // Los sitios finos se estrenan siempre: reusados, el navegador tarda 40 ms en girar y el oído creería que viene de donde el anterior.
   const cajon = [], cajonP = [];
   function echa(n, clase, a, { v, tono, corte, pos, peso = 0 }) {
-    const s = ctx.createBufferSource(), k = cajon.pop() || (() => { const g = ctx.createGain(); return { g, f: F('lowpass', 2e4, g) } })(), { f, g } = k, fina = !!pos?.[5]; s.buffer = elige(n); s.playbackRate.value = tono;
+    const s = ctx.createBufferSource(), k = cajon.pop() || (() => { const g = ctx.createGain(); return { g, f: F('lowpass', 2e4, g) } })(), { f, g } = k, fina = !!pos?.[5]; s.buffer = elige(n); s.playbackRate.value = tono; if (clase !== 'voz' && B[n].db) v *= DB(B[n].db);
     g.gain.cancelScheduledValues(0); g.gain.value = v; f.frequency.value = Math.min(corte, 2e4); s.connect(f); let p = null;
     if (pos) { if (!fina && (p = cajonP.pop())) { p.refDistance = pos[3]; p.rolloffFactor = pos[4]; coloca(p, pos[0], pos[1], pos[2]); p.connect(a) } else p = sitio(...pos, a); g.connect(p) } else g.connect(a);
     const z = { clase, peso, p, fina, t: ctx.currentTime, corta(t = .02) { if (z.fin) return; z.fin = true; vivas.delete(z); g.gain.setTargetAtTime(0, ctx.currentTime, t / 3); s.stop(ctx.currentTime + t * 2) } };
@@ -65,6 +66,7 @@ export async function sonido({ lee = async f => (await fetch('datos/' + f)).arra
     // el aire se come los agudos con la distancia; la cabeza, los de atrás; y si hay algo en medio, casi todos
     const corte = lejos ? 19000 / (1 + d * .055) * (1 - .45 * tras * (fina ? 1 : .6)) * (.035 ** cl(tapado)) : 20000 * (.035 ** cl(tapado));
     if (fina && lejos && d < 7) susto = Math.max(susto, (1 - d / 7) * (.45 + .55 * tras)); // el mundo calla un poco cuando algo pisa cerca
+    if (n === 'pisada' && lejos && d < 30) susto = Math.max(susto, .95 * (1 - d / 34)); // la lluvia de verdad tapa: se aparta con cada paso del cíclope
     const o = echa(n, 'voz', golpes, { v: DB(db + az(1, -1)) * v * (1 - .45 * cl(tapado)) * (fina ? 1 + .35 * tras * sua(9, 3, d) : 1), tono: tono * (1 + az(dt, -dt)), corte, pos: lejos ? [x, y ?? L.y, z, ref, cae, fina && hf < FINAS] : null, peso });
     return { mueve(a, b, c) { if (o.p && !o.fin) coloca(o.p, a, b, c) }, para: t => o.corta(t || .15) }
   }
@@ -95,7 +97,7 @@ export async function sonido({ lee = async f => (await fetch('datos/' + f)).arra
     if (t > tGav && libre()) { const q = Math.max(alba > .25 ? alba : 0, dia * .8); tGav = t + (q ? lp(az(16, 7), az(26, 11), dia) : 2); if (q > .1) echa('gaviota', 'ola', fondo, { v: .2 * q * az(1.2, .4), tono: az(1.1, .88), corte: 5200, pos: [L.x + az(60, -60), 22, L.z + mz * az(50, 15), 1, 0, 0] }) }
   }
   /** Añade ruidos calculados (ruidos.js): R = {nombre: {m: [Float32Array…], n: [como en N], lazo}}. Los de lazo suenan siempre: devuelve {nombre: volumen(v, seg)} */
-  function suma(R, sr) { const o = {}; for (const n in R) { N[n] = R[n].n; B[n] = R[n].m.map(m => { const b = ctx.createBuffer(1, m.length, sr); b.copyToChannel(m, 0); return b }); if (R[n].lazo) { B[n].lazo = [0, R[n].m[0].length / sr]; const g = G(0, fondo), k = DB(N[n][0]); lazo(n, g); o[n] = (v, s = .4) => va(g.gain, k * v, s) } } return o }
+  function suma(R, sr) { const o = {}; for (const n in R) { N[n] = R[n].n; if (B[n]?.real) { /* hay grabación de verdad: la calculada no se usa */ if (!B[n].lazo) N[n] = [N[n][0] + B[n].db, ...N[n].slice(1)] } else B[n] = R[n].m.map(m => { const b = ctx.createBuffer(1, m.length, sr); b.copyToChannel(m, 0); return b }); if (R[n].lazo) { if (!B[n].real) B[n].lazo = [0, R[n].m[0].length / sr]; const g = G(0, fondo), k = DB(N[n][0]); const q = lazo(n, g); o[n] = (v, s = .4, tono = 0) => { va(g.gain, k * v, s); if (tono) va(q.playbackRate, tono, s) } } } return o }
   // ---------- mandos ----------
   let ap = 0; const sube = (v, s) => { const g = telon.gain, t = ctx.currentTime; g.cancelScheduledValues(t); g.setTargetAtTime(v, t, s / 3) };
   const sigue = async () => { clearTimeout(ap); if (!fuera && ctx.state !== 'running') await ctx.resume(); sube(1, .25) };
