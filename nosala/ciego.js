@@ -12,13 +12,13 @@ export const RUIDO={agach:5,anda:14,corre:30,jadeo:10,piedra:24,roca:22,clava:20
 export const ACTO={oye:[2.5,0],pregunta:[2.6,0],nadie:[3.6,0],ruge:[3,1.04],manotazo:[2.08,1],machaca:[2.2,1.2],coge_roca:[2.4,1],lanza:[1.58,.67],herido:[1.5,.04],cae:[4,2.7],despena:[3.2,0],quema:[1.5,.04]};
 const VEL={anda:1.3,tantea:.78,furia:4.8,huye:2.3},VID=6,ALC=3.7,BR=2.75;
 /** mundo: alt, borde(x,z) metros hasta el acantilado, camino(x,z), mata(x,z) −1..1, racha(x,z) 0..1, CIR [[x,z,r]], ARB, CUR */
-export function ciego({mundo:W,semilla=1,dureza=1,ini=[4,14],arco=null,hoguera=null}={}){
+export function ciego({mundo:W,semilla=1,dureza=1,ini=[4,14],arco=null,hoguera=null,aguante:AGU=AGUANTE,aire:AIR=AIRE}={}){
  let s_=(semilla*2654435761)>>>0||1;const az=()=>{s_^=s_<<13;s_>>>=0;s_^=s_>>>17;s_^=s_<<5;s_>>>=0;return s_/4294967296},en=(a,b)=>a+(b-a)*az();
  const[AX,AZ]=W.ARB;
- const N={t:0,fin:null,suc:[],ondas:[],vola:[],puestas:[],tension:0,
+ const N={AIR,t:0,fin:null,suc:[],ondas:[],vola:[],puestas:[],tension:0,
   // el viento: un frente que barre la loma desde el mar, cada tanto
   viento:{s:-150,f:0,sig:4,vel:13},
-  j:{x:ini[0],z:ini[1],g:PI,v:0,agach:false,vida:VIDAS,aguante:AGUANTE,jadea:0,tj:0,piedras:2,arco:false,flechas:0,inv:0,caido:0,quieto:0,nadie:0,silbos:0,aire:0,visto:false,tea:0},
+  j:{x:ini[0],z:ini[1],g:PI,v:0,agach:false,vida:VIDAS,aguante:AGU,jadea:0,tj:0,piedras:2,arco:false,flechas:0,inv:0,caido:0,quieto:0,nadie:0,silbos:0,aire:0,visto:false,tea:0},
   c:{x:AX-6,z:AZ+9,g:0,v:0,hum:'ronda',acto:null,at:0,hecho:false,clip:'tantea',alarma:0,cree:{x:AX,z:AZ,t:-99,r:9},hp:VID,meta:null,sig:en(6,9),busca:0,punto:0,furia:0,atasco:0,lado:1,oyeK:0,preg:0,silbos:0,barre:0,despues:null,golpes:0,sordo:0,va:[0,0]},
   arco:arco||{x:AX-3.2,z:AZ+4.6,hay:true},
   cuentas:{oidos:0,dudas:0,furias:0,golpes:0,heridas:0,rocas:0,nadie:0,flechas:0,dianas:0}};
@@ -129,7 +129,7 @@ export function ciego({mundo:W,semilla=1,dureza=1,ini=[4,14],arco=null,hoguera=n
  /** clava la antorcha en el suelo (para apuntar con el arco, sentarse o sacar la tablilla): sigue ardiendo ahí */
  N.clava=(g=J.g)=>{if(!(J.tea>0))return false;N.tea={x:J.x+sin(g-.7)*.75,z:J.z+cos(g-.7)*.75,q:J.tea,tipo:'suelo'};J.tea=0;di('clava_tea',{x:N.tea.x,z:N.tea.z});return true};
  /** agachado y quieto, el soldado contiene el aliento: ni jadea ni se le encuentra tan fácil */
- N.callado=()=>J.agach&&J.quieto>.4&&J.aire<AIRE;
+ N.callado=()=>J.agach&&J.quieto>.4&&J.aire<AIR;
  /** recoger lo que haya a mano: el arco, una flecha, una piedra */
  N.aMano=()=>{if(!(J.tea>0)&&N.tea&&dist(J,N.tea)<1.3&&!N.arco.hay)return'tea';if(N.arco.hay&&dist(J,N.arco)<1.5)return'arco';if(J.arco&&J.flechas<FLECHAS&&N.puestas.some(p=>p.hay&&dist(J,p)<1.3))return'flecha';if(J.piedras<3&&(W.piedras||[]).some(([x,z,r])=>hypot(J.x-x,J.z-z)<r+1))return'piedra';if(!(J.tea>0)&&N.tea&&dist(J,N.tea)<1.4)return'tea';if(N.hog&&J.tea<TEA*.7&&dist(J,N.hog)<2.5)return'fuego';return null};
  N.coge=(que)=>{const q=que==='tea'&&N.tea&&dist(J,N.tea)<1.6?'tea':N.aMano();if(!q||J.caido>0||N.fin)return null;if(q==='arco'){N.arco.hay=false;J.arco=true;J.flechas=FLECHAS;suena(J.x,J.z,RUIDO.conchas,'conchas')}else if(q==='flecha'){const p=N.puestas.find(p=>p.hay&&dist(J,p)<1.3);p.hay=false;J.flechas++;suena(J.x,J.z,2.5,'agach')}else if(q==='tea'){J.tea=N.tea.q;N.tea=null}else if(q==='fuego'){J.tea=TEA;N.tea=null;di('prende')}else{J.piedras++;suena(J.x,J.z,2.5,'agach')}di('coge',{q});return q};
@@ -137,8 +137,8 @@ export function ciego({mundo:W,semilla=1,dureza=1,ini=[4,14],arco=null,hoguera=n
  N.paso=(dt,e)=>{N.t+=dt;N.suc.length=0;if(e){J.x=e.x;J.z=e.z;J.g=e.g;J.v=e.v;J.agach=!!e.agach}
   V.sig-=dt;if(V.f>0){V.s+=V.vel*dt;if(V.s>150){V.f=0;V.sig=en(3.5,8.5)}}else if(V.sig<=0){V.s=-105;V.f=1;V.vel=en(12,15);di('racha')}
   J.inv=max(0,J.inv-dt);J.caido=max(0,J.caido-dt);J.quieto=J.v<.25?J.quieto+dt:0;
-  if(J.agach&&J.quieto>.4)J.aire=min(AIRE+.01,J.aire+dt);else J.aire=max(0,J.aire-dt*2.5);if(J.aire>AIRE){J.aire=0;J.quieto=0;di('suelta_aire');suena(J.x,J.z,RUIDO.jadeo*.8,'jadeo')}
-  if(J.v>2.1)J.aguante=max(0,J.aguante-dt);else J.aguante=min(AGUANTE,J.aguante+dt*(J.v<.3?1.5:.8));if(J.aguante<.6)J.jadea=1;else if(J.aguante>AGUANTE*.55)J.jadea=0;J.tj=max(0,J.tj-dt);
+  if(J.agach&&J.quieto>.4)J.aire=min(AIR+.01,J.aire+dt);else J.aire=max(0,J.aire-dt*2.5);if(J.aire>AIR){J.aire=0;J.quieto=0;di('suelta_aire');suena(J.x,J.z,RUIDO.jadeo*.8,'jadeo')}
+  if(J.v>2.1)J.aguante=max(0,J.aguante-dt);else J.aguante=min(AGU,J.aguante+dt*(J.v<.3?1.5:.8));if(J.aguante<.6)J.jadea=1;else if(J.aguante>AGU*.55)J.jadea=0;J.tj=max(0,J.tj-dt);
   // la antorcha se gasta; con la racha encima, el doble. Y crepita: él la oye venir
   if(J.tea>0){J.tea-=dt*(1+1.2*racha(J.x,J.z));if((N.tcr=(N.tcr||0)-dt)<=0){N.tcr=en(1.1,2.2);suena(J.x,J.z,RUIDO.crepita,'crepita')}if(J.tea<=0){J.tea=0;di('apaga',{x:J.x,z:J.z})}}if(N.tea&&(N.tea.q-=dt*(1+1.2*racha(N.tea.x,N.tea.z)))<=0){di('apaga',{x:N.tea.x,z:N.tea.z});N.tea=null}
   if((J.jadea||J.tj>0||J.vida===1&&J.quieto<2.5)&&!N.fin&&!N.callado()&&(N.tJ=(N.tJ||0)-dt)<=0){N.tJ=1.25;suena(J.x,J.z,RUIDO.jadeo*(J.vida===1?1.15:1)*(J.agach?.7:1),'jadeo');di('jadeo')}

@@ -1,6 +1,6 @@
 // Pone sonido a la noche: traduce los sucesos de partida.js a ruidos, y lleva el viento, el mar, los fuegos, los grillos y el latido.
 import {ruidos} from './ruidos.js';import {alt,cl,ss,lp} from './terreno.js';const {hypot,min,max,random}=Math;
-export function oido(so,M,P){const SR=24000,lz=so.suma(ruidos(SR),SR),luego=[];let tL=0,gr=0,susto=0,ac=null,ta=0;
+export function oido(so,M,P){const SR=24000,lz=so.R??=so.suma(ruidos(SR),SR),luego=[];let tL=0,gr=0,susto=0,ac=null,ta=0;
  const en=(n,o,k={})=>so.pon(n,o?{x:o.x,y:o.y??alt(o.x,o.z)+1,z:o.z,...k}:k),cab=()=>P.N.cabeza(),de=(s,f)=>luego.push([s,f]);
  const A={
   pisada:q=>en('pisada',q,{vol:q.v>3?1.25:q.v>1?.9:.6,tono:q.v>3?1.12:1}),para:()=>{en('aliento',cab(),{vol:.8});if(random()<.6)de(.5,()=>en('lengua',cab()))},

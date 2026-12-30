@@ -28,7 +28,7 @@ export async function partida(M,lee,{huella=()=>{}}={}){
  P.levanta=()=>{if(P.sit!=='sentado')return;P.sit='alza';s.c.haz('alza');P.ev.push({t:'alza'})};
  P.agacha=v=>{if(P.sit||P.N?.fin)return;s.agach=v??!s.agach};
  /** saca o guarda la tablilla. El mundo sigue */
- P.saca=v=>{v??=!P.mapa;if(v===P.mapa||v&&!libre())return;P.mapa=v;if(v){P.antes=s.agach;P.tuvo=P.N.clava();s.agach=true;P.apunta=false;P.tM=0;P.raya=0;P.dibuja()}else{s.agach=P.antes;if(P.tuvo&&P.N.tea&&hypot(P.N.tea.x-s.x,P.N.tea.z-s.z)<1.4&&libre()){s.c.haz('coge',{ritmo:1.3,rumbo:atan2(P.N.tea.x-s.x,P.N.tea.z-s.z)});P.coge={t:.6,k:'tea'}}P.tuvo=false}P.ev2=(P.ev2||[]).concat({t:v?'saca':'guarda'})};
+ P.saca=v=>{v??=!P.mapa;if(v===P.mapa||v&&!libre())return;P.mapa=v;if(v){P.antes=s.agach;P.tuvo=P.N.clava();s.agach=true;P.apunta=false;P.tM=0;P.raya=0;P.dibuja()}else{s.agach=P.antes;if(P.tuvo&&P.N.tea&&hypot(P.N.tea.x-s.x,P.N.tea.z-s.z)<1.4&&libre()){s.c.haz('coge',{ritmo:1.3,rumbo:atan2(P.N.tea.x-s.x,P.N.tea.z-s.z)});P.coge={t:.6,k:'tea'}}P.tuvo=false}P.ev.push({t:v?'saca':'guarda'})};
  P.dibuja=()=>tb.mapa({x:s.x,z:s.z,g:s.g,oido:P.oido,piedras:M.CIR});
  P.cambia=()=>{const J=P.N.j;if(P.mano==='piedra'&&J.arco)P.mano='arco';else P.mano='piedra';P.te=0};
  P.silba=()=>libre()||P.sit==='sentado'?P.N.silba():false;P.nadie=()=>P.N.nadie();
@@ -42,7 +42,7 @@ export async function partida(M,lee,{huella=()=>{}}={}){
   s.c.haz('tira',{ritmo:1.35,rumbo:P.ay});P.lanza={t:.50,b:P.blanco.clone()};return true};
  // ---- un cuadro. m = {ox,oz,corre,apunta} ----
  const halos=()=>{const J=P.N.j,o=!P.apunta&&P.delante();let k=0,p=o;if(!o&&P.N.arco.hay){const d=hypot(P.N.arco.x-s.x,P.N.arco.z-s.z);if(d<16){p={x:P.N.arco.x,y:alt(P.N.arco.x,P.N.arco.z)+.75,z:P.N.arco.z};k=.32*ss(16,5,d)}}else if(o)k=.75;br.material.opacity+=(k*(.8+.2*sin(P.N.t*3.2))-br.material.opacity)*.12;if(p)br.position.set(p.x,p.y,p.z)};
- P.vive=(dt,m={})=>{const N=P.N,J_=N.j,C=N.c,c=s.c;P.ev.length=0;if(P.ev2){P.ev.push(...P.ev2);P.ev2=null}const mueve=hypot(m.ox||0,m.oz||0)>.05;
+ P.vive=(dt,m={})=>{const N=P.N,J_=N.j,C=N.c,c=s.c;const mueve=hypot(m.ox||0,m.oz||0)>.05;
   // va a su sitio por su pie, se vuelve y se sienta
   if(P.va){const q=P.va.q,d=hypot(q[0]+sin(q[2])*.25-s.x,q[1]+cos(q[2])*.25-s.z);P.va.t+=dt;if(mueve||P.va.t>5||!libre())P.va=null;else if(d<.3||P.va.t>3&&d<.7){P.va=null;P.sit='baja';P.sitio=q;P.N.clava(q[2]+PI*.15);c.haz('sienta',{alto:true,rumbo:q[2],ritmo:1.05});P.ev.push({t:'sienta'})}else m={ox:(q[0]+sin(q[2])*.25-s.x)/d,oz:(q[1]+cos(q[2])*.25-s.z)/d}}
   // sentado: se levanta en cuanto quiere andar
@@ -63,8 +63,9 @@ export async function partida(M,lee,{huella=()=>{}}={}){
   P.kM+=((P.mapa?1:0)-P.kM)*(1-exp(-dt*6));if(P.kM<.003)P.kM=0;if(P.mapa){P.tM+=dt;P.raya=P.tM>1.1&&P.tM<2.3?P.tM-1.1+.01:0;if((P.tD=(P.tD||0)-dt)<0){P.tD=.5;P.dibuja()}}else P.raya=0;
   {const k=1.4+5.2*M.racha(s.x,s.z)+3*N.frente(s.x,s.z);P.tr+=(k-P.tr)*(1-exp(-dt*3));c.vie=[M.VIE[0]*P.tr,M.VIE[1]*P.tr]}
   s.mira=P.apunta?null:cam.yaw;s.alto=cam.pit-.17;for(let n=max(1,Math.ceil(dt/.034)),i=0;i<n;i++)s.paso(dt/n,quieto?0:m.ox||0,quieto?0:m.oz||0,corre,-99);
-  N.paso(dt,{x:s.x,z:s.z,g:s.g,v:c.ges?0:s.v,agach:s.agach});for(const q of N.suc)P.ev.push(q);
-  for(const q of N.suc)if(q.t==='herida'){P.sit=P.coge=P.lanza=null;P.apunta=false;P.mapa=false;P.cae=1;s.agach=false;c.haz('cae',{ritmo:1.55,alto:true,rumbo:q.a+PI});P.golpe=1}else if(q.t==='impacto')P.golpe=max(P.golpe,.7*ss(22,4,hypot(q.x-s.x,q.z-s.z)));else if(q.t==='golpe')P.golpe=max(P.golpe,.6*ss(20,3,hypot(q.x-s.x,q.z-s.z)));else if(q.t==='ruge')P.golpe=max(P.golpe,.35*ss(40,6,hypot(C.x-s.x,C.z-s.z)));
+  // lo que se hizo entre dos cuadros (silbar, contestar) también se cuenta
+  const an=N.suc.splice(0);N.paso(dt,{x:s.x,z:s.z,g:s.g,v:c.ges?0:s.v,agach:s.agach});const su=an.concat(N.suc.splice(0));P.ev.push(...su);
+  for(const q of su)if(q.t==='herida'){P.sit=P.coge=P.lanza=null;P.apunta=false;P.mapa=false;P.cae=1;s.agach=false;c.haz('cae',{ritmo:1.55,alto:true,rumbo:q.a+PI});P.golpe=1}else if(q.t==='impacto')P.golpe=max(P.golpe,.7*ss(22,4,hypot(q.x-s.x,q.z-s.z)));else if(q.t==='golpe')P.golpe=max(P.golpe,.6*ss(20,3,hypot(q.x-s.x,q.z-s.z)));else if(q.t==='ruge')P.golpe=max(P.golpe,.35*ss(40,6,hypot(C.x-s.x,C.z-s.z)));
   // ---- él ----
   {const y=min(alt(C.x,C.z),alt(C.x+sin(C.g)*.6,C.z+cos(C.g)*.6)+.12,alt(C.x-sin(C.g)*.6,C.z-cos(C.g)*.6)+.12),gesto=C.acto&&!/oye|pregunta|nadie/.test(C.acto)||C.hum==='muerto',cl_=C.hum==='muerto'||C.acto==='despena'?'cae':C.clip==='quema'&&!bi.D.clips.quema?'herido':C.clip;P.cy=P.cy===undefined?y:lp(P.cy,y,1-exp(-dt*8));bi.pon(dt,cl_,{v:C.v,t:C.hum==='muerto'?9:C.acto==='despena'?min(1.4,C.at*.9):gesto?C.at:null,x:C.x,y:P.cy+(C.y0||0),z:C.z,g:C.g,funde:C.clip==='manotazo'||C.clip==='herido'?.14:.30});
    // sus pasos se notan en el suelo
@@ -95,12 +96,12 @@ export async function partida(M,lee,{huella=()=>{}}={}){
    P.golpe=max(0,P.golpe-dt*1.5);const g=P.golpe**2*.35;if(g>1e-4){const t=N.t*31;M.cam.position.x+=sin(t*1.3)*g*.5;M.cam.position.y+=sin(t*1.7+1)*g*.5;M.cam.rotation.z+=sin(t*1.1+2)*g*.10}}
   // con la tablilla abierta, la cámara se asoma por encima del hombro: se lee la cera y detrás se sigue viendo la noche
   if(P.kM>.02&&P.tbN){const k=ss(.05,1,P.kM),v=M.cam.aspect<1,q=M.cam.quaternion.clone(),p=M.cam.position.clone(),ce=tb.o.position,N_=P.tbN,D_=P.tbD,U_=V().crossVectors(N_,D_),z=V().addScaledVector(N_,v?.82:.62).addScaledVector(D_,v?.20:.31).addScaledVector(U_,v?.29:.15),c=V().copy(ce).addScaledVector(U_,v?.13:.095).addScaledVector(D_,v?0:.03);M.cam.position.copy(ce).add(z);M.cam.up.copy(U_).lerp(y1,.35).normalize();M.cam.lookAt(c);M.cam.up.set(0,1,0);M.cam.position.lerp(p,1-k);M.cam.quaternion.slerp(q,1-k)}
-  so.o.visible=cam.d>.8;return P.ev};
+  so.o.visible=cam.d>.8;const ev=P.ev;P.ev=[];return ev};
  /** sitio de la mano en el mundo */
  const mano=(l,o)=>{const c=s.c,j=J['wrist.'+l],E=B.E.C,a=J['lowerarm01.'+l],q=[0,0,0],d=[E[j*3]-E[a*3],E[j*3+1]-E[a*3+1],E[j*3+2]-E[a*3+2]],l_=hypot(...d);qrot(q,0,c.G,j*4,d[0]/l_*.075,d[1]/l_*.075,d[2]/l_*.075);return o.set(c.x+c.X[j*3]+q[0],c.ys-.008+c.X[j*3+1]+q[1],c.z+c.X[j*3+2]+q[2])};
  // el arco en la mano: colgando a un lado o alzado hacia el blanco
  const mA=new T.Matrix4(),qA=new T.Quaternion(),qB=new T.Quaternion();const aim=(w,k)=>{const g=s.c.g,d=V(sin(P.ay)*cos(P.apE),sin(P.apE),cos(P.ay)*cos(P.apE)),x=V().crossVectors(y1,d).normalize(),y=V().crossVectors(d,x);y.addScaledVector(x,-.16).normalize();x.crossVectors(y,d).normalize();mA.makeBasis(x,y,d);qB.setFromRotationMatrix(mA);
   {const f=V(sin(g),0,cos(g)),l=V(cos(g),0,-sin(g)),y=f.clone().multiplyScalar(.93).addScaledVector(y1,-.30).addScaledVector(l,.10).normalize(),z=V().crossVectors(l,y).normalize(),x=V().crossVectors(y,z).normalize();mA.makeBasis(x,y,z);qA.setFromRotationMatrix(mA)}
   arco.o.quaternion.copy(qA).slerp(qB,ss(0,.8,k));arco.o.position.copy(w);const nz=arco.tensa(P.apunta?P.te*ss(.3,.9,k):0);enMano.visible=P.apunta&&k>.35&&P.N.j.flechas>0;if(enMano.visible){enMano.position.set(0,.012,nz).applyQuaternion(arco.o.quaternion).add(w);enMano.quaternion.copy(arco.o.quaternion)}};
- P.aire=()=>P.N.j.aire/AIRE;return P}
+ P.aire=()=>P.N.j.aire/P.N.AIR;return P}
 function halo(){const n=64,a=new Uint8Array(n*n*4);for(let j=0;j<n;j++)for(let i=0;i<n;i++){const r=hypot(i-31.5,j-31.5)/31.5,v=255*(max(0,1-r)**3*.55+max(0,1-r*4)**2*.6+max(0,1-abs(i-31.5)/2.2)*max(0,1-abs(j-31.5)/30)**2*.25+max(0,1-abs(j-31.5)/2.2)*max(0,1-abs(i-31.5)/22)**2*.18),k=(j*n+i)*4;a[k]=a[k+1]=a[k+2]=255;a[k+3]=min(255,v)}const t=new T.DataTexture(a,n,n);t.needsUpdate=true;t.magFilter=t.minFilter=T.LinearFilter;return t}
