@@ -1,0 +1,99 @@
+// Todo lo que se oye en Nosala. Sin dependencias. Las muestras vienen de datos/son.bin (se fabrican en horno/sonido).
+// Coordenadas del juego: y hacia arriba, mirar con yaw = (sin yaw, cos yaw) en (x,z); el mar está hacia -z, como en terreno.js.
+//   const so = await sonido({lee});  boton.onclick = so.arranca;  y en cada cuadro: so.oyente(...); so.ambiente({...})
+//   ambiente: fuego, mar (0 lejos … 1 en la orilla), viento, nube, tension, alba y dia, todo de 0 a 1; fx,fy,fz = dónde está la hoguera. Lo que no se diga se queda como estaba.
+// Cada voz se arma al sonar y se suelta al acabar: con el uso no se acumula nada.
+const DB = x => 10 ** (x / 20), cl = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), lp = (a, b, t) => a + (b - a) * t, sua = (a, b, x) => { const t = cl((x - a) / (b - a)); return t * t * (3 - 2 * t) }, az = (a = 1, b = 0) => b + Math.random() * (a - b);
+const VOCES = 10, FINAS = 6, OLAS = 3, CHISPAS = 2; // en total nunca más de 14 a la vez: 10 + olas y chispas (4 como mucho entre las dos)
+// nombre: [volumen dB, a cuántos metros empieza a perder, cuánto pierde, dirección fina con cascos, variación de tono, importancia]
+const N = {
+  paso: [-10, 2, 1, 0, .05, 1], corre: [-7, 2, 1, 0, .05, 1], mojado: [-5, 2, 1, 0, .05, 1], agua: [-8, 2, 1, 0, .06, 1], vadea: [-6, 2, 1, 0, .06, 1], arma: [-23, 2, 1, 0, .06, 0],
+  paso_e: [1.5, 2, 1.35, 1, .06, 5], corre_e: [2.5, 2, 1.3, 1, .06, 6], patas: [2, 2, 1.35, 1, .07, 5], arrastra: [-1, 2, 1.3, 1, .06, 4],
+  piedra: [4.5, 9, .8, 1, .015, 8], jadeo: [0, 1.5, 1.5, 1, .05, 6], siseo: [-2, 2.5, 1.2, 1, .05, 6], grito_e: [4, 3, .8, 1, .05, 9], quejido_e: [0, 3, 1, 1, .05, 7],
+  escudo: [3, 3, .8, 0, .04, 8], tajo: [-6, 3, 1, 0, .06, 4], carne: [2, 3, .9, 0, .05, 7], herida: [0, 3, .8, 0, .03, 9], muere: [0, 3, .7, 0, .02, 10], cae: [-3, 3, 1, 0, .05, 5],
+  coge: [-10, 2, 1, 0, .06, 3], suelta: [-4, 2, 1, 0, .06, 3], lena: [-3, 3, 1, 0, .05, 5], arena_fuego: [-3, 3, .9, 0, .05, 7], tizon: [-9, 2.5, 1, 0, .08, 3], apaga: [-2, 3, .8, 0, .02, 8], latido: [-11, 2, 1, 0, .01, 6]
+};
+export async function sonido({ lee = async f => (await fetch('datos/' + f)).arrayBuffer(), ctx } = {}) {
+  ctx ||= new AudioContext({ latencyHint: 'balanced' }); const fuera = !!ctx.startRendering; // «fuera»: se está grabando, no jugando
+  // ---------- muestras ----------
+  const [j, bin] = await Promise.all([lee('son.json'), lee('son.bin')]), ind = JSON.parse(new TextDecoder().decode(j)).s, B = {};
+  await Promise.all(Object.entries(ind).map(async ([n, s]) => { B[n] = await Promise.all(s.m.map(([p, l]) => ctx.decodeAudioData(bin.slice(p, p + l)))); if (s.lazo) B[n].lazo = s.lazo }));
+  // ---------- mesa de mezclas: fondo + golpes → limitador → tope suave → volumen general ----------
+  const G = (v, a) => { const g = ctx.createGain(); g.gain.value = v; if (a) g.connect(a); return g }, F = (tipo, f, a, q = .5) => { const b = ctx.createBiquadFilter(); b.type = tipo; b.frequency.value = f; b.Q.value = q; b.connect(a); return b };
+  const vol = G(1, ctx.destination), telon = G(fuera ? 1 : 0, vol), top = ctx.createWaveShaper(), C = new Float32Array(1025); for (let i = 0; i < 1025; i++) { const x = i / 512 - 1, a = Math.abs(x); C[i] = Math.sign(x) * (a < .6 ? a : .6 + .28 * Math.tanh((a - .6) / .28)) } top.curve = C; top.connect(telon);
+  const lim = ctx.createDynamicsCompressor(); for (const [k, v] of Object.entries({ threshold: -11, knee: 6, ratio: 12, attack: .003, release: .16 })) lim[k].value = v;
+  const sal = G(DB(-2.5), top); lim.connect(sal); // el limitador del navegador sube el volumen por su cuenta: aquí se le quita
+  const golpes = G(1, lim), fondo = G(1, lim);
+  // un sitio en el espacio; los finos (HRTF) dan arriba/abajo y delante/detrás con cascos, los otros solo izquierda/derecha
+  const sitio = (x, y, z, ref, cae, fina, a) => { const p = ctx.createPanner(); p.panningModel = fina ? 'HRTF' : 'equalpower'; p.distanceModel = 'inverse'; p.refDistance = ref; p.rolloffFactor = cae; p.maxDistance = 200; coloca(p, x, y, z); p.connect(a); return p };
+  const coloca = (p, x, y, z) => { if (p.positionX) { p.positionX.value = x; p.positionY.value = y; p.positionZ.value = z } else p.setPosition(x, y, z) };
+  // cambia un mando sin escalones, y solo si de verdad cambia
+  const va = (P, v, t = .15) => { if (Math.abs((P._v ?? 1e9) - v) > Math.abs(v) * .01 + 1e-5) { P._v = v; P.setTargetAtTime(v, ctx.currentTime, t) } };
+  // ---------- lo que suena siempre ----------
+  const lazo = (n, a, desde = 0) => { const s = ctx.createBufferSource(), [i, f] = B[n].lazo; s.buffer = B[n][0]; s.loop = true; s.loopStart = i; s.loopEnd = f; s.connect(a); s.start(0, i + desde * (f - i)); return s };
+  const L = { x: 0, y: 1.6, z: 0, sx: 0, cz: 1 }, marF = F('lowpass', 900, fondo), marG = G(0, marF), mI = sitio(-18, 0, -14, 1, 0, 0, marG), mD = sitio(18, 0, -14, 1, 0, 0, marG), rumI = G(0, mI), rumD = G(0, mD); lazo('rumor', rumI, 0); lazo('rumor', rumD, .47);
+  const vieG = G(0, fondo), vieF = F('lowpass', 500, vieG); lazo('viento', vieF, .2); const tenG = G(0, lim); lazo('tension', tenG);
+  const fueP = sitio(0, .3, 0, 2, 1.1, 0, fondo), fueF = F('lowpass', 9000, fueP), llaG = G(0, fueF), bajG = G(0, fueF), braG = G(0, fueF); lazo('llama', llaG); lazo('baja', bajG, .3); lazo('brasas', braG, .6);
+  { const p = sitio(0, -50, 0, 1, 9, 1, fondo); setTimeout(() => p.disconnect(), 3000) } // la tabla de oídos del navegador tarda en cargar: se pide ya
+  // ---------- voces sueltas ----------
+  const vivas = new Set(), ult = {}; const elige = n => { const k = B[n].length; let i = k > 1 ? Math.floor(Math.random() * (k - 1)) : 0; if (k > 1 && i >= (ult[n] ?? k)) i++; ult[n] = i; return B[n][i] };
+  const suena = () => fuera || ctx.state === 'running';
+  // arma una voz: muestra → filtro → volumen → sitio → mesa. Al acabar se desenchufa y sus piezas vuelven al cajón para la siguiente.
+  // Los sitios finos se estrenan siempre: reusados, el navegador tarda 40 ms en girar y el oído creería que viene de donde el anterior.
+  const cajon = [], cajonP = [];
+  function echa(n, clase, a, { v, tono, corte, pos, peso = 0 }) {
+    const s = ctx.createBufferSource(), k = cajon.pop() || (() => { const g = ctx.createGain(); return { g, f: F('lowpass', 2e4, g) } })(), { f, g } = k, fina = !!pos?.[5]; s.buffer = elige(n); s.playbackRate.value = tono;
+    g.gain.cancelScheduledValues(0); g.gain.value = v; f.frequency.value = Math.min(corte, 2e4); s.connect(f); let p = null;
+    if (pos) { if (!fina && (p = cajonP.pop())) { p.refDistance = pos[3]; p.rolloffFactor = pos[4]; coloca(p, pos[0], pos[1], pos[2]); p.connect(a) } else p = sitio(...pos, a); g.connect(p) } else g.connect(a);
+    const z = { clase, peso, p, fina, t: ctx.currentTime, corta(t = .02) { if (z.fin) return; z.fin = true; vivas.delete(z); g.gain.setTargetAtTime(0, ctx.currentTime, t / 3); s.stop(ctx.currentTime + t * 2) } };
+    s.onended = () => { z.fin = true; z.p = null; vivas.delete(z); s.disconnect(); g.disconnect(); cajon.push(k); if (p) { p.disconnect(); if (!fina) cajonP.push(p) } s.onended = null }; vivas.add(z); s.start(); return z
+  }
+  const cuenta = c => { let k = 0; for (const z of vivas) if (z.clase === c) k++; return k };
+  // cuánto está a la espalda (0..1) y a qué distancia
+  const donde = (x, y, z) => { const dx = x - L.x, dy = y - L.y, dz = z - L.z, d = Math.hypot(dx, dy, dz) || .01; return [d, cl(-(dx * L.sx + dz * L.cz) / d)] };
+  let susto = 0; const nada = { mueve() {}, para() {} };
+  /** Suena algo en un sitio (sin x,y,z, en la cabeza del jugador). Devuelve {mueve(x,y,z), para(seg)} por si el que suena se mueve. */
+  function pon(n, { x, y, z, vol: v = 1, tono = 1, tapado = 0 } = {}) {
+    const c = N[n]; if (!c || !B[n] || !suena() || v <= 0) return nada; const [db, ref, cae, fina, dt, imp] = c, lejos = x !== undefined; let d = 0, tras = 0; if (lejos) [d, tras] = donde(x, y ?? L.y, z);
+    const cerca = lejos ? ref / (ref + cae * Math.max(0, d - ref)) : 1, fuerza = DB(db) * v * cerca; if (!(fuerza >= .0008)) return nada; const peso = imp + 20 * Math.log10(fuerza) / 6;
+    if (cuenta('voz') >= VOCES) { let m = null; for (const q of vivas) if (q.clase === 'voz' && (!m || q.peso - (ctx.currentTime - q.t) * 6 < m.peso - (ctx.currentTime - m.t) * 6)) m = q; if (m.peso - (ctx.currentTime - m.t) * 6 > peso) return nada; m.corta() }
+    let hf = 0; if (fina) for (const q of vivas) if (q.fina) hf++;
+    // el aire se come los agudos con la distancia; la cabeza, los de atrás; y si hay algo en medio, casi todos
+    const corte = lejos ? 19000 / (1 + d * .055) * (1 - .45 * tras * (fina ? 1 : .6)) * (.035 ** cl(tapado)) : 20000 * (.035 ** cl(tapado));
+    if (fina && lejos && d < 7) susto = Math.max(susto, (1 - d / 7) * (.45 + .55 * tras)); // el mundo calla un poco cuando algo pisa cerca
+    const o = echa(n, 'voz', golpes, { v: DB(db + az(1, -1)) * v * (1 - .45 * cl(tapado)) * (fina ? 1 + .35 * tras * sua(9, 3, d) : 1), tono: tono * (1 + az(dt, -dt)), corte, pos: lejos ? [x, y ?? L.y, z, ref, cae, fina && hf < FINAS] : null, peso });
+    return { mueve(a, b, c) { if (o.p && !o.fin) coloca(o.p, a, b, c) }, para: t => o.corta(t || .15) }
+  }
+  // ---------- oído y ambiente ----------
+  function oyente(x, y, z, yaw) { const sx = Math.sin(yaw), cz = Math.cos(yaw), l = ctx.listener; L.x = x; L.y = y; L.z = z; L.sx = sx; L.cz = cz;
+    if (l.positionX) { l.positionX.value = x; l.positionY.value = y; l.positionZ.value = z; l.forwardX.value = sx; l.forwardY.value = 0; l.forwardZ.value = cz } else { l.setPosition(x, y, z); l.setOrientation(sx, 0, cz, 0, 1, 0) } }
+  const A = { fuego: 0, mar: .5, viento: .2, nube: 0, tension: 0, alba: 0, dia: 0 }, TA = { fuego: .35, mar: .9, viento: 1.2, nube: 1.6, tension: 2, alba: 3, dia: 1.5 }; let ta = -1, tOla = 0, tOri = 1.5, tChi = 0, tGav = 3, raf = 0, rafO = .5, tRaf = 0, pf = [0, .3, 0];
+  function ambiente(o = {}) {
+    const t = ctx.currentTime, dt = ta < 0 ? 9 : t - ta; if (!suena() || dt < .045) return; ta = t; // con 20 veces por segundo sobra
+    for (const k in A) if (o[k] !== undefined) A[k] += (cl(o[k]) - A[k]) * (1 - Math.exp(-dt / TA[k])); const { fuego, mar, viento, nube, alba, dia } = A, ten = A.tension * (1 - dia); susto *= Math.exp(-dt / .7);
+    va(fondo.gain, .85 * (1 - .42 * susto) * (1 - .3 * ten), .06);
+    // mar: de lejos, un rumor sordo; de cerca, olas con espuma. Cada ola se echa suelta, en un punto distinto de la orilla
+    const luz = Math.max(alba * .9, dia), fm = 420 * 2 ** (4.4 * Math.min(1, mar * .85 + .22 * luz)); va(marF.frequency, fm, .3); va(marG.gain, lp(.22, 1, mar ** 1.3) * (1 - .4 * ten) * (1 + .2 * dia + .3 * alba), .3); va(rumI.gain, .12); va(rumD.gain, .10);
+    const zm = Math.min(L.z, -4) - 12; if (Math.abs(zm - (mI._z ?? 99)) + Math.abs(L.x - (mI._x ?? 99)) > 1.5) { mI._z = zm; mI._x = L.x; coloca(mI, L.x - 18, 0, zm); coloca(mD, L.x + 18, 0, zm) }
+    const libre = () => cuenta('ola') < OLAS && cuenta('ola') + cuenta('chispa') < 4; // si no hay hueco, espera su turno
+    if (t > tOla && libre()) { tOla = t + lp(az(9.5, 6), az(6.5, 4), dia); echa('ola', 'ola', marG, { v: az(1.6, .8), tono: az(1.06, .84), corte: 2e4, pos: [L.x + az(26, -26), 0, zm, 1, 0, 0] }) }
+    if (t > tOri && libre()) { tOri = t + az(5.5, 2.4); const v = sua(.5, 1, mar) * .9; if (v > .03) echa('orilla', 'ola', marG, { v: v * az(1.1, .5), tono: az(1.12, .85), corte: 2e4, pos: [L.x + az(8, -8), 0, zm + 8, 1, 0, 0] }) }
+    // viento: rachas al azar por encima de la muestra
+    if (t > tRaf) { tRaf = t + az(5, 1.6); rafO = az(1) } raf += (rafO - raf) * (1 - Math.exp(-dt / 1.3)); const w = cl(viento * .75 + nube * .6) * (1 - .35 * dia); va(vieG.gain, (.03 + .62 * w ** 1.25) * (.55 + .75 * raf), .25); va(vieF.frequency, 260 + 1500 * w * (.4 + .6 * raf) + 1300 * nube * raf, .3);
+    // hoguera: viva, baja y brasas se pasan el relevo; los chasquidos caen al azar, a rachas
+    if (o.fx !== undefined && (o.fx !== pf[0] || o.fz !== pf[2] || (o.fy ?? .3) !== pf[1])) coloca(fueP, ...pf = [o.fx, o.fy ?? .3, o.fz]); const vi = sua(.42, .95, fuego), bj = sua(.1, .4, fuego) * (1 - vi) ** .5, br = sua(0, .06, fuego) * (1 - .8 * sua(.15, .5, fuego));
+    va(llaG.gain, .42 * vi ** .6 * lp(.75, 1, fuego)); va(bajG.gain, .32 * bj); va(braG.gain, .20 * br); { const [d, tr] = donde(...pf); va(fueF.frequency, 13000 / (1 + d * .06) * (1 - .3 * tr), .1) }
+    if (t > tChi) { const ritmo = .25 + 3.4 * fuego ** 1.4; tChi = t + (Math.random() < .3 ? az(.11, .03) : -Math.log(1 - Math.random()) / ritmo); if (fuego > .02 && libre() && cuenta('chispa') < CHISPAS) echa('chasca', 'chispa', fueF, { v: DB(az(3, -19)) * lp(.35, 1, fuego), tono: az(1.35, .75), corte: 2e4 }) }
+    va(tenG.gain, .11 * ten ** 1.6, .5);
+    // gaviotas: lejos, sobre el agua; al alba más que de día
+    if (t > tGav && libre()) { const q = Math.max(alba > .25 ? alba : 0, dia * .8); tGav = t + (q ? lp(az(16, 7), az(26, 11), dia) : 2); if (q > .1) echa('gaviota', 'ola', fondo, { v: .2 * q * az(1.2, .4), tono: az(1.1, .88), corte: 5200, pos: [L.x + az(60, -60), 22, L.z - az(50, 15), 1, 0, 0] }) }
+  }
+  // ---------- mandos ----------
+  let ap = 0; const sube = (v, s) => { const g = telon.gain, t = ctx.currentTime; g.cancelScheduledValues(t); g.setTargetAtTime(v, t, s / 3) };
+  const sigue = async () => { clearTimeout(ap); if (!fuera && ctx.state !== 'running') await ctx.resume(); sube(1, .25) };
+  return { ctx, salida: vol, pon, oyente, ambiente, arranca: sigue, sigue,
+    pausa() { if (fuera) return; sube(0, .06); clearTimeout(ap); ap = setTimeout(() => ctx.suspend(), 120) },
+    calla(s = 1.5) { sube(0, s) }, // se vuelve a oír con sigue() o arranca()
+    nivel(v) { vol.gain.setTargetAtTime(cl(v, 0, 1.5), ctx.currentTime, .03) },
+    voces: () => vivas.size, nombres: Object.keys(N) };
+}
