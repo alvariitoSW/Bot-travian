@@ -72,7 +72,7 @@ void main(){vec3 lo=(mN*vec4(w,1.)).xyz;${NV?NV.corta:`float an=anc(lo.z),fu_=ab
  float es=smoothstep(.60-.36*cr,.78-.36*cr,ho),ve=smoothstep(.52,.70,n3.r*.6+n2.g*.4)*smoothstep(1.35,.70,vJ)*.55;es=max(es*smoothstep(.02,.35,cr),ve*(.35+.65*n4.r));
  // la ola grande lleva el labio blanco y chorrea por delante
  if(oG.y>7.){float u=(dot(P0,dG)-oG.x)/oG.z,la_=smoothstep(.95,.10,abs(u-.18)),st=texture2D(tL,q*vec2(.045,.33)+n2.zw*.06).r*.6+n2.g*.4;es=max(es,smoothstep(.72,.98,la_+(st-.5)*1.1)*.95);es=max(es,smoothstep(.50,.72,st+.10*la_)*smoothstep(1.9,.5,u)*step(0.,u)*.55);}
- if(hu>.5&&abs(lo.z)<${NV?'23.':'16.'}){float c_=smoothstep(1.7,.0,abs(fu_)+max(0.,abs(lo.z)-${NV?'20.6':'13.6'}))*(.45+.9*n2.r);es=max(es,smoothstep(.45,.85,c_));}
+ if(hu>.5&&abs(lo.z)<${NV?'23.':'16.'}){float c_=smoothstep(1.7,.0,abs(fu_)+max(0.,abs(lo.z)-${NV?'20.6':'13.6'}))*(${NV?'.12+.75*n2.r+.55*n4.g':'.45+.9*n2.r'});es=max(es,smoothstep(.45,.85,c_)${NV?'*.62':''});}
  if(bajo>.5){ // desde abajo: la ventana de luz y, alrededor, el fondo del mar dado la vuelta
   vec3 Nn=N;float c=max(dot(-Vv,Nn),0.),wi=smoothstep(.58,.80,c+(n2.r-.5)*.25);vec3 o=mix(hondo(vec3(0.,-.2,0.)),vec3(.075,.19,.21)+fl*vec3(1.0,1.45,1.6)*(.4+.8*n1.r),wi);o+=calor(-Vv)*smoothstep(.44,.60,n2.r*.6+n4.g*.4)*(.18+.6*smoothstep(.05,.5,c));o=mix(o,o*.45+vec3(.03,.07,.08)+fl*vec3(.35,.5,.55),es);gl_FragColor=vec4(aire(o,w),1.);}
  else{float c=max(dot(N,Vv),0.),F=.02+.98*pow(1.-c,5.)*(1.-.35*smoothstep(20.,200.,ds));vec3 R=reflect(-Vv,N);R.y=abs(R.y)+.03;vec3 o=cielo(normalize(R))*F*1.05;

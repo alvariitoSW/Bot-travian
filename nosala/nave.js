@@ -1,6 +1,6 @@
 // La nave del capitán: 42 metros, cincuenta remos y cuatro hombres en cada uno. Se le da a barco({nave:nave(gente)}) y ocupa el sitio del barco de la tormenta: mismo mar, mismo cielo, misma lluvia.
 // Medidas: NAVE.md. Ejes: z a proa, y=0 el suelo de los remeros, x positiva a babor (la izquierda, mirando a proa). En calma el agua está en y=−0,70.
-//   N.farol(si) tapa o destapa · N.corre(f) echa agua por el pasillo, de proa a popa · N.cana(−1..1) lleva la vara · N.rema(fase) · N.inclina(cabeceo, balanceo)
+//   N.tapa(si) baja o sube la tapa del farol · N.corre(f) echa agua por el pasillo, de proa a popa · N.cana(−1..1) lleva la vara · N.rema(fase) · N.inclina(cabeceo, balanceo)
 import * as T from 'three';import {gente,remo} from './boga4.js';
 const{sin,cos,abs,PI,min,max,pow,round}=Math,ss=(a,b,x)=>{const t=max(0,min(1,(x-a)/(b-a)));return t*t*(3-2*t)},lp=(a,b,t)=>a+(b-a)*t;
 export const LARGO=21,CAJA=4,Z0=-13.1,Z1=12.1,ancho=z=>3.2*max(0,1-pow(abs(z/21.3),z<0?4.6:3.2))**.8+.08,borda=z=>z<0?.95+1.5*ss(-12.9,-14.7,z)+.9*max(0,(-z-14.7)/6.3)**2:.95+2*(max(0,z-8)/13)**1.8,fondo=z=>z<0?-1.9+2.5*(-z/21)**6:-1.9+1.05*(z/21)**8;
@@ -16,7 +16,7 @@ vec3 luzN(vec3 w,vec3 N,float ao,float so){return ao*(mix(vec3(.012,.026,.033),v
 export function nave(G){const u={fase:{value:0},inc:{value:new T.Vector2()},aq:{value:new T.Vector4(99,3,0,0)}},Y=gente(G,u);Y.FS=FS;
  const N={u,flota:{L:15,A:2.8,y:.70},
   /** la luz de este farol cae antes que la de la tormenta y no llega a la proa */
-  glsl:s=>s.replace('float anc(float z){return 2.42*pow(max(0.,1.-pow(abs(z/14.3),3.1)),.8)+.07;}','float anc(float z){return 3.2*pow(max(0.,1.-pow(abs(z/21.3),z<0.?4.6:3.2)),.8)+.08;}').replace('R=15.,c=max(0.,1.-q/(R*R));s+=fg[i].w*c*c*4.6/(.55+q)','R=11.5,c=max(0.,1.-q/(R*R));s+=fg[i].w*c*c*4.6/(1.6+q)')+GL,
+  glsl:s=>s.replace('float anc(float z){return 2.42*pow(max(0.,1.-pow(abs(z/14.3),3.1)),.8)+.07;}','float anc(float z){return 3.2*pow(max(0.,1.-pow(abs(z/21.3),z<0.?4.6:3.2)),.8)+.08;}').replace('R=15.,c=max(0.,1.-q/(R*R));s+=fg[i].w*c*c*4.6/(.55+q)','R=11.5,c=max(0.,1.-q/(R*R));s+=fg[i].w*c*c*6.4/(1.5+q)')+GL,
   corta:`float fu_=fuera(lo);if(hu>.5&&fu_<-.03&&abs(lo.z)<21.&&lo.y<bor(lo.z)+.3&&lo.y>fon(lo.z)+.1)discard;`,
   palo:[[0,-1.9,0,.20],[0,0,0,.20],[0,3,0,.185],[0,6,0,.155],[0,8.9,0,.125],[0,9.05,0,.17],[0,9.2,0,.11],[0,9.6,0,.03]],
   // obenques, estays, brazas y drizas: ninguno por la línea de los ojos a la proa
@@ -41,7 +41,7 @@ export function nave(G){const u={fase:{value:0},inc:{value:new T.Vector2()},aq:{
      for(let i=0;i<25;i++){const z=-12.5+i-.45;B.tubo([[s*3.90,.98,z+.09,.026],[s*3.90,1.17,z+.09,.018]],5,1);B.torno([[.055,-.05],[.075,0],[.055,.05]],7,[s*3.84,.73,z],3,{q:new T.Quaternion().setFromEuler(new T.Euler(0,0,s*1.4))})}
      // ---- suelo en rampa, bancos y apoyapiés ----
      {const P=[.70,.98,1.75,2.5,3.2],L=Array.from({length:14},(_,i)=>{const z=lp(-14.2,12.6,i/13);return P.map(x=>B.v([s*min(x,ancho(z)-.05),rampa(min(x,ancho(z)-.05)),z],[s*.25,.97,0],[z,x],0,x>3?.35:.7))});for(let i=0;i<13;i++)for(let k=0;k<4;k++)quad([L[i][k+1],L[i][k],L[i+1][k],L[i+1][k+1]])}
-     for(let i=0;i<25;i++){const z=-12.5+i,x1=min(3.18,ancho(z)-.06),xm=(.74+x1)/2,l=(x1-.74)/cos(.257);B.caja([s*xm,1.03-.262*(xm-.98),z+.10],[l,.065,.27],1,{r:[0,0,-s*.257]});B.caja([s*xm,rampa(xm)+.09,z-.70],[l,.10,.07],1,{r:[0,0,-s*.257],a:.5});for(const x of[.80,x1-.12])B.caja([s*x,(1.0-.262*(x-.98)+rampa(x))/2,z+.10],[.06,1.0-.262*(x-.98)-rampa(x),.20],1,{a:.55})}
+     for(let i=0;i<25;i++){const z=-12.5+i,x1=min(3.18,ancho(z)-.06),xm=(.74+x1)/2,l=(x1-.74)/cos(.257);B.caja([s*xm,1.03-.262*(xm-.98),z+.14],[l,.065,.30],1,{r:[0,0,-s*.257]});B.caja([s*xm,rampa(xm)+.09,z-.62],[l,.10,.07],1,{r:[0,0,-s*.257],a:.5});for(const x of[.80,x1-.12])B.caja([s*x,(1.0-.262*(x-.98)+rampa(x))/2,z+.10],[.06,1.0-.262*(x-.98)-rampa(x),.20],1,{a:.55})}
      // pasillo: brazola
      B.caja([s*.66,.63,-.8],[.09,.20,26.8],1,{a:.9});
      B.tubo([[s*.62,.6,-12.9,.03],[s*.62,1.45,-12.9,.028],[s*.62,2.12,-14.1,.03]],6,1)}
@@ -63,23 +63,23 @@ export function nave(G){const u={fase:{value:0},inc:{value:new T.Vector2()},aq:{
    const casco=N.casco=pon(B.geo(),mM,0,NA);
    // ======== el agua que corre por el pasillo: una lámina con grueso que baja hasta el pie de la escalera y rompe ========
    {const P=[],I=[],nx=10,nz=110;for(let j=0;j<=nz;j++)for(let i=0;i<=nx;i++)P.push(lp(-.61,.61,i/nx),0,lp(-14.1,12.6,j/nz));for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){const a=j*(nx+1)+i,b=a+nx+1;I.push(a,b,a+1,b,b+1,a+1)}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setIndex(I);
-    N.agua=pon(g,pinta({aq:u.aq},`uniform vec4 aq;varying vec3 w,lo;varying float h;float al(vec2 p){float d=p.y-aq.x,n=textureLod(tL,p*vec2(.35,.12)+vec2(0.,t*.35),0.).r,m=textureLod(tL,p*vec2(1.3,.45)+vec2(.3,t*.8),0.).g,b=d-(n-.5)*1.3-.35*abs(p.x);return aq.z*(smoothstep(-.05,.35,b)*exp(-max(b,0.)/aq.y)*(.10+.09*m+.10*exp(-b*b*5.))+.42*aq.w*smoothstep(.9,0.,abs(p.y+13.6))*(.4+m));}
-void main(){vec2 p=position.xz;float a=al(p);h=a;vec3 q=vec3(p.x,.585+a,p.y);lo=q;w=(modelMatrix*vec4(q,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`,`uniform vec4 aq;varying vec3 w,lo;varying float h;void main(){vec4 a=texture2D(tL,lo.xz*vec2(.9,.34)+vec2(0.,t*.75)),b=texture2D(tL,lo.xz*vec2(2.3,1.1)+a.zw*.1+vec2(0.,t*1.25));if(h<.022+.03*b.r)discard;vec3 N=normalize(cross(dFdx(w),dFdy(w)));vec3 Vv=normalize(cameraPosition-w);if(dot(N,Vv)<0.)N=-N;N=normalize(N*.6+vec3(a.z*.55+b.z*.4,.75,a.w*.55+b.w*.4));float d=lo.z-aq.x,es=clamp(smoothstep(.62,.40,abs(d-.35)*.5+(a.r-.5)*.8+.2)+smoothstep(.55,.75,b.g*.6+a.r*.5)*.55+smoothstep(.05,.03,h)*.5,0.,1.);
+    N.agua=pon(g,pinta({aq:u.aq},`uniform vec4 aq;varying vec3 w,lo;varying float h;float al(vec2 p){float d=p.y-aq.x,n=textureLod(tL,p*vec2(.35,.12)+vec2(0.,t*.35),0.).r,m=textureLod(tL,p*vec2(1.3,.45)+vec2(.3,t*.8),0.).g,b=d-(n-.5)*1.3-.35*abs(p.x);return aq.z*(smoothstep(-.05,.35,b)*exp(-max(b,0.)/aq.y)*(.02+.05*n+.16*max(0.,m-.32)+.13*exp(-b*b*4.))*(1.-.45*smoothstep(.45,.61,abs(p.x))*n)+.42*aq.w*smoothstep(.9,0.,abs(p.y+13.6))*(.4+m));}
+void main(){vec2 p=position.xz;float a=al(p);h=a;vec3 q=vec3(p.x,.585+a,p.y);lo=q;w=(modelMatrix*vec4(q,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`,`uniform vec4 aq;varying vec3 w,lo;varying float h;void main(){vec4 a=texture2D(tL,lo.xz*vec2(.9,.34)+vec2(0.,t*.75)),b=texture2D(tL,lo.xz*vec2(2.3,1.1)+a.zw*.1+vec2(0.,t*1.25));if(h<.018+.035*b.r+.02*a.g)discard;vec3 N=normalize(cross(dFdx(w),dFdy(w)));vec3 Vv=normalize(cameraPosition-w);if(dot(N,Vv)<0.)N=-N;N=normalize(N*.6+vec3(a.z*.55+b.z*.4,.75,a.w*.55+b.w*.4));float d=lo.z-aq.x,es=clamp(smoothstep(.62,.34,abs(d-.35)*.42+(a.r-.5)*1.1+(b.g-.5)*.5+.2)*.9+smoothstep(.60,.80,b.g*.6+a.r*.5)*.45*exp(-max(d,0.)*.22),0.,1.);
 float so=tapaF(lo),F=.03+.97*pow(1.-max(dot(N,Vv),0.),5.);vec3 R=reflect(-Vv,N);R.y=abs(R.y);vec3 o=vec3(.007,.026,.032)+fl*vec3(.02,.06,.07)+cielo(R)*F+brillo(w,N,Vv,50.)*.8*mix(.35,1.,so);o=mix(o,vec3(.52,.60,.62)*(luzN(w,normalize(N+vec3(0.,.5,0.)),1.,so)*1.1+.02),es*.85);gl_FragColor=vec4(aire(o,w),1.);`,{side:2}),1,NA);N.agua.visible=false}
    // ======== el mando: dos timones y la vara que los une ========
-   const V=malla();V.tubo([[-2.12,0,0,.030],[-1,0,0,.0275],[0,0,0,.0275],[1,0,0,.0275],[2.12,0,0,.030]],9,1);for(const x of[-2.05,2.05])for(const d of[-.035,.0,.035])V.torno([[.034,-.017],[.045,0],[.034,.017]],8,[x+d,0,0],3,{q:new T.Quaternion().setFromEuler(new T.Euler(0,0,PI/2))});for(let k=0;k<7;k++)for(const x of[-.27,.27])V.torno([[.0285,-.012],[.0325,0],[.0285,.012]],9,[x-.075+k*.025,0,0],3,{q:new T.Quaternion().setFromEuler(new T.Euler(0,0,PI/2))});
+   const V=malla();V.tubo([[-2.12,0,0,.030],[-1,0,0,.0275],[0,0,0,.0275],[1,0,0,.0275],[2.12,0,0,.030]],9,1);for(const x of[-2.05,2.05])for(const d of[-.035,.0,.035])V.torno([[.034,-.017],[.045,0],[.034,.017]],8,[x+d,0,0],3,{q:new T.Quaternion().setFromEuler(new T.Euler(0,0,PI/2))});for(let k=0;k<7;k++)for(const x of[-.33,.33])V.torno([[.0285,-.012],[.0325,0],[.0285,.012]],9,[x-.075+k*.019,0,0],3,{q:new T.Quaternion().setFromEuler(new T.Euler(0,0,PI/2))});
    const vara=N.vara=pon(V.geo(),mM,0,NA),timones=[-1,1].map(s=>{const m=malla(),c=cos(.436),q=sin(.436);m.tubo([[0,.75*c,.75*q,.052],[0,0,0,.055],[0,-3.0*c,-3.0*q,.05],[0,-4.6*c,-4.6*q,.03]],8,1);m.caja([0,-3.6*c,-3.6*q-.06],[.055,2.2,.62],1,{r:[.436,0,0]});m.caja([0,-3.6*c-.02,-3.6*q-.40],[.045,2.0,.10],1,{r:[.436,0,0],a:.7});m.tubo([[0,.60,.24,.030],[0,.68,1.4,.032],[0,.68,2.66,.026]],7,1);m.torno([[.075,-.09],[.09,0],[.075,.09]],9,[0,.05,0],3);const o=pon(m.geo(),mM,0,NA);o.position.set(s*2.05,2.6,-18.6);return o});
    // ======== el farol: el de la tormenta, colgado de su pescante, y la tapa que baja ========
    const TA=malla();TA.torno([[.108,-.17],[.112,-.165],[.112,.15],[.09,.17],[.02,.175]],14,[0,0,0],2);TA.tubo([[0,.17,0,.006],[0,.46,0,.006]],4,3);const tapa=pon(TA.geo(),mM,0,NA);let tk=0,tq=0;
-   N.farol=si=>{tq=si?0:1};
+   N.tapa=si=>{tq=si?1:0};
    // ======== la gente y los remos ========
    Y.monta(X,NA);X.REM.agua=Y.agua;let cx=0,cor=null;N.gente=Y;
    N.cana=x=>{cx=max(-1.5,min(1.5,x))};N.rema=f=>{u.fase.value=((f%1)+1)%1};N.inclina=(a,b)=>u.inc.value.set(a,b);
    /** un golpe de mar que entra por la proa: f = fuerza, v = metros por segundo */
-   N.corre=(f=1,v=7)=>{cor={z:12.4,f,v}};N.punto=(x,y,z)=>new T.Vector3(x,y,z).applyMatrix4(NA.matrixWorld);
+   N.corre=(f=1,v=11.5)=>{cor={z:12.4,f,v}};N.punto=(x,y,z)=>new T.Vector3(x,y,z).applyMatrix4(NA.matrixWorld);
    N.mueve=(dt,M)=>{M.fijo=false;tk+=(tq-tk)*(1-Math.exp(-dt*16));if(abs(tq-tk)<.004)tk=tq;const F=fanales[0];F.g.position.set(...FAROL).applyMatrix4(NA.matrixWorld);F.g.quaternion.setFromRotationMatrix(NA.matrixWorld);F.g.scale.setScalar(1.12);F.v=lp(1,.03,tk);tapa.position.set(FAROL[0],FAROL[1]+lp(.36,.0,tk),FAROL[2]);
-    const th=Math.asin(cx/2.66),re=2.66*(1-cos(th));N.x=cx;vara.position.set(cx,VARA[0],VARA[1]-re);for(const o of timones)o.rotation.y=th;
-    if(cor){cor.z-=cor.v*dt;cor.v=max(3.2,cor.v-dt*1.5);const lle=ss(-13.0,-14.0,cor.z);u.aq.value.set(max(cor.z,-13.9),3.6,cor.f*(1-ss(-15,-24,cor.z)),lle*(1-ss(-14.6,-17.5,cor.z)));N.agua.visible=true;if(lle>.2&&!cor.r){cor.r=1;const p=N.punto(0,1.0,-13.7);M.salta(p,new T.Vector3(0,3.6*cor.f,-1.2),.55*cor.f)}if(cor.z<-24){cor=null;N.agua.visible=false}}};
+    const th=Math.asin(cx/2.66),re=2.66*(1-cos(th));N.x=cx;/* lo que retrocede la vara al empujarla: los ojos, con ella */N.re=re;vara.position.set(cx,VARA[0],VARA[1]-re);for(const o of timones)o.rotation.y=th;
+    if(cor){cor.z-=cor.v*dt;cor.v=max(3.2,cor.v-dt*2.2);const lle=ss(-13.0,-14.0,cor.z);u.aq.value.set(max(cor.z,-13.9),6.5,cor.f*(1-ss(-15,-24,cor.z)),lle*(1-ss(-14.6,-17.5,cor.z)));N.agua.visible=true;if(lle>.2&&!cor.r){cor.r=1;const p=N.punto(0,1.0,-13.7);M.salta(p,new T.Vector3(0,3.6*cor.f,-1.2),.55*cor.f)}if(cor.z<-24){cor=null;N.agua.visible=false}}};
    return casco}};
  return N}
 const n3=v=>{const l=Math.hypot(...v)||1;return v.map(x=>x/l)};
@@ -100,7 +100,7 @@ void main(){vec3 N=normalize(nn),Vv=normalize(cameraPosition-w);if(!gl_FrontFaci
    // por debajo de la línea de flotación, brea negra y verdín
    float br=smoothstep(-.25,-.55,lo.y+.2*(v.r-.5));c=mix(c,vec3(.020,.024,.022)*(.7+.7*a.r)+vec3(.012,.026,.014)*v.g,br*step(abs(lo.x),4.2));}
   p=mix(60.,240.,mj);mo=mix(.45,1.25,mj);c*=mix(1.,.78,mj);}
- else if(ti<1.5){vec4 a=texture2D(tL,vec2(G.y*1.9+lo.x*.3,G.x*.17)),b=texture2D(tL,vec2(G.y*6.3,G.x*.8+lo.z*.3)),v=texture2D(tL,lo.zx*.21);c=mix(vec3(.048,.033,.022),vec3(.175,.124,.080),a.r*.8+b.g*.3);c=mix(c,vec3(.15,.145,.128)*(.6+.7*b.r),smoothstep(.50,.80,v.r)*.4);c*=mix(.55,1.,smoothstep(.40,.50,b.r+.15));N=normalize(N+vec3(b.z,b.w,a.z)*.10);p=70.;mo=.80;}
+ else if(ti<1.5){vec4 a=texture2D(tL,vec2(G.y*1.9+lo.x*.3,G.x*.17)),b=texture2D(tL,vec2(G.y*6.3,G.x*.8+lo.z*.3)),v=texture2D(tL,lo.zx*.21);c=mix(vec3(.048,.033,.022),vec3(.175,.124,.080),a.r*.8+b.g*.3);c=mix(c,vec3(.15,.145,.128)*(.6+.7*b.r),smoothstep(.50,.80,v.r)*.4);c*=mix(.55,1.,smoothstep(.40,.50,b.r+.15));N=normalize(N+vec3(b.z,b.w,a.z)*.10);p=44.;mo=.42;}
  else if(ti<2.5){vec4 a=texture2D(tL,lo.zy*2.3+lo.x);c=mix(vec3(.30,.185,.070),vec3(.10,.15,.115),smoothstep(.50,.68,a.g))*(.55+.7*a.r);N=normalize(N+vec3(a.z,a.w,a.z)*.12);p=80.;mo=1.8;}
  else if(ti<3.5){float h=sin(G.x*95.+G.y*60.);c=vec3(.23,.185,.125)*(.55+.45*h);p=20.;mo=.3;}
  else{c=vec3(.24,.13,.075)*(.7+.5*texture2D(tL,G*1.5).r);p=70.;mo=.8;}
