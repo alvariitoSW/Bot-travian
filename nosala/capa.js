@@ -11,7 +11,7 @@ const BUL=[['spine05',[.018,.97,-.005],[.018,1.18,-.01],.175,.160],['spine03',[.
 // brazos, manos y espada: la capa les cae siempre por encima, nunca la atraviesan
 const BRA=[['root',[-.060,.93,-.040],[.100,.93,-.040],.168,.168],['upperleg01.L',[.095,.90,-.02],[.110,.70,-.02],.172,.182],['upperleg01.R',[-.060,.90,-.02],[-.075,.70,-.02],.172,.182],['upperarm01.L',[.196,1.378,-.012],[.353,1.193,.016],.104,.106],['upperarm01.R',[-.168,1.378,-.012],[-.334,1.173,.014],.104,.106],['lowerarm01.L',[.353,1.193,.016],[.478,1.064,.204],.085,.060],['lowerarm01.R',[-.334,1.173,.014],[-.478,1.064,.204],.066,.055],['wrist.L',[.478,1.064,.204],[.535,.985,.27],.070,.065],['wrist.R',[-.478,1.064,.204],[-.535,.985,.27],.070,.065],['wrist.R',[-.52,.975,.25],[-.172,1.379,.69],.050,.040]].map(b=>[J[b[0]],b[1],b[2],b[3],b[4]]);
 const ESC={c:[.493,1.167,.159],n:[.678,.722,.136],r:.335},cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
-export const W=19,H=16,SF=3,FW=(W-1)*SF+1,FH=H*2-1,LARGO=.92;
+const CENTRA=.08;export const W=19,H=16,SF=3,FW=(W-1)*SF+1,FH=H*2-1,LARGO=.92;
 /** C = juntas en reposo; alt(x,z) = suelo */
 export function capa(C,alt){const n=W*H,P=new Float32Array(n*3),Q=new Float32Array(n*3),N=new Float32Array(n*3),A=new Float32Array(W*3),A0=new Float32Array(W*3),R=[],lx=new Float32Array(H),ly=LARGO/(H-1);let vivo=false,t=0;
  // hacia fuera del cuerpo
@@ -45,6 +45,8 @@ export function capa(C,alt){const n=W*H,P=new Float32Array(n*3),Q=new Float32Arr
    const rx=wx-vx/dt,ry=-vy/dt,rz=wz-vz/dt,nn=N[a]*rx+N[a+1]*ry+N[a+2]*rz,re=1+.35*Math.sin(k*.61+t*7.3)*Math.sin(k*.17+t*3.1),f=nn*Math.min(6,Math.abs(nn)+.5)*.50*dt*dt*re,q=.10*dt*dt*Math.sqrt(rx*rx+ry*ry+rz*rz);
    Q[a]=P[a];Q[a+1]=P[a+1];Q[a+2]=P[a+2];P[a]+=vx+N[a]*f+rx*q;P[a+1]+=vy+(moja?g*Math.max(-.12,1-(niv-P[a+1])*9):g)+N[a+1]*f+ry*q;P[a+2]+=vz+N[a+2]*f+rz*q}
   for(let i=0;i<W*3;i++){Q[i]=P[i];P[i]=A[i]}
+  // doblado hacia delante (agachado), la espalda es un tejado y la tela se escurría entera a un lado: la lana agarra y se queda repartida a los dos
+  {const e=(W-1)*3;qrot(v,0,s.G,12,0,1,0);const f=cl((.80-v[1])/.2)*CENTRA*Math.min(2,dt*95);if(f>0){let lx_=A[e]-A[0],lz_=A[e+2]-A[2];const l=Math.hypot(lx_,lz_)||1;lx_/=l;lz_/=l;const cx=(A[0]+A[e])/2,cz=(A[2]+A[e+2])/2;for(let j=2;j<H;j++)for(let i=0;i<W;i++){const a=(j*W+i)*3,d=((i/(W-1)-.5)*(l+.30*j/(H-1))-(P[a]-cx)*lx_-(P[a+2]-cz)*lz_)*f;P[a]+=lx_*d;P[a+2]+=lz_*d;Q[a]+=lx_*d*.8;Q[a+2]+=lz_*d*.8}}}
   for(let it=0;it<5;it++){for(let j=0;j<H;j++)for(let i=0;i<W;i++){const a=(j*W+i)*3;if(i<W-1&&j)un(a,a+3,lx[j],1,.06);if(j<H-1)un(a,a+W*3,ly,1);if(i<W-1&&j<H-1){const D=Math.hypot(lx[j],ly);un(a,a+W*3+3,D,.35,.05);un(a+3,a+W*3,D,.35,.05)}if(j<H-2)un(a,a+W*6,ly*2,.18);if(i<W-2&&j)un(a,a+6,lx[j]*1.93,.07,.02)}
    if(it===2||it===4)choca()}
   // ningún hilo se estira más que su largo, y nada se mete en la arena

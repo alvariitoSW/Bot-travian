@@ -22,6 +22,8 @@ export function caminante(B,ob,{x=0,z=0,g=0,huella=()=>{},tela=true,armado=true,
  const mar=()=>{if(!borde)return Math.PI;const e=3,x=borde(c.x+e,c.z)-borde(c.x-e,c.z),z=borde(c.x,c.z+e)-borde(c.x,c.z-e);return Math.atan2(-x,-z)};
  // hacia dónde empuja lo que hay cerca (normal de la pared), o null si no toca nada
  const pared=(x,z,q)=>{let nx=0,nz=0,n=0;for(let i=0;i<12;i++){const X=Math.sin(i*Math.PI/6),Z=Math.cos(i*Math.PI/6);if(ob.ocupa(x+X*q,z+Z*q)){nx-=X;nz-=Z;n++}}const l=Math.hypot(nx,nz);return n&&l>.3?[nx/l,nz/l]:null},giro=a=>Math.atan2(Math.sin(a),Math.cos(a)),/* ¿hay ahí algo donde poner las manos, a la altura del pecho? */mano=(x,z,a)=>{const X=Math.sin(a),Z=Math.cos(a);for(const d of[.32,.45,.58])if(ob.ocupa(x+X*d,z+Z*d,.02)&&(!ob.alto||ob.alto(x+X*d,z+Z*d)>1.05))return true;return false};
+ // ¿se acaba pronto eso que tiene delante? Un poste o una peña se rodean; una pared, no. Dice por qué lado: 1, -1, o 0 si no se acaba
+ const acaba=(x,z,a,h)=>{const X=Math.sin(a),Z=Math.cos(a),li=[1,1];for(let l=.15;l<1.25;l+=.15)for(const i of[lado>0?0:1,lado>0?1:0]){if(!li[i])continue;const e=i?-1:1,px=x+Z*l*e,pz=z-X*l*e;if(no(px,pz,false,h)){li[i]=0;continue}if(!no(px+X*.35,pz+Z*.35,false,h)&&!no(px+X*.75,pz+Z*.75,false,h))return e}return 0};
  let oc=0;const ag=c.agarra={L:0,R:0},ap=c.apoya={L:0,R:0};c.mano=ge.mano;
  const s={agach:false,/** 0…1: recién salido del mar, anda derrengado */cansado:0,/** 0…1: tirita si se queda quieto */frio:0,/** segundos que puede esprintar sin parar; sin aliento, corre pero no esprinta. Infinity: lo lleva otro */fuelle:FUELLE,FUELLE,sinA:false,esp:false,/** manos: {L:{puno,abre},R:{puno,abre}}, de 0 a 1 */mano:ge.mano,x,z,g,y:c.ys,v:0,agua:0,lib:1,saca:false,frena:false,pide:false,paso1:0,dir:[0,0,false],real:0,trab:0,muro:null,ax:x,az:z,mira:null,alto:0,c,ge,tela:cp,VA,VR,pon(x,z,g){c.coloca(x,z,g);cp&&cp.olvida();s.v=0;s.lib=1;s.saca=s.frena=s.pide=false;s.paso1=s.real=s.trab=0;s.muro=null;s.ax=x;s.az=z;copia()},
   paso(dt,ox,oz,corre,nivel){niv=nivel;let L=Math.hypot(ox,oz);const dt0=s.dt0||dt,h=s.agua=niv-alt(c.x,c.z);
@@ -41,8 +43,9 @@ export function caminante(B,ob,{x=0,z=0,g=0,huella=()=>{},tela=true,armado=true,
    s.lib=1;if(v>0){const d0=ob.ocupa(c.sx,c.sz),q=v>2?.42:.32,a0=Math.atan2(ox,oz);let k=0,mu=s.muro;if(mu&&(s.saca||Math.abs(giro(a0-mu.a))>.5||Math.hypot(c.x-mu.x,c.z-mu.z)>.45))mu=s.muro=null;
     if(!s.saca||!d0){k=-1;const q_=mu?.55:q;for(const r of RUEDA){if(mu&&Math.abs(r)>.8)break;const a=a0+r*lado,X=Math.sin(a),Z=Math.cos(a);if(!no(c.sx+X*q_,c.sz+Z*q_,d0,h)&&!no(c.sx+X*q_*.5,c.sz+Z*q_*.5,d0,h)){k=Math.cos(r);
       // de frente contra una pared no se escurre de lado: se para
-      if(!mu&&Math.abs(r)>1){const n=pared(c.sx,c.sz,q);if(n&&-(n[0]*ox+n[1]*oz)>.95){k=-1;break}}
-      if(Math.abs(r)>.1)lado=Math.sign(r*lado);ox=X;oz=Z;break}}}else k=1;
+      if(!mu&&Math.abs(r)>1){const n=pared(c.sx,c.sz,q);if(n&&-(n[0]*ox+n[1]*oz)>.95&&!acaba(c.sx,c.sz,a0,h)){k=-1;break}}
+      if(Math.abs(r)>.1)lado=Math.sign(r*lado);ox=X;oz=Z;break}}
+     if(k<0&&!mu&&!d0){const e=acaba(c.sx,c.sz,a0,h);if(e){lado=e;k=.3;const X=oz*e,Z=-ox*e;ox=X;oz=Z}}}else k=1;
     if(mu){mu.t+=dt;mu.sin=0;mu.paso=k>0?mu.paso+dt:0;if(mu.paso>.25&&mu.t>(mu.trab?2:.4))mu=s.muro=null}else if(k<0)mu=s.muro={a:a0,x:c.x,z:c.z,t:0,sin:0,paso:0,cosa:mano(c.sx,c.sz,a0)};
     if(mu){s.lib=0;v=0;rum=a0}else{s.lib=k;v*=k**.6;rum=Math.atan2(ox,oz);
     // y si va lanzado hacia algo, afloja antes de llegar

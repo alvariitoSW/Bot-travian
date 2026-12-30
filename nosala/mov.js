@@ -76,7 +76,7 @@ export function cuerpo(B,{x=0,z=0,g=0,alt=()=>0,vida=.12}={}){const E=B.E,L=new 
    // parado, manda el actor: el cuerpo cambia el peso y se gira un poco, pero no se va andando solo
    if(Math.hypot(s.svx,s.svz)<.12&&PARADO(B.clips[B.clip[s.f]][1])){const k=1-Math.exp(-dt*6);s.sg=ang(s.sg+ang(s.g-s.sg)*k);s.sw*=1-k}rumbo=s.sg}
   // media vuelta: mientras le quede mucho por girar, y un instante después, se da prisa (s.vuelta, 0…1)
-  {const d=cv>.3&&!s.ges?cl((Math.abs(ang(rumbo-s.g))-.9)/.8):0;s.vuelta=Math.max(d,s.vuelta-dt/VU.dura);if(cv<.05)s.vuelta=0}const vu=s.vuelta;hg*=1-VU.hg*vu;
+  {const d=cv>.3&&!s.ges?cl((Math.abs(ang(rumbo-s.g))-.9)/.8)*(cv>1.9?.4:s.bajo?.9:1):0;s.vuelta=Math.max(d,s.vuelta-dt/VU.dura);if(cv<.05)s.vuelta=0}const vu=s.vuelta;hg*=1-VU.hg*vu;
   // 1. el mando con peso
   const yv=Y(hv),yg=Y(hg),ax=muelleV(s,0,'svx','sax',dx,yv,dt),az=muelleV(s,0,'svz','saz',dz,yv,dt);
   if(choca){const c=choca(s.sx,s.sz,ax,az);s.sx+=c[0];s.sz+=c[1];const p=Math.hypot(ax,az);if(p>1e-5){const k=(c[0]*ax+c[1]*az)/(p*p);if(k<.98){s.svx=c[0]/dt;s.svz=c[1]/dt;s.sax=s.saz=0}}}else{s.sx+=ax;s.sz+=az}
