@@ -1,20 +1,24 @@
 """Cuece la lista de capturas → datos/mov.bin + mov.json.   python3 cuece.py salida/ [lista]"""
 import sys,os,json,importlib;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from pasa import *;from estilo import *
-META={'q':(1.,3.,4.),'g':(1.,3.5,5.),'a':(2.,5.,3.),'c':(7.,13.,0.),'s':(20,37,2),'d':(9,14,22)}   # tronco adelante entre … y …, cabeza hacia abajo
-RECTA={'q':(.9985,60),'g':(.9965,85),'a':(.9955,92),'c':(.968,92),'d':(.9955,92)}
+META={'q':(1.,3.,4.),'g':(1.,3.5,5.),'a':(2.,5.,3.),'c':(7.,13.,0.),'e':(11.,17.,2.),'s':(20,37,2),'d':(9,14,22)}   # tronco adelante entre … y …, cabeza hacia abajo
+RECTA={'q':(.9985,60),'g':(.9965,85),'a':(.9955,92),'c':(.968,92),'e':(.968,92),'d':(.9955,92)}
 def eje_lat(D):
     f=D[:,0,:,2]*[1,0,1];f=n1(f);return np.stack([f[:,2],0*f[:,0],-f[:,0]],1)
 def rot(e,a):
     K=np.zeros((len(e),3,3));K[:,0,1]=-e[:,2];K[:,0,2]=e[:,1];K[:,1,0]=e[:,2];K[:,1,2]=-e[:,0];K[:,2,0]=-e[:,1];K[:,2,1]=e[:,0];return np.eye(3)+np.sin(a)*K+(1-np.cos(a))*(K@K)
-def uno(l):
-    f,a,z,t=l[:4];o=dict(x.split('=') for x in l[4:]);T=pasa('bvh/%s.bvh'%f,float(a),float(z),fino=True,recta=RECTA.get(t));D=T['D'];lo,hi,ca=META[t]
-    if t=='c' and np.linalg.norm(cuece(T)['v'],axis=1).min()<.6:lo=2.5
-    fr=n1(D[:,0,:,2]*[1,0,1]);v=T['P'][:,IX['neck01']]-T['P'][:,0];an=np.degrees(np.arctan2(np.sum(v*fr,1),v[:,1])).mean();d=np.radians(np.clip(an,lo,hi)-an);e=eje_lat(D)
+def endereza(D,P,lo,hi,ca):
+    """el tronco, de media entre lo y hi grados adelante; la cara, ca grados hacia abajo"""
+    fr=n1(D[:,0,:,2]*[1,0,1]);v=P[:,IX['neck01']]-P[:,0];an=np.degrees(np.arctan2(np.sum(v*fr,1),v[:,1])).mean();d=np.radians(np.clip(an,lo,hi)-an);e=eje_lat(D)
     R1=rot(e,d*.5);R2=rot(e,d)
     for j in[i for i in range(NJ) if 1<=i<=6 or i in(7,11)]:D[:,j]=(R1 if j==1 else R2)@D[:,j]
     c=np.degrees(np.arcsin(np.clip(-D[:,IX['head'],1,2],-1,1))).mean();dc=np.radians(ca-c);dc=np.clip(dc,-.6,.6)
     for j,k in((4,.35),(5,.7),(6,1.)):D[:,j]=rot(e,dc*k)@D[:,j]
+    return d,dc
+def uno(l):
+    f,a,z,t=l[:4];o=dict(x.split('=') for x in l[4:]);T=pasa('bvh/%s.bvh'%f,float(a),float(z),fino=True,recta=RECTA.get(t));D=T['D'];lo,hi,ca=META[t]
+    if t=='c' and np.linalg.norm(cuece(T)['v'],axis=1).min()<.6:lo=2.5
+    d,dc=endereza(D,T['P'],lo,hi,ca)
     K=cuece(T);w=float(o.get('brazos',1));inf=brazos(D,K['ang'],K['v'],t,w) if w>0 else{'L':(0,1),'R':(0,1)};cabeza(D,K['ang'],float(o.get('cabeza',.65)))
     if 'R' in o:T=curva(T,float(o['R']))
     T['P']=fk(T['D'],T['raiz']);K=cuece(T,vap=.9);K['n']=o.get('nom',f);K['t']=t;K['d']=(float(np.degrees(d)),float(np.degrees(dc)));K['inf']=inf;K['T']=(T['gs'],T['sube']);return K
