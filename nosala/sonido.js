@@ -88,10 +88,12 @@ export async function sonido({ lee = async f => (await fetch('datos/' + f)).arra
     // gaviotas: lejos, sobre el agua; al alba más que de día
     if (t > tGav && libre()) { const q = Math.max(alba > .25 ? alba : 0, dia * .8); tGav = t + (q ? lp(az(16, 7), az(26, 11), dia) : 2); if (q > .1) echa('gaviota', 'ola', fondo, { v: .2 * q * az(1.2, .4), tono: az(1.1, .88), corte: 5200, pos: [L.x + az(60, -60), 22, L.z - az(50, 15), 1, 0, 0] }) }
   }
+  /** Añade ruidos calculados (ruidos.js): R = {nombre: {m: [Float32Array…], n: [como en N], lazo}}. Los de lazo suenan siempre: devuelve {nombre: volumen(v, seg)} */
+  function suma(R, sr) { const o = {}; for (const n in R) { N[n] = R[n].n; B[n] = R[n].m.map(m => { const b = ctx.createBuffer(1, m.length, sr); b.copyToChannel(m, 0); return b }); if (R[n].lazo) { B[n].lazo = [0, R[n].m[0].length / sr]; const g = G(0, fondo), k = DB(N[n][0]); lazo(n, g); o[n] = (v, s = .4) => va(g.gain, k * v, s) } } return o }
   // ---------- mandos ----------
   let ap = 0; const sube = (v, s) => { const g = telon.gain, t = ctx.currentTime; g.cancelScheduledValues(t); g.setTargetAtTime(v, t, s / 3) };
   const sigue = async () => { clearTimeout(ap); if (!fuera && ctx.state !== 'running') await ctx.resume(); sube(1, .25) };
-  return { ctx, salida: vol, pon, oyente, ambiente, arranca: sigue, sigue,
+  return { ctx, salida: vol, pon, suma, oyente, ambiente, arranca: sigue, sigue,
     pausa() { if (fuera) return; sube(0, .06); clearTimeout(ap); ap = setTimeout(() => ctx.suspend(), 120) },
     calla(s = 1.5) { sube(0, s) }, // se vuelve a oír con sigue() o arranca()
     nivel(v) { vol.gain.setTargetAtTime(cl(v, 0, 1.5), ctx.currentTime, .03) },
