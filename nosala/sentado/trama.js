@@ -14,11 +14,13 @@ const PIENSA=[
  [[13,16,19,21.5,-26.4,-24],'Está sentado igual que el gigante. Le falta la punta de un dedo, como a las manos del cuarto.',8]];
 export function trama({M,Y,di=()=>{},suena=()=>{},acaba=()=>{},movil=false}){const W=Y.W,E=W.E,y={hechos:{},secretos:new Set(),cine:null,t:0,tira:0,moneda:false,visto:new Set(),fin:false},p=()=>Y.tr.p,pie=()=>Y.tr.est==='suelo';
  // la soga del mirador: enrollada, y luego hasta abajo
- const S=[6.6,-18.45],rollo=M.soga(Array.from({length:60},(_,i)=>{const a=i*.62,r=.20-.0008*i;return[6.62+r*Math.cos(a),19.18+Math.floor(i/10)*.045+.004*(i%10),-19.55+r*Math.sin(a)]}),.03),atado=M.soga([[7.25,19.2,-20.1],[7.0,19.24,-19.7],[6.7,19.2,-19.3],[6.62,19.16,-19.08],[6.6,18.9,-18.6],[6.6,17,-18.45],[6.6,10,-18.45],[6.6,2.6,-18.45]],.035);atado.visible=false;
+ const S=[6.6,-18.45],rollo=M.soga(Array.from({length:60},(_,i)=>{const a=i*.62,r=.20-.0008*i;return[6.62+r*Math.cos(a),19.18+Math.floor(i/10)*.045+.004*(i%10),-19.55+r*Math.sin(a)]}),.03),atado=M.soga([[7.25,19.2,-20.1],[7.0,19.24,-19.7],[6.7,19.2,-19.3],[6.62,19.2,-19.08],[6.6,19.21,-18.7],[6.6,19.17,-18.52],[6.6,19.08,-18.45]],.035);atado.visible=false;
+ // el tramo que cuelga se mece con quien baja: gira desde arriba, igual que en las reglas
+ const cuelga=M.soga([[0,.0,0],[0,-5,0],[0,-10,0],[0,-16.1,0]],.035);cuelga.position.set(6.6,18.7,-18.45);cuelga.visible=false;const mece=()=>{const h=W.RI.find(h=>h.tipo==='cuerda'&&h.w&&Math.hypot(h.b[0]-6.6,h.b[2]+18.45)<.6);if(!h){cuelga.rotation.set(0,0,0);return}cuelga.position.set(...h.b);const v=[h.w.x,-1,h.w.z],l=Math.hypot(...v);cuelga.quaternion.set(-v[2]/l,0,v[0]/l,1-v[1]/l).normalize()};
  const bocina=M.e.children.find(o=>o.isMesh&&abs3(o.position,[12.4,o.position.y,-23.12])<.05);
  const HAZ=[{k:'nudo',en:[9.6,11.9,10,12.6,-26,-23.9],si:()=>E.atada,t:()=>y.tira?'Otra vez':'Desatar la soga',f(){y.tira++;tiron(y.tira)}},
   {k:'bocina',en:[11.4,13.4,10,12.8,-24.6,-23],si:()=>!E.atada&&!y.secretos.has('bocina'),t:()=>'Coger la bocina',f(){y.secretos.add('bocina');if(bocina)bocina.visible=false;di('Una bocina de bronce. Con esto hablaba el dios.',6500);suena('secreto')}},
-  {k:'soga',en:[5.8,7.6,18.8,20.6,-20.6,-18.9],si:()=>!E.mirador,t:()=>'Echar la soga abajo',f(){W.echa();rollo.visible=false;atado.visible=true;suena('tensa');di('Por aquí se baja.',3500)}},
+  {k:'soga',en:[5.8,7.6,18.8,20.6,-20.6,-18.9],si:()=>!E.mirador,t:()=>'Echar la soga abajo',f(){W.echa();rollo.visible=false;atado.visible=cuelga.visible=true;suena('tensa');di('Por aquí se baja.',3500)}},
   {k:'moneda',en:[13.4,15.8,18.8,21,-26.3,-24.3],si:()=>!y.moneda,t:()=>'Dejarle una moneda',f(){y.moneda=true;y.secretos.add('moneda');di('Para el barquero. Ya puedes irte.',7000);suena('secreto')}}];
  // el tirón, visto de cerca: se planta delante, coge la soga con las dos manos y tira con el cuerpo
  const SU=[10.74,-25.06],CA=[9.62,11.95,-25.08],cabo=M.soga([[0,0,0],[.2,-.03,0],[.38,-.075,0],[.60,-.13,0],[.76,-.24,.01],[.84,-.50,.02],[.85,-.85,.03]],.045),jala=q=>{cabo.position.set(CA[0]+q*.24,CA[1]-q*.035,CA[2])},mano_=(k,q)=>[CA[0]+q*.24+(k?.60:.37),CA[1]-q*.035-(k?.13:.072),CA[2]];jala(0);
@@ -34,7 +36,7 @@ export function trama({M,Y,di=()=>{},suena=()=>{},acaba=()=>{},movil=false}){con
  y.toca=()=>{if(y.cine){if(y.cine.t>1&&!y.cine.corto)y.salta();return true}const h=cerca();if(h){h.f();y.car=null;return true}
   if(E.atada&&pie()&&en(p(),[1.0,4.4,15.4,17.5,-26.6,-24.3])){di('No llego. Una soga sujeta la losa, y sale de la boca del gigante.',5500);suena('tensa');y.visto.add('losa');return true}return false};
  y.salta=()=>{const c=y.cine;if(!c)return;y.cine=null;c.fin();if(y.cine)return;M.cuelga(E.d);M.cam.near=0;/* que la cámara de siempre vuelva a ponerse */M.cam.fov=0;Y.cam.li=false;Y.so.o.visible=true};
- y.paso=dt=>{y.t+=dt;const q=p();
+ y.paso=dt=>{y.t+=dt;const q=p();if(cuelga.visible)mece();
   if(!y.cine){for(let i=0;i<PIENSA.length;i++)if(!y.hechos[i]&&en(q,PIENSA[i][0])&&(Y.tr.est==='suelo'||Y.tr.est==='gatera')&&!y.ocup){y.hechos[i]=1;y.ocup=PIENSA[i][2]*.7;di(PIENSA[i][1],PIENSA[i][2]*1000);if(i===4)y.secretos.add('ojos');if(i===6){y.secretos.add('escondite');suena('secreto')}break}
    if(y.ocup)y.ocup=max(0,y.ocup-dt);const h=cerca();y.car=h?h.t():null;
    // salir por donde entraste, con el gigante cantando: basta con volver hacia la grieta
