@@ -27,12 +27,12 @@ export function revisa(p){if(!p||typeof p!=='object'||Array.isArray(p))throw new
  if(p.haz!==undefined){if(!Array.isArray(p.haz)||!p.haz.length||!['ges','gestos','sigilo'].includes(p.banco))throw new Error('«haz» es una lista de gestos y «banco» dice de dónde salen: ges, gestos o sigilo.');o.haz=p.haz.map(String);o.banco=p.banco;if(p.pies)o.pies=1;if(p.util)o.util=String(p.util)}
  if(!o.haz&&!o.giros.length&&o.ritmo===1)throw new Error('La propuesta no cambia nada: faltan «giros», «ritmo» o «haz».');return o}
 /** Un soldado que repite una jugada. prop = propuesta revisada o null. Tras cada paso, c es su cuerpo y tela su capa */
-export function actor(BS,{x=0,capa=null}={}){let j=null,p=null,s=null,c=null,i=0,des=0,t=0,y=0,H=null,gx=0;const A={x0:x,t:0,get c(){return c},get tela(){return A.capa},capa:null,get Q(){return H&&c.ges?H.B.g[c.ges.nom]:null},get u(){return c?.ges?.t??-1},jug:null,puno:null};let andador=null;
+export function actor(BS,{x=0,capa=null}={}){let j=null,p=null,s=null,c=null,i=0,des=0,t=0,y=0,H=null,gx=0;const A={x0:x,t:0,get c(){return c},get tela(){return A.capa},capa:null,get Q(){return H&&c.ges?H.B.g[c.ges.nom]:null},get u(){return c?.ges?.t??-1},jug:null,puno:null,/** tras(c,dt,pies): lo último que se le hace al cuerpo antes de la capa (anatomia.js) */tras:null};let andador=null;
  const giros=(L)=>{for(const g of p?.giros||[]){const a=g.grados*Math.PI/180,k=qeje(+(g.eje==='x'),+(g.eje==='y'),+(g.eje==='z'),a),n=J[g.hueso]*4;qmul(L,n,k,0,L,n);qnor(L,n)}};
  A.pon=(id,prop=null)=>{const q=JUGADAS[id];if(!q)return false;j=q;p=prop;A.jug={...q,util:prop?.haz?prop.util:q.util};t=A.t=0;i=0;des=0;y=0;A.fin=false;const hz=p?.haz||q.haz;if(hz&&!hz.every(n=>BS[p?.banco||q.b].g[n]))return false;
   if(hz){H={B:BS[p?.banco||q.b],haz:hz,pies:p?.haz?p.pies:q.pies};c=cuerpo(H.B,{x,z:0,g:0});c.haz(hz[0],{alto:!!H.B.g[hz[0]].sost})}else{H=null;andador??=caminante(BS.juego,LIBRE,{x,z:0,g:0,armado:false,tela:false,retoca:L=>giros(L)});s=andador;s.pon(x,0,0);s.fuelle=1e9;s.agach=!!q.ag;c=s.c}
   A.capa??=capa&&capa(c.E.C,()=>0);A.capa?.olvida();c.vie=[.5,.3];return true};
- A.paso=dt=>{dt*=p?.ritmo||1;t+=dt;A.t=t;if(!H){const[ox,oz,co]=j.guion(t);s.agach=!!j.ag;s.paso(dt,ox,oz,co,-99);A.puno=null;A.capa?.paso(dt,c);return}
+ A.paso=dt=>{dt*=p?.ritmo||1;t+=dt;A.t=t;if(!H){const[ox,oz,co]=j.guion(t);s.agach=!!j.ag;s.paso(dt,ox,oz,co,-99);A.puno=null;A.tras?.(c,dt,true);A.capa?.paso(dt,c);return}
   const q=c.ges,Q=q&&H.B.g[q.nom];if(!q){des+=dt;if(i+1===H.haz.length&&des>.8&&A.junto){A.fin=true;c.paso(dt,0,0,null)}else if(des>(i+1<H.haz.length?.02:.8)){des=0;i=(i+1)%H.haz.length;if(!i){y=0;c.x=x;c.z=0}c.haz(H.haz[i],{alto:!!H.B.g[H.haz[i]].sost});q_=null}}
   // lo que se repite para siempre, si hay algo detrás, se deja a los cinco segundos
   if(q&&Q.sost&&H.haz.length>1&&(A.sos=(A.sos||0)+dt)>5){A.sos=0;c.suelta()}
@@ -40,7 +40,7 @@ export function actor(BS,{x=0,capa=null}={}){let j=null,p=null,s=null,c=null,i=0
   if(H.pies){c.asienta(dt,{retoca:giros});A.puno=null}
   else{c.x=x0;c.z=z0;if(G){const D=G.sost?G.sost[1]:G.fin,u=c.ges.t;if(G.avanza){const d=G.av&&u>=0?((G.av[Math.min(G.av.length-1,Math.floor(u*30)+1)]??0)-(G.av[Math.min(G.av.length-1,Math.floor(u*30))]??0))*30:G.avanza/D;c.z+=Math.max(0,d)*dt}
     const k=Math.max(0,Math.min(G.n-1,u*30)),a=k|0;if(q_!==c.ges){q_=c.ges;ua=0;vu=0}if(u<ua-.5)vu++;ua=u;y=(j.y0||0)+(G.y?(G.y[a]??0)+((G.y[a+1]??G.y[a]??0)-(G.y[a]??0))*(k-a):0)+vu*(G.sube||0);A.puno=puño(G,a)}else{y=0;A.puno=null}suelto(c,y,giros)}
-  A.capa?.paso(dt,c)};let q_=null,ua=0,vu=0;return A}
+  A.tras?.(c,dt,!!H.pies);A.capa?.paso(dt,c)};let q_=null,ua=0,vu=0;return A}
 /** cuánto cierra cada mano en ese cuadro, de 0 a 1 */
 const puño=(G,k)=>{if(!G.puno)return null;G.pu_??=Uint8Array.from(atob(G.puno),c=>c.charCodeAt(0));return[G.pu_[k*2]/255,G.pu_[k*2+1]/255]};
 /** el cuerpo donde diga el gesto, sin buscar suelo: trepar, colgarse, tumbarse (de gestos/taller/suelto.js) */
