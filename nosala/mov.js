@@ -127,10 +127,13 @@ export function cuerpo(B,{x=0,z=0,g=0,alt=()=>0,vida=.12}={}){const E=B.E,L=new 
   const y=Y(m>p.db&&sue>.5?.02:.06),e=Math.exp(-y*dt),x_=p.db-m,j=p.dv+x_*y;p.de=p.db=m+e*(x_+j*dt);p.dv=e*(p.dv-j*y*dt);punta(p)};
  const gira=(j,de,a)=>{const g_=qde(nor(de),nor(a));qmul(G,j*4,g_,0,G,j*4);qnor(G,j*4)};
  const incl=(x,z)=>{const d=.12;return nor([(alt(x-d,z)-alt(x+d,z))/(2*d),1,(alt(x,z-d)-alt(x,z+d))/(2*d)])};
+ /** en la curva, andando, el cuerpo se echa hacia dentro (los de correr ya vienen echados); la cabeza, casi derecha. Los pies no se mueven */
+ s.la=0;s.lg=null;const ladea=dt=>{const v=Math.hypot(s.vx,s.vz),d=s.lg===null?0:Math.atan2(Math.sin(s.g-s.lg),Math.cos(s.g-s.lg));s.lg=s.g;const a=s.ges||dt<1e-5?0:Math.max(-.13,Math.min(.13,.085*v*d/dt))*cl((2.5-v)/.6);s.la+=(a-s.la)*(1-Math.exp(-dt*5));if(Math.abs(s.la)<1e-4)return;const h=s.la/2;qmul(L,0,[0,0,-Math.sin(h),Math.cos(h)],0,L,0);qnor(L,0);s.ox+=Math.sin(s.la)*s.oy;for(const j of[4,5,6]){const k=[0,0,Math.sin(h*.6),Math.cos(h*.6)];qmul(L,j*4,k,0,L,j*4);qnor(L,j*4)}};
  // ---- un gesto encima del paso: manda en un brazo, o de la cintura para arriba, y las piernas siguen a lo suyo ----
- const EN={q:null,k:0},e1=new Float32Array(NJ*4),e0=new Float32Array(NJ*4),oe={},PESO={/* tronco, cuello y cabeza, brazo izquierdo, brazo derecho */alto:[1,1,1,1],D:[.45,.35,0,1],I:[.45,.35,1,0]};
- /** encima(nombre, zona): «D» o «I» un brazo (el tronco acompaña), «alto» de la cintura para arriba. desde y hasta, en segundos del gesto. Devuelve si lo hay */
- s.encima=(nom,{zona='D',ritmo=1,desde=0,hasta=null,entra=.20,sale=.30,al=null}={})=>{const g=B.g[nom];if(!g)return false;const k=EN.q?EN.k:0;if(k>.02)e0.set(e1);EN.q={nom,g,zona,ritmo,t:desde,hasta:hasta??g.fin??g.n/FPS,entra,sale,al,cru:k>.02?1:0};s.enc=EN;return true};
+ const EN={q:null,k:0},e1=new Float32Array(NJ*4),e0=new Float32Array(NJ*4),oe={},PESO={/* tronco, cuello y cabeza, brazo izquierdo, brazo derecho */alto:[1,.4,1,1],D:[.45,.35,0,1],I:[.45,.35,1,0]};
+ /** encima(nombre, zona): «D» o «I» un brazo (el tronco acompaña), «alto» de la cintura para arriba. desde y hasta, en segundos del gesto. pie: «L» o «R», el que debe estar en el suelo en el golpe; se busca en los próximos pasos y se ajusta el ritmo, sin pasar de un tercio. Devuelve si lo hay */
+ const to_={},toca=f=>(B.av(f,s.esp,to_),to_.c);
+ s.encima=(nom,{zona='D',ritmo=1,desde=0,hasta=null,entra=.20,sale=.30,al=null,pie=null}={})=>{const g=B.g[nom];if(!g)return false;if(pie&&g.golpe){const b=pie==='L'?3:12,fin=B.fin[B.clip[s.f]],T=(g.golpe-desde)/ritmo;let m=9;for(let k=1;k<1.4*T*FPS&&s.f+k<=fin;k++)if(toca(s.f+k)&b&&!(toca(s.f+k-1)&b)){const t=k/FPS+.06;if(t>T*.75&&t<T*1.34&&Math.abs(t-T)<Math.abs(m-T))m=t}if(m<9)ritmo=(g.golpe-desde)/m}const k=EN.q?EN.k:0;if(k>.02)e0.set(e1);EN.q={nom,g,zona,ritmo,t:desde,hasta:hasta??g.fin??g.n/FPS,entra,sale,al,cru:k>.02?1:0};s.enc=EN;return true};
  s.sueltaEncima=()=>{if(EN.q)EN.q.hasta=Math.min(EN.q.hasta,EN.q.t)};
  const sobre=dt=>{const q=EN.q;if(!q)return;q.t+=dt*q.ritmo;const fuera=q.t>=q.hasta||s.ges;EN.k=fuera?EN.k-dt/q.sale:Math.min(1,EN.k+dt/q.entra);if(EN.k<=0){EN.q=null;EN.k=0;return}
   const x=Math.min(q.t*FPS,q.g.n-1.001),f=q.g.ini+Math.floor(x);muestra(f,0,x-Math.floor(x),e1,oe);if(q.cru>0){q.cru-=dt/.18;const u=cl(q.cru);for(let j=0;j<NJ;j++)slerp(e1,j*4,e1,j*4,e0,j*4,u*u*(3-2*u))}
@@ -140,7 +143,7 @@ export function cuerpo(B,{x=0,z=0,g=0,alt=()=>0,vida=.12}={}){const E=B.E,L=new 
  /** retoca(L): retoques de los giros locales antes de colocar el cuerpo. aparta = las manos no se meten en las piernas. pisada(x,z,rumbo,izquierdo) */
  s.asienta=(dt,{retoca=null,pisada=null,fijo=true,aparta=0}={})=>{const y0=alt(s.x,s.z);s.ys+=(y0-s.ys)*(1-Math.exp(-dt*12));s.y=s.ys;const co=Math.cos(s.g),si=Math.sin(s.g);Yq[1]=Math.sin(s.g/2);Yq[3]=Math.cos(s.g/2);
   // la cadera y las piernas como las llevaba el actor, antes de los retoques
-  qmul(D0,0,Yq,0,L,0);const ox0=s.ox*co+s.oz*si,oy0=s.oy,oz0=-s.ox*si+s.oz*co;for(let i=0;i<24;i++)PL[i]=L[60+i];sobre(dt);if(retoca)retoca(L,s);
+  qmul(D0,0,Yq,0,L,0);const ox0=s.ox*co+s.oz*si,oy0=s.oy,oz0=-s.ox*si+s.oz*co;for(let i=0;i<24;i++)PL[i]=L[60+i];ladea(dt);sobre(dt);if(retoca)retoca(L,s);
   const gu=L.slice(0,4);qmul(L,0,Yq,0,L,0);const hx=s.ox*co+s.oz*si,hz=-s.ox*si+s.oz*co;E.fk(L,hx,s.oy,hz,G,X);for(let c=0;c<4;c++)L[c]=gu[c];
   // hacia dónde dobla cada rodilla, visto desde la pierna del actor: así, aunque el pie acabe en otro sitio, nunca dobla al revés
   for(const p of PI){const u=p.u*3,r=p.r*3,f=p.f*3,n=nor([X[f]-X[u],X[f+1]-X[u+1],X[f+2]-X[u+2]]),a=[X[r]-X[u],X[r+1]-X[u+1],X[r+2]-X[u+2]],k=a[0]*n[0]+a[1]*n[1]+a[2]*n[2],o=[a[0]-n[0]*k,a[1]-n[1]*k,a[2]-n[2]*k],l=Math.hypot(...o),w=cl((l-.012)/.03);qrot(w3,0,G,p.u*4,0,0,1);const q=w3[0]*n[0]+w3[1]*n[1]+w3[2]*n[2];for(let c=0;c<3;c++)o[c]=o[c]/(l||1)*w+(w3[c]-n[c]*q)*(1-w);p.n=n;p.o=nor(o)}
