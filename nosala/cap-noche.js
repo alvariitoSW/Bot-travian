@@ -1,7 +1,7 @@
 // Capítulo: la noche del Ciego. Las reglas están en ciego.js y el cuerpo en partida.js; aquí, la llegada, las pistas, lo que él dice y cómo acaba.
-import {alt,cl,ss,lp} from './terreno.js';import {partida} from './partida.js';import {oido} from './oido.js';import {voces,HABLAN} from './voces.js';import {Vector3,Quaternion} from 'three';
+import {alt,cl,ss,lp} from './terreno.js';import {partida} from './partida.js';import {oido} from './oido.js';import {voces,HABLAN} from './voces.js';import {trapo} from './trapo.js';import {Vector3,Quaternion} from 'three';
 const {hypot,sin,cos,atan2,PI,abs,min,max,exp}=Math,V=(x=0,y=0,z=0)=>new Vector3(x,y,z);
-export async function noche(X){const{M,so,E,di,voz,T:T_,vibra,pista,op={}}=X;let oi=null;const P=await partida(M,X.lee,{huella:(...a)=>oi?.huella(...a)});oi=so?oido(so,M,P):null;
+export async function noche(X){const{M,so,E,di,voz,T:T_,vibra,pista,op={}}=X;let oi=null;const P=await partida(M,X.lee,{huella:(...a)=>oi?.huella(...a)});oi=so?oido(so,M,P):null;const tr_=trapo(M,M.HOGUERA[0]+2.7,M.HOGUERA[1]-3.1);
  // si están las voces grabadas, sustituyen a las calculadas
  const VO=await voces(so,X.lee,{ronda:['c_ronda',[0,6,.55,1,.02,8]],quien:['c_quien',[3,6,.55,1,.02,9]],carnero:['c_carnero',[2,6,.55,1,.02,9]],tuno:['c_tuno',[4,6,.55,1,.02,10]],nadie_e:['c_nadie',[3,6,.55,1,.02,10]],nadie:['s_nadie',[-4,3,.8,0,.01,9]]});
  // ---------- la llegada: el árbol y él; después, tú junto al fuego ----------
@@ -41,7 +41,7 @@ export async function noche(X){const{M,so,E,di,voz,T:T_,vibra,pista,op={}}=X;let
   const g=fase==='fin'?.35:max(.18,.75*ss(.25,1,P.aire()),J.vida===1?.62+.08*sin(N.t*5):J.vida===2?.34:0);vg+=(g-vg)*(1-exp(-dt*4));X.vig(vg);X.punto(P.apunta)}
  const v3=V();
  const Y={P,cam:P.cam,s:P.s,fin:null,estado:()=>({fase,intro}),empieza,foco:()=>P.so.o.position,mide:f=>{P.fov=f},
-  paso(dt,m){const s=P.s,C=P.cam,J=P.N.j;if(fase!=='juega')m={};else{// de pie, el arco; agachado, la piedra. Si solo queda una cosa, esa
+  paso(dt,m){tr_.paso(dt,M.racha(M.HOGUERA[0],M.HOGUERA[1]));const s=P.s,C=P.cam,J=P.N.j;if(fase!=='juega')m={};else{// de pie, el arco; agachado, la piedra. Si solo queda una cosa, esa
     if(!P.apunta&&P.kA<.05){const fl=J.arco&&J.flechas>0;P.mano=fl&&(!s.agach||!J.piedras)?'arco':'piedra'}
     // la cámara se va poniendo detrás si no la mueve nadie
     if(!P.apunta&&m.mueve&&s.v>.4&&(X.mo?.mirado()??9)>1.5){const d=atan2(sin(s.g-C.yaw),cos(s.g-C.yaw));C.yaw+=sin(d)*(abs(d)>2.4?0:1)*.55*dt}
@@ -63,4 +63,4 @@ export async function noche(X){const{M,so,E,di,voz,T:T_,vibra,pista,op={}}=X;let
    if(px||py){const N=P.N,L=[['fuego',N.hog.x,N.hog.z,.5,2]];if(N.arco.hay)L.push(['arco',N.arco.x,N.arco.z,.7,1.3]);for(const p of N.puestas)if(p.hay&&N.j.arco)L.push(['flecha',p.x,p.z,.4,1.1]);if(N.j.piedras<3)for(const[x,z,r]of M.piedras||[])L.push(['piedra',x,z,.3,r+.8]);let b=null,m=M.cam.aspect<1?.10:.085;for(const[k,x,z,h,R]of L){if(hypot(x-P.s.x,z-P.s.z)>14)continue;v3.set(x,alt(x,z)+h,z).project(M.cam);if(v3.z>1)continue;const w=hypot((v3.x-px)*M.cam.aspect,v3.y-py)*.5;if(w<m){m=w;b={k,x,z,R,t:0}}}if(b&&P.delante()?.k!==b.k){va=b;if(P.sit==='sentado')P.levanta();return'va'}}
    return P.usa()},doble(){if(fase!=='juega')return;if(P.N.t-pre<6.5&&P.N.c.hp>0){P.nadie();vibra(10);pre=-99}else if(P.silba())vibra(10)},
   abajo(){if(fase==='juega')P.mapa?P.saca(false):P.agacha(true)},arriba(){if(fase==='juega'&&!P.mapa)P.s.agach?P.agacha(false):P.saca(true)},agacha(){if(fase==='juega')P.agacha()},tablilla(){if(fase==='juega')P.saca()},
-  mantiene(v){if(fase!=='juega'||P.mapa)return ap=false;return ap=v&&P.puedeApuntar()},tira(){so?.R?.grillos?.(0,.3)}};const C_=P.cam;return Y}
+  mantiene(v){if(fase!=='juega'||P.mapa)return ap=false;return ap=v&&P.puedeApuntar()},tira(){tr_.fuera();so?.R?.grillos?.(0,.3)}};const C_=P.cam;return Y}

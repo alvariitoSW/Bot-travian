@@ -235,7 +235,7 @@ void main(){if(co!=0.&&(lo.z+1.1+.8*(texture2D(tL,vec2(lo.x*.19+lo.y*.23,.4)).r-
    const x=M.deriva.x,z=M.deriva.z,h=(a,b)=>marEn(x+a,z+b),pr=h(0,10.5),po=h(0,-10.5),ba=h(-3,0),es=h(3,0),ce=h(0,0),yo=(pr+po+ba+es+ce*2)/6,k=1-exp(-dt*3.4),k2=1-exp(-dt*2.6),q0=F.y;F.y+=(yo-F.y)*k;F.px+=(-Math.atan((pr-po)/21)*1.12-F.px)*k2;F.rz+=(Math.atan((es-ba)/6)*.62+.035*sin(tv*.71)-F.rz)*k2;F.vy=(F.y-q0)/max(dt,1e-3);
    e0.set(F.px+(M.cab||0),0,F.rz+(M.esc||0));nave.quaternion.setFromEuler(e0);nave.position.set(x,F.y+1.95+(M.hun||0),z);nave.updateMatrix();nave.updateMatrixWorld(true);W.mN.value.copy(nave.matrixWorld).invert();
    if(M.hunde){const u=M.hunde;u.p.y-=u.v*dt;u.g+=dt*.05;proa.visible=true;proa.quaternion.setFromEuler(e0.set(u.px+=dt*.045,u.g,.35,'YXZ'));e0.order='XYZ';proa.position.copy(u.p);proa.updateMatrix();proa.updateMatrixWorld(true)}
-   else if(proa.visible){proaK=min(1,proaK+dt/14);const u=proaK;proa.quaternion.setFromEuler(e0.set(F.px*.6-.12-.95*ss(0,1,u),-.5*u,F.rz*.7-.35*u));proa.position.set(x+3*u,F.y+1.6-.5*u+(M.hun||0)*.6,z+6.5*u+1);proa.updateMatrix();proa.updateMatrixWorld(true)}
+   else if(proa.visible){proaK=min(1,proaK+dt/14);const u=proaK;proa.quaternion.setFromEuler(e0.set(F.px*.6-.12-1.25*ss(0,.8,u),-.5*u,F.rz*.7-.35*u));proa.position.set(x+3*u,F.y+1.6-.5*u-1.4*ss(.1,.5,u)-13*ss(.5,1,u),z+6.5*u+1);proa.updateMatrix();proa.updateMatrixWorld(true)}
    // la proa se clava en la ola: golpe, y la mar salta por barlovento
    {const pY=nave.position.y-sin(F.px)*9.5,re=marEn(x,z+10)-pY+1.95;tG-=dt;if(re>.75&&tG<0&&M.deriva.lengthSq()<1){tG=2.6+Math.random()*1.6;const f=cl(re*.75,.6,1.4);S.push({t:'golpe',f,z:4+Math.random()*4});const zz=2+Math.random()*4;M.salpica(ancho(8)-.05,5+Math.random()*4,f);M.susto(f*.8);if(f>.8){M.barre(zz,min(1,f*.85));M.lamina(1,zz,f*.75)}}}
    if(tB<2.4){tB+=dt;const b=W.ba.value;b.x=-.12+1.32*max(0,tB);b.y*=tB>1.3?exp(-dt*3):1;if(tB>=2.4)b.y=0}
@@ -249,7 +249,7 @@ void main(){if(co!=0.&&(lo.z+1.1+.8*(texture2D(tL,vec2(lo.x*.19+lo.y*.23,.4)).r-
    // el fanal de popa cuelga y se queda a plomo mientras el barco se inclina
    {const f=fanales[0];if(M.fijo!==false){const c=v1.set(0,4.15,-12.55).applyMatrix4(nave.matrixWorld),l=1.15,ax=sin(tv*1.9)*.16-F.rz*.25,az_=sin(tv*1.6+1)*.14+F.px*.2;f.g.position.set(c.x+sin(ax)*l,c.y-l*cos(ax)*cos(az_),c.z+sin(az_)*l);f.g.rotation.set(-az_,.4*sin(tv*.8),ax)}}
    fanales.forEach((f,i)=>{const q=.86+.10*sin(tv*11.3+i*2)+.07*sin(tv*17.9+i)+.05*sin(tv*29+i*3);f.f+=((f.v)-f.f)*(1-exp(-dt*8));const k=f.f*q;f.k.value=k;f.g.visible=f.f>.02;W.fg.value[i].set(f.g.position.x,f.g.position.y,f.g.position.z,k*(i?.92:1.75));f.l.position.copy(f.g.position);if(i)f.l.position.addScaledVector(v1.copy(cam.position).sub(f.g.position).normalize(),.34);f.l.intensity=f.f*q*(i?1.05:13)});
-   if(M.arde){arde.value+=(M.arde-arde.value)*(1-exp(-dt*1.5));v1.set(0,2.4,-5.5).applyMatrix4(nave.matrixWorld);W.fg.value[1].set(v1.x,v1.y,v1.z,9*arde.value*(.9+.1*sin(tv*11)+.06*sin(tv*17)));}
+   if(M.arde!=null&&(M.arde||arde.value>.004)){arde.value+=(M.arde-arde.value)*(1-exp(-dt*(M.arde?1.5:3)));if(!M.arde&&arde.value<.01){arde.value=0;incendio.visible=false}v1.set(0,2.4,-5.5).applyMatrix4(nave.matrixWorld);W.fg.value[1].set(v1.x,v1.y,v1.z,9*arde.value*(.9+.1*sin(tv*11)+.06*sin(tv*17)));}
    return S},
   /** pone la cámara dentro o fuera del agua y dibuja */
   dibuja(dt=0){const o=cam.position;cam.updateMatrixWorld();W.ojo.value.copy(o);W.bajo.value=o.y<marEn(o.x,o.z)-.02?1:0;W.fu.value.set(FU.x,FU.y,FU.z,M.fuego??0);r.info.reset();r.render(e,cam)},

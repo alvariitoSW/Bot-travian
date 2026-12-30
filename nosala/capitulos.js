@@ -1,5 +1,5 @@
 // Los capítulos de la primera parte, en orden. sitio(calidad) dice qué se carga; crea, qué se juega; det, hasta dónde puede subir la hierba. «linea» se lee mientras carga.
-import {loma} from './loma.js';import {barco} from './barco.js';import {tormenta} from './tormenta.js';import {orilla} from './cap-orilla.js';import {tarde} from './cap-tarde.js';import {noche} from './cap-noche.js';import {alba} from './cap-alba.js';
+import {loma} from './loma.js';import {barco} from './barco.js';import {tormenta} from './tormenta.js';import {orilla} from './cap-orilla.js';import {tarde} from './cap-tarde.js';import {noche} from './cap-noche.js';import {alba} from './cap-alba.js';import {lanza_} from './cap-lanza.js';
 // cada vez que el mar te devuelve, la playa es otra: otro sitio, otros restos y otra luz
 const HORAS=['manana','ocaso','alba'];
 export const CAPS={
@@ -9,3 +9,5 @@ export const CAPS={
  noche:{nombre:'La noche',linea:'',sitio:c=>loma({calidad:c,noche:true}),crea:noche},
  alba:{nombre:'El alba',linea:'Amanece.',det:.6,sitio:c=>loma({calidad:c,lugar:'cala',hora:'alba'}),crea:alba}};
 export const ORDEN=Object.keys(CAPS);
+// pruebas sueltas: se eligen en la portada y no tocan la partida
+export const PRUEBAS=['lanza'];CAPS.lanza={nombre:'Prueba: la primera lanza',linea:'',prueba:true,sitio:c=>loma({calidad:c}),crea:lanza_};
