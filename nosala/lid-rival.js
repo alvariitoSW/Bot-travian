@@ -262,7 +262,7 @@ function lidiador(E,PJ,alt,Kt=1){const C=E.C,pt=j=>[C[j*3],C[j*3+1],C[j*3+2]],G=
 // ---------- quién se mueve y cómo ----------
 /** gestos de actor para cada cosa: el nuevo (lid) y, si no está, el de siempre (ges) */
 /** el peso de cada caída: el golpe le corta el aire un instante, las rodillas ceden, y el que se sienta se queda ahí antes de vencerse */
-const RIT={cae_a:t=>.62+.26*ss(.10,.40,t)-.32*ss(.42,.58,t)*ss(1.15,.90,t),cae_b:t=>(.70+.30*ss(.05,.35,t))*(1-.72*ss(.72,.86,t)*ss(1.20,1.06,t))};
+const RIT={cae_a:t=>.62+.26*ss(.10,.40,t)-.32*ss(.42,.58,t)*ss(1.15,.90,t),cae_b:t=>(.70+.30*ss(.05,.35,t))*(1-.84*ss(.70,.84,t)*ss(1.20,1.08,t))};
 const SUPLE={cae_a:'cae',cae_b:'cae2',cae_c:'cae',encaja_cuerpo:'daño',encaja_pierna:'daño',encaja_brazo:'daño',alza:'alza'};
 /** los guiones que se saben hacer sin actor: [segundo, postura], y a qué segundo pega. pie = dónde van los pies; baja = la rodilla al suelo */
 const GUION={grita:{K:[[.40,'grita'],[.62,'grita',1],[1.45,'grita'],[2.1,'guardia']],golpe:.62,dura:2.2,boca:[.25,1.5]},vigila:{K:[[.5,'vigila']],golpe:.5,dura:3,sost:1},guardia:{K:[[.4,'guardia']],golpe:.4,dura:3,sost:1},
