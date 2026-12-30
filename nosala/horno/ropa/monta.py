@@ -41,12 +41,13 @@ OL_,OR_=cab['l'][:3],cab['r'][:3];LF=_l(PC[F].mean(1));or_=(np.abs(LF[:,0])>69)&
 # la sien y la frente siguen un poco por debajo del pelo: donde la melena clarea se ve piel, no un hueco. Esas caras no tienen sitio en la hoja: copian, en espejo, el de sus vecinas
 from scipy.spatial import cKDTree as _KD;_fc=r('cara');_u={int(v):UN[f,k] for f in np.where(_fc)[0] for k,v in enumerate(F[f])};_kv=np.array(sorted(_u));_kv=_kv[(_l(PC[_kv])[:,2]>-95)&(np.abs(_l(PC[_kv])[:,0])<90)];_kt=_KD(PC[_kv]);fal=(REG==-1)&(LF[:,1]>0)&(LF[:,2]>-88)&(PC[F].mean(1)[:,1]>1.4);UN=UN.astype(float).copy()
 _osc=_u[int(_kv[np.argmax(_l(PC[_kv])[:,1])])]# las más altas quedan bajo el pelo: color de cuero, no un retal de mejilla
+tras=(REG==-1)&(LF[:,2]<=-84)&(LF[:,2]>-113)&(LF[:,1]>-72)&(LF[:,1]<30)&(np.abs(LF[:,0])>50);UN[tras]=_osc# detrás de la oreja faltaba el cráneo y se veía por dentro la otra mejilla
 for f in np.where(fal)[0]:
     if LF[f,1]>16:UN[f]=_osc;continue
     for k,v in enumerate(F[f]):
         if int(v) in _u:UN[f,k]=_u[int(v)]
         else:p_=PC[v];c_=PC[_kv[_kt.query(p_)[1]]];UN[f,k]=_u[int(_kv[_kt.query(p_+2*(c_-p_))[1]])]
-print('sien bajo el pelo',fal.sum());q=(_fc|fal)&~tapa[F].all(1)&~or_;mete('cara',PL,NL,WB,F[q],UN[q],5);q=r('nucai','nucad')&~tapa[F].all(1)&~or_;mete('nuca',PL,NL,WB,F[q],UN[q],4);q=r('orejas');_c=LF-np.where(LF[:,:1]>0,_l(OL_[None]),_l(OR_[None]));q&=_c[:,2]>1.0;print('párpado por dentro',q.sum());mete('ojos',PL,NL,WB,F[q],UN[q],4);q=r('cara')&or_&~tapa[F].all(1);mete('orejas',PL,NL,WB,F[q],UN[q],5)
+print('sien bajo el pelo',fal.sum());q=((_fc|fal)&~tapa[F].all(1)&~or_)|(tras&~or_);mete('cara',PL,NL,WB,F[q],UN[q],5);q=r('nucai','nucad')&~tapa[F].all(1)&~or_;mete('nuca',PL,NL,WB,F[q],UN[q],4);q=r('orejas');_c=LF-np.where(LF[:,:1]>0,_l(OL_[None]),_l(OR_[None]));q&=_c[:,2]>1.0;print('párpado por dentro',q.sum());mete('ojos',PL,NL,WB,F[q],UN[q],4);q=r('cara')&or_&~tapa[F].all(1);mete('orejas',PL,NL,WB,F[q],UN[q],5)
 # el cuello y el pecho que deja ver la boca de la túnica, y un dedo más por debajo de la tela
 q=r('pecho');q&=(niv(PL[F].reshape(-1,3)).reshape(-1,4).min(1)<.16)|(PL[F][:,:,1].min(1)>1.462);_t=np.clip((niv(PL)-.015)/.09,0,1);mete('pecho',PL-NL*(.007*_t*_t*(3-2*_t))[:,None],NL,WB,F[q],UN[q],4)
 # ---- los ojos: casquetes con la córnea abombada; su sitio en milímetros va en la hoja (u,v) y el dibujo lo hace el sombreador ----
