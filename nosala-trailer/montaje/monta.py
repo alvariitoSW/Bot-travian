@@ -16,5 +16,5 @@ for n,a,d in C:
     if os.path.exists(s) and os.path.exists(ent[1]) and os.path.getmtime(s)>os.path.getmtime(ent[1]) and '--todo' not in sys.argv and n not in sys.argv:L.append(f"file '{s}'");continue
     sp.run(['ffmpeg','-v','error','-y',*ent,*fc,'-r','24','-c:v','libx264','-preset','veryfast','-crf','12' if lento else '24',s],check=True);L.append(f"file '{s}'")
 open('/tmp/seg/l.txt','w').write('\n'.join(L))
-sp.run(['ffmpeg','-v','error','-y','-f','concat','-safe','0','-i','/tmp/seg/l.txt','-i','mezcla.wav','-map','0:v','-map','1:a','-c:v','libx264','-preset','fast' if lento else 'ultrafast','-crf','21' if lento else '26','-maxrate','9M','-bufsize','18M','-pix_fmt','yuv420p','-c:a','aac','-b:a','256k','-movflags','+faststart','-shortest',o],check=True)
+sp.run(['ffmpeg','-v','error','-y','-f','concat','-safe','0','-i','/tmp/seg/l.txt','-i','mezcla3.wav','-map','0:v','-map','1:a','-c:v','libx264','-preset','fast' if lento else 'ultrafast','-crf','21' if lento else '26','-maxrate','9M','-bufsize','18M','-pix_fmt','yuv420p','-c:a','aac','-b:a','256k','-movflags','+faststart','-shortest',o],check=True)
 print(sp.run(['ffprobe','-v','error','-show_entries','format=duration,size','-of','csv=p=0',o],capture_output=True,text=True).stdout,TOT)

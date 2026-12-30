@@ -16,3 +16,9 @@ Usa el mismo escenario que el tráiler. `babel.js` es el palacio, `tomas2.js` lo
 `atras.py` el recuerdo que vuelve atrás, `son2.py` la música y la mezcla, `edl.py` el orden de montaje.
 Historia: los nombres de los pajes son de Arriano (Anábasis 4.13); que Anticles no supiera nada es invención nuestra.
 Los remos de Palamedes vienen del «Palamedes» perdido de Eurípides; que lo escrito fuera el nombre es licencia nuestra.
+
+## voces-espana/ — las voces que valen (30/12)
+Regla de Ale para todo Nosala: español de España con acento griego; latino, prohibido. Las de `voces/` ya no se usan.
+Truco: el modelo griego de Chatterbox Multilingual V3 (MIT) lee español escrito en letras griegas (θ para la z, χ para la j).
+`gr.py` lo traduce, `fabrica.py lista.json` saca varias tomas y se queda con la mejor según un reconocedor de fonemas (`ipa.py`).
+`montaje/son3.py` y `babilonia/son23.py` mezclan con ellas (`voces3.json`); la música y los efectos no cambian.

@@ -3,7 +3,7 @@ import subprocess as sp,sys,os
 from edl import C,T,TOT
 o=sys.argv[1];R='/home/user/t/rodaje2/';D='/tmp/seg2';os.makedirs(D,exist_ok=True);lento='borrador' not in sys.argv;L=[]
 F={n:f for n,f,_,_ in T}
-EQ={}
+EQ=dict(p8='1.22',p9='1.2')
 BL=dict(b1='fade=in:0:22',p1='fade=in:0:12',p8='fade=in:0:8',p9='fade=out:{u}:16',b4='fade=in:0:10',b7='fade=out:{u}:14')
 for n,f,a,d in C:
     s=f'{D}/{n}.mp4';p=R+f+'.mp4'
@@ -19,5 +19,5 @@ for n,f,a,d in C:
     if os.path.exists(s) and os.path.exists(ent[1]) and os.path.getmtime(s)>os.path.getmtime(ent[1]) and '--todo' not in sys.argv and n not in sys.argv:L.append(f"file '{s}'");continue
     sp.run(['ffmpeg','-v','error','-y',*ent,*fc,'-r','24','-c:v','libx264','-preset','veryfast','-crf','12' if lento else '24',s],check=True);L.append(f"file '{s}'")
 open(D+'/l.txt','w').write('\n'.join(L))
-sp.run(['ffmpeg','-v','error','-y','-f','concat','-safe','0','-i',D+'/l.txt','-i','mezcla.wav','-map','0:v','-map','1:a','-c:v','libx264','-preset','fast' if lento else 'ultrafast','-crf','21' if lento else '26','-maxrate','9M','-bufsize','18M','-pix_fmt','yuv420p','-c:a','aac','-b:a','256k','-movflags','+faststart','-shortest',o],check=True)
+sp.run(['ffmpeg','-v','error','-y','-f','concat','-safe','0','-i',D+'/l.txt','-i','mezcla3.wav','-map','0:v','-map','1:a','-c:v','libx264','-preset','fast' if lento else 'ultrafast','-crf','21' if lento else '26','-maxrate','9M','-bufsize','18M','-pix_fmt','yuv420p','-c:a','aac','-b:a','256k','-movflags','+faststart','-shortest',o],check=True)
 print(sp.run(['ffprobe','-v','error','-show_entries','format=duration,size','-of','csv=p=0',o],capture_output=True,text=True).stdout,TOT)

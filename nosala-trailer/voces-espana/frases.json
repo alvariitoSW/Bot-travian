@@ -1,0 +1,285 @@
+[
+{
+"id": "t_quien",
+"p": "tor",
+"t": "¿Quién hay ahí? ¿Quién hay ahí?",
+"ex": 0.9,
+"n": 6,
+"min": 3
+},
+{
+"id": "t_agarrate",
+"p": "tor",
+"t": "¡Pues agárrate, Nadie!",
+"ex": 1.0,
+"n": 8,
+"min": 3
+},
+{
+"id": "t_nadie",
+"p": "ep",
+"t": "Nadie.",
+"ex": 0.6,
+"n": 8,
+"min": 3
+},
+{
+"id": "t_ora",
+"p": "ora",
+"t": "Lo que lo salvó una vez, lo matará.",
+"ex": 0.4,
+"n": 6,
+"min": 3
+},
+{
+"id": "t_ep1",
+"p": "ep",
+"t": "Una vez, le salvé la vida a un rey.",
+"ex": 0.5,
+"n": 6,
+"min": 3
+},
+{
+"id": "t_ep2",
+"p": "ep",
+"t": "A mis cinco amigos, los mataron a pedradas.",
+"ex": 0.5,
+"n": 6,
+"min": 3
+},
+{
+"id": "t_ep3",
+"p": "ep",
+"t": "De día, esta isla es tranquila.",
+"ex": 0.5,
+"n": 6,
+"min": 3
+},
+{
+"id": "t_ep4",
+"p": "ep",
+"t": "Hay agua. Hay pesca.",
+"ex": 0.5,
+"n": 8,
+"min": 3
+},
+{
+"id": "t_ep6",
+"p": "ep",
+"t": "Casi se me olvida.",
+"ex": 0.5,
+"n": 8,
+"min": 3
+},
+{
+"id": "t_vie1",
+"p": "vie",
+"t": "¿Quién eres tú?, preguntó el gigante.",
+"ex": 0.7,
+"n": 6,
+"min": 3
+},
+{
+"id": "t_vie2",
+"p": "vie",
+"t": "Y Odiseo, que era muy listo, le dijo: Nadie.",
+"ex": 0.7,
+"n": 6,
+"min": 3
+},
+{
+"id": "t_ep7",
+"p": "ep",
+"t": "Pero de noche, vienen.",
+"ex": 0.5,
+"n": 8,
+"min": 3
+},
+{
+"id": "t_ep8",
+"p": "ep",
+"t": "Y me llaman por mi nombre.",
+"ex": 0.5,
+"n": 6,
+"min": 3
+},
+{
+"id": "t_ep9",
+"p": "ep",
+"t": "Yo no se lo he dicho a nadie.",
+"ex": 0.5,
+"n": 6,
+"min": 3
+},
+{
+"id": "t_her1",
+"p": "her",
+"t": "No vengo a reñirte.",
+"ex": 0.5,
+"n": 8,
+"min": 3,
+"sus": 1
+},
+{
+"id": "t_her2",
+"p": "her",
+"t": "Vengo a preguntarte si te dolió.",
+"ex": 0.5,
+"n": 6,
+"min": 3,
+"sus": 1
+},
+{
+"id": "t_nin",
+"p": "nin",
+"t": "¿Con quién hablabas anoche?",
+"ex": 0.5,
+"n": 6,
+"min": 3,
+"fm": 600
+},
+{
+"id": "t_ep10",
+"p": "ep",
+"t": "El rey va a morir.",
+"ex": 0.5,
+"n": 8,
+"min": 3
+},
+{
+"id": "t_ep11",
+"p": "ep",
+"t": "Y solo yo lo sé.",
+"ex": 0.5,
+"n": 8,
+"min": 3
+},
+{
+"id": "t_fin",
+"p": "fin",
+"t": "¿Quién hay ahí?",
+"ex": 0.5,
+"n": 8,
+"min": 3
+},
+{
+"id": "b_e1",
+"p": "ep",
+"t": "Detrás de esa puerta están mis compañeros. Quieren ver al rey por última vez. Yo guardo la puerta.",
+"ex": 0.5,
+"n": 6,
+"min": 3
+},
+{
+"id": "b_e2",
+"p": "ep",
+"t": "¿Que cómo he llegado hasta aquí? Mira el agua.",
+"ex": 0.5,
+"n": 6,
+"min": 3
+},
+{
+"id": "b_e3",
+"p": "ep",
+"t": "Sí. Se lo dije.",
+"ex": 0.5,
+"n": 8,
+"min": 3
+},
+{
+"id": "b_e4",
+"p": "ep",
+"t": "No. No fue así.",
+"ex": 0.6,
+"n": 8,
+"min": 3
+},
+{
+"id": "b_e5",
+"p": "ep",
+"t": "No me dejaron hablar.",
+"ex": 0.5,
+"n": 8,
+"min": 3
+},
+{
+"id": "b_e6",
+"p": "ep",
+"t": "Tampoco.",
+"ex": 0.6,
+"n": 8,
+"min": 3
+},
+{
+"id": "b_e7",
+"p": "ep",
+"t": "No. No se lo dije. Tuve miedo.",
+"ex": 0.5,
+"n": 6,
+"min": 3
+},
+{
+"id": "b_e8",
+"p": "ep",
+"t": "Esta vez, voy a contarlo bien.",
+"ex": 0.5,
+"n": 6,
+"min": 3
+},
+{
+"id": "b_v1",
+"p": "nar",
+"t": "Palamedes era el más listo de Troya. Lo acusó un amigo. Y lo mataron a pedradas los suyos.",
+"ex": 0.5,
+"n": 6,
+"min": 3
+},
+{
+"id": "b_v2",
+"p": "nar",
+"t": "Su hermano no podía decirlo en voz alta. Así que grabó su nombre en los remos, y los fue echando al mar. De uno en uno.",
+"ex": 0.5,
+"n": 6,
+"min": 3
+},
+{
+"id": "b_a1",
+"p": "ant",
+"t": "¿Te dieron alguna de estas?",
+"ex": 0.5,
+"n": 6,
+"min": 3
+},
+{
+"id": "b_a2",
+"p": "ant",
+"t": "Yo no sabía nada, Epímenes. Yo solo me reí en la cena, con vosotros.",
+"ex": 0.5,
+"n": 6,
+"min": 3
+},
+{
+"id": "b_a3",
+"p": "ant",
+"t": "¿Se lo dijiste?",
+"ex": 0.5,
+"n": 8,
+"min": 3
+},
+{
+"id": "b_a4",
+"p": "ant",
+"t": "Ya lo sabía. Quería oírtelo a ti.",
+"ex": 0.5,
+"n": 6,
+"min": 3
+},
+{
+"id": "b_s1",
+"p": "sol",
+"t": "¡Dejadnos verlo! ¡Abrid! ¡Dejadnos verlo!",
+"ex": 1.0,
+"n": 6,
+"min": 3
+}
+]
