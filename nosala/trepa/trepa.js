@@ -8,15 +8,19 @@ export const MED={mano:.20,paso:[.95,.80],pasoBaja:.90,salto:[2.35,1.60],enfrent
 export const RIEL=['cuerda','barra','rendija','gatera','chimenea'];
 const VEL={cuerda:[.85,1.5],barra:[.95,.95],rendija:[.62,.62],gatera:[.85,.85],chimenea:[.60,.80]};
 const MENUDO=c=>c.q==='canto'||c.q==='floja'||c.q==='tronco';
-/** el mundo: cajas y agarres ya en su sitio. suelo(x,z) = el terreno */
-export function mundo(T,[cx,cy,cz],suelo){const S=T.S.map(c=>({...c,x0:c.x0+cx,x1:c.x1+cx,y0:c.y0+cy,y1:c.y1+cy,z0:c.z0+cz,z1:c.z1+cz,o:c})),pas=p=>[p[0]+cx,p[1]+cy,p[2]+cz],H=T.H.map((h,i)=>({...h,i,a:pas(h.a),b:pas(h.b),y:h.y+cy,sol:h.caja?S[T.S.indexOf(h.caja)]:null,rota:0,t0:0}));for(const h of H){/* cuerdas y chimeneas se miden de abajo arriba */if((h.tipo==='cuerda'||h.tipo==='chimenea')&&h.a[1]>h.b[1])[h.a,h.b]=[h.b,h.a];const v=h.b.map((x,i)=>x-h.a[i]),l=hypot(...v);h.L=l;h.d3=v.map(x=>x/l);const q=hypot(v[0],v[2])||1;h.t??=[v[0]/q,v[2]/q];h.y??=h.a[1];h.n??=[0,1];h.tipo??='canto';if(h.puntos){h.P=h.puntos.map(p=>[p[0]+cx,p[1]+cy,p[2]+cz]);h.K=[0];for(let i=1;i<h.P.length;i++)h.K.push(h.K[i-1]+hypot(...h.P[i].map((x,k)=>x-h.P[i-1][k])));h.L=h.K.at(-1)}if(h.tipo==='cuerda')h.w={x:0,z:0,vx:0,vz:0}}
- const RI=H.filter(h=>RIEL.includes(h.tipo));for(const h of H)if(h.mueve)h.q0={a:[...h.a],b:[...h.b],y:h.y,s:{...h.sol}};
- const W={S,H:H.filter(h=>!RIEL.includes(h.tipo)),RI,R:T.R.map(([x,y,z,g],i)=>[x+cx,i?y+cy:suelo(x+cx,z+cz),z+cz,g]),suelo,y:0,t:0,
+export const caminos={
   /** el punto a u metros de camino, y hacia dónde va ahí */
   via(h,u){if(h.w){const l=h.L-u,q=1/hypot(h.w.x,1,h.w.z);return[h.b[0]+h.w.x*q*l,h.b[1]-q*l,h.b[2]+h.w.z*q*l]}if(h.P){let i=0;while(i<h.K.length-2&&u>h.K[i+1])i++;const k=(u-h.K[i])/(h.K[i+1]-h.K[i]);return h.P[i].map((x,j)=>x+(h.P[i+1][j]-x)*k)}return h.a.map((x,i)=>x+h.d3[i]*u)},
-  tang(h,u){const a=W.via(h,max(0,u-.12)),b=W.via(h,min(h.L,u+.12)),v=b.map((x,i)=>x-a[i]),l=hypot(...v)||1;return v.map(x=>x/l)},
+  tang(h,u){const a=caminos.via(h,max(0,u-.12)),b=caminos.via(h,min(h.L,u+.12)),v=b.map((x,i)=>x-a[i]),l=hypot(...v)||1;return v.map(x=>x/l)},
   /** la cuerda se balancea: l = a qué distancia de arriba cuelga el peso; e = empuje del jugador */
-  balancea(h,dt,l=h.L,e=[0,0]){const w=h.w,k=9.8/max(1.2,l);w.vx+=(-k*w.x+e[0]-.22*w.vx)*dt;w.vz+=(-k*w.z+e[1]-.22*w.vz)*dt;w.x+=w.vx*dt;w.z+=w.vz*dt;const a=hypot(w.x,w.z);if(a>.85){w.x*=.85/a;w.z*=.85/a;w.vx*=.9;w.vz*=.9}},
+  balancea(h,dt,l=h.L,e=[0,0]){const w=h.w,k=9.8/max(1.2,l);w.vx+=(-k*w.x+e[0]-.22*w.vx)*dt;w.vz+=(-k*w.z+e[1]-.22*w.vz)*dt;w.x+=w.vx*dt;w.z+=w.vz*dt;const a=hypot(w.x,w.z);if(a>.85){w.x*=.85/a;w.z*=.85/a;w.vx*=.9;w.vz*=.9}}};
+/** deja los agarres listos para usar: largo, dirección, normal… Las cuerdas se miden de abajo arriba */
+export function prepara(H,c=[0,0,0]){for(const h of H){/* cuerdas y chimeneas se miden de abajo arriba */if((h.tipo==='cuerda'||h.tipo==='chimenea')&&h.a[1]>h.b[1])[h.a,h.b]=[h.b,h.a];const v=h.b.map((x,i)=>x-h.a[i]),l=hypot(...v);h.L=l;h.d3=v.map(x=>x/l);const q=hypot(v[0],v[2])||1;h.t??=[v[0]/q,v[2]/q];h.y??=h.a[1];h.n??=[0,1];h.tipo??='canto';if(h.puntos){h.P=h.puntos.map(p=>[p[0]+c[0],p[1]+c[1],p[2]+c[2]]);h.K=[0];for(let i=1;i<h.P.length;i++)h.K.push(h.K[i-1]+hypot(...h.P[i].map((x,k)=>x-h.P[i-1][k])));h.L=h.K.at(-1)}if(h.tipo==='cuerda')h.w={x:0,z:0,vx:0,vz:0}}H.forEach((h,i)=>{h.i??=i;h.rota??=0;h.t0??=0;if(h.n.length===3){const l=hypot(h.n[0],h.n[2])||1;h.n=[h.n[0]/l,h.n[2]/l]}});return H}
+/** el mundo: cajas y agarres ya en su sitio. suelo(x,z) = el terreno */
+export function mundo(T,[cx,cy,cz],suelo){const S=T.S.map(c=>({...c,x0:c.x0+cx,x1:c.x1+cx,y0:c.y0+cy,y1:c.y1+cy,z0:c.z0+cz,z1:c.z1+cz,o:c})),pas=p=>[p[0]+cx,p[1]+cy,p[2]+cz],H=T.H.map((h,i)=>({...h,i,a:pas(h.a),b:pas(h.b),y:h.y+cy,sol:h.caja?S[T.S.indexOf(h.caja)]:null,rota:0,t0:0}));prepara(H,[cx,cy,cz]);
+ const RI=H.filter(h=>RIEL.includes(h.tipo));for(const h of H)if(h.mueve)h.q0={a:[...h.a],b:[...h.b],y:h.y,s:{...h.sol}};
+ const W={S,H:H.filter(h=>!RIEL.includes(h.tipo)),RI,R:T.R.map(([x,y,z,g],i)=>[x+cx,i?y+cy:suelo(x+cx,z+cz),z+cz,g]),suelo,y:0,t:0,
+  ...caminos,
   /** los troncos colgados, en el instante t. h.d = lo que se ha movido desde la vez anterior */
   mueve(t){W.t=t;for(const h of H){if(!h.mueve)continue;const{A,l,w,f}=h.mueve,d=A*sin(w*t+f),y=l-sqrt(l*l-d*d),q=h.q0,x=q.a[0]+h.t[0]*d,z=q.a[2]+h.t[1]*d;h.d=[x-h.a[0],q.y+y-h.y,z-h.a[2]];h.a=[x,q.y+y,z];h.b=[q.b[0]+h.t[0]*d,q.y+y,q.b[2]+h.t[1]*d];h.y=q.y+y;const s=h.sol,e=q.s;s.x0=e.x0+h.t[0]*d;s.x1=e.x1+h.t[0]*d;s.z0=e.z0+h.t[1]*d;s.z1=e.z1+h.t[1]*d;s.y0=e.y0+y;s.y1=e.y1+y}},
   /** lo que se pisa en (x,z) para alguien cuyos pies están a la altura y */
@@ -46,7 +50,7 @@ export function trepador(W,avisa=()=>{}){
    // la esquina: a la vuelta, mismo alto
    else if(abs(mis)<.3){if(abs(b)>.35||salto)continue;const e=abs(a)+abs(f);if(e>1.0)continue;al=(a*dx||0)>0||pe(q.n,r)*dx>.5?.9:0;if(abs(dx)<.5||pe(q.n,r)*dx<.5)continue;ok=true}
    else continue;if(!ok||al<(salto?.62:.55)||!libre(p,q.n))continue;const c=d*(salto?.55:1)+(1-al)*2.2+(q.floja?.05:0);if(c<mv){mv=c;mj={h:q,u,p,d,a,b,f}}}return mj};s.busca=busca;
- const gasta=k=>{s.fuerza=max(0,s.fuerza-k)};
+ const gasta=k=>{s.fuerza=cl(s.fuerza-k)};
  /* arriba sopla: avisa, llega y se va. Quien mueve una mano en plena racha resbala */
  const sopla=(dt,m)=>{const alto=s.p[1]-W.R[0][1]>19.4&&s.est!=='suelo'&&s.est!=='mal';if(!alto&&!s.rac){s.racha=max(0,s.racha-dt);return}const a=s.rac;s.rac+=dt;if(a<5&&s.rac>=5)avisa('viene');s.racha=ss(6.4,7,s.rac)*(1-ss(9,9.8,s.rac));if(s.rac>14)s.rac=alto?.01:0};
  const agarra=(q,modo,T)=>{const de=s.h?punto(s.h,s.u):s.p;s.va={h:q.h,u:q.u,de,a:q.p,t:0,T,modo,dx:s.h?pe([q.p[0]-de[0],q.p[2]-de[2]],der(q.h.n)):0,h0:s.h,g0:s.g};avisa(modo==='paso'?'paso':'salta',s.va)};
