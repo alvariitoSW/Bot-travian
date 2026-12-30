@@ -10,6 +10,7 @@ Juego de supervivencia en una isla, 325 a. C. (nombre y punto de partida: Arrian
 | `capa.js` | La capa: tela calculada en cada cuadro |
 | `andar.js` | Obstáculos, agua y cámara; dice al cuerpo a qué velocidad y hacia dónde. Sin pantalla |
 | `motor.js`, `texturas.js`, `datos.js` | Dibujo ligero: arena mojada, mar, cielo, soldado, figuras y hoguera |
+| `pieles.js`, `piezas.js` | Lo que se fabrica, visto de cerca: ocho pieles en un solo material, y las piezas sueltas y montadas |
 | `juego.js`, `index.html` | La página: mide y, si llega, deja andar |
 | `datos/` | Lo horneado: mallas aligeradas, movimientos, capa y texturas |
 | `horno/` | Cómo se hornea desde las escenas de las fotos; `horno/cuerpo/`, de las capturas a `datos/mov.*` |
@@ -30,3 +31,8 @@ el paso que le falta: ahora se mide lo que tarda en responder y cuántos metros 
   MakeHuman, CC0. El andar del cíclope lleva encima el de un actor corpulento (CMU 17_08) y el tanteo, el de la 77_28.
 - Luz del amanecer: «dawn», Poly Haven, CC0. three.js: MIT. meshoptimizer: MIT.
 - Barco, choza, hoguera, rocas, arena y mar: propios.
+- Ruidos de fabricar (`ruidos-obra.js`, `datos/obra.*`): tomas CC0 1.0 de Freesound, por la colección FSD50K (CC BY 4.0: Fonseca, Favory, Pons,
+  Font y Serra). Autor (número en freesound.org/s/): fotoshop (93346), SoundCollectah (109359), romulofs (127555), lucaslara (154465), FrogPrince79 (172625), corkscr3w (183453), dragdark (202271), Ownederd (208689), natenaterson (223373), Electroviolence (234548), hnhnh (244926), ani_music (244976), ani_music (244977), jemburyturner (273466), memuse (280205), jorgepotter (335181), Adam_N (346694), simonjeffery13 (349847), Bini_trns (354095), Bini_trns (354097), Bini_trns (354099), Bini_trns (354104), northern87 (369981), ldezem (386222), ldezem (386223), ldezem (386224), ldezem (386226), ldezem (386385), TylerAM (389665), meggiepie (389692), Pipe98x (409608), 29chaza (418274), LittleRainySeasons (418860), PrdiChlp (426954).
+  «resbala» es calculado. El detalle, sonido a sonido, está en la carpeta de trabajo del proyecto.
+- Pieles de lo que se fabrica (`datos/pz_*.webp`): fotos de ambientCG (ambientcg.com), CC0 1.0: Bark002, Wood011, Rope001, Fabric061, Fabric036,
+  Leather028, Leather033C, Metal017 y Metal058C, retocadas en `horno/piezas`. La piedra, el hueso y todas las formas (`piezas.js`): propios.
