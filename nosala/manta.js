@@ -3,7 +3,7 @@
 // Con PZ (piezas.js), dos cosas que casan se trabajan con las manos: obrador.js toma el mando, y lo que no se usa sigue aquí encima, para cogerlo. mt.trabaja() y mt.dedo(…) son suyos. pon(nombre,{vol,tono}) = sonido con tono. bolsa.E.mano = lo que se lleva en la mano (lo último que se hizo, o la herramienta que se toca dos veces)
 // La tela del suelo es la misma malla que la de la espalda: mientras está quitada, los hilos los mueve esto y no capa.js. Por eso no hay salto al quitársela ni al ponérsela.
 import * as T from 'three';import {cl,ss,lp} from './terreno.js';import {W,H,LARGO} from './capa.js';import {J} from './cuerpo.js';import {COSAS,ordena,mide,bulto,pisan,TUMBA,diestra} from './cosas.js';import {faena} from './oficio.js';import {obrador} from './obrador.js';import {alCuerpo,alMundo} from './pose-dia.js';
-const {sin,cos,PI,max,min,abs,hypot,sqrt,exp}=Math,V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),N=W*H,LEJOS=1.02,AN=.98,FO=1.0;
+const {sin,cos,PI,max,min,abs,hypot,sqrt,exp}=Math,V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),N=W*H,LEJOS=.94,AN=.98,FO=1.0;
 const curva=(L,t)=>{let i=0;while(i<L.length-2&&t>L[i+1][0])i++;const a=L[i],b=L[i+1],p=L[max(0,i-1)],n=L[min(L.length-1,i+2)],u=cl((t-a[0])/(b[0]-a[0]));return[1,2,3].map(k=>.5*(2*a[k]+(b[k]-p[k])*u+(2*p[k]-5*a[k]+4*b[k]-n[k])*u*u+(3*a[k]-p[k]-3*b[k]+n[k])*u*u*u))};
 // por dónde van las manos (la izquierda; la derecha, al revés): al cuello, por encima de la cabeza, y adelante con un latigazo
 const ECHA=[[0,.20,.60,.22],[.42,.105,1.00,.13],[.72,.12,1.00,.10],[.92,.23,1.33,.06],[1.12,.35,1.32,.36],[1.34,.43,.90,.56],[1.50,.45,.99,.52],[1.95,.43,.24,.52],[2.15,.40,.22,.50]],T_AB=2.55,SUEL=.70;

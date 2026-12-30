@@ -5,7 +5,7 @@ const {hypot,sin,cos,max,min,sqrt,exp}=Math,cl=(x,a=0,b=1)=>max(a,min(b,x)),lp=(
 const n_=v=>{const l=hypot(...v)||1;return[v[0]/l,v[1]/l,v[2]/l]},mas=(a,b,k=1)=>[a[0]+b[0]*k,a[1]+b[1]*k,a[2]+b[2]*k],X_=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],pe=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
 const terna=(d,h)=>{h=n_(mas(h,d,-pe(h,d)));return[d,h,X_(d,h)]};
 const cuat=([a,b,c])=>{const t=a[0]+b[1]+c[2];let q;if(t>0){const s=sqrt(t+1)*2;q=[(b[2]-c[1])/s,(c[0]-a[2])/s,(a[1]-b[0])/s,s/4]}else if(a[0]>b[1]&&a[0]>c[2]){const s=sqrt(1+a[0]-b[1]-c[2])*2;q=[s/4,(b[0]+a[1])/s,(c[0]+a[2])/s,(b[2]-c[1])/s]}else if(b[1]>c[2]){const s=sqrt(1+b[1]-a[0]-c[2])*2;q=[(b[0]+a[1])/s,s/4,(c[1]+b[2])/s,(c[0]-a[2])/s]}else{const s=sqrt(1+c[2]-a[0]-b[1])*2;q=[(c[0]+a[2])/s,(c[1]+b[2])/s,s/4,(a[1]-b[0])/s]}qnor(q,0);return q};
-/** E = esqueleto del banco. po.haz(L,c,dt) se llama desde retoca; po.pide = {rodilla:0..1, L:[x,y,z]|null, R:…, cabeza:0..1 (mira abajo), pecho: inclinación de más, ade: metros que adelanta la cadera} */
+/** E = esqueleto del banco. po.haz(L,c,dt) se llama desde retoca; po.pide = {rodilla:0..1, L:[x,y,z]|null, R:…, cabeza:0..1 (mira abajo), pecho: inclinación de más} */
 export function posesDia(E){const C=E.C,en=j=>[C[j*3],C[j*3+1],C[j*3+2]],G=new Float32Array(NJ*4),X=new Float32Array(NJ*3),q=[0,0,0,1],r=[0,0,0,1],de=j=>[X[j*3],X[j*3+1],X[j*3+2]];
  const MI={bL:['upperarm01.L','lowerarm01.L','wrist.L'],bR:['upperarm01.R','lowerarm01.R','wrist.R'],pL:['upperleg01.L','lowerleg01.L','foot.L'],pR:['upperleg01.R','lowerleg01.R','foot.R']},D={};
  for(const s in MI){const[a,b,c]=MI[s]=MI[s].map(k=>J[k]),A=mas(en(b),en(a),-1),B=mas(en(c),en(b),-1);D[s]={l1:hypot(...A),l2:hypot(...B),A:n_(A),B:n_(B),h:s[0]==='b'?n_(X_(A,B)):[1,0,0]}}
@@ -22,7 +22,7 @@ export function posesDia(E){const C=E.C,en=j=>[C[j*3],C[j*3+1],C[j*3+2]],G=new F
    c.fija=ss(P.ro);if(!P.vivo)return;const w=ss(P.ro);
    if(w>.001){// la rodilla derecha en tierra, el pie izquierdo delante; la cadera baja entre los dos
     for(let j=0;j<NJ;j++)if(j<7||j>14){const a=qeje(0,1,0,0);slerp(L,j*4,L,j*4,a,0,w*(j<7?.85:1))}
-    const ad=o.ade||0/* metros que se echa adelante la cadera, con los pies donde están, para llegar a lo que queda lejos */,oy=C[1]-hip[1]+.455-.35*ad;c.oy=lp(c.oy,oy,w);c.ox=lp(c.ox,.0,w);c.oz=lp(c.oz,-.02+ad,w);pon(L,0,1,0,0,.10*w)}
+    const ad=o.ade||0/* metros que se echa adelante y se agacha, con los pies donde están, para llegar a lo que queda lejos */,oy=C[1]-hip[1]+.455-ad;c.oy=lp(c.oy,oy,w);c.ox=lp(c.ox,.0,w);c.oz=lp(c.oz,-.02+ad,w);pon(L,0,1,0,0,.10*w)}
    // el pecho baja lo que pidan las manos: se prueba hasta que lleguen
    {let ne=(o.pecho||0)+.10*w;if(w>.2||o.agacha){const me=['L','R'].filter(s=>o[s]).map(s=>o[s]);if(me.length){const La=L.slice(0,16);let a=ne;for(;a<1.25;a+=.09){L.set(La);for(const[j,f]of[[1,.42],[2,.33],[3,.25]])pon(L,j,1,0,0,a*f);fk(L,c);if(['L','R'].every(s=>!o[s]||hypot(...mas(o[s],de(MI['b'+s][0]),-1))<.50))break}L.set(La);ne=a}}P.in+=(ne-P.in)*k(6);if(P.in>.002)for(const[j,f]of[[1,.42],[2,.33],[3,.25]])pon(L,j,1,0,0,P.in*f)}
    if(P.ca>.004||P.in>.05){const a=P.ca*.55-P.in*.42;for(const[j,f]of[[4,.3],[5,.3],[6,.4]])pon(L,j,1,0,0,a*f)}
