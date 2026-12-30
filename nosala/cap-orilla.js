@@ -8,7 +8,7 @@ export async function orilla(X){const{M,E,so,lee,T:T_,op={}}=X,A=M.CALA,v=E.vuel
  const foco=()=>C.so.o.position,B=C.bolsa,p=(k,a,b)=>X.pista('o_'+k,a,b);
  // lo que se explica, una vez y cuando hace falta
  const pistas=()=>{const d=C.delante()?.k,f=C.fuego;
-  if(C.manta.abierta){if(C.manta.est==='puesta')B.lista.length?p('junta','Toca algo para usarlo. Toca dos cosas y, si casan, se juntan.','Mueve el ratón y pulsa para usar. Dos cosas que casan se juntan.'):p('vacia','No llevas nada. Toca fuera para cerrar.','No llevas nada. B: cerrar.');return}
+  if(C.manta.abierta){const q=C.manta.pista?.();/* [obra] */if(q)p('m_'+q[0],q[1],q[2]);else if(C.manta.est==='puesta'&&!C.manta.trabaja())B.lista.length?p('junta','Toca una cosa y luego otra: las coge para trabajarlas.','Pulsa una cosa y luego otra: las coge para trabajarlas.'):p('vacia','No llevas nada. Toca fuera para cerrar.','No llevas nada. B: cerrar.');return}
   if(C.pesca?.activa){p('pesca','Quieto: deja que se acerquen. Toca un pez para golpear.','Quieto: deja que se acerquen. Apunta y pulsa.');return}
   if(f.est==='chispa'){p('chispa','Mantén y suelta para sacar chispa. Espera a que pare el viento.','Mantén el botón derecho y suelta para sacar chispa. Espera a que pare el viento.');return}
   if(!v&&!otra&&t>.4&&p('anda','Pulgar izquierdo, andar. Derecho, mirar.','W A S D, andar. Ratón, mirar.'))return;
@@ -26,5 +26,5 @@ export async function orilla(X){const{M,E,so,lee,T:T_,op={}}=X,A=M.CALA,v=E.vuel
   paso(dt,m){const ra=M.racha(s.x,s.z);vi+=(ra-vi)*(1-exp(-dt*3));ambienta(M,so,vi,{dia:.9,alba:.35,fuego:C.fuego.encendido?.7*ss(16,2,hypot(s.x-C.fuego.x,s.z-C.fuego.z)):0,fx:C.fuego.x,fy:C.fuego.y+.4,fz:C.fuego.z});
    if(!D.fin){D.paso(dt);return[]}t+=dt;if(ts<1&&!otra)D.seca(ts=Math.min(1,ts+dt/55));const e=C.paso(dt,m);
    if(C.fin&&!sal){sal=1;E.dia=1;X.va('tarde')}else if(!sal)pistas();return e},
-  toque(a,b){return D.fin?C.toque(a,b):null},doble:C.doble,abajo(){D.fin&&C.abajo()},arriba(){D.fin&&C.arriba()},agacha(){D.fin&&C.agacha()},capa(){D.fin&&C.capa()},tablilla(){D.fin&&C.capa()},mantiene:v=>D.fin?C.mantiene(v):false,
+  toque(a,b){return D.fin?C.toque(a,b):null},doble:C.doble,abajo(){D.fin&&C.abajo()},arriba(){D.fin&&C.arriba()},agacha(){D.fin&&C.agacha()},capa(){D.fin&&C.capa()},tablilla(){D.fin&&C.capa()},mantiene:v=>D.fin?C.mantiene(v):false,trabaja:()=>D.fin&&C.manta.trabaja(),dedo:(...a)=>C.manta.dedo(...a),/* [obra] */
   gira(a,b){if(!D.fin){D.gira(a,b);return}if(C.gira(a,b))return;C.cam.yaw-=a;C.cam.pit=Math.min(.95,Math.max(-.42,C.cam.pit+b))},rueda(d){C.cam.dist=Math.min(7,Math.max(2.4,C.cam.dist+d*.003))},tira(){if(!D.fin)D.tira();C.tira()}}}

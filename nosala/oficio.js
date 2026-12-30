@@ -105,9 +105,9 @@ export function golpe(o,{en='tronco',f=.7,az=.5}={}){const E=EN[en]||EN.tronco,a
  o.juego=cl(o.juego+max(S,(E.sa||0)*(.25+.75*fu*fu))*(.010+.215*(1-A)**1.25),0,.98);if(E.mo)empapa(o,E.mo);const dj=(o.juego-j0)*A,mu=x=>floor(x*4.999);return{o,da,pasa:mu(o.filo)<mu(f0)?'mella':dj>.022||mu(firme(o))<mu(F)?'afloja':'nada',cae:[]}}
 /** golpes que le quedan, más o menos, antes de soltarse o de no cortar: contra un tronco si es hacha, contra peces si es lanza */
 export function dura(o,{en=o.pos==='cruz'?'tronco':'pez',f=.7}={}){if(!o.c||!o.at)return 0;const q={...o},p=quiebra(o,en,f),T=p>0?1/p:99;let n=0;while(n<99){const r=golpe(q,{en,f,az:1});if(r.pasa==='suelta')break;n++;if(q.filo<.16)break}return round(min(n,T))}
-const cabeza=o=>[{k:o.c,...(o.c==='lasca'?{gr:r3(o.gr)}:{}),filo:r3(o.filo)}],atadura=o=>o.at&&o.vu>0?[{k:o.at==='cuero'?'correa':o.at,q:o.vu*GASTA.vuelta}]:[];
+const cabeza=o=>[{k:o.c,...(o.ic!==undefined?{vi:o.ic}:{}),...(o.c==='lasca'?{gr:r3(o.gr)}:{}),filo:r3(o.filo)}],atadura=o=>o.at&&o.vu>0?[{k:o.at==='cuero'?'correa':o.at,q:o.vu*GASTA.vuelta}]:[];
 /** deshacerla no cuesta: las cosas que vuelven a la capa, el palo el primero. La antorcha empezada devuelve la tela que no ha ardido */
-export function desmonta(o){const L=[{k:o.m}];if(o.c)L.push(...cabeza(o),...atadura(o));if(o.te>0){L.push({k:'tela',q:o.te*GASTA.vuelta});if(o.br>0)L.push({k:'brea',q:r3(o.br)})}Object.assign(o,nueva(o.m));return L}
+export function desmonta(o){const L=[{k:o.m,...(o.vi!==undefined?{vi:o.vi}:{})}];if(o.c)L.push(...cabeza(o),...atadura(o));if(o.te>0){L.push({k:'tela',q:o.te*GASTA.vuelta});if(o.br>0)L.push({k:'brea',q:r3(o.br)})}Object.assign(o,nueva(o.m));return L}
 
 // ---------- el fuego y el agua ----------
 // el cuero que se moja se da de sí; el que se seca, encoge y aprieta él solo

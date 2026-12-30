@@ -3,6 +3,7 @@
 //   manos: C.toque(px,py) C.doble() C.abajo() C.arriba() C.mantiene(si) C.capa() C.gira(dx,dy) → true si se lo queda (con la capa abierta el ratón mueve un brillo). C.fin pasa a 'loma' al llegar arriba. C.tira() lo recoge todo.
 import * as T from 'three';import {cl,ss,lp,fb} from './terreno.js';import {armario,LLEVA} from './ropa.js';import {caminante,camara} from './andar.js';import {une,banco,ang} from './mov.js';import {poses} from './pose.js';import {J,qrot} from './cuerpo.js';import {lumbre} from './lumbre.js';
 import {bolsa,reparte,COSAS,DIA} from './cosas.js';import {objetos,piso,brota,forros} from './objetos.js';import {manta} from './manta.js';import {posesDia,alCuerpo,alMundo} from './pose-dia.js';import {pesca} from './pesca.js';import {ruidosDia} from './ruidos-dia.js';import {hondo} from './pasea.js';import {pasos} from './pasos.js';import {chispas} from './chispas.js';import {mata as mL} from './isla.js';import {mata as mC} from './cala.js';
+import {pieles} from './pieles.js';import {piezas} from './piezas.js';import {suena} from './obrador.js'; // [obra]
 const {hypot,atan2,sin,cos,PI,abs,min,max,exp}=Math,js=b=>JSON.parse(new TextDecoder().decode(b)),V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),GES=['coge','tira','cae','levanta','sienta','alza','arrastra'];
 /** el banco de movimientos de siempre (el de partida.js, y además arrastrarse): quien ya lo tenga, que lo pase en ctx.B */
 export async function bancoDe(M,lee){const[a,b,c,d,e,f,g,h]=await Promise.all(['mov.json','mov.bin','mov2.json','mov2.bin','ges.json','ges.bin','esp.json','esp.bin'].map(lee));return banco(...une([[js(a),b],[js(c),d,t=>t==='s'||t==='k'?t:null],[js(e),f,(t,n)=>GES.includes(n)?'G':null],[js(g),h,()=>'e']]),M.D.ind.huesos)}
@@ -64,18 +65,19 @@ export function fuego({M,s,bolsa:B,x,z,y=null,po=null,ob=null,di=()=>{},son=()=>
  return f}
 // ---------- el capítulo ----------
 export async function dia(ctx){const{M,lee,so:so_=null,di:di_=()=>{},voz=()=>{},semilla=1,E={}}=ctx,{e,cam:CAM,alt}=M,A=M.CALA||{},B=ctx.B||await bancoDe(M,lee),bo=bolsa({semilla,E}),so=ctx.soldado||M.soldado();if(!ctx.soldado)so.desarma();forros(so);if(!so.cuerpo)(await armario(M,lee)).viste(so,LLEVA.isla);
+ M.piezas??=piezas(M,await pieles(M,lee));suena(so_,lee); // [obra]
  const ini=ctx.desde||A.llegadas?.[(E.vuelta||0)%A.llegadas.length]||[4,14,PI],pt=piso(M),ob=objetos(M),pd=posesDia(B.E),pg=poses(B.E),br=brillo(M),br2=brillo(M,'#ffdca0');so_?.suma?.(ruidosDia(24000),24000);
  const son=(n,v=1,o=null)=>so_?.pon?.({palo:'madera',s:'coge'}[n]||n,o?{x:o.x,y:o.y??alt(o.x,o.z)+.3,z:o.z,vol:v}:{vol:v}),C={M,so,B,bolsa:bo,E,fin:null,ev:[],al:1.42,hom:.42,fov:50,apE:0,kA:0,t:0,va:null,hace:null,cogiendo:null,mira:null},dicho={};
  const di=(t,ms=1600)=>{if(t)di_(t[0].toUpperCase()+t.slice(1),ms)};
  const pie=pasos(so_,M);const s=C.s=caminante(B,M.ob,{x:ini[0],z:ini[1],g:ini[2],armado:false,huella:(x,z,r,izq)=>{C.ev.push({t:'huella',x,z,v:s.v,agach:s.agach});if(ctx.pasos!==false)pie(x,z,{v:s.v,agach:s.agach,izq,h:hondo(M,x,z),t:M.U?.t?.value??C.t});(ctx.huella||A.pisa&&((x,z)=>A.pisa(x,z,s.g,izq)))?.(x,z,s.v,s.agach)},retoca:(L,c,dt)=>{pg.haz(L,c,{da:C.da||0,ap:C.apE,piedra:C.kA});pd.haz(L,c,dt)}});
  const c=s.c,cam=C.cam=camara(CAM);cam.tapa=(x,z)=>{for(const[a,b,R]of M.CIR||[])if((x-a)**2+(z-b)**2<(R+.22)**2)return true;return false};cam.yaw=ini[2];cam.pit=.12;cam.dist=cam.d=3.9;
- const mt=C.manta=manta({M,s,so,po:pd,ob,bolsa:bo,piso:pt,di,son,br:br2});
+ const mt=C.manta=manta({M,s,so,po:pd,ob,bolsa:bo,piso:pt,di,son,br:br2,PZ:M.piezas,vibra:ctx.vibra,pon:(n,o)=>so_?.pon?.(n,o)}); // [obra]
  const hog=A.hoguera||(A.charca?sitioFuego():M.HOGUERA)||[ini[0]+3,ini[1]+3];
  // un sitio llano y seco para el fuego, cerca de la charca y sin estorbar
  function sitioFuego(){let b=null,m=1e9;for(let i=0;i<48;i++){const a=i*.7,R=A.charca.r+2.6+i*.09,x=A.charca.x+sin(a)*R,z=A.charca.z+cos(a)*R;if(M.ob.ocupa(x,z,.9)||M.ob.fuera?.(x,z)||A.orilla&&A.orilla(x,z)<5||(A.restos||[]).some(q=>hypot(q[0]-x,q[1]-z)<1.6))continue;const y=alt(x,z),q=[[.6,0],[-.6,0],[0,.6],[0,-.6]].reduce((k,[u,v])=>max(k,abs(alt(x+u,z+v)-y)),0)+i*.002;if(q<m){m=q;b=[x,z]}}return b}
  const fu=C.fuego=fuego({M,s,bolsa:bo,x:hog[0],z:hog[1],po:pd,ob,di,son,lu:ctx.lu||null,mano:l=>mano(l)});if(E.fuegoDia)E.fuegoDia===1?fu.monta():fu.arde();const gota=brota(M,{n:70,color:[.93,.98,1.],vida:.50,g:9.8,tam:19,suma:false});const pe=C.pesca=A.charca?pesca({M,s,ob,bolsa:bo,charca:A.charca,di,son}):null;
  // ---- lo que hay por la playa ----
- E.cogido??=[];const L=C.cosas=reparte({sitios:A.restos||[],semilla,desde:ini,charca:A.charca,que:ctx.que||DIA}).map((q,i)=>({...q,i,hay:!E.cogido.includes(i)})),nor=V(),y1=V(0,1,0),qa=new T.Quaternion();
+ E.cogido??=[];const L=C.cosas=reparte({sitios:A.restos||[],semilla,desde:ini,charca:A.charca,que:ctx.que||DIA,obra:true/* [obra] */}).map((q,i)=>({...q,i,hay:!E.cogido.includes(i)})),nor=V(),y1=V(0,1,0),qa=new T.Quaternion();
  for(const q of L){const h=ob.haz_(q.k,q.i),d=.18;q.o=h.o;q.y=pt(q.x,q.z);nor.set(pt(q.x-d,q.z)-pt(q.x+d,q.z),2*d,pt(q.x,q.z-d)-pt(q.x,q.z+d)).normalize();q.o.position.set(q.x,q.y-(q.k==='rama'?.004:0),q.z);q.o.quaternion.setFromUnitVectors(y1,nor).multiply(qa.setFromAxisAngle(y1,q.g));q.o.visible=q.hay;e.add(q.o)}
  const chi=chispas(M,L);let pq=0;
  // el arpón y lo que lleva en la mano
@@ -110,7 +112,7 @@ export async function dia(ctx){const{M,lee,so:so_=null,di:di_=()=>{},voz=()=>{},
    if(hayC){C.va={x:A.cuenco[0],z:A.cuenco[1],t:0,R:1.55,ya:()=>usa({k:'bebe',ya:1,x:A.cuenco[0],z:A.cuenco[1]})};s.agach=false;return'va'}
    if(hayF){C.va={x:fu.x,z:fu.z,t:0,R:1.9,ya:()=>fu.toque()};s.agach=false;return'va'}}
   if(o)return usa(o);return null};
- C.doble=()=>null;const baja=v=>{if(mt.abierta){mt.cierra();return}if(pe?.activa){pe.sale();return}if(fu.ocupado){fu.deja();return}if(libre())s.agach=v??!s.agach};C.abajo=()=>baja(true);C.agacha=()=>baja();C.arriba=()=>{if(mt.abierta){mt.cierra();return}if(pe?.activa){pe.sale();return}if(s.agach)s.agach=false;else C.capa()};
+ C.doble=()=>mt.doble?.()||null;/* [obra] */const baja=v=>{if(mt.abierta){mt.cierra();return}if(pe?.activa){pe.sale();return}if(fu.ocupado){fu.deja();return}if(libre())s.agach=v??!s.agach};C.abajo=()=>baja(true);C.agacha=()=>baja();C.arriba=()=>{if(mt.abierta){mt.cierra();return}if(pe?.activa){pe.sale();return}if(s.agach)s.agach=false;else C.capa()};
  C.mantiene=v=>{if(fu.ocupado)return fu.mantiene(v);if(pe?.activa)return pe.mantiene(v);return false};C.gira=(dx,dy)=>mt.gira(dx,dy);
  // un trozo de suelo limpio donde tenderla: si delante hay una roca, agua o el fuego, se vuelve hacia donde no
  const mata_=M.lugar==='cala'?mC:mL,hierba=(x,z)=>M.W&&M.mando?mata_(x,z):-1;

@@ -195,7 +195,7 @@ const cuece=(o,i,{quema=0}={})=>{const q=masa(),Q=planta(o,i),{F}=Q,ju=o.juego||
    // el nudo: una lazada corta que muerde las vueltas
    cinta(q,[-1,-.5,0,.5,1].map(t=>{const c=mas(mas(p,d,t*.0022+.002),lat,-.0060*t);return[mas(c,N,.0052*(1-t*t)+.0008),N]}),pe,{f:()=>[U1,0,1.05]})}
   else{const w=at==='cuero'?.74:.66,T_=[0,.2,.45,.72,1].map(t=>{const a=a0+.16+.62*ss(0,.7,t),P_=ra_(t,.9),fu=cl((P_[0]-x1+.004)/.02);return[t?P_:mas(p,N,.0009),un([.8*fu,cos(a),sin(a)])]});cinta(q,T_,pe,{f:u=>[U1,-.2*moja,w*(1-.35*u*u)]});cinta(q,[-1,-.4,.4,1].map(t=>[mas(mas(mas(p,d,.001),lat,-.009*t),N,.0042*(1-t*t)+.0014),N]),pe,{f:()=>[[.92,.92,.92],-.2*moja,.62]})}}
- if(o.te>0)tea(q,o,Q,F,D,quema);
+ if(o.te>.05)tea(q,o,Q,F,D,quema);else if(o.te>0)D.punta=D.filo=D.junta=[Q.x1,0,0];/* [obra] te de .01: el palo ya cogido como antorcha, aún sin tela */
  return{q,D}};
 // ---------------------------------------------------------------- la antorcha: tela liada, con brea o sin ella, entera o comida por el fuego
 /** cuánto palo tapa la tela: [de, a] */
@@ -251,24 +251,24 @@ const brea=(i,{q:me=1}={})=>{const q=masa(),s=mod(i,2)*4+3,n=15,r=az(s),bo=Array
  // la pella: brillante, con un pegote estirado y la marca del palo
  q.capa(PIE);const e=lp(.45,1,cl(me)),H=.0185*e,m=15;q.red(m,5,(u,v,j,k)=>{const a=u*P2,x=[1,.90,.68,.42,.18,0][k],ra=.036*sqrt(e)*(1+.14*sin(a*2+s)+.08*sin(a*3+s*2)),y=t-.001+al(ra*x/R)*(x>.8?1:.6)+H*[.0,.46,.82,.98,1.0,.94][k]*(1+.14*sin(a*2+x*4+s))-.0065*exp(-(((x*cos(a)-.15)/.20)**2+((x*sin(a)+.1)/.55)**2));return[[cos(a)*ra*x*1.04-.004,y,sin(a)*ra*x*.94],[u*.9+.1*s,x*.3],osc(BREA,.85+.5*rz(j,k)),[0,-.13+.10*fb(a*2,x*4,2),0]]});
  return q.posa(.0008)};
-const sueltoPalo=(m,i,{fin='roto',L=null}={})=>{const V=cual(m,i),q=masa(),l=L||V.L,F=forma(V,{x0:-l/2,L:l,xh:l*.62,pun:fin==='punta'?.075:0});palo(q,F,{l:m==='vara'?8:10,fin,paso:m==='vara'?.150:.072,sombra:fin==='punta'?(x)=>1+.55*ss(l/2-.085,l/2-.06,x):null});return q};
+const sueltoPalo=(m,i,{fin='roto',L=null,pun=.075}={})=>{const V=cual(m,i),q=masa(),l=L||V.L,F=forma(V,{x0:-l/2,L:l,xh:l*.62,pun:fin==='punta'?pun:0});palo(q,F,{l:m==='vara'?8:10,fin,paso:m==='vara'?.150:.072,sombra:fin==='punta'?(x)=>1+.55*ss(l/2-.085,l/2-.06,x):null});return q};
 
 const HACE={rama:(i)=>sueltoPalo('rama',i).posa(),vara:i=>sueltoPalo('vara',i).posa(),arpon:i=>sueltoPalo('rama',i,{fin:'punta'}).posa(),pedernal,canto,lasca:(i,o)=>{const q=lasca(o.gr??.4,o.filo??1,i),m=masa();m.junta(q,p=>[p[0]-.052,p[1],p[2]]);return m.posa(.0004)},
  hueso:(i,o)=>{const q=hueso(i,o.filo??1),m=masa(),L=q.dat.L;m.junta(q,p=>[p[0]-L*.5,p[1],p[2]]);return m.posa(.0006)},clavo:(i,o)=>{const q=clavo(i,o.filo??1),m=masa(),L=q.dat.L,t=.055;m.junta(q,p=>[(p[0]-L*.5),p[1]-(p[0]-.02)*t,p[2]]);return m.posa(.0006)},
  cuerda,cuero,correa,tira,tela,brea};
 const MONT=/^(hacha|lanza|antorcha)$/;
 // lo que cambia la forma, a escalones: así no se vuelve a cocer por nada
-const ra=(x,n)=>round((x||0)*n)/n,seña=(o,i,qe)=>[o.m,o.c,ra(o.gr,20),o.pos,o.at,ra(o.vu,24),ra(o.ti,16),ra(o.moja,5),ra(o.filo,8),ra(o.juego,10),ra(o.te,2),ra(o.br,5),ra(qe,6),i].join();
+const ra=(x,n)=>round((x||0)*n)/n,seña=(o,i,qe)=>[o.m,o.c,ra(o.gr,20),o.pos,o.at,ra(o.vu,24),ra(o.ti,16),ra(o.moja,5),ra(o.filo,8),ra(o.juego,10),ra(o.te,2)+(o.te>0?'t':''),ra(o.br,5),ra(qe,6),i].join();
 const DEF={m:'rama',c:null,gr:.4,pos:null,at:null,vu:0,ti:0,moja:0,filo:1,juego:0,te:0,br:0,luz:0};
 export function piezas(M,pi){const G=new Map(),VI=new Set(),gS=new T.PlaneGeometry(1,1).rotateX(-PI/2),gA=new T.RingGeometry(.4,1.6,24,1).rotateX(-PI/2);{const u=gA.attributes.uv;for(let i=0;i<u.count;i++)u.setXY(i,i<25?0:1,.5)}
  const malla=g=>{const a=new T.Mesh(g,pi.mat);a.castShadow=a.receiveShadow=true;return a},tri=g=>g.index.count/3,guarda=(k,f)=>{let g=G.get(k);if(!g)G.set(k,g=f().geo());return g};
  const som=(g,k,q)=>{if(k==='cuerda'||k==='correa'){/* lo que es un aro pesa en aro */const a=new T.Mesh(gA,pi.sombra),r=k==='cuerda'?lp(.074,.094,cl((q??6)/6)):.043;a.scale.set(r*1.03,1,r);a.position.y=.0014;return a}const b=g.boundingBox,a=new T.Mesh(gS,pi.sombra),w=b.max.x-b.min.x,d=b.max.z-b.min.z;a.scale.set(w*1.18+.03,1,d*1.35+.05);a.position.set((b.min.x+b.max.x)/2,.0014,(b.min.z+b.max.z)/2);return a};
  const PZ={mat:pi.mat,tiene:k=>k in HACE||MONT.test(k),
-  haz(k,i=0,o=null){o=o||{};const g_=new T.Group();g_.userData.k=k;let a,tr,s=o.sombra!==false;
+  haz(k,i=0,o=null){o=o||{};i=o.vi??i;/* vi = cuál es: la misma rama, suelta o montada */const g_=new T.Group();g_.userData.k=k;let a,tr,s=o.sombra!==false;
    if(MONT.test(k)||o.m&&(o.c||o.te>0)){const ob=o.m?o:{...DEF,...(k==='antorcha'?{te:8,luz:120}:{c:'lasca',gr:.5,pos:k==='hacha'?'cruz':'punta',at:'cuerda',vu:6,ti:.6})},h=PZ.monta(ob,i);// tumbada: el hacha cae de lado, con la hoja plana en el suelo
     const e=h.o,cr=ob.c&&ob.pos==='cruz';if(cr)e.rotation.x=PI/2;const b=new T.Box3().setFromObject(e);e.position.set(-(b.min.x+b.max.x)/2,-b.min.y-.001,-(b.min.z+b.max.z)/2);g_.add(e);tr=h.tr;g_.userData.monta=h;if(s){b.translate(e.position);const x=som({boundingBox:b});g_.add(x);g_.userData.som=x}return{o:g_,k,tr,pinta:h.pinta,fuera:h.fuera}}
    if(!(k in HACE))return null;const q=o.q===undefined?null:ra(o.q,k==='cuerda'?4:5),op={...(q===null?{}:{q}),...(o.gr===undefined?{}:{gr:ra(o.gr,12)}),...(o.filo===undefined?{}:{filo:ra(o.filo,6)}),...(o.nucleo===undefined?{}:{nucleo:ra(o.nucleo,4)})},n=/rama|arpon|pedernal|canto|lasca|hueso|clavo|cuerda/.test(k)?mod(i,3):mod(i,2),g=guarda(k+n+JSON.stringify(op),()=>HACE[k](n,op));a=malla(g);g_.add(a);tr=tri(g);if(s){const x=som(g,k,op.q);g_.add(x);g_.userData.som=x}return{o:g_,k,tr}},
-  monta(obra,i=0){const o=new T.Group(),a=malla(new T.BufferGeometry()),H={o,tr:0,punta:[0,0,0],junta:[0,0,0],filo:[0,0,0],malla:a};let se=null,D=null,P0,N0,ba=0;o.add(a);o.userData.k='obra';const R=new T.Matrix4(),v=new T.Vector3(),E=new T.Euler();
+  monta(obra,i=0){i=obra.vi??i;const o=new T.Group(),a=malla(new T.BufferGeometry()),H={o,tr:0,punta:[0,0,0],junta:[0,0,0],filo:[0,0,0],malla:a};let se=null,D=null,P0,N0,ba=0;o.add(a);o.userData.k='obra';const R=new T.Matrix4(),v=new T.Vector3(),E=new T.Euler();
    // la cabeza que baila: se mueven sus vértices, no se crea nada
    const mueve=(b,ju)=>{if(!D.cab)return;const A=a.geometry.attributes,[i0,i1]=D.cab,cr=D.Q.cr,x=D.piv,am=.035+.16*ju;E.set(cr?.35*b*am:0,cr?0:b*am*.8,cr?b*am-.05*ju:-.10*ju+b*am*.5);R.makeRotationFromEuler(E);const P=A.position.array,N=A.normal.array;for(let k=i0;k<i1;k++){const q=k*3,e=(k-i0)*3;v.set(P0[e]-x[0],P0[e+1]-x[1],P0[e+2]-x[2]).applyMatrix4(R);P[q]=v.x+x[0];P[q+1]=v.y+x[1];P[q+2]=v.z+x[2];v.set(N0[e],N0[e+1],N0[e+2]).applyMatrix4(R);N[q]=v.x;N[q+1]=v.y;N[q+2]=v.z}for(const t of[A.position,A.normal]){t.clearUpdateRanges();t.addUpdateRange(i0*3,(i1-i0)*3);t.needsUpdate=true}ba=b};
    H.pinta=(ob,{baila=0,quema}={})=>{const q={...DEF,...ob},qe=quema??ob.quema??0,s=seña(q,i,qe);let nu=false;if(s!==se){se=s;const c=cuece(q,i,{quema:qe}),g=c.q.geo();a.geometry.dispose();a.geometry=g;D=c.D;H.tr=tri(g);H.punta=D.punta;H.junta=D.junta;H.filo=D.filo;if(D.cab){const[i0,i1]=D.cab;P0=g.attributes.position.array.slice(i0*3,i1*3);N0=g.attributes.normal.array.slice(i0*3,i1*3);g.boundingSphere.radius+=.02}nu=true}
@@ -276,8 +276,10 @@ export function piezas(M,pi){const G=new Map(),VI=new Set(),gS=new T.PlaneGeomet
    H.fuera=()=>{VI.delete(H);o.removeFromParent();a.geometry.dispose()};VI.add(H);return H.pinta(obra)},
   palo(i=0,largo=null){const m=largo>1?'vara':'rama',L=largo||undefined,g=guarda('p'+m+mod(i,m==='vara'?2:3)+(L||''),()=>sueltoPalo(m,i,{L}));const o=new T.Group();o.add(malla(g));return{o,tr:tri(g)}},
   cabeza(c,{gr=.4,i=0,filo=1}={}){const g=guarda('c'+c+mod(i,3)+ra(gr,12)+ra(filo,6),()=>{const q=cabezaDe({c,gr,filo,ic:i}),m=masa(),L=q.dat.L;m.junta(q,p=>[p[0]-L/2,p[1],p[2]]);return m}),o=new T.Group();o.add(malla(g));return{o,tr:tri(g)}},
-  junta(obra,i=0){const q={...DEF,...obra},Q=planta(q,i),C=camino(q,Q,q.at||'cuerda');return{R:[Q.ry,Q.rz],x0:C.x0,paso:C.paso,y0:C.y0,r:C.r,en:C.en}},
-  largo(obra,i=0){const Q=planta({...DEF,...obra},i);return[Q.x0,Q.x1]},
+  junta(obra,i=0){i=obra.vi??i;const q={...DEF,...obra},Q=planta(q,i),C=camino(q,Q,q.at||'cuerda');return{R:[Q.ry,Q.rz],x0:C.x0,paso:C.paso,y0:C.y0,r:C.r,en:C.en}},
+  largo(obra,i=0){i=obra.vi??i;const Q=planta({...DEF,...obra},i);return[Q.x0,Q.x1]},
+  /** dónde se asienta la cabeza suelta de PZ.cabeza en esa obra (con su c y su pos): una matriz, en los ejes del mango */asiento(obra,i=0){i=obra.vi??i;const q={...DEF,...obra},S=sitio(q,planta(q,i)),l=cabezaDe(q).dat.L/2,f=(x,y,z)=>new T.Vector3(...S.va([x+l,y,z])),o=f(0,0,0),e=.01,X=f(e,0,0).sub(o).normalize(),Z=f(0,0,e).sub(o).normalize();return new T.Matrix4().makeBasis(X,new T.Vector3().crossVectors(Z,X),Z).setPosition(o)},
+  /** un palo a medio afilar, centrado: p de 0 a 1. Y dónde le acaba la punta */punta(m,i,p){const n=round(cl(p)*6),L=cual(m,i).L,g=guarda('af'+m+mod(i,m==='vara'?2:3)+n,()=>sueltoPalo(m,i,n?{fin:'punta',pun:.012+.063*n/6}:{}));const o=new T.Group();o.add(malla(g));return{o,tr:tri(g),L,n}},
   viva(at='cuerda',N=240){const pe=PERF[at],L=pe.L,w=L.length,n=(N+1)*w,g=new T.BufferGeometry(),A={};for(const[k,m]of[['position',3],['normal',3],['color',3],['aU',3],['aM',4]]){A[k]=new Float32Array(n*m);g.setAttribute(k,new T.BufferAttribute(A[k],m).setUsage(T.DynamicDrawUsage))}const I=[];for(let i=0;i<N;i++)for(let j=0;j<w-1;j++){const a=i*w+j,d=a+w;I.push(a,a+1,d,a+1,d+1,d)}g.setIndex(I);const o=malla(g);o.frustumCulled=false;g.setDrawRange(0,0);
    // la normal de cada raya de la cinta, una vez: hacia fuera y hacia el lado
    const NP=L.map(([a,h],j)=>{const p=L[max(0,j-1)],s=L[min(w-1,j+1)],x=-(s[1]-p[1]),y=s[0]-p[0],l=hypot(x,y)||1;return at==='cuerda'?[a/pe.r,h/pe.r]:[x/l,y/l]});for(let i=0;i<=N;i++)for(let j=0;j<w;j++){const k=i*w+j;A.aM.set([pe.k,...pe.m],k*4)}

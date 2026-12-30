@@ -40,7 +40,7 @@ export function reparte({sitios,semilla=1,desde=[0,0],charca=null,que=DIA,obra=f
  return L}
 /** Lo que va en metros: lo que mide entera y lo que mide esta. Sin q, entera */
 export const mideQ=o=>o.q??GASTA.largo[o.k]??1;
-const EN_Q=k=>k in GASTA.largo||k==='brea',ENTERA=k=>GASTA.largo[k]??1,r4=v=>round(v*1e6)/1e6,DATOS=['q','gr','filo','nu','m','o'],BALSA=3;/* metros de cuerda que pide la balsa */
+const EN_Q=k=>k in GASTA.largo||k==='brea',ENTERA=k=>GASTA.largo[k]??1,r4=v=>round(v*1e6)/1e6,DATOS=['q','gr','filo','nu','m','o','vi'],CUAL=o=>o.vi??o.i%6,/* cuál de las ramas o de las lascas es: viaja con ella al montarla y al deshacerla */BALSA=3;/* metros de cuerda que pide la balsa */
 // cuánta materia es: la tira es un tercio de tela y la correa un tercio de cuero
 const PARTE={tira:['tela',1/RASGA.tela[1]],correa:['cuero',1/RASGA.cuero[1]]},suma=(m,k,n)=>{const[a,b]=PARTE[k]||[k,1];m[a]=r4((m[a]||0)+n*b)};
 /** La bolsa. Cada cosa es {k,i}: qué es y su número, que no se repite. En coge, quita, come… vale el número o el nombre.
@@ -54,7 +54,7 @@ export function bolsa({semilla=1,E={}}={}){E.bolsa??=[];E.bolsaN??=E.bolsa.reduc
   // en la loma, el último palo es para el fuego: sin fuego no se sale de la tarde
   ultimo=(k,n=1)=>E.en==='tarde'&&!E.fuegoDia&&k==='rama'&&!B.hay('haz')&&B.cuantas('rama')-n<1,
   // la cosa se llama por lo que es ahora
-  dice=(o,b)=>{o.k=nombre(b);if(clase(b)==='palo')delete o.o;else o.o=b;return o};
+  dice=(o,b)=>{o.k=nombre(b);if(clase(b)==='palo'){delete o.o;if(b.vi!==undefined)o.vi=b.vi}else o.o=b;return o};
  const B={E,semilla,get lista(){return E.bolsa},da,hay:q=>!!da(q),cuantas:k=>E.bolsa.reduce((n,o)=>n+(o.k===k),0),
   /** la mete y devuelve su número. d = lo que lleve de más: {q,gr,filo,nu,o} */coge:(k,d)=>COSAS[k]?pon(k,typeof d==='object'?d:null)?.i||0:0,
   quita:q=>{const o=da(q);return o?fuera(o):null},
@@ -72,16 +72,16 @@ export function bolsa({semilla=1,E={}}={}){E.bolsa??=[];E.bolsaN??=E.bolsa.reduc
   /** las junta: {k,i,gasta}, o null y todo se queda como estaba */
   junta(a,b){const r=B.puede(a,b);if(!r)return null;const G=r.gasta.map(da),q=k=>r4(G.reduce((n,o)=>n+(o.k===k?mideQ(o):0),0));/* lo que no iba entero se apunta */const d=HECHAS[r.k].cuerda&&q('cuerda')!==ENTERA('cuerda')?{q:q('cuerda')}:HECHAS[r.k].tela&&q('tela')!==ENTERA('tela')?{o:vuelta(nueva(),'tela',99,q('tela')).o}:null;for(const o of G)fuera(o);return{...r,i:mete(r.k,d).i}},
   // ---- con las manos ----
-  /** la obra viva de una cosa (para atarla y apretarla con oficio.js), o null. Un palo suelto da una nueva, sin apuntarla */obra(q){const o=da(q);if(!o)return null;if(!o.o&&COSAS[o.k]&&/^(hacha|lanza|antorcha)$/.test(o.k))o.o=obraDe(o);return obraDe(o)},
+  /** la obra viva de una cosa (para atarla y apretarla con oficio.js), o null. Un palo suelto da una nueva, sin apuntarla */obra(q){const o=da(q);if(!o)return null;if(!o.o&&COSAS[o.k]&&/^(hacha|lanza|antorcha)$/.test(o.k))o.o=obraDe(o);const b=obraDe(o);if(b&&b.vi===undefined)b.vi=CUAL(o);return b},
   /** palo + cabeza (da igual el orden), en la punta o cruzada: gasta las dos → {i, por}. i = 0 si no se deja, y por dice por qué: 'resbala', 'fuego' (el último palo de la tarde), 'nada' */
-  arma(a,b,pos='punta'){let p=da(a),q=da(b);if(p&&q&&/^(rama|vara)$/.test(q.k))[p,q]=[q,p];if(!p||!q||p===q||!/^(rama|vara)$/.test(p.k))return{i:0,por:'nada'};if(ultimo(p.k))return{i:0,por:'fuego'};const o=nueva(p.k),r=pone(o,q,pos);if(!r.ok)return{i:0,por:r.por};fuera(p);fuera(q);return{i:mete(nombre(o),{o}).i,por:null}},
+  arma(a,b,pos='punta'){let p=da(a),q=da(b);if(p&&q&&/^(rama|vara)$/.test(q.k))[p,q]=[q,p];if(!p||!q||p===q||!/^(rama|vara)$/.test(p.k))return{i:0,por:'nada'};if(ultimo(p.k))return{i:0,por:'fuego'};const o=nueva(p.k),r=pone(o,q,pos);o.vi=CUAL(p);o.ic=CUAL(q)%3;if(!r.ok)return{i:0,por:r.por};fuera(p);fuera(q);return{i:mete(nombre(o),{o}).i,por:null}},
   /** dv vueltas de con (número o nombre: cuerda, correa, tira, tela) alrededor de q, que puede ser un palo limpio si es tela: sale del rollo, y con dv negativo vuelve (con da igual). → {gasto, tope} como en oficio.vuelta. El número de q no cambia; su nombre puede que sí */
   lia(q,con,dv=1){const p=da(q),r=da(con),o=p&&B.obra(p.i);if(!o||!o.te&&!o.c&&dv>0&&ultimo(p.k))return{gasto:0,tope:'nada'};if(dv>0&&!r)return{gasto:0,tope:'cabo'};if(r?.k==='cuero'&&dv>0)return{gasto:0,tope:'nada'};/* el cuero, antes, en correas *//* al deshacer vuelve lo que lleva, aunque el rollo ya no esté */const k=dv>0?r.k:!o.c?'tela':o.at==='cuero'?'correa':o.at||'nada';const br=o.br,s=vuelta(o,k,dv,dv>0?mideQ(r):Infinity);if(br&&!o.te)vuelve('brea',br);if(s.gasto>0)saca(r,s.gasto);else if(s.gasto<0)vuelve(k,-s.gasto);if(s.gasto)dice(p,o);return{gasto:s.gasto,tope:s.tope}},
-  /** la brea, a la antorcha: devuelve cuánta ha entrado */unta(q,brea='brea'){const p=da(q),b=da(brea);const o=p&&B.obra(p.i);if(!o||b?.k!=='brea')return 0;const n=unta(o,mideQ(b));if(n)saca(b,n);return n},
+  /** la brea, a la antorcha (como mucho, max de una vez): devuelve cuánta ha entrado */unta(q,brea='brea',max_=1){const p=da(q),b=da(brea);const o=p&&B.obra(p.i);if(!o||b?.k!=='brea')return 0;const n=unta(o,min(max_,mideQ(b)));if(n)saca(b,n);return n},
   /** un golpe del canto en el pedernal: la lasca que salte, a la bolsa → {i, lasca, nucleo, por}. El pedernal nunca se acaba */
   talla(q='pedernal',g={}){const p=da(q);if(p?.k!=='pedernal')return null;const r=talla({...g,nucleo:p.nu??1});if(r.nucleo!==(p.nu??1))p.nu=r.nucleo;return{i:r.lasca?mete('lasca',r.lasca).i:0,...r}},
   /** la tela, en tiras; el cuero, en correas. Los números de lo que sale */rasga(q){const p=da(q),R=RASGA[p?.k];if(!R)return[];let m=mideQ(p)/ENTERA(p.k)*R[1]*ENTERA(R[0]);const L=new Set;fuera(p);while(m>1e-4){const n=min(m,ENTERA(R[0]));L.add(vuelve(R[0],n)?.i);m-=n}return[...L].filter(Boolean)},
-  /** afilar un palo con el pedernal o una lasca: el arpón. Su número, o 0. Con una vara, más largo */afila(a,b){let p=da(a),q=da(b);if(p&&q&&/^(rama|vara)$/.test(q.k))[p,q]=[q,p];if(!p||!/^(rama|vara)$/.test(p.k)||!/^(pedernal|lasca)$/.test(q?.k)||B.hay('arpon')||ultimo(p.k))return 0;fuera(p);return mete('arpon',p.k==='vara'?{m:'vara'}:null).i},
+  /** afilar un palo con el pedernal o una lasca: el arpón. Su número, o 0. Con una vara, más largo */afila(a,b){let p=da(a),q=da(b);if(p&&q&&/^(rama|vara)$/.test(q.k))[p,q]=[q,p];if(!p||!/^(rama|vara)$/.test(p.k)||!/^(pedernal|lasca)$/.test(q?.k)||B.hay('arpon')||ultimo(p.k))return 0;fuera(p);return mete('arpon',{vi:CUAL(p),...(p.k==='vara'?{m:'vara'}:{})}).i},
   /** un golpe con lo que lleva: lo mismo que oficio.golpe. Lo que salta (cae) queda fuera de la bolsa, para ir a por ello y cogerlo con coge(k,cosa) */golpea(q,g){const p=da(q),o=p&&B.obra(p.i);if(!o)return null;const r=golpe(o,g);dice(p,o);return r},
   /** la deshace: los números de lo que vuelve, el palo el primero */desmonta(q){const p=da(q),o=p&&B.obra(p.i);if(!o||clase(o)==='palo')return[];const L=desmonta(o);fuera(p);return[...new Set(L.map(c=>pon(c.k,c)?.i))].filter(Boolean)},
   /** al recoger la capa, lo que no se ató se suelta */recoge(){for(const o of[...E.bolsa])if(o.o&&clase(o.o)==='desnudo')B.desmonta(o.i)},
