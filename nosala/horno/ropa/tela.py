@@ -60,9 +60,9 @@ def envuelve(Pp,ys,dy,q=1.):
         x=R[i];ok=~np.isnan(x)
         if ok.sum()>3:R[i]=np.interp(np.arange(-nT,2*nT),np.where(np.tile(ok,3))[0]-nT,np.tile(x,3)[np.tile(ok,3)])[nT:2*nT]
     return R
-ys=np.linspace(1.062,.690,15);cint=gf(envuelve(Q[ba],[CIN],.02,.5)[0],3,mode='wrap');cu_=PB[(np.abs(PB[:,1]-.85)<.32)&(np.abs(PB[:,0]-cx)<.30)&(WS[:,[i for i,h in enumerate(hu) if h.startswith(('wrist','lowerarm','upperarm'))]].sum(1)<.1)];R=envuelve(cu_,ys,.022,1.);R=np.maximum.accumulate(g2(R,(1.0,2.5),mode=('nearest','wrap')),0)
-u=(1.062-ys)/(1.062-.690);f=np.array([pl(Th,.5*v) for v in u]);Rr=np.maximum(cint*(1+.10*ss(0,.25,u))[:,None],R+.012+(.052*u**1.2)[:,None]);Rr=g2(Rr,(1.3,2.5),mode=('nearest','wrap'));Rr[0]=cint;Rr=Rr+f*(.004+.030*u**.8)[:,None]
-S=np.stack([cx+Rr*np.cos(Th),np.repeat(ys[:,None],nT,1)+(u**3)[:,None]*(.010*np.sin(3*Th+.6)+.012*np.sin(2*Th-1.)+.012*f*2+.003*np.sin(31*Th)+.062*np.exp(-(((Th-.95+np.pi)%(2*np.pi)-np.pi)/.10)**2)+.040*np.exp(-(((Th+2.3+np.pi)%(2*np.pi)-np.pi)/.07)**2)),cz+Rr*np.sin(Th)],2).reshape(-1,3)
+ys=np.linspace(1.062,.664,16);cint=gf(envuelve(Q[ba],[CIN],.02,.5)[0],3,mode='wrap');cu_=PB[(np.abs(PB[:,1]-.85)<.32)&(np.abs(PB[:,0]-cx)<.30)&(WS[:,[i for i,h in enumerate(hu) if h.startswith(('wrist','lowerarm','upperarm'))]].sum(1)<.1)];R=envuelve(cu_,ys,.022,1.);R=np.maximum.accumulate(g2(R,(1.0,2.5),mode=('nearest','wrap')),0)
+u=(1.062-ys)/(1.062-.664);f=np.array([pl(Th,.5*v) for v in u]);Rr=np.maximum(cint*(1+.10*ss(0,.25,u))[:,None],R+.012+(.052*u**1.2)[:,None]);Rr=g2(Rr,(1.3,2.5),mode=('nearest','wrap'));Rr[0]=cint;Rr=Rr+f*(.004+.023*u**.8)[:,None]
+S=np.stack([cx+Rr*np.cos(Th),np.repeat(ys[:,None],nT,1)+(u**3)[:,None]*(.010*np.sin(3*Th+.6)+.012*np.sin(2*Th-1.)+.005*f*2+.0015*np.sin(31*Th)+.062*np.exp(-(((Th-.95+np.pi)%(2*np.pi)-np.pi)/.10)**2)+.040*np.exp(-(((Th+2.3+np.pi)%(2*np.pi)-np.pi)/.07)**2)),cz+Rr*np.sin(Th)],2).reshape(-1,3)
 def malla_t(nf,nt,o=0):
     i,j=np.meshgrid(np.arange(nf-1),np.arange(nt),indexing='ij');a=i*nt+j;b_=i*nt+(j+1)%nt;c=a+nt;d=b_+nt;return np.vstack([np.stack([a,b_,c],-1).reshape(-1,3),np.stack([b_,d,c],-1).reshape(-1,3)])+o
 def pesos(X,Ps,Wss,K=24,s=.03):
