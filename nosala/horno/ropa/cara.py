@@ -57,7 +57,7 @@ def cic(a,b,w,k=.75):
     a,b=np.array(a,float),np.array(b,float);d=b-a;L=np.linalg.norm(d);d/=L;s=(xs-a[0])*d[0]+(y-a[1])*d[1];t=(xs-a[0])*-d[1]+(y-a[1])*d[0]+.7*np.sin(s*.45)+wa*.12;f=ss(-1,4,s)*ss(L+1,L-4,s)*fre*(.5+.5*ro(60));g=np.exp(-(t/w)**2)*f;mez([.31,.185,.145],g*k);por([1.05,.80,.80],np.exp(-(t/(w*3))**2)*f*.35);H-=(.22*g).astype(np.float32)
 cic([27,6],[36,31],1.0,.55);cic([-50,-14],[-33,-29],.75,.38)
 # ---- por dónde crece el pelo: el cuero y la sombra de la barba, con cañones ----
-cañ=ss(.45,.72,rui(X,1050,12));PE=np.array([.032,.0195,.0135]);por([.70,.76,.86],bar*.55);mez(PE*.85,pel*(.95+.04*cañ));R=np.maximum(R,.86*pel);mez(PE*1.2,np.maximum(0,np.maximum(bar**1.35*(.52+.34*cañ)*(.82+.18*ro(38)),cej*(.46+.40*cañ))));H+=(.07*bar*cañ).astype(np.float32)
+cañ=ss(.45,.72,rui(X,1050,12));PE=np.array([.032,.0195,.0135]);por([.70,.76,.86],bar*.55);mez(PE*.85,pel*(.95+.04*cañ));R=np.maximum(R,.86*pel);mez(PE*1.2,np.maximum(0,np.maximum(bar**1.35*(.52+.34*cañ)*(.82+.18*ro(38)),cej*(.64+.32*cañ))));H+=(.07*bar*cañ).astype(np.float32)
 # ---- sal seca: muy poca, en grumos pequeños, donde se evapora el agua (ceja, sien, borde de la barba, clavícula) ----
 sa=ss(.60,.74,fbm(X,95,70))*ss(.52,.78,rui(X,700,71))*(.25+.5*np.exp(-((y-24)/7)**2)+.4*np.exp(-((y+48)/7)**2)*(ax>30)+.35*ss(-150,-190,y))*(1-pel);mez([.42,.34,.27],sa*.45);R+=.2*sa
 # ---- brillo: grasa en nariz, frente y mentón; mate en la barba y el cuello ----
