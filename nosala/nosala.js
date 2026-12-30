@@ -20,11 +20,12 @@ const carga=async()=>{let a=null,b=null;try{a=JSON.parse(localStorage.getItem(LL
 const letra=(i,t,ms)=>{const d=$(i);clearTimeout(d.r);if(!t){d.classList.remove('ve');return}d.textContent=t;d.classList.add('ve');d.r=setTimeout(()=>d.classList.remove('ve'),ms)};let tp=0;
 // relámpagos suaves: para quien le molesten o le hagan daño. Se elige en la portada o en la pausa, y se recuerda
 let suave=matchMedia('(prefers-reduced-motion:reduce)').matches;try{const v=localStorage.getItem('nosala-suave');if(v)suave=v==='1'}catch{}const reL=document.querySelectorAll('.re'),reT=()=>reL.forEach(b=>{b.textContent='Relámpagos suaves: '+(suave?'sí':'no');b.setAttribute('aria-pressed',suave)});for(const b of reL)b.onclick=()=>{suave=!suave;try{localStorage.setItem('nosala-suave',suave?'1':'0')}catch{}reT()};reT();
-const ctx={dedo,movil,vibra,lee,suave:()=>suave,so:null,M:null,E:null,di:(t,ms=5200)=>letra('dice',t,ms),voz:(t,ms=2600)=>letra('voz',t,ms),T:(a,b)=>dedo?a:b,guarda,/** hace f dentro de un rato, si para entonces no se ha salido del capítulo */luego(ms,f){const y=turno;setTimeout(()=>{if(y===turno)f()},ms)},
+const ctx={dedo,movil,vibra,lee,suave:()=>suave,so:null,M:null,E:null,di:(t,ms=5200)=>{ctx._va=null;letra('dice',t,ms)},voz:(t,ms=2600)=>letra('voz',t,ms),T:(a,b)=>dedo?a:b,guarda,/** hace f dentro de un rato, si para entonces no se ha salido del capítulo */luego(ms,f){const y=turno;setTimeout(()=>{if(y===turno)f()},ms)},
  // cada cosa se explica una vez, y cuando hace falta
  sabe:k=>!!E.visto[(dedo?'d_':'t_')+k],
  // (lo que se aprende con los dedos no vale para el teclado)
- pista(k,a,b=a){const c=(dedo?'d_':'t_')+k;if(E.visto[c]||tp>0)return false;E.visto[c]=1;ctx.di(ctx.T(a,b),5400);tp=6.6;return true},calla(s=5){tp=max(tp,s)},
+ // vale: mientras siga siendo verdad. En cuanto deja de serlo (ya te has agachado, ya estás echado), la frase se quita
+ pista(k,a,b=a,vale=null){const c=(dedo?'d_':'t_')+k;if(E.visto[c]||tp>0)return false;E.visto[c]=1;ctx.di(ctx.T(a,b),5400);ctx._va=vale;tp=6.6;return true},calla(s=5){tp=max(tp,s)},
  tel(v,s=.9){const t=$('tel');t.style.transition=s?`opacity ${s}s`:'none';t.classList.toggle('no',!v)},vig(v){v=v.toFixed(2);if(v!==ctx._v)$('vig').style.opacity=ctx._v=v},san(){ve('san',1);setTimeout(()=>ve('san',0),90);vibra([70,40,110])},punto(v){if(v!==ctx._p)ve('pun',ctx._p=v)},
  /** letrero del final de un capítulo; al tocar, hace f */
  fin(t,s,o,f){$('ft').textContent=t;$('fs').textContent=s||'';$('fo').textContent=o||'';ve('fin',1);$('fin').setAttribute('aria-hidden','false');ctx._f=null;setTimeout(()=>ctx._f=f,900)},finFuera(){ve('fin',0);$('fin').setAttribute('aria-hidden','true');ctx._f=null},
@@ -84,7 +85,7 @@ async function monta(n,o={}){quien=n;const C=CAPS[n],t0=performance.now(),de=M?1
 let fuera=false;addEventListener('blur',()=>fuera=true);for(const n of['focus','pointerdown','keydown'])addEventListener(n,()=>fuera=false,true);
 // el teléfono corta la imagen al irse a otra aplicación: se vuelve a la portada, y «Seguir» levanta el capítulo otra vez
 const corta=async()=>{vivo=0;sale=null;guarda();so?.musica?.(null);so?.pausa();TA.quita(1);$('pa').hidden=$('cre').hidden=$('otra').hidden=true;ctx.finFuera();letra('dice');letra('voz');letra('lin');mo.suelta();try{document.exitPointerLock?.()}catch{}apaga();lista(false);pantalla('inicio');$('fr').textContent='Se ha cortado la imagen.'+(E?.salto?'':' La partida está guardada.');portada()};let mal=0;
-function paso(dt,m){tp-=dt;m||=mo.mando(cap.cam?.yaw??0);const e=cap.paso(dt,m);apuntaE(e);if(cap)ico.paso(dt,m,e);return e}
+function paso(dt,m){tp-=dt;if(ctx._va&&(tp<1||!ctx._va())){if(tp>=1){ctx.di('');tp=1}ctx._va=null}m||=mo.mando(cap.cam?.yaw??0);const e=cap.paso(dt,m);apuntaE(e);if(cap)ico.paso(dt,m,e);return e}
 function cuadro(dt,m){if(!cap||!M)return[];const e=paso(dt,m),ca=!!cap?.C?.manta?.abierta;if(ca!==cuadro.ca)document.body.classList.toggle('capa',cuadro.ca=ca);if(cap&&M){if(M.porVer)K.abre(M);M.dibuja(dt,cap.foco())}return e}
 // ---------- jugar ----------
 const med=[],ff=[];let bu=0,ra=0;
