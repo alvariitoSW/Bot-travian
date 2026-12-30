@@ -1,7 +1,9 @@
 // Capítulo: la noche del Ciego. Las reglas están en ciego.js y el cuerpo en partida.js; aquí, la llegada, las pistas, lo que él dice y cómo acaba.
-import {alt,cl,ss,lp} from './terreno.js';import {partida} from './partida.js';import {oido} from './oido.js';import {Vector3,Quaternion} from 'three';
+import {alt,cl,ss,lp} from './terreno.js';import {partida} from './partida.js';import {oido} from './oido.js';import {voces} from './voces.js';import {Vector3,Quaternion} from 'three';
 const {hypot,sin,cos,atan2,PI,abs,min,max,exp}=Math,V=(x=0,y=0,z=0)=>new Vector3(x,y,z);
 export async function noche(X){const{M,so,E,di,voz,T:T_,vibra,pista,op={}}=X;let oi=null;const P=await partida(M,X.lee,{huella:(...a)=>oi?.huella(...a)});oi=so?oido(so,M,P):null;
+ // si están las voces grabadas, sustituyen a las calculadas
+ await voces(so,X.lee,{quien:['c_quien',[3,6,.55,1,.02,9]],carnero:['c_carnero',[2,6,.55,1,.02,9]],tuno:['c_tuno',[4,6,.55,1,.02,10]],nadie_e:['c_nadie',[3,6,.55,1,.02,10]],nadie:['s_nadie',[-4,3,.8,0,.01,9]]});
  // ---------- la llegada: el árbol y él; después, tú junto al fuego ----------
  const DA=5.2,DB=4.6,mp=V(),mq=new Quaternion();let intro=0,fase='juega',tfin=0,tj=0,pre=-99,porque='',ojo=0,vg=0,sP=false,ap=false,uk=0;
  function plano(t){const c=M.cam,A=P.N.arco,v=c.aspect<1;mp.copy(c.position);mq.copy(c.quaternion);
