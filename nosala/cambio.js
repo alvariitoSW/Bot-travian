@@ -7,12 +7,12 @@ const {min,max,floor,abs}=Math,ahora=()=>performance.now(),dib=o=>o.isMesh||o.is
 // ---- de quién es cada cosa que hay en la tarjeta: three.js pide que le avisen cuando se tire, y ahí se apunta ----
 let de=null;{const P=T.EventDispatcher.prototype,f=P.addEventListener;P.addEventListener=function(t,g){if(t==='dispose'&&de)de.add(this);return f.call(this,t,g)}}
 export const nunca=()=>Promise.resolve();nunca.ya=()=>false;nunca.a=p=>p;nunca.n=()=>{};nunca.no=true;
-export function cambio(K){const{r,U,fijos}=K,P=r.properties,hecho=new Map(),guardas=new Map(),visto=new Set(),conoce=new WeakSet();let actual=null,prox=null,sig=null,fin=0,fuera=null,den=null;
+export function cambio(K){const{r,gl,U,fijos}=K,P=r.properties,hecho=new Map(),guardas=new Map(),visto=new Set(),conoce=new WeakSet();let actual=null,prox=null,sig=null,fin=0,fuera=null,den=null;
  // ---- lo que cambia de un sitio a otro ----
  const lleva=()=>{const u={};for(const k in U){if(k==='uRes')continue;const v=U[k].value;u[k]=v?.clone&&!v.isTexture?v.clone():v}return{u,ex:r.toneMappingExposure,su:pisado(),de}},
   pone=c=>{for(const k in c.u){const v=U[k].value,n=c.u[k];if(v?.copy&&n&&!v.isTexture)v.copy(n);else U[k].value=n}r.toneMappingExposure=c.ex;usa(c.su);de=c.de},base=lleva();
- const entra=F=>{den=F;fuera=lleva();pone(F.ctx);const t=ahora();F.t+=t-F.t1;F.t0=t},sale=()=>{if(!fuera)return;const F=den,t=ahora();F.t1=t;if(t-F.t0>F.peor[0])F.peor=[Math.round(t-F.t0),F.fase];F.ctx=lleva();pone(fuera);fuera=den=null};
- const ficha=clave=>{const F={clave,de:new Set(),M:null,par:[],dibs:[],peor:[0,''],fase:'',t:ahora(),t0:0,t1:ahora(),listo:false,mal:null,fuera:false};F.ctx={...base,de:F.de};return F};
+ const entra=F=>{den=F;fuera=lleva();pone(F.ctx);const t=ahora();F.t+=t-F.t1;F.t0=t},sale=()=>{if(!fuera)return;const F=den,t=ahora();F.t1=t;if(t-F.t0>12){F.picos.push([Math.round(t-F.t0),F.fase]);F.picos.sort((a,b)=>b[0]-a[0]).length=min(5,F.picos.length)}F.ctx=lleva();pone(fuera);fuera=den=null};
+ const ficha=clave=>{const F={clave,de:new Set(),M:null,par:[],dibs:[],picos:[],vuelo:2,fase:'',t:ahora(),t0:0,t1:ahora(),listo:false,mal:null,fuera:false};F.ctx={...base,de:F.de};return F};
  /** lo que cuesta y no cambia con la hora (alturas, árbol, anillos) se hace una vez y lo usan los sitios que estén vivos a la vez: de la tarde a la noche solo cambia la luz. az: el dado, que sigue donde lo dejó */
  const una=F=>async(k,az,fn)=>{let h=hecho.get(k);if(!h){const v=await fn();hecho.set(k,h={v,s:az?.s,us:new Set()})}else if(az)az.s=h.s;h.us.add(F);return h.v};
  async function levanta(F,sitio,{cede=nunca,avisa=()=>{}}={}){await cede.a(K.trae(sitio.losas));cede.n('hojas');const s=K.escena(),M=F.M=await sitio({...K,...s,cede,una:una(F),avisa});
@@ -25,24 +25,27 @@ export function cambio(K){const{r,U,fijos}=K,P=r.properties,hecho=new Map(),guar
  /** pide el dibujante de una cosa (y el de su sombra) sin esperarlo. Devuelve los nuevos */
  function compila(o,M){const solo=x=>({traverse:f=>f(x),traverseVisible(){}}),a=r.getRenderTarget();r.compile(solo(o),M.cam,M.e);if(o.castShadow&&o.customDepthMaterial){const d=o.customDepthMaterial,m=mats(o)[0];d.side=m.shadowSide??[1,0,2][m.side];r.setRenderTarget(rtS);r.compile(solo(Object.create(o,{material:{value:d}})),M.cam,{traverseVisible:f=>M.e.traverseVisible(f),fog:null,environment:null,background:null,isScene:true});r.setRenderTarget(a)}
   const n=[];for(const p of r.info.programs)if(!conoce.has(p)){conoce.add(p);n.push(p)}return n}
- async function dibujantes(F,cede,vuelo){const M=F.M,L=[],visto=new Set(),aire=[],mira=()=>{for(let i=aire.length;i--;)if(aire[i].p.isReady()){const a=aire.splice(i,1)[0];F.dibs.push([a.n,Math.round(ahora()-a.t),a.kb])}};M.e.traverse(o=>{if(dib(o))L.push(o)});
+ async function dibujantes(F,cede){const M=F.M,L=[],visto=new Set(),aire=[],mira=()=>{for(let i=aire.length;i--;)if(aire[i].p.isReady()){const a=aire.splice(i,1)[0];F.dibs.push([a.n,Math.round(ahora()-a.t),a.kb])}};M.e.traverse(o=>{if(dib(o))L.push(o)});
   // primero lo que más tarda: así no se queda para el final
   L.sort((a,b)=>(mats(b)[0]?.fragmentShader?.length||0)-(mats(a)[0]?.fragmentShader?.length||0));
-  for(const o of L){const k=mats(o).map(m=>m.uuid).join()+(o.isInstancedMesh?'i':'');if(visto.has(k))continue;visto.add(k);for(const p of compila(o,M))aire.push({p,n:nombre(mats(o)[0]),t:ahora(),kb:Math.round(p.cacheKey.length/1e3)});mira();while(aire.length>=vuelo){await cede();mira()}if(cede.ya())await cede()}
+  for(const o of L){const k=mats(o).map(m=>m.uuid).join()+(o.isInstancedMesh?'i':'');if(visto.has(k))continue;visto.add(k);for(const p of compila(o,M))aire.push({p,n:nombre(mats(o)[0]),t:ahora(),kb:Math.round(p.cacheKey.length/1e3)});mira();while(aire.length>=F.vuelo){await cede();mira()}if(cede.ya())await cede()}
   while(aire.length){await cede();mira()}}
  // ---- el estreno: cada cosa se dibuja una vez, en una esquina de 4 × 4 puntos y antes que la imagen de verdad, que la tapa. Así sus mallas y sus hojas ya están en la tarjeta ----
  const vp=new T.Vector4();
- function porEstrenar(M){const S=new Set(),L=[],h=new Set();alcanza(M.e,h);for(const c of M.e.children){let n=0;c.traverse(o=>{if(dib(o))for(const x of[o.geometry,...mats(o)])if(x&&!S.has(x)){S.add(x);n++}});if(n)L.push(c)}for(const x of h)if(x.isTexture&&!x.isRenderTargetTexture&&!x.renderTarget&&x.image&&!P.get(x).__webglInit)L.push(x);return L}
- function estrena(F,ms){const M=F.M,t=ahora()+ms,s2=M.W?.tS2,q2=s2?.value;entra(F);if(s2)s2.value=null;/* la sombra del bicho aún no se ha hecho nunca */F.fase='estreno';r.getViewport(vp);r.setViewport(0,0,4,4);r.setScissor(0,0,4,4);r.setScissorTest(true);do{const o=F.pend.pop();if(!o)break;if(o.isTexture){r.initTexture(o);continue}
-   const v=M.e.children.map(c=>c.visible),d=[];for(const c of M.e.children)c.visible=c===o||c.isLight&&c.visible;o.visible=true;o.traverse(x=>{if(x.frustumCulled){d.push(x);x.frustumCulled=false}});try{r.render(M.e,M.cam)}catch(x){console.warn(x)}M.e.children.forEach((c,i)=>c.visible=v[i]);for(const x of d)x.frustumCulled=true}while(ahora()<t);
-  r.setScissorTest(false);r.setViewport(vp);if(s2)s2.value=q2;if(!F.pend.length){F.pend=null;F.listo=true;F.par.push(['estreno',0])}sale()}
+ // de una en una, también lo que cuelga de otra cosa (de un resto de la playa cuelgan los demás: si no, venían 165 dibujos de golpe, con su sombra)
+ function porEstrenar(M){const S=new Set(),L=[],h=new Set();alcanza(M.e,h);M.e.traverse(o=>{if(!dib(o))return;let n=0;for(const x of[o.geometry,...mats(o)])if(x&&!S.has(x)){S.add(x);n++}if(n)L.push(o)});for(const x of h)if(x.isTexture&&!x.isRenderTargetTexture&&!x.renderTarget&&x.image&&!P.get(x).__webglInit)L.push(x);return L}
+ // no se echa otra ración hasta que la tarjeta haya acabado la de antes: si no, se amontonan y el parón llega luego, junto
+ let valla=null;const cerca=()=>{if(!gl.isContextLost()&&!valla){valla=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);gl.flush()}},libre=()=>{if(!valla||gl.isContextLost())return true;if(gl.getSyncParameter(valla,gl.SYNC_STATUS)!==gl.SIGNALED)return false;gl.deleteSync(valla);valla=null;return true};
+ function estrena(F,ms){const otro=F!==actual,M=F.M,t=ahora()+ms,s2=M.W?.tS2,q2=s2?.value;if(otro)entra(F);if(s2&&otro)s2.value=null;/* la sombra del bicho aún no se ha hecho nunca */F.fase='estreno';r.getViewport(vp);r.setViewport(0,0,4,4);r.setScissor(0,0,4,4);r.setScissorTest(true);const D=[];M.e.traverse(x=>{if(dib(x)){D.push([x,x.layers.mask]);x.layers.mask=0}});do{const o=F.pend.pop();if(!o)break;if(o.isTexture){r.initTexture(o);continue}if(!otro&&!mats(o).every(listo))continue;
+   const v=[],fc=o.frustumCulled;for(const c of M.e.children)if(!c.isLight){v.push([c,c.visible]);c.visible=false}for(let q=o;q&&q!==M.e;q=q.parent){v.push([q,q.visible]);q.visible=true}o.layers.mask=1;o.frustumCulled=false;try{r.render(M.e,M.cam)}catch(x){console.warn(x)}o.layers.mask=0;o.frustumCulled=fc;while(v.length){const[q,k]=v.pop();q.visible=k}}while(ahora()<t);for(const[x,k]of D)x.layers.mask=k;
+  r.setScissorTest(false);r.setViewport(vp);if(s2)s2.value=q2;if(!F.pend.length){F.pend=null;F.listo=true}if(otro)sale();cerca()}
  // ---- preparar ----
  function abandona(){const F=prox;if(!F)return;prox=null;F.fuera=true;if(sig){const s=sig;sig=null;entra(F);s()}F.pro.then(()=>suelta(F))}
  /** empieza a hacer un sitio. atrezo: [M=>cosa…], lo que pondrá el capítulo, para que sus dibujantes estén hechos. vuelo: cuántos dibujantes a la vez */
- function prepara(clave,sitio,{atrezo=[],vuelo=2}={}){if(prox?.clave===clave)return prox;abandona();const F=prox=ficha(clave);
+ function prepara(clave,sitio,{atrezo=[],vuelo=2}={}){if(prox?.clave===clave&&!prox.mal){prox.vuelo=max(prox.vuelo,vuelo);return prox}abandona();const F=prox=ficha(clave);F.vuelo=vuelo;
   const cede=()=>{sale();return new Promise((s,n)=>sig=()=>F.fuera?n(ADIOS):s())};cede.ya=()=>ahora()>fin;cede.a=async p=>{sale();const v=await p;await new Promise((s,n)=>{if(F.fuera)return n(ADIOS);sig=()=>F.fuera?n(ADIOS):s()});return v};cede.n=n=>{const t=ahora();F.par.push([n,Math.round(t-F.t)]);F.t=t;F.fase=n};
   F.pro=(async()=>{try{await cede();F.t=ahora();const M=await levanta(F,sitio,{cede});await cede();const g=F.falso=new T.Group();for(const f of atrezo){if(f.n&&visto.has(f.n))continue;try{const o=await f(M,cede,K.lee);for(const x of[].concat(o||[]))if(x?.isObject3D)g.add(x)}catch(x){if(x===ADIOS)throw x;console.warn('atrezo',x)}await cede()}if(g.children.length)M.e.add(g);cede.n('atrezo');
-    await dibujantes(F,cede,vuelo);cede.n('pedir dibujantes');M.e.remove(g);g.clear();F.pend=porEstrenar(M);for(const f of atrezo)if(f.n)visto.add(f.n);F.hecho=true}catch(x){if(x!==ADIOS){F.mal=x;console.error(x)}}finally{if(den===F)sale()}})();return F}
+    await dibujantes(F,cede);cede.n('pedir dibujantes');M.e.remove(g);g.clear();F.pend=porEstrenar(M);for(const f of atrezo)if(f.n)visto.add(f.n);F.hecho=true}catch(x){if(x!==ADIOS){F.mal=x;console.error(x)}}finally{if(den===F)sale()}})();return F}
  // ---- a quién llega lo que hay en una escena ----
  function alcanza(e,S){const v=x=>{if(x?.isTexture){S.add(x);if(x.renderTarget)S.add(x.renderTarget)}else if(Array.isArray(x))x.forEach(v)};e.traverse(o=>{if(o.geometry){S.add(o.geometry);for(const a of Object.values(o.geometry.attributes))S.add(a)}if(dib(o))S.add(o);if(o.shadow?.map)S.add(o.shadow.map);for(const m of[...mats(o),o.customDepthMaterial]){if(!m||S.has(m))continue;S.add(m);for(const k in m)if(m[k]?.isTexture)v(m[k]);for(const q of[m.uniforms,P.get(m).uniforms])for(const k in q||{})v(q[k]?.value)}})}
  /** suelta lo que solo usaba F: sus mallas, sus hojas y sus lienzos. Los dibujantes se quedan puestos: volver a hacerlos costaría segundos.
@@ -52,12 +55,14 @@ export function cambio(K){const{r,U,fijos}=K,P=r.properties,hecho=new Map(),guar
   for(const x of F.de){if(S.has(x)||x.isBufferGeometry&&Object.values(x.attributes).some(q=>S.has(q))){if(!fijos.has(x))hereda?.add(x);continue}
    if(x.isShaderMaterial){const q=P.get(x).programs,us=[x.uniforms,P.get(x).uniforms];let guarda=false;if(q)for(const p of q.values())if(p.usedTimes===1&&!guardas.has(p.cacheKey)){guardas.set(p.cacheKey,x);guarda=true}if(!guarda)x.dispose();if(S0.has(x))for(const u of us)if(u&&!vivas.has(u))for(const n in u)delete u[n]}
    else if(!x.isMaterial)x.dispose()}
-  de=a===F.de?null:a;F.de.clear();for(const[k,h]of hecho){h.us.delete(F);if(!h.us.size)hecho.delete(k)}if(actual===F)actual=null;F.M=null;F.ctx=null;F.falso=null}
+  de=a===F.de?null:a;F.de.clear();for(const[k,h]of hecho){h.us.delete(F);if(!h.us.size)hecho.delete(k)}if(actual===F)actual=null;F.M=null;F.ctx=null;F.falso=null;F.pend=null}
  Object.defineProperties(K,{prox:{get:()=>prox},actual:{get:()=>actual}});return Object.assign(K,{prepara,abandona,suelta,compila,listo,
   /** una ración de lo que viene, después de dibujar. Que sea lo último del cuadro */
   marcha(ms){if(!sig||fuera||!prox)return false;const s=sig;sig=null;entra(prox);fin=ahora()+ms;s();return true},
-  /** una ración del estreno, antes de dibujar la imagen de verdad */
-  antes(ms){if(prox?.pend&&!fuera)estrena(prox,ms)},
+  /** una ración del estreno, antes de dibujar la imagen de verdad: del sitio que viene o, si se entró con prisa, de lo que falte en este. Dice si ha hecho algo */
+  antes(ms){const F=prox?.pend?prox:actual?.pend?actual:null;if(!F||fuera||!libre())return false;estrena(F,ms);return true},
+  /** espera a que la tarjeta acabe lo que tiene pedido (como mucho, ms) */
+  async acaba(ms=4000){const t=ahora();libre();cerca();while(!libre()&&ahora()-t<ms)await new Promise(s=>setTimeout(s,4))},
   /** se pasa al sitio F (hecho, aunque no esté estrenado). Devuelve el que se deja, para soltarlo cuando se quiera */
   pasa(F){const v=actual;if(prox===F)prox=null;actual=F;pone(F.ctx);return v},
   /** lo que aún no tiene dibujante no se dibuja: aparece en cuanto lo tiene. Así nadie espera por una cosa que falta */

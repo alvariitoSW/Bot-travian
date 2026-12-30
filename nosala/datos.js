@@ -1,6 +1,8 @@
 // Lee lo horneado (datos/mundo.bin + datos/indice.json) y lo convierte en geometrías y movimientos.
 import * as T from 'three';
 /** guarda lo ya leído: con un solo motor, cada archivo se pide y se descomprime una vez en toda la partida. El sonido no, que ya lo guarda su mesa */
+/** si un archivo no llega, se vuelve a pedir: a los 0,4, 1,2 y 3,6 s. Un corte de un momento no tira la partida */
+export const insiste=(lee,ms=400,veces=3)=>async f=>{for(let i=0;;i++)try{return await lee(f)}catch(x){if(i>=veces)throw x;await new Promise(r=>setTimeout(r,ms*3**i))}};
 export const despensa=lee=>{const H=new Map();return async f=>{if(/\.(mp3|m4a|ogg|wav)$/.test(f))return lee(f);let p=H.get(f);if(!p){H.set(f,p=lee(f));p.catch(()=>H.delete(f))}return(await p).slice(0)}};
 const YA=new WeakMap();
 /** la isla y el soldado, o un monstruo por su nombre: mismo formato. La segunda vez que se pide, ya está */

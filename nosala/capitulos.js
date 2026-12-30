@@ -1,17 +1,18 @@
 // Los capítulos de la primera parte, en orden. donde(E) dice qué sitio es (mismo nombre, mismo sitio); sitio(calidad,E), cómo se levanta; atrezo, lo que pondrá el capítulo, para que sus dibujantes estén antes;
-// luego(E), qué viene después: se va haciendo mientras se juega este. crea, qué se juega; det, hasta dónde puede subir la hierba. «linea» se lee al entrar, encima de la imagen.
+// luego(E), qué viene después: se va haciendo mientras se juega este. crea, qué se juega; det, hasta dónde puede subir la hierba. «linea» se lee al entrar, encima de la imagen;
+// tapa, lo que se ve si hay que esperar (tapa.js), y «mientras», su frase cuando el capítulo no tiene la suya.
 import {loma} from './loma.js';import {barco} from './barco.js';import {tormenta} from './tormenta.js';import {orilla} from './cap-orilla.js';import {tarde} from './cap-tarde.js';import {noche} from './cap-noche.js';import {alba} from './cap-alba.js';import {lanza_} from './cap-lanza.js';import {soldado,cosas,fuegos,ciclope,viejo_,arcos,tela,tabla} from './atrezo.js';
 // cada vez que el mar te devuelve, la playa es otra: otro sitio, otros restos y otra luz
 const HORAS=['manana','ocaso','alba'],hora=E=>HORAS[(E?.vueltas||0)%HORAS.length],semilla=E=>1+(E?.vueltas||0);
 export const CAPS={
- tormenta:{nombre:'La tormenta',linea:'325 a. C. Una nave de Nearco, camino de Persia.',donde:()=>'barco',sitio:c=>barco({calidad:c}),atrezo:[soldado('barco')],luego:()=>'orilla',crea:tormenta},
- orilla:{nombre:'La orilla',linea:'',det:.6,donde:E=>'cala '+hora(E)+' '+semilla(E),sitio:(c,E)=>loma({calidad:c,lugar:'cala',hora:hora(E),semilla:semilla(E),fuego:true}),atrezo:[soldado('isla'),cosas,fuegos],luego:()=>'tarde',dia:true,crea:orilla},
- tarde:{nombre:'La tarde',linea:'El camino sube hasta un árbol.',donde:()=>'loma tarde',sitio:c=>loma({calidad:c,fuego:true}),atrezo:[soldado('isla'),cosas,fuegos,arcos,tela,ciclope,viejo_],luego:()=>'noche',dia:true,crea:tarde},
- noche:{nombre:'La noche',linea:'',donde:()=>'loma noche',sitio:c=>loma({calidad:c,noche:true}),atrezo:[soldado('isla'),cosas,fuegos,arcos,tela,tabla,ciclope],luego:()=>'alba',crea:noche},
- temporal:{nombre:'La noche de tormenta',linea:'El mar viene a por él.',sigue:'alba',donde:()=>'loma noche',sitio:c=>loma({calidad:c,noche:true}),atrezo:[soldado('isla'),cosas,fuegos,arcos,tela,tabla,ciclope],luego:()=>'alba',crea:X=>noche(X,{tormenta:true})},
+ tormenta:{nombre:'La tormenta',tapa:'mar',linea:'325 a. C. Una nave de Nearco, camino de Persia.',donde:()=>'barco',sitio:c=>barco({calidad:c}),atrezo:[soldado('barco')],luego:()=>'orilla',crea:tormenta},
+ orilla:{nombre:'La orilla',tapa:'agua',mientras:'El mar te lleva.',linea:'',det:.6,donde:E=>'cala '+hora(E)+' '+semilla(E),sitio:(c,E)=>loma({calidad:c,lugar:'cala',hora:hora(E),semilla:semilla(E),fuego:true}),atrezo:[soldado('isla'),cosas,fuegos],luego:()=>'tarde',dia:true,crea:orilla},
+ tarde:{nombre:'La tarde',tapa:'hojas',linea:'El camino sube hasta un árbol.',donde:()=>'loma tarde',sitio:c=>loma({calidad:c,fuego:true}),atrezo:[soldado('isla'),cosas,fuegos,arcos,tela,ciclope,viejo_],luego:()=>'noche',dia:true,crea:tarde},
+ noche:{nombre:'La noche',tapa:'fuego',mientras:'Se hace de noche.',linea:'',donde:()=>'loma noche',sitio:c=>loma({calidad:c,noche:true}),atrezo:[soldado('isla'),cosas,fuegos,arcos,tela,tabla,ciclope],luego:()=>'alba',crea:noche},
+ temporal:{nombre:'La noche de tormenta',tapa:'mar',linea:'El mar viene a por él.',sigue:'alba',donde:()=>'loma noche',sitio:c=>loma({calidad:c,noche:true}),atrezo:[soldado('isla'),cosas,fuegos,arcos,tela,tabla,ciclope],luego:()=>'alba',crea:X=>noche(X,{tormenta:true})},
  // (con fuego, aunque no lo haya: así lleva las mismas luces que los demás y el soldado no estrena dibujantes)
- alba:{nombre:'El alba',linea:'Amanece.',det:.6,donde:()=>'cala alba 0',sitio:c=>loma({calidad:c,lugar:'cala',hora:'alba',fuego:true}),atrezo:[soldado('isla'),cosas],luego:()=>null,crea:alba}};
+ alba:{nombre:'El alba',tapa:'agua alba',linea:'Amanece.',det:.6,donde:()=>'cala alba 0',sitio:c=>loma({calidad:c,lugar:'cala',hora:'alba',fuego:true}),atrezo:[soldado('isla'),cosas],luego:()=>null,crea:alba}};
 // la de tormenta no va en la fila: sale sola cuando el mar te devuelve, y se puede elegir en la portada
 export const ORDEN=Object.keys(CAPS).filter(n=>n!=='temporal'),MOMENTOS=Object.keys(CAPS);
 // pruebas sueltas: se eligen en la portada y no tocan la partida
-export const PRUEBAS=['lanza'];CAPS.lanza={nombre:'Prueba: la primera lanza',linea:'',prueba:true,donde:()=>'loma ocaso',sitio:c=>loma({calidad:c}),atrezo:[soldado('isla')],luego:()=>null,crea:lanza_};
+export const PRUEBAS=['lanza'];CAPS.lanza={nombre:'Prueba: la primera lanza',tapa:'hojas',linea:'',prueba:true,donde:()=>'loma ocaso',sitio:c=>loma({calidad:c}),atrezo:[soldado('isla')],luego:()=>null,crea:lanza_};
