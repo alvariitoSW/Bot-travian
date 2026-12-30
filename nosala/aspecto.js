@@ -56,6 +56,7 @@ vec3 aire(vec3 c,vec3 w){vec3 d=w-cameraPosition;float l=length(d);return mix(c,
 /* la bruma del amanecer, echada entre las casas: solo con la ciudad encendida y de lejos. al: metros sobre el suelo, así los muros salen de ella */vec3 velo(vec3 c,vec3 w,float al){float l=distance(w,cameraPosition);if(kC.z<1.||l<60.)return c;vec2 P=w.xz;float b=smoothstep(-34.,30.,min(min(P.x-438.,745.-P.x),min(P.y-6.,262.-P.y)));if(b<=0.)return c;float n=textureLod(tL,P*.0052-VI*t*.0022+.17,0.).g*.62+textureLod(tL,P*vec2(.017,.021)-VI*t*.005,0.).r*.38,m=smoothstep(.42,.60,n)*b*smoothstep(60.,170.,l)*exp(-max(al,0.)*.75)*smoothstep(0.,60.,kC.z-distance(P,kC.xy));vec3 d=(w-cameraPosition)/l;return mix(c,mix(hor(d)*1.06,cSol*.40+cCie*.30,.35*(1.-noc)),m*.40);}
 // lo que recibe una cara: cielo, rebote del suelo y sol
 /* lo que mira de frente a un sol bajo no se quema */float hombro(float x){return x*(1.42-.72*x);}/* y la sombra no se vuelve azul de plástico: el cielo pierde color donde no da el sol */vec3 baña(vec3 N,float so,float ao){vec3 ci=mix(cCie,vec3(dot(cCie,vec3(.3,.59,.11)))*vec3(1.16,1.,.90),.42*(1.-min(so,1.))*(1.-noc));return ci*(.45+.55*N.y)*ao*(1.55-.55*so)+cReb*min(1.-N.y,1.1)*1.25*ao+cSol*so*hombro(max(dot(N,L)*.92+.08,0.));}
+/* la roca: N, la cara; M, con su relieve. Manda la cara; el relieve matiza. Con un sol rasante, si manda el relieve, la pared sale a manchas negras sobre brasas */vec3 bañaR(vec3 N,vec3 M,float so,float ao){float c=dot(N,L),r=dot(M,L),x=max(c*.80+.14,0.)*clamp(1.+(r-c)*.85,.45,1.5);vec3 o=baña(normalize(N+M),0.,ao);o*=mix(1.,.72,so);return o+cSol*so*hombro(min(x,1.))*.84;}
 // color de la hierba a la altura v (0 raíz, 1 punta). trK: cuánto se enciende al trasluz
 float trK=1.;vec3 hierba(vec2 P,float al,float v,float az,float so,float ra,vec3 w){vec3 vd=normalize(w-cameraPosition);float tr=pow(max(dot(vd,L),0.),3.);
  vec3 ra1=mix(vec3(.105,.140,.036),vec3(.020,.052,.046),smoothstep(.25,1.,al)),me=mix(vec3(.124,.146,.042),vec3(.158,.168,.078),al),pu=mix(vec3(.36,.30,.072),vec3(.52,.43,.20),al);
@@ -74,7 +75,7 @@ vec3 roca(vec3 w,vec3 wx,vec3 wy,inout vec3 N,float ds,out float hueco){vec2 k=p
  vec3 c=mix(vec3(.30,.135,.090),vec3(.56,.305,.185),smoothstep(.36,.50,c0));c=mix(c,vec3(.64,.42,.285),smoothstep(.50,.60,c0));c=mix(c,vec3(.68,.49,.385),smoothstep(.62,.68,c0)*.7);
  // arriba y en los lomos, la piedra lavada por la lluvia; en los chorretones, más oscura
  c=mix(c,vec3(.66,.48,.345),(1.-cu)*.55);c*=mix(1.,.80+.40*smoothstep(.34,.62,g.r),cu);
- hueco=a.b*b.b;c*=.74;c*=mix(1.,(.30+1.75*a.b)*(.42+1.38*b.b),.35+.65*cu);if(f2>.01){d.z/=max(k.x+k.y,.01);c*=mix(1.,.16+1.70*d.z,f2);N=normalize(N+f2*cu*(ta*(d.x*2.-1.)*-.8+vec3(0.,(d.y*2.-1.)*.8,0.)));}
+ hueco=a.b*b.b;c*=.74;c*=mix(1.,(.40+1.56*a.b)*(.50+1.22*b.b),.35+.65*cu);if(f2>.01){d.z/=max(k.x+k.y,.01);c*=mix(1.,.32+1.42*d.z,f2);N=normalize(N+f2*cu*(ta*(d.x*2.-1.)*-.8+vec3(0.,(d.y*2.-1.)*.8,0.)));}
  N=normalize(N+(.25+.75*cu)*(ta*((a.x-.5)*2.2+(b.x-.5)*2.4)+vec3(0.,(a.y-.5)*2.0+(b.y-.5)*2.2,0.)));return c;}`;
  const uR={tPa:{value:tPa},tRo:{value:X.roc_n}};if(calidad<.6)for(const k of['tie_n','yer_n','arn_n','roc_n'])if(X[k])X[k].anisotropy=2;
  // ---- el suelo ----
@@ -90,7 +91,7 @@ vec3 suelo(vec3 w,vec2 rn){vec2 P=w.xz,V9=vec2(-VI.y,VI.x);wx_=dFdx(w);wy_=dFdy(
  // calvas: donde la hierba ralea asoma la tierra
  float cal=smoothstep(-.22,-.62,g+(n1-.5)*.55+(n4-.5)*.25)*lla*(1.-.5*ola(P)*step(436.,P.x)),pel=smoothstep(24.,12.,length((P-vec2(330.,-30.))*vec2(.86,1.))+(n2-.5)*14.)*step(38.,w.y);vec3 o=vec3(0.),l1=baña(N,so,ao);
  ve*=1.-pel*.75*smoothstep(.35,.62,n2*.6+n1*.4);/* entre las dos rodadas crece hierba, a trozos */ca*=1.-.9*smoothstep(.36,.10,dc)*smoothstep(.47,.60,n2*.5+n1*.5)*ve;float suel=max(max(max(ca,cal),max(pie,are)),lla*(1.-ve));
- if(lla<.99){float h;vec3 Nr=N,c=roca(w,wx_,wy_,Nr,ds,h);o=c*baña(Nr,so*smoothstep(-.12,.15,dot(N,L)),ao);/* de espaldas al sol, ni un canto se enciende */o*=mix(.42,1.,smoothstep(.1,1.1,w.y+n1*.6-.3));} // roca
+ if(lla<.99){float h;vec3 Nr=N,c=roca(w,wx_,wy_,Nr,ds,h);o=c*bañaR(N,Nr,so,ao);o*=mix(.42,1.,smoothstep(.1,1.1,w.y+n1*.6-.3));} // roca
  if(suel>.005){ // lo que no tiene hierba: tierra pisada, polvo, limo y canto, piedra lavada, arena. La misma losa de cerca para todo
   vec3 ti=mix(vec3(.40,.245,.15),vec3(.55,.37,.23),n1)*(.78+.3*n2)*(.70+.60*n4);ti=mix(ti,vec3(.62,.50,.38),smoothstep(.52,.74,T3(vec2(.9,0.),vec2(0.,.9),vec2(0.),P).g)*.22);
   if(pie>.01){vec3 ri=mix(vec3(.30,.235,.18),vec3(.55,.455,.35),smoothstep(.34,.66,n2*.4+n1*.6))*(.70+.50*n4);ri=mix(ri,vec3(.215,.185,.150),smoothstep(.54,.64,texture2D(tL,P*vec2(.09,.05)+.6).g)*.75);ti=mix(ti,ri,pie);}
