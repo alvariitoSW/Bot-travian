@@ -48,7 +48,7 @@ export function trepador(W,avisa=()=>{}){
    if(atras){if(mis>-.6||f<1||f>MED.enfrente||b>1.35||b<-1.6||abs(a)>1.2)continue;al=1-abs(a)*.3+(b>0?.15:0);ok=true}
    else if(mis>.7){if(abs(f)>.5&&!(q.borde&&f>0&&f<1&&b>.2||h.borde&&f<0&&f>-1&&b<-.2))continue;al=(a*dx+b*dy)/hypot(a,b,f*.4);ok=salto?abs(a)<=MED.salto[0]&&b<=MED.salto[1]&&b>-2.2&&hypot(a/MED.salto[0],max(0,b)/MED.salto[1])<=1.02:abs(a)<=MED.paso[0]&&b<=MED.paso[1]&&b>=-MED.pasoBaja&&hypot(a/MED.paso[0],b/MED.paso[1])<=1.12;if(abs(b)<.09&&abs(a)<.3)continue}
    // la esquina: a la vuelta, mismo alto
-   else if(abs(mis)<.3){if(abs(b)>.35||salto)continue;const e=abs(a)+abs(f);if(e>1.0)continue;al=(a*dx||0)>0||pe(q.n,r)*dx>.5?.9:0;if(abs(dx)<.5||pe(q.n,r)*dx<.5)continue;ok=true}
+   else if(abs(mis)<.3){if(abs(b)>.35||salto)continue;const e=abs(a)+abs(f);if(e>1.2)continue;al=(a*dx||0)>0||pe(q.n,r)*dx>.5?.9:0;if(abs(dx)<.5||pe(q.n,r)*dx<.5)continue;ok=true}
    else continue;if(!ok||al<(salto?.62:.55)||!libre(p,q.n))continue;const c=d*(salto?.55:1)+(1-al)*2.2+(q.floja?.05:0);if(c<mv){mv=c;mj={h:q,u,p,d,a,b,f}}}return mj};s.busca=busca;
  const gasta=k=>{s.fuerza=cl(s.fuerza-k)};
  /* arriba sopla: avisa, llega y se va. Quien mueve una mano en plena racha resbala */
@@ -80,7 +80,7 @@ export function trepador(W,avisa=()=>{}){
   if(q){const e=q.f>1;gasta(.060);s.est='pasa';agarra(q,e?'enfrente':'salto',.74+.16*q.d);return true}
   if(s.h.borde&&m.y>-.2&&s.sube())return true;if(!m.callado){s.estira=.6;avisa('nollega')}return false};
  /** subirse al borde */
- s.sube=()=>{const h=s.h;if(!h.borde)return false;const p=punto(h,s.u);for(const k of[.55,.42,.75,.95]){const x=p[0]-h.n[0]*k,z=p[2]-h.n[1]*k,y=W.alt(x,z,p[1]+.2);if(abs(y-p[1])<.46&&!W.ocupa(x,z,.24,y)&&W.apoyo(x,z,y)>=7){s.est='alza';s.alz={de:p,a:[x,y,z],t:0,T:1.15,n:h.n,h};gasta(.03);avisa('alza');return true}}return false};
+ s.sube=()=>{const h=s.h;if(!h.borde)return false;const p=punto(h,s.u);for(const l of[0,.22,-.22,.42,-.42])for(const k of[.55,.42,.75,.95]){const x=p[0]-h.n[0]*k+h.t[0]*l,z=p[2]-h.n[1]*k+h.t[1]*l,y=W.alt(x,z,p[1]+.2);if(abs(y-p[1])<.46&&!W.ocupa(x,z,.24,y)&&W.apoyo(x,z,y)>=7){s.est='alza';s.alz={de:p,a:[x,y,z],t:0,T:1.15,n:h.n,h};gasta(.03);avisa('alza');return true}}return false};
  /** soltarse, o descolgarse por el borde si está de pie */
  s.suelta=()=>{if(RIEL.includes(s.est)){if(s.est==='rendija'||s.est==='gatera')return false;const p=s.p,V=s.via;s.sal={p:[p[0],p[1]-(s.est==='chimenea'?.95:1.86),p[2]],v:V.h.w?[V.h.w.vx*(V.h.L-V.u),0,V.h.w.vz*(V.h.L-V.u)]:[0,0,0],y0:p[1]-1.86,t:0};s.est='cae';avisa('cae');return true}if(s.est==='pasa'){s.pideS=.9;return true}if(s.est==='cuelga'){const p=punto(s.h,s.u),y=W.alt(p[0]+s.h.n[0]*.4,p[2]+s.h.n[1]*.4,p[1]-1.7);/* si hay un agarre justo debajo, baja a él; si no, se suelta */cae();return true}
   if(s.est==='suelo'){let mj=null,mv=.95;for(const h of W.H){if(!h.borde||!vivo(h)||abs(h.y-s.p[1])>.2)continue;const u=cerca(h,s.p),c=punto(h,u),d=hypot(c[0]-s.p[0],c[2]-s.p[2])-.35*max(0,pe([sin(s.g),cos(s.g)],h.n));if(d<mv&&libre(c,h.n)){mv=d;mj={h,u,c}}}if(mj){s.est='baja';s.alz={de:mj.c,a:[...s.p],t:0,T:1.45,n:mj.h.n,h:mj.h,u:mj.u,g0:s.g};avisa('baja');return true}}return false};

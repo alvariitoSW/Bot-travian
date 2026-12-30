@@ -35,17 +35,17 @@ export function hueco(p){const[x,y,z]=p;let d=1e9;
   // el techo, en bóveda rota
   }
  // la raja: medio metro donde aprieta, inclinada, y se cierra arriba
- {let r=1e9;for(let i=0;i<RAJA.length-1;i++){const a=RAJA[i],b=RAJA[i+1],q=[b[0]-a[0],b[2]-a[2]],t=cl(((x-a[0])*q[0]+(z-a[2])*q[1])/(q[0]**2+q[1]**2)),su=lp(a[1],b[1],t),in_=(y-su-1)*.10,h=H(x-a[0]-q[0]*t,z-a[2]-q[1]*t+in_),w=(i===0?lp(.75,.30,t):i===3?lp(.27,.5,t):.265)*ss(4.6,2.4,y-su)+.02;r=min(r,max(h-w,su-y,y-su-4.4))}d=sm(d,r,.12)}
+ {let r=1e9;for(let i=0;i<RAJA.length-1;i++){const a=RAJA[i],b=RAJA[i+1],q=[b[0]-a[0],b[2]-a[2]],t=cl(((x-a[0])*q[0]+(z-a[2])*q[1])/(q[0]**2+q[1]**2)),su=lp(a[1],b[1],t),in_=(y-su-1)*.10,h=H(x-a[0]-q[0]*t,z-a[2]-q[1]*t+in_),w=(i===0?lp(.75,.30,t):i===3?lp(.31,.5,t):.30)*ss(4.9,2.7,y-su)+.02;r=min(r,max(h-w,su-y,y-su-4.4))}d=sm(d,r,.12)}
  d=sm(d,gal(p,PASILLO,1.4,2.5,.2),.1);
  // la gatera, el pasadizo de detrás de la cara y el hueco de la cabeza
  d=min(d,gal(p,GATERA,.84,.80,.16));d=sm(d,gal(p,OJOS_,1.3,2.3,.2),.12);d=sm(d,cj(p,[GIG.x,11.75,-27.2],[.46,1.15,1.72],.2),.1);
- d=min(d,cj(p,[GIG.x,12.30,-25.9],[.40,.36,.9],.2)); // dentro de la cara: ahí se asoma
+ // dentro de la cara se asoma uno por «hueca»
  for(const s of[-1,1]){const e=[GIG.x+s*.047*GIG.k,12.36];d=min(d,max(H(x-e[0]+(z+25)*.35,y-e[1])-.15,z+24,-26-z))} // los ojos
  // el escondite: detrás del descansillo
  d=sm(d,cj(p,[-8.2,11.55,-24.5],[2.15,.98,.95],.3),.1);
  // el cuarto
  d=sm(d,gal(p,AL_CUARTO,1.2,2.2,.2),.1);d=sm(d,cj(p,[12.0,11.85,-25.4],[1.9,1.28,2.0],.35),.15);d=min(d,cj(p,[12.4,11.35,-23.25],[.75,.40,.5],.15)); // y su hornacina
- d=min(d,cj(p,[8.8,12.1,-24.6],[1.5,.17,.17],.05)); // por donde pasa la soga
+ d=min(d,cj(p,[8.8,12.1,-25.1],[1.9,.17,.17],.05)); // por donde pasa la soga
  d=min(d,max(H((y-12.2)*1.6,z+25.9)-.16,10-x,x-21)); // el agujero por el que se ve el mar
  // la chimenea: 0,95 m entre dos paredes
  d=sm(d,cj(p,[13.1,14.6,-24.2],[.55,2.9,.475],.10),.06);
@@ -62,19 +62,37 @@ export const BLOQUES=[
  {k:'escalon1',c:[-4.7,-3.7,1.8,3.35,-13.6,-11.0]},{k:'escalon2',c:[-3.8,-2.9,1.8,2.8,-13.4,-11.6]},
  {k:'cornisa',c:[-.3,1.35,8.9,10,-27.4,-24.6]}, // tras el hombro: de aquí sale la viga
  {k:'galeria',c:[4.6,8.6,8.7,10,-27.4,-23.9]},
- {k:'salto',c:[1.1,4.7,14.9,16,-27.6,-24.55]},
+ {k:'salto',c:[1.1,4.15,14.9,16,-27.6,-24.55]},
  {k:'mirador',c:[5.75,8.8,17.8,19.2,-22.2,-19.0]},
  {k:'descansillo',c:[-8.4,-6.2,9.8,10.5,-26.6,-22.9]}, // se llega desde el otro hombro; detrás, el escondite
 ];
 /** las sogas: la que ata la lengua sale del cuarto, le cruza la boca al gigante, da la vuelta en la anilla y tira de la losa */
-export const SOGA={nudo:[10.2,11.9,-24.6],agujero:[7.6,12.1,-24.6],boca:[-2.9,11.8,-24.42],anilla:[-7.35,11.75,-24.35]};
+export const SOGA={nudo:[10.2,11.9,-25.1],agujero:[7.1,12.1,-25.1],boca:[-2.9,11.93,-24.56],anilla:[-6.35,11.9,-25.82]};
 export const VIGA={a:[1.2,10,-25.15],b:[4.8,10,-24.9],an:.30,al:.30};
 /** la lengua, quieta. d = lo que se ha corrido a lo largo de x */
 export const lengua=(p,d=0,sube=0)=>{const x=p[0]-LENGUA.x-d,y=p[1]-sube,z=p[2]-LENGUA.z,m=(LENGUA.y0+LENGUA.y1)/2,h=(LENGUA.y1-LENGUA.y0)/2;const pun=ss(13,LENGUA.y0,y);let q=cj([x,y,z],[0,m,0],[LENGUA.b[0]*(1-.55*pun*pun),h,LENGUA.b[1]*(1-.3*pun)],.14);
  q=max(q,-(H(x+.55,y-19.3)-.17),-(H(x-.55,y-19.3)-.17)); // por donde pasan las sogas
  q=max(q,-max(abs(y-13.2-.25*sin(x*2.2))-.05,-q-.09)); // una línea labrada
- return q+(fb(x*1.1+5,y*.7+z,2)-.375)*.12};
-export const gigante=p=>{const k=GIG.k,q=[(p[0]-GIG.x)/k,(p[1]-GIG.y)/k,(p[2]-GIG.z)/k];if(abs(q[0])>.75||q[1]>1.6||q[1]<-.1||q[2]>.65||q[2]<-.5)return max(abs(q[0])-.72,q[1]-1.55,q[2]-.62,.03)*k*.9;return min(cuerpo(q,{cabeza:false}),testa(q))*k};
+ q+=(fb(x*1.1+5,y*.7+z,2)-.375)*.12;
+ // los listones: de ahí se coge uno. Por detrás y por el canto derecho
+ if(y>16)for(const[h,t]of LISTONES){const c=t?cj([x,y,z],[LENGUA.b[0]+.02,h-.09,0],[.10,.09,.44],.035):cj([x,y,z],[0,h-.09,-LENGUA.b[1]-.02],[1.18,.09,.10],.035);q=min(q,c+(fb(x*2.3+h,z*2.1,2)-.375)*.03)}
+ return q};
+export const LISTONES=[[16.55,0],[17.35,0],[18.15,0],[17.55,1],[18.35,1]];
+export const gigante=(p,sin_c)=>{if(!sin_c&&p[1]>10.75){const b=max(abs(p[0]-GIG.x)-1.3,p[1]-14.2,p[2]+24.2,-27.3-p[2]);return b>.3?b:cara(p)}const k=GIG.k,q=[(p[0]-GIG.x)/k,(p[1]-GIG.y)/k,(p[2]-GIG.z)/k];if(abs(q[0])>.95||q[1]>1.8||q[1]<-.1||q[2]>.85||q[2]<-.7)return max(abs(q[0])-.72,q[1]-1.55,q[2]-.62,.03)*k*.9;let u=cuerpo(q,{cabeza:false})*k;u=max(pliegues(p,u),-hueca(p));return sin_c?u:min(u,p[1]>9.3?cara(p):9)};
+/** los pliegues del manto: repisas de cuatro dedos, inclinadas, por donde se trepa */
+export const pliegues=(p,u)=>{const x=p[0]-GIG.x,y=p[1];if(y<5.2||y>10||abs(x)>2.2||p[2]<-26)return u;const s=(y+.20*x+.06*sin(x*2.3))/.60,t=s-Math.floor(s);return u-.17*ss(.05,.80,t)*ss(1,.90,t)*ss(5.2,5.6,y)*ss(10,9.6,y)*ss(2.15,1.6,abs(x))*ss(-26,-25.4,p[2])};
+/** la cara, con los ojos abiertos de lado a lado y la cabeza hueca */
+const hueca=p=>cj(p,[GIG.x,11.75,-26.42],[.47,1.12,1.30],.28);
+const caH=(p,a,b,r,s=r)=>{const d=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],q=[p[0]-a[0],p[1]-a[1],p[2]-a[2]],h=cl((q[0]*d[0]+q[1]*d[1]+q[2]*d[2])/(d[0]**2+d[1]**2+d[2]**2||1));return H(q[0]-d[0]*h,q[1]-d[1]*h,q[2]-d[2]*h)-lp(r,s,h)},elH=(p,c,r)=>(H((p[0]-c[0])/r[0],(p[1]-c[1])/r[1],(p[2]-c[2])/r[2])-1)*min(...r);
+export const cara=p=>{const k=GIG.k,q=[(p[0]-GIG.x)/k,(p[1]-GIG.y)/k,(p[2]-GIG.z)/k];let d=testa(q,true)*k;
+ // la boca entreabierta por la que hablaba, y la barba en punta, de mechones finos
+ {const X=p[0]-GIG.x,m=[abs(X),p[1],p[2]];
+  let b=elH([X,p[1],p[2]],[0,11.52,-25.02],[.62,.42,.46]);b=sm(b,caH([X,p[1],p[2]],[0,11.35,-24.86],[0,10.85,-24.80],.34,.17),.14);b-=.014*sin(X*46+2*sin(p[1]*5))*ss(11.75,11.5,p[1]);d=sm(d,b,.05);
+  d=sm(d,caH(m,[0,12.045,-24.70],[.30,11.99,-24.86],.060,.035),.03);d=sm(d,caH(m,[0,11.82,-24.72],[.26,11.86,-24.86],.075,.04),.03);d=sm(d,caH(m,[.10,12.14,-24.66],[.42,11.98,-24.86],.055,.05),.04); // labios y bigote
+  d=max(d,-max(H(X/2.6,p[1]-11.93)-.062,-25.4-p[2]))}
+ // el cuello, y el espaldar de roca que lo une a la pared
+ {const c=sm(min(caH(p,[GIG.x,9.5,-26.0],[GIG.x,10.7,-25.72],.55,.80),caH(p,[GIG.x,10.7,-25.72],[GIG.x,11.7,-25.75],.80,.80)),cj(p,[GIG.x,11.4,-26.6],[.80,2.0,.75],.25),.2);d=sm(d,c,.12)}
+for(const s of[-1,1]){const a=(p[0]-GIG.x-s*.047*k+(p[2]+25)*.12)/1.42,b=p[1]-12.36-.10*Math.cos(a*5);d=max(d,-max(H(a,b*1.45)/(1+.8*max(0,-25.0-p[2]))-.155,-26-p[2]))}d=max(d,-hueca(p));return max(d,-27.1-p[2])};
 export const viga=p=>{const a=VIGA.a,b=VIGA.b,t=cl((p[0]-a[0]+.6)/(b[0]-a[0]+1.2)),z=lp(a[2],b[2],t);return cj([p[0],p[1],p[2]-z],[(a[0]+b[0])/2,9.85,0],[(b[0]-a[0])/2+.6,.15,.15],.05)};
 const rug=p=>(fb(p[0]*.55+3,p[1]*.55+p[2]*.5,3)-.42)*.26+(fb(p[0]*1.7,p[1]*1.7+p[2]*1.5+9,2)-.375)*.10;
 /** distancia a la piedra: negativa dentro de la piedra, positiva en el aire. sin: 'lengua' la quita (se dibuja aparte porque se mueve) */
@@ -85,7 +103,7 @@ export function piedra(p,sin_=''){const S=k=>!sin_.includes(k);const h=hueco(p);
   if(y<6){const e=(fb(x*.32+2,z*.32+8,3)-.40)*3.2+(1.1*ss(3.2,7,H(x-1.5,z+16.5)));d=min(d,(y-2.05-max(-.35,e*.55))*.75)}
   for(const b of BLOQUES){const c=b.c;const q=cj(p,[(c[0]+c[1])/2,(c[2]+c[3])/2,(c[4]+c[5])/2],[(c[1]-c[0])/2,(c[3]-c[2])/2,(c[5]-c[4])/2],.10);d=min(d,q+(y<c[3]-.12?max(0,(fb(x*.9+c[0],z*.9+y,2)-.35))*.7:0))}
   // el gigante pequeño, hueco por dentro de la cabeza
-  if(S('gigante')&&z<-20){let g=gigante(p);if(y>10.4&&z<-24.4)g=max(g,-(hueco(p)));d=min(d,g)}
+  if(S('gigante')&&z<-20)d=min(d,gigante(p));
   if(S('viga')&&y<10.6&&y>9&&z<-24.4)d=min(d,viga(p));
   if(S('lengua'))d=min(d,lengua(p))}
  return d+rug(p)}
