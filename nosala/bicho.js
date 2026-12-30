@@ -1,5 +1,5 @@
 // Un monstruo en la escena: lee su paquete (datos/<nombre>.json, .bin, _c.webp y _n.webp), lo viste de huesos, pasa de un movimiento a otro y le da su sombra larga.
-import * as T from 'three';import {abre} from './datos.js';import {pelaje} from './pelaje.js';import {vivo as vida} from './vivo.js';
+import * as T from 'three';import {abre} from './datos.js';import {pelaje} from './pelaje.js';import {vivo as vida} from './vivo.js';import {crina} from './crin.js';
 const ss=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};
 // detalle de cerca: poros, arruguitas y mugre que se repiten sin costura (rojo y verde, inclinación; azul, mugre)
 let hechos=null;const poros=()=>{if(hechos)return hechos;const L=256,H=new Float32Array(L*L),Z=new Uint8Array(L*L*4);let q=7;const r=()=>(q=(q*16807)%2147483647)/2147483647,red=n=>Float32Array.from({length:n*n},r),R=[16,32,64,128].map(n=>[n,red(n)]),v=(n,A,x,y)=>{x*=n/L;y*=n/L;const i=Math.floor(x),j=Math.floor(y),u=ss(0,1,x-i),w=ss(0,1,y-j),a=(i,j)=>A[(j%n)*n+i%n];return (a(i,j)*(1-u)+a(i+1,j)*u)*(1-w)+(a(i,j+1)*(1-u)+a(i+1,j+1)*u)*w};
@@ -51,18 +51,19 @@ export async function bicho(M,lee,nombre,{ancho=3.2,alto=6,tex:talla=1,pelaje:co
  const cs=new T.OrthographicCamera(-ancho,ancho,alto*.62,-alto*.62,1,140),es=new T.Scene(),mp=new T.Mesh(g,conPiel(new T.MeshBasicMaterial({side:2,colorWrite:false}),'bicho-s-'+nombre,tex));mp.frustumCulled=false;es.add(mp);if(gP){const q=new T.Mesh(gP,conPiel(new T.MeshBasicMaterial({map:c,alphaTest:.5,side:2,colorWrite:false}),'bicho-sp-'+nombre,tex));q.frustumCulled=false;mp.add(q)}if(!sp)W.tS2.value=rt.depthTexture;const cen=new T.Vector3(),ses=new T.Matrix4().set(.5,0,0,.5,0,.5,0,.5,0,0,.5,.5,0,0,0,1);
  const sombra=()=>{if(sp){un.kS.value=-Math.min(8,luz*M.solI/Math.max(1e-3,M.sol.intensity));sp.pon(o);return}mp.position.copy(o.position);mp.rotation.copy(o.rotation);mp.updateMatrixWorld();cen.copy(o.position);cen.y+=alto*.42;cs.position.copy(cen).addScaledVector(M.SOL,40);cs.lookAt(cen);cs.updateMatrixWorld();cs.updateProjectionMatrix();const v=cs.matrixWorldInverse.copy(cs.matrixWorld).invert();W.mS2.value.copy(ses).multiply(cs.projectionMatrix).multiply(v);const a=M.r.getRenderTarget(),au=M.r.shadowMap.autoUpdate;M.r.shadowMap.autoUpdate=false;M.r.setRenderTarget(rt);M.r.clear();M.r.render(es,cs);M.r.setRenderTarget(a);M.r.shadowMap.autoUpdate=au;W.s2.value.set(o.position.x,o.position.z,o.visible?1:0,alto)};
  // ---- movimientos: el que manda y los que se van apagando ----
- const pistas=[];let fase=0,luz=1;const PASO=/^(anda|tantea|corre|acecha)$/;
- const b={D,o,pj,vi,tex,Mz,malla:ma,pelo:mP,pistas,clip:null,t:0,
+ const pistas=[];let fase=0,luz=1;const PASO=/^(anda|tantea|corre|acecha|trota|galopa)$/;
+ const b={D,o,pj,vi,tex,Mz,un,es,cr:null,malla:ma,pelo:mP,pistas,clip:null,t:0,
   /** clip = nombre; v = a qué velocidad va de verdad; t = segundo del gesto (o null y sigue solo) */
   pon(dt,clip,{v=0,t=null,x=0,y=0,z=0,g=0,funde=.28}={}){const c=D.clips[clip]||D.clips.espera||D.clips.quieta;if(b.clip!==clip){b.clip=clip;b.t=0;pistas.push({c,n:clip,w:pistas.length?0:1,t:0,fu:funde})}
    const an=D.clips[clip]&&PASO.test(clip)?c:null;if(an)fase=(fase+Math.max(.15,Math.abs(v))*dt/(an.v*an.dur))%1;b.fase=fase;b.t=t??b.t+dt;let s=0;
    for(let i=0;i<pistas.length;i++){const p=pistas[i],m=i===pistas.length-1;p.w=m?Math.min(1,p.w+dt/p.fu):Math.max(0,p.w-dt/pistas[pistas.length-1].fu);p.t=PASO.test(p.n)?fase*p.c.dur:m?b.t:p.t+dt}
    while(pistas.length>1&&pistas[0].w<=0)pistas.shift();while(pistas.length>4)pistas.shift();Mz.fill(0);for(const p of pistas)s+=p.k=ss(0,1,p.w)+1e-6;
    for(const p of pistas){const c=p.c,bu=D.ind.a[p.n]?.bucle??PASO.test(p.n),f=bu?(p.t*c.fps)%c.n:Math.min(c.n-1,Math.max(0,p.t*c.fps)),i=Math.floor(f)%c.n,j=bu?(i+1)%c.n:Math.min(c.n-1,i+1),u=f-Math.floor(f),L=nh*12,A=p.k/s*(1-u),B=p.k/s*u,a=i*L,q=j*L,m=c.M;for(let n=0;n<L;n++)Mz[n]+=A*m[a+n]+B*m[q+n]}
-   o.position.set(x,y,z);o.rotation.y=g;vi?.paso(dt,o,{v:Math.abs(v),suelto:D.ind.a[clip]?.cabeza??(/^(quieta|mira|anda|corre|acecha)$/.test(clip)?1:.0)});tex.image.data.set(Mz);tex.needsUpdate=true;o.updateMatrixWorld();
+   o.position.set(x,y,z);o.rotation.y=g;vi?.paso(dt,o,{v:Math.abs(v),suelto:D.ind.a[clip]?.cabeza??(/^(quieta|mira|anda|corre|acecha)$/.test(clip)?1:.0)});tex.image.data.set(Mz);tex.needsUpdate=true;o.updateMatrixWorld();b.cr?.paso(dt);
    // cuánta luna le llega a él, comparada con la que le llega al soldado
    luz+=(M.luzEn(x,z,2.4)-luz)*(1-Math.exp(-dt*4));un.kS.value=Math.min(8,luz*M.solI/Math.max(1e-3,M.sol.intensity));sombra();pj?.cuida(o,dt,b.t)},
   /** sitio de un hueso en el mundo (o de un punto en reposo pegado a él) */
   donde(h,p,s=new T.Vector3()){const i=D.hueso(h)*12,q=p||D.ind.junta[D.hueso(h)];return s.set(Mz[i]*q[0]+Mz[i+1]*q[1]+Mz[i+2]*q[2]+Mz[i+3],Mz[i+4]*q[0]+Mz[i+5]*q[1]+Mz[i+6]*q[2]+Mz[i+7],Mz[i+8]*q[0]+Mz[i+9]*q[1]+Mz[i+10]*q[2]+Mz[i+11]).applyMatrix4(o.matrixWorld)},
-  ve(si){o.visible=si;if(!sp)W.s2.value.z=si?1:0}};
+  ve(si){o.visible=si;b.cr?.ve(si);if(!sp)W.s2.value.z=si?1:0}};
+ if(conPelo&&D.ind.crin)b.cr=crina(M,b,D.ind.crin);
  return b}

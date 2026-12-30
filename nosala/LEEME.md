@@ -10,7 +10,7 @@ Juego de supervivencia en una isla, 325 a. C. (nombre y punto de partida: Arrian
 | `capa.js` | La capa: tela calculada en cada cuadro |
 | `andar.js` | Obstáculos, agua y cámara; dice al cuerpo a qué velocidad y hacia dónde. Sin pantalla |
 | `motor.js`, `texturas.js`, `datos.js` | Dibujo ligero: arena mojada, mar, cielo, soldado, figuras y hoguera |
-| `bicho.js`, `pelaje.js`, `vivo.js`, `salpica.js` | Las criaturas y los animales: ver `ANIMALES.md` |
+| `bicho.js`, `pelaje.js`, `vivo.js`, `crin.js`, `salpica.js` | Las criaturas y los animales: ver `ANIMALES.md` |
 | `juego.js`, `index.html` | La página: mide y, si llega, deja andar |
 | `datos/` | Lo horneado: mallas aligeradas, movimientos, capa y texturas |
 | `horno/` | Cómo se hornea desde las escenas de las fotos; `horno/cuerpo/`, de las capturas a `datos/mov.*` |
@@ -29,6 +29,6 @@ el paso que le falta: ahora se mide lo que tarda en responder y cuántos metros 
 - Agacharse, coger, tirar, sentarse, caer y levantarse: actores de la CMU (sentarse 114_16 y 82_05; levantarse 140_03).
 - El cíclope y la mantícora: hechos aquí (`horno/ciclope`, `horno/manticora`). Parten del cuerpo y la cabeza humanos de MPFB /
   MakeHuman, CC0. El andar del cíclope lleva encima el de un actor corpulento (CMU 17_08) y el tanteo, el de la 77_28.
-- El que llama (cuatro tipos) y el jabalí de Calidón: hechos con Meshy, CC BY 4.0. Cabra, gacela, jabalí, lobo, vaca, oveja y cuervo: Fur Loop y Quaternius, CC0. Cocodrilo: Meshy, cuenta de pago (`ANIMALES.md`).
+- El que llama (cuatro tipos) y el jabalí de Calidón: hechos con Meshy, CC BY 4.0. Cabra, gacela, jabalí, lobo, vaca, oveja y cuervo: Fur Loop y Quaternius, CC0. Cocodrilo y Janto (el caballo): Meshy, cuenta de pago (`ANIMALES.md`).
 - Luz del amanecer: «dawn», Poly Haven, CC0. three.js: MIT. meshoptimizer: MIT.
 - Barco, choza, hoguera, rocas, arena y mar: propios.
