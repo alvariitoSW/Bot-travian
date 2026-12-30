@@ -1,2 +1,0 @@
-El soldado de Nosala se mueve con movimientos de actores de verdad: anda, corre, gira, frena y espera como una persona, sin patinar.
-La capa es tela que cuelga y ondea, y el escudo y la espada pesan.

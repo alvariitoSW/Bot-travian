@@ -4,6 +4,9 @@
 (function (root) {
   'use strict';
   const NOVEDADES = [
+    { v: 224, fecha: '29/12/2026', cosas: [
+      'El soldado de Nosala se mueve con movimientos de actores de verdad: anda, corre, gira, frena y espera como una persona, sin patinar.',
+      'La capa es tela que cuelga y ondea, y el escudo y la espada pesan.'] },
     { v: 223, fecha: '29/12/2026', cosas: [
       'Nosala, el juego nuevo, da su primer paso: una página que mide si tu portátil puede con la isla.',
       'Si puede, ya se anda por la playa mientras la marea tapa y destapa el barco roto.'] },
