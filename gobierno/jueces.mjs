@@ -107,6 +107,8 @@ const LOGICA = [
   { id: 'nosala', nombre: 'Nosala: pies, agua, choques y marea', f: 'test/nosala.test.mjs', t: 60000, lee: bienMal },
   { id: 'nosala-ciego', nombre: 'Nosala: la noche del Ciego', f: 'test/nosala-ciego.test.mjs', t: 60000, lee: bienMal },
   { id: 'nosala-cosas', nombre: 'Nosala: las cosas del día', f: 'test/nosala-cosas.test.mjs', t: 60000, lee: bienMal },
+  { id: 'nosala-tormenta', nombre: 'Nosala: la noche de tormenta', f: 'test/nosala-tormenta.test.mjs', t: 120000, lee: bienMal },
+  { id: 'nosala-pasos', nombre: 'Nosala: a qué suena cada suelo', f: 'test/nosala-pasos.test.mjs', t: 60000, lee: bienMal },
   { id: 'nosala-fuerza', nombre: 'Nosala: cada aparato dibuja lo que puede', f: 'test/nosala-fuerza.test.mjs', t: 60000, lee: bienMal },
   { id: 'alejandro', nombre: 'Campaña de Alejandro (textos, finales y batallas)', f: 'test/alejandro.test.mjs', t: 120000, lee: bienMal },
   { id: 'simulador', nombre: 'Simulador de batallas (manípulos)', f: 'test/simulador.test.mjs', t: 120000, solo: true, lee: bienMal },
