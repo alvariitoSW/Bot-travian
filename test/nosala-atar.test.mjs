@@ -1,5 +1,5 @@
 // Nosala, las manos al atar: lo que saben, cuánto dan por cada círculo, y que las dos maneras de dar una vuelta cuadran, no saltan y no corren más que unas manos
-//   node test/nosala-manos.test.mjs
+//   node test/nosala-atar.test.mjs
 import {atador,TOPE,CERO,ACEL,SUELTA,COGE,rueda} from '../nosala/atar.js';import {maña,porCirculo,SOLAS,oficioDe,aprende,talla} from '../nosala/oficio.js';import {bolsa} from '../nosala/cosas.js';
 let mal=0;const di=(ok,t)=>{console.log((ok?'bien ':'MAL ')+t);if(!ok)mal++},{abs,max,min,hypot,round,PI,floor}=Math,P2=2*PI,R2=v=>round(v*100)/100,dt=1/60;
 // ---------- aprender ----------
