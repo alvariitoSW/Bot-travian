@@ -1,0 +1,13 @@
+<!doctype html><meta charset=utf-8><style>html,body{margin:0;background:#111;overflow:hidden}canvas{display:block;width:100vw;height:100vh}</style><canvas id=c></canvas><style>#voz,#di{position:fixed;left:0;right:0;text-align:center;color:#f6efe2;font:italic 4.4vh Georgia,serif;text-shadow:0 1px 3px #000,0 0 12px #000;pointer-events:none}#voz{bottom:7%}#di{bottom:16%;font:600 2.9vh system-ui;letter-spacing:.02em}</style><div id=di></div><div id=voz></div>
+<script>addEventListener('error',e=>window.__f=String(e.message));addEventListener('unhandledrejection',e=>window.__f=String(e.reason&&e.reason.stack||e.reason))</script>
+<script type=importmap>{"imports":{"three":"/_g/npm/node_modules/three/build/three.module.js"}}</script>
+<script type=module>
+// Banco de pruebas de la lid, sin portada ni mandos. window: M, C (el capítulo), av(seg, mando|t=>mando, alPaso) avanza sin dibujar, foto() dibuja y devuelve llamadas/triángulos, cam(x,y,z, mx,my,mz) cámara libre para mirar desde fuera
+import {crea} from './motor.js';import {LID} from './cap-lid.js';
+/* las letras van con el reloj del capítulo, no con el de la pared */const L_={},letra=(k,t,ms)=>{L_[k]=ms/1000;document.getElementById(k).textContent=t};window.letras=dt=>{for(const k in L_)if((L_[k]-=dt)<=0){document.getElementById(k).textContent='';delete L_[k]}};
+const q=new URLSearchParams(location.search),lee=async f=>(await fetch('datos/'+f)).arrayBuffer();
+const M=window.M=await crea({canvas:document.getElementById('c'),lee,ancho:innerWidth,alto:innerHeight,aa:LID.aa!==false,sitio:LID.sitio(1)});M.cam.fov=+(q.get('fov')||58);M.cam.updateProjectionMatrix();M.mide(innerWidth,innerHeight);
+const C=window.C=await LID.crea({M,lee,so:null,semilla:+(q.get('s')||7),nivel:+(q.get('n')||2),di(t,ms=3000){letra('di',t,ms)},voz(t,ms=2300){letra('voz',t,ms)},pista(){},vibra(){},E:{visto:{}},T:(a,b)=>b,dedo:false,suave:()=>false});
+let libre=null;window.av=(s,m,f)=>{for(let t=0;t<s-1e-6;t+=1/30){C.paso(1/30,typeof m==='function'?m(t):m);f&&f(t)}return C.estado()};window.cam=(...a)=>{libre=a.length?a:null};
+window.foto=()=>{const d=()=>{if(libre){const[x,y,z,a,b,c]=libre;M.cam.position.set(x,y,z);M.cam.lookAt(a,b,c)}M.dibuja(1/60,C.foco())};d();d();const p=new Uint8Array(4);M.gl.readPixels(0,0,1,1,M.gl.RGBA,M.gl.UNSIGNED_BYTE,p);return M.r.info.render.calls+'/'+M.r.info.render.triangles};
+if(!q.has('sinpre')){C.paso(1/60);await C.prepara();window.pre=M.r.info.programs.length}window.listo=1</script>
