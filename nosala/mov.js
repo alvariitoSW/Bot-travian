@@ -7,10 +7,14 @@ const ESP=[0,1,2,3,4,5,6,11,12,13,14,7,8,9,10,18,19,20,15,16,17];
 /** Junta varios bancos en uno: [[ind, bin, tipo => tipo nuevo o null para dejarlo fuera], …]. Devuelve [ind, bin] */
 export function une(L){const Q=[],A=[],clips=[],g={};let n=0;for(const[ind,bin,como]of L){const q=new Int16Array(bin,0,ind.n*NJ*4),a=new Int16Array(bin,ind.n*NJ*8,ind.n*7);for(const[nom,t,ini,F]of ind.clips){const k=como?como(t,nom):t;if(!k)continue;clips.push([nom,k,n,F]);if(ind.g?.[nom])g[nom]={...ind.g[nom],ini:n,k:clips.length-1};Q.push(q.subarray(ini*NJ*4,(ini+F)*NJ*4));A.push(a.subarray(ini*7,(ini+F)*7));n+=F}}
  const b=new Int16Array(n*(NJ*4+7));let o=0;for(const x of[...Q,...A]){b.set(x,o);o+=x.length}return[{...L[0][0],n,clips,g},b.buffer]}
-/** El banco del juego: mov (andar, correr, girar), mov2 (parado, agachado, derrengado y gestos de reposo) y, de ges, los gestos que se pidan. lee(nombre) → ArrayBuffer */
-export async function bancoDe(lee,huesos,ges=[]){const js=b=>JSON.parse(new TextDecoder().decode(b)),[a,b,c,d,e,f]=await Promise.all(['mov.json','mov.bin','mov2.json','mov2.bin','ges.json','ges.bin'].map(lee));return banco(...une([[js(a),b],[js(c),d],[js(e),f,(t,n)=>ges.includes(n)?'G':null]]),huesos)}
+/** El banco del juego: mov (andar, correr, girar), mov2 (parado, agachado, derrengado y gestos de reposo) ges, los gestos que se pidan, y esp, esprintar. lee(nombre) → ArrayBuffer */
+export async function bancoDe(lee,huesos,ges=[]){const js=b=>JSON.parse(new TextDecoder().decode(b)),[a,b,c,d,e,f,g,h]=await Promise.all(['mov.json','mov.bin','mov2.json','mov2.bin','ges.json','ges.bin','esp.json','esp.bin'].map(lee));return banco(...une([[js(a),b],[js(c),d],[js(e),f,(t,n)=>ges.includes(n)?'G':null],[js(g),h,()=>'e']]),huesos)}
+const HOMBROS=new WeakSet();
 /** Banco de movimientos: ind=mov.json, bin=mov.bin, huesos=nombres de los huesos de la malla */
 export function banco(ind,bin,huesos){const n=ind.n,Q=new Int16Array(bin,0,n*NJ*4),A=new Int16Array(bin,n*NJ*8,n*7),E=esqueleto(ind.juntas,huesos);const S=['L','R'].map(s=>ind.suela[s]);
+ // los actores venían de otra postura de reposo y encogían los hombros siempre (seis centímetros): se quita lo que sobra de media, y el brazo se queda mirando adonde miraba
+ if(!HOMBROS.has(Q.buffer)){HOMBROS.add(Q.buffer);for(const l of['.L','.R']){const c=J['clavicle'+l]*4,b=J['upperarm01'+l]*4,m=[0,0,0,0],q=[0,0,0,1],r=[0,0,0,1];for(let f=0;f<n;f++)for(let i=0;i<4;i++)m[i]+=Q[f*NJ*4+c+i]*(Q[f*NJ*4+c+3]<0?-1:1);qnor(m,0);if(m[3]>.99)continue;const v=[0,0,0,1];qinv(v,0,m,0);
+  for(let f=0;f<n;f++){const o=f*NJ*4,C=[0,1,2,3].map(i=>Q[o+c+i]/32767),U=[0,1,2,3].map(i=>Q[o+b+i]/32767);qmul(q,0,C,0,v,0);qmul(r,0,m,0,U,0);qnor(q,0);qnor(r,0);for(let i=0;i<4;i++){Q[o+c+i]=Math.round(q[i]*32767);Q[o+b+i]=Math.round(r[i]*32767)}}}}
  const clip=new Uint8Array(n),resta=new Uint16Array(n),ini=ind.clips.map(c=>c[2]),fin=ind.clips.map(c=>c[2]+c[3]-1);ind.clips.forEach((c,k)=>{for(let i=0;i<c[3];i++){clip[c[2]+i]=k;resta[c[2]+i]=c[3]-1-i}});
  // giros locales del cuadro f (con espejo si e), en L desde 0
  const lee=(f,e,L)=>{const o=f*NJ*4;for(let j=0;j<NJ;j++){const a=o+(e?ESP[j]:j)*4,b=j*4;L[b]=Q[a];L[b+1]=e?-Q[a+1]:Q[a+1];L[b+2]=e?-Q[a+2]:Q[a+2];L[b+3]=Q[a+3]}};

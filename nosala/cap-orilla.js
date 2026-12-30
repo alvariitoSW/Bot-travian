@@ -13,15 +13,16 @@ export async function orilla(X){const{M,E,so,lee,T:T_,op={}}=X,A=M.CALA,v=E.vuel
   if(f.est==='chispa'){p('chispa','Mantén y suelta para sacar chispa. Espera a que pare el viento.','Mantén el botón derecho y suelta para sacar chispa. Espera a que pare el viento.');return}
   if(!v&&!otra&&t>.4&&p('anda','Pulgar izquierdo, andar. Derecho, mirar.','W A S D, andar. Ratón, mirar.'))return;
   if(!v&&t>8&&!(E.bebio&&E.comio)&&p('sed','Bebe y come antes de que se haga tarde.'))return;
-  if(t>16&&s.v>.6&&p('corre','Pulgar más lejos: correr.','Mayúsculas: correr.'))return;
+  if(t>13&&s.v>.6&&p('corre','Pulgar más lejos: correr. A fondo: esprintar.','Mayúsculas: correr. Espacio al andar: esprintar.'))return;
+  if(t>22&&s.v<.2&&B.lista.length<2&&p('mira_','Párate un momento: lo que sirve, brilla.'))return;
   if(B.hay('balsa')&&p('balsa','Con este mar, no. Al amanecer.'))return;
   if(d==='coge'&&p('coge','Toca lo que brilla.','E: coger lo que brilla.'))return;
-  if(B.lista.length>1&&p('capa','Tócate a ti: tus cosas, sobre la capa.','B: tus cosas, sobre la capa.'))return;
+  if(B.lista.length>0&&!C.cogiendo&&d!=='coge'&&p('capa','Lo que coges va a tu capa. Ábrela con el dibujo del hatillo, o tocándote a ti.','Lo que coges va a tu capa. B: abrirla.'))return;
   if(B.hay('haz')&&f.est==='nada'&&p('fuego','Ya tienes leña. Busca el corro de piedras.'))return;
   if(d==='bebe'&&p('bebe','Agua dulce. Toca para beber.','Agua dulce. E: beber.'))return;
   if(d==='pesca'&&p('poza','Hay peces. Toca el agua.','Hay peces. E: pescar.'))return;
   if((E.bebio&&E.comio||t>150)&&p('sube','Entre las rocas sube un camino.'))return};
- return{cam:C.cam,s,fin:null,foco,C,D,estado:()=>({...C.estado(),ojos:+D.t.toFixed(1),bolsa:B.lista.map(q=>q.k).join(),bebio:!!E.bebio,comio:!!E.comio}),
+ return{cam:C.cam,s,fin:null,foco,C,D,ico:()=>D.fin&&!C.fin&&C.libre()?{uno:'capa',dos:s.agach?'pie':'agach'}:null,estado:()=>({...C.estado(),ojos:+D.t.toFixed(1),bolsa:B.lista.map(q=>q.k).join(),bebio:!!E.bebio,comio:!!E.comio}),
   paso(dt,m){const ra=M.racha(s.x,s.z);vi+=(ra-vi)*(1-exp(-dt*3));ambienta(M,so,vi,{dia:.9,alba:.35,fuego:C.fuego.encendido?.7*ss(16,2,hypot(s.x-C.fuego.x,s.z-C.fuego.z)):0,fx:C.fuego.x,fy:C.fuego.y+.4,fz:C.fuego.z});
    if(!D.fin){D.paso(dt);return[]}t+=dt;/* sale del mar derrengado: medio minuto cabizbajo y a paso corto, mientras se seca */if(ts<1&&!otra){D.seca(ts=Math.min(1,ts+dt/55));s.cansado=Math.min(1,Math.max(0,1.15-ts*1.5))}const e=C.paso(dt,m);for(const q of e)if(/coge|bebe|arde|junta|asa/.test(q.t))guarda();
    if(C.fin&&!sal){sal=1;E.dia=1;X.va('tarde')}else if(!sal)pistas();return e},
