@@ -14,6 +14,8 @@ export const TOPES={codo:{dobla:[-5,150],lado:[-15,15]/*valgo natural * */,giro:
 /** cuántas manos ocupa cada útil de escena.js */
 export const mangos=u=>/hacha|azada/.test(u||'')?'dos':/maza|espada|lanza/.test(u||'')?'uno':null;
 export const PUNTA={hacha:.68,azada:.83};
+/** si es un gesto que se apoya en el suelo, y no va por una pared, una cornisa o un palo. Andar y correr ya pisan bien, y en el aire tienen que volar */
+export const APOYA=j=>!!j.haz&&!/pared|borde|palo/.test(j.util||'');
 export const DICE={codo:'El codo',muneca:'La muñeca',hombro:'El hombro',rodilla:'La rodilla',tobillo:'El tobillo',cadera:'La cadera',espalda:'La espalda',cuello:'El cuello'};
 export function anatomia(E,pj,pb,rj,rb){const C=E.C,V=(a,b)=>N([0,1,2].map(i=>C[b*3+i]-C[a*3+i])),pt=j=>[C[j*3],C[j*3+1],C[j*3+2]],m=(a,b)=>a.map((x,i)=>x-b[i]);
  // ---- marcos de cada articulación, sacados de la postura en que está modelado ----
@@ -57,6 +59,8 @@ export function anatomia(E,pj,pb,rj,rb){const C=E.C,V=(a,b)=>N([0,1,2].map(i=>C[
  const blando=(v,a,b,s=6)=>{const f=(x,m)=>x<m-s?x:m-s*Math.exp(-(x-m+s)/s);return v>(a+b)/2?f(v,b):-f(-v,-a)};
  for(const b of LA){b.L1=hypot(...m(pt(b.e),pt(b.h)));b.L2=hypot(...m(pt(b.w),pt(b.e)));b.M1=hypot(...m(pt(b.r),pt(b.u)));b.M2=hypot(...m(pt(b.f),pt(b.r)));b.qU=I(QB(b.U,b.H));b.qF=I(QB(b.F,b.H));b.qT=I(QB(b.Tm,b.K));b.qS=I(QB(b.S,sin_(b.K,b.S)));b.KS=sin_(b.K,b.S);
   const g=w=>{const t=sin_(R(qeje(...b.F,w),b.T),b.F);return atan2(P(t,b.fu),P(t,b.fl))};b.g0=g(0);b.gs=Math.sign(g(.1)-g(0));const a=pj.manos[b.l].agarre;b.gr=m(a.slice(0,3),pt(b.w));b.gd=N(a.slice(3,6))}
+ /** el suelo: cuánto se hunde lo que apoya (pies, espinillas, muslos y cadera) y, si no apoya nada, a cuánto flota */
+ const piso=(c,suelo=0)=>{let r=9,p=9;const ro=[9,9];for(const b of LA)for(const j of[b.f,b.r,b.u,0]){const B=MO[j];if(!B||j===0&&b.s<0)continue;for(let k=0;k<B.pu.length;k++){const y=pun(c.G,c.X,B,k)[1]+c.ys-suelo;if(j===b.f)p=min(p,y);else{r=min(r,y);if(j)ro[+(b.s<0)]=min(ro[+(b.s<0)],y)}}}return{resto:r,ro,pie:p,hunde:max(0,-min(r,p)),flota:max(0,min(r,p))}};
  const est=new WeakMap();
  /** el brazo, rehecho desde sus tres puntos: el codo dobla solo por su bisagra y la mano gira solo lo que deja el antebrazo */
  const brazo=(G,b,S,Ee,W,Gw,Ho,mira)=>{const u=N(m(Ee,S)),f=N(m(W,Ee)),n=X_(u,f),l=hypot(...n),k=ss(.10,.32,l);let h=sin_(Ho,u);if(k>0)h=N(mas(h.map(x=>x*(1-k)),n,k/(l||1)));h=sin_(h,u);const qh=M(QB(u,h),b.qU);const hf=sin_(h,f),qe=M(QB(f,hf),b.qF);
@@ -72,8 +76,11 @@ export function anatomia(E,pj,pb,rj,rb){const C=E.C,V=(a,b)=>N([0,1,2].map(i=>C[
  const columna=(G,X,a,JS,t)=>{for(let v=0;v<2;v++){const o=tronco(rel(G,a,JS[JS.length-1]),{}),d=blando(o.dobla,...t.dobla),l=blando(o.lado,...t.lado),g=blando(o.giro,...t.giro);const ex=abs(d-o.dobla)+abs(l-o.lado)+abs(g-o.giro);if(ex<.5)return;for(const j of JS){const A=g4(G,a);const q=M(qeje(...R(A,[1,0,0]),(d-o.dobla)/GR/JS.length),M(qeje(...R(A,[0,0,1]),-(l-o.lado)/GR/JS.length),qeje(...R(A,[0,1,0]),(g-o.giro)/GR/JS.length)));giraTodo(G,X,j,q)}}};
  /** la pierna, desde la ingle y el tobillo: la rodilla dobla hacia delante, por su bisagra */
  const pierna=(G,b,S,Kn,F_)=>{const T=N(m(Kn,S)),s=N(m(F_,Kn)),n=X_(T,s),l=hypot(...n),Ko=R(g4(G,b.u),b.K);const k=ss(.06,.25,l);let h=sin_(Ko,T);if(k>0)h=N(mas(h.map(x=>x*(1-k)),n,k/l));h=sin_(h,T);s4(G,b.u,M(QB(T,h),b.qT));s4(G,b.r,M(QB(s,sin_(h,s)),b.qS))};
- function corrige(c,dt=1/60,{manos=true,pies=true,util=null/* 'uno' o 'dos': lleva una herramienta en una mano o en las dos */,punta:punta_=.7/* dónde trabaja: metros desde la mano izquierda, o 'suelo' */}={}){const{G,X}=c;let e=est.get(c);if(!e)est.set(c,e={a:[0,0],d:[[0,0,0],[0,0,0]],r:[0,0],t:[0,0]});const ks=1-Math.exp(-dt*14),W_=LA.map(b=>[x3(X,b.e),x3(X,b.w),x3(X,b.r)]),gy=qeje(0,1,0,c.g||0),gi_=I(gy),/* lo corregido entra y sale sin tirones: como mucho, metro y medio por segundo */poco=(i,k,p)=>{e.o??=[{},{}];const o=e.o[i],n=R(gi_,m(p,W_[i][k])),v=o[k];if(!v){o[k]=n;return p}const d=m(n,v),l=hypot(...d),M_=1.5*dt+1e-5;o[k]=l>M_?mas(v,d,M_/l):n;return mas(W_[i][k],R(gy,o[k]))};
-  const MA=LA.map(b=>[x3(X,b.w),g4(G,b.w)]),/* con herramienta manda el puño: la herramienta se queda donde estaba, y si una mano no cabe corre por el mango */PU=LA.map((b,i)=>mas(MA[i][0],R(MA[i][1],b.gr))),eje=util==='dos'?(()=>{const v=m(PU[1],PU[0]),l=hypot(...v),w=ss(.05,.22,l);let g=R(MA[1][1],LA[1].gd);if(P(g,v)<0&&w>0)g=g.map(x=>-x);return N(mas(g.map(x=>x*(1-w)),v,w/(l||1)))})():null;c.mango=null;c.puno=util==='uno'?R(MA[1][1],LA[1].gd):null;
+ function corrige(c,dt=1/60,{manos=true,pies=true,util=null/* 'uno' o 'dos': lleva una herramienta en una mano o en las dos */,suelo=null/* a qué altura está el suelo, si se apoya en él */,punta:punta_=.7/* dónde trabaja: metros desde la mano izquierda, o 'suelo' */}={}){const{G,X}=c;let e=est.get(c);if(!e)est.set(c,e={a:[0,0],d:[[0,0,0],[0,0,0]],r:[0,0],t:[0,0]});
+  // el suelo: si se hunde una rodilla, sube el cuerpo y el otro pie se queda; si flota, baja entero
+  if(suelo!==null){const q=piso(c,suelo),su=!pies&&q.resto<-.005?-q.resto:0,ba=!su&&q.flota>.01?-q.flota:0,v=(k,o)=>{const d=o-(e[k]??=o),M_=1.2*dt;return e[k]+=cl(d,-M_,M_)};const a=v('su',su),b_=v('ba',ba);if(abs(a+b_)>.001){c.ys+=a+b_;LA.forEach((b,i)=>{const k='r'+i,o=q.ro[i]>.05?1:0;e[k]??=o;e[k]+=cl(o-e[k],-4*dt,4*dt);if(a*e[k]>.001){const S=x3(X,b.u),F=x3(X,b.f),F2=[F[0],F[1]-a*e[k],F[2]],q=qde(N(m(F,S)),N(m(F2,S)));p3(X,b.r,mas(S,R(q,m(x3(X,b.r),S))));p3(X,b.f,F2);s4(G,b.u,M(q,g4(G,b.u)));s4(G,b.r,M(q,g4(G,b.r)))}})}}else e.su=e.ba=undefined;
+const ks=1-Math.exp(-dt*14),W_=LA.map(b=>[x3(X,b.e),x3(X,b.w),x3(X,b.r)]),gy=qeje(0,1,0,c.g||0),gi_=I(gy),/* lo corregido entra y sale sin tirones: como mucho, metro y medio por segundo */poco=(i,k,p)=>{e.o??=[{},{}];const o=e.o[i],n=R(gi_,m(p,W_[i][k])),v=o[k];if(!v){o[k]=n;return p}const d=m(n,v),l=hypot(...d),M_=1.5*dt+1e-5;o[k]=l>M_?mas(v,d,M_/l):n;return mas(W_[i][k],R(gy,o[k]))};
+  const MA=LA.map(b=>{const w=x3(X,b.w);if(suelo!==null)w[1]=max(w[1],suelo+.03-c.ys);return[w,g4(G,b.w)]}),/* con herramienta manda el puño: la herramienta se queda donde estaba, y si una mano no cabe corre por el mango */PU=LA.map((b,i)=>mas(MA[i][0],R(MA[i][1],b.gr))),eje=util==='dos'?(()=>{const v=m(PU[1],PU[0]),l=hypot(...v),w=ss(.05,.22,l);let g=R(MA[1][1],LA[1].gd);if(P(g,v)<0&&w>0)g=g.map(x=>-x);return N(mas(g.map(x=>x*(1-w)),v,w/(l||1)))})():null;c.mango=null;c.puno=util==='uno'?R(MA[1][1],LA[1].gd):null;
   // el muslo no sube más: la pelvis se echa atrás y la espalda se redondea, como al sentarse en el suelo. Los pies no se mueven
   {let x=0;for(const b of LA){const d=R(loc(G,b.u),b.Tm),v=Math.acos(cl(-d[1]))*GR;if(d[2]>0)x=max(x,v-blando(v,-30,TOPES.cadera.dobla[1]))}e.p??=0;e.p+=(min(x,45)-e.p)*ks;const y=max(x*.6,0)+e.p*.4;if(y>.3){const pi=LA.map(b=>[b.u,b.r,b.f].map(j=>g4(G,j)).concat([x3(X,b.r),x3(X,b.f)])),ej=R(g4(G,0),[1,0,0]);giraTodo(G,X,0,qeje(...ej,-y/GR));for(const j of[1,2,3])giraTodo(G,X,j,qeje(...ej,y/GR/3));LA.forEach((b,i)=>{[b.u,b.r,b.f].forEach((j,k)=>s4(G,j,pi[i][k]));p3(X,b.r,pi[i][3]);p3(X,b.f,pi[i][4])})}}
   // las manos se quedan donde estaban aunque la espalda se corrija
@@ -85,6 +92,8 @@ export function anatomia(E,pj,pb,rj,rb){const C=E.C,V=(a,b)=>N([0,1,2].map(i=>C[
    let r=dos(S,F_,Kn,b.M1,b.M2);
    // el tobillo no da más: se levanta el talón, apoyado en la bola del pie
    {const Z=R(Gf,b.Z),s=N(m(r[1],r[0])),do_=asin(cl(-P(Z,s)))*GR,x=max(0,do_-blando(do_,-60,TOPES.tobillo.dobla[1],5));e.t[i]+=(x-e.t[i])*ks;const x_=max(x,0)*.5+e.t[i]*.5;if(x_>.3){const ax=N(X_(Z,s)),q=qeje(...ax,x_*1.25/GR),bo=[0,0,0];const S1=E.bola?.[i]||[b.l==='L'?.248:-.179,.004,.075];const v=R(Gf,m(S1,pt(b.f))),v2=R(q,v);F_=mas(F_,m(v,v2));s4(G,b.f,M(q,Gf));r=dos(S,F_,Kn,b.M1,b.M2)}}
+   // los dedos no entran en el suelo
+   if(suelo!==null){let y=0;const B=MO[b.f];p3(X,b.f,r[1]);for(let k=0;k<B.pu.length;k++)y=min(y,pun(G,X,B,k)[1]+c.ys-suelo);y=max(y,-.06)*(pies?ss(.32,.45,hypot(...m(r[1],S))):1);if(y<-.004){F_=[r[1][0],r[1][1]-y-.004,r[1][2]];r=dos(S,F_,Kn,b.M1,b.M2)}}
    if(!pies)F_=r[1];p3(X,b.r,r[0]);p3(X,b.f,r[1]);pierna(G,b,S,r[0],r[1]);
    const dl=R(I(g4(G,b.r)),R(g4(G,b.f),[1,0,0])),la=asin(cl(-P(dl,b.S)))*GR,l2=blando(la,...TOPES.tobillo.lado);if(abs(l2-la)>.5)s4(G,b.f,M(qeje(...R(g4(G,b.f),b.Z),(l2-la)/GR),g4(G,b.f)))});
   if(!pies)for(let v=0;v<4;v++){const[a,o]=LA,D=[[0,0,0],[0,0,0]],K=[[0,0,0],[0,0,0]];let n=0;const dir=[0,0,0];for(const[x,y,i]of[[a.r,o.r,0],[o.r,a.r,1],[a.r,o.u,0],[o.r,a.u,1],[a.f,o.f,0],[a.f,o.r,0],[o.f,a.r,1],[a.u,o.u,0]]){const A=MO[x],B=MO[y];let h=0,d=null,s=0;for(let k=0;k<A.pu.length;k+=2){const ax=P(A.pu[k],A.y);if((x===a.u||x===o.u)&&ax<.15)continue;const q=hondo(G,X,B,pun(G,X,A,k),dir);if(q>h){h=q;d=[...dir];s=ax}}if(h<.012)continue;h=(h-.01)*.6;n++;const t=x===a.u||x===o.u?0:x===a.f||x===o.f?1:cl(s/.41,0,1);D[i]=mas(D[i],d,h*t);K[i]=mas(K[i],d,h*(1-t));D[1-i]=mas(D[1-i],d,-h*t);K[1-i]=mas(K[1-i],d,-h*(1-t))}if(!n)break;
@@ -118,10 +127,13 @@ export function anatomia(E,pj,pb,rj,rb){const C=E.C,V=(a,b)=>N([0,1,2].map(i=>C[
      for(let v=0;v<6;v++){const r=choque(h);if(!r)break;h.E=mas(h.E,r[0]);D=mas(mas(D,r[1]),r[0],.8);const l=hypot(...D);if(l>.3)D=D.map(x=>x*.3/l);lleva(h,mas(blanco[i],D))}
      // lo apartado se guarda y se suelta despacio, para que no tiemble
      const nu=R(gi_,D),kk=hypot(...nu)>hypot(...e.d[i])?1-Math.exp(-dt*30):1-Math.exp(-dt*6);e.d[i]=e.d[i].map((x,k)=>(x+(nu[k]-x)*kk)*(1-.6*dt*6))}}
-   for(const h of H){const i=h.i,En=poco(i,0,h.E),Wn=poco(i,1,h.W);if(hypot(...m(Wn,h.W))+hypot(...m(En,h.E))>.001){h.E=En;pinta(h,dos(h.S,Wn,En,h.b.L1,h.b.L2))}}}
+   // que no dé tirones: ni la mano corre más de metro y medio por segundo sobre su movimiento, ni el codo gira más deprisa que un brazo
+   for(const h of H){const i=h.i,Wn=poco(i,1,h.W),ej=N(m(Wn,h.S)),q0=e.q?.[i]?R(gy,e.q[i]):m(h.E,h.S)/* hacia dónde miraba el codo hace un cuadro */,a=sin_(q0,ej),p=sin_(m(h.E,h.S),ej),an=atan2(P(X_(a,p),ej),P(a,p));const M_=9*dt,v=cl(an,-M_,M_);if(hypot(...m(Wn,h.W))>.001||abs(v-an)>.001)pinta(h,dos(h.S,Wn,mas(h.S,R(qeje(...ej,v),a),1),h.b.L1,h.b.L2));(e.q??=[])[i]=R(gi_,m(h.E,h.S))}
+   // y la herramienta, por donde de verdad están los dos puños
+   if(eje&&c.mango){const g=H.map(h=>mas(h.W,R(g4(G,h.b.w),h.b.gr))),q=m(g[1],g[0]),l=hypot(...q),w=ss(.06,.2,l),s=P(q,c.mango.d)<0?-1:1,d=N(mas(c.mango.d.map(x=>x*(1-w)),q,s*w/(l||1))),me=mas(g[0],q,.5);c.mango={a:mas(me,d,-s*l/2),b:mas(me,d,s*l/2),d}}}
   return c}
  /** con armadura, el cuerpo es más gordo: metros de más en el tronco y en la cabeza */
  const viste=({tronco=0,cabeza=0}={})=>{for(const j of[0,1,2,3,6]){const B=MO[j];B.r0??=B.r.slice();const k=j===6?cabeza:tronco;for(let i=0;i<B.r.length;i++)B.r[i]=B.r0[i]+k}};
  /** cuánto se mete en el cuerpo un punto de fuera (la hoja de una espada), y por dónde sale */
  const fuera=(c,p,dir,sin_mano)=>{let h=0;const d=[0,0,0],q=[p[0]-c.x,p[1]-c.ys,p[2]-c.z];for(let j=0;j<NJ;j++){if(!MO[j]||sin_mano?.includes(j))continue;const o=hondo(c.G,c.X,MO[j],q,d);if(o>h){h=o;if(dir)for(let i=0;i<3;i++)dir[i]=d[i]}}return h};
- return{R_:(G,b)=>R(g4(G,b.w),b.gr),angulos,excesos,choques,corrige,viste,fuera,LA,MO,hondo,pun,loc}}
+ return{piso,angulos,excesos,choques,corrige,viste,fuera,LA,MO,hondo,pun,loc}}

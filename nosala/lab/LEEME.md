@@ -46,7 +46,11 @@ Lo marcado con * es criterio nuestro: no viene así en esas tablas y se puede di
 
 **Lo que se atraviesa** se mide con un molde del cuerpo, sacado de la piel y la túnica: a partir de 1,2 cm cuenta (3 entre los muslos, que se aprietan). El molde es aproximado y no lleva capa ni faldas.
 
-**La corrección** (`corrige`) va después de colocar los pies: dobla cada articulación solo por su bisagra, busca otro sitio al codo antes de mover la mano, y si la mano no cabe la aparta. Con hacha o azada, la herramienta va con las dos manos. **Todavía no arregla del todo:** el giro de la cadera al tumbarse, arrastrarse, sentarse y caer; los antebrazos contra los muslos al coger algo pesado; la mano del mango, un momento, al talar y labrar; y los muslos al esprintar, que tapa la falda. Eso pide rehacer el movimiento, no corregirlo.
+**El suelo** cuenta mal si algo se hunde más de 2 cm o si nada llega a apoyarse (3 cm). No se mira al andar y correr, ni en la pared, la cornisa o el palo.
+
+**La corrección** (`corrige`) va después de colocar los pies: baja o sube el cuerpo hasta que apoya, dobla cada articulación solo por su bisagra, busca otro sitio al codo antes de mover la mano, y si la mano no cabe la aparta. Con hacha o azada, la herramienta pasa por los dos puños. **Todavía no arregla del todo:** el giro de la cadera al tumbarse, arrastrarse, sentarse y caer; los antebrazos contra los muslos al coger algo pesado; un antebrazo contra el pecho, un momento, al talar y labrar; y los muslos al esprintar, que tapa la falda. Eso pide rehacer el movimiento, no corregirlo.
+
+**Si se lleva al juego:** `capa.js` aparta la tela de un escudo y una hoja que siempre cuelgan de los brazos, aunque no se vean. Con los brazos corregidos barren la capa. Aquí se le dan los giros de antes para esos dos huesos (`jugadas.js`, `fin`).
 
 ## Lo que hay que saber antes de tocarlo
 - `banco()` corrige los hombros con la media de todos los clips que lleva dentro. Juntar clips nuevos al banco del juego mueve un poco los hombros de todos. Por eso aquí los gestos sin meter van en bancos aparte.
