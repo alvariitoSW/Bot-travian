@@ -1,0 +1,11 @@
+// node nosala/cala-prueba.mjs — las cuentas de la cala: se despierta en seco, se puede subir a la rampa, el agua llega a la rodilla y no más, y la orilla se mueve
+import {CALA as C,mar,orilla,agua,TO} from './cala.js';let mal=0;const di=(b,t)=>{if(!b)mal++;console.log((b?'bien  ':'MAL   ')+t)};
+di(C.llegadas.length>=6&&C.llegadas.every(([x,z])=>!C.fuera(x,z)&&C.isla(x,z)>.2&&C.isla(x,z)<1),'siete llegadas, en la arena y cerca del agua');
+const P=.5,N=260,X=i=>-65+i*P,Z=j=>-65+j*P,ve=new Uint8Array(N*N),co=[],en=(x,z)=>Math.round((z+65)/P)*N+Math.round((x+65)/P);co.push(en(...C.llegadas[0]));ve[co[0]]=1;while(co.length){const k=co.pop(),i=k%N,j=k/N|0;for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const u=i+a,v=j+b;if(u<0||v<0||u>=N||v>=N)continue;const m=v*N+u;if(!ve[m]&&!C.fuera(X(u),Z(v))){ve[m]=1;co.push(m)}}}
+di(C.llegadas.every(q=>ve[en(q[0],q[1])]),'desde una llegada se va a todas las demás');di(ve[en(...C.salida)],'se llega a la salida por la garganta');di(ve[en(C.botadura[0],C.botadura[1])]&&C.restos.every(q=>ve[en(q[0],q[1])]),'se llega a la botadura y a los sitios de los restos');
+let ho=0,ar=0,bo=0;for(let k=0;k<N*N;k++)if(ve[k]){const x=X(k%N),z=Z(k/N|0);ho=Math.min(ho,C.isla(x,z));if(Math.abs(x)>63||z>63||z<C.salida[1]-3.6)bo++;ar+=P*P}di(ho>-.62,'lo más hondo que se pisa, '+(-ho).toFixed(2)+' m (la rodilla)');di(!bo,'no se sale del sitio; se anda por '+Math.round(ar)+' m²');
+{const h=C.charca.y-C.isla(C.charca.x,C.charca.z);di(h>.35&&h<.62,'la poza, '+h.toFixed(2)+' m de agua')}
+{let a=9,b=-9;for(let t=0;t<TO*6;t+=.1){const o=orilla(-10,-1.5,t);a=Math.min(a,o);b=Math.max(b,o)}di(b-a>1.5&&b-a<6,'la orilla va y viene '+(b-a).toFixed(1)+' m')}
+{let m=0;for(let t=0;t<60;t+=.37)for(let x=-40;x<41;x+=8)for(let s=-6;s<30;s+=2)m=Math.max(m,agua(x,x*x*.0058+s,t));di(m<.75,'la ola más alta, '+m.toFixed(2)+' m')}
+{const r=C.isla(...C.salida),g=C.CUR.filter(([,z])=>z>C.salida[1]).map(([x,z])=>C.isla(x,z));let p=0;for(let i=1;i<g.length;i++)p=Math.max(p,(g[i]-g[i-1])/Math.hypot(C.CUR[i][0]-C.CUR[i-1][0],C.CUR[i][1]-C.CUR[i-1][1]));di(p<.62,'la rampa sube hasta '+r.toFixed(1)+' m; lo más empinado, '+Math.round(Math.atan(p)*57.3)+'°')}
+console.log(mal?mal+' fallos':'todo bien');process.exit(mal?1:0);

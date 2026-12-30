@@ -1,27 +1,35 @@
-// Capítulo: la tarde en la loma. Subes con el sol bajo, enciendes la hoguera, un viejo te pide sitio y cuenta por qué hay que tener miedo; y lo que parecía una colina, respira.
-import {alt,cl,ss,lp} from './terreno.js';import {pasea} from './pasea.js';import {bicho} from './bicho.js';import {armas} from './arco.js';import {ARB} from './isla.js';import {ruidos} from './ruidos.js';import {Vector3} from 'three';
-const {hypot,sin,cos,atan2,PI,exp,min,max}=Math,V=(x=0,y=0,z=0)=>new Vector3(x,y,z);
+// Capítulo: la tarde en la loma. Subes con el sol bajo, enciendes la hoguera con lo que traes, un viejo te pide sitio y cuenta por qué hay que tener miedo; y lo que parecía una colina, respira.
+import {alt,ss,lp} from './terreno.js';import {dia} from './dia.js';import {ambienta} from './pasea.js';import {bicho} from './bicho.js';import {viejo} from './viejo.js';import {cuento} from './cuento.js';import {armas} from './arco.js';import {ARB} from './isla.js';import {ruidos} from './ruidos.js';import {ang} from './mov.js';
+const {hypot,sin,cos,atan2,PI,exp,min,max,abs}=Math;
 // dónde se echa a dormir: junto al arco, con el árbol detrás; un poco hundido, que la hierba lo tape
-const Y_=.5;const ARCO=[ARB[0]-3.2,ARB[1]+4.6],CAMA=[ARB[0]-7.6,ARB[1]+3.2,.4];
-export async function tarde(X){const{M,E,so,di,voz,T:T_,lee,op={}}=X,H=M.HOGUERA,W=await pasea(X,{ini:[18.2,44.5,-2.45]});W.mo=X.mo;
- const c=await bicho(M,lee,'ciclope'),arco=armas(M).arco();M.e.add(arco.o);arco.o.position.set(ARCO[0],alt(...ARCO)+.60,ARCO[1]);arco.o.rotation.set(.16,.7,.10);arco.tensa(0);
- const DU=c.D.ind.a.duerme?'duerme':'cae',FI=DU==='cae'?c.D.ind.a.cae.n/c.D.ind.a.cae.fps-.05:null;let tb=0,tr=1;if(so)so.R??=so.suma(ruidos(24000),24000);const duerme=dt=>{tb+=dt;c.pon(dt,DU,{t:FI,x:CAMA[0],y:alt(CAMA[0],CAMA[1])-Y_,z:CAMA[1],g:CAMA[2],funde:.01});if(FI!==null){c.o.scale.set(1,1+.022*sin(tb*1.15),1+.010*sin(tb*1.15));c.o.updateMatrixWorld()}};duerme(.02);duerme(.02);
- // lo que hacen otros: la hoguera (dia.js), el viejo y su cuento
- const{fuego}=await import('./fuego.js'),{viejo}=await import('./viejo.js'),{cuento}=await import('./cuento.js'),F=await fuego({M,s:W.s,so,E,x:H[0],z:H[1],semilla:E.semilla,X}),vi=await viejo(M,lee);let Q=null;
- let fase='anda',t=0,av=0;const s=W.s,cam=W.cam;W.pon(18.2,44.5,-2.45);cam.yaw=-2.62;
+const Y_=.5,ARCO=[ARB[0]-3.2,ARB[1]+4.6],CAMA=[ARB[0]-7.6,ARB[1]+3.2,.4];
+// lo que hay por el camino, por si llegas sin leña: siempre basta para un fuego
+const TARDE=[['rama','yesca'],['rama'],['pedernal'],['rama','yesca']],SITIOS=[[12.2,25.4,.8],[16.6,32.5,2.1],[4.4,16.8,4],[11.2,14.2,1.2]];
+export async function tarde(X){const{M,E,so,voz,lee}=X,H=M.HOGUERA;if(E.en!=='tarde'){E.en='tarde';E.cogido=[];E.fuegoDia=false}
+ M.CALA={hoguera:H,restos:SITIOS};const C=await dia({M,lee,so,E,semilla:E.semilla+5,desde:[18.2,44.5,-2.45],que:TARDE,di:(t,ms)=>voz(t,ms),huella(){}}),s=C.s,cam=C.cam,F=C.fuego,B=C.bolsa,D=C.so;cam.yaw=-2.62;cam.pit=.10;
+ const c=await bicho(M,lee,'ciclope',{tex:M.movil?.5:1}),arco=armas(M).arco();M.e.add(arco.o);arco.o.position.set(ARCO[0],alt(...ARCO)+.60,ARCO[1]);arco.o.rotation.set(.16,.7,.10);arco.tensa(0);
+ const DU=c.D.ind.a.duerme?'duerme':'cae',FI=DU==='cae'?c.D.ind.a.cae.n/c.D.ind.a.cae.fps-.05:null;let tb=0,tr=1,vi=0;if(so)so.R??=so.suma(ruidos(24000),24000);const duerme=dt=>{tb+=dt;c.pon(dt,DU,{t:FI,x:CAMA[0],y:alt(CAMA[0],CAMA[1])-Y_,z:CAMA[1],g:CAMA[2],funde:.01});if(FI!==null){c.o.scale.set(1,1+.022*sin(tb*1.15),1+.010*sin(tb*1.15));c.o.updateMatrixWorld()}};duerme(.02);duerme(.02);
+ const vj=await viejo(M,lee);let Q=null,fase='anda',t=0,tt=0,an=0,neg=0,ya=0,v1=0,gy=0;const pasa=n=>{fase=n;t=0;neg=0};
  // tú de espaldas al camino y él enfrente: el fuego en medio y el árbol al fondo
- const VE=M.cam.aspect<1,MIO=[H[0]-(VE?1.5:1.95),H[1]+.25,1.75],SUYO=[H[0]+(VE?1.4:1.75),H[1]-.15];const gS=atan2(H[0]-SUYO[0],H[1]-SUYO[1]);
- const pasa=n=>{fase=n;t=0};
- const Y={cam,s,fin:null,estado:()=>({fase,t:+t.toFixed(1),x:+s.x.toFixed(1),z:+s.z.toFixed(1)}),foco:W.foco,W,F,duerme,CAMA,ve:pasa,
-  paso(dt,m){t+=dt;const h=hypot(s.x-H[0],s.z-H[1]);W.paso(dt,m,{manda:fase==='anda'||fase==='fuego'&&!F.ocupa?.()});duerme(dt);F.paso(dt);
-   if(fase==='anda'){if(!av&&t>2.2){av=1;di('Enciende un fuego antes de que caiga el sol.',5200)}if(h<9)pasa('fuego')}
-   if(fase==='fuego'&&F.encendido){if(av<2){av=2;t=0}if(t>2.6)pasa('corta')}
-   if(fase==='corta'){if(!Y.neg){Y.neg=1;X.tel(true,.7)}if(t>1.0){W.sentado(...MIO);W.libre=true;pasa('viejo');X.tel(false,1.1);Q=cuento({M,so,viejo:vi,di:(a,b)=>voz(a,b),X})}}
-   if(fase==='viejo'||fase==='cuenta'){vi.pon(dt,{x:SUYO[0],z:SUYO[1],g:gS,clip:fase==='cuenta'?'cuenta':'sentado'})
-    if(fase==='viejo'){plano(t);if(t>1.6&&!Y.v1){Y.v1=1;Q.primera?.()}if(t>5.2)pasa('cuenta')}else if(Q.paso(dt)){pasa('colina');voz('')}}
-   if(fase==='colina'){vi.pon(dt,{x:SUYO[0],z:SUYO[1],g:gS,clip:'sentado'});colina(t);if(t>7.4&&!Y.neg2){Y.neg2=1;X.tel(true,1)}if(t>8.6&&!Y.ya){Y.ya=1;X.va('noche')}}
-   W.brilla(fase==='colina'?{x:ARCO[0],y:alt(...ARCO)+.8,z:ARCO[1]}:fase==='fuego'&&!F.encendido&&F.brillo?.()||null,fase==='colina'?.95:.7);if(so&&(tr-=dt)<=0){tr=5.46;so.pon('aliento',{x:CAMA[0],y:alt(CAMA[0],CAMA[1])+1,z:CAMA[1],vol:fase==='colina'?1:.35,tono:.7})};W.suena({fuego:F.encendido?.72:0,fx:H[0],fy:alt(...H)+.4,fz:H[1],viento:.2});return[]},
-  toque(x,y){if(fase==='fuego')return F.toque(x,y);if(fase==='viejo'){t=max(t,5.2);return 1}if(fase==='cuenta'){Q.salta();return 1}if(fase==='colina'&&t>1.2){t=max(t,7.4);return 1}return null},mantiene(v){return fase==='fuego'?F.mantiene(v):false},agacha(){s.agach=!s.agach},abajo(){s.agach=true},arriba(){s.agach=false},gira(a,b){if(fase==='anda'||fase==='fuego')W.gira(a,b)},rueda:W.rueda,tira(){Q?.tira?.()}};
+ const VE=M.cam.aspect<1,MIO=[H[0]-(VE?1.5:1.95),H[1]+.25,1.75],SUYO=[H[0]+(VE?1.4:1.75),H[1]-.15],gS=atan2(H[0]-SUYO[0],H[1]-SUYO[1]),p=(k,a,b)=>X.pista(k,a,b),anciano=(dt,cl)=>vj.pon(dt,{x:SUYO[0],z:SUYO[1],g:gS,clip:cl});
+ const pistas=()=>{const d=C.delante()?.k,h=hypot(s.x-H[0],s.z-H[1]);if(!an&&t>1.6){an=1;X.di('Enciende un fuego antes de que caiga el sol.',5200);X.calla(6);return}if(C.manta.abierta){if(C.manta.est==='puesta'&&B.lista.length)p('o_junta','Toca algo para usarlo. Toca dos cosas y, si casan, se juntan.');return}
+  if(F.est==='chispa'){p('o_chispa','Mantén y suelta para sacar chispa. Espera a que pare el viento.','Mantén el botón derecho y suelta para sacar chispa. Espera a que pare el viento.');return}
+  if(d==='coge'&&p('o_coge','Toca lo que brilla.','E: coger lo que brilla.'))return;if(h<9&&F.est==='nada'){if(B.hay('haz'))p('t_monta','Toca el corro de piedras.','E: poner la leña en el corro.');else if(B.hay('rama')&&B.hay('yesca'))p('t_haz','Un palo y yesca hacen leña. Tócate a ti: tus cosas.','Un palo y yesca hacen leña. B: tus cosas.');else p('t_falta','Hacen falta un palo y yesca. Hay por el camino.')}};
+ const Y={cam,s,fin:null,estado:()=>({fase,t:+t.toFixed(1),...C.estado(),bolsa:B.lista.map(q=>q.k).join()}),foco:()=>D.o.position,C,F,duerme,CAMA,ve:pasa,
+  paso(dt,m){t+=dt;tt+=dt;let e=[];const ra=M.racha(s.x,s.z);vi+=(ra-vi)*(1-exp(-dt*3));duerme(dt);
+   if(fase==='anda'){// si no miras a ningún lado, la cámara se va poniendo detrás
+    if(hypot(m.ox||0,m.oz||0)>.05&&s.v>.4&&(X.mo?.mirado()??9)>1.5){const d=ang(s.g-cam.yaw);cam.yaw+=sin(d)*(abs(d)>2.4?0:1)*.55*dt}
+    e=C.paso(dt,m);for(const q of e)if(q.t==='arde'){X.guarda();pasa('prende')}pistas()}
+   else if(fase==='prende'){e=C.paso(dt,{});if(t>3.1)pasa('corta')}
+   else{// desde aquí manda la escena
+    s.agach=false;s.paso(dt,0,0,false,-99);s.c.vie=[M.VIE[0]*(1.4+5*vi),M.VIE[1]*(1.4+5*vi)];D.viste(s.c,s.tela);F.paso(dt,{});
+    if(fase==='corta'){if(!neg){neg=1;X.tel(true,.7);C.calla?.()}if(t>1.0){D.o.visible=true;s.encara=null;s.pon(MIO[0],MIO[1],MIO[2]);s.c.haz('sienta',{alto:true,rumbo:MIO[2],desde:3.8});s.paso(1/50,0,0,false,-99);D.viste(s.c,s.tela);M.cam.fov=VE?62:50;M.cam.updateProjectionMatrix();Q=cuento({M,so,viejo:vj,di:(a,b)=>voz(a,b),lee});pasa('viejo');X.tel(false,1.1)}}
+    if(fase==='viejo'){anciano(dt,'sentado');plano(t);if(t>1.6&&!v1){v1=1;Q.primera?.()}if(t>5.2)pasa('cuenta')}
+    else if(fase==='cuenta'){anciano(dt,'cuenta');if(Q.paso(dt)){pasa('colina');voz('')}}
+    else if(fase==='colina'){anciano(dt,'sentado');colina(t);if(t>7.4&&!neg){neg=1;X.tel(true,1)}if(t>8.6&&!ya){ya=1;X.va('noche')}}}
+   if(so&&(tr-=dt)<=0){tr=5.46;so.pon('aliento',{x:CAMA[0],y:alt(CAMA[0],CAMA[1])+1,z:CAMA[1],vol:fase==='colina'?1:.35,tono:.7})}ambienta(M,so,vi,{dia:1,fuego:F.encendido?.72:0,fx:H[0],fy:alt(...H)+.4,fz:H[1]});return e},
+  toque(x,y){if(fase==='anda')return C.toque(x,y);if(fase==='viejo'){t=max(t,5.2);return 1}if(fase==='cuenta'){Q.salta();return 1}if(fase==='colina'&&t>1.2){t=max(t,7.4);return 1}return null},mantiene:v=>fase==='anda'?C.mantiene(v):false,doble:C.doble,
+  agacha(){fase==='anda'&&C.abajo()},abajo(){fase==='anda'&&C.abajo()},arriba(){fase==='anda'&&C.arriba()},capa(){fase==='anda'&&C.capa()},tablilla(){fase==='anda'&&C.capa()},gira(a,b){if(fase!=='anda'||C.gira(a,b))return;cam.yaw-=a;cam.pit=min(.95,max(-.42,cam.pit+b))},rueda(d){cam.dist=min(7,max(2.4,cam.dist+d*.003))},tira(){Q?.tira?.();C.tira()}};
  // los dos a un lado y otro del fuego, a la altura de los ojos de quien está sentado, y el sol detrás
  function plano(t){const k=ss(0,7,t),v=M.cam.aspect<1,x=H[0]+lp(1.1,.5,k),z=H[1]+lp(4.3,3.7,k)*(v?1.42:1);M.cam.position.set(x,alt(x,z)+lp(.95,.85,k),z);M.cam.lookAt(H[0]-.05,alt(...H)+(v?1.0:.80),H[1])}
  // a ras de hierba hacia el árbol: el arco, y al lado una colina que sube y baja

@@ -1,5 +1,5 @@
 #!/bin/bash
-# El cíclope «el Ciego», de cero a datos/ciclope.{bin,json} y ciclope_{c,n}.webp. Semillas fijas. Tarda unos seis minutos.
+# El cíclope «el Ciego», de cero a datos/ciclope.{bin,json} y ciclope_{c,n}.webp. Semillas fijas. Tarda unos cinco minutos. Con DATOS=<carpeta> lo deja allí y no toca el juego.
 # Uso: TALLER=<taller con Blender 5.3 y MPFB> rehace.sh <carpeta cruda> <carpeta con 17_08.bvh, 77_28.bvh y 140_06.bvh>
 # Los .bvh: github.com/una-dinosauria/cmu-mocap, data/017/17_08.bvh, data/077/77_28.bvh, data/140/140_06.bvh
 # La hoja y el vídeo piden el servidor del 8140 y Playwright: python3 hoja.py hoja.jpg · node pelicula.cjs mueve.mp4 <carpeta de cuadros>

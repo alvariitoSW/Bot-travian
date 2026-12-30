@@ -26,14 +26,14 @@ def pasa(W):
         n = VIEJO.get(k) or VIEJO.get(k.split('.')[0]) or ('ded'+k[-1] if k.startswith('toe') else 'cab'); o[:, ih[n]] += W[:, i]
     return o
 Wj = pasa(Wv); q = cara(v)   # las orejas se mueven: es lo que le queda para buscarte
-for s, k in (('L', 1), ('R', -1)): w = sm(.34, .42, q[:, 0]*k)*sm(-.55, -.42, q[:, 2])*(1-sm(-.12, -.02, q[:, 2]))*sm(-.33, -.24, q[:, 1])*(1-sm(.16, .24, q[:, 1]))*(Wj[:, ih['cab']] > .5); Wj[:, ih['ore'+s]] += Wj[:, ih['cab']]*w; Wj[:, ih['cab']] *= 1-w
-CUANTO = (4350, 1900, 2450)   # triángulos: cuerpo, manos, cara
+for s, k in (('L', 1), ('R', -1)): w = np.clip(D['ore'].astype(float)*k, 0, 1)*(Wj[:, ih['cab']] > .3); Wj[:, ih['ore'+s]] += Wj[:, ih['cab']]*w; Wj[:, ih['cab']] *= 1-w
+CUANTO = (8700, 3500, 4300)   # triángulos: cuerpo, manos, cara y orejas
 # --- aligerar: la cara y las manos guardan más ---
 tri = np.concatenate([f[:, [0, 1, 2]], f[:, [0, 2, 3]]]); me = bpy.data.meshes.new('b'); me.from_pydata(v.tolist(), [], tri.tolist()); o = bpy.data.objects.new('b', me); bpy.context.scene.collection.objects.link(o); bpy.context.view_layer.objects.active = o; o.select_set(True)
 qf = (q[:, 2] > z0-.40)&(np.abs(q[:, 0]) < .36)&(q[:, 1] > -.62)&(q[:, 1] < .44)&(Wj[:, [ih['cab'], ih['man']]].sum(1) > .5); wm = Wj[:, [i for i, n in enumerate(HU) if n[:-1] in ('mano', 'pu1', 'pu2', 'in1', 'in2', 'me1', 'me2', 'an1', 'an2')]].sum(1)
 def aligera(quieto, meta):  # reduce todo menos lo quieto
     g = o.vertex_groups.new(name='g'); n = len(o.data.vertices); g.add(list(range(n)), 0., 'REPLACE'); g.add(np.where(quieto)[0].tolist(), 1., 'REPLACE'); mo = o.modifiers.new('d', 'DECIMATE'); mo.ratio = meta/len(o.data.polygons); mo.vertex_group = 'g'; mo.vertex_group_factor = .001; mo.invert_vertex_group = True; mo.use_collapse_triangulate = True; bpy.ops.object.modifier_apply(modifier='d'); o.vertex_groups.remove(o.vertex_groups['g']); return np.array([x.co for x in o.data.vertices]), np.array([list(p.vertices) for p in o.data.polygons])
-qf &= q[:, 1] > -.56; mano_ = wm > .35; ctri = lambda m, t: int(m[t].all(1).sum()); a1 = ctri(qf|mano_, tri); P1, T1 = aligera(qf|mano_, a1+CUANTO[0]); kd = __import__('scipy.spatial', fromlist=['x']).cKDTree(v); q1 = kd.query(P1)[1]
+qf &= q[:, 1] > -.56; qf |= np.abs(D['ore']) > .05; mano_ = wm > .35; ctri = lambda m, t: int(m[t].all(1).sum()); a1 = ctri(qf|mano_, tri); P1, T1 = aligera(qf|mano_, a1+CUANTO[0]); kd = __import__('scipy.spatial', fromlist=['x']).cKDTree(v); q1 = kd.query(P1)[1]
 P1, T1 = aligera(~mano_[q1], len(T1)-ctri(mano_[q1], T1)+CUANTO[1]); q1 = kd.query(P1)[1]; P1, T1 = aligera(~qf[q1], len(T1)-ctri(qf[q1], T1)+CUANTO[2])
 me = o.data; P = np.array([x.co for x in me.vertices]); T = np.array([list(p.vertices) for p in me.polygons]); Pz = P-0; print('cuerpo', len(T), 'triángulos; cara', int((np.isin(T, np.where((cara(P)[:, 2] > z0-.36)&(np.abs(cara(P)[:, 0]) < .33))[0]).all(1)).sum()))
 arb = BVHTree.FromPolygons(v.tolist(), tri.tolist()); Wb = np.array([Wj[tri[arb.find_nearest(p.tolist())[2]]].mean(0) for p in P]); N = normales(P, T)
@@ -43,7 +43,9 @@ for s in 'LR': gr |= {'bra'+s: ['bra'+s, 'bra2'+s, 'ant'+s, 'ant2'+s], 'man'+s: 
 par = list(gr); zo = np.stack([wt[:, [ih[n] for n in gr[k]]].sum(1) for k in par], 1).argmax(1); lab = zo*4; qc = cara(C)
 for i, k in enumerate(par):
     m = zo == i; s = 1 if k[-1] == 'L' else -1
-    if k == 'cab': lab[m] += (qc[m, 2] < -.30)*1
+    if k == 'cab':
+        lab[m] += (qc[m, 2] < -.30)*1; om = D['OM'].astype(float)
+        for h_, o_ in (('oreL', om[0]), ('oreR', om[1])): l_ = (qc-o_[:, 0])@o_[:, 1:]; e_ = m&(wt[:, ih[h_]] > .30); lab[e_] = 1; lab[e_&((FN@FR)@o_[:, 3] > .08)] = 3   # el hueco de la oreja, aparte
     elif k == 'tor': lab[m] += (FN[m]@nor(np.array([0, .45, -1.])) > 0)*1
     elif k[:3] == 'bra': lab[m] += (FN[m]@nor(np.array([s*.9, .1, -.5])) > 0)*1
     elif k[:3] == 'man': a, b, c = pt('wrist.'+k[-1]), pt('finger2-1.'+k[-1]), pt('finger5-1.'+k[-1]); d = np.cross(b-a, c-a)*s; lab[m] += (FN[m]@nor(d) > 0)*1
@@ -76,11 +78,11 @@ def une_sueltos(lab, mini):  # los trozos pequeños pasan al vecino
 lab = une_sueltos(une_sueltos(lab, 40), 40)
 ek = {(min(e.vertices), max(e.vertices)): e for e in me.edges}
 for k, l in ar.items(): ek[k].use_seam = bool(len(l) < 2 or lab[l[0]] != lab[l[1]])
-bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.unwrap(method='ANGLE_BASED', margin=.003); bpy.ops.uv.average_islands_scale(); bpy.ops.object.mode_set(mode='OBJECT')
+bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.unwrap(method='ANGLE_BASED', margin=.002); bpy.ops.uv.average_islands_scale(); bpy.ops.object.mode_set(mode='OBJECT')
 uvl = me.uv_layers.active.data; U = np.array([x.uv for x in uvl]).reshape(-1, 3, 2); li = np.array([p.loop_indices[0] for p in me.polygons]); esc = np.ones(len(T))
-cab = lab//4 == 0; esc[cab & (lab % 4 == 0)] = 1.75; esc[cab & (lab % 4 == 1)] = .55; esc[cab & (lab % 4 == 2)] = .4
-for i, k in enumerate(par): esc[(lab//4 == i)&(k[:3] == 'pie')&(lab % 4 == 1)] = .5; esc[(lab//4 == i)&(k[:3] == 'man')] = 1.1
-# islas: el trozo que no se haya podido abrir se proyecta en plano; luego se colocan a mano (mapa de casillas, sin que se pisen) en 1024×800
+cab = lab//4 == 0; esc[cab & (lab % 4 == 0)] = 2.35; esc[cab & (lab % 4 == 1)] = .8; esc[cab & (lab % 4 == 2)] = .5; esc[cab & (lab % 4 == 3)] = 1.7
+for i, k in enumerate(par): esc[(lab//4 == i)&(k[:3] == 'pie')&(lab % 4 == 1)] = .45; esc[(lab//4 == i)&(k[:3] == 'man')] = 1.75; esc[(lab//4 == i)&(k[:3] == 'bra')] = 1.12; esc[(lab//4 == i)&(k == 'tor')] = .88
+# islas: el trozo que no se haya podido abrir se proyecta en plano; luego se colocan a mano (mapa de casillas, sin que se pisen) en 2048×1624
 isl = np.full(len(T), -1); ni = 0
 for i0 in range(len(T)):
     if isl[i0] >= 0: continue
@@ -98,7 +100,7 @@ for k in range(ni):
 from scipy.signal import fftconvolve
 from scipy.ndimage import binary_dilation
 from PIL import Image, ImageDraw
-RX, RY, q_ = 1024, 800, 4; orden_i = sorted(range(ni), key=lambda k: -np.abs(a2(U[isl == k])).sum())
+RX, RY, q_ = 2048, 1624, 6; orden_i = sorted(range(ni), key=lambda k: -np.abs(a2(U[isl == k])).sum())
 def dibuja(u): w, h = np.ceil(u.max((0, 1))/q_).astype(int)+2; im = Image.new('1', (int(w), int(h))); d = ImageDraw.Draw(im); [d.polygon([tuple(x) for x in t_/q_+1], fill=1, outline=1) for t_ in u]; return binary_dilation(np.array(im), iterations=1)
 def coloca(es):
     oc = np.zeros((RY//q_, RX//q_)); sal_ = {}
@@ -106,7 +108,7 @@ def coloca(es):
         u = U[isl == k]*es; mej = None
         for an_ in np.radians(np.arange(0, 180, 15)):
             r_ = u@np.array([[np.cos(an_), -np.sin(an_)], [np.sin(an_), np.cos(an_)]]).T; r_ = r_-r_.min((0, 1)); w, h = r_.max((0, 1))
-            if w > RX-12 or h > RY-12: continue
+            if w > RX-18 or h > RY-18: continue
             b_ = dibuja(r_); H_, W_ = oc.shape
             if b_.shape[0] > H_ or b_.shape[1] > W_: continue
             cf = fftconvolve(oc, b_[::-1, ::-1].astype(float), 'valid') < .5; ys, xs = np.where(cf)
@@ -117,15 +119,15 @@ def coloca(es):
         _, r_, b_, y, x = mej; oc[y:y+b_.shape[0], x:x+b_.shape[1]] += b_; sal_[k] = r_+[(x+1)*q_, (y+1)*q_]
     return sal_
 es = np.sqrt(RX*RY*.72/sum(np.abs(a2(U[isl == k])).sum() for k in range(ni)))
-while (r_ := coloca(es)) is None: es *= .97
+while (r_ := coloca(es)) is None: es *= .975
 for k, u in r_.items(): U[isl == k] = u
-U = U/1024; print('dibujo ocupa', round(float(np.abs(a2(U)).sum()/(800/1024)), 2), 'puntos por metro', round(float(es)))
+U = U/2048; print('dibujo ocupa', round(float(np.abs(a2(U)).sum()/(1624/2048)), 2), 'puntos por metro', round(float(es)))
 A_ = Wb.copy(); PZ = [dict(nom='cuerpo', p=P, t=T, uv=U, w=Wb, n=N, c=np.ones((len(P), 3)), ce='')]
 exec(open(AQUI+'/viste.py').read())
 np.savez_compressed(SAL+'/piezas.npz', PZ=np.array(PZ, object), HU=np.array(HU), PAD=np.array(PAD), J=J, lab=lab, E=E, FR=FR, z0=z0, YO=YO, **{'S_'+k: np.array(z_) for k, z_ in EXT.items()})
 print('total', sum(len(p['t']) for p in PZ), {p['nom']: len(p['t']) for p in PZ})
 if 'ver' in sys.argv:
-    COL = dict(cuerpo=(.40, .36, .30), pelo=(.10, .085, .07), lana=(.55, .50, .40), palo=(.03, .03, .03), cuerno=(.35, .28, .18), concha=(.75, .7, .62), diente=(.6, .5, .3), alga=(.06, .09, .04)); L = [(p['p'], p['t'], np.tile(COL[p['nom']], (len(p['p']), 1))*p['c']) for p in PZ]
+    COL = dict(cuerpo=(.40, .36, .30), hebra=(.13, .11, .09), fleco=(.5, .46, .37), hueso=(.6, .55, .45), pelo=(.10, .085, .07), lana=(.55, .50, .40), palo=(.03, .03, .03), cuerno=(.35, .28, .18), concha=(.75, .7, .62), diente=(.6, .5, .3), alga=(.06, .09, .04)); L = [(p['p'], p['t'], np.tile(COL[p['nom']], (len(p['p']), 1))*p['c']) for p in PZ]
     ver(SAL+'/b2.png', L, [((0, 2.2, 9), (0, 2.2, .5), 4.9), ((9, 2.2, .5), (0, 2.2, .5), 4.9), ((-5, 3.2, -6), (0, 2.2, .4), 4.9)], (560, 640)); ver(SAL+'/b3.png', L, [(tuple(de(0, 0, 3)), tuple(de(0, -.25, 0)), 1.7), (tuple(de(2, .3, 2)), tuple(de(0, -.25, 0)), 1.7), (tuple(de(3, 0, .2)), tuple(de(0, -.25, -.1)), 1.7)], (560, 560))
     from PIL import Image
     a, b = Image.open(SAL+'/b2.png'), Image.open(SAL+'/b3.png'); im = Image.new('RGB', (1680, 1200)); im.paste(a, (0, 0)); im.paste(b, (0, 640)); im.save(SAL+'/b.png')

@@ -17,10 +17,13 @@ export const borde=(x,z)=>smin(x+33+10*Math.sin(z*.029+.4),z+113+9*Math.sin(x*.0
 export const perfil=(d,H)=>d<-30?lp(-3.4,-14,ss(-30,-80,d)):d<-10?lp(-3.4,.5,ss(-30,-10,d)):d<-3?lp(.5,H*.17,ss(-10,-3,d)**1.4):d<3?lp(H*.17,H*.92,(d+3)/6):lp(H*.92,H,1-Math.exp(-(d-3)/6));
 export const isla=(x,z)=>{const d=borde(x,z);let h=perfil(d,44+(x>0?.055*x:.06*x-.0034*x*x));if(d>0){const k=ss(0,14,d);h+=k*((fb(x*.036+1,z*.036,4)-.47)*5+(fb(x*.33,z*.33,2)-.37)*.22)+6.6*Math.exp(-((x-ARB[0])**2+(z-ARB[1])**2)/700)*ss(-2,8,d)+3.2*Math.exp(-((x-1)**2+(z-19)**2)/190)}return h};
 // cada colina: cuánto se entra en ella desde su borde, y su altura
-export const CE_=CERROS.map(([a,b,w,f,H])=>{const u=(x,z)=>(1-Math.hypot((x-a)/w,(z-b)/f))*Math.min(w,f)+roto(x*.8+90,z*.8)*.9;return{a,b,w,f,H,u,h(x,z){const q=u(x,z);return perfil(q,H*(1+.10*Math.sin(x*.03+a)))+(q>0?(fb(x*.03,z*.03,3)-.45)*7*ss(0,16,q):0)}}});
+export const cerro=([a,b,w,f,H])=>{const u=(x,z)=>(1-Math.hypot((x-a)/w,(z-b)/f))*Math.min(w,f)+roto(x*.8+90,z*.8)*.9;return{a,b,w,f,H,u,h(x,z){const q=u(x,z);return perfil(q,H*(1+.10*Math.sin(x*.03+a)))+(q>0?(fb(x*.03,z*.03,3)-.45)*7*ss(0,16,q):0)}}},CE_=CERROS.map(cerro);
 export const crudo=(x,z)=>{let h=isla(x,z);for(const c of CE_)if(Math.abs(x-c.a)<c.w+90&&Math.abs(z-c.b)<c.f+90)h=Math.max(h,c.h(x,z));return h};
 export const QX=-90,QZ=-150,QL=220,QN=512,RES=QL/QN;
 // cuánta hierba hay en un punto: de −1 (nada) a 1 (hasta el pecho)
 export const mata=(x,z)=>{const d=borde(x,z),c=camino(x,z)+(fb(x*.5,z*.5,3)-.45)*1.5,ra=Math.hypot(x-ARB[0],z-ARB[1]);let g=ss(.36,.50,fb(x*.042+9,z*.042+2,3)+.06)*ss(15,27,d)*ss(1.3,3.8,c)*ss(13,24,ra);for(const[a,b]of HITOS){const q=Math.hypot(x-a,z-b);if(q<4)g=Math.min(g,lp(-.5,.5,ss(.7,4,q)))}if(c<1.8)g=Math.min(g,lp(-.36,.02,ss(1.02,1.8,c)));if(d<3.4+2.2*fb(x*.4,z*.4,2)||c<1.02||ra<3.6)g=-1;else if(g>=0&&ra<12)g=Math.min(g,.02);return g};
 // dónde arde la hoguera de la primera noche
 export const HOGUERA=[6.8,9.4];
+// todo lo de la loma junto, para que loma.js pueda dibujar otro sitio con las mismas manos (cala.js da lo mismo con otros números)
+export const LOMA={astro:{ocaso:ASTRO,noche:ASTRO,manana:[.47,.357,.86],alba:[.47,.058,.86]},ARB,HITOS,CUR,camino,borde,isla,CE_,crudo,mata,HOGUERA,QX,QZ,QL,QN,RES,lejos:[-700,-1000,1500],marZ:-1200,claro:[15,-70,18,45],lim:{x:112,z:61},humo:[110,-248],aves:['-58.,-74.','-20.,-150.','60.,-160.'],
+ anillos:p=>[0,-44,.9,p?168:216,p?130:172,R=>R*(p?.040:.031)]};

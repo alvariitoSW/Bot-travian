@@ -16,7 +16,7 @@ const figura=(D,geo,mat)=>{const u={tH:{value:D.tMov},uF:{value:new T.Vector3()}
 const gC=D.geo('ciclope'),bruto=new URLSearchParams(location.search).has('barro');const mC=new T.MeshStandardMaterial({map:bruto?null:tc,normalMap:tn,vertexColors:true,roughness:.9,metalness:0,side:T.DoubleSide,normalScale:new T.Vector2(1,1)});
 {const k=mC;const f=k.onBeforeCompile;k.customProgramCacheKey=()=>'cic'}
 if(!Object.keys(D.clips).length){D.nh&&(D.tMov=new T.DataTexture(new Float32Array(D.nh*12).map((_,i)=>[1,0,0,0,0,1,0,0,0,0,1,0][i%12]),D.nh*3,1,T.RGBAFormat,T.FloatType),D.tMov.needsUpdate=true,D.clips.reposo={n:1,fps:1,fila:0})}
-const cic=figura(D,gC,mC);let sol=null;
+const cic=figura(D,gC,mC);if(D.ind.g.pelo){const mP=new T.MeshStandardMaterial({map:bruto?null:tc,normalMap:tn,vertexColors:true,roughness:.7,side:T.DoubleSide,alphaTest:.4,alphaToCoverage:true});mP.customProgramCacheKey=()=>'cic-p';const pel=figura(D,D.geo('pelo'),mP),pon=cic.pon;cic.add(pel);cic.pon=(...a)=>{pon(...a);pel.pon(...a)}}let sol=null;
 if(S)try{const[sc,sn]=await Promise.all([tex('sol_c.webp',1),tex('sol_n.webp',0)]),m=()=>{const m=new T.MeshStandardMaterial({map:sc,normalMap:sn,roughness:.7});m.customProgramCacheKey=()=>'sol';return m},g=new T.Group();for(const k of['s.cuerpo','s.metal'])g.add(figura(S,S.geo(k),m()));sol=g;sol.position.set(2.7,0,1.6);sol.rotation.y=-2.1;sol.children.forEach(x=>x.pon('quieto',0));E.add(sol)}catch(e){console.log('error sin soldado '+e.message)}
 // suelo con matas de hierba de plata
 const gr=new T.PlaneGeometry(120,120,60,60);gr.rotateX(-Math.PI/2);const suelo=new T.Mesh(gr,new T.MeshStandardMaterial({color:0x8a7a5e,roughness:1}));suelo.receiveShadow=true;E.add(suelo);

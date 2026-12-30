@@ -1,9 +1,9 @@
 // Capítulo: el alba. Bajas a la playa, haces una balsa con lo que ha dejado la marea y te vas. Si él sigue vivo, el mar te devuelve: nadie sale de Nosala. Si ha muerto, te deja ir.
-import {alt,cl,ss,lp} from './terreno.js';import {pasea} from './pasea.js';import {objetos,piso} from './objetos.js';import {bolsa,reparte,COSAS,ALBA} from './cosas.js';
+import {alt,cl,ss,lp} from './terreno.js';import {pasea} from './pasea.js';import {sumaMar} from './ruidos-mar.js';import {objetos,piso} from './objetos.js';import {bolsa,reparte,COSAS,ALBA} from './cosas.js';
 const {hypot,sin,cos,atan2,PI,exp,min,max,abs}=Math;
 // lo que lleva la balsa, en el orden en que se pone
 const LLEVA=['rama','rama','rama','cuerda','vela'];
-export async function alba(X){const{M,E,so,di,voz,T:T_,vibra,op={}}=X,C=M.CALA,[bx,bz]=C.botadura,W=await pasea(X,{ini:[...C.salida,0],mar:.6});W.mo=X.mo;const s=W.s,cam=W.cam,ob=objetos(M),su=piso(M),B=bolsa({semilla:E.semilla,E});
+export async function alba(X){const{M,E,so,di,voz,T:T_,vibra,op={}}=X,C=M.CALA,[bx,bz]=C.botadura,W=await pasea(X,{ini:[...C.salida,0],mar:.6});W.mo=X.mo;const s=W.s,cam=W.cam,ob=objetos(M),mar_=sumaMar(so),su=piso(M),B=bolsa({semilla:E.semilla,E});
  // ---- lo que ha traído la marea ----
  const L=reparte({sitios:C.restos.filter(q=>hypot(q[0]-bx,q[1]-bz)>4&&hypot(q[0]-bx,q[1]-bz)<26),semilla:E.semilla+E.vueltas*7+3,desde:[bx,bz],que:ALBA}).map((q,i)=>{const o=ob.haz_(q.k,i);o.o.position.set(q.x,su(q.x,q.z),q.z);o.o.rotation.y=q.g;o.o.scale.setScalar(q.k==='rama'?1.5:1.25);M.e.add(o.o);return{...q,o:o.o,hay:true}});
  // ---- la balsa, a trozos ----
@@ -30,5 +30,5 @@ export async function alba(X){const{M,E,so,di,voz,T:T_,vibra,op={}}=X,C=M.CALA,[
   // la cámara va detrás; él mira al sol. Al final sube, y se ve lo que hay delante
   const q=E.rota?ss(9,24,t):0,D=lp(lp(4.6,5.4,ss(0,8,t)),13,q)*(v?1.25:1),a=PI+.42*(1-ss(0,14,t))+gy*.5,X_=sx+sin(a)*D,Z_=sz+cos(a)*D,H=y+lp(1.35,5.5,q)+gp;M.cam.position.set(X_,max(H,ola(X_,Z_)+.45),Z_);M.cam.lookAt(sx,y+lp(1.05,2.2,q),sz+3);if(mal)M.cam.rotation.z+=.10*mal*sin(tm*.9);
   if(E.rota){if(t>10&&av<9){av=9;X.creditos()}}
-  else{if(t>5&&av<8){av=8;so?.pon('trueno',{vol:.8});so?.pon('silbo',{vol:.05})}if(t>11&&!neg){neg=1;X.tel(true,3.2)}if(t>15.2&&av<9){av=9;so?.pon('hondo',{vol:1});X.vuelve()}}}
+  else{if(t>5&&av<8){av=8;so?.pon('trueno',{vol:.8});so?.pon('silbo',{vol:.05})}if(t>11&&!neg){neg=1;X.tel(true,3.2)}if(t>15.2&&av<9){av=9;so?.pon('traga',{vol:1});X.vuelve()}}}
  return Y}
