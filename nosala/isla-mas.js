@@ -16,7 +16,9 @@ const cerca=(x,z)=>{let m=1e9,l=0;for(let i=1;i<TREPA.length;i++){const[a,b]=TRE
 /** metros a la cornisa; 99 lejos de la peña */
 export const trepa=(x,z)=>hypot(x-PENA[0],z-PENA[1])>42?99:cerca(x,z)[0];
 /** la altura del juego: la del plano, con la cornisa */
-export const crudo=(x,z)=>{const h=N.crudo(x,z);if(hypot(x-PENA[0],z-PENA[1])>42)return h;const[m,l]=cerca(x,z);if(m>3.8)return h;tY??=[N.crudo(...TREPA[0]),N.crudo(...PENA)];return lp(h,lp(tY[0],tY[1],l/TL.at(-1)),ss(3.8,2.2,m)*ss(0,6,l))};
+/** tierra amontonada contra la nuca de la cabeza caída: ahí la ladera cae 24° y, sin esto, la nuca quedaba en el aire */
+export const ribazo=(x,z)=>{const a=(x-218.5)/(x>218.5?8.5:5),b=(z-58)/6.5,q=a*a+b*b;return q>9?0:4.8*Math.exp(-q)};
+export const crudo=(x,z)=>{const h=N.crudo(x,z)+ribazo(x,z);if(hypot(x-PENA[0],z-PENA[1])>42)return h;const[m,l]=cerca(x,z);if(m>3.8)return h;tY??=[N.crudo(...TREPA[0]),N.crudo(...PENA)];return lp(h,lp(tY[0],tY[1],l/TL.at(-1)),ss(3.8,2.2,m)*ss(0,6,l))};
 export const enPena=(x,z)=>hypot(x-PENA[0],z-PENA[1])<4.8;
 /** lo que asoma de la ciudad, con una puerta en la torre (el plano la deja cerrada) */
 export const ruina=(x,z,si)=>abs(x-TORRE.x)<1.35&&z<TORRE.z-TORRE.r+1.7&&z>TORRE.z-TORRE.r-.7?0:N.ruina(x,z,si);

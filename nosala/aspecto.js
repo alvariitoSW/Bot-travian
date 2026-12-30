@@ -60,7 +60,7 @@ float trK=1.;vec3 hierba(vec2 P,float al,float v,float az,float so,float ra,vec3
  vec3 ra1=mix(vec3(.105,.140,.036),vec3(.020,.052,.046),smoothstep(.25,1.,al)),me=mix(vec3(.124,.146,.042),vec3(.158,.168,.078),al),pu=mix(vec3(.36,.30,.072),vec3(.52,.43,.20),al);
  float ma=textureLod(tL,P*.021+.13,0.).r-.5;me=mix(me,vec3(.27,.20,.055),clamp(.25+ma*2.2+az*.25-.1,0.,1.)*.7);
  vec3 c=mix(ra1,me,smoothstep(.0,.55,v));c=mix(c,pu,smoothstep(.42,1.,v)*(.55+.45*az))*mix(1.,mix(.52,.70,az),noc);c=mix(c,mix(vec3(.74,.70,.56),vec3(1.25,1.22,1.15),noc),ra*smoothstep(.35,1.,v)*(.34+.20*noc));
- float ao=mix(.80,.34,smoothstep(.15,.95,al));ao+=(1.-ao)*smoothstep(0.,.75,v);c=mix(c,vec3(dot(c,vec3(.3,.59,.11)))*vec3(1.92,1.0,.52),(1.-min(so,1.))*.74*(1.-noc));c=mix(vec3(dot(c,vec3(.3,.59,.11))),c,.86);return c*ao*(cCie*(.55+.45*v)*(1.95-.75*so)+cSol*so*(.26+.16*az+.95*trK*tr*v));}
+ float ao=mix(.80,.34,smoothstep(.15,.95,al));ao+=(1.-ao)*smoothstep(0.,.75,v);c=mix(c,vec3(dot(c,vec3(.3,.59,.11)))*vec3(2.14,1.04,.36),(1.-min(so,1.))*.80*(1.-noc));c=mix(vec3(dot(c,vec3(.3,.59,.11))),c,.86);return c*ao*(cCie*(.55+.45*v)*(1.95-.75*so)+cSol*so*(.26+.16*az+.95*trK*tr*v));}
 `;
  const pinta=(o,vs,fs,x={})=>sueltos({...W,...o},new T.ShaderMaterial({...x,vertexShader:'#include <common>\n'+COM.replace(/ñ/g,'n')+vs.replace(/ñ/g,'n'),fragmentShader:'#include <common>\n'+COM.replace(/ñ/g,'n')+fs.replace(/ñ/g,'n')+FIN}));
  // ---- la roca: franjas por altura (capas duras, claras, y blandas, oscuras) y la pared pintada, a dos tamaños; de cerca, el grano. Ocho lecturas, no treinta ----

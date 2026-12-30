@@ -6,7 +6,7 @@ const fr=f=>{const v=Math.sin(f*17.3)*43.7;return v-Math.floor(v)}; // el mismo 
 export const K=30,MIRA=Math.atan2(130.5+32,566-330);
 /** dónde está de pie: x z y, y hacia dónde mira (0 norte, π/2 este) */
 export const SENTADO={x:330+Math.cos(MIRA)*19.5,z:-32+Math.sin(MIRA)*19.5,y:17.6,mira:MIRA,alto:31};
-export const CABEZA={x:214,z:58,mira:Math.atan2(98-58,138-214)-.30,vuelca:.42,hunde:3.9,k:30};
+export const CABEZA={x:214,z:58,/* girada 1,1 rad respecto al plano de la isla: así, al llegar desde la puerta, se le ve la cara y no la coronilla */mira:Math.atan2(98-58,138-214)+.80,vuelca:.42,hunde:3.5,k:30};
 const G=()=>Math.PI/2-MIRA;
 export const aMundo=(p,s=SENTADO)=>{const g=Math.PI/2-s.mira,c=Math.cos(g),n=Math.sin(g);return[s.x+p[0]*c+p[2]*n,s.y+p[1],s.z-p[0]*n+p[2]*c]};
 export const gira=(p,s=SENTADO)=>{const g=Math.PI/2-s.mira,c=Math.cos(g),n=Math.sin(g);return[p[0]*c+p[2]*n,p[1],-p[0]*n+p[2]*c]};

@@ -28,5 +28,7 @@ el paso que le falta: ahora se mide lo que tarda en responder y cuántos metros 
 - Agacharse, coger, tirar, sentarse, caer y levantarse: actores de la CMU (sentarse 114_16 y 82_05; levantarse 140_03).
 - El cíclope y la mantícora: hechos aquí (`horno/ciclope`, `horno/manticora`). Parten del cuerpo y la cabeza humanos de MPFB /
   MakeHuman, CC0. El andar del cíclope lleva encima el de un actor corpulento (CMU 17_08) y el tanteo, el de la 77_28.
+- Gacelas de la isla: Fur Loop, CC0, sobre mallas de Quaternius, CC0; aligeradas aquí (`horno/isla/manada.mjs`). El coloso, la cabeza, la
+  puerta y las acacias: propios.
 - Luz del amanecer: «dawn», Poly Haven, CC0. three.js: MIT. meshoptimizer: MIT.
 - Barco, choza, hoguera, rocas, arena y mar: propios.
