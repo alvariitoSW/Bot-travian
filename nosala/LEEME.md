@@ -20,6 +20,9 @@ Usa three.js r188 (la batalla sigue con la suya, 0.170). La página pesa unos 10
 La prueba (`test/nosala.test.mjs`) medía al soldado antiguo, que arrancaba y paraba en seco en un cuarto de segundo. Un cuerpo de verdad da
 el paso que le falta: ahora se mide lo que tarda en responder y cuántos metros se pasa. Lo demás se exige igual o más.
 
+## La música
+`musica.js` elige la pieza con lo que ya recibe `so.ambiente()`; `nosala.js` solo dice en qué parte estamos (`so.musica('orilla')`, `so.musica(null)` en los menús). Los .mp3 van en `nosala/musica/`, que no está en el repositorio: su base es de Suno y falta aclarar la licencia. Sin ellos el juego va igual, callado.
+
 ## Créditos
 - Soldado: hecho con Meshy, CC BY 4.0. Sus movimientos son de actores: CMU Graphics Lab Motion Capture Database
   (mocap.cs.cmu.edu; creada con fondos de la NSF, EIA-0196217), en la versión BVH de B. Hahne. Uso libre, también comercial, salvo revender

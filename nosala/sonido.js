@@ -1,8 +1,10 @@
 // Todo lo que se oye en Nosala. Sin dependencias. Las muestras vienen de datos/son.bin (se fabrican en horno/sonido).
 // Coordenadas del juego: y hacia arriba, mirar con yaw = (sin yaw, cos yaw) en (x,z); el mar está hacia -z, como en terreno.js.
 //   const so = await sonido({lee});  boton.onclick = so.arranca;  y en cada cuadro: so.oyente(...); so.ambiente({...})
+//   so.musica('noche') dice en qué parte del juego estamos; con eso y con ambiente() elige la pieza musica.js. so.musica(null) la calla.
 //   ambiente: fuego, mar (0 lejos … 1 en la orilla), viento, nube, tension, alba y dia, todo de 0 a 1; fx,fy,fz = dónde está la hoguera. Lo que no se diga se queda como estaba.
 // Cada voz se arma al sonar y se suelta al acabar: con el uso no se acumula nada.
+import { musica } from './musica.js';
 const DB = x => 10 ** (x / 20), cl = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), lp = (a, b, t) => a + (b - a) * t, sua = (a, b, x) => { const t = cl((x - a) / (b - a)); return t * t * (3 - 2 * t) }, az = (a = 1, b = 0) => b + Math.random() * (a - b);
 const VOCES = 10, FINAS = 6, OLAS = 3, CHISPAS = 2; // en total nunca más de 14 a la vez: 10 + olas y chispas (4 como mucho entre las dos)
 // nombre: [volumen dB, a cuántos metros empieza a perder, cuánto pierde, dirección fina con cascos, variación de tono, importancia]
@@ -33,8 +35,7 @@ export async function sonido({ lee = async f => (await fetch('datos/' + f)).arra
   // ---------- lo que suena siempre ----------
   const lazo = (n, a, desde = 0) => { const s = ctx.createBufferSource(), [i, f] = B[n].lazo; s.buffer = B[n][0]; s.loop = true; s.loopStart = i; s.loopEnd = f; s.connect(a); s.start(0, i + desde * (f - i)); return s };
   const L = { x: 0, y: 1.6, z: 0, sx: 0, cz: 1 }, marF = F('lowpass', 900, fondo), marG = G(0, marF), mI = sitio(-18, 0, -14, 1, 0, 0, marG), mD = sitio(18, 0, -14, 1, 0, 0, marG), rumI = G(0, mI), rumD = G(0, mD); lazo('rumor', rumI, 0); lazo('rumor', rumD, .47);
-  const vieG = G(0, fondo), vieF = F('lowpass', 500, vieG); lazo('viento', vieF, .2); const tenG = G(0, lim); { // la tensión es tan grave que un portátil no la da: se le añaden armónicos
-    const w = ctx.createWaveShaper(); w.curve = Float32Array.from({ length: 1025 }, (_, i) => Math.tanh((i / 512 - 1) * 10)); w.connect(tenG); lazo('tension', w) }
+  const vieG = G(0, fondo), vieF = F('lowpass', 500, vieG); lazo('viento', vieF, .2);
   const fueP = sitio(0, .3, 0, 2, 1.1, 0, fondo), fueF = F('lowpass', 9000, fueP), llaG = G(0, fueF), bajG = G(0, fueF), braG = G(0, fueF); lazo('llama', llaG); lazo('baja', bajG, .3); lazo('brasas', braG, .6);
   { const p = sitio(0, -50, 0, 1, 9, 1, fondo); setTimeout(() => p.disconnect(), 3000) } // la tabla de oídos del navegador tarda en cargar: se pide ya
   // ---------- voces sueltas ----------
@@ -53,6 +54,7 @@ export async function sonido({ lee = async f => (await fetch('datos/' + f)).arra
   const cuenta = c => { let k = 0; for (const z of vivas) if (z.clase === c) k++; return k };
   // cuánto está a la espalda (0..1) y a qué distancia
   const donde = (x, y, z) => { const dx = x - L.x, dy = y - L.y, dz = z - L.z, d = Math.hypot(dx, dy, dz) || .01; return [d, cl(-(dx * L.sx + dz * L.cz) / d)] };
+  let mu = null, parte = {}, sabe = {}; // la música: musica.js
   let susto = 0; const faltan = new Set(), nada = { mueve() {}, para() {} };
   /** Suena algo en un sitio (sin x,y,z, en la cabeza del jugador). Devuelve {mueve(x,y,z), para(seg)} por si el que suena se mueve. */
   function pon(n, { x, y, z, vol: v = 1, tono = 1, tapado = 0 } = {}) {
@@ -73,6 +75,8 @@ export async function sonido({ lee = async f => (await fetch('datos/' + f)).arra
   function ambiente(o = {}) {
     const t = ctx.currentTime, dt = ta < 0 ? 9 : t - ta; if (!suena() || dt < .045) return; ta = t; // con 20 veces por segundo sobra
     for (const k in A) if (o[k] !== undefined) A[k] += (cl(o[k]) - A[k]) * (1 - Math.exp(-dt / TA[k])); const { fuego, mar, viento, nube, alba, dia } = A, ten = A.tension * (1 - dia); susto *= Math.exp(-dt / .7);
+    for (const k of ['tension', 'fuego', 'mar', 'dia', 'alba', 'viento']) if (o[k] !== undefined) sabe[k] = o[k]; if (o.fuego !== undefined) sabe.fuego = o.fuego * (1 - sua(9, 17, Math.hypot(L.x - (o.fx ?? pf[0]), L.z - (o.fz ?? pf[2])))); // la música de hoguera, solo si estás al lado
+    mu?.paso(dt, Object.assign(sabe, parte));
     va(fondo.gain, lp(.85, 1.35, Math.max(dia, alba)) * (1 - .42 * susto) * (1 - .3 * ten), .06);
     // mar: de lejos, un rumor sordo; de cerca, olas con espuma. Cada ola se echa suelta, en un punto distinto de la orilla
     const luz = Math.max(alba * .9, dia), fm = 420 * 2 ** (4.4 * Math.min(1, mar * .85 + .22 * luz)); va(marF.frequency, fm, .3); va(marG.gain, lp(.22, 1, mar ** 1.3) * (1 - .4 * ten) * (1 + .2 * dia + .3 * alba), .3); va(rumI.gain, .12); va(rumD.gain, .10);
@@ -87,7 +91,6 @@ export async function sonido({ lee = async f => (await fetch('datos/' + f)).arra
     if (o.fx !== undefined && (o.fx !== pf[0] || o.fz !== pf[2] || (o.fy ?? .3) !== pf[1])) coloca(fueP, ...pf = [o.fx, o.fy ?? .3, o.fz]); const vi = sua(.42, .95, fuego), bj = sua(.1, .4, fuego) * (1 - vi) ** .5, br = sua(0, .06, fuego) * (1 - .8 * sua(.15, .5, fuego));
     va(llaG.gain, lp(.42, .58, dia) * vi ** .6 * lp(.75, 1, fuego)); va(bajG.gain, .32 * bj); va(braG.gain, .20 * br); { const [d, tr] = donde(...pf); va(fueF.frequency, 13000 / (1 + d * .06) * (1 - .3 * tr), .1) }
     if (t > tChi) { const ritmo = .25 + 3.4 * fuego ** 1.4; tChi = t + (Math.random() < .3 ? az(.11, .03) : -Math.log(1 - Math.random()) / ritmo); if (fuego > .02 && libre() && cuenta('chispa') < CHISPAS) echa('chasca', 'chispa', fueF, { v: DB(az(3, -19)) * lp(.35, 1, fuego), tono: az(1.35, .75), corte: 2e4 }) }
-    va(tenG.gain, .09 * ten ** 1.6, .5);
     // gaviotas: lejos, sobre el agua; al alba más que de día
     if (t > tGav && libre()) { const q = Math.max(alba > .25 ? alba : 0, dia * .8); tGav = t + (q ? lp(az(16, 7), az(26, 11), dia) : 2); if (q > .1) echa('gaviota', 'ola', fondo, { v: .2 * q * az(1.2, .4), tono: az(1.1, .88), corte: 5200, pos: [L.x + az(60, -60), 22, L.z + mz * az(50, 15), 1, 0, 0] }) }
   }
@@ -96,9 +99,10 @@ export async function sonido({ lee = async f => (await fetch('datos/' + f)).arra
   // ---------- mandos ----------
   let ap = 0; const sube = (v, s) => { const g = telon.gain, t = ctx.currentTime; g.cancelScheduledValues(t); g.setTargetAtTime(v, t, s / 3) };
   const sigue = async () => { clearTimeout(ap); if (!fuera && ctx.state !== 'running') await ctx.resume(); sube(1, .25) };
-  return { ctx, salida: vol, pon, hay: n => !!B[n], suma, oyente, ambiente, arranca: sigue, sigue,
+  const api = { ctx, salida: vol, musica(cap, { dios = 0 } = {}) { parte = { cap, dios }; if (cap && !fuera) mu ??= musica({ so: { ctx, salida: telon } }); if (!cap) mu?.paso(.05, parte); return mu }, pon, hay: n => !!B[n], suma, oyente, ambiente, arranca: sigue, sigue,
     pausa() { if (fuera) return; sube(0, .06); clearTimeout(ap); ap = setTimeout(() => ctx.suspend(), 120) },
     calla(s = 1.5) { sube(0, s) }, // se vuelve a oír con sigue() o arranca()
     nivel(v) { vol.gain.setTargetAtTime(cl(v, 0, 1.5), ctx.currentTime, .03) },
     voces: () => vivas.size, nombres: Object.keys(N) };
+  return api
 }

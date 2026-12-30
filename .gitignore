@@ -7,3 +7,5 @@ gobierno/capturas-polis/
 gobierno/capturas-ordenador/
 gobierno/liga/.corre
 vistas-usuario/
+# la música de Nosala no va al repositorio público
+nosala/musica/*.mp3

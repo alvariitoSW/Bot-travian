@@ -4,6 +4,8 @@
 (function (root) {
   'use strict';
   const NOVEDADES = [
+    { v: 229, fecha: '30/12/2026', cosas: [
+      'Nosala: el juego ya sabe qué música toca en cada parte: camino de día, cueva de noche, hoguera junto al fuego, y silencio cuando algo te acecha.'] },
     { v: 228, fecha: '30/12/2026', cosas: [
       'Nosala: la partida ya no se pierde. «Ir a un momento» no toca lo guardado, al ganar la noche se sigue por el alba, y lo que coges se guarda al momento, también si se corta la imagen o sales mientras carga.',
       'Nosala: agacharte mientras corres te frena y te agacha, aunque te falte el aliento.',
