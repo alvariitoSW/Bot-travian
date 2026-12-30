@@ -7,7 +7,7 @@ export const PESO={giro:.036,tarda:1.7,calma:2.5,boga:4.7,anda:1.9,aliento:7,rec
 /** las tres. aviso y llega: segundos · viene: grados desde la proa cuando se avisa (+ = babor) · alto y largo en metros */
 export const OLAS=[{n:'frente',aviso:15.5,llega:25,viene:22,alto:6.6,largo:13.5},{n:'lado',aviso:31.5,llega:42.5,viene:66,alto:6.2,largo:13},{n:'ultima',aviso:49,llega:63.5,viene:-46,alto:19,largo:29}];
 /** hasta cuántos grados de la proa se toma bien una ola: remando, algo más */
-export const BIEN={quieto:18,remando:27},FIN=66.2;
+export const BIEN={quieto:18,remando:30},FIN=66.2;
 /** la fuerza de la mar en cada momento: diez segundos de calma, crece, y entre ola y ola afloja un poco */
 export const mar=t=>.07+.43*ss(9,23,t)+.10*ss(27,40,t)+.10*ss(46,58,t);
 /** lo que le falta a la ola para llegar (m). La última frena debajo del barco: subes y subes, y no baja */

@@ -41,7 +41,7 @@ function suceso(e){
  if(e.t==='palada'){const f=.5+.6*e.f;for(const s of[-1,1]){const p=enNave(s*4,0,1);son('brazada',{x:p.x,y:p.y,z:p.z,vol:f*1.15,tono:.62+.1*e.f})}const p=enNave(0,0,-3);son('golpemar',{x:p.x,y:p.y,z:p.z,vol:.16+.30*e.f,tono:1.9});K.pal=1}
  if(e.t==='sale'){const p=enNave(0,.5,-5);son('cruje',{x:p.x,y:p.y,z:p.z,vol:.22+.3*e.f,tono:1.1})}
  if(e.t==='aviso'){const O=e.ola,n=O.n;rayo(O.de,n==='ultima'?330:260,1.2);en(1.4,()=>rayo(O.de+.12,300,.9,.6));if(n==='lado')en(3.3,()=>rayo(O.de-.2,280,.8,.5));di(n==='frente'?'¡Ola! ¡Dale la proa!':n==='lado'?'¡A babor!':'¡Remad!',n==='lado'?4:3);en(n==='ultima'?6.5:5.4,()=>rayo(O.de-.15,300,1,.7));if(n==='ultima')amb({temporal:1.25},4)}
- if(e.t==='llega'){const O=e.ola,l=e.lado;if(O.n==='ultima'){K.ar=1;return}
+ if(e.t==='llega'){const O=e.ola,l=e.lado;if(O.n==='ultima'){K.ar=1;if(!e.bien){M.lamina(l,-3,1.6);M.barre(-3,1.5,l);M.susto(1.2);K.golpe=1;suelta(O.i,-l)}return}
   if(e.bien){M.susto(.35);K.sube=1;for(const s of[-1,1])M.salpica(s*(ancho(9)-.05),8.5,1.1,s*4);const p=enNave(0,0,9);son('golpemar',{x:p.x,y:p.y,z:p.z,vol:.9});vibra?.(30)}
   else{const m=e.mal,z=-1.5;K.golpe=1.1+.5*m;/* entra por la banda de la ola y sale por la otra, con el fardo */M.lamina(l,z,1.2+.7*m);M.barre(z,1.5,l);en(.10,()=>{M.barre(z,1.5,l);for(const k of[2.4,-.6,-3.6])M.salpica(l*(ancho(k)-.05),k,1.6,-l*6*cos(S.g))});M.susto(1.5);const p=enNave(l*3,1,-6);son('golpemar',{x:p.x,y:p.y,z:p.z,vol:1.7,tono:.8});son('cruje',{x:p.x,y:p.y,z:p.z,vol:1.3});vibra?.([90,30,140]);en(.45,()=>suelta(O.i,-l));en(.7,()=>rayo(S.g-l*.7,260,1,.8))}}
  if(e.t==='fin')acaba()}
@@ -56,10 +56,10 @@ function paso(dt){if(!vivo)return;K.t+=dt;for(let i=0;i<cola.length;i++)if(K.t>=
  M.lluvia.visible=t>13;M.fuego=.34*ss(21,16,t);for(const e of M.mueve(dt)){const p=enNave(0,0,e.z);son('golpemar',{x:p.x,y:p.y,z:p.z,vol:e.f*.8});K.golpe=max(K.golpe,.35*e.f)}
  Y.mueve(S.fase,lp(.62,1,S.fuerza)*(S.cansado?.75:1),S.cana);{const p=enNave(-1.75,2.35,-8.6);M.fanales[1].g.position.copy(p)}mueveFardos(dt);
  // ---- arriba del todo: las rocas ----
- if(K.ar===1){K.ar=2;const g=S.g;en(.35,()=>{for(const r of[rocas]){r.visible=true;r.position.set(S.x,-3,S.z);r.rotation.y=S.g}M.costa.visible=true;const r=S.g-atan2(VIE[0],VIE[1]);M.costa.rotation.y=r;M.costa.position.set(S.x-sin(S.g)*85,0,S.z-cos(S.g)*85);rayo(S.g+.12,190,.95,1.3);K.golpe=.5});en(1.25,()=>rayo(S.g-.3,230,1.0,1.2));K.cae=.001}
+ if(K.ar===1){K.ar=2;en(.35,()=>{/* al otro lado de la ola; si vas de través, a medio camino de la proa */const g=S.g+cl(S.rel,-.6,.6);rocas.visible=M.costa.visible=true;rocas.position.set(S.x,-3,S.z);rocas.rotation.y=g;const r=g-atan2(VIE[0],VIE[1]);M.costa.rotation.y=r;M.costa.position.set(S.x-sin(g)*85,0,S.z-cos(g)*85);rayo(g+.12,190,.95,1.3);K.golpe=.5});en(1.25,()=>rayo(S.g-.3,230,1.0,1.2));K.cae=.001}
  if(K.cae)K.cae+=dt;M.cab=K.cae?.42*ss(.3,2.6,K.cae):0;
  // ---- los ojos: detrás del timonel. Se vuelven un poco hacia la ola que viene, y el horizonte se inclina menos que el barco ----
- const ver=O&&O.d>4?S.rel:0,tope=C.aspect<1?.56:.52,yw=cl(ver*.72,-tope,tope)-S.w*.9;K.yaw+=(yw-K.yaw)*(1-exp(-dt*(O&&t-O.aviso<2.5?2.2:3)));
+ const ver=O&&(O.d>4||K.ar)?S.rel:0,tope=C.aspect<1?.56:.52,yw=cl(ver*.72,-tope,tope)-S.w*.9;K.yaw+=(yw-K.yaw)*(1-exp(-dt*(O&&t-O.aviso<2.5?2.2:3)));
  const F=M.F;K.vy+=((F.y-K.cy)*26-K.vy*8.5)*dt;K.cy+=K.vy*dt;const flo=su?0:cl(F.y-K.cy,-.9,.9)*.5;K.golpe=max(0,K.golpe-dt*1.1);const g=su?0:K.golpe*K.golpe*.05,tk=K.t;
  K.pR+=((S.fase%1<.42?1:0)*(.3+.7*S.fuerza)-K.pR)*(1-exp(-dt*7));
  p1.set(.66,3.25-flo,-13.35+(su?0:K.pR*.10)).applyMatrix4(FO.matrixWorld);C.position.copy(p1);C.position.y=max(p1.y,M.marEn(p1.x,p1.z)+.7);C.position.x+=g*sin(tk*41);C.position.y+=g*sin(tk*53+1);
