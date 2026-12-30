@@ -4,6 +4,9 @@
 (function (root) {
   'use strict';
   const NOVEDADES = [
+    { v: 225, fecha: '30/12/2026', cosas: [
+      'Nosala ya se juega de principio a fin: el naufragio, la playa, el viejo del fuego, la noche del cíclope y la balsa al amanecer.',
+      'Se maneja sin un solo botón, en móvil y en ordenador, y la partida se guarda sola.'] },
     { v: 224, fecha: '29/12/2026', cosas: [
       'El soldado de Nosala se mueve con movimientos de actores de verdad: anda, corre, gira, frena y espera como una persona, sin patinar.',
       'La capa es tela que cuelga y ondea, y el escudo y la espada pesan.'] },
