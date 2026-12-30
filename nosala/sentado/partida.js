@@ -1,0 +1,22 @@
+// El primer tramo del Sentado, para jugarlo: el interior dibujado (dentro.js), sus reglas (reglas.js), el que trepa y las cámaras (aventura.js), y lo que pasa dentro.
+import {aventura} from '../trepa/aventura.js';import {sentado} from './reglas.js';import {pon as enseres} from './enseres.js';import * as I from './interior.js';
+const {hypot,sin,cos,exp,max,min,PI,abs}=Math,js=b=>JSON.parse(new TextDecoder().decode(b));
+const VISTAS=[{caja:[-9,-4.6,3.4,6.5,-13.9,-9.6],mira:[-2.9,10.6,-24.6],lejos:4.6,abre:68},{caja:[.8,5,9.4,12,-26.6,-24.0],mira:[3.4,6.2,-19],lejos:5.2,abre:66},{caja:[10.0,13.9,10.4,12.8,-27,-25.0],mira:[21,12.0,-25.9],lejos:3.2,abre:56},{caja:[1.2,4.6,15.6,18,-26.4,-24.4],mira:[4.2,18.6,-20.5],lejos:4.6,abre:64},{caja:[13.0,16.4,19,22,-26.8,-23.6],mira:[60,14,-57],lejos:3.6,abre:62}];
+export async function partida({M,lee,avisa=()=>{}}){const cl=x=>max(0,min(1,x)),J=js(await lee('sentado.json')),W=sentado(J),E=W.E,ini=[-22.0,W.alt(-22.0,-10.35,4),-10.35,1.6];
+ // la luz que hay en cada sitio, para el cuerpo: media de la que ya está calculada en la piedra
+ const luz=await sonda(lee);
+ // cada diez segundos entra una racha por la raja
+ let t=0;const racha=()=>{const k=t%9.5;return k<4?sin(k/4*PI)**2:0};
+ const Y=await aventura({M,lee,W,vistas:VISTAS,empieza:ini,avisa:(k,d)=>{avisa(k,d)},viento:()=>racha()*.35});
+ const cosas=enseres(M,{atada:true});Y.E=E;Y.J=J;Y.racha=racha;Y.R=W.R;W.R[0]=[W.R[0][0],W.R[0][1],W.R[0][2],2.2];
+ const T=M.T,so=Y.so;/* la sombra del cuerpo la hacen unas cápsulas: el cuerpo entero, seis veces por cuadro, no lo aguanta un portátil */so.o.traverse(o=>{o.castShadow=false});
+ const HU=[[0,1,.15],[1,2,.16],[2,3,.16],[3,4,.12],[5,6,.10],[8,9,.055],[9,10,.045],[12,13,.055],[13,14,.045],[15,16,.085],[16,17,.06],[18,19,.085],[19,20,.06]],bu=new T.InstancedMesh(new T.CapsuleGeometry(1,1,2,7),new T.MeshBasicMaterial({colorWrite:false,depthWrite:false}),HU.length);bu.castShadow=true;bu.frustumCulled=false;M.e.add(bu);const O=new T.Object3D(),va=new T.Vector3(),vb=new T.Vector3(),ar=new T.Vector3(0,1,0),bulto=c=>{HU.forEach(([a,b,r],i)=>{va.set(c.X[a*3],c.X[a*3+1],c.X[a*3+2]);vb.set(c.X[b*3],c.X[b*3+1],c.X[b*3+2]);const l=va.distanceTo(vb)||.01;O.position.copy(va).add(vb).multiplyScalar(.5).add({x:c.x,y:c.ys,z:c.z});O.scale.set(r,l*.55+r*.5,r);O.quaternion.setFromUnitVectors(ar,vb.sub(va).normalize());O.updateMatrix();bu.setMatrixAt(i,O.matrix)});bu.instanceMatrix.needsUpdate=true};
+ // el candil que lleva a la cintura
+ const candil=new T.Mesh(new T.LatheGeometry([[0,-.035],[.022,-.033],[.032,-.015],[.030,.004],[.014,.012],[.010,.020],[0,.020]].map(q=>new T.Vector2(...q)),14),new T.MeshStandardMaterial({color:'#8a6530',metalness:.9,roughness:.45,emissive:'#5a2a08',emissiveIntensity:.5}));M.e.add(candil);
+ let am=.3,ll=1;const paso=Y.paso;Y.paso=(dt,m)=>{t+=dt;paso(dt,m);
+  if(M.cosas.lengua)M.cosas.lengua.position.x=E.d;cosas?.mueve?.(E,dt);
+  const c=Y.s.c,X=c.X,g=c.g,h=[c.x+X[0],c.ys+X[1],c.z+X[2]],co=Y.tr.est==='suelo'?.30:.26,la=.24;const P=[h[0]+sin(g)*co+cos(g)*la,h[1]-.02,h[2]+cos(g)*co-sin(g)*la],o=luz(P[0],P[1]+.4,P[2]);am+=(o-am)*(1-exp(-dt*3));
+  const fl=1+.07*sin(t*11.3)+.05*sin(t*17.9+1)+.04*sin(t*29);ll+=(cl(1.15-am*1.5)-ll)*(1-exp(-dt*2));const ce=cl(W.d(P)/.75);M.antorcha(P,(.35+.9*ll)*fl*(1-.25*racha())*(.22+.78*ce));candil.position.set(...P);candil.visible=!Y.ojos;bulto(c);M.llama.visible=!Y.ojos;M.e.environmentIntensity=.14+am*1.35;M.r.toneMappingExposure+=((1.18+.75*(1-cl(am*2.2)))-M.r.toneMappingExposure)*(1-exp(-dt*1.2))};
+ Y.luz=luz;Y.empieza=()=>{Y.tr.rest=0;Y.pon(...ini);const h=W.RI.find(h=>h.id==='raja');let u=0;while(W.via(h,u)[0]<-15.6)u+=.1;Y.tr.monta(h,u,1,1.6);Y.cam.li=false;Y.cam.d=.8;Y.cam.yaw=1.9};Y.empieza();return Y}
+async function sonda(lee){const D=js(await lee('dentro.json')),b=await lee('dentro.bin'),S=1.2,m=new Map(),k=(x,y,z)=>`${Math.floor(x/S)},${Math.floor(y/S)},${Math.floor(z/S)}`;for(const q of['roca','gigante']){const P=new Float32Array(b,...D[q].P),L=new Uint8Array(b,...D[q].L);for(let i=0;i<P.length/3;i+=3){const v=[0,1,2].map(c=>(L[i*4+c]/255)**2*3.3),l=v[0]*.3+v[1]*.59+v[2]*.11,n=k(P[i*3],P[i*3+1],P[i*3+2]),o=m.get(n);if(o){o[0]+=l;o[1]++}else m.set(n,[l,1])}}
+ return(x,y,z)=>{let s=0,n=0;for(let a=-1;a<2;a++)for(let e=-1;e<2;e++)for(let c=-1;c<2;c++){const o=m.get(k(x+a*S,y+e*S,z+c*S));if(o){const w=o[1];s+=o[0];n+=w}}return n?s/n:.05}}

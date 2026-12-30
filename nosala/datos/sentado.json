@@ -1,0 +1,570 @@
+{
+ "agarres": [
+  {
+   "id": "raja",
+   "tipo": "rendija",
+   "borde": false,
+   "floja": false,
+   "puntos": [
+    [
+     -22,
+     3.6,
+     -10.35
+    ],
+    [
+     -18.2,
+     3.95,
+     -11.4
+    ],
+    [
+     -15.4,
+     4.05,
+     -13.1
+    ],
+    [
+     -12.6,
+     4.05,
+     -12.9
+    ],
+    [
+     -10.6,
+     4.05,
+     -12.1
+    ]
+   ],
+   "ancho": 0.54,
+   "n": [
+    0,
+    0,
+    1
+   ],
+   "nota": "trece metros de lado; se oye el soplo delante"
+  },
+  {
+   "id": "manto",
+   "tipo": "relieve",
+   "borde": false,
+   "floja": false,
+   "a": [
+    -3.9,
+    5.95,
+    -24.832
+   ],
+   "b": [
+    -1.9,
+    5.95,
+    -24.828
+   ],
+   "c": [
+    -1.2,
+    9.95,
+    -25.37
+   ],
+   "d": [
+    -4.5,
+    9.95,
+    -25.365
+   ],
+   "n": [
+    0,
+    0.12,
+    0.99
+   ],
+   "nota": "pliegues del manto; con las cejas de piedra a la altura de la cabeza"
+  },
+  {
+   "id": "viga",
+   "tipo": "viga",
+   "borde": false,
+   "floja": false,
+   "a": [
+    1.25,
+    10,
+    -25.15
+   ],
+   "b": [
+    4.75,
+    10,
+    -24.9
+   ],
+   "ancho": 0.3,
+   "nota": "cedro; cruje; la racha empuja cada 5 s"
+  },
+  {
+   "id": "viga-debajo",
+   "tipo": "barra",
+   "borde": false,
+   "floja": false,
+   "a": [
+    1.4,
+    9.7,
+    -25.15
+   ],
+   "b": [
+    4.6,
+    9.7,
+    -24.9
+   ],
+   "nota": "si pierdes el equilibrio te quedas colgado de ella"
+  },
+  {
+   "id": "gatera",
+   "tipo": "gatera",
+   "borde": false,
+   "floja": false,
+   "puntos": [
+    [
+     6.3,
+     10.1,
+     -25.6
+    ],
+    [
+     6.3,
+     10.25,
+     -28.4
+    ],
+    [
+     7.3,
+     10.5,
+     -29
+    ]
+   ],
+   "alto": 0.8,
+   "ancho": 0.84
+  },
+  {
+   "id": "chimenea",
+   "tipo": "chimenea",
+   "borde": false,
+   "floja": false,
+   "a": [
+    13.1,
+    11.4,
+    -24.2
+   ],
+   "b": [
+    13.1,
+    16,
+    -24.2
+   ],
+   "ancho": 0.95,
+   "n": [
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "id": "len-1",
+   "tipo": "canto",
+   "borde": false,
+   "floja": false,
+   "a": [
+    1.45,
+    16.55,
+    -22.209
+   ],
+   "b": [
+    3.5,
+    16.55,
+    -22.23
+   ],
+   "n": [
+    0,
+    0,
+    -1
+   ],
+   "mueve": "lengua"
+  },
+  {
+   "id": "len-2",
+   "tipo": "canto",
+   "borde": false,
+   "floja": false,
+   "a": [
+    1.55,
+    17.35,
+    -22.198
+   ],
+   "b": [
+    3.55,
+    17.35,
+    -22.228
+   ],
+   "n": [
+    0,
+    0,
+    -1
+   ],
+   "mueve": "lengua"
+  },
+  {
+   "id": "len-3",
+   "tipo": "canto",
+   "borde": false,
+   "floja": true,
+   "a": [
+    1.6,
+    18.15,
+    -22.204
+   ],
+   "b": [
+    3.55,
+    18.15,
+    -22.22
+   ],
+   "n": [
+    0,
+    0,
+    -1
+   ],
+   "mueve": "lengua",
+   "nota": "suelta un poco de polvo la primera vez; aguanta"
+  },
+  {
+   "id": "len-4",
+   "tipo": "canto",
+   "borde": false,
+   "floja": false,
+   "a": [
+    3.811,
+    17.55,
+    -22.08
+   ],
+   "b": [
+    3.793,
+    17.55,
+    -21.36
+   ],
+   "n": [
+    1,
+    0,
+    0
+   ],
+   "mueve": "lengua"
+  },
+  {
+   "id": "len-5",
+   "tipo": "canto",
+   "borde": false,
+   "floja": false,
+   "a": [
+    3.806,
+    18.35,
+    -22.08
+   ],
+   "b": [
+    3.777,
+    18.35,
+    -21.36
+   ],
+   "n": [
+    1,
+    0,
+    0
+   ],
+   "mueve": "lengua"
+  },
+  {
+   "id": "mir-1",
+   "tipo": "canto",
+   "borde": false,
+   "floja": false,
+   "a": [
+    5.786,
+    18.1,
+    -21.9
+   ],
+   "b": [
+    5.912,
+    18.1,
+    -19.5
+   ],
+   "n": [
+    -1,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "mir-2",
+   "tipo": "canto",
+   "borde": true,
+   "floja": false,
+   "a": [
+    5.887,
+    18.9,
+    -21.9
+   ],
+   "b": [
+    5.891,
+    18.9,
+    -19.5
+   ],
+   "n": [
+    -1,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "soga-anilla",
+   "tipo": "cuerda",
+   "borde": false,
+   "floja": false,
+   "a": [
+    -6.75,
+    11.3,
+    -22.3
+   ],
+   "b": [
+    -6.75,
+    4.2,
+    -22.3
+   ],
+   "cuando": "desatada",
+   "nota": "atajo del suelo al escondite"
+  },
+  {
+   "id": "soga-mirador",
+   "tipo": "cuerda",
+   "borde": false,
+   "floja": false,
+   "a": [
+    6.6,
+    19.1,
+    -18.45
+   ],
+   "b": [
+    6.6,
+    2.9,
+    -18.45
+   ],
+   "cuando": "la echas tú desde el mirador",
+   "nota": "atajo del suelo al mirador"
+  }
+ ],
+ "descansos": [
+  {
+   "id": "balcon",
+   "p": [
+    -5.5,
+    4,
+    -12
+   ]
+  },
+  {
+   "id": "suelo",
+   "p": [
+    1,
+    2.4,
+    -14
+   ]
+  },
+  {
+   "id": "regazo",
+   "p": [
+    -2.9,
+    5.05,
+    -22.9
+   ]
+  },
+  {
+   "id": "hombro",
+   "p": [
+    -0.9,
+    10.2,
+    -25.5
+   ]
+  },
+  {
+   "id": "galeria",
+   "p": [
+    6.4,
+    10,
+    -25.3
+   ]
+  },
+  {
+   "id": "cuarto",
+   "p": [
+    11.6,
+    10.6,
+    -25.2
+   ]
+  },
+  {
+   "id": "alta",
+   "p": [
+    13.1,
+    16,
+    -26.5
+   ]
+  },
+  {
+   "id": "salto",
+   "p": [
+    2.9,
+    16,
+    -25.3
+   ]
+  },
+  {
+   "id": "mirador",
+   "p": [
+    7,
+    19.2,
+    -20.4
+   ]
+  },
+  {
+   "id": "ventana",
+   "p": [
+    14.7,
+    19.2,
+    -25.1
+   ]
+  }
+ ],
+ "secretos": [
+  {
+   "id": "ojos",
+   "p": [
+    -2.9,
+    10.6,
+    -26.3
+   ],
+   "que": "dentro de la cabeza: miras la sala por los ojos del gigante, en primera persona. Detrás, en la pared, la fila de barcos que se van"
+  },
+  {
+   "id": "escondite",
+   "p": [
+    -9,
+    10.55,
+    -24.5
+   ],
+   "que": "el escondite. Se llega desde el otro hombro"
+  },
+  {
+   "id": "hornacina",
+   "p": [
+    12.2,
+    10.6,
+    -24.2
+   ],
+   "que": "la bocina de bronce con la que hablaba la voz. Te la llevas"
+  }
+ ],
+ "vistas": [
+  {
+   "caja": [
+    -9,
+    -4.6,
+    4,
+    6.5,
+    -13.5,
+    -10
+   ],
+   "mira": [
+    -2.9,
+    11.8,
+    -24.6
+   ],
+   "nota": "sales de la raja y la sala se abre: el gigante entero, con una soga en la boca y el sol en la cara"
+  },
+  {
+   "caja": [
+    1,
+    5,
+    9.8,
+    12,
+    -26.6,
+    -25.2
+   ],
+   "mira": [
+    2.5,
+    3,
+    -20
+   ],
+   "nota": "en la viga la cámara baja un poco: se ve el vacío"
+  },
+  {
+   "caja": [
+    -3.4,
+    -2.4,
+    10.5,
+    12.6,
+    -26.8,
+    -25.2
+   ],
+   "mira": [
+    -2.2,
+    9,
+    -15
+   ],
+   "primera": true,
+   "nota": "por los ojos"
+  },
+  {
+   "caja": [
+    10.2,
+    13.9,
+    10.6,
+    12.8,
+    -27,
+    -23.6
+   ],
+   "mira": [
+    21,
+    12.2,
+    -25.9
+   ],
+   "nota": "el agujero por el que entra el mar: solo oyes las olas y ves una raya azul"
+  },
+  {
+   "caja": [
+    1.2,
+    4.6,
+    16,
+    18,
+    -26,
+    -24.6
+   ],
+   "mira": [
+    4,
+    19.5,
+    -20.5
+   ],
+   "nota": "antes de saltar: la lengua va y viene, detrás está el mirador"
+  },
+  {
+   "caja": [
+    13.2,
+    16.4,
+    19.2,
+    22,
+    -26.8,
+    -23.6
+   ],
+   "mira": [
+    60,
+    14,
+    -55
+   ],
+   "nota": "el mar entero, al oeste. La ciudad no se ve"
+  }
+ ],
+ "movil": {
+  "lengua": {
+   "eje": [
+    1,
+    0,
+    0
+   ],
+   "amplitud": 1.15,
+   "segundos": 4.4,
+   "atada": -1.15,
+   "nota": "x += amplitud·sen(2πt/4,4). Atada: x −1,15, quieta. Suelta: se mueve siempre"
+  }
+ }
+}

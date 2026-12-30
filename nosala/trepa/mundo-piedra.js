@@ -12,7 +12,9 @@ export function mundoPiedra({d:d0,H,R,fondo=-60,puestas=()=>99}){const d=p=>min(
  const W={S:[],H:HH.filter(h=>!RIEL.includes(h.tipo)),RI:HH.filter(h=>RIEL.includes(h.tipo)),R,d,y:0,t:0,mueve(t){W.t=t;for(const h of W.H)h.anima?.(h,t)},
   alt(x,z,y=W.y){let q=y+.45;if(d([x,q,z])<.03){q=y+.2;if(d([x,q,z])<.03)return y+.6}const h=baja(x,z,q,40);return h===null?fondo:h},
   ocupa(x,z,r=.28,y=W.y){return d([x,y+.62,z])<r*.85||d([x,y+1.05,z])<r||d([x,y+1.52,z])<r*.85},
-  apoyo(x,z,y=W.y){let n=0;for(let k=0;k<8;k++){const X=x+.13*cos(k*PI/4),Z=z+.13*sin(k*PI/4);if(baja(X,Z,y+.4,.92)!==null)n++}return n},
+  /** si el cuerpo ha quedado metido en la piedra (al bajar un escalón alto), lo que hay que apartarlo */
+  saca(x,z,y=W.y,r=.29){for(let k=0;k<6;k++){let m=null,md=0;for(const h of[.62,1.05,1.52]){const e=(h===1.05?r:r*.86)-d([x,y+h,z]);if(e>md){md=e;m=h}}if(m===null)break;const g=[d([x+.05,y+m,z])-d([x-.05,y+m,z]),d([x,y+m,z+.05])-d([x,y+m,z-.05])],l=hypot(...g);if(l<1e-4)break;const q=min(md+.004,.10);x+=g[0]/l*q;z+=g[1]/l*q}return[x,z]},
+  apoyo(x,z,y=W.y,L=.92){let n=0;for(let k=0;k<8;k++){const X=x+.13*cos(k*PI/4),Z=z+.13*sin(k*PI/4);if(baja(X,Z,y+.4,L)!==null)n++}return n},
   dentro(x,y,z,m=0){return d([x,y,z])<m*.6?{q:'piedra'}:null},
   rayo(p,v,L){let t=0;for(let n=0;n<60&&t<L;n++){const e=d([p[0]+v[0]*t,p[1]+v[1]*t,p[2]+v[2]*t]);if(e<.008)return t;t+=max(.012,e*.9)}return null},
   /** hacia dónde sale la piedra en p */
