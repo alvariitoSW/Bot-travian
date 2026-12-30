@@ -1,7 +1,7 @@
 // graba escenas con el motor de verdad, en silencio, para medirlas. node prueba.cjs
 const {chromium}=require('playwright'),fs=require('fs'),http=require('http'),path=require('path');
 const ES={ // [segundo, estado]
- calma:[70,[[0,{}]]], sube:[60,[[0,{}],[8,{peligro:.4}],[24,{peligro:.7}],[38,{peligro:1}],[50,{peligro:0}]]], baja:[45,[[0,{peligro:1}],[15,{peligro:0}]]], susto:[25,[[0,{}],[9,{peligro:1}]]],
+ hoguera:[175,[[0,{dia:0}]]], calma:[70,[[0,{}]]], sube:[60,[[0,{}],[8,{peligro:.4}],[24,{peligro:.7}],[38,{peligro:1}],[50,{peligro:0}]]], baja:[45,[[0,{peligro:1}],[15,{peligro:0}]]], susto:[25,[[0,{}],[9,{peligro:1}]]],
  dios:[60,[[0,{}],[6,{dios:1}],[32,{dios:1,ira:1}]]], cueva:[50,[[0,{}],[6,{cueva:.6,lado:-1}],[24,{cueva:1,dentro:1}],[38,{cueva:1,dentro:1,peligro:.7}]]], recuerdo:[45,[[0,{}],[5,'recuerdo']]], todo:[30,[[0,{peligro:1,dios:1,ira:1,cueva:1,dentro:1}]]], eterno:[100,[[0,{peligro:.45}]]]};
 (async()=>{const s=http.createServer((q,r)=>{const f=path.join(__dirname,'pag',decodeURIComponent(q.url.split('?')[0]));fs.readFile(f,(e,d)=>{r.writeHead(e?404:200,{'content-type':f.endsWith('.js')?'text/javascript':f.endsWith('html')?'text/html':'application/octet-stream'});r.end(d)})}).listen(8123);
  fs.writeFileSync(__dirname+'/pag/vacia.html','<!doctype html>');const b=await chromium.launch(),quiero=process.argv.slice(2);fs.mkdirSync(__dirname+'/esc',{recursive:true});
