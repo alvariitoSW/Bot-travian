@@ -254,7 +254,7 @@ ${cala?ARENA.replace('/*lumbre*/',fuego?'+lum(w,N)':''):''}
  sol.shadow.mapSize.set(1024,1024);{const s=sol.shadow.camera;s.left=s.bottom=-1.7;s.right=s.top=1.7;s.near=1;s.far=40;s.updateProjectionMatrix()}
  // ---- por dónde se puede andar ----
  const CIR=[...arb.pies,...RO.filter(q=>q[3]>.68&&!q[4]).map(([x,,z,R])=>[x,z,R*.95]),...HITOS.map(([x,z])=>[x,z,.62]),...(fuego&&!cala?[[...HOGUERA,.52]]:[])],LIM=S.lim;
- const ob={alto:()=>0,ocupa:(x,z,q=.28)=>{for(const[a,b,R]of CIR)if((x-a)**2+(z-b)**2<(R+q)**2)return true;return false},fuera:cala?S.fuera:(x,z)=>x<QX+20||x>LIM.x||z>LIM.z||z<-128||borde(x,z)<4.8};
+ const ob={borde,alto:()=>0,ocupa:(x,z,q=.28)=>{for(const[a,b,R]of CIR)if((x-a)**2+(z-b)**2<(R+q)**2)return true;return false},fuera:cala?S.fuera:(x,z)=>x<QX+20||x>LIM.x||z>LIM.z||z<-128||borde(x,z)<4.8};
  // ---- la cala: orilla, restos y huellas (costa.js) ----
  cede.n('lo demás');if(cede.ya())await cede();
  const co=cala?await costa({cede,una,roco,pinta,e,r,W,U,azar,alt,mSue,mRoca,calidad,LU,SOL,prep,sueltos,CIR,noche,fuego}):null;if(co){co.proyecta.push(roco);await co.foto(cede);cede.n('la cala');humo.visible=false;co.CALA.humo=v=>{humo.visible=v}}

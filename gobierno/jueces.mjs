@@ -108,6 +108,8 @@ const LOGICA = [
   { id: 'guerra', nombre: 'Guerra nueva (motor sin pantalla)', f: 'test/guerra.test.mjs', t: 120000, lee: bienMal },
   { id: 'nosala', nombre: 'Nosala: pies, agua, choques y marea', f: 'test/nosala.test.mjs', t: 60000, lee: bienMal },
   { id: 'nosala-ciego', nombre: 'Nosala: la noche del Ciego', f: 'test/nosala-ciego.test.mjs', t: 60000, lee: bienMal },
+  { id: 'nosala-piernas', nombre: 'Nosala: corre con piernas de persona y no deja las manos muertas', f: 'test/nosala-piernas.test.mjs', t: 60000, lee: bienMal },
+  { id: 'nosala-manos', nombre: 'Nosala: los brazos no se meten en el cuerpo y las manos llegan a donde van', f: 'test/nosala-manos.test.mjs', t: 60000, lee: bienMal },
   { id: 'nosala-cosas', nombre: 'Nosala: las cosas del día', f: 'test/nosala-cosas.test.mjs', t: 60000, lee: bienMal },
   { id: 'nosala-tormenta', nombre: 'Nosala: la noche de tormenta', f: 'test/nosala-tormenta.test.mjs', t: 120000, lee: bienMal },
   { id: 'nosala-musica', nombre: 'Nosala: qué música suena en cada momento', f: 'test/nosala-musica.test.mjs', t: 60000, lee: bienMal },

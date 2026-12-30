@@ -6,7 +6,8 @@ Juego de supervivencia en una isla, 325 a. C. (nombre y punto de partida: Arrian
 |---|---|
 | `terreno.js` | Altura de la playa y niveles de la marea. Sin pantalla |
 | `mov.js` | El cuerpo: busca en minutos de actores reales el movimiento que mejor sigue y clava los pies en la arena. Sin pantalla |
-| `cuerpo.js`, `gesto.js` | Esqueleto; peso del escudo y la espada, mirada y respiración |
+| `cuerpo.js`, `gesto.js` | Esqueleto; lo que el actor no traía: mirada, respiración, peso en una pierna, inclinarse, gestos cuando no hace nada, y el peso del escudo y la espada |
+| `dedos.js` | Las manos vivas: antebrazo, muñeca y dedos, con una sola fuente (ver «Manos»). Sin pantalla |
 | `capa.js` | La capa: tela calculada en cada cuadro |
 | `andar.js` | Obstáculos, agua y cámara; dice al cuerpo a qué velocidad y hacia dónde. Sin pantalla |
 | `motor.js`, `texturas.js`, `datos.js` | Dibujo ligero: arena mojada, mar, cielo, soldado, figuras y hoguera |
@@ -15,7 +16,7 @@ Juego de supervivencia en una isla, 325 a. C. (nombre y punto de partida: Arrian
 | `mapas.js`, `horno/sitios/hornea.mjs` | Alturas, hierba y camino de la loma y la cala, ya hechos (`datos/loma.bin`, `datos/cala.bin`). Si se tocan `isla.js`, `cala.js` o `terreno.js`, se vuelve a hornear |
 | `juego.js`, `index.html` | La página: mide y, si llega, deja andar |
 | `datos/` | Lo horneado: mallas aligeradas, movimientos, capa y texturas |
-| `horno/` | Cómo se hornea desde las escenas de las fotos; `horno/cuerpo/`, de las capturas a `datos/mov.*` |
+| `horno/` | Cómo se hornea desde las escenas de las fotos; `horno/cuerpo/`, de las capturas a `datos/mov.*`, `mov2.*`, `esp.*` y `ges.*` |
 | `empaqueta.mjs` | Junta todo en una página que se puede compartir |
 
 Usa three.js r188 (la batalla sigue con la suya, 0.170). La página pesa unos 10 MB.
@@ -26,15 +27,59 @@ el paso que le falta: ahora se mide lo que tarda en responder y cuántos metros 
 ## La música
 `musica.js` elige la pieza con lo que ya recibe `so.ambiente()`; `nosala.js` solo dice en qué parte estamos (`so.musica('orilla')`, `so.musica(null)` en los menús). Con `viene`, la pieza siguiente se baja jugando y se abre al cerrar el telón. Los .mp3 van en `nosala/musica/`, que no está en el repositorio: su base es de Suno y falta aclarar la licencia. Sin ellos el juego va igual, callado.
 
+## Manos
+Una sola fuente, `dedos.js`. `gesto.js` le cuenta lo que hace el cuerpo (`s.mano`: anda, corre, esprinta, agachado, frío, aliento, gesto, algo en la mano) y los
+capítulos piden en `so.mano.L` y `so.mano.R`: `agarra`, `abierta`, `puno`, `nervio` (0 a 1) y `prisa`. `piel.js` solo la llama. Sin pedir nada, viven solas:
+dedos desiguales que se mueven de tarde en tarde y nunca las dos manos a la vez; la mano pesa y llega tarde; puño flojo al correr, prieto al esprintar; al parar se
+abren dedo a dedo; con frío o miedo, tensas y con temblor. La que agarra algo se queda firme y la otra sigue viva. La mano no se mete en la túnica.
+Cuando el cuerpo ya trae puesta la muñeca (mano en la cadera, palmas en la pared), `s.mano.L.fija` y `R.fija` van a 1 y `dedos.js` no la dobla otra vez.
+Los gestos que apoyan la mano o la enseñan (cadera, cinto, limpia, palma; tabla `VIDA`, en `gesto.js`) dicen un sitio del cuerpo, no ángulos, y `alcanza`
+(`cuerpo.js`) lleva la mano allí: valen igual para los dos brazos. `test/nosala-manos.test.mjs` viste la malla y mide que ningún brazo entre en el tronco.
+Las posturas nuevas se hornean con `horno/ropa/vivas.py`, detrás de `dedos.py`, y se pegan en `dedos.js`.
+
+## Movimientos
+`bancoDe` (`mov.js`) junta cuatro bancos: `mov.*` (andar y girar, `cuece.py` + `lista.py`; correr, `corre.py`), `mov2.*` (parado, agachado, derrengado y
+gestos de reposo; `cuece3.py` + `lista3.py`), `esp.*` (esprintar; también `corre.py`) y los gestos que se pidan de `ges.*` (`cuece2.py` + `lista2.py`).
+Los guiones se lanzan desde una carpeta que tenga las capturas en `bvh/`, y en este orden: primero `cuece.py salida/`, que hace `mov.*` sin las carreras;
+después `corre.py salida/`, que se las añade y hace `esp.*`.
+`estilo.py` pone a todos los actores los mismos brazos sueltos y la cabeza quieta, **menos corriendo**: ahí los brazos son los del actor. Ponerle una
+postura encima era lo que le hacía correr como un muñeco (abría el codo por delante, con la mano tendida). Casi todo lo corre el mismo hombre, el
+sujeto 104: arranca, trota, esprinta y para; en el esprint le ayudan el 102 y el 127. A los demás solo se les acerca la media de los brazos a la
+suya. Las vueltas son zancadas dobles que se muerden la cola: cinco distintas de correr, cuatro de esprintar, y otras para cuando va sin aliento;
+cada una vale también en espejo.
+**Ojo con el 104:** su rodilla «rebota» a 90 grados en la captura (124 sale como 56) y el pie queda del revés: parecía tener el tobillo roto cada vez
+que la pierna volaba. `sana` (`lee.py`) deshace ese reflejo antes de nada. Encima, `corre.py` hace cuatro retoques: `yergue` le sube la cadera al
+arrancar y al frenar (si no, parece que se sienta en el aire), `rodilla` le sube el muslo al esprintar, `topa` no le deja la pierna tiesa, y `ALTO`
+pone las manos donde se ven. `test/nosala-piernas.test.mjs` vigila todo esto.
+Encima, `gesto.js` pone dos cosas pequeñas: ninguna zancada sale igual que otra, y el brazo que lleva algo en la mano se balancea menos. La muñeca
+suelta (la mano llega un poco después que el antebrazo) la pone solo `dedos.js`, también corriendo.
+En `mov.js` (`asienta`), la rodilla no salta de lado ni se abre de golpe al cambiar de captura, y corriendo el pie que se queda atrás se levanta en vez de tirar de la cadera.
+Parado, los brazos no se quedan colgando: se mecen y, cada pocos segundos, uno hace algo pequeño (se hace sombra en los ojos, la mano a la cadera, se
+mira la palma, se limpia, se sacude, se toca el cinto). Es la tabla `VIDA` de `gesto.js`; casi siempre es el izquierdo, que es el que la capa deja ver.
+En `mov.json` y `esp.json` un clip puede llevar dos datos más al final: `1` si ya viene con los hombros en su sitio, y cuánto se le evita (0 = nada).
+Al cargar, el juego deja las clavículas como en la malla: cada actor encogía los hombros lo suyo, siempre igual.
+
+Tipos de captura: `q` parado · `a` andar · `c` correr · `e` esprintar · `g` girar en el sitio · `s` agachado andando · `k` agachado quieto · `d` derrengado ·
+`Q` gesto de reposo, solo de cintura para arriba · `G` gesto entero.
+
+Lo que otros archivos pueden tocar en el caminante `s` (y en su cuerpo `s.c`):
+- `s.cansado` (0…1) recién salido del mar, anda derrengado · `s.frio` (0…1) tirita si se queda quieto · `borde` (al crearlo) por dónde cae el mar, para mirarlo.
+- `s.c.fija` (0…1) lo clava en el sitio, de rodillas · `s.c.agarra` y `s.c.apoya` = `{L,R}` (0…1), lo que hace cada mano con algo.
+- `s.mano` cuenta a las manos qué hace el cuerpo (**solo para leer**); lo que un capítulo quiere de ellas se pide en `so.mano` (ver «Manos»).
+- `s.muro` = contra qué se ha parado (o nada), **solo para leer**. Una pared lo para; un poste o una peña los rodea (`acaba`, en `andar.js`).
+
 ## Créditos
 - Soldado: hecho con Meshy, CC BY 4.0. Sus movimientos son de actores: CMU Graphics Lab Motion Capture Database
   (mocap.cs.cmu.edu; creada con fondos de la NSF, EIA-0196217), en la versión BVH de B. Hahne. Uso libre, también comercial, salvo revender
-  las capturas. Sujetos 08, 16, 35, 38, 69, 77, 82, 91, 104, 127, 128, 137 y 143.
+  las capturas. Sujetos 08, 09, 16, 35, 38, 69, 77, 82, 91, 102, 104, 127, 128, 137 y 143 (correr, sobre todo el 104; esprintar, 102, 104 y 127);
+  parado, agachado, arrancar, derrengado y gestos de reposo, 16, 40, 62, 80, 81, 105, 136, 139 y 140. Sacudirse la arena está hecho a mano.
 - Figuras de la noche: andar, CMU; reposo, Quaternius, CC0.
 - Tumbarse y arrastrarse (`datos/sigilo`): movimientos base de Mesh2Motion, CC0.
 - Hojas, hierba, pasto alto y el soplo del viento que guía: pintados y calculados aquí.
 - Agacharse, coger, tirar, sentarse, caer y levantarse: actores de la CMU (sentarse 114_16 y 82_05; levantarse 140_03).
 - El cíclope y la mantícora: hechos aquí (`horno/ciclope`, `horno/manticora`). Parten del cuerpo y la cabeza humanos de MPFB /
   MakeHuman, CC0. El andar del cíclope lleva encima el de un actor corpulento (CMU 17_08) y el tanteo, el de la 77_28.
+- **Cuerpo del soldado** (`piel_*`, `ropa.*`): hecho en `horno/ropa` a partir de MPFB y de dos hojas de piel de MakeHuman, CC0 (`skin_middleage_caucasian_male`, `skin_old_caucasian_male`).
+- **Cara y pelo del soldado** (`cara0_*`, `cara1_*`, `pelo.webp`): láminas de la cara generadas con Gemini a partir de una descripción; la persona no existe. La malla es la de MPFB, CC0, ajustada a esas láminas.
 - Luz del amanecer: «dawn», Poly Haven, CC0. three.js: MIT. meshoptimizer: MIT.
 - Barco, choza, hoguera, rocas, arena y mar: propios.
