@@ -24,7 +24,7 @@ diffuseColor.rgb*=mix(1.,vTi<.12?.52:.70,moj);`)
 normal=relieve(normal,-vViewPosition,vTi<.12?r3*.0009+r2*.0014+nud*.0009+hil*.00055:r3*.0004+r2*.0008);`)
   .replace('#include <roughnessmap_fragment>','float roughnessFactor=vTi<.12?mix(.95,.55,moj):.55;')};
 /** la capa, de la misma lana que la túnica: trama, sin brillos largos, orilla deshilachada, un cerco de sal y el roce de los hombros. Cambia el material que ya tiene (motor.js), sin tocar su física */
-const lanaCapa=(x,un)=>{const g=x.geometry,U=new Float32Array(FW*FH*2);for(let j=0;j<FH;j++)for(let i=0;i<FW;i++){U[(j*FW+i)*2]=i/(FW-1);U[(j*FW+i)*2+1]=j/(FH-1)}g.setAttribute('uv',new T.BufferAttribute(U,2));const m=x.material,f=m.onBeforeCompile;x.name='capa';m.defines={...m.defines,LANA_:1};m.envMapIntensity=.45;m.roughness=.96;m.onBeforeCompile=(s,r)=>{f(s,r);s.uniforms.moj=un.moj;
+const lanaCapa=(x,un)=>{const g=x.geometry,U=new Float32Array(FW*FH*2);for(let j=0;j<FH;j++)for(let i=0;i<FW;i++){U[(j*FW+i)*2]=i/(FW-1);U[(j*FW+i)*2+1]=j/(FH-1)}g.setAttribute('uv',new T.BufferAttribute(U,2));const m=x.material,f=m.onBeforeCompile;x.name='capa';m.defines={...m.defines,LANA_:1};m.envMapIntensity=1.15;m.roughness=.96;m.onBeforeCompile=(s,r)=>{f(s,r);s.uniforms.moj=un.moj;
  s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec2 vHi;').replace('#include <begin_vertex>','#include <begin_vertex>\nvHi=uv;');
  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec2 vHi;uniform float moj;'+RUIDO+TRAMA).replace('#include <lights_fragment_begin>',LUCES).replace('#include <color_fragment>',`#include <color_fragment>
 vec2 q=vec2(vHi.x*1.15,vHi.y*${LARGO});float r1=rui(vec3(q*9.,1.)),r2=rui(vec3(q*34.,2.)),r3=rui(vec3(q*130.,3.)),or=min(min(vHi.x,1.-vHi.x)*1.15,(1.-vHi.y)*${LARGO});
@@ -32,7 +32,7 @@ vec2 q=vec2(vHi.x*1.15,vHi.y*${LARGO});float r1=rui(vec3(q*9.,1.)),r2=rui(vec3(q
 trama(q,.0024);diffuseColor.rgb*=(1.+.60*hil)*(.66+.68*nud)*(.70+.40*r1+.20*r2);
 float sa=smoothstep(.05,.0,abs(vHi.y-.80-.10*(r1-.5)-.03*r2))*.5+smoothstep(.55,.75,r1*.5+r2*.5)*smoothstep(.55,.95,vHi.y);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.20,.125,.095),clamp(sa,0.,1.)*.20*(1.-moj));// sal
 diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.13,.052,.042),smoothstep(.10,.0,vHi.y)*.35+smoothstep(.030,.006,or)*.45);// el sol y el roce
-diffuseColor.rgb*=mix(1.,.50,moj);`).replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\nnormal=relieve(normal,-vViewPosition,hil*.0007+nud*.0012+r3*.0009+r2*.0012);').replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(.96,.58,moj);').replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\nmaterial.specularColor*=mix(.35,.6,moj);material.specularF90=mix(.25,.3,moj);')};m.needsUpdate=true};
+diffuseColor.rgb*=1.25*mix(1.,.58,moj);`).replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\nnormal=relieve(normal,-vViewPosition,hil*.0007+nud*.0012+r3*.0009+r2*.0012);').replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(.96,.58,moj);').replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\nmaterial.specularColor*=mix(.35,.6,moj);material.specularF90=mix(.25,.3,moj);')};m.needsUpdate=true};
 /** qué lleva puesto en cada sitio: en el barco, todo; el mar se lo quita */
 export const LLEVA={barco:{},isla:{casco:false,coraza:false,grebas:false}};
 /** el armario, que se abre una sola vez por escena */
