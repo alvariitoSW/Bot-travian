@@ -44,7 +44,7 @@ float az=he.r;{float u=vU.y,t=smoothstep(.0,.62,u+.16*(az-.5)+.10*vR2.x);diffuse
  const cae=()=>{for(let s=0;s<S;s++)for(let k=0;k<K;k++){const j=(s*K+k)*3,l=L[s]*AC[k],e=min(1,k/4);for(let c=0;c<3;c++)P[j+c]=A[j+c]=R[s*9+c]+(R[s*9+3+c]*(1-e*.8)+(c===1?-e:0))*l*.95}};
  let t=0,listo=false,ax=0,az_=0;const vi=[0,0,0],suelo=M.alt;
  // la raíz arrastra al mechón: sin eso, con cada bote del caballo el pelo saltaría de punta
- const paso=(h,ra)=>{t+=h;const vx=(M.VIE?.[0]||.8)*ra,vz=(M.VIE?.[1]||.6)*ra;for(let s=0;s<S;s++){const sig=b.clip==='sacude'?.60:.74,f=fa[s],r=s*9,l=L[s],q_=C.m[s].q,rg=TIPOS[q_].rig,b0=s*K*3;
+ const paso=(h,ra)=>{t+=h;const vx=(M.VIE?.[0]||.8)*ra,vz=(M.VIE?.[1]||.6)*ra;for(let s=0;s<S;s++){const f=fa[s],sig=b.clip==='sacude'?.30+.32*f[2]:.74,r=s*9,l=L[s],q_=C.m[s].q,rg=TIPOS[q_].rig,b0=s*K*3;
    const wx=vx*(1+.5*sin(t*1.3+f[0]))+.25*sin(t*2.1+f[1]),wz=vz*(1+.5*sin(t*1.1+f[1]))+.25*cos(t*1.7+f[0]);
    const D0=R[r]-P[b0],D1=R[r+1]-P[b0+1],D2=R[r+2]-P[b0+2];for(let k=1;k<K;k++){const j=b0+k*3,si=sig*(1-k/K*.6),sy=1-(1-si)*.35,E0=D0/h,E1=D1/h,E2=D2/h;A[j]+=D0*si;P[j]+=D0*si;A[j+1]+=D1*sy;P[j+1]+=D1*sy;A[j+2]+=D2*si;P[j+2]+=D2*si;let v0=(P[j]-A[j])/h,v1=(P[j+1]-A[j+1])/h,v2=(P[j+2]-A[j+2])/h;/* el aire que nota es el de su velocidad de verdad: la suya más la que le presta la raíz */const rx=wx-v0-E0*si,ry=-v1-E1*sy,rz=wz-v2-E2*si,m=hypot(rx,ry,rz),d=min(.5+.088*m,7.6/m)*f[2],tu=min(9,.12*m*m)*(k/K),w=t*(5+m*1.5)-k*.85+f[0];
      let X=d*rx+tu*sin(w)*.8,Y=d*ry-9.8+tu*cos(w*1.13+f[1])*.75,Z=d*rz+tu*sin(w*.9+f[1])*.8;

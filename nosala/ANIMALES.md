@@ -7,7 +7,7 @@ Se cargan igual que siempre: `await bicho(M, lee, 'ibice', {ancho:1.6, alto:1.7,
 | `pelaje.js` | Piel, hueso, ojos y pelo que cogen el sol, la luna y la hoguera. Una fila por animal en `PELOS` |
 | `vivo.js` | Lo que se mueve encima del gesto: mirada, orejas, respiración, cola, y el cuerpo que se pega a la cuesta |
 | `crin.js` | Crin, flequillo y cola de pelo suelto con peso, viento y choque con el cuello. Sale sola si el animal trae `crin` en su `.json` (hoy, Janto) |
-| `salpica.js` | Agua que salta: `const A=salpica(M); A.rompe(x,z,{giro,largo,fuerza}); A.pon(dt)` |
+| `salpica.js` | Agua que salta: `const A=salpica(M); A.rompe(x,z,{giro,largo,fuerza}); A.pon(dt)`. Con `salpica(M,{polvo:true})`, polvo de tierra (hay que darle `y`, la altura del suelo) |
 | `ave.js` | El camino por el aire del cuervo: posado, despegar, dar vueltas y volver a posarse |
 | `criatura-prueba.html` | Banco de pruebas dentro del juego: `?n=hambriento,ibice&hora=ocaso&lugar=loma` (`&antes=1`, sin pelo) |
 | `horno/fauna/pasa.mjs` | Pasa un animal de Fur Loop (GLB) a este formato |
@@ -26,7 +26,7 @@ Se cargan igual que siempre: `await bicho(M, lee, 'ibice', {ancho:1.6, alto:1.7,
 | `cocodrilo` | anda corre quieta echado (al sol, boca abierta) muerde herida cae; en el agua, nada flota embosca (salta) gira | 4,5 m |
 | `janto` (el caballo) | anda 1,35 m/s · trota 3,1 · galopa 4,7 · corre 9,6 · frena quieta pasta relincha sacude asusta encabrita `lapida` (llora con la crin en la arena) `frente` (apoya la frente en tu pecho) | 1,5 m a la cruz |
 
-**Janto**: `bicho(M,lee,'janto',{ancho:2.3,alto:3.4,pelaje:true})`. La sombra propia hace falta para que la crin se dé sombra. `b.cr.ra` = fuerza del viento en la crin (1,2 si no se dice). Para pararse, igual que los demás: `anda.frena` y `sale`; `asusta` lo deja 62 cm atrás. La crin son 216 cuerdas de 9 nudos calculadas en el procesador. **Triángulos:** a la distancia de ir montado (4,4 a 8 m), 75.000 (cuerpo 14.540, crin 60.700) más unos 20.000 de su sombra propia; pegado a la cámara, hasta 300.000; de lejos, 40.000. **Sin medir en un ordenador ni en un móvil de verdad.**
+**Janto**: `bicho(M,lee,'janto',{ancho:2.3,alto:3.4,pelaje:true})`. La sombra propia hace falta para que la crin se dé sombra. `b.cr.ra` = fuerza del viento en la crin (1,2 si no se dice). Para pararse, igual que los demás: `anda.frena` y `sale`; `asusta` lo deja 62 cm atrás. `encabrita` dura 3,3 s y las manos tocan el suelo a los 2,38: ahí va el polvo (0,55 m por delante). La crin son 216 cuerdas de 9 nudos calculadas en el procesador. **Triángulos:** a la distancia de ir montado (4,4 a 8 m), 75.000 (cuerpo 14.540, crin 60.700) más unos 20.000 de su sombra propia; pegado a la cámara, hasta 300.000; de lejos, 40.000. **Sin medir en un ordenador ni en un móvil de verdad.**
 
 **Sombra del cocodrilo**: es largo; `ancho:2.7, alto:3.2`, o sale cortada en recto. El jabalí, `alto:2`.
 
