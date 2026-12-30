@@ -53,13 +53,14 @@ def RY(a): c, s = np.cos(rad(a)), np.sin(rad(a)); return np.array([[c, 0, s], [0
 def RZ(a): c, s = np.cos(rad(a)), np.sin(rad(a)); return np.array([[c, -s, 0], [s, c, 0], [0, 0, 1]])
 def en(j, R, a=None): M = np.eye(4); M[:3, :3] = R; j = np.array(j); M[:3, 3] = (j if a is None else np.array(a))-R@j; return M
 sm = lambda a, b, x: (lambda u: u*u*(3-2*u))(np.clip((x-a)/(b-a), 0, 1)); mez = lambda a, b, t: a+(b-a)*t; ES = np.diag([-1., 1, 1, 1])
+CI = (14, 80, .034, -.035, .02)   # plegada, pegada al costado: caída hacia la cola, canto hacia abajo, y lo que se separa del cuerpo
 PLEG = dict(b1=74, b2=-66, b3=96)   # plegada: el codo atrás, la muñeca delante y la mano otra vez atrás
-def pon_ala(M, MR, l, el=0, tw=0, s=1., e2=0, e3=0, abre=0, ptw=0, ta=1., atras=0):
+def pon_ala(M, MR, l, el=0, tw=0, s=1., e2=0, e3=0, abre=0, ptw=0, ta=1., atras=0, pega=1.):
     """el = sube o baja; tw = inclina el borde de delante; s = 1 abierta, 0 plegada; e2, e3 = doblan antebrazo y mano hacia arriba; abre = separa las primarias; ptw = las gira sobre su cañón; ta = tamaño"""
     f = 1-s; b1, b2, b3 = PLEG['b1']*sm(0, 1, f)+atras, PLEG['b2']*sm(0, 1, f)+atras, PLEG['b3']*sm(0, 1, f)*(.35+.65*f)+atras
-    F = en(S_, RZ(el-38*sm(.55, 1, f))@RX(tw)@(np.eye(3)*ta)); D = np.eye(4) if l == 'L' else ES; cu = {}
+    h_ = sm(.45, 1, f)*pega; F = en(S_, RX(-CI[0]*h_)@RZ(el-CI[1]*h_)@RX(tw)@(np.eye(3)*ta), S_+np.array([CI[2], CI[3], CI[4]])*h_); D = np.eye(4) if l == 'L' else ES; cu = {}
     p = lambda G, x: (G@np.append(x, 1))[:3]; g1 = F@en(S_, RY(b1)); e_ = p(np.linalg.inv(F)@g1, E_); g2 = F@en(e_, RZ(e2))@en(E_, RY(b2), e_); w_ = p(np.linalg.inv(F)@g2, W_); g3 = F@en(e_, RZ(e2))@en(p(np.linalg.inv(F@en(e_, RZ(e2)))@g2, W_), RZ(e3)@RX(-ptw*.4))@en(W_, RY(b3), p(np.linalg.inv(F@en(e_, RZ(e2)))@g2, W_)); cu = {1: (g1, b1), 2: (g2, b2), 3: (g3, b3)}
-    for k in (1, 2, 3): M[IX[f'ala{k}_{l}']] = MR@D@cu[k][0]@D
+    for k, j_ in ((1, S_), (2, E_), (3, W_)): M[IX[f'ala{k}_{l}']] = MR@D@cu[k][0]@en(j_, np.eye(3)*(1-.75*h_))@D   # plegada, el brazo se mete bajo las coberteras del cuerpo y quedan las plumas
     for i, (r, an, L, w, tr, o) in enumerate(PLU):   # la pluma va con su tramo, pero apunta adonde toca: hacia atrás cuando el ala se cierra, en abanico cuando se abre
         G, b = cu[tr]; quiere = mez(an+(abre*(o-.35) if tr == 3 else 0), mez(-4, 5, o)-6, sm(.05, .95, f))+atras; d = np.array([np.sin(rad(an)), 0, -np.cos(rad(an))]); K = np.array([[0, -d[2], d[1]], [d[2], 0, -d[0]], [-d[1], d[0], 0]]); th = rad(ptw*(.3+.7*o) if tr == 3 else 0); X = np.eye(3)+np.sin(th)*K+(1-np.cos(th))*K@K
         M[IX[f'pluma{i}_{l}']] = MR@D@G@en(r, RY(-(quiere-an)+b*-1+0)@X if False else RY(-b)@RY(-(quiere-an))@X)@D
@@ -71,7 +72,7 @@ def postura(y=0, z=0, cab=0, cuello=0, cola=0, abanico=1., patas=(0, 0, 0), alas
     for i, (r_, an, L) in enumerate(TIM): M[IX[f'timon{i}']] = G@en(r_, RY(-an*(1-1.0*1)-(-an)*0-((abanico-1)*an*2.1 if abanico > 1 else 0)+(an if abanico <= 1 else an*(1-sm(1, 1.3, abanico))))@(np.eye(3)*float(np.clip(sm(1., 1.12, abanico), .02, 1))))
     for l in LADOS:
         a = R
-        for k, v in zip(('femur', 'tibia', 'garra'), patas): a = a@en(JU[IX[f'{k}_{l}']], RX(v)); M[IX[f'{k}_{l}']] = a
+        for k, v in zip(('femur', 'tibia', 'garra'), patas): a = a@en(JU[IX[f'{k}_{l}']], RX(v)); M[IX[f'{k}_{l}']] = a@en(JU[IX[f'femur_{l}']], np.eye(3)*(1-.38*fino)) if k == 'femur' else a
         w = dict(alas); w.update(w.pop(l, {})); w.pop('R' if l == 'L' else 'L', None); pon_ala(M, R, l, **w)
     return M
 RECOGE = (84, 14, 40)
@@ -80,36 +81,38 @@ def golpe(u, am=1., alto=8):   # una batida, u de 0 a 1: arriba en 0; baja abier
     return dict(el=float(el), tw=float(13*baj-12*sub), s=float(1-.46*sub**1.1), e2=float(7*baj-9*sub+4), e3=float(13*baj-27*sub*am+3), abre=float(9*baj-8*sub), ptw=float(-10*baj+30*sub), atras=float(-9*baj+5*sub)), float(baj), float(sub)
 CL = {}
 def cuece(nombre, T, fps, f, **k): F = int(round(T*fps)); CL[nombre] = (np.array([postura(**f(i/fps)) for i in range(F)]), fps, k)
+GOL = (1., .86, 1.10, .93)
 def aletea(t, T=.30):
-    al, b, s = golpe((t/T) % 1); return dict(y=.016*np.sin(2*PI*(t/T-.12)), cab=6+2*np.sin(2*PI*(t/T+.1)), cuello=6-2*np.sin(2*PI*(t/T+.1)), cola=-2, abanico=1.2, patas=RECOGE, alas=al)
-cuece('aletea', .30, 60, aletea, bucle=True, aire=1)
+    k = int(t/T+1e-6) % 4; u = (t/T) % 1; am = mez(GOL[k], GOL[(k+1) % 4], sm(.4, 1, u)); al, b, s = golpe(u, am); w = 2*PI*t/(4*T); return dict(y=.027*am*np.sin(2*PI*(u-.12)), z=.012*np.sin(2*PI*(u-.3)), cab=2.5+4.2*am*np.sin(2*PI*(u+.1))+1.2*np.sin(w), cuello=9-5.0*am*np.sin(2*PI*(u+.1)), cola=-2+5*np.sin(2*PI*(u-.15)), abanico=1.25+.12*np.sin(w+1), patas=RECOGE, rol=2.4*np.sin(w+.6), alas=dict(L=dict(al, el=al['el']+1.8*np.sin(w)), R=dict(al, el=al['el']-1.8*np.sin(w))))
+cuece('aletea', 1.20, 60, aletea, bucle=True, aire=1)
 def planea(t, T=4.):
     o = lambda n_, f=0: np.sin(2*PI*(n_*t/T+f)); w = lambda q: dict(el=9+3.4*o(1)+q*4.2*o(2, .2)+1.6*o(3, .4), e2=3, e3=7+2.*o(2, .1), tw=1.5+q*3.0*o(2, .3), s=1, abre=13+2*o(1, .3), ptw=-5, atras=-5+2*o(1, .6)); return dict(y=.02*o(1), cab=2+1.2*o(1, .2), cuello=8+5*o(1, .5), cola=-3+3*o(2, .15), abanico=1.75+.15*o(1, .4), patas=RECOGE, rol=4.*o(2, .25), alas=dict(L=w(1), R=w(-1)))
 cuece('planea', 4., 15, planea, bucle=True, aire=1)
 SUBE, VA = .85, 1.85
-def despega(t):   # se agacha con las alas subiendo, salta, y tres batidas muy hondas
-    ag = np.sin(PI*np.clip(t/.22, 0, 1))**1.0; sa = sm(.15, .26, t); u = max(0., t-.17); y = -.055*ag+(1.05*u-.10*u*u if u else 0)*SUBE/.9; z = -.012*ag+VA*(u/.89)**1.25; f = sm(.02, .19, t)
-    if t < .19: al = dict(el=mez(-6, 58, f), s=mez(0, 1, sm(.02, .16, t)), e2=8*f, e3=-14*np.sin(PI*f)+5*f, tw=-8*f, abre=8*f, ptw=0, ta=mez(.02, 1, sm(0, .06, t)))
+def despega(t0):
+    t = max(0., t0-.09)   # se agacha con las alas subiendo, salta, y tres batidas muy hondas
+    ag = np.sin(PI*np.clip(t0/.31, 0, 1))**.9; sa = sm(.15, .26, t); u = max(0., t-.17); y = -.080*ag+(1.05*u-.10*u*u if u else 0)*SUBE/.9; z = -.012*ag+VA*(u/.89)**1.25; f = sm(.02, .19, t)
+    if t < .19: al = dict(el=mez(0, 58, f), s=mez(0, 1, sm(.02, .16, t)), e2=8*f, e3=-14*np.sin(PI*f)+5*f, tw=-8*f, abre=8*f, ptw=0)
     else:
         TT = (.19, .47, .76, 1.06); k = min(2, sum(t >= x for x in TT[1:])); al, b, s = golpe(min(.9999, (t-TT[k])/(TT[k+1]-TT[k])), (1.25, 1.15, 1.03)[k], (12, 10, 8)[k])
         e = np.exp(-(t-.19)/.03); al = {q: v*(1-e)+dict(el=58, s=1, e2=8, e3=5, tw=-8, abre=8, ptw=0, atras=0)[q]*e for q, v in al.items()}
-    ex = np.sin(PI*np.clip((t-.12)/.26, 0, 1)); r = sm(.30, .62, t); return dict(y=y, z=z, cab=-10*ag+36*sm(.12, .30, t)-30*sm(.45, 1.06, t), cuello=10*ag-14*sm(.12, .3, t)*0+mez(0, 6, sm(.3, 1, t))+22*sm(.12, .30, t)*(1-sm(.45, 1.06, t)), cola=-14*sa*(1-sm(.5, 1.06, t))-2, abanico=1+1.2*sa-1.0*sm(.4, 1.06, t), patas=tuple(mez(a, b_, r) for a, b_ in zip((26*ag-6*ex, -46*ag+10*ex, 20*ag+42*ex), RECOGE)), alas=al, fino=sm(.15, .5, t))
-cuece('despega', 1.06, 60, despega, bucle=False, aire=1)
+    ex = sm(.14, .24, t)*(1-sm(.40, .70, t)); r = sm(.40, .74, t); return dict(y=y, z=z, cab=-10*ag+36*sm(.12, .30, t)-30*sm(.45, 1.06, t), cuello=10*ag-14*sm(.12, .3, t)*0+mez(0, 6, sm(.3, 1, t))+22*sm(.12, .30, t)*(1-sm(.45, 1.06, t)), cola=-14*sa*(1-sm(.5, 1.06, t))-2, abanico=1+1.2*sa-1.0*sm(.4, 1.06, t), patas=tuple(mez(a, b_, r) for a, b_ in zip((30*ag+34*ex, -56*ag-4*ex, 26*ag+58*ex), RECOGE)), alas=al, fino=sm(.15, .5, t))
+cuece('despega', 1.15, 60, despega, bucle=False, aire=1)
 ENTRA = (0, .62, -1.75)
 def posa(t):   # llega planeando, se encabrita, frena con tres batidas cortas, echa las patas, toca en 0,80 y pliega
-    v = np.clip(t/.80, 0, 1); k = (1-v)**1.7; y = ENTRA[1]*(1-v)**1.35+.05*np.sin(PI*v)*(1-v)-.062*np.sin(PI*np.clip((t-.77)/.34, 0, 1))**.8; z = ENTRA[2]*k; pi_ = sm(.05, .50, t)*(1-sm(.66, .92, t)); pl = sm(.84, 1.18, t)
+    v = np.clip(t/.80, 0, 1); k = (1-v)**1.7; y = ENTRA[1]*(1-v)**1.35+.05*np.sin(PI*v)*(1-v)-.085*np.sin(PI*np.clip((t-.77)/.34, 0, 1))**.8; z = ENTRA[2]*k; pi_ = sm(.05, .50, t)*(1-sm(.66, .92, t)); pl = sm(.84, 1.18, t)
     if t < .22: al = dict(el=mez(9, 44, sm(0, .22, t)), tw=mez(1, -16, sm(0, .22, t)), s=1, e2=3, e3=7, abre=13, ptw=-5, atras=-5)
     else:
         TT = (.22, .42, .61, .80); j = sum(t >= x for x in TT[1:]); al, b, s = golpe(min(.9999, (t-TT[min(j, 2)])/(TT[min(j, 2)+1]-TT[min(j, 2)])), .72, 24); al['tw'] -= 14; al['atras'] -= 8
         e = np.exp(-(t-.22)/.03); al = {q: x*(1-e)+dict(el=44, tw=-16, s=1, e2=3, e3=7, abre=13, ptw=-5, atras=-5)[q]*e for q, x in al.items()}
-        if t > .80: a1 = dict(golpe(0., .72, 24)[0]); al = {q: mez(x, dict(el=-6, s=0).get(q, 0), sm(.80, 1.14, t) if q != 's' else sm(.82, 1.18, t)) for q, x in a1.items()}; al['ta'] = mez(1, .02, sm(1.16, 1.26, t))
+        if t > .80: a1 = dict(golpe(0., .72, 24)[0]); al = {q: mez(x, dict(el=0, s=0).get(q, 0), sm(.80, 1.14, t) if q != 's' else sm(.82, 1.18, t)) for q, x in a1.items()}
     r = sm(.18, .52, t); fl = np.sin(PI*np.clip((t-.79)/.26, 0, 1)); q = 1-sm(.62, .86, t); return dict(y=y, z=z, cab=2+44*pi_-2*sm(.8, 1., t)-7*fl, cuello=8*(1-r)+30*pi_+7*fl, cola=-3+-22*pi_*-1*-1, abanico=1.75-.75*sm(.90, 1.24, t)+.5*pi_, patas=tuple(mez(mez(a, b_, r), c_, 1-q) for a, b_, c_ in zip(RECOGE, (-34+44, 6, -30), (22*fl, -40*fl, 18*fl))), alas=al, fino=1-sm(.85, 1.2, t))
 cuece('posa', 1.30, 60, posa, bucle=False, aire=1)
 # los pies no resbalan ni se hunden: mientras apoyan, el cuerpo entero se corre para que las garras se queden donde están posadas
 sk = [q for q in range(n) if SI[q, 0] in [H.index(f'garra_{l}') for l in LADOS]]
 def garras(M): return np.einsum('fqwij,qw,qj->fqi', M[:, SI[sk]], SW[sk]/255., np.append(P[sk], np.ones((len(sk), 1)), 1))
 z0 = P[sk][:, 2].mean(); y0 = P[sk][:, 1].min()
-for k, pe in (('despega', lambda t: 1-sm(.18, .30, t)), ('posa', lambda t: sm(.55, .80, t))):
+for k, pe in (('despega', lambda t: 1-sm(.26, .34, t)), ('posa', lambda t: sm(.55, .80, t))):
     M = CL[k][0]; Y = garras(M); t = np.arange(len(M))/60; w = pe(t); M[:, :, 1, 3] += (w*(y0-Y[:, :, 1].min(1)))[:, None]; M[:, :, 2, 3] += (w*(z0-Y[:, :, 2].mean(1)))[:, None]; Y = garras(M); print(k, 'garras, cm', [f'{100*y:.1f}' for y in Y[::5, :, 1].min(1)], 'z', [f'{100*y:.1f}' for y in Y[::5, :, 2].mean(1)])
 # el camino sale del movimiento y va aparte (via: alto y avance por cuadro), para que quien lo use mueva al animal y los fundidos no den tirones
 for k in ('despega', 'posa'):
@@ -124,10 +127,11 @@ def guarda(nombre, P, N, U, C, Q, SI, SW, I, H, PAD, JU, clips, extra=''):
     G = dict(n=n, t=len(I), mi=[r7(x) for x in mi], e=[r7(x) for x in e], p=mete(p4), nn=mete(n4), u=mete(np.round((U-u0)/us).astype('<u2')), u0=r7(u0), us=r7(us), c=mete(C), cm=1, q=mete(Q), si=mete(SI), sw=mete(SW), i=mete(I.astype('<u2'))); a = {}
     for k, (M, fps, x) in clips.items(): a[k] = dict(n=len(M), fps=r7(fps), v=x.get('v', 0), bucle=x['bucle'], k=mete(M[:, :, :3, :].reshape(len(M), -1).astype('<f2')), **{q: v for q, v in x.items() if q not in ('v', 'bucle')})
     json.dump(dict(huesos=H, padres=PAD, junta=JU, origen=J0['origen']+extra, g={nombre: G}, a=a), open(f'{A}/{nombre}.json', 'w'), separators=(',', ':')); open(f'{A}/{nombre}.bin', 'wb').write(B); print(nombre, n, 'puntos', len(I), 'triángulos', len(H), 'huesos', len(B)//1024, 'KB', {k: len(v[0]) for k, v in clips.items()})
-VI = {}
-for k, a in J0['a'].items():   # los movimientos de antes, a la mitad de cuadros, con las alas encogidas en el hombro
+VI = {}; PLE = np.tile(np.eye(4), (nh, 1, 1)); ALAS = [i for i, h in enumerate(H) if h.startswith(('ala', 'pluma'))]
+for l in LADOS: pon_ala(PLE, np.eye(4), l, s=0, el=0)
+for k, a in J0['a'].items():   # los movimientos de antes, a la mitad de cuadros, con las mismas alas plegadas sobre el costado
     M = np.frombuffer(B0, '<f2', a['n']*nh0*12, a['k']).reshape(a['n'], nh0, 3, 4).astype(float); M = M[::2] if a['n'] % 2 == 0 and k != 'anda' else M; R = np.zeros((len(M), nh, 4, 4)); R[:, :, 3, 3] = 1; R[:, :nh0, :3] = M; r = R[:, H.index('raiz')]
-    for h in range(nh0, nh): R[:, h, :3, 3] = np.einsum('fij,j->fi', r, np.append(np.array(S_)*[1 if H[h].endswith('L') else -1, 1, 1], 1))[:, :3]
+    for h in ALAS: R[:, h] = r@PLE[h]
     for i, (r_, an, L) in enumerate(TIM): R[:, IX[f'timon{i}'], :3, 3] = np.einsum('fij,j->fi', R[:, H.index('cola1')], np.append(r_, 1))[:, :3]
     VI[k] = (R, a['fps']*len(M)/a['n'], dict(v=a['v'], bucle=True))
 guarda('cuervo', P2, N2, U2, C2, Q2, SI2, SW2, I2, H, PAD, JU, {**VI, **CL}, ' + alas propias')
