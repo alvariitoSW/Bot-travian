@@ -5,17 +5,19 @@ const {min,max,hypot,abs}=Math,ss=(a,b,x)=>{x=min(1,max(0,(x-a)/(b-a)));return x
 const LIMPIO={sarna:0,echa:1.3,tira:false,col:[1.45,1.42,1.38],punta:[1.22,1.18,1.12]};
 /** largo del pelo (m) por zona; col = tinte; barro = patas sucias; sarna = calvas; s = grueso de la hebra */
 export const PELOS={
- base:{largo:{pelvis:.015,lumbar:.013,torax:.012,cuello:.019,cabeza:.006,quijada:.004,presa:0,oreja:.0012,cadera:.014,escapula:.014,humero:.011,radio:.007,mano:.004,dedos:.0015,femur:.014,tibia:.008,pie:.004,garra:.0015,cola:.022},s:.0034,echa:1.75,sarna:.15,tira:true,desnudo:[],ojo:[0,0,0,0],iris:[.16,.08,.03],pupila:0,col:[.84,.81,.77],punta:[1.30,1.24,1.16],barro:[.235,.18,.135],brillo:1},
- rompehuesos:{largo:{torax:.010,lumbar:.012,cuello:.016,femur:.011},sarna:.30,s:.0038,col:[.86,.80,.74],barro:[.20,.165,.135]},
- llama_viejo:{largo:{pelvis:.022,lumbar:.022,torax:.020,cuello:.030,escapula:.024,humero:.018,radio:.012,femur:.022,tibia:.013,cola:.030},echa:1.5,sarna:.30,s:.0042,col:[1.02,1.02,1.02],punta:[1.36,1.30,1.26]},
- llama_joven:{largo:{pelvis:.012,lumbar:.011,torax:.010,cuello:.015,escapula:.011,femur:.011},sarna:.08,s:.0028,echa:1.4,col:[1.08,1.0,.90]},
+ base:{largo:{pelvis:.015,lumbar:.013,torax:.012,cuello:.019,cabeza:.006,quijada:.004,presa:0,oreja:.0012,cadera:.014,escapula:.014,humero:.011,radio:.007,mano:.004,dedos:.0015,femur:.014,tibia:.008,pie:.004,garra:.0015,cola:.022},s:.0034,echa:1.75,sarna:.15,tira:true,desnudo:[],ojo:[0,0,0,0],iris:[.16,.08,.03],pupila:0,col:[1.42,1.36,1.28],punta:[1.30,1.24,1.16],barro:[.235,.18,.135],brillo:1},
+ rompehuesos:{largo:{torax:.010,lumbar:.012,cuello:.016,femur:.011},sarna:.30,s:.0038,col:[1.45,1.33,1.22],barro:[.20,.165,.135]},
+ llama_viejo:{largo:{pelvis:.022,lumbar:.022,torax:.020,cuello:.030,escapula:.024,humero:.018,radio:.012,femur:.022,tibia:.013,cola:.030},echa:1.5,sarna:.30,s:.0042,col:[1.62,1.62,1.60],punta:[1.36,1.30,1.26]},
+ llama_joven:{largo:{pelvis:.012,lumbar:.011,torax:.010,cuello:.015,escapula:.011,femur:.011},sarna:.08,s:.0028,echa:1.4,col:[1.78,1.62,1.44]},
  ibice:{...LIMPIO,col:[1.85,1.76,1.62],anillos:1,desnudo:[[0,.82,.705,.05]],ojo:[.073,.898,.512,.0135],iris:[.42,.26,.07],pupila:1,largo:{torax:.016,cuello:.022,cuello3:.016,cabeza:.007}},
  gacela:{...LIMPIO,col:[1.50,1.74,1.86],desnudo:[[0,.68,.525,.042]],ojo:[.055,.735,.385,.0125],iris:[.055,.03,.015],pupila:1,largo:{pelvis:.008,lumbar:.008,torax:.008,cuello:.009,cabeza:.004,escapula:.008,humero:.007,femur:.008,cola:.014},s:.0028},
  jabali_monte:{...LIMPIO,col:[2.0,1.95,1.9],punta:[1.55,1.45,1.30],desnudo:[[0,.46,.955,.11]],ojo:[.100,.638,.752,.0105],iris:[.12,.05,.02],pupila:0,largo:{pelvis:.024,lumbar:.030,torax:.036,cuello:.034,cabeza:.012,escapula:.022,femur:.020,humero:.014},s:.0052,brillo:1.3},
  lobo:{...LIMPIO,col:[1.62,1.52,1.38],desnudo:[[0,.625,.76,.036]],ojo:[.068,.666,.622,.0115],iris:[.62,.38,.08],pupila:0,largo:{pelvis:.024,lumbar:.026,torax:.030,cuello:.036,cabeza:.010,escapula:.024,femur:.022,cola:.034,humero:.014},s:.0038},
  vaca:{...LIMPIO,desnudo:[[0,.85,1.41,.11]],ojo:[.145,1.058,1.19,.021],iris:[.05,.025,.012],pupila:1,largo:{pelvis:.009,lumbar:.009,torax:.010,cuello:.012,cabeza:.008}},
  oveja:{...LIMPIO,desnudo:[[0,.59,.65,.05]],ojo:[.066,.69,.495,.0125],iris:[.40,.26,.09],pupila:1,largo:{pelvis:.030,lumbar:.034,torax:.036,cuello:.030,cabeza:.004,escapula:.030,femur:.028,humero:.012,radio:.004,tibia:.006},s:.008,rizo:1},
- cuervo:{...LIMPIO,largo:{raiz:0,cuello:0,cabeza:0,cola:0,femur:0},brillo:2.4},
+ // con escamas: sin pelo, y brilla al mojarse (moj)
+ cocodrilo:{...LIMPIO,escama:1,col:[1,1,1],largo:Object.fromEntries('pelvis lumbar torax cuello cabeza quijada humero radio mano dedos femur tibia pie garra cola raiz'.split(' ').map(k=>[k,0]))},
+ cuervo:{...LIMPIO,largo:{raiz:0,raiz_:0,cuello:0,cabeza:0,cola:0,femur:0},barro:[.03,.028,.027],brillo:2.4},
 };
 const az=(a,b,c)=>{const s=Math.sin(a*127.1+b*311.7+c*74.7)*43758.5453;return s-Math.floor(s)},ruido=(x,y,z)=>{const i=Math.floor(x),j=Math.floor(y),k=Math.floor(z),u=ss(0,1,x-i),v=ss(0,1,y-j),w=ss(0,1,z-k),l=(a,b,t)=>a+(b-a)*t;return l(l(l(az(i,j,k),az(i+1,j,k),u),l(az(i,j+1,k),az(i+1,j+1,k),u),v),l(l(az(i,j,k+1),az(i+1,j,k+1),u),l(az(i,j+1,k+1),az(i+1,j+1,k+1),u),v),w)};
 /** peina la malla: por cada punto, hacia dónde cae el pelo y cuánto mide (aP) y qué es (aZ: desnudo, fino, mechón, suciedad) */
@@ -78,17 +80,18 @@ vec3 nr=normalize(vNr);float hue=fwidth(vRe.x)+fwidth(vRe.y)+fwidth(vRe.z),niv=m
 ${capas?`float a1,a2,e0=hebra(vRe,nr,gr*exp2(n0),hh,a1),e1=hebra(vRe,nr,gr*exp2(n0+1.),hh,a2);float ca=mix(e0,e1,nf)/.22+.5-smoothstep(.0,.9,niv)*.10;azh=mix(a1,a2,nf);
 diffuseColor.a=clamp(ca,0.,1.)*step(.0008,vH.y);if(diffuseColor.a<.02)discard;`:`float a1,a2;hebra(vRe,nr,gr*exp2(n0),0.,a1);hebra(vRe,nr,gr*exp2(n0+1.),0.,a2);azh=mix(a1,a2,nf);
 if(mec<.5)diffuseColor.a=1.;else{float t=(vMapUv.y-.003)/.053;${O.tira?'':'hh=.7;if(diffuseColor.a<.05)discard;'}${O.tira?`hh=clamp(t,0.,1.);float c_=floor(vMapUv.x*420.),z_=fract(sin(c_*12.99)*43758.5);diffuseColor.a=clamp((1.02-t*(.85+.75*z_*z_))*5.,0.,1.);azh=fract(z_*7.3);if(diffuseColor.a<.05)discard;`:''}}`}
-{float gra=rui(vRe*vec3(26.,26.,26.)),gr2=rui(vRe*vec3(7.)+4.);vec3 b=diffuseColor.rgb,pe=pow(b,vec3(1.05))*cT;pe=mix(vec3(dot(pe,vec3(.3,.59,.11))),pe,.85);
+{float gra=rui(vRe*vec3(26.,26.,26.)),gr2=rui(vRe*vec3(7.)+4.);vec3 b=diffuseColor.rgb,pe=pow(b,vec3(${O.tira?'1.28':'1.05'}))*cT;pe=mix(vec3(dot(pe,vec3(.3,.59,.11))),pe,.85);
  pe*=mix(vec3(1.),vec3(1.08,.98,.86),gr2)*(.86+.28*gra);
  pe*=mix(.72,1.12,smoothstep(.55,-.6,nr.y));                                                         // lomo oscuro y tripa clara, como casi todo animal
  pe*=mix(vec3(${capas?'.72':'.70'}),cP,hh)*(.80+.40*azh);                                              // raíz oscura, punta tostada, y cada hebra la suya
  pe=mix(pe,cB*(.5+.7*gra)*(.7+.5*azh),vZ.w*.50*(${capas?'1.-.4*hh':'1.'}));
  vec3 hu=pow(b,vec3(1.12))*vec3(.98,.90,.77);float gx=rui(vRe*vec3(60.,60.,60.)),gy=rui(vRe*17.+2.);hu*=.80+.30*gy;hu=mix(hu,hu*vec3(.55,.40,.27),smoothstep(.52,.78,gy*.6+gx*.4)*.75);
- diffuseColor.rgb=mix(mix(mix(b*vec3(.70,.60,.55),b*vec3(.66,.50,.44),vZ.y),hu,des),pe,pel);if(cue>.5)diffuseColor.rgb=b*mix(.55,.95,gx)*(${O.anillos?'.75+.35*sin(vRe.y*260.+gx*2.)':'1.'});diffuseColor.rgb*=mix(1.,mix(.80,.52,pel),moj);
+ ${O.tira?'':'if(mec>.5)pe*=vec3(.62,.50,.40);'}
+ diffuseColor.rgb=mix(mix(mix(b*${O.escama?'vec3(1.12,1.06,.96)':'vec3(.70,.60,.55)'},b*vec3(.66,.50,.44),vZ.y),hu,des),pe,pel);if(cue>.5)diffuseColor.rgb=b*mix(.55,.95,gx)*(${O.anillos?'.75+.35*sin(vRe.y*260.+gx*2.)':'1.'});diffuseColor.rgb*=mix(1.,mix(.80,.52,pel),moj);
 ${O.ojo[3]&&!capas?`vec3 ev=vec3(abs(vRe.x)-oj.x,vRe.yz-oj.yz)/oj.w;float ed=length(vec3(ev.x*.35,ev.y*1.12,ev.z));if(ed<1.45){float pu=${O.pupila?'max(abs(ev.z)*.95,abs(ev.y)*2.6)':'length(ev.yz)*1.9'};vec3 ir=mix(vec3(.003),iris*.34*(.55+.9*rui(vRe*900.)),smoothstep(.62,.80,pu));ir*=1.-.8*smoothstep(.55,.95,ed);ir*=1.-.7*smoothstep(-.1,.75,ev.y);diffuseColor.rgb=mix(ir,diffuseColor.rgb*vec3(.20,.17,.15),smoothstep(.93,1.02,ed));diffuseColor.rgb=mix(diffuseColor.rgb,b*.6,smoothstep(1.2,1.45,ed));ojo=1.-smoothstep(.93,1.0,ed);eH=sqrt(max(0.,1.-min(1.,ed*ed)))*oj.w*.85-smoothstep(1.,1.2,ed)*0.;pel*=smoothstep(1.2,1.45,ed);}`:''}}`)
-   .replace('#include <roughnessmap_fragment>','vec3 de=texture2D(tDe,vMapUv*17.).rgb;float cer=1.-smoothstep(3.,8.,leja);de=mix(vec3(.5),de,cer);float roughnessFactor=clamp(mix(mix(.62,.50,des)+(de.b-.5)*.35,.9,pel)-moj*.3,.16,1.);roughnessFactor=mix(roughnessFactor,.06,ojo);if(pel<.5)diffuseColor.rgb*=.80+.40*de.b;')
+   .replace('#include <roughnessmap_fragment>','vec3 de=texture2D(tDe,vMapUv*17.).rgb;float cer=1.-smoothstep(3.,8.,leja);de=mix(vec3(.5),de,cer);float roughnessFactor=clamp(mix(mix('+(O.escama?'.66':'.62')+',.50,des)+(de.b-.5)*.35,.9,pel)-moj*.3,.16,1.);roughnessFactor=mix(roughnessFactor,.06,ojo);if(pel<.5)diffuseColor.rgb*=.80+.40*de.b;')
    .replace('#include <metalnessmap_fragment>','float metalnessFactor=0.;')
-   .replace('#include <normal_fragment_maps>',`{vec3 mN=texture2D(normalMap,vNormalMapUv).xyz*2.-1.;mN.xy*=mix(1.15,1.3,pel)*(1.-mec)*smoothstep(.35,.75,mN.z);mN.xy+=(de.xy*2.-1.)*.42*(1.-pel);mN.z=sqrt(max(.05,1.-dot(mN.xy,mN.xy)));normal=normalize(tbn*mN);${O.ojo[3]&&!capas?'if(ojo>0.){vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition),R1=cross(sy,nonPerturbedNormal),R2=cross(nonPerturbedNormal,sx);float dt_=dot(sx,R1);normal=normalize(mix(normal,normalize(abs(dt_)*nonPerturbedNormal-sign(dt_)*(dFdx(eH)*R1+dFdy(eH)*R2)),ojo));}':''}
+   .replace('#include <normal_fragment_maps>',`{vec3 mN=texture2D(normalMap,vNormalMapUv).xyz*2.-1.;mN.xy*=mix(${O.escama?'1.5':'1.15'},1.6,pel)*(1.-mec)*smoothstep(.35,.75,mN.z);mN.xy+=(de.xy*2.-1.)*.42*(1.-pel);mN.z=sqrt(max(.05,1.-dot(mN.xy,mN.xy)));normal=normalize(tbn*mN);${O.ojo[3]&&!capas?'if(ojo>0.){vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition),R1=cross(sy,nonPerturbedNormal),R2=cross(nonPerturbedNormal,sx);float dt_=dot(sx,R1);normal=normalize(mix(normal,normalize(abs(dt_)*nonPerturbedNormal-sign(dt_)*(dFdx(eH)*R1+dFdy(eH)*R2)),ojo));}':''}
 gT=normalize(vTg);if(mec>.5){gT=normalize(-tbn[1]+1e-5);}
 // cada mechón mira un poco a su aire
 vec3 z=vec3(rui(vRe*85.),rui(vRe*85.+9.),rui(vRe*85.+23.))-.5;gT=normalize(gT+z*.55*pel);normal=normalize(normal+z*.42*pel);
@@ -103,5 +106,5 @@ gT=normalize(gT-normal*dot(gT,normal)*.65);gP=pel;gH=${capas?'hh':'mec>.5?mix(.3
  const capa=conPiel(mt({side:0}),'pelaje-c-'+nombre,tex,{f:viste(true)}),v0=new T.Vector3(),v1=new T.Vector3();let ant=null;
  return{piel,gC,capa,u,tri:con.length/3,max:MAX,
   /** o = grupo de la criatura: de lejos, menos capas; al correr y con viento, el pelo se queda atrás */
-  cuida(o,dt,t){const d=M.cam.position.distanceTo(o.position),k=d<5?1:d<9?.6:d<16?.3:0,N=Math.round(MAX*k);gC.instanceCount=N;capa.visible=N>0;u.nC.value=max(1,N);u.tp.value=t;
+  cuida(o,dt,t){const d=M.cam.position.distanceTo(o.position),k=d<5?1:d<9?.6:d<16?.3:0,N=Math.round(MAX*k);gC.instanceCount=N;capa.visible=N>0&&con.length>0;u.nC.value=max(1,N);u.tp.value=t;
    if(ant&&dt>1e-4)v0.subVectors(o.position,ant).divideScalar(dt);else v0.set(0,0,0);ant=(ant||new T.Vector3()).copy(o.position);v0.clampLength(0,9).multiplyScalar(-.10);v0.x+=(M.VIE?.[0]||0)*.35;v0.z+=(M.VIE?.[1]||0)*.35;v1.lerp(v0,1-Math.exp(-dt*7));u.vie.value.copy(v1).applyAxisAngle(T.Object3D.DEFAULT_UP,-o.rotation.y)}}}
