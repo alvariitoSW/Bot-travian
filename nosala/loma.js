@@ -62,10 +62,10 @@ vec3 cieloB(vec3 d){float h=max(d.y,0.),s=max(dot(d,L),0.);vec3 c=mix(hor(d),hA,
 vec3 aire(vec3 c,vec3 w){vec3 d=w-cameraPosition;float l=length(d),y=max(0.,(w.y+cameraPosition.y)*.5),k=.00095+.0034*exp(-y*.040);return mix(c,hor(d)*(.86+.14*smoothstep(-.3,.0,d.y/l)),(1.-exp(-k*max(0.,l-14.)))*.965);}
 // color de la hierba a la altura v (0 raíz, 1 punta)
 vec3 hierba(vec2 P,float al,float v,float az,float so,float ra,vec3 w){vec3 vd=normalize(w-cameraPosition);float tr=pow(max(dot(vd,L),0.),3.);
- vec3 ra1=mix(vec3(.105,.140,.036),vec3(.020,.052,.046),smoothstep(0.,.5,al)),me=mix(vec3(.105,.155,.034),vec3(.150,.175,.075),al),pu=mix(vec3(.36,.30,.072),vec3(.52,.43,.20),al);
+ vec3 ra1=mix(vec3(.105,.140,.036),vec3(.020,.052,.046),smoothstep(.25,1.,al)),me=mix(vec3(.105,.155,.034),vec3(.150,.175,.075),al),pu=mix(vec3(.36,.30,.072),vec3(.52,.43,.20),al);
  float ma=textureLod(tL,P*.021+.13,0.).r-.5;me=mix(me,vec3(.27,.20,.055),clamp(.25+ma*2.2+az*.25-.1,0.,1.)*.7);
  vec3 c=mix(ra1,me,smoothstep(.0,.55,v));c=mix(c,pu,smoothstep(.42,1.,v)*(.55+.45*az));c=mix(c,vec3(.74,.70,.56),ra*smoothstep(.35,1.,v)*.34);
- float ao=mix(.84,.24,smoothstep(0.,.5,al));ao+=(1.-ao)*smoothstep(0.,.75,v);return c*ao*(cCie*(.55+.45*v)*1.2+cSol*so*(.26+.16*az+.95*tr*v));}`;
+ float ao=mix(.84,.24,smoothstep(.15,.95,al));ao+=(1.-ao)*smoothstep(0.,.75,v);return c*ao*(cCie*(.55+.45*v)*1.2+cSol*so*(.26+.16*az+.95*tr*v));}`;
  const FIN='\ngl_FragColor.rgb=max(vec3(0.),mix(vec3(dot(gl_FragColor.rgb,vec3(.3,.59,.11))),gl_FragColor.rgb,1.14));\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}';
  const pinta=(o,vs,fs,x={})=>sueltos({...W,...o},new T.ShaderMaterial({...x,vertexShader:'#include <common>\n'+COM+vs,fragmentShader:'#include <common>\n'+COM+fs+FIN}));
  // ---- cielo: nubes pintadas una vez, con su luz ----
