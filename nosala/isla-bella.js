@@ -4,7 +4,7 @@ import * as T from 'three';import {cl,ss,lp,usa} from './terreno.js';import {abr
 const HUNDE=`{vec2 d=(w.xz-vec2(${N.PENA.map(v=>v.toFixed(1))}))/vec2(1.12,1.);if(dot(d,d)<1300.){vec2 n=leeN(w.xz,0.).xy*2.-1.;w.y-=2.6*smoothstep(.62,.86,length(n));}d=w.xz-vec2(135.,86.);if(dot(d,d)<330.){vec2 n=leeN(w.xz,0.).xy*2.-1.;w.y-=1.2*smoothstep(.60,.80,length(n));}}`+bajo_cornisa(N);
 const V=T.Vector3,{hypot,exp,min,max}=Math,PIDE=()=>new URLSearchParams(globalThis.location?.search||'');
 /** el tramo acabado: círculos (x, z, radio) cuyos trozos finos se abren antes de sembrar nada. Lo que se plante fuera de aquí, con alt() de la copia gruesa, puede quedar unos centímetros en el aire: añade aquí su sitio */
-export const TRAMO=[[150,92,60],[230,45,60],[...N.PENA,60]];
+export const TRAMO=[[150,92,60],[230,45,60],[255,105,50]/* la arboleda */,[...N.PENA,60]];
 export const LOSAS=['tie_n','yer_n','roc_n','arn_n','cor_n'];
 export const isla=({calidad=1,hora=PIDE().get('hora'),lee,base='isla',ini=[97,244],obrero=true}={})=>Object.assign(async X=>{const{piel,r,e,cam,D:D_,U,X:Tx,pintor,prep,sueltos,soldado,sol,clave,hemi,avisa,cede:Ce}=X,/* con el motor único esto se hace a raciones; suelto, de una vez */cede=Ce||Object.assign(()=>0,{a:p=>p,n(){}}),da=n=>{cede.n('isla: '+n);reloj(n);return cede()};if(!HORAS[hora])hora='amanecer';const mar_={};let t1=performance.now();const reloj=k=>{const t=performance.now();mar_[k]=Math.round(t-t1);t1=t};
  const lee_=lee||window.NOSALA_LEE||(async f=>{const q=await fetch('datos/'+f);if(!q.ok)throw new Error('Falta '+f);return q.arrayBuffer()}),D0=await cede.a(abreMundo({lee:lee_,base,obrero}));usa(D0.alt);await da('abre');
