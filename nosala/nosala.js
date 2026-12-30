@@ -25,7 +25,7 @@ const ctx={dedo,movil,vibra,lee,suave:()=>suave,so:null,M:null,E:null,di:(t,ms=5
  sabe:k=>!!E.visto[(dedo?'d_':'t_')+k],
  // (lo que se aprende con los dedos no vale para el teclado)
  // vale: mientras siga siendo verdad. En cuanto deja de serlo (ya te has agachado, ya estás echado), la frase se quita
- pista(k,a,b=a,vale=null){const c=(dedo?'d_':'t_')+k;if(E.visto[c]||tp>0)return false;E.visto[c]=1;ctx.di(ctx.T(a,b),5400);ctx._va=vale;tp=6.6;return true},calla(s=5){tp=max(tp,s)},
+ pista(k,a,b=a,vale=null){const c=(dedo?'d_':'t_')+k;if(E.visto[c]||tp>0)return false;E.visto[c]=1;ctx.di(ctx.T(a,b),5400);ctx._va=vale;tp=6.6;return true},calla(s=5){tp=max(tp,s)},/** aún se está leyendo una frase */ocupa:()=>tp>0,
  tel(v,s=.9){const t=$('tel');t.style.transition=s?`opacity ${s}s`:'none';t.classList.toggle('no',!v)},vig(v){v=v.toFixed(2);if(v!==ctx._v)$('vig').style.opacity=ctx._v=v},san(){ve('san',1);setTimeout(()=>ve('san',0),90);vibra([70,40,110])},punto(v){if(v!==ctx._p)ve('pun',ctx._p=v)},
  /** letrero del final de un capítulo; al tocar, hace f */
  fin(t,s,o,f){$('ft').textContent=t;$('fs').textContent=s||'';$('fo').textContent=o||'';ve('fin',1);$('fin').setAttribute('aria-hidden','false');ctx._f=null;setTimeout(()=>ctx._f=f,900)},finFuera(){ve('fin',0);$('fin').setAttribute('aria-hidden','true');ctx._f=null},
