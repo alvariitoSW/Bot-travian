@@ -39,12 +39,12 @@ Hay cuatro secretos opcionales. Las caídas llevan al último descanso.
 | Archivo | Qué hace |
 |---|---|
 | `nosala/trepa/trepa.js` | Reglas: agarres, saltos, fuerza, sogas, caídas. Sin dibujo; corre en Node. Distancias en `MED` |
-| `nosala/trepa/figura.js`, `posturas.js`, `agarra.js` | Colocan el cuerpo: manos, pies, codos, rodillas |
+| `nosala/trepa/figura.js`, `posturas.js` | Colocan el cuerpo: manos, pies, codos, rodillas |
 | `nosala/trepa/alza.js` | Movimiento de subirse a un borde (Mesh2Motion, CC0) |
 | `nosala/trepa/aventura.js` | Une reglas, cuerpo, mandos y cámara; equilibrio de la viga; primera persona |
 | `nosala/trepa/mundo-piedra.js` | Choques y altura del suelo sobre la piedra |
 | `nosala/trepa/oye.js` | Sonido de trepar |
-| `nosala/trepa/torre.js`, `muro.js`, `piedra.js`, `partida.js`, `robot.js` | La torre anterior. No se usan aquí, salvo en la prueba |
+| `nosala/trepa/torre.js`, `muro.js`, `piedra.js`, `partida.js`, `agarra.js`, `robot.js` | La torre anterior. No se usan aquí, salvo en la prueba |
 | `nosala/sentado/interior.js`, `reglas.js` | Forma de la piedra; agarres, losa y sogas |
 | `nosala/sentado/partida.js`, `trama.js` | Vistas de cámara y luz; textos, secretos, escenas y final |
 | `nosala/sentado/dentro.js`, `estatua.js`, `enseres.js`, `suena.js` | Dibujo, objetos y sonido |
