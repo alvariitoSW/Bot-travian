@@ -40,5 +40,5 @@ export async function alba(X){const{M,E,so,di,voz,T:T_,vibra,op={}}=X,C=M.CALA,[
   // la cámara va detrás; él mira al sol. Al final sube, y se ve lo que hay delante
   const q=E.rota?ss(9,24,t):0,D=lp(lp(4.6,5.4,ss(0,8,t)),13,q)*(v?1.25:1),a=PI+.42*(1-ss(0,E.rota?14:9,t))+gy*.5,X_=sx+sin(a)*D,Z_=sz+cos(a)*D,H=y+lp(1.35,5.5,q)+gp;M.cam.position.set(X_,max(H,aG(X_,Z_)+.45),Z_);M.cam.lookAt(sx,y+lp(1.05,2.2,q)+1.5*k*k,sz+3);if(g)M.cam.rotation.z+=.05*k*sin(tm*.9);
   if(E.rota){if(t>10&&av<9){av=9;X.creditos()}}
-  else{if(t>VIENE-1.6&&av<8){av=8;so?.pon('trueno',{vol:.8})}if(g&&av<8.5&&k>.45){av=8.5;so?.pon('ola',{vol:1.1,tono:.7})}if(t>FINM-.35&&!neg){neg=1;X.tel(true,.3)}if(t>FINM+.1&&av<9){av=9;so?.pon('traga',{vol:1});O?.fuera();O=null;setTimeout(()=>X.vuelve(),1100)}}}
+  else{if(t>VIENE-1.6&&av<8){av=8;so?.pon('trueno',{vol:.8})}if(g&&av<8.5&&k>.45){av=8.5;so?.pon('ola',{vol:1.1,tono:.7})}if(t>FINM-.35&&!neg){neg=1;X.tel(true,.3)}if(t>FINM+.1&&av<9){av=9;so?.pon('traga',{vol:1});O?.fuera();O=null;X.luego(1100,()=>X.vuelve())}}}
  return Y}

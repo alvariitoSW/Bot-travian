@@ -4,6 +4,10 @@
 (function (root) {
   'use strict';
   const NOVEDADES = [
+    { v: 228, fecha: '30/12/2026', cosas: [
+      'Nosala: la partida ya no se pierde. «Ir a un momento» no toca lo guardado, al ganar la noche se sigue por el alba, y lo que coges se guarda al momento, también si se corta la imagen o sales mientras carga.',
+      'Nosala: agacharte mientras corres te frena y te agacha, aunque te falte el aliento.',
+      'Nosala: en la loma, el último palo es para el fuego: ya no puedes quedarte sin leña y sin salida.'] },
     { v: 227, fecha: '30/12/2026', cosas: [
       'Nosala: el soldado tiene cuerpo nuevo. Cara con barba, brazos con venas, manos con dedos y pies descalzos; sale del mar mojado y se seca al sol, y de noche agarra de verdad la antorcha y el arco. La armadura ya se pone y se quita por piezas.',
       'Nosala: los pasos son grabaciones de verdad y cambian con el suelo: arena, arena mojada, tierra, camino, hierba, roca, madera, agua y barro. Van de fondo; de noche suben si el cíclope está cerca para oírte.',
