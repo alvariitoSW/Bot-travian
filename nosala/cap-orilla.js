@@ -4,7 +4,7 @@ const {hypot,exp}=Math;
 export async function orilla(X){const{M,E,so,lee,T:T_,op={}}=X,A=M.CALA,v=E.vueltas||0,otra=E.en==='orilla';if(!otra){E.en='orilla';E.cogido=[];E.fuegoDia=false}
  // cada partida y cada vuelta: otro sitio donde despertar y otros restos. La primera de todas, siempre el mismo, que es el que mejor se ve
  const s0=E.semilla+v*31,n=A.llegadas.length,de=A.llegadas[v||E.partidas?(s0>>2)%n:0];A.hoguera??=M.HOGUERA;A.baraja?.(s0);A.huellas?.(A.llegadas.indexOf(de));A.muescas?.(33+v);
- const C=await dia({M,lee,so,E,semilla:s0,desde:de,di:(t,ms)=>X.voz(t,ms),avisa:X.di}),s=C.s,D=despierta(M,s,C.cam,{so,cu:C.so,corto:!!(v||otra),mojado:!otra});let t=0,ts=0,vi=0,gu=0,sal=0;
+ const C=await dia({M,lee,so,E,semilla:s0,desde:de,di:(t,ms)=>X.voz(t,ms),avisa:X.di}),s=C.s,D=despierta(M,s,C.cam,{so,cu:C.so,corto:!!(v||otra),mojado:!otra});let t=0,ts=0,vi=0,gu=0,sal=0;s.cansado=otra?0:1;
  const foco=()=>C.so.o.position,guarda=()=>{if(t-gu>6){gu=t;X.guarda()}},B=C.bolsa,p=(k,a,b)=>X.pista('o_'+k,a,b);
  // lo que se explica, una vez y cuando hace falta
  const pistas=()=>{const d=C.delante()?.k,f=C.fuego;
@@ -23,7 +23,7 @@ export async function orilla(X){const{M,E,so,lee,T:T_,op={}}=X,A=M.CALA,v=E.vuel
   if((E.bebio&&E.comio||t>150)&&p('sube','Entre las rocas sube un camino.'))return};
  return{cam:C.cam,s,fin:null,foco,C,D,estado:()=>({...C.estado(),ojos:+D.t.toFixed(1),bolsa:B.lista.map(q=>q.k).join(),bebio:!!E.bebio,comio:!!E.comio}),
   paso(dt,m){const ra=M.racha(s.x,s.z);vi+=(ra-vi)*(1-exp(-dt*3));ambienta(M,so,vi,{dia:.9,alba:.35,fuego:C.fuego.encendido?.7*ss(16,2,hypot(s.x-C.fuego.x,s.z-C.fuego.z)):0,fx:C.fuego.x,fy:C.fuego.y+.4,fz:C.fuego.z});
-   if(!D.fin){D.paso(dt);return[]}t+=dt;if(ts<1&&!otra)D.seca(ts=Math.min(1,ts+dt/55));const e=C.paso(dt,m);for(const q of e)if(/coge|bebe|arde|junta|asa/.test(q.t))guarda();
+   if(!D.fin){D.paso(dt);return[]}t+=dt;/* sale del mar derrengado: medio minuto cabizbajo y a paso corto, mientras se seca */if(ts<1&&!otra){D.seca(ts=Math.min(1,ts+dt/55));s.cansado=Math.min(1,Math.max(0,1.15-ts*1.5))}const e=C.paso(dt,m);for(const q of e)if(/coge|bebe|arde|junta|asa/.test(q.t))guarda();
    if(C.fin&&!sal){sal=1;E.dia=1;X.va('tarde')}else if(!sal)pistas();return e},
   toque(a,b){return D.fin?C.toque(a,b):null},doble:C.doble,abajo(){D.fin&&C.abajo()},arriba(){D.fin&&C.arriba()},agacha(){D.fin&&C.abajo()},capa(){D.fin&&C.capa()},tablilla(){D.fin&&C.capa()},mantiene:v=>D.fin?C.mantiene(v):false,
   gira(a,b){if(!D.fin){D.gira(a,b);return}if(C.gira(a,b))return;C.cam.yaw-=a;C.cam.pit=Math.min(.95,Math.max(-.42,C.cam.pit+b))},rueda(d){C.cam.dist=Math.min(7,Math.max(2.4,C.cam.dist+d*.003))},tira(){if(!D.fin)D.tira();C.tira()}}}

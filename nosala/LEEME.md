@@ -6,13 +6,13 @@ Juego de supervivencia en una isla, 325 a. C. (nombre y punto de partida: Arrian
 |---|---|
 | `terreno.js` | Altura de la playa y niveles de la marea. Sin pantalla |
 | `mov.js` | El cuerpo: busca en minutos de actores reales el movimiento que mejor sigue y clava los pies en la arena. Sin pantalla |
-| `cuerpo.js`, `gesto.js` | Esqueleto; peso del escudo y la espada, mirada y respiración |
+| `cuerpo.js`, `gesto.js` | Esqueleto; lo que el actor no traía: mirada, respiración, peso en una pierna, inclinarse, gestos cuando no hace nada, manos, y el peso del escudo y la espada |
 | `capa.js` | La capa: tela calculada en cada cuadro |
 | `andar.js` | Obstáculos, agua y cámara; dice al cuerpo a qué velocidad y hacia dónde. Sin pantalla |
 | `motor.js`, `texturas.js`, `datos.js` | Dibujo ligero: arena mojada, mar, cielo, soldado, figuras y hoguera |
 | `juego.js`, `index.html` | La página: mide y, si llega, deja andar |
 | `datos/` | Lo horneado: mallas aligeradas, movimientos, capa y texturas |
-| `horno/` | Cómo se hornea desde las escenas de las fotos; `horno/cuerpo/`, de las capturas a `datos/mov.*` |
+| `horno/` | Cómo se hornea desde las escenas de las fotos; `horno/cuerpo/`, de las capturas a `datos/mov.*`, `mov2.*` y `ges.*` |
 | `empaqueta.mjs` | Junta todo en una página que se puede compartir |
 
 Usa three.js r188 (la batalla sigue con la suya, 0.170). La página pesa unos 10 MB.
@@ -20,10 +20,24 @@ Usa three.js r188 (la batalla sigue con la suya, 0.170). La página pesa unos 10
 La prueba (`test/nosala.test.mjs`) medía al soldado antiguo, que arrancaba y paraba en seco en un cuarto de segundo. Un cuerpo de verdad da
 el paso que le falta: ahora se mide lo que tarda en responder y cuántos metros se pasa. Lo demás se exige igual o más.
 
+## Movimientos
+`bancoDe` (`mov.js`) junta tres bancos: `mov.*` (andar, correr, girar; `cuece.py` + `lista.py`), `mov2.*` (parado, agachado, derrengado y gestos de
+reposo; `cuece3.py` + `lista3.py`) y los gestos que se pidan de `ges.*` (`cuece2.py` + `lista2.py`). `estilo.py` pone a todos los actores los mismos
+brazos sueltos y la cabeza quieta. Los guiones se lanzan desde una carpeta que tenga las capturas en `bvh/`.
+
+Tipos de captura: `q` parado · `a` andar · `c` correr · `g` girar en el sitio · `s` agachado andando · `k` agachado quieto · `d` derrengado ·
+`Q` gesto de reposo, solo de cintura para arriba · `G` gesto entero.
+
+Lo que otros archivos pueden tocar en el caminante `s` (y en su cuerpo `s.c`):
+- `s.cansado` (0…1) recién salido del mar, anda derrengado · `s.frio` (0…1) tirita si se queda quieto · `borde` (al crearlo) por dónde cae el mar, para mirarlo.
+- `s.c.fija` (0…1) lo clava en el sitio, de rodillas · `s.c.agarra` y `s.c.apoya` = `{L,R}` (0…1), lo que hace cada mano con algo.
+- `s.mano` = `{L:{puno,abre},R:{puno,abre}}`, de 0 a 1 y suavizado, **solo para leer**: sueltas (0, 0), puño al correr o agarrar, abiertas al apoyarse o caer.
+
 ## Créditos
 - Soldado: hecho con Meshy, CC BY 4.0. Sus movimientos son de actores: CMU Graphics Lab Motion Capture Database
   (mocap.cs.cmu.edu; creada con fondos de la NSF, EIA-0196217), en la versión BVH de B. Hahne. Uso libre, también comercial, salvo revender
-  las capturas. Sujetos 08, 16, 35, 38, 69, 77, 82, 91, 104, 127, 128, 137 y 143.
+  las capturas. Sujetos 08, 16, 35, 38, 69, 77, 82, 91, 104, 127, 128, 137 y 143;
+  parado, agachado, arrancar, derrengado y gestos de reposo, 16, 40, 62, 80, 81, 105, 136, 139 y 140. Sacudirse la arena está hecho a mano.
 - Figuras de la noche: andar, CMU; reposo, Quaternius, CC0.
 - Agacharse, coger, tirar, sentarse, caer y levantarse: actores de la CMU (sentarse 114_16 y 82_05; levantarse 140_03).
 - El cíclope y la mantícora: hechos aquí (`horno/ciclope`, `horno/manticora`). Parten del cuerpo y la cabeza humanos de MPFB /

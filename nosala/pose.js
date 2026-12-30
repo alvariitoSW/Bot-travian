@@ -16,8 +16,9 @@ export function poses(E){const C=E.C,en=j=>[C[j*3],C[j*3+1],C[j*3+2]],G=new Floa
   const giro=(A,B)=>{const m0=terna(A,D.h),m1=terna(B,H),q0=cuat(m0),q1=cuat(m1);qinv(r,0,q0,0);const o=[0,0,0,1];qmul(o,0,q1,0,r,0);return o};
   const Qa=giro(D.A,n_(mas(m,S,-1))),Qb=giro(D.B,n_(mas(f,m,-1)));ponG(L,a,Qa,w);for(let c=0;c<4;c++)G[a*4+c]=Qa[c];ponG(L,b,Qb,w);return f};
  const P={arco:0,tensa:0,piedra:0,
-  /** da = hacia dónde apunta respecto al cuerpo; ap = altura; arco y piedra = cuánto de cada postura; tensa = cuánto ha tirado de la cuerda */
-  haz(L,c,{da=0,ap=0,arco=0,tensa=0,piedra=0,tabla=0,raya=0,tea=0}){if(tabla>.01)P.tabla(L,c,tabla,raya);if(tea>.01&&tabla<.5){E.fk(L,c.ox,c.oy,c.oz,G,X);const h=de(BR.L[0]);brazo(L,'L',mas(h,[.13,-.09,.34]),[.75,-.75,-.25],ss_(tea))}if(arco<.01&&piedra<.01)return;const k=max(arco,piedra);
+  /** da = hacia dónde apunta respecto al cuerpo; ap = altura; arco y piedra = cuánto de cada postura; tensa = cuánto ha tirado de la cuerda; lleva = algo colgando en la izquierda (el arco) */
+  haz(L,c,{da=0,ap=0,arco=0,tensa=0,piedra=0,tabla=0,raya=0,tea=0,lleva=0}){/* qué hacen los dedos (andar.js, s.mano) */const ag=c.agarra;if(ag){ag.L=max(ag.L,.95*tea,.6*tabla,.9*arco,.9*lleva);ag.R=max(ag.R,.85*piedra,.55*tabla,.75*arco);if(tea<.5)c.apoya.L=max(c.apoya.L,.6*piedra)}
+   if(tabla>.01)P.tabla(L,c,tabla,raya);if(tea>.01&&tabla<.5){E.fk(L,c.ox,c.oy,c.oz,G,X);const h=de(BR.L[0]);brazo(L,'L',mas(h,[.13,-.09,.34]),[.75,-.75,-.25],ss_(tea))}if(arco<.01&&piedra<.01)return;const k=max(arco,piedra);
    // el pecho se pone de perfil; la cabeza sigue mirando al blanco
    const gi=cl(da-(arco>piedra?1.05:.55),-1.5,1.3)*k,al=cl(ap,-.7,.8)*k;pon(L,1,0,1,0,gi*.30);pon(L,2,0,1,0,gi*.36);pon(L,3,0,1,0,gi*.34);const q0=cl(da-gi,-1.35,1.35)*k;for(const[j,w]of[[4,.3],[5,.35],[6,.35]])pon(L,j,0,1,0,q0*w);
    {const ej=[cos(da),0,-sin(da)];const v=[cos(gi)*ej[0]-sin(gi)*ej[2],0,sin(gi)*ej[0]+cos(gi)*ej[2]];pon(L,2,v[0],0,v[2],-al*.35);pon(L,6,1,0,0,-al*.4)}

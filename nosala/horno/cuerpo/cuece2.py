@@ -1,4 +1,4 @@
-"""Cuece lista2 → mov2.bin/json (los que acechan) y ges.bin/json (gestos sueltos).   python3 cuece2.py salida/   (capturas en ./bvh)
+"""Cuece lista2 → ges.bin/json (gestos sueltos, los usa el juego) y acechan.bin/json (los que acechan: ya no van en el juego; mov2.* lo hace ahora cuece3.py).   python3 cuece2.py salida/   (capturas en ./bvh)
 Lo que cambia respecto a cuece.py: nadie se endereza; el rumbo sale del eje de lado a lado de la cadera (vale también a cuatro patas o en el suelo);
 de una captura gateando con las rodillas se saca un andar a manos y pies: el pie pisa donde pisaba la rodilla, y nada resbala."""
 import sys,os,json,base64;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
@@ -204,5 +204,5 @@ if __name__=='__main__':
     with ProcessPoolExecutor(3) as e:R=list(e.map(uno,filas(L2)));S=list(e.map(gesto,filas(G)))
     tot={}
     for K in R:tot[K['t']]=tot.get(K['t'],0)+len(K['q'])/FPS
-    escribe(R,o,'mov2',manos);print({k:round(v,1) for k,v in tot.items()});escribe(S,o,'ges',lambda M:dict(g={K['n']:dict(ini=a,n=len(K['q']),**K['g']) for a,K in M}))
+    escribe(R,o,'acechan',manos);print({k:round(v,1) for k,v in tot.items()});escribe(S,o,'ges',lambda M:dict(g={K['n']:dict(ini=a,n=len(K['q']),**K['g']) for a,K in M}))
     if len(sys.argv)>2:import pickle;pickle.dump([dict(n=K['n'],t=K['t'],D=K['D'],P=K['P'],c4=K['c4'],ma=K['ma'],g=K.get('g')) for K in R+S],open(sys.argv[2],'wb'))
