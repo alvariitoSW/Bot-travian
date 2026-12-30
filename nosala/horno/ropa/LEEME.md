@@ -5,7 +5,7 @@ Hace el cuerpo del soldado (cara, ojos, pelo, barba, brazos, manos con dedos, pi
 2. `persona.py` (dentro de Blender): un hombre de MPFB entero. Su salida se guarda como `persona0.npz`.
 3. `forma.py <targets>`: le da su cara (tabique, pómulos, bolsas, un lado distinto del otro) y el cierre de los párpados → `persona.npz`, `parpado.npy`.
 4. `cuerpo.py`: lo pone en la postura de reposo del soldado, con sus 36 huesos, y escribe `cab.npz`.
-5. `dedos.py`: quince huesos por mano y cuatro posturas: suelta, abierta, puño y agarrar un palo.
+5. `dedos.py`: quince huesos por mano y cuatro posturas: suelta, abierta, puño y agarrar un palo. Detrás, `vivas.py`: las de la mano viva (floja, trote, prieto, lista y tensa), que van en `nosala/dedos.js`.
 6. `tela.py`: la túnica: camisa, falda, ribete y cinto.
 7. `atlas.py` y `sombra.py`: el reparto de la hoja y la sombra que se hace el propio cuerpo.
 8. `piel.py`, `cara.py`, `hoja.py`: color, relieve y brillo → `piel_c.webp`, `piel_n.webp` (rojo y verde, relieve; azul, brillo). `cara.py` usa `piel_mh.py` y `zonas.py` (por dónde crece el pelo).

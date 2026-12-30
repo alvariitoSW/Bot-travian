@@ -6,7 +6,8 @@ Juego de supervivencia en una isla, 325 a. C. (nombre y punto de partida: Arrian
 |---|---|
 | `terreno.js` | Altura de la playa y niveles de la marea. Sin pantalla |
 | `mov.js` | El cuerpo: busca en minutos de actores reales el movimiento que mejor sigue y clava los pies en la arena. Sin pantalla |
-| `cuerpo.js`, `gesto.js` | Esqueleto; lo que el actor no traía: mirada, respiración, peso en una pierna, inclinarse, gestos cuando no hace nada, manos, y el peso del escudo y la espada |
+| `cuerpo.js`, `gesto.js` | Esqueleto; lo que el actor no traía: mirada, respiración, peso en una pierna, inclinarse, gestos cuando no hace nada, y el peso del escudo y la espada |
+| `dedos.js` | Las manos vivas: antebrazo, muñeca y dedos, con una sola fuente (ver «Manos»). Sin pantalla |
 | `capa.js` | La capa: tela calculada en cada cuadro |
 | `andar.js` | Obstáculos, agua y cámara; dice al cuerpo a qué velocidad y hacia dónde. Sin pantalla |
 | `motor.js`, `texturas.js`, `datos.js` | Dibujo ligero: arena mojada, mar, cielo, soldado, figuras y hoguera |
@@ -20,6 +21,13 @@ Usa three.js r188 (la batalla sigue con la suya, 0.170). La página pesa unos 10
 La prueba (`test/nosala.test.mjs`) medía al soldado antiguo, que arrancaba y paraba en seco en un cuarto de segundo. Un cuerpo de verdad da
 el paso que le falta: ahora se mide lo que tarda en responder y cuántos metros se pasa. Lo demás se exige igual o más.
 
+## Manos
+Una sola fuente, `dedos.js`. `gesto.js` le cuenta lo que hace el cuerpo (`s.mano`: anda, corre, esprinta, agachado, frío, aliento, gesto, algo en la mano) y los
+capítulos piden en `so.mano.L` y `so.mano.R`: `agarra`, `abierta`, `puno`, `nervio` (0 a 1) y `prisa`. `piel.js` solo la llama. Sin pedir nada, viven solas:
+dedos desiguales que se mueven de tarde en tarde y nunca las dos manos a la vez; la mano pesa y llega tarde; puño flojo al correr, prieto al esprintar; al parar se
+abren dedo a dedo; con frío o miedo, tensas y con temblor. La que agarra algo se queda firme y la otra sigue viva. La mano no se mete en la túnica.
+Las posturas nuevas se hornean con `horno/ropa/vivas.py`, detrás de `dedos.py`, y se pegan en `dedos.js`.
+
 ## Movimientos
 `bancoDe` (`mov.js`) junta cuatro bancos: `mov.*` (andar y girar, `cuece.py` + `lista.py`; correr, `corre.py`), `mov2.*` (parado, agachado, derrengado y
 gestos de reposo; `cuece3.py` + `lista3.py`), `esp.*` (esprintar; también `corre.py`) y los gestos que se pidan de `ges.*` (`cuece2.py` + `lista2.py`).
@@ -29,8 +37,8 @@ después `corre.py salida/`, que se las añade y hace `esp.*`.
 postura encima era lo que le hacía correr como un muñeco (abría el codo por delante, con la mano tendida). Casi todo lo corre el mismo hombre, el
 sujeto 104: arranca, trota, esprinta y para. A los demás solo se les acerca la media de los brazos a la suya. Las vueltas de correr son zancadas
 dobles que se muerden la cola: cinco suyas distintas, rectas y en curva, más otras para cuando va sin aliento; cada una vale también en espejo.
-Encima, `gesto.js` pone tres cosas pequeñas: la muñeca va suelta (la mano llega un poco después que el antebrazo; se apaga si agarra, se apoya o hace
-un gesto entero), ninguna zancada sale igual que otra, y el brazo que lleva algo en la mano se balancea menos.
+Encima, `gesto.js` pone dos cosas pequeñas: ninguna zancada sale igual que otra, y el brazo que lleva algo en la mano se balancea menos. La muñeca
+suelta (la mano llega un poco después que el antebrazo) la pone solo `dedos.js`, también corriendo.
 En `mov.json` y `esp.json` un clip puede llevar dos datos más al final: `1` si ya viene con los hombros en su sitio, y cuánto se le evita (0 = nada).
 Al cargar, el juego deja las clavículas como en la malla: cada actor encogía los hombros lo suyo, siempre igual.
 
@@ -40,7 +48,7 @@ Tipos de captura: `q` parado · `a` andar · `c` correr · `e` esprintar · `g` 
 Lo que otros archivos pueden tocar en el caminante `s` (y en su cuerpo `s.c`):
 - `s.cansado` (0…1) recién salido del mar, anda derrengado · `s.frio` (0…1) tirita si se queda quieto · `borde` (al crearlo) por dónde cae el mar, para mirarlo.
 - `s.c.fija` (0…1) lo clava en el sitio, de rodillas · `s.c.agarra` y `s.c.apoya` = `{L,R}` (0…1), lo que hace cada mano con algo.
-- `s.mano` = `{L:{puno,abre},R:{puno,abre}}`, de 0 a 1 y suavizado, **solo para leer**: sueltas (0, 0), puño al correr o agarrar, abiertas al apoyarse o caer.
+- `s.mano` cuenta a las manos qué hace el cuerpo (**solo para leer**); lo que un capítulo quiere de ellas se pide en `so.mano` (ver «Manos»).
 
 ## Créditos
 - Soldado: hecho con Meshy, CC BY 4.0. Sus movimientos son de actores: CMU Graphics Lab Motion Capture Database
