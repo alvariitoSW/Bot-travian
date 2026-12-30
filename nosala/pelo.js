@@ -3,7 +3,7 @@
 import * as T from 'three';import {RUIDO,LUCES} from './piel.js';
 // la luz del pelo: difusa blanda (se cuela entre las hebras), un brillo claro y otro teñido a lo largo del pelo, y el borde encendido a contraluz
 const PELO_F=`
-uniform float moj;uniform vec2 par;varying vec3 vTg;varying float vV;float cla_=.5,lej_=0.;vec3 tan_=vec3(0.,1.,0.);`+RUIDO;
+uniform float moj;uniform vec2 par;varying vec3 vTg;varying float vV,vBa;float cla_=.5,lej_=0.;vec3 tan_=vec3(0.,1.,0.);`+RUIDO;
 const LUZ_PELO=T.ShaderChunk.lights_physical_pars_fragment+`
 void RE_Pelo(const in IncidentLight dl,const in vec3 gp,const in vec3 N,const in vec3 V,const in vec3 cc,const in PhysicalMaterial m,inout ReflectedLight o){
  vec3 L=dl.direction,H=normalize(L+V);float nl=dot(N,L),di=saturate((nl+.45)/1.45);di*=di*.35+.65;
@@ -15,14 +15,14 @@ void RE_Pelo(const in IncidentLight dl,const in vec3 gp,const in vec3 N,const in
 #define RE_Direct RE_Pelo`;
 export async function pelo(M,lee,un){const{conPiel,fondo}=M.piel,b=new Blob([await lee('pelo.webp')],{type:'image/webp'}),op={imageOrientation:'none',colorSpaceConversion:'none',premultiplyAlpha:'none'};let im=await createImageBitmap(b,op);if(M.movil){im.close();im=await createImageBitmap(b,{...op,resizeWidth:512,resizeHeight:512,resizeQuality:'high'})}
  const t=new T.Texture(im),aa=!!M.gl.getContextAttributes()?.antialias;t.flipY=false;t.generateMipmaps=true;t.anisotropy=M.movil?4:8;t.needsUpdate=true;
- const f=ca=>s=>{Object.assign(s.uniforms,{moj:un.moj,par:ca.par,tPe:{value:t}});
-  s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec4 aQ,aP;uniform vec2 par;uniform float moj;varying vec3 vTg;varying float vV;varying vec2 vPe;')
+ const f=ca=>s=>{Object.assign(s.uniforms,{moj:un.moj,curte:un.curte,par:ca.par,tPe:{value:t}});
+  s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec4 aQ,aP;uniform vec2 par;uniform float moj,curte;varying vec3 vTg;varying float vV,vBa;varying vec2 vPe;')
    // mojado se pega al cráneo
-   .replace('#include <begin_vertex>','#include <begin_vertex>\nvPe=uv;vV=aQ.x;transformed+=aP.xyz*.016*(position.x>.03?par.x:par.y)-normal*.0045*moj*vV;')
+   .replace('#include <begin_vertex>','#include <begin_vertex>\nvPe=uv;vV=aQ.x;float ba_=step(.5,aP.w),cr_=smoothstep(.0,.9,curte);vBa=mix(1.,smoothstep(.02,.35,curte),ba_);transformed+=aP.xyz*.016*mix(position.x>.03?par.x:par.y,(1.-cr_)*vV,ba_)-normal*.0045*moj*vV*(1.-ba_*.7);// la barba crece desde su raíz')
    .replace('#include <project_vertex>','{vec3 t_=aQ.yzw*2.-1.;vTg=mat3(modelViewMatrix)*vec3(dot(hA_.xyz,t_),dot(hB_.xyz,t_),dot(hC_.xyz,t_));}\n#include <project_vertex>');
   s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D tPe;varying vec2 vPe;'+PELO_F).replace('#include <lights_physical_pars_fragment>',LUZ_PELO).replace('#include <lights_fragment_begin>',LUCES)
    .replace('#include <map_fragment>',`vec4 he=texture2D(tPe,vPe);{vec2 q=vPe*${M.movil?'512.':'1024.'};float ni=.5*log2(max(dot(dFdx(q),dFdx(q)),dot(dFdy(q),dFdy(q)))+1e-6);float ba=step(.4375,vPe.y)*step(vPe.y,.8125);lej_=smoothstep(1.5,3.,ni);he.a*=1.+max(0.,ni)*mix(.30,.14,ba);he.a*=1.-.28*ba*lej_;he.r=mix(he.r,.62,.6*ba*lej_);}// lejos, las hebras se juntan en vez de deshacerse
-float ra=he.r*.26*(1.-lej_);diffuseColor.a=he.a*mix(1.,.86,moj)*smoothstep(ra-.02,ra+.10,vV);cla_=he.r;// la raíz de cada hebra empieza a su altura: no se ve dónde acaba la tira`)
+float ra=he.r*.26*(1.-lej_);diffuseColor.a=he.a*vBa*mix(1.,.86,moj)*smoothstep(ra-.02,ra+.10,vV);cla_=he.r;// la raíz de cada hebra empieza a su altura: no se ve dónde acaba la tira`)
    // con suavizado de bordes, el recorte sale en grados; sin él, en puntos muy finos
    .replace('#include <alphatest_fragment>',aa?'diffuseColor.a=clamp((diffuseColor.a-.06)*1.22,0.,1.);if(diffuseColor.a<.06)discard;':'if(diffuseColor.a<.30+.30*fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))))discard;')
    .replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.rgb*=(.40+1.15*he.r)*(.35+.80*he.g)*mix(1.,.45,moj);')
