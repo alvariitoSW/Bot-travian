@@ -31,6 +31,9 @@ void main(){vec2 p=vec2((u.x-.5)*2.,u.y);p.x-=inc*p.y*p.y;float T_=t+fa;p.x+=(te
   /** un cuadro. ra = racha en la hoguera y en la antorcha; q = segundos que le quedan a la antorcha (0 = no hay); puesta = ya colocada (A.position y A.quaternion) */
   pon(t,{rh=0,ra=0,q=0,vx=0,vz=0,queda=1}={}){const D=cam.matrixWorld.elements,lado=(x,z)=>x*D[0]+z*D[2];
    if(H.visible){const k=tiembla(t,0)*(1-.12*rh)*queda;hl.g.scale.setScalar(.35+.65*queda);hl.k.value=k;hl.inc.value=lado(VIE[0],VIE[1])*(.12+.75*rh);hc.ra.value=rh;W.fg.value[0].w=k;luces[0].intensity=22*k}else luces[0].intensity=W.fg.value[0].w=0;
-   const si=q>0;A.visible=al.g.visible=ac.m.visible=si;if(si){A.updateMatrixWorld();punta.set(0,.60,0).applyMatrix4(A.matrixWorld);const f=min(1,.30+q/14)*min(1,.45+q/3),k=tiembla(t,3)*f*(1-.30*ra);al.g.position.copy(punta);al.g.position.y-=.06;al.g.scale.setScalar(.55+.45*f);al.k.value=k*1.05;al.inc.value=lado(VIE[0]*(.15+1.0*ra)-vx*.22,VIE[1]*(.15+1.0*ra)-vz*.22);ac.m.position.copy(punta);ac.ra.value=ra;ac.k.value=.4+.6*ra;W.fg.value[1].set(punta.x,punta.y+.12,punta.z,.62*k);luces[1].position.copy(punta);luces[1].position.y+=.14;luces[1].intensity=15*k}else{W.fg.value[1].w=0;luces[1].intensity=0}},
+   L.tea(t,{ra,q,vx,vz})},
+  /** la antorcha sola: p = dónde arde (si no, en la punta de A); dia = lo que alumbra a pleno sol. Llámese después de pon() */
+  tea(t,{ra=0,q=0,vx=0,vz=0,p=null,dia=1}={}){const D=cam.matrixWorld.elements,lado=(x,z)=>x*D[0]+z*D[2];
+   const si=q>0;al.g.visible=ac.m.visible=si;A.visible=si&&!p;if(si){if(p)punta.copy(p);else{A.updateMatrixWorld();punta.set(0,.60,0).applyMatrix4(A.matrixWorld)}const f=min(1,.30+q/14)*min(1,.45+q/3),k=tiembla(t,3)*f*(1-.30*ra);al.g.position.copy(punta);al.g.position.y-=.06;al.g.scale.setScalar(.55+.45*f);al.k.value=k*1.05;al.inc.value=lado(VIE[0]*(.15+1.0*ra)-vx*.22,VIE[1]*(.15+1.0*ra)-vz*.22);ac.m.position.copy(punta);ac.ra.value=ra;ac.k.value=.4+.6*ra;W.fg.value[1].set(punta.x,punta.y+.12,punta.z,.62*k*dia);luces[1].position.copy(punta);luces[1].position.y+=.14;luces[1].intensity=15*k*dia}else{W.fg.value[1].w=0;luces[1].intensity=0}},
   ve(si){H.visible=si}};
  return L}

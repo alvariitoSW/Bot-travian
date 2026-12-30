@@ -1,15 +1,16 @@
 // Capítulo: la orilla. Abres los ojos en la arena; el mar ha dejado cosas por la playa. Beber, comer, hacer un fuego, pescar en la poza y subir por la rampa. Las reglas están en dia.js; aquí, dónde despiertas, qué se dice y cuándo.
-import {dia} from './dia.js';import {despierta} from './despierta.js';import {ambienta} from './pasea.js';import {ss} from './terreno.js';
+import {dia} from './dia.js';import {despierta} from './despierta.js';import {ambienta} from './pasea.js';import {ss} from './terreno.js';import {faena} from './faena.js';import {cercaPino} from './pino.js';/* [obra] */
 const {hypot,exp}=Math;
 export async function orilla(X){const{M,E,so,lee,T:T_,op={}}=X,A=M.CALA,v=E.vueltas||0,otra=E.en==='orilla';if(!otra){E.en='orilla';E.cogido=[];E.fuegoDia=false}
  // cada partida y cada vuelta: otro sitio donde despertar y otros restos. La primera de todas, siempre el mismo, que es el que mejor se ve
- const s0=E.semilla+v*31,n=A.llegadas.length,de=A.llegadas[v||E.partidas?(s0>>2)%n:0];A.hoguera??=M.HOGUERA;A.baraja?.(s0);A.huellas?.(A.llegadas.indexOf(de));A.muescas?.(33+v);
- const C=await dia({M,lee,so,E,semilla:s0,desde:de,di:(t,ms)=>X.voz(t,ms),avisa:X.di}),s=C.s,D=despierta(M,s,C.cam,{so,cu:C.so,corto:!!(v||otra),mojado:!otra});let t=0,ts=0,vi=0,sal=0;
+ const s0=E.semilla+v*31,n=A.llegadas.length,de=A.llegadas[v||E.partidas?(s0>>2)%n:0];A.hoguera??=M.HOGUERA;const quita=cercaPino(M);/* [obra] */A.baraja?.(s0);A.huellas?.(A.llegadas.indexOf(de));A.muescas?.(33+v);
+ const C=await dia({M,lee,so,E,semilla:s0,desde:de,di:(t,ms)=>X.voz(t,ms),avisa:X.di,mas:[C=>faena(C,X)]}),s=C.s,D=despierta(M,s,C.cam,{so,cu:C.so,corto:!!(v||otra),mojado:!otra});let t=0,ts=0,vi=0,sal=0;const F=C.mas[0];await F.listo;// [obra]
  const foco=()=>C.so.o.position,B=C.bolsa,p=(k,a,b)=>X.pista('o_'+k,a,b);
  // lo que se explica, una vez y cuando hace falta
  const pistas=()=>{const d=C.delante()?.k,f=C.fuego;
   if(C.manta.abierta){const q=C.manta.pista?.();/* [obra] */if(q)p('m_'+q[0],q[1],q[2]);else if(C.manta.est==='puesta'&&!C.manta.trabaja())B.lista.length?p('junta','Toca una cosa y luego otra: las coge para trabajarlas.','Pulsa una cosa y luego otra: las coge para trabajarlas.'):p('vacia','No llevas nada. Toca fuera para cerrar.','No llevas nada. B: cerrar.');return}
   if(C.pesca?.activa){p('pesca','Quieto: deja que se acerquen. Toca un pez para golpear.','Quieto: deja que se acerquen. Apunta y pulsa.');return}
+  if(d==='tala'&&p('tala','Un toque, un golpe. Mantén y suelta: más fuerte.','E: un golpe. Mantén el botón derecho y suelta: más fuerte.'))return;if(F.H.cl==='lanza'&&s.v>.5&&p('tira','Mantén para apuntar. Suelta y la tiras.','Mantén el botón derecho para apuntar. Suelta y la tiras.'))return;// [obra]
   if(f.est==='chispa'){p('chispa','Mantén y suelta para sacar chispa. Espera a que pare el viento.','Mantén el botón derecho y suelta para sacar chispa. Espera a que pare el viento.');return}
   if(!v&&!otra&&t>.4&&p('anda','Pulgar izquierdo, andar. Derecho, mirar.','W A S D, andar. Ratón, mirar.'))return;
   if(!v&&t>8&&!(E.bebio&&E.comio)&&p('sed','Bebe y come antes de que se haga tarde.'))return;
@@ -27,4 +28,4 @@ export async function orilla(X){const{M,E,so,lee,T:T_,op={}}=X,A=M.CALA,v=E.vuel
    if(!D.fin){D.paso(dt);return[]}t+=dt;if(ts<1&&!otra)D.seca(ts=Math.min(1,ts+dt/55));const e=C.paso(dt,m);
    if(C.fin&&!sal){sal=1;E.dia=1;X.va('tarde')}else if(!sal)pistas();return e},
   toque(a,b){return D.fin?C.toque(a,b):null},doble:C.doble,abajo(){D.fin&&C.abajo()},arriba(){D.fin&&C.arriba()},agacha(){D.fin&&C.agacha()},capa(){D.fin&&C.capa()},tablilla(){D.fin&&C.capa()},mantiene:v=>D.fin?C.mantiene(v):false,trabaja:()=>D.fin&&C.manta.trabaja(),dedo:(...a)=>C.manta.dedo(...a),/* [obra] */
-  gira(a,b){if(!D.fin){D.gira(a,b);return}if(C.gira(a,b))return;C.cam.yaw-=a;C.cam.pit=Math.min(.95,Math.max(-.42,C.cam.pit+b))},rueda(d){C.cam.dist=Math.min(7,Math.max(2.4,C.cam.dist+d*.003))},tira(){if(!D.fin)D.tira();C.tira()}}}
+  gira(a,b){if(!D.fin){D.gira(a,b);return}if(C.gira(a,b))return;C.cam.yaw-=a;C.cam.pit=Math.min(.95,Math.max(-.42,C.cam.pit+b))},rueda(d){C.cam.dist=Math.min(7,Math.max(2.4,C.cam.dist+d*.003))},tira(){if(!D.fin)D.tira();C.tira();quita()/* [obra] */}}}
