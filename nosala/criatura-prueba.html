@@ -5,7 +5,7 @@
 // banco de pruebas de las criaturas, dentro del juego: ?n=hambriento,llama_viejo &hora=manana|alba|ocaso|noche &lugar=loma|cala &c=calidad &antes (sin pelaje)
 const q=new URLSearchParams(location.search),lee=async f=>(await fetch('datos/'+f)).arrayBuffer(),hora=q.get('hora')||'ocaso',lugar=q.get('lugar')||'loma',noche=hora==='noche';
 const M=window.M=await crea({canvas:document.getElementById('c'),lee,ancho:innerWidth,alto:innerHeight,sitio:loma({calidad:+(q.get('c')||1),hora,noche,lugar,fuego:noche||undefined})});M.alt=alt;M.T=T;
-const B=M.B={};for(const n of (q.get('n')||'hambriento').split(','))B[n]=await bicho(M,lee,n,{ancho:1.6,alto:1.7,pelaje:!q.has('antes'),sombra:q.has('plana')?'plana':null});
+const B=M.B={};for(const n of (q.get('n')||'hambriento').split(','))B[n]=await bicho(M,lee,n,{ancho:n==='cocodrilo'?2.7:1.7,alto:n==='cocodrilo'?3.2:2,pelaje:!q.has('antes'),sombra:q.has('plana')?'plana':null});
 const A=M.A=lugar==='cala'?salpica(M):null;const L=M.L=noche&&M.luces?lumbre(M):null;if(L){const h=M.HOGUERA;L.hoguera(...h)}
 // pon(nombre,clip,{x,z,g,v},seg): lo deja como estaría tras «seg» segundos de ese gesto
 M.pon=(n,clip,{x=0,z=6,g=0,v=0}={},seg=.5)=>{const b=B[n];b.clip=null;b.pistas.length=0;for(let t=0;t<seg;t+=1/30)b.pon(1/30,clip,{x,z,y:alt(x,z),g,v})};

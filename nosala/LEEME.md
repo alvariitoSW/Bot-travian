@@ -29,6 +29,6 @@ el paso que le falta: ahora se mide lo que tarda en responder y cuántos metros 
 - Agacharse, coger, tirar, sentarse, caer y levantarse: actores de la CMU (sentarse 114_16 y 82_05; levantarse 140_03).
 - El cíclope y la mantícora: hechos aquí (`horno/ciclope`, `horno/manticora`). Parten del cuerpo y la cabeza humanos de MPFB /
   MakeHuman, CC0. El andar del cíclope lleva encima el de un actor corpulento (CMU 17_08) y el tanteo, el de la 77_28.
-- El que llama (cuatro tipos): hechos con Meshy, CC BY 4.0. Cabra, gacela, jabalí, lobo, vaca, oveja y cuervo: Fur Loop y Quaternius, CC0. Cocodrilo: Meshy, cuenta de pago (`ANIMALES.md`).
+- El que llama (cuatro tipos) y el jabalí de Calidón: hechos con Meshy, CC BY 4.0. Cabra, gacela, jabalí, lobo, vaca, oveja y cuervo: Fur Loop y Quaternius, CC0. Cocodrilo: Meshy, cuenta de pago (`ANIMALES.md`).
 - Luz del amanecer: «dawn», Poly Haven, CC0. three.js: MIT. meshoptimizer: MIT.
 - Barco, choza, hoguera, rocas, arena y mar: propios.

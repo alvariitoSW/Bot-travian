@@ -9,6 +9,7 @@ export const PELOS={
  rompehuesos:{largo:{torax:.010,lumbar:.012,cuello:.016,femur:.011},sarna:.30,s:.0038,col:[1.45,1.33,1.22],barro:[.20,.165,.135]},
  llama_viejo:{largo:{pelvis:.022,lumbar:.022,torax:.020,cuello:.030,escapula:.024,humero:.018,radio:.012,femur:.022,tibia:.013,cola:.030},echa:1.5,sarna:.30,s:.0042,col:[1.62,1.62,1.60],punta:[1.36,1.30,1.26]},
  llama_joven:{largo:{pelvis:.012,lumbar:.011,torax:.010,cuello:.015,escapula:.011,femur:.011},sarna:.08,s:.0028,echa:1.4,col:[1.78,1.62,1.44]},
+ jabali:{...LIMPIO,largo:{pelvis:.016,lumbar:.017,torax:.017,cuello:.020,cabeza:.006,escapula:.016,humero:.011,radio:.005,femur:.013,tibia:.006,mano:.003,pie:.003,cola:.012},s:.0040,echa:1.5,col:[2.0,1.92,1.82],punta:[1.5,1.38,1.22],barro:[.105,.085,.068],desnudo:[[0.0,0.91,1.04,0.098],[0.13,0.975,0.969,0.078],[-0.13,0.975,0.969,0.078]],ojo:[0.0988,1.1388,0.8385,0.0175],iris:[.75,.10,.03],pupila:0,brillo:1.2},
  ibice:{...LIMPIO,col:[1.85,1.76,1.62],anillos:1,desnudo:[[0,.82,.705,.05]],ojo:[.073,.898,.512,.0135],iris:[.42,.26,.07],pupila:1,largo:{torax:.016,cuello:.022,cuello3:.016,cabeza:.007}},
  gacela:{...LIMPIO,col:[1.50,1.74,1.86],desnudo:[[0,.68,.525,.042]],ojo:[.055,.735,.385,.0125],iris:[.055,.03,.015],pupila:1,largo:{pelvis:.008,lumbar:.008,torax:.008,cuello:.009,cabeza:.004,escapula:.008,humero:.007,femur:.008,cola:.014},s:.0028},
  jabali_monte:{...LIMPIO,col:[2.0,1.95,1.9],punta:[1.55,1.45,1.30],desnudo:[[0,.46,.955,.11]],ojo:[.100,.638,.752,.0105],iris:[.12,.05,.02],pupila:0,largo:{pelvis:.024,lumbar:.030,torax:.036,cuello:.034,cabeza:.012,escapula:.022,femur:.020,humero:.014},s:.0052,brillo:1.3},
@@ -98,7 +99,7 @@ vec3 z=vec3(rui(vRe*85.),rui(vRe*85.+9.),rui(vRe*85.+23.))-.5;gT=normalize(gT+z*
 gT=normalize(gT-normal*dot(gT,normal)*.65);gP=pel;gH=${capas?'hh':'mec>.5?mix(.35,1.,hh):.12'};gF=vZ.y*(1.-pel*.6);gB=(.6+.8*azh)*${(+O.brillo).toFixed(2)}*(1.+1.6*moj);}`)
    .replace('#include <lights_fragment_begin>',LUNA('{float su=suya();directLight.color*=abs(kS)*su;}'))
    // la luz del cielo no llega a la raíz, y de canto el pelo recoge la que hay
-   .replace('#include <aomap_fragment>',`{float oc=mix(1.,mix(.62,1.10,gH)*${M.noche?'1.7':'1.1'},gP);reflectedLight.indirectDiffuse*=oc;reflectedLight.indirectSpecular*=oc*mix(1.,.35,gP);float bo=pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),3.);reflectedLight.indirectDiffuse+=reflectedLight.indirectDiffuse*bo*gP*gH*.9;}`);
+   .replace('#include <aomap_fragment>',`{float oc=mix(1.,mix(.62,1.10,gH)*${M.noche?'1.7':'1.1'},gP);reflectedLight.indirectDiffuse*=oc;reflectedLight.indirectSpecular*=oc*mix(1.,.35,gP);float ra=1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),bo=ra*ra*ra;{float k=mix(1.,.18,smoothstep(.45,.95,ra)*(1.-ojo));reflectedLight.indirectSpecular*=k;reflectedLight.directSpecular*=k;}reflectedLight.indirectDiffuse+=reflectedLight.indirectDiffuse*bo*gP*gH*.9;}`);
   // las tiras y las capas no tienen revés
   s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_begin>',T.ShaderChunk.normal_fragment_begin.replace('gl_FrontFacing ? 1.0 : - 1.0',capas?'1.0':'(gl_FrontFacing||vZ.z>.5)?1.0:-1.0'))};
  const mt=x=>new T.MeshStandardMaterial({map:c,normalMap:n,vertexColors:true,roughness:1,metalness:0,envMapIntensity:1.15,alphaTest:.5,alphaToCoverage:true,...x});
