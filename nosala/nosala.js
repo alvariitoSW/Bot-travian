@@ -56,7 +56,7 @@ async function monta(n,o={}){quien=n;const C=CAPS[n],t0=performance.now(),donde=
  if(M&&cap&&!graba&&+getComputedStyle($('tel')).opacity<.97){ctx.tel(true,.35);for(let a=t0,b;(b=await espera())-t0<390;a=b){try{M.dibuja(min(max((b-a)/1e3,1e-3),.05),cap.foco())}catch{break}K.marcha(8)}}ctx.tel(true,0);const t1=ya();
  deja();$('sal').hidden=$('cre').hidden=$('otra').hidden=true;pri=4;if(!K)await enciende();
  let F=K.prox?.clave===donde?K.prox:null;const antes=F?F.listo?2:F.hecho?1:0:-1;if(!F){if(!cabe)K.vacia();F=K.prepara(donde,C.sitio(CAL,E),{atrezo:C.atrezo,vuelo:6})}
- while(!F.hecho&&!F.mal&&!F.fuera){await espera();K.marcha(28);if(!graba&&ya()-t1>600)tapa(n,o)}if(!F.hecho)throw F.mal||new Error('sin sitio');while(!F.listo){await espera();K.antes(40)}const t2=ya();
+ while(!F.hecho&&!F.mal&&!F.fuera){await espera();K.marcha(28);if(!graba&&ya()-t1>max(600,o.voz||0))tapa(n,o)}if(!F.hecho)throw F.mal||new Error('sin sitio');while(!F.listo){await espera();K.antes(40)}const t2=ya();
  const V=K.pasa(F),np=K.r.info.programs.length;M=F.M;/* al sobrado, toda la hierba desde el principio */const hierba=v=>{F_.detx=v;F_.det=movil&&T0.recio&&F_.det>=.6?v:min(F_.det,v);if(M?.mando)M.mando.det=F_.det};hierba(C.det||1);ctx.det=hierba;{const m=K.vestuario?.piel?.un?.moj;if(m)m.value=0}
  ctx.M=M;ctx.E=E;ctx.sigue=C.sigue||ORDEN[ORDEN.indexOf(n)+1]||null;ctx.so=so;ctx.semilla=E.semilla;ctx.op=o;if(!o.voz)so?.sigue?.();ctx.B=C.dia?await banco():null;cap=await C.crea(ctx);tam();if(!C.prueba){E.cap=n;guarda()}paso(1/60);const t3=ya();
  // lo que aún no tenga dibujante no se espera más de un segundo: sale en cuanto lo tiene
