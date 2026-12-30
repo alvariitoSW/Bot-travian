@@ -43,6 +43,7 @@ def sana(b):
             if not mal[k]:k+=1;continue
             z=k
             while z+1<n and mal[z+1]:z+=1
+            if t[max(1,k-5):z+6].max()<84:k=z+1;continue # al andar la rodilla no llega a 90: ese pie torcido es otra cosa, y la rodilla estaba bien
             # el salto venía alisado: tres o cuatro cuadros de cada borde no valen
             a0,a1=k-4,k+4;z0,z1=z-4,z+4;x=np.arange(max(1,k-12),min(n,z+13));bien=(x<=a0)|(x>=z1)|((x>=a1)&(x<=z0));y=np.where((x>=a1)&(x<=z0),180-t[x],t[x]);X=x[bien];Y=y[bien];q=np.arange(max(1,a0),min(n,z1+1));T=np.empty(len(q))
             for i,p in enumerate(q):

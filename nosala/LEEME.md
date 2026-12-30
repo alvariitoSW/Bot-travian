@@ -35,10 +35,17 @@ Los guiones se lanzan desde una carpeta que tenga las capturas en `bvh/`, y en e
 después `corre.py salida/`, que se las añade y hace `esp.*`.
 `estilo.py` pone a todos los actores los mismos brazos sueltos y la cabeza quieta, **menos corriendo**: ahí los brazos son los del actor. Ponerle una
 postura encima era lo que le hacía correr como un muñeco (abría el codo por delante, con la mano tendida). Casi todo lo corre el mismo hombre, el
-sujeto 104: arranca, trota, esprinta y para. A los demás solo se les acerca la media de los brazos a la suya. Las vueltas de correr son zancadas
-dobles que se muerden la cola: cinco suyas distintas, rectas y en curva, más otras para cuando va sin aliento; cada una vale también en espejo.
+sujeto 104: arranca, trota, esprinta y para; en el esprint le ayudan el 102 y el 127. A los demás solo se les acerca la media de los brazos a la
+suya. Las vueltas son zancadas dobles que se muerden la cola: cinco distintas de correr, cuatro de esprintar, y otras para cuando va sin aliento;
+cada una vale también en espejo.
+**Ojo con el 104:** su rodilla «rebota» a 90 grados en la captura (124 sale como 56) y el pie queda del revés: parecía tener el tobillo roto cada vez
+que la pierna volaba. `sana` (`lee.py`) deshace ese reflejo antes de nada. Encima, `corre.py` hace cuatro retoques: `yergue` le sube la cadera al
+arrancar y al frenar (si no, parece que se sienta en el aire), `rodilla` le sube el muslo al esprintar, `topa` no le deja la pierna tiesa, y `ALTO`
+pone las manos donde se ven. `test/nosala-piernas.test.mjs` vigila todo esto.
 Encima, `gesto.js` pone dos cosas pequeñas: ninguna zancada sale igual que otra, y el brazo que lleva algo en la mano se balancea menos. La muñeca
 suelta (la mano llega un poco después que el antebrazo) la pone solo `dedos.js`, también corriendo.
+Parado, los brazos no se quedan colgando: se mecen y, cada pocos segundos, uno hace algo pequeño (se hace sombra en los ojos, la mano a la cadera, se
+mira la palma, se limpia, se sacude, se toca el cinto). Es la tabla `VIDA` de `gesto.js`; casi siempre es el izquierdo, que es el que la capa deja ver.
 En `mov.json` y `esp.json` un clip puede llevar dos datos más al final: `1` si ya viene con los hombros en su sitio, y cuánto se le evita (0 = nada).
 Al cargar, el juego deja las clavículas como en la malla: cada actor encogía los hombros lo suyo, siempre igual.
 
@@ -53,7 +60,7 @@ Lo que otros archivos pueden tocar en el caminante `s` (y en su cuerpo `s.c`):
 ## Créditos
 - Soldado: hecho con Meshy, CC BY 4.0. Sus movimientos son de actores: CMU Graphics Lab Motion Capture Database
   (mocap.cs.cmu.edu; creada con fondos de la NSF, EIA-0196217), en la versión BVH de B. Hahne. Uso libre, también comercial, salvo revender
-  las capturas. Sujetos 08, 09, 16, 35, 38, 69, 77, 82, 91, 104, 127, 128, 137 y 143 (correr, sobre todo el 104; esprintar, solo él);
+  las capturas. Sujetos 08, 09, 16, 35, 38, 69, 77, 82, 91, 102, 104, 127, 128, 137 y 143 (correr, sobre todo el 104; esprintar, 102, 104 y 127);
   parado, agachado, arrancar, derrengado y gestos de reposo, 16, 40, 62, 80, 81, 105, 136, 139 y 140. Sacudirse la arena está hecho a mano.
 - Figuras de la noche: andar, CMU; reposo, Quaternius, CC0.
 - Agacharse, coger, tirar, sentarse, caer y levantarse: actores de la CMU (sentarse 114_16 y 82_05; levantarse 140_03).
