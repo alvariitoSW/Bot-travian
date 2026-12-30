@@ -12,9 +12,8 @@ export async function bancoDe(lee,huesos,ges=[]){const js=b=>JSON.parse(new Text
 const HOMBROS=new WeakSet();
 /** Banco de movimientos: ind=mov.json, bin=mov.bin, huesos=nombres de los huesos de la malla */
 export function banco(ind,bin,huesos){const n=ind.n,Q=new Int16Array(bin,0,n*NJ*4),A=new Int16Array(bin,n*NJ*8,n*7),E=esqueleto(ind.juntas,huesos);const S=['L','R'].map(s=>ind.suela[s]);
- // los actores venían de otra postura de reposo y encogían los hombros siempre (seis centímetros): se quita lo que sobra de media, y el brazo se queda mirando adonde miraba
- if(!HOMBROS.has(Q.buffer)){HOMBROS.add(Q.buffer);for(const l of['.L','.R']){const c=J['clavicle'+l]*4,b=J['upperarm01'+l]*4,m=[0,0,0,0],q=[0,0,0,1],r=[0,0,0,1];for(let f=0;f<n;f++)for(let i=0;i<4;i++)m[i]+=Q[f*NJ*4+c+i]*(Q[f*NJ*4+c+3]<0?-1:1);qnor(m,0);if(m[3]>.99)continue;const v=[0,0,0,1];qinv(v,0,m,0);
-  for(let f=0;f<n;f++){const o=f*NJ*4,C=[0,1,2,3].map(i=>Q[o+c+i]/32767),U=[0,1,2,3].map(i=>Q[o+b+i]/32767);qmul(q,0,C,0,v,0);qmul(r,0,m,0,U,0);qnor(q,0);qnor(r,0);for(let i=0;i<4;i++){Q[o+c+i]=Math.round(q[i]*32767);Q[o+b+i]=Math.round(r[i]*32767)}}}}
+ // los actores venían de otra postura de reposo y cada uno encogía los hombros lo suyo, siempre igual (de 5 a 13 cm): la clavícula se queda como en la malla y el brazo, mirando adonde miraba
+ if(!HOMBROS.has(Q.buffer)){HOMBROS.add(Q.buffer);const q=[0,0,0,1],r=[0,0,0,1];for(const l of['.L','.R'])for(let f=0,c=J['clavicle'+l]*4,b=J['upperarm01'+l]*4;f<n;f++,c+=NJ*4,b+=NJ*4){for(let i=0;i<4;i++){q[i]=Q[c+i];r[i]=Q[b+i]}qmul(r,0,q,0,r,0);qnor(r,0);for(let i=0;i<4;i++){Q[c+i]=i===3?32767:0;Q[b+i]=Math.round(r[i]*32767)}}}
  const clip=new Uint8Array(n),resta=new Uint16Array(n),ini=ind.clips.map(c=>c[2]),fin=ind.clips.map(c=>c[2]+c[3]-1);ind.clips.forEach((c,k)=>{for(let i=0;i<c[3];i++){clip[c[2]+i]=k;resta[c[2]+i]=c[3]-1-i}});
  // giros locales del cuadro f (con espejo si e), en L desde 0
  const lee=(f,e,L)=>{const o=f*NJ*4;for(let j=0;j<NJ;j++){const a=o+(e?ESP[j]:j)*4,b=j*4;L[b]=Q[a];L[b+1]=e?-Q[a+1]:Q[a+1];L[b+2]=e?-Q[a+2]:Q[a+2];L[b+3]=Q[a+3]}};
