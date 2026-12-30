@@ -1,7 +1,7 @@
 // El cuerpo del soldado: brazos, manos con dedos, piernas, pies y cara, con su piel pintada. Se hornea en horno/ropa (datos/piel.json, .bin y las dos hojas).
 //   const C=await piel(M,lee);C.pon(so)   → so.cuerpo (la malla) y so.mano={L,R}: lo que el capítulo pide a cada mano (dedos.js). Sin pedir nada, viven solas.
 //   so.malla = lo que pide tacto() (tacto.js), para cerrar los dedos hasta tocar la pieza
-import * as T from 'three';import {abre} from './datos.js';import {dedos} from './dedos.js';
+import * as T from 'three';import {abre} from './datos.js';import {dedos} from './dedos.js';import {fina} from './sombra.js';
 const NH=36,DED=15,{min,max,sin,abs}=Math;
 /** poros y celdas de la piel de muy cerca: una loseta de dos centímetros, hecha al abrir */
 function poros(){const L=256,H=new Float32Array(L*L),P=[],R=(i=>()=>(i=(i*16807)%2147483647)/2147483647)(4711);for(let i=0;i<560;i++)P.push([R()*L,R()*L,.6+R()*.8]);const C=32,G=Array.from({length:64},()=>[]);P.forEach(p=>G[(p[1]/C|0)*8+(p[0]/C|0)].push(p));
@@ -37,7 +37,7 @@ float rui(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(
    const R=new T.Matrix4().makeBasis(fx,fy,fz).transpose(),w=mu.fromArray(D.ind.muñeca[l]).applyMatrix4(R);R.setPosition(-w.x,.031-w.y,-.056-w.z);const e=R.elements,m=[e[0],e[4],e[8],e[12],e[1],e[5],e[9],e[13],e[2],e[6],e[10],e[14]];for(let i=0;i<NH;i++){Mz.set(m,i*12);Z.set(m,i*12)}
    const pon_=q=>{vivas.fija(l,q,performance.now()/1000,Mz,Z,NH*12);tex2.needsUpdate=true};pon_([0,0,0,0,0]);return{o,m:R,dedos:pon_,tira(){o.removeFromParent();g.dispose();o.material.dispose();tex2.dispose()}}},
   trozo(f){const I=[];for(const[k,a,c]of D.ind.grupos)if(f(k))for(let i=0;i<c;i++)I.push(todo[a+i]);return I},
-  pon(so){if(so.cuerpo)return so.cuerpo;so.tex2=tHue((NH+2*DED)*3);so.mano={L:{},R:{}};so.malla=malla;const Z=so.tex2.image.data,g=G.clone(),m=so.cuerpo=new T.Mesh(g,mat(so));m.frustumCulled=false;m.castShadow=m.receiveShadow=true;m.customDepthMaterial=fondo(so.tex2);so.o.add(m);let t0=0;
+  pon(so){if(so.cuerpo)return so.cuerpo;so.tex2=tHue((NH+2*DED)*3);so.mano={L:{},R:{}};so.malla=malla;const Z=so.tex2.image.data,g=G.clone(),m=so.cuerpo=new T.Mesh(g,mat(so));m.frustumCulled=false;m.castShadow=m.receiveShadow=true;m.customDepthMaterial=fondo(so.tex2);fina(m);so.o.add(m);let t0=0;
    const tras=s=>{const t=performance.now()/1000,dt=min(.1,max(0,t-t0));t0=t;vivas.paso(so,s,so.Mz,Z,NH*12,so.manoDt||dt);Z.set(so.Mz.subarray(0,NH*12));if(s)for(const h of BR)so.tex.image.data.set(so.Mz.subarray(h*12,h*12+12),h*12);/* la ropa, con el mismo antebrazo */so.tex2.needsUpdate=true},v0=so.viste,p0=so.pon;
    so.viste=(s,t)=>{v0.call(so,s,t);tras(s)};so.pon=(...a)=>{p0.apply(so,a);tras()};
    /** el palo que lleva en el puño: punto y dirección, en el mundo */
