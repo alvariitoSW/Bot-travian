@@ -9,4 +9,4 @@ const lin=z=>{for(let i=1;i<PF.length;i++)if(z<PF[i][0])return lp(PF[i-1][1],PF[
 const perf=z=>(lin(z-3)+lin(z-1.5)+lin(z)*2+lin(z+1.5)+lin(z+3))/6;
 const playa=(x,z)=>{const zz=z-x*x*.0022+2.6*Math.sin(x*.052+.7);return perf(zz)+(fb(x*.09,z*.13)-.5)*(.30+1.3*ss(9,20,zz))+(fb(x*.55,z*.5,3)-.5)*(.07+.16*ss(8,16,zz))};
 // el sitio donde se anda: la playa, salvo que se elija otro (loma.js)
-let suelo=playa;export const usa=f=>{suelo=f||playa};export const alt=(x,z)=>suelo(x,z);
+let suelo=playa;export const usa=f=>{suelo=f||playa},pisado=()=>suelo;export const alt=(x,z)=>suelo(x,z);

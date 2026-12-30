@@ -1,7 +1,11 @@
 // Lee lo horneado (datos/mundo.bin + datos/indice.json) y lo convierte en geometrías y movimientos.
 import * as T from 'three';
-/** la isla y el soldado, o un monstruo por su nombre: mismo formato */
-export async function abre(lee,nombre){const ind=JSON.parse(new TextDecoder().decode(await lee(nombre?nombre+'.json':'indice.json'))),bin=await lee(nombre?nombre+'.bin':'mundo.bin'),h2=T.DataUtils.fromHalfFloat;
+/** guarda lo ya leído: con un solo motor, cada archivo se pide y se descomprime una vez en toda la partida. El sonido no, que ya lo guarda su mesa */
+export const despensa=lee=>{const H=new Map();return async f=>{if(/\.(mp3|m4a|ogg|wav)$/.test(f))return lee(f);let p=H.get(f);if(!p){H.set(f,p=lee(f));p.catch(()=>H.delete(f))}return(await p).slice(0)}};
+const YA=new WeakMap();
+/** la isla y el soldado, o un monstruo por su nombre: mismo formato. La segunda vez que se pide, ya está */
+export function abre(lee,nombre){let m=YA.get(lee);if(!m)YA.set(lee,m=new Map());let p=m.get(nombre);if(!p){m.set(nombre,p=abre_(lee,nombre));p.catch(()=>m.delete(nombre))}return p}
+async function abre_(lee,nombre){const ind=JSON.parse(new TextDecoder().decode(await lee(nombre?nombre+'.json':'indice.json'))),bin=await lee(nombre?nombre+'.bin':'mundo.bin'),h2=T.DataUtils.fromHalfFloat;
  const geo=k=>{const g=ind.g[k],n=g.n,G=new T.BufferGeometry(),P=new Uint16Array(bin,g.p,n*4),p=new Float32Array(n*3);for(let i=0;i<n;i++)for(let c=0;c<3;c++)p[i*3+c]=P[i*4+c]*g.e[c]+g.mi[c];G.setAttribute('position',new T.BufferAttribute(p,3));
   G.setAttribute('normal',new T.BufferAttribute(new Int8Array(bin,g.nn,n*4),4,true));if(g.u!==undefined){const U=new Uint16Array(bin,g.u,n*2);G.setAttribute('uv',new T.BufferAttribute(Float32Array.from(U,x=>x*g.us+g.u0),2))}
   if(g.c!==undefined){const C=new Uint8Array(bin,g.c,n*4),c=new Float32Array(n*3);for(let i=0;i<n;i++)for(let k=0;k<3;k++)c[i*3+k]=(C[i*4+k]/255)**2*g.cm;G.setAttribute('color',new T.BufferAttribute(c,3))}
