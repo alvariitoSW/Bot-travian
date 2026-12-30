@@ -30,7 +30,8 @@ export async function bicho(M,lee,nombre,{ancho=3.2,alto=6,tex:talla=1}={}){
    .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n{float bo=pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),3.);totalEmissiveRadiance+=diffuseColor.rgb*bo*'+CANTO+';}')};
  const vivo=pelo=>s=>{Object.assign(s.uniforms,{tS2:W.tS2,mS2:W.mS2},un);s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec4 aQ;varying vec4 vQ;varying vec3 vMu;').replace('#include <begin_vertex>','#include <begin_vertex>\nvQ=aQ;').replace('#include <fog_vertex>','#include <fog_vertex>\nvMu=(modelMatrix*vec4(transformed,1.)).xyz;');
   if(!nuevo)return viejo(s);
-  s.fragmentShader=s.fragmentShader.replace('#include <common>',COMUN)
+  // lo que se mete en la cara de la cámara se deshace en puntos: así nunca se ve por dentro
+  s.fragmentShader=s.fragmentShader.replace('void main() {','void main() {if(length(vViewPosition)<1.15+.75*fract(52.98*fract(dot(floor(gl_FragCoord.xy),vec2(.0671,.00584)))))discard;').replace('#include <common>',COMUN)
    .replace('#include <lights_physical_pars_fragment>','#include <lights_physical_pars_fragment>\n'+(pelo?PELO:PIEL)+'\n#undef RE_Direct\n#define RE_Direct RE_Bicho')
    .replace('#include <roughnessmap_fragment>','vec4 sN=texture2D(normalMap,vNormalMapUv);float leja=length(vViewPosition),cer=1.-smoothstep(3.,7.,leja),seco=clamp((sN.b-.7)/.3,0.,1.);'+(pelo?'float roughnessFactor=.62;':'vec3 de=vec3(.5);if(cer>0.){de=mix(vec3(.5),texture2D(tDe,vNormalMapUv*19.).rgb,cer);vec3 d2=texture2D(tDe,vNormalMapUv.yx*47.+.37).rgb;de=mix(de,vec3(de.xy*.62+d2.yx*.38,de.z*.6+d2.z*.4),1.-smoothstep(2.,4.5,leja));diffuseColor.rgb*=.74+.52*de.b;}\nfloat roughnessFactor=clamp(seco+(.5-de.b)*.30,.12,1.);'))
    .replace('#include <metalnessmap_fragment>','float metalnessFactor=0.;')
