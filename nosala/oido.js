@@ -1,7 +1,9 @@
 // Pone sonido a la noche: traduce los sucesos de partida.js a ruidos, y lleva el viento, el mar, los fuegos, los grillos y el latido.
-import {ruidos} from './ruidos.js';import {alt,cl,ss,lp} from './terreno.js';const {hypot,min,max,random}=Math;
+import {ruidos} from './ruidos.js';import {HABLAN} from './voces.js';import {alt,cl,ss,lp} from './terreno.js';const {hypot,min,max,random}=Math;
+// sin voces, él no dice palabras: resuella, gruñe o ruge, y lo dicho se lee
+const SIN={quien:['aliento',1.35,1.3],carnero:['aliento',1.15,1.1],tuno:['rugido',.78,.7],nadie_e:['dolor',.62,.8],nadie:null};
 export function oido(so,M,P){const SR=24000,lz=so.R??=so.suma(ruidos(SR),SR),luego=[];let tL=0,gr=0,susto=0,ac=null,ta=0;
- const en=(n,o,k={})=>so.pon(n,o?{x:o.x,y:o.y??alt(o.x,o.z)+1,z:o.z,...k}:k),cab=()=>P.N.cabeza(),de=(s,f)=>luego.push([s,f]);
+ const en=(n,o,k={})=>{if(!HABLAN&&n in SIN){const q=SIN[n];if(!q)return;n=q[0];k={tono:q[1],vol:q[2],...k}}return so.pon(n,o?{x:o.x,y:o.y??alt(o.x,o.z)+1,z:o.z,...k}:k)},cab=()=>P.N.cabeza(),de=(s,f)=>luego.push([s,f]);
  const A={
   pisada:q=>en('pisada',q,{vol:q.v>3?1.25:q.v>1?.9:.6,tono:q.v>3?1.12:1}),para:()=>{en('aliento',cab(),{vol:.8});if(random()<.6)de(.5,()=>en('lengua',cab()))},
   pregunta:()=>de(.35,()=>en('quien',cab())),carnero:q=>de(.9,()=>en(q.n>1?'aliento':'carnero',cab())),harto:()=>en('tuno',cab()),

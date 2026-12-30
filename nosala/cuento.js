@@ -1,6 +1,6 @@
 // El cuento del viejo: su cara, el fuego, y del fuego una vasija que gira con el gigante pintado. Manda la cámara mientras dura. Cada escena dura lo que dure su voz;
 // si el archivo de una voz falta (datos/voz-viejo-v1.mp3 … v8), la escena guarda su hueco y va el subtítulo.
-import * as T from 'three';import {vasija,CAPA} from './vasija.js';
+import * as T from 'three';import {vasija,CAPA} from './vasija.js';import {HABLAN} from './voces.js';
 const {sin,cos,min,max,exp,PI,atan2,hypot}=Math,V=T.Vector3,ss=(a,b,x)=>{x=min(1,max(0,(x-a)/(b-a)));return x*x*(3-2*x)},lp=(a,b,k)=>a+(b-a)*k;
 /** [voz, segundos si falta la voz, [parte de la frase en que entra, subtítulo]…] */
 const FRASES=[['v1',2.0,[0,'Hazme sitio, hijo.']],
@@ -18,7 +18,7 @@ const HOJA='html[data-cuento] #voz{top:auto;bottom:max(4.4vh,calc(env(safe-area-
 /** M = la loma; so = sonido (o null); viejo = lo que devuelve viejo.js, ya colocado; di(texto, ms) = subtítulo; lee = lector de datos/ */
 export function cuento({M,so,viejo,di=()=>{},lee}){const cam=M.cam,va=vasija(M),H=M.HOGUERA,alt=M.alt,fov0=cam.fov,B={},up=new V(0,1,0);lee??=async f=>{const r=await fetch('datos/'+f);if(!r.ok)throw 0;return r.arrayBuffer()};
  // ---- voces: se piden ya; la que no esté o no se deje leer, no suena ----
- if(so?.ctx)for(const[n]of FRASES)lee('voz-viejo-'+n+'.mp3').then(b=>so.ctx.decodeAudioData(b)).then(b=>{const d=b.getChannelData(0),h=Math.floor(b.sampleRate*.04),E=[];let m=1e-6;for(let i=0;i<d.length;i+=h){let s=0;for(let k=i;k<min(d.length,i+h);k+=3)s+=d[k]*d[k];E.push(s=Math.sqrt(s*3/h));m=max(m,s)}const Z=E.map(x=>min(1.2,x/m*1.7));let co=DE_V8,la=0;for(let i=Math.floor(E.length*.3),k=0;i<E.length*.85;i++){k=Z[i]<.13?k+1:0;if(k>la){la=k;co=(i+1-k*.35)/E.length}}B[n]={b,E:Z,co:la>2?co:DE_V8}}).catch(()=>{});
+ if(HABLAN&&so?.ctx)for(const[n]of FRASES)lee('voz-viejo-'+n+'.mp3').then(b=>so.ctx.decodeAudioData(b)).then(b=>{const d=b.getChannelData(0),h=Math.floor(b.sampleRate*.04),E=[];let m=1e-6;for(let i=0;i<d.length;i+=h){let s=0;for(let k=i;k<min(d.length,i+h);k+=3)s+=d[k]*d[k];E.push(s=Math.sqrt(s*3/h));m=max(m,s)}const Z=E.map(x=>min(1.2,x/m*1.7));let co=DE_V8,la=0;for(let i=Math.floor(E.length*.3),k=0;i<E.length*.85;i++){k=Z[i]<.13?k+1:0;if(k>la){la=k;co=(i+1-k*.35)/E.length}}B[n]={b,E:Z,co:la>2?co:DE_V8}}).catch(()=>{});
  let suena=null;/** suena la voz n; de y a, en segundos, si solo se quiere un trozo */
  const voz=(n,de=0,a=0)=>{calla();const q=B[n];if(!q||so.ctx.state!=='running')return;const s=so.ctx.createBufferSource(),g=so.ctx.createGain();s.buffer=q.b;g.gain.value=1.15;s.connect(g).connect(so.salida||so.ctx.destination);s.start(0,de,a||undefined);suena={s,g}},calla=()=>{if(suena){try{suena.g.gain.setTargetAtTime(0,so.ctx.currentTime,.06);suena.s.stop(so.ctx.currentTime+.3)}catch{}suena=null}},ruido=(n,o)=>{try{so?.pon?.(n,o)}catch{}};
  // cuánto abre la boca: la fuerza de la voz, o unas sílabas inventadas si no la hay

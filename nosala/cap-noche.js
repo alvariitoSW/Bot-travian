@@ -1,5 +1,5 @@
 // Capítulo: la noche del Ciego. Las reglas están en ciego.js y el cuerpo en partida.js; aquí, la llegada, las pistas, lo que él dice y cómo acaba.
-import {alt,cl,ss,lp} from './terreno.js';import {partida} from './partida.js';import {oido} from './oido.js';import {voces} from './voces.js';import {Vector3,Quaternion} from 'three';
+import {alt,cl,ss,lp} from './terreno.js';import {partida} from './partida.js';import {oido} from './oido.js';import {voces,HABLAN} from './voces.js';import {Vector3,Quaternion} from 'three';
 const {hypot,sin,cos,atan2,PI,abs,min,max,exp}=Math,V=(x=0,y=0,z=0)=>new Vector3(x,y,z);
 export async function noche(X){const{M,so,E,di,voz,T:T_,vibra,pista,op={}}=X;let oi=null;const P=await partida(M,X.lee,{huella:(...a)=>oi?.huella(...a)});oi=so?oido(so,M,P):null;
  // si están las voces grabadas, sustituyen a las calculadas
@@ -16,7 +16,7 @@ export async function noche(X){const{M,so,E,di,voz,T:T_,vibra,pista,op={}}=X;let
  const TOCA=T_('Toca','E');
  function pistas(dt,ev){tj+=dt;if(P.mapa){if(!P.leyo){P.leyo=1;di('')}return}P.leyo=0;const N=P.N,C=N.c,J=N.j,d=hypot(C.x-J.x,C.z-J.z),ag=P.s.agach;
   // en paz, el pastor llama al carnero que le falta
-  if(VO.ronda&&C.hp>0&&C.hum==='ronda'&&N.t>ronda&&N.t-pre>9&&d>9&&d<60){ronda=N.t+27+16*Math.random();const q=N.cabeza();so.pon('ronda',{x:q.x,y:q.y,z:q.z});if(d<27)voz('Carnero mío.',1700)}if(ev.some(q=>q.t==='pregunta')&&d<62)pre=N.t;if(N.t-pre<3&&d<62&&E.visto.nadie!==2&&tj>1){E.visto.nadie=2;di(T_('Dos toques: contestar.','F: contestar.'),4200);X.calla(5)}if(C.hum==='furia'||fase!=='juega')return;
+  if((VO.ronda||so&&!HABLAN)&&C.hp>0&&C.hum==='ronda'&&N.t>ronda&&N.t-pre>9&&d>9&&d<60){ronda=N.t+27+16*Math.random();const q=N.cabeza();so.pon(VO.ronda?'ronda':'aliento',{x:q.x,y:q.y,z:q.z});if(d<27)voz('Carnero mío.',1700)}if(ev.some(q=>q.t==='pregunta')&&d<62)pre=N.t;if(N.t-pre<3&&d<62&&E.visto.nadie!==2&&tj>1){E.visto.nadie=2;di(T_('Dos toques: contestar.','F: contestar.'),4200);X.calla(5)}if(C.hum==='furia'||fase!=='juega')return;
   if(tj>.8&&!X.sabe('o_anda'))pista('anda','Pulgar izquierdo: andar. Más lejos, correr.','W A S D: andar. Mayúsculas: correr.');if(ojo<.3&&tj>8&&!X.sabe('o_anda'))pista('mira','Arrastra el derecho: mirar.','El ratón: mirar.');
   const o=P.delante()?.k;if(o==='fuego')pista('fuego',TOCA+': coger fuego. Él lo teme.');if(o==='piedra')pista('piedra',TOCA+': coger una piedra.');if(o==='arco')pista('arco',TOCA+': tu arco.');if(o==='sienta')pista('sienta',TOCA+': sentarte.');if(J.tea>0&&J.tea<74)pista('tea','El fuego cruje. Te oirá venir.');
   if(C.hp>0&&d<42)pista('agacha','Desliza hacia abajo: agacharte.','C: agacharte.');if(C.acto==='oye'&&d<32)pista('oye','Está escuchando. No te muevas.');if(N.frente(J.x,J.z)>.55&&tj>14)pista('viento','Cuando el viento cruza la hierba, no te oye.');

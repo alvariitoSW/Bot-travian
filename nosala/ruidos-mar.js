@@ -1,6 +1,7 @@
 // Lo que suena en la tormenta, en el agua y al despertar: todo calculado al entrar, nada descargado. Mismo molde que ruidos.js.
 //   ruidosMar(sr) → {nombre: {m: [muestras…], n: [dB, metros, cuánto pierde, fina, variación, importancia], lazo?}}
 // De lazo (siempre sonando; so.suma devuelve su mando de volumen): temporal, lluvia, jarcia, cuaderna, sordo. Los demás, de golpe: so.pon(nombre,{x,y,z})
+import {HABLAN} from './voces.js';
 const {sin,cos,exp,PI,min,max,abs,random,round,tanh,sqrt,tan}=Math,P2=2*PI,cl=(x,a=0,b=1)=>max(a,min(b,x)),lp=(a,b,t)=>a+(b-a)*t,ss=(a,b,x)=>{x=cl((x-a)/(b-a));return x*x*(3-2*x)},az=(a=1,b=0)=>b+random()*(a-b),R_=()=>random()*2-1;
 const norma=(B,k=.9)=>{let m=0;for(const v of B)m=max(m,abs(v));if(m>0)for(let i=0;i<B.length;i++)B[i]*=k/m;return B};
 /** filtro de estado: da a la vez lo grave, lo medio y lo agudo. La frecuencia se cambia con pon(f,q) */
@@ -44,4 +45,4 @@ export const sumaMar=so=>{if(!so?.suma)return null;return so.marV||=so.suma(ruid
 const ARCH={quien:'tormenta1',nadie:'s_nadie',agarrate:'tormenta2',grita:'k_grita',fondo:'oraculo'};
 export const VOCES={quien:'¿Quién hay ahí?',nadie:'Nadie.',agarrate:'Pues agárrate, Nadie.',grita:'¡Nadie!',fondo:'Lo que lo salvó una vez lo matará.'};
 /** voces({lee,so},['quien',…]) → {quien: segundos o 0 si no está}. Busca datos/voz-<nombre>.mp3 (o voz_<archivo>.mp3) y las deja en la mesa como «voz_<nombre>» */
-export async function voces({lee,so},L=Object.keys(VOCES)){const o={};await Promise.all(L.map(async n=>{o[n]=0;if(!so?.suma||!so.ctx)return;so.vozD||={};if(so.vozD[n]){o[n]=so.vozD[n];return}try{const b=await lee('voz-'+n+'.mp3').catch(()=>lee('voz_'+ARCH[n]+'.mp3'));if(!b||b.byteLength<600)return;const a=await so.ctx.decodeAudioData(b.slice(0));so.suma({['voz_'+n]:{m:[a.getChannelData(0).slice()],n:[n==='fondo'?4:n==='nadie'?1:5,n==='nadie'||n==='fondo'?3:5,.55,0,0,12]}},a.sampleRate);so.vozD[n]=o[n]=a.duration}catch{}}));return o}
+export async function voces({lee,so},L=Object.keys(VOCES)){const o={};await Promise.all(L.map(async n=>{o[n]=0;if(!HABLAN||!so?.suma||!so.ctx)return;so.vozD||={};if(so.vozD[n]){o[n]=so.vozD[n];return}try{const b=await lee('voz-'+n+'.mp3').catch(()=>lee('voz_'+ARCH[n]+'.mp3'));if(!b||b.byteLength<600)return;const a=await so.ctx.decodeAudioData(b.slice(0));so.suma({['voz_'+n]:{m:[a.getChannelData(0).slice()],n:[n==='fondo'?4:n==='nadie'?1:5,n==='nadie'||n==='fondo'?3:5,.55,0,0,12]}},a.sampleRate);so.vozD[n]=o[n]=a.duration}catch{}}));return o}
