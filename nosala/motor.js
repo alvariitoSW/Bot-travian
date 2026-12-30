@@ -1,5 +1,5 @@
 // Motor ligero de Nosala: la misma isla de las fotos, pensada para un portátil. three.js r188.
-import * as T from 'three';import {alt,ALTA,BAJA,cl,ss,lp} from './terreno.js';import {pintor,cielo,arenaA,arenaB,arenaS,TINTE,losa,NIEBLA,PANO,ZONA} from './texturas.js';import {abre} from './datos.js';import {FW,FH} from './capa.js';
+import * as T from 'three';import {alt,ALTA,BAJA,cl,ss,lp} from './terreno.js';import {pintor,cielo,arenaA,arenaB,arenaS,TINTE,losa,NIEBLA,PANO,ZONA} from './texturas.js';import {abre} from './datos.js';import {FW,FH} from './capa.js';import {J} from './cuerpo.js';
 const V=T.Vector3;
 // ---- niebla y revelado, dentro de cada material (sin pasadas de más) ----
 const C=T.ShaderChunk;
@@ -49,7 +49,7 @@ export async function crea({canvas,lee,ancho=1280,alto=720,aa=true,avisa=()=>{},
    .replace('#include <normal_fragment_maps>',C.normal_fragment_maps.replace('mapN.xy *= normalScale;','mapN.xy *= normalScale*(vMan>.5?0.:1.);')).replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\n material.specularF90=mix(material.specularF90,.34,metalnessFactor);')};
  const metal=s=>{s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec4 aQ;varying vec2 vQ;').replace('#include <begin_vertex>','#include <begin_vertex>\nvQ=aQ.xy;');s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec2 vQ;').replace('#include <roughnessmap_fragment>','float roughnessFactor=vQ.y;').replace('#include <metalnessmap_fragment>','float metalnessFactor=vQ.x;')};
  const gCu=D.geo('s.cuerpo'),gMe=D.geo('s.metal'),gEs=D.geo('s.escudo');
- function soldado(){const o=new T.Group(),nh=D.nh,Mz=new Float32Array(nh*12),tex=tHue(nh*3);const pz=(g,m,f)=>{const a=new T.Mesh(g,conPiel(m,f.k,tex,{f:f.f}));a.frustumCulled=false;a.castShadow=a.receiveShadow=true;a.customDepthMaterial=fondo(tex);o.add(a);return a};
+ function soldado(){const J_=J.spine03,CAB=D.ind.huesos.flatMap((n,i)=>/^(head|neck0[123])$/.test(n)?[i]:[]),o=new T.Group(),nh=D.nh,Mz=new Float32Array(nh*12),tex=tHue(nh*3);const pz=(g,m,f)=>{const a=new T.Mesh(g,conPiel(m,f.k,tex,{f:f.f}));a.frustumCulled=false;a.castShadow=a.receiveShadow=true;a.customDepthMaterial=fondo(tex);o.add(a);return a};
   pz(gCu,new T.MeshStandardMaterial({map:X.sol_c,normalMap:X.sol_n,roughnessMap:X.sol_o,metalnessMap:X.sol_o,aoMap:X.sol_o,metalness:1,roughness:1,envMapIntensity:1.5,side:2}),{k:'carne',f:carne});
   pz(gMe,new T.MeshStandardMaterial({vertexColors:true,metalness:1,roughness:1,envMapIntensity:1.2,side:2}),{k:'metal',f:metal});
   pz(gEs,new T.MeshStandardMaterial({map:X.esc_c,normalMap:X.esc_n,roughnessMap:X.esc_o,metalnessMap:X.esc_o,aoMap:X.esc_o,metalness:1,roughness:1,envMapIntensity:1.5,normalScale:new T.Vector2(1,-1),side:2}),{k:'escudo'});
@@ -57,11 +57,29 @@ export async function crea({canvas,lee,ancho=1280,alto=720,aa=true,avisa=()=>{},
    // sin escudo ni espada: fuera las piezas que cuelgan de la mano
    desarma(){const[,me,es]=o.children;es.visible=false;const g=gMe.clone(),I=gMe.index.array,A=gMe.attributes.aI.array,W=gMe.attributes.aW.array,ma=new Set(D.ind.huesos.map((n,i)=>/^wrist/.test(n)?i:-1)),fu=v=>{let k=0;for(let c=1;c<4;c++)if(W[v*4+c]>W[v*4+k])k=c;return ma.has(A[v*4+k])},Pm=gMe.attributes.position.array,an=D.ind.huesos.indexOf('lowerarm02.L'),es_=v=>{let k=0;for(let c=1;c<4;c++)if(W[v*4+c]>W[v*4+k])k=c;const y=Pm[v*3+1],z=Pm[v*3+2],x=Pm[v*3];return A[v*4+k]===an&&!(y>1.04&&y<1.15&&x>.41&&x<.51&&z>.10&&z<.23)},n=[];for(let i=0;i<I.length;i+=3)if(!fu(I[i])&&!es_(I[i])&&!es_(I[i+1]))n.push(I[i],I[i+1],I[i+2]);g.setIndex(n);me.geometry=g},
    // el cuerpo vivo: los huesos y la capa se calculan en el momento; ya vienen girados hacia donde mira
-   viste(s,tela){if(!cv){cp.malla.visible=false;cv=mallaCapa(FW,FH);o.add(cv.malla)}s.E.matrices(s.G,s.X,Mz);tex.image.data.set(Mz);tex.needsUpdate=true;o.position.set(s.x,s.ys-.008,s.z);o.rotation.y=0;tela.pinta(cv.P,cv.N,cv.K,s.x,s.ys-.008,s.z);cv.sube()},
+   viste(s,tela){if(!cv){cp.malla.visible=false;cv=mallaCapa(FW,FH);o.add(cv.malla)}s.E.matrices(s.G,s.X,Mz);/* [obra] al mirar desde sus ojos, su propia cabeza no se pone por medio */if(this.sinCabeza)for(const b of CAB){const m=b*12,p=[s.X[J_*3],s.X[J_*3+1],s.X[J_*3+2]];for(let r=0;r<3;r++){Mz[m+r*4]=Mz[m+r*4+1]=Mz[m+r*4+2]=0;Mz[m+r*4+3]=p[r]}}tex.image.data.set(Mz);tex.needsUpdate=true;o.position.set(s.x,s.ys-.008,s.z);o.rotation.y=0;tela.pinta(cv.P,cv.N,cv.K,s.x,s.ys-.008,s.z);cv.sube()},
    // mezcla los movimientos según su peso; «fa» es la fase de cada uno, de 0 a 1
    pon(giroCapa=0){Mz.fill(0);let s=0;for(const k in w)if(w[k]>.001)s+=w[k];const C_=[];for(const k in w){if(w[k]<=.001)continue;const c=D.clips[k],q=w[k]/s,f=(fa[k]%1+1)%1*c.n,i=Math.floor(f)%c.n,j=(i+1)%c.n,u=f-Math.floor(f),L=nh*12,a=i*L,b=j*L,A=q*(1-u),B=q*u,M=c.M;for(let n=0;n<L;n++)Mz[n]+=A*M[a+n]+B*M[b+n];C_.push([c,q])}tex.image.data.set(Mz);tex.needsUpdate=true;cp.pon(w,fa,s,giroCapa)}}}
+ const lana=s=>{s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec2 aH;varying vec2 vH;').replace('#include <begin_vertex>','#include <begin_vertex>\nvH=aH;');
+  s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
+varying vec2 vH;float lA(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}
+float lR(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(lA(i),lA(i+vec2(1,0)),f.x),mix(lA(i+vec2(0,1)),lA(i+vec2(1,1)),f.x),f.y);}
+float lP(vec2 h){return lR(h*vec2(7.,5.))*.55+lR(h*vec2(19.,9.)+4.)*.30+lR(h*vec2(41.,33.)+9.)*.15;}`)
+   .replace('#include <color_fragment>',`#include <color_fragment>
+{vec2 h=vH/.0022,w=fwidth(h);float ce=smoothstep(.85,.30,max(w.x,w.y)),cr=mod(floor(h.x)+floor(h.y),2.),hi=mix(abs(sin(3.1416*h.x)),abs(sin(3.1416*h.y)),cr)-.6;
+ // hilos más gordos y más claros aquí y allá, a lo largo y a lo ancho
+ float nu=lR(vec2(vH.x*520.,vH.y*26.))*.5+lR(vec2(vH.x*22.,vH.y*520.))*.5,mt=lP(vH),bo=min(min(vH.x,1.-vH.x),min(vH.y,1.-vH.y));
+ diffuseColor.rgb*=(1.+.60*hi*ce)*mix(1.,.62+.76*nu,smoothstep(3.2,1.1,max(w.x,w.y)))*(.74+.52*mt);
+ // la sal del mar y el polvo, por abajo; el dobladillo, cosido y más oscuro
+ float sa=smoothstep(.50,.70,mt)*smoothstep(.45,1.,vH.y);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.26,.175,.14),sa*.30);
+ diffuseColor.rgb*=1.-.34*smoothstep(.0035,.0,abs(bo-.013))-.16*smoothstep(.014,.010,bo);}`)
+   .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+{// arrugas finas de llevarla puesta
+ vec2 ar=vec2(vH.x*1.35+vH.y*.4,vH.y*1.05-vH.x*.3)+3.;float a0=lP(ar),e=.004;vec2 d=vec2(lP(ar+vec2(e*1.35,-e*.3))-a0,lP(ar+vec2(e*.4,e*1.05))-a0)/e*.012;vec3 q0=dFdx(-vViewPosition),q1=dFdy(-vViewPosition);vec2 s0=dFdx(vH),s1=dFdy(vH);vec3 A=cross(q1,normal),B=cross(normal,q0),X=A*s0.x+B*s1.x,Y=A*s0.y+B*s1.y;float m=max(dot(X,X),dot(Y,Y));m=m==0.?0.:inversesqrt(m)*faceDirection;normal=normalize(normal-(X*d.x+Y*d.y)*m);}`)};
  const mallaCapa=(W,H)=>{const n=W*H,g=new T.BufferGeometry(),P=new Float32Array(n*3),N=new Float32Array(n*3),K=new Float32Array(n*3).fill(1),I=[];for(let j=0;j<H-1;j++)for(let i=0;i<W-1;i++){const a=j*W+i,b=a+W;I.push(a,b,a+1,b,b+1,a+1)}g.setAttribute('position',new T.BufferAttribute(P,3).setUsage(T.DynamicDrawUsage));g.setAttribute('normal',new T.BufferAttribute(N,3).setUsage(T.DynamicDrawUsage));g.setAttribute('color',new T.BufferAttribute(K,3).setUsage(T.DynamicDrawUsage));g.setIndex(I);
-  const malla=new T.Mesh(g,prep(new T.MeshStandardMaterial({color:'#4e1312',roughness:.92,side:2,vertexColors:true,envMapIntensity:.8}),'capa'));malla.castShadow=malla.receiveShadow=true;malla.frustumCulled=false;return{malla,P,N,K,sube(){g.attributes.position.needsUpdate=g.attributes.normal.needsUpdate=g.attributes.color.needsUpdate=true}}};
+  // [obra] de cerca se le ve el hilo: cada punto sabe en qué centímetro de la tela está
+  const U=new Float32Array(n*2);for(let j=0;j<H;j++)for(let i=0;i<W;i++){U[(j*W+i)*2]=i/(W-1);U[(j*W+i)*2+1]=j/(H-1)}g.setAttribute('aH',new T.BufferAttribute(U,2));
+  const malla=new T.Mesh(g,prep(new T.MeshStandardMaterial({color:'#4e1312',roughness:.92,side:2,vertexColors:true,envMapIntensity:.8}),'capa',lana));malla.castShadow=malla.receiveShadow=true;malla.frustumCulled=false;return{malla,P,N,K,sube(){g.attributes.position.needsUpdate=g.attributes.normal.needsUpdate=g.attributes.color.needsUpdate=true}}};
  // ---- capa grabada: la llevan los que se ven de lejos ----
  function capa(){const W=D.ind.CW,H=D.ind.FR,n=W*H,{malla,P,N,K,sube}=mallaCapa(W,H);
   return{malla,pon(w,fa,s,giro){P.fill(0);let k0=0;for(const k in w){if(w[k]<=.001)continue;const c=D.clips[k].capa;if(!c)continue;k0+=w[k]}if(!k0){malla.visible=false;return}let pri=true;for(const k in w){if(w[k]<=.001)continue;const c=D.clips[k].capa;if(!c)continue;const q=w[k]/k0,f=(fa[k]%1+1)%1*c.n,i=Math.floor(f)%c.n,j=(i+1)%c.n,u=f-Math.floor(f),a=i*n,b=j*n,A=q*(1-u),B=q*u;for(let m=0;m<n*3;m++)P[m]+=A*c.P[a*3+m]+B*c.P[b*3+m];for(let m=0;m<n;m++){const v=(A*c.C[a+m]+B*c.C[b+m])/255*1.35;if(pri)K[m*3]=v;else K[m*3]+=v}pri=false}for(let m=0;m<n;m++)K[m*3+1]=K[m*3+2]=K[m*3];
