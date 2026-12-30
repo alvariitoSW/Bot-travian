@@ -6,7 +6,7 @@ const {hypot,min,max,abs,sqrt,atan2,sin,cos,PI}=Math;
 export const MED={mano:.20,paso:[.95,.80],pasoBaja:.90,salto:[2.35,1.60],enfrente:2.9,alcanza:2.45,hueco:3.6,parado:1.7,cadera:.93,rompe:1.5,G:9.8};
 /** lo que se recorre seguido, sin agarres sueltos */
 export const RIEL=['cuerda','barra','rendija','gatera','chimenea'];
-const VEL={cuerda:[.85,1.5],barra:[.95,.95],rendija:[.62,.62],gatera:[.85,.85],chimenea:[.60,.80]};
+const VEL={cuerda:[.85,1.9],barra:[.95,.95],rendija:[.62,.62],gatera:[.85,.85],chimenea:[.60,.80]};
 const MENUDO=c=>c.q==='canto'||c.q==='floja'||c.q==='tronco';
 export const caminos={
   /** el punto a u metros de camino, y hacia dónde va ahí */
@@ -93,7 +93,7 @@ export function trepador(W,avisa=()=>{}){
  s.paso=(dt,m)=>{s.t+=dt;cuando(dt);sopla(dt,m);if(s.pideS>0){s.pideS-=dt;if(s.est==='cuelga'){s.pideS=0;s.suelta()}}s.estira=max(0,(s.estira||0)-dt);
   if(s.est!=='cuerda')for(const h of W.RI)if(h.w)W.balancea(h,dt);
   if(s.est==='suelo'){W.y=s.p[1];s.fuerza=min(1,s.fuerza+dt*.22);apunta();s.noE=max(0,(s.noE||0)-dt);
-   /* a la boca de una grieta o de una gatera se entra andando hacia ella */if(m.dir&&hypot(...m.dir)>.4&&!s.noE)for(const h of W.RI){if(h.tipo!=='rendija'&&h.tipo!=='gatera')continue;for(const[u,q]of[[0,1],[h.L,-1]]){const c=W.via(h,u),t=W.tang(h,u);if(abs(c[1]-s.p[1])<.5&&hypot(c[0]-s.p[0],c[2]-s.p[2])<.42&&(m.dir[0]*t[0]+m.dir[1]*t[2])*q>.55*hypot(...m.dir)){s.monta(h,u+q*.02,q,atan2(t[0]*q,t[2]*q));s.via.dir=q;return}}}return}
+   /* a la boca de una grieta o de una gatera se entra andando hacia ella */if(m.dir&&hypot(...m.dir)>.4&&!s.noE)for(const h of W.RI){if(h.tipo!=='rendija'&&h.tipo!=='gatera')continue;for(const[u,q]of[[0,1],[h.L,-1]]){const c=W.via(h,u),t=W.tang(h,u);if(abs(c[1]-s.p[1])<.5&&hypot(c[0]-s.p[0],c[2]-s.p[2])<.42&&(m.dir[0]*t[0]+m.dir[1]*t[2])*q>(h.tipo==='gatera'?.93:.55)*hypot(...m.dir)){s.monta(h,u+q*.02,q,atan2(t[0]*q,t[2]*q));s.via.dir=q;return}}}return}
   if(RIEL.includes(s.est)){const V=s.via,h=V.h,t=W.tang(h,V.u),vel=VEL[h.tipo],ve=h.tipo==='cuerda'||h.tipo==='chimenea';let q=0;s.colgado+=dt;
    if(ve)q=abs(m.y)>.3&&!(h.w&&abs(m.x)>abs(m.y))?m.y:0;else if(m.dir){q=m.dir[0]*t[0]+m.dir[1]*t[2];if(abs(q)<.35)q=0;if(q&&h.tipo!=='rendija'&&Math.sign(q)!==V.dir){V.dir=Math.sign(q);s.gV=atan2(t[0]*V.dir,t[2]*V.dir)}else if(q)V.dir=Math.sign(q)}
    if(h.tipo==='barra'||h.tipo==='gatera'){const g=atan2(t[0]*V.dir,t[2]*V.dir),d=atan2(sin(g-s.g),cos(g-s.g));s.g+=d*(1-Math.exp(-dt*7));if(abs(d)>.9)q=0}

@@ -28,7 +28,7 @@ export const cuenco=p=>max(max(el(p,[0,.075,0],[.088,.078,.088]),-el(p,[0,.098,0
 export const lampara=p=>{let d=max(max(el(p,[0,.030,0],[.056,.034,.056]),-el(p,[0,.054,0],[.042,.026,.042])),p[1]-.046);return min(d,max(max(ca(p,[.035,.030,0],[.078,.038,0],.018,.013),-ca(p,[.03,.052,0],[.09,.054,0],.010)),p[1]-.050))};
 export const tinaja=p=>{const y=p[1],r=H(p[0],p[2]);let d=el(p,[0,.27,0],[.225,.27,.225]);d=sm(d,max(r-.10,abs(y-.55)-.055),.05);d=min(d,H(r-.108,(y-.598))-.018);d=max(d,-ca(p,[0,.50,0],[0,.75,0],.078));return max(d,-y)+.0025*sin(y*150)*ss(.38,.34,abs(y-.05))};
 /** bocina de bronce: metro y medio, boca de campana */
-export const bocina=p=>{const R=x=>{const t=cl((x+.55)/1.1);return .017+.012*t+.12*Math.pow(t,7)},t=cl((p[0]+.55)/1.1),q=H(p[1]-.05*t*t,p[2]);let d=max((q-R(p[0]))*(t>.8?.6:1),abs(p[0])-.55);if(p[0]>.33)d=max(d,-(q-R(p[0])+.010)*.6);for(const a of[-.50,-.2,.15])d=min(d,H(p[0]-a,q-R(a))-.007);return d};
+export const bocina=p=>{const R=x=>{const t=cl((x+.55)/1.1);return .017+.012*t+.12*Math.pow(t,7)},t=cl((p[0]+.55)/1.1),q=H(p[1]-.05*t*t,p[2]);let d=max((q-R(p[0]))*(t>.8?.6:1),abs(p[0])-.55);if(p[0]>.36)d=max(d,-(q-R(p[0])+.021)*.6);for(const a of[-.50,-.2,.15])d=min(d,H(p[0]-a,q-R(a))-.007);return d};
 /** la muñeca: un palo, trapo y pelo de esparto */
 export const muneca=p=>{const m=[abs(p[0]),p[1],p[2]];let d=el(p,[0,.185,0],[.030,.034,.028]);d=sm(d,ca(p,[0,.06,0],[0,.15,0],.034,.020),.012);d=sm(d,ca(p,[0,.005,0],[0,.06,0],.052,.032),.015);d=sm(d,ca(m,[.015,.135,0],[.072,.095,.012],.012,.009),.006);return d+.0016*sin(p[1]*260)*ss(.145,.13,p[1])};
 export const estera=p=>{const d=[abs(p[0])-.40,abs(p[1]-.02-.012*sin(p[2]*5)*sin(p[0]*4))-.012,abs(p[2])-.88];return H(...d.map(v=>max(v,0)))+min(max(...d),0)-.006+.003*sin(p[0]*150)*sin(p[2]*90)};
@@ -47,7 +47,7 @@ export function pon(M,{atada=true}={}){const{cosa,T:Th}=M,su=(x,z,y0)=>{let y=y0
  {const y=su(13.35,-26.3,10.6);cosa(T(estera,[-.45,.45,-.02,.07,-.93,.93],.018),ES,[13.3,y,-26.25],.05);cosa(T(manta,[-.4,.4,-.0,.18,-.3,.3],.014),TE,[13.3,y+.02,-26.75],.2);
   cosa(T(tinaja,[-.28,.28,-.01,.64,-.28,.28],.016),BA,[10.55,su(10.55,-26.7,10.6),-26.7],1);cosa(T(tinaja,[-.28,.28,-.01,.64,-.28,.28],.016),'#8d5232',[11.05,su(11.05,-26.95,10.6),-26.95],2);
   cosa(T(cuenco,[-.1,.1,-.01,.1,-.1,.1],.006),BA,[12.45,su(12.45,-25.7,10.6),-25.7],0);cosa(T(cuenco,[-.1,.1,-.01,.1,-.1,.1],.006),'#7d4a30',[12.65,su(12.65,-25.45,10.6)+.035,-25.45],0,{rx:PI*.94});
-  cosa(T(bocina,[-.6,.6,-.17,.24,-.17,.17],.0075),'#b98a3c',[12.4,su(12.4,-23.2,10.95)+.13,-23.12],.0,{rug:.38,met:1,k:'metal'})}
+  cosa(T(bocina,[-.6,.6,-.17,.24,-.17,.17],.0062),'#b98a3c',[12.4,su(12.4,-23.2,10.95)+.13,-23.12],.0,{rug:.38,met:1,k:'metal'})}
  // el escondite
  {const y=su(-9.55,-24.35,10.6);cosa(T(muneca,[-.1,.1,-.06,.24,-.07,.07],.006),'#9a7b52',[-9.55,y+.06,-24.35],1.2,{rx:-.25});for(const[a,b,c]of[[-9.25,-24.05,0],[-9.18,-24.13,1],[-9.32,-24.17,2.2]])cosa(T(taba,[-.03,.03,-.005,.03,-.02,.02],.004),'#cdbd9c',[a,su(a,b,10.6),b],c);cosa(T(concha,[-.06,.06,-.01,.03,-.05,.05],.004),'#d8c3a8',[-9.45,su(-9.45,-24.75,10.6),-24.75],.7)}
  // lámparas de ofrenda, a los pies del gigante: las trajo la gente de la ciudad
@@ -66,7 +66,7 @@ export function pon(M,{atada=true}={}){const{cosa,T:Th}=M,su=(x,z,y0)=>{let y=y0
  // la que baja al suelo, enrollada hasta que la echas
  const baja=M.soga([[-6.75,11.2,-24.4],[-6.75,10.7,-22.75],[-6.75,10.2,-22.3],[-6.75,7,-22.3],[-6.75,4,-22.3]],.05);baja.visible=false;M.echa=(v=true)=>baja.visible=v;
  // el tramo de la anilla a la losa se mueve con ella
- const tir=M.soga([[0,0,0],[.25,0,0],[.5,0,0],[.75,0,0],[1,0,0]],1);const tira=x=>{const a=new Th.Vector3(...S.anilla),b=new Th.Vector3(I.LENGUA.x+x-.60,10.6,I.LENGUA.z),l=a.distanceTo(b);tir.position.copy(a);tir.quaternion.setFromUnitVectors(new Th.Vector3(1,0,0),b.sub(a).normalize());tir.scale.set(l,.055,.055)};
+ const tir=M.soga([[0,0,0],[.3,0,0],[.6,0,0],[1,0,0]],.055),LARGO=10.7;const tira=x=>{const a=S.anilla,b=[I.LENGUA.x+x-.60,10.6,I.LENGUA.z],l=H(b[0]-a[0],b[1]-a[1],b[2]-a[2]),h=x<-1.295?.06:Math.sqrt(max(.01,3*l*(LARGO-l)/8));tir.geometry.dispose();tir.geometry=new Th.TubeGeometry(new Th.CatmullRomCurve3(pan(a,b,h,14).map(p=>new Th.Vector3(...p))),60,.055,7)};
  M.desata=(v=true)=>{for(const l of lazo)l.visible=!v;for(const l of suelta)l.visible=v};M.desata(!atada);
  cosa(T(p=>H(H(p[1],p[2])-.10,p[0])-.017,[-.03,.03,-.13,.13,-.13,.13],.009),'#8a6a35',[S.anilla[0]+.0,S.anilla[1]-.02,S.anilla[2]],.5,{rug:.45,met:1,k:'metal'});
  const cu=[M.soga([...Array.from({length:26},(_,i)=>[I.LENGUA.x-.55-0+.02*sin(i),19.3+i*.2,I.LENGUA.z])],.06),M.soga([...Array.from({length:26},(_,i)=>[I.LENGUA.x+.55-0+.02*cos(i),19.3+i*.2,I.LENGUA.z])],.06)];
