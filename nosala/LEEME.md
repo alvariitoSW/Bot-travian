@@ -12,6 +12,7 @@ Juego de supervivencia en una isla, 325 a. C. (nombre y punto de partida: Arrian
 | `motor.js`, `texturas.js`, `datos.js` | Dibujo ligero: arena mojada, mar, cielo, soldado, figuras y hoguera |
 | `pieles.js`, `piezas.js` | Lo que se fabrica, visto de cerca: ocho pieles en un solo material, y las piezas sueltas y montadas |
 | `faena.js`, `faena-reglas.js`, `pino.js`, `pecio.js`, `vuela.js`, `bulto.js` | De pie por la playa: talar el pino, arrancar lo del casco, tirar la lanza y llevar la antorcha (`datos/faena.*`, hecho con `horno/faena/recorta.mjs`) |
+| `cap-vivir.js`, `refugio.js`, `vela.js`, `brazos-pie.js`, `aguante.js` | «Vivir en la playa»: un capítulo suelto, sin final y con su propia partida. Días y noches, el refugio de tres varas, cuerda y vela, y el cuerpo, que se nota en él y no en barras |
 | `juego.js`, `index.html` | La página: mide y, si llega, deja andar |
 | `datos/` | Lo horneado: mallas aligeradas, movimientos, capa y texturas |
 | `horno/` | Cómo se hornea desde las escenas de las fotos; `horno/cuerpo/`, de las capturas a `datos/mov.*` |
