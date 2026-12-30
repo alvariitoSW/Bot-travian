@@ -1,0 +1,20 @@
+<!doctype html><meta charset=utf-8><style>@font-face{font-family:C;src:url(/nos2/assets/fuentes/cinzel-400.woff2)}@font-face{font-family:G;src:url(/vas/gr.woff2)}@font-face{font-family:L;src:url(/vas/la.woff2)}</style><canvas id=k width=1920 height=1080></canvas><script>
+const g=k.getContext('2d',{willReadFrequently:true}),W=1920,H=1080;let R=9;const rnd=()=>(R=(R*16807)%2147483647)/2147483647;
+const esp=(g,s,x,y,e)=>{let w=0;for(const c of s)w+=g.measureText(c).width+e;w-=e;x-=w/2;for(const c of s){g.fillText(c,x,y);x+=g.measureText(c).width+e}};
+window.pre=async()=>{await Promise.all(['100px C','100px G','100px L'].map(f=>document.fonts.load(f,'NADIEα')))};
+const sm=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};
+const TI=new OffscreenCanvas(W,H),OU=new ImageData(W,H);let D;
+// una gota cae en el agua negra (t=1.0) y el título aparece reflejado, tiembla y se queda quieto; a los 5 lo deshace otra
+window.fin=t=>{g.globalAlpha=1;g.fillStyle='#000';g.fillRect(0,0,W,H);
+if(!D){const q=TI.getContext('2d');q.fillStyle='#000';q.fillRect(0,0,W,H);q.textBaseline='alphabetic';q.shadowColor='rgba(255,140,50,.55)';q.shadowBlur=60;const gr=q.createLinearGradient(0,430,0,600);gr.addColorStop(0,'#ffe9c4');gr.addColorStop(1,'#d98a3c');q.fillStyle=gr;q.font='150px L';esp(q,'No fue así',W/2,H/2+45,20);q.shadowBlur=0;esp(q,'No fue así',W/2,H/2+45,20);D=q.getImageData(0,0,W,H).data}
+if(t>.9&&t<6.9){const o=OU.data,A=Math.pow(sm(1.6,3.0,t),1.3)*(1-sm(5.1,6.4,t)),go=[[1.0,1],[2.2,.55],[4.9,1.5]];o.fill(0);
+ for(let y=132;y<H-132;y++)for(let x=0;x<W;x++){const dx=(x-W/2)/H,dy=(y-H/2)/H*2.1,r=Math.sqrt(dx*dx+dy*dy)+1e-4;let am=0,li=0;
+  for(const[a,k]of go){const d=t-a;if(d<0)continue;const f=r-.62*d,e=k*Math.exp(-d*(a>4?.5:.85))*Math.exp(-Math.abs(f)*6);if(e<.004)continue;const c=Math.cos(f*42);am+=e*c;li+=e*Math.max(0,c)**6}
+  const am2=am*(a4(t)?70:44)+Math.sin(y*.16+t*3)*1.6*(t>1?1:0),sx=Math.min(W-1,Math.max(0,x+dx/r*am2+am2*.4))|0,sy=Math.min(H-1,Math.max(0,y+dy/r*am2*.6))|0,i=(sy*W+sx)*4,j=(y*W+x)*4,b=li*Math.exp(-r*1.5)*70;
+  o[j]=D[i]*A+b;o[j+1]=D[i+1]*A+b*.62;o[j+2]=D[i+2]*A+b*.34;o[j+3]=255}
+ g.putImageData(OU,0,0,0,132,W,H-264)}
+if(t>6.6){const a=sm(6.6,7.2,t)*(1-sm(9.2,9.55,t));g.globalAlpha=a;g.fillStyle='#d9cdb8';g.textBaseline='alphabetic';g.font='34px L';esp(g,'Epímenes delató a sus amigos para salvar a Alejandro. Nadie cuenta qué fue de él después.',W/2,392,1.2);g.globalAlpha=a*.72;g.font='24px L';esp(g,'Vídeo de concepto del mundo de Nosala, hecho con el motor del juego',W/2,446,.8);g.font='17px L';CRE.forEach((s,i)=>esp(g,s,W/2,560+i*29,.3));g.globalAlpha=1}
+return k.toDataURL('image/jpeg',.96)};const a4=t=>t>=4.9;
+const CRE=['Soldado: Meshy (CC BY 4.0) · Movimientos: mocap.cs.cmu.edu (NSF EIA-0196217) · Quaternius y MakeHuman (CC0) · Cielo: Poly Haven (CC0) · three.js (MIT)','Voces y golpes: HaelDB (OGA-BY 3.0) · F.M.Audio, Freesound 695377, 695381, 695382, 695384, 695387, 695388 y 695389 (CC BY 4.0) · Michel Baradari (CC BY 3.0)','Kenney, rubberduck, artisticdude y marchelonia (CC0) · Narración: voces sintéticas hechas con Qwen3-TTS (Apache 2.0)','Los remos de Palamedes: de una tragedia perdida de Eurípides, contada a nuestra manera'];
+window.carta=()=>{g.clearRect(0,0,W,H);g.textBaseline='alphabetic';g.shadowColor='rgba(0,0,0,.55)';g.shadowBlur=18;g.fillStyle='#f3ead8';g.font='58px L';esp(g,'Babilonia',430,770,5);g.font='30px L';esp(g,'323 antes de Cristo',430,822,3);g.shadowBlur=0;return k.toDataURL('image/png')};
+</script>

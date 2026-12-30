@@ -9,3 +9,10 @@ Fuentes del tráiler de concepto. No toca el juego: `escena/parchea.mjs` copia s
 5. `titulos/`: el título que se lleva el viento y los créditos.
 
 Las rutas apuntan a `/home/user/t`, la carpeta de trabajo donde se hizo. Vídeos, voces y tipografías: carpeta del proyecto, `nosala/trailer/`.
+
+## babilonia/ — segundo vídeo, «No fue así»
+Epímenes guarda la puerta del rey en Babilonia; cada golpe mueve el agua de una vasija y entra un recuerdo.
+Usa el mismo escenario que el tráiler. `babel.js` es el palacio, `tomas2.js` los planos, `palamedes.js` la vasija,
+`atras.py` el recuerdo que vuelve atrás, `son2.py` la música y la mezcla, `edl.py` el orden de montaje.
+Historia: los nombres de los pajes son de Arriano (Anábasis 4.13); que Anticles no supiera nada es invención nuestra.
+Los remos de Palamedes vienen del «Palamedes» perdido de Eurípides; que lo escrito fuera el nombre es licencia nuestra.
