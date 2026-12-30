@@ -1,5 +1,5 @@
 // Nosala, las cosas del día: con cualquier semilla se bebe, se come y se hace la hoguera, la antorcha, el arpón y la balsa; juntar no pierde ni inventa nada; guardar y cargar da lo mismo. Sin pantalla.
-import {bolsa,reparte,ordena,sale,COSAS,HECHAS,DIA,ALBA} from '../nosala/cosas.js';
+import {bolsa,reparte,ordena,sale,COSAS,HECHAS,DIA,ALBA,bulto,pisan} from '../nosala/cosas.js';
 let mal=0;const di=(ok,t)=>{console.log((ok?'bien ':'MAL ')+t);if(!ok)mal++};
 const az=(s=>()=>{s=(s*16807)%2147483647;return s/2147483647})(4242),KS=Object.keys(COSAS),{hypot,sin,cos}=Math;
 // una playa de mentira de n sitios
@@ -21,4 +21,10 @@ const playa=n=>Array.from({length:n},(_,i)=>[-30+60*az(),-12+24*az(),az()*6.28])
 {let d=0;for(let s=1;s<=200;s++){const E={},B=bolsa({semilla:s,E});for(const o of reparte({sitios:playa(10),semilla:s,charca}))B.coge(o.k);B.junta('rama','tela');B.come('datiles');const E2=JSON.parse(JSON.stringify(E)),C=bolsa({semilla:s,E:E2});if(JSON.stringify(E)!==JSON.stringify(E2))d++;for(const X of[B,C]){X.bebe('anfora');X.junta('rama','yesca');X.coge('pez');X.asa()}if(JSON.stringify(E)!==JSON.stringify(E2)||!C.hay('asado'))d++}di(!d,'guardar y cargar da la misma bolsa, y sigue igual después')}
 // en la capa cabe todo y ordenado
 {let fu=0,mx=0;for(let s=1;s<=300;s++){const B=bolsa({E:{}});for(const o of reparte({sitios:playa(12),semilla:s,charca}))if(az()<.35+s/400)B.coge(o.k);if(az()<.5)B.junta('rama','yesca');if(az()<.5)B.junta('rama','pedernal');const R=ordena(B.lista);for(const o of B.lista){const p=R[o.i];if(!p||p.some(v=>!isFinite(v))){fu++;continue}mx=Math.max(mx,Math.abs(p[1]));if(Math.abs(p[0])>.5)fu++}}di(!fu,'todo lo que lleva tiene su sitio en la capa');di(mx<.62,`y no se sale de ella (lo más lejos del centro, ${(mx*100).toFixed(0)} cm)`)}
+// nada pisa a nada: con lo que cabe de verdad en la tela (hasta diez cosas), y otra vez después de juntar
+{let pi=0,peor=0,v=0,hol=0;const choca=B=>{const R=ordena(B.lista,{ancho:.92,fondo:1}),L=B.lista;v++;for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const a=R[L[i].i],b=R[L[j].i],m=pisan(bulto(L[i].k,a[2]),a,bulto(L[j].k,b[2]),b)[0];if(m>.004)pi++;if(m>0)hol++;peor=Math.max(peor,m)}};
+ for(let s=1;s<=400;s++){const B=bolsa({E:{}}),K=['yesca','pedernal','datiles','anfora','tela','cuerda','vela','rama','rama','pez'].filter(()=>az()<.45+s/600);for(const k of K)B.coge(k);choca(B);if(B.junta('rama','yesca')||B.junta('rama','tela'))choca(B)}
+ di(!pi,`en la capa ninguna cosa pisa a otra (${v} capas; lo peor, ${(peor*1000).toFixed(0)} mm)`)}
+// el fuego pide lo que pide: leña para montarlo y pedernal para encenderlo
+{const B=bolsa({E:{}});let ok=B.faltaFuego(false)==='haz';B.coge('rama');B.coge('yesca');ok&&=B.faltaFuego(false)==='haz';B.junta('rama','yesca');ok&&=B.faltaFuego(false)===null&&B.faltaFuego(true)==='pedernal';B.quita('haz');ok&&=B.faltaFuego(true)==='pedernal';B.coge('pedernal');ok&&=B.faltaFuego(true)===null;B.coge('rama');B.junta('rama','pedernal');ok&&=B.faltaFuego(true)===null;di(ok,'sin pedernal no hay fuego, y hacer el arpón no lo gasta')}
 process.exit(mal?1:0);

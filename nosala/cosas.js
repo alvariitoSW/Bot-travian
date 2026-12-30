@@ -1,6 +1,6 @@
 // Las cosas del día: cuáles hay, dónde las deja el mar en cada partida, qué se junta con qué, y qué quita la sed y el hambre. Solo reglas: no dibuja y corre en Node.
 // Todo vive en la partida guardada (E.bolsa, E.bebio, E.comio…): guardar el JSON es guardar la bolsa.
-const {hypot,sin,cos,PI,min,max,floor}=Math;
+const {hypot,sin,cos,PI,min,max,floor,ceil,abs}=Math;
 /** n = su nombre, en una palabra · come / bebe = se toma · w,f = lo que ocupa en la capa (ancho y fondo, en metros) */
 export const COSAS={
  rama:{n:'palo',w:.66,f:.055},yesca:{n:'yesca',w:.24,f:.15},pedernal:{n:'pedernal',w:.13,f:.11},tela:{n:'tela',w:.24,f:.19},cuerda:{n:'cuerda',w:.25,f:.24},vela:{n:'vela',w:.48,f:.15},
@@ -42,6 +42,7 @@ export function bolsa({semilla=1,E={}}={}){E.bolsa??=[];E.bolsaN??=E.bolsa.reduc
   come(q){const o=da(q);if(!o||!COSAS[o.k].come)return false;fuera(o);E.comio=true;E.comido=(E.comido||0)+1;return true},
   /** del ánfora que lleva, o de un manantial si no se dice cuál */
   bebe(q){if(q!==undefined){const o=da(q);if(!o||!COSAS[o.k].bebe)return false;fuera(o)}E.bebio=true;return true},
+  /** qué falta para el siguiente paso del fuego: 'haz' para montarlo, 'pedernal' para encenderlo, o null si no falta nada */faltaFuego:montado=>!montado&&!B.hay('haz')?'haz':montado&&!B.hay('pedernal')?'pedernal':null,
   /** el pez, al fuego */asa(){const o=da('pez');if(!o)return false;o.k='asado';return true},
   /** cuánta materia hay, contando lo que está dentro de lo hecho */materia(){const m={};for(const o of E.bolsa){const h=HECHAS[o.k];if(h)for(const k in h)m[k]=(m[k]||0)+h[k];else m[o.k]=(m[o.k]||0)+1}return m}};
  return B}
@@ -50,7 +51,14 @@ export function ordena(L,{ancho=.92,fondo=.94}={}){const LAR=k=>COSAS[k].w>.5,P=
  let f=null;for(const o of pe){const w=COSAS[o.k].w+.035;if(!f||f.w+w>ancho){f={L:[],w:0,f:0};F.push(f)}f.L.push(o);f.w+=w;f.f=max(f.f,COSAS[o.k].f)}
  // los palos, uno junto a otro; a partir del quinto, encima
  let nr=0;for(const o of la){if(o.k==='rama'&&nr++>3){P.push([o,nr-5]);continue}F.push({L:[o],w:COSAS[o.k].w,f:COSAS[o.k].f,l:1})}
- const s=F.reduce((a,q)=>a+q.f,0),sep=min(.045,F.length>1?max(-.03,(fondo-.10-s)/(F.length-1)):0),R={},ra=[];let z=-(s+sep*(F.length-1))/2;
+ const s=F.reduce((a,q)=>a+q.f,0),sep=min(.07,F.length>1?max(-.03,(fondo-.10-s)/(F.length-1)):0),R={},ra=[];let z=-(s+sep*(F.length-1))/2;
  for(const q of F){let x=q.w/2;for(const o of q.L){const w=COSAS[o.k].w+.035,h=sin(o.i*7.3)*.5;R[o.i]=[q.l?h*.05:x-w/2,z+q.f/2,q.l?h*.10:h*.42,0];if(o.k==='rama')ra.push(o.i);x-=w}z+=q.f+sep}
  for(const[o,n]of P){const b=R[ra[n%3]],c=R[ra[n%3+1]];R[o.i]=[(b[0]+c[0])/2+.02*sin(o.i),(b[1]+c[1])/2,(b[2]+c[2])/2+.04*sin(o.i*3),.045]}
- return R}
+ aparta(L.filter(o=>!P.some(p=>p[0]===o)),R,ancho,fondo);for(const[o,n]of P){const b=R[ra[n%3]],c=R[ra[n%3+1]];R[o.i][0]=(b[0]+c[0])/2+.02*sin(o.i);R[o.i][1]=(b[1]+c[1])/2}return R}
+/** el bulto de una cosa tendida, en redondeles: [[x,z]…] desde su centro, y su radio. Con el largo y el gordo de verdad y ya girada */
+export const bulto=(k,r=0)=>{const{w,f}=COSAS[k],R=min(w,f)/2,h=abs(w-f)/2,g=r+(k==='anfora'?.25:0),u=w>=f?[cos(g),-sin(g)]:[sin(g),cos(g)],n=h>.01?min(16,2*ceil(h/R/.8)+1):1;return{R,L:Array.from({length:n},(_,i)=>{const t=n>1?(i/(n-1)*2-1)*h:0;return[u[0]*t,u[1]*t]})}};
+/** cuánto se pisan dos cosas puestas en [x,z,giro] (negativo: lo que las separa), y hacia dónde apartar la segunda */
+export const pisan=(a,A,b,B)=>{let m=-9,n=[0,1];for(const p of a.L)for(const q of b.L){const x=B[0]+q[0]-A[0]-p[0],z=B[1]+q[1]-A[1]-p[1],d=hypot(x,z),k=a.R+b.R-d;if(k>m){m=k;n=d>1e-4?[x/d,z/d]:[0,1]}}return[m,n]};
+// las que se tocan se apartan la mitad cada una, sin salirse de la tela
+const aparta=(L,R,ancho,fondo)=>{const B=L.map(o=>bulto(o.k,R[o.i][2])),E_=B.map(b=>[0,1].map(c=>b.R+max(...b.L.map(p=>abs(p[c])))));for(let v=0;v<90;v++){let hay=0;for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const a=R[L[i].i],b=R[L[j].i],[m,n]=pisan(B[i],a,B[j],b),e=m+.016;if(e>0){hay=1;for(let c=0;c<2;c++){a[c]-=n[c]*e*.5;b[c]+=n[c]*e*.5}}}
+  L.forEach((o,i)=>{const p=R[o.i];[ancho,fondo].forEach((T,c)=>{const l=max(0,T/2-E_[i][c]);p[c]=max(-l,min(l,p[c]))})});if(!hay)break}};

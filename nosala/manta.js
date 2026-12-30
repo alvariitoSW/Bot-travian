@@ -50,17 +50,17 @@ export function manta({M,s,so,po,ob,bolsa:B,piso,di=()=>{},son=()=>{},br=null}){
    const a=m.sel,r=B.puede(a.o.i,q.o.i);m.sel=null;const L=r?r.gasta.map(i=>m.items.get(i)):[a,q];if(r&&!L.includes(q))L.push(q);if(r&&!L.includes(a))L.push(a);m.acto={t:0,que:'junta',a,b:q,r,L};return r?{t:'junta',k:r.k}:{t:'no'}},
   paso(dt){tv+=dt;m.ev.length=0;m.k+=((m.est==='abre'&&m.t>.30||m.est==='puesta'||m.est==='cierra'&&m.t<.95?1:0)-m.k)*(1-exp(-dt*(m.est==='cierra'?4.2:3.4)));m.kb=(m.kb||0)+((m.acto&&m.acto.que!=='junta'&&m.acto.t<(m.acto.que==='bebe'?2.1:1.4)||m.cara?1:0)-(m.kb||0))*(1-exp(-dt*4.2));if(m.est==='nada'){if(m.k<.002)m.k=0;return m.ev}m.t+=dt;const o=po.pide,una=(n,t,f)=>{if(m.t>=t&&!m.hizo[n]){m.hizo[n]=1;f()}};o.vivo=m.est==='puesta'?9:22;
    if(m.est==='abre'){o.rodilla=1;const ma=mano(ECHA,m.t);o.L=ma[0];o.R=ma[1];o.cabeza=ss(1.2,2.2,m.t);una('sac',.80,()=>son('tela_sacude'));una('pos',1.72,()=>son('tela_posa'));
-    una('cosas',1.86,()=>{for(const q of B.lista)nuevo(q,manosEn());coloca();let i=0;for(const q of m.items.values())q.sale=.05*i++});if(m.t>2.0){o.L=lpv(ma[0],[.24,.52,.36],ss(2.0,2.4,m.t));o.R=lpv(ma[1],[-.22,.50,.22],ss(2.0,2.4,m.t))}
+    una('cosas',1.86,()=>{for(const q of B.lista)nuevo(q,manosEn());coloca();let i=0;for(const q of m.items.values())q.sale=.05*i++});if(m.t>2.0){o.L=lpv(ma[0],[.27,.40,.50],ss(2.0,2.4,m.t));o.R=lpv(ma[1],[-.25,.42,.44],ss(2.0,2.4,m.t))}
     if(m.t>=T_AB){m.est='puesta';m.t=0}}
-   else if(m.est==='puesta'){o.rodilla=1;o.cabeza=.9;o.L=[.24,.52,.36];o.R=[-.22,.50,.22]}
+   else if(m.est==='puesta'){o.rodilla=1;o.cabeza=.9;o.L=[.27,.40,.50];o.R=[-.25,.42,.44]}
    else{const ma=mano(COGE_,m.t);o.L=ma[0];o.R=ma[1];o.cabeza=ss(1.1,.4,m.t);o.rodilla=m.t<1.30?1:0;una('sac',.86,()=>son('tela_sacude',.7));una('fuera',.52,()=>{for(const i of[...m.items.keys()])borra(i)});if(m.t>1.62)o.L=o.R=null;if(m.t>=T_CE){m.est='nada';o.L=o.R=null;o.rodilla=o.cabeza=0;m.ev.push({t:'puesta'})}}
    actua(dt,o);mueve(dt);return m.ev},
   /** la cámara se asoma por encima del hombro */
-  camara(){if(m.k<.004&&!(m.kb>.004))return;const k=ss(0,1,m.k),v=M.cam.aspect<1,g=m.est==='nada'||m.est==='abre'&&m.t<SUEL?c.g:m.g,F=[sin(g),cos(g)],Z=[cos(g),-sin(g)],C=M.cam,p=C.position.clone(),q=C.quaternion.clone(),q0=v?[-.24,2.12,.16,.0,.0,.96]:[-.34,1.55,.36,.03,.0,.98],y=lp(c.ys,m.est==='nada'?c.ys:YP[24]||c.ys,.6);
+  camara(){if(m.k<.004&&!(m.kb>.004))return;const k=ss(0,1,m.k),v=M.cam.aspect<1,g=m.est==='nada'||m.est==='abre'&&m.t<SUEL?c.g:m.g,F=[sin(g),cos(g)],Z=[cos(g),-sin(g)],C=M.cam,p=C.position.clone(),q=C.quaternion.clone(),q0=v?[-.06,2.20,.80,.0,.0,1.30]:[-.08,1.98,.82,.0,.0,1.30],y=lp(c.ys,m.est==='nada'?c.ys:YP[24]||c.ys,.6);
    C.position.set(c.x+Z[0]*q0[0]+F[0]*q0[2],y+q0[1],c.z+Z[1]*q0[0]+F[1]*q0[2]);C.up.set(0,1,0);C.lookAt(c.x+Z[0]*q0[3]+F[0]*q0[5],y+q0[4],c.z+Z[1]*q0[3]+F[1]*q0[5]);
    C.position.lerp(p,1-k);C.position.y+=.25*sin(k*PI)*(m.est==='cierra'?0:1)*.4;C.quaternion.slerp(q,1-k);
    // al comer y al beber se le ve la cara. Va después de volver: así sirve también sin la capa tendida (el manantial)
-   if(m.kb>.004){const kb=ss(0,1,m.kb),p1=C.position.clone(),r1=C.quaternion.clone(),d=v?1.35:1;C.position.set(c.x-Z[0]*.98*d+F[0]*1.12*d,y+1.30,c.z-Z[1]*.98*d+F[1]*1.12*d);C.lookAt(c.x+F[0]*.24-Z[0]*.02,y+.84,c.z+F[1]*.24-Z[1]*.02);C.position.lerp(p1,1-kb);C.quaternion.slerp(r1,1-kb)}C.updateMatrixWorld()}});
+   if(m.kb>.004){const kb=ss(0,1,m.kb),p1=C.position.clone(),r1=C.quaternion.clone(),d=v?1.35:1,[a,b,h,fo,ay]=m.agua?[m.agua*1.62,.92,1.02,.50,.50]:[-.98,1.12,1.30,.24,.84],X=c.x+Z[0]*a*d+F[0]*b*d,Y=c.z+Z[1]*a*d+F[1]*b*d;C.position.set(X,max(y+h,M.alt(X,Y)+.45),Y);C.lookAt(c.x+F[0]*fo,y+ay,c.z+F[1]*fo);C.position.lerp(p1,1-kb);C.quaternion.slerp(r1,1-kb)}C.updateMatrixWorld()}});
  const lpv=(a,b,t)=>a.map((x,i)=>lp(x,b[i],t));
  // ---- lo que hace con las manos: juntar, comer, beber ----
  const actua=(dt,o)=>{const A=m.acto;if(!A)return;A.t+=dt;const t=A.t,mu=manosEn(),una=(n,z,f)=>{if(t>=z&&!A[n]){A[n]=1;f()}};o.vivo=14;
