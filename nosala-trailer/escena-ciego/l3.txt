@@ -1,0 +1,10 @@
+ci/alta/c1a.wav|mm/P_0.wav|2.0|31071|(a blind giant, an old shepherd alone at night, huge deep hoarse voice, muttering tenderly to a lost ram, scolding it with love, sniffling)Carnero... Carnero mío. ¿Dónde te has metido, tonto? Que hace frío.
+ci/alta/c4a.wav|mm/P_0.wav|2.0|31284|(a heartbroken blind giant, slowly realizing he has been fooled, voice sinking from tears into cold menace)No... Tú no eres mi carnero.
+ci/alta/c6a.wav|mm/P_0.wav|2.0|31426|(a giant roaring with all his lungs, rage and grief, voice tearing)¡Nadie! ¡Nadie!
+ci/alta/s3a.wav|es4/ref_miedo.wav|2.0|31639|(a frightened man answering out loud in a low trembling voice, one word)Nadie.
+ci/alta/c2b.wav|mm/P_0.wav|2.3|31852|(a blind giant who has just heard a noise, freezes, low and slow, suspicious, sniffing the air)¿Quién hay ahí? ... No. No me digas que es el viento. El viento no respira.
+ci/alta/c3b.wav|mm/P_0.wav|2.3|31923|(a huge blind giant suddenly full of hope, voice trembling with tenderness, almost crying, coaxing)¿Carnero? ¿Eres tú? ... Ven. Ven aquí, bonito. Que no estoy enfadado.
+ci/alta/c5b.wav|mm/P_0.wav|2.3|32065|(a blind giant hearing the name of the man who burned his eye, stunned whisper, a sob that turns into terrible quiet joy)¿Nadie? ... Nadie. Toda la vida... llevo toda la vida buscándote.
+ci/alta/s1b.wav|es4/ref_miedo.wav|2.3|32207|(whispering to himself in terror, barely breathing, hiding in the grass)Quieto. Quieto... No respires.
+ci/alta/s2b.wav|es4/ref_miedo.wav|2.3|32278|(terrified whisper, pleading under his breath)No me mires... Si no ve. Es ciego, idiota. Es ciego... No te muevas.
+ci/alta/s4b.wav|es4/ref_miedo.wav|2.3|32420|(whispering, horrified, realizing his mistake)No... No. ¿Por qué he dicho eso?

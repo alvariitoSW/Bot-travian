@@ -1,0 +1,5 @@
+ci/alta/n1.wav|es4/ref_miedo.wav|2.0|41000|(terrified man answering in a low trembling voice, trying to sound calm)Nadie... Aquí no hay nadie.
+ci/alta/n2.wav|es4/a_dav_3.wav|2.0|41037|(terrified man answering in a low trembling voice, almost whispering)Nadie... No hay nadie.
+ci/alta/n3.wav|es4/a_dav_3.wav|2.2|41074|(frightened man, low hoarse voice, answers without thinking)Nadie. Nadie, señor.
+ci/alta/q1.wav|es4/a_dav_3.wav|2.0|41111|(whispering to himself in terror, barely breathing, hiding)Quieto. Quieto... No respires.
+ci/alta/q2.wav|es4/ref_miedo.wav|2.4|41148|(urgent quiet whisper, hiding, clear words)Quieto... Quieto. Ni respires.
