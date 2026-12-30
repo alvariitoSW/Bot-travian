@@ -184,7 +184,7 @@ if(vAr.w>.5)reflectedLight.directDiffuse+=directionalLights[0].color*diffuseColo
  const e=new T.Euler(0,0,0,'YXZ'),q0=new Q4(),q1=new Q4(),q2=new Q4(),q3=new Q4(),a_=new V3(),b_=new V3(),c_=new V3(),d_=new V3(),f_=new V3(),g_=new V3(),bl=new V3(),pol=new V3(),qs=new Q4(),YP=new Q4().setFromAxisAngle(new V3(0,1,0),PI),EY=new V3(0,1,0),inv=new T.Matrix4(),s0={L:new V3(),R:new V3()},cent=new V3(),qc=new Q4(),qv=new Q4();
  // muelles: arrastre del giro de la cabeza (guiñada, cabeceo), escudo (6) y espada (6)
  const la=[0,0],lv=[0,0],eX=new Float32Array(6),eV=new Float32Array(6),sX=new Float32Array(6),sV=new Float32Array(6);
- let t=0,g=0,gv=0,al=0,jad=0,ten=0,tenT=0,fase=0,acA=null,acN=null,gol=null,fre=0,cho=0,blOK=false,ges=null,gt=0,vib=0,v0=0,hazB=0,barroEsp=null,cog=false,fatB=1,/* lo que sube del suelo: cuándo se ha cogido, y cómo estaba tirado respecto al puño */tc=0,tl=-1,nueva=false;const rq=new Q4(),gq=new Q4(),gp=new V3(),rl=new V3();let bajo_=false;const lib={L:null,R:null},anc={};
+ let t=0,g=0,gv=0,al=0,jad=0,ten=0,tenT=0,fase=0,acA=null,acN=null,gol=null,fre=0,cho=0,blOK=false,ges=null,gt=0,vib=0,v0=0,hazB=0,barroEsp=null,cog=false,fatB=1,/* lo que sube del suelo: cuándo se ha cogido, y cómo estaba tirado respecto al puño */tc=0,tl=-1,nueva=false;const rq=new Q4(),gq=new Q4(),gp=new V3();const lib={L:null,R:null},anc={};
  const catm=(o,s)=>{const i=min(4,floor(s)),u=s-i,a=KS[max(0,i-1)],b=KS[i],c=KS[i+1],d=KS[min(5,i+2)],u2=u*u,u3=u2*u;for(let k=0;k<N_;k++){let m0=(c[k]-a[k])*.5,m1=(d[k]-b[k])*.5;if(i===0)m0=0;if(i===1&&0)m0=0;if(i===4)m1=0;o[k]=(2*u3-3*u2+1)*b[k]+(u3-2*u2+u)*m0+(-2*u3+3*u2)*c[k]+(u3-u2)*m1}};
  /** cambia de cosa sin salto: lo que faltaba y lo deprisa que iba se apagan solos */
  const relevo=()=>{for(let k=0;k<N_;k++){dif[k]=act[k]-base[k];dve[k]=cl(vel[k],-9,9)}};
@@ -238,6 +238,10 @@ if(vAr.w>.5)reflectedLight.directDiffuse+=directionalLights[0].color*diffuseColo
  const alcanza=(p,R_=.62)=>{let k=1;for(let i=0;i<24&&hypot(p.x*k-.182,p.y*k+.275,p.z*k+.02)>R_;i++)k*=.955;return p.multiplyScalar(k)};
  /** los gestos del guion. Devuelve qué manos van sueltas; dedos en so.mano */
  const mL=so.mano.L,mR=so.mano.R,manos=(m,ag,ab,pu,ne)=>{m.agarra=ag;m.abierta=ab;m.puno=pu;m.nervio=ne};
+ /** la izquierda al coger el cordón del escudo: hacia dónde los dedos, la palma y el codo (en los ojos, que miran al suelo) */
+ const COR=[[.16,.62,-.77],[.10,-.77,-.62],[-1,-.45,.3]],QQ=new Q4(),WW=new V3();
+ /** agachado se llega más lejos: el hombro va detrás de la mano */
+ const estira=a=>{const m=a.l1+a.l2-.012,h=a.S.distanceTo(a.W);if(h>m)a.S.lerp(a.W,1-m/h)};
  const gesto=(n,u,S,V)=>{const e=ss(0,1,u);
   if(n==='cae'){// se le van los brazos: arriba y afuera, y luego caen
    const k=ss(0,.45,u),b=ss(.45,1,u);pone(libL,mez(0,mez(0,[-.28,-.26,-.40],[-.42,.06,-.46],k),[-.40,-.42,-.30],b).map((x,i)=>x+temb(1)[i]),[-.35,.55,-.7],[.2,-.5,-.8],[-.7,-.6,.3]);pone(libR,mez(0,mez(0,[.26,-.24,-.42],[.44,.10,-.44],k),[.42,-.40,-.32],b).map((x,i)=>x+temb(1)[i]),[.35,.60,-.7],[-.2,-.5,-.8],[.7,-.6,.3]);manos(mL,0,.7,0,.4);manos(mR,0,.7,0,.4);return 3}
@@ -257,8 +261,10 @@ if(vAr.w>.5)reflectedLight.directDiffuse+=directionalLights[0].color*diffuseColo
   if(n==='coge'){// se agacha a por la espada, cierra el puño y la levanta
    const k=ss(0,.32,u),c=ss(.30,.40,u);
    // y la izquierda se mete debajo del escudo, y lo levanta con el antebrazo
-   {const w=ss(.36,.56,u),E_=S.tirado;let q=[-.28,-.44,-.28];if(E_&&w>0){d_.subVectors(V.p,E_.position).setY(0).normalize();bl.copy(E_.position).addScaledVector(d_,lp(.44,.40,ss(.50,.60,u)));bl.y+=lp(.05,-.05,ss(.48,.60,u));bl.applyMatrix4(inv);alcanza(bl,.70);q=mez(0,q,[bl.x,bl.y,bl.z],w)}pone(libL,q,mez(0,[-.1,.1,-1],[-.12,-.42,-.9],w),mez(0,[0,-1,0],[.1,.75,-.65],w),[-1,-.3,.4]);manos(mL,0,.25+.35*w,.15*(1-w),.2)}
-   if(S.tirado&&S.escudo!==false){cog=true;manos(mR,1,0,0,.3);if(tl<0){tl=gt;bajo_=false}return 0}
+   {const w=ss(.34,.54,u),E_=S.tirado,en=ss(.46,.60,u);let q=[-.30,-.46,-.26],F=[-.1,.1,-1],N_=[0,-1,0];
+    if(E_&&w>0){/* el escudo está boca arriba: baja a por el cordón del borde, con la palma hacia abajo, y lo cierra en el puño */gq.copy(o.quaternion).invert().multiply(E_.quaternion);bl.copy(E_.position).applyMatrix4(inv).add(a_.copy(anti).applyQuaternion(gq));bl.addScaledVector(g_.set(0,1,0).transformDirection(inv),.02+.11*(1-en));q=mez(0,q,[bl.x,bl.y,bl.z],w);F=mez(0,F,COR[0],w);N_=mez(0,N_,COR[1],w)}
+    pone(libL,q,F,N_,COR[2]);manos(mL,ss(.52,.61,u),.45*(1-en),.12*en,.2)}
+   if(S.tirado&&S.escudo!==false){cog=true;manos(mR,1,0,0,.3);if(tl<0){tl=gt;releM('L')}return 0}
    if(u>=.40&&S.espada!==false){cog=true;manos(mR,1,0,0,.3);return 1}
    let q=[.05,-.05,-.61];if(barroEsp)alcanza(bl.copy(xi.o.position).applyMatrix4(inv));else if(S.blanco)alcanza(bl.copy(S.blanco).applyMatrix4(inv));if(barroEsp||S.blanco&&bl.z<-.2&&abs(bl.x)<.35&&bl.y<.15)q=[bl.x,bl.y+.02,bl.z+.02];pone(libR,mez(0,[.24,-.38,-.30],q,k),[-.12,.42,-.90],[-.30,-.70,-.62],[1,-.6,.3]);manos(mR,c,.5*(1-c),0,.3);return 3}
   return 0};
@@ -305,15 +311,14 @@ if(vAr.w>.5)reflectedLight.directDiffuse+=directionalLights[0].color*diffuseColo
    const L=A.L,R=A.R,desde=(a)=>{if(a.rel){a.rel=0;a.qant&&(a.dp.copy(a.want).sub(a.W),a.dq.copy(a.Q).invert().premultiply(a.qant));a.k=1}a.k=(a.k||0)*exp(-dt*9);if(a.k>.002){a.W.addScaledVector(a.dp,a.k);q3.identity().slerp(a.dq,a.k);a.Q.premultiply(q3)}(a.want||=new V3()).copy(a.W);(a.qant||=new Q4()).copy(a.Q)};
    // ---- la izquierda: el escudo ----
    {const m=lib.L?(mundo(libL,lib.L.p,lib.L.f,lib.L.n),libL.po.copy(lib.L.codo||d_.set(-.8,-.7,.2)),libL):ml&2||ml&1&&gs==='coge'?libL:null;
-    if(m){suelta(L,m);desde(L);acoda(L,m.po)}
+    if(m){suelta(L,m);desde(L);if(gs==='coge')estira(L);acoda(L,m.po)}
     else{e.set(act[12]+eX[4],act[11]+eX[3],act[13]+eX[5],'YXZ');qs.setFromEuler(e).multiply(YP);const C=c_.set(act[8]+eX[0],act[9]+eX[1],act[10]+eX[2]+le*-.3);if(sinE){C.x-=.05;C.y-=.30}if(S.bajo){C.x-=.14*S.bajo;C.y-=.20*S.bajo}
      /* si no llegas a taparte, el golpe entra por encima del bronce, no a través; si te tapas, el borde sube a buscarlo */if(S.cede){C.y-=.23*S.cede;C.x-=.05*S.cede;C.z+=.04*S.cede}if(S.sube){C.y+=.085*S.sube;C.z-=.015*S.sube}
      const de=gs==='coge'&&tl>=0&&S.tirado?1-ss(.04,.80,gt-tl):0;if(de>0){gp.copy(S.tirado.position).applyMatrix4(inv);gq.copy(o.quaternion).invert().multiply(S.tirado.quaternion);const e_=1-ss(.02,.80,gt-tl);C.lerp(gp,de);qs.slerp(gq,e_)}
      const as=a_.copy(anti).applyQuaternion(qs).add(C),ho=HO.copy(porp).applyQuaternion(qs).add(C);f_.subVectors(as,ho).normalize();b_.set(0,1,0).applyQuaternion(qs);terna(L.Q,b_,d_.copy(f_)).multiply(L.qg).multiply(LAD);L.W.copy(as).sub(g_.copy(L.gr).applyQuaternion(L.Q));if(de>0){es.o.quaternion.copy(L.Q).multiply(LAI).multiply(q3.copy(L.qg).invert()).multiply(q2.copy(QSI));es.o.position.copy(C)}
-     const alza=de>0&&gt-tl<.36;if(alza){// los dedos, por debajo del canto, lo levantan; luego el brazo entra en la abrazadera
-      if(!bajo_){bajo_=true;d_.copy(V.p).sub(S.tirado.position).setY(0).normalize().multiplyScalar(.40);rl.copy(d_).applyQuaternion(q2.copy(S.tirado.quaternion).invert());rl.z=0}
-      libL.p.copy(rl).applyQuaternion(es.o.quaternion).add(C).addScaledVector(d_.set(0,0,1).applyQuaternion(es.o.quaternion),-.045);libL.n.copy(d_);libL.f.copy(rl).applyQuaternion(es.o.quaternion).multiplyScalar(-1).normalize();libL.po.set(-1,-.5,.4);suelta(L,libL);desde(L);acoda(L,libL.po);manos(mL,.35,.45,0,.2)}
-     else{if(bajo_){bajo_=false;releM('L')}desde(L);
+     /* primero cuelga del puño; al subir, el antebrazo entra en la abrazadera */const cu=de>0?1-ss(.12,.50,gt-tl):0;if(de>0){es.o.quaternion.copy(qs);es.o.position.copy(C)}
+     if(cu>0){QQ.copy(L.Q);WW.copy(L.W);const hx=ho.x,hy=ho.y,hz=ho.z;pone(libL,[as.x,as.y,as.z],COR[0],COR[1],COR[2]);suelta(L,libL);L.Q.slerp(QQ,1-cu);L.W.lerp(WW,1-cu);desde(L);const S0=e_.copy(L.S);estira(L);acoda(L,libL.po);/* y el codo, camino de su sitio */const E1=NN.copy(L.E);f_.copy(L.W).sub(d_.set(hx,hy,hz)).normalize();L.E.copy(L.W).addScaledVector(f_,-L.l2).lerp(E1,cu).sub(L.W).setLength(L.l2).add(L.W);a_.subVectors(S0,L.E);L.S.copy(L.E).addScaledVector(a_.normalize(),L.l1)}
+     else{desde(L);
      // el codo cae en el porpax: es el hombro el que se acomoda
      f_.subVectors(L.W,ho).normalize();L.E.copy(L.W).addScaledVector(f_,-L.l2);a_.subVectors(L.S,L.E);L.sube=a_.length()-L.l1;L.S.copy(L.E).addScaledVector(a_.normalize(),L.l1)}
      if(!(de>0)){es.o.quaternion.copy(L.Q).multiply(LAI).multiply(q3.copy(L.qg).invert()).multiply(q2.copy(QSI));es.o.position.copy(L.gr).applyQuaternion(L.Q).add(L.W).sub(a_.copy(anti).applyQuaternion(es.o.quaternion))}}
