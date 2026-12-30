@@ -15,7 +15,7 @@ export const manoNueva=()=>({/** reloj */t:0,/** 0…1: anda · corre · esprint
 export function pide(M,s,dt,{po=0,tope=0,vado=0,agach=false,re=null,gw=0,cansado=0,frio=0,fatiga=0,al=0,ocupa=false}={}){M.t+=dt;const v=hypot(s.vx,s.vz),q=hypot(s.svx??s.vx,s.svz??s.vz),K=t=>1-exp(-dt*t);
  M.anda=cl(v/.9);const c=cl((max(q,v*.8)-1.75)/.7);M.corre+=(c-M.corre)*K(c>M.corre?12:8);M.esp+=(cl((v-3.7)/.9)-M.esp)*K(5);M.agach+=((agach?1:0)-M.agach)*K(5);M.nervio=frio;M.cansa=max(fatiga,cansado*.8);M.tope=tope;M.al=al;M.gesto=s.ges?.nom??null;M.reposo=gw>.1&&re?re:null;
  const g=s.ges&&GESTO[s.ges.nom]?.find(m=>s.ges.t>=m[0]&&s.ges.t<m[1]),ag=max(s.agarra?.L||0,s.agarra?.R||0,s.apoya?.L||0,s.apoya?.R||0);M.ocupa+=((ocupa&&ag<.12?1:0)-M.ocupa)*K(6);
- LA.forEach((l,i)=>{const m=M[l];let p=po,a=0;if(g){p=g[2+i*2];a=g[3+i*2]}else if(!s.ges){a=max(tope,vado*.45)*(1-po);if(gw>.1&&re){const c=re==='frio'?[.15,0]:re==='jarras'?[.30,0]:/^mar/.test(re)?[0,.25]:[0,.2];p=max(p,c[0]*gw);a=max(a,c[1]*gw)}}m.puno=p;m.abre=a;m.fija=0;m.agarra=s.agarra?.[l]||0;m.apoya=s.apoya?.[l]||0})}
+ LA.forEach((l,i)=>{const m=M[l];let p=po,a=0;if(g){p=g[2+i*2];a=g[3+i*2]}else if(!s.ges){a=max(tope,vado*.45)*(1-po);if(gw>.1&&re){const c=re==='frio'?[.15,0]:re==='jarras'?[.30,0]:/^mar/.test(re)?[0,.25]:[0,.2];p=max(p,c[0]*gw);a=max(a,c[1]*gw)}}m.puno=p;m.abre=a;m.fija=s.ges?0:tope*(1-po);/* contra la pared, la muñeca ya la pone gesto.js */m.agarra=s.agarra?.[l]||0;m.apoya=s.apoya?.[l]||0})}
 // ---- cuentas sueltas ----
 const nor=v=>{const l=hypot(v[0],v[1],v[2])||1;return[v[0]/l,v[1]/l,v[2]/l]},dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],cruz=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],men=(a,b,k=1)=>[a[0]-k*b[0],a[1]-k*b[1],a[2]-k*b[2]];
 const dir=(M,i,v)=>[M[i]*v[0]+M[i+1]*v[1]+M[i+2]*v[2],M[i+4]*v[0]+M[i+5]*v[1]+M[i+6]*v[2],M[i+8]*v[0]+M[i+9]*v[1]+M[i+10]*v[2]],pun=(M,i,v)=>[M[i]*v[0]+M[i+1]*v[1]+M[i+2]*v[2]+M[i+3],M[i+4]*v[0]+M[i+5]*v[1]+M[i+6]*v[2]+M[i+7],M[i+8]*v[0]+M[i+9]*v[1]+M[i+10]*v[2]+M[i+11]];
@@ -61,7 +61,7 @@ export function dedos(man,mun,huesos){const h=n=>huesos.indexOf(n),q=new Float64
     const pal=dir(Mz,c.wr,c.pal),tr=dir(Mz,c.wr,c.tr),gr=.30*9.8/280*(1-r*.3);
     dF=tanh((dot(E.x,pal)-gr*pal[1])/.085/.36)*.33;const dL=tanh((dot(E.x,tr)-gr*tr[1])/.085/.17)*.15;
     // a dónde quiere ir sin contar el peso, en grados: doblar hacia la palma, ladear hacia el pulgar, girar la palma hacia atrás
-    let fl=lp(D?1:4,2,an),la=-3,tw=lp(D?5:13,D?12:22,an)+7*fw*an;fl=lp(fl,lp(-13,-7,esp),r);la=lp(la,3,r);tw=lp(tw,lp(9,4,esp)+13*fw,r);fl=lp(fl,-17,I.agach*(1-r));tw=lp(tw,27,I.agach*(1-r));fl=lp(fl,-38,m.gesto?0:I.tope);
+    let fl=lp(D?1:4,2,an),la=-3,tw=lp(D?5:13,D?12:22,an)+7*fw*an;fl=lp(fl,lp(-13,-7,esp),r);la=lp(la,3,r);tw=lp(tw,lp(9,4,esp)+13*fw,r);fl=lp(fl,-17,I.agach*(1-r));tw=lp(tw,27,I.agach*(1-r));
     fl+=(2.4*sin(t*.43+i*2)+1.2*sin(t*.97+i))*(1-an)*(1-r);tw+=3.2*sin(t*.31+i*3)*(1-an)*(1-r);if(ne>.01){fl-=6*ne;fl+=1.5*ne*sin(t*52+i*2)*(.55+.45*sin(t*1.9+i))}if(I.cansa>.05)fl+=3*I.cansa*sin(I.al);
     if(ev){const w=e.ev.t;fl+=ev[2]?.(w)||0;tw+=ev[3]?.(w)||0}
     const su=1-(m.fija||0),y=K(9);E.fl+=(fl*li-E.fl)*y;E.la+=(la*li-E.la)*y;E.tw+=(tw*li-E.tw)*y;let sF=0,sT=0;if(sa){const k=ss(0,.12,sa)*ss(.98,.35,sa);sF=k*.40*sin(sa*27);sT=k*.16*sin(sa*27+.9)}
