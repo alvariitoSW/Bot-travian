@@ -2,7 +2,9 @@
 from lee import *;import pickle
 Z=np.load('persona.npz',allow_pickle=True);F,UV,W,hn,P0=Z['F'],Z['UV'],Z['W'][:13380],list(Z['hu']),Z['P'][:13380];Ca,Co=Z['Ca'],Z['Co'];LAD=2048
 from scipy.spatial import cKDTree
-d,ESP=cKDTree(P0).query(P0*[-1,1,1]);print('espejo mm',(d.max()*1000).round(2))
+import os
+Ps=np.load('persona0.npz',allow_pickle=True)['P'][:13380] if os.path.exists('persona0.npz') else P0# la cara ya no es simétrica: las parejas se buscan en la de antes
+d,ESP=cKDTree(Ps).query(Ps*[-1,1,1]);print('espejo mm',(d.max()*1000).round(2))
 gr=lambda h:'mano' if h.startswith(('wrist','finger','metac')) else 'brazo' if h.startswith(('upperarm','lowerarm','shoulder','clav')) else 'pierna' if h.startswith(('upperleg','lowerleg','pelvis')) else 'pie' if h.startswith(('foot','toe')) else 'cuello' if h.startswith('neck') else 'tronco' if h.startswith(('spine','root','breast')) else 'cara'
 NG=['mano','brazo','pierna','pie','cuello','tronco','cara'];GW=np.stack([W[:,[i for i,h in enumerate(hn) if gr(h)==g]].sum(1) for g in NG],1);G=GW.argmax(1)
 cu=UV.mean(1);cx=P0[F].mean(1);pes=lambda g:GW[F,NG.index(g)].mean(1);H0=(cu[:,1]>.138)&(cu[:,0]<.64)&~((cu[:,0]<.16)&(cu[:,1]>.54)&(cu[:,1]<.64))
@@ -16,7 +18,7 @@ def hondo():# milímetros por dentro del nacimiento del pelo (las mismas cuentas
 bajo_=hondo()[F].min(1)>14
 SEL={'mano':IS==isla(.66,.1),'brazo':TR0&(cx[:,0]>0)&(pes('brazo')+pes('mano')>.45)&(cx[:,0]>.165),'pierna':TR0&(cx[:,0]>0)&(pes('pierna')+pes('pie')>.5)&(cx[:,1]<.90),'pie':IS==isla(.28,.09),
  'cara':CAR&~tira&~bajo_,'nucai':CAR&tira&(cu[:,1]<.483)&(cx[:,1]<1.66),'nucad':CAR&tira&(cu[:,1]>.483)&(cx[:,1]<1.66),'orejas':(IS==isla(.12,.59))|(IS==isla(.045,.59)),'pecho':TR0&(cx[:,1]>1.36)&(np.abs(cx[:,0])<.17)}
-DEN={'mano':3300,'brazo':1750,'pierna':1200,'pie':1700,'cara':2900,'orejas':2300,'nucai':1300,'nucad':1300,'pecho':1300}# texeles por metro
+DEN={'mano':2350,'brazo':1500,'pierna':1150,'pie':1400,'cara':4100,'orejas':2500,'nucai':1500,'nucad':1500,'pecho':1500}# texeles por metro
 def a3(f):return .5*np.linalg.norm(np.cross(P0[f[:,2]]-P0[f[:,0]],P0[f[:,3]]-P0[f[:,1]]),axis=1)
 def a2(u):e,f=u[:,2]-u[:,0],u[:,3]-u[:,1];return abs(e[:,0]*f[:,1]-e[:,1]*f[:,0])/2
 CAJ={};
