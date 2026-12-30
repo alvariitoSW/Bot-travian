@@ -47,8 +47,8 @@ def pierna(D,P,s,tob):
         a_=n1(ra);b_=n1(rb);V=np.cross(a_,b_);c=np.sum(a_*b_,1);K=np.zeros((len(V),3,3));K[:,0,1]=-V[:,2];K[:,0,2]=V[:,1];K[:,1,0]=V[:,2];K[:,1,2]=-V[:,0];K[:,2,0]=-V[:,1];K[:,2,1]=V[:,0];return(np.eye(3)+K+K@K/(1+c)[:,None,None])@D_
     D[:,u]=gira(D[:,u],D[:,u]@(C[l]-C[u]),e-S);D[:,l]=gira(D[:,l],D[:,l]@(C[f]-C[l]),w_-e)
 def pasa(ruta,t0=0,t1=None,suelo=None,pie=None,fps=30,fino=False,recta=None):
-    """fino = brazos por donde se ven y suelo medido en cada pie (los actores vienen con una rodilla torcida de calibrado); recta = extensión de la pierna que apoya (0…1), subiendo la cadera"""
-    b=leer(ruta);nf=len(b['M']);paso=int(round(1/fps/b['dt']));J={n:i for i,n in enumerate(b['nom']) if n!='_fin'}
+    """fino = brazos por donde se ven y suelo medido en cada pie (los actores vienen con una rodilla torcida de calibrado); recta = extensión de la pierna que apoya (0…1, o 'actor' = la suya), subiendo la cadera"""
+    b=leer(ruta);sana(b);nf=len(b['M']);paso=int(round(1/fps/b['dt']));J={n:i for i,n in enumerate(b['nom']) if n!='_fin'}
     R,P=mundo(b,np.arange(nf));R0=R[0];P0=P[0];R=R[1:];P=P[1:]
     si=[J[s] for s in SRC];A=np.zeros((NJ,3,3))
     for i,a in enumerate(ART):
@@ -97,10 +97,12 @@ def pasa(ruta,t0=0,t1=None,suelo=None,pie=None,fps=30,fino=False,recta=None):
         X=fk(D,raiz);LP=np.linalg.norm(C[IX['lowerleg01.L']]-C[IX['upperleg01.L']])+np.linalg.norm(C[IX['foot.L']]-C[IX['lowerleg01.L']]);ap=np.stack([(v[s]<.5)&(tob[s][:,1]<np.percentile(tob[s][:,1],30)+.03) for s in'LR'],1)
         ex=lambda u:np.stack([np.linalg.norm(tob[s]-X[:,IX['upperleg01.'+s]]-[0,u,0],axis=1)/LP for s in'LR'],1)
         if ap.sum()>8:
-            lo,hi=-.05,.12
+            lo,hi=-.05,.12;meta=recta[0]
+            # 'actor' = lo estiradas que las llevaba él: quien frena y se queda de pie acaba con las piernas rectas, no sentado en el aire
+            if meta=='actor':meta=min(.9965,np.percentile(np.stack([np.linalg.norm(P[:,J[S+'Foot']]-P[:,J[S+'UpLeg']],axis=1)/LP for S in('Left','Right')],1)[ap],recta[1]))
             for _ in range(24):
                 m=(lo+hi)/2
-                if np.percentile(ex(m)[ap],recta[1])<recta[0]:lo=m
+                if np.percentile(ex(m)[ap],recta[1])<meta:lo=m
                 else:hi=m
             sube=lo;raiz=raiz+[0,sube,0]
     if fino:
