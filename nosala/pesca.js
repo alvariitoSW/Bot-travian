@@ -20,11 +20,11 @@ export function pesca({M,s,ob,bolsa:B,charca:H,di=()=>{},son=()=>{}}){const{suel
  const F=Array.from({length:NP},(_,i)=>{const a=i*1.3+.4,r=R*(.20+.38*random());return{x:H.x+sin(a)*r,z:H.z+cos(a)*r,y:.24+.05*i,g:random()*6.28,v:.18,fa:random()*9,ve:1,a:random()*6.28,huye:0,ro:0,fl:2+5*random(),br:0,tm:random()*3,vis:1}}),mt=new T.Matrix4(),qt=new T.Quaternion(),eu=new T.Euler(0,0,0,'YXZ'),uno=V(1.42,1.42,1.42);
  const p={F,ys,activa:false,k:0,al:0,man:false,golpe:0,calma:0,blanco:V(H.x,ys,H.z),pilla:null,ev:[],
   /** lo cerca que está del agua, para saber si se puede pescar */borde:()=>hypot(s.x-H.x,s.z-H.z)-R_(s.x,s.z),/** hasta dónde llega el agua hacia (x,z), desde el centro */orilla:R_,
-  cerca(){return!p.activa&&p.borde()<1.25&&F.some(f=>f.vis)},
+  cerca(){return!p.activa&&p.borde()<1.6&&F.some(f=>f.vis)},
   /** el dedo está aquí (−1…1): si hay un pez debajo, se le sigue */apunta(px,py){p.dedo=[px,py];let b=null,m=cam.aspect<1?.075:.06;for(const f of F){if(!f.vis)continue;const q=piel(f).project(cam),w=hypot((q.x-px)*cam.aspect,q.y-py)*.5;if(w<m){m=w;b=f}}p.pez=b},
   entra(){p.dedo=p.pez=null;p.activa=true;p.calma=0;s.agach=false;p.cog=atan2(H.x-s.x,H.z-s.z);p.yaw=null},sale(){p.activa=false;p.man=false},
   mantiene(v){if(!p.activa||p.golpe>0)return false;if(v){p.man=true;p.tm=0;return true}if(p.man){p.man=false;if(p.al>.45){p.golpe=.62;p.dio=0}}return true},
-  arma:()=>B.hay('arpon')};
+  arma:()=>B.hay('arpon'),/** ¿llega el brazo? Si el pez tocado (o todos) están lejos, golpear solo los espanta */lejos(){const al=(p.arma()?1.95:1.30)+.32,d=f=>hypot(f.x-s.x,f.z-s.z);return p.pez?d(p.pez)>al:!F.some(f=>f.vis&&d(f)<al)}};
  // dónde se ve un pez en la piel del agua (el agua lo sube): lo mismo que hace el dibujo
  const piel=f=>{const C=cam.position,Y=ys-f.y*.70,k=(ys-C.y)/min(Y-C.y,-.01);return V(C.x+(f.x-C.x)*k,ys,C.z+(f.z-C.z)*k)};
  // dónde da en el agua el centro de la pantalla (o el dedo), sin pasarse de lo que alcanza
@@ -43,7 +43,7 @@ export function pesca({M,s,ob,bolsa:B,charca:H,di=()=>{},son=()=>{}}){const{suel
    if(ruido&&d<ruido+R*.35&&f.huye<=0&&D<R+2.4){if(f.huye<=0&&random()<.5)son('huyen',.5,f);f.huye=1.2+random();f.a=atan2(dx,dz)+(random()-.5)*1.1;if(random()<.5)onda(f.x,f.z,.45)}
    // su sombra: si les cae encima se apartan, sin prisa
    const u=(dx*so_[0]+dz*so_[1])/lo,w=(dx*so_[1]-dz*so_[0])/lo;if(u>0&&u<la&&abs(w)<.42&&f.huye<=0&&!s.agach&&!p.activa){f.a=f.g+ang(atan2(so_[1]*Math.sign(w||1),-so_[0]*Math.sign(w||1))-f.g)*.6;f.tm=1}
-   f.tm-=f.vis?dt:0;let vm=.16+.07*sin(i*2.1+W.t.value*.5);if(f.huye>0){f.huye-=dt;vm=1.9*ss(0,.8,f.huye)+.2}else if(f.tm<0&&f.vis){f.tm=1.1+2.4*random();const ven=p.calma>1.2&&i<2+min(3,p.calma/2.5);if(ven){f.a=atan2(bx-f.x+(random()-.5)*.5,bz-f.z+(random()-.5)*.5)}else f.a=atan2(H.x-f.x+(random()-.5)*R*1.5,H.z-f.z+(random()-.5)*R*1.5)}
+   f.tm-=f.vis?dt:0;let vm=.16+.07*sin(i*2.1+W.t.value*.5)+(f.ven&&p.calma>1.2&&hypot(f.x-bx,f.z-bz)>.7?.15:0);if(f.huye>0){f.huye-=dt;vm=1.9*ss(0,.8,f.huye)+.2}else if(f.tm<0&&f.vis){f.tm=1.1+2.4*random();const ven=p.calma>1.2&&i<2+min(3,p.calma/2.5);f.ven=ven;if(ven){f.a=atan2(bx-f.x+(random()-.5)*.5,bz-f.z+(random()-.5)*.5)}else f.a=atan2(H.x-f.x+(random()-.5)*R*1.5,H.z-f.z+(random()-.5)*R*1.5)}
    // la pared los devuelve
    const q=hypot(f.x-H.x,f.z-H.z);if(q>R_(f.x,f.z)*.80){const h=atan2(H.x-f.x,H.z-f.z);if(abs(ang(h-f.a))>1.2)f.a=h+ang(f.a-h)*.5}
    const gi=ang(f.a-f.g),mg=(f.huye>0?7:1.5)*dt;f.g+=cl(gi,-mg,mg);f.v+=(vm*(1-.45*min(1,abs(gi)))-f.v)*(1-exp(-dt*(f.huye>0?9:1.6)));f.x+=sin(f.g)*f.v*dt;f.z+=cos(f.g)*f.v*dt;{const q=hypot(f.x-H.x,f.z-H.z),m=R_(f.x,f.z)*.88;if(q>m){f.x=H.x+(f.x-H.x)*m/q;f.z=H.z+(f.z-H.z)*m/q}}f.fa+=dt*(3.2+f.v*13);

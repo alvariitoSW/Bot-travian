@@ -89,12 +89,12 @@ export async function dia(ctx){const{M,lee,so:so_=null,di:di_=()=>{},voz=()=>{},
   const f=fu.delante();if(f&&f.k!=='falta')return f;if(A.cuenco&&!E.bebio&&hypot(A.cuenco[0]-s.x,A.cuenco[1]-s.z)<2.1)return{k:'bebe',x:A.cuenco[0],y:alt(...A.cuenco)+.25,z:A.cuenco[1]};if(pe?.cerca()&&!bo.hay('pez')){const h=A.charca,d=hypot(s.x-h.x,s.z-h.z),r=pe.orilla(s.x,s.z)*.72;return{k:'pesca',x:h.x+(s.x-h.x)/d*r,y:pe.ys+.12,z:h.z+(s.z-h.z)/d*r}}
   if(A.cuenco&&hypot(A.cuenco[0]-s.x,A.cuenco[1]-s.z)<2.1)return{k:'bebe',x:A.cuenco[0],y:alt(...A.cuenco)+.25,z:A.cuenco[1]};return f};
  const coge=q=>{s.agach=false;c.haz('coge',{ritmo:1.2,rumbo:atan2(q.x-s.x,q.z-s.z)});C.cogiendo={t:0,q}};
- const usa=o=>{if(o.k==='coge')coge(o.q);else if(o.k==='bebe'&&!o.ya&&hypot(o.x-s.x,o.z-s.z)>1.62){C.va={x:o.x,z:o.z,t:0,R:1.50,ya:()=>usa({...o,ya:1})};s.agach=false}else if(o.k==='bebe'){C.hace={que:'bebe',t:0,x:o.x,z:o.z};s.encara=atan2(o.x-s.x,o.z-s.z)}else if(o.k==='pesca'){pe.entra();C.ay=null}else fu.toque();return o.k};
+ const usa=o=>{if(o.k==='coge')coge(o.q);else if(o.k==='bebe'&&!o.ya&&hypot(o.x-s.x,o.z-s.z)>1.62){C.va={x:o.x,z:o.z,t:0,R:1.50,ya:()=>usa({...o,ya:1})};s.agach=false}else if(o.k==='bebe'){C.hace={que:'bebe',t:0,x:o.x,z:o.z};s.encara=atan2(o.x-s.x,o.z-s.z)}else if(o.k==='pesca'&&!o.ya&&pe.borde()>.50){C.va={x:A.charca.x,z:A.charca.z,t:0,R:0,ll:()=>pe.borde()<.45,y:pe.ys,ya:()=>pe.cerca()&&usa({k:'pesca',ya:1})};s.agach=false}else if(o.k==='pesca'){pe.entra();C.ay=null}else fu.toque();return o.k};
  // ¿el dedo da en la charca?
  const dedoAgua=(px,py)=>{const h=A.charca,o=CAM.position,d=V(px,py,.5).unproject(CAM).sub(o);if(d.y>-1e-4)return false;const k=(pe.ys-o.y)/d.y;return k>0&&hypot(o.x+d.x*k-h.x,o.z+d.z*k-h.z)<pe.orilla(o.x+d.x*k,o.z+d.z*k)&&hypot(h.x-s.x,h.z-s.z)<14};let agua=false;
  const v3=V(),pant=(x,y,z)=>{v3.set(x,y,z).project(CAM);return v3.z<1?v3:null};
  /** un toque en la pantalla: px,py de −1 a 1 desde el centro. Justo en el centro (ratón o tecla E) es «usar lo que haya» */
- C.toque=(px=0,py=0)=>{if(C.fin)return null;if(mt.abierta)return mt.toque(px,py)?.t||null;if(fu.ocupado)return fu.toque()?.t||null;if(pe?.activa){if(pe.golpe>0||pe.pilla)return'espera';if(px===0&&py===0)pe.dedo=pe.pez=null;else pe.apunta(px,py);if(!pe.man){pe.mantiene(true);C.solo=.42}return'golpe'}if(!libre()){// aún se está levantando: el toque espera un poco, no se pierde
+ C.toque=(px=0,py=0)=>{if(C.fin)return null;if(mt.abierta)return mt.toque(px,py)?.t||null;if(fu.ocupado)return fu.toque()?.t||null;if(pe?.activa){if(pe.golpe>0||pe.pilla)return'espera';pe.apunta(px,py);if(!pe.man&&pe.lejos()){di('Lejos. Quieto, y vendrán.',2200);return'lejos'}if(!pe.man){pe.mantiene(true);C.solo=.42}return'golpe'}if(!libre()){// aún se está levantando: el toque espera un poco, no se pierde
     if(c.ges||C.cogiendo)C.cola={px,py,t:1.3};return null}agua=false;
   const as=CAM.aspect,cen=px===0&&py===0,o=C.delante();if(!cen){// lo que se toca con el dedo, aunque esté a unos pasos: va y lo coge
    let b=null,m=as<1?.10:.085;for(const q of hay()){const d=hypot(q.x-s.x,q.z-s.z);if(d>9)continue;const p=pant(q.x,q.y+.05,q.z);if(!p)continue;const w=hypot((p.x-px)*as,p.y-py)*.5;if(w<m){m=w;b=q}}
@@ -105,7 +105,7 @@ export async function dia(ctx){const{M,lee,so:so_=null,di:di_=()=>{},voz=()=>{},
    const X=c.X,a=pant(c.x+X[18],c.ys+X[19]+.18,c.z+X[20]),ax=a?.x,ay=a?.y,z=pant(c.x,c.ys,c.z);if(a&&z&&!(o&&o.k!=='pesca'&&o.k!=='bebe'&&hypot((pant(o.x,o.y,o.z)?.x-px)*as,v3.y-py)<.18)){pant(c.x,c.ys,c.z);const h=ay-v3.y;if(py<ay+.03&&py>v3.y+(agua||o?.k==='bebe'?h*.55:-.03)&&abs((ax+v3.x)/2-px)*as<max(.05,h*.22)){C.capa();return'capa'}}}
   // el agua, el corro del fuego y el manantial: si está cerca, ya; si no, se acerca él
   if(!cen){
-   if(agua){if(pe.cerca())return usa({k:'pesca'});C.va={x:A.charca.x,z:A.charca.z,t:0,R:0,ll:()=>pe.borde()<.50,y:pe.ys,ya:()=>pe.cerca()&&usa({k:'pesca'})};s.agach=false;return'va'}
+   if(agua){if(pe.cerca())return usa({k:'pesca'});C.va={x:A.charca.x,z:A.charca.z,t:0,R:0,ll:()=>pe.borde()<.50,y:pe.ys,ya:()=>pe.cerca()&&usa({k:'pesca',ya:1})};s.agach=false;return'va'}
    if(hayC){C.va={x:A.cuenco[0],z:A.cuenco[1],t:0,R:1.55,ya:()=>usa({k:'bebe',ya:1,x:A.cuenco[0],z:A.cuenco[1]})};s.agach=false;return'va'}
    if(hayF){C.va={x:fu.x,z:fu.z,t:0,R:1.9,ya:()=>fu.toque()};s.agach=false;return'va'}}
   if(o)return usa(o);return null};
