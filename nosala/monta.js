@@ -1,0 +1,109 @@
+// Montar a Janto: el caballo tiene inercia y voluntad, el soldado va sentado en él, y a pie te espera y viene si le silbas.
+//   const J=crea({M,b,s,cu,cam,so,mirado});   b = bicho(M,lee,'janto',…) · s = caminante (andar.js) · cu = M.soldado() ya vestido · cam = camara() · so = sonido · mirado() = segundos desde que el jugador movió la vista
+//   J.pon(x,z,g)              lo deja suelto ahí
+//   cada cuadro: J.paso(dt,m,niv)   m = lo que da manos.js: {ox,oz,mueve,corre:0|1|2}. Si devuelve true, el soldado lo lleva él: no se llama a s.paso ni a la cámara
+//   J.toque() → true si ha servido (subirse) · J.baja() → true si va montado · J.silba() · J.puede → 'sube' cuando está a mano
+// Las teclas no se miran aquí. Nada de esto conoce capítulos ni partida.
+import {J as H,PA,qmul,qinv,qnor,qrot,qde,slerp} from './cuerpo.js';import {alt as suelo,cl,ss,lp} from './terreno.js';import {Vector3} from 'three';
+const {sin,cos,min,max,abs,hypot,exp,sqrt,PI,atan2}=Math,ang=a=>{a=(a+PI)%(2*PI);return a<0?a+PI:a-PI},N=v=>{const l=hypot(...v)||1;return v.map(a=>a/l)},R=(a,b)=>a.map((v,i)=>v-b[i]),E=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+/** velocidades de Janto, en m/s: paso, trote, galope y carrera */
+export const AIRES={anda:1.35,trota:3.1,galopa:4.7,corre:9.6};
+const LOMO=[0,1.478,-.08],ANCHO=.285,CADERA=.125;   // dónde se sienta, medio grueso del costillar y altura de la cadera sobre el lomo
+// ---------- el cuerpo del soldado, sentado ----------
+/** el cuerpo donde diga el gesto, sin buscar suelo */
+const suelto=(c,y)=>{c.ys=c.y=y;const L=c.L,g=L.slice(0,4),s=sin(c.g),k=cos(c.g);qmul(L,0,[0,sin(c.g/2),0,cos(c.g/2)],0,L,0);c.E.fk(L,c.ox*k+c.oz*s,c.oy,-c.ox*s+c.oz*k,c.G,c.X);for(let i=0;i<4;i++)L[i]=g[i];for(const p of c.pies){p.on=-1;p.ult=null}};
+const PU={L:[.492,1.003,.277],R:[-.491,1.003,.277]};
+/** Sienta al soldado como manda Jenofonte (De equitatione 7.5-7): «no como en una silla, sino como de pie con las piernas abiertas»; el muslo aprieta y la pierna cuelga suelta.
+ *  p = asiento [x,y,z]; c.g = rumbo; todo lo demás en metros desde el asiento: [lado izquierdo, alto, delante]. */
+function sienta(c,p,{cad=[0,0,0],pies=null,rod=null,manos,echa=0,ladea=0,mira=0,cabe=0,rodilla=[.045,-.20,.33],pie=[.02,-.60,.10]}){const C=c.E.C,sn=sin(c.g),cs=cos(c.g),L=c.L,y=p[1]+CADERA;c.x=p[0];c.z=p[2];c.ox=cad[0];c.oy=cad[1];c.oz=cad[2];const M=([a,b,d])=>[a*cs+d*sn,b,-a*sn+d*cs],q=[0,0,0,1],t=[0,0,0,1],re=()=>suelto(c,y);re();
+ const X=j=>[c.X[j*3],c.X[j*3+1]+CADERA,c.X[j*3+2]],gira=(j,de,a)=>{const g=qde(N(de),N(a));qmul(t,0,g,0,c.G,j*4);qinv(q,0,c.G,PA[j]*4);qmul(L,j*4,q,0,t,0);qnor(L,j*4)};
+ const dobla=(n,x,yy,z)=>{const l=hypot(x,yy,z);if(l<1e-4)return;const k=sin(l/2)/l,j=H[n]*4;qmul(t,0,[x*k,yy*k,z*k,cos(l/2)],0,L,j);for(let i=0;i<4;i++)L[j+i]=t[i]};
+ dobla('spine05',echa*.5,mira*.10,-ladea*.5);dobla('spine03',echa*.5,mira*.16,-ladea*.4);dobla('neck01',-echa*.35+cabe*.4,mira*.24,ladea*.4);dobla('head',-echa*.45+cabe*.6,mira*.42,ladea*.35);re();
+ // dos huesos: el punto medio a la distancia justa, hacia donde apunta «po»
+ const dos=(A,F,u,v,po)=>{const D=R(F,A),l=min(hypot(...D),(u+v)*.995),e=N(D),pp=N(po.map((x,i)=>x-e[i]*E(po,e))),x=(u*u-v*v+l*l)/(2*l),h=sqrt(max(0,u*u-x*x));return[A.map((z,i)=>z+e[i]*x+pp[i]*h),A.map((z,i)=>z+e[i]*l)]};
+ for(const[k,m]of[['L',1],['R',-1]]){const a=H['upperleg01.'+k],b=H['lowerleg01.'+k],f=H['foot.'+k],A=X(a),u=hypot(...R(X(b),A)),v=hypot(...R(X(f),X(b)));let F=M(pies?pies[k]:[m*(ANCHO+pie[0]),pie[1],pie[2]]),B;if(pies)[B,F]=dos(A,F,u,v,M(rod[k]));else{const d=N(R(M([m*(ANCHO+rodilla[0]),rodilla[1],rodilla[2]]),A));B=A.map((z,i)=>z+d[i]*u)}
+  gira(a,R(X(b),A),R(B,A));re();gira(b,R(X(f),X(b)),R(F,X(b)));re();const w=[0,0,0];qrot(w,0,c.G,f*4,0,0,1);gira(f,w,M(pies&&pies[k][1]<-1.2?[m*.2,-.1,1]:[m*.28,-.40,1]));re()}   // la punta del pie cae: no hay estribo que la sujete
+ for(const k in manos){const m=k==='L'?1:-1,a=H['upperarm01.'+k],b=H['lowerarm01.'+k],w=H['wrist.'+k],r=[0,0,0],O=M(manos[k]);for(let it=0;it<4;it++){qrot(r,0,c.G,w*4,PU[k][0]-C[w*3],PU[k][1]-C[w*3+1],PU[k][2]-C[w*3+2]);const A=X(a),u=hypot(...R(X(b),A)),v=hypot(...R(X(w),X(b))),[B,F]=dos(A,R(O,r),u,v,M([m*.75,-1,-.55]));gira(a,R(X(b),A),R(B,A));re();gira(b,R(X(w),X(b)),R(F,X(b)));re()}}
+ return y}
+// Subir de un salto, cogido a la crin y sin tocar el lomo con la rodilla (7.1-2). Cada fila: instante, cadera, pie de este lado, pie del otro, mano de la crin, mano de la cruz, cuánto se echa.
+// Está escrito para la izquierda; por la derecha, en espejo. Lo calculó el estudio de la etapa 4: cuando haya uno sacado de una persona grabada, entra aquí.
+const S0=-1.478,SUBE=[[0,[.62,-.51,.06],[.74,S0+.09,.14],[.51,S0+.09,-.08],[.04,.20,.42],[.06,.03,.18],.12],[.22,[.62,-.68,.02],[.74,S0+.09,.14],[.51,S0+.09,-.10],[.04,.20,.42],[.06,.03,.18],.34],[.44,[.47,-.08,.02],[.58,-.95,.02],[.44,-.90,-.26],[.04,.20,.42],[.05,.03,.18],.44],[.62,[.22,.22,-.02],[.40,-.58,.02],[.37,.03,-.72],[.04,.20,.42],[.03,.03,.18],.54],[.76,[.08,.21,-.01],[.35,-.60,.06],[-.20,.19,-.62],[.04,.20,.42],[.01,.03,.20],.44],[.9,[.0,.07,0],[.32,-.61,.10],[-.38,-.34,-.10],[.05,.21,.40],[-.08,.10,.28],.2],[1,[0,0,0],[.305,-.60,.10],[-.305,-.60,.10],[.05,.22,.42],[-.05,.22,.36],0]];
+const pose=(u,l)=>{let i=0;while(i<SUBE.length-2&&u>SUBE[i+1][0])i++;const a=SUBE[i],b=SUBE[i+1];let f=cl((u-a[0])/(b[0]-a[0]));f=f*f*(3-2*f);const m=(p,q)=>p.map((v,k)=>(v+(q[k]-v)*f)*(k?1:l)),P={echa:lp(a[6],b[6],f),cad:m(a[1],b[1])},K=l>0?['L','R']:['R','L'];P.pies={[K[0]]:m(a[2],b[2]),[K[1]]:m(a[3],b[3])};P.rod={[K[0]]:[.25*l,.1,1],[K[1]]:[(u>.5&&u<.95?-.3:-.1)*l,u>.5&&u<.85?-.6:.1,1]};P.manos={[K[0]]:m(a[4],b[4]),[K[1]]:m(a[5],b[5])};return P};
+export const T_SUBE=1.15,T_BAJA=.95;
+export function crea({M,b,s,cu,cam,so=null,mirado=()=>9,ob=M.ob,al=M.alt||suelo}){
+ const c=s.c,A=b.D.ind.a,h={x:0,z:0,g:0,v:0,w:0,ac:0,clip:'quieta',est:'suelto',t:0,fr:null,ges:null,q:4,fase:0},v1=new Vector3(),v2=new Vector3(),ojo=new Vector3();let yo='pie',ty=0,lado=1,niv=-99,pide=0,frenaYa=false,mez=0,TM=.24,La=new Float32Array(c.L.length),Pa=[0,0,0],yl=null,vyl=0,ec=0,ecv=0,man=0,mir=0,ta=0,cw=0,plan=0;
+ // ---- por dónde puede ir un caballo ----
+ const cuesta=(x,z)=>hypot(al(x+.7,z)-al(x-.7,z),al(x,z+.7)-al(x,z-.7))/1.4,o0=ob.ocupa,libre=(x,z)=>!o0.call(ob,x,z,.42)&&!ob.fuera?.(x,z)&&cuesta(x,z)<.85&&niv-al(x,z)<.75;
+ const loc=(x,z)=>{const dx=x-h.x,dz=z-h.z,S=sin(h.g),C=cos(h.g);return[dx*C-dz*S,dx*S+dz*C]},mun=(a,d)=>[h.x+a*cos(h.g)+d*sin(h.g),h.z-a*sin(h.g)+d*cos(h.g)];
+ // el caballo estorba al que va a pie: una cápsula de grupa a pechos
+ const cuerpoEn=(x,z,r)=>{if(yo!=='pie')return false;const[a,d]=loc(x,z),q=cl(d,-.62,.62);return a*a+(d-q)**2<(.36+r)**2};ob.ocupa=(x,z,r=.28)=>o0.call(ob,x,z,r)||cuerpoEn(x,z,r);
+ // su lomo, para que la capa caiga encima de él y no por dentro
+ s.encima=(x,z)=>{if(yo==='pie'||yo==='acerca'||yo==='sube'&&ty<T_SUBE*.6||yo==='baja'&&ty>T_BAJA*.4)return-99;const[a,d]=loc(x,z);if(abs(a)>.36||d<-.92||d>.5)return-99;const e=b.o.rotation;return b.o.position.y+1.475+.055*ss(-.25,-.5,d)-1.05*a*a-.6*max(0,-d-.72)-d*sin(e.x)+.012};
+ const lomo=()=>{b.donde('torax1',LOMO,v1);b.donde('lumbar',LOMO,v2);v1.lerp(v2,.5);return[v1.x,v1.y,v1.z]},rel=(p,h_,q)=>{b.donde(h_,q,v2);const dx=v2.x-p[0],dz=v2.z-p[2],S=sin(h.g),C=cos(h.g);return[dx*C-dz*S,v2.y-p[1],dx*S+dz*C]};
+ // ---- el caballo ----
+ const gesto=(n,x={})=>{h.ges={n,t:0,T:A[n].n/A[n].fps,...x}};
+ /** quiere ir a vo m/s hacia el rumbo ru (o seguir recto si es null) */
+ function anda(dt,vo,ru,brusco=false){
+  if(h.ges){h.ges.t+=dt;if(h.ges.t>=h.ges.T-.02){const q=A[h.ges.n].sale;if(q){h.x+=sin(h.g)*q[1];h.z+=cos(h.g)*q[1];b.pistas.length=0;b.clip=null}h.ges=null;h.clip='quieta'}else{h.v=h.w=0;h.clip=h.ges.n;return}}
+  if(h.fr!==null){h.fr+=dt;if(vo>.3&&h.fr<.12)h.fr=null;else if(h.fr>=A.frena.n/A.frena.fps-.02){const q=A.frena.sale[1];h.x+=sin(h.g)*q;h.z+=cos(h.g)*q;b.pistas.length=0;b.clip=null;h.fr=null;h.v=0;h.clip='quieta'}else{h.v=0;h.w=0;h.clip='frena';return}}
+  let d=ru===null?0:ang(ru-h.g);const v0=h.v;
+  if(vo>0){// mira por delante, y rodea lo que haya
+   const L=1.25+v0*.55,k=[0,.28,-.28,.56,-.56,.9,-.9,1.3,-1.3];let ok=null;const g0=h.g+cl(d,-.7,.7);for(const e of k){const a=g0+e*(plan||1);let bien=true;for(let q=1.1;q<=L&&bien;q+=.45)bien=libre(h.x+sin(a)*q,h.z+cos(a)*q);if(bien){ok=e*(plan||1);break}}
+   if(ok===null){vo=0;brusco=true;if(ru!==null&&abs(d)>.5&&v0<.4)vo=.45}else{if(ok){plan=Math.sign(ok);d=cl(ang(g0+ok-h.g),-1.6,1.6);vo=min(vo,4.7)}else plan=0}
+   // cuesta arriba le cuesta; cuesta abajo se guarda
+   const cu_=(al(h.x+sin(h.g)*1.2,h.z+cos(h.g)*1.2)-al(h.x-sin(h.g)*.8,h.z-cos(h.g)*.8))/2;vo*=1-cl(cu_>0?cu_*.85:-cu_*.7,0,.5);
+   // para girar mucho hay que ir despacio
+   vo*=1-.60*ss(.6,2.3,abs(d));if(abs(d)>2.2&&v0>2.6)vo=min(vo,1.3)}
+  const wm=min(1.7,7.2/max(v0,1)),wo=cl(d*2.6,-wm,wm)*ss(-.05,.5,v0);h.w+=(wo-h.w)*(1-exp(-dt*(v0>4?4.2:5.5)));
+  const sube=v0<1.3?1.9:v0<4.6?2.5:2.1,baja_=brusco?6:v0>5?3.6:2.8;h.v=vo>v0?min(vo,v0+sube*dt):max(vo,v0-baja_*dt);h.ac+=((h.v-v0)/max(dt,1e-3)-h.ac)*(1-exp(-dt*6));
+  // pararse: llega al paso, espera la pisada buena y se planta sin resbalar
+  if(vo<.05&&h.v<AIRES.anda&&v0>.9){h.v=AIRES.anda;const f=b.fase??0,q=A.anda.frena/A.anda.n;if((f-q+1)%1<.25&&(h.f0-q+1)%1>.75||brusco&&!libre(h.x+sin(h.g)*1.35,h.z+cos(h.g)*1.35)){if(libre(h.x+sin(h.g)*1.5,h.z+cos(h.g)*1.5))h.fr=0;else h.v=0}}h.f0=b.fase??0;
+  h.g=ang(h.g+h.w*dt);const nx=h.x+sin(h.g)*h.v*dt,nz=h.z+cos(h.g)*h.v*dt;if(libre(nx+sin(h.g)*.95,nz+cos(h.g)*.95)||!libre(h.x+sin(h.g)*.95,h.z+cos(h.g)*.95)&&vo>0&&!brusco){h.x=nx;h.z=nz}else h.v=0;
+  // el aire que toca, con un poco de pereza para no ir y venir
+  const v=h.v,a=h.clip;h.clip=v<.12?'quieta':a==='corre'?v>5.9?'corre':v>3.5?'galopa':'trota':a==='galopa'?v>6.7?'corre':v>3.6?'galopa':v>1.9?'trota':'anda':a==='trota'?v>4.1?'galopa':v>1.75?'trota':'anda':v>2.05?'trota':'anda'}
+ // ---- pisadas ----
+ const CAS={DI:'casco_L',DD:'casco_R',TI:'casco2_L',TD:'casco2_R'};let fa=0;const pisa=()=>{const a=A[h.clip],f=b.fase??0;if(so&&a.pisa&&h.v>.1&&!h.ges)for(const k in CAS)for(const n of a.pisa[k]||[]){const q=n/a.n,e=(f-fa+1)%1;if((q-fa+1)%1<=e&&e<.5){b.donde(CAS[k],null,v2);so.pon('patas',{x:v2.x,y:v2.y,z:v2.z,vol:lp(.28,.8,ss(1,8,h.v)),tono:lp(1.12,.95,ss(1,8,h.v))*(k[0]==='T'?.95:1.04)})}}fa=f};
+ // ---- a su aire: te mira, pasta, se sacude; si le silbas, viene ----
+ const solo=dt=>{h.t+=dt;const dx=s.x-h.x,dz=s.z-h.z,d=hypot(dx,dz);
+  if(h.est==='viene'){if(h.t<h.oye){anda(dt,0,null);return}const e=max(0,d-2.1);if(d<2.5||h.t>40){h.est='suelto';h.t=0;h.q=9;anda(dt,0,null);return}// llega de lado, no de cara
+   const a=atan2(dx,dz),l=min(1,.9/d)*(ang(h.g-a)>0?1:-1);anda(dt,e>20?9.2:e>8?4.7:e>3?3.1:1.35,a+l*(d>4?1:.6));return}
+  if(h.v>.05||h.fr!==null||h.ges){anda(dt,0,null);if(!h.ges)h.t=0;return}
+  h.clip=h.pas?'pasta':'quieta';if(h.pas&&d<3.2){h.pas=false;h.t=0;h.q=8}if(h.t>h.q){h.t=0;if(h.pas||d<4){h.pas=false;h.q=6+5*Math.random();if(Math.random()<.35)gesto('sacude')}else{h.pas=true;h.q=11+9*Math.random()}}};
+ // ---- lo que ve el que mira: la cabeza de Janto va a donde vas, o a ti ----
+ const dibuja=dt=>{if(b.vi){if(yo==='monta'){const a=h.g+cl(h.w*.9,-.8,.8);ojo.set(h.x+sin(a)*9,al(h.x,h.z)+1.7,h.z+cos(a)*9);b.vi.mira=abs(h.w)>.12?ojo:null}else{const d=hypot(s.x-h.x,s.z-h.z);b.vi.mira=!h.pas&&d<16&&d>.9&&yo==='pie'?ojo.set(s.x,s.y+1.55,s.z):null}}
+  b.pon(dt,h.clip,{x:h.x,z:h.z,y:al(h.x,h.z),g:h.g,v:h.v,funde:h.clip==='frena'?.12:h.ges?.2:h.v>3?.34:.28});pisa()};
+ // pasa de una postura a otra sin salto: guarda la de antes y la deja apagarse
+ const guarda=(T=.24)=>{La.set(c.L);Pa=[c.x,c.ys+c.oy,c.z,c.ox,c.oz,c.g];mez=1;TM=T},mezcla=dt=>{if(mez<=0)return;mez=max(0,mez-dt/TM);const k=mez*mez*(3-2*mez);for(let j=0;j<La.length;j+=4)slerp(c.L,j,c.L,j,La,j,k);const y=c.ys+c.oy,ny=lp(y,Pa[1],k);c.x=lp(c.x,Pa[0],k);c.z=lp(c.z,Pa[2],k);c.ox=lp(c.ox,Pa[3],k);c.oz=lp(c.oz,Pa[4],k);c.g=c.g+ang(Pa[5]-c.g)*k;suelto(c,c.ys+ny-y)};
+ const viste=(dt,p)=>{c.g=c.sg=h.g;mezcla(dt);s.x=c.x;s.z=c.z;s.g=h.g;s.y=p[1]-1.0;s.v=h.v;s.tela?.paso(dt,c);cu.viste(c,s.tela)};
+ // ---- montado: el cuerpo va con el lomo, y lo que sobra lo amortigua ----
+ const jinete=(dt,u=null)=>{c.paso(dt,0,0,h.g);c.g=h.g;const p=lomo();if(yl===null||abs(p[1]-yl)>.4){yl=p[1];vyl=0}const y0=yl;yl+=(p[1]-yl)*(1-exp(-dt*9));const vy=(p[1]-y0)/max(dt,1e-3),ay=cl((vy-vyl)/max(dt,1e-3),-30,30);vyl=vy;
+  // el tronco: adelante al arrancar y al correr, atrás al frenar y cuesta abajo
+  const eo=.03+.16*ss(3.5,9,h.v)+cl(h.ac*.028,-.16,.12)-b.o.rotation.x*-.35-ay*.0018;ecv+=((eo-ec)*70-ecv*12)*dt;ec=cl(ec+ecv*dt,-.35,.5);const mo=yo==='monta'?ss(2.2,5,h.v)*.999+(h.ac>.8?.5:0):1;man+=(cl(mo)-man)*(1-exp(-dt*4));cw+=(h.w-cw)*(1-exp(-dt*5));mir+=(cl(ang(cam.yaw-h.g),-1.1,1.1)*.75-mir)*(1-exp(-dt*4));
+  const I=rel(p,'cuello1',[.055,1.695,.36]),D=rel(p,'cuello1',[-.055,1.69,.30]),mu=[-.20,.045,.25],rest={manos:{L:I,R:D.map((v,i)=>lp(mu[i],v,man))},echa:ec,ladea:cl(cw*(.10+.018*h.v),-.22,.22),mira:mir,cabe:0,cad:[0,cl(yl-p[1],0,.045)*ss(1.8,3,h.v),0]};
+  if(u===null)sienta(c,p,rest);else{const q=pose(u,lado),k=ss(.86,1,u);q.echa=lp(q.echa,ec,k);const K=lado>0?['L','R']:['R','L'];/* la mano de la crin va con la crin */const cr=rel(p,'cuello1',[.05*lado,1.69,.35]);q.manos[K[0]]=cr;q.manos[K[1]]=q.manos[K[1]].map((v,i)=>lp(v,rest.manos[K[1]][i],k));q.mira=mir*k;sienta(c,p,q)}
+  if(cu.mano||u!==null||yo==='monta'){const m=cu.mano=cu.mano||{};m.L={agarra:1,abierta:0};m.R={agarra:u===null?man:1,abierta:u===null?1-man:0}}viste(dt,p)};
+ const camara=dt=>{const q=yo==='monta'?1:yo==='baja'?1-ty/T_BAJA:ty/T_SUBE,k=ss(0,1,cl(q)),co=ss(4.5,9.5,h.v);api.k+=(k-api.k)*(1-exp(-dt*5));api.co+=(co-api.co)*(1-exp(-dt*1.6));if(yo==='monta'&&h.v>.5&&mirado()>1.4){const d=ang(h.g-cam.yaw);cam.yaw+=sin(d)*(abs(d)>2.6?.25:1)*lp(.7,1.5,co)*dt}
+  const d0=api.d0,D=cam.dist;cam.dist=lp(d0,d0+1.35+1.0*api.co,api.k);const yy=al(h.x,h.z);api.y=api.y===null?yy:api.y+(yy-api.y)*(1-exp(-dt*7));cam.pon(dt,{x:h.x+sin(h.g)*.1,z:h.z+cos(h.g)*.1,y:api.y,v:0},niv,lp(1.42,2.08,api.k));cam.dist=D;const f=api.fov??=M.cam.fov,fo=f+9*api.co*api.k;if(abs(M.cam.fov-fo)>.02){M.cam.fov=fo;M.cam.updateProjectionMatrix()}};
+ const cerca=()=>{if(yo!=='pie'||h.v>.3||h.ges&&h.ges.n==='asusta')return false;const[a,d]=loc(s.x,s.z),q=cl(d,-.7,.75);return hypot(a,d-q)<2.1};
+ const api={h,k:0,co:0,d0:cam.dist,y:null,fov:null,/** 'pie', 'acerca', 'sube', 'monta', 'baja' */get yo(){return yo},get montado(){return yo==='monta'},get puede(){return cerca()?'sube':null},get lado(){return lado},lomo,gesto,libre,
+  pon(x,z,g){Object.assign(h,{x,z,g,v:0,w:0,ac:0,clip:'quieta',est:'suelto',t:0,fr:null,ges:null,pas:false});b.pistas.length=0;b.clip=null;yo='pie';dibuja(1/60)},
+  toque(){if(yo==='monta'){return false}if(!cerca())return false;lado=loc(s.x,s.z)[0]>=0?1:-1;yo='acerca';ty=0;ta=0;h.est='suelto';h.pas=false;h.ges=null;api.d0=cam.dist;api.y=null;return true},
+  baja(){if(yo!=='monta')return false;frenaYa=true;return true},
+  silba(){so?.pon('silbo',{x:s.x,y:s.y+1.6,z:s.z});if(yo!=='pie')return false;const d=hypot(s.x-h.x,s.z-h.z);h.est='viene';h.pas=false;h.t=0;h.oye=d>14?1.5:.45;if(h.v<.1){if(d>14){h.ges=null;gesto('relincha',{T:1.5})}else h.ges=null}return true},
+  /** true = del soldado y de la cámara se encarga esto */
+  paso(dt,m={},nivel=-99){niv=nivel;const v=m.mueve??hypot(m.ox||0,m.oz||0)>.05;
+   if(yo==='pie'){solo(dt);dibuja(dt);if(mez>0){/* recién bajado: la postura del salto se apaga encima de la de andar */api.pos?.()}return false}
+   if(yo==='acerca'){ty+=dt;solo(dt);h.v=0;dibuja(dt);const[a,d]=loc(s.x,s.z);let q=[.68*lado,.0];if(abs(d)>.8&&a*lado<.62)q=[.98*lado,cl(d,-1.3,1.3)*.6];const[x,z]=mun(...q),L=hypot(x-s.x,z-s.z),fin=hypot(a-.68*lado,d);
+    // un paso entero no cabe en el último palmo: deja de andar antes, se vuelve hacia la cruz, y lo que falte lo pone el salto
+    if(!ta&&(fin<.26+.24*s.v||ty>2.6))ta=ty;const an_=ta?0:1/max(L,.05);s.encara=ta?h.g:undefined;for(let n=max(1,Math.ceil(dt/.034)),i=0;i<n;i++)s.paso(dt/n,(x-s.x)*an_,(z-s.z)*an_,false,niv);cu.viste(s.c,s.tela);
+    if(ta&&(ty-ta>.55||ty-ta>.2&&s.v<.25&&abs(ang(s.g-h.g))<.6)){s.encara=undefined;guarda(.36);yo='sube';ty=0;yl=null;ec=0;ecv=0;man=1}camS(dt);return true}
+   if(yo==='sube'){ty+=dt;h.v=0;h.clip='quieta';dibuja(dt);jinete(dt,min(1,ty/T_SUBE));if(ty>=T_SUBE){yo='monta';ty=0;pide=0;frenaYa=false}camara(dt);return true}
+   if(yo==='monta'){let vo=0,ru=null,br=false;const g=v?atan2(m.ox,m.oz):0;
+    if(v&&!frenaYa){pide+=dt;const d=ang(g-h.g),c_=+m.corre||0;ru=g;vo=c_===2?AIRES.corre:c_?lp(AIRES.galopa,7.4,ss(1.6,4,pide)):pide>.8||h.v>2?AIRES.trota:AIRES.anda;if(abs(d)>2.35&&h.v>1.5){vo=0;ru=null;br=true}}else pide=0;
+    anda(dt,vo,ru,br||frenaYa);dibuja(dt);jinete(dt);if(frenaYa&&h.v<.05&&h.fr===null){frenaYa=false;for(const l of[1,-1]){const[x,z]=mun(.75*l,0);lado=l;if(!o0.call(ob,x,z,.3)&&!ob.fuera?.(x,z))break}yo='baja';ty=0}camara(dt);return true}
+   // bajar: lo mismo al revés, más deprisa, y cae con las rodillas
+   ty+=dt;h.v=0;h.clip='quieta';dibuja(dt);const u=1-min(1,ty/T_BAJA);jinete(dt,u);camara(dt);if(ty>=T_BAJA){const L=c.L.slice(),q=[c.x+c.ox*cos(h.g)+c.oz*sin(h.g),c.ys+c.oy,c.z-c.ox*sin(h.g)+c.oz*cos(h.g)];const te=s.tela?.olvida;if(s.tela)s.tela.olvida=()=>{};s.pon(q[0],q[2],h.g);if(s.tela)s.tela.olvida=te;yo='pie';h.t=0;h.q=7;h.est='suelto';La.set(L);Pa=[q[0],q[1],q[2],0,0,h.g];mez=1;TM=.30;if(cu.mano)cu.mano.L=cu.mano.R={agarra:0,abierta:.4};M.cam.fov=api.fov??M.cam.fov;M.cam.updateProjectionMatrix();cam.y=api.y+lp(1.42,2.08,api.k)}return true},
+  /** justo después de s.paso y antes de vestir al soldado, los primeros tres décimos tras bajarse */
+  remata(dt){if(yo==='pie'&&mez>0){mez=max(0,mez-dt/TM);const k=mez*mez*(3-2*mez);for(let j=0;j<La.length;j+=4)slerp(c.L,j,c.L,j,La,j,k);const y=c.ys+c.oy;const ys=c.ys;suelto(c,ys+(Pa[1]-y)*k);c.ys=ys+(Pa[1]-y)*k;return true}return false}};
+ const camS=dt=>cam.pon(dt,s,niv,1.42);
+ return api}

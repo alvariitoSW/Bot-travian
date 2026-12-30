@@ -109,5 +109,5 @@ gT=normalize(gT-normal*dot(gT,normal)*.65);gP=pel*${O.raso?'.6':'1.'};gH=${capas
  const capa=conPiel(mt({side:0}),'pelaje-c-'+nombre,tex,{f:viste(true)}),v0=new T.Vector3(),v1=new T.Vector3();let ant=null;
  return{piel,gC,capa,u,tri:con.length/3,max:MAX,
   /** o = grupo de la criatura: de lejos, menos capas; al correr y con viento, el pelo se queda atrás */
-  cuida(o,dt,t){const d=M.cam.position.distanceTo(o.position),k=d<5?1:d<9?.6:d<16?.3:0,N=Math.round(MAX*k);gC.instanceCount=N;capa.visible=N>0&&con.length>0;u.nC.value=max(1,N);u.tp.value=t;
+  cuida(o,dt,t){const d=M.cam.position.distanceTo(o.position),k=O.raso?/* pelo corto de raso: a cuatro pasos ya no se distinguen las capas */(d<3?1:d<4.4?.5:0):d<5?1:d<9?.6:d<16?.3:0,N=Math.round(MAX*k);gC.instanceCount=N;capa.visible=N>0&&con.length>0;u.nC.value=max(1,N);u.tp.value=t;
    if(ant&&dt>1e-4)v0.subVectors(o.position,ant).divideScalar(dt);else v0.set(0,0,0);ant=(ant||new T.Vector3()).copy(o.position);v0.clampLength(0,9).multiplyScalar(-.10);v0.x+=(M.VIE?.[0]||0)*.35;v0.z+=(M.VIE?.[1]||0)*.35;v1.lerp(v0,1-Math.exp(-dt*7));u.vie.value.copy(v1).applyAxisAngle(T.Object3D.DEFAULT_UP,-o.rotation.y)}}}

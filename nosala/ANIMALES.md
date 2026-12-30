@@ -24,7 +24,7 @@ Se cargan igual que siempre: `await bicho(M, lee, 'ibice', {ancho:1.6, alto:1.7,
 | `cocodrilo` | anda corre quieta echado (al sol, boca abierta) muerde herida cae; en el agua, nada flota embosca (salta) gira | 4,5 m |
 | `janto` (el caballo) | anda 1,35 m/s · trota 3,1 · galopa 4,7 · corre 9,6 · frena quieta pasta relincha sacude asusta encabrita `lapida` (llora con la crin en la arena) `frente` (apoya la frente en tu pecho) | 1,5 m a la cruz |
 
-**Janto**: `bicho(M,lee,'janto',{ancho:2.3,alto:3.4,pelaje:true})`. La sombra propia hace falta para que la crin se dé sombra. `b.cr.ra` = fuerza del viento en la crin (1,2 si no se dice). Para pararse, igual que los demás: `anda.frena` y `sale`; `asusta` lo deja 62 cm atrás. La crin son 216 cuerdas de 9 nudos calculadas en el procesador; de cerca, unos 140.000 triángulos, y se aligera sola con la distancia. **Sin medir en un ordenador ni en un móvil de verdad.**
+**Janto**: `bicho(M,lee,'janto',{ancho:2.3,alto:3.4,pelaje:true})`. La sombra propia hace falta para que la crin se dé sombra. `b.cr.ra` = fuerza del viento en la crin (1,2 si no se dice). Para pararse, igual que los demás: `anda.frena` y `sale`; `asusta` lo deja 62 cm atrás. La crin son 216 cuerdas de 9 nudos calculadas en el procesador. **Triángulos:** a la distancia de ir montado (4,4 a 8 m), 75.000 (cuerpo 14.540, crin 60.700) más unos 20.000 de su sombra propia; pegado a la cámara, hasta 300.000; de lejos, 40.000. **Sin medir en un ordenador ni en un móvil de verdad.**
 
 **Sombra del cocodrilo**: es largo; `ancho:2.7, alto:3.2`, o sale cortada en recto. El jabalí, `alto:2`.
 
@@ -36,3 +36,18 @@ De esa costa constan la cabra salvaje, la gacela y el lobo. **Del jabalí no hay
 - La familia de El que llama y el jabalí de Calidón: «Model created with Meshy (https://www.meshy.ai/) – CC BY 4.0 License». Huesos y movimientos, hechos aquí.
 - El cocodrilo y Janto: esculpidos con Meshy (cuenta de pago); huesos, movimientos y piel, hechos aquí.
 - Los demás animales: Fur Loop (github.com/offbyone1/fur-loop), CC0, sobre mallas de Quaternius, CC0. Cuernos de la gacela, pelo y ojos, hechos aquí.
+
+## Manadas de lejos
+`bicho(M,lee,'oveja',{pelaje:true,ligera:700})`: sin capas de pelo, malla resumida y sombra plana. Contando la sombra: gacela 1.076, íbice 1.068, oveja 1.320, cuervo 1.136, jabalí de monte 1.210. Desde unos 8 m no se nota. Con pelo, en cambio: de 52.000 a 59.000 a 3 m, unos 38.000 a 7 m, unos 23.000 a 12 m y 8.400 a 25 m (el cuervo, siempre 8.400).
+
+Movimientos: `quieta`, `mira` (levanta la cabeza y vigila), `come` (pasta), `anda`, `corre` (huir). El cuervo solo tiene `quieta`, `come` y `anda`: **no vuela ni se posa**.
+
+## Montar a Janto (`monta.js`)
+`const J=crea({M,b,s,cu,cam,so,mirado})`. `J.pon(x,z,g)` lo deja suelto. Cada cuadro: `if(!J.paso(dt,mando,niv)){ s.paso(…); J.remata(dt); cu.viste(…); cam.pon(…) }`. `mando` es lo que da `manos.js` (`{ox,oz,mueve,corre:0|1|2}`). Si `paso` devuelve `true`, el soldado **y la cámara** los lleva él: no se llama a nadie más.
+- `J.toque()` subirse (a menos de 2,1 m) · `J.baja()` · `J.silba()` · `J.puede` = `'sube'` si está a mano · `J.yo` = pie, acerca, sube, monta, baja.
+- Velocidades: paso 1,35 · trote 3,1 · galope de 4,7 a 7,4 · carrera 9,6 m/s. Pedir lo contrario frena. Rodea lo que ocupa `ob`, no baja cortados ni entra en más de 75 cm de agua.
+- A pie: estorba como un cuerpo (envuelve `ob.ocupa`), pasta, te mira, y viene si silbas; de lejos, primero relincha.
+- `s.encima(x,z)` es la altura de su grupa: `andar.js` se la da a la capa para que caiga encima.
+- Ejemplo completo y jugable: `monta-prueba.html` (`monta-prueba.js`).
+
+**Para cambiar la subida por una persona grabada:** el caballo está siempre quieto (`quieta`). Al empezar, el soldado está a 0,62 m del eje del caballo, mirando adonde él; pies a 0,74 y 0,51 m, separados 22 cm. Asiento a 1,478 m del suelo (`LOMO`), cadera 12,5 cm por encima. La mano de la crin sigue en cada cuadro al hueso `cuello1`, punto `[.05,1.69,.35]` (por la derecha, x negativa). Dura 1,15 s; bajar, 0,95 s. La tabla es `SUBE`.

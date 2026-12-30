@@ -17,7 +17,7 @@ export function suelo(cala,x,z,{h=-1,t=0,mojado=0}={}){
  const g=ss(.75,1.7,c);if(g<1)return['tierra',m>.35?'campo':'cesped',g,al*g];return m>.35?['cesped','campo',ss(.2,.6,m),al]:['cesped',null,0,al]}
 /** cuánto suena cada paso, de 0 (tumbado) a 1 (esprintando). Lo mismo que oye quien te busca */
 export const fuerza=(v,agach,tumba)=>tumba?.10:agach?.18:v<2?lp(.30,.42,ss(.6,1.6,v)):lp(.62,1,ss(2.6,5,v));
-export function pasos(so,M){const cala=M.lugar==='cala';let hab=0,ant='',t0=0,ap=0;return(x,z,{v=1.4,agach=false,tumba=false,izq=false,h=-1,t=0,mojado=0,suelo:fijo=null,oye=0}={})=>{if(!so)return;const[a,b,k,al]=fijo?[fijo,null,0,0]:suelo(cala,x,z,{h,t,mojado}),f=fuerza(v,agach,tumba),co=v>2.4&&!agach,y=alt(x,z);
+export function pasos(so,M){const cala=M.lugar==='cala';let hab=0,ant='',t0=0,ap=0;const pasto=M.prado?.pasto;return(x,z,{v=1.4,agach=false,tumba=false,izq=false,h=-1,t=0,mojado=0,suelo:fijo=null,oye=0}={})=>{if(!so)return;const[a,b,k,al0]=fijo?[fijo,null,0,0]:suelo(cala,x,z,{h,t,mojado}),al=fijo||!pasto?al0:max(al0,pasto(x,z)),f=fuerza(v,agach,tumba),co=v>2.4&&!agach,y=alt(x,z);
  // lo que no cambia deja de oírse: quince pasos iguales y quedan a la mitad. Al pararse, cambiar de suelo o de marcha, vuelven
  {const k_=a+(agach?'a':co?'c':'p')+(v>4.2?'e':''),T=so.ctx?.currentTime??0;hab=k_!==ant||T-t0>2.2?hab*.35:min(1,hab+1/15);ant=k_;t0=T;ap+=(oye-ap)*.4}
  const pres=lp(.62*(1-.5*hab),1.5,ap);
@@ -25,4 +25,4 @@ export function pasos(so,M){const cala=M.lugar==='cala';let hab=0,ant='',t0=0,ap
  const q=.82+.36*random(),tono=(izq?.985:1.015)*(co?1.03:agach?.95:1),da=(s,g)=>{if(g<.12)return;const c=co&&so.hay('p_'+s+'-corre')?'-corre':'';so.pon('p_'+s+c,{x,y:y+.1,z,vol:f*q*pres*Math.sqrt(g),tono,tapado:(agach||tumba?.34:co?.06:.14)*(1-.5*ap)})};
  if(h>.28&&!fijo)so.pon('vadea',{x,y,z,vol:(.30+.30*f)*(.6+.4*pres)});da(a,b?1-k:1);if(b)da(b,k);
  // las briznas rozan aunque vaya despacio: es lo que se oye al andar agachado
- if(al>.1)so.pon('p_alta',{x,y:y+.4,z,vol:al*(agach?.42:.55+.5*f)*q*(.45+.55*pres),tono:co?1.12:1});return a}}
+ if(al>.1)so.pon('p_alta',{x,y:y+.4,z,vol:al*(tumba?.30:agach?.42:.55+.5*f)*q*(.45+.55*pres),tono:co?1.12:1});return a}}

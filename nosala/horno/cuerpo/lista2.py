@@ -1,4 +1,4 @@
-# Banco de los que acechan (mov2) y gestos sueltos (ges). Se cuece con cuece2.py.
+# Banco de los que acechan (acechan.*, fuera del juego) y gestos sueltos (ges). Se cuece con cuece2.py.
 # captura, desde, hasta (segundos), tipo, y lo que se le hace: r = más deprisa, inc = tronco adelante como poco (grados), fiera = de gatear a manos y pies,
 #   zan = zancada, R = radio de la curva (m), va = arranca/para, vida = postura fija de esa captura + el balanceo de otra
 L2='''
