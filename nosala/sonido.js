@@ -18,8 +18,9 @@ const N = {
 export async function sonido({ lee = async f => (await fetch('datos/' + f)).arrayBuffer(), ctx } = {}) {
   ctx ||= new AudioContext({ latencyHint: 'balanced' }); const fuera = !!ctx.startRendering; // «fuera»: se está grabando, no jugando
   // ---------- muestras ----------
+  const mitad = new OfflineAudioContext(1, 1, 24000); // casi todo se abre a 24000: ocupa la mitad y no pierde nada que se oiga. Los golpes con brillo (s.f), enteros
   const B = {}, banco = async f => { const [j, bin] = await Promise.all([lee(f + '.json'), lee(f + '.bin')]), ind = JSON.parse(new TextDecoder().decode(j)).s;
-  await Promise.all(Object.entries(ind).map(async ([n, s]) => { B[n] = await Promise.all(s.m.map(([p, l]) => ctx.decodeAudioData(bin.slice(p, p + l)))); if (s.lazo) B[n].lazo = s.lazo; if (s.real) { B[n].real = 1; B[n].db = s.db || 0; if (N[n]) N[n] = [N[n][0] + B[n].db, ...N[n].slice(1)] } if (n.startsWith('p_')) N[n] = [-3, 5, 1, 0, .045, 1] })) };
+  await Promise.all(Object.entries(ind).map(async ([n, s]) => { B[n] = await Promise.all(s.m.map(([p, l]) => (s.f ? ctx : mitad).decodeAudioData(bin.slice(p, p + l)))); if (s.lazo) B[n].lazo = s.lazo; if (s.real) { B[n].real = 1; B[n].db = s.db || 0; if (N[n]) N[n] = [N[n][0] + B[n].db, ...N[n].slice(1)] } if (n.startsWith('p_')) N[n] = [-3, 5, 1, 0, .045, 1] })) };
   await Promise.all([banco('son'), banco('pasos').catch(e => console.warn(e))]); // los pasos (pasos.js): se oyen desde el pie, y casi sin perder al alejarse la cámara
   // ---------- mesa de mezclas: fondo + golpes → limitador → tope suave → volumen general ----------
   const G = (v, a) => { const g = ctx.createGain(); g.gain.value = v; if (a) g.connect(a); return g }, F = (tipo, f, a, q = .5) => { const b = ctx.createBiquadFilter(); b.type = tipo; b.frequency.value = f; b.Q.value = q; b.connect(a); return b };

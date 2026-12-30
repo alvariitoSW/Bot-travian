@@ -26,7 +26,9 @@ def mete(n,o,out,pre=''):
     return r
 import soundfile as sf
 for n,o in U.items():o['dur_']=sf.info(f'nuevo/{n}@0.wav').frames/R
-for n,o in juego.items():S[n]=mete(n,o,out)
+for n,o in juego.items():
+    S[n]=mete(n,o,out)
+    if n in 'lena parte muerde conchas chapuz restalla brazada tela_sacude'.split():S[n]['f']=1   # brillo por encima de 11 kHz: se abre entero (los demás, a 24000)
 open(D+'son.bin','wb').write(out);json.dump({'v':2,'s':S},open(D+'son.json','w'),separators=(',',':'))
 print('son',len(bn),'->',len(out),len(S))
 # fabricar: su propio formato [dónde, cuánto, muestras a 24000, colchón]
