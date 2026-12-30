@@ -8,8 +8,8 @@ const tam=(h=ALTO)=>{const a=cl(innerWidth/Math.max(1,innerHeight),.45,2.4),H=Ma
 const INI=[1,9.5,Math.PI];
 export async function carga(){if(M)return;pantalla('carga');await espera();await espera();const[w,h]=tam(),lee=window.NOSALA_LEE||(async f=>(await fetch('datos/'+f)).arrayBuffer());
  M=await crea({canvas:cv,lee,ancho:w,alto:h,sitio:loma({calidad:+(q.get('c')||(movil?.5:.85))}),avisa:p=>$('ll').style.width=p*100+'%'});so_=M.soldado();const mv=JSON.parse(new TextDecoder().decode(await lee('mov.json')));
- s=caminante(banco(mv,await lee('mov.bin'),M.D.ind.huesos),M.ob,{x:INI[0],z:INI[1],g:INI[2],huella:(x,z)=>{so?.pon(s.v>2?'corre':'paso',{vol:M.camino(x,z)<.9?.8:.5,tono:M.camino(x,z)<.9?1:.86})}});cam=camara(M.cam);cam.tapa=(x,z)=>{for(const[a,b,R]of M.arb.pies)if((x-a)**2+(z-b)**2<(R+.22)**2)return true;return false};tam();
- vueltaAlPrincipio();cuadro(0,null);window.NOSALA={M,s,cam,cuadro,entrada,INI};$('ll').style.width='100%';await espera()}
+ s=caminante(banco(mv,await lee('mov.bin'),M.D.ind.huesos),M.ob,{x:INI[0],z:INI[1],g:INI[2],huella:(x,z)=>{window.NOSALA?.oye?.(s.v>2?'corre':'paso',M.camino(x,z)<.9);so?.pon(s.v>2?'corre':'paso',{vol:M.camino(x,z)<.9?.8:.5,tono:M.camino(x,z)<.9?1:.86})}});cam=camara(M.cam);cam.tapa=(x,z)=>{for(const[a,b,R]of M.arb.pies)if((x-a)**2+(z-b)**2<(R+.22)**2)return true;return false};tam();
+ vueltaAlPrincipio();cuadro(0,null);window.NOSALA={M,s,cam,cuadro,entrada,INI,so_};$('ll').style.width='100%';await espera()}
 const vueltaAlPrincipio=()=>{s.pon(...INI);s.c.vie=[2,1.3];for(let i=0;i<50;i++)s.paso(1/50,0,0,false,-99);cam.li=false;cam.yaw=Math.PI-.03;cam.pit=.10;cam.dist=4.1;cam.d=4.1;cam.pon(1/60,s,-99,1.42)};
 // ---------- la llegada: del mar a la hierba, y de la hierba a la espalda del soldado ----------
 const DUR=13;let ruta=null;
@@ -17,7 +17,7 @@ function entrada(t){if(!ruta){cam.li=false;cam.pon(1/60,s,-99,1.42);for(let i=0;
  const u=cl(t/DUR),k=u<.5?2*u*u*lp(1,1,u):1-2*(1-u)**2,p=ruta[0].getPoint(k),m=ruta[1].getPoint(k);p.y=Math.max(p.y,alt(p.x,p.z)+1.3);M.cam.position.copy(p);M.cam.lookAt(m);return u>=1}
 // ---------- un cuadro: anda, viste, mueve la cámara y dibuja. o = {ox,oz,corre} o null durante la llegada ----------
 let tr=0;
-function cuadro(dt,o,t=0){const k=1.6+5.4*M.racha(s.x,s.z);tr+=(k-tr)*(1-Math.exp(-dt*3));s.c.vie=[M.VIE[0]*tr,M.VIE[1]*tr];for(let n=Math.max(1,Math.ceil(dt/.034)),i=0;i<n;i++)s.paso(dt/n,o?o.ox:0,o?o.oz:0,!!o?.corre,-99);so_.viste(s.c,s.tela);if(o)cam.pon(dt,s,-99,1.42);else if(window.NOSALA)entrada(t);M.dibuja(dt,so_.o.position);
+function cuadro(dt,o,t=0){dt=Math.max(dt,1e-3);const k=1.6+5.4*M.racha(s.x,s.z);tr+=(k-tr)*(1-Math.exp(-dt*3));s.c.vie=[M.VIE[0]*tr,M.VIE[1]*tr];for(let n=Math.max(1,Math.ceil(dt/.034)),i=0;i<n;i++)s.paso(dt/n,o?o.ox:0,o?o.oz:0,!!o?.corre,-99);so_.viste(s.c,s.tela);if(o)cam.pon(dt,s,-99,1.42);else if(window.NOSALA)entrada(t);M.dibuja(dt,so_.o.position);
  if(so&&M){const p=M.cam.position,b=M.borde(p.x,p.z);so.oyente(p.x,p.y,p.z,cam.yaw);so.ambiente({fuego:0,dia:1,mar:lp(.52,.12,ss(4,45,b)),viento:cl(.22+.62*(tr-1.6)/5.4),nube:0,tension:0,alba:0})}}
 // ---------- jugar ----------
 const TE={};let vivo=0,vez=0,sigue=false,mira=null,palo=null,raton=0,intro=false;const di=(t,ms=6500)=>{const d=$('dice');clearTimeout(di.r);if(!t){d.classList.remove('ve');return}d.textContent=t;d.classList.add('ve');di.r=setTimeout(()=>d.classList.remove('ve'),ms)};

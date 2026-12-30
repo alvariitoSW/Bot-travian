@@ -13,7 +13,7 @@ export function arbol(az,[X,Z],alt){const r=(a,b)=>a+(b-a)*az(),ES=1.32,Y=alt(X,
   for(let j=0;j<3;j++){const u=r(.55,.88),o=c.getPoint(u),b=a2+r(-1,1),l=r(2.6,5)*ES,f=new V(o.x+Math.cos(b)*l,o.y+r(.9,2.9),o.z+Math.sin(b)*l),m=o.clone().lerp(f,.5);m.y-=.25;tubo(L,cur(o,m,f),6,q=>g*.24*(1-q*.85),5,{ao:q=>luz(q,.05),mec:q=>.12+q*.3})}}
  tubo(L,cur(p(0,0,-1),p(1,.2,2),p(2,.3,5.4)),8,u=>(2.0-.9*u)*ES,12,{sur:.16,ns:6,ao:()=>.42,mec:()=>0});
  // raíces que salen a la tierra
- for(let k=0;k<13;k++){const a=k/13*6.283+r(-.2,.2),l=r(3.2,6.4)*ES,q=f=>{const x=X+Math.cos(a+f*.3)*l*f,z=Z+Math.sin(a+f*.3)*l*f;return new V(x,alt(x,z)+.62*ES*(1-f)**2.2-.10*f,z)};tubo(L,cur(q(.18),q(.45),q(.72),q(1)),8,u=>.40*ES*(1-u*.86),6,{sur:.12,ao:o=>.6,mec:()=>0})}
+ for(let k=0;k<13;k++){const a=k/13*6.283+r(-.2,.2),l=r(3.2,6.4)*ES,q=f=>{const x=X+Math.cos(a+f*.3)*l*f,z=Z+Math.sin(a+f*.3)*l*f;return new V(x,alt(x,z)+.62*ES*(1-f)**2.2-.10*f,z)};tubo(L,cur(q(.02),q(.40),q(.72),q(1)),9,u=>.40*ES*(1-u*.86),6,{sur:.12,ao:o=>.6,mec:()=>0})}
  for(let i=0;i<5;i++)troncos.push([X,Y+.8+i*1.3*ES,Z,1.7*ES]);
  // columnas: ramas que bajaron, tocaron tierra y engordaron
  const puesto=[];for(let i=0;i<400&&puesto.length<30;i++){const[c,g]=ramas[(az()*NR)|0],u=r(.50,.93),o=c.getPoint(u),d=Math.hypot(o.x-X,o.z-Z);if(d<3.6*ES)continue;const x=o.x+r(-.7,.7),z=o.z+r(-.7,.7);if(puesto.some(q=>Math.hypot(q[0]-x,q[1]-z)<1.9)||Math.abs(x-X+1.5)<2.1&&z>Z)continue;const y=alt(x,z),R=r(.10,.22)*(az()<.32?2:1);puesto.push([x,z]);const mi=new V((o.x+x)/2+r(-.18,.18),(o.y+y)/2,(o.z+z)/2+r(-.18,.18));
