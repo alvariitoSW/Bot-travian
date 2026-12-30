@@ -107,7 +107,7 @@ export async function dia(ctx){const{M,lee,so:so_=null,di:di_=()=>{},voz=()=>{},
    agua=pe&&!bo.hay('pez')&&dedoAgua(px,py);if(b&&!(agua&&(m>.04||b.k==='erizo'&&hypot(b.x-s.x,b.z-s.z)>1.3))){if(hypot(b.x-s.x,b.z-s.z)<1.3)coge(b);else{C.va={x:b.x,z:b.z,q:b,t:0,R:s.tumba?1.15:.80};if(!s.tumba)s.agach=false}return'va'}}
   const cerca=(x,y,z)=>{const p=pant(x,y,z);return p&&hypot((p.x-px)*as,p.y-py)*.5<(as<1?.13:.11)&&hypot(x-s.x,z-s.z)<12},hayF=!cen&&!fu.delante()&&(fu.est==='nada'&&bo.hay('haz')||fu.est==='montada'||fu.encendido&&bo.hay('pez'))&&cerca(fu.x,fu.y+.25,fu.z),hayC=!cen&&o?.k!=='bebe'&&A.cuenco&&cerca(A.cuenco[0],alt(...A.cuenco)+.2,A.cuenco[1]);
   if(!cen&&!hayF&&!hayC){
-   const X=c.X,a=pant(c.x+X[18],c.ys+X[19]+.18,c.z+X[20]),ax=a?.x,ay=a?.y,z=pant(c.x,c.ys,c.z);if(a&&z&&!(o&&o.k!=='pesca'&&o.k!=='bebe'&&hypot((pant(o.x,o.y,o.z)?.x-px)*as,v3.y-py)<.18)){pant(c.x,c.ys,c.z);const h=ay-v3.y;if(py<ay+.03&&py>v3.y+(agua||o?.k==='bebe'?h*.55:-.03)&&abs((ax+v3.x)/2-px)*as<max(.05,h*.22)){C.capa();return'capa'}}}
+   const X=c.X,a=pant(c.x+X[18],c.ys+X[19]+.18,c.z+X[20]),ax=a?.x,ay=a?.y,z=pant(c.x,c.ys,c.z);if(a&&z&&!(o&&o.k!=='pesca'&&o.k!=='bebe'&&hypot((pant(o.x,o.y,o.z)?.x-px)*as,v3.y-py)<.18)){pant(c.x,c.ys,c.z);const h=ay-v3.y;if(py<ay+.03&&py>v3.y+(agua||o?.k==='bebe'?h*.55:h*.4)&&abs((ax+v3.x)/2-px)*as<max(.05,h*.18)){C.capa();return'capa'}}}
   // el agua, el corro del fuego y el manantial: si está cerca, ya; si no, se acerca él
   if(!cen){
    if(agua){if(pe.cerca())return usa({k:'pesca'});C.va={x:A.charca.x,z:A.charca.z,t:0,R:0,ll:()=>pe.borde()<.50,y:pe.ys,ya:()=>pe.cerca()&&usa({k:'pesca',ya:1})};s.agach=false;return'va'}
