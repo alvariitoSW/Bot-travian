@@ -1,6 +1,6 @@
 // Copia de piezas/v2/piedra.js (hilo de las islas) para lo que se trepa: el sol va calculado por vértice y el soldado da sombra en la pared.
 // El color de las ruinas y las estatuas: un solo material. Usa la luz, el aire, la roca (roc_n) y el ruido de loma.js.
-export const PIEDRA_V='attribute vec4 aU;attribute float aLuz;varying vec3 w,nn;varying vec4 k;varying float vLuz;void main(){w=position;vLuz=aLuz;nn=normal;k=aU;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}';
+export const PIEDRA_V='attribute vec4 aU;attribute float aLuz;varying vec3 w,nn;varying vec4 k;varying float vLuz;void main(){vec4 q=modelMatrix*vec4(position,1.);w=aU.z>6.5||aU.w>1.005?q.xyz:position;vLuz=aLuz;nn=normalize(mat3(modelMatrix)*normal);k=aU;gl_Position=projectionMatrix*viewMatrix*q;}';
 export const PIEDRA_F=fuego=>`varying vec3 w,nn;varying vec4 k;varying float vLuz;uniform sampler2D tRo;
 // ladrillos o piedras en hiladas: x = junta (0 dentro, 1 junta), y z = hacia dónde cae el canto, w = número de pieza
 vec4 hilada(vec2 q,vec2 t,float des,float ju){float f=floor(q.y/t.y),a=fract(sin(f*17.3)*43.7);q.x+=a*des*t.x;float c=floor(q.x/t.x);vec2 r=vec2(fract(q.x/t.x)*t.x,fract(q.y/t.y)*t.y),d=min(r,t-r);float m=min(d.x,d.y);vec2 g=d.x<d.y?vec2(r.x<t.x*.5?-1.:1.,0.):vec2(0.,r.y<t.y*.5?-1.:1.);return vec4(smoothstep(ju,ju*.25,m),g*smoothstep(ju*2.2,ju*.6,m),fract(sin(c*91.7+f*47.3)*437.5));}
@@ -26,6 +26,8 @@ void main(){vec3 N=normalize(nn);if(!gl_FrontFacing)N=-N;vec3 N0=N;float ds=dist
   c=mix(vec3(.40,.165,.085),vec3(.60,.30,.165),n2)*(.75+.45*n4);float ba=smoothstep(.02,.012,abs(k.y-.72))+smoothstep(.034,.026,abs(k.y-.60));c=mix(c,vec3(.075,.05,.04),clamp(ba,0.,1.)*.8*step(.44,n4+n2*.2));c=mix(c,vec3(.62,.47,.33),smoothstep(.4,.9,N0.y)*.35);N=normalize(N+ta*(n4-.5)*.3);
  }else if(k.z<3.5){c=mix(vec3(.15,.12,.098),vec3(.36,.31,.26),texture2D(tL,vec2(k.x*.35,k.y*4.3)).r)*(.7+.5*n4);N=normalize(N+bi*(texture2D(tL,vec2(k.x*.35,k.y*4.3)).w)*.4);}
  else if(k.z<4.5){c=mix(vec3(.40,.26,.165),vec3(.66,.48,.34),n*.5+n4*.5)*(.40+1.15*a.z);N=normalize(N+(ta*gr.x+bi*gr.y)*.45*ce);}
+ else if(k.z>5.5){ // donde cabe la mano: caliza clara y gastada (7); la floja (6), roja, rajada y sucia
+  float fl=step(k.z,6.5);vec3 a_=mix(vec3(.60,.55,.47),vec3(.80,.75,.66),n2*.5+n4*.5)*(.62+.60*a.z),b_=mix(vec3(.36,.17,.10),vec3(.55,.29,.18),n2*.5+n4*.5)*(.50+.85*a.z);float ra=smoothstep(.055,.0,abs(texture2D(tL,vec2(k.x*1.9,k.y*1.3+w.z)).g-.5));b_=mix(b_,vec3(.05,.03,.025),ra*.9);c=mix(a_,b_,fl);N=normalize(N+(ta*gr.x+bi*gr.y)*.35*ce);}
  else{ // sillares: los bloques grandes de los antiguos, desgastados, con hollín en las juntas y chorretones
   float up=smoothstep(.5,.8,N0.y);vec4 p=hilada(q+vec2((n3-.5)*.022,(n2-.5)*.028),vec2(1.12,.52),1.,.017),l=hilada(w.xz+vec2((n2-.5)*.05),vec2(.9,.7),1.,.026);p=mix(p,l,step(.5,up));
   c=mix(vec3(.315,.262,.205),vec3(.50,.43,.345),p.w*.62+n*.38)*(.60+.68*a.z)*(.86+.28*n4);float ro=smoothstep(.60,.70,n2*.55+n3*.45);c=mix(c,vec3(.36,.27,.19)*(.6+.8*a.z),ro*.5);

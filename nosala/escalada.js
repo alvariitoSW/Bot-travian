@@ -11,16 +11,19 @@ const pasa=(k,d)=>{if(k==='pisada'){if(d.alto)so?.pon('tr_piedra',{x:d.x,y:Y.W.y
  if(k==='agarra'&&!visto.ag)una('ag',movil?'Mueve el pulgar hacia donde quieras llevar la mano. Toca a la derecha para saltar.':'Con W A S D llevas la mano. Espacio, saltar. C, soltarte.',7500);
  else if(k==='hacesalto')una('sal',movil?'No llega con el brazo. Toca a la derecha para saltar.':'No llega con el brazo. Salta con Espacio.',5000);
  else if(k==='cruje')una('cru','Esa piedra está suelta. No te quedes.',3800);
+ else if(k==='viga')una('vig',movil?'Despacio. Si se va hacia un lado, empuja al otro o párate.':'Despacio. Si se va hacia un lado, empuja al otro o párate.',6000);
+ else if(k==='viene'){una('raf','Viene una ráfaga. No muevas las manos hasta que pase.',5500)}
+ else if(k==='resbala')vibra(35);
  else if(k==='nopuede')di('Se le han cansado los brazos. En un saliente descansa.',5000);
  else if(k==='descanso'&&d>0)una('des','Aquí descansa. Si te caes, vuelves a este sitio.',5000);
  else if(k==='baja')una('baj',movil?'Desliza hacia abajo para soltarte.':'Con C te sueltas.',4000)};
 async function carga(){pantalla('carga');await espera();await espera();const T=talla(tarjeta(),movil,innerHeight*devicePixelRatio);F=fuerza(T);F.c=T.calidad;const[w,h]=tam(),ca=+(q.get('c')||T.calidad);M=await crea({canvas:$('c'),lee,ancho:w,alto:h,sitio:loma({calidad:ca}),avisa:p=>$('ll').style.width=p*85+'%'});await espera();Y=await escalada({M,lee,avisa:(k,d)=>pasa(k,d),calidad:ca});M.mando.det=F.det;tam();$('ll').style.width='100%';await espera();window.NOSALA={M,Y,cuadro,F}}
 /** un cuadro: m = mando */
-function cuadro(dt,m){Y.paso(dt,m);const s=Y.s;son?.paso?.(dt,Y.tr,Y.tr.p);ambienta(M,so,cl(M.racha(s.x,s.z)*.8+(Y.W.y-46)/60),{mar:cl(.34-(Y.W.y-46)*.004)});M.dibuja(dt,Y.so.o.position);
+function cuadro(dt,m){t0+=dt;Y.paso(dt,m);const s=Y.s;son?.paso?.(dt,Y.tr,Y.tr.p);ambienta(M,so,cl(M.racha(s.x,s.z)*.8+(Y.W.y-46)/60+Y.tr.racha*.9),{mar:cl(.34-(Y.W.y-46)*.004)});M.dibuja(dt,Y.so.o.position);
  // arriba: el premio es la vista
- if(!fin&&Y.tr.est==='suelo'&&Y.W.y>46+28&&Y.W.apoyo(s.x,s.z,Y.W.y)>6){fin=.001;M.rafaga?.(.25)}if(fin&&fin<9e8){fin+=dt;Y.cam.lejos=Math.min(1,fin/5);if(fin>6.5){fin=1e9;acaba()}}}
-const acaba=()=>{const s=Math.round((performance.now()-t0)/1000);sigue=false;mo.suelta();document.exitPointerLock?.();$('men').hidden=true;$('ft').textContent=`Has tardado ${s>=60?Math.floor(s/60)+' min ':''}${s%60} s${cai?cai===1?' y te has caído una vez':` y te has caído ${cai} veces`:' y no te has caído'}. Desde aquí se ve toda la isla.`;$('fin').hidden=false;$('fq').focus()};
-const nuevo=()=>{Y.empieza();M.rafaga?.(0);fin=0;cai=0;Y.cam.lejos=0;t0=performance.now();$('neg').classList.remove('ve')};
+ if(!fin&&Y.tr.est==='suelo'&&Y.W.y>46+28&&Y.W.apoyo(s.x,s.z,Y.W.y)>6){fin=.001;0}if(fin&&fin<9e8){fin+=dt;Y.cam.lejos=Math.min(1,fin/5);if(fin>6.5){fin=1e9;acaba()}}}
+const acaba=()=>{const s=Math.round(t0);sigue=false;mo.suelta();document.exitPointerLock?.();$('men').hidden=true;$('ft').textContent=`Has tardado ${s>=60?Math.floor(s/60)+' min ':''}${s%60} s${cai?cai===1?' y te has caído una vez':` y te has caído ${cai} veces`:' y no te has caído'}. Desde aquí se ve toda la isla.`;$('fin').hidden=false;$('fq').focus()};
+const nuevo=()=>{Y.empieza();M.rafaga?.(0);fin=0;cai=0;Y.cam.lejos=0;t0=0;$('neg').classList.remove('ve')};
 async function jugar(){if(vivo)return;let ac=null;try{ac=new(window.AudioContext||window.webkitAudioContext)({latencyHint:'balanced'});ac.resume()}catch{}
  try{if(!M)await carga()}catch(e){console.error(e);window.__f=String(e.stack||e);pantalla('inicio');$('fr').textContent='Este navegador no ha podido dibujar la torre.';$('en').hidden=true;return}
  if(ac&&!so)try{so=await sonido({lee,ctx:ac});pie=pasos(so,M);son=await oye(so,lee)}catch(e){console.warn(e)}so?.arranca();pantalla('isla');$('c').focus?.();nuevo();vivo=sigue=true;
