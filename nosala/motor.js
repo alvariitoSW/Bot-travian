@@ -5,7 +5,7 @@ const V=T.Vector3;
 const C=T.ShaderChunk;
 C.fog_pars_vertex='#ifdef USE_FOG\n varying float vFogDepth;varying vec3 vFogW;\n#endif';C.fog_vertex='#ifdef USE_FOG\n vFogDepth=-mvPosition.z;vFogW=(vec4(mvPosition.xyz,0.)*viewMatrix).xyz;\n#endif';
 C.fog_pars_fragment='#ifdef USE_FOG\n varying float vFogDepth;varying vec3 vFogW;uniform float fogDensity;'+NIEBLA+'\n#endif';C.fog_fragment='#ifdef USE_FOG\n float fF=1.-exp(-fogDensity*fogDensity*vFogDepth*vFogDepth);gl_FragColor.rgb=mix(gl_FragColor.rgb,niebla(vFogW),fF);\n#endif';
-const REV=`\n#ifdef TONE_MAPPING\n {vec3 c=gl_FragColor.rgb;float l=dot(c,vec3(.3,.59,.11));c=mix(vec3(l),c,.94);c+=mix(vec3(-.006,.0,.012),vec3(.018,.005,-.016),smoothstep(.15,.75,l));c=mix(c,c*c*(3.-2.*c),.35);vec2 v=gl_FragCoord.xy*uRes-.5;c*=1.-dot(v,v)*.75;c+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.98,78.23)))*43758.5)-.5)*.009;gl_FragColor.rgb=c;}\n#endif`;
+const REV=`\n#ifdef TONE_MAPPING\n {vec3 c=gl_FragColor.rgb;float l=dot(c,vec3(.3,.59,.11));c=mix(vec3(l),c,.94);c+=mix(vec3(-.006,.0,.012),vec3(.018,.005,-.016),smoothstep(.15,.75,l));c=mix(c,c*c*(3.-2.*c),.35);vec2 v=gl_FragCoord.xy*uRes-.5;c*=1.-dot(v,v)*.52;c+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.98,78.23)))*43758.5)-.5)*.009;gl_FragColor.rgb=c;}\n#endif`;
 C.colorspace_fragment+=REV;C.common='uniform vec2 uRes;\n'+C.common;
 // piel: matrices de los huesos en una textura; una fila por postura
 const PIEL_V=`uniform highp sampler2D tH;attribute vec4 aI,aW;\n#ifdef GENTE\nattribute float aF;\n#else\n#define aF 0.\n#endif

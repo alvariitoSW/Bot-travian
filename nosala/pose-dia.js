@@ -26,6 +26,8 @@ export function posesDia(E){const C=E.C,en=j=>[C[j*3],C[j*3+1],C[j*3+2]],G=new F
    // el pecho baja lo que pidan las manos: se prueba hasta que lleguen
    {let ne=(o.pecho||0)+.10*w;if(w>.2||o.agacha){const me=['L','R'].filter(s=>o[s]).map(s=>o[s]);if(me.length){const La=L.slice(0,16);let a=ne;for(;a<1.25;a+=.09){L.set(La);for(const[j,f]of[[1,.42],[2,.33],[3,.25]])pon(L,j,1,0,0,a*f);fk(L,c);if(['L','R'].every(s=>!o[s]||hypot(...mas(o[s],de(MI['b'+s][0]),-1))<.50))break}L.set(La);ne=a}}P.in+=(ne-P.in)*k(6);if(P.in>.002)for(const[j,f]of[[1,.42],[2,.33],[3,.25]])pon(L,j,1,0,0,P.in*f)}
    if(P.ca>.004||P.in>.05){const a=P.ca*.55-P.in*.42;for(const[j,f]of[[4,.3],[5,.3],[6,.4]])pon(L,j,1,0,0,a*f)}
+   // de rodillas también se respira: el pecho sube y baja, los hombros con él, y la cabeza no se queda clavada. Las manos no se mueven: el brazo lo absorbe
+   if(w>.05){P.al=(P.al||0)+dt*1.95;const b=sin(P.al)+.25*sin(P.al*2),z=sin(P.al*.31)+.6*sin(P.al*.47+1.3);pon(L,2,1,0,0,-b*.017*w);pon(L,3,1,0,0,-b*.014*w);pon(L,5,1,0,0,b*.016*w);pon(L,J['clavicle.L'],0,0,1,b*.018*w);pon(L,J['clavicle.R'],0,0,1,-b*.018*w);pon(L,2,0,1,0,z*.012*w);pon(L,6,0,1,0,-z*.030*w)}
    fk(L,c);
    if(w>.001){// las piernas, en su sitio
     const y0=.0;miembro(L,'pL',[.135,.095+y0,.300],[.25,.35,1],w);miembro(L,'pR',[-.115,.205+y0,-.415],[-.10,-.85,1],w);
