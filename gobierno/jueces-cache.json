@@ -1,68 +1,68 @@
 {
  "pausas": {
-  "huella": "52405a02d71b7db8",
+  "huella": "9606e49d8b744b28",
   "ok": true,
-  "fecha": "2026-12-30T17:57:28.855Z"
+  "fecha": "2026-12-30T17:48:46.967Z"
  },
  "encargos": {
-  "huella": "be15086f209a48a8",
+  "huella": "cd379f3b56f463fe",
   "ok": true,
-  "fecha": "2026-12-30T17:57:32.470Z"
+  "fecha": "2026-12-30T17:49:04.152Z"
  },
  "movil": {
-  "huella": "ec045cfde6bd0ddb",
+  "huella": "72943a9db0f593f4",
   "ok": true,
-  "fecha": "2026-12-30T17:57:37.252Z"
+  "fecha": "2026-12-30T17:49:29.371Z"
  },
  "ciudad": {
-  "huella": "a92c9069924b7468",
+  "huella": "8b772989f7531e67",
   "ok": true,
-  "fecha": "2026-12-30T17:57:07.967Z"
+  "fecha": "2026-12-30T17:47:30.579Z"
  },
  "senado": {
-  "huella": "197d61f178f45238",
+  "huella": "b0aa48ef70994ab0",
   "ok": true,
-  "fecha": "2026-12-30T17:57:49.032Z"
+  "fecha": "2026-12-30T17:50:21.526Z"
  },
  "campo": {
-  "huella": "b4da93a05b403524",
+  "huella": "c12d94a6695cf699",
   "ok": true,
-  "fecha": "2026-12-30T17:57:58.911Z"
+  "fecha": "2026-12-30T17:51:02.885Z"
  },
  "guerra": {
-  "huella": "b200fda0e0d24064",
+  "huella": "46c4d68232cdd910",
   "ok": true,
-  "fecha": "2026-12-30T17:57:59.135Z"
+  "fecha": "2026-12-30T17:51:03.734Z"
  },
  "simulador": {
-  "huella": "58fea2155a0e1807",
+  "huella": "892a648f74c03f1a",
   "ok": true,
-  "fecha": "2026-12-30T17:57:14.960Z"
+  "fecha": "2026-12-30T17:47:49.115Z"
  },
  "guerra-juego": {
-  "huella": "d3c24fa29897d9ec",
+  "huella": "92409f255594eeab",
   "ok": true,
-  "fecha": "2026-12-30T17:58:45.543Z"
+  "fecha": "2026-12-30T17:53:56.926Z"
  },
  "fichas": {
-  "huella": "231311991ab2fe5d",
+  "huella": "9cd78dc522888c44",
   "ok": true,
-  "fecha": "2026-12-30T17:58:41.436Z"
+  "fecha": "2026-12-30T17:53:36.039Z"
  },
  "mapa": {
-  "huella": "98bcf14241a6ad91",
+  "huella": "812e0cd450cf05e3",
   "ok": true,
-  "fecha": "2026-12-30T17:58:42.503Z"
+  "fecha": "2026-12-30T17:53:37.718Z"
  },
  "saber": {
-  "huella": "af2e5bb5fd5907eb",
+  "huella": "2c8865ba24bd3d64",
   "ok": true,
-  "fecha": "2026-12-30T17:58:59.646Z"
+  "fecha": "2026-12-30T17:54:53.576Z"
  },
  "sim": {
-  "huella": "d1115a51e29d1c69",
+  "huella": "3057aab4743dcad7",
   "ok": true,
-  "fecha": "2026-12-30T17:58:41.321Z"
+  "fecha": "2026-12-30T17:53:29.800Z"
  },
  "investigador": {
   "huella": "d36857ff0556723d",
@@ -70,14 +70,14 @@
   "fecha": "2026-11-25T15:56:31.025Z"
  },
  "diplomacia": {
-  "huella": "d10cebbbfc59026d",
+  "huella": "be782ef16ea5fc34",
   "ok": true,
-  "fecha": "2026-12-30T17:58:50.967Z"
+  "fecha": "2026-12-30T17:54:18.664Z"
  },
  "sonido-ciudad": {
-  "huella": "314d55f18a107ffe",
+  "huella": "475a3cb52c001289",
   "ok": true,
-  "fecha": "2026-12-30T17:58:59.701Z"
+  "fecha": "2026-12-30T17:54:53.923Z"
  },
  "ajustes": {
   "huella": "8dccbf67aba158ca",
@@ -375,9 +375,9 @@
   "fecha": "2026-12-25T04:24:56.635Z"
  },
  "aspecto": {
-  "huella": "e0313a4539b681b4",
+  "huella": "13169f0ea956c7fd",
   "ok": true,
-  "fecha": "2026-12-30T17:58:59.731Z"
+  "fecha": "2026-12-30T17:54:54.182Z"
  },
  "liga-mitad": {
   "huella": "78d7368d934d2cc4",
@@ -385,9 +385,9 @@
   "fecha": "2026-11-25T16:04:15.444Z"
  },
  "porcentajes": {
-  "huella": "8f89b6ca325a2643",
+  "huella": "199685647fada9e3",
   "ok": true,
-  "fecha": "2026-12-30T17:57:20.348Z"
+  "fecha": "2026-12-30T17:48:08.925Z"
  },
  "area:test/comarca.test.mjs": {
   "huella": "cbc43232cc487707",
@@ -754,9 +754,9 @@
   ]
  },
  "politeia": {
-  "huella": "4429155fe870079b",
+  "huella": "585dc0fa6c09a754",
   "ok": true,
-  "fecha": "2026-12-30T17:57:15.244Z"
+  "fecha": "2026-12-30T17:47:50.511Z"
  },
  "area:test/politeia.test.mjs": {
   "huella": "c601db9a5f835dc6",
@@ -784,14 +784,14 @@
   "fecha": "2026-12-04T10:54:56.651Z"
  },
  "constitucion": {
-  "huella": "f9a6b995c26d4be3",
+  "huella": "adf069c4c8ebb961",
   "ok": true,
-  "fecha": "2026-12-30T17:57:20.387Z"
+  "fecha": "2026-12-30T17:48:09.032Z"
  },
  "ciudad-pc": {
-  "huella": "a8a1e6ea2238d515",
+  "huella": "9d73fe3ad4731055",
   "ok": true,
-  "fecha": "2026-12-30T17:58:54.758Z"
+  "fecha": "2026-12-30T17:54:40.474Z"
  },
  "ordenador": {
   "huella": "d054830728fe2fa9",
@@ -799,53 +799,53 @@
   "fecha": "2026-12-25T04:07:59.277Z"
  },
  "epoca": {
-  "huella": "7a1a31637a09f2f7",
+  "huella": "8d90a42631422930",
   "ok": true,
-  "fecha": "2026-12-30T17:57:53.936Z"
+  "fecha": "2026-12-30T17:50:42.532Z"
  },
  "alejandro": {
-  "huella": "535d33f438882356",
+  "huella": "27784d4572e96960",
   "ok": true,
-  "fecha": "2026-12-30T17:58:37.854Z"
+  "fecha": "2026-12-30T17:53:35.764Z"
  },
  "lustro": {
-  "huella": "a710449c84e72140",
+  "huella": "3b897f287faf33cf",
   "ok": true,
-  "fecha": "2026-12-30T17:59:20.768Z"
+  "fecha": "2026-12-30T17:55:37.598Z"
  },
  "nosala": {
-  "huella": "7c825494a22206fc",
+  "huella": "b47fdd298af2922a",
   "ok": true,
-  "fecha": "2026-12-30T17:58:09.244Z"
+  "fecha": "2026-12-30T17:51:32.091Z"
  },
  "nosala-ciego": {
-  "huella": "8b2cb2134b8a1210",
+  "huella": "ab8df982608f144c",
   "ok": true,
-  "fecha": "2026-12-30T17:58:17.496Z"
+  "fecha": "2026-12-30T17:52:07.627Z"
  },
  "nosala-cosas": {
-  "huella": "5c745e52976985a4",
+  "huella": "bd73889531fb93d1",
   "ok": true,
-  "fecha": "2026-12-30T17:58:21.046Z"
+  "fecha": "2026-12-30T17:52:33.419Z"
  },
  "nosala-fuerza": {
-  "huella": "77c23b58f902680d",
+  "huella": "10b7187cd993e815",
   "ok": true,
-  "fecha": "2026-12-30T17:58:32.123Z"
+  "fecha": "2026-12-30T17:53:14.312Z"
  },
  "nosala-tormenta": {
-  "huella": "06ca1829872af5cc",
+  "huella": "0710ffec0e2e22cd",
   "ok": true,
-  "fecha": "2026-12-30T17:58:31.936Z"
+  "fecha": "2026-12-30T17:53:13.343Z"
  },
  "nosala-pasos": {
-  "huella": "591aaf77a0056bf4",
+  "huella": "815f731e93bf2c4b",
   "ok": true,
-  "fecha": "2026-12-30T17:58:32.089Z"
+  "fecha": "2026-12-30T17:53:14.146Z"
  },
- "nosala-oficio": {
-  "huella": "6718fba4d6c8482c",
+ "nosala-musica": {
+  "huella": "f5b3ea9d14a28345",
   "ok": true,
-  "fecha": "2026-12-30T17:58:24.055Z"
+  "fecha": "2026-12-30T17:53:13.491Z"
  }
 }
