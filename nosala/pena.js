@@ -1,0 +1,32 @@
+// La peña y los cortados: una costra de roca de verdad por encima de las alturas del suelo. Repisas donde la capa es dura, hueco donde es blanda, contrafuertes, grietas que bajan y bloques. Se choca y se anda con las alturas de siempre: la costra sobresale menos de un paso.
+// Sirve para cualquier corte redondo: pon() recorre el terreno desde fuera hacia dentro en cada rumbo y viste lo empinado; en lo llano se mete debajo del suelo, y así no hay junta.
+import * as T from 'three';import {cl,ss,lp,fb} from './terreno.js';
+const {hypot,cos,sin,PI,min,max,abs,floor,round,ceil}=Math,hs=(a,b=0)=>{const s=sin(a*127.1+b*311.7)*43758.5453;return s-floor(s)};
+/** cx, cz: centro · r0, r1: desde dónde y hasta dónde · na: rumbos (múltiplo de 32) · nf: puntos por rumbo (múltiplo de 4, más 1) */
+export function costra({D,As,cx,cz,r0,r1,na,nf,k=1.12,llano=()=>0,semilla=3}){const{alt}=D,W=na+1,P=new Float32Array(W*nf*3),No=new Float32Array(W*nf*3),C=new Uint8Array(W*nf*4),nM=[];
+ // 1 · el perfil de cada rumbo, repartido por lo que de verdad mide la cuesta
+ const inc=(x,z,e=.8)=>[(alt(x-e,z)-alt(x+e,z))/(2*e),(alt(x,z-e)-alt(x,z+e))/(2*e)];
+ for(let a=0;a<=na;a++){const g=(a%na)/na*2*PI,c=cos(g)*k,s=sin(g),Q=[];let L=0,py=0;const n=150;for(let i=0;i<=n;i++){const r=lp(r0,r1,i/n),x=cx+c*r,z=cz+s*r,y=alt(x,z);if(i)L+=max(.35*(r0-r1)/n,abs(y-py)+.25*(r0-r1)/n);Q.push([L,r,y]);py=y}
+  let q=0;for(let f=0;f<nf;f++){const l=L*f/(nf-1);while(q<n-1&&Q[q+1][0]<l)q++;const u=(l-Q[q][0])/max(1e-6,Q[q+1][0]-Q[q][0]),r=lp(Q[q][1],Q[q+1][1],u),x=cx+c*r,z=cz+s*r,o=(f*W+a)*3;P[o]=x;P[o+1]=alt(x,z);P[o+2]=z}}
+ // 2 · cuánto sale cada punto
+ const u0=(x,z,g)=>g/(2*PI)*(r0+r1)*.5*2*PI,sale=(x,y,z,g)=>{const u=g*18+1.7*(fb(x*.05+9,z*.05+y*.03,3)-.45),y1=y+.045*x-.03*z+(As.losa((abs(sin(g))>.7?x:z)*.034+.4,y*.0045,1)-.5)*3,c0=As.capa(y1),dura=.46*ss(.40,.46,c0)+.40*ss(.51,.56,c0)+.34*ss(.61,.66,c0);
+  // contrafuertes grandes, columnas y grietas que las separan
+  const g1=fb(cos(g)*2.2+semilla,sin(g)*2.2+y*.012,3)-.45,cel=u/2.9+.35*sin(y*.21+g*3),i=floor(cel),f=cel-i,an=.10+.16*hs(i,1),gr=ss(an,.02,min(f,1-f))*ss(.30,.62,hs(i+(f>.5?1:0),7)+.35*fb(u*.3,y*.16,2)),blo=hs(floor(cel*1.0),floor(y1/1.35+hs(i,3)))-.5;
+  return .16+dura*1.15+g1*2.1+blo*.42-gr*.95+(fb(u*.9+4,y*.9,3)-.45)*.5};
+ for(let f=0;f<nf;f++)for(let a=0;a<=na;a++){const o=(f*W+a)*3,x=P[o],y=P[o+1],z=P[o+2],g=(a%na)/na*2*PI,[ix,iz]=inc(x,z),m=hypot(ix,iz),ny=1/Math.sqrt(1+m*m),em=ss(.62,1.25,m+(fb(x*.4,z*.4+y*.2,2)-.37)*.7)*(1-llano(x,z,y)),bo=min(ss(0,3,f),ss(nf-1,nf-4,f)),d=lp(-.34,max(.28,sale(x,y,z,g)),em*bo),hx=m>.02?ix/m:cos(g),hz=m>.02?iz/m:sin(g);P[o]=x+hx*max(d,0);P[o+2]=z+hz*max(d,0);P[o+1]=y+min(d,0)+(em>.5?0:0);C[(f*W+a)*4]=255*cl(.55+.45*em*ss(-.2,.9,d))}
+ // 3 · inclinación, rincones (lo hundido respecto a sus vecinos) y sol de cada hora
+ const v=(f,a)=>(cl(f,0,nf-1)*W+(a+na)%na)*3,pt=(i,o)=>[P[i]-P[o],P[i+1]-P[o+1],P[i+2]-P[o+2]];for(let f=0;f<nf;f++)for(let a=0;a<=na;a++){const o=(f*W+a)*3,A=pt(v(f,a+1),v(f,a-1)),B=pt(v(f+1,a),v(f-1,a));let n=[A[1]*B[2]-A[2]*B[1],A[2]*B[0]-A[0]*B[2],A[0]*B[1]-A[1]*B[0]];const l=hypot(...n)||1,s=n[0]*(P[o]-cx)+n[2]*(P[o+2]-cz)+n[1]*9<0?-1:1;/* hacia fuera, también en los voladizos */No[o]=n[0]/l*s;No[o+1]=n[1]/l*s;No[o+2]=n[2]/l*s}
+ for(let f=0;f<nf;f++)for(let a=0;a<=na;a++){const o=(f*W+a)*3;let q=0;for(const[df,da,w]of[[0,2,1],[0,-2,1],[2,0,1],[-2,0,1],[0,5,.7],[0,-5,.7],[4,0,.7],[-4,0,.7]]){const i=v(f+df,a+da),b=pt(i,o),l=hypot(...b)||1;q+=w*max(0,(b[0]*No[o]+b[1]*No[o+1]+b[2]*No[o+2])/l)}C[(f*W+a)*4+1]=255*cl(1-q*.30,.22,1)}
+ const g0=new T.BufferGeometry(),pos=new T.BufferAttribute(P,3),nor=new T.BufferAttribute(No,3),aC=new T.BufferAttribute(C,4,true);
+ // ocho gajos y tres finuras con los mismos puntos: se manda el gajo que se ve, y lejos, uno de cada dos o de cada cuatro
+ const G=8,ga=na/G,gajos=[];for(let q=0;q<G;q++){const L=[1,2,4].map(e=>{const I=[];for(let f=0;f<nf-1;f+=e)for(let a=q*ga;a<(q+1)*ga;a+=e){const p=f*W+a,b=p+e,c=min(nf-1,f+e)*W+a,d=c+e;((f/e+a/e)&1)?I.push(p,b,c,b,d,c):I.push(p,b,d,p,d,c)}const g=new T.BufferGeometry();g.setAttribute('position',pos);g.setAttribute('normal',nor);g.setAttribute('aC',aC);g.setIndex(I);return g}),m=(q+.5)/G*2*PI,b=new T.Box3();for(let f=0;f<nf;f+=2)for(let a=q*ga;a<=(q+1)*ga;a+=2){const o=(f*W+a)*3;b.expandByPoint(new T.Vector3(P[o],P[o+1],P[o+2]))}const s=b.getBoundingSphere(new T.Sphere());for(const g of L)g.boundingSphere=s;gajos.push({L,s,n:[cos(m),sin(m)]})}
+ return{P,No,C,aC,W,nf,gajos,cx,cz}}
+export function pon(X){const{e,cam,D,N,As,pinta,SOL}=X,{alt}=D,[cx,cz]=N.PENA,bajo=X.bajo;
+ const mR=pinta(As.uR,'attribute vec4 aC;varying vec3 w,nn;varying vec4 k;void main(){w=position;nn=normal;k=aC;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}',`varying vec3 w,nn;varying vec4 k;${As.ROCA}void main(){vec3 N=normalize(nn),wx=dFdx(w),wy=dFdy(w);float ds=distance(w,cameraPosition),h;vec3 fa=normalize(cross(wx,wy));if(dot(fa,N)<0.)fa=-fa;N=normalize(mix(N,fa,.45*smoothstep(90.,20.,ds)));
+  vec3 c=roca(w,wx,wy,N,ds,h);float n=texture2D(tL,w.xz*.35+w.y*.2).r,ao=k.y*k.y;c=mix(c,vec3(.30,.245,.085)*(.6+.8*n),smoothstep(.72,.95,nn.y)*smoothstep(.46,.62,n)*.5);
+  float so=k.z*nube(w.xz)*smoothstep(.10,.55,k.y+.35*h);{vec2 d=w.xz-yo.xy;if(dot(d,d)<9.){vec3 q=(mSh*vec4(w,1.)).xyz;q.z-=.001;if(q.z<1.&&q.z>0.&&q.x>0.&&q.x<1.&&q.y>0.&&q.y<1.)so*=.2+.8*texture(tSh,q);}}
+  vec3 o=c*mix(.42,1.,ao)*baña(N,so*.64,ao*k.x);gl_FragColor=vec4(aire(o,w),1.);`,{side:2});
+ const llano=(x,z,y)=>{const t=N.trepa(x,z);return ss(2.3,1.5,t)},Co=costra({D,As,cx,cz,r0:36,r1:3.2,na:bajo?224:288,nf:bajo?81:101,llano}),gs=Co.gajos.map(g=>{const o=new T.Mesh(g.L[0],mR);o.matrixAutoUpdate=false;o.renderOrder=0;e.add(o);return{...g,o}});
+ const v=new T.Vector3();return{Co,gs,
+  /** el sol de cada punto: se mira hacia él por encima de las alturas */hora(){const{P,No,C,W,nf}=Co,h=hypot(SOL.x,SOL.z),ta=SOL.y/h,ux=SOL.x/h,uz=SOL.z/h;for(let i=0;i<W*nf;i++){const x=P[i*3]+No[i*3]*.5,y=P[i*3+1]+.25,z=P[i*3+2]+No[i*3+2]*.5;let q=9;for(let d=.8;d<130&&q>-.12;d+=.5+d*.09)q=min(q,ta+(y-alt(x+ux*d,z+uz*d))/d);C[i*4+2]=255*cl(.5+q*7,0,1)}Co.aC.needsUpdate=true},
+  paso(){const c=cam.position;for(const g of gs){const d=c.distanceTo(g.s.center)-g.s.radius,f=(c.x-cx)*g.n[0]+(c.z-cz)*g.n[1];/* los gajos de la otra cara no se ven */g.o.visible=f>-9||hypot(c.x-cx,c.z-cz)<14;g.o.geometry=g.L[d<(bajo?16:26)?0:d<(bajo?75:120)?1:2]}}}}

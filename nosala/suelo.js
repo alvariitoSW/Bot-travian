@@ -17,7 +17,7 @@ export async function abreIsla(buf){const b=new Uint8Array(buf),L=new DataView(b
   anda(x,z){const i=round((x-X0)/RES),j=round((z-Z0)/RES);return i>=0&&j>=0&&i<N&&j<N&&anda[j*N+i]===1},
   pisa(x,z){const y=D.alt(x,z);if(y<.02)return'agua';const i=cl(round(x-X0),0,M-1),j=cl(round(z-Z0),0,M-1),s=I.suelos[pis[j*M+i]];return D.camino(x,z)<1.1&&/hierba/.test(s)?'tierra':/^hierba/.test(s)?D.hierba(x,z)>.35?'hierba_alta':'hierba':s},
   /** metros de muro que asoman (0 si la ciudad no se ve todavía) */
-  ruina(x,z){if(!D.ciudad)return 0;const i=round((x-cx)/RES),j=round((z-cz)/RES);return i<0||j<0||i>=cw||j>=ch?0:rui[j*cw+i]/20}};return D}
+  ruina:(x,z)=>D.ciudad?D.muros(x,z):0,/* lo que asoma, se vea ya o no */muros(x,z){const i=round((x-cx)/RES),j=round((z-cz)/RES);return i<0||j<0||i>=cw||j>=ch?0:rui[j*cw+i]/20}};return D}
 // ---------- a partir de aquí, el dibujo ----------
 /** las texturas del suelo y su trozo de GLSL. mapa(P) da (altura, hierba, camino, sol), igual que en loma.js; nor(P), la inclinación. sol: hacia dónde está, para la sombra de las paredes */
 export function mapas(T,D,{sol=null}={}){const{N,M,A,X0,Z0,RES}=D,tx=(d,n,f,t,mip=false)=>{const q=new T.DataTexture(d,n,n,f,t);q.magFilter=T.LinearFilter;q.minFilter=mip?T.LinearMipmapLinearFilter:T.LinearFilter;q.generateMipmaps=mip;q.needsUpdate=true;return q};
@@ -35,6 +35,8 @@ float altF(vec2 P){vec2 q=clamp((P-O0)*${f(1/RES)},0.,${N-1}.-.001);ivec2 i=ivec
 vec2 uvN(vec2 P){return(P-O0)*${f(1/(N*RES))}+${(.5/N).toFixed(8)};}vec2 uvC(vec2 P){return(P-O0)*${f(1/M)}+${(.5/M).toFixed(8)};}
 float ola(vec2 P){return smoothstep(0.,7.,kC.z-distance(P,kC.xy));}
 vec4 mapa(vec2 P){vec4 n=textureLod(tN,uvN(P),0.),c=textureLod(tC,uvC(P),0.);return vec4(altF(P),mix(n.b*2.125-1.,c.g*2.125-1.,ola(P)),smoothstep(1.05,2.3,n.a*3.1875),c.r);}
+// lo mismo visto desde un punto de la pantalla, sin aguas de lejos: inclinación y (hierba, camino, arena, piedras). Es lo que pide aspecto.js
+void terr(vec2 P,out vec3 N,out vec4 M){vec4 n=texture2D(tN,uvN(P)),c=texture2D(tC,uvC(P));N.xz=(n.xy*255.-128.)/127.;N.y=sqrt(max(.02,1.-dot(N.xz,N.xz)));M=vec4(mix(n.b*2.125-1.,c.g*2.125-1.,ola(P)),smoothstep(1.05,2.3,n.a*3.1875),c.b,c.a);}
 `;return{un,glsl,tA,tN,tC,B,m,bytes:N*N*4+N*N*4*4/3+M*M*4*4/3}}
 /** lo que el vértice del suelo tiene que hacer: pide «attribute vec4 no» (x, z, lado, nivel) y el uniforme uR (hasta dónde llega el nivel fino), y da el punto en el mundo */
 export const CUADROS=16,suelo_v=`attribute vec4 no;uniform float uR;vec3 punto(){float K=${CUADROS}.;vec2 g=position.xz;float d=distance(no.xy+g*no.z,cameraPosition.xz),r=uR*exp2(no.w),k=clamp((d-r*.9)/(r*.09),0.,1.);g-=fract(g*K*.5)*2./K*k;vec2 P=no.xy+g*no.z;return vec3(P.x,altF(P),P.y);}`;
