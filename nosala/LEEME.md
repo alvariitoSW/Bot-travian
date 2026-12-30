@@ -21,9 +21,15 @@ La prueba (`test/nosala.test.mjs`) medía al soldado antiguo, que arrancaba y pa
 el paso que le falta: ahora se mide lo que tarda en responder y cuántos metros se pasa. Lo demás se exige igual o más.
 
 ## Movimientos
-`bancoDe` (`mov.js`) junta cuatro bancos: `mov.*` (andar, correr, girar; `cuece.py` + `lista.py`), `mov2.*` (parado, agachado, derrengado y gestos de
-reposo; `cuece3.py` + `lista3.py`), `esp.*` (esprintar; `esprinta.py`) y los gestos que se pidan de `ges.*` (`cuece2.py` + `lista2.py`). `estilo.py`
-pone a todos los actores los mismos brazos sueltos y la cabeza quieta. Los guiones se lanzan desde una carpeta que tenga las capturas en `bvh/`.
+`bancoDe` (`mov.js`) junta cuatro bancos: `mov.*` (andar y girar, `cuece.py` + `lista.py`; correr, `corre.py`), `mov2.*` (parado, agachado, derrengado y
+gestos de reposo; `cuece3.py` + `lista3.py`), `esp.*` (esprintar; también `corre.py`) y los gestos que se pidan de `ges.*` (`cuece2.py` + `lista2.py`).
+Los guiones se lanzan desde una carpeta que tenga las capturas en `bvh/`, y en este orden: primero `cuece.py salida/`, que hace `mov.*` sin las carreras;
+después `corre.py salida/`, que se las añade y hace `esp.*`.
+`estilo.py` pone a todos los actores los mismos brazos sueltos y la cabeza quieta, **menos corriendo**: ahí los brazos son los del actor. Ponerle una
+postura encima era lo que le hacía correr como un muñeco (abría el codo por delante, con la mano tendida). Casi todo lo corre el mismo hombre, el
+sujeto 104: arranca, trota, esprinta y para. A los demás solo se les acerca la media de los brazos a la suya. Las vueltas de correr son zancadas
+dobles que se muerden la cola: cinco suyas distintas, rectas y en curva, más otras para cuando va sin aliento; cada una vale también en espejo.
+En `mov.json` y `esp.json` un clip puede llevar dos datos más al final: `1` si ya viene con los hombros en su sitio, y cuánto se le evita (0 = nada).
 Al cargar, el juego deja las clavículas como en la malla: cada actor encogía los hombros lo suyo, siempre igual.
 
 Tipos de captura: `q` parado · `a` andar · `c` correr · `e` esprintar · `g` girar en el sitio · `s` agachado andando · `k` agachado quieto · `d` derrengado ·
@@ -37,7 +43,7 @@ Lo que otros archivos pueden tocar en el caminante `s` (y en su cuerpo `s.c`):
 ## Créditos
 - Soldado: hecho con Meshy, CC BY 4.0. Sus movimientos son de actores: CMU Graphics Lab Motion Capture Database
   (mocap.cs.cmu.edu; creada con fondos de la NSF, EIA-0196217), en la versión BVH de B. Hahne. Uso libre, también comercial, salvo revender
-  las capturas. Sujetos 08, 16, 35, 38, 69, 77, 82, 91, 104, 127, 128, 137 y 143; esprintar, 78, 127 y 143;
+  las capturas. Sujetos 08, 09, 16, 35, 38, 69, 77, 82, 91, 104, 127, 128, 137 y 143 (correr, sobre todo el 104; esprintar, solo él);
   parado, agachado, arrancar, derrengado y gestos de reposo, 16, 40, 62, 80, 81, 105, 136, 139 y 140. Sacudirse la arena está hecho a mano.
 - Figuras de la noche: andar, CMU; reposo, Quaternius, CC0.
 - Agacharse, coger, tirar, sentarse, caer y levantarse: actores de la CMU (sentarse 114_16 y 82_05; levantarse 140_03).
