@@ -93,7 +93,7 @@ mu.pon(cuerda([62,69,74,76],k-ho-2.5,2.5,.8,1800),ho+2.6,-8);mu.pon(agudo(86,k-h
 ma=e['ma'];mu.pon(sube(1.8,1.),k-1.8,-4);mu.pon(gong(38,8,.9,.5),k-.1,-1)
 mu.pon(cuerda([38,50,57,62,66,69],ma-k+.4,1.1,.25,2600),k,0);mu.pon(chelo([(62,1.6),(64,1.),(66,1.6),(69,3.)],.9),k+.2,-5);mu.pon(sub(26,ma-k,.6,.2,1.),k,-2);amb('viento1',k,ma,-3,.4,.1)
 # ============ 10. volver ============
-ti=e['ti'];amb('orilla3',ma+.1,ti,-1,1.,.05);amb('viento1',ma,ti,-6,1,.05)
+ti=e['ti'];amb('orilla3',ma+.1,e['bl'],-1,1.,.6);amb('viento1',ma,e['bl'],-6,1,.8)
 mu.pon(chelo([(50,2.2),(57,1.6),(60,1.6),(62,2.6),(57,1.8),(53,2.0),(50,3.)][:max(3,int((ti-ma)/1.9))],.9),ma+.6,-5)
 # ============ 11. título y coletilla ============
 z=e['st'];mu.pon(gong(26,8,1.4,.03),ti,3);mu.pon(golpe(1.3,5),ti,2);mu.pon(cuerda([38,50,57,62,64,69],z-ti-.5,.2,2.4,2400),ti,1);mu.pon(cuerda([26,38],z-ti-.5,.2,2.4,900),ti,2)

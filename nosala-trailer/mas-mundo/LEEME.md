@@ -5,3 +5,6 @@ Guion elegido por el usuario: lo cuenta Aristóteles. Orden: vasija (el alumno) 
 - `montaje/`: `edl6.py` (tomas y tiempos), `hazson6.py` (música y efectos), `monta6.py` (une todo).
 - `titulo/`: título y créditos.
 El hambriento y el rey todavía no salen en el juego: son escenas preparadas con su motor. Voces sintéticas (VoxCPM2 con ajuste castellano de Z3NN001, Apache 2.0).
+
+Regla del usuario (30/12, 16:24): los vídeos no siguen un guion cerrado; se improvisa sobre un guion base. Las improvisaciones están en `rodaje/impro.py` y las tomas elegidas en `montaje/voces6.py`.
+Trampa: al rodar el alba a saltos, la partida lanza los créditos y se queda en negro; `alba2.js` los apaga.

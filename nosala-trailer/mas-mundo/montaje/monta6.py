@@ -26,5 +26,5 @@ for n,f,a,d,ex in C:
     if ex.get('carta'):ent+=['-loop','1','-framerate','24','-t','8','-i','/home/user/t/tit/carta6.png'];q=ex['carta'];fc=['-filter_complex',f'[0:v]{v}[a];[1:v]fade=in:st={q}:d=0.7:alpha=1,fade=out:st={q+2.4}:d=0.7:alpha=1[b];[a][b]overlay=0:0:shortest=0,trim=end_frame={d},format=yuv420p']
     sp.run(['ffmpeg','-v','error','-y',*ent,*fc,'-r','24','-c:v','libx264','-preset','veryfast','-crf','12' if lento else '24',s],check=True);open(kf,'w').write(key);L.append(f"file '{s}'")
 open(D+'l.txt','w').write('\n'.join(L))
-sp.run(['ffmpeg','-v','error','-y','-f','concat','-safe','0','-i',D+'l.txt','-i',MEZ,'-map','0:v','-map','1:a','-c:v','libx264','-preset','fast' if lento else 'ultrafast','-crf','20' if lento else '27','-maxrate','10M','-bufsize','20M','-pix_fmt','yuv420p','-c:a','aac','-b:a','256k','-movflags','+faststart','-shortest',o],check=True)
+sp.run(['ffmpeg','-v','error','-y','-f','concat','-safe','0','-i',D+'l.txt','-i',MEZ,'-map','0:v','-map','1:a',*(['-c:v','libx264','-preset','fast','-crf','20','-maxrate','10M','-bufsize','20M','-pix_fmt','yuv420p'] if lento else ['-c:v','copy']),'-c:a','aac','-b:a','256k','-movflags','+faststart','-shortest',o],check=True)
 print(sp.run(['ffprobe','-v','error','-show_entries','format=duration,size','-of','csv=p=0',o],capture_output=True,text=True).stdout,TOT)
