@@ -8,7 +8,7 @@ let foto=null;const hebras=()=>{if(foto)return foto;const W=512,H=1024,c=documen
  const t=new T.CanvasTexture(c);t.flipY=false;t.premultiplyAlpha=true;t.anisotropy=8;t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;return foto=t};
 /** b = la criatura (bicho); C = D.ind.crin; col = [raíz, punta] */
 export function crina(M,b,C,{col=[[.115,.074,.040],[.29,.226,.143]],movil=M.movil,alma=1}={}){const K=9,S=C.m.length,Mz=b.Mz,W=M.W,P=new Float32Array(S*K*3),A=new Float32Array(S*K*3),TR=[0,.045,.065,.095,.13,.155,.165,.170,.175],AC=TR.map((_,i)=>TR.slice(0,i+1).reduce((a,b)=>a+b)),L=C.m.map(m=>m.l),D=new Float32Array((K+1)*S*4),tex=new T.DataTexture(D,K+1,S,T.RGBAFormat,T.FloatType);tex.needsUpdate=true;
- let q=3;const az=()=>(q=(q*16807)%2147483647)/2147483647,fa=C.m.map((m,s)=>[s*.075+az()*.7,s*.11+2+az()*.9,.8+.4*az()])   // los vecinos se mueven casi a la vez, como una ola
+ let q=3;const az=()=>(q=(q*16807)%2147483647)/2147483647,fa=C.m.map((m,s)=>[s*.075+az()*.7,s*.11+2+az()*.9,.62+.76*az()])   // los vecinos se mueven casi a la vez, como una ola
   ,CC=[0,1,2].flatMap(q=>C.c[q].map(c=>({...c,q})));
  // ---- las cintas ----
  const nT=movil?9:17,G=[],I=[];for(let k=0;k<(movil?8:24);k++)C.m.forEach((m,s)=>{const t=TIPOS[m.q],n=t.n;if(k<n){const v=G.length/8,e=k/n,u=[az()*2-1,az()*2-1,az(),floorA(az()*4)];for(let i=0;i<=nT;i++)for(const l of[-1,1])G.push(s,i/nT,l,m.q,...u);for(let i=0;i<nT;i++){const a=v+i*2;I.push(a,a+2,a+1,a+1,a+2,a+3)}}});function floorA(x){return Math.floor(x)}
@@ -43,12 +43,12 @@ float az=he.r;{float u=vU.y,t=smoothstep(.0,.62,u+.16*(az-.5)+.10*vR2.x);diffuse
  const cae=()=>{for(let s=0;s<S;s++)for(let k=0;k<K;k++){const j=(s*K+k)*3,l=L[s]*AC[k],e=min(1,k/4);for(let c=0;c<3;c++)P[j+c]=A[j+c]=R[s*9+c]+(R[s*9+3+c]*(1-e*.8)+(c===1?-e:0))*l*.95}};
  let t=0,listo=false,ax=0,az_=0;const vi=[0,0,0],suelo=M.alt;
  // la raíz arrastra al mechón: sin eso, con cada bote del caballo el pelo saltaría de punta
- const paso=(h,ra)=>{t+=h;const vx=(M.VIE?.[0]||.8)*ra,vz=(M.VIE?.[1]||.6)*ra;for(let s=0;s<S;s++){const sig=b.clip==='sacude'?.40:.74,f=fa[s],r=s*9,l=L[s],q_=C.m[s].q,rg=TIPOS[q_].rig,b0=s*K*3;
+ const paso=(h,ra)=>{t+=h;const vx=(M.VIE?.[0]||.8)*ra,vz=(M.VIE?.[1]||.6)*ra;for(let s=0;s<S;s++){const sig=b.clip==='sacude'?.60:.74,f=fa[s],r=s*9,l=L[s],q_=C.m[s].q,rg=TIPOS[q_].rig,b0=s*K*3;
    const wx=vx*(1+.5*sin(t*1.3+f[0]))+.25*sin(t*2.1+f[1]),wz=vz*(1+.5*sin(t*1.1+f[1]))+.25*cos(t*1.7+f[0]);
-   const D0=R[r]-P[b0],D1=R[r+1]-P[b0+1],D2=R[r+2]-P[b0+2];for(let k=1;k<K;k++){const j=b0+k*3,si=sig*(1-k/K*.6);A[j]+=D0*si;P[j]+=D0*si;A[j+1]+=D1*si;P[j+1]+=D1*si;A[j+2]+=D2*si;P[j+2]+=D2*si;let v0=(P[j]-A[j])/h,v1=(P[j+1]-A[j+1])/h,v2=(P[j+2]-A[j+2])/h;const rx=wx-v0,ry=-v1,rz=wz-v2,m=hypot(rx,ry,rz),d=(.55+.135*m)*f[2],tu=min(9,.12*m*m)*(k/K),w=t*(5+m*1.5)-k*.85+f[0];
+   const D0=R[r]-P[b0],D1=R[r+1]-P[b0+1],D2=R[r+2]-P[b0+2];for(let k=1;k<K;k++){const j=b0+k*3,si=sig*(1-k/K*.6),sy=1-(1-si)*.35,E0=D0/h,E1=D1/h,E2=D2/h;A[j]+=D0*si;P[j]+=D0*si;A[j+1]+=D1*sy;P[j+1]+=D1*sy;A[j+2]+=D2*si;P[j+2]+=D2*si;let v0=(P[j]-A[j])/h,v1=(P[j+1]-A[j+1])/h,v2=(P[j+2]-A[j+2])/h;/* el aire que nota es el de su velocidad de verdad: la suya más la que le presta la raíz */const rx=wx-v0-E0*si,ry=-v1-E1*sy,rz=wz-v2-E2*si,m=hypot(rx,ry,rz),d=min(.5+.088*m,7.6/m)*f[2],tu=min(9,.12*m*m)*(k/K),w=t*(5+m*1.5)-k*.85+f[0];
      let X=d*rx+tu*sin(w)*.8,Y=d*ry-9.8+tu*cos(w*1.13+f[1])*.75,Z=d*rz+tu*sin(w*.9+f[1])*.8;
      if(alma){const e=k/K*alma;X+=e*1.1*sin(t*.9-k*.45+f[0]*.35);Y+=e*1.3*(.35+.65*sin(t*.7-k*.38+f[1]*.3));Z+=e*1.1*cos(t*.8-k*.5+f[0]*.3)}    // lo único raro en él: se mueve aunque no haya viento
-     v0+=X*h;v1+=Y*h;v2+=Z*h;{const q=hypot(v0-D0/h,v1-D1/h,v2-D2/h),T_=4.5;if(q>T_){const e=1-T_/q;v0-=(v0-D0/h)*e;v1-=(v1-D1/h)*e;v2-=(v2-D2/h)*e}}const c=.9985;A[j]=P[j];A[j+1]=P[j+1];A[j+2]=P[j+2];P[j]+=v0*h*c;P[j+1]+=v1*h*c;P[j+2]+=v2*h*c}
+     v0+=X*h;v1+=Y*h;v2+=Z*h;{const a=v0-E0*(1-si),b_=v1-E1*(1-sy),c_=v2-E2*(1-si),q=hypot(a,b_,c_),T_=4.5;if(q>T_){const e=1-T_/q;v0-=a*e;v1-=b_*e;v2-=c_*e}}const c=.9985;A[j]=P[j];A[j+1]=P[j+1];A[j+2]=P[j+2];P[j]+=v0*h*c;P[j+1]+=v1*h*c;P[j+2]+=v2*h*c}
    P[b0]=A[b0]=R[r];P[b0+1]=A[b0+1]=R[r+1];P[b0+2]=A[b0+2]=R[r+2];
    for(let k=1;k<4;k++){const j=b0+k*3,e=rg/k*(k===1?1.4:.42);for(let c=0;c<3;c++){const z=P[j-3+c]+R[r+3+c]*l*TR[k];P[j+c]+=(z-P[j+c])*min(1,e)}}
    {const vq=(D0/h-vx)**2+(D2/h-vz)**2,f_=(q_===2?.010:.015)/(1+vq*.10);let x=R[r],y=R[r+1],z=R[r+2];for(let k=1;k<K;k++){const j=b0+k*3,e=min(1,AC[k]*l/.16),a=1-e,dl=l*TR[k];x+=R[r+3]*a*dl;y+=(R[r+4]*a-e)*dl;z+=R[r+5]*a*dl;P[j]+=(x-P[j])*f_;P[j+1]+=(y-P[j+1])*f_;P[j+2]+=(z-P[j+2])*f_}}   // recuerda cómo cuelga
