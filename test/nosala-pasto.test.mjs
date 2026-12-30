@@ -1,6 +1,6 @@
 // El pasto alto, tumbarse y el viento que guía. Sin pantalla.
 import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';
-import {prado,LOMA_P,CALA_P,TALLA} from '../nosala/pasto.js';import {rumbos,soplo,ESPERA} from '../nosala/guia.js';import * as I from '../nosala/isla.js';import * as C from '../nosala/cala.js';import {ciego,RUIDO} from '../nosala/ciego.js';import {mundo,juega,BOTS} from './util/nosala-bots.mjs';
+import {prado,LOMA_P,CALA_P,TALLA} from '../nosala/pasto.js';import {rumbos,soplo,ESPERA,quietud} from '../nosala/guia.js';import * as I from '../nosala/isla.js';import * as C from '../nosala/cala.js';import {ciego,RUIDO,RASTRO} from '../nosala/ciego.js';import {mundo,juega,BOTS} from './util/nosala-bots.mjs';
 const {hypot,atan2,sin,cos,PI,max,min}=Math,P=prado(LOMA_P),W={...mundo,pasto:P.pasto,manchas:P.manchas},quieta=f=>{const a=console.warn;console.warn=()=>{};try{return f()}finally{console.warn=a}};
 test('las manchas están donde se puede andar, fuera del camino, y hacen cadena hasta el árbol',()=>{assert.ok(LOMA_P.length>=5);
  for(const[x,z,a,b,,h]of LOMA_P){assert.ok(h>=1&&h<=1.4);assert.ok(I.borde(x,z)>8,`la de ${x},${z} está al borde: ${I.borde(x,z).toFixed(1)}`);assert.ok(P.pasto(x,z)>.9);assert.ok(I.camino(x,z)>b*.75,'el camino se queda libre')}
@@ -32,3 +32,11 @@ test('el viento lleva por donde se anda: ni por rocas ni por el borde, y llega',
  assert.ok(n>=100);assert.ok(ll>=n*.98,`llegan ${ll} de ${n}`)});
 test('una pared en medio: el viento la rodea',()=>{const muro=(x,z,r=.3)=>Math.abs(z)<1+r&&x<8,R=rumbos({caja:[-20,-20,20,20],ocupa:muro,alt:()=>1});R.avanza(1e6);R.lista([0,8]);R.avanza(1e6);assert.ok(R.lista([0,8]));const S=R.senda(0,-8,60);assert.ok(S.some(p=>p[0]>7.5));assert.ok(S.every(p=>!muro(...p,.1)));assert.ok(hypot(S.at(-1)[0],S.at(-1)[1]-8)<2.5)});
 test('el soplo se puede oír y no chasca al empezar ni al acabar',()=>{for(const m of soplo(24000).soplo.m){let k=0;for(const v of m)k=max(k,Math.abs(v));assert.ok(k>.7&&k<=.86);assert.ok(Math.abs(m[0])<.02&&Math.abs(m.at(-1))<.02)}assert.equal(ESPERA,2)});
+test('parado: a los dos segundos de soltar el mando, aunque el cuerpo se meza; y no se corta',()=>{const q=quietud();let x=0,z=0,t=0,sopla=-1,corta=0;const dt=1/30;
+ for(let i=0;i<30;i++){x+=1.4*dt;assert.equal(q(dt,x,z,true),0)}
+ for(let i=0;i<30*9;i++){t+=dt;const fr=max(0,1.4-t*3);x+=fr*dt;/* el balanceo que se midió en el juego: hasta 0,35 m/s y 11 cm de deriva */const u=q(dt,x+.055*sin(t*5.5),z+.05*sin(t*3.1),false);if(u>=ESPERA&&sopla<0)sopla=t;else if(sopla>=0&&u<ESPERA)corta++}
+ assert.ok(sopla>=1.95&&sopla<=2.8,`sopla a los ${sopla.toFixed(2)} s`);assert.equal(corta,0);
+ // si algo se lo lleva, no está parado; y al volver a andar, tampoco
+ assert.equal(q(dt,x+1,z,false),0);assert.equal(q(dt,x,z,true),0)});
+test('arrastrarse por lo claro deja un surco que él puede seguir; entre el pasto, no',()=>{const va=(x,z,anda=true)=>{const{N,e}=noche(x,z,{tumba:true});for(let i=0;i<14;i++)N.pisa(x-i*.4,z,.6,true,anda);let n=0;for(let i=0;i<30*4;i++){N.c.x=x+.6;N.c.z=z;N.c.hum='ronda';N.c.alarma=0;N.c.sig=9;N.c.acto=null;N.c.meta={x:x+9,z};N.paso(1/30,{...e,x:x-14});n+=N.suc.filter(q=>q.t==='rastro').length;if(n)break}return[n,N.c.hum,N.c.cree.x]};
+ let c=null;for(let x=0;x<30&&!c;x+=2)if([...Array(15)].every((_,i)=>P.pasto(x-i*.4,-20)<.05&&W.borde(x-i*.4,-20)>8))c=[x,-20];const r=va(...c);assert.equal(r[0],1);assert.equal(r[1],'busca');assert.ok(r[2]<c[0]-2,'sigue el surco hacia donde fue');assert.equal(va(...c,false)[0],0,'agachado no deja surco');assert.ok(RASTRO>10&&RASTRO<60)});
