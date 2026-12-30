@@ -2,6 +2,11 @@
 import numpy as np
 z=np.load('cab.npz');ss=lambda a,b,x:(lambda t:t*t*(3-2*t))(np.clip((np.asarray(x,float)-a)/(b-a),0,1));nor=lambda v:v/np.maximum(np.linalg.norm(v,axis=-1,keepdims=True),1e-9)
 OL,OR=z['l'],z['r'];E0=(OL[:3]+OR[:3])/2;ej=nor(OL[:3]-OR[:3]);up=np.array([0,1.,0]);up=nor(up-ej*(up@ej));fr=np.cross(ej,up);loc=lambda V:np.stack([(V-E0)@ej,(V-E0)@up,(V-E0)@fr],-1)*1000;mun=lambda a:a[...,0:1]*ej+a[...,1:2]*up+a[...,2:3]*fr
+def globos():# el centro de cada globo, corregido hacia delante o hacia atrás hasta que el párpado de abajo quede a dos décimas; antes uno asomaba entre los párpados y el otro se hundía, y la mirada salía desigual
+    R=[]
+    for O in(OL,OR):
+        L=(z['P']-O[:3])@np.stack([ej,up,fr],1)*1000;r=O[3]*1000*.985;m=(np.abs(L[:,0])<6)&(L[:,1]>-5.6)&(L[:,1]<-3.4)&(L[:,2]>7);m&=L[:,2]>L[m,2].max()-1.3;q=L[m].copy();q[:,1]+=.4;g=np.linspace(-4,4,161);d=np.array([np.percentile(np.linalg.norm(q-[0,0,a],axis=1),25) for a in g])-r;a=g[np.argmin(np.abs(d-.2))];R.append(np.r_[O[:3]+(fr*a-up*.4)/1000,O[3]])
+    return R
 def az(i,j,k):i,j,k=[v.astype(np.uint32) for v in(i,j,k)];h=i*np.uint32(374761393)+j*np.uint32(668265263)+k*np.uint32(873307306);h=(h^(h>>np.uint32(13)))*np.uint32(1274126177);return ((h^(h>>np.uint32(16)))&np.uint32(65535)).astype(np.float32)/65535
 def rui(p,f,s=0):
     q=(p*f+s*17.31+1000).astype(np.float32);i=np.floor(q).astype(np.int32);u=q-i;u=u*u*(3-2*u);r=0
