@@ -91,7 +91,7 @@
 {"id": "clava", "nombre": "Clavar una estaca", "familia": "fabricar y construir", "estado": "hecho", "estropea": "la estaca baja sin que la toquen"},
 {"id": "estira", "nombre": "Desperezarse", "familia": "los pequeños", "estado": "falta", "estropea": "bostezar con el peligro a diez metros"},
 {"id": "dintel", "nombre": "Agachar la cabeza bajo un dintel", "familia": "los pequeños", "estado": "falta", "estropea": "casco que atraviesa la piedra"},
-{"id": "gatas", "nombre": "Ir a gatas", "familia": "sigilo y armas", "estado": "falta", "estropea": "gatear como un bebé"},
+{"id": "gatas", "nombre": "Ir a gatas", "familia": "sigilo y armas", "estado": "hecho", "estropea": "gatear como un bebé"},
 {"id": "lanza", "nombre": "Lanza: parar, pinchar, tirar", "familia": "sigilo y armas", "estado": "hecho", "estropea": "girarla como en el circo"},
 {"id": "tropieza", "nombre": "Tropezar", "familia": "moverse", "estado": "falta", "estropea": "que pase cuando te juegas la vida: se culpa al juego"},
 {"id": "resbala", "nombre": "Resbalar en una cuesta de tierra", "familia": "moverse", "estado": "falta", "estropea": "tobogán de parque"},
