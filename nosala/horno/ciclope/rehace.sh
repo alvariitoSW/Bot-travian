@@ -7,4 +7,4 @@
 # Lab Motion Capture Database (mocap.cs.cmu.edu; NSF EIA-0196217), en la versión BVH de B. Hahne: uso libre, también comercial, salvo revender las capturas.
 # Barro, pelo, vellones, cuernos, tocón, conchas, dibujo y el resto de los movimientos: propios, por guion. Nada de generadores de IA.
 set -e; cd "$(dirname "$0")"; P="$TALLER/blender/bin/python"; export PYTHONDONTWRITEBYTECODE=1
-$P cuerpo.py "$1"; $P baja.py "$1"; $P malla.py "$1"; $P textura.py "$1"; $P mueve.py "$1" "$2"; node empaca.mjs "$1"
+$P cuerpo.py "$1"; $P baja.py "$1"; $P malla.py "$1"; $P textura.py "$1"; $P mueve.py "$1" "$2"; node empaca.mjs "$1"; $P sal.py ../../datos/ciclope_c.webp
