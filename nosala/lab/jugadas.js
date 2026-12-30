@@ -29,11 +29,11 @@ export function revisa(p){if(!p||typeof p!=='object'||Array.isArray(p))throw new
 /** Un soldado que repite una jugada. prop = propuesta revisada o null. Tras cada paso, c es su cuerpo y tela su capa */
 export function actor(BS,{x=0,capa=null}={}){let j=null,p=null,s=null,c=null,i=0,des=0,t=0,y=0,H=null,gx=0;const A={x0:x,t:0,get c(){return c},get tela(){return A.capa},capa:null,get Q(){return H&&c.ges?H.B.g[c.ges.nom]:null},get u(){return c?.ges?.t??-1},jug:null,puno:null};let andador=null;
  const giros=(L)=>{for(const g of p?.giros||[]){const a=g.grados*Math.PI/180,k=qeje(+(g.eje==='x'),+(g.eje==='y'),+(g.eje==='z'),a),n=J[g.hueso]*4;qmul(L,n,k,0,L,n);qnor(L,n)}};
- A.pon=(id,prop=null)=>{const q=JUGADAS[id];if(!q)return false;j=q;p=prop;A.jug={...q,util:prop?.haz?prop.util:q.util};t=A.t=0;i=0;des=0;y=0;const hz=p?.haz||q.haz;if(hz&&!hz.every(n=>BS[p?.banco||q.b].g[n]))return false;
+ A.pon=(id,prop=null)=>{const q=JUGADAS[id];if(!q)return false;j=q;p=prop;A.jug={...q,util:prop?.haz?prop.util:q.util};t=A.t=0;i=0;des=0;y=0;A.fin=false;const hz=p?.haz||q.haz;if(hz&&!hz.every(n=>BS[p?.banco||q.b].g[n]))return false;
   if(hz){H={B:BS[p?.banco||q.b],haz:hz,pies:p?.haz?p.pies:q.pies};c=cuerpo(H.B,{x,z:0,g:0});c.haz(hz[0],{alto:!!H.B.g[hz[0]].sost})}else{H=null;andador??=caminante(BS.juego,LIBRE,{x,z:0,g:0,armado:false,tela:false,retoca:L=>giros(L)});s=andador;s.pon(x,0,0);s.fuelle=1e9;s.agach=!!q.ag;c=s.c}
   A.capa??=capa&&capa(c.E.C,()=>0);A.capa?.olvida();c.vie=[.5,.3];return true};
  A.paso=dt=>{dt*=p?.ritmo||1;t+=dt;A.t=t;if(!H){const[ox,oz,co]=j.guion(t);s.agach=!!j.ag;s.paso(dt,ox,oz,co,-99);A.puno=null;A.capa?.paso(dt,c);return}
-  const q=c.ges,Q=q&&H.B.g[q.nom];if(!q){des+=dt;if(des>(i+1<H.haz.length?.02:.8)){des=0;i=(i+1)%H.haz.length;if(!i){y=0;c.x=x;c.z=0}c.haz(H.haz[i],{alto:!!H.B.g[H.haz[i]].sost});q_=null}}
+  const q=c.ges,Q=q&&H.B.g[q.nom];if(!q){des+=dt;if(i+1===H.haz.length&&des>.8&&A.junto){A.fin=true;c.paso(dt,0,0,null)}else if(des>(i+1<H.haz.length?.02:.8)){des=0;i=(i+1)%H.haz.length;if(!i){y=0;c.x=x;c.z=0}c.haz(H.haz[i],{alto:!!H.B.g[H.haz[i]].sost});q_=null}}
   // lo que se repite para siempre, si hay algo detrás, se deja a los cinco segundos
   if(q&&Q.sost&&H.haz.length>1&&(A.sos=(A.sos||0)+dt)>5){A.sos=0;c.suelta()}
   const z0=c.z,x0=c.x;c.paso(dt,0,0,null);const G=c.ges&&H.B.g[c.ges.nom];
@@ -50,7 +50,7 @@ const V=(X,a,b)=>[0,1,2].map(i=>X[b*3+i]-X[a*3+i]),ang=(a,b)=>Math.acos(Math.max
 /** Medidas de una jugada, en grados, centímetros y metros por segundo: [mínimo, media, máximo] */
 export function mide(BS,id,prop=null,seg=6){const A=actor(BS),R={},ap=(k,v)=>(R[k]??=[]).push(v);if(!A.pon(id,prop))throw new Error('No se puede hacer '+id);const N=60,e=JUGADAS[id].haz?0:1.5;let z=0;
  for(let f=0;f<(seg+e)*N;f++){const a=A.c.z,b=A.c.x;A.paso(1/N);if(f<e*N)continue;const X=A.c.X,g=A.c.g,j=n=>J[n],del=n=>{const v=V(X,j('spine03'),j(n));return(v[0]*Math.sin(g)+v[2]*Math.cos(g))*100};
-  for(const[l,L]of[['L','izquierdo'],['R','derecho']]){ap('codo '+L+' (0 = recto)',ang(V(X,j('upperarm01.'+l),j('lowerarm01.'+l)),V(X,j('lowerarm01.'+l),j('wrist.'+l))));ap('rodilla '+(l==='L'?'izquierda':'derecha')+' (0 = recta)',ang(V(X,j('upperleg01.'+l),j('lowerleg01.'+l)),V(X,j('lowerleg01.'+l),j('foot.'+l))));ap('muñeca '+(l==='L'?'izquierda':'derecha')+' por delante del pecho, cm',del('wrist.'+l));ap('altura de la muñeca '+(l==='L'?'izquierda':'derecha')+', cm',(X[j('wrist.'+l)*3+1]+A.c.ys)*100)}
+  for(const[l,L]of[['L','izquierdo'],['R','derecho']]){ap('codo '+L+' (0 = recto)',ang(V(X,j('upperarm01.'+l),j('lowerarm01.'+l)),V(X,j('lowerarm01.'+l),j('wrist.'+l))));ap('rodilla '+(l==='L'?'izquierda':'derecha')+' (0 = recta)',ang(V(X,j('upperleg01.'+l),j('lowerleg01.'+l)),V(X,j('lowerleg01.'+l),j('foot.'+l))));ap('muñeca '+(l==='L'?'izquierda':'derecha')+' por delante del pecho, cm',del('wrist.'+l));{const v=V(X,j('spine03'),j('wrist.'+l));ap('muñeca '+(l==='L'?'izquierda':'derecha')+' separada hacia su lado, cm',(v[0]*Math.cos(g)-v[2]*Math.sin(g))*(l==='L'?100:-100))}ap('altura de la muñeca '+(l==='L'?'izquierda':'derecha')+', cm',(X[j('wrist.'+l)*3+1]+A.c.ys)*100)}
   const t=V(X,0,j('neck01'));ap('tronco echado adelante, grados',Math.atan2(t[0]*Math.sin(g)+t[2]*Math.cos(g),t[1])*180/Math.PI);const G=A.c.G,h=J.head*4,fy=2*(G[h+1]*G[h+2]-G[h+3]*G[h]);ap('cara hacia arriba, grados',Math.asin(Math.max(-1,Math.min(1,fy)))*180/Math.PI);ap('altura de la cadera, cm',(X[1]+A.c.ys)*100);{const v=Math.hypot(A.c.x-b,A.c.z-a)*N;if(v<9)ap('velocidad, m/s',v)}}
  const o={};for(const k in R){const v=R[k];o[k]=[Math.min(...v),v.reduce((a,b)=>a+b)/v.length,Math.max(...v)].map(x=>Math.round(x*10)/10)}return o}
 /** el encargo de un gesto, para pegarlo en otra IA. Se entiende solo */
@@ -66,7 +66,9 @@ QUÉ SE PUEDE CAMBIAR
 - «giros»: grados que se suman a un hueso durante todo el gesto, de -60 a 60.
   Huesos: ${Object.keys(J).join(', ')}. «.L» es su izquierda.
   Ejes con el soldado de pie mirando al frente: x va hacia su izquierda, y hacia arriba, z hacia delante.
-  Girar en x con grados positivos echa adelante lo que está por encima del hueso (espalda, cabeza) y lleva atrás lo que cuelga (brazo, pierna).
+  Girar en x con grados positivos echa adelante lo que está por encima del hueso (espalda, cabeza) y lleva atrás lo que cuelga (brazo, pierna); en el antebrazo, estira el codo.
+  Girar en y con positivos gira hacia su izquierda. Girar en z con positivos separa del cuerpo el brazo izquierdo y pega el derecho; en la espalda, la inclina hacia su derecha.
+  Un giro es fijo: vale para corregir una postura, no para dar variedad ni mover los dedos. Si el fallo es ese, dilo y no mandes giros.
 QUÉ NO SE TOCA: el resto del juego, la velocidad, los pies (el programa los clava solo en el suelo).
 
 CÓMO CONTESTAR
