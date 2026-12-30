@@ -4,6 +4,13 @@
 (function (root) {
   'use strict';
   const NOVEDADES = [
+    { v: 226, fecha: '30/12/2026', cosas: [
+      'Nosala: las voces habladas quedan apagadas hasta tener unas que suenen a español de España. Todo lo que se dice sale escrito, y el cíclope resuella y gruñe.',
+      'Nosala: el camino, la hierba, la corteza, la roca y la arena tienen detalle de cerca, y los móviles con fuerza dibujan más nítido.',
+      'Nosala: el cíclope se tapa la cara, se arranca las flechas y las puedes recoger; herido, se aparta y te acecha callado. Los golpes levantan polvo y hierba, y ya no os atravesáis.',
+      'Nosala: de noche la hierba ya no brilla más que el gigante, en la playa la arena devuelve luz a quien está de espaldas al sol, y las esquinas de la pantalla se oscurecen menos.',
+      'Nosala: al correr y al andar se alternan varios movimientos en vez de repetir siempre el mismo, y de rodillas se respira.',
+      'Nosala: en la loma ya no te pierdes. Un trapo rojo grande marca dónde hacer el fuego; si lo dejas atrás o llevas un rato parado, el juego te dice qué toca. Y si llegas al árbol de día, la colina respira.'] },
     { v: 225, fecha: '30/12/2026', cosas: [
       'Nosala ya se juega de principio a fin: el naufragio, la playa, el viejo del fuego, la noche del cíclope y la balsa al amanecer.',
       'Se maneja sin un solo botón, en móvil y en ordenador, y la partida se guarda sola.'] },
