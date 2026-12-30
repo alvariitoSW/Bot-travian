@@ -23,7 +23,7 @@ export async function partida(M,lee,{huella=()=>{},cielo=null}={}){
  // dónde se puede sentar: entre dos raíces, de espaldas al tronco
  const SITIOS=[[3.84,3.42],[.52,3.66],[2.79,3.62],[1.80,3.9]].map(([a,R])=>[TR[0]+sin(a)*R,TR[1]+cos(a)*R,a]);
  /** qué hay delante: arco, flecha, piedra o el árbol para sentarse */
- P.delante=()=>{if(!libre())return null;const k=P.N.aMano();if(k==='piedra'){const J=P.N.j,p=mundo.piedras.find(([x,z,r])=>hypot(J.x-x,J.z-z)<r+1);return{k,x:p[0],y:alt(p[0],p[1])+.3,z:p[1]}}if(k==='arco')return{k,x:P.N.arco.x,y:alt(P.N.arco.x,P.N.arco.z)+.7,z:P.N.arco.z};if(k==='flecha'){const p=P.N.puestas.find(p=>p.hay&&hypot(p.x-s.x,p.z-s.z)<1.3);return{k,x:p.x,y:alt(p.x,p.z)+.4,z:p.z}}
+ P.delante=()=>{if(!libre())return null;const k=P.N.aMano();if(k==='piedra'){const J=P.N.j,p=mundo.piedras.find(([x,z,r])=>hypot(J.x-x,J.z-z)<r+1);return{k,x:p[0],y:alt(p[0],p[1])+.3,z:p[1]}}if(k==='arco')return{k,x:P.N.arco.x,y:alt(P.N.arco.x,P.N.arco.z)+.7,z:P.N.arco.z};if(k==='flecha'){const p=P.N.puestas.find(p=>p.hay&&hypot(p.x-s.x,p.z-s.z)<1.3);if(p)return{k,x:p.x,y:alt(p.x,p.z)+.4,z:p.z}}
   if(k==='tea')return{k,x:P.N.tea.x,y:alt(P.N.tea.x,P.N.tea.z)+.3,z:P.N.tea.z};if(k==='fuego')return{k,x:P.N.hog.x,y:alt(P.N.hog.x,P.N.hog.z)+.5,z:P.N.hog.z};
   const h=P.N.c.hum;if((h==='ronda'||h==='muerto')&&hypot(P.N.c.x-s.x,P.N.c.z-s.z)>7){let b=null,m=3.2;for(const q of SITIOS){const d=hypot(s.x-q[0],s.z-q[1]);if(d<m){m=d;b=q}}if(b)return{k:'sienta',q:b,x:b[0],y:alt(b[0],b[1])+.45,z:b[1]}}return null};
  P.usa=()=>{if(P.sit==='sentado'){P.levanta();return'alza'}const o=P.delante();if(!o)return null;if(o.k==='sienta'){P.va={q:o.q,t:0};s.agach=false}
@@ -62,7 +62,7 @@ export async function partida(M,lee,{huella=()=>{},cielo=null}={}){
   // apuntar: se queda quieto y de perfil
   if(m.apunta&&!P.apunta&&P.puedeApuntar()){P.apunta=true;P.te=0;if(P.mano==='arco')N.clava()}else if(!m.apunta&&P.apunta)P.suelta();if(P.apunta&&!P.puedeApuntar())P.apunta=false;P.sale=max(0,(P.sale||0)-dt);
   {const k=P.apunta||P.sale>0?1:0;P.kA+=(k-P.kA)*(1-exp(-dt*(k?9:6)));if(P.kA<.004)P.kA=0;if(P.apunta){P.te=min(1,P.te+dt/.95);rayo();const o=c.X,hx=c.x+o[12*0+0],hy=c.ys+1.42;P.ay=atan2(P.blanco.x-c.x,P.blanco.z-c.z);P.apE+=(atan2(P.blanco.y-hy,hypot(P.blanco.x-c.x,P.blanco.z-c.z))-P.apE)*(1-exp(-dt*14))}}
-  s.encara=P.apunta?P.ay-(P.mano==='arco'?.75:.25):null;const quieto=P.apunta||P.sit||c.ges||J_.caido>0||N.fin==='muere';const corre=N.puede.correr()&&!quieto?(m.corre===2&&!N.puede.esprintar()?true:m.corre):false;if(corre&&mueve&&P.mapa)P.saca(false);
+  s.encara=P.apunta?P.ay-(P.mano==='arco'?.75:.25):null;const quieto=P.apunta||P.sit||c.ges||J_.caido>0||N.fin==='muere';const corre=N.puede.correr()&&!quieto?(m.corre===2&&!N.puede.esprintar()?true:m.corre):false;if(corre&&mueve&&P.mapa&&!s.baja)P.saca(false);
   // lo que ve y lo que oye va a la cera
   if((P.tv=(P.tv||0)-dt)<0){P.tv=.4;tb.mira(s.x,s.z,s.agach?34:46)}if(C.v>.3&&hypot(C.x-s.x,C.z-s.z)<34||C.acto==='ruge'||C.acto==='pregunta')P.oido={x:C.x,z:C.z};
   P.kT+=((J_.tea>0?1:0)-P.kT)*(1-exp(-dt*7));if(P.kT<.004)P.kT=0;
@@ -70,7 +70,7 @@ export async function partida(M,lee,{huella=()=>{},cielo=null}={}){
   {const k=1.4+5.2*M.racha(s.x,s.z)+3*N.frente(s.x,s.z);P.tr+=(k-P.tr)*(1-exp(-dt*3));c.vie=[M.VIE[0]*P.tr,M.VIE[1]*P.tr]}
   // de noche, lejos del fuego y quieto, se frota los brazos
   s.frio=J_.tea>0?0:.8*ss(4,11,hypot(s.x-M.HOGUERA[0],s.z-M.HOGUERA[1]));
-  s.mira=P.apunta?null:cam.yaw;s.alto=cam.pit-.17;for(let n=max(1,Math.ceil(dt/.034)),i=0;i<n;i++)s.paso(dt/n,quieto?0:m.ox||0,quieto?0:m.oz||0,corre,-99);if(!P.sit&&J_.caido<=0&&N.fin!=='muere')hueco(dt);
+  s.mira=P.apunta?null:cam.yaw;s.alto=cam.pit-.17;s.quiere=!!m.corre;/* lo que piden las manos, llegue o no el aliento */for(let n=max(1,Math.ceil(dt/.034)),i=0;i<n;i++)s.paso(dt/n,quieto?0:m.ox||0,quieto?0:m.oz||0,corre,-99);if(!P.sit&&J_.caido<=0&&N.fin!=='muere')hueco(dt);
   // lo que se hizo entre dos cuadros (silbar, contestar) también se cuenta
   const an=N.suc.splice(0);N.paso(dt,{x:s.x,z:s.z,g:s.g,v:c.ges?0:s.v,agach:s.agach});const su=an.concat(N.suc.splice(0));P.ev.push(...su);
   for(const q of su)if(q.t==='herida'){P.sit=P.coge=P.lanza=null;P.apunta=false;P.mapa=false;P.cae=1;s.agach=false;c.haz('cae',{ritmo:1.55,alto:true,rumbo:q.a+PI});P.golpe=1}else if(q.t==='impacto')P.golpe=max(P.golpe,.7*ss(22,4,hypot(q.x-s.x,q.z-s.z)));else if(q.t==='golpe')P.golpe=max(P.golpe,.6*ss(20,3,hypot(q.x-s.x,q.z-s.z)));else if(q.t==='ruge')P.golpe=max(P.golpe,.35*ss(40,6,hypot(C.x-s.x,C.z-s.z)));

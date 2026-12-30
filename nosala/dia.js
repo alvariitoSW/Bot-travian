@@ -110,7 +110,7 @@ export async function dia(ctx){const{M,lee,so:so_=null,di:di_=()=>{},voz=()=>{},
    if(hayC){C.va={x:A.cuenco[0],z:A.cuenco[1],t:0,R:1.55,ya:()=>usa({k:'bebe',ya:1,x:A.cuenco[0],z:A.cuenco[1]})};s.agach=false;return'va'}
    if(hayF){C.va={x:fu.x,z:fu.z,t:0,R:1.9,ya:()=>fu.toque()};s.agach=false;return'va'}}
   if(o)return usa(o);return null};
- C.doble=()=>null;C.abajo=()=>{if(mt.abierta){mt.cierra();return}if(pe?.activa){pe.sale();return}if(fu.ocupado){fu.deja();return}if(libre())s.agach=!s.agach};C.arriba=()=>{if(mt.abierta){mt.cierra();return}if(pe?.activa){pe.sale();return}if(s.agach)s.agach=false;else C.capa()};
+ C.doble=()=>null;const baja=v=>{if(mt.abierta){mt.cierra();return}if(pe?.activa){pe.sale();return}if(fu.ocupado){fu.deja();return}if(libre())s.agach=v??!s.agach};C.abajo=()=>baja(true);C.agacha=()=>baja();C.arriba=()=>{if(mt.abierta){mt.cierra();return}if(pe?.activa){pe.sale();return}if(s.agach)s.agach=false;else C.capa()};
  C.mantiene=v=>{if(fu.ocupado)return fu.mantiene(v);if(pe?.activa)return pe.mantiene(v);return false};C.gira=(dx,dy)=>mt.gira(dx,dy);
  // un trozo de suelo limpio donde tenderla: si delante hay una roca, agua o el fuego, se vuelve hacia donde no
  const mata_=M.lugar==='cala'?mC:mL,hierba=(x,z)=>M.W&&M.mando?mata_(x,z):-1;
