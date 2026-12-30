@@ -1,7 +1,7 @@
 // El cuerpo del soldado: brazos, manos con dedos, piernas, pies y cara, con su piel pintada. Se hornea en horno/ropa (datos/piel.json, .bin y las dos hojas).
-//   const C=await piel(M,lee);C.pon(so)   → so.cuerpo (la malla) y so.mano={L,R}: cuánto agarra, cierra o abre cada mano, de 0 a 1. Sin pedir nada, cuelga suelta.
-//   so.mano[l].h (si está) manda sobre todo lo demás: 20 números, un hueso cada uno (tacto.js). so.mano[l].hk, de 0 a 1, cuánto manda. so.malla = lo que pide tacto()
-import * as T from 'three';import {abre} from './datos.js';import {ejes,giros} from './tacto.js';
+//   const C=await piel(M,lee);C.pon(so)   → so.cuerpo (la malla) y so.mano={L,R}: lo que el capítulo pide a cada mano (dedos.js). Sin pedir nada, viven solas.
+//   so.malla = lo que pide tacto() (tacto.js), para cerrar los dedos hasta tocar la pieza
+import * as T from 'three';import {abre} from './datos.js';import {dedos} from './dedos.js';
 const NH=36,DED=15,{min,max,sin,abs}=Math;
 /** poros y celdas de la piel de muy cerca: una loseta de dos centímetros, hecha al abrir */
 function poros(){const L=256,H=new Float32Array(L*L),P=[],R=(i=>()=>(i=(i*16807)%2147483647)/2147483647)(4711);for(let i=0;i<560;i++)P.push([R()*L,R()*L,.6+R()*.8]);const C=32,G=Array.from({length:64},()=>[]);P.forEach(p=>G[(p[1]/C|0)*8+(p[0]/C|0)].push(p));
@@ -24,14 +24,8 @@ float rui(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(
    .replace('#include <roughnessmap_fragment>',`float osc=dot(diffuseColor.rgb,vec3(.333));float roughnessFactor=mix(.56-.10*r2+.16*smoothstep(.07,.03,osc),.20+.18*r2,moj);`)
    .replace('#include <normal_fragment_maps>',`{vec3 mN=texture2D(normalMap,vNormalMapUv).xyz*2.-1.;mN.xy*=normalScale;${M.movil?'':'vec4 pN=texture2D(porN,vNormalMapUv*vTe);mN.xy+=(pN.xy*2.-1.)*.42;diffuseColor.rgb*=.93+.14*pN.a;'}normal=normalize(tbn*mN);}`)};
  const mat=(so)=>{const m=conPiel(new T.MeshStandardMaterial({map:c,normalMap:n,normalScale:new T.Vector2(1,1),metalness:0,roughness:1,envMapIntensity:1.05,side:2}),'piel',so.tex2,{f:vivo});return m};
- // ---- los dedos: cada postura es un giro por hueso; se mezclan y se encadenan desde la muñeca ----
- const wr={L:D.ind.huesos.indexOf('wrist.L'),R:D.ind.huesos.indexOf('wrist.R')},Q=new T.Quaternion(),X=new T.Quaternion(),PO={};for(const l of['L','R']){PO[l]={};for(const k in ma[l].p)PO[l][k]=ma[l].p[k].map(q=>new T.Quaternion(...q))}
- const mA=new Float32Array(12),mB=new Float32Array(12),EJ={L:ejes(D.ind,'L'),R:ejes(D.ind,'R')},QH=new Float64Array(60),jh=[0,0,0],malla={ind:D.ind,p:G.attributes.position.array,i:G.attributes.aI.array,w:G.attributes.aW.array},por_=(a,b,o)=>{for(let i=0;i<3;i++)for(let j=0;j<4;j++)o[i*4+j]=a[i*4]*b[j]+a[i*4+1]*b[4+j]+a[i*4+2]*b[8+j]+(j===3?a[i*4+3]:0)};
- function dedos(so,Mz,Z,dt,s){for(const l of['L','R']){const m=so.mano[l],e=m.e??={ag:0,pu:0,ab:0},k=1-Math.exp(-dt*(m.prisa||11)),co=s?.v!==undefined?max(0,min(1,(s.v-2.2)/2.6)):0;e.ag+=((m.agarra||0)-e.ag)*k;e.pu+=(max(m.puno||0,co*.55*(1-(m.agarra||0)))-e.pu)*k;e.ab+=((m.abierta||0)-e.ab)*k;m.t=(m.t||(l==='L'?2:0))+dt;
-   const b=(l==='L'?0:DED)+NH,w0=wr[l]*12,J=ma[l].j,P=PO[l],H=m.h,hk=H?m.hk??1:0,EH=EJ[l];if(H)giros(EH,H,QH);for(let f=0;f<5;f++){mA.set(Mz.subarray(w0,w0+12));for(let i=0;i<3;i++){const h=f*3+i;let j=J[h];Q.copy(P.suelta[h]);if(i<2)Q.slerp(P.puno[h],.06+.05*sin(m.t*(.7+.13*f)+f*1.7));if(e.ab>.004)Q.slerp(P.abierta[h],e.ab);if(e.pu>.004)Q.slerp(P.puno[h],e.pu);if(e.ag>.004)Q.slerp(P.agarra[h],e.ag);if(m.q){const u=m.q[(f+4)%5];if(u>0)Q.slerp(P.puno[h],min(1,u/1.35));else Q.slerp(P.abierta[h],min(1,-u/.32))}
-      if(H){/* cada hueso por su cuenta, y girando por el centro del dedo, no por el dorso */Q.slerp(X.fromArray(QH,h*4),hk);const c=EH.J[h];jh[0]=j[0]+(c[0]-j[0])*hk;jh[1]=j[1]+(c[1]-j[1])*hk;jh[2]=j[2]+(c[2]-j[2])*hk;j=jh}
-     const{x,y,z,w}=Q,a=1-2*(y*y+z*z),b_=2*(x*y-z*w),c_=2*(x*z+y*w),d=2*(x*y+z*w),e_=1-2*(x*x+z*z),f_=2*(y*z-x*w),g=2*(x*z-y*w),h_=2*(y*z+x*w),i_=1-2*(x*x+y*y);mB[0]=a;mB[1]=b_;mB[2]=c_;mB[3]=j[0]-a*j[0]-b_*j[1]-c_*j[2];mB[4]=d;mB[5]=e_;mB[6]=f_;mB[7]=j[1]-d*j[0]-e_*j[1]-f_*j[2];mB[8]=g;mB[9]=h_;mB[10]=i_;mB[11]=j[2]-g*j[0]-h_*j[1]-i_*j[2];
-     const o=Z.subarray((b+h)*12,(b+h)*12+12);por_(mA,mB,o);mA.set(o)}}}}
+ // ---- las manos vivas: antebrazo, muñeca y dedos los decide y coloca dedos.js ----
+ const wr={L:D.ind.huesos.indexOf('wrist.L'),R:D.ind.huesos.indexOf('wrist.R')},vivas=dedos(ma,D.ind.muñeca,D.ind.huesos,D.ind),malla={ind:D.ind,p:G.attributes.position.array,i:G.attributes.aI.array,w:G.attributes.aW.array},BR=[22,23,24,29,30,31];
  const nu=new T.Vector3(),mu=new T.Vector3(),fx=new T.Vector3(),fy=new T.Vector3(),fz=new T.Vector3();
  return{un,malla,muñeca:D.ind.muñeca,grupos:D.ind.grupos,
   /** los puntos del antebrazo de un lado, en reposo */
@@ -41,10 +35,10 @@ float rui(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(
    const g=G.clone();g.setIndex(I);const o=new T.Mesh(g,mat(so));o.frustumCulled=false;o.castShadow=o.receiveShadow=true;o.customDepthMaterial=fondo(tex2);
    nu.set(0,0,0);for(const f of[1,2,3,4])nu.add(fx.fromArray(J[f*3]));nu.multiplyScalar(.25);mu.fromArray(D.ind.muñeca[l]);fz.subVectors(nu,mu).normalize();fx.subVectors(mu.fromArray(J[3]),nu.fromArray(J[12]));if(izq)fx.negate();fx.addScaledVector(fz,-fx.dot(fz)).normalize();fy.crossVectors(fz,fx);
    const R=new T.Matrix4().makeBasis(fx,fy,fz).transpose(),w=mu.fromArray(D.ind.muñeca[l]).applyMatrix4(R);R.setPosition(-w.x,.031-w.y,-.056-w.z);const e=R.elements,m=[e[0],e[4],e[8],e[12],e[1],e[5],e[9],e[13],e[2],e[6],e[10],e[14]];for(let i=0;i<NH;i++){Mz.set(m,i*12);Z.set(m,i*12)}
-   const pon_=q=>{const n=so.mano[l];if(q.length>5)n.h=q;else{n.h=null;n.q=q}dedos(so,Mz,Z,9);tex2.needsUpdate=true};pon_([0,0,0,0,0]);return{o,m:R,mano:so.mano[l],dedos:pon_,tira(){o.removeFromParent();g.dispose();o.material.dispose();tex2.dispose()}}},
+   const pon_=q=>{vivas.fija(l,q,performance.now()/1000,Mz,Z,NH*12);tex2.needsUpdate=true};pon_([0,0,0,0,0]);return{o,m:R,dedos:pon_,tira(){o.removeFromParent();g.dispose();o.material.dispose();tex2.dispose()}}},
   trozo(f){const I=[];for(const[k,a,c]of D.ind.grupos)if(f(k))for(let i=0;i<c;i++)I.push(todo[a+i]);return I},
   pon(so){if(so.cuerpo)return so.cuerpo;so.tex2=tHue((NH+2*DED)*3);so.mano={L:{},R:{}};so.malla=malla;const Z=so.tex2.image.data,g=G.clone(),m=so.cuerpo=new T.Mesh(g,mat(so));m.frustumCulled=false;m.castShadow=m.receiveShadow=true;m.customDepthMaterial=fondo(so.tex2);so.o.add(m);let t0=0;
-   const tras=s=>{const t=performance.now()/1000,dt=min(.1,max(0,t-t0));t0=t;Z.set(so.Mz.subarray(0,NH*12));dedos(so,so.Mz,Z,so.manoDt||dt,s);so.tex2.needsUpdate=true},v0=so.viste,p0=so.pon;
+   const tras=s=>{const t=performance.now()/1000,dt=min(.1,max(0,t-t0));t0=t;vivas.paso(so,s,so.Mz,Z,NH*12,so.manoDt||dt);Z.set(so.Mz.subarray(0,NH*12));if(s)for(const h of BR)so.tex.image.data.set(so.Mz.subarray(h*12,h*12+12),h*12);/* la ropa, con el mismo antebrazo */so.tex2.needsUpdate=true},v0=so.viste,p0=so.pon;
    so.viste=(s,t)=>{v0.call(so,s,t);tras(s)};so.pon=(...a)=>{p0.apply(so,a);tras()};
    /** el palo que lleva en el puño: punto y dirección, en el mundo */
    so.puño=(l,p,d)=>{const i=wr[l]*12,z=so.Mz,q=ma[l].agarre,f=(o,x,y,w,u)=>o.set(z[i]*x+z[i+1]*y+z[i+2]*w+z[i+3]*u,z[i+4]*x+z[i+5]*y+z[i+6]*w+z[i+7]*u,z[i+8]*x+z[i+9]*y+z[i+10]*w+z[i+11]*u);so.o.updateMatrixWorld();f(p,q[0],q[1],q[2],1).applyMatrix4(so.o.matrixWorld);if(d)f(d,q[3],q[4],q[5],0).transformDirection(so.o.matrixWorld);return p};

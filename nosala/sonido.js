@@ -99,7 +99,7 @@ export async function sonido({ lee = async f => (await fetch('datos/' + f)).arra
   // ---------- mandos ----------
   let ap = 0; const sube = (v, s) => { const g = telon.gain, t = ctx.currentTime; g.cancelScheduledValues(t); g.setTargetAtTime(v, t, s / 3) };
   const sigue = async () => { clearTimeout(ap); if (!fuera && ctx.state !== 'running') await ctx.resume(); sube(1, .25) };
-  const api = { ctx, salida: vol, musica(cap, { dios = 0 } = {}) { parte = { cap, dios }; if (cap && !fuera) mu ??= musica({ so: { ctx, salida: telon } }); if (!cap) mu?.paso(.05, parte); return mu }, pon, hay: n => !!B[n], suma, oyente, ambiente, arranca: sigue, sigue,
+  const api = { ctx, salida: vol, musica(cap, { dios = 0, viene } = {}) { parte = { cap, dios, viene }; if (cap && !fuera) mu ??= musica({ so: { ctx, salida: telon } }); if (!cap) mu?.paso(.05, parte); return mu }, pon, hay: n => !!B[n], suma, oyente, ambiente, arranca: sigue, sigue,
     pausa() { if (fuera) return; sube(0, .06); clearTimeout(ap); ap = setTimeout(() => ctx.suspend(), 120) },
     calla(s = 1.5) { sube(0, s) }, // se vuelve a oír con sigue() o arranca()
     nivel(v) { vol.gain.setTargetAtTime(cl(v, 0, 1.5), ctx.currentTime, .03) },

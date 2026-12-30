@@ -7,7 +7,7 @@
 //   PZ.viva(at,N) → {o,pon(L,{ti,moja}),fuera()}   atadura que cambia en cada cuadro, con la misma piel. L = puntos seguidos [x,y,z,nx,ny,nz, …]; sin crear nada
 //   PZ.largo(obra) → [x del talón, x de la punta] · PZ.fuera()
 // Todo sale de números y de la semilla: la misma rama es siempre la misma rama, suelta o con la cabeza puesta.
-import * as T from 'three';import {fb,cl,ss,lp} from './terreno.js';import {CAPA} from './pieles.js';
+import * as T from 'three';import {fb,cl,ss,lp} from './terreno.js';import {CAPA,pieles} from './pieles.js';
 const {sin,cos,PI,max,min,abs,hypot,floor,round,sqrt,atan2,exp,sign}=Math,P2=2*PI;
 const {corteza:COR,madera:MAD,cuerda:CUE,lino:LIN,cuero:CUR,piedra:PIE,hueso:HUE,bronce:BRO}=CAPA;
 const az=s=>{s=(s*7919+17)%2147483647||1;for(let i=0;i<3;i++)s=(s*16807)%2147483647;return()=>{s=(s*16807)%2147483647;return s/2147483647}};
@@ -287,3 +287,5 @@ export function piezas(M,pi){const G=new Map(),VI=new Set(),gS=new T.PlaneGeomet
       for(let j=0;j<w;j++){const[e,h,v,c]=L[j],[p,q]=NP[j],z=(i*w+j)*3,E=e*an;A.position[z]=X[k]+lx*E+ox*h;A.position[z+1]=X[k+1]+ly*E+oy*h;A.position[z+2]=X[k+2]+lz*E+oz*h;A.normal[z]=lx*p+ox*q;A.normal[z+1]=ly*p+oy*q;A.normal[z+2]=lz*p+oz*q;for(let d=0;d<3;d++)A.color[z+d]=pe.co[d]*c*os;A.aU[z]=s/pe.tu;A.aU[z+1]=v;A.aU[z+2]=L[j][4]}}
      for(const d of['position','normal','color','aU'])g.attributes[d].needsUpdate=true;g.setDrawRange(0,(m-1)*(w-1)*6);return V_},fuera(){VI.delete(V_);o.removeFromParent();g.dispose()}};VI.add(V_);return V_},
   fuera(){for(const h of[...VI])h.fuera();for(const g of G.values())g.dispose();G.clear();gS.dispose();gA.dispose()}};return PZ}
+/** las de este sitio: se hacen una vez y se guardan en M.piezas. cede = el de cambio.js, si se hacen mientras se juega (atrezo.js) */
+export const piezasDe=async(M,lee,cede)=>M.piezas??=piezas(M,await pieles(M,lee,cede));

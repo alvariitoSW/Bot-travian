@@ -48,9 +48,12 @@ export function despierta(M,s,cam,{so=null,cu=null,corto=false,mira=null,mojado=
  // de tumbado a en pie: [cuánto lleva, alto de los ojos, giro de lado, cabeceo, adelante, rumbo de más]
  const PO=[[0,.125,1.38,-.02,0,0],[.20,.20,1.05,-.32,.02,-.05],[.42,.52,.46,-.72,.10,-.12],[.62,.86,.14,-.50,.12,.02],[.80,1.22,-.05,-.36,.06,.05],[1,1.60,0,-.02,0,0]],pose=u=>{let i=0;while(i<PO.length-2&&u>PO[i+1][0])i++;const a=PO[i],b=PO[i+1],k=ss(a[0],b[0],u);return a.map((x,j)=>lp(x,b[j],k))};
  const e_=new T.Euler(),q0=new T.Quaternion(),q1=new T.Quaternion(),p1=new V(),D_=new V(),bx=new V(),by=new V(),bz=new V(),mm=new T.Matrix4();const cer=C.near;C.near=.03;C.updateProjectionMatrix();let t=0,to=0,bl=-1,hT=0,gx=0,gy=0;
+ const y1_=new V(0,1,0),z1_=new V(0,0,1);
  // la mano se queda donde la deja el cuerpo: delante de la cara, viniendo del pecho
- {const f=[sin(yaw0),cos(yaw0)],l=[-cos(yaw0),sin(yaw0)],a=.37,b=.02,x=X0+f[0]*a+l[0]*b,z=Z0+f[1]*a+l[1]*b,d=.06,n=new V((alt(x-d,z)-alt(x+d,z))/(2*d),1,(alt(x,z-d)-alt(x,z+d))/(2*d)).normalize();ma.o.position.set(x,alt(x,z)-.003,z);bz.set(-l[0]*.84+f[0]*.46,0,-l[1]*.84+f[1]*.46);bz.addScaledVector(n,-bz.dot(n)).normalize();bx.crossVectors(n,bz);mm.makeBasis(bx,n,bz);ma.o.quaternion.setFromRotationMatrix(mm)}
- let telas=null;const moja=k=>{if(!cu)return;telas||=cu.o.children.filter(o=>o.material?.color&&o!==cu.cuerpo&&o!==cu.ropa).map(o=>[o.material,o.material.color.clone(),o.material.roughness]);if(M.vestuario)M.vestuario.piel.un.moj.value=k;for(const[m,c,r]of telas){m.color.copy(c).multiplyScalar(lp(1,.52,k));m.roughness=r*lp(1,.62,k)}};
+ {const f=[sin(yaw0),cos(yaw0)],l=[-cos(yaw0),sin(yaw0)],a=.37,b=.02,x=X0+f[0]*a+l[0]*b,z=Z0+f[1]*a+l[1]*b,d=.06,n=new V((alt(x-d,z)-alt(x+d,z))/(2*d),1,(alt(x,z-d)-alt(x,z+d))/(2*d)).normalize();ma.o.position.set(x,alt(x,z)-.003,z);bz.set(-l[0]*.84+f[0]*.46,0,-l[1]*.84+f[1]*.46);bz.addScaledVector(n,-bz.dot(n)).normalize();bx.crossVectors(n,bz);mm.makeBasis(bx,n,bz);ma.o.quaternion.setFromRotationMatrix(mm);
+  // de canto, apoyada en el meñique: así se le ven los cinco dedos. Y con algo de luz de la arena, que está a contraluz
+  if(M.vestuario){ma.o.quaternion.premultiply(q0.setFromAxisAngle(y1_,-.45)).multiply(q0.setFromAxisAngle(z1_,.66));ma.o.position.y+=.010;const m=ma.o.material;m.emissiveMap=m.map;m.emissive.setScalar(.22);const c=ma.o.children[0]?.material;if(c){c.emissive.set('#2a1509');c.emissiveIntensity=.5}}}
+ let telas=null;const moja=k=>{if(!cu)return;telas||=cu.o.children.filter(o=>o.material?.color&&o!==cu.cuerpo&&o!==cu.ropa&&o!==cu.pelo&&o!==cu.conCapa).map(o=>[o.material,o.material.color.clone(),o.material.roughness]);if(M.vestuario)M.vestuario.piel.un.moj.value=k;for(const[m,c,r]of telas){m.color.copy(c).multiplyScalar(lp(1,.52,k));m.roughness=r*lp(1,.62,k)}};
  const R={fin:false,mano:ma,seca:k=>moja(1-k),get t(){return t},dura:K.sale,
   /** mirar alrededor mientras se está en pie y antes de que salga la cámara */
   gira(a,b){if(t>K.pie-.4){gx=cl(gx-a,-1.2,1.2);gy=cl(gy+b,-.5,.5)}},
@@ -70,4 +73,6 @@ export function despierta(M,s,cam,{so=null,cu=null,corto=false,mira=null,mojado=
    const f=lp(fov0,fov1,k);if(abs(C.fov-f)>.05){C.fov=f;C.updateProjectionMatrix()}
    if(t>=K.sale){R.tira();if(cu)cu.o.visible=true;return R.fin=true}return false},
   tira(){pa.tira();ma.tira();lz.style.filter='';C.near=cer;C.updateProjectionMatrix();R.fin=true}};
+ // recién salido del mar anda derrengado (andar.js, «cansado»): medio minuto cabizbajo y a paso corto, y se le pasa según se seca
+ if(mojado){s.cansado=1;const seca=R.seca;R.seca=k=>{seca(k);s.cansado=cl(1.15-k*1.5)}}
  return R}
