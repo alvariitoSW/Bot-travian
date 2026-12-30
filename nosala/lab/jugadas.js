@@ -31,7 +31,7 @@ export function actor(BS,{x=0,capa=null}={}){let j=null,p=null,s=null,c=null,i=0
  const giros=(L)=>{for(const g of p?.giros||[]){const a=g.grados*Math.PI/180,k=qeje(+(g.eje==='x'),+(g.eje==='y'),+(g.eje==='z'),a),n=J[g.hueso]*4;qmul(L,n,k,0,L,n);qnor(L,n)}};
  /* capa.js lleva siempre un escudo en el antebrazo izquierdo y una hoja en la mano derecha, aunque no se vean: con los brazos corregidos barrían la capa. Para ella, esos dos miran a donde miraban */
  const PA_=[J['lowerarm01.L'],J['wrist.R']],fin=(dt,pies)=>{if(!A.tras){A.capa?.paso(dt,c);return}const v=PA_.map(j=>[...c.G.slice(j*4,j*4+4)]);A.tras(c,dt,pies);if(!A.capa)return;const s=Object.create(c),G=c.G.slice();PA_.forEach((j,i)=>G.set(v[i],j*4));Object.defineProperty(s,'G',{value:G});A.capa.paso(dt,s)};
- A.pon=(id,prop=null)=>{const q=JUGADAS[id];if(!q)return false;j=q;p=prop;A.jug={...q,util:prop?.haz?prop.util:q.util};t=A.t=0;i=0;des=0;y=0;A.fin=false;const hz=p?.haz||q.haz;if(hz&&!hz.every(n=>BS[p?.banco||q.b].g[n]))return false;
+ A.pon=(id,prop=null)=>{const q=JUGADAS[id];if(!q)return false;j=q;p=prop;A.jug={...q,util:prop?.haz?prop.util:q.util};t=A.t=0;i=0;des=0;y=0;A.sos=0;A.fin=false;const hz=p?.haz||q.haz;if(hz&&!hz.every(n=>BS[p?.banco||q.b].g[n]))return false;
   if(hz){H={B:BS[p?.banco||q.b],haz:hz,pies:p?.haz?p.pies:q.pies};c=cuerpo(H.B,{x,z:0,g:0});c.haz(hz[0],{alto:!!H.B.g[hz[0]].sost})}else{H=null;andador??=caminante(BS.juego,LIBRE,{x,z:0,g:0,armado:false,tela:false,retoca:L=>giros(L)});s=andador;s.pon(x,0,0);s.fuelle=1e9;s.agach=!!q.ag;c=s.c}
   A.capa??=capa&&capa(c.E.C,()=>0);A.capa?.olvida();c.vie=[.5,.3];return true};
  A.paso=dt=>{dt*=p?.ritmo||1;t+=dt;A.t=t;if(!H){const[ox,oz,co]=j.guion(t);s.agach=!!j.ag;s.paso(dt,ox,oz,co,-99);A.puno=null;fin(dt,true);return}
