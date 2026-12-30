@@ -54,11 +54,11 @@ def llega(K,peso):
         for j in(c_,u,l,m):L[:,j]=T_(D[:,PA[j]])@D[:,j]
     K['q']=conti(aq(L));return K
 # escondido: cadera y tronco (m, grados), rodillas abiertas (grados), y dónde va cada palma respecto a la cadera (lado, alto sobre el suelo, delante), hacia dónde gira y cuánto la mueve el paso
-ESC=dict(s=dict(cad=.615,tr=50,ca=7,ab=17,pie=.02,L=(.20,.60,.50),R=(.33,.55,.10),vai=.32,codo=(.38,-.35,-.85)),k=dict(cad=.60,tr=48,ca=5,ab=15,pie=.03,L=None,R=(.13,.44,.44),vai=0.,codo=(.55,-.35,-.75)))
+ESC=dict(s=dict(cad=.602,tr=50,ca=7,ab=17,pie=.02,L=(.20,.60,.50),R=(.33,.55,.10),vai=.32,codo=(.38,-.35,-.85)),k=dict(cad=.60,tr=48,ca=5,ab=15,pie=.03,L=None,R=(.13,.44,.44),vai=0.,codo=(.55,-.35,-.75)))
 def rodillas(D,P,s,tob,ab):
     """como pierna(), con la rodilla abierta ab radianes hacia fuera"""
     u,l,f=[IX[n+'.'+s] for n in('upperleg01','lowerleg01','foot')];pierna(D,P,s,tob);S=P[:,u];v=n1(tob-S);sg=1 if s=='L' else -1;K=eje(v,np.full(len(v),-sg*ab));D[:,u]=K@D[:,u];D[:,l]=K@D[:,l]
-def talon(D,r,s,to,ab,mx=33):
+def talon(D,r,s,to,ab,mx=28):
     """el tobillo no dobla más de mx grados hacia arriba: si hace falta, levanta el talón girando sobre la bola del pie"""
     f,l,u=[IX[n+'.'+s] for n in('foot','lowerleg01','upperleg01')];B0=SUELA[s][1]-C[f];F0,L0,U0=D[:,f].copy(),D[:,l].copy(),D[:,u].copy();bola=to+np.einsum('fab,b->fa',F0,B0);e=eje_lat(D);a=np.zeros(len(D))
     def pon(to):D[:,u],D[:,l],D[:,f]=U0,L0,F0;P=fk(D,r);rodillas(D,P,s,to,ab)
