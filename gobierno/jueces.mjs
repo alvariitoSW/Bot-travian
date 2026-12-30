@@ -109,6 +109,7 @@ const LOGICA = [
   { id: 'nosala', nombre: 'Nosala: pies, agua, choques y marea', f: 'test/nosala.test.mjs', t: 60000, lee: bienMal },
   { id: 'nosala-ciego', nombre: 'Nosala: la noche del Ciego', f: 'test/nosala-ciego.test.mjs', t: 60000, lee: bienMal },
   { id: 'nosala-piernas', nombre: 'Nosala: corre con piernas de persona y no deja las manos muertas', f: 'test/nosala-piernas.test.mjs', t: 60000, lee: bienMal },
+  { id: 'nosala-mando', nombre: 'Nosala: el pulgar manda y el cuerpo obedece (correr, agacharse, aliento)', f: 'test/nosala-mando.test.mjs', t: 60000, lee: bienMal },
   { id: 'nosala-manos', nombre: 'Nosala: los brazos no se meten en el cuerpo y las manos llegan a donde van', f: 'test/nosala-manos.test.mjs', t: 60000, lee: bienMal },
   { id: 'nosala-atraviesa', nombre: 'Nosala: ni brazos, ni manos, ni capa se atraviesan al coger, al andar ni parado', f: 'test/nosala-atraviesa.test.mjs', t: 90000, lee: bienMal },
   { id: 'nosala-cosas', nombre: 'Nosala: las cosas del día', f: 'test/nosala-cosas.test.mjs', t: 60000, lee: bienMal },

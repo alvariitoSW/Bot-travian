@@ -1,12 +1,13 @@
 // Jugadores de mentira para la noche del Ciego. A mano: node test/util/nosala-bots.mjs 300
-import fs from 'fs';import * as I from '../../nosala/isla.js';import {ciego,ang,AGUANTE} from '../../nosala/ciego.js';
+import {MARCHA} from '../../nosala/andar.js';import fs from 'fs';import * as I from '../../nosala/isla.js';import {ciego,ang,AGUANTE} from '../../nosala/ciego.js';
 const {CIR}=JSON.parse(fs.readFileSync(new URL('nosala-loma.json',import.meta.url)));const {hypot,atan2,sin,cos,PI,abs}=Math;
 // tablas para ir deprisa
 const T=(f,r=.5,x0=-60,z0=-115,w=280,h=370)=>{const a=new Float32Array(w*h).fill(NaN);return(x,z)=>{const i=Math.round((x-x0)/r),j=Math.round((z-z0)/r);if(i<0||j<0||i>=w||j>=h)return f(x,z);const k=j*w+i;return isNaN(a[k])?a[k]=f(x,z):a[k]}};
 export const mundo={alt:T(I.crudo),borde:T(I.borde),camino:T(I.camino),mata:T(I.mata),VIE:I.VIE,ARB:I.ARB,CUR:I.CUR,CIR,piedras:[...I.HITOS.map(([x,z])=>[x,z,.8]),...CIR.filter(c=>c[2]<1.2).map(c=>[...c])]};
-const HOG=[6.8,9.4];const V={agach:.8,anda:1.4,corre:3.2,esprinta:5.2},PASO={agach:.62,anda:.5,corre:.31,esprinta:.3};
-export function juega(bot,semilla,op={}){const N=ciego({mundo,semilla,hoguera:op.sinfuego?null:HOG,...op.n}),J=N.j,e={x:4,z:14,g:PI,v:0,agach:false},dt=1/30,m={};let tp=0;const reg=op.reg?[]:null;
- for(let i=0;i<30*(op.max||720)&&!(N.fin&&N.t>N.tfin+.5);i++){const o=bot(N,m,e)||{};let v=0;if(J.caido<=0&&o.a!==undefined&&o.a!==null){let mo=o.modo||'anda';if(mo==='esprinta'&&!N.puede.esprintar())mo='corre';if(mo==='corre'&&!N.puede.correr())mo='anda';v=V[mo];e.agach=mo==='agach';let a=o.a;for(const r of[0,.4,-.4,.8,-.8,1.2,-1.2,1.7,-1.7]){const X=e.x+sin(a+r)*.6,Z=e.z+cos(a+r)*.6;if(CIR.some(([x,z,R])=>(X-x)**2+(Z-z)**2<(R+.3)**2)||mundo.borde(X,Z)<4.8)continue;a+=r;break}e.g=a;e.x+=sin(a)*v*dt;e.z+=cos(a)*v*dt;tp-=dt;if(tp<=0){tp=PASO[mo];N.pisa(e.x,e.z,v,e.agach)}}else e.agach=!!o.agach;e.v=v;
+const HOG=[6.8,9.4];// las marchas, las del juego (andar.js). Sin aliento y empeñado en correr, el cuerpo trota y no vuelve a correr hasta dos segundos después
+const V={agach:.8,anda:MARCHA.anda,trota:MARCHA.trota,corre:MARCHA.corre,esprinta:MARCHA.esprinta},PASO={agach:.62,anda:.5,trota:.36,corre:.31,esprinta:.3};
+export function juega(bot,semilla,op={}){const N=ciego({mundo,semilla,hoguera:op.sinfuego?null:HOG,...op.n}),J=N.j,e={x:4,z:14,g:PI,v:0,agach:false},dt=1/30,m={};let tp=0,aho=0;const reg=op.reg?[]:null;
+ for(let i=0;i<30*(op.max||720)&&!(N.fin&&N.t>N.tfin+.5);i++){const o=bot(N,m,e)||{};let v=0;if(J.caido<=0&&o.a!==undefined&&o.a!==null){let mo=o.modo||'anda';if(mo==='esprinta'&&!N.puede.esprintar())mo='corre';if(mo==='corre'){aho=N.puede.correr()?aho-dt:2;if(aho>0)mo='trota'}else aho=0;v=V[mo];e.agach=mo==='agach';let a=o.a;for(const r of[0,.4,-.4,.8,-.8,1.2,-1.2,1.7,-1.7]){const X=e.x+sin(a+r)*.6,Z=e.z+cos(a+r)*.6;if(CIR.some(([x,z,R])=>(X-x)**2+(Z-z)**2<(R+.3)**2)||mundo.borde(X,Z)<4.8)continue;a+=r;break}e.g=a;e.x+=sin(a)*v*dt;e.z+=cos(a)*v*dt;tp-=dt;if(tp<=0){tp=PASO[mo];N.pisa(e.x,e.z,v,e.agach)}}else e.agach=!!o.agach;e.v=v;
   if(J.empuja&&J.empuja.t>0){const E=J.empuja,X=e.x+sin(E.a)*E.v*dt,Z=e.z+cos(E.a)*E.v*dt;E.t-=dt;if(mundo.borde(X,Z)>4.8){e.x=X;e.z=Z}}
   if(o.haz)o.haz();N.paso(dt,e);if(reg&&i%15===0)reg.push([+N.t.toFixed(1),+e.x.toFixed(1),+e.z.toFixed(1),+N.c.x.toFixed(1),+N.c.z.toFixed(1),N.c.hum,N.c.acto,+N.c.alarma.toFixed(2),J.vida,o.modo||'-'])}
  return{N,reg}}

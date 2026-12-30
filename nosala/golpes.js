@@ -26,6 +26,10 @@ void main(){float s=tt-aV.w,u=s/aC.z;if(u<0.||u>1.){gl_Position=vec4(0.,0.,2.,0.
    if(f>1.2)for(let i=0;i<n*.7;i++){const a=az()*2*PI,q=r*az(),w=f*(.4+az());echa(3,x+sin(a)*q,y+.1,z+cos(a)*q,sin(a)*w,2.1*w+.6,cos(a)*w,.035+.09*az()*az(),1.4+az(),alt(x+sin(a)*w,z+cos(a)*w)+.02)}},
   /** gotas: salen hacia atrás, por donde entró la flecha */
   gotas(x,y,z,dx,dz,n=14){const l=Math.hypot(dx,dz)||1,y0=alt(x,z)+.02;for(let i=0;i<n;i++){const w=.7+2.2*az();echa(2,x,y,z,-dx/l*w+(az()-.5)*1.7,.3+1.7*az(),-dz/l*w+(az()-.5)*1.7,.030+.045*az(),1.2+.9*az(),y0)}},
+  /** el pie de quien corre: arena que salta hacia atrás y algo de polvo; en mojado, gotas; entre la hierba, briznas. Andando no salta nada. que = el suelo (pasos.js) */
+  pisa(x,z,s,que){const M=s.marcha,v=s.v;if(!M||s.agach||s.tumba||v<M.corro)return;const e=min(1,max(0,(v-M.corro)/(M.esprinta-M.corro))),S=-sin(s.g),C=-cos(s.g),y=alt(x,z),agua=que==='agua'||que==='arena-mojada'||que==='barro',ve=que==='cesped'||que==='campo';if(que==='roca')return;
+   const n=Math.round((agua?4:5)+(agua?9:9)*e);for(let i=0;i<n;i++){const w=(.5+1.1*az())*(.7+1.1*e),l=(az()-.5)*1.1,Y=agua&&que==='agua'?s.y+max(0,s.agua||0):y;echa(agua?2:ve?1:3,x+(az()-.5)*.14,Y+.04,z+(az()-.5)*.14,S*w+C*l,(ve?.9:1.1)*(.5+az())*(.7+.7*e),C*w-S*l,ve?.09+.09*az():.018+.030*az()*(1+e),.8+.4*az(),Y-(agua?.02:0))}
+   if(!agua&&!ve)for(let i=0;i<1+Math.round(2.4*e);i++)echa(0,x,y+.05,z,S*(.3+.8*az())*(.5+e),.18+.3*az(),C*(.3+.8*az())*(.5+e),(.13+.12*az())*(.7+.6*e),.55+.35*az(),y)},
   tras(s,f){luego.push([s,f])},
   paso(dt){t+=dt;tt.value=t;for(let i=luego.length;i--;)if((luego[i][0]-=dt)<=0)luego.splice(i,1)[0][1]();if(t>hasta)m.visible=false},
   limpia(){luego.length=0;hasta=0;v.fill(-99);G.attributes.aV.needsUpdate=true;m.visible=false}};return L}
