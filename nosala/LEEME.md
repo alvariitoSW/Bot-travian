@@ -11,6 +11,10 @@ Juego de supervivencia en una isla, 325 a. C. (nombre y punto de partida: Arrian
 | `capa.js` | La capa: tela calculada en cada cuadro |
 | `andar.js` | Obstáculos, agua y cámara; dice al cuerpo a qué velocidad y hacia dónde. Sin pantalla |
 | `motor.js`, `texturas.js`, `datos.js` | Dibujo ligero: arena mojada, mar, cielo, soldado, figuras y hoguera |
+| `pieles.js`, `piezas.js` | Lo que se fabrica, visto de cerca: ocho pieles en un solo material, y las piezas sueltas y montadas |
+| `faena.js`, `faena-reglas.js`, `pino.js`, `muesca.js`, `pecio.js`, `vuela.js`, `bulto.js` | De pie por la playa, desde sus ojos: talar el pino, arrancar lo del casco, tirar la lanza y encender la antorcha (`datos/faena.*` ya no lo carga el juego: solo lo lee la prueba) |
+| `brazos-obra.js` | Los dos brazos vistos desde sus ojos, los mismos para la capa y para la faena |
+| `cap-vivir.js`, `refugio.js`, `vela.js`, `brazos-pie.js`, `aguante.js` | «Vivir en la playa»: un capítulo suelto, sin final y con su propia partida. Días y noches, el refugio de tres varas, cuerda y vela, y el cuerpo, que se nota en él y no en barras |
 | `tapa.js` | Lo que se ve y se oye si hay que esperar: nunca negro mudo ni barra. Cada capítulo dice la suya en `capitulos.js` (`tapa`, y `mientras` si no tiene `linea`) |
 | `cambio.js`, `atrezo.js` | Un solo motor para toda la partida: el sitio que viene se hace a raciones de 4 ms mientras se juega, y el que se deja se suelta. Una espera dentro de un sitio va siempre por `cede.a(...)`. También las hojas pintadas (`hojas.js`: `await pausa(x,cede)` cada pocos trazos) y el pasto. Lo que un capítulo cree y lleve dibujante propio (el viento que guía) va además en su `atrezo` |
 | `mapas.js`, `horno/sitios/hornea.mjs` | Alturas, hierba y camino de la loma y la cala, ya hechos (`datos/loma.bin`, `datos/cala.bin`). Si se tocan `isla.js`, `cala.js` o `terreno.js`, se vuelve a hornear |
@@ -83,3 +87,9 @@ Lo que otros archivos pueden tocar en el caminante `s` (y en su cuerpo `s.c`):
 - **Cara y pelo del soldado** (`cara0_*`, `cara1_*`, `pelo.webp`): láminas de la cara generadas con Gemini a partir de una descripción; la persona no existe. La malla es la de MPFB, CC0, ajustada a esas láminas.
 - Luz del amanecer: «dawn», Poly Haven, CC0. three.js: MIT. meshoptimizer: MIT.
 - Barco, choza, hoguera, rocas, arena y mar: propios.
+- Ruidos de fabricar (`ruidos-obra.js`, `datos/obra.*`): tomas CC0 1.0 de Freesound, por la colección FSD50K (CC BY 4.0: Fonseca, Favory, Pons,
+  Font y Serra). Autor (número en freesound.org/s/): fotoshop (93346), SoundCollectah (109359), romulofs (127555), lucaslara (154465), FrogPrince79 (172625), corkscr3w (183453), dragdark (202271), Ownederd (208689), natenaterson (223373), Electroviolence (234548), hnhnh (244926), ani_music (244976), ani_music (244977), jemburyturner (273466), memuse (280205), jorgepotter (335181), Adam_N (346694), simonjeffery13 (349847), Bini_trns (354095), Bini_trns (354097), Bini_trns (354099), Bini_trns (354104), northern87 (369981), ldezem (386222), ldezem (386223), ldezem (386224), ldezem (386226), ldezem (386385), TylerAM (389665), meggiepie (389692), Pipe98x (409608), 29chaza (418274), LittleRainySeasons (418860), PrdiChlp (426954).
+  «resbala» es calculado. Sonido a sonido, con lo añadido el 30/12 por la noche: `CREDITOS-SONIDOS.md`.
+- Talar, tirar la lanza, martillear y plantar (`datos/faena.*`): gestos de Mesh2Motion, CC0 1.0, recortados y pasados a este cuerpo en `horno/faena`.
+- Pieles de lo que se fabrica (`datos/pz_*.webp`): fotos de ambientCG (ambientcg.com), CC0 1.0: Bark002, Wood011, Rope001, Fabric061, Fabric036,
+  Leather028, Leather033C, Metal017 y Metal058C, retocadas en `horno/piezas`. La piedra, el hueso y todas las formas (`piezas.js`): propios.

@@ -13,7 +13,7 @@ test('un capítulo no vuelve a crear el motor ni pierde la imagen',()=>{const s=
  assert.equal((s.match(/\bmotor\(\{/g)||[]).length,1,'el motor se crea en un solo sitio');assert.match(s,/enciende=\(\)=>KP\?\?=/,'y una sola vez');assert.doesNotMatch(m,/forceContextLoss|createElement\('canvas'\)|\br\.dispose\(/,'cambiar de capítulo no apaga nada');assert.match(m,/if\(!K\)await enciende\(\)/);assert.match(m,/K\.pasa\(F\)/);assert.match(m,/K\.suelta\(V\)/,'el sitio que se deja se suelta');
  assert.equal((s.match(/forceContextLoss\(\)/g)||[]).length,1,'solo se apaga si se pierde la imagen')});
 test('no hay barra de carga',()=>{const h=txt('nosala.html');assert.doesNotMatch(h,/id="ll"/);assert.doesNotMatch(txt('nosala.js'),/\$\('ll'\)/)});
-test('cada capítulo dice qué sitio es y qué viene después, y lo que viene existe',()=>{const s=txt('capitulos.js'),n=[...s.matchAll(/^ (\w+):\{nombre:/gm)].map(x=>x[1]);assert.deepEqual(n,['tormenta','orilla','tarde','noche','temporal','alba']);
+test('cada capítulo dice qué sitio es y qué viene después, y lo que viene existe',()=>{const s=txt('capitulos.js'),n=[...s.matchAll(/^ (\w+):\{nombre:/gm)].map(x=>x[1]);assert.deepEqual(n,['tormenta','orilla','tarde','noche','temporal','alba','vivir']);
  for(const k of n){const l=s.split('\n').find(x=>x.startsWith(' '+k+':{'));assert.match(l,/donde:/,k);const v=l.match(/luego:\(\)=>(?:'(\w+)'|null)/);assert.ok(v,k+' dice qué viene después');if(v[1])assert.ok(n.includes(v[1]))}
  const de=k=>s.split('\n').find(x=>x.startsWith(' '+k+':{')).match(/donde:\(\)=>'([^']+)'/)[1];assert.equal(de('noche'),de('temporal'),'la noche y la de tormenta son el mismo sitio')});
 test('la despensa pide cada archivo una vez y da copias; el sonido no lo guarda',async()=>{

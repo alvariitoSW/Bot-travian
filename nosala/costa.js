@@ -115,7 +115,7 @@ export async function costa(M){const cede=M.cede||nunca,{pinta,e,r,W,U,azar,alt,
  return{proyecta,sombra,foto,R,paso,solDe:R.solDe,pilDe,CALA:{...['llegadas','salida','charca','cuenco','botadura','poste','proa','restos','vistas'].reduce((o,k)=>(o[k]=CALA[k],o),{}),pisa,huellas:rastro,peces,
   /** metros hasta el agua (negativo, dentro); altura del agua; hondura */
   orilla:(x,z,t=U.t.value)=>orilla(x,z,t),agua:(x,z,t=U.t.value)=>agua(x,z,t),honda:(x,z,t=U.t.value)=>{if(hypot(x-C.x,z-C.z)<C.r*1.2&&alt(x,z)<C.y)return C.y-alt(x,z);return max(0,agua(x,z,t)-alt(x,z))},
-  muescas:R.muescas,baraja:s=>{const k=R.baraja(s);sombra();return k},pieza:R.pieza,balsa:R.balsa}}}
+  muescas:R.muescas,sombra/* [obra] rehace la foto de las sombras quietas */,baraja:s=>{const k=R.baraja(s);sombra();return k},pieza:R.pieza,balsa:R.balsa}}}
 
 // ---- las paredes de la garganta: bancos de arenisca, unos salen y otros se meten, partidos en bloques. Van delante del terreno, que ahí se hunde (cala.js, muro) ----
 async function garganta(M,geo,fijo,az,cede){const{mSue,mRoca,roco,calidad,e,LU}=M,h=CALA.isla,ca=(i,k)=>{const s=sin(i*127.1+k*311.7)*43758.5453;return s-floor(s)};
