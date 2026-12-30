@@ -1,0 +1,15 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Biblioteca · HERACLEA</title><link rel="stylesheet" href="estilo.css"><link rel="icon" href="data:,"></head>
+<body><canvas id="c" tabindex="0" aria-label="La biblioteca en 3D. Toca un cuadro para acercarte o el suelo para andar; también con las flechas."></canvas>
+<div id="ll"><p>HERACLEA</p><h1>La biblioteca</h1><div><i></i></div><span id="llt" role="status">Abriendo las puertas…</span></div>
+<header><button id="ciu" hidden>‹ Ciudad</button><b>Biblioteca</b><button id="ca">Catálogo</button></header>
+<div id="nom" aria-hidden="true"></div><div id="glo" aria-live="polite"></div><div id="mar" aria-hidden="true"></div>
+<p id="pis" role="status"></p>
+<nav id="pas"><button id="an" aria-label="La obra anterior">‹</button><button id="ce">Ver la más nueva</button><button id="si" aria-label="La obra siguiente">›</button></nav>
+<section id="obr" hidden aria-label="La obra que miras"><div class="cab"><button id="vu" aria-label="Alejarse">✕</button><div><h2 id="ti"></h2><p id="qe"></p></div></div>
+<div id="vi" hidden><button id="pl" aria-label="Poner en marcha">▶</button><input id="ba" type="range" min="0" max="1" step="0.01" value="0" aria-label="Momento del vídeo"><span id="te">0:00</span><button id="ct" aria-label="Sonido">Sonido</button></div>
+<div id="fo" hidden><button id="fa" aria-label="Imagen anterior">‹</button><span id="fn"></span><button id="fs" aria-label="Imagen siguiente">›</button></div>
+<div id="hab"><div id="sen" hidden></div><div class="fi"><button id="mi"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="currentColor" d="M12 15a3.5 3.5 0 0 0 3.5-3.5v-5a3.5 3.5 0 0 0-7 0v5A3.5 3.5 0 0 0 12 15Zm6-3.5a6 6 0 0 1-12 0H4a8 8 0 0 0 7 7.9V22h2v-2.6a8 8 0 0 0 7-7.9h-2Z"/></svg><span>Hablar</span></button><textarea id="tx" rows="1" aria-label="Lo que quieres decir" placeholder="Toca la imagen donde quieras señalar y di qué te parece"></textarea><button id="en">Decírselo</button></div><p id="av" role="status"></p></div></section>
+<section id="con" hidden aria-label="La conclusión"><div class="cab"><button id="cv" aria-label="Apartar la conclusión">✕</button><div><h2>Han hablado los tres</h2><p id="dij"></p></div></div><div id="ct_"></div><div class="fi"><button id="d1">Adelante</button><button id="d2">Quiero cambiar algo</button><button id="d3">No me convence</button><button id="lv" hidden>Léemelo</button></div></section>
+<aside id="lis" hidden aria-label="Catálogo"><div class="cab"><button id="lc" aria-label="Cerrar el catálogo">✕</button><h2>Catálogo</h2></div><div id="fl"></div><ul id="lu"></ul></aside>
+<div id="hoj" hidden><iframe id="ho" title="Página de Claude" sandbox="allow-scripts allow-same-origin"></iframe><div id="cap" hidden></div><button id="hs">Señalar algo de la página</button></div>
+<script type="module">import('./junto/biblioteca.js').catch(e=>{console.error(e);document.getElementById('llt').textContent='La sala no ha podido abrirse en este navegador.'})</script></body></html>
