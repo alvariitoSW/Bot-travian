@@ -15,7 +15,7 @@ export async function pasea({M,lee,so,dedo},{ini,retoca=null,mar=.3,dia=1}={}){
   pon(x,z,g){s.pon(x,z,g);s.c.vie=[2,1.2];for(let i=0;i<50;i++)s.paso(1/50,0,0,false,-99);W.sit=null;cam.li=false;cam.yaw=g;cam.pit=.10;cam.dist=cam.d=4.1},
   /** ya sentado, mirando a g */sentado(x,z,g){s.pon(x,z,g);s.c.haz('sienta',{alto:true,rumbo:g,desde:3.8});W.sit='sentado';s.paso(1/50,0,0,false,-99);W.al=.72;cam.li=false},
   sienta(g){if(s.c.ges||W.sit)return;s.c.haz('sienta',{alto:true,rumbo:g});W.sit='baja'},levanta(){if(!W.sit)return;W.sit='alza';s.c.haz('alza')},coge(x,z){s.c.haz('coge',{ritmo:1.25,rumbo:atan2(x-s.x,z-s.z)})},
-  /** brillo pequeño en lo que se puede usar */brilla(p,k=.7){br.material.opacity+=((p?k:0)*(.8+.2*sin(W.t*3.2))-br.material.opacity)*.12;if(p)br.position.set(p.x,p.y??alt(p.x,p.z)+.5,p.z)},
+  /** brillo pequeño en lo que se puede usar */brilla(p,k=.7){br.material.opacity+=((p?k:0)*(.8+.2*sin(W.t*3.2))-br.material.opacity)*.12;if(p){br.position.set(p.x,p.y??alt(p.x,p.z)+.5,p.z);/* de lejos crece, y se ve aunque lo tape el cuerpo */const d=hypot(p.x-M.cam.position.x,p.z-M.cam.position.z);br.scale.setScalar((br.e0??=br.scale.x)*max(1,.5+d*.13));br.material.depthTest=false}},
   paso(dt,m={},{manda=true}={}){W.t+=dt;const mu=hypot(m.ox||0,m.oz||0)>.05,q=!manda||W.sit||s.c.ges,ra=M.racha(s.x,s.z);W.vi+=(ra-W.vi)*(1-exp(-dt*3));const k=1.6+5.4*W.vi;s.c.vie=[M.VIE[0]*k,M.VIE[1]*k];
    if(W.sit==='baja'&&(s.c.ges?.t??9)>3.6)W.sit='sentado';if(W.sit==='alza'&&!s.c.ges)W.sit=null;
    if(manda&&mu&&s.v>.4&&(W.mo?.mirado()??9)>1.5){const d=ang(s.g-cam.yaw);cam.yaw+=sin(d)*(abs(d)>2.4?0:1)*.55*dt}
