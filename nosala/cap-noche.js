@@ -3,9 +3,9 @@ import {alt,cl,ss,lp} from './terreno.js';import {partida} from './partida.js';i
 const {hypot,sin,cos,atan2,PI,abs,min,max,exp}=Math,V=(x=0,y=0,z=0)=>new Vector3(x,y,z);
 export async function noche(X){const{M,so,E,di,voz,T:T_,vibra,pista,op={}}=X;let oi=null;const P=await partida(M,X.lee,{huella:(...a)=>oi?.huella(...a)});oi=so?oido(so,M,P):null;
  // si están las voces grabadas, sustituyen a las calculadas
- await voces(so,X.lee,{quien:['c_quien',[3,6,.55,1,.02,9]],carnero:['c_carnero',[2,6,.55,1,.02,9]],tuno:['c_tuno',[4,6,.55,1,.02,10]],nadie_e:['c_nadie',[3,6,.55,1,.02,10]],nadie:['s_nadie',[-4,3,.8,0,.01,9]]});
+ const VO=await voces(so,X.lee,{ronda:['c_ronda',[0,6,.55,1,.02,8]],quien:['c_quien',[3,6,.55,1,.02,9]],carnero:['c_carnero',[2,6,.55,1,.02,9]],tuno:['c_tuno',[4,6,.55,1,.02,10]],nadie_e:['c_nadie',[3,6,.55,1,.02,10]],nadie:['s_nadie',[-4,3,.8,0,.01,9]]});
  // ---------- la llegada: el árbol y él; después, tú junto al fuego ----------
- const DA=5.2,DB=4.6,mp=V(),mq=new Quaternion();let intro=0,fase='juega',tfin=0,tj=0,pre=-99,porque='',ojo=0,vg=0,sP=false,ap=false,uk=0;
+ const DA=5.2,DB=4.6,mp=V(),mq=new Quaternion();let intro=0,fase='juega',tfin=0,tj=0,pre=-99,ronda=16,porque='',ojo=0,vg=0,sP=false,ap=false,uk=0;
  function plano(t){const c=M.cam,A=P.N.arco,v=c.aspect<1;mp.copy(c.position);mq.copy(c.quaternion);
   if(t<DA){const k=ss(0,1,t/DA),x=A.x+lp(1.75,2.3,k),z=A.z+lp(1.35,2.5,k),y0=alt(A.x,A.z);c.position.set(x,max(alt(x,z)+.3,y0+lp(.62,1.0,k)),z);const w=lp(v?.4:.12,v?.92:.55,ss(.15,.7,k));c.lookAt(lp(A.x,P.N.c.x,w),y0+lp(.95,2.35,ss(.1,.75,k)),lp(A.z,P.N.c.z,w));return}
   const k=ss(.9,DB,t-DA),h=M.HOGUERA,x=h[0]+.05,z=h[1]-2.35,m=k*k*(3-2*k);c.position.set(x,alt(x,z)+.58,z);
@@ -13,7 +13,9 @@ export async function noche(X){const{M,so,E,di,voz,T:T_,vibra,pista,op={}}=X;let
   const a0=atan2(x-h[0],z-h[1]),r0=hypot(x-h[0],z-h[1]),r1=hypot(mp.x-h[0],mp.z-h[1]);let d=atan2(mp.x-h[0],mp.z-h[1])-a0;while(d>PI)d-=2*PI;while(d<-PI)d+=2*PI;const a=a0+d*m,r=lp(r0,r1,m)+.9*sin(m*PI),y=lp(c.position.y,mp.y,m)+.35*sin(m*PI),X_=h[0]+sin(a)*r,Z_=h[1]+cos(a)*r;c.position.set(X_,max(y,alt(X_,Z_)+.35),Z_);c.lookAt(P.s.x+.75*(1-m),P.s.y+.66,P.s.z-.3*(1-m));c.quaternion.slerp(mq,ss(.62,1,m))}
  // ---------- cada cosa se explica una vez, y cuando hace falta ----------
  const TOCA=T_('Toca','E');
- function pistas(dt,ev){tj+=dt;const N=P.N,C=N.c,J=N.j,d=hypot(C.x-J.x,C.z-J.z),ag=P.s.agach;if(ev.some(q=>q.t==='pregunta')&&d<62)pre=N.t;if(N.t-pre<3&&d<62&&E.visto.nadie!==2&&tj>1){E.visto.nadie=2;di(T_('Dos toques: contestar.','F: contestar.'),4200);X.calla(5)}if(C.hum==='furia'||fase!=='juega')return;
+ function pistas(dt,ev){tj+=dt;const N=P.N,C=N.c,J=N.j,d=hypot(C.x-J.x,C.z-J.z),ag=P.s.agach;
+  // en paz, el pastor llama al carnero que le falta
+  if(VO.ronda&&C.hp>0&&C.hum==='ronda'&&N.t>ronda&&N.t-pre>9&&d>9&&d<60){ronda=N.t+27+16*Math.random();const q=N.cabeza();so.pon('ronda',{x:q.x,y:q.y,z:q.z});if(d<27)voz('Carnero mío.',1700)}if(ev.some(q=>q.t==='pregunta')&&d<62)pre=N.t;if(N.t-pre<3&&d<62&&E.visto.nadie!==2&&tj>1){E.visto.nadie=2;di(T_('Dos toques: contestar.','F: contestar.'),4200);X.calla(5)}if(C.hum==='furia'||fase!=='juega')return;
   if(tj>.8)pista('anda','Pulgar izquierdo: andar. Más lejos, correr.','W A S D: andar. Mayúsculas: correr.');if(ojo<.3&&tj>8)pista('mira','Arrastra el derecho: mirar.','El ratón: mirar.');
   const o=P.delante()?.k;if(o==='fuego')pista('fuego',TOCA+': coger fuego. Él lo teme.');if(o==='piedra')pista('piedra',TOCA+': coger una piedra.');if(o==='arco')pista('arco',TOCA+': tu arco.');if(o==='sienta')pista('sienta',TOCA+': sentarte.');if(J.tea>0&&J.tea<74)pista('tea','El fuego cruje. Te oirá venir.');
   if(C.hp>0&&d<42)pista('agacha','Desliza hacia abajo: agacharte.','C: agacharte.');if(C.acto==='oye'&&d<32)pista('oye','Está escuchando. No te muevas.');if(N.frente(J.x,J.z)>.55&&tj>14)pista('viento','Cuando el viento cruza la hierba, no te oye.');
@@ -27,7 +29,7 @@ export async function noche(X){const{M,so,E,di,voz,T:T_,vibra,pista,op={}}=X;let
   setTimeout(()=>{if(P.N!==N)return;X.fin(FIN[f],causa(),f==='muere'?T_('Toca para volver al fuego.','Pulsa para volver al fuego.'):T_('Toca para seguir.','Pulsa para seguir.'),()=>{if(f==='muere'||!X.sigue)otra();else X.va(X.sigue)})},{muere:3400,mata:5600,despena:5200}[f]||1500)}
  const otra=()=>{X.tel(true,.6);setTimeout(()=>{X.finFuera();empieza(false);X.tel(false,1.1)},720)};
  // el día decide la noche: el agua da aguante, la comida da aire
- function empieza(con){P.empieza(undefined,{sentado:true,...(E.dia?{aguante:E.bebio?7:5,aire:E.comio?8:5}:{})});M.rafaga?.(0);ap=false;tj=0;pre=-99;porque='';ojo=0;fase=con?'intro':'juega';intro=con?1e-3:0;if(con)Object.assign(P.N.c,{x:P.N.arco.x-3.4,z:P.N.arco.z-1.2,g:.5,acto:'oye',at:0,clip:'oye',dato:{rut:true}})}
+ function empieza(con){P.empieza(undefined,{sentado:true,...(E.dia?{aguante:E.bebio?7:5,aire:E.comio?8:5}:{})});M.rafaga?.(0);ap=false;tj=0;pre=-99;ronda=16;porque='';ojo=0;fase=con?'intro':'juega';intro=con?1e-3:0;if(con)Object.assign(P.N.c,{x:P.N.arco.x-3.4,z:P.N.arco.z-1.2,g:.5,acto:'oye',at:0,clip:'oye',dato:{rut:true}})}
  empieza(!op.sin);
  // ---------- las manos ----------
  const salta=()=>{if(fase==='intro'&&intro>.5){intro=intro<DA?DA:DA+DB;return true}return false};
