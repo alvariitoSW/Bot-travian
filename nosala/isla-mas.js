@@ -1,7 +1,13 @@
 // Lo que el juego le añade al plano. isla-nosala.js es el plano v5 tal cual (mundo/isla-nosala/v5): cuando salga otro, se copia encima y esto no se toca.
 // Añadidos: la subida provisional a la peña, la puerta de la torre, las colinas de lejos y los bultos en gris (con qué se choca). El arte de verdad los sustituye uno a uno.
-import {cl,ss,lp} from './terreno.js';import * as L from './isla.js';import * as C from './cala.js';import * as N from './isla-nosala.js';
-export * from './isla-nosala.js';const {hypot,sin,cos,atan2,max,min,abs,PI}=Math,{S,SITIOS,CALA,CAJA,TORRE,CASAS,TAPIADA}=N;
+import {cl,ss,lp,fb} from './terreno.js';import * as L from './isla.js';import * as C from './cala.js';import * as N from './isla-nosala.js';
+export * from './isla-nosala.js';const {hypot,sin,cos,atan2,max,min,abs,PI}=Math,{S,SITIOS,CALA,CAJA,TORRE,CASAS,TAPIADA,CIUDAD:CI_}=N;
+/** el trazado del plano va a regla; al andarlo, el camino serpentea: hasta unos tres metros a los lados, nada junto a los sitios ni en la ciudad. Da cuánto se aparta: el punto (x, z) de la isla mira al (x+a, z+b) del plano */
+export const onda=(x,z)=>{if(N.donde(x,z))return[0,0];let k=ss(152,128,z);for(const s of[S.pozo,S.cruce,S.vigia,S.majada,S.corro,/* la puerta en ruinas: se pasa por medio */{x:187,z:65}])if(s)k=min(k,ss(5,17,hypot(x-s.x,z-s.z)));k=min(k,ss(33,44,hypot(x-PENA[0],z-PENA[1])),ss(6,24,max(CI_.x0-x,x-CI_.x1,CI_.z0-z,z-CI_.z1)));if(k<=0)return[0,0];return[((fb(x*.019+7,z*.019+2,2)-.375)*15+(fb(x*.075,z*.075+5,2)-.375)*2.6)*k,((fb(x*.019+31,z*.019+12,2)-.375)*15+(fb(x*.075+9,z*.075,2)-.375)*2.6)*k]};
+export const camino=(x,z)=>{const[a,b]=onda(x,z);return N.camino(x+a,z+b)};
+export const pasto=(x,z)=>{const[a,b]=onda(x,z);return N.pasto(x+a,z+b)};
+/** un punto junto al camino del plano, llevado a donde de verdad pasa el camino */
+export const junto=(x,z)=>{let u=x,v=z;for(let i=0;i<3;i++){const[a,b]=onda(u,v);u=x-a;v=z-b}return[u,v]};
 export const PENA=[330,-32],BORDE=[335,-34]; // lo alto de la peña, y el llano desde donde se descubre la ciudad
 /** la subida: una cornisa que da la vuelta a la roca. Cuando se trepe de verdad (repisas), se quita */
 export const TREPA=(()=>{const o=[[300,-6]],a0=atan2(26,-30),n=34;for(let i=0;i<=n;i++){const t=i/n,a=a0+4.15*t,r=lp(23,11,t);o.push([PENA[0]+cos(a)*r*1.12,PENA[1]+sin(a)*r])}const e=o.at(-1);for(const k of[.75,.5,.2])o.push([lp(PENA[0],e[0],k),lp(PENA[1],e[1],k)]);return o})();
@@ -35,7 +41,7 @@ export const cosas=alt=>{let k=20261230;const az=(a,b)=>{k=(k*16807)%2147483647;
  for(const[x,y,z,R]of C.CALA.rocas(()=>az(0,1),C.isla)){RO.push([x+CALA[0],y,z+CALA[1],R]);if(R>.55)CI.push([x+CALA[0],z+CALA[1],R*.95])}
  for(const[x,z]of[...L.HITOS,[S.cruce.x-3,S.cruce.z+2],[S.cruce.x+3.4,S.cruce.z-2]]){let y=alt(x,z);for(const R of[.6,.44,.3,.18]){RO.push([x,y+R*.4,z,R]);y+=R*1.05}CI.push([x,z,.62])}
  const pend=(x,z)=>hypot(alt(x+1,z)-alt(x-1,z),alt(x,z+1)-alt(x,z-1))/2;
- for(let i=0,n=0;i<20000&&n<210;i++){const x=az(CAJA.x0,CAJA.x1),z=az(CAJA.z0,CAJA.z1),y=alt(x,z);if(y<3||N.camino(x,z)<3||pend(x,z)>.6||SITIOS.some(s=>hypot(s.x-x,s.z-z)<s.r+3)||N.VACIOS.some(s=>hypot(s.x-x,s.z-z)<s.r)||N.donde(x,z)||trepa(x,z)<5||N.HALLAZGOS.some(h=>hypot(h.x-x,h.z-z)<3)||RO.some(q=>hypot(q[0]-x,q[2]-z)<13))continue;const R=az(.6,1.7)*(x>130&&N.cauce(x,z)<5?1.25:1);cae(x,z,R);const a=az(0,2*PI);cae(x+cos(a)*R*1.5,z+sin(a)*R*1.5,R*.45);n++}
+ for(let i=0,n=0;i<20000&&n<210;i++){const x=az(CAJA.x0,CAJA.x1),z=az(CAJA.z0,CAJA.z1),y=alt(x,z);if(y<3||camino(x,z)<3||pend(x,z)>.6||SITIOS.some(s=>hypot(s.x-x,s.z-z)<s.r+3)||N.VACIOS.some(s=>hypot(s.x-x,s.z-z)<s.r)||N.donde(x,z)||trepa(x,z)<5||N.HALLAZGOS.some(h=>hypot(h.x-x,h.z-z)<3)||RO.some(q=>hypot(q[0]-x,q[2]-z)<13))continue;const R=az(.6,1.7)*(x>130&&N.cauce(x,z)<5?1.25:1);cae(x,z,R);const a=az(0,2*PI);cae(x+cos(a)*R*1.5,z+sin(a)*R*1.5,R*.45);n++}
  return{cajas:CJ,rocas:RO,circulos:CI,bocas:BO}};
 /** ¿es muro? Para las casas ya levantadas: entero, menos las puertas. Devuelve metros de alto */
 export const PUERTAS=[[2.6,4.4,15,17],[7.6,9,5,7],[15,16.4,5,7],[5,7,2.4,4]];

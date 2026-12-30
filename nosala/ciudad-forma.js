@@ -4,7 +4,7 @@ const ve=f=>(x,z)=>{const a=N.VISTA.ciudad;N.VISTA.ciudad=true;const v=f(x,z);N.
 /** 0–1: trozos enteros que el viento ha cubierto. Las orillas, más */
 export const enterrado=(x,z)=>{const d=N.CIUDAD,o=Math.min(x-d.x0,d.x1-x,z-d.z0,d.z1-z);return ss(.545,.62,fb(x*.021+11,z*.021+5,3)+.16*ss(26,0,o)+(fb(x*.16,z*.16,2)-.375)*.10)};
 const pie=(x,z)=>{const w=N.muro(x,z);if(w>=.5)return 0;const d=N.donde(x,z);if(!d||d.m!=="casa")return 0;return d.v>15&&d.u>2.6&&d.u<4.4||d.v>5&&d.v<7&&(d.u>7.6&&d.u<9||d.u>15&&d.u<16.4)||d.u>5&&d.u<7&&d.v>2.4&&d.v<4?0:.26+.2*fb(x*.4,z*.4,2)},
- esq=(x,z,h)=>{const d=N.donde(x,z);if(!d||d.m!=='casa')return h;const r=Math.sin(d.i*12.9+d.j*78.2)*43758.5,q=r-Math.floor(r);if(q>.36)return h;const u=q<.09||q>.27?1:19,v=q<.18?1:15,l=Math.hypot(d.u-u,d.v-v);return h>0?Math.max(h,2.9*ss(8.5,1.5,l+(fb(x*.7,z*.7,2)-.375)*5)):h};
+ esq=(x,z,h)=>{const d=N.donde(x,z);if(!d||d.m!=='casa')return h;const r=Math.sin(d.i*12.9+d.j*78.2)*43758.5,q=r-Math.floor(r);if(q>.36)return h;const u=q<.09||q>.27?1:19,v=q<.18?1:15,l=Math.hypot(d.u-u,d.v-v);if(h<=0)return h;/* la esquina aguanta más, pero rota: a escalones, y sin acabar en rampa */const k=2.05*ss(6.5,1.2,l+(fb(x*.9,z*.9,2)-.375)*7);return Math.max(h,Math.floor(k/.42+fb(x*1.7,z*1.7,2)*1.2)*.42)};
 /** metros de muro que asoman; para dibujar y para chocar */
 export const sobre=ve((x,z)=>{const h=esq(x,z,Math.max(N.ruina(x,z),pie(x,z))),d=N.donde(x,z);return d&&d.m==='casa'?Math.max(0,h-3.2*enterrado(x,z)):h});
 /** la hierba con la ciudad a la vista: calles de ancho desigual, cortadas y llenas a trozos */

@@ -5,7 +5,7 @@ export async function isla_(X){const{M,so,lee,dedo}=X,D=M.IS,pie=pasos(so,M);
  // el mar, quieto a cero: basta para que no se ande por el fondo. Cada apoyo del pie pregunta qué hay debajo
  /* se choca con los muros que se ven */M.CALA={agua:()=>.05,pisa(x,z,g,izq){pie(x,z,{v:W.s.v,agach:W.s.agach,izq,h:hondo(M,x,z),suelo:SUENA[D.pisa(x,z)]})}};
  const W=await pasea({M,lee,so:null,dedo},{ini:[97,244,Math.PI]}),s=W.s;W.pon(97,244,Math.PI+.35);
- W.cam.tapa=(x,z)=>{for(const[a,b,R]of M.arb.pies)if((x-a)**2+(z-b)**2<(R+.22)**2)return true;return D.ruina(x,z)>1.7};
+ W.cam.tapa=(x,z)=>{for(const[a,b,R]of M.arb.pies)if((x-a)**2+(z-b)**2<(R+.22)**2)return true;return D.ruina(x,z)>1.7||(M.macizo?.(x,z)??0)>1.6};
  let t=0,cer=null,visto=new Set(),de=null,tr=0;
  // al pisar lo alto, él anda solo hasta el borde y la cámara se queda detrás, quieta: la hierba llega hasta el mar; pasa la racha; se encienden las calles; suben los muros y, la última, la torre
  /* de pie, la pantalla es estrecha: él, casi en medio */let vis=null;const LA=M.cam.aspect<1?.55:1.35,ce=new Vector3(566,-9,112),gC=Math.atan2(ce.x-BORDE[0],ce.z-BORDE[1]),yB=M.alt(BORDE[0],BORDE[1]),A=new Vector3(BORDE[0]-Math.sin(gC)*3.7-Math.cos(gC)*LA,yB+2.75,BORDE[1]-Math.cos(gC)*3.7+Math.sin(gC)*LA),mm=new Matrix4(),qq=new Quaternion().setFromRotationMatrix(mm.lookAt(A,ce,M.cam.up)),DU=13.5,ANDA={ox:0,oz:0},campo=k=>{M.cam.fov=(M.cam.aspect<1?62:50)*(1-.22*k);M.cam.updateProjectionMatrix()};
