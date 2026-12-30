@@ -70,4 +70,6 @@ export function despierta(M,s,cam,{so=null,cu=null,corto=false,mira=null,mojado=
    const f=lp(fov0,fov1,k);if(abs(C.fov-f)>.05){C.fov=f;C.updateProjectionMatrix()}
    if(t>=K.sale){R.tira();if(cu)cu.o.visible=true;return R.fin=true}return false},
   tira(){pa.tira();ma.tira();lz.style.filter='';C.near=cer;C.updateProjectionMatrix();R.fin=true}};
+ // recién salido del mar anda derrengado (andar.js, «cansado»): medio minuto cabizbajo y a paso corto, y se le pasa según se seca
+ if(mojado){s.cansado=1;const seca=R.seca;R.seca=k=>{seca(k);s.cansado=cl(1.15-k*1.5)}}
  return R}

@@ -13,7 +13,7 @@ export function obstaculos(P,I){const g=new Uint8Array(W*H),hh=new Float32Array(
  ob.sale=(x,z)=>{const i=cl(Math.floor((x-X0)/C),0,W-1),j=cl(Math.floor((z-Z0)/C),0,H-1);let k=lejos[j*W+i],q=[0,1];for(const[dx,dy]of V8){const u=i+dx,v=j+dy;if(u<0||v<0||u>=W||v>=H)continue;const l=lejos[v*W+u];if(l>=0&&l<k){k=l;q=[X0+(u+.5)*C-x,Z0+(v+.5)*C-z]}}const L=Math.hypot(...q)||1;return[q[0]/L,q[1]/L]};
  return ob}
 /** El soldado: B = banco de movimientos (mov.js). Decide a qué velocidad y hacia dónde puede ir; el cuerpo hace el resto. */
-export function caminante(B,ob,{x=0,z=0,g=0,huella=()=>{},tela=true,armado=true,retoca=null,borde=null}={}){
+export function caminante(B,ob,{x=0,z=0,g=0,huella=()=>{},tela=true,armado=true,retoca=null,borde=ob.borde}={}){
  const VA=1.40,VR=3.2,VE=5.25,FUELLE=9,c=cuerpo(B,{x,z,g,alt}),ge=gestos(B),cp=tela?capa(B.E.C,alt):null,VS=.92,VD=.98,TIP=B.clips.map(k=>k[1]),/* qué movimientos valen para cada cosa: los demás, vetados */solo=q=>{const l=TIP.map(k=>!q.includes(k));return l.some(k=>k)?l:null},veto=solo('qag'),vetoR=solo('qagc'),/* esprintando, ni andar ni estar quieto */vetoE=solo('ce'),vetoA=solo('sk'),vetoD=TIP.includes('d')?solo('qd'):veto,ME=['upperarm01.L','lowerarm01.L','upperarm01.R','lowerarm01.R'].map(k=>J[k]*4),an=new Float32Array(16),RUEDA=[0,.26,-.26,.52,-.52,.79,-.79,1.05,-1.05,1.31,-1.31];let niv=-9,lado=1;
  const hon=(x,z,h)=>niv-alt(x,z)>1.05&&niv-alt(x,z)>h,fuera=ob.fuera||((x,z)=>Math.abs(x)>30||z>40||z<-50),no=(x,z,dentro,h)=>!dentro&&ob.ocupa(x,z)||hon(x,z,h)||fuera(x,z);
  // avance permitido desde un sitio: entero, o resbalando por el eje que quede libre
