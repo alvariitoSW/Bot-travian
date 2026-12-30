@@ -32,8 +32,8 @@ export function trama({M,Y,di=()=>{},suena=()=>{},acaba=()=>{},movil=false}){con
  y.paso=dt=>{y.t+=dt;const q=p();
   if(!y.cine){for(let i=0;i<PIENSA.length;i++)if(!y.hechos[i]&&en(q,PIENSA[i][0])&&(Y.tr.est==='suelo'||Y.tr.est==='gatera')&&!y.ocup){y.hechos[i]=1;y.ocup=PIENSA[i][2]*.7;di(PIENSA[i][1],PIENSA[i][2]*1000);if(i===4)y.secretos.add('ojos');if(i===6){y.secretos.add('escondite');suena('secreto')}break}
    if(y.ocup)y.ocup=max(0,y.ocup-dt);const h=cerca();y.car=h?h.t():null;
-   // salir por donde entraste, con el gigante cantando
-   if(!y.fin&&!E.atada&&E.mirador&&en(q,[-12,-8.9,3,6,-13.8,-9.8])){y.fin=true;acaba()}}
+   // salir por donde entraste, con el gigante cantando: basta con volver hacia la grieta
+   if(!y.fin&&!E.atada&&E.mirador&&en(q,[-12,-3.2,1.8,6,-15.6,-9])){y.fin=true;acaba()}}
   return y.car};
  /** la cámara, cuando manda la historia. Devuelve true si la lleva ella */
  y.camara=dt=>{const c=y.cine;if(!c)return false;c.t+=dt;let t=c.t,i=0;while(i<c.pl.length&&t>c.pl[i].T){t-=c.pl[i].T;i++}if(i>=c.pl.length){y.salta();return false}const P=c.pl[i],k=t/P.T,s=k*k*(3-2*k)*.5+k*.5,L=(a,b)=>a.map((v,j)=>v+(b[j]-v)*s);P.en?.(k);M.cam.position.set(...L(P.p0,P.p1));M.cam.lookAt(...L(P.m0,P.m1));M.cam.rotateZ(.004*sin(y.t*.8));M.cam.fov=P.f*(M.cam.aspect<1?1.35:1);M.cam.near=.1;M.cam.updateProjectionMatrix();Y.so.o.visible=true;return true};
