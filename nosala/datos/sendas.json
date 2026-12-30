@@ -1,0 +1,6 @@
+{"que":"lo que falta en tramo-bosque.json para que las sendas funcionen: sendas de animales, piedra suelta y dónde está la tinaja. [x, z] en metros","tinaja":[136.6,100.4],
+"pedreras":[[199,58,9.5],[222,44,11]],
+"bestias":[
+{"que":"de los pastos de las gacelas al agua del río seco","puntos":[[262,62],[250,74],[243,90],[240,108],[236,124],[239,138],[246,148]],"ancho":0.4,"s":3,"tuerce":2.2},
+{"que":"la de las cabras: sube al pie de la peña, por donde empieza la repisa","puntos":[[262,18],[274,8],[284,-6],[294,-13],[303,-10]],"ancho":0.35,"s":3.2,"tuerce":2.6},
+{"que":"de los pastos a la sombra de la cabeza caída","puntos":[[262,62],[246,60],[232,62],[220,62]],"ancho":0.35,"s":2.6,"tuerce":2.4}]}
