@@ -1,19 +1,19 @@
 // Capítulo 1: la tormenta. En cubierta, alguien te busca a tientas; un rayo, el palo, el agua; y nadar hacia un fuego hasta que el mar te traga. Todo en primera persona. No se puede perder.
 //   CAPS.tormenta={nombre:'La tormenta',sitio:c=>barco({calidad:c}),crea:tormenta} · acaba con fin='orilla' y ctx.va(ctx.sigue)
 // Las voces son datos/voz-{quien,nadie,agarrate,grita,fondo}.mp3. Si falta alguna, queda su hueco y su subtítulo; si está, la escena dura lo que dure la voz.
-import * as T from 'three';import {cl,ss,lp} from './terreno.js';import {caminante} from './andar.js';import {une,banco,ang} from './mov.js';import {poses} from './pose.js';import {J,qrot} from './cuerpo.js';import {borda,ancho,VIE} from './barco.js';import {mano} from './despierta.js';import {sumaMar,voces} from './ruidos-mar.js';
+import * as T from 'three';import {cl,ss,lp} from './terreno.js';import {armario,LLEVA} from './ropa.js';import {caminante} from './andar.js';import {une,banco,ang} from './mov.js';import {poses} from './pose.js';import {J,qrot} from './cuerpo.js';import {borda,ancho,VIE} from './barco.js';import {mano} from './despierta.js';import {sumaMar,voces} from './ruidos-mar.js';
 const {hypot,sin,cos,atan2,PI,abs,min,max,exp,random,floor}=Math,js=b=>JSON.parse(new TextDecoder().decode(b)),V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),az=(a,b)=>a+(b-a)*random();
 export async function tormenta(ctx){const{M,lee,so=null,di=()=>{},voz=()=>{},tel=null}=ctx,C=M.cam,W=M.W;M.usa();
  const[a,b,g1,g2,VO]=await Promise.all([lee('mov.json'),lee('mov.bin'),lee('ges.json'),lee('ges.bin'),voces(ctx)]),B=banco(...une([[js(a),b],[js(g1),g2,(t,n)=>['cae','levanta','coge'].includes(n)?'G':null]]),M.D.ind.huesos),mar=sumaMar(so);
  // ---- Caricles: el soldado de siempre, con capa azul y un fanal en la mano ----
- const cu=M.soldado();cu.desarma();M.nave.add(cu.o);const po=poses(B.E),K={tea:1,saca:0},ob2={ocupa:()=>false,fuera:()=>false,alto:()=>0},q=caminante(B,ob2,{x:.1,z:-6.4,g:0,armado:false,retoca:(L,c,dt)=>po.haz(L,c,{tea:K.tea})});q.c.vie=[VIE[0]*6,VIE[1]*6];for(let i=0;i<40;i++)q.paso(1/40,0,0,false,-99);cu.viste(q.c,q.tela);cu.o.children.at(-1).material.color.set('#22343c');cu.o.visible=false;
+ const AR=await armario(M,lee),cu=M.soldado();cu.desarma();AR.viste(cu,LLEVA.barco);M.nave.add(cu.o);const po=poses(B.E),K={tea:1,saca:0},ob2={ocupa:()=>false,fuera:()=>false,alto:()=>0},q=caminante(B,ob2,{x:.1,z:-6.4,g:0,armado:false,retoca:(L,c,dt)=>po.haz(L,c,{tea:K.tea})});q.c.vie=[VIE[0]*6,VIE[1]*6];for(let i=0;i<40;i++)q.paso(1/40,0,0,false,-99);cu.viste(q.c,q.tela);cu.o.children.at(-1).material.color.set('#22343c');cu.o.visible=false;
  // el lino y el bronce, calados: el fanal no los quema
  cu.o.children[0].material.color.set('#8b8781');cu.o.children[0].material.roughness=.7;cu.o.children[1].material.color.multiplyScalar(.7);
  const F2=M.fanales[1],vM=V();
  const manoI=()=>{const c=q.c,j=J['wrist.L'],E=B.E.C,a=J['lowerarm01.L'],r=[0,0,0],d=[E[j*3]-E[a*3],E[j*3+1]-E[a*3+1],E[j*3+2]-E[a*3+2]],l=hypot(...d);qrot(r,0,c.G,j*4,d[0]/l*.07,d[1]/l*.07,d[2]/l*.07);return vM.set(c.x+c.X[j*3]+r[0],c.ys+c.X[j*3+1]+r[1],c.z+c.X[j*3+2]+r[2])};
  const boca=()=>vM.set(q.x,1.6,q.z).applyMatrix4(M.nave.matrixWorld).clone();
  // ---- mis brazos, para nadar ----
- const br=[mano(M,{rug:.4,largo:2.1}),mano(M,{izq:true,rug:.4,largo:2.1})];for(const m of br){M.e.add(m.o);m.o.visible=false;m.dedos([-.16,-.18,-.18,-.14,-.1])}
+ const br=[AR.piel.suelto(),AR.piel.suelto(true)];for(const m of br){M.e.add(m.o);m.o.visible=false;m.dedos([-.16,-.18,-.18,-.14,-.1])}
  // ---- un velo propio: la espuma en los ojos y el negro del fondo ----
  const velo=document.createElement('div');velo.setAttribute('aria-hidden','true');Object.assign(velo.style,{position:'fixed',inset:'0',pointerEvents:'none',zIndex:3,opacity:0,background:'#000'});document.body.append(velo);let vo=-1,vc='';const pinta=(c,o)=>{if(c!==vc){vc=c;velo.style.background=c}if(abs(o-vo)>.008||o===0&&vo){vo=o;velo.style.opacity=o.toFixed(3)}},lz=M.r.domElement;let bo=0;const borra=k=>{k=k<.3?0:k;if(abs(k-bo)>.25||!k&&bo){bo=k;lz.style.filter=k?`blur(${k.toFixed(1)}px)`:''}};
  const cam={yaw:PI+.12,pit:.02,dist:0,d:0,li:true,pon(){}},s={x:-1.12,y:0,z:9.9,g:PI,v:0};
