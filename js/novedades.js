@@ -4,6 +4,13 @@
 (function (root) {
   'use strict';
   const NOVEDADES = [
+    { v: 234, fecha: '30/12/2026', cosas: [
+      'Nosala: ya no hay barras de carga; de un capítulo a otro solo hay un fundido, y si hay que esperar ves y oyes la isla, nunca una pantalla negra',
+      'Nosala: hojas nuevas, con su nervio, su borde mordido y la luz al trasluz; y hierba de briznas finas con espigas',
+      'Nosala: hay manchas de pasto alto donde esconderte; se abren a tu paso y dejan surco',
+      'Nosala: puedes tumbarte y arrastrarte (desliza dos veces hacia abajo, o la tecla C dos veces); quieto en el pasto, casi no se te oye',
+      'Nosala: si te paras dos segundos de día, el viento sopla hacia donde toca ir',
+      'Nosala: la música pasa de un capítulo a otro sin quedarse muda en medio'] },
     { v: 233, fecha: '30/12/2026', cosas: [
       '«Esto no me gusta», con señalar, escribir y una mesa de cuatro opiniones.'] },
     { v: 232, fecha: '30/12/2026', cosas: [
