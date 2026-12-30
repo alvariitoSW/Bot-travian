@@ -44,7 +44,9 @@ export async function tormenta(ctx){const{M,lee,so=null,di=()=>{},voz=()=>{},tel
   // medio barco baja contigo, a contraluz
   {const a=cam.yaw+.80;M.hunde={p:V(C.position.x+sin(a)*9.5,C.position.y+4.2,C.position.z+cos(a)*9.5),px:-.38,g:a+1.75,v:.8}}
   son('traga',{vol:1.3});golpe=.8;amb({temporal:0,lluvia:0,jarcia:0,cuaderna:0,sordo:.9},.5);ctx.vibra?.([40,60,160]);en(2.9,()=>rayo({rumbo:cam.yaw,lejos:150,f:.9}));en(1.1,()=>son('burbujas',{vol:.8,tono:.7}));en(3.0,()=>son('burbujas',{vol:.4,tono:.55}));
-  en(4.6,()=>{amb({sordo:.35},1.5);const d=dice('fondo','Lo que lo salvó una vez lo matará.',4.2,{});en(d+.7,()=>{tel?.(true,.6);fin='orilla';pasa('fin');amb({sordo:0},.6);ctx.va?.(ctx.sigue)})})};
+  en(4.6,()=>{amb({sordo:.35},1.5);const d=dice('fondo','Lo que lo salvó una vez lo matará.',4.2,{}),n=min(2.9,d+.7);
+   // a los 2,9 s ya está todo negro: se cambia de sitio debajo de la voz, que acaba tranquila
+   en(n,()=>{tel?.(true,.15);fin='orilla';pasa('fin');amb({sordo:0},max(.6,d+.7-n));ctx.va?.(ctx.sigue,{voz:(d+.7-n)*1000})})})};
  // ---------- un cuadro ----------
  const cubierta=(dt,m)=>{if(K.lleva&&hypot(m.ox||0,m.oz||0)<.05&&s.z>5)m={ox:cl(-s.x*.7,-.5,.5),oz:-.88};const mu=hypot(m.ox||0,m.oz||0)>.05&&fase!=='nadie'&&fase!=='rayo'||false,F=M.F;
   if(mu)anda+=dt;if(t>1.6&&(anda>.1||t>4.2)){baja=max(0,baja-dt);up=baja>0?max(.22,up-dt*2.2):min(1,up+dt/1.15)}

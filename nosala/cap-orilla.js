@@ -4,7 +4,7 @@ const {hypot,exp}=Math;
 export async function orilla(X){const{M,E,so,lee,T:T_,op={}}=X,A=M.CALA,v=E.vueltas||0,otra=E.en==='orilla';if(!otra){E.en='orilla';E.cogido=[];E.fuegoDia=false}
  // cada partida y cada vuelta: otro sitio donde despertar y otros restos. La primera de todas, siempre el mismo, que es el que mejor se ve
  const s0=E.semilla+v*31,n=A.llegadas.length,de=A.llegadas[v||E.partidas?(s0>>2)%n:0];A.hoguera??=M.HOGUERA;A.baraja?.(s0);A.huellas?.(A.llegadas.indexOf(de));A.muescas?.(33+v);
- const C=await dia({M,lee,so,E,semilla:s0,desde:de,di:(t,ms)=>X.voz(t,ms),avisa:X.di}),s=C.s,D=despierta(M,s,C.cam,{so,cu:C.so,corto:!!(v||otra),mojado:!otra});let t=0,ts=0,vi=0,gu=0,sal=0;
+ const C=await dia({M,lee,so,E,B:X.B,semilla:s0,desde:de,di:(t,ms)=>X.voz(t,ms),avisa:X.di}),s=C.s,D=despierta(M,s,C.cam,{so,cu:C.so,corto:!!(v||otra),mojado:!otra});let t=0,ts=0,vi=0,gu=0,sal=0;
  const foco=()=>C.so.o.position,guarda=()=>{if(t-gu>6){gu=t;X.guarda()}},B=C.bolsa,p=(k,a,b)=>X.pista('o_'+k,a,b);
  // lo que se explica, una vez y cuando hace falta
  const pistas=()=>{const d=C.delante()?.k,f=C.fuego;

@@ -7,7 +7,7 @@ const {min,max,floor,abs}=Math,ahora=()=>performance.now(),dib=o=>o.isMesh||o.is
 // ---- de quién es cada cosa que hay en la tarjeta: three.js pide que le avisen cuando se tire, y ahí se apunta ----
 let de=null;{const P=T.EventDispatcher.prototype,f=P.addEventListener;P.addEventListener=function(t,g){if(t==='dispose'&&de)de.add(this);return f.call(this,t,g)}}
 export const nunca=()=>Promise.resolve();nunca.ya=()=>false;nunca.a=p=>p;nunca.n=()=>{};nunca.no=true;
-export function cambio(K){const{r,U,fijos}=K,P=r.properties,hecho=new Map(),pin=new Map(),visto=new Set(),conoce=new WeakSet();let actual=null,prox=null,sig=null,fin=0,fuera=null,den=null;
+export function cambio(K){const{r,U,fijos}=K,P=r.properties,hecho=new Map(),visto=new Set(),conoce=new WeakSet();let actual=null,prox=null,sig=null,fin=0,fuera=null,den=null;
  // ---- lo que cambia de un sitio a otro ----
  const lleva=()=>{const u={};for(const k in U){if(k==='uRes')continue;const v=U[k].value;u[k]=v?.clone&&!v.isTexture?v.clone():v}return{u,ex:r.toneMappingExposure,su:pisado(),de}},
   pone=c=>{for(const k in c.u){const v=U[k].value,n=c.u[k];if(v?.copy&&n&&!v.isTexture)v.copy(n);else U[k].value=n}r.toneMappingExposure=c.ex;usa(c.su);de=c.de},base=lleva();
@@ -33,9 +33,9 @@ export function cambio(K){const{r,U,fijos}=K,P=r.properties,hecho=new Map(),pin=
  // ---- el estreno: cada cosa se dibuja una vez, en una esquina de 4 × 4 puntos y antes que la imagen de verdad, que la tapa. Así sus mallas y sus hojas ya están en la tarjeta ----
  const vp=new T.Vector4();
  function porEstrenar(M){const S=new Set(),L=[],h=new Set();alcanza(M.e,h);for(const c of M.e.children){let n=0;c.traverse(o=>{if(dib(o))for(const x of[o.geometry,...mats(o)])if(x&&!S.has(x)){S.add(x);n++}});if(n)L.push(c)}for(const x of h)if(x.isTexture&&!x.isRenderTargetTexture&&!x.renderTarget&&x.image&&!P.get(x).__webglInit)L.push(x);return L}
- function estrena(F,ms){const M=F.M,t=ahora()+ms;entra(F);F.fase='estreno';r.getViewport(vp);r.setViewport(0,0,4,4);r.setScissor(0,0,4,4);r.setScissorTest(true);do{const o=F.pend.pop();if(!o)break;if(o.isTexture){r.initTexture(o);continue}
+ function estrena(F,ms){const M=F.M,t=ahora()+ms,s2=M.W?.tS2,q2=s2?.value;entra(F);if(s2)s2.value=null;/* la sombra del bicho aún no se ha hecho nunca */F.fase='estreno';r.getViewport(vp);r.setViewport(0,0,4,4);r.setScissor(0,0,4,4);r.setScissorTest(true);do{const o=F.pend.pop();if(!o)break;if(o.isTexture){r.initTexture(o);continue}
    const v=M.e.children.map(c=>c.visible),d=[];for(const c of M.e.children)c.visible=c===o||c.isLight&&c.visible;o.visible=true;o.traverse(x=>{if(x.frustumCulled){d.push(x);x.frustumCulled=false}});try{r.render(M.e,M.cam)}catch(x){console.warn(x)}M.e.children.forEach((c,i)=>c.visible=v[i]);for(const x of d)x.frustumCulled=true}while(ahora()<t);
-  r.setScissorTest(false);r.setViewport(vp);if(!F.pend.length){F.pend=null;F.listo=true;F.par.push(['estreno',0])}sale()}
+  r.setScissorTest(false);r.setViewport(vp);if(s2)s2.value=q2;if(!F.pend.length){F.pend=null;F.listo=true;F.par.push(['estreno',0])}sale()}
  // ---- preparar ----
  function abandona(){const F=prox;if(!F)return;prox=null;F.fuera=true;if(sig){const s=sig;sig=null;entra(F);s()}F.pro.then(()=>suelta(F))}
  /** empieza a hacer un sitio. atrezo: [M=>cosa…], lo que pondrá el capítulo, para que sus dibujantes estén hechos. vuelo: cuántos dibujantes a la vez */
@@ -45,10 +45,8 @@ export function cambio(K){const{r,U,fijos}=K,P=r.properties,hecho=new Map(),pin=
     await dibujantes(F,cede,vuelo);cede.n('pedir dibujantes');M.e.remove(g);g.clear();F.pend=porEstrenar(M);for(const f of atrezo)if(f.n)visto.add(f.n);F.hecho=true}catch(x){if(x!==ADIOS){F.mal=x;console.error(x)}}finally{if(den===F)sale()}})();return F}
  // ---- a quién llega lo que hay en una escena ----
  function alcanza(e,S){const v=x=>{if(x?.isTexture){S.add(x);if(x.renderTarget)S.add(x.renderTarget)}else if(Array.isArray(x))x.forEach(v)};e.traverse(o=>{if(o.geometry){S.add(o.geometry);for(const a of Object.values(o.geometry.attributes))S.add(a)}if(dib(o))S.add(o);if(o.shadow?.map)S.add(o.shadow.map);for(const m of[...mats(o),o.customDepthMaterial]){if(!m||S.has(m))continue;S.add(m);for(const k in m)if(m[k]?.isTexture)v(m[k]);for(const q of[m.uniforms,P.get(m).uniforms])for(const k in q||{})v(q[k]?.value)}})}
- // el último que usa un dibujante lo deja puesto: volver a hacerlo costaría segundos. Se queda el material vacío, sin nada agarrado
- function jubila(m){const q=P.get(m).programs;let k=false;if(q)for(const p of q.values())if(p.usedTimes===1&&!pin.has(p.cacheKey)){pin.set(p.cacheKey,m);k=true}if(!k)return false;for(const n in m)if(m[n]?.isTexture)m[n]=null;const d=P.get(m);for(const u of[m.uniforms,d.uniforms])for(const n in u||{})delete u[n];d.uniformsList=[];d.envMap=null;m.onBeforeCompile=()=>{};m.customProgramCacheKey=()=>'';m.userData={};return true}
  function suelta(F){if(!F?.de.size)return;const S=new Set(fijos);for(const n in K.X)S.add(K.X[n]);for(const f of[actual,prox])if(f&&f!==F&&f.M)alcanza(f.M.e,S);const a=de,hereda=(actual&&actual!==F?actual:prox)?.de;de=null;
-  for(const x of F.de){if(S.has(x)||x.isBufferGeometry&&Object.values(x.attributes).some(q=>S.has(q))){if(!fijos.has(x))hereda?.add(x);continue}if(x.isMaterial&&jubila(x))continue;x.dispose()}de=a===F.de?null:a;F.de.clear();for(const[k,h]of hecho){h.us.delete(F);if(!h.us.size)hecho.delete(k)}if(actual===F)actual=null;F.M=null;F.ctx=null;F.falso=null}
+  for(const x of F.de){if(S.has(x)||x.isBufferGeometry&&Object.values(x.attributes).some(q=>S.has(q))){if(!fijos.has(x))hereda?.add(x);continue}/* a los materiales no se les dice adiós: se los lleva el olvido, y sus dibujantes se quedan puestos para el próximo que los pida (volver a hacerlos costaría segundos) */if(!x.isMaterial)x.dispose()}de=a===F.de?null:a;F.de.clear();for(const[k,h]of hecho){h.us.delete(F);if(!h.us.size)hecho.delete(k)}if(actual===F)actual=null;F.M=null;F.ctx=null;F.falso=null}
  Object.defineProperties(K,{prox:{get:()=>prox},actual:{get:()=>actual}});return Object.assign(K,{prepara,abandona,suelta,compila,listo,
   /** una ración de lo que viene, después de dibujar. Que sea lo último del cuadro */
   marcha(ms){if(!sig||fuera||!prox)return false;const s=sig;sig=null;entra(prox);fin=ahora()+ms;s();return true},
@@ -63,7 +61,7 @@ export function cambio(K){const{r,U,fijos}=K,P=r.properties,hecho=new Map(),pin=
   async solo(sitio,avisa){const F=ficha('solo');actual=F;pone(F.ctx);return levanta(F,sitio,{avisa})},
   /** se queda el motor, sin sitio */
   vacia(){abandona();const F=actual;actual=null;suelta(F)},
-  cuenta:()=>({hojas:r.info.memory.textures,mallas:r.info.memory.geometries,dibujantes:r.info.programs.length,guardados:pin.size,compartido:[...hecho.keys()]})})}
+  cuenta:()=>({hojas:r.info.memory.textures,mallas:r.info.memory.geometries,dibujantes:r.info.programs.length,compartido:[...hecho.keys()]})})}
 /** Dónde está el suelo que se ve en un punto (x,z), sin lanzar rayos contra toda la isla: los triángulos, repartidos en casillas de un metro. Mismo resultado que objetos.js → piso */
 async function pisos(M,cede){const L=[];for(const q of M.e.children)q.traverse(a=>{const g=a.geometry;if(a.isMesh&&!a.isInstancedMesh&&a.visible&&!a.material.transparent&&g.attributes.position?.count>300){g.boundingSphere||g.computeBoundingSphere();if(g.boundingSphere.radius>9&&g.boundingSphere.radius<2500&&!a.material.isMeshBasicMaterial)L.push(a)}});
  const X0=-110,Z0=-130,N=220,C=Array(N*N),alt=M.alt;for(const a of L){const g=a.geometry,p=g.attributes.position.array,I=g.index.array,dos=a.material.side===2;for(let i=0;i<I.length;i+=3){if(!(i%3072)&&cede.ya())await cede();const A=I[i]*3,B=I[i+1]*3,D=I[i+2]*3,ax=p[A],az=p[A+2],bx=p[B],bz=p[B+2],cx=p[D],cz=p[D+2],n=(bz-az)*(cx-ax)-(bx-ax)*(cz-az);if(dos?abs(n)<1e-9:n<1e-9)continue;

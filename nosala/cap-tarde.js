@@ -7,7 +7,7 @@ const Y_=.5,ARCO=[ARB[0]-3.2,ARB[1]+4.6],CAMA=[ARB[0]-7.6,ARB[1]+3.2,.4];
 // lo que hay por el camino, por si llegas sin leña: siempre basta para un fuego
 const TARDE=[['rama','yesca'],['rama'],['pedernal'],['rama','yesca']],SITIOS=[[12.2,25.4,.8],[16.6,32.5,2.1],[4.4,16.8,4],[11.2,14.2,1.2]];
 export async function tarde(X){const{M,E,so,voz,lee}=X,H=M.HOGUERA;if(E.en!=='tarde'){E.en='tarde';E.cogido=[];E.fuegoDia=false}
- M.CALA={hoguera:H,restos:SITIOS};const C=await dia({M,lee,so,E,semilla:E.semilla+5,desde:[18.2,44.5,-2.45],que:TARDE,di:(t,ms)=>voz(t,ms),huella(){}}),s=C.s,cam=C.cam,F=C.fuego,B=C.bolsa,D=C.so;cam.yaw=-2.62;cam.pit=.10;
+ M.CALA={hoguera:H,restos:SITIOS};const C=await dia({M,lee,so,E,B:X.B,semilla:E.semilla+5,desde:[18.2,44.5,-2.45],que:TARDE,di:(t,ms)=>voz(t,ms),huella(){}}),s=C.s,cam=C.cam,F=C.fuego,B=C.bolsa,D=C.so;cam.yaw=-2.62;cam.pit=.10;
  const c=await bicho(M,lee,'ciclope',{tex:M.movil?.5:1}),arco=armas(M).arco();M.e.add(arco.o);arco.o.position.set(ARCO[0],alt(...ARCO)+.60,ARCO[1]);arco.o.rotation.set(.16,-1.2,.10);arco.tensa(0);
  const DU=c.D.ind.a.duerme?'duerme':'cae',FI=DU==='cae'?c.D.ind.a.cae.n/c.D.ind.a.cae.fps-.05:null;let tb=0,tr=1,vi=0,re=E.visto?.respira?2:0;if(so)so.R??=so.suma(ruidos(24000),24000);const duerme=dt=>{tb+=dt;c.pon(dt,DU,{t:FI,x:CAMA[0],y:alt(CAMA[0],CAMA[1])-Y_,z:CAMA[1],g:CAMA[2],funde:.01});if(FI!==null){const k_=re===1?2.4:1;c.o.scale.set(1,1+.022*k_*sin(tb*1.15),1+.010*k_*sin(tb*1.15));c.o.updateMatrixWorld()}};duerme(.02);duerme(.02);
  const tr_=trapo(M,H[0]+2.7,H[1]-3.1);
