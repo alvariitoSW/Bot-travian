@@ -4,6 +4,8 @@
 (function (root) {
   'use strict';
   const NOVEDADES = [
+    { v: 232, fecha: '30/12/2026', cosas: [
+      'Movimientos desde personas grabadas, el método y encargos para otras IA.'] },
     { v: 231, fecha: '30/12/2026', cosas: [
       'Vídeos de Nosala: tráiler «Más mundo» ligero, fotos y lista para HERACLEA.',
       'Tráiler «Más mundo»: voces improvisadas y montaje final.',
