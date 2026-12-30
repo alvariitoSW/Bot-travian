@@ -49,6 +49,8 @@ export async function partida(M,lee,{huella=()=>{},cielo=null}={}){
  const hueco=dt=>{const C=P.N.c,c=s.c,L=C.hum==='muerto'||C.acto==='cae'&&C.at>2.4?['cad','col2','cab','musL','musR','panL','panR'].map(h=>{const q=bi.donde(h,null,v1);return[q.x,q.z,h==='col2'||h==='cad'?.95:.6]}):C.acto==='despena'?[]:[[C.x,C.z,1.12]];
   for(const[x,z,R]of L){const dx=c.x-x,dz=c.z-z,d=hypot(dx,dz);if(d>=R||d<1e-3)continue;const k=min(R-d,4.5*dt)/d;for(const g of[0,.8,-.8]){const X=c.x+(dx*cos(g)+dz*sin(g))*k,Z=c.z+(dz*cos(g)-dx*sin(g))*k;if(!M.ob.ocupa(X,Z)&&!M.ob.fuera(X,Z)){c.x=X;c.z=Z;c.sx=X;c.sz=Z;break}}}};
  P.vive=(dt,m={})=>{/* un flechazo en la cara para el tiempo un instante */if(P.lento>0){P.lento-=dt;dt*=.2}const N=P.N,J_=N.j,C=N.c,c=s.c;const mueve=hypot(m.ox||0,m.oz||0)>.05;
+  // andar corta el gesto; lo que aún no había cogido ni tirado, ahí se queda
+  if(!P.sit&&!P.cae){const q=c.corta(mueve);if(q&&!q.hecho)P.coge=P.lanza=null}
   // va a su sitio por su pie, se vuelve y se sienta
   if(P.va){const q=P.va.q,d=hypot(q[0]+sin(q[2])*.25-s.x,q[1]+cos(q[2])*.25-s.z);P.va.t+=dt;if(mueve||P.va.t>5||!libre())P.va=null;else if(d<.3||P.va.t>3&&d<.7){P.va=null;P.sit='baja';P.sitio=q;P.N.clava(q[2]+PI*.15);c.haz('sienta',{alto:true,rumbo:q[2],ritmo:1.05});P.ev.push({t:'sienta'})}else m={ox:(q[0]+sin(q[2])*.25-s.x)/d,oz:(q[1]+cos(q[2])*.25-s.z)/d}}
   // sentado: se levanta en cuanto quiere andar
