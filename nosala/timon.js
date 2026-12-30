@@ -65,7 +65,7 @@ function paso(dt){if(!vivo)return;K.t+=dt;for(let i=0;i<cola.length;i++)if(K.t>=
  const ver=O&&(O.d>4||K.ar)?S.rel:!O&&t<13?ang(LUZ()-S.g):0,tope=C.aspect<1?.24:.52,yw=cae?cl(ang(atan2(p2.x-C.position.x,p2.z-C.position.z)-S.g),-.85,.85):(O&&O.juicio&&!O.juicio.bien&&!K.ar?0:cl(ver*.72,-tope,tope))-S.w*.9;K.yaw+=(yw-K.yaw)*(1-exp(-dt*(cae?4.2:O&&t-O.aviso<2.5?2.2:3)));
  const F=M.F;K.vy+=((F.y-K.cy)*26-K.vy*8.5)*dt;K.cy+=K.vy*dt;const flo=su?0:cl(F.y-K.cy,-.9,.9)*.5;K.golpe=max(0,K.golpe-dt*1.1);const g=su?0:K.golpe*K.golpe*.05,tk=K.t;
  K.pR+=((S.fase%1<.42?1:0)*(.3+.7*S.fuerza)-K.pR)*(1-exp(-dt*7));
- p1.set(.66,(C.aspect<1?3.25:3.45)-flo,-13.35+(su?0:K.pR*.10)).applyMatrix4(FO.matrixWorld);C.position.copy(p1);C.position.y=max(p1.y,M.marEn(p1.x,p1.z)+.7);C.position.x+=g*sin(tk*41);C.position.y+=g*sin(tk*53+1);
+ p1.set(.66,(C.aspect<1?3.25:3.45)-flo,-13.35+(su?0:K.pR*.10)).applyMatrix4(FO.matrixWorld);C.position.copy(p1);C.position.y=max(p1.y,M.marEn(p1.x,p1.z)+1.7);C.position.x+=g*sin(tk*41);C.position.y+=g*sin(tk*53+1);
  K.pit+=((O&&O.n==='ultima'?.10*ss(70,30,O.d):0)-(K.cae?.24*ss(.4,1.6,K.cae):0)-K.pit)*(1-exp(-dt*2.5));
  // rumbo entero, cabeceo a medias, balanceo un tercio
  qb.setFromAxisAngle(UP,S.g+K.yaw+PI);E3.set(-(F.px+(M.cab||0))*(su?.62:.86)-(C.aspect<1?.115:.185)+K.pit+g*.5*sin(tk*37),0,-(F.rz+M.esc)*(su?0:.34)*cos(K.yaw)+g*.7*sin(tk*29),'XYZ');C.quaternion.copy(qb).multiply(qa.setFromEuler(E3));
