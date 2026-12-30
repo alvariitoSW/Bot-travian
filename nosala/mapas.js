@@ -10,8 +10,8 @@ export const hierbaC=(S,i,j)=>{const x=X(S,i),z=Z(S,j);return[S.mata(x,z),ss(1.9
 /** el fondo, de lejos */
 export const crudoF=(S,i,j)=>{const[x,z,l]=S.lejos;return S.crudo(x+(i+.5)*l/FN,z+(j+.5)*l/FN)};
 /** lee(nombre) → {A: alturas, G: hierba, C: camino, F: fondo lejano}. `cede` parte el trabajo en raciones */
-export async function mapas(lee,nombre,cede){const b=new Uint8Array(await lee(nombre+'.bin')),L=new DataView(b.buffer,b.byteOffset).getUint32(0,true),ind=JSON.parse(new TextDecoder().decode(b.subarray(4,4+L))),
- d=new Uint8Array(await new Response(new Blob([b.subarray(4+L)]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer()),h={};let p=0;for(const k in ind.capas){h[k]=d.subarray(p,p+=ind.capas[k])}
+export async function mapas(lee,nombre,cede){const es=p=>cede?.a?cede.a(p):p,/* mientras se espera al disco, el juego sigue con lo suyo */b=new Uint8Array(await es(lee(nombre+'.bin'))),L=new DataView(b.buffer,b.byteOffset).getUint32(0,true),ind=JSON.parse(new TextDecoder().decode(b.subarray(4,4+L))),
+ d=new Uint8Array(await es(new Response(new Blob([b.subarray(4+L)]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer())),h={};let p=0;for(const k in ind.capas){h[k]=d.subarray(p,p+=ind.capas[k])}
  const alto=async(lo,hi,n,q)=>{const K=new Int32Array(n*n),A=new Float32Array(n*n);for(let j=0;j<n;j++){if(!(j&15)&&cede?.ya())await cede();for(let i=0,k=j*n;i<n;i++,k++){const v=lo[k]|hi[k]<<8,r=v&1?-(v+1>>1):v>>1;K[k]=r+(i&&j?K[k-1]+K[k-n]-K[k-n-1]:(i?K[k-1]:0)+(j?K[k-n]:0));A[k]=K[k]*q}}return A};
  const hoja=async(o,f)=>{const n=ind.n,B=new Uint8Array(n*n),A=new Float32Array(n*n);for(let j=0;j<n;j++){if(!(j&15)&&cede?.ya())await cede();for(let i=0,k=j*n;i<n;i++,k++)A[k]=f(B[k]=o[k]+(j?B[k-n]:i?B[k-1]:0)&255)}return A};
  return{A:await alto(h.al,h.ah,ind.n,PASO),G:await hoja(h.g,v=>v/80-2),C:await hoja(h.c,v=>v/250),F:await alto(h.fl,h.fh,ind.f,PASO_F)}}
