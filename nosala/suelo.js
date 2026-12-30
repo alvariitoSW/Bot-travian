@@ -1,52 +1,61 @@
-// El suelo de una isla entera. Sirve para cualquiera: recibe lo horneado (horno/isla/hornea.mjs) y dibuja solo lo que hace falta desde donde miras.
-//  · El mundo se parte en casillas de 8 m con 16 × 16 cuadros; lejos, casillas de 16, 32, 64… con los mismos cuadros, más grandes. Están clavadas al mundo y sus vértices caen
-//    justo en los puntos horneados: al andar, el suelo ni nada ni tiembla. Antes de pasar de un tamaño al siguiente, los vértices se deslizan hasta el dibujo del grande: ni salto ni rendija.
-//  · Todas las casillas van en una sola llamada. Las que están bajo el mar o fuera de cuadro no se mandan.
-//  · abreIsla() corre también en Node: de ahí salen la altura para los pies, por dónde se anda y qué se pisa.
-const {max,min,hypot,sqrt,round,floor}=Math,cl=(x,a,b)=>max(a,min(b,x));
-const infla=async b=>new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
-/** lee isla.bin → alturas y capas, con sus preguntas: alt, hierba, camino, anda, pisa */
-export async function abreIsla(buf){const b=new Uint8Array(buf),L=new DataView(b.buffer,b.byteOffset).getUint32(0,true),I=JSON.parse(new TextDecoder().decode(b.subarray(4,4+L))),d=await infla(b.subarray(4+L)),c=k=>d.subarray(I.capas[k][0],I.capas[k][0]+I.capas[k][1]),{n:N,m:M,x0:X0,z0:Z0,res:RES}=I;
- const lo=c('lo'),hi=c('hi'),K=new Int32Array(N*N),A=new Float32Array(N*N);for(let j=0,k=0;j<N;j++)for(let i=0;i<N;i++,k++){const v=lo[k]|hi[k]<<8,s=v&1?-(v+1>>1):v>>1;K[k]=s+(i&&j?K[k-1]+K[k-N]-K[k-N-1]:i?K[k-1]:j?K[k-N]:0);A[k]=K[k]*I.paso}
- const cam=c('cam'),anda=c('anda'),pas=c('pas'),pas2=c('pas2').map((v,k)=>v+pas[k]&255),pis=c('pis'),rui=c('rui'),e=c('lej'),lej=new Int16Array(e.slice().buffer),[cx,cz,cw,ch]=I.ciudad;
- const D={I,N,M,X0,Z0,RES,LADO:N*RES,A,cam,pas,pas2,pis,rui,lej,and:anda,ciudad:false,
-  alt(x,z){const u=(x-X0)/RES,v=(z-Z0)/RES;if(!(u>=0&&v>=0&&u<N-1&&v<N-1))return-14;const i=u|0,j=v|0,f=u-i,g=v-j,k=j*N+i,a=A[k]+(A[k+1]-A[k])*f,b=A[k+N]+(A[k+N+1]-A[k+N])*f;return a+(b-a)*g},
-  hierba(x,z){const i=cl(round(x-X0),0,M-1),j=cl(round(z-Z0),0,M-1);return(D.ciudad?pas2:pas)[j*M+i]/20-1},
-  camino(x,z){const i=cl(round((x-X0)/RES),0,N-1),j=cl(round((z-Z0)/RES),0,N-1);return 3-cam[j*N+i]/40},
-  /** ¿se puede estar aquí? Ni pared, ni fondo del mar, ni un sitio del que no se vuelve */
-  anda(x,z){const i=round((x-X0)/RES),j=round((z-Z0)/RES);return i>=0&&j>=0&&i<N&&j<N&&anda[j*N+i]===1},
-  pisa(x,z){const y=D.alt(x,z);if(y<.02)return'agua';const i=cl(round(x-X0),0,M-1),j=cl(round(z-Z0),0,M-1),s=I.suelos[pis[j*M+i]];return D.camino(x,z)<1.1&&/hierba/.test(s)?'tierra':/^hierba/.test(s)?D.hierba(x,z)>.35?'hierba_alta':'hierba':s},
-  /** metros de muro que asoman (0 si la ciudad no se ve todavía) */
-  ruina(x,z){if(!D.ciudad)return 0;const i=round((x-cx)/RES),j=round((z-cz)/RES);return i<0||j<0||i>=cw||j>=ch?0:rui[j*cw+i]/20}};return D}
-// ---------- a partir de aquí, el dibujo ----------
-/** las texturas del suelo y su trozo de GLSL. mapa(P) da (altura, hierba, camino, sol), igual que en loma.js; nor(P), la inclinación. sol: hacia dónde está, para la sombra de las paredes */
-export function mapas(T,D,{sol=null}={}){const{N,M,A,X0,Z0,RES}=D,tx=(d,n,f,t,mip=false)=>{const q=new T.DataTexture(d,n,n,f,t);q.magFilter=T.LinearFilter;q.minFilter=mip?T.LinearMipmapLinearFilter:T.LinearFilter;q.generateMipmaps=mip;q.needsUpdate=true;return q};
- const tA=tx(A,N,T.RedFormat,T.FloatType);tA.minFilter=tA.magFilter=T.NearestFilter;
- const n=new Uint8Array(N*N*4),c=new Uint8Array(M*M*4);for(let j=0,k=0;j<N;j++)for(let i=0;i<N;i++,k++){const a=(A[i?k-1:k]-A[i<N-1?k+1:k])/(2*RES),b=(A[j?k-N:k]-A[j<N-1?k+N:k])/(2*RES),l=127/sqrt(a*a+b*b+1),u=min(M-1,i>>1),v=min(M-1,j>>1),p=v*M+u,p1=i&1&&u<M-1?p+1:p,p2=j&1&&v<M-1?M:0;n[k*4]=128+a*l;n[k*4+1]=128+b*l;n[k*4+2]=(D.pas[p]+D.pas[p1]+D.pas[p+p2]+D.pas[p1+p2])*1.5;n[k*4+3]=D.cam[k]*2}
- const tN=tx(n,N,T.RGBAFormat,T.UnsignedByteType,true);tN.anisotropy=4;
- // la sombra que dan las paredes a esta hora: desde cada punto (de dos en dos metros) se mira hacia el sol
- const m=M/2,B=new Float32Array(m*m).fill(1);if(sol){const h=hypot(sol[0],sol[2]),ux=sol[0]/h/RES,uz=sol[2]/h/RES,ta=sol[1]/h;for(let j=0;j<m;j++)for(let i=0;i<m;i++){const y=A[j*4*N+i*4];if(y<-2)continue;let q=-1;for(let s=2.5;s<110;s+=2+s*.03){const a=i*4+ux*s|0,b=j*4+uz*s|0;if(a<0||b<0||a>=N||b>=N)break;q=max(q,(A[b*N+a]-y)/s)}B[j*m+i]=cl((ta+.03-q)/.07,0,1)}}
- for(let j=0,k=0;j<M;j++)for(let i=0;i<M;i++,k++){const u=min(m-1,i>>1),v=min(m-1,j>>1),u1=min(m-1,u+(i&1)),v1=min(m-1,v+(j&1));c[k*4]=255*(B[v*m+u]+B[v*m+u1]+B[v1*m+u]+B[v1*m+u1])/4;c[k*4+1]=D.pas2[k]*6;c[k*4+2]=D.pis[k]===1||D.pis[k]===2?255:0;c[k*4+3]=D.pis[k]===4?255:0}
- const tC=tx(c,M,T.RGBAFormat,T.UnsignedByteType,true);
- // la ciudad se enciende como una ola que sale de un punto: kC = (x, z, hasta dónde ha llegado)
- const un={tA:{value:tA},tN:{value:tN},tC:{value:tC},kC:{value:new T.Vector3(0,0,-99)}};
- const f=v=>Number.isInteger(v)?v+'.':String(v),glsl=`uniform highp sampler2D tA;uniform sampler2D tN,tC;uniform vec3 kC;const vec2 O0=vec2(${f(X0)},${f(Z0)});
-float altF(vec2 P){vec2 q=clamp((P-O0)*${f(1/RES)},0.,${N-1}.-.001);ivec2 i=ivec2(q);vec2 f=q-vec2(i);return mix(mix(texelFetch(tA,i,0).r,texelFetch(tA,i+ivec2(1,0),0).r,f.x),mix(texelFetch(tA,i+ivec2(0,1),0).r,texelFetch(tA,i+ivec2(1,1),0).r,f.x),f.y);}
-vec2 uvN(vec2 P){return(P-O0)*${f(1/(N*RES))}+${(.5/N).toFixed(8)};}vec2 uvC(vec2 P){return(P-O0)*${f(1/M)}+${(.5/M).toFixed(8)};}
+// El suelo de un mundo por trozos. Sirve para cualquier isla: recibe un mundo (mundo.js) y dibuja solo lo que hace falta desde donde miras.
+//  · El mundo se parte en casillas de 8 m con 16 × 16 cuadros; lejos, casillas de 16, 32, 64… con los mismos cuadros, más grandes. Están clavadas al mundo: al andar, el suelo ni nada ni tiembla.
+//    Antes de pasar de un tamaño al siguiente, los vértices se deslizan hasta el dibujo del grande: ni salto ni rendija. Todas van en una sola llamada.
+//  · La altura de un punto depende solo del punto, nunca de quién la pide: por eso dos casillas vecinas no se separan jamás. Lo fino sale de una ventana de 512 m que rueda contigo;
+//    lo demás, de la copia gruesa, que guarda cada dos metros el mismo punto que la fina. Donde se cambia de una a otra, las casillas ya solo usan esos puntos: no se nota.
+//  · La ventana es una textura sin fin: el trozo que entra se escribe encima del que sale. Nunca se rehace entera, y se escribe un pedazo por imagen.
+import {LT,NT,NA,NM,PASO,BASE,NIV_N,NIV_C} from './trozo.js';import {VEN} from './mundo.js';
+const {max,min,hypot,sqrt,floor,ceil,cos,sin,atan2,PI}=Math,cl=(x,a,b)=>max(a,min(b,x)),f=v=>Number.isInteger(v)?v+'.':String(v);
+/** las texturas del mundo y su GLSL. mapa(P) da (altura, hierba, camino, sol), igual que en loma.js. L: hacia dónde está la luz (sol o luna) */
+export function mapas(T,r,D){const gl=r.getContext(),s=r.state,W=VEN*NT,Wc=VEN*NM,{G,X0,Z0}=D,{w,h}=G,gi=gl.TEXTURE_2D;let bytes=0;
+ const hace=(fi,w,h,niv,lin,rep)=>{const t=gl.createTexture();s.activeTexture(gl.TEXTURE0);s.bindTexture(gi,t);gl.texStorage2D(gi,niv,fi,w,h);const m=lin?(niv>1?gl.LINEAR_MIPMAP_LINEAR:gl.LINEAR):gl.NEAREST;gl.texParameteri(gi,gl.TEXTURE_MIN_FILTER,m);gl.texParameteri(gi,gl.TEXTURE_MAG_FILTER,lin?gl.LINEAR:gl.NEAREST);for(const k of[gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gi,k,rep?gl.REPEAT:gl.CLAMP_TO_EDGE);
+  if(niv>1){const a=gl.getExtension('EXT_texture_filter_anisotropic');if(a)gl.texParameterf(gi,a.TEXTURE_MAX_ANISOTROPY_EXT,min(4,gl.getParameter(a.MAX_TEXTURE_MAX_ANISOTROPY_EXT)))}bytes+=w*h*(fi===gl.R16UI?2:fi===gl.R8?1:4)*(niv>1?4/3:1);const q=new T.ExternalTexture(t);q.gl_=t;return q};
+ const mete=(q,n,x,y,w,h,fo,ti,d,{fila=0,sx=0,sy=0,al=4}={})=>{s.activeTexture(gl.TEXTURE0);s.bindTexture(gi,q.gl_);s.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);s.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);s.pixelStorei(gl.UNPACK_ALIGNMENT,al);s.pixelStorei(gl.UNPACK_ROW_LENGTH,fila);s.pixelStorei(gl.UNPACK_SKIP_PIXELS,sx);s.pixelStorei(gl.UNPACK_SKIP_ROWS,sy);gl.texSubImage2D(gi,n,x,y,w,h,fo,ti,d);s.pixelStorei(gl.UNPACK_ALIGNMENT,4);s.pixelStorei(gl.UNPACK_ROW_LENGTH,0);s.pixelStorei(gl.UNPACK_SKIP_PIXELS,0);s.pixelStorei(gl.UNPACK_SKIP_ROWS,0)};
+ const tA=hace(gl.R16UI,W,W,1,0,1),tN=hace(gl.RGBA8,W,W,NIV_N,1,1),tC=hace(gl.RGBA8,Wc,Wc,NIV_C,1,1);
+ // la copia gruesa, entera y una sola vez
+ const tAg=hace(gl.R16UI,w,h,1,0,0),nm=1+floor(Math.log2(min(w,h))),tNg=hace(gl.RGBA8,w,h,nm,1,0),tCg=hace(gl.RGBA8,w,h,nm,1,0);mete(tAg,0,0,0,w,h,gl.RED_INTEGER,gl.UNSIGNED_SHORT,G.A,{al:2});
+ {const n=new Uint8Array(w*h*4),c=new Uint8Array(w*h*4),A=G.A,e=PASO/4;for(let j=0,k=0;j<h;j++)for(let i=0;i<w;i++,k++){const a=(A[i?k-1:k]-A[i<w-1?k+1:k])*e,b=(A[j?k-w:k]-A[j<h-1?k+w:k])*e,l=127/sqrt(a*a+b*b+1),q=k*4,p=G.pis[k],y=A[k]*PASO+BASE;n[q]=128+a*l;n[q+1]=128+b*l;n[q+2]=G.pas[k]*6;n[q+3]=G.cam[k]*2;c[q]=G.pas2[k]*6;c[q+1]=p===1||p===2?255:0;c[q+2]=p===4?255:0;c[q+3]=cl(-y/14,0,1)*255}for(const[t,d]of[[tNg,n],[tCg,c]]){mete(t,0,0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,d);gl.generateMipmap(gi)}}
+ const W2=w>>1,H2=h>>1,tS0=hace(gl.RGBA8,W2,H2,1,1,0),tS1=hace(gl.RGBA8,W2,H2,1,1,0);{const z=new Uint8Array(W2*H2*4);for(const t of[tS0,tS1])mete(t,0,0,0,W2,H2,gl.RGBA,gl.UNSIGNED_BYTE,z)}
+ const V4=T.Vector4,un={tA:{value:tA},tN:{value:tN},tC:{value:tC},tAg:{value:tAg},tNg:{value:tNg},tCg:{value:tCg},tS0:{value:tS0},tS1:{value:tS1},uV:{value:new V4(0,0,-1,-1)},w0:{value:new V4()},w1:{value:new V4()},uS:{value:new T.Vector2(1,0)},/* la ciudad se enciende como una ola que sale de un punto: (x, z, hasta dónde ha llegado) */kC:{value:new T.Vector3(0,0,-99)}};
+ const glsl=`uniform highp usampler2D tA,tAg;uniform sampler2D tN,tC,tNg,tCg,tS0,tS1;uniform vec4 uV,w0,w1;uniform vec3 kC;uniform vec2 uS;const vec2 O0=vec2(${f(X0)},${f(Z0)}),TG=vec2(${f(w)},${f(h)});
+bool den(vec2 P){return P.x>=uV.x&&P.y>=uV.y&&P.x<uV.z&&P.y<uV.w;}
+float altF(vec2 P){vec4 a;vec2 g;if(den(P)){vec2 q=(P-O0)*2.;ivec2 i=ivec2(floor(q)),m=ivec2(${W-1});g=q-vec2(i);a=vec4(texelFetch(tA,i&m,0).r,texelFetch(tA,(i+ivec2(1,0))&m,0).r,texelFetch(tA,(i+ivec2(0,1))&m,0).r,texelFetch(tA,(i+1)&m,0).r);}
+ else{vec2 q=clamp((P-O0)*.5,vec2(0.),TG-1.001);ivec2 i=ivec2(q);g=q-vec2(i);a=vec4(texelFetch(tAg,i,0).r,texelFetch(tAg,i+ivec2(1,0),0).r,texelFetch(tAg,i+ivec2(0,1),0).r,texelFetch(tAg,i+1,0).r);}return mix(mix(a.x,a.y,g.x),mix(a.z,a.w,g.x),g.y)*${PASO}-${f(-BASE)};}
+vec2 uvN(vec2 P){return((P-O0)*2.+.5)*${1/W};}vec2 uvC(vec2 P){return(P-O0+.5)*${1/Wc};}vec2 uvG(vec2 P){return((P-O0)*.5+.5)/TG;}
 float ola(vec2 P){return smoothstep(0.,7.,kC.z-distance(P,kC.xy));}
-vec4 mapa(vec2 P){vec4 n=textureLod(tN,uvN(P),0.),c=textureLod(tC,uvC(P),0.);return vec4(altF(P),mix(n.b*2.125-1.,c.g*2.125-1.,ola(P)),smoothstep(1.05,2.3,n.a*3.1875),c.r);}
-`;return{un,glsl,tA,tN,tC,B,m,bytes:N*N*4+N*N*4*4/3+M*M*4*4/3}}
+float solM(vec2 P){vec2 u=((P-O0)*.25+.5)/(TG*.5);return smoothstep(-.010,.028,uS.x-dot(textureLod(tS0,u,0.),w0)-dot(textureLod(tS1,u,0.),w1));}
+vec4 mapa(vec2 P){vec4 n,c;if(den(P)){n=textureLod(tN,uvN(P),0.);c=textureLod(tC,uvC(P),0.);}else{n=textureLod(tNg,uvG(P),0.);c=textureLod(tCg,uvG(P),0.);}return vec4(altF(P),mix(n.b*2.125-1.,c.r*2.125-1.,ola(P)),smoothstep(1.05,2.3,n.a*3.1875),solM(P));}
+#ifdef ES_FRAGMENTO
+/* lo mismo para pintar el suelo, ya con su inclinación y sin aguas de lejos. q = (inclinación x, z, hierba, camino) · c = (hierba con la ciudad, arena, piedra, hondura) */
+void mira(vec2 P,out vec4 q,out vec4 c){vec2 dx=dFdx(P),dy=dFdy(P);float k=den(P)?smoothstep(120.,165.,distance(P,cameraPosition.xz)):1.;q=c=vec4(0.);if(k<1.){q=textureGrad(tN,uvN(P),dx*${2/W},dy*${2/W});c=textureGrad(tC,uvC(P),dx*${1/Wc},dy*${1/Wc});}if(k>0.){vec4 a=textureGrad(tNg,uvG(P),dx*.5/TG,dy*.5/TG),b=textureGrad(tCg,uvG(P),dx*.5/TG,dy*.5/TG);q=mix(q,a,k);c=mix(c,b,k);}}
+#endif
+`;
+ // ---- la ventana ----
+ const puesto=new Array(VEN*VEN).fill(-1),fila=[],hu=(i,j)=>((j%VEN)+VEN)%VEN*VEN+((i%VEN)+VEN)%VEN;let ult=null;
+ const pasos=q=>{const x=((q.i%VEN)+VEN)%VEN,y=((q.j%VEN)+VEN)%VEN,L=[];L.push(()=>mete(tA,0,x*NT,y*NT,NT,NT,gl.RED_INTEGER,gl.UNSIGNED_SHORT,q.A,{fila:NA,sx:1,sy:1,al:2}));const niv=(t,d,n,N)=>{let p=0;for(let l=0;l<N;l++){const m=n>>l,a=p;L.push(()=>mete(t,l,x*m,y*m,m,m,gl.RGBA,gl.UNSIGNED_BYTE,d.subarray(a,a+m*m*4)));p+=m*m*4}};niv(tN,q.n,NT,NIV_N);niv(tC,q.c,NM,NIV_C);return L};
+ const cabe=(i,j,[mi,mj])=>i>=mi&&j>=mj&&i<mi+VEN&&j<mj+VEN;
+ // el rectángulo que vale: crece desde tu trozo mientras la fila entera esté escrita
+ const vale=(x,z)=>{const ok=(i,j)=>i>=0&&j>=0&&i<D.nx&&j<D.nz&&puesto[hu(i,j)]===j*D.nx+i,ci=floor((x-X0)/LT),cj=floor((z-Z0)/LT);if(!ok(ci,cj)){un.uV.value.set(0,0,-1,-1);return}let a=ci,b=ci,c=cj,d=cj,si=true;const[mi,mj]=D.marco,fi=(j,a,b)=>{for(let i=a;i<=b;i++)if(!ok(i,j))return false;return true},co=(i,c,d)=>{for(let j=c;j<=d;j++)if(!ok(i,j))return false;return true};while(si){si=false;if(a>mi&&co(a-1,c,d)){a--;si=true}if(b<mi+VEN-1&&co(b+1,c,d)){b++;si=true}if(c>mj&&fi(c-1,a,b)){c--;si=true}if(d<mj+VEN-1&&fi(d+1,a,b)){d++;si=true}}un.uV.value.set(X0+a*LT,Z0+c*LT,X0+(b+1)*LT-.5,Z0+(d+1)*LT-.5)};
+ const y={un,glsl,get bytes(){return bytes},escrito:0,puesto,/** ¿hay algo a medio escribir? */get pend(){return fila.length},
+  /** por cuadro: si la ventana se ha movido o ha llegado un trozo, apunta qué falta y escribe un pedazo (n pedazos) */sigue(x,z,n=1){const m=D.marco;for(let j=m[1];j<m[1]+VEN;j++)for(let i=m[0];i<m[0]+VEN;i++){if(i<0||j<0||i>=D.nx||j>=D.nz)continue;const k=j*D.nx+i,q=D.T[k];if(!q||q.sube||puesto[hu(i,j)]===k&&!q.n)continue;/* salió de la ventana y vuelve: sus dibujos se tiraron al escribirlos, así que se pide otra vez */if(!q.n){if(!q.pide){q.pide=true;D.rehaz(k)}continue}q.sube=true;fila.push({q,L:null})}
+   while(n-->0&&fila.length){const o=fila[0];if(!cabe(o.q.i,o.q.j,D.marco)||D.T[o.q.k]!==o.q){fila.shift();o.q.sube=false;if(o.L){puesto[hu(o.q.i,o.q.j)]=-1}n++;continue}if(!o.L){o.L=pasos(o.q);puesto[hu(o.q.i,o.q.j)]=-1;vale(x,z)}const g=o.L.shift();if(g){g();y.escrito++}if(!o.L.length){puesto[hu(o.q.i,o.q.j)]=o.q.k;fila.shift();o.q.sube=false;o.q.n=o.q.c=null}}
+   vale(x,z)},
+  /** todo de golpe: al empezar y al saltar lejos */ya(x,z){y.sigue(x,z,1e4)},
+  /** hacia dónde está la luz: reparte los ocho horizontes y dice a qué altura está */luz(L){const h=hypot(L.x,L.z)||1e-4,q=((atan2(L.z,L.x)/(PI/4))%8+8)%8,i=floor(q),g=q-i,a=new Array(8).fill(0);a[i]=1-g;a[(i+1)%8]+=g;un.w0.value.fromArray(a,0);un.w1.value.fromArray(a,4);un.uS.value.set(cl(L.y/h/2,-1,1.2),h)},
+  horizonte([a,b,W,H]){mete(tS0,0,0,0,W,H,gl.RGBA,gl.UNSIGNED_BYTE,a);mete(tS1,0,0,0,W,H,gl.RGBA,gl.UNSIGNED_BYTE,b);y.H={a,b,W,H}},
+  /** cuánto sol llega a un punto, para el soldado: la misma cuenta que solM */sol(x,z){const H=y.H;if(!H)return 1;const i=cl(((x-X0)/4)|0,0,H.W-1),j=cl(((z-Z0)/4)|0,0,H.H-1),k=(j*H.W+i)*4,p=un.w0.value,q=un.w1.value,o=(H.a[k]*p.x+H.a[k+1]*p.y+H.a[k+2]*p.z+H.a[k+3]*p.w+H.b[k]*q.x+H.b[k+1]*q.y+H.b[k+2]*q.z+H.b[k+3]*q.w)/255,t=cl((un.uS.value.x-o+.01)/.038,0,1);return t*t*(3-2*t)},
+  tira(){for(const t of[tA,tN,tC,tAg,tNg,tCg,tS0,tS1])gl.deleteTexture(t.gl_)}};return y}
 /** lo que el vértice del suelo tiene que hacer: pide «attribute vec4 no» (x, z, lado, nivel) y el uniforme uR (hasta dónde llega el nivel fino), y da el punto en el mundo */
 export const CUADROS=16,suelo_v=`attribute vec4 no;uniform float uR;vec3 punto(){float K=${CUADROS}.;vec2 g=position.xz;float d=distance(no.xy+g*no.z,cameraPosition.xz),r=uR*exp2(no.w),k=clamp((d-r*.9)/(r*.09),0.,1.);g-=fract(g*K*.5)*2./K*k;vec2 P=no.xy+g*no.z;return vec3(P.x,altF(P),P.y);}`;
-/** el suelo. mat: el material (con suelo_v dentro); uR: hasta dónde llega el nivel más fino, en metros; sube o baja la finura entera sin recompilar */
-export function suelo(T,D,mat,{uR={value:32},tope=1500,agua=-.35}={}){/* menos de 24 no vale: dos tamaños vecinos dejarían de casar */const{N,A,X0,Z0,RES,LADO}=D,H=CUADROS*RES,NV=Math.log2(LADO/H)|0,P=[],I=[],K=CUADROS;for(let j=0;j<=K;j++)for(let i=0;i<=K;i++)P.push(i/K,0,j/K);for(let j=0;j<K;j++)for(let i=0;i<K;i++){const a=j*(K+1)+i,b=a+K+1;(i+j)&1?I.push(a,b,a+1,a+1,b,b+1):I.push(a,b,b+1,a,b+1,a+1)}
+/** el suelo. mat: el material (con suelo_v dentro); uR: hasta dónde llega el nivel más fino, en metros; sube o baja la finura entera sin recompilar (menos de 24 no vale: dos tamaños vecinos dejarían de casar) */
+export function suelo(T,D,mat,{uR={value:32},tope=1500,agua=-.35}={}){const{X0,Z0}=D,K=CUADROS,H=8,P=[],I=[];for(let j=0;j<=K;j++)for(let i=0;i<=K;i++)P.push(i/K,0,j/K);for(let j=0;j<K;j++)for(let i=0;i<K;i++){const a=j*(K+1)+i,b=a+K+1;(i+j)&1?I.push(a,b,a+1,a+1,b,b+1):I.push(a,b,b+1,a,b+1,a+1)}
  const g=new T.InstancedBufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setIndex(I);const no=new T.InstancedBufferAttribute(new Float32Array(tope*4),4).setUsage(T.DynamicDrawUsage);g.setAttribute('no',no);g.instanceCount=0;const o=new T.Mesh(g,mat);o.frustumCulled=false;o.matrixAutoUpdate=false;
- // lo más bajo y lo más alto de cada casilla, de las pequeñas a la grande
- const py=[];{const n=N/K,a=new Float32Array(n*n*2);for(let j=0;j<n;j++)for(let i=0;i<n;i++){let lo=1e9,hi=-1e9;for(let b=0;b<=K;b++)for(let c=0;c<=K;c++){const y=A[min(N-1,j*K+b)*N+min(N-1,i*K+c)];if(y<lo)lo=y;if(y>hi)hi=y}a[(j*n+i)*2]=lo;a[(j*n+i)*2+1]=hi}py.push(a);for(let l=1,m=n/2;l<=NV;l++,m/=2){const p=py[l-1],q=new Float32Array(m*m*2);for(let j=0;j<m;j++)for(let i=0;i<m;i++){let lo=1e9,hi=-1e9;for(const[u,v]of[[0,0],[1,0],[0,1],[1,1]]){const k=((j*2+v)*m*2+i*2+u)*2;lo=min(lo,p[k]);hi=max(hi,p[k+1])}q[(j*m+i)*2]=lo;q[(j*m+i)*2+1]=hi}py.push(q)}}
- const fr=new T.Frustum(),Mx=new T.Matrix4(),caja=new T.Box3();let n=0,cx=0,cz=0;
- const ve=(l,i,j)=>{const s=H*2**l,m=N/K>>l,k=(j*m+i)*2,hi=py[l][k+1];if(hi<agua)return;const x=X0+i*s,z=Z0+j*s;caja.min.set(x,py[l][k],z);caja.max.set(x+s,hi,z+s);if(!fr.intersectsBox(caja))return;
+ // lo más bajo y lo más alto de cada casilla (medios metros sobre −20), de las pequeñas a las grandes
+ const nx=D.nx*LT/H,nz=D.nz*LT/H,NV=max(4,ceil(Math.log2(max(nx,nz)))-1),py=[{a:D.G.py,w:nx,h:nz}];for(let l=1;l<=NV;l++){const p=py[l-1],w=ceil(p.w/2),h=ceil(p.h/2),a=new Uint8Array(w*h*2);for(let j=0;j<h;j++)for(let i=0;i<w;i++){let lo=255,hi=0;for(const[u,v]of[[0,0],[1,0],[0,1],[1,1]]){const x=i*2+u,z=j*2+v;if(x>=p.w||z>=p.h)continue;const k=(z*p.w+x)*2;lo=min(lo,p.a[k]);hi=max(hi,p.a[k+1])}a[(j*w+i)*2]=lo;a[(j*w+i)*2+1]=hi}py.push({a,w,h})}
+ const fr=new T.Frustum(),Mx=new T.Matrix4(),caja=new T.Box3();let n=0,cx=0,cz=0;const ag=(agua-BASE)*2;
+ const ve=(l,i,j)=>{const q=py[l];if(i>=q.w||j>=q.h)return;const s=H*2**l,k=(j*q.w+i)*2,hi=q.a[k+1];if(hi<ag)return;const x=X0+i*s,z=Z0+j*s;caja.min.set(x,q.a[k]/2+BASE,z);caja.max.set(x+s,hi/2+BASE,z+s);if(!fr.intersectsBox(caja))return;
   if(l){const dx=max(x-cx,0,cx-x-s),dz=max(z-cz,0,cz-z-s);if(hypot(dx,dz)<uR.value*2**(l-1)){for(let b=0;b<2;b++)for(let a=0;a<2;a++)ve(l-1,i*2+a,j*2+b);return}}
   if(n<tope){const a=no.array;a[n*4]=x;a[n*4+1]=z;a[n*4+2]=s;a[n*4+3]=l;n++}};
- return{o,py,get casillas(){return n},/** las casillas de ahora: [x, z, lado, nivel] */nodos:()=>Array.from({length:n},(_,i)=>Array.from(no.array.subarray(i*4,i*4+4))),elige(cam){Mx.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);fr.setFromProjectionMatrix(Mx);cx=cam.position.x;cz=cam.position.z;n=0;ve(NV,0,0);g.instanceCount=n;no.clearUpdateRanges();no.addUpdateRange(0,n*4);no.needsUpdate=true;return n}}}
+ return{o,py,get casillas(){return n},/** las casillas de ahora: [x, z, lado, nivel] */nodos:()=>Array.from({length:n},(_,i)=>Array.from(no.array.subarray(i*4,i*4+4))),elige(cam){Mx.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);fr.setFromProjectionMatrix(Mx);cx=cam.position.x;cz=cam.position.z;n=0;const q=py[NV];for(let j=0;j<q.h;j++)for(let i=0;i<q.w;i++)ve(NV,i,j);g.instanceCount=n;no.clearUpdateRanges();no.addUpdateRange(0,n*4);no.needsUpdate=true;return n}}}
 /** las colinas de lejos: vienen en malla; una por colina, para no mandar las que no se ven. mat recibe position y normal */
 export function lejanas(T,D,mat){const{c,na,nf}=D.I.lejos,q=D.lej,I=[];for(let k=0;k<na;k++)for(let i=0;i<nf-1;i++){const a=k*nf+i,b=(k+1)%na*nf+i;I.push(a,a+1,b,a+1,b+1,b)}return c.map((_,h)=>{const P=new Float32Array(na*nf*3);for(let i=0;i<P.length;i++)P[i]=q[h*P.length+i]/10;const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(P,3));g.setIndex(I);g.computeVertexNormals();g.computeBoundingSphere();const o=new T.Mesh(g,mat);o.matrixAutoUpdate=false;return o})}
