@@ -18,7 +18,7 @@ export async function abreMundo({lee,base='isla',obrero=true,ahora=()=>performan
   /** la esquina de la ventana fina, en trozos */get marco(){return[mi,mj]},
   alt(x,z){const u=(x-X0)/LT,v=(z-Z0)/LT,i=floor(u),j=floor(v),t=i>=0&&j>=0&&i<nx&&j<nz?T[j*nx+i]:null;if(!t)return D.lejos(x,z);const a=(u-i)*NT+1,b=(v-j)*NT+1,p=a|0,q=b|0,f=a-p,g=b-q,k=q*NA+p,A=t.A,m=A[k]+(A[k+1]-A[k])*f,n=A[k+NA]+(A[k+NA+1]-A[k+NA])*f;return(m+(n-m)*g)*PASO+BASE},
   /** la altura de la copia gruesa */lejos(x,z){const u=(x-X0)/R4,v=(z-Z0)/R4;if(!(u>=0&&v>=0&&u<w-1&&v<h-1))return-14;const i=u|0,j=v|0,f=u-i,g=v-j,k=j*w+i,A=G.A,m=A[k]+(A[k+1]-A[k])*f,n=A[k+w]+(A[k+w+1]-A[k+w])*f;return(m+(n-m)*g)*PASO+BASE},
-  /** el valor de una capa: fino si se puede. n: puntos por lado del trozo */capa(k,x,z,n){const u=(x-X0)/LT*n,v=(z-Z0)/LT*n,a=round(u),b=round(v),i=floor(a/n),j=floor(b/n);if(i<0||j<0||i>=nx||j>=nz)return 0;const t=T[j*nx+i];if(t)return t[k][(b-j*n)*n+a-i*n];const s=G[k],q=n/64;return s?s[min(h-1,b/q|0)*w+min(w-1,a/q|0)]:0},
+  /** el valor de una capa: fino si se puede. n: puntos por lado del trozo */capa(k,x,z,n){const u=(x-X0)/LT*n,v=(z-Z0)/LT*n,a=round(u),b=round(v),i=floor(a/n),j=floor(b/n);if(i<0||j<0||i>=nx||j>=nz)return 0;const t=T[j*nx+i];if(t)return t[k]?t[k][(b-j*n)*n+a-i*n]:0;const s=G[k],q=n/64;return s?s[min(h-1,b/q|0)*w+min(w-1,a/q|0)]:0},
   hierba:(x,z)=>D.capa(D.ciudad?'pas2':'pas',x,z,NM)/20-1,camino:(x,z)=>3-D.capa('cam',x,z,NT)/40,
   /** ¿se puede estar aquí? Ni pared, ni fondo del mar, ni un sitio del que no se vuelve */anda:(x,z)=>D.capa('and',x,z,NT)===1,
   /** seco, pero sin salida andando: de ahí te saca el mar */repisa:(x,z)=>D.capa('and',x,z,NT)===2,
