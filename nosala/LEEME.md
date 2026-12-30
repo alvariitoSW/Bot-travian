@@ -26,6 +26,9 @@ Una sola fuente, `dedos.js`. `gesto.js` le cuenta lo que hace el cuerpo (`s.mano
 capítulos piden en `so.mano.L` y `so.mano.R`: `agarra`, `abierta`, `puno`, `nervio` (0 a 1) y `prisa`. `piel.js` solo la llama. Sin pedir nada, viven solas:
 dedos desiguales que se mueven de tarde en tarde y nunca las dos manos a la vez; la mano pesa y llega tarde; puño flojo al correr, prieto al esprintar; al parar se
 abren dedo a dedo; con frío o miedo, tensas y con temblor. La que agarra algo se queda firme y la otra sigue viva. La mano no se mete en la túnica.
+Cuando el cuerpo ya trae puesta la muñeca (mano en la cadera, palmas en la pared), `s.mano.L.fija` y `R.fija` van a 1 y `dedos.js` no la dobla otra vez.
+Los gestos que apoyan la mano o la enseñan (cadera, cinto, limpia, palma; tabla `VIDA`, en `gesto.js`) dicen un sitio del cuerpo, no ángulos, y `alcanza`
+(`cuerpo.js`) lleva la mano allí: valen igual para los dos brazos. `test/nosala-manos.test.mjs` viste la malla y mide que ningún brazo entre en el tronco.
 Las posturas nuevas se hornean con `horno/ropa/vivas.py`, detrás de `dedos.py`, y se pegan en `dedos.js`.
 
 ## Movimientos
@@ -44,6 +47,7 @@ arrancar y al frenar (si no, parece que se sienta en el aire), `rodilla` le sube
 pone las manos donde se ven. `test/nosala-piernas.test.mjs` vigila todo esto.
 Encima, `gesto.js` pone dos cosas pequeñas: ninguna zancada sale igual que otra, y el brazo que lleva algo en la mano se balancea menos. La muñeca
 suelta (la mano llega un poco después que el antebrazo) la pone solo `dedos.js`, también corriendo.
+En `mov.js` (`asienta`), la rodilla no salta de lado ni se abre de golpe al cambiar de captura, y corriendo el pie que se queda atrás se levanta en vez de tirar de la cadera.
 Parado, los brazos no se quedan colgando: se mecen y, cada pocos segundos, uno hace algo pequeño (se hace sombra en los ojos, la mano a la cadera, se
 mira la palma, se limpia, se sacude, se toca el cinto). Es la tabla `VIDA` de `gesto.js`; casi siempre es el izquierdo, que es el que la capa deja ver.
 En `mov.json` y `esp.json` un clip puede llevar dos datos más al final: `1` si ya viene con los hombros en su sitio, y cuánto se le evita (0 = nada).
