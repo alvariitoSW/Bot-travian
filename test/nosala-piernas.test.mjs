@@ -1,6 +1,6 @@
 // Las piernas y las manos del soldado, como las de una persona: el tobillo no se rompe al volar, la rodilla recoge, al parar no se sienta en el aire,
 // los brazos van contra las piernas y, parado, las manos no se quedan muertas. Corre en Node, sin dibujar.
-import fs from 'fs';import {bancoDe} from '../nosala/mov.js';import {caminante} from '../nosala/andar.js';import {usa} from '../nosala/terreno.js';import {J,qrot} from '../nosala/cuerpo.js';
+import fs from 'fs';import {bancoDe} from '../nosala/mov.js';import {caminante,MARCHA} from '../nosala/andar.js';import {usa} from '../nosala/terreno.js';import {J,qrot} from '../nosala/cuerpo.js';
 const D=new URL('../nosala/datos/',import.meta.url),lee=async f=>{const b=fs.readFileSync(new URL(f,D));return b.buffer.slice(b.byteOffset,b.byteOffset+b.length)},G=180/Math.PI,LA=['L','R'],libre={ocupa:()=>false,fuera:()=>false};
 let mal=0;const vale=(si,t)=>{console.log((si?'bien ':'MAL  ')+t);if(!si)mal++};usa(()=>0);const B=await bancoDe(lee,JSON.parse(fs.readFileSync(new URL('indice.json',D))).huesos,['coge','tira','cae','levanta','sienta','alza','arrastra']);
 /** ángulos en el plano en que avanza: tobillo (0 a escuadra, + de puntillas), rodilla (0 recta), y lo que la mano y el pie van por delante de la cadera (cm) */
@@ -19,7 +19,7 @@ for(const[n,k]of[['corriendo',1],['esprintando',2]]){let peor=0;for(let i=0;i<6;
   for(let i=0;i<40;i++){const q=r();if(q<.22)anda(.15+r()*1.6,0,0,0);else if(q<.34){ag=!ag;const d=.1+r();s.agach=ag;anda(d,0,0,0)}else{const a=r()*Math.PI*2,co=!ag&&r()<.35?1:0;anda(.12+r()*r()*2.4,Math.sin(a),Math.cos(a),co)}}}
  vale(n<=8&&peor<9,`tres minutos al azar: ${n} tirones de rodilla, el peor de ${peor.toFixed(1)} m/s`)}
 // ---- al soltar, se planta pronto (hasta la quinta parte de su paso) y en la media vuelta no se sienta ----
-for(const[n,k,v,m]of[['andando',0,1.4,.8],['corriendo',1,3.2,.6],['esprintando',2,5.25,.6]]){let S=0;for(let i=0;i<24;i++){const T=3+i*.0415;let q=null;juega([[1,0,0,0],[T-1,0,1,k],[1.7,0,0,0]],(s,t)=>{if(q===null&&t>T+.02&&Math.hypot(s.c.vx,s.c.vz)<v*.2)q=t-T});S+=q??1.7}vale(S/24<=m,`parar ${n}: ${(S/24).toFixed(2)} s (hasta ${m})`)}
+for(const[n,k,v,m]of[['andando',0,1.4,.8],['corriendo',1,MARCHA.corre,.6],['esprintando',2,MARCHA.esprinta,.6]]){let S=0;for(let i=0;i<24;i++){const T=3+i*.0415;let q=null;juega([[1,0,0,0],[T-1,0,1,k],[1.7,0,0,0]],(s,t)=>{if(q===null&&t>T+.02&&Math.hypot(s.c.vx,s.c.vz)<v*.2)q=t-T});S+=q??1.7}vale(S/24<=m,`parar ${n}: ${(S/24).toFixed(2)} s (hasta ${m})`)}
 {let b=0;for(let i=0;i<14;i++){const T=1+i/15;let h=0,n=0,m=9;juega([[T,0,0,0],[2,0,1,1],[1.5,0,-1,1]],(s,t)=>{const y=s.c.X[1];if(t>T+1&&t<T+2){h+=y;n++}else if(t>T+2)m=Math.min(m,y)});b=Math.max(b,(h/n-m)*100)}vale(b<12,`media vuelta corriendo: la cadera baja ${b.toFixed(0)} cm como mucho`)}
 {let b=-99;for(const P of[.6,1.1])juega([[15,t=>{const w=1.1*Math.sin(t*Math.PI/P);return[Math.sin(w),Math.cos(w)]},0,1]],(s,t)=>{const c=s.c,X=c.X,v=[0,0,0];for(const l of LA){const r=J['lowerleg01.'+l]*3,f=J['foot.'+l]*3;qrot(v,0,c.G,f/3*4,0,0,1);const a=[0,1,2].map(i=>X[r+i]-X[f+i]);b=Math.max(b,Math.acos((a[0]*v[0]+a[1]*v[1]+a[2]*v[2])/Math.hypot(...a))*G-90)}});vale(b<52,`haciendo eses, el tobillo no se estira más de ${b.toFixed(0)} grados`)}
 if(mal){console.log(mal+' cosas mal');process.exit(1)}console.log('todo bien');
