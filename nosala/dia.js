@@ -34,6 +34,7 @@ export function fuego({M,s,bolsa:B,x,z,y=null,po=null,ob=null,di=()=>{},son=()=>
   /** calma del viento junto al fuego: 0 sopla … 1 quieto */calma:()=>ss(.52,.30,.5+.5*sin(f.tw*1.75)),
   deja(){f.ocupado=false;f.man=false;f.quiere=null;// lo que ya estaba montado sigue montado; si le pilla poniendo los palos, quedan puestos: nunca una leña a medias que no se pueda encender
    if(f.est==='llega')f.est=f.haz_==='monta'?'nada':'montada';if(f.est==='monta'){if(palos[0].o.visible){f.monta();ye.visible=true;ye.position.set((s.x-x)*.22,.02,(s.z-z)*.22)}else f.est='nada'}if(f.est==='chispa'||f.est==='falta')f.est='montada';f.dijo=0;if(po)Object.assign(po.pide,{rodilla:0,L:null,R:null,cabeza:0});s.encara=null},
+  /** se lleva el corro a otro sitio, mientras no haya nada en él */muda(X,Z){x=f.x=X;z=f.z=Z;y=f.y=piso(M)(X,Z);lu.hoguera(X,Z);lu.H.position.y=y;f.cg=f.lado=null},// [obra]
   /** ya encendida, sin pasar por todo (al volver a cargar) */monta(){for(const p of palos){p.o.visible=true;p.o.position.copy(p.p);p.o.quaternion.copy(p.q);p.ya=1}f.est='montada'},/** ya encendida, igual */arde(){for(const p of palos)p.o.visible=true;f.est='arde';f.encendido=true;f.pot=1},
   paso(dt,m={}){f.ev.length=0;f.t+=dt;f.goza=hypot(m.ox||0,m.oz||0)>.3?0:max(0,(f.goza||0)-dt);f.tw+=dt;const d=hypot(s.x-x,s.z-z)||1,ra=M.racha(x,z),o=po?.pide||{},ang0=atan2(x-s.x,z-s.z),mu=hypot(m.ox||0,m.oz||0)>.3,sil=f.est==='nada'&&B.hay('haz')?ss(7,3.2,d):0;f.al+=(sil-f.al)*(1-exp(-dt*3));mSi.uniforms.k.value=f.al*.62;si.visible=f.al>.01;let bri=0,wi=null;
    if(f.ocupado){// se acerca, se vuelve y clava la rodilla
@@ -77,7 +78,7 @@ export async function dia(ctx){const{M,lee,so:so_=null,di:di_=()=>{},voz=()=>{},
  function sitioFuego(){let b=null,m=1e9;for(let i=0;i<48;i++){const a=i*.7,R=A.charca.r+2.6+i*.09,x=A.charca.x+sin(a)*R,z=A.charca.z+cos(a)*R;if(M.ob.ocupa(x,z,.9)||M.ob.fuera?.(x,z)||A.orilla&&A.orilla(x,z)<5||(A.restos||[]).some(q=>hypot(q[0]-x,q[1]-z)<1.6))continue;const y=alt(x,z),q=[[.6,0],[-.6,0],[0,.6],[0,-.6]].reduce((k,[u,v])=>max(k,abs(alt(x+u,z+v)-y)),0)+i*.002;if(q<m){m=q;b=[x,z]}}return b}
  const fu=C.fuego=fuego({M,s,bolsa:bo,x:hog[0],z:hog[1],po:pd,ob,di,son,lu:ctx.lu||null,mano:l=>mano(l)});if(E.fuegoDia)E.fuegoDia===1?fu.monta():fu.arde();const gota=brota(M,{n:70,color:[.93,.98,1.],vida:.50,g:9.8,tam:19,suma:false});const pe=C.pesca=A.charca?pesca({M,s,ob,bolsa:bo,charca:A.charca,di,son}):null;
  // ---- lo que hay por la playa ----
- E.cogido??=[];const L=C.cosas=reparte({sitios:A.restos||[],semilla,desde:ini,charca:A.charca,que:ctx.que||DIA,obra:true/* [obra] */}).map((q,i)=>({...q,i,hay:!E.cogido.includes(i)})),nor=V(),y1=V(0,1,0),qa=new T.Quaternion();
+ E.cogido??=[];const L=C.cosas=reparte({sitios:A.restos||[],semilla,desde:ini,charca:A.charca,que:ctx.que||DIA,cerca:ctx.cerca||0,obra:!ctx.sinObra/* [obra] */}).map((q,i)=>({...q,i,hay:!E.cogido.includes(i)})),nor=V(),y1=V(0,1,0),qa=new T.Quaternion();
  for(const q of L){const h=ob.haz_(q.k,q.i),d=.18;q.o=h.o;q.y=pt(q.x,q.z);nor.set(pt(q.x-d,q.z)-pt(q.x+d,q.z),2*d,pt(q.x,q.z-d)-pt(q.x,q.z+d)).normalize();q.o.position.set(q.x,q.y-(q.k==='rama'?.004:0),q.z);q.o.quaternion.setFromUnitVectors(y1,nor).multiply(qa.setFromAxisAngle(y1,q.g));q.o.visible=q.hay;e.add(q.o)}
  const chi=chispas(M,L);let pq=0;
  // el arpón y lo que lleva en la mano
@@ -127,7 +128,7 @@ export async function dia(ctx){const{M,lee,so:so_=null,di:di_=()=>{},voz=()=>{},
   // va por su pie hasta lo que se ha tocado
   if(C.va){const v=C.va,d=hypot(v.x-s.x,v.z-s.z);v.t+=dt;if(v.q&&!v.q.hay||v.t>12)C.va=null;else if(v.ll?v.ll():d<v.R||s.lib===0&&d<v.R+.6){C.va=null;v.q?coge(v.q):v.ya()}else{ox=(v.x-s.x)/d;oz=(v.z-s.z)/d;corre=false}}
   if(fu.ocupado&&fu.quiere){ox=fu.quiere.ox;oz=fu.quiere.oz;corre=false}
-  const quieto=mt.abierta||C.vuelta||C.hace||c.ges||fu.ocupado&&!fu.quiere||pe?.activa||C.fin||C.mas?.some(u=>u.ocupado);/* [obra] */if(quieto){ox=oz=0}
+  const quieto=mt.abierta||C.vuelta||C.hace||c.ges||fu.ocupado&&!fu.quiere||pe?.activa||C.fin||C.mas?.some(u=>u.ocupado&&!u.anda);/* [obra] anda = tiene las manos ocupadas pero va por su pie */if(quieto){ox=oz=0}
   // ---- coger: la mano llega al suelo un poco después, y la cosa sube con ella ----
   if(C.cogiendo){const g=C.cogiendo,q=g.q;g.t+=dt;if(g.t>.60&&!g.ya){g.ya=1;q.hay=false;E.cogido.push(q.i);const i=bo.coge(q.k,q.d);/* [obra] q.d */son(q.k==='anfora'||q.k==='pedernal'?'suelta':'coge');if(q.o.userData.som)q.o.userData.som.visible=false;if(!dicho[q.k]){dicho[q.k]=1;di(COSAS[q.k].n)}C.ev.push({t:'coge',k:q.k,i})}if(g.ya){const h=mano('R'),k=ss(1.02,1.34,g.t);q.o.position.lerp(h,1-exp(-dt*22));q.o.scale.setScalar(max(.02,1-k))}if(g.t>1.36||g.t>.8&&!c.ges){q.o.visible=false;C.cogiendo=null}}
   // ---- beber del manantial: de rodillas, dos veces a la boca ----

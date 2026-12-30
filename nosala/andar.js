@@ -26,7 +26,7 @@ export function caminante(B,ob,{x=0,z=0,g=0,huella=()=>{},tela=true,armado=true,
    // esprintar (corre===2) gasta el aliento; se recobra andando, y más quieto
    {const e=s.esp=corre===2&&L>.05&&h<.25&&!s.sinA&&!c.ges;if(s.fuelle<1e6){s.fuelle=cl(s.fuelle+dt*(e?-1:s.v<.3?1.9:s.v<2?1.3:.55),0,FUELLE);if(s.fuelle<=0)s.sinA=true;else if(s.fuelle>FUELLE*.4)s.sinA=false}}
    // un toque corto también da un paso entero
-   if(L>.05){if(!s.pide)s.paso1=.32;s.pide=true;s.dir=[ox,oz,corre]}else{s.pide=false;if(s.paso1>0)[ox,oz,corre]=s.dir}s.paso1-=dt;L=Math.hypot(ox,oz);if(L>.05){v=corre?lp(s.esp?VE:VR,1.30,ss(.12,.55,h)):s.agach?VS:VA;v*=1-.55*ss(.15,.95,h);ox/=L;oz/=L}
+   if(L>.05){if(!s.pide)s.paso1=.32;s.pide=true;s.dir=[ox,oz,corre]}else{s.pide=false;if(s.paso1>0)[ox,oz,corre]=s.dir}s.paso1-=dt;L=Math.hypot(ox,oz);if(L>.05){v=corre?lp(s.esp?VE:VR,1.30,ss(.12,.55,h)):s.agach?VS:VA;v*=(s.brio??1)*(1-.55*ss(.15,.95,h));/* [obra] brio = el paso, más corto si está mal o arrastra algo */ox/=L;oz/=L}
    if(h>1.12)s.saca=true;else if(h<.95)s.saca=false;if(s.saca&&ob.sale){[ox,oz]=ob.sale(c.x,c.z);v=cl(.9+(h-1.05)*4,.9,1.7)}
    // cuesta: hacia dónde va, cuánto sube el suelo. Subir cuesta; bajar, se frena un poco
    const di=v>0?[ox,oz]:[Math.sin(c.g),Math.cos(c.g)],cu=(alt(c.x+di[0]*.5,c.z+di[1]*.5)-alt(c.x-di[0]*.3,c.z-di[1]*.3))/.8;v*=1-cl(cu>0?cu*.75:-cu*.30,0,.4);

@@ -29,10 +29,10 @@ export const OBRA=[['cuerda'],['canto'],['hueso']];
 export const ALBA=[['rama'],['rama','cuerda'],['rama'],['vela'],['rama','rama']];
 /** Reparte los montones por los sitios [[x,z,g]…]. desde = donde despiertas; charca = {x,z,r} para los erizos. La misma semilla da siempre lo mismo.
  *  Devuelve [{k,x,z,g}…]. obra = también el canto y el hueso: solo donde haya quien los dibuje (piezas.js); objetos.js no sabe */
-export function reparte({sitios,semilla=1,desde=[0,0],charca=null,que=DIA,obra=false}){const r=azar(semilla*7919+13),S=sitios.map(([x,z,g=0])=>({x,z,g,d:hypot(x-desde[0],z-desde[1])})).sort((a,b)=>a.d-b.d),L=[];
+export function reparte({sitios,semilla=1,desde=[0,0],charca=null,que=DIA,obra=false,cerca=0/* [obra] los primeros montones, en los sitios más a mano */}){const r=azar(semilla*7919+13),S=sitios.map(([x,z,g=0])=>({x,z,g,d:hypot(x-desde[0],z-desde[1])})).sort((a,b)=>a.d-b.d),L=[];
  const saca=(n,ini=0)=>S.splice(min(S.length-1,ini+floor(r()*n)),1)[0],usados=[];
  // el agua, en uno de los tres sitios más a mano; la comida, en uno de los tres siguientes
- const echa=(m,i)=>{if(!S.length)S.push(...usados.splice(0).map(q=>({...q,v:(q.v||0)+1})));const q=que===DIA&&i<2?saca(3):saca(S.length);usados.push(q);
+ const echa=(m,i)=>{if(!S.length)S.push(...usados.splice(0).map(q=>({...q,v:(q.v||0)+1})));const q=que===DIA&&i<2?saca(3):i<cerca?S.shift():saca(S.length);usados.push(q);
   // lo que comparte sitio no se amontona: cada cosa, a dos palmos de la otra
   const n=m.length+(q.v?1:0);m.forEach((k,j)=>{const a=q.g+(j+(q.v||0)*.5)/max(1,m.length)*2*PI,R=n>1?.36+.12*r()+.55*(q.v||0):0;L.push({k,x:q.x+sin(a)*R,z:q.z+cos(a)*R,g:q.g+(r()-.5)*(k==='rama'?1.1:6)})})};que.forEach(echa);
  if(charca&&que===DIA)for(let i=0;i<2;i++){const a=r()*2*PI;L.push({k:'erizo',x:charca.x+sin(a)*(charca.r+.12),z:charca.z+cos(a)*(charca.r+.12),g:a})}
