@@ -4,6 +4,13 @@
 (function (root) {
   'use strict';
   const NOVEDADES = [
+    { v: 231, fecha: '30/12/2026', cosas: [
+      'Vídeos de Nosala: tráiler «Más mundo» ligero, fotos y lista para HERACLEA.',
+      'Tráiler «Más mundo»: voces improvisadas y montaje final.',
+      'Tráiler «Más mundo»: rodaje, vasijas, música y montaje.',
+      'Tráiler de Nosala: voces con drama, elegidas por emoción medida.',
+      'Tráiler de Nosala: voces de España actuadas, con reparto.',
+      'Tráiler y Babilonia de Nosala: voces en español de España con acento griego.'] },
     { v: 230, fecha: '30/12/2026', cosas: [
       'La caída no se toca, los pies se posan al sentarse y los dos van a la par.',
       'Suelo, capa y tirones tras el examen de la anatomía.',
