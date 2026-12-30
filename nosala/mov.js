@@ -148,7 +148,7 @@ export function cuerpo(B,{x=0,z=0,g=0,alt=()=>0,vida=.12}={}){const E=B.E,L=new 
      /* el talón se despega deprisa, pero no de golpe */ta=Math.min(ta,p.ta+14*dt);p.ta=ta<.002?0:ta;if(p.ta){const c=Math.cos(p.ta),n=Math.sin(p.ta),da=at*(1-c)+ar*n,du=ar*(c-1)+at*n;tx+=fx*da;tz+=fz*da;ty+=du;qmul(G,p.f*4,qeje(fz,0,-fx,p.ta),0,G,p.f*4);qnor(G,p.f*4);p.t=[tx,ty,tz]}}
     // ¿sigue sin llegar? entonces baja la cadera
     {let b=9;for(let i=0;i<3;i++){const S=p.S[i];qrot(v3,0,G,p.f*4,S[0]-C[p.f*3],S[1]-C[p.f*3+1],S[2]-C[p.f*3+2]);b=Math.min(b,ty+v3[1]-(alt(s.x+tx+v3[0],s.z+tz+v3[2])-s.ys))}p.hb=b}
-    const dx=tx-X[p.u*3],dz=tz-X[p.u*3+2],h=Math.sqrt(Math.max(.01,R_*R_-dx*dx-dz*dz)),falta=ty+h-X[p.u*3+1];if((p.on>=0||s.con===0)&&falta<pide)pide=falta}
+    const dx=tx-X[p.u*3],dz=tz-X[p.u*3+2],h=Math.sqrt(Math.max(.01,R_*R_-dx*dx-dz*dz)),va_=Math.hypot(s.vx,s.vz);let falta=ty+h-X[p.u*3+1];/* corriendo, el pie que se queda muy atrás se levanta: no tira de la cadera hacia abajo */if(p.on>=0&&va_>1.9&&falta<-.03){falta=-.03;p.on=-1;p.k=-9;p.suelta=.10}if((p.on>=0||s.con===0)&&falta<pide)pide=falta}
   // andando siempre hay un pie en el suelo: si al pasar de un trozo a otro quedan los dos en el aire, baja entero hasta que uno pise
   {const f=Math.max(0,Math.min(PI[0].hb,PI[1].hb)-.003)*(s.ges?0:1-cl((Math.max(Math.hypot(s.vx,s.vz),Math.hypot(s.svx,s.svz))-1.75)/.5));s.fl=Math.min(f,(s.fl||0)+(f-(s.fl||0))*(1-Math.exp(-dt*28)));if(s.fl>.0005){for(let j=0;j<NJ;j++)X[j*3+1]-=s.fl;for(const p of PI)p.t[1]-=s.fl}}
   pide=Math.max(-.28,pide);{const y=Y(pide<s.baja?.045:.09),e=Math.exp(-y*dt),x_=s.baja-pide,j=s.bajav+x_*y;s.baja=pide+e*(x_+j*dt);s.bajav=e*(s.bajav-j*y*dt)}if(Math.abs(s.baja)>1e-5)for(let j=0;j<NJ;j++)X[j*3+1]+=s.baja;
