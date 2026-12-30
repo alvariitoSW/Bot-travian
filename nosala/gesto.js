@@ -1,25 +1,26 @@
 // Lo que el actor no llevaba encima: la mirada, el aliento, el peso en una pierna, echarse adelante al salir y atrás al frenar, lo que hace cuando no hace nada…
 // y, si va armado, el peso del escudo y la espada baja. Retoca los giros locales del cuerpo (mov.js) antes de colocarlo.
-import {J,NJ,qmul,qnor,qeje,slerp} from './cuerpo.js';import {manoNueva,pide} from './dedos.js';
+import {J,NJ,qmul,qnor,qeje,slerp,alcanza} from './cuerpo.js';import {manoNueva,pide} from './dedos.js';
 const {sin,cos,abs,min,max,exp,hypot,PI}=Math,cl=(x,a=0,b=1)=>max(a,min(b,x)),lp=(a,b,t)=>a+(b-a)*t,ss=(a,b,x)=>{x=cl((x-a)/(b-a));return x*x*(3-2*x)},ang=a=>Math.atan2(sin(a),cos(a));
 /** postura media de los brazos al andar: hacia ella tira el peso de lo que lleva */
 export function porte(B,tipo='a',v0=1,v1=1.6){const L=new Float32Array(NJ*4),o={},ref=new Float32Array(NJ*4);let n=0;for(let f=0;f<B.n;f+=5){if(B.clips[B.clip[f]][1]!==tipo)continue;B.av(f,0,o);if(o.vz<v0||o.vz>v1)continue;B.lee(f,0,L);for(let j=0;j<NJ;j++){const i=j*4,s=ref[i]*L[i]+ref[i+1]*L[i+1]+ref[i+2]*L[i+2]+ref[i+3]*L[i+3]<0?-1:1;for(let c=0;c<4;c++)ref[i+c]+=L[i+c]*s}n++}for(let j=0;j<NJ;j++)qnor(ref,j*4);return ref}
 const nor=v=>{const l=hypot(...v);return v.map(x=>x/l)},cruz=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
 /** las manos por delante, a la altura del pecho: brazo y antebrazo de cada lado (giros locales, sacados de horno/cuerpo/estilo.py) */
 const TOPE={L:[[-.237,-.080,-.382,.890],[-.157,-.280,.427,.846]],R:[[-.102,.149,.270,.946],[-.055,.217,-.445,.867]]};
-/** lo que hace un brazo cuando no hace nada, para que se vea también desde lejos: [cuánto dura, u => grados que se suman (adelante, separado, codo, hacia dentro, abierto a un lado), u => mano (puño, abierta), cuánto se la mira, cada cuánto sale] */
-const tr=(a,b,c,d,u)=>ss(a,b,u)*(1-ss(c,d,u)),on=(f,u)=>sin(2*PI*f*u),VIDA={
- frente:[3.2,u=>{const e=tr(.22,.95,1.95,2.8,u),f=tr(0,.62,2.2,3.1,u);return[107*e,2*e,101*f,12*e,(24+24*ss(1.0,1.8,u))*e]},u=>[.12,.25*tr(.5,.8,1.8,2.2,u)],0,1.3],
- cadera:[5.6,u=>{const e=tr(0,.7,4.8,5.6,u);return[-42*e,47*e,97*tr(.05,.75,4.75,5.5,u)+1.5*on(.3,u)*e,33*e,-5*e]},u=>[.35*tr(.5,.8,4.6,5,u),0],0,1.4],
- palma:[3.0,u=>{const e=tr(0,.6,2.2,3,u);return[15*e,8*e,64*e+5*on(.7,u)*e,3*e]},u=>[.95*tr(1.1,1.35,1.6,1.95,u),tr(.25,.7,1.0,1.2,u)*.8],1],
- limpia:[2.3,u=>{const e=tr(0,.4,1.8,2.3,u),q=on(1.45,u-.35)*tr(.3,.5,1.6,1.8,u);return[e*13+11*q,-1.5*e,e*30-13*q,20*e]},u=>[0,.75*tr(.1,.4,1.7,2.1,u)],.35],
- sacude:[1.5,u=>{const e=tr(0,.28,1.0,1.5,u),q=on(4.4,u)*tr(.2,.32,.8,1.0,u);return[7*e,12*e,40*e+12*q,4*e+8*q]},u=>[0,.45*tr(.1,.3,1.0,1.4,u)],.3],
- cinto:[4.2,u=>{const e=tr(0,.65,3.4,4.2,u);return[-7*e,19*e,84*e+2*on(.4,u)*e,42*e]},u=>[.45*tr(.5,.8,3.3,3.7,u),0],0],
- aprieta:[2.0,u=>{const e=tr(0,.4,1.3,2,u);return[5*e,4*e,30*e,6*e]},u=>[tr(.3,.55,.95,1.35,u),.35*tr(1.25,1.5,1.6,1.95,u)],.5]};
+/** lo que hace un brazo cuando no hace nada, para que se vea también desde lejos: [cuánto dura, u => grados que se suman (adelante, separado, codo, hacia dentro, abierto a un lado), u => mano (puño, abierta), cuánto se la mira, cada cuánto sale, u => sitio].
+ * Los que apoyan la mano en el cuerpo o la enseñan no suman grados: llevan la mano a un sitio (alcanza, en cuerpo.js), y así llegan igual los dos brazos y ninguno se mete en la barriga */
+const tr=(a,b,c,d,u)=>ss(a,b,u)*(1-ss(c,d,u)),on=(f,u)=>sin(2*PI*f*u);export const VIDA={
+ frente:[3.2,u=>{const e=tr(.22,.95,1.95,2.8,u),f=tr(0,.62,2.2,3.1,u);return[107*e,2*e,101*f,12*e,(24+24*ss(1.0,1.8,u))*e]},u=>[.12,.25*tr(.5,.8,1.8,2.2,u)],0,1.5],
+ cadera:[5.6,null,u=>[0,.30*tr(.1,.7,4.7,5.3,u)],0,1.6,u=>({arco:.42,w:tr(0,.85,4.7,5.6,u),m:[.197,1.057+.003*on(.3,u),.023],codo:[.90,.10,-.50],fd:[-.12,-.27,.96],pal:[-1.13,-.04,-.21]})],
+ palma:[3.4,null,u=>[.95*tr(1.3,1.55,1.8,2.15,u),tr(.3,.75,1.15,1.4,u)*.55],1,.7,u=>({w:tr(0,.75,2.5,3.4,u),m:[.115,1.165+.008*on(.7,u),.335],codo:[.35,-.75,-.55],fd:[-.30,.35,.89],pal:[-.05,.80,-.60]})],
+ limpia:[2.6,null,u=>[0,.35*tr(.2,.5,1.9,2.3,u)],.35,.5,u=>({w:tr(0,.5,1.9,2.6,u),m:[.140,.985-.042*on(1.45,u-.4)*tr(.35,.55,1.7,1.95,u),.176],codo:[.72,.05,-.70],fd:[-.45,-1.05,.40],pal:[-.13,-.09,-1.37]})],
+ /* aparta el brazo y sacude la arena de la mano: se ve desde detrás, fuera de la capa */sacude:[1.5,u=>{const e=tr(0,.28,1.0,1.5,u),q=on(4.4,u)*tr(.2,.32,.8,1.0,u);return[2*e,33*e,46*e+12*q,-4*e+8*q]},u=>[0,.45*tr(.1,.3,1.0,1.4,u)],.3,1.3],
+ cinto:[4.2,null,u=>[0,.15*tr(.1,.7,3.3,3.9,u)],0,.45,u=>({w:tr(0,.8,3.3,4.2,u),m:[.100,1.108+.008*on(.55,u)*tr(.8,1.1,2.9,3.2,u),.158],codo:[.85,-.15,-.50],fd:[-.78,-.09,.28],pal:[-.24,-.17,-1.35]})],
+ aprieta:[2.0,u=>{const e=tr(0,.4,1.3,2,u);return[5*e,4*e,30*e,6*e]},u=>[tr(.3,.55,.95,1.35,u),.35*tr(1.25,1.5,1.6,1.95,u)],.5,.45]};
 export function gestos(B){const ref=porte(B),calma=porte(B,'q',-1,.05),corre=porte(B,'c',2.5,4);const HOJA=nor([.363,.421,.460]),ANTE=nor([-.145,-.109,.190]),baja=nor(cruz(HOJA,ANTE)),codo=nor(cruz([-.166,-.205,.026],[-.144,-.109,.190])),codoI=nor(cruz([.157,-.185,.028],[.125,-.129,.188]));
  // lo que hace cuando no hace nada: trozos de actor que solo mandan de la cintura para arriba (mov2, tipo Q)
  const RE=B.clips.filter(c=>c[1]==='Q').map(c=>({nom:c[0],ini:c[2],n:c[3]})),QA=new Float32Array(NJ*4),QB=new Float32Array(NJ*4),ult=[];let nA=0;const azar=()=>{const a=sin(++nA*12.9898)*43758.5453;return a-Math.floor(a)};
- const g={po:1,su:0,corre:0,para:0,ladeo:0,cuesta:0,agua:0,vado:0,solo:0,oj:0,ojT:3,ojN:0,mira:0,cabeceo:0,fatiga:0,al:0,inc:0,pe:0,ca:0,pl:0,plM:.8,plT:5,plV:0,tope:0,topeV:0,eq:0,/** el gesto suelto de un brazo: {q,i,u} · cuánto falta para el siguiente */vi_:null,viT:1.6,viU:'',viL:0,re:null,reK:0,reT:4.5,
+ const g={po:1,su:0,corre:0,para:0,ladeo:0,cuesta:0,agua:0,vado:0,solo:0,oj:0,ojT:3,ojN:0,mira:0,cabeceo:0,fatiga:0,al:0,inc:0,pe:0,ca:0,pl:0,plM:.8,plT:5,plV:0,tope:0,topeV:0,eq:0,/** el gesto suelto de un brazo: {q,i,u} · cuánto falta para el siguiente */vi_:null,viT:1.6,viU:'',re:null,reK:0,reT:4.5,
   /** lo que hace el cuerpo, para las manos (dedos.js) */
   mano:manoNueva(),
   /** mirada = hacia dónde mira la cámara (rumbo del mundo), o null · rumbo = hacia dónde quiere ir, o null · suelto = un gesto entero manda · agach = agachado · tope = algo le corta el paso · ocupa = tiene una mano en algo · dos = tiene las dos (apunta, dibuja, enciende): no aparta la vista · falto = aliento que ha gastado, 0…1 · mar() = rumbo del mar */
@@ -66,9 +67,10 @@ export function gestos(B){const ref=porte(B),calma=porte(B,'q',-1,.05),corre=por
    // ---- parado, los brazos no son dos palos: se mecen un poco, cada uno a su aire, y de vez en cuando uno hace algo pequeño. Primero el que la capa deja ver ----
    {const w=(g.bz=(g.bz||0)+((para?1:0)-(g.bz||0))*K(para?2:9))*(1-gw)*li,t=g.bzT=(g.bzT||0)+dt,oc=l=>max(s.agarra?.[l]||0,s.apoya?.[l]||0)>.2;let c=g.vi_;if(c&&(!nada||g.reK>.05||oc(c.l)))c.fuera=true;
     if(c){c.u+=dt;c.k=c.fuera?max(0,c.k-dt/.22):1;if(c.u>=VIDA[c.q][0]||c.k<=0){g.vi_=c=null;g.viT=1.3+2.6*azar()}}
-    else if(nada&&w>.6&&g.reK<=0&&(g.viT-=dt)<0){const l=(g.viL=azar()<.68?0:1)?'R':'L';if(oc(l))g.viT=1;else{/* cansado se seca el sudor más a menudo */const pe=q=>q===g.viU||q===g.viV?0:(VIDA[q][4]||.8)*(q==='frente'&&g.fatiga>.35?2.4:1);let S=0;for(const q in VIDA)S+=pe(q);let x=azar()*S;const q=g.viP||Object.keys(VIDA).find(q=>(x-=pe(q))<0)||'palma';g.viV=g.viU;g.viU=q;c=g.vi_={q,l,u:0,k:1};g.reT=max(g.reT,VIDA[q][0]+1.2)}}
-    for(const l of['L','R']){const i=l==='L'?0:1,z=i?-1:1,f=i?1.31:1;let a=(2.4*sin(t*.83*f+i*2)+1.5*sin(t*1.57*f))*w,b=1.3*sin(t*.61*f+i)*w,o=(3+3.4*sin(t*.97*f+1.7*i)+1.8*sin(t*1.9*f))*w,d=(4*sin(t*.53*f+i*4))*w;if(oc(l))a=b=o=d=0;let y=0;if(c?.l===l){const e=VIDA[c.q][1](c.u);y=(e[4]||0)*c.k;a=a*.4+e[0]*c.k;b=b*.4+e[1]*c.k;o=o*.4+e[2]*c.k;d=d*.4+e[3]*c.k}
-     if(abs(a)+abs(b)+abs(o)+abs(d)<.01)continue;const u=J['upperarm01.'+l],G=PI/180;pon(u,0,1,0,-z*d*G,true);pon(u,1,0,0,-a*G,true);pon(u,0,0,1,z*b*G,true);if(y)pon(u,0,1,0,z*y*G,true);pon(J['lowerarm01.'+l],...(i?codo:codoI),o*G,true)}
+    else if(nada&&w>.6&&g.reK<=0&&(g.viT-=dt)<0){/* a cuál le toca: más a menudo al que ve la cámara, que mira por encima de un hombro */const l=azar()<cl(.46+.6*sin(mirada===null?0:ang(mirada-s.g)),.2,.85)?'R':'L';if(oc(l))g.viT=1;else{/* cansado se seca el sudor más a menudo */const pe=q=>q===g.viU||q===g.viV?0:(VIDA[q][4]||.8)*(q==='frente'&&g.fatiga>.35?2.4:1);let S=0;for(const q in VIDA)S+=pe(q);let x=azar()*S;const q=g.viP||Object.keys(VIDA).find(q=>(x-=pe(q))<0)||'palma';g.viV=g.viU;g.viU=q;c=g.vi_={q,l,u:0,k:1};g.reT=max(g.reT,VIDA[q][0]+1.2)}}
+    for(const l of['L','R']){const i=l==='L'?0:1,z=i?-1:1,f=i?1.31:1;let a=(2.4*sin(t*.83*f+i*2)+1.5*sin(t*1.57*f))*w,b=(1.3*sin(t*.61*f+i)+/* el izquierdo del actor cuelga más pegado y con el codo más doblado: se le hunde el antebrazo en el vuelo de la túnica */(i?0:5))*w,o=(3+3.4*sin(t*.97*f+1.7*i)+1.8*sin(t*1.9*f))*w,d=(4*sin(t*.53*f+i*4))*w;if(oc(l))a=b=o=d=0;let y=0;if(c?.l===l&&VIDA[c.q][1]){const e=VIDA[c.q][1](c.u);y=(e[4]||0)*c.k;a=a*.4+e[0]*c.k;b=b*.4+e[1]*c.k;o=o*.4+e[2]*c.k;d=d*.4+e[3]*c.k}
+     const u=J['upperarm01.'+l],G=PI/180,si=c?.l===l&&VIDA[c.q][5]?.(c.u);if(abs(a)+abs(b)+abs(o)+abs(d)<.01&&!si)continue;pon(u,0,1,0,-z*d*G,true);pon(u,1,0,0,-a*G,true);pon(u,0,0,1,z*b*G,true);if(y)pon(u,0,1,0,z*y*G,true);pon(J['lowerarm01.'+l],...(i?codo:codoI),o*G,true);
+     if(si){const w=si.w*c.k,q=alcanza(s.E.C,L,l,si);c.w=w;for(let n=0;n<3;n++)slerp(L,(u+n)*4,L,(u+n)*4,q[n],0,w);/* de camino, el brazo rodea la cadera: no la cruza */pon(u,0,0,1,z*4*w*(1-w)*(si.arco??.12),true)}}
     const m=c?VIDA[c.q][3]*ss(.1,.7,c.u)*(1-ss(VIDA[c.q][0]-1,VIDA[c.q][0]-.2,c.u))*c.k:0;if(m>.01){pon(4,1,0,0,.12*m,true);pon(5,1,0,0,.16*m,true);pon(6,1,0,0,.20*m,true);pon(5,0,1,0,(c.l==='L'?.12:-.12)*m,true);pon(6,0,1,0,(c.l==='L'?.16:-.16)*m,true)}}
    // ---- las manos: aquí solo se cuenta qué hace el cuerpo; quien decide es dedos.js ----
-   pide(g.mano,s,dt,{po,tope:g.tp,vado:g.vado,agach,re:g.re?.nom,gw,cansado,frio,fatiga:g.fatiga,al:g.al,ocupa});{const c=g.vi_;if(c){const e=VIDA[c.q][2](c.u),m=g.mano[c.l];m.puno=max(m.puno,e[0]*c.k);m.abre=max(m.abre,e[1]*c.k)}}}};return g}
+   pide(g.mano,s,dt,{po,tope:g.tp,vado:g.vado,agach,re:g.re?.nom,gw,cansado,frio,fatiga:g.fatiga,al:g.al,ocupa});{const c=g.vi_;if(c){const e=VIDA[c.q][2](c.u),m=g.mano[c.l];m.puno=max(m.puno,e[0]*c.k);m.abre=max(m.abre,e[1]*c.k);m.fija=(VIDA[c.q][5]?c.w||0:0)}}}};return g}
