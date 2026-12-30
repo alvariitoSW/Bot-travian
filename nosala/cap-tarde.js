@@ -23,7 +23,7 @@ export async function tarde(X){const{M,E,so,voz,lee}=X,H=M.HOGUERA;if(E.en!=='ta
    else if(fase==='prende'){e=C.paso(dt,{});if(t>3.1)pasa('corta')}
    else{// desde aquí manda la escena
     s.agach=false;s.paso(dt,0,0,false,-99);s.c.vie=[M.VIE[0]*(1.4+5*vi),M.VIE[1]*(1.4+5*vi)];D.viste(s.c,s.tela);F.paso(dt,{});
-    if(fase==='corta'){if(!neg){neg=1;X.tel(true,.7);C.calla?.()}if(t>1.0){D.o.visible=true;s.encara=null;s.pon(MIO[0],MIO[1],MIO[2]);s.c.haz('sienta',{alto:true,rumbo:MIO[2],desde:3.8});s.paso(1/50,0,0,false,-99);D.viste(s.c,s.tela);M.cam.fov=VE?62:50;M.cam.updateProjectionMatrix();Q=cuento({M,so,viejo:vj,di:(a,b)=>voz(a,b),lee});pasa('viejo');X.tel(false,1.1)}}
+    if(fase==='corta'){if(!neg){neg=1;X.tel(true,.7);C.calla?.()}if(t>1.0){X.det?.(.5);D.o.visible=true;s.encara=null;s.pon(MIO[0],MIO[1],MIO[2]);s.c.haz('sienta',{alto:true,rumbo:MIO[2],desde:3.8});s.paso(1/50,0,0,false,-99);D.viste(s.c,s.tela);M.cam.fov=VE?62:50;M.cam.updateProjectionMatrix();Q=cuento({M,so,viejo:vj,di:(a,b)=>voz(a,b),lee});pasa('viejo');X.tel(false,1.1)}}
     if(fase==='viejo'){anciano(dt,'sentado');plano(t);if(t>1.6&&!v1){v1=1;Q.primera?.()}if(t>5.2)pasa('cuenta')}
     else if(fase==='cuenta'){anciano(dt,'cuenta');if(Q.paso(dt)){pasa('colina');voz('')}}
     else if(fase==='colina'){anciano(dt,'sentado');colina(t);if(t>7.4&&!neg){neg=1;X.tel(true,1)}if(t>8.6&&!ya){ya=1;X.va('noche')}}}

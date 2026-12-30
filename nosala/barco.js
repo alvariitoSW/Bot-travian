@@ -226,7 +226,6 @@ void main(){if(co!=0.&&(lo.z+1.1+.8*(texture2D(tL,vec2(lo.x*.19+lo.y*.23,.4)).r-
   susto(f=1){goK=max(goK,f)},
   /** echa al agua una de las cosas que flotan (0 remo, 1 escudo, 2 ánfora) */
   flota(i,x,z,g=0){Object.assign(flotan[i],{x,z,g});flotan[i].o.visible=true},
-  barre(z=2,f=1){W.ba.value.set(-.1,f,Math.random(),z);tB=0},
   /** suelta los cabos de un lado (1 = estribor, −1 = babor, 0 = todos) */
   parte(s=0){for(const c of CAB)if(!s||c.s===s)c.suelto=true},
   /** el barco roto en dos: popa y proa se separan */
