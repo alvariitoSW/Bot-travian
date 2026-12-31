@@ -167,9 +167,9 @@ for x,y,r,f in((-57,-20,3.0,.62),(-68,-31,6.8,.75),(-49,-37,2.6,.5),(-76,-10,7.5
 def barre(x,y,a,b,g,f):  # el dorso de la mano: rayas en su dirección, limpia por el medio y amontona en el borde de abajo
     global B
     u=(X-x)*math.cos(g)+(Y-y)*math.sin(g);v=(Y-y)*math.cos(g)-(X-x)*math.sin(g)+.0028*u*u;vv=np.linspace(-60,60,900);r1=R.standard_normal(900);t=np.zeros(900)
-    for w,h in((3,.35),(9,.6),(26,.7)):k_=np.hanning(w*2+1);z=np.convolve(R.standard_normal(900),k_/k_.sum(),'same');t+=h*z/z.std()
+    for w,h in((5,.28),(12,.6),(30,.75)):k_=np.hanning(w*2+1);z=np.convolve(R.standard_normal(900),k_/k_.sum(),'same');t+=h*z/z.std()
     ra=np.interp(v+.25*rui(6),vv,t);m=np.exp(-np.abs(u/a)**3-np.abs(v/b)**3);B=B*(1-.72*m*ss(.6,-.4,ra));B=1-(1-B)*(1-f*m*ss(-.35,1.5,ra)*(.62+.38*ss(-a,a*.4,-u))*(.85+.15*rui(1.0)));B=1-(1-B)*(1-.8*f*np.exp(-np.abs(u/a)**4-((v+b*.92)/1.7)**2)*np.clip(.55+.5*rui(3.5),0,1))
-barre(-46,-24,30,10.5,.42,.62);barre(24,35,25,7,-.16,.42)
+barre(-46,-24,30,10.5,.42,.62);barre(24,35,25,7,-.16,.26)
 pel=ss(-.30,1.9,.85*rui(17)+.65*rui(6)+.35*rui(2.1)+.95*lado+1.35*junto-1.15)*(.86+.20*rui(1.6));B=1-(1-B)*(1-.62*np.clip(pel,0,1))
 corre=np.zeros((H,W),np.float32);sucio=np.zeros((H,W),np.float32)
 for P in([(-58,30),(-60,18),(-59,6),(-63,-8),(-62,-20)],[(-44,33),(-46,27)],[(17,42),(18.5,33),(17.5,27)],[(60,28),(61.5,15),(60.5,2),(64,-12)]):surca(corre,P,.75,1.,cab=.10)
