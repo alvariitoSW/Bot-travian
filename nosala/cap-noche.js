@@ -1,5 +1,5 @@
 // Capítulo: la noche del Ciego. Las reglas están en ciego.js y el cuerpo en partida.js; aquí, la llegada, las pistas, lo que él dice y cómo acaba.
-import {alt,cl,ss,lp} from './terreno.js';import {partida} from './partida.js';import {oido} from './oido.js';import {voces,HABLAN} from './voces.js';import {trapo} from './trapo.js';import {cielos} from './cielo.js';import {Vector3,Quaternion} from 'three';
+import {alt,cl,ss,lp} from './terreno.js';import {partida} from './partida.js';import {sigueYendo} from './manos.js';import {oido} from './oido.js';import {voces,HABLAN} from './voces.js';import {trapo} from './trapo.js';import {cielos} from './cielo.js';import {Vector3,Quaternion} from 'three';
 const {hypot,sin,cos,atan2,PI,abs,min,max,exp}=Math,V=(x=0,y=0,z=0)=>new Vector3(x,y,z);
 /** tormenta: la misma noche con Poseidón encima. Sale cuando el mar te devuelve (una vuelta sí y otra no) o si se pide */
 export async function noche(X,{tormenta=false}={}){const{M,so,E,di,voz,T:T_,vibra,pista,op={}}=X;let oi=null;const TE=tormenta||(E.vueltas||0)%2===1,Q=TE?cielos(M,{suave:X.suave}):null;Q?.pon('tormenta');const P=await partida(M,X.lee,{huella:(...a)=>oi?.huella(...a),cielo:Q});oi=so?oido(so,M,P,Q):null;const tr_=trapo(M,M.HOGUERA[0]+2.7,M.HOGUERA[1]-3.1);
@@ -52,7 +52,7 @@ export async function noche(X,{tormenta=false}={}){const{M,so,E,di,voz,T:T_,vibr
     if(!P.apunta&&m.mueve&&s.v>.4&&(X.mo?.mirado()??9)>1.5){const d=atan2(sin(s.g-C.yaw),cos(s.g-C.yaw));C.yaw+=sin(d)*(abs(d)>2.4?0:1)*.55*dt}
     if(m.apunta===undefined)m.apunta=ap;
     if(!J.arco&&s.z>43&&!sinA){sinA=1;di('Tu arco sigue en el árbol.',3600)}else if(s.z<36)sinA=0;
-    if(va){va.t+=dt;const d=hypot(va.x-s.x,va.z-s.z);if(m.mueve||va.t>12||P.mapa||P.apunta)va=null;else if(P.delante()?.k===va.k){va=null;P.usa()}else if(d<va.R*.5||va.t>1.5&&s.lib===0&&d<va.R)va=null;else if(!P.sit&&!s.c.ges)m={...m,ox:(va.x-s.x)/d,oz:(va.z-s.z)/d,corre:false}}if(ap&&!P.apunta&&!P.puedeApuntar())ap=false}
+    if(va){const d=hypot(va.x-s.x,va.z-s.z);if(!sigueYendo(va,m,s,dt)||P.mapa||P.apunta)va=null;else if(P.delante()?.k===va.k){va=null;P.usa()}else if(d<va.R*.5||va.t>1.5&&s.lib===0&&d<va.R)va=null;else if(!P.sit&&!s.c.ges)m={...m,ox:(va.x-s.x)/d,oz:(va.z-s.z)/d,corre:m.mueve&&!!m.corre&&!s.agach&&d>2.4}}if(ap&&!P.apunta&&!P.puedeApuntar())ap=false}
    // mientras se le presenta, está donde tiene que estar: quieto, escuchando, de cara
    if(fase==='intro'&&intro<DA)Object.assign(P.N.c,{x:P.N.arco.x-3.9,z:P.N.arco.z-1.6,g:.86,v:0,acto:'oye',at:.1,clip:'oye'});
    const ev=P.vive(dt,m);

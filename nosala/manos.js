@@ -4,7 +4,7 @@
 //   ordenador: W A S D · Mayúsculas, correr · Espacio mientras anda, esprintar · ratón, mirar · clic o E, usar · F, dos toques · botón derecho, mantener · C, abajo · M, arriba · B, la capa
 // quien = {activo(), pesca() → el dedo manda dónde se golpea, apunta(px,py), toque(px,py)→algo o nada, doble(), abajo(), arriba(), agacha(), tablilla(), capa(), mantiene(si)→bool, gira(dx,dy), pausa()}; lo que falte, no hace nada
 // los tiempos salen de la hora del propio dedo (timeStamp): si el aparato va a tirones, un toque sigue siendo un toque
-const {hypot,abs,max,min:min_,exp}=Math,ss=(a,b,x)=>{x=min_(1,max(0,(x-a)/(b-a)));return x*x*(3-2*x)},$=i=>document.getElementById(i),ya=()=>performance.now();export const vibra=n=>{try{navigator.vibrate?.(n)}catch{}};
+const {hypot,abs,max,min:min_,exp,sin,cos,atan2}=Math,ss=(a,b,x)=>{x=min_(1,max(0,(x-a)/(b-a)));return x*x*(3-2*x)},$=i=>document.getElementById(i),ya=()=>performance.now();export const vibra=n=>{try{navigator.vibrate?.(n)}catch{}};
 /** el pulgar izquierdo, en puntos de pantalla (unos 6 por milímetro): desde dónde anda, corre y va a fondo; cuánto hay que volver atrás para bajar de marcha; y a qué distancia el centro empieza a seguir al dedo */
 export const PALO={muerta:8,corre:38,fondo:76,vuelve:8,sigue:88};
 /** mirar con el dedo. La vista se mueve desde el primer punto, y en todas direcciones: lo que gira por punto de pantalla (radianes, a los lados y de arriba abajo), por cuánto se multiplica con el dedo despacio y deprisa (a los lados; de arriba abajo, casi nada: ahí no hay que dar la vuelta) y entre qué prisas crece (puntos por milésima). La prisa se alisa en `alisa` ms: ni escalones al acelerar ni saltos por un punto suelto */
@@ -20,6 +20,13 @@ export const gesto=(dx,dy,ms,saca=false,fin=null)=>{const G=GESTO,x=abs(dx),y=ab
  return fin&&fin.todo<=G.tarda&&fin.quieto<G.quieto&&v>=G.paso&&y>=(v<G.lento?G.recto2:1)*x&&(y<=G.corto||v>=G.prisa)?s:0};
 /** por cuánto se multiplica lo que gira la vista a v puntos por milésima: [a los lados, de arriba abajo] */
 export const ganancia=v=>{const k=ss(MIRA.de,MIRA.a,v),n=MIRA.lento;return[n+(MIRA.rapido-n)*k,n+(MIRA.alto-n)*k]};
+// ---- el pulgar izquierdo y lo que ya se ha mandado hacer: una sola regla para todos los capítulos ----
+const empuja=m=>hypot(m.ox||0,m.oz||0)>.05,hacia=m=>m.x||m.z?atan2(m.x,m.z):atan2(m.ox||0,m.oz||0),tuerce=(a,b)=>abs(atan2(sin(a-b),cos(a-b))),
+ /* cómo estaba el pulgar al dar la orden q: null, suelto (o se ha soltado después); si no, hacia dónde empujaba y con cuánta prisa */puesto=(q,m)=>q.pul??={a:hacia(m),c:+m.corre||0,t:0,T:0};
+/** ¿quiere irse de lo que está haciendo? q: un objeto donde se guarda la cuenta, nuevo con cada cosa. Soltar y volver a empujar: sí, al momento. El que ya empujaba cuando lo pidió no se está arrepintiendo: solo si cambia de idea (tuerce, o aprieta a correr) más de 0,35 s seguidos, o si lo suyo ya está hecho */
+export const irse=(q,m,dt,hecho=false)=>{if(!empuja(m)){q.pul=null;return false}if(q.pul===null)return true;const p=puesto(q,m);p.t=hecho||tuerce(hacia(m),p.a)>.6||(+m.corre||0)>p.c?p.t+dt:0;return p.t>.35};
+/** ¿sigue en pie ir a por lo que se ha tocado? v={x,z,t}, s=quién va. Lo que se toca manda aunque el pulgar siga puesto. Se anula si se suelta y vuelve a empujar, si se aparta de allí más de 60 grados durante más de 0,3 s, o a los 4 s (algo más si está lejos: que le dé tiempo a llegar). Sin pulgar, a los 12 s */
+export const sigueYendo=(v,m,s,dt)=>{v.t+=dt;if(!empuja(m)){v.pul=null;return v.t<=12}if(v.pul===null)return false;const p=puesto(v,m),d=hypot(v.x-s.x,v.z-s.z);p.T+=dt;p.d??=d;p.t=tuerce(atan2(m.ox||0,m.oz||0),atan2(v.x-s.x,v.z-s.z))>1.05&&tuerce(hacia(m),p.a)>.45?p.t+dt:0;return p.t<=.3&&p.T<=max(4,p.d/1.3+1.5)};
 export function manos(cv,quien){const TE={};let D=null,palo=null,ap=false,uT=0,uK=null,rat=0,tuvo=false,sinR=false,orilla=0,tO=0,rein=0,tL=-9e3,tG=-9e3,qx=0,qy=0,tq=0;/* q: lo que le falta por girar a la vista, en radianes */const h=(n,...a)=>quien[n]?.(...a),cu=[innerWidth/2,innerHeight*.6];let ob=null;const pun=(x,y)=>[x/innerWidth*2-1,1-y/innerHeight*2];
  // En pie, justo después de levantarse, hacia arriba no hace nada: el que se levanta con prisa repite el gesto, y no quiere la bolsa
  const postura=(dx,dy,ms,fin)=>{const al=dy<0&&!!h('erguido')&&!h('pesca'),g=gesto(dx,dy,ms,al,fin);if(!g)return 0;rat=0;if(al&&ya()-tG<900)return g;tG=al?tG:ya();vibra(6);g>0?h('abajo'):h('arriba');return g};

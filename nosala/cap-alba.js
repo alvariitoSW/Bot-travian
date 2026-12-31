@@ -1,5 +1,5 @@
 // Capítulo: el alba. Bajas a la playa, haces una balsa con lo que ha dejado la marea y te vas. Si él sigue vivo, el mar te devuelve: nadie sale de Nosala. Si ha muerto, te deja ir.
-import {alt,cl,ss,lp} from './terreno.js';import {pasea} from './pasea.js';import {sumaMar} from './ruidos-mar.js';import {voces} from './voces.js';import {objetos,piso} from './objetos.js';import {ruidosDia} from './ruidos-dia.js';import {gol} from './ola.js';import {bolsa,reparte,COSAS,ALBA} from './cosas.js';import {guia,quietud} from './guia.js';
+import {alt,cl,ss,lp} from './terreno.js';import {pasea} from './pasea.js';import {sigueYendo} from './manos.js';import {sumaMar} from './ruidos-mar.js';import {voces} from './voces.js';import {objetos,piso} from './objetos.js';import {ruidosDia} from './ruidos-dia.js';import {gol} from './ola.js';import {bolsa,reparte,COSAS,ALBA} from './cosas.js';import {guia,quietud} from './guia.js';
 const {hypot,sin,cos,atan2,PI,exp,min,max,abs}=Math;
 // lo que lleva la balsa, en el orden en que se pone
 const LLEVA=['rama','rama','rama','cuerda','vela'],VIENE=6.2,FINM=12.4; // segundos de mar: cuándo asoma la ola y cuándo llega
@@ -16,7 +16,7 @@ export async function alba(X){const{M,E,so,di,voz,T:T_,vibra,op={}}=X,C=M.CALA,[
  const Y={cam,s,fin:null,G,ico:()=>fase==='anda'&&libre()?{dos:s.agach?'pie':'agach'}:null,L,B,foco:W.foco,W,estado:()=>({fase,t:+t.toFixed(1),x:+s.x.toFixed(1),z:+s.z.toFixed(1),balsa:E.balsa,lleva:E.bolsa.map(q=>q.k).join()}),ve:pasa,delante,
   paso(dt,m){t+=dt;tm+=dt;
    // va por su pie hasta lo que se ha tocado
-   if(va){const d=hypot(va.x-s.x,va.z-s.z);va.t+=dt;if(fase!=='anda'||hypot(m.ox||0,m.oz||0)>.05||va.t>14||va.q&&!va.q.hay)va=null;else if(libre()&&(d<va.R||va.t>.6&&s.lib===0&&d<va.R+.7)){va=null;Y.toque()}else if(!s.c.ges)m={...m,ox:(va.x-s.x)/d,oz:(va.z-s.z)/d,corre:d>7}}
+   if(va){const d=hypot(va.x-s.x,va.z-s.z);if(fase!=='anda'||!sigueYendo(va,m,s,dt)||va.q&&!va.q.hay)va=null;else if(libre()&&(d<va.R||va.t>.6&&s.lib===0&&d<va.R+.7)){va=null;Y.toque()}else if(!s.c.ges)m={...m,ox:(va.x-s.x)/d,oz:(va.z-s.z)/d,corre:d>7||!!m.corre&&!s.agach&&d>2.4}}
    W.paso(dt,m,{manda:fase==='anda'});
    if(co&&(co.t-=dt)<=0){const q=co;co=null;if(q.k==='cosa'){q.q.hay=false;q.q.o.visible=false;B.coge(q.q.k);voz(COSAS[q.q.k].n.replace(/^./,l=>l.toUpperCase()),1300);so?.pon('coge');vibra(10);if(q.q.k===falta()&&!E.balsa&&!lle){lle=1;di('Llévalo al tronco de la orilla.',4200)}}
      else if(q.k==='monta'){while(B.hay(falta())&&LLEVA[E.balsa]===q.que){B.quita(falta());E.balsa++;if(q.que!=='rama')break}ba.pon(E.balsa,LLEVA.length);so?.pon('madera');so?.pon('coge');vibra(16);X.guarda();if(E.balsa>=LLEVA.length)di(toca+': échala al agua.',3600)}}
