@@ -1,5 +1,5 @@
 {
- "puesto_al_dia": "2026-12-31T15:58",
+ "puesto_al_dia": "2026-12-31T16:46",
  "mesas": [
   {
    "ia": "claude",
@@ -2522,6 +2522,1084 @@
        }
       ]
      }
+    }
+   ]
+  },
+  {
+   "id": "lucha",
+   "clase": "cuerpo",
+   "ia": "claude",
+   "color": "#c0573f",
+   "trabajo": "La lucha",
+   "lema": "desde los ojos del soldado",
+   "titulo": "La lid: el combate desde tus ojos",
+   "estado": "nota",
+   "desde": "2026-12-31T15:31",
+   "sala": "Lucha y armas",
+   "hace": "La pelea entera está junta y guardada con el juego: duelo, mazazo, despertar, la mano, segundo duelo y marea.",
+   "falta": "Tu nota. Que el enemigo se mueva también en guardia. Oírla con altavoces y medirla en tu portátil.",
+   "necesita": "Mira la pelea, tócala donde falle, di qué y elige quién lo hace.",
+   "medios": [
+    {
+     "video": "l-entera.mp4",
+     "foto": "l-entera.jpg",
+     "pie": "La pelea entera, sin sonido",
+     "cambio": {
+      "id": "l-entera",
+      "titulo": "La lucha entera",
+      "antes": "",
+      "ahora": "Unos dos minutos, de la primera guardia a la marea. Se juega desde la portada, en «La lucha», aparte de la historia. Las mejoras de esta sala ya están todas juntas en main y pasan las pruebas.",
+      "medido": "El peor momento ronda los 318.000 triángulos y 52 dibujos por cuadro (topes: 350.000 y 85). Sin medir en un portátil de verdad.",
+      "estado": "nota",
+      "tareas": [
+       {
+        "texto": "Medir en el portátil (Intel HD 620) cuántas imágenes por segundo da en seis momentos: guardia, golpe, despertar, la mano, segundo duelo y marea",
+        "tamano": "poco",
+        "mejor_para": "antigravity"
+       },
+       {
+        "texto": "Jugarla una vez sin leer nada antes y contar qué no se entendió",
+        "tamano": "poco",
+        "mejor_para": "codex"
+       }
+      ]
+     }
+    },
+    {
+     "foto": "l-duelo-1.jpg",
+     "pie": "Por la rendija, en guardia",
+     "cambio": {
+      "id": "l-duelo",
+      "titulo": "El duelo: el cuerpo del enemigo",
+      "antes": "",
+      "ahora": "Dos enemigos con carácter distinto: el primero pesa, el segundo no se está quieto. El golpe sale del cuerpo entero: carga atrás, empuja la cadera y llega la mano. Los pies clavados ya no resbalan.",
+      "medido": "A ciegas: 6,5 la de ahora y 5,6 la anterior. No llega al 7: es lo siguiente que hay que mejorar. Falta tu nota.",
+      "estado": "libre",
+      "tareas": [
+       {
+        "texto": "EL SIGUIENTE PASO. De cintura para arriba es una estatua sobre piernas que andan: brazo y tronco clavados más de un segundo. Que hombro, codo, muñeca y punta vayan con retraso detrás de cada paso y cada respiración, el tronco gire contra la cadera y el escudo pese",
+        "tamano": "mucho",
+        "mejor_para": "antigravity"
+       },
+       {
+        "texto": "Siempre queda abierto en la misma postura: brazos en cruz y cara al frente. Hacer tres claramente distintas: echado atrás sobre el talón; girado, dándote el hombro; una rodilla que cede y la mano al muslo",
+        "tamano": "mucho",
+        "mejor_para": "codex"
+       },
+       {
+        "texto": "Al volver a la guardia tras la herida, el codo sube como un ala. Que vaya hacia el costado",
+        "tamano": "medio",
+        "mejor_para": "antigravity"
+       },
+       {
+        "texto": "Acusa tarde la estocada, y la punta no va a donde sale la sangre. Que hombro y cabeza cedan en el mismo cuadro, y el tronco dos o tres después",
+        "tamano": "medio",
+        "mejor_para": "codex"
+       },
+       {
+        "texto": "En los golpes a fondo la falda se abre tiesa, como un cono. Que caiga sobre el muslo de delante",
+        "tamano": "medio",
+        "mejor_para": "antigravity"
+       }
+      ]
+     }
+    },
+    {
+     "foto": "l-duelo-2.jpg",
+     "pie": "Le das y le duele",
+     "cambio": {
+      "id": "l-duelo",
+      "titulo": "El duelo: el cuerpo del enemigo",
+      "antes": "",
+      "ahora": "Dos enemigos con carácter distinto: el primero pesa, el segundo no se está quieto. El golpe sale del cuerpo entero: carga atrás, empuja la cadera y llega la mano. Los pies clavados ya no resbalan.",
+      "medido": "A ciegas: 6,5 la de ahora y 5,6 la anterior. No llega al 7: es lo siguiente que hay que mejorar. Falta tu nota.",
+      "estado": "libre",
+      "tareas": [
+       {
+        "texto": "EL SIGUIENTE PASO. De cintura para arriba es una estatua sobre piernas que andan: brazo y tronco clavados más de un segundo. Que hombro, codo, muñeca y punta vayan con retraso detrás de cada paso y cada respiración, el tronco gire contra la cadera y el escudo pese",
+        "tamano": "mucho",
+        "mejor_para": "antigravity"
+       },
+       {
+        "texto": "Siempre queda abierto en la misma postura: brazos en cruz y cara al frente. Hacer tres claramente distintas: echado atrás sobre el talón; girado, dándote el hombro; una rodilla que cede y la mano al muslo",
+        "tamano": "mucho",
+        "mejor_para": "codex"
+       },
+       {
+        "texto": "Al volver a la guardia tras la herida, el codo sube como un ala. Que vaya hacia el costado",
+        "tamano": "medio",
+        "mejor_para": "antigravity"
+       },
+       {
+        "texto": "Acusa tarde la estocada, y la punta no va a donde sale la sangre. Que hombro y cabeza cedan en el mismo cuadro, y el tronco dos o tres después",
+        "tamano": "medio",
+        "mejor_para": "codex"
+       },
+       {
+        "texto": "En los golpes a fondo la falda se abre tiesa, como un cono. Que caiga sobre el muslo de delante",
+        "tamano": "medio",
+        "mejor_para": "antigravity"
+       }
+      ]
+     }
+    },
+    {
+     "foto": "l-fallo-estatua.jpg",
+     "pie": "Fallo: de cintura para arriba, quieto más de un segundo",
+     "cambio": {
+      "id": "l-duelo",
+      "titulo": "El duelo: el cuerpo del enemigo",
+      "antes": "",
+      "ahora": "Dos enemigos con carácter distinto: el primero pesa, el segundo no se está quieto. El golpe sale del cuerpo entero: carga atrás, empuja la cadera y llega la mano. Los pies clavados ya no resbalan.",
+      "medido": "A ciegas: 6,5 la de ahora y 5,6 la anterior. No llega al 7: es lo siguiente que hay que mejorar. Falta tu nota.",
+      "estado": "libre",
+      "tareas": [
+       {
+        "texto": "EL SIGUIENTE PASO. De cintura para arriba es una estatua sobre piernas que andan: brazo y tronco clavados más de un segundo. Que hombro, codo, muñeca y punta vayan con retraso detrás de cada paso y cada respiración, el tronco gire contra la cadera y el escudo pese",
+        "tamano": "mucho",
+        "mejor_para": "antigravity"
+       },
+       {
+        "texto": "Siempre queda abierto en la misma postura: brazos en cruz y cara al frente. Hacer tres claramente distintas: echado atrás sobre el talón; girado, dándote el hombro; una rodilla que cede y la mano al muslo",
+        "tamano": "mucho",
+        "mejor_para": "codex"
+       },
+       {
+        "texto": "Al volver a la guardia tras la herida, el codo sube como un ala. Que vaya hacia el costado",
+        "tamano": "medio",
+        "mejor_para": "antigravity"
+       },
+       {
+        "texto": "Acusa tarde la estocada, y la punta no va a donde sale la sangre. Que hombro y cabeza cedan en el mismo cuadro, y el tronco dos o tres después",
+        "tamano": "medio",
+        "mejor_para": "codex"
+       },
+       {
+        "texto": "En los golpes a fondo la falda se abre tiesa, como un cono. Que caiga sobre el muslo de delante",
+        "tamano": "medio",
+        "mejor_para": "antigravity"
+       }
+      ]
+     }
+    },
+    {
+     "foto": "l-fallo-abierto.jpg",
+     "pie": "Fallo: siempre queda abierto igual, y el codo como un ala (4,78)",
+     "cambio": {
+      "id": "l-duelo",
+      "titulo": "El duelo: el cuerpo del enemigo",
+      "antes": "",
+      "ahora": "Dos enemigos con carácter distinto: el primero pesa, el segundo no se está quieto. El golpe sale del cuerpo entero: carga atrás, empuja la cadera y llega la mano. Los pies clavados ya no resbalan.",
+      "medido": "A ciegas: 6,5 la de ahora y 5,6 la anterior. No llega al 7: es lo siguiente que hay que mejorar. Falta tu nota.",
+      "estado": "libre",
+      "tareas": [
+       {
+        "texto": "EL SIGUIENTE PASO. De cintura para arriba es una estatua sobre piernas que andan: brazo y tronco clavados más de un segundo. Que hombro, codo, muñeca y punta vayan con retraso detrás de cada paso y cada respiración, el tronco gire contra la cadera y el escudo pese",
+        "tamano": "mucho",
+        "mejor_para": "antigravity"
+       },
+       {
+        "texto": "Siempre queda abierto en la misma postura: brazos en cruz y cara al frente. Hacer tres claramente distintas: echado atrás sobre el talón; girado, dándote el hombro; una rodilla que cede y la mano al muslo",
+        "tamano": "mucho",
+        "mejor_para": "codex"
+       },
+       {
+        "texto": "Al volver a la guardia tras la herida, el codo sube como un ala. Que vaya hacia el costado",
+        "tamano": "medio",
+        "mejor_para": "antigravity"
+       },
+       {
+        "texto": "Acusa tarde la estocada, y la punta no va a donde sale la sangre. Que hombro y cabeza cedan en el mismo cuadro, y el tronco dos o tres después",
+        "tamano": "medio",
+        "mejor_para": "codex"
+       },
+       {
+        "texto": "En los golpes a fondo la falda se abre tiesa, como un cono. Que caiga sobre el muslo de delante",
+        "tamano": "medio",
+        "mejor_para": "antigravity"
+       }
+      ]
+     }
+    },
+    {
+     "foto": "l-fallo-herida.jpg",
+     "pie": "Fallo: la punta en la boca y la sangre en el vientre; tu puño cruza su casco",
+     "cambio": {
+      "id": "l-duelo",
+      "titulo": "El duelo: el cuerpo del enemigo",
+      "antes": "",
+      "ahora": "Dos enemigos con carácter distinto: el primero pesa, el segundo no se está quieto. El golpe sale del cuerpo entero: carga atrás, empuja la cadera y llega la mano. Los pies clavados ya no resbalan.",
+      "medido": "A ciegas: 6,5 la de ahora y 5,6 la anterior. No llega al 7: es lo siguiente que hay que mejorar. Falta tu nota.",
+      "estado": "libre",
+      "tareas": [
+       {
+        "texto": "EL SIGUIENTE PASO. De cintura para arriba es una estatua sobre piernas que andan: brazo y tronco clavados más de un segundo. Que hombro, codo, muñeca y punta vayan con retraso detrás de cada paso y cada respiración, el tronco gire contra la cadera y el escudo pese",
+        "tamano": "mucho",
+        "mejor_para": "antigravity"
+       },
+       {
+        "texto": "Siempre queda abierto en la misma postura: brazos en cruz y cara al frente. Hacer tres claramente distintas: echado atrás sobre el talón; girado, dándote el hombro; una rodilla que cede y la mano al muslo",
+        "tamano": "mucho",
+        "mejor_para": "codex"
+       },
+       {
+        "texto": "Al volver a la guardia tras la herida, el codo sube como un ala. Que vaya hacia el costado",
+        "tamano": "medio",
+        "mejor_para": "antigravity"
+       },
+       {
+        "texto": "Acusa tarde la estocada, y la punta no va a donde sale la sangre. Que hombro y cabeza cedan en el mismo cuadro, y el tronco dos o tres después",
+        "tamano": "medio",
+        "mejor_para": "codex"
+       },
+       {
+        "texto": "En los golpes a fondo la falda se abre tiesa, como un cono. Que caiga sobre el muslo de delante",
+        "tamano": "medio",
+        "mejor_para": "antigravity"
+       }
+      ]
+     }
+    },
+    {
+     "foto": "l-fallo-aviso.jpg",
+     "pie": "Fallo: la mano pegada al casco",
+     "cambio": {
+      "id": "l-duelo",
+      "titulo": "El duelo: el cuerpo del enemigo",
+      "antes": "",
+      "ahora": "Dos enemigos con carácter distinto: el primero pesa, el segundo no se está quieto. El golpe sale del cuerpo entero: carga atrás, empuja la cadera y llega la mano. Los pies clavados ya no resbalan.",
+      "medido": "A ciegas: 6,5 la de ahora y 5,6 la anterior. No llega al 7: es lo siguiente que hay que mejorar. Falta tu nota.",
+      "estado": "libre",
+      "tareas": [
+       {
+        "texto": "EL SIGUIENTE PASO. De cintura para arriba es una estatua sobre piernas que andan: brazo y tronco clavados más de un segundo. Que hombro, codo, muñeca y punta vayan con retraso detrás de cada paso y cada respiración, el tronco gire contra la cadera y el escudo pese",
+        "tamano": "mucho",
+        "mejor_para": "antigravity"
+       },
+       {
+        "texto": "Siempre queda abierto en la misma postura: brazos en cruz y cara al frente. Hacer tres claramente distintas: echado atrás sobre el talón; girado, dándote el hombro; una rodilla que cede y la mano al muslo",
+        "tamano": "mucho",
+        "mejor_para": "codex"
+       },
+       {
+        "texto": "Al volver a la guardia tras la herida, el codo sube como un ala. Que vaya hacia el costado",
+        "tamano": "medio",
+        "mejor_para": "antigravity"
+       },
+       {
+        "texto": "Acusa tarde la estocada, y la punta no va a donde sale la sangre. Que hombro y cabeza cedan en el mismo cuadro, y el tronco dos o tres después",
+        "tamano": "medio",
+        "mejor_para": "codex"
+       },
+       {
+        "texto": "En los golpes a fondo la falda se abre tiesa, como un cono. Que caiga sobre el muslo de delante",
+        "tamano": "medio",
+        "mejor_para": "antigravity"
+       }
+      ]
+     }
+    },
+    {
+     "foto": "l-armas-1.jpg",
+     "pie": "Tu espada y tu escudo, en el barro",
+     "cambio": {
+      "id": "l-armas",
+      "titulo": "Tus manos y tus armas",
+      "antes": "",
+      "ahora": "Se ven tus dos brazos: la espada en la derecha y el escudo por dentro en la izquierda, con su abrazadera y su cuerda. Respiran, pesan distinto y llegan un poco tarde cuando giras la vista. Las armas se recogen del barro con la mano de verdad, y el brazo entra por la abrazadera del escudo. Tu manga ya no se rompe al hundir la espada.",
+      "medido": "Lo que más gusta en todos los exámenes, junto con la luz. Tu hoja tapa la cara del otro en menos del 0,5 % de los cuadros.",
+      "estado": "entregado",
+      "tareas": [
+       {
+        "texto": "Buscar cómo se agarraba el escudo hacia el 325 a. C. (abrazadera y cuerda) y cómo se empuñaban el xifos y la kopis",
+        "tamano": "poco",
+        "mejor_para": "codex"
+       },
+       {
+        "texto": "Proponer un arma más que se pueda recoger del barro (lanza rota, hacha, maza) y qué cambiaría en la pelea",
+        "tamano": "poco",
+        "mejor_para": "antigravity"
+       }
+      ]
+     }
+    },
+    {
+     "foto": "l-duelo-3.jpg",
+     "pie": "En la mano",
+     "cambio": {
+      "id": "l-armas",
+      "titulo": "Tus manos y tus armas",
+      "antes": "",
+      "ahora": "Se ven tus dos brazos: la espada en la derecha y el escudo por dentro en la izquierda, con su abrazadera y su cuerda. Respiran, pesan distinto y llegan un poco tarde cuando giras la vista. Las armas se recogen del barro con la mano de verdad, y el brazo entra por la abrazadera del escudo. Tu manga ya no se rompe al hundir la espada.",
+      "medido": "Lo que más gusta en todos los exámenes, junto con la luz. Tu hoja tapa la cara del otro en menos del 0,5 % de los cuadros.",
+      "estado": "entregado",
+      "tareas": [
+       {
+        "texto": "Buscar cómo se agarraba el escudo hacia el 325 a. C. (abrazadera y cuerda) y cómo se empuñaban el xifos y la kopis",
+        "tamano": "poco",
+        "mejor_para": "codex"
+       },
+       {
+        "texto": "Proponer un arma más que se pueda recoger del barro (lanza rota, hacha, maza) y qué cambiaría en la pelea",
+        "tamano": "poco",
+        "mejor_para": "antigravity"
+       }
+      ]
+     }
+    },
+    {
+     "foto": "l-caras-1.jpg",
+     "pie": "El compañero, al despertar",
+     "cambio": {
+      "id": "l-caras",
+      "titulo": "Las caras",
+      "antes": "",
+      "ahora": "Cuatro hombres distintos: piel, barba, barro y cortes propios. Parpadean, buscan tus ojos, fruncen el ceño al pegar y el compañero mueve la boca con lo que dice. Tienen dientes y lengua.",
+      "medido": "A ciegas: 7 la de ahora y 5,3 la anterior. Después se bajó el rojo de los párpados y el grito, que parecía careta. Falta tu nota.",
+      "estado": "entregado",
+      "tareas": [
+       {
+        "texto": "Quitar los puntitos negros sueltos de cejas, sien y mejilla, y suavizar el borde de la barba, que sale mordido",
+        "tamano": "medio",
+        "mejor_para": "antigravity"
+       },
+       {
+        "texto": "Revisar cuánto se abre la boca en cada vocal del español y proponer los números",
+        "tamano": "poco",
+        "mejor_para": "codex"
+       },
+       {
+        "texto": "Que la barba tenga bulto en el borde de la mandíbula: ahora de perfil es plana",
+        "tamano": "medio",
+        "mejor_para": "codex"
+       }
+      ]
+     }
+    },
+    {
+     "foto": "l-caras-2.jpg",
+     "pie": "Habla: ocho momentos seguidos",
+     "cambio": {
+      "id": "l-caras",
+      "titulo": "Las caras",
+      "antes": "",
+      "ahora": "Cuatro hombres distintos: piel, barba, barro y cortes propios. Parpadean, buscan tus ojos, fruncen el ceño al pegar y el compañero mueve la boca con lo que dice. Tienen dientes y lengua.",
+      "medido": "A ciegas: 7 la de ahora y 5,3 la anterior. Después se bajó el rojo de los párpados y el grito, que parecía careta. Falta tu nota.",
+      "estado": "entregado",
+      "tareas": [
+       {
+        "texto": "Quitar los puntitos negros sueltos de cejas, sien y mejilla, y suavizar el borde de la barba, que sale mordido",
+        "tamano": "medio",
+        "mejor_para": "antigravity"
+       },
+       {
+        "texto": "Revisar cuánto se abre la boca en cada vocal del español y proponer los números",
+        "tamano": "poco",
+        "mejor_para": "codex"
+       },
+       {
+        "texto": "Que la barba tenga bulto en el borde de la mandíbula: ahora de perfil es plana",
+        "tamano": "medio",
+        "mejor_para": "codex"
+       }
+      ]
+     }
+    },
+    {
+     "foto": "l-muertes-1.jpg",
+     "pie": "Se le va la fuerza",
+     "cambio": {
+      "id": "l-muertes",
+      "titulo": "Los que caen",
+      "antes": "",
+      "ahora": "Caen con el peso calculado, el primero de dos maneras: ceden las rodillas, el escudo se va por su lado y la mano busca el barro. Se ve por dónde entró la hoja y la mancha crece debajo.",
+      "medido": "A ciegas: 6,9 la de ahora y 5,3 la anterior; el segundo enemigo, entre 7 y 7,5. Tu brazo ya no atraviesa su escudo. Falta tu nota.",
+      "estado": "entregado",
+      "tareas": [
+       {
+        "texto": "El escudo cae como una tapa ligera: se queda plano y vuelve a levantarse. Que dé un solo rebote de pocos centímetros y se pare en 0,3 s",
+        "tamano": "medio",
+        "mejor_para": "antigravity"
+       },
+       {
+        "texto": "La segunda caída del segundo enemigo está guardada: ya tumbado, la pierna derecha le da una patada. Dejarla doblada bajo el cuerpo",
+        "tamano": "medio",
+        "mejor_para": "codex"
+       },
+       {
+        "texto": "Hay una tercera caída, de bruces, que nunca sale en el juego. Buscar otras pruebas y elegir la mejor",
+        "tamano": "medio",
+        "mejor_para": "antigravity"
+       },
+       {
+        "texto": "Mirar las dos muertes sin sonido y decir si se entiende dónde le has dado y si algo parece teatro",
+        "tamano": "poco",
+        "mejor_para": "codex"
+       },
+       {
+        "texto": "La sombra de la falda del muerto sigue siendo la de estar de pie",
+        "tamano": "medio",
+        "mejor_para": "codex"
+       }
+      ]
+     }
+    },
+    {
+     "foto": "l-muertes-2.jpg",
+     "pie": "De rodillas",
+     "cambio": {
+      "id": "l-muertes",
+      "titulo": "Los que caen",
+      "antes": "",
+      "ahora": "Caen con el peso calculado, el primero de dos maneras: ceden las rodillas, el escudo se va por su lado y la mano busca el barro. Se ve por dónde entró la hoja y la mancha crece debajo.",
+      "medido": "A ciegas: 6,9 la de ahora y 5,3 la anterior; el segundo enemigo, entre 7 y 7,5. Tu brazo ya no atraviesa su escudo. Falta tu nota.",
+      "estado": "entregado",
+      "tareas": [
+       {
+        "texto": "El escudo cae como una tapa ligera: se queda plano y vuelve a levantarse. Que dé un solo rebote de pocos centímetros y se pare en 0,3 s",
+        "tamano": "medio",
+        "mejor_para": "antigravity"
+       },
+       {
+        "texto": "La segunda caída del segundo enemigo está guardada: ya tumbado, la pierna derecha le da una patada. Dejarla doblada bajo el cuerpo",
+        "tamano": "medio",
+        "mejor_para": "codex"
+       },
+       {
+        "texto": "Hay una tercera caída, de bruces, que nunca sale en el juego. Buscar otras pruebas y elegir la mejor",
+        "tamano": "medio",
+        "mejor_para": "antigravity"
+       },
+       {
+        "texto": "Mirar las dos muertes sin sonido y decir si se entiende dónde le has dado y si algo parece teatro",
+        "tamano": "poco",
+        "mejor_para": "codex"
+       },
+       {
+        "texto": "La sombra de la falda del muerto sigue siendo la de estar de pie",
+        "tamano": "medio",
+        "mejor_para": "codex"
+       }
+      ]
+     }
+    },
+    {
+     "foto": "l-muertes-3.jpg",
+     "pie": "En el barro",
+     "cambio": {
+      "id": "l-muertes",
+      "titulo": "Los que caen",
+      "antes": "",
+      "ahora": "Caen con el peso calculado, el primero de dos maneras: ceden las rodillas, el escudo se va por su lado y la mano busca el barro. Se ve por dónde entró la hoja y la mancha crece debajo.",
+      "medido": "A ciegas: 6,9 la de ahora y 5,3 la anterior; el segundo enemigo, entre 7 y 7,5. Tu brazo ya no atraviesa su escudo. Falta tu nota.",
+      "estado": "entregado",
+      "tareas": [
+       {
+        "texto": "El escudo cae como una tapa ligera: se queda plano y vuelve a levantarse. Que dé un solo rebote de pocos centímetros y se pare en 0,3 s",
+        "tamano": "medio",
+        "mejor_para": "antigravity"
+       },
+       {
+        "texto": "La segunda caída del segundo enemigo está guardada: ya tumbado, la pierna derecha le da una patada. Dejarla doblada bajo el cuerpo",
+        "tamano": "medio",
+        "mejor_para": "codex"
+       },
+       {
+        "texto": "Hay una tercera caída, de bruces, que nunca sale en el juego. Buscar otras pruebas y elegir la mejor",
+        "tamano": "medio",
+        "mejor_para": "antigravity"
+       },
+       {
+        "texto": "Mirar las dos muertes sin sonido y decir si se entiende dónde le has dado y si algo parece teatro",
+        "tamano": "poco",
+        "mejor_para": "codex"
+       },
+       {
+        "texto": "La sombra de la falda del muerto sigue siendo la de estar de pie",
+        "tamano": "medio",
+        "mejor_para": "codex"
+       }
+      ]
+     }
+    },
+    {
+     "foto": "l-mano-1.jpg",
+     "pie": "Te tiende la mano",
+     "cambio": {
+      "id": "l-mano",
+      "titulo": "La mano que te levanta",
+      "antes": "",
+      "ahora": "El compañero planta el pie, te agarra por el antebrazo y tira; tus ojos suben por donde sube una persona grabada. Hubo otra versión, con las dos manos cerradas por la muñeca: perdió el examen y no está en el juego.",
+      "medido": "A ciegas: 6 la que está y 4,5 la que se probó después. Lo que falló en la nueva: al llegar, las manos se cruzaban, y cogidas eran un nudo de dedos que tapaba la cara.",
+      "estado": "libre",
+      "tareas": [
+       {
+        "texto": "No se nota el peso: durante un segundo las manos y su codo apenas cambian. Que antes de subirte eche el cuerpo atrás, estire el brazo y baje el hombro, y que tu vista dé un tirón hacia él",
+        "tamano": "mucho",
+        "mejor_para": "antigravity"
+       },
+       {
+        "texto": "Tu pulgar queda recto y tieso sobre su antebrazo. Que lo rodee, y que los dedos aprieten un poco más al empezar el tirón",
+        "tamano": "poco",
+        "mejor_para": "codex"
+       },
+       {
+        "texto": "La suelta no se ve: el parpadeo tapa el momento en que se abren las manos. Adelantarlo medio segundo",
+        "tamano": "poco",
+        "mejor_para": "codex"
+       }
+      ]
+     }
+    },
+    {
+     "foto": "l-mano-2.jpg",
+     "pie": "La que está: cada 0,28 segundos",
+     "cambio": {
+      "id": "l-mano",
+      "titulo": "La mano que te levanta",
+      "antes": "",
+      "ahora": "El compañero planta el pie, te agarra por el antebrazo y tira; tus ojos suben por donde sube una persona grabada. Hubo otra versión, con las dos manos cerradas por la muñeca: perdió el examen y no está en el juego.",
+      "medido": "A ciegas: 6 la que está y 4,5 la que se probó después. Lo que falló en la nueva: al llegar, las manos se cruzaban, y cogidas eran un nudo de dedos que tapaba la cara.",
+      "estado": "libre",
+      "tareas": [
+       {
+        "texto": "No se nota el peso: durante un segundo las manos y su codo apenas cambian. Que antes de subirte eche el cuerpo atrás, estire el brazo y baje el hombro, y que tu vista dé un tirón hacia él",
+        "tamano": "mucho",
+        "mejor_para": "antigravity"
+       },
+       {
+        "texto": "Tu pulgar queda recto y tieso sobre su antebrazo. Que lo rodee, y que los dedos aprieten un poco más al empezar el tirón",
+        "tamano": "poco",
+        "mejor_para": "codex"
+       },
+       {
+        "texto": "La suelta no se ve: el parpadeo tapa el momento en que se abren las manos. Adelantarlo medio segundo",
+        "tamano": "poco",
+        "mejor_para": "codex"
+       }
+      ]
+     }
+    },
+    {
+     "foto": "l-mano-descartada.jpg",
+     "pie": "La que perdió, para no repetirla",
+     "cambio": {
+      "id": "l-mano",
+      "titulo": "La mano que te levanta",
+      "antes": "",
+      "ahora": "El compañero planta el pie, te agarra por el antebrazo y tira; tus ojos suben por donde sube una persona grabada. Hubo otra versión, con las dos manos cerradas por la muñeca: perdió el examen y no está en el juego.",
+      "medido": "A ciegas: 6 la que está y 4,5 la que se probó después. Lo que falló en la nueva: al llegar, las manos se cruzaban, y cogidas eran un nudo de dedos que tapaba la cara.",
+      "estado": "libre",
+      "tareas": [
+       {
+        "texto": "No se nota el peso: durante un segundo las manos y su codo apenas cambian. Que antes de subirte eche el cuerpo atrás, estire el brazo y baje el hombro, y que tu vista dé un tirón hacia él",
+        "tamano": "mucho",
+        "mejor_para": "antigravity"
+       },
+       {
+        "texto": "Tu pulgar queda recto y tieso sobre su antebrazo. Que lo rodee, y que los dedos aprieten un poco más al empezar el tirón",
+        "tamano": "poco",
+        "mejor_para": "codex"
+       },
+       {
+        "texto": "La suelta no se ve: el parpadeo tapa el momento en que se abren las manos. Adelantarlo medio segundo",
+        "tamano": "poco",
+        "mejor_para": "codex"
+       }
+      ]
+     }
+    },
+    {
+     "foto": "l-suelo-1.jpg",
+     "pie": "Barro batido y arena con ondas",
+     "cambio": {
+      "id": "l-suelo",
+      "titulo": "El barro y la marea",
+      "antes": "",
+      "ahora": "Una playa con memoria: donde se pelea el barro se bate y oscurece, el que cae deja su hueco y la sangre se queda donde cae. Al acabar la pelea, el mar entra y llega a los pies.",
+      "medido": "A ciegas: 7,2 la de ahora y 5,2 la anterior. Cuesta un 5 % más de tiempo por cuadro, medido sin tarjeta gráfica; falta medirlo en un portátil de verdad.",
+      "estado": "entregado",
+      "tareas": [
+       {
+        "texto": "Las ondas de la arena se cierran en dibujos de laberinto, todas iguales. Que vayan más paralelas a la orilla, con altura y separación distintas",
+        "tamano": "medio",
+        "mejor_para": "antigravity"
+       },
+       {
+        "texto": "La espuma de cerca parece papel recortado. Mirar fotos libres de espuma sobre arena oscura y decir en qué se diferencia la nuestra",
+        "tamano": "poco",
+        "mejor_para": "codex"
+       },
+       {
+        "texto": "El borde de la espuma ya se deshace en burbujas. Falta dejar algunos rastros de pisadas claros, izquierda y derecha",
+        "tamano": "medio",
+        "mejor_para": "codex"
+       }
+      ]
+     }
+    },
+    {
+     "foto": "l-suelo-2.jpg",
+     "pie": "La marea entra",
+     "cambio": {
+      "id": "l-suelo",
+      "titulo": "El barro y la marea",
+      "antes": "",
+      "ahora": "Una playa con memoria: donde se pelea el barro se bate y oscurece, el que cae deja su hueco y la sangre se queda donde cae. Al acabar la pelea, el mar entra y llega a los pies.",
+      "medido": "A ciegas: 7,2 la de ahora y 5,2 la anterior. Cuesta un 5 % más de tiempo por cuadro, medido sin tarjeta gráfica; falta medirlo en un portátil de verdad.",
+      "estado": "entregado",
+      "tareas": [
+       {
+        "texto": "Las ondas de la arena se cierran en dibujos de laberinto, todas iguales. Que vayan más paralelas a la orilla, con altura y separación distintas",
+        "tamano": "medio",
+        "mejor_para": "antigravity"
+       },
+       {
+        "texto": "La espuma de cerca parece papel recortado. Mirar fotos libres de espuma sobre arena oscura y decir en qué se diferencia la nuestra",
+        "tamano": "poco",
+        "mejor_para": "codex"
+       },
+       {
+        "texto": "El borde de la espuma ya se deshace en burbujas. Falta dejar algunos rastros de pisadas claros, izquierda y derecha",
+        "tamano": "medio",
+        "mejor_para": "codex"
+       }
+      ]
+     }
+    },
+    {
+     "foto": "l-suelo-3.jpg",
+     "pie": "Y llega",
+     "cambio": {
+      "id": "l-suelo",
+      "titulo": "El barro y la marea",
+      "antes": "",
+      "ahora": "Una playa con memoria: donde se pelea el barro se bate y oscurece, el que cae deja su hueco y la sangre se queda donde cae. Al acabar la pelea, el mar entra y llega a los pies.",
+      "medido": "A ciegas: 7,2 la de ahora y 5,2 la anterior. Cuesta un 5 % más de tiempo por cuadro, medido sin tarjeta gráfica; falta medirlo en un portátil de verdad.",
+      "estado": "entregado",
+      "tareas": [
+       {
+        "texto": "Las ondas de la arena se cierran en dibujos de laberinto, todas iguales. Que vayan más paralelas a la orilla, con altura y separación distintas",
+        "tamano": "medio",
+        "mejor_para": "antigravity"
+       },
+       {
+        "texto": "La espuma de cerca parece papel recortado. Mirar fotos libres de espuma sobre arena oscura y decir en qué se diferencia la nuestra",
+        "tamano": "poco",
+        "mejor_para": "codex"
+       },
+       {
+        "texto": "El borde de la espuma ya se deshace en burbujas. Falta dejar algunos rastros de pisadas claros, izquierda y derecha",
+        "tamano": "medio",
+        "mejor_para": "codex"
+       }
+      ]
+     }
+    },
+    {
+     "foto": "l-golpe-1.jpg",
+     "pie": "Lo último que ves",
+     "cambio": {
+      "id": "l-golpe",
+      "titulo": "El mazazo y el despertar",
+      "antes": "",
+      "ahora": "Un golpe que no ves venir, negro, un pitido, y abres los ojos en el barro: se ve doble, borroso y vuelve poco a poco.",
+      "medido": "De lo que más gusta en todos los exámenes. Falta tu nota.",
+      "estado": "entregado",
+      "tareas": [
+       {
+        "texto": "Buscar qué ve, oye y siente alguien que despierta de un golpe en la cabeza, y en qué orden",
+        "tamano": "poco",
+        "mejor_para": "codex"
+       },
+       {
+        "texto": "Contar cuántas veces se lee la imagen en la última pasada (borroso, doble, casco) y qué se podría quitar cuando no se usa",
+        "tamano": "poco",
+        "mejor_para": "antigravity"
+       }
+      ]
+     }
+    },
+    {
+     "foto": "l-caras-1.jpg",
+     "pie": "Lo primero que ves",
+     "cambio": {
+      "id": "l-golpe",
+      "titulo": "El mazazo y el despertar",
+      "antes": "",
+      "ahora": "Un golpe que no ves venir, negro, un pitido, y abres los ojos en el barro: se ve doble, borroso y vuelve poco a poco.",
+      "medido": "De lo que más gusta en todos los exámenes. Falta tu nota.",
+      "estado": "entregado",
+      "tareas": [
+       {
+        "texto": "Buscar qué ve, oye y siente alguien que despierta de un golpe en la cabeza, y en qué orden",
+        "tamano": "poco",
+        "mejor_para": "codex"
+       },
+       {
+        "texto": "Contar cuántas veces se lee la imagen en la última pasada (borroso, doble, casco) y qué se podría quitar cuando no se usa",
+        "tamano": "poco",
+        "mejor_para": "antigravity"
+       }
+      ]
+     }
+    },
+    {
+     "foto": "l-duelo-2.jpg",
+     "pie": "Hierro contra coraza",
+     "cambio": {
+      "id": "l-sonido",
+      "titulo": "Cómo suena la lucha",
+      "antes": "",
+      "ahora": "Hierro, bronce, escudo, barro, quejidos, mar y el pitido del golpe, todo de grabaciones libres. Las frases salen escritas, sin voz.",
+      "medido": "Nadie lo ha oído todavía con altavoces: solo está comprobado que cada ruido sale a su hora.",
+      "estado": "nota",
+      "tareas": [
+       {
+        "texto": "Comprobar que cada grabación de la lista existe, es del autor que se dice y es de uso libre",
+        "tamano": "medio",
+        "mejor_para": "codex"
+       },
+       {
+        "texto": "Oír la lucha con cascos y con los altavoces del portátil y apuntar qué tapa a qué",
+        "tamano": "poco",
+        "mejor_para": "antigravity"
+       }
+      ]
+     }
+    },
+    {
+     "foto": "l-duelo-1.jpg",
+     "pie": "Empieza",
+     "cambio": {
+      "id": "l-entera",
+      "titulo": "La lucha entera",
+      "antes": "",
+      "ahora": "Unos dos minutos, de la primera guardia a la marea. Se juega desde la portada, en «La lucha», aparte de la historia. Las mejoras de esta sala ya están todas juntas en main y pasan las pruebas.",
+      "medido": "El peor momento ronda los 318.000 triángulos y 52 dibujos por cuadro (topes: 350.000 y 85). Sin medir en un portátil de verdad.",
+      "estado": "nota",
+      "tareas": [
+       {
+        "texto": "Medir en el portátil (Intel HD 620) cuántas imágenes por segundo da en seis momentos: guardia, golpe, despertar, la mano, segundo duelo y marea",
+        "tamano": "poco",
+        "mejor_para": "antigravity"
+       },
+       {
+        "texto": "Jugarla una vez sin leer nada antes y contar qué no se entendió",
+        "tamano": "poco",
+        "mejor_para": "codex"
+       }
+      ]
+     }
+    },
+    {
+     "foto": "l-suelo-3.jpg",
+     "pie": "Acaba",
+     "cambio": {
+      "id": "l-entera",
+      "titulo": "La lucha entera",
+      "antes": "",
+      "ahora": "Unos dos minutos, de la primera guardia a la marea. Se juega desde la portada, en «La lucha», aparte de la historia. Las mejoras de esta sala ya están todas juntas en main y pasan las pruebas.",
+      "medido": "El peor momento ronda los 318.000 triángulos y 52 dibujos por cuadro (topes: 350.000 y 85). Sin medir en un portátil de verdad.",
+      "estado": "nota",
+      "tareas": [
+       {
+        "texto": "Medir en el portátil (Intel HD 620) cuántas imágenes por segundo da en seis momentos: guardia, golpe, despertar, la mano, segundo duelo y marea",
+        "tamano": "poco",
+        "mejor_para": "antigravity"
+       },
+       {
+        "texto": "Jugarla una vez sin leer nada antes y contar qué no se entendió",
+        "tamano": "poco",
+        "mejor_para": "codex"
+       }
+      ]
+     }
+    }
+   ],
+   "oficio": "El cuerpo del que pelea. Cada golpe avisa antes de salir y ese aviso no engaña. La fuerza sube del pie a la cadera, al hombro y a la mano. Los codos, rodillas y muñecas solo doblan por donde doblan. Nada atraviesa nada. La espera sale de personas grabadas, no de vaivenes calculados. Las reglas (distancia, aviso, daño) viven en filo.js y no se tocan desde aquí.",
+   "gente": [
+    {
+     "id": "tideo",
+     "quien": "Tideo",
+     "oficio": "Junta la lucha",
+     "ia": "claude",
+     "skill": "nosala-lucha",
+     "estado": "hecho",
+     "desde": "2026-12-31T15:10",
+     "hace": "Ha juntado las piezas que ganaron su examen. Ya están guardadas con el juego.",
+     "encargo": "Que la pelea entera funcione con todo lo nuevo dentro.",
+     "hecho": [
+      {
+       "cuando": "2026-12-31T12:00",
+       "texto": "Mete las caras, el suelo, las caídas y la mano, primera vuelta."
+      },
+      {
+       "cuando": "2026-12-31T13:57",
+       "texto": "Mete la segunda vuelta de las caras, el suelo, las caídas y el cuerpo."
+      },
+      {
+       "cuando": "2026-12-31T14:50",
+       "texto": "Quita la mano nueva, que perdió, y vuelve la de antes."
+      },
+      {
+       "cuando": "2026-12-31T15:10",
+       "texto": "Entrega la pelea entera."
+      }
+     ],
+     "probado": [
+      "Pasan las pruebas del juego. Sin medir en un portátil de verdad."
+     ],
+     "llamo": [
+      "milon",
+      "zeuxis",
+      "eaco",
+      "nereo",
+      "lisipo",
+      "momo"
+     ],
+     "falta": "Tu nota, y que digas en qué momento de la historia va.",
+     "gasto": "",
+     "prueba": {
+      "foto": "l-duelo-3.jpg",
+      "pie": "El duelo"
+     }
+    },
+    {
+     "id": "milon",
+     "quien": "Milón",
+     "oficio": "El cuerpo del enemigo",
+     "ia": "claude",
+     "skill": "nosala-lucha",
+     "estado": "hecho",
+     "desde": "2026-12-31T14:19",
+     "hace": "El enemigo carga atrás, empuja con la cadera y pega. En guardia aún parece una estatua de cintura para arriba.",
+     "encargo": "Que el enemigo pelee con todo el cuerpo.",
+     "hecho": [
+      {
+       "cuando": "2026-12-31T12:41",
+       "texto": "Primera vuelta del cuerpo vivo."
+      },
+      {
+       "cuando": "2026-12-31T13:16",
+       "texto": "Los pies ya no resbalan."
+      },
+      {
+       "cuando": "2026-12-31T13:29",
+       "texto": "Después de pegar ya no se queda tieso."
+      },
+      {
+       "cuando": "2026-12-31T14:19",
+       "texto": "El de la maza se estira y se enrosca antes de pegarte."
+      }
+     ],
+     "probado": [
+      "A ciegas: 6,5 contra 5,6 la de antes."
+     ],
+     "llamo": [],
+     "falta": "Que se mueva también en guardia. El encargo está escrito para ChatGPT y no ha empezado.",
+     "gasto": "",
+     "prueba": {
+      "foto": "l-fallo-estatua.jpg",
+      "pie": "El fallo: quieto más de un segundo"
+     }
+    },
+    {
+     "id": "zeuxis",
+     "quien": "Zeuxis",
+     "oficio": "Las caras",
+     "ia": "claude",
+     "skill": "nosala-lucha",
+     "estado": "hecho",
+     "desde": "2026-12-31T14:03",
+     "hace": "Cuatro hombres distintos, que parpadean, te miran y mueven la boca al hablar.",
+     "encargo": "Que cada cara sea de un hombre distinto y esté viva.",
+     "hecho": [
+      {
+       "cuando": "2026-12-31T12:36",
+       "texto": "Segunda vuelta: boca con dientes y lengua, párpados que cierran y cortes de cada uno."
+      },
+      {
+       "cuando": "2026-12-31T14:03",
+       "texto": "Párpados menos rojos, y el grito ya no parece una careta."
+      }
+     ],
+     "probado": [
+      "A ciegas: 7 contra 5,3 la de antes."
+     ],
+     "llamo": [],
+     "falta": "La barba, de perfil, es plana. Quedan puntitos negros sueltos.",
+     "gasto": "",
+     "prueba": {
+      "foto": "l-caras-1.jpg",
+      "pie": "Las caras de ahora"
+     }
+    },
+    {
+     "id": "eaco",
+     "quien": "Éaco",
+     "oficio": "Los que caen",
+     "ia": "claude",
+     "skill": "nosala-lucha",
+     "estado": "hecho",
+     "desde": "2026-12-31T13:57",
+     "hace": "Caen con su peso: ceden las rodillas y el escudo se va por su lado.",
+     "encargo": "Que un hombre que cae pese.",
+     "hecho": [
+      {
+       "cuando": "2026-12-31T11:18",
+       "texto": "Las caídas se calculan con su peso, con escudo y espada."
+      },
+      {
+       "cuando": "2026-12-31T13:44",
+       "texto": "Segunda vuelta: dos caídas por hombre."
+      },
+      {
+       "cuando": "2026-12-31T13:57",
+       "texto": "Quedan dentro."
+      }
+     ],
+     "probado": [
+      "A ciegas: 6,9 contra 5,3 la de antes."
+     ],
+     "llamo": [],
+     "falta": "El escudo rebota como una tapa.",
+     "gasto": "",
+     "prueba": {
+      "foto": "l-muertes-1.jpg",
+      "pie": "Una de las caídas"
+     }
+    },
+    {
+     "id": "nereo",
+     "quien": "Nereo",
+     "oficio": "El barro y la marea",
+     "ia": "claude",
+     "skill": "nosala-lucha",
+     "estado": "hecho",
+     "desde": "2026-12-31T14:28",
+     "hace": "El barro se bate donde se pelea, y al acabar entra el mar.",
+     "encargo": "Que el suelo recuerde la pelea.",
+     "hecho": [
+      {
+       "cuando": "2026-12-31T12:18",
+       "texto": "Barro batido en vez de huellas amontonadas."
+      },
+      {
+       "cuando": "2026-12-31T13:56",
+       "texto": "La marea sube de verdad."
+      },
+      {
+       "cuando": "2026-12-31T14:28",
+       "texto": "La espuma, con burbujas y a trozos."
+      }
+     ],
+     "probado": [
+      "A ciegas: 7,2 contra 5,2 la de antes. Cuesta un 5 % más de tiempo por imagen, medido sin tarjeta gráfica."
+     ],
+     "llamo": [],
+     "falta": "Las ondas de la arena se cierran como un laberinto.",
+     "gasto": "",
+     "prueba": {
+      "foto": "l-suelo-1.jpg",
+      "pie": "El barro"
+     }
+    },
+    {
+     "id": "lisipo",
+     "quien": "Lisipo",
+     "oficio": "La mano que te levanta",
+     "ia": "claude",
+     "skill": "nosala-lucha",
+     "estado": "hecho",
+     "desde": "2026-12-31T14:50",
+     "hace": "Probó dos manos cogidas por la muñeca. Perdió el examen y se quedó la de antes.",
+     "encargo": "Que se note la fuerza cuando el compañero te levanta.",
+     "hecho": [
+      {
+       "cuando": "2026-12-31T13:24",
+       "texto": "Los dos os cogéis por el antebrazo."
+      },
+      {
+       "cuando": "2026-12-31T14:38",
+       "texto": "Prueba a cogeros por la muñeca con los dedos cerrados."
+      },
+      {
+       "cuando": "2026-12-31T14:50",
+       "texto": "Pierde el examen: vuelve la anterior."
+      }
+     ],
+     "probado": [
+      "A ciegas: 4,5 la nueva contra 6 la de antes. Era un nudo de dedos que tapaba la cara."
+     ],
+     "llamo": [],
+     "falta": "Que se note quién tira.",
+     "gasto": "",
+     "prueba": {
+      "foto": "l-mano-1.jpg",
+      "pie": "La mano que se queda"
+     }
+    },
+    {
+     "id": "momo",
+     "quien": "Momo",
+     "oficio": "Examen a ciegas",
+     "ia": "claude",
+     "skill": "nosala-lucha",
+     "estado": "hecho",
+     "desde": "2026-12-31T14:47",
+     "hace": "Comparó cada pieza con la anterior sin saber cuál era la nueva. Cuatro ganaron y una perdió.",
+     "encargo": "Decir cuál es mejor sin saber cuál es la nueva.",
+     "hecho": [
+      {
+       "cuando": "2026-12-31T13:14",
+       "texto": "El suelo: 7,2 contra 5,2."
+      },
+      {
+       "cuando": "2026-12-31T13:17",
+       "texto": "Las caras: 7 contra 5,3."
+      },
+      {
+       "cuando": "2026-12-31T14:26",
+       "texto": "El cuerpo: 6,5 contra 5,6."
+      },
+      {
+       "cuando": "2026-12-31T14:27",
+       "texto": "Las caídas: 6,9 contra 5,3."
+      },
+      {
+       "cuando": "2026-12-31T14:47",
+       "texto": "La mano: pierde la nueva, 4,5 contra 6."
+      }
+     ],
+     "probado": [
+      "Cada examen lo hizo alguien que no había construido la pieza."
+     ],
+     "llamo": [],
+     "falta": "La pelea entera no se ha examinado a ciegas.",
+     "gasto": "",
+     "prueba": {
+      "foto": "l-mano-descartada.jpg",
+      "pie": "La que perdió"
+     }
+    },
+    {
+     "id": "tu-lucha",
+     "quien": "Tu mesa",
+     "oficio": "Lo que has pedido en esta sala",
+     "ia": "claude",
+     "mia": true,
+     "mesa": "lucha",
+     "skill": "",
+     "estado": "parado",
+     "desde": "",
+     "hace": "Aquí se junta todo lo que pides en esta sala, con quién lo tiene y desde cuándo.",
+     "encargo": "",
+     "hecho": [],
+     "probado": [],
+     "llamo": [],
+     "falta": "",
+     "gasto": ""
     }
    ]
   }
