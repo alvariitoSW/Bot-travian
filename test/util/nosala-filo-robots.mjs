@@ -1,0 +1,56 @@
+// Jugadores de mentira para filo.js. Solo ven lo que se ve (el aviso, con su reflejo) y mueven lo que hay: pulgar, toque, mantener, deslizar.
+//   node robots.mjs [peleas]      escribe las tablas que cita CUERPO.md
+import {filo,ang,RITMO} from '../../nosala/filo.js';const {hypot,atan2,sin,cos,PI,abs,min,max,log,sqrt}=Math,dt=1/30;
+/** rea: reflejo · err: cuánto falla el momento · yerra: decisiones malas · oye: nota el aviso de detrás · prisa: ataques sin motivo por segundo */
+export const MANO={torpe:{rea:.42,sr:.12,err:.17,yerra:.32,oye:.45,prisa:.55,lee:.35},normal:{rea:.31,sr:.07,err:.09,yerra:.13,oye:.72,prisa:.16,lee:.7},buena:{rea:.25,sr:.05,err:.05,yerra:.04,oye:.90,prisa:.05,lee:.95}};
+const azar=s=>{let q=(s*48271+11)>>>0||1;const u=()=>{q^=q<<13;q>>>=0;q^=q>>>17;q^=q<<5;q>>>=0;return q/4294967296};for(let i=0;i<5;i++)u();return{u,n:()=>sqrt(-2*log(max(1e-9,u())))*cos(2*PI*u())}};
+const D=(a,b)=>hypot(a.x-b.x,a.z-b.z),H=(a,b)=>atan2(b.x-a.x,b.z-a.z),va=(a,k=1)=>({ox:sin(a)*k,oz:cos(a)*k});
+/** Qué hace cada estilo cuando no pasa nada, cuando le avisan y cuando ve un hueco. El estilo va aparte del arma para poder cruzarlos */
+export const ESTILO={
+ espada:{cerca:[2.0,2.7],aviso:'quita'},escudo:{cerca:[1.5,2.3],aviso:'cubre'},lanza:{cerca:[2.2,2.75],aviso:'punta'}};
+export function pelea({arma='espada',estilo=arma,mano='normal',quien=['espada'],clase='muerto',semilla=1,max:MX=90,sigilo=0,vida,reg=null}={}){
+ const h=MANO[mano]||MANO.normal,z=azar(semilla*7+3),n0=quien.length,E=quien.map((a,i)=>{const w=(i-(n0-1)/2)*.9;return{x:sin(w)*5,z:cos(w)*5,g:w+PI,arma:a,clase:Array.isArray(clase)?clase[i]:clase}});
+ const N=filo({semilla:semilla*13+1,arma,enemigos:E,...(vida?{vida}:{})}),J=N.j,A=[];const m={sig:0,tap:0,lado:1,plan:null,gol:0,quiere:0};let t=0;
+ // el que hace la entrada a escondidas empieza con uno menos: ya lo ha cogido por la espalda (se cuenta aparte)
+ if(sigilo)/* entra a escondidas: el primero está de espaldas a un metro y nadie sabe nada. Lo coge, lo remata, y entonces se enteran los demás */{N.E.forEach((e,i)=>{e.est='ajeno';if(!i)Object.assign(e,{x:0,z:1,g:0})});for(let k=0;k<200&&N.cuentas.caidos<1;k++){J.agach=true;if(!J.ac)N.toque();N.paso(dt,{agach:true});if(J.coge&&!J.ac)N.toque()}N.E.forEach(e=>N.despierta(e))}
+ const pende=[];const est=ESTILO[estilo];
+ while(!N.fin&&t<MX){t+=dt;let o={};const L=N.encima(9),n=L.length,b=N.blanco(6);
+  if(mano==='pulsa'||mano==='ciega'){if(b){const d=D(b,J);o=d>1.1?va(H(J,b)):{};if((m.tap-=dt)<=0){/* «pulsa»: seis veces por segundo. «ciega»: con buen ritmo, pero sin mirar lo que hace el otro */m.tap=mano==='ciega'?.62:.16;if(d<2.4)A.push(()=>N.toque())}}}
+  else if(mano==='erizo'){/* cubierto siempre y pegando con ritmo desde detrás */if(!J.man)A.push(()=>N.mantiene(true));o=b&&D(b,J)>1.3?va(H(J,b)):{};if((m.tap-=dt)<=0){m.tap=.9;if(b&&D(b,J)<2)A.push(()=>N.toque())}}
+  else if(mano==='tapa'){if(!J.man)A.push(()=>N.mantiene(true));o=b&&D(b,J)>2.5?va(H(J,b)):{}}else if(mano==='baila'){/* solo se quita, sin parar */o=b?va(H(J,b)+PI/2):{};if((m.tap-=dt)<=0){m.tap=.55;A.push(()=>N.abajo())}}
+  else if(b){const d=D(b,J),a=H(J,b),q=pende[0];
+   // hacia dónde anda: ni pegado ni lejos; con varios, da la vuelta para tenerlos en fila
+   if(!J.ac){let cx=0,cz=0;for(const e of L){cx+=e.x/n;cz+=e.z/n}const C={x:cx,z:cz};if(n>1&&h.lee>.5){if(d<2.3)o=va(H(C,J)+.9*m.lado);if(z.u()<dt*.25)m.lado*=-1}else if(d<est.cerca[0])o=va(a+PI);else if(d>est.cerca[1])o=va(a);else o=va(a+PI/2*m.lado,.0)}
+   // le avisan: cada estilo, lo suyo
+   if(q&&t>=q.t){pende.shift();if(!q.mal){if(q.que==='quita'){/* atrás te salva; de lado te salva y te deja a tiro. Con dos, hacia el lado donde no está el otro */const ot=L.find(e=>e!==q.e),l=ot?-Math.sign(ang(H(J,ot)-H(J,q.e)))||1:-m.lado,r=H(J,q.e)+l*(z.u()<h.lee?PI/2:PI*.9);o=va(q.dentro?H(J,q.e):r);A.push(()=>N.abajo())}else if(q.que==='suelta'){if(J.man)A.push(()=>N.mantiene(false))}else if(q.que==='punta'){o=va(H(q.e,J));A.push(()=>N.toque())}}}
+   if(est.aviso==='cubre'){const ve=pende.length||L.some(e=>D(e,J)<3.2&&(e.est==='entra'));if(ve&&!J.man&&(!J.ac||J.ac.n==='golpe'&&J.ac.hecho&&pende.some(p=>p.t-t<.45||p.que==='aguanta')))A.push(()=>N.mantiene(true));{const de=pende.find(p=>p.det);if(de&&J.man)o=va(H(J,de.e))}if(!ve&&J.man)m.baja=(m.baja||0)+dt;else m.baja=0;if(m.baja>.5)A.push(()=>N.mantiene(false))}
+   // ve un hueco: le pega. Con varios, uno o dos golpes y fuera
+   // el hueco más cercano manda, aunque no sea el que tiene delante
+   const hu=!pende.length&&L.filter(e=>(e.est==='abierto'||e.est==='suelo'||e.est==='ataca'&&e.hecho&&!(arma==='escudo'&&e.n==='doble'&&!e.seg&&z.u()<h.lee))&&D(e,J)<2.6&&(arma==='escudo'||!L.some(p=>p!==e&&(p.est==='entra'||p.est==='ataca'&&!p.hecho)&&z.u()<h.lee))).sort((p,q)=>D(p,J)-D(q,J))[0];
+   const tope=n>1?(h.lee>.8&&arma!=='escudo'?1:2):3,abre=e=>e.est==='abierto'||e.est==='duele'||e.est==='suelo'||e.est==='ataca'&&e.hecho&&!(e.n==='doble'&&!e.seg&&z.u()<h.lee);const libre=!pende.length||pende[0].t-t>.75;
+   if(hu&&!J.ac&&z.u()<dt*12*h.lee+.02){const u=D(hu,J),al=arma==='lanza'?2.6:1.35;if(J.man&&estilo!=='lanza')A.push(()=>N.mantiene(false));else{o=va(H(J,hu));J.g=H(J,hu);if(u<al+.5&&(arma!=='lanza'||u>1.35)){m.gol=1;A.push(()=>N.toque())}}}
+   else if(!J.ac&&!J.coge&&libre){const alc=arma==='lanza'?2.6:1.35;if(J.dentro&&arma==='espada'&&estilo==='espada')A.push(()=>N.toque());
+     else if(abre(b)&&z.u()<dt*9){if(!J.man){if(d<alc&&(arma!=='lanza'||d>1.35)){o=b.est==='abierto'?va(a):{};m.gol=1;A.push(()=>N.toque())}else if(d<alc+.55&&d>1.3){o=va(a);m.gol=1;A.push(()=>N.toque())}}}
+     else if(estilo==='lanza'&&arma==='lanza'&&b.est==='mide'&&d<3.05&&d>1.4&&z.u()<dt*(n>1?.55:.9)){o=d<2.6?{}:va(a);m.gol=9;A.push(()=>N.toque())}
+     else if(estilo==='lanza'&&b.est==='entra'&&!J.man&&z.u()<dt*2.2*h.lee&&n<3)A.push(()=>N.mantiene(true));
+     else if(b.est==='mide'&&d<2.1&&z.u()<dt*h.prisa){const con=SUYA_guarda(b);o=con&&z.u()<h.lee?(arma==='escudo'?va(a):va(a+PI/2)):{};m.gol=1;A.push(()=>N.toque())}}
+   if(estilo==='lanza'&&J.man&&(b.est!=='entra'&&!L.some(e=>e.est==='entra')))A.push(()=>N.mantiene(false));
+   // encadenar: cuando suena el golpe, el siguiente
+   const c=J.ac;if(c&&c.n==='golpe'&&!c.sig){if(m.ac!==c){m.ac=c;m.tq=c.i>=tope||m.gol>=9&&z.u()<.6||pende.length&&pende[0].t-t<.7?1e9:c.pre+.16+abs(z.n())*h.err*1.2+(h.err>.12?z.n()*.12:0)}if(c.at>=m.tq&&(c.dio||!c.hecho)){const e=c.b;if(e&&(e.est==='abierto'||e.est==='duele'))o=arma!=='lanza'&&D(e,J)>1.3?va(a):{};m.tq=1e9;if(!e||e.vida>0)A.push(()=>N.toque())}}
+   if(c&&c.clavada>0&&pende.length&&z.u()<dt*4*h.lee)A.push(()=>N.abajo())}
+  J.ox=o.ox||0;J.oz=o.oz||0;for(const f of A.splice(0))f();N.paso(dt,o);
+  for(const s of N.suc){if(reg)reg.push([+N.t.toFixed(2),s.t,s.n||s.zona||s.con||'',s.e?s.e.id+':'+s.e.est+':'+s.e.vida:'',J.vida]);if(s.t==='avisa'&&MANO[mano]){if(s.detras&&z.u()>h.oye)continue;const imp=t+s.pre,ve=t+max(.12,h.rea*(s.n==='segundo'?.7:1)+z.n()*h.sr),mal=z.u()<h.yerra,que=est.aviso==='cubre'?(/* soltar justo es lo fino; aguantar, lo seguro: con varios, casi siempre lo seguro */z.u()<h.lee*(n>1?.3:.6)?'suelta':'aguanta'):est.aviso==='punta'?(D(s.e,J)>1.25&&!s.detras&&imp-ve>.42?'punta':'quita'):'quita',lead=que==='suelta'?.13:que==='punta'?.52:.17;const dentro=que==='quita'&&estilo==='espada'&&n===1&&s.n!=='segundo'&&z.u()<h.lee*.45;pende.push({t:que==='aguanta'?imp+.05:max(ve,imp-lead+z.n()*h.err),que,mal,e:s.e,dentro,det:s.detras});pende.sort((p,q)=>p.t-q.t)}
+   if(s.t==='herida'||s.t==='vencido'){pende.length=0;m.gol=0}}}
+ return{N,t,gana:N.fin==='quedas',cae:N.fin==='cae'}}
+import {SUYA} from '../../nosala/filo.js';const SUYA_guarda=e=>SUYA[e.arma].guarda;
+/** huir: corre lejos de todos mientras le dure el aliento (7 s, como en ciego.js); luego anda y vuelve a correr */
+export function huye({mano='normal',quien,clase='muerto',semilla=1,golpe=false}={}){const h=MANO[mano],n0=quien.length,N=filo({semilla:semilla*13+1,enemigos:quien.map((a,i)=>{const w=(i-(n0-1)/2)*.9;return{x:sin(w)*2.8,z:cos(w)*2.8,g:w+PI,arma:a,clase}})}),J=N.j;let t=0,ag=7,co=true;while(!N.fin&&t<40){t+=dt;const L=N.E.filter(e=>e.est!=='cae');let cx=0,cz=0;for(const e of L){cx+=e.x/L.length;cz+=e.z/L.length}const d=min(...L.map(e=>D(e,J)));if(t>7)return{sale:d>4.5,t,d,vida:J.vida};if(co){ag-=dt;if(ag<=.2)co=false}else if((ag+=dt*.8)>3)co=true;const a=H({x:cx,z:cz},J),e=t<h.rea?{}:{...va(a),corre:co};J.ox=e.ox||0;J.oz=e.oz||0;N.paso(dt,e)}return{sale:false,t,vida:J.vida}}
+export const mide=(o,n=300)=>{let g=0,c=0,hs=0,t=0,at=0,mv=0,der=0,jus=0,atr=0;for(let s=1;s<=n;s++){const r=pelea({...o,semilla:s});g+=r.gana;c+=r.cae;hs+=r.N.cuentas.heridas;t+=r.t;mv=max(mv,r.N.cuentas.maxVez);der+=r.N.cuentas.derribos;jus+=r.N.cuentas.justos;atr+=r.N.cuentas.atropellos}return{gana:g/n*100,cae:c/n*100,heridas:hs/n,seg:t/n,maxVez:mv,derribos:der/n,justos:jus/n,atropellos:atr/n}};
+if(process.argv[1]?.endsWith('robots.mjs')){const n=+process.argv[2]||300,P=(x,k=5)=>String(Math.round(x)).padStart(k),AR=['espada','escudo','lanza'],MA=['pulsa','torpe','normal','buena'],GR={1:['espada'],2:['espada','lanza'],3:['espada','lanza','escudo']};
+ console.log(`${n} peleas por casilla. Ganas (%) · heridas que te llevas · segundos`);
+ for(const cl of['muerto','hombre'])for(const k of[1,2,3]){console.log(`\ncontra ${k} ${cl}${k>1?'s':''} (${GR[k].join(', ')})`);for(const a of AR)console.log('  '+a.padEnd(8),MA.map(m=>{const r=mide({arma:a,mano:m,quien:GR[k],clase:cl},n);return`${m} ${P(r.gana,3)} % · ${r.heridas.toFixed(1)} · ${r.seg.toFixed(0)} s`}).join('  |  '))}
+ console.log('\nmano normal, un muerto, según lo que lleva él (gana % / heridas)');for(const a of AR)console.log('  '+a.padEnd(8),AR.map(q=>{const r=mide({arma:a,quien:[q]},n);return`contra ${q} ${P(r.gana,3)} / ${r.heridas.toFixed(1)}`}).join('   '));
+ console.log('\nluchar un arma como si fuera otra: mano buena, un muerto con espada (gana % / heridas / s)');for(const a of AR)console.log('  '+a.padEnd(8),AR.map(q=>{const r=mide({arma:a,estilo:q,mano:'buena'},n);return`a lo ${q} ${P(r.gana,3)} / ${r.heridas.toFixed(1)} / ${r.seg.toFixed(0)}`}).join('   '));
+ console.log('\nsin mirar: un muerto con espada (gana % / muere %, en 90 s)');for(const a of AR)console.log('  '+a.padEnd(8),['pulsa','ciega','erizo','tapa','baila'].map(m=>{const r=mide({arma:a,mano:m},n);return`${m} ${P(r.gana,3)} / ${P(r.cae,3)}`}).join('   '));
+ console.log('\nempezar por la espalda: coges a uno y los demás se enteran al rematarlo (gana % / heridas), espada, muertos');for(const k of[2,3])console.log('  '+k,['torpe','normal','buena'].map(m=>{const a=mide({mano:m,quien:GR[k]},n),b=mide({mano:m,quien:GR[k],sigilo:1},n);return`${m} ${P(a.gana,3)} / ${a.heridas.toFixed(1)} -> ${P(b.gana,3)} / ${b.heridas.toFixed(1)}`}).join('  |  '));
+ console.log('\nhuir de tres, ya encima: a los 7 s, con más de 4,5 m de ventaja (%), vidas que te quedan, ventaja media');for(const cl of['muerto','hombre'])console.log('  '+cl,['torpe','normal','buena'].map(m=>{let k=0,v=0,q=0;for(let s=1;s<=n;s++){const r=huye({mano:m,quien:GR[3],clase:cl,semilla:s});k+=r.sale;v+=r.vida;q+=r.d||0}return`${m} ${P(k/n*100,3)} % · ${(v/n).toFixed(1)} · ${(q/n).toFixed(1)} m`}).join('  |  '))}
