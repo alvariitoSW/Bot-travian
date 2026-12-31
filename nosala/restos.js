@@ -105,14 +105,14 @@ export function restos(M){const{pinta,alt,CIR,az:_a,azar,proyecta,fijo,calidad,f
  for(const[x,z,a,b,L,p]of[[8.8,-4.6,.24,1.2,3.4,1],[20.3,-10.4,-.20,.4,2.6,0],[4.9,-9.6,.34,2.6,2.3,0]]){G.m=new T.Matrix4().makeTranslation(x,alt(x,z)+L*.36,z).multiply(new T.Matrix4().makeRotationFromEuler(new T.Euler(p?PI/2+a:-PI/2+a,b,a,'YXZ')));PIE.remo(G,az,{L,pala:!!p})}G.m=null;
  // el poste: alguien cuenta. Las muescas las dibuja el material (nM)
  {const[x,z,g]=CALA.poste,y=alt(x,z),l=v3(cos(g),0,-sin(g)),a=v3(sin(g),0,cos(g));barra(G,k=>({p:v3(x+.16*k*k-.05*sin(k*5),y-.35+k*2.62,z-.10*k*k),l,a,x:-.35+k*2.62}),12,k=>.135-.030*k+.010*sin(k*11),k=>.120-.026*k+.008*sin(k*9+1),{ti:5,id:.42,r1:.22,az});CIR.push([x,z,.20])}
- const barco=fijo(malla(G),mMad),telas=fijo(mallaT(t),mTel);proyecta.push(barco,telas);
+ const barco=fijo(malla(G),mMad),telas=fijo(mallaT(t),mTel);proyecta.push(barco,telas);barco.userData.toca='madera';/* de qué es, para cuando la tocan (toca.js) */
  // por dónde no se pasa: el casco, las costillas y el pie del mástil
  for(let X=-8.4;X<8.6;X+=1.15){const p=aM(X,1.0,-.25),k=X<0?1.45:1.75-max(0,X-4)*.17;if(alt(p.x,p.z)>p.y-2.2)CIR.push([p.x,p.z,k])}CIR.push([m0.x+.3,m0.z+.3,.34]);cerco(G,alt,CIR);let mios=[];
  // ¿le da el sol a este punto, o se lo quita el casco? (de 0 a 1)
  const BO=[];for(let X=-6;X<11;X+=1.4){const p=aM(X,1.7,0);BO.push([p.x,p.y,p.z,X<0?.9:1.75-max(0,X-6)*.22])}for(const k of[.2,.5,.8]){const p=vA.clone().lerp(vB,k);BO.push([p.x+.4,p.y-1.9,p.z+.3,1.7])}
  const solDe=(x,y,z)=>{let k=1;for(const[a,b,c,R]of BO){const u=a-x,v=b-y,w=c-z,s=u*SOL.x+v*SOL.y+w*SOL.z;if(s<0)continue;const q=hypot(u-SOL.x*s,v-SOL.y*s,w-SOL.z*s)/R;if(q<1)k*=.08+.92*ss(.6,1,q)}return k};
  // ==== lo suelto: cambia con la semilla ====
- const sue=fijo(new T.BufferGeometry(),mMad),oc=[];proyecta.push(sue);
+ const sue=fijo(new T.BufferGeometry(),mMad),oc=[];sue.userData.toca='madera';proyecta.push(sue);
  const baraja=s=>{let h=(s*7919+13)%2147483647||1;const z_=()=>{h=(h*16807)%2147483647;return h/2147483647},r=(a,b)=>a+(b-a)*z_(),S=saco(),pu=[];for(const c of mios){const i=CIR.indexOf(c);if(i>=0)CIR.splice(i,1)}mios=[];const up=v3(0,1,0),q1=new T.Quaternion(),q2=new T.Quaternion();
   const pon=(n,k,{u=[2.5,14],hu=.02,x=[-33,36],R=1,ob=0,al=0,op=()=>({}),tum=0}={})=>{for(let i=0,j=0;j<n&&i<200;i++){const[X,Z]=playa(r(...x),r(...u));if(CIR.some(c=>hypot(c[0]-X,c[1]-Z)<c[2]+R*.6)||pu.some(c=>hypot(c[0]-X,c[1]-Z)<c[2]+R)||hypot(X-CALA.charca.x,Z-CALA.charca.z)<8.5||abs(X+3)<1.6&&Z<-9||CALA.llegadas.some(c=>hypot(c[0]-X,c[1]-Z)<1.7)||CALA.pared(X,Z)>-3)continue;const d=.3,n_=v3((alt(X-d,Z)-alt(X+d,Z))/(2*d),1,(alt(X,Z-d)-alt(X,Z+d))/(2*d)).normalize();
    q1.setFromUnitVectors(up,n_).multiply(q2.setFromAxisAngle(up,r(0,6.28)));if(tum)q1.multiply(q2.setFromEuler(new T.Euler(r(-.06,.16)*tum,0,r(-.25,.25)*tum)));S.m=new T.Matrix4().compose(v3(X,alt(X,Z)-hu,Z),q1,v3(1,1,1));PIE[k](S,z_,op());pu.push([X,Z,R]);if(ob){const c=[X,Z,ob,al];mios.push(c);CIR.push(c)}oc.push([X,Z,k]);j++}};oc.length=0;

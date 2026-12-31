@@ -1,6 +1,6 @@
-// El mundo contesta: el fuego encendido no se pisa y al arrimarse se afloja. Corre en Node, sin dibujar.
-import fs from 'fs';import {bancoDe} from '../nosala/mov.js';import {caminante} from '../nosala/andar.js';import {usa} from '../nosala/terreno.js';import {HOGAR,tiento} from '../nosala/toca.js';
-const D=new URL('../nosala/datos/',import.meta.url),lee=async f=>{const b=fs.readFileSync(new URL(f,D));return b.buffer.slice(b.byteOffset,b.byteOffset+b.length)},{hypot,sin,cos,max,min,PI}=Math,DT=1/60;
+// El mundo contesta: el fuego encendido no se pisa y al arrimarse se afloja; y lo que se toca se mira y se le pone la mano, sin que eso lo sujete. Corre en Node, sin dibujar.
+import fs from 'fs';import {bancoDe} from '../nosala/mov.js';import {caminante} from '../nosala/andar.js';import {usa} from '../nosala/terreno.js';import {HOGAR,tiento,apoyo,posa} from '../nosala/toca.js';import {toma} from '../nosala/coger.js';import {J} from '../nosala/cuerpo.js';
+const D=new URL('../nosala/datos/',import.meta.url),lee=async f=>{const b=fs.readFileSync(new URL(f,D));return b.buffer.slice(b.byteOffset,b.byteOffset+b.length)},{hypot,sin,cos,max,min,PI,abs:abs_}=Math,DT=1/60;
 let mal=0;const vale=(si,t)=>{console.log((si?'bien ':'MAL  ')+t);if(!si)mal++};usa(()=>0);const B=await bancoDe(lee,JSON.parse(fs.readFileSync(new URL('indice.json',D))).huesos,['coge','cogealto','pasa']);
 const R2=v=>v.toFixed(2),mundo=L=>({ocupa:(x,z,q=.28)=>L.some(([a,b,r])=>(x-a)**2+(z-b)**2<(r+q)**2),fuera:()=>false}),nuevo=(ob,o={})=>caminante(B,ob,{x:0,z:0,g:0,armado:false,tela:false,...o});
 {// contra la hoguera, desde muchos lados, andando y corriendo: nunca dentro, y nunca atascado
@@ -10,4 +10,18 @@ const R2=v=>v.toFixed(2),mundo=L=>({ocupa:(x,z,q=.28)=>L.some(([a,b,r])=>(x-a)**
 {const s={x:0,z:0};vale(tiento(s,0,1,0,1)<.65&&tiento(s,0,1,0,-1)===1&&tiento(s,0,3,0,1)===1&&tiento(s,0,1,1,0)===1,'alejarse, pasar de largo o estar lejos no frena nada')}
 {// de rodillas, donde se arrodilla para encenderla y para calentarse (a 1,02 m), cabe
  const ob=mundo([HOGAR(0,0)]);let n=0;for(let i=0;i<24;i++)if(ob.ocupa(sin(i/12*PI)*1.02,cos(i/12*PI)*1.02))n++;vale(!n,'arrodillado junto al fuego (a 1,02 m) cabe por todos los lados')}
+// ---- lo que se toca contesta ----
+const W=J['wrist.R']*3,mu=c=>[c.x+c.X[W],c.ys+c.X[W+1],c.z+c.X[W+2]],quieto=(s,t,ox=0,oz=0)=>{for(let i=0;i<t*60;i++)s.paso(DT,ox,oz,false,-99)},ang=a=>Math.atan2(sin(a),cos(a)),/* lo que tarda en irse: a medio metro por segundo ya va */sale=(s,ox,oz)=>{let t=0;while(t<3&&s.v<.5){s.paso(DT,ox,oz,false,-99);t+=DT}return t},libre_=(()=>{const s=nuevo(mundo([]));quieto(s,1.5);return sale(s,0,-1)})();
+{// dónde se pone: un poste (alto), un tronco caído (bajo) y un guijarro (nada). da = un mundo de cilindros
+ const ci=(R,h)=>({ob:mundo([[0,3,R]]),da:(x,y,z,dx,dy,dz,k)=>{for(let q=0;q<k;q+=.005){const X=x+dx*q,Y=y+dy*q,Z=z+dz*q;if(Y<h&&hypot(X,Z-3)<R)return{que:'madera',x:X,y:Y,z:Z,d:q}}return null}}),va=(R,h)=>{const m=ci(R,h);return[m,apoyo({x:0,z:3-R,y:h/2},{s:{x:.4,z:0},alt:()=>0,da:m.da,no:m.ob.ocupa})]};
+ const[m1,a]=va(.25,2.5),[m2,b]=va(.35,.7),[,n]=va(.3,.25);vale(a?.alto&&!m1.ob.ocupa(a.x,a.z)&&hypot(a.q.x-a.x,a.q.z-a.z)<.66,'ante un poste se pone donde cabe y con la mano a su alcance, a la altura del pecho');vale(b&&!b.alto&&!m2.ob.ocupa(b.x,b.z)&&min(1,b.q.y)===b.q.y&&b.q.y>.6,'sobre un tronco caído, la mano va encima');vale(n===null,'un guijarro no se toca: solo se mira')}
+{// la mano en algo alto: llega, no tiembla, y no lo sujeta
+ let pe=0,ta=9,tq=0,te=0;for(const D of[.38,.46,.55])for(const g of[0,1.2,-2]){const ob=mundo([]),s=nuevo(ob);quieto(s,1);const q={x:sin(g)*D-cos(g)*.17,y:1.24,z:cos(g)*D+sin(g)*.17};posa(s,q,g);quieto(s,1.6);const m=mu(s.c),e=[m[0]-(q.x-sin(g)*.035),m[1]-(q.y-.085),m[2]-(q.z-cos(g)*.035)];pe=max(pe,hypot(...e));let a=m;for(let i=0;i<60;i++){s.paso(DT,0,0,false,-99);const b=mu(s.c);te=max(te,hypot(b[0]-a[0],b[1]-a[1],b[2]-a[2])*60);a=b}
+  tq=max(tq,sale(s,-sin(g),-cos(g)));quieto(s,.4,-sin(g),-cos(g));if(s.posa)ta=0}
+ vale(pe<.06,`la palma queda en lo que toca (lo peor, a ${R2(pe*100)} cm de su sitio)`);vale(te<.12,`   y quieta: ni tiembla ni resbala (${R2(te)} m/s)`);vale(tq<.6&&tq<libre_+.06&&ta,`   y se va andando sin más: ${R2(tq)} s, de espaldas a ella (sin nada en la mano, ${R2(libre_)})`)}
+{// la mano encima de algo bajo: se queda un momento, y andando se quita
+ const s=nuevo(mundo([]));quieto(s,1);const q={x:0,y:.7,z:.75},m=(l)=>{const b=mu(s.c);return{x:b[0],y:b[1],z:b[2]}};let a=toma(s,q,{queda:1.1}),n=0,peor=0,t0=null,t=0;for(;t<4&&s.c.ges;t+=DT){s.paso(DT,0,0,false,-99);if(a.llega(DT,m))t0=t;if(t0!==null&&t-t0>.05&&t-t0<1){n++;const w=mu(s.c);peor=max(peor,hypot(w[0]-q.x,w[1]-q.y,w[2]-q.z))}}vale(t0!==null&&n>50&&peor<.15,`la mano encima de un tronco se queda un segundo (a ${R2(peor)} m, contando hasta la muñeca) y luego se levanta (${R2(t)} s en total)`);
+ a=toma(s,{...q,x:s.x,z:s.z+.7},{queda:1.1});for(let i=0;i<60&&a.ya<.2;i++){s.paso(DT,0,0,false,-99);a.llega(DT,m)}s.c.suelta();const u=sale(s,0,-1);vale(u<.6,`   y con la mano puesta, si anda, se va en ${R2(u)} s`)}
+{// la cabeza va a lo que ha tocado, y vuelve
+ const s=nuevo(mundo([])),cara=()=>{const q=s.c.G,k=J.head*4,[x,y,z,w]=[q[k],q[k+1],q[k+2],q[k+3]];return ang(Math.atan2(2*(x*z+w*y),1-2*(x*x+y*y)))};s.mira=0;quieto(s,2);const a0=cara();s.ojo={x:3,y:.5,z:2,t:1.1};quieto(s,.5);const a1=cara();quieto(s,2);const a2=cara();vale(abs_(a1-a0)>.45&&abs_(a2-a0)<.15,`la cabeza va a lo que ha tocado en medio segundo (${Math.round(abs_(a1-a0)*57.3)} grados) y al rato vuelve`)}
 if(mal){console.log(mal+' cosas mal');process.exit(1)}console.log('todo bien');
