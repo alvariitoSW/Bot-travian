@@ -31,7 +31,7 @@ async function jugar(){if(vivo)return;let ac=null;if(!so)try{ac=new(window.Audio
   if(intro){t+=dt;if(intro==='fin')t=DUR;cuadro(dt,null,t);if(t>=DUR){intro=false;$('nom').classList.remove('ve')}}
   else{let x=0,z=0,co=TE.ShiftLeft||TE.ShiftRight;if(TE.KeyW||TE.ArrowUp)z++;if(TE.KeyS||TE.ArrowDown)z--;if(TE.KeyA||TE.ArrowLeft)x--;if(TE.KeyD||TE.ArrowRight)x++;if(palo){const l=Math.hypot(palo.dx,palo.dy);if(l>10){x=palo.dx/l;z=-palo.dy/l;co=l>52}}
    if(!dicho){dicho=true;di(dedo?'Pulgar izquierdo para andar. El derecho, para mirar.':'W A S D para andar. Mayúsculas para correr. Arrastra el ratón para mirar.',8000)}
-   const L=Math.hypot(x,z)||1,sy=Math.sin(cam.yaw),cy=Math.cos(cam.yaw);s.mira=cam.yaw;s.alto=cam.pit-.17;if(performance.now()-raton>1600&&(x||z)&&s.v>.4){const d=vuelta(s.g-cam.yaw);cam.yaw+=Math.sin(d)*(Math.abs(d)>2.4?0:1)*.55*dt}
+   const L=Math.hypot(x,z)||1,sy=Math.sin(cam.yaw),cy=Math.cos(cam.yaw);s.mira=cam.yaw;s.alto=cam.pit-.17;
    if(M.LIM.z-s.z<9||M.LIM.x-s.x<9){co=false;if(!lim){lim=1;di('Por ahí se va tierra adentro. El árbol está al otro lado.',6000)}}else if(M.LIM.z-s.z>14)lim=0;if(toco>1.2&&!fin){fin=1;di('Cincuenta y cuatro telas rojas. Ninguna es tuya.',6500)}else if(fin===1&&toco>11){fin=2;di('Hasta aquí llega esta prueba. Quédate lo que quieras.',7000)}
    cuadro(dt,{ox:x||z?(z*sy-x*cy)/L:0,oz:x||z?(z*cy+x*sy)/L:0,corre:co})}
   // fluidez: si va justo, primero menos hierba; después, menos puntos
