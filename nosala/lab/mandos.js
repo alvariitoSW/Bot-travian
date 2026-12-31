@@ -13,8 +13,8 @@ const M_=(golpe,g0,g1)=>[
  {clave:'yergue',nombre:'Cuánto más tarda en ponerse derecho',parte:'todo él',min:0,max:.6,valor:0,unidad:'segundos'},
  {clave:'prisa',nombre:'A qué velocidad va',parte:'todo él',min:75,max:130,valor:100,unidad:'por ciento'}];
 export const SALAS={
- 'rodar-atras':{titulo:'Golpe de frente: caer, rodar y levantarse',haz:'ruedaat',dura:2.07,version:'2026-12-31-1',signo:1,manos:[.18,.58],hit:[-.02,.14,.36,.74],rueda:[.55,.8,1.1,1.3],pisa:[1.2,1.42,1.5,1.85],sube:[1.35,1.95],mandos:M_('Cuánto se dobla con el golpe',5,45)},
- 'rodar-delante':{titulo:'Golpe por la espalda: tropezar, rodar y levantarse',haz:'rueda',dura:2.5,version:'2026-12-31-1',signo:-1,manos:[.08,.48],hit:[-.02,.10,.16,.40],rueda:[.5,.75,1.1,1.4],pisa:[1.35,1.6,1.75,2.1],sube:[1.55,2.2],mandos:M_('Cuánto se arquea con el golpe',0,35)}};
+ 'rodar-atras':{titulo:'Golpe de frente: caer, rodar y levantarse',haz:'ruedaat',dura:2.07,version:'2026-12-31-2',signo:1,manos:[.18,.58],hit:[-.02,.14,.36,.74],rueda:[.55,.8,1.1,1.3],pisa:[1.2,1.42,1.5,1.85],sube:[1.35,1.95],mandos:M_('Cuánto se dobla con el golpe',5,45)},
+ 'rodar-delante':{titulo:'Golpe por la espalda: tropezar, rodar y levantarse',haz:'rueda',dura:2.5,version:'2026-12-31-2',signo:-1,manos:[.08,.48],hit:[-.02,.10,.16,.40],rueda:[.5,.75,1.1,1.4],pisa:[1.35,1.6,1.75,2.1],sube:[1.55,2.2],mandos:M_('Cuánto se arquea con el golpe',0,35)}};
 export const hoy=id=>Object.fromEntries(SALAS[id].mandos.map(m=>[m.clave,m.valor]));
 const ESP=['spine05','spine03','spine02'],CAB=['neck01','neck03','head'],BRA=['clavicle.L','upperarm01.L','lowerarm01.L','wrist.L','clavicle.R','upperarm01.R','lowerarm01.R','wrist.R'];
 export function toque(id){const S=SALAS[id],q=[0,0,0,1],V={...hoy(id)},H=[];let k=0;const gira=(L,n,x,y,z,g)=>{if(!g)return;const j=J[n]*4;qmul(L,j,qeje(x,y,z,g*GR),0,L,j);qnor(L,j)};
