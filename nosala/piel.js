@@ -30,7 +30,7 @@ float rui(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(
  // ---- las manos vivas: antebrazo, muñeca y dedos los decide y coloca dedos.js ----
  const wr={L:D.ind.huesos.indexOf('wrist.L'),R:D.ind.huesos.indexOf('wrist.R')},vivas=dedos(ma,D.ind.muñeca,D.ind.huesos,D.ind),malla={ind:D.ind,p:G.attributes.position.array,i:G.attributes.aI.array,w:G.attributes.aW.array},BR=[22,23,24,29,30,31];
  const nu=new T.Vector3(),mu=new T.Vector3(),fx=new T.Vector3(),fy=new T.Vector3(),fz=new T.Vector3();
- return{un,malla,muñeca:D.ind.muñeca,grupos:D.ind.grupos,
+ return{un,malla,manos:ma,muñeca:D.ind.muñeca,grupos:D.ind.grupos,
   /** los puntos del antebrazo de un lado, en reposo */
   brazo(l){const p=G.attributes.position,s=new Set(),O=[];for(const[k,a,c]of D.ind.grupos)if(k==='brazos')for(let i=0;i<c;i++){const v=todo[a+i];if(!s.has(v)&&p.getX(v)*(l==='L'?1:-1)>.36){s.add(v);O.push(p.getX(v),p.getY(v),p.getZ(v))}}return O},
   /** un brazo suelto, para cuando se mira con sus ojos: muñeca en su sitio, dedos hacia +z, dorso hacia +y. dedos([índice, corazón, anular, meñique, pulgar]): más, se cierran; menos, se estiran. Con 20 números, los de tacto.js. m lleva del cuerpo en reposo a esta postura */

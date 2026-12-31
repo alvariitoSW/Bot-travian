@@ -32,10 +32,12 @@ La lucha es ahora el combate del juego. La primera pelea es un solo muerto, de n
 | cómo se tiene y se mueve en guardia | `lid-vivo.js` | `test/nosala-lid.test.mjs` y `nosala-guardia.test.mjs` |
 | quién es: cara, piel, ropa rota, postura cansada | `lid-muerto.js` | `nosala-guardia.test.mjs` |
 | la luz, el cielo y la niebla de noche | `lid-noche.js` | `nosala-guardia.test.mjs` |
-| la cámara de fuera y tu soldado visto por detrás | la suya; se pasa en `ctx.fuera` (contrato arriba de `cap-guardia.js`) | `nosala-guardia.test.mjs` |
+| la cámara de fuera y tu soldado visto por detrás | `lid-fuera.js`; la crea sola `cap-guardia.js` (contrato arriba de ese archivo). `ctx.fuera=null`: todo desde los ojos | `nosala-guardia.test.mjs` |
 | qué pasa y cuándo | `cap-guardia.js` | `nosala-guardia.test.mjs` |
 
-Para verla: `lid-prueba.html?que=guardia`, o `node nosala/horno/lid/ver/foto.cjs http://localhost:8180 salida 1280 720 '7&que=guardia' "limpia();C.salta('duelo');av(1.3);return foto()"`. Fases: `armas`, `acecho`, `duelo`, `fuera` (y `cae`, si te tumba). Todavía no está en la portada.
+Para verla: `lid-prueba.html?que=guardia`, o `node nosala/horno/lid/ver/foto.cjs http://localhost:8180 salida 1280 720 '7&que=guardia' "limpia();C.salta('duelo');av(1.3);return foto()"`. Fases: `armas`, `acecho`, `duelo`, `fuera` (y `cae`, si te tumba). No está en la portada; dentro del juego se entra con `NOSALA.va('guardia',{sin:1})`.
+
+Cómo va la cámara de fuera: empiezas 4,3 m por detrás de las armas; el escudo se coge al pasar y pasa solo al brazo izquierdo, después la espada. Al verte él, la cámara entra en tus ojos: el cuerpo se deshace a puntos antes de que lo atraviese y los brazos suben desde abajo. Cuando cae, sale por detrás y da media vuelta hasta dejaros a los dos a contraluz. El tamaño y el ritmo de cada cosa, en `LLEGA`, `HO` y `encuadra`.
 
 Otra pelea con el mismo motor: `ctx.hombres` (hasta cuatro, por su sitio), `ctx.gente:false` (sin batalla al fondo) y `ctx.guion(K)`. A cualquier hombre se le puede dar `pinta` (color y rotos) y `postura` (cómo se tiene) sin tocar `lid-rival.js`. La luz es un objeto: `campo({luz})`, y lo que no se ponga se queda como al alba.
 
