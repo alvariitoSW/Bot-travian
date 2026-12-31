@@ -6,7 +6,7 @@ const tarjeta=()=>{try{const g=document.createElement('canvas').getContext('webg
 const tam=()=>{const a=cl(innerWidth/Math.max(1,innerHeight),.45,2.4),H=Math.round(Math.sqrt(F.alto*F.alto*16/9/a)),W=Math.round(H*a);if(M)M.mide(W,H);return[W,H]};
 const di=(t,ms=6500)=>{const d=$('dice');clearTimeout(di.r);if(!t){d.classList.remove('ve');return}d.textContent=t;d.classList.add('ve');di.r=setTimeout(()=>d.classList.remove('ve'),ms)},una=(k,t,ms)=>{if(visto[k])return;visto[k]=1;di(t,ms)};
 const pasa=(k,d)=>{if(k==='pisada'){pie?.(d.x,d.z,{v:d.v,izq:d.izq,h:-1,t:0,suelo:Y.W.y<3.2?'tierra':'roca'});return}
- const p=Y?.tr?.p||[0,0,0];son?.(k,p,d||{});if(k==='agarra')vibra(12);if(k==='rompe'||k==='pisa'&&d?.caida>1.5)vibra(30);
+ const p=Y?.tr?.p||[0,0,0];son?.(k,p,d||{});if(k==='agarra'||k==='rapel')vibra(14);if(k==='cruje'){vibra(24);una('cru','¡La piedra cede! Salta rápido antes de que rompa.',3200)}if(k==='rompe'||k==='pisa'&&d?.caida>1.5)vibra(32);
  if(k==='golpe'){cai++;$('neg').classList.add('ve');vibra(60)}else if(k==='vuelve')setTimeout(()=>$('neg').classList.remove('ve'),120);
  if(k==='agarra'&&!visto.ag)una('ag',movil?'Mueve el pulgar hacia donde quieras llevar la mano. Toca a la derecha para saltar.':'Con W A S D llevas la mano. Espacio, saltar. C, soltarte.',7500);
  else if(k==='hacesalto')una('sal',movil?'No llega con el brazo. Toca a la derecha para saltar.':'No llega con el brazo. Salta con Espacio.',5000);

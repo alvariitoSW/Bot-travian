@@ -71,4 +71,80 @@ export function pon(M,{atada=true}={}){const{cosa,T:Th}=M,su=(x,z,y0)=>{let y=y0
  cosa(T(p=>H(H(p[1],p[2])-.10,p[0])-.017,[-.03,.03,-.13,.13,-.13,.13],.009),'#8a6a35',[S.anilla[0]+.0,S.anilla[1]-.02,S.anilla[2]],.5,{rug:.45,met:1,k:'metal'});
  const cu=[M.soga([...Array.from({length:26},(_,i)=>[I.LENGUA.x-.55-0+.02*sin(i),19.3+i*.2,I.LENGUA.z])],.06),M.soga([...Array.from({length:26},(_,i)=>[I.LENGUA.x+.55-0+.02*cos(i),19.3+i*.2,I.LENGUA.z])],.06)];
  /** corre la losa: x en metros desde su sitio */M.cuelga=x=>{M.cosas.lengua.position.x=x;for(const c of cu)c.position.x=x;tira(x)};
- M.cuelga(atada?-1.3:M.vaiven||0)}
+ M.cuelga(atada?-1.3:M.vaiven||0);
+
+ // ---- DETALLE ARQUITECTÓNICO Y PARKOUR ESTILO UNCHARTED ----
+ // 1. Dos braseros votivos de bronce a los pies del gigante + tambores de columna caídos en la arena
+ const braseroG=new Th.CylinderGeometry(.34,.18,.42,10),braseroM=new Th.MeshStandardMaterial({color:'#6f532d',metalness:.78,roughness:.48});
+ const brasaM=new Th.MeshStandardMaterial({color:'#3a1608',emissive:'#e85a14',emissiveIntensity:1.15,roughness:.9});
+ const brasas=[];
+ for(const[bx,bz]of[[-6.1,-19.1],[.25,-19.25]]){
+  const by=su(bx,bz,2.6);
+  const copa=new Th.Mesh(braseroG,braseroM);copa.position.set(bx,by+.42,bz);copa.castShadow=copa.receiveShadow=true;M.e.add(copa);
+  const pie=new Th.Mesh(new Th.CylinderGeometry(.12,.22,.34,8),braseroM);pie.position.set(bx,by+.16,bz);M.e.add(pie);
+  const carb=new Th.Mesh(new Th.SphereGeometry(.24,8,6),brasaM);carb.scale.set(1,.32,1);carb.position.set(bx,by+.58,bz);M.e.add(carb);
+  const pt=new Th.PointLight('#ff7c2e',1.8,7.5,1.8);pt.position.set(bx,by+.92,bz);M.e.add(pt);
+  brasas.push({carb,pt,ph:bx*1.7});
+ }
+ // tambores de columna arcaica acanalada medio enterrados en la arena de la sala
+ const colG=new Th.CylinderGeometry(.42,.44,.86,14),colM=new Th.MeshStandardMaterial({color:'#967c5c',roughness:.92,metalness:0});
+ for(const[cx,cz,rx,ry,rz]of[[-4.9,-15.2,.18,.4,1.38],[2.9,-16.8,1.42,.8,.22],[-1.1,-13.6,1.52,-.5,.12]]){
+  const cy=su(cx,cz,2.8);const tambor=new Th.Mesh(colG,colM);tambor.position.set(cx,cy+.22,cz);tambor.rotation.set(rx,ry,rz);tambor.castShadow=tambor.receiveShadow=true;M.e.add(tambor);
+ }
+ // 2. Salientes de piedra tallada con veta de cal/desgaste claro (lectura visual natural de parkour sin carteles)
+ const calM=new Th.MeshStandardMaterial({color:'#c9bba0',roughness:.95,metalness:0});
+ const flojaM=new Th.MeshStandardMaterial({color:'#b49772',roughness:.96,metalness:0});
+ const salientes=[
+  {p:[-2.9,4.62,-21.74],s:[2.5,.11,.16],m:calM},       // borde del regazo
+  {p:[-.85,7.35,-24.90],s:[1.02,.13,.22],m:calM},      // atajo parkour 1
+  {p:[.30,8.65,-25.06],s:[1.10,.12,.22],m:flojaM},     // atajo parkour 2 (quebradizo)
+  {p:[5.78,18.1,-20.7],s:[.16,.12,2.2],m:calM}         // canto mirador
+ ];
+ for(const q of salientes){
+  const m=new Th.Mesh(new Th.BoxGeometry(...q.s),q.m);m.position.set(...q.p);m.receiveShadow=true;M.e.add(m);
+ }
+ // 3. Banderolas / telas votivas antiguas mecidas por la racha marina
+ const telas=[];const telaM=new Th.MeshStandardMaterial({color:'#8b3828',roughness:.92,side:Th.DoubleSide});
+ for(const[tx,ty,tz,w,h,rot]of[[-5.4,9.8,-22.2,.44,2.2,.25],[.8,10.2,-24.8,.38,1.9,-.18],[6.2,19.1,-21.6,.40,1.7,.6]]){
+  const g=new Th.PlaneGeometry(w,h,2,7);g.translate(0,-h/2,0);
+  const mesh=new Th.Mesh(g,telaM);mesh.position.set(tx,ty,tz);mesh.rotation.y=rot;M.e.add(mesh);
+  telas.push({mesh,base:new Float32Array(g.attributes.position.array),ph:tx*.9});
+ }
+ // 4. Sistema dinámico de polvo de piedra y gravilla al agarrar, saltar, crujir o hacer rápel
+ const NP=96,pPos=new Float32Array(NP*3),pVel=new Float32Array(NP*3),pVida=new Float32Array(NP);
+ for(let i=0;i<NP;i++)pPos[i*3+1]=-999;
+ const pGeo=new Th.BufferGeometry();pGeo.setAttribute('position',new Th.BufferAttribute(pPos,3));
+ const pMat=new Th.PointsMaterial({color:'#d9c5a2',size:.11,transparent:true,opacity:.78,depthWrite:false});
+ const pPts=new Th.Points(pGeo,pMat);pPts.frustumCulled=false;M.e.add(pPts);
+ let pCur=0,tEn=0;
+ M.polvo=(pos,n=10,fuerza=1)=>{
+  if(!pos)return;
+  for(let i=0;i<n;i++){
+   const k=(pCur++)%NP,a=Math.random()*6.283,r=.08+Math.random()*.24;
+   pPos[k*3]=pos[0]+cos(a)*r;pPos[k*3+1]=pos[1]+(Math.random()-.3)*.18;pPos[k*3+2]=pos[2]+sin(a)*r;
+   pVel[k*3]=cos(a)*(.35+Math.random()*.75)*fuerza;
+   pVel[k*3+1]=(.3+Math.random()*.9)*fuerza;
+   pVel[k*3+2]=sin(a)*(.35+Math.random()*.75)*fuerza;
+   pVida[k]=.45+Math.random()*.65;
+  }
+ };
+ return{mueve(E,dt,racha=0){
+  tEn+=dt;
+  for(const b of brasas){const f=.86+.14*sin(tEn*7.3+b.ph)+.08*sin(tEn*13.1);b.pt.intensity=1.65*f;b.carb.material.emissiveIntensity=1.05*f}
+  for(const te of telas){
+   const a=te.mesh.geometry.attributes.position.array,b=te.base,v=.16+racha*.65;
+   for(let i=0;i<a.length;i+=3){const y=-b[i+1],w=y*y*.16;a[i+2]=b[i+2]+sin(tEn*(2.6+racha*4)+y*2.4+te.ph)*w*v;a[i]=b[i]+cos(tEn*1.9+y*2+te.ph)*w*.35*v}
+   te.mesh.geometry.attributes.position.needsUpdate=true;
+  }
+  let dirty=false;
+  for(let i=0;i<NP;i++){
+   if(pVida[i]>0){
+    pVida[i]-=dt;dirty=true;
+    if(pVida[i]<=0){pPos[i*3+1]=-999;continue}
+    pVel[i*3+1]-=5.4*dt;
+    pPos[i*3]+=pVel[i*3]*dt;pPos[i*3+1]+=pVel[i*3+1]*dt;pPos[i*3+2]+=pVel[i*3+2]*dt;
+   }
+  }
+  if(dirty)pGeo.attributes.position.needsUpdate=true;
+ }}}
+

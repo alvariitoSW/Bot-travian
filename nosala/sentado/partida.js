@@ -7,14 +7,23 @@ export async function partida({M,lee,avisa=()=>{}}){const cl=x=>max(0,min(1,x)),
  const luz=await sonda(lee);
  // cada diez segundos entra una racha por la raja
  let t=0;const racha=()=>{const k=t%9.5;return k<4?sin(k/4*PI)**2:0};
- const Y=await aventura({M,lee,W,vistas:VISTAS,capa:false,empieza:ini,avisa:(k,d)=>{avisa(k,d)},viento:()=>racha()*.35});
+ const Y=await aventura({M,lee,W,vistas:VISTAS,capa:false,empieza:ini,avisa:(k,d)=>{
+  const pos=Y?.tr?.p;
+  if(M.polvo&&pos){
+   if(k==='agarra'||k==='toca')M.polvo(pos,9,.85);
+   else if(k==='cruje')M.polvo(pos,16,1.1);
+   else if(k==='rompe')M.polvo(pos,26,1.55);
+   else if(k==='rapel'){M.polvo(pos,14,1.25);Y.sacude?.(.22)}
+   else if(k==='pisa'&&(d?.caida||0)>.5)M.polvo(pos,14,1.2);
+  }
+  avisa(k,d)},viento:()=>racha()*.35});
  const cosas=enseres(M,{atada:true});Y.E=E;Y.J=J;Y.racha=racha;Y.R=W.R;Y.desata=()=>{if(!W.desata())return false;M.desata(true);return true};W.R[0]=[W.R[0][0],W.R[0][1],W.R[0][2],2.2];
  const T=M.T,so=Y.so;/* la sombra del cuerpo la hacen unas cápsulas: el cuerpo entero, seis veces por cuadro, no lo aguanta un portátil */so.o.traverse(o=>{o.castShadow=false});
  const HU=[[0,1,.15],[1,2,.16],[2,3,.16],[3,4,.12],[5,6,.10],[8,9,.055],[9,10,.045],[12,13,.055],[13,14,.045],[15,16,.085],[16,17,.06],[18,19,.085],[19,20,.06]],bu=new T.InstancedMesh(new T.CapsuleGeometry(1,1,2,7),new T.MeshBasicMaterial({colorWrite:false,depthWrite:false}),HU.length);bu.castShadow=true;bu.frustumCulled=false;M.e.add(bu);const O=new T.Object3D(),va=new T.Vector3(),vb=new T.Vector3(),ar=new T.Vector3(0,1,0),bulto=(c,P)=>{HU.forEach(([a,b,r],i)=>{va.set(c.X[a*3],c.X[a*3+1],c.X[a*3+2]);vb.set(c.X[b*3],c.X[b*3+1],c.X[b*3+2]);const l=va.distanceTo(vb)||.01;O.position.copy(va).add(vb).multiplyScalar(.5).add({x:c.x,y:c.ys,z:c.z});/* lo que está pegado a la llama taparía media sala con un borde duro */const ce=max(0,min(1,(hypot(O.position.x-P[0],O.position.y-P[1],O.position.z-P[2])-.34)/.2)),rr=.68*ce+1e-4;O.scale.set(r*rr,(l*.55+r*.3)*min(1,ce*4)+1e-4,r*rr);O.quaternion.setFromUnitVectors(ar,vb.sub(va).normalize());O.updateMatrix();bu.setMatrixAt(i,O.matrix)});bu.instanceMatrix.needsUpdate=true};
  // el candil que lleva a la cintura
  const candil=new T.Mesh(new T.LatheGeometry([[0,-.035],[.022,-.033],[.032,-.015],[.030,.004],[.014,.012],[.010,.020],[0,.020]].map(q=>new T.Vector2(...q)),14),new T.MeshStandardMaterial({color:'#8a6530',metalness:.9,roughness:.45,emissive:'#5a2a08',emissiveIntensity:.5}));M.e.add(candil);
  M.lz.shadow.autoUpdate=false;let am=.3,ll=1,nf=0,col=0,PL=null;const paso=Y.paso;Y.paso=(dt,m)=>{t+=dt;paso(dt,m);
-  M.cuelga(E.d);cosas?.mueve?.(E,dt);
+  M.cuelga(E.d);cosas?.mueve?.(E,dt,racha());
   const c=Y.s.c,X=c.X,g=c.g,h=[c.x+X[0],c.ys+X[1],c.z+X[2]],pa=!['suelo','rendija','gatera'].includes(Y.tr.est);col+=((pa?1:0)-col)*(1-exp(-dt*3));/* trepando, la luz rodea al cuerpo: ni quema la pared ni le deja la espalda negra */const co=.44-1.12*col,la=.36+.22*col;const P=[h[0]+sin(g)*co+cos(g)*la,h[1]+.12+.41*col,h[2]+cos(g)*co-sin(g)*la];if(!Y.tira_)for(let i=0;i<4;i++){/* lejos de la piedra: que alumbre sin dejar mancha */const d=W.d(P);if(d>.95)break;const e=.08,G=[0,1,2].map(j=>{const q=[...P];q[j]+=e;return W.d(q)-d}),l=Math.hypot(...G)||1;for(let j=0;j<3;j++)P[j]+=G[j]/l*(.95-d)*.7}PL??=[...P];for(let j=0;j<3;j++)P[j]=PL[j]+=(P[j]-PL[j])*(1-exp(-dt*9));if(Y.tira_){P[0]=11.2;P[1]=12.15;P[2]=-24.3}const o=luz(P[0],P[1]+.4,P[2]);am+=(o-am)*(1-exp(-dt*3));
   const fl=1+.07*sin(t*11.3)+.05*sin(t*17.9+1)+.04*sin(t*29);ll+=(cl(1.15-am*1.5)-ll)*(1-exp(-dt*2));const ce=cl(W.d(P)/.95)**1.5;M.antorcha(P,(.35+.9*ll)*fl*(1-.25*racha())*(.22+.78*ce)*(.80-.15*col)*(Y.tira_?.42:1));if(nf++===45)/* el sol ya dejó su sombra: a la luz del candil solo la hacen el cuerpo, la viga y las sogas */for(const k of['roca','gigante','lengua'])M.cosas[k].traverse(o=>{o.castShadow=false});if(nf>45||nf<3)M.lz.shadow.needsUpdate=true;candil.position.set(h[0]+sin(g)*.09+cos(g)*.185,h[1]-.06,h[2]+cos(g)*.09-sin(g)*.185);candil.visible=!Y.ojos;M.llama.position.set(candil.position.x,candil.position.y+.03,candil.position.z);bulto(c,P);M.llama.visible=!Y.ojos;M.e.environmentIntensity=.14+am*1.35;M.r.toneMappingExposure+=((1.18+.75*(1-cl(am*2.2)))-M.r.toneMappingExposure)*(1-exp(-dt*1.2))};
  Y.luz=luz;Y.empieza=()=>{Y.tr.rest=0;Y.pon(...ini);const h=W.RI.find(h=>h.id==='raja');let u=0;while(W.via(h,u)[0]<-15.6)u+=.1;Y.tr.monta(h,u,1,1.6);Y.cam.li=false;Y.cam.d=.8;{const p=W.via(h,u),q=W.via(h,u+2.2);Y.cam.yaw=Math.atan2(q[0]-p[0],q[2]-p[2])}Y.cam.pit=0};Y.empieza();return Y}
