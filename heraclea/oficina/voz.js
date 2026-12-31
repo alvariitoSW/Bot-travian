@@ -1,6 +1,7 @@
 // Botón de voz universal y nota hablada de 30 s sobre el vídeo para HERACLEA.
 // Orden de respaldo: 1) dictado nativo de Claude (window.claude.use('dictation')) · 2) SpeechRecognition es-ES · 3) grabación de audio de 30 s (MediaRecorder) · 4) aviso limpio sin romper la hoja.
 
+const OY={de:new WeakSet(),p:new Set(),f:new Set(),s:new Set()};
 /** segundos → "0:04" */
 export function fmtSeg(s){
  const n=Math.max(0,Math.floor(Number(s)||0));
@@ -152,19 +153,21 @@ export function conectaVoz({
    boton.title=modo==='ninguno'?'Dictado no disponible en este navegador':'Habla hasta 30 segundos mirando el barco';
   }
   if(claudeD){
-   claudeD.onPartial(({text})=>{
+   /* hay un solo dictado y varios cuadros donde hablar: se apunta una vez y se reparte; escucha el que esté activo */
+   if(!OY.de.has(claudeD)){OY.de.add(claudeD);claudeD.onPartial(e=>OY.p.forEach(f=>f(e)));claudeD.onFinal(e=>OY.f.forEach(f=>f(e)));claudeD.onState(e=>OY.s.forEach(f=>f(e)))}
+   OY.p.add(({text})=>{
     if(!activo)return;
     parcial=String(text||'');
     if(campo){campo.value=armaTexto(parcial);alCambio()}
    });
-   claudeD.onFinal(({text})=>{
+   OY.f.add(({text})=>{
     if(!activo)return;
     const t=String(text||'').trim();
     parcial='';
     if(t)marcas.push({seg:segVideo(),texto:t});
     if(campo){campo.value=armaTexto('');alCambio()}
    });
-   claudeD.onState(({state})=>{
+   OY.s.add(({state})=>{
     if(state!=='listening'&&activo)cierra(null);
    });
   }

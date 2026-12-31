@@ -37,6 +37,31 @@
      }
     },
     {
+     "video": "protagonista-huesos.mp4",
+     "foto": "protagonista-huesos.jpg",
+     "pie": "El protagonista nuevo, con huesos",
+     "cambio": {
+      "id": "protagonista-huesos",
+      "titulo": "El protagonista nuevo ya se mueve",
+      "antes": "Era una escultura quieta.",
+      "ahora": "Tiene huesos y hace las dos caídas, junto al soldado de hoy.",
+      "medido": "Ya lo has visto: la muñeca se dobla de más y parece de goma, y el hombro se pliega mal. Se está arreglando.",
+      "estado": "vuelta",
+      "tareas": [
+       {
+        "texto": "Que al levantarse de frente el peso pase claro de las manos a las piernas",
+        "tamano": "medio",
+        "mejor_para": "claude"
+       },
+       {
+        "texto": "Decir si la caída por la espalda pierde fuerza al ir un poco más lenta",
+        "tamano": "poco",
+        "mejor_para": "codex"
+       }
+      ]
+     }
+    },
+    {
      "foto": "manos-cerca.jpg",
      "pie": "Las manos nuevas, de cerca"
     },
@@ -2334,7 +2359,9 @@
      "falta": "",
      "gasto": ""
     }
-   ]
+   ],
+   "visor": "visor-monte/",
+   "entra": "Entrar en el Monte Partido"
   },
   {
    "id": "barco",
@@ -2547,18 +2574,32 @@
    "color": "#c0573f",
    "trabajo": "La lucha",
    "lema": "desde los ojos del soldado",
-   "titulo": "El muerto de guardia, segunda vuelta",
+   "titulo": "El muerto de guardia, con la noche nueva",
    "estado": "nota",
-   "desde": "2026-12-31T18:40",
+   "desde": "2026-12-31T19:12",
    "sala": "Lucha y armas",
-   "hace": "El muerto y su guardia, nuevos y juntos. Va por la segunda vuelta: 6,0 a ciegas contra 5,3 el de antes.",
-   "falta": "Que se vea de noche, que es lo que más pesa. Después, los jirones, la sal y el codo.",
+   "hace": "Ya se le ve caer de noche. A ciegas, 6,3 contra 5,2 el de antes. No llega al 7.",
+   "falta": "Un cielo algo más negro, los jirones, la sal, y que su espada se vea venir.",
    "necesita": "Para el vídeo donde falle, o ábrelo en 3D, toca la parte del cuerpo y di cómo la quieres. Va a quien hace esa parte.",
    "medios": [
     {
+     "video": "l-guardia-3.mp4",
+     "foto": "l-guardia-3.jpg",
+     "pie": "El nuevo · noche nueva, sin sonido",
+     "cambio": {
+      "id": "l-guardia-3",
+      "titulo": "El muerto de guardia, con la noche nueva",
+      "antes": "Al caer se fundía con la noche.",
+      "ahora": "Noche nueva de Antigravity: se ve al muerto en guardia y al caer.",
+      "medido": "A ciegas: 6,3 el nuevo y 5,2 el de antes. Falla: el cielo da menos miedo que antes, el cuerpo caído se confunde con el barro y un ánfora rosa llama más que él.",
+      "estado": "nota",
+      "tareas": []
+     }
+    },
+    {
      "video": "l-guardia-2.mp4",
      "foto": "l-guardia-2.jpg",
-     "pie": "El nuevo · segunda vuelta, sin sonido",
+     "pie": "El de antes · segunda vuelta, sin sonido",
      "cambio": {
       "id": "l-guardia-2",
       "titulo": "El muerto de guardia, segunda vuelta",
@@ -3369,8 +3410,8 @@
      "ia": "claude",
      "skill": "nosala-lucha",
      "estado": "hecho",
-     "desde": "2026-12-31T18:34",
-     "hace": "Ha juntado el muerto de Antigravity y la guardia de ChatGPT. A ciegas, 6,0 contra 5,3 el de antes. Mejor, pero no llega al 7.",
+     "desde": "2026-12-31T19:12",
+     "hace": "Ha juntado la noche de Antigravity. A ciegas, 6,3 contra 5,2 la de antes. Mejor, pero no llega al 7.",
      "encargo": "La cámara, el dedo y que las tres piezas del muerto funcionen juntas.",
      "hecho": [
       {
@@ -3405,7 +3446,7 @@
       "lisipo",
       "momo"
      ],
-     "falta": "La noche, y la segunda vuelta de las otras dos piezas.",
+     "falta": "La segunda vuelta de las tres piezas.",
      "gasto": "",
      "prueba": {
       "foto": "l-duelo-3.jpg",
@@ -3499,13 +3540,13 @@
      "ia": "antigravity",
      "skill": "nosala-arte",
      "estado": "espera",
-     "desde": "2026-12-31T18:40",
-     "hace": "Le toca la luz, y es lo que más pesa: al caer, el muerto se funde con la noche. Va justo detrás del sol y el mar de la ciudad.",
+     "desde": "2026-12-31T19:12",
+     "hace": "Entregó la noche nueva. Ahora se ve caer al muerto: 6,3 a ciegas contra 5,2.",
      "encargo": "La luz y el sitio de la pelea: luna, sombras, arena y mar.",
      "hecho": [],
      "probado": [],
      "llamo": [],
-     "falta": "Que le llegue el turno.",
+     "falta": "Devolver negro al cielo y que el cuerpo caído se separe del barro.",
      "gasto": "",
      "para": "antigravity",
      "ver": 0,

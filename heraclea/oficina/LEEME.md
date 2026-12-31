@@ -44,3 +44,7 @@ Qué tiene cada IA, cómo va, y lo último que ha cambiado en El taller. Los dat
 - `compara.js`: si el pedido tiene `camino.ver` (un archivo de `obras/`), su tablilla enseña lo que señaló al lado de lo nuevo. En el paso 5 pide «Así», «Casi» o «No, como estaba». Lo que no vale vuelve al paso 1 con lo que falta en `camino.vueltas`.
 - Al entregar: `camino.segs` dice en qué segundo del vídeo nuevo está cada fallo; `camino.antes`, el archivo de antes si no había foto.
 - Prueba: `node prueba/varios.cjs <carpeta> [fotos]`.
+
+## El guía
+`guia.js`: «Pregúntame» busca salas, trabajadores, páginas, pedidos y lo que espera al usuario, sin gastar uso de Claude. Solo pregunta a Claude si no es buscar o no hay nada. Lo que aún no tiene sala está en `SIN`: quitarlo de ahí cuando la tenga. Prueba: `node prueba/guia.cjs <carpeta> [fotos]`.
+Una mesa con `visor` y `entra` saca un botón para entrar andando; lo señalado dentro guarda la cámara, para volver al mismo punto.

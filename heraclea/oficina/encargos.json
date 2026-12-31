@@ -1,36 +1,61 @@
 {
  "puesto_al_dia": "2026-12-31T19:10:00Z",
  "ias": {
-  "antigravity": "Está con el sol y el mar de la ciudad. Después, la noche de la lucha y otra vuelta al barco.",
+  "antigravity": "Le toca el agua del barco y, después, la del cocodrilo.",
   "codex": "Mira su lista cada hora y sigue sola. No hay que decirle nada."
  },
  "lista": [
+  {
+   "id": "antigravity-018",
+   "ia": "antigravity",
+   "titulo": "Un motor común de cuerpos: el plano",
+   "va": "Mira qué se puede compartir entre el soldado, los enemigos y los gigantes. Lo pediste a las 19:33.",
+   "rama": "relevo/antigravity-018",
+   "priv": true,
+   "estado": "cola",
+   "turno": 1,
+   "cuando": "2026-12-31T19:45:00Z"
+  },
+  {
+   "id": "codex-013",
+   "ia": "codex",
+   "titulo": "Pelo y tela que se muevan: buscar algo ya hecho",
+   "va": "Busca herramientas libres para que el pelo y el pantalón se muevan solos. Lo pediste a las 19:33.",
+   "rama": "relevo/chatgpt-013",
+   "priv": true,
+   "estado": "cola",
+   "turno": 1,
+   "cuando": "2026-12-31T19:45:00Z"
+  },
   {
    "id": "antigravity-015",
    "ia": "antigravity",
    "titulo": "El barco, otra vuelta: que el agua parezca agua",
    "estado": "cola",
-   "turno": 1,
+   "turno": 2,
    "va": "La espuma, el golpe de mar y los remos todavía parecen de papel. Y con el móvil de pie se sale una mano.",
-   "cuando": "2026-12-31T18:27:00Z"
+   "cuando": "2026-12-31T18:27:00Z",
+   "rama": "antigravity/barco-agua"
   },
   {
    "id": "antigravity-017",
    "ia": "antigravity",
    "titulo": "El cocodrilo: que el agua moje",
    "estado": "cola",
-   "turno": 2,
+   "turno": 3,
    "va": "Hoy el agua no se entera del cuerpo y no moja. Tiene que hacer espuma al tocarlo y dejar piel y ropa mojadas.",
-   "cuando": "2026-12-31T18:50:00Z"
+   "cuando": "2026-12-31T18:50:00Z",
+   "rama": "antigravity/coco-agua"
   },
   {
    "id": "antigravity-016",
    "ia": "antigravity",
    "titulo": "El muerto de guardia, segunda vuelta",
    "estado": "cola",
-   "turno": 3,
-   "va": "Los jirones parecen de cartón y la sal, manchas pegadas.",
-   "cuando": "2026-12-31T18:40:00Z"
+   "turno": 4,
+   "va": "Los jirones parecen de cartón y la sal, manchas pegadas. Y el cielo de noche, un poco más negro.",
+   "cuando": "2026-12-31T18:40:00Z",
+   "rama": "antigravity/guardia-muerto-2"
   },
   {
    "id": "antigravity-012",
@@ -55,15 +80,16 @@
    "titulo": "Sol y mar de verdad en la ciudad",
    "estado": "entregado",
    "va": "Sol de tarde, mar que se mueve y barco con remos y vela.",
-   "cuando": "2026-12-31T18:50:00Z"
+   "cuando": "2026-12-31T18:50:00Z",
+   "enlace": "https://github.com/alvariitoSW/heraclea-privado/blob/antigravity/sol-y-mar/relevos/antigravity/014-hecho.md"
   },
   {
    "id": "antigravity-009",
    "ia": "antigravity",
    "titulo": "La playa de noche de esa pelea",
-   "estado": "entregado",
-   "va": "Noche con sombras azules, para que se vea caer al muerto.",
-   "cuando": "2026-12-31T18:58:00Z"
+   "estado": "puesto",
+   "va": "Está puesta en la sala de la lucha. Ganó a la de antes, 6,3 contra 5,2.",
+   "cuando": "2026-12-31T19:12:00Z"
   },
   {
    "id": "antigravity-013",
@@ -71,8 +97,9 @@
    "titulo": "El Monte Partido, segunda vuelta",
    "estado": "cola",
    "va": "La primera vuelta no se ha puesto: en tres de seis fotos gustó más la de antes. Los muros rotos parecían toboganes.",
-   "turno": 4,
-   "foto": "i-monte-1.jpg"
+   "turno": 5,
+   "foto": "i-monte-1.jpg",
+   "rama": "antigravity/monte-partido"
   },
   {
    "id": "antigravity-006",
@@ -80,7 +107,8 @@
    "titulo": "Una caída con física, de prueba",
    "estado": "cola",
    "va": "Probar si una herramienta nueva hace que el cuerpo caiga mejor.",
-   "turno": 5
+   "turno": 6,
+   "rama": "antigravity/caida-rapier"
   },
   {
    "id": "antigravity-001",
@@ -88,7 +116,8 @@
    "titulo": "Manos y pies que tocan la pared al escalar",
    "estado": "cola",
    "va": "Que no floten ni se hundan en la roca.",
-   "turno": 6
+   "turno": 7,
+   "rama": "relevo/antigravity-001"
   },
   {
    "id": "antigravity-007",
@@ -96,7 +125,8 @@
    "titulo": "La capa, enrollada bajo el zurrón",
    "estado": "cola",
    "va": "Como elegiste, enrollada y atada.",
-   "turno": 7
+   "turno": 8,
+   "rama": "antigravity/capa-enrollada"
   },
   {
    "id": "antigravity-011",
@@ -104,7 +134,8 @@
    "titulo": "El Cíclope, que gire andando",
    "estado": "cola",
    "va": "Que se mueva en curva y no como un tren.",
-   "turno": 8
+   "turno": 9,
+   "rama": "antigravity/ciclope-curva"
   },
   {
    "id": "antigravity-005",
@@ -147,7 +178,8 @@
    "titulo": "Revisar las manos que se apoyan",
    "estado": "entregado",
    "va": "La mano nueva empuja con claridad. Propone que, al levantarse, el pie llegue antes. Lo prueba quien pule los movimientos.",
-   "cuando": "2026-12-31T17:09:00Z"
+   "cuando": "2026-12-31T17:09:00Z",
+   "enlace": "https://github.com/alvariitoSW/heraclea-privado/blob/relevo/chatgpt-008/relevos/chatgpt/008-hecho.md"
   },
   {
    "id": "codex-004",
@@ -169,10 +201,10 @@
    "id": "codex-011",
    "ia": "codex",
    "titulo": "El cocodrilo: la caída y el brazo",
-   "estado": "cola",
-   "turno": 1,
-   "va": "Encontrado el fallo: cae más deprisa que una piedra, no pone las manos y, al tirar de él, se da la vuelta de golpe. Por eso el brazo queda imposible.",
-   "cuando": "2026-12-31T18:50:00Z"
+   "estado": "hace",
+   "va": "Ha abierto su rama a las 18:48. Aún no ha subido nada.",
+   "cuando": "2026-12-31T18:50:00Z",
+   "rama": "chatgpt/coco-caida"
   },
   {
    "id": "codex-005",
@@ -180,7 +212,9 @@
    "titulo": "Sonido: contar qué suena y cuándo",
    "estado": "cola",
    "va": "Escuchar por escrito cada ruido y decir cuál sobra.",
-   "turno": 3
+   "turno": 3,
+   "rama": "relevo/chatgpt-005",
+   "priv": true
   },
   {
    "id": "codex-006",
@@ -188,7 +222,9 @@
    "titulo": "Sonido: buscar ruidos mejores",
    "estado": "cola",
    "va": "Solo sonidos libres.",
-   "turno": 4
+   "turno": 4,
+   "rama": "relevo/chatgpt-006",
+   "priv": true
   },
   {
    "id": "codex-012",
@@ -196,8 +232,9 @@
    "titulo": "El enemigo en guardia, segunda vuelta",
    "estado": "cola",
    "turno": 2,
-   "va": "El codo derecho parece partido por detrás, la mano no agarra el escudo y las piernas cambian poco.",
-   "cuando": "2026-12-31T18:40:00Z"
+   "va": "El codo derecho parece partido por detrás, la mano no agarra el escudo y las piernas cambian poco. Y que su espada se vea antes de cada golpe.",
+   "cuando": "2026-12-31T18:40:00Z",
+   "rama": "chatgpt/lucha-guardia-2"
   },
   {
    "id": "codex-009",
@@ -205,7 +242,9 @@
    "titulo": "Los rizos del soldado",
    "estado": "cola",
    "va": "Cómo ponerle un pelo que no parezca un casco.",
-   "turno": 5
+   "turno": 5,
+   "rama": "relevo/chatgpt-009",
+   "priv": true
   },
   {
    "id": "codex-007",
@@ -213,7 +252,9 @@
    "titulo": "Las frases que salen en pantalla",
    "estado": "cola",
    "va": "Que se entiendan a la primera.",
-   "turno": 6
+   "turno": 6,
+   "rama": "relevo/chatgpt-007",
+   "priv": true
   },
   {
    "id": "codex-001",
@@ -242,6 +283,21 @@
   }
  ],
  "cambios": [
+  {
+   "quien": "ChatGPT",
+   "cuando": "2026-12-31T19:38:00Z",
+   "texto": "Si reparte ChatGPT, un botón le manda el pedido por GitHub. Lo recoge cada hora."
+  },
+  {
+   "quien": "Claude",
+   "cuando": "2026-12-31T19:38:00Z",
+   "texto": "Con Claude parado ya puedes seguir: cada tarea dice a quién espera, y pones aquí el vídeo que te dé otra IA para compararlo."
+  },
+  {
+   "quien": "Claude",
+   "cuando": "2026-12-31T19:25:00Z",
+   "texto": "Desde cualquier sala, «Pregúntame»: dile qué buscas y te lleva. Y en la sala de la isla ya se entra en el Monte Partido."
+  },
   {
    "quien": "Claude",
    "cuando": "2026-12-31T19:10:00Z",
