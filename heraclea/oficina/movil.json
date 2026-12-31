@@ -1,0 +1,62 @@
+{
+ "puesto_al_dia": "2026-12-31T16:16:00Z",
+ "espera": [
+  {
+   "id": "soldado",
+   "titulo": "El soldado esculpido",
+   "pide": "nota",
+   "desde": "2026-12-31T15:54:00Z",
+   "foto": "movil-soldado.jpg",
+   "ver": "soldado-escultura.jpg"
+  },
+  {
+   "id": "manos-suelo",
+   "titulo": "Las manos en el suelo",
+   "pide": "nota",
+   "desde": "2026-12-31T15:54:00Z",
+   "foto": "movil-manos.jpg",
+   "ver": "manos-suelo.mp4"
+  },
+  {
+   "id": "menu",
+   "titulo": "El menú nuevo y el paseo",
+   "pide": "nota",
+   "desde": "2026-12-31T15:50:00Z"
+  },
+  {
+   "id": "olas",
+   "titulo": "Las olas que tapan tus pasos",
+   "pide": "nota",
+   "desde": "2026-12-31T15:49:00Z"
+  },
+  {
+   "id": "atar",
+   "titulo": "Las dos formas de atar",
+   "pide": "elige",
+   "desde": "2026-12-31T14:40:00Z"
+  }
+ ],
+ "ias": [
+  {
+   "id": "claude",
+   "nombre": "Claude",
+   "hace": "La cámara de fuera en la pelea",
+   "estado": "trabaja",
+   "desde": "2026-12-31T16:09:00Z"
+  },
+  {
+   "id": "chatgpt",
+   "nombre": "ChatGPT",
+   "hace": "Tiene en cola la tabla de músculos",
+   "estado": "espera",
+   "desde": "2026-12-31T15:40:00Z"
+  },
+  {
+   "id": "antigravity",
+   "nombre": "Antigravity",
+   "hace": "Tiene apuntada la sala de la lucha",
+   "estado": "espera",
+   "desde": "2026-12-31T15:42:00Z"
+  }
+ ]
+}
