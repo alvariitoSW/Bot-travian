@@ -1,0 +1,3 @@
+import {MeshoptSimplifier as S} from 'meshoptimizer';import fs from 'fs';await S.ready;const r=f=>{const b=fs.readFileSync(f);return b.buffer.slice(b.byteOffset,b.byteOffset+b.length)};
+const P=new Float32Array(r('m_p.bin')),T=new Uint32Array(r('m_t.bin')),U=new Float32Array(r('m_uv.bin')),N=new Float32Array(r('m_n.bin')),n=P.length/3,A=new Float32Array(n*5);for(let i=0;i<n;i++){A.set(N.subarray(i*3,i*3+3),i*5);A[i*5+3]=U[i*2];A[i*5+4]=U[i*2+1]}
+const L=new Uint8Array(n);for(const k of process.argv.slice(2)){const[i,e]=S.simplifyWithAttributes(T,P,3,A,5,[.35,.35,.35,.4,.4],null,k*3,.05,['LockBorder']);console.log(k,i.length/3,'error',e);fs.writeFileSync(`d_${k}.bin`,Buffer.from(i.buffer,i.byteOffset,i.byteLength))}
