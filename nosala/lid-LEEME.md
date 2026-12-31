@@ -13,6 +13,7 @@ Una escena corta en primera persona: duelo por la rendija del casco, mazazo, neg
 | `cap-lid.js` | la escena, fase a fase, y la cámara |
 | `filo.js` | las reglas: distancia, aviso, golpe, guardia, aguante. Un solo `filo.js` para todo el juego |
 | `lid-rival.js` | los hombres: posturas, golpes, cómo encajan y caen |
+| `lid-vivo.js` | lo que hace el cuerpo mientras no pega, cómo se mete entero en el golpe y lo que tarda en rehacerse; el suyo (`vivo`) y el de tus manos (`mios`) |
 | `lid-brazos.js` | tus brazos y tus manos |
 | `lid-alza.js` | la mano que te levanta: el camino de tus ojos (CMU 23_01), las horas, el apretón, cómo se aparta él y lo que tira el barro |
 | `lid-vista.js`, `lid-ojo.js` | la cabeza; la lente, el casco y el mareo |
@@ -63,6 +64,16 @@ Una escena corta en primera persona: duelo por la rendija del casco, mazazo, neg
 - El sudor va en gotas y poco más. Con un velo de brillo por toda la frente, la piel se ponía gris, como maquillada.
 - El pelo se suaviza con las muestras del lienzo (`MUE`, `lid-pelo.js`), no con las de la pantalla. En el nivel 0 no hay muestras y vuelve a ir a puntos.
 - El compañero mueve la boca con la frase que se le pasa: `RA.habla(segundos, fuerza, texto)`. Si no se le pasa texto, usa `FRASES` (`lid-cara.js`) por orden, que es lo que hace el laboratorio.
+
+## El cuerpo vivo: `lid-vivo.js`
+Es una capa que suma sobre la postura de 32 números de `lid-rival.js` y sobre `base` de `lid-brazos.js`. **No decide nada**: cuándo pega, desde dónde y cuándo da es de `filo.js`.
+- El vaivén de la espera son trozos de gente grabada, no senos: CMU 02_07 (esgrima, pies plantados), 13_17 y 14_01 (boxeo). Los cuece `horno/lid/vivo.py` (`CAPTURAS=carpeta python3 nosala/horno/lid/vivo.py`) y escribe el bloque VIVO, 12 por segundo.
+- El carácter está en `GENIO`: `pesado` (el primero), `nervioso` (el segundo), `quieto` (el compañero).
+- Un amago (`hombro`) no levanta la mano ni la echa atrás, no resopla y se corta si empieza el golpe de verdad. Así no se confunde con el aviso.
+- **La mano, en el golpe, no se toca** (`M0`): el cuerpo se lo ponen debajo. Con el vaivén sumado también a la mano, daba a un palmo de su sitio.
+- **`sujeta`**: si la cadera se aleja de un pie clavado, frena la cadera. Sin eso, el pie de atrás resbalaba hasta 18 cm al entrar. Y lo que ha frenado se suelta poco a poco: de golpe, la cabeza daba un salto de 27 cm.
+- **`resto`**: el golpe se puede cortar en un cuadro (tu escudo). Lo que el cuerpo llevaba puesto se deshace solo; si se quita de una vez, se ve un tirón.
+- Tus manos: todo cabe en tres dedos. Si se sube, mirar que la hoja no pase por delante de su cara.
 
 **Pruebas:** `test/nosala-filo.test.mjs` (reglas, con jugadores automáticos) y `test/nosala-lid.test.mjs` (la escena entera).
 
