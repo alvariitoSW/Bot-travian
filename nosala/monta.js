@@ -11,9 +11,9 @@ export const AIRES={anda:1.35,trota:3.1,galopa:4.7,corre:9.6};
 const LOMO=[0,1.478,-.08],ANCHO=.285,CADERA=.125;   // dónde se sienta, medio grueso del costillar y altura de la cadera sobre el lomo
 // ---------- el cuerpo del soldado, sentado ----------
 /** el cuerpo donde diga el gesto, sin buscar suelo */
-const suelto=(c,y)=>{c.ys=c.y=y;const L=c.L,g=L.slice(0,4),s=sin(c.g),k=cos(c.g);qmul(L,0,[0,sin(c.g/2),0,cos(c.g/2)],0,L,0);c.E.fk(L,c.ox*k+c.oz*s,c.oy,-c.ox*s+c.oz*k,c.G,c.X);for(let i=0;i<4;i++)L[i]=g[i];for(const p of c.pies){p.on=-1;p.ult=null}};
+export const suelto=(c,y)=>{c.ys=c.y=y;const L=c.L,g=L.slice(0,4),s=sin(c.g),k=cos(c.g);qmul(L,0,[0,sin(c.g/2),0,cos(c.g/2)],0,L,0);c.E.fk(L,c.ox*k+c.oz*s,c.oy,-c.ox*s+c.oz*k,c.G,c.X);for(let i=0;i<4;i++)L[i]=g[i];for(const p of c.pies){p.on=-1;p.ult=null}};
 export const PU={L:[.492,1.003,.277],R:[-.491,1.003,.277]};
-const codo=(A,F,u,v,po)=>{const D=R(F,A),l=min(hypot(...D),(u+v)*.995),e=N(D),pp=N(po.map((x,i)=>x-e[i]*E(po,e))),x=(u*u-v*v+l*l)/(2*l),h=sqrt(max(0,u*u-x*x));return[A.map((z,i)=>z+e[i]*x+pp[i]*h),A.map((z,i)=>z+e[i]*l)]};
+export const codo=(A,F,u,v,po)=>{const D=R(F,A),l=min(hypot(...D),(u+v)*.995),e=N(D),pp=N(po.map((x,i)=>x-e[i]*E(po,e))),x=(u*u-v*v+l*l)/(2*l),h=sqrt(max(0,u*u-x*x));return[A.map((z,i)=>z+e[i]*x+pp[i]*h),A.map((z,i)=>z+e[i]*l)]};
 /** las manos, a su sitio (desde el asiento); fu = con cuánta fuerza cada una: 0, donde la lleve el cuerpo */
 function brazos(c,manos,fu=null){const C=c.E.C,L=c.L,sn=sin(c.g),cs=cos(c.g),y=c.ys,M=([a,b,d])=>[a*cs+d*sn,b,-a*sn+d*cs],q=[0,0,0,1],t=[0,0,0,1],re=()=>suelto(c,y),X=j=>[c.X[j*3],c.X[j*3+1]+CADERA,c.X[j*3+2]],gira=(j,de,a)=>{const g=qde(N(de),N(a));qmul(t,0,g,0,c.G,j*4);qinv(q,0,c.G,PA[j]*4);qmul(L,j*4,q,0,t,0);qnor(L,j*4)};
  for(const k in manos){const f=fu?fu[k]:1;if(f<=0)continue;const m=k==='L'?1:-1,a=H['upperarm01.'+k],b=H['lowerarm01.'+k],w=H['wrist.'+k],r=[0,0,0],O=M(manos[k]),g0=fu?[a,b].map(j=>c.L.slice(j*4,j*4+4)):0;for(let it=0;it<4;it++){qrot(r,0,c.G,w*4,PU[k][0]-C[w*3],PU[k][1]-C[w*3+1],PU[k][2]-C[w*3+2]);const A=X(a),u=hypot(...R(X(b),A)),v=hypot(...R(X(w),X(b))),[B,F]=codo(A,R(O,r),u,v,M([m*.75,-1,-.55]));gira(a,R(X(b),A),R(B,A));re();gira(b,R(X(w),X(b)),R(F,X(b)));re()}if(g0&&f<1){[a,b].forEach((j,i)=>slerp(L,j*4,g0[i],0,L,j*4,f));re()}}}
