@@ -4,6 +4,8 @@ Una escena corta en primera persona: duelo por la rendija del casco, mazazo, neg
 
 **Para verla.** Lámina de cuadros seguidos de cualquier momento: `horno/lid/ver/foto.cjs` (ejemplos arriba del archivo); la escena entera en vídeo, `horno/lid/ver/pelicula.cjs`. `lid-prueba.html` es el banco (sin mandos; `C.salta('duelo')`, `av(segundos)`, `foto()`). La página suelta para jugarla se hace con `node nosala/lid-empaqueta.mjs <node_modules> <carpeta>`.
 
+**La sala del muerto (`sala-guardia.html`).** Él solo, en claro, con sus 13 movimientos: se para, se pasa cuadro a cuadro, se toca una parte o se arrastra, y manda a HERACLEA el segundo, la parte y la foto (mismo trato que `sala.js`). Es el muerto del juego: lo que se cambie en `lid-muerto.js` o `lid-rival.js` se ve ahí. En archivos sueltos: `node nosala/lab/empaqueta.mjs <esbuild> <three> <carpeta> sala-guardia` (8,4 MB). `R.cero()` deja sus relojes a cero para que dos grabaciones salgan iguales; `R.retoca` corrige la postura antes de vestirla.
+
 **En el juego.** Se abre desde la portada, en «La lucha» (`lid` en `capitulos.js`). Va aparte: ni toca la partida ni va en la fila de capítulos. Su gente, sus armas y su lente se hacen antes de entrar (`piezas()`, el atrezo). En su ficha: `muda`, sin la música del juego; `ayuda`, sus teclas en la pausa; `exige` y `suelo`, cuándo baja la nitidez y hasta dónde.
 
 **Qué hay en cada hoja**
@@ -11,6 +13,7 @@ Una escena corta en primera persona: duelo por la rendija del casco, mazazo, neg
 | Hoja | Qué lleva |
 |---|---|
 | `cap-lid.js` | la escena, fase a fase, y la cámara |
+| `lid-cinta.js` | graba lo que hace un hombre para verlo en cualquier instante, hacia delante o atrás (lo usan `lid-lab.js` y la sala) |
 | `filo.js` | las reglas: distancia, aviso, golpe, guardia, aguante. Un solo `filo.js` para todo el juego |
 | `lid-rival.js` | los hombres: posturas, golpes, cómo encajan y caen |
 | `lid-caida.js` | las muertes de los dos duelos: el cuerpo, su escudo y su hierro ya caídos con su peso, la herida que se abre, la mancha y lo que suena y salta al dar en el barro |

@@ -39,6 +39,8 @@ export function vivo(genio='pesado'){const g=GENIO[genio]||GENIO.pesado,o=new Fl
  const otro=()=>{B.d=A.d;B.t=A.t;mz=B.d?0:1;const L=datos(),q=az()<g.p?'p':'n',C=L.filter(x=>x.q===q&&x!==(q==='n'?A.d:null)),d=C[az()*C.length|0]||L[0],T=d.n/HZ;dur=min(T-.15,en(1.5,3.4));A.d=d;A.t=az()*max(0,T-dur-.1);dur*=.98};
  const luego=(t,i)=>cola.push({t,i});
  const V={/** cuánto le falta el aire, de 0 a 1 */cansa:.2,/** dónde va de su respiración: −1 vacío, 1 lleno */aire:0,/** suelta el aire en este cuadro */sopla:false,/** acaba de dar en su propio escudo */son:false,genio,/** lo que cada pie se aparta de su sitio: [x, z, giro] */pie,vuelo:new Float32Array(6),get gesto(){return ges?.n||''},
+  /** además de limpia(): olvida también sus manías y sus relojes. Con el azar fijado, dos grabaciones salen iguales */
+  cero(){V.limpia();A.d=B.d=null;A.t=B.t=0;mz=1;dur=0;al=1;uP=vel=0;tocL=1;gT=.5;pT=.4;pE=juT=guA=0;ult='';acA=null;kP=.45;pas=rec=false;rev=0;o.fill(0);V.pr=null;V.cansa=.2;V.aire=0},
   limpia(){w=esf=toc=0;hay=false;resto.fill(0);lleva.fill(0);su[0]=su[1]=0;cola.length=0;ges=null;pL=null;for(const l of['L','R'])pie[l].fill(0);peso[0]=peso[1]=atr[0]=atr[1]=0;V.vuelo.fill(0);d0=null;pel=0;tuv=9},
   /** lo que le pasa. El tronco se lo lleva primero; la cabeza llega después y los brazos los últimos */
   suceso(q,zona){if(q.t==='avisa'){ges=null;kP=.45;tuv=9;pas=rec=false}

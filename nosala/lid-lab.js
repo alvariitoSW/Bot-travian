@@ -6,18 +6,11 @@
 //        No toca tu cámara ni tus luces. Uno cada vez: al pedir otro, el de antes deja de moverse
 //   const E=await escena(lienzo,{desde:'golpe',lee})   la lucha entera, jugable, en ese lienzo → {pausa(si), cuadro(n), ritmo(k), va(fase), fase(), mide(), tira(), C, M}
 // Lo que no sale en los sueltos: la lente (desenfoque, párpados, casco), el barro que salta, la gente de lejos y la estela de la hoja. Eso solo está en `escena` y en el juego.
-import * as T from 'three';import {crea} from './motor.js';import {LID,FASES,piezas,lid} from './cap-lid.js';import {fondo} from './lid-fondo.js';import {hierro} from './lid-hierro.js';import {brazos} from './lid-brazos.js';import {rivales} from './lid-rival.js';import {vista} from './lid-vista.js';
+import * as T from 'three';import {crea} from './motor.js';import {LID,FASES,piezas,lid} from './cap-lid.js';import {fondo} from './lid-fondo.js';import {hierro} from './lid-hierro.js';import {brazos} from './lid-brazos.js';import {rivales} from './lid-rival.js';import {vista} from './lid-vista.js';import {pega,sufre,muere,guion,J_,azar,con,numeros,saca,mete,cinta} from './lid-cinta.js';
 const {PI,min,max,floor,sin,cos}=Math,DT=1/60,V3=T.Vector3,Q4=T.Quaternion,ss=(a,b,x)=>{x=min(1,max(0,(x-a)/(b-a)));return x*x*(3-2*x)};export {FASES};
 const lee_=async f=>{const r=await fetch(new URL('datos/'+f,import.meta.url));if(!r.ok)throw new Error('Falta '+f);return r.arrayBuffer()},leeLab_=async f=>{const r=await fetch(new URL('lab/datos/'+f,import.meta.url));if(!r.ok)throw new Error('Falta '+f);return r.arrayBuffer()};
 // ---------- los de un hombre solo, en el origen y mirando a +z ----------
 const GA='El que te ataca',GM='El de la maza',GC='Tu compañero',GT='Tú, desde tus ojos';
-/** su golpe: medio segundo en guardia, avisa, da y se recoge. f: a qué le pega; pre: lo que tarda en dar; av: lo que se echa encima */
-const pega=(n,f,pre=.92,av=.45)=>({dura:.5+pre+1.35,golpe:.5+pre,al:[[.5,(R,e)=>{R.fuerza=f;R.suceso({t:'avisa',n,pre});Object.assign(e,{est:'ataca',t:0,n,pre,hecho:false})}],[.5+pre+.85,(R,e)=>{Object.assign(e,{est:'mide',t:0});R.fuerza=undefined}]],cada(R,e,dt){if(e.est!=='ataca')return;const q=e.pre-e.t;if(q<=0)e.hecho=true;else if(q<.34)e.z+=av/.34*dt}}),
- /** algo que le pasa a los .5 s: el estado en que queda y lo que lo provoca */
- sufre=(est,dura,q,o={})=>({dura:.5+dura+.9,golpe:.5,al:[[.5,(R,e)=>{Object.assign(e,{est,t:0,dura,agu:1});for(const s of[].concat(q||[]))R.suceso(s)}],[.5+dura,(R,e)=>est!=='cae'&&Object.assign(e,{est:'mide',t:0})]],...o}),
- muere=k=>({dura:3.4,golpe:.5,al:[[.5,(R,e)=>{R.nc=k+2;Object.assign(e,{est:'cae',t:0,vida:0})}]]}),
- /** un gesto del guion, en cuanto empieza */guion=(n,dura,golpe,o={})=>({dura,golpe,sin:true,al:[[0,R=>R.guion(n,{x:0,z:0,g:0,...o})]]});
-const J_={x:0,z:1.95,g:PI,ac:null,guar:0};
 const L=[
  ['guardia','Espera en guardia',GA,'R1',{dura:5,bucle:true,golpe:null}],['anda','Da vueltas buscando el hueco',GA,'R1',{dura:4,golpe:null,cada(R,e,dt,t){const a=t*.45;e.x=sin(a)*.9;e.z=(1-cos(a))*.9;e.g=-a*.4}}],
  ['tajo','Tajo de lado',GA,'R1',pega('golpe','tajo')],['alto','Tajo de arriba abajo',GA,'R1',pega('golpe','alto')],['punta','Estocada',GA,'R1',pega('golpe','punta')],
@@ -41,18 +34,7 @@ const L=[
 const MIDE={tu_corte:[1.9,.85],tu_entrada:[2.1,.75],tu_pierna:[2,.9],tu_mano:[1.9,.82],tu_tres:[3.4,.85],tu_escudazo:[2.1,1.05],tu_muerte:[2.73,.85],paras:[3.4,2.22],te_apartas:[3,2.22],te_da:[3,2.22],te_tumba:[3.08,1.15],te_salvan:[4,null],te_llama:[7.28,null],la_mano:[4.73,null],tu_espada:[3.2,null],tus_manos:[6.22,null]};
 export const MOVIMIENTOS=L.map(([n,t,de,g,o])=>({n,t,de,ojos:de===GT,bucle:!!o.bucle,dura:o.dura??MIDE[n][0],golpe:o.golpe??MIDE[n]?.[1]??null})),MI=new V3(0,1.55,1.95);
 // ---------- grabar: lo que cambia de un cuadro a otro, y nada más ----------
-/** azar con semilla, solo mientras se graba: dos veces lo mismo sale lo mismo */
-const azar=s=>()=>{s=(s+0x6D2B79F5)|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296},
- con=(f,g)=>{const a=Math.random;Math.random=f;try{return g()}finally{Math.random=a}},numeros=u=>Object.values(u||{}).filter(x=>x&&typeof x==='object'&&(typeof x.value==='number'||x.value?.isVector2||x.value?.isVector3||x.value?.isVector4)),
- saca=(L,o,k)=>{for(const u of L){const v=u.value;if(typeof v==='number')o[k++]=v;else{v.toArray(o,k);k+=v.isVector2?2:v.isVector3?3:4}}return k},mete=(L,o,k)=>{for(const u of L){const v=u.value;if(typeof v==='number')u.value=o[k++];else{v.fromArray(o,k);k+=v.isVector2?2:v.isVector3?3:4}}return k};
-/** una cinta de n cuadros: nodos (sitio, giro, tamaño, si se ve), dibujos de huesos, números de los materiales y cámara */
-function cinta(nodos,tex,nums,arr,cam){const lar=[...tex.map(t=>t.image.data),...arr],ND=nodos.length,NT=lar.reduce((a,b)=>a+b.length,0),NN=saca(nums,[],0),F=[];
- return{n:()=>F.length,graba(centro){const f={v:new Uint8Array(ND),n:new Float32Array(ND*10),t:new Float32Array(NT),u:new Float32Array(NN),c:new Float32Array(11)};nodos.forEach((o,i)=>{f.v[i]=o.visible?1:0;o.position.toArray(f.n,i*10);o.quaternion.toArray(f.n,i*10+3);o.scale.toArray(f.n,i*10+7)});let k=0;for(const a of lar){f.t.set(a,k);k+=a.length}saca(nums,f.u,0);cam.position.toArray(f.c,0);cam.quaternion.toArray(f.c,3);f.c[7]=cam.fov;centro.toArray(f.c,8);F.push(f)},
-  /** que el final enlace con el principio: los últimos k cuadros se funden en los primeros */cose(k){const n=F.length-k;for(let i=0;i<k;i++){const a=F[n+i],b=F[i],w=i/k;for(const c of['n','t','u','c'])for(let j=0;j<b[c].length;j++)b[c][j]=a[c][j]+(b[c][j]-a[c][j])*w}F.length=n},
-  pon(x){const n=F.length;x=max(0,min(n-1,x));const i=min(n-2,floor(x)),k=x-i,a=F[i],b=F[i+1],m=(c,j)=>c[0][j]+(c[1][j]-c[0][j])*k,N_=[a.n,b.n],T_=[a.t,b.t],U_=[a.u,b.u];nodos.forEach((o,j)=>{const z=j*10;o.visible=!!(k>.999?b:a).v[j];o.position.set(m(N_,z),m(N_,z+1),m(N_,z+2));o.quaternion.fromArray(a.n,z+3).slerp(QB.fromArray(b.n,z+3),k);o.scale.set(m(N_,z+7),m(N_,z+8),m(N_,z+9))});
-   let j=0;for(const c of lar){for(let l=0;l<c.length;l++)c[l]=m(T_,j+l);j+=c.length}for(const t of tex)t.needsUpdate=true;const u=new Float32Array(NN);for(let l=0;l<NN;l++)u[l]=m(U_,l);mete(nums,u,0)},
-  cam(x){const n=F.length;x=max(0,min(n-1,x));const i=min(n-2,floor(x)),k=x-i,a=F[i].c,b=F[i+1].c,m=j=>a[j]+(b[j]-a[j])*k;return{p:[m(0),m(1),m(2)],q:new Q4().fromArray(a,3).slerp(QB.fromArray(b,3),k).toArray(),fov:m(7),centro:[m(8),m(9),m(10)]}}}}
-const QB=new Q4(),espera=()=>new Promise(r=>setTimeout(r,0)),HECHOS=new WeakMap();
+const espera=()=>new Promise(r=>setTimeout(r,0)),HECHOS=new WeakMap();
 /** la gente de la lucha, puesta en M.e y escondida. Lo mismo que hace el capítulo, sin campo, sin lente y sin sonido */
 export function prepara(M,{lee=lee_,leeLab=leeLab_}={}){let p=HECHOS.get(M);if(!p){p=monta(M,lee,leeLab);HECHOS.set(M,p);p.catch(()=>HECHOS.delete(M))}return p}
 async function monta(M,lee,leeLab){const o=new T.Group(),cam=new T.PerspectiveCamera(58,M.cam?.aspect||1.6,.05,60),nada=()=>{},P_=new Proxy({},{get:()=>nada}),O=()=>({nivel:2,foco:3,hondura:1,borr:0,doble:0,parpado:1,casco:0,gris:0,rojo:0,negro:0,blanco:0,luz:1,estela:1,gotas:nada,pon:nada,limpia:nada,corta:nada,tira:nada});
