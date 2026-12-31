@@ -14,3 +14,4 @@ Se anda tocando el suelo; al tocar una mesa, la cámara se acerca y su pantalla 
 - Prueba: `prueba/habla.cjs <salida> [fotos]`, con respuestas de mentira.
 - El equipo de cada encargo: colección `equipo` de la misma base de datos (forma en `mesa.js`). Se cambia sin volver a subir la página y se ve al momento. La mesa enseña el más reciente.
 - Las tareas de ChatGPT y Antigravity están en el repositorio privado, `relevos/`.
+- Una obra con muchos cambios: cada entrada de `medios` puede llevar `desde`, `hasta` (segundos del vídeo) y `cambio` `{id, titulo, antes, ahora, medido, estado, tareas}`. La mesa los enseña en lista; de cada uno se dice si gusta (colección `votos`, `<mesa>-<id>`) y se reparten las tareas (van a `charla`, con `haz` y `cambio`).

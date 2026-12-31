@@ -1,5 +1,5 @@
 {
- "puesto_al_dia": "2026-12-31T13:22",
+ "puesto_al_dia": "2026-12-31T13:28",
  "mesas": [
   {
    "ia": "claude",
@@ -51,11 +51,11 @@
    "ia": "antigravity",
    "trabajo": "El Sentado",
    "titulo": "Trepar por dentro del gigante",
-   "estado": "decide",
-   "desde": "2026-12-31T13:19",
-   "hace": "Ha hecho su versión de la escalada. Baja mejor por la soga y la cámara va mejor al gatear.",
-   "falta": "La losa se le rompe demasiado pronto: pasa 9 de 28 veces; antes, 28 de 28. Al saltar al mirador falla 3 de 8.",
-   "necesita": "Elegir versión en la tarjeta que tienes en su hilo.",
+   "estado": "nota",
+   "desde": "2026-12-31T13:24",
+   "hace": "Su versión tiene cosas mejores: la soga, la cámara al gatear y el botón. Otras están peor, como la losa y el salto al mirador.",
+   "falta": "El problema de base es de las dos: el soldado viejo, el peso y los contactos. Las mejoras se verán otra vez con el soldado nuevo.",
+   "necesita": "Mira los cambios uno a uno, di cuáles te gustan y reparte tareas.",
    "medios": [
     {
      "video": "sentado-dos.mp4",
@@ -63,12 +63,427 @@
      "pie": "La de antes y la de Antigravity, hoy, 13:18"
     },
     {
-     "foto": "sentado-sala.jpg",
-     "pie": "La sala del gigante, 30 dic"
+     "foto": "sentado-dos.jpg",
+     "pie": "",
+     "cambio": {
+      "id": "base-soldado",
+      "titulo": "El soldado es el viejo",
+      "ahora": "Las dos versiones usan el cuerpo de antes. Las mejoras se vuelven a mirar cuando esté el soldado nuevo.",
+      "antes": "",
+      "medido": "Espera: la nota del cuerpo nuevo con huesos y músculos.",
+      "estado": "base",
+      "tareas": [
+       {
+        "texto": "Poner el soldado nuevo a trepar este mismo recorrido",
+        "tamano": "mucho",
+        "mejor_para": "claude"
+       },
+       {
+        "texto": "Repetir el vídeo de los dos Sentados con el soldado nuevo",
+        "tamano": "poco",
+        "mejor_para": "claude"
+       }
+      ]
+     }
     },
     {
-     "foto": "sentado-bajada.jpg",
-     "pie": "La bajada, 30 dic"
+     "foto": "sentado-dos.jpg",
+     "pie": "",
+     "cambio": {
+      "id": "base-fisicas",
+      "titulo": "No se nota el peso",
+      "ahora": "Ni coge impulso ni recibe la caída, y los saltos van guiados al agarre.",
+      "antes": "",
+      "medido": "",
+      "estado": "base",
+      "tareas": [
+       {
+        "texto": "Escribir la prueba: qué tiene que doblarse, cuánto y cuándo, al saltar y al caer",
+        "tamano": "poco",
+        "mejor_para": "codex"
+       },
+       {
+        "texto": "Que rodillas, cadera y brazos cedan al llegar, y tarde en recuperarse",
+        "tamano": "mucho",
+        "mejor_para": "claude"
+       },
+       {
+        "texto": "Decir a ciegas, en fotogramas, de dónde sale la fuerza en cada salto",
+        "tamano": "poco",
+        "mejor_para": "antigravity"
+       }
+      ]
+     }
+    },
+    {
+     "foto": "sentado-dos.jpg",
+     "pie": "",
+     "cambio": {
+      "id": "base-contacto",
+      "titulo": "Manos y pies no tocan bien",
+      "ahora": "Hay manos al aire en el mirador y pies que se separan de la piedra o se meten en ella.",
+      "antes": "",
+      "medido": "",
+      "estado": "base",
+      "tareas": [
+       {
+        "texto": "Medir en cada agarre la distancia de cada mano y cada pie a la piedra",
+        "tamano": "poco",
+        "mejor_para": "antigravity"
+       },
+       {
+        "texto": "Que mano y pie se queden clavados en su sitio mientras cargan",
+        "tamano": "medio",
+        "mejor_para": "claude"
+       }
+      ]
+     }
+    },
+    {
+     "foto": "sentado-dos.jpg",
+     "pie": "",
+     "cambio": {
+      "id": "base-mecanicas",
+      "titulo": "Se juega casi solo",
+      "ahora": "Hay un camino, se elige poco y los tiempos muertos son largos.",
+      "antes": "",
+      "medido": "",
+      "estado": "base",
+      "tareas": [
+       {
+        "texto": "Proponer tres momentos en los que haya que decidir, sin añadir salas",
+        "tamano": "poco",
+        "mejor_para": "codex"
+       },
+       {
+        "texto": "Montar uno solo y jugarlo",
+        "tamano": "medio",
+        "mejor_para": "antigravity"
+       }
+      ]
+     }
+    },
+    {
+     "foto": "s-f8.jpg",
+     "pie": "",
+     "cambio": {
+      "id": "soga",
+      "titulo": "Bajar resbalando por la soga",
+      "antes": "Baja siempre al mismo paso.",
+      "ahora": "Puede dejarse resbalar y frenar.",
+      "medido": "6,8 s en vez de 8,1",
+      "estado": "mejor",
+      "tareas": [
+       {
+        "texto": "Pasarlo a la versión de antes y comprobar que llega al suelo sin quedarse atascado",
+        "tamano": "poco",
+        "mejor_para": "antigravity"
+       },
+       {
+        "texto": "Que las manos se cierren sobre la soga al resbalar y las piernas frenen",
+        "tamano": "medio",
+        "mejor_para": "claude"
+       }
+      ]
+     },
+     "video": "sentado-dos.mp4",
+     "desde": 52,
+     "hasta": 60
+    },
+    {
+     "foto": "sentado-sala.jpg",
+     "pie": "Este cambio no tiene imagen",
+     "cambio": {
+      "id": "gatear",
+      "titulo": "La cámara al gatear",
+      "antes": "Por sus ojos, la vista se metía a ratos dentro de la piedra.",
+      "ahora": "Ya no se mete.",
+      "medido": "0 momentos de 171; antes, 9",
+      "estado": "mejor",
+      "tareas": [
+       {
+        "texto": "Pasarlo a la versión de antes y repetir la medida",
+        "tamano": "poco",
+        "mejor_para": "antigravity"
+       }
+      ]
+     }
+    },
+    {
+     "foto": "s-f2.jpg",
+     "pie": "",
+     "cambio": {
+      "id": "subir",
+      "titulo": "Subirse a un borde",
+      "antes": "Tarda 2,3 s.",
+      "ahora": "Es el mismo movimiento, más rápido.",
+      "medido": "1,85 s en vez de 2,3",
+      "estado": "igual",
+      "tareas": [
+       {
+        "texto": "Que se vea la fuerza: brazos que tiran, pie que empuja y un respiro al llegar arriba",
+        "tamano": "mucho",
+        "mejor_para": "claude"
+       }
+      ]
+     },
+     "video": "sentado-dos.mp4",
+     "desde": 4.5,
+     "hasta": 7.5
+    },
+    {
+     "foto": "s-f3.jpg",
+     "pie": "",
+     "cambio": {
+      "id": "ritmo",
+      "titulo": "Saltos y cambios de mano",
+      "antes": "Más lentos.",
+      "ahora": "Mismos gestos con el tiempo recortado, algo más encogidos al coger impulso.",
+      "medido": "De agarre en agarre, 0,68 s en vez de 0,82",
+      "estado": "igual",
+      "tareas": [
+       {
+        "texto": "Comparar a ciegas las dos velocidades y quedarse con la que parezca más humana",
+        "tamano": "poco",
+        "mejor_para": "codex"
+       }
+      ]
+     },
+     "video": "sentado-dos.mp4",
+     "desde": 11.5,
+     "hasta": 18
+    },
+    {
+     "foto": "s-f5.jpg",
+     "pie": "",
+     "cambio": {
+      "id": "losa",
+      "titulo": "La losa que se mece se rompe",
+      "antes": "La piedra de arriba aguanta: esperas a que la losa llegue y sigues.",
+      "ahora": "Cruje, suelta polvo y se rompe a los 2,6 s. Muchas veces la losa aún no ha llegado y caes. En el vídeo sale una vez que sí pasa.",
+      "medido": "Pasan 9 de 28 intentos; antes, 28 de 28",
+      "estado": "peor",
+      "tareas": [
+       {
+        "texto": "Que solo empiece a romperse cuando ya se puede pasar, y que pasen al menos 26 de 28 intentos",
+        "tamano": "poco",
+        "mejor_para": "antigravity"
+       }
+      ]
+     },
+     "video": "sentado-dos.mp4",
+     "desde": 31,
+     "hasta": 38
+    },
+    {
+     "foto": "s-f6.jpg",
+     "pie": "",
+     "cambio": {
+      "id": "mirador",
+      "titulo": "Saltar al mirador",
+      "antes": "Se agarra al borde y sube.",
+      "ahora": "A veces se agarra un metro más abajo y desde ahí no consigue subir.",
+      "medido": "Falla 3 de 8; antes, 0 de 8",
+      "estado": "peor",
+      "tareas": [
+       {
+        "texto": "Que desde el agarre de abajo se pueda subir al borde, y que salgan 8 de 8",
+        "tamano": "poco",
+        "mejor_para": "antigravity"
+       },
+       {
+        "texto": "Que la cámara no se pegue al cuerpo en este salto",
+        "tamano": "medio",
+        "mejor_para": "claude"
+       }
+      ]
+     },
+     "video": "sentado-dos.mp4",
+     "desde": 38,
+     "hasta": 48
+    },
+    {
+     "foto": "s-f3.jpg",
+     "pie": "",
+     "cambio": {
+      "id": "camino",
+      "titulo": "Camino nuevo por el manto",
+      "antes": "Una sola forma de subir.",
+      "ahora": "Dos agarres más a la derecha; el segundo se rompe si te quedas. El robot usó el primero.",
+      "medido": "",
+      "estado": "sin probar",
+      "tareas": [
+       {
+        "texto": "Jugar el camino entero, con el agarre que se rompe, y decir si ahorra algo o arriesga algo",
+        "tamano": "poco",
+        "mejor_para": "codex"
+       },
+       {
+        "texto": "Que elegir ese camino tenga sentido: más corto y con más riesgo",
+        "tamano": "medio",
+        "mejor_para": "antigravity"
+       }
+      ]
+     },
+     "video": "sentado-dos.mp4",
+     "desde": 8.5,
+     "hasta": 14
+    },
+    {
+     "foto": "s-f2.jpg",
+     "pie": "",
+     "cambio": {
+      "id": "agarres",
+      "titulo": "Marcas en los agarres",
+      "antes": "No hay marcas: se busca a ojo.",
+      "ahora": "Barras blancas y lisas que flotan sobre la piedra.",
+      "medido": "",
+      "estado": "peor",
+      "tareas": [
+       {
+        "texto": "Quitar las barras y marcar el agarre con la propia piedra: filo gastado y algo más claro",
+        "tamano": "medio",
+        "mejor_para": "claude"
+       }
+      ]
+     },
+     "video": "sentado-dos.mp4",
+     "desde": 4,
+     "hasta": 16
+    },
+    {
+     "foto": "s-c-tela.jpg",
+     "pie": "",
+     "cambio": {
+      "id": "telas",
+      "titulo": "Telas colgadas",
+      "antes": "No hay.",
+      "ahora": "Tres telas que se mueven con el viento, pero parecen rectángulos de papel.",
+      "medido": "",
+      "estado": "peor",
+      "tareas": [
+       {
+        "texto": "Tela rota, con pliegues y con la luz de la sala; o quitarlas",
+        "tamano": "medio",
+        "mejor_para": "codex"
+       }
+      ]
+     },
+     "video": "sentado-dos.mp4",
+     "desde": 41.8,
+     "hasta": 43.9
+    },
+    {
+     "foto": "s-c-columna.jpg",
+     "pie": "",
+     "cambio": {
+      "id": "columna",
+      "titulo": "Columnas caídas",
+      "antes": "No hay.",
+      "ahora": "Tres trozos de columna en la arena. Blancos y lisos, parecen de plástico.",
+      "medido": "",
+      "estado": "peor",
+      "tareas": [
+       {
+        "texto": "Ponerles la piedra de la sala, estrías y arena alrededor",
+        "tamano": "poco",
+        "mejor_para": "codex"
+       }
+      ]
+     },
+     "video": "sentado-dos.mp4",
+     "desde": 0,
+     "hasta": 3
+    },
+    {
+     "foto": "s-c-columna.jpg",
+     "pie": "",
+     "cambio": {
+      "id": "braseros",
+      "titulo": "Braseros encendidos",
+      "antes": "No hay.",
+      "ahora": "Dos braseros de bronce a los pies del gigante, con brasas y luz.",
+      "medido": "",
+      "estado": "sin probar",
+      "tareas": [
+       {
+        "texto": "Medir si las dos luces nuevas hacen que vaya más lento en un portátil modesto",
+        "tamano": "poco",
+        "mejor_para": "antigravity"
+       },
+       {
+        "texto": "Rematar la copa y las patas para que no parezca un cilindro",
+        "tamano": "poco",
+        "mejor_para": "codex"
+       }
+      ]
+     },
+     "video": "sentado-dos.mp4",
+     "desde": 0,
+     "hasta": 5
+    },
+    {
+     "foto": "s-f4.jpg",
+     "pie": "",
+     "cambio": {
+      "id": "viga",
+      "titulo": "La cámara en la viga",
+      "antes": "La vista se pega al cuerpo cuando resbala.",
+      "ahora": "Está un poco más baja y más lejos. Al resbalar pasa lo mismo.",
+      "medido": "Demasiado cerca 10 momentos de 246; antes, 9",
+      "estado": "igual",
+      "tareas": [
+       {
+        "texto": "Que al resbalar la cámara se aparte y se vea el vacío",
+        "tamano": "medio",
+        "mejor_para": "claude"
+       }
+      ]
+     },
+     "video": "sentado-dos.mp4",
+     "desde": 19.5,
+     "hasta": 28
+    },
+    {
+     "foto": "s-f1.jpg",
+     "pie": "",
+     "cambio": {
+      "id": "aire",
+      "titulo": "Luz y polvo en el aire",
+      "antes": "Luz más dura.",
+      "ahora": "Más niebla y motas de polvo, y sale polvo de la piedra al agarrarse.",
+      "medido": "",
+      "estado": "sin probar",
+      "tareas": [
+       {
+        "texto": "Ver las dos luces a ciegas, sin barras ni telas, y elegir",
+        "tamano": "poco",
+        "mejor_para": "codex"
+       }
+      ]
+     },
+     "video": "sentado-dos.mp4",
+     "desde": 0,
+     "hasta": 8
+    },
+    {
+     "foto": "s-c-boton.jpg",
+     "pie": "",
+     "cambio": {
+      "id": "boton",
+      "titulo": "El botón de usar las manos",
+      "antes": "Grande y en mitad de la escena.",
+      "ahora": "Más pequeño y más abajo. Tapa menos.",
+      "medido": "",
+      "estado": "mejor",
+      "tareas": [
+       {
+        "texto": "Comprobar en un móvil que no choca con el texto de abajo",
+        "tamano": "poco",
+        "mejor_para": "codex"
+       }
+      ]
+     }
     }
    ]
   }
