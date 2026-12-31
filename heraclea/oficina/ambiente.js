@@ -1,9 +1,42 @@
 // Mejoras de Tanda 1 (005): templete clásico para el barco, vida de puerto en la plaza y taller de cartografía en la sala de la isla.
 import * as T from 'three';
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 
 const mat=(color,map,opts={})=>new T.MeshStandardMaterial({color,map:map||null,roughness:.76,metalness:.06,emissive:color,emissiveIntensity:.22,...opts});
+const matExt=(color,map,opts={})=>new T.MeshLambertMaterial({color,map:map||null,...opts});
 const bas=(color,opts={})=>new T.MeshBasicMaterial({color,...opts});
 const este=(u,d)=>[-2.7-d,.1+u];
+
+/** Funde las mallas estáticas por material en una sola llamada de dibujo y activa sombras en exterior. */
+function fusiona(grp, sombra = true) {
+ grp.userData.esPlazaProp = true;
+ grp.updateMatrixWorld(true);
+ const inv = grp.matrixWorld.clone().invert();
+ const porMat = new Map(), quitar = [];
+ grp.traverse(o => {
+  if (!o.isMesh || !o.geometry || o.userData?.noFunde) return;
+  const g = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone();
+  const m = inv.clone().multiply(o.matrixWorld);
+  g.applyMatrix4(m);
+  if (!g.attributes.normal) g.computeVertexNormals();
+  if (!g.attributes.uv) g.setAttribute('uv', new T.BufferAttribute(new Float32Array(g.attributes.position.count * 2), 2));
+  for (const k of Object.keys(g.attributes)) if (k !== 'position' && k !== 'normal' && k !== 'uv') g.deleteAttribute(k);
+  const arr = porMat.get(o.material) || [];
+  arr.push(g);
+  porMat.set(o.material, arr);
+  quitar.push(o);
+ });
+ for (const o of quitar) { o.parent?.remove(o); o.geometry.dispose(); }
+ for (const [m, arr] of porMat) {
+  const mg = mergeGeometries(arr, false);
+  for (const g of arr) g.dispose();
+  if (!mg) continue;
+  const mesh = new T.Mesh(mg, m);
+  if (sombra && !m.isMeshBasicMaterial) { mesh.castShadow = true; mesh.receiveShadow = true; }
+  grp.add(mesh);
+ }
+ return grp;
+}
 
 function anfora(mBarro,k=1){
  const pts=[[0,0],[.09,0],[.19,.18],[.23,.42],[.17,.62],[.07,.72],[.08,.86],[.12,.92],[.08,.93],[.05,.84],[.05,.72]].map(([r,y])=>new T.Vector2(r*k,y*k));
@@ -67,8 +100,9 @@ function mapaPared(){
 
 /** Sustituye el tablón moderno del barco por un templete portuario de mármol, cedro, bronce y teja. */
 export function templeteBarco(g,tx){
- const mMar=mat('#e4d8c2',tx?.marmol,{roughness:.62}),mMad=mat('#6f4528',tx?.madera,{roughness:.74}),mTej=mat('#aa4d2b',tx?.muro,{roughness:.84}),mOro=mat('#cfa048',null,{roughness:.36,metalness:.55}),mBar=mat('#b3613c',tx?.muro,{roughness:.86});
- const caja=(w,h,d,m,x,y,z)=>{const o=new T.Mesh(new T.BoxGeometry(w,h,d),m);o.position.set(x,y,z);g.add(o);return o};
+ const sub=new T.Group();
+ const mMar=matExt('#c5b3a0',tx?.marmol),mMad=matExt('#6f4528',tx?.madera),mTej=matExt('#a84d2b',tx?.muro),mOro=matExt('#c99a44'),mBar=matExt('#ad5d38',tx?.muro);
+ const caja=(w,h,d,m,x,y,z)=>{const o=new T.Mesh(new T.BoxGeometry(w,h,d),m);o.position.set(x,y,z);sub.add(o);return o};
  caja(4.06,.14,.84,mMar,0,.07,-1.42);caja(3.76,.12,.64,mMar,0,.20,-1.42);
  caja(3.38,2.44,.12,mMad,0,2.04,-1.45);
  caja(3.42,.09,.18,mOro,0,2.94,-1.40);caja(3.42,.09,.18,mOro,0,1.02,-1.40);
@@ -77,28 +111,30 @@ export function templeteBarco(g,tx){
  for(const s of[-1,1]){
   const x=s*1.82;
   caja(.42,.12,.42,mMar,x,.32,-1.40);
-  const col=new T.Mesh(new T.CylinderGeometry(.125,.148,2.92,14),mMar);col.position.set(x,1.84,-1.40);g.add(col);
-  const ani=new T.Mesh(new T.CylinderGeometry(.148,.148,.055,14),mOro);ani.position.set(x,3.26,-1.40);g.add(ani);
-  const cap=new T.Mesh(new T.CylinderGeometry(.21,.135,.16,14),mMar);cap.position.set(x,3.36,-1.40);g.add(cap);
+  const col=new T.Mesh(new T.CylinderGeometry(.125,.148,2.92,14),mMar);col.position.set(x,1.84,-1.40);sub.add(col);
+  const ani=new T.Mesh(new T.CylinderGeometry(.148,.148,.055,14),mOro);ani.position.set(x,3.26,-1.40);sub.add(ani);
+  const cap=new T.Mesh(new T.CylinderGeometry(.21,.135,.16,14),mMar);cap.position.set(x,3.36,-1.40);sub.add(cap);
   caja(.44,.09,.44,mMar,x,3.47,-1.40);
  }
  caja(4.14,.18,.52,mMar,0,3.60,-1.40);
  caja(4.36,.11,.66,mMar,0,3.74,-1.38);
  const sh=new T.Shape();sh.moveTo(-2.12,0);sh.lineTo(2.12,0);sh.lineTo(0,.62);sh.closePath();
- const tim=new T.Mesh(new T.ExtrudeGeometry(sh,{depth:.46,bevelEnabled:false}),mMad);tim.position.set(0,3.79,-1.64);g.add(tim);
+ const tim=new T.Mesh(new T.ExtrudeGeometry(sh,{depth:.46,bevelEnabled:false}),mMad);tim.position.set(0,3.79,-1.64);sub.add(tim);
  for(const s of[-1,1]){
-  const fal=new T.Mesh(new T.BoxGeometry(2.34,.09,.78),mTej);fal.position.set(s*1.08,4.11,-1.38);fal.rotation.z=-s*.286;g.add(fal);
-  const ac=new T.Mesh(new T.ConeGeometry(.09,.24,8),mOro);ac.position.set(s*2.14,3.90,-1.36);g.add(ac);
+  const fal=new T.Mesh(new T.BoxGeometry(2.34,.09,.78),mTej);fal.position.set(s*1.08,4.11,-1.38);fal.rotation.z=-s*.286;sub.add(fal);
+  const ac=new T.Mesh(new T.ConeGeometry(.09,.24,8),mOro);ac.position.set(s*2.14,3.90,-1.36);sub.add(ac);
  }
- const acC=new T.Mesh(new T.ConeGeometry(.12,.32,8),mOro);acC.position.set(0,4.58,-1.36);g.add(acC);
+ const acC=new T.Mesh(new T.ConeGeometry(.12,.32,8),mOro);acC.position.set(0,4.58,-1.36);sub.add(acC);
  // ánforas apoyadas limpiamente junto a la grada (sin morder la esquina)
- const a1=anfora(mBar,.86);a1.position.set(-2.30,0,-1.32);a1.rotation.z=-.06;g.add(a1);
- const a2=anfora(mBar,.72);a2.position.set(2.28,0,-1.36);a2.rotation.z=.08;g.add(a2);
+ const a1=anfora(mBar,.86);a1.position.set(-2.30,0,-1.32);a1.rotation.z=-.06;sub.add(a1);
+ const a2=anfora(mBar,.72);a2.position.set(2.28,0,-1.36);a2.rotation.z=.08;sub.add(a2);
+ fusiona(sub,true);
+ g.add(sub);
 }
 
 /** Detalles vivos en la plaza y el muelle, siempre fuera del paso de ocupa(). */
 export function vidaPlaza(M){
- const tx=M.tx,g=new T.Group(),mMar=mat('#ddd0b8',tx?.marmol,{roughness:.68}),mBar=mat('#b3613c',tx?.muro,{roughness:.86}),mBr=mat('#61442a',null,{roughness:.44,metalness:.58}),mOro=mat('#d1a24a',null,{roughness:.38,metalness:.55}),mCuer=mat('#b89b6a',tx?.muro,{roughness:.92}),mHo1=mat('#4a6436',null,{roughness:.88}),mHo2=mat('#6a7e4f',null,{roughness:.86});
+ const tx=M.tx,g=new T.Group(),mMar=matExt('#c5b3a0',tx?.marmol),mBar=matExt('#a85834',tx?.muro),mBr=matExt('#5a3f26'),mOro=matExt('#c89942'),mCuer=matExt('#b29666',tx?.muro),mHo1=matExt('#455e32'),mHo2=matExt('#607447');
  for(const[x,z]of[[-5.05,12.15],[5.05,12.15],[-9.45,25.2],[9.45,25.2]]){const b=brasero(mBr,mOro);b.position.set(x,0,z);g.add(b)}
  for(const x of[-12.2,-6.0,6.0,12.2]){
   const n=new T.Mesh(new T.CylinderGeometry(.17,.22,.56,12),mMar);n.position.set(x,.28,26.85);g.add(n);
@@ -113,6 +149,7 @@ export function vidaPlaza(M){
   for(const dz of[-.76,.76]){const p=new T.Mesh(new T.BoxGeometry(.54,.44,.16),mMar);p.position.set(bx,.22,bz+dz);g.add(p)}
   const ol=arbustoOlivo(mBar,mHo1,mHo2);ol.position.set(bx,0,bz+1.7);g.add(ol);
  }
+ fusiona(g,true);
  M.e.add(g);return g;
 }
 

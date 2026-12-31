@@ -1,5 +1,5 @@
 // El taller: la plaza con la fachada, el vestíbulo con una puerta por tema y tres salas, la caída (al norte), la isla (al este) y la lucha (al oeste). Medidas, por dónde se anda y dónde está cada mesa. La piedra y la luz las pinta la sala de la biblioteca (biblioteca/sala.js).
-import * as T from 'three';import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';import {sala as pinta,rutas} from '../biblioteca/sala.js';
+import * as T from 'three';import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';import {sala as pinta,rutas} from '../biblioteca/sala.js';import {montaSolYMar,pintaPiedra,limpiaHojas,templaPorticoExterior} from './solmar.js';
 const X=5,Z0=-7.7,Z1=8,SA=-8.15,EZ=.1;export const alt=()=>0;/** a qué distancia deja de andar: el cuerpo aún da medio paso */export const frena=.45;
 /** las salas laterales se dibujan como la del norte y se giran al este (isla) o al oeste (lucha) */const este=(x,z,g=0)=>({x:X+Z0-z,z:EZ+x,g:g-Math.PI/2}),oeste=(x,z,g=0)=>({x:-X-Z0+z,z:EZ-x,g:g+Math.PI/2}),mesas=(a,F,G=(x,z,g)=>({x,z,g}))=>F.flatMap(z=>[G(-a,z,Math.PI/2),G(a,z,-Math.PI/2)]);
 /** x,z: centro de la mesa · g: hacia dónde mira quien se sienta · solo: pantalla grande, sin nadie */
@@ -38,25 +38,23 @@ export const sala=(piedra,obra)=>{const f=pinta(piedra,{obra,alto:alt,agua:false
  return Object.assign(async c=>{const tl=new T.TextureLoader(),tx=(u,r=1)=>tl.loadAsync(u).then(q=>{q.colorSpace=T.SRGBColorSpace;q.wrapS=q.wrapT=T.RepeatWrapping;q.repeat.set(r,r);q.anisotropy=c.aniso;return q});
   const[M,g,t,tMu,tSu,tMa,tMd]=await Promise.all([f(c),new GLTFLoader().loadAsync(obra+'fuera.glb'),tl.loadAsync(obra+'fuera.webp'),tx(piedra+'muro.webp'),tx(piedra+'suelo.webp'),tx(piedra+'marmol.webp'),tx(piedra+'madera.webp')]);
   t.colorSpace=T.SRGBColorSpace;t.flipY=false;t.anisotropy=c.aniso;t.needsUpdate=true;M.tx={muro:tMu,suelo:tSu,marmol:tMa,madera:tMd};M.fuera={};
-  const vFX=(m,esPlaza)=>{m.onBeforeCompile=s=>{s.uniforms.tMu={value:tMu};s.uniforms.tSu={value:tSu};
-    s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 wP,wN;').replace('#include <project_vertex>','#include <project_vertex>\nwP=(modelMatrix*vec4(position,1.)).xyz;wN=mat3(modelMatrix)*normal;');
-    s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 wP,wN;uniform sampler2D tMu,tSu;').replace('#include <map_fragment>',`#include <map_fragment>
-     ${esPlaza?'':'if((abs(wP.x)<4.92&&wP.y<4.66&&wP.z>-2.5&&wP.z<3.95)||(cameraPosition.y<4.5&&abs(wP.x)<2.2&&wP.y<7.1&&wP.z>-5.6&&wP.z<3.95))discard;'}
-     {vec3 N=normalize(wN),aN=abs(N);vec3 w=pow(aN,vec3(4.));w/=max(w.x+w.y+w.z,1e-4);
-      vec3 gX=texture2D(tMu,wP.zy*.30).rgb,gY=texture2D(${esPlaza?'tSu':'tMu'},wP.xz*.28).rgb,gZ=texture2D(tMu,wP.xy*.30).rgb;
-      vec3 gr=gX*w.x+gY*w.y+gZ*w.z;float gl=dot(gr,vec3(.333));
-      float macro=.5+.5*sin(wP.x*.31+sin(wP.z*.23)*1.7)*cos(wP.z*.27+wP.y*.41);
-      float sun=max(dot(N,normalize(vec3(.48,.78,.39))),0.);
-      vec3 luz=mix(vec3(.78,.82,.90),vec3(1.07,.98,.84),.28+.72*sun);
-      ${esPlaza
-        ?`float mu=smoothstep(23.2,27.3,wP.z),pi=smoothstep(14.5,11.4,wP.z),so=1.-.20*mu-.16*pi;
-          vec3 vd=normalize(wP-cameraPosition);float fr=pow(1.-abs(dot(vd,N)),3.);
-          diffuseColor.rgb*=mix(.78,1.14,gl)*mix(.91,1.05,macro)*vec3(.95,.89,.79)*luz*so;
-          diffuseColor.rgb+=vec3(.13,.15,.16)*fr*smoothstep(.5,.9,N.y);`
-        :`float h_=mod(max(wP.y,0.),5.75),pie=smoothstep(0.,1.55,h_);
-          float cor=smoothstep(.45,.95,abs(N.y));
-          diffuseColor.rgb*=mix(.76,1.14,gl)*mix(.90,1.06,macro)*vec3(.95,.89,.79)*luz*mix(.83,1.,pie)*mix(1.,.94,cor);`}}`);
-   };m.customProgramCacheKey=()=>esPlaza?'fuera_plaza':'fuera_alto'};
+  templaPorticoExterior(M);
   const L=[];g.scene.traverse(o=>{if(o.isMesh)L.push(o)});
-  for(const o of L){const v=o.geometry.attributes.color;o.material=new T.MeshBasicMaterial(v?{vertexColors:true,side:2}:{map:t,side:2});if(v)o.material.color.setRGB(3.75*CLARO,3.55*CLARO,3.22*CLARO);else{o.material.color.setScalar(FK*CLARO);vFX(o.material,o.name==='plaza')}M.fuera[o.name]=o}
-  M.e.add(g.scene);return M},f)};
+  for(const o of L){
+   const v=o.geometry.attributes.color;
+   if(v){
+    if(o.name==='hojas')limpiaHojas(o);
+    o.material=new T.MeshLambertMaterial({vertexColors:true,side:2});
+    o.material.color.setRGB(1.45,1.38,1.28);
+    o.castShadow=true;o.receiveShadow=true;
+   }else{
+    const esPlaza=o.name==='plaza';
+    o.material=new T.MeshLambertMaterial({map:t,side:2});
+    pintaPiedra(o.material,tMu,tSu,{esPlaza,recortaHueco:!esPlaza});
+    o.receiveShadow=true;o.castShadow=!esPlaza;
+   }
+   M.fuera[o.name]=o;
+  }
+  M.e.add(g.scene);
+  M.fuera.solmar=montaSolYMar(M);
+  return M},f)};
