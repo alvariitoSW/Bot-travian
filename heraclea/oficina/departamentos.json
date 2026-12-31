@@ -1,0 +1,40 @@
+{
+ "puesto_al_dia": "2026-12-31T21:38:00Z",
+ "movimientos": {
+  "nombre": "Movimientos",
+  "director": "pericles",
+  "mesa": "claude",
+  "trabajo": "Muñeca y hombro",
+  "acuerdo": {
+   "meta": "Que el soldado se mueva como una persona: articulaciones de hueso, peso de verdad y nada que se atraviese. Lo primero, la muñeca y el hombro.",
+   "solo": ["Arreglar lo que ya hayas señalado.", "Probarlo y que lo examine otra IA.", "Pasar a la tarea siguiente mientras algo te espera."],
+   "si": ["Gastar dinero.", "Hacer algo público.", "Lo que no se pueda deshacer.", "La historia.", "Cambiar un aspecto que ya aprobaste."],
+   "freno": "Con dos intentos fallidos se para, y te lo digo aquí."
+  },
+  "contrato": {
+   "vera": "El soldado cae, apoya las manos y se levanta, visto de cerca.",
+   "criterios": ["La muñeca se para donde se para la de una persona y el antebrazo queda recto.", "El hombro sigue redondo al levantar el brazo.", "La axila no hace pliegue ni raja, mirada a medio metro.", "A ciegas gana al de ahora y saca un 7 o más."],
+   "prueba": "Vídeo de antes y ahora, con las mismas tomas. Lo examina a ciegas una IA que no lo haya hecho.",
+   "no": "El golpe y la voltereta no se tocan. Nada entra en el juego sin pasar el examen.",
+   "gasto": "Lo busca ChatGPT. Claude solo gasta al comprobarlo, unos 0,2 M."
+  },
+  "partes": [
+   {"id": "muneca", "t": "La muñeca", "estado": "nota", "foto": "dir-muneca.jpg", "va": "Se para antes y el antebrazo queda recto. Falta que digas si ya parece de hueso."},
+   {"id": "hombro", "t": "El hombro", "estado": "atasco", "intentos": 2, "foto": "dir-hombro.jpg", "va": "Ya lleva una mejora pequeña: está algo más redondo. Después se probaron dos maneras de mejorarlo y las dos lo empeoraban de cerca.", "sale": "ChatGPT busca otra manera.", "encargo": "codex-015"},
+   {"id": "axila", "t": "La axila", "estado": "atasco", "intentos": 2, "foto": "dir-hombro.jpg", "va": "Hace un pliegue al levantar el brazo. Va junto con el hombro.", "sale": "ChatGPT busca otra manera.", "encargo": "codex-015"},
+   {"id": "examen", "t": "El examen a ciegas", "estado": "falta", "va": "Falta para las tres partes. Lo pasará una IA que no lo haya hecho."}
+  ],
+  "ronda": [
+   {"id": "manos", "t": "Las manos", "foto": "dir-manos.jpg", "mira": "¿Se apoyan con peso? ¿Trabajan los dedos?", "falla": ["No pesan", "Dedos tiesos", "Se hunden en el suelo"]},
+   {"id": "muneca", "t": "Las muñecas", "foto": "dir-muneca.jpg", "mira": "¿Parecen de hueso o de goma?", "falla": ["Parecen de goma", "Doblan de más", "Van tiesas"]},
+   {"id": "codos", "t": "Los codos", "foto": "dir-codos.jpg", "mira": "¿Doblan hacia donde deben?", "falla": ["Doblan raro", "Muy afilados", "Van tiesos"]},
+   {"id": "hombro", "t": "Los hombros y las axilas", "foto": "dir-hombro.jpg", "mira": "¿El hombro sigue redondo? ¿Hay pliegues?", "falla": ["Se aplasta", "Pliegue en la axila", "El músculo no se mueve"]},
+   {"id": "cabeza", "t": "La cabeza y el cuello", "foto": "dir-cabeza.jpg", "mira": "¿El cuello sale bien de los hombros?", "falla": ["Cuello rígido", "Cuello corto", "No mira a donde va"]},
+   {"id": "espalda", "t": "La espalda", "foto": "dir-espalda.jpg", "mira": "¿Se curva? ¿Se mueven las escápulas?", "falla": ["Parece una tabla", "Escápulas quietas", "Se dobla de más"]},
+   {"id": "cadera", "t": "La cadera y el pantalón", "foto": "dir-cadera.jpg", "mira": "¿La tela se mueve sola?", "falla": ["Tela pegada", "La tela se atraviesa", "Cadera rígida"]},
+   {"id": "pies", "t": "Las rodillas y los pies", "foto": "dir-pies.jpg", "mira": "¿El pie pisa plano y no resbala?", "falla": ["El pie resbala", "Pisa raro", "Rodillas hacia dentro"]},
+   {"id": "peso", "t": "El peso y el ritmo", "foto": "dir-peso.jpg", "video": "protagonista-huesos.mp4", "mira": "Míralo entero. ¿Pesa? ¿Va a su tiempo?", "falla": ["No pesa", "Muy rápido", "Muy lento"]}
+  ],
+  "encargos": ["codex-015", "antigravity-006", "antigravity-018", "codex-013", "antigravity-001", "antigravity-007", "codex-008", "codex-009"]
+ }
+}

@@ -153,7 +153,7 @@
     {
      "id": "pericles",
      "quien": "Pericles",
-     "oficio": "Dirección",
+     "oficio": "Director de Movimientos",
      "ia": "claude",
      "skill": "nosala-produccion",
      "estado": "espera",
@@ -192,7 +192,8 @@
       "video": "manos-suelo.mp4",
       "foto": "manos-suelo.jpg",
       "pie": "La de hoy y la nueva"
-     }
+     },
+     "departamento": "movimientos"
     },
     {
      "id": "euclides",
@@ -2375,7 +2376,8 @@
     }
    ],
    "visor": "visor-monte/",
-   "entra": "Entrar en el Monte Partido"
+   "entra": "Entrar en el Monte Partido",
+   "entra_en": "monte"
   },
   {
    "id": "barco",

@@ -21,6 +21,9 @@ El dibujo gusta; al convertirlo en un cuerpo que se mueve «se nos va todo el tr
 ## Listón
 Dobla mal 3 % o menos; se atraviesa 1 %; suelo 5 %; mejor que lo de antes y **7 o más** a ciegas. Por debajo no se enseña como terminado.
 
+## Director: la vuelta por el cuerpo
+En El taller, el usuario recorre nueve partes (manos, muñecas, codos, hombros y axilas, cabeza y cuello, espalda, cadera y pantalón, rodillas y pies, peso y ritmo) y dice cuáles fallan. Llega un solo pedido con la lista. Se contesta parte por parte y se actualiza `departamentos.json`. Cómo se trabaja: `nosala-produccion`, «Cómo trabaja un departamento».
+
 ## Cinco preguntas
 ¿De dónde sale la fuerza? ¿Cede lo que carga? ¿Llega algo tarde? ¿Trabajan los dedos? ¿Tarda en recuperarse?
 

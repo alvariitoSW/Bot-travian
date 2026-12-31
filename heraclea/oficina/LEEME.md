@@ -65,3 +65,6 @@ La oficina normal funciona sin informes. Solo en la edición privada, después d
 - Las salas están debajo de las terrazas, con las mismas x y z. `LU.enAlto()` dice si estás arriba; al saltar a otro sitio hay que poner `LU.fija(true|false)`. Una ruta que pueda subir se pide con `LU.porLasPlantas(true)` justo antes.
 - Se sale de una sala a la puerta de su planta. La barra de abajo solo existe con `?barra`, para las pruebas viejas.
 - Prueba: `node prueba/plantas.cjs <carpeta> [fotos]`.
+
+## El director de un departamento (31/12/2026)
+`director.js` pinta el cuaderno y el tablero de quien tenga `departamento` en `estado.json` (hoy, Pericles, de Movimientos). Lee `departamentos.json` (contrato, partes, vuelta por el cuerpo, acuerdo) y `encargos.json`; calcula lo siguiente y los atascos. No llama a Claude. Lo que decide el usuario va a `tablero/dir-<departamento>`; la vuelta sale como un solo pedido en `charla`. Para otro departamento: otra entrada en `departamentos.json` y esa línea en la ficha de su director. Si una parte cambia de estado, se cambia ahí. Prueba: `node prueba/director.cjs <salida>`.
