@@ -1,5 +1,5 @@
 {
- "puesto_al_dia": "2026-12-31T17:45:00Z",
+ "puesto_al_dia": "2026-12-31T18:02:00Z",
  "ias": {
   "antigravity": "Ha empezado con el barco. Los demás van detrás.",
   "codex": "Mira su lista cada hora y sigue sola. No hay que decirle nada."
@@ -200,14 +200,29 @@
  ],
  "cambios": [
   {
-   "cuando": "2026-12-31T17:38:00Z",
+   "cuando": "2026-12-31T18:02:00Z",
    "quien": "Claude",
-   "texto": "La sala de la historia: hablas con uno o con todos a la vez, y lo ves en la pantalla."
+   "texto": "Corregir en el fotograma: paras el vídeo, tocas el brazo y dibujas hacia dónde va. Le llega a quien hace esa parte."
+  },
+  {
+   "cuando": "2026-12-31T18:02:00Z",
+   "quien": "Claude",
+   "texto": "El muerto de guardia y el primer gigante, en sus salas con quien los hace. Y sala nueva: Los monstruos."
+  },
+  {
+   "cuando": "2026-12-31T18:02:00Z",
+   "quien": "Claude",
+   "texto": "Sonido de fondo en la plaza y en cada sala. El altavoz de arriba lo calla."
   },
   {
    "cuando": "2026-12-31T17:40:00Z",
    "quien": "Claude",
    "texto": "Botón «Sí, adelante» en lo que te espera, el prólogo y los náufragos se leen dentro, y la pantalla ya no se tapa al dictar."
+  },
+  {
+   "cuando": "2026-12-31T17:38:00Z",
+   "quien": "Claude",
+   "texto": "La sala de la historia: hablas con uno o con todos a la vez, y lo ves en la pantalla."
   },
   {
    "cuando": "2026-12-31T17:12:00Z",

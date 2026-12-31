@@ -1,0 +1,37 @@
+{
+ "plaza": {
+  "archivo": "plaza.mp3",
+  "volumen": 0.6
+ },
+ "vestibulo": {
+  "archivo": "vestibulo.mp3",
+  "volumen": 0.6
+ },
+ "caida": {
+  "archivo": "caida.mp3",
+  "volumen": 0.6
+ },
+ "isla": {
+  "archivo": "isla.mp3",
+  "volumen": 0.6
+ },
+ "lucha": {
+  "archivo": "lucha.mp3",
+  "volumen": 0.6
+ },
+ "historia": {
+  "archivo": "historia.mp3",
+  "volumen": 0.6
+ },
+ "pasos": [
+  "paso1.mp3",
+  "paso2.mp3",
+  "paso3.mp3",
+  "paso4.mp3"
+ ],
+ "gaviotas": [
+  "gaviota1.mp3",
+  "gaviota2.mp3",
+  "gaviota3.mp3"
+ ]
+}

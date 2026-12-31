@@ -2532,13 +2532,13 @@
    "color": "#c0573f",
    "trabajo": "La lucha",
    "lema": "desde los ojos del soldado",
-   "titulo": "La lid: el combate desde tus ojos",
+   "titulo": "El muerto de guardia y la lid",
    "estado": "nota",
    "desde": "2026-12-31T15:31",
    "sala": "Lucha y armas",
-   "hace": "La pelea entera ya está guardada con el juego. Ahora se termina la del muerto de guardia, desde los ojos.",
-   "falta": "Que lleguen los tres arreglos: el muerto y la noche, de Antigravity, y la guardia, de ChatGPT. Después, jugarla.",
-   "necesita": "Mira la pelea, tócala donde falle, di qué y elige quién lo hace.",
+   "hace": "El muerto de guardia, en borrador. Aquí se pule: para el vídeo, toca el brazo y di cómo lo quieres.",
+   "falta": "Que lleguen el muerto y la noche, de Antigravity, y la guardia, de ChatGPT. Después se junta y se juega.",
+   "necesita": "Para el vídeo donde falle, o ábrelo en 3D, toca la parte del cuerpo y di cómo la quieres. Va a quien hace esa parte.",
    "medios": [
     {
      "video": "l-guardia.mp4",
@@ -3336,13 +3336,13 @@
     {
      "id": "tideo",
      "quien": "Tideo",
-     "oficio": "Junta la lucha",
+     "oficio": "Junta la pelea del muerto",
      "ia": "claude",
      "skill": "nosala-lucha",
-     "estado": "hecho",
+     "estado": "espera",
      "desde": "2026-12-31T15:10",
-     "hace": "Ha juntado las piezas que ganaron su examen. Ya están guardadas con el juego.",
-     "encargo": "Que la pelea entera funcione con todo lo nuevo dentro.",
+     "hace": "La primera pelea ya funciona, en borrador. Hechos la cámara y el dedo; junta lo de los otros cuando llegue.",
+     "encargo": "La cámara, el dedo y que las tres piezas del muerto funcionen juntas.",
      "hecho": [
       {
        "cuando": "2026-12-31T12:00",
@@ -3372,11 +3372,105 @@
       "lisipo",
       "momo"
      ],
-     "falta": "Tu nota, y que digas en qué momento de la historia va.",
+     "falta": "Las piezas de ChatGPT y de Antigravity.",
      "gasto": "",
      "prueba": {
       "foto": "l-duelo-3.jpg",
       "pie": "El duelo"
+     },
+     "para": "claude",
+     "ver": 0,
+     "opina": "Los golpes se leen y las caídas pesan. Lo flojo: en guardia es una estatua de cintura para arriba, y parece un vivo pintado de gris, no un muerto.",
+     "propone": "Empezar por la guardia: que respire mal, que la cabeza le cuelgue y que la espada nunca esté quieta del todo",
+     "decide": [
+      {
+       "id": "guardia-tideo",
+       "pregunta": "¿Hacemos esto? Empezar por la guardia: que respire mal, que la cabeza le cuelgue y que la espada nunca esté quieta del todo.",
+       "corto": "Empezar por la guardia: que respire mal, que la cabeza le cuelgue y que la espada nunca es",
+       "pasa": "Se lo damos a ChatGPT, que lleva la guardia. Gasta algo: antes de empezar te decimos cuánto."
+      }
+     ]
+    },
+    {
+     "id": "guardia-chatgpt",
+     "quien": "ChatGPT",
+     "oficio": "Cómo se mueve en guardia",
+     "ia": "codex",
+     "skill": "nosala-lucha",
+     "estado": "espera",
+     "desde": "2026-12-31T15:52",
+     "hace": "Le toca que el muerto no parezca una estatua mientras te mide. Es lo siguiente de su lista; aún no ha empezado.",
+     "encargo": "En guardia: hombros, codos, muñecas y tronco del muerto. Que el brazo llegue tarde detrás de cada paso y el escudo pese.",
+     "hecho": [
+      {
+       "cuando": "2026-12-31T15:52",
+       "texto": "Se le pide que lo mire también en la pelea del muerto."
+      }
+     ],
+     "probado": [],
+     "llamo": [
+      "momo"
+     ],
+     "falta": "Que empiece. Lo que digas ahora le llega antes de empezar.",
+     "gasto": "",
+     "para": "codex",
+     "ver": 0,
+     "prueba": {
+      "foto": "l-fallo-estatua.jpg",
+      "pie": "El fallo: quieto de cintura para arriba"
+     },
+     "mueve": "."
+    },
+    {
+     "id": "muerto-antigravity",
+     "quien": "Antigravity, el muerto",
+     "oficio": "Cara, ropa y andares",
+     "ia": "antigravity",
+     "skill": "nosala-lucha",
+     "estado": "espera",
+     "desde": "2026-12-31T17:17",
+     "hace": "Le toca que se vea que está muerto: cara, túnica rota y una pierna que arrastra. Ha abierto su copia; todavía no ha entregado nada.",
+     "encargo": "El cuerpo del muerto de guardia: cara, piel, ropa, bronce y cómo anda.",
+     "hecho": [
+      {
+       "cuando": "2026-12-31T17:17",
+       "texto": "Abre su copia de trabajo, aún sin cambios."
+      }
+     ],
+     "probado": [],
+     "llamo": [
+      "momo"
+     ],
+     "falta": "Su primera entrega.",
+     "gasto": "",
+     "para": "antigravity",
+     "ver": 0,
+     "prueba": {
+      "foto": "l-guardia.jpg",
+      "pie": "El muerto, como está en el borrador"
+     },
+     "mueve": "^anda$"
+    },
+    {
+     "id": "noche-antigravity",
+     "quien": "Antigravity, la noche",
+     "oficio": "La noche de la playa",
+     "ia": "antigravity",
+     "skill": "nosala-arte",
+     "estado": "espera",
+     "desde": "2026-12-31T15:52",
+     "hace": "Le toca la luz: de espaldas a la luna no se ve nada. Va detrás del muerto y del barco.",
+     "encargo": "La luz y el sitio de la pelea: luna, sombras, arena y mar.",
+     "hecho": [],
+     "probado": [],
+     "llamo": [],
+     "falta": "Que le llegue el turno.",
+     "gasto": "",
+     "para": "antigravity",
+     "ver": 0,
+     "prueba": {
+      "foto": "l-guardia.jpg",
+      "pie": "La playa, de noche, en el borrador"
      }
     },
     {
@@ -3450,111 +3544,6 @@
      }
     },
     {
-     "id": "eaco",
-     "quien": "Éaco",
-     "oficio": "Los que caen",
-     "ia": "claude",
-     "skill": "nosala-lucha",
-     "estado": "hecho",
-     "desde": "2026-12-31T13:57",
-     "hace": "Caen con su peso: ceden las rodillas y el escudo se va por su lado.",
-     "encargo": "Que un hombre que cae pese.",
-     "hecho": [
-      {
-       "cuando": "2026-12-31T11:18",
-       "texto": "Las caídas se calculan con su peso, con escudo y espada."
-      },
-      {
-       "cuando": "2026-12-31T13:44",
-       "texto": "Segunda vuelta: dos caídas por hombre."
-      },
-      {
-       "cuando": "2026-12-31T13:57",
-       "texto": "Quedan dentro."
-      }
-     ],
-     "probado": [
-      "A ciegas: 6,9 contra 5,3 la de antes."
-     ],
-     "llamo": [],
-     "falta": "El escudo rebota como una tapa.",
-     "gasto": "",
-     "prueba": {
-      "foto": "l-muertes-1.jpg",
-      "pie": "Una de las caídas"
-     }
-    },
-    {
-     "id": "nereo",
-     "quien": "Nereo",
-     "oficio": "El barro y la marea",
-     "ia": "claude",
-     "skill": "nosala-lucha",
-     "estado": "hecho",
-     "desde": "2026-12-31T14:28",
-     "hace": "El barro se bate donde se pelea, y al acabar entra el mar.",
-     "encargo": "Que el suelo recuerde la pelea.",
-     "hecho": [
-      {
-       "cuando": "2026-12-31T12:18",
-       "texto": "Barro batido en vez de huellas amontonadas."
-      },
-      {
-       "cuando": "2026-12-31T13:56",
-       "texto": "La marea sube de verdad."
-      },
-      {
-       "cuando": "2026-12-31T14:28",
-       "texto": "La espuma, con burbujas y a trozos."
-      }
-     ],
-     "probado": [
-      "A ciegas: 7,2 contra 5,2 la de antes. Cuesta un 5 % más de tiempo por imagen, medido sin tarjeta gráfica."
-     ],
-     "llamo": [],
-     "falta": "Las ondas de la arena se cierran como un laberinto.",
-     "gasto": "",
-     "prueba": {
-      "foto": "l-suelo-1.jpg",
-      "pie": "El barro"
-     }
-    },
-    {
-     "id": "lisipo",
-     "quien": "Lisipo",
-     "oficio": "La mano que te levanta",
-     "ia": "claude",
-     "skill": "nosala-lucha",
-     "estado": "hecho",
-     "desde": "2026-12-31T14:50",
-     "hace": "Probó dos manos cogidas por la muñeca. Perdió el examen y se quedó la de antes.",
-     "encargo": "Que se note la fuerza cuando el compañero te levanta.",
-     "hecho": [
-      {
-       "cuando": "2026-12-31T13:24",
-       "texto": "Los dos os cogéis por el antebrazo."
-      },
-      {
-       "cuando": "2026-12-31T14:38",
-       "texto": "Prueba a cogeros por la muñeca con los dedos cerrados."
-      },
-      {
-       "cuando": "2026-12-31T14:50",
-       "texto": "Pierde el examen: vuelve la anterior."
-      }
-     ],
-     "probado": [
-      "A ciegas: 4,5 la nueva contra 6 la de antes. Era un nudo de dedos que tapaba la cara."
-     ],
-     "llamo": [],
-     "falta": "Que se note quién tira.",
-     "gasto": "",
-     "prueba": {
-      "foto": "l-mano-1.jpg",
-      "pie": "La mano que se queda"
-     }
-    },
-    {
      "id": "momo",
      "quien": "Momo",
      "oficio": "Examen a ciegas",
@@ -3590,7 +3579,7 @@
       "Cada examen lo hizo alguien que no había construido la pieza."
      ],
      "llamo": [],
-     "falta": "La pelea entera no se ha examinado a ciegas.",
+     "falta": "Mirará al muerto de guardia cuando esté junto. Aún no lo ha visto.",
      "gasto": "",
      "prueba": {
       "foto": "l-mano-descartada.jpg",
@@ -3614,8 +3603,118 @@
      "llamo": [],
      "falta": "",
      "gasto": ""
+    },
+    {
+     "id": "eaco",
+     "quien": "Éaco",
+     "oficio": "Los que caen",
+     "ia": "claude",
+     "skill": "nosala-lucha",
+     "estado": "hecho",
+     "desde": "2026-12-31T13:57",
+     "hace": "Caen con su peso: ceden las rodillas y el escudo se va por su lado.",
+     "encargo": "Que un hombre que cae pese.",
+     "hecho": [
+      {
+       "cuando": "2026-12-31T11:18",
+       "texto": "Las caídas se calculan con su peso, con escudo y espada."
+      },
+      {
+       "cuando": "2026-12-31T13:44",
+       "texto": "Segunda vuelta: dos caídas por hombre."
+      },
+      {
+       "cuando": "2026-12-31T13:57",
+       "texto": "Quedan dentro."
+      }
+     ],
+     "probado": [
+      "A ciegas: 6,9 contra 5,3 la de antes."
+     ],
+     "llamo": [],
+     "falta": "El escudo rebota como una tapa.",
+     "gasto": "",
+     "prueba": {
+      "foto": "l-muertes-1.jpg",
+      "pie": "Una de las caídas"
+     },
+     "fuera": true
+    },
+    {
+     "id": "nereo",
+     "quien": "Nereo",
+     "oficio": "El barro y la marea",
+     "ia": "claude",
+     "skill": "nosala-lucha",
+     "estado": "hecho",
+     "desde": "2026-12-31T14:28",
+     "hace": "El barro se bate donde se pelea, y al acabar entra el mar.",
+     "encargo": "Que el suelo recuerde la pelea.",
+     "hecho": [
+      {
+       "cuando": "2026-12-31T12:18",
+       "texto": "Barro batido en vez de huellas amontonadas."
+      },
+      {
+       "cuando": "2026-12-31T13:56",
+       "texto": "La marea sube de verdad."
+      },
+      {
+       "cuando": "2026-12-31T14:28",
+       "texto": "La espuma, con burbujas y a trozos."
+      }
+     ],
+     "probado": [
+      "A ciegas: 7,2 contra 5,2 la de antes. Cuesta un 5 % más de tiempo por imagen, medido sin tarjeta gráfica."
+     ],
+     "llamo": [],
+     "falta": "Las ondas de la arena se cierran como un laberinto.",
+     "gasto": "",
+     "prueba": {
+      "foto": "l-suelo-1.jpg",
+      "pie": "El barro"
+     },
+     "fuera": true
+    },
+    {
+     "id": "lisipo",
+     "quien": "Lisipo",
+     "oficio": "La mano que te levanta",
+     "ia": "claude",
+     "skill": "nosala-lucha",
+     "estado": "hecho",
+     "desde": "2026-12-31T14:50",
+     "hace": "Probó dos manos cogidas por la muñeca. Perdió el examen y se quedó la de antes.",
+     "encargo": "Que se note la fuerza cuando el compañero te levanta.",
+     "hecho": [
+      {
+       "cuando": "2026-12-31T13:24",
+       "texto": "Los dos os cogéis por el antebrazo."
+      },
+      {
+       "cuando": "2026-12-31T14:38",
+       "texto": "Prueba a cogeros por la muñeca con los dedos cerrados."
+      },
+      {
+       "cuando": "2026-12-31T14:50",
+       "texto": "Pierde el examen: vuelve la anterior."
+      }
+     ],
+     "probado": [
+      "A ciegas: 4,5 la nueva contra 6 la de antes. Era un nudo de dedos que tapaba la cara."
+     ],
+     "llamo": [],
+     "falta": "Que se note quién tira.",
+     "gasto": "",
+     "prueba": {
+      "foto": "l-mano-1.jpg",
+      "pie": "La mano que se queda"
+     },
+     "fuera": true
     }
-   ]
+   ],
+   "reparte": true,
+   "visor": "visor-guardia/"
   }
  ]
 }
