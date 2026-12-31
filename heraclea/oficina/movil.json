@@ -1,11 +1,17 @@
 {
- "puesto_al_dia": "2026-12-31T17:41:00Z",
+ "puesto_al_dia": "2026-12-31T20:29:00Z",
  "espera": [
   {
-   "id": "taller",
-   "titulo": "El taller y su sala de la historia",
+   "id": "escaleras",
+   "titulo": "El taller con escaleras y puertas",
    "pide": "nota",
-   "desde": "2026-12-31T17:41:00Z"
+   "desde": "2026-12-31T20:11:00Z"
+  },
+  {
+   "id": "muneca",
+   "titulo": "La muñeca corregida",
+   "pide": "nota",
+   "desde": "2026-12-31T20:11:00Z"
   },
   {
    "id": "soldado",
@@ -46,23 +52,23 @@
   {
    "id": "claude",
    "nombre": "Claude",
-   "hace": "El taller y sus encargos",
+   "hace": "El taller y el barco jugable",
    "estado": "trabaja",
-   "desde": "2026-12-31T16:57:00Z"
+   "desde": "2026-12-31T20:11:00Z"
   },
   {
    "id": "chatgpt",
    "nombre": "ChatGPT",
-   "hace": "Las reglas del barco y la guardia",
-   "estado": "espera",
-   "desde": "2026-12-31T17:23:00Z"
+   "hace": "Buscar pelo y tela que se muevan",
+   "estado": "trabaja",
+   "desde": "2026-12-31T19:40:00Z"
   },
   {
    "id": "antigravity",
    "nombre": "Antigravity",
-   "hace": "El agua y el timón del barco",
-   "estado": "trabaja",
-   "desde": "2026-12-31T17:07:00Z"
+   "hace": "Entregado el Monte Partido. Falta arrancar la siguiente",
+   "estado": "espera",
+   "desde": "2026-12-31T19:46:00Z"
   }
  ]
 }
