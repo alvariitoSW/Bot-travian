@@ -1,12 +1,12 @@
 // Capítulo: la noche del Ciego. Las reglas están en ciego.js y el cuerpo en partida.js; aquí, la llegada, las pistas, lo que él dice y cómo acaba.
-import {alt,cl,ss,lp} from './terreno.js';import {partida} from './partida.js';import {SECO} from './aguante.js';import {sigueYendo} from './manos.js';import {tacto} from './palpa.js';import {oido} from './oido.js';import {voces,HABLAN} from './voces.js';import {trapo} from './trapo.js';import {cielos} from './cielo.js';import {Vector3,Quaternion} from 'three';
+import {alt,cl,ss,lp} from './terreno.js';import {partida} from './partida.js';import {SECO} from './aguante.js';import {sigueYendo} from './manos.js';import {alPaso} from './andar.js';import {tacto} from './palpa.js';import {oido} from './oido.js';import {voces,HABLAN} from './voces.js';import {trapo} from './trapo.js';import {cielos} from './cielo.js';import {Vector3,Quaternion} from 'three';
 const {hypot,sin,cos,atan2,PI,abs,min,max,exp}=Math,V=(x=0,y=0,z=0)=>new Vector3(x,y,z);
 /** tormenta: la misma noche con Poseidón encima. Sale cuando el mar te devuelve (una vuelta sí y otra no) o si se pide */
 export async function noche(X,{tormenta=false}={}){const{M,so,E,di,voz,T:T_,vibra,op={}}=X;let oi=null;const TE=tormenta||(E.vueltas||0)%2===1,Q=TE?cielos(M,{suave:X.suave}):null;Q?.pon('tormenta');const P=await partida(M,X.lee,{huella:(...a)=>oi?.huella(...a),cielo:Q});oi=so?oido(so,M,P,Q):null;const tr_=trapo(M,M.HOGUERA[0]+2.7,M.HOGUERA[1]-3.1);
  // si están las voces grabadas, sustituyen a las calculadas
  const VO=await voces(so,X.lee,{ronda:['c_ronda',[0,6,.55,1,.02,8]],quien:['c_quien',[3,6,.55,1,.02,9]],carnero:['c_carnero',[2,6,.55,1,.02,9]],tuno:['c_tuno',[4,6,.55,1,.02,10]],nadie_e:['c_nadie',[3,6,.55,1,.02,10]],nadie:['s_nadie',[-4,3,.8,0,.01,9]]});
  // ---------- la llegada: el árbol y él; después, tú junto al fuego ----------
- const DA=5.2,DB=4.6,mp=V(),mq=new Quaternion();let intro=0,fase='juega',tfin=0,tj=0,pre=-99,ronda=16,porque='',ojo=0,vg=0,sP=false,ap=false,fon=false,baja_=false,uk=0,va=null,sinA=0,cae_=null,r1_=0;
+ const DA=5.2,DB=4.6,mp=V(),mq=new Quaternion();let intro=0,fase='juega',tfin=0,tj=0,pre=-99,ronda=16,porque='',ojo=0,vg=0,sP=false,ap=false,fon=false,baja_=false,/* se ha arrepentido de tirar (manos.js) */quita=false,uk=0,va=null,sinA=0,cae_=null,r1_=0;
  function plano(t){P.luce=t<3.4;const c=M.cam,A=P.N.arco,v=c.aspect<1;mp.copy(c.position);mq.copy(c.quaternion);
   if(t<DA){// primero el arco solo; al decir «Él también», la cámara se vuelve y ahí está
    const k=ss(2.5,4.3,t),g=t*.03,x=A.x+lp((v?-1.05:-.85)+g,1.9,k),z=A.z+lp((v?1.65:1.12)-g,3.1,k),y0=alt(A.x,A.z);c.position.set(x,max(alt(x,z)+.3,y0+lp(.72,1.0,k)),z);const w=lp(0,v?.95:.62,k);c.lookAt(lp(A.x,P.N.c.x,w),y0+lp(.78,2.35,k),lp(A.z,P.N.c.z,w));return}
@@ -51,9 +51,9 @@ export async function noche(X,{tormenta=false}={}){const{M,so,E,di,voz,T:T_,vibr
     if(!P.apunta&&P.kA<.05){const fl=J.arco&&J.flechas>0;P.mano=fl&&(!s.agach||!J.piedras)?'arco':'piedra'}
     if(m.apunta===undefined)m.apunta=ap;
     // a fondo con el pulgar es que quiere irse: baja el brazo sin tirar, y no vuelve a apuntar hasta que levante el dedo
-    fon=m.mueve&&m.corre===2;if(!m.apunta)baja_=false;else if(fon)baja_=true;if(baja_){m.apunta=false;P.apunta=false}
+    fon=m.mueve&&m.corre===2;if(!m.apunta)baja_=false;else if(fon)baja_=true;if(baja_||quita){m.apunta=false;P.apunta=false}
     if(!J.arco&&s.z>43&&!sinA){sinA=1;di('Tu arco sigue en el árbol.',3600)}else if(s.z<36)sinA=0;
-    if(va){const d=hypot(va.x-s.x,va.z-s.z);if(!sigueYendo(va,m,s,dt)||P.mapa||P.apunta)va=null;else if(P.delante(va.k)?.k===va.k){const k=va.k;va=null;P.usa(k)}else if(d<va.R*.5||va.t>1.5&&s.lib===0&&d<va.R)va=null;else if(!P.sit&&!s.c.ges)s.pulgar=null,m={...m,ox:(va.x-s.x)/d,oz:(va.z-s.z)/d,corre:m.mueve&&!!m.corre&&!s.agach&&d>2.4}}if(ap&&!P.apunta&&!P.puedeApuntar())ap=false}
+    if(va){const d=hypot(va.x-s.x,va.z-s.z);if(!sigueYendo(va,m,s,dt)||P.mapa||P.apunta)va=null;else if(P.delante(va.k)?.k===va.k){const k=va.k;va=null;P.usa(k)}else if(d<va.R*.5||va.t>1.5&&s.lib===0&&d<va.R)va=null;else if(!P.sit&&!s.c.ges)m={...m,ox:(va.x-s.x)/d,oz:(va.z-s.z)/d,corre:alPaso(s,m,d-.95)}}if(ap&&!P.apunta&&!P.puedeApuntar())ap=false}
    // mientras se le presenta, está donde tiene que estar: quieto, escuchando, de cara
    if(fase==='intro'&&intro<DA)Object.assign(P.N.c,{x:P.N.arco.x-3.9,z:P.N.arco.z-1.6,g:.86,v:0,acto:'oye',at:.1,clip:'oye'});
    const ev=P.vive(dt,m);
@@ -72,4 +72,6 @@ export async function noche(X,{tormenta=false}={}){const{M,so,E,di,voz,T:T_,vibr
     const o=P.sit==='sentado'?{x:P.s.x,y:alt(P.s.x,P.s.z)+.6,z:P.s.z}:P.delante();if(!o||mide(o.x,o.y,o.z)>.19){/* lo demás, si está cerca, lo mira; y lo duro suena, muy bajo */ta??=tacto({M,s:P.s,so,vol:.6});const p=!P.sit&&!P.apunta&&ta.palpa(px,py,5);if(p)ta.nota(p,!/piedra|madera|arbol/.test(p.que));return null}}
    return P.usa()},doble(){if(fase!=='juega')return;if(P.N.t-pre<6.5&&P.N.c.hp>0){P.nadie();vibra(10);pre=-99}else if(P.silba())vibra(10)},
   abajo(){if(fase==='juega')P.mapa?P.saca(false):P.baja()},arriba(){if(fase==='juega'&&!P.mapa)P.s.sube()||P.saca(true)},agacha(){if(fase==='juega')P.escalon()},tumba(){if(fase==='juega')P.tumba()},tablilla(){if(fase==='juega')P.saca()},
-  mantiene(v){P.urge=false;if(fase!=='juega'||P.mapa||!v||fon)return ap=false;ap=P.puedeApuntar();return ap||(P.urge=P.podra())&&'espera'},tira(){tr_.fuera();oi?.tira();so?.R?.grillos?.(0,.3)},cielo:Q};const C_=P.cam;let ta=null;return Y}
+  arrepiente(v){if(fase!=='juega'||!ap&&!P.apunta&&!P.urge&&!quita)return false;quita=v;if(v)P.apunta=P.urge=false;return true},
+  /** el segundo de dos toques: era silbar. Si el primero iba a coger una piedra y aún no la tiene, la deja */deshace(k){if(fase!=='juega')return false;if(k==='piedra'&&P.coge?.k==='piedra'&&P.coge.a.ya<0){P.coge=null;P.s.c.suelta();P.s.toma=null;return true}if((k==='va'||k==='piedra')&&(va?.k==='piedra'||P.va?.k==='piedra')){va=P.va=null;return true}return false},
+  mantiene(v){P.urge=false;if(v)quita=false;if(fase!=='juega'||P.mapa||!v||fon)return ap=false;ap=P.puedeApuntar();return ap||(P.urge=P.podra())&&'espera'},tira(){tr_.fuera();oi?.tira();so?.R?.grillos?.(0,.3)},cielo:Q};const C_=P.cam;let ta=null;return Y}
