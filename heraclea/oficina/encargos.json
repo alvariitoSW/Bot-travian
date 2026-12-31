@@ -1,5 +1,5 @@
 {
- "puesto_al_dia": "2026-12-31T17:38:00Z",
+ "puesto_al_dia": "2026-12-31T17:45:00Z",
  "ias": {
   "antigravity": "Ha empezado con el barco. Los demás van detrás.",
   "codex": "Mira su lista cada hora y sigue sola. No hay que decirle nada."
@@ -32,12 +32,21 @@
    "turno": 2
   },
   {
+   "id": "antigravity-014",
+   "ia": "antigravity",
+   "titulo": "Sol y mar de verdad en la ciudad",
+   "estado": "cola",
+   "turno": 3,
+   "va": "Un mar que se mueve y brilla, sol de tarde con sombras, y el barco del muelle mejor hecho.",
+   "cuando": "2026-12-31T17:45:00Z"
+  },
+  {
    "id": "antigravity-013",
    "ia": "antigravity",
    "titulo": "El Monte Partido, segunda vuelta",
    "estado": "cola",
    "va": "La primera vuelta no se ha puesto: en tres de seis fotos gustó más la de antes. Los muros rotos parecían toboganes.",
-   "turno": 3,
+   "turno": 4,
    "foto": "i-monte-1.jpg"
   },
   {
@@ -46,7 +55,7 @@
    "titulo": "Una caída con física, de prueba",
    "estado": "cola",
    "va": "Probar si una herramienta nueva hace que el cuerpo caiga mejor.",
-   "turno": 4
+   "turno": 5
   },
   {
    "id": "antigravity-001",
@@ -54,7 +63,7 @@
    "titulo": "Manos y pies que tocan la pared al escalar",
    "estado": "cola",
    "va": "Que no floten ni se hundan en la roca.",
-   "turno": 5
+   "turno": 6
   },
   {
    "id": "antigravity-007",
@@ -62,7 +71,7 @@
    "titulo": "La capa, enrollada bajo el zurrón",
    "estado": "cola",
    "va": "Como elegiste, enrollada y atada.",
-   "turno": 6
+   "turno": 7
   },
   {
    "id": "antigravity-011",
@@ -70,7 +79,7 @@
    "titulo": "El Cíclope, que gire andando",
    "estado": "cola",
    "va": "Que se mueva en curva y no como un tren.",
-   "turno": 7
+   "turno": 8
   },
   {
    "id": "antigravity-005",
