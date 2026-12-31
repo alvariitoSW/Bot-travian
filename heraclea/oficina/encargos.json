@@ -15,6 +15,15 @@
    "cuando": "2026-12-31T18:27:00Z"
   },
   {
+   "id": "antigravity-016",
+   "ia": "antigravity",
+   "titulo": "El muerto de guardia, segunda vuelta",
+   "estado": "cola",
+   "turno": 3,
+   "va": "Los jirones parecen de cartón y la sal, manchas pegadas.",
+   "cuando": "2026-12-31T18:40:00Z"
+  },
+  {
    "id": "antigravity-012",
    "ia": "antigravity",
    "titulo": "El barco: el agua que choca y el timón",
@@ -26,8 +35,8 @@
    "id": "antigravity-010",
    "ia": "antigravity",
    "titulo": "El muerto de guardia, que parezca muerto",
-   "estado": "vuelta",
-   "va": "Ya está puesto en la sala de la lucha. Otra vuelta: los jirones parecen de cartón y la sal, manchas pegadas.",
+   "estado": "puesto",
+   "va": "Está puesto en la sala de la lucha.",
    "foto": "l-guardia.jpg",
    "cuando": "2026-12-31T18:40:00Z"
   },
@@ -44,7 +53,7 @@
    "ia": "antigravity",
    "titulo": "La playa de noche de esa pelea",
    "estado": "cola",
-   "va": "De espaldas a la luna no se ve nada. Que se vean siempre las manos y la hoja.",
+   "va": "Lo que más pesa ahora: al caer, el muerto se funde con la noche y casi no se ve.",
    "turno": 1
   },
   {
@@ -53,7 +62,7 @@
    "titulo": "El Monte Partido, segunda vuelta",
    "estado": "cola",
    "va": "La primera vuelta no se ha puesto: en tres de seis fotos gustó más la de antes. Los muros rotos parecían toboganes.",
-   "turno": 3,
+   "turno": 4,
    "foto": "i-monte-1.jpg"
   },
   {
@@ -62,7 +71,7 @@
    "titulo": "Una caída con física, de prueba",
    "estado": "cola",
    "va": "Probar si una herramienta nueva hace que el cuerpo caiga mejor.",
-   "turno": 4
+   "turno": 5
   },
   {
    "id": "antigravity-001",
@@ -70,7 +79,7 @@
    "titulo": "Manos y pies que tocan la pared al escalar",
    "estado": "cola",
    "va": "Que no floten ni se hundan en la roca.",
-   "turno": 5
+   "turno": 6
   },
   {
    "id": "antigravity-007",
@@ -78,7 +87,7 @@
    "titulo": "La capa, enrollada bajo el zurrón",
    "estado": "cola",
    "va": "Como elegiste, enrollada y atada.",
-   "turno": 6
+   "turno": 7
   },
   {
    "id": "antigravity-011",
@@ -86,7 +95,7 @@
    "titulo": "El Cíclope, que gire andando",
    "estado": "cola",
    "va": "Que se mueva en curva y no como un tren.",
-   "turno": 7
+   "turno": 8
   },
   {
    "id": "antigravity-005",
@@ -135,8 +144,8 @@
    "id": "codex-004",
    "ia": "codex",
    "titulo": "El enemigo en guardia, que no sea una estatua",
-   "estado": "vuelta",
-   "va": "Ya está puesta en la sala de la lucha. Otra vuelta: las piernas cambian poco y el codo derecho parece partido por detrás.",
+   "estado": "puesto",
+   "va": "Está puesta en la sala de la lucha.",
    "cuando": "2026-12-31T18:40:00Z"
   },
   {
@@ -164,12 +173,21 @@
    "turno": 2
   },
   {
+   "id": "codex-012",
+   "ia": "codex",
+   "titulo": "El enemigo en guardia, segunda vuelta",
+   "estado": "cola",
+   "turno": 3,
+   "va": "El codo derecho parece partido por detrás, la mano no agarra el escudo y las piernas cambian poco.",
+   "cuando": "2026-12-31T18:40:00Z"
+  },
+  {
    "id": "codex-009",
    "ia": "codex",
    "titulo": "Los rizos del soldado",
    "estado": "cola",
    "va": "Cómo ponerle un pelo que no parezca un casco.",
-   "turno": 3
+   "turno": 4
   },
   {
    "id": "codex-007",
@@ -177,7 +195,7 @@
    "titulo": "Las frases que salen en pantalla",
    "estado": "cola",
    "va": "Que se entiendan a la primera.",
-   "turno": 4
+   "turno": 5
   },
   {
    "id": "codex-001",
