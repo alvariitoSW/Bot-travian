@@ -5,7 +5,7 @@
 //   J.toque() → true si ha servido (subirse) · J.baja() → true si va montado · J.silba() · J.puede → 'sube' cuando está a mano
 // Las teclas no se miran aquí. Nada de esto conoce capítulos ni partida.
 import {J as H,PA,qmul,qinv,qnor,qrot,qde,slerp} from './cuerpo.js';import {alt as suelo,cl,ss,lp} from './terreno.js';import {Vector3} from 'three';
-const {sin,cos,min,max,abs,hypot,exp,sqrt,PI,atan2}=Math,ang=a=>{a=(a+PI)%(2*PI);return a<0?a+PI:a-PI},N=v=>{const l=hypot(...v)||1;return v.map(a=>a/l)},R=(a,b)=>a.map((v,i)=>v-b[i]),E=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+const {sin,cos,min,max,abs,hypot,exp,sqrt,PI,atan2,random}=Math,ang=a=>{a=(a+PI)%(2*PI);return a<0?a+PI:a-PI},N=v=>{const l=hypot(...v)||1;return v.map(a=>a/l)},R=(a,b)=>a.map((v,i)=>v-b[i]),E=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
 /** velocidades de Janto, en m/s: paso, trote, galope y carrera */
 export const AIRES={anda:1.35,trota:3.1,galopa:4.7,corre:9.6};
 const LOMO=[0,1.478,-.08],ANCHO=.285,CADERA=.125;   // dónde se sienta, medio grueso del costillar y altura de la cadera sobre el lomo
@@ -56,29 +56,32 @@ export function crea({M,b,s,cu,cam,so=null,mirado=()=>9,ob=M.ob,al=M.alt||suelo}
   let d=ru===null?0:ang(ru-h.g);const v0=h.v;
   if(vo>0){// mira por delante, y rodea lo que haya
    const L=1.25+v0*.55,k=[0,.28,-.28,.56,-.56,.9,-.9,1.3,-1.3];let ok=null;const g0=h.g+cl(d,-.7,.7);for(const e of k){const a=g0+e*(plan||1);let bien=true;for(let q=1.1;q<=L&&bien;q+=.45)bien=libre(h.x+sin(a)*q,h.z+cos(a)*q);if(bien){ok=e*(plan||1);break}}
-   if(ok===null){vo=0;brusco=true;if(ru!==null&&abs(d)>.5&&v0<.4)vo=.45}else{if(ok){plan=Math.sign(ok);d=cl(ang(g0+ok-h.g),-1.6,1.6);vo=min(vo,4.7)}else plan=0}
+   if(ok===null){h.nego=(h.nego||0)+dt;vo=0;brusco=true;if(ru!==null&&abs(d)>.5&&v0<.4)vo=.45}else{if(ok){plan=Math.sign(ok);d=cl(ang(g0+ok-h.g),-1.6,1.6);vo=min(vo,4.7)}else{plan=0;h.nego=0}}
    // cuesta arriba le cuesta; cuesta abajo se guarda
    const cu_=(al(h.x+sin(h.g)*1.2,h.z+cos(h.g)*1.2)-al(h.x-sin(h.g)*.8,h.z-cos(h.g)*.8))/2;vo*=1-cl(cu_>0?cu_*.85:-cu_*.7,0,.5);
    // para girar mucho hay que ir despacio
    vo*=1-.60*ss(.6,2.3,abs(d));if(abs(d)>2.2&&v0>2.6)vo=min(vo,1.3)}
-  const wm=min(1.7,7.2/max(v0,1)),wo=cl(d*2.6,-wm,wm)*ss(-.05,.5,v0);h.w+=(wo-h.w)*(1-exp(-dt*(v0>4?4.2:5.5)));
-  const sube=v0<1.3?1.9:v0<4.6?2.5:2.1,baja_=brusco?6:v0>5?3.6:2.8;h.v=vo>v0?min(vo,v0+sube*dt):max(vo,v0-baja_*dt);h.ac+=((h.v-v0)/max(dt,1e-3)-h.ac)*(1-exp(-dt*6));
-  // pararse: llega al paso, espera la pisada buena y se planta sin resbalar
-  if(vo<.05&&h.v<AIRES.anda&&v0>.9){h.v=AIRES.anda;const f=b.fase??0,q=A.anda.frena/A.anda.n;if((f-q+1)%1<.25&&(h.f0-q+1)%1>.75||brusco&&!libre(h.x+sin(h.g)*1.35,h.z+cos(h.g)*1.35)){if(libre(h.x+sin(h.g)*1.5,h.z+cos(h.g)*1.5))h.fr=0;else h.v=0}}h.f0=b.fase??0;
+  // para volverse no hace falta avanzar: da la vuelta sobre los pies, paso a paso
+  if(vo>0&&v0<1&&abs(d)>1.05)vo=min(vo,.32);
+  const wm=min(1.55,7.2/max(v0,1)),wo=cl(d*2.4,-wm,wm)*(vo>0?1:ss(.2,1,v0));h.wa=(h.wa||0)+((wo-h.w)*(v0>4?18:15)-(h.wa||0)*(v0>4?7.5:6.5))*dt;h.w+=h.wa*dt;
+  const sube=v0<1.3?1.7:v0<4.6?2.7:2.2,baja_=brusco?6:v0>5?3.6:v0>1.6?2.6:1.55,aq=cl((vo-v0)*3.2,-baja_,sube);/* la fuerza no llega de golpe: primero se inclina, luego anda */h.fz=(h.fz||0)+(aq-(h.fz||0))*(1-exp(-dt*(aq*(h.fz||0)<0?16:brusco?14:6.5)));h.v=max(0,v0+h.fz*dt);if(vo===0&&h.v<.06&&h.fz<=0)h.v=h.fz=0;h.ac+=((h.v-v0)/max(dt,1e-3)-h.ac)*(1-exp(-dt*6));
+  if(!b.cuatro){// pararse: llega al paso, espera la pisada buena y se planta sin resbalar
+  if(vo<.05&&h.v<AIRES.anda&&v0>.9){h.v=AIRES.anda;const f=b.fase??0,q=A.anda.frena/A.anda.n;if((f-q+1)%1<.25&&(h.f0-q+1)%1>.75||brusco&&!libre(h.x+sin(h.g)*1.35,h.z+cos(h.g)*1.35)){if(libre(h.x+sin(h.g)*1.5,h.z+cos(h.g)*1.5))h.fr=0;else h.v=0}}h.f0=b.fase??0}
   h.g=ang(h.g+h.w*dt);const nx=h.x+sin(h.g)*h.v*dt,nz=h.z+cos(h.g)*h.v*dt;if(libre(nx+sin(h.g)*.95,nz+cos(h.g)*.95)||!libre(h.x+sin(h.g)*.95,h.z+cos(h.g)*.95)&&vo>0&&!brusco){h.x=nx;h.z=nz}else h.v=0;
   // el aire que toca, con un poco de pereza para no ir y venir
   const v=h.v,a=h.clip;h.clip=v<.12?'quieta':a==='corre'?v>5.9?'corre':v>3.5?'galopa':'trota':a==='galopa'?v>6.7?'corre':v>3.6?'galopa':v>1.9?'trota':'anda':a==='trota'?v>4.1?'galopa':v>1.75?'trota':'anda':v>2.05?'trota':'anda'}
  // ---- pisadas ----
- const CAS={DI:'casco_L',DD:'casco_R',TI:'casco2_L',TD:'casco2_R'};let fa=0;const pisa=()=>{const a=A[h.clip],f=b.fase??0;if(so&&a.pisa&&h.v>.1&&!h.ges)for(const k in CAS)for(const n of a.pisa[k]||[]){const q=n/a.n,e=(f-fa+1)%1;if((q-fa+1)%1<=e&&e<.5){b.donde(CAS[k],null,v2);so.pon('patas',{x:v2.x,y:v2.y,z:v2.z,vol:lp(.28,.8,ss(1,8,h.v)),tono:lp(1.12,.95,ss(1,8,h.v))*(k[0]==='T'?.95:1.04)})}}fa=f};
+ const CAS={DI:'casco_L',DD:'casco_R',TI:'casco2_L',TD:'casco2_R'};let fa=0;const pisa=()=>{if(b.cuatro){if(so)for(const q of b.pisan)so.pon('patas',{x:q.x,y:q.y,z:q.z,vol:.24+.52*q.f,tono:lp(1.12,.95,q.f)*(q.p[0]==='T'?.95:1.04)});return}const a=A[h.clip],f=b.fase??0;if(so&&a.pisa&&h.v>.1&&!h.ges)for(const k in CAS)for(const n of a.pisa[k]||[]){const q=n/a.n,e=(f-fa+1)%1;if((q-fa+1)%1<=e&&e<.5){b.donde(CAS[k],null,v2);so.pon('patas',{x:v2.x,y:v2.y,z:v2.z,vol:lp(.28,.8,ss(1,8,h.v)),tono:lp(1.12,.95,ss(1,8,h.v))*(k[0]==='T'?.95:1.04)})}}fa=f};
  // ---- a su aire: te mira, pasta, se sacude; si le silbas, viene ----
  const solo=dt=>{h.t+=dt;if(h.manda&&h.manda(dt,anda))return;const dx=s.x-h.x,dz=s.z-h.z,d=hypot(dx,dz);
-  if(h.est==='viene'){if(h.t<h.oye){anda(dt,0,null);return}const e=max(0,d-2.1);if(d<2.5||h.t>40){h.est='suelto';h.t=0;h.q=9;anda(dt,0,null);return}// llega de lado, no de cara
+  if(h.est==='viene'){if(h.t<h.oye){anda(dt,0,null);return}const e=max(0,d-2.1);if(d<2.5||h.t>40){h.est='suelto';h.t=0;h.q=9;h.llega?.();anda(dt,0,null);return}// llega de lado, no de cara
    const a=atan2(dx,dz),l=min(1,.9/d)*(ang(h.g-a)>0?1:-1);anda(dt,e>20?9.2:e>8?4.7:e>3?3.1:1.35,a+l*(d>4?1:.6));return}
+  if(h.genio){h.genio(dt,anda);return}
   if(h.v>.05||h.fr!==null||h.ges){anda(dt,0,null);if(!h.ges)h.t=0;return}
   h.clip=h.pas?'pasta':'quieta';if(h.pas&&d<3.2){h.pas=false;h.t=0;h.q=8}if(h.t>h.q){h.t=0;if(h.pas||d<4){h.pas=false;h.q=6+5*Math.random();if(Math.random()<.35)gesto('sacude')}else{h.pas=true;h.q=11+9*Math.random()}}};
  // ---- lo que ve el que mira: la cabeza de Janto va a donde vas, o a ti ----
  const dibuja=dt=>{if(b.vi){if(yo==='monta'){const a=h.g+cl(h.w*.9,-.8,.8);ojo.set(h.x+sin(a)*9,al(h.x,h.z)+1.7,h.z+cos(a)*9);b.vi.mira=abs(h.w)>.12?ojo:null}else if(h.ojo!==undefined)b.vi.mira=h.ojo;else{const d=hypot(s.x-h.x,s.z-h.z);b.vi.mira=!h.pas&&d<16&&d>.9&&yo==='pie'?ojo.set(s.x,s.y+1.55,s.z):null}}
-  b.pon(dt,h.clip,{x:h.x,z:h.z,y:al(h.x,h.z),g:h.g,v:h.v,funde:h.funde??(h.clip==='frena'?.12:h.ges?.2:h.v>3?.34:.28)});pisa()};
+  b.pon(dt,h.clip,{x:h.x,z:h.z,y:al(h.x,h.z),g:h.g,v:h.v,funde:h.funde??(b.cuatro?undefined:h.clip==='frena'?.12:h.ges?.2:h.v>3?.34:.28)});pisa()};
  // pasa de una postura a otra sin salto: guarda la de antes y la deja apagarse
  const guarda=(T=.24)=>{La.set(c.L);Pa=[c.x,c.ys+c.oy,c.z,c.ox,c.oz,c.g];mez=1;TM=T},mezcla=dt=>{if(mez<=0)return;mez=max(0,mez-dt/TM);const k=mez*mez*(3-2*mez);for(let j=0;j<La.length;j+=4)slerp(c.L,j,c.L,j,La,j,k);const y=c.ys+c.oy,ny=lp(y,Pa[1],k);c.x=lp(c.x,Pa[0],k);c.z=lp(c.z,Pa[2],k);c.ox=lp(c.ox,Pa[3],k);c.oz=lp(c.oz,Pa[4],k);c.g=c.g+ang(Pa[5]-c.g)*k;suelto(c,c.ys+ny-y)};
  const viste=(dt,p)=>{c.g=c.sg=h.g;mezcla(dt);s.x=c.x;s.z=c.z;s.g=h.g;s.y=p[1]-1.0;s.v=h.v;/* de bruces en el lomo, la capa se queda en la espalda y él le quita el viento */const sa=yo==='sube'||yo==='baja';c.echado=sa?1:0;c.sinEscudo=true;if(sa&&c.vie)c.vie=[c.vie[0]*.15,c.vie[1]*.15];s.tela?.paso(dt,c);cu.viste(c,s.tela)};
@@ -109,7 +112,10 @@ export function crea({M,b,s,cu,cam,so=null,mirado=()=>9,ob=M.ob,al=M.alt||suelo}
    if(yo==='sube'){ty+=dt;h.v=0;h.clip='quieta';dibuja(dt);jinete(dt,min(1,ty/T_SUBE));if(ty>=T_SUBE){guarda(.22);yo='monta';ty=0;pide=0;frenaYa=false}camara(dt);return true}
    if(yo==='monta'){let vo=0,ru=null,br=false;const g=v?atan2(m.ox,m.oz):0;
     if(v&&!frenaYa){pide+=dt;const d=ang(g-h.g),c_=+m.corre||0;ru=g;vo=c_===2?AIRES.corre:c_?lp(AIRES.galopa,7.4,ss(1.6,4,pide)):pide>.8||h.v>2?AIRES.trota:AIRES.anda;if(abs(d)>2.35&&h.v>1.5){vo=0;ru=null;br=true}}else pide=0;
-    anda(dt,vo,ru,br||frenaYa);dibuja(dt);jinete(dt);if(frenaYa&&h.v<.05&&h.fr===null){frenaYa=false;for(const l of[1,-1]){const[x,z]=mun(.75*l,0);lado=l;if(!o0.call(ob,x,z,.3)&&!ob.fuera?.(x,z))break}yo='baja';ty=0}camara(dt);return true}
+    // si le pides ir donde no se puede, clava las manos y te lo dice; y si te quedas mirando el paisaje, él come
+    if((h.nego||0)>.45&&h.v<.3&&!(h.nego_>0)){h.nego_=5;h.nego=0;gesto(random()<.5?'resopla':'sacude');so?.pon('resopla',{x:h.x,y:al(h.x,h.z)+1.6,z:h.z,vol:.7})}h.nego_=max(0,(h.nego_||0)-dt);
+    if(h.ges&&v&&h.ges.t>.5&&!(h.nego_>4.2))h.ges=null;h.ocio=v||frenaYa?0:(h.ocio||0)+dt;
+    anda(dt,vo,ru,br||frenaYa);if(h.ocio>9&&h.v<.05&&!h.ges)h.clip=h.ocio%26<17?'pasta':'quieta';dibuja(dt);jinete(dt);if(frenaYa&&h.v<.05&&h.fr===null){frenaYa=false;for(const l of[1,-1]){const[x,z]=mun(.75*l,0);lado=l;if(!o0.call(ob,x,z,.3)&&!ob.fuera?.(x,z))break}yo='baja';ty=0}camara(dt);return true}
    // bajar: lo mismo al revés, más deprisa, y cae con las rodillas
    ty+=dt;h.v=0;h.clip='quieta';dibuja(dt);jinete(dt,1-min(1,ty/T_BAJA));camara(dt);if(ty>=T_BAJA){const L=c.L.slice(),q=[c.x+c.ox*cos(h.g)+c.oz*sin(h.g),c.ys+c.oy,c.z-c.ox*sin(h.g)+c.oz*cos(h.g)];const te=s.tela?.olvida;if(s.tela)s.tela.olvida=()=>{};s.pon(q[0],q[2],h.g);if(s.tela)s.tela.olvida=te;yo='pie';h.t=0;h.q=7;h.est='suelto';La.set(L);Pa=[q[0],q[1],q[2],0,0,h.g];mez=1;TM=.30;if(cu.mano)cu.mano.L=cu.mano.R={agarra:0,abierta:.4};M.cam.fov=api.fov??M.cam.fov;M.cam.updateProjectionMatrix();cam.y=api.y+lp(1.42,2.08,api.k)}return true},
   /** justo después de s.paso y antes de vestir al soldado, los primeros tres décimos tras bajarse */

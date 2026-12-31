@@ -14,8 +14,8 @@ async function abre_(lee,nombre){const ind=JSON.parse(new TextDecoder().decode(a
   if(g.q!==undefined)G.setAttribute('aQ',new T.BufferAttribute(new Uint8Array(bin,g.q,n*4),4,true));
   if(g.si!==undefined){G.setAttribute('aI',new T.BufferAttribute(new Uint8Array(bin,g.si,n*4),4));G.setAttribute('aW',new T.BufferAttribute(new Uint8Array(bin,g.sw,n*4),4,true))}
   G.setIndex(new T.BufferAttribute(n<65536?new Uint16Array(bin,g.i,g.t*3):new Uint32Array(bin,g.i,g.t*3),1));return G};
- const nh=ind.huesos.length,clips={};let filas=0;for(const[k,a]of Object.entries(ind.a)){const M=new Float32Array(a.n*nh*12),s=new Uint16Array(bin,a.k,M.length);for(let i=0;i<M.length;i++)M[i]=h2(s[i]);const c=clips[k]={n:a.n,fps:a.fps,v:a.v,M,fila:filas,dur:a.n/a.fps,perfil:a.perfil};filas+=a.n;
+ const nh=ind.huesos.length,clips={};let filas=0;for(const[k,a]of Object.entries(ind.a)){/* los que se mueven en vivo (cuatro.js) no traen posturas, sino números */if(a.k===undefined){const c=clips[k]={n:a.n,fps:a.fps,v:a.v,fila:0,dur:a.n/a.fps};if(a.par!==undefined)c.par=Float32Array.from(new Uint16Array(bin,a.par,a.n*ind.par.campos.length),h2);continue}const M=new Float32Array(a.n*nh*12),s=new Uint16Array(bin,a.k,M.length);for(let i=0;i<M.length;i++)M[i]=h2(s[i]);const c=clips[k]={n:a.n,fps:a.fps,v:a.v,M,fila:filas,dur:a.n/a.fps,perfil:a.perfil};filas+=a.n;
   if(a.capa){const nv=ind.CW*ind.FR,q=new Uint16Array(bin,a.capa.p,a.capa.n*nv*3),P=new Float32Array(q.length);for(let i=0;i<q.length;i++)P[i]=q[i]*a.capa.e[i%3]+a.capa.mi[i%3];c.capa={n:a.capa.n,P,C:new Uint8Array(bin,a.capa.c,a.capa.n*nv)}}}
  // todos los movimientos en una textura: tres casillas por hueso, una fila por cuadro
- const A=new Float32Array(nh*3*filas*4);for(const c of Object.values(clips))A.set(c.M,c.fila*nh*12);const tMov=new T.DataTexture(A,nh*3,filas,T.RGBAFormat,T.FloatType);tMov.needsUpdate=true;
+ filas=Math.max(1,filas);const A=new Float32Array(nh*3*filas*4);for(const c of Object.values(clips))if(c.M)A.set(c.M,c.fila*nh*12);const tMov=new T.DataTexture(A,nh*3,filas,T.RGBAFormat,T.FloatType);tMov.needsUpdate=true;
  return{ind,geo,nh,clips,tMov,hueso:n=>ind.huesos.indexOf(n)}}

@@ -47,7 +47,7 @@ export function trato({M,b,s,cu,cam,J,so=null,agua=null,polvo=null,dice=()=>{},m
   // cuerda de nudos: cae, se arrastra y tira
   const l=LC/NC,D=dt/n;for(let q=0;q<n;q++){for(let i=1;i<NC;i++){const p=cab_[i],v=cav[i];a3.subVectors(p,v).multiplyScalar(.985);v.copy(p);p.add(a3);p.y-=9.8*D*D}for(let it=0;it<9;it++){cab_[0].copy(bajo);f.copy(a2);for(let i=0;i<NC;i++){const a=cab_[i],b_=cab_[i+1];a3.subVectors(b_,a);const d=a3.length()||1e-5;if(d<l)continue;const e=(d-l)/d;a3.multiplyScalar(e);if(i===0)b_.sub(a3);else if(i===NC-1)a.add(a3);else{a.addScaledVector(a3,.5);b_.addScaledVector(a3,-.5)}}/* no se dobla en esquina */for(let i=1;i<NC;i++){const a=cab_[i-1],b_=cab_[i+1];a3.addVectors(a,b_).multiplyScalar(.5).sub(cab_[i]).multiplyScalar(.10);cab_[i].add(a3)}}for(let i=1;i<NC;i++){const y=al(cab_[i].x,cab_[i].z)+.035;if(cab_[i].y<y)cab_[i].y=y}}cabo.pon(suav(cab_,false,3))};
  // ---- cuánto se fía. No sube por repetir lo mismo ----
- const hecho={};let CF=conf;const suma=(q,k)=>{const n=hecho[q]=(hecho[q]||0)+1;CF=min(4,CF+k/n)};
+ const hecho={};let CF=conf;const suma=(q,k)=>{h.trato?.(q);const n=hecho[q]=(hecho[q]||0)+1;CF=min(4,CF+k/n)};
  // ---- lo que está pasando entre los dos ----
  let est=null,te=0,me=null,pide_=null,fa=0,la=0,nM=0,ult='',cd=0,quieto=0,plT=0,plE=0;
  const mirarA=(p,f=1)=>{s.mira=atan2(p.x-s.x,p.z-s.z);s.alto=-atan2(p.y-s.y-1.55,hypot(p.x-s.x,p.z-s.z))*f};
@@ -58,9 +58,11 @@ export function trato({M,b,s,cu,cam,J,so=null,agua=null,polvo=null,dice=()=>{},m
  const gesto=(n,x)=>{h.ges=null;h.pas=false;J.gesto(n,x);b.pistas.length&&0},sost=n=>{h.ges=null;h.pas=false;h.fijo=n};
  const acaba=()=>{const est0=est;est=null;te=0;h.funde=undefined;const mi=est0==='mira';suelta('L');suelta('R');cue.e=cue.g=cue.ca=0;s.encara=undefined;s.atras=false;s.brio=1;h.fijo=null;h.ojo=undefined;dedo('L',0,.35);dedo('R',0,.35);hie.visible=false;foc=0;cd=.4;if(!mi){h.t=0;h.q=6}};
  // él, mientras: quieto donde está, con el gesto que toque
- h.manda=(dt,anda)=>{if(D.est&&D.est!=='nada')return D.lleva(dt,anda);if(est){if(h.ges){anda(dt,0,null);return true}if(h.v>.05||h.fr!==null){anda(dt,0,null);return true}h.clip=h.fijo||'quieta';return true}if(atado)return sigue(dt,anda);return false};
+ // y si te ve venir, se vuelve hacia ti: los dos ponen algo de su parte
+ const DONDE_={toca:-.62,da:-.06,ata:-.80,tapa:0};
+ h.manda=(dt,anda)=>{if(D.est&&D.est!=='nada')return D.lleva(dt,anda);if(est){if(est==='va'&&b.cuatro&&!h.ges&&!lle){const x=s.x-h.x,z=s.z-h.z,l=hypot(x,z),q=ang(atan2(x,z)+DONDE_[me]-h.g);if(abs(q)>(giro?.12:.42)&&l>1.15&&te<4){giro=true;anda(dt,.22,h.g+q);if(h.v>.3)h.v=.3;return true}giro=false}if(h.ges){anda(dt,0,null);return true}if(h.v>.05||h.fr!==null){anda(dt,0,null);return true}h.clip=h.fijo||'quieta';return true}if(atado)return sigue(dt,anda);return false};
  // ---- de la mano: va a tu lado, a tu paso; si le das un tirón, se planta ----
- let vaya=false;const sigue=(dt,anda)=>{h.ojo=null;const sg=s.g,dx=-cos(sg),dz=sin(sg),qx=s.x+dx*.74,qz=s.z+dz*.74,X_=qx-h.x,Z_=qz-h.z,di=hypot(X_,Z_),er=di-1.32,ru=atan2(X_,Z_);if(h.ges){anda(dt,0,null);return true}
+ let vaya=false,giro=false;const sigue=(dt,anda)=>{h.ojo=null;const sg=s.g,dx=-cos(sg),dz=sin(sg),qx=s.x+dx*.74,qz=s.z+dz*.74,X_=qx-h.x,Z_=qz-h.z,di=hypot(X_,Z_),er=di-1.32,ru=atan2(X_,Z_);if(h.ges){anda(dt,0,null);return true}
   if(plT>0){plT-=dt;h.v=0;h.w=0;h.clip='planta';if(plT<=0){h.t=0;suma('espera',.3)}return true}
   if(s.v>2.5&&h.v<.4&&er>.35&&CF<3&&plE<=0){plT=2.6;plE=9;so?.pon('resopla',donde('cabeza'));dice('No tires. Espéralo.');return true}plE-=dt;
   if(!vaya&&(er>.42||s.v>.5&&er>.1))vaya=true;if(vaya&&s.v<.15&&er<.22)vaya=false;const vo=vaya?cl(s.v+er*1.5,.9,s.v>2.6?4.4:2.0):0;anda(dt,vo,vo?ru:null);if(vo<.05&&h.v<.05&&h.fr===null){h.t+=0;h.clip='quieta';h.ojo=undefined}return true};
