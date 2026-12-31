@@ -18,6 +18,7 @@ export async function alba(X){const{M,E,so,di,voz,T:T_,vibra,op={}}=X,C=M.CALA,[
   paso(dt,m){t+=dt;tm+=dt;
    // va por su pie hasta lo que se ha tocado
    if(va){const d=hypot(va.x-s.x,va.z-s.z);if(fase!=='anda'||!sigueYendo(va,m,s,dt)||va.q&&!va.q.hay)va=null;else if(libre()&&(d<va.R||va.t>.6&&s.lib===0&&d<va.R+.7)){const q=va.q;va=null;Y.toque(0,0,q)}else if(!s.c.ges)s.pulgar=null,m={...m,ox:(va.x-s.x)/d,oz:(va.z-s.z)/d,corre:d>7||!!m.corre&&!s.agach&&d>2.4}}
+   s.salva=fase==='anda'&&(!va||hypot(va.x-s.x,va.z-s.z)>3)?ta.bajo:null;/* el tronco caído se pasa por encima (toca.js) */
    W.paso(dt,m,{manda:fase==='anda'});
    if(co&&!s.c.ges)co=null;/* cuando la mano llega (coger.js), la cosa sube con ella */if(co?.a.llega(dt,puño)){const q=co;co=null;if(q.k==='cosa'){q.q.hay=false;tr={o:q.q.o,t:0,e:q.q.o.scale.x};B.coge(q.q.k);voz(COSAS[q.q.k].n.replace(/^./,l=>l.toUpperCase()),1300);so?.pon('coge');vibra(10);if(q.q.k===falta()&&!E.balsa&&!lle){lle=1;di('Llévalo al tronco de la orilla.',4200)}}
      else if(q.k==='monta'){while(B.hay(falta())&&LLEVA[E.balsa]===q.que){B.quita(falta());E.balsa++;if(q.que!=='rama')break}ba.pon(E.balsa,LLEVA.length);so?.pon('madera');so?.pon('coge');vibra(16);X.guarda();if(E.balsa>=LLEVA.length)di(toca+': échala al agua.',3600)}}
