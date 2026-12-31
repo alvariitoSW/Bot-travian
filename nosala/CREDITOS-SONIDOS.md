@@ -119,3 +119,30 @@ Se montan con `horno/sonido/real.py` y se guardan con `horno/sonido/junta.py`. L
 | IPaddeh | [Fire_Crackle_01.wav](https://freesound.org/s/422851/) | chasca |
 | cazadordoblekatana | [26-Roar.wav](https://freesound.org/s/429124/) | rugido |
 | RoofDog | [Wind in Stanford Trees.wav](https://freesound.org/s/79253/) | hojas |
+
+## El barco grande (capítulo `capitan`)
+`cap_palada1`, `cap_palada2`, `cap_gente`, `cap_grito1`, `cap_grito2` y `cap_grito3` son trozos de una mezcla hecha para el barco con estas grabaciones, todas CC0 1.0, de Freesound (recogidas por FSD50K, CC BY 4.0). Los gritos no llevan palabras.
+
+| Autor | Grabación | Dónde suena |
+|---|---|---|
+| EagleClaw | [Male Death Scream](https://freesound.org/s/178313/) | cap_grito |
+| zogmachine | [Male breathing](https://freesound.org/s/202606/) | cap_gente |
+| insanity54 | [man scream.ogg](https://freesound.org/s/203594/) | cap_grito |
+| Ellenskellington | [manshout.wav](https://freesound.org/s/220311/) | cap_grito |
+| EricSueiro | [Man frightened yelling.wav](https://freesound.org/s/220818/) | cap_grito |
+| JohnsonBrandEditing | [human male scream 2](https://freesound.org/s/243376/) | cap_grito |
+| JohnsonBrandEditing | [human male scream 4](https://freesound.org/s/243380/) | cap_grito |
+| Iwiploppenisse | [Male breathing](https://freesound.org/s/268869/) | cap_gente |
+| EpicWizard | [Water_Paddle_heavy_027.wav](https://freesound.org/s/316568/) | cap_palada |
+| EpicWizard | [Water_Paddle_heavy_025.wav](https://freesound.org/s/316570/) | cap_palada |
+| EpicWizard | [Water_Paddle_heavy_029.wav](https://freesound.org/s/316574/) | cap_palada |
+| EpicWizard | [Water_Paddle_med_017.wav](https://freesound.org/s/316579/) | cap_palada |
+| EpicWizard | [Water_Paddle_soft_020.wav](https://freesound.org/s/316584/) | cap_palada |
+| EpicWizard | [Water_Paddle_med_004.wav](https://freesound.org/s/316589/) | cap_palada |
+| EpicWizard | [Water_Paddle_med_010.wav](https://freesound.org/s/316593/) | cap_palada |
+| Drkvixn91 | [Breathless Panting_1](https://freesound.org/s/317477/) | cap_gente |
+| Drkvixn91 | [Breathless Panting_2](https://freesound.org/s/317478/) | cap_gente |
+| chrillz3r | [Scream, frightened](https://freesound.org/s/336537/) | cap_grito |
+| Artmasterrich | [Male_Slow_Breathing_01](https://freesound.org/s/345459/) | cap_gente |
+| Artmasterrich | [Male_Medium_Breathing_01](https://freesound.org/s/345464/) | cap_gente |
+| rezidentevil | [hard breath.wav](https://freesound.org/s/396048/) | cap_gente |
