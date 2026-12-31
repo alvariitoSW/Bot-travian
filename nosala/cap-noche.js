@@ -48,8 +48,6 @@ export async function noche(X,{tormenta=false}={}){const{M,so,E,di,voz,T:T_,vibr
  const Y={P,cam:P.cam,s:P.s,fin:null,ico:()=>fase==='juega'&&!P.mapa&&!P.apunta&&!P.sit&&P.N.j.caido<=0?{uno:'tabla',dos:P.s.tumba?'alza':P.echa()?'tumba':P.s.agach?'pie':'agach',urge:!P.s.agach&&P.N.c.hp>0&&hypot(P.N.c.x-P.s.x,P.N.c.z-P.s.z)<34}:null,estado:()=>({fase,intro}),empieza,foco:()=>P.so.o.position,mide:f=>{P.fov=f},
   paso(dt,m){tr_.paso(dt,M.racha(M.HOGUERA[0],M.HOGUERA[1]));const s=P.s,C=P.cam,J=P.N.j;if(fase!=='juega')m={};else{// de pie, el arco; agachado, la piedra. Si solo queda una cosa, esa
     if(!P.apunta&&P.kA<.05){const fl=J.arco&&J.flechas>0;P.mano=fl&&(!s.agach||!J.piedras)?'arco':'piedra'}
-    // la cámara se va poniendo detrás si no la mueve nadie
-    if(!P.apunta&&m.mueve&&s.v>.4&&(X.mo?.mirado()??9)>1.5){const d=atan2(sin(s.g-C.yaw),cos(s.g-C.yaw));C.yaw+=sin(d)*(abs(d)>2.4?0:1)*.55*dt}
     if(m.apunta===undefined)m.apunta=ap;
     if(!J.arco&&s.z>43&&!sinA){sinA=1;di('Tu arco sigue en el árbol.',3600)}else if(s.z<36)sinA=0;
     if(va){va.t+=dt;const d=hypot(va.x-s.x,va.z-s.z);if(m.mueve||va.t>12||P.mapa||P.apunta)va=null;else if(P.delante()?.k===va.k){va=null;P.usa()}else if(d<va.R*.5||va.t>1.5&&s.lib===0&&d<va.R)va=null;else if(!P.sit&&!s.c.ges)m={...m,ox:(va.x-s.x)/d,oz:(va.z-s.z)/d,corre:false}}if(ap&&!P.apunta&&!P.puedeApuntar())ap=false}

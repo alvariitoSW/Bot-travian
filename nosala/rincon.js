@@ -8,7 +8,7 @@ const tam=(h=ALTO)=>{const a=cl(innerWidth/Math.max(1,innerHeight),.45,2.4),H=Ma
 const INI=[1,9.5,Math.PI];
 export async function carga(){if(M)return;pantalla('carga');await espera();await espera();const[w,h]=tam(),lee=window.NOSALA_LEE||(async f=>(await fetch('datos/'+f)).arrayBuffer());
  M=await crea({canvas:cv,lee,ancho:w,alto:h,sitio:loma({calidad:+(q.get('c')||(movil?.5:.85))}),avisa:p=>$('ll').style.width=p*100+'%'});so_=M.soldado();const mv=JSON.parse(new TextDecoder().decode(await lee('mov.json')));
- s=caminante(banco(mv,await lee('mov.bin'),M.D.ind.huesos),M.ob,{x:INI[0],z:INI[1],g:INI[2],huella:(x,z)=>{window.NOSALA?.oye?.(s.v>2?'corre':'paso',M.camino(x,z)<.9);so?.pon(s.v>2?'corre':'paso',{vol:M.camino(x,z)<.9?.8:.5,tono:M.camino(x,z)<.9?1:.86})}});cam=camara(M.cam);M.mando.det=movil?.7:.6;cam.tapa=(x,z)=>{for(const[a,b,R]of M.CIR)if((x-a)**2+(z-b)**2<(R+.22)**2)return true;return false};tam();
+ s=caminante(banco(mv,await lee('mov.bin'),M.D.ind.huesos),M.ob,{x:INI[0],z:INI[1],g:INI[2],huella:(x,z)=>{window.NOSALA?.oye?.(s.v>2?'corre':'paso',M.camino(x,z)<.9);so?.pon(s.v>2?'corre':'paso',{vol:M.camino(x,z)<.9?.8:.5,tono:M.camino(x,z)<.9?1:.86})}});cam=camara(M.cam);M.mando.det=movil?.7:.6;cam.cir=()=>M.CIR;tam();
  vueltaAlPrincipio();cuadro(0,null);window.NOSALA={M,s,cam,cuadro,entrada,INI,so_};$('ll').style.width='100%';await espera()}
 const vueltaAlPrincipio=()=>{s.pon(...INI);s.c.vie=[2,1.3];for(let i=0;i<50;i++)s.paso(1/50,0,0,false,-99);cam.li=false;cam.yaw=Math.PI-.03;cam.pit=.10;cam.dist=4.1;cam.d=4.1;cam.pon(1/60,s,-99,1.42)};
 // ---------- la llegada: del mar a la hierba, y de la hierba a la espalda del soldado ----------
