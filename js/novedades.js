@@ -4,6 +4,8 @@
 (function (root) {
   'use strict';
   const NOVEDADES = [
+    { v: 252, fecha: '31/12/2026', cosas: [
+      'Nosala: el principio nuevo. Llevas el timón de un barco grande de noche, con las luces de la flota que se van apagando.'] },
     { v: 251, fecha: '31/12/2026', cosas: [
       'La falda del muerto, rota sin trozos sueltos en el aire.',
       'Nosala · Acompañar los apoyos en guardia con el tronco, la espada y el escudo.',
