@@ -25,6 +25,7 @@ async function prueba(){
     await g.waitForFunction(()=>window.OFI?.listo)
     await g.evaluate(()=>{window.OFI.para=true})
     await g.click('#enb')
+    if(await g.isHidden('#enc')){await g.waitForFunction(()=>window.OFI.lugar()==='pedidos');await g.click('#enb')}
     await g.locator('.inf-lista button').first().click()
     const d=g.locator('dialog.inf-modal[open]')
     assert.equal(await d.locator('h2').innerText(),r.titulo)

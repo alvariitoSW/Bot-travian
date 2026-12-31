@@ -7,7 +7,7 @@ const t0=Date.now();await g.goto('http://127.0.0.1:'+s.address().port+'/?barra')
 const cap=async n=>{if(!F)return;await E("OFI.cuadro(.03);{const i=new Image();i.id='fo';i.src=document.getElementById('c').toDataURL('image/jpeg');i.style='position:fixed;inset:0;width:100vw;height:100vh';document.body.prepend(i);document.getElementById('c').style.opacity=0}");await g.waitForTimeout(250);await g.screenshot({path:`${F}/${n}.png`});await E("document.getElementById('fo').remove();document.getElementById('c').style.opacity=1")};
 const bo=t=>g.locator('#ir button',{hasText:t}).first().click();
 
-await g.touchscreen.tap(195,300);await co(120);
+await g.touchscreen.tap(195,345);await co(120);
 const punto=async(x,y)=>{const[a,b]=await g.evaluate(([x,y])=>{const p=OFI.Q.pa,v=p.localToWorld(p.position.clone().set((x-.5)*p.geometry.parameters.width,(.5-y)*p.geometry.parameters.height,0)).project(OFI.M.cam);return[(v.x*.5+.5)*innerWidth,(.5-v.y*.5)*innerHeight]},[x,y]);await g.touchscreen.tap(a,b);await g.waitForTimeout(150)};
 for(const[sala,l,panta,quien,para,todos]of[['La lucha','lucha','La pelea','guardia-chatgpt','codex',8],['La isla','isla','La pantalla','aristarco','antigravity',8],['Los monstruos','monstruos','La pantalla','miron','claude',8]]){
 await bo(sala);await g.waitForTimeout(500);await co(420);await g.waitForTimeout(900);await co(5);vale(await E('OFI.lugar()')===l,'entro en '+sala);await cap('c1-'+l);vale(await E(`OFI.AG.filter(q=>q.l==='${l}').length`)===todos,'  ocho mesas');
