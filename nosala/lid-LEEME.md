@@ -16,6 +16,7 @@ Una escena corta en primera persona: duelo por la rendija del casco, mazazo, neg
 | `lid-brazos.js` | tus brazos y tus manos |
 | `lid-vista.js`, `lid-ojo.js` | la cabeza; la lente, el casco y el mareo |
 | `lid-piel.js`, `lid-ropa.js`, `lid-pelo.js` | cuerpo, cara, ropa y pelo de la gente de la lucha, con sus datos `datos/lid-piel*`, `lid-ropa*` y `lid-pelo.webp`. No son los del protagonista: cada uno cambia por su lado |
+| `lid-cara.js` | la cara de cerca: piel, ojos, dientes, sombra del casco y cómo mueve la boca. Sus dos hojas, `datos/lid-cara_c` y `_n`, se hacen con `python3 nosala/horno/lid/cara.py` (7 s; con `MIRA=/tmp/x` deja además vistas para mirarlas) |
 | `lid-hierro.js`, `lid-campo.js`, `lid-fondo.js`, `lid-salpica.js`, `lid-oye.js` | armas, playa, gente lejos, barro y sangre, sonido |
 
 **Trampas que ya costaron tiempo**
@@ -49,6 +50,11 @@ Una escena corta en primera persona: duelo por la rendija del casco, mazazo, neg
 - Si paras un golpe de arriba, la hoja muerde el canto de tu escudo (`canto_`, `cap-lid.js`) y de ahí salen las chispas. Sin eso se paraba en el aire.
 - Los consejos en pantalla se van en cuanto se hace lo que piden (`AV`, `cap-lid.js`).
 - Cuando el compañero vuelve la cabeza, la mirada da la vuelta a su alrededor. En línea recta le pasa por el pecho y agacha la cara.
+- La cara se pinta en un **cilindro** alrededor del cuello (ángulo y altura en reposo), no en la foto de la piel. Si se cambia la malla de la cara hay que volver a pasar `cara.py`, y mirar que ojos, boca y nariz siguen en su sitio (las medidas están en milímetros desde los ojos).
+- Dos hombres llevan la hoja en espejo (`OJOS[n].lado`, `lid-cara.js`): si no, los cuatro tendrían el mismo corte en el mismo pómulo.
+- El sudor va en gotas y poco más. Con un velo de brillo por toda la frente, la piel se ponía gris, como maquillada.
+- El pelo se suaviza con las muestras del lienzo (`MUE`, `lid-pelo.js`), no con las de la pantalla. En el nivel 0 no hay muestras y vuelve a ir a puntos.
+- Lo que dice el compañero está en `FRASES` (`lid-cara.js`), en el mismo orden que en `cap-lid.js`: si se cambia una frase, se cambia en los dos, o moverá la boca con otras palabras.
 
 **Pruebas:** `test/nosala-filo.test.mjs` (reglas, con jugadores automáticos) y `test/nosala-lid.test.mjs` (la escena entera).
 

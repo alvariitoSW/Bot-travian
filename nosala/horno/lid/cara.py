@@ -52,21 +52,21 @@ bu=ss(.02,.16,D)                                                                
 we=((~pelo_)&(D<.02)&(boca<.05)&(aX<72)&(Y>-34)).astype(np.float32);we*=1-np.clip(G(-31,1,20,12)+G(31,1,20,12)+G(0,-30,14,24),0,1)
 s=30;b0=bor(we,s)+1e-4;camp=np.dstack([bor(C[...,i]*we,s)/b0 for i in range(3)]);lej=ss(.002,.03,b0)[...,None];med=(C*we[...,None]).sum((0,1))/we.sum();camp=camp*lej+med*(1-lej)
 piel=np.where(pelo_[...,None],camp,C);de=bor(np.where(pelo_,1.,0.).astype(np.float32),5);k=np.clip(np.maximum(bu,de),0,1)[...,None];K=piel*(1-k)+camp*k
-lu=K@np.array([.3,.59,.11],np.float32);K=K*.80+lu[...,None]*.20                                       # la foto venía encarnada
-K*=np.array([1.10,1.17,1.15],np.float32)
+lu=K@np.array([.3,.59,.11],np.float32);K=K*.93+lu[...,None]*.07                                       # la foto venía encarnada
+K*=np.array([1.14,1.13,1.04],np.float32)
 def tine(m,c):  # multiplica por c donde m
     global K;K=K*(1+(np.array(c,np.float32)-1)*np.clip(m,0,1)[...,None])
 mo=rui(9);m3=rui(3.2);m1=rui(1.1)
 tine(np.clip(ss(8,34,Y)*ss(95,55,aX)*(.8+.25*mo),0,1),[.86,.77,.66])                                   # la frente, tostada
 for l in(-1,1):
-    tine(G(l*47,-17,24,13,l*.35)*(.85+.3*mo),[.94,.78,.68])                                            # los pómulos
-    tine(G(l*42,-24,17,13)*(.8+.4*m3),[1.0,.86,.82])
-    tine(G(l*30,-9.5,17,5.5,-l*.10)*.95,[.72,.60,.68]);tine(G(l*17,-7,8,7)*.75,[.76,.62,.70])          # ojeras: moradas, más hacia la nariz
+    tine(G(l*47,-17,24,13,l*.35)*(.85+.3*mo),[.93,.82,.72])                                            # los pómulos
+    tine(G(l*42,-24,17,13)*(.8+.4*m3),[.98,.89,.86])
+    tine(G(l*30,-9.5,17,5.5,-l*.10)*.8,[.78,.66,.70]);tine(G(l*17,-7,8,7)*.55,[.80,.66,.70])          # ojeras: moradas, más hacia la nariz
     tine(G(l*31,8,17,5)*.8,[.84,.72,.70])                                                              # el párpado de arriba
     tine(G(l*13,-42,7,8)*.9,[.98,.77,.71])                                                             # aletas de la nariz
     tine(G(l*86,-8,20,34)*.5,[.88,.88,.95])
 tine(G(0,-36,11,13)*(.85+.4*m3),[1.0,.80,.74]);tine(G(0,-12,7,20)*.7,[.94,.82,.74])                    # nariz: la punta, roja; el lomo, quemado
-tine(D*.55,[.86,.92,.99]);tine(ss(-95,-120,Y),[.80,.82,.88])                                           # bajo la barba no da el sol
+tine(D*.45,[.90,.93,.96]);tine(ss(-95,-120,Y),[.80,.82,.88])                                           # bajo la barba no da el sol
 # los labios: secos, casi del color de la piel
 la=bor((((X/25.5)**2+((Y+70)/np.where(Y>-70,6.8,8.0))**2)<1).astype(np.float32),2.0);lab=np.array([.240,.112,.090],np.float32)*(1+.10*m3+.12*rui(.8))[...,None];K=K*(1-.72*la[...,None])+lab*.72*la[...,None]
 tine(np.exp(-((Y+70-.10*np.sin(X*.5))/1.1)**2)*ss(27,22,aX),[.42,.30,.30])
@@ -161,7 +161,7 @@ for k in range(420):
     x=-26-abs(R.normal(0,30));y=R.normal(-8,34)
     if R.random()<.16:x=R.uniform(-30,60)
     if ((x+30)/19)**2+((y-1)/9)**2<1 or y<-62:continue
-    r=.16+1.5*R.random()**7;gota(x,y,r,1+1.6*R.random()**3,math.atan2(y-fo[1],x-fo[0]),R.uniform(.7,1))
+    r=(.16+1.5*R.random()**7)*(1 if x<-24 else .45);gota(x,y,r,1+1.6*R.random()**3,math.atan2(y-fo[1],x-fo[0]),R.uniform(.7,1))
 for x,y,r in((-58,-22,3.4),(-66,-30,6.5),(-50,-33,2.2),(-74,-14,7),(-62,31,2.6),(-71,20,5),(-80,-2,6)):
     gota(x,y,r,1.35,R.uniform(-.6,.6))
     for j in range(16):g=R.uniform(-1.4,1.4);d_=r*(1.1+1.5*R.random());gota(x+d_*math.cos(g),y+d_*math.sin(g),r*R.uniform(.06,.24),1.5,g)
@@ -185,7 +185,7 @@ Z=-.34*honda-.13*fina-.075*por+.030*rui(1.5)+.05*rui(3.4)+.16*gl+B*(.26+.12*rui(
 Z+=-.10*D*(rui(.9)>.6)
 dx=(np.roll(Z,-1,1)-np.roll(Z,1,1))/(2*MM);dy=(np.roll(Z,1,0)-np.roll(Z,-1,0))/(2*MM);q=1/np.sqrt(1+dx*dx+dy*dy)
 tine(np.clip(por*.30,0,.6),[.72,.60,.55]);K=np.clip(K,.004,.9)
-moj=np.clip(.62*sud+(gl>.05)*.75,0,1)*(1-B)
+moj=np.clip(.30*sud+(gl>.05)*.75,0,1)*(1-B)*(1-np.clip(bor(cor,2)*2.5,0,1))
 al=np.clip(A,0,1);im=np.dstack([np.clip(srg(K),0,1),al]);Image.fromarray((im*255+.5).astype(np.uint8),'RGBA').save(Q+'lid-cara_c.webp',quality=84,method=6,alpha_quality=80,exact=True)
 no=np.dstack([.5+.5*dx*q,.5+.5*dy*q,moj,B*(1-.55*gi)]);Image.fromarray((np.clip(no,0,1)*255+.5).astype(np.uint8),'RGBA').save(Q+'lid-cara_n.webp',quality=84,method=6,alpha_quality=80,exact=True)
 print(*(f+' '+str(os.path.getsize(Q+f)//1000)+' KB' for f in('lid-cara_c.webp','lid-cara_n.webp')))
