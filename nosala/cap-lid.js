@@ -3,17 +3,27 @@
 //   Prueba suelta: no toca la partida. ctx.piezas cambia cualquier pieza por otra (así se prueba sin dibujar, en test/nosala-lid.test.mjs).
 import * as T from 'three';import {cl,ss,lp} from './terreno.js';import {filo} from './filo.js';import {campo} from './lid-campo.js';import {fondo} from './lid-fondo.js';import {ojo} from './lid-ojo.js';import {hierro} from './lid-hierro.js';import {brazos} from './lid-brazos.js';import {rivales} from './lid-rival.js';import {oye} from './lid-oye.js';import {salpica} from './lid-salpica.js';import {vista,ALTO} from './lid-vista.js';
 const {sin,cos,PI,hypot,max,min,atan2,abs,exp,random}=Math,V3=T.Vector3,ang=a=>atan2(sin(a),cos(a));
-export const LID={nombre:'Prueba: la lid',linea:'',prueba:true,abre:.01,/* a pantalla solo llegan los pases de la lente: ahí el suavizado no sirve. Y antes de quitar líneas baja la lente */aa:false,exige:1/25,suelo:540,sitio:c=>campo({calidad:c}),crea:lid};
+export const LID={nombre:'La lucha',tapa:'agua alba',mientras:'La marea está baja.',linea:'',prueba:true,muda:true,ayuda:['Izquierdo: andar. Derecho: toca, golpear · mantén, cubrirte · desliza abajo, apartarte · arrastra, mirar.','W A S D, moverte · clic, golpear · botón derecho, cubrirte · C, apartarte · Mayúsculas, correr · ratón, mirar. Cada golpe va a un sitio según hacia dónde andes.'],abre:.01,/* a pantalla solo llegan los pases de la lente: ahí el suavizado no sirve. Y antes de quitar líneas baja la lente */aa:false,exige:1/25,suelo:540,donde:()=>'lid',sitio:c=>campo({calidad:c}),atrezo:[async(M,cede,lee)=>{M.previo={...M.previo,lid:await piezas(M,{lee,cede})};return[]}],luego:()=>null,crea:lid};
 export const FASES=['abre','duelo','golpe','negro','despierta','mano','coge','duelo2','calma'];
 /** el golpe que te tumba: segundos desde que cae el primero hasta que te da la maza, y lo que viene después, contado desde el mazazo */
 export const CAE={maza:1.75,suelo:.62,vuelta:3.8,alza:4.8,mano:5.7,llega:6.7,cierra:8.1,fin:9.2};
 const leeLab=async f=>{if(globalThis.NOSALA_LEE)return globalThis.NOSALA_LEE('lab/'+f);const r=await fetch('lab/datos/'+f);if(!r.ok)throw new Error('Falta '+f);return r.arrayBuffer()};
+const PZ_={fondo,ojo,hierro,brazos,rivales,salpica},nada=async()=>{};nada.a=p=>p;
+/** lo que se pone en el campo: tu hierro, los cuatro hombres, tus brazos, la gente de lejos y la lente. En la partida se hace antes de entrar (es el atrezo); en las pruebas, al empezar */
+export async function piezas(M,{lee,leeLab:LB=leeLab,nivel=2,cede=nada,PZ=PZ_}={}){
+ // los hombres de aquí llevan su propio armario: la piel va algo más ceñida, y el del juego no se toca
+ const suyo=Object.create(M,{armario:{value:null,writable:true},vestuario:{value:null,writable:true}});
+ const ya=[],pon=x=>{ya.push(x);return x};try{const H=pon(await cede.a(PZ.hierro(M,{lee}))),RR=pon(await cede.a(PZ.rivales(suyo,{lee,leeLab:LB,H}))),BR=pon(await cede.a(PZ.brazos(M,{lee,H}))),F=pon(await cede.a(PZ.fondo(M,{lee})));
+ const P=pon(PZ.salpica(M)),O=M.ojo=pon(PZ.ojo(M,{nivel}));await cede();
+ // el del primer duelo, el de la maza, el amigo y el del segundo
+ const L=[];for(const o of[{blason:2},{casco:true,coraza:false,escudo:false,arma:'maza',tinte:2},{vista:'amigo',blason:0,tinte:1},{coraza:false,blason:3,tinte:3}]){L.push(pon(RR.uno(o)));await cede()}
+ const cas=H.casco(),xs=H.xifos(),as=H.aspis({blason:0});M.e.add(cas.o,xs.o,as.o);
+ // dos dibujos de 2048 que aquí no se ven tan de cerca, a la mitad: 33 MB menos de tarjeta
+ if(M.r){const S=new Set();M.e.traverse(o=>{for(const m of[].concat(o.material||[])){const g=/armadura/.test(o.name)&&m.map;for(const t of[m.normalMap,g])if(t?.image?.width>1100&&!S.has(t)&&!t.isRenderTargetTexture)S.add(t)}});for(const t of S){const i=await cede.a(createImageBitmap(t.image,{resizeWidth:t.image.width/2,resizeHeight:t.image.height/2,resizeQuality:'high'}).catch(e=>console.warn(e)));if(i){t.dispose();t.image=i;t.needsUpdate=true}}await cede.a(O.prepara?.())}
+ return{H,RR,BR,F,P,O,R1:L[0],RV:L[1],RA:L[2],R2:L[3],cas,xs,as}}catch(x){/* se ha ido a otro sitio a medias: no se deja nada colgado */for(const q of ya.reverse())try{q.tira?.()}catch{}M.ojo=null;throw x}}
 export async function lid(ctx){const{M,lee}=ctx,so=ctx.so||null,PZ={fondo,ojo,hierro,brazos,rivales,oye,salpica,vista,...ctx.piezas},TX=ctx.T||((a,b)=>b),/* un consejo se va en cuanto lo has hecho: si no, tapa lo que pasa detrás */AV={t:9,ya:false},di=(t,ms)=>{AV.t=0;AV.ya=!t;ctx.di?.(t,ms)},voz=ctx.voz||(()=>{}),vibra=ctx.vibra||(()=>{});
- const H=await PZ.hierro(M,{lee}),RR=await PZ.rivales(M,{lee,leeLab:ctx.leeLab||leeLab,H}),[BR,F,S]=await Promise.all([PZ.brazos(M,{lee,H}),PZ.fondo(M,{lee}),PZ.oye(so,{lee,hondo:M.hondo})]);
- const P=PZ.salpica(M),O=M.ojo=PZ.ojo(M,{nivel:ctx.nivel??2}),W=PZ.vista(M);
- // los cuatro hombres: el del primer duelo, el de la maza, el amigo y el del segundo
- const R1=RR.uno({blason:2}),RV=RR.uno({casco:true,coraza:false,escudo:false,arma:'maza',tinte:2}),RA=RR.uno({vista:'amigo',blason:0,tinte:1}),R2=RR.uno({coraza:false,blason:3,tinte:3}),TODOS=[R1,RV,RA,R2];for(const r of TODOS){r.ve(false);const p0=(z,p)=>p.set(r.s?.x||0,M.alt(r.s?.x||0,r.s?.z||0)+({cuerpo:1.25,pierna:.6,brazo:1.2,cabeza:1.6,ojos:1.62,mano:1.15,escudo:1.2}[z]||1.2),r.s?.z||0);r.punto??=p0;r.mira??=()=>{};r.herida??=()=>{}}
- const cas=H.casco(),xs=H.xifos(),as=H.aspis({blason:0});M.e.add(cas.o,xs.o,as.o);cas.o.visible=xs.o.visible=as.o.visible=false;
+ const X=M.previo?.lid||await piezas(M,{lee,leeLab:ctx.leeLab||leeLab,nivel:ctx.nivel??2,PZ});if(M.previo)M.previo.lid=null;const{H,RR,BR,F,P,O,R1,RV,RA,R2,cas,xs,as}=X,S=await PZ.oye(so,{lee,hondo:M.hondo}),W=PZ.vista(M),TODOS=[R1,RV,RA,R2];for(const r of TODOS){r.ve(false);const p0=(z,p)=>p.set(r.s?.x||0,M.alt(r.s?.x||0,r.s?.z||0)+({cuerpo:1.25,pierna:.6,brazo:1.2,cabeza:1.6,ojos:1.62,mano:1.15,escudo:1.2}[z]||1.2),r.s?.z||0);r.punto??=p0;r.mira??=()=>{};r.herida??=()=>{}}
+ cas.o.visible=xs.o.visible=as.o.visible=false;
  const HUE=TODOS.map(()=>({}));/* pies y reflejo de cada uno */
  const yS=atan2(M.SOL?.x??.18,M.SOL?.z??-.98),sem=ctx.semilla||7,limpio=(x,z)=>hypot(x,z)<13;
  const nueva=(en,J)=>filo({semilla:sem+(J?31:0),dureza:J?.88:.7,corta:J?1:2,vida:J?3:5,arma:'escudo',x:J?.x||0,z:J?.z||0,g:J?.g??PI,enemigos:en,libre:limpio});
@@ -134,7 +144,7 @@ export async function lid(ctx){const{M,lee}=ctx,so=ctx.so||null,PZ={fondo,ojo,hi
   calma(dt,m){RA.calma=true;const J=N.j,k=ss(0,5,G.t);J.vx=(m?.ox||0)*1.2;J.vz=(m?.oz||0)*1.2;const X=J.x+J.vx*dt,Z=J.z+J.vz*dt;if(limpio(X,Z)){J.x=X;J.z=Z}else J.vx=J.vz=0;ante(1.5,-1.5,0,yS,a_);anda(eA,eA.x,eA.z,atan2(J.x-eA.x,J.z-eA.z),1.2,dt);eA.est='mide';mira(RA);W.resp=lp(W.resp,.3,1-exp(-dt*.3));S.batalla(.10*(1-k));O.parpado=1-ss(.62,.95,G.t)*(1-ss(1.15,1.7,G.t));una('cae',1.05,()=>{ante(.62,.36,.03,J.g,xs.o.position);xs.o.rotation.set(PI/2-.08,J.g+.6,0,'YXZ');ante(.75,-.55,.09,J.g,as.o.position);as.o.rotation.set(-PI/2+.16,J.g,.2,'YXZ');xs.o.visible=as.o.visible=true;xs.sangra?.(ST.sangre);ST.espada=ST.escudo=false;ST.bajo=0;suena('hierro',.3,xs.o.position);suena('barro',.6,as.o.position)});
    una('baja',1.3,()=>W.rueda([[0,{alto:ALTO,pit:-.05,rol:0,yaw:0,del:0}],[1.0,{pit:-.50}],[4.9,{pit:-.47}],[6.2,{pit:.03}],[9,{pit:.04}]],{suave:.5,mira:1}));una('sube',7.4,()=>W.suelta(1.2));
    if(G.t>1.6&&G.t<6.4){ST.gesto='mira';ST.u=cl((G.t-1.6)/4.8);}else if(ST.gesto==='mira')ST.gesto=null;O.foco=lp(O.foco,G.t>1.7&&G.t<5.9?.44:G.t<1.7?2.5:14,1-exp(-dt*(G.t<5.9?5:2)));una('t',5.5,()=>voz('Sube la marea.',3600));
-   una('fin',8.8,()=>{G.fin=true;ctx.fin?.('La lid','',TX('Toca: otra vez','Clic: otra vez'),()=>ctx.va?.('lid',{sin:1}))});return dt}};
+   una('fin',8.8,()=>{G.fin=true;ctx.fin?.('La lucha','',TX('Toca: otra vez','Clic: otra vez'),()=>ctx.va?.('lid',{sin:1}))});return dt}};
  const C={cam:W,W,O,BR,F,S,P,ST,G,RR,R1,R2,RV,RA,cas,xs,CAE,get N(){return N},get R(){return R},fin:null,
   estado:()=>({f:G.f,t:+G.t.toFixed(2),total:+G.real.toFixed(1),vida:N.j.vida,el:N.E.map(e=>e.est+' '+e.vida),cam:[W.p.x,W.p.y,W.p.z].map(q=>+q.toFixed(2))}),
   /** dónde mira la sombra: el centro de lo que importa ahora */
@@ -156,10 +166,9 @@ export async function lid(ctx){const{M,lee}=ctx,so=ctx.so||null,PZ={fondo,ojo,hi
    // si el aparato no llega, la lente se simplifica sola
    if(ctx.nivel===undefined&&!ctx.quieta){G.med+=dt;if(++G.nm===60){const m=G.med/60;G.med=G.nm=0;if(G.real>4){if(m>.034&&O.nivel>0){O.pon(O.nivel-1);G.bien=0}else if(m<.022){if(++G.bien>9&&O.nivel<2&&!G.sub){G.sub=true;O.pon(O.nivel+1)}}else G.bien=0}}}return[]},
   /** en la carga: se compila y se sube todo lo que saldrá después, para que nada dé un tirón en mitad de un golpe */
-  async prepara(){// dos dibujos de 2048 que aquí no se ven tan de cerca, a la mitad: 33 MB menos de tarjeta
-   {const L=new Set();M.e.traverse(o=>{for(const m of[].concat(o.material||[])){const g=/armadura/.test(o.name)&&m.map;for(const t of[m.normalMap,g])if(t?.image?.width>1100&&!L.has(t))L.add(t)}});for(const t of L)try{const i=await createImageBitmap(t.image,{resizeWidth:t.image.width/2,resizeHeight:t.image.height/2,resizeQuality:'high'});t.dispose();t.image=i;t.needsUpdate=true}catch(e){console.warn(e)}}
+  async prepara(){
    const oc=[],su=[],r=M.r,ve=o=>{for(const h of o.children)ve(h);if(o.isLight)return;if(!o.visible){oc.push(o);o.visible=true}if(o.frustumCulled&&(o.isMesh||o.isSprite||o.isPoints||o.isLine)){su.push(o);o.frustumCulled=false}};ve(M.e);
-   const a=r.getRenderTarget(),vuelve=()=>{for(const o of oc)o.visible=false;for(const o of su)o.frustumCulled=true;r.setRenderTarget(a)};try{await O.prepara?.();r.setRenderTarget(O.lienzo||null);await r.compileAsync(M.e,M.cam);r.setRenderTarget(a);M.dibuja(1/60,C.foco())}finally{vuelve()}},
+   const a=r.getRenderTarget(),vuelve=()=>{for(const o of oc)o.visible=false;for(const o of su)o.frustumCulled=true;r.setRenderTarget(a)};try{r.setRenderTarget(O.lienzo||null);await r.compileAsync(M.e,M.cam);r.setRenderTarget(a);M.dibuja(1/60,C.foco())}finally{vuelve()}},
   tira(){for(const x of[BR,...TODOS,RR,F,S,P,O,cas,xs,as,H])x.tira?.();M.ojo=null;M.tira?.()}};
  const ve0=TODOS.map(r=>r.ve);TODOS.forEach((r,i)=>r.ve=x=>{r.vis=x;ve0[i].call(r,x)});for(const r of TODOS)r.ve(false);va('abre');if(ctx.desde&&ctx.desde!=='abre'){O.casco=ctx.desde==='golpe'?1:0;O.negro=0;O.parpado=1;O.borr=0;S.ahoga(0);C.salta(ctx.desde)}return C}
 /** capítulos sueltos que empiezan más adelante, para ir derecho a un momento */

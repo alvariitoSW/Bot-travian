@@ -32,8 +32,7 @@ def linea(pts,on=.004,seed=0):# polilínea con ondas suaves
 def dist(L,k):# distancia de los texeles k a las líneas, y la línea más cercana
     pt=np.vstack(L);d=np.full(n,9.,np.float32);d[k]=cKDTree(pt).query(P[k],workers=-1)[0];return d
 H=np.zeros(n,np.float32)# relieve en mm
-from piel_mh import base
-C=base(TR,t_,b_,F,UV)
+C=np.tile(np.array([.215,.112,.071],np.float32),(n,1))
 def mez(c,k):
     global C
     C=C*(1-k[:,None])+np.asarray(c,np.float32)*k[:,None]
@@ -42,18 +41,18 @@ def por(c,k):
     C=C*(1+(np.asarray(c,np.float32)-1)*k[:,None])
 big=fbm(P,9,1);med=fbm(P,34,2);fino=fbm(P,130,3,2);poro=rui(P,620,4);poro2=rui(P,1150,5)
 # ---- tono: lo que ve el sol, más tostado; el interior de brazos y muslos, más claro; manchas de sangre bajo la piel ----
-C*=(.92+.14*big+.14*(med-.5)+.10*(fino-.5))[:,None]
+C*=(.90+.20*big+.10*(med-.5)+.07*(fino-.5))[:,None]
 sol=np.zeros(n);sol[AR]=ss(-.7,.7,-(N[AR]@pal))*.8+.2;m=DE_['ub'];sol[m]*=ss(.15,.8,ub[0][m]);m=PI_;sol[m]=ss(-.6,.6,N[m,2])*ss(.80,.45,P[m,1]);m=R('cara','orejas','nucai','nucad');sol[m]=.55+.35*ss(-.2,.8,N[m,1]);m=R('pecho');sol[m]=.35+.3*ss(1.36,1.46,P[m,1])
 por([.80,.70,.62],sol*.75);por([1.10,1.12,1.14],(1-sol)*.45);por([1.10,.86,.82],ss(.52,.72,med)*.30)
 # ---- músculos y tendones: surcos (mm de hondo, mm de ancho) en (t, ángulo). 0 = cara de delante; 90 = por fuera ----
 SU=[('ub',[(.22,92),(.55,84),(.93,72)],-1.5,7),('ub',[(.22,-88),(.6,-84),(.95,-70)],-1.3,8),('ub',[(.02,18),(.22,48),(.44,84)],-1.6,6),('ub',[(.02,150),(.22,128),(.44,94)],-1.5,6),('ub',[(.45,178),(.75,172),(.95,175)],-.8,9),('ub',[(.62,0),(.95,2)],.9,14),
  ('ab',[(.02,118),(.28,92),(.60,66),(.86,52)],-1.4,6),('ab',[(.06,48),(.35,34),(.72,20)],-1.1,5),('ab',[(.05,-8),(.40,-6),(.80,2)],-1.0,5),('ab',[(.02,-52),(.45,-58),(.92,-62)],-1.6,6),('ab',[(.30,60),(.62,30),(.80,24)],-.7,5),('ab',[(.45,178),(.75,176),(.97,176)],.9,3.2),('ab',[(.60,152),(.97,160)],.8,3),('ab',[(.05,170),(.42,150)],-1.0,7),
  ('mu',[(.18,22),(.50,30),(.84,38)],-1.7,9),('mu',[(.35,-24),(.62,-30),(.88,-22)],-1.6,8),('mu',[(.05,-8),(.35,-55),(.75,-92),(.98,-104)],-1.4,9),('mu',[(.15,96),(.60,98),(.97,104)],-1.8,10),('mu',[(.25,180),(.60,180),(.85,180)],-1.4,12),('mu',[(.86,-46)],2.6,22),('mu',[(.80,44)],1.6,20),('mu',[(.80,152),(1.0,158)],1.6,6),('mu',[(.80,-152),(1.0,-158)],1.6,6),
- ('ca',[(.02,180),(.22,180),(.40,180)],-1.7,7),('ca',[(.36,-96),(.46,-128)],-.5,13),('ca',[(.32,100),(.40,132)],-.45,13),('ca',[(.08,10),(.40,6),(.80,-4)],-1.0,5),('ca',[(.08,-34),(.45,-38),(.85,-44)],-1.2,6),('ca',[(.10,62),(.45,66),(.82,74)],-1.3,6),('ca',[(.48,112),(.88,122)],-1.0,6),('ca',[(.60,158),(.96,164)],-1.6,6),('ca',[(.60,-158),(.96,-164)],-1.6,6)]
+ ('ca',[(.02,180),(.22,180),(.40,180)],-1.7,7),('ca',[(.34,-96),(.44,-128),(.40,-172)],-2.0,7),('ca',[(.30,100),(.38,132),(.38,172)],-1.8,7),('ca',[(.08,10),(.40,6),(.80,-4)],-1.0,5),('ca',[(.08,-34),(.45,-38),(.85,-44)],-1.2,6),('ca',[(.10,62),(.45,66),(.82,74)],-1.3,6),('ca',[(.48,112),(.88,122)],-1.0,6),('ca',[(.60,158),(.96,164)],-1.6,6),('ca',[(.60,-158),(.96,-164)],-1.6,6)]
 for i,(s,q,h,w) in enumerate(SU):
-    k=np.where(DE_[s])[0];pts=[sitio(s,*x) for x in q];L=[linea(pts,.002,i)] if len(pts)>1 else [np.array(pts)];d=dist(L,k)*1000;T_=SEG[s][0];e=np.ones(n) if len(pts)<2 else .35+.65*ss(q[0][0]-.05,q[0][0]+.12,T_)*ss(q[-1][0]+.06,q[-1][0]-.10,T_);g=np.exp(-(d/w)**2)*e;H+=(.62*h*g).astype(np.float32);por([.86,.82,.80],np.clip(-h,0,2)*g*.07)
+    k=np.where(DE_[s])[0];pts=[sitio(s,*x) for x in q];L=[linea(pts,.002,i)] if len(pts)>1 else [np.array(pts)];d=dist(L,k)*1000;T_=SEG[s][0];e=np.ones(n) if len(pts)<2 else .35+.65*ss(q[0][0]-.05,q[0][0]+.12,T_)*ss(q[-1][0]+.06,q[-1][0]-.10,T_);g=np.exp(-(d/w)**2)*e;H+=(h*g).astype(np.float32);por([.86,.82,.80],np.clip(-h,0,2)*g*.16)
 # rótula, codo, espinilla y tobillos
-rot=(P-(KN+[0,.012,.055]))*1000;m=PI_;H[m]+=(.8*np.exp(-(np.hypot(rot[m,0]/24,rot[m,1]/27))**2)-.45*np.exp(-((np.hypot(rot[m,0]/29,rot[m,1]/33)-1)/.30)**2))*ss(.0,.5,N[m,2])
+rot=(P-(KN+[0,.012,.055]))*1000;m=PI_;H[m]+=(1.6*np.exp(-(np.hypot(rot[m,0]/24,rot[m,1]/27))**4)-1.5*np.exp(-((np.hypot(rot[m,0]/29,rot[m,1]/33)-1)/.16)**2))*ss(.0,.5,N[m,2])
 # ---- la mano: nudillos, pliegues, tendones y uñas ----
 UNA=np.zeros(n);ARR=np.zeros(n);ROJ=np.zeros(n);w_=P0[:0];Wb=lambda h:it(W[:,[hn.index(h)]])[:,0]
 dor=-(N@pal);HM=AR&(((P-WR)@fd)>-.03)
@@ -82,7 +81,7 @@ def enD(x,y,s=-1):# punto del dorso (s=-1) o la palma a x mm hacia los dedos e y
 nud={f:((J(f'finger{f}-1.L')-WR)@fd*1000,(J(f'finger{f}-1.L')-WR)@tr*1000) for f in(2,3,4,5)};print('nudillos',{k:np.round(v) for k,v in nud.items()})
 k=np.where(HM&(dor>-.1))[0]
 for f in nud:# tendones extensores
-    x,y=nud[f];L=[linea([enD(6,y*.28+2),enD(x*.55,y*.72),enD(x-3,y)],.0006,f)];d=dist(L,k)*1000;tt=((P-WR)@fd)*1000;H+=(.55*np.exp(-(d/2.6)**2)*ss(0,22,tt)*ss(x+2,x-14,tt)*ss(.0,.5,dor)).astype(np.float32)
+    x,y=nud[f];L=[linea([enD(6,y*.28+2),enD(x*.55,y*.72),enD(x-3,y)],.0006,f)];d=dist(L,k)*1000;tt=((P-WR)@fd)*1000;H+=(.85*np.exp(-(d/2.1)**2)*ss(0,22,tt)*ss(x+2,x-14,tt)*ss(.0,.5,dor)).astype(np.float32)
 L=[linea([enD(-2,22),enD(24,34),enD(48,46)],.0004,9)];d=dist(L,k)*1000;H+=(.8*np.exp(-(d/2.0)**2)*ss(0,.5,dor+.3)).astype(np.float32)
 # palma: líneas de la vida, cabeza y corazón
 xm=nud[3][0];k=np.where(HM&(dor<.2))[0]
@@ -100,7 +99,7 @@ TO=J('toe2-1.L');pd=nor((TO-AN)*[1,0,1]);pl=np.cross([0,1.,0],pd);kk=np.where(R(
 enP=lambda x,y:P[kk[np.argmin(((P[kk]-AN)@pd-x/1000)**2+((P[kk]-AN)@pl-y/1000)**2)]];lt=np.linalg.norm((TO-AN)*[1,0,1])*1000
 for i,q in enumerate([[(lt*.92,-26),(lt*.62,-22),(lt*.25,-24),(-4,-26)],[(lt*.92,14),(lt*.66,10),(lt*.45,-6),(lt*.28,-20)],[(lt*.78,30),(lt*.50,24),(lt*.20,18),(6,22)],[(lt*.66,10),(lt*.60,24)]]):L=linea([enP(*x) for x in q],.0050,120+i);VL['p'].append(L);fu['p'].append(np.full(len(L),.9))
 for g,k in(('a',np.where(AR)[0]),('p',np.where(PI_)[0])):
-    pt=np.vstack(VL[g]);d,j=cKDTree(pt).query(P[k],workers=-1);d*=1000;f=np.concatenate(fu[g])[j]*(.55+.75*rui(P[k],22,31));H[k]+=(.42*f*np.exp(-(d/2.1)**2)).astype(np.float32);v=np.zeros(n);v[k]=np.clip(f*np.exp(-(d/2.3)**2),0,1);por([.80,.90,.97],v*.38)
+    pt=np.vstack(VL[g]);d,j=cKDTree(pt).query(P[k],workers=-1);d*=1000;f=np.concatenate(fu[g])[j]*(.55+.75*rui(P[k],22,31));H[k]+=(.95*f*np.exp(-(d/1.75)**2)).astype(np.float32);v=np.zeros(n);v[k]=np.clip(f*np.exp(-(d/2.3)**2),0,1);por([.74,.86,.94],v*.50)
 # ---- pies: dedos, empeine y talón ----
 for f,an in zip(range(1,6),(.0098,.0056,.0052,.0050,.0050)):
     q=[J(f'toe{f}-{i}.L') for i in((1,2,2) if f==1 else (1,2,3))];ids=[hn.index(f'toe{f}-{i}.L') for i in((1,2) if f==1 else (1,2,3))];fq=it(W[:,ids]).sum(1);FW_=ss(.02,.40,fq);k=R('pie')&(fq>.02);fin=Jf(f'toe{f}-{2 if f==1 else 3}.L')
@@ -109,7 +108,7 @@ for f,an in zip(range(1,6),(.0098,.0056,.0052,.0050,.0050)):
 m=R('pie');planta=np.zeros(n);planta[m]=ss(-.2,-.7,N[m,1]);tal=np.exp(-((P-(AN+[0,-.05,-.055]))**2).sum(1)/.030**2)*m
 for i in(-10,0,11):d=dist([linea([enP(12,i*.3),enP(lt*.55,i),enP(lt*.95,i*1.6)],.0006,140+i)],np.where(m)[0])*1000;H+=(.75*np.exp(-(d/2.4)**2)*ss(0,.5,N[:,1])).astype(np.float32)
 # ---- sangre bajo la piel en nudillos, codos, rodillas, talones y yemas ----
-cod=np.exp(-((P-(EL-nor(WR-EL)*.012-nor(EL-SH)*0+np.array([0,-.012,-.030])))**2).sum(1)/.024**2)*AR;rod=np.exp(-(np.hypot(rot[:,0],rot[:,1])/30)**2)*PI_*ss(0,.5,N[:,2]);ROJ=np.clip(np.maximum(ROJ,np.maximum(.8*cod,np.maximum(.75*rod,.7*tal))),0,1);ROJ[m]=np.maximum(ROJ[m],.35*planta[m]);por([1.08,.80,.76],ROJ*.60);por([1.12,1.02,.94],planta*.5)
+cod=np.exp(-((P-(EL-nor(WR-EL)*.012-nor(EL-SH)*0+np.array([0,-.012,-.030])))**2).sum(1)/.024**2)*AR;rod=np.exp(-(np.hypot(rot[:,0],rot[:,1])/30)**2)*PI_*ss(0,.5,N[:,2]);ROJ=np.clip(np.maximum(ROJ,np.maximum(.8*cod,np.maximum(.75*rod,.7*tal))),0,1);ROJ[m]=np.maximum(ROJ[m],.35*planta[m]);por([1.10,.74,.70],ROJ*.72);por([1.12,1.02,.94],planta*.5)
 pm=HM&(dor<0);PA=np.zeros(n);PA[pm]=ss(0,-.5,dor[pm]);por([1.20,1.05,1.0],PA*.55);por([1.06,.86,.84],PA*ss(.45,.7,med)*.6)
 for s,k,q in(('codo',np.where(AR)[0],[(-.016,.10),(-.010,.12),(-.004,.1)]),):pass
 # ---- piel fina: celdas, poros y líneas cruzadas ----
@@ -133,7 +132,7 @@ for i,(s,t0,a0) in enumerate(ro_):# rasguños frescos de las rocas
 for g,k in(('b',np.where(AR)[0]),('p',np.where(PI_)[0])):
     L=[l for s,l in RA if (s[1]=='b')==(g=='b')];d=dist(L,k)*1000;v=np.exp(-(d/.55)**2)*(rui(P,260,50)>.34);mez([.110,.018,.012],v*.75);por([1.12,.72,.68],np.exp(-(d/2.6)**2)*.55);H-=(.12*v).astype(np.float32)
 # ---- uñas ----
-cu_=UNA;mez([.330,.205,.160],cu_*.60);H=H.astype(np.float32)
+cu_=UNA;mez([.300,.165,.125],cu_*.70);H=H.astype(np.float32)
 # ---- arena y tierra: rodillas, pies, manos; y dentro de los pliegues y bajo las uñas ----
 su=np.zeros(n);su[PI_]=.55*ss(.30,.02,P[PI_,1])+.55*rod[PI_]+.25*tal[PI_];su[HM]=.17;su[DE_['ab']]=.12;su=su*ss(.40,.66,fbm(P,46,70)*.6+fbm(P,150,71)*.4);mez([.300,.215,.140],su*.55);sa=(rui(P,900,73)>.80)*su;mez([.46,.36,.25],sa*.55);H+=(.12*sa).astype(np.float32);mez([.050,.032,.021],np.clip(ARR,0,1)*np.where(HM|m,.45,0))
 np.savez('piel-cuerpo.npz',H=H,C=C,UNA=UNA);print('ok',n,'relieve mm',H.min(),H.max())

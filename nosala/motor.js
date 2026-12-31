@@ -1,5 +1,5 @@
 // Motor ligero de Nosala: la misma isla de las fotos, pensada para un portátil. three.js r188.
-import * as T from 'three';import {alt,ALTA,BAJA,cl,ss,lp} from './terreno.js';import {pintor,cielo,arenaA,arenaB,arenaS,TINTE,losa,NIEBLA,PANO,ZONA} from './texturas.js';import {abre} from './datos.js';import {FW,FH} from './capa.js';
+import * as T from 'three';import {alt,ALTA,BAJA,cl,ss,lp} from './terreno.js';import {pintor,cielo,arenaA,arenaB,arenaS,TINTE,losa,NIEBLA,PANO,ZONA} from './texturas.js';import {abre} from './datos.js';import {FW,FH} from './capa.js';import {J} from './cuerpo.js';import {cambio} from './cambio.js';import {fina} from './sombra.js';
 const V=T.Vector3;
 // ---- niebla y revelado, dentro de cada material (sin pasadas de más) ----
 const C=T.ShaderChunk;
@@ -13,33 +13,32 @@ const PIEL_V=`uniform highp sampler2D tH;attribute vec4 aI,aW;\n#ifdef GENTE\nat
 const pielV=s=>{const nor=s.includes('#include <beginnormal_vertex>\n	#include <morphinstance_vertex>')||s.includes('defaultnormal_vertex')&&!s.includes('USE_DISPLACEMENTMAP');s=s.replace('#include <common>','#include <common>\n'+PIEL_V);
  s=s.replace('void main() {','void main() {\n huesos();');s=s.replace('#include <beginnormal_vertex>','#include <beginnormal_vertex>\n objectNormal=vec3(dot(hA_.xyz,objectNormal),dot(hB_.xyz,objectNormal),dot(hC_.xyz,objectNormal));');
  return s.replace('#include <begin_vertex>','#include <begin_vertex>\n {vec4 q=vec4(transformed,1.);transformed=vec3(dot(hA_,q),dot(hB_,q),dot(hC_,q));}')};
-export async function crea({canvas,lee,ancho=1280,alto=720,aa=true,avisa=()=>{},sitio=null}){
- const r=new T.WebGLRenderer({canvas,antialias:aa,powerPreference:'high-performance',stencil:true,alpha:false});r.setPixelRatio(1);r.setSize(ancho,alto,false);r.toneMapping=T.ACESFilmicToneMapping;r.shadowMap.enabled=true;r.shadowMap.type=T.PCFShadowMap;r.info.autoReset=false;
- const gl=r.getContext(),e=new T.Scene(),cam=new T.PerspectiveCamera(50,ancho/alto,.1,900);
- const D=await abre(lee);avisa(.35);
+/** El motor vivo: el dibujante, los datos, la luz de ambiente, el soldado y sus hojas. Se hace una vez y se queda; los sitios van y vienen por él (cambio.js).
+ *  `losas`: las hojas de imagen que se piden ya. Devuelve lo que necesita un sitio, y escena(): un mundo vacío con sus luces y su cámara */
+export async function motor({canvas,lee,ancho=1280,alto=720,aa=true,avisa=()=>{},losas=[]}){const pt=[],ti=n=>{const t=performance.now();pt.push([n,Math.round(t-t0_)]);t0_=t};let t0_=performance.now();
+ const r=new T.WebGLRenderer({canvas,antialias:aa,powerPreference:'high-performance',stencil:true,alpha:false});r.setPixelRatio(1);r.setSize(ancho,alto,false);r.toneMapping=T.ACESFilmicToneMapping;r.shadowMap.enabled=true;r.shadowMap.type=T.PCFShadowMap;r.info.autoReset=false;r.debug.checkShaderErrors=/[?&]pruebas/.test(globalThis.location?.search||'');/* mirar si cada dibujante trae quejas obliga a esperar a la tarjeta: solo en pruebas */
+ {const f=r.setSize.bind(r);r.setSize=(w,h,s)=>{if(canvas.width!==w||canvas.height!==h)f(w,h,s)}}// pedirle al lienzo el tamaño que ya tiene lo borra: se vería un parpadeo al cambiar de sitio
+ const gl=r.getContext();ti('dibujante');
+ const D=await abre(lee);ti('datos');avisa(.35);
  // ---- texturas ----
  const aniso=Math.min(4,r.capabilities.getMaxAnisotropy());const tx=async(f,s,{rep=true,fy=true}={})=>{const b=new Blob([await lee(f+'.webp')],{type:'image/webp'}),im=await createImageBitmap(b,{imageOrientation:fy?'flipY':'none',colorSpaceConversion:'none',premultiplyAlpha:'none'});const t=new T.Texture(im);t.flipY=false;t.generateMipmaps=true;if(rep)t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=aniso;if(s)t.colorSpace=T.SRGBColorSpace;t.needsUpdate=true;return t};
- const nom=['are_c','are_n','mah_c','mah_n','hue_c','hue_n','pie_c','pie_n','esc_c','esc_n','esc_o','sol_c','sol_n','sol_o','lej_c','lej_n'].filter(n=>!sitio||/^(sol|esc)/.test(n)).concat(sitio?.losas||[]),X={};
- await Promise.all(nom.map(async n=>{X[n]=await tx(n,/_c$/.test(n),{rep:!/^(sol|lej|esc)/.test(n),fy:!/^(sol|lej|tie|yer|cor)/.test(n)})}));avisa(.55);
+ const X={},trae=(L=[])=>Promise.all(L.filter(n=>!X[n]).map(async n=>{const t=await tx(n,/_c$/.test(n),{rep:!/^(sol|lej|esc)/.test(n),fy:!/^(sol|lej|tie|yer|cor)/.test(n)});X[n]??=t}));
+ await trae(['esc_c','esc_n','esc_o','sol_c','sol_n','sol_o',...losas]);ti('imágenes');avisa(.55);
  // luz de ambiente (Poly Haven «dawn», CC0) reducida a 256×128
  let entorno;{const b=new Uint8Array(await lee('env.rgbe')),n=b.length/4,f=new Uint16Array(n*4);for(let i=0;i<n;i++){const k=2**(b[i*4+3]-128)/255.99;for(let c=0;c<3;c++)f[i*4+c]=T.DataUtils.toHalfFloat((b[i*4+c]+.5)*k);f[i*4+3]=15360}const t=new T.DataTexture(f,256,128,T.RGBAFormat,T.HalfFloatType);t.mapping=T.EquirectangularReflectionMapping;t.minFilter=t.magFilter=T.LinearFilter;t.needsUpdate=true;const pm=new T.PMREMGenerator(r);entorno=pm.fromEquirectangular(t).texture;pm.dispose();t.dispose()}
- e.environment=entorno;e.environmentIntensity=.55;e.fog=new T.FogExp2('#000',.006);
+ ti('ambiente');
  // ---- variables que comparten todos los materiales ----
- const U={hoyo:{value:new T.Vector4(0,0,1,1)},hoyoW:{value:1e9},cieK:{value:1},uRes:{value:new T.Vector2(1/ancho,1/alto)},nB:{value:new T.Vector4()},nS:{value:new T.Vector4()},nD:{value:new T.Vector4()},niv:{value:BAJA},alta:{value:ALTA},t:{value:0},tCie:{value:null},L:{value:new V()},brasa:{value:0},fue:{value:new V()},fueK:{value:0}};
+ const U={uNit:{value:1},hoyo:{value:new T.Vector4(0,0,1,1)},hoyoW:{value:1e9},cieK:{value:1},uRes:{value:new T.Vector2(1/ancho,1/alto)},nB:{value:new T.Vector4()},nS:{value:new T.Vector4()},nD:{value:new T.Vector4()},niv:{value:BAJA},alta:{value:ALTA},t:{value:0},tCie:{value:null},L:{value:new V()},brasa:{value:0},fue:{value:new V()},fueK:{value:0}};
  const prep=(m,clave,f)=>{m.onBeforeCompile=s=>{Object.assign(s.uniforms,U);f&&f(s)};m.customProgramCacheKey=()=>clave;return m};
- const sueltos=(un,m)=>{m.uniforms={...un,...U};return m};
- // ---- horas ----
- const p=pintor(r),HORAS={
-  dia:{L:[-.03,.12,-.99],nB:[.17,.19,.235,0],nS:[.74,.42,.25,4],nD:[-.0303,-.9995,.62,0],sol:['#ffb878',4.2],clave:['#ffd9ae',.9],hemi:['#8fa0c0','#6a5a4a',.5],amb:.55,expo:1,cie:1},
-  luna:{L:[.80,.36,.62],nB:[.013,.021,.038,0],nS:[.040,.046,.062,1],nD:[1,0,0,1],sol:['#a9c0ea',2.4],clave:['#6f86b8',.01],hemi:['#3b4c78','#15110e',1],amb:.05,expo:1.4,cie:1,noche:1},
-  fuego:{L:[.80,.36,.62],nB:[.013,.021,.038,0],nS:[.040,.046,.062,1],nD:[1,0,0,1],sol:['#a9c0ea',.35],clave:['#6f86b8',.01],hemi:['#6a7fb4','#3a2d22',1.1],amb:.16,expo:.46,cie:.3,noche:1,fuego:1}};
- const ponU=H=>{U.L.value.set(...H.L).normalize();U.nB.value.set(...H.nB);U.nS.value.set(...H.nS);U.nD.value.set(...H.nD)};
- const cieloDe=H=>{if(!H.tex){ponU(H);H.tex=cielo(p,{L:U.L,nB:U.nB,nS:U.nS,nD:U.nD},H.noche,1,H.noche?3072:2048)}return H.tex};
- if(!sitio){cieloDe(HORAS.dia);HORAS.luna.tex=cieloDe(HORAS.fuego)}avisa(.65);
- const domo=new T.Mesh(new T.SphereGeometry(60,32,16),sueltos({cK:{value:1}},new T.ShaderMaterial({side:T.BackSide,depthWrite:false,vertexShader:'varying vec3 vD;void main(){vD=position;gl_Position=projectionMatrix*mat4(mat3(viewMatrix))*vec4(position,1.);gl_Position.z=gl_Position.w*.99999;}',fragmentShader:'#include <common>\nvarying vec3 vD;uniform sampler2D tCie;uniform float cK;'+PANO+'void main(){gl_FragColor=vec4(textureLod(tCie,pano(normalize(vD)),0.).rgb*cK,1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}'})));domo.frustumCulled=false;domo.renderOrder=2;e.add(domo);
- // ---- luces ----
+ // Leer una textura diciéndole sus derivadas (textureGrad) cuesta mucho más que darle el nivel ya sacado. En la cala, entre el suelo y las rocas, era casi la mitad de la imagen. Aquí se cambia en todos los materiales por una, dos o tres
+ // lecturas a lo largo del lado más estirado: con tres (uNit=1) el suelo de cerca queda casi como con la cara; con dos (uNit=0, para quien va justo) pierde un poco. Con una sola se veía lavado
+ const NIVEL='uniform float uNit;vec4 nivel_(sampler2D s,vec2 u,vec2 a,vec2 b){vec2 z=vec2(textureSize(s,0)),A=a*z,B=b*z;float p=dot(A,A),q=dot(B,B),M=max(p,q),m=max(min(p,q),1e-8);if(M<m*1.6)return textureLod(s,u,.5*log2(m));vec2 e=p>q?a:b;if(uNit<.5||M<m*5.){e*=.25;float l=.5*log2(max(m,M*.2));return .5*(textureLod(s,u-e,l)+textureLod(s,u+e,l));}e*=.33;float l=.5*log2(max(m,M*.09));return (textureLod(s,u-e,l)+textureLod(s,u,l)+textureLod(s,u+e,l))/3.;}\n';
+ const sueltos=(un,m)=>{m.uniforms={...un,...U};if(/\btextureGrad\(/.test(m.fragmentShader))m.fragmentShader=NIVEL+m.fragmentShader.replace(/\btextureGrad\(/g,'nivel_(');return m};
+ // ---- un mundo vacío: su cámara, su niebla y sus luces ----
+ const p=pintor(r),escena=()=>{const e=new T.Scene(),cam=new T.PerspectiveCamera(50,ancho/alto,.1,900);e.environment=entorno;e.environmentIntensity=.55;e.fog=new T.FogExp2('#000',.006);
  const sol=new T.DirectionalLight('#fff',1);sol.castShadow=true;sol.shadow.mapSize.set(2048,1024);sol.shadow.bias=-.0008;sol.shadow.normalBias=.02;e.add(sol,sol.target);const clave=new T.DirectionalLight('#fff',1);clave.position.set(-3,3,4);e.add(clave,clave.target);const hemi=new T.HemisphereLight();e.add(hemi);
  const fogata=new T.PointLight('#ff9040',78,17,1.9);fogata.castShadow=true;fogata.shadow.mapSize.set(512,512);fogata.shadow.bias=-.004;fogata.shadow.normalBias=.03;fogata.shadow.camera.near=.06;fogata.shadow.autoUpdate=false;fogata.visible=false;e.add(fogata);
+  return{e,cam,sol,clave,hemi,fogata,soldado:()=>soldado(e)}};
  // ---- soldado ----
  const tHue=(w,h=1,a)=>{const t=new T.DataTexture(a||new Float32Array(w*h*4),w,h,T.RGBAFormat,T.FloatType);t.needsUpdate=true;return t};
  const conPiel=(m,clave,tex,{gente=false,f}={})=>{if(gente)m.defines={...(m.defines||{}),GENTE:1};return prep(m,clave,s=>{s.uniforms.tH={value:tex};s.vertexShader=pielV(s.vertexShader);f&&f(s)})};
@@ -49,7 +48,7 @@ export async function crea({canvas,lee,ancho=1280,alto=720,aa=true,avisa=()=>{},
    .replace('#include <normal_fragment_maps>',C.normal_fragment_maps.replace('mapN.xy *= normalScale;','mapN.xy *= normalScale*(vMan>.5?0.:1.);')).replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\n material.specularF90=mix(material.specularF90,.34,metalnessFactor);')};
  const metal=s=>{s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec4 aQ;varying vec2 vQ;').replace('#include <begin_vertex>','#include <begin_vertex>\nvQ=aQ.xy;');s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec2 vQ;').replace('#include <roughnessmap_fragment>','float roughnessFactor=vQ.y;').replace('#include <metalnessmap_fragment>','float metalnessFactor=vQ.x;')};
  const gCu=D.geo('s.cuerpo'),gMe=D.geo('s.metal'),gEs=D.geo('s.escudo');
- function soldado(){const o=new T.Group(),nh=D.nh,Mz=new Float32Array(nh*12),tex=tHue(nh*3);const pz=(g,m,f)=>{const a=new T.Mesh(g,conPiel(m,f.k,tex,{f:f.f}));a.frustumCulled=false;a.castShadow=a.receiveShadow=true;a.customDepthMaterial=fondo(tex);o.add(a);return a};
+ function soldado(e){const J_=J.spine03,CAB=D.ind.huesos.flatMap((n,i)=>/^(head|neck0[123])$/.test(n)?[i]:[]),TOR=D.ind.huesos.flatMap((n,i)=>/^(head|neck0[123]|spine0[123])$/.test(n)?[i]:[]),BRA={L:[],R:[]},_b=D.ind.huesos.forEach((n,i)=>{const m=/^(clavicle|shoulder|upperarm|lowerarm|wrist).*\.([LR])$/.exec(n);if(m)BRA[m[2]].push([i*12,{clavicle:.3,shoulder:.65}[m[1]]||1])}),o=new T.Group(),nh=D.nh,Mz=new Float32Array(nh*12),tex=tHue(nh*3);const pz=(g,m,f)=>{const a=new T.Mesh(g,conPiel(m,f.k,tex,{f:f.f}));a.frustumCulled=false;a.castShadow=a.receiveShadow=true;a.customDepthMaterial=fondo(tex);fina(a);o.add(a);return a};
   pz(gCu,new T.MeshStandardMaterial({map:X.sol_c,normalMap:X.sol_n,roughnessMap:X.sol_o,metalnessMap:X.sol_o,aoMap:X.sol_o,metalness:1,roughness:1,envMapIntensity:1.5,side:2}),{k:'carne',f:carne});
   pz(gMe,new T.MeshStandardMaterial({vertexColors:true,metalness:1,roughness:1,envMapIntensity:1.2,side:2}),{k:'metal',f:metal});
   pz(gEs,new T.MeshStandardMaterial({map:X.esc_c,normalMap:X.esc_n,roughnessMap:X.esc_o,metalnessMap:X.esc_o,aoMap:X.esc_o,metalness:1,roughness:1,envMapIntensity:1.5,normalScale:new T.Vector2(1,-1),side:2}),{k:'escudo'});
@@ -57,19 +56,51 @@ export async function crea({canvas,lee,ancho=1280,alto=720,aa=true,avisa=()=>{},
    // sin escudo ni espada: fuera las piezas que cuelgan de la mano
    desarma(){const[,me,es]=o.children;es.visible=false;const g=gMe.clone(),I=gMe.index.array,A=gMe.attributes.aI.array,W=gMe.attributes.aW.array,ma=new Set(D.ind.huesos.map((n,i)=>/^wrist/.test(n)?i:-1)),fu=v=>{let k=0;for(let c=1;c<4;c++)if(W[v*4+c]>W[v*4+k])k=c;return ma.has(A[v*4+k])},Pm=gMe.attributes.position.array,an=D.ind.huesos.indexOf('lowerarm02.L'),es_=v=>{let k=0;for(let c=1;c<4;c++)if(W[v*4+c]>W[v*4+k])k=c;const y=Pm[v*3+1],z=Pm[v*3+2],x=Pm[v*3];return A[v*4+k]===an&&!(y>1.04&&y<1.15&&x>.41&&x<.51&&z>.10&&z<.23)},n=[];for(let i=0;i<I.length;i+=3)if(!fu(I[i])&&!es_(I[i])&&!es_(I[i+1]))n.push(I[i],I[i+1],I[i+2]);g.setIndex(n);me.geometry=g},
    // el cuerpo vivo: los huesos y la capa se calculan en el momento; ya vienen girados hacia donde mira
-   viste(s,tela){if(!cv){cp.malla.visible=false;cv=mallaCapa(FW,FH);o.add(cv.malla)}s.E.matrices(s.G,s.X,Mz);tex.image.data.set(Mz);tex.needsUpdate=true;o.position.set(s.x,s.ys-.008,s.z);o.rotation.y=0;tela.pinta(cv.P,cv.N,cv.K,s.x,s.ys-.008,s.z);cv.sube()},
+   viste(s,tela){if(!cv){cp.malla.visible=false;cv=mallaCapa(FW,FH);o.add(cv.malla)}s.E.matrices(s.G,s.X,Mz);if(this.echa)for(const l in BRA){const e=this.echa[l];if(e[0]||e[1]||e[2])for(const[k,f]of BRA[l]){Mz[k+3]+=e[0]*f;Mz[k+7]+=e[1]*f;Mz[k+11]+=e[2]*f}}/* [obra] al mirar desde sus ojos, su propia cabeza no se pone por medio *//* 2 = tampoco el pecho: agachado sobre la capa, la túnica cuelga de los brazos hasta la cintura y no se ve el cuello por dentro */if(this.sinCabeza)for(const b of this.sinCabeza===2?TOR:CAB){const j=this.sinCabeza===2?0:J_,m=b*12,p=[s.X[j*3],s.X[j*3+1],s.X[j*3+2]];for(let r=0;r<3;r++){Mz[m+r*4]=Mz[m+r*4+1]=Mz[m+r*4+2]=0;Mz[m+r*4+3]=p[r]}}tex.image.data.set(Mz);tex.needsUpdate=true;o.position.set(s.x,s.ys-.008,s.z);o.rotation.y=0;tela.pinta(cv.P,cv.N,cv.K,s.x,s.ys-.008,s.z);cv.sube()},
    // mezcla los movimientos según su peso; «fa» es la fase de cada uno, de 0 a 1
    pon(giroCapa=0){Mz.fill(0);let s=0;for(const k in w)if(w[k]>.001)s+=w[k];const C_=[];for(const k in w){if(w[k]<=.001)continue;const c=D.clips[k],q=w[k]/s,f=(fa[k]%1+1)%1*c.n,i=Math.floor(f)%c.n,j=(i+1)%c.n,u=f-Math.floor(f),L=nh*12,a=i*L,b=j*L,A=q*(1-u),B=q*u,M=c.M;for(let n=0;n<L;n++)Mz[n]+=A*M[a+n]+B*M[b+n];C_.push([c,q])}tex.image.data.set(Mz);tex.needsUpdate=true;cp.pon(w,fa,s,giroCapa)}}}
+ const lana=s=>{s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec2 aH;varying vec2 vH;').replace('#include <begin_vertex>','#include <begin_vertex>\nvH=aH;');
+  s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
+varying vec2 vH;float lA(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}
+float lR(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(lA(i),lA(i+vec2(1,0)),f.x),mix(lA(i+vec2(0,1)),lA(i+vec2(1,1)),f.x),f.y);}
+float lP(vec2 h){return lR(h*vec2(7.,5.))*.55+lR(h*vec2(19.,9.)+4.)*.30+lR(h*vec2(41.,33.)+9.)*.15;}`)
+   .replace('#include <color_fragment>',`#include <color_fragment>
+{vec2 h=vH/.0022,w=fwidth(h);float ce=smoothstep(.85,.30,max(w.x,w.y)),cr=mod(floor(h.x)+floor(h.y),2.),hi=mix(abs(sin(3.1416*h.x)),abs(sin(3.1416*h.y)),cr)-.6;
+ // hilos más gordos y más claros aquí y allá, a lo largo y a lo ancho
+ float nu=lR(vec2(vH.x*520.,vH.y*26.))*.5+lR(vec2(vH.x*22.,vH.y*520.))*.5,mt=lP(vH),bo=min(min(vH.x,1.-vH.x),min(vH.y,1.-vH.y));
+ diffuseColor.rgb*=(1.+.60*hi*ce)*mix(1.,.62+.76*nu,smoothstep(3.2,1.1,max(w.x,w.y)))*(.74+.52*mt);
+ // la sal del mar y el polvo, por abajo; el dobladillo, cosido y más oscuro
+ float sa=smoothstep(.50,.70,mt)*smoothstep(.45,1.,vH.y);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.26,.175,.14),sa*.30);
+ diffuseColor.rgb*=1.-.34*smoothstep(.0035,.0,abs(bo-.013))-.16*smoothstep(.014,.010,bo);}`)
+   .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+{// arrugas finas de llevarla puesta
+ vec2 ar=vec2(vH.x*1.35+vH.y*.4,vH.y*1.05-vH.x*.3)+3.;float a0=lP(ar),e=.004;vec2 d=vec2(lP(ar+vec2(e*1.35,-e*.3))-a0,lP(ar+vec2(e*.4,e*1.05))-a0)/e*.012;vec3 q0=dFdx(-vViewPosition),q1=dFdy(-vViewPosition);vec2 s0=dFdx(vH),s1=dFdy(vH);vec3 A=cross(q1,normal),B=cross(normal,q0),X=A*s0.x+B*s1.x,Y=A*s0.y+B*s1.y;float m=max(dot(X,X),dot(Y,Y));m=m==0.?0.:inversesqrt(m)*faceDirection;normal=normalize(normal-(X*d.x+Y*d.y)*m);}`)};
  const mallaCapa=(W,H)=>{const n=W*H,g=new T.BufferGeometry(),P=new Float32Array(n*3),N=new Float32Array(n*3),K=new Float32Array(n*3).fill(1),I=[];for(let j=0;j<H-1;j++)for(let i=0;i<W-1;i++){const a=j*W+i,b=a+W;I.push(a,b,a+1,b,b+1,a+1)}g.setAttribute('position',new T.BufferAttribute(P,3).setUsage(T.DynamicDrawUsage));g.setAttribute('normal',new T.BufferAttribute(N,3).setUsage(T.DynamicDrawUsage));g.setAttribute('color',new T.BufferAttribute(K,3).setUsage(T.DynamicDrawUsage));g.setIndex(I);
-  const malla=new T.Mesh(g,prep(new T.MeshStandardMaterial({color:'#4e1312',roughness:.92,side:2,vertexColors:true,envMapIntensity:.8}),'capa'));malla.castShadow=malla.receiveShadow=true;malla.frustumCulled=false;return{malla,P,N,K,sube(){g.attributes.position.needsUpdate=g.attributes.normal.needsUpdate=g.attributes.color.needsUpdate=true}}};
+  // [obra] de cerca se le ve el hilo: cada punto sabe en qué centímetro de la tela está
+  const U=new Float32Array(n*2);for(let j=0;j<H;j++)for(let i=0;i<W;i++){U[(j*W+i)*2]=i/(W-1);U[(j*W+i)*2+1]=j/(H-1)}g.setAttribute('aH',new T.BufferAttribute(U,2));
+  const malla=new T.Mesh(g,prep(new T.MeshStandardMaterial({color:'#4e1312',roughness:.92,side:2,vertexColors:true,envMapIntensity:.8}),'capa',lana));malla.castShadow=malla.receiveShadow=true;malla.frustumCulled=false;return{malla,P,N,K,sube(){g.attributes.position.needsUpdate=g.attributes.normal.needsUpdate=g.attributes.color.needsUpdate=true}}};
  // ---- capa grabada: la llevan los que se ven de lejos ----
  function capa(){const W=D.ind.CW,H=D.ind.FR,n=W*H,{malla,P,N,K,sube}=mallaCapa(W,H);
   return{malla,pon(w,fa,s,giro){P.fill(0);let k0=0;for(const k in w){if(w[k]<=.001)continue;const c=D.clips[k].capa;if(!c)continue;k0+=w[k]}if(!k0){malla.visible=false;return}let pri=true;for(const k in w){if(w[k]<=.001)continue;const c=D.clips[k].capa;if(!c)continue;const q=w[k]/k0,f=(fa[k]%1+1)%1*c.n,i=Math.floor(f)%c.n,j=(i+1)%c.n,u=f-Math.floor(f),a=i*n,b=j*n,A=q*(1-u),B=q*u;for(let m=0;m<n*3;m++)P[m]+=A*c.P[a*3+m]+B*c.P[b*3+m];for(let m=0;m<n;m++){const v=(A*c.C[a+m]+B*c.C[b+m])/255*1.35;if(pri)K[m*3]=v;else K[m*3]+=v}pri=false}for(let m=0;m<n;m++)K[m*3+1]=K[m*3+2]=K[m*3];
    if(Math.abs(giro)>.001)for(let j=1;j<H;j++){const an=-giro*(j/(H-1))**1.5,co=Math.cos(an),si=Math.sin(an);for(let i=0;i<W;i++){const m=(j*W+i)*3,x=P[m],z=P[m+2];P[m]=x*co+z*si;P[m+2]=z*co-x*si}}
    for(let j=0;j<H;j++)for(let i=0;i<W;i++){const a=(j*W+Math.min(W-1,i+1))*3,b=(j*W+Math.max(0,i-1))*3,c=(Math.min(H-1,j+1)*W+i)*3,d=(Math.max(0,j-1)*W+i)*3,x1=P[a]-P[b],y1=P[a+1]-P[b+1],z1=P[a+2]-P[b+2],x2=P[c]-P[d],y2=P[c+1]-P[d+1],z2=P[c+2]-P[d+2];let x=y2*z1-z2*y1,y=z2*x1-x2*z1,z=x2*y1-y2*x1;const l=Math.hypot(x,y,z)||1,m=(j*W+i)*3;N[m]=x/l;N[m+1]=y/l;N[m+2]=z/l}
    sube()}}}
- // otro sitio con el mismo soldado, la misma luz y el mismo dibujo: aquí se le deja todo listo y él pone lo suyo
- if(sitio){domo.visible=false;return sitio({piel:{conPiel,fondo,tHue},T,r,gl,e,cam,D,U,X,prep,sueltos,pintor:p,soldado,gCu,sol,clave,hemi,aniso,canvas,avisa})}
+ // el rizo del mar y del viento: una hoja de ruido que usan todos los sitios, también con números (LN)
+ const tL=losa(p),LN=new Uint16Array(512*512*4);r.readRenderTargetPixels(tL.renderTarget,0,0,512,512,LN);ti('rizo');
+ const K={T,r,gl,D,U,X,lee,trae,entorno,prep,sueltos,pintor:p,piel:{conPiel,fondo,tHue},mallaCapa,gCu,aniso,canvas,rizo:{tL,LN},escena,partes:pt,fijos:new Set([gCu,gMe,gEs,entorno,D.tMov,tL])};return cambio(K)}
+/** un motor y un sitio de una vez: lo usan las páginas de prueba. Sin sitio, la playa de la primera etapa */
+export async function crea({sitio=null,avisa=()=>{},...o}){
+ const K=await motor({...o,avisa,losas:sitio?sitio.losas:['are_c','are_n','mah_c','mah_n','hue_c','hue_n','pie_c','pie_n','lej_c','lej_n']});if(sitio)return K.solo(sitio,avisa);
+ const{r,gl,D,U,X,prep,sueltos,pintor:p,aniso,canvas,gCu,mallaCapa,piel:{conPiel,fondo,tHue}}=K,{e,cam,sol,clave,hemi,fogata,soldado}=K.escena();
+ // ---- horas ----
+ const HORAS={
+  dia:{L:[-.03,.12,-.99],nB:[.17,.19,.235,0],nS:[.74,.42,.25,4],nD:[-.0303,-.9995,.62,0],sol:['#ffb878',4.2],clave:['#ffd9ae',.9],hemi:['#8fa0c0','#6a5a4a',.5],amb:.55,expo:1,cie:1},
+  luna:{L:[.80,.36,.62],nB:[.013,.021,.038,0],nS:[.040,.046,.062,1],nD:[1,0,0,1],sol:['#a9c0ea',2.4],clave:['#6f86b8',.01],hemi:['#3b4c78','#15110e',1],amb:.05,expo:1.4,cie:1,noche:1},
+  fuego:{L:[.80,.36,.62],nB:[.013,.021,.038,0],nS:[.040,.046,.062,1],nD:[1,0,0,1],sol:['#a9c0ea',.35],clave:['#6f86b8',.01],hemi:['#6a7fb4','#3a2d22',1.1],amb:.16,expo:.46,cie:.3,noche:1,fuego:1}};
+ const ponU=H=>{U.L.value.set(...H.L).normalize();U.nB.value.set(...H.nB);U.nS.value.set(...H.nS);U.nD.value.set(...H.nD)};
+ const cieloDe=H=>{if(!H.tex){ponU(H);H.tex=cielo(p,{L:U.L,nB:U.nB,nS:U.nS,nD:U.nD},H.noche,1,H.noche?3072:2048)}return H.tex};
+ cieloDe(HORAS.dia);HORAS.luna.tex=cieloDe(HORAS.fuego);avisa(.65);
+ const domo=new T.Mesh(new T.SphereGeometry(60,32,16),sueltos({cK:{value:1}},new T.ShaderMaterial({side:T.BackSide,depthWrite:false,vertexShader:'varying vec3 vD;void main(){vD=position;gl_Position=projectionMatrix*mat4(mat3(viewMatrix))*vec4(position,1.);gl_Position.z=gl_Position.w*.99999;}',fragmentShader:'#include <common>\nvarying vec3 vD;uniform sampler2D tCie;uniform float cK;'+PANO+'void main(){gl_FragColor=vec4(textureLod(tCie,pano(normalize(vD)),0.).rgb*cK,1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}'})));domo.frustumCulled=false;domo.renderOrder=2;e.add(domo);
  // ---- cosas fijas ----
  const fijos=new T.Group();e.add(fijos);const cosas={};
  const MAT={mah:{n:.6,r:.62,s:2},are:{n:.8,r:1,s:2,i:.5},pie:{n:1.4,r:.6,s:0},hue:{n:.8,r:.78,s:0},mad:{n:1,r:1,s:0,t:'mah'},car:{r:1,s:0},lis:{r:.42,m:.35,s:2}};

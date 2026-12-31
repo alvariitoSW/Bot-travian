@@ -20,13 +20,18 @@ def pon_brazo(D,Y,s,an,u,w):
     Yt=T_(Y);D[:,iu]=Yt@lleva(u,U)@Y@D[:,iu];R=Yt@lleva(w,W)@Y;D[:,il]=R@D[:,il];D[:,im]=R@D[:,im]
 # la media de los brazos del sujeto 104 corriendo (adelante, separado, codo, hacia dentro) y cuánto van y vienen (adelante, codo)
 MED=dict(c=(-36,11,102,18),e=(-36,13,86,16));AMP=dict(c=(66,16),e=(82,24))
+ALTO=dict(c=(5,1),e=(10,5)) # todo el vaivén, unos grados más adelante y el codo algo más cerrado: la mano sube del vientre al pecho bajo (el 104 iba sin nada que empujar)
 def brazos2(D,ang,v,t,w,muelle=12,todo=False,cansa=0.):
     """w = cuánto se acerca la media del actor a la del 104 (0 = se deja como está). El movimiento, siempre el del actor; solo se agranda si va encogido"""
     Y=np.array([ry(-a) for a in ang]);vs=gauss(np.linalg.norm(v,axis=1)[:,None],5)[:,0];wc=suave(1.7,2.7,vs)*w;me=np.array(MED[t],float);inf=[]
     for s in'LR':
         an,u,W=lee_brazo(D,Y,s);m=np.repeat(an.mean(0)[None],len(an),0) if todo else gauss(an,muelle);d=an-m;am=2.83*np.sqrt(np.mean(d**2,0) if todo else gauss(d**2,16));am=np.broadcast_to(am,an.shape);inf.append((*an.mean(0),am[:,0].mean(),am[:,2].mean()))
-        k=np.ones_like(an);k[:,0]=np.clip(AMP[t][0]/np.maximum(am[:,0],1),.8,1.7);k[:,2]=np.clip(AMP[t][1]/np.maximum(am[:,2],1),.45,1.2);k=1+(k-1)*np.minimum(1,wc*1.5)[:,None];nu=m+(me-m)*wc[:,None]+d*k*(1-.26*cansa)+np.array([2,2,-13,-4])*cansa # cansado: los brazos, más bajos y con menos ganas
-        if w>0 or cansa:pon_brazo(D,Y,s,nu,u,W)
+        k=np.ones_like(an);k[:,0]=np.clip(AMP[t][0]/np.maximum(am[:,0],1),.8,1.7);k[:,2]=np.clip(AMP[t][1]/np.maximum(am[:,2],1),.45,1.2);k=1+(k-1)*np.minimum(1,wc*1.5)[:,None];nu=m+(me-m)*wc[:,None]+d*k*[1.08,1,1,1]*(1-.26*cansa)+np.array([2,2,-13,-4])*cansa # cansado: los brazos, más bajos y con menos ganas
+        nu[:,[0,2]]+=np.array(ALTO[t])*(suave(1.7,2.7,vs)*(1-.7*cansa))[:,None]
+        if not todo:
+            # al parar el codo se abre según frena: parado, los brazos cuelgan, no se queda con las manos por delante. Al arrancar, al revés: se cierra enseguida
+            i=int(vs.argmax());j=np.arange(len(vs));nu[:,2]*=1-.38*(1-np.where(j>=i,suave(.5,1.8,vs),suave(.05,.4,vs)));ar=np.where(j<i,suave(.15,.6,vs)*(1-suave(2.4,3.2,vs)),0);nu[:,2]+=.9*np.maximum(0,90-nu[:,2])*ar;nu[:,0]=np.where(nu[:,0]<-45,-45+(nu[:,0]+45)*(1-.35*ar),nu[:,0])
+        pon_brazo(D,Y,s,nu,u,W)
         # la mano, casi recta con el antebrazo: los marcadores de la muñeca bailaban
         l,h=IX['lowerarm01.'+s],IX['wrist.'+s];Q=T_(D[:,l])@D[:,h];M=media(Q,0 if todo else 12);D[:,h]=D[:,l]@(pot(Q@T_(M),.7)@pot(M,.4))
     return inf
@@ -64,6 +69,18 @@ def ritmo(T,kt,kz,ky,kr=1.,ks=1.,sube=0.):
         a=np.arcsin(np.clip(D[:,0,1,0],-1,1));a=(a-a[:-1].mean())*(1-kr);f=np.stack([D[:,0,0,2],0*a,D[:,0,2,2]],1);D[:,0]=eje(n1(f),-a)@D[:,0]
         for j,k in((1,.4),):D[:,j]=eje(n1(f),-a*k)@D[:,j]
     pon_pies(T,to);return T
+def yergue(T,vs,ky=.6,k=.5,alto=.935):
+    """arrancar y parar, sin sentarse: la cadera sube parte de lo que se hundía y rebota lo mismo que corriendo. Hasta donde llega la pierna que pisa, ni un dedo más"""
+    D,r=T['D'],T['raiz'];P=T['P']=fk(D,r);to=pies(T);y=r[:,1];le=gauss(y[:,None],6)[:,0];w=suave(.8,2.4,vs);n=le+k*np.maximum(0,alto-le)+(y-le)*(1+(ky-1)*w);LP=np.linalg.norm(C[IX['lowerleg01.L']]-C[IX['upperleg01.L']])+np.linalg.norm(C[IX['foot.L']]-C[IX['lowerleg01.L']]);tope=np.full(len(y),9.)
+    for s in'LR':
+        h=P[:,IX['upperleg01.'+s]];t=to[s];vp=np.linalg.norm(np.gradient(suela(D,P,s)[:,1],axis=0),axis=1)*FPS;pisa=(vp<np.maximum(.4*vs,.3))&(suela(D,P,s)[...,1].min(1)<.05);d2=np.sum((t-h)[:,[0,2]]**2,1);m=t[:,1]+np.sqrt(np.maximum((.990*LP)**2-d2,.01))-(h[:,1]-y);tope=np.where(pisa,np.minimum(tope,np.maximum(m,y)),tope)
+    n=np.minimum(n,tope);r[:,1]=np.minimum(gauss(n[:,None],1.)[:,0],tope);pon_pies(T,to)
+def rodilla(T,k,desde=15.):
+    """esprintando, la rodilla que va por el aire sube más: lo que el muslo pasa de tantos grados se agranda; la espinilla cuelga como colgaba y al pisar ya no queda nada"""
+    D=T['D'];P=T['P']=fk(D,T['raiz']);to=pies(T)
+    for s in'LR':
+        m=P[:,IX['lowerleg01.'+s]]-P[:,IX['upperleg01.'+s]];a=np.arctan2(m[:,2],-m[:,1]);d=k*np.maximum(0,a-np.radians(desde))*suave(.02,.11,suela(D,P,s)[...,1].min(1));to[s]+=np.einsum('fab,fb->fa',eje([1.,0,0],-d),m)-m
+    pon_pies(T,to)
 def vuelta(T,rep,lo=.52,hi=.98,medio=False):
     """una zancada doble que se muerde la cola: lo que no casa entre el final y el principio se reparte por toda la vuelta"""
     g=c2.rumbo(T['D']).mean();q=T['raiz'];d=q[-1]-q[0];T=c2.gira(T,-np.arctan2(d[0],d[2]),q[0]);T['raiz']=T['raiz']-nz(T['raiz'][0]);u=np.arange(0,len(T['D'])-1+1e-6,.25);A=c2.en(T,u);P=fk(A['D'],A['raiz']-nz(A['raiz']));V=np.gradient(P,axis=0);F=len(u);mj=(9e9,0,0)
@@ -118,8 +135,11 @@ CIC='''
 104_04 .15 1.6 c 2.7 kt=1.0 ky=.66 rep=3 R=0 lo=14 hi=15 ca=11 cue=18 cansa=1 ks=1.5 kr=1. cabeza=.35
 35_24 .05 1.25 c 3.2 w=.7 ky=.9 rep=3 R=0,6
 09_04 .05 1.15 c 3.2 w=.7 ky=.9 rep=3 R=0
-104_48 .06 .95 e 5.2 kt=1.16 ky=.85 rep=4 R=0,11 lo=15
-104_37 .06 1.2 e 5.2 kt=1.22 ky=.75 rep=3 R=0,8 lo=15
+104_10 .25 1.4 c 2.8 kt=1.10 ky=.55 sube=.02 rep=4 R=1.5,2.4 lo=9 hi=10
+104_48 .06 .95 e 5.2 kt=1.07 ky=.85 rep=4 R=0,11,5 lo=15 alza=.45
+104_37 .06 1.2 e 5.2 kt=1.20 ky=.75 rep=4 R=0,8 lo=15 alza=.45
+102_10 .05 .97 e 5.2 w=.7 kt=1.06 ky=.85 rep=4 R=0,9 lo=15 alza=.3
+127_07 .3 1.6 e 5.2 w=.7 kt=1.10 ky=.85 rep=4 R=0 lo=15 alza=.3
 '''
 # lo que no se repite: arrancar, parar, doblar. captura, desde, hasta, tipo, opciones (v = más deprisa de lo que iba el actor; kz = en menos metros)
 TRA='''
@@ -160,18 +180,20 @@ TRA='''
 '''
 def pide(l):o=dict(x.split('=') for x in l);return lambda k,d:type(d)(o[k]) if k in o and not isinstance(d,str) else o.get(k,d)
 def tramo(l):
-    f,a,b,t=l[:4];o=pide(l[4:]);T=pasa('bvh/%s.bvh'%f,float(a),float(b),fino=True,recta=RECTA[t]);kv=o('v',1.)
+    f,a,b,t=l[:4];o=pide(l[4:]);T=pasa('bvh/%s.bvh'%f,float(a),float(b),fino=True,recta=('actor',92));kv=o('v',1.)
     if kv!=1:T=c2.en(T,np.arange(0,len(T['D'])-1+1e-6,kv));T['P']=fk(T['D'],T['raiz'])
     if o('kz',1.)!=1:T=acorta(T,o('kz',1.))
     D,r=T['D'],T['raiz'];F=len(D);vs=np.linalg.norm(np.gradient(gauss(r[:,[0,2]],4),axis=0)*FPS,axis=1);lo,hi,ca=META[t]
     if vs.min()<.8:lo=2.5;hi=26.
+    if o('ergue',1.):yergue(T,vs)
     d,dc=endereza(D,T['P'],o('lo',float(lo)),o('hi',float(hi)),o('ca',float(ca)));K=cuece(T)
     # el rumbo, sin el vaivén de la cadera cuando ya corre
-    g=np.unwrap(np.arctan2(D[:,0,0,2],D[:,0,2,2]));w=suave(1.4,2.6,vs);an=(1-w)*K['ang']+w*gauss(g[:,None],7)[:,0];an=gauss(an[:,None],1.5)[:,0];v=np.stack([0*vs,vs],1);tp=topa(D,T['P'],an,o('topa',14.));b_=brazos2(D,an,v,t,o('w',.6));clavi(D,o('cl',1.));cuello(D,fk(D,r),an,o('cue',16.));cabeza(D,an,o('cabeza',.65))
+    g=np.unwrap(np.arctan2(D[:,0,0,2],D[:,0,2,2]));w=suave(1.4,2.6,vs);an=(1-w)*K['ang']+w*gauss(g[:,None],7)[:,0];an=gauss(an[:,None],1.5)[:,0];v=np.stack([0*vs,vs],1);tp=topa(D,T['P'],an,o('topa',12.),.72);b_=brazos2(D,an,v,t,o('w',.6));clavi(D,o('cl',1.));cuello(D,fk(D,r),an,o('cue',16.));cabeza(D,an,o('cabeza',.65))
     T['P']=fk(D,r);c4=cuece(T,vap=.9)['con4'];ap=planta(T,np.where(vs>1.3,vs,-1.),60);c4=np.where((vs>1.7)[:,None],np.stack([0*ap[:,0],ap[:,0],0*ap[:,0],ap[:,1]],1),c4);return limpio(D,r,an,K['pos'],c4,'t'+f,t),'%s %s %d v %.2f..%.2f tronco %+.1f %+.1f cabeza %+.1f'%(f,t,F,vs.min(),vs.max(),np.degrees(d),tp,np.degrees(dc))+' brazos '+' '.join('%.0f/%.0f/%.0f/%.0f ±%.0f ±%.0f'%x for x in b_)
 def ciclo(l):
-    f,a,b,t,v0=l[:5];o=pide(l[5:]);v0=float(v0);T=pasa('bvh/%s.bvh'%f,fino=True,recta=RECTA[t]);T=c2.en(T,np.arange(float(a)*FPS,float(b)*FPS+1e-6));D,R,inf=vuelta(T,1);v=inf[1]/inf[0];kt=o('kt',1.);kz=v0/(v*kt)
+    f,a,b,t,v0=l[:5];o=pide(l[5:]);v0=float(v0);T=pasa('bvh/%s.bvh'%f,fino=True,recta=('actor',92));T=c2.en(T,np.arange(float(a)*FPS,float(b)*FPS+1e-6));D,R,inf=vuelta(T,1);v=inf[1]/inf[0];kt=o('kt',1.);kz=v0/(v*kt)
     T,n,dz=repite(D,R,3);T=ritmo(T,kt,kz,o('ky',1.),o('kr',.8),o('ks',1.),sube=o('sube',0.));n=(len(T['D'])-1)//3 if (len(T['D'])-1)%3==0 else round((len(T['D'])-1)/3)
+    if o('alza',0.):rodilla(T,o('alza',0.))
     # otra vez una vuelta justa, ya con su ritmo
     F=len(T['D'])-1;T=c2.en(T,F/3+np.arange(n+1)*(F/3)/n);T['raiz']=T['raiz']-nz(T['raiz'][0]);rep=o('rep',4);T,n,dz=repite(T['D'],T['raiz'],rep)
     D=T['D'];P=fk(D,T['raiz']);m=np.minimum(suela(D,P,'L')[...,1].min(1),suela(D,P,'R')[...,1].min(1));T['raiz']=T['raiz']-[0,np.percentile(m,8),0];T['P']=fk(D,T['raiz']);lo,hi,ca=META[t];d,dc=endereza(D,T['P'],o('lo',float(lo)),o('hi',float(hi)),o('ca',float(ca)))

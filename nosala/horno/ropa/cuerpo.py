@@ -52,9 +52,6 @@ hs=wv[:,[hu.index('head'),hu.index('neck03')]].sum(1);q_=SP[us][(hs[us]>.5)&(SP[
 A_=P0[:n][cab>.5];e_=A_[A_[:,1]>A_[:,1].max()-.16];nz=e_[e_[:,2].argmax()];nzs=cara[(cara[:,1]>1.52)&(cara[:,1]<1.575)];nzs=nzs[nzs[:,2].argmax()];Rc=np.eye(3);sc=1.;tc=nzs-nz
 for _ in range(80):
     X_=(A_@Rc.T)*sc+tc;d_,i_=cKDTree(X_).query(cara);k_=d_<=np.quantile(d_,.62);a_,b_=A_[i_[k_]],cara[k_];ca_,cb_=a_.mean(0),b_.mean(0);U_,S_,Vt=np.linalg.svd((b_-cb_).T@(a_-ca_));D__=np.diag([1,1,np.sign(np.linalg.det(U_@Vt))]);Rc=U_@D__@Vt;sc=np.clip((S_*np.diag(D__)).sum()/((a_-ca_)**2).sum(),.94,1.12);tc=cb_-sc*Rc@ca_
-import os
-if os.path.exists('encaje.npz'):z_=np.load('encaje.npz');Rc,sc,tc=z_['R'],float(z_['s']),z_['t']# el encaje no cambia aunque cambie la cara: si no, se mueve el casco
-else:np.savez('encaje.npz',R=Rc,s=sc,t=tc)
 PC=(P0[:n]@Rc.T)*sc+tc;PH=(P0@Rc.T)*sc+tc;TC=np.array([t for f in F for t in([f[0],f[1],f[2]],[f[0],f[2],f[3]])]);ce=PC[TC].mean(1);TC=TC[(ce[:,1]>1.30)&((cab[TC]>.5).all(1)|(np.abs(ce[:,0]-.02)<.145)&(ce[:,1]<1.5))]
 OJ={z:np.r_[(PH[Z[z]].max(0)+PH[Z[z]].min(0))/2,np.ptp(PH[Z[z]],0).max()/2] for z in 'lr'};uu,ii=np.unique(TC,return_inverse=True);np.savez('cab.npz',P=PC[uu],W=Wh[uu],T=ii.reshape(-1,3),R=Rc,t=tc,l=OJ['l'],r=OJ['r'],s=sc,idx=uu,PC=PC,Wh=Wh);print('cabeza: encaje mm',np.median(d_)*1000,'tamaño',round(sc,3))
 CAB_=(sc*Rc,tc)

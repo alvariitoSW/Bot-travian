@@ -6,7 +6,7 @@
 //   BR.enBarro({x,z,g}) deja la espada tirada en el barro (null, vuelve al puño): de ahí la coge el gesto 'coge'
 // Cómo va: una postura son 15 números (puño, hoja, giro y empuje del pecho, escudo). El reposo y la guardia respiran; cada golpe es un camino de seis posturas; los brazos salen de ahí por huesos.
 // La hoja manda, y la muñeca se acomoda: el filo va siempre en el plano del antebrazo, y si el ángulo no le cabe a una muñeca de verdad, la espada bascula dentro del puño.
-import * as T from 'three';import {abre} from './datos.js';import {armario} from './ropa.js';import {RUIDO,LUCES,LUZ_PIEL} from './piel.js';import {dedos} from './dedos.js';
+import * as T from 'three';import {abre} from './datos.js';import {armario} from './lid-ropa.js';import {RUIDO,LUCES,LUZ_PIEL} from './lid-piel.js';import {dedos} from './dedos.js';
 const V3=T.Vector3,Q4=T.Quaternion,{sin,cos,abs,min,max,exp,hypot,PI,atan2,acos,sign,round,floor}=Math,cl=(x,a=0,b=1)=>max(a,min(b,x)),lp=(a,b,t)=>a+(b-a)*t,ss=(a,b,x)=>{x=cl((x-a)/(b-a));return x*x*(3-2*x)};
 const NH=36,DED=15,LA=['L','R'];
 // juntas del cuerpo en reposo (datos/mov.json): hombro, codo y muñeca. El cuerpo mira a +z y su izquierda es +x
@@ -76,7 +76,7 @@ float basto(float r){r=mix(r,mix(.36,.93,max(sec_,gor_)),bar_);return mix(r,.24,
 /* el bulto sale solo de lo gordo: lo menudo, con derivadas de pantalla, chispea */float grueso(vec3 p){vec3 w=fwidth(p);return alt_*smoothstep(.0026,.0007,max(w.x,max(w.y,w.z)));}
 vec3 empuja(vec3 n,vec3 p,float h){vec3 X_=dFdx(p),Y_=dFdy(p),A_=cross(Y_,n),B_=cross(n,X_);float d_=dot(X_,A_);vec3 g=dFdx(h)*A_+dFdy(h)*B_;float l=length(g),m=abs(d_)*.62;if(l>m)g*=m/l;return normalize(abs(d_)*n-sign(d_)*g);}`;
 export async function brazos(M,{lee,H}={}){
- const AR=await armario(M,lee),PI_=AR.piel,D=await abre(lee,'piel'),G0=D.geo('piel'),{conPiel,fondo,tHue}=M.piel,ma=D.ind.manos,mu=D.ind.muñeca,hu=D.ind.huesos,h_=n=>hu.indexOf(n),v3=a=>new V3().fromArray(a);
+ const AR=await armario(M,lee),PI_=AR.piel,D=await abre(lee,'lid-piel'),G0=D.geo('piel'),{conPiel,fondo,tHue}=M.piel,ma=D.ind.manos,mu=D.ind.muñeca,hu=D.ind.huesos,h_=n=>hu.indexOf(n),v3=a=>new V3().fromArray(a);
  // las dos hojas de la piel ya están en la tarjeta: se piden prestadas
  const pre=PI_.suelto(),mapa=pre.o.material.map,mapaN=pre.o.material.normalMap;pre.tira();const vivas=dedos(ma,mu,hu),tex2=tHue((NH+2*DED)*3),Z=tex2.image.data,Mz=new Float32Array(NH*12);
  // ---------- lo que no cambia de cada brazo ----------

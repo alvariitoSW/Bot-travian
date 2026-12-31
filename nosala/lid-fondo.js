@@ -3,7 +3,7 @@
 //   Opcional: F.oye=(que,x,y,z)=>…  avisa de cada golpe ('esc' contra escudo, 'carne', 'aire' tajo que no llega, 'cae' cuerpo al barro) por si alguien lo quiere sonar.
 // Cómo va: los gestos se cuecen al cargar (giros → matrices de huesos, con el brazo del escudo ya en su sitio). Cada cuadro se mezclan en una fila por hombre de una textura de huesos y la tarjeta hace el resto.
 // Los cuerpos salen de los del juego (ropa.bin y piel.bin), aligerados aquí mismo quitando aristas: 3 tallas. Cascos, escudos y armas son rejillas que cada tipo dobla a su manera (una textura de vértices): dos dibujos para todo.
-import * as T from 'three';import {abre} from './datos.js';import {RUIDO} from './piel.js';import {PANO} from './texturas.js';import {esqueleto,NJ,J,PA,qmul,qinv,qnor,qrot,qeje,qde,slerp} from './cuerpo.js';
+import * as T from 'three';import {abre} from './datos.js';import {RUIDO} from './lid-piel.js';import {PANO} from './texturas.js';import {esqueleto,NJ,J,PA,qmul,qinv,qnor,qrot,qeje,qde,slerp} from './cuerpo.js';
 const {sin,cos,PI,abs,exp,max,min,floor,sqrt,atan2,round}=Math,V3=T.Vector3,cl=(x,a=0,b=1)=>max(a,min(b,x)),ss=(a,b,x)=>{const t=cl((x-a)/(b-a));return t*t*(3-2*t)},lp=(a,b,t)=>a+(b-a)*t,ang=a=>atan2(sin(a),cos(a)),hypot=(a,b,c=0)=>sqrt(a*a+b*b+c*c);
 const NH=36,NG=39,PASO=NG*12,FPS=30;// 36 huesos y tres que no lo son: escudo, arma y cabeza
 const azar=s=>()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296};
@@ -28,7 +28,7 @@ function aligera(P,I0,parte,W,B,pesa,metas){const n=P.length/3,ll=new Map(),un=n
  return S}
 
 // ---------------------------------------------------------------- el cuerpo: túnica y piel del juego en una sola malla; aP = de qué es cada punto (0 piel, 1 camisa, 2 falda, 3 ribete, 4 cinto, 5 clámide)
-async function cuerpos(lee){const[R,S]=await Promise.all([abre(lee,'ropa'),abre(lee,'piel')]),gr=R.geo('ropa'),gp=S.geo('piel'),L=[[gr,R.ind.lejos,{camisa:1,falda:2,ribete:3,cinto:4}],[gp,S.ind.lejos,{brazos:0,manos:0,muslos:0,espinillas:0,pies:0,cara:0}]];
+async function cuerpos(lee){const[R,S]=await Promise.all([abre(lee,'lid-ropa'),abre(lee,'lid-piel')]),gr=R.geo('ropa'),gp=S.geo('piel'),L=[[gr,R.ind.lejos,{camisa:1,falda:2,ribete:3,cinto:4}],[gp,S.ind.lejos,{brazos:0,manos:0,muslos:0,espinillas:0,pies:0,cara:0}]];
  const nt=L.reduce((a,[g])=>a+g.attributes.position.count,0),P=new Float32Array(nt*3),N=new Int8Array(nt*4),B=new Uint8Array(nt*4),W=new Uint8Array(nt*4),K=new Float32Array(nt),pe=new Float32Array(nt).fill(1),I=[];let o=0;
  for(const[g,gs,q]of L){const a=g.attributes,n=a.position.count,ix=g.index.array;P.set(a.position.array,o*3);N.set(a.normal.array,o*4);for(let i=0;i<n*4;i++){const x=a.aI.array[i];B[o*4+i]=x<NH?x:x<NH+15?24:31}/* los dedos, con la muñeca */W.set(a.aW.array,o*4);for(const[k,i,c]of gs){if(q[k]===undefined)continue;const w=k==='manos'?.22:k==='pies'?.5:k==='cara'?.8:k==='falda'?1.6:k==='ribete'||k==='cinto'?.7:1;for(let j=0;j<c;j+=3){const v=[ix[i+j],ix[i+j+1],ix[i+j+2]];
    // el muslo que la falda tapa siempre, fuera
@@ -188,7 +188,7 @@ const LUNGE=(tg,A)=>t=>{const u=cl(t/(tg*1.05)),s=A*u*u*(3-2*u),v=t<tg*1.05?A*6*
 const DE_LID={guardia:'guardia',ronda_iz:'ronda_iz',ronda_de:'ronda_de',ronda_at:'ronda_at',ronda_ad:'ronda_ad',tajo:'tajo',reves:'reves',alto:'alto',punta:'punta',segundo:'segundo',para:'para_esc',encaja:'encaja_cuerpo',encaja2:'encaja_pierna',abierto:'abierto',cae_a:'cae_a',cae_b:'cae_b',cae_c:'cae_c',grita:'grita',vigila:'vigila',al_suelo:'al_suelo',alza:'alza',cubre:'cubre',carga:'carga'},GIRAN=['guardia','ronda_iz','ronda_de','ronda_at','ronda_ad','vigila','cubre'];
 /** el trozo de una carrera que se repite sin salto */
 const lazo=(P,c,mi,ma)=>{const a=new Float32Array(NJ*4),b=new Float32Array(NJ*4),o={};let mj=1e9,r=[0,mi];for(let n=mi;n<=min(ma,c.n-3);n++)for(let i=1;i+n<c.n-1;i+=2){let d=0;for(const h of[0,3]){P.lee(c.ini+min(i+h,c.n-n-1),a,o);const y=o.y,z=o.c;P.lee(c.ini+min(i+h,c.n-n-1)+n,b,o);for(let j=0;j<NJ*4;j+=4){const q=abs(a[j]*b[j]+a[j+1]*b[j+1]+a[j+2]*b[j+2]+a[j+3]*b[j+3]);d+=1-q}d+=abs(y-o.y)*2+(z===o.c?0:.02)}if(d<mj){mj=d;r=[i,n]}}return r};
-export async function gestosDe(M,lee,cen){const js=b=>JSON.parse(new TextDecoder().decode(b)),[a,b,pi,c,d]=await Promise.all([lee('ges.json').then(js),lee('ges.bin'),lee('piel.json').then(js),lee('esp.json').then(js),lee('esp.bin')]);let PL=null;
+export async function gestosDe(M,lee,cen){const js=b=>JSON.parse(new TextDecoder().decode(b)),[a,b,pi,c,d]=await Promise.all([lee('ges.json').then(js),lee('ges.bin'),lee('lid-piel.json').then(js),lee('esp.json').then(js),lee('esp.bin')]);let PL=null;
  try{const[x,y]=await Promise.all([lee('lid.json').then(js),lee('lid.bin')]);if(x.n&&y.byteLength>=x.n*NJ*8)PL=paquete(x,y)}catch{}
  const PQ=paquete(a,b),PE=paquete(c,d),co=cocina(PQ,M.D.ind.huesos,pi.manos.R.agarre,cen),R={},nada=()=>{},de=(P,k,i0=0)=>(f,L,o)=>P.lee(P.c[k].ini+i0+f,L,o);
  // lo de repuesto

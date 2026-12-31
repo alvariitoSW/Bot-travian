@@ -1,0 +1,12 @@
+<!doctype html><meta charset=utf8><body style="margin:0;background:#000"><canvas id=c></canvas><script type=importmap>{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script><script type=module>
+import * as T from 'three';import {alt,ALTA,BAJA,fb,cl,ss,lp} from './terreno.js';import {crea} from './motor.js';import {HORAS,REV} from './horas.js';import {babel} from './babel.js';import {natura} from './natura.js';import {reparto,gira} from './actor.js';import {plato} from './plato.js';import {obstaculos,caminante,camara} from './andar.js';
+HORAS.babel={...HORAS.tormenta,V:'vec3 c=vec3(.010,.008,.007);',nB:[.020,.014,.010,0],nS:[.024,.016,.010,2],hemi:['#3a3048','#1a0f08',.55],sol:['#fff',0],amb:.22,niebla:.012};REV.babel=[1.25,1.05,1.10,[-.004,.001,.012],[1.04,1.0,.94]];
+const q=new URLSearchParams(location.search),W=+q.get('w')||960,H=+q.get('h')||408;const lee=async f=>(await fetch('/nosala/datos/'+f)).arrayBuffer();
+const M=await crea({EXTRA:HORAS,canvas:document.getElementById('c'),lee,ancho:W,alto:H});const g=M.cosas.sombra.geometry,ob=obstaculos(g.attributes.position.array,g.index.array);
+const N=natura(M,ob),R=await reparto(M,lee),pl=plato(M,W,H,{mues:+(q.get('s')||4)});M.sombra=1;const B=babel(M,R);
+window.S={B,HORAS,T,M,N,R,pl,P:pl.P,cam:M.cam,ob,alt,ALTA,BAJA,fb,cl,ss,lp,gira,caminante,camara,V:T.Vector3};
+const mira=(...a)=>{const[x,y,z,X,Y,Z,f=40,ro=0]=a;const c=M.cam;c.fov=f;c.up.set(Math.sin(ro),Math.cos(ro),0);c.position.set(x,y,z);c.lookAt(X,Y,Z);c.updateProjectionMatrix();c.updateMatrixWorld()};S.mira=mira;
+S.hora=h=>{M.pon(h);N.NU.tint.value.set(...(HORAS[h].veg||[1,1,1]));N.NU.tras.value=/noche|marea|fuego|tormenta/.test(h)?.5:1};
+S.foto=(ho,niv,c,o={})=>{pl.nueva();Object.assign(pl.P,o);S.hora(ho);M.U.niv.value=niv;mira(...c);const f=new T.Vector3(...(o.cen||[c[3],c[4],c[5]]));pl.dibuja(.04,f,o.tm||1);return document.getElementById('c').toDataURL('image/jpeg',.92)};
+try{S.t=await import('./tomas2.js?'+Date.now())}catch(e){console.log('sin tomas',e.message)}
+window.LISTO=1</script>
