@@ -1,7 +1,7 @@
 """Las muertes: un actor dice cómo se empieza a caer y el peso hace lo demás.
    Se monta el camino (guardia, golpe, y un actor de verdad que se arrodilla o se vence) y se le da a peso.c, que lleva el cuerpo con una fuerza que se apaga: rodillas, cadera, hombro, cabeza y escudo llegan al barro cuando les toca, y botan lo que botan.
    El escudo y el hierro caen en la misma cuenta que el cuerpo: por eso no lo atraviesan. Sus sitios van en lid.json (g[n].es, g[n].xi) y los golpes contra el suelo, en g[n].da.
-   actores: death-a y death-d de Mesh2Motion (CC0) y 90_18 de la CMU. Hace falta gcc."""
+   actores: death-a de Mesh2Motion (CC0) en la 1 y la 3; la 2 empieza con el títere y acaba en una postura de tendido hecha a mano (tendido()). Hace falta gcc."""
 from escenas import *
 import ctypes,subprocess,tempfile,base64
 AQUI=os.path.dirname(os.path.abspath(__file__))

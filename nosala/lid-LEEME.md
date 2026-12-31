@@ -13,6 +13,7 @@ Una escena corta en primera persona: duelo por la rendija del casco, mazazo, neg
 | `cap-lid.js` | la escena, fase a fase, y la cámara |
 | `filo.js` | las reglas: distancia, aviso, golpe, guardia, aguante. Un solo `filo.js` para todo el juego |
 | `lid-rival.js` | los hombres: posturas, golpes, cómo encajan y caen |
+| `lid-caida.js` | las muertes de los dos duelos: el cuerpo, su escudo y su hierro ya caídos con su peso, la herida que se abre, la mancha y lo que suena y salta al dar en el barro |
 | `lid-brazos.js` | tus brazos y tus manos |
 | `lid-vista.js`, `lid-ojo.js` | la cabeza; la lente, el casco y el mareo |
 | `lid-piel.js`, `lid-ropa.js`, `lid-pelo.js` | cuerpo, cara, ropa y pelo de la gente de la lucha, con sus datos `datos/lid-piel*`, `lid-ropa*` y `lid-pelo.webp`. No son los del protagonista: cada uno cambia por su lado |
@@ -32,7 +33,14 @@ Una escena corta en primera persona: duelo por la rendija del casco, mazazo, neg
 - El apretón de manos (`AM`, `lid-brazos.js`) se buscó midiendo el contacto dedo a dedo. Si cambia la mano de uno de los dos, hay que medirlo otra vez.
 - La hoja no se hunde en el cuerpo: `roza()` la lleva por encima. Con el puño muy pegado al pecho, la hoja te cruza los ojos.
 - En `ante(delante, lado, …)` el lado **positivo es tu derecha** y el negativo, tu izquierda.
-- El primer enemigo cae sentado (`cae_b`) y el segundo de espaldas (`cae_a`). Los ritmos de cada caída están en `RIT`; no son intercambiables.
+- Los dos enemigos mueren con `muere_1` (de rodillas y sobre un costado) y `muere_2` (de espaldas, una rodilla en alto). `muere_3` (de bruces) está hecha y solo sale en el banco. Las `cae_a/b/c` y sus ritmos (`RIT`) siguen para el de la maza y los del fondo.
+- Las muertes se cuecen: `horno/lid/caida.py` da el camino y `peso.c` deja caer cuerpo, escudo y hierro en la misma cuenta. Cada una lleva una `semilla`. **Si se toca una postura o una fuerza, la semilla vieja ya no vale**: se buscan otras con `busca.py muere_1 480` (un par de minutos), se miran las mejores y se vuelve a cocer. Una nota de 0 no basta: hay que verla.
+- El tronco vestido es más ancho que las bolas con que choca: una caída sin choques podía dejar el canto del escudo asomando por dentro de la falda. `busca.py` lo cuenta aparte (`atraviesa`).
+- El escudo del que muere empieza **abierto a su izquierda**. Con él delante no se ve entrar la hoja.
+- La hoja no entra en nadie (`roza()`), menos en la última estocada: `ST.clava` pone la punta en la herida de `MUERTE` (`lid-caida.js`) y `hunde()` la mete y la saca.
+- El ala del casco beocio llevaba el cuero de dentro por toda la cara de abajo: tumbado, la cara parecía metida en una capucha. El cuero se queda en la copa (`co` en `hace()`, `lid-rival.js`).
+- `lid-caida.js` la carga también la prueba, con un three.js de mentira: no puede traer hojas que toquen `T.ShaderChunk` al cargarse. Por eso el ruido le llega como argumento.
+- La mancha de sangre a contraluz se vuelve un espejo blanco si brilla como el agua: lleva el reflejo rebajado.
 - `lleva()` pone una mano en un sitio del cuerpo con dos huesos. Hay que girar también el brazo sobre su eje, o la corrección de codos lo deshace.
 - Al acabar una fase con guion hay que dejar al hombre donde se le veía (`RA.D`), o salta de sitio.
 - La luz de una cara depende de lo lejos que está de tus ojos (`R.cam_`), no de a quién mira.
