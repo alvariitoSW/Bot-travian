@@ -51,7 +51,7 @@ async function pasear(){if(vivo)return;await carga();M.pon('dia');gen.o.visible=
  while(vivo===yo){const b=await espera(),dt=Math.min((b-a)/1000,.06),real=(b-a)/1000;a=b;if(!sigue)continue;reloj_+=dt;const[niv,sube]=marea(reloj_);M.U.niv.value=niv;
   let x=0,z=0;if(TE.KeyW||TE.ArrowUp)z++;if(TE.KeyS||TE.ArrowDown)z--;if(TE.KeyA||TE.ArrowLeft)x--;if(TE.KeyD||TE.ArrowRight)x++;const L=Math.hypot(x,z)||1,sy=Math.sin(cam.yaw),cy=Math.cos(cam.yaw),ox=(z*sy-x*cy)/L,oz=(z*cy+x*sy)/L;
   s.mira=cam.yaw;s.alto=cam.pit-.17;for(let k=Math.ceil(dt/.034),i=0;i<k;i++)s.paso(dt/k,x||z?ox:0,x||z?oz:0,TE.ShiftLeft||TE.ShiftRight,niv);
-  if(performance.now()-raton>1400&&(x||z)&&s.v>.4){const d=vuelta(s.g-cam.yaw);cam.yaw+=Math.sin(d)*(Math.abs(d)>2.4?0:1)*.75*dt}viste();cam.pon(dt,s,niv,1.42);M.borraHuellas(niv,dt);M.dibuja(dt,sol_.o.position);
+  viste();cam.pon(dt,s,niv,1.42);M.borraHuellas(niv,dt);M.dibuja(dt,sol_.o.position);
   $('ma').style.height=(niv-BAJA)/(ALTA-.12-BAJA)*100+'%';$('mt').textContent=sube?'Sube la marea':'Baja la marea';
   // si el portátil se calienta y va justo, baja el detalle; si sobra, lo recupera
   if(real<.5){med.push(real);if(med.length>=90){const m=med.reduce((p,q)=>p+q)/med.length;med.length=0;if(m>1/27&&ALTO>480){ALTO-=60;tam()}else if(m<1/45&&ALTO<TOPE){if(++buenos>5){ALTO+=60;tam();buenos=0}}else buenos=0;ff.push(1/m);if(ff.length===15)apuntaPaseo()}}}}

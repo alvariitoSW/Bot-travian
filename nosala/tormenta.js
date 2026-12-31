@@ -1,7 +1,7 @@
 // Capítulo 1: la tormenta. En cubierta, alguien te busca a tientas; un rayo, el palo, el agua; y nadar hacia un fuego hasta que el mar te traga. Todo en primera persona. No se puede perder.
 //   CAPS.tormenta={nombre:'La tormenta',sitio:c=>barco({calidad:c}),crea:tormenta} · acaba con fin='orilla' y ctx.va(ctx.sigue)
 // Las voces son datos/voz-{quien,nadie,agarrate,grita,fondo}.mp3. Si falta alguna, queda su hueco y su subtítulo; si está, la escena dura lo que dure la voz.
-import * as T from 'three';import {cl,ss,lp} from './terreno.js';import {armario,LLEVA} from './ropa.js';import {caminante} from './andar.js';import {une,banco,ang} from './mov.js';import {poses} from './pose.js';import {J,qrot} from './cuerpo.js';import {borda,ancho,VIE} from './barco.js';import {mano} from './despierta.js';import {sumaMar,voces} from './ruidos-mar.js';import {pasos} from './pasos.js';
+import * as T from 'three';import {cl,ss,lp} from './terreno.js';import {armario,LLEVA} from './ropa.js';import {caminante,operador} from './andar.js';import {une,banco,ang} from './mov.js';import {poses} from './pose.js';import {J,qrot} from './cuerpo.js';import {borda,ancho,VIE} from './barco.js';import {mano} from './despierta.js';import {sumaMar,voces} from './ruidos-mar.js';import {pasos} from './pasos.js';
 const {hypot,sin,cos,atan2,PI,abs,min,max,exp,random,floor}=Math,js=b=>JSON.parse(new TextDecoder().decode(b)),V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),az=(a,b)=>a+(b-a)*random();
 export async function tormenta(ctx){const{M,lee,so=null,di=()=>{},voz=()=>{},tel=null}=ctx,C=M.cam,W=M.W;M.usa();
  const[a,b,g1,g2,VO]=await Promise.all([lee('mov.json'),lee('mov.bin'),lee('ges.json'),lee('ges.bin'),voces(ctx)]),B=banco(...une([[js(a),b],[js(g1),g2,(t,n)=>['cae','levanta','coge'].includes(n)?'G':null]]),M.D.ind.huesos),mar=sumaMar(so);
@@ -16,13 +16,13 @@ export async function tormenta(ctx){const{M,lee,so=null,di=()=>{},voz=()=>{},tel
  const br=[AR.piel.suelto(),AR.piel.suelto(true)];for(const m of br){M.e.add(m.o);m.o.visible=false;m.dedos([-.16,-.18,-.18,-.14,-.1])}
  // ---- un velo propio: la espuma en los ojos y el negro del fondo ----
  const velo=document.createElement('div');velo.setAttribute('aria-hidden','true');Object.assign(velo.style,{position:'fixed',inset:'0',pointerEvents:'none',zIndex:3,opacity:0,background:'#000'});document.body.append(velo);let vo=-1,vc='';const pinta=(c,o)=>{if(c!==vc){vc=c;velo.style.background=c}if(abs(o-vo)>.008||o===0&&vo){vo=o;velo.style.opacity=o.toFixed(3)}},lz=M.r.domElement;let bo=0;const borra=k=>{k=k<.3?0:k;if(abs(k-bo)>.25||!k&&bo){bo=k;lz.style.filter=k?`blur(${k.toFixed(1)}px)`:''}};
- M.suave=ctx.suave;const pie=pasos(so,M);const cam={yaw:PI+.12,pit:.02,dist:0,d:0,li:true,pon(){}},s={x:-1.12,y:0,z:9.9,g:PI,v:0};
+ M.suave=ctx.suave;const pie=pasos(so,M);const cam=operador({yaw:PI+.12,pit:.02,dist:0,d:0,li:true,pon(){}}),s={x:-1.12,y:0,z:9.9,g:PI,v:0};
  let fase='cubre',t=0,tf=0,up=0,vx=0,vz=0,paso=0,ant=0,bal=0,anda=0,tR=2.3,hinc=0,caeA=0,golpe=0,moja=0,cola=[],ev=[],fin=null,ho=0,ySur=null,bz=0,quieto=0,bajo=false,tBajo=0,sF=0,ro=0,emb=0,hint=0,mira=0,baja=0;
  const A0=atan2(M.FU.x,M.FU.z),E3=new T.Euler(),qa=new T.Quaternion(),qb=new T.Quaternion(),p1=V(),p2=V(),e1=V(),yo=V(),mZ=new T.Matrix4(),pw=[0,0],or=[0,0];
  const en=(s_,f)=>cola.push([t+s_,f]),pasa=f=>{fase=f;tf=0;ev.push({t:f})},son=(n,o)=>so?.pon(n,o),dice=(n,txt,d,p)=>{const L=VO[n]||0;if(L)son('voz_'+n,p||{});di('',0);voz(txt,max(1200,(L||d)*1000+500));ev.push({t:'voz',n});return L||d};
  // el trueno llega después que la luz: lejos, varios segundos; la distancia se exagera un poco menos que la de verdad
  const rayo=o=>{tR=max(tR,az(8.5,12));const d=M.rayo(o),dl=W.flD.value;ev.push({t:'rayo'});if(o.en){son('rayo',{});return}const u=cl((d-120)/420);en(.35+d/300,()=>son('trueno',{x:C.position.x+dl.x*60,y:30,z:C.position.z+dl.z*60,vol:lp(1.25,.6,u),tono:lp(1.1,.82,u)}))};
- const amb=(x,s_=.4)=>{if(mar)for(const k in x)mar[k]?.(x[k],s_)};const miraA=(yw,k,pt=null)=>{cam.yaw+=ang(yw-cam.yaw)*k;if(pt!==null)cam.pit+=(pt-cam.pit)*k};
+ const amb=(x,s_=.4)=>{if(mar)for(const k in x)mar[k]?.(x[k],s_)};const miraA=(yw,pt=null,top=1.9)=>cam.lleva(yw,pt,DT,{top,ac:4})/* si toca la vista manda él: -1 */;let DT=.016;
  // ---------- la respuesta ----------
  const contesta=()=>{if(fase!=='pregunta')return false;pasa('nadie');di('');const d=dice('nadie','«Nadie.»',.9,{});en(d+.45,()=>{K.rie=1;const D=dice('agarrate','«Pues agárrate, Nadie.»',2.5,boca());en(D+1.1,elRayo)});return true};
  // el palo: el rayo pega arriba, el palo da un bandazo, saltan los cabos y se viene encima en segundo y medio, por encima de Caricles
@@ -37,7 +37,7 @@ export async function tormenta(ctx){const{M,lee,so=null,di=()=>{},voz=()=>{},tel
  const NADA=()=>ctx.T?ctx.T('Desliza el pulgar izquierdo: nada hacia el fuego.','Nada hacia el fuego: W A S D.'):'Nada hacia el fuego.';
  const alMar=()=>{pasa('nada');voz('',0);pw[0]=VIE[0]*25+3;pw[1]=VIE[1]*25-2;ho=2.6;ySur=null;cam.yaw=A0+.15;cam.pit=-.35;cu.o.visible=false;F2.v=0;F2.f=0;M.fuego=.9;W.oG.value.y=0;sF=0;M.cab=M.esc=0;M.lejos=true;hinc=0;K.fov=0;so?.oyente?.(0,0,0,0);son('burbujas',{vol:1.2});tR=1.1;
   // a los seis segundos el barco se parte: el ruido te vuelve la cabeza, y luego otra vez al fuego
-  en(5.9,()=>{K.vo=tf+3.0;di('',0);son('parte',{x:0,y:2,z:0,vol:2.2})});en(6.7,()=>{M.quiebra();rayo({rumbo:A0+PI-.5,lejos:260,f:1});en(.9,()=>son('cae_palo',{x:0,y:1,z:0,vol:2}))});en(2.7,()=>di(NADA(),3000));
+  en(5.9,()=>{K.vo=tf+3.6;di('',0);son('parte',{x:0,y:2,z:0,vol:2.2})});/* cuando ya la está mirando */en(7.4,()=>{M.quiebra();rayo({rumbo:A0+PI-.5,lejos:260,f:1});en(.9,()=>son('cae_palo',{x:0,y:1,z:0,vol:2}))});en(2.7,()=>di(NADA(),3000));
   // lo que el barco soltó pasa a tu lado
   const D=[VIE[0],VIE[1]],pon=(i,a,b,g)=>M.flota(i,pw[0]+D[0]*a-D[1]*b,pw[1]+D[1]*a+D[0]*b,g);en(.1,()=>pon(0,7.5,-1.3,.6));en(9.6,()=>pon(1,8.5,1.5,1));en(14.5,()=>pon(2,9,-1.2,2))};
  const alFondo=()=>{pasa('fondo');di('',0);W.tur.value=.075;borra(0);for(const f of M.flotan)f.o.visible=false;
@@ -75,7 +75,7 @@ export async function tormenta(ctx){const{M,lee,so=null,di=()=>{},voz=()=>{},tel
    // la mano va del codo a su sitio, con la palma hacia abajo
    e1.set(L*(z[1]-z[4]),z[2]-z[5],-(z[3]-z[6])).normalize();p2.set(0,1,0).addScaledVector(e1,-e1.y);p2.x+=L*.25;p2.addScaledVector(e1,-p2.dot(e1)).normalize();yo.crossVectors(p2,e1);h.o.position.set(L*z[1],z[2]-bj,-z[3]).applyMatrix4(C.matrixWorld);h.o.quaternion.copy(C.quaternion).multiply(qa.setFromRotationMatrix(mZ.makeBasis(yo,p2,e1)))})};
  const R={get t(){return t},get fase(){return fase},get fin(){return fin},cam,s,M,foco:()=>s,mide(){K.fov=0},estado:()=>({fase,t:+t.toFixed(1),x:+s.x.toFixed(1),z:+s.z.toFixed(1),ho:+ho.toFixed(1),bajo,fin}),
-  paso(dt,m={}){ev=[];if(fin)return ev;dt=min(dt,.05);t+=dt;tf+=dt;golpe=max(0,golpe-dt*1.1);moja=max(0,moja-dt/1.5);for(let i=0;i<cola.length;i++)if(t>=cola[i][0]){cola.splice(i--,1)[0][1]()}
+  paso(dt,m={}){ev=[];if(fin)return ev;dt=DT=min(dt,.05);t+=dt;tf+=dt;cam.mira(dt);golpe=max(0,golpe-dt*1.1);moja=max(0,moja-dt/1.5);for(let i=0;i<cola.length;i++)if(t>=cola[i][0]){cola.splice(i--,1)[0][1]()}
    const g=W.oG.value;if(sF)g.x+=sF*dt;
    for(const e of M.mueve(dt)){if(fase==='nada'||fase==='fondo')continue;const p=p2.set(2.2,.5,e.z).applyMatrix4(M.nave.matrixWorld);son('golpemar',{x:p.x,y:p.y,z:p.z,vol:e.f});son('cruje',{x:0,y:-1,z:2,vol:.9});golpe=max(golpe,.45*e.f);ev.push(e)}
    if(fase!=='fondo'&&fase!=='fin')borra(9*moja*moja);
@@ -88,18 +88,18 @@ export async function tormenta(ctx){const{M,lee,so=null,di=()=>{},voz=()=>{},tel
     // la segunda: más grande, por la otra banda, y tumba
     if(K.ola===1&&s.z<6.6){K.ola=2;rayo({rumbo:PI+.5,lejos:230,f:1});en(.5,()=>{const z0=s.z-1.5;M.lamina(-1,z0,1.75);M.barre(z0,1.6,-1);M.susto(1.3);for(const z of[z0+1.3,z0-1.2])M.salpica(-ancho(z)+.05,z,1.5,3.5);en(.42,()=>{moja=1;golpe=1.2});son('golpemar',{x:C.position.x-2,y:C.position.y,z:C.position.z-1.5,vol:1.6,tono:.85});son('cruje',{x:0,y:-1,z:3,vol:1.3});golpe=1.25;ctx.vibra?.([80,30,90]);en(.4,()=>{vx+=2.2;baja=2.0})});en(1.5,()=>son('tos',{vol:.7}))}
     if(s.z<5.0||t>27){pasa('busca');cu.o.visible=true;F2.v=1}}
-   if(fase==='busca'){if(!K.voz1&&q.z>-3.6){K.voz1=1;dice('quien','«¿Quién hay ahí?»',1.1,boca())}if(K.voz1)miraA(atan2(q.x-s.x,q.z-s.z),1-exp(-dt*(1.1+.9*mira)),.03);if(K.ya||tf>17){pasa('pregunta');const d=dice('quien','«¿Quién hay ahí?»',1.1,boca());en(max(1.75,d+.7),()=>fase==='pregunta'&&di(ctx.T?ctx.T('Dos toques: contesta.','Dos toques, o F: contesta.'):'Dos toques: contesta.',4200))}}
-   if(fase==='pregunta'||fase==='nadie')miraA(atan2(q.x-s.x,q.z-s.z),1-exp(-dt*2.2),.02);if(fase==='pregunta'&&tf>6)contesta();
+   if(fase==='busca'){if(!K.voz1&&q.z>-3.6){K.voz1=1;dice('quien','«¿Quién hay ahí?»',1.1,boca())}if(K.voz1&&cam.toca>1.6)miraA(atan2(q.x-s.x,q.z-s.z),.03,1.3);if(K.ya||tf>17){pasa('pregunta');const d=dice('quien','«¿Quién hay ahí?»',1.1,boca());en(max(1.75,d+.7),()=>fase==='pregunta'&&di(ctx.T?ctx.T('Dos toques: contesta.','Dos toques, o F: contesta.'):'Dos toques: contesta.',4200))}}
+   if((fase==='pregunta'||fase==='nadie')&&cam.toca>.8)miraA(atan2(q.x-s.x,q.z-s.z),.02,1.7);if(fase==='pregunta'&&tf>6)contesta();
    if(fase==='rayo'){// los ojos suben al palo, sin perder a Caricles por abajo; al final bajan con la verga que llega
-    const u=(tf-CAE)/DURA,ba=sin(ss(.22,.75,tf)*PI)*.05;caeA=u<0?.02*ss(.3,1,tf):1.33*(.17*u+.83*max(0,u)**2.7);miraA(atan2(-s.x*.75,-1.5-s.z),1-exp(-dt*4),u>.72?-.13:-.19);M.palo.rotation.set(caeA,.10*max(0,u),.10*ss(-.2,.5,u)*(1-.6*ss(.5,1,u))+ba);M.cab=-.30*ss(.1,1,u);if(u>=.985)alAgua()}
+    const u=(tf-CAE)/DURA,ba=sin(ss(.22,.75,tf)*PI)*.05;caeA=u<0?.02*ss(.3,1,tf):1.33*(.17*u+.83*max(0,u)**2.7);miraA(atan2(-s.x*.75,-1.5-s.z),u>.72?-.13:-.19);M.palo.rotation.set(caeA,.10*max(0,u),.10*ss(-.2,.5,u)*(1-.6*ss(.5,1,u))+ba);M.cab=-.30*ss(.1,1,u);if(u>=.985)alAgua()}
    if(fase==='cubre'||fase==='busca'||fase==='pregunta'||fase==='nadie'||fase==='rayo'){cubierta(dt,m);caricles(dt)}
    if(fase==='cae'){caricles(dt);M.cab=-.30*(1-ss(.4,1.8,tf));M.esc=.17*ss(0,.8,tf);const u=max(0,tf-NEG);p1.set(-ancho(ZB)-1.15-2.5*u,1.95+.9*u-4.1*u*u,ZB+.35+.5*u).applyMatrix4(M.nave.matrixWorld);C.position.copy(p1);p2.set(-ancho(ZB)+.6,1.55-.2*u,ZB-.35).applyMatrix4(M.nave.matrixWorld);mZ.lookAt(p1,p2,yo.set(0,1,0));C.quaternion.setFromRotationMatrix(mZ).multiply(qa.setFromEuler(E3.set(.10,0,.10+.42*u,'YXZ')));
     const y=C.position.y-M.marEn(C.position.x,C.position.z);pinta('#000',tf<NEG?1:ss(.55,.12,y));if(y<.12||u>1.5)alMar()}
-   if(fase==='nada'){let ve=max(ss(.45,0,tf),tf>.5?.92*ss(.16,.05,abs(K.eb)):0);if(tf>1.8&&tf<3.4)miraA(A0,1-exp(-dt*2),-.02);M.fuego=lp(.9,1.6,ss(4,26,tf));
-    const so_=pw[0]*VIE[0]+pw[1]*VIE[1];if(K.vo){const n=M.nave.position;m={};quieto=0;if(tf<K.vo)miraA(atan2(n.x-pw[0],n.z-pw[1]),1-exp(-dt*3.6),-.06);else{miraA(A0,1-exp(-dt*3.6),-.02);if(tf>K.vo+1)K.vo=0}}
+   if(fase==='nada'){let ve=max(ss(.45,0,tf),tf>.5?.92*ss(.16,.05,abs(K.eb)):0);if(tf>1.8&&tf<3.4&&cam.toca>1)miraA(A0,-.02);M.fuego=lp(.9,1.6,ss(4,26,tf));
+    const so_=pw[0]*VIE[0]+pw[1]*VIE[1];if(K.vo){const n=M.nave.position,ve_=tf<K.vo;if(ve_){m={};quieto=0}/* vuelve la cabeza al ruido y luego al fuego. Si toca la vista, ni una cosa ni la otra */const r_=miraA(ve_?atan2(n.x-pw[0],n.z-pw[1]):A0,ve_?-.06:-.02);if(r_<0||r_&&!ve_||tf>K.vo+3)K.vo=0}
     // la última: sale de detrás del barco, lo levanta ardiendo, y los ojos se vuelven a ella antes de que llegue
     if(!K.ult&&tf>22.5){K.ult=1;g.set(so_-78,9.4,8);sF=15.5;son('golpemar',{x:C.position.x-VIE[0]*30,y:3,z:C.position.z-VIE[1]*30,vol:2,tono:.6})}
-    if(K.ult){const d=so_-g.x;amb({temporal:1.6},.8);if(d<62){if(!K.fija){di('',0);for(const f of M.flotan)if((f.x-pw[0])*VIE[0]+(f.z-pw[1])*VIE[1]<1)f.o.visible=false}K.fija=1;m={};quieto=0;miraA(A0+PI,1-exp(-dt*3.4),lp(-.03,-.16,ss(40,16,d)));for(const[i,x]of[[1,46],[2,35],[3,26]])if(d<x&&(K.cr||0)<i){K.cr=i;if(i===2)rayo({rumbo:A0+.75,lejos:300,f:1.25});for(const l of[-1,1]){const a=l*az(2,8),x_=pw[0]-VIE[0]*(d-1)-VIE[1]*a,z_=pw[1]-VIE[1]*(d-1)+VIE[0]*a;M.salta({x:x_,y:M.marEn(x_,z_)+.2,z:z_},{x:VIE[0]*12,y:3,z:VIE[1]*12},1.8)}}}
+    if(K.ult){const d=so_-g.x;amb({temporal:1.6},.8);if(d<62){if(!K.fija){di('',0);for(const f of M.flotan)if((f.x-pw[0])*VIE[0]+(f.z-pw[1])*VIE[1]<1)f.o.visible=false}K.fija=1;m={};quieto=0;if(!K.suya&&miraA(A0+PI,lp(-.03,-.16,ss(40,16,d)))<0)K.suya=1;for(const[i,x]of[[1,46],[2,35],[3,26]])if(d<x&&(K.cr||0)<i){K.cr=i;if(i===2)rayo({rumbo:A0+.75,lejos:300,f:1.25});for(const l of[-1,1]){const a=l*az(2,8),x_=pw[0]-VIE[0]*(d-1)-VIE[1]*a,z_=pw[1]-VIE[1]*(d-1)+VIE[0]*a;M.salta({x:x_,y:M.marEn(x_,z_)+.2,z:z_},{x:VIE[0]*12,y:3,z:VIE[1]*12},1.8)}}}
      if(d<40)ho=min(ho,.1);if(d<17)ho=max(ho,1.9*ss(16.5,12.5,d));ve=max(ve,ss(15.2,12.4,d));if(d<12)alFondo()}
     if(fase==='nada')pinta('#03151a',ve);agua(dt,m)}
    if(fase==='fondo'){const u=tf;ho=.1+6.2*(1-exp(-u*.62));hinc=1.15*sin(min(u,2.6)*1.25)*exp(-u*.42);cam.yaw+=dt*.55*exp(-u*.6);cam.pit+=(lp(.20,-.66,ss(.4,2.4,u))-cam.pit)*(1-exp(-dt*2.2));agua(dt,{});const o=.38*ss(1.8,4.6,u)+.62*ss(4.6,7.4,u);pinta(o>0?'#00080b':'#03151a',max(ss(.55,.05,u),o))}
@@ -107,8 +107,8 @@ export async function tormenta(ctx){const{M,lee,so=null,di=()=>{},voz=()=>{},tel
    {const b=C.position.y<M.marEn(C.position.x,C.position.z)-.02;if(b!==bajo){bajo=b;if(fase==='nada'){if(b){if(tBajo>1)son('burbujas',{vol:.7});tBajo=0}else{son('brazada',{vol:1.2});if(tBajo>1.1)son('boquea',{vol:1.1})}}}tBajo+=dt;if(fase!=='fondo'&&fase!=='fin'){const f=ss(0,2.5,t);amb(b?{temporal:.12,lluvia:0,jarcia:0,cuaderna:0,sordo:1}:{temporal:.95*f*(fase==='nada'?1:.8),lluvia:(fase==='nada'?.5:.85)*f,jarcia:(fase==='nada'?.25:.8)*f,cuaderna:fase==='nada'?0:.9*f,sordo:0},b?.06:.12)}}
    if(so){so.oyente?.(C.position.x,C.position.y,C.position.z,cam.yaw);so.ambiente?.({mar:0,viento:bajo?0:.55,nube:bajo?0:.35,fuego:0,dia:0,alba:0,tension:fase==='fondo'?.6:0})}
    {const f=C.aspect<1?74:62;if(K.fov!==f||abs(C.fov-f)>.1){K.fov=C.fov=f;C.near=fase==='nada'||fase==='fondo'?.05:C.near;C.updateProjectionMatrix()}}
-   mira=max(0,mira-dt*.4);return ev},
+   return ev},
   doble(){return contesta()},toque(){return false},abajo(){},arriba(){},agacha(){},
-  gira(dx,dy){if(fase==='rayo'||fase==='cae'||fase==='fondo'||K.vo||K.fija)return;const k=fase==='pregunta'||fase==='nadie'?.35:1;mira=-1;cam.yaw-=dx*k;cam.pit=cl(cam.pit+dy*k,-.85,.75)},
+  gira(dx,dy){if(fase==='rayo'||fase==='cae'||fase==='fondo')return;const k=fase==='pregunta'||fase==='nadie'?.35:1;cam.yaw-=dx*k;cam.pit=cl(cam.pit+dy*k,-.85,.75)},
   tira(){velo.remove();borra(0);amb({temporal:0,lluvia:0,jarcia:0,cuaderna:0,sordo:0},.3);for(const m of br)m.tira();cola=[];M.deriva.set(0,0,0)}};
  R.paso(1/60);return R}

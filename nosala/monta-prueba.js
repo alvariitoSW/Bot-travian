@@ -1,0 +1,3 @@
+// Janto en su página: el mismo capítulo que va en el juego (cap-janto.js), sin la partida. ?graba y ?mide, en suelta.js.
+import {suelta} from './suelta.js';import {JANTO} from './cap-janto.js';
+await suelta(JANTO,{como:['Va suelto y hace su vida: quédate quieto y vendrá, corre y jugará. A su lado salen los botones: acariciar, dar hierba, coger la cuerda. Pulgar izquierdo, andar. Toca para subirte, desliza hacia abajo para bajarte, dos toques para silbarle.','Va suelto y hace su vida: quédate quieto y vendrá, corre y jugará. W A S D, andar. Al lado de Janto: Q, acariciarlo; R, darle hierba; T, coger la cuerda; E, subirte. A caballo: Mayúsculas, galope; Espacio, a toda carrera; C, bajarte. F, silbarle.']});
