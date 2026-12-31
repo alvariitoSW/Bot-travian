@@ -4,6 +4,9 @@
 (function (root) {
   'use strict';
   const NOVEDADES = [
+    { v: 253, fecha: '31/12/2026', cosas: [
+      'Barco grande: se entiende quien se salva, rocas macizas y el que arde se hunde despacio.',
+      'La muñeca dobla en la articulación y no en el hueso.'] },
     { v: 252, fecha: '31/12/2026', cosas: [
       'Nosala: el principio nuevo. Llevas el timón de un barco grande de noche, con las luces de la flota que se van apagando.'] },
     { v: 251, fecha: '31/12/2026', cosas: [
