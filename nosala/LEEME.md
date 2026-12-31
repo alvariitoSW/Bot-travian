@@ -9,6 +9,7 @@ Juego de supervivencia en una isla, 325 a. C. (nombre y punto de partida: Arrian
 | `cuerpo.js`, `gesto.js` | Esqueleto; lo que el actor no traía: mirada, respiración, peso en una pierna, inclinarse, gestos cuando no hace nada, y el peso del escudo y la espada |
 | `dedos.js` | Las manos vivas: antebrazo, muñeca y dedos, con una sola fuente (ver «Manos»). Sin pantalla |
 | `capa.js` | La capa: tela calculada en cada cuadro |
+| `mochila.js`, `saco.js` | El zurrón: a la espalda, en el suelo junto a la capa, y su forma según lo lleno que va |
 | `andar.js` | Obstáculos, agua y cámara; dice al cuerpo a qué velocidad y hacia dónde. Sin pantalla |
 | `motor.js`, `texturas.js`, `datos.js` | Dibujo ligero: arena mojada, mar, cielo, soldado, figuras y hoguera |
 | `bicho.js`, `pelaje.js`, `vivo.js`, `crin.js`, `salpica.js`, `monta.js`, `ave.js` | Las criaturas y los animales, y montar a caballo: ver `ANIMALES.md`. `monta-prueba.html` lo deja probar en la loma |
