@@ -4,6 +4,9 @@
 (function (root) {
   'use strict';
   const NOVEDADES = [
+    { v: 249, fecha: '31/12/2026', cosas: [
+      'Nosala empieza ahora despertando en la orilla: el principio viejo, el de la tormenta en el barco, ya no sale hasta que se pueda jugar el nuevo.',
+      'En la lucha, en el móvil, te cubres con solo posar el dedo; si lo levantas enseguida, golpeas.'] },
     { v: 248, fecha: '31/12/2026', cosas: [
       'Nosala, el muerto de guardia: la cámara de fuera, con tu soldado visto por detrás.'] },
     { v: 247, fecha: '31/12/2026', cosas: [
