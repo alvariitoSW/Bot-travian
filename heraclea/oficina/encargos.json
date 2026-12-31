@@ -1,5 +1,5 @@
 {
- "puesto_al_dia": "2026-12-31T19:20:00.000Z",
+ "puesto_al_dia": "2026-12-31T19:10:00Z",
  "ias": {
   "antigravity": "Está con el sol y el mar de la ciudad. Después, la noche de la lucha y otra vuelta al barco.",
   "codex": "Mira su lista cada hora y sigue sola. No hay que decirle nada."
@@ -10,7 +10,7 @@
    "ia": "antigravity",
    "titulo": "El barco, otra vuelta: que el agua parezca agua",
    "estado": "cola",
-   "turno": 2,
+   "turno": 1,
    "va": "La espuma, el golpe de mar y los remos todavía parecen de papel. Y con el móvil de pie se sale una mano.",
    "cuando": "2026-12-31T18:27:00Z"
   },
@@ -19,7 +19,7 @@
    "ia": "antigravity",
    "titulo": "El cocodrilo: que el agua moje",
    "estado": "cola",
-   "turno": 3,
+   "turno": 2,
    "va": "Hoy el agua no se entera del cuerpo y no moja. Tiene que hacer espuma al tocarlo y dejar piel y ropa mojadas.",
    "cuando": "2026-12-31T18:50:00Z"
   },
@@ -28,7 +28,7 @@
    "ia": "antigravity",
    "titulo": "El muerto de guardia, segunda vuelta",
    "estado": "cola",
-   "turno": 4,
+   "turno": 3,
    "va": "Los jirones parecen de cartón y la sal, manchas pegadas.",
    "cuando": "2026-12-31T18:40:00Z"
   },
@@ -53,17 +53,17 @@
    "id": "antigravity-014",
    "ia": "antigravity",
    "titulo": "Sol y mar de verdad en la ciudad",
-   "estado": "hace",
-   "va": "Ha cogido el encargo: un mar que se mueve y brilla, sol de tarde con sombras y un barco mejor en el muelle. Todavía no ha entregado nada.",
-   "cuando": "2026-12-31T17:45:00Z"
+   "estado": "entregado",
+   "va": "Sol de tarde, mar que se mueve y barco con remos y vela.",
+   "cuando": "2026-12-31T18:50:00Z"
   },
   {
    "id": "antigravity-009",
    "ia": "antigravity",
    "titulo": "La playa de noche de esa pelea",
-   "estado": "cola",
-   "va": "Lo que más pesa ahora: al caer, el muerto se funde con la noche y casi no se ve.",
-   "turno": 1
+   "estado": "entregado",
+   "va": "Noche con sombras azules, para que se vea caer al muerto.",
+   "cuando": "2026-12-31T18:58:00Z"
   },
   {
    "id": "antigravity-013",
@@ -71,7 +71,7 @@
    "titulo": "El Monte Partido, segunda vuelta",
    "estado": "cola",
    "va": "La primera vuelta no se ha puesto: en tres de seis fotos gustó más la de antes. Los muros rotos parecían toboganes.",
-   "turno": 5,
+   "turno": 4,
    "foto": "i-monte-1.jpg"
   },
   {
@@ -80,7 +80,7 @@
    "titulo": "Una caída con física, de prueba",
    "estado": "cola",
    "va": "Probar si una herramienta nueva hace que el cuerpo caiga mejor.",
-   "turno": 6
+   "turno": 5
   },
   {
    "id": "antigravity-001",
@@ -88,7 +88,7 @@
    "titulo": "Manos y pies que tocan la pared al escalar",
    "estado": "cola",
    "va": "Que no floten ni se hundan en la roca.",
-   "turno": 7
+   "turno": 6
   },
   {
    "id": "antigravity-007",
@@ -96,7 +96,7 @@
    "titulo": "La capa, enrollada bajo el zurrón",
    "estado": "cola",
    "va": "Como elegiste, enrollada y atada.",
-   "turno": 8
+   "turno": 7
   },
   {
    "id": "antigravity-011",
@@ -104,7 +104,7 @@
    "titulo": "El Cíclope, que gire andando",
    "estado": "cola",
    "va": "Que se mueva en curva y no como un tren.",
-   "turno": 9
+   "turno": 8
   },
   {
    "id": "antigravity-005",
@@ -161,9 +161,9 @@
    "id": "codex-010",
    "ia": "codex",
    "titulo": "El barco jugable: las reglas del minuto",
-   "estado": "hace",
-   "va": "Ha cogido el encargo. Todavía no ha entregado nada.",
-   "cuando": "2026-12-31T18:18:00Z"
+   "estado": "puesto",
+   "va": "Las reglas valen: probadas. Claude ya está montando con ellas el barco que se juega.",
+   "cuando": "2026-12-31T18:33:00Z"
   },
   {
    "id": "codex-011",
@@ -244,7 +244,7 @@
  "cambios": [
   {
    "quien": "Claude",
-   "cuando": "2026-12-31T19:20:00.000Z",
+   "cuando": "2026-12-31T19:10:00Z",
    "texto": "Ya puedes marcar varios fallos y enviarlos juntos, adjuntar un ejemplo y comparar antes y ahora."
   },
   {
