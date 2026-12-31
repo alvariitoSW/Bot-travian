@@ -10,6 +10,10 @@ const ALTO=.031,GORDO=[.0205,.0125,.0105,.0085],NUD=.112,/** lo más que dobla l
 /** posturas, en grados: [pulgar ×3, índice, corazón, anular, meñique ×3, abanico ×4, pulgar por delante] */
 const g=a=>a.map(x=>x*GR),SUELTA=g([12,14,12, 18,26,14, 24,31,17, 29,35,19, 32,36,20, 3,0,-2,-5, 8]),ABIERTA=g([-8,2,0, -4,8,5, -3,7,4, -3,8,5, -5,9,6, 8,1,-5,-11, -18]),RECOGIDA=g([20,26,22, 42,58,32, 50,64,36, 55,66,38, 58,64,36, 1,0,-1,-2, 26]);
 const qm=(a,b)=>{const o=[0,0,0,1];qmul(o,0,a,0,b,0);return o},qi=q=>[-q[0],-q[1],-q[2],q[3]],gi=(q,v)=>{const o=[0,0,0];qrot(o,0,q,0,...v);return o};
+/** un tope que frena antes de llegar, como un ligamento */
+const blanda=(x,a,b)=>{const s=.28,f=(x,t)=>{const i=t*(1-s);return x<i?x:i+t*s*Math.tanh((x-i)/(t*s))};return x<0?-f(-x,-a):f(x,b)};
+/** el giro más corto que lleva la dirección a a la b */
+const entre=(a,b)=>{const c=cz(a,b),q=[...c,1+pt(a,b)],l=hypot(...q)||1;return q.map(x=>x/l)};
 /** el giro que lleva los ejes (a,b) a (c,d), los dos pares derechos */
 const lleva=(a,b,c,d)=>{const e=cz(a,b),f=cz(c,d),M=[0,1,2].map(i=>[0,1,2].map(j=>c[i]*a[j]+d[i]*b[j]+f[i]*e[j])),t=M[0][0]+M[1][1]+M[2][2],q=[0,0,0,1];if(t>0){const s=Math.sqrt(t+1)*2;q[3]=s/4;q[0]=(M[2][1]-M[1][2])/s;q[1]=(M[0][2]-M[2][0])/s;q[2]=(M[1][0]-M[0][1])/s}else{const i=M[1][1]>M[0][0]?(M[2][2]>M[1][1]?2:1):M[2][2]>M[0][0]?2:0,j=(i+1)%3,k=(i+2)%3,s=Math.sqrt(1+M[i][i]-M[j][j]-M[k][k])*2;q[i]=s/4;q[3]=(M[k][j]-M[j][k])/s;q[j]=(M[j][i]+M[i][j])/s;q[k]=(M[k][i]+M[i][k])/s}qnor(q,0);return q};
 /** media con campana: suaviza una lista de números a lo largo del tiempo */
@@ -29,7 +33,7 @@ export function palma({ind,brazo,anatomia:AN}){const E={L:ejes(ind,'L'),R:ejes(i
   const Z={};for(const l of'LR'){const e=E[l],w=J['wrist.'+l],c=J['lowerarm01.'+l],mios=A.filter(r=>r.l===l),SUE=new Float64Array(N),ABR=new Float64Array(N),CAR=new Float64Array(N);
    // ---- la muñeca suelta: la mano pesa y llega tarde; al subir el brazo cae, al frenarlo se pasa un poco ----
    const W=O.map(q=>mas(mundo(q,w),gi(G4(q,w),e.fd),.085)),V=W.map((a,k)=>k?mas(a,W[k-1],-1).map(x=>x*60):[0,0,0]),AC=[0,1,2].map(i=>suave(V.map((v,k)=>k?(v[i]-V[k-1][i])*60:0),1.6));let x=[0,0,0],v=[0,0,0];const DF=[],DL=[];
-   for(let k=0;k<N;k++){for(let n=0;n<4;n++)for(let i=0;i<3;i++){v[i]+=(-19*19*x[i]-2*.5*19*v[i]-cl(AC[i][k],-60,60))/240;x[i]+=v[i]/240}const q=G4(O[k],w),pa=gi(q,e.pal),tr=gi(q,e.ej);DF.push(Math.tanh((pt(x,pa)-.011*pa[1])/.05)*34);DL.push(Math.tanh((pt(x,tr)-.006*tr[1])/.06)*11)}
+   for(let k=0;k<N;k++){for(let n=0;n<4;n++)for(let i=0;i<3;i++){v[i]+=(-19*19*x[i]-2*.5*19*v[i]-cl(AC[i][k],-60,60))/240;x[i]+=v[i]/240}const q=G4(O[k],w),pa=gi(q,e.pal),tr=gi(q,e.ej);DF.push(Math.tanh((pt(x,pa)-.011*pa[1])/.05)*20);DL.push(Math.tanh((pt(x,tr)-.006*tr[1])/.06)*8)}
    const df=suave(DF,1.2),dl=suave(DL,1.2);
    for(let k=0;k<N;k++){const q=O[k],a=G4(q,w),b=qm(qm(qeje(...gi(a,e.ej),df[k]*GR),qeje(...gi(a,e.pal),dl[k]*GR)),a);q.G.set(b,w*4);qnor(q.G,w*4)}
    Z[l]={e,w,c,mios,SUE,ABR,CAR,NP:O.map(q=>mundo(q,w)),NG:O.map(q=>G4(q,w))}}
@@ -60,6 +64,11 @@ export function palma({ind,brazo,anatomia:AN}){const E={L:ejes(ind,'L'),R:ejes(i
    /* y ningún dedo se mete en el suelo: es la muñeca la que cede hacia atrás, como cuando la mano se despega y las yemas son lo último */
    const alza=O.map((q,k)=>{const y=mundo(q,w)[1];if(y>.27)return 0;const g=G4(q,w),h=fin(k,g),m=d=>{const q2=d?qm(qeje(...gi(g,e.ej),-d*GR),g):g;let v=9;for(let f=0;f<5;f++)v=min(v,falta(e,q2,y,h,f));return v};if(m(0)>-.004)return 0;for(let d=3;d<=100;d+=3)if(m(d)>-.001)return d;return 0}),al=suave(alza.map((_,k)=>max(...alza.slice(max(0,k-1),k+2))),1.5);
    for(let k=0;k<N;k++){const q=O[k];if(al[k]>.05){const g=G4(q,w);q.G.set(qm(qeje(...gi(g,e.ej),-al[k]*GR),g),w*4);qnor(q.G,w*4)}}
+   /* la muñeca es una juntura con hueso y ligamentos: hacia atrás frena a los 66 grados, y cambia de postura a la velocidad de una mano, sin latigazos */
+   {let D=O.map(q=>{const r=qm(qi(G4(q,c)),G4(q,w)),t=2*atan2(pt(r,e.fd),r[3]),tw=qeje(...e.fd,atan2(sin(t),cos(t))),d=gi(qm(qi(tw),r),e.fd);return[blanda(asin(cl(pt(d,e.pal),-1,1))/GR,-66,52),blanda(asin(cl(pt(d,e.ej),-1,1))/GR,-20,20),atan2(sin(t),cos(t))/GR]});
+    for(let i=1;i<N;i++)D[i][2]+=360*round((D[i-1][2]-D[i][2])/360);
+    for(let v=0;v<12;v++){const rap=D.map((d,k)=>k&&k<N-1?hypot(D[k+1][0]-D[k-1][0],D[k+1][1]-D[k-1][1],(D[k+1][2]-D[k-1][2])*.7)*30:0);if(max(...rap)<760)break;const S=[0,1,2].map(i=>suave(D.map(d=>d[i]),1.3)),m=suave(rap.map((_,k)=>ss((max(...rap.slice(max(0,k-3),k+4))-620)/200)*(1-.6*SUE[k])),1.2);D=D.map((d,k)=>d.map((x,i)=>lp(x,S[i][k],m[k])))}
+    for(let k=0;k<N;k++){const q=O[k],x=sin(D[k][0]*GR),y=sin(D[k][1]*GR),z=Math.sqrt(max(0,1-x*x-y*y)),d=mas(mas([e.fd[0]*z,e.fd[1]*z,e.fd[2]*z],e.pal,x),e.ej,y),r=qm(qeje(...e.fd,D[k][2]*GR),entre(e.fd,d));q.G.set(qm(G4(q,c),r),w*4);qnor(q.G,w*4)}}
    /* lo que quede dentro, lo sube el brazo */const su=suave(O.map((q,k)=>{const y=mundo(q,w)[1];if(y>.27)return 0;const g=G4(q,w),h=fin(k,g);let v=0;for(let f=0;f<5;f++)v=min(v,falta(e,g,y,h,f)+.002);return -v}).map((x,k,a)=>max(...a.slice(max(0,k-1),k+2))),1.3);for(let k=0;k<N;k++){const q=O[k];if(su[k]>.001){const m=mundo(q,w);brazo(q,l,[m[0]-q.x,m[1]+su[k]-q.ys,m[2]-q.z],.02)}q.mano[l]=fin(k,G4(q,w))}
    const S2=[...Array(20).keys()].map(i=>suave(O.map(q=>q.mano[l][i]),.9)),X2=suave(O.map(q=>q.mano[l].ex),.9);O.forEach((q,k)=>{const h=q.mano[l];for(let i=0;i<20;i++)h[i]=S2[i][k];h.ex=max(h.ex,X2[k])});
    }
