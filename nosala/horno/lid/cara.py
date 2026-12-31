@@ -120,7 +120,7 @@ tine(vena*.75,[1.0,.62,.60]);tine(bor(azul,2)*.8,[.80,.92,1.02]);tine(honda*.62,
 # cortes: uno con su costra en el pómulo, otro en la nariz, la ceja partida de hace años
 cor=np.zeros((H,W),np.float32);cla=np.zeros((H,W),np.float32)
 surca(cor,[(37,-21),(44,-25),(52,-27.5)],.62,1.);surca(cor,[(41,-26.5),(46,-29.5)],.4,.7);surca(cor,[(-4,-14),(2,-16.5),(6.5,-17)],.6,.95);surca(cor,[(-58,20),(-52,16.5)],.55,.8);surca(cor,[(-34,-31),(-31,-33.5)],.5,.8);surca(cla,[(33,31),(36.5,23),(38,15)],1.0,1.);surca(cla,[(-20,-101),(-9,-98)],1.,.7)
-tine(bor(cor,5)*1.5,[1.05,.62,.58]);cr=cor*(.75+.5*(rui(.7)>-.3));K=K*(1-np.clip(cr*1.15,0,1)[...,None])+np.array([.072,.0095,.0065])*np.clip(cr*1.15,0,1)[...,None];tine(cla*.8,[1.28,1.30,1.32])
+tine(bor(cor,5)*1.5,[1.05,.62,.58]);cr=cor*(.75+.5*(rui(.7)>-.3));K=K*(1-np.clip(cr*1.15,0,1)[...,None])+np.array([.105,.011,.007])*np.clip(cr*1.15,0,1)[...,None];tine(cla*.8,[1.28,1.30,1.32])
 # ---------- los pelos ----------
 S=3;L=Image.new('L',(W*S,H*S));dr=ImageDraw.Draw(L);N=0
 def dirige(x,y):  # hacia dónde crece: el bigote, abajo y afuera; el carrillo, abajo y atrás; la barbilla, abajo
@@ -139,8 +139,8 @@ for k in range(60000):
     d_=D[i,j]
     if R.random()>d_*.62*(.65+.35*(y<-60)):continue
     pelo_en(x,y,dirige(x,y)+R.normal(0,.30),R.uniform(1.1,3.4)*(.6+.5*d_),R.uniform(.45,1),2 if R.random()<.72 else 3);N+=1
-for k in range(2600):  # sueltos, por encima de la línea
-    x=R.uniform(-90,90);y=float(np.interp(abs(x),[0,17,24,34,48,62,78,95],[-60,-60,-47,-39,-34,-27,-14,8]))+R.exponential(4.2)-1
+for k in range(1300):  # sueltos, por encima de la línea
+    x=R.uniform(-90,90);y=float(np.interp(abs(x),[0,17,24,34,48,62,78,95],[-60,-60,-47,-39,-34,-27,-14,8]))+R.exponential(6)-2
     if abs(x)<25 or y>10:continue
     pelo_en(x,y,dirige(x,y)+R.normal(0,.45),R.uniform(1.,2.6),R.uniform(.35,.8),2);N+=1
 for l in(-1,1):  # las cejas, por debajo de las de malla
@@ -155,14 +155,14 @@ B=np.zeros((H,W),np.float32)
 def gota(x,y,r,al,g,f=1.):
     a,b=px(x),py(y);q=int(r*al/MM*1.6)+3;s_=(slice(max(0,int(b)-q),max(0,int(b)+q)),slice(max(0,int(a)-q),max(0,int(a)+q)))
     if B[s_].size==0:return
-    u=(X[s_]-x)*math.cos(g)+(Y[s_]-y)*math.sin(g);v=(Y[s_]-y)*math.cos(g)-(X[s_]-x)*math.sin(g);t=np.arctan2(v,u);d_=np.sqrt((u/al)**2+v*v)/r*(1+.13*np.sin(3*t+x)+.09*np.sin(5*t+y)+.06*np.sin(9*t));B[s_]=np.maximum(B[s_],ss(1.15,.15,d_)*f)
+    u=(X[s_]-x)*math.cos(g)+(Y[s_]-y)*math.sin(g);v=(Y[s_]-y)*math.cos(g)-(X[s_]-x)*math.sin(g);t=np.arctan2(v,u);d_=np.sqrt((u/al)**2+v*v)/r*(1+.08*np.sin(2*t+x)+.05*np.sin(5*t+y));B[s_]=np.maximum(B[s_],ss(1.15,.15,d_)*f)
 fo=(-120,-30)                                                                                          # de dónde le vino
-for k in range(620):
+for k in range(420):
     x=-26-abs(R.normal(0,30));y=R.normal(-8,34)
     if R.random()<.16:x=R.uniform(-30,60)
     if ((x+30)/19)**2+((y-1)/9)**2<1 or y<-62:continue
-    r=.25+2.2*R.random()**7;gota(x,y,r,1+1.6*R.random()**3,math.atan2(y-fo[1],x-fo[0]),R.uniform(.7,1))
-for x,y,r in((-58,-22,5.2),(-66,-30,6.5),(-50,-33,3.2),(-74,-14,7),(-62,31,4.0),(-46,40,2.6),(-71,20,5),(-80,-2,6)):
+    r=.16+1.5*R.random()**7;gota(x,y,r,1+1.6*R.random()**3,math.atan2(y-fo[1],x-fo[0]),R.uniform(.7,1))
+for x,y,r in((-58,-22,3.4),(-66,-30,6.5),(-50,-33,2.2),(-74,-14,7),(-62,31,2.6),(-71,20,5),(-80,-2,6)):
     gota(x,y,r,1.35,R.uniform(-.6,.6))
     for j in range(16):g=R.uniform(-1.4,1.4);d_=r*(1.1+1.5*R.random());gota(x+d_*math.cos(g),y+d_*math.sin(g),r*R.uniform(.06,.24),1.5,g)
 cos_=rui(2.2);B*=np.clip(1.1-.45*ss(.35,1.0,cos_)+.15*rui(.9),0,1)                                                 # ha saltado a trozos
