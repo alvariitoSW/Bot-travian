@@ -1,6 +1,6 @@
 # La cara de cerca, desenrollada en un cilindro: python3 nosala/horno/lid/cara.py  → datos/lid-cara_c.webp y lid-cara_n.webp (las usa lid-cara.js)
-# _c: color de la piel, ya sin la barba pintada (de la foto de lid-piel, CC0), con sus zonas, venillas, pecas y cortes; el alfa, los pelos cortos de la barba, uno a uno.
-# _n: relieve (r,g: la pendiente), b: lo mojado que está, a: barro seco salpicado.
+# _c: color de la piel, ya sin la barba pintada (de la foto de lid-piel, CC0), con sus zonas, venillas y pecas, y la piel del párpado pintada donde está el ojo (al parpadear, el párpado la va destapando); el alfa, los pelos cortos de la barba, uno a uno.
+# _n: relieve (r,g: la pendiente), b: lo mojado que está, a: barro. Los cortes y las arrugas de la frente no van aquí: los pinta lid-cara.js, distintos en cada hombre y según el gesto.
 # u: de −1,4 a 1,4 radianes alrededor del cuello (0, la nariz); v: de 1,440 a 1,660 m de alto, en reposo. Un punto, 0,27 mm.
 import json,os,math,numpy as np
 from PIL import Image,ImageDraw
@@ -48,7 +48,7 @@ D=D*(1-boca)*(1-.75*surco)*(1-.45*np.clip(mosca,0,1))*ss(-128,-118,Y)
 D*=np.clip(1-.30*(rui(9)>.75),0,1)
 # ---------- el color ----------
 pelo_=((C.sum(2)<.13)&((Y>22)|(aX>58)))|(~hay)
-bu=ss(.02,.16,D)                                                                                      # donde había barba pintada
+bu=np.maximum(ss(.02,.16,bor(D,1.5)),bor(ss(-43,-48.5,Y)*ss(29,22,aX)*(1-boca),2))                                                                                      # donde había barba pintada
 we=((~pelo_)&(D<.02)&(boca<.05)&(aX<72)&(Y>-34)).astype(np.float32);we*=1-np.clip(G(-31,1,20,12)+G(31,1,20,12)+G(0,-30,14,24),0,1)
 s=30;b0=bor(we,s)+1e-4;camp=np.dstack([bor(C[...,i]*we,s)/b0 for i in range(3)]);lej=ss(.002,.03,b0)[...,None];med=(C*we[...,None]).sum((0,1))/we.sum();camp=camp*lej+med*(1-lej)
 piel=np.where(pelo_[...,None],camp,C);de=bor(np.where(pelo_,1.,0.).astype(np.float32),5);k=np.clip(np.maximum(bu,de),0,1)[...,None];K=piel*(1-k)+camp*k
@@ -59,17 +59,20 @@ def tine(m,c):  # multiplica por c donde m
 mo=rui(9);m3=rui(3.2);m1=rui(1.1)
 tine(np.clip(ss(8,34,Y)*ss(95,55,aX)*(.8+.25*mo),0,1),[.86,.77,.66])                                   # la frente, tostada
 for l in(-1,1):
-    tine(G(l*47,-17,24,13,l*.35)*(.85+.3*mo),[.93,.82,.72])                                            # los pómulos
-    tine(G(l*42,-24,17,13)*(.8+.4*m3),[.98,.89,.86])
+    tine(G(l*47,-17,24,13,l*.35)*(.85+.3*mo),[.95,.87,.77])                                            # los pómulos
+    tine(G(l*42,-24,17,13)*(.8+.4*m3),[.99,.93,.90])
     tine(G(l*30,-9.5,17,5.5,-l*.10)*.8,[.78,.66,.70]);tine(G(l*17,-7,8,7)*.55,[.80,.66,.70])          # ojeras: moradas, más hacia la nariz
     tine(G(l*31,8,17,5)*.8,[.84,.72,.70])                                                              # el párpado de arriba
-    tine(G(l*13,-42,7,8)*.9,[.98,.77,.71])                                                             # aletas de la nariz
+    tine(G(l*13,-42,7,8)*.9,[.95,.86,.82])                                                             # aletas de la nariz
     tine(G(l*86,-8,20,34)*.5,[.88,.88,.95])
-tine(G(0,-36,11,13)*(.85+.4*m3),[1.0,.80,.74]);tine(G(0,-12,7,20)*.7,[.94,.82,.74])                    # nariz: la punta, roja; el lomo, quemado
+tine(G(0,-36,11,13)*(.85+.4*m3),[.93,.93,.90]);tine(G(0,-12,7,20)*.7,[.94,.86,.78])                    # nariz: la punta, roja; el lomo, quemado
 tine(D*.45,[.90,.93,.96]);tine(ss(-95,-120,Y),[.80,.82,.88])                                           # bajo la barba no da el sol
 # los labios: secos, casi del color de la piel
-la=bor((((X/25.5)**2+((Y+70)/np.where(Y>-70,6.8,8.0))**2)<1).astype(np.float32),2.0);lab=np.array([.240,.112,.090],np.float32)*(1+.10*m3+.12*rui(.8))[...,None];K=K*(1-.72*la[...,None])+lab*.72*la[...,None]
-tine(np.exp(-((Y+70-.10*np.sin(X*.5))/1.1)**2)*ss(27,22,aX),[.42,.30,.30])
+la=bor((((X/25.5)**2+((Y+70)/np.where(Y>-70,6.8,8.0))**2)<1).astype(np.float32),2.0);lab=np.array([.245,.108,.080],np.float32)*(1+.10*m3+.12*rui(.8))[...,None];K=K*(1-.72*la[...,None])+lab*.72*la[...,None]
+tine(np.exp(-((Y+70)/2.2)**2)*ss(27,20,aX)*.6,[.98,.74,.70])                                            # hacia dentro, más roja; la raya la pone lid-cara.js
+for l in(-1,1):  # la piel del párpado cerrado, donde al abrir está el ojo: fina, algo morada, con sus arruguitas y venillas; hacia las pestañas, más rosa
+    pa=bor((((X-l*34.6)/12.8)**2+((Y+.6+.018*(X-l*34.6)**2)/6.3)**2<1).astype(np.float32),1.6);an_=((((X-l*34.6)/19)**2+((Y+.6)/11)**2<1)&(((X-l*34.6)/14.5)**2+((Y+.6)/8)**2>1));base=(np.median(K[an_],0)*1.06).astype(np.float32)*(1+.10*rui(4)+.09*m1+.05*rui(.7))[...,None]
+    q=(X-l*34.6);base=base*(1-(.13*np.clip(np.sin((Y+.030*q*q+.5*m3)*2.7),0,1)**3)[...,None])*(1+(np.array([.98,.88,.88])-1)*(ss(-1,-6,Y+.018*q*q))[...,None]);K=K*(1-pa[...,None])+base*pa[...,None]
 K*=(1+.055*mo+.055*m3+.045*m1)[...,None];K*=1+np.dstack([.035*mo,-.045*rui(5),-.05*rui(5)])
 def lunar(n,zona,r0,r1,c,f):
     global K;k=0
@@ -92,11 +95,8 @@ def surca(M,P,an_,fu,cab=.18,tie=.12):  # deja en M lo más hondo; P en mm, an_ 
     s_=(slice(y0,y1),slice(x0,x1));o=M[s_];gx,gy=X[s_],Y[s_]
     for i in range(0,n):o[:]=np.maximum(o,g[i]*np.exp(-((gx-q[i,0])**2+(gy-q[i,1])**2)/(w[i]*w[i])))
 fina=np.zeros((H,W),np.float32);honda=np.zeros((H,W),np.float32)
-for y,x0,x1,f,a in((24,-46,30,.8,1.1),(31,-52,8,1.,1.2),(32.5,14,50,.9,1.2),(39,-40,46,.85,1.2),(46.5,-30,22,.6,1.1),(20,12,38,.5,.9)):
-    P=[(x,y+3.0*math.cos(x/21)-1.5+R.normal(0,.45)) for x in np.linspace(x0,x1,8)];surca(honda,P,a,f)
 for k in range(26):  # y entre ellas, otras muchas de nada
-    x=R.uniform(-50,46);y=R.uniform(15,54);l=R.uniform(7,20);surca(fina,[(x+l*t,y+3*math.cos((x+l*t)/21)+R.normal(0,.3)) for t in(0,.33,.66,1)],.45,R.uniform(.25,.7))
-surca(honda,[(-5.5,12),(-4.6,18),(-5.4,25),(-6.6,30)],1.3,1.1);surca(honda,[(5.2,13),(4.4,19),(5.4,24)],1.2,.75);surca(fina,[(-1,15),(-.4,21),(-1,27)],.7,.5)      # el entrecejo
+    x=R.uniform(-50,46);y=R.uniform(15,54);l=R.uniform(7,20);surca(fina,[(x+l*t,y+3*math.cos((x+l*t)/21)+R.normal(0,.3)) for t in(0,.33,.66,1)],.45,R.uniform(.2,.5))
 surca(honda,[(-7,3),(0,4.4),(7,3)],1.1,.55);surca(fina,[(-6,6.5),(0,7.6),(6,6.5)],.7,.5)
 for l in(-1,1):
     e=(1.0,.8)[l>0]
@@ -117,10 +117,7 @@ for l in(-1,1):
         surca(vena,P,.22,R.uniform(.25,.8)*math.exp(-((abs(x)-28)/26)**2))
 azul=np.zeros((H,W),np.float32);surca(azul,[(-66,4),(-69,14),(-64,24),(-68,36)],1.5,.8);surca(azul,[(-64,24),(-58,30),(-56,40)],1.2,.6);surca(azul,[(67,8),(70,20),(65,34)],1.5,.7)
 tine(vena*.75,[1.0,.62,.60]);tine(bor(azul,2)*.8,[.80,.92,1.02]);tine(honda*.62,[.66,.52,.48]);tine(fina*.42,[.68,.56,.52])
-# cortes: uno con su costra en el pómulo, otro en la nariz, la ceja partida de hace años
-cor=np.zeros((H,W),np.float32);cla=np.zeros((H,W),np.float32)
-surca(cor,[(37,-21),(44,-25),(52,-27.5)],.62,1.);surca(cor,[(41,-26.5),(46,-29.5)],.4,.7);surca(cor,[(-4,-14),(2,-16.5),(6.5,-17)],.6,.95);surca(cor,[(-58,20),(-52,16.5)],.55,.8);surca(cor,[(-34,-31),(-31,-33.5)],.5,.8);surca(cla,[(33,31),(36.5,23),(38,15)],1.0,1.);surca(cla,[(-20,-101),(-9,-98)],1.,.7)
-tine(bor(cor,5)*1.5,[1.05,.62,.58]);cr=cor*(.75+.5*(rui(.7)>-.3));K=K*(1-np.clip(cr*1.15,0,1)[...,None])+np.array([.105,.011,.007])*np.clip(cr*1.15,0,1)[...,None];tine(cla*.8,[1.28,1.30,1.32])
+cla=np.zeros((H,W),np.float32);surca(cla,[(-20,-101),(-9,-98)],1.,.7);tine(cla*.8,[1.28,1.30,1.32])      # una cicatriz vieja en la barbilla
 # ---------- los pelos ----------
 S=3;L=Image.new('L',(W*S,H*S));dr=ImageDraw.Draw(L);N=0
 def dirige(x,y):  # hacia dónde crece: el bigote, abajo y afuera; el carrillo, abajo y atrás; la barbilla, abajo
@@ -146,29 +143,39 @@ for k in range(1300):  # sueltos, por encima de la línea
 for l in(-1,1):  # las cejas, por debajo de las de malla
     for k in range(620):
         t=R.random()**.85;x=l*(13+38*t);y=19.5+2.6*math.sin(min(1,t*1.05)*2.6)+R.normal(0,2.0*(1-.55*t))
-        if l>0 and abs(x-37.3)<1.3:continue                                                            # la partida
         g=(math.pi/2-l*(.35+1.35*min(1,t*2.2)) if y<21 else -l*.1+(0 if l>0 else math.pi)-l*.25);pelo_en(x,y,g+R.normal(0,.2),R.uniform(2.2,4.2)*(1-.3*t),R.uniform(.45,.95),2)
 A=np.asarray(L.resize((W,H),Image.BOX)).astype(np.float32)/255;print('pelos',N)
 A=np.clip(A*1.35,0,1)*(1-.9*boca)
-# ---------- barro seco, solo por un lado, y sudor ----------
-B=np.zeros((H,W),np.float32)
-def gota(x,y,r,al,g,f=1.):
-    a,b=px(x),py(y);q=int(r*al/MM*1.6)+3;s_=(slice(max(0,int(b)-q),max(0,int(b)+q)),slice(max(0,int(a)-q),max(0,int(a)+q)))
+# ---------- barro, más por un lado, y sudor ----------
+# una película que se junta en pliegues, cejas, barba y bajo el casco; salpicaduras de bordes blandos, cada una con su espesor; un arrastrón del dorso de la mano; y regueros
+B=np.zeros((H,W),np.float32);wx,wy=1.1*rui(3.2)+.35*rui(1.2),1.1*rui(3.2)+.35*rui(1.2);ojo_=np.clip(G(-33,0,19,9)+G(33,0,19,9),0,1)
+junto=np.clip(1.5*bor(honda,2.2)+.8*(G(-32,20,20,5)+G(32,20,20,5))+.30*D*ss(-70,-30,Y)+.8*ss(28,48,Y)+.45*ss(46,86,aX)+.7*(G(-19,-44,6,7)+G(19,-44,6,7)),0,1.3)
+lado=np.clip((14-X)/100,0,1)
+def salpica(x,y,r,al,g,f):
+    a,b=px(x),py(y);q=int(r*al/MM*2.2)+4;s_=(slice(max(0,int(b)-q),max(0,int(b)+q)),slice(max(0,int(a)-q),max(0,int(a)+q)))
     if B[s_].size==0:return
-    u=(X[s_]-x)*math.cos(g)+(Y[s_]-y)*math.sin(g);v=(Y[s_]-y)*math.cos(g)-(X[s_]-x)*math.sin(g);t=np.arctan2(v,u);d_=np.sqrt((u/al)**2+v*v)/r*(1+.08*np.sin(2*t+x)+.05*np.sin(5*t+y));B[s_]=np.maximum(B[s_],ss(1.15,.15,d_)*f)
+    k=min(1,r/1.6);X1,Y1_=X[s_]+wx[s_]*k-x,Y[s_]+wy[s_]*k-y;u=X1*math.cos(g)+Y1_*math.sin(g);v=Y1_*math.cos(g)-X1*math.sin(g);d_=np.sqrt((u/al)**2+v*v)/r;B[s_]=1-(1-B[s_])*(1-f*np.exp(-d_**R.uniform(1.8,3.4))*(1-.25*np.exp(-(d_/.5)**2)))   # el centro, algo más gastado
 fo=(-120,-30)                                                                                          # de dónde le vino
-for k in range(420):
-    x=-26-abs(R.normal(0,30));y=R.normal(-8,34)
-    if R.random()<.16:x=R.uniform(-30,60)
-    if ((x+30)/19)**2+((y-1)/9)**2<1 or y<-62:continue
-    r=(.16+1.5*R.random()**7)*(1 if x<-24 else .45);gota(x,y,r,1+1.6*R.random()**3,math.atan2(y-fo[1],x-fo[0]),R.uniform(.7,1))
-for x,y,r in((-58,-22,3.4),(-66,-30,6.5),(-50,-33,2.2),(-74,-14,7),(-62,31,2.6),(-71,20,5),(-80,-2,6)):
-    gota(x,y,r,1.35,R.uniform(-.6,.6))
-    for j in range(16):g=R.uniform(-1.4,1.4);d_=r*(1.1+1.5*R.random());gota(x+d_*math.cos(g),y+d_*math.sin(g),r*R.uniform(.06,.24),1.5,g)
-cos_=rui(2.2);B*=np.clip(1.1-.45*ss(.35,1.0,cos_)+.15*rui(.9),0,1)                                                 # ha saltado a trozos
-rest=ss(.10,1.1,rui(13)+.55*rui(4)+.25*rui(1.2)+1.25*ss(-46,-98,X)-.85)*(1-np.clip(G(-30,1,22,11),0,1));B=np.clip(np.maximum(B,rest*.62*(.6+.4*(rui(.8)+.5))),0,1);B*=1-.7*boca
-gi=np.zeros((H,W),np.float32)
-surca(gi,[(-74,-24),(-70,-27),(-67,-31),(-62,-32)],.35,.9);surca(gi,[(-70,-27),(-68,-22)],.3,.8);surca(gi,[(-60,-26),(-58,-21),(-55,-19)],.3,.9);surca(gi,[(-79,-10),(-74,-14),(-70,-12)],.35,.9)
+for k in range(150):
+    x=-24-abs(R.normal(0,30));y=R.normal(-6,32)
+    if R.random()<.20:x=R.uniform(-30,66)
+    if ((abs(x)-33)/19)**2+((y-1)/9)**2<1 or y<-66:continue
+    salpica(x,y,.30+1.9*R.random()**4,1+1.4*R.random()**2,math.atan2(y-fo[1],x-fo[0]),R.uniform(.12,.62))
+for x,y,r,f in((-57,-20,3.0,.62),(-68,-31,6.8,.75),(-49,-37,2.6,.5),(-76,-10,7.5,.7),(-60,33,4.2,.55),(-72,22,6,.6),(-34,41,3.4,.4),(22,44,3.0,.35),(57,30,3.6,.4)):
+    salpica(x,y,r,1.3,R.uniform(-.8,.8),f)
+    for j in range(7):g=R.uniform(-1.6,1.6);d_=r*(1.0+1.3*R.random());salpica(x+d_*math.cos(g),y+d_*math.sin(g),r*R.uniform(.10,.30),1.5,g,f*R.uniform(.4,1))
+def barre(x,y,a,b,g,f):  # el dorso de la mano: rayas en su dirección, limpia por el medio y amontona en el borde de abajo
+    global B
+    u=(X-x)*math.cos(g)+(Y-y)*math.sin(g);v=(Y-y)*math.cos(g)-(X-x)*math.sin(g)+.0028*u*u;vv=np.linspace(-60,60,900);r1=R.standard_normal(900);t=np.zeros(900)
+    for w,h in((3,.35),(9,.6),(26,.7)):k_=np.hanning(w*2+1);z=np.convolve(R.standard_normal(900),k_/k_.sum(),'same');t+=h*z/z.std()
+    ra=np.interp(v+.25*rui(6),vv,t);m=np.exp(-np.abs(u/a)**3-np.abs(v/b)**3);B=B*(1-.72*m*ss(.6,-.4,ra));B=1-(1-B)*(1-f*m*ss(-.35,1.5,ra)*(.62+.38*ss(-a,a*.4,-u))*(.85+.15*rui(1.0)));B=1-(1-B)*(1-.8*f*np.exp(-np.abs(u/a)**4-((v+b*.92)/1.7)**2)*np.clip(.55+.5*rui(3.5),0,1))
+barre(-46,-24,30,10.5,.42,.62);barre(24,35,25,7,-.16,.42)
+pel=ss(-.30,1.9,.85*rui(17)+.65*rui(6)+.35*rui(2.1)+.95*lado+1.35*junto-1.15)*(.86+.20*rui(1.6));B=1-(1-B)*(1-.62*np.clip(pel,0,1))
+corre=np.zeros((H,W),np.float32);sucio=np.zeros((H,W),np.float32)
+for P in([(-58,30),(-60,18),(-59,6),(-63,-8),(-62,-20)],[(-44,33),(-46,27)],[(17,42),(18.5,33),(17.5,27)],[(60,28),(61.5,15),(60.5,2),(64,-12)]):surca(corre,P,.75,1.,cab=.10)
+for P in([(-67,-36),(-66,-46),(-67.5,-56)],[(-56,-22),(-55,-31)],[(-73,16),(-74.5,5),(-73,-3)],[(-61,29),(-63,20)],[(-35,38),(-36.5,29)],[(56,27),(57.5,17)]):surca(sucio,P,.95,R.uniform(.35,.6),cab=.3,tie=.3)
+B=1-(1-B)*(1-sucio*np.clip(.8+.4*rui(1.5),0,1));B*=1-.85*corre;B=1-(1-B)*(1-.30*np.clip(bor(corre,3.5)*2-corre*2,0,1))        # el sudor abre camino y deja el borde sucio
+B=np.clip(B,0,1)*(1-.9*bor(ojo_,2))*(1-.75*boca);B=bor(B.astype(np.float32),.55)
 sud=np.clip(G(0,34,44,19)*(.75+.35*mo)+.9*G(0,-26,8,22)+.75*(G(30,-12,17,5)+G(-30,-12,17,5))+.55*(G(46,-20,14,8)+G(-46,-20,14,8))+.7*G(0,-56,20,4)+.5*(G(62,16,10,24)+G(-62,16,10,24)),0,1)
 sud=sud*(.55+.45*ss(-.5,.6,rui(4.5)))
 gl=np.zeros((H,W),np.float32);k=0
@@ -176,18 +183,18 @@ while k<420:
     x,y=R.uniform(-68,68),R.uniform(-60,54);i,j=int(py(y)),int(px(x))
     if R.random()>sud[i,j]**1.3:continue
     k+=1;r=.22+.55*R.random()**3;q=int(r/MM*2)+2;s_=(slice(max(0,i-q),i+q),slice(max(0,j-q),j+q));u=np.sqrt(((X[s_]-x)/r)**2+((Y[s_]-y)/(r*1.2))**2);gl[s_]=np.maximum(gl[s_],np.sqrt(np.clip(1-u*u,0,1))*r)
-for P in([(58,26),(60,14),(59,4),(63,-8)],[(-24,30),(-25.5,24)],[(20,38),(21,31),(20,26)],[(-9,-20),(-11,-28)]):  # y alguna que corre
-    surca(gl,P,.55,.45,cab=.08);x,y=P[-1];i,j=int(py(y)),int(px(x));s_=(slice(i-8,i+8),slice(j-8,j+8));gl[s_]=np.maximum(gl[s_],np.sqrt(np.clip(1-((X[s_]-x)/.95)**2-((Y[s_]-y)/1.4)**2,0,1))*.95)
-gl*=(B<.3)
+for P in([(60,28),(61.5,15),(60.5,2),(64,-12)],[(-44,33),(-46,27)],[(17,42),(18.5,33),(17.5,27)],[(-9.5,-24),(-10.3,-27.5)]):  # y alguna que corre
+    surca(gl,P,.30,.20,cab=.3);x,y=P[-1];i,j=int(py(y)),int(px(x));s_=(slice(i-8,i+8),slice(j-8,j+8));gl[s_]=np.maximum(gl[s_],np.sqrt(np.clip(1-((X[s_]-x)/.62)**2-((Y[s_]-y)/.95)**2,0,1))*.55)
+gl*=ss(.40,.18,B)
 # ---------- relieve, en milímetros ----------
 po=bor(R.standard_normal((H,W)).astype(np.float32),.85);po-=bor(po,2.2);po/=po.std();por=np.clip(-po-.9,0,2)*(.45+.9*G(0,-28,17,20)+.8*(G(34,-24,20,14)+G(-34,-24,20,14))+.5*G(0,34,50,22))*(1-.6*D)
-Z=-.34*honda-.13*fina-.075*por+.030*rui(1.5)+.05*rui(3.4)+.16*gl+B*(.26+.12*rui(1.1))-.20*gi*B-.20*np.clip(cor*1.4-.5,0,1)+.12*bor(cor,2.4)-.10*cla+.05*A
+Z=-.34*honda-.13*fina-.075*por+.030*rui(1.5)+.05*rui(3.4)+.16*gl+.30*ss(.45,1,B)*(1+.35*rui(1.1))+.05*B-.10*cla+.05*A
 Z+=-.10*D*(rui(.9)>.6)
 dx=(np.roll(Z,-1,1)-np.roll(Z,1,1))/(2*MM);dy=(np.roll(Z,1,0)-np.roll(Z,-1,0))/(2*MM);q=1/np.sqrt(1+dx*dx+dy*dy)
 tine(np.clip(por*.30,0,.6),[.72,.60,.55]);K=np.clip(K,.004,.9)
-moj=np.clip(.30*sud+(gl>.05)*.75,0,1)*(1-B)*(1-np.clip(bor(cor,2)*2.5,0,1))
+moj=np.clip(.30*sud+ss(.05,.40,gl)*.60,0,1)*(1-B)
 al=np.clip(A,0,1);im=np.dstack([np.clip(srg(K),0,1),al]);Image.fromarray((im*255+.5).astype(np.uint8),'RGBA').save(Q+'lid-cara_c.webp',quality=84,method=6,alpha_quality=80,exact=True)
-no=np.dstack([.5+.5*dx*q,.5+.5*dy*q,moj,B*(1-.55*gi)]);Image.fromarray((np.clip(no,0,1)*255+.5).astype(np.uint8),'RGBA').save(Q+'lid-cara_n.webp',quality=84,method=6,alpha_quality=80,exact=True)
+no=np.dstack([.5+.5*dx*q,.5+.5*dy*q,moj,B]);Image.fromarray((np.clip(no,0,1)*255+.5).astype(np.uint8),'RGBA').save(Q+'lid-cara_n.webp',quality=84,method=6,alpha_quality=80,exact=True)
 print(*(f+' '+str(os.path.getsize(Q+f)//1000)+' KB' for f in('lid-cara_c.webp','lid-cara_n.webp')))
 if os.environ.get('MIRA'):
     p=os.environ['MIRA'];Image.fromarray((np.clip(srg(K),0,1)*255).astype(np.uint8)).save(p+'-c.png');Image.fromarray((al*255).astype(np.uint8)).save(p+'-a.png');Image.fromarray((np.clip(no[...,:3],0,1)*255).astype(np.uint8)).save(p+'-n.png');Image.fromarray((B*255).astype(np.uint8)).save(p+'-b.png')
