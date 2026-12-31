@@ -80,5 +80,6 @@ La oficina normal funciona sin informes. Solo en la edición privada, después d
 - `compara.js`: cortinilla para parejas de fotos, y «Marcar segundo» y «Hablar» en «Casi».
 - No se trajo la lectura en directo de `VER.md` (dentro de Claude una página no puede abrir GitHub) ni «Al buzón» (el usuario no quiere ver GitHub). Quien entrega sigue dejando su `VER.md`: de ahí sale el informe.
 - `cartero.js`: dos caminos para avisar (el conector y, si falla, un comentario a Claude en la página). El motivo del último fallo queda en `tablero/salida`; al abrir, `tablero/aviso` dice si aquí puede salir. El segundo camino solo está probado con datos simulados.
+- `solo` en un pedido (`codex`, `antigravity` o `claude`): lo ha reservado el usuario para esa IA. No se ofrece a otra, ni en pausa.
 - La página admite 512 archivos y va llena: antes de añadir uno, junta o quita otro.
 - Prueba: `node prueba/bandeja.cjs <salida> [fotos]`.
