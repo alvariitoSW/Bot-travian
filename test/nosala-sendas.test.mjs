@@ -1,6 +1,6 @@
 // Caminar es el juego: la senda que se hace al andar, el paso que cuenta el terreno y la tinaja que pesa. Sin pantalla.
 import test from 'node:test';import assert from 'node:assert/strict';import {readFile} from 'node:fs/promises';
-import {sendas,ritmo,resbala,ayuda,grado,PASO} from '../nosala/sendas.js';import {tinaja,CARGA} from '../nosala/carga.js';import {traza} from '../nosala/pasaje.js';import {usa} from '../nosala/terreno.js';
+import {sendas,ritmo,resbala,ayuda,grado,PASO,pide} from '../nosala/sendas.js';import {tinaja,CARGA} from '../nosala/carga.js';import {traza} from '../nosala/pasaje.js';import {usa} from '../nosala/terreno.js';
 const js=async f=>JSON.parse(await readFile(new URL('../nosala/datos/'+f,import.meta.url),'utf8')),J=await js('tramo-bosque.json'),X=await js('sendas.json');
 const recta=(n=40)=>Array.from({length:n},(_,i)=>[20+i*.7,30]);
 const azar=s=>()=>(s=s*16807%2147483647)/2147483647;
@@ -24,3 +24,5 @@ test('el callejón: se pasa por dentro, no por la piedra; la angostura mide lo q
 test('los sitios: la tinaja está junto al pozo, y las sendas de bestias llevan a algún sitio',()=>{assert.ok(Math.hypot(X.tinaja[0]-138,X.tinaja[1]-98)<8);assert.equal(J.sendas.length,3);for(const q of X.bestias){assert.ok(q.puntos.length>=4);const[a,b]=[q.puntos[0],q.puntos.at(-1)];assert.ok(Math.hypot(a[0]-b[0],a[1]-b[1])>20)}});
 test('los escalones del callejón: andando normal salta el agua; despacio, con las dos manos, casi nada',()=>{const baja=(v,dos)=>{const B=tinaja({az:()=>.5});B.coge();for(let i=0;i<120;i++)B.paso(1/30,{v:0});B.dos=dos;for(let i=0;i<5;i++)B.golpe(v,i%2?1:-1);return B.agua};
  const normal=baja(1.3,0),lento=baja(.9,1),suelo=tinaja().golpe(2);assert.ok(normal>.55&&normal<.80,'normal '+normal);assert.ok(lento>.95,'despacio '+lento);assert.equal(suelo,0,'en el suelo no se derrama')});
+test('el pulgar: empujar más nunca es ir más despacio, y con la tinaja, poco a poco es con las dos manos',()=>{for(const lleva of[false,true]){let v=0;for(const corre of[0,1])for(let q=0;q<=1.001;q+=.05){const p=pide({corre,q,lleva});assert.ok(p.base>=v-1e-9,`lleva ${lleva}, marcha ${corre}, pulgar ${q.toFixed(2)}: ${p.base} < ${v}`);v=p.base}}
+ const a=pide({corre:0,q:.2,lleva:true}),b=pide({corre:0,q:.9,lleva:true}),c=pide({corre:1,q:.5,lleva:true}),d=pide({corre:0,q:.2,lleva:false});assert.ok(a.sujeta&&!b.sujeta&&!c.sujeta&&!d.sujeta);assert.ok(a.base<b.base&&b.base<c.base);assert.ok(pide({corre:0,q:null,lleva:true,agach:true}).sujeta,'agachado con ella, siempre las dos manos')});

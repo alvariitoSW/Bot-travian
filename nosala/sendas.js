@@ -11,6 +11,9 @@ export const grado=s=>s>=6?3:s>=3?2:s>=.95?1:0;
 /** el paso: cuánto anda en un segundo. base 2,1 (trote, 2,9) · cuesta: lo que sube por metro hacia donde va · agua: lo llena que va la tinaja, 0 si no lleva · alta: pendiente del suelo */
 export const PASO={anda:2.1,trota:2.9,corre:4.2,suelo:{roca:1,tierra:1,camino:1,arena:.85,mojada:.95,hierba:.92,hierba_alta:.8,piedras:.92,suelta:.65,agua:.5}};
 export const ritmo=({base=PASO.anda,suelo='tierra',cuesta=0,agua=0,suma=0})=>base*(suma>=6&&suelo!=='agua'&&suelo!=='suelta'?1:PASO.suelo[suelo]??1)*(cuesta>0?max(.35,1-1.2*cuesta):max(.55,1+.5*cuesta))*(1-.2*agua)*ayuda(suma);
+/** lo que pide el mando, antes de que cuenten el suelo, la cuesta y el agua. corre: 0, 1 o 2 · q: cuánto empuja el pulgar dentro de su marcha, de 0 a 1 (null: teclado) · con el pulgar va seguido, de una marcha a otra: empujar más nunca es ir más despacio. Con la tinaja, el pulgar apenas puesto es ir despacio y con las dos manos (sujeta) */
+export const pide=({corre=0,q=null,lleva=false,agach=false})=>{const l=(a,b,t)=>a+(b-a)*cl(t,0,1),P=PASO;if(lleva){if(agach)return{base:q===null?1.5:l(1,1.7,corre?1:q),sujeta:true};if(corre)return{base:q===null?P.trota:l(P.anda,P.trota,q),sujeta:false};if(q===null)return{base:P.anda,sujeta:false};return q<.6?{base:l(1.05,1.6,q/.6),sujeta:true}:{base:l(1.6,P.anda,(q-.6)/.4),sujeta:false}}
+ if(corre===2)return{base:6,sujeta:false};if(corre)return{base:q===null?4:l(2.2,4.4,q),sujeta:false};return{base:q===null?P.anda:l(.9,P.anda,q),sujeta:false}};
 /** ¿se le va el pie? Piedra suelta o cuesta de más de 0,3, y a más de 2 m/s. En senda hecha, nunca */
 export const resbala=({suelo,cuesta=0,v=0,suma=0})=>suma<6&&v>2&&(suelo==='suelta'&&abs(cuesta)>.12||abs(cuesta)>.42||suelo==='suelta'&&v>2.5);
 export function sendas({x0=0,z0=0}={}){const M=new Map(),cel=(x,z)=>[round((x-x0)/C),round((z-z0)/C)],llave=(i,j)=>(j>>4)*4096+(i>>4),sucio=new Set();let hoy=0,ult=null;
