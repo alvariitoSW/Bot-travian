@@ -1,5 +1,5 @@
 {
- "puesto_al_dia": "2026-12-31T18:40:00Z",
+ "puesto_al_dia": "2026-12-31T18:50:00Z",
  "ias": {
   "antigravity": "Está con el sol y el mar de la ciudad. Después, la noche de la lucha y otra vuelta al barco.",
   "codex": "Mira su lista cada hora y sigue sola. No hay que decirle nada."
@@ -15,11 +15,20 @@
    "cuando": "2026-12-31T18:27:00Z"
   },
   {
+   "id": "antigravity-017",
+   "ia": "antigravity",
+   "titulo": "El cocodrilo: que el agua moje",
+   "estado": "cola",
+   "turno": 3,
+   "va": "Hoy el agua no se entera del cuerpo y no moja. Tiene que hacer espuma al tocarlo y dejar piel y ropa mojadas.",
+   "cuando": "2026-12-31T18:50:00Z"
+  },
+  {
    "id": "antigravity-016",
    "ia": "antigravity",
    "titulo": "El muerto de guardia, segunda vuelta",
    "estado": "cola",
-   "turno": 3,
+   "turno": 4,
    "va": "Los jirones parecen de cartón y la sal, manchas pegadas.",
    "cuando": "2026-12-31T18:40:00Z"
   },
@@ -62,7 +71,7 @@
    "titulo": "El Monte Partido, segunda vuelta",
    "estado": "cola",
    "va": "La primera vuelta no se ha puesto: en tres de seis fotos gustó más la de antes. Los muros rotos parecían toboganes.",
-   "turno": 4,
+   "turno": 5,
    "foto": "i-monte-1.jpg"
   },
   {
@@ -71,7 +80,7 @@
    "titulo": "Una caída con física, de prueba",
    "estado": "cola",
    "va": "Probar si una herramienta nueva hace que el cuerpo caiga mejor.",
-   "turno": 5
+   "turno": 6
   },
   {
    "id": "antigravity-001",
@@ -79,7 +88,7 @@
    "titulo": "Manos y pies que tocan la pared al escalar",
    "estado": "cola",
    "va": "Que no floten ni se hundan en la roca.",
-   "turno": 6
+   "turno": 7
   },
   {
    "id": "antigravity-007",
@@ -87,7 +96,7 @@
    "titulo": "La capa, enrollada bajo el zurrón",
    "estado": "cola",
    "va": "Como elegiste, enrollada y atada.",
-   "turno": 7
+   "turno": 8
   },
   {
    "id": "antigravity-011",
@@ -95,7 +104,7 @@
    "titulo": "El Cíclope, que gire andando",
    "estado": "cola",
    "va": "Que se mueva en curva y no como un tren.",
-   "turno": 8
+   "turno": 9
   },
   {
    "id": "antigravity-005",
@@ -157,12 +166,21 @@
    "cuando": "2026-12-31T18:18:00Z"
   },
   {
+   "id": "codex-011",
+   "ia": "codex",
+   "titulo": "El cocodrilo: la caída y el brazo",
+   "estado": "cola",
+   "turno": 1,
+   "va": "Encontrado el fallo: cae más deprisa que una piedra, no pone las manos y, al tirar de él, se da la vuelta de golpe. Por eso el brazo queda imposible.",
+   "cuando": "2026-12-31T18:50:00Z"
+  },
+  {
    "id": "codex-005",
    "ia": "codex",
    "titulo": "Sonido: contar qué suena y cuándo",
    "estado": "cola",
    "va": "Escuchar por escrito cada ruido y decir cuál sobra.",
-   "turno": 1
+   "turno": 3
   },
   {
    "id": "codex-006",
@@ -170,14 +188,14 @@
    "titulo": "Sonido: buscar ruidos mejores",
    "estado": "cola",
    "va": "Solo sonidos libres.",
-   "turno": 2
+   "turno": 4
   },
   {
    "id": "codex-012",
    "ia": "codex",
    "titulo": "El enemigo en guardia, segunda vuelta",
    "estado": "cola",
-   "turno": 3,
+   "turno": 2,
    "va": "El codo derecho parece partido por detrás, la mano no agarra el escudo y las piernas cambian poco.",
    "cuando": "2026-12-31T18:40:00Z"
   },
@@ -187,7 +205,7 @@
    "titulo": "Los rizos del soldado",
    "estado": "cola",
    "va": "Cómo ponerle un pelo que no parezca un casco.",
-   "turno": 4
+   "turno": 5
   },
   {
    "id": "codex-007",
@@ -195,7 +213,7 @@
    "titulo": "Las frases que salen en pantalla",
    "estado": "cola",
    "va": "Que se entiendan a la primera.",
-   "turno": 5
+   "turno": 6
   },
   {
    "id": "codex-001",
@@ -224,6 +242,11 @@
   }
  ],
  "cambios": [
+  {
+   "quien": "Claude",
+   "cuando": "2026-12-31T18:50:00Z",
+   "texto": "Ya no se queda borrosa al entrar en una sala. Y el Directorio tiene 25 páginas más."
+  },
   {
    "quien": "Claude",
    "cuando": "2026-12-31T18:40:00Z",

@@ -1,5 +1,5 @@
 {
- "puesto_al_dia": "2026-12-31T18:40:00Z",
+ "puesto_al_dia": "2026-12-31T18:50:00Z",
  "mesas": [
   {
    "ia": "claude",
@@ -3368,9 +3368,9 @@
      "oficio": "Junta la pelea del muerto",
      "ia": "claude",
      "skill": "nosala-lucha",
-     "estado": "espera",
-     "desde": "2026-12-31T15:10",
-     "hace": "La primera pelea ya funciona, en borrador. Hechos la cámara y el dedo; junta lo de los otros cuando llegue.",
+     "estado": "hecho",
+     "desde": "2026-12-31T18:34",
+     "hace": "Ha juntado el muerto de Antigravity y la guardia de ChatGPT. A ciegas, 6,0 contra 5,3 el de antes. Mejor, pero no llega al 7.",
      "encargo": "La cámara, el dedo y que las tres piezas del muerto funcionen juntas.",
      "hecho": [
       {
@@ -3388,6 +3388,10 @@
       {
        "cuando": "2026-12-31T15:10",
        "texto": "Entrega la pelea entera."
+      },
+      {
+       "cuando": "2026-12-31T18:34",
+       "texto": "Junta el muerto y la guardia nuevos, y arregla la falda, que dejaba tela flotando."
       }
      ],
      "probado": [
@@ -3401,7 +3405,7 @@
       "lisipo",
       "momo"
      ],
-     "falta": "Las piezas de ChatGPT y de Antigravity.",
+     "falta": "La noche, y la segunda vuelta de las otras dos piezas.",
      "gasto": "",
      "prueba": {
       "foto": "l-duelo-3.jpg",
@@ -3409,7 +3413,7 @@
      },
      "para": "claude",
      "ver": 0,
-     "opina": "Los golpes se leen y las caídas pesan. Lo flojo: en guardia es una estatua de cintura para arriba, y parece un vivo pintado de gris, no un muerto.",
+     "opina": "Ya parece un muerto y ya no es una estatua. Lo flojo: al caer se funde con la noche, los jirones parecen de cartón y por detrás el codo parece partido.",
      "propone": "Empezar por la guardia: que respire mal, que la cabeza le cuelgue y que la espada nunca esté quieta del todo",
      "decide": [
       {
@@ -3427,20 +3431,24 @@
      "ia": "codex",
      "skill": "nosala-lucha",
      "estado": "espera",
-     "desde": "2026-12-31T15:52",
-     "hace": "Le toca que el muerto no parezca una estatua mientras te mide. Es lo siguiente de su lista; aún no ha empezado.",
+     "desde": "2026-12-31T18:40",
+     "hace": "Entregó la guardia nueva: ya se mueve de cintura para arriba. Mejora poco, 6,0 contra 5,5. Le toca otra vuelta.",
      "encargo": "En guardia: hombros, codos, muñecas y tronco del muerto. Que el brazo llegue tarde detrás de cada paso y el escudo pese.",
      "hecho": [
       {
        "cuando": "2026-12-31T15:52",
        "texto": "Se le pide que lo mire también en la pelea del muerto."
+      },
+      {
+       "cuando": "2026-12-31T18:17",
+       "texto": "Entrega la guardia nueva."
       }
      ],
      "probado": [],
      "llamo": [
       "momo"
      ],
-     "falta": "Que empiece. Lo que digas ahora le llega antes de empezar.",
+     "falta": "El codo derecho por detrás, que la mano agarre el escudo y que las piernas cambien más.",
      "gasto": "",
      "para": "codex",
      "ver": 0,
@@ -3457,20 +3465,24 @@
      "ia": "antigravity",
      "skill": "nosala-lucha",
      "estado": "espera",
-     "desde": "2026-12-31T17:17",
-     "hace": "Le toca que se vea que está muerto: cara, túnica rota y una pierna que arrastra. Ha abierto su copia; todavía no ha entregado nada.",
+     "desde": "2026-12-31T18:40",
+     "hace": "Entregó el muerto nuevo: cara, túnica rota y andares. Le toca otra vuelta.",
      "encargo": "El cuerpo del muerto de guardia: cara, piel, ropa, bronce y cómo anda.",
      "hecho": [
       {
        "cuando": "2026-12-31T17:17",
        "texto": "Abre su copia de trabajo, aún sin cambios."
+      },
+      {
+       "cuando": "2026-12-31T18:12",
+       "texto": "Entrega el muerto nuevo."
       }
      ],
      "probado": [],
      "llamo": [
       "momo"
      ],
-     "falta": "Su primera entrega.",
+     "falta": "Que los jirones caigan como tela y que la sal no parezcan manchas pegadas.",
      "gasto": "",
      "para": "antigravity",
      "ver": 0,
@@ -3487,8 +3499,8 @@
      "ia": "antigravity",
      "skill": "nosala-arte",
      "estado": "espera",
-     "desde": "2026-12-31T15:52",
-     "hace": "Le toca la luz: de espaldas a la luna no se ve nada. Va detrás del muerto y del barco.",
+     "desde": "2026-12-31T18:40",
+     "hace": "Le toca la luz, y es lo que más pesa: al caer, el muerto se funde con la noche. Va justo detrás del sol y el mar de la ciudad.",
      "encargo": "La luz y el sitio de la pelea: luna, sombras, arena y mar.",
      "hecho": [],
      "probado": [],
