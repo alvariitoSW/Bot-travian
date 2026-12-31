@@ -71,15 +71,22 @@ export function haz(O,nivel=1){L.semilla(4711);const lej=nivel>1,ma=O.m('marmol'
   for(const E of[E1,E2]){for(let k=0;k<E.n;k++)peldaño(mb,E.t0+k*PASO-.03,E.t0+(k+1)*PASO,E.y0+.2*(k+1),.14,HUE+.03,.24);palo(mb,[0,E.y0,0],[0,E.y0+.2*E.n+.02,0],.20,.20,10,0)}
   // fuera: peldaños en voladizo, uno por estría
   for(let j=0;j<FU.n;j++){if(j>=FU.corte[0]&&j<FU.corte[1]){if(hs(j,9)>.45){const a=tj(j),r=rF(yj(j)),g=pon(cos(a)*(r+.1),yj(j)-.12,sin(a)*(r+.1),-a);bloque(ma,g,.30+.16*hs(j,4),.2,.34,{id:j})}continue}const ro=hs(j,3)<.16?-.18:0,r=[j*2.3,-10,PAT.tinte];peldaño(ma,tj(j)-D/2-.05,tj(j)+D/2,yj(j),rF(yj(j))-.2,3.14+ro,.30,1)}
-  // el andamio de madera donde faltan
+  // el andamio de madera donde faltan (barandilla abierta en el frente para ver bien al soldado y el primer paso)
   {const y=TA.y,n=9,P=(r,t,y)=>[cos(t)*r,y,sin(t)*r];for(let i=0;i<n;i++){const a=lp(TA.a,TA.b,i/n)+.01,b=lp(TA.a,TA.b,(i+1)/n)-.012;for(const[yy,s]of[[y,1],[y-.07,-1]])quad(md,P(1.9,a,yy),P(3.12+.12*hs(i,5),a,yy),P(3.12+.12*hs(i,5),b,yy),P(1.9,b,yy),[0,s,0],{e:2});quad(md,P(3.12+.12*hs(i,5),a,y),P(3.12+.12*hs(i,5),b,y),P(3.12+.12*hs(i,5),b,y-.07),P(3.12+.12*hs(i,5),a,y-.07),[cos(a),0,sin(a)],{e:2})}
-   for(const t of[TA.a+.1,(TA.a+TA.b)/2,TA.b-.1]){palo(md,P(1.7,t,y-.17),P(3.2,t,y-.17),.09,.08,6);palo(md,P(1.95,t,y-1.5),P(3.0,t,y-.2),.07,.06,5);palo(md,P(3.12,t,y-.2),P(3.12,t,y+1.05),.045,.04,5)}
-   for(const h of[.55,1.0])for(let i=0;i<4;i++)palo(md,P(3.12,lp(TA.a+.1,TA.b-.1,i/4),y+h),P(3.12,lp(TA.a+.1,TA.b-.1,(i+1)/4),y+h),.03,.03,4)}
+   for(const t of[TA.a+.1,(TA.a+TA.b)/2,TA.b-.1]){palo(md,P(1.7,t,y-.17),P(3.2,t,y-.17),.09,.08,6);palo(md,P(1.95,t,y-1.5),P(3.0,t,y-.2),.07,.06,5)}
+   for(const[t,h]of[[TA.a+.1,.76],[TA.b-.1,.94]])palo(md,P(3.12,t,y-.2),P(3.12,t,y+h),.045,.04,5);
+   palo(md,P(3.12,TA.a+.1,y+.60),P(3.12,lp(TA.a+.1,TA.b-.1,.18),y+.40),.03,.026,4);
+   palo(md,P(3.12,TA.b-.1,y+.80),P(3.12,lp(TA.a+.1,TA.b-.1,.84),y+.74),.03,.026,4);
+   const tIni=TA.a+.05;bloque(md,pon(cos(tIni)*2.58,y+.035,sin(tIni)*2.58,-tIni),.38,.07,.72,{id:801})}
  }
  // la rampa de los albañiles
  {const X0=-3.2,n=33,z=.95;if(lej){for(const s of[1,-1]){const a=[-2,-.5,s*z],b=[-16.4,-.5,s*z],c=[-2,6.6,s*z],d=[X0,6.6,s*z],r=p=>[p[0]+40,-(p[1]+20),PAT.poligonal];tri(ca,a,b,d,[0,0,s],r(a),r(b),r(d));tri(ca,a,d,c,[0,0,s],r(a),r(d),r(c))}quad(ca,[-16.4,-.1,-z],[X0,6.6,-z],[X0,6.6,z],[-16.4,-.1,z],[0,1,0],{e:20});quad(ca,[X0,6.6,-z],[-2,6.6,-z],[-2,6.6,z],[X0,6.6,z],[0,1,0],{e:20})}
   else{const cu=(x0,x1,y,yb)=>{for(const s of[1,-1])quad(ca,[x0,yb,s*z],[x1,yb,s*z],[x1,y,s*z],[x0,y,s*z],[0,0,s],{e:1.2,pat:PAT.poligonal,uv:p=>[p[0]+40,p[1]+20]});quad(ca,[x0,y,-z],[x1,y,-z],[x1,y,z],[x0,y,z],[0,1,0],{e:1,pat:PAT.tinte,uv:()=>[x0*3.1,10]});};
    cu(-3.2,-1.6,6.6,2.9);quad(ca,[-3.2,2.9,-z],[-3.2,6.6,-z],[-3.2,6.6,z],[-3.2,2.9,z],[-1,0,0],{pat:PAT.poligonal,uv:p=>[p[2]+9,p[1]+20]});
+   for(const s of[-1,1])caja(ma,-2.52,-1.92,6.6,8.92,s*.78,s*1.20,{q:'s',pat:PAT.sillar,e:1.2});
+   caja(ma,-2.66,-1.88,8.92,9.34,-1.32,1.32,{q:'s',pat:PAT.sillar,e:1.2});
+   caja(ca,-17.25,-16.36,-.45,.04,-1.28,1.28,{q:'s',pat:PAT.sillar,e:1.2});
+   for(const s of[-1,1])caja(ca,-16.95,-16.15,-.35,.82,s*1.02,s*1.46,{q:'s',pat:PAT.sillar,e:1.2});
    for(let i=0;i<n;i++){const x1=X0-.4*i,x0=x1-.4,y=6.6-.2*(i+1),fa=i>=5&&i<11,yb=x1>-6.4?.0:-.6;const yy=fa?3.0+.35*hs(i,1)-.25*abs(i-8)*0:y;if(fa){for(let q=0;q<3;q++)bloque(ca,pon((x0+x1)/2+az(-.2,.2),yy-.5+q*.33,lp(-.6,.6,q/2)+az(-.2,.2),az(6),az(-.4,.4),az(-.4,.4)),az(.5,.8),az(.3,.45),az(.4,.7),{id:i*3+q});cu(x0,x1,yy-.7,yb);continue}cu(x0,x1,y,yb);quad(ca,[x0,y-.2,-z],[x0,y-.2,z],[x0,y,z],[x0,y,-z],[-1,0,0],{pat:PAT.tinte,uv:()=>[i*3.3,10]})}
    for(const[x,y0,y1,s]of[[-5.2,2.3,5.6,-1],[-7.6,2.3,4.4,1]])quad(ca,[x,y0,-z],[x,y1,-z],[x,y1,z],[x,y0,z],[s,0,0],{pat:PAT.tosco,uv:p=>[p[2]+9,p[1]+20]});
    for(const s of[-.42,0,.42]){const a=[-5.0,5.64,s],b=[-7.75,4.46,s*1.05];for(const[o,h]of[[.0,[.4,1,0]],[-.08,[-.4,-1,0]]])quad(md,[a[0],a[1]+o,a[2]-.19],[b[0],b[1]+o,b[2]-.19],[b[0],b[1]+o,b[2]+.19],[a[0],a[1]+o,a[2]+.19],h,{e:3,pat:0});for(const g of[-.19,.19])quad(md,[a[0],a[1],a[2]+g],[b[0],b[1],b[2]+g],[b[0],b[1]-.08,b[2]+g],[a[0],a[1]-.08,a[2]+g],[0,0,g],{e:3})}
