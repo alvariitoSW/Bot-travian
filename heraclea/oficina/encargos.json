@@ -6,6 +6,16 @@
  },
  "lista": [
   {
+   "id": "antigravity-024",
+   "ia": "antigravity",
+   "titulo": "El barco: que se mueva el barco entero",
+   "estado": "cola",
+   "turno": 1,
+   "va": "Primero, tú quieto y el barco entero moviéndose con el mar. Después, abrir los ojos remando.",
+   "cuando": "2026-12-31T22:22:00Z",
+   "rama": "antigravity/barco-entero"
+  },
+  {
    "id": "codex-015",
    "ia": "codex",
    "titulo": "El hombro y la axila: buscar otra manera",
@@ -58,7 +68,7 @@
    "ia": "antigravity",
    "titulo": "El agua de la playa, segunda vuelta",
    "estado": "cola",
-   "turno": 3,
+   "turno": 4,
    "va": "Parte del agua de hoy, que es transparente, y súmale lo que moja: sin cuadritos, sin velo blanco y con la túnica granate, no morada.",
    "cuando": "2026-12-31T20:49:00Z",
    "rama": "antigravity/coco-agua-2"
@@ -68,7 +78,7 @@
    "ia": "antigravity",
    "titulo": "El suelo del Monte Partido: piedras, tierra y hierba",
    "estado": "cola",
-   "turno": 1,
+   "turno": 2,
    "va": "Primero solo un trozo de calle: losas hundidas y distintas, tierra que las abraza, hierba de verdad y un camino con sentido. El resto, cuando te guste ese trozo.",
    "cuando": "2026-12-31T21:23:00Z",
    "rama": "antigravity/monte-piedras-camino"
@@ -78,7 +88,7 @@
    "ia": "antigravity",
    "titulo": "HERACLEA: cada sala distinta y cada trabajador también",
    "estado": "cola",
-   "turno": 2,
+   "turno": 3,
    "va": "Primero, solo la sala de la lucha y dos personas, para que lo veas. Si te gusta, siguen las demás.",
    "cuando": "2026-12-31T21:42:00Z",
    "rama": "antigravity/salas-y-gente"
@@ -151,7 +161,7 @@
    "titulo": "Manos y pies que tocan la pared al escalar",
    "estado": "cola",
    "va": "Que no floten ni se hundan en la roca.",
-   "turno": 4,
+   "turno": 5,
    "rama": "relevo/antigravity-001"
   },
   {
@@ -160,7 +170,7 @@
    "titulo": "La capa, enrollada bajo el zurrón",
    "estado": "cola",
    "va": "Como elegiste, enrollada y atada.",
-   "turno": 5,
+   "turno": 6,
    "rama": "antigravity/capa-enrollada"
   },
   {
@@ -169,7 +179,7 @@
    "titulo": "El Cíclope, que gire andando",
    "estado": "cola",
    "va": "Que se mueva en curva y no como un tren.",
-   "turno": 6,
+   "turno": 7,
    "rama": "antigravity/ciclope-curva"
   },
   {
@@ -435,7 +445,7 @@
    "texto": "El botón «Manos» en la sala de la caída."
   }
  ],
- "ritmo": "Hoy se recogen cada hora, hasta las 22:41.",
+ "ritmo": "Sale solo en cuanto tocas a quién.",
  "renueva": {
   "claude": "2027-01-04T14:00:00Z"
  }

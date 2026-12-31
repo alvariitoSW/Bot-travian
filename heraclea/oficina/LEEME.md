@@ -68,3 +68,8 @@ La oficina normal funciona sin informes. Solo en la edición privada, después d
 
 ## El director de un departamento (31/12/2026)
 `director.js` pinta el cuaderno y el tablero de quien tenga `departamento` en `estado.json` (hoy, Pericles, de Movimientos). Lee `departamentos.json` (contrato, partes, vuelta por el cuerpo, acuerdo) y `encargos.json`; calcula lo siguiente y los atascos. No llama a Claude. Lo que decide el usuario va a `tablero/dir-<departamento>`; la vuelta sale como un solo pedido en `charla`. Para otro departamento: otra entrada en `departamentos.json` y esa línea en la ficha de su director. Si una parte cambia de estado, se cambia ahí. Prueba: `node prueba/director.cjs <salida>`.
+
+## El vigía, Presidencia y la escalera de en medio (31/12/2026)
+- `cartero.js`: al mandar un pedido se avisa a Claude con el conector de quien mira (`fire_trigger`), y él escribe el encargo a quien toca. Qué tarea se avisa está en `tablero/vigia`. Solo viaja la referencia. Con Claude en pausa, el buzón de GitHub.
+- `pedidos.js`: la pantalla de la sala es una pared de cinco columnas que se toca; un pedido se abre en la pantalla grande de su sala con la ficha al lado (`#enc.lado`).
+- `escalera.js`: del vestíbulo a Presidencia. Prueba de todo: `prueba/vigia.cjs`.
