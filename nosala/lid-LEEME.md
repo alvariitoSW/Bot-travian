@@ -4,6 +4,8 @@ Una escena corta en primera persona: duelo por la rendija del casco, mazazo, neg
 
 **Para verla.** `lid-prueba.html` es el banco (sin mandos; `C.salta('duelo')`, `av(segundos)`, `foto()`). La página suelta para jugarla se hace con `node nosala/lid-empaqueta.mjs <node_modules> <carpeta>`.
 
+**En el juego.** Se abre desde la portada, en «La lucha» (`lid` en `capitulos.js`). Va aparte: ni toca la partida ni va en la fila de capítulos. Su gente, sus armas y su lente se hacen antes de entrar (`piezas()`, el atrezo). En su ficha: `muda`, sin la música del juego; `ayuda`, sus teclas en la pausa; `exige` y `suelo`, cuándo baja la nitidez y hasta dónde.
+
 **Qué hay en cada hoja**
 
 | Hoja | Qué lleva |
@@ -13,10 +15,13 @@ Una escena corta en primera persona: duelo por la rendija del casco, mazazo, neg
 | `lid-rival.js` | los hombres: posturas, golpes, cómo encajan y caen |
 | `lid-brazos.js` | tus brazos y tus manos |
 | `lid-vista.js`, `lid-ojo.js` | la cabeza; la lente, el casco y el mareo |
+| `lid-piel.js`, `lid-ropa.js`, `lid-pelo.js` | cuerpo, cara, ropa y pelo de la gente de la lucha, con sus datos `datos/lid-piel*`, `lid-ropa*` y `lid-pelo.webp`. No son los del protagonista: cada uno cambia por su lado |
 | `lid-hierro.js`, `lid-campo.js`, `lid-fondo.js`, `lid-salpica.js`, `lid-oye.js` | armas, playa, gente lejos, barro y sangre, sonido |
 
 **Trampas que ya costaron tiempo**
 
+- El ropero se guarda en `M.armario`. Todo lo que vista a alguien en la lucha recibe `suyo`, no `M`; si no, el protagonista sale de la lucha con esta ropa puesta.
+- La lucha se dibuja en un lienzo (`O.lienzo`), no en la pantalla: `cambio.js` prepara sus dibujantes para ese lienzo y guarda el aire (los trozos de niebla de three.js) de cada sitio.
 - La muñeca se mide con el eje del antebrazo **visto desde la mano**. Medida al revés da ángulos falsos. El tope está en `dobla()` (`lid-brazos.js`).
 - Si dos cuerpos se atraviesan, no se tocan las distancias de `filo.js`: el jugador deja de llegar y empieza a perder. Se aparta solo el cuerpo dibujado (`R.ap`).
 - Todo material propio debe llevar `<tonemapping_fragment>`. `prepara()` lo compila todo en la carga y no debe tocar las luces, o se compila dos veces.

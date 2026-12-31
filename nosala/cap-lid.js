@@ -11,9 +11,9 @@ const leeLab=async f=>{if(globalThis.NOSALA_LEE)return globalThis.NOSALA_LEE('la
 const PZ_={fondo,ojo,hierro,brazos,rivales,salpica},nada=async()=>{};nada.a=p=>p;
 /** lo que se pone en el campo: tu hierro, los cuatro hombres, tus brazos, la gente de lejos y la lente. En la partida se hace antes de entrar (es el atrezo); en las pruebas, al empezar */
 export async function piezas(M,{lee,leeLab:LB=leeLab,nivel=2,cede=nada,PZ=PZ_}={}){
- // los hombres de aquí llevan su propio armario: la piel va algo más ceñida, y el del juego no se toca
+ // los hombres de aquí y tus brazos llevan su propio armario: es otra gente, con la piel algo más ceñida. Si usaran el del juego, el protagonista saldría de la lucha vestido con esta ropa
  const suyo=Object.create(M,{armario:{value:null,writable:true},vestuario:{value:null,writable:true}});
- const ya=[],pon=x=>{ya.push(x);return x};try{const H=pon(await cede.a(PZ.hierro(M,{lee}))),RR=pon(await cede.a(PZ.rivales(suyo,{lee,leeLab:LB,H}))),BR=pon(await cede.a(PZ.brazos(M,{lee,H}))),F=pon(await cede.a(PZ.fondo(M,{lee})));
+ const ya=[],pon=x=>{ya.push(x);return x};try{const H=pon(await cede.a(PZ.hierro(M,{lee}))),RR=pon(await cede.a(PZ.rivales(suyo,{lee,leeLab:LB,H}))),BR=pon(await cede.a(PZ.brazos(suyo,{lee,H}))),F=pon(await cede.a(PZ.fondo(M,{lee})));
  const P=pon(PZ.salpica(M)),O=M.ojo=pon(PZ.ojo(M,{nivel}));await cede();
  // el del primer duelo, el de la maza, el amigo y el del segundo
  const L=[];for(const o of[{blason:2},{casco:true,coraza:false,escudo:false,arma:'maza',tinte:2},{vista:'amigo',blason:0,tinte:1},{coraza:false,blason:3,tinte:3}]){L.push(pon(RR.uno(o)));await cede()}
