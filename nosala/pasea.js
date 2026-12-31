@@ -7,7 +7,7 @@ export const ambienta=(M,so,vi=.2,{mar,...x}={})=>{if(!so)return;const p=M.cam.p
 export const hondo=(M,x,z)=>M.CALA?.agua?M.CALA.agua(x,z)-M.alt(x,z):-1;
 export async function pasea({M,lee,so,dedo},{ini,retoca=null,mar=.3,dia=1}={}){
  const B=await bancoDe(lee,M.D.ind.huesos,GES),o=M.soldado();o.desarma();(await armario(M,lee)).viste(o,LLEVA.isla);
- const pie=pasos(so,M),s=caminante(B,M.ob,{x:ini[0],z:ini[1],g:ini[2],armado:false,huella:(x,z,r,izq)=>{pie(x,z,{v:s.v,agach:s.agach,tumba:s.tumba,izq,h:hondo(M,x,z),t:M.U?.t?.value??0});M.CALA?.pisa?.(x,z,s.g,izq)},retoca}),cam=camara(M.cam);cam.cir=()=>M.CIR;
+ const pie=pasos(so,M),s=caminante(B,M.ob,{x:ini[0],z:ini[1],g:ini[2],armado:false,huella:(x,z,r,izq)=>{pie(x,z,{v:s.v,agach:s.agach,tumba:s.tumba,izq,h:hondo(M,x,z),t:M.U?.t?.value??0});M.CALA?.pisa?.(x,z,s.g,izq)},retoca}),cam=camara(M.cam);cam.cir=()=>M.CIR;cam.peso=1;
  const cv=document.createElement('canvas');cv.width=cv.height=64;{const g=cv.getContext('2d'),r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'rgba(255,255,255,1)');r.addColorStop(.18,'rgba(255,255,255,.55)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,64,64)}
  const br=new Sprite(M.prep(new SpriteMaterial({map:new CanvasTexture(cv),color:'#ffe6b8',transparent:true,depthWrite:false,blending:AdditiveBlending,opacity:0,fog:false}),'brillo'));br.scale.setScalar(.5);br.renderOrder=8;M.e.add(br);
  const niv=()=>M.CALA?.agua?M.CALA.agua(s.x,s.z):-99;

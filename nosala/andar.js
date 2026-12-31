@@ -103,7 +103,7 @@ export const trasla=(k,si,giro,dt,min=.8)=>cl(k+(si?dt:-dt)/Math.max(min,1.5*gir
 /** cam.cir = () => lo que estorba, [x,z,radio,alto] (sin alto, no se pasa por encima; un quinto número: es fino y la vista lo deja pasar) · cam.gig = () => [x,z,radio] del gigante, o null · cam.apunta = que no se mueva sola */
 export function camara(cam){const c={yaw:Math.PI,pit:.16,dist:3.7,d:3.7,x:0,y:0,z:0,li:false,/** grados que se abre ahora la imagen por la carrera; quien lleva el ángulo se los suma */ab:0,
   /** ladeo de la vista que no tuerce el andar (dia.js) */lad:0,/** lo que sube para pasar por encima de algo */sube:0,alza:0,/** lo que se acerca agachado o echado */ce:1,/** de 0 a 1: hay algo entre la cámara y él, y se abre (M.mando.hoyo) */hueco:0};
- operador(c);let rx=0,rz=0,fi=0,vs=0,vd=0,Dl=3.7,fr=1,ad=0,va=0,tS=9,ga=null,L=[],qu=0;
+ operador(c);let rx=0,rz=0,fi=0,vs=0,vd=0,Dl=3.7,fr=1,ad=0,va=0,hu=0,vh=0,v0=0,vq=0,de_=0,go=0,gf=0,cho=false,tS=9,ga=null,L=[],qu=0;
  // hasta dónde llega la vista, de él a la cámara, sin tropezar: 1 si llega del todo. qu = con qué: 1 algo bajo, 2 algo alto, 3 el suelo
  const largo=(x,z,yw,pt,DI,la,r,todo)=>{const cp=Math.cos(pt)*DI,X=-Math.sin(yw)*cp-Math.cos(yw)*la,Z=-Math.cos(yw)*cp+Math.sin(yw)*la,Y=Math.sin(pt)*DI,a=X*X+Z*Z;let m=1;qu=0;
   for(const o of L){const p=x-o[0],q=z-o[1],R=o[2]+r,b=p*X+q*Z,e=p*p+q*q-R*R,D=b*b-a*e;if(D<=0||b>=0)continue;const k=Math.sqrt(D),t1=(-b+k)/a;let t=Math.max(0,(-b-k)/a);if(t>=m||o[4]&&!todo&&t1<1)continue;const bajo=o[3]&&o[3]<3;if(bajo){const to=o.y+o[3]+.14-c.y;if(Y*t>to){if(Y*Math.min(1,t1)>=to)continue;t=Math.max(t,to/Y)}}if(t<m){m=t;qu=bajo?1:2}}if(todo)return m;
@@ -133,6 +133,9 @@ export function camara(cam){const c={yaw:Math.PI,pit:.16,dist:3.7,d:3.7,x:0,y:0,
   // se acerca sin tirón y se aleja con calma
   {const f=Math.min(1,D/DI);if(nuevo){fr=f;vd=0}else{const w=f<fr?VISTA.acerca:VISTA.aleja;vd+=(w*w*(f-fr)-2*w*vd)*dt;fr+=vd*dt}c.d=fr*DI}
   {const h=largo(c.x,c.z,yw,pt,c.d,la*Math.min(1.2,c.d/DI),.15,true)<.995?1:0;c.hueco=nuevo?h:lp(c.hueco,h,1-Math.exp(-dt*9))}
-  const D_=c.d;
+  // el peso, de día (c.peso): al frenar la carrera la cámara se hunde un dedo; al chocar, un golpe seco. Muy poco, y nada con «menos movimiento»
+  {const q=c.peso&&!QUIETA&&!nuevo&&!c.apunta,li=s.muro?0:s.lib??1;de_=nuevo?0:lp(de_,(v0-v)/Math.max(dt,1e-3),1-Math.exp(-dt*12));v0=v;vq=Math.max(v,vq-dt*6);const o=q&&vq>2.4?.036*ss(6,16,de_):0;vh+=(150*(o-hu)-18*vh)*dt;hu+=vh*dt;if(nuevo)hu=vh=0;
+   if(li<.6){if(q&&!cho&&v>2.4){go=.2;gf=Math.min(1,(v-1.4)/3.6)}cho=true}else if(li>.9)cho=false;go=Math.max(0,go-dt)}
+  const kg=go>0?gf*Math.sin(Math.PI*(1-go/.2)):0,ba=hu+.012*kg,D_=c.d-.034*kg;
   // él queda siempre en el mismo lado de la imagen: el hombro se encoge con la distancia
-  const lh=la*Math.min(1.2,c.d/DI),lx=lh*Math.cos(yw),lz=-lh*Math.sin(yw),px=c.x+dx*D_-lx,pz=c.z+dz*D_-lz,py=Math.max(c.y+dy*D_+c.alza,alt(px,pz)+.3,niv+.3);cam.position.set(px,py,pz);cam.lookAt(c.x-lx-dx*6,c.y-dy*6-c.alza*1.2,c.z-lz-dz*6)};return c}
+  const lh=la*Math.min(1.2,c.d/DI),lx=lh*Math.cos(yw),lz=-lh*Math.sin(yw),px=c.x+dx*D_-lx,pz=c.z+dz*D_-lz,py=Math.max(c.y+dy*D_+c.alza-ba,alt(px,pz)+.3,niv+.3);cam.position.set(px,py,pz);cam.lookAt(c.x-lx-dx*6,c.y-dy*6-c.alza*1.2-ba*3.2-.05*kg,c.z-lz-dz*6)};return c}
