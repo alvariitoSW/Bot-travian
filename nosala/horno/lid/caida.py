@@ -61,7 +61,7 @@ def pesa(T,fu,casco='pilos',suelta=9.,libra=.2,ini=.10,empuja=(0,0,0),hierro=(-.
         for j_ in js:D[:,j_]=G[i]
     D[:,4]=entre(D[:,3],D[:,6],.30);D[:,5]=entre(D[:,3],D[:,6],.65)
     for h,a in((10,9),(14,13)):D[:,h]=D[:,a]@np.swapaxes(T['D'][:,a],1,2)@T['D'][:,h]   # la mano va con su antebrazo
-    o=dict(D=D,raiz=r,quieto=1);o['es']=np.concatenate([sal[:,14,:3],aq(G[14]@RS)],1);o['xi']=np.concatenate([sal[:,15,:3]-np.einsum('fab,b->fa',G[15],gdR*.18),aq(G[15]@RH)],1);o['da']=suc;o['c4']=np.zeros((F,4),int);return o
+    o=dict(D=D,raiz=r,quieto=1,k_=(libra,suelta));o['es']=np.concatenate([sal[:,14,:3],aq(G[14]@RS)],1);o['xi']=np.concatenate([sal[:,15,:3]-np.einsum('fab,b->fa',G[15],gdR*.18),aq(G[15]@RH)],1);o['da']=suc;o['c4']=np.zeros((F,4),int);return o
 def vuelca(T,claves,pivote,eje=(0,0,1)):
     """tumba el camino entero alrededor de un punto del suelo: claves [(t, grados)…] sobre un eje"""
     F=len(T['D']);a=curva([(t,[g]) for t,g in claves],np.arange(F)/30)[:,0];M=rot(np.tile(n1(np.array(eje,float)),(F,1)),GR(a));p=np.array(pivote,float);return dict(D=M[:,None]@T['D'],raiz=np.einsum('fab,fb->fa',M,T['raiz']-p)+p)
@@ -73,34 +73,41 @@ def alarga(T,s):
 def desfasa(T,js,d):
     """esas juntas van d segundos adelantadas: una rodilla cede antes que la otra"""
     F=len(T['D']);u=np.clip(np.arange(F)+d*30,0,F-1);U=muestra(T,u);T=dict(D=T['D'].copy(),raiz=T['raiz']);T['D'][:,js]=U['D'][:,js];return T
+def mira_(T,a,b,g):
+    """de a a b segundos la cabeza pasa a quedar respecto al pecho como dice g: grados de barbilla al pecho, de giro y de lado"""
+    F=len(T['D']);w=ss_(((np.arange(F)/30-a)/(b-a)).clip(0,1));H=ry(GR(g[1]))@rz(GR(g[2]))@rx(GR(g[0]));T['D'][:,6]=entre(T['D'][:,6],T['D'][:,3]@H,w);return T
 def escalon(ks):
     """fuerza que cambia con el tiempo: [(t, valor)…], de uno a otro en línea recta"""
     a=np.array(ks,float);return lambda t:float(np.interp(t,a[:,0],a[:,1]))
+CUE=escalon([(0,3),(.8,6),(1.1,26),(1.8,26),(2.4,12),(3.4,8)])   # el cuello no se suelta del todo: la cabeza rueda despacio hasta apoyarse, no da un latigazo
 PIR,PIL,BRD,BRI=(11,12,13),(8,9,10),(6,7),(4,5)
 MU={}
 def muerte(n,**k):
     def d(f):MU[n]=(f,k);return f
     return d
 # la guardia de verdad del juego (PO.guardia de lid-rival.js): de ahí salen
-GJ=dict(cad=[0,.89,-.02],pel=[-24,3,0],tor=[-35,7,0],cab=[-4,6,0],pL=[.13,.25,6],pR=[-.17,-.20,-48],tR=[12],man=[-.33,1.16,.12],hoj=[.2,.87,.42],esc=[.46,1.02,.14],nor=[.92,.05,.42],ant=[-.80,.14,.50])   # el escudo, abierto: así le pilla el golpe (PO.abre)
+GJ=dict(cad=[0,.89,-.02],pel=[-24,3,0],tor=[-35,7,0],cab=[-4,6,0],pL=[.13,.25,6],pR=[-.17,-.20,-48],tR=[12],man=[-.33,1.16,.12],hoj=[.2,.87,.42],esc=[.50,1.02,.16],nor=[1,.04,-.10],ant=[-.08,.06,1])   # el escudo, abierto y de canto a ti: así le pilla el golpe (PO.abre), y así tu brazo entra sin tocarlo
 def llora(d,ks,**k):
     """el títere, desde esa guardia"""
     H=tira_de(d,ks,ini=en(0,**GJ),fin=False,**k);H.terco=.3;return cuerpo_(H)
-@muerte('muere_1',semilla=61,casco='pilos',libra=.12,suelta=.47,escudo=(-.25,-1.0,.10,0,0,.9),dura=3.4)
-def _():
+def uno_(eje,cue):
     # uno: la hoja le entra por debajo de la coraza. Se dobla encima, cede la rodilla derecha, luego la otra, y se vence sobre su costado derecho
-    A=llora(1.0,[(.10,dict(cad=[-.01,.86,-.10],pel=[-28,14,0],tor=[-30,30,-4],cab=[-6,44,0],man=[-.36,1.10,.16],esc=[.46,.96,.12],nor=[.92,.0,.42])),(.30,dict(cad=[-.05,.74,-.14],pel=[-22,24,-6],tor=[-14,46,-10],cab=[0,56,-6],man=[-.14,.92,.24],hoj=[.6,.5,.5],esc=[.46,.52,.12],nor=[.85,.05,.5],ant=[-.5,-.45,.7])),(.42,dict(cad=[-.05,.60,-.14],man=[-.13,.76,.18],esc=[.50,.36,.10],nor=[.9,.1,.4])),(.60,dict(man=[-.13,.66,.14])),(1.0,dict(cad=[-.12,.50,-.10],tor=[-6,50,-22],man=[-.20,.62,.12]))])
+    A=llora(1.0,[(.10,dict(cad=[-.01,.86,-.10],pel=[-28,14,0],tor=[-28,30,-4],cab=[-6,40,0],man=[-.38,1.08,.16],esc=[.52,.95,.10],nor=[1,.08,-.10],ant=[.0,-.25,1])),(.30,dict(cad=[-.05,.76,-.14],pel=[-22,22,-6],tor=[-14,40,-10],cab=[0,46,-6],man=[-.16,.92,.24],hoj=[.6,.5,.5],esc=[.58,.70,.06],nor=[1,.15,-.05],ant=[.05,-.60,.8])),(.42,dict(cad=[-.05,.62,-.14],man=[-.13,.78,.18],esc=[.60,.50,.06],nor=[1,.25,0])),(.60,dict(man=[-.13,.68,.14])),(1.0,dict(cad=[-.12,.52,-.10],tor=[-6,50,-22],man=[-.20,.62,.12]))])
     B=m2m('death-a',1.80,2.65,1.35);B=desfasa(B,[18,19,20],.14);T=pega(A,B,.12,.30,(.95,.4));T=alarga(T,3.4)
-    return vuelca(T,[(0,0),(.40,0),(.80,16),(1.25,72),(1.5,84),(3.4,84)],(-.16,0,-.10),(0,0,1))
+    return mira_(vuelca(T,[(0,0),(.40,0),(.80,16),(1.25,72),(1.5,84),(3.4,84)],(-.16,0,-.10),eje),.85,1.3,cue)
+@muerte('muere_1',semilla=260,hierro_sem=105,casco='pilos',libra=.14,hierro=(-1.1,-1.0,.4,0,0,2.5),suelta=.47,escudo=(-.5,-1.2,.0,0,0,.9),dura=3.4)
+def _():return uno_((-.30,0,1),(24,8,22))
+@muerte('muere_1b',semilla=293,hierro_sem=114,casco='pilos',libra=.14,hierro=(-1.1,-1.0,.4,0,0,2.5),suelta=.47,escudo=(-.5,-1.2,.0,0,0,.9),dura=3.4)
+def _():return uno_((-1.05,0,.85),(20,-30,8))   # la otra: se vence más hacia atrás y queda boca arriba, con la cara hacia ti
 def fu1(t):
     k=escalon([(0,1),(.25,1),(.62,.55),(.95,.22),(1.3,.05),(1.7,.012),(3.4,.008)])(t);p=escalon([(0,1),(.3,.6),(.6,.25),(1.0,.08),(1.5,.02),(3.4,.01)])(t)
     w={'todo':(300*k,90*k+3),'sitio':1500*k}
     for i in PIR:w[i]=(260*p,60*p+2)
     for i in PIL:w[i]=(320*k,60*k+2)
-    s=escalon([(0,1),(.40,.9),(.55,.25),(.75,.12),(1.1,.03),(3.4,0)])(t)
+    s=escalon([(0,1),(.40,.9),(.55,.3),(.75,.22),(1.2,.14),(1.5,.02),(3.4,0)])(t)
     for i in BRI:w[i]=(160*s,40*s+1.)
     for i in BRD:w[i]=(90*k,60*k+1.5)
-    w[3]=(20*k,40*k+3);v=escalon([(0,0),(1.1,0),(1.5,1),(3.4,1)])(t)
+    w[3]=(20*k,40*k+CUE(t));v=escalon([(0,0),(1.1,0),(1.5,1),(3.4,1)])(t)
     for i in(0,1,2):w[i]=(max(w['todo'][0],45*v),w['todo'][1])
     return w
 rx=lambda a:rot(X_[None],np.array([a]))[0]
@@ -110,23 +117,32 @@ def tendido(sitio,giro_=(0,-90,0),**k):
     L=ry(GR(giro_[0]))@rx(GR(giro_[1]))@rz(GR(giro_[2]));D=np.tile(np.eye(3),(1,NJ,1,1))
     for j,(x,y,z) in {int(a[1:]):v for a,v in k.items()}.items():D[0,j]=ry(GR(y))@rz(GR(z))@rx(GR(x))
     return dict(D=L[None,None]@D,raiz=np.array([sitio],float))
-@muerte('muere_2',semilla=848,casco='beocio',libra=.20,hierro=(-.9,.8,.3,1,0,4),dura=3.4)
+@muerte('muere_2',semilla=321,hierro_sem=229,casco='beocio',libra=.20,suelta=.88,escudo=(.7,-.6,-.3,0,0,-1.5),hierro=(-1.2,-1.0,.35,0,0,2.5),dura=3.4)
 def _():
-    # dos: la hoja le entra en el vientre. Se encoge, da medio paso atrás, la pierna de atrás no lo aguanta, se sienta en el talón y el escudo se lo lleva de espaldas; una rodilla se queda doblada
-    A=llora(1.3,[(.10,dict(cad=[0,.87,-.12],pel=[-24,18,0],tor=[-34,34,0],cab=[-4,36,0],man=[-.36,1.12,.20],esc=[.47,.98,.10],nor=[.92,.0,.40])),(.34,dict(cad=[.02,.80,-.30],pel=[-18,14,0],tor=[-22,38,4],cab=[0,30,4],man=[-.20,1.00,.10],hoj=[-.3,.5,.6],esc=[.44,.92,.08],nor=[.8,.1,.7])),(.58,dict(cad=[.03,.62,-.43],pel=[-16,4,0],tor=[-14,26,6],man=[-.12,.80,-.10])),(.84,dict(cad=[.06,.36,-.60],pel=[-14,-18,0],tor=[-10,-4,8],cab=[0,-6,8],man=[-.20,.62,-.30],esc=[.56,.50,-.40])),(1.3,dict(cad=[.08,.24,-.74],pel=[-14,-40,0],tor=[-10,-40,10]))],pR=[(.10,.36,[-.20,-.56,-50],.07)])
-    y=dict(j8=(0,0,26),j9=(-10,0,34),j10=(-10,0,34),j12=(0,0,-20),j13=(-30,0,-30),j14=(-30,0,-30),j15=(-62,0,-8),j16=(48,0,-4),j17=(40,0,0),j18=(-22,0,-22),j19=(24,0,-14),j20=(30,-30,-14))
-    B=tendido([.10,.11,-.86],(-14,-88,6),**y);B=alarga(B,1.);T=pega(A,B,.72,.44,(.64,.5),sitio=False);return alarga(T,3.4)
+    # dos: la hoja le entra en el vientre. Se encoge, el escudo se le va hacia fuera y tira de él, la pierna de atrás no lo aguanta, busca el barro con la mano y cae de espaldas, cruzado delante de ti; una rodilla se queda doblada
+    A=llora(1.3,[(.10,dict(cad=[0,.87,-.10],pel=[-20,18,0],tor=[-26,34,0],cab=[-2,34,0],man=[-.36,1.10,.20],esc=[.54,.94,.10],nor=[1,.10,-.10],ant=[.0,-.25,1])),
+      (.34,dict(cad=[.02,.77,-.22],pel=[-4,10,0],tor=[2,27,2],cab=[0,30,0],man=[-.40,.90,.14],hoj=[-.5,-.2,.6],esc=[.60,.76,.0],nor=[1,.15,-.05],ant=[.05,-.60,.8])),
+      (.58,dict(cad=[.02,.56,-.32],pel=[16,2,0],tor=[20,18,-4],cab=[8,26,0],man=[-.42,.52,-.20],esc=[.62,.55,-.05])),
+      (.84,dict(cad=[.0,.33,-.40],pel=[32,-22,0],tor=[36,-10,-6],cab=[30,6,0],man=[-.52,.12,-.26],esc=[.62,.40,-.15])),
+      (1.3,dict(cad=[.0,.20,-.46],pel=[42,-50,0],tor=[44,-44,0],man=[-.55,.06,-.30]))],pR=[(.08,.34,[-.20,-.44,-30],.07),(.44,.70,[-.22,-.36,10],.03)],pL=[(.40,.72,[.15,.22,28],.02)])
+    y=dict(j8=(0,0,26),j9=(-10,0,34),j10=(-10,0,34),j12=(0,0,-34),j13=(-14,0,-52),j14=(-14,0,-52),j15=(-62,0,-8),j16=(48,0,-4),j17=(40,0,0),j18=(-36,0,-46),j19=(38,0,22),j20=(60,0,16))
+    B=tendido([.02,.11,-.50],(46,-86,4),**y);B=alarga(B,1.);T=alarga(pega(A,B,.80,.40,(.70,.5),sitio=False),3.4);A=alarga(A,3.4)
+    # los brazos siguen buscando el suelo mientras cae, y solo se rinden cuando ya está en él: si no, saludaban
+    F=len(T['D']);w=ss_(((np.arange(F)/30-1.12)/.30).clip(0,1))
+    for j in(8,9,10,12,13,14):T['D'][:,j]=entre(A['D'][:F,j],np.repeat(T['D'][-1:,j],F,0),w)
+    return mira_(T,1.0,1.5,(16,-34,-8))
 def fu2(t):
-    k=escalon([(0,1),(.40,1),(.75,.5),(1.05,.15),(1.4,.04),(1.7,.012),(3.4,.008)])(t);p=escalon([(0,1),(.45,.9),(.8,.4),(1.2,.15),(1.6,.10),(3.4,.10)])(t);s=escalon([(0,1),(.4,.7),(.8,.3),(1.2,.05),(3.4,0)])(t)
+    k=escalon([(0,1),(.40,1),(.75,.5),(1.05,.15),(1.4,.04),(1.7,.012),(3.4,.008)])(t);p=escalon([(0,1),(.45,.9),(.8,.4),(1.2,.15),(1.6,.10),(3.4,.10)])(t);s=escalon([(0,1),(.4,.7),(.8,.4),(1.12,.2),(1.26,.02),(3.4,0)])(t)
+    d=escalon([(0,1),(1.0,.8),(1.15,.3),(1.26,.03),(1.7,.004),(3.4,.004)])(t)
     w={'todo':(300*k,90*k+3),'sitio':1500*k}
     for i in PIR+PIL:w[i]=(280*p,60*p+2)
     for i in BRI:w[i]=(160*s,40*s+1.)
-    for i in BRD:w[i]=(90*k,60*k+1.5)
-    w[3]=(20*k,40*k+3);return w
-@muerte('muere_3',semilla=40,casco='beocio',libra=.34,hierro=(-.8,0,.3,1,0,3),suelta=.56,escudo=(.25,-1.0,.05,.4,0,-1.4),dura=3.4)
+    for i in BRD:w[i]=(90*d,60*d+.8)   # la mano va por delante a buscar el barro y, al llegar, cede
+    w[3]=(20*k,40*k+CUE(t));return w
+@muerte('muere_3',semilla=98,casco='beocio',libra=.24,hierro=(-1.2,-1.0,.2,0,0,2.5),suelta=.56,escudo=(.25,-1.0,.05,.4,0,-1.4),dura=3.4)
 def _():
     # tres: cae de rodillas, se queda un momento mirando al suelo y se va de bruces, sin poner las manos
-    A=llora(1.4,[(.10,dict(cad=[0,.86,-.08],pel=[-22,16,0],tor=[-28,30,0],cab=[-4,38,0],man=[-.36,1.10,.18],esc=[.46,.98,.12],nor=[.92,.0,.42])),(.34,dict(cad=[.02,.72,-.10],pel=[-14,12,0],tor=[-14,20,4],cab=[0,30,4],man=[-.34,.86,.14],hoj=[-.2,.3,.8],esc=[.46,.62,.10],nor=[.85,.05,.5])),(.60,dict(cad=[.02,.50,-.06],tor=[-10,14,4],cab=[0,34,6],man=[-.34,.52,.06])),(1.4,dict(man=[-.36,.44,.0]))])
+    A=llora(1.4,[(.10,dict(cad=[0,.86,-.08],pel=[-22,16,0],tor=[-28,30,0],cab=[-4,36,0],man=[-.38,1.08,.18],esc=[.54,.94,.10],nor=[1,.10,-.10],ant=[.0,-.25,1])),(.34,dict(cad=[.02,.72,-.10],pel=[-12,12,0],tor=[-10,20,4],cab=[0,26,4],man=[-.38,.84,.14],hoj=[-.5,-.2,.6],esc=[.60,.66,.02],nor=[1,.15,-.05],ant=[.05,-.60,.8])),(.60,dict(cad=[.02,.52,-.06],tor=[-6,10,4],cab=[0,10,4],man=[-.36,.54,.06],esc=[.62,.42,.02])),(1.4,dict(man=[-.36,.44,.0]))])
     B=m2m('death-a',1.80,3.75,1.3);B=desfasa(B,[15,16,17],.12);T=pega(A,B,.14,.30,(.80,.4));return alarga(T,3.4)
 def fu3(t):
     k=escalon([(0,1),(.70,.9),(1.0,.45),(1.3,.12),(1.6,.03),(3.4,.01)])(t);p=escalon([(0,1),(.4,.8),(.9,.4),(1.3,.08),(1.6,.02),(3.4,.01)])(t);s=escalon([(0,1),(.40,.9),(.55,.25),(.75,.12),(1.1,.03),(3.4,0)])(t)
@@ -134,14 +150,17 @@ def fu3(t):
     for i in PIR+PIL:w[i]=(280*p,60*p+2)
     for i in BRI:w[i]=(160*s,40*s+1.)
     for i in BRD:w[i]=(60*k,40*k+1.5)
-    w[3]=(20*k,30*k+3);return w
-FU={'muere_1':fu1,'muere_2':fu2,'muere_3':fu3}
-def haz_muerte(n,s=None,T=None):
+    w[3]=(20*k,30*k+CUE(t));return w
+FU={'muere_1':fu1,'muere_1b':fu1,'muere_2':fu2,'muere_3':fu3}
+# la otra de cada uno, para que no caigan siempre igual: el mismo principio y otro final. Al segundo no se le suelta el escudo y se le queda encima
+MU['muere_2b']=(MU['muere_2'][0],dict(MU['muere_2'][1],semilla=187,hierro_sem=53,suelta=9.));FU['muere_2b']=fu2
+def haz_muerte(n,s=None,T=None,hs=None):
     """s: semilla. Mueve un poco los empujones y las fuerzas; de cientos de caídas nos quedamos con la que cae mejor (busca.py las puntúa)"""
-    f,k=MU[n];k=dict(k);k.pop('dura');s0=k.pop('semilla',0);s=s0 if s is None else s;fu=FU[n]
+    f,k=MU[n];k=dict(k);k.pop('dura');s0=k.pop('semilla',0);h0=k.pop('hierro_sem',None);hs=h0 if hs is None else hs;s=s0 if s is None else s;fu=FU[n]
     if s:
         g=np.random.RandomState(s);e=np.exp(g.randn(16)*.28);r=g.randn(16);k['empuja']=(.11,r[0]*.35,-.25+r[1]*.35)
         k['hierro']=tuple(np.array(k.get('hierro',(-.7,.2,.5,2,0,3)))+r[2:8]*[.4,.3,.4,1.5,1.5,1.5])
+        if hs is not None:h=np.random.RandomState(9000+hs).randn(6);k['hierro']=tuple(np.array([-1.9,-1.2,.5,0,0,0])+h*[.6,.6,.8,2.,2.,2.5])   # el hierro, ya suelto, no empuja al cuerpo: se le busca su caída aparte (busca.py muere_2 300 hierro)
         if 'escudo' in k:k['escudo']=tuple(np.array(k['escudo'])+r[8:14]*[.2,.2,.2,.5,.4,.5]);k['suelta']+=r[14]*.03
         def fu(t,f0=FU[n]):
             w=f0(t);return {i:(v*e[0] if i=='sitio' else (v[0]*e[1+(i if i!='todo' else 14)%15],v[1]*e[(i if i!='todo' else 14)%15])) for i,v in w.items()}
