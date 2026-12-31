@@ -37,7 +37,7 @@ export async function tumba(s,{lee,alt,ob={},W=null,roza=()=>{}}){
   if(!s.agach){alza(true,1.7);s.agach=true}if(corre===2&&L>.05&&T.fase!=='baja')alza(true,1.75);if(s.agua>.25)alza(true,1.5);
   const fx=()=>sin(c.g),fz=()=>cos(c.g);let av=0,gi=0;
   if(T.fase==='baja'){T.t+=dt*T.ri;T.v*=exp(-dt*(T.t<.45?.9:3.4));av=T.v*dt;if(T.t>=G_.tumba.fin){T.fase='echado';T.v=0;pasa('tumbado',.25)}}
-  else if(T.fase==='sube'){T.t+=dt*T.ri;if(T.t>=G_.alzase.fin-.05){const pie=T.pie;entrega(.34);s.agach=!pie;T.pie=false;return p0(dt,ox,oz,corre,niv)}}
+  else if(T.fase==='sube'){/* empuja para irse: se levanta más vivo */if(L>.05)T.ri=max(T.ri,1.7);T.t+=dt*T.ri;if(T.t>=G_.alzase.fin-.05){const pie=T.pie;entrega(.34);s.agach=!pie;T.pie=false;return p0(dt,ox,oz,corre,niv)}}
   else{let ve=0;if(L>.05){const d=ang(atan2(ox,oz)-c.g);gi=cl(d*2.6,-1.25,1.25);ve=(corre?1.42:co?1.25:1.02)*lp(1,.55,ss(.5,1.4,abs(d)));if(T.clip!=='arrastra')pasa('arrastra',.28,T.ult||0);
      // el metro que avanza en este cuadro es el del actor; muy girado, solo se revuelve en el sitio
      const cu=(alt(c.x+fx()*.6,c.z+fz()*.6)-alt(c.x-fx()*.5,c.z-fz()*.5))/1.1;ve*=1-cl(cu>0?cu*.6:0,0,.45);const t0=T.t;T.t+=dt*ve;const a=recorre(t0),b=recorre(T.t);av=(b>=a?b-a:b+LA-a)*ss(1.75,.7,abs(d))*min(1,T.b*1.6);
