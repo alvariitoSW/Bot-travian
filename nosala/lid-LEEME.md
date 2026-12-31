@@ -38,6 +38,8 @@ Una escena corta en primera persona: duelo por la rendija del casco, mazazo, neg
 - Al coger algo del suelo, la mano tiene que llegar de verdad. Si la espada está a 1,2 m de los ojos y el brazo da 0,56, la espada parece crecer al cogerla. Hay que bajar la cámara y dar un paso (`coge`, `cap-lid.js`), no estirar el brazo.
 - Cómo encaja cada corte está en `ENC` (`lid-rival.js`), por golpe tuyo; el segundo igual seguido usa `o`. Con un solo gesto para todos parecía una reverencia.
 - `R.mira(sitio)` se queda puesto. Al cambiar de escena hay que quitarlo (`R.mira(null)`), o el cuerpo entero se tuerce hacia el sitio viejo.
+- La maza llena la vista un solo cuadro, el de antes del blanco. Depende del `.040` de `lle` (`cap-lid.js`): con más llega corta, con menos pasa de largo.
+- Si se alarga cómo se incorpora el compañero (`fz.T` en `tiende`), hay que correr a la vez `G.t` de `mano`, los tiempos de `tiende` y los de la cámara. Van los tres atados.
 - Los consejos en pantalla se van en cuanto se hace lo que piden (`AV`, `cap-lid.js`).
 - Cuando el compañero vuelve la cabeza, la mirada da la vuelta a su alrededor. En línea recta le pasa por el pecho y agacha la cara.
 
