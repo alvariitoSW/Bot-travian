@@ -16,6 +16,15 @@ Para el movimiento, deja volver hasta seis segundos atrás, señalar una parte d
 
 **Una sala, un movimiento (`nosala/sala.html`):** se para, se toca una parte y se mueven ocho mandos (`lab/mandos.js`) viendo el cambio al lado de lo de ahora. Dentro de HERACLEA habla por `postMessage` (trato en `heraclea/taller/LEEME.md`). Los límites se prueban con `node test/nosala-mandos.test.mjs --todo`. El mismo movimiento se ve en tres cuerpos (`lab/estudio.js`): el soldado, un hombre en pantalón corto (MakeHuman, CC0; se hornea con `horno/cuerpo/estudio.py`) y sus huesos, el lado izquierdo en azul y el derecho en naranja. Mensajes nuevos: `{tipo:'taller-cuerpo',cuerpo:'soldado'|'cuerpo'|'huesos'}`; `{tipo:'taller-tira',movimiento,desde,hasta}`, que contesta `{tipo:'taller-tira',movimiento,cuerpo,cambio,segundos,foto}` con ocho momentos en una imagen; y `{tipo:'taller-pausa'}`, que deja de dibujar hasta el siguiente mensaje. En archivos sueltos: `empaqueta.mjs … sala`.
 
+**Corregir con el dedo (botón «Corregir» de la sala):** se arrastra un punto del cuerpo, o se apoya una mano o un pie, y el resto acompaña (`lab/retoque.js`, sin dibujar, vale en Node; botones en `lab/corrige.js`). Los huesos no se estiran, lo apoyado no se mueve, nada se hunde y no se pasa de los topes de `anatomia.js`. Cada cambio es un dato:
+
+```
+{clase:'mueve', parte:'cadera', t:1.4, antes:.25, despues:.25, d:[derecha, arriba, delante] en cm, cuanto:1}
+{clase:'apoya', parte:'mano.R', desde:1.2, hasta:1.6, antes:.2, despues:.2, cuanto:1}
+```
+
+Partes: `mano`, `pie`, `codo` y `rodilla` con `.L` o `.R`; `cadera`, `pecho`, `cabeza`. Los segundos son los del movimiento a su velocidad de siempre, aunque los mandos lo aceleren. Mensajes: entran `taller-probar {movimiento, ajustes, retoques}`, `taller-editar {si, movimiento, segundo}`, `taller-deshacer` y `taller-quitar`; sale `taller-retoques {movimiento, version, ajustes, retoques, resumen}` cada vez que la persona cambia algo, y nunca como eco de lo que manda la página. Prueba: `node test/nosala-retoque.test.mjs --todo`. Para medir una corrección sin navegador, junto a la de ahora: `node nosala/lab/retoca.mjs cambios.json`. Aún no hornea el resultado en el juego: eso se hace cuando se aprueba.
+
 **Dentro de otra página:** `laboratorio.html?dentro=heraclea&gesto=correr&t=1.5` en un `iframe`. Al guardar manda `postMessage({tipo:'nosala-nota',version:1,nota})`; `nota.foto` es un JPG en data URL de menos de 300 KB. La página de fuera comprueba que viene de su propio `iframe` y contesta `{tipo:'nosala-nota-recibida',id}`; si no contesta en cinco segundos, el laboratorio lo dice y deja copiar la nota.
 
 ## Para otras IA y agentes
@@ -75,4 +84,4 @@ Lo marcado con * es criterio nuestro: no viene así en esas tablas y se puede di
 ## Créditos
 Movimientos: CMU Graphics Lab Motion Capture Database (mocap.cs.cmu.edu, NSF EIA-0196217) y Mesh2Motion (CC0). Armadura, escena y útiles: hechos por nosotros con código. El cuerpo lleva los créditos del juego (`nosala/LEEME.md`).
 
-Huesos y músculos (`lab/anatomia3d.js`, `datos/anatomia.*`, `horno/cuerpo/anatomia.py`): BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International, llevados a las medidas del soldado y aligerados. 263 huesos y 310 músculos. Cada músculo mide su largo entre origen e inserción en cada cuadro: si se acorta, engorda. Es geometría, no fuerza: no dice cuánto esfuerzo hace. Solo se cargan en la sala, nunca en el juego.
+Huesos y músculos (`lab/anatomia3d.js`, `datos/anatomia.*`, `horno/cuerpo/anatomia.py`): BodyParts3D, © The Database Center for Life Science licensed under [CC Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/) ([Mitsuhashi y otros, 2009](https://doi.org/10.1093/nar/gkn613)), llevados a las medidas del soldado y aligerados. 263 huesos y 310 músculos. Cada músculo mide su largo entre origen e inserción en cada cuadro: si se acorta, engorda. Es geometría, no fuerza: no dice cuánto esfuerzo hace. Solo se cargan en la sala, nunca en el juego.
