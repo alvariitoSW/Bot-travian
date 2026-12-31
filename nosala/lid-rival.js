@@ -205,8 +205,8 @@ const PO={guardia:G0,
  suelo:post(G0,{hy:.46,hz:-.04,hi:.34,hg:-.2,cg:-.15,ci:.95,cl:.10,m:[-.30,.44,.42],d:[-.30,.05,.95],p:[-.9,.1,-.2],u:[.30,-.60,.74],f:[-.80,-.30,.45],n:[.30,.45,.85],ca:-.55,ho:.6,ab:.06}),
  herido:post(G0,{m:[-.38,1.02,.22],d:[-.05,.52,.85]}),
  grita:post(G0,{hy:.89,hi:-.06,cg:-.42,ci:-.16,m:[-.40,1.86,.10],d:[-.10,.98,.10],p:[-1,-.1,.1],u:[.42,-.80,.36],f:[-.80,.10,.50],ca:-.22}),
- mazazo0:post(G0,{hz:-.04,hy:.87,hg:-.45,cg:-.80,ci:.0,cl:.06,m:[-.42,1.48,.06],d:[-.05,.98,-.10],p:[-1,-.2,-.1],u:[.52,-.66,.52],f:[-.05,.30,.95]}),
- mazazo1:post(G0,{hz:-.08,hy:.86,hg:-.45,cg:-.72,ci:-.08,cl:.06,m:[-.27,1.70,.10],d:[.66,.62,-.36],p:[-1,.15,.05],u:[.62,-.52,.58],f:[-.02,.36,.93]}),
+ mazazo0:post(G0,{hz:-.04,hy:.87,hg:-.45,cg:-.80,ci:.0,cl:.06,m:[-.42,1.48,.06],d:[-.05,.98,-.10],p:[-1,-.2,-.1],u:[.24,-.76,.56],f:[-.80,.0,.52]}),
+ mazazo1:post(G0,{hz:-.08,hy:.86,hg:-.45,cg:-.72,ci:-.08,cl:.06,m:[-.27,1.70,.10],d:[.66,.62,-.36],p:[-1,.15,.05],u:[.30,-.80,.46],f:[-.74,-.02,.60]}),
  mazazo2:post(G0,{hz:.14,hy:.87,hg:.08,cg:.26,ci:.14,cl:-.06,m:[-.08,1.58,.60],d:[.10,.22,.96],p:[-.9,-.3,-.1],u:[.66,-.72,-.10],f:[.05,-.10,.95],n:[.85,.05,.5],av:.15}),
  mazazo3:post(G0,{hz:.16,hy:.84,hg:.30,cg:.66,ci:.26,cl:-.10,m:[.22,1.10,.46],d:[.62,-.62,.48],p:[-.6,-.5,.3],u:[.72,-.62,-.30],f:[.25,.0,.90],n:[.95,.05,.2],av:.22}),
  // de pie junto al caído: el hierro con las dos manos por encima (dos = la izquierda también al mango)
@@ -224,6 +224,46 @@ const PO={guardia:G0,
  erguido:post(G0,{hy:.938,hz:-.02,hg:-.10,hi:-.02,cg:-.08,ci:.0,m:[-.26,1.04,.24],d:[-.3,.5,.8],p:[-.5,-.8,-.3],u:[.62,-.76,-.10],f:[-.2,-.1,.95],n:[.95,.1,.2],ca:.02}),
  tira:post(G0,{hy:.86,hz:-.10,hg:-.16,hi:-.02,cg:-.24,ci:.06,m:[-.14,1.12,.34],d:[-.5,.7,.5],p:[-.5,-.9,-.1],u:[.62,-.76,-.10],f:[-.2,-.1,.95],n:[.95,.1,.2],ca:.0})};
 for(const k in PO)if(PO[k][1]>.7&&PO[k][1]<.93)PO[k][1]+=.052;
+/* los pasos de en medio: lo último antes de soltar el golpe (b, c) y cómo se levanta de él */
+PO.alto0=post(PO.tajo0,{});PO.tajo1b=post(PO.tajo1,{m:[-.54,1.70,-.20],d:[-.42,.70,-.55],cg:-1.2});PO.tajo3b=post(PO.tajo3,{hy:.895,ci:.08,cg:.36,m:[.27,.97,.42]});PO.alto1b=post(PO.alto1,{m:[-.20,1.84,-.10],d:[-.40,.50,-.76]});PO.alto3b=post(PO.alto3,{hy:.89,ci:.13,cg:.12,m:[.12,.94,.46]});PO.carga1b=post(PO.carga1,{m:[-.46,1.60,-.20],d:[-.22,.80,.55]});PO.carga2b=post(PO.carga2,{m:[-.40,1.34,.36],d:[-.20,.72,.66]});PO.punta1b=post(PO.punta1,{m:[-.42,1.56,-.14],hz:-.10});/* al recoger, el hierro rodea el escudo por fuera */PO.fuera=post(PO.guardia,{m:[-.42,1.12,.42],d:[-.22,.62,.75],cg:-.35,ci:.22});PO.punta1c=post(PO.punta1,{m:[-.30,1.55,.16],d:[.02,.10,.99],hz:-.02,cg:-.6});
+/* BRAZO: el puño (m), la hoja (d) y el codo (p) de cada golpe, buscados con horno/lid/brazo: ninguno pide más giro del que da un antebrazo */
+for(const[k,o]of Object.entries({tajo0:{m:[-.46,1.44,-.07],d:[-.34,.66,-.67],p:[-.36,-.67,.65]},
+ tajo1:{m:[-.58,1.67,-.06],d:[-.12,.76,-.64],p:[-.73,-.02,.68]},
+ tajo1b:{m:[-.56,1.68,-.20],d:[-.16,.83,-.54],p:[-.84,-.30,-.44]},
+ tajo2:{m:[-.10,1.41,.59],d:[.32,.45,.84],p:[-.75,-.67,-.02]},
+ tajo3:{m:[.19,.97,.54],d:[.90,.08,.43],p:[.14,-.94,.31]},
+ tajo3b:{m:[.22,.95,.40],d:[.86,-.00,.51],p:[-.35,-.83,.43]},
+ fuera:{m:[-.40,1.08,.41],d:[.10,.86,.49],p:[-.68,-.68,.27]},
+ alto0:{m:[-.58,1.46,-.06],d:[-.04,.78,-.62],p:[-.59,-.75,.29]},
+ alto1:{m:[-.20,1.80,-.02],d:[-.62,.52,-.58],p:[-.17,-.33,.93]},
+ alto1b:{m:[-.20,1.84,-.10],d:[-.24,.60,-.76],p:[-.94,.27,.20]},
+ alto2:{m:[-.10,1.53,.58],d:[.24,.57,.79],p:[-.65,-.59,-.48]},
+ alto3:{m:[.10,.89,.58],d:[-.07,-.40,.91],p:[.18,-.83,-.52]},
+ alto3b:{m:[.14,.94,.44],d:[.21,.18,.96],p:[-.02,-.78,-.63]},
+ punta1:{m:[-.56,1.35,-.02],d:[.04,.57,.82],p:[.30,-.52,-.80]},
+ punta1b:{m:[-.50,1.42,-.08],d:[.24,.55,.80],p:[-.12,-.44,-.89]},
+ punta1c:{m:[-.29,1.41,.14],d:[.04,.35,.94],p:[-.44,.07,-.90]},
+ punta2:{m:[-.05,1.44,.74],d:[-.10,.29,.95],p:[-.23,-.85,-.47]},
+ punta3:{m:[-.44,1.28,.33],d:[.04,.67,.74],p:[-.79,-.55,-.25]},
+ carga1:{m:[-.45,1.56,-.01],d:[.14,.69,-.71],p:[-.65,-.20,.73]},
+ carga1b:{m:[-.45,1.70,-.08],d:[.17,.65,-.74],p:[-.87,-.09,.49]},
+ carga2:{m:[-.07,1.39,.71],d:[.18,.65,.73],p:[-.40,-.43,-.81]},
+ carga2b:{m:[-.39,1.30,.41],d:[.31,.79,.53],p:[-.91,-.40,.10]},
+ reves1:{m:[.21,1.49,.29],d:[.54,.48,-.69],p:[-.96,.24,.13]},
+ reves2:{m:[-.14,1.50,.58],d:[-.25,.53,.81],p:[-.10,-.30,-.95]},
+ reves3:{m:[-.62,1.42,.41],d:[-.77,.64,.09],p:[.25,-.83,.50]},
+ rebota:{m:[-.54,1.45,.24],d:[-.12,.99,-.10],p:[-.85,-.53,-.01]},
+ abierto:{m:[-.38,.98,.17],d:[-.47,.76,.45],p:[-.35,-.68,-.64]},
+ suelo:{m:[-.29,.37,.39],d:[-.23,.58,.78],p:[-.59,-.43,-.68]},
+ cuerpo:{m:[-.36,.96,.30],d:[-.13,.88,.46],p:[-.71,-.69,-.14]},
+ pierna:{m:[-.49,1.02,.28],d:[-.18,.97,.16],p:[-.70,-.68,-.23]},
+ herido:{m:[-.39,1.00,.21],d:[-.03,.80,.60],p:[-.78,-.48,-.40]},
+ grita:{m:[-.47,1.85,.12],d:[.40,.85,-.34],p:[-.99,.12,-.05]},
+ mazazo0:{m:[-.42,1.43,.09],d:[.11,.85,-.52],p:[-.81,-.50,.32]},
+ mazazo1:{m:[-.27,1.69,.13],d:[.87,.32,-.39],p:[-1.00,-.07,-.04]},
+ mazazo2:{m:[-.08,1.58,.60],d:[.12,.42,.90],p:[-.78,-.18,-.59]},
+ mazazo3:{m:[.26,1.01,.51],d:[.98,.10,-.16],p:[-.06,-.35,.93]},
+ guardia:{m:[-.34,1.18,.09],d:[.22,.89,.41],p:[-.86,-.46,-.22]}}))PO[k]=post(PO[k],o);
 /** el soldado en marcha: junta postura, pies y armas y deja G y X como los pide el motor */
 function lidiador(E,PJ,alt,Kt=1){const C=E.C,pt=j=>[C[j*3],C[j*3+1],C[j*3+2]],G=new Float32Array(NJ*4),X=new Float32Array(NJ*3),sq=(j,q)=>{G[j*4]=q[0];G[j*4+1]=q[1];G[j*4+2]=q[2];G[j*4+3]=q[3]},gq=j=>[G[j*4],G[j*4+1],G[j*4+2],G[j*4+3]],sx=(j,p)=>{X[j*3]=p[0];X[j*3+1]=p[1];X[j*3+2]=p[2]},gx=j=>[X[j*3],X[j*3+1],X[j*3+2]];
  const BR={},PI_={};for(const l of['L','R']){const s=l==='L'?1:-1,k=n=>J[n+'.'+l],b=BR[l]={l,s,c:k('clavicle'),h:k('upperarm01'),e:k('lowerarm01'),w:k('wrist')},m=PJ.manos[l],W=pt(b.w);b.U=N3(R3(pt(b.e),pt(b.h)));b.F=N3(R3(W,pt(b.e)));b.H=N3(X3(b.U,b.F));b.L1=trecho(pt(b.e),pt(b.h));b.L2=trecho(W,pt(b.e));b.gp=R3(m.agarre.slice(0,3),W);b.gd=N3(m.agarre.slice(3,6));b.T=SIN(R3(m.j[3],m.j[12]),b.F);b.P=N3(X3(b.F,b.T));if(P3(b.P,R3(m.j[0],W))<0)b.P=b.P.map(x=>-x);if(P3(b.gd,b.T)<0)b.gd=b.gd.map(x=>-x);b.gf=P3(b.gp,b.F);b.dn=N3(R3(m.j[6],W));
@@ -311,14 +351,13 @@ export async function rivales(M,{lee,leeLab,H}={}){const js=b=>JSON.parse(new Te
   const lee_=(t,O)=>{const k=TR.K,n=k.length;for(let i=0;i<NP;i++){const u=cl(t+LE[i]*ss(0,.25,t),0,TR.fin);let j=0;while(j<n-2&&u>k[j+1][0])j++;const a=k[j],b=k[j+1],h=b[0]-a[0]||1e-3,x=(u-a[0])/h,tg=q=>{if(q===0)return TR.V0[i];if(q===n-1||k[q][2])return 0;return(k[q+1][1][i]-k[q-1][1][i])/(k[q+1][0]-k[q-1][0])},m0=tg(j)*h,m1=tg(j+1)*h,x2=x*x,x3=x2*x;O[i]=(2*x3-3*x2+1)*a[1][i]+(x3-2*x2+x)*m0+(-2*x3+3*x2)*b[1][i]+(x3-x2)*m1}};
   const empuja=o=>{for(const k in o)KV[ID[k]]+=o[k]};
   // ---- los golpes: lo que se ve venir es el brazo y el hombro; el hierro llega justo en pre ----
-  /* al recoger, el hierro rodea el escudo por fuera */const FUERA=post(PO.guardia,{m:[-.42,1.12,.42],d:[-.22,.62,.75],cg:-.35,ci:.22});
   const golpea=(n,pre)=>{const p=PO,G_=guarda(),r=az();let q,k_='';if(arma==='maza')q=[[pre*.36,p.mazazo0],[pre*.70,p.mazazo1],[pre-.15,p.mazazo1,1],[pre,p.mazazo2],[pre+.15,p.mazazo3],[pre+.55,p.guardia]];
    else if(n==='segundo')q=[[pre*.55,p.reves1],[pre-.13,p.reves1,1],[pre,p.reves2],[pre+.13,p.reves3],[pre+.30,p.reves3,1],[pre+.68,G_]];
-   else if(n==='carga')q=[[pre*.30,p.carga1],[pre-.18,post(p.carga1,{m:[-.46,1.60,-.20],d:[-.22,.80,.55]}),1],[pre,p.carga2],[pre+.08,p.carga2],[pre+.24,post(p.carga2,{m:[-.40,1.34,.36],d:[-.20,.72,.66]})],[pre+.75,G_]];
+   else if(n==='carga')q=[[pre*.30,p.carga1],[pre-.18,p.carga1b,1],[pre,p.carga2],[pre+.08,p.carga2],[pre+.24,p.carga2b],[pre+.75,G_]];
    else{let k=n==='doble'?'tajo':r<.42?'tajo':r<.74?'alto':'punta';if(k===ultA&&n!=='doble')k=k==='tajo'?'alto':'tajo';ultA=k;if(R.fuerza)k=R.fuerza;k_=k;
-    if(k==='tajo')q=[[pre*.34,p.tajo0],[pre*.68,p.tajo1],[pre-.16,post(p.tajo1,{m:[-.54,1.70,-.20],d:[-.42,.70,-.55],cg:-1.2}),1],[pre,p.tajo2],[pre+.14,p.tajo3],...(n==='doble'?[[pre+.6,p.tajo3,1],[pre+.75,FUERA],[pre+1,G_]]:[[pre+.34,post(p.tajo3,{hy:.895,ci:.08,cg:.36,m:[.27,.97,.42]})]/* no se queda clavado: el cuerpo ya se está levantando */,[pre+.56,FUERA],[pre+.86,G_]])];
-    else if(k==='alto')q=[[pre*.36,p.tajo0],[pre*.70,p.alto1],[pre-.16,post(p.alto1,{m:[-.20,1.84,-.10],d:[-.40,.50,-.76]}),1],[pre,p.alto2],[pre+.14,p.alto3],[pre+.34,post(p.alto3,{hy:.89,ci:.13,cg:.12,m:[.12,.94,.46]})],[pre+.56,FUERA],[pre+.86,G_]];
-    else q=[[pre*.40,p.punta1],[pre*.72,p.punta1,1],[pre-.12,post(p.punta1,{m:[-.42,1.56,-.14],hz:-.10}),1],[pre-.05,post(p.punta1,{m:[-.30,1.55,.16],d:[.02,.10,.99],hz:-.02,cg:-.6})],[pre,p.punta2],[pre+.06,p.punta2],[pre+.24,p.punta3],[pre+.75,G_]]}
+    if(k==='tajo')q=[[pre*.34,p.tajo0],[pre*.68,p.tajo1],[pre-.16,p.tajo1b,1],[pre,p.tajo2],[pre+.14,p.tajo3],...(n==='doble'?[[pre+.6,p.tajo3,1],[pre+.75,PO.fuera],[pre+1,G_]]:[[pre+.34,p.tajo3b]/* no se queda clavado: el cuerpo ya se está levantando */,[pre+.56,PO.fuera],[pre+.86,G_]])];
+    else if(k==='alto')q=[[pre*.36,p.alto0],[pre*.70,p.alto1],[pre-.16,p.alto1b,1],[pre,p.alto2],[pre+.14,p.alto3],[pre+.34,p.alto3b],[pre+.56,PO.fuera],[pre+.86,G_]];
+    else q=[[pre*.40,p.punta1],[pre*.72,p.punta1,1],[pre-.12,p.punta1b,1],[pre-.05,p.punta1c],[pre,p.punta2],[pre+.06,p.punta2],[pre+.24,p.punta3],[pre+.75,G_]]}
    pista(q,pre);TR.alza=arma==='maza'?.1:n==='golpe'?({tajo:.17,alto:.24,punta:.06})[k_]:n==='carga'?.05:n==='segundo'?.40:.10;TR.que=k_;nom=n;golpeT=pre;R.oM=null;R.oc=0};
   const guarda=()=>{const g=va===1?{m:[-.36,1.38,.0],d:[.16,.72,.66]}:va===2?{m:[-.36,1.06,.20],d:[.08,.66,.75],p:[-.6,-.6,-.6]}:va===3?{m:[-.40,1.50,-.06],d:[.30,.86,-.20],p:[-1,-.4,-.2]}:{},b=post(PO.guardia,g);if(e0?.brazo){const k=min(1,e0.brazo*.6);for(let i=9;i<18;i++)b[i]=lp(b[i],PO.herido[i],k)}if(e0?.pierna)b[ID.hy]-=.035,b[ID.hl]+=.09;return b};
   // ---- los gestos de actor ----
@@ -335,7 +374,7 @@ export async function rivales(M,{lee,leeLab,H}={}){const js=b=>JSON.parse(new Te
   const caen=dt=>{for(const k in suelto_){const f=suelto_[k];if(!f||f.hecho)continue;const o=f.o;f.t+=dt;f.v[1]-=9.8*dt;o.position.x+=f.v[0]*dt;o.position.z+=f.v[2]*dt;const n=v1.set(0,k==='es'?0:0,k==='es'?1:0);if(k==='es')n.applyQuaternion(o.quaternion);else n.set(1,0,0).applyQuaternion(o.quaternion);const y=M.alt(o.position.x,o.position.z);if(k==='es'){const ob=v2.set(0,n.y>=0?1:-1,0),alto=.03+.40*sqrt(max(0,1-n.y*n.y));o.position.y+=f.v[1]*dt;if(o.position.y<y+alto){o.position.y=y+alto;f.v[1]=max(0,f.v[1]*-.18);f.v[0]*=1-min(1,dt*7);f.v[2]*=1-min(1,dt*7);f.w=(f.w||0)+dt*11}q1.setFromUnitVectors(n,ob);const a=2*acos(cl(abs(q1.w)));if(a>.002){const g=min(1,(.8+(f.w||0))*dt/max(a,.05));o.quaternion.premultiply(new T.Quaternion().slerp(q1,g))}else if(f.t>1)f.hecho=true}
     else{o.position.y+=f.v[1]*dt;if(f.gi&&o.position.y>y+.05)o.quaternion.premultiply(q1.setFromAxisAngle(f.gi,f.vg*dt));v2.copy(n).setY(0).normalize();if(o.position.y<y+.025){o.position.y=y+.025;f.v[0]=f.v[2]=0;f.v[1]=0;q1.setFromUnitVectors(n,v2);o.quaternion.slerp(q1.multiply(o.quaternion),min(1,dt*14));if(f.t>1.2)f.hecho=true}}}};
   const oculta=()=>{for(const m of so.o.children)if(m.name==='capa')m.visible=false;so.o.visible=vi;xi.o.visible=vi&&espada;es.o.visible=vi&&escudo};
-  const R={so,s,xi,es,tr:0,un,D,/** el cuerpo que se mueve, para mirarlo en las pruebas */get c(){return c},J_:J,talla:Kt,cabeza:cab,/** un plano que su hoja no pasa: {p,n} con n hacia él, o null */tope:null,dm:[0,0,0],dd:[0,0,0],/** 0…1: el escudo se le abre y deja ver pecho y costado; al soltarlo vuelve solo */abre:0,/** pantalla de pie: el aviso, más pegado a la cabeza */estrecho:false,/** [vx,vz] m/s: lo que se lleva por delante a uno que cae; se gasta solo */emp:null,/** [x,z] m: lo que se le aparta el cuerpo de donde lo ponen las reglas */ap:null,/** anda sin pelear: los brazos caídos */calma:false,/** la ceja al hablar: 1.9 susto · 0 serio · -1 decidido */animo:undefined,/** lo que soltó se queda donde está */deja:false,atras:0,/** 0…1: cuánto cierra la mano que tiende; sin poner, se cierra sola a los .55 s */cierra:undefined,
+  const R={so,s,xi,es,tr:0,un,D,/** el cuerpo que se mueve, para mirarlo en las pruebas */get c(){return c},/** qué golpe lleva en el aire: 'tajo', 'alto', 'punta'… */get que(){return TR?.que||(TR?nom:'')},J_:J,talla:Kt,cabeza:cab,/** un plano que su hoja no pasa: {p,n} con n hacia él, o null */tope:null,dm:[0,0,0],dd:[0,0,0],/** 0…1: el escudo se le abre y deja ver pecho y costado; al soltarlo vuelve solo */abre:0,/** pantalla de pie: el aviso, más pegado a la cabeza */estrecho:false,/** [vx,vz] m/s: lo que se lleva por delante a uno que cae; se gasta solo */emp:null,/** [x,z] m: lo que se le aparta el cuerpo de donde lo ponen las reglas */ap:null,/** anda sin pelear: los brazos caídos */calma:false,/** la ceja al hablar: 1.9 susto · 0 serio · -1 decidido */animo:undefined,/** lo que soltó se queda donde está */deja:false,atras:0,/** 0…1: cuánto cierra la mano que tiende; sin poner, se cierra sola a los .55 s */cierra:undefined,
    /** la cara de fuera de su escudo ahora mismo: un punto y la normal. Con `cerca` (un punto del mundo), el plano que toca el cuenco por ahí; sin él, por el centro */
    planoEscudo(p,n,cerca){if(!vi||!escudo||suelto_.es)return null;const o=es.o;o.updateMatrixWorld();n.set(0,0,1).transformDirection(o.matrixWorld);if(cerca){v3.copy(cerca);o.worldToLocal(v3);const r=min(.39,hypot(v3.x,v3.y)),a=atan2(v3.y,v3.x),z=r<.318?.033-.0205*(r/.318)**2:.0125-.0885*(1-sqrt(cl(1-((r-.318)/.076)**2.2)));p.set(cos(a)*r,sin(a)*r,z)}else p.set(0,0,.033);p.applyMatrix4(o.matrixWorld);return p},
    get modo(){return modo},nom:()=>modo+' '+nom,/** postura quieta para mirarla (pruebas) */posa(n){TR=null;P.set(PO[n]);V.fill(0);R.fijo=PO[n]},
@@ -364,7 +403,7 @@ export async function rivales(M,{lee,leeLab,H}={}){const js=b=>JSON.parse(new Te
     // cubrirse: cuando tu brazo sale, el suyo sube
     let qc=e?.est==='entra'?.55:0;const A=J_?.ac;if(e&&!am&&A?.n==='golpe'&&!A.hecho&&A.at>A.pre*.25&&/mide|entra|duele/.test(e.est)&&(e.est!=='duele'||e.agu>=1&&e.t>.18))qc=1;if(gui)qc=0;cub+=(qc-cub)*(1-exp(-dt*(qc>cub?15:4.5)));
     if((vaT-=dt)<0){vaT=1.6+az()*2.6;va=az()*4|0}
-    if(TR?.que==='punta'&&R.tope&&e?.est==='ataca'&&TR.golpe-TR.t>.07){/* te has cubierto: la estocada no tiene por dónde entrar, y la convierte en un golpe por encima del borde */const q=TR.golpe-TR.t,p=PO;pista([...(q>.26?[[q-.14,post(p.alto1,{m:[-.26,1.70,.04],d:[-.36,.70,-.40]})]]:[]),[q,p.alto2],[q+.14,p.alto3],[q+.34,post(p.alto3,{hy:.89,ci:.13,cg:.12,m:[.12,.94,.46]})],[q+.56,FUERA],[q+.86,guarda()]],q);TR.alza=.24;TR.que='alto'}
+    if(TR?.que==='punta'&&R.tope&&e?.est==='ataca'&&TR.golpe-TR.t>.07){/* te has cubierto: la estocada no tiene por dónde entrar, y la convierte en un golpe por encima del borde */const q=TR.golpe-TR.t,p=PO;pista([...(q>.26?[[q-.14,post(p.alto1,{m:[-.26,1.70,.04],d:[-.36,.70,-.40]})]]:[]),[q,p.alto2],[q+.14,p.alto3],[q+.34,p.alto3b],[q+.56,PO.fuera],[q+.86,guarda()]],q);TR.alza=.24;TR.que='alto'}
     if(TR){let r=1;if(e&&e.est==='ataca'&&TR.golpe!==null&&!e.hecho&&TR.t<TR.golpe)r=cl((TR.golpe-TR.t)/max(.008,e.pre-e.t),.4,2.5);for(let i=0;i<NP;i++)Q[i]=P[i];TR.t+=dt*r;lee_(TR.t,P);for(let i=0;i<NP;i++)V[i]=(P[i]-Q[i])/dt;if(TR.t>=TR.fin&&!gui)TR=null}
     else if(!R.fijo){const hu=e?.est==='huye',cor=ss(1.7,2.9,v)*(hu?1:.55),G_=R.calma?PO.anda:guarda(),y=2*.693/(R.calma?.22:.10),ex=exp(-y*dt);for(let i=0;i<NP;i++){const m=lp(lp(G_[i],PO.cubre[i],cub),PO.corre[i],cor),x=P[i]-m,j=V[i]+x*y;P[i]=m+ex*(x+j*dt);V[i]=ex*(V[i]-j*y*dt)}}
     /* el muelle, resuelto con exponencial: aguanta cualquier paso */{const e=exp(-7.5*dt),c_=cos(9.682*dt),s_=sin(9.682*dt)/9.682;for(let i=0;i<NP;i++){const a=K[i],b=KV[i];K[i]=e*(a*(c_+7.5*s_)+b*s_);KV[i]=e*(b*(c_-7.5*s_)-150*a*s_);W[i]=P[i]+K[i]}}
@@ -398,7 +437,7 @@ export async function rivales(M,{lee,leeLab,H}={}){const js=b=>JSON.parse(new Te
     case'para_tu':/* su hierro rebota en tu escudo, desde donde lo ha parado */R.choca=true;R.paT=t;empuja({mz:-1.6,mx:-1.6,my:1.6,cg:-2.0,hz:-.5});TR&&(TR.K=[[0,Float32Array.from(P)],[.05,post(P,{cg:P[6]-.08})],[.12,post(PO.rebota,{m:[-.34,1.40,.42],d:[.04,.88,.46]})],[.22,PO.rebota],[.36,PO.rebota,1],[.68,PO.guardia],[.9,guarda()]],TR.V0=V.map(x=>-x*.12),TR.t=0,TR.golpe=null,TR.fin=.9);break;
     case'herida':xi.sangra?.(R.sg=min(1,(R.sg||0)+.45));break;case'falla':case'quitado':case'justo':empuja({hz:.6,ci:1.2});break;
     case'para_el':if(q.con==='escudo'){empuja({uz:-3.4,uy:1.2,hz:-.9,ci:-1.2,cg:1.6});es.golpe?.((az()-.5)*.4,(az()-.3)*.35,1)}else empuja({my:2.2,mz:1.8,dy:3,dz:-3,cg:.9});break;
-    case'escudazo':empuja({hz:-1.5,ci:-2.6,uz:-3.5,cg:1.4,ca:1.5});es.golpe?.(0,0,1.2);if(q.abre)dolor=max(dolor,.95);break;case'encaja':{/* le has dado con su golpe ya en el aire: el brazo se le viene abajo, lo vuelve a alzar y entonces pega. Se ve venir */const re=(e0?.pre||0)-(e0?.t||0);if(re>.3&&modo==='pie'&&e0?.est==='ataca'){const p=PO;pista([[min(.17,re*.36),post(p.cuerpo,{m:[-.42,1.08,.22],d:[-.44,.34,.82]})],[re-.17,p.alto1],[re-.10,post(p.alto1,{m:[-.20,1.84,-.10],d:[-.40,.50,-.76]}),1],[re,p.alto2],[re+.14,p.alto3],[re+.34,post(p.alto3,{hy:.89,ci:.13,cg:.12,m:[.12,.94,.46]})],[re+.56,FUERA],[re+.86,guarda()]],re);TR.alza=.24;TR.que='alto';TR.re=true;golpeT=re;R.oM=null;R.oc=0}break}case'rehace':empuja({hy:.4,ci:-1});break;case'rodilla':R.zona='pierna';break;
+    case'escudazo':empuja({hz:-1.5,ci:-2.6,uz:-3.5,cg:1.4,ca:1.5});es.golpe?.(0,0,1.2);if(q.abre)dolor=max(dolor,.95);break;case'encaja':{/* le has dado con su golpe ya en el aire: el brazo se le viene abajo, lo vuelve a alzar y entonces pega. Se ve venir */const re=(e0?.pre||0)-(e0?.t||0);if(re>.3&&modo==='pie'&&e0?.est==='ataca'){const p=PO;pista([[min(.17,re*.36),post(p.cuerpo,{m:[-.42,1.08,.22],d:[-.44,.34,.82]})],[re-.17,p.alto1],[re-.10,p.alto1b,1],[re,p.alto2],[re+.14,p.alto3],[re+.34,p.alto3b],[re+.56,PO.fuera],[re+.86,guarda()]],re);TR.alza=.24;TR.que='alto';TR.re=true;golpeT=re;R.oM=null;R.oc=0}break}case'rehace':empuja({hy:.4,ci:-1});break;case'rodilla':R.zona='pierna';break;
     case'hiere':{R.zona=q.zona==='brazo'?'brazo':q.zona==='pierna'?'pierna':'cuerpo';R.herida(R.zona,.7+.3*q.da);dolor=1;const l=q.zona==='brazo'?{mz:-3,my:-2.5,cg:-2}:q.zona==='pierna'?{hy:-1.2,hl:1.5,ci:1.8}:{ci:2.6,hz:-1.4,cg:1.8,ca:-2};{const n=ENC[q.va]?q.va:R.zona==='pierna'?'pierna':'tajo',f=ENC[n],o=n===enN&&f.o/* dos iguales seguidos no se encajan igual */;enN=o?'':n;enF=(o||f.f).map(x=>x*(.9+.2*az()));enL=f.l;l.ci=(l.ci||0)*.25+enF[0]*2.6;l.cg=enL*enF[1]*2.4;l.cl=-enL*enF[2]*1.6}if(e0?.est==='ataca')for(const k in l)l[k]*=.5;empuja(l);enT=.055/* la sacudida, en el mismo cuadro del tajo */;enK=min(1.15,.85+.15*(q.da||1));enZ=R.zona;break}}},
    /** guion(nombre,{x,z,g, llega:{x,z,g}, suelta}) → {t,dura,golpe,fin}. Se queda en el final hasta que se le pida otra cosa. x,z,g: dónde empieza; llega: dónde tiene que acabar */
    guion(n,o={}){if(!n){gui=null;alPie();return null}if(o.sost)o={...o,aguanta:true};const jun=n==='arrodilla'&&!!o.hecho;if(o.hecho&&!o.llega&&!o.cara)o={...o,llega:{x:o.x,z:o.z,g:o.g},x:undefined};if(/^(habla|tiende)$/.test(n)&&modo==='actor'&&/arrodilla|habla/.test(nom)&&o.x!==undefined&&hypot(o.x-c.x,o.z-c.z)<1.2){/* ya está ahí de rodillas: sigue donde está */D.x=c.x;D.z=c.z;D.g=c.g;o={...o,x:undefined,llega:null,cara:null}}const L=o.solo==='postura'||(n==='remata'||GUION[n]?.solo)&&o.solo!=='actor'/* el suyo da donde se le pide */?null:hay(OTRO[n]||n),D_=GUION[n];if(o.x!==undefined&&(hypot(o.x-D.x,o.z-D.z)>.02||o.g!==undefined)){const f=hypot(o.x-D.x,o.z-D.z)>1;D.x=o.x;D.z=o.z;if(o.g!==undefined)D.g=o.g;D.ys=M.alt(D.x,D.z);if(modo==='pie')D.planta();else if(c){c.coloca(D.x,D.z,D.g)}if(f)fz=null;s.x=D.x;s.z=D.z;s.g=D.g}

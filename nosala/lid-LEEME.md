@@ -40,6 +40,8 @@ Una escena corta en primera persona: duelo por la rendija del casco, mazazo, neg
 - `R.mira(sitio)` se queda puesto. Al cambiar de escena hay que quitarlo (`R.mira(null)`), o el cuerpo entero se tuerce hacia el sitio viejo.
 - La maza llena la vista un solo cuadro, el de antes del blanco. Depende del `.040` de `lle` (`cap-lid.js`): con más llega corta, con menos pasa de largo.
 - Si se alarga cómo se incorpora el compañero (`fz.T` en `tiende`), hay que correr a la vez `G.t` de `mano`, los tiempos de `tiende` y los de la cámara. Van los tres atados.
+- Si la muñeca del enemigo hace gancho o la hoja no apunta a donde se le pide, casi siempre es el **codo** (`p` de la postura): mal puesto, obliga al antebrazo a pasar de su tope (76° hacia fuera, 93° hacia dentro). A mano no sale. Se busca con `horno/lid/brazo/busca.cjs` y se mete con `pon.py`, que escribe el bloque `BRAZO` de `lid-rival.js`. Después se mira: el buscador no sabe si el gesto es bonito ni si se ve desde tus ojos.
+- Si paras un golpe de arriba, la hoja muerde el canto de tu escudo (`canto_`, `cap-lid.js`) y de ahí salen las chispas. Sin eso se paraba en el aire.
 - Los consejos en pantalla se van en cuanto se hace lo que piden (`AV`, `cap-lid.js`).
 - Cuando el compañero vuelve la cabeza, la mirada da la vuelta a su alrededor. En línea recta le pasa por el pecho y agacha la cara.
 

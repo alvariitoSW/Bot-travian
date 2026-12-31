@@ -184,19 +184,19 @@ if(vAr.w>.5)reflectedLight.directDiffuse+=directionalLights[0].color*diffuseColo
  const e=new T.Euler(0,0,0,'YXZ'),q0=new Q4(),q1=new Q4(),q2=new Q4(),q3=new Q4(),a_=new V3(),b_=new V3(),c_=new V3(),d_=new V3(),f_=new V3(),g_=new V3(),bl=new V3(),pol=new V3(),qs=new Q4(),YP=new Q4().setFromAxisAngle(new V3(0,1,0),PI),EY=new V3(0,1,0),inv=new T.Matrix4(),s0={L:new V3(),R:new V3()},cent=new V3(),qc=new Q4(),qv=new Q4();
  // muelles: arrastre del giro de la cabeza (guiñada, cabeceo), escudo (6) y espada (6)
  const la=[0,0],lv=[0,0],eX=new Float32Array(6),eV=new Float32Array(6),sX=new Float32Array(6),sV=new Float32Array(6);
- let t=0,g=0,gv=0,al=0,jad=0,ten=0,tenT=0,fase=0,acA=null,acN=null,gol=null,fre=0,cho=0,blOK=false,ges=null,gt=0,vib=0,v0=0,hazB=0,barroEsp=null,cog=false,fatB=1,/* lo que sube del suelo: cuándo se ha cogido, y cómo estaba tirado respecto al puño */tc=0,tl=-1,nueva=false;const rq=new Q4(),gq=new Q4(),gp=new V3();const lib={L:null,R:null},anc={};
+ let t=0,g=0,gv=0,al=0,jad=0,ten=0,tenT=0,fase=0,acA=null,acN=null,gol=null,fre=0,cho=0,car=0,blOK=false,ges=null,gt=0,vib=0,v0=0,hazB=0,barroEsp=null,cog=false,fatB=1,/* lo que sube del suelo: cuándo se ha cogido, y cómo estaba tirado respecto al puño */tc=0,tl=-1,nueva=false;const rq=new Q4(),gq=new Q4(),gp=new V3();const lib={L:null,R:null},anc={};
  const catm=(o,s)=>{const i=min(4,floor(s)),u=s-i,a=KS[max(0,i-1)],b=KS[i],c=KS[i+1],d=KS[min(5,i+2)],u2=u*u,u3=u2*u;for(let k=0;k<N_;k++){let m0=(c[k]-a[k])*.5,m1=(d[k]-b[k])*.5;if(i===0)m0=0;if(i===1&&0)m0=0;if(i===4)m1=0;o[k]=(2*u3-3*u2+1)*b[k]+(u3-2*u2+u)*m0+(-2*u3+3*u2)*c[k]+(u3-u2)*m1}};
  /** cambia de cosa sin salto: lo que faltaba y lo deprisa que iba se apagan solos */
  const relevo=()=>{for(let k=0;k<N_;k++){dif[k]=act[k]-base[k];dve[k]=cl(vel[k],-9,9)}};
  const releM=l=>{A[l].rel=1};
  // ---------- los golpes ----------
- let paG=0,faG=0;const empieza=(Ac,S)=>{VI.ok=false;VI.I=VI.F=null;paG=0;acA=Ac;acN=Ac.n;fre=0;cho=0;for(let k=0;k<N_;k++)K0[k]=act[k];const c=CUAL[S.arma==='espada'?'espada':'escudo'],L=Ac.n==='remata'?['remata']:Ac.n==='golpe'?c[Ac.k]||c.quieto:null;BR.diag.va=L?L[(max(1,Ac.i||1)-1)%L.length]:'';gol=L?G_[BR.diag.va]:null;if(gol)gol.K.forEach((p,i)=>{for(let k=0;k<N_;k++)KS[i+1][k]=p[k]})};
+ let paG=0,faG=0;const empieza=(Ac,S)=>{VI.ok=false;VI.I=VI.F=null;paG=0;acA=Ac;acN=Ac.n;fre=0;cho=0;car=0;for(let k=0;k<N_;k++)K0[k]=act[k];const c=CUAL[S.arma==='espada'?'espada':'escudo'],L=Ac.n==='remata'?['remata']:Ac.n==='golpe'?c[Ac.k]||c.quieto:null;BR.diag.va=L?L[(max(1,Ac.i||1)-1)%L.length]:'';gol=L?G_[BR.diag.va]:null;if(gol)gol.K.forEach((p,i)=>{for(let k=0;k<N_;k++)KS[i+1][k]=p[k]})};
  /** lleva el impacto adonde está el blanco, girando el golpe desde el hombro */
  const apunta=(S)=>{const p=gol.K[2];blOK=!!S.blanco;if(!blOK)return;bl.copy(S.blanco).applyMatrix4(inv);bl.y=max(bl.y,.44*bl.z);if(gol.esc){const x=cl(bl.x,-.35,.35)*.35;K3[8]=p[8]+x;K4[8]=gol.K[3][8]+x;return}
   const h=a_.set(.17,-.25,-.02),v=b_.set(p[0]+p[3]*gol.d,p[1]+p[4]*gol.d,p[2]+p[5]*gol.d).sub(h),w=c_.copy(bl).sub(h),lv_=v.length(),lw=w.length();v.normalize();w.normalize();q0.setFromUnitVectors(v,w);const an=2*acos(min(1,abs(q0.w)));q1.identity();const f=an>1e-4?min(1,.62/an):1,di=cl(lw-lv_,-.34,.07);BR.diag.di=[lw,lv_];
   for(const[Kd,Ks,k]of[[K2,gol.K[1],.55],[K3,p,1],[K4,gol.K[3],.7]]){q2.copy(q1).slerp(q0,f*k);d_.set(Ks[0],Ks[1],Ks[2]).sub(h).applyQuaternion(q2).add(h).addScaledVector(w,di*k-(Kd===K4?.085:0)/* al frenar, la hoja resbala por fuera de lo que ha tocado */);Kd[0]=d_.x;Kd[1]=max(d_.y,.44*d_.z);Kd[2]=d_.z;d_.set(Ks[3],Ks[4],Ks[5]).applyQuaternion(q2);Kd[3]=d_.x;Kd[4]=gol===G_.remata?d_.y:max(d_.y,-.10);Kd[5]=d_.z}};
  const golpe=(Ac,S)=>{const rem=Ac.n==='remata',pre=rem?(Ac.dura||1.1)*.55:Ac.pre,post=rem?(Ac.dura||1.1)*.45:Ac.post,at=Ac.at;if(at<=pre)apunta(S);const a=pre*(rem?.62:gol.esc&&pre<.15?.25:.50);
-  let s;if(at<a){const x=at/a;s=1-(1-x)**2.4*(1-x*.0)}else if(at<pre){const x=(at-a)/(pre-a);s=1+2*x**1.75}else{const q=max(0,at-pre-fre),tf=cho?.10:gol===G_.punta||gol.esc?.07:.13,fin=max(tf+.10,post*.92);s=q<tf?3+(1-(1-q/tf)**2.2):4+ss(tf+.015,fin,q)}
+  let s;if(at<a){const x=at/a;s=1-(1-x)**2.4*(1-x*.0)}else if(at<pre){const x=(at-a)/(pre-a);s=1+2*x**1.75}else{const q=max(0,at-pre-fre),fi=car&&gol!==G_.punta&&!gol.esc&&!rem/* en la carne la hoja se frena, pero no se para: va tirando, y sale */,tf=cho?.10:gol===G_.punta||gol.esc?.07:fi?.15:.13,fin=max(tf+.10,post*.92),y=fi?.30:0;s=q<=0&&fi?3+y*min(1,max(0,at-pre)/fre)**.5:q<tf?3+y+(1-y)*(1-(1-q/tf)**(fi?1.6:2.2)):4+ss(tf+.015,fin,q)}
   if(cho&&s>3)for(let k=0;k<8;k++)K4[k]=lp(K3[k],K1[k],.34)+(k===1?.05:0);
   catm(act,min(5,s));return s};
  // ---------- los huesos ----------
@@ -293,7 +293,7 @@ if(vAr.w>.5)reflectedLight.directDiffuse+=directionalLights[0].color*diffuseColo
   lleva(l,m){if(!m){if(lib[l])releM(l);lib[l]=null;return}if(!lib[l])releM(l);lib[l]=m},
   suceso(q){const r=()=>Math.random()-.5;
    if(q.t==='para_tu'){const f=q.e?.n==='carga'?1.7:1,x=r();eV[2]+=2.3*f;eV[1]-=.55*f;eV[0]+=x*1.1*f;eV[3]+=x*5*f;eV[4]+=(2.6+r()*2)*f;eV[5]+=r()*5*f;sV[2]+=.5*f;sV[1]-=.3*f;es.golpe?.(-x*.30,.08+Math.random()*.20,f)}
-   else if(q.t==='hiere'){fre=.075;vib=.5;sV[3]+=r()*3}else if(q.t==='para_el'){cho=1;fre=.02;vib=1;sV[2]+=1.1;sV[4]+=4;sV[3]+=r()*5}
+   else if(q.t==='hiere'){fre=.05;car=1;vib=.5;sV[3]+=r()*3}else if(q.t==='para_el'){cho=1;fre=.02;vib=1;sV[2]+=1.1;sV[4]+=4;sV[3]+=r()*5}
    else if(q.t==='escudazo'){fre=.05;eV[2]+=2.0;eV[4]+=2.5;eV[5]+=r()*3}else if(q.t==='herida'){for(const X of[eV,sV]){X[0]+=r()*2.4;X[1]-=.9;X[2]+=.9;X[3]+=r()*7;X[4]-=3;X[5]+=r()*6}}
    else if(q.t==='avisa'){ten=q.n==='carga'?1:.7;tenT=q.pre||.7}else if(q.t==='sin_aliento')jad=1;else if(q.t==='vencido'){eV[1]-=1.6;eV[4]-=4}else if(q.t==='falla'){ten=0}},
   puño(l,p,d){const a=A[l];o.updateMatrixWorld();if(p)p.copy(a.gr).applyQuaternion(a.Q).add(a.W).applyMatrix4(o.matrixWorld);if(d)d.copy(a.ad).applyQuaternion(a.Q).transformDirection(o.matrixWorld);return p},
