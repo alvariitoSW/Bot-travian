@@ -4,6 +4,12 @@
 (function (root) {
   'use strict';
   const NOVEDADES = [
+    { v: 238, fecha: '31/12/2026', cosas: [
+      'Nosala: arrastrar el dedo hacia abajo ya es mirar; para agacharte, un tirón corto y rápido',
+      'Nosala: de noche, si te arrepientes de tirar la piedra, vuelve con el dedo a donde empezó y baja el brazo sin gastarla',
+      'Nosala: lo que coges va bien agarrado en la mano, y si empujas mientras bebes lo dejas al momento',
+      'Nosala: al levantarte del suelo, el cuerpo apoya las manos, sube y gira como una persona',
+      'Nosala: Janto, el caballo, y el cocodrilo ya se pueden probar desde la portada; van aparte y no tocan tu partida'] },
     { v: 237, fecha: '31/12/2026', cosas: [
       'Nosala: una escena nueva para pelear con tus propios ojos, por la rendija del casco. Un duelo, un mazazo, despertar en el barro y otro duelo.',
       'Nosala: el rival avisa antes de pegar, encaja tus golpes y se cansa. Clic para golpear, botón derecho para cubrirte y C para apartarte.',
