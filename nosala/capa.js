@@ -43,7 +43,7 @@ export function capa(C,alt){const n=W*H,P=new Float32Array(n*3),Q=new Float32Arr
   if(!quieta)for(let i=0;i<3;i++){const s_=V1[i];V1[i]+=(V0[i]-V1[i])*Math.min(1,dt*25);DV[i]=cl((V1[i]-s_)*.55,-.3,.3)*(i===1?.3:1)*dt}else V1.set(V0);
   for(let k=W;k<n;k++){const a=k*3;let vx=(P[a]-Q[a])*am+DV[0],vy=(P[a+1]-Q[a+1])*am+DV[1],vz=(P[a+2]-Q[a+2])*am+DV[2];const moja=P[a+1]<niv;if(!quieta){const ex=vx-V0[0]*dt,ey=vy-V0[1]*dt,ez=vz-V0[2]*dt,e=Math.sqrt(ex*ex+ey*ey+ez*ez)/dt,k_=moja?.10:Math.min(.12,dt*(.8+1.6*Math.max(0,e-1.2)));if(moja){vx*=1-k_;vy*=1-k_;vz*=1-k_}else{vx-=ex*k_;vy-=ey*k_*.5;vz-=ez*k_}}const l=Math.sqrt(vx*vx+vy*vy+vz*vz),mx=8*dt;if(l>mx){const q=mx/l;vx*=q;vy*=q;vz*=q}
    // el aire empuja según le da de plano o de canto
-   const rx=wx-vx/dt,ry=-vy/dt,rz=wz-vz/dt,nn=N[a]*rx+N[a+1]*ry+N[a+2]*rz,re=1+.35*Math.sin(k*.61+t*7.3)*Math.sin(k*.17+t*3.1),f=nn*Math.min(6,Math.abs(nn)+.5)*.50*dt*dt*re*(1-.75*tum),q=.10*dt*dt*Math.sqrt(rx*rx+ry*ry+rz*rz);
+   const rx=wx-vx/dt,ry=-vy/dt,rz=wz-vz/dt,nn=N[a]*rx+N[a+1]*ry+N[a+2]*rz,re=1+.35*Math.sin(k*.61+t*7.3)*Math.sin(k*.17+t*3.1),f=nn*Math.min(6,Math.abs(nn)+.5)*.50*dt*dt*re*(1-.75*tum)*(s.aire??1)+(s.ondea?s.ondea*dt*dt*(k/W/H)*(17*Math.sin(t*13-(k/W|0)*.62+(k%W)*.10)+8*Math.sin(t*7.7-(k/W|0)*.38-(k%W)*.21)):0),q=.10*(s.aire??1)*dt*dt*Math.sqrt(rx*rx+ry*ry+rz*rz);
    Q[a]=P[a];Q[a+1]=P[a+1];Q[a+2]=P[a+2];P[a]+=vx+N[a]*f+rx*q;P[a+1]+=vy+(moja?g*Math.max(-.12,1-(niv-P[a+1])*9):g)+N[a+1]*f+ry*q;P[a+2]+=vz+N[a+2]*f+rz*q}
   for(let i=0;i<W*3;i++){Q[i]=P[i];P[i]=A[i]}
   // doblado hacia delante (agachado), la espalda es un tejado y la tela se escurría entera a un lado: la lana agarra y se queda repartida a los dos
