@@ -9,7 +9,7 @@ export const habita=(M,n=40,c=30,f=30)=>{const K=M.K,az=(s=>()=>(s=s*16807%21474
  M.fuegos.pon([...F,...(M.fogatas||[])]);M.gente.pon(L)};
 const SAC='nosala-tramo';
 /** tramo: del pozo a la cima con la tinaja, entero y suelto. Empieza junto al pozo, guarda sus sendas aparte y, arriba, dice cuánta agua llegó */
-export async function isla_(X,{tramo=false}={}){const{M,so,lee,dedo}=X,D=M.IS,pie=pasos(so,M),INI=tramo?[141.8,95.8,2.14]:[97,244,Math.PI];
+export async function isla_(X,{tramo=false}={}){const{M,so,lee,dedo}=X,D=M.IS,pie=pasos(so,M),INI=tramo?[142.75,95.2,2.14]:[97,244,Math.PI];
  if(tramo&&X.E){let v=null;try{v=localStorage.getItem(SAC)}catch{}X.E.isla={sendas:v||undefined}}
  // el mar, quieto a cero: basta para que no se ande por el fondo. Cada apoyo del pie pregunta qué hay debajo
  /* se choca con los muros que se ven */M.CALA={agua:()=>.05,pisa(x,z,g,izq){An?.pisa(x,z);pie(x,z,{v:W.s.v,agach:W.s.agach,izq,h:hondo(M,x,z),suelo:SUENA[D.pisa(x,z)]})}};

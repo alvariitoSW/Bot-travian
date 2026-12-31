@@ -45,14 +45,14 @@
   "fecha": "2026-12-30T22:01:17.268Z"
  },
  "fichas": {
-  "huella": "a4caea7bfd593af5",
+  "huella": "73c0fa723992fce3",
   "ok": true,
-  "fecha": "2026-12-31T02:09:51.212Z"
+  "fecha": "2026-12-31T03:05:28.599Z"
  },
  "mapa": {
-  "huella": "5d0b0caadb739305",
+  "huella": "c0923a654224824f",
   "ok": true,
-  "fecha": "2026-12-31T02:09:51.865Z"
+  "fecha": "2026-12-31T03:05:29.041Z"
  },
  "saber": {
   "huella": "00f334c00367b863",
@@ -385,9 +385,9 @@
   "fecha": "2026-11-25T16:04:15.444Z"
  },
  "porcentajes": {
-  "huella": "c9ede76c71941ddf",
+  "huella": "6546f206bda5843b",
   "ok": true,
-  "fecha": "2026-12-31T02:09:24.153Z"
+  "fecha": "2026-12-31T03:05:31.870Z"
  },
  "area:test/comarca.test.mjs": {
   "huella": "cbc43232cc487707",
@@ -784,9 +784,9 @@
   "fecha": "2026-12-04T10:54:56.651Z"
  },
  "constitucion": {
-  "huella": "2697e3f69255f7ce",
+  "huella": "90628fe11049f61b",
   "ok": true,
-  "fecha": "2026-12-31T02:09:17.014Z"
+  "fecha": "2026-12-31T03:05:28.347Z"
  },
  "ciudad-pc": {
   "huella": "5a07fa4641f1de9c",
@@ -844,9 +844,9 @@
   "fecha": "2026-12-30T22:00:52.620Z"
  },
  "nosala-pasos": {
-  "huella": "2e887c5bbb4fc547",
+  "huella": "aab5bd61776942f4",
   "ok": true,
-  "fecha": "2026-12-31T02:09:51.120Z"
+  "fecha": "2026-12-31T03:05:28.544Z"
  },
  "nosala-manos": {
   "huella": "1915134305c28736",
