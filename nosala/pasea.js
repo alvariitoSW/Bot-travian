@@ -1,6 +1,6 @@
 // Un soldado que anda por un sitio tranquilo, sin peleas: cuerpo, capa, viento, cámara detrás y sonido. Lo usan la tarde y el alba.
 import {alt,cl,ss,lp} from './terreno.js';import {caminante,camara,VISTA} from './andar.js';import {bancoDe,ang} from './mov.js';import {pasos} from './pasos.js';import {armario,LLEVA} from './ropa.js';import {Sprite,SpriteMaterial,CanvasTexture,AdditiveBlending} from 'three';
-const {hypot,sin,cos,atan2,PI,abs,exp,max}=Math,GES=['coge','tira','cae','levanta','sienta','alza'];
+const {hypot,sin,cos,atan2,PI,abs,exp,max}=Math,GES=['coge','tira','tiraanda','cogealto','pasa','cae','levanta','sienta','alza'];
 /** el oído en la cámara, y el fondo: mar según lo cerca que esté, viento según la racha */
 export const ambienta=(M,so,vi=.2,{mar,...x}={})=>{if(!so)return;const p=M.cam.position,e=M.cam.matrixWorld.elements;so.oyente(p.x,p.y,p.z,atan2(-e[8],-e[10]));so.ambiente({mz:M.CALA?.agua?1:-1,fuego:0,dia:1,viento:cl(.22+.62*vi),nube:0,tension:0,alba:0,...x,mar:mar??lp(.62,.12,ss(4,45,M.borde?.(p.x,p.z)??20))})};
 /** cuánta agua hay donde pisa, para que suene a agua */
