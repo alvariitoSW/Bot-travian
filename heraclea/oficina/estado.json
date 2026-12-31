@@ -1,15 +1,15 @@
 {
- "puesto_al_dia": "2026-12-31T13:04",
+ "puesto_al_dia": "2026-12-31T13:22",
  "mesas": [
   {
    "ia": "claude",
    "trabajo": "La caída",
    "titulo": "Golpe, caer, rodar y ponerse de pie",
-   "estado": "nota",
-   "desde": "2026-12-31T11:45",
-   "hace": "Lo ha rehecho de cero. De frente, se dobla, cae sentado, rueda y queda de pie. Por la espalda, tropieza, rueda y sigue corriendo.",
-   "falta": "Que lo veas. Con tu nota se retoca o se da por bueno.",
-   "necesita": "Tu nota: ¿parece una persona?",
+   "estado": "marcha",
+   "desde": "2026-12-31T13:20",
+   "hace": "La caída ya está en 3D, con piel, músculos y huesos. Con los músculos se ve el fallo: la cadera sube sola y las manos no empujan.",
+   "falta": "Que se levante con las manos y las piernas. Lo hace un equipo de tres.",
+   "necesita": "",
    "medios": [
     {
      "video": "caida.mp4",
@@ -51,16 +51,16 @@
    "ia": "antigravity",
    "trabajo": "El Sentado",
    "titulo": "Trepar por dentro del gigante",
-   "estado": "entregado",
-   "desde": "2026-12-31T12:41",
-   "hace": "Ha subido su versión de la escalada: movimientos, cámaras y más detalle dentro del gigante.",
-   "falta": "Probarla al lado de la de antes. Todavía no la ha mirado nadie más.",
-   "necesita": "",
+   "estado": "decide",
+   "desde": "2026-12-31T13:19",
+   "hace": "Ha hecho su versión de la escalada. Baja mejor por la soga y la cámara va mejor al gatear.",
+   "falta": "La losa se le rompe demasiado pronto: pasa 9 de 28 veces; antes, 28 de 28. Al saltar al mirador falla 3 de 8.",
+   "necesita": "Elegir versión en la tarjeta que tienes en su hilo.",
    "medios": [
     {
-     "video": "sentado.mp4",
-     "foto": "sentado.jpg",
-     "pie": "Así estaba el 30 dic. Lo nuevo aún no tiene vídeo"
+     "video": "sentado-dos.mp4",
+     "foto": "sentado-dos.jpg",
+     "pie": "La de antes y la de Antigravity, hoy, 13:18"
     },
     {
      "foto": "sentado-sala.jpg",

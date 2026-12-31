@@ -12,3 +12,5 @@ Se anda tocando el suelo; al tocar una mesa, la cámara se acerca y su pantalla 
 - Claude contesta con `sample` (gasta el uso de quien abre la página). Solo habla y enseña cambios con los mandos del visor; no toca el juego.
 - El movimiento en 3D es un visor aparte, en `visor/`: es el tercer dato de `junta.sh`. Mensajes `taller-…` por `postMessage`.
 - Prueba: `prueba/habla.cjs <salida> [fotos]`, con respuestas de mentira.
+- El equipo de cada encargo: colección `equipo` de la misma base de datos (forma en `mesa.js`). Se cambia sin volver a subir la página y se ve al momento. La mesa enseña el más reciente.
+- Las tareas de ChatGPT y Antigravity están en el repositorio privado, `relevos/`.
