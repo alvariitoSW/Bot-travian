@@ -1,0 +1,38 @@
+{
+ "movimiento": "rodar-atras",
+ "version": "2026-12-31-2",
+ "ajustes": {},
+ "retoques": [
+  {
+   "clase": "mueve",
+   "parte": "cadera",
+   "t": 1.4,
+   "d": [
+    0,
+    -20,
+    0
+   ],
+   "antes": 0.25,
+   "despues": 0.25,
+   "cuanto": 1
+  },
+  {
+   "clase": "apoya",
+   "parte": "mano.L",
+   "desde": 1.25,
+   "hasta": 1.43,
+   "antes": 0.25,
+   "despues": 0.4,
+   "cuanto": 1
+  },
+  {
+   "clase": "apoya",
+   "parte": "mano.R",
+   "desde": 1.25,
+   "hasta": 1.43,
+   "antes": 0.25,
+   "despues": 0.4,
+   "cuanto": 1
+  }
+ ]
+}
