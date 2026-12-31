@@ -7,8 +7,8 @@ estilo.REF['a']=(-7,7,33,14,0);estilo.VAI['a']=(27,1.)
 from cuece import *;import cuece2 as c2,curvas as cu;from cuece3 import talon;from corre import lee_brazo,pon_brazo
 from lista import L as LA
 from lista3 import L3
-BAJA=.10;TR=(41,48,6)
-BRAZO=dict(L=(-20,9,80,24),R=(-27,8,74,22));JUNTA=.03   # la media de cada brazo (adelante, separado, codo, hacia dentro): la del sujeto 77 cuando más se esconde; y cuánto junta los pies
+BAJA=.17;TR=(51,58,6)
+BRAZO=dict(L=(2,15,94,24),R=(-10,14,88,24));JUNTA=.03   # la media de cada brazo (adelante, separado, codo, hacia dentro): la del sujeto 77 cuando más se esconde; y cuánto junta los pies
 # cuánto baja la cadera (m); tronco entre … y …, y cabeza hacia abajo
 # captura, desde, hasta, tipo. Los tramos llevan sus giros y sus paradas
 S='''
@@ -22,7 +22,7 @@ S='''
 '''
 def bajo(l):
     f,a,z,t,*o=l;op=dict(x.split('=') for x in o);T=pasa('bvh/%s.bvh'%f,float(a),float(z),fino=True);D,P=T['D'],T['P'];endereza(D,P,*TR);K=cuece(T);cabeza(D,K['ang'],.5);Y=np.array([ry(-x) for x in K['ang']]);la=np.stack([np.cos(K['ang']),0*K['ang'],-np.sin(K['ang'])],1)
-    for s in'LR':an,u,w=lee_brazo(D,Y,s);me=np.stack([gauss(an[:,i:i+1],25)[:,0] for i in range(4)],1);an=me*.25+np.array(BRAZO[s])*.75+(an-me)*[1.1,.8,.9,.6];pon_brazo(D,Y,s,an,u,w)
+    for s in'LR':an,u,w=lee_brazo(D,Y,s);me=np.stack([gauss(an[:,i:i+1],25)[:,0] for i in range(4)],1);an=me*.25+np.array(BRAZO[s])*.75+(an-me)*[1.5,.8,1.2,.6];pon_brazo(D,Y,s,an,u,w)
     r=T['raiz'].copy();P=fk(D,T['raiz']);F=len(D)
     to={s:P[:,IX['foot.'+s]]-la*JUNTA*(1 if s=='L' else -1) for s in'LR'};fD={s:D[:,IX['foot.'+s]].copy() for s in'LR'}
     # la cadera baja, más donde el actor se erguía, para que la altura no dé saltos de un tramo a otro
