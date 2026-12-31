@@ -1,0 +1,30 @@
+// Esculpe una pieza y la deja lista: malla fina → adelgazada → sombra de rincón, sol y hoja de relieves por punto.
+// node hornea.mjs ./puerta.js [nombre] [factor de paso, 1]   →  bin/<nombre>.bin
+// Un módulo exporta `piezas = {nombre:{f, caja, paso, tris, franja, ao, gira}}`
+//  f(p) distancia en metros (dentro, negativa) · caja [x0,x1,y0,y1,z0,z1] · paso de la malla fina · tris: cuántos quedan
+//  franja(p,n) → [u, v, fuerza] en metros sobre la hoja de 10 × 10, o null · ao: distancias de la sombra de rincón · suelo: alto del suelo local, o null
+import {Worker,isMainThread,parentPort,workerData as W} from 'node:worker_threads';import fs from 'node:fs';import {MeshoptSimplifier as M} from './meshopt/simplifier.mjs';
+const H=Math.hypot,B=8;
+if(!isMainThread){const z=(await import(W.mod)).piezas[W.n],f=z.f;
+ if(W.t==='rej'){const{x0,y0,z0,nx,ny,nz,e}=W.g,D=new Float32Array(W.D),bl=(a,n)=>Math.ceil(n/B);let c=0;for(let L=0;L<nz;L+=B)for(let J=0;J<ny;J+=B)for(let I=0;I<nx;I+=B){if(c++%W.de!==W.k)continue;const h=(B)*e/2,v=f([x0+I*e+h,y0+J*e+h,z0+L*e+h]),lejos=Math.abs(v)>h*1.7321*(z.margen||1.6);for(let l=L;l<Math.min(nz,L+B);l++)for(let j=J;j<Math.min(ny,J+B);j++)for(let i=I;i<Math.min(nx,I+B);i++)D[(l*ny+j)*nx+i]=lejos?v:f([x0+i*e,y0+j*e,z0+l*e])}parentPort.postMessage(1)}
+ else{const P=new Float32Array(W.P),N=new Float32Array(W.N),n=P.length/3,A=[],E=[],R=[],V=[],q=W.e*.6,ds=z.ao||[.05,.12,.24],so=z.suelo;
+  const g=p=>{const o=[0,1,2].map(i=>{const a=[...p],b=[...p];a[i]+=q;b[i]-=q;return f(a)-f(b)}),l=H(...o)||1;return o.map(v=>v/l)};
+  const sol=(p,m,L)=>{if(m[0]*L[0]+m[1]*L[1]+m[2]*L[2]<=0)return 0;let v=1,d=q*4;for(let k=0;k<44&&d<60&&v>.02;k++){const w=[0,1,2].map(j=>p[j]+m[j]*q*2+L[j]*d);v=Math.min(v,.5+f(w)/(d*.045+q*1.5));d+=Math.max(q*2,f(w)*.8)}return Math.max(0,Math.min(1,v))};
+  for(let i=W.k;i<n;i+=W.de){const p=[P[i*3],P[i*3+1],P[i*3+2]],m=W.nor?g(p):[N[i*3],N[i*3+1],N[i*3+2]];if(W.nor){V.push(...m);continue}
+   // rincón: trece rayos en la semiesfera
+   let a=0,w=0;for(let k=0;k<13;k++){const h=k?.25+.7*((k*.618)%1):1,t=k*2.39996,r=Math.sqrt(1-h*h);let u=Math.abs(m[1])<.9?[0,1,0]:[1,0,0],x=[u[1]*m[2]-u[2]*m[1],u[2]*m[0]-u[0]*m[2],u[0]*m[1]-u[1]*m[0]],l=H(...x);x=x.map(v=>v/l);const y=[m[1]*x[2]-m[2]*x[1],m[2]*x[0]-m[0]*x[2],m[0]*x[1]-m[1]*x[0]],d=[0,1,2].map(j=>m[j]*h+(x[j]*Math.cos(t)+y[j]*Math.sin(t))*r);for(const s of ds){let e=f([0,1,2].map(j=>p[j]+m[j]*q+d[j]*s));if(so!=null)e=Math.min(e,p[1]+d[1]*s-so);a+=Math.max(0,Math.min(1,1-e/(s*Math.max(h,.35))))/ds.length*h;w+=h/1}}
+   A.push(Math.max(.05,1-a/w*1.9));E.push(sol(p,m,W.L[0]),sol(p,m,W.L[1]));const r=z.franja?.(p,m);R.push(...(r||[0,0,0]))}
+  parentPort.postMessage({A,E,R,V})}}
+else{const mod=new URL(process.argv[2],'file://'+process.cwd()+'/').href,solo=process.argv[3],k=+(process.argv[4]||1),Z=(await import(mod)).piezas,T0=Date.now(),log=(...a)=>console.log(((Date.now()-T0)/1000).toFixed(0)+'s',...a),NH=+(process.env.HILOS||2);await M.ready;M.useExperimentalFeatures=true;
+ const corre=d=>Promise.all([...Array(NH)].map((_,q)=>new Promise((s,e)=>{const w=new Worker(new URL(import.meta.url),{workerData:{...d,k:q,de:NH,mod}});w.on('message',s);w.on('error',e)})));
+ for(const n in Z){if(solo&&solo!=='todo'&&solo!==n)continue;const z=Z[n],e=z.paso*k,[x0,x1,y0,y1,z0,z1]=z.caja,nx=Math.ceil((x1-x0)/e)+1,ny=Math.ceil((y1-y0)/e)+1,nz=Math.ceil((z1-z0)/e)+1,D=new Float32Array(new SharedArrayBuffer(nx*ny*nz*4)),g={x0,y0,z0,nx,ny,nz,e};
+  await corre({t:'rej',n,g,D:D.buffer});const id=new Int32Array(nx*ny*nz).fill(-1),P=[],I=[],sx=nx,sy=nx*ny,Q=[0,1,sx,sx+1,sy,sy+1,sy+sx,sy+sx+1],AR=[[0,1],[2,3],[4,5],[6,7],[0,2],[1,3],[4,6],[5,7],[0,4],[1,5],[2,6],[3,7]];
+  for(let l=0;l<nz-1;l++)for(let j=0;j<ny-1;j++)for(let i=0;i<nx-1;i++){const o=(l*ny+j)*nx+i;let c=0;for(const q of Q)if(D[o+q]<0)c++;if(!c||c===8)continue;let x=0,y=0,w=0,s=0;for(const[a,b]of AR){const u=D[o+Q[a]],v=D[o+Q[b]];if(u<0!==v<0){const t=u/(u-v);x+=(a&1)+((b&1)-(a&1))*t;y+=(a>>1&1)+((b>>1&1)-(a>>1&1))*t;w+=(a>>2)+((b>>2)-(a>>2))*t;s++}}id[o]=P.length/3;P.push(x0+(i+x/s)*e,y0+(j+y/s)*e,z0+(l+w/s)*e)}
+  const cu=(a,b,c,d,v)=>{if(a<0||b<0||c<0||d<0)return;v?I.push(a,b,c,a,c,d):I.push(a,c,b,a,d,c)};
+  for(let l=1;l<nz-1;l++)for(let j=1;j<ny-1;j++)for(let i=1;i<nx-1;i++){const o=(l*ny+j)*nx+i,s=D[o]<0;if(s!==D[o+1]<0)cu(id[o-sx-sy],id[o-sy],id[o],id[o-sx],s);if(s!==D[o+sx]<0)cu(id[o-1-sy],id[o-1],id[o],id[o-sy],s);if(s!==D[o+sy]<0)cu(id[o-1-sx],id[o-sx],id[o],id[o-1],s)}
+  log(n,'malla fina',I.length/3);let PF=new Float32Array(new SharedArrayBuffer(P.length*4)),IF=new Uint32Array(I);PF.set(P);let NF=new Float32Array(new SharedArrayBuffer(P.length*4));
+  const nor=async()=>{const r=await corre({t:'fin',n,P:PF.buffer,N:NF.buffer,e,nor:1});r.forEach((o,q)=>{for(let i=0;i<o.V.length/3;i++)for(let j=0;j<3;j++)NF[(q+i*NH)*3+j]=o.V[i*3+j]})};await nor();
+  const meta=Math.round((z.tris||1e9)/(k>1?k*k:1))*3;if(IF.length>meta){const[r,er]=M.simplifyWithAttributes(IF,PF,3,NF,3,[.35,.35,.35],null,meta,.03,['LockBorder']);IF=r;const m=new Int32Array(PF.length/3).fill(-1);let c=0;for(const i of IF)if(m[i]<0)m[i]=c++;const a=new Float32Array(new SharedArrayBuffer(c*12)),b=new Float32Array(new SharedArrayBuffer(c*12));m.forEach((v,i)=>{if(v>=0)for(let j=0;j<3;j++){a[v*3+j]=PF[i*3+j];b[v*3+j]=NF[i*3+j]}});IF=IF.map(i=>m[i]);PF=a;NF=b;log('adelgazada',IF.length/3,'error',er.toFixed(4))}
+  const gi=z.sol||[[.47,.172,.86],[.47,.172,-.86]],nr=v=>{const l=H(...v);return v.map(x=>x/l)},r=await corre({t:'fin',n,P:PF.buffer,N:NF.buffer,e,L:gi.map(nr)}),c=PF.length/3,A=new Float32Array(c),E=new Float32Array(c*2),R=new Float32Array(c*3);
+  r.forEach((o,q)=>{for(let i=0;i<o.A.length;i++){const v=q+i*NH;A[v]=o.A[i];E.set(o.E.slice(i*2,i*2+2),v*2);R.set(o.R.slice(i*3,i*3+3),v*3)}});
+  const ca=new Uint32Array([c,IF.length]);fs.writeFileSync(new URL('./bin/'+n+'.bin',import.meta.url),Buffer.concat([ca,PF,NF,A,E,R,IF].map(a=>Buffer.from(a.buffer,a.byteOffset,a.byteLength))));log(n,'→ bin',c,'puntos',IF.length/3,'triángulos')}}

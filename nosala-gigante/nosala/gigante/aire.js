@@ -1,0 +1,7 @@
+// La cámara no atraviesa al gigante: casillas de 35 cm con pared, suelo o techo (horno/gigante/aire.mjs). Sin pantalla.
+//   const A=await abreAire(lee);  A.hay(x,y,z) → ¿hay algo ahí?  A.largo(x,y,z,X,Y,Z) → de 0 a 1, hasta dónde llega la vista desde (x,y,z) si avanza (X,Y,Z)
+import {infla} from '../trozo.js';const {floor,ceil,hypot,max}=Math;
+export async function abreAire(lee,{abre=infla,archivo='gigante-aire.bin'}={}){const t=await abre(new Uint8Array(await lee(archivo))),l=new DataView(t.buffer,t.byteOffset).getUint32(0,true),{e,x0,y0,z0,nx,ny,nz}=JSON.parse(new TextDecoder().decode(t.subarray(4,4+l))),V=t.subarray(4+l),A={
+  hay(x,y,z){const i=floor((x-x0)/e),j=floor((y-y0)/e),k=floor((z-z0)/e);if(i<0||j<0||k<0||i>=nx||j>=ny||k>=nz)return false;const m=(j*nz+k)*nx+i;return(V[m>>3]>>(m&7)&1)===1},
+  /** quita lo que haya en una caja (una escala que se ha ido) */quita(a,b,c,d,f,g){for(let j=max(0,floor((b-y0)/e));j<=(f-y0)/e&&j<ny;j++)for(let k=max(0,floor((c-z0)/e));k<=(g-z0)/e&&k<nz;k++)for(let i=max(0,floor((a-x0)/e));i<=(d-x0)/e&&i<nx;i++){const m=(j*nz+k)*nx+i;V[m>>3]&=~(1<<(m&7))}},
+  largo(x,y,z,X,Y,Z){const L=hypot(X,Y,Z);if(x+X<x0&&x<x0||z+Z<z0&&z<z0||L<.01)return 1;const n=ceil(L/.17);/* los dos primeros palmos no cuentan: ahí está él, y puede ir pegado a una pared */for(let i=2;i<=n;i++){const t=i/n;if(A.hay(x+X*t,y+Y*t,z+Z*t))return max(0,t-.24/L)}return 1}};return A}

@@ -1,0 +1,92 @@
+// EL PRIMER GIGANTE, metro a metro: por dónde se va, dónde están las escalas y cómo sube el mar. Solo números y funciones puras; corre en Node.
+// Todo en el mundo: [x, y, z] con y a la altura de los pies. Rumbo g: se mira hacia (sin g, cos g), como s.g en andar.js.
+//  RUTA: puntos del lazo, en orden → {n: nombre, p, m: metros andados hasta aquí (sin contar escalas), e: a este punto se llega por esa escala, suelo: pisa el terreno de la isla y no la obra}
+//  ESCALAS: {id, pie, alto, paso, ancho, mira, entra, sale}; `larga` es la que se recoge y se cuelga (cuelga:1): hasta entonces no está · DESVIOS: los tres rincones con premio
+//  LARGA: {coge: dónde cuelga enrollada en la calle, pies: dónde te pones, pone: dónde te pones para colgarla, cuelga: el gancho}
+/** el edificio de El Ojo. No se dibuja hasta que se pasa por `asoma` (dentro del soportal, sin vistas): así no hay forma de verlo antes del mirador. Después, ya está siempre */
+export const OJO={x:4,z:216,asoma:'soportal'};
+/** el mar: bajo al despertar, llega a tus pies al medio minuto y al minuto y pico ya cubre la playa y los siete primeros travesaños */
+export const BAJA=-.9,ALTA=2.25;
+const ss=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)};
+/** nivel del mar a los t segundos de despertar. vuelta: segundos desde que se cuelga la escala larga (null si aún no): el mar se va y la playa vuelve a estar seca */
+export const NIVEL=(t,vuelta=null)=>{let a=0,b=0;const P=[[0,BAJA],[8,-.70],[34,-.02],[48,.50],[80,1.55],[118,ALTA]];for(let i=1;i<P.length;i++)if(t>P[i-1][0]){const[u,v]=P[i-1],[c,d]=P[i];a=v+(d-v)*Math.min(1,(t-u)/(c-u))}if(t<=0)a=BAJA;if(vuelta!=null)a+=(BAJA-a)*ss(0,55,vuelta);/* resaca: cuanto más sube, más se nota */return a+(.02+.03*ss(14,40,t)*(vuelta==null?1:1-ss(0,20,vuelta)))*Math.sin(t*.45)};
+/** la cala donde vale este mar: dentro, NIVEL; fuera, el de siempre (0,05). Se funden en `funde` metros */
+export const CALA={x0:60,x1:150,z0:225,z1:330,funde:25};
+/** si te quedas en el agua, te lleva a la escala: metros por segundo hacia el pie del andamio, según te cubra (hondo = nivel − suelo). No mata: con más de 1,2 m, flotas hasta los travesaños */
+export const empuja=(x,z,hondo)=>{const e=ESCALAS[0].entra,dx=e[0]-x,dz=e[2]-z,l=Math.hypot(dx,dz)||1,k=1.1*ss(.45,1.25,hondo)*ss(.3,2.5,l);return[dx/l*k,dz/l*k]};
+/** punto de la ruta por su nombre */
+export const punto=n=>RUTA.find(o=>o.n===n);
+// ── de aquí abajo lo escribe el horno (taller, ideas/gigante_uno/escribe.js): no se toca a mano ──
+export const RUTA=[
+ {"n":"despiertas","p":[103.5,0.396,258.5],"m":0,"suelo":1},
+ {"n":"arena","p":[119,0.671,257.5],"m":15.5,"suelo":1},
+ {"n":"pie del andamio","p":[130.584,0.026,269.223],"m":32,"suelo":1},
+ {"n":"descansillo 1","p":[131.04,5.5,270.057],"m":33,"e":"pie"},
+ {"n":"1 oeste","p":[133.784,5.5,268.615],"m":36.1},
+ {"n":"1 rodea","p":[133.209,5.5,267.561],"m":37.3},
+ {"n":"1 al pie","p":[134.446,5.5,267.114],"m":38.6},
+ {"n":"descansillo 2","p":[134.901,10.9,267.947],"m":39.5,"e":"rodilla"},
+ {"n":"2 este","p":[132.205,10.9,269.477],"m":42.6},
+ {"n":"2 rodea","p":[131.629,10.9,268.424],"m":43.8},
+ {"n":"2 al pie","p":[130.584,10.9,269.223],"m":45.1},
+ {"n":"descansillo 3","p":[131.04,16.3,270.057],"m":46.1,"e":"muslo"},
+ {"n":"3 oeste","p":[133.784,16.3,268.615],"m":49.2},
+ {"n":"3 rodea","p":[133.209,16.3,267.561],"m":50.4},
+ {"n":"3 al pie","p":[134.446,16.3,267.114],"m":51.7},
+ {"n":"lo alto del andamio","p":[134.901,21.7,267.947],"m":52.7,"e":"faldon"},
+ {"n":"cabo este","p":[129.656,21.7,270.756],"m":58.6},
+ {"n":"arranque","p":[128.697,21.7,269.001],"m":60.6},
+ {"n":"relleno","p":[135.235,25.35,265.429],"m":68.1},
+ {"n":"vuelta","p":[136.05,25.35,266.921],"m":69.8},
+ {"n":"llegas a la cintura","p":[130.609,29,269.893],"m":76},
+ {"n":"calle de la cintura","p":[129.5,29,271.411],"m":77.8},
+ {"n":"boca del pasadizo","p":[125.551,29,273.568],"m":82.3},
+ {"n":"dentro del gigante","p":[128.859,29,279.623],"m":89.2},
+ {"n":"sale al mar","p":[132.311,29,285.942],"m":96.4},
+ {"n":"terraza del mar","p":[138.733,29,282.889],"m":103.6},
+ {"n":"torre, abajo","p":[140.616,29,281.747],"m":105.8},
+ {"n":"torre 1","p":[147.9,33.363,277.768],"m":114.1},
+ {"n":"torre 1b","p":[148.715,33.363,279.26],"m":115.8},
+ {"n":"torre 2","p":[141.343,37.725,283.287],"m":124.2},
+ {"n":"torre 2b","p":[140.529,37.725,281.795],"m":125.9},
+ {"n":"torre 3, junto a la cara","p":[147.9,42.087,277.768],"m":134.3},
+ {"n":"torre 3b","p":[148.715,42.087,279.26],"m":136},
+ {"n":"torre 4","p":[141.343,46.45,283.287],"m":144.4},
+ {"n":"puerta de la calle","p":[137.388,46.354,281.845],"m":148.6},
+ {"n":"calle, primero","p":[134.45,46.463,284.029],"m":152.2},
+ {"n":"calle, los dedos","p":[128.406,46.659,286.587],"m":158.8},
+ {"n":"calle, fondo","p":[121.8,46.839,287.021],"m":165.4},
+ {"n":"la escala larga","p":[118.749,46.905,286.042],"m":168.6},
+ {"n":"soportal","p":[117.485,46.909,283.997],"m":171},
+ {"n":"fin del soportal","p":[116.028,46.868,278.486],"m":176.7},
+ {"n":"arranque del mirador","p":[116.688,46.78,273.554],"m":181.7},
+ {"n":"mirador","p":[120.406,44.1,267.883],"m":188.5},
+ {"n":"baja al brazo","p":[123.566,44.1,268.171],"m":191.6},
+ {"n":"hombro","p":[129.882,41.9,268.354],"m":198},
+ {"n":"brazo 1","p":[134.789,38.844,265.643],"m":203.6},
+ {"n":"brazo 2","p":[143.276,35.788,262.238],"m":212.7},
+ {"n":"brazo 3","p":[149.976,32.733,260.089],"m":219.8},
+ {"n":"la mano","p":[161.207,29.497,253.743],"m":232.7,"suelo":1},
+ {"n":"lo alto del acantilado","p":[156.8,29.42,251.2],"m":237.7,"suelo":1},
+ {"n":"el pescante","p":[151.2,28.4,254.5],"m":244.2},
+ {"n":"cuelgas la escala","p":[144.9,28.4,254.5],"m":250.5},
+ {"n":"playa otra vez","p":[143.85,2.3,254.5],"m":251.6,"e":"larga","suelo":1},
+ {"n":"fin del lazo","p":[130,0.677,260],"m":266.5,"suelo":1}];
+export const ESCALAS=[
+ {"id":"pie","pie":[130.776,0.1,269.574],"alto":5.4,"paso":0.3,"ancho":0.5,"mira":0.5,"entra":[130.561,0.1,269.179],"sale":[131.064,5.5,270.101]},
+ {"id":"rodilla","pie":[134.638,5.5,267.465],"alto":5.4,"paso":0.3,"ancho":0.5,"mira":0.5,"entra":[134.422,5.5,267.07],"sale":[134.925,10.9,267.991]},
+ {"id":"muslo","pie":[130.776,10.9,269.574],"alto":5.4,"paso":0.3,"ancho":0.5,"mira":0.5,"entra":[130.561,10.9,269.179],"sale":[131.064,16.3,270.101]},
+ {"id":"faldon","pie":[134.638,16.3,267.465],"alto":5.4,"paso":0.3,"ancho":0.5,"mira":0.5,"entra":[134.422,16.3,267.07],"sale":[134.925,21.7,267.991]},
+ {"id":"larga","cuerda":1,"cuelga":1,"pie":[144.3,2.3,254.5],"alto":26.1,"paso":0.3,"ancho":0.5,"mira":1.5708,"entra":[143.85,2.3,254.5],"sale":[144.9,28.4,254.5]}];
+export const DESVIOS=[
+ {"n":"la casa de la mesa puesta","de":"calle de la cintura","L":[[128.36,29,272.034],[127.161,29,269.84],[125.867,29,267.47]]},
+ {"n":"el balcón de la cara","de":"torre 3b","L":[[149.074,42.087,279.291],[152.234,42.087,277.566],[147.344,42.087,268.614]]},
+ {"n":"la casa de las redes","de":"calle, fondo","L":[[121.375,46.85,286.978],[122.167,46.872,289.975],[122.628,46.885,291.716]]}];
+export const TRAMOS=[[[129.355,21.7,268.641],[134.621,25.35,265.765],0.7],[[135.436,25.35,267.257],[130.653,29,269.869],0.7],[[141.143,29,281.459],[147.286,33.363,278.103],0.7],[[148.101,33.363,279.595],[141.958,37.725,282.951],0.7],[[141.143,37.725,281.459],[147.286,42.087,278.103],0.7],[[148.101,42.087,279.595],[141.958,46.45,282.951],0.7],[[119.363,44.1,270.142],[116.688,46.78,273.554],0.95],[[129.882,41.9,268.354],[123.566,44.1,268.171],0.92]];
+export const BRAZO={peldano:0.1798,n:69};
+export const NACE={"p":[103.5,0.396,258.5],"g":1.194};
+/** medido con rayos contra la malla: puntos del camino, entre el soportal y el mirador, desde los que asoma El Ojo; y cuánto de él se ve desde el pretil */
+export const VISTA={"antes":0,"mirador":1};
+export const MIRADOR={"p":[119.658,44.1,267.599],"r":2.6,"mira":[4,216]};
+export const MANO={"p":[161.207,29.497,253.743]};
+export const LARGA={"coge":[118.768,48.238,284.786],"pies":[118.749,46.905,286.042],"cuelga":[144.3,28.4,254.5],"pone":[145.3,28.4,254.5]};

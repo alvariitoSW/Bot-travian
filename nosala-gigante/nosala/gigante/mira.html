@@ -1,0 +1,12 @@
+<!doctype html><meta charset=utf-8><title>Nosala: el primer gigante, banco de pruebas</title><style>html,body{margin:0;background:#1a1210;overflow:hidden}canvas{display:block;width:100vw;height:100vh}</style><canvas id=c></canvas>
+<script>addEventListener('error',e=>window.__f=String(e.message));addEventListener('unhandledrejection',e=>window.__f=String(e.reason&&e.reason.stack||e.reason))</script>
+<script type=importmap>{"imports":{"three":"/_g/npm/node_modules/three/build/three.module.js"}}</script>
+<script type=module>// ?hora=ocaso|noche|manana · c=calidad · M.pon(x,z,giro,y) pone al soldado; M.ve(x,y,z, a,b,c, fov) la cámara; M.foto(dt) dibuja y mide
+const q=new URLSearchParams(location.search),lee=async f=>{const r=await fetch('../datos/'+f);if(!r.ok)throw new Error('Falta '+f);return r.arrayBuffer()};
+const G=await import('./aspecto.js'),{crea}=await import('../motor.js'),{isla,LOSAS}=await import('../isla-bella.js'),{caminante}=await import('../andar.js'),{bancoDe}=await import('../mov.js'),{armario,LLEVA}=await import('../ropa.js');
+const M=window.M=await crea({canvas:document.getElementById('c'),lee,ancho:innerWidth,alto:innerHeight,sitio:isla({calidad:+(q.get('c')||.85),hora:q.get('hora')||'ocaso',lee,ini:[97,244]})}),g=M.g=await G.gigante(M.cx);M.piezas.push(g);M.As.tiende();g.hora();M.r.debug.checkShaderErrors=q.has('ojo');
+const B=await bancoDe(lee,M.D.ind.huesos,[]),so=M.soldado();so.desarma();(await armario(M,lee)).viste(so,LLEVA.isla);const s=M.s=caminante(B,M.ob,{x:97,z:244,g:Math.PI,armado:false});
+M.pon=(x,z,gi=Math.PI,y)=>{s.pon(x,z,gi);for(let i=0;i<30;i++){s.c.vie=[2,1.2];s.paso(1/50,0,0,false,-99)}so.viste(s.c,s.tela);M.dy=y==null?0:y-M.alt(x,z);so.o.position.y+=M.dy;so.o.updateMatrixWorld(true)};
+M.ve=(x,y,z,a,b,c,f=50)=>{M.cam.position.set(x,y,z);M.cam.fov=f;M.cam.updateProjectionMatrix();M.cam.lookAt(a,b,c)};
+M.foto=(dt=5)=>{for(let i=0;i<3;i++)M.dibuja(dt/3,so.o.position);const gl=M.gl,px=new Uint8Array(4);gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);const i=M.r.info;return{tri:i.render.triangles,ll:i.render.calls,gig:g.tri,texturas:i.memory.textures,MB:+(M.megas()+g.megas).toFixed(1)}};
+M.pon(97,244);window.listo=1</script>

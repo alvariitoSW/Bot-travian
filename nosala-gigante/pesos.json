@@ -1,0 +1,38 @@
+{
+ "despiertas": {
+  "tri": 287057,
+  "dibujos": 46
+ },
+ "andamio": {
+  "tri": 305824,
+  "dibujos": 45
+ },
+ "rodilla": {
+  "tri": 220223,
+  "dibujos": 34
+ },
+ "cintura": {
+  "tri": 247432,
+  "dibujos": 35
+ },
+ "cara": {
+  "tri": 284289,
+  "dibujos": 44
+ },
+ "calle": {
+  "tri": 258284,
+  "dibujos": 33
+ },
+ "dedos": {
+  "tri": 258867,
+  "dibujos": 37
+ },
+ "telas": {
+  "tri": 263139,
+  "dibujos": 35
+ },
+ "mano": {
+  "tri": 274737,
+  "dibujos": 53
+ }
+}

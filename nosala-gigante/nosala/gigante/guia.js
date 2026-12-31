@@ -1,0 +1,17 @@
+// POR DÓNDE SE VA cuando solo se empuja hacia delante. Sin pantalla; corre en Node.
+// Antes, la tecla de andar iba hacia donde miraba la cámara, y como la cámara la gira el juego, el juego mismo metía al soldado contra las barandas. Ahora, mientras no tocas la vista, «adelante» es seguir el camino; en cuanto la tocas o tuerces, vas donde tú digas.
+//   const G=guia(RUTA,ESCALAS);  G.paso({x,y,z,dx,dz,recto,toca,i,colgada}) → rumbo o null (null: manda el jugador) · G.suelta() · G.arma()
+const {hypot,sin,cos,atan2,max,min,abs}=Math,cl=(x,a=0,b=1)=>max(a,min(b,x)),R2=[];
+export const MIRAS={/** segundos sin tocar la vista para que vuelva a guiar */calma:.45,/** metros que se puede apartar del camino */ancho:1.7,/** lo que se adelanta: poco, para no cortar las esquinas */delante:.85,/** coseno: no se engancha si vas hacia otro lado */cara:.45};
+export function guia(RUTA,ESCALAS){let puesta=true,k=0;const E=id=>ESCALAS.find(e=>e.id===id);
+ /** el tramo del camino más cercano, a tu altura: {k, t, d} */
+ const cerca=(x,y,z,i)=>{let b=null;for(let j=max(0,i-2);j<min(RUTA.length-1,i+4);j++){if(RUTA[j+1].e)continue;const[ax,ay,az]=RUTA[j].p,[bx,by,bz]=RUTA[j+1].p,ux=bx-ax,uz=bz-az,l2=ux*ux+uz*uz||1e-6,t=cl(((x-ax)*ux+(z-az)*uz)/l2),q=ay+(by-ay)*t,su=RUTA[j].suelo||RUTA[j+1].suelo;if(abs(q-y)>(su?3.5:1.3))continue;/* en los rellanos el de después gana al de antes */const d=hypot(ax+ux*t-x,az+uz*t-z)-(j>=i?.12:0);if(!b||d<b.d)b={k:j,t,d}}return b};
+ /** el punto a `le` metros por delante; se para al pie de una escala */
+ const adelante=(k,t,le)=>{let[a,,c]=RUTA[k].p,j=k+1;{const[bx,,bz]=RUTA[j].p;a+=(bx-a)*t;c+=(bz-c)*t}for(;j<RUTA.length;j++){const[bx,,bz]=RUTA[j].p,l=hypot(bx-a,bz-c);if(l>=le)return[a+(bx-a)*le/l,c+(bz-c)*le/l,0];le-=l;a=bx;c=bz;if(RUTA[j+1]?.e)return[a,c,j+1]}return[a,c,0]};
+ const G={get puesta(){return puesta},arma(){puesta=true},suelta(){puesta=false},
+  /** hacia dónde sigue el camino, desde donde estés: para la vista */vista(x,y,z,i,le=3){const b=cerca(x,y,z,i);if(!b||b.d>4)return null;const[a,c,q]=adelante(b.k,b.t,le);if(q&&hypot(a-x,c-z)<1.2){const e=E(RUTA[q].e),baja=RUTA[q].p[1]<RUTA[q-1].p[1];return baja?null:e.mira}return hypot(a-x,c-z)<.3?null:atan2(a-x,c-z)},
+  paso({x,y,z,dx,dz,recto,toca,i}){if(toca<.05)puesta=false;if(!recto)return null;const b=cerca(x,y,z,i);if(!b){puesta=false;return null}if(b.d>MIRAS.ancho+(RUTA[b.k].suelo&&y<4?6:0)){puesta=false;return null}
+   const[a,c,q]=adelante(b.k,b.t,MIRAS.delante);let g;if(q){/* al pie de una escala: se pone delante y empuja hacia ella */const e=E(RUTA[q].e),baja=RUTA[q].p[1]<RUTA[q-1].p[1],p=baja?e.sale:e.entra,l=hypot(p[0]-x,p[2]-z);g=l>(baja?.55:.38)?atan2(p[0]-x,p[2]-z):e.mira+(baja?Math.PI:0)}else{if(hypot(a-x,c-z)<.12)return null;g=atan2(a-x,c-z)}
+   if(!puesta){if(toca<MIRAS.calma||sin(g)*dx+cos(g)*dz<MIRAS.cara)return null;puesta=true}return g}};return G}
+/** RESBALA: si la pared se come más de la mitad del paso, prueba a los lados y se queda con el que más avanza. libra(x,z) → {x,z}, el sitio ya fuera de la pared. Así una hilera de postes no frena */
+export const resbala=(x0,z0,x,z,dx,dz,L,libra)=>{const c=libra(x,z);if(L<1e-4)return c;const av=c=>(c.x-x0)*dx+(c.z-z0)*dz;let m=av(c),b=c;if(m>L*.55)return c;for(const a of[.35,-.35,.7,-.7,1.05,-1.05]){const s=sin(a),k=cos(a),X=dx*k-dz*s,Z=dx*s+dz*k,q=libra(x0+X*L,z0+Z*L),v=av(q);if(v>m+L*.08){m=v;b=q}}return b};

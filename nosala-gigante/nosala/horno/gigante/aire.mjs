@@ -1,0 +1,10 @@
+// POR DÓNDE NO CABE LA CÁMARA: casillas de 35 cm con pared, suelo o techo del primer gigante. Sale de datos/gigante-obra.bin, lo mismo que se dibuja.
+//   node nosala/horno/gigante/aire.mjs        (después de empaca.mjs)
+import fs from 'fs';import zlib from 'zlib';
+/* el lector es el del dibujo, sacado de su archivo: así no hace falta three para hornear */const fte=fs.readFileSync(new URL('../../gigante/aspecto.js',import.meta.url),'utf8'),a_=fte.indexOf('export async function abre('),{abre}=await import('data:text/javascript,'+encodeURIComponent(fte.slice(a_,fte.indexOf('/** por tipo',a_)))),DA=new URL('../../datos/',import.meta.url),b=fs.readFileSync(new URL('gigante-obra.bin',DA)),{I,G}=await abre(b),{floor,ceil,max,min,hypot}=Math;
+const e=.35,x0=96,y0=-1,z0=236,nx=212,ny=196,nz=184,V=new Uint8Array(Math.ceil(nx*ny*nz/8)),[ox,oy,oz,dx,dy,dz]=I.caja;let c=0;
+for(const t of[0,1,3,4]){const q=G[t];if(!q)continue;const P=i=>[ox+q.w[i*10]/65535*dx,oy+q.w[i*10+1]/65535*dy,oz+q.w[i*10+2]/65535*dz];
+ for(const o of I.tipos[t].tro){if(o[0])continue;for(let i=o[1];i<o[1]+o[2];i+=3){const A=P(q.J[i]),B=P(q.J[i+1]),C=P(q.J[i+2]),u=B.map((v,k)=>v-A[k]),v=C.map((w,k)=>w-A[k]),L=max(hypot(...u),hypot(...v),hypot(...u.map((w,k)=>w-v[k])));
+  /* los palos y las cuerdas no paran la cámara; las tablas anchas, sí */if(t===1){const n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]],a=hypot(...n);if(a/L<.2)continue}
+  const n=ceil(L/.16);for(let j=0;j<=n;j++)for(let k=0;k<=n-j;k++){const s=j/n,r=k/n,x=floor((A[0]+u[0]*s+v[0]*r-x0)/e),y=floor((A[1]+u[1]*s+v[1]*r-y0)/e),z=floor((A[2]+u[2]*s+v[2]*r-z0)/e);if(x<0||y<0||z<0||x>=nx||y>=ny||z>=nz)continue;const m=(y*nz+z)*nx+x;if(!(V[m>>3]>>(m&7)&1)){V[m>>3]|=1<<(m&7);c++}}}}}
+const cab=Buffer.from(JSON.stringify({e,x0,y0,z0,nx,ny,nz})),l=Buffer.alloc(4);l.writeUInt32LE(cab.length);fs.writeFileSync(new URL('gigante-aire.bin',DA),zlib.deflateRawSync(Buffer.concat([l,cab,Buffer.from(V)]),{level:9}));console.log('casillas',c,'KB',(fs.statSync(new URL('gigante-aire.bin',DA)).size/1024).toFixed(0));

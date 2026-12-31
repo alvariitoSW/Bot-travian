@@ -1,0 +1,261 @@
+{
+ "de": "Hilo de las islas, 30/12/2026",
+ "ejes": "coordenadas de la v5, [x,z] en metros; +x norte, +z este; densidad = árboles por 100 m²",
+ "horquilla": {
+  "p": [149,82],
+  "alto": 49.3,
+  "que": "aquí se separan las tres rutas; se ven las tres y la cima. 18 m más abajo, en el pozo, no se ve nada de eso"
+ },
+ "bosques": [
+  {
+   "nombre": "La arboleda del río seco",
+   "poligono": [
+    [212,152],
+    [238,152],
+    [258,141],
+    [274,118],
+    [288,92],
+    [297,66],
+    [284,58],
+    [272,74],
+    [258,96],
+    [244,118],
+    [224,130]
+   ],
+   "especies": {
+    "acacia": 0.55,
+    "taray": 0.4,
+    "seco": 0.05
+   },
+   "arboles": 62,
+   "alto": [4.5,7.5],
+   "separacion": 7,
+   "sotobosque": "hierba corta y seca a la sombra, hojas caídas, taray pegado al cauce; el pasto de plata se queda fuera",
+   "para": "sombra, fresco y ruido de hojas: esconde de los ojos y delata al oído",
+   "area": 2677,
+   "densidad": 1.42
+  },
+  {
+   "nombre": "El sotillo del pie",
+   "poligono": [
+    [270,44],
+    [300,41],
+    [315,25],
+    [308,9],
+    [289,12],
+    [272,27]
+   ],
+   "especies": {
+    "acacia": 0.8,
+    "seco": 0.2
+   },
+   "arboles": 11,
+   "alto": [4.5,6.5],
+   "separacion": 8,
+   "sotobosque": "claro, con bloques caídos de la peña",
+   "para": "el último sitio a cubierto antes de subir",
+   "area": 1049,
+   "densidad": 1.05
+  },
+  {
+   "nombre": "Las higueras del callejón",
+   "poligono": [
+    [170,40],
+    [188,30],
+    [206,22],
+    [201,10],
+    [186,16],
+    [170,27]
+   ],
+   "especies": {
+    "higuera": 1
+   },
+   "arboles": 5,
+   "alto": [3,4.6],
+   "separacion": 9,
+   "sotobosque": "ninguno: raíces por la piedra",
+   "para": "marcan de lejos dónde está la entrada; las raíces son agarres",
+   "area": 479,
+   "densidad": 1.04
+  }
+ ],
+ "sendas": [
+  {
+   "nombre": "La cuesta",
+   "puntos": [
+    [138,98],
+    [143,95],
+    [147,88],
+    [149,82],
+    [164,77],
+    [176,72],
+    [199,58],
+    [222,44],
+    [245,30],
+    [268,16],
+    [286,3],
+    [300,-6]
+   ],
+   "ancho": 1.4,
+   "tipo": "tierra"
+  },
+  {
+   "nombre": "La arboleda del río seco",
+   "puntos": [
+    [138,98],
+    [143,95],
+    [147,88],
+    [149,82],
+    [158,92],
+    [164,106],
+    [170,120],
+    [180,132],
+    [194,140],
+    [210,143],
+    [226,143],
+    [240,140],
+    [252,130],
+    [262,114],
+    [270,98],
+    [277,80],
+    [282,60],
+    [286,40],
+    [292,20],
+    [298,4],
+    [300,-6]
+   ],
+   "ancho": 1.8,
+   "tipo": "bestias"
+  },
+  {
+   "nombre": "El callejón",
+   "puntos": [
+    [138,98],
+    [143,95],
+    [147,88],
+    [149,82],
+    [155,68],
+    [163,52],
+    [172,38],
+    [186,26],
+    [200,18],
+    [214,10],
+    [227,4],
+    [240,-1],
+    [256,-4],
+    [272,-5],
+    [286,-6],
+    [300,-6]
+   ],
+   "ancho": 1.6,
+   "tipo": "piedra"
+  }
+ ],
+ "pasajes": [
+  {
+   "nombre": "El callejón",
+   "eje": [
+    [174,35],
+    [186,26],
+    [200,18],
+    [214,10],
+    [225,5]
+   ],
+   "ancho": 1.8,
+   "angostura": {
+    "en": [200,18],
+    "ancho": 0.9,
+    "largo": 2.5
+   },
+   "alto": [4,7],
+   "techo": false,
+   "techo_tramo": {
+    "de": [194,21.5],
+    "a": [205,15],
+    "que": "una losa caída y la raíz que la sujeta"
+   },
+   "suelo": "cinco escalones gastados de 40 cm; entre ellos, piedra lavada"
+  },
+  {
+   "nombre": "El portillo de la presa",
+   "eje": [
+    [254,150],
+    [262,160],
+    [269,168]
+   ],
+   "ancho": 2.2,
+   "alto": [4,4],
+   "techo": false,
+   "que": "la brecha de la presa rota; ya está en lleno.js. Solo conecta la arboleda con el sur; no hace falta en este tramo"
+  }
+ ],
+ "animales": [
+  {
+   "especie": "ibice",
+   "zona": [292,-14,16],
+   "cuantos": 2,
+   "que_hacen": "comen al pie de la peña; al acercarte suben por la repisa: enseñan por dónde se sube"
+  },
+  {
+   "especie": "gacela",
+   "zona": [256,66,24],
+   "cuantos": 5,
+   "que_hacen": "pastan entre la cuesta y la arboleda; si corres huyen y levantan a los cuervos"
+  },
+  {
+   "especie": "cuervo",
+   "zona": [214,58,8],
+   "cuantos": 3,
+   "que_hacen": "en la frente de la cabeza caída; se van al hacerse de noche"
+  },
+  {
+   "especie": "cuervo",
+   "zona": [331,-31,5],
+   "cuantos": 2,
+   "que_hacen": "dan vueltas sobre la cima desde el principio: allí hay un muerto"
+  },
+  {
+   "especie": "lobo",
+   "zona": [214,10,12],
+   "cuantos": 1,
+   "que_hacen": "solo de noche, dentro del callejón; con fuego se aparta. De día, sus huellas a la entrada"
+  }
+ ],
+ "sin_tocar": [
+  {
+   "que": "la vista de la horquilla a la cima",
+   "de": [149,82],
+   "a": [330,-32],
+   "ancho": 14
+  },
+  {
+   "que": "el pasto entre las tres rutas: ahí es donde el jugador se hace la suya"
+  }
+ ],
+ "construir_despues": [
+  {
+   "que": "cuerda",
+   "de": [318,-16],
+   "a": [318,-26],
+   "alto": 23,
+   "abre": "subir por la cara en vez de por la repisa, y subir la tinaja tirando"
+  },
+  {
+   "que": "losas",
+   "en": [
+    [199,58],
+    [222,44]
+   ],
+   "numero": 6,
+   "abre": "la pedrera de la cuesta deja de resbalar"
+  },
+  {
+   "que": "tronco",
+   "en": [
+    [246,148],
+    [250,154]
+   ],
+   "abre": "cruzar el río cuando corre, las noches de tormenta"
+  }
+ ]
+}

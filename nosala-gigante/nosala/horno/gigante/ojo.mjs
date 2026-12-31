@@ -1,0 +1,17 @@
+// EL OJO, de lejos: junta la malla lejana del taller (ideas/pozo_i) y cuánto cambia el terreno a su alrededor, y escribe datos/gigante-ojo.bin.
+//   node nosala/horno/gigante/ojo.mjs <carpeta osc del taller>
+// Dentro: puntos (3 u16), normal (2 i8 en octaedro), color, rincón, sol del ocaso y tipo; triángulos; y una rejilla de un metro con lo que baja o sube el suelo.
+import fs from 'fs';import zlib from 'zlib';import {pathToFileURL} from 'url';import {abreMundo} from '../../mundo.js';
+const OSC=process.argv[2].replace(/\/?$/,'/'),DA=new URL('../../datos/',import.meta.url),url=f=>pathToFileURL(OSC+f),{L,LJ}=await import(url('ideas/pozo_i/puesto.json.js')),F=await import(url('ideas/pozo_i/forma.js')),{round,min,max,abs,sin,cos,atan2}=Math;
+const lee=n=>{const b=fs.readFileSync(OSC+'bin/'+n+'.bin'),a=b.buffer.slice(b.byteOffset,b.byteOffset+b.length),[c,t]=new Uint32Array(a,0,2);let o=8;const G=k=>{const r=new Float32Array(a,o,c*k);o+=c*k*4;return r};const r={P:G(3),N:G(3),A:G(1),E:G(2),R:G(3)};r.I=new Uint32Array(a,o,t);return r};
+const P=[],N=[],C=[],I=[],PAL=[],T=[],[px,pz]=F.xz(F.UP,0),gp=atan2(F.d[0],F.d[1]);
+for(const o of[...LJ,{n:'i_pozo_i_puerta_lejos',tipo:0,co:[1.5,1.32,1.08],p:[px,F.dro(F.UP),pz,gp]}]){const d=lee(o.n),b=P.length/3,k=PAL.push(o.co)-1,s=o.p?sin(o.p[3]):0,c=o.p?cos(o.p[3]):1,[x0,y0,z0]=o.p||[0,0,0];
+ for(let i=0;i<d.A.length;i++){const q=[d.P[i*3],d.P[i*3+1],d.P[i*3+2]],n=[d.N[i*3],d.N[i*3+1],d.N[i*3+2]];P.push(x0+q[0]*c+q[2]*s,y0+q[1],z0-q[0]*s+q[2]*c);N.push(n[0]*c+n[2]*s,n[1],-n[0]*s+n[2]*c);C.push(k,round(255*min(1,max(0,d.A[i]))),round(255*min(1,max(0,d.E[i*2+1]))),o.tipo)}for(const i of d.I)I.push(i+b)}
+const n=P.length/3,mi=[1e9,1e9,1e9],ma=[-1e9,-1e9,-1e9];for(let i=0;i<n*3;i++){mi[i%3]=min(mi[i%3],P[i]);ma[i%3]=max(ma[i%3],P[i])}
+const q=new Uint16Array(n*3).map((_,i)=>round((P[i]-mi[i%3])/(ma[i%3]-mi[i%3])*65535)),oc=new Uint8Array(n*2);for(let i=0;i<n;i++){let[x,y,z]=N.slice(i*3,i*3+3),l=abs(x)+abs(y)+abs(z)||1;x/=l;y/=l;z/=l;if(z<0)[x,y]=[(1-abs(y))*(x>=0?1:-1),(1-abs(x))*(y>=0?1:-1)];oc[i*2]=round((x*.5+.5)*255);oc[i*2+1]=round((y*.5+.5)*255)}
+// el terreno: lo que hay que sumarle, de un metro en un metro. 220 = nada; cada paso, 20 cm
+const M=await abreMundo({lee:async f=>{const b=fs.readFileSync(new URL(f,DA));return b.buffer.slice(b.byteOffset,b.byteOffset+b.length)},base:'isla',obrero:false}),S={x:-100,z:112,n:208};for(let z=S.z+16;z<S.z+S.n;z+=48)for(let x=S.x+16;x<S.x+S.n;x+=48)await M.espera(x,z,40);
+const h=new Uint8Array(S.n*S.n);let baja=0;for(let j=0;j<S.n;j++)for(let i=0;i<S.n;i++){const x=S.x+i,z=S.z+j,y=M.alt(x,z);let v=F.suelo(x,z,y)-y;const[a,b]=F.uv(x,z),s=F.dentro(a,b);if(s>-4)v-=.9;/* bajo el parpado de piedra, un palmo mas hondo: el terreno de lejos es tosco y asomaria */baja=min(baja,v);h[j*S.n+i]=max(0,min(255,round(v*5)+220))}
+const cab=Buffer.from(JSON.stringify({n,ni:I.length,mi,ma,pal:PAL,S})),pa=Buffer.alloc((4-(cab.length+4)%4)%4,32),l=Buffer.alloc(4);l.writeUInt32LE(cab.length+pa.length);
+const crudo=Buffer.concat([l,cab,pa,Buffer.from(q.buffer),Buffer.from(oc),Buffer.from(C),Buffer.from(new Uint16Array(I).buffer),Buffer.from(h)]);if(n>65535)throw new Error('demasiados puntos');
+fs.writeFileSync(new URL('gigante-ojo.bin',DA),zlib.deflateRawSync(crudo,{level:9}));console.log('puntos',n,'triángulos',I.length/3,'baja',baja.toFixed(1),'KB',(fs.statSync(new URL('gigante-ojo.bin',DA)).size/1024).toFixed(0));

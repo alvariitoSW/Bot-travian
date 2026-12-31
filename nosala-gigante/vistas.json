@@ -1,0 +1,80 @@
+{
+ "despiertas": {
+  "que": "El gigante entero desde la playa",
+  "punto": "despiertas",
+  "espera": 0.1,
+  "camara": [
+   [
+    100,
+    2.2,
+    239
+   ],
+   [
+    127,
+    25.5,
+    281
+   ],
+   64
+  ]
+ },
+ "andamio": {
+  "que": "El andamio de la pierna, desde abajo",
+  "punto": "arena",
+  "camara": [
+   [
+    121,
+    2.4,
+    249
+   ],
+   [
+    134,
+    13,
+    270
+   ],
+   62
+  ]
+ },
+ "rodilla": {
+  "que": "Entre los palos, a la altura de la rodilla",
+  "punto": "descansillo 2"
+ },
+ "cintura": {
+  "que": "La calle de la cintura",
+  "punto": "calle de la cintura"
+ },
+ "cara": {
+  "que": "La torre, junto a la cara",
+  "punto": "torre 3, junto a la cara",
+  "camara": [
+   [
+    149.5,
+    44,
+    281
+   ],
+   [
+    142,
+    46,
+    270
+   ],
+   55
+  ]
+ },
+ "calle": {
+  "que": "La calle de los hombros, por el principio",
+  "punto": "puerta de la calle"
+ },
+ "dedos": {
+  "que": "La calle de los hombros, por el medio",
+  "punto": "calle, los dedos"
+ },
+ "telas": {
+  "que": "Las telas del mirador, de cerca",
+  "punto": "mirador",
+  "espera": 0.3,
+  "giro": 0.6
+ },
+ "mano": {
+  "que": "La mano",
+  "punto": "la mano"
+ }
+}
