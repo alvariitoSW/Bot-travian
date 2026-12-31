@@ -163,7 +163,7 @@ def _():
     # tirar de uno que está en el suelo. El tronco y la cadera son de una persona que levantó a otra (CMU 22_01), que da también a dónde mira él (23_01); de rodillas a de pie, los pies y las manos, a mano. El camino de tus ojos, sacado de la 23_01, va en lid-alza.js: si cambia uno, cambia el otro
     d=5.0;t=np.arange(int(d*30)+1)/30;A,B=entera('22_01'),entera('23_01');PA_,PB=fk(A['D'],A['raiz']),fk(B['D'],B['raiz']);u=n1((PB[60,0]-PA_[70,0])*[1,0,1]);l=np.array([u[2],0,-u[0]])
     # qué segundo de la captura toca en cada segundo del gesto: el tirón, un poco más vivo; el tanteo, más corto
-    q=curva([(0,[1.6]),(.60,[1.75]),(1.05,[2.05]),(1.40,[2.45]),(1.95,[3.0]),(2.35,[3.40]),(2.75,[3.80]),(3.2,[4.2]),(d,[4.35])],t)[:,0];m=lambda x:np.stack([np.interp(q,np.arange(len(x))/30,c) for c in gauss(x,1.5).T],1)
+    q=curva([(0,[1.6]),(.60,[1.75]),(1.05,[2.05]),(1.42,[2.45]),(1.88,[3.0]),(2.25,[3.40]),(2.62,[3.80]),(3.1,[4.2]),(d,[4.35])],t)[:,0];m=lambda x:np.stack([np.interp(q,np.arange(len(x))/30,c) for c in gauss(x,1.5).T],1)
     ade=lambda D,j,e:np.degrees(np.arctan2(D[:,j][:,:,1]@e,D[:,j][:,1,1]))
     tor=m(np.stack([ade(A['D'],3,u),ade(A['D'],3,l)],1));pel=m(np.stack([ade(A['D'],0,u),ade(A['D'],0,l)],1));w=ss_((t-1.15)/.5)*ss_((3.5-t)/.6)
     P0=dict(ROD);P0.update(tor=[-10,66,0],cab=[-2,60,0]);ini=en(0,**P0,**PIE_R)
@@ -171,28 +171,28 @@ def _():
       # se endereza un palmo y asienta el pie de delante; la mano sale a buscarte
       (.42,dict(cad=[.01,.485,-.05],pel=[-10,20,0],tor=[-2,50,0],cab=[-2,56,0],man=[-.24,.50,.50],hoj=[.85,.45,.2],cod=[-.8,-.5,-.3])),
       # te coge: echado sobre ti, el hombro detrás de la mano
-      (.98,dict(cad=[.02,.465,.045],pel=[2,26,0],tor=[16,52,2],cab=[-2,58,0],man=[-.03,.37,.68],hoj=[.75,.62,.2],cod=[-.9,.12,-.1],esc=[.46,.52,.04],nor=[.80,.12,.45],ant=[-.25,-.30,.9])),
+      (.98,dict(cad=[.02,.465,.045],pel=[2,26,0],tor=[16,52,2],cab=[-2,58,0],man=[-.03,.37,.68],hoj=[.75,.62,.2],cod=[-.6,.8,-.1],esc=[.46,.52,.04],nor=[.80,.12,.45],ant=[-.25,-.30,.9])),
       (1.12,dict(man=[-.03,.37,.66])),
-      # tensión: la cadera baja, el brazo se estira, y no pasa nada
-      (1.42,dict(cad=[.01,.435,-.01],pel=[-4,22,0],tor=[10,46,2],cab=[-2,46,0],man=[-.03,.385,.665],esc=[.47,.56,.0])),
-      # y empuja con las piernas
-      (1.75,dict(cad=[-.01,.51,-.06],man=[-.04,.47,.60])),
-      (2.10,dict(cad=[-.03,.665,-.14],pel=[-22,8,0],tor=[-14,18,0],cab=[-2,30,0],man=[-.05,.70,.50],esc=[.50,.88,-.02],nor=[.85,.10,.40],ant=[-.3,.0,.9])),
-      (2.45,dict(cad=[-.03,.80,-.20],pel=[-26,4,0],tor=[-24,4,0],cab=[-2,18,0],man=[-.08,.98,.50])),
-      (2.80,dict(cad=[-.02,.850,-.16],pel=[-20,4,0],tor=[-14,6,0],cab=[-2,12,0],man=[-.10,1.10,.46],esc=[.46,1.0,.10])),
-      (3.02,dict(man=[-.13,1.12,.40])),
+      # tensión: la cadera se va atrás, el brazo se estira, y no pasa nada
+      (1.42,dict(cad=[.01,.425,-.045],pel=[-6,20,0],tor=[8,38,5],cab=[-2,40,3],man=[-.03,.385,.665],esc=[.47,.56,-.03])),
+      # y empuja con las piernas, colgado hacia atrás: el peso es el tuyo
+      (1.68,dict(cad=[-.01,.495,-.12],pel=[-12,10,0],tor=[0,24,9],cab=[-2,32,6],man=[-.04,.47,.60])),
+      (1.98,dict(cad=[-.03,.655,-.20],pel=[-22,2,0],tor=[-14,6,7],cab=[-2,24,4],man=[-.05,.70,.50],esc=[.50,.86,-.08],nor=[.85,.10,.40],ant=[-.3,.0,.9])),
+      (2.26,dict(cad=[-.03,.765,-.235],pel=[-26,-1,0],tor=[-24,-3,2],cab=[-2,14,1],man=[-.08,.90,.50])),
+      (2.60,dict(cad=[-.02,.842,-.19],pel=[-20,2,0],tor=[-16,1,0],cab=[-2,10,0],man=[-.10,1.10,.46],esc=[.46,1.0,.10])),
+      (2.92,dict(cad=[-.02,.852,-.12],man=[-.13,1.12,.40])),
       # te suelta y te coge del hombro
-      (3.25,dict(cad=[-.01,.852,-.05],pel=[-6,3,0],tor=[12,8,0],cab=[0,7,0],man=[-.30,1.33,.38],hoj=[.95,.25,.1],cod=[-.8,-.6,-.1],esc=[.42,1.0,.18],nor=[.72,.1,.7],ant=[-.55,.05,.8])),
-      (3.45,dict(cad=[.0,.855,.02],pel=[0,4,0],tor=[26,12,0],man=[-.27,1.37,.56])),
-      (3.53,dict(man=[-.27,1.335,.58])),(4.05,dict(cad=[.0,.855,.02],tor=[24,12,0],man=[-.27,1.345,.575],cab=[0,8,0])),
-      (4.20,dict(man=[-.28,1.41,.53])),(4.31,dict(man=[-.275,1.335,.575])),(4.42,dict(man=[-.28,1.36,.53])),
-      (4.85,dict(cad=[.0,.86,.0],pel=[-10,2,0],tor=[-4,4,0],cab=[0,6,0],man=[-.34,.94,.20],hoj=[.1,-.2,.97],cod=[-.35,-.5,-.8],esc=[.40,.96,.18]))],
-      ini=ini,pL=[(.08,.40,[.19,.40,8],.05),(2.98,3.26,[.15,.24,6],.05)],pR=[(1.62,1.98,[-.19,-.70,-46],.06),(2.62,3.02,[-.17,-.06,-22],.07)],fin=False)
+      (3.14,dict(cad=[-.01,.852,-.05],pel=[-6,3,0],tor=[12,8,0],cab=[0,7,0],man=[-.36,1.40,.44],hoj=[.95,.25,.1],cod=[-.9,-.5,-.1],esc=[.42,1.0,.18],nor=[.72,.1,.7],ant=[-.55,.05,.8])),
+      (3.32,dict(cad=[.0,.855,.02],pel=[0,4,0],tor=[26,12,0],man=[-.27,1.455,.60])),
+      (3.44,dict(man=[-.255,1.375,.61])),(3.92,dict(cad=[.0,.855,.02],tor=[24,12,0],man=[-.255,1.38,.605],cab=[0,8,0])),
+      (4.06,dict(man=[-.27,1.455,.565])),(4.18,dict(man=[-.255,1.375,.61])),(4.30,dict(man=[-.265,1.40,.57])),
+      (4.75,dict(cad=[.0,.86,.0],pel=[-10,2,0],tor=[-4,4,0],cab=[0,6,0],man=[-.34,.94,.20],hoj=[.1,-.2,.97],cod=[-.35,-.5,-.8],esc=[.40,.96,.18]))],
+      ini=ini,pL=[(.08,.40,[.19,.40,8],.05),(2.88,3.16,[.15,.24,6],.05)],pR=[(1.58,1.92,[-.19,-.70,-46],.06),(2.52,2.90,[-.17,-.06,-22],.07)],fin=False)
     k=lambda x,b:(x-b)*w
     H['tor'][:,1]+=k(tor[:,0],curva([(1.4,[17]),(2.35,[-3]),(3.2,[2])],t)[:,0]);H['tor'][:,2]+=k(tor[:,1],0)*.45;H['pel'][:,1]+=k(pel[:,0],-3)*.7;H['pel'][:,2]+=k(pel[:,1],0)*.3
-    H['tR'][:,0]=curva([(0,[62]),(1.4,[64]),(1.62,[52]),(1.98,[30]),(2.45,[14]),(2.62,[20]),(3.02,[2]),(d,[6])],t)[:,0]
+    H['tR'][:,0]=curva([(0,[62]),(1.4,[64]),(1.58,[52]),(1.92,[30]),(2.35,[14]),(2.52,[20]),(2.90,[2]),(d,[6])],t)[:,0]
     # con los brazos estirados, las dos muñecas caen en la recta que va de su hombro al tuyo: así tiran de verdad y los antebrazos se cruzan como en un apretón de antebrazo
-    import copy;H.terco=.8;H.largo=.995;c=cuerpo_(copy.deepcopy(H));P=fk(c['D'],c['raiz']);oj=ojos();oj=np.stack([np.interp(t,oj[:,0],oj[:,j]) for j in(1,2,3)],1)/1.05;hb=gauss(P[:,12],1.5);tu=oj+[.165,-.265,-.01];v=tu-hb;D_=np.linalg.norm(v,axis=1);L_=np.clip(D_-.41,.36,.522);mu_=hb+v/D_[:,None]*L_[:,None]+n1(v)*.085+np.array([0,-.012,0]);w=(ss_((t-.80)/.25)*ss_((3.12-t)/.22))[:,None];mu_=mu_-c['raiz']*[1,0,1];H['man']=H['man']*(1-w)+mu_*w
+    import copy;H.terco=.8;H.largo=.995;c=cuerpo_(copy.deepcopy(H));P=fk(c['D'],c['raiz']);oj=ojos();oj=np.stack([np.interp(t,oj[:,0],oj[:,j]) for j in(1,2,3)],1)/1.05;hb=gauss(P[:,12],1.5);tu=oj+[.165,-.265,-.01];v=tu-hb;D_=np.linalg.norm(v,axis=1);L_=np.clip(D_-.41,.36,.522);mu_=hb+v/D_[:,None]*L_[:,None]+n1(v)*.085+np.array([0,-.012,0]);w=(ss_((t-.80)/.25)*ss_((3.02-t)/.22))[:,None];mu_=mu_-c['raiz']*[1,0,1];H['man']=H['man']*(1-w)+mu_*w
     menea(H,TREMOR(2),.35);c=cuerpo_(H);c['D_']=D_;return c
 def ojos():
     """el camino de tus ojos, tal como está escrito en lid-alza.js: [s, x, alto, z, …]"""
