@@ -26,6 +26,11 @@ Una escena corta en primera persona: duelo por la rendija del casco, mazazo, neg
 - Un golpe con `sino:'hiere'` ya se está viendo dar: tiene que dar, aunque el otro se aparte un palmo (`filo.js`).
 - El apretón de manos (`AM`, `lid-brazos.js`) se buscó midiendo el contacto dedo a dedo. Si cambia la mano de uno de los dos, hay que medirlo otra vez.
 - La hoja no se hunde en el cuerpo: `roza()` la lleva por encima. Con el puño muy pegado al pecho, la hoja te cruza los ojos.
+- En `ante(delante, lado, …)` el lado **positivo es tu derecha** y el negativo, tu izquierda.
+- El primer enemigo cae sentado (`cae_b`) y el segundo de espaldas (`cae_a`). Los ritmos de cada caída están en `RIT`; no son intercambiables.
+- `lleva()` pone una mano en un sitio del cuerpo con dos huesos. Hay que girar también el brazo sobre su eje, o la corrección de codos lo deshace.
+- Al acabar una fase con guion hay que dejar al hombre donde se le veía (`RA.D`), o salta de sitio.
+- La luz de una cara depende de lo lejos que está de tus ojos (`R.cam_`), no de a quién mira.
 - Cuando el compañero vuelve la cabeza, la mirada da la vuelta a su alrededor. En línea recta le pasa por el pecho y agacha la cara.
 
 **Pruebas:** `test/nosala-filo.test.mjs` (reglas, con jugadores automáticos) y `test/nosala-lid.test.mjs` (la escena entera).

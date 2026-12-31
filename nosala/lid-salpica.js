@@ -127,7 +127,7 @@ export function salpica(M){
    for(let i=floor(12*min(f,2));i--;){const g=random()*6.283,c=cos(g),z=sin(g),h=az(.3,1.1);echa(S,p.x+c*R*1.2,y+.03,p.z+z*R*1.2,c*1.2*h*s,az(.9,2.3)*s,z*1.2*h*s,az(.018,.034)*s,az(1.,1.4),az(.3,.6),1,7,.9,0)}
    for(let i=floor(4*min(f,2));i--;)echa(S,p.x+az(-R,R)*.4,y,p.z+az(-R,R)*.4,az(-.2,.2),az(1.7,2.8)*s,az(-.2,.2),az(.006,.012),az(1.2,2.),4,1,4+floor(az(0,2.99)),.2,0); // el chorro del centro
    guia(null);for(let i=floor(5*min(f,1.6));i--;)suelta(Q,q,.5*s,1.1,.25,R,az(.05,.10)*s,1,az(.35,.7),5,14+floor(az(0,2)),2.6,az(-.6,.6))},   // la nube fina
-  sangre(p,d,f=1){guia(d);const v=1.1+1.3*f;for(let i=floor(15*f+random());i--;)suelta(S,p,v*az(.45,1.5),.42,az(.1,.9),.018,pot(.0018,.0065,1.6),az(1.,1.5),4,2,4+floor(az(0,1.99)),.5);for(let i=floor(2.4*f+random());i--;)suelta(S,p,v*az(.7,1.2),.28,az(.2,.7),.01,az(.008,.015),az(1.3,1.9),az(.16,.32),2,az(0,1)<.5?6:7,.4)},
+  sangre(p,d,f=1){guia(d);const v=1.1+1.3*f;for(let i=floor(22*f+random());i--;)suelta(S,p,v*az(.45,1.5),.42,az(.1,.9),.018,pot(.0024,.0095,1.5),az(1.,1.5),4,2,4+floor(az(0,1.99)),.5);for(let i=floor(4.2*f+random());i--;)suelta(S,p,v*az(.7,1.2),.28,az(.2,.7),.01,az(.013,.026),az(1.3,1.9),az(.16,.32),2,az(0,1)<.5?6:7,.4)},
   chispas(p,d,f=1){guia(d);for(let i=floor(9*f+random());i--;)suelta(S,p,az(1.8,5.5),.75,az(0,1.2),.008,pot(.0022,.0050,2),1,az(.07,.26),3,0,1.8,0)},
   // nace un palmo por delante de la boca y algo más abajo; con poca fuerza, un hilo o nada
   vaho(p,d,f=1){guia(d);const q={x:p.x+dx*.20,y:p.y+dy*.20-.06,z:p.z+dz*.20};for(let i=min(3,floor(3.2*f+random()));i--;)suelta(Q,q,az(.30,.65),.16,-.03,.012,az(.026,.042),1.6,az(.9,1.5),4,14+floor(az(0,2)),2.0,az(-.3,.3))},
