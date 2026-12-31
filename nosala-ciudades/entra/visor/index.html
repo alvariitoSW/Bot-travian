@@ -1,0 +1,13 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><title>Entrar en el Monte Partido</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#17120e;color:#f6efe2;font:17px/1.4 Georgia,"Iowan Old Style","Times New Roman",serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}#d{touch-action:none;outline:0}
+#ba{position:fixed;left:0;right:0;bottom:max(12px,env(safe-area-inset-bottom));display:flex;gap:8px;justify-content:center;padding:0 12px;pointer-events:none}
+button{pointer-events:auto;font:inherit;min-height:48px;padding:0 20px;border:0;border-radius:4px;background:rgba(23,18,14,.78);color:#f6efe2;cursor:pointer}button[aria-pressed=true]{background:#f6efe2;color:#241a12}button:focus-visible{outline:3px solid #ffd36b;outline-offset:2px}
+#av{position:fixed;left:50%;top:max(12px,env(safe-area-inset-top));transform:translateX(-50%);width:max-content;max-width:min(88vw,30em);margin:0;padding:8px 14px;border-radius:4px;background:rgba(23,18,14,.78);text-align:center;transition:opacity .4s;pointer-events:none;text-wrap:balance}#av.no{opacity:0}
+#ma{position:fixed;right:10px;top:max(10px,env(safe-area-inset-top));width:92px;height:92px;padding:0;min-height:0;border-radius:4px;overflow:hidden;background:#241a12 center/cover;box-shadow:0 0 0 2px rgba(246,239,226,.55)}#ma.gr{width:min(88vw,70vh);height:min(88vw,70vh)}#ma canvas{position:absolute}
+@media(max-width:520px){#av{left:12px;transform:none;max-width:calc(100vw - 126px);text-align:left}}[hidden]{display:none!important}
+</style></head><body><canvas id="g"></canvas><canvas id="d" tabindex="0" aria-label="El Monte Partido. Arrastra para mirar, toca el suelo para andar."></canvas>
+<p id="av" role="status">Abriendo el Monte Partido…</p><button id="ma" aria-label="Plano: tócalo para agrandarlo"><canvas id="mc"></canvas></button>
+<div id="ba"><button id="bv" hidden></button><button id="ban" aria-pressed="true">Andar</button><button id="bse" aria-pressed="false">Señalar</button></div>
+<script type="module" src="entra.js"></script></body></html>
