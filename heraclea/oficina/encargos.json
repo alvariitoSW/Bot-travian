@@ -31,10 +31,9 @@
    "id": "antigravity-015",
    "ia": "antigravity",
    "titulo": "El barco, otra vuelta: que el agua parezca agua",
-   "estado": "cola",
-   "turno": 2,
-   "va": "La espuma, el golpe de mar y los remos todavía parecen de papel. Y con el móvil de pie se sale una mano.",
-   "cuando": "2026-12-31T18:27:00Z",
+   "estado": "puesto",
+   "va": "El agua vale y ya está unida al barco del juego. El vídeo con todo junto llega cuando acabe su examen.",
+   "cuando": "2026-12-31T20:11:00Z",
    "rama": "antigravity/barco-agua"
   },
   {
@@ -95,11 +94,11 @@
    "id": "antigravity-013",
    "ia": "antigravity",
    "titulo": "El Monte Partido, segunda vuelta",
-   "estado": "cola",
-   "va": "La primera vuelta no se ha puesto: en tres de seis fotos gustó más la de antes. Los muros rotos parecían toboganes.",
-   "turno": 5,
+   "estado": "entregado",
+   "va": "Ha entregado la segunda vuelta del Monte Partido. La comprueba Claude.",
    "foto": "i-monte-1.jpg",
-   "rama": "antigravity/monte-partido"
+   "rama": "antigravity/monte-partido",
+   "cuando": "2026-12-31T19:46:00Z"
   },
   {
    "id": "antigravity-006",
@@ -201,9 +200,9 @@
    "id": "codex-011",
    "ia": "codex",
    "titulo": "El cocodrilo: la caída y el brazo",
-   "estado": "hace",
-   "va": "Ha abierto su rama a las 18:48. Aún no ha subido nada.",
-   "cuando": "2026-12-31T18:50:00Z",
+   "estado": "entregado",
+   "va": "Ha entregado la caída nueva. La mira a ciegas quien no la ha hecho.",
+   "cuando": "2026-12-31T19:23:41Z",
    "rama": "chatgpt/coco-caida"
   },
   {
