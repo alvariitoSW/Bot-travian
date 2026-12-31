@@ -52,7 +52,7 @@ export async function juega(ctx){const{M,lee,so=null,di=()=>{},vibra=()=>{}}=ctx
  for(const l of S.luces){const q=F.luz(l.n);if(q){q.x=l.x;q.z=l.z}}
  // el trueno llega después que la luz
  const rayo=(g,lejos,f=.9,linea=true)=>{M.rayo({rumbo:g,lejos,f,linea});const u=cl((lejos-120)/420),q=M.flD||W.flD.value;en(.35+lejos/340,()=>son('trueno',{x:C.position.x+q.x*60,y:30,z:C.position.z+q.z*60,vol:lp(1.1,.55,u),tono:lp(1.05,.8,u)}))};
- const hacia=(x,z)=>atan2(x-C.position.x,z-C.position.z),luzEn=n=>{const l=F.luz(n);return l?{x:l.x,y:3,z:l.z}:{}},grito=n=>{const p=luzEn(n);son('cap_grito'+(1+floor(random()*3)),{...p,vol:1,tono:az(.9,1.05)})};
+ const hacia=(x,z)=>atan2(x-C.position.x,z-C.position.z),luzEn=n=>{const l=F.luz(n);return l?{x:l.x,y:3,z:l.z}:{}},grito=n=>{const p=luzEn(n);son('cap_grito'+(1+floor(random()*3)),{...p,vol:.46,tono:az(.9,1.05)})};
  /** dónde se dibujan las rocas: las reglas miden desde el centro del casco; el casco tiene veintiún metros por delante */
  const roca=()=>{const r=S.rocas,t=S.t;let x=r.x,z=r.z-av();if(S.fase==='rocas'){const g=S.rumbo,dx=x-M.deriva.x,dz=z-M.deriva.z,f=dx*sin(g)+dz*cos(g),d=-dx*cos(g)+dz*sin(g),f0=est.fr0??=S.rumbo;des(g,14+f*1.9,min(-9.5,d*1.25-6),p2);x=p2.x;z=p2.z;R.gira=f0+1.15}else if(t>=60){const q=est.quieta||{x:0,z:1};x+=q.x*11.5;z+=q.z*11.5;R.gira=.35}else R.gira=.2+.5*sin(t*.5);return[x,z]};
  // ---- lo que pasa ----
