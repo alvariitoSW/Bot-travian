@@ -1,6 +1,7 @@
 // La cabeza del que mira: dónde están los ojos, cómo cabecean al andar, cómo se sacude con cada golpe, cómo cae y cómo lo levantan. No dibuja: mueve M.cam y deja lo que los brazos necesitan saber.
 //   const W=vista(M);  W.pon(yaw);  cada cuadro: W.paso(dt,J)  (J = {x,z,g,vx,vz,guar})
 //   W.gira(dx,dy)        mirar con el ratón. Peleando, la vista vuelve sola al rival; con W.libre=true gira el cuerpo (W.gir, que recoge quien mande en J.g)
+//   W.sube                los ojos suben tanto (radianes) a buscar una hoja en alto; lo pone la pelea
 //   W.golpe({a,f,sube})  sacudida: a = rumbo de donde viene; f = .3 un roce en el escudo, 1 un golpe al cuerpo, 2,5 a la cabeza
 //   W.rueda(L,{ojo,suave,mira})  la cámara la lleva el guion. L = [[segundo, {alto,pit,rol,yaw,del,lat}, curva], …]; del y lat, metros hacia delante y a la derecha de J según `yaw0`. W.suelta(s) devuelve el mando en s segundos
 import * as T from 'three';import {cl,ss,lp} from './terreno.js';
@@ -31,7 +32,7 @@ export function vista(M){const cam=M.cam,E=new T.Euler(0,0,0,'YXZ'),W={p:new T.V
   const bx=sin(W.fase*.5)*(.013*an+.018*co)+.004*sin(vt*.61)+.003*sin(vt*1.43),by=-abs(cos(W.fase*.5))*(.024*an+.034*co)+re*.007-(W.cojea?max(0,sin(W.fase*.5))*.05*an*W.cojea:0),cy=cos(W.yaw),sy=sin(W.yaw),gu=W.gu=lp(W.gu||0,J.guar?1:0,1-exp(-dt*10));
   // derecha = (−cos yaw, sin yaw) en (x,z); delante = (sin yaw, cos yaw)
   const dx=bx+s[0],dz=s[2];W.p.set(J.x-cy*dx+sy*dz,W.ys+W.alto+by+s[1]-gu*.06,J.z+sy*dx+cy*dz);
-  W.pit=W.ly+.010*re+.004*sin(vt*.83)+s[3]*.5-gu*.02+W.base-.012*an*abs(sin(W.fase*.5));W.rol=sin(W.fase*.5)*.008*an+s[5]*.5+.004*sin(vt*.47)+mr*.07*sin(vt*1.7);
+  W.pit=W.ly+(W.sube||0)+.010*re+.004*sin(vt*.83)+s[3]*.5-gu*.02+W.base-.012*an*abs(sin(W.fase*.5));W.rol=sin(W.fase*.5)*.008*an+s[5]*.5+.004*sin(vt*.47)+mr*.07*sin(vt*1.7);
   E.set(W.pit+mr*.03*sin(vt*1.1+1),W.yaw+W.lx+s[4]*.5+PI+mr*.04*sin(vt*.9),W.rol);W.x=J.x;W.z=J.z;
   if(G){G.t+=dt;lee(G.t);const o=G.o,Y=G.yaw0,yw=Y+C.yaw+W.lx*o.mira,m=mr;
    W.p.set(J.x+sin(Y)*C.del-cos(Y)*C.lat,0,J.z+cos(Y)*C.del+sin(Y)*C.lat);W.p.y=M.alt(W.p.x,W.p.z)+C.alto+re*.008+s[1]*.35;

@@ -61,7 +61,7 @@ ${RU}
 #endif
 vec4 o;void pon(vec3 c,float a){o=vec4(o.rgb*(1.-a)+c*a,1.-(1.-o.a)*(1.-a));}
 float ga(float x){return exp(-x*x);}
-float frente(float x){return .70-.060*x*x-.022*ga(x*2.6);}
+float frente(float x){return .745-.060*x*x-.022*ga(x*2.6);}
 float carr(float y){float k=clamp((.42-y)/1.10,0.,1.);k=k*k*(3.-2.*k);return 1.74-.46*k+.07*smoothstep(-.75,-1.3,y);}
 void main(){o=vec4(0.);vec2 s=(uu*2.-1.)*vec2(uK2.w,1.);vec3 am=ALREDEDOR(5.);float lam=dot(am,vec3(.3,.59,.11));
  // sangre y golpe: entra por los bordes, a coágulos
@@ -77,7 +77,7 @@ void main(){o=vec4(0.);vec2 s=(uu*2.-1.)*vec2(uK2.w,1.);vec3 am=ALREDEDOR(5.);fl
   d+=.012*(rn(p*3.)-.5);vec2 n=normalize(mix(vec2(-sg,sg*0.+dy*.8),vec2(-.25*p.x,-1.),h)*vec2(1.));n=vec2(cz*n.x-sz*n.y,sz*n.x+cz*n.y);
   float bl=mix(.21,.15,h),m=1.-smoothstep(-bl,bl*.85,d);m*=1.-smoothstep(1.35,1.6,-d);
   // por dentro: fieltro sudado y chapa, casi nada de luz; la que entra por el hueco lame el borde
-  float fi=.75+.5*rn(p*vec2(9.,7.));vec3 c=vec3(.0065,.0048,.0036)*fi*(.4+lam)+am*vec3(.050,.036,.024)*exp(min(d,0.)/.13)*fi;
+  float fi=.75+.5*rn(p*vec2(9.,7.));vec3 c=vec3(.0075,.0108,.0175)*fi*(.45+lam)+am*vec3(.046,.036,.027)*exp(min(d,0.)/.13)*fi;/* azul de noche, no un agujero negro: es sombra con cielo dentro */
   c+=am*vec3(.030,.018,.009)*ga((d+.42+.05*sin(ax*5.+p.y*3.))/.07)*(.5+.5*rn(p*2.+9.));
   float al=h>.5?p.x:p.y*1.3+4.*sg,fr=max(-uS.z,0.);float lit=clamp(dot(n,uS.xy)*1.35+.10,0.,1.)*smoothstep(-.1,.5,-uS.z);
   float hi=ga((d+.085)/.050)*(.30+.70*smoothstep(.30,.75,rn(vec2(al*3.1,2.))));
@@ -183,7 +183,7 @@ export function ojo(M,{nivel=2}={}){const{r,e,cam}=M,O={nivel:-1,foco:1.6,hondur
   const ob=O.estela*min(1.6,(1/42)/max(dt,1/240));un.uV.value.set(W*ob,H*ob,al*.045);
   const go=O.casco,sa=1-cl(go);for(let i=GO.length;i--;){const g=GO[i];g.t+=dt;if(O.parpado<.12)g.a-=dt*7;if(g.t>g.d)g.a-=dt*.95;/* aguanta un momento y se escurre a tirones */{const p=max(.12,sin(g.t*2.6+g.k*3-.6));g.v+=(p*(.04+g.r*(g.s?1.9:1.4))*min(1,g.t*1.6)-g.v)*min(1,dt*5);g.y-=g.v*dt}if(g.a<=0||g.y<-1.4)GO.splice(i,1)}
   un.uN.value=GO.length;for(let i=0;i<GO.length;i++){const g=GO[i];un.G.value[i].set(g.x,g.y,g.r,0);un.Ge.value[i].set(g.y0-g.y,g.s,g.k,cl(g.a)*min(1,g.t*20+.3))}
-  un.uK.value.set(h[0]/tf*.8-sa*sa*1.0,h[1]/tf*.8+.0+sa*2.9*sa+sa*.35,h[2]*1.0-.022-sa*1.05,cl(O.blanco));un.uK2.value.set(0,0,tf/.554,W/H);un.uO.value.set(go,cl(O.rojo),cl(O.parpado),cl(O.negro));
+  un.uK.value.set(h[0]/tf*.8-sa*sa*1.0,h[1]/tf*.8+.0+sa*2.9*sa+sa*.35,h[2]*1.0-.022-sa*1.05,cl(O.blanco));un.uK2.value.set(0,0,W<H?min(tf/.554,1.02)/* de pie, la ventana es alta y el borde se comía un quinto por arriba */:tf/.554,W/H);un.uO.value.set(go,cl(O.rojo),cl(O.parpado),cl(O.negro));
   const so=M.sol;if(M.SOL){L.copy(M.SOL).transformDirection(cam.matrixWorldInverse);un.uS.value.copy(L);const c=so?so.intensity:3;un.uSc.value.set(1,.86,.68).multiplyScalar(c/3.4)}
   const S=M.U?.nS?.value,Bn=M.U?.nB?.value;if(S)un.uAm.value.set(S.x+Bn.x,S.y+Bn.y,S.z+Bn.z).multiplyScalar(.42);
   const li2=O.nivel<2,velo=go>0||O.rojo>.002||O.negro>0||O.parpado<.995||GO.length>0,se=dv*(.6+.4*sin(tt*.9+.6))*.012;
