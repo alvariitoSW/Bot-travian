@@ -1,0 +1,11 @@
+<!doctype html><html lang=es><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Los ojos del capitán · banco de pruebas</title>
+<style>html,body{margin:0;background:#070b10;overflow:hidden}canvas{display:block;width:100vw;height:100vh}</style><canvas id=c></canvas>
+<script>addEventListener('error',e=>window.__f=String(e.message));addEventListener('unhandledrejection',e=>window.__f=String(e.reason&&e.reason.stack||e.reason))</script>
+<script type=importmap>{"imports":{"three":"/_g/npm/node_modules/three/build/three.module.js"}}</script>
+<script type=module>
+// Los doce segundos, en bucle. ?mano: no corre sola; A.en(t) la deja en el segundo t · &c= calidad. Necesita three en /_g (fuera del repositorio), como los demás bancos
+import {escena,DURA} from './capitan.js';import {despensa} from './datos.js';
+const q=new URLSearchParams(location.search),lee=despensa(async f=>{const r=await fetch('datos/'+f);if(!r.ok)throw new Error('falta '+f);return r.arrayBuffer()});
+const A=window.A=await escena({canvas:document.getElementById('c'),lee,ancho:innerWidth,alto:innerHeight,calidad:+(q.get('c')||1)});A.M.r.debug.checkShaderErrors=q.has('mano');addEventListener('resize',()=>A.mide(innerWidth,innerHeight));A.ini();
+if(!q.has('mano')){let a=performance.now();const f=b=>{const dt=Math.min(.05,(b-a)/1000)||.016;a=b;A.paso(dt);A.pinta();if(A.t>DURA)A.ini();requestAnimationFrame(f)};requestAnimationFrame(f)}window.listo=1;
+</script></html>
