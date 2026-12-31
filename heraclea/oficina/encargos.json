@@ -1,35 +1,42 @@
 {
- "puesto_al_dia": "2026-12-31T18:02:00Z",
+ "puesto_al_dia": "2026-12-31T18:40:00Z",
  "ias": {
-  "antigravity": "Ha empezado con el barco. Los demás van detrás.",
+  "antigravity": "Está con el sol y el mar de la ciudad. Después, la noche de la lucha y otra vuelta al barco.",
   "codex": "Mira su lista cada hora y sigue sola. No hay que decirle nada."
  },
  "lista": [
   {
+   "id": "antigravity-015",
+   "ia": "antigravity",
+   "titulo": "El barco, otra vuelta: que el agua parezca agua",
+   "estado": "cola",
+   "turno": 2,
+   "va": "La espuma, el golpe de mar y los remos todavía parecen de papel. Y con el móvil de pie se sale una mano.",
+   "cuando": "2026-12-31T18:27:00Z"
+  },
+  {
    "id": "antigravity-012",
    "ia": "antigravity",
    "titulo": "El barco: el agua que choca y el timón",
-   "estado": "hace",
-   "va": "Ya ha cogido el encargo. Todavía no ha entregado nada.",
-   "falta": "Que la proa y los remos levanten espuma, que nada atraviese el agua y que las manos muevan bien el timón.",
-   "cuando": "2026-12-31T16:57:00Z"
+   "estado": "puesto",
+   "va": "Las manos y el timón ya convencen, y el mar ya no entra en el barco. El vídeo nuevo está en la mesa del barco.",
+   "cuando": "2026-12-31T18:27:00Z"
   },
   {
    "id": "antigravity-010",
    "ia": "antigravity",
    "titulo": "El muerto de guardia, que parezca muerto",
-   "estado": "cola",
-   "va": "La cara, la ropa rota y cómo anda. Es la primera pelea con el sistema nuevo.",
-   "turno": 1,
-   "foto": "l-guardia.jpg"
+   "estado": "vuelta",
+   "va": "Ya está puesto en la sala de la lucha. Otra vuelta: los jirones parecen de cartón y la sal, manchas pegadas.",
+   "foto": "l-guardia.jpg",
+   "cuando": "2026-12-31T18:40:00Z"
   },
   {
    "id": "antigravity-014",
    "ia": "antigravity",
    "titulo": "Sol y mar de verdad en la ciudad",
-   "estado": "cola",
-   "turno": 2,
-   "va": "Un mar que se mueve y brilla, sol de tarde con sombras, y el barco del muelle mejor hecho.",
+   "estado": "hace",
+   "va": "Ha cogido el encargo: un mar que se mueve y brilla, sol de tarde con sombras y un barco mejor en el muelle. Todavía no ha entregado nada.",
    "cuando": "2026-12-31T17:45:00Z"
   },
   {
@@ -38,7 +45,7 @@
    "titulo": "La playa de noche de esa pelea",
    "estado": "cola",
    "va": "De espaldas a la luna no se ve nada. Que se vean siempre las manos y la hoja.",
-   "turno": 3
+   "turno": 1
   },
   {
    "id": "antigravity-013",
@@ -46,7 +53,7 @@
    "titulo": "El Monte Partido, segunda vuelta",
    "estado": "cola",
    "va": "La primera vuelta no se ha puesto: en tres de seis fotos gustó más la de antes. Los muros rotos parecían toboganes.",
-   "turno": 4,
+   "turno": 3,
    "foto": "i-monte-1.jpg"
   },
   {
@@ -55,7 +62,7 @@
    "titulo": "Una caída con física, de prueba",
    "estado": "cola",
    "va": "Probar si una herramienta nueva hace que el cuerpo caiga mejor.",
-   "turno": 5
+   "turno": 4
   },
   {
    "id": "antigravity-001",
@@ -63,7 +70,7 @@
    "titulo": "Manos y pies que tocan la pared al escalar",
    "estado": "cola",
    "va": "Que no floten ni se hundan en la roca.",
-   "turno": 6
+   "turno": 5
   },
   {
    "id": "antigravity-007",
@@ -71,7 +78,7 @@
    "titulo": "La capa, enrollada bajo el zurrón",
    "estado": "cola",
    "va": "Como elegiste, enrollada y atada.",
-   "turno": 7
+   "turno": 6
   },
   {
    "id": "antigravity-011",
@@ -79,7 +86,7 @@
    "titulo": "El Cíclope, que gire andando",
    "estado": "cola",
    "va": "Que se mueva en curva y no como un tren.",
-   "turno": 8
+   "turno": 7
   },
   {
    "id": "antigravity-005",
@@ -128,17 +135,17 @@
    "id": "codex-004",
    "ia": "codex",
    "titulo": "El enemigo en guardia, que no sea una estatua",
-   "estado": "cola",
-   "va": "Que respire y mueva hombros y brazos. Hace falta para la pelea del muerto.",
-   "turno": 1
+   "estado": "vuelta",
+   "va": "Ya está puesta en la sala de la lucha. Otra vuelta: las piernas cambian poco y el codo derecho parece partido por detrás.",
+   "cuando": "2026-12-31T18:40:00Z"
   },
   {
    "id": "codex-010",
    "ia": "codex",
    "titulo": "El barco jugable: las reglas del minuto",
-   "estado": "cola",
-   "va": "Dijiste que sí a hacerlo entre las tres IA. ChatGPT escribe las reglas, Antigravity arregla el agua y las manos, y Claude lo junta.",
-   "turno": 2
+   "estado": "hace",
+   "va": "Ha cogido el encargo. Todavía no ha entregado nada.",
+   "cuando": "2026-12-31T18:18:00Z"
   },
   {
    "id": "codex-005",
@@ -146,7 +153,7 @@
    "titulo": "Sonido: contar qué suena y cuándo",
    "estado": "cola",
    "va": "Escuchar por escrito cada ruido y decir cuál sobra.",
-   "turno": 3
+   "turno": 1
   },
   {
    "id": "codex-006",
@@ -154,7 +161,7 @@
    "titulo": "Sonido: buscar ruidos mejores",
    "estado": "cola",
    "va": "Solo sonidos libres.",
-   "turno": 4
+   "turno": 2
   },
   {
    "id": "codex-009",
@@ -162,7 +169,7 @@
    "titulo": "Los rizos del soldado",
    "estado": "cola",
    "va": "Cómo ponerle un pelo que no parezca un casco.",
-   "turno": 5
+   "turno": 3
   },
   {
    "id": "codex-007",
@@ -170,7 +177,7 @@
    "titulo": "Las frases que salen en pantalla",
    "estado": "cola",
    "va": "Que se entiendan a la primera.",
-   "turno": 6
+   "turno": 4
   },
   {
    "id": "codex-001",
@@ -199,6 +206,31 @@
   }
  ],
  "cambios": [
+  {
+   "quien": "Claude",
+   "cuando": "2026-12-31T18:40:00Z",
+   "texto": "Eliges qué IA reparte y cuál descansa. Está arriba, en «Tus pedidos»."
+  },
+  {
+   "quien": "Antigravity y ChatGPT",
+   "cuando": "2026-12-31T18:40:00Z",
+   "texto": "El muerto de guardia, segunda vuelta, con vídeo y en 3D."
+  },
+  {
+   "quien": "Claude",
+   "cuando": "2026-12-31T18:27:00Z",
+   "texto": "Sala nueva: «Tus pedidos». Cada cosa que mandas está en la mesa de quien la tiene, con por dónde va. El botón «Encargos» ahora es ese."
+  },
+  {
+   "quien": "Antigravity",
+   "cuando": "2026-12-31T18:27:00Z",
+   "texto": "El barco tiene vídeo nuevo, con otras manos y otro timón. El agua va a otra vuelta."
+  },
+  {
+   "quien": "Claude",
+   "cuando": "2026-12-31T18:27:00Z",
+   "texto": "HERACLEA pesa la mitad al dibujarse y abre antes."
+  },
   {
    "cuando": "2026-12-31T18:02:00Z",
    "quien": "Claude",
@@ -244,5 +276,9 @@
    "quien": "Claude",
    "texto": "El botón «Manos» en la sala de la caída."
   }
- ]
+ ],
+ "ritmo": "Hoy se recogen cada hora, hasta las 22:41.",
+ "renueva": {
+  "claude": "2027-01-04T14:00:00Z"
+ }
 }

@@ -1,5 +1,5 @@
 {
- "puesto_al_dia": "2026-12-31T17:10",
+ "puesto_al_dia": "2026-12-31T18:40:00Z",
  "mesas": [
   {
    "ia": "claude",
@@ -2344,22 +2344,37 @@
    "lema": "desde los ojos del capitán",
    "titulo": "El barco, desde los ojos del capitán",
    "estado": "nota",
-   "desde": "2026-12-31T02:00",
-   "hace": "Vídeo de 12 segundos con sonido, hecho con el motor del juego: de noche, con temporal, al timón de un barco de 42 m con cuatro hombres por remo.",
-   "falta": "Que se vea el farol, que la proa entre en el agua, caras en la tripulación y medir si marea. Después, hacerlo jugable.",
-   "necesita": "Mira el vídeo, tócalo donde falle o pulsa «Hablar» y cuéntalo.",
+   "desde": "2026-12-31T18:27",
+   "hace": "Las manos y el timón ya convencen. El agua ya no atraviesa el barco, pero las salpicaduras todavía parecen de papel: Antigravity le da otra vuelta.",
+   "falta": "Que la espuma y el golpe de mar parezcan agua, y que con el móvil de pie no se salga la mano. Después, hacerlo jugable.",
+   "necesita": "Mira el vídeo nuevo. El de antes es el siguiente. Si ves algo más, para el vídeo, tócalo y dilo.",
    "clase": "barco",
    "sala": "Astillero",
    "oficio": "Barco del capitán y mar de noche (s. IV a. C.). Primera persona del capitán, noche cerrada con antorchas de otras naves y rayos que enseñan rocas. Siempre acaba en naufragio. Topes: 350.000 triángulos y 60 llamadas de dibujo (hoy 220.733 y 32) en Intel HD 620 y móvil. Sin botones ni textos en pantalla. Voces solo en español de España.",
    "medios": [
     {
+     "video": "b-barco-012.mp4",
+     "foto": "b-barco-012.jpg",
+     "sonido": true,
+     "pie": "El nuevo · agua, manos y timón, por Antigravity",
+     "cambio": {
+      "id": "barco-video-2",
+      "titulo": "El barco, segunda versión (12 s)",
+      "antes": "El agua atravesaba el barco y las manos no agarraban el timón.",
+      "ahora": "Los brazos doblan y agarran la vara, el timón da un tirón con el golpe y el mar no entra en el casco.",
+      "medido": "Las salpicaduras todavía parecen de papel. 227.993 triángulos y 31 llamadas. Sin probar en aparatos reales.",
+      "estado": "nota",
+      "tareas": []
+     }
+    },
+    {
      "video": "barco/video.mp4",
      "foto": "barco/portada.jpg",
      "sonido": true,
-     "pie": "Vídeo de 12 s con sonido · pulsa «Hablar 30 s» mientras rueda para dictar cambios",
+     "pie": "El de antes · el que comentaste a las 16:42",
      "cambio": {
       "id": "barco-video",
-      "titulo": "Vídeo completo del barco (12 s)",
+      "titulo": "El vídeo de antes (12 s)",
       "antes": "«Un minuto al timón», en tercera persona con barco pequeño (un 3 del usuario).",
       "ahora": "Primera persona del capitán de noche, barco de 42 m, 4 hombres por remo, 7 luces de otros barcos y una que se hunde con grito. Todavía no se juega.",
       "medido": "Usuario: «Está guay, pero tengo mejoras». 220.733 triángulos y 32 llamadas de dibujo. Sin examen a ciegas ni prueba de mareo todavía.",
@@ -2532,18 +2547,32 @@
    "color": "#c0573f",
    "trabajo": "La lucha",
    "lema": "desde los ojos del soldado",
-   "titulo": "El muerto de guardia y la lid",
+   "titulo": "El muerto de guardia, segunda vuelta",
    "estado": "nota",
-   "desde": "2026-12-31T15:31",
+   "desde": "2026-12-31T18:40",
    "sala": "Lucha y armas",
-   "hace": "El muerto de guardia, en borrador. Aquí se pule: para el vídeo, toca el brazo y di cómo lo quieres.",
-   "falta": "Que lleguen el muerto y la noche, de Antigravity, y la guardia, de ChatGPT. Después se junta y se juega.",
+   "hace": "El muerto y su guardia, nuevos y juntos. Va por la segunda vuelta: 6,0 a ciegas contra 5,3 el de antes.",
+   "falta": "Que se vea de noche, que es lo que más pesa. Después, los jirones, la sal y el codo.",
    "necesita": "Para el vídeo donde falle, o ábrelo en 3D, toca la parte del cuerpo y di cómo la quieres. Va a quien hace esa parte.",
    "medios": [
     {
+     "video": "l-guardia-2.mp4",
+     "foto": "l-guardia-2.jpg",
+     "pie": "El nuevo · segunda vuelta, sin sonido",
+     "cambio": {
+      "id": "l-guardia-2",
+      "titulo": "El muerto de guardia, segunda vuelta",
+      "antes": "Parecía vivo, sangraba rojo y estaba quieto de cintura para arriba.",
+      "ahora": "Cuerpo nuevo de Antigravity y guardia nueva de ChatGPT, ya juntos. Mejora, pero no está terminado.",
+      "medido": "A ciegas: 6,0 el nuevo y 5,3 el de antes. Falla: al caer se funde con la noche, los jirones parecen de cartón, la sal parece manchas pegadas, y por detrás el codo derecho parece partido.",
+      "estado": "nota",
+      "tareas": []
+     }
+    },
+    {
      "video": "l-guardia.mp4",
      "foto": "l-guardia.jpg",
-     "pie": "El muerto de guardia, borrador, sin sonido",
+     "pie": "El de antes, borrador, sin sonido",
      "cambio": {
       "id": "l-guardia",
       "titulo": "El muerto de guardia",
