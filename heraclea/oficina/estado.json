@@ -811,17 +811,344 @@
   },
   {
    "id": "isla",
+   "clase": "sitio",
    "ia": "claude",
    "color": "#b79ad0",
    "trabajo": "La isla",
    "lema": "poblados y ciudades",
    "titulo": "Tres poblados y tres ciudades viejas",
    "estado": "nota",
-   "desde": "2026-12-31T13:17:00Z",
-   "hace": "Los tres poblados que te gustaron ya tienen su sitio en la isla. Las tres ciudades viejas se están rehaciendo como ruinas.",
+   "desde": "2026-12-31T14:26:00Z",
+   "hace": "Los tres poblados que te gustaron ya tienen su sitio en la isla. Las tres ciudades viejas ya tienen muestra, y ahora toca pulirlas.",
    "falta": "Que juegues el primer gigante. Que veas la muestra de las ciudades y digas si alargamos la isla. Hacer enteras las tres ciudades, unos 5 M, solo con tu sí. Poder andar por el Ojo y por la Cara.",
-   "necesita": "Mira cada sitio, toca la foto donde cambiarías algo y dilo.",
+   "necesita": "Toca la foto donde cambiarías algo, di qué y elige quién lo hace: Antigravity o ChatGPT.",
    "medios": [
+    {
+     "foto": "m-g2.jpg",
+     "pie": "La plaza",
+     "cambio": {
+      "id": "m-monte",
+      "titulo": "El Monte Partido",
+      "antes": "",
+      "ahora": "Es la ciudad griega del sur, partida por la mitad. Le has puesto un 7,25 a la muestra.",
+      "medido": "",
+      "estado": "a medias",
+      "tareas": [
+       {
+        "texto": "Que las casas rotas no se repitan tanto"
+       },
+       {
+        "texto": "Que se note que aquí vivió gente"
+       }
+      ]
+     }
+    },
+    {
+     "foto": "m-g1.jpg",
+     "pie": "La calle",
+     "cambio": {
+      "id": "m-monte",
+      "titulo": "El Monte Partido",
+      "antes": "",
+      "ahora": "Es la ciudad griega del sur, partida por la mitad. Le has puesto un 7,25 a la muestra.",
+      "medido": "",
+      "estado": "a medias",
+      "tareas": [
+       {
+        "texto": "Que las casas rotas no se repitan tanto"
+       },
+       {
+        "texto": "Que se note que aquí vivió gente"
+       }
+      ]
+     }
+    },
+    {
+     "foto": "m-g4.jpg",
+     "pie": "La viña",
+     "cambio": {
+      "id": "m-monte",
+      "titulo": "El Monte Partido",
+      "antes": "",
+      "ahora": "Es la ciudad griega del sur, partida por la mitad. Le has puesto un 7,25 a la muestra.",
+      "medido": "",
+      "estado": "a medias",
+      "tareas": [
+       {
+        "texto": "Que las casas rotas no se repitan tanto"
+       },
+       {
+        "texto": "Que se note que aquí vivió gente"
+       }
+      ]
+     }
+    },
+    {
+     "foto": "m-g3.jpg",
+     "pie": "El olivar",
+     "cambio": {
+      "id": "m-monte",
+      "titulo": "El Monte Partido",
+      "antes": "",
+      "ahora": "Es la ciudad griega del sur, partida por la mitad. Le has puesto un 7,25 a la muestra.",
+      "medido": "",
+      "estado": "a medias",
+      "tareas": [
+       {
+        "texto": "Que las casas rotas no se repitan tanto"
+       },
+       {
+        "texto": "Que se note que aquí vivió gente"
+       }
+      ]
+     }
+    },
+    {
+     "foto": "m-pena.jpg",
+     "pie": "Desde la peña",
+     "cambio": {
+      "id": "m-monte",
+      "titulo": "El Monte Partido",
+      "antes": "",
+      "ahora": "Es la ciudad griega del sur, partida por la mitad. Le has puesto un 7,25 a la muestra.",
+      "medido": "",
+      "estado": "a medias",
+      "tareas": [
+       {
+        "texto": "Que las casas rotas no se repitan tanto"
+       },
+       {
+        "texto": "Que se note que aquí vivió gente"
+       }
+      ]
+     }
+    },
+    {
+     "foto": "m-c1.jpg",
+     "pie": "Entera",
+     "cambio": {
+      "id": "m-columna",
+      "titulo": "La columna de la esfinge",
+      "antes": "",
+      "ahora": "Es el monumento del Monte Partido. Se sube por fuera y desde arriba se ve toda la isla.",
+      "medido": "",
+      "estado": "a medias",
+      "tareas": [
+       {
+        "texto": "Que los otros dos monumentos se vean mejor desde arriba"
+       }
+      ]
+     }
+    },
+    {
+     "foto": "m-c2.jpg",
+     "pie": "A media subida",
+     "cambio": {
+      "id": "m-columna",
+      "titulo": "La columna de la esfinge",
+      "antes": "",
+      "ahora": "Es el monumento del Monte Partido. Se sube por fuera y desde arriba se ve toda la isla.",
+      "medido": "",
+      "estado": "a medias",
+      "tareas": [
+       {
+        "texto": "Que los otros dos monumentos se vean mejor desde arriba"
+       }
+      ]
+     }
+    },
+    {
+     "foto": "m-c3.jpg",
+     "pie": "Desde arriba",
+     "cambio": {
+      "id": "m-columna",
+      "titulo": "La columna de la esfinge",
+      "antes": "",
+      "ahora": "Es el monumento del Monte Partido. Se sube por fuera y desde arriba se ve toda la isla.",
+      "medido": "",
+      "estado": "a medias",
+      "tareas": [
+       {
+        "texto": "Que los otros dos monumentos se vean mejor desde arriba"
+       }
+      ]
+     }
+    },
+    {
+     "foto": "m-i4.jpg",
+     "pie": "El ojo y la fuente",
+     "cambio": {
+      "id": "m-hoja",
+      "titulo": "La Hoja de Agua",
+      "antes": "",
+      "ahora": "Es la ciudad de la India, con canales como los nervios de una hoja.",
+      "medido": "",
+      "estado": "a medias",
+      "tareas": [
+       {
+        "texto": "Que las casas rotas no se repitan tanto"
+       }
+      ]
+     }
+    },
+    {
+     "foto": "m-i5.jpg",
+     "pie": "Entera",
+     "cambio": {
+      "id": "m-hoja",
+      "titulo": "La Hoja de Agua",
+      "antes": "",
+      "ahora": "Es la ciudad de la India, con canales como los nervios de una hoja.",
+      "medido": "",
+      "estado": "a medias",
+      "tareas": [
+       {
+        "texto": "Que las casas rotas no se repitan tanto"
+       }
+      ]
+     }
+    },
+    {
+     "foto": "m-i7.jpg",
+     "pie": "Los saltos de agua",
+     "cambio": {
+      "id": "m-hoja",
+      "titulo": "La Hoja de Agua",
+      "antes": "",
+      "ahora": "Es la ciudad de la India, con canales como los nervios de una hoja.",
+      "medido": "",
+      "estado": "a medias",
+      "tareas": [
+       {
+        "texto": "Que las casas rotas no se repitan tanto"
+       }
+      ]
+     }
+    },
+    {
+     "foto": "m-i6.jpg",
+     "pie": "La fuente de los elefantes",
+     "cambio": {
+      "id": "m-hoja",
+      "titulo": "La Hoja de Agua",
+      "antes": "",
+      "ahora": "Es la ciudad de la India, con canales como los nervios de una hoja.",
+      "medido": "",
+      "estado": "a medias",
+      "tareas": [
+       {
+        "texto": "Que las casas rotas no se repitan tanto"
+       }
+      ]
+     }
+    },
+    {
+     "foto": "m-i3.jpg",
+     "pie": "Los arrozales",
+     "cambio": {
+      "id": "m-hoja",
+      "titulo": "La Hoja de Agua",
+      "antes": "",
+      "ahora": "Es la ciudad de la India, con canales como los nervios de una hoja.",
+      "medido": "",
+      "estado": "a medias",
+      "tareas": [
+       {
+        "texto": "Que las casas rotas no se repitan tanto"
+       }
+      ]
+     }
+    },
+    {
+     "foto": "m-t1.jpg",
+     "pie": "Entera",
+     "cambio": {
+      "id": "m-puerta",
+      "titulo": "La puerta de agua",
+      "antes": "",
+      "ahora": "Es el monumento de la Hoja de Agua. El agua cae desde la primera viga.",
+      "medido": "",
+      "estado": "a medias",
+      "tareas": []
+     }
+    },
+    {
+     "foto": "m-t2.jpg",
+     "pie": "Dentro del ojo",
+     "cambio": {
+      "id": "m-puerta",
+      "titulo": "La puerta de agua",
+      "antes": "",
+      "ahora": "Es el monumento de la Hoja de Agua. El agua cae desde la primera viga.",
+      "medido": "",
+      "estado": "a medias",
+      "tareas": []
+     }
+    },
+    {
+     "foto": "m-m1.jpg",
+     "pie": "El mausoleo",
+     "cambio": {
+      "id": "m-familias",
+      "titulo": "Las Cinco Familias",
+      "antes": "",
+      "ahora": "Es la otra ciudad griega, con el mausoleo en medio. Sus casas son provisionales: falta hacerlas.",
+      "medido": "",
+      "estado": "a medias",
+      "tareas": [
+       {
+        "texto": "Hacer sus casas de verdad, una familia distinta de otra"
+       }
+      ]
+     }
+    },
+    {
+     "foto": "m-m2.jpg",
+     "pie": "A contraluz",
+     "cambio": {
+      "id": "m-familias",
+      "titulo": "Las Cinco Familias",
+      "antes": "",
+      "ahora": "Es la otra ciudad griega, con el mausoleo en medio. Sus casas son provisionales: falta hacerlas.",
+      "medido": "",
+      "estado": "a medias",
+      "tareas": [
+       {
+        "texto": "Hacer sus casas de verdad, una familia distinta de otra"
+       }
+      ]
+     }
+    },
+    {
+     "foto": "m-m3.jpg",
+     "pie": "El carro de arriba",
+     "cambio": {
+      "id": "m-familias",
+      "titulo": "Las Cinco Familias",
+      "antes": "",
+      "ahora": "Es la otra ciudad griega, con el mausoleo en medio. Sus casas son provisionales: falta hacerlas.",
+      "medido": "",
+      "estado": "a medias",
+      "tareas": [
+       {
+        "texto": "Hacer sus casas de verdad, una familia distinta de otra"
+       }
+      ]
+     }
+    },
+    {
+     "foto": "m-mapa.jpg",
+     "pie": "La isla entera",
+     "cambio": {
+      "id": "m-mapa",
+      "titulo": "El mapa de la isla",
+      "antes": "",
+      "ahora": "Las tres ciudades en su sitio. Todo lo que hay al norte de la bahía es tierra nueva.",
+      "medido": "",
+      "estado": "a medias",
+      "tareas": []
+     }
+    },
     {
      "foto": "i-gigantes-1.jpg",
      "pie": "Desde la arena, al despertar",
@@ -1586,7 +1913,7 @@
      }
     },
     {
-     "foto": "i-gigantes-1.jpg",
+     "foto": "m-g2.jpg",
      "pie": "Aún no hay foto de esto",
      "cambio": {
       "id": "p-varadero",
@@ -1605,7 +1932,7 @@
      }
     },
     {
-     "foto": "i-gigantes-1.jpg",
+     "foto": "m-g2.jpg",
      "pie": "Aún no hay foto de esto",
      "cambio": {
       "id": "p-acueducto",
@@ -1624,7 +1951,7 @@
      }
     },
     {
-     "foto": "i-gigantes-1.jpg",
+     "foto": "m-g2.jpg",
      "pie": "Aún no hay foto de esto",
      "cambio": {
       "id": "p-cercado",
@@ -1637,7 +1964,7 @@
      }
     },
     {
-     "foto": "i-gigantes-1.jpg",
+     "foto": "m-g2.jpg",
      "pie": "Aún no hay foto de esto",
      "cambio": {
       "id": "p-vacias",
@@ -1714,8 +2041,433 @@
      }
     }
    ],
-   "clase": "sitio",
-   "oficio": "Diseño de sitios. Lo primero es lo más alto; la silueta se lee de lejos y de cerca hay cosas que contar. Ciudades irregulares, sin cuadrícula, ruinas del siglo IV antes de Cristo, campos olvidados con sentido. Planta en gris y paseo a pie antes que texturas. Fallos típicos: casas iguales, musgo en todas partes, bonito desde arriba y vacío a pie. Menos de 350.000 triángulos a la vista."
+   "oficio": "Diseño de sitios. Lo primero es lo más alto; la silueta se lee de lejos y de cerca hay cosas que contar. Ciudades irregulares, sin cuadrícula, ruinas del siglo IV antes de Cristo, campos olvidados con sentido. Planta en gris y paseo a pie antes que texturas. Fallos típicos: casas iguales, musgo en todas partes, bonito desde arriba y vacío a pie. Menos de 350.000 triángulos a la vista.",
+   "gente": [
+    {
+     "id": "ictino",
+     "quien": "Ictino",
+     "oficio": "Junta el gigante",
+     "ia": "claude",
+     "skill": "Reglas para juntar piezas en el juego",
+     "estado": "hecho",
+     "desde": "2026-12-31T13:55:00Z",
+     "hace": "Un robot recorre el capítulo entero y las comprobaciones pasan.",
+     "encargo": "Unió el camino, las escalas, la pintura y el capítulo del primer gigante en una página que se juega.",
+     "hecho": [
+      {
+       "cuando": "2026-12-31T11:39:00Z",
+       "texto": "Empieza."
+      },
+      {
+       "cuando": "2026-12-31T13:55:00Z",
+       "texto": "Entrega."
+      }
+     ],
+     "probado": [
+      "Un robot recorre el capítulo entero y las comprobaciones pasan."
+     ],
+     "llamo": [],
+     "falta": "",
+     "gasto": "",
+     "prueba": {
+      "foto": "i-gigantes-1.jpg",
+      "pie": "El primer gigante, desde la arena"
+     }
+    },
+    {
+     "id": "calicrates",
+     "quien": "Calícrates",
+     "oficio": "Ruinas griegas",
+     "ia": "claude",
+     "skill": "Hoja de historia: ruinas del siglo IV antes de Cristo",
+     "estado": "hecho",
+     "desde": "2026-12-31T14:09:00Z",
+     "hace": "Rehízo muros y viña, y añadió una fuente y un barrio azul. Nadie ha vuelto a puntuarlo.",
+     "encargo": "Arregló la ciudad griega: placas sueltas, muros rotos todos iguales y la viña.",
+     "hecho": [
+      {
+       "cuando": "2026-12-31T13:17:00Z",
+       "texto": "Empieza."
+      },
+      {
+       "cuando": "2026-12-31T14:09:00Z",
+       "texto": "Entrega."
+      }
+     ],
+     "probado": [
+      "Rehízo muros y viña, y añadió una fuente y un barrio azul. Nadie ha vuelto a puntuarlo."
+     ],
+     "llamo": [],
+     "falta": "",
+     "gasto": "",
+     "prueba": {
+      "foto": "i-monte-2.jpg",
+      "pie": "Su ciudad, en el boceto que ya viste"
+     }
+    },
+    {
+     "id": "vasu",
+     "quien": "Vasu",
+     "oficio": "Ruinas de la India",
+     "ia": "claude",
+     "skill": "Hoja de historia: ruinas del siglo IV antes de Cristo",
+     "estado": "hecho",
+     "desde": "2026-12-31T14:04:00Z",
+     "hace": "De lejos ya se ven los colores y el agua cae a chorros. Nadie ha vuelto a puntuarlo.",
+     "encargo": "Arregló la ciudad india: de lejos quedó marrón, y el agua parece una persiana.",
+     "hecho": [
+      {
+       "cuando": "2026-12-31T13:17:00Z",
+       "texto": "Empieza."
+      },
+      {
+       "cuando": "2026-12-31T14:04:00Z",
+       "texto": "Entrega."
+      }
+     ],
+     "probado": [
+      "De lejos ya se ven los colores y el agua cae a chorros. Nadie ha vuelto a puntuarlo."
+     ],
+     "llamo": [],
+     "falta": "",
+     "gasto": "",
+     "prueba": {
+      "foto": "i-hoja-2.jpg",
+      "pie": "Su ciudad, en el boceto que ya viste"
+     }
+    },
+    {
+     "id": "fidias",
+     "quien": "Fidias",
+     "oficio": "Monumentos",
+     "ia": "claude",
+     "skill": "Guía de arte de la isla",
+     "estado": "hecho",
+     "desde": "2026-12-31T14:26:00Z",
+     "hace": "Los tres miden unos 45 metros y se suben. Falta construir la tercera ciudad alrededor del suyo.",
+     "encargo": "Arregló los caballos del mausoleo y metió cada monumento dentro de su ciudad.",
+     "hecho": [
+      {
+       "cuando": "2026-12-31T13:17:00Z",
+       "texto": "Empieza."
+      },
+      {
+       "cuando": "2026-12-31T14:26:00Z",
+       "texto": "Entrega."
+      }
+     ],
+     "probado": [
+      "Los tres miden unos 45 metros y se suben. Falta construir la tercera ciudad alrededor del suyo."
+     ],
+     "llamo": [],
+     "falta": "",
+     "gasto": "",
+     "prueba": {
+      "foto": "i-monte-1.jpg",
+      "pie": "La ciudad donde va uno de los suyos, en el boceto"
+     }
+    },
+    {
+     "id": "zoilo",
+     "quien": "Zoilo",
+     "oficio": "Examen de arte",
+     "ia": "claude",
+     "skill": "Examen de arte",
+     "estado": "hecho",
+     "desde": "2026-12-31T13:17:00Z",
+     "hace": "«La plaza griega ya es una ruina antigua de verdad. De la tercera ciudad falta casi todo por enseñar».",
+     "encargo": "Miró todas las fotos sin haber construido nada y puso notas y arreglos.",
+     "hecho": [
+      {
+       "cuando": "2026-12-31T13:13:00Z",
+       "texto": "Empieza."
+      },
+      {
+       "cuando": "2026-12-31T13:17:00Z",
+       "texto": "Entrega."
+      }
+     ],
+     "probado": [
+      "«La plaza griega ya es una ruina antigua de verdad. De la tercera ciudad falta casi todo por enseñar»."
+     ],
+     "llamo": [],
+     "falta": "",
+     "gasto": "",
+     "prueba": {
+      "foto": "i-familias-1.jpg",
+      "pie": "Una de las ciudades que miró, en el boceto"
+     }
+    },
+    {
+     "id": "hipodamo",
+     "quien": "Hipódamo",
+     "oficio": "Planos",
+     "ia": "claude",
+     "skill": "Guía de arte de la isla",
+     "estado": "hecho",
+     "desde": "2026-12-31T12:02:00Z",
+     "hace": "Enteras no caben. Propone alargar la isla hacia el norte, casi al doble. Lo decides tú al ver el mapa.",
+     "encargo": "Buscó sitio para las tres ciudades.",
+     "hecho": [
+      {
+       "cuando": "2026-12-31T11:42:00Z",
+       "texto": "Empieza."
+      },
+      {
+       "cuando": "2026-12-31T12:02:00Z",
+       "texto": "Entrega."
+      }
+     ],
+     "probado": [
+      "Enteras no caben. Propone alargar la isla hacia el norte, casi al doble. Lo decides tú al ver el mapa."
+     ],
+     "llamo": [],
+     "falta": "",
+     "gasto": "",
+     "prueba": {
+      "foto": "i-ojo-1.jpg",
+      "pie": "El Ojo, uno de los sitios que ya tienen lugar"
+     }
+    },
+    {
+     "id": "eforo",
+     "quien": "Éforo",
+     "oficio": "Historia",
+     "ia": "claude",
+     "skill": "Historia",
+     "estado": "hecho",
+     "desde": "2026-12-31T11:49:00Z",
+     "hace": "Teja en las casas griegas y azotea plana en las indias: antes estaba al revés.",
+     "encargo": "Dijo qué es de la época y qué no.",
+     "hecho": [
+      {
+       "cuando": "2026-12-31T11:42:00Z",
+       "texto": "Empieza."
+      },
+      {
+       "cuando": "2026-12-31T11:49:00Z",
+       "texto": "Entrega."
+      }
+     ],
+     "probado": [
+      "Teja en las casas griegas y azotea plana en las indias: antes estaba al revés."
+     ],
+     "llamo": [],
+     "falta": "",
+     "gasto": "",
+     "prueba": {
+      "foto": "i-hoja-1.jpg",
+      "pie": "La ciudad de la India, en el boceto"
+     }
+    },
+    {
+     "id": "tu-isla",
+     "quien": "Tu mesa",
+     "oficio": "Lo que has pedido en esta sala",
+     "ia": "claude",
+     "mia": true,
+     "mesa": "isla",
+     "skill": "",
+     "estado": "parado",
+     "desde": "",
+     "hace": "Aquí se junta todo lo que pides en esta sala, con quién lo tiene y desde cuándo.",
+     "encargo": "",
+     "hecho": [],
+     "probado": [],
+     "llamo": [],
+     "falta": "",
+     "gasto": ""
+    }
+   ]
+  },
+  {
+   "id": "barco",
+   "ia": "claude",
+   "color": "#3f7f9e",
+   "trabajo": "El barco",
+   "lema": "desde los ojos del capitán",
+   "titulo": "El barco, desde los ojos del capitán",
+   "estado": "nota",
+   "desde": "2026-12-31T02:00",
+   "hace": "Vídeo de 12 segundos con sonido, hecho con el motor del juego: de noche, con temporal, al timón de un barco de 42 m con cuatro hombres por remo.",
+   "falta": "Que se vea el farol, que la proa entre en el agua, caras en la tripulación y medir si marea. Después, hacerlo jugable.",
+   "necesita": "Mira el vídeo, tócalo donde falle o pulsa «Hablar» y cuéntalo.",
+   "clase": "barco",
+   "sala": "Astillero",
+   "oficio": "Barco del capitán y mar de noche (s. IV a. C.). Primera persona del capitán, noche cerrada con antorchas de otras naves y rayos que enseñan rocas. Siempre acaba en naufragio. Topes: 350.000 triángulos y 60 llamadas de dibujo (hoy 220.733 y 32) en Intel HD 620 y móvil. Sin botones ni textos en pantalla. Voces solo en español de España.",
+   "medios": [
+    {
+     "video": "barco/video.mp4",
+     "foto": "barco/portada.jpg",
+     "sonido": true,
+     "pie": "Vídeo de 12 s con sonido · pulsa «Hablar 30 s» mientras rueda para dictar cambios",
+     "cambio": {
+      "id": "barco-video",
+      "titulo": "Vídeo completo del barco (12 s)",
+      "antes": "«Un minuto al timón», en tercera persona con barco pequeño (un 3 del usuario).",
+      "ahora": "Primera persona del capitán de noche, barco de 42 m, 4 hombres por remo, 7 luces de otros barcos y una que se hunde con grito. Todavía no se juega.",
+      "medido": "Usuario: «Está guay, pero tengo mejoras». 220.733 triángulos y 32 llamadas de dibujo. Sin examen a ciegas ni prueba de mareo todavía.",
+      "estado": "nota",
+      "tareas": [
+       {
+        "texto": "Enseñar el farol del capitán en el cuadro, no solo su luz desde la izquierda",
+        "tamano": "poco",
+        "mejor_para": "claude"
+       },
+       {
+        "texto": "Bajar la proa más de un metro para que rompa de verdad el agua",
+        "tamano": "poco",
+        "mejor_para": "claude"
+       },
+       {
+        "texto": "Medir si el balanceo de cámara marea en móvil y en portátil",
+        "tamano": "poco",
+        "mejor_para": "antigravity"
+       }
+      ]
+     }
+    },
+    {
+     "foto": "barco/01-segundo-0-siete-luces.jpg",
+     "pie": "Segundo 0 · Siete luces en la oscuridad, cada una un barco",
+     "cambio": {
+      "id": "barco-s0",
+      "titulo": "0 s · Oscuridad, farol y siete luces",
+      "antes": "",
+      "ahora": "Se ven siete antorchas de la flota en la noche y la luz del farol del capitán entra por la izquierda, pero el farol no sale en pantalla.",
+      "medido": "Pendiente: confirmar si la oscuridad da miedo o molesta, y si el farol debe asomar en el borde.",
+      "estado": "nota",
+      "tareas": [
+       {
+        "texto": "Colocar el farol visible a la izquierda sin tapar el horizonte",
+        "tamano": "poco",
+        "mejor_para": "claude"
+       }
+      ]
+     }
+    },
+    {
+     "foto": "barco/02-segundo-2-primer-rayo-las-rocas.jpg",
+     "pie": "Segundo 2 · Primer rayo: rocas a la izquierda del mástil",
+     "cambio": {
+      "id": "barco-s2",
+      "titulo": "2 s · Primer rayo y rocas a babor",
+      "antes": "",
+      "ahora": "El primer relámpago descubre las rocas a la izquierda del mástil. En móvil tumbado se ven pequeñas.",
+      "medido": "Fácil de ajustar: tamaño/distancia de rocas, momento y duración del rayo.",
+      "estado": "nota",
+      "tareas": [
+       {
+        "texto": "Acercar o agrandar la silueta de las rocas para que se lean en móvil",
+        "tamano": "poco",
+        "mejor_para": "claude"
+       }
+      ]
+     }
+    },
+    {
+     "foto": "barco/03-segundo-4-la-proa-cae.jpg",
+     "pie": "Segundo 4 · La proa sube, cae y el agua corre por el pasillo",
+     "cambio": {
+      "id": "barco-s4",
+      "titulo": "3–4 s · Caída de la proa y agua en cubierta",
+      "antes": "La salpicadura parecía humo blanco; se cambió por una lámina de agua.",
+      "ahora": "La proa sube y cae pero todavía le falta más de un metro para meterse en el agua.",
+      "medido": "Fácil de ajustar: amplitud de ola, hundimiento de proa y fuerza de la salpicadura.",
+      "estado": "a medias",
+      "tareas": [
+       {
+        "texto": "Hacer que la proa se hunda en la ola y levante agua real sobre el pasillo",
+        "tamano": "poco",
+        "mejor_para": "claude"
+       }
+      ]
+     }
+    },
+    {
+     "foto": "barco/04-segundo-5-remando.jpg",
+     "pie": "Segundo 5 · Cuatro hombres por remo y pasillo abierto",
+     "cambio": {
+      "id": "barco-s5",
+      "titulo": "5 s · Remeros, mástil y brazos del capitán",
+      "antes": "",
+      "ahora": "Cuatro remeros por banca; la vara del timón y la popa tapan las piernas de la primera fila, los hombres del mástil no tienen cara y los brazos del capitán acaban en el codo.",
+      "medido": "Sin comprobar si transmiten bastante caos y miedo.",
+      "estado": "a medias",
+      "tareas": [
+       {
+        "texto": "Dar cara y gesto de miedo a los hombres del mástil y rematar los brazos del capitán",
+        "tamano": "medio",
+        "mejor_para": "claude"
+       }
+      ]
+     }
+    },
+    {
+     "foto": "barco/05-segundo-6-segundo-rayo.jpg",
+     "pie": "Segundo 6 · Segundo rayo: las rocas pasan a la derecha",
+     "cambio": {
+      "id": "barco-s6",
+      "titulo": "6 s · Segundo rayo a estribor",
+      "antes": "",
+      "ahora": "El giro del barco deja las rocas a la derecha del mástil bajo el segundo rayo.",
+      "medido": "Fácil de ajustar cuánto vira el barco y cuánto alumbra el relámpago.",
+      "estado": "nota",
+      "tareas": []
+     }
+    },
+    {
+     "foto": "barco/06-segundo-8-el-agua-en-el-pasillo.jpg",
+     "pie": "Segundo 8 · Agua corriendo entre los bancos",
+     "cambio": {
+      "id": "barco-s8",
+      "titulo": "8 s · Peso del agua y sensación de tamaño",
+      "antes": "",
+      "ahora": "El agua corre por el pasillo central de 8 m de ancho.",
+      "medido": "Pregunta abierta del debate: ¿se nota grande y ancho el barco, o falta escala?",
+      "estado": "nota",
+      "tareas": []
+     }
+    },
+    {
+     "foto": "barco/07-segundo-9-tercer-rayo-el-que-se-hunde.jpg",
+     "pie": "Segundo 9 · Tercer rayo: un barco se levanta de popa y su luz se apaga",
+     "cambio": {
+      "id": "barco-s9",
+      "titulo": "9 s · Barco tragado por el mar (a 58 m)",
+      "antes": "Estaba a 84 metros y no se veía.",
+      "ahora": "A 58 m se levanta de popa, se tumba y su antorcha se apaga con un grito.",
+      "medido": "Decidir si lo que se traga los barcos se insinúa, se ve más o no se ve.",
+      "estado": "nota",
+      "tareas": [
+       {
+        "texto": "Decidir con el usuario si asoma algo bajo el barco hundido o solo mar y oscuridad",
+        "tamano": "poco",
+        "mejor_para": "antigravity"
+       }
+      ]
+     }
+    },
+    {
+     "foto": "barco/08-segundo-11-la-ola-en-los-bancos.jpg",
+     "pie": "Segundo 11 · Último rayo: la ola rompe sobre los bancos de la derecha",
+     "cambio": {
+      "id": "barco-s11",
+      "titulo": "11 s · Ola sobre bancos y paso a jugable",
+      "antes": "",
+      "ahora": "Rompe la ola sobre los bancos derechos con un círculo de espuma.",
+      "medido": "Siguiente paso tras tus notas: moverse por la cubierta y llevar el timón jugando.",
+      "estado": "nota",
+      "tareas": [
+       {
+        "texto": "Definir qué hace el jugador con las manos en cubierta además del timón",
+        "tamano": "medio",
+        "mejor_para": "codex"
+       }
+      ]
+     }
+    }
+   ]
   }
  ]
 }

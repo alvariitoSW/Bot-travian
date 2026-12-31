@@ -1,14 +1,32 @@
-// El taller: el vestíbulo y, detrás de su puerta, la sala de la caída. Medidas, por dónde se anda y dónde está cada mesa. La piedra y la luz las pinta la sala de la biblioteca (biblioteca/sala.js).
-import {sala as pinta,rutas} from '../biblioteca/sala.js';
-const X=5,Z0=-7.7,Z1=8;export const alt=()=>0;/** a qué distancia deja de andar: el cuerpo aún da medio paso */export const frena=.45;
-/** x,z: centro de la mesa · g: hacia dónde mira quien se sienta */
-export const PUESTOS={claude:{x:0,z:-18.6,g:0,peana:0,solo:true},codex:{x:-2.5,z:-1.5,g:.70,peana:-1},antigravity:{x:2.5,z:-1.5,g:-.70,peana:1},isla:{x:-2.45,z:3.1,g:.9,peana:1}};
+// El taller: la plaza con la fachada, el vestíbulo con una puerta por tema y dos salas, la caída (al norte) y la isla (al este). Medidas, por dónde se anda y dónde está cada mesa. La piedra y la luz las pinta la sala de la biblioteca (biblioteca/sala.js).
+import * as T from 'three';import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';import {sala as pinta,rutas} from '../biblioteca/sala.js';
+const X=5,Z0=-7.7,Z1=8,SA=-8.15,EZ=.1;export const alt=()=>0;/** a qué distancia deja de andar: el cuerpo aún da medio paso */export const frena=.45;
+/** la sala de la isla se dibuja como la del norte y se gira hacia el este */const este=(x,z,g=0)=>({x:X+Z0-z,z:EZ+x,g:g-Math.PI/2}),mesas=(a,F,G=(x,z,g)=>({x,z,g}))=>F.flatMap(z=>[G(-a,z,Math.PI/2),G(a,z,-Math.PI/2)]);
+/** x,z: centro de la mesa · g: hacia dónde mira quien se sienta · solo: pantalla grande, sin nadie */
+export const PUESTOS={claude:{x:0,z:-18.6,g:0,peana:0,solo:true,l:'caida'},codex:{x:-4.3,z:15.2,g:.42,peana:-1,l:'fuera'},antigravity:{x:4.3,z:15.2,g:-.42,peana:1,l:'fuera'},isla:{...este(0,-21.9),peana:0,solo:true,l:'isla'},/* el barco, en la plaza, de espaldas al mar */barco:{x:-7.6,z:19.6,g:1.25,peana:0,solo:true,poste:true,l:'fuera'}};
+/** la mesa de la maqueta, en medio de la sala de la isla */export const MAQ={...este(0,-15.5),maq:true,l:'isla'};
 /** de la mesa al mundo: u, hacia un lado; d, hacia delante */
 export const en=(p,u,d)=>[p.x+Math.cos(p.g)*u+Math.sin(p.g)*d,p.z-Math.sin(p.g)*u+Math.cos(p.g)*d];
-/** las seis mesas de la sala: contra la pared, quien trabaja mira a su tabla. x,z: la pared · g: hacia dentro */
-export const SALA={fin:-19.0,puerta:-8.15,mesas:[-10.1,-12.6,-15.1,-17.6].flatMap(z=>[{x:-3,z,g:Math.PI/2},{x:3,z,g:-Math.PI/2}])};
-const PU=Object.values(PUESTOS).filter(p=>!p.solo),RED=[[-2.07,-7.32,.3],[2.07,-7.32,.3],[-4.45,-7.1,.45],[4.45,-7.1,.45],[4.5,3.3,.42],[-2.35,7.3,.42],[2.35,7.3,.42],...PU.map(p=>[...en(p,p.peana*1.62,.12),.3])];
-export const ocupa=(x,z,r=.22)=>{if(z<Z0+.4+r&&Math.abs(x)<1.42-r&&z>SALA.puerta-.4)return false;if(z<SALA.puerta)return Math.abs(x)>1.3-r||z<SALA.fin+r||z>SALA.puerta-.15-r&&Math.abs(x)>1.42-r;if(Math.abs(x)>X-.1-r||z<Z0+.4+r)return true;if(z>Z1-.35&&Math.abs(x)>1.75-r||z>Z1+2.6)return true;for(const p of PU){const a=x-p.x,b=z-p.z,u=Math.cos(p.g)*a-Math.sin(p.g)*b,d=Math.sin(p.g)*a+Math.cos(p.g)*b;if(Math.abs(u)<(d>-.9?1.1:1.75)+r&&d>-1.65-r&&d<.5+r)return true}for(const[a,b,c]of RED)if((x-a)**2+(z-b)**2<(c+r)**2)return true;return false};
-export const LIBRE={ocupa:(x,z)=>ocupa(x,z,.12),fuera:(x,z)=>Math.abs(x)>X||z<SALA.fin-1||z>Z1+3,alto:()=>0};
-export const camino=rutas(ocupa,X,SALA.fin-.6,Z1+3);
-export const sala=(piedra,obra)=>pinta(piedra,{obra,alto:alt,agua:false,claro:[0,-.8,1.7,4.4,4.7],dos:true,claridad:1.22,colores:{ia1:'#b2563c',ia2:'#1d7566',ia3:'#36609f',ia4:'#7a4f86',cera:'#2a2622',papiro:'#d8bd86',arena:'#cfa874',bronce:'#8a5a2a'}});
+/** las salas: mesas contra la pared (quien trabaja mira a su tabla), dónde te paras al entrar y al salir, y cuánto te vuelves hacia las mesas */
+export const SALAS={caida:{mesa:'claude',nombre:'La sala de la caída',corto:'La caída',mesas:mesas(3,[-10.1,-12.6,-15.1,-17.6]),entra:{x:.8,z:-9.0,g:Math.PI},gira:.62,sale:[0,-4.6,0]},isla:{mesa:'isla',nombre:'La sala de la isla',corto:'La isla',mesas:mesas(3.75,[-10.1,-12.6,-18.4,-20.9],este),entra:este(0,-10.1,Math.PI),gira:0,sale:[1.6,EZ,-Math.PI/2]}};
+/** las puertas cerradas del vestíbulo: cinco al oeste y cuatro al este */
+export const PUERTAS=[[-1,-5.9],[1,-5.9],[-1,-2.9],[1,-2.9],[-1,.1],[-1,3.1],[1,3.1],[-1,6.1],[1,6.1]].map(([l,z])=>({x:l*X,z,g:-l*Math.PI/2,puerta:true,l:'entrada'}));export const PUERTA_ISLA={x:X,z:EZ};
+/** los letreros de la fachada: a qué tema lleva cada uno */
+export const LETREROS=[['d-mov','Movimientos',-10.9,4.64,8.2],['d-isla','La isla',10.9,4.64,8.2],['d-historia','Historia',-8.65,10.39,2.9],['d-sonido','Sonido',8.65,10.39,2.9],['d-lucha','La lucha',-7.85,15.84,-5.1],['d-monstruos','Monstruos',7.85,15.84,-5.1]];
+export const donde=(x,z)=>x>X+.2?'isla':z<Z0-.15?'caida':z>Z1+.2?'fuera':'entrada';
+/** ¿se ve ese suelo desde aquí sin una pared en medio? de un sitio a otro solo se pasa por el hueco de la puerta */
+export const seVe=(ax,az,bx,bz)=>{const a=donde(ax,az),b=donde(bx,bz);if(a===b)return true;const cz=(z,m)=>{if((az-z)*(bz-z)>=0)return true;const k=(z-az)/(bz-az);return Math.abs(ax+(bx-ax)*k)<m},cx=()=>{const x=X+.2;if((ax-x)*(bx-x)>=0)return true;const k=(x-ax)/(bx-ax);return Math.abs(az+(bz-az)*k-EZ)<.78};return cz(Z0-.15,1.45)&&cz(Z1+.2,1.8)&&cx()};
+const PU=Object.values(PUESTOS).filter(p=>!p.solo),RED=[[-2.07,-7.32,.3],[2.07,-7.32,.3],[-2.35,7.35,.36],[2.35,7.35,.36],[-3.4,12.6,.5],[3.4,12.6,.5],...[-4.5,-2.35,2.35,4.5].map(x=>[x,11.3,.45]),...[-4.4,-1.4,1.6,4.6].flatMap(z=>[[-4.8,z,.24],[4.8,z,.24]]),...PU.map(p=>[...en(p,p.peana*1.62,.12),.3]),...[-1.5,-.75,0,.75,1.5].map(u=>[...en(PUESTOS.barco,u,-1.4),.35])];
+const cerca=(x,z,r)=>{for(const[a,b,c]of RED)if((x-a)**2+(z-b)**2<(c+r)**2)return true;return false};
+export const ocupa=(x,z,r=.22)=>{
+ if(x>X-.1-r&&Math.abs(z-EZ)<.76-r&&x<X+1)return false;/* la puerta de la isla */
+ if(x>X){const u=z-EZ,d=X+Z0-x;return d>SA-.12-r||d<-22.3+r||Math.abs(u)>2.05-r||Math.abs(u)<1.12+r&&Math.abs(d+15.5)<1.12+r}
+ if(z<Z0+.4+r&&Math.abs(x)<1.42-r&&z>SA-.4)return false;/* la de la caída */
+ if(z<SA)return Math.abs(x)>1.3-r||z<-19+r||z>SA-.15-r&&Math.abs(x)>1.42-r;
+ if(z>Z1-.35){if(z<Z1+.45+r&&Math.abs(x)>1.75-r||z<Z1+4&&Math.abs(x)>4.7-r||Math.abs(x)>9||z>26.4)return true}else if(Math.abs(x)>X-.1-r||z<Z0+.4+r)return true;
+ for(const p of PU){const a=x-p.x,b=z-p.z,u=Math.cos(p.g)*a-Math.sin(p.g)*b,d=Math.sin(p.g)*a+Math.cos(p.g)*b;if(Math.abs(u)<(d>-.9?1.1:1.75)+r&&d>-1.65-r&&d<.5+r)return true}return cerca(x,z,r)};
+export const LIBRE={ocupa:(x,z)=>ocupa(x,z,.12),fuera:(x,z)=>z<-20||z>27.5||x>21||x<-10,alto:()=>0};
+export const camino=rutas(ocupa,21,-19.6,27);
+const CLARO=1.22,FK=2.2;
+export const sala=(piedra,obra)=>{const f=pinta(piedra,{obra,alto:alt,agua:false,claro:[0,-.8,1.7,4.4,4.7],dos:true,claridad:CLARO,colores:{ia1:'#b2563c',ia2:'#1d7566',ia3:'#36609f',ia4:'#7a4f86',cera:'#2a2622',papiro:'#d8bd86',arena:'#cfa874',bronce:'#8a5a2a'}});
+ return Object.assign(async c=>{const[M,g,t]=await Promise.all([f(c),new GLTFLoader().loadAsync(obra+'fuera.glb'),new T.TextureLoader().loadAsync(obra+'fuera.webp')]);t.colorSpace=T.SRGBColorSpace;t.flipY=false;t.anisotropy=c.aniso;t.needsUpdate=true;M.fuera={};const L=[];g.scene.traverse(o=>{if(o.isMesh)L.push(o)});for(const o of L){const v=o.geometry.attributes.color;o.material=new T.MeshBasicMaterial(v?{vertexColors:true,side:2}:{map:t,side:2});o.material.color.setScalar(v?3.9*CLARO:FK*CLARO);M.fuera[o.name]=o}M.e.add(g.scene);return M},f)};

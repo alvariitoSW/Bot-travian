@@ -1,5 +1,5 @@
-# El taller: cuatro mesas, tres IA
-Se anda tocando el suelo; al tocar una mesa, la cámara se acerca y su pantalla enseña el trabajo de verdad. Pensado para el móvil.
+# El taller: el edificio de HERACLEA
+Se empieza viendo el edificio desde el mar: al tocarlo se baja a la plaza (el barco y los puestos de ChatGPT y Antigravity), de ahí al vestíbulo, con una puerta por tema, y a dos salas, la caída y la isla. Se anda tocando el suelo; al tocar una mesa, la cámara se acerca y su pantalla enseña el trabajo de verdad. Pensado para el móvil.
 
 - **Lo que enseña cada mesa** está en `estado.json`, y sus fotos y vídeos en `obras/`. Estados: `marcha`, `entregado`, `nota` (espera su nota), `decide`, `parado`, `fallo`. `desde` es la hora de lo último que se sabe: pasados 20 minutos, `marcha` deja de decirse como cosa de ahora. Solo hechos comprobados, sin el final de la historia ni datos personales.
 - **Preparar la página:** `sh junta.sh <carpeta con three 0.188 y esbuild> <salida>`. La salida se sirve tal cual; `pide.txt` dice qué datos del juego necesita.
@@ -22,8 +22,16 @@ Una frase y tres botones: «Me gusta», «Cambiar» y «Quién lo hace»; el res
 - Prueba: `prueba/habla.cjs <salida> [fotos]`, con respuestas de mentira.
 
 ## La sala de la caída y el directorio (31/12)
-- Se anda en primera persona. `sala.js` (SALA) dice dónde está cada mesa; `horno/oficina3d.py` la dibuja y la hornea. Es estrecha a propósito: en un móvil de pie las mesas se ven desde la puerta.
+- Se anda en primera persona. `sala.js` (SALAS, PUESTOS, PUERTAS) dice dónde está cada mesa y cada puerta; `horno/oficina3d.py` la dibuja y la hornea. Es estrecha a propósito: en un móvil de pie las mesas se ven desde la puerta.
 - Cada mesa es alguien de `mesas[0].gente` en `estado.json`: solo gente real, con fecha y con lo que hizo. La colección `cuadernos/<id>` de la base de datos manda sobre el archivo si trae `puesto` más nuevo.
 - `cuaderno.js`: al acercarte, su tablón (imagen, estado y una frase); el cuaderno, si lo pides. El mismo cuaderno sirve para los temas del directorio.
 - El directorio no está en este repositorio: lleva enlaces privados. Lo hace un guion aparte y se copia a la carpeta de salida (`directorio.json` y sus fotos). Sin él, el botón no sale.
 - Un encargo lanzado desde el directorio llega a `charla` con `mesa` = tema, `parte`, `comprueba`, `no_tocar` y `archivos`.
+
+## La fachada, la isla y el barco (31/12)
+- `horno/oficina3d.py` hornea el vestíbulo y las salas, y `horno/fachada.py` la plaza y la fachada (`fuera.glb`; su luz, con `horno/fuera.py`).
+- `maqueta.js`: un sitio de la isla en 3D sobre la mesa; al tocarlo dice qué parte es. Los modelos no están aquí: cuarto dato de `junta.sh`.
+- `muestra.json`: las fotos de las tres ciudades que salen primero en la sala de la isla. `isla.py` las junta con lo demás; después, `node barco.mjs` pone la mesa del barco.
+- **Quién lo hace:** al pedir, se elige Antigravity, ChatGPT o «Elige tú» (`elegido` en `charla`). En la isla y el barco va por delante Antigravity.
+- `voz.js` y `barco-datos.js` son de Antigravity (rama `antigravity/barco-voz`). El botón de hablar no sale si solo se puede grabar sonido.
+- Pruebas por mitades: `toca.cjs <salida> 1` y `2`.

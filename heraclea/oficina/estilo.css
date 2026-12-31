@@ -35,3 +35,4 @@ dl{display:grid;gap:10px}dt{font-size:14px;font-weight:700;color:var(--o)}dd{mar
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 body:has(#fi:not([hidden])) #pis{bottom:auto;top:max(10px,env(safe-area-inset-top))}
 #af .rt{max-height:92px;overflow:auto;color:#f8efdc}
+.quh{display:flex;gap:6px;align-items:center;margin:8px 0 6px}.quh[hidden]{display:none}.quh span{font-size:13px;opacity:.75}.quh button{flex:1;min-height:40px;padding:0 6px;font-size:14px;white-space:nowrap}.quh button[aria-pressed=true]{background:#e9c97a;color:#241a10;border-color:#e9c97a}
