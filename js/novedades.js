@@ -4,6 +4,8 @@
 (function (root) {
   'use strict';
   const NOVEDADES = [
+    { v: 244, fecha: '31/12/2026', cosas: [
+      'La hoja de relevo de la caída y el ejemplo, donde las otras IA los lean.'] },
     { v: 243, fecha: '31/12/2026', cosas: [
       'Nosala: de noche, junto al acantilado, la ola que rompe tapa tus pasos.'] },
     { v: 242, fecha: '31/12/2026', cosas: [
