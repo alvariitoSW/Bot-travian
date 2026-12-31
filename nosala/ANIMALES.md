@@ -103,6 +103,9 @@ J.h.trato = () => Ge.trato(); J.h.llega = () => Ge.llama();
 ```
 - `Ge.hace`: `libre`, `mira`, `acude` (viene a olerte si te quedas quieto), `sigue` (al hombro, sin cuerda), `juega` (si echas a correr), `aparta` (si te le echas encima), `reclama` (te da con el morro), `pasea`.
 - `conf()` va de 0 a 4: cuanto más se fía, más se acerca. `Ge.casa(x, z)` = no se aleja de ahí.
+- `hierba: (x, z) => bool` (opción): solo pasta donde la hay.
+- Jugando, `s.ve = [ángulo, alto]` dice adónde mira la persona cuando se para; quien lleve la cámara lo respeta antes que lo suyo.
+- Del cuerpo: `b.cuatro.brio(k)` = botes y cola alta; `b.cuatro.peso(k, lado)` = el lomo cede al montar; `m.lento` en la monta = se queda al paso.
 - Montado se niega a saltar por un borde: `J.h.nego_ > 0` acaba de pasar.
 
 ## Los agarres (`agarre.js`): el cocodrilo
