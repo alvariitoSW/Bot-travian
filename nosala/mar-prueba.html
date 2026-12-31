@@ -1,0 +1,23 @@
+<!doctype html><html lang=es><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>El mar del barco grande · banco de pruebas</title>
+<style>html,body{margin:0;background:#000;overflow:hidden}canvas{display:block;width:100vw;height:100vh}</style><canvas id=c></canvas>
+<script>addEventListener('error',e=>window.__f=String(e.message));addEventListener('unhandledrejection',e=>window.__f=String(e.reason&&e.reason.stack||e.reason))</script>
+<script type=importmap>{"imports":{"three":"/_g/npm/node_modules/three/build/three.module.js"}}</script>
+<script type=module>
+// Banco de pruebas del mar, la flota y las rocas, con un casco sencillo (el bueno es nave.js). Sin nada: corre solo, en bucle de 12 s. ?mano: A.en(t) deja la escena en el segundo t. &c= calidad
+import {crea} from './motor.js';import {barco} from './barco.js';import {cabeceo,cabeza,ancho,borda,fondo} from './cabeceo.js';import {flota} from './flota.js';import {arrecife,camino} from './arrecife.js';
+const q=new URLSearchParams(location.search),ss=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)},lee=async f=>{const r=await fetch('datos/'+f);if(!r.ok)throw new Error('falta '+f);return r.arrayBuffer()},c=+(q.get('c')||1),nadie={bancos(){},monta:()=>({visible:true})};
+const M=window.M=await crea({canvas:document.getElementById('c'),lee,ancho:innerWidth,alto:innerHeight,sitio:barco({calidad:c,boga:nadie,casco:cabeceo()})}),V=M.T.Vector3;
+// casco de estudio: la forma de NAVE.md en tablas lisas, el palo, la vara y unos bultos por gente
+if(!q.has('sin')){const m=M.malla(),Z=Array.from({length:45},(_,i)=>-21+42*i/44);for(const s of[-1,1]){const F=Z.map(z=>{const b=ancho(z),g=borda(z),k=fondo(z);return Array.from({length:7},(_,i)=>{const a=i/6*Math.PI/2;return m.v([s*b*Math.max(0,Math.cos(a))**.55,g+(k-g)*Math.sin(a)**1.15,z],[s,.1-Math.sin(a),0],[z,g-i*.3],5,1-.5*i/6)})});for(let i=0;i<44;i++)for(let k=0;k<6;k++)m.c(F[i][k],F[i+1][k],F[i+1][k+1],F[i][k+1]);m.caja([s*3.62,.7,-.5],[.76,.5,25.2],1);m.tubo(Z.map(z=>[s*ancho(z),borda(z)+.03,z,.09]),6,1);
+  const su=z=>z>12.6?1.25:z<-14.2?2.05:0,G=Z.map(z=>[m.v([s*.02,su(z)||.6,z],[0,1,0],[z,0],0,1),m.v([s*Math.max(.05,ancho(z)-.05),su(z)||.05,z],[0,1,0],[z,ancho(z)],0,.6)]);for(let i=0;i<44;i++)m.c(G[i][0],G[i+1][0],G[i+1][1],G[i][1]);
+  for(let i=0;i<25;i++)for(const[x,y]of[[.98,1.16],[1.62,.99],[2.26,.82],[2.90,.66]]){const z=-12.5+i;m.tubo([[s*x,y-.3,z,.20],[s*x,y+.45,z+.05,.21],[s*x,y+.62,z,.07]],7,1);m.tubo([[s*x,y+.60,z,.06],[s*x,y+.72,z,.105],[s*x,y+.80,z,.06]],7,4)}}
+ m.tubo([[0,-1.5,2,.2],[0,11.5,1.6,.12]],10,1);m.tubo([[-6.4,7.4,2.6,.1],[-3,7.4,2.2,.32],[0,7.4,1.8,.28],[3,7.4,1.4,.32],[6.4,7.4,1,.1]],8,1);m.tubo([[-2.05,3.28,-15.94,.028],[2.05,3.28,-15.94,.028]],7,1);M.pon(m.geo(),M.caja_,0,M.nave)}
+const F=flota(M),R=arrecife(M),K=cabeza(M);F.tapan.push(R);M.fanal=[2.10,4.15,-14.35];
+const OJ=[-.6,-16.6],rayo=(b,d,f,linea)=>{const a=b*Math.PI/180;M.rayo({en:new V(OJ[0]-Math.sin(a)*d,-2,OJ[1]+Math.cos(a)*d),f,linea})};
+const A=window.A={t:0,F,R,K,/** los doce segundos: qué pasa y cuándo (MAR-Y-CUADRO.md) */pasos:[[1.6,()=>rayo(-9.5,420,1,true)],[5.4,()=>rayo(5.2,420,1,true)],[5.6,()=>F.tapa('dcha1',.5)],[8,()=>rayo(17,420,1,false)],[9.8,()=>{F.apaga('dcha2',{hundido:true});R.quita()}],[10.7,()=>rayo(48,420,1,false)]],
+ ini(){R.suelta();R.trae();F.reinicia();M.reloj(0);M.peso.rocio.limpia();M.peso.yaCorre(.8,1);K.suelta();K.yaw=3.6*Math.PI/180;K.x=-.6;A.t=0;A.k=0},
+ paso(dt){const t=A.t=A.t+dt;M.mueve(dt);while(A.k<A.pasos.length&&t>=A.pasos[A.k][0])A.pasos[A.k++][1]();const[d,z]=camino(t),yp=ss((t-6.1)/1.8);R.pon(OJ[0]-d,OJ[1]+z);K.x=-.6-.4*yp;K.yaw=(3.6+3.4*yp)*Math.PI/180;if(t>9.3&&t<9.9)F.arrastra('dcha2',(t-9.3)/.5);R.mueve(dt);K.pon(M.cam,dt);F.mueve(dt)},
+ pinta(){M.dibuja()},en(t){if(t<A.t-1e-6||!A.va){A.ini();A.va=1;A.paso(0)}while(A.t<t-1e-6)A.paso(Math.min(1/30,t-A.t));A.pinta()},
+ mide(w,h){M.mide(w,h);M.cam.fov=h>w?70:56;M.cam.updateProjectionMatrix()}};
+A.mide(innerWidth,innerHeight);A.ini();window.listo=1;if(!q.has('mano')){let a=performance.now();const f=b=>{const dt=Math.min(.05,(b-a)/1000)||.016;a=b;A.paso(dt);A.pinta();if(A.t>12)A.ini();requestAnimationFrame(f)};requestAnimationFrame(f)}
+</script></html>
