@@ -1,12 +1,12 @@
 // Capítulo: la noche del Ciego. Las reglas están en ciego.js y el cuerpo en partida.js; aquí, la llegada, las pistas, lo que él dice y cómo acaba.
-import {alt,cl,ss,lp} from './terreno.js';import {partida} from './partida.js';import {oido} from './oido.js';import {voces,HABLAN} from './voces.js';import {trapo} from './trapo.js';import {cielos} from './cielo.js';import {Vector3,Quaternion} from 'three';
+import {alt,cl,ss,lp} from './terreno.js';import {partida} from './partida.js';import {sigueYendo} from './manos.js';import {oido} from './oido.js';import {voces,HABLAN} from './voces.js';import {trapo} from './trapo.js';import {cielos} from './cielo.js';import {Vector3,Quaternion} from 'three';
 const {hypot,sin,cos,atan2,PI,abs,min,max,exp}=Math,V=(x=0,y=0,z=0)=>new Vector3(x,y,z);
 /** tormenta: la misma noche con Poseidón encima. Sale cuando el mar te devuelve (una vuelta sí y otra no) o si se pide */
 export async function noche(X,{tormenta=false}={}){const{M,so,E,di,voz,T:T_,vibra,pista,op={}}=X;let oi=null;const TE=tormenta||(E.vueltas||0)%2===1,Q=TE?cielos(M,{suave:X.suave}):null;Q?.pon('tormenta');const P=await partida(M,X.lee,{huella:(...a)=>oi?.huella(...a),cielo:Q});oi=so?oido(so,M,P,Q):null;const tr_=trapo(M,M.HOGUERA[0]+2.7,M.HOGUERA[1]-3.1);
  // si están las voces grabadas, sustituyen a las calculadas
  const VO=await voces(so,X.lee,{ronda:['c_ronda',[0,6,.55,1,.02,8]],quien:['c_quien',[3,6,.55,1,.02,9]],carnero:['c_carnero',[2,6,.55,1,.02,9]],tuno:['c_tuno',[4,6,.55,1,.02,10]],nadie_e:['c_nadie',[3,6,.55,1,.02,10]],nadie:['s_nadie',[-4,3,.8,0,.01,9]]});
  // ---------- la llegada: el árbol y él; después, tú junto al fuego ----------
- const DA=5.2,DB=4.6,mp=V(),mq=new Quaternion();let intro=0,fase='juega',tfin=0,tj=0,pre=-99,ronda=16,porque='',ojo=0,vg=0,sP=false,ap=false,uk=0,va=null,sinA=0,cae_=null,r1_=0;
+ const DA=5.2,DB=4.6,mp=V(),mq=new Quaternion();let intro=0,fase='juega',tfin=0,tj=0,pre=-99,ronda=16,porque='',ojo=0,vg=0,sP=false,ap=false,fon=false,baja_=false,uk=0,va=null,sinA=0,cae_=null,r1_=0;
  function plano(t){P.luce=t<3.4;const c=M.cam,A=P.N.arco,v=c.aspect<1;mp.copy(c.position);mq.copy(c.quaternion);
   if(t<DA){// primero el arco solo; al decir «Él también», la cámara se vuelve y ahí está
    const k=ss(2.5,4.3,t),g=t*.03,x=A.x+lp((v?-1.05:-.85)+g,1.9,k),z=A.z+lp((v?1.65:1.12)-g,3.1,k),y0=alt(A.x,A.z);c.position.set(x,max(alt(x,z)+.3,y0+lp(.72,1.0,k)),z);const w=lp(0,v?.95:.62,k);c.lookAt(lp(A.x,P.N.c.x,w),y0+lp(.78,2.35,k),lp(A.z,P.N.c.z,w));return}
@@ -51,8 +51,10 @@ export async function noche(X,{tormenta=false}={}){const{M,so,E,di,voz,T:T_,vibr
     // la cámara se va poniendo detrás si no la mueve nadie
     if(!P.apunta&&m.mueve&&s.v>.4&&(X.mo?.mirado()??9)>1.5){const d=atan2(sin(s.g-C.yaw),cos(s.g-C.yaw));C.yaw+=sin(d)*(abs(d)>2.4?0:1)*.55*dt}
     if(m.apunta===undefined)m.apunta=ap;
+    // a fondo con el pulgar es que quiere irse: baja el brazo sin tirar, y no vuelve a apuntar hasta que levante el dedo
+    fon=m.mueve&&m.corre===2;if(!m.apunta)baja_=false;else if(fon)baja_=true;if(baja_){m.apunta=false;P.apunta=false}
     if(!J.arco&&s.z>43&&!sinA){sinA=1;di('Tu arco sigue en el árbol.',3600)}else if(s.z<36)sinA=0;
-    if(va){va.t+=dt;const d=hypot(va.x-s.x,va.z-s.z);if(m.mueve||va.t>12||P.mapa||P.apunta)va=null;else if(P.delante()?.k===va.k){va=null;P.usa()}else if(d<va.R*.5||va.t>1.5&&s.lib===0&&d<va.R)va=null;else if(!P.sit&&!s.c.ges)m={...m,ox:(va.x-s.x)/d,oz:(va.z-s.z)/d,corre:false}}if(ap&&!P.apunta&&!P.puedeApuntar())ap=false}
+    if(va){const d=hypot(va.x-s.x,va.z-s.z);if(!sigueYendo(va,m,s,dt)||P.mapa||P.apunta)va=null;else if(P.delante(va.k)?.k===va.k){const k=va.k;va=null;P.usa(k)}else if(d<va.R*.5||va.t>1.5&&s.lib===0&&d<va.R)va=null;else if(!P.sit&&!s.c.ges)s.pulgar=null,m={...m,ox:(va.x-s.x)/d,oz:(va.z-s.z)/d,corre:m.mueve&&!!m.corre&&!s.agach&&d>2.4}}if(ap&&!P.apunta&&!P.puedeApuntar())ap=false}
    // mientras se le presenta, está donde tiene que estar: quieto, escuchando, de cara
    if(fase==='intro'&&intro<DA)Object.assign(P.N.c,{x:P.N.arco.x-3.9,z:P.N.arco.z-1.6,g:.86,v:0,acto:'oye',at:.1,clip:'oye'});
    const ev=P.vive(dt,m);
@@ -65,7 +67,10 @@ export async function noche(X,{tormenta=false}={}){const{M,so,E,di,voz,T:T_,vibr
   gira(dx,dy){if(fase==='intro')return;const z=P.apunta?.45:P.mapa?.35:1;ojo+=abs(dx);C_.yaw-=dx*z;C_.pit=cl(C_.pit+dy*z,P.apunta?-.62:-.42,.95)},rueda(d){C_.dist=cl(C_.dist+d*.003,2.4,7)},
   toque(px=0,py=0){if(salta())return'salta';if(fase!=='juega')return null;if(P.mapa){P.saca(false);return'tabla'}va=null;
    // con el dedo: lo que se toca, aunque esté a unos pasos; va andando, o agachado si lo estaba
-   if(px||py){const N=P.N,L=[['fuego',N.hog.x,N.hog.z,.5,2]];if(N.arco.hay)L.push(['arco',N.arco.x,N.arco.z,.7,1.3]);for(const p of N.puestas)if(p.hay&&N.j.arco)L.push(['flecha',p.x,p.z,.4,1.1]);if(N.j.piedras<3)for(const[x,z,r]of M.piedras||[])L.push(['piedra',x,z,.3,r+.8]);let b=null,m=M.cam.aspect<1?.10:.085;for(const[k,x,z,h,R]of L){if(hypot(x-P.s.x,z-P.s.z)>14)continue;v3.set(x,alt(x,z)+h,z).project(M.cam);if(v3.z>1)continue;const w=hypot((v3.x-px)*M.cam.aspect,v3.y-py)*.5;if(w<m){m=w;b={k,x,z,R,t:0}}}if(b&&P.delante()?.k!==b.k){va=b;if(P.sit==='sentado')P.levanta();return'va'}}
+   if(px||py){const N=P.N,L=[['fuego',N.hog.x,N.hog.z,.5,2]];if(N.arco.hay)L.push(['arco',N.arco.x,N.arco.z,.7,1.3]);for(const p of N.puestas)if(p.hay&&N.j.arco)L.push(['flecha',p.x,p.z,.4,1.1]);if(N.j.piedras<3)for(const[x,z,r]of M.piedras||[])L.push(['piedra',x,z,.3,r+.8,r]);if(N.tea&&!(N.j.tea>0))L.push(['tea',N.tea.x,N.tea.z,.3,1.3]);const O_=M.cam.position,as=M.cam.aspect,tg=Math.tan(M.cam.fov*Math.PI/360),mide=(x,y,z,r=0)=>{v3.set(x,y,z).project(M.cam);return v3.z>1?9:hypot((v3.x-px)*as,v3.y-py)*.5-/* lo que abulta */min(.12,r*.4/tg/max(1,hypot(x-O_.x,y-O_.y,z-O_.z)))};let b=null,m=M.cam.aspect<1?.10:.085;for(const[k,x,z,h,R,r]of L){if(hypot(x-P.s.x,z-P.s.z)>14)continue;const w=mide(x,alt(x,z)+h,z,r);if(w<m){m=w;b={k,x,z,R,t:0}}}
+    if(b){if(P.delante(b.k)?.k===b.k)return P.usa(b.k);va=b;if(P.sit==='sentado')P.levanta();return'va'}
+    // lo que tiene al lado (el árbol, o él mismo si está sentado), solo si el dedo ha dado ahí: dos toques en terreno vacío siempre silban
+    const o=P.sit==='sentado'?{x:P.s.x,y:alt(P.s.x,P.s.z)+.6,z:P.s.z}:P.delante();if(!o||mide(o.x,o.y,o.z)>.19)return null}
    return P.usa()},doble(){if(fase!=='juega')return;if(P.N.t-pre<6.5&&P.N.c.hp>0){P.nadie();vibra(10);pre=-99}else if(P.silba())vibra(10)},
   abajo(){if(fase==='juega')P.mapa?P.saca(false):P.baja()},arriba(){if(fase==='juega'&&!P.mapa)P.s.sube()||P.saca(true)},agacha(){if(fase==='juega')P.escalon()},tumba(){if(fase==='juega')P.tumba()},tablilla(){if(fase==='juega')P.saca()},
-  mantiene(v){if(fase!=='juega'||P.mapa)return ap=false;return ap=v&&P.puedeApuntar()},tira(){tr_.fuera();oi?.tira();so?.R?.grillos?.(0,.3)},cielo:Q};const C_=P.cam;return Y}
+  mantiene(v){if(fase!=='juega'||P.mapa||!v||fon)return ap=false;ap=P.puedeApuntar();return ap||P.podra()&&'espera'},tira(){tr_.fuera();oi?.tira();so?.R?.grillos?.(0,.3)},cielo:Q};const C_=P.cam;return Y}
