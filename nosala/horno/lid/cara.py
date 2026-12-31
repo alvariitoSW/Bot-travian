@@ -61,8 +61,8 @@ tine(np.clip(ss(8,34,Y)*ss(95,55,aX)*(.8+.25*mo),0,1),[.86,.77,.66])            
 for l in(-1,1):
     tine(G(l*47,-17,24,13,l*.35)*(.85+.3*mo),[.95,.87,.77])                                            # los pómulos
     tine(G(l*42,-24,17,13)*(.8+.4*m3),[.99,.93,.90])
-    tine(G(l*30,-9.5,17,5.5,-l*.10)*.8,[.78,.66,.70]);tine(G(l*17,-7,8,7)*.55,[.80,.66,.70])          # ojeras: moradas, más hacia la nariz
-    tine(G(l*31,8,17,5)*.8,[.84,.72,.70])                                                              # el párpado de arriba
+    tine(G(l*30,-9.5,17,5.5,-l*.10)*.8,[.80,.72,.75]);tine(G(l*17,-7,8,7)*.55,[.82,.72,.75])          # ojeras: moradas, más hacia la nariz
+    tine(G(l*31,8,17,5)*.8,[.88,.79,.77])                                                              # el párpado de arriba
     tine(G(l*13,-42,7,8)*.9,[.95,.86,.82])                                                             # aletas de la nariz
     tine(G(l*86,-8,20,34)*.5,[.88,.88,.95])
 tine(G(0,-36,11,13)*(.85+.4*m3),[.93,.93,.90]);tine(G(0,-12,7,20)*.7,[.94,.86,.78])                    # nariz: la punta, roja; el lomo, quemado
@@ -71,8 +71,8 @@ tine(D*.45,[.90,.93,.96]);tine(ss(-95,-120,Y),[.80,.82,.88])                    
 la=bor((((X/25.5)**2+((Y+70)/np.where(Y>-70,6.8,8.0))**2)<1).astype(np.float32),2.0);lab=np.array([.245,.108,.080],np.float32)*(1+.10*m3+.12*rui(.8))[...,None];K=K*(1-.72*la[...,None])+lab*.72*la[...,None]
 tine(np.exp(-((Y+70)/2.2)**2)*ss(27,20,aX)*.6,[.98,.74,.70])                                            # hacia dentro, más roja; la raya la pone lid-cara.js
 for l in(-1,1):  # la piel del párpado cerrado, donde al abrir está el ojo: fina, algo morada, con sus arruguitas y venillas; hacia las pestañas, más rosa
-    pa=bor((((X-l*34.6)/12.8)**2+((Y+.6+.018*(X-l*34.6)**2)/6.3)**2<1).astype(np.float32),1.6);an_=((((X-l*34.6)/19)**2+((Y+.6)/11)**2<1)&(((X-l*34.6)/14.5)**2+((Y+.6)/8)**2>1));base=(np.median(K[an_],0)*1.06).astype(np.float32)*(1+.10*rui(4)+.09*m1+.05*rui(.7))[...,None]
-    q=(X-l*34.6);base=base*(1-(.13*np.clip(np.sin((Y+.030*q*q+.5*m3)*2.7),0,1)**3)[...,None])*(1+(np.array([.98,.88,.88])-1)*(ss(-1,-6,Y+.018*q*q))[...,None]);K=K*(1-pa[...,None])+base*pa[...,None]
+    pa=bor((((X-l*34.6)/12.8)**2+((Y+.6+.018*(X-l*34.6)**2)/6.3)**2<1).astype(np.float32),1.6);an_=((((X-l*34.6)/19)**2+((Y+.6)/11)**2<1)&(((X-l*34.6)/14.5)**2+((Y+.6)/8)**2>1));base=(np.median(K[an_],0)*.50+np.median(K[(aX<44)&(aX>18)&(Y>22)&(Y<40)],0)*.50).astype(np.float32)*(1+.10*rui(4)+.09*m1+.05*rui(.7))[...,None]
+    q=(X-l*34.6);base=base*(1-(.13*np.clip(np.sin((Y+.030*q*q+.5*m3)*2.7),0,1)**3)[...,None])*(1+(np.array([.97,.86,.85])-1)*(ss(-1,-6,Y+.018*q*q))[...,None]);K=K*(1-pa[...,None])+base*pa[...,None]
 K*=(1+.055*mo+.055*m3+.045*m1)[...,None];K*=1+np.dstack([.035*mo,-.045*rui(5),-.05*rui(5)])
 def lunar(n,zona,r0,r1,c,f):
     global K;k=0

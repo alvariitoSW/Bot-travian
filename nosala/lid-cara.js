@@ -39,7 +39,7 @@ if(ojo<.5&&vBo<1.5&&vRe.y>1.41){float l_=abs(vRe.x-.0265);
    float v_=exp(-pow((abs(m_.x+.6)-5.0-.12*(m_.y-9.))/(1.35+.6*fr_),2.))*smoothstep(5.,9.5,m_.y)*smoothstep(m_.x>0.?21.:25.,m_.x>0.?14.:17.,m_.y)*(.20+.80*fr_);
    // la furia: de la nariz a la boca, hondo; y a los lados del lomo de la nariz
    float fu_=smoothstep(.18,.6,boca_)*smoothstep(-.1,-.9,rasg_.z),ax_=abs(m_.x),q1=(ax_-17.5-.42*(-37.-m_.y)-.004*pow(m_.y+37.,2.))/2.4,s_1=exp(-q1*q1)*smoothstep(-74.,-60.,m_.y)*smoothstep(-31.,-40.,m_.y),s_2=exp(-pow((ax_-9.5-.35*(m_.y+8.))/1.0,2.))*smoothstep(-15.,-11.,m_.y)*smoothstep(-1.,-6.,m_.y);
-   H_-=.00030*a_+.00062*v_+fu_*(.0011*s_1+.0004*s_2);D_=.40*clamp(a_,0.,1.)+.80*v_+fu_*(.50*s_1+.35*s_2);}
+   H_-=.00030*a_+.00062*v_+fu_*(.0007*s_1+.0003*s_2);D_=.40*clamp(a_,0.,1.)+.80*v_+fu_*(.32*s_1+.25*s_2);}
   k_*=mix(vec3(1.),vec3(.46,.34,.30),clamp(D_,0.,1.));
   // los cortes, cada uno el suyo: el labio hinchado, la costra a trozos y, el primero, un reguero seco
   {float co=0.,ha=0.,se=0.;for(int i=0;i<3;i++){vec4 c=cor_[i];if(c.w<.5)continue;vec2 p=m_-c.xy;if(dot(p,p)>400.)continue;float re_=step(9.,c.z),g_=c.z-10.*re_,cg=cos(g_),sg=sin(g_);vec2 q=vec2(p.x*cg+p.y*sg,p.y*cg-p.x*sg);float t=q.x/c.w,r1=rui(vec3(q.x*1.1,c.x,3.)),r2=rui(vec3(m_*2.3,c.y)),r3=rui(vec3(m_*.9,c.x));q.y+=c.w*.16*t*t+.8*(r1-.5);
@@ -76,7 +76,7 @@ if(ojo<.5&&vBo<1.5&&vRe.y>1.41){float l_=abs(vRe.x-.0265);
 `;
 /** Después de CARA_V, en la piel y en el pelo: la mueca de quien ataca gritando (sube el labio y enseña los colmillos, baja el de abajo, tira de las comisuras, hincha el carrillo y entorna los ojos), y la lengua, que sube con la e y la i y se recoge con la o y la u */
 export const BOCA_V=`{float l_=abs(position.x-.0265),s_=sign(position.x-.0265),y_=position.y,de_=smoothstep(.040,.075,position.z),fu_=smoothstep(.18,.6,boca_)*smoothstep(-.1,-.9,rasg_.z);
- if(aB<1.5){fu_*=de_;float up_=(1.-qj_)*smoothstep(1.536,1.508,y_)*smoothstep(.040,.022,l_)*step(1.494,y_),ba_=qj_*smoothstep(1.478,1.493,y_)*smoothstep(.034,.018,l_),ml_=exp(-pow((y_-1.5)/.014,2.))*smoothstep(.008,.024,l_)*smoothstep(.050,.030,l_),al_=exp(-pow((y_-1.538)/.010,2.)-pow((l_-.016)/.009,2.)),ca_=exp(-pow((y_-1.546)/.015,2.)-pow((l_-.038)/.014,2.)),pa_=exp(-pow((y_-1.5635)/.0034,2.))*smoothstep(.020,.012,abs(l_-.035));
+ if(aB<1.5){fu_*=de_*.74;/* entera parecía una careta */float up_=(1.-qj_)*smoothstep(1.536,1.508,y_)*smoothstep(.040,.022,l_)*step(1.494,y_),ba_=qj_*smoothstep(1.478,1.493,y_)*smoothstep(.034,.018,l_),ml_=exp(-pow((y_-1.5)/.014,2.))*smoothstep(.008,.024,l_)*smoothstep(.050,.030,l_),al_=exp(-pow((y_-1.538)/.010,2.)-pow((l_-.016)/.009,2.)),ca_=exp(-pow((y_-1.546)/.015,2.)-pow((l_-.038)/.014,2.)),pa_=exp(-pow((y_-1.5635)/.0034,2.))*smoothstep(.020,.012,abs(l_-.035));
   transformed+=fu_*(up_*vec3(0.,.0042+.0032*exp(-pow((l_-.015)/.008,2.)),.0014)+ba_*vec3(0.,-.0062,.0008)+ml_*vec3(s_*.0060,-.0004,-.0004)+al_*vec3(s_*.0015,.0021,.0006)+ca_*vec3(s_*.0008,.0036,.0026)+pa_*vec3(0.,.0019,.0004));
   {float f2=smoothstep(-1.,-1.7,rasg_.z)*de_*exp(-pow((y_-1.592)/.012,2.));transformed+=f2*vec3(-s_*.0018*smoothstep(.030,.012,l_),mix(.0006,-.0046,smoothstep(.040,.016,l_)),.0016*smoothstep(.030,.012,l_));}/* la ceja entera se echa encima del ojo */
  }else if(aB>3.5&&aB<5.5)transformed.x+=s_*l_*(.30*fu_+.10*boca_);else if(aB>5.5&&aB<7.5){float t_=smoothstep(.052,.080,position.z);transformed.y+=t_*(.0042*max(lab_,0.)-.0016*max(-lab_,0.)+.0012*boca_);transformed.z+=t_*.0034*lab_;}}
