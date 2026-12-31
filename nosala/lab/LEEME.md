@@ -87,3 +87,5 @@ Lo marcado con * es criterio nuestro: no viene así en esas tablas y se puede di
 Movimientos: CMU Graphics Lab Motion Capture Database (mocap.cs.cmu.edu, NSF EIA-0196217) y Mesh2Motion (CC0). Armadura, escena y útiles: hechos por nosotros con código. El cuerpo lleva los créditos del juego (`nosala/LEEME.md`).
 
 Huesos y músculos (`lab/anatomia3d.js`, `datos/anatomia.*`, `horno/cuerpo/anatomia.py`): BodyParts3D, © The Database Center for Life Science licensed under [CC Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/) ([Mitsuhashi y otros, 2009](https://doi.org/10.1093/nar/gkn613)), llevados a las medidas del soldado y aligerados. 263 huesos y 310 músculos. Cada músculo mide su largo entre origen e inserción en cada cuadro: si se acorta, engorda. Es geometría, no fuerza: no dice cuánto esfuerzo hace. Solo se cargan en la sala, nunca en el juego.
+
+El protagonista nuevo (`lab/datos/nuevo.*`, `horno/cuerpo/nuevo/`): escultura hecha con Meshy (cuenta de pago) a partir de dibujos hechos con Gemini; huesos, pesos y movimientos, hechos aquí. De momento solo está en la sala de la caída.
