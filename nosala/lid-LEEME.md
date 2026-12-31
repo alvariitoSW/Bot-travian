@@ -31,6 +31,7 @@ Una escena corta en primera persona: duelo por la rendija del casco, mazazo, neg
 - `lleva()` pone una mano en un sitio del cuerpo con dos huesos. Hay que girar también el brazo sobre su eje, o la corrección de codos lo deshace.
 - Al acabar una fase con guion hay que dejar al hombre donde se le veía (`RA.D`), o salta de sitio.
 - La luz de una cara depende de lo lejos que está de tus ojos (`R.cam_`), no de a quién mira.
+- Un golpe dado sin aliento vale 0 en `filo.js`. En la lid se veía sangrar y no hacía nada: con `corta` puesto, todo corte vale al menos medio, y al quinto cae (`G.cor`, `cap-lid.js`).
 - Cuando el compañero vuelve la cabeza, la mirada da la vuelta a su alrededor. En línea recta le pasa por el pecho y agacha la cara.
 
 **Pruebas:** `test/nosala-filo.test.mjs` (reglas, con jugadores automáticos) y `test/nosala-lid.test.mjs` (la escena entera).
