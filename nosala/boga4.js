@@ -122,20 +122,22 @@ void main(){vec3 N=normalize(nn),Vv=normalize(cameraPosition-w);if(dot(N,Vv)<-.0
    for(let i=0;i<NT;i++){aO[i*4+1]=-99;aO[i*4+3]=-99}
    const bO=new T.InstancedBufferAttribute(aO,4).setUsage(T.DynamicDrawUsage),bV=new T.InstancedBufferAttribute(aV,4).setUsage(T.DynamicDrawUsage),bS=new T.InstancedBufferAttribute(aS,4).setUsage(T.DynamicDrawUsage);
    gA.setAttribute('aO',bO);gA.setAttribute('aV',bV);gA.setAttribute('aS',bS);
-   const mA=pinta({},`attribute vec4 aO,aV,aS;varying vec2 u;varying float k,ti,ed;varying vec3 w;void main(){float T_=t-aO.w,D=aS.z;u=position.xy;ti=aS.w;if(T_<0.||T_>D||aS.y<.01){gl_Position=vec4(0.,0.,2.,0.);return;}float e=T_/D;ed=e;k=aS.y;
+   const mA=pinta({},`attribute vec4 aO,aV,aS;varying vec2 u;varying float k,ti,ed,sd;varying vec3 w;void main(){float T_=t-aO.w,D=aS.z;u=position.xy;ti=aS.w;sd=aV.w;if(T_<0.||T_>D||aS.y<.01){gl_Position=vec4(0.,0.,2.,0.);return;}float e=T_/D;ed=e;k=aS.y;
     if(ti<.5){
-     // marca de espuma en la superficie de la ola: encaje suelto alrededor de cada pala, corre hacia popa al avanzar el barco
-     vec3 q=aO.xyz+vec3(aV.x*T_,aV.y*T_,aV.z*T_);float s=aS.x*(.62+.72*smoothstep(0.,.60,e));
-     vec3 p=q+vec3(position.x*s*1.15,.05,position.y*s*1.25);w=p;k*=smoothstep(0.,.08,e)*smoothstep(1.,.20,e);gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);
+     // salpicón individual por pala: tamaño, giro y forma irregulares que se abren y desaparecen antes de la siguiente palada
+     vec3 q=aO.xyz+vec3(aV.x*T_,aV.y*T_,aV.z*T_);float s=aS.x*(.55+.58*smoothstep(0.,.65,e));
+     float ang=sd*6.28318,ca=cos(ang),sa=sin(ang),ax=.85+.38*fract(sd*7.3),az=.82+.44*fract(sd*13.1);
+     vec2 lp=vec2(position.x*ax,position.y*az)*s;
+     vec3 p=q+vec3(lp.x*ca-lp.y*sa,.045,lp.x*sa+lp.y*ca);w=p;k*=smoothstep(0.,.07,e)*smoothstep(1.,.14,e);gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);
     }else{
-     // gotas que saltan al entrar y salir la pala: caen con gravedad y se alargan ligeramente en su velocidad
+     // gotas finas y traslúcidas al entrar y salir la pala
      vec3 ve=aV.xyz+vec3(0.,-9.8*T_,0.),q=aO.xyz+aV.xyz*T_+vec3(VI.x*.45,-4.9,VI.y*.45)*T_*T_;w=q;
-     float l=distance(q,cameraPosition),s=max(aS.x*(1.-.35*e),l*.0014);k*=smoothstep(0.,.05,e)*smoothstep(1.,.65,e)*smoothstep(.6,2.0,l);
+     float l=distance(q,cameraPosition),s=max(aS.x*(1.-.38*e),l*.0010);k*=smoothstep(0.,.05,e)*smoothstep(1.,.55,e)*smoothstep(.6,2.0,l);
      vec4 c=viewMatrix*vec4(q,1.);vec2 vp=(viewMatrix*vec4(ve,0.)).xy;float vl=length(vp);vp=vl>.01?vp/vl:vec2(0.,1.);
-     c.xy+=vp*position.y*s*(1.05+.26*vl)+vec2(vp.y,-vp.x)*position.x*s*.64;gl_Position=projectionMatrix*c;}}`,
-    `varying vec2 u;varying float k,ti,ed;varying vec3 w;void main(){float r=length(u);if(r>1.)discard;float a;
-     if(ti<.5){vec4 n1=texture2D(tL,w.xz*.95+u*.55-vec2(0.,t*.18)),n2=texture2D(tL,w.xz*2.8+u*1.3+n1.zw*.18);float n=n1.r*.42+n2.g*.58,hi=smoothstep(.12,.015,abs(n-.52)),an=smoothstep(1.,.22,r+(n-.46)*1.25);a=an*(.24+.72*hi+.42*n2.r)*smoothstep(.28+ed*.38,.60+ed*.26,n+.22*(1.-r))*k;if(a<.04)discard;vec3 Vv=normalize(cameraPosition-w),L_=luz(w,vec3(0.,1.,0.),1.)*1.20+vec3(.048,.086,.098);gl_FragColor=vec4(aire(vec3(.66,.74,.77)*L_,w),min(.74,a));}
-     else{a=smoothstep(1.,.26,r)*k;if(a<.03)discard;vec3 Vv=normalize(cameraPosition-w),L_=luz(w,vec3(0.,1.,0.),1.)*1.28+vec3(.058,.102,.116)+brillo(w,normalize(vec3(0.,1.,0.)+Vv*.3),Vv,38.)*.38;gl_FragColor=vec4(aire(vec3(.68,.76,.80)*L_,w),min(.90,a));}`,{transparent:true,depthWrite:false,side:2});
+     c.xy+=vp*position.y*s*(1.12+.24*vl)+vec2(vp.y,-vp.x)*position.x*s*.52;gl_Position=projectionMatrix*c;}}`,
+    `varying vec2 u;varying float k,ti,ed,sd;varying vec3 w;void main(){float r=length(u);if(r>1.)discard;float a;
+     if(ti<.5){vec2 off=vec2(sd*3.7,fract(sd*11.3)*3.7);vec4 n1=texture2D(tL,w.xz*1.05+u*.62+off-vec2(0.,t*.15)),n2=texture2D(tL,w.xz*3.1+u*1.45+n1.zw*.22-off);float n=n1.r*.40+n2.g*.60,hi=smoothstep(.10,.012,abs(n-.54)),an=smoothstep(.98,.18,r+(n-.44)*1.38);float hueco=smoothstep(.26,.68,n2.r+smoothstep(.55,.15,r)*.25);a=an*hueco*(.22+.74*hi+.38*n2.r)*smoothstep(.32+ed*.44,.64+ed*.26,n+.18*(1.-r))*k;if(a<.035)discard;vec3 Vv=normalize(cameraPosition-w),L_=luz(w,vec3(0.,1.,0.),1.)*1.16+vec3(.046,.082,.094);gl_FragColor=vec4(aire(mix(vec3(.48,.58,.62),vec3(.68,.76,.79),hi)*L_,w),min(.70,a));}
+     else{float b=smoothstep(1.,.20,r);a=b*k;if(a<.025)discard;vec3 Vv=normalize(cameraPosition-w),L_=luz(w,vec3(0.,1.,0.),1.)*1.20+vec3(.052,.094,.108)+brillo(w,normalize(vec3(0.,1.,0.)+Vv*.35),Vv,46.)*.44;gl_FragColor=vec4(aire(vec3(.56,.66,.71)*L_,w),min(.66,a));}`,{transparent:true,depthWrite:false,side:2});
    const oA=new T.InstancedMesh(gA,mA,1);oA.instanceMatrix=new T.InstancedBufferAttribute(new Float32Array(16),16);oA.count=NT;oA.frustumCulled=false;oA.renderOrder=5;oA.name='agua';Y.agua=oA;Y.mallas.push(oA);
    // se cuelga del mundo, no de la nave, para que cada marca siga en la ola mientras el barco avanza
    const st=PR.map((_,i)=>({sub:-1,wc:0,dc:0,sp:0,seed:((i*73+19)%97)/97})),bp=new T.Vector3();
@@ -150,19 +152,23 @@ void main(){vec3 N=normalize(nn),Vv=normalize(cameraPosition-w);if(dot(N,Vv)<-.0
      const qx=6.4*ca*cb*side,qy=-6.4*sa,qz=6.4*ca*sb;
      bp.set(qx+r[0],qy+TOL[1],qz+r[1]).applyMatrix4(NA.matrixWorld);
      const wy=marEn(bp.x,bp.z),sub=wy-bp.y,enAgua=sub>-.14;
-     // 1) Estela en la ola mientras la pala corta el agua
-     if(enAgua&&dt>0){s.sp-=dt;if(s.sp<=0){s.sp=.24;const k=idx*NP+(s.wc++%4),j=k*4,h=(s.seed+s.wc*.37)%1;
-      aO[j]=bp.x+(h-.5)*.26;aO[j+1]=wy+.03;aO[j+2]=bp.z+(fract_(h*3.7)-.5)*.26;aO[j+3]=tv;
-      aV[j]=side*.42;aV[j+1]=0;aV[j+2]=-2.1;aV[j+3]=0;
-      aS[j]=.38+.24*min(1,max(0,sub+.15));aS[j+1]=.68+.24*min(1,max(0,sub+.2));aS[j+2]=.95+.32*h;aS[j+3]=0;ch=true}}
-     // 2) Salpicadura de gotas al ENTRAR en el agua o al SALIR de ella
+     // 1) Salpicón discreto por pala (1 marca separada por palada, distinta en tamaño/giro/fuerza, desaparece antes de la siguiente)
+     if(s.sp>0&&dt>0)s.sp-=dt;
      const entra=enAgua&&s.sub<=-.14,sale=!enAgua&&s.sub>-.14;
+     if(enAgua&&dt>0&&s.sp<=0&&(entra||sub>.06)){
+      const h1=fract_(s.seed*17.3+s.wc*.43+idx*.11),h2=fract_(h1*9.7+.27),h3=fract_(h2*13.1+.53);
+      s.sp=.95+.30*h1;
+      const k=idx*NP+(s.wc++%4),j=k*4;
+      aO[j]=bp.x+(h1-.5)*.86+side*(h2-.35)*.45;aO[j+1]=wy+.03;aO[j+2]=bp.z+(h2-.5)*.58;aO[j+3]=tv;
+      aV[j]=side*(.28+.54*h3)+(h1-.5)*.28;aV[j+1]=0;aV[j+2]=-1.45-.85*h2;aV[j+3]=h3;
+      aS[j]=.22+.23*h2+.10*min(1,max(0,sub+.15));aS[j+1]=.46+.44*h1;aS[j+2]=.68+.40*h3;aS[j+3]=0;ch=true}
+     // 2) Salpicadura fina de gotas traslúcidas al ENTRAR en el agua o al SALIR de ella
      if((entra||sale)&&dt>0&&s.sub>-0.99){
-      const nG=entra?5:4,vy0=entra?2.4:2.0;
+      const nG=entra?5:3,vy0=entra?2.2:1.8;
       for(let g=0;g<nG;g++){const k=idx*NP+4+(s.dc++%8),j=k*4,h1=fract_(s.seed*13.7+s.dc*.41+g*.29),h2=fract_(h1*7.3+.19),ang=(h1-.5)*2.6;
-       aO[j]=bp.x+(h1-.5)*.45;aO[j+1]=wy+.08;aO[j+2]=bp.z+(h2-.5)*.45;aO[j+3]=tv;
-       aV[j]=side*(.9+1.5*h2)+cos(ang)*.9;aV[j+1]=vy0*(.65+.7*h1);aV[j+2]=-1.6+sin(ang)*1.1;aV[j+3]=0;
-       aS[j]=.032+.036*h2;aS[j+1]=entra?.92:.78;aS[j+2]=.45+.32*h1;aS[j+3]=1;ch=true}}
+       aO[j]=bp.x+(h1-.5)*.52;aO[j+1]=wy+.08;aO[j+2]=bp.z+(h2-.5)*.52;aO[j+3]=tv;
+       aV[j]=side*(.85+1.45*h2)+cos(ang)*.95;aV[j+1]=vy0*(.58+.74*h1);aV[j+2]=-1.5+sin(ang)*1.05;aV[j+3]=h2;
+       aS[j]=.013+.024*h2*h2;aS[j+1]=entra?.58:.46;aS[j+2]=.38+.30*h1;aS[j+3]=1;ch=true}}
      s.sub=sub;
     }
     // ajusta la altura Y de las marcas activas a la ola actual para que nunca queden enterradas ni flotando
