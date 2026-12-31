@@ -1,16 +1,45 @@
 {
- "puesto_al_dia": "2026-12-31T14:22",
+ "puesto_al_dia": "2026-12-31T15:58",
  "mesas": [
   {
    "ia": "claude",
    "trabajo": "La caída",
    "titulo": "Golpe, caer, rodar y ponerse de pie",
    "estado": "nota",
-   "desde": "2026-12-31T13:33",
-   "hace": "Un equipo ha rehecho el momento de levantarse. Se apoya mejor, pero en el examen a ciegas ha perdido: un 3 contra un 4.",
-   "falta": "No entra en el juego. Hay que darle impulso para que no suba como un anciano.",
-   "necesita": "Mira las dos juntas y di cuál te convence más.",
+   "desde": "2026-12-31T15:54",
+   "hace": "Las manos ya se apoyan planas en el suelo, no resbalan y mueven los dedos.",
+   "falta": "Al levantarse de frente, el peso aún no pasa claro de las manos a las piernas. No está en el juego ni probado en un móvil.",
+   "necesita": "Mira el vídeo y ponle una nota.",
    "medios": [
+    {
+     "video": "manos-suelo.mp4",
+     "foto": "manos-suelo.jpg",
+     "pie": "A la derecha, con las manos nuevas",
+     "cambio": {
+      "id": "manos-suelo",
+      "titulo": "Las manos, al apoyarse",
+      "antes": "La mano iba tiesa y se metía en el suelo.",
+      "ahora": "La palma se apoya plana y no resbala. Los dedos se abren, tocan y son lo último que despega.",
+      "medido": "A ciegas y con fotos, las manos: un 7 contra un 2,5 de frente, y un 7,5 contra un 1,5 por la espalda. Se midió antes de los últimos retoques. No está en el juego",
+      "estado": "nota",
+      "tareas": [
+       {
+        "texto": "Que al levantarse de frente el peso pase claro de las manos a las piernas",
+        "tamano": "medio",
+        "mejor_para": "claude"
+       },
+       {
+        "texto": "Decir si la caída por la espalda pierde fuerza al ir un poco más lenta",
+        "tamano": "poco",
+        "mejor_para": "codex"
+       }
+      ]
+     }
+    },
+    {
+     "foto": "manos-cerca.jpg",
+     "pie": "Las manos nuevas, de cerca"
+    },
     {
      "video": "caida-lado.mp4",
      "foto": "caida-lado.jpg",
@@ -89,9 +118,9 @@
      "ia": "claude",
      "skill": "nosala-produccion",
      "estado": "espera",
-     "desde": "2026-12-31T13:40",
-     "hace": "Espera a que veas las dos caídas y digas si se da otra vuelta.",
-     "encargo": "Que se levante de la caída con las manos y las piernas, sin que la cadera suba sola.",
+     "desde": "2026-12-31T15:54",
+     "hace": "Espera tu nota a las manos nuevas.",
+     "encargo": "Mejorar las manos cuando se apoyan en el suelo.",
      "hecho": [
       {
        "cuando": "2026-12-31T13:20",
@@ -104,22 +133,26 @@
       {
        "cuando": "2026-12-31T13:32",
        "texto": "Decide que la nueva no entra en el juego."
+      },
+      {
+       "cuando": "2026-12-31T15:54",
+       "texto": "Entrega las manos nuevas y las junta con la caída que corrigió Antigravity."
       }
      ],
      "probado": [
-      "Ha mirado los dos vídeos: la nueva parece una voltereta de verdad, pero se levanta despacio."
+      "Con la corrección de Antigravity la cabeza casi rozaba el suelo. Ahora queda a 13 cm."
      ],
      "llamo": [
       "euclides",
       "heron",
       "diogenes"
      ],
-     "falta": "Tu opinión. Otra vuelta costaría unos 0,2 M.",
+     "falta": "Tu nota. Sin ella no entra en el juego.",
      "gasto": "",
      "prueba": {
-      "video": "caida-lado.mp4",
-      "foto": "caida-lado.jpg",
-      "pie": "La de antes y la nueva"
+      "video": "manos-suelo.mp4",
+      "foto": "manos-suelo.jpg",
+      "pie": "La de hoy y la nueva"
      }
     },
     {
@@ -231,8 +264,8 @@
      "ia": "claude",
      "skill": "nosala-cuerpo",
      "estado": "hecho",
-     "desde": "2026-12-31T14:09",
-     "hace": "Ya puedes parar la caída, coger una parte del cuerpo y moverla con el dedo.",
+     "desde": "2026-12-31T15:54",
+     "hace": "El cuerpo en 3D tiene un botón nuevo, «Manos», para verlas de cerca.",
      "encargo": "Que corrijas la caída con precisión, no solo con frases.",
      "hecho": [
       {
@@ -246,6 +279,10 @@
       {
        "cuando": "2026-12-31T14:09",
        "texto": "Entrega el cuerpo que se corrige con el dedo. Cada cambio sale en centímetros y segundos."
+      },
+      {
+       "cuando": "2026-12-31T15:54",
+       "texto": "El cuerpo en 3D ya trae el botón «Manos», para ver las nuevas."
       }
      ],
      "probado": [
@@ -266,13 +303,20 @@
      "ia": "codex",
      "skill": "nosala-cuerpo",
      "estado": "espera",
-     "desde": "2026-12-31T13:22",
-     "hace": "Tiene un encargo dejado, pero aún no lo ha recogido.",
-     "encargo": "Una tabla de qué músculos hacen fuerza de verdad en cada gesto, con el estudio de cada dato.",
-     "hecho": [],
-     "probado": [],
+     "desde": "2026-12-31T15:58",
+     "hace": "Comparó las dos caídas a ciegas. Tiene dos encargos esperando: las manos nuevas y la tabla de los músculos.",
+     "encargo": "Mirar si la mano recibe el peso o solo se posa. Y una tabla de qué músculos hacen fuerza en cada gesto.",
+     "hecho": [
+      {
+       "cuando": "2026-12-31T15:40",
+       "texto": "Caída por la espalda: prefiere la corregida, un 7,4 contra un 6,3. De frente prefiere la de hoy, un 6,8 contra un 5,8."
+      }
+     ],
+     "probado": [
+      "Repitió las medidas y le salen como las nuestras."
+     ],
      "llamo": [],
-     "falta": "Que lo recoja. Todavía no lo hace solo: hay que abrir ChatGPT y pedírselo.",
+     "falta": "Que coja el siguiente. Dice que mira los encargos cada hora; aún no le hemos visto coger uno solo.",
      "gasto": "",
      "prueba": {
       "foto": "c-musculos.jpg",
@@ -286,8 +330,8 @@
      "ia": "antigravity",
      "skill": "nosala-examen",
      "estado": "hecho",
-     "desde": "2026-12-31T14:01",
-     "hace": "Ha entregado. Dice que al levantarse parece un anciano: la fuerza no sale de las manos ni de las piernas.",
+     "desde": "2026-12-31T15:04",
+     "hace": "Corrigió las dos caídas. La de espalda gana a la de hoy; la de frente, no.",
      "encargo": "Mirar la caída de frente y la caída por la espalda, y decir los tres cambios que más la mejorarían. Después, la prueba del hombro.",
      "hecho": [
       {
@@ -301,6 +345,10 @@
       {
        "cuando": "2026-12-31T14:01",
        "texto": "Hombro: el antebrazo está bien; delante de la axila sigue un pliegue duro con el brazo arriba."
+      },
+      {
+       "cuando": "2026-12-31T15:04",
+       "texto": "Entrega las dos caídas corregidas."
       }
      ],
      "probado": [
@@ -309,7 +357,7 @@
      "llamo": [
       "arquimedes"
      ],
-     "falta": "Que Movimientos pruebe sus cambios. Ha mirado fotos, no el vídeo: la rapidez del golpe no la ha podido juzgar.",
+     "falta": "Nada por ahora. Sus correcciones ya van dentro de la versión con las manos nuevas.",
      "gasto": "",
      "prueba": {
       "video": "caida-lado.mp4",
@@ -340,13 +388,21 @@
   {
    "ia": "codex",
    "trabajo": "El soldado",
-   "titulo": "Qué probar antes de esculpir al soldado",
-   "estado": "decide",
-   "desde": "2026-12-31T12:42",
-   "hace": "Propuso cinco pruebas antes de esculpir. Claude ya ha hecho la primera, la del hombro: si la clavícula acompaña al brazo, ya no se hunde.",
-   "falta": "Probar la falda al correr y al sentarse. La prueba del hombro no la ha examinado nadie de fuera.",
-   "necesita": "Contestar la tarjeta de la escultura.",
+   "titulo": "El soldado, ya esculpido",
+   "estado": "nota",
+   "desde": "2026-12-31T15:54",
+   "hace": "Ya está en 3D el hombre de 21 años, sacado de los dibujos que aprobaste.",
+   "falta": "El pelo es un casco liso, y los pies están flojos. No tiene huesos ni ropa de la época. A ciegas, un 6,5 de conjunto y un 4 el pelo.",
+   "necesita": "Mirarlo y decir qué te parece.",
    "medios": [
+    {
+     "foto": "soldado-escultura.jpg",
+     "pie": "Tu dibujo y la escultura"
+    },
+    {
+     "foto": "soldado-nuca.jpg",
+     "pie": "Lo peor: el pelo, por detrás"
+    },
     {
      "foto": "soldado-prueba.jpg",
      "pie": "La prueba del hombro, hoy, 12:42"
@@ -365,7 +421,7 @@
     }
    ],
    "clase": "cuerpo",
-   "oficio": "Escultura y vestuario de personajes. Primero proporción y silueta, luego hombro, cintura escapular, cuello y torso; la ropa cuelga y tira donde carga. Se prueba barato un hombro y un cuello antes de esculpir entero. El dibujo del protagonista está aprobado: no se pide otro."
+   "oficio": "Escultura y vestuario de personajes. Primero proporción y silueta, luego hombro, cintura escapular, cuello y torso; la ropa cuelga y tira donde carga. El dibujo del protagonista está aprobado: no se pide otro."
   },
   {
    "ia": "antigravity",
