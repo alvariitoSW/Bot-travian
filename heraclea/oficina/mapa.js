@@ -1,0 +1,4 @@
+// El mapa: el edificio por plantas, de arriba abajo, con lo que hay en cada sala y lo que pasa con lo tuyo. Se toca y se va.
+const el=(n,t,c)=>{const e=document.createElement(n);if(t)e.textContent=t;if(c)e.className=c;return e};
+/** plantas: [{n:nombre, s:[{id,t,ve,mesa}]}] · cuenta(mesa): {n,tu,hace} · aqui(): dónde estás */
+export function mapa(caja,{plantas,cuenta,aqui}){const pinta=()=>{const a=aqui();caja.replaceChildren(...plantas().map((p,i)=>{const f=el('section','','pla'+(p.techo?' techo':''));f.append(el('h3',p.n));const g=el('div');for(const s of p.s){const b=el('button','','pza'+(s.id===a?' aqui':'')),c=s.mesa?cuenta(s.mesa):null,t=s.id===a?'Estás aquí':c?.tu?`${c.tu} para que lo mires`:c?.hace?`${c.hace} haciéndose`:c?.n?`${c.n} en cola`:s.p||'';b.append(el('b',s.t),el('small',t,c?.tu?'tu':c?.hace?'va':''));b.onclick=s.ve;g.append(b)}f.append(g);return f}))};return{pinta}}

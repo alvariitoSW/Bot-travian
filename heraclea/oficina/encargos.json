@@ -68,7 +68,7 @@
    "ia": "antigravity",
    "titulo": "El agua de la playa, segunda vuelta",
    "estado": "cola",
-   "turno": 4,
+   "turno": 5,
    "va": "Parte del agua de hoy, que es transparente, y súmale lo que moja: sin cuadritos, sin velo blanco y con la túnica granate, no morada.",
    "cuando": "2026-12-31T20:49:00Z",
    "rama": "antigravity/coco-agua-2"
@@ -84,11 +84,21 @@
    "rama": "antigravity/monte-piedras-camino"
   },
   {
+   "id": "antigravity-025",
+   "ia": "antigravity",
+   "titulo": "El primer gigante: la calle",
+   "estado": "cola",
+   "turno": 3,
+   "va": "Sol dorado, pueblo con vida y telas de verdad. Después, con tu sí, palos, pierna y trepar.",
+   "cuando": "2026-12-31T22:40:00Z",
+   "rama": "antigravity/gigante"
+  },
+  {
    "id": "antigravity-023",
    "ia": "antigravity",
    "titulo": "HERACLEA: cada sala distinta y cada trabajador también",
    "estado": "cola",
-   "turno": 3,
+   "turno": 4,
    "va": "Primero, solo la sala de la lucha y dos personas, para que lo veas. Si te gusta, siguen las demás.",
    "cuando": "2026-12-31T21:42:00Z",
    "rama": "antigravity/salas-y-gente"
@@ -161,7 +171,7 @@
    "titulo": "Manos y pies que tocan la pared al escalar",
    "estado": "cola",
    "va": "Que no floten ni se hundan en la roca.",
-   "turno": 5,
+   "turno": 6,
    "rama": "relevo/antigravity-001"
   },
   {
@@ -170,7 +180,7 @@
    "titulo": "La capa, enrollada bajo el zurrón",
    "estado": "cola",
    "va": "Como elegiste, enrollada y atada.",
-   "turno": 6,
+   "turno": 7,
    "rama": "antigravity/capa-enrollada"
   },
   {
@@ -179,7 +189,7 @@
    "titulo": "El Cíclope, que gire andando",
    "estado": "cola",
    "va": "Que se mueva en curva y no como un tren.",
-   "turno": 7,
+   "turno": 8,
    "rama": "antigravity/ciclope-curva"
   },
   {

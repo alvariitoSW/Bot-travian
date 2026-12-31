@@ -1,5 +1,5 @@
 // El taller: la plaza con la fachada, el vestíbulo con una puerta por tema y tres salas, la caída (al norte), la isla (al este) y la lucha (al oeste). Medidas, por dónde se anda y dónde está cada mesa. La piedra y la luz las pinta la sala de la biblioteca (biblioteca/sala.js).
-import * as T from 'three';import {sala as pinta,rutas} from '../biblioteca/sala.js';import {tapa,altura,planta} from './plantas.js';import {edificio,CIELO} from './edificio.js';import {bajo,peldano} from './escalera.js';
+import * as T from 'three';import {sala as pinta,rutas} from '../biblioteca/sala.js';import {tapa,altura,planta} from './plantas.js';import {edificio,CIELO} from './edificio.js';import {cielo} from './suelto.js';import {bajo,peldano} from './escalera.js';
 const X=5,Z0=-7.7,Z1=8,SA=-8.15,EZ=.1;export const alt=()=>0;/** a qué distancia deja de andar: el cuerpo aún da medio paso */export const frena=.45;
 /** las salas laterales se dibujan como la del norte y se giran al este (isla) o al oeste (lucha) */const este=(x,z,g=0)=>({x:X+Z0-z,z:EZ+x,g:g-Math.PI/2}),oeste=(x,z,g=0)=>({x:-X-Z0+z,z:EZ-x,g:g+Math.PI/2}),mesas=(a,F,G=(x,z,g)=>({x,z,g}))=>F.flatMap(z=>[G(-a,z,Math.PI/2),G(a,z,-Math.PI/2)]);
 /** x,z: centro de la mesa · g: hacia dónde mira quien se sienta · solo: pantalla grande, sin nadie */
@@ -39,5 +39,5 @@ const CLARO=.92;
 export const sala=(piedra,obra)=>{const f=pinta(piedra,{obra,alto:alt,agua:false,claro:[0,-.8,1.7,4.4,4.7],dos:true,cielo:CIELO,claridad:CLARO,colores:{muro:'#efdcb8',marmol:'#eeddc0',rojo:'#ad7a60',turquesa:'#80968f',oro:'#cfa566',ia1:'#b58468',ia2:'#6f867d',ia3:'#74868f',ia4:'#877684',cera:'#2a2622',papiro:'#d8bd86',arena:'#cfa874',bronce:'#8a5a2a'}});
  return Object.assign(async c=>{const tl=new T.TextureLoader(),tx=(u,r=1)=>tl.loadAsync(u).then(q=>{q.colorSpace=T.SRGBColorSpace;q.wrapS=q.wrapT=T.RepeatWrapping;q.repeat.set(r,r);q.anisotropy=c.aniso;return q});
   const[M,tMu,tSu,tMa,tMd]=await Promise.all([f(c),tx(piedra+'muro.webp'),tx(piedra+'suelo.webp'),tx(piedra+'marmol.webp'),tx(piedra+'madera.webp')]);
-  M.tx={muro:tMu,suelo:tSu,marmol:tMa,madera:tMd};await edificio(M,obra,piedra,c.aniso);
+  M.tx={muro:tMu,suelo:tSu,marmol:tMa,madera:tMd};M.piedras=await edificio(M,obra,piedra,c.aniso);cielo(M);
   return M},f)};
