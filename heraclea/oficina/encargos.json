@@ -1,5 +1,5 @@
 {
- "puesto_al_dia": "2026-12-31T20:46:00Z",
+ "puesto_al_dia": "2026-12-31T20:49:00Z",
  "ias": {
   "antigravity": "Lleva dos a la vez: el muerto de guardia y una caída con física.",
   "codex": "Mira su lista cada hora y sigue sola. No hay que decirle nada."
@@ -38,10 +38,20 @@
    "id": "antigravity-017",
    "ia": "antigravity",
    "titulo": "El cocodrilo: que el agua moje",
-   "estado": "entregado",
-   "va": "Ha entregado el agua nueva: hace espuma al tocar el cuerpo y moja la ropa. La mira a ciegas quien no la ha hecho.",
-   "cuando": "2026-12-31T20:18:00Z",
+   "estado": "puesto",
+   "va": "A ciegas, un 4 contra un 5,5 del agua de hoy. Moja donde toca, pero la espuma sale a cuadritos y tapa el cuerpo. No entra en el juego.",
+   "cuando": "2026-12-31T20:46:17Z",
    "rama": "antigravity/coco-agua"
+  },
+  {
+   "id": "antigravity-019",
+   "ia": "antigravity",
+   "titulo": "El agua de la playa, segunda vuelta",
+   "estado": "cola",
+   "turno": 1,
+   "va": "Parte del agua de hoy, que es transparente, y súmale lo que moja: sin cuadritos, sin velo blanco y con la túnica granate, no morada.",
+   "cuando": "2026-12-31T20:49:00Z",
+   "rama": "antigravity/coco-agua-2"
   },
   {
    "id": "antigravity-016",
@@ -111,7 +121,7 @@
    "titulo": "Manos y pies que tocan la pared al escalar",
    "estado": "cola",
    "va": "Que no floten ni se hundan en la roca.",
-   "turno": 1,
+   "turno": 2,
    "rama": "relevo/antigravity-001"
   },
   {
@@ -120,7 +130,7 @@
    "titulo": "La capa, enrollada bajo el zurrón",
    "estado": "cola",
    "va": "Como elegiste, enrollada y atada.",
-   "turno": 2,
+   "turno": 3,
    "rama": "antigravity/capa-enrollada"
   },
   {
@@ -129,7 +139,7 @@
    "titulo": "El Cíclope, que gire andando",
    "estado": "cola",
    "va": "Que se mueva en curva y no como un tren.",
-   "turno": 3,
+   "turno": 4,
    "rama": "antigravity/ciclope-curva"
   },
   {
