@@ -169,7 +169,7 @@ export function cuerpo(B,{x=0,z=0,g=0,alt=()=>0,vida=.12}={}){const E=B.E,L=new 
     else{if(p.on>=0||p.k!==k){const v=p.ult&&p.ult[k];p.on=-1;p.m=m;if(v)desde(v)}p.m=m}
     p.suelta-=dt;p.k=k;{const y=Y(s.quedo?.10:.055),e=Math.exp(-y*dt);for(let i=0;i<3;i++)amort(p.d,p.v,i,y,dt,e)}
     // lo que le falta al pie para llegar a su sitio lo da con un pasito: se levanta, no se arrastra. Y el que va por el aire no roza la arena
-    {const vp=Math.hypot(wx-p.w[0],wz-p.w[1])/dt,a=Math.max(Math.min(s.quedo?.032:.055,Math.max(0,Math.hypot(p.d[0],p.d[2])-.012)*.9)*cl(1-(t[1]-.02)/.05),p.on<0?.026*cl((vp-.5)/1.4)*cl(1-(t[1]-.010)/.026):0);p.w[0]=wx;p.w[1]=wz;p.al+=(a-p.al)*(1-Math.exp(-dt*(a>p.al?32:20)))}
+    {const vp=Math.hypot(wx-p.w[0],wz-p.w[1])/dt,a=Math.max(Math.min(s.quedo?.032:.055,Math.max(0,Math.hypot(p.d[0],p.d[2])-.012)*.9)*cl(1-(t[1]-.02)/.05),p.on<0?(s.bajo?.034:.026)*cl((vp-.5)/1.4)*cl(1-(t[1]-.010)/.026):0);p.w[0]=wx;p.w[1]=wz;p.al+=(a-p.al)*(1-Math.exp(-dt*(a>p.al?32:20)))}
     // tobillo que deja ese punto en su sitio
     let tx=p.m[0]+p.d[0]-s.x,ty=p.m[1]+p.d[1]+p.al-s.ys,tz=p.m[2]+p.d[2]-s.z;{const S=p.S[k];qrot(v3,0,G,p.f*4,C[p.f*3]-S[0],C[p.f*3+1]-S[1],C[p.f*3+2]-S[2]);tx+=v3[0];ty+=v3[1];tz+=v3[2]}
     // nada del pie se hunde
