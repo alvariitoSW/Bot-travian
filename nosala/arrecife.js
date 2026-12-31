@@ -29,7 +29,7 @@ export const arrecife=M=>{let sem=48271;const az=(a=0,b=1)=>{sem=(sem*16807)%214
  vec3 s=c*(luz(w,N,mix(.75,1.,M_.y))*1.05+vec3(.17,.20,.25));s+=vec3(.018,.026,.033)*smoothstep(.1,.9,N.y)+fl*vec3(.045,.050,.060)*(.45+.55*smoothstep(-.2,.8,N.y));s+=brillo(w,N,Vv,34.)*.10*(.4+hi);
  // el agua que le cae: hilos blancos por las grietas, de donde llegó la ola hasta donde está
  float hl=smoothstep(.53,.66,d.r*.6+a.g*.25+b.g*.25-.03)*smoothstep(nv.y+1.6,nv.y-1.4,lo.y+(b.r-.5)*2.4),ro=smoothstep(nv.x+.8+nv.z*1.0,nv.x-.5,lo.y+(a.g-.5)*2.4+(b.r-.5)*1.2)*(.55+.6*b.g);float es=clamp(max(hl*.85,ro),0.,1.);
- vec3 bl=vec3(.62,.70,.72)*(luz(w,normalize(N+vec3(0.,.8,0.)),1.)*1.2+vec3(.100,.180,.195));s=mix(s,bl*(.50+.6*b.r),es*.84);/* sin rayo casi se funde con la noche: se ve el agua que le rompe */s=aire(s,w);float no_=(1.-min(1.,fl*2.6))*.62*(1.-es*.8);gl_FragColor=vec4(mix(s,cielo(vec3(-Vv.x,max(-Vv.y,0.)+.03,-Vv.z))*.62,no_),1.);`,{side:2}),1);
+ vec3 bl=vec3(.62,.70,.72)*(luz(w,normalize(N+vec3(0.,.8,0.)),1.)*1.2+vec3(.100,.180,.195));s=mix(s,bl*(.50+.6*b.r),es*.84);/* sin rayo casi se funde con la noche: se ve el agua que le rompe */s=aire(s,w);float r_=min(1.,fl*2.6),no_=(1.-r_)*(.97-.42*es*smoothstep(3.2,.4,lo.y));gl_FragColor=vec4(s,1.-.95*no_);/* a oscuras deja ver lo que tiene detrás */`,{side:2,transparent:true}),2);
  o.matrixAutoUpdate=true;let mo=1,tG=.4,qn=0;const H=[],p=new V(),E=M.peso.U.esp.value;
  const R={o,x:0,z:0,gira:0,radio:7,oculta:false,triangulos:P.length/9,/** el agua que rompe (1 = lo del guion; 0 = nada) */rompe:1,
   /** aquí y ahora. Nada de alturas: las rocas no flotan */
@@ -40,5 +40,5 @@ export const arrecife=M=>{let sem=48271;const az=(a=0,b=1)=>{sem=(sem*16807)%214
   mueve(dt){const ta=M.W.t.value;if(R.oculta)return;const y=(M.marEn(R.x-3,R.z-3)+M.marEn(R.x+3,R.z-3))/2,y0=nv.value.x,sube=dt>0?(y-y0)/dt:0;if(y>mo)mo=y;else mo+=(y+.6-mo)*(1-exp(-dt*.42));nv.value.set(y,mo+1.2,R.rompe*(.5+.5*ss(0,2.2,sube)),0);
    // la mancha blanca alrededor, y la que deja al irse: redonda, se apaga en segundo y medio
    H.push([ta,R.x,R.z]);while(H.length&&ta-H[0][0]>1.05)H.shift();E[0].set(R.x,R.z-1.2,10.5,.98*R.rompe);const h=H[0],q=hypot(h[1]-R.x,h[2]-R.z);E[1].set(h[1],h[2]-.8,9.0,.62*ss(1,5,q)*R.rompe);
-   tG-=dt;if(tG<0&&dt>0){tG=.62;qn++;const u=[4.6,-1.4,-5.4,1.6][qn%4],f=.75+.35*az()+.25*ss(0,2.5,sube);p.set(R.x+u*cos(R.gira),y+.3,R.z-2.2+u*sin(-R.gira));M.peso.rocio.salta(p,[az(-1.4,1.4),(5.6+1.8*az())*f*R.rompe,-1.1],1.55*f*R.rompe,3.2)}},
+   tG-=dt;if(tG<0&&dt>0){tG=.62;qn++;const u=[4.6,-1.4,-5.4,1.6][qn%4],f=.75+.35*az()+.25*ss(0,2.5,sube);p.set(R.x+u*cos(R.gira),y+.3,R.z-2.2+u*sin(-R.gira));M.peso.rocio.salta(p,[az(-1.4,1.4),(4.4+1.5*az())*f*R.rompe,-1.1],1.05*f*R.rompe,3.6)}},
   suelta(){H.length=0;mo=1;tG=.2;qn=0}};R.pon(0,60);return R};
