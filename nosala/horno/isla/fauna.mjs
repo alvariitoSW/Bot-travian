@@ -1,0 +1,17 @@
+// Los animales del tramo (gacela, íbice y cuervo): de cada uno, tal como están en la rama de las criaturas, saca una malla ligera sin texturas y sus movimientos → datos/fauna.bin
+//   node nosala/horno/isla/fauna.mjs <carpeta con X.bin, X.json y X.rgb de cada uno> <meshopt_simplifier.js>
+//   X.rgb: el dibujo X_c.webp reducido a 128 × 128, en bruto (python: Image.open(…).convert('RGB').resize((128,128),Image.BOX).tobytes())
+// Procedencia: Fur Loop (CC0) sobre mallas de Quaternius (CC0). Las alas y el vuelo del cuervo, y los cuernos, hechos aquí.
+import fs from 'node:fs';import zlib from 'node:zlib';import path from 'node:path';
+const[,,C,lib]=process.argv,{MeshoptSimplifier:S}=await import(path.resolve(lib));await S.ready;
+const QUE={gacela:[1100,{come:36,mira:20,anda:14,corre:15}],ibice:[1100,{come:36,mira:20,anda:14,corre:15}],cuervo:[760,{quieta:15,come:30,despega:35,aletea:36,planea:10,posa:39}]};
+const cab={v:2,an:0,filas:0,es:{},capas:{}},pa=[],FI=[];let o=0;const mete=(k,a)=>{cab.capas[k]=[o,a.length,a.constructor.name];const q=Buffer.from(a.buffer,a.byteOffset,a.byteLength),r=(4-q.length%4)%4;pa.push(q,Buffer.alloc(r));o+=q.length+r};
+for(const[a,[TRI,CL]]of Object.entries(QUE)){const J=JSON.parse(fs.readFileSync(`${C}/${a}.json`)),b0=fs.readFileSync(`${C}/${a}.bin`),b=b0.buffer.slice(b0.byteOffset,b0.byteOffset+b0.length),rgb=fs.readFileSync(`${C}/${a}.rgb`),g=J.g[a],n=g.n,nh=J.huesos.length;
+ const P=new Uint16Array(b,g.p,n*4),N=new Int8Array(b,g.nn,n*4),U=new Uint16Array(b,g.u,n*2),K=new Uint8Array(b,g.c,n*4),sI=new Uint8Array(b,g.si,n*4),sW=new Uint8Array(b,g.sw,n*4),I=new Uint32Array(new Uint16Array(b,g.i,g.t*3)),p=new Float32Array(n*3),at=new Float32Array(n*6),co=new Float32Array(n*3);
+ for(let i=0;i<n;i++){for(let c=0;c<3;c++){p[i*3+c]=P[i*4+c]*g.e[c]+g.mi[c];at[i*6+c]=N[i*4+c]/127}const t=q=>Math.min(127,Math.max(0,(q*g.us+g.u0)*128|0)),u=t(U[i*2]),v=t(U[i*2+1]);for(let c=0;c<3;c++){const q=(rgb[(v*128+u)*3+c]/255)**2.2;at[i*6+3+c]=co[i*3+c]=q*(.35+.65*(K[i*4+c]/255)**2*g.cm)}}
+ const[Q,er]=S.simplifyWithAttributes(I,p,3,at,6,[.35,.35,.35,1.2,1.2,1.2],null,TRI*3,.3,['Permissive']);const M=new Map(),ix=[];for(const i of Q){if(!M.has(i))M.set(i,M.size);ix.push(M.get(i))}const m=M.size,oP=new Int16Array(m*4),oN=new Int8Array(m*4),oC=new Uint8Array(m*4),oI=new Uint8Array(m*4),oW=new Uint8Array(m*4);
+ for(const[i,k]of M)for(let c=0;c<4;c++){if(c<3){oP[k*4+c]=Math.round(p[i*3+c]*20000);oN[k*4+c]=N[i*4+c];oC[k*4+c]=Math.round(255*Math.sqrt(Math.min(1,co[i*3+c])))}oI[k*4+c]=sI[i*4+c];oW[k*4+c]=sW[i*4+c]}
+ const clips={};for(const[k,q]of Object.entries(CL)){const c=J.a[k],s=new Uint16Array(b,c.k,c.n*nh*12);clips[k]={f:FI.length,n:q,dur:c.n/c.fps,v:c.v,...(c.via&&{via:c.via,nv:c.n,fps:c.fps})};for(let i=0;i<q;i++){const f=Math.min(c.n-1,Math.round(c.via?i*(c.n-1)/(q-1):i*c.n/q));FI.push(s.slice(f*nh*12,(f+1)*nh*12))}}
+ cab.es[a]={m,t:ix.length/3,nh,clips};cab.an=Math.max(cab.an,nh*3);for(const[k,x]of Object.entries({P:oP,N:oN,C:oC,I:oI,W:oW,ix:new Uint16Array(ix)}))mete(a+k,x);console.log(a,ix.length/3,'triángulos',m,'puntos · error',er.toFixed(4))}
+cab.filas=FI.length;const R=new Uint16Array(FI.length*cab.an*4);FI.forEach((f,i)=>R.set(f,i*cab.an*4));mete('R',R);
+const h=Buffer.from(JSON.stringify(cab)),l=Buffer.alloc(4);l.writeUInt32LE(h.length);const f=Buffer.concat([l,h,zlib.deflateRawSync(Buffer.concat(pa),{level:9})]);fs.writeFileSync(new URL('../../datos/fauna.bin',import.meta.url),f);console.log('fauna.bin',(f.length/1000).toFixed(0)+' KB ·',cab.filas,'posturas');
