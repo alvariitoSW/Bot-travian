@@ -4,6 +4,8 @@
 (function (root) {
   'use strict';
   const NOVEDADES = [
+    { v: 242, fecha: '31/12/2026', cosas: [
+      'Si dejas de beber a medias, la vista vuelve sin saltos.'] },
     { v: 241, fecha: '31/12/2026', cosas: [
       'La sala enseña huesos y músculos de verdad, con el músculo que se acorta y se hincha.'] },
     { v: 240, fecha: '31/12/2026', cosas: [
