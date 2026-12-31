@@ -4,6 +4,8 @@
 (function (root) {
   'use strict';
   const NOVEDADES = [
+    { v: 241, fecha: '31/12/2026', cosas: [
+      'La sala enseña huesos y músculos de verdad, con el músculo que se acorta y se hincha.'] },
     { v: 240, fecha: '31/12/2026', cosas: [
       'La sala enseña el movimiento en un cuerpo de estudio y en sus huesos.',
       'El hombro sube con el brazo y el antebrazo se retuerce repartido.',
