@@ -30,10 +30,10 @@ export function ejes(ind,l){const J=ind.manos[l].j,w=ind.muñeca[l],fd=un(de(J[6
  const m=un(de(J[7],J[6]));E.junta=[1,2,3,4].map(f=>{const d=un(de(J[f*3+1],J[f*3]));return atan2(pt(cz(d,m),E.la),pt(d,m))});return E}
 const qej=(o,k,e,a)=>{const s=sin(a/2);o[k]=e[0]*s;o[k+1]=e[1]*s;o[k+2]=e[2]*s;o[k+3]=cos(a/2)},qpor=(o,k,a,i,b,j)=>{const ax=a[i],ay=a[i+1],az=a[i+2],aw=a[i+3],bx=b[j],by=b[j+1],bz=b[j+2],bw=b[j+3];o[k]=ax*bw+aw*bx+ay*bz-az*by;o[k+1]=ay*bw+aw*by+az*bx-ax*bz;o[k+2]=az*bw+aw*bz+ax*by-ay*bx;o[k+3]=aw*bw-ax*bx-ay*by-az*bz};
 const q1=new Float64Array(4),q2=new Float64Array(4),R_=k=>TOPES[k].map(x=>x*GR),TN=R_('nudillo'),TM=R_('media'),TP=R_('punta'),TL=R_('lado'),TO=R_('opone'),TU=TOPES.pulgar.map(v=>v.map(x=>x*GR));
-/** los topes de un número de la mano */
-export const tope=(k,v,h)=>{if(k<3)return cl(v,TU[k][0],TU[k][1]);if(k>18)return cl(v,TO[0],TO[1]);if(k>14)return cl(v,TL[0],TL[1]);const i=k%3;if(!i)return cl(v,TN[0],TN[1]);if(i===1)return cl(v,TM[0],TM[1]);/* la punta no dobla sola: la tira el mismo tendón que a la de en medio */const m=h?h[k-1]:1;return cl(v,TP[0],min(TP[1],22*GR+m*.80))};
+/** los topes de un número de la mano. ex = lo que ceden de más los nudillos hacia atrás cuando el suelo los empuja (con peso, unos 45 grados) */
+export const tope=(k,v,h,ex=0)=>{if(k<3)return cl(v,TU[k][0],TU[k][1]);if(k>18)return cl(v,TO[0],TO[1]);if(k>14)return cl(v,TL[0],TL[1]);const i=k%3;if(!i)return cl(v,TN[0]-ex,TN[1]);if(i===1)return cl(v,TM[0],TM[1]);/* la punta no dobla sola: la tira el mismo tendón que a la de en medio */const m=h?h[k-1]:1;return cl(v,TP[0],min(TP[1],22*GR+m*.80))};
 /** de h a un giro por hueso (15 cuaterniones seguidos) */
-export function giros(E,h,Q){for(let f=0;f<5;f++)for(let i=0;i<3;i++){const k=f*3+i,a=tope(k,h[k],h)-E.a0[k];if(i)qej(Q,k*4,E.ax[k],a);else{qej(q1,0,E.ax[k],a);if(f){qej(q2,0,E.la,tope(14+f,h[14+f]));qpor(Q,k*4,q1,0,q2,0)}else{qej(q2,0,E.op,tope(19,h[19]));qpor(Q,k*4,q2,0,q1,0)}}}return Q}
+export function giros(E,h,Q,ex=h.ex||0){for(let f=0;f<5;f++)for(let i=0;i<3;i++){const k=f*3+i,a=tope(k,h[k],h,ex)-E.a0[k];if(i)qej(Q,k*4,E.ax[k],a);else{qej(q1,0,E.ax[k],a);if(f){qej(q2,0,E.la,tope(14+f,h[14+f]));qpor(Q,k*4,q1,0,q2,0)}else{qej(q2,0,E.op,tope(19,h[19]));qpor(Q,k*4,q2,0,q1,0)}}}return Q}
 // ---------------------------------------------------------------- las piezas
 const plano=(p)=>{const o=new Float64Array(p.length*3);p.forEach((v,i)=>{o[i*3]=v[0];o[i*3+1]=v[1];o[i*3+2]=v[2]});return o};
 /** palo, mango, dedo ajeno o cuerda: una fila de puntos con su grueso. m = matriz (16 números, como las de three) que lo lleva a donde están las manos */
