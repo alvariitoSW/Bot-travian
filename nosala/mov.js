@@ -46,7 +46,7 @@ export const VU={hg:.14,ritmo:1.30,tira:.9,suelta:1,kg:6,mg:1.8,dura:.6};
 const Y=h=>2*.69314718/Math.max(1e-4,h)*1.0;
 /** Un cuerpo que se mueve con el banco. alt(x,z) = suelo.  */
 /** cuándo se puede cortar un gesto andando, en segundos del gesto: [hasta, desde]. Hasta el primero, aún no ha tocado nada y se arrepiente; desde el segundo, ya ha hecho lo suyo y no hace falta esperar a que acabe. Lo que no está aquí no se corta: caer, sentarse */
-export const CORTA={coge:[.42,.92],echa:[.20,.62],tira:[.30,.84],señal:[99,0],tajo1:[.14,.60],tajo2:[.18,.70],lanzada:[.20,.72],roba:[.20,.80],daño:[0,.36],retrocede:[0,.62],levanta:[0,3.10],alza:[0,1.55],arriba:[.2,2.6]};
+export const CORTA={coge:[.42,.92],echa:[.20,.62],tira:[.30,.84],señal:[99,0],tajo1:[.14,.60],tajo2:[.18,.70],lanzada:[.20,.72],roba:[.20,.80],daño:[0,.36],retrocede:[0,.62],levanta:[0,3.05],levantaf:[0,2.4],rueda:[0,2.1],ruedaat:[0,1.75],alza:[0,1.55],arriba:[.2,2.6]};
 /** los dedos del pie doblan como mucho 50 grados al andar y correr (una persona, entre 40 y 60) */
 const DEDO=.87;
 /** por dónde doblan los dedos: un eje que cruza el pie por la bola. o = punto · eje · va = hacia dónde van los dedos · pr = lo que ya bajan en reposo. En las medidas del cuerpo en reposo */
@@ -61,7 +61,12 @@ export function cuerpo(B,{x=0,z=0,g=0,alt=()=>0,vida=.12}={}){const E=B.E,L=new 
  /** lo pone en otro sitio, quieto y sin arrastrar nada de antes */
  s.coloca=(x,z,g)=>{Object.assign(s,{x,z,g,sx:x,sz:z,sg:g,svx:0,svz:0,sax:0,saz:0,sw:0,f:B.ini[quieto]+10,esp:0,fr:0,ritmo:1,tb:0,vx:0,vz:0,om:0,metaAnt:[0,0,g],firme:0,baja:0,bajav:0,quedo:false,fija:0,sale:0,vuelta:0});dQ.fill(0);wQ.fill(0);for(const v of[s.dv,s.dva,s.doff,s.doffv])v.fill(0);for(const p of s.pies){p.on=-1;p.ult=null;p.k=undefined;p.suelta=0;p.al=0;p.ta=0;p.d=[0,0,0];p.v=[0,0,0];p.m=[0,0,0]}s.ys=s.y=alt(x,z)};
  const lee1=(f,e,O)=>{B.lee(f,e,O);for(let i=0;i<NJ*4;i++)O[i]/=32767};
- const muestra=(f,e,u,O,o)=>{const g_=Math.min(B.fin[B.clip[f]],f+1);lee1(f,e,O);lee1(g_,e,Lb);for(let j=0;j<NJ;j++){const b=j*4;const d=O[b]*Lb[b]+O[b+1]*Lb[b+1]+O[b+2]*Lb[b+2]+O[b+3]*Lb[b+3],k=d<0?-u:u;for(let c=0;c<4;c++)O[b+c]=O[b+c]*(1-u)+Lb[b+c]*k;qnor(O,b)}B.av(f,e,o);B.av(g_,e,a1);for(const k of['vx','vz','om','x','y','z'])o[k]=o[k]*(1-u)+a1[k]*u};
+ /** entre dos cuadros de la grabación (30 por segundo) el cuerpo va en curva, no en línea recta: con rectas, cada parte cambiaba de velocidad de golpe 30 veces por segundo y la sacudida era de vez y media a dos veces la de la persona. Con la curva es la suya */
+ const Lc=new Float32Array(NJ*4),Ld=new Float32Array(NJ*4),a2={},a3={},AV=['vx','vz','om','x','y','z'];
+ const muestra=(f,e,u,O,o)=>{const c_=B.clip[f],g_=Math.min(B.fin[c_],f+1);lee1(f,e,O);B.av(f,e,o);if(u<1e-4)return;const p_=Math.max(B.ini[c_],f-1),h_=Math.min(B.fin[c_],f+2);lee1(g_,e,Lb);lee1(p_,e,Lc);lee1(h_,e,Ld);
+  const u2=u*u,u3=u2*u,k0=.5*(-u+2*u2-u3),k1=.5*(2-5*u2+3*u3),k2=.5*(u+4*u2-3*u3),k3=.5*(u3-u2),K0=p_===f?0:k0,K3=h_===g_?0:k3,/* en las puntas se sigue recto */K1=k1+(p_===f?2*k0:0)-(h_===g_?k3:0),K2=k2-(p_===f?k0:0)+(h_===g_?2*k3:0);
+  for(let j=0;j<NJ;j++){const b=j*4,sg=Q=>O[b]*Q[b]+O[b+1]*Q[b+1]+O[b+2]*Q[b+2]+O[b+3]*Q[b+3]<0?-1:1,b2=K2*sg(Lb),b0=K0*sg(Lc),b3=K3*sg(Ld);for(let c=b;c<b+4;c++)O[c]=O[c]*K1+Lb[c]*b2+Lc[c]*b0+Ld[c]*b3;qnor(O,b)}
+  B.av(g_,e,a1);B.av(p_,e,a2);B.av(h_,e,a3);for(const k of AV)o[k]=o[k]*K1+a1[k]*K2+a2[k]*K0+a3[k]*K3};
  // de giro a vector (eje·ángulo) y vuelta
  const logq=(q,o,i)=>{let[a,b,c,w]=q;if(w<0){a=-a;b=-b;c=-c;w=-w}const l=Math.hypot(a,b,c),k=l<1e-6?2:2*Math.atan2(l,w)/l;o[i]=a*k;o[i+1]=b*k;o[i+2]=c*k};
  const expq=(o,i)=>{const a=Math.hypot(o[i],o[i+1],o[i+2]);if(a<1e-6)return[0,0,0,1];const k=Math.sin(a/2)/a;return[o[i]*k,o[i+1]*k,o[i+2]*k,Math.cos(a/2)]};
@@ -157,14 +162,14 @@ export function cuerpo(B,{x=0,z=0,g=0,alt=()=>0,vida=.12}={}){const E=B.E,L=new 
     // el pie se tumba con la cuesta cuando está cerca del suelo
     {const t=pt(1),h=Math.max(0,Math.min(pt(0)[1],t[1])+(s.hunde||0)),w=cl(1-h/.12);if(w>0){const n=incl(s.x+X[p.f*3],s.z+X[p.f*3+2]);const g_=qde([0,1,0],nor([n[0]*w,1-w+n[1]*w,n[2]*w]));qmul(G,p.f*4,g_,0,G,p.f*4);qnor(G,p.f*4)}dobla(p,Math.max(0,pt(1)[1]+(s.hunde||0)),dt)}
     // sitio del pie según el actor, sobre este suelo
-    const k=toca<0?(p.on<0?1:p.on):toca,t=pt(k),wx=s.x+t[0],wz=s.z+t[2],m=[wx,Math.max(t[1],0)+alt(wx,wz)+(s.hunde||0)+(s.alza||0)*.12*cl((t[1]-.02)/.05),wz],desde=v=>{p.d=[v[0]-p.m[0],v[1]-p.m[1]-p.al,v[2]-p.m[2]];p.v=[0,0,0]};
+    const k=toca<0?(p.on<0?1:p.on):toca,t=pt(k),wx=s.x+t[0],wz=s.z+t[2],m=[wx,Math.max(t[1],0)+alt(wx,wz)+(s.hunde||0)+(s.alza||0)*.12*cl((t[1]-.02)/.05),wz],desde=v=>{p.d=[v[0]-p.m[0],v[1]-p.m[1]-p.al,v[2]-p.m[2]];p.v=[0,0,0];};
     /* quieto, los pies se recolocan de uno en uno: mientras el otro da su pasito, este aguanta */const ot=PI[1-l],espera=s.quedo&&(ot.suelta>0||ot.al>.006);
     if(fijo&&toca>=0&&p.suelta<=0){if(p.on!==toca){const v=p.ult&&p.ult[toca]?p.ult[toca]:m;const x_=v[0],z_=v[2],lejos=Math.hypot(x_-m[0],z_-m[2])>.12&&!espera;const nx=lejos?m[0]:x_,nz=lejos?m[2]:z_,era=p.on;p.on=toca;p.m=p.p=[nx,alt(nx,nz)+p.S[toca][1]*.35,nz];desde(v);if(pisada&&toca===1&&s.vx*s.vx+s.vz*s.vz>.06){qrot(w3,0,G,p.f*4,0,0,1);pisada(nx,nz,Math.atan2(w3[0],w3[2]),l===0)}}
       p.m=p.p;s.ce[0]+=(p.p[0]-m[0])*.5;s.ce[1]+=(p.p[2]-m[2])*.5;if(Math.hypot(p.p[0]-m[0],p.p[2]-m[2])>(espera?.34:s.bajo?.09:.17)){const v=p.ult[k];p.on=-1;p.suelta=.10;p.m=m;desde(v)}}
     else{if(p.on>=0||p.k!==k){const v=p.ult&&p.ult[k];p.on=-1;p.m=m;if(v)desde(v)}p.m=m}
     p.suelta-=dt;p.k=k;{const y=Y(s.quedo?.10:.055),e=Math.exp(-y*dt);for(let i=0;i<3;i++)amort(p.d,p.v,i,y,dt,e)}
     // lo que le falta al pie para llegar a su sitio lo da con un pasito: se levanta, no se arrastra. Y el que va por el aire no roza la arena
-    {const vp=Math.hypot(wx-p.w[0],wz-p.w[1])/dt,a=Math.max(Math.min(s.quedo?.032:.055,Math.max(0,Math.hypot(p.d[0],p.d[2])-.012)*.9)*cl(1-(t[1]-.02)/.05),p.on<0?.026*cl((vp-.5)/1.4)*cl(1-(t[1]-.010)/.026):0);p.w[0]=wx;p.w[1]=wz;p.al+=(a-p.al)*(1-Math.exp(-dt*(a>p.al?32:20)))}
+    {const vp=Math.hypot(wx-p.w[0],wz-p.w[1])/dt,a=Math.max(Math.min(s.quedo?.032:.055,Math.max(0,Math.hypot(p.d[0],p.d[2])-.012)*.9)*cl(1-(t[1]-.02)/.05),p.on<0?(s.bajo?.034:.026)*cl((vp-.5)/1.4)*cl(1-(t[1]-.010)/.026):0);p.w[0]=wx;p.w[1]=wz;p.al+=(a-p.al)*(1-Math.exp(-dt*(a>p.al?32:20)))}
     // tobillo que deja ese punto en su sitio
     let tx=p.m[0]+p.d[0]-s.x,ty=p.m[1]+p.d[1]+p.al-s.ys,tz=p.m[2]+p.d[2]-s.z;{const S=p.S[k];qrot(v3,0,G,p.f*4,C[p.f*3]-S[0],C[p.f*3+1]-S[1],C[p.f*3+2]-S[2]);tx+=v3[0];ty+=v3[1];tz+=v3[2]}
     // nada del pie se hunde

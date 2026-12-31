@@ -70,7 +70,7 @@ export function ciego({mundo:W,semilla=1,dureza=1,ini=[4,14],arco=null,hoguera=n
  /** dónde está la mano que tantea */
  N.mano=()=>{const a=C.g+.95*sin(C.barre)*(C.hum==='busca'?1.15:.9);return{x:C.x+sin(a)*BR,z:C.z+cos(a)*BR}};
  const pega=(n,k)=>{C.golpes++;N.cuentas.golpes++;di('golpe',{n,x:C.x+sin(C.g)*2.5,z:C.z+cos(C.g)*2.5});if(J.inv>0||J.caido>0||N.fin)return false;const d=dist(C,J),a=abs(ang(hacia(C,J)-C.g));const da=n==='manotazo'?d<ALC&&a<1.25:hypot(J.x-C.x-sin(C.g)*2.6,J.z-C.z-cos(C.g)*2.6)<1.75;if(!da)return false;duele(n==='machaca'?2:1,hacia(C,J),n);return true};
- const duele=(n,a,por)=>{J.vida=max(0,J.vida-n);J.inv=4.2;J.caido=2.7;N.clava(a);J.empuja={a,v:por==='roca'?3:5.2,t:.55};J.tj=max(J.tj,5);N.cuentas.heridas+=n;di('herida',{x:J.x,z:J.z,a,vida:J.vida,por});if(J.vida<=0){N.fin='muere';N.tfin=N.t;di('fin',{f:'muere'})}else suena(J.x,J.z,7,'jadeo')};
+ const duele=(n,a,por)=>{J.vida=max(0,J.vida-n);/* rueda y sale de pie: manda otra vez a los 1,7 s, y desde ahí tiene segundo y medio de respiro */J.caido=J.vida>0?1.7:2.7;J.inv=J.caido+1.5;N.clava(a);J.empuja={a,v:por==='roca'?3:5.2,t:.55};J.tj=max(J.tj,5);N.cuentas.heridas+=n;di('herida',{x:J.x,z:J.z,a,vida:J.vida,por});if(J.vida<=0){N.fin='muere';N.tfin=N.t;di('fin',{f:'muere'})}else suena(J.x,J.z,7,'jadeo')};
  // ---- humores ----
  const rastrea=()=>{const S=N.surco;if(!S?.length||C.hp<=0)return false;for(let i=0;i<S.length;i++){const p=S[i],e=N.t-p.t;if(e>RASTRO||e<1.5||hypot(p.x-C.x,p.z-C.z)>1.7)continue;const f=S[min(S.length-1,i+9)];S.length=0;C.cree={x:f.x,z:f.z,t:N.t,r:1.2,tipo:'surco'};C.alarma=.7;C.nuevo=false;C.punto=0;humor('busca');C.busca=en(9,13);di('rastro',{x:f.x,z:f.z});return true}return false};
  const H={
