@@ -1,0 +1,156 @@
+"""Las muertes: un actor dice cómo se empieza a caer y el peso hace lo demás.
+   Se monta el camino (guardia, golpe, y un actor de verdad que se arrodilla o se vence) y se le da a peso.c, que lleva el cuerpo con una fuerza que se apaga: rodillas, cadera, hombro, cabeza y escudo llegan al barro cuando les toca, y botan lo que botan.
+   El escudo y el hierro caen en la misma cuenta que el cuerpo: por eso no lo atraviesan. Sus sitios van en lid.json (g[n].es, g[n].xi) y los golpes contra el suelo, en g[n].da.
+   actores: death-a y death-d de Mesh2Motion (CC0) y 90_18 de la CMU. Hace falta gcc."""
+from escenas import *
+import ctypes,subprocess,tempfile,base64
+AQUI=os.path.dirname(os.path.abspath(__file__))
+_so=os.path.join(tempfile.gettempdir(),'nosala-peso-%d.so'%os.getuid())
+subprocess.run(['gcc','-O2','-shared','-fPIC','-o',_so,os.path.join(AQUI,'peso.c'),'-lm'],check=True);PESO=ctypes.CDLL(_so)
+MA=json.load(open(os.path.join(AQUI,'../../datos/lid-piel.json')))['manos']
+sin1=lambda v,e:n1(v-e*(v@e))
+def base_(x,y):return np.stack([x,y,np.cross(x,y)],1)
+# el escudo y el hierro en el cuerpo en reposo, como los pone lid-rival.js en las manos
+_g=lambda s:(np.array(MA[s]['agarre'][:3]),n1(np.array(MA[s]['agarre'][3:6])))
+gpL,gdL=_g('L');gpR,gdR=_g('R');_f=ANT('L');_x=-_f;_y=sin1(gdL,_x);RS=base_(_x,_y);CS=gpL-RS@np.array([-.304,0,-.061])
+_dn=n1(np.array(MA['R']['j'][6])-C[14]);RH=base_(gdR,sin1(_dn,gdR));CH=gpR+gdR*.18
+# ---- los trozos: [junta que lo mueve, centro, kilos, lo que cuesta girarlo]
+TR=[(0,(.018,.94,-.01),13,.12),(2,(.018,1.09,-.01),12,.11),(3,(.018,1.30,.0),22,.26),(6,(.022,1.60,.02),7,.045),
+ (8,(C[8]+C[9])/2,2.4,.022),(9,(C[9]*.6+C[10]*.4),2.0,.020),(12,(C[12]+C[13])/2,2.4,.022),(13,(C[13]*.6+C[14]*.4),2.0,.020),
+ (15,(C[15]*.55+C[16]*.45),8.5,.15),(16,(C[16]*.55+C[17]*.45),4.2,.062),(17,(.232,.045,.03),1.3,.010),(18,(C[18]*.55+C[19]*.45),8.5,.15),(19,(C[19]*.55+C[20]*.45),4.2,.062),(20,(-.165,.045,.03),1.3,.010),
+ (9,CS,6.5,None),(13,CH,.9,None)]
+JU=[(0,1,1),(1,2,3),(2,3,5),(2,4,8),(4,5,9),(2,6,12),(6,7,13),(0,8,15),(8,9,16),(9,10,17),(0,11,18),(11,12,19),(12,13,20)]
+# ---- las bolas que tocan: [trozo, grupo, sitio en reposo, radio]. grupos: 0 cadera 1 tronco 2 hombro 3 cabeza 4 brazo i 5 mano i 6 brazo d 7 mano d 8 rodilla i 9 (muslo) 10 pie i 11 rodilla d 13 pie d 14 escudo 15 hierro
+def bolas(casco):
+    L=[(0,0,(.10,.93,-.055),.095),(0,0,(-.065,.93,-.055),.095),(0,0,(.10,.95,.03),.10),(0,0,(-.065,.95,.03),.10),(1,1,(.075,1.10,.02),.12),(1,1,(-.04,1.10,.02),.12),(1,1,(.018,1.10,-.04),.11),
+     (2,1,(.095,1.27,.035),.125),(2,1,(-.06,1.27,.035),.125),(2,1,(.095,1.27,-.03),.125),(2,1,(-.06,1.27,-.03),.125),(2,2,(.165,1.375,-.012),.075),(2,2,(-.135,1.375,-.012),.075),
+     (4,4,C[8]*.4+C[9]*.6,.045),(4,4,C[9],.043),(5,5,C[9]*.45+C[10]*.55,.040),(5,5,C[10],.032),(5,5,(.500,.995,.268),.036),(6,6,C[12]*.4+C[13]*.6,.045),(6,6,C[13],.043),(7,7,C[13]*.45+C[14]*.55,.040),(7,7,C[14],.032),(7,7,(-.500,.995,.268),.036),
+     (8,9,C[15]*.62+C[16]*.38,.082),(8,9,C[15]*.28+C[16]*.72,.070),(8,8,C[16]+[0,-.01,.012],.060),(9,8,C[16]*.62+C[17]*.38+[0,0,-.012],.058),(9,10,C[16]*.25+C[17]*.75,.048),
+     (11,9,C[18]*.62+C[19]*.38,.082),(11,9,C[18]*.28+C[19]*.72,.070),(11,11,C[19]+[0,-.01,.012],.060),(12,11,C[19]*.62+C[20]*.38+[0,0,-.012],.058),(12,13,C[19]*.25+C[20]*.75,.048)]
+    for q,(b,g) in enumerate(((10,10),(13,13))):
+        s='LR'[q];S=SUELA[s];L+=[(b,g,S[0]+[0,.022,0],.022),(b,g,S[1]+[.02,.02,0],.02),(b,g,S[1]+[-.025,.02,0],.02),(b,g,S[2]+[0,.018,-.01],.018),(b,g,C[PIE[s][2]]+[0,-.01,-.01],.04)]
+    # la cabeza y lo que lleva puesto: el casco también da en el suelo
+    L+=[(3,3,(.0265,1.60,.028),.088),(3,3,(.0265,1.525,.055),.052)]
+    ala=.128 if casco=='beocio' else .088;y=1.592 if casco=='beocio' else 1.612
+    L+=[(3,3,(.0268+np.sin(a)*(ala+.012),y,np.cos(a)*(ala+.030)),.012) for a in np.arange(8)*np.pi/4]+[(3,3,(.0268,1.700,0),.06)]
+    if casco!='beocio':L+=[(3,3,(.0268,1.775,0),.014)]
+    # el canto del escudo, su cara de fuera, y tres puntos del hierro
+    L+=[(14,14,CS+RS@np.array([np.cos(a)*.385,np.sin(a)*.385,-.066]),.012) for a in np.arange(16)*np.pi/8]+[(14,14,CS+RS@np.array([np.cos(a)*.20,np.sin(a)*.20,.013]),.012) for a in np.arange(6)*np.pi/3]+[(14,14,CS+RS@np.array([0,0,.021]),.012)]
+    L+=[(15,15,gpR+gdR*x,.018) for x in(-.07,.06,.33,.58)]
+    return np.array([[b,g,*p,r] for b,g,p,r in L],float)
+def pesa(T,fu,casco='pilos',suelta=9.,libra=.2,ini=.10,empuja=(0,0,0),hierro=(-.7,.2,.5,2,0,3),escudo=(0,)*6,SUB=60):
+    """T, el camino (D, raiz a 30 cuadros). fu(t) → {trozo o nombre: (mundo, vecino)}. Devuelve el gesto con el peso puesto"""
+    F=len(T['D']);nb=16;ref=np.zeros((F,nb,4))
+    for i,(k,*_) in enumerate(TR):ref[:,i]=aq(T['D'][:,k])
+    fz=np.zeros((F,nb*2+1))
+    for f in range(F):
+        w=fu(f/30)
+        for i in range(14):
+            a,b=w.get(i,w['todo']);fz[f,i],fz[f,nb+i]=a,b
+        fz[f,-1]=w.get('sitio',0)
+    ine=[];ej=[]
+    for i,(k,c,m,I) in enumerate(TR):
+        if i==14:ine.append([.27,.27,.50]);ej.append(aq(RS[None])[0])
+        elif i==15:ine.append([.004,.030,.030]);ej.append(aq(RH[None])[0])
+        else:ine.append([I]*3);ej.append([0,0,0,1])
+    es=bolas(casco);jun=np.concatenate([np.array([[a,b,*C[c]] for a,b,c in JU],float).ravel(),C[0],CS+RS@np.array([0,0,-.045]),gpR,C[10],C[14]]);sal=np.zeros((F,nb,7));suc=np.zeros((400,5));p=lambda a:np.ascontiguousarray(a,float).ctypes.data_as(ctypes.POINTER(ctypes.c_double));d=ctypes.c_double
+    A=[np.ascontiguousarray(np.array(x,float)) for x in(es,[c for _,c,_,_ in TR],[m for _,_,m,_ in TR],ine,ej,jun,ref,T['raiz'][:F],fz,[*empuja,*hierro,*escudo])];so=np.ascontiguousarray(sal);su_=np.ascontiguousarray(suc)
+    n=PESO.cae(F,len(es),*[p(x) for x in A[:9]],d(ini),d(suelta),d(libra),p(A[9]),SUB,so.ctypes.data_as(ctypes.POINTER(d)),su_.ctypes.data_as(ctypes.POINTER(d)),400);sal=so;suc=su_[:n]
+    D=np.zeros((F,NJ,3,3));G=[am(sal[:,i,3:]) for i in range(nb)];cen=np.array([c for _,c,_,_ in TR]);r=sal[:,0,:3]+np.einsum('fab,b->fa',G[0],C[0]-cen[0])
+    for i,js in enumerate(((0,),(1,2),(3,7,11),(6,),(8,),(9,),(12,),(13,),(15,),(16,),(17,),(18,),(19,),(20,))):
+        for j_ in js:D[:,j_]=G[i]
+    D[:,4]=entre(D[:,3],D[:,6],.30);D[:,5]=entre(D[:,3],D[:,6],.65)
+    for h,a in((10,9),(14,13)):D[:,h]=D[:,a]@np.swapaxes(T['D'][:,a],1,2)@T['D'][:,h]   # la mano va con su antebrazo
+    o=dict(D=D,raiz=r,quieto=1);o['es']=np.concatenate([sal[:,14,:3],aq(G[14]@RS)],1);o['xi']=np.concatenate([sal[:,15,:3]-np.einsum('fab,b->fa',G[15],gdR*.18),aq(G[15]@RH)],1);o['da']=suc;o['c4']=np.zeros((F,4),int);return o
+def vuelca(T,claves,pivote,eje=(0,0,1)):
+    """tumba el camino entero alrededor de un punto del suelo: claves [(t, grados)…] sobre un eje"""
+    F=len(T['D']);a=curva([(t,[g]) for t,g in claves],np.arange(F)/30)[:,0];M=rot(np.tile(n1(np.array(eje,float)),(F,1)),GR(a));p=np.array(pivote,float);return dict(D=M[:,None]@T['D'],raiz=np.einsum('fab,fb->fa',M,T['raiz']-p)+p)
+def alarga(T,s):
+    """el camino sigue s segundos en su último cuadro"""
+    n=int(round(s*30))-len(T['D'])+1
+    if n<=0:return dict(D=T['D'][:n-1 or None],raiz=T['raiz'][:n-1 or None])
+    return dict(D=np.concatenate([T['D'],np.tile(T['D'][-1:],(n,1,1,1))]),raiz=np.concatenate([T['raiz'],np.tile(T['raiz'][-1:],(n,1))]))
+def desfasa(T,js,d):
+    """esas juntas van d segundos adelantadas: una rodilla cede antes que la otra"""
+    F=len(T['D']);u=np.clip(np.arange(F)+d*30,0,F-1);U=muestra(T,u);T=dict(D=T['D'].copy(),raiz=T['raiz']);T['D'][:,js]=U['D'][:,js];return T
+def escalon(ks):
+    """fuerza que cambia con el tiempo: [(t, valor)…], de uno a otro en línea recta"""
+    a=np.array(ks,float);return lambda t:float(np.interp(t,a[:,0],a[:,1]))
+PIR,PIL,BRD,BRI=(11,12,13),(8,9,10),(6,7),(4,5)
+MU={}
+def muerte(n,**k):
+    def d(f):MU[n]=(f,k);return f
+    return d
+# la guardia de verdad del juego (PO.guardia de lid-rival.js): de ahí salen
+GJ=dict(cad=[0,.89,-.02],pel=[-24,3,0],tor=[-35,7,0],cab=[-4,6,0],pL=[.13,.25,6],pR=[-.17,-.20,-48],tR=[12],man=[-.33,1.16,.12],hoj=[.2,.87,.42],esc=[.22,1.06,.34],nor=[.25,.10,1],ant=[-.80,.14,.50])
+def llora(d,ks,**k):
+    """el títere, desde esa guardia"""
+    H=tira_de(d,ks,ini=en(0,**GJ),fin=False,**k);H.terco=.3;return cuerpo_(H)
+@muerte('muere_1',semilla=82,casco='pilos',libra=.12,suelta=.47,escudo=(-.25,-1.0,.10,0,0,.9),dura=3.4)
+def _():
+    # uno: la hoja le entra por debajo de la coraza. Se dobla encima, cede la rodilla derecha, luego la otra, y se vence sobre su costado derecho
+    A=llora(1.0,[(.10,dict(cad=[-.01,.86,-.10],pel=[-28,14,0],tor=[-30,30,-4],cab=[-6,44,0],man=[-.36,1.10,.16],esc=[.30,.98,.32],nor=[.45,.0,1])),(.30,dict(cad=[-.05,.74,-.14],pel=[-22,24,-6],tor=[-14,46,-10],cab=[0,56,-6],man=[-.14,.92,.24],hoj=[.6,.5,.5],esc=[.46,.52,.12],nor=[.85,.05,.5],ant=[-.5,-.45,.7])),(.42,dict(cad=[-.05,.60,-.14],man=[-.13,.76,.18],esc=[.50,.36,.10],nor=[.9,.1,.4])),(.60,dict(man=[-.13,.66,.14])),(1.0,dict(cad=[-.12,.50,-.10],tor=[-6,50,-22],man=[-.20,.62,.12]))])
+    B=m2m('death-a',1.80,2.65,1.35);B=desfasa(B,[18,19,20],.14);T=pega(A,B,.12,.30,(.95,.4));T=alarga(T,3.4)
+    return vuelca(T,[(0,0),(.40,0),(.80,16),(1.25,72),(1.5,84),(3.4,84)],(-.16,0,-.10),(0,0,1))
+def fu1(t):
+    k=escalon([(0,1),(.25,1),(.62,.55),(.95,.22),(1.3,.05),(1.7,.012),(3.4,.008)])(t);p=escalon([(0,1),(.3,.6),(.6,.25),(1.0,.08),(1.5,.02),(3.4,.01)])(t)
+    w={'todo':(300*k,90*k+3),'sitio':1500*k}
+    for i in PIR:w[i]=(260*p,60*p+2)
+    for i in PIL:w[i]=(320*k,60*k+2)
+    s=escalon([(0,1),(.40,.9),(.55,.25),(.75,.12),(1.1,.03),(3.4,0)])(t)
+    for i in BRI:w[i]=(160*s,40*s+1.)
+    for i in BRD:w[i]=(90*k,60*k+1.5)
+    w[3]=(20*k,40*k+3);v=escalon([(0,0),(1.1,0),(1.5,1),(3.4,1)])(t)
+    for i in(0,1,2):w[i]=(max(w['todo'][0],45*v),w['todo'][1])
+    return w
+rx=lambda a:rot(X_[None],np.array([a]))[0]
+rz=lambda a:rot(Z_[None],np.array([a]))[0]
+def tendido(sitio,giro_=(0,-90,0),**k):
+    """postura quieta de quien yace: giros en grados sobre x (y sobre z) de cada junta, contados en el cuerpo de pie"""
+    L=ry(GR(giro_[0]))@rx(GR(giro_[1]))@rz(GR(giro_[2]));D=np.tile(np.eye(3),(1,NJ,1,1))
+    for j,(x,y,z) in {int(a[1:]):v for a,v in k.items()}.items():D[0,j]=ry(GR(y))@rz(GR(z))@rx(GR(x))
+    return dict(D=L[None,None]@D,raiz=np.array([sitio],float))
+@muerte('muere_2',semilla=376,casco='beocio',libra=.20,hierro=(-.9,.8,.3,1,0,4),dura=3.4)
+def _():
+    # dos: la hoja le entra en el vientre. Se encoge, da medio paso atrás, la pierna de atrás no lo aguanta, se sienta en el talón y el escudo se lo lleva de espaldas; una rodilla se queda doblada
+    A=llora(1.3,[(.10,dict(cad=[0,.87,-.12],pel=[-24,18,0],tor=[-34,34,0],cab=[-4,36,0],man=[-.36,1.12,.20],esc=[.30,1.00,.36],nor=[.4,.1,1])),(.34,dict(cad=[.02,.80,-.30],pel=[-18,14,0],tor=[-22,38,4],cab=[0,30,4],man=[-.20,1.00,.10],hoj=[-.3,.5,.6],esc=[.44,.92,.08],nor=[.8,.1,.7])),(.58,dict(cad=[.03,.62,-.43],pel=[-16,4,0],tor=[-14,26,6],man=[-.12,.80,-.10])),(.84,dict(cad=[.06,.36,-.60],pel=[-14,-18,0],tor=[-10,-4,8],cab=[0,-6,8],man=[-.20,.62,-.30],esc=[.56,.50,-.40])),(1.3,dict(cad=[.08,.24,-.74],pel=[-14,-40,0],tor=[-10,-40,10]))],pR=[(.10,.36,[-.20,-.56,-50],.07)])
+    y=dict(j8=(0,0,26),j9=(-10,0,34),j10=(-10,0,34),j12=(0,0,-20),j13=(-30,0,-30),j14=(-30,0,-30),j15=(-62,0,-8),j16=(48,0,-4),j17=(40,0,0),j18=(-22,0,-22),j19=(24,0,-14),j20=(30,-30,-14))
+    B=tendido([.10,.11,-.86],(-14,-88,6),**y);B=alarga(B,1.);T=pega(A,B,.72,.44,(.64,.5),sitio=False);return alarga(T,3.4)
+def fu2(t):
+    k=escalon([(0,1),(.40,1),(.75,.5),(1.05,.15),(1.4,.04),(1.7,.012),(3.4,.008)])(t);p=escalon([(0,1),(.45,.9),(.8,.4),(1.2,.15),(1.6,.10),(3.4,.10)])(t);s=escalon([(0,1),(.4,.7),(.8,.3),(1.2,.05),(3.4,0)])(t)
+    w={'todo':(300*k,90*k+3),'sitio':1500*k}
+    for i in PIR+PIL:w[i]=(280*p,60*p+2)
+    for i in BRI:w[i]=(160*s,40*s+1.)
+    for i in BRD:w[i]=(90*k,60*k+1.5)
+    w[3]=(20*k,40*k+3);return w
+@muerte('muere_3',semilla=234,casco='beocio',libra=.34,hierro=(-.8,0,.3,1,0,3),suelta=.56,escudo=(.25,-1.0,.05,.4,0,-1.4),dura=3.4)
+def _():
+    # tres: cae de rodillas, se queda un momento mirando al suelo y se va de bruces, sin poner las manos
+    A=llora(1.4,[(.10,dict(cad=[0,.86,-.08],pel=[-22,16,0],tor=[-28,30,0],cab=[-4,38,0],man=[-.36,1.10,.18],esc=[.30,1.00,.34],nor=[.4,.1,1])),(.34,dict(cad=[.02,.72,-.10],pel=[-14,12,0],tor=[-14,20,4],cab=[0,30,4],man=[-.34,.86,.14],hoj=[-.2,.3,.8],esc=[.46,.62,.10],nor=[.85,.05,.5])),(.60,dict(cad=[.02,.50,-.06],tor=[-10,14,4],cab=[0,34,6],man=[-.34,.52,.06])),(1.4,dict(man=[-.36,.44,.0]))])
+    B=m2m('death-a',1.80,3.75,1.3);B=desfasa(B,[15,16,17],.12);T=pega(A,B,.14,.30,(.80,.4));return alarga(T,3.4)
+def fu3(t):
+    k=escalon([(0,1),(.70,.9),(1.0,.45),(1.3,.12),(1.6,.03),(3.4,.01)])(t);p=escalon([(0,1),(.4,.8),(.9,.4),(1.3,.08),(1.6,.02),(3.4,.01)])(t);s=escalon([(0,1),(.40,.9),(.55,.25),(.75,.12),(1.1,.03),(3.4,0)])(t)
+    w={'todo':(300*k,90*k+3),'sitio':1500*k}
+    for i in PIR+PIL:w[i]=(280*p,60*p+2)
+    for i in BRI:w[i]=(160*s,40*s+1.)
+    for i in BRD:w[i]=(60*k,40*k+1.5)
+    w[3]=(20*k,30*k+3);return w
+FU={'muere_1':fu1,'muere_2':fu2,'muere_3':fu3}
+def haz_muerte(n,s=None,T=None):
+    """s: semilla. Mueve un poco los empujones y las fuerzas; de cientos de caídas nos quedamos con la que cae mejor (busca.py las puntúa)"""
+    f,k=MU[n];k=dict(k);k.pop('dura');s=k.pop('semilla',0) if s is None else s;fu=FU[n]
+    if s:
+        g=np.random.RandomState(s);e=np.exp(g.randn(16)*.28);r=g.randn(16);k['empuja']=(.11,r[0]*.35,-.25+r[1]*.35)
+        k['hierro']=tuple(np.array(k.get('hierro',(-.7,.2,.5,2,0,3)))+r[2:8]*[.4,.3,.4,1.5,1.5,1.5])
+        if 'escudo' in k:k['escudo']=tuple(np.array(k['escudo'])+r[8:14]*[.2,.2,.2,.5,.4,.5]);k['suelta']+=r[14]*.03
+        def fu(t,f0=FU[n]):
+            w=f0(t);return {i:(v*e[0] if i=='sitio' else (v[0]*e[1+(i if i!='todo' else 14)%15],v[1]*e[(i if i!='todo' else 14)%15])) for i,v in w.items()}
+    return pesa(T or f(),fu,**k)
+b16=lambda a:base64.b64encode(np.asarray(np.round(a),'<i2').tobytes()).decode()
+def para_lid(n):
+    """el gesto listo para cuece_lid.py. es y xi: 7 enteros por cuadro (sitio × 8000, giro × 32767). da: [t, grupo, x, z, prisa] de cada parte que llega al suelo"""
+    o=haz_muerte(n);da=[];ul={}
+    for t,g,x,z,v in o['da']:
+        g=int(g)
+        if v>.7 and t-ul.get(g,-9)>.22 and t>.2:da.append([round(t,2),g,round(x,2),round(z,2),round(min(v,6),1)]);ul[g]=t
+    o['k']=dict(es=b16(np.concatenate([o['es'][:,:3]*8000,conti(o['es'][:,3:])*32767],1)),xi=b16(np.concatenate([o['xi'][:,:3]*8000,conti(o['xi'][:,3:])*32767],1)),da=da,suelta=[round(float(MU[n][1].get('suelta',9)),2),round(float(MU[n][1]['libra']),2)]);o['golpe']=round(next((t for t,g,*_ in da if g<3),1.2),2);return o
