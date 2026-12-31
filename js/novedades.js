@@ -4,6 +4,8 @@
 (function (root) {
   'use strict';
   const NOVEDADES = [
+    { v: 248, fecha: '31/12/2026', cosas: [
+      'Nosala, el muerto de guardia: la cámara de fuera, con tu soldado visto por detrás.'] },
     { v: 247, fecha: '31/12/2026', cosas: [
       'Las manos se apoyan de verdad en las caídas, y botón «Manos» en la sala.',
       'En la pelea, el escudo sube al posar el dedo; levantado enseguida, golpea.',
