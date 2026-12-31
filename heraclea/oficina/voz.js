@@ -1,7 +1,7 @@
 // Botón de voz universal y nota hablada de 30 s sobre el vídeo para HERACLEA.
 // Orden de respaldo: 1) dictado nativo de Claude (window.claude.use('dictation')) · 2) SpeechRecognition es-ES · 3) grabación de audio de 30 s (MediaRecorder) · 4) aviso limpio sin romper la hoja.
 
-const OY={de:new WeakSet(),p:new Set(),f:new Set(),s:new Set()};
+const OY={de:new WeakSet(),c:new WeakMap(),p:new Set(),f:new Set(),s:new Set()};
 /** segundos → "0:04" */
 export function fmtSeg(s){
  const n=Math.max(0,Math.floor(Number(s)||0));
@@ -65,7 +65,7 @@ export function conectaVoz({
 }={}){
  const W=env||globalThis;
  const tope=Math.max(5,Math.min(60,Number(maxSeg)||30));
- let modo='ninguno',claudeD=null,rec=null,mr=null,stream=null,chunks=[];
+ let modo='ninguno',claudeD=null,rec=null,mr=null,stream=null,chunks=[],limpiaOy=()=>{};
  let activo=false,t0=0,tick=0,base='',parcial='',marcas=[],sIni=null,fotoIni=null,audioUrl=null;
 
  const videoActual=()=>{const v=getVideo?.();return v&&v.readyState>=2?v:null};
@@ -135,10 +135,13 @@ export function conectaVoz({
  };
 
  async function prepara(){
-  if(usaClaude){
-   try{claudeD=await usaClaude('dictation')}catch{claudeD=null}
-  }else if(W.claude?.use){
-   try{claudeD=await W.claude.use('dictation')}catch{claudeD=null}
+  const k=W.claude||usaClaude;
+  if(k){
+   if(!OY.c.has(k)){
+    const p=(usaClaude?usaClaude('dictation'):W.claude?.use?.('dictation'));
+    OY.c.set(k,Promise.resolve(p).catch(()=>null));
+   }
+   claudeD=await OY.c.get(k);
   }
   modo=detectaModoVoz({
    claudeDictation:claudeD,
@@ -152,24 +155,28 @@ export function conectaVoz({
    boton.textContent=modo==='audio'?'Grabar 30 s':'Hablar 30 s';
    boton.title=modo==='ninguno'?'Dictado no disponible en este navegador':'Habla hasta 30 segundos mirando el barco';
   }
+  limpiaOy();
+  let onP=null,onF=null,onS=null;
   if(claudeD){
    /* hay un solo dictado y varios cuadros donde hablar: se apunta una vez y se reparte; escucha el que esté activo */
    if(!OY.de.has(claudeD)){OY.de.add(claudeD);claudeD.onPartial(e=>OY.p.forEach(f=>f(e)));claudeD.onFinal(e=>OY.f.forEach(f=>f(e)));claudeD.onState(e=>OY.s.forEach(f=>f(e)))}
-   OY.p.add(({text})=>{
+   onP=({text})=>{
     if(!activo)return;
     parcial=String(text||'');
     if(campo){campo.value=armaTexto(parcial);alCambio()}
-   });
-   OY.f.add(({text})=>{
+   };
+   onF=({text})=>{
     if(!activo)return;
     const t=String(text||'').trim();
     parcial='';
     if(t)marcas.push({seg:segVideo(),texto:t});
     if(campo){campo.value=armaTexto('');alCambio()}
-   });
-   OY.s.add(({state})=>{
+   };
+   onS=({state})=>{
     if(state!=='listening'&&activo)cierra(null);
-   });
+   };
+   OY.p.add(onP);OY.f.add(onF);OY.s.add(onS);
+   limpiaOy=()=>{OY.p.delete(onP);OY.f.delete(onF);OY.s.delete(onS)};
   }
   return modo;
  }
@@ -271,6 +278,6 @@ export function conectaVoz({
   empieza,para,prepara,
   get activo(){return activo},
   get modo(){return modo},
-  destruye(){if(activo)para();limpiaTemporizador();liberaAudio();if(audioUrl)URL.revokeObjectURL(audioUrl)}
+  destruye(){if(activo)para();limpiaOy();limpiaTemporizador();liberaAudio();if(audioUrl)URL.revokeObjectURL(audioUrl)}
  };
 }

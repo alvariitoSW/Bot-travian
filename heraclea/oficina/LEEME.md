@@ -73,3 +73,10 @@ La oficina normal funciona sin informes. Solo en la edición privada, después d
 - `cartero.js`: al mandar un pedido se avisa a Claude con el conector de quien mira (`fire_trigger`), y él escribe el encargo a quien toca. Qué tarea se avisa está en `tablero/vigia`. Solo viaja la referencia. Con Claude en pausa, el buzón de GitHub.
 - `pedidos.js`: la pantalla de la sala es una pared de cinco columnas que se toca; un pedido se abre en la pantalla grande de su sala con la ficha al lado (`#enc.lado`).
 - `escalera.js`: del vestíbulo a Presidencia. Prueba de todo: `prueba/vigia.cjs`.
+
+## Bandeja «Para ti ahora», visor de `VER.md` y retoque (31/12/2026)
+- `pedidos.js`: arriba de «Tus pedidos» sale la bandeja «Para ti ahora» con las entregas listas para revisar en un toque y la insignia `Aprobado` al marcarlas como listas.
+- `traer.js`: «Ver aquí» carga `VER.md` en directo desde la rama pública (con aviso limpio y enlace externo si el entorno bloquea GitHub o falta el archivo), pinta sus dos frases, el vídeo y las fotos con **cortinilla antes / ahora**, y deja retocar tocando la foto (chincheta), marcando el segundo del vídeo, dictando (`voz.js`), aprobando («Así está bien») o abriendo el buzón de GitHub (`reparto.js`).
+- `compara.js`: cortinilla antes / ahora para parejas de fotos y botones «Marcar segundo» y «Hablar» en «Casi».
+- Prueba: `node prueba/bandeja.cjs <salida> [fotos]`.
+
