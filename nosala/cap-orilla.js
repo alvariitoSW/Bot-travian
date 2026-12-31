@@ -15,7 +15,7 @@ export async function orilla(X){const{M,E,so,lee,T:T_,op={}}=X,A=M.CALA,v=E.vuel
   {const q=F.pista();if(q&&p(...q))return;if(F.ocupado)return}if(F.H.cl==='lanza'&&s.v>.5&&p('tira','Mantén para apuntar. Suelta y la tiras.','Mantén el botón derecho para apuntar. Suelta y la tiras.',()=>F.H.cl==='lanza'))return;// [obra]
   if(f.est==='chispa'){p('chispa','Mantén y suelta para sacar chispa. Espera a que pare el viento.','Mantén el botón derecho y suelta para sacar chispa. Espera a que pare el viento.',null,()=>f.encendido);return}
   if(!v&&!otra&&t>.4&&p('anda','Pulgar izquierdo, andar. Derecho, mirar.','W A S D, andar. Ratón, mirar.',()=>true,()=>an>1.5&&mi))return;
-  if(!v&&t>8&&!(E.bebio&&E.comio)&&p('sed','Bebe y come antes de que se haga tarde.'))return;
+  if(!v&&t>8&&!E.bebio&&p('sed','Tienes la boca seca. Así no corres.',undefined,()=>!E.bebio,()=>E.bebio))return;
   if(t>13&&s.v>.6&&p('corre','Pulgar más lejos: correr. A fondo: esprintar.','Mayúsculas: correr. Espacio al andar: esprintar.',()=>s.v>.3,()=>s.v>2.6))return;
   /* a quien no para, no a quien ya se ha parado */if(t>22&&s.v>.6&&B.lista.length<2&&d!=='coge'&&p('mira_','Párate un momento: lo que sirve, brilla.',undefined,()=>s.v>.2&&B.lista.length<2))return;
   if(B.hay('balsa')&&p('balsa','Con este mar, no. Al amanecer.'))return;
