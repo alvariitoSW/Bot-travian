@@ -1,85 +1,85 @@
-"""Subir y bajar de Janto, con trozos de personas grabadas (CMU): el salto es de 16_03 (salto alto, dos pies), echarse de vientre es de 01_06 (se vuelca sobre una barra a 1,45 m) y la caída es de 01_07 (salta de la barra al suelo).
-Nadie se sube a un caballo en CMU: la pierna que pasa por encima de la grupa la ponemos nosotros, entre esas dos posturas.
-  python3 sube.py salida.json     ./bvh y posa.json (sentado y de pie, sacados del juego)
+"""Subir y bajar de Janto a pelo, como se sube sin estribos: de cara a la grupa, la mano izquierda en la crin, un paso atrás, un paso adelante y la pierna derecha pasa por encima mientras la izquierda empuja.
+El cuerpo es el de una persona grabada (CMU 135_07, una patada circular: el mismo gesto, empujar con la izquierda y barrer con la derecha a la altura de la cadera mientras el tronco se echa al otro lado).
+Lo nuestro: el salto de la cadera hasta el lomo y sentarse. La caída al bajar es de 01_07 y los brazos de 16_03.
+  python3 sube2.py salida.json     ./bvh y posa.json (sentado y de pie, sacados del juego)
 Ejes del caballo parado: x a su izquierda, y alto, z hacia la cabeza. Escrito para su izquierda."""
-import sys,os,json,base64;sys.path.insert(0,os.environ.get('CUERPO','../nuevo/nosala/horno/cuerpo'))
-from reales import *
-from scipy.interpolate import PchipInterpolator as Pc
-Z=json.load(open('posa.json'));CAD=1.603;ZL=-.08
-def glob(L):
-    L=am(np.array(L).reshape(NJ,4));D=L.copy()
-    for j in range(1,NJ):D[j]=D[PA[j]]@L[j]
-    return D
-SE=glob(Z['sent']);ROOT0=np.array([0,CAD,ZL])
-S=lambda a,b,t:S2(a,b,t)
-def mira(T,yaw):
-    g=rumbo(T['D']);R=np.array([ry(x) for x in (np.broadcast_to(yaw,g.shape)-g)]);return R[:,None]@T['D']
-def mez(A,B,w):return am(slerp(aq(A),aq(B),np.broadcast_to(w,(len(A),))[:,None,None]))
-def curva(ks,t):
-    a=np.array([k[0] for k in ks]);return Pc(a,np.array([k[1:] for k in ks],float),axis=0,extrapolate=False)(np.clip(t,a[0],a[-1]))
-def pierna_(D,r,s,meta,w,polo):
-    a,b,c=PIE[s];P=fk(D,r);G=D[:,c].copy();m=P[:,c]*(1-w)[:,None]+meta*w[:,None];po=n1(P[:,b]-(P[:,a]+P[:,c])/2+1e-6);po=n1(po*(1-w)[:,None]+n1(np.array(polo,float))*w[:,None]);ik(D,P[:,a],a,b,c,m,po);D[:,c]=G
-def larga(D,r,s,p,lo=.75):
-    """la pierna que pasa va casi estirada: el pie, por lo menos a lo metros de la cadera"""
-    P=fk(D,r)[:,PIE[s][0]];v=p-P;d=np.linalg.norm(v,axis=1);return P+v*(np.maximum(d,lo)/d)[:,None]
-def dentro(D,r):
-    """cuánto se mete cada pierna en el costillar (metros), por cuadro"""
-    P=fk(D,r);o=[]
-    for s in'LR':
-        a,b,c=PIE[s];X=np.concatenate([P[:,i,None]*(1-u)+P[:,j,None]*u for i,j in((a,b),(b,c)) for u in(np.linspace(.35,1,6) if i==a else np.linspace(0,1,8),) for u in[u[None,:,None]]],1);e=np.sqrt((X[...,0]/.285)**2+((X[...,1]-1.16)/.315)**2);k=(X[...,2]>-.95)&(X[...,2]<.45);o.append((np.where(k,np.maximum(0,1-e)*.285,0)+0).max(1))
-    return np.array(o).T
-def pie_cae(D,s,w,u):
-    """la punta del pie, estirada y hacia u"""
-    c=PIE[s][2];b=PIE[s][1];e=n1(np.array(u,float));f=n1(D[:,c]@np.array([0,0,1.]));R=np.array([rmin(x,n1(x*(1-k)+e*k)) for x,k in zip(f,w)]);D[:,c]=R@D[:,c]
-def suave(D,s=.8):q=conti(aq(D));return am(n1(np.stack([gauss(x,s) for x in np.moveaxis(q,1,0)],1)))
-def sale(D,r,n):
-    L=D.copy()
-    for j in range(1,NJ):L[:,j]=np.swapaxes(D[:,PA[j]],1,2)@D[:,j]
-    return dict(n=len(D),fps=FPS,q=base64.b64encode(np.round(conti(aq(L))*32767).astype('<i2').tobytes()).decode(),r=np.round(r-ROOT0,4).ravel().tolist())
-YA=-.75
-def sube():
-    A=de('16_03',.0,.6);A=tiempos(A,[(.95,0),(1.23,.36),(1.47,.60),(1.76,.86),(1.74,1.6)]);t=np.arange(len(A['D']))/FPS
-    B=tiempos(entera('01_06'),[(16.95,0),(17.0,.55),(17.85,1.02),(18.0,1.6)]);n=min(len(A['D']),len(B['D']));t=t[:n]
-    DA=mira({'D':A['D'][:n]},YA);DB=mira({'D':B['D'][:n]},YA-.25)
-    # la raíz del saltador, puesta al lado del caballo, hasta que despega; luego, por encima del lomo
-    g=rumbo(A['D'])[0];ra=(A['raiz'][:n]-A['raiz'][0]*[1,0,1])@ry(YA-g).T;ra=ra*[1,1,1]+np.array([.60,0,-.10])
-    k=int(.60*FPS);y=ra[k];v=(ra[k]-ra[k-1])*FPS
-    rb=curva([(.55,*ra[int(.55*FPS)]),(.60,*y),(.76,.42,1.36,-.13),(.92,.30,1.55,-.15),(1.08,.16,1.70,-.13),(1.24,.04,1.72,-.10),(1.38,.0,1.635,-.08),(1.48,0,1.585,-.08),(1.58,0,1.603,-.08)],t)
-    w=S(.54,.66,t)[:,None];r=ra*(1-w)+rb*w
-    D=mez(DA,DB,S(.56,.86,t));c=S(1.0,1.44,t);D=mez(D,np.broadcast_to(SE,D.shape),c)
-    # la pierna que pasa: estirada, por encima de la grupa; la otra cuelga por este lado
-    P=fk(D,r);i0=int(.80*FPS);f0=P[i0,20];p=curva([(.74,*fk(D,r)[int(.74*FPS),20]),(.86,.66,.98,-.62),(.98,.58,1.46,-.96),(1.10,.26,1.80,-.98),(1.22,-.10,1.86,-.82),(1.34,-.44,1.52,-.50),(1.46,-.47,1.08,-.12),(1.58,-.305,.878,.02)],t);p=larga(D,r,'R',p)*(1-S(1.36,1.5,t))[:,None]+p*S(1.36,1.5,t)[:,None];w=S(.74,.84,t)*(1-S(1.52,1.62,t));pierna_(D,r,'R',p,w,[-.35,.55,.7]);pie_cae(D,'R',S(.62,.8,t)*(1-S(1.3,1.5,t)),[.1,-.75,-.65])
-    P=fk(D,r);f0=P[i0,17];p=curva([(.80,*f0),(1.0,.44,.86,-.22),(1.2,.37,.90,-.10),(1.4,.32,.885,.0),(1.56,.305,.878,.02)],t);w=S(.80,.95,t)*(1-S(1.50,1.60,t));pierna_(D,r,'L',p,w,[.5,.1,1]);pie_cae(D,'L',S(.62,.8,t)*(1-S(1.2,1.45,t)),[.1,-1,-.25])
-    return suave(D),r,t
+from sube_base import *
+gr=np.radians
+def paso_(p0,p1,t,a,b,al=.09):
+    """un pie que va de p0 a p1 entre a y b, por el aire"""
+    u=S(a,b,t)[:,None];v=np.clip((t-a)/(b-a),0,1);q=p0*(1-u)+p1*u;q[:,1]+=al*np.sin(np.pi*v)**1.2;return q
+def espalda(D,meta,w):
+    """el tronco se vuelca hacia meta (dirección de la espalda), repartido por la columna"""
+    P=fk(D,np.zeros((len(D),3)));e=n1(P[:,3]-P[:,0]);m=n1(np.array(meta,float))
+    for i in range(len(D)):
+        if w[i]<1e-3:continue
+        d=n1(e[i]*(1-w[i])+m[i]*w[i]);q=aq(rmin(e[i],d)[None])[0]
+        for j in range(1,15):
+            k={1:.4,2:.75,3:1.}.get(j,1.);D[i,j]=am(slerp(np.array([0,0,0,1.])[None],q[None],np.array([[k]])))[0]@D[i,j]
+def gira_(D,j,q):
+    for i in range(len(D)):D[i,j]=q[i]@D[i,j]
+PI_=glob(Z['pie'])
+KS=[(5.80,0),(5.93,.42),(6.10,.65),(6.20,.77),(6.30,.88),(6.40,1.0),(6.46,1.11),(6.50,1.24),(6.52,1.8)]
+YW=[(0,-105),(.30,-120),(.54,-124),(.76,-112),(.87,-98),(1.0,-76),(1.10,-52),(1.21,-24),(1.34,-4),(1.45,0),(1.8,0)]
+FL=np.array([.49,0,-.02])     # donde pisa la izquierda para saltar
+# más despacio donde carga y donde se vuelca: segundo de la cuenta, segundo del juego
+RIT_SUBE=[(0,0),(.42,.36),(.62,.55),(.81,.75),(1.02,1.01),(1.20,1.25),(1.34,1.49),(1.46,1.66),(1.80,2.0)]
+def sube(dbg=False):
+    A=tiempos(de('135_07',.1,.5),KS);n=len(A['D']);t=np.arange(n)/FPS;yw=gr(curva(YW,t)[:,0]);D=mira({'D':A['D']},yw)
+    # de pie, vuelto hacia el caballo, y de ahí a la zancada
+    I=mira({'D':np.broadcast_to(PI_,D.shape).copy()},yw);D=mez(I,D,.70*S(.04,.44,t)+.30*S(.44,.76,t))   # la zancada, más corta y más alta que la del karateca
+    # la raíz: colgada del pie que empuja hasta que despega; luego, por el aire hasta el lomo
+    P=fk(D,np.zeros((n,3)));T0=.81;k=int(round(T0*FPS));fl=FL+[0,.075,0];ra=fl-P[:,17];alto=np.array([p for p in ra[:,1]]);
+    st=np.array([.66,Z['pieo'][1] if 0 else -min(P[0,17,1],P[0,20,1])+.075,.05]);w=S(.0,.5,t)[:,None];ra=st*(1-w)+ra*w
+    y=ra[k];rb=curva([(T0-.06,*ra[k-2]),(T0,*y),(.86,y[0]-.03,1.17,y[2]-.02),(.92,.45,1.38,-.06),(1.0,.34,1.52,-.09),(1.12,.18,1.585,-.10),(1.22,.06,1.62,-.09),(1.33,.0,1.585,-.08),(1.41,.0,1.550,-.075),(1.54,0,1.600,-.08),(1.7,0,ROOT0[1],-.08),(1.8,0,ROOT0[1],-.08)],t);w=S(T0-.05,T0+.03,t)[:,None];r=ra*(1-w)+rb*w;r[:,1]-=.12*np.exp(-((t-.55)/.105)**2)   # carga: las dos rodillas ceden antes de empujar
+    vai=(-.09*np.exp(-((t-.30)/.10)**2)+.10*np.exp(-((t-.60)/.09)**2))[:,None];r=r+vai*np.stack([np.sin(yw),0*t,np.cos(yw)],1)   # y se mece: atrás, y adelante con ganas
+    # el pecho se echa sobre el cuello mientras la pierna pasa
+    vu=n1(np.array([-.30,0,.95]));ax_=np.cross([0,1.,0],vu);D=rot(np.broadcast_to(ax_,(n,3)),gr(27)*S(.70,.98,t)*(1-S(1.10,1.40,t)))[:,None]@D   # el cuerpo entero se vuelca sobre la cruz
+    m=n1(np.stack([0*t-.30,0*t+.50,0*t+.82],1));espalda(D,m,.9*S(.68,1.0,t)*(1-S(1.12,1.46,t)))
+    D=mez(D,np.broadcast_to(SE,D.shape),S(1.08,1.40,t))
+    # pies en el suelo: la derecha da un paso atrás y la izquierda pisa delante
+    P=fk(D,r);kL=int(.52*FPS);dr=P[kL,20];s0=P[0].copy();zu=lambda q:q*[1,0,1]+[0,.075,0]
+    f=np.array([np.sin(yw[0]),0,np.cos(yw[0])]);lt=np.array([f[2],0,-f[0]]);pL0=zu(st+lt*.10);pR0=zu(st-lt*.10)
+    pL=paso_(pL0,fl,t,.24,.46,.07);pR=paso_(pR0,zu(P[int(.55*FPS),20]),t,.02,.28,.09)
+    pierna_(D,r,'L',pL,1-S(T0-.10,T0-.01,t),[-.6,.2,-.6]);pierna_(D,r,'R',pR,1-S(.58,.68,t),[-.6,.2,-.6])
+    # la que pasa libra la grupa: por encima de lo que el cuerpo del caballo pide
+    P=fk(D,r)[:,20];top=1.475*(1-S(.05,.42,np.abs(P[:,0])))*S(-1.2,-1.0,P[:,2]);
+    p=P.copy();b_=S(.93,1.0,t)*(1-S(1.07,1.15,t));p[:,1]=p[:,1]*(1-b_)+np.minimum(p[:,1],1.70)*b_;h_=r;q=h_+(p-h_)*(1-.10*b_)[:,None];p=np.stack([q[:,0],p[:,1],q[:,2]],1)
+    al=np.maximum(0,top+.16-p[:,1])*S(.74,.86,t)*(1-S(1.18,1.3,t));al=gauss(al[:,None],1.2)[:,0];p[:,1]+=al
+    # y del otro lado baja abierta, sin encoger la rodilla contra el pecho
+    i=int(round(1.05*FPS));c=curva([(t[i-1],*p[i-1]),(t[i],*p[i]),(1.15,-.40,1.64,-.60),(1.23,-.53,1.40,-.42),(1.32,-.47,1.12,-.18),(1.41,-.35,.92,-.01),(1.48,-.305,.878,.02),(1.8,-.305,.878,.02)],t);u=S(1.02,1.09,t)[:,None];p=p*(1-u)+c*u
+    if dbg:print('sube el pie (cm)',(al*100).round().astype(int).tolist());print('pie D',[(round(x,2),*q.round(2)) for x,q in zip(t,p)][22:45])
+    pierna_(D,r,'R',p,S(.76,.86,t)*(1-S(1.42,1.54,t)),[-.5,.75,.5])
+    # la que empuja se queda estirada, y luego cuelga por este lado
+    P=fk(D,r)[:,17];i=k+3;q=curva([(t[i],*P[i]),(.98,.47,.76,-.30),(1.08,.45,.86,-.32),(1.20,.40,.90,-.12),(1.34,.33,.88,.02),(1.5,.305,.878,.02),(1.8,.305,.878,.02)],t);pierna_(D,r,'L',q,S(t[i]-.03,t[i]+.08,t)*(1-S(1.4,1.52,t)),[.5,.1,1])
+    pie_cae(D,'L',S(T0-.1,T0+.05,t)*(1-S(1.15,1.4,t)),[.15,-1,-.25])
+    T=tronco(dict(D=D,raiz=r),9*np.exp(-((t-1.45)/.10)**2)-2.5*np.exp(-((t-1.66)/.09)**2));T=tiempos(dict(D=T['D'],raiz=r),RIT_SUBE);return suave(T['D'],.6),T['raiz'],np.arange(len(T['D']))/FPS   # al caer sentado, el tronco también cede
+# se escurre por el costado, frenando con los brazos, y cae
+RIT_BAJA=[(0,0),(.12,.17),(.30,.44),(.45,.65),(.62,.88),(.78,1.08),(.94,1.22),(1.32,1.62)]
 def baja():
-    """al revés que subir hasta quedar de vientre, y desde ahí la caída de 01_07 con sus rodillas"""
-    C=de('01_07',.0,.4) if 0 else entera('01_07');A=tiempos(C,[(38.62,0),(38.66,.62),(38.98,.94),(39.12,1.10),(39.24,1.32)]);n=len(A['D']);t=np.arange(n)/FPS
-    B=tiempos(entera('01_06'),[(17.85,0),(17.35,.7),(17.3,1.32)]);DB=mira({'D':B['D'][:n]},YA-.1);DA=mira({'D':A['D']},-.45)
-    D=np.broadcast_to(SE,DA.shape).copy();D=mez(D,DB,S(-.08,.44,t));D=mez(D,DA,S(.55,.86,t))
-    ry_=A['raiz'][:,1];yl=curva([(0,CAD),(.12,1.59),(.30,1.70),(.46,1.64),(.60,1.46),(.74,1.24),(.92,ry_[int(.92*FPS)]),(1.32,ry_[-1])],t)[:,0];w=S(.80,.94,t);yy=yl*(1-w)+ry_*w
-    xz=curva([(0,0,ZL),(.12,0,-.08),(.30,.10,-.12),(.46,.30,-.14),(.62,.46,-.12),(.80,.56,-.10),(.94,.60,-.09),(1.32,.60,-.06)],t);r=np.stack([xz[:,0],yy,xz[:,1]],1)
-    p=curva([(0,-.305,.878,.02),(.09,-.32,.90,.0),(.20,-.46,1.16,-.24),(.30,-.34,1.62,-.62),(.40,.02,1.80,-.90),(.49,.40,1.62,-1.00),(.58,.62,1.18,-.84),(.68,.64,.78,-.46)],t);k_=S(.18,.3,t)[:,None];p=p*(1-k_)+larga(D,r,'R',p)*k_;pierna_(D,r,'R',p,1-S(.60,.74,t),[-.35,.55,.7]);pie_cae(D,'R',S(.08,.2,t)*(1-S(.6,.85,t)),[.1,-.75,-.65])
-    p=curva([(0,.305,.878,.02),(.3,.37,.88,-.06),(.5,.44,.78,-.14),(.66,.54,.60,-.14)],t);pierna_(D,r,'L',p,1-S(.48,.68,t),[.5,.1,1]);pie_cae(D,'L',S(.2,.4,t)*(1-S(.6,.85,t)),[.1,-1,-.25])
-    # quien caía de la barra venía colgado, con los brazos arriba: los brazos son los de 16_03 al caer de su salto
+    """el mismo camino al revés, más deprisa: se echa sobre el cuello, la pierna vuelve por la grupa y cae de pie con las rodillas de 01_07"""
+    D0,r0,_=sube();U=tiempos(dict(D=D0,raiz=r0),[(1.80,0),(1.62,.10),(1.40,.27),(1.06,.43),(.94,.53),(.84,.62),(.77,.70),(.70,1.32)])
+    A=tiempos(entera('01_07'),[(38.62,0),(38.66,.62),(38.98,.94),(39.12,1.10),(39.24,1.32)]);n=min(len(A['D']),len(U['D']));t=np.arange(n)/FPS;DA=mira({'D':A['D'][:n]},-.75);D=mez(U["D"][:n],DA,S(.57,.80,t))
+    ay=A['raiz'][:n,1];ur=U['raiz'][:n];w=S(.42,.56,t)[:,None];q=curva([(0,.3,1.6,-.08),(.44,*ur[13]),(.54,.44,1.47,-.09),(.66,.55,1.31,-.08),(.78,.60,1.12,-.07),(.92,.62,ay[int(.92*FPS)],-.06),(1.32,.62,ay[-1],-.05)],t);r=ur*(1-w)+q*w;u=S(.80,.94,t);r[:,1]=r[:,1]*(1-u)+ay*u
+    # la pierna que vuelve no roza la grupa y baja junto a la otra
+    P=fk(D,r)[:,20];top=1.475*(1-S(.05,.42,np.abs(P[:,0])))*S(-1.2,-1.0,P[:,2]);al=gauss((np.maximum(0,top+.17-P[:,1])*S(.12,.24,t)*(1-S(.60,.72,t)))[:,None],1.2)[:,0];p=P.copy();p[:,1]+=al;f_=S(.46,.54,t)*np.clip((1.62-p[:,1])/.2,0,1);p[:,0]=np.maximum(p[:,0],.50)*f_+p[:,0]*(1-f_);pierna_(D,r,'R',p,S(.12,.24,t)*(1-S(.68,.80,t)),[-.2,.75,-.1])
     J=tiempos(entera('16_03'),[(1.9,0),(1.95,.6),(2.27,1.0),(2.75,1.32)])['D'][:n];w=S(.45,.7,t)
-    for j in(7,8,9,10,11,12,13,14):
+    for j in range(7,15):
         l=np.einsum('fab,fbc->fac',D[:,3],np.einsum('fba,fbc->fac',J[:,3],J[:,j]));D[:,j]=am(slerp(aq(D[:,j]),aq(l),w[:,None]))
-    # ya en el suelo, los pies no resbalan ni se hunden
-    P=fk(D,r)
-    s=np.minimum(suela(D,P,'L')[...,1].min(1),suela(D,P,'R')[...,1].min(1));r[:,1]+=np.maximum(0,.0-s);P=fk(D,r)
-    # cae con peso: las rodillas ceden, el tronco también, y luego se rehace
+    P=fk(D,r);s=np.minimum(suela(D,P,'L')[...,1].min(1),suela(D,P,'R')[...,1].min(1));r[:,1]+=np.maximum(0,-s)
     c=np.exp(-((t-1.02)/.10)**2)+.35*S(1.02,1.1,t)*(1-S(1.1,1.33,t));T=cadera(dict(D=D,raiz=r),np.stack([0*t,-.12*c,-.03*c],1),True);T=tronco(T,13*np.exp(-((t-1.06)/.13)**2));D,r=T['D'],T['raiz']
-    return suave(D),r,t
+    T=tiempos(dict(D=D,raiz=r),RIT_BAJA);return suave(T['D'],.6),T['raiz'],np.arange(len(T['D']))/FPS
 if __name__=='__main__':
-    D,r,t=sube();E,q,u=baja();json.dump(dict(sube=sale(D,r,0),baja=sale(E,q,0),credito='mocap.cs.cmu.edu, NSF EIA-0196217'),open(sys.argv[1],'w'));print(len(D)/FPS,len(E)/FPS);print('sube, dentro L R (cm)',(dentro(D,r)*100).round(0).astype(int).tolist());print('baja',(dentro(E,q)*100).round(0).astype(int).tolist())
     import matplotlib;matplotlib.use('Agg');import matplotlib.pyplot as plt
-    fig,ax=plt.subplots(4,14,figsize=(24,14))
-    for h,(D,r) in enumerate(((D,r),(E,q))):
-        P=fk(D,r)
-        for i,k in enumerate(np.linspace(0,len(D)-1,14).astype(int)):
-            for v in(0,1):
-                A=ax[2*h+v,i];X=(P[k,:,0]*-1 if v==0 else P[k,:,2])
-                A.fill_between([-.285,.285] if v==0 else [-.9,.6],[.9,.9],[1.47,1.47],color='#ddc')
-                for j in range(1,NJ):A.plot([X[j],X[PA[j]]],[P[k,j,1],P[k,PA[j],1]],c='r' if ART[j].endswith('.L') else 'b' if ART[j].endswith('.R') else 'k')
-                A.plot([X[6]],[P[k,6,1]+.1],'ko');A.set_xlim(-1.1,.9);A.set_ylim(-.05,2.6);A.set_aspect('equal');A.axis('off');A.axhline(0,c='g',lw=.5);A.set_title('%.2f'%(k/30),fontsize=9)
-    fig.subplots_adjust(0,0,1,.97,0,.05);fig.savefig('v/s.png',dpi=70)
+    N=20;fig,ax=plt.subplots(6,N,figsize=(32,17));O={}
+    for h,(k_,f) in enumerate((('sube',lambda:sube(False)),('baja',baja))):
+        D,r,t=f();O[k_]=sale(D,r,0);print(k_,len(D)/FPS,'dentro L R (cm)',(dentro(D,r)*100).round().astype(int).tolist());P=fk(D,r)
+        for i,k in enumerate(np.linspace(0,min(len(D)-1,54),N).astype(int)):
+            for v in range(3):
+                A=ax[h*3+v,i];X=(-P[k,:,0],P[k,:,2],-P[k,:,0])[v];Y=(P[k,:,1],P[k,:,1],P[k,:,2])[v]
+                if v<2:A.fill_between([-.285,.285] if v==0 else [-.95,.45],[.9,.9],[1.47,1.47],color='#ddc')
+                else:A.fill_between([-.285,.285],[-.95]*2,[.45]*2,color='#ddc')
+                for j in range(1,NJ):A.plot([X[j],X[PA[j]]],[Y[j],Y[PA[j]]],c='r' if ART[j].endswith('.L') else 'b' if ART[j].endswith('.R') else 'k')
+                A.plot([X[6]],[Y[6]],'ko',ms=4);A.set_xlim(-1.3,.9);A.set_ylim(*((-.05,2.4) if v<2 else(-1.3,1)));A.set_aspect('equal');A.axis('off');A.axhline(0 if v<2 else -9,c='g',lw=.5);A.set_title('%.2f'%(k/30),fontsize=9)
+    json.dump(dict(**O,credito='mocap.cs.cmu.edu, NSF EIA-0196217'),open(sys.argv[1],'w'));open(sys.argv[1][:-2] if sys.argv[1].endswith('json') else 'x','w').write('export default '+json.dumps(dict(**O,credito='mocap.cs.cmu.edu, NSF EIA-0196217'))+';\n')
+    fig.subplots_adjust(0,0,1,.98,0,.03);fig.savefig('v/s.png',dpi=62)

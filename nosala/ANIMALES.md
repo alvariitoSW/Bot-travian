@@ -105,8 +105,16 @@ J.h.trato = () => Ge.trato(); J.h.llega = () => Ge.llama();
 - `conf()` va de 0 a 4: cuanto más se fía, más se acerca. `Ge.casa(x, z)` = no se aleja de ahí.
 - `hierba: (x, z) => bool` (opción): solo pasta donde la hay.
 - Jugando, `s.ve = [ángulo, alto]` dice adónde mira la persona cuando se para; quien lleve la cámara lo respeta antes que lo suyo.
-- Del cuerpo: `b.cuatro.brio(k)` = botes y cola alta; `b.cuatro.peso(k, lado)` = el lomo cede al montar; `m.lento` en la monta = se queda al paso.
+- Del cuerpo: `b.cuatro.brio(k)` = botes y cola alta; `b.cuatro.peso(k, lado)` = el lomo cede al montar (con k > 1,2, además abre las patas de ese lado y cabecea); `m.lento` en la monta = se queda al paso.
 - Montado se niega a saltar por un borde: `J.h.nego_ > 0` acaba de pasar.
+
+## El cuerpo del cocodrilo, en vivo (`reptil.js`)
+`bicho.js` lo pone solo cuando el esqueleto es de reptil. No reproduce los clips: el pecho va donde se le manda (x, z, g) y el resto lo sigue. Los nombres de los clips son ahora gestos que se suman (tabla `GE`): quieta, echado, anda, corre, nada, flota, muerde, prende, tira, zarandea, aguanta, recibe, abre, gira, herida, cae.
+- `b.pon(dt,gesto,{x,z,y,g,v,t,funde,flota,baja})`: `flota` = altura a la que lo sostiene el agua (nivel del mar − 0,64, y menos cuanto más hundido); `baja` = metros que se agacha donde hace pie (0,14 para acechar en poca agua).
+- Moverlo despacio de rumbo (hasta 2,2 rad/s) y siempre avanzando: la grupa y la cola dibujan la curva solas. Girarlo parado lo convierte en una peonza.
+- `b.pisan`: las patas que han pisado en ese cuadro, para salpicar o dejar huella.
+- `embosca` ya no adelanta el cuerpo: quien lo use mueve él la raíz.
+- Los ángulos de rumbo se comparan siempre con `ang()`: mezclarlos a pelo cruzaba las manos por dentro del pecho al pasar de 180°.
 
 ## Los agarres (`agarre.js`): el cocodrilo
 `const Z = await agarre({M, b, s, cu, cam, lee, agua, sangre, so, dice})`; ejemplo completo en `agarre-prueba.html`.
