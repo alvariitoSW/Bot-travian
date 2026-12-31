@@ -12,7 +12,7 @@ export function genio({J,s,b,so=null,conf=()=>1,al=()=>0,dice=()=>{}}){
   if(h.ges){para();return}
   // ---- lo que no puede esperar ----
   if(g.av>2.6&&d<4.2&&d>.8&&F<2.6&&g.hace!=='aparta'&&g.hace!=='juega'&&listo('aparta')){pasa('aparta',2.2);espera('aparta',9);g.ru=ang(ru+PI+(de>0?-.5:.5));C?.alerta(.6);suena('resopla',{vol:.5})}
-  else if(s.v>3.3&&d<11&&F>=1.4&&listo('juega')&&(g.hace==='libre'||g.hace==='sigue'||g.hace==='mira'||g.hace==='pasea')&&d>1.6){pasa('juega',11);espera('juega',38);g.lado=de>0?1:-1;g.aq=az()<.6}
+  else if(s.v>2.8&&d<11&&F>=1.4&&listo('juega')&&(g.hace==='libre'||g.hace==='sigue'||g.hace==='mira'||g.hace==='pasea')&&d>1.6){pasa('juega',11);espera('juega',38);g.lado=de>0?1:-1;g.aq=az()<.6}
   const H=g.hace;
   if(H==='aparta'){/* se quita de en medio, y luego se vuelve a mirarte */h.ojo=undefined;if(g.t<1.15)anda(dt,1.6,g.ru);else if(abs(de)>.5&&g.t<4)anda(dt,.25,ru);else{para();if(g.t>2.4){pasa('mira',6)}}return}
   if(H==='juega'){/* corre contigo: te adelanta, da la vuelta y te espera con la cabeza alta */const S=sin(s.g),Q=cos(s.g),L=g.lado;
@@ -21,7 +21,7 @@ export function genio({J,s,b,so=null,conf=()=>1,al=()=>0,dice=()=>{}}){
    else if(g.fase===2){h.ojo=undefined;if(abs(de)>.35&&g.t-g.t0<3.2)anda(dt,.3,ru);else{para();if(h.v<.05){g.r=0;ges(az()<.5?'sacude':'relincha');if(h.ges.n==='relincha')so?.pon('relincha',{x:h.x,y:al(h.x,h.z)+1.7,z:h.z});pasa_('mira',7)}}}return}
   if(H==='sigue'){/* sin cuerda: a tu lado, un poco atrás, a tu paso; se para cuando te paras, un momento después */const S=sin(s.g),Q=cos(s.g);if(!g.lk||g.lk<=0){const l=(h.x-s.x)*Q-(h.z-s.z)*S>0?1:-1;if(l!==g.lado){g.lado=l;g.lk=2.5}}g.lk=(g.lk||0)-dt;const L=g.lado,qx=s.x+Q*1.45*L-S*.95,qz=s.z-S*1.45*L-Q*.95,ex=qx-h.x,ez=qz-h.z,e=hypot(ex,ez),va=s.v>.4||e>2.6;
    if(va&&!g.va){g.lat=(g.lat||0)+dt;if(g.lat>rr(.25,.5)||e>4)g.va=true}else if(!va)g.lat=0;if(g.va&&s.v<.3&&e<1.5)g.va=false;
-   if(g.va){g.para=0;const lejos=e>1.2,vo=e>11?8.6:e>5.5?4.6:lejos?cl(s.v*1.05+(e-.8)*.9,.9,s.v>2.2||e>3.4?3.6:1.7):s.v,r=lejos?atan2(ex,ez):s.g+cl(((ex*Q-ez*S))*.5,-.5,.5);h.ojo=e>4?undefined:null;anda(dt,vo,r)}
+   if(g.va){g.para=0;const lejos=e>1.2,vo=e>11?8.6:e>5.5?4.6:lejos?cl(s.v*1.05+(e-.8)*.9,.9,s.v>2.2||e>2.9?3.6:max(1.7,min(2.15,s.v*1.2+.15))):s.v+cl((ex*S+ez*Q)*.8,-.35,.6),r=lejos?atan2(ex,ez):s.g+cl(((ex*Q-ez*S))*.5,-.5,.5);h.ojo=e>4?undefined:null;anda(dt,vo,r)}
    else{h.ojo=undefined;g.para=(g.para||0)+dt;quieta();if(g.para>7&&h.v<.05){if(F>=2&&listo('reclama')&&d<3&&az()<.6){pasa('reclama',6);espera('reclama',30)}else{pasa('libre',rr(9,15));g.volver=1}}}return}
   if(H==='acude'||H==='reclama'){/* viene a ti a su paso, sin que lo llames, y te huele */h.ojo=undefined;const L=(g.lado=g.fase?g.lado:de>0?-1:1),e=1.62;if(g.fase===0){const a=atan2(-dx,-dz)+L*.16,qx=s.x+sin(a)*e,qz=s.z+cos(a)*e,r=hypot(qx-h.x,qz-h.z);if(s.v>1.2&&g.t>.8){pasa('sigue');g.va=true;return}if(r>.35&&g.t<14)anda(dt,cl(r*1.1,.55,1.35),r>1.1?atan2(qx-h.x,qz-h.z):ru);else if(abs(de)>.3&&g.t<16)anda(dt,.25,ru);else{para();if(h.v<.05){g.fase=1;g.t=0}}}
    else if(H==='acude'){h.v=h.w=0;h.clip='huele';h.ojo=undefined;if(g.t>.7&&!g.so){g.so=1;suena('resopla',{vol:.35,tono:1.1})}if(g.t>3.4||s.v>1){g.so=0;pasa(s.v>1?'sigue':'mira',8);espera('acude',26)}}
