@@ -86,3 +86,27 @@ const Tr = trato({M, b, s, cu, cam, J, so, agua: salpica(M), polvo: salpica(M, {
 - Subir y bajar: `sube.js`, sacado de personas grabadas con `horno/cuerpo/sube.py`.
 - Ruidos nuevos, calculados: `ruidosTrato(sr)` (`resopla`, `masca`, `roza`).
 
+## El cuerpo de Janto (`cuatro.js`)
+Ya no se mueve a base de grabaciones encadenadas. Cada pata decide dónde pisa, el casco se queda clavado en el suelo hasta que le toca, y el cuerpo, el cuello y la cola van detrás del peso.
+- Se pone solo cuando los datos del animal traen `par` (`janto.json`). `b.cuatro` es ese cuerpo; `bicho.pon(...)` se usa igual que antes.
+- Aires encadenados por velocidad, sin saltos: paso, trote, galope corto y carrera (`AI`). Los gestos (encabritarse, asustarse, reverencia, sacudirse…) son números, 71 por fotograma, y se funden encima.
+- Quieto nunca es igual: cambia el peso, descansa una pata de atrás, mira lejos, orejas sueltas, piel que tiembla, respiración según el cansancio.
+- `b.pisan` = los cascos que han tocado suelo en este paso, con sitio y fuerza: para el sonido, el polvo y la huella.
+- `b.cuatro.empuja(k)` y `.alerta(k)`: un empujón y un susto pequeños.
+- Vale para otros de cuatro patas si su taller exporta lo mismo (`guarda_par` en `anima.py`; taller en bestiario/janto3d/).
+
+## El genio de Janto (`genio.js`)
+Lo que hace porque quiere. Va por debajo del trato y de la monta: si nadie le pide nada, manda esto.
+```js
+const Ge = genio({J, s, b, so, conf: () => Tr.conf, al: alt});
+J.h.trato = () => Ge.trato(); J.h.llega = () => Ge.llama();
+```
+- `Ge.hace`: `libre`, `mira`, `acude` (viene a olerte si te quedas quieto), `sigue` (al hombro, sin cuerda), `juega` (si echas a correr), `aparta` (si te le echas encima), `reclama` (te da con el morro), `pasea`.
+- `conf()` va de 0 a 4: cuanto más se fía, más se acerca. `Ge.casa(x, z)` = no se aleja de ahí.
+- Montado se niega a saltar por un borde: `J.h.nego_ > 0` acaba de pasar.
+
+## Los agarres (`agarre.js`): el cocodrilo
+`const Z = await agarre({M, b, s, cu, cam, lee, agua, sangre, so, dice})`; ejemplo completo en `agarre-prueba.html`.
+- `Z.est`: ronda, acecha, sale, muerde, cae, tira, zarandea, aguanta, clava, recibe, abre, recula, alza, hondo. Se clava con `Z.clava()` solo en `aguanta`; a la segunda cuchillada suelta y huye.
+- Después, `s.cojo` segundos de cojera y `s.brio` para lo que corre. Si no te zafas, `Z.hondo` llega a 1: ahí decide el juego.
+- El soldado va sin escudo: `s.c.sinEscudo = true`.

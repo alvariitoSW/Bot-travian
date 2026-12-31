@@ -15,9 +15,9 @@ const pon=(d=9,gira=0)=>{let[x,z]=K.llegadas[0];const n=()=>{const a=K.mar(x+.5,
 /** un cuadro del juego, sin dibujar */
 const paso=(dt,m={})=>{s.c.sinEscudo=true;const ra=M.racha?.(s.x,s.z)||0;s.c.vie=[M.VIE[0]*(1.2+3*ra),M.VIE[1]*(1.2+3*ra)];m.mira=mo?mo.mirado()<1.2:false;
  if(!Z.paso(dt,m)){s.mira=cam.yaw;s.alto=cam.pit-.17;if(m.mueve&&s.v>.4&&(mo?mo.mirado():9)>1.5){const d=ang(s.g-cam.yaw);cam.yaw+=Math.sin(d)*(Math.abs(d)>2.4?0:1)*.55*dt}for(let n=Math.max(1,Math.ceil(dt/.034)),i=0;i<n;i++)s.paso(dt/n,m.ox||0,m.oz||0,s.cojo>0?!!m.corre&&s.cojo<20:m.corre,K.agua(s.x,s.z));cu.viste(s.c,s.tela);cam.pon(dt,s,.12,1.42)}
- cu.o.visible=cam.d>.8;A.pon(dt);G.pon(dt);G.u.luz.value.setRGB(.17,.004,.003)},dib=dt=>{Z.dibuja(dt);f.set(s.x,s.y,s.z);b.pj?.cuida(b.o,0,0);M.dibuja(dt,f)};
+ cu.o.visible=cam.d>.8;A.pon(dt);G.pon(dt);G.u.luz.value.setRGB(.33,.012,.010)},dib=dt=>{Z.dibuja(dt);f.set(s.x,s.y,s.z);b.pj?.cuida(b.o,0,0);M.dibuja(dt,f)};
 window.P={M,Z,s,b,cu,cam,K,pon,paso,dib,A,G,alt,ang};
-if(GR){$('ini').hidden=true;$('cl').hidden=true;window.listo=1}else{const en=$('en'),cl=$('cl'),clava=()=>{if(Z.clava()){cl.className='';return 1}};en.disabled=false;en.textContent='Entrar';paso(1/60);dib(1/60);
+if(GR){window.oye=o=>{so=o};window.amb=()=>ambienta(M,so,.3);$('ini').hidden=true;$('cl').hidden=true;window.listo=1}else{const en=$('en'),cl=$('cl'),clava=()=>{if(Z.clava()){cl.className='';return 1}};en.disabled=false;en.textContent='Entrar';paso(1/60);dib(1/60);
  mo=manos($('c'),{activo:()=>vivo,toque:()=>Z.est==='aguanta'?clava():0,gira:(x,y)=>{if(Z.cogido)return;cam.yaw-=x;cam.pit=Math.min(.95,Math.max(-.42,cam.pit+y))},rueda:d=>{cam.dist=Math.min(7,Math.max(2.4,cam.dist+d*.003))},pausa:()=>{vivo=false;mo.suelta();$('ini').hidden=false;en.textContent='Seguir';so?.pausa?.()}});
  cl.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(vivo)clava()});
  en.onclick=async()=>{$('ini').hidden=true;vivo=true;$('c').focus();mo.raton();dice('Acércate al agua.',6000);if(!so)try{const ac=new(window.AudioContext||window.webkitAudioContext)();ac.resume();const o=await sonido({lee,ctx:ac});o.suma?.({...ruidos(24000),...ruidosMar(24000),...ruidosCoco(24000)},24000);o.arranca();so=o}catch(e){console.warn(e)}else so.sigue?.()};

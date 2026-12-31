@@ -22,7 +22,7 @@ const paso=(dt,m={})=>{const ra=M.racha(s.x,s.z);vi+=(ra-vi)*(1-Math.exp(-dt*3))
  cu.o.visible=cam.d>.8;Tr.dibuja(dt)};
 const foco=new Vector3(),dib=dt=>{foco.set(s.x,s.y,s.z);b.pj?.cuida(b.o,0,0);M.dibuja(dt,foco)};
 window.P={Ge,Tr,M,s,J,b,cu,cam,pon,paso,dib,ang,V:Vector3};
-if(GR){$('ini').hidden=true;window.listo=1}else{const en=$('en');en.disabled=false;en.textContent='Entrar';paso(1/60);dib(1/60);
+if(GR){window.oye=o=>{so=o};window.amb=()=>ambienta(M,so,vi);$('ini').hidden=true;window.listo=1}else{const en=$('en');en.disabled=false;en.textContent='Entrar';paso(1/60);dib(1/60);
  const quien={activo:()=>vivo,toque:()=>!Tr.est&&!/entra|vuelve|llama/.test(Tr.dios||'')&&J.toque()&&(dice(''),1),doble:()=>{if(!Tr.est)J.silba();return 1},agacha:()=>J.baja(),abajo:()=>J.baja(),gira:(x,y)=>{cam.yaw-=x;cam.pit=Math.min(.95,Math.max(-.42,cam.pit+y))},rueda:d=>{cam.dist=Math.min(7,Math.max(2.4,cam.dist+d*.003));J.d0=cam.dist},pausa:()=>{vivo=false;mo.suelta();$('ini').hidden=false;en.textContent='Seguir';so?.pausa?.()}};mo=manos($('c'),quien);
  en.onclick=async()=>{$('ini').hidden=true;vivo=true;$('c').focus();mo.raton();if(!so)try{const ac=new(window.AudioContext||window.webkitAudioContext)();ac.resume();so=await sonido({lee,ctx:ac});so.suma?.({...ruidos(24000),...ruidosTrato(24000)},24000);so.arranca()}catch(e){console.warn(e)}else so.sigue?.();dice('Acércate a Janto, despacio.',6000)};
  // ---- los botones de al lado de Janto: solo salen los que valen ahora ----
