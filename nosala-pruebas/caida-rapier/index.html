@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Nosala · Prueba de caída con Rapier3D</title>
+<style>
+:root{color-scheme:dark;--f:#1d1916;--t:#efe4cf;--s:#b9a88c;--o:#e0a84e;--l:#5a4b3a}
+*{box-sizing:border-box;margin:0;min-width:0}
+html,body{height:100%;background:var(--f);color:var(--t);font:15px/1.35 "Iowan Old Style","Palatino Linotype",Palatino,"Noto Serif",Georgia,serif;overflow:hidden}
+main{height:100%;height:100dvh;display:flex;flex-direction:column}
+.v{flex:1;min-height:0;position:relative}
+#c{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#di{position:absolute;left:12px;right:12px;top:10px;text-align:center;pointer-events:none;text-shadow:0 0 6px #1d1916,0 0 3px #1d1916;font-size:16px}
+#cu{position:absolute;left:0;right:0;bottom:10px;display:flex;justify-content:center;gap:6px;pointer-events:none}
+#cu button{pointer-events:auto;background:#1d1916d9}
+.ca{position:absolute;top:40px;padding:3px 10px;background:#1d1916cc;border:1px solid var(--l);border-radius:4px;font-size:13px;pointer-events:none}
+#ca0{left:12px}#ca1{right:12px;color:var(--o);border-color:var(--o)}
+.top{display:flex;gap:6px;align-items:center;padding:6px 10px;border-bottom:1px solid var(--l);flex-wrap:wrap}
+.b{display:flex;gap:8px;align-items:center;padding:7px 10px calc(7px + env(safe-area-inset-bottom));flex-wrap:wrap;border-top:1px solid var(--l)}
+button{font:inherit;color:inherit;background:#2a231d;border:1px solid var(--l);border-radius:6px;min-height:38px;padding:0 12px;cursor:pointer}
+button[aria-pressed=true]{border-color:var(--o);color:var(--o);background:#342a21}
+button:focus-visible,input:focus-visible{outline:2px solid var(--o);outline-offset:2px}
+.li{flex:1 1 140px;position:relative;display:block}
+#mr{width:100%;display:block;accent-color:var(--o);height:38px}
+#su{position:absolute;top:4px;width:3px;height:10px;background:#e05a3e;border-radius:2px;pointer-events:none}
+#mt{min-width:5.4em;text-align:right;font-variant-numeric:tabular-nums}
+#me{padding:5px 12px;border-top:1px solid var(--l);font-size:13px;color:var(--s);display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
+#me b{color:var(--t);font-weight:600}
+</style>
+<script type="importmap">{"imports":{"three":"/_g/npm/node_modules/three/build/three.module.js"}}</script>
+</head>
+<body>
+<main>
+  <div class="top" id="sel" role="group" aria-label="Caída a probar">
+    <button data-id="rodar-atras" aria-pressed="true">Golpe de frente</button>
+    <button data-id="andando" aria-pressed="false">Andando</button>
+    <button data-id="corriendo" aria-pressed="false">Corriendo</button>
+    <button data-id="parado" aria-pressed="false">Desde parado</button>
+    <span style="flex:1"></span>
+    <button id="modo" aria-pressed="true">Con Rapier (pulsar para ver la de siempre)</button>
+  </div>
+  <div class="v">
+    <canvas id="c" tabindex="0" aria-label="El soldado cayendo en 3D. Arrastra para girar."></canvas>
+    <p id="di" role="status">Cargando Rapier3D y el soldado…</p>
+    <span class="ca" id="ca0" hidden>De siempre (a mano)</span>
+    <span class="ca" id="ca1" hidden>Con Rapier3D</span>
+    <div id="cu" role="group" aria-label="Cuerpo"></div>
+  </div>
+  <div id="me">Preparando medidas…</div>
+  <div class="b">
+    <button id="pl">Parar</button>
+    <button id="le" aria-pressed="false">Lento</button>
+    <button id="gi">Otro lado</button>
+    <span class="li"><span id="su" title="Momento en que entra Rapier"></span><input id="mr" type="range" min="0" max="120" value="0" aria-label="Momento"></span>
+    <output id="mt">0,00 s</output>
+  </div>
+</main>
+<script type="module">
+import {Vector3} from 'three';
+import {crea} from '../../nosala/motor.js';
+import {armario, LLEVA} from '../../nosala/ropa.js';
+import {bancos, actor} from '../../nosala/lab/jugadas.js';
+import {sitio} from '../../nosala/lab/escena.js';
+import {estudio, CUERPOS} from '../../nosala/lab/estudio.js';
+import {anatomia} from '../../nosala/lab/anatomia.js';
+import {CAIDAS, simulaCaida, mideCaida} from './fisica.js';
+
+const $ = i => document.getElementById(i);
+const cv = $('c');
+const FPS = 60;
+const {min, max, sin, cos, PI, hypot, round, floor} = Math;
+const trae = d => async f => {
+  const r = await fetch(d + f);
+  if (!r.ok) throw new Error('Falta ' + d + f);
+  return r.arrayBuffer();
+};
+const lee = trae('../../nosala/datos/');
+const leeLab = trae('../../nosala/lab/datos/');
+const SINCAPA = {pinta(){}};
+
+async function cargaRapier() {
+  for (const url of ['/_rapier/rapier.mjs', 'https://cdn.jsdelivr.net/npm/@dimforge/rapier3d-compat@0.21.0/dist/rapier.mjs']) {
+    try {
+      const mod = await import(url);
+      const R = mod.default || mod;
+      await R.init();
+      return R;
+    } catch {}
+  }
+  throw new Error('No se ha podido cargar @dimforge/rapier3d-compat@0.21.0');
+}
+
+const fmt = (x, d = 1) => Number(x).toFixed(d).replace('.', ',');
+
+let RAPIER, M, BS, AN, SO = [], ES = [];
+let id = 'rodar-atras';
+let modo = 'rapier'; // 'rapier' | 'mano'
+let cuerpo = 'soldado';
+let t = 0, anda = true, vel = 1;
+const CACHE = {};
+// Misma cámara lateral de la sala de la caída (C.g = -PI/2 para perfil puro, d = 3.2)
+const C = {g: -PI / 2, a: 0.12, d: 3.2, f: new Vector3(), li: false};
+
+function grabaBase(cfg) {
+  const A = actor(BS);
+  A.pon(cfg.haz);
+  for (let i = 0; i < (cfg.calienta || 0); i++) A.paso(1 / FPS);
+  const z0 = cfg.calienta ? A.c.z : 0;
+  const L = [];
+  const N = round(cfg.dura * FPS);
+  for (let i = 0; i < N; i++) {
+    A.paso(1 / FPS);
+    const c = A.c;
+    L.push({x: c.x, z: c.z - z0, ys: c.ys, g: c.g, G: c.G.slice(), X: c.X.slice(), u: i / FPS});
+  }
+  return {A, L};
+}
+
+function obten(k) {
+  if (CACHE[k]) return CACHE[k];
+  const cfg = CAIDAS[k];
+  const base = grabaBase(cfg);
+  const fis = simulaCaida(RAPIER, BS.juego.E, AN, base.L, cfg);
+  const mMano = mideCaida(base.L, AN, 0);
+  const mFis = mideCaida(fis.frames, AN, fis.sueltaF + 1);
+  const mFisTodo = mideCaida(fis.frames, AN, 0);
+  CACHE[k] = {cfg, base, fis, mMano, mFis, mFisTodo};
+  return CACHE[k];
+}
+
+function serieActiva() {
+  const d = obten(id);
+  return modo === 'rapier' ? d.fis.frames : d.base.L;
+}
+
+function actualizaUI() {
+  const d = obten(id);
+  const L = serieActiva();
+  $('mr').max = L.length - 1;
+  t = min(t, L.length - 1);
+  $('su').style.left = (d.fis.sueltaF / max(1, L.length - 1) * 100) + '%';
+  $('su').hidden = modo !== 'rapier';
+  $('ca0').hidden = modo !== 'mano';
+  $('ca1').hidden = modo !== 'rapier';
+  $('modo').setAttribute('aria-pressed', modo === 'rapier');
+  $('modo').textContent = modo === 'rapier'
+    ? 'Viéndose: Con Rapier (ver la de siempre)'
+    : 'Viéndose: De siempre (ver con Rapier)';
+  for (const b of $('sel').querySelectorAll('button[data-id]')) {
+    b.setAttribute('aria-pressed', b.dataset.id === id);
+  }
+  const m = modo === 'rapier' ? d.mFis : d.mMano;
+  const vCab = modo === 'rapier' ? d.mFisTodo.maxVelCabMs : d.mMano.maxVelCabMs;
+  const ms = modo === 'rapier' ? `${fmt(d.fis.msPorCuadro, 2)} ms/cuadro` : 'animación fija';
+  $('me').innerHTML =
+    `<span>Hunde mano: <b>${fmt(m.hundeManoCm, 1)} cm</b></span>` +
+    `<span>Hunde cabeza: <b>${fmt(m.hundeCabezaCm, 1)} cm</b></span>` +
+    `<span>Codo máx.: <b>${fmt(m.maxCodoDeg, 0)}°</b></span>` +
+    `<span>Rodilla máx.: <b>${fmt(m.maxRodillaDeg, 0)}°</b></span>` +
+    `<span>Vel. cabeza: <b>${fmt(vCab, 2)} m/s</b></span>` +
+    `<span>Excesos TOPES: <b>${m.cuadrosConExceso}/${m.totalCuadros}</b> (${fmt(m.maxExcesoDeg, 1)}°)</span>` +
+    `<span>Física: <b>${ms}</b></span>`;
+  $('di').textContent = `${d.cfg.titulo} · ${modo === 'rapier' ? 'Con Rapier3D (suelta en ' + fmt(d.cfg.suelta, 2) + ' s)' : 'Movimiento de siempre (a mano)'}`;
+}
+
+function pon(dt) {
+  const d = obten(id);
+  const L = serieActiva();
+  const k = min(L.length - 1, max(0, floor(t)));
+  const q = L[k];
+  const c = d.base.A.c;
+  const o = SO[0];
+  Object.assign(c, {x: q.x, z: q.z, ys: q.ys, g: q.g});
+  c.G.set(q.G);
+  c.X.set(q.X);
+  o.manoDt = dt || 1e-6;
+  for (const l of 'LR') { o.mano[l].puno = 0; o.mano[l].agarra = 0; }
+  o.viste(c, SINCAPA);
+  const cp = o.o.children.find(m => m.material?.customProgramCacheKey?.() === 'capa');
+  if (cp) cp.visible = false;
+  ES[0].pon(cuerpo);
+  o.o.position.set(c.x, 0, c.z);
+  return q;
+}
+
+function camara(dt, q) {
+  const tx = q.x + q.X[0], tz = q.z + q.X[2];
+  const s = C.li ? 1 - Math.exp(-dt * 8) : 1;
+  C.f.x += (tx - C.f.x) * s;
+  C.f.z += (tz - C.f.z) * s;
+  C.f.y = 0.72;
+  C.li = true;
+  const D = C.d * max(1, 0.85 / M.cam.aspect);
+  M.cam.position.set(
+    C.f.x - sin(C.g) * cos(C.a) * D,
+    max(0.12, C.f.y + sin(C.a) * D),
+    C.f.z - cos(C.g) * cos(C.a) * D
+  );
+  M.cam.lookAt(C.f);
+}
+
+function pinta(dt) {
+  const q = pon(dt);
+  camara(dt, q);
+  M.dibuja(dt, C.f);
+  $('mr').value = round(t);
+  $('mt').textContent = fmt(t / FPS, 2) + ' s';
+}
+
+function tira(desde, hasta, opts = {}) {
+  const t0 = t, g0 = C.g, d0 = C.d, a0 = C.a;
+  const L = serieActiva();
+  const D = (L.length - 1) / FPS;
+  const a = max(0, min(D, Number.isFinite(desde) ? desde : 0));
+  const b = max(a, min(D, Number.isFinite(hasta) ? hasta : D));
+  C.g = opts.g ?? -PI / 2;
+  C.a = opts.a ?? 0.08;
+  C.d = opts.d ?? 3.1;
+  const W = 320, H = 360;
+  const c = document.createElement('canvas');
+  c.width = W * 4; c.height = H * 2;
+  const ctx = c.getContext('2d');
+  ctx.font = '600 22px Georgia, serif';
+  const segs = [];
+  for (let i = 0; i < 8; i++) {
+    const s = a + (b - a) * i / 7;
+    t = s * FPS;
+    C.li = false;
+    pinta(1 / FPS);
+    const F = W / H;
+    const w = min(cv.width, cv.height * F), h = w / F;
+    const X = (i % 4) * W, Y = (i >> 2) * H;
+    ctx.drawImage(cv, (cv.width - w) / 2, (cv.height - h) / 2, w, h, X, Y, W, H);
+    ctx.fillStyle = '#1d1916d9';
+    ctx.fillRect(X + 8, Y + 8, 92, 30);
+    ctx.fillStyle = '#efe4cf';
+    ctx.fillText(fmt(s, 2) + ' s', X + 16, Y + 30);
+    segs.push(round(s * 100) / 100);
+  }
+  t = t0; C.g = g0; C.d = d0; C.a = a0; C.li = false;
+  pinta(1 / FPS);
+  return {foto: c.toDataURL('image/jpeg', 0.88), segundos: segs};
+}
+
+function pide(k) {
+  if (!Object.hasOwn(CUERPOS, k)) return;
+  cuerpo = k;
+  for (const b of $('cu').children) b.setAttribute('aria-pressed', b.dataset.k === k);
+}
+
+// Eventos
+$('sel').addEventListener('click', e => {
+  const b = e.target.closest('button[data-id]');
+  if (!b) return;
+  id = b.dataset.id;
+  t = 0; C.li = false;
+  actualizaUI();
+});
+$('modo').onclick = () => {
+  modo = modo === 'rapier' ? 'mano' : 'rapier';
+  t = 0; C.li = false;
+  actualizaUI();
+};
+$('pl').onclick = () => { anda = !anda; $('pl').textContent = anda ? 'Parar' : 'Seguir'; };
+$('le').onclick = () => { vel = vel === 1 ? 0.25 : 1; $('le').setAttribute('aria-pressed', vel < 1); };
+$('gi').onclick = () => { C.g += PI / 2; };
+$('mr').oninput = () => { anda = false; $('pl').textContent = 'Seguir'; t = +$('mr').value; };
+
+{
+  let P = null;
+  cv.onpointerdown = e => { P = {x: e.clientX, y: e.clientY, g: C.g, a: C.a}; cv.setPointerCapture(e.pointerId); };
+  cv.onpointermove = e => { if (!P) return; C.g = P.g - (e.clientX - P.x) * 0.008; C.a = max(-0.02, min(1.2, P.a + (e.clientY - P.y) * 0.006)); };
+  cv.onpointerup = cv.onpointercancel = () => { P = null; };
+  cv.addEventListener('wheel', e => { e.preventDefault(); C.d = max(1.3, min(6.5, C.d + e.deltaY * 0.003)); }, {passive: false});
+}
+
+const tam = () => {
+  const r = cv.getBoundingClientRect();
+  const k = min(devicePixelRatio || 1, 2);
+  if (r.width && r.height) M.mide(round(r.width * k), round(r.height * k));
+};
+
+try {
+  const r = cv.getBoundingClientRect();
+  const [R, M_] = await Promise.all([
+    cargaRapier(),
+    crea({canvas: cv, lee, ancho: max(1, r.width | 0), alto: max(1, r.height | 0), sitio: sitio()})
+  ]);
+  RAPIER = R; M = M_;
+  M.pinta('manana');
+  BS = await bancos(lee, leeLab, M.D.ind.huesos);
+  const js = async f => JSON.parse(new TextDecoder().decode(await lee(f)));
+  const [pj, pb, rj, rb] = await Promise.all([js('piel.json'), lee('piel.bin'), js('ropa.json'), lee('ropa.bin')]);
+  AN = anatomia(BS.juego.E, pj, pb, rj, rb);
+
+  const o = M.soldado();
+  o.desarma();
+  (await armario(M, lee)).viste(o, LLEVA.isla);
+  SO.push(o);
+  const F = await estudio(M, lee, leeLab);
+  ES.push(F(o));
+
+  for (const k in CUERPOS) {
+    const b = document.createElement('button');
+    b.textContent = CUERPOS[k];
+    b.dataset.k = k;
+    b.onclick = () => pide(k);
+    $('cu').append(b);
+  }
+  pide('soldado');
+  tam();
+  new ResizeObserver(tam).observe(cv);
+
+  // Precalcula la caída actual
+  obten(id);
+  actualizaUI();
+
+  let u = performance.now();
+  const paso = n => {
+    const dt = min(0.05, (n - u) / 1000);
+    u = n;
+    if (anda) {
+      const L = serieActiva();
+      t += dt * FPS * vel;
+      if (t > L.length - 1 + FPS * 0.4) t = 0;
+    }
+    pinta(dt);
+    requestAnimationFrame(paso);
+  };
+  requestAnimationFrame(paso);
+
+  window.PRUEBA = {
+    listo: true,
+    selecciona(k, m = 'rapier') { id = k; modo = m; t = 0; C.li = false; actualizaUI(); pinta(1 / FPS); },
+    cuerpo(k) { pide(k); pinta(1 / FPS); },
+    tira,
+    metricas(k = id) { const d = obten(k); return {mano: d.mMano, rapier: d.mFis, rapierTodo: d.mFisTodo, msPorCuadro: d.fis.msPorCuadro, suelta: d.cfg.suelta}; }
+  };
+} catch (e) {
+  console.error(e);
+  $('di').textContent = 'Error: ' + e.message;
+  window.PRUEBA = {fallo: e.message};
+}
+</script>
+</body>
+</html>
