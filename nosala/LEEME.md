@@ -89,7 +89,7 @@ Lo que otros archivos pueden tocar en el caminante `s` (y en su cuerpo `s.c`):
   MakeHuman, CC0. El andar del cíclope lleva encima el de un actor corpulento (CMU 17_08) y el tanteo, el de la 77_28.
 - **Cuerpo del soldado** (`piel_*`, `ropa.*`): hecho en `horno/ropa` a partir de MPFB y de dos hojas de piel de MakeHuman, CC0 (`skin_middleage_caucasian_male`, `skin_old_caucasian_male`).
 - **Cara y pelo del soldado** (`cara0_*`, `cara1_*`, `pelo.webp`): láminas de la cara generadas con Gemini a partir de una descripción; la persona no existe. La malla es la de MPFB, CC0, ajustada a esas láminas.
-- Gacelas de la isla: Fur Loop, CC0, sobre mallas de Quaternius, CC0; aligeradas aquí (`horno/isla/manada.mjs`). El coloso, la cabeza, la
+- Gacelas, íbices y cuervos de la isla: Fur Loop (github.com/offbyone1/fur-loop), CC0, sobre mallas de Quaternius, CC0; aligerados aquí (`horno/isla/fauna.mjs`). El coloso, la cabeza, la
   puerta y las acacias: propios.
 - Luz del amanecer: «dawn», Poly Haven, CC0. three.js: MIT. meshoptimizer: MIT.
 - Barco, choza, hoguera, rocas, arena y mar: propios.
