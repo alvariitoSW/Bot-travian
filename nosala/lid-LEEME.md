@@ -21,6 +21,12 @@ Una escena corta en primera persona: duelo por la rendija del casco, mazazo, neg
 - Si dos cuerpos se atraviesan, no se tocan las distancias de `filo.js`: el jugador deja de llegar y empieza a perder. Se aparta solo el cuerpo dibujado (`R.ap`).
 - Todo material propio debe llevar `<tonemapping_fragment>`. `prepara()` lo compila todo en la carga y no debe tocar las luces, o se compila dos veces.
 - Al grabar, `M.dibuja(dt, …)` tiene que recibir el tiempo real entre cuadros, o el desenfoque sale exagerado.
+- Al morir, el gesto grabado se acaba antes de que la espalda llegue al suelo. Lo termina `yace()` (`lid-rival.js`).
+- Los rumbos crecen hacia tu **izquierda**: `h+1` es a la izquierda, `h-1` a la derecha.
+- Un golpe con `sino:'hiere'` ya se está viendo dar: tiene que dar, aunque el otro se aparte un palmo (`filo.js`).
+- El apretón de manos (`AM`, `lid-brazos.js`) se buscó midiendo el contacto dedo a dedo. Si cambia la mano de uno de los dos, hay que medirlo otra vez.
+- La hoja no se hunde en el cuerpo: `roza()` la lleva por encima. Con el puño muy pegado al pecho, la hoja te cruza los ojos.
+- Cuando el compañero vuelve la cabeza, la mirada da la vuelta a su alrededor. En línea recta le pasa por el pecho y agacha la cara.
 
 **Pruebas:** `test/nosala-filo.test.mjs` (reglas, con jugadores automáticos) y `test/nosala-lid.test.mjs` (la escena entera).
 

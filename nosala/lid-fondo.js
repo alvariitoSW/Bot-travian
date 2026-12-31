@@ -204,7 +204,7 @@ export async function gestosDe(M,lee,cen){const js=b=>JSON.parse(new TextDecoder
  R.lid=lid;return R}
 
 const TELA=[[[.40,.040,.026],[.50,.425,.300],[.30,.085,.040]],[[.040,.098,.250],[.385,.235,.095],[.110,.140,.060]]],CRIN=[[.55,.50,.42],[.03,.026,.024],[.30,.045,.03]];
-export async function fondo(M,{lee,parejas=9,caidos=5,corren=4,semilla=5,figuras=[4,8]}={}){const CU=await cuerpos(lee),ca=CU.ca,cen=[(ca.x0+ca.x1)/2,ca.y1-.088,(ca.z0+ca.z1)/2];ca.alto=.088;const G=await gestosDe(M,lee,cen),{conPiel}=M.piel,az=azar(semilla*7919+11),basura=[],R2=(a,b)=>a+(b-a)*az();
+export async function fondo(M,{lee,parejas=12,caidos=5,corren=4,semilla=5,figuras=[4,8]}={}){const CU=await cuerpos(lee),ca=CU.ca,cen=[(ca.x0+ca.x1)/2,ca.y1-.088,(ca.z0+ca.z1)/2];ca.alto=.088;const G=await gestosDe(M,lee,cen),{conPiel}=M.piel,az=azar(semilla*7919+11),basura=[],R2=(a,b)=>a+(b-a)*az();
  const NF=parejas*2+corren+6,NM=NF+caidos,H=[],SU=[];// hombres (los caídos, al final) y cosas sueltas
  // ---- mallas ----
  const hTex=new T.DataTexture(new Float32Array(NH*3*4*NM),NH*3,NM,T.RGBAFormat,T.FloatType);hTex.needsUpdate=true;basura.push(hTex);
@@ -241,7 +241,7 @@ void main(){float s=tt-aV.w,k=s/aC.z;if(k<0.||k>1.){gl_Position=vec4(0.,0.,2.,0.
  const mueve=(h,dt)=>{h.mz=max(0,h.mz-dt*h.mv);const c=h.c,i=c.bucle?floor(h.t*FPS)%c.n:min(c.n-1,floor(h.t*FPS));if(c.bucle||i<c.n-1){const s=sin(h.g),k=cos(h.g),e=h.esc*h.rit*dt,vx=c.v[i*3]*e,vz=c.v[i*3+1]*e+(h.te_>h.t?h.emp*dt:0);h.x+=vx*k+vz*s;h.z+=vz*k-vx*s;h.g+=c.v[i*3+2]*h.rit*dt}h.t+=dt*h.rit;if(c.bucle&&h.t>1e3)h.t%=c.n/FPS;
   // pisadas que salpican
   const co=c.con[i];if(h.vis&&h.d<30){for(let l=0;l<2;l++){const m=l?12:3;if(co&m&&!(h.con&m)&&h.mz<.6){const f=i*6+l*3,s=sin(h.g),k=cos(h.g),X=c.pie[f],Z=c.pie[f+2]+.08,co_=/corre/.test(c.nom);if(co_||az()<.6)salta(h.x+X*k+Z*s,h.z+Z*k-X*s,co_?9:4,co_?1.15:.62,co_?s*2.2:0,co_?k*2.2:0)}}}h.con=co};
- const PJ=[],SITIOS=[[-6.6,-9.2],[5.6,-10.4],[-1.8,-14.6],[11.6,-13.6],[-13.4,-14],[4.2,-20.5],[-7.4,-22],[16,-6.5],[-17.5,-5],[17.5,-21],[9.5,-28],[13,5],[-12,7]],mira=(h,g,dt,v=4)=>{h.g+=cl(ang(g-h.g),-v*dt,v*dt)*.8};
+ const PJ=[],SITIOS=[[-6.6,-9.2],[5.6,-10.4],[-1.8,-14.6],[11.6,-13.6],[-13.4,-14],[4.2,-20.5],[-7.4,-22],[14.5,-5.2],[19.5,-1.5],[12.5,2.6],[2.6,12.6],[-8.6,10.2],[-17.5,-5],[17.5,-21],[9.5,-28],[13,5],[-12,7]],mira=(h,g,dt,v=4)=>{h.g+=cl(ang(g-h.g),-v*dt,v*dt)*.8};
  const F={tr:0,viveza:1,oye:null,G,H,PJ,llamadas:0,_:{salta}};
  for(let k=0;k<parejas;k++){const[x,z]=SITIOS[k%SITIOS.length],p={k,cx:x,cz:z,hx:x,hz:z,a:null,b:null,est:'ronda',t:R2(.1,1.6),d:2,gi:az()<.5?1:-1,cu:floor(R2(4,20)),turno:az()<.5?0:1,cola:[]},g=-atan2(x,z)*0+R2(-.5,.5)+(az()<.5?0:PI);p.a=hombre(0);p.b=hombre(1);for(const h of[p.a,p.b])h.p=p;p.d=p.a.arma===2||p.b.arma===2?2.65:2.15;const s=p.d/2;p.a.x=x-cos(g)*s;p.a.z=z+sin(g)*s;p.b.x=x+cos(g)*s;p.b.z=z-sin(g)*s;p.a.g=atan2(p.b.x-p.a.x,p.b.z-p.a.z);p.b.g=p.a.g+PI;PJ.push(p)}
  const CO=[];for(let k=0;k<corren;k++){const h=hombre(k%2?0:0,{lanza:k===0});h.est='corre';CO.push(h)}const RE=[];for(let k=0;k<6;k++){const h=hombre(k%2);h.est='fuera';RE.push(h)}
