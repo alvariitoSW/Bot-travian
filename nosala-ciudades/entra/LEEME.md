@@ -11,7 +11,7 @@ Se anda por la ciudad con el dedo, se toca lo que falla y sale un aviso con las 
 | Juntarlas e igualar las costuras | `python3 empaca.py foto visor/base` |
 | Nombres de las piezas y zonas | `python3 sitio.py` (sale `visor/sitio.json`) |
 
-**Antes y ahora.** Con la ciudad cambiada en otra carpeta: `CIUDAD=<su nosala-ciudades> node capta.mjs foto-nueva 12,13` y `python3 empaca.py foto-nueva visor/nueva`. Luego, en `VER` de `sitio.py`: `[{"id":"base","titulo":"la de antes"},{"id":"nueva","titulo":"la nueva","nodos":[12,13]}]`. En esos puntos aparece el botón «Ver la nueva».
+**Antes y ahora.** Con la ciudad cambiada en otra carpeta: `CIUDAD=<su nosala-ciudades> node capta.mjs foto-nueva 12,13` y `python3 empaca.py foto-nueva visor/nueva`. Luego, en `VER` de `sitio.py`: `[{"id":"base","titulo":"la de antes"},{"id":"nueva","titulo":"la nueva","nodos":[12,13]}]`. Añade `"ciudad":"<su nosala-ciudades>"` para que cada pieza salga con el número que tiene en esa versión. En esos puntos aparece el botón «Ver la nueva».
 
 **Avisos** (los de los visores de movimientos): manda `taller-mandos` al abrir y `taller-senal` al señalar, con `movimiento:"monte-partido"`, `parte`, `cuerpo` (sitio, pieza y punto en texto), `foto`, y además `x, y, z, pieza, camara`. Recibe `taller-ver` con esa `camara` (y `x, y, z`) para volver al mismo punto, `taller-quitar` y `taller-pausa`.
 
