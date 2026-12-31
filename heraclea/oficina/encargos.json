@@ -1,5 +1,5 @@
 {
- "puesto_al_dia": "2026-12-31T20:49:00Z",
+ "puesto_al_dia": "2026-12-31T20:51:15Z",
  "ias": {
   "antigravity": "Lleva dos a la vez: el muerto de guardia y una caída con física.",
   "codex": "Mira su lista cada hora y sigue sola. No hay que decirle nada."
@@ -100,11 +100,11 @@
    "id": "antigravity-013",
    "ia": "antigravity",
    "titulo": "El Monte Partido, segunda vuelta",
-   "estado": "nota",
-   "va": "Gana a la de hoy en el barrio, la plaza y de lejos; pierde en la columna. Dentro del Monte tienes «Ver la nueva»: decide si pasa a ser la buena.",
+   "estado": "puesto",
+   "va": "Elegido: el Monte nuevo, con la columna de antes. Ya está unido. Lo que señales dentro parte de aquí.",
    "foto": "i-monte-1.jpg",
-   "rama": "antigravity/monte-partido",
-   "cuando": "2026-12-31T20:30:31Z"
+   "rama": "claude/project-thread-83gihw",
+   "cuando": "2026-12-31T20:51:15Z"
   },
   {
    "id": "antigravity-006",
