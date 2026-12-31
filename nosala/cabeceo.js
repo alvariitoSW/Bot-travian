@@ -48,14 +48,14 @@ const ZS=[-18,-12,-6,0,6,12,18],Z2=ZS.reduce((s,z)=>s+z*z,0),WP=2*PI/3.7,WB=2*PI
 /** vivo: cuánto cabecea (1 = lo del guion) · reguero: false si el barco trae su propia agua de cubierta (nave.js). Devuelve la opción «casco» de barco.js, con lo suyo colgado de M.peso al montar */
 export const cabeceo=({vivo=1,reguero:RG=true}={})=>{let M,P;const S=[0,0,0],v=[0,0,0],w=[0,0,0],m=[0,0,0],U={esp:{value:[0,1,2].map(()=>new T.Vector4(0,0,1,0))},tR:{value:null},pr_:{value:new T.Vector2()}};
  {const t=new T.DataTexture(new Uint8Array(1024*4),1024,1);t.wrapS=T.RepeatWrapping;t.minFilter=t.magFilter=T.LinearFilter;t.needsUpdate=true;U.tR.value=t}
- let n=0,hr=0,vr=0,esc=0,tG=9;
+ let n=0,hr=0,vr=0,esc=0,tG=9,emp=0;
  return{ol:OL,lejos:[40,110,1.6],avance:AVANCE,flota:FLOTA,niebla:'.0024',LH:'vec3(-.899,.300,.320)',cielo:CIELO,domo:DOMO,forma:FORMA,corta:CORTA,espuma:ESPUMA,reflejos:REFLEJOS,brasa:'vec3(.105,.190,.205)',monta:'{vec3 l_=(mN*vec4(w,1.)).xyz;float af_=abs(l_.x)-anc(clamp(l_.z,-20.5,20.5));float fu_=smoothstep(-.1,1.4,af_)*step(-21.,l_.z)*step(l_.z,24.5);float bp_=exp(-(l_.z-19.6)*(l_.z-19.6)/28.-max(0.,af_)*max(0.,af_)/11.);float roda_=exp(-(l_.z-21.3)*(l_.z-21.3)/6.5-l_.x*l_.x/7.5)*step(19.2,l_.z);w.y+=(.26+1.15*pr_.x)*bp_*fu_+(.38+1.25*pr_.x)*roda_;}',racha:'15.',lluvia:'.22',U,destello:relampago,
   /** el barco es una masa en un muelle: el agua lo empuja con la cuesta que ve a todo lo largo (las olas cortas se anulan solas) y lo frena al pasar */
   pesa(M_,F,dt,tv){const x=M_.deriva.x,z=M_.deriva.z;let y=0,p=0,r=0;for(const a of ZS){const h=M_.marEn(x,z+a);y+=h/7;p+=h*a/Z2}for(const a of[-10,0,10])r+=(M_.marEn(x+2.8,z+a)-M_.marEn(x-2.8,z+a))/5.6/3;
-   m[0]=y;m[1]=atan(p)*.85*vivo;m[2]=atan(r)*.80*vivo;if(!n++||dt<=0){for(let i=0;i<3;i++){w[i]=m[i];if(n<2)S[i]=m[i]}}
-   if(dt>0){const k=max(1,Math.ceil(dt/.0167)),q=dt/k;for(let i=0;i<3;i++){const vm=(m[i]-w[i])/dt,W=i===2?WB:WP,Z=i===2?.32:.33;for(let j=1;j<=k;j++){const me=w[i]+vm*q*j;v[i]+=(W*W*(me-S[i])+2*Z*W*(vm-v[i]))*q;S[i]+=v[i]*q}w[i]=m[i]}}
+   m[0]=y;m[1]=Math.tanh(atan(p)*.66*vivo/.155)*.155;m[2]=Math.tanh(atan(r)*.76*vivo/.14)*.14;if(!n++||dt<=0){for(let i=0;i<3;i++){w[i]=m[i];if(n<2)S[i]=m[i]}}
+   if(dt>0){const k=max(1,Math.ceil(dt/.0167)),q=dt/k;for(let i=0;i<3;i++){const vm=(m[i]-w[i])/dt,W=i===2?WB:WP,Z=i===0?.40:i===1?.52:.56;for(let j=1;j<=k;j++){const me=w[i]+vm*q*j;if(i===2&&abs(emp)>1e-4){const d=emp*(1-exp(-q*4.5));v[2]+=d;emp-=d}v[i]+=(W*W*(me-S[i])+2*Z*W*(vm-v[i]))*q;S[i]+=v[i]*q}w[i]=m[i]}S[1]=cl(S[1],-.158,.158);S[2]=cl(S[2],-.145,.145)}
    F.y=S[0];F.px=-S[1];F.rz=S[2]},
-  arma(M_){M=M_;P=M.peso={U,/** un golpe de mar de lado: + vuelca a la izquierda */empuja(a){v[2]+=a},get proa(){return S[1]},get lado(){return S[2]},hr:0,golpes:0,corre:null,
+  arma(M_){M=M_;P=M.peso={U,/** un golpe de mar de lado: + vuelca a la izquierda (entra suave, sin tirón seco) */empuja(a){emp+=a},get proa(){return S[1]},get lado(){return S[2]},hr:0,golpes:0,corre:null,
     /** la proa se clava: agua a los dos lados, que cae en cubierta y corre por el pasillo hasta popa. Sale sola; también se puede pedir */
     clava(f=1){P.golpes++;P.cl={t:0,f};corre={t:0,f}},
     /** lo mismo, pero ya empezado: s segundos después */
@@ -63,7 +63,7 @@ export const cabeceo=({vivo=1,reguero:RG=true}={})=>{let M,P;const S=[0,0,0],v=[
     /** un golpe de mar que rompe en la borda de estribor y cae encima de los bancos, entre dos z: cuerpo de agua que sube y se rompe después en gotas y velo */
     embiste(f=1,a=-11,b=5){P.em={t:0,f,a,b,n:0}},em:null,rocio:null};
    let corre=null;M.W.VI.value.set(-.80,-.60);M.lluvia.count=Math.round(M.lluvia.count*.45);{const a=M.lluvia.geometry.attributes.aZ;let s=7;for(let i=0;i<a.array.length;i++){s=s+0x6D2B79F5|0;let q=Math.imul(s^s>>>15,1|s);q=q+Math.imul(q^q>>>7,61|q)^q;a.array[i]=((q^q>>>14)>>>0)/4294967296}}/* llueve de lado y poco */P.rocio=rocio(M,U);const sab=sabanas(M),lam=lamina(M),reg=RG?reguero(M):{pon(){}},m0=M.mueve,q0=M.reloj,p=new V(),u=new V();let vp=0,h0=0;
-   M.reloj=s=>{n=0;v.fill(0);corre=null;P.cl=P.em=null;P.listo=false;q0(s);P.listo=true;h0=0;tG=0};P.listo=true;
+   M.reloj=s=>{n=0;v.fill(0);emp=0;corre=null;P.cl=P.em=null;P.listo=false;q0(s);P.listo=true;h0=0;tG=0};P.listo=true;
    M.mueve=dt=>{const L=m0(dt);const t=M.W.t.value;
     // cuánto le entra la proa: mar en la roda menos borda
     p.set(0,borda(19),19).applyMatrix4(M.nave.matrixWorld);const h=M.marEn(p.x,p.z)-p.y;P.hr=h;tG+=dt;
@@ -138,5 +138,5 @@ const reguero=M=>{const n=70,P=[],I=[];for(let i=0;i<=n;i++)for(const s of[-1,-.
  `uniform vec4 fr;varying vec3 w,lo;void main(){vec4 n1=texture2D(tL,vec2(lo.x*.33,lo.z*.12+fr.z*.13)),n2=texture2D(tL,vec2(lo.x*.95,lo.z*.36+fr.z*.4)+n1.zw*.12);float n=n1.r*.55+n2.g*.45,d=lo.z-fr.x+(n-.5)*2.2,a=smoothstep(.0,.25,d)*smoothstep(fr.y,fr.y-5.,lo.z+(n1.g-.5)*4.);if(a<.02)discard;vec3 Vv=normalize(cameraPosition-w),N=normalize(vec3(n1.z*.20+n2.z*.16,1.,n1.w*.20+n2.w*.16));
  float F=.03+.97*pow(1.-max(dot(N,Vv),0.),5.),es=max(smoothstep(1.5,.15,d)*(.35+.9*n2.r),smoothstep(.56,.70,n2.r*.5+n1.g*.5)*.55);es=max(es,fr.w*smoothstep(-12.6,-14.,lo.z)*(.4+.8*n2.r));vec3 R=reflect(-Vv,N);R.y=abs(R.y);vec3 o=vec3(.012,.026,.032)+cielo(R)*F+brillo(w,N,Vv,60.)*1.2;o=mix(o,vec3(.62,.70,.72)*(luz(w,N,1.)*1.1+vec3(.060,.110,.120)),clamp(es,0.,1.)*.85);gl_FragColor=vec4(aire(o,w),a*mix(.80,.96,min(1.,es)));`,{transparent:true,depthWrite:false,side:2}),3,M.nave);o.visible=false;let co=0;
  return{pon(c,pr){o.visible=!!c;if(!c){co=0;return}const u=c.t,f=frente(u);co+=(u<4.4?6:-3*cl(-pr*12,-1,1))*.0167;fr.value.set(f,u<4.4?f+10+8*ss(.5,3,u):f+18-17*ss(4.4,8.8,u),co,u>4.1?ss(4.1,4.5,u)*(1-ss(4.6,5.6,u))*c.f:0)}}};
-/** la cabeza del que mira: quita el 80 % del balanceo y el 58 % del cabeceo (las manos siguen dentro del cuadro cuando cae la proa), y llega 0,25 s tarde */
-export const cabeza=(M,{x=-.6,y=3.70,z=-16.6,yaw=3.6*PI/180,pit=-12*PI/180}={})=>{let a=null,b=0;const e=new T.Euler(0,0,0,'YXZ'),k={x,y,z,yaw,pit};k.pon=(cam,dt)=>{const S=M.peso,q=1-exp(-max(0,dt)/.25);if(a===null||dt<=0){a=S.proa;b=S.lado}else{a+=(S.proa-a)*q;b+=(S.lado-b)*q}cam.position.set(k.x,k.y,k.z).applyMatrix4(M.nave.matrixWorld);e.set(k.pit+.42*a,PI-k.yaw,-.20*b);cam.quaternion.setFromEuler(e);cam.updateMatrixWorld()};k.suelta=()=>{a=null};return k};
+/** la cabeza del que mira: clavada al casco (posición y orientación siguen a M.nave) y la mirada gira sobre él */
+export const cabeza=(M,{x=-.6,y=3.70,z=-16.6,yaw=3.6*PI/180,pit=-12*PI/180}={})=>{const e=new T.Euler(0,0,0,'YXZ'),q=new T.Quaternion(),k={x,y,z,yaw,pit};k.pon=(cam)=>{cam.position.set(k.x,k.y,k.z).applyMatrix4(M.nave.matrixWorld);e.set(k.pit,PI-k.yaw,0,'YXZ');q.setFromEuler(e);cam.quaternion.copy(M.nave.quaternion).multiply(q);cam.updateMatrixWorld()};k.suelta=()=>{};return k};

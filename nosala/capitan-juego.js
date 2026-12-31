@@ -3,8 +3,8 @@
 //   El mar ya lleva dentro que el barco avanza (AVANCE, 2 m/s): todo lo que las reglas dan en metros de verdad se dibuja restándole eso.
 import * as T from 'three';import {ss,lp,cl} from './terreno.js';import {barco} from './barco.js';import {nave,OJOS} from './nave.js';import {remeros,zB,FILAS} from './boga4.js';import {piel} from './piel.js';import {cabeceo,AVANCE} from './cabeceo.js';import {flota,LUCES} from './flota.js';import {arrecife} from './arrecife.js';import {capitan as manosDe} from './capitan.js';import {capitan as reglas} from './capitan-reglas.js';import {sumaMar} from './ruidos-mar.js';
 const {sin,cos,PI,min,max,abs,exp,atan2,hypot,floor,random}=Math,V=T.Vector3,GR=PI/180,az=(a,b)=>a+(b-a)*random(),ang=a=>atan2(sin(a),cos(a)),js=b=>JSON.parse(new TextDecoder().decode(b));
-/** por dónde anda el que lleva la vara, de lado a lado, y dónde mira si nadie le mueve la vista */
-export const CUERPO={medio:-.52,anda:.80,z:-16.6,gira:6.2,yaw:3.6,pit:-12,/* tumbada mira algo más abajo: si no, las manos se salen */pitA:-18.6};
+/** puesto fijo del capitán al timón (clavado al casco) y mirada base si nadie mueve la vista */
+export const CUERPO={medio:-.52,anda:0,z:-16.6,gira:0,yaw:3.6,pit:-12,/* tumbada mira algo más abajo: si no, las manos se salen */pitA:-18.6};
 // ---- el casco de siempre, pero que pese hacia donde apunta: su muelle mira el agua a lo largo de la nave ----
 const orienta=c=>{const f=c.pesa;c.pesa=(M,F,dt,t)=>{const g=M.rumbo;if(!g)return f(M,F,dt,t);const x=M.deriva.x,z=M.deriva.z,a=cos(g),b=sin(g);return f({deriva:M.deriva,marEn:(X,Z)=>M.marEn(x+(X-x)*a+(Z-z)*b,z-(X-x)*b+(Z-z)*a)},F,dt,t)};return c};
 export const sitio=c=>async X=>{const G=await remeros(X.lee),N=nave(G),M=await barco({calidad:c,nave:N,casco:orienta(cabeceo({reguero:false}))})(X);M.N=N;
@@ -48,7 +48,7 @@ export async function juega(ctx){const{M,lee,so=null,di=()=>{},vibra=()=>{}}=ctx
  const velo=document.createElement('div');velo.setAttribute('aria-hidden','true');Object.assign(velo.style,{position:'fixed',inset:'0',pointerEvents:'none',zIndex:3,opacity:0,background:'#0a1a20'});document.body.append(velo);let vo=0;const tapa=(o,c)=>{if(c)velo.style.background=c;if(abs(o-vo)>.008||!o&&vo){vo=o;velo.style.opacity=o.toFixed(3)}};
  // ---- de las reglas al dibujo ----
  const p1=new V,p2=new V,e=new T.Euler(0,0,0,'YXZ'),qa=new T.Quaternion,m4=new T.Matrix4,es=new V(1,1,1),av=()=>AVANCE*S.t,/** adelante y a la derecha de donde está el barco, con un rumbo */des=(g,f,r,o=p1)=>o.set(M.deriva.x+sin(g)*f-cos(g)*r,0,M.deriva.z+cos(g)*f+sin(g)*r);
- const est={bx:CUERPO.medio,cx:CUERPO.medio,vc:0,ladoA:0,reac:0,le:[9,9],ul:0,/* última mano que se soltó */xs:CUERPO.medio,ly:0,lp:0,toca:9,va:0,cab:null,cal:0,golpe:0,moja:0,inc:[0,0],fr:0,pa:0,vu:0,sus:0,susY:0,ola:null,cr:null,far:0,man:9,quieta:null,ay:'',tAy:-9,mira:null};let fin=null,ultP=0,ev=[],tR=0;const cam={yaw:0,pit:0};
+ const est={bx:CUERPO.medio,cx:CUERPO.medio,vc:0,ladoA:0,reac:0,le:[9,9],ul:0,xs:CUERPO.medio,escT:0,vEscT:0,cabT:0,vCabT:0,ly:0,lp:0,toca:9,va:0,cab:null,cal:0,golpe:0,moja:0,inc:[0,0],fr:0,pa:0,vu:0,sus:0,susY:0,ola:null,cr:null,far:0,man:9,quieta:null,ay:'',tAy:-9,mira:null};let fin=null,ultP=0,ev=[],tR=0;const cam={yaw:0,pit:0};
  M.deriva.set(0,0,0);M.rumbo=0;F.reinicia();F.apaga('quieta',{hundido:true,hueco:0});F.apaga('fuego',{hundido:true,hueco:0});R.suelta();R.quita();N.aparte();N.tapa(false);N.cana(est.cx);M.reloj?.(0);M.peso.rocio?.limpia?.();N.gente.limpia?.();
  for(const l of S.luces){const q=F.luz(l.n);if(q){q.x=l.x;q.z=l.z}}
  // el trueno llega después que la luz
@@ -94,22 +94,23 @@ export async function juega(ctx){const{M,lee,so=null,di=()=>{},vibra=()=>{}}=ctx
   if(est.ola?.crece&&est.dOla>9){const d=est.dOla;for(let i=0;i<2;i++)estela(dt/2,M.deriva.x-W.dG.value.x*d+(random()-.5)*9,M.deriva.z-W.dG.value.y*d,2.6)}
   if(est.pasa!==undefined&&t-est.pasa>1.2&&t-est.pasa<4.6){const d=9*(t-est.pasa-.4);for(let i=0;i<2;i++)estela(dt/2,M.deriva.x+W.dG.value.x*d*.4-(4.6+d*.8)*cos(S.rumbo)+(random()-.5)*5,M.deriva.z+W.dG.value.y*d*.4+(4.6+d*.8)*sin(S.rumbo),2.4)}
   if(est.cae){const u=(t-est.cae.t0)/.8;F.arrastra(est.cae.n,u);if(u>1.6)est.cae=null}
-  // la vara: pesa, el mar tira de ella y el cuerpo la sigue de un lado a otro de la popa
-  const lado=M.peso.lado,dL=dt>0?(lado-est.ladoA)/dt:0,base=CUERPO.medio-CUERPO.anda*x;est.ladoA=lado;est.reac+=(lado-est.reac)*(1-exp(-dt/.32));if(dt>0){const ti=lado*.48+cl(dL,-1,1)*.22-(M.peso.cl&&M.peso.cl.t<.65?.18*sin(M.peso.cl.t/.65*PI):0)+est.golpe*.2*sin(t*17),k=max(1,Math.ceil(dt/.02)),h=dt/k;for(let i=0;i<k;i++){est.vc+=(26*(base-est.reac*.45-est.cx)-8.4*est.vc+ti*9)*h;est.cx=cl(est.cx+est.vc*h,-1.46,1.46)}}
-  N.cana(est.cx);est.bx=base+(est.cx-base)*.28;N.rema(S.palada+.42);
-  // al andar, las manos se sueltan de una en una y vuelven a cerrar; para tapar el farol, la izquierda se va a él
-  if(abs(est.bx-est.xs)>.27){est.ul^=1;est.le[est.ul]=0;est.xs=est.bx}for(let i=0;i<2;i++){est.le[i]+=dt;K.aj.le[i]=est.le[i]<.5?sin(est.le[i]/.5*PI)*.8:0}est.man+=dt;K.aj.mu[0]=0;if(est.man<.75){const u=sin(est.man/.75*PI)**.8;K.aj.le[0]=max(K.aj.le[0],u);K.aj.mu[0]=.40*u}
+  // el capitán y la vara permanecen fijos en su puesto de popa: al meter timón gira y escora el barco entero, no el jugador
+  const lado=M.peso.lado;est.ladoA=lado;est.bx=CUERPO.medio;est.cx=CUERPO.medio;N.cana(est.cx);N.rema(S.palada+.42);
+  // escora y cabeceo suaves del casco entero al girar el timón (muelle amortiguado, sin sacudidas secas)
+  if(dt>0){const metaE=cl((x*.072-S.w*.14)*(.60+.40*S.fuerza),-.092,.092),metaC=-.012*S.fuerza*abs(x),sub=max(1,Math.ceil(dt/.02)),h=dt/sub;for(let i=0;i<sub;i++){est.vEscT+=(2.6*2.6*(metaE-est.escT)-2*.88*2.6*est.vEscT)*h;est.escT+=est.vEscT*h;est.vCabT+=(2.4*2.4*(metaC-est.cabT)-2*.90*2.4*est.vCabT)*h;est.cabT+=est.vCabT*h}}
+  let hu=0,cabX=0,escX=0;if(est.pasa!==undefined){const u=t-est.pasa;hu=.62*ss(0,.9,u)*(1-ss(1.3,2.6,u));cabX=-.06*sin(cl(u/2.4)*PI*2);escX=.10*sin(cl(u/2.6)*PI*3);if(u>2.8)hu=cabX=escX=0;if(u>4.8)est.pasa=undefined}
+  if(est.cho!==undefined){const u=t-est.cho;cabX=-.10*ss(0,.16,u)+.012*sin(u*28);escX=.10*ss(.05,.3,u);hu+=.5*ss(0,.18,u)}
+  M.cab=est.cabT+cabX;M.esc=cl(est.escT+escX,-.13,.13);
+  // manos cerradas de verdad sobre la vara sin soltarse en olas ni giros; solo la izquierda acude si tocas el farol
+  K.aj.le[0]=0;K.aj.le[1]=0;K.aj.mu[0]=0;K.aj.mu[1]=0;est.man+=dt;if(est.man<.75){const u=sin(est.man/.75*PI)**.8;K.aj.le[0]=u;K.aj.mu[0]=.40*u}
   // el que tienes delante, a la derecha del pasillo, deja de remar y te mira
   est.vu+=(est.pa-est.vu)*(1-exp(-dt*(est.pa?3.2:2)));est.fr=est.vu<.02?S.palada+.42:est.fr+dt*.4*(1-est.vu);N.aparte(est.vu<.02?0:-1,est.fr,-.9*est.vu);est.sus=max(0,est.sus-dt*.16);N.susto(max(est.sus,.06+.10*ss(18,50,t)),.5*max(0,est.sus-.5));
-  K.aj.pu=cl(max(est.golpe*1.3,.5*S.fuerza+.5*abs(x)));K.aj.bx=est.bx;K.aj.rol=lado;K.aj.carga=cl((est.cx-est.bx)*5+.4*x,-1,1);
+  K.aj.es=ss(.95,.56,C.aspect);K.aj.pu=cl(max(est.golpe*1.3,.45*S.fuerza+.55*abs(x)));K.aj.bx=est.bx;K.aj.rol=lado+est.escT;K.aj.carga=cl(x*.85-lado*.55,-1,1);
   N.tapa(S.tapa);laOla();const L=M.mueve(dt);for(const q of L)if(q.t==='golpe'){son('golpemar',{x:M.deriva.x,y:0,z:M.deriva.z+16,vol:.7*q.f});son('cruje',{x:0,y:-1,z:M.deriva.z,vol:.6,tono:.85});est.golpe=max(est.golpe,.22*q.f)}
   const k=dt>0?1-exp(-dt/.3):0;est.inc[0]+=(M.F.px*.6-est.inc[0])*k;est.inc[1]+=(M.F.rz*.6-est.inc[1])*k;N.inclina(est.inc[0],est.inc[1]);if(t>68.3){const b=(.20+.26*ss(68.9,69.9,t))*(M.suave?.()?.5:1);W.fl.value=t<70?max(W.fl.value,b):b*(1-.6*ss(70.25,70.4,t))}M.hemi.intensity=(.95+.30*S.farol)+1.1*W.fl.value;F_.l.intensity*=1.7;
-  // pasa por debajo: medio metro arriba, despacio, y abajo
-  let hu=0;if(est.pasa!==undefined){const u=t-est.pasa;hu=.62*ss(0,.9,u)*(1-ss(1.3,2.6,u));M.cab=-.06*sin(cl(u/2.4)*PI*2);M.esc=.10*sin(cl(u/2.6)*PI*3);if(u>2.8)hu=M.cab=M.esc=0;if(u>4.8)est.pasa=undefined}
-  if(est.cho!==undefined){const u=t-est.cho;M.cab=-.10*ss(0,.16,u)+.015*sin(u*40);M.esc=.10*ss(.05,.3,u);hu+=.5*ss(0,.18,u)}
   // el casco no deja que el mar le pase por encima de la regala: si va a hacerlo, sube con él
   {let mx=-9;for(const z of[-14,-8,-1,7])for(const s of[-3.5,3.5]){p1.set(s,0,z).applyMatrix4(M.nave.matrixWorld);mx=max(mx,M.marEn(p1.x,p1.z)-p1.y)}const q=cl((est.al||0)+mx-.35,0,2.6);est.al=(est.al||0)+(q-(est.al||0))*(1-exp(-max(0,dt)*(q>(est.al||0)?5:1.6)));M.hun=hu+est.al}
-  K.mueve(dt,{esfuerzo:cl(.22+.4*abs(x)+.35*S.fuerza+est.golpe*.5)});
+  K.mueve(dt,{esfuerzo:cl(.22+.45*abs(x)+.35*S.fuerza+est.golpe*.45)});
   // las rocas
   if(est.boca){/* lo que se lleva al barco: las rocas, donde no había rocas */const v=t-est.boca,c=est.cr;if(R.oculta)R.trae();R.rompe=.4;R.solida=1;R.hondo=v<.8?1-ss(0,.8,v)*.94:.06+.94*ss(2.7,5.9,v);if(c)R.pon(p2.set(c.p.x,0,c.p.z).x,p2.z,c.yaw+.12);else R.hunde(R.hondo);if(v>5.9){est.boca=0;R.rompe=1;R.solida=0;R.quita()}}else if(S.rocas.on||t>=67.95){const[a,b]=roca();if(R.oculta)R.trae();R.hondo=0;R.pon(a,b);est.ho=0}else if(!R.oculta){est.ho=(est.ho||0)+dt/.8;R.hunde(min(1,est.ho));if(est.ho>=1)R.quita()}
   elFuego(dt);
@@ -118,12 +119,14 @@ export async function juega(ctx){const{M,lee,so=null,di=()=>{},vibra=()=>{}}=ctx
   if(est.quieta===null&&t>=60){const dx=S.rocas.x-S.sitio.x,dz=S.rocas.z-S.sitio.z,h=hypot(dx,dz)||1;est.quieta={x:dx/h,z:dz/h}}
   if(est.q0!==undefined){const l=F.luz('quieta'),q=est.quieta;{const ll=16*(1-ss(67.95,69.95,t))+6;/* delante de la piedra, no dentro */l.x=S.rocas.x+q.x*ll-q.z*4.6;l.z=S.rocas.z-av()+q.z*ll+q.x*4.6}l.k=.95*ss(0,2.2,t-est.q0)}
   R.mueve(dt)};
- const mira=dt=>{const t=S.t,VE=C.aspect<1,x=S.x;est.toca+=dt;
+ const mira=dt=>{const t=S.t,VE=C.aspect<1;est.toca+=dt;
   // sin tocar la vista, los ojos se van solos a lo que importa; en cuanto la tocas, mandas tú
   let ob=0,op=0;const q=est.mira;if(q&&t>q.hasta)est.mira=null;if(q&&est.toca>1.6){ob=cl(ang(S.rumbo-q.g()),-1.15,1.15)*q.k;op=.05*q.k}if(est.toca>(q?1.6:3.2)){const v=1-exp(-dt*(q?1.7:.9));est.ly+=(ob-est.ly)*v;est.lp+=(-op-est.lp)*v}
-  const g=est.golpe*est.golpe*.035,Y=(CUERPO.yaw+CUERPO.gira*x)*GR+est.ly,Pi=(VE?CUERPO.pit:CUERPO.pitA)*GR-est.lp+.003*sin(t*1.8+.6),S_=M.peso,k=1-exp(-max(0,dt)/.25);if(!est.cab)est.cab=[S_.proa,S_.lado];est.cab[0]+=(S_.proa-est.cab[0])*k;est.cab[1]+=(S_.lado-est.cab[1])*k;
-  C.position.set(est.bx+.004*sin(t*.9),OJOS[1]+.006*sin(t*1.8)-.02*sin(cl(est.le[est.ul]/.5)*PI),CUERPO.z-N.re).applyMatrix4(M.nave.matrixWorld);if(est.cho!==undefined){const u=cl((t-est.cho)/.42);C.position.x+=sin(M.rumbo)*.30*u*u;C.position.z+=cos(M.rumbo)*.30*u*u;C.position.y-=.08*u*u}C.position.x+=g*sin(t*41);C.position.y+=g*sin(t*53+1);
-  const cy=cos(est.ly),sy=sin(est.ly);e.set(Pi+((est.cho!==undefined?.9:.42)*cy)*est.cab[0]+g*.5*sin(t*37)-(est.cho!==undefined?.8*M.cab:0),PI+M.rumbo-Y,-.20*est.cab[1]*cy+.3*est.cab[0]*sy+g*.6*sin(t*29+2));C.quaternion.setFromEuler(e);C.updateMatrixWorld();cam.yaw=M.rumbo-Y;cam.pit=-Pi;
+  // cabeza clavada al casco: distancia constante a la vara, horizonte solidario con el barco y mirada libre en ejes del barco
+  const Y=CUERPO.yaw*GR+est.ly,Pi=(VE?CUERPO.pit:CUERPO.pitA)*GR-est.lp;
+  C.position.set(CUERPO.medio,OJOS[1],CUERPO.z-N.re).applyMatrix4(M.nave.matrixWorld);
+  if(est.cho!==undefined){const u=cl((t-est.cho)/.42);C.position.x+=sin(M.rumbo)*.30*u*u;C.position.z+=cos(M.rumbo)*.30*u*u;C.position.y-=.08*u*u}
+  e.set(Pi,PI-Y,0,'YXZ');qa.setFromEuler(e);C.quaternion.copy(M.nave.quaternion).multiply(qa);C.updateMatrixWorld();cam.yaw=M.rumbo-Y;cam.pit=-Pi;
   F.mueve(dt);
   // lo que la flota no sabe dibujar: el barco atravesado y la luz quieta en lo alto
   {const c=est.cr,l=F.luz('fuego'),P=F.Q.geometry.attributes.aP;fu.casco.visible=!!(c&&c.m&&!c.ido);if(fu.casco.visible){F.S.setMatrixAt(l.i,m4.makeScale(0,0,0));F.S.instanceMatrix.needsUpdate=true;P.setXYZ(l.i,c.p.x,-60,c.p.z);W.fg.value[1].set(c.p.x,max(2.5,c.p.y+3.5),c.p.z,26*c.f*(.88+.08*sin(t*11)+.06*sin(t*17)))}else if(!c)W.fg.value[1].w=0;if(!est.cr)fu.k.value=0;if(est.q0!==undefined){const q=F.luz('quieta');P.setXYZ(q.i,q.x,7.2,q.z)}P.needsUpdate=true}ro.calla();

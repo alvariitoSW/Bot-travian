@@ -26,12 +26,12 @@ export function capitan(PI,M,N,ind){const AG=ind;const B=[false,true].map(izq=>{
    const sep=(.165-.048*es)*l-.010-.024*es;
    pb.set(nx+sep+aj.mu[iz],VARA[0]+.048*le,vz-.026*le);
    wq.copy(b.wv).applyQuaternion(q);pm.copy(pb).add(wq);
-   // hombros detrás de los ojos (no invaden la esquina del plano) y en línea natural con el antebrazo y la muñeca
+   // hombros detrás de los ojos (no invaden la esquina del plano) y siempre dentro del alcance real del brazo (l1+l2 = 0,504 m) para que la muñeca jamás se separe de la vara
    const empujaH=max(-1,min(1,-va*.9-carga*.7));
-   sh.set(bodyX+l*(.195-.020*es)-rol*.065-empujaH*.038,3.38-.036*ref-.022*Math.abs(rol)+l*(rol*.042+empujaH*.024)+.006*sin(t*1.8),vz-.555-.024*l*empujaH+.026*ref);
-   clv.set(bodyX-rol*.04,sh.y+.025,sh.z+.010);
+   sh.set(bodyX+l*(.195-.020*es)-rol*.052-empujaH*.032,3.31-.026*ref-.016*Math.abs(rol)+l*(rol*.034+empujaH*.020)+.003*sin(t*1.8),vz-.505-.016*l*empujaH+.018*ref);
+   clv.set(bodyX-rol*.032,sh.y+.025,sh.z+.010);
    // codos caen atrás y ligeramente hacia fuera para continuar en línea natural con la muñeca
-   po.set(l*(.26+.22*ref-.06*le)-va*.18,-.88-.14*ref+.14*le,-.52);
+   po.set(l*(.26+.22*ref-.06*le)-va*.18-carga*.12,-.88-.14*ref+.14*le,-.52);
    b.a.posa({hombro:sh,muneca:pm,qMano:q,codo:po,clav:clv});
    b.a.dedos(aj.de.map((x,i)=>i<4?x+(1.35-x)*.85*aj.pu*(1-le)-.88*le:x+(1.18-x)*.80*aj.pu*(1-le)-.62*le),t);
    b.a.o.position.set(0,0,0);b.a.o.quaternion.identity()}},
