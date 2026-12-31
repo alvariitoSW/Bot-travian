@@ -9,14 +9,14 @@ export const habita=(M,n=40,c=30,f=30)=>{const K=M.K,az=(s=>()=>(s=s*16807%21474
  M.fuegos.pon([...F,...(M.fogatas||[])]);M.gente.pon(L)};
 const SAC='nosala-tramo';
 /** tramo: del pozo a la cima con la tinaja, entero y suelto. Empieza junto al pozo, guarda sus sendas aparte y, arriba, dice cuánta agua llegó */
-export async function isla_(X,{tramo=false}={}){const{M,so,lee,dedo}=X,D=M.IS,pie=pasos(so,M),INI=tramo?[137.5,99.4,-.73]:[97,244,Math.PI];
+export async function isla_(X,{tramo=false}={}){const{M,so,lee,dedo}=X,D=M.IS,pie=pasos(so,M),INI=tramo?[141.8,95.8,2.14]:[97,244,Math.PI];
  if(tramo&&X.E){let v=null;try{v=localStorage.getItem(SAC)}catch{}X.E.isla={sendas:v||undefined}}
  // el mar, quieto a cero: basta para que no se ande por el fondo. Cada apoyo del pie pregunta qué hay debajo
  /* se choca con los muros que se ven */M.CALA={agua:()=>.05,pisa(x,z,g,izq){An?.pisa(x,z);pie(x,z,{v:W.s.v,agach:W.s.agach,izq,h:hondo(M,x,z),suelo:SUENA[D.pisa(x,z)]})}};
  /* [sendas] */let An=null;const gan=ganchos(),W=await pasea({M,lee,so:null,dedo},{ini:INI,retoca:gan.retoca}),s=W.s;W.pon(INI[0],INI[1],INI[2]+(tramo?0:.35));if(M.mapas)An=await camina(X,W,gan);if(tramo&&An)An.guarda=async()=>{const v=await An.S.prepara();try{localStorage.setItem(SAC,v)}catch{}};
  // la isla en gris trae la hora como un reloj, gente y fuegos; la del aspecto, no (todavía)
  if(M.gente){const q=new URLSearchParams(location.search),n_=(k,d)=>q.has(k)?+q.get(k):d;M.hora.pon(n_('hora',7.6)||7.6);M.hora.ritmo=n_('ritmo',1/30);M.cambia=true;M.fogatas=[[101,247],[S.corro.x,S.corro.z]].map(([x,z])=>[x,M.alt(x,z),z,1.1]);M.fuegos.pon(M.fogatas);if(q.has('gente')||q.has('casas')||q.has('fuegos')){M.ciudad(true);habita(M,n_('gente',40),n_('casas',30),n_('fuegos',30))}}
- let lle=0,nT=0;/* al llegar arriba: cuánta agua queda, y que el camino se queda. Se puede bajar y volver a subir */const llega=()=>{const B=An.B,a=B.agua;X.voz(!B.lleva?'Arriba, con las manos vacías. El agua se quedó por el camino.':a>.7?'Ha llegado casi toda el agua.':a>.3?'Ha llegado la mitad del agua.':'Queda un dedo de agua.',5200);nT=7;An.guarda()};
+ let lle=0,nT=0,hq=0,tG=9,bk=0,dia=0;const VE=atan2(300-149,-30-82);/* al llegar arriba: cuánta agua queda, y que el camino se queda. Se puede bajar y volver a subir */const llega=()=>{const B=An.B,a=B.agua,L=An.luz;dia=L;X.voz((L>.25?'':L>0?'Con la última luz. ':'Ya es de noche. ')+(!B.lleva?'Arriba, con las manos vacías. El agua se quedó por el camino.':a>.7?'Ha llegado casi toda el agua.':a>.3?'Ha llegado la mitad del agua.':'Queda un dedo de agua.'),5200);nT=7;An.guarda()};
  let seco=0;const devuelve=()=>{X.voz('El mar te devuelve a la cala.',3600);M.lleva(97,244).then(()=>W.pon(97,244,PI+.35))};
  W.cam.tapa=(x,z)=>{for(const[a,b,R]of M.arb.pies)if((x-a)**2+(z-b)**2<(R+.22)**2)return true;return D.ruina(x,z)>1.7||(M.macizo?.(x,z)??0)>1.6};
  let t=0,cer=null,visto=new Set(),de=null,tr=0;
@@ -27,11 +27,14 @@ export async function isla_(X,{tramo=false}={}){const{M,so,lee,dedo}=X,D=M.IS,pi
  return{s,cam:W.cam,get vis(){return vis},W,fin:null,foco:W.foco,estado:()=>({x:+s.x.toFixed(1),z:+s.z.toFixed(1),y:+s.y.toFixed(1),suelo:D.pisa(s.x,s.z),cer}),ico:()=>({dos:s.agach?'pie':'agach'}),
   /** lleva al soldado a un sitio, para probar */async ve(k,g=0){const p=Array.isArray(k)?k:pieDe(k);await M.lleva(...p);W.pon(...p,g)},habita:(...a)=>habita(M,...a),
   paso(dt,m){t+=dt;if(vis)mira(dt,m);if(An&&!vis)m=An.antes(dt,m);W.paso(dt,vis?ANDA:m,{manda:!vis||!vis.lle});An?.despues(dt);if(so)suena(so,M,W);if(t>.6&&t-dt<=.6&&tramo)X.di(X.T('Pulgar izquierdo: andar. Toca la tinaja para cogerla y llévala a la cima. Pesa: si corres cuesta abajo, se cae.','W A S D andar · E coger o dejar la tinaja · Mayúsculas trotar. Llévala a la cima. Pesa: si corres cuesta abajo, se cae.'),9000);
-   if(tramo&&An){if(lle&&hypot(s.x-138,s.z-99)<30)lle=0;if(!lle&&D.ciudad&&!vis&&enPena(s.x,s.z)){lle=1;llega()}if(nT>0&&(nT-=dt)<=0)X.voz('La hierba que has pisado no se levanta. Otra vez, y será camino.',5200)}
+   if(tramo&&An){if(lle&&hypot(s.x-138,s.z-99)<9){lle=0;An.B.t=0;An.B.agua=1;hq=0;X.voz('La tinaja, otra vez llena. Empieza otro día.',4200)}
+    /* el sol es el reloj: baja desde que coges la tinaja y se pone a los cinco minutos. Arriba se para, para que veas la ciudad con la luz que has ganado */{const k=1-(lle||vis?(dia||An.luz):An.luz);bk+=(k-bk)*(1-Math.exp(-dt*1.2));M.baja?.(bk)}
+    /* al coronar la horquilla, la cámara enseña la peña y las tres rutas, si no la estás moviendo tú */tG+=dt;if(!hq&&!vis&&hypot(s.x-149,s.z-82)<4.5){hq=.01;if(An.B.lleva)X.voz('La cuesta es corta. Los árboles, un rodeo llano. Entre las rocas hay escalones.',5200)}if(hq&&hq<3.2){hq+=dt;if(tG>1.2)W.cam.yaw+=Math.atan2(Math.sin(VE-W.cam.yaw),Math.cos(VE-W.cam.yaw))*(1-Math.exp(-dt*1.7))}
+if(!lle&&D.ciudad&&!vis&&enPena(s.x,s.z)){lle=1;llega()}if(nT>0&&(nT-=dt)<=0)X.voz('La hierba que has pisado no se levanta. Otra vez, y será camino.',5200)}
    if(t>.6&&t-dt<=.6&&!tramo)X.di(X.T('Pulgar izquierdo: andar, correr y, a fondo, esprintar. Derecho: mirar.','W A S D andar · Mayúsculas correr · Espacio esprintar · ratón mirar'),6000);
    // las repisas al pie de los acantilados: se llega cayendo y no se sale andando. Mientras no se nade, el mar devuelve
    if(D.repisa(s.x,s.z)){seco+=dt;if(seco>1.5){seco=-9;devuelve()}}else seco=Math.min(0,seco+dt);
    let q=null;for(const o of SITIOS)if(hypot(o.x-s.x,o.z-s.z)<Math.max(5,o.r*.8)&&(!q||o.r<q.r))q=o;if(q&&!tramo&&q.k!==cer&&(q.k!=='ciudad'&&q.k!=='torre'&&q.k!=='muelle'||D.ciudad)){const seg=de?Math.round(t-tr):0;X.voz(q.n+(de&&de!==q.k&&seg<900?` · ${seg} s`:''),3200);de=q.k;tr=t}cer=q?.k??cer;if(q)tr=t;
    if(!vis&&!D.ciudad&&enPena(s.x,s.z)){vis={t:0,a:0,y0:W.cam.yaw,p:M.cam.position.clone(),q:M.cam.quaternion.clone()};X.vibra?.([30,60,30])}return[]},
-  /* [sendas] */A:An,toque:()=>An?.toca()||undefined,toca:()=>An?.toca(),agacha(){if(An?.B.lleva)An.fijo=!An.fijo;else s.agach=!s.agach},abajo(){s.agach=true},arriba(){s.agach=false},gira(a,b){if(!vis)W.gira(a,b)},rueda:W.rueda}}
+  /* [sendas] */A:An,toque:()=>An?.toca()||undefined,toca:()=>An?.toca(),agacha(){if(An?.B.lleva)An.fijo=!An.fijo;else s.agach=!s.agach},abajo(){s.agach=true},arriba(){s.agach=false},gira(a,b){tG=0;if(!vis)W.gira(a,b)},rueda:W.rueda}}
 const suena=(so,M,W)=>{const p=M.cam.position,e=M.cam.matrixWorld.elements,b=M.borde(p.x,p.z);so.oyente(p.x,p.y,p.z,Math.atan2(-e[8],-e[10]));so.ambiente({mz:1,fuego:0,dia:1,viento:.2+.6*W.vi,nube:0,tension:0,alba:0,mar:Math.max(.1,.62-b/90)})};

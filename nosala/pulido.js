@@ -5,9 +5,9 @@ const vec3 LU=vec3(.3,.59,.11);
 /* piedra: fondo, piedra, canto lavado y rotura. c: la franja que toca a esa altura. Una sola veta rojiza, estrecha */
 vec3 ocre(float c){vec3 o=mix(vec3(.275,.215,.170),vec3(.42,.335,.262),smoothstep(.36,.50,c));o=mix(o,vec3(.47,.285,.200),smoothstep(.448,.468,c)*smoothstep(.505,.485,c)*.65);o=mix(o,vec3(.56,.450,.345),smoothstep(.50,.60,c));return mix(o,vec3(.66,.540,.420),smoothstep(.62,.68,c)*.7);}
 /* el borde de la sombra, roto con el dibujo de la hierba en vez de borroso */
-float borde(float s,float a,float b,float ds){float w=mix(.27,.45,smoothstep(16.,110.,ds));return smoothstep(.5-w,.5+w,s+((a-.5)*.7+(b-.5)*.8)*2.4*s*(1.-s));}
+float borde(float s,float a,float b,float ds){float w=mix(.40,.47,smoothstep(16.,110.,ds));return smoothstep(.5-w,.5+w,s+((a-.5)*.7+(b-.5)*.8)*2.4*s*(1.-s));}
 /* la senda de pies: 1,4 m, el borde comido por la hierba. dc: metros al eje */
-float senda(float dc,float a,float b,float c){return smoothstep(.13,-.13,dc-.78-(b-.5)*.8+(a-.5)*1.1+(c-.5)*.75);}
+float senda(float dc,float a,float b,float c){return smoothstep(.30,-.26,dc-.74-(b-.5)*1.1+(a-.5)*1.1+(c-.5)*1.05);}
 /* lo que hay entre la senda y el campo vuelve a ser hierba corta: antes era tierra hasta 2 m del eje. ca: el camino de mapa() (1 a menos de 0,7 m) */
 /* la cima y la repisa son piedra: ahí no */float enPena(vec2 P){return step(length((P-vec2(330.,-30.))*vec2(.86,1.)),30.);}
 float orla(float g,float ca,float az,vec2 P){return ca<.01||enPena(P)>.5?g:max(g,mix(-.45,.20,smoothstep(1.02,.50,ca+(az-.5)*.55)));}

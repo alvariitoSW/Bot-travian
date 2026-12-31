@@ -17,6 +17,7 @@ export function tinaja({agua=1,az=Math.random}={}){let lim=0,gra=0,vo=0,va=0,ga=
    y.agua=max(0,y.agua-dt*y.agua*((tr>0?.0008+.0010*tr:0)+(abs(y.e)>.8?.012:0)));
    if(abs(y.e)>1)lim+=dt;else lim=max(0,lim-dt*2);if(lim>CARGA.aguanta){lim=0;gra=CARGA.gracia;const cae=(corre||v>CARGA.trote)&&cuesta<-.3;y.lado=sign(y.e);y.e*=.3;if(cae){y.caidas++;y.agua*=CARGA.mitad;y.est='suelo';y.lleva=false;return'cae'}y.tropiezos++;y.agua*=CARGA.sextos;y.trop=0;return'tropieza'}
    return abs(y.e)>.5?'avisa':null},
+  /** un escalón: el agua salta. Andando normal se va un 7 %; despacio, con las dos manos, casi nada. Da lo fuerte que ha sido */golpe(v=1,l=1){if(y.est!=='hombro')return 0;const k=cl((v-.55)/.75,0,1.6)*(1-.85*y.dos);y.agua*=1-.07*k;y.e=cl(y.e+l*.34*k,-1.2,1.2);y.ola=cl(y.ola+l*.5*k,-1,1);return k},
   /** se le va el pie */resbala(l=1){y.e=cl(y.e+l*.42*(1-.6*y.dos),-1.2,1.2)}};return y}
 // ---------- cómo la lleva ----------
 const CU_=.26,HO=[-.262,.052,-.012],INC=.20;/* dónde va el centro del pie de la tinaja respecto al hombro derecho, y cuánto se echa hacia fuera: así no le roza la cabeza */
