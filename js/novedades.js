@@ -4,6 +4,11 @@
 (function (root) {
   'use strict';
   const NOVEDADES = [
+    { v: 240, fecha: '31/12/2026', cosas: [
+      'La sala enseña el movimiento en un cuerpo de estudio y en sus huesos.',
+      'El hombro sube con el brazo y el antebrazo se retuerce repartido.',
+      'La sala suelta: cambiar de movimiento y mover los mandos sin HERACLEA.',
+      'La sala de un movimiento, con ocho mandos probados en sus límites.'] },
     { v: 239, fecha: '31/12/2026', cosas: [
       'Nosala: si te pegan y no te matan, ruedas con el golpe y sales de pie; antes te quedabas tendido',
       'Nosala: todos los movimientos del soldado van más suaves, sin sacudidas entre paso y paso'] },
