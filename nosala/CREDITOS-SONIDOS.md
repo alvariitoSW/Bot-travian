@@ -102,3 +102,6 @@ Se montan con `horno/sonido/real.py` y se guardan con `horno/sonido/junta.py`. L
 | 14FPanskaPavlik_Filip | [sand paper.wav](https://freesound.org/s/420061/) | roce_piedra |
 | hmilleo | [sea 02.wav](https://freesound.org/s/425073/) | ola |
 | hmilleo | [sea 01.wav](https://freesound.org/s/425074/) | ola |
+
+## El vídeo de los ojos del capitán
+Usa los de esta tabla (temporal, viento, lluvia, sordo, jarcia, cuaderna, golpemar, ola, trueno, cruje, madera, brazada, jadeo, aliento) y, para los gritos lejanos, `assets/sonido/panico1` a `panico3`: JohnsonBrandEditing, [Freesound 173944](https://freesound.org/s/173944/), CC0. Mezcla: `horno/prologo/mezcla.py`.

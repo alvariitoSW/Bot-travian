@@ -97,9 +97,9 @@ void main(){vec3 N=normalize(nn),Vv=normalize(cameraPosition-w);if(dot(N,Vv)<-.0
  else if(kl<4.5){vec4 a=texture2D(tL,vec2(re.x*5.+re.z*4.,re.y*5.)+se);c=(h2<.5?vec3(.115,.085,.055):h2<.75?vec3(.050,.055,.058):vec3(.16,.14,.11))*(.65+.6*a.r);c*=mix(.5,1.,smoothstep(1.565,1.600,re.y));N=normalize(N+vec3(a.z,a.w,a.w)*.22);p=12.;mo=.2;}
  else{float ir=smoothstep(.0072,.0052,length(vec2(abs(re.x-.030)-.033,re.y-1.573)));c=mix(vec3(.105,.092,.080),vec3(.012,.008,.006),ir);p=90.;mo=.9;}
  // los de delante, el banco y el propio cuerpo quitan luz
- ao*=.34+.66*smoothstep(-.35,.45,lo.y-(1.16-.262*(abs(lo.x)-.98)));float so=tapaF(lo);vec3 L_=luzN(w,N,ao,so);
+ ao*=.34+.66*smoothstep(-.35,.45,lo.y-(1.16-.262*(abs(lo.x)-.98)));bool cue=kl<.5&&re.y<1.475&&re.y>1.2&&abs(re.x-.018)<.13;/* bajo la barbilla hay sombra */if(cue)ao*=.5;float so=tapaF(lo);vec3 L_=luzN(w,N,ao,so);
  ${cerca?'if(kl<.5){float q=length(fg[0].xyz-w);L_+=vec3(.22,.05,.02)*fg[0].w*max(0.,.35-abs(dot(N,normalize(fg[0].xyz-w))))*so*2.2/(1.6+q*q);}':''}
- vec3 o=c*L_+brillo(w,N,Vv,p)*mo*.36*mix(.3,1.,so)*ao;o+=pow(1.-abs(dot(N,Vv)),3.)*(vec3(.045,.082,.095)+fl*vec3(.28,.34,.44))*ao*.42;gl_FragColor=vec4(aire(o,w),1.);`,{side:2});
+ vec3 o=c*L_+brillo(w,N,Vv,p)*mo*.36*mix(.3,1.,so)*ao;/* el borde de luz, menos en el escote: ahí parecía un cuello blanco */o+=pow(1.-abs(dot(N,Vv)),3.)*(vec3(.045,.082,.095)+fl*vec3(.28,.34,.44))*ao*(cue?.04:.42);gl_FragColor=vec4(aire(o,w),1.);`,{side:2});
   // ---- quién va dónde ----
   let sd=7;const az=()=>(sd=sd*16807%2147483647)/2147483647;const jit=Array.from({length:FILAS*2},()=>(az()-.5)*.070);const S=[[],[],[],[]];
   for(let i=0;i<FILAS;i++)for(const s of[1,-1])for(let c=0;c<4;c++){const v=Math.floor(az()*3)%3,k=i<2?0:i<4?1:i<12?2:3;S[k].push([s*XH[c],zB(i),s,az(),(c*3+v)*NF,jit[i*2+(s<0?1:0)],(az()-.5)*.9,.96+.08*az()])}

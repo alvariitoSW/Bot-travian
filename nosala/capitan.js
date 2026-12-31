@@ -42,8 +42,8 @@ export async function escena({canvas,lee,ancho,alto,calidad=1}){
    // respira: medio centímetro, cada tres segundos y medio
    O.x=x+.004*sin(t*.9);O.y=OJOS[1]+.006*sin(t*1.8)-.018*sin(an*Math.PI*2)**2;O.z=OJ[1]-N.re;O.yaw=A.yaw*GR+3.4*GR*an;O.pit=(M.cam.aspect>1?A.pitO:A.pit)*GR+.003*sin(t*1.8+.6);
    R.mueve(dt);O.pon(M.cam,dt);F.mueve(dt)},
-  yaw:3.6,pit:-12,/* en pantalla tumbada mira algo más abajo: si no, las manos se salen */pitO:-15,vuelve:-.9,
+  yaw:3.6,pit:-12,/* en pantalla tumbada mira algo más abajo: si no, las manos se salen */pitO:-15.8,vuelve:-.9,
   pinta(){M.dibuja();return{lla:M.r.info.render.calls,tri:M.r.info.render.triangles}},
   en(t){if(t<A.t-1e-6||!A.va){A.ini();A.va=1}while(A.t<t-1e-6)A.paso(min(1/30,t-A.t));return A.pinta()},
-  mide(w,h){M.mide(w,h);const C=M.cam;C.fov=h>w?70:54;C.near=.08;C.updateProjectionMatrix()}};
+  mide(w,h){M.mide(w,h);const C=M.cam;C.fov=h>w?70:56;C.near=.08;C.updateProjectionMatrix()}};
  A.mide(ancho,alto);return A}
