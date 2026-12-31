@@ -85,6 +85,7 @@ Lo que otros archivos pueden tocar en el caminante `s` (y en su cuerpo `s.c`):
   las capturas. Sujetos 08, 09, 16, 35, 38, 69, 77, 82, 91, 102, 104, 127, 128, 137 y 143 (correr, sobre todo el 104; esprintar, 102, 104 y 127);
   parado, agachado, arrancar, derrengado y gestos de reposo, 16, 40, 62, 80, 81, 105, 136, 139 y 140. Sacudirse la arena está hecho a mano.
 - Andar en curva: los mismos actores que andan recto (CMU 16_47, 16_58 y 35_01), con el camino doblado (`horno/cuerpo/curvas.py`).
+- El hombro acompaña al brazo que sube (`escapula`, en `cuerpo.js`): lo hace `mov.js` en todos los movimientos y la mano no se mueve de su sitio. Los pesos del antebrazo se reparten con `horno/cuerpo/antebrazo.py`; se pasa después de `horno/ropa/monta.py`.
 - Figuras de la noche: andar, CMU; reposo, Quaternius, CC0.
 - Tumbarse y arrastrarse (`datos/sigilo`): movimientos base de Mesh2Motion, CC0.
 - Hojas, hierba, pasto alto y el soplo del viento que guía: pintados y calculados aquí.
