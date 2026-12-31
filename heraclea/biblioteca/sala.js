@@ -22,7 +22,7 @@ export const camino=rutas(ocupa,X,-Z,Z+4);
 // ---------- la sala ----------
 const LUZ_K=4,VER_K=3.9;
 /** otra sala con la misma piedra: obra = carpeta de su malla y su luz, alto = su suelo, agua = si hay alberca, claro = el hueco del techo [x, z, media anchura, medio fondo, alto], dos = caras por los dos lados */
-export const sala=(dir,{obra=dir,alto=alt,agua:conAgua=true,claro=[0,0,3,5.5,5.4],colores={},dos=false,claridad=1}={})=>Object.assign(async({r,e,cam,U,prep,sueltos,soldado,sol,clave,hemi,aniso,piel,D})=>{usa(alto);e.fog=null;
+export const sala=(dir,{obra=dir,alto=alt,agua:conAgua=true,claro=[0,0,3,5.5,5.4],colores={},dos=false,claridad=1,cielo:sCielo=null}={})=>Object.assign(async({r,e,cam,U,prep,sueltos,soldado,sol,clave,hemi,aniso,piel,D})=>{usa(alto);e.fog=null;
  const cg=new T.TextureLoader(),tx=(f,rep=1,de=dir)=>cg.loadAsync(de+f+'.webp').then(t=>{t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(1/rep,1/rep);t.anisotropy=aniso;return t}),
   [glb,luz,suelo,muro,marmol,madera,greca]=await Promise.all([new GLTFLoader().loadAsync(obra+'sala.glb'),tx('luz',1,obra),tx('suelo',3.2),tx('muro',3),tx('marmol',2),tx('madera',1.6),tx('greca',.24)]);luz.channel=1;luz.wrapS=luz.wrapT=T.ClampToEdgeWrapping;luz.flipY=false;luz.needsUpdate=true;
  const MA={suelo:{map:suelo,brillo:.34},muro:{map:muro},marmol:{map:marmol,brillo:.12},madera:{map:madera},greca:{map:greca},teja:{color:'#b5552f',map:muro},oro:{color:'#e0a94c',brillo:.5},rojo:{color:'#8d3324',map:muro},turquesa:{color:'#1f8f8c',map:muro},techo:{color:'#a77f52',map:madera}},CL=claro.map(v=>v.toFixed(2));for(const k in colores)MA[k]={color:colores[k],map:muro};const at={t:U.t};
@@ -37,7 +37,7 @@ varying vec3 w;uniform float t;float h(vec2 p){return sin(p.x*3.1+t*.9)*sin(p.y*
 #include <colorspace_fragment>
 }`}));agua.position.y=.22;if(conAgua)e.add(agua);
  // cielo y mar
- const cielo=new T.Mesh(new T.SphereGeometry(300,32,20),new T.ShaderMaterial({uniforms:at,side:1,depthWrite:false,vertexShader:'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*mat4(mat3(viewMatrix))*vec4(position,1.);gl_Position.z=gl_Position.w*.99999;}',fragmentShader:`#include <common>
+ const cielo=new T.Mesh(new T.SphereGeometry(300,32,20),new T.ShaderMaterial({uniforms:at,side:1,depthWrite:false,vertexShader:'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*mat4(mat3(viewMatrix))*vec4(position,1.);gl_Position.z=gl_Position.w*.99999;}',fragmentShader:sCielo||`#include <common>
 varying vec3 d;uniform float t;float a(vec2 p){p=fract(p*vec2(.1031,.103));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(a(i),a(i+vec2(1,0)),f.x),mix(a(i+vec2(0,1)),a(i+vec2(1,1)),f.x),f.y);}float fb(vec2 p){float s=0.,k=.5;for(int i=0;i<5;i++){s+=k*n(p);p=p*2.07+3.1;k*=.5;}return s;}
 void main(){vec3 v=normalize(d);vec3 c=mix(vec3(1.05,.92,.76),vec3(.22,.52,.86),pow(clamp(v.y*1.6+.06,0.,1.),.6));if(v.y>0.){vec2 p=v.xz/(v.y+.18)*1.3+t*.004;float q=smoothstep(.50,.80,fb(p));c=mix(c,vec3(1.25,1.18,1.08),q*.85);}else{float y=-v.y;vec2 p=v.xz/y;float o=n(p*vec2(5.,5.)+t*.5)*.5+n(p*vec2(13.,13.)-t*.7)*.5;c=mix(vec3(.10,.55,.60),vec3(.03,.30,.44),smoothstep(0.,.18,y));c=mix(vec3(.75,.86,.84),c,smoothstep(0.,.045,y));c+=.16*smoothstep(.62,.80,o)*smoothstep(.0,.05,y);}gl_FragColor=vec4(c,1.);
 #include <tonemapping_fragment>
