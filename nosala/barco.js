@@ -21,7 +21,7 @@ const malla=()=>{const P=[],N=[],G=[],M=[],I=[];const o={P,v(p,n,g,m,a=1){P.push
  geo(){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('normal',new T.Float32BufferAttribute(N,3));g.setAttribute('aG',new T.Float32BufferAttribute(G,2));g.setAttribute('aM',new T.Float32BufferAttribute(M,2));g.setIndex(P.length/3>65535?new T.Uint32BufferAttribute(I,1):new T.Uint16BufferAttribute(I,1));return g}};return o};
 /** nave: un barco entero que sustituye al de la tormenta (nave.js): casco, gente, recorte del mar y peso. Sin ella, todo queda como estaba */
 /** boga: quien monta la tripulación que rema de verdad (boga.js, «Un minuto al timón»); sin ella, los diez remeros de la tormenta */
-export const barco=({calidad=1,boga=null,nave:NV=null}={})=>async({piel,r,e,cam,D,U,pintor:p,prep,sueltos,soldado,sol,clave,hemi,avisa,rizo})=>{
+export const barco=({calidad=1,nave:NV=null,boga=null}={})=>async({piel,r,e,cam,D,U,pintor:p,prep,sueltos,soldado,sol,clave,hemi,avisa,rizo})=>{
  const azar=(s=>()=>{s=(s*16807)%2147483647;return s/2147483647})(3250730),az=(a,b)=>a+(b-a)*azar(),alt=()=>0,poco=calidad<.6;usa(alt);avisa(.62);
  const tL=rizo.tL;/* la losa de ruido es de todos los sitios (motor.js) */
  const W={t:U.t,tL:{value:tL},VI:{value:new T.Vector2(...VIE)},
