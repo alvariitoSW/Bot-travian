@@ -121,3 +121,9 @@ J.h.trato = () => Ge.trato(); J.h.llega = () => Ge.llama();
 - `Z.est`: ronda, acecha, sale, muerde, cae, tira, zarandea, aguanta, clava, recibe, abre, recula, alza, hondo. Se clava con `Z.clava()` solo en `aguanta`; a la segunda cuchillada suelta y huye.
 - Después, `s.cojo` segundos de cojera y `s.brio` para lo que corre. Si no te zafas, `Z.hondo` llega a 1: ahí decide el juego.
 - El soldado va sin escudo: `s.c.sinEscudo = true`.
+
+## Fluidez y capítulos sueltos
+- `cap-janto.js` y `cap-coco.js` son capítulos `prueba:true, muda:true`: se eligen en el menú y no tocan la partida. Las páginas sueltas (`monta-prueba`, `agarre-prueba`) usan esos mismos capítulos con `suelta.js` por cáscara.
+- `suelta.js` lleva el mismo regulador que el juego (`fuerza.js`). `?mide` recorre la escena sola y deja las cifras en `window.MEDIDA`.
+- `crin.js` daba tirones en aparatos lentos: hacía más pasos de cálculo cuanto más lento iba el cuadro. Ahora, tres como mucho. **En lo que corre por cuadro, ni `Math.hypot` (cuesta varias veces más que `sqrt`) ni crear objetos, y siempre un tope de pasos.**
+- La cámara no se gira a mano: `cam.lleva(rumbo, inclinación, dt, {top, ac})`, que se para si el jugador la toca; para un corte, asignar y `cam.deja()`.

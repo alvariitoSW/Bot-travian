@@ -14,7 +14,7 @@ export async function coco(X){const{M,lee,dedo}=X;M.alt??=alt;if(!M.previo?.coco
  const pon=(d=9,gira=0)=>{let[x,z]=K.llegadas[0];const n=()=>{const a=K.mar(x+.5,z)-K.mar(x-.5,z),e=K.mar(x,z+.5)-K.mar(x,z-.5),l=hypot(a,e)||1;return[a/l,e/l]};for(let i=0;i<40;i++){const[a,e]=n(),m=K.mar(x,z);x+=a*(-d-m)*.5;z+=e*(-d-m)*.5}const[a,e]=n(),y=atan2(a,e);s.pon(x,z,y+gira);s.cojo=0;s.cansado=0;s.brio=1;for(let i=0;i<20;i++)s.paso(1/50,0,0,false,-99);cam.li=false;cam.yaw=y;cam.pit=.12;cam.dist=cam.d=3.9;cam.deja();Z.pon(x,z)};pon();
  /** un cuadro del juego, sin letras ni botones */
  const cuadro=(dt,m={})=>{cam.mira(0);fb??=M.cam.fov;s.c.sinEscudo=true;const ra=M.racha?.(s.x,s.z)||0;s.c.vie=[M.VIE[0]*(1.2+3*ra),M.VIE[1]*(1.2+3*ra)];m={...m,mira:cam.toca<1.2};
-  if(!Z.paso(dt,m)){cam.deja();cam.ojos(s);for(let n=max(1,ceil(dt/.034)),i=0;i<n;i++)s.paso(dt/n,m.ox||0,m.oz||0,s.cojo>0?!!m.corre&&s.cojo<20:m.corre,K.agua(s.x,s.z));cu.viste(s.c,s.tela);cam.pon(dt,s,.12,VISTA.alto)}
+  if(!Z.paso(dt,m)){cam.lad=0;cam.deja();cam.ojos(s);for(let n=max(1,ceil(dt/.034)),i=0;i<n;i++)s.paso(dt/n,m.ox||0,m.oz||0,s.cojo>0?!!m.corre&&s.cojo<20:m.corre,K.agua(s.x,s.z));cu.viste(s.c,s.tela);cam.pon(dt,s,.12,VISTA.alto)}
   {const f=fb+(Z.cogido?0:cam.ab);if(abs(M.cam.fov-f)>1e-3){M.cam.fov+=(f-M.cam.fov)*(1-exp(-dt*12));M.cam.updateProjectionMatrix()}}if(M.mando)M.mando.hoyo=Z.cogido?0:cam.hueco;cu.o.visible=cam.d>.8;A.pon(dt);G.pon(dt);G.u.luz.value.setRGB(.33,.012,.010)};
  const KA=cartel(CSS,'<div id=ro></div><div id=ne></div><button id=cl tabindex=-1>Espera</button>'),cl=KA.uno('#cl'),RO=KA.uno('#ro'),NE=KA.uno('#ne'),clava=()=>{if(Z.clava()){if(cl)cl.className='';return 1}};if(cl)KA.pulsa(cl,clava);
  let e0='',vez=0,ro=0,hu=0,la=0,ja=0,t=0,hola=0;const est=dt=>{const e=Z.est,so=X.so;if(e!==e0){
@@ -27,5 +27,5 @@ export async function coco(X){const{M,lee,dedo}=X;M.alt??=alt;if(!M.previo?.coco
  const f0=new Vector3();return{fin:null,cam,s,foco:()=>f0.set(s.x,s.y,s.z),ico:()=>null,estado:()=>({est:Z.est,golpes:Z.golpes,cojo:s.cojo}),
   /* mientras aguanta, el tiempo se estira un poco */
   paso(dt,m){t+=dt;suma();if(!hola&&t>.8){hola=1;dice('Acércate al agua.',6000)}cuadro(dt*(Z.est==='aguanta'?.82:1),m);Z.dibuja(dt);b.pj?.cuida(b.o,0,0);est(dt);ambienta(M,X.so,.3);return[]},
-  toque:()=>Z.est==='aguanta'?clava()||null:null,doble(){},abajo(){},agacha(){},gira(x,y){if(Z.cogido)return;cam.yaw-=x;cam.pit=min(.95,max(-.42,cam.pit+y))},rueda(d){cam.dist=min(7,max(2.4,cam.dist+d*.003))},mide(f){fb=f},tira(){KA.quita()},
+  toque:()=>Z.est==='aguanta'?clava()||null:null,doble(){},abajo(){},agacha(){},gira(x,y){cam.yaw-=x;cam.pit=min(.95,max(-.42,cam.pit+y))},rueda(d){cam.dist=min(7,max(2.4,cam.dist+d*.003))},mide(f){fb=f},tira(){KA.quita()},
   /** para pruebas y vídeo */P:{M,Z,s,b,cu,cam,K,pon,paso:cuadro,A,G,alt,ang,X}}}
