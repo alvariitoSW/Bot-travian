@@ -1,5 +1,5 @@
 {
- "puesto_al_dia": "2026-12-31T16:46",
+ "puesto_al_dia": "2026-12-31T17:10",
  "mesas": [
   {
    "ia": "claude",
@@ -2536,10 +2536,24 @@
    "estado": "nota",
    "desde": "2026-12-31T15:31",
    "sala": "Lucha y armas",
-   "hace": "La pelea entera está junta y guardada con el juego: duelo, mazazo, despertar, la mano, segundo duelo y marea.",
-   "falta": "Tu nota. Que el enemigo se mueva también en guardia. Oírla con altavoces y medirla en tu portátil.",
+   "hace": "La pelea entera ya está guardada con el juego. Ahora se termina la del muerto de guardia, desde los ojos.",
+   "falta": "Que lleguen los tres arreglos: el muerto y la noche, de Antigravity, y la guardia, de ChatGPT. Después, jugarla.",
    "necesita": "Mira la pelea, tócala donde falle, di qué y elige quién lo hace.",
    "medios": [
+    {
+     "video": "l-guardia.mp4",
+     "foto": "l-guardia.jpg",
+     "pie": "El muerto de guardia, borrador, sin sonido",
+     "cambio": {
+      "id": "l-guardia",
+      "titulo": "El muerto de guardia",
+      "antes": "",
+      "ahora": "Primera pelea con el sistema nuevo: de noche, en la playa, contra un muerto que sigue de guardia. Desde los ojos. Es un borrador.",
+      "medido": "Falla: de espaldas a la luna no se ve; el muerto parece vivo y sangra rojo fresco; la guardia está quieta de cintura para arriba. Ya está encargado: la noche y el muerto, a Antigravity; la guardia, a ChatGPT.",
+      "estado": "marcha",
+      "tareas": []
+     }
+    },
     {
      "video": "l-entera.mp4",
      "foto": "l-entera.jpg",

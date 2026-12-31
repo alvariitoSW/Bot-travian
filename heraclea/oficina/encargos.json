@@ -1,0 +1,207 @@
+{
+ "puesto_al_dia": "2026-12-31T17:12:00Z",
+ "ias": {
+  "antigravity": "Está parada. Sigue sola cuando le pegues la frase que te he dado en el hilo.",
+  "codex": "Mira su lista cada hora y sigue sola. No hay que decirle nada."
+ },
+ "lista": [
+  {
+   "id": "antigravity-012",
+   "ia": "antigravity",
+   "titulo": "El barco: el agua que choca y el timón",
+   "estado": "frase",
+   "va": "Está apuntado el primero. Antigravity acabó su tanda anterior y hay que decirle que siga.",
+   "falta": "Que la proa y los remos levanten espuma, que nada atraviese el agua y que las manos muevan bien el timón.",
+   "cuando": "2026-12-31T16:57:00Z"
+  },
+  {
+   "id": "antigravity-010",
+   "ia": "antigravity",
+   "titulo": "El muerto de guardia, que parezca muerto",
+   "estado": "cola",
+   "va": "La cara, la ropa rota y cómo anda. Es la primera pelea con el sistema nuevo.",
+   "turno": 2,
+   "foto": "l-guardia.jpg"
+  },
+  {
+   "id": "antigravity-009",
+   "ia": "antigravity",
+   "titulo": "La playa de noche de esa pelea",
+   "estado": "cola",
+   "va": "De espaldas a la luna no se ve nada. Que se vean siempre las manos y la hoja.",
+   "turno": 3
+  },
+  {
+   "id": "antigravity-013",
+   "ia": "antigravity",
+   "titulo": "El Monte Partido, segunda vuelta",
+   "estado": "cola",
+   "va": "La primera vuelta no se ha puesto: en tres de seis fotos gustó más la de antes. Los muros rotos parecían toboganes.",
+   "turno": 4,
+   "foto": "i-monte-1.jpg"
+  },
+  {
+   "id": "antigravity-006",
+   "ia": "antigravity",
+   "titulo": "Una caída con física, de prueba",
+   "estado": "cola",
+   "va": "Probar si una herramienta nueva hace que el cuerpo caiga mejor.",
+   "turno": 5
+  },
+  {
+   "id": "antigravity-001",
+   "ia": "antigravity",
+   "titulo": "Manos y pies que tocan la pared al escalar",
+   "estado": "cola",
+   "va": "Que no floten ni se hundan en la roca.",
+   "turno": 6
+  },
+  {
+   "id": "antigravity-007",
+   "ia": "antigravity",
+   "titulo": "La capa, enrollada bajo el zurrón",
+   "estado": "cola",
+   "va": "Como elegiste, enrollada y atada.",
+   "turno": 7
+  },
+  {
+   "id": "antigravity-011",
+   "ia": "antigravity",
+   "titulo": "El Cíclope, que gire andando",
+   "estado": "cola",
+   "va": "Que se mueva en curva y no como un tren.",
+   "turno": 8
+  },
+  {
+   "id": "antigravity-005",
+   "ia": "antigravity",
+   "titulo": "El edificio de HERACLEA",
+   "estado": "puesto",
+   "va": "Piedra más cálida, la puerta abierta y un templete para el barco. Ya lo tienes en El taller.",
+   "falta": "Falta tu nota.",
+   "cuando": "2026-12-31T16:52:00Z"
+  },
+  {
+   "id": "antigravity-008",
+   "ia": "antigravity",
+   "titulo": "La sala de la lucha",
+   "estado": "puesto",
+   "va": "Ocho mesas con su gente y la pelea en la pantalla del fondo. Ya puedes entrar.",
+   "cuando": "2026-12-31T16:06:00Z"
+  },
+  {
+   "id": "antigravity-004",
+   "ia": "antigravity",
+   "titulo": "Retoques de la caída",
+   "estado": "puesto",
+   "va": "Se ven en la sala de la caída, junto a la de antes. No se ha metido en el juego.",
+   "falta": "Falta tu nota.",
+   "cuando": "2026-12-31T15:04:00Z",
+   "foto": "caida-34.jpg"
+  },
+  {
+   "id": "antigravity-002",
+   "ia": "antigravity",
+   "titulo": "La sala del barco y hablar con la voz",
+   "estado": "puesto",
+   "va": "La voz de 30 segundos ya funciona al pedir un cambio.",
+   "cuando": "2026-12-31T14:44:00Z"
+  },
+  {
+   "id": "codex-008",
+   "ia": "codex",
+   "titulo": "Revisar las manos que se apoyan",
+   "estado": "cola",
+   "va": "Dice que es lo siguiente que hace. Mira las manos y las dos caídas.",
+   "turno": 1,
+   "cuando": "2026-12-31T17:04:00Z"
+  },
+  {
+   "id": "codex-004",
+   "ia": "codex",
+   "titulo": "El enemigo en guardia, que no sea una estatua",
+   "estado": "cola",
+   "va": "Que respire y mueva hombros y brazos. Hace falta para la pelea del muerto.",
+   "turno": 2
+  },
+  {
+   "id": "codex-005",
+   "ia": "codex",
+   "titulo": "Sonido: contar qué suena y cuándo",
+   "estado": "cola",
+   "va": "Escuchar por escrito cada ruido y decir cuál sobra.",
+   "turno": 3
+  },
+  {
+   "id": "codex-006",
+   "ia": "codex",
+   "titulo": "Sonido: buscar ruidos mejores",
+   "estado": "cola",
+   "va": "Solo sonidos libres.",
+   "turno": 4
+  },
+  {
+   "id": "codex-009",
+   "ia": "codex",
+   "titulo": "Los rizos del soldado",
+   "estado": "cola",
+   "va": "Cómo ponerle un pelo que no parezca un casco.",
+   "turno": 5
+  },
+  {
+   "id": "codex-007",
+   "ia": "codex",
+   "titulo": "Las frases que salen en pantalla",
+   "estado": "cola",
+   "va": "Que se entiendan a la primera.",
+   "turno": 6
+  },
+  {
+   "id": "codex-001",
+   "ia": "codex",
+   "titulo": "Qué músculos trabajan en cada movimiento",
+   "estado": "puesto",
+   "va": "55 medidas de siete estudios. Las tiene quien pule los movimientos.",
+   "cuando": "2026-12-31T16:15:00Z",
+   "foto": "c-musculos.jpg"
+  },
+  {
+   "id": "codex-003",
+   "ia": "codex",
+   "titulo": "Las dos caídas, a ciegas",
+   "estado": "puesto",
+   "va": "Por detrás gana la nueva, 7,4 contra 6,3. De frente gana la de antes, 6,8 contra 5,8.",
+   "cuando": "2026-12-31T15:35:00Z"
+  },
+  {
+   "id": "codex-002",
+   "ia": "codex",
+   "titulo": "Las tres ciudades, con ojos de fuera",
+   "estado": "puesto",
+   "va": "Puso nota a 26 fotos, de 6 a 8,5, y diseñó la ciudad que falta.",
+   "cuando": "2026-12-31T15:05:00Z"
+  }
+ ],
+ "cambios": [
+  {
+   "cuando": "2026-12-31T17:12:00Z",
+   "quien": "Claude",
+   "texto": "Este tablón de encargos, carteles que se tocan en la fachada y fuera el velo gris."
+  },
+  {
+   "cuando": "2026-12-31T17:12:00Z",
+   "quien": "Antigravity",
+   "texto": "El edificio: piedra más cálida, la puerta abierta y el templete del barco."
+  },
+  {
+   "cuando": "2026-12-31T17:12:00Z",
+   "quien": "Antigravity",
+   "texto": "La sala de la lucha, con el muerto de guardia en la pantalla."
+  },
+  {
+   "cuando": "2026-12-31T16:09:00Z",
+   "quien": "Claude",
+   "texto": "El botón «Manos» en la sala de la caída."
+  }
+ ]
+}

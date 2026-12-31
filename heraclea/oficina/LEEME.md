@@ -35,3 +35,6 @@ Una frase y tres botones: «Me gusta», «Cambiar» y «Quién lo hace»; el res
 - **Quién lo hace:** al pedir, se elige Antigravity, ChatGPT o «Elige tú» (`elegido` en `charla`). En la isla y el barco va por delante Antigravity.
 - `voz.js` y `barco-datos.js` son de Antigravity (rama `antigravity/barco-voz`). El botón de hablar no sale si solo se puede grabar sonido.
 - Pruebas por mitades: `toca.cjs <salida> 1` y `2`.
+
+## El tablón «Encargos» (`encargos.js`)
+Qué tiene cada IA, cómo va, y lo último que ha cambiado en El taller. Los datos, en `encargos.json` (público: sin palabras del usuario). Si la página tiene base de datos, manda el documento `tablero/encargos`, que se cambia sin volver a poner la página. Estados: `cola` (con `turno`), `hace`, `entregado`, `puesto`, `vuelta`, `nota`, `frase`.
