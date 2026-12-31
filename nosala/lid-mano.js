@@ -4,17 +4,17 @@
 import * as T from 'three';import {ss,lp} from './terreno.js';
 const V3=T.Vector3,Q4=T.Quaternion,{exp,min,max,PI,sin}=Math,v3=a=>new V3().fromArray(a);
 /** a: el eje de la media vuelta · p: dónde cae tu muñeca · A: su antebrazo, de la muñeca al codo. Todo en su mano en reposo, metros. h: los dedos (tacto.js) */
-export const PRENSA={a:[.5265,.4827,.6999],p:[.0048,-.0545,.0340],A:[.4844,.4909,-.7241],h:[-.1694,.7145,.4810,.6292,.9106,.5254,.0628,.2866,.0989,.1868,.4732,.2942,.7891,.8367,.4756,.1295,-.1594,-.0671,-.0210,.5331]};
+export const PRENSA={a:[-.0450,.1680,.9850],p:[-.0280,-.0950,.0150],A:[.7930,.5730,-.2070],h:[-.1630,.2060,.5830,1.2920,.9550,.4820,1.3010,1.0480,.5410,1.0750,1.0310,.5390,.7910,1.0040,.6030,-.1950,-.0100,.1510,.1180,.8150]};
 /** la mano que llega: abierta, los dedos juntos y algo doblados, el pulgar aparte. Y lo que se dobla de más al apretar */
 const ABRE=[-.45,.10,.12, .20,.22,.16, .16,.24,.18, .18,.26,.20, .22,.28,.22, .10,.03,-.02,-.08, .10],PRIETA=[0,.05,.06, .035,.05,-.05, .035,.05,-.05, .035,.05,-.05, .035,.05,-.05, 0,0,0,0, .02];
 /** la mano en tu hombro: los dedos por encima, blandos, y el pulgar por delante de la clavícula */
 const HOMBRO=[-.35,.10,.12, .06,.14,.08, .08,.15,.09, .10,.17,.10, .12,.20,.12, .10,.03,-.03,-.10, .12],CAE=[0,.10,.12, .20,.24,.14, .22,.26,.15, .22,.26,.15, .20,.24,.14, 0,0,0,0, .05];
 /** en qué orden llegan los dedos (pulgar, índice … meñique) y lo que tarda cada uno, en segundos */
 const TARDA=[.055,.035,.0,.018,.040],DURA=.115;
-export function prensa({RA,BR,HORA,MA}){
+export function prensa({RA,BR,HORA,MA}){if(!BR.diag?.A)/* sin manos que mover (la prueba, que no dibuja) */return{k:0,ase:{k:0},mide(){return this},paso(){return this},deja(){}};
  const qC=new Q4(...PRENSA.a,0).normalize(),p=v3(PRENSA.p),A=v3(PRENSA.A).normalize(),R=BR.diag.A.R,Qh=new Q4(),b0=new Q4(),b1=new Q4(),m=new T.Matrix4(),x=new V3(),y=new V3(),z=new V3(),n=new V3(),F=[0,0,1],N=[0,-1,0],f_=new V3(),y_=new V3();
  const terna=(q,X,Y)=>{x.copy(X).normalize();y.copy(Y).addScaledVector(x,-x.dot(Y)).normalize();z.crossVectors(x,y);return q.setFromRotationMatrix(m.makeBasis(x,y,z))};terna(b0,A,R.pal).invert();
- const PM={/** hacia dónde mira la palma de él, en su suelo (a su izquierda, arriba, hacia ti): te la tiende con la palma hacia arriba y tú le coges por encima, los pulgares arriba. Así ves tu mano cerrarse */NH:[.72,.69,0],/** y en tu hombro: hacia dónde caen los dedos, y la palma */PH:[0,-1,.2],NO:[.15,-.9,.35],kh:0,pa:0,esf:0,k:0,W:new V3(),Q:new Q4(),E:new V3(),h:Float32Array.from(ABRE),hs:Float32Array.from(ABRE),hk:0,hks:0};
+ const PM={/** hacia dónde mira la palma de él, en su suelo (a su izquierda, arriba, hacia ti): te la tiende con la palma hacia arriba y tú le coges por encima, los pulgares arriba. Así ves tu mano cerrarse */NH:[.64,.77,0],/** y en tu hombro: hacia dónde caen los dedos, y la palma */PH:[0,-1,.2],NO:[.15,-.9,.35],kh:0,pa:0,esf:0,k:0,W:new V3(),Q:new Q4(),E:new V3(),h:Float32Array.from(ABRE),hs:Float32Array.from(ABRE),hk:0,hks:0};
  /** los dos brazos, de donde está AHORA el suyo */const mide=()=>{RA.marco(MA);const g=RA.D?.g||0,c=Math.cos(g),s=sin(g),v=PM.NH;n.set(v[0]*c+v[2]*s,v[1],-v[0]*s+v[2]*c);Qh.copy(terna(b1,MA.x,n)).multiply(b0);n.copy(R.fd).applyQuaternion(Qh).toArray(F);n.copy(R.pal).applyQuaternion(Qh).toArray(N);
   if(PM.kh>0){/* en el hombro, la muñeca recta: los dedos siguen al antebrazo y la palma cae sobre ti */const w=PM.kh,q=PM.PH;f_.copy(MA.x).multiplyScalar(-1).addScaledVector(n.set(q[0]*c+q[2]*s,q[1],-q[0]*s+q[2]*c),.05+.25*min(1,PM.pa)).normalize();y_.set(PM.NO[0]*c+PM.NO[2]*s,PM.NO[1],-PM.NO[0]*s+PM.NO[2]*c).addScaledVector(f_,-f_.dot(y_)).normalize();for(let i=0;i<3;i++){F[i]=lp(F[i],f_.getComponent(i),w);N[i]=lp(N[i],y_.getComponent(i),w)}}
   PM.Q.copy(Qh).multiply(qC);PM.W.copy(p).applyQuaternion(Qh).add(MA.p);PM.E.copy(A).applyQuaternion(PM.Q).multiplyScalar(R.l2).add(PM.W);

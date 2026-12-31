@@ -28,11 +28,20 @@ export function alza({W,M,J,RA,eA,ST,ALTO,BR,MA}){
  A.agarra=()=>{ST.prensa=PM.paso(A.s);/* antes de tirar mira dónde os tenéis cogidos; luego, a ti */RA.mira(A.s>HORA.coge-.1&&A.s<HORA.tira+.10?MA.p:null)};
  /** al irse, quien juega está donde sus ojos: nada salta y el paso que has dado cuenta */
  A.deja=()=>{PM.deja();ST.prensa=null;ST.tenso=0;const j=J(),q=D?.at(-1)?.[1];if(!q)return;const x=W.p.x,z=W.p.z;if(hypot(x-j.x,z-j.z)<.8){j.x=x;j.z=z;if(W._jx!==undefined){W._jx=x;W._jz=z}}D=null};
- /** y se va: te rodea por tu derecha, con el escudo por fuera, y sale a tu izquierda por detrás. Si pasa por delante, su escudo te tapa la vista entera */
- A.aparta=(dt,G,anda,ante,yS)=>{const n=G.rod||0,[dl,la,v,gi]=[[.50,.92,1.5*ss(-.1,.6,G.t),1.1+1.5*ss(.2,.8,G.t)],[-.95,.95,1.6,3],[-1.35,-.9,1.7,4],[.75,-1.85,1.3,3.6]][n],p=ante(dl,la,0,yS);if(anda(eA,p.x,p.z,yS,v,dt,gi)&&n<3)G.rod=n+1;RA.mira(n===0&&G.t<.45?W.p:n<3?ante(-2.5,1.1,1.5,yS):null)};
+ /** y se va: vuelve la cabeza, gira y te rodea por tu derecha a metro y medio, con el escudo por fuera; se le oye cruzar por detrás y acaba a tu izquierda. Si pasa por delante, su escudo te tapa la vista entera */
+ let paso_=0,pie_=0;A.aparta=(dt,G,anda,ante,yS,suena)=>{const n=G.rod||0,[dl,la,v,gi]=[[.62,1.34,1.75*ss(.0,.5,G.t),2.2+2.4*ss(.1,.5,G.t)],[-.75,1.35,1.6,4.5],[-1.35,-.85,1.7,4.5],[.70,-1.70,1.3,3.6]][n],p=ante(dl,la,0,yS),X=p.x,Z=p.z,x0=eA.x,z0=eA.z;if(anda(eA,X,Z,n<3?atan2(X-x0,Z-z0):yS,v,dt,gi)&&n<3)G.rod=n+1;
+  paso_+=hypot(eA.x-x0,eA.z-z0);if(paso_>.62){paso_=0;pie_^=1;v_.set(eA.x,M.alt(eA.x,eA.z)+.1,eA.z);suena?.('barro',.55,v_);if(pie_)suena?.('arreo',.55,v_)}
+  RA.mira(G.t<.10?W.p:n<3?ante(n?-2.5:.2,n?1.1:3,1.5,yS):null)};
+ /** te agachas a por las armas: la espada (el barro no la suelta a la primera), el escudo, y arriba en ocho décimas, los ojos por delante */
+ A.agacha=()=>{const L=[[0,{alto:ALTO,pit:-.62,yaw:-.12,del:0,rol:0}],/* se agacha hasta que la mano llega de verdad al suelo: antes se quedaba a medio metro, y al cogerla la espada crecía de golpe */[.92,{alto:.51,pit:-.74,del:.22,rol:.05}],[1.02,{alto:.50,yaw:-.10}],[1.12,{alto:.485,pit:-.75}],[1.30,{alto:.56,pit:-.72,rol:.02}],[1.58,{alto:.60,yaw:.16,pit:-.84,del:.20,rol:-.04}],[1.80,{alto:.585}],[1.98,{alto:.63,pit:-.82}]],s5=x=>{x=cl(x);return x*x*x*(x*(x*6-15)+10)};
+  for(let k=1;k<=12;k++){const u=k/12,a=s5(u),b=ss(0,.88,u);L.push([1.98+.92*u,{alto:lp(.63,ALTO,a)+.012*sin(PI*cl((u-.7)/.3))*(u>.7?1:0),pit:lp(-.82,-.05,b),yaw:lp(.16,0,b),del:lp(.20,0,a),rol:lp(-.04,0,a)},'l'])}W.rueda(L,{suave:.2})};
+ /** las armas pesan: suben detrás de los ojos. t: segundos desde que te agachas */A.peso=t=>.85*ss(1.80,2.20,t)*(1-ss(2.45,3.12,t));
+ /** lo tirado descansa entero: se busca la recta que toca el barro por dos sitios y no se hunde en ninguno; la punta, un dedo. a, b: de dónde a dónde va, por su eje x */
+ A.echa=(o,a,b)=>{const X=new T.Vector3(1,0,0).applyQuaternion?.(o.quaternion);if(!X?.length)return;const h=hypot(X.x,X.z)||1,m0=X.y/h,L=[];for(let i=0;i<=16;i++){const l=lp(a,b,i/16);for(const d of[-.018,0,.018])L.push([l*h,M.alt(o.position.x+X.x*l-X.z/h*d,o.position.z+X.z*l+X.x/h*d)-(l>b-.09?.018*(l-b+.09)/.09:0)])}let me=1e9,m=m0,c=0;for(let k=-.30;k<=.30;k+=.01){let q=-9,s=0;for(const[l,y]of L)q=max(q,y-k*l);for(const[l,y]of L)s+=q+k*l-y;if(s<me){me=s;m=k;c=q}}
+  o.position.y=c+.013;o.quaternion.premultiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(-X.z/h,0,X.x/h),Math.atan(m)-Math.atan(m0)));o.updateMatrixWorld()};
  /** lo que hace el barro cuando se lleva algo suyo: tira, suelta de golpe y salpica. q: segundos desde que te agachas; x, e: la espada y el escudo tirados */
  let hb=9;const v_=new T.Vector3(),w_=new T.Vector3(),en=(o,x,y)=>{v_.set(x,y,0);v_.applyQuaternion?.(o.quaternion);v_.add(o.position);v_.y=M.alt(v_.x,v_.z)+.02;return v_};A.barro=(q,x,e,P,suena)=>{const pasa=t=>hb<t&&q>=t;if(q<hb)hb=-1;
   if(pasa(.34))suena('barro',.7);if(pasa(.72))suena('barro',.6);if(pasa(1.0))suena('coge',.4,x.position);
   if(pasa(1.30)){P.barro(en(x,.5,0),w_.set(0,1,0),.9);P.agua?.(v_,.35);suena('barro',1,v_);suena('charco',.6,v_);W.golpe({f:.09,sube:.2})}
-  if(pasa(1.62)){for(const l of[-.3,0,.3])P.barro(en(e,l,.36-abs(l)*.5),w_.set(0,1,0),.6);suena('barro',1,e.position);suena('charco',.7,e.position);W.golpe({f:.12})}hb=q};
+  if(pasa(1.76)){for(const l of[-.3,0,.3])P.barro(en(e,l,.36-abs(l)*.5),w_.set(0,1,0),.6);suena('barro',1,e.position);suena('charco',.7,e.position);W.golpe({f:.12})}hb=q};
  return A}
