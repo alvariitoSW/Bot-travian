@@ -13,12 +13,12 @@ s=caminante(await bancoDe(lee,M.D.ind.huesos),M.ob,{x:0,z:14,g:Math.PI,armado:fa
 const b=await bicho(M,lee,'janto',{ancho:2.3,alto:3.4,pelaje:true});const sue={get pon(){return(...a)=>so?.pon(...a)}};
 J=crea({M,b,s,cu,cam,so:sue,mirado:()=>mo?mo.mirado():9});
 const ag=salpica(M,{gotas:1600}),po=salpica(M,{gotas:900,polvo:true});ag.u.mar.value=-1e3;Tr=trato({M,b,s,cu,cam,J,so:sue,agua:ag,polvo:po,dice:(...a)=>dice(...a),mirado:()=>mo?mo.mirado():9});
-const Ge=genio({J,s,b,so:sue,conf:()=>Tr.conf,al:alt});J.h.trato=()=>Ge.trato();J.h.llega=()=>Ge.llama();
+const Ge=genio({J,s,b,so:sue,conf:()=>Tr.conf,al:alt,hierba:(x,z)=>!M.camino||M.camino(x,z)>1.5});J.h.trato=()=>Ge.trato();J.h.llega=()=>Ge.llama();
 const pon=(x=0,z=14,g=Math.PI,jx=1.6,jz=9,jg=Math.PI)=>{s.pon(x,z,g);s.c.vie=[2,1.2];for(let i=0;i<40;i++)s.paso(1/50,0,0,false,-99);J.pon(jx,jz,jg);cam.li=false;cam.yaw=g;cam.pit=.10;cam.dist=cam.d=4.1};pon();
 /** un cuadro del juego, sin dibujar */
 const paso=(dt,m={})=>{const ra=M.racha(s.x,s.z);vi+=(ra-vi)*(1-Math.exp(-dt*3));const k=1.6+5.4*vi;s.c.vie=[M.VIE[0]*k,M.VIE[1]*k];
  ag.pon(dt);po.pon(dt);if(Tr.paso(dt,m)){cu.o.visible=cam.d>.8;Tr.dibuja(dt);return}
- if(!J.paso(dt,m,-99)){s.mira=cam.yaw;s.alto=cam.pit-.17;if(m.mueve&&s.v>.4&&(mo?mo.mirado():9)>1.5){const d=ang(s.g-cam.yaw);cam.yaw+=Math.sin(d)*(Math.abs(d)>2.4?0:1)*.55*dt}for(let n=Math.max(1,Math.ceil(dt/.034)),i=0;i<n;i++)s.paso(dt/n,m.ox||0,m.oz||0,m.corre,-99);J.remata(dt);cu.viste(s.c,s.tela);cam.pon(dt,s,-99,1.42)}
+ if(!J.paso(dt,m,-99)){s.mira=s.ve?s.ve[0]:cam.yaw;s.alto=s.ve?s.ve[1]:cam.pit-.17;if(m.mueve&&s.v>.4&&(mo?mo.mirado():9)>1.5){const d=ang(s.g-cam.yaw);cam.yaw+=Math.sin(d)*(Math.abs(d)>2.4?0:1)*.55*dt}for(let n=Math.max(1,Math.ceil(dt/.034)),i=0;i<n;i++)s.paso(dt/n,m.ox||0,m.oz||0,m.corre,-99);J.remata(dt);cu.viste(s.c,s.tela);cam.pon(dt,s,-99,1.42)}
  cu.o.visible=cam.d>.8;Tr.dibuja(dt)};
 const foco=new Vector3(),dib=dt=>{foco.set(s.x,s.y,s.z);b.pj?.cuida(b.o,0,0);M.dibuja(dt,foco)};
 window.P={Ge,Tr,M,s,J,b,cu,cam,pon,paso,dib,ang,V:Vector3};
