@@ -86,8 +86,6 @@ export function gestos(B){const ref=porte(B),calma=porte(B,'q',-1,.05),corre=por
     const h=lp(g.cu,ang(g.hw-ya),li);for(const[j,w]of[[4,.30],[5,.34],[6,.36]]){qrot(HV,0,[-HQ[0],-HQ[1],-HQ[2],HQ[3]],0,0,1,0);pon(j,HV[0],HV[1],HV[2],h*w,true);qmul(HQ,0,HQ,0,L,j*4)}
     // y no la lleva caída hacia un hombro: algo sí, que es una persona; derrengado, la baja y mira al suelo
     qrot(HV,0,HQ,0,1,0,0);g.lad+=(-Math.asin(cl(HV[1],-1,1))*lp(.35,.86,g.can+=(cansado*(1-gw)-g.can)*K(2))*li-g.lad)*K(14);pon(6,0,0,1,g.lad);if(g.can>.01){const w=g.can*cl(v/.4)*li;pon(5,1,0,0,.12*w,true);pon(6,1,0,0,.16*w,true)}}
-   // ---- al coger algo del suelo, el brazo que no coge cuelga por delante de la rodilla, como lo deja caer el peso: el del actor quedaba dentro del muslo ----
-   {const q=s.ges?.nom==='coge'?s.ges:null;g.cue=(g.cue||0)+((q?tr(.10,.42,1.25,1.60,q.t/q.ritmo):0)-(g.cue||0))*K(14);if(g.cue>.01)lleva('L',{en:'hombro',w:g.cue,arco:.12,m:[.05,-.40,.18],codo:[.55,-.10,-.65],fd:[-.10,-.85,.45],pal:[-.80,-.05,-.45]},{})}
    if(lue)lleva(...lue);s.toca=lue?{l:lue[0],w:lue[2].w}:null;
    // ---- las manos: aquí solo se cuenta qué hace el cuerpo; quien decide es dedos.js ----
    pide(g.mano,s,dt,{po,tope:g.tp,vado:g.vado,agach,re:g.re?.nom,gw,cansado,frio,fatiga:g.fatiga,al:g.al,ocupa});{const c=g.vi_;if(c){const e=VIDA[c.q][2](c.u),m=g.mano[c.l];m.puno=max(m.puno,e[0]*c.k);m.abre=max(m.abre,e[1]*c.k);m.fija=max(m.fija,VIDA[c.q][5]?c.w||0:0)}}}};return g}
