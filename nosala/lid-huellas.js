@@ -65,7 +65,7 @@ export function suelo({r,p,tL,h2,NM,ZM,AGUA,LAD,TAN,sueltos,tira_,cal=1,aniso=4}
  const mH=mezcla(`void main(){vec2 n4=texture2D(tL,W*2.1+F.w*7.).rg-.47,n5=texture2D(tL,W*.55+F.w*3.).rg-.47;float D=F.z,az=fract(F.w),ag=floor(F.w)*.1,co,R,li=1.;
  if(F.x<.5){vec2 k=planta(vec2(q.x*(.047/F.y),q.y*(.135/M.x)),n4.x*.015+n5.x*.012);co=smoothstep(.007,-.012,k.x);/* el barro sube por los lados, y más por la puntera, que es por donde empuja */R=D*(k.y+n4.y*.5)*co-D*.36*exp(-sq((k.x-.019)/.018))*(.35+1.1*smoothstep(-.13,.14,q.y)*az+n5.y*1.6)*(1.-co);}
  else if(F.x<1.5){float t=q.y/M.x;vec2 u=q;u.x+=.022*sin(q.y*7.+az*9.);float k=length(vec2(u.x,max(abs(u.y)-M.x,0.)))-F.y+n5.x*.05+n4.x*.02;co=smoothstep(.008,-.014,k);/* rayado a lo largo, y al final, el montón que ha empujado */R=D*(.75+.35*t+.22*(texture2D(tL,vec2(u.x*3.4,q.y*.45+az*5.)).r-.47)*2.6)*co-(D*.45+D*.9*smoothstep(.35,1.05,t))*exp(-sq((k-.020)/.020))*(1.-co)*(1.+n4.y*2.);}
- else if(F.x<2.5){float l=length(q/vec2(F.y,M.x))+n5.x*.75+n4.x*.25;co=smoothstep(1.02,.62,l);R=D*co*(.8+n5.y*1.6)-D*.75*exp(-sq((l-1.10)/.15))*(1.+n4.y*2.5);R+=D*co*(n4.y*.9+n4.x*.5);co*=.72;}
+ else if(F.x<2.5){float l=length(q/vec2(F.y,M.x))+n5.x*.75+n4.x*.25;co=smoothstep(1.02,.62,l);R=D*co*(.8+n5.y*1.6)-D*.75*min(1.,.15+ag*2.)*exp(-sq((l-1.10)/.15))*(1.+n4.y*2.5);R+=D*co*(n4.y*.9+n4.x*.5);co*=mix(.96,.72,min(1.,ag*2.));}
  else{float a=atan(q.x,q.y),l=length(q)/F.y+.35*sin(a*2.+az*9.)*.5+.20*sin(a*5.+az*31.)+n4.x*.5;co=smoothstep(1.,.62,l);R=-D*co*(.75+n4.y*1.5);li=0.;}
  gl_FragColor=vec4(R,co*li,co*ag*li,co);}`,{blendSrc:T.OneFactor,blendDst:T.OneMinusSrcAlphaFactor,blendSrcAlpha:T.ZeroFactor,blendDstAlpha:T.OneFactor}),
  // sangre: una gota con su corona de salpicaduras, tendida hacia donde iba

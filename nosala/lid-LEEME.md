@@ -16,6 +16,7 @@ Una escena corta en primera persona: duelo por la rendija del casco, mazazo, neg
 | `lid-brazos.js` | tus brazos y tus manos |
 | `lid-vista.js`, `lid-ojo.js` | la cabeza; la lente, el casco y el mareo |
 | `lid-piel.js`, `lid-ropa.js`, `lid-pelo.js` | cuerpo, cara, ropa y pelo de la gente de la lucha, con sus datos `datos/lid-piel*`, `lid-ropa*` y `lid-pelo.webp`. No son los del protagonista: cada uno cambia por su lado |
+| `lid-huellas.js` | el suelo que pisas: zonas de barro, ondas y charcos, su memoria de pisadas y sangre, y las olas |
 | `lid-hierro.js`, `lid-campo.js`, `lid-fondo.js`, `lid-salpica.js`, `lid-oye.js` | armas, playa, gente lejos, barro y sangre, sonido |
 
 **Trampas que ya costaron tiempo**
@@ -49,6 +50,8 @@ Una escena corta en primera persona: duelo por la rendija del casco, mazazo, neg
 - Si paras un golpe de arriba, la hoja muerde el canto de tu escudo (`canto_`, `cap-lid.js`) y de ahí salen las chispas. Sin eso se paraba en el aire.
 - Los consejos en pantalla se van en cuanto se hace lo que piden (`AV`, `cap-lid.js`).
 - Cuando el compañero vuelve la cabeza, la mirada da la vuelta a su alrededor. En línea recta le pasa por el pecho y agacha la cara.
+- El suelo guarda lo que le pasa (`lid-huellas.js`). Las pisadas salen de donde el pie se posa de verdad (`M.rastro`), no de por dónde anda el hombre; donde ya está muy pisado no se marca más, o salen costillas. La sangre llega con cada gota que cae (`M.mancha`), y lo que está echado en el barro pide su hueco (`M.cama`), o el barro lo tapa.
+- Los errores de los dibujantes solo se ven con `&pruebas=1` en la dirección.
 
 **Pruebas:** `test/nosala-filo.test.mjs` (reglas, con jugadores automáticos) y `test/nosala-lid.test.mjs` (la escena entera).
 

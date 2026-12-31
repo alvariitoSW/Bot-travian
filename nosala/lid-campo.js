@@ -158,7 +158,7 @@ uniform sampler2D tL;uniform float t,kS,nK;uniform vec3 L;uniform vec4 fu[2];var
  clave.position.set(-1.5,2.2,4);
  const cen=new V(),ex=new V(),ey=new V(),UP=new V(0,1,0),de=new V();
  const M={...C,alt,fino,AGUA,SOL:U.L.value,VIE:[.8,.5],ojo:null,mando:{det:1},W,hondo:(x,z)=>max(0,AGUA-alt(x,z)),
-  ambiente(k){kA=cl(k)},pisa,/** los pies de verdad de cada hombre, y tus resbalones */rastro:SU.rastro,/** lo que cae y se queda: sangre y terrones */mancha:SU.sangre,terron:SU.terron,/** el hueco de lo que está echado en el barro: medio largo, medio ancho, rumbo */cama:(x,z,l,a,g)=>{SU.cuerpo(x,z,l,a,g,.020,0);SU.cuerpo(x,z,l,a,g,.012,0)},
+  ambiente(k){kA=cl(k)},pisa,/** los pies de verdad de cada hombre, y tus resbalones */rastro:SU.rastro,/** lo que cae y se queda: sangre y terrones */mancha:SU.sangre,terron:SU.terron,/** lo que está echado en el barro tiene su hueco: de a a b (puntos suyos), medio ancho. Y ningún cabo queda enterrado */cama(o,a,b,an){o.updateMatrixWorld();const A=new V(...a).applyMatrix4(o.matrixWorld),B=new V(...b).applyMatrix4(o.matrixWorld),x=(A.x+B.x)/2,z=(A.z+B.z)/2;SU.cuerpo(x,z,hypot(A.x-B.x,A.z-B.z)/2+an,an,Math.atan2(B.x-A.x,B.z-A.z),.012,0);o.position.y+=max(0,.016-min(A.y-alt(A.x,A.z),B.y-alt(B.x,B.z)))},
   figura(i,x,z,alto=1.75,ancho=.24,color=null,sombra=false){if(i>=NF)return;W.fg.value[i].set(x,z,alto,sombra?-ancho:ancho);if(color)W.fc.value[i].set(...color);else if(!W.fc.value[i].x)W.fc.value[i].set(.05,.042,.036);W.nF.value=max(W.nF.value,i+1)},
   dibuja(dt,f){const t=U.t.value+=dt,k=kA;
    // el sol, tapado a ratos
