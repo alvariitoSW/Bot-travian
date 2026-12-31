@@ -86,7 +86,8 @@ Lo que otros archivos pueden tocar en el caminante `s` (y en su cuerpo `s.c`):
 - Figuras de la noche: andar, CMU; reposo, Quaternius, CC0.
 - Tumbarse y arrastrarse (`datos/sigilo`): movimientos base de Mesh2Motion, CC0.
 - Hojas, hierba, pasto alto y el soplo del viento que guía: pintados y calculados aquí.
-- Agacharse, coger, tirar, sentarse, caer y levantarse: actores de la CMU (sentarse 114_16 y 82_05; levantarse 140_03).
+- Escondido (andar, girar y quieto): sujeto 77 de la CMU (77_15 y 77_31 a 77_34). Se cuece con `horno/cuerpo/andares.py`, que también devuelve a los brazos del andar los codos de su actor; se pasa el último, encima de mov.* y mov2.*.
+- Coger, tirar, sentarse, caer y levantarse: actores de la CMU (sentarse 114_16 y 82_05; levantarse 140_03).
 - El cíclope y la mantícora: hechos aquí (`horno/ciclope`, `horno/manticora`). Parten del cuerpo y la cabeza humanos de MPFB /
   MakeHuman, CC0. El andar del cíclope lleva encima el de un actor corpulento (CMU 17_08) y el tanteo, el de la 77_28.
 - **Cuerpo del soldado** (`piel_*`, `ropa.*`): hecho en `horno/ropa` a partir de MPFB y de dos hojas de piel de MakeHuman, CC0 (`skin_middleage_caucasian_male`, `skin_old_caucasian_male`).

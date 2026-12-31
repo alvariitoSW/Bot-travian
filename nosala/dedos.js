@@ -64,7 +64,7 @@ export function dedos(man,mun,huesos,ind=null){const h=n=>huesos.indexOf(n),EJ=i
     const pal=dir(Mz,c.wr,c.pal),tr=dir(Mz,c.wr,c.tr),gr=.30*9.8/280*(1-r*.3);
     dF=tanh((dot(E.x,pal)-gr*pal[1])/.085/.36)*.33;const dL=tanh((dot(E.x,tr)-gr*tr[1])/.085/.17)*.15;
     // a dónde quiere ir sin contar el peso, en grados: doblar hacia la palma, ladear hacia el pulgar, girar la palma hacia atrás
-    let fl=lp(D?1:4,2,an),la=-3,tw=lp(D?5:13,D?12:22,an)+7*fw*an;fl=lp(fl,lp(-13,-7,esp),r);la=lp(la,3,r);tw=lp(tw,lp(9,4,esp)+13*fw,r);fl=lp(fl,-17,I.agach*(1-r));tw=lp(tw,27,I.agach*(1-r));
+    let fl=lp(D?1:4,2,an),la=-3,tw=lp(D?5:13,D?12:22,an)+7*fw*an;fl=lp(fl,lp(-13,-7,esp),r);la=lp(la,3,r);tw=lp(tw,lp(9,4,esp)+13*fw,r);/* escondido, la palma mira al suelo y la mano cuelga blanda, no abierta como para parar un balón */fl=lp(fl,D?-3:3,I.agach*(1-r));tw=lp(tw,D?44:52,I.agach*(1-r));
     fl+=(2.4*sin(t*.43+i*2)+1.2*sin(t*.97+i))*(1-an)*(1-r);tw+=3.2*sin(t*.31+i*3)*(1-an)*(1-r);if(ne>.01){fl-=6*ne;fl+=1.5*ne*sin(t*52+i*2)*(.55+.45*sin(t*1.9+i))}if(I.cansa>.05)fl+=3*I.cansa*sin(I.al);
     if(ev){const w=e.ev.t;fl+=ev[2]?.(w)||0;tw+=ev[3]?.(w)||0}
     const su=(1-(m.fija||0))*(1-E.ob_),y=K(9);E.fl+=(fl*li-E.fl)*y;E.la+=(la*li-E.la)*y;E.tw+=(tw*li-E.tw)*y;let sF=0,sT=0;if(sa){const k=ss(0,.12,sa)*ss(.98,.35,sa);sF=k*.40*sin(sa*27);sT=k*.16*sin(sa*27+.9)}
@@ -79,10 +79,10 @@ export function dedos(man,mun,huesos,ind=null){const h=n=>huesos.indexOf(n),EJ=i
     const p2=pun(Mz,c.wr,c.w),u2=nor(men(p2,pe)),gi=(E.tw*G*su+sT)*c.s,vi=e.lib*E.k;gira(Mz,c.wr,p2,u2,gi);gira(Mz,c.a2,p2,u2,gi*.72);gira(Mz,c.a1,p2,u2,gi*.30);
     gira(Mz,c.wr,p2,nor(dir(Mz,c.wr,c.ef)),(E.fl*G+(dF*(.25+.75*vi))*(1-.8*ag))*su+sF);gira(Mz,c.wr,p2,nor(dir(Mz,c.wr,c.el)),(E.la*G+dL*(.25+.75*vi)*(1-.8*ag))*su)}
    // ---- los dedos ----
-   E.li+=(max(I.agach*(1-r)*.9,I.tope*.8)*(1-ag)-E.li)*K(6);E.te+=(.5*ne*(1-r*.5)*(1-ag)-E.te)*K(5);
+   E.li+=(max(I.agach*(1-r)*.22,I.tope*.8)*(1-ag)-E.li)*K(6);E.te+=(.5*ne*(1-r*.5)*(1-ag)-E.te)*K(5);
    const br=.030*sin(I.al)*(.4+I.cansa*1.6),pr=P.prisa?P.prisa*1.25:0;let mx=0;
    for(const f of[1,2,3,4,0]){const uF=D0[f]*(1-r)+(D?-.06:-.15);let u=uF+.045*sin(t*(.37+.09*f)+f*1.7+i*2.4)+.025*sin(t*(.83+.05*f)+f*2.9+i)+br;
-    u=lp(u,uF+.10+.25*fw,an);u=lp(u,lp(.60,.90,esp)+.07*fw,r);u-=.35*dF*(1-r);u=lp(u,.6*u+.05,I.agach*(1-r));u+=.16*ne;if(sa)u-=.45*ss(0,.1,sa)*ss(1,.6,sa);if(ev)u+=ev[1](e.ev.t,f,e.ev.k);
+    u=lp(u,uF+.24+.20*fw,an);u=lp(u,lp(.60,.90,esp)+.07*fw,r);u-=.35*dF*(1-r);u=lp(u,.6*u+.26+.05*f,I.agach*(1-r));u+=.16*ne;if(sa)u-=.45*ss(0,.1,sa)*ss(1,.6,sa);if(ev)u+=ev[1](e.ev.t,f,e.ev.k);
     u=lp(u,-.85,ab);u=lp(u,.96,pu);if(f===0)u=min(u,mx+.12);
     // cierran deprisa y abren despacio, cada uno a lo suyo; con prisa (coger algo), todos a la vez
     const d=u-E.u[f],le=ab>.1||ev||sa?2.6:lp(1,1.9,an),w=max(pr,d>0?CIE[f]:ABRE[f]*le),x=-d,g_=exp(-w*dt),k=(E.v[f]+w*x)*dt;E.u[f]=u+(x+k)*g_;E.v[f]=(E.v[f]-w*k)*g_;if(f)mx+=E.u[f]*(f<3?.5:0);

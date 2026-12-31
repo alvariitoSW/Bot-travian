@@ -40,7 +40,7 @@ export function banco(ind,bin,huesos){const n=ind.n,Q=new Int16Array(bin,0,n*NJ*
 // muelle sin rebote hacia una velocidad (x sigue a v)
 const muelleV=(s,k,vk,ak,meta,y,dt)=>{const j0=s[vk]-meta,j1=s[ak]+j0*y,e=Math.exp(-y*dt);const x=e*((-j1)/(y*y)+(-j0-j1*dt)/y)+j1/(y*y)+j0/y+meta*dt;s[vk]=e*(j0+j1*dt)+meta;s[ak]=e*(s[ak]-j1*y*dt);return x};
 /** la media vuelta: cuánto se acorta el giro del mando, prisa del actor, cuánto se tira de él y cuánto dura */
-export const VU={hg:.28,ritmo:1.35,tira:.9,suelta:1,kg:7,mg:2.2,dura:.6};
+export const VU={hg:.14,ritmo:1.30,tira:.9,suelta:1,kg:6,mg:1.8,dura:.6};
 const Y=h=>2*.69314718/Math.max(1e-4,h)*1.0;
 /** Un cuerpo que se mueve con el banco. alt(x,z) = suelo.  */
 /** cuándo se puede cortar un gesto andando, en segundos del gesto: [hasta, desde]. Hasta el primero, aún no ha tocado nada y se arrepiente; desde el segundo, ya ha hecho lo suyo y no hace falta esperar a que acabe. Lo que no está aquí no se corta: caer, sentarse */
@@ -85,7 +85,7 @@ export function cuerpo(B,{x=0,z=0,g=0,alt=()=>0,vida=.12}={}){const E=B.E,L=new 
    // parado, manda el actor: el cuerpo cambia el peso y se gira un poco, pero no se va andando solo
    if(Math.hypot(s.svx,s.svz)<.12&&PARADO(B.clips[B.clip[s.f]][1])){const k=1-Math.exp(-dt*6);s.sg=ang(s.sg+ang(s.g-s.sg)*k);s.sw*=1-k}rumbo=s.sg}
   // media vuelta: mientras le quede mucho por girar, y un instante después, se da prisa (s.vuelta, 0…1)
-  {const d=cv>.3&&!s.ges?cl((Math.abs(ang(rumbo-s.g))-.9)/.8)*(cv>1.9?.4:s.bajo?.9:1):0;s.vuelta=Math.max(d,s.vuelta-dt/VU.dura);if(cv<.05)s.vuelta=0}const vu=s.vuelta;hg*=1-VU.hg*vu;
+  {const d=cv>.3&&!s.ges?cl((Math.abs(ang(rumbo-s.g))-.9)/.8)*(cv>1.9?.4:s.bajo?.35:1):0;s.vuelta=Math.max(d,s.vuelta-dt/VU.dura);if(cv<.05)s.vuelta=0}const vu=s.vuelta;hg*=1-VU.hg*vu;
   // 1. el mando con peso
   const yv=Y(hv),yg=Y(hg),ax=muelleV(s,0,'svx','sax',dx,yv,dt),az=muelleV(s,0,'svz','saz',dz,yv,dt);
   if(choca){const c=choca(s.sx,s.sz,ax,az);s.sx+=c[0];s.sz+=c[1];const p=Math.hypot(ax,az);if(p>1e-5){const k=(c[0]*ax+c[1]*az)/(p*p);if(k<.98){s.svx=c[0]/dt;s.svz=c[1]/dt;s.sax=s.saz=0}}}else{s.sx+=ax;s.sz+=az}
@@ -113,7 +113,7 @@ export function cuerpo(B,{x=0,z=0,g=0,alt=()=>0,vida=.12}={}){const E=B.E,L=new 
   if(!s.ges&&cv<.05&&s.firme>1&&Math.hypot(s.svx,s.svz)<.05&&PARADO(B.clips[B.clip[s.f]][1])){if(!s.quedo){s.quedo=true;s.qx=s.x-s.sx;s.qz=s.z-s.sz}const d=Math.hypot(s.qx,s.qz),v=d>.24?Math.min(.12,(d-.24)*.6)*dt/d:0;mx-=s.qx*v;mz-=s.qz*v;/* y se va poniendo encima de sus pies, que no se mueven: si no, se queda echado adelante */const w=1-Math.exp(-dt*1.4);mx+=s.ce[0]*w;mz+=s.ce[1]*w}else s.quedo=false;
   // …y se acerca al mando sin que se note: solo mientras ya se mueve
   const va=Math.hypot(s.vx,s.vz),dX=s.ges||s.quedo?0:s.sx-s.x-mx,dZ=s.ges||s.quedo?0:s.sz-s.z-mz,k=1-Math.exp(-dt*4.6),mxA=(.30*va*(1-.85*s.sale*(1-vu))+.02+VU.tira*vu)*dt,l=Math.hypot(dX,dZ)*k,q_=l>mxA?mxA/l:1;mx+=dX*k*q_;mz+=dZ*k*q_;/* recién dada la orden de andar, el mando espera al cuerpo */if(cv>.3&&cv<1.9&&!s.ges&&s.firme<1.3){const d=Math.hypot(dX,dZ),w=d>.04?cl((1.3-s.firme)/.4)*(1-Math.exp(-dt*8))*(1-.04/d)*(1-vu*VU.suelta):0;s.sx-=dX*w;s.sz-=dZ*w}
-  {const d=ang(s.sg-s.g),kg=1-Math.exp(-dt*(5.5+VU.kg*vu)),mg=(.45*Math.abs(s.om)+.42*Math.min(1.6,va)+.03+VU.mg*vu)*dt;s.g=ang(s.g+cl(d*kg,-mg,mg))}
+  {const d=ang(s.sg-s.g),kg=1-Math.exp(-dt*(5.5+VU.kg*vu)),mg=(.45*Math.abs(s.om)+(s.bajo?.28:.42)*Math.min(1.6,va)+.03+VU.mg*vu)*dt;s.g=ang(s.g+cl(d*kg,-mg,mg))}
   if(choca){const c=choca(s.x,s.z,mx,mz);if(Math.abs(c[0]-mx)+Math.abs(c[1]-mz)>1e-7){mx=c[0];mz=c[1];/* el mando vuelve hacia el cuerpo, sin cruzar nada */const v=choca(s.sx,s.sz,(s.x+mx-s.sx)*.25,(s.z+mz-s.sz)*.25);s.sx+=v[0];s.sz+=v[1]}}
   if(s.quedo){s.qx+=mx;s.qz+=mz;s.sx=s.x+mx;s.sz=s.z+mz}
   s.x+=mx;s.z+=mz;if(s.ges){s.sx=s.x;s.sz=s.z;if(s.ges.rumbo===null)s.sg=s.g}{const d=Math.hypot(s.sx-s.x,s.sz-s.z),mxd=.20;if(d>mxd){s.x=s.sx-(s.sx-s.x)*mxd/d;s.z=s.sz-(s.sz-s.z)*mxd/d}const a=ang(s.sg-s.g),ma=1.25;if(Math.abs(a)>ma)s.g=ang(s.sg-Math.sign(a)*ma)}
