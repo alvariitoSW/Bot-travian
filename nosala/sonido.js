@@ -13,7 +13,7 @@ const N = {
   paso_e: [1.5, 2, 1.35, 1, .06, 5], corre_e: [2.5, 2, 1.3, 1, .06, 6], patas: [2, 2, 1.35, 1, .07, 5], arrastra: [-1, 2, 1.3, 1, .06, 4],
   piedra: [4.5, 9, .8, 1, .015, 8], jadeo: [0, 1.5, 1.5, 1, .05, 6], siseo: [-2, 2.5, 1.2, 1, .05, 6], grito_e: [4, 3, .8, 1, .05, 9], quejido_e: [0, 3, 1, 1, .05, 7],
   escudo: [3, 3, .8, 0, .04, 8], tajo: [-6, 3, 1, 0, .06, 4], carne: [2, 3, .9, 0, .05, 7], herida: [0, 3, .8, 0, .03, 9], muere: [0, 3, .7, 0, .02, 10], cae: [-3, 3, 1, 0, .05, 5],
-  coge: [-10, 2, 1, 0, .06, 3], suelta: [-4, 2, 1, 0, .06, 3], lena: [-3, 3, 1, 0, .05, 5], arena_fuego: [-3, 3, .9, 0, .05, 7], tizon: [-9, 2.5, 1, 0, .08, 3], apaga: [-2, 3, .8, 0, .02, 8], latido: [-11, 2, 1, 0, .03, 6]
+  coge: [-10, 2, 1, 0, .06, 3], suelta: [-4, 2, 1, 0, .06, 3], lena: [-3, 3, 1, 0, .05, 5], arena_fuego: [-3, 3, .9, 0, .05, 7], tizon: [-9, 2.5, 1, 0, .08, 3], apaga: [-2, 3, .8, 0, .02, 8], latido: [-11, 2, 1, 0, .03, 6], ola: [6, 8, .5, 0, .03, 9]
 };
 export async function sonido({ lee = async f => (await fetch('datos/' + f)).arrayBuffer(), ctx } = {}) {
   ctx ||= new AudioContext({ latencyHint: 'balanced' }); const fuera = !!ctx.startRendering; // «fuera»: se está grabando, no jugando
