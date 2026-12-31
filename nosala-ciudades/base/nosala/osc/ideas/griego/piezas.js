@@ -4,8 +4,9 @@ const {semilla,rn,az,pr,elige,ru,cl,lp,ss,CO,D,saco,nada,pon,bloque,piedra,silla
 export const HOLLIN=[.16,.14,.135];
 // ── muro de casa ── zócalo de mampostería, adobe encima y restos de estuco. x de 0 a L, centrado en z=0. hu: huecos {a,b,y0,y1,p(uerta)}
 const pared=(G,T,L,{top,g=.5,soc=.9,hu=[],enl=.35,enlB,co=CO.ado,coS=CO.gris,e=.5,obra=0,q='',liso=0,fr=0,cae=1}={})=>{const X=[0,L,...hu.flatMap(h=>[h.a,h.b])].sort((a,b)=>a-b),eB=enlB??enl,sM=rn(),val=(f,x,y)=>typeof f==='function'?f(x,y):f;
- const tro=(a,b,y0,t,q)=>{if(b-a<.05)return;const alto=max(...[0,.25,.5,.75,1].map(k=>t(lp(a,b,k))));if(alto<y0+.1)return;const so=x=>min(t(x),soc+.03*ru(x*2,3)),hay=alto>soc+.12;if(y0<soc){if(obra===1)sillares(G,T,a,b,max(y0,-.02),so,0,g+.04,{hil:.45,largo:1.1,co:CO.cal,bis:.018});else if(obra===2){poligonal(G,T,a,b,max(y0,-.05),so,0,g+.04,{t:.55});if(!D.lejos)masa(G,T,a+.05,b-.05,max(y0,-.05),x=>so(x)-.16,0,g-.05,{m:MAM,co:coS,e:2.5,ab:.01,q})}else rompe(G,T,a,b,y0,x=>t(x)<soc?t(x):soc,0,g+.05,{m:MAM,co:coS,pa:.38,hi:.15,q,ab:.045,suelta:0,enl:(x,y)=>val(enl,x,y)*.66,enlB:(x,y)=>val(eB,x,y)*.8})}
-  if(hay)rompe(G,T,a,b,max(y0,soc-.02),t,0,g-.04,{m:ADO,co,q,ab:.05,s:sM,enl,enlB:eB,liso})};
+ const socM=obra===1?max(soc,1.95):obra===2?max(soc,1.75):min(soc,.72);
+ const tro=(a,b,y0,t,q)=>{if(b-a<.05)return;const alto=max(...[0,.25,.5,.75,1].map(k=>t(lp(a,b,k))));if(alto<y0+.1)return;const so=x=>min(t(x),socM+.03*ru(x*2,3)),hay=alto>socM+.12;if(y0<socM){if(obra===1)sillares(G,T,a,b,max(y0,-.02),so,0,g+.04,{hil:.48,largo:1.15,co:CO.calc,bis:.022});else if(obra===2){poligonal(G,T,a,b,max(y0,-.05),so,0,g+.05,{t:.68,co:CO.cal});if(!D.lejos)masa(G,T,a+.05,b-.05,max(y0,-.05),x=>so(x)-.16,0,g-.05,{m:MAM,co:coS,e:2.5,ab:.01,q})}else rompe(G,T,a,b,y0,x=>t(x)<socM?t(x):socM,0,g+.05,{m:MAM,co:coS,pa:.42,hi:.15,q,ab:.045,suelta:0,enl:(x,y)=>val(enl,x,y)*.55,enlB:(x,y)=>val(eB,x,y)*.7})}
+  if(hay)rompe(G,T,a,b,max(y0,socM-.02),t,0,g-.04,{m:ADO,co,q,ab:.05,s:sM,enl:obra===1?(x,y)=>val(enl,x,y)*.45:enl,enlB:eB,liso})};
  for(let i=0;i<X.length-1;i++){const a=X[i],b=X[i+1],c=(a+b)/2,h=hu.find(h=>c>h.a&&c<h.b),en_=h=>h&&min(top(h.a-.15),top(h.b+.15))>h.y1+.05;if(!h){tro(a,b,-.5,top,(en_(hu.find(h=>h.b===a))?'i':'')+(en_(hu.find(h=>h.a===b))?'d':''));continue}
   if(h.y0>0)tro(a,b,-.5,x=>min(top(x),h.y0),'id');const vivo=min(top(a-.15),top(b+.15))>h.y1+.05;if(vivo)tro(a,b,h.y1+.24,top,'id');
   // umbral, jambas y dintel de piedra
@@ -14,8 +15,8 @@ const pared=(G,T,L,{top,g=.5,soc=.9,hu=[],enl=.35,enlB,co=CO.ado,coS=CO.gris,e=.
   if(vivo||h.fr)bloque(G,T,c,h.y1+.12,0,(b-a)/2+.30,.125,g/2+(h.fr?.11:.045),{co:h.fr?CO.mar:CO.cal,bis:.025,mella:.25});
   // puerta principal: cornisa y frontón pequeño
   if(h.fr){bloque(G,T,c,h.y1+.31,.05,(b-a)/2+.42,.06,g/2+.18,{co:CO.mar,bis:.02});fronton(G,pon(T,c,0,.10),b-a+.84,h.y1+.37,{pen:.28,g:g+.12,roto:h.fr===2?1:0,palma:0})}}
- // donde más falta, más hay al pie
- if(cae&&!liso){let xm=0,m=1e9,M_=0;for(let i=1;i<12;i++){const x=L*i/12,y=top(x);if(hu.some(h=>h.p&&x>h.a-.6&&x<h.b+.6))continue;if(y<m){m=y;xm=x}M_=max(M_,y)}const f=M_-m;if(f>.6)for(const sg of[1,-1])derrumbe(G,sg>0?T:pon(T,2*xm,0,0,PI),xm,.45,min(L*.4,.8+f*.42),.75+f*.16,.22+f*.24,4+f*3)}};
+ // donde más falta, su montón redondo de barro y cascote al pie
+ if(cae&&!liso){let xm=0,m=1e9,M_=0;for(let i=1;i<12;i++){const x=L*i/12,y=top(x);if(hu.some(h=>h.p&&x>h.a-.6&&x<h.b+.6))continue;if(y<m){m=y;xm=x}M_=max(M_,y)}const f=M_-m;if(f>.55)for(const sg of[1,-1])derrumbe(G,sg>0?T:pon(T,2*xm,0,0,PI),xm,.48,min(L*.44,.95+f*.45),.82+f*.20,.26+f*.26,3+round(f*2.5))}};
 /** tejado a un agua que baja hacia +z desde la cumbrera (origen). hay(i,j) dice qué tejas quedan */
 const tejado=(G,T,w,l,pen,hay=()=>1,{vigas=1,corta=0}={})=>{const n=round(w/.5),m=round(l/.8),R=pon(T,0,0,0,0,pen,0);for(let j=0;j<m;j++)for(let i=0;i<n;i++){if(!hay(i/n,j/m,i,j))continue;const s=pr(.12);teja(G,pon(R,-w/2+.25+i*.5+az(-.012,.012),.10+j*.006,.4+j*.8+az(-.03,.03)+(s?az(.1,.25):0),az(-.025,.025)+(s?az(-.12,.12):0),.035),.5,.9)}
  if(vigas)for(let x=-w/2+.25;x<w/2;x+=.95)if(pr(.92)){let c=pr(.75)?l+.25:l*az(.4,.8);if(corta&&x>w/2-1)c=l*.12;palo(G,R,[x,.0,-.1],[x+az(-.05,.05),-.03,c],.075,.07,CO.mad,D.lejos?4:5)}if(vigas)for(const z of[l*.05,l*.5,l*.95])palo(G,R,[-w/2,-.10,z],[w/2,-.12,z],.07,.07,CO.mad,4)};
@@ -189,10 +190,26 @@ P.fuente={f:G=>{const w=5.0,d=2.9;for(let s=0;s<2;s++)for(let x=-w/2-.3+s*.15;x<
  for(const x of[-.85,.85]){bloque(G,nada,x,.27,d/2-.05,.30,.08,.30,{co:CO.calc});col(G,pon(nada,x,.34,d/2-.05),99,{rb:.225,rt:.185,H:2.75,n:4,k:.85,estr:16})}
  for(const s of[-1,1])for(let y=.2,f=0;y<3.05;f++){const k=min(3.08-y,.58);bloque(G,nada,s*(w/2-.20),y+k/2,d/2-.05,.25+(f%2)*.02,k/2-.004,.25,{co:CO.cal,bis:.025,mella:.2});y+=k}
  const E=pon(nada,0,3.09,d/2-.05,0,0,0,.72);entabla(G,E,-w/2/.72-.05,0,0,{});entabla(G,E,0,w/2/.72+.05,0,{});fronton(G,pon(nada,0,0,d/2+.0),w+.35,3.09+.82,{pen:.25,g:.5,roto:1});cascote(G,nada,9,.6,2.9,d/2+.5,d/2+1.7,()=>0,{sill:.6,tejas:.2});torno(G,pon(nada,-1.9,.20,d/2+.15),pitos.map(([a,b])=>[a*.55,b*.55]),12,{m:EST,co:CO.teja,enl:.001})}};
-// el pozo alto, tumbado: tubo a lo largo de z. hol: agujero por arriba [z0,z1]
-const tubo=(G,L,hol)=>{const R=2.15,n=12,H0=.5,N=round(L/H0),Y=R-.42;for(let f=0;f<N;f++){const z=-L/2+(f+.5)*H0,bo=min(f,N-1-f);for(let i=0;i<n;i++){const a=(i+(f%2)*.5)/n*2*PI,al=sin(a);if(bo===0&&pr(al>.2?.6:.12))continue;if(bo===1&&al>.55&&pr(.45))continue;if(hol&&al>.62&&z>hol[0]+az(-.4,.4)&&z<hol[1]+az(-.4,.4))continue;bloque(G,pon(nada,cos(a)*(R-.24),Y+sin(a)*(R-.24),z,0,0,a-PI/2),0,az(-.02,.02),0,PI*R/n-.012,.26,.246,{co:CO.cal,bis:.03,mella:.18,k:.2})}}
- // por dentro, oscuro y seguido
- const ho=hol?hol:[9,9];for(const[a,b]of hol?[[-L/2+.7,ho[0]-.3],[ho[1]+.3,L/2-.7]]:[[-L/2+.7,L/2-.7]])if(b>a)torno(G,pon(nada,0,Y,a,0,PI/2),[[1.67,0],[1.67,b-a]],16,{co:[.12,.112,.115]});
- monton(G,nada,1.9,0,1.3,L*.46,.55);monton(G,nada,-1.9,0,1.3,L*.46,.5);if(hol){const c=(hol[0]+hol[1])/2;monton(G,nada,0,c,1.4,1.6,1.1);cascote(G,nada,14,-1.2,1.2,hol[0],hol[1],()=>.75,{sill:.6,tejas:0})}};
+// el pozo alto, tumbado: tubo de piedra entero y seguido (sin escamas ni luz entre juntas). hol: rotura arriba [z0,z1]
+const tubo=(G,L,hol)=>{const R=2.14,Ri=1.68,Y=R-.44,seg=D.lejos?14:26;
+ // tramo cerrado de tubo de piedra con juntas suaves labradas (perfil entero de boca a boca: cero luz entre piedras)
+ const tramo=(za,zb)=>{if(zb-za<.25)return;const pe=[[Ri,0],[R-.04,0],[R,.04]];const n=max(2,round((zb-za)/.55));
+  for(let i=1;i<n;i++){const z=(zb-za)*i/n;pe.push([R,z-.02],[R-.022,z],[R,z+.02])}
+  pe.push([R,zb-za-.04],[R-.04,zb-za],[Ri,zb-za]);
+  torno(G,pon(nada,0,Y,za,0,PI/2),pe,seg,{m:PIE,co:CO.cal,s:.42,duro:1});
+  torno(G,pon(nada,0,Y,za,0,PI/2),[[Ri,zb-za],[Ri,0]],max(10,round(seg*.75)),{m:PIE,co:[.11,.105,.11],s:.3,duro:1});
+ };
+ if(hol){
+  tramo(-L/2,hol[0]);
+  tramo(hol[1],L/2);
+  // fondo del tubo bajo la brecha: media caña continua, sin huecos por abajo
+  const bw=hol[1]-hol[0],peB=[[Ri,0],[R,0],[R,bw],[Ri,bw]];
+  torno(G,pon(nada,0,Y,hol[0],0,PI/2,PI*.92),peB,max(10,round(seg*.6)),{m:PIE,co:CO.cal,s:.55,duro:1,arco:PI*1.16});
+ }else{
+  tramo(-L/2,L/2);
+ }
+ // bocas algo melladas con sillares ajustados al filo (sin escamas a lo largo del cañón)
+ if(!D.lejos)for(const z0 of[-L/2+.18,L/2-.18])for(let i=0;i<6;i++){const a=.3+i*1.04;bloque(G,pon(nada,cos(a)*(R-.18),Y+sin(a)*(R-.18),z0,0,0,a-PI/2),0,0,0,.38,.18,.18,{co:CO.calc,bis:.025,mella:.25,k:.14})}
+ monton(G,nada,1.95,0,1.35,L*.48,.58);monton(G,nada,-1.95,0,1.35,L*.48,.54);if(hol){const c=(hol[0]+hol[1])/2;monton(G,nada,0,c,1.45,1.65,1.05);cascote(G,nada,12,-1.2,1.2,hol[0],hol[1],()=>.72,{sill:.65,tejas:0})}};
 P.tubo_a={f:G=>tubo(G,9)};P.tubo_b={f:G=>tubo(G,8,[-.6,1.7])};P.tubo_c={f:G=>tubo(G,3.5)};
 P.roca={f:G=>{for(let i=0;i<7;i++){const k=az(.5,1.25);piedra(G,pon(nada,az(-1.6,1.6),k*.12,az(-.9,.9),az(6.3),az(-.4,.4),az(-.4,.4)),0,0,0,k*az(1,1.5),k*az(.6,.9),k,{co:CO.cal})}}};

@@ -5,8 +5,8 @@ export const S=(u,v)=>{const[x,z]=xz(u,v);return F.suelo(x,z,crudo(x,z))},S0=(u,
 export const L=[];
 /** n en (u,v), mirando hacia (du,dv); o: y absoluto, dy, e, vx, vz, t color */
 export const P=(n,u,v,du=1,dv=0,o={})=>{const[x,z]=xz(u,v),w=[du*F.A[0]+dv*F.B[0],du*F.A[1]+dv*F.B[1]],q={n,x,z,y:(o.y??S(u,v))+(o.dy||0),g:atan2(w[0],w[1]),e:o.e||1,ey:o.ey||1,vx:o.vx||0,vz:o.vz||0,t:o.t||[.5,.42,.33],s:rn(),k:o.k||0};L.push(q);return q};
-// el color de cada barrio: solo en lo que queda de enlucido
-export const BARRIO={Puerto:[[.64,.45,.20],[.60,.47,.27]],Tintoreros:[[.150,.285,.40],[.20,.33,.40]],Alfareros:[[.57,.315,.215],[.60,.40,.29]],Cima:[[.70,.65,.54],[.36,.43,.36]]};
+// el color de cada barrio: solo en lo que queda de enlucido (sin naranja estridente)
+export const BARRIO={Puerto:[[.58,.44,.25],[.55,.45,.30]],Tintoreros:[[.150,.285,.40],[.20,.33,.40]],Alfareros:[[.50,.335,.24],[.54,.39,.29]],Cima:[[.70,.65,.54],[.38,.44,.37]]};
 const tinta=(b)=>{const q=BARRIO[b],r=rn(),c=r<.22?[.68,.62,.51]:q[r<.72?0:1],k=az(.9,1.1);return c.map(v=>v*k)};
 const gi=(a)=>[cos(a),sin(a)];
 // ── EL TAJO ── cinco siglos: el color es estuco viejo, el de los cuartos por dentro
@@ -53,17 +53,24 @@ export const PARRAS=[];for(const Q of F.VI){for(let i=0;i<4;i++)muro(Q[i],Q[(i+1
  // hileras a cordel: diez por parcela. Falta una cepa de cada siete y de vez en cuando un trozo entero
  for(let i=0;i<F.NF;i++)for(let j=0;j<nb;j++){const[u,v]=f((i+.5+az(-.025,.025))/F.NF,(j+.6+az(-.10,.10))/nb),h=ru2(u*.17+3,v*.17);if(pr(.10)||h>.33)continue;const x=h>.22||pr(.07),n=x?'vid_seca':pr(.4)?'vid_a':'vid_b';P(n,u,v,...gi(az(6.3)),{e:az(.92,1.2)});if(!x)PARRAS.push([u,v,az(.52,.72)])}}
 P('lagar',83.5,49,-.4,-1);P('colmenas',97,57.5,.6,-1);P('era',98,33,1,.3);P('torre_labranza',52,69,.8,.3,{e:1});
-// ── LA CIUDAD DE ALREDEDOR ── los 208 puestos del boceto, con casas griegas
-const ANCHO={casa_rasa_a:7.4,casa_rasa_b:5.6,casa_rasa_c:6.6,casa_media_a:7.2,casa_media_b:5.4,casa_media_c:6.8,casa_media_d:6.2,casa_tejada:7.6,casa_columnas:7.4,casa_portal:7.0,casa_entera:5.6,torre_casa:4.8,patio_en_pie:13,patio_medio:13},RAS=['casa_rasa_a','casa_rasa_b','casa_rasa_c'],MED=['casa_media_a','casa_media_b','casa_media_c','casa_media_d'];
-export const mete=CASAS=>{semilla(4);let q=0,ant='';for(const c of CASAS){const[u,v]=uv(c.x,c.z);if(u>50&&v>-26&&v<34||F.plaza2(u,v)<3&&F.hueco(u,v)>0||F.enVina(u,v)||H(u-52,v-69)<7||u>54&&v>34)continue;const gr=max(c.w,c.d);let n;for(let i=0;i<4;i++){const r=rn();n=c.t==='torre'?'torre_casa':c.r===2?elige(RAS):c.r===1?(r<.5?elige(RAS):r<.88?elige(MED):'casa_portal'):gr>10?(r<.5?'patio_en_pie':'patio_medio'):r<.26?'casa_tejada':r<.42?'casa_columnas':r<.56?'casa_entera':r<.68?'casa_portal':elige(MED);if(n!==ant)break}ant=n;
+// ── LA CIUDAD DE ALREDEDOR ── los 208 puestos del boceto, distinguiendo cada barrio por su fábrica (poligonal, sillar, adobe)
+const ANCHO={casa_rasa_a:7.4,casa_rasa_b:5.6,casa_rasa_c:6.6,casa_media_a:7.2,casa_media_b:5.4,casa_media_c:6.8,casa_media_d:6.2,casa_tejada:7.6,casa_columnas:7.4,casa_portal:7.0,casa_entera:5.6,torre_casa:4.8,patio_en_pie:13,patio_medio:13};
+const OBRA={
+ Puerto:{r2:['casa_rasa_b'],r1:['casa_rasa_b','casa_media_c','casa_portal'],r0:['casa_portal','casa_media_c','casa_media_c','casa_tejada']},
+ Cima:{r2:['casa_rasa_c'],r1:['casa_rasa_c','casa_media_b','casa_columnas'],r0:['casa_entera','casa_columnas','casa_media_b','casa_entera']},
+ Alfareros:{r2:['casa_rasa_a'],r1:['casa_rasa_a','casa_media_a','casa_media_d'],r0:['casa_tejada','casa_media_a','casa_media_d','casa_tejada']},
+ Tintoreros:{r2:['casa_rasa_a','casa_rasa_b'],r1:['casa_media_a','casa_media_d','casa_media_c'],r0:['casa_tejada','casa_portal','casa_media_d','casa_media_a']}
+};
+export const mete=CASAS=>{semilla(4);let q=0,ant='';for(const c of CASAS){const[u,v]=uv(c.x,c.z);if(u>50&&v>-26&&v<34||F.plaza2(u,v)<3&&F.hueco(u,v)>0||F.enVina(u,v)||H(u-52,v-69)<7||u>54&&v>34)continue;const gr=max(c.w,c.d),ob=OBRA[c.b]||OBRA.Alfareros;let n;for(let i=0;i<4;i++){const r=rn();n=c.t==='torre'?'torre_casa':c.r===2?elige(ob.r2):c.r===1?elige(ob.r1):gr>10?(r<.5?'patio_en_pie':'patio_medio'):elige(ob.r0);if(n!==ant)break}ant=n;
   const w=ANCHO[n],e=cl(c.w/w,.74,1.12);const E=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>{const X=a*c.w/2,Z=b*c.d/2;const k=uv(c.x+X*cos(c.g)+Z*sin(c.g),c.z-X*sin(c.g)+Z*cos(c.g));return S0(...k)}),lo=min(...E),W=[sin(c.g),cos(c.g)],D=[W[0]*F.A[0]+W[1]*F.A[1],W[0]*F.B[0]+W[1]*F.B[1]];
   P(n,u,v,D[0],D[1],{y:c.y,e,k:2,t:tinta(c.b)});if(c.y-lo>.7){const k=max(c.w/8.2,c.d/7.2,e*w/8.4),al=c.y-lo+.6,t=al>3.4;P(t?'bancal_alto':'bancal',u,v,D[0],D[1],{y:c.y,e:k,ey:al/(t?5.6:2.6)/k})}q++}return q};
-/** las cuestas del monte entre casa y casa: muros de contención, piedra y matas donde no hay casa. Así no queda ladera pelada */
+/** las cuestas del monte entre casa y casa: muros de contención, piedra y matas donde no hay casa. Refuerzo en la cuesta izquierda */
 export const MATAS=[];
 export const cuestas=CASAS=>{semilla(77);const libre=(u,v,m)=>{const[x,z]=xz(u,v);return CASAS.every(c=>{const X=x-c.x,Z=z-c.z,a=X*cos(c.g)-Z*sin(c.g),b=X*sin(c.g)+Z*cos(c.g);return abs(a)>c.w/2+m||abs(b)>c.d/2+m})},T=[];let n=0;
- for(let i=0;i<9000;i++){const u=az(-95,62),v=az(-88,80),r=H(u,v);if(r>92||F.hueco(u,v)>-7||F.plaza2(u,v)<4||F.enVina(u,v)||u>50&&v>-26)continue;const g=[S(u+1.2,v)-S(u-1.2,v),S(u,v+1.2)-S(u,v-1.2)].map(k=>k/2.4),l=H(...g);if(l<.34)continue;const d=[-g[0]/l,-g[1]/l],y=S(u,v);
-  if(T.every(t=>H(t[0]-u,t[1]-v)>4.9)&&libre(u,v,1.3)&&l<1.5){const q=[-2.4,2.4].map(k=>[u-d[1]*k,v+d[0]*k]);if(q.every(p=>abs(S(...p)-y)<.95&&libre(...p,.5))){T.push([u,v]);n++;P(pr(.3)?'terraza_rota':'terraza',u,v,d[0],d[1],{y:y-.45,e:az(.85,1.1)});for(let k=0;k<4;k++){const a=az(-3,3);MATAS.push([u-d[1]*a-d[0]*az(.6,1.6),v+d[0]*a-d[1]*az(.6,1.6),az(.35,.8)])}continue}}
-  if(l>.45&&libre(u,v,.5)){if(pr(.055))P('roca',u,v,...gi(az(6.3)),{dy:-.12,e:az(.6,1.15),vx:0});if(pr(.42))MATAS.push([u,v,az(.3,.85)])}}
+ for(let i=0;i<11500;i++){const u=az(-95,62),v=az(-88,82),r=H(u,v),iz=v>22&&u>-18&&u<58;if(r>(iz?94:92)||F.hueco(u,v)>(iz?-4.2:-7)||F.plaza2(u,v)<4||F.enVina(u,v)||(u>50&&v>-26&&v<24)||(u>44&&v<-12))continue;const g=[S(u+1.2,v)-S(u-1.2,v),S(u,v+1.2)-S(u,v-1.2)].map(k=>k/2.4),l=H(...g);if(l<(iz?.24:.34))continue;const d=[-g[0]/l,-g[1]/l],y=S(u,v);
+  const sep=iz?3.9:4.9,hol=iz?.95:1.3;
+  if(T.every(t=>H(t[0]-u,t[1]-v)>sep)&&libre(u,v,hol)&&l<1.5){const q=[-2.2,2.2].map(k=>[u-d[1]*k,v+d[0]*k]);if(q.every(p=>abs(S(...p)-y)<.98&&libre(...p,.45))){T.push([u,v]);n++;P(iz&&pr(.42)?'murete_roto':pr(.32)?'terraza_rota':'terraza',u,v,d[0],d[1],{y:y-(iz?.36:.45),e:az(.85,1.1)});for(let k=0;k<(iz?5:4);k++){const a=az(-3,3);MATAS.push([u-d[1]*a-d[0]*az(.6,1.7),v+d[0]*a-d[1]*az(.6,1.7),az(.35,.85)])}continue}}
+  if(l>(iz?.28:.45)&&libre(u,v,.48)){if(pr(iz?.10:.055))P('roca',u,v,...gi(az(6.3)),{dy:-.26,e:az(.50,.95),vx:0});if(pr(iz?.65:.42))MATAS.push([u,v,az(.34,.92)])}}
  return n};
 // la casa del ojo, en el filo
 {let b=0,m=9;BO.forEach((q,i)=>{const d=abs(q[1]-3)+(q[0]>4?9:0);if(d<m){m=d;b=i}});const p=en(b,-6.6);P('ojo',p[0],p[1],1,0,{y:S0(...p)+.1})}
