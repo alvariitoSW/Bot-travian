@@ -16,6 +16,7 @@ Una escena corta en primera persona: duelo por la rendija del casco, mazazo, neg
 | `lid-caida.js` | las muertes de los dos duelos: el cuerpo, su escudo y su hierro ya caídos con su peso, la herida que se abre, la mancha y lo que suena y salta al dar en el barro |
 | `lid-brazos.js` | tus brazos y tus manos |
 | `lid-alza.js` | la mano que te levanta: el camino de tus ojos (CMU 23_01), las horas, el apretón, cómo se aparta él y lo que tira el barro |
+| `lid-mano.js` | el apretón: las dos diestras, con los dedos cerrados por contacto, y la mano en tu hombro |
 | `lid-vista.js`, `lid-ojo.js` | la cabeza; la lente, el casco y el mareo |
 | `lid-piel.js`, `lid-ropa.js`, `lid-pelo.js` | cuerpo, cara, ropa y pelo de la gente de la lucha, con sus datos `datos/lid-piel*`, `lid-ropa*` y `lid-pelo.webp`. No son los del protagonista: cada uno cambia por su lado |
 | `lid-huellas.js` | el suelo que pisas: zonas de barro, ondas y charcos, su memoria de pisadas y sangre, y las olas |
@@ -33,7 +34,7 @@ Una escena corta en primera persona: duelo por la rendija del casco, mazazo, neg
 - Al morir, el gesto grabado se acaba antes de que la espalda llegue al suelo. Lo termina `yace()` (`lid-rival.js`).
 - Los rumbos crecen hacia tu **izquierda**: `h+1` es a la izquierda, `h-1` a la derecha.
 - Un golpe con `sino:'hiere'` ya se está viendo dar: tiene que dar, aunque el otro se aparte un palmo (`filo.js`).
-- El apretón de manos (`AM`, `lid-brazos.js`) se buscó midiendo el contacto dedo a dedo. Si cambia la mano de uno de los dos, hay que medirlo otra vez.
+- El apretón (`PRENSA`, `lid-mano.js`) lo busca `node nosala/horno/lid/mano/prensa.mjs SEMILLA VUELTAS S0 S1 CH PESO '[salida]'`: cierra cada dedo con `tacto.js` hasta tocar. Si cambia la mano o la muñequera, se busca otra vez. **Se cogen por la muñeca, no más arriba**: a medio antebrazo las dos palmas chocan y los dedos solo caben abiertos en abanico (probado de 4 en 4 cm).
 - La hoja no se hunde en el cuerpo: `roza()` la lleva por encima. Con el puño muy pegado al pecho, la hoja te cruza los ojos.
 - En `ante(delante, lado, …)` el lado **positivo es tu derecha** y el negativo, tu izquierda.
 - Los dos enemigos mueren con `muere_1` (de rodillas y sobre un costado) y `muere_2` (de espaldas, una rodilla en alto). `muere_3` (de bruces) está hecha y solo sale en el banco. Las `cae_a/b/c` y sus ritmos (`RIT`) siguen para el de la maza y los del fondo.
@@ -56,7 +57,9 @@ Una escena corta en primera persona: duelo por la rendija del casco, mazazo, neg
 - `R.mira(sitio)` se queda puesto. Al cambiar de escena hay que quitarlo (`R.mira(null)`), o el cuerpo entero se tuerce hacia el sitio viejo.
 - La maza llena la vista un solo cuadro, el de antes del blanco. Depende del `.040` de `lle` (`cap-lid.js`): con más llega corta, con menos pasa de largo.
 - **La mano que te levanta va toda con un reloj, `s`, el del gesto `tiende`**: lo que hace él está en `horno/lid/escenas.py`, y tus ojos (`OJO`) y las horas (`HORA`), en `lid-alza.js`. Si cambia uno, se cambia el otro y **se vuelve a cocer**: el horno lee `OJO` para poner las dos muñecas en la recta de hombro a hombro. Su mano ya no se pega a la cámara: por eso parecía un ascensor.
-- El apretón (`AM`, `lid-brazos.js`) está medido con las muñecas cruzadas así. `suyo.gi` gira tu mano sobre su muñeca según de dónde venga tu brazo, y `R.ase` tuerce la suya hacia la tuya; `ST.tenso` estira el brazo.
+- Dos diestras que se cogen son la misma mano girada media vuelta: de la suya sale la tuya. `PM.NH` dice hacia dónde mira la palma de él. Se comprueba mirando los pulgares: tienen que quedar arriba. `PM.ase.F` se calcula en el mismo cuadro; un cuadro tarde, las manos se separan al tirar.
+- Las mangas (`mangaViva`, `lid-ropa.js`) van con el hueso del brazo. Si se cambia la malla de la túnica, se vuelve a llamar; `forro` pone el tubo de dentro y el paño que falta bajo el escote. El forro mira hacia fuera: al revés, el brillo de canto lo pinta de blanco.
+- Al coger el escudo (`sujeta`, `lid-brazos.js`) el orden es antebrazo por la abrazadera, dedos en el cordón y solo entonces sube. `coge` acaba 3,15 s después de agacharte (`cap-lid.js`): si se alarga la subida de la vista (`A.agacha`), hay que alargarlo.
 - Al enlazar dos gestos de actor, el cuerpo de debajo (`mov.js`) trae su propia inercia desde «de pie» y se suma a la mezcla (`fz`): la cabeza se hundía dos palmos. En `tiende` se quita con `c.coloca` y `c.f=g.ini`; a los demás gestos quizá les convenga lo mismo.
 - La espada se despega a 1,30 s de agacharte: `despega` (`lid-brazos.js`, contado desde que cierras el puño a 1,0) y `A.barro` (`lid-alza.js`) van a la vez.
 - Al irse, el compañero pasa por tu derecha con el escudo por fuera. Por delante te tapaba la vista y pisaba tu escudo.
