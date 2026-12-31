@@ -41,7 +41,6 @@ export function dedos(man,mun,huesos,ind=null){const h=n=>huesos.indexOf(n),EJ=i
  // lo que hace una mano cuando no hace nada: [cuánto dura, cada dedo, cuánto dobla la muñeca, cuánto gira el antebrazo], con u = segundos desde que empezó
  const bu=(t,a,b)=>t<=a||t>=b?0:sin(PI*(t-a)/(b-a))**2,RATO={
   uno:[1.1,(u,f,k)=>f===k?.42*bu(u,0,.95):f===k+1?.14*bu(u,.1,1):0],
-  ruedaat:[1.0,(u,f)=>.2*bu(u,.45,1.3)],
   rueda:[1.25,(u,f)=>f?.46*bu(u,(4-f)*.11,(4-f)*.11+.72):.16*bu(u,.35,1.1)],
   frota:[1.9,(u,f)=>{const e=ss(0,.3,u)*ss(1.9,1.5,u);return f===0?e*(.26+.16*sin(u*13.5)):f===1?e*(.30-.09*sin(u*13.5)):f===2?.20*e:0}],
   cierra:[2.1,(u,f)=>.66*ss(0,.42+.03*(4-f),u)*ss(1.55+.10*f,.72+.08*f,u),u=>5*bu(u,0,1.2)],

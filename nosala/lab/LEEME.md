@@ -14,6 +14,8 @@ Para el movimiento, deja volver hasta seis segundos atrás, señalar una parte d
 - `encargo`: el texto entero (menos de 32.000 caracteres). `corto`: lo mismo en menos de 2.500.
 - `mesa`: cuatro papeles que opinan sin verse (cuerpos, animador, jugador y quien lleva la contraria). `cierre`: el texto para la segunda vuelta, donde se leen y sacan una sola propuesta. **Primero se habla y se planea; no se toca nada hasta que quien dirige dice que sí.**
 
+**Una sala, un movimiento (`nosala/sala.html`):** se para, se toca una parte y se mueven ocho mandos (`lab/mandos.js`) viendo el cambio al lado de lo de ahora. Dentro de HERACLEA habla por `postMessage` (trato en `heraclea/taller/LEEME.md`). Los límites se prueban con `node test/nosala-mandos.test.mjs --todo`. En archivos sueltos: `empaqueta.mjs … sala`.
+
 **Dentro de otra página:** `laboratorio.html?dentro=heraclea&gesto=correr&t=1.5` en un `iframe`. Al guardar manda `postMessage({tipo:'nosala-nota',version:1,nota})`; `nota.foto` es un JPG en data URL de menos de 300 KB. La página de fuera comprueba que viene de su propio `iframe` y contesta `{tipo:'nosala-nota-recibida',id}`; si no contesta en cinco segundos, el laboratorio lo dice y deja copiar la nota.
 
 ## Para otras IA y agentes
