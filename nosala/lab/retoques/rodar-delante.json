@@ -1,0 +1,54 @@
+{
+ "movimiento": "rodar-delante",
+ "version": "2026-12-31-2",
+ "ajustes": {
+  "prisa": 80,
+  "cabeza": 0.08
+ },
+ "retoques": [
+  {
+   "clase": "mueve",
+   "parte": "cadera",
+   "t": 0.41,
+   "d": [
+    0,
+    -10,
+    4
+   ],
+   "antes": 0.18,
+   "despues": 0.22,
+   "cuanto": 1
+  },
+  {
+   "clase": "mueve",
+   "parte": "pecho",
+   "t": 0.41,
+   "d": [
+    0,
+    -6,
+    8
+   ],
+   "antes": 0.16,
+   "despues": 0.2,
+   "cuanto": 1
+  },
+  {
+   "clase": "apoya",
+   "parte": "mano.L",
+   "desde": 0.45,
+   "hasta": 0.58,
+   "antes": 0.1,
+   "despues": 0.06,
+   "cuanto": 1
+  },
+  {
+   "clase": "apoya",
+   "parte": "mano.R",
+   "desde": 0.45,
+   "hasta": 0.58,
+   "antes": 0.1,
+   "despues": 0.06,
+   "cuanto": 1
+  }
+ ]
+}
