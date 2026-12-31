@@ -15,7 +15,7 @@ Se anda por la ciudad con el dedo, se toca lo que falla y sale un aviso con las 
 
 **Avisos** (los de los visores de movimientos): manda `taller-mandos` al abrir y `taller-senal` al señalar, con `movimiento:"monte-partido"`, `parte`, `cuerpo` (sitio, pieza y punto en texto), `foto`, y además `x, y, z, pieza, camara`. Recibe `taller-ver` con esa `camara` (y `x, y, z`) para volver al mismo punto, `taller-quitar` y `taller-pausa`.
 
-**Dentro de un panel bajo** (El taller): los botones encogen, lo señalado se centra solo y `taller-mandos` y `taller-senal` llevan `titulo`. Recibe también `taller-senala`, que enciende «Señalar». La primera versión de `sitio.json` es la que se abre.
+**Dentro de un panel bajo** (El taller): los botones encogen, lo señalado se centra solo y `taller-mandos` y `taller-senal` llevan `titulo`. Recibe también `taller-senala`, que enciende «Señalar». La primera versión de `sitio.json` es la que se abre. Para enseñar un trozo nuevo: en `VER`, `nodos` son los puntos refotografiados, `ciudad` su carpeta y `empedrado` los puntos seguidos cuyo suelo es una sola obra (así «Señalar» lo nombra); y `EMPIEZA='{"nodo":4,"yaw":2.25,"version":"suelo"}'` abre el paseo encima de lo nuevo.
 
 **Pruebas.** Panel bajo: `DIR=. PAG=/marco-bajo.html node prueba.cjs ./prueba-bajo.cjs`. `node prueba.cjs ./prueba-andar.cjs` (con dos versiones puestas) y `DIR=. PAG=/marco.html node prueba.cjs ./prueba-marco.cjs`.
 
