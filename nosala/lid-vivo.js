@@ -34,14 +34,65 @@ const GESTOS={
  asoma:[.90,(W,u,k,s)=>{const w=env(u,.26,.64)*k;W[1]+=.030*w;W[27]-=.12*w;W[19]-=.10*w;W[28]+=.09*s*w;W[6]+=.10*s*w;W[22]-=.34*w}]};
 /** un muelle crítico hacia x: o=[sitio, velocidad] */
 const va=(o,x,w,dt)=>{const e=exp(-w*dt),a=o[0]-x,b=(o[1]+w*a)*dt;o[0]=x+(a+b)*e;o[1]=(o[1]-w*b)*e;return o[0]};
+/** El pie que vuela descarga un lado. La cadera se adelanta y el otro
+ * hombro la compensa. Cada eslabón recibe el movimiento del anterior.
+ * La segunda señal suma la respiración y el peso al bajar el pie. */
+function enGuardia(){
+ const giro=new Float32Array(4),alto=new Float32Array(4);
+ let carga=0,bronce=0,lado=0;
+ function sigue(a,x,dt){
+  // Cuatro retardos en segundos, independientes del ritmo de dibujo.
+  for(let i=0;i<4;i++){
+   a[i]+=(x-a[i])*(1-exp(-dt/(.044+.012*i)));
+   x=a[i];
+  }
+ }
+ return {
+  limpia(){giro.fill(0);alto.fill(0);carga=bronce=lado=0},
+  paso(dt,W,I,P,aire,giroActor,activo,ataque){
+   carga=cl(carga+dt*(activo?5:-9));
+   // Al armar el golpe cede enseguida. Nada añadido al contacto.
+   const k=ss(0,1,carga)*(ataque?ss(.10,.28,ataque.golpe-ataque.t):1);
+   const iz=cl(P.L.y/.085),de=cl(P.R.y/.085),paso=iz-de;
+   sigue(giro,paso-1.2*giroActor,dt);
+   sigue(alto,.72*aire+.76*(iz+de),dt);
+   const peso=1-exp(-dt/.145);
+   bronce+=(alto[1]-bronce)*peso;
+   lado+=(giro[1]-lado)*peso;
+   if(!k)return;
+   W[I.hg]-=.065*paso*k;
+   W[I.cg]+=.14*giro[0]*k;
+   W[I.cl]+=.036*giro[0]*k;
+   W[I.ho]+=.14*alto[0]*k;
+   // El codo guía el plano del brazo. El puño sigue después, sin
+   // cambiar la distancia de combate ni marcar una falsa estocada.
+   W[I.px]-=.13*giro[1]*k;
+   W[I.py]+=.12*alto[1]*k;
+   W[I.pz]+=.14*giro[1]*k;
+   W[I.mx]+=.034*giro[2]*k;
+   W[I.my]+=.043*alto[2]*k;
+   W[I.mz]+=.071*giro[2]*k;
+   W[I.dx]+=.175*giro[3]*k;
+   W[I.dy]+=.12*alto[3]*k;
+   W[I.dz]-=.10*alto[3]*k;
+   // La correa tira hacia abajo cuando sube el hombro. El borde lo
+   // alcanza después y tarda más en volver que la punta de la espada.
+   W[I.uz]-=.115*lado*k;
+   W[I.fy]+=(.12*bronce-.055*alto[0]-.065)*k;
+   W[I.ny]+=(.105*bronce-.05)*k;
+   W[I.nx]-=.075*lado*k;
+  }
+ }
+}
 export function vivo(genio='pesado'){const g=GENIO[genio]||GENIO.pesado,o=new Float32Array(NC),A={d:null,t:0},B={d:null,t:0},peso=[0,0],atr=[0,0],pie={L:[0,0,0],R:[0,0,0]},cola=[],F_=NC;let vel=0,hay=false,uP=0,w=0,M0=[0,0,0,0,0,0],su=[0,0],lleva=new Float32Array(32),resto=new Float32Array(32),mz=1,dur=0,al=az()*6,esf=0,pel=0,toc=0,tocL=1,ges=null,gT=en(.2,.9),pT=en(.2,.6),pL=null,pE=0,ult='',juT=0,guA=0,acA=null,kP=.45,tuv=9,pas=false,rec=false,d0=null,rev=0;
+ const guardia=enGuardia();
  const saca=(X,i)=>{const{d}=X,x=cl(X.t*HZ,0,d.n-1.001),j=floor(x),u=x-j,v=d.v,p=(max(0,j-1))*NC+i,a=j*NC+i,b=a+NC,q=min(d.n-1,j+2)*NC+i,m0=(v[b]-v[p])*.5,m1=(v[q]-v[a])*.5,u2=u*u,u3=u2*u;return(2*u3-3*u2+1)*v[a]+(u3-2*u2+u)*m0+(-2*u3+3*u2)*v[b]+(u3-u2)*m1};
  const otro=()=>{B.d=A.d;B.t=A.t;mz=B.d?0:1;const L=datos(),q=az()<g.p?'p':'n',C=L.filter(x=>x.q===q&&x!==(q==='n'?A.d:null)),d=C[az()*C.length|0]||L[0],T=d.n/HZ;dur=min(T-.15,en(1.5,3.4));A.d=d;A.t=az()*max(0,T-dur-.1);dur*=.98};
  const luego=(t,i)=>cola.push({t,i});
  const V={/** cuánto le falta el aire, de 0 a 1 */cansa:.2,/** dónde va de su respiración: −1 vacío, 1 lleno */aire:0,/** suelta el aire en este cuadro */sopla:false,/** acaba de dar en su propio escudo */son:false,genio,/** lo que cada pie se aparta de su sitio: [x, z, giro] */pie,vuelo:new Float32Array(6),get gesto(){return ges?.n||''},
   /** además de limpia(): olvida también sus manías y sus relojes. Con el azar fijado, dos grabaciones salen iguales */
   cero(){V.limpia();A.d=B.d=null;A.t=B.t=0;mz=1;dur=0;al=1;uP=vel=0;tocL=1;gT=.5;pT=.4;pE=juT=guA=0;ult='';acA=null;kP=.45;pas=rec=false;rev=0;o.fill(0);V.pr=null;V.cansa=.2;V.aire=0},
-  limpia(){w=esf=toc=0;hay=false;resto.fill(0);lleva.fill(0);su[0]=su[1]=0;cola.length=0;ges=null;pL=null;for(const l of['L','R'])pie[l].fill(0);peso[0]=peso[1]=atr[0]=atr[1]=0;V.vuelo.fill(0);d0=null;pel=0;tuv=9},
+  limpia(){guardia.limpia();w=esf=toc=0;hay=false;resto.fill(0);lleva.fill(0);su[0]=su[1]=0;cola.length=0;ges=null;pL=null;for(const l of['L','R'])pie[l].fill(0);peso[0]=peso[1]=atr[0]=atr[1]=0;V.vuelo.fill(0);d0=null;pel=0;tuv=9},
   /** lo que le pasa. El tronco se lo lleva primero; la cabeza llega después y los brazos los últimos */
   suceso(q,zona){if(q.t==='avisa'){ges=null;kP=.45;tuv=9;pas=rec=false}
    else if(q.t==='hiere'){toc=1;tocL=/reves|punta|piernar/.test(q.va||'')?1:-1;esf=min(1,esf+.35);ges=null;gT=en(.5,.9);const l=tocL;luego(.055,{cr:-1.6*l,ca:1.7});luego(.10,{my:-1.5,mz:-1.2,dx:-2.2*l,dy:-2.6,uy:1.0,fy:-2.2,fz:-1.2});luego(.17,{cl:.9*l,ca:-1.1,ho:2.2});if(zona==='pierna'){luego(.03,{hy:-1.1,hl:1.0});luego(.22,{hx:-.5,cl:1.0})}pL={l:'R',t:.03,x:-.02,z:-.10,g:0};pT=.42}
@@ -83,7 +134,8 @@ export function vivo(genio='pesado'){const g=GENIO[genio]||GENIO.pesado,o=new Fl
    const P=D.PIE;if(pL){if((pL.t-=dt)<=0&&!P.L.s&&!P.R.s){const z=pie[pL.l];z[0]=pL.x;z[1]=pL.z;z[2]=pL.g;D.pide=pL.l;if(++pE>4){pL=null;pE=0}}if(pL&&P[pL.l].s){if(pL.gol)V.pisa=true;pL=null;pE=0;D.pide=null}}
    else if((libre||c.calma)&&v<.45&&(pT-=dt)<=0){const l=az()<.12?(D.ult==='L'?'L':'R'):D.ult==='L'?'R':'L';pL={l,t:.13,x:en(-.045,.05),z:en(-.075,.085),g:en(-.12,.12)};pT=en(...g.paso)}
    if(v>.6)for(const l of['L','R'])for(let i=0;i<3;i++)pie[l][i]*=exp(-dt*3);
-   const px=va(peso,P.L.s||pL?.l==='L'?-.050:P.R.s||pL?.l==='R'?.050:0,13,dt)*(1-.7*an),pz=va(atr,P.L.s?-.020:P.R.s?.022:0,11,dt)*(1-.7*an);W[0]+=px;W[2]+=pz;W[5]+=px*.55;W[8]-=px*.7;},
+   const px=va(peso,P.L.s||pL?.l==='L'?-.050:P.R.s||pL?.l==='R'?.050:0,13,dt)*(1-.7*an),pz=va(atr,P.L.s?-.020:P.R.s?.022:0,11,dt)*(1-.7*an);W[0]+=px;W[2]+=pz;W[5]+=px*.55;W[8]-=px*.7;
+   if(!c.am&&!maza)guardia.paso(dt,W,I,P,re*am_,o[3]*gg,libre,pega?TR:null);},
   /** la pierna da lo que da: si la cadera se aleja de un pie clavado más de seis palmos, frena la cadera, no resbala el pie. Y si ni así, ese pie es el siguiente en moverse */
   sujeta(W,D,Kt,dt){const c=cos(D.g),e=sin(D.g),P=D.PIE,k=exp(-dt*11),x0=W[0],z0=W[2];/* al soltarse el pie, la cadera va a su sitio: no salta */W[0]+=su[0]*k;W[2]+=su[1]*k;for(let i=0;i<3;i++)for(const l of['L','R']){const q=P[l];if(q.s)continue;const X=q.x-D.x,Z=q.z-D.z,x=(X*c-Z*e)/Kt-W[0],z=(X*e+Z*c)/Kt-W[2],n=sqrt(x*x+z*z),m=n-.54;if(m<=0)continue;const f=min(.13,m-.055*(1-exp(-m/.055)))/n;W[0]+=x*f;W[2]+=z*f;if(m>.10&&!i&&!P.L.s&&!P.R.s)D.pide=l}
    /* echándose encima a la carrera no se queda atrás por un pie: ese pie ya está saliendo */const tope=lp(.18,.09,ss(2.2,3.2,vel)),h=sqrt((W[0]-x0)**2+(W[2]-z0)**2);if(h>tope){W[0]=x0+(W[0]-x0)*tope/h;W[2]=z0+(W[2]-z0)*tope/h}su[0]=W[0]-x0;su[1]=W[2]-z0;
