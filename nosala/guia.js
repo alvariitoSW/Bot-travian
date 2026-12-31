@@ -7,11 +7,11 @@ const {hypot,min,max,abs,floor,ceil,exp,sin,PI}=Math,ss=(a,b,x)=>{x=max(0,min(1,
  *   const q=quietud(); q(dt,x,z,manda) → segundos */
 export const quietud=()=>{let t=0,X=0,Z=0;return(dt,x,z,manda=false)=>{if(manda)return t=0;t+=dt;if(t<.9){X=x;Z=z}else if(hypot(x-X,z-Z)>.25)t=0;return t}};
 export const ESPERA=2,OTRA=7,LARGO=18,DURA=4.4; // cuándo sopla, cada cuánto repite si sigues quieto, cuántos metros enseña y cuánto dura
-/** La vista busca la senda: si estás parado, no tocas la vista y la senda queda fuera, gira despacio hasta tenerla a la vista. Una vez por parada: si la tocas, es tuya y no insiste. cam = la de andar.js; cam.lleva da el arranque, la frenada y el corte */
+/** La vista busca la senda: si llevas un buen rato parado, no tocas la vista y la senda queda fuera, gira despacio hasta tenerla a la vista. Una vez por parada: si la tocas, es tuya y no insiste. cam = la de andar.js; cam.lleva da el arranque, la frenada y el corte */
 export const busca=cam=>{let gi=null,ya=false;const an=a=>Math.atan2(sin(a),Math.cos(a));return{
- /** rumbo de la senda, desde él → true si se pone a girar */empieza(b,quieto){if(!cam)return false;const d=an(b-cam.yaw);if(ya||abs(d)<VISTO||cam.toca<(cam.toca<quieto?4:1))return false;ya=true;gi=[b-Math.sign(d)*(VISTO-.1),cam.pit>.35?.25:cam.pit<-.05?.06:null];return true},
- /** en cada cuadro → lo que falta por girar, en radianes; 0 si ya está o lo ha cortado */paso(dt,quieto){if(quieto<.05){ya=false;gi=null}if(gi&&cam.lleva(gi[0],gi[1],dt,{top:1,ac:1.4}))gi=null;return gi?abs(an(gi[0]-cam.yaw)):0}}};
-const VISTO=.35; // 20°: con la senda más cerca que esto del centro, ya se ve
+ /** rumbo de la senda, desde él → true si se pone a girar */empieza(b,quieto){if(!cam)return false;const d=an(b-cam.yaw);if(ya||quieto<PERDIDO||abs(d)<VISTO||cam.toca<(cam.toca<quieto?4:1))return false;ya=true;gi=[b-Math.sign(d)*(VISTO-.1),cam.pit>.35?.25:cam.pit<-.05?.06:null];return true},
+ /** en cada cuadro → lo que falta por girar, en radianes; 0 si ya está o lo ha cortado */paso(dt,quieto){if(quieto<.05){ya=false;gi=null}if(gi&&cam.lleva(gi[0],gi[1],dt,{top:.52,ac:.8}))gi=null;return gi?abs(an(gi[0]-cam.yaw)):0}}};
+const PERDIDO=6;/* segundos parado: antes solo pasan las hojas; quien se para a mirar no quiere que le muevan la vista */const VISTO=.35; // 20°: con la senda más cerca que esto del centro, ya se ve
 /** El mapa de por dónde se anda. A trozos, para no dar tirones: avanza(ms) hace un poco; lista(meta) dice si ya sabe ir; senda(x,z) da los puntos, cada metro y medio */
 export function rumbos({caja,ocupa=()=>false,fuera=()=>false,alt=()=>0,camino=null,celda=1.25,agua=.12,cuesta=.95}){const[x0,z0,x1,z1]=caja,w=ceil((x1-x0)/celda),h=ceil((z1-z0)/celda),N=w*h,pa=new Float32Array(N),di=new Float32Array(N),cx=i=>x0+(i%w+.5)*celda,cz=i=>z0+((i/w|0)+.5)*celda;let i0=0,he=[],me=-1,ya=false;
  const V8=[[1,0,1],[-1,0,1],[0,1,1],[0,-1,1],[1,1,1.414],[-1,1,1.414],[1,-1,1.414],[-1,-1,1.414]];
