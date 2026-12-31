@@ -16,7 +16,7 @@ export const ruidosObra=(sr=24000)=>{const m=[];for(let k=0;k<2;k++){const B=new
  return{resbala:{m,n:N.resbala}}};
 export async function muestrasObra(lee,ac=new OfflineAudioContext(1,1,48000)){const[j,bin]=await Promise.all([lee('obra.json'),lee('obra.bin')]),ind=JSON.parse(new TextDecoder().decode(j)),R={},e_=ac.sampleRate/ind.r;
  // cada trozo: [dónde empieza, cuánto ocupa, muestras, colchón por delante]. El colchón es del bucle: así Opus no deja costura
- await Promise.all(Object.entries(ind.s).map(async([n,s])=>{const m=await Promise.all(s.m.map(async([p,l,len,pad])=>(await ac.decodeAudioData(bin.slice(p,p+l))).getChannelData(0).slice(pad*e_,(pad+len)*e_)));
+ await Promise.all(Object.entries(ind.s).map(async([n,s])=>{const m=await Promise.all(s.m.map(async([p,l,len,pad,hz])=>Object.assign((await ac.decodeAudioData(bin.slice(p,p+l))).getChannelData(0).slice(pad*e_,(pad+len)*e_),{hz})));
   R[n]=BUCLE.has(n)?{m,n:N[n],lazo:1}:{m,n:N[n]}}));return R}
 
 // El roce de la mano que trabaja, continuo: const roce=roces(v); y en cada cuadro roce('cuerda',m/s) o roce('piedra',m/s). Con 0 calla.

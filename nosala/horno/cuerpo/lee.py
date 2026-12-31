@@ -10,7 +10,13 @@ def leer(r):
         elif k=='OFFSET':off[pila[-1]]=[float(x) for x in t[i+1:i+4]];i+=4
         elif k=='CHANNELS':n=int(t[i+1]);can[pila[-1]]=t[i+2:i+2+n];i+=2+n
         else:i+=1
-    nf=int(t[i+2]);dt=float(t[i+5]);i+=6;nc=sum(map(len,can));M=np.array(t[i:i+nf*nc],float).reshape(-1,nc);return dict(nom=nom,pad=pad,off=np.array(off),can=can,M=M,dt=dt)
+    nf=int(t[i+2]);dt=float(t[i+5]);i+=6;nc=sum(map(len,can));M=np.array(t[i:i+nf*nc],float).reshape(-1,nc);return como_cmu(dict(nom=nom,pad=pad,off=np.array(off),can=can,M=M,dt=dt))
+# 100STYLE (Ian Mason y otros, CC BY 4.0, zenodo.org/records/8127870): los mismos huesos con otros nombres, y sin el cuadro 0 con los brazos en cruz
+CIEN=dict(Chest='LowerBack',Chest2='Spine',Chest4='Spine1',Neck='Neck1',RightCollar='RightShoulder',RightShoulder='RightArm',RightElbow='RightForeArm',RightWrist='RightHand',LeftCollar='LeftShoulder',LeftShoulder='LeftArm',LeftElbow='LeftForeArm',LeftWrist='LeftHand',
+ RightHip='RightUpLeg',RightKnee='RightLeg',RightAnkle='RightFoot',RightToe='RightToeBase',LeftHip='LeftUpLeg',LeftKnee='LeftLeg',LeftAnkle='LeftFoot',LeftToe='LeftToeBase')
+def como_cmu(b):
+    if 'Chest4' not in b['nom']:return b
+    b['nom']=[CIEN.get(n,n) for n in b['nom']];b['nom'][b['nom'].index('Neck1')]='Neck';k=b['nom'].index('Head');cero=np.zeros((1,b['M'].shape[1]));cero[0,1]=np.median(b['M'][:,1]);b['M']=np.concatenate([cero,b['M']]);b['cien']=True;return b
 def mundo(b,cu):
     M=b['M'][cu];F=len(M);J=len(b['nom']);R=np.zeros((F,J,3,3));P=np.zeros((F,J,3));c=0
     for j in range(J):
@@ -34,6 +40,7 @@ def _bisagra(u,t):K=np.array([[0,-u[2],u[1]],[u[2],0,-u[0]],[-u[1],u[0],0]]);t=n
 def sana(b):
     """La rodilla del sujeto 104 «rebota»: es una bisagra que en su captura no sabe pasar de 90 grados. Cuando dobla más, el ángulo sale reflejado (180−x: 124 se lee 56) y el pie, del revés; por eso
     al volar parecía tener el tobillo roto. El eje no cambia (±0,0°), así que se deshace el reflejo y sale lo que el actor hizo de verdad. Del pie solo se pierden esas décimas: va de un borde sano al otro."""
+    if b.get('cien'):return []
     ang=lambda R:np.degrees(np.arccos(np.clip((np.trace(R,axis1=1,axis2=2)-1)/2,-1,1)));n=len(b['M']);inf=[];M=b['M']=b['M'].copy()
     for s in('Left','Right'):
         R,cr=_suelto(b,s+'Leg');F,cp=_suelto(b,s+'Foot');t=ang(R);f=ang(F);mal=f>75;mal[0]=mal[1]

@@ -22,7 +22,7 @@ export function posesDia(E){const C=E.C,en=j=>[C[j*3],C[j*3+1],C[j*3+2]],G=new F
    c.fija=ss(P.ro);if(!P.vivo)return;const w=ss(P.ro);
    if(w>.001){// la rodilla derecha en tierra, el pie izquierdo delante; la cadera baja entre los dos
     for(let j=0;j<NJ;j++)if(j<7||j>14){const a=qeje(0,1,0,0);slerp(L,j*4,L,j*4,a,0,w*(j<7?.85:1))}
-    const oy=C[1]-hip[1]+.455;c.oy=lp(c.oy,oy,w);c.ox=lp(c.ox,.0,w);c.oz=lp(c.oz,-.02,w);pon(L,0,1,0,0,.10*w)}
+    const ad=o.ade||0/* metros que se echa adelante y se agacha, con los pies donde están, para llegar a lo que queda lejos */,oy=C[1]-hip[1]+.455-ad;c.oy=lp(c.oy,oy,w);c.ox=lp(c.ox,.0,w);c.oz=lp(c.oz,-.02+ad,w);pon(L,0,1,0,0,.10*w)}
    // el pecho baja lo que pidan las manos: se prueba hasta que lleguen
    {let ne=(o.pecho||0)+.10*w;if(w>.2||o.agacha){const me=['L','R'].filter(s=>o[s]).map(s=>o[s]);if(me.length){const La=L.slice(0,16);let a=ne;for(;a<1.25;a+=.09){L.set(La);for(const[j,f]of[[1,.42],[2,.33],[3,.25]])pon(L,j,1,0,0,a*f);fk(L,c);if(['L','R'].every(s=>!o[s]||hypot(...mas(o[s],de(MI['b'+s][0]),-1))<.50))break}L.set(La);ne=a}}P.in+=(ne-P.in)*k(6);if(P.in>.002)for(const[j,f]of[[1,.42],[2,.33],[3,.25]])pon(L,j,1,0,0,P.in*f)}
    if(P.ca>.004||P.in>.05){const a=P.ca*.55-P.in*.42;for(const[j,f]of[[4,.3],[5,.3],[6,.4]])pon(L,j,1,0,0,a*f)}

@@ -2,13 +2,13 @@
 // Usa el cuerpo del juego tal cual (mov.js, andar.js, gesto.js). Si aquí se ve bien, en el juego es lo mismo.
 import {une,banco,cuerpo} from '../mov.js';import {caminante} from '../andar.js';import {J,qmul,qnor,qeje} from '../cuerpo.js';import {usa} from '../terreno.js';
 /* antes: de dónde salía el gesto antes de rehacerlo desde una persona grabada; solo se ve al comparar */
-const js=b=>JSON.parse(new TextDecoder().decode(b)),GES=['coge','tira','cae','levanta','sienta','alza'];
+const js=b=>JSON.parse(new TextDecoder().decode(b)),GES=['coge','tira','tiraanda','cogealto','pasa','cae','levanta','sienta','alza'];
 export const LIBRE={alto:()=>0,ocupa:()=>false,fuera:()=>false};
 /** Los bancos. «juego» es el mismo que arma pasea.js; los demás van aparte porque banco() corrige los hombros con la media de todo lo que lleva dentro */
 export const solo=(j,bin,huesos)=>banco({...j,clips:[...j.clips.map(k=>[...k]),['q','q',0,2]]},bin,huesos);
 export async function bancos(lee,leeLab,huesos){usa(()=>0);const L=await Promise.all(['mov.json','mov.bin','mov2.json','mov2.bin','ges.json','ges.bin','esp.json','esp.bin'].map(lee)),[a,b,c,d,e,f,g,h]=L,X=await Promise.all(['gestos.json','gestos.bin','sigilo.json','sigilo.bin','reales.json','reales.bin'].map(leeLab)),
   so=(j,bin)=>solo(j,bin,huesos);
- return{juego:banco(...une([[js(a),b],[js(c),d,t=>t==='s'||t==='k'?t:null],[js(e),f,(t,n)=>GES.includes(n)?'G':null],[js(g),h,()=>'e']]),huesos),ges:so(js(e),f.slice(0)),gestos:so(js(X[0]),X[1]),sigilo:so(js(X[2]),X[3]),reales:so(js(X[4]),X[5])}}
+ return{juego:banco(...une([[js(a),b],[js(c),d],[js(e),f,(t,n)=>GES.includes(n)?'G':null],[js(g),h]]),huesos),ges:so(js(e),f.slice(0)),gestos:so(js(X[0]),X[1]),sigilo:so(js(X[2]),X[3]),reales:so(js(X[4]),X[5])}}
 // anda: hacia delante, corre 0, 1 o 2 · ag: agachado · guion(t): lo que manda el jugador en cada momento, [x, z, corre]
 // b: de qué banco sale el gesto · haz: el gesto, o varios seguidos · util: lo que lleva en la mano (escena.js)
 const ida=c=>()=>[0,1,c],GIRO=[[0,1],[1,0],[0,-1],[-1,0]];
@@ -16,11 +16,11 @@ const ida=c=>()=>[0,1,c],GIRO=[[0,1],[1,0],[0,-1],[-1,0]];
 export const JUGADAS={
  parado:{n:'Quieto',g:0,guion:()=>[0,0,0]},andar:{n:'Andar',g:0,guion:ida(0)},correr:{n:'Correr',g:0,guion:ida(1)},esprinta:{n:'Esprintar',g:0,guion:ida(2)},
  arranca:{n:'Arrancar y parar',g:0,guion:t=>t%4.6<2.6?[0,1,t%9.2>4.6?1:0]:[0,0,0]},gira:{n:'Girar',g:0,de:'arranca',guion:t=>[...GIRO[Math.floor(t/2.2)%4],0]},
- agach_quieto:{n:'Agachado',g:0,ag:1,guion:()=>[0,0,0]},agach_anda:{n:'Andar agachado',g:0,ag:1,guion:ida(0)},tumba:{n:'Tumbarse',g:0,b:'sigilo',haz:['agacha','tumba','tumbado','alzase','levanta'],sinCapa:1},arrastra:{n:'Arrastrarse',g:0,de:'tumba',b:'sigilo',haz:['arrastra'],sinCapa:1},gatas:{n:'Ir a gatas',g:0,de:'tumba',b:'reales',haz:['gatas'],sinCapa:1},
+ curva:{n:'Andar en curva',g:0,de:'gira',guion:t=>{const a=1.1*Math.sin(t*.45)*1.6;return[Math.sin(a),Math.cos(a),0]}},agach_quieto:{n:'Agachado',g:0,ag:1,guion:()=>[0,0,0]},agach_anda:{n:'Andar agachado',g:0,ag:1,guion:ida(0)},tumba:{n:'Tumbarse',g:0,b:'sigilo',haz:['agacha','tumba','tumbado','alzase','levanta'],sinCapa:1},arrastra:{n:'Arrastrarse',g:0,de:'tumba',b:'sigilo',haz:['arrastra'],sinCapa:1},gatas:{n:'Ir a gatas',g:0,de:'tumba',b:'reales',haz:['gatas'],sinCapa:1},
  trepa:{n:'Trepar',g:0,b:'gestos',haz:['trepa'],util:'pared'},borde:{n:'Colgarse',g:0,b:'gestos',haz:['cuelga'],util:'borde',y0:2.5},trepa_arbol:{n:'Subir a un palo',g:0,b:'gestos',haz:['palo'],util:'palo'},
- coge:{n:'Coger del suelo',g:1,b:'juego',haz:['coge'],pies:1},coge_peso:{n:'Algo pesado',g:1,b:'reales',haz:['cogepeso'],antes:{b:'gestos',haz:['cogepeso']},util:'tronco'},coge_mesa:{n:'De una mesa',g:1,b:'gestos',haz:['mesa'],util:'mesa'},sentado:{n:'Sentarse',g:1,b:'reales',haz:['sienta','alza'],antes:{b:'juego',haz:['sienta','alza']}},
+ coge:{n:'Coger del suelo',g:1,b:'juego',haz:['coge'],pies:1},coge_peso:{n:'Algo pesado',g:1,b:'reales',haz:['cogepeso'],antes:{b:'gestos',haz:['cogepeso']},util:'tronco'},coge_alto:{n:'Coger lo que cuelga',g:1,de:'coge',b:'juego',haz:['cogealto'],pies:1},pasa:{n:'Pasar un tronco',g:0,de:'andar',b:'juego',haz:['pasa'],pies:1},coge_mesa:{n:'De una mesa',g:1,b:'gestos',haz:['mesa'],util:'mesa'},sentado:{n:'Sentarse',g:1,b:'reales',haz:['sienta','alza'],antes:{b:'juego',haz:['sienta','alza']}},
  tala:{n:'Talar',g:1,b:'gestos',haz:['tala'],util:'hacha'},clava:{n:'Clavar una estaca',g:1,b:'gestos',haz:['martilla'],util:'maza'},planta:{n:'Plantar un poste',g:1,b:'gestos',haz:['planta'],util:'poste'},ata:{n:'Atar',g:1,b:'gestos',haz:['ata'],util:'maderos'},soga:{n:'Tirar de una soga',g:1,b:'gestos',haz:['cuerda'],util:'soga'},labra:{n:'Labrar',g:1,b:'gestos',haz:['labra'],util:'azada'},siembra:{n:'Sembrar',g:1,de:'labra',b:'gestos',haz:['siembra']},
- lanza:{n:'Tirar la jabalina',g:2,b:'gestos',haz:['jabalina'],util:'lanza'},piedra:{n:'Tirar una piedra',g:2,b:'juego',haz:['tira'],pies:1},espada:{n:'Dos tajos',g:2,b:'ges',haz:['tajo1','tajo2'],pies:1,util:'espada'},golpe:{n:'Encajar un golpe',g:2,b:'ges',haz:['daño'],pies:1},cae:{n:'Caer y levantarse',g:2,de:'golpe',b:'juego',haz:['cae','levanta'],pies:1}};
+ lanza:{n:'Tirar la jabalina',g:2,b:'gestos',haz:['jabalina'],util:'lanza'},piedra:{n:'Tirar una piedra',g:2,b:'juego',haz:['tira'],pies:1},piedra_anda:{n:'Tirarla andando',g:2,de:'piedra',guion:ida(0),encima:['tiraanda',{zona:'alto',ritmo:1.35,pie:'L'}],cada:4},espada:{n:'Dos tajos',g:2,b:'ges',haz:['tajo1','tajo2'],pies:1,util:'espada'},golpe:{n:'Encajar un golpe',g:2,b:'ges',haz:['daño'],pies:1},cae:{n:'Caer y levantarse',g:2,de:'golpe',b:'juego',haz:['cae','levanta'],pies:1}};
 export const GRUPOS=['Moverse','Manos y faena','Lucha'];
 /** una propuesta, revisada: {gesto, titulo, porque, ritmo, giros:[{hueso, eje, grados}], haz, banco}. Lanza un error que se entiende */
 export function revisa(p){if(!p||typeof p!=='object'||Array.isArray(p))throw new Error('No es una propuesta.');if(!Object.hasOwn(JUGADAS,p.gesto))throw new Error('Falta «gesto» o no existe. Valen: '+Object.keys(JUGADAS).join(', '));const o={gesto:p.gesto,titulo:String(p.titulo||'Sin título').slice(0,80),porque:String(p.porque||'').slice(0,500),ritmo:1,giros:[]};
@@ -36,7 +36,7 @@ export function actor(BS,{x=0,capa=null}={}){let j=null,p=null,s=null,c=null,i=0
  A.pon=(id,prop=null)=>{const q=prop?.antes&&JUGADAS[id]?.antes?{...JUGADAS[id],...JUGADAS[id].antes}:JUGADAS[id];if(!q)return false;j=q;p=prop;A.jug={...q,util:prop?.haz?prop.util:q.util};t=A.t=0;i=0;des=0;y=0;A.sos=0;A.fin=false;const hz=p?.haz||q.haz;if(hz&&!hz.every(n=>BS[p?.banco||q.b].g[n]))return false;
   if(hz){H={B:BS[p?.banco||q.b],haz:hz,pies:p?.haz?p.pies:q.pies};c=cuerpo(H.B,{x,z:0,g:0});c.haz(hz[0],{alto:!!H.B.g[hz[0]].sost})}else{H=null;andador??=caminante(BS.juego,LIBRE,{x,z:0,g:0,armado:false,tela:false,retoca:L=>giros(L)});s=andador;s.pon(x,0,0);s.fuelle=1e9;s.agach=!!q.ag;c=s.c}
   A.capa??=capa&&capa(c.E.C,()=>0);A.capa?.olvida();c.vie=[.5,.3];return true};
- A.paso=dt=>{dt*=p?.ritmo||1;t+=dt;A.t=t;if(!H){const[ox,oz,co]=j.guion(t);s.agach=!!j.ag;s.paso(dt,ox,oz,co,-99);A.puno=null;fin(dt,true);return}
+ A.paso=dt=>{dt*=p?.ritmo||1;t+=dt;A.t=t;if(!H){const[ox,oz,co]=j.guion(t);s.agach=!!j.ag;if(j.encima&&t>1.5&&Math.floor((t-1.5)/j.cada)!==Math.floor((t-dt-1.5)/j.cada))c.encima(...j.encima);s.paso(dt,ox,oz,co,-99);A.puno=null;fin(dt,true);return}
   const q=c.ges,Q=q&&H.B.g[q.nom];if(!q){des+=dt;if(i+1===H.haz.length&&des>.8&&A.junto){A.fin=true;c.paso(dt,0,0,null)}else if(des>(i+1<H.haz.length?.02:.8)){des=0;i=(i+1)%H.haz.length;if(!i){y=0;c.x=x;c.z=0}c.haz(H.haz[i],{alto:!!H.B.g[H.haz[i]].sost});q_=null}}
   // lo que se repite para siempre, si hay algo detrás, se deja a los cinco segundos
   if(q&&Q.sost&&H.haz.length>1&&(A.sos=(A.sos||0)+dt)>5){A.sos=0;c.suelta()}

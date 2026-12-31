@@ -8,7 +8,7 @@ const tam=(h=ALTO)=>{const a=cl(innerWidth/Math.max(1,innerHeight),.45,2.4),H=Ma
 const INI=[1,9.5,Math.PI];
 export async function carga(){if(M)return;pantalla('carga');await espera();await espera();const[w,h]=tam(),lee=window.NOSALA_LEE||(async f=>(await fetch('datos/'+f)).arrayBuffer());
  M=await crea({canvas:cv,lee,ancho:w,alto:h,sitio:loma({calidad:+(q.get('c')||(movil?.5:.85))}),avisa:p=>$('ll').style.width=p*100+'%'});so_=M.soldado();const mv=JSON.parse(new TextDecoder().decode(await lee('mov.json')));
- s=caminante(banco(mv,await lee('mov.bin'),M.D.ind.huesos),M.ob,{x:INI[0],z:INI[1],g:INI[2],huella:(x,z)=>{window.NOSALA?.oye?.(s.v>2?'corre':'paso',M.camino(x,z)<.9);so?.pon(s.v>2?'corre':'paso',{vol:M.camino(x,z)<.9?.8:.5,tono:M.camino(x,z)<.9?1:.86})}});cam=camara(M.cam);M.mando.det=movil?.7:.6;cam.tapa=(x,z)=>{for(const[a,b,R]of M.CIR)if((x-a)**2+(z-b)**2<(R+.22)**2)return true;return false};tam();
+ s=caminante(banco(mv,await lee('mov.bin'),M.D.ind.huesos),M.ob,{x:INI[0],z:INI[1],g:INI[2],huella:(x,z)=>{window.NOSALA?.oye?.(s.v>2?'corre':'paso',M.camino(x,z)<.9);so?.pon(s.v>2?'corre':'paso',{vol:M.camino(x,z)<.9?.8:.5,tono:M.camino(x,z)<.9?1:.86})}});cam=camara(M.cam);M.mando.det=movil?.7:.6;cam.cir=()=>M.CIR;tam();
  vueltaAlPrincipio();cuadro(0,null);window.NOSALA={M,s,cam,cuadro,entrada,INI,so_};$('ll').style.width='100%';await espera()}
 const vueltaAlPrincipio=()=>{s.pon(...INI);s.c.vie=[2,1.3];for(let i=0;i<50;i++)s.paso(1/50,0,0,false,-99);cam.li=false;cam.yaw=Math.PI-.03;cam.pit=.10;cam.dist=4.1;cam.d=4.1;cam.pon(1/60,s,-99,1.42)};
 // ---------- la llegada: del mar a la hierba, y de la hierba a la espalda del soldado ----------
@@ -31,7 +31,7 @@ async function jugar(){if(vivo)return;let ac=null;if(!so)try{ac=new(window.Audio
   if(intro){t+=dt;if(intro==='fin')t=DUR;cuadro(dt,null,t);if(t>=DUR){intro=false;$('nom').classList.remove('ve')}}
   else{let x=0,z=0,co=TE.ShiftLeft||TE.ShiftRight;if(TE.KeyW||TE.ArrowUp)z++;if(TE.KeyS||TE.ArrowDown)z--;if(TE.KeyA||TE.ArrowLeft)x--;if(TE.KeyD||TE.ArrowRight)x++;if(palo){const l=Math.hypot(palo.dx,palo.dy);if(l>10){x=palo.dx/l;z=-palo.dy/l;co=l>52}}
    if(!dicho){dicho=true;di(dedo?'Pulgar izquierdo para andar. El derecho, para mirar.':'W A S D para andar. Mayúsculas para correr. Arrastra el ratón para mirar.',8000)}
-   const L=Math.hypot(x,z)||1,sy=Math.sin(cam.yaw),cy=Math.cos(cam.yaw);s.mira=cam.yaw;s.alto=cam.pit-.17;if(performance.now()-raton>1600&&(x||z)&&s.v>.4){const d=vuelta(s.g-cam.yaw);cam.yaw+=Math.sin(d)*(Math.abs(d)>2.4?0:1)*.55*dt}
+   const L=Math.hypot(x,z)||1,sy=Math.sin(cam.yaw),cy=Math.cos(cam.yaw);s.mira=cam.yaw;s.alto=cam.pit-.17;
    if(M.LIM.z-s.z<9||M.LIM.x-s.x<9){co=false;if(!lim){lim=1;di('Por ahí se va tierra adentro. El árbol está al otro lado.',6000)}}else if(M.LIM.z-s.z>14)lim=0;if(toco>1.2&&!fin){fin=1;di('Cincuenta y cuatro telas rojas. Ninguna es tuya.',6500)}else if(fin===1&&toco>11){fin=2;di('Hasta aquí llega esta prueba. Quédate lo que quieras.',7000)}
    cuadro(dt,{ox:x||z?(z*sy-x*cy)/L:0,oz:x||z?(z*cy+x*sy)/L:0,corre:co})}
   // fluidez: si va justo, primero menos hierba; después, menos puntos
