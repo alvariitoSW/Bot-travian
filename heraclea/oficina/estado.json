@@ -1,5 +1,5 @@
 {
- "puesto_al_dia": "2026-12-31T12:52",
+ "puesto_al_dia": "2026-12-31T13:04",
  "mesas": [
   {
    "ia": "claude",
@@ -16,7 +16,8 @@
      "foto": "caida.jpg",
      "pie": "Vídeo del 31 dic, 11:45"
     }
-   ]
+   ],
+   "visor": true
   },
   {
    "ia": "codex",
@@ -50,16 +51,16 @@
    "ia": "antigravity",
    "trabajo": "El Sentado",
    "titulo": "Trepar por dentro del gigante",
-   "estado": "marcha",
-   "desde": "2026-12-31T12:30",
-   "hace": "Mejora la escalada y la cámara, en una copia suya. Se sabe por tu captura de las 12:30.",
-   "falta": "Que suba su versión. Entonces se prueba al lado de la de antes.",
-   "necesita": "Que le pegues el texto para subirlo.",
+   "estado": "entregado",
+   "desde": "2026-12-31T12:41",
+   "hace": "Ha subido su versión de la escalada: movimientos, cámaras y más detalle dentro del gigante.",
+   "falta": "Probarla al lado de la de antes. Todavía no la ha mirado nadie más.",
+   "necesita": "",
    "medios": [
     {
      "video": "sentado.mp4",
      "foto": "sentado.jpg",
-     "pie": "Así estaba el 30 dic. Lo nuevo no ha llegado"
+     "pie": "Así estaba el 30 dic. Lo nuevo aún no tiene vídeo"
     },
     {
      "foto": "sentado-sala.jpg",
