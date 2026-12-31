@@ -1,6 +1,6 @@
 """Cuece los gestos de la lid → nosala/datos/lid.json + lid.bin (formato de ges.json / gestos.json).
    CAPTURAS=carpeta python3 cuece_lid.py [salida]      carpeta/bvh = capturas de la CMU · carpeta/m2m = clips de Mesh2Motion abiertos con abre.mjs
-   capturas que usa: 140_06 (el temblor), 140_03, 140_01, 139_16 y 127_05, de https://raw.githubusercontent.com/una-dinosauria/cmu-mocap/master/data/140/140_06.bvh (libres para cualquier uso; se agradece a mocap.cs.cmu.edu, NSF EIA-0196217)
+   capturas que usa: 140_06 (el temblor), 140_03, 140_01, 139_16, 127_05, 22_01 y 23_01 (uno levanta a otro de la mano: el que tira y el que se levanta), de https://raw.githubusercontent.com/una-dinosauria/cmu-mocap/master/data/140/140_06.bvh (libres para cualquier uso; se agradece a mocap.cs.cmu.edu, NSF EIA-0196217)
    clips que usa: death-a, death-b y death-d de https://github.com/Mesh2Motion/mesh2motion-app (CC0 1.0). Lo demás está compuesto a mano en golpes.py y escenas.py con el títere de titere.py.
 En lid.json, g[nombre]: ini, n, golpe, fin, sost [a,b] (se repite: el cuadro de b es igual al de a), va [x,z] lo que avanza en total, dg [x,z] lo que lleva avanzado al golpe,
   per/vel (los que andan en bucle: segundos por vuelta y metros por segundo [x,z]), apoyo (base64, un byte por cuadro: 1 mano izq, 2 mano dcha, 4 pie izq, 8 pie dcho), puno (base64, dos bytes por cuadro: izq, dcha; 255 cerrado), y lo propio de cada uno."""

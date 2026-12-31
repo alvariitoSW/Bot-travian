@@ -14,6 +14,7 @@ Una escena corta en primera persona: duelo por la rendija del casco, mazazo, neg
 | `filo.js` | las reglas: distancia, aviso, golpe, guardia, aguante. Un solo `filo.js` para todo el juego |
 | `lid-rival.js` | los hombres: posturas, golpes, cómo encajan y caen |
 | `lid-brazos.js` | tus brazos y tus manos |
+| `lid-alza.js` | la mano que te levanta: el camino de tus ojos (CMU 23_01), las horas, el apretón, cómo se aparta él y lo que tira el barro |
 | `lid-vista.js`, `lid-ojo.js` | la cabeza; la lente, el casco y el mareo |
 | `lid-piel.js`, `lid-ropa.js`, `lid-pelo.js` | cuerpo, cara, ropa y pelo de la gente de la lucha, con sus datos `datos/lid-piel*`, `lid-ropa*` y `lid-pelo.webp`. No son los del protagonista: cada uno cambia por su lado |
 | `lid-huellas.js` | el suelo que pisas: zonas de barro, ondas y charcos, su memoria de pisadas y sangre, y las olas |
@@ -46,7 +47,11 @@ Una escena corta en primera persona: duelo por la rendija del casco, mazazo, neg
 - Cómo encaja cada corte está en `ENC` (`lid-rival.js`), por golpe tuyo; el segundo igual seguido usa `o`. Con un solo gesto para todos parecía una reverencia.
 - `R.mira(sitio)` se queda puesto. Al cambiar de escena hay que quitarlo (`R.mira(null)`), o el cuerpo entero se tuerce hacia el sitio viejo.
 - La maza llena la vista un solo cuadro, el de antes del blanco. Depende del `.040` de `lle` (`cap-lid.js`): con más llega corta, con menos pasa de largo.
-- Si se alarga cómo se incorpora el compañero (`fz.T` en `tiende`), hay que correr a la vez `G.t` de `mano`, los tiempos de `tiende` y los de la cámara. Van los tres atados.
+- **La mano que te levanta va toda con un reloj, `s`, el del gesto `tiende`**: lo que hace él está en `horno/lid/escenas.py`, y tus ojos (`OJO`) y las horas (`HORA`), en `lid-alza.js`. Si cambia uno, se cambia el otro y **se vuelve a cocer**: el horno lee `OJO` para poner las dos muñecas en la recta de hombro a hombro. Su mano ya no se pega a la cámara: por eso parecía un ascensor.
+- El apretón (`AM`, `lid-brazos.js`) está medido con las muñecas cruzadas así. `suyo.gi` gira tu mano sobre su muñeca según de dónde venga tu brazo, y `R.ase` tuerce la suya hacia la tuya; `ST.tenso` estira el brazo.
+- Al enlazar dos gestos de actor, el cuerpo de debajo (`mov.js`) trae su propia inercia desde «de pie» y se suma a la mezcla (`fz`): la cabeza se hundía dos palmos. En `tiende` se quita con `c.coloca` y `c.f=g.ini`; a los demás gestos quizá les convenga lo mismo.
+- La espada se despega a 1,30 s de agacharte: `despega` (`lid-brazos.js`, contado desde que cierras el puño a 1,0) y `A.barro` (`lid-alza.js`) van a la vez.
+- Al irse, el compañero pasa por tu derecha con el escudo por fuera. Por delante te tapaba la vista y pisaba tu escudo.
 - Si la muñeca del enemigo hace gancho o la hoja no apunta a donde se le pide, casi siempre es el **codo** (`p` de la postura): mal puesto, obliga al antebrazo a pasar de su tope (76° hacia fuera, 93° hacia dentro). A mano no sale. Se busca con `horno/lid/brazo/busca.cjs` y se mete con `pon.py`, que escribe el bloque `BRAZO` de `lid-rival.js`. Después se mira: el buscador no sabe si el gesto es bonito ni si se ve desde tus ojos.
 - Si paras un golpe de arriba, la hoja muerde el canto de tu escudo (`canto_`, `cap-lid.js`) y de ahí salen las chispas. Sin eso se paraba en el aire.
 - Los consejos en pantalla se van en cuanto se hace lo que piden (`AV`, `cap-lid.js`).

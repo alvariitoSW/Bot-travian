@@ -59,16 +59,16 @@ A0=float(np.degrees(np.arccos(EJ['R']@ANT('R'))));A_=(61.,114.);PSI=80. # lo que
 def gir(e,a):
     """giros de a (…) radianes alrededor de e (…,3) o de un eje fijo"""
     a=np.asarray(a,float);e=np.broadcast_to(e,a.shape+(3,));K=np.zeros(a.shape+(3,3));K[...,0,1]=-e[...,2];K[...,0,2]=e[...,1];K[...,1,0]=e[...,2];K[...,1,2]=-e[...,0];K[...,2,0]=-e[...,1];K[...,2,1]=e[...,0];s=a[...,None,None];return np.eye(3)+np.sin(s)*K+(1-np.cos(s))*(K@K)
-def brazo_dcho(D,P,man,hd,cod,s='R',minc=A_[0],terco=.20):
+def brazo_dcho(D,P,man,hd,cod,s='R',minc=A_[0],terco=.20,largo=.955):
     """del puño y la hoja al brazo. Se prueba con el codo más arriba o más abajo y con el antebrazo más o menos girado, y se queda el camino que mejor sigue a la hoja sin pasar de lo que da un brazo"""
     a,b,c=BRA[s][:3];F=len(man);L1,L2=no(C[b]-C[a]),no(C[c]-C[b]);LL=L1+L2;pu=PUNO[s]-C[c];g=ANT(s);S=P[:,a];n0=n1(np.cross(EJ[s],g));e0=EJ[s];A1=n1(C[b]-C[a]);h0=BIS(s);B0=marco(A1,h0).T;B1=marco(g,h0).T
-    v=man-S;d=no(v);man=S+v*(blando(d,LL*.955+.07,.07)/np.maximum(d,1e-6))[:,None];cod=n1(cod);eje=n1(man-S)
+    v=man-S;d=no(v);man=S+v*(blando(d,LL*largo+.07,.07 if largo<.96 else .015)/np.maximum(d,1e-6))[:,None];cod=n1(cod);eje=n1(man-S)
     minc=np.broadcast_to(np.asarray(minc,float),(F,))
     def arma(phi,psi,al):
         """phi (codo), psi (antebrazo), al (muñeca; None = la que mejor siga a la hoja), en grados, de forma (F,…)"""
         ex=phi.shape[1:];aj=lambda x:np.broadcast_to(x.reshape((F,)+(1,)*len(ex)+x.shape[1:]),(F,)+ex+x.shape[1:]);S_,m_,h_=aj(S),aj(man),aj(hd);po=np.einsum('...ab,...b->...a',gir(aj(eje),GR(phi)),aj(cod));mu=m_-n1(m_-S_)*.075;Rp=gir(g,GR(psi))
         for _ in range(5):
-            q=mu-S_;dq=np.linalg.norm(q,axis=-1,keepdims=True);e=np.clip(dq,.175,LL*.972);w=q/np.maximum(dq,1e-6);p=n1(po-w*np.sum(po*w,-1,keepdims=True));k=(L1*L1-L2*L2+e*e)/(2*e);m=w*k+p*np.sqrt(np.maximum(L1*L1-k*k,1e-9));fo=n1(w*e-m);h=n1(np.cross(m,fo));Da=np.stack([n1(m),h,np.cross(n1(m),h)],-1)@B0;Db=np.stack([fo,h,np.cross(fo,h)],-1)@B1@Rp
+            q=mu-S_;dq=np.linalg.norm(q,axis=-1,keepdims=True);e=np.clip(dq,.175,LL*(.972 if largo<.96 else .992));w=q/np.maximum(dq,1e-6);p=n1(po-w*np.sum(po*w,-1,keepdims=True));k=(L1*L1-L2*L2+e*e)/(2*e);m=w*k+p*np.sqrt(np.maximum(L1*L1-k*k,1e-9));fo=n1(w*e-m);h=n1(np.cross(m,fo));Da=np.stack([n1(m),h,np.cross(n1(m),h)],-1)@B0;Db=np.stack([fo,h,np.cross(fo,h)],-1)@B1@Rp
             if al is None:
                 x=np.einsum('...ba,...b->...a',Db,h_);an=np.degrees(np.arctan2(x@n1(e0-g*(e0@g)),x@g));an=np.where(an<-60,A_[1],an);an=np.clip(an,minc.reshape((F,)+(1,)*(an.ndim-1)),A_[1])
             else:an=al
@@ -130,7 +130,7 @@ def cuerpo_(H,T=None,rodilla=.5):
     a,b,c=8,9,10;u=n1(co-P[:,a]);codo=P[:,a]+u*no(C[b]-C[a]);h=np.cross(u,f);h=n1(np.where(no(h)[:,None]<.05,ap(D[:,3],X_),h));D[:,a]=marco(u,h)@marco(n1(C[b]-C[a]),BIS('L')).T;D[:,b]=marco(f,n)@marco(ANT('L'),KE).T;D[:,c]=D[:,b]
     H['Pesc']=codo+f*CE_F+n*CE_K;H['nor_'],H['ant_']=n,f
     # ---- brazo del hierro: puño en su sitio, hoja en su dirección. El codo busca, cerca de donde se le pide, el sitio donde ni la muñeca se quiebra ni el antebrazo se retuerce
-    H['dobla'],H['tuerce'],H['alcanza']=brazo_dcho(D,P,man,n1(H['hoj']),H['cod'],minc=getattr(H,'mu',A_[0]),terco=getattr(H,'terco',.20))
+    H['dobla'],H['tuerce'],H['alcanza']=brazo_dcho(D,P,man,n1(H['hoj']),H['cod'],minc=getattr(H,'mu',A_[0]),terco=getattr(H,'terco',.20),largo=getattr(H,'largo',.955))
     if 'junta' in H:
         # la otra mano, en el mismo puño: agarra donde de verdad ha quedado la empuñadura
         P2=fk(D,r);d=ap(D[:,14],EJ['R']);p=P2[:,14]+ap(D[:,14],PUNO['R']-C[14])-d*.10;w=H['junta'][:,0];D2=D.copy();brazo_dcho(D2,P2,p,d,H['coi'],'L',50.)

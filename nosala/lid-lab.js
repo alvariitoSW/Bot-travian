@@ -36,9 +36,9 @@ const L=[
  ['tu_tres','Tres golpes seguidos',GT,'duelo',{a:3.4,toca:[.5,.75,.95,1.1,1.25,1.4,1.55,1.7,1.85,2]}],['tu_escudazo','Tu escudazo',GT,'duelo',{a:2.1,cubre:[.3,.95],lejos:1.15}],['tu_muerte','Lo matas',GT,'duelo',{a:4.6,toca:[.5],vida:.4}],
  ['paras','Paras su golpe con el escudo',GT,'duelo',{a:3.4,cubre:[.2,3.1],viene:1}],['te_apartas','Te apartas a tiempo',GT,'duelo',{a:3.0,aparta:.30,viene:1}],['te_da','Te da',GT,'duelo',{a:3.0,viene:1}],
  ['te_tumba','El mazazo, desde tus ojos',GT,'golpe',{de:.6,a:3.4}],['te_salvan','Te salvan',GT,'golpe',{de:1.75+4.4,a:1.75+8.4}],['te_llama','Te llama y te levanta la cabeza',GT,'despierta',{de:1.6,a:16,toca:[1.5,2.4]}],
- ['la_mano','Te da la mano y te levanta',GT,'mano',{desde:'despierta',a:3.2,de:-.85}],['tu_espada','Coges la espada y el escudo',GT,'coge',{desde:'despierta',a:3.6,toca:[.2]}],['tus_manos','Te miras las manos',GT,'calma',{de:1.2,a:7.4}]];
+ ['la_mano','Te da la mano y te levanta',GT,'mano',{desde:'despierta',a:4.72,de:0}],['tu_espada','Coges la espada y el escudo',GT,'coge',{desde:'despierta',a:4.1,toca:[.2]}],['tus_manos','Te miras las manos',GT,'calma',{de:1.2,a:7.4}]];
 /** los tuyos duran lo que dura jugarlos: esto es lo medido (segundos, y cuándo da el golpe). Lo exacto lo dice `suelto` al grabar */
-const MIDE={tu_corte:[1.9,.85],tu_entrada:[2.1,.75],tu_pierna:[2,.9],tu_mano:[1.9,.82],tu_tres:[3.4,.85],tu_escudazo:[2.1,1.05],tu_muerte:[2.73,.85],paras:[3.4,2.22],te_apartas:[3,2.22],te_da:[3,2.22],te_tumba:[3.08,1.15],te_salvan:[4,null],te_llama:[7.28,null],la_mano:[4.07,null],tu_espada:[2.7,null],tus_manos:[6.22,null]};
+const MIDE={tu_corte:[1.9,.85],tu_entrada:[2.1,.75],tu_pierna:[2,.9],tu_mano:[1.9,.82],tu_tres:[3.4,.85],tu_escudazo:[2.1,1.05],tu_muerte:[2.73,.85],paras:[3.4,2.22],te_apartas:[3,2.22],te_da:[3,2.22],te_tumba:[3.08,1.15],te_salvan:[4,null],te_llama:[7.28,null],la_mano:[4.73,null],tu_espada:[3.2,null],tus_manos:[6.22,null]};
 export const MOVIMIENTOS=L.map(([n,t,de,g,o])=>({n,t,de,ojos:de===GT,bucle:!!o.bucle,dura:o.dura??MIDE[n][0],golpe:o.golpe??MIDE[n]?.[1]??null})),MI=new V3(0,1.55,1.95);
 // ---------- grabar: lo que cambia de un cuadro a otro, y nada más ----------
 /** azar con semilla, solo mientras se graba: dos veces lo mismo sale lo mismo */
