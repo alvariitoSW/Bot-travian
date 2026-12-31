@@ -18,7 +18,7 @@ const TR=2.02,TW=.22; // y en el tronco: dónde se le puede sacar leña, y medio
 const rT=t=>lp(.275,.155,cl(t/PINO.L)**.9)+.20*exp(-(((t+.05)/.26)**2)),en=(t,m=0)=>[PINO.x+DX*t+MX*m,PINO.z+DZ*t+MZ*m];
 const suma=(a,b,k=1)=>[a[0]+b[0]*k,a[1]+b[1]*k,a[2]+b[2]*k],cruz=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],un=a=>{const l=hypot(...a)||1;return[a[0]/l,a[1]/l,a[2]/l]},osc=(c,k)=>[c[0]*k,c[1]*k,c[2]*k],mz=(a,b,t)=>[lp(a[0],b[0],t),lp(a[1],b[1],t),lp(a[2],b[2],t)];
 const az=s=>{s=(s*7919+17)%2147483647||1;for(let i=0;i<3;i++)s=(s*16807)%2147483647;return()=>{s=(s*16807)%2147483647;return s/2147483647}};
-export function cercaPino(M){const L=[];for(let t=.15;t<PINO.L;t+=.42){const[x,z]=en(t);L.push([x,z,t<.4?.50:.30])}{const[x,z]=en(-.12);L.push([x,z,.62])}M.CIR.push(...L);return()=>{for(const c of L){const i=M.CIR.indexOf(c);if(i>=0)M.CIR.splice(i,1)}}}
+export function cercaPino(M){const L=[];for(let t=.15;t<PINO.L;t+=.42){const[x,z]=en(t);L.push([x,z,t<.4?.50:.30,1.45])}{const[x,z]=en(-.12);L.push([x,z,.62,1.45])}M.CIR.push(...L);return()=>{for(const c of L){const i=M.CIR.indexOf(c);if(i>=0)M.CIR.splice(i,1)}}}
 // maderas: la que el mar ha lavado, gris; la de dentro, clara
 const GRIS=[1.62,1.66,1.78],GRIS2=[1.20,1.12,1.08],NUEVA=[1.62,1.36,.98],CO1=[1.35,1.18,1.05],CO2=[.92,.86,.84];
 export function pino(M,mat,hechas=[]){const q=bulto(),alt=M.alt,N=PINO.L,r0=az(5);
@@ -65,7 +65,7 @@ export function pino(M,mat,hechas=[]){const q=bulto(),alt=M.alt,N=PINO.L,r0=az(5
   if(!g)for(let k=0;k<6;k++){const h=.62+k*.27+.1*ra(),a=k*2.4+ra(),l=.10+.20*ra()*(1-h/s.L*.4),R=.0052,o=pt(h,a,rr(h,a)*.7),d=un(suma(suma(osc(D,.75),n1,cos(a)),n2,sin(a))),m1=un(cruz(d,D)),m2=cruz(d,m1);q.canto();q.red(3,2,(u,v,j,i)=>{const b=u*P2,r=R*[1.5,.9,.25][i],p=suma(suma(suma(suma(o,d,l*[0,.5,1][i]),D,.03*v*v),m1,cos(b)*r),m2,sin(b)*r);return[p,[v*.5,u*.3],osc(GRIS,.72),NADA_]})}
   return{...r,grue,piel,v0,v1,v2:q.n,i0,ic,i2:q.I.length,vm,fino:[[i0+NR*24,ic+NR*6],[it,it+NR*3]]}};
  for(const s of S)Object.assign(s,{m:teje(q,s,s.D,s.n1,s.n2,s.O,1)});
- const g=q.geo(),o=new T.Mesh(g,mat);o.castShadow=o.receiveShadow=true;o.frustumCulled=true;o.layers.enable(3);M.e.add(o);const P=g.attributes.position.array,P0=P.slice();
+ const g=q.geo(),o=new T.Mesh(g,mat);o.castShadow=o.receiveShadow=true;o.frustumCulled=true;o.layers.enable(3);Object.assign(o.userData,{toca:'madera',salva:1/* es bajo: se le puede pasar por encima (toca.js) */});M.e.add(o);const P=g.attributes.position.array,P0=P.slice();
  const sube=(a,v0,v1)=>{const t=g.attributes[a];t.clearUpdateRanges();t.needsUpdate=true};
  const marco=(s,m,ab)=>({R:s.R*1.05,ab,s:s.s,rr:m.grue,piel:m.piel,NA:s.gorda?30:26,pt:(h,a,r)=>{const p=m.pt(h,a,r),l=s.le?s.le*max(0,h-(s.co?.v.h||0)):0;return l?[p[0]+s.f[0]*l,p[1],p[2]+s.f[1]*l]:p}});
  const marcoT=s=>{const hay=(t,a)=>max(cl((pela(t,a)-.16)*1.5),ss(TW-.01,TW-.05,abs(t-TR))),rr=(h,a)=>{const t=TR+h,b=min(1,hay(t,a));return R_(t,a)+(b>.02?.004+.022*ss(0,.6,b):.001)};return{R:rr(0,atan2(s.b[0]*MX+s.b[2]*MZ,s.b[1])),ab:atan2(s.b[0]*MX+s.b[2]*MZ,s.b[1]),s:s.s,rr,NA:34,NW:16,tumba:1,pt:(h,a,r)=>pT(TR+h,a,r),piel:(h,a)=>{const t=TR+h,b=hay(t,a),p=pT(t,a,R_(t,a)),k=sue(p),su=fb(t*5+1,a*2.4,2);return b>.03?[[t/.36,a/P2*4.6],osc(mz(CO2,CO1,su*1.3),k*(.70+.65*su)*(.82+.18*cos(a))),NADA_,COR]:[[t/.62,a/P2*2],osc(mz(GRIS2,GRIS,ss(.30,.62,fb(t*1.3+2,a*.8,2))*(.55+.45*cos(a))),k*(.62+.72*fb(t*2.6,a*1.4+5,3))),NADA_,MAD]}}};

@@ -28,6 +28,15 @@ export function alcanza(C,L,l,{m,codo,fd,pal,en}){const s=l==='L'?1:-1,H=J['uppe
  // lo que gira la mano sobre el eje del antebrazo lo gira el antebrazo entero, no la muñeca
  qinv(i,0,qa,0);qmul(r,0,qm,0,i,0);let g=2*Math.atan2(r[0]*f1[0]+r[1]*f1[1]+r[2]*f1[2],r[3]);if(g>Math.PI)g-=2*Math.PI;if(g<-Math.PI)g+=2*Math.PI;qmul(qa,0,qeje(...f1,g),0,qa,0);
  const loc=(q,p)=>{const z=[0,0,0,1];qinv(z,0,p,0);qmul(z,0,z,0,q,0);qnor(z,0);o.push(z)};loc(qu,Q);loc(qa,qu);loc(qm,qa);return o}
+/** El hombro acompaña al brazo: al subirlo sube la clavícula, unos 34 grados con el brazo arriba del todo, y al echarlo hacia delante se adelanta. La mano no se mueve de donde estaba ni cambia de giro: lo pone el codo. Cambia los giros locales L. k = cuánto, de 0 a 1 */
+const sua=(a,b,x)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x)},qT=[0,0,0,1],Qh=[0,0,0,1],Qa=[0,0,0,1],Qm=[0,0,0,1],Qn=[0,0,0,1],vt=[0,0,0];
+export function escapula(C,L,k=1){for(const l of['L','R']){const s=l==='L'?1:-1,K=J['clavicle.'+l],H=J['upperarm01.'+l],A=J['lowerarm01.'+l],M=J['wrist.'+l],dif=(a,b)=>[C[a*3]-C[b*3],C[a*3+1]-C[b*3+1],C[a*3+2]-C[b*3+2]],gi=(q,v)=>{qrot(vt,0,q,0,...v);return[...vt]},mas=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],men=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]];
+  // todo visto desde el pecho
+  qmul(Qh,0,L,K*4,L,H*4);qmul(Qa,0,Qh,0,L,A*4);qmul(Qm,0,Qa,0,L,M*4);const kh=dif(H,K),h=gi(L.subarray?L.subarray(K*4,K*4+4):L.slice(K*4,K*4+4),kh),u=gi(Qh,dif(A,H)),f=gi(Qa,dif(M,A)),a=Math.hypot(...u),b=Math.hypot(...f),d=nor(u),t=Math.acos(Math.max(-1,Math.min(1,-d[1])))*180/Math.PI,up=34*k*sua(28,165,t),at=18*k*sua(60,170,t),pro=13*k*sua(.45,1,d[2])*sua(20,60,t);if(up+pro<.05)continue;
+  const G=Math.PI/180;qmul(Qn,0,qeje(0,1,0,-pro*s*G),0,qeje(0,0,1,up*s*G),0);qmul(Qn,0,Qn,0,qeje(...nor(kh),-at*s*G),0);qmul(Qn,0,Qn,0,L,K*4);qnor(Qn,0);const h1=gi(Qn,kh),m=men(mas(h,mas(u,f)),h1),D=Math.min(Math.hypot(...m),(a+b)*.998),n=nor(m);
+  // el codo, hacia el lado al que ya doblaba
+  let e=men(mas(h,u),h1);const p=pto(e,n);e=e.map((x,i)=>x-n[i]*p);const le=Math.hypot(...e);if(le<1e-5)continue;e=e.map(x=>x/le);const x=(a*a-b*b+D*D)/(2*D),y=Math.sqrt(Math.max(0,a*a-x*x)),u1=[0,1,2].map(i=>n[i]*x+e[i]*y),f1=[0,1,2].map(i=>n[i]*D-u1[i]);
+  qmul(Qh,0,qde(d,nor(u1)),0,Qh,0);qmul(Qa,0,qde(nor(f),nor(f1)),0,Qa,0);for(let i=0;i<4;i++)L[K*4+i]=Qn[i];qinv(qT,0,Qn,0);qmul(L,H*4,qT,0,Qh,0);qinv(qT,0,Qh,0);qmul(L,A*4,qT,0,Qa,0);qinv(qT,0,Qa,0);qmul(L,M*4,qT,0,Qm,0);for(const j of[H,A,M])qnor(L,j*4)}return L}
 /** Esqueleto: juntas (21×3) y nombres de los huesos de la malla. */
 export function esqueleto(juntas,huesos){const C=new Float32Array(juntas.flat()),nh=huesos.length,h=n=>huesos.indexOf(n);
  // de qué articulación cuelga cada hueso de la malla
@@ -35,7 +44,7 @@ export function esqueleto(juntas,huesos){const C=new Float32Array(juntas.flat())
  const D_=huesos.map(de);
  // el retorcido del brazo se reparte a lo largo: cerca del hombro casi nada, en la muñeca todo
  const giros=[];for(const s of['.L','.R']){const H=J['upperarm01'+s],A=J['lowerarm01'+s],M=J['wrist'+s],CL=J['clavicle'+s],v=(a,b)=>nor([0,1,2].map(c=>C[b*3+c]-C[a*3+c]));
-  giros.push({h:h('upperarm01'+s),a:H,ref:CL,eje:v(H,A),k:-.62},{h:h('upperarm02'+s),a:H,ref:CL,eje:v(H,A),k:-.12},{h:h('lowerarm01'+s),a:A,ref:H,eje:v(A,M),k:-.55},{h:h('lowerarm02'+s),a:A,ref:H,eje:v(A,M),k:-.12})}
+  giros.push({h:h('upperarm01'+s),a:H,ref:CL,eje:v(H,A),k:-.62},{h:h('upperarm02'+s),a:H,ref:CL,eje:v(H,A),k:-.12},{h:h('lowerarm01'+s),a:A,ref:H,eje:v(A,M),k:-.82},{h:h('lowerarm02'+s),a:A,ref:H,eje:v(A,M),k:-.38})}
  for(const s of['.L','.R']){const H=J['upperleg01'+s],R=J['lowerleg01'+s];giros.push({h:h('upperleg01'+s),a:H,ref:0,eje:nor([0,1,2].map(c=>C[R*3+c]-C[H*3+c])),k:-.5})}
  const E={C,nh,huesos,h,
   /** giros de mundo G (21×4) y sitios X (21×3), desde los locales L y la cadera (x,y,z) */

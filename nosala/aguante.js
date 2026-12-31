@@ -13,6 +13,8 @@ const {min,max,exp,cos,abs}=Math,cl=(x,a=0,b=1)=>max(a,min(b,x)),ss=(a,b,x)=>{x=
 const DE={sed:.10,hambre:.14,frio:0,sueno:.08,mojado:0,flojo:0,dias:0,caidas:0,g:0,c:0,grande:0};
 /** lo más que se gasta en una parte del día, y lo que tarda en gastarse (segundos) */
 export const GASTO={dia:{sed:.150,hambre:.105,T:620},noche:{sed:.045,hambre:.045,T:300},duerme:{sed:.105,hambre:.075}};
+/** sin haber bebido, el aliento dura cinco de cada siete: la misma regla de día (dia.js) que de noche (cap-noche.js) */
+export const SECO=5/7;
 /** lo que quita cada bocado */
 export const COME={pez:.30,asado:.62,datiles:.34,erizo:.20};
 export const cuerpo=E=>{const V=E.vida??={};for(const k in DE)if(typeof V[k]!=='number'||!isFinite(V[k]))V[k]=DE[k];return V};
