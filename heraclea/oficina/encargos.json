@@ -1,7 +1,7 @@
 {
- "puesto_al_dia": "2026-12-31T20:16:00Z",
+ "puesto_al_dia": "2026-12-31T20:38:00Z",
  "ias": {
-  "antigravity": "Le toca el plano del motor común de cuerpos y, después, el agua del cocodrilo.",
+  "antigravity": "Le toca el muerto de guardia, segunda vuelta, y después una caída con física.",
   "codex": "Mira su lista cada hora y sigue sola. No hay que decirle nada."
  },
  "lista": [
@@ -9,41 +9,38 @@
    "id": "antigravity-018",
    "ia": "antigravity",
    "titulo": "Un motor común de cuerpos: el plano",
-   "va": "Mira qué se puede compartir entre el soldado, los enemigos y los gigantes. Lo pediste a las 19:33.",
+   "va": "El plano vale. Habrá un solo motor propio para todos los cuerpos, primero el muerto de guardia y luego el Cíclope. No se construye hasta tu sí.",
    "rama": "relevo/antigravity-018",
    "priv": true,
-   "estado": "cola",
-   "turno": 1,
-   "cuando": "2026-12-31T19:45:00Z"
+   "estado": "puesto",
+   "cuando": "2026-12-31T20:30:00Z"
   },
   {
    "id": "codex-013",
    "ia": "codex",
    "titulo": "Pelo y tela que se muevan: buscar algo ya hecho",
-   "va": "Busca herramientas libres para que el pelo y el pantalón se muevan solos. Lo pediste a las 19:33.",
+   "va": "Hecho. El pelo se moverá con muelles, hechos dentro de nuestro motor, y cada pernera como la capa. No se construye hasta tu sí.",
    "rama": "relevo/chatgpt-013",
    "priv": true,
-   "estado": "cola",
-   "turno": 1,
-   "cuando": "2026-12-31T19:45:00Z"
+   "estado": "puesto",
+   "cuando": "2026-12-31T20:30:00Z"
   },
   {
    "id": "antigravity-015",
    "ia": "antigravity",
    "titulo": "El barco, otra vuelta: que el agua parezca agua",
-   "estado": "puesto",
-   "va": "El agua vale y ya está unida al barco del juego. El vídeo con todo junto llega cuando acabe su examen.",
-   "cuando": "2026-12-31T20:11:00Z",
+   "estado": "nota",
+   "va": "El barco ya se juega entero. El vídeo de 71 segundos está en la mesa del barco. Falta tu nota.",
+   "cuando": "2026-12-31T20:34:11Z",
    "rama": "antigravity/barco-agua"
   },
   {
    "id": "antigravity-017",
    "ia": "antigravity",
    "titulo": "El cocodrilo: que el agua moje",
-   "estado": "cola",
-   "turno": 2,
-   "va": "Hoy el agua no se entera del cuerpo y no moja. Tiene que hacer espuma al tocarlo y dejar piel y ropa mojadas.",
-   "cuando": "2026-12-31T18:50:00Z",
+   "estado": "entregado",
+   "va": "Ha entregado el agua nueva: hace espuma al tocar el cuerpo y moja la ropa. La mira a ciegas quien no la ha hecho.",
+   "cuando": "2026-12-31T20:18:00Z",
    "rama": "antigravity/coco-agua"
   },
   {
@@ -51,7 +48,7 @@
    "ia": "antigravity",
    "titulo": "El muerto de guardia, segunda vuelta",
    "estado": "cola",
-   "turno": 3,
+   "turno": 1,
    "va": "Los jirones parecen de cartón y la sal, manchas pegadas. Y el cielo de noche, un poco más negro.",
    "cuando": "2026-12-31T18:40:00Z",
    "rama": "antigravity/guardia-muerto-2"
@@ -94,11 +91,11 @@
    "id": "antigravity-013",
    "ia": "antigravity",
    "titulo": "El Monte Partido, segunda vuelta",
-   "estado": "entregado",
-   "va": "Ha entregado la segunda vuelta del Monte Partido. La comprueba Claude.",
+   "estado": "nota",
+   "va": "Gana a la de hoy en el barrio, la plaza y de lejos; pierde en la columna. Dentro del Monte tienes «Ver la nueva»: decide si pasa a ser la buena.",
    "foto": "i-monte-1.jpg",
    "rama": "antigravity/monte-partido",
-   "cuando": "2026-12-31T19:46:00Z"
+   "cuando": "2026-12-31T20:30:31Z"
   },
   {
    "id": "antigravity-006",
@@ -106,7 +103,7 @@
    "titulo": "Una caída con física, de prueba",
    "estado": "cola",
    "va": "Probar si una herramienta nueva hace que el cuerpo caiga mejor.",
-   "turno": 4,
+   "turno": 2,
    "rama": "antigravity/caida-rapier"
   },
   {
@@ -115,7 +112,7 @@
    "titulo": "Manos y pies que tocan la pared al escalar",
    "estado": "cola",
    "va": "Que no floten ni se hundan en la roca.",
-   "turno": 5,
+   "turno": 3,
    "rama": "relevo/antigravity-001"
   },
   {
@@ -124,7 +121,7 @@
    "titulo": "La capa, enrollada bajo el zurrón",
    "estado": "cola",
    "va": "Como elegiste, enrollada y atada.",
-   "turno": 6,
+   "turno": 4,
    "rama": "antigravity/capa-enrollada"
   },
   {
@@ -133,7 +130,7 @@
    "titulo": "El Cíclope, que gire andando",
    "estado": "cola",
    "va": "Que se mueva en curva y no como un tren.",
-   "turno": 7,
+   "turno": 5,
    "rama": "antigravity/ciclope-curva"
   },
   {
@@ -210,7 +207,7 @@
    "ia": "codex",
    "titulo": "El cocodrilo te arrastra, segunda vuelta",
    "estado": "cola",
-   "turno": 2,
+   "turno": 1,
    "va": "La caída ya vale. Falta que el soldado luche mientras lo arrastra, que la mano se clave en la arena y cerrar un hueco en la manga.",
    "cuando": "2026-12-31T20:16:00Z",
    "rama": "chatgpt/coco-caida-2",
@@ -222,7 +219,7 @@
    "titulo": "Sonido: contar qué suena y cuándo",
    "estado": "cola",
    "va": "Escuchar por escrito cada ruido y decir cuál sobra.",
-   "turno": 4,
+   "turno": 3,
    "rama": "relevo/chatgpt-005",
    "priv": true
   },
@@ -232,7 +229,7 @@
    "titulo": "Sonido: buscar ruidos mejores",
    "estado": "cola",
    "va": "Solo sonidos libres.",
-   "turno": 5,
+   "turno": 4,
    "rama": "relevo/chatgpt-006",
    "priv": true
   },
@@ -241,7 +238,7 @@
    "ia": "codex",
    "titulo": "El enemigo en guardia, segunda vuelta",
    "estado": "cola",
-   "turno": 3,
+   "turno": 2,
    "va": "El codo derecho parece partido por detrás, la mano no agarra el escudo y las piernas cambian poco. Y que su espada se vea antes de cada golpe.",
    "cuando": "2026-12-31T18:40:00Z",
    "rama": "chatgpt/lucha-guardia-2"
@@ -252,7 +249,7 @@
    "titulo": "Los rizos del soldado",
    "estado": "cola",
    "va": "Cómo ponerle un pelo que no parezca un casco.",
-   "turno": 6,
+   "turno": 5,
    "rama": "relevo/chatgpt-009",
    "priv": true
   },
@@ -262,7 +259,7 @@
    "titulo": "Las frases que salen en pantalla",
    "estado": "cola",
    "va": "Que se entiendan a la primera.",
-   "turno": 7,
+   "turno": 6,
    "rama": "relevo/chatgpt-007",
    "priv": true
   },

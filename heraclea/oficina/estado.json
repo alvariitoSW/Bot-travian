@@ -2394,6 +2394,21 @@
    "oficio": "Barco del capitán y mar de noche (s. IV a. C.). Primera persona del capitán, noche cerrada con antorchas de otras naves y rayos que enseñan rocas. Siempre acaba en naufragio. Topes: 350.000 triángulos y 60 llamadas de dibujo (hoy 220.733 y 32) en Intel HD 620 y móvil. Sin botones ni textos en pantalla. Voces solo en español de España.",
    "medios": [
     {
+     "video": "b-barco-juego.mp4",
+     "foto": "b-barco-juego.jpg",
+     "sonido": true,
+     "pie": "El que ya se juega · entre las tres IA",
+     "cambio": {
+      "id": "barco-juego",
+      "titulo": "El barco grande, ya jugable (71 s)",
+      "antes": "Era un vídeo de 12 segundos: no se podía llevar.",
+      "ahora": "Llevas el timón, mandas remar y tapas el farol. Las reglas son de ChatGPT; el agua, las manos y el timón, de Antigravity; Claude lo ha juntado.",
+      "medido": "Dos exámenes, un 5 y un 5,5, antes de los últimos arreglos. Los remeros todavía no reaccionan al fuego. 240.551 triángulos y 34 llamadas. Sin probar en aparatos reales.",
+      "estado": "nota",
+      "tareas": []
+     }
+    },
+    {
      "video": "b-barco-012.mp4",
      "foto": "b-barco-012.jpg",
      "sonido": true,
