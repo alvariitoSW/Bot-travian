@@ -4,6 +4,11 @@
 (function (root) {
   'use strict';
   const NOVEDADES = [
+    { v: 247, fecha: '31/12/2026', cosas: [
+      'Las manos se apoyan de verdad en las caídas, y botón «Manos» en la sala.',
+      'En la pelea, el escudo sube al posar el dedo; levantado enseguida, golpea.',
+      'El muerto de guardia, el hueco de la primera pelea con la lid.',
+      'Retoca.mjs para de medir cuando acaba el movimiento.'] },
     { v: 246, fecha: '31/12/2026', cosas: [
       'Nosala: portada nueva; cada sitio de la isla es una foto a pantalla completa, se pasa con el dedo y se entra tocando su nombre',
       'Nosala: sitio nuevo, «Del pozo a la peña»: lleva una tinaja de agua a la cima siguiendo los trapos rojos; si corres, se cae'] },
