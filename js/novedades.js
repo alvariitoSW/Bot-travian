@@ -4,6 +4,10 @@
 (function (root) {
   'use strict';
   const NOVEDADES = [
+    { v: 237, fecha: '31/12/2026', cosas: [
+      'Nosala: una escena nueva para pelear con tus propios ojos, por la rendija del casco. Un duelo, un mazazo, despertar en el barro y otro duelo.',
+      'Nosala: el rival avisa antes de pegar, encaja tus golpes y se cansa. Clic para golpear, botón derecho para cubrirte y C para apartarte.',
+      'Nosala: la lucha se abre desde la portada, en «La lucha», y va aparte: no cambia nada de tu partida.'] },
     { v: 236, fecha: '31/12/2026', cosas: [
       'Nosala: mirar con el dedo ya no te agacha, y la vista responde desde el primer instante',
       'Nosala: lo que tocas mientras andas ya no se pierde; va a por ello, y si empujas para irte, lo deja al momento',
