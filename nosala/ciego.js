@@ -1,7 +1,7 @@
 // El Ciego: qué oye, qué se cree y qué hace; y qué le pasa al soldado. No dibuja ni suena: deja «sucesos» para quien pinte y quien suene.
 // Corre igual en Node, donde se prueba con miles de noches (test/nosala-ciego.test.mjs). Diseño: /mnt/project-files/nosala/etapa2/CIEGO.md
 // Regla de la casa: no hace trampa. Nunca sabe dónde estás, solo dónde sonó algo; y lo que oye es lo que tú has hecho.
-import {cl,ss,lp} from './terreno.js';import {llama,TEA_AGUA} from './cielo-reglas.js';
+import {cl,ss,lp} from './terreno.js';import {MARCHA} from './andar.js';import {llama,TEA_AGUA} from './cielo-reglas.js';
 const {hypot,atan2,sin,cos,PI,abs,min,max,exp,floor}=Math;export const ang=a=>{a=(a+PI)%(2*PI);return a<0?a+PI:a-PI};
 export const VIDAS=3,FLECHAS=5,AGUANTE=7,AIRE=8,TEA=80;
 /** hasta dónde llega el miedo al fuego, en metros: la hoguera, la antorcha en la mano y la clavada en el suelo */
@@ -13,7 +13,7 @@ export const RUIDO={tumba:2.5,agach:5,anda:14,corre:30,esprinta:48,jadeo:10,pied
 export const ACTO={oye:[2.5,0],pregunta:[2.6,0],nadie:[3.6,0],ruge:[3,1.04],manotazo:[2.08,1],machaca:[2.2,1.2],coge_roca:[2.4,1],lanza:[1.58,.67],herido:[1.5,.04],cae:[4,2.7],despena:[3.2,0],quema:[1.5,.04]};
 /** cuánto daño hace una flecha y cuánto tarda en arrancársela. Mientras se la arranca se tapa la cara: otra ahí le da en el brazo. Con cinco seguidas no cae; hay que esperar, o recoger alguna */
 export const HERIDA={cabeza:2,cuerpo:.5,tapado:.3,saca:1.05,cubre:.2,malo:3};
-const VEL={anda:1.3,tantea:.78,furia:4.8,huye:2.3,escapa:3.3},VID=7,ALC=3.7,BR=2.75;
+const VEL={anda:1.3,tantea:.78,furia:5.5,huye:2.3,escapa:3.3},VID=7,ALC=3.7,BR=2.75;
 /** cielo (solo si hay tormenta): tapa() 0..1 lo que no se oye por la lluvia y el trueno · agua(x,z) 0..1 cuánto llueve ahí · trueno() segundos que lleva sonando, o −1.
  *  Con agua, la hierba mojada calla y el camino chapotea; el fuego encoge y la antorcha dura poco; y él, cuando truena, levanta la cara hacia el mar: es su padre */
 /** mundo: alt, borde(x,z) metros hasta el acantilado, camino(x,z), mata(x,z) −1..1, racha(x,z) 0..1, CIR [[x,z,r]], ARB, CUR */
@@ -137,7 +137,7 @@ export function ciego({mundo:W,semilla=1,dureza=1,ini=[4,14],arco=null,hoguera=n
   N.vola=N.vola.filter(p=>!p.fin||p.fin==='clavada')};
  // ---- lo que hace el soldado (la página le dice dónde está; la marcha, el cuerpo) ----
  /** un pie en el suelo: v en m/s */
- /* arrastrarse por lo claro deja un surco: si él pasa por encima antes de medio minuto, lo nota con la mano y lo sigue. Entre el pasto alto no se distingue */N.surco=[];N.pisa=(x,z,v,agach,tumba)=>{if(tumba&&PA_(x,z)<.2){N.surco.push({x,z,t:N.t});if(N.surco.length>90)N.surco.shift()}const h=max(0,W.mata(x,z)),pa=PA_(x,z),a=llueve(x,z),c=W.camino(x,z)<1.1?lp(.82,1.12,a):1;/* el pasto alto te esconde de los ojos y te delata al oído: suena más que nada */suena(x,z,RUIDO[tumba?'tumba':agach?'agach':v>4.2?'esprinta':v>2.1?'corre':'anda']*(pa>.1?1+lp(.70,.15,a)*pa:1+lp(.42,-.12,a)*h)*c,agach?'agach':v>2.1?'corre':'anda')};
+ /* arrastrarse por lo claro deja un surco: si él pasa por encima antes de medio minuto, lo nota con la mano y lo sigue. Entre el pasto alto no se distingue */N.surco=[];N.pisa=(x,z,v,agach,tumba)=>{if(tumba&&PA_(x,z)<.2){N.surco.push({x,z,t:N.t});if(N.surco.length>90)N.surco.shift()}const h=max(0,W.mata(x,z)),pa=PA_(x,z),a=llueve(x,z),c=W.camino(x,z)<1.1?lp(.82,1.12,a):1;/* el pasto alto te esconde de los ojos y te delata al oído: suena más que nada */suena(x,z,RUIDO[tumba?'tumba':agach?'agach':v>MARCHA.esprinto?'esprinta':v>MARCHA.corro?'corre':'anda']*(pa>.1?1+lp(.70,.15,a)*pa:1+lp(.42,-.12,a)*h)*c,agach?'agach':v>MARCHA.corro?'corre':'anda')};
  N.puede={correr:()=>J.aguante>.2&&J.caido<=0,/* cada zancada larga gasta por dos y media: es para salir de un apuro */esprintar:()=>{if(J.aguante<.9)J.sinA=true;else if(J.aguante>AGU*.4)J.sinA=false;return!J.sinA&&J.caido<=0}};
  N.tira=(x,y,z,vx,vy,vz)=>{if(!J.piedras||J.caido>0||N.fin)return false;J.piedras--;N.vola.push({tipo:'piedra',x,y,z,x0:x,z0:z,vx,vy,vz,t:0});di('tira');return true};
  N.dispara=(x,y,z,vx,vy,vz)=>{if(!J.arco||!J.flechas||J.caido>0||N.fin)return false;J.flechas--;N.cuentas.flechas++;N.vola.push({tipo:'flecha',x,y,z,x0:x,z0:z,vx,vy,vz,t:0});di('cuerda');suena(x,z,RUIDO.cuerda,'cuerda');return true};
@@ -162,7 +162,7 @@ export function ciego({mundo:W,semilla=1,dureza=1,ini=[4,14],arco=null,hoguera=n
   V.sig-=dt;if(V.f>0){V.s+=V.vel*dt;if(V.s>150){V.f=0;V.sig=en(3.5,8.5)}}else if(V.sig<=0){V.s=-105;V.f=1;V.vel=en(12,15);di('racha')}
   J.inv=max(0,J.inv-dt);J.caido=max(0,J.caido-dt);J.quieto=J.v<.25?J.quieto+dt:0;
   if(J.agach&&J.quieto>.4)/* echado, el cuerpo pide menos aire; echado entre el pasto, no hace falta aguantarlo */J.aire=min(AIR+.01,J.aire+dt*(N.oculto()?J.tumba?0:.35:J.tumba?.5:1));else J.aire=max(0,J.aire-dt*2.5);if(J.aire>AIR){J.aire=0;J.quieto=0;di('suelta_aire');suena(J.x,J.z,RUIDO.jadeo*.8,'jadeo')}
-  if(J.v>2.1)J.aguante=max(0,J.aguante-dt*(J.v>4.2?2.5:1));else J.aguante=min(AGU,J.aguante+dt*(J.v<.3?1.5:.8));if(J.aguante<.6)J.jadea=1;else if(J.aguante>AGU*.55)J.jadea=0;J.tj=max(0,J.tj-dt);
+  if(J.v>MARCHA.corro)J.aguante=max(0,J.aguante-dt*(J.v>MARCHA.esprinto?2.5:1));else J.aguante=min(AGU,J.aguante+dt*(J.v<.3?1.5:.8));if(J.aguante<.6)J.jadea=1;else if(J.aguante>AGU*.55)J.jadea=0;J.tj=max(0,J.tj-dt);
   // la antorcha se gasta; con la racha encima, el doble. Y crepita: él la oye venir
   if(J.tea>0){J.tea-=dt*(1+1.2*racha(J.x,J.z)+TEA_AGUA*llueve(J.x,J.z));if((N.tcr=(N.tcr||0)-dt)<=0){N.tcr=en(1.1,2.2);suena(J.x,J.z,RUIDO.crepita,'crepita')}if(J.tea<=0){J.tea=0;di('apaga',{x:J.x,z:J.z})}}if(N.tea&&(N.tea.q-=dt*(1+1.2*racha(N.tea.x,N.tea.z)+TEA_AGUA*llueve(N.tea.x,N.tea.z)))<=0){di('apaga',{x:N.tea.x,z:N.tea.z});N.tea=null}
   if((J.jadea||J.tj>0||J.vida===1&&J.quieto<2.5)&&!N.fin&&!N.callado()&&(N.tJ=(N.tJ||0)-dt)<=0){N.tJ=1.25;suena(J.x,J.z,RUIDO.jadeo*(J.vida===1?1.15:1)*(J.agach?.7:1),'jadeo');di('jadeo')}

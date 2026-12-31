@@ -1,8 +1,8 @@
 // Pone sonido a la noche: traduce los sucesos de partida.js a ruidos, y lleva el viento, el mar, los fuegos, los grillos y el latido.
-import {rumor} from './pasto.js';import {ruidos} from './ruidos.js';import {sumaMar} from './ruidos-mar.js';import {alRaso} from './cielo-reglas.js';import {pasos} from './pasos.js';import {RUIDO} from './ciego.js';import {HABLAN} from './voces.js';import {alt,cl,ss,lp} from './terreno.js';const {hypot,min,max,random}=Math;
+import {rumor} from './pasto.js';import {ruidos} from './ruidos.js';import {sumaMar} from './ruidos-mar.js';import {alRaso} from './cielo-reglas.js';import {MARCHA} from './andar.js';import {pasos,resuello} from './pasos.js';import {RUIDO} from './ciego.js';import {HABLAN} from './voces.js';import {alt,cl,ss,lp} from './terreno.js';const {hypot,min,max,random}=Math;
 // sin voces, él no dice palabras: resuella, gruñe o ruge, y lo dicho se lee
 const SIN={quien:['aliento',1.35,1.3],carnero:['aliento',1.15,1.1],tuno:['rugido',.78,.7],nadie_e:['dolor',.62,.8],nadie:null};
-export function oido(so,M,P,Q=null){const SR=24000,lz=so.R??=so.suma(ruidos(SR),SR),mar=Q&&sumaMar(so),pie=pasos(so,M),luego=[],rum=rumor(so,M.prado);let tS=3,tL=0,gr=0,susto=0,ac=null,ta=0;
+export function oido(so,M,P,Q=null){const SR=24000,lz=so.R??=so.suma(ruidos(SR),SR),mar=Q&&sumaMar(so),pie=pasos(so,M),re_=resuello(so),luego=[],rum=rumor(so,M.prado);let tS=3,tL=0,gr=0,susto=0,ac=null,ta=0;
  const en=(n,o,k={})=>{if(!HABLAN&&n in SIN){const q=SIN[n];if(!q)return;n=q[0];k={tono:q[1],vol:q[2],...k}}return so.pon(n,o?{x:o.x,y:o.y??alt(o.x,o.z)+1,z:o.z,...k}:k)},cab=()=>P.N.cabeza(),de=(s,f)=>luego.push([s,f]);
  const A={
   pisada:q=>en('pisada',q,{vol:(q.v>3?1.25:q.v>1?.9:.6)*(q.calla?.22:1),tono:q.v>3?1.12:1}),para:()=>{en('aliento',cab(),{vol:.8});if(random()<.6)de(.5,()=>en('lengua',cab()))},
@@ -19,8 +19,8 @@ export function oido(so,M,P,Q=null){const SR=24000,lz=so.R??=so.suma(ruidos(SR),
   /** el trueno: llega de donde cayó el rayo, y cuanto más lejos, más bajo y más sordo */
   trueno(q){const p=M.cam.position,u=cl((q.d-420)/540),l=hypot(q.x-p.x,q.z-p.z)||1;so.pon('trueno',{x:p.x+(q.x-p.x)/l*60,y:p.y+30,z:p.z+(q.z-p.z)/l*60,vol:lp(1.25,.8,u),tono:lp(1.1,.86,u)})},
   tira(){if(mar){mar.lluvia(0,.4);mar.temporal(0,.4)}lz.grillos?.(0,.3)},
-  huella(x,z,v,agach,izq,tumba){{const N=P.N,C=N?.c,d=C&&C.hp>0?hypot(C.x-x,C.z-z):99,ra=tumba?RUIDO.tumba:agach?RUIDO.agach:v>4.2?RUIDO.esprinta:v>2.1?RUIDO.corre:RUIDO.anda;/* suben según lo cerca que está de oírlos: así se aprende qué suena y qué no */pie(x,z,{v,agach,tumba,izq,mojado:Q?.mojado||0,oye:ss(2.6,.9,d/ra)*(N?.fin?0:1)})}},
-  paso(ev,dt,cam){const N=P.N,C=N.c,J=N.j,f=ev.some(q=>q.t==='harto');if(f)tuno=N.t+1;for(const q of ev)A[q.t]?.(q);for(let i=luego.length;i--;)if((luego[i][0]-=dt)<=0)luego.splice(i,1)[0][1]();
+  huella(x,z,v,agach,izq,tumba){{const N=P.N,C=N?.c,d=C&&C.hp>0?hypot(C.x-x,C.z-z):99,ra=tumba?RUIDO.tumba:agach?RUIDO.agach:v>MARCHA.esprinto?RUIDO.esprinta:v>MARCHA.corro?RUIDO.corre:RUIDO.anda;/* suben según lo cerca que está de oírlos: así se aprende qué suena y qué no */return pie(x,z,{v,agach,tumba,izq,mojado:Q?.mojado||0,oye:ss(2.6,.9,d/ra)*(N?.fin?0:1)})}},
+  paso(ev,dt,cam){const N=P.N,C=N.c,J=N.j;if(!J.jadea&&!N.fin)re_(dt,P.s);const f=ev.some(q=>q.t==='harto');if(f)tuno=N.t+1;for(const q of ev)A[q.t]?.(q);for(let i=luego.length;i--;)if((luego[i][0]-=dt)<=0)luego.splice(i,1)[0][1]();
    // el brazo corta el aire antes de llegar: es el aviso
    if(C.acto!==ac){ac=C.acto;ta=ac==='manotazo'?.62:ac==='machaca'?.85:0}if(ta&&C.at>ta){ta=0;en('zumba',{x:C.x+Math.sin(C.g)*2,y:alt(C.x,C.z)+2,z:C.z+Math.cos(C.g)*2},{tono:C.acto==='machaca'?.75:1})}
    // tensar el arco cruje
