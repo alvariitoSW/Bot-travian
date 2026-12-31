@@ -17,7 +17,7 @@ node foto.mjs --juntas plaza calle  hace fotos/plaza.jpg y fotos/plaza-antes-y-a
 ANCHO=640 ALTO=360 QN=800 node foto.mjs plaza      borrador, un minuto
 node foto.mjs --abre plaza          la abre en el navegador
 ```
-Cada foto dice cuántos triángulos y dibujos lleva, comparados con la base. En `antes/` están las fotos de partida. No las cambies.
+Cada foto dice cuántos triángulos y dibujos lleva, comparados con la base. En `antes/` están las fotos de partida. No las cambies. (31/12: el dueño eligió la ciudad de la segunda vuelta de Antigravity con la columna de antes, con su barandilla; `antes/` ya es esa. `pesos.json` sigue siendo el de la primera base: el tope de peso no sube.)
 
 ## Dónde se toca (todo cuelga de `base/nosala/osc/ideas/`)
 **`griego/` · El Monte Partido.** Tras cambiar algo: `cd` a la carpeta y `node haz.mjs` (5 segundos). Rehace `bin/i_grk.bin` y `puestas.json`.

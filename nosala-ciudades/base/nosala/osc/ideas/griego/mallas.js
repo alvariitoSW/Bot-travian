@@ -57,33 +57,62 @@ export const tambor=(G,T,rb,rt,h,{n=20,co=CO.mar,s=rn(),t=0,b=0,roto=0,hundeN=.0
 export const teja=(G,T,w,l,{canal=1,cubre=1,co=pr(.3)?CO.teja2:CO.teja}={})=>{const s=rn(),c=tono(co,s,.24),K=e=>[EST,s,e,.001];if(canal){const a=[-w/2,0,w/2].map((x,i)=>pt(G,T,[x,i===1?-.02:.028,-l/2],[(i-1)*-.35,1,0],K(.4),c)),b=[-w/2,0,w/2].map((x,i)=>pt(G,T,[x,i===1?-.02:.028,l/2],[(i-1)*-.35,1,0],K(1),c)),d=[-w/2,0,w/2].map((x,i)=>pt(G,T,[x,i===1?-.045:0,l/2],[0,0,1],K(1),c)),b2=[-w/2,0,w/2].map((x,i)=>pt(G,T,[x,i===1?-.02:.028,l/2],[0,0,1],K(1),c));for(const i of[0,1]){cu(G,a[i],a[i+1],b[i+1],b[i]);if(!D.lejos)cu(G,b2[i],b2[i+1],d[i+1],d[i])}}
  if(cubre){const r=.095,n=D.lejos?2:4,A=[],B=[],E=[];for(let k=0;k<=n;k++){const t=k/n*PI,x=w/2-cos(t)*r*1.05,y=.02+sin(t)*r*.95,N=[-cos(t),sin(t),0];A.push(pt(G,T,[x,y-.012,-l/2-.03],N,K(.3),c));B.push(pt(G,T,[x,y+.008,l/2],N,K(1),c));E.push(pt(G,T,[x,y+.008,l/2],[0,0,1],K(1),c))}for(let k=0;k<n;k++)cu(G,A[k],A[k+1],B[k+1],B[k]);if(!D.lejos)for(let k=1;k<n;k++)tr(G,E[0],E[k],E[k+1])}};
 export const palo=(G,T,a,b,r,r2=r*.85,co=CO.mad,n=5)=>{const d=[0,1,2].map(i=>b[i]-a[i]),l=H(...d),u=d.map(v=>v/l),h=abs(u[1])>.9?[1,0,0]:[0,1,0];let x=[h[1]*u[2]-h[2]*u[1],h[2]*u[0]-h[0]*u[2],h[0]*u[1]-h[1]*u[0]];const xl=H(...x);x=x.map(v=>v/xl);const y=[u[1]*x[2]-u[2]*x[1],u[2]*x[0]-u[0]*x[2],u[0]*x[1]-u[1]*x[0]],s=rn(),c=tono(co,s,.2),K=[EST,s,.2,.002],A=[],B=[],E=[];for(let k=0;k<=n;k++){const t=k/n*2*PI,N=[0,1,2].map(i=>x[i]*cos(t)+y[i]*sin(t));A.push(pt(G,T,a.map((v,i)=>v+N[i]*r),N,K,c));B.push(pt(G,T,b.map((v,i)=>v+N[i]*r2),N,K,c));E.push(pt(G,T,b.map((v,i)=>v+N[i]*r2),u,[EST,s,.9,.002],c))}for(let k=0;k<n;k++)cu(G,A[k],A[k+1],B[k+1],B[k]);for(let k=1;k<n-1;k++)tr(G,E[0],E[k],E[k+1])};
-/** montón de tierra y cascote contra el muro: una loma redonda */
-export const monton=(G,T,x,z,rx,rz,h,{co=CO.ado,s=az(99),m=ADO,e=.42,y=-.12}={})=>{const n=max(6,ceil(2*PI*max(rx,rz)/e/(D.lejos?2.4:1.5))),k=max(2,ceil(max(rx,rz)/e/(D.lejos?3:1.6))),f=(X,Z)=>{const q=H(X/rx,Z/rz);return h*ss(1.02,.0,q)*(1+.9*ru(X*.9+s,Z*.9))+ru(X*2.3+s,Z*2.3)*.10*ss(1,.7,q)},c=tono(co,.5,.05),L=[];for(let j=0;j<=k;j++)for(let i=0;i<=n;i++){const t=i/n*2*PI,r=j/k,X=cos(t)*rx*r*(1+.2*ru(cos(t)*2+s,sin(t)*2)*r),Z=sin(t)*rz*r*(1+.2*ru(cos(t)*2+s,sin(t)*2)*r),d=.18;L.push(pt(G,T,[x+X,f(X,Z)+y,z+Z],[f(X-d,Z)-f(X+d,Z),2*d,f(X,Z-d)-f(X,Z+d)],[m,.3,.2,0],c))}for(let j=0;j<k;j++)for(let i=0;i<n;i++){const a=j*(n+1)+i;cu(G,L[a],L[a+1],L[a+n+2],L[a+n+1])}return(X,Z)=>f(X-x,Z-z)+y};
+/** montón de tierra y cascote contra el muro: loma irregular de barro derretido que tapa el pie */
+export const monton=(G,T,x,z,rx,rz,h,{co=CO.ado,s=az(99),m=ADO,e=.42,y=-.12}={})=>{const n=max(6,ceil(2*PI*max(rx,rz)/e/(D.lejos?2.4:1.5))),k=max(2,ceil(max(rx,rz)/e/(D.lejos?3:1.6))),f=(X,Z)=>{const q=H(X/rx,Z/rz),n1=ru(X*.85+s,Z*.85),n2=ru(X*2.1+s+3,Z*2.1-2);return h*Math.pow(ss(1.06,.0,q),1.25)*(.82+.72*n1+.28*n2)+n2*.08*ss(1,.6,q)},c=tono(co,.5,.06),L=[];for(let j=0;j<=k;j++)for(let i=0;i<=n;i++){const t=i/n*2*PI,r=j/k,X=cos(t)*rx*r*(1+.26*ru(cos(t)*2.1+s,sin(t)*2.1)*r),Z=sin(t)*rz*r*(1+.26*ru(cos(t)*2.1+s+4,sin(t)*2.1)*r),d=.18;L.push(pt(G,T,[x+X,f(X,Z)+y,z+Z],[f(X-d,Z)-f(X+d,Z),2*d,f(X,Z-d)-f(X,Z+d)],[m,.3,.2,0],c))}for(let j=0;j<k;j++)for(let i=0;i<n;i++){const a=j*(n+1)+i;cu(G,L[a],L[a+1],L[a+n+2],L[a+n+1])}return(X,Z)=>f(X-x,Z-z)+y};
 /** cascote suelto por encima: piedras, trozos de teja y sillares caídos */
 export const cascote=(G,T,n,x0,x1,z0,z1,alt=()=>0,{t=.5,tejas=.35,co=CO.gris,sill=.12}={})=>{if(D.lejos)n=round(n*.4);for(let i=0;i<n;i++){const x=az(x0,x1),z=az(z0,z1),y=alt(x,z),r=rn();if(r<tejas){teja(G,pon(T,x,y+.05,z,az(6.3),az(-.5,.5),az(-.5,.5)),az(.25,.45),az(.25,.6),{canal:pr(.6)?1:0,cubre:pr(.5)?1:0});continue}if(r<tejas+sill){bloque(G,pon(T,x,y+.10,z,az(6.3),az(-.45,.45),az(-.45,.45)),0,0,0,az(.35,.6),az(.2,.25),az(.22,.3),{co:CO.cal,mella:.4,bis:.03});continue}const k=t*az(.35,1)**1.4;piedra(G,pon(T,x,y+k*.12,z,az(6.3),az(-.4,.4),az(-.4,.4)),0,0,0,k*az(.8,1.3),k*az(.5,.8),k*az(.7,1),{co})}};
-/** muro que rompe por hiladas: escalones de ladrillo de barro (o de mampuesto), con dientes y piezas sueltas arriba. Donde top(x) es llano (o `liso`) el borde queda recto; donde baja, baja a peldaños.
- Las filas van a alturas fijas para que dos tramos vecinos casen sin raja. */
-export const rompe=(G,T,x0,x1,y0,top,z,g,{m=ADO,co=CO.ado,enl=0,enlB,q='',s=rn(),ab=.045,pa=.30,hi=.09,suelta=.26,liso=0,cap=1}={})=>{if(x1-x0<.04)return;if(D.lejos){pa*=2.2;hi*=2}const c=tono(co,s,.07),n=max(1,round((x1-x0)/pa)),X=Array.from({length:n+1},(_,i)=>lp(x0,x1,i/n)),dz=(x,y)=>(ru(x*1.1,y*1.1,z+7)*1.1+ru(x*2.9,y*2.9,z+3)*.8)*ab,S7=floor(s*9973),eB=enlB??enl,_j=(()=>{if(!liso)for(let i=1;i<n;i++)X[i]+=(h3(i,S7,1)-.5)*.85*(x1-x0)/n})(),val=(e,x,y)=>typeof e==='function'?e(x,y):e;
- let C=[];for(let i=0;i<n;i++){const a=X[i],b=X[i+1],ta=top(a+.001),tb=top(b-.001),r=h3(i,S7,3);if(liso||abs(ta-tb)<.012){C.push([a,b,max(y0+.02,ta),max(y0+.02,tb),0]);continue}let y=y0+floor((min(ta,tb)*.6+max(ta,tb)*.4-y0)/hi)*hi+(D.lejos?0:r<.08?hi*3:r<.17?hi*2:r<.28?hi:r>.93?-hi*3:r>.82?-hi:0);y=max(y0+hi*.5,min(y,max(ta,tb)+.02));C.push([a,b,y,y,1])}
- // tramos llanos seguidos: uno solo
- {const o=[];for(const k of C){const u=o.at(-1);if(u&&!k[4]&&!u[4]&&k[1]-u[0]<(D.lejos?4:1.1)&&abs(u[3]-k[2])<.03&&abs((u[3]-u[2])/(u[1]-u[0])-(k[3]-k[2])/(k[1]-k[0]))<.02){u[1]=k[1];u[3]=k[3]}else o.push([...k])}C=o}
- const paso=D.lejos?9:.55,niv=(a,b)=>{const L=[a];for(let y=(floor(a/paso)+1)*paso;y<b-.03;y+=paso)if(y>a+.03)L.push(y);L.push(b);return L};
- C.forEach(([a,b,ya,yb,rot],i)=>{const L=niv(y0,min(ya,yb));if(abs(ya-yb)>.01)L.push(99);const bi=rot&&!D.lejos&&ya-y0>.2?.032:0;if(bi)L.splice(L.length-1,0,ya-bi);
-  for(const sg of[1,-1]){if(q.includes(sg>0?'f':'b'))continue;let ant=null;for(let j=0;j<L.length;j++){const f=[[a,ya],[b,yb]].map(([x,Y])=>{const y=L[j]===99||j===L.length-1?Y:L[j],d=dz(x,y),nx=-(dz(x+.2,y)-dz(x-.2,y))*2.5,ny=-(dz(x,y+.2)-dz(x,y-.2))*2.5;const fin=bi&&j===L.length-1;return pt(G,T,[x,y,z+sg*(g/2+d-(fin?bi:0))],[nx,ny+(fin?.8:0),sg],[m,s,j===L.length-1&&rot?1:0,cl(val(sg>0?enl:eB,x,y)*(rot?.30+.70*ss(.05,.75,Y-y):1))],c)});if(ant)cu(G,ant[0],ant[1],f[1],f[0]);ant=f}}
-  if(!q.includes('t')){const p=[[a,ya],[b,yb]].flatMap(([x,Y])=>[-1,1].map(v=>pt(G,T,[x,Y,z+v*(g/2+dz(x,Y)-bi)],[0,1,0],[m,s,.8,0],c)));cu(G,p[0],p[1],p[3],p[2])}
-  if(rot&&!D.lejos&&m===ADO&&h3(i,S7,9)<suelta&&cap){const w=(b-a)/2;bloque(G,pon(T,lp(a,b,.5),ya+.046,z+(h3(i,S7,5)-.5)*.10,(h3(i,S7,6)-.5)*.5),0,0,0,w*(.7+.3*h3(i,S7,7)),.043,g/2*.86,{m:ADO,co,bis:.018,jit:.01,q:'s',mella:.2,s:h3(i,S7,8)})}
-  const lado=(x,lo,hi_,sg)=>{if(hi_-lo<.02)return;const N=niv(lo,hi_);let ant=null;for(const y of N){const p=[-1,1].map(v=>pt(G,T,[x,y,z+v*(g/2+dz(x,y))],[sg,0,0],[m,s,.75,0],c));if(ant)cu(G,ant[0],ant[1],p[1],p[0]);ant=p}};
-  const sig=C[i+1];if(sig){if(yb>sig[2]+.02)lado(b,sig[2],yb,1);else if(sig[2]>yb+.02)lado(b,yb,sig[2],-1)}else if(!q.includes('d'))lado(b,y0,yb,1);if(!i&&!q.includes('i'))lado(a,y0,ya,-1)})};
-/** cinco maneras de romperse un muro entre dos esquinas de alto a y b. lo: lo más bajo */
-export const rotura=(L,a,b,tipo,f,lo=.7)=>{const h=k=>h3(floor(f*31),k,5),c=L*(.36+.28*h(1)),w=max(.7,L*(.15+.10*h(2))),v=x=>ss(0,.24+.1*h(3),x/L)*ss(1,.76-.1*h(4),x/L);return x=>{x=cl(x,0,L);const r=lp(a,b,x/L);let y=r;
- if(tipo===0)y=lp(min(lo,r),r,ss(w*.55,w*1.25,abs(x-c)));            // brecha: un portillo hasta el zócalo
- else if(tipo===1)y=lp(a,b,ss(.12+.2*h(5),.80,x/L));                  // escalera: baja de una esquina a la otra
- else if(tipo===2)y=lp(r,min(lo,r),v(x));                             // solo quedan las esquinas
- else if(tipo===3)y=max(lp(r,min(lo,r),v(x)),lp(0,max(a,b)*(.85+.25*h(6)),ss(w*.95,w*.5,abs(x-c)))); // una muela en medio
- else y=r-(.7+.6*h(7))*ss(w*1.0,w*.35,abs(x-c))-.35*ss(w*.5,w*.2,abs(x-c-w*1.5)); // un mordisco arriba
- return y+(tipo===4?0:.26*ru(x*1.5+f*3,f))}};
-/** lo que faltaba arriba, al pie: loma de barro con ladrillos enteros y tejas */
-export const derrumbe=(G,T,x,z,rx,rz,h,n=7)=>{const f=monton(G,T,x,z,rx,rz,h);if(D.lejos)return f;for(let i=0;i<n;i++){const X=x+az(-.9,.9)*rx,Z=z+az(-.8,1)*rz;bloque(G,pon(T,X,max(.03,f(X,Z)+.03),Z,az(6.3),az(-.35,.35),az(-.35,.35)),0,0,0,pr(.4)?az(.10,.16):.22,.045,.21,{m:ADO,co:CO.adoc,bis:.02,jit:.012,mella:.3})}return f};
+/** muro roto por hiladas reales: el adobe rompe por ladrillos de 45×9 cm en dientes pequeños y desiguales, nunca dos iguales seguidos ni curvas lisas de plástico */
+export const rompe=(G,T,x0,x1,y0,top,z,g,{m=ADO,co=CO.ado,enl=0,enlB,q='',s=rn(),ab=.042,pa=.45,hi=.09,suelta=.34,liso=0,cap=1}={})=>{if(x1-x0<.04)return;if(m===ADO){pa=.45;hi=.09}if(D.lejos){pa*=2.1;hi*=2}const c=tono(co,s,.08),S7=floor(s*9973),eB=enlB??enl,val=(e,x,y)=>typeof e==='function'?e(x,y):e,dz=(x,y)=>(ru(x*1.1,y*1.1,z+7)*1.1+ru(x*2.9,y*2.9,z+3)*.8)*ab;
+ // trozos de ancho desigual alrededor del ladrillo de 45 cm (0,26–0,62 m)
+ const X=[x0];{let x=x0,k=0;while(x<x1-.06){const w=liso?(x1-x0)/max(1,round((x1-x0)/pa)):pa*(.62+.72*h3(k++,S7,1));if(x1-(x+w)<pa*.45){X.push(x1);break}x+=w;X.push(x)}if(X.at(-1)<x1-.001)X.push(x1)}
+ const n=X.length-1;
+ let C=[];
+ if(liso){
+  for(let i=0;i<n;i++){const a=X[i],b=X[i+1],ya=max(y0+.03,top(cl(a,x0+.001,x1-.001))),yb=max(y0+.03,top(cl(b,x0+.001,x1-.001)));C.push([a,b,ya,yb,0])}
+ }else{
+  // cada tramo se parte por hiladas de 9 cm (adobe) o 14 cm (mampostería), rompiendo cualquier escalera pareja
+  let prevY=null,prevDy=99;
+  for(let i=0;i<n;i++){
+   const a=X[i],b=X[i+1],xm=(a+b)/2,tM=max(y0+.04,top(cl(xm,x0+.001,x1-.001)));
+   let yc=y0+max(hi,round((tM-y0)/hi)*hi);
+   if(!D.lejos){
+    const r0=h3(i,S7,3),r1=h3(i,S7,4);
+    if(r0<.22)yc-=hi;else if(r0>.78)yc+=hi;
+    if(prevY!==null){
+     let dy=round((yc-prevY)/hi);
+     // nunca dos saltos iguales seguidos (evita escaleras regulares)
+     if(dy!==0&&dy===prevDy){yc+=(r1<.5?1:-1)*hi;dy=round((yc-prevY)/hi)}
+     // si viene plano varios ladrillos en zona rota, muerde un ladrillo
+     if(dy===0&&prevDy===0&&abs(top(cl(b,x0+.001,x1-.001))-top(cl(a,x0+.001,x1-.001)))>.03){yc+=(r1<.5?-1:1)*hi;dy=round((yc-prevY)/hi)}
+     prevDy=dy;
+    }
+   }
+   yc=max(y0+.05,yc);prevY=yc;
+   // canto ligeramente gastado por la lluvia (±1,2 cm), nunca rampa diagonal lisa
+   const ya=yc+(h3(i,S7,11)-.5)*.024,yb=yc+(h3(i,S7,12)-.5)*.024;
+   C.push([a,b,ya,yb,1]);
+  }
+  // fundir solo tramos casi a la misma hilada para contener triángulos
+  const o=[];for(const k of C){const u=o.at(-1);if(u&&k[1]-u[0]<(D.lejos?3.4:1.35)&&abs(u[3]-k[2])<.028&&abs(k[3]-k[2])<.032&&u[4]===k[4]){u[1]=k[1];u[3]=k[3]}else o.push([...k])}C=o;
+ }
+ const paso=D.lejos?9:.58,niv=(a,b)=>{const L=[a];for(let y=(floor(a/paso)+1)*paso;y<b-.03;y+=paso)if(y>a+.03)L.push(y);L.push(b);return L};
+ C.forEach(([a,b,ya,yb,rot],i)=>{const yMin=min(ya,yb),L=niv(y0,max(y0+.02,yMin));L.push(99);
+  for(const sg of[1,-1]){if(q.includes(sg>0?'f':'b'))continue;let ant=null;for(let j=0;j<L.length;j++){const lv=L[j],f=[[a,ya],[b,yb]].map(([x,Y_])=>{const y=lv===99?Y_:min(lv,Y_),d=dz(x,y),nx=-(dz(x+.2,y)-dz(x-.2,y))*2.5,ny=-(dz(x,y+.2)-dz(x,y-.2))*2.5;return pt(G,T,[x,y,z+sg*(g/2+d)],[nx,ny,sg],[m,s,lv===99&&rot?1:0,cl(val(sg>0?enl:eB,x,y)*(rot?.15+.85*ss(.08,.75,Y_-y):1))],c)});if(ant)cu(G,ant[0],ant[1],f[1],f[0]);ant=f}}
+  if(!q.includes('t')){const p=[[a,ya],[b,yb]].flatMap(([x,Y_])=>[-1,1].map(v=>pt(G,T,[x,Y_,z+v*(g/2+dz(x,Y_))],[0,1,0],[m,s,.85,0],c)));cu(G,p[0],p[1],p[3],p[2])}
+  // ladrillos de adobe de 45×9 cm que asoman rotos o medio sueltos en la cresta
+  if(rot&&!D.lejos&&m===ADO&&h3(i,S7,9)<suelta&&cap){const w=(b-a)/2,ym=(ya+yb)/2;bloque(G,pon(T,lp(a,b,.5)+(h3(i,S7,13)-.5)*.08,ym+.044,z+(h3(i,S7,5)-.5)*.06,(h3(i,S7,6)-.5)*.22),0,0,0,min(.225,max(.11,w*(.55+.35*h3(i,S7,7)))),.044,g/2*.86,{m:ADO,co,bis:.014,jit:.008,q:'s',mella:.30,s:h3(i,S7,8)})}
+  const lado=(x,lo,hi_,sg)=>{if(hi_-lo<.022)return;const N=niv(lo,hi_);let ant=null;for(const y of N){const p=[-1,1].map(v=>pt(G,T,[x,y,z+v*(g/2+dz(x,y))],[sg,0,0],[m,s,.80,0],c));if(ant)cu(G,ant[0],ant[1],p[1],p[0]);ant=p}};
+  const sig=C[i+1];if(sig){if(yb>sig[2]+.022)lado(b,sig[2],yb,1);else if(sig[2]>yb+.022)lado(b,yb,sig[2],-1)}else if(!q.includes('d'))lado(b,y0,yb,1);if(!i&&!q.includes('i'))lado(a,y0,ya,-1)})};
+/** cinco maneras asimétricas de romperse un muro (fichas 5 y 6: una esquina alta, el centro casi al suelo) */
+export const rotura=(L,a,b,tipo,f,lo=.55)=>{const h=k=>h3(floor(f*31),k,5),c=L*(.30+.40*h(1)),w=max(.70,L*(.18+.14*h(2))),v=x=>ss(0,.16+.12*h(3),x/L)*ss(1,.82-.12*h(4),x/L);return x=>{x=cl(x,0,L);const r=lp(a,b,x/L);let y=r;
+ if(tipo===0)y=lp(min(lo*.72,r),r,ss(w*.45,w*1.25,abs(x-c)));         // brecha profunda hasta cerca del suelo
+ else if(tipo===1){const k=ss(.10+.15*h(5),.76+.12*h(6),x/L);y=lp(a,min(b,lo+h(7)*.45),k)-.25*ss(.15,.55,k)*ss(.95,.55,k)} // esquina alta que cae asimétrica
+ else if(tipo===2){const b2=b*(.48+.28*h(7));y=lp(lp(a,b2,x/L),min(lo*.65,r),v(x))} // una esquina alta, centro casi al suelo, la otra más baja
+ else if(tipo===3)y=max(lp(r,min(lo*.7,r),v(x)),lp(0,max(a,b)*(.72+.25*h(6)),ss(w*1.05,w*.42,abs(x-c)))); // un paño roto descentrado
+ else y=r-(.85+.65*h(7))*ss(w*1.1,w*.32,abs(x-c))-.38*ss(w*.6,w*.18,abs(x-c-w*1.35)); // mordisco doble irregular
+ return y+(tipo===4?.08*ru(x*1.8+f*5,f):.24*ru(x*1.35+f*3,f))}};
+/** lo que faltaba arriba, al pie: loma irregular de barro derretido con ladrillos de 45×9 cm y tejas */
+export const derrumbe=(G,T,x,z,rx,rz,h,n=8)=>{const f=monton(G,T,x,z,rx,rz,h);if(D.lejos)return f;for(let i=0;i<n;i++){const X=x+az(-.9,.9)*rx,Z=z+az(-.8,1)*rz;bloque(G,pon(T,X,max(.03,f(X,Z)+.03),Z,az(6.3),az(-.35,.35),az(-.35,.35)),0,0,0,pr(.4)?az(.11,.17):.225,.045,.21,{m:ADO,co:CO.adoc,bis:.015,jit:.010,mella:.35})}return f};
 /** frontón: tímpano y dos cornisas en cuesta. w: ancho total, y: arranque. roto: 0 entero · 1 falta el lado derecho */
 export const fronton=(G,T,w,y,{pen=.24,g=.4,co=CO.mar,roto=0,palma=1}={})=>{const h=w/2*pen,n=max(3,round(w/.7)),A=Math.atan(pen);for(let i=0;i<n;i++){const a=-w/2+w*i/n,b=a+w/n,c=(a+b)/2,k=h*(1-abs(c)/(w/2));if(roto&&c>w*.12)continue;bloque(G,T,c,y+k/2,0,w/n/2-.003,max(.04,k/2),g/2-.05,{co,bis:.012,q:'s'})}
  for(const sg of[-1,1]){const L=w/2/cos(A),m=max(2,round(L/.8));for(let i=0;i<m;i++){const t=(i+.5)/m;if(roto&&sg>0&&t<.72)continue;bloque(G,pon(T,sg*w/2*(1-t),y+h*t+.075,.05,0,0,-sg*A),0,0,0,L/m/2-.003,.07,g/2+.10,{co,bis:.018,mella:.25})}}
