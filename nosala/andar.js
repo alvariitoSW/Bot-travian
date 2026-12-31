@@ -47,7 +47,7 @@ export function caminante(B,ob,{x=0,z=0,g=0,huella=()=>{},tela=true,armado=true,
       if(Math.abs(r)>.1)lado=Math.sign(r*lado);ox=X;oz=Z;break}}
      if(k<0&&!mu&&!d0){const e=acaba(c.sx,c.sz,a0,h);if(e){lado=e;k=.3;const X=oz*e,Z=-ox*e;ox=X;oz=Z}}}else k=1;
     if(mu){mu.t+=dt;mu.sin=0;mu.paso=k>0?mu.paso+dt:0;if(mu.paso>.25&&mu.t>(mu.trab?2:.4))mu=s.muro=null}else if(k<0)mu=s.muro={a:a0,x:c.x,z:c.z,t:0,sin:0,paso:0,cosa:mano(c.sx,c.sz,a0)};
-    if(mu){s.lib=0;v=0;rum=a0}else{s.lib=k;v*=k**.6;rum=Math.atan2(ox,oz);
+    if(mu){s.lib=0;v=0;rum=a0}else{s.lib=k;v*=k**.6;rum=/* [Janto] atras: un paso corto sin darse la vuelta */s.atras?s.encara:Math.atan2(ox,oz);
     // y si va lanzado hacia algo, afloja antes de llegar
     if(v>1.6&&!s.saca){let l=.5;const T=v>4?2.6:1.5;while(l<T&&!no(c.sx+ox*l,c.sz+oz*l,false,h))l+=.2;if(l<T)v=Math.min(v,Math.max(1.0,(l-.35)*2.6))}}}
    if(s.frena){v=0;if(vs>1.7)rum=Math.atan2(c.svx,c.svz)}

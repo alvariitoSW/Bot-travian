@@ -66,3 +66,21 @@ a.paso(dt, M.cam.position);                       // cada cuadro. a.o = dónde v
 - Ejemplo completo y jugable: `monta-prueba.html` (`monta-prueba.js`).
 
 **Para cambiar la subida por una persona grabada:** el caballo está siempre quieto (`quieta`). Al empezar, el soldado está a 0,62 m del eje del caballo, mirando adonde él; pies a 0,74 y 0,51 m, separados 22 cm. Asiento a 1,478 m del suelo (`LOMO`), cadera 12,5 cm por encima. La mano de la crin sigue en cada cuadro al hueso `cuello1`, punto `[.05,1.69,.35]` (por la derecha, x negativa). Dura 1,15 s; bajar, 0,95 s. La tabla es `SUBE`.
+
+## El trato con Janto (`trato.js`)
+Encima de `monta.js`; el caballo lo sigue moviendo él. Todo funciona en `monta-prueba.html`.
+
+```js
+const Tr = trato({M, b, s, cu, cam, J, so, agua: salpica(M), polvo: salpica(M, {polvo: true}), dice, mirado});
+// el soldado se crea con {retoca: (P, c, dt) => Tr?.retoca(P, c, dt)}
+// cada cuadro: if (Tr.paso(dt, m)) { Tr.dibuja(dt); return }   …si no, J.paso como siempre, y al final Tr.dibuja(dt)
+```
+
+- `Tr.puede` dice qué botones enseñar: `mano` (`acaricia`, `tapa`, `deja`), `come`, `cuerda` (`coge`, `suelta`). Se hacen con `Tr.mano()`, `Tr.come()` y `Tr.cuerda()`.
+- `Tr.conf`, de 0 a 4, es cuánto se fía. No se enseña con números. Repetir lo mismo suma cada vez menos.
+- Las manos van a puntos de su piel (`Tr.piel(vértice)`), que se mueven con él.
+- `Tr.D.entra([x, z])` hace que entre un dios: se queda quieto, para el viento, la crin señala el sitio, y allí da **tres** golpes de casco (nunca dos) y brota agua. Si le tapas los ojos, el dios se va y no te enteras de nada.
+- `b.cr.tira = [x, z, fuerza]` lleva la crin hacia un lado aunque no sople.
+- En `andar.js`, `s.atras = true` da pasos cortos hacia atrás sin darse la vuelta.
+- Ruidos nuevos, calculados: `ruidosTrato(sr)` (`resopla`, `masca`, `roza`).
+

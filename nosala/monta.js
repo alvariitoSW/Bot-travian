@@ -12,7 +12,7 @@ const LOMO=[0,1.478,-.08],ANCHO=.285,CADERA=.125;   // dónde se sienta, medio g
 // ---------- el cuerpo del soldado, sentado ----------
 /** el cuerpo donde diga el gesto, sin buscar suelo */
 const suelto=(c,y)=>{c.ys=c.y=y;const L=c.L,g=L.slice(0,4),s=sin(c.g),k=cos(c.g);qmul(L,0,[0,sin(c.g/2),0,cos(c.g/2)],0,L,0);c.E.fk(L,c.ox*k+c.oz*s,c.oy,-c.ox*s+c.oz*k,c.G,c.X);for(let i=0;i<4;i++)L[i]=g[i];for(const p of c.pies){p.on=-1;p.ult=null}};
-const PU={L:[.492,1.003,.277],R:[-.491,1.003,.277]};
+export const PU={L:[.492,1.003,.277],R:[-.491,1.003,.277]};
 /** Sienta al soldado como manda Jenofonte (De equitatione 7.5-7): «no como en una silla, sino como de pie con las piernas abiertas»; el muslo aprieta y la pierna cuelga suelta.
  *  p = asiento [x,y,z]; c.g = rumbo; todo lo demás en metros desde el asiento: [lado izquierdo, alto, delante]. */
 function sienta(c,p,{cad=[0,0,0],pies=null,rod=null,manos,echa=0,ladea=0,mira=0,cabe=0,rodilla=[.045,-.20,.33],pie=[.02,-.60,.10]}){const C=c.E.C,sn=sin(c.g),cs=cos(c.g),L=c.L,y=p[1]+CADERA;c.x=p[0];c.z=p[2];c.ox=cad[0];c.oy=cad[1];c.oz=cad[2];const M=([a,b,d])=>[a*cs+d*sn,b,-a*sn+d*cs],q=[0,0,0,1],t=[0,0,0,1],re=()=>suelto(c,y);re();
@@ -64,13 +64,13 @@ export function crea({M,b,s,cu,cam,so=null,mirado=()=>9,ob=M.ob,al=M.alt||suelo}
  // ---- pisadas ----
  const CAS={DI:'casco_L',DD:'casco_R',TI:'casco2_L',TD:'casco2_R'};let fa=0;const pisa=()=>{const a=A[h.clip],f=b.fase??0;if(so&&a.pisa&&h.v>.1&&!h.ges)for(const k in CAS)for(const n of a.pisa[k]||[]){const q=n/a.n,e=(f-fa+1)%1;if((q-fa+1)%1<=e&&e<.5){b.donde(CAS[k],null,v2);so.pon('patas',{x:v2.x,y:v2.y,z:v2.z,vol:lp(.28,.8,ss(1,8,h.v)),tono:lp(1.12,.95,ss(1,8,h.v))*(k[0]==='T'?.95:1.04)})}}fa=f};
  // ---- a su aire: te mira, pasta, se sacude; si le silbas, viene ----
- const solo=dt=>{h.t+=dt;const dx=s.x-h.x,dz=s.z-h.z,d=hypot(dx,dz);
+ const solo=dt=>{h.t+=dt;if(h.manda&&h.manda(dt,anda))return;const dx=s.x-h.x,dz=s.z-h.z,d=hypot(dx,dz);
   if(h.est==='viene'){if(h.t<h.oye){anda(dt,0,null);return}const e=max(0,d-2.1);if(d<2.5||h.t>40){h.est='suelto';h.t=0;h.q=9;anda(dt,0,null);return}// llega de lado, no de cara
    const a=atan2(dx,dz),l=min(1,.9/d)*(ang(h.g-a)>0?1:-1);anda(dt,e>20?9.2:e>8?4.7:e>3?3.1:1.35,a+l*(d>4?1:.6));return}
   if(h.v>.05||h.fr!==null||h.ges){anda(dt,0,null);if(!h.ges)h.t=0;return}
   h.clip=h.pas?'pasta':'quieta';if(h.pas&&d<3.2){h.pas=false;h.t=0;h.q=8}if(h.t>h.q){h.t=0;if(h.pas||d<4){h.pas=false;h.q=6+5*Math.random();if(Math.random()<.35)gesto('sacude')}else{h.pas=true;h.q=11+9*Math.random()}}};
  // ---- lo que ve el que mira: la cabeza de Janto va a donde vas, o a ti ----
- const dibuja=dt=>{if(b.vi){if(yo==='monta'){const a=h.g+cl(h.w*.9,-.8,.8);ojo.set(h.x+sin(a)*9,al(h.x,h.z)+1.7,h.z+cos(a)*9);b.vi.mira=abs(h.w)>.12?ojo:null}else{const d=hypot(s.x-h.x,s.z-h.z);b.vi.mira=!h.pas&&d<16&&d>.9&&yo==='pie'?ojo.set(s.x,s.y+1.55,s.z):null}}
+ const dibuja=dt=>{if(b.vi){if(yo==='monta'){const a=h.g+cl(h.w*.9,-.8,.8);ojo.set(h.x+sin(a)*9,al(h.x,h.z)+1.7,h.z+cos(a)*9);b.vi.mira=abs(h.w)>.12?ojo:null}else if(h.ojo!==undefined)b.vi.mira=h.ojo;else{const d=hypot(s.x-h.x,s.z-h.z);b.vi.mira=!h.pas&&d<16&&d>.9&&yo==='pie'?ojo.set(s.x,s.y+1.55,s.z):null}}
   b.pon(dt,h.clip,{x:h.x,z:h.z,y:al(h.x,h.z),g:h.g,v:h.v,funde:h.clip==='frena'?.12:h.ges?.2:h.v>3?.34:.28});pisa()};
  // pasa de una postura a otra sin salto: guarda la de antes y la deja apagarse
  const guarda=(T=.24)=>{La.set(c.L);Pa=[c.x,c.ys+c.oy,c.z,c.ox,c.oz,c.g];mez=1;TM=T},mezcla=dt=>{if(mez<=0)return;mez=max(0,mez-dt/TM);const k=mez*mez*(3-2*mez);for(let j=0;j<La.length;j+=4)slerp(c.L,j,c.L,j,La,j,k);const y=c.ys+c.oy,ny=lp(y,Pa[1],k);c.x=lp(c.x,Pa[0],k);c.z=lp(c.z,Pa[2],k);c.ox=lp(c.ox,Pa[3],k);c.oz=lp(c.oz,Pa[4],k);c.g=c.g+ang(Pa[5]-c.g)*k;suelto(c,c.ys+ny-y)};
@@ -85,7 +85,7 @@ export function crea({M,b,s,cu,cam,so=null,mirado=()=>9,ob=M.ob,al=M.alt||suelo}
  const camara=dt=>{const q=yo==='monta'?1:yo==='baja'?1-ty/T_BAJA:ty/T_SUBE,k=ss(0,1,cl(q)),co=ss(4.5,9.5,h.v);api.k+=(k-api.k)*(1-exp(-dt*5));api.co+=(co-api.co)*(1-exp(-dt*1.6));if(yo==='monta'&&h.v>.5&&mirado()>1.4){const d=ang(h.g-cam.yaw);cam.yaw+=sin(d)*(abs(d)>2.6?.25:1)*lp(.7,1.5,co)*dt}
   const d0=api.d0,D=cam.dist;cam.dist=lp(d0,d0+1.35+1.0*api.co,api.k);const yy=al(h.x,h.z);api.y=api.y===null?yy:api.y+(yy-api.y)*(1-exp(-dt*7));cam.pon(dt,{x:h.x+sin(h.g)*.1,z:h.z+cos(h.g)*.1,y:api.y,v:0},niv,lp(1.42,2.08,api.k));cam.dist=D;const f=api.fov??=M.cam.fov,fo=f+9*api.co*api.k;if(abs(M.cam.fov-fo)>.02){M.cam.fov=fo;M.cam.updateProjectionMatrix()}};
  const cerca=()=>{if(yo!=='pie'||h.v>.3||h.ges&&h.ges.n==='asusta')return false;const[a,d]=loc(s.x,s.z),q=cl(d,-.7,.75);return hypot(a,d-q)<2.1};
- const api={h,k:0,co:0,d0:cam.dist,y:null,fov:null,/** 'pie', 'acerca', 'sube', 'monta', 'baja' */get yo(){return yo},get montado(){return yo==='monta'},get puede(){return cerca()?'sube':null},get lado(){return lado},lomo,gesto,libre,
+ const api={h,k:0,co:0,d0:cam.dist,y:null,fov:null,/** 'pie', 'acerca', 'sube', 'monta', 'baja' */get yo(){return yo},get montado(){return yo==='monta'},get puede(){return cerca()?'sube':null},get lado(){return lado},lomo,gesto,libre,loc,mun,/** solo el caballo, cuando del soldado se encarga trato.js */solo(dt){solo(dt);dibuja(dt)},
   pon(x,z,g){Object.assign(h,{x,z,g,v:0,w:0,ac:0,clip:'quieta',est:'suelto',t:0,fr:null,ges:null,pas:false});b.pistas.length=0;b.clip=null;yo='pie';dibuja(1/60)},
   toque(){if(yo==='monta'){return false}if(!cerca())return false;lado=loc(s.x,s.z)[0]>=0?1:-1;yo='acerca';ty=0;ta=0;h.est='suelto';h.pas=false;h.ges=null;api.d0=cam.dist;api.y=null;return true},
   baja(){if(yo!=='monta')return false;frenaYa=true;return true},
