@@ -2,7 +2,7 @@
 import {rumor} from './pasto.js';import {ruidos} from './ruidos.js';import {sumaMar} from './ruidos-mar.js';import {alRaso} from './cielo-reglas.js';import {pasos} from './pasos.js';import {RUIDO} from './ciego.js';import {HABLAN} from './voces.js';import {alt,cl,ss,lp} from './terreno.js';const {hypot,min,max,random}=Math;
 // sin voces, él no dice palabras: resuella, gruñe o ruge, y lo dicho se lee
 const SIN={quien:['aliento',1.35,1.3],carnero:['aliento',1.15,1.1],tuno:['rugido',.78,.7],nadie_e:['dolor',.62,.8],nadie:null};
-export function oido(so,M,P,Q=null){const SR=24000,lz=so.R??=so.suma(ruidos(SR),SR),mar=Q&&sumaMar(so),pie=pasos(so,M),luego=[],rum=rumor(so,M.prado);let tS=3,tL=0,gr=0,susto=0,ac=null,ta=0;
+export function oido(so,M,P,Q=null){const SR=24000,lz=so.R??=so.suma(ruidos(SR),SR),mar=Q&&sumaMar(so),pie=pasos(so,M),luego=[],rum=rumor(so,M.prado);let tS=3,tL=0,gr=0,susto=0,ac=null,ta=0,vi=0,her=0;
  const en=(n,o,k={})=>{if(!HABLAN&&n in SIN){const q=SIN[n];if(!q)return;n=q[0];k={tono:q[1],vol:q[2],...k}}return so.pon(n,o?{x:o.x,y:o.y??alt(o.x,o.z)+1,z:o.z,...k}:k)},cab=()=>P.N.cabeza(),de=(s,f)=>luego.push([s,f]);
  const A={
   pisada:q=>en('pisada',q,{vol:(q.v>3?1.25:q.v>1?.9:.6)*(q.calla?.22:1),tono:q.v>3?1.12:1}),para:()=>{en('aliento',cab(),{vol:.8});if(random()<.6)de(.5,()=>en('lengua',cab()))},
@@ -29,6 +29,7 @@ export function oido(so,M,P,Q=null){const SR=24000,lz=so.R??=so.suma(ruidos(SR),
    so.ambiente({fuego:F?(F.tipo==='hoguera'?.72:.34):0,...(F?{fx:F.x,fy:alt(F.x,F.z)+(F.tipo==='mano'?1.5:.4),fz:F.z}:{}),dia:0,alba:0,nube:0,mar:lp(.46,.10,ss(4,45,b)),viento:Q?.38+.5*max(fr,Q.tapa()):.10+.85*fr,tension:N.fin?0:cl(N.tension*1.05-.12)});
    rum(dt,J.x,J.z,max(N.frente(J.x,J.z),.8*M.racha(J.x,J.z)));
    // los grillos callan cuando anda cerca o ha pasado algo gordo
-   susto=max(0,susto-dt*.16);const g=C.hp<=0?1:cl(ss(15,27,d)*(1-1.6*susto)*(1-.6*fr)*(C.hum==='furia'?.2:C.hum==='acecha'?.6*ss(24,34,d):1));if(Q){const r=alRaso(hypot(p.x-M.arb.pies[0][0],p.z-M.arb.pies[0][1]));mar.lluvia(Q.agua*lp(.55,1,r),.5);mar.temporal(.22*Q.agua+.5*Q.tapa(),.6);/* la lluvia sisea en las ascuas */if(F&&(tS-=dt)<=0){tS=3+5*random();en('apaga',F,{vol:.10+.10*random(),tono:1.2+.3*random()})}}gr+=((Q?0:g)-gr)*(1-Math.exp(-dt*(g<gr?7:.55)));lz.grillos(gr);
+   susto=max(0,susto-dt*.16);const g=C.hp<=0?1:cl(ss(15,27,d)*(1-1.6*susto)*(1-.6*fr)*(C.hum==='furia'?.2:C.hum==='acecha'?.6*ss(24,34,d):1));if(Q){const r=alRaso(hypot(p.x-M.arb.pies[0][0],p.z-M.arb.pies[0][1]));mar.lluvia(Q.agua*lp(.55,1,r),.5);mar.temporal(.22*Q.agua+.5*Q.tapa(),.6);/* la lluvia sisea en las ascuas */if(F&&Q.agua>.05&&(tS-=dt)<=0){tS=3+5*random();en('apaga',F,{vol:.10+.10*random(),tono:1.2+.3*random()})}}gr+=((Q?0:g)-gr)*(1-Math.exp(-dt*(g<gr?7:.55)));lz.grillos(gr);
    // el corazón
-   const k=N.fin?0:max(J.vida===1?.55:0,C.hp>0&&C.hum!=='ronda'?ss(20,5,d):C.hp>0?.7*ss(11,4,d):0);if(k>.08&&(tL-=dt)<=0){tL=lp(1.05,.52,k);so.pon('latido',{vol:.5+1.6*k})}}}}
+   // herido, late un rato y se calma solo: lo que no cambia deja de avisar. El peligro de cerca late siempre
+   if(J.vida!==vi){her=0;vi=J.vida}else her+=dt;const k=N.fin?0:max(J.vida===1?.55*ss(40,12,her):0,C.hp>0&&C.hum!=='ronda'?ss(20,5,d):C.hp>0?.7*ss(11,4,d):0);if(k>.08&&(tL-=dt)<=0){tL=lp(1.05,.52,k);so.pon('latido',{vol:.5+1.6*k})}}}}
