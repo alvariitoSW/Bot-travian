@@ -12,6 +12,7 @@ for(const[v,tope,seg]of[[1.4,53,4.2],[3.7,75,3.2],[5.9,75,3.2]])for(const a of[6
 {const L=pasea(9,{rumbo:t=>.6*Math.sign(Math.sin(t*Math.PI*2/1.2))});vale(max(L.slice(120),'w')<28,`en zigzag de 34° no va y viene: ${max(L.slice(120),'w').toFixed(0)}°/s`)}
 {const w=[60,90,120].flatMap(a=>[1,-1].map(l=>{const L=pasea(12,{rumbo:(t,c)=>c.yaw-l*a/G});return L.slice(-180).reduce((a,l)=>a+Math.abs(l.w),0)/180}));vale(Math.max(...w)<=26,`con el pulgar fijo a un lado, el corro es abierto: ${w.map(v=>v.toFixed(0)).join(' ')}°/s a 60, 90 y 120° (tope 26)`)}
 {let t0=null;const L=pasea(4,{rumbo:()=>1.4,antes:(t,c)=>{if(t<1)c.yaw+=1e-4;else t0??=t}}),p=L.find(l=>Math.abs(l.w)>1.5&&l.t>1)?.t??99;vale(max(L.filter(l=>l.t<.98),'w')<1.5&&p-t0>=.5&&p-t0<.95,`espera a que sueltes la vista: ${(p-t0).toFixed(2)} s`)}
+{const g0=1.2,L=pasea(4,{rumbo:()=>0,antes:(t,c,s)=>{s.dir=[Math.sin(c.yaw),Math.cos(c.yaw),false,1];if(t<.02)s.g=g0}});vale(max(L,'w')<1.5,`empujando recto hacia donde mira, la vista no se va detrás del cuerpo que aún se gira: ${max(L,'w').toFixed(1)}°/s`)}
 for(const[n,o]of[['apuntando',{pone:c=>{c.apunta=true}}],['mirando a una cosa',{s:{encara:1}}],['parado',{v:0,rumbo:()=>null,s:{g:1.4}}]]){const L=pasea(4,{rumbo:()=>1.4,...o});vale(max(L,'w')===0,`${n}, no se mueve sola`)}
 {const L=pasea(8,{pone:c=>{c.pit=.8}});vale(L.at(-1).pit<.30&&max(L,'w')<1,`la inclinación vuelve a la de andar: ${L.at(-1).pit.toFixed(2)}`)}
 // ---- 2. lo que estorba ----

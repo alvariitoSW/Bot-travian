@@ -5,7 +5,7 @@ import * as T from 'three';import {cl,ss,lp,usa} from './terreno.js';import {abr
 import {hora} from './hora.js';import {GRIS,LUZ} from './isla-pinta.js';import {fuegos} from './fuegos.js';import {casas} from './casas.js';import {gente} from './gente.js';import {zonas} from './zonas.js';
 const V=T.Vector3,{hypot,sin,cos,exp,min,max,PI}=Math;
 export const isla=({calidad=1,lee,base='isla',pinta:P_={},hora:h0=7.6,ini=[97,244],obrero=true}={})=>async X=>{const{piel,r,e,cam,D:D_,U,pintor,prep,sueltos,soldado,sol,clave,hemi,avisa,cede:Ce}=X,/* con el motor único (cambio.js) esto se hace a raciones mientras se juega otra cosa; si no, de una vez */cede=Ce||Object.assign(()=>0,{a:p=>p,n(){}}),da=n=>{cede.n(n);return cede()};const t0=performance.now(),tm={},reloj=(k,f)=>{const a=performance.now(),q=f();tm[k]=performance.now()-a;return q},PINTA={...GRIS,...P_};
- const lee_0=lee||window.NOSALA_LEE||(async f=>{const q=await fetch('datos/'+f);if(!q.ok)throw new Error('Falta '+f);return q.arrayBuffer()});
+ const lee_0=lee||X.lee||window.NOSALA_LEE||(async f=>{const q=await fetch('datos/'+f);if(!q.ok)throw new Error('Falta '+f);return q.arrayBuffer()});
  const D=await cede.a(abreMundo({lee:lee_0,base,obrero})),K=D.e;tm.abre=performance.now()-t0;usa(D.alt);const{alt}=D,azar=(s=>()=>{s=(s*16807)%2147483647;return s/2147483647})(20261230),AR=ARB.map(v=>v*K);avisa(.60);
  // para empezar basta lo que pisas (los trozos a menos de 70 m) y lo que está debajo del árbol, que se construye ahora; el resto llega mientras andas
  const t1=performance.now();await cede.a(Promise.all([D.espera(ini[0]*K,ini[1]*K,70),D.ata(AR[0],AR[1],14)]));tm.trozos=performance.now()-t1;avisa(.68);

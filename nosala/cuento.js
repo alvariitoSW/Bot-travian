@@ -13,7 +13,7 @@ const FRASES=[['v1',2.0,[0,'Hazme sitio, hijo.']],
  ['v8',4.0,[0,'Desde entonces no ve.'],[.56,'Pero oye.']]];
 const GIRO=1.05,ENTRA=2.1,DE_V8=.56;   // segundos de vuelta entre escena y escena; los que se ve la vasija entera al llegar; dónde se parte la última frase si no hay voz: la vasija, y otra vez su cara
 // la letra del cuento va abajo, en la franja oscura que le deja la vasija: arriba taparía las caras
-const HOJA='html[data-cuento] #voz{top:auto;bottom:max(4.4vh,calc(env(safe-area-inset-bottom) + 10px));font-size:clamp(18px,2.5vw,27px);line-height:1.3}html[data-cuento] #dice{bottom:auto;top:max(5vh,env(safe-area-inset-top))}html[data-cuento] #sal{bottom:auto;left:auto;right:12px;top:max(12px,env(safe-area-inset-top));transform:none}',
+const HOJA='html[data-cuento] #voz{top:auto;bottom:max(4.4vh,calc(env(safe-area-inset-bottom) + 10px));font-size:clamp(21px,2.7vw,30px);line-height:1.3}html[data-cuento] #dice{bottom:auto;top:max(5vh,env(safe-area-inset-top))}',
  letrero=si=>{const d=globalThis.document;if(!d)return;clearTimeout(letrero.r);if(si){if(!d.getElementById('hoja-cuento')){const h=d.createElement('style');h.id='hoja-cuento';h.textContent=HOJA;d.head.append(h)}d.documentElement.dataset.cuento='1'}else letrero.r=setTimeout(()=>{delete d.documentElement.dataset.cuento},750)};
 /** M = la loma; so = sonido (o null); viejo = lo que devuelve viejo.js, ya colocado; di(texto, ms) = subtítulo; lee = lector de datos/ */
 export function cuento({M,so,viejo,di=()=>{},lee}){const cam=M.cam,va=vasija(M),H=M.HOGUERA,alt=M.alt,fov0=cam.fov,B={},up=new V(0,1,0);lee??=async f=>{const r=await fetch('datos/'+f);if(!r.ok)throw 0;return r.arrayBuffer()};
