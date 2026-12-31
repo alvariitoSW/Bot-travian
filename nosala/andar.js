@@ -90,7 +90,7 @@ const QUIETA=!!globalThis.matchMedia?.('(prefers-reduced-motion:reduce)').matche
 // Una buena no se nota: se pone detrás sola, pasa por encima de lo bajo y nunca da un tirón. Todo lo que gira aquí tiene arranque y frenada.
 const an=a=>Math.atan2(Math.sin(a),Math.cos(a)),RATON=!!globalThis.matchMedia&&!globalThis.matchMedia('(pointer:coarse)').matches,SUBE=[0,.1,.2,.3,.4,.5,.6];
 // el dedo que está puesto en la vista, aunque no se mueva: mientras esté, la vista es suya (la mitad de la izquierda es del andar, como en manos.js)
-const DEDO=new Set();if(globalThis.addEventListener&&globalThis.document){addEventListener('pointerdown',e=>{if(e.pointerType==='touch'&&e.clientX>=innerWidth*.44)DEDO.add(e.pointerId)},true);for(const n of['pointerup','pointercancel'])addEventListener(n,e=>DEDO.delete(e.pointerId),true)}
+const DEDO=new Set();if(globalThis.addEventListener&&globalThis.document){addEventListener('pointerdown',e=>{if(e.isPrimary)DEDO.clear();/* el primer dedo: si otro se quedó apuntado, ya no está */if(e.pointerType==='touch'&&e.clientX>=innerWidth*.44)DEDO.add(e.pointerId)},true);for(const n of['pointerup','pointercancel'])addEventListener(n,e=>DEDO.delete(e.pointerId),true)}
 // velocidad de giro para llegar a d sin pasarse: acelera, corre y frena
 const rampa=(w,d,top,ac,dt)=>{const v=Math.sign(d)*Math.min(top,Math.sqrt(1.6*ac*Math.abs(d)),Math.abs(d)/Math.max(dt,1e-3)),q=ac*dt*(Math.abs(v)<Math.abs(w)?1.6:1);return w+cl(v-w,-q,q)};
 /** Quien lleva la vista cuando la quiere llevar el juego: como un operador de cine, con arranque y frenada. c = {yaw,pit}.
