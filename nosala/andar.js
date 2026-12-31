@@ -120,6 +120,8 @@ export function camara(cam){const c={yaw:Math.PI,pit:.16,dist:3.7,d:3.7,x:0,y:0,
   const n=Math.ceil(DI/.4);let y0=1;for(let i=1;i<=n;i++){const t=i/n;if(t-1/n>=m)break;const y=c.y+Y*t-alt(x+X*t,z+Z*t)-.28;if(y<0){const u=(i-1+y0/(y0-y))/n;if(u<m){m=u;qu=3}break}y0=Math.max(y,1e-3)}return m};
  // cuánto hay que subir para que llegue
  const sube=(x,z,DI,la)=>{let e=0,mj=-9;for(const q of SUBE){if(c.pit+q>1.25||1-q*.6<=mj)break;const m=Math.min(1,largo(x,z,c.yaw+c.lad,c.pit+q,DI,la,.34)+.03)-q*.6;if(m>mj){mj=m;e=q}}return e};
+ /** a dónde mira él: a lo que le llama (s.ve = [rumbo, alto]) si el jugador no está moviendo la vista; si no, adonde la vista */
+ c.ojos=s=>{const v=c.toca>1&&s.ve;s.mira=v?v[0]:c.yaw;s.alto=v?v[1]:c.pit-.17};
  c.pon=(dt,s,niv,al=1.62)=>{const v=s.v||0,M=s.marcha||MARCHA,nuevo=!c.li;
   {/* correr se nota: la imagen se abre y la cámara baja, así que el suelo pasa más deprisa. Entra rápido y se va despacio */let a=VISTA.corre*ss(M.corro,M.corre*.9,v)+(VISTA.esprinta-VISTA.corre)*ss(M.corre*1.05,M.esprinta*.93,v);if(QUIETA)a=0;c.ab=lp(c.ab,a,1-Math.exp(-dt*(a>c.ab?7:3.5)))}
   const de=c.ab/VISTA.esprinta,sx=s.x,sy=s.y+al-VISTA.suelo*de,sz=s.z,k=1-Math.exp(-dt*14),ky=1-Math.exp(-dt*7);if(nuevo){c.x=sx;c.y=sy;c.z=sz;c.w=c.wp=vs=vd=0;tS=9}c.x=lp(c.x,sx,k);c.z=lp(c.z,sz,k);c.y=lp(c.y,sy,ky);

@@ -99,7 +99,7 @@ export function crea({M,b,s,cu,cam,so=null,mirado=()=>9,ob=M.ob,al=M.alt||suelo}
    brazos(c,{[K[0]]:cr,[K[1]]:[.05*lado,.035,.19].map((v,i)=>lp(v,rest.manos[K[1]][i],k))},{[K[0]]:S?ss(.05,.36,t):1-ss(1.0,1.24,t),[K[1]]:S?ss(.14,.46,t):1-ss(.80,1.04,t)})}
   if(cu.mano||u!==null||yo==='monta'){const m=cu.mano=cu.mano||{};m.L={agarra:1,abierta:0};m.R={agarra:u===null?man:1,abierta:u===null?1-man:0};/* al subir y al bajar, el puño cerrado en la crin y la otra palma apoyada */if(u!==null){const K=lado>0?'L':'R',O=K==='L'?'R':'L',f=yo==='sube'?ss(.18,.4,ty):1-ss(1.0,1.2,ty);m[K]={agarra:0,abierta:0,puno:.85*f};m[O]={agarra:0,abierta:.5*f}}}viste(dt,p)};
  const camara=dt=>{const q=yo==='monta'?1:yo==='baja'?1-ty/T_BAJA:ty/T_SUBE,k=ss(0,1,cl(q)),co=ss(4.5,9.5,h.v);api.k+=(k-api.k)*(1-exp(-dt*5));api.co+=(co-api.co)*(1-exp(-dt*1.6));if(yo==='monta'&&h.v>.5&&mirado()>1.4){const d=ang(h.g-cam.yaw);cam.yaw+=sin(d)*(abs(d)>2.6?.25:1)*lp(.7,1.5,co)*dt}
-  const d0=api.d0,D=cam.dist;cam.dist=lp(d0,d0+1.35+1.0*api.co,api.k);const yy=al(h.x,h.z);api.y=api.y===null?yy:api.y+(yy-api.y)*(1-exp(-dt*7));cam.pon(dt,{x:h.x+sin(h.g)*.1,z:h.z+cos(h.g)*.1,y:api.y,v:0},niv,lp(1.42,2.08,api.k));cam.dist=D;const f=api.fov??=M.cam.fov,fo=f+9*api.co*api.k;if(abs(M.cam.fov-fo)>.02){M.cam.fov=fo;M.cam.updateProjectionMatrix()}};
+  const d0=api.d0,D=cam.dist;cam.dist=lp(d0,d0+1.35+1.0*api.co,api.k);const yy=al(h.x,h.z);api.y=api.y===null?yy:api.y+(yy-api.y)*(1-exp(-dt*7));cam.deja?.();cam.pon(dt,{x:h.x+sin(h.g)*.1,z:h.z+cos(h.g)*.1,y:api.y,v:0},niv,lp(1.42,2.08,api.k));cam.dist=D;const f=api.fov??=M.cam.fov,fo=f+9*api.co*api.k;if(abs(M.cam.fov-fo)>.02){M.cam.fov=fo;M.cam.updateProjectionMatrix()}};
  const cerca=()=>{if(yo!=='pie'||h.v>.3||h.ges&&h.ges.n==='asusta')return false;const[a,d]=loc(s.x,s.z),q=cl(d,-.7,.75);return hypot(a,d-q)<2.1};
  const api={h,k:0,co:0,d0:cam.dist,y:null,fov:null,/** 'pie', 'acerca', 'sube', 'monta', 'baja' */get yo(){return yo},get montado(){return yo==='monta'},get puede(){return cerca()?'sube':null},get lado(){return lado},lomo,gesto,libre,loc,mun,/** solo el caballo, cuando del soldado se encarga trato.js */solo(dt){solo(dt);dibuja(dt)},
   pon(x,z,g){Object.assign(h,{x,z,g,v:0,w:0,ac:0,clip:'quieta',est:'suelto',t:0,fr:null,ges:null,pas:false});b.pistas.length=0;b.clip=null;yo='pie';dibuja(1/60)},
@@ -126,5 +126,5 @@ export function crea({M,b,s,cu,cam,so=null,mirado=()=>9,ob=M.ob,al=M.alt||suelo}
   remata(dt){if(yo==='pie'&&mez>0){mez=max(0,mez-dt/TM);const k=mez*mez*(3-2*mez);for(let j=0;j<La.length;j+=4)slerp(c.L,j,c.L,j,La,j,k);const y=c.ys+c.oy;const ys=c.ys;suelto(c,ys+(Pa[1]-y)*k);c.ys=ys+(Pa[1]-y)*k;return true}return false}};
  // al subir y al bajar, si no estás moviendo la vista, la cámara se asoma por tu lado: desde atrás el caballo te taparía
  const asoma=dt=>{if(mirado()>1)cam.yaw+=ang(h.g-.62*lado-cam.yaw)*(1-exp(-dt*2.4))};
- const camS=dt=>cam.pon(dt,s,niv,1.42);
+ const camS=dt=>{cam.deja?.();cam.pon(dt,s,niv,1.42)};
  return api}

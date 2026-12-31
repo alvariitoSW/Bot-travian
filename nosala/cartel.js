@@ -1,0 +1,5 @@
+// Botones y velos que un capítulo suelto pone encima de la imagen y se lleva al irse. const K=cartel(css,html): K.de('button') → los que haya; K.pulsa(b,f); K.teclas({KeyQ:f}); K.quita().
+// Solo mandan jugando: ni en la portada ni en pausa. Sin página (las pruebas de Node), no hacen nada.
+const D=globalThis.document,jugando=()=>D.body.dataset.p!=='inicio'&&D.getElementById(D.body.dataset.p?'pa':'ini')?.hidden!==false;
+export function cartel(css,html){if(!D)return{de:()=>[],uno:()=>null,pulsa(){},teclas(){},quita(){}};const o=D.createElement('div'),L=[];o.innerHTML='<style>body[data-p=inicio] .cartel{display:none}'+css+'</style>'+html;o.className='cartel';D.body.append(o);
+ return{de:q=>[...o.querySelectorAll(q)],uno:q=>o.querySelector(q),pulsa(b,f){b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(jugando())f()})},teclas(T){const f=e=>{if(!e.repeat&&T[e.code]&&jugando())T[e.code]()};addEventListener('keydown',f);L.push(()=>removeEventListener('keydown',f))},quita(){for(const f of L)f();o.remove()}}}
