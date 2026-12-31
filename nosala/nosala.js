@@ -17,7 +17,7 @@ const guarda=()=>{const ap=!!E?.vivir;if(!E||E.salto&&!ap||q.has('graba'))return
 // lo que coges, bebes o enciendes se guarda enseguida; si pasan muchas cosas seguidas, cada seis segundos
 let sucio=0,tG=-9e3;const apuntaE=e=>{if(e?.length&&e.some(v=>/coge|bebe|arde|monta|junta|asa/.test(v.t)))sucio=1;if(sucio&&performance.now()-tG>6000)guarda()};
 /** la de la cuenta puede tardar: a los cuatro segundos se sigue sin ella, pero no se da por perdida (nube) */
-const sana=m=>m?.v===1&&CAPS[m.cap]?{...nueva(),...m,visto:m.visto||{}}:null,nube={};/* lo leído de la cuenta: actual, vivir */
+const sana=m=>m?.v===1&&CAPS[m.cap]?{...nueva(),...m,/* guardada en un capítulo que ya no está en la fila: sigue por donde ahora se empieza */cap:CAPS[m.cap].grupo==='guardada'?ORDEN[0]:m.cap,visto:m.visto||{}}:null,nube={};/* lo leído de la cuenta: actual, vivir */
 const deCuenta=ap=>nube[ap?'vivir':'actual']=(async()=>{try{const v0=await(await base)?.doc(ap?'partida/vivir':'partida/actual').get(),v=v0?.data?.()||v0?.data||v0;return v?.E?JSON.parse(v.E):null}catch{/* sin leer: undefined */}})();
 const carga=async(ap=0/* [obra] */)=>{let a=null;try{a=JSON.parse(localStorage.getItem(ap?AP:LL))}catch{}const b=await Promise.race([deCuenta(ap),duerme(4000)]);if(!ap)tarda=b===undefined;return sana(!a?b:!b?a:(a.cuando>b.cuando?a:b))};let tarda=false;/* la cuenta no ha contestado todavía */
 // ---------- lo que se dice: poco ----------
