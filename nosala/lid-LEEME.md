@@ -17,7 +17,7 @@ Una escena corta en primera persona: duelo por la rendija del casco, mazazo, neg
 | `lid-alza.js` | la mano que te levanta: el camino de tus ojos (CMU 23_01), las horas, el apretón, cómo se aparta él y lo que tira el barro |
 | `lid-vista.js`, `lid-ojo.js` | la cabeza; la lente, el casco y el mareo |
 | `lid-piel.js`, `lid-ropa.js`, `lid-pelo.js` | cuerpo, cara, ropa y pelo de la gente de la lucha, con sus datos `datos/lid-piel*`, `lid-ropa*` y `lid-pelo.webp`. No son los del protagonista: cada uno cambia por su lado |
-| `lid-huellas.js` | el suelo que pisas: zonas de barro, ondas y charcos, su memoria de pisadas y sangre, y las olas |
+| `lid-huellas.js` | el suelo que pisas: barro batido, ondas y charcos, su memoria de pisadas, cuerpos y sangre, las olas y la marea que entra al final |
 | `lid-cara.js` | la cara de cerca: piel, ojos, dientes, sombra del casco y cómo mueve la boca. Sus dos hojas, `datos/lid-cara_c` y `_n`, se hacen con `python3 nosala/horno/lid/cara.py` (7 s; con `MIRA=/tmp/x` deja además vistas para mirarlas) |
 | `lid-hierro.js`, `lid-campo.js`, `lid-fondo.js`, `lid-salpica.js`, `lid-oye.js` | armas, playa, gente lejos, barro y sangre, sonido |
 
@@ -56,7 +56,13 @@ Una escena corta en primera persona: duelo por la rendija del casco, mazazo, neg
 - Si paras un golpe de arriba, la hoja muerde el canto de tu escudo (`canto_`, `cap-lid.js`) y de ahí salen las chispas. Sin eso se paraba en el aire.
 - Los consejos en pantalla se van en cuanto se hace lo que piden (`AV`, `cap-lid.js`).
 - Cuando el compañero vuelve la cabeza, la mirada da la vuelta a su alrededor. En línea recta le pasa por el pecho y agacha la cara.
-- El suelo guarda lo que le pasa (`lid-huellas.js`). Las pisadas salen de donde el pie se posa de verdad (`M.rastro`), no de por dónde anda el hombre; donde ya está muy pisado no se marca más, o salen costillas. La sangre llega con cada gota que cae (`M.mancha`), y lo que está echado en el barro pide su hueco (`M.cama`), o el barro lo tapa.
+- El suelo guarda lo que le pasa (`lid-huellas.js`). Las pisadas salen de donde el pie se posa de verdad (`M.rastro`), no de por dónde anda el hombre. **Donde ya se ha pisado no se amontonan huellas: se bate el barro (`batido`) y encima queda una sola.** Muchos contornos juntos, con su reborde, parecían gusanos o plástico derretido. La sangre llega con cada gota que cae (`M.mancha`), y lo que está echado en el barro pide su hueco (`M.cama`), o el barro lo tapa.
+- La losa de barro (`pisadoH`) no lleva ninguna pisada entera: se repite cada tres metros y se notaría. Si se tuerce el mapa (`tuerce`) más de la cuenta, los terrones se estiran y parecen peinados.
+- La memoria del suelo son dos hojas: lo que pasó (`tP`) y, sacada de ella al estampar y solo en ese trozo, su pendiente, su sombra y su hueco (`tD`). El suelo las lee una vez cada una; antes leía cuatro.
+- El que cae se marca hueso a hueso cuando llega al suelo y se para (`yace`, `lid-huellas.js`): borra las ondas, empuja el barro a los lados y oscurece el contacto. No hace falta decírselo.
+- La marea del final va con `M.marea(segundos)` (−1, ninguna) y la lleva `calma`. Sus horas están en `MA_`: tiene que estar entrando a los 7 s, cuando él dice «Sube la marea», y verse a tus pies a los 9.
+- El espejo es solo para el agua. La arena mojada, con brillo ancho y apagado (`ro`): con brillo de espejo, a contraluz todo era el mismo dorado.
+- Algas y chinas, a más de once metros, son menos que un punto y parpadean en rayitas: se hunden poco a poco (`lid-cosas`, `lid-campo.js`).
 - Los errores de los dibujantes solo se ven con `&pruebas=1` en la dirección.
 - La cara se pinta en un **cilindro** alrededor del cuello (ángulo y altura en reposo), no en la foto de la piel. Si se cambia la malla de la cara hay que volver a pasar `cara.py`, y mirar que ojos, boca y nariz siguen en su sitio (las medidas están en milímetros desde los ojos).
 - Dos hombres llevan la hoja en espejo (`OJOS[n].lado`, `lid-cara.js`): si no, los cuatro tendrían el mismo corte en el mismo pómulo.
