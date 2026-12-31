@@ -37,9 +37,60 @@ const va=(o,x,w,dt)=>{const e=exp(-w*dt),a=o[0]-x,b=(o[1]+w*a)*dt;o[0]=x+(a+b)*e
 /** El pie que vuela descarga un lado. La cadera se adelanta y el otro
  * hombro la compensa. Cada eslabón recibe el movimiento del anterior.
  * La segunda señal suma la respiración y el peso al bajar el pie. */
+// En doble apoyo la pierna que va a dar el paso se descarga antes del
+// despegue. Al andar, el error de colocación del pie adelanta la señal
+// aunque no haya un pasito pedido. No adelantamos el reloj de los pies.
+function traslado(D,previsto,v){
+ const {L,R}=D.PIE
+ // Cuando los dos pies están en el aire manda el último en despegar.
+ const saleL=L.s&&(!R.s||L.s.t<R.s.t)
+ const s=saleL?L.s:R.s
+ if(s){
+  const u=cl(s.t/s.T)
+  const entrega=ss(.29,.83,u)
+  return (saleL?-1:1)*(1-entrega*(v>.25?1.82:.96))
+ }
+ if(previsto)return previsto==='L'?-1:1
+ if(v<.12)return 0
+ const error=p=>Math.hypot((p.qx??p.x)-p.x,(p.qz??p.z)-p.z)
+ const iz=error(L), de=error(R)
+ const siguiente=abs(iz-de)<.027?(D.ult==='L'?1:-1):(iz>de?-1:1)
+ return siguiente*ss(.015,.083,max(iz,de)+.055*v)
+}
+
+// El vector p orienta el plano de flexión del codo, no es la mano.
+// Separamos el puño del hombro antes de pedirle al antebrazo que gire.
+// El solucionador de lid-rival sigue siendo el único que coloca los huesos.
+function encuadra(W,I,k,aviso){
+ const brazo=max(k,aviso)
+ if(!brazo)return
+ const alto=ss(1.21,1.52,W[I.my])
+ W[I.px]=lp(W[I.px],-.62-.12*alto,.76*brazo)
+ W[I.py]=lp(W[I.py],-.85+.15*alto,.79*brazo)
+ W[I.pz]=lp(W[I.pz],-.72,.84*brazo)
+ // Con el codo hacia abajo y atrás se lee el antebrazo desde la espalda.
+ // Al tantear conservamos la extensión y el recorrido de la punta.
+ W[I.mz]+=(.12+.46*max(0,.17-W[I.mz]))*(1-ss(.23,.44,W[I.mz]))*k
+ W[I.my]-=(.038+.072*alto)*k
+ W[I.mx]-=.022*k
+ W[I.dx]+=.14*k
+ W[I.dy]-=.056*k
+ W[I.dz]+=.075*k
+ // Al armar, dejar un hueco entre la guarda y el canto del escudo.
+ // Se desvanece antes del ajuste de la hoja al blanco.
+ if(aviso>0){
+  W[I.mx]-=.075*aviso
+  W[I.mz]+=.087*aviso
+  W[I.my]-=.07*alto*aviso
+  W[I.ux]+=.11*aviso
+  W[I.fx]+=.085*aviso
+ }
+}
+
 function enGuardia(){
  const giro=new Float32Array(4),alto=new Float32Array(4);
  let carga=0,bronce=0,lado=0;
+ const apoyo=[0,0];
  function sigue(a,x,dt){
   // Cuatro retardos en segundos, independientes del ritmo de dibujo.
   for(let i=0;i<4;i++){
@@ -48,8 +99,8 @@ function enGuardia(){
   }
  }
  return {
-  limpia(){giro.fill(0);alto.fill(0);carga=bronce=lado=0},
-  paso(dt,W,I,P,aire,giroActor,activo,ataque){
+  limpia(){giro.fill(0);alto.fill(0);carga=bronce=lado=0;apoyo.fill(0)},
+  paso(dt,W,I,P,aire,giroActor,activo,ataque,D,previsto,v,abierto){
    carga=cl(carga+dt*(activo?5:-9));
    // Al armar el golpe cede enseguida. Nada añadido al contacto.
    const k=ss(0,1,carga)*(ataque?ss(.10,.28,ataque.golpe-ataque.t):1);
@@ -59,7 +110,21 @@ function enGuardia(){
    const peso=1-exp(-dt/.145);
    bronce+=(alto[1]-bronce)*peso;
    lado+=(giro[1]-lado)*peso;
+   const aviso=ataque?ss(.025,.16,ataque.t)*ss(.17,.34,ataque.golpe-ataque.t):0
+   const balance=va(apoyo,traslado(D,previsto,v),29,dt)*(1-ss(1.25,2.7,v))
+   encuadra(W,I,max(k,abierto),aviso)
    if(!k)return;
+   // Rodilla de apoyo flexionada y pelvis hacia el pie que carga.
+   const a=balance*k
+   W[I.hx]+=.045*a
+   W[I.hz]+=.026*a
+   W[I.hy]-=.021*abs(a)
+   W[I.hl]+=.064*a
+   W[I.cl]-=.049*a
+   W[I.hg]-=.075*a
+   W[I.cg]+=.069*a
+   W[I.uz]+=.047*k
+   W[I.fy]+=.044*a
    W[I.hg]-=.065*paso*k;
    W[I.cg]+=.14*giro[0]*k;
    W[I.cl]+=.036*giro[0]*k;
@@ -135,7 +200,8 @@ export function vivo(genio='pesado'){const g=GENIO[genio]||GENIO.pesado,o=new Fl
    else if((libre||c.calma)&&v<.45&&(pT-=dt)<=0){const l=az()<.12?(D.ult==='L'?'L':'R'):D.ult==='L'?'R':'L';pL={l,t:.13,x:en(-.045,.05),z:en(-.075,.085),g:en(-.12,.12)};pT=en(...g.paso)}
    if(v>.6)for(const l of['L','R'])for(let i=0;i<3;i++)pie[l][i]*=exp(-dt*3);
    const px=va(peso,P.L.s||pL?.l==='L'?-.050:P.R.s||pL?.l==='R'?.050:0,13,dt)*(1-.7*an),pz=va(atr,P.L.s?-.020:P.R.s?.022:0,11,dt)*(1-.7*an);W[0]+=px;W[2]+=pz;W[5]+=px*.55;W[8]-=px*.7;
-   if(!c.am&&!maza)guardia.paso(dt,W,I,P,re*am_,o[3]*gg,libre,pega?TR:null);},
+   if(!c.am&&!maza)guardia.paso(dt,W,I,P,re*am_,o[3]*gg,libre,pega?TR:null,D,pL?.l,v,
+    est==='abierto' ? .68*ss(0,.11,e.t)*(1-ss(.60,.84,e.t)) : 0);},
   /** la pierna da lo que da: si la cadera se aleja de un pie clavado más de seis palmos, frena la cadera, no resbala el pie. Y si ni así, ese pie es el siguiente en moverse */
   sujeta(W,D,Kt,dt){const c=cos(D.g),e=sin(D.g),P=D.PIE,k=exp(-dt*11),x0=W[0],z0=W[2];/* al soltarse el pie, la cadera va a su sitio: no salta */W[0]+=su[0]*k;W[2]+=su[1]*k;for(let i=0;i<3;i++)for(const l of['L','R']){const q=P[l];if(q.s)continue;const X=q.x-D.x,Z=q.z-D.z,x=(X*c-Z*e)/Kt-W[0],z=(X*e+Z*c)/Kt-W[2],n=sqrt(x*x+z*z),m=n-.54;if(m<=0)continue;const f=min(.13,m-.055*(1-exp(-m/.055)))/n;W[0]+=x*f;W[2]+=z*f;if(m>.10&&!i&&!P.L.s&&!P.R.s)D.pide=l}
    /* echándose encima a la carrera no se queda atrás por un pie: ese pie ya está saliendo */const tope=lp(.18,.09,ss(2.2,3.2,vel)),h=sqrt((W[0]-x0)**2+(W[2]-z0)**2);if(h>tope){W[0]=x0+(W[0]-x0)*tope/h;W[2]=z0+(W[2]-z0)*tope/h}su[0]=W[0]-x0;su[1]=W[2]-z0;
