@@ -16,5 +16,6 @@ for s in d['propuesta']:
     M.append({'foto':foto(f) if f else M[0]['foto'],'pie':'' if f else 'Aún no hay foto de esto','cambio':{'id':'p-'+s['id'],'titulo':s['titulo'],'antes':'','ahora':'Antigravity propone: '+s['ahora'][0].lower()+s['ahora'][1:],'medido':' '.join(x for x in((e+'.') if e else '',op,'Coste, a ojo: '+k[0].lower()+k[1:] if k else '') if x),'estado':'propuesta','tareas':s['tareas']}})
 E=json.load(open(A+'/estado.json'));T=max([p.get('hasta') or p.get('desde') or '' for p in d['equipo']])
 m=dict(id='isla',clase='sitio',ia='claude',color='#b79ad0',trabajo='La isla',lema='poblados y ciudades',titulo='Tres poblados y tres ciudades viejas',estado='nota',desde=T,hace='Los tres poblados que te gustaron ya tienen su sitio en la isla. Las tres ciudades viejas se están rehaciendo como ruinas.',falta='. '.join(x.rstrip('.') for x in d.get('falta',[]))+'.',necesita='Mira cada sitio, toca la foto donde cambiarías algo y dilo.',medios=M)
+m['oficio']=next((x.get('oficio','') for x in E['mesas'] if x.get('id')=='isla'),'')
 E['mesas']=[x for x in E['mesas'] if x.get('id')!='isla']+[m];open(A+'/estado.json','w').write(json.dumps(E,ensure_ascii=False,indent=1)+'\n')
 q=[{k:v for k,v in p.items() if v!=''} for p in d['equipo']];print(json.dumps(q,ensure_ascii=False,indent=1))

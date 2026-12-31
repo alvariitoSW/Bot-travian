@@ -12,6 +12,8 @@ Se anda tocando el suelo; al tocar una mesa, la cámara se acerca y su pantalla 
 Una frase y tres botones: «Me gusta», «Cambiar» y «Quién lo hace»; el resto, en «Más». Enseña una sola cosa cada vez.
 - **Tocar** el vídeo o la foto lo para, deja un punto y abre «Cambiar» con opciones según `clase` de la mesa (`cuerpo` o `sitio`, listas en `IDEAS`). En las mesas con `visor`, también una parte del cuerpo en 3D. Tocar a quien está sentado abre «Quién lo hace».
 - **Pedir** (`pide`): Claude parte lo pedido en tareas y elige quién las hace. Lo pequeño sale ya (`estado:'lanzado'`) y se deshace mientras nadie lo recoja; lo grande y lo que se prueba en 3D queda `propuesto` hasta «Adelante». `anulado` no se hace. Sin Claude, queda para `presidencia` y se reparte a mano.
+- **El ayudante:** antes de encargar enseña «lo que he entendido», «como lo pediría un experto» y «por qué» (`tres` en la respuesta). Lo que sabe el experto de cada mesa es `oficio`, en `estado.json`. Una sola llamada por petición.
+- **Afinar:** con el 3D abierto y una parte tocada salen sus mandos (`VAN`); «Que quede así» encarga los valores exactos (`ajustes`), sin pasar por Claude.
 - Colecciones de la base de datos de la página: `charla` `{mesa, de, para[], haz, estado, texto, plan?:{frase, tamano, pasos:[{texto, para}]}, senal?, foto?, cambio?, a_quien?, cuando, encargo?:{<ia>:{estado:'recogido'|'hecho', cuando}}}`; `votos` `<mesa>-<id>`; `equipo` (los pasos de cada encargo; la mesa enseña el más reciente).
 - Solo se recoge lo que está `lanzado`. Los encargos van al repositorio privado, `relevos/`.
 - Claude contesta con `sample` (gasta el uso de quien abre la página). Solo habla, reparte y enseña cambios con los mandos del visor; no toca el juego.

@@ -1,5 +1,5 @@
 {
- "puesto_al_dia": "2026-12-31T13:42",
+ "puesto_al_dia": "2026-12-31T13:55",
  "mesas": [
   {
    "ia": "claude",
@@ -78,7 +78,8 @@
     }
    ],
    "visor": true,
-   "clase": "cuerpo"
+   "clase": "cuerpo",
+   "oficio": "Animación de cuerpos. El peso se ve en los tiempos: anticipación, golpe, pausa y recuperación. La fuerza sale del suelo y de la cadera; manos y pies que apoyan no resbalan ni se hunden; la cabeza y los brazos llegan un poco tarde. Se parte de una persona grabada. Una pose calculada tiene techo. Listón: 7 o más en un examen a ciegas."
   },
   {
    "ia": "codex",
@@ -107,7 +108,8 @@
      "pie": "El fallo: la falda, al correr"
     }
    ],
-   "clase": "cuerpo"
+   "clase": "cuerpo",
+   "oficio": "Escultura y vestuario de personajes. Primero proporción y silueta, luego hombro, cintura escapular, cuello y torso; la ropa cuelga y tira donde carga. Se prueba barato un hombro y un cuello antes de esculpir entero. El dibujo del protagonista está aprobado: no se pide otro."
   },
   {
    "ia": "antigravity",
@@ -548,7 +550,8 @@
      }
     }
    ],
-   "clase": "cuerpo"
+   "clase": "cuerpo",
+   "oficio": "Escalada y plataformas. Cada agarre se ve antes de saltar, la cámara enseña el siguiente, manos y pies tocan la piedra, el fallo se entiende y se repite rápido. Un salto a la carrera llega a 3 metros; parado, a 1,5. Se mide con un robot que lo juega muchas veces."
   },
   {
    "id": "isla",
@@ -1455,7 +1458,8 @@
      }
     }
    ],
-   "clase": "sitio"
+   "clase": "sitio",
+   "oficio": "Diseño de sitios. Lo primero es lo más alto; la silueta se lee de lejos y de cerca hay cosas que contar. Ciudades irregulares, sin cuadrícula, ruinas del siglo IV antes de Cristo, campos olvidados con sentido. Planta en gris y paseo a pie antes que texturas. Fallos típicos: casas iguales, musgo en todas partes, bonito desde arriba y vacío a pie. Menos de 350.000 triángulos a la vista."
   }
  ]
 }
