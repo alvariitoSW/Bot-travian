@@ -1,29 +1,30 @@
 {
- "puesto_al_dia": "2026-12-31T21:38:00Z",
+ "puesto_al_dia": "2026-12-31T22:55:00Z",
  "ias": {
-  "antigravity": "Lleva dos a la vez: el muerto de guardia y una caída con física.",
-  "codex": "Mira su lista cada hora y sigue sola. No hay que decirle nada."
+  "antigravity": "Es una sola IA y hace las tareas de una en una. En cada una sigue el manual de ese trabajo. Hoy ha ido cogiendo una tras otra, con tu ordenador encendido.",
+  "codex": "Mira su lista cada hora y sigue sola. En cada tarea sigue el manual de ese trabajo."
  },
  "lista": [
   {
    "id": "antigravity-024",
    "ia": "antigravity",
    "titulo": "El barco: que se mueva el barco entero",
-   "estado": "cola",
-   "turno": 1,
+   "estado": "hace",
    "va": "Primero, tú quieto y el barco entero moviéndose con el mar. Después, abrir los ojos remando.",
-   "cuando": "2026-12-31T22:22:00Z",
-   "rama": "antigravity/barco-entero"
+   "cuando": "2026-12-31T22:51:00Z",
+   "rama": "antigravity/barco-entero",
+   "manual": "nosala-juego"
   },
   {
    "id": "codex-015",
    "ia": "codex",
    "titulo": "El hombro y la axila: buscar otra manera",
-   "estado": "cola",
-   "turno": 2,
-   "va": "Dos intentos nuestros no valieron. Busca cómo lo resuelven otros, con licencia libre, y prueba la mejor en un brazo que se levanta.",
-   "cuando": "2026-12-31T21:38:00Z",
-   "rama": "chatgpt/hombro-axila"
+   "estado": "nota",
+   "va": "La axila mejora, pero el hombro se aplana. ChatGPT aconseja dejarlo como está.",
+   "cuando": "2026-12-31T22:19:00Z",
+   "rama": "chatgpt/hombro-axila",
+   "falta": "Falta tu nota.",
+   "manual": "nosala-cuerpo"
   },
   {
    "id": "antigravity-018",
@@ -67,50 +68,56 @@
    "id": "antigravity-019",
    "ia": "antigravity",
    "titulo": "El agua de la playa, segunda vuelta",
-   "estado": "cola",
-   "turno": 5,
-   "va": "Parte del agua de hoy, que es transparente, y súmale lo que moja: sin cuadritos, sin velo blanco y con la túnica granate, no morada.",
-   "cuando": "2026-12-31T20:49:00Z",
-   "rama": "antigravity/coco-agua-2"
+   "estado": "nota",
+   "va": "Agua transparente, sin cuadritos, y salpicaduras blancas. Aún no está en el juego.",
+   "cuando": "2026-12-31T21:33:00Z",
+   "rama": "antigravity/coco-agua-2",
+   "falta": "Falta tu nota.",
+   "manual": "nosala-isla"
   },
   {
    "id": "antigravity-020",
    "ia": "antigravity",
    "titulo": "El suelo del Monte Partido: piedras, tierra y hierba",
-   "estado": "cola",
-   "turno": 2,
-   "va": "Primero solo un trozo de calle: losas hundidas y distintas, tierra que las abraza, hierba de verdad y un camino con sentido. El resto, cuando te guste ese trozo.",
-   "cuando": "2026-12-31T21:23:00Z",
-   "rama": "antigravity/monte-piedras-camino"
+   "estado": "nota",
+   "va": "Un trozo de 23 metros con piedras que encajan, tierra y hierba. Si te gusta, sigue el resto.",
+   "cuando": "2026-12-31T22:49:00Z",
+   "rama": "antigravity/monte-piedras-camino",
+   "manual": "nosala-isla",
+   "falta": "Falta tu nota."
   },
   {
    "id": "antigravity-025",
    "ia": "antigravity",
    "titulo": "El primer gigante: la calle",
    "estado": "cola",
-   "turno": 3,
+   "turno": 1,
    "va": "Sol dorado, pueblo con vida y telas de verdad. Después, con tu sí, palos, pierna y trepar.",
    "cuando": "2026-12-31T22:40:00Z",
-   "rama": "antigravity/gigante"
+   "rama": "antigravity/gigante",
+   "manual": "nosala-isla"
   },
   {
    "id": "antigravity-023",
    "ia": "antigravity",
    "titulo": "HERACLEA: cada sala distinta y cada trabajador también",
    "estado": "cola",
-   "turno": 4,
+   "turno": 2,
    "va": "Primero, solo la sala de la lucha y dos personas, para que lo veas. Si te gusta, siguen las demás.",
    "cuando": "2026-12-31T21:42:00Z",
-   "rama": "antigravity/salas-y-gente"
+   "rama": "antigravity/salas-y-gente",
+   "manual": "nosala-produccion"
   },
   {
    "id": "antigravity-016",
    "ia": "antigravity",
    "titulo": "El muerto de guardia, segunda vuelta",
-   "estado": "hace",
-   "va": "Los jirones parecen de cartón y la sal, manchas pegadas. Y el cielo de noche, un poco más negro.",
-   "cuando": "2026-12-31T20:15:00Z",
-   "rama": "antigravity/guardia-muerto-2"
+   "estado": "nota",
+   "va": "Jirones que pesan, sal solo en los bordes y noche más oscura. Aún no está en el juego.",
+   "cuando": "2026-12-31T20:48:00Z",
+   "rama": "antigravity/guardia-muerto-2",
+   "falta": "Falta tu nota.",
+   "manual": "nosala-lucha"
   },
   {
    "id": "antigravity-012",
@@ -135,8 +142,7 @@
    "titulo": "Sol y mar de verdad en la ciudad",
    "estado": "entregado",
    "va": "Sol de tarde, mar que se mueve y barco con remos y vela.",
-   "cuando": "2026-12-31T18:50:00Z",
-   "enlace": "https://github.com/alvariitoSW/heraclea-privado/blob/antigravity/sol-y-mar/relevos/antigravity/014-hecho.md"
+   "cuando": "2026-12-31T18:50:00Z"
   },
   {
    "id": "antigravity-009",
@@ -160,37 +166,45 @@
    "id": "antigravity-006",
    "ia": "antigravity",
    "titulo": "Una caída con física, de prueba",
-   "estado": "hace",
-   "va": "Probar si una herramienta nueva hace que el cuerpo caiga mejor.",
+   "estado": "nota",
+   "va": "Con física sola cae como un muñeco de trapo. No se mete en el juego.",
    "rama": "antigravity/caida-rapier",
-   "cuando": "2026-12-31T20:30:00Z"
+   "cuando": "2026-12-31T20:55:00Z",
+   "falta": "Falta tu nota.",
+   "manual": "nosala-cuerpo"
   },
   {
    "id": "antigravity-001",
    "ia": "antigravity",
    "titulo": "Manos y pies que tocan la pared al escalar",
-   "estado": "cola",
-   "va": "Que no floten ni se hundan en la roca.",
-   "turno": 6,
-   "rama": "relevo/antigravity-001"
+   "estado": "nota",
+   "va": "Las manos y los pies ya se agarran a la roca. Aún no está en el juego.",
+   "rama": "relevo/antigravity-001",
+   "cuando": "2026-12-31T21:24:00Z",
+   "falta": "Falta tu nota.",
+   "manual": "nosala-cuerpo"
   },
   {
    "id": "antigravity-007",
    "ia": "antigravity",
    "titulo": "La capa, enrollada bajo el zurrón",
-   "estado": "cola",
-   "va": "Como elegiste, enrollada y atada.",
-   "turno": 7,
-   "rama": "antigravity/capa-enrollada"
+   "estado": "nota",
+   "va": "La capa va enrollada y atada debajo del zurrón. Aún no está en el juego.",
+   "rama": "antigravity/capa-enrollada",
+   "cuando": "2026-12-31T22:35:00Z",
+   "falta": "Falta tu nota.",
+   "manual": "nosala-cuerpo"
   },
   {
    "id": "antigravity-011",
    "ia": "antigravity",
-   "titulo": "El Cíclope, que gire andando",
-   "estado": "cola",
-   "va": "Que se mueva en curva y no como un tren.",
-   "turno": 8,
-   "rama": "antigravity/ciclope-curva"
+   "titulo": "El Cíclope, que se mueva sin tirones",
+   "estado": "nota",
+   "va": "La mitad de sacudidas al andar y al golpear. Aún no está en el juego.",
+   "rama": "antigravity/ciclope-curva",
+   "manual": "nosala-criaturas",
+   "cuando": "2026-12-31T22:45:00Z",
+   "falta": "Falta tu nota."
   },
   {
    "id": "antigravity-005",
@@ -233,8 +247,7 @@
    "titulo": "Revisar las manos que se apoyan",
    "estado": "entregado",
    "va": "La mano nueva empuja con claridad. Propone que, al levantarse, el pie llegue antes. Lo prueba quien pule los movimientos.",
-   "cuando": "2026-12-31T17:09:00Z",
-   "enlace": "https://github.com/alvariitoSW/heraclea-privado/blob/relevo/chatgpt-008/relevos/chatgpt/008-hecho.md"
+   "cuando": "2026-12-31T17:09:00Z"
   },
   {
    "id": "codex-004",
@@ -265,12 +278,13 @@
    "id": "codex-014",
    "ia": "codex",
    "titulo": "El cocodrilo te arrastra, segunda vuelta",
-   "estado": "cola",
-   "turno": 1,
-   "va": "La caída ya vale. Falta que el soldado luche mientras lo arrastra, que la mano se clave en la arena y cerrar un hueco en la manga.",
-   "cuando": "2026-12-31T20:16:00Z",
+   "estado": "nota",
+   "va": "El soldado se retuerce, apoya la mano y vuelve a agarrarse. Aún no está en el juego.",
+   "cuando": "2026-12-31T21:19:00Z",
    "rama": "chatgpt/coco-caida-2",
-   "priv": true
+   "priv": true,
+   "falta": "Falta tu nota.",
+   "manual": "nosala-criaturas"
   },
   {
    "id": "codex-005",
@@ -278,9 +292,10 @@
    "titulo": "Sonido: contar qué suena y cuándo",
    "estado": "cola",
    "va": "Escuchar por escrito cada ruido y decir cuál sobra.",
-   "turno": 4,
+   "turno": 1,
    "rama": "relevo/chatgpt-005",
-   "priv": true
+   "priv": true,
+   "manual": "nosala-sonido"
   },
   {
    "id": "codex-006",
@@ -288,19 +303,20 @@
    "titulo": "Sonido: buscar ruidos mejores",
    "estado": "cola",
    "va": "Solo sonidos libres.",
-   "turno": 5,
+   "turno": 2,
    "rama": "relevo/chatgpt-006",
-   "priv": true
+   "priv": true,
+   "manual": "nosala-sonido"
   },
   {
    "id": "codex-012",
    "ia": "codex",
    "titulo": "El enemigo en guardia, segunda vuelta",
-   "estado": "cola",
-   "turno": 3,
+   "estado": "hace",
    "va": "El codo derecho parece partido por detrás, la mano no agarra el escudo y las piernas cambian poco. Y que su espada se vea antes de cada golpe.",
-   "cuando": "2026-12-31T18:40:00Z",
-   "rama": "chatgpt/lucha-guardia-2"
+   "cuando": "2026-12-31T22:47:00Z",
+   "rama": "chatgpt/lucha-guardia-2",
+   "manual": "nosala-lucha"
   },
   {
    "id": "codex-009",
@@ -308,9 +324,10 @@
    "titulo": "Los rizos del soldado",
    "estado": "cola",
    "va": "Cómo ponerle un pelo que no parezca un casco.",
-   "turno": 6,
+   "turno": 3,
    "rama": "relevo/chatgpt-009",
-   "priv": true
+   "priv": true,
+   "manual": "nosala-cuerpo"
   },
   {
    "id": "codex-007",
@@ -318,9 +335,10 @@
    "titulo": "Las frases que salen en pantalla",
    "estado": "cola",
    "va": "Que se entiendan a la primera.",
-   "turno": 7,
+   "turno": 4,
    "rama": "relevo/chatgpt-007",
-   "priv": true
+   "priv": true,
+   "manual": "nosala-historia"
   },
   {
    "id": "codex-001",

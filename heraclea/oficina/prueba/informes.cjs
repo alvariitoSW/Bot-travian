@@ -6,6 +6,7 @@ const raiz=path.resolve(process.argv[2])
 const indice=path.join(raiz,'obras/informes.json')
 const ejemplos=fs.existsSync(indice)?JSON.parse(fs.readFileSync(indice,'utf8')):
   [{id:'codex-123',titulo:'La plaza',fecha:'2026-01-01T10:00:00Z',resumen:'Prueba',detalle:'Texto de ensayo',estado:'En revisión'}]
+ejemplos.sort((a,b)=>b.fecha.localeCompare(a.fecha)) // la lista enseña primero lo último
 const r=ejemplos[0]
 async function prueba(){
   const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']})
@@ -58,7 +59,7 @@ async function prueba(){
     await g.keyboard.press('Escape')
     assert.ok(await g.locator('#enc').isVisible())
     await g.evaluate(id=>{
-      OFI.CH.mios=()=>[{id:'test',texto:'Mi prueba',cuando:new Date().toISOString(),estado:'hecho',camino:{relevo:id.replace('codex-','chatgpt/')}}]
+      OFI.CH.mios=()=>[{id:'test',texto:'Mi prueba',cuando:new Date().toISOString(),estado:'hecho',camino:{relevo:id.replace('codex-','chatgpt/').replace('antigravity-','antigravity/')}}]
       OFI.ENC.abre()
     },r.id)
     await g.locator('.ped[data-id=test]').evaluate(a=>a.closest('details').open=true)
