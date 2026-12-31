@@ -2,7 +2,7 @@
 
 Una escena corta en primera persona: duelo por la rendija del casco, mazazo, negro, despertar en el barro, la mano de un compañero, recoger las armas y segundo duelo. No pasa el juego entero a primera persona.
 
-**Para verla.** `lid-prueba.html` es el banco (sin mandos; `C.salta('duelo')`, `av(segundos)`, `foto()`). La página suelta para jugarla se hace con `node nosala/lid-empaqueta.mjs <node_modules> <carpeta>`.
+**Para verla.** Lámina de cuadros seguidos de cualquier momento: `horno/lid/ver/foto.cjs` (ejemplos arriba del archivo); la escena entera en vídeo, `horno/lid/ver/pelicula.cjs`. `lid-prueba.html` es el banco (sin mandos; `C.salta('duelo')`, `av(segundos)`, `foto()`). La página suelta para jugarla se hace con `node nosala/lid-empaqueta.mjs <node_modules> <carpeta>`.
 
 **En el juego.** Se abre desde la portada, en «La lucha» (`lid` en `capitulos.js`). Va aparte: ni toca la partida ni va en la fila de capítulos. Su gente, sus armas y su lente se hacen antes de entrar (`piezas()`, el atrezo). En su ficha: `muda`, sin la música del juego; `ayuda`, sus teclas en la pausa; `exige` y `suelo`, cuándo baja la nitidez y hasta dónde.
 
