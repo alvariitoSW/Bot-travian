@@ -19,9 +19,9 @@ function enganchaCapa(cu){
     .replace('#include <begin_vertex>','#include <begin_vertex>\nvMojC=aMoj;');
    s.fragmentShader=s.fragmentShader
     .replace('#include <common>','#include <common>\nvarying float vMojC;')
-    .replace('#include <color_fragment>','#include <color_fragment>\n{float mC=vMojC>.001?smoothstep(.04,.90,vMojC+(lP(vH*4.)-.5)*.22):0.;float borC=smoothstep(.02,.32,mC)*smoothstep(.86,.32,mC);diffuseColor.rgb*=mix(1.,.34,mC)*(1.-.12*borC);}')
-    .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\n{float mC=vMojC>.001?smoothstep(.04,.90,vMojC):0.;roughnessFactor=mix(roughnessFactor,.30,mC);}')
-    .replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\n{float mC=vMojC>.001?smoothstep(.04,.90,vMojC):0.;if(mC>.001){material.specularColor*=mix(1.,1.55,mC);material.specularF90=mix(material.specularF90,.78,mC);}}');
+    .replace('#include <color_fragment>','#include <color_fragment>\nif(vMojC>.001){float mC=smoothstep(.04,.90,vMojC+(lP(vH*4.)-.5)*.22);float borC=smoothstep(.02,.32,mC)*smoothstep(.86,.32,mC);diffuseColor.rgb*=mix(vec3(1.),vec3(.46,.30,.27),mC)*(1.-.10*borC);}')
+    .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nif(vMojC>.001){roughnessFactor=mix(roughnessFactor,.68,smoothstep(.04,.90,vMojC));}')
+    .replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\nif(vMojC>.001){float mC=smoothstep(.04,.90,vMojC);material.specularColor*=mix(1.,.86,mC);material.specularF90=mix(material.specularF90,.38,mC);}');
   };
   m.customProgramCacheKey=()=>k0+'-moj';
   m.needsUpdate=true;
@@ -54,8 +54,8 @@ function centrosHuesos(cu){
 }
 
 export function aguaContacto({M,b,s,cu,K,A}){
- const alt=M.alt,rest=centrosHuesos(cu),prev=Array.from({length:10},()=>[0,0,0,false]);
- const p0=new T.Vector3(),p1=new T.Vector3(),p2=new T.Vector3(),p3=new T.Vector3(),p4=new T.Vector3(),p5=new T.Vector3(),p6=new T.Vector3(),p7=new T.Vector3(),p8=new T.Vector3();
+ const alt=M.alt,rest=centrosHuesos(cu),prev=Array.from({length:6},()=>[0,0,0,false]);
+ const p0=new T.Vector3(),p1=new T.Vector3(),p2=new T.Vector3(),p3=new T.Vector3(),p4=new T.Vector3();
  let capaMoj=null,tEst=0,iEst=0,tSur=0,pH=[0,0],pC=[0,0],yaCae=false,tArr=0,yaSur=false;
 
  const jt=k=>{const c=s.c,i=J[k]*3;return[c.x+c.X[i],c.ys+c.X[i+1],c.z+c.X[i+2]]};
@@ -69,6 +69,7 @@ export function aguaContacto({M,b,s,cu,K,A}){
    for(const v of ac.uCapA.value)v.set(0,-99,0,0);
    for(const v of ac.uCapB.value)v.set(0,-99,0,0);
    for(const v of ac.uEst.value)v.set(0,0,-99,0);
+   ac.uCapBB?.value.set(0,0,0,0);
   }
   for(const p of prev)p[3]=false;
   tEst=0;iEst=0;tSur=0;yaCae=false;tArr=0;yaSur=false;
@@ -89,39 +90,41 @@ export function aguaContacto({M,b,s,cu,K,A}){
   if(dt<=0)return;
   const tv=M.U?.t?.value??0,c=s.c,Mz=cu.Mz,ox=cu.o.position.x,oy=cu.o.position.y,oz=cu.o.position.z;
 
-  // 1) 10 cápsulas de contacto con el agua: tronco, brazos, piernas + cabeza, panza, cola y patas delanteras del cocodrilo
-  const root=jt('root'),neck=jt('neck01'),uAL=jt('upperarm01.L'),wL=jt('wrist.L'),uAR=jt('upperarm01.R'),wR=jt('wrist.R'),uLL=jt('upperleg01.L'),fL=jt('foot.L'),uLR=jt('upperleg01.R'),fR=jt('foot.R');
-  const v0=ponCap(0,root[0],root[1],root[2],neck[0],neck[1],neck[2],.22,dt);
-  ponCap(1,uAL[0],uAL[1],uAL[2],wL[0],wL[1],wL[2],.090,dt);
-  ponCap(2,uAR[0],uAR[1],uAR[2],wR[0],wR[1],wR[2],.090,dt);
-  ponCap(3,uLL[0],uLL[1],uLL[2],fL[0],fL[1],fL[2],.100,dt);
-  ponCap(4,uLR[0],uLR[1],uLR[2],fR[0],fR[1],fR[2],.100,dt);
+  // 1) 6 cápsulas de contacto con el agua: tronco+piernas, brazo L, brazo R + cabeza, pecho-panza y cola del cocodrilo
+  const root=jt('root'),neck=jt('neck01'),uAL=jt('upperarm01.L'),wL=jt('wrist.L'),uAR=jt('upperarm01.R'),wR=jt('wrist.R'),fL=jt('foot.L'),fR=jt('foot.R');
+  const v0=ponCap(0,(fL[0]+fR[0])*.5,(fL[1]+fR[1])*.5,(fL[2]+fR[2])*.5,neck[0],neck[1],neck[2],.20,dt);
+  ponCap(1,uAL[0],uAL[1],uAL[2],wL[0],wL[1],wL[2],.085,dt);
+  ponCap(2,uAR[0],uAR[1],uAR[2],wR[0],wR[1],wR[2],.085,dt);
 
   b.donde('cabeza',[-.034,.56,1.88],p0);
   b.donde('cuello1',null,p1);
   b.donde('torax2',null,p2);
   b.donde('pelvis',null,p3);
   b.donde('cola4',null,p4);
-  b.donde('humero_L',null,p5);b.donde('mano_L',null,p6);
-  b.donde('humero_R',null,p7);b.donde('mano_R',null,p8);
-  ponCap(5,p0.x,p0.y,p0.z,p1.x,p1.y,p1.z,.26,dt);
-  const vC=ponCap(6,p2.x,p2.y,p2.z,p3.x,p3.y,p3.z,.40,dt);
-  ponCap(7,p3.x,p3.y,p3.z,p4.x,p4.y,p4.z,.24,dt);
-  ponCap(8,p5.x,p5.y,p5.z,p6.x,p6.y,p6.z,.15,dt);
-  ponCap(9,p7.x,p7.y,p7.z,p8.x,p8.y,p8.z,.15,dt);
+  ponCap(3,p0.x,p0.y,p0.z,p1.x,p1.y,p1.z,.24,dt);
+  const vC=ponCap(4,p2.x,p2.y,p2.z,p3.x,p3.y,p3.z,.36,dt);
+  ponCap(5,p3.x,p3.y,p3.z,p4.x,p4.y,p4.z,.22,dt);
 
-  // 2) Estela en el agua al moverse / arrastrar
+  // 2) Estela fina en el agua al moverse / arrastrar + caja envolvente uCapBB para no costar nada fuera de la zona
   const ac=K.aguaContacto;
-  if(ac&&(tEst-=dt)<=0){
-   tEst=.10;
-   const echa=(x,z,y,rad,vel)=>{
-    const wa=K.agua(x,z),su=alt(x,z);
-    if(wa>su+.012&&y<wa+.30&&vel>.08){
-     ac.uEst.value[(iEst++)%ac.uEst.value.length].set(x,z,tv,rad);
-    }
-   };
-   echa((root[0]+neck[0])*.5,(root[2]+neck[2])*.5,(root[1]+neck[1])*.5,.38,max(v0,Z?.est==='tira'?.55:0));
-   echa((p2.x+p3.x)*.5,(p2.z+p3.z)*.5,(p2.y+p3.y)*.5,.55,max(vC,Z?.est==='tira'?.55:0));
+  if(ac){
+   if((tEst-=dt)<=0){
+    tEst=.13;
+    const echa=(x,z,y,rad,vel)=>{
+     const wa=K.agua(x,z),su=alt(x,z);
+     if(wa>su+.012&&y<wa+.28&&vel>.08){
+      ac.uEst.value[(iEst++)%ac.uEst.value.length].set(x,z,tv,rad);
+     }
+    };
+    echa((root[0]+neck[0])*.5,(root[2]+neck[2])*.5,(root[1]+neck[1])*.5,.34,max(v0,Z?.est==='tira'?.55:0));
+    echa((p2.x+p3.x)*.5,(p2.z+p3.z)*.5,(p2.y+p3.y)*.5,.48,max(vC,Z?.est==='tira'?.55:0));
+   }
+   let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;
+   const inc=(x,z,r)=>{if(x-r<x0)x0=x-r;if(x+r>x1)x1=x+r;if(z-r<z0)z0=z-r;if(z+r>z1)z1=z+r};
+   for(let k=0;k<ac.uCapA.value.length;k++){const a=ac.uCapA.value[k],cb=ac.uCapB.value[k];if(a.w>.005){inc(a.x,a.z,a.w+1.4);inc(cb.x,cb.z,a.w+1.4)}}
+   for(let k=0;k<ac.uEst.value.length;k++){const st=ac.uEst.value[k],age=tv-st.z;if(st.w>.01&&age>=0&&age<=2.4)inc(st.x,st.z,st.w+age*.30+.7)}
+   if(x0<x1){const cx=(x0+x1)*.5,cz=(z0+z1)*.5;ac.uCapBB?.value.set(cx,cz,hypot(x1-cx,z1-cz),1)}
+   else ac.uCapBB?.value.set(0,0,0,0);
   }
 
   // 3) Mojado persistente por hueso en piel y túnica (se moja al tocar el agua; se seca muy despacio)

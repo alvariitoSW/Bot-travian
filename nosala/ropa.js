@@ -1,7 +1,7 @@
 // La ropa del soldado por piezas: sin la coraza se le ve la túnica de lana, y sin las grebas, las piernas. Se hornea en horno/ropa (datos/ropa.json y .bin).
 //   const R=await ropa(M,lee);R.viste(so,{casco:true,coraza:false,grebas:false,capa:false})   so = M.soldado(). El cuerpo de debajo (brazos, manos, piernas y cara) lo pone piel.js, con armadura y sin ella.
 import * as T from 'three';import {abre} from './datos.js';import {piel} from './piel.js';import {fina} from './sombra.js';
-const LANA=s=>{s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec4 aQ;uniform float mojH[36];varying float vTi,vMoj;varying vec3 vCu,vMe;varying vec2 vHi;').replace('#include <begin_vertex>','#include <begin_vertex>\nvTi=aQ.x;vMe=aQ.yzw;vCu=position;vHi=uv;vMoj=aW.x*mojH[clamp(int(aI.x+.5),0,35)]+aW.y*mojH[clamp(int(aI.y+.5),0,35)]+aW.z*mojH[clamp(int(aI.z+.5),0,35)]+aW.w*mojH[clamp(int(aI.w+.5),0,35)];');
+const LANA=s=>{s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec4 aQ;uniform float mojH[36];varying float vTi,vMoj;varying vec3 vCu,vMe;varying vec2 vHi;').replace('#include <begin_vertex>','#include <begin_vertex>\nvTi=aQ.x;vMe=aQ.yzw;vCu=position;vHi=uv;vMoj=(aW.x*mojH[clamp(int(aI.x+.5),0,35)]+aW.y*mojH[clamp(int(aI.y+.5),0,35)])/max(aW.x+aW.y,1e-4);');
  s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
 varying float vTi,vMoj;varying vec3 vCu,vMe;varying vec2 vHi;uniform float moj;
 float aR(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.x+p.y)*p.z);}
@@ -16,11 +16,11 @@ else if(vTi>.62&&vTi<.88);
 else if(vTi>.88){float po=smoothstep(.46,.72,r1*.5+r2*.5)*smoothstep(.62,.20,vCu.y);diffuseColor.rgb*=.74+.26*r1+.18*r2+.10*r3;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.40,.29,.19),po*.38);}
 else diffuseColor.rgb*=.6+.5*r2+.3*r3;
 if(!gl_FrontFacing)diffuseColor.rgb*=vTi<.12?.42:.8;
-if(vTi<.62){float bor=smoothstep(.02,.32,m_)*smoothstep(.88,.32,m_);diffuseColor.rgb*=mix(1.,vTi<.12?.36:vTi<.38?.48:.56,m_)*(1.-.10*bor*step(vTi,.12));}`)
+if(vTi<.62){float bor=smoothstep(.02,.32,m_)*smoothstep(.88,.32,m_);diffuseColor.rgb*=vTi<.12?mix(vec3(1.),vec3(.48,.31,.28),m_)*(1.-.10*bor):vec3(mix(1.,vTi<.38?.48:.56,m_));}`)
   .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
 {float h_=vTi<.12?r3*.0009+r2*.0014+nud*.0009+hil*.00055:vTi<.38?heb*.0022:vTi>.62&&vTi<.88?0.:vCu.y>1.4?r3*.00045+r2*.0003:r3*.0004+r2*.0008;vec3 X_=dFdx(-vViewPosition),Y_=dFdy(-vViewPosition),A_=cross(Y_,normal),B_=cross(normal,X_);float d_=dot(X_,A_);vec3 g_=sign(d_)*(dFdx(h_)*A_+dFdy(h_)*B_);normal=normalize(abs(d_)*normal-g_);}`)
-  .replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\nif(vTi>.12&&vTi<.38){material.specularColor*=mix(.30,.68,m_);material.specularF90=mix(.25,.42,m_);}\nelse if(vTi<.12&&m_>.001){material.specularColor*=mix(1.,1.45,m_);material.specularF90=mix(material.specularF90,.75,m_);}')
-  .replace('#include <roughnessmap_fragment>','float roughnessFactor=vTi<.12?mix(.95,.36,m_):vTi<.38?mix(.74-.16*heb,.28,m_):vTi<.62?mix(.55,.24,m_):vTi<.88?.07:.60+.2*r2;')};
+  .replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\nif(vTi>.12&&vTi<.38){material.specularColor*=mix(.30,.68,m_);material.specularF90=mix(.25,.42,m_);}\nelse if(vTi<.12&&m_>.001){material.specularF90=mix(material.specularF90,.40,m_);}')
+  .replace('#include <roughnessmap_fragment>','float roughnessFactor=vTi<.12?mix(.95,.64,m_):vTi<.38?mix(.74-.16*heb,.34,m_):vTi<.62?mix(.55,.28,m_):vTi<.88?.07:.60+.2*r2;')};
 /** qué lleva puesto en cada sitio: en el barco, todo; el mar se lo quita */
 export const LLEVA={barco:{},isla:{casco:false,coraza:false,grebas:false}};
 /** el armario, que se abre una sola vez por escena */
