@@ -3,7 +3,7 @@
 import * as T from 'three';
 const {sin,cos,PI,max,min,abs,exp,hypot}=Math,V=T.Vector3,cl=(x,a,b)=>x<a?a:x>b?b:x,ss=(a,b,x)=>{const t=cl((x-a)/(b-a),0,1);return t*t*(3-2*t)};
 /** el camino del guion, en segundos: [derecha, delante] desde los ojos. Quietas hasta 2,5; luego, 8 m/s */
-const CAM=[[-14.5,74.6],[4.2,67.9],[13.9,62.5],[28,86]];
+const CAM=[[-14.5,74.6],[4.2,67.9],[13.9,62.5],[22.2,61.5]];
 export const camino=t=>{const u=max(0,t-2.5);let s=u<.6?8*u*u/1.2:8*(u-.3);for(let i=1;i<4;i++){const[a,b]=CAM[i-1],[c,d]=CAM[i],l=hypot(c-a,d-b);if(s<=l||i===3){const q=min(1,s/l);return[a+(c-a)*q,b+(d-b)*q]}s-=l}};
 export const arrecife=M=>{let sem=48271;const az=(a=0,b=1)=>{sem=(sem*16807)%2147483647;return a+(b-a)*sem/2147483647};
  const P=[],N=[],A=[],tri=(a,b,c,k,o)=>{const u=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],v=[c[0]-a[0],c[1]-a[1],c[2]-a[2]];let n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];const l=hypot(...n);if(l<1e-6)return;n=n.map(x=>x/l);for(const p of[a,b,c]){P.push(...p);N.push(...n);A.push(k,o)}};
@@ -29,7 +29,7 @@ export const arrecife=M=>{let sem=48271;const az=(a=0,b=1)=>{sem=(sem*16807)%214
  vec3 s=c*(luz(w,N,mix(.75,1.,M_.y))*1.05+vec3(.17,.20,.25));s+=vec3(.018,.026,.033)*smoothstep(.1,.9,N.y)+fl*vec3(.045,.050,.060)*(.45+.55*smoothstep(-.2,.8,N.y));s+=brillo(w,N,Vv,34.)*.10*(.4+hi);
  // el agua que le cae: hilos blancos por las grietas, de donde llegó la ola hasta donde está
  float hl=smoothstep(.53,.66,d.r*.6+a.g*.25+b.g*.25-.03)*smoothstep(nv.y+1.6,nv.y-1.4,lo.y+(b.r-.5)*2.4),ro=smoothstep(nv.x+.8+nv.z*1.0,nv.x-.5,lo.y+(a.g-.5)*2.4+(b.r-.5)*1.2)*(.55+.6*b.g);float es=clamp(max(hl*.85,ro),0.,1.);
- vec3 bl=vec3(.62,.70,.72)*(luz(w,normalize(N+vec3(0.,.8,0.)),1.)*1.2+vec3(.100,.180,.195));s=mix(s,bl*(.50+.6*b.r),es*.84);/* sin rayo casi se funde con la noche: se ve el agua que le rompe */s=aire(s,w);float r_=min(1.,fl*2.6),no_=(1.-r_)*(.97-.42*es*smoothstep(3.2,.4,lo.y));gl_FragColor=vec4(s,1.-.95*no_);/* a oscuras deja ver lo que tiene detrás */`,{side:2,transparent:true}),2);
+ vec3 bl=vec3(.62,.70,.72)*(luz(w,normalize(N+vec3(0.,.8,0.)),1.)*1.2+vec3(.100,.180,.195));s=mix(s,bl*(.50+.6*b.r),es*.84);/* sin rayo casi se funde con la noche: se ve el agua que le rompe */s=aire(s,w);float r_=min(1.,fl*2.6),no_=(1.-r_)*(1.-.42*es*smoothstep(3.2,.4,lo.y)*smoothstep(nv.x-1.5,nv.x-.2,lo.y));gl_FragColor=vec4(s,1.-no_);/* a oscuras deja ver lo que tiene detrás */`,{side:2,transparent:true}),2);
  o.matrixAutoUpdate=true;let mo=1,tG=.4,qn=0;const H=[],p=new V(),E=M.peso.U.esp.value;
  const R={o,x:0,z:0,gira:0,radio:7,oculta:false,triangulos:P.length/9,/** el agua que rompe (1 = lo del guion; 0 = nada) */rompe:1,
   /** aquí y ahora. Nada de alturas: las rocas no flotan */

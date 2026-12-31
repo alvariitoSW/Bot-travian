@@ -76,35 +76,35 @@ void main(){se=aR.w;kl=aN.w;U_=aU;vec3 p=position.xyz,n=aN.xyz/127.;float hc=aB.
  ${cerca?'':'if(kl>1.5&&kl<2.5)p+=n*.004;'}
  bool fu=(kl>3.5&&kl<4.5&&h1>.15)||(kl>2.5&&kl<3.5&&h2>.68)||(kl>1.5&&kl<2.5&&(h1>.93||h1<.15));if(fu){gl_Position=vec4(0.,0.,2.,0.);return;}
  // el susto: dos de cada tres vuelven la cabeza a estribor, cada uno a su tiempo, y se encogen hacia el otro lado
- float mira_=smoothstep(h3*.7,h3*.7+.22,sus.x)*step(h1,.70);
+ float mira_=smoothstep(h3*.7,h3*.7+.22,sus.x)*step(h1,.86);/* sus.y: les cae la ola encima; los de estribor se encogen, los otros levantan la cabeza */float cae_=sus.y*smoothstep(.0,.35,sus.y+h2*.3)*step(aR.z,0.);
  // la cabeza va a su aire
- {float a=.24*sin(t*.37+se*50.)*sin(t*.23+se*31.)+aT.z*.5;if(abs(aR.y-par.y)<.3&&aR.z*par.x>.5&&abs(aR.x)<1.2)a+=par.w;else a+=mira_*(aT.x<${G.base2}.?aR.z*(.80+.35*h2):0.);float b=.10*sin(t*.61+se*77.);vec3 c=vec3(.018,1.455,-.02),d=p-c;float ca=cos(a*hc),sa=sin(a*hc),cb=cos(b*hc),sb=sin(b*hc);d.yz=mat2(cb,sb,-sb,cb)*d.yz;d.xz=mat2(ca,-sa,sa,ca)*d.xz;n.yz=mat2(cb,sb,-sb,cb)*n.yz;n.xz=mat2(ca,-sa,sa,ca)*n.xz;p=c+d;}
+ {float a=.24*sin(t*.37+se*50.)*sin(t*.23+se*31.)+aT.z*.5;if(abs(aR.y-par.y)<.3&&aR.z*par.x>.5&&abs(aR.x)<1.2)a+=par.w;else a+=mira_*(aT.x<${G.base2}.?aR.z*(1.0+.40*h2):0.);float b=.10*sin(t*.61+se*77.);vec3 c=vec3(.018,1.455,-.02),d=p-c;float ca=cos(a*hc),sa=sin(a*hc),cb=cos(b*hc),sb=sin(b*hc);d.yz=mat2(cb,sb,-sb,cb)*d.yz;d.xz=mat2(ca,-sa,sa,ca)*d.xz;n.yz=mat2(cb,sb,-sb,cb)*n.yz;n.xz=mat2(ca,-sa,sa,ca)*n.xz;p=c+d;}
  float r0=aT.x,r1=r0,m=0.;if(aT.x<${G.base2}.){float f=fract((abs(aR.y-par.y)<.3&&aR.z*par.x>.5?par.z:fase)+aT.y*(1.+1.5*sus.x))*${NF}.;float k=floor(f);m=f-k;r1=r0+mod(k+1.,${NF}.);r0+=k;}
  mat4 B=mat4(0.);${Array.from({length:NB},(_,i)=>{const c='xyz'[i];return`if(aW.${c}>.01)B+=aW.${c}*(m>0.?hueso(aB.${c},r0)*(1.-m)+hueso(aB.${c},r1)*m:hueso(aB.${c},r0));`}).join('')}
  vec3 q=(vec4(p,1.)*B).xyz/max(.01,B[3][3]);n=normalize((vec4(n,0.)*B).xyz);
  q=q*aT.w+vec3(0.,(1.-aT.w)*.6,0.);// el barco pesa: el cuerpo se vence con él y la respiración lo hincha
- float cad=aT.x<${G.base2}.?1.16-.262*(abs(aR.x)-.98):.6+aR.y*0.;float al=max(0.,q.y-cad);q.xz+=aW.w*al*vec2(-inc.y*aR.z,inc.x)*vec2(1.,1.)*.9;q.xy-=aW.w*al*mira_*vec2(.17*aR.z,.10);q+=n*aW.w*.004*sin(t*2.4+se*20.);
+ float cad=aT.x<${G.base2}.?1.16-.262*(abs(aR.x)-.98):.6+aR.y*0.;float al=max(0.,q.y-cad);q.xz+=aW.w*al*vec2(-inc.y*aR.z,inc.x)*vec2(1.,1.)*.9;q.xy-=aW.w*al*mira_*vec2(.14*aR.z,.08);q-=aW.w*al*cae_*vec3(.10*aR.z,.05+.07*h3,-.20-.10*h2);q+=n*aW.w*.004*sin(t*2.4+se*20.);
  // mira a popa: se le da la vuelta; a estribor, en espejo
  vec3 o;if(aT.x<${G.base2}.){o=vec3(-q.x*aR.z+aR.x,q.y,-q.z+aR.y);n=vec3(-n.x*aR.z,n.y,-n.z);}else{float c=cos(aT.y),s=sin(aT.y);o=vec3(c*q.x+s*q.z+aR.x,q.y+aR.z,-s*q.x+c*q.z+aR.y);n=vec3(c*n.x+s*n.z,n.y,-s*n.x+c*n.z);}
  lo=o;re=position.xyz;nn=mat3(modelMatrix)*n;w=(modelMatrix*vec4(o,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`,
  `uniform sampler2D tP;varying vec3 w,nn,lo,re;varying vec2 U_;flat varying float kl,se;${PIEL}
-void main(){vec3 N=normalize(nn),Vv=normalize(cameraPosition-w);if(dot(N,Vv)<-.05)N=-N;float h1=hz(se*5.3),h2=hz(se*9.7+.1),h3=hz(se*3.1+.7),h4=hz(se*7.9+.3),p=30.,mo=.5,ao=1.;vec3 c;
+void main(){vec3 N=normalize(nn),Vv=normalize(cameraPosition-w);if(dot(N,Vv)<-.05)N=-N;float X_=abs(re.x-.018),sk=0.,kk=kl;/* el escote de la malla de piel sigue lo que lleve puesto: sin corte a dientes entre cuello y pecho */bool esc=kl<.5&&X_<.215&&re.y>1.08&&re.y<1.52;if(esc&&re.y<1.432+.13*X_)kk=1.;float h1=hz(se*5.3),h2=hz(se*9.7+.1),h3=hz(se*3.1+.7),h4=hz(se*7.9+.3),p=30.,mo=.5,ao=1.;vec3 c;
  vec3 pe=h3<.5?vec3(.035,.022,.014):h3<.8?vec3(.018,.014,.012):h3<.92?vec3(.115,.105,.095):vec3(.09,.045,.018);
- if(kl<.5){vec3 s=texture2D(tP,U_).rgb;vec3 to=h4<.3?vec3(1.02,.98,.95):h4<.6?vec3(.86,.77,.68):h4<.85?vec3(.70,.58,.48):vec3(.48,.37,.29);c=s*to*.92;p=24.;mo=.42;
+ if(kk<.5){sk=1.;vec3 s=texture2D(tP,U_).rgb;vec3 to=h4<.3?vec3(1.02,.98,.95):h4<.6?vec3(.86,.77,.68):h4<.85?vec3(.70,.58,.48):vec3(.48,.37,.29);c=s*to*.92;if(esc)c=mix(vec3(.225,.118,.074)*to,c,smoothstep(1.435,1.50,re.y-.13*X_));p=24.;mo=.42;
   // agua que baja por la piel
   float g=texture2D(tL,vec2(re.x*5.+re.z*3.,re.y*1.6+t*.05)+se).r;mo*=.7+.6*smoothstep(.45,.65,g);}
- else if(kl<1.5){c=h1<.22?vec3(.150,.135,.105):h1<.42?vec3(.095,.070,.040):h1<.60?vec3(.040,.055,.070):h1<.78?vec3(.125,.085,.045):h1<.90?vec3(.060,.062,.050):vec3(.190,.170,.135);
+ else if(kk<1.5){c=h1<.22?vec3(.150,.135,.105):h1<.42?vec3(.095,.070,.040):h1<.60?vec3(.040,.055,.070):h1<.78?vec3(.125,.085,.045):h1<.90?vec3(.060,.062,.050):vec3(.190,.170,.135);
   vec4 pl=texture2D(tL,vec2(re.x*2.1+re.z*1.7+se*5.,re.y*.55)),fi=texture2D(tL,re.xy*vec2(9.,7.)+se);c*=(.66+.60*pl.r)*(.92+.14*fi.g);float mj=smoothstep(.35,.65,texture2D(tL,re.xy*vec2(1.1,.8)+se*3.).g);c*=mix(1.,.62,mj);N=normalize(N+vec3(pl.z*.42+fi.z*.05,pl.w*.16,-pl.z*.42));p=mix(12.,30.,mj);mo=mix(.18,.5,mj);
   // orla y ceñidor
   c*=mix(1.,.45,smoothstep(.028,.018,abs(re.y-1.065)));ao*=.75+.25*smoothstep(1.02,1.12,re.y);
-  float q5=hz(se*11.3+.5),de=piel_(re,q5);if(de>.01){vec3 to=h4<.3?vec3(1.02,.98,.95):h4<.6?vec3(.86,.77,.68):h4<.85?vec3(.70,.58,.48):vec3(.48,.37,.29);float X=abs(re.x-.018),pec=smoothstep(.022,.0,abs(re.y-1.245-.10*X))*smoothstep(.15,.10,X)*step(.0,re.z),es=smoothstep(.012,.0,X)*step(1.10,re.y)*step(re.y,1.40)*step(0.,re.z),cla=smoothstep(.014,.0,abs(re.y-1.415-.10*X))*step(X,.16)*step(0.,re.z);vec3 pi=vec3(.225,.118,.074)*to*(.86+.28*fi.r)*(1.-.34*pec-.24*es-.20*cla);
-   float bo=de*(1.-de)*4.;c=mix(c,pi,de)*(1.-.55*bo);N=normalize(mix(N,normalize(nn),.85*de));p=mix(p,24.,de);mo=mix(mo,.44,de);}}
+  float q5=hz(se*11.3+.5),de=piel_(re,q5);if(de>.01){sk=de;vec3 to=h4<.3?vec3(1.02,.98,.95):h4<.6?vec3(.86,.77,.68):h4<.85?vec3(.70,.58,.48):vec3(.48,.37,.29);float X=abs(re.x-.018),pec=smoothstep(.034,.0,abs(re.y-1.245-.10*X))*smoothstep(.15,.10,X)*step(.0,re.z),es=smoothstep(.022,.0,X)*step(1.10,re.y)*step(re.y,1.40)*step(0.,re.z),cla=smoothstep(.014,.0,abs(re.y-1.415-.10*X))*step(X,.16)*step(0.,re.z);vec3 pi=vec3(.225,.118,.074)*to*(.86+.28*fi.r)*(1.-.17*pec-.09*es-.12*cla);
+   float bo=de*(1.-de)*4.;c=mix(c,pi,de)*(1.-.55*bo);{/* un pecho, no una túnica: se alisan los pliegues que trae la tela */float m_=lo.x<0.?-1.:1.;vec3 pe_=normalize(vec3((re.x-.018)/.034,.12+.35*pec,re.z/.013));N=normalize(mix(N,normalize(mix(normalize(nn),normalize(mat3(transpose(mN))*vec3(-m_*pe_.x,pe_.y,-pe_.z)),.68)),de));}p=mix(p,24.,de);mo=mix(mo,.44,de);}}
  else if(kl<3.5){vec4 a=texture2D(tL,vec2(re.x*11.+re.z*7.,re.y*2.6)+se);float bo=texture2D(tL,re.xz*vec2(7.,3.)+se).r-.5;float fr=smoothstep(.020,.085,re.z),or=smoothstep(-.045,-.015,re.z);if(kl<2.5?re.y<mix(1.560,mix(1.592,1.650,fr),or)+.034*bo:re.y<1.462+.03*bo)discard;c=pe*(.55+.9*a.r);if(kl<2.5&&h4<.42)c=mix(c,h2<.5?vec3(.20,.175,.13):vec3(.10,.115,.11),smoothstep(.010,.007,abs(re.y-1.628+.10*(re.z-.03))));N=normalize(N+vec3(a.z,a.w*.4,-a.z)*.7);p=26.;mo=.55;}
  else if(kl<4.5){vec4 a=texture2D(tL,vec2(re.x*5.+re.z*4.,re.y*5.)+se);c=(h2<.5?vec3(.115,.085,.055):h2<.75?vec3(.050,.055,.058):vec3(.16,.14,.11))*(.65+.6*a.r);c*=mix(.5,1.,smoothstep(1.565,1.600,re.y));N=normalize(N+vec3(a.z,a.w,a.w)*.22);p=12.;mo=.2;}
  else{float ir=smoothstep(.0072,.0052,length(vec2(abs(re.x-.030)-.033,re.y-1.573)));c=mix(vec3(.105,.092,.080),vec3(.012,.008,.006),ir);p=90.;mo=.9;}
  // los de delante, el banco y el propio cuerpo quitan luz
- ao*=.34+.66*smoothstep(-.35,.45,lo.y-(1.16-.262*(abs(lo.x)-.98)));bool cue=kl<.5&&re.y<1.475&&re.y>1.2&&abs(re.x-.018)<.13;/* bajo la barbilla hay sombra */if(cue)ao*=mix(.76,.5,min(1.,fl*2.6));float so=tapaF(lo);vec3 L_=luzN(w,N,ao,so);
- ${cerca?'if(kl<.5){float q=length(fg[0].xyz-w);L_+=vec3(.22,.05,.02)*fg[0].w*max(0.,.35-abs(dot(N,normalize(fg[0].xyz-w))))*so*2.2/(1.6+q*q);}':''}
+ ao*=.34+.66*smoothstep(-.35,.45,lo.y-(1.16-.262*(abs(lo.x)-.98)));float cu_=kk<1.5?smoothstep(.15,.05,X_)*smoothstep(1.33,1.44,re.y)*smoothstep(1.53,1.48,re.y):0.;bool cue=cu_>.5;/* bajo la barbilla hay sombra, y se va sin borde */ao*=mix(1.,mix(.74,.55,min(1.,fl*2.6)),cu_);float so=tapaF(lo);vec3 L_=luzN(w,N,ao,so);
+ ${cerca?'if(sk>.01){float q=length(fg[0].xyz-w);L_+=sk*vec3(.20,.055,.022)*fg[0].w*max(0.,.35-abs(dot(N,normalize(fg[0].xyz-w))))*so*2.2/(1.6+q*q);}':''}
  vec3 o=c*L_+brillo(w,N,Vv,p)*mo*.36*mix(.3,1.,so)*ao;/* el borde de luz, menos en el escote: ahí parecía un cuello blanco */o+=pow(1.-abs(dot(N,Vv)),3.)*(vec3(.045,.082,.095)+fl*vec3(.28,.34,.44))*ao*(cue?.04:.42);gl_FragColor=vec4(aire(o,w),1.);`,{side:2});
   // ---- quién va dónde ----
   let sd=7;const az=()=>(sd=sd*16807%2147483647)/2147483647;const jit=Array.from({length:FILAS*2},()=>(az()-.5)*.085);for(let i=2;i<jit.length;i++){const d=jit[i]-jit[i-2];if(abs(d)<.022)jit[i]=jit[i-2]+(jit[i-2]>0?-1:1)*.034;else if(abs(d)>.062)jit[i]=jit[i-2]+.062*Math.sign(d)}/* cada remo a destiempo de su vecino, sin que se crucen */const S=[[],[],[],[]],YA=[];

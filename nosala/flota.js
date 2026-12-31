@@ -35,7 +35,7 @@ export const flota=(M,{luces=LUCES}={})=>{const n=luces.length,U=M.peso.U;
  `varying vec2 u;varying vec4 K;varying float ni,se;void main(){vec2 q=u*6.;float n=texture2D(tL,vec2(q.x*.10+se*3.,q.y*.07-t*.55+se)).r-.45,ab=1.-K.y;q.x+=n*.55*smoothstep(-.6,1.4,q.y)+K.z*max(0.,q.y+.6);
  float y=(q.y+1.1)/2.7,wi=.98*sqrt(max(0.,y))*pow(max(0.,1.-y),.62)*1.45,ll=smoothstep(1.,.45,abs(q.x)/max(wi,.02))*step(0.,y)*step(y,1.);ll*=1.-smoothstep(-.06,.06,y-ab*1.06);
  float r=length(u),ha=(pow(max(0.,1.-r),3.4)*.34+pow(max(0.,1.-r*2.6),2.)*.55)*ab*ab;vec3 c=mix(vec3(2.0,.48,.05),vec3(5.0,2.3,.62),smoothstep(.15,.9,ll)*smoothstep(1.,.1,y))*ll+vec3(1.,.36,.085)*ha;
- float ra=smoothstep(.28,.05,abs(q.y+.95))*smoothstep(1.,.75,abs(q.x))*smoothstep(.75,1.,K.y);c+=vec3(.26,.115,.036)*ra;gl_FragColor=vec4(c*K.x*ni,1.);`,{transparent:true,depthWrite:false,blending:T.AdditiveBlending}),1);Q.instanceMatrix=new T.InstancedBufferAttribute(new Float32Array(16),16);Q.count=n;Q.frustumCulled=false;Q.renderOrder=6;M.e.add(Q);
+ float ra=smoothstep(.28,.05,abs(q.y+.95))*smoothstep(.62,.15,abs(q.x))*smoothstep(.75,1.,K.y);c+=vec3(.80,.27,.060)*ra;gl_FragColor=vec4(c*K.x*ni,1.);`,{transparent:true,depthWrite:false,blending:T.AdditiveBlending}),1);Q.instanceMatrix=new T.InstancedBufferAttribute(new Float32Array(16),16);Q.count=n;Q.frustumCulled=false;Q.renderOrder=6;M.e.add(Q);
  const te=U.tR.value,D=te.image.data,m4=new T.Matrix4(),q=new T.Quaternion(),e=new T.Euler(0,0,0,'YXZ'),po=new V(),es=new V(),R0=new Float32Array(3072),c_=(i)=>typeof i==='string'?L.find(l=>l.nombre===i):L[i];
  const X={L,S,Q,triangulos:gS.index.count/3,/** cosas que tapan reflejos: {x,z,radio} (las rocas) */tapan:[],luz:c_,
   puntos(p){px.value=p},
