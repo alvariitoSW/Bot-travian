@@ -36,7 +36,7 @@ export function posesDia(E){const C=E.C,en=j=>[C[j*3],C[j*3+1],C[j*3+2]],G=new F
    const cu=o.L&&o.R&&hypot(...mas(o.L,o.R,-1))<.13;// las dos juntas: en cuenco, para el agua
    for(const s of['L','R'])if(P['w'+s]>.004){const l=s==='L'?1:-1,w=ss(P['w'+s]),m=o[s];miembro(L,'b'+s,P['m'+s],[l*.8,-.55,-.35],w);
     // los dedos (andar.js, s.mano): en el suelo se apoya abierta, en la rodilla descansa, y en el aire sujeta algo (o.vacias = se mira las manos vacías)
-    if(m&&c.agarra){const ro=m[1]>.38&&m[1]<.48&&(m[0]>.16||m[0]<-.16),ap=o.vacias?.6:ro?.35:m[1]<.14&&!cu?.8:0;if(ap)c.apoya[s]=max(c.apoya[s],ap*w);else c.agarra[s]=max(c.agarra[s],(cu?.35:.8)*w)}}}};
+    if(m&&c.agarra){const ro=m[1]>.38&&m[1]<.48&&(m[0]>.16||m[0]<-.16),ap=o.abre?.[s]>.05?o.abre[s]:o.vacias?.6:ro?.35:m[1]<.14&&!cu?.8:0;if(ap)c.apoya[s]=max(c.apoya[s],ap*w);else c.agarra[s]=max(c.agarra[s],(cu?.35:.8)*w)}}}};
  return P}
 /** del mundo al cuerpo y del cuerpo al mundo */
 export const alCuerpo=(c,x,y,z)=>{const a=x-c.x,b=z-c.z,s=sin(c.g),k=cos(c.g);return[a*k-b*s,y-c.ys,a*s+b*k]};
