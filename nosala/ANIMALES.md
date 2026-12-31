@@ -79,8 +79,10 @@ const Tr = trato({M, b, s, cu, cam, J, so, agua: salpica(M), polvo: salpica(M, {
 - `Tr.puede` dice qué botones enseñar: `mano` (`acaricia`, `tapa`, `deja`), `come`, `cuerda` (`coge`, `suelta`). Se hacen con `Tr.mano()`, `Tr.come()` y `Tr.cuerda()`.
 - `Tr.conf`, de 0 a 4, es cuánto se fía. No se enseña con números. Repetir lo mismo suma cada vez menos.
 - Las manos van a puntos de su piel (`Tr.piel(vértice)`), que se mueven con él.
-- `Tr.D.entra([x, z])` hace que entre un dios: se queda quieto, para el viento, la crin señala el sitio, y allí da **tres** golpes de casco (nunca dos) y brota agua. Si le tapas los ojos, el dios se va y no te enteras de nada.
+- `Tr.D.entra([x, z])` hace que entre un dios: se queda quieto, para el viento, la crin señala el sitio, y allí da **tres** golpes de casco (nunca dos) y brota agua. Mientras está dentro se apaga la tarde, suben motas y le arden la crin y los ojos (`aura`); donde señala cae un rayo de luz. Si le tapas los ojos (de cara a él, con las dos manos), el dios se va, no te enteras de nada y te apoya la frente en el pecho. `trato` baja la exposición de `M.r` mientras dura y la deja como estaba.
 - `b.cr.tira = [x, z, fuerza]` lleva la crin hacia un lado aunque no sople.
 - En `andar.js`, `s.atras = true` da pasos cortos hacia atrás sin darse la vuelta.
+- La capa (`capa.js`): `c.sinEscudo = true` quita el disco del escudo, que la lanzaba al levantar el brazo izquierdo; `c.echado = 1`, de bruces, la deja quieta en la espalda.
+- Subir y bajar: `sube.js`, sacado de personas grabadas con `horno/cuerpo/sube.py`.
 - Ruidos nuevos, calculados: `ruidosTrato(sr)` (`resopla`, `masca`, `roza`).
 
