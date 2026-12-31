@@ -1,0 +1,8 @@
+/* Estilos del botón de voz de 30 s y estado de grabación sobre el vídeo (encaja con estilo.css) */
+.voz-on{background:#b8402e!important;border-color:#ffd36b!important;color:#fff8ea!important;animation:voz-lat 1.1s ease-in-out infinite}
+@keyframes voz-lat{50%{box-shadow:0 0 0 5px rgba(255,211,107,.28)}}
+.voz-est{font-size:14px;color:var(--l,#ffdf9a);margin:0 0 8px;padding:6px 10px;border-radius:8px;background:#0c2221;border:1px solid #e2b76a55}
+.voz-aud{display:flex;align-items:center;gap:8px;margin:6px 0 10px;padding:6px 10px;border-radius:8px;background:#0c2221;border:1px solid #e2b76a44}
+.voz-aud audio{flex:1;height:34px;min-width:0}
+.voz-aud a{font-size:13px;color:var(--l,#ffdf9a);white-space:nowrap}
+@media (prefers-reduced-motion:reduce){.voz-on{animation:none}}

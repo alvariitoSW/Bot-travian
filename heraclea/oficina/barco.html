@@ -1,0 +1,17 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content"><title>La sala del Barco · HERACLEA</title><link rel="stylesheet" href="estilo.css"><link rel="stylesheet" href="voz.css"><link rel="stylesheet" href="barco.css"><link rel="icon" href="data:,"></head>
+<body class="sala"><canvas id="c" tabindex="0" aria-label="La sala del Barco en 3D. Toca el barco al fondo o una mesa; también con las flechas."></canvas>
+<div id="ll"><p>HERACLEA</p><h1>La sala del Barco</h1><div><i></i></div><span id="llt" role="status">Abriendo el astillero…</span></div>
+<header><b>HERACLEA</b><span id="dia">La sala del Barco</span></header>
+<p id="pis" role="status"></p>
+<nav id="ir" aria-label="Ir a una mesa del barco"></nav>
+<section id="respaldo" hidden aria-label="Vista directa del barco"><video id="rv-vid" controls playsinline loop></video><div id="rv-gal"></div></section>
+<section id="cu" hidden aria-label="Cuaderno"><div id="cur"><div id="cuf"></div><div class="hoj"><p id="cup"></p><h2 id="cun"></h2><p id="cuo"></p><p id="cue"></p><p id="cuh"></p><div id="cus"></div></div></div><button id="cux" aria-label="Cerrar el cuaderno">✕</button><div class="bo"><button id="cua" aria-label="El anterior">‹</button><button id="cuv">Su cuaderno</button><button id="cud">Pedirle algo</button><button id="cui" aria-label="El siguiente">›</button></div></section>
+<section id="fi" hidden aria-label="El barco"><div class="cab"><button id="fa" aria-label="Lo anterior">‹</button><div><p id="qui"></p><h2 id="ti"></h2></div><button id="fs" aria-label="Lo siguiente">›</button><button id="vu" aria-label="Alejarse de la mesa">✕</button></div>
+<div id="ro">
+<div id="bv-bar" hidden><button id="bv-son" type="button" aria-pressed="false">Sonido: no</button><div id="bv-hit" aria-label="Saltar a un segundo del vídeo"></div></div>
+<div id="p-ser"><p id="fr"></p></div>
+<div id="p-cam" hidden><p id="toc" role="status"></p><p id="ng" hidden>Aquí no se guarda en Claude; tus notas dictadas quedan guardadas en este navegador.</p><p id="voz-est" class="voz-est" hidden role="status"></p><div id="voz-aud" class="voz-aud" hidden></div><div id="re" aria-live="polite"></div><div id="sug" class="chi" hidden></div><div id="af" hidden></div><div class="ca" id="ca"><textarea id="tx" rows="1" aria-label="Lo que quieres cambiar" placeholder="Pulsa «Hablar 30 s» o dilo con tus palabras"></textarea><button id="mi" type="button" hidden aria-hidden="true" tabindex="-1"></button><button id="voz-btn" type="button">Hablar 30 s</button><button id="en" type="button">Enviar</button></div></div>
+<div id="p-eq" hidden><p id="eqt"></p><ol id="eql"></ol><h3 id="hh">Lo que has pedido</h3><div id="hi"></div></div>
+<div id="p-mas" hidden><dl id="dl"></dl><h3 id="lih">Todo lo de esta mesa</h3><div id="inl"></div></div></div>
+<div id="b-ser" class="bo"><button id="bv-voz" type="button">Hablar 30 s sobre el barco</button><button id="lk" type="button">Me gusta</button><button id="cb" type="button">Cambiar</button><button id="qn" type="button">Quién lo hace</button><button id="ms" type="button" aria-label="Más detalles">Más</button></div><div id="b-otro" class="bo" hidden></div></section>
+<script type="module">import('./junto/barco-sala.js').catch(e=>{console.error(e);document.getElementById('llt').textContent='La sala del Barco no ha podido abrirse en este navegador.'})</script></body></html>
