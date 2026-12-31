@@ -26,14 +26,15 @@ export function traer({avisa,obras,turno:TU,hace,pinta}){let AS=null,DO=null,db=
  /** de una tarea: a quién espera, desde cuándo y qué puede hacer él. ant: la que va delante */
  function espera(x,ant){const s=el('div','','esp'),e=E[x.id]||{},N=NOM[x.ia],t=x.cuando?', '+hace(x.cuando):'',dor=TU.pausada(x.ia),B=el('div','','bp'),P=el('p','','quie');let k='',nota='';
   if(x.estado==='puesto'&&!x.falta)return null;
+  const pide=!e.ver&&(x.estado==='nota'||x.estado==='puesto');if(pide&&e.nota){P.textContent=`Le pusiste un ${e.nota.n}${e.nota.texto?`: «${e.nota.texto}»`:''}.`;s.append(P,bot('Cambiar la nota',()=>pon(x.id,{nota:null})));return s}
   if(e.ver)P.textContent=`Te espera a ti: es lo que pusiste ${hace(e.cuando)}.`;
-  else if(x.estado==='nota'||x.estado==='frase'||x.estado==='puesto')P.textContent=`Te espera a ti${t}.`;
+  else if(x.estado==='nota'||x.estado==='frase'||x.estado==='puesto')P.textContent=`Te espera a ti: ponle nota.`;
   else if(x.estado==='entregado'){const r=revisor(x);if(TU.pausada('claude')){P.textContent=`Espera a Claude, que está en pausa ${TU.hasta('claude')}.`+(r?` Mientras, puede mirarlo ${NOM[r]}.`:'');if(r)B.append(...pasa(x.id,r,FRASE.revisa(x),()=>pon(x.id,{dicho:new Date().toISOString(),a:r})).filter(Boolean))}else P.textContent=`Espera a que Claude lo compruebe${t}. Tú no tienes que hacer nada.`}
   else if(dor)P.textContent=`Espera a ${N}, en pausa ${TU.hasta(x.ia)}. Si no quieres esperar, pasa su cola a quien reparte.`;
   else if(x.estado==='cola'){P.textContent=ant?`Espera su turno. Delante va «${ant.titulo}».`:`Espera a que ${N} la empiece${t}.`;nota=ant?'':`Si no arranca sola, copia esto y pégaselo a ${N}.`;k='haz'}
   else{P.textContent=`La tiene ${N}${t}.`;nota='Si tarda, pregúntale.';k='como'}
   if(x.rama&&x.estado!=='entregado'&&!e.ver)nota+=(nota?' ':'')+'Al mirar en GitHub, si sale «404» es que aún no ha entregado.';
-  if(e.dicho&&!e.ver)P.textContent+=` Se lo pasaste a ${NOM[e.a||x.ia]} ${hace(e.dicho)}.`;s.append(P);if(nota)s.append(el('p',nota,'pis2'));
+  if(e.dicho&&!e.ver)P.textContent+=` Se lo pasaste a ${NOM[e.a||x.ia]} ${hace(e.dicho)}.`;s.append(P);if(pide){const g=el('div','','not'),z=borr.get('n'+x.id)||{},t=el('textarea'),en=bot('Guardar la nota',()=>{const w=borr.get('n'+x.id);borr.delete('n'+x.id);pon(x.id,{nota:{n:w.n,texto:(w.t||'').trim().slice(0,1500),cuando:new Date().toISOString()}});avisa(`Guardado: un ${w.n}.`)},'si');for(let i=1;i<=10;i++){const b=bot(String(i),()=>{borr.set('n'+x.id,{...borr.get('n'+x.id),n:i});g.querySelectorAll('button').forEach((k,j)=>k.setAttribute('aria-pressed',j===i-1));en.disabled=false});b.setAttribute('aria-pressed',z.n===i);b.setAttribute('aria-label',`Un ${i}`);g.append(b)}g.setAttribute('role','group');g.setAttribute('aria-label','Tu nota');t.rows=2;t.value=z.t||'';t.placeholder='¿Qué le falta? Si quieres';t.setAttribute('aria-label','Qué le falta');t.oninput=()=>borr.set('n'+x.id,{...borr.get('n'+x.id),t:t.value});t.onkeydown=k=>k.stopPropagation();en.disabled=!z.n;const w=el('div','','cmpc');w.append(t,en);s.append(g,w)}if(nota)s.append(el('p',nota,'pis2'));
   if(e.ver)s.append(medio(x.id,e.ver,e.video));
   if(k&&!e.ver&&x.ia!=='claude')B.append(...pasa(x.id,x.ia,FRASE[k](x),()=>pon(x.id,{dicho:new Date().toISOString(),a:x.ia}),ant?'':'si').filter(Boolean));
   const u=enlace(x);if(u&&x.ia!=='claude'){const a=el('a',x.estado==='entregado'?'Ver lo entregado':'Mirar si ya está','bot');a.href=u;a.target='_blank';a.rel='noopener';B.append(a)}
