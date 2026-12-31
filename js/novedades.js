@@ -4,6 +4,9 @@
 (function (root) {
   'use strict';
   const NOVEDADES = [
+    { v: 239, fecha: '31/12/2026', cosas: [
+      'Nosala: si te pegan y no te matan, ruedas con el golpe y sales de pie; antes te quedabas tendido',
+      'Nosala: todos los movimientos del soldado van más suaves, sin sacudidas entre paso y paso'] },
     { v: 238, fecha: '31/12/2026', cosas: [
       'Nosala: arrastrar el dedo hacia abajo ya es mirar; para agacharte, un tirón corto y rápido',
       'Nosala: de noche, si te arrepientes de tirar la piedra, vuelve con el dedo a donde empezó y baja el brazo sin gastarla',
