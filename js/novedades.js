@@ -4,6 +4,12 @@
 (function (root) {
   'use strict';
   const NOVEDADES = [
+    { v: 245, fecha: '31/12/2026', cosas: [
+      'Nosala, la lucha: al recoger las armas, el brazo entra por la abrazadera del escudo y la mano cierra el cordón; y tu manga ya no se rompe al hundir la espada.',
+      'Nosala, la lucha: el enemigo carga el golpe desde la cadera y no resbala; el de la maza se estira antes de pegarte.',
+      'Nosala, la lucha: los que caen lo hacen con su peso, y cada cosa llega al barro a su hora.',
+      'Nosala, la lucha: caras con parpadeo, cortes y barro; el compañero mueve la boca con lo que dice.',
+      'Nosala, la lucha: el barro guarda pisadas y sangre, y al acabar sube la marea.'] },
     { v: 244, fecha: '31/12/2026', cosas: [
       'La hoja de relevo de la caída y el ejemplo, donde las otras IA los lean.'] },
     { v: 243, fecha: '31/12/2026', cosas: [
