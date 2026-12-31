@@ -1,0 +1,6 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Taller de movimientos</title><link rel="stylesheet" href="taller.css"></head><body>
+<nav id="lista"><h1>Taller de movimientos</h1><div id="salas"></div></nav>
+<main><iframe id="visor" title="El movimiento" src="visor/index.html"></iframe><div id="prueba" hidden><span></span><button id="deja">Volver a como estaba</button></div></main>
+<section id="charla"><header><h2 id="tit">Elige un movimiento</h2><p id="ayuda">Haz clic en el cuerpo para pararlo y otro clic en la parte que quieras cambiar.</p></header><div id="ordenes"></div><div id="hilo" aria-live="polite"></div>
+<form id="pide"><div id="toque" hidden><b></b><button type="button" id="suelta">Quitar</button></div><textarea id="que" rows="3" placeholder="Di cómo lo quieres. Por ejemplo: esta pierna, que empuje más"></textarea><div class="fila"><button class="si" id="manda">Dame opciones</button><button type="button" id="solos">Que propongan ellos</button></div><p id="aviso" role="status"></p></form></section>
+<script type="module" src="taller.js"></script></body></html>

@@ -1,0 +1,5 @@
+// Respuestas de mentira para probar el recorrido. No son la opinión de nadie.
+const espera = ms => new Promise(r => setTimeout(r, ms)); let n = 0;
+export async function pregunta(ia, t) { await espera(300 + 200 * (n++ % 3)); if (ia === 'antigravity' && /Ale dice: falla uno/.test(t)) throw new Error('No contesta (de mentira)');
+  if (/Han propuesto esto/.test(t)) return 'Aquí va:\n' + JSON.stringify({digo: 'De prueba.', opciones: [{nombre: 'Sube más la rodilla', porque: 'El pie pasa con holgura.', de: 'Claude', ajustes: {rodilla: 118}}, {nombre: 'Cae más blando', porque: 'Reparte el golpe.', de: 'ChatGPT y Antigravity', ajustes: {caida: 9, tronco: 24}}, {nombre: 'Apoya la mano', porque: 'Es como lo haría cansado.', de: 'Antigravity', ajustes: {}, construir: 'Grabar un apoyo de mano sobre el muro.'}], desacuerdo: 'Antigravity quiere mano; los otros dos, no.'});
+  return JSON.stringify({digo: `De prueba (${ia}).`, opciones: [{nombre: 'Sube más la rodilla', porque: 'El pie roza.', ajustes: {rodilla: 500, inventado: 3}}]}) }
