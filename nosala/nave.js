@@ -18,7 +18,7 @@ vec3 luzN(vec3 w,vec3 N,float ao,float so){return ao*(mix(vec3(.040,.066,.090),v
 export function nave(G){const u={fase:{value:0},inc:{value:new T.Vector2()},aq:{value:new T.Vector4(99,3,0,0)},par:{value:new T.Vector4(0,99,0,0)}},Y=gente(G,u);Y.FS=FS;
  const N={u,flota:{L:15,A:2.8,y:.70},
   /** la luz de este farol cae antes que la de la tormenta y no llega a la proa */
-  glsl:s=>s.replace('float anc(float z){return 2.42*pow(max(0.,1.-pow(abs(z/14.3),3.1)),.8)+.07;}','float anc(float z){return 3.2*pow(max(0.,1.-pow(abs(z/21.3),z<0.?4.6:3.2)),.8)+.08;}').replace('R=15.,c=max(0.,1.-q/(R*R));s+=fg[i].w*c*c*4.6/(.55+q)','R=12.5,c=max(0.,1.-q/(R*R));s+=fg[i].w*c*c*9.5/(2.4+q)').replace('return s*vec3(1.,.43,.115);','return s*vec3(1.,.555,.255);')+(s.includes('float bor(')?GL.slice(GL.indexOf('float fuera(')):GL),
+  glsl:s=>s.replace('float anc(float z){return 2.42*pow(max(0.,1.-pow(abs(z/14.3),3.1)),.8)+.07;}','float anc(float z){return 3.2*pow(max(0.,1.-pow(abs(z/21.3),z<0.?4.6:3.2)),.8)+.08;}').replace('R=15.,c=max(0.,1.-q/(R*R));s+=fg[i].w*c*c*4.6/(.55+q)','R=12.5,c=max(0.,1.-q/(R*R));s+=fg[i].w*c*c*10.8/(2.4+q)').replace('return s*vec3(1.,.43,.115);','return s*vec3(1.,.555,.255);')+(s.includes('float bor(')?GL.slice(GL.indexOf('float fuera(')):GL),
   corta:`float fu_=fuera(lo);if(hu>.5&&fu_<-.03&&abs(lo.z)<21.&&lo.y<bor(lo.z)+.3&&lo.y>fon(lo.z)+.1)discard;`,
   palo:[[0,-1.9,0,.20],[0,0,0,.20],[0,3,0,.185],[0,6,0,.155],[0,8.9,0,.125],[0,9.05,0,.17],[0,9.2,0,.11],[0,9.6,0,.03]],
   // obenques, estays, brazas y drizas: ninguno por la línea de los ojos a la proa

@@ -28,7 +28,7 @@ export async function escena({canvas,lee,ancho,alto,calidad=1}){
  let inc=[0,0],fr=0,pa=1;
  const A={t:0,M,N,F,R,K,O,
   /** qué pasa y cuándo */
-  pasos:[[1.6,()=>rayo(-9.5,420,1,true)],[5.4,()=>rayo(5.2,420,1,true)],[5.6,()=>F.tapa('dcha1',.5)],[8,()=>rayo(17,420,1,false)],[9.8,()=>{F.apaga('dcha2',{hundido:true});R.quita()}],[10.7,()=>rayo(150,420,.95,false)]],
+  pasos:[[1.6,()=>rayo(-9.5,420,1,true)],[5.4,()=>rayo(5.2,420,1,true)],[5.6,()=>F.tapa('dcha1',.5)],[8,()=>rayo(17,420,1,false)],[9.8,()=>{F.apaga('dcha2',{hundido:true})}],[10.42,()=>R.quita()],[10.7,()=>rayo(150,420,.95,false)]],
   ini(){R.suelta();R.trae();F.reinicia();N.aparte();N.cana(OJ[0]);M.reloj(0);M.peso.rocio.limpia();M.peso.yaCorre(.8,1);O.suelta();inc=[-M.peso.proa*.6,M.peso.lado*.6];fr=0;pa=1;A.t=A.k=0;A.paso(0)},
   paso(dt){const t=A.t=A.t+dt,an=ss(6.1,7.9,t);
    // anda 40 cm a la derecha con la vara, y mira algo más allá. El paso pesa: baja un poco al apoyar cada pie
@@ -36,7 +36,7 @@ export async function escena({canvas,lee,ancho,alto,calidad=1}){
    // el remero más cercano de la derecha vuelve la cabeza, y su remo se queda quieto
    const vu=ss(11.0,11.7,t);pa=1-ss(10.9,11.3,t);fr=t<10.9?t/PALADA:fr+dt/PALADA*pa;N.aparte(t<10.9?0:-1,fr,vu*A.vuelve);
    M.mueve(dt);while(A.k<A.pasos.length&&t>=A.pasos[A.k][0])A.pasos[A.k++][1]();
-   const[d,z]=camino(t);R.pon(OJ[0]-d,OJ[1]+z);if(t>9.3&&t<9.9)F.arrastra('dcha2',(t-9.3)/.5);
+   const[d,z]=camino(t);R.pon(OJ[0]-d,OJ[1]+z);if(t>9.8&&!R.oculta)R.hunde(min(1,(t-9.8)/.6));if(t>9.3&&t<9.9)F.arrastra('dcha2',(t-9.3)/.5);
    // los hombres se echan contra la cuesta, 0,3 s tarde
    const k=dt>0?1-exp(-dt/.3):0;inc[0]+=(M.F.px*.6-inc[0])*k;inc[1]+=(M.F.rz*.6-inc[1])*k;N.inclina(inc[0],inc[1]);hemi.intensity=1.25+1.1*M.W.fl.value;M.fanales[0].l.intensity*=1.7;K.mueve(dt,{esfuerzo:.25+.5*ss(4.6,5.5,t)*(1-ss(5.8,7,t))});
    // respira: medio centímetro, cada tres segundos y medio
