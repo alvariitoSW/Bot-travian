@@ -109,7 +109,9 @@ export async function dia(ctx){const{M,lee,so:so_=null,di:di_=()=>{},voz=()=>{},
   if(!hayF&&!hayC){
    const X=c.X,a=pant(c.x+X[18],c.ys+X[19]+.18,c.z+X[20]),ax=a?.x,ay=a?.y,z=pant(c.x,c.ys,c.z);if(a&&z&&!(o&&o.k!=='pesca'&&o.k!=='bebe'&&hypot((pant(o.x,o.y,o.z)?.x-px)*as,v3.y-py)<.18)){pant(c.x,c.ys,c.z);const h=ay-v3.y;if(py<ay+.03&&py>v3.y+(agua||o?.k==='bebe'?h*.55:h*.4)&&abs((ax+v3.x)/2-px)*as<max(.05,h*.18))return{k:'capa'}}}
   // el agua, el corro del fuego y el manantial: si está cerca, ya; si no, se acerca él
-  return agua?{k:'agua'}:hayC?{k:'bebe'}:hayF?{k:'fuego'}:o?o.k==='coge'?{k:'cosa',q:o.q}:{k:'usa',o}:null};
+  if(agua||hayC||hayF)return{k:agua?'agua':hayC?'bebe':'fuego'};
+  // lo que tiene al alcance, solo si el dedo ha dado ahí (con más holgura cuanto más cerca, que está medio tapado por él): un toque en terreno vacío no usa lo de al lado, y así dos silban siempre
+  if(!o)return null;const p=pant(o.x,o.y,o.z),r=o.k==='coge'?(as<1?.13:.11)+(hypot(o.x-s.x,o.z-s.z)<1.2?.04:0):.19;return p&&hypot((p.x-px)*as,p.y-py)*.5<r?o.k==='coge'?{k:'cosa',q:o.q}:{k:'usa',o}:null};
  const cumple=p=>{const q=p.q,ve=(x,z,R,o)=>{C.va={x,z,t:0,R,...o};if(!s.tumba)s.agach=false;return'va'};
   if(p.k==='capa')return C.capa()?'capa':null;
   if(p.k==='cosa'){if(!q.hay)return null;if(hypot(q.x-s.x,q.z-s.z)<1.3){coge(q);return'coge'}return ve(q.x,q.z,s.tumba?1.15:.80,{q})}

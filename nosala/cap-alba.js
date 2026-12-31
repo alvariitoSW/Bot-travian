@@ -23,9 +23,11 @@ export async function alba(X){const{M,E,so,di,voz,T:T_,vibra,op={}}=X,C=M.CALA,[
    if(fase==='anda'){if(!av&&t>1.8){av=1;di(E.rota?'El mar está en calma.':'Baja a la playa. Vete de aquí.',4600)}const d=hypot(bx-s.x,bz-s.z);if(d<16&&av===1&&E.balsa<LLEVA.length){av=2;di('Haz una balsa: tres palos, una cuerda y una vela.',5600)}}
    else navega(dt);
    pq=qui(dt,s.x,s.z,!(fase==='anda'&&libre()&&!va)||hypot(m?.ox||0,m?.oz||0)>.05);G.paso(dt,{x:s.x,z:s.z,quieto:pq,on:fase==='anda'});const o=delante();W.brilla(o||cerca());W.suena({mar:fase==='anda'?.62:.8,alba:.8,dia:.6});return[]},
-  toque(px=0,py=0){if(X._f)return;if(fase==='mar'&&!E.rota){if(E.vueltas&&t>3&&t<VIENE)t=VIENE;return 1}const o=delante();
+  toque(px=0,py=0){if(X._f)return;if(fase==='mar'&&!E.rota){if(E.vueltas&&t>3&&t<VIENE)t=VIENE;return 1}let o=delante();
    // con el dedo: lo que se toca, aunque esté a unos pasos
-   if((px||py)&&libre()){let b=null,m=M.cam.aspect<1?.10:.085;const mide=(x,y,z,e)=>{if(hypot(x-s.x,z-s.z)>26)return;v3.set(x,y,z).project(M.cam);if(v3.z>1)return;const w=hypot((v3.x-px)*M.cam.aspect,v3.y-py)*.5;if(w<m){m=w;b=e}};for(const q of L)if(q.hay)mide(q.x,q.o.position.y+.12,q.z,{x:q.x,z:q.z,q,R:1.1});if(E.balsa>=LLEVA.length||B.hay(falta())){const m0=m;m=max(m,.16);const b0=b;b=null;mide(bx,ba.o.position.y+.4,bz,{x:bx,z:bz,R:2.2});if(!b||b0&&m0<m){b=b0}}if(b&&hypot(b.x-s.x,b.z-s.z)>b.R+.2){va={...b,t:0};s.agach=false;return'va'}}
+   if((px||py)&&libre()){let b=null,m=M.cam.aspect<1?.10:.085;const lejos=(x,y,z)=>{v3.set(x,y,z).project(M.cam);return v3.z>1?9:hypot((v3.x-px)*M.cam.aspect,v3.y-py)*.5},mide=(x,y,z,e)=>{if(hypot(x-s.x,z-s.z)>26)return;const w=lejos(x,y,z);if(w<m){m=w;b=e}};for(const q of L)if(q.hay)mide(q.x,q.o.position.y+.12,q.z,{x:q.x,z:q.z,q,R:1.1});if(E.balsa>=LLEVA.length||B.hay(falta())){const m0=m;m=max(m,.16);const b0=b;b=null;mide(bx,ba.o.position.y+.4,bz,{x:bx,z:bz,R:2.2});if(!b||b0&&m0<m){b=b0}}if(b&&hypot(b.x-s.x,b.z-s.z)>b.R+.2){va={...b,t:0};s.agach=false;return'va'}
+    // lo de al lado, solo si el dedo ha dado ahí; y si hay dos cosas juntas, la que se toca
+    if(!o||lejos(o.x,o.y,o.z)>(o.k==='cosa'?.17:.22))return null;if(b?.q&&o.k==='cosa')o={k:'cosa',q:b.q,x:b.x,z:b.z}}
    if(!o)return null;if(o.k==='empuja'){pasa('empuja');s.c.haz('coge',{ritmo:.8,rumbo:atan2(bx-s.x,bz-s.z)});so?.pon('madera',{tono:.7,vol:1.3});return 1}W.coge(o.x,o.z);co={t:.6,k:o.k,q:o.q,que:falta()};return o.k},
   agacha(){s.agach=!s.agach},abajo(){s.agach=true},arriba(){s.agach=false},gira(a,b){if(fase==='anda')W.gira(a,b);else{gy-=a;gp=cl(gp+b,-.3,.5)}},rueda:W.rueda,tira(){G.tira();O?.fuera()}};let gy=0,gp=0,O=null;
  // lo que hay por la playa, con un brillo que llama desde lejos
