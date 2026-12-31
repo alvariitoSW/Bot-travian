@@ -4,6 +4,12 @@
 (function (root) {
   'use strict';
   const NOVEDADES = [
+    { v: 236, fecha: '31/12/2026', cosas: [
+      'Nosala: mirar con el dedo ya no te agacha, y la vista responde desde el primer instante',
+      'Nosala: lo que tocas mientras andas ya no se pierde; va a por ello, y si empujas para irte, lo deja al momento',
+      'Nosala: la cámara se pone sola detrás de ti y ya no se mete en las rocas',
+      'Nosala: al coger algo la mano llega de verdad, y anda, se agacha, se para y tira con más peso',
+      'Nosala: el fuego no se pisa, el agua y las rocas contestan si las tocas, y el tronco caído se pasa por encima'] },
     { v: 235, fecha: '31/12/2026', cosas: [
       'Nosala: los pies doblan los dedos al andar, y en las curvas el cuerpo se echa hacia dentro',
       'Nosala: si estás cogiendo algo y echas a andar, lo deja o se lo guarda por el camino; ya no te quedas clavado',
