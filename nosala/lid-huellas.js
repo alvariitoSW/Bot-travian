@@ -170,9 +170,9 @@ void main(){vec2 P=w.xz;vec3 V=cameraPosition-w;float ds=length(V);V/=ds;
   // la orilla: encaje de espuma en el borde y hebras que se quedan flotando
   if(mar>.01){float n=texture2D(tL,P*vec2(.23,.6)+vec2(t*.01,t*.02)).r,n2=texture2D(tL,P*vec2(.9,1.7)-t*.015).g,bo=ma-h;float f=smoothstep(.030,.004,abs(bo-.010))*1.2+smoothstep(.50,.60,n)*smoothstep(.40,.56,n2)*smoothstep(.0,.05,bo)*.8;col=mix(col,cS*.115*sh+cH*.26,clamp(f*mar*smoothstep(.36,.52,n2*.6+n*.45),0.,.92));}
   // la marea que entra: un cordón de espuma roto en el filo, encaje que se deshace detrás y otra ola que viene
-  if(filo_>-.3&&P.y>-24.){vec2 F2=vec2(P.x,P.y-mr.x*.75);vec4 e1=texture2D(tL,F2*.62),e2=texture2D(tL,F2*1.9+e1.ba*.05);float re=min(abs(e1.r-.47)*1.5,abs(e2.g-.47)*1.9+.012),d2=mr.y+borde(P,m.r)*.7-P.y;
+  if(filo_>-.3&&P.y>-24.){vec2 F2=vec2(P.x,P.y-mr.x*.75);vec4 e1=texture2D(tL,F2*.62),e2=texture2D(tL,F2*1.9+e1.ba*.05),e3=texture2D(tL,F2*6.7+e2.ba*.07);/* de cerca, burbujas: sin ellas la espuma era papel recortado */float bu=mix(.5,smoothstep(.40,.56,e3.r*.62+e2.g*.38),smoothstep(9.,3.,ds));float re=min(abs(e1.r-.47)*1.5,abs(e2.g-.47)*1.9+.012),d2=mr.y+borde(P,m.r)*.7-P.y;
    float cor=smoothstep(-.02,.03,filo_+(e2.r-.47)*.35)*smoothstep(.30,.04,filo_+(e1.g-.47)*1.1),enc=smoothstep(.075,.012,re)*smoothstep(0.,.10,filo_)*exp(-max(filo_,0.)*.42),ola=smoothstep(-.02,.05,d2+(e2.r-.47)*.4)*smoothstep(.50,.05,d2+(e1.g-.47)*1.3)+smoothstep(.09,.012,re)*step(0.,d2)*exp(-max(d2,0.)*.55)*.8;
-   float f=max(max(cor*(.55+.9*e2.r),enc*.85),ola*suba);f*=max(ag,cor)*(.45+.95*smoothstep(.30,.62,e2.g*.6+e1.r*.4));col=mix(col,(cS*.092*sh+cH*.26)*(.60+.75*e2.r)*pie,clamp(f,0.,.86));}}
+   float f=max(max(cor*(.55+.9*e2.r),enc*.85),ola*suba);f*=max(ag,cor)*(.45+.95*smoothstep(.30,.62,e2.g*.6+e1.r*.4))*(.30+1.05*bu);col*=1.-.45*cor*(1.-bu);col=mix(col,(cS*.080*sh+cH*.235)*vec3(1.,.975,.92)*(.42+.55*e2.r+.62*bu*e3.g)*pie,clamp(f,0.,.82));}}
  gl_FragColor=vec4(mix(col,niebla(vFogW),espesor(vFogW)*(1.-.80*mar)),1.);// mar adentro no hay humo: si no, el agua no se distinguía del aire
 #include <tonemapping_fragment>
 #include <colorspace_fragment>
