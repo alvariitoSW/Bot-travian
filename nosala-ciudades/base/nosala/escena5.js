@@ -1,0 +1,15 @@
+// Lo que se monta para las láminas: la ciudad, sus cosas y las estatuas.
+import * as I from './nosala-isla.js';import * as R from './ruinas.js';import * as E from './estatua.js';import {PIEDRA_V,PIEDRA_F} from './piedra.js';import {sobre} from './sitio5.js';import {fb,ss,lp} from './terreno.js';
+export function monta({T,e,pinta,X,alt,noche}){const u=new URLSearchParams(location.search),cx=+(u.get('cx')??335),cz=+(u.get('cz')??-34),mt=pinta({tRo:{value:X.roc_n}},PIEDRA_V,PIEDRA_F(noche),{side:2});let tri=0;const VE=!location.search.includes('sin');
+ const sube=G=>{const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(G.P,3));g.setAttribute('normal',new T.Float32BufferAttribute(G.N,3));g.setAttribute('aU',new T.Float32BufferAttribute(G.U,4));g.setIndex(G.I);g.computeBoundingSphere();const o=new T.Mesh(g,mt);o.matrixAutoUpdate=false;e.add(o);tri+=G.I.length/3;return o},suelo=I.crudo;
+ if(VE){const Bs={};const lejos=c=>Math.hypot((c.x0+c.x1)/2-cx,(c.z0+c.z1)/2-cz);for(const c of I.CASAS)R.casa(Bs[c.barrio]??=R.saco(),c,sobre,suelo,lejos(c)<22?.4:lejos(c)<60?.8:lejos(c)<110?1.3:2.2);for(const k in Bs){const t=sube(Bs[k]);console.log(k,Bs[k].I.length/3)}
+ // la torre y el parapeto del Alto
+ {const G=R.saco(),t=I.TORRE,r=t.r-.6,p=lejos({x0:t.x,x1:t.x,z0:t.z,z1:t.z})<120?.45:.9,h=I.ruina;for(const[a,b,c,d]of[[-1,-1,1,-1],[1,-1,1,1],[1,1,-1,1],[-1,1,-1,-1]])R.muro(G,t.x+a*r,t.z+b*r,t.x+c*r,t.z+d*r,h,suelo,p,1.3,14);const A=I.ALTO,q=.7;for(const[a,b,c,d]of[[A.x0+q,A.z0+q,A.x1-q,A.z0+q],[A.x1-q,A.z0+q,A.x1-q,A.z1-q],[A.x1-q,A.z1-q,A.x0+q,A.z1-q],[A.x0+q,A.z1-q,A.x0+q,A.z0+q]])R.muro(G,a,b,c,d,h,suelo,p*1.4,1.1);sube(G)}
+ // cosas: tinajas en los rincones, cascotes al pie de los muros, vigas, brocales
+ {const G=R.saco(),az=R.dado(4242);for(const c of I.CASAS){const l=lejos(c);if(l>150)continue;const n=l<60?1:.35;for(let i=0;i<46*n;i++){const s=az()*4|0,t=az(),d=.5+az()*az()*1.9;const x=s<2?lp(c.x0,c.x1,t):s===2?c.x0+(az()<.5?-d:d):c.x1+(az()<.5?-d:d),z=s<2?(s?c.z0:c.z1)+(az()<.5?-d:d):lp(c.z0,c.z1,t);if(sobre(x,z)>0)continue;const k=.07+.17*az()*az();R.trozo(G,x,suelo(x,z)-.03,z,k*1.5,k*.7,k,az()*6.3,az)}
+   if(l<90){const x=c.x0+1.1+az()*.4,z=c.z0+7+az()*.5;R.torno(G,x,suelo(x,z)-.18,z,R.TINAJA,l<40?18:9);if(az()<.7)R.torno(G,x+1,suelo(x+1,z+.2)+.22,z+.2,R.TINAJA.map(p=>p.map(v=>v*.8)),l<40?16:9,2,1.35,az()*6);const a=c.x0+12+az()*4,b=c.z0+1.2;R.viga(G,[a,suelo(a,b)+1.9*az()+.3,b],[a+1.2,suelo(a+1.2,b+3.8)+.06,b+3.8]);R.viga(G,[a+1.7,suelo(a,b)+.08,b+.6],[a-1.0,suelo(a,b+3)+.14,b+3.6],.075)}}
+  for(const[x,z]of I.POZOS)R.torno(G,x,suelo(x,z),z,R.BROCAL,28,4);{const s=I.S.pozo;R.torno(G,s.x,suelo(s.x,s.z),s.z,R.BROCAL,28,4)}sube(G)}
+ }
+ // las estatuas y sus estados
+ {const G=R.saco(),pa=q=>q<30?.019:q<90?.035:.06,h={};const ta=(p,cab)=>h[p+cab]??=E.figura(p,cab);I.ESTATUAS.forEach((s,i)=>{const d=Math.hypot(s.x-cx,s.z-cz);if(d>260)return;E.pon(G,ta(pa(d),i!==3),{x:s.x,y:suelo(s.x,s.z)-.04,z:s.z,mira:s.mira,k:1.22,hunde:i===2?.95:.0,vuelca:i===6?1.45:0})});if(G.I.length)sube(G)}
+ window.E5tri=tri;console.log('piezas',tri)}

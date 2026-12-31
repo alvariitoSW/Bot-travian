@@ -1,0 +1,141 @@
+{
+ "GRUPOS": {
+  "monte": "/nosala/lamina.html?idea=griego&ob=0&hora=ocaso&cx=500&cz=60&qx=310&qz=-200&qn=1600&c=0.6&hr=150&sin=1",
+  "columna": "/nosala/lamina.html?idea=monumentos&ob=0&hora=ocaso&cx=496&cz=135&qx=230&qz=-140&qn=1600&c=0.8&hr=60&sin=1&mon=columna&niebla=.5",
+  "hoja": "/nosala/osc/ideas/indio/pagina.html?idea=indio&ob=0&sin=1&cen=1&hora=oro&c=.6&hr=160&cx=560&cz=140&qx=225&qz=-215&qn=1600",
+  "torana": "/nosala/lamina.html?idea=monumentos&ob=0&hora=ocaso&cx=1334&cz=278&qx=1000&qz=60&qn=1600&c=0.8&hr=60&sin=1&mon=torana&niebla=.5",
+  "mausoleo": "/nosala/lamina.html?idea=monumentos&ob=0&hora=ocaso&cx=1301&cz=-263&qx=1010&qz=-540&qn=1600&c=0.8&hr=60&sin=1&mon=mausoleo&niebla=.5"
+ },
+ "ESCENAS": {
+  "plaza": {
+   "grupo": "monte",
+   "que": "La plaza con el monte detrás",
+   "js": "SO.o.visible=false;M.cam.fov=60;M.cam.near=.12;M.cam.far=3500;M.cam.updateProjectionMatrix();M.cam.position.set(491.23,13.91,48.88);M.cam.lookAt(516.65,23.25,75.92);"
+  },
+  "fuente": {
+   "grupo": "monte",
+   "que": "La fuente con columnas y frontón",
+   "js": "SO.o.visible=false;M.cam.fov=64;M.cam.near=.12;M.cam.far=3500;M.cam.updateProjectionMatrix();M.cam.position.set(478.80,13.06,26.84);M.cam.lookAt(477.92,13.50,34.67);"
+  },
+  "barrio": {
+   "grupo": "monte",
+   "que": "El barrio azul, en cuesta",
+   "js": "SO.o.visible=false;M.cam.fov=60;M.cam.near=.12;M.cam.far=3500;M.cam.updateProjectionMatrix();M.cam.position.set(529.53,13.90,5.05);M.cam.lookAt(538.86,14.50,24.55);"
+  },
+  "calle": {
+   "grupo": "monte",
+   "que": "Una calle a la altura de los ojos",
+   "js": "SO.o.visible=false;M.cam.fov=58;M.cam.near=.12;M.cam.far=3500;M.cam.updateProjectionMatrix();M.cam.position.set(463.20,12.42,15.02);M.cam.lookAt(488.72,16.03,41.21);"
+  },
+  "olivar": {
+   "grupo": "monte",
+   "que": "El olivar olvidado",
+   "js": "SO.o.visible=false;M.cam.fov=45;M.cam.near=.12;M.cam.far=3500;M.cam.updateProjectionMatrix();M.cam.position.set(501.26,18.34,-62.07);M.cam.lookAt(527.18,12.00,31.50);"
+  },
+  "vina": {
+   "grupo": "monte",
+   "que": "La viña",
+   "js": "SO.o.visible=false;M.cam.fov=52;M.cam.near=.12;M.cam.far=3500;M.cam.updateProjectionMatrix();M.cam.position.set(533.28,13.40,-30.40);M.cam.lookAt(523.47,11.00,28.15);"
+  },
+  "aire": {
+   "grupo": "monte",
+   "que": "La ciudad desde el aire",
+   "js": "SO.o.visible=false;M.cam.fov=45;M.cam.near=.12;M.cam.far=3500;M.cam.updateProjectionMatrix();M.cam.position.set(460.44,75.00,-28.88);M.cam.lookAt(511.11,12.00,64.16);"
+  },
+  "pena": {
+   "grupo": "monte",
+   "que": "La ciudad entera, desde la peña",
+   "js": "SO.o.visible=true;M.pon(336.0,-26.0,.52);window.PISA?.(336.0,M.s.c.ys,-26.0);M.cam.fov=22;M.cam.near=.12;M.cam.far=3500;M.cam.updateProjectionMatrix();M.cam.position.set(321.9,57.6,-31.0);M.cam.lookAt(531,18.5,86);{let R=SO.o;while(R.parent)R=R.parent;R.traverse(o=>{for(const m of[o.material].flat())if(m&&m.fragmentShader&&m.fragmentShader.includes('.00095+.0034')){m.fragmentShader=m.fragmentShader.replaceAll('.00095+.0034','.00035+.0012');m.needsUpdate=true}})}"
+  },
+  "plaza-soldado": {
+   "grupo": "monte",
+   "que": "La plaza, con el soldado para ver el tamaño",
+   "js": "SO.o.visible=true;M.pon(502.5,48.3,.5);window.PISA?.(502.5,M.s.c.ys,48.3);M.cam.fov=58;M.cam.near=.12;M.cam.far=3500;M.cam.updateProjectionMatrix();M.cam.position.set(490.9,17.4,41.8);M.cam.lookAt(531.0,25,92.9);"
+  },
+  "columna-lejos": {
+   "grupo": "columna",
+   "que": "La columna entera",
+   "js": "SO.o.visible=true;M.pon(484.347,140.762,2.0291733659267983);SO.o.position.y+=22.9-M.s.c.ys;SO.o.updateMatrixWorld(true);M.cam.fov=44;M.cam.near=.15;M.cam.far=3500;M.cam.updateProjectionMatrix();M.cam.position.set(439.816,29.5,98.077);M.cam.lookAt(496,42,135);"
+  },
+  "columna-pie": {
+   "grupo": "columna",
+   "que": "Al pie de la columna",
+   "js": "SO.o.visible=true;M.pon(495.892,131.171,0.6591733659267984);SO.o.position.y+=23.02-M.s.c.ys;SO.o.updateMatrixWorld(true);M.cam.fov=84;M.cam.near=.15;M.cam.far=3500;M.cam.updateProjectionMatrix();M.cam.position.set(493.518,22.8,120.052);M.cam.lookAt(496,39,135);"
+  },
+  "columna-subiendo": {
+   "grupo": "columna",
+   "que": "Subiendo por el andamio",
+   "js": "SO.o.visible=true;M.pon(494.296,133.043,1.6591733659267982);SO.o.position.y+=39.7-M.s.c.ys;SO.o.updateMatrixWorld(true);M.cam.fov=46;M.cam.near=.15;M.cam.far=3500;M.cam.updateProjectionMatrix();M.cam.position.set(485.963,41.7,129.365);M.cam.lookAt(496,41.1,135);"
+  },
+  "columna-arriba": {
+   "grupo": "columna",
+   "que": "Arriba, entre las alas",
+   "js": "SO.o.visible=true;M.pon(497.061,134.866,2.0291733659267983);SO.o.position.y+=61.9-M.s.c.ys;SO.o.updateMatrixWorld(true);M.cam.fov=50;M.cam.near=.15;M.cam.far=3500;M.cam.updateProjectionMatrix();M.cam.position.set(492.398,63.9,140.351);M.cam.lookAt(527.868,53.5,109.204);"
+  },
+  "hoja-puente": {
+   "grupo": "hoja",
+   "que": "Un puente sobre el canal",
+   "js": "SO.o.visible=false;M.cam.fov=58;M.cam.near=.12;M.cam.far=3500;M.cam.updateProjectionMatrix();M.cam.position.set(624.37,22.63,179.60);M.cam.lookAt(651.91,23.31,209.86);M.som(638.0,194.9,75);"
+  },
+  "hoja-arrozales": {
+   "grupo": "hoja",
+   "que": "Los arrozales secos",
+   "js": "SO.o.visible=false;M.cam.fov=50;M.cam.near=.12;M.cam.far=3500;M.cam.updateProjectionMatrix();M.cam.position.set(728,13.4,62);M.cam.lookAt(684,10.5,112);M.som(700,100,70);"
+  },
+  "hoja-lejos": {
+   "grupo": "hoja",
+   "que": "La ciudad india, desde la peña del boceto",
+   "js": "SO.o.visible=true;M.pon(334.7,-35.5,.67);M.cam.fov=23.5;M.cam.near=.12;M.cam.far=3500;M.cam.updateProjectionMatrix();M.cam.position.set(327.6,56.7,-38.6);M.cam.lookAt(556,4.0,137);M.nie(.12);M.som(565,140,165);"
+  },
+  "hoja-canal": {
+   "grupo": "hoja",
+   "que": "El canal",
+   "js": "SO.o.visible=false;M.cam.fov=55;M.cam.near=.12;M.cam.far=3500;M.cam.updateProjectionMatrix();M.cam.position.set(556.38,15.31,139.97);M.cam.lookAt(586.1,18.88,153.98);M.som(571.7,146.1,75);"
+  },
+  "hoja-ojo": {
+   "grupo": "hoja",
+   "que": "El muro del Ojo al amanecer",
+   "js": "SO.o.visible=true;M.pon(656.98,200.18,.5);M.cam.fov=45;M.cam.near=.12;M.cam.far=3500;M.cam.updateProjectionMatrix();M.cam.position.set(653.06,22.32,197.19);M.cam.lookAt(667.58,26.35,227.50);M.som(636,196,62);"
+  },
+  "hoja-elefantes": {
+   "grupo": "hoja",
+   "que": "La fuente de los elefantes",
+   "js": "M.cam.near=.12;M.cam.far=3500;SO.o.visible=false;M.cam.fov=40;M.cam.updateProjectionMatrix();M.cam.position.set(659.26,22.35,223.15);M.cam.lookAt(667.64,21.55,225.75);M.som(667.82,225.51,45);"
+  },
+  "hoja-salto": {
+   "grupo": "hoja",
+   "que": "El salto de agua",
+   "js": "SO.o.visible=false;M.cam.fov=50;M.cam.near=.12;M.cam.far=3500;M.cam.updateProjectionMatrix();M.cam.position.set(572.90,16.11,148.41);M.cam.lookAt(586.1,16.58,153.98);M.som(579.9,150.5,75);"
+  },
+  "puerta-lejos": {
+   "grupo": "torana",
+   "que": "La puerta de agua entera",
+   "js": "SO.o.visible=true;M.pon(1339.889,269.564,6.903687899906071);SO.o.position.y+=24.6-M.s.c.ys;SO.o.updateMatrixWorld(true);M.cam.fov=46;M.cam.near=.15;M.cam.far=3500;M.cam.updateProjectionMatrix();M.cam.position.set(1325.973,29.2,218.284);M.cam.lookAt(1334.28,40.2,277.74);"
+  },
+  "puerta-ojo": {
+   "grupo": "torana",
+   "que": "Cruzando el ojo de la puerta",
+   "js": "SO.o.visible=true;M.pon(1333.819,277.148,4.3036878999060715);SO.o.position.y+=53.82-M.s.c.ys;SO.o.updateMatrixWorld(true);M.cam.fov=46;M.cam.near=.15;M.cam.far=3500;M.cam.updateProjectionMatrix();M.cam.position.set(1316.035,57.2,275.479);M.cam.lookAt(1334.28,53.8,277.74);"
+  },
+  "puerta-arriba": {
+   "grupo": "torana",
+   "que": "Lo alto de la puerta",
+   "js": "SO.o.visible=true;M.pon(1335.081,276.735,3.223687899906071);SO.o.position.y+=62.1-M.s.c.ys;SO.o.updateMatrixWorld(true);M.cam.fov=50;M.cam.near=.15;M.cam.far=3500;M.cam.updateProjectionMatrix();M.cam.position.set(1336.704,64.4,281.176);M.cam.lookAt(1329.047,53.2,222.228);"
+  },
+  "mausoleo-lejos": {
+   "grupo": "mausoleo",
+   "que": "El mausoleo, con casas de prueba",
+   "js": "SO.o.visible=true;M.pon(1255.471,-263.727,1.5273353740028353);M.cam.fov=34;M.cam.near=.15;M.cam.far=3500;M.cam.updateProjectionMatrix();M.cam.position.set(1186.315,23.4,-268.357);M.cam.lookAt(1300.8,30.4,-262.6);"
+  },
+  "mausoleo-esquina": {
+   "grupo": "mausoleo",
+   "que": "La esquina caída del mausoleo",
+   "js": "SO.o.visible=true;M.pon(1296.336,-219.692,1.7273353740028354);M.cam.fov=58;M.cam.near=.15;M.cam.far=3500;M.cam.updateProjectionMatrix();M.cam.position.set(1292.013,12,-210.843);M.cam.lookAt(1304.657,24.4,-258.004);"
+  },
+  "mausoleo-arriba": {
+   "grupo": "mausoleo",
+   "que": "Junto al carro de piedra",
+   "js": "SO.o.visible=true;M.pon(1302.188,-261.023,-1.1126646259971649);SO.o.position.y+=50.96-M.s.c.ys;SO.o.updateMatrixWorld(true);M.cam.fov=50;M.cam.near=.15;M.cam.far=3500;M.cam.updateProjectionMatrix();M.cam.position.set(1308.66,54.2,-263.19);M.cam.lookAt(1257.302,39.4,-252.209);"
+  }
+ }
+}

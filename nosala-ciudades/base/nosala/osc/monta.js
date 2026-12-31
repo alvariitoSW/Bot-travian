@@ -1,0 +1,8 @@
+// Pone en la isla las piezas nuevas (bin/) con su piedra. ?nu=0 las quita
+import {lee} from './lee.js';import {V,F} from './piedra2.js';import * as Q from './puesto.js';import {PUESTAS} from './puestas.js';
+export async function monta({T,e,pinta,X}){const q=new URLSearchParams(location.search);if(q.get('nu')==='0')return;const hora=q.get('hora')||'manana',so=hora==='ocaso'?'y':'x';
+ const im=await createImageBitmap(await(await fetch('osc/hoja/rel.webp')).blob(),{colorSpaceConversion:'none',premultiplyAlpha:'none'}),tx=new T.Texture(im);tx.flipY=false;tx.wrapS=tx.wrapT=T.RepeatWrapping;tx.anisotropy=8;tx.generateMipmaps=true;tx.minFilter=T.LinearMipmapLinearFilter;tx.needsUpdate=true;
+ const M={},mat=(t,co)=>M[t+'_'+co]??=pinta({tRo:{value:X.roc_n},tRe:{value:tx},uCo:{value:new T.Vector3(...(co||[1,1,1]))}},'\n#define TIPO '+t+'\n'+V.replace('SOL_',so),'\n#define TIPO '+t+(hora==='noche'?'\n#define LUMBRE':'')+'\n'+F,{side:2});let tri=0;
+ for(const z of PUESTAS){let d;try{d=await lee(z.n)}catch(k){console.log('falta',z.n);continue}for(let i=0;i<d.R.length;i+=3)if(d.R[i+1]>7.4)d.R[i+2]=0;const n=d.P.length/3,P=new Float32Array(n*3),N=new Float32Array(n*3);for(let i=0;i<n;i++){P.set(z.en.p([d.P[i*3],d.P[i*3+1],d.P[i*3+2]]),i*3);N.set(z.en.n([d.N[i*3],d.N[i*3+1],d.N[i*3+2]]),i*3)}
+  const g=new T.BufferGeometry();for(const[k,a,s]of[['position',P,3],['normal',N,3],['qA',d.A,1],['qE',d.E,2],['qR',d.R,3]])g.setAttribute(k,new T.BufferAttribute(a,s));g.setIndex(new T.BufferAttribute(d.I,1));g.computeBoundingSphere();const o=new T.Mesh(g,mat(z.tipo||0,z.co));o.matrixAutoUpdate=false;e.add(o);tri+=d.I.length/3;console.log(z.n,d.I.length/3)}
+ window.E7tri=tri}

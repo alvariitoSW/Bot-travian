@@ -1,0 +1,5 @@
+Texturas de partida: Poly Haven (polyhaven.com), licencia CC0. Retocadas aquí (color, relieve, 1024 px) con hojas.py
+- castle_brick_02_red, rough_plaster_broken, brown_planks_09: Rob Tuytel
+- mud_cracked_dry_03: Dario Barresi (proceso) y Dimitrios Savva (foto)
+Piedra: hojas roc_n y osc/hoja/rel.webp, que ya eran del juego.
+Plantas (pla_c.webp): pintadas por cálculo en hojas.py. Toda la geometría: hecha por código (piezas.js, plantas.mjs, haz.mjs, campo.js).

@@ -1,0 +1,10 @@
+// Versión de lejos de cada módulo (a más de unos 45 m): node lejos.mjs → bin/i_ind_<n>_<k>_l.bin
+import fs from 'node:fs';import {MeshoptSimplifier as M} from '../../meshopt/simplifier.mjs';import {piezas} from './piezas.js';await M.ready;M.useExperimentalFeatures=true;
+const D=new URL('../../bin/',import.meta.url);let a=0,b=0;const Q=JSON.parse(fs.readFileSync('puesta.json')).piezas,C={};for(const o of Q)C[o.n]=(C[o.n]||0)+1;
+for(const f of fs.readdirSync(D).filter(f=>/^i_ind_.*_[mpwbh]\.bin$/.test(f))){const u=new Uint8Array(fs.readFileSync(new URL(f,D))).buffer,[c,t]=new Uint32Array(u,0,2);let o=8;const F=k=>{const r=new Float32Array(u,o,c*k);o+=c*k*4;return r},P=F(3),N=F(3),A=F(1),E=F(2),R=F(3),I=new Uint32Array(u,o,t),n=f.slice(6,-6),h=f.at(-5)==='h';let r;
+ if(h){/* plantas: uno de cada tres cartones, más grandes */if(t/3<400){continue}const v=/pipal|baniano|hiedra/.test(n);if(!v)continue;const m=[];for(let i=0;i<t;i+=6)if((i/6)%(n==='hiedra'?2:3)===0)m.push(...I.slice(i,i+6));r=new Uint32Array(m)}
+ else{const at=new Float32Array(c*4);for(let i=0;i<c;i++)at.set([N[i*3],N[i*3+1],N[i*3+2],A[i]],i*4);r=M.simplifyWithAttributes(I,P,3,at,4,[.12,.12,.12,.08],null,Math.max(60,Math.round(t/3*(/casa[BD]_w|casaC_w|casaG_w/.test(f)?.30:.14)))*3,/_w\./.test(f)?.02:.05,[])[0]}
+ const m=new Int32Array(c).fill(-1);let k=0;for(const i of r)if(m[i]<0)m[i]=k++;const g=(q,s)=>{const w=new Float32Array(k*s);m.forEach((v,i)=>{if(v>=0)for(let j=0;j<s;j++)w[v*s+j]=q[i*s+j]});return w},P2=g(P,3);
+ if(h)for(let q=0;q<k;q+=4){const ce=[0,1,2].map(j=>(P2[q*3+j]+P2[q*3+3+j]+P2[q*3+6+j]+P2[q*3+9+j])/4);for(let v=0;v<4;v++)for(let j=0;j<3;j++)P2[(q+v)*3+j]=ce[j]+(P2[(q+v)*3+j]-ce[j])*(n==='hiedra'?1.3:1.65)}
+ fs.writeFileSync(new URL(f.replace('.bin','_l.bin'),D),Buffer.concat([new Uint32Array([k,r.length]),P2,g(N,3),g(A,1),g(E,2),g(R,3),new Uint32Array(r.map(i=>m[i]))].map(a=>Buffer.from(a.buffer,a.byteOffset,a.byteLength))));const q=C[n]||0;a+=t/3*q;b+=r.length/3*q}
+console.log('todo de cerca',Math.round(a),'todo de lejos',Math.round(b));

@@ -1,0 +1,7 @@
+// node _rayo.mjs : qué hay en un píxel de la foto del Ojo
+import fs from 'node:fs';import * as THREE from './taller/npm/node_modules/three/build/three.module.js';
+const [fov,px,py,...v]=process.argv.slice(2).map(Number);const c=new THREE.PerspectiveCamera(fov,16/9,.1,900);c.position.set(v[0],v[1],v[2]);c.lookAt(v[3],v[4],v[5]);c.updateMatrixWorld();const d=new THREE.Vector3(px*2-1,1-py*2,.5).unproject(c).sub(c.position).normalize(),r=new THREE.Ray(c.position,d);
+const lee=n=>{const u=new Uint8Array(fs.readFileSync('../../bin/'+n+'.bin')).buffer,[a,t]=new Uint32Array(u,0,2);return{P:new Float32Array(u,8,a*3),I:new Uint32Array(u,8+a*48,t)}};
+const J=JSON.parse(fs.readFileSync('puesta.json')),H=[];const pr=(n,g,m)=>{let b=null;const A=[0,1,2].map(()=>new THREE.Vector3()),o=new THREE.Vector3();for(let i=0;i<g.I.length;i+=3){for(let k=0;k<3;k++){A[k].fromArray(g.P,g.I[i+k]*3);if(m)A[k].applyMatrix4(m)}if(r.intersectTriangle(A[0],A[1],A[2],false,o)){const s=o.distanceTo(c.position);if(!b||s<b[1])b=[n,s,o.toArray().map(q=>+q.toFixed(2))]}}if(b)H.push(b)};
+for(const[n]of J.medida)pr(n,lee(n));for(const o of J.piezas){if(Math.hypot(o.x-v[0],o.z-v[2])>+(process.env.R||45))continue;for(const k of'mpwb')if(J.hay.includes('i_ind_'+o.n+'_'+k))pr(o.n+'_'+k+' '+[o.x,o.y,o.z],lee('i_ind_'+o.n+'_'+k),new THREE.Matrix4().compose(new THREE.Vector3(o.x,o.y,o.z),new THREE.Quaternion().setFromEuler(new THREE.Euler(0,o.g||0,0)),new THREE.Vector3().setScalar(o.e||1)))}
+H.sort((a,b)=>a[1]-b[1]);console.log(px,py,H.slice(0,3).map(h=>h.join(' ')).join(' | '))

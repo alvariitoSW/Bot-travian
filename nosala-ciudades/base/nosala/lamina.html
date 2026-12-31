@@ -1,0 +1,17 @@
+<!doctype html><meta charset=utf-8><style>html,body{margin:0;background:#111;overflow:hidden}canvas{display:block;width:100vw;height:100vh}</style><canvas id=c></canvas>
+<script>addEventListener('error',e=>window.__f=String(e.message));addEventListener('unhandledrejection',e=>window.__f=String(e.reason&&e.reason.stack||e.reason))</script>
+<script type=importmap>{"imports":{"three":"/npm/node_modules/three/build/three.module.js"}}</script>
+<script type=module>import {crea} from './motor.js';import {loma} from './loma7.js';import {alt} from './terreno.js';import {caminante,camara} from './andar.js';import {banco} from './mov.js';import {bicho} from './fau/bicho.js';import {alza} from './osc/alza.js';
+const q=new URLSearchParams(location.search);if(!q.has('solo'))window.E5=(await import('./escena7.js')).monta;
+const lee=async f=>(await fetch('datos/'+f)).arrayBuffer();const M=window.M=await crea({canvas:document.getElementById('c'),lee,aa:true,ancho:innerWidth,alto:innerHeight,sitio:loma({calidad:+(q.get('c')||1),hora:q.get('hora')||'manana'})});M.alt=alt;
+window.lee=lee;const mv=JSON.parse(new TextDecoder().decode(await lee('mov.json'))),so=window.SO=M.soldado(),s=M.s=caminante(banco(mv,await lee('mov.bin'),M.D.ind.huesos),M.ob,{x:0,z:6,g:Math.PI+.1}),ca=M.ca=camara(M.cam);
+M.anda=(seg,ox=0,oz=0,corre=false,dt=1/30)=>{for(let t=0;t<seg;t+=dt){const k=1.4+6*M.racha(s.x,s.z);s.c.vie=[M.VIE[0]*k,M.VIE[1]*k];s.paso(dt,ox,oz,corre,-99)}so.viste(s.c,s.tela)};
+M.pon=(x,z,g=Math.PI)=>{s.pon(x,z,g);M.anda(.5)};
+M.sigue=(yaw,pit=.1,dist=3.9)=>{ca.li=false;ca.yaw=yaw;ca.pit=pit;ca.dist=ca.d=dist;for(let i=0;i<40;i++)ca.pon(1/30,s,-99,1.42)};
+// cámara en (x, z), a y metros del suelo, mirando a (a, b) a h metros del suelo de allí
+M.mira=(x,y,z,a,h,b,fov)=>{if(fov){M.cam.fov=fov;M.cam.updateProjectionMatrix()}M.cam.position.set(x,alt(x,z)+y,z);M.cam.lookAt(a,alt(a,b)+h,b)};
+M.foto=(t=5)=>{M.dibuja(t,so.o.position);M.dibuja(.05,so.o.position);const g=M.gl,px=new Uint8Array(4);g.readPixels(0,0,1,1,g.RGBA,g.UNSIGNED_BYTE,px);return{tri:M.r.info.render.triangles,ll:M.r.info.render.calls}};
+// animales: bi=nombre,x,z,giro,gesto;…  (giro 0: mira a +z)
+const BI=[];for(const w of (q.get('bi')||'').split(';').filter(Boolean)){const[n,x,z,g,cl,y]=w.split(','),b=await bicho(M,lee,n,{ancho:1.7,alto:2,pelaje:true,sombra:'plana'});b.clip=null;const Y=y?+y:Math.max(alt(+x,+z),alza(+x,+z));for(let t=0;t<.4+BI.length*.37;t+=1/30)b.pon(1/30,cl||'come',{x:+x,z:+z,y:Y,g:+g,v:0});b.pj?.cuida(b.o,0,0);BI.push(b)}
+if(q.has('fuego')){const{lumbre}=await import('./lumbre.js'),[x,z]=q.get('fuego').split(',').map(Number),l=lumbre(M);l.hoguera(x,z);const f=M.foto;let t=3;M.foto=n=>{l.pon(t+=.4,{rh:.25});return f(n)}}
+M.pon(335,-34,1);window.listo=1</script>

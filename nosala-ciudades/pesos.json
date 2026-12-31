@@ -1,0 +1,106 @@
+{
+ "puerta-lejos": {
+  "tri": 1654680,
+  "dibujos": 220
+ },
+ "puerta-ojo": {
+  "tri": 1240289,
+  "dibujos": 145
+ },
+ "puerta-arriba": {
+  "tri": 1821549,
+  "dibujos": 105
+ },
+ "hoja-puente": {
+  "tri": 1177919,
+  "dibujos": 217
+ },
+ "hoja-arrozales": {
+  "tri": 1363100,
+  "dibujos": 275
+ },
+ "hoja-lejos": {
+  "tri": 1332832,
+  "dibujos": 104
+ },
+ "hoja-canal": {
+  "tri": 1361915,
+  "dibujos": 322
+ },
+ "hoja-ojo": {
+  "tri": 977399,
+  "dibujos": 129
+ },
+ "hoja-elefantes": {
+  "tri": 771616,
+  "dibujos": 71
+ },
+ "hoja-salto": {
+  "tri": 1350419,
+  "dibujos": 274
+ },
+ "mausoleo-lejos": {
+  "tri": 1212157,
+  "dibujos": 188
+ },
+ "mausoleo-esquina": {
+  "tri": 1550983,
+  "dibujos": 290
+ },
+ "mausoleo-arriba": {
+  "tri": 1069639,
+  "dibujos": 109
+ },
+ "columna-lejos": {
+  "tri": 1963113,
+  "dibujos": 307
+ },
+ "columna-pie": {
+  "tri": 1509506,
+  "dibujos": 107
+ },
+ "columna-arriba": {
+  "tri": 1935690,
+  "dibujos": 155
+ },
+ "columna-subiendo": {
+  "tri": 1504462,
+  "dibujos": 142
+ },
+ "plaza": {
+  "tri": 1644474,
+  "dibujos": 422
+ },
+ "fuente": {
+  "tri": 1358615,
+  "dibujos": 448
+ },
+ "barrio": {
+  "tri": 1811256,
+  "dibujos": 443
+ },
+ "calle": {
+  "tri": 1838133,
+  "dibujos": 434
+ },
+ "olivar": {
+  "tri": 2004125,
+  "dibujos": 398
+ },
+ "vina": {
+  "tri": 1993567,
+  "dibujos": 418
+ },
+ "aire": {
+  "tri": 1570676,
+  "dibujos": 372
+ },
+ "pena": {
+  "tri": 1521698,
+  "dibujos": 110
+ },
+ "plaza-soldado": {
+  "tri": 1709509,
+  "dibujos": 418
+ }
+}

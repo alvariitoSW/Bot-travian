@@ -1,0 +1,31 @@
+import {monta as m7} from './osc/monta.js';import {monta as m5} from './escena5.js';import * as O from './obras.js';import * as L from './lleno.js';import * as AG from './agarres.js';import {ISLA5} from './sitio7.js';import * as C from './coloso.js';import * as V from './verde.js';import * as R from './ruinas.js';import * as I from './nosala-isla.js';import {PIEDRA_V,PIEDRA_F} from './piedra.js';
+// una raíz pegada a la piedra: se parte en trozos cortos y cada punto se arrima a la superficie
+const finas=K=>{const o=[];for(let r=0;r<2;r++){const q=[K[0]];for(let i=0;i<K.length-1;i++)q.push(...[.25,.75].map(t=>K[i].map((v,a)=>v+(K[i+1][a]-v)*t+(a===0?.22*Math.sin(v*2.1+i*1.7+t*3):0))));q.push(K[K.length-1]);K=q}for(let i=0;i<K.length-1;i++)for(let j=0;j<2;j++){let k=K[i].map((v,a)=>v+(K[i+1][a]-v)*j/2);for(let n=0;n<8;n++){const g=[0,1,2].map(a=>{const p=[...k],q=[...k];p[a]+=.3;q[a]-=.3;return C.piedra(p)-C.piedra(q)}),l=Math.hypot(...g)||1,e=C.piedra(k)-.10;k=k.map((v,a)=>v-g[a]/l*e*.8)}o.push(C.aMundo(k))}return o};
+export async function monta(A){m5(A);await m7(A);const{T,e,pinta,X,noche,mT,mH}=A,q=new URLSearchParams(location.search),cx=+(q.get('cx')??335),cz=+(q.get('cz')??-34),mt=pinta({tRo:{value:X.roc_n}},PIEDRA_V,PIEDRA_F(noche),{side:2});let tri=0;const at=(g,n,a,k)=>g.setAttribute(n,new T.Float32BufferAttribute(a,k));
+ const sube=(G,m=mt)=>{if(!G.I.length)return;if(m===mt){G.S??=[];while(G.S.length<G.P.length/3)G.S.push(1)}const g=new T.BufferGeometry();at(g,'position',G.P,3);at(g,'normal',G.N,3);at(g,'aU',G.U,4);if(G.S)at(g,'aLz',G.S,1);g.setIndex(G.I);g.computeBoundingSphere();const o=new T.Mesh(g,m);o.matrixAutoUpdate=false;e.add(o);tri+=G.I.length/3};
+ const verde=S=>{for(const[G,m]of[[S.L,mT],[S.H,mH]]){if(!G.I.length)continue;const g=new T.BufferGeometry();at(g,'position',G.P,3);at(g,'normal',G.N,3);at(g,'aC',G.C,4);if(G.O){at(g,'aO',G.O,3);at(g,'uv',G.UV,2)}g.setIndex(G.I);g.computeBoundingSphere();g.boundingSphere.radius+=3;const o=new T.Mesh(g,m);o.matrixAutoUpdate=false;e.add(o);tri+=G.I.length/3}};
+ const dS=Math.hypot(C.SENTADO.x-cx,C.SENTADO.z-cz),dC=Math.hypot(C.CABEZA.x-cx,C.CABEZA.z-cz);
+ const SO=ISLA5.astro[q.get('hora')||'manana'];
+ for(const[t,f,s,g,k]of[[null,C.piedra,C.SENTADO,p=>p,5],[null,C.cara,C.CABEZA,C.cabezaMundo,6]]){continue;t.S=C.sol(t,f,s,g,SO);const G=R.saco();G.S=[];C.pon(G,t,s,g,k);sube(G)}
+ const D=(x,z)=>Math.hypot(x-cx,z-cz),az=R.dado(515),y=I.crudo,OB=q.get('ob')!=='0';
+ // cantos de los agarres
+ if(0){const G=R.saco();AG.cantos(G,AG.agarres(),(S,a,b,c,x,y,z,g,r)=>R.trozo(S,a,b,c,x,y,z,g,r,5),az);sube(G)}
+ // ruinas
+ if(OB){const G=R.saco();for(const r of L.RUINAS){const d=D(r.x,r.z);if(d>330)continue;const f=d<45?1:d<120?1.8:3,g=-r.g;
+   if(r.t==='puerta'){const n=[-Math.sin(r.g),Math.cos(r.g)];for(const[s,h]of[[1,r.alto],[-1,r.alto*.52]]){const X=r.x+n[0]*3.5*s,Z=r.z+n[1]*3.5*s;O.pone(G,O.talla(O.jamba(h,s+r.x),[-2.5,2.5,-2.4,h+1.5,-2.5,2.5],.17*f),{x:X,y:y(X,Z),z:Z,g,u:2.1})}for(let i=0;i<9;i++){const X=r.x-n[0]*(2+az()*5)+(az()-.5)*6,Z=r.z-n[1]*(2+az()*5)+(az()-.5)*6;if(I.camino(X,Z)<1.4)continue;const k=.25+az()*.55;const s=az()*6;O.pone(G,O.talla(O.bloque(k,s),[-k*1.9,k*1.9,-k*1.3,k*1.7,-k*1.5,k*1.5],k*.16*f),{x:X,y:y(X,Z),z:Z,g:s,que:6})}}
+   if(r.t==='brazo')O.pone(G,O.talla(O.brazo,[-2.4,2.4,-1.6,2.8,-5.4,5.4],.2*f),{x:r.x,y:y(r.x,r.z)-.1,z:r.z,g:r.g,u:1.3});
+   if(r.t==='presa')O.pone(G,O.talla(O.presa(r.largo,r.alto),[-r.largo/2-.6,r.largo/2+.6,-2.4,r.alto+1,-1.6,5.8],.21*f),{x:r.x,y:y(r.x,r.z)-.2,z:r.z,g:Math.PI/2-r.g,u:2});
+   if(r.t==='atalaya')O.pone(G,O.talla(O.atalaya(r.alto,r.g),[-4.2,4.2,-2.4,r.alto+1.4,-4.2,4.2],.19*f),{x:r.x,y:y(r.x,r.z),z:r.z,g,u:2});
+   if(r.t==='tumbas')for(let i=0;i<r.num;i++){const a=i*2.4,b=r.r*Math.sqrt((i+.5)/r.num),X=r.x+Math.cos(a)*b,Z=r.z+Math.sin(a)*b;O.pone(G,O.talla(O.tumba(i),[-1.5,1.5,-.5,1.7,-1.6,1.6],.10*f),{x:X,y:y(X,Z)-.12,z:Z,g:Math.PI/2-Math.atan2(130-Z,566-X),que:6})}}
+  for(const p of L.RASTRO)if(D(p.x,p.z)<220)O.pone(G,O.talla(O.bloque(p.k,p.g),[-p.k*1.9,p.k*1.9,-p.k*1.3,p.k*1.7,-p.k*1.5,p.k*1.5],p.k*(D(p.x,p.z)<60?.16:.4)),{x:p.x,y:y(p.x,p.z),z:p.z,g:p.g,que:6});
+  for(const p of L.POSTES){const d=D(p.x,p.z);if(d>200)continue;O.pone(G,O.talla(O.poste(p.alto,p.s),[-.7,.7,-.9,p.alto+.5,-.55,.55],d<40?.075:.16),{x:p.x,y:y(p.x,p.z)-(p.cae&&Math.abs(p.cae)>.45?.0:.1),z:p.z,g:p.g+(p.cae?p.s:0),vuelca:p.cae?(Math.abs(p.cae)>.45?Math.sign(p.cae)*1.5:p.cae*.8):0,dy:p.cae&&Math.abs(p.cae)>.45?.22:0,que:6})}sube(G)}
+ // los toros
+ if(D(812,100)<420&&OB){const t=L.MONUMENTOS[2],G=R.saco(),p=D(t.x,t.z)<120?.36:.8;for(const[f,s,v]of[[O.toro,t,0],[O.cuernoRoto,t.caido,-1.62],[O.puntaCuerno,{x:t.caido.x+4,z:t.caido.z+2},-1.62]]){const pu=f===O.puntaCuerno;const m=O.talla(f,pu?O.CAJA_PU:O.CAJA_TO,pu?.16:p);m.S=O.sol(m,f,SO,Math.PI/2+(v?.22:0),v);G.S??=[];while(G.S.length<G.P.length/3)G.S.push(1);O.pone(G,m,{x:s.x,y:y(s.x,s.z)+(pu?0:v?1.7:-.6),z:s.z,g:Math.PI/2+(v?.22:0),vuelca:v,cae:v?-.085:0})}sube(G)}
+ // la escalera que baja
+ if(D(545,-236)<200&&OB){const G=R.saco(),m=O.talla(O.pozo,O.CAJA_PO,+(q.get('pp')||.3));m.S=O.sol(m,O.pozo,SO,0,0);G.S=[];O.pone(G,m,{x:545,y:13.1,z:-236,u:1.6});sube(G)}
+ // árboles e higueras
+ if(OB||location.search.includes('idea=')){const S=V.saco();for(const a of L.ARBOLES){{const u=349-420,v=-19-48,k=Math.max(0,Math.min(1.1,((a.x-420)*u+(a.z-48)*v)/(u*u+v*v)));if(Math.hypot(a.x-420-u*k,a.z-48-v*k)<17||Math.hypot(a.x-413,a.z-29)<14)continue}const d=D(a.x,a.z);if(d>360)continue;V.planta(S,a.t,a.x,y(a.x,a.z)+a.sobre,a.z,a.h,az,d<35?1:d<90?.45:.14)}
+  if(dS<220)for(const h of L.HIGUERAS){const p=C.aMundo(h.local);V.planta(S,'higuera',...p,h.h,az,dS<70?1:.4);}
+  {const I_=(await import('./osc/idea.js')).IDEA;if(I_){for(const a of I_.ARBOLES||[])V.planta(S,a.t,a.x,a.y??y(a.x,a.z),a.z,a.h,az,a.det??.8);for(const r of I_.RAICES||[])V.raiz(S,r.K,r.R,az,r.det??1);for(const c of I_.HIEDRAS||[])V.cuelga(S,c.K,c.R,az,c.det??1)}}
+  {const w=C.aMundo(C.cabezaMundo([-.6,8.3,-2.6]),{...C.CABEZA,y:y(C.CABEZA.x,C.CABEZA.z)-C.CABEZA.hunde+4.8});if(dC<200)V.planta(S,'higuera',w[0],w[1]-.3,w[2],3.4,az,dC<50?1:.4)}verde(S)}
+ A.mas?.({sube,verde,cx,cz});window.E6tri=tri;console.log('v6',tri)}

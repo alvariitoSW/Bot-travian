@@ -1,0 +1,3 @@
+// node j.mjs monumento "fov x,y,z a,b,c [soldado x,y,z,giro]" → js de cámara. Todo en local del monumento; y desde su pie. ~ delante de la y del soldado: al suelo
+import {aMundo,SITIO} from './sitio.js';const[k,q]=process.argv.slice(2),[f,p,m,s]=q.split(' '),W=t=>aMundo(k,t.split(',').map(Number)).map(v=>+v.toFixed(3));let o='SO.o.visible=false;';if(s){const[x,y,z,g]=s.split(','),su=y==='~',w=W([x,su?0:y,z].join(','));o=`SO.o.visible=true;M.pon(${w[0]},${w[2]},${(+g||0)+SITIO[k].g});`+(su?'':`SO.o.position.y+=${w[1]}-M.s.c.ys;SO.o.updateMatrixWorld(true);`)}
+console.log(`${o}M.cam.fov=${f};M.cam.near=.15;M.cam.far=3500;M.cam.updateProjectionMatrix();M.cam.position.set(${W(p)});M.cam.lookAt(${W(m)});`)

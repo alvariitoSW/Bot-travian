@@ -1,0 +1,5 @@
+// la malla de los arrozales → bin/i_ind_zcampo.bin (la llama haz.mjs)
+import fs from 'node:fs';import {MeshoptSimplifier as M} from '../../meshopt/simplifier.mjs';import {rejilla} from './campo.js';
+export const malla=async(meta=16000)=>{await M.ready;M.useExperimentalFeatures=true;const{P,N,A,R,I}=rejilla(),n=P.length/3,at=new Float32Array(n*4);for(let i=0;i<n;i++){at.set(N.subarray(i*3,i*3+3),i*4);at[i*4+3]=R[i*3+2]}
+ const[r,er]=M.simplifyWithAttributes(I,P,3,at,4,[.5,.5,.5,.25],null,meta*3,.01,[]),m=new Int32Array(n).fill(-1);let c=0;for(const i of r)if(m[i]<0)m[i]=c++;const g=(a,s)=>{const o=new Float32Array(c*s);m.forEach((v,i)=>{if(v>=0)for(let j=0;j<s;j++)o[v*s+j]=a[i*s+j]});return o};
+ fs.writeFileSync(new URL('../../bin/i_ind_zcampo.bin',import.meta.url),Buffer.concat([new Uint32Array([c,r.length]),g(P,3),g(N,3),g(A,1),new Float32Array(c*2).fill(1),g(R,3),new Uint32Array(r.map(i=>m[i]))].map(a=>Buffer.from(a.buffer,a.byteOffset,a.byteLength))));console.log('zcampo',I.length/3,'→',r.length/3,'error',er.toFixed(4));return[['i_ind_zcampo','b',false]]};
