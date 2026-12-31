@@ -1,5 +1,5 @@
 # Recibir un golpe, caer, rodar y ponerse de pie: hoja para el debate
-31/12/2026. Vídeo para Ale: `../2026-12-31-caer-y-levantarse-2/video.mp4`. Vosotros no veis vídeo: en `capturas/` hay tiras de 12 fotogramas con su segundo. `rodar-atras` = golpe de frente; `rodar-delante` = golpe por la espalda; `antes` = lo que Ale suspendió hoy.
+31/12/2026. Vídeo para el usuario: `../2026-12-31-caer-y-levantarse-2/video.mp4`. Vosotros no veis vídeo: en `capturas/` hay tiras de 12 fotogramas con su segundo. `rodar-atras` = golpe de frente; `rodar-delante` = golpe por la espalda; `antes` = lo que el usuario suspendió hoy.
 
 ## Cómo está hecho
 - **rodar-delante:** una sola persona grabada (CMU 128_10). Encima, el tronco se arquea con el golpe y la cabeza llega 4 centésimas después.
@@ -26,6 +26,6 @@ Dura menos de 2 segundos: es de noche y le persiguen. Al acabar, de pie y con el
 1. ¿Qué cambiaríais en los primeros 0,4 segundos del golpe de frente para que se vea que le han pegado? Decid parte, grados y segundo.
 2. ¿Qué parte tendría que llegar tarde y cuánto?
 3. ¿Dónde pondríais el dolor sin quitarle al jugador el mando más tiempo?
-4. ¿Qué seis mandos daríais a Ale para retocarlo en la sala de HERACLEA?
+4. ¿Qué seis mandos daríais al usuario para retocarlo en la sala de HERACLEA?
 
 Cinco cambios como mucho, en orden.

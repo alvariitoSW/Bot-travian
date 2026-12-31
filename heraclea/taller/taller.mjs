@@ -1,4 +1,4 @@
-// El taller de movimientos, servido. Cada movimiento es una sala: Ale lo ve, toca una parte del cuerpo, dice qué quiere y las tres IA le dan opciones que se ven en el acto.
+// El taller de movimientos, servido. Cada movimiento es una sala: El usuario lo ve, toca una parte del cuerpo, dice qué quiere y las tres IA le dan opciones que se ven en el acto.
 // Suelto: node taller.mjs <carpeta del visor> <carpeta de salas> [puerto]. Dentro de HERACLEA: import {taller} y se le pasa cada petición que empiece por /taller/, después de comprobar la sesión.
 import fs from 'node:fs'; import path from 'node:path'; import http from 'node:http'; import {fileURLToPath, pathToFileURL} from 'node:url';
 import {IAS, propone} from './opciones.mjs';
@@ -12,7 +12,7 @@ const dentro = (base, rel) => { const b = path.resolve(base), f = path.resolve(b
 const ESTADOS = ['pedida', 'haciéndose', 'para verla', 'aprobada', 'descartada'];
 
 const turno = d => { const n = lee(path.join(d, 'nota.json')); return n && {...n, digo: Object.fromEntries(IAS.map(i => [i, lee(path.join(d, `1-${i}.json`))?.digo]).filter(x => x[1])), fallos: Object.fromEntries(IAS.map(i => [i, texto(path.join(d, `fallo-${i}.txt`))]).filter(x => x[1])), salida: lee(path.join(d, 'opciones.json')), eleccion: lee(path.join(d, 'eleccion.json')), fase: texto(path.join(d, 'fase.txt')) || 'espera'} };
-/** Lo que Ale dijo en un chat: entrada/AAAAMMDD-HHMM.md, con sus palabras tal cual. */
+/** Lo que el usuario dijo en un chat: entrada/AAAAMMDD-HHMM.md, con sus palabras tal cual. */
 const deChats = s => { let L = []; try { L = fs.readdirSync(path.join(s, 'entrada')).filter(f => /^\d{8}-\d{4}.*\.md$/.test(f)) } catch {} return L.map(f => ({id: f.slice(0, 8) + f.slice(9, 13) + '00000', deChat: true, archivo: f, texto: texto(path.join(s, 'entrada', f)), fecha: `${f.slice(0, 4)}-${f.slice(4, 6)}-${f.slice(6, 8)}T${f.slice(9, 11)}:${f.slice(11, 13)}:00.000Z`})) };
 export function sala(raiz, id) {
   const s = path.join(raiz, id), f = lee(path.join(s, 'sala.json')); if (!f) return null;

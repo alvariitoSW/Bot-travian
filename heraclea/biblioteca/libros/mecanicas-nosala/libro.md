@@ -3,8 +3,8 @@
 ## Cómo usarla
 1. Mira antes qué hay: el documento de diseño y el código. Di cuáles de estas ideas ya están.
 2. Elige de una a tres. Nunca las veinte.
-3. Pasa cada propuesta por su columna «Fallo típico» y por lo que Ale ya decidió.
-4. Propón una con recomendación y di si cambia la dificultad. Lo que cambie el juego lo decide Ale.
+3. Pasa cada propuesta por su columna «Fallo típico» y por lo que el usuario ya decidió.
+4. Propón una con recomendación y di si cambia la dificultad. Lo que cambie el juego lo decide el usuario.
 5. Los números son un punto de partida. Se ajustan jugando.
 
 ## Las que más pegan

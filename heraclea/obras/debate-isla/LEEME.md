@@ -1,7 +1,7 @@
 # Qué poner en las zonas vacías de la isla (31/12/2026)
-**Lo que pide Ale:** «hay una parte del mapa vacía»; antes dijo que las partes vacías «hay que rellenarlas con cuevas, con estatuas, con fauna». Le gusta la isla y pide más ambición: dio un 3 a un poblado de casas bajas, grises y en fila, y aprobó los tres poblados monumentales.
+**Lo que pide el usuario:** «hay una parte del mapa vacía»; antes dijo que las partes vacías «hay que rellenarlas con cuevas, con estatuas, con fauna». Le gusta la isla y pide más ambición: dio un 3 a un poblado de casas bajas, grises y en fila, y aprobó los tres poblados monumentales.
 
-**El mapa:** `mapa-zonas-vacias.jpg`. Naranja, vacío. Azul, vacío a propósito. Verde, bosque y sendas ya hechos (no salían en el mapa que vio Ale). `a-pie-zona-1`, `-7` y `-10`: tres zonas vistas a pie.
+**El mapa:** `mapa-zonas-vacias.jpg`. Naranja, vacío. Azul, vacío a propósito. Verde, bosque y sendas ya hechos (no salían en el mapa que vio el usuario). `a-pie-zona-1`, `-7` y `-10`: tres zonas vistas a pie.
 
 La isla mide 1.012 m de sur a norte y 704 m de oeste a este; 46 hectáreas llanas o en cuesta suave. A pie se cruza en unos 8 minutos. Coordenadas: [norte, este], en metros.
 
@@ -19,7 +19,7 @@ La isla mide 1.012 m de sur a norte y 704 m de oeste a este; 46 hectáreas llana
 | 10 | Llano del norte | 800, −88 | 58 | 2 a 16 | un mojón, una barca boca abajo | el prado, a 111 m |
 | 11 | Punta de poniente | 715, −325 | 50 | 0 a 5 | gaviotas | el prado, a 94 m |
 
-Las más vacías: la 9, la 7 y la 10. Las que Ale tenía en pantalla al escribirlo: la 1, la 2 y lo que hay entre el pozo y la peña.
+Las más vacías: la 9, la 7 y la 10. Las que el usuario tenía en pantalla al escribirlo: la 1, la 2 y lo que hay entre el pozo y la peña.
 
 ## Lo que ya está pensado
 - Entre el pozo y la peña: tres rutas, una arboleda, un callejón de roca y una cabeza caída. Está construido; no hace falta añadir ahí.
