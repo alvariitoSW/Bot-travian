@@ -7,7 +7,7 @@ export async function orilla(X){const{M,E,so,lee,T:T_,op={}}=X,A=M.CALA,v=E.vuel
  const C=await dia({guia:1,M,lee,so,E,B:X.B,semilla:s0,desde:de,di:(t,ms)=>X.voz(t,ms),avisa:X.di,mas:[C=>faena(C,X)]}),s=C.s,D=despierta(M,s,C.cam,{so,cu:C.so,corto:!!(v||otra),mojado:!otra});let t=0,ts=0,vi=0,sal=0;const F=C.mas[0];await F.listo;// [obra]
  const foco=()=>C.so.o.position,B=C.bolsa,p=(k,a,b)=>X.pista('o_'+k,a,b);
  // hacia dónde sopla el viento cuando te paras: agua, comida, leña y yesca, y la rampa
- const falta=k=>!B.hay(k)&&!B.hay('haz')&&!B.hay('balsa')?C.cerca(q=>q===k):null,G=guia(M,so,{meta:()=>!E.bebio?A.cuenco:!E.comio?(B.lista.some(q=>COSAS[q.k]?.come)?null:C.cerca(k=>COSAS[k]?.come)||[A.charca.x,A.charca.z]):C.fuego.est==='nada'&&(falta('rama')||falta('yesca'))||A.salida});
+ const falta=k=>!B.hay(k)&&!B.hay('haz')&&!B.hay('balsa')?C.cerca(q=>q===k):null,G=guia(M,so,{cam:C.cam,meta:()=>!E.bebio?A.cuenco:!E.comio?(B.lista.some(q=>COSAS[q.k]?.come)?null:C.cerca(k=>COSAS[k]?.come)||[A.charca.x,A.charca.z]):C.fuego.est==='nada'&&(falta('rama')||falta('yesca'))||A.salida});
  // lo que se explica, una vez y cuando hace falta
  const pistas=()=>{const d=C.delante()?.k,f=C.fuego;
   if(C.manta.abierta){const q=C.manta.pista?.();/* [obra] */if(q)p('m_'+q[0],q[1],q[2]);else if(C.manta.est==='puesta'&&!C.manta.trabaja())B.lista.length?p('junta','Toca una cosa y luego otra: las coge para trabajarlas.','Pulsa una cosa y luego otra: las coge para trabajarlas.'):p('vacia','No llevas nada. Toca fuera para cerrar.','No llevas nada. B: cerrar.');return}
