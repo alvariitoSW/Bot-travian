@@ -14,12 +14,12 @@ export function oido(so,M,P,Q=null){const SR=24000,lz=so.R??=so.suma(ruidos(SR),
   coge:q=>{if(q.q==='arco')en('conchas',null);else if(q.q==='fuego'||q.q==='tea')en('tizon',null);else en('coge',null)},prende:()=>en('llamarada',null),apaga:q=>en('apaga',q),clava_tea:q=>{en('suelta',q,{vol:.6})},
   quema:q=>{en('llamarada',q,{vol:.8});en('dolor',cab(),{tono:1.12});susto=1},harto_fuego:()=>en('rugido',cab(),{tono:1.15,vol:.7}),saca:()=>en('madera',null),guarda:()=>en('madera',null,{tono:.85}),sienta:()=>de(.9,()=>en('suelta',null,{vol:.4})),
   fin:q=>{if(q.f==='mata'){en('rugido',cab(),{tono:.82});de(2.7,()=>en('mazazo',P.N.c,{vol:1.3,tono:.85}))}else if(q.f==='despena'){en('rugido',cab(),{tono:1.1});de(3.3,()=>{en('mazazo',{x:P.N.c.x,y:0,z:P.N.c.z},{tono:.7});en('agua',{x:P.N.c.x,y:0,z:P.N.c.z},{vol:4,tono:.5})})}else if(q.f==='muere')en('muere',null)}};
- let tuno=-9;
+ P.ola=()=>so.ola?.()||0;let tuno=-9;
  return{
   /** el trueno: llega de donde cayó el rayo, y cuanto más lejos, más bajo y más sordo */
   trueno(q){const p=M.cam.position,u=cl((q.d-420)/540),l=hypot(q.x-p.x,q.z-p.z)||1;so.pon('trueno',{x:p.x+(q.x-p.x)/l*60,y:p.y+30,z:p.z+(q.z-p.z)/l*60,vol:lp(1.25,.8,u),tono:lp(1.1,.86,u)})},
   tira(){if(mar){mar.lluvia(0,.4);mar.temporal(0,.4)}lz.grillos?.(0,.3)},
-  huella(x,z,v,agach,izq,tumba){{const N=P.N,C=N?.c,d=C&&C.hp>0?hypot(C.x-x,C.z-z):99,ra=tumba?RUIDO.tumba:agach?RUIDO.agach:v>4.2?RUIDO.esprinta:v>2.1?RUIDO.corre:RUIDO.anda;/* suben según lo cerca que está de oírlos: así se aprende qué suena y qué no */pie(x,z,{v,agach,tumba,izq,mojado:Q?.mojado||0,oye:ss(2.6,.9,d/ra)*(N?.fin?0:1)})}},
+  huella(x,z,v,agach,izq,tumba){{const N=P.N,C=N?.c,d=C&&C.hp>0?hypot(C.x-x,C.z-z):99,ra=tumba?RUIDO.tumba:agach?RUIDO.agach:v>4.2?RUIDO.esprinta:v>2.1?RUIDO.corre:RUIDO.anda;/* suben según lo cerca que está de oírlos: así se aprende qué suena y qué no */pie(x,z,{v,agach,tumba,izq,mojado:Q?.mojado||0,oye:ss(2.6,.9,d/(ra*(1-.8*(N?.tapa?.(x,z)||0))))*(N?.fin?0:1)})}},
   paso(ev,dt,cam){const N=P.N,C=N.c,J=N.j,f=ev.some(q=>q.t==='harto');if(f)tuno=N.t+1;for(const q of ev)A[q.t]?.(q);for(let i=luego.length;i--;)if((luego[i][0]-=dt)<=0)luego.splice(i,1)[0][1]();
    // el brazo corta el aire antes de llegar: es el aviso
    if(C.acto!==ac){ac=C.acto;ta=ac==='manotazo'?.62:ac==='machaca'?.85:0}if(ta&&C.at>ta){ta=0;en('zumba',{x:C.x+Math.sin(C.g)*2,y:alt(C.x,C.z)+2,z:C.z+Math.cos(C.g)*2},{tono:C.acto==='machaca'?.75:1})}

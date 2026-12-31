@@ -85,7 +85,7 @@ export async function sonido({ lee = async f => (await fetch('datos/' + f)).arra
   // ---------- oído y ambiente ----------
   function oyente(x, y, z, yaw) { const sx = Math.sin(yaw), cz = Math.cos(yaw), l = ctx.listener; L.x = x; L.y = y; L.z = z; L.sx = sx; L.cz = cz;
     if (l.positionX) { l.positionX.value = x; l.positionY.value = y; l.positionZ.value = z; l.forwardX.value = sx; l.forwardY.value = 0; l.forwardZ.value = cz } else { l.setPosition(x, y, z); l.setOrientation(sx, 0, cz, 0, 1, 0) } }
-  const A = { fuego: 0, mar: .5, viento: .2, nube: 0, tension: 0, alba: 0, dia: 0 }, TA = { fuego: .35, mar: .9, viento: 1.2, nube: 1.6, tension: 2, alba: 3, dia: 1.5 }; let ta = -1, tOla = 0, tOri = 1.5, tChi = 0, tGav = 3, raf = 0, rafO = .5, tRaf = 0, pf = [0, .3, 0], tPaj = 4, tBuh = 25, pro = null;
+  const A = { fuego: 0, mar: .5, viento: .2, nube: 0, tension: 0, alba: 0, dia: 0 }, TA = { fuego: .35, mar: .9, viento: 1.2, nube: 1.6, tension: 2, alba: 3, dia: 1.5 }; let ta = -1, tOla = 0, tOri = 1.5, tChi = 0, tGav = 3, raf = 0, rafO = .5, tRaf = 0, pf = [0, .3, 0], tPaj = 4, tBuh = 25, pro = null, tRompe = -99;
   function ambiente(o = {}) {
     const t = ctx.currentTime, dt = ta < 0 ? 9 : t - ta; if (!suena() || dt < .045) return; ta = t; // con 20 veces por segundo sobra
     for (const k in A) if (o[k] !== undefined) A[k] += (cl(o[k]) - A[k]) * (1 - Math.exp(-dt / TA[k])); const { fuego, mar, viento, nube, alba, dia } = A, ten = A.tension * (1 - dia); susto *= Math.exp(-dt / .7);
@@ -99,7 +99,7 @@ export async function sonido({ lee = async f => (await fetch('datos/' + f)).arra
     if (Math.abs(zm - (mI._z ?? 99)) + Math.abs(L.x - (mI._x ?? 99)) > 1.5) { mI._z = zm; mI._x = L.x; coloca(mI, L.x - 18, 0, zm); coloca(mD, L.x + 18, 0, zm) }
     const libre = () => cuenta('ola') < OLAS && cuenta('ola') + cuenta('chispa') < 4; // si no hay hueco, espera su turno
     // la ola rompe a compás con la música: se escoge antes y se suelta para que llegue justo. Sin música, cuando quiera
-    if (t > tOla && libre()) { pro ??= { b: elige('ola'), r: az(1.06, .84), t }; const c = mu?.compas?.(), l = c ? ((c.falta - (pro.b.t || 1.6) / pro.r) % c.dura + c.dura) % c.dura : 0; if (l < .09 || t - pro.t > 7) { tOla = t + lp(az(9.5, 6), az(6.5, 4), dia); echa('ola', 'ola', marG, { toma: pro.b, moja: .035, v: az(1.6, .8), tono: pro.r, corte: 2e4, pos: [L.x + az(26, -26), 0, zm, 1, 0, 0] }); pro = null } }
+    if (t > tOla && libre()) { pro ??= { b: elige('ola'), r: az(1.06, .84), t }; const c = mu?.compas?.(), l = c ? ((c.falta - (pro.b.t || 1.6) / pro.r) % c.dura + c.dura) % c.dura : 0; if (l < .09 || t - pro.t > 7) { tOla = t + lp(az(9.5, 6), az(6.5, 4), dia); tRompe = ctx.currentTime + (pro.b.t || 1.6) / pro.r; echa('ola', 'ola', marG, { toma: pro.b, moja: .035, v: az(1.6, .8) * (1 + 1.1 * (1 - dia) * sua(.14, .34, mar)) /* de noche, junto al acantilado, se tiene que oír: tapa tus pasos */, tono: pro.r, corte: 2e4, pos: [L.x + az(26, -26), 0, zm, 1, 0, 0] }); pro = null } }
     if (t > tOri && libre()) { tOri = t + az(5.5, 2.4); const v = sua(.5, 1, mar) * .9; if (v > .03) echa('orilla', 'ola', marG, { v: v * az(1.1, .5), tono: az(1.12, .85), corte: 2e4, pos: [L.x + az(8, -8), 0, zm - 8 * mz, 1, 0, 0] }) }
     // viento: rachas al azar por encima de la muestra
     if (t > tRaf) { tRaf = t + az(5, 1.6); rafO = az(1) } raf += (rafO - raf) * (1 - Math.exp(-dt / 1.3)); const w = cl(viento * .75 + nube * .6) * (1 - .35 * dia); va(vieG.gain, (.03 + .62 * w ** 1.25) * (.55 + .75 * raf), .25); va(vieF.frequency, 260 + 1500 * w * (.4 + .6 * raf) + 1300 * nube * raf, .3);
@@ -126,6 +126,8 @@ export async function sonido({ lee = async f => (await fetch('datos/' + f)).arra
     pausa() { if (fuera) return; sube(0, .06); clearTimeout(ap); ap = setTimeout(() => ctx.suspend(), 120) },
     calla(s = 1.5) { sube(0, s) }, // se vuelve a oír con sigue() o arranca()
     nivel(v) { vol.gain.setTargetAtTime(cl(v, 0, 1.5), ctx.currentTime, .03) },
+    /** 0..1: la ola que está rompiendo ahora mismo. Con eso tapa los pasos (ciego.js) */
+    ola() { const u = ctx.currentTime - tRompe; return sua(-.3, .15, u) * sua(3, 1.7, u) },
     voces: () => vivas.size, nombres: Object.keys(N) };
   return api
 }
