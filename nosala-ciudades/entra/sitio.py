@@ -1,6 +1,6 @@
 import json,struct,os
 from PIL import Image
-C='../base/nosala/osc/'
+C='../relevo/rama/nosala-ciudades/base/nosala/osc/'
 def lee(C,caja=None):
     b=open(C+'bin/i_grk.bin','rb').read();n=struct.unpack('<I',b[:4])[0];I=json.loads(b[4:4+n])['IDX'];L=json.load(open(C+'ideas/griego/puestas.json'))['L']
     return [[o[0],round(o[1],1),round(o[2],1),round(o[3],1),round(I[o[0]]['r']*o[5]*.8,1),i] for i,o in enumerate(L) if x0-30<o[1]<x0+l+30 and z0-30<o[3]<z0+l+30 and not o[0].startswith('vid_')]

@@ -1,0 +1,5 @@
+module.exports=async p=>{const w=m=>p.waitForTimeout(m),v=p.frames()[1],f=n=>p.screenshot({path:__dirname+'/s_'+n+'.jpg',type:'jpeg',quality:85}),m=d=>p.evaluate(d=>document.getElementById('v').contentWindow.postMessage(d,'*'),d);await v.waitForFunction('window.listo');
+await m({tipo:'taller-ver',movimiento:'monte-partido',camara:{nodo:5,yaw:2.68,pit:-.69,fo:1,version:'base'},x:481.24,y:11.66,z:31.29});await w(2500);await f(1);
+await m({tipo:'taller-ver',movimiento:'monte-partido',camara:{nodo:5,yaw:2.68,pit:-.69,fo:1,version:'ag2'},x:481.24,y:11.66,z:31.29});await w(2500);await f(2);
+await m({tipo:'taller-ver',movimiento:'monte-partido',camara:{nodo:1,yaw:3.37,pit:-.13,fo:1,version:'ag2'},x:464.67,y:11.11,z:21.3});await w(2500);await f(3);
+await v.tap('#ma');await w(500);await f(4);await m({tipo:'taller-senala'});await w(600);await p.touchscreen.tap(200,170);await w(2000);await f(5);console.log(await p.evaluate(()=>R.filter(r=>r.tipo==='taller-senal').map(r=>r.titulo+' / '+r.parte).join()))}
