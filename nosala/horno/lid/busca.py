@@ -11,9 +11,16 @@ def nota(n,o):
     c=e[-1,[0,2]]-P[-1,1,[0,2]];s('escudo lejos',(np.hypot(*c)-(1.2 if n=='muere_1' else .95))*3)
     m=P[:,[9,10,13,14],1];s('manos arriba',(m[int(1.9*30):].max()-.34)*8);s('brazo loco',(v[8:,[10,14]].max()-6.5)*.6);s('pie loco',(v[8:,[17,20]].max()-5.5)*.6);s('pie alto',(P[int(tr*30) if tr<3 else 0:,[17,20],1].max()-.36)*5)
     s('no para',(v[int(2.3*30):].max()-.10)*3);x=o['xi'];s('hierro lejos',(np.hypot(*(x[-1,[0,2]]-P[-1,1,[0,2]]))-1.1)*2);s('hierro alto',(x[-1,1]-.05)*10)
+    # el tronco es más ancho que las bolas con que choca: que el escudo no le entre por el costado
+    H=[];w=e[-1,:3];Rf=R[-1]
+    for j in (0,1,2,3):
+        for x_ in (-.15,-.08,0,.08,.15):
+            l=Rf.T@(P[-1,j]+D[-1,j]@np.array([x_,-.02,0])-w);rr=np.hypot(l[0],l[1]);zs=.02-.09*max(0,(rr-.318)/.076)**2 if rr<.394 else -.07
+            H.append(abs(l[2]-zs) if rr<=.394 else np.hypot(rr-.394,l[2]+.07))
+    s('atraviesa',(.085-min(H))*30)
     U=D[-1];fr=U[3]@[0,0,1];ca_=U[6]@[0,0,1]
     if n=='muere_1':s('postura',(.55-fr[2])*4);s('cara',(-.1-ca_[1])*4);s('cara2',(.45-ca_[2])*4);s('lado',(c[0]<.2)*2);s('mano dcha',(P[-1,14,1]-.22)*8)
-    if n=='muere_2':s('postura',(.88-fr[1])*8);s('rodilla',(.34-P[-1,16,1])*10);s('escudo izq',(.25-c[0])*4);s('cara',(.55-ca_[1])*3);s('piernas',(P[-1,19,1]-.25)*6);s('brazo',(P[-1,[9,10],1].max()-.28)*6)
+    if n=='muere_2':s('postura',(.88-fr[1])*8);s('rodilla',(.34-P[-1,16,1])*10);s('escudo izq',(.25-c[0])*4);s('cara',(.55-ca_[1])*3);s('piernas',(P[-1,19,1]-.25)*6);s('brazo',(P[-1,[9,10],1].max()-.28)*6);s('saluda',(P[int((tr+.45)*30):,13:15,1].max()-.42)*6)
     if n=='muere_3':s('postura',(fr[1]+.8)*8);s('escudo izq',(.35-c[0])*4);s('cara',(abs(ca_[1]+.4)-.5)*3)
     return sum(b for _,b in q),[(a,round(b,2)) for a,b in q if b>.02]
 if __name__=='__main__':
