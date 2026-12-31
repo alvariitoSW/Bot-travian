@@ -10,9 +10,9 @@ export async function noche(X,{tormenta=false}={}){const{M,so,E,di,voz,T:T_,vibr
  function plano(t){P.luce=t<3.4;const c=M.cam,A=P.N.arco,v=c.aspect<1;mp.copy(c.position);mq.copy(c.quaternion);
   if(t<DA){// primero el arco solo; al decir «Él también», la cámara se vuelve y ahí está
    const k=ss(2.5,4.3,t),g=t*.03,x=A.x+lp((v?-1.05:-.85)+g,1.9,k),z=A.z+lp((v?1.65:1.12)-g,3.1,k),y0=alt(A.x,A.z);c.position.set(x,max(alt(x,z)+.3,y0+lp(.72,1.0,k)),z);const w=lp(0,v?.95:.62,k);c.lookAt(lp(A.x,P.N.c.x,w),y0+lp(.78,2.35,k),lp(A.z,P.N.c.z,w));return}
-  const k=ss(.9,DB,t-DA),h=M.HOGUERA,x=h[0]+.05,z=h[1]-2.35,m=k*k*(3-2*k);c.position.set(x,alt(x,z)+.58,z);
+  const m=ss(.9,DB,t-DA),h=M.HOGUERA,x=h[0]+.05,z=h[1]-2.35;c.position.set(x,alt(x,z)+.58,z);
   // rodea el fuego en vez de cruzarlo
-  const a0=atan2(x-h[0],z-h[1]),r0=hypot(x-h[0],z-h[1]),r1=hypot(mp.x-h[0],mp.z-h[1]);let d=atan2(mp.x-h[0],mp.z-h[1])-a0;while(d>PI)d-=2*PI;while(d<-PI)d+=2*PI;const a=a0+d*m,r=lp(r0,r1,m)+.9*sin(m*PI),y=lp(c.position.y,mp.y,m)+.35*sin(m*PI),X_=h[0]+sin(a)*r,Z_=h[1]+cos(a)*r;c.position.set(X_,max(y,alt(X_,Z_)+.35),Z_);c.lookAt(P.s.x+.75*(1-m),P.s.y+.66,P.s.z-.3*(1-m));c.quaternion.slerp(mq,ss(.62,1,m))}
+  const a0=atan2(x-h[0],z-h[1]),r0=hypot(x-h[0],z-h[1]),r1=hypot(mp.x-h[0],mp.z-h[1]);let d=atan2(mp.x-h[0],mp.z-h[1])-a0;while(d>PI)d-=2*PI;while(d<-PI)d+=2*PI;const a=a0+d*m,r=lp(r0,r1,m)+.9*sin(m*PI),y=lp(c.position.y,mp.y,m)+.35*sin(m*PI),X_=h[0]+sin(a)*r,Z_=h[1]+cos(a)*r;c.position.set(X_,max(y,alt(X_,Z_)+.35),Z_);c.lookAt(P.s.x+.75*(1-m),P.s.y+.66,P.s.z-.3*(1-m));c.quaternion.slerp(mq,ss(.08,1,m))}
  // ---------- cada cosa se explica una vez, y cuando hace falta ----------
  const TOCA=T_('Toca','E');
  function pistas(dt,ev){tj+=dt;if(P.mapa){if(!P.leyo){P.leyo=1;di('')}return}P.leyo=0;const N=P.N,C=N.c,J=N.j,d=hypot(C.x-J.x,C.z-J.z),ag=P.s.agach,ech=!!P.s.T?.act;/* echado no se tira ni se saca la tablilla sin levantarse: no se le propone */

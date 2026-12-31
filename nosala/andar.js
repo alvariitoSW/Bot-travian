@@ -93,14 +93,17 @@ const an=a=>Math.atan2(Math.sin(a),Math.cos(a)),RATON=!!globalThis.matchMedia&&!
 const DEDO=new Set();if(globalThis.addEventListener&&globalThis.document){addEventListener('pointerdown',e=>{if(e.pointerType==='touch'&&e.clientX>=innerWidth*.44)DEDO.add(e.pointerId)},true);for(const n of['pointerup','pointercancel'])addEventListener(n,e=>DEDO.delete(e.pointerId),true)}
 // velocidad de giro para llegar a d sin pasarse: acelera, corre y frena
 const rampa=(w,d,top,ac,dt)=>{const v=Math.sign(d)*Math.min(top,Math.sqrt(1.6*ac*Math.abs(d)),Math.abs(d)/Math.max(dt,1e-3)),q=ac*dt*(Math.abs(v)<Math.abs(w)?1.6:1);return w+cl(v-w,-q,q)};
+/** Quien lleva la vista cuando la quiere llevar el juego: como un operador de cine, con arranque y frenada. c = {yaw,pit}.
+ *  c.lleva(yaw,pit|null,dt,{top,ac}), en cada cuadro → 1 al llegar, -1 si el jugador ha tocado la vista (y entonces manda él), 0 mientras va. c.toca = segundos desde que la tocó. c.mira(dt) lo cuenta; si la vista no está como se dejó, la ha movido él */
+export const operador=c=>{let vy=c.yaw,vp=c.pit;c.w=c.wp=0;c.toca??=9;c.deja=()=>{vy=c.yaw;vp=c.pit};
+ c.mira=(dt=0)=>{if(c.li!==false&&(Math.abs(c.yaw-vy)>1e-5||Math.abs(c.pit-vp)>1e-5)||DEDO.size){c.toca=0;c.w=c.wp=0}c.toca+=dt;c.deja()};
+ c.lleva=(yw,pt,dt,{top=1.8,ac=4}={})=>{c.mira();if(c.toca<=dt*1.01)return-1;const d=an(yw-c.yaw),e=pt==null?0:pt-c.pit;c.w=rampa(c.w,d,top,ac,dt);c.wp=rampa(c.wp,e,Math.min(top*.5,.9),ac*.5,dt);c.yaw+=c.w*dt;c.pit+=c.wp*dt;c.deja();c.va=true;return Math.abs(d)<.02&&Math.abs(c.w)<.08&&Math.abs(e)<.02?1:0};return c};
+/** Para ir a otra vista y volver: cuánto se ha ido ya, de 0 a 1. Quien llama le da arranque y frenada con ss(0,1,k). giro = lo que hay que girar, en radianes: cuanto más, más despacio, y nunca pasa de 120°/s */
+export const trasla=(k,si,giro,dt,min=.8)=>cl(k+(si?dt:-dt)/Math.max(min,1.5*giro/2.05));
 /** cam.cir = () => lo que estorba, [x,z,radio,alto] (sin alto, no se pasa por encima; un quinto número: es fino y la vista lo deja pasar) · cam.gig = () => [x,z,radio] del gigante, o null · cam.apunta = que no se mueva sola */
 export function camara(cam){const c={yaw:Math.PI,pit:.16,dist:3.7,d:3.7,x:0,y:0,z:0,li:false,/** grados que se abre ahora la imagen por la carrera; quien lleva el ángulo se los suma */ab:0,
-  /** ladeo de la vista que no tuerce el andar (dia.js) */lad:0,/** segundos desde que el jugador tocó la vista */toca:9,/** a cuánto gira sola, rad/s */w:0,wp:0,/** lo que sube para pasar por encima de algo */sube:0,alza:0,/** de 0 a 1: hay algo entre la cámara y él, y se abre (M.mando.hoyo) */hueco:0};
- let vy=c.yaw,vp=c.pit,lleva=false,rx=0,rz=0,fi=0,vs=0,vd=0,tS=9,ga=null,L=[],qu=0;
- // si la vista no está como la dejé, la ha movido él: desde ahí se cuenta
- const mira=()=>{if(c.li&&(Math.abs(c.yaw-vy)>1e-5||Math.abs(c.pit-vp)>1e-5)||DEDO.size){c.toca=0;c.w=c.wp=0}vy=c.yaw;vp=c.pit};
- /** Cuando el juego quiere enseñar algo: gira como un operador de cine, sin pasar de top. Llámese en cada cuadro, antes de pon. Devuelve 1 al llegar, -1 si el jugador ha tocado la vista (y entonces manda él), 0 mientras va */
- c.lleva=(yw,pt,dt,{top=2.1,ac=4.5}={})=>{mira();if(!c.toca)return-1;const d=an(yw-c.yaw),e=pt==null?0:pt-c.pit;c.w=rampa(c.w,d,top,ac,dt);c.wp=rampa(c.wp,e,Math.min(top*.5,.9),ac*.5,dt);c.yaw+=c.w*dt;c.pit+=c.wp*dt;vy=c.yaw;vp=c.pit;lleva=true;return Math.abs(d)<.02&&Math.abs(c.w)<.08&&Math.abs(e)<.02?1:0};
+  /** ladeo de la vista que no tuerce el andar (dia.js) */lad:0,/** lo que sube para pasar por encima de algo */sube:0,alza:0,/** de 0 a 1: hay algo entre la cámara y él, y se abre (M.mando.hoyo) */hueco:0};
+ operador(c);let rx=0,rz=0,fi=0,vs=0,vd=0,Dl=3.7,fr=1,tS=9,ga=null,L=[],qu=0;
  // hasta dónde llega la vista, de él a la cámara, sin tropezar: 1 si llega del todo. qu = con qué: 1 algo bajo, 2 algo alto, 3 el suelo
  const largo=(x,z,yw,pt,DI,la,r,todo)=>{const cp=Math.cos(pt)*DI,X=-Math.sin(yw)*cp-Math.cos(yw)*la,Z=-Math.cos(yw)*cp+Math.sin(yw)*la,Y=Math.sin(pt)*DI,a=X*X+Z*Z;let m=1;qu=0;
   for(const o of L){const p=x-o[0],q=z-o[1],R=o[2]+r,b=p*X+q*Z,e=p*p+q*q-R*R,D=b*b-a*e;if(D<=0||b>=0)continue;const k=Math.sqrt(D),t1=(-b+k)/a;let t=Math.max(0,(-b-k)/a);if(t>=m||o[4]&&!todo&&t1<1)continue;const bajo=o[3]&&o[3]<3;if(bajo){const to=o.y+o[3]+.14-c.y;if(Y*t>to){if(Y*Math.min(1,t1)>=to)continue;t=Math.max(t,to/Y)}}if(t<m){m=t;qu=bajo?1:2}}if(todo)return m;
@@ -110,23 +113,23 @@ export function camara(cam){const c={yaw:Math.PI,pit:.16,dist:3.7,d:3.7,x:0,y:0,
  c.pon=(dt,s,niv,al=1.62)=>{const v=s.v||0,M=s.marcha||MARCHA,nuevo=!c.li;
   {/* correr se nota: la imagen se abre y la cámara baja, así que el suelo pasa más deprisa. Entra rápido y se va despacio */let a=VISTA.corre*ss(M.corro,M.corre*.9,v)+(VISTA.esprinta-VISTA.corre)*ss(M.corre*1.05,M.esprinta*.93,v);if(QUIETA)a=0;c.ab=lp(c.ab,a,1-Math.exp(-dt*(a>c.ab?7:3.5)))}
   const de=c.ab/VISTA.esprinta,sx=s.x,sy=s.y+al-VISTA.suelo*de,sz=s.z,k=1-Math.exp(-dt*14),ky=1-Math.exp(-dt*7);if(nuevo){c.x=sx;c.y=sy;c.z=sz;c.w=c.wp=vs=vd=0;tS=9}c.x=lp(c.x,sx,k);c.z=lp(c.z,sz,k);c.y=lp(c.y,sy,ky);
-  mira();c.li=true;c.toca+=dt;
+  c.mira(dt);c.li=true;
   // ---- se pone detrás sola, y la inclinación vuelve a la de andar ----
   {const g=s.g||0,kr=1-Math.exp(-dt/.45),anda=(s.pide??v>.5)&&v>.35;if(v<.35||nuevo){rx=Math.sin(g);rz=Math.cos(g)}else{/* el rumbo, por su media: en zigzag la vista no va y viene */rx+=(Math.sin(g)-rx)*kr;rz+=(Math.cos(g)-rz)*kr}
    const dg=ga===null?0:an(g-ga);ga=g;
-   if(!lleva){const si=anda&&!c.apunta&&c.toca>(RATON?VISTA.raton:VISTA.espera),d=an(Math.atan2(rx,rz)-c.yaw),D=Math.abs(d);let q=0,e=0;
+   if(!c.va){const si=anda&&s.encara==null&&!c.apunta&&c.toca>(RATON?VISTA.raton:VISTA.espera),d=an(Math.atan2(rx,rz)-c.yaw),D=Math.abs(d);let q=0,e=0;
     if(si){q=lp(VISTA.gira,VISTA.giraC,ss(1.8,4.2,v))*Math.min(1,D/.6)*ss(.02,.22,D)*lp(1,.55,ss(2.2,2.8,D))*ss(.5,.9,Math.hypot(rx,rz))*(RATON?.5:1);/* si el rumbo gira con la vista es que el pulgar está quieto: se abre el corro */fi+=((Math.abs(c.w)>.1&&dg*c.w>0?Math.min(1,dg/(c.w*dt)):0)-fi)*(1-Math.exp(-dt/.8));q*=1-.5*fi;/* de frente, sigue por donde iba */q*=D>2.4&&Math.abs(c.w)>.05?Math.sign(c.w):Math.sign(d);
      if(c.toca>1.2){const p=c.pit>.26?.26-c.pit:c.pit<.04?.04-c.pit:0;e=cl(p*.9,-.17,.17)*(RATON?.5:1)}}else fi=0;
-    c.w+=cl(q-c.w,-dt*3,dt*2.2);c.wp+=cl(e-c.wp,-dt*.6,dt*.6);if(!si&&Math.abs(c.w)<.002)c.w=0;c.yaw+=c.w*dt;c.pit+=c.wp*dt}lleva=false;vy=c.yaw;vp=c.pit}
+    c.w+=cl(q-c.w,-dt*3,dt*2.2);c.wp+=cl(e-c.wp,-dt*.6,dt*.6);if(!si&&Math.abs(c.w)<.002)c.w=0;c.yaw+=c.w*dt;c.pit+=c.wp*dt}c.va=false;c.deja()}
   // ---- lo que hay detrás ----
-  const DI=c.dist*(1+.04*de),la=c.hom??.42;L.length=0;for(const o of c.cir?.()||[]){if(!o[3]&&o[2]<.22)continue;/* un palo no mueve la cámara */const q=DI+o[2]+1.6;if((o[0]-c.x)**2+(o[1]-c.z)**2<q*q){if(o[3])o.y??=alt(o[0],o[1]);L.push(o)}}
+  const DQ=c.dist*(1+.04*de),la=c.hom??.42,DI=Dl=nuevo?DQ:lp(Dl,DQ,1-Math.exp(-dt*(DQ<Dl?6:3)));/* lo que estorba, aparte: va por su muelle */L.length=0;for(const o of c.cir?.()||[]){if(!o[3]&&o[2]<.22)continue;/* un palo no mueve la cámara */const q=DI+o[2]+1.6;if((o[0]-c.x)**2+(o[1]-c.z)**2<q*q){if(o[3])o.y??=alt(o[0],o[1]);L.push(o)}}
   // pasa por encima de lo bajo, y empieza a subir antes de llegar
   {const u=v*.35/(Math.hypot(rx,rz)||1),e=Math.max(sube(c.x,c.z,DI,la),v>.4?sube(c.x+rx*u,c.z+rz*u,DI,la):0);if(nuevo)c.sube=c.sb=e;else{if(e>=c.sb-.01){c.sb=e;tS=0}else if((tS+=dt)>.4)c.sb=e;const w=c.sb>c.sube?5.5:2.4;vs+=(w*w*(c.sb-c.sube)-2*w*vs)*dt;c.sube+=vs*dt}}
   const yw=c.yaw+c.lad,pt=c.pit+.16*c.lad+c.sube,cp=Math.cos(pt),dx=-Math.sin(yw)*cp,dy=Math.sin(pt),dz=-Math.cos(yw)*cp;let D=DI*largo(c.x,c.z,yw,pt,DI,la,.2),gi=0;if(D<DI)D=Math.max(1.6,D-.04);/* encerrado de verdad: más cerca no se ve nada; lo que quede en medio se abre a su alrededor */
   // el gigante: la cámara no se mete en la nuca, sube por encima del hombro
   {const G=c.gig?.();if(G){const l=L;L=[G];const m=DI*largo(c.x,c.z,yw,pt,DI,la,0);L=l;if(qu===2&&m<D){D=Math.max(1.6,m-.1);gi=1}}}c.alza=lp(c.alza,gi*.6,1-Math.exp(-dt*5));
   // se acerca sin tirón y se aleja con calma
-  D=Math.min(D,DI);if(nuevo){c.d=D;vd=0}else{const w=D<c.d?VISTA.acerca:VISTA.aleja;vd+=(w*w*(D-c.d)-2*w*vd)*dt;c.d+=vd*dt}
+  {const f=Math.min(1,D/DI);if(nuevo){fr=f;vd=0}else{const w=f<fr?VISTA.acerca:VISTA.aleja;vd+=(w*w*(f-fr)-2*w*vd)*dt;fr+=vd*dt}c.d=fr*DI}
   {const h=largo(c.x,c.z,yw,pt,c.d,la*Math.min(1.2,c.d/DI),.15,true)<.995?1:0;c.hueco=nuevo?h:lp(c.hueco,h,1-Math.exp(-dt*9))}
   // él queda siempre en el mismo lado de la imagen: el hombro se encoge con la distancia
   const lh=la*Math.min(1.2,c.d/DI),lx=lh*Math.cos(yw),lz=-lh*Math.sin(yw),px=c.x+dx*c.d-lx,pz=c.z+dz*c.d-lz,py=Math.max(c.y+dy*c.d+c.alza,alt(px,pz)+.3,niv+.3);cam.position.set(px,py,pz);cam.lookAt(c.x-lx-dx*6,c.y-dy*6-c.alza*1.2,c.z-lz-dz*6)};return c}
