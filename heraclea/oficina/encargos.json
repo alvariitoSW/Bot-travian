@@ -1,5 +1,5 @@
 {
- "puesto_al_dia": "2026-12-31T18:50:00Z",
+ "puesto_al_dia": "2026-12-31T19:20:00.000Z",
  "ias": {
   "antigravity": "Está con el sol y el mar de la ciudad. Después, la noche de la lucha y otra vuelta al barco.",
   "codex": "Mira su lista cada hora y sigue sola. No hay que decirle nada."
@@ -242,6 +242,11 @@
   }
  ],
  "cambios": [
+  {
+   "quien": "Claude",
+   "cuando": "2026-12-31T19:20:00.000Z",
+   "texto": "Ya puedes marcar varios fallos y enviarlos juntos, adjuntar un ejemplo y comparar antes y ahora."
+  },
   {
    "quien": "Claude",
    "cuando": "2026-12-31T18:50:00Z",

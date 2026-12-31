@@ -38,3 +38,9 @@ Una frase y tres botones: «Me gusta», «Cambiar» y «Quién lo hace»; el res
 
 ## El tablón «Encargos» (`encargos.js`)
 Qué tiene cada IA, cómo va, y lo último que ha cambiado en El taller. Los datos, en `encargos.json` (público: sin palabras del usuario). Si la página tiene base de datos, manda el documento `tablero/encargos`, que se cambia sin volver a poner la página. Estados: `cola` (con `turno`), `hace`, `entregado`, `puesto`, `vuelta`, `nota`, `frase`.
+
+## Varios fallos, ejemplo y comparar
+- `mesa.js`: «Otro fallo» guarda lo marcado y sigue; sale un solo pedido con `fallos:[{texto,senal,foto,cambio}]` (seis como mucho). «Ejemplo» adjunta una foto o un vídeo: del vídeo se guardan ocho fotos, en `ejemplo`. Nunca pasa al repositorio.
+- `compara.js`: si el pedido tiene `camino.ver` (un archivo de `obras/`), su tablilla enseña lo que señaló al lado de lo nuevo. En el paso 5 pide «Así», «Casi» o «No, como estaba». Lo que no vale vuelve al paso 1 con lo que falta en `camino.vueltas`.
+- Al entregar: `camino.segs` dice en qué segundo del vídeo nuevo está cada fallo; `camino.antes`, el archivo de antes si no había foto.
+- Prueba: `node prueba/varios.cjs <carpeta> [fotos]`.
