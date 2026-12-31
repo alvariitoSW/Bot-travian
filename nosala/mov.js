@@ -1,6 +1,6 @@
 // Elige el movimiento: busca, entre miles de cuadros de actores de verdad, el que mejor sigue desde donde está el cuerpo
 // hacia donde quiere ir el jugador («motion matching»), y cambia de uno a otro sin salto (inercia). No dibuja nada.
-import {NJ,J,PA,esqueleto,qmul,qinv,qnor,qrot,qeje,qde,slerp} from './cuerpo.js';
+import {NJ,J,PA,esqueleto,qmul,qinv,qnor,qrot,qeje,qde,slerp,escapula} from './cuerpo.js';
 export const CANSA={k:2,t0:1.2,t1:3,olvida:12};const FPS=30,NF=27,TR=[10,20,30],PARADO=t=>t==='q'||t==='k',cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));export const ang=a=>{a=(a+Math.PI)%(2*Math.PI);return a<0?a+Math.PI:a-Math.PI};
 // a qué articulación pasa cada una en el espejo
 const ESP=[0,1,2,3,4,5,6,11,12,13,14,7,8,9,10,18,19,20,15,16,17];
@@ -150,7 +150,7 @@ export function cuerpo(B,{x=0,z=0,g=0,alt=()=>0,vida=.12}={}){const E=B.E,L=new 
  /** retoca(L): retoques de los giros locales antes de colocar el cuerpo. aparta = las manos no se meten en las piernas. pisada(x,z,rumbo,izquierdo) */
  s.asienta=(dt,{retoca=null,pisada=null,fijo=true,aparta=0}={})=>{const y0=alt(s.x,s.z);s.ys+=(y0-s.ys)*(1-Math.exp(-dt*12));s.y=s.ys;const co=Math.cos(s.g),si=Math.sin(s.g);Yq[1]=Math.sin(s.g/2);Yq[3]=Math.cos(s.g/2);
   // la cadera y las piernas como las llevaba el actor, antes de los retoques
-  qmul(D0,0,Yq,0,L,0);const ox0=s.ox*co+s.oz*si,oy0=s.oy,oz0=-s.ox*si+s.oz*co;for(let i=0;i<24;i++)PL[i]=L[60+i];ladea(dt);sobre(dt);if(retoca)retoca(L,s);
+  qmul(D0,0,Yq,0,L,0);const ox0=s.ox*co+s.oz*si,oy0=s.oy,oz0=-s.ox*si+s.oz*co;for(let i=0;i<24;i++)PL[i]=L[60+i];ladea(dt);sobre(dt);if(retoca)retoca(L,s);if(s.hombro!==0)escapula(E.C,L,s.hombro);
   const gu=L.slice(0,4);qmul(L,0,Yq,0,L,0);const hx=s.ox*co+s.oz*si,hz=-s.ox*si+s.oz*co;E.fk(L,hx,s.oy,hz,G,X);for(let c=0;c<4;c++)L[c]=gu[c];
   // hacia dónde dobla cada rodilla, visto desde la pierna del actor: así, aunque el pie acabe en otro sitio, nunca dobla al revés
   for(const p of PI){const u=p.u*3,r=p.r*3,f=p.f*3,n=nor([X[f]-X[u],X[f+1]-X[u+1],X[f+2]-X[u+2]]),a=[X[r]-X[u],X[r+1]-X[u+1],X[r+2]-X[u+2]],k=a[0]*n[0]+a[1]*n[1]+a[2]*n[2],o=[a[0]-n[0]*k,a[1]-n[1]*k,a[2]-n[2]*k],l=Math.hypot(...o),w=cl((l-.012)/.03);qrot(w3,0,G,p.u*4,0,0,1);const q=w3[0]*n[0]+w3[1]*n[1]+w3[2]*n[2];for(let c=0;c<3;c++)o[c]=o[c]/(l||1)*w+(w3[c]-n[c]*q)*(1-w);p.n=n;p.o=nor(o)}
