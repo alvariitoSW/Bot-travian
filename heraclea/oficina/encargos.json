@@ -24,21 +24,21 @@
    "foto": "l-guardia.jpg"
   },
   {
+   "id": "antigravity-014",
+   "ia": "antigravity",
+   "titulo": "Sol y mar de verdad en la ciudad",
+   "estado": "cola",
+   "turno": 2,
+   "va": "Un mar que se mueve y brilla, sol de tarde con sombras, y el barco del muelle mejor hecho.",
+   "cuando": "2026-12-31T17:45:00Z"
+  },
+  {
    "id": "antigravity-009",
    "ia": "antigravity",
    "titulo": "La playa de noche de esa pelea",
    "estado": "cola",
    "va": "De espaldas a la luna no se ve nada. Que se vean siempre las manos y la hoja.",
-   "turno": 2
-  },
-  {
-   "id": "antigravity-014",
-   "ia": "antigravity",
-   "titulo": "Sol y mar de verdad en la ciudad",
-   "estado": "cola",
-   "turno": 3,
-   "va": "Un mar que se mueve y brilla, sol de tarde con sombras, y el barco del muelle mejor hecho.",
-   "cuando": "2026-12-31T17:45:00Z"
+   "turno": 3
   },
   {
    "id": "antigravity-013",
