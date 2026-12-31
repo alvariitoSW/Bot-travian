@@ -8,6 +8,7 @@ export const VIDAS=3,FLECHAS=5,AGUANTE=7,AIRE=8,TEA=80;
 export const MIEDO={hoguera:8,mano:6.4,suelo:6};
 /** alcance en metros de cada ruido, sin viento */
 /** segundos que dura el surco de quien se arrastra por lo claro */export const RASTRO=30;
+export const OLAS=.55,OLA_CERCA=10,OLA_LEJOS=26;
 /** hasta dónde se oye un paso, en metros. pedido: a qué paso le lleva el pulgar (null, el teclado: el de su marcha de siempre). Más deprisa suena más, también agachado */
 export const ruidoPaso=(v,agach,tumba,pedido=null)=>{const R=RUIDO,p=pedido;if(tumba)return R.tumba;if(agach)return p===null?R.agach:R.agach*(p/MARCHA.agacha)**1.6;if(v>MARCHA.esprinto)return R.esprinta;return v>MARCHA.corro?p===null?R.corre:R.corre*(max(p,MARCHA.corro)/MARCHA.corre)**.73:p===null?R.anda:R.anda*(min(p,1.8)/MARCHA.anda)**1.3};
 export const RUIDO={tumba:2.5,agach:5,anda:14,corre:30,esprinta:48,jadeo:10,piedra:24,roca:22,clava:20,cuerda:16,conchas:17,voz:38,silbo:36,grito:26,crepita:8};
@@ -19,7 +20,7 @@ const VEL={anda:1.3,tantea:.78,furia:5.5,huye:2.3,escapa:3.3},VID=7,ALC=3.7,BR=2
 /** cielo (solo si hay tormenta): tapa() 0..1 lo que no se oye por la lluvia y el trueno · agua(x,z) 0..1 cuánto llueve ahí · trueno() segundos que lleva sonando, o −1.
  *  Con agua, la hierba mojada calla y el camino chapotea; el fuego encoge y la antorcha dura poco; y él, cuando truena, levanta la cara hacia el mar: es su padre */
 /** mundo: alt, borde(x,z) metros hasta el acantilado, camino(x,z), mata(x,z) −1..1, racha(x,z) 0..1, CIR [[x,z,r]], ARB, CUR */
-export function ciego({mundo:W,semilla=1,dureza=1,ini=[4,14],arco=null,hoguera=null,aguante:AGU=AGUANTE,aire:AIR=AIRE,cielo:Q=null}={}){
+export function ciego({mundo:W,semilla=1,dureza=1,ini=[4,14],arco=null,hoguera=null,aguante:AGU=AGUANTE,aire:AIR=AIRE,cielo:Q=null,ola=null}={}){
  let s_=(semilla*2654435761)>>>0||1;const az=()=>{s_^=s_<<13;s_>>>=0;s_^=s_>>>17;s_^=s_<<5;s_>>>=0;return s_/4294967296},en=(a,b)=>a+(b-a)*az();
  const[AX,AZ]=W.ARB,PA_=W.pasto||(()=>0),MA=W.manchas?.length?W.manchas:null;
  const N={AIR,t:0,fin:null,suc:[],ondas:[],vola:[],puestas:[],tension:0,
@@ -40,9 +41,11 @@ export function ciego({mundo:W,semilla=1,dureza=1,ini=[4,14],arco=null,hoguera=n
  /** fuerza del frente en un punto, 0..1: entra de golpe y se va despacio */
  N.frente=(x,z)=>{const u=V.s-(x*W.VIE[0]+z*W.VIE[1]);return V.f*ss(-7,3,u)*ss(58,34,u)};
  const racha=Q?(x,z)=>max(N.frente(x,z),Q.tapa()):W.racha||N.frente,llueve=(x,z)=>Q?Q.agua(x,z):0;let tru=-1;N.racha=racha;
+ /** A PRUEBA: la ola que rompe tapa lo que suena cerca del acantilado. ola() 0..1 es la que se oye en ese momento (sonido.js). Para quitarlo, OLAS=0 */
+ N.ola=(x,z)=>ola&&OLAS?OLAS*ola()*ss(OLA_LEJOS,OLA_CERCA,W.borde(x,z)):0;N.tapa=(x,z)=>max(racha(x,z),N.ola(x,z));
  // ---- ruido ----
  /** algo suena en (x,z) y llega a R metros. mio=false: lo ha hecho él y no se engaña a sí mismo */
- const suena=N.suena=(x,z,R,tipo,o={})=>{const r=racha(x,z),A=R*(1-.80*r);N.ondas.push({x,z,R:A,t:N.t,tipo});di('onda',{x,z,R:A,tipo});if(C.hp<=0||N.fin==='despena')return 0;
+ const suena=N.suena=(x,z,R,tipo,o={})=>{const r=N.tapa(x,z),A=R*(1-.80*r);N.ondas.push({x,z,R:A,t:N.t,tipo});di('onda',{x,z,R:A,tipo});if(C.hp<=0||N.fin==='despena')return 0;
   const d=dist(C,{x,z}),oido=(C.acto==='oye'&&C.at>.5||C.acto==='pregunta'&&C.at>1.4?1.75:C.hum==='furia'?.8:C.v>.9?.85:1)*(1-.45*racha(C.x,C.z))*(C.sordo>0?.35:1)*dureza,L=A*oido;if(d>L)return 0;
   const k=1-d/L,err=(tipo==='voz'?.03:.05+.13*(1-k))*d,a=en(-PI,PI),cre={x:x+sin(a)*err,z:z+cos(a)*err,t:N.t,r:err,tipo};N.cuentas.oidos++;C.oyeK=k;{const p=C.cree,q=N.t-p.t;if(q>.12&&q<1.3){const u=min(1,3.6*q/(hypot(cre.x-p.x,cre.z-p.z)+1e-3))/q;C.va=[lp(C.va[0],(cre.x-p.x)*u,.45),lp(C.va[1],(cre.z-p.z)*u,.45)]}else C.va=[0,0]}C.cree=cre;
   // cuánto le preocupa: un golpe seco le interesa, unos pasos seguidos le convencen, una voz le basta
