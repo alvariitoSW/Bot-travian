@@ -4,6 +4,9 @@
 (function (root) {
   'use strict';
   const NOVEDADES = [
+    { v: 250, fecha: '31/12/2026', cosas: [
+      'La sala del muerto de guardia, para corregirlo cuadro a cuadro.',
+      'La espera del muerto de guardia, de noche y no de amanecer.'] },
     { v: 249, fecha: '31/12/2026', cosas: [
       'Nosala empieza ahora despertando en la orilla: el principio viejo, el de la tormenta en el barco, ya no sale hasta que se pueda jugar el nuevo.',
       'En la lucha, en el móvil, te cubres con solo posar el dedo; si lo levantas enseguida, golpeas.'] },
