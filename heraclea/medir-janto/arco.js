@@ -1,0 +1,19 @@
+// El arco, las flechas y la piedra que se llevan en la mano o vuelan. Hechos con números: madera, tendón y pluma.
+import * as T from 'three';
+const V=(x,y,z)=>new T.Vector3(x,y,z);
+const varilla=(p,ra,n=8,m=26)=>{const c=new T.CatmullRomCurve3(p),g=new T.BufferGeometry(),P=[],N=[],I=[],f=c.computeFrenetFrames(m,false);for(let i=0;i<=m;i++){const u=i/m,o=c.getPointAt(u),[a,b]=ra(u);for(let j=0;j<=n;j++){const t=j/n*6.2832,co=Math.cos(t),si=Math.sin(t);P.push(o.x+co*b,o.y+f.tangents[i].z*0,o.z+si*a);N.push(co,0,si)}}for(let i=0;i<m;i++)for(let j=0;j<n;j++){const a=i*(n+1)+j,b=a+n+1;I.push(a,b,a+1,b,b+1,a+1)}g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('normal',new T.Float32BufferAttribute(N,3));g.setIndex(I);g.computeVertexNormals();return g};
+export function armas({prep,e}){
+ const mad=prep(new T.MeshStandardMaterial({color:'#5a3a20',roughness:.62,envMapIntensity:.9}),'arco-m'),ten=prep(new T.MeshStandardMaterial({color:'#d9c9a4',roughness:.8,envMapIntensity:.8}),'arco-t'),rojo=prep(new T.MeshStandardMaterial({color:'#7c1713',roughness:.95,side:2}),'arco-r'),pl=prep(new T.MeshStandardMaterial({color:'#e6e0d2',roughness:.95,side:2}),'arco-p'),br=prep(new T.MeshStandardMaterial({color:'#8d6a34',metalness:1,roughness:.4}),'arco-b'),pi=prep(new T.MeshStandardMaterial({color:'#8f8d88',roughness:.95}),'arco-pi');
+ const pon=(g,m,o)=>{const a=new T.Mesh(g,m);a.castShadow=true;a.frustumCulled=false;o.add(a);return a};
+ // arco compuesto: la barriga hacia el arquero (−z), las puntas vueltas hacia fuera (+z)
+ const PU=[[0,0],[.13,.012],[.29,-.045],[.43,-.118],[.53,-.135],[.60,-.085]];
+ function arco(){const o=new T.Group(),brazos=[];for(const s of[1,-1]){const b=new T.Group(),g=varilla(PU.map(([y,z])=>V(0,y*s,z)),u=>[.0125-.006*u,.019-.012*u]);pon(g,mad,b);const a=pon(new T.CylinderGeometry(.0085,.0085,.05,8),ten,b);a.position.set(0,.315*s,-.052);a.rotation.x=.38*s;o.add(b);brazos.push(b)}
+  const pu=pon(new T.CylinderGeometry(.0205,.0205,.125,10),rojo,o);pu.position.z=.004;const cu=[0,1].map(()=>pon(new T.CylinderGeometry(.0017,.0017,1,5),ten,o)),a=V(),b=V(),y=V(0,1,0);
+  return{o,/** t = 0 en reposo … 1 tensado; devuelve dónde queda la cuerda */tensa(t){const fl=t*.20,nz=-(.150+.495*t);brazos[0].rotation.x=-fl;brazos[1].rotation.x=fl;for(const i of[0,1]){const s=i?-1:1,[py,pz]=PU[5],f=s>0?-fl:fl,co=Math.cos(f),si=Math.sin(f);a.set(0,py*s*co-pz*si,py*s*si+pz*co);b.set(0,0,t>.01?nz:a.z);const m=cu[i];m.position.copy(a).add(b).multiplyScalar(.5);m.scale.y=a.distanceTo(b);m.quaternion.setFromUnitVectors(y,b.sub(a).normalize())}return nz}}}
+ // la flecha: la nuca en el origen, la punta hacia +z
+ function flecha(){const o=new T.Group(),c=pon(new T.CylinderGeometry(.0042,.0042,.70,6),ten,o);c.rotation.x=Math.PI/2;c.position.z=.35;const p=pon(new T.ConeGeometry(.0105,.052,5),br,o);p.rotation.x=Math.PI/2;p.position.z=.722;for(let i=0;i<3;i++){const g=new T.PlaneGeometry(.030,.12),a=pon(g,pl,o);a.position.set(Math.cos(i*2.094)*.017,Math.sin(i*2.094)*.017,.085);a.rotation.set(Math.PI/2,0,0);a.rotation.order='ZYX';a.rotation.set(-Math.PI/2,0,i*2.094)}return o}
+ const gP=new T.IcosahedronGeometry(.042,1);{const p=gP.attributes.position;for(let i=0;i<p.count;i++){const k=1+.22*Math.sin(p.getX(i)*91+p.getY(i)*57+p.getZ(i)*73);p.setXYZ(i,p.getX(i)*k*1.15,p.getY(i)*k*.8,p.getZ(i)*k)}gP.computeVertexNormals()}
+ const piedra=()=>{const o=new T.Group();pon(gP,pi,o);return o};
+ const gR=new T.IcosahedronGeometry(.62,3);{const p=gR.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),k=1+.10*Math.sin(x*7+1)*Math.cos(y*6)+.07*Math.sin(z*11+x*5)+.03*Math.sin(y*23+z*17);p.setXYZ(i,x*k,y*k*.86,z*k)}gR.computeVertexNormals()}
+ const roca=()=>{const o=new T.Group();pon(gR,pi,o);return o};
+ return{arco,flecha,piedra,roca}}
