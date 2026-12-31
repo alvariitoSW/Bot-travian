@@ -1,7 +1,7 @@
 {
- "puesto_al_dia": "2026-12-31T19:10:00Z",
+ "puesto_al_dia": "2026-12-31T20:16:00Z",
  "ias": {
-  "antigravity": "Le toca el agua del barco y, después, la del cocodrilo.",
+  "antigravity": "Le toca el plano del motor común de cuerpos y, después, el agua del cocodrilo.",
   "codex": "Mira su lista cada hora y sigue sola. No hay que decirle nada."
  },
  "lista": [
@@ -41,7 +41,7 @@
    "ia": "antigravity",
    "titulo": "El cocodrilo: que el agua moje",
    "estado": "cola",
-   "turno": 3,
+   "turno": 2,
    "va": "Hoy el agua no se entera del cuerpo y no moja. Tiene que hacer espuma al tocarlo y dejar piel y ropa mojadas.",
    "cuando": "2026-12-31T18:50:00Z",
    "rama": "antigravity/coco-agua"
@@ -51,7 +51,7 @@
    "ia": "antigravity",
    "titulo": "El muerto de guardia, segunda vuelta",
    "estado": "cola",
-   "turno": 4,
+   "turno": 3,
    "va": "Los jirones parecen de cartón y la sal, manchas pegadas. Y el cielo de noche, un poco más negro.",
    "cuando": "2026-12-31T18:40:00Z",
    "rama": "antigravity/guardia-muerto-2"
@@ -106,7 +106,7 @@
    "titulo": "Una caída con física, de prueba",
    "estado": "cola",
    "va": "Probar si una herramienta nueva hace que el cuerpo caiga mejor.",
-   "turno": 6,
+   "turno": 4,
    "rama": "antigravity/caida-rapier"
   },
   {
@@ -115,7 +115,7 @@
    "titulo": "Manos y pies que tocan la pared al escalar",
    "estado": "cola",
    "va": "Que no floten ni se hundan en la roca.",
-   "turno": 7,
+   "turno": 5,
    "rama": "relevo/antigravity-001"
   },
   {
@@ -124,7 +124,7 @@
    "titulo": "La capa, enrollada bajo el zurrón",
    "estado": "cola",
    "va": "Como elegiste, enrollada y atada.",
-   "turno": 8,
+   "turno": 6,
    "rama": "antigravity/capa-enrollada"
   },
   {
@@ -133,7 +133,7 @@
    "titulo": "El Cíclope, que gire andando",
    "estado": "cola",
    "va": "Que se mueva en curva y no como un tren.",
-   "turno": 9,
+   "turno": 7,
    "rama": "antigravity/ciclope-curva"
   },
   {
@@ -200,10 +200,21 @@
    "id": "codex-011",
    "ia": "codex",
    "titulo": "El cocodrilo: la caída y el brazo",
-   "estado": "entregado",
-   "va": "Ha entregado la caída nueva. La mira a ciegas quien no la ha hecho.",
-   "cuando": "2026-12-31T19:23:41Z",
+   "estado": "puesto",
+   "va": "A ciegas, un 6 contra un 5 de la de hoy: cae mejor, pero luego no lucha. No entra en el juego hasta la segunda vuelta.",
+   "cuando": "2026-12-31T20:13:16Z",
    "rama": "chatgpt/coco-caida"
+  },
+  {
+   "id": "codex-014",
+   "ia": "codex",
+   "titulo": "El cocodrilo te arrastra, segunda vuelta",
+   "estado": "cola",
+   "turno": 2,
+   "va": "La caída ya vale. Falta que el soldado luche mientras lo arrastra, que la mano se clave en la arena y cerrar un hueco en la manga.",
+   "cuando": "2026-12-31T20:16:00Z",
+   "rama": "chatgpt/coco-caida-2",
+   "priv": true
   },
   {
    "id": "codex-005",
@@ -211,7 +222,7 @@
    "titulo": "Sonido: contar qué suena y cuándo",
    "estado": "cola",
    "va": "Escuchar por escrito cada ruido y decir cuál sobra.",
-   "turno": 3,
+   "turno": 4,
    "rama": "relevo/chatgpt-005",
    "priv": true
   },
@@ -221,7 +232,7 @@
    "titulo": "Sonido: buscar ruidos mejores",
    "estado": "cola",
    "va": "Solo sonidos libres.",
-   "turno": 4,
+   "turno": 5,
    "rama": "relevo/chatgpt-006",
    "priv": true
   },
@@ -230,7 +241,7 @@
    "ia": "codex",
    "titulo": "El enemigo en guardia, segunda vuelta",
    "estado": "cola",
-   "turno": 2,
+   "turno": 3,
    "va": "El codo derecho parece partido por detrás, la mano no agarra el escudo y las piernas cambian poco. Y que su espada se vea antes de cada golpe.",
    "cuando": "2026-12-31T18:40:00Z",
    "rama": "chatgpt/lucha-guardia-2"
@@ -241,7 +252,7 @@
    "titulo": "Los rizos del soldado",
    "estado": "cola",
    "va": "Cómo ponerle un pelo que no parezca un casco.",
-   "turno": 5,
+   "turno": 6,
    "rama": "relevo/chatgpt-009",
    "priv": true
   },
@@ -251,7 +262,7 @@
    "titulo": "Las frases que salen en pantalla",
    "estado": "cola",
    "va": "Que se entiendan a la primera.",
-   "turno": 6,
+   "turno": 7,
    "rama": "relevo/chatgpt-007",
    "priv": true
   },
