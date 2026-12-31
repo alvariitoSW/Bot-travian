@@ -56,3 +56,4 @@ body.escribe.cita #p-cam>#toc{display:block!important;margin:0 0 8px;font-size:1
 #fun{position:fixed;inset:0;background:#0a1c1b;opacity:0;pointer-events:none;transition:opacity .24s;z-index:3}#fun.si{opacity:1}
 #cuw{margin:12px 0 0;background:#12302f}#cuw[hidden]{display:none}.corto #cuw{margin:0 18px 12px;justify-self:start}.corto #cuq{margin:0 18px 18px;align-self:start}.corto:has(#cuq:not([hidden])) #cuh{font-size:19px;margin:12px 18px}.corto:has(#cuq:not([hidden])) #cun{font-size:28px;margin-top:12px}.corto .hoj{grid-template-rows:none!important;grid-auto-rows:min-content}
 .rep{list-style:none;padding:0;margin:8px 0;display:grid;gap:8px}.rep li{border-left:4px solid #ffcf5c;padding-left:10px}.rep li.gusta{border-color:#7fd08a}.rep li.quitar{border-color:#ff8d74}.rep b,.rep small,.rep span{display:block}.rep small{font-size:15px;color:#f8efdc}.rep span{font-size:15px;color:#cfd9cf}
+#cuq.ok{border-color:#4f9a5c;background:#e6f2dc}

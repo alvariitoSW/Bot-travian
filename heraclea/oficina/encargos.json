@@ -1,5 +1,5 @@
 {
- "puesto_al_dia": "2026-12-31T17:40:00Z",
+ "puesto_al_dia": "2026-12-31T17:38:00Z",
  "ias": {
   "antigravity": "Ha empezado con el barco. Los demás van detrás.",
   "codex": "Mira su lista cada hora y sigue sola. No hay que decirle nada."
@@ -190,6 +190,11 @@
   }
  ],
  "cambios": [
+  {
+   "cuando": "2026-12-31T17:38:00Z",
+   "quien": "Claude",
+   "texto": "La sala de la historia: hablas con uno o con todos a la vez, y lo ves en la pantalla."
+  },
   {
    "cuando": "2026-12-31T17:40:00Z",
    "quien": "Claude",

@@ -1,11 +1,11 @@
 {
- "puesto_al_dia": "2026-12-31T17:14:00Z",
+ "puesto_al_dia": "2026-12-31T17:41:00Z",
  "espera": [
   {
    "id": "taller",
-   "titulo": "El taller, renovado",
+   "titulo": "El taller y su sala de la historia",
    "pide": "nota",
-   "desde": "2026-12-31T17:13:00Z"
+   "desde": "2026-12-31T17:41:00Z"
   },
   {
    "id": "soldado",
@@ -53,16 +53,16 @@
   {
    "id": "chatgpt",
    "nombre": "ChatGPT",
-   "hace": "Lo siguiente: revisar las manos",
+   "hace": "Las reglas del barco y la guardia",
    "estado": "espera",
-   "desde": "2026-12-31T17:04:00Z"
+   "desde": "2026-12-31T17:23:00Z"
   },
   {
    "id": "antigravity",
    "nombre": "Antigravity",
-   "hace": "Parada: falta pegarle la frase",
-   "estado": "espera",
-   "desde": "2026-12-31T16:52:00Z"
+   "hace": "El agua y el timón del barco",
+   "estado": "trabaja",
+   "desde": "2026-12-31T17:07:00Z"
   }
  ]
 }
