@@ -1,7 +1,7 @@
 {
- "puesto_al_dia": "2026-12-31T20:38:00Z",
+ "puesto_al_dia": "2026-12-31T20:46:00Z",
  "ias": {
-  "antigravity": "Le toca el muerto de guardia, segunda vuelta, y después una caída con física.",
+  "antigravity": "Lleva dos a la vez: el muerto de guardia y una caída con física.",
   "codex": "Mira su lista cada hora y sigue sola. No hay que decirle nada."
  },
  "lista": [
@@ -47,10 +47,9 @@
    "id": "antigravity-016",
    "ia": "antigravity",
    "titulo": "El muerto de guardia, segunda vuelta",
-   "estado": "cola",
-   "turno": 1,
+   "estado": "hace",
    "va": "Los jirones parecen de cartón y la sal, manchas pegadas. Y el cielo de noche, un poco más negro.",
-   "cuando": "2026-12-31T18:40:00Z",
+   "cuando": "2026-12-31T20:15:00Z",
    "rama": "antigravity/guardia-muerto-2"
   },
   {
@@ -101,10 +100,10 @@
    "id": "antigravity-006",
    "ia": "antigravity",
    "titulo": "Una caída con física, de prueba",
-   "estado": "cola",
+   "estado": "hace",
    "va": "Probar si una herramienta nueva hace que el cuerpo caiga mejor.",
-   "turno": 2,
-   "rama": "antigravity/caida-rapier"
+   "rama": "antigravity/caida-rapier",
+   "cuando": "2026-12-31T20:30:00Z"
   },
   {
    "id": "antigravity-001",
@@ -112,7 +111,7 @@
    "titulo": "Manos y pies que tocan la pared al escalar",
    "estado": "cola",
    "va": "Que no floten ni se hundan en la roca.",
-   "turno": 3,
+   "turno": 1,
    "rama": "relevo/antigravity-001"
   },
   {
@@ -121,7 +120,7 @@
    "titulo": "La capa, enrollada bajo el zurrón",
    "estado": "cola",
    "va": "Como elegiste, enrollada y atada.",
-   "turno": 4,
+   "turno": 2,
    "rama": "antigravity/capa-enrollada"
   },
   {
@@ -130,7 +129,7 @@
    "titulo": "El Cíclope, que gire andando",
    "estado": "cola",
    "va": "Que se mueva en curva y no como un tren.",
-   "turno": 5,
+   "turno": 3,
    "rama": "antigravity/ciclope-curva"
   },
   {

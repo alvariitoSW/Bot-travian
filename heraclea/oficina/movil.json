@@ -1,5 +1,5 @@
 {
- "puesto_al_dia": "2026-12-31T20:38:00Z",
+ "puesto_al_dia": "2026-12-31T20:46:00Z",
  "espera": [
   {
    "id": "barco-juego",
@@ -78,9 +78,9 @@
   {
    "id": "antigravity",
    "nombre": "Antigravity",
-   "hace": "Entregada el agua del cocodrilo. Le toca el muerto de guardia",
-   "estado": "espera",
-   "desde": "2026-12-31T20:24:00Z"
+   "hace": "El muerto de guardia y una caída con física",
+   "estado": "trabaja",
+   "desde": "2026-12-31T20:15:00Z"
   }
  ]
 }
