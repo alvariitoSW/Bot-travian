@@ -19,7 +19,7 @@ Una escena corta en primera persona: duelo por la rendija del casco, mazazo, neg
 | `lid-vista.js`, `lid-ojo.js` | la cabeza; la lente, el casco y el mareo |
 | `lid-piel.js`, `lid-ropa.js`, `lid-pelo.js` | cuerpo, cara, ropa y pelo de la gente de la lucha, con sus datos `datos/lid-piel*`, `lid-ropa*` y `lid-pelo.webp`. No son los del protagonista: cada uno cambia por su lado |
 | `lid-huellas.js` | el suelo que pisas: zonas de barro, ondas y charcos, su memoria de pisadas y sangre, y las olas |
-| `lid-cara.js` | la cara de cerca: piel, ojos, dientes, sombra del casco y cómo mueve la boca. Sus dos hojas, `datos/lid-cara_c` y `_n`, se hacen con `python3 nosala/horno/lid/cara.py` (7 s; con `MIRA=/tmp/x` deja además vistas para mirarlas) |
+| `lid-cara.js` | la cara de cerca: piel, ojos, sombra del casco, arrugas y cortes de cada uno, y cómo mueve la boca. `bocado()` hace la malla de dentro de la boca, el grueso de los labios y las pestañas, y la cose a la piel; `BOCA_V` pone la mueca de furia y mueve la lengua. Sus dos hojas, `datos/lid-cara_c` y `_n`, se hacen con `python3 nosala/horno/lid/cara.py` (7 s; con `MIRA=/tmp/x` deja además vistas para mirarlas) |
 | `lid-hierro.js`, `lid-campo.js`, `lid-fondo.js`, `lid-salpica.js`, `lid-oye.js` | armas, playa, gente lejos, barro y sangre, sonido |
 
 **Trampas que ya costaron tiempo**
@@ -67,7 +67,11 @@ Una escena corta en primera persona: duelo por la rendija del casco, mazazo, neg
 - El suelo guarda lo que le pasa (`lid-huellas.js`). Las pisadas salen de donde el pie se posa de verdad (`M.rastro`), no de por dónde anda el hombre; donde ya está muy pisado no se marca más, o salen costillas. La sangre llega con cada gota que cae (`M.mancha`), y lo que está echado en el barro pide su hueco (`M.cama`), o el barro lo tapa.
 - Los errores de los dibujantes solo se ven con `&pruebas=1` en la dirección.
 - La cara se pinta en un **cilindro** alrededor del cuello (ángulo y altura en reposo), no en la foto de la piel. Si se cambia la malla de la cara hay que volver a pasar `cara.py`, y mirar que ojos, boca y nariz siguen en su sitio (las medidas están en milímetros desde los ojos).
-- Dos hombres llevan la hoja en espejo (`OJOS[n].lado`, `lid-cara.js`): si no, los cuatro tendrían el mismo corte en el mismo pómulo.
+- Dos hombres llevan la hoja en espejo (`OJOS[n].lado`, `lid-cara.js`): si no, los cuatro tendrían el mismo barro. Los cortes no van en la hoja: son de cada uno (`CORTES`), en milímetros. Las arrugas de la frente tampoco: salen con el gesto (`rasg_.z`, de −1,7 rabia a +2 susto).
+- El párpado, al cerrar, lee la hoja donde está **ahora**, no donde estaba en reposo: por eso la piel del párpado está pintada encima del ojo. Cierra del todo solo con `par` a 1; el guion de `cara_` lo deja ahí un instante.
+- Dentro de la boca, la luz rasante lo pone todo blanco (dientes, lengua, labio por dentro). Casi todo su brillo está quitado a mano (`vBo>1.5`, `lid-rival.js`).
+- `aB` dice qué es cada punto de la cabeza: de 0 a 1 piel; 2 y 3, dientes; de 4 a 5, el hueco; de 6 a 7, la lengua; desde 8, las pestañas.
+- La furia (`fu_`) no tiene mando propio: sale sola cuando grita con el ceño por debajo de 0. Con dolor o susto, el ceño sube y la boca se abre sin enseñar los dientes.
 - El sudor va en gotas y poco más. Con un velo de brillo por toda la frente, la piel se ponía gris, como maquillada.
 - El pelo se suaviza con las muestras del lienzo (`MUE`, `lid-pelo.js`), no con las de la pantalla. En el nivel 0 no hay muestras y vuelve a ir a puntos.
 - El compañero mueve la boca con la frase que se le pasa: `RA.habla(segundos, fuerza, texto)`. Si no se le pasa texto, usa `FRASES` (`lid-cara.js`) por orden, que es lo que hace el laboratorio.
