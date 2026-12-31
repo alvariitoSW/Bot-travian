@@ -96,3 +96,43 @@ body:has(#enc:not([hidden])) #fi,body:has(#enc:not([hidden])) #vis{display:none}
 .buz{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:9px 0;border-top:1px solid #ffffff1f}.buz span{flex:1 1 150px;font-size:16px}.pap .bot.si{background:var(--l);color:#2b2118;border-color:var(--l)}
 #enc a:not(.bot){color:var(--l)}.ped a:not(.bot){color:#6b3a1c}
 .not{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin:10px 0}.not button{min-height:44px;font-size:17px;padding:0}.not button[aria-pressed=true]{background:var(--l);color:#2b2118;border-color:var(--l)}
+
+/* sin barra de sitios: solo salir y hablar con todos, en pequeño */#ir.poco{left:auto;right:10px;gap:8px;padding:0}#ir.poco button{flex:none;min-height:48px;padding:6px 14px;border-radius:24px;border-bottom-width:0;box-shadow:inset 0 0 0 2px var(--k)}#ir.poco small{display:none}
+
+/* Cuaderno de entregas */
+#eng .inf-lista{margin:12px 0}
+#eng .inf-lista button{display:grid;grid-template-columns:1fr auto;align-items:center;text-align:left;width:100%;padding:14px;gap:6px 12px;background:#f8efdc;color:#12302f;border-left:4px solid #e2b76a}
+#eng .inf-lista small{grid-column:1/-1;color:#586154}
+#eng .inf-lista b{font:600 19px/1.16 var(--s);overflow-wrap:anywhere}
+#eng .inf-lista span{color:#176258;font-size:14px}
+#eng .inf-abrir{margin:6px 8px;color:#ffdf9a;white-space:normal}
+.inf-modal{margin:auto;padding:0;border:0;border-radius:20px;max-width:100%;width:720px;max-height:92dvh;background:#fbf6ea;color:#143b36;overscroll-behavior:contain}
+.inf-modal::backdrop{background:#071d20b8}
+.inf-cab{display:flex;align-items:center;justify-content:space-between;padding:10px 18px;background:#12302f;color:#f8d898;position:sticky;top:0;z-index:2;letter-spacing:2px;font:700 15px Georgia,serif}
+.inf-cab button{color:#fff3d4;border-radius:24px}
+.inf-hoja{padding:clamp(16px,4vw,32px);overflow-wrap:anywhere;font:16px/1.5 var(--p);color:#163d38;background:#fbf6ea}
+.inf-hoja h2{font:600 clamp(26px,5vw,36px)/1.07 var(--s);letter-spacing:-.6px;margin:17px 0 12px}
+.inf-firma{display:flex;align-items:center;gap:9px}
+.inf-firma span{display:grid;place-items:center;background:#12675d;color:white;border:2px solid #e5c181;width:36px;height:36px;border-radius:50%;font:600 19px Georgia}
+.inf-firma time{font-size:13px;margin-left:auto;color:#536861;text-align:right}
+.inf-estado{display:inline-block;font-size:13px;color:#7a400c;background:#f8e6bf;padding:4px 10px;border-radius:6px;margin:12px 0}
+.inf-modos,.inf-pasos{display:flex;gap:4px;padding:4px;background:#e9e3d3;border-radius:12px;margin:6px 0 15px}
+.inf-modos button,.inf-pasos button{color:#1b4841;flex:1 1 0;padding:4px;min-width:0;background:none;border:none;font-size:14px;line-height:1.2}
+.inf-hoja button[aria-pressed=true]{color:white;background:#126359;box-shadow:0 2px 6px #00251621}
+.inf-hoja video,.inf-hoja img{display:block;width:100%;height:auto;border-radius:10px;background:#092d2e;aspect-ratio:16/9;object-fit:contain}
+.inf-hoja video,.inf-fotos{margin-bottom:12px}
+.inf-hoja aside{padding:12px 16px;margin-top:20px;background:#e6eee5;border-left:3px solid #237264;border-radius:0 8px 8px 0}
+.inf-pasos{background:transparent;padding:0;flex-wrap:wrap}
+.inf-pasos button{flex-basis:54px;border:1px solid #bcc9b9;font-size:13px;min-height:44px}
+.inf-fotos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:10px}
+.inf-fotos figure{position:relative}
+.inf-fotos figcaption{position:absolute;top:7px;left:8px;color:#fff4d9;background:#082a27e6;font-size:13px;font-weight:bold;border-radius:5px;padding:3px 9px}
+.inf-detalle table{border-collapse:collapse;width:100%;font-size:14px}
+.inf-detalle th,.inf-detalle td{text-align:left;padding:9px 5px;border-bottom:1px solid #d5ccb8}
+.inf-detalle tr>*+*{text-align:right;white-space:nowrap}
+.inf-detalle tr>*:last-child{color:#126359;font-weight:700}
+.inf-detalle p{margin:12px 0;white-space:pre-line}
+.inf-detalle h3{margin:22px 0 8px;font:600 23px/1.15 var(--s)}
+@media(max-width:600px){.inf-modal{border-radius:0;width:100%;height:100dvh;max-height:100dvh}.inf-cab{padding-top:max(8px,env(safe-area-inset-top))}.inf-hoja{padding-bottom:max(24px,env(safe-area-inset-bottom))}}
+.inf-detalle h3{color:#143b36}
+.inf-modos{scroll-margin-top:calc(64px + env(safe-area-inset-top))}

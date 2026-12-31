@@ -1,5 +1,5 @@
 {
- "puesto_al_dia": "2026-12-31T18:50:00Z",
+ "puesto_al_dia": "2026-12-31T20:00:00Z",
  "mesas": [
   {
    "ia": "claude",
@@ -37,6 +37,20 @@
      }
     },
     {
+     "video": "muneca-hombro.mp4",
+     "foto": "muneca-hombro.jpg",
+     "pie": "La muñeca y el hombro, antes y ahora",
+     "cambio": {
+      "id": "muneca-hombro",
+      "titulo": "La muñeca ya dobla como una articulación",
+      "antes": "Se doblaba de más y el antebrazo se curvaba con ella.",
+      "ahora": "Se para antes y el antebrazo queda recto. El hombro cambia poco.",
+      "medido": "¿La muñeca te parece ya de hueso? El hombro y la axila siguen flojos. No está en el juego.",
+      "estado": "nota",
+      "tareas": []
+     }
+    },
+    {
      "video": "protagonista-huesos.mp4",
      "foto": "protagonista-huesos.jpg",
      "pie": "El protagonista nuevo, con huesos",
@@ -45,7 +59,7 @@
       "titulo": "El protagonista nuevo ya se mueve",
       "antes": "Era una escultura quieta.",
       "ahora": "Tiene huesos y hace las dos caídas, junto al soldado de hoy.",
-      "medido": "Ya lo has visto: la muñeca se dobla de más y parece de goma, y el hombro se pliega mal. Se está arreglando.",
+      "medido": "Ya lo has visto: la muñeca parecía de goma y ya está corregida (míralo en «La muñeca»). El hombro se pliega mal todavía.",
       "estado": "vuelta",
       "tareas": [
        {

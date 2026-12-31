@@ -285,6 +285,18 @@
  "cambios": [
   {
    "quien": "ChatGPT",
+   "cuando": "2026-12-31T20:05:00Z",
+   "texto": "Se sube andando: cada planta tiene sus departamentos, con su puerta. Al salir de una sala, sales a su planta. Ya no hay botones abajo.",
+   "ia": "claude"
+  },
+  {
+   "quien": "ChatGPT",
+   "cuando": "2026-12-31T20:05:00Z",
+   "texto": "Un lector para ver el vídeo, comparar y leer qué hizo en cada entrega.",
+   "ia": "codex"
+  },
+  {
+   "quien": "ChatGPT",
    "cuando": "2026-12-31T19:38:00Z",
    "texto": "Si reparte ChatGPT, un botón le manda el pedido por GitHub. Lo recoge cada hora."
   },

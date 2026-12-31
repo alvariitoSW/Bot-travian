@@ -48,3 +48,20 @@ Qué tiene cada IA, cómo va, y lo último que ha cambiado en El taller. Los dat
 ## El guía
 `guia.js`: «Pregúntame» busca salas, trabajadores, páginas, pedidos y lo que espera al usuario, sin gastar uso de Claude. Solo pregunta a Claude si no es buscar o no hay nada. Lo que aún no tiene sala está en `SIN`: quitarlo de ahí cuando la tenga. Prueba: `node prueba/guia.cjs <carpeta> [fotos]`.
 Una mesa con `visor` y `entra` saca un botón para entrar andando; lo señalado dentro guarda la cámara, para volver al mismo punto.
+
+## Informes de las entregas
+
+«Tus pedidos» ofrece el informe más reciente y su historial. Cada ficha se enlaza por el identificador de su relevo. Se aceptan las formas codex-123, codex/123 y chatgpt/123. El enlace interno #informe=codex-123 abre esa ficha si el alojamiento transmite el fragmento al documento. En un iframe que no lo transmita se entra por «Tus pedidos». La vista no escribe en la base de datos ni llama a un modelo.
+
+La oficina normal funciona sin informes. Solo en la edición privada, después de junta.sh y fuera de cualquier repositorio, ejecutar `python3 prepara-informes.py SALIDA CARPETA_DEL_INFORME [OTRA_CARPETA ...]`. Seleccionar solo entregas revisadas para mostrar al usuario. Nunca distribuir esa salida en una web pública. Cada carpeta se llama como el id y contiene informe.json y sus medios. El script reúne varios informes en obras/informes.json y copia solo los medios indicados en obras/informes/ID/. Preparar cada edición desde una salida limpia.
+
+- Obligatorios en el JSON son id (codex, antigravity o claude, guion y tres cifras), fecha ISO con zona, titulo, resumen en primera persona, estado y detalle en texto llano. Para secciones en el detalle, usar títulos con ## y párrafos separados por una línea vacía.
+- Opcionales son pendiente, pregunta, video (mp4 o webm), medidas (filas de tres textos para el concepto, antes y después) y pares (lista de objetos con instante, texto, antes y despues). Cada foto se indica por su nombre local jpg, webp o png. Nombres de medios en minúsculas sin rutas ni espacios. Sin enlaces ni datos personales.
+- Probar con `node prueba/informes.cjs SALIDA` y `node prueba/pedidos.cjs SALIDA`. La primera usa el primer informe incorporado o un caso ficticio si no hay índice.
+
+## Las plantas (31/12)
+
+- `plantas.js`: alturas de fuera (`altura`), por dónde se pasa (`tapa`), la puerta de cada departamento (`DEP`) y lo que se añade a la fachada: escaleras de los lados, alfombra, puertas y rellanos. Para dar puerta a otro tema: una línea en `DEP`.
+- Las salas están debajo de las terrazas, con las mismas x y z. `LU.enAlto()` dice si estás arriba; al saltar a otro sitio hay que poner `LU.fija(true|false)`. Una ruta que pueda subir se pide con `LU.porLasPlantas(true)` justo antes.
+- Se sale de una sala a la puerta de su planta. La barra de abajo solo existe con `?barra`, para las pruebas viejas.
+- Prueba: `node prueba/plantas.cjs <carpeta> [fotos]`.
