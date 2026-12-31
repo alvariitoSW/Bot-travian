@@ -1,7 +1,7 @@
 {
- "puesto_al_dia": "2026-12-31T17:12:00Z",
+ "puesto_al_dia": "2026-12-31T17:40:00Z",
  "ias": {
-  "antigravity": "Está parada. Sigue sola cuando le pegues la frase que te he dado en el hilo.",
+  "antigravity": "Ha empezado con el barco. Los demás van detrás.",
   "codex": "Mira su lista cada hora y sigue sola. No hay que decirle nada."
  },
  "lista": [
@@ -9,8 +9,8 @@
    "id": "antigravity-012",
    "ia": "antigravity",
    "titulo": "El barco: el agua que choca y el timón",
-   "estado": "frase",
-   "va": "Está apuntado el primero. Antigravity acabó su tanda anterior y hay que decirle que siga.",
+   "estado": "hace",
+   "va": "Ya ha cogido el encargo. Todavía no ha entregado nada.",
    "falta": "Que la proa y los remos levanten espuma, que nada atraviese el agua y que las manos muevan bien el timón.",
    "cuando": "2026-12-31T16:57:00Z"
   },
@@ -20,7 +20,7 @@
    "titulo": "El muerto de guardia, que parezca muerto",
    "estado": "cola",
    "va": "La cara, la ropa rota y cómo anda. Es la primera pelea con el sistema nuevo.",
-   "turno": 2,
+   "turno": 1,
    "foto": "l-guardia.jpg"
   },
   {
@@ -29,7 +29,7 @@
    "titulo": "La playa de noche de esa pelea",
    "estado": "cola",
    "va": "De espaldas a la luna no se ve nada. Que se vean siempre las manos y la hoja.",
-   "turno": 3
+   "turno": 2
   },
   {
    "id": "antigravity-013",
@@ -37,7 +37,7 @@
    "titulo": "El Monte Partido, segunda vuelta",
    "estado": "cola",
    "va": "La primera vuelta no se ha puesto: en tres de seis fotos gustó más la de antes. Los muros rotos parecían toboganes.",
-   "turno": 4,
+   "turno": 3,
    "foto": "i-monte-1.jpg"
   },
   {
@@ -46,7 +46,7 @@
    "titulo": "Una caída con física, de prueba",
    "estado": "cola",
    "va": "Probar si una herramienta nueva hace que el cuerpo caiga mejor.",
-   "turno": 5
+   "turno": 4
   },
   {
    "id": "antigravity-001",
@@ -54,7 +54,7 @@
    "titulo": "Manos y pies que tocan la pared al escalar",
    "estado": "cola",
    "va": "Que no floten ni se hundan en la roca.",
-   "turno": 6
+   "turno": 5
   },
   {
    "id": "antigravity-007",
@@ -62,7 +62,7 @@
    "titulo": "La capa, enrollada bajo el zurrón",
    "estado": "cola",
    "va": "Como elegiste, enrollada y atada.",
-   "turno": 7
+   "turno": 6
   },
   {
    "id": "antigravity-011",
@@ -70,7 +70,7 @@
    "titulo": "El Cíclope, que gire andando",
    "estado": "cola",
    "va": "Que se mueva en curva y no como un tren.",
-   "turno": 8
+   "turno": 7
   },
   {
    "id": "antigravity-005",
@@ -111,10 +111,9 @@
    "id": "codex-008",
    "ia": "codex",
    "titulo": "Revisar las manos que se apoyan",
-   "estado": "cola",
-   "va": "Dice que es lo siguiente que hace. Mira las manos y las dos caídas.",
-   "turno": 1,
-   "cuando": "2026-12-31T17:04:00Z"
+   "estado": "entregado",
+   "va": "La mano nueva empuja con claridad. Propone que, al levantarse, el pie llegue antes. Lo prueba quien pule los movimientos.",
+   "cuando": "2026-12-31T17:09:00Z"
   },
   {
    "id": "codex-004",
@@ -122,6 +121,14 @@
    "titulo": "El enemigo en guardia, que no sea una estatua",
    "estado": "cola",
    "va": "Que respire y mueva hombros y brazos. Hace falta para la pelea del muerto.",
+   "turno": 1
+  },
+  {
+   "id": "codex-010",
+   "ia": "codex",
+   "titulo": "El barco jugable: las reglas del minuto",
+   "estado": "cola",
+   "va": "Dijiste que sí a hacerlo entre las tres IA. ChatGPT escribe las reglas, Antigravity arregla el agua y las manos, y Claude lo junta.",
    "turno": 2
   },
   {
@@ -183,6 +190,11 @@
   }
  ],
  "cambios": [
+  {
+   "cuando": "2026-12-31T17:40:00Z",
+   "quien": "Claude",
+   "texto": "Botón «Sí, adelante» en lo que te espera, el prólogo y los náufragos se leen dentro, y la pantalla ya no se tapa al dictar."
+  },
   {
    "cuando": "2026-12-31T17:12:00Z",
    "quien": "Claude",
