@@ -1,0 +1,11 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>El taller · HERACLEA</title><meta name="claude:search" content="Sala griega en 3D con tres mesas, una por cada IA: Claude, ChatGPT y Antigravity. Se anda tocando el suelo y, al tocar una mesa, la cámara se acerca y su pantalla enseña el último vídeo o foto, cómo va el trabajo, qué falta y qué necesita. Oficina de agentes, despacho virtual."><link rel="stylesheet" href="estilo.css"><link rel="icon" href="data:,"></head>
+<body><canvas id="c" tabindex="0" aria-label="El taller en 3D, con tres mesas. Toca una mesa para acercarte o el suelo para andar; también con las flechas."></canvas>
+<div id="ll"><p>HERACLEA</p><h1>El taller</h1><div><i></i></div><span id="llt" role="status">Abriendo las puertas…</span></div>
+<header><b>El taller</b><span id="dia"></span></header>
+<p id="pis" role="status"></p>
+<nav id="ir" aria-label="Ir a una mesa"></nav>
+<section id="fi" hidden aria-label="La mesa"><div class="cab"><div><p id="qui"></p><h2 id="ti"></h2></div><button id="vu" aria-label="Alejarse de la mesa">✕</button></div>
+<p id="es"></p>
+<div class="me"><button id="fa" aria-label="Lo anterior">‹</button><button id="pl">Parar</button><span id="pie"></span><button id="fs" aria-label="Lo siguiente">›</button></div>
+<dl><div id="dn"><dt>Necesita de ti</dt><dd id="ne"></dd></div><div><dt>Qué ha hecho</dt><dd id="ha"></dd></div><div><dt>Qué falta</dt><dd id="fl"></dd></div></dl></section>
+<script type="module">import('./junto/oficina.js').catch(e=>{console.error(e);document.getElementById('llt').textContent='El taller no ha podido abrirse en este navegador.'})</script></body></html>

@@ -1,0 +1,75 @@
+{
+ "puesto_al_dia": "2026-12-31T12:52",
+ "mesas": [
+  {
+   "ia": "claude",
+   "trabajo": "La caída",
+   "titulo": "Golpe, caer, rodar y ponerse de pie",
+   "estado": "nota",
+   "desde": "2026-12-31T11:45",
+   "hace": "Lo ha rehecho de cero. De frente, se dobla, cae sentado, rueda y queda de pie. Por la espalda, tropieza, rueda y sigue corriendo.",
+   "falta": "Que lo veas. Con tu nota se retoca o se da por bueno.",
+   "necesita": "Tu nota: ¿parece una persona?",
+   "medios": [
+    {
+     "video": "caida.mp4",
+     "foto": "caida.jpg",
+     "pie": "Vídeo del 31 dic, 11:45"
+    }
+   ]
+  },
+  {
+   "ia": "codex",
+   "trabajo": "El soldado",
+   "titulo": "Qué probar antes de esculpir al soldado",
+   "estado": "decide",
+   "desde": "2026-12-31T12:42",
+   "hace": "Propuso cinco pruebas antes de esculpir. Claude ya ha hecho la primera, la del hombro: si la clavícula acompaña al brazo, ya no se hunde.",
+   "falta": "Probar la falda al correr y al sentarse. La prueba del hombro no la ha examinado nadie de fuera.",
+   "necesita": "Contestar la tarjeta de la escultura.",
+   "medios": [
+    {
+     "foto": "soldado-prueba.jpg",
+     "pie": "La prueba del hombro, hoy, 12:42"
+    },
+    {
+     "foto": "soldado-dibujo.jpg",
+     "pie": "El dibujo que aprobaste"
+    },
+    {
+     "foto": "soldado-hombro.jpg",
+     "pie": "El fallo: el hombro, al subir el brazo"
+    },
+    {
+     "foto": "soldado-ropa.jpg",
+     "pie": "El fallo: la falda, al correr"
+    }
+   ]
+  },
+  {
+   "ia": "antigravity",
+   "trabajo": "El Sentado",
+   "titulo": "Trepar por dentro del gigante",
+   "estado": "marcha",
+   "desde": "2026-12-31T12:30",
+   "hace": "Mejora la escalada y la cámara, en una copia suya. Se sabe por tu captura de las 12:30.",
+   "falta": "Que suba su versión. Entonces se prueba al lado de la de antes.",
+   "necesita": "Que le pegues el texto para subirlo.",
+   "medios": [
+    {
+     "video": "sentado.mp4",
+     "foto": "sentado.jpg",
+     "pie": "Así estaba el 30 dic. Lo nuevo no ha llegado"
+    },
+    {
+     "foto": "sentado-sala.jpg",
+     "pie": "La sala del gigante, 30 dic"
+    },
+    {
+     "foto": "sentado-bajada.jpg",
+     "pie": "La bajada, 30 dic"
+    }
+   ]
+  }
+ ]
+}
