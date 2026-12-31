@@ -35,6 +35,7 @@ export async function lanza_(X){const{M,E,so,lee}=X,B=await bancoDe(M,lee),sol=M
  Y.doble=()=>{if(fase!=='hecha'&&fase!=='pie')return;sac=1.05;const m=oye(Z);X.calla(1);for(const[i,d]of[0,.17,.34,.52].entries())cola.push([d,()=>{const tin=Z.c==='bronce';son(tin?'tin':'toc',{vol:(tin?.25+.075*m:1)*(1-.1*i),tono:1+.03*(i&1)});if(i<2)X.vibra(tin?10:4)}]);onda={x:c.x,z:c.z,R:max(1,m),t:0}};const cola=[];
  Y.arriba=()=>{if(fase!=='hecha')return;pasa('pie');s.agach=false;desde();ki=0;X.det?.(1);son('tela_sacude',{vol:.5})};
  Y.mantiene=v=>{if(fase!=='pie'||t<.9)return false;if(v){ap=true;return true}if(ap){ap=false;if(Y.kA>.6)tirala()}return true};
+ Y.arrepiente=v=>fase==='pie'&&(ap=!v,true);
  Y.gira=(a,b)=>{if(fase==='pie'||fase==='mira'){cam.yaw-=a;cam.pit=min(.6,max(-.35,cam.pit+b))}};
  const BL=V(TR[0],alt(TR[0],TR[1])+1.35,TR[1]);{const d=V(AQUI[0]-TR[0],0,AQUI[1]-TR[1]).normalize();BL.addScaledVector(d,TR[2]*.86)}
  const tirala=()=>{c.haz('tira',{ritmo:1.35,rumbo:atan2(BL.x-s.x,BL.z-s.z)});vuelo={t:0,e:'mano'};pasa('vuela')};

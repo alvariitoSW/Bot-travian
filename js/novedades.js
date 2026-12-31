@@ -4,6 +4,24 @@
 (function (root) {
   'use strict';
   const NOVEDADES = [
+    { v: 242, fecha: '31/12/2026', cosas: [
+      'Si dejas de beber a medias, la vista vuelve sin saltos.'] },
+    { v: 241, fecha: '31/12/2026', cosas: [
+      'La sala enseña huesos y músculos de verdad, con el músculo que se acorta y se hincha.'] },
+    { v: 240, fecha: '31/12/2026', cosas: [
+      'La sala enseña el movimiento en un cuerpo de estudio y en sus huesos.',
+      'El hombro sube con el brazo y el antebrazo se retuerce repartido.',
+      'La sala suelta: cambiar de movimiento y mover los mandos sin HERACLEA.',
+      'La sala de un movimiento, con ocho mandos probados en sus límites.'] },
+    { v: 239, fecha: '31/12/2026', cosas: [
+      'Nosala: si te pegan y no te matan, ruedas con el golpe y sales de pie; antes te quedabas tendido',
+      'Nosala: todos los movimientos del soldado van más suaves, sin sacudidas entre paso y paso'] },
+    { v: 238, fecha: '31/12/2026', cosas: [
+      'Nosala: arrastrar el dedo hacia abajo ya es mirar; para agacharte, un tirón corto y rápido',
+      'Nosala: de noche, si te arrepientes de tirar la piedra, vuelve con el dedo a donde empezó y baja el brazo sin gastarla',
+      'Nosala: lo que coges va bien agarrado en la mano, y si empujas mientras bebes lo dejas al momento',
+      'Nosala: al levantarte del suelo, el cuerpo apoya las manos, sube y gira como una persona',
+      'Nosala: Janto, el caballo, y el cocodrilo ya se pueden probar desde la portada; van aparte y no tocan tu partida'] },
     { v: 237, fecha: '31/12/2026', cosas: [
       'Nosala: una escena nueva para pelear con tus propios ojos, por la rendija del casco. Un duelo, un mazazo, despertar en el barro y otro duelo.',
       'Nosala: el rival avisa antes de pegar, encaja tus golpes y se cansa. Clic para golpear, botón derecho para cubrirte y C para apartarte.',

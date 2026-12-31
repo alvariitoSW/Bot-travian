@@ -11,6 +11,7 @@ Juego de supervivencia en una isla, 325 a. C. (nombre y punto de partida: Arrian
 | `capa.js` | La capa: tela calculada en cada cuadro |
 | `andar.js` | Obstáculos, agua y cámara; dice al cuerpo a qué velocidad y hacia dónde. Sin pantalla |
 | `motor.js`, `texturas.js`, `datos.js` | Dibujo ligero: arena mojada, mar, cielo, soldado, figuras y hoguera |
+| `bicho.js`, `pelaje.js`, `vivo.js`, `crin.js`, `salpica.js`, `monta.js`, `ave.js` | Las criaturas y los animales, y montar a caballo: ver `ANIMALES.md`. `monta-prueba.html` lo deja probar en la loma |
 | `pieles.js`, `piezas.js` | Lo que se fabrica, visto de cerca: ocho pieles en un solo material, y las piezas sueltas y montadas |
 | `faena.js`, `faena-reglas.js`, `pino.js`, `muesca.js`, `pecio.js`, `vuela.js`, `bulto.js` | De pie por la playa, desde sus ojos: talar el pino, arrancar lo del casco, tirar la lanza y encender la antorcha (`datos/faena.*` ya no lo carga el juego: solo lo lee la prueba) |
 | `brazos-obra.js` | Los dos brazos vistos desde sus ojos, los mismos para la capa y para la faena |
@@ -84,14 +85,17 @@ Lo que otros archivos pueden tocar en el caminante `s` (y en su cuerpo `s.c`):
   las capturas. Sujetos 08, 09, 16, 35, 38, 69, 77, 82, 91, 102, 104, 127, 128, 137 y 143 (correr, sobre todo el 104; esprintar, 102, 104 y 127);
   parado, agachado, arrancar, derrengado y gestos de reposo, 16, 40, 62, 80, 81, 105, 136, 139 y 140. Sacudirse la arena está hecho a mano.
 - Andar en curva: los mismos actores que andan recto (CMU 16_47, 16_58 y 35_01), con el camino doblado (`horno/cuerpo/curvas.py`).
+- El hombro acompaña al brazo que sube (`escapula`, en `cuerpo.js`): lo hace `mov.js` en todos los movimientos y la mano no se mueve de su sitio. Los pesos del antebrazo se reparten con `horno/cuerpo/antebrazo.py`; se pasa después de `horno/ropa/monta.py`.
 - Figuras de la noche: andar, CMU; reposo, Quaternius, CC0.
 - Tumbarse y arrastrarse (`datos/sigilo`): movimientos base de Mesh2Motion, CC0.
 - Hojas, hierba, pasto alto y el soplo del viento que guía: pintados y calculados aquí.
 - Escondido (andar, girar y quieto): sujeto 77 de la CMU (77_15 y 77_31 a 77_34). Se cuece con `horno/cuerpo/andares.py`, que también devuelve a los brazos del andar los codos de su actor; se pasa el último, encima de mov.* y mov2.*.
-- Coger, tirar, sentarse, caer y levantarse: actores de la CMU (sentarse 114_16 y 82_05; levantarse 140_03).
+- Coger, tirar, sentarse, caer y levantarse: actores de la CMU (sentarse 114_16 y 82_05; levantarse 139_18; el de antes se queda como «levantaantes»). Un golpe que no mata: `ruedaat` si viene de frente (90_18 y 128_10 al revés), `rueda` si viene por la espalda (128_10); si mata, `cae` o `caef`. El golpe va encima de la toma con `golpazo` (gestos2.py): primero el tronco, luego la cabeza, luego los brazos.
+- Entre dos cuadros de la grabación el cuerpo va en curva (`muestra`, en mov.js). Con rectas, la sacudida de manos y pies era de 1,4 a 2 veces la de la persona.
 - Coger del suelo (137_27), coger lo que cuelga (144_25), tirar parado (124_01) y pasar un tronco (143_16): también CMU. Se añaden a ges.* con `horno/cuerpo/gestos2.py`, sin rehacer lo demás. Tirar andando usa el gesto de antes, `tiraanda`. Para pasar el tronco corriendo, el mismo `pasa` a más ritmo.
 - El cíclope y la mantícora: hechos aquí (`horno/ciclope`, `horno/manticora`). Parten del cuerpo y la cabeza humanos de MPFB /
   MakeHuman, CC0. El andar del cíclope lleva encima el de un actor corpulento (CMU 17_08) y el tanteo, el de la 77_28.
+- El que llama (cuatro tipos) y el jabalí de Calidón: hechos con Meshy, CC BY 4.0. Cabra, gacela, jabalí, lobo, vaca, oveja y cuervo: Fur Loop y Quaternius, CC0. Cocodrilo y Janto (el caballo): Meshy, cuenta de pago (`ANIMALES.md`).
 - **Cuerpo del soldado** (`piel_*`, `ropa.*`): hecho en `horno/ropa` a partir de MPFB y de dos hojas de piel de MakeHuman, CC0 (`skin_middleage_caucasian_male`, `skin_old_caucasian_male`).
 - **Cara y pelo del soldado** (`cara0_*`, `cara1_*`, `pelo.webp`): láminas de la cara generadas con Gemini a partir de una descripción; la persona no existe. La malla es la de MPFB, CC0, ajustada a esas láminas.
 - Luz del amanecer: «dawn», Poly Haven, CC0. three.js: MIT. meshoptimizer: MIT.
