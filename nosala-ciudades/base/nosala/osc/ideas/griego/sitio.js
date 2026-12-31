@@ -39,7 +39,7 @@ semilla(17);const eje=u=>F.eje(min(u,118)),tan=u=>{const d=eje(u+1)-eje(u-1),l=H
 let q_=0;const fila=(lado,L_)=>{let u=57.5;for(const[n,w,d,ex=0,gir=0]of L_){const c=u+w/2,t=tan(c),D=2.75+d/2+ex,U=c-t[1]*lado*D,V=eje(c)+t[0]*lado*D,a=atan2(-t[0]*lado,t[1]*lado)+gir;P(n,U,V,cos(a),sin(a),{y:S(c,eje(c)+lado*3)+.06,k:2,t:tinta(['Tintoreros','Puerto','Alfareros','Puerto','Tintoreros'][(q_++)%5])});u+=w+.7}};
 fila(1,[['casa_tejada',7.8,6.2,0,.05],['casa_portal',7.0,6.4,.0,-.05],['patio_medio',13.2,12,0,.03],['torre_casa',5,4.8,.2,.0],['casa_rasa_c',6.8,5.4,.5,.08],['casa_rasa_b',5.8,5.2,.4,.1]]);
 fila(-1,[['casa_media_a',7.4,6,.1,-.05],['casa_entera',5.8,5.2,0,.06],['fuente',5.6,2.9,.55,0],['patio_en_pie',13.2,12,.1,-.03],['casa_tejada',7.8,6.2,.3,-.08],['casa_rasa_a',7.6,6.2,.4,0]]);
-for(let u=56;u<111;u+=3.9){const t=tan(u);if(pr(.86))P('losas',u,eje(u)+az(-.25,.25),t[0],t[1],{dy:-.035})}
+for(let u=56;u<111;u+=3.9){const t=tan(u),ok=pr(.86),dv=ok?az(-.25,.25):0;if(ok&&u>=81)P('losas',u,eje(u)+dv,t[0],t[1],{dy:-.035})}
 P('puerta',112,eje(112),...tan(112));for(const[n,u,k]of[['tinaja',64,1.95],['tinaja_rota',65.4,2.0],['banco',73,-2.0],['escombro_chico',69,2.4],['pozo',84,-1.75],['escombro_chico',95,-2.2],['sillares_caidos',101,2.6],['tinaja',79,-2.1],['tambor_suelto',60,-1.6],['escombro_chico',77.5,2.3]]){const t=tan(u);P(n,u-t[1]*k,eje(u)+t[0]*k,-t[1]*-Math.sign(k),-t[0]*Math.sign(k),{dy:-.03})}
 // camino de tumbas
 for(const[u,k,n]of[[118,4,'estela'],[122,-4.2,'estela_rota'],[126,4.4,'pedestal'],[131,-4,'estela'],[136,4.2,'estela_rota'],[141,-4.6,'estela']])P(n,u,eje(118)+k,.4,-k,{vz:az(-.08,.08)});

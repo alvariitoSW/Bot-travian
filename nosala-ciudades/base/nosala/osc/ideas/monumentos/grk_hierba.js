@@ -4,6 +4,7 @@ const {ru2,ss}=F,h1=(x,z)=>ru2(x*.13,z*.13)+.5*ru2(x*.41+3,z*.41);
 // tierra y hierba se mezclan en una franja de unos 3 m, con flecos: nada de bordes de mapa
 const cae=(n,d,k)=>F.lp(-.85,k,ss(-.30,.30,n+d));
 export const hierba=(x,z,g)=>{if(x<380||x>745||z<-160||z>335)return g;const[u,v]=F.uv(x,z),r=Math.hypot(u,v),n=.8*ru2(x*.10,z*.10)+.55*ru2(x*.27+3,z*.27)+.35*ru2(x*.9,z*.9+5);
+ if(u>56.8&&u<81.2&&(Math.abs(v-F.eje(Math.min(u,118)))<5.4||(u>65&&u<74&&v-F.eje(u)>0&&v-F.eje(u)<6.5)))return -.85;
  const hu=F.hueco(u,v),p=F.plaza2(u,v),c=F.calle2(u,v),fl=F.fila(u,v);
  if(fl){const t=Math.abs(((fl[1]*F.NF)%1)-.5)*2*1,ab=ru2(u*.09+11,v*.09-7); // 0 en la cepa, 1 en medio de la calle; tramos abandonados tomados por la hierba
   return F.lp(-.42,.32+.22*n,ss(.16,.66,t+.52*n+.58*ss(-.12,.24,ab)))}

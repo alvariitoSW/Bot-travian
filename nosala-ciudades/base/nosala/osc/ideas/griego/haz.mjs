@@ -1,5 +1,5 @@
 // node haz.mjs → bin/i_grk.bin (todas las piezas, cerca y lejos, con sus rincones) + puestas.json. Un proceso, ~1 min
-import fs from 'node:fs';import {PIEZAS,hace} from './piezas.js';import * as M from './mallas.js';import * as ST from './sitio.js';import * as F from './forma.js';
+import fs from 'node:fs';import {PIEZAS,hace} from './piezas.js';import * as M from './mallas.js';import * as ST from './sitio.js';import * as F from './forma.js';import {construyeCalzada} from './calzada.js';
 const {hypot:H,min,max,floor,ceil,round,sqrt,cos,sin,abs}=Math,T0=Date.now(),R=Buffer,IDX={},trozos=[];let off=0;
 const RAY=[...Array(18)].map((_,k)=>{const h=(k+.5)/18,r=sqrt(1-h*h),t=k*2.39996;return[cos(t)*r,h,sin(t)*r]});
 const rincon=(G,base)=>{ // voxeles de 11 cm de la pieza de cerca; 18 rayos por punto
@@ -9,6 +9,7 @@ const rincon=(G,base)=>{ // voxeles de 11 cm de la pieza de cerca; 18 rayos por 
 const guarda=(n,G,A)=>{const c=G.P.length/3,B=R.alloc(c*24),im=[];for(let i=0;i<c;i++){const o=i*24;for(let k=0;k<3;k++)B.writeFloatLE(G.P[i*3+k],o+k*4);for(let k=0;k<3;k++)B.writeInt8(round(127*max(-1,min(1,G.N[i*3+k]))),o+12+k);const t=G.C[i*3]<0;B[o+15]=A[i];B[o+16]=G.K[i*4]+(t?8:0);B[o+17]=round(G.K[i*4+1]*255);B[o+18]=round(255*G.K[i*4+2]);B[o+19]=round(255*min(1,max(0,G.K[i*4+3])));for(let k=0;k<3;k++)B[o+20+k]=t?round(255*sqrt(min(1,-G.C[i*3+k]*.7))):round(255*sqrt(min(1,G.C[i*3+k])))}const J=c>65535?new Uint32Array(G.I):new Uint16Array(G.I);const jb=R.from(J.buffer),pad=(4-jb.length%4)%4;trozos.push(B,jb,R.alloc(pad));let r=0;for(let i=0;i<G.P.length;i+=3)r=max(r,H(G.P[i],G.P[i+1],G.P[i+2]));IDX[n]={o:off,n:c,i:G.I.length,g:c>65535?4:2,r:+r.toFixed(2)};off+=B.length+jb.length+pad};
 const TM=[];const solo=process.argv[2];for(const n in PIEZAS){const a=hace(n),b=hace(n,1);guarda(n,a,rincon(a,a));guarda(n+'_l',b,rincon(b,a))}
 const CS=JSON.parse(fs.readFileSync('casas.json'));
+let CAL=null;
 // ── la tapa: el relleno detrás de los cuartos. Nunca asoma por encima del muro que tiene delante; sube en rampa suave hasta la ladera y pasa por debajo de las casas ──
 {const {en,LS,yd,RET,S0}=ST,G=M.saco(),K=11,X=[],Y=[],Q=[],baja=(e,y)=>{const[x,z]=F.xz(...e);for(const c of CS){const A=x-c.x,Z=z-c.z,a=A*cos(c.g)-Z*sin(c.g),b=A*sin(c.g)+Z*cos(c.g);if(abs(a)<c.w/2+1.4&&abs(b)<c.d/2+1.4)y=min(y,c.y-.25)}return y},N=floor(LS);
  for(let s=0;s<=N;s++){const h=S0(...en(s,-1.5));let i=5;while(i>0&&yd(s,i)>h+.4)i--;const y0=yd(s,i),y1=i<5?yd(s,i+1):y0,k=i<5?(h-y0)/(y1-y0):0,to=i===5?y0+.12:k<.12?y0+.05:k<.62?y0+1.1:y1+.05,E=F.FON(h)+2.4,o=max(0,i-1)*RET+.25;X.push([]);Y.push([]);Q.push(h<14.2);for(let j=0;j<=K;j++){const z=lp_(o,Math.max(E,o+1),j/K),e=en(min(s,LS),-z);X[s].push(e);Y[s].push(min(baja(e,S0(...e)-.05),to+.55*(z-o))+(j?.45*F.ru2(e[0]*.9,e[1]*.9)+.25*F.ru2(e[0]*2.3,e[1]*2.3):0))}}
@@ -18,8 +19,17 @@ const CS=JSON.parse(fs.readFileSync('casas.json'));
   if(j>1&&j<K&&!Q[s]&&!Q[Math.min(N,s+1)]){const r=F.ru2(e[0]*1.7+4,e[1]*1.7);if(r>.12)TM.push([...e,.35+r,Y[s][j]]);if(s%3===0&&j%3===2&&r<.2)ST.P(r<-.1?'roca':'escombro_chico',e[0],e[1],Math.cos(s*2.1),Math.sin(s*2.1),{y:Y[s][j]-.06,e:.75})}}}
  for(let s=0;s<N;s++)if(!Q[s]&&!Q[s+1])for(let j=0;j<K;j++)M.cu(G,id[s][j],id[s][j+1],id[s+1][j+1],id[s+1][j]);
  function lp_(a,b,t){return a+(b-a)*t}
- guarda('tapa',G,new Uint8Array(G.P.length/3).fill(215))}
+ // Sumar la calzada del tramo u=57..80 a la malla de mundo de tapa (0 llamadas de dibujo extra)
+ const nTapa=G.P.length/3;
+ CAL=construyeCalzada(ST);
+ for(let i=0;i<CAL.G.P.length;i++)G.P.push(CAL.G.P[i]);
+ for(let i=0;i<CAL.G.N.length;i++)G.N.push(CAL.G.N[i]);
+ for(let i=0;i<CAL.G.K.length;i++)G.K.push(CAL.G.K[i]);
+ for(let i=0;i<CAL.G.C.length;i++)G.C.push(CAL.G.C[i]);
+ for(let i=0;i<CAL.G.I.length;i++)G.I.push(CAL.G.I[i]+nTapa);
+ const aoTapa=new Uint8Array(nTapa+CAL.A.length);aoTapa.fill(215,0,nTapa);aoTapa.set(CAL.A,nTapa);
+ guarda('tapa',G,aoTapa)}
 const q=ST.mete(CS),nc=ST.cuestas(CS);
 const J=R.from(JSON.stringify({IDX}));let hd=R.alloc(4);hd.writeUInt32LE(J.length+(4-J.length%4)%4);fs.writeFileSync(new URL('../../bin/i_grk.bin',import.meta.url),R.concat([hd,J,R.alloc((4-J.length%4)%4,32),...trozos]));
-const f=v=>+v.toFixed(3);fs.writeFileSync('puestas.json',JSON.stringify({L:ST.L.map(o=>[o.n,f(o.x),f(o.y),f(o.z),f(o.g),f(o.e),f(o.ey),f(o.vx),f(o.vz),...o.t.map(f),f(o.s),o.k]),OLIVOS:ST.OLIVOS.map(([u,v,h])=>[...F.xz(u,v),ST.S(u,v),h].map(f)),PARRAS:ST.PARRAS.map(([u,v,h])=>[...F.xz(u,v),ST.S(u,v),h].map(f)),MATAS:[...ST.MATAS.map(([u,v,h])=>[...F.xz(u,v),ST.S(u,v),h].map(f)),...TM.map(([u,v,h,y])=>[...F.xz(u,v),y,h].map(f))]}));
-let tc=0,tl=0;for(const o of ST.L){tc+=IDX[o.n].i/3;tl+=IDX[o.n+'_l'].i/3}console.log('piezas',Object.keys(PIEZAS).length,'puestas',ST.L.length,'casas',q,'cuestas',nc,'matas',ST.MATAS.length+TM.length,'tris todo cerca',tc|0,'todo lejos',tl|0,'bin MB',(off/1e6).toFixed(1),((Date.now()-T0)/1000).toFixed(0)+'s');
+const f=v=>+v.toFixed(3);fs.writeFileSync('puestas.json',JSON.stringify({L:ST.L.map(o=>[o.n,f(o.x),f(o.y),f(o.z),f(o.g),f(o.e),f(o.ey),f(o.vx),f(o.vz),...o.t.map(f),f(o.s),o.k]),OLIVOS:ST.OLIVOS.map(([u,v,h])=>[...F.xz(u,v),ST.S(u,v),h].map(f)),PARRAS:ST.PARRAS.map(([u,v,h])=>[...F.xz(u,v),ST.S(u,v),h].map(f)),MATAS:[...ST.MATAS.map(([u,v,h])=>[...F.xz(u,v),ST.S(u,v),h].map(f)),...TM.map(([u,v,h,y])=>[...F.xz(u,v),y,h].map(f))],HIERBA_CALLE:CAL.HIERBA_CALLE.map(r=>r.map(f)),HUECOS_CALLE:CAL.HUECOS_UV.map(r=>r.map(f))}));
+let tc=0,tl=0;for(const o of ST.L){tc+=IDX[o.n].i/3;tl+=IDX[o.n+'_l'].i/3}console.log('piezas',Object.keys(PIEZAS).length,'puestas',ST.L.length,'casas',q,'cuestas',nc,'matas',ST.MATAS.length+TM.length,'calzada_tris',CAL.G.I.length/3|0,'hierba_calle',CAL.HIERBA_CALLE.length,'tris todo cerca',tc|0,'todo lejos',tl|0,'bin MB',(off/1e6).toFixed(1),((Date.now()-T0)/1000).toFixed(0)+'s');
