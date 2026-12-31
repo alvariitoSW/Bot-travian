@@ -1,5 +1,5 @@
 // Un soldado que anda por un sitio tranquilo, sin peleas: cuerpo, capa, viento, cámara detrás y sonido. Lo usan la tarde y el alba.
-import {alt,cl,ss,lp} from './terreno.js';import {caminante,camara} from './andar.js';import {bancoDe,ang} from './mov.js';import {pasos} from './pasos.js';import {armario,LLEVA} from './ropa.js';import {Sprite,SpriteMaterial,CanvasTexture,AdditiveBlending} from 'three';
+import {alt,cl,ss,lp} from './terreno.js';import {caminante,camara,VISTA} from './andar.js';import {bancoDe,ang} from './mov.js';import {pasos} from './pasos.js';import {armario,LLEVA} from './ropa.js';import {Sprite,SpriteMaterial,CanvasTexture,AdditiveBlending} from 'three';
 const {hypot,sin,cos,atan2,PI,abs,exp,max}=Math,GES=['coge','tira','cae','levanta','sienta','alza',/* [sendas] */'cae2','daño'];
 /** el oído en la cámara, y el fondo: mar según lo cerca que esté, viento según la racha */
 export const ambienta=(M,so,vi=.2,{mar,...x}={})=>{if(!so)return;const p=M.cam.position,e=M.cam.matrixWorld.elements;so.oyente(p.x,p.y,p.z,atan2(-e[8],-e[10]));so.ambiente({mz:M.CALA?.agua?1:-1,fuego:0,dia:1,viento:cl(.22+.62*vi),nube:0,tension:0,alba:0,...x,mar:mar??lp(.62,.12,ss(4,45,M.borde?.(p.x,p.z)??20))})};
@@ -7,7 +7,7 @@ export const ambienta=(M,so,vi=.2,{mar,...x}={})=>{if(!so)return;const p=M.cam.p
 export const hondo=(M,x,z)=>M.CALA?.agua?M.CALA.agua(x,z)-M.alt(x,z):-1;
 export async function pasea({M,lee,so,dedo},{ini,retoca=null,mar=.3,dia=1}={}){
  const B=await bancoDe(lee,M.D.ind.huesos,GES),o=M.soldado();o.desarma();(await armario(M,lee)).viste(o,LLEVA.isla);
- const pie=pasos(so,M),s=caminante(B,M.ob,{x:ini[0],z:ini[1],g:ini[2],armado:false,huella:(x,z,r,izq)=>{pie(x,z,{v:s.v,agach:s.agach,izq,h:hondo(M,x,z),t:M.U?.t?.value??0});M.CALA?.pisa?.(x,z,s.g,izq)},retoca}),cam=camara(M.cam);cam.tapa=(x,z)=>{for(const[a,b,R]of M.CIR||[])if((x-a)**2+(z-b)**2<(R+.22)**2)return true;return false};
+ const pie=pasos(so,M),s=caminante(B,M.ob,{x:ini[0],z:ini[1],g:ini[2],armado:false,huella:(x,z,r,izq)=>{pie(x,z,{v:s.v,agach:s.agach,tumba:s.tumba,izq,h:hondo(M,x,z),t:M.U?.t?.value??0});M.CALA?.pisa?.(x,z,s.g,izq)},retoca}),cam=camara(M.cam);cam.tapa=(x,z,y)=>{for(const[a,b,R,h]of M.CIR||[])if((x-a)**2+(z-b)**2<(R+.22)**2&&!(h&&y>M.alt(a,b)+h+.2))return true;return false};
  const cv=document.createElement('canvas');cv.width=cv.height=64;{const g=cv.getContext('2d'),r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'rgba(255,255,255,1)');r.addColorStop(.18,'rgba(255,255,255,.55)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,64,64)}
  const br=new Sprite(M.prep(new SpriteMaterial({map:new CanvasTexture(cv),color:'#ffe6b8',transparent:true,depthWrite:false,blending:AdditiveBlending,opacity:0,fog:false}),'brillo'));br.scale.setScalar(.5);br.renderOrder=8;M.e.add(br);
  const niv=()=>M.CALA?.agua?M.CALA.agua(s.x,s.z):-99;
@@ -19,7 +19,7 @@ export async function pasea({M,lee,so,dedo},{ini,retoca=null,mar=.3,dia=1}={}){
   paso(dt,m={},{manda=true}={}){W.t+=dt;const mu=hypot(m.ox||0,m.oz||0)>.05;if(manda&&!W.sit)s.c.corta(mu);const q=!manda||W.sit||s.c.ges,ra=M.racha(s.x,s.z);W.vi+=(ra-W.vi)*(1-exp(-dt*3));const k=1.6+5.4*W.vi;s.c.vie=[M.VIE[0]*k,M.VIE[1]*k];
    if(W.sit==='baja'&&(s.c.ges?.t??9)>3.6)W.sit='sentado';if(W.sit==='alza'&&!s.c.ges)W.sit=null;
    if(manda&&mu&&s.v>.4&&(W.mo?.mirado()??9)>1.5){const d=ang(s.g-cam.yaw);cam.yaw+=sin(d)*(abs(d)>2.4?0:1)*.55*dt}
-   s.mira=cam.yaw;s.alto=cam.pit-.17;for(let n=max(1,Math.ceil(dt/.034)),i=0;i<n;i++)s.paso(dt/n,q?0:m.ox||0,q?0:m.oz||0,!q&&m.corre,niv());o.viste(s.c,s.tela);W.al+=((W.sit&&W.sit!=='alza'?.72:s.agach?1.02:1.42)-W.al)*(1-exp(-dt*5));if(!W.libre)cam.pon(dt,s,niv(),W.al);o.o.visible=W.libre||cam.d>.8},
+   s.mira=cam.yaw;s.alto=cam.pit-.17;for(let n=max(1,Math.ceil(dt/.034)),i=0;i<n;i++)s.paso(dt/n,q?0:m.ox||0,q?0:m.oz||0,!q&&m.corre,niv());o.viste(s.c,s.tela);W.al+=((W.sit&&W.sit!=='alza'?.72:s.agach?VISTA.agach:VISTA.alto)-W.al)*(1-exp(-dt*(s.agach?VISTA.baja:5)));if(!W.libre){cam.pon(dt,s,niv(),W.al);const a=cam.ab>.02?cam.ab:0;if(a||W.ab){M.cam.fov+=a-(W.ab||0);W.ab=a;M.cam.updateProjectionMatrix()}}o.o.visible=W.libre||cam.d>.8},
   suena:x=>ambienta(M,so,W.vi,{dia,mar:M.borde?undefined:mar,...x}),
   gira(dx,dy){cam.yaw-=dx;cam.pit=cl(cam.pit+dy,-.42,.95)},rueda(d){cam.dist=cl(cam.dist+d*.003,2.4,7)}};
  return W}

@@ -4,6 +4,20 @@
 (function (root) {
   'use strict';
   const NOVEDADES = [
+    { v: 235, fecha: '31/12/2026', cosas: [
+      'Nosala: los pies doblan los dedos al andar, y en las curvas el cuerpo se echa hacia dentro',
+      'Nosala: si estás cogiendo algo y echas a andar, lo deja o se lo guarda por el camino; ya no te quedas clavado',
+      'Nosala: los ruidos y la música suenan en el mismo sitio y en el mismo tono; el viento canta y las olas rompen a compás',
+      'Nosala: al despertar la cámara ya no se atasca con el cofre, y al comer se le ve la cara',
+      'Las manos trabajan juntas al fabricar: cada una coge lo que tiene de su lado, una sujeta y la otra ata, y la que no trabaja descansa cerca.',
+      'El soldado aprende con la práctica: los primeros nudos los tantea y se le escapa la cuerda; cuando ha hecho unos cuantos va suelto y rápido. Con las manos heladas vuelve a ir torpe.'] },
+    { v: 234, fecha: '30/12/2026', cosas: [
+      'Nosala: ya no hay barras de carga; de un capítulo a otro solo hay un fundido, y si hay que esperar ves y oyes la isla, nunca una pantalla negra',
+      'Nosala: hojas nuevas, con su nervio, su borde mordido y la luz al trasluz; y hierba de briznas finas con espigas',
+      'Nosala: hay manchas de pasto alto donde esconderte; se abren a tu paso y dejan surco',
+      'Nosala: puedes tumbarte y arrastrarte (desliza dos veces hacia abajo, o la tecla C dos veces); quieto en el pasto, casi no se te oye',
+      'Nosala: si te paras dos segundos de día, el viento sopla hacia donde toca ir',
+      'Nosala: la música pasa de un capítulo a otro sin quedarse muda en medio'] },
     { v: 233, fecha: '30/12/2026', cosas: [
       '«Esto no me gusta», con señalar, escribir y una mesa de cuatro opiniones.'] },
     { v: 232, fecha: '30/12/2026', cosas: [

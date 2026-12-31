@@ -71,10 +71,22 @@ export function unta(o,cuanta=1){if(!(o.te>0))return 0;const b=min(cuanta,1-o.br
 /** un golpe con el canto en el pedernal. dist = lo lejos del borde (0…1), f = fuerza, nucleo = lo que le queda al pedernal (1 = entero). → {lasca:{gr,filo}|null, nucleo, por}
  *  Cerca del borde, fina: corta mucho y se mella pronto. Más adentro, gorda, y pide más golpe. Con poco golpe no salta; con demasiado, salta hecha trizas (corta la tela igual).
  *  Un pedernal gastado solo da lascas finas, pero siempre da: nunca se queda nadie sin filo, ni sin piedra para el fuego */
-export function talla({dist=.3,f=.6,az=.5,nucleo=1}={}){const a=dado(az),d=cl(dist),pide=.20+.50*d;if(f<pide*.8)return{lasca:null,nucleo,por:'poco'};
- const mas=ss(0,1,(f-pide*1.75)/.30),cabe=lp(.10,1,ss(.08,.75,nucleo)),gr=cl(min(cabe,(.04+.96*d+.12*(a-.5))*(1-.45*mas))),filo=cl(1-.06*a-.45*mas);
+export function talla({dist=.3,f=.6,az=.5,nucleo=1,n=0}={}){const a=dado(az),d=cl(dist),pide=.20+.50*d,an=.12*maña(n);/* con oficio, la fuerza que vale es un cuarto más ancha */if(f<pide*(.8-an))return{lasca:null,nucleo,por:'poco'};
+ const mas=ss(0,1,(f-pide*(1.75+an))/.30),cabe=lp(.10,1,ss(.08,.75,nucleo)),gr=cl(min(cabe,(.04+.96*d+.12*(a-.5))*(1-.45*mas))),filo=cl(1-.06*a-.45*mas);
  return{lasca:{gr:r3(gr),filo:r3(filo)},nucleo:r3(max(.08,nucleo-(.025+.095*gr+.05*mas))),por:mas>.5?'trizas':null}}
 const r3=v=>round(v*1e3)/1e3;
+
+// ---------- aprender ----------
+/** lo que saben unas manos que lo han hecho n veces, 0…1 */
+export const maña=n=>1-exp(-max(0,n||0)/6);
+/** las vueltas que ya dan solas las que saben mucho */
+export const SOLAS=5.5;
+/** vueltas por cada círculo del dedo: una el primer día, dos hacia el quinto. Pasadas las que hacen falta, un círculo es una vuelta: las de más las pide él de una en una */
+export const porCirculo=(n,v=0)=>v>=SOLAS?1:1+1.2*(1-exp(-max(0,n||0)/2.8));
+/** lo que lleva aprendido esta partida: cuántas veces ha hecho cada cosa. Las de antes no lo traen, y vale 0. No baja nunca */
+export const oficioDe=E=>{const o=E.oficio&&typeof E.oficio==='object'?E.oficio:E.oficio={};for(const k of['ata','talla','tala','clava'])if(!(o[k]>=0))o[k]=0;return o};
+/** aprende: suma 1 (o lo que sea) a una cosa */
+export const aprende=(E,k,d=1)=>{const o=oficioDe(E);o[k]=round((o[k]+max(0,d))*1e3)/1e3;return o[k]};
 
 // ---------- cómo ha quedado ----------
 /** 0 = se cae sola … 1 = no se mueve */

@@ -83,7 +83,7 @@ Se montan con `horno/sonido/real.py` y se guardan con `horno/sonido/junta.py`. L
 | ldezem | [Wood - Chopping 1](https://freesound.org/s/386223/) | asienta |
 | ldezem | [Wood - Steel on Wood 1](https://freesound.org/s/386226/) | asienta |
 | ldezem | [Torch - Ignite flame on soft](https://freesound.org/s/386385/) | llamarada |
-| giddster | [Water splash & drops 1](https://freesound.org/s/386437/) | colea |
+| giddster | [Water splash & drops 1](https://freesound.org/s/386437/) | colea, huyen |
 | meggiepie | [Tiny Hammer on Stone.wav](https://freesound.org/s/389692/) | talla |
 | nickyg11p | [RockScrape03.wav](https://freesound.org/s/390858/) | roce_piedra |
 | corkob | [Ambience EXT day beach medium waves splash (estoril portugal).flac](https://freesound.org/s/392647/) | ola |
@@ -102,3 +102,20 @@ Se montan con `horno/sonido/real.py` y se guardan con `horno/sonido/junta.py`. L
 | 14FPanskaPavlik_Filip | [sand paper.wav](https://freesound.org/s/420061/) | roce_piedra |
 | hmilleo | [sea 02.wav](https://freesound.org/s/425073/) | ola |
 | hmilleo | [sea 01.wav](https://freesound.org/s/425074/) | ola |
+| EduFigg | [bird in oostduinen 8 - STE-017.wav](https://freesound.org/s/266352/) | pajaro |
+| EduFigg | [bird in oostduinen 20.wav](https://freesound.org/s/266379/) | pajaro |
+| BoredtoInsanity | [Birds! Clean.wav](https://freesound.org/s/389742/) | pajaro |
+| SieuAmThanh | [TuHú2.wav](https://freesound.org/s/398080/) | buho |
+| s-cheremisinov | [Simple Swoosh_28.wav](https://freesound.org/s/402203/) | zumba |
+| s-cheremisinov | [Simple Swoosh_27.wav](https://freesound.org/s/402204/) | zumba |
+| s-cheremisinov | [Simple Swoosh_30.wav](https://freesound.org/s/402209/) | zumba |
+| s-cheremisinov | [Simple Swoosh_04.wav](https://freesound.org/s/402238/) | zumba |
+| penetrermind | [birt_21.wav](https://freesound.org/s/405486/) | pajaro |
+| penetrermind | [birt_20.wav](https://freesound.org/s/405487/) | pajaro |
+| penetrermind | [birt_23.wav](https://freesound.org/s/405490/) | pajaro |
+| waxsocks | [Roar.wav](https://freesound.org/s/410343/) | rugido |
+| KieranKeegan | [Fire_Crackle_1.wav](https://freesound.org/s/422742/) | chasca |
+| IPaddeh | [Fire_Crackle_02.wav](https://freesound.org/s/422850/) | chasca |
+| IPaddeh | [Fire_Crackle_01.wav](https://freesound.org/s/422851/) | chasca |
+| cazadordoblekatana | [26-Roar.wav](https://freesound.org/s/429124/) | rugido |
+| RoofDog | [Wind in Stanford Trees.wav](https://freesound.org/s/79253/) | hojas |
