@@ -47,7 +47,7 @@ def portada(cx,abierta=False,dl=DL,hl=HL):
 for l in(-1,1):
     A.G=B.G=gira(l*X,0,l);cs=[l*z for z in PZ];lo,hi=sorted((l*Z0,l*Z1));TL=[(0,.95,'rojo'),(.95,HL,'muro')];x=lo
     for c in sorted(cs):
-        ab=l>0 and abs(c-PZ[ISLA])<.01;pano(Z0,1,x,c-DL,TL);A.caja(x,c-DL-.17,.93,1.0,Z0,Z0+.06,'marmol');A.caja(x,c-DL-.17,0,.16,Z0,Z0+.09,'marmol','y');portada(c,ab);x=c+DL
+        ab=abs(c-l*PZ[ISLA])<.01;pano(Z0,1,x,c-DL,TL);A.caja(x,c-DL-.17,.93,1.0,Z0,Z0+.06,'marmol');A.caja(x,c-DL-.17,0,.16,Z0,Z0+.09,'marmol','y');portada(c,ab);x=c+DL
     pano(Z0,1,x,hi,TL);A.caja(x+.17,hi,.93,1.0,Z0,Z0+.06,'marmol');pano(Z0,1,lo,hi,[(HL,3.55,'muro'),(3.55,3.8,'greca'),(3.8,H,'muro')])
     for i in range(4):
         c=l*(PZ[i]+1.5);A.caja(c-.2,c+.2,0,.12,Z0+.02,Z0+.36,'marmol','y');A.torno(c,Z0+.16,[(.15,.12),(.16,.17),(.13,.23)],'marmol',20);A.torno(c,Z0+.16,[(.13,.23),(.125,1.4),(.105,3.3)],'marmol',24,.07);A.torno(c,Z0+.16,[(.105,3.3),(.17,3.44),(.17,3.48)],'marmol',20);A.caja(c-.18,c+.18,3.48,3.55,Z0,Z0+.34,'marmol')
@@ -238,6 +238,24 @@ A.caja(-1.02,1.02,.70,.72,TI-1.02,TI+1.02,'ia3','xXyzZ')
 for l in(-1,1):
     for m in(-1,1):B.torno(l*1.06,TI+m*1.06,[(.05,.86),(.07,.9),(.03,.95),(0,1.0)],'oro',12)
 A.G=B.G=None
+# la sala de la lucha, al oeste (espejo de la de la isla), con círculo de arena, escudo y espada en su soporte
+A.G=B.G=gira(-X,PZ[ISLA],-1);sala(RI,FI,MI,'ia1',DL,HL,1.35)
+A.torno(0,TI,[(1.16,0),(1.15,.14),(1.03,.14),(1.03,.10),(0,.10)],'marmol',44)
+A.torno(0,TI,[(1.06,.14),(1.06,.155),(1.02,.155),(1.02,.14)],'oro',44)
+A.torno(0,TI,[(1.03,.10),(1.03,.115),(0,.115)],'arena',44)
+# soporte central con escudo redondo y espada
+B.torno(0,TI,[(.32,.11),(.28,.20),(0,.20)],'marmol',20)
+B.caja(-.26,.26,.20,.26,TI-.14,TI+.14,'madera');B.caja(-.06,.06,.26,1.19,TI-.05,TI+.05,'madera');B.caja(-.26,.26,.87,.94,TI-.05,TI+.05,'madera')
+for l in(-1,1):B.caja(l*.24-.03,l*.24+.03,.87,1.01,TI-.04,TI+.04,'bronce')
+# escudo (aspis)
+for i in range(28):
+    a0,a1=i/28*6.2832,(i+1)/28*6.2832;r=.41;cx_,cy_,cz_=-.09,.73,TI+.11
+    p0=(cx_+r*math.cos(a0),cy_+r*math.sin(a0),cz_);p1=(cx_+r*math.cos(a1),cy_+r*math.sin(a1),cz_);pc=(cx_,cy_,cz_+.09)
+    B.cara([p0,p1,pc],'bronce',smooth=True);B.cara([p1,p0,(cx_,cy_,cz_-.02)],'madera')
+B.torno(-.09,TI+.14,[(.09,.72),(.09,.74),(0,.74)],'oro',14)
+# espada (xiphos) junto al escudo
+B.caja(.23,.29,.33,1.01,TI+.01,TI+.03,'marmol');B.caja(.18,.34,1.01,1.04,TI,TI+.04,'bronce');B.tubo((.26,1.04,TI+.02),(.26,1.19,TI+.02),.019,'madera',10);B.torno(.26,TI+.02,[(0,1.19),(.032,1.22),(0,1.25)],'oro',12)
+A.G=B.G=None
 PF=((-4.3,15.2,.42),(4.3,15.2,-.42));puesto(*PF[0],'ia2','yelmo',-1);puesto(*PF[1],'ia3','gigante',1)
 oa,ob=A.hace(),B.hace();print('caras',len(oa.data.polygons),len(ob.data.polygons),flush=True)
 resto=open(AQ+'/../../biblioteca/horno/sala3d.py').read()
@@ -254,5 +272,6 @@ def luces(SX,SB,MZ,G=lambda x,y,z:(x,y,z)):
         for z in MZ:area('puesto',G(l*(SX-1.5),SH-.35,z),D_(l*.55,-1.0,0),1.6,.4,42)
     area('sala',G(0,SH-.3,SB+1.7),D_(0,-.75,-1),3.4,.4,60)
 luces(3.0,-20.1,MC);luces(RI,FI,MI,gira(X,PZ[ISLA],1));area('maqueta',gira(X,PZ[ISLA],1)(0,3.9,TI),(0,-1,0),1.6,1.6,70)
+luces(RI,FI,MI,gira(-X,PZ[ISLA],-1));area('arena',gira(-X,PZ[ISLA],-1)(0,3.9,TI),(0,-1,0),1.6,1.6,70)
 exec('\n'.join(l for l in resto[resto.index('# luces\n'):].split('\n') if not l.startswith(("for l in(-1,1):","    a=bpy.data.lights.new('pared'","a=bpy.data.lights.new('fondo'"))))
 exec(open(AQ+'/fachada.py').read())
