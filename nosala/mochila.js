@@ -9,7 +9,7 @@ const PASA=[// derecha
  PASI=[[[.114,1.462,-.100],[0,.62,-.78],[17,18,19,32],[146,51,33,25]],[[.130,1.474,-.058],[0,.99,-.05],[32,17,18,19],[83,80,57,35]],[[.140,1.424,.038],[0,.72,.69],[20,19,18,17],[91,73,51,40]],[[.146,1.336,.106],[.05,.12,.99],[16,20,17,18],[112,70,54,19]],[[.168,1.280,.106],[.35,0,.94],[16,17,20,15],[165,59,20,11]],[[.194,1.246,.028],[.95,0,.30],[16,15,17,14],[148,83,16,8]],[[.174,1.212,-.068],[.72,0,-.69],[15,16,14,17],[127,112,10,6]]];
 for(const q of[...PASA,...PASI]){const w=q[3].reduce((a,b)=>a+b,0);q[3]=q[3].map(x=>x/w)}
 const HU=17,ESP=-.158,ALTO=1.405,MEDIO=.010;/* el hueso del pecho, dónde está la espalda con la tela puesta, a qué altura va el nudo de arriba y el medio del cuerpo */
-export function mochila({M,s,so,po,bolsa:B,PZ,mt,dibuja,piso,son=()=>{}}){const c=s.c,g=new T.Group(),sa={o:null,ll:-1,bo:-1,t:null},m={hay:false,lugar:[-.66,-.20],k:0,g};g.visible=false;M.e.add(g);let cor=null,asoma=[],fir='',nac=null,vis=0,ye=0;const p0=V(),v0=V(),of=V(),ov=V(),q0=new T.Quaternion(),q1=new T.Quaternion(),mb=new T.Matrix4(),ps=V(),pg=V(),qg=new T.Quaternion(),eu=new T.Euler(0,0,0,'YXZ'),a_=V(),b_=V(),uno=V(1,1,1);
+export function mochila({M,s,so,po,bolsa:B,PZ,mt,dibuja,piso,son=()=>{}}){const c=s.c,g=new T.Group(),sa={o:null,ll:-1,bo:-1,t:null},m={hay:false,lugar:[-.66,-.20],k:0,g};g.visible=false;M.e.add(g);let cor=null,ro=null,roH=0,asoma=[],fir='',nac=null,vis=0,ye=0;const RO=[0,-.045,-.02],p0=V(),v0=V(),of=V(),ov=V(),q0=new T.Quaternion(),q1=new T.Quaternion(),mb=new T.Matrix4(),ps=V(),pg=V(),qg=new T.Quaternion(),eu=new T.Euler(0,0,0,'YXZ'),a_=V(),b_=V(),rx_=V(),ry_=V(),rz_=V(),uno=V(1,1,1);
  /* lo que va dentro: lo de encima de la capa, mientras está tendida, no */const va=o=>o.k!=='zurron'&&o.i!==B.E.mano&&!mt.items.has(o.i),cuenta=()=>{let n=0;for(const o of B.lista)if(va(o))n+=lar(o)?0:1;return n};
  const quita=()=>{if(sa.o){g.remove(sa.o.o);sa.o.fuera?.();sa.o=null}for(const q of asoma){g.remove(q.h.o);q.h.fuera?.()}asoma=[];fir=''};
  // el cuerpo del saco y lo que asoma, solo cuando cambia
@@ -32,9 +32,12 @@ export function mochila({M,s,so,po,bolsa:B,PZ,mt,dibuja,piso,son=()=>{}}){const 
   G.attributes.position.needsUpdate=G.attributes.normal.needsUpdate=true};
  const rot=new T.Matrix4();
  m.nace=q=>{nac={t:0,p:V(...q)}};m.boca=()=>{a_.set(0,(sa.t?.H||.3)+.02,0).applyMatrix4(mb);return[a_.x,a_.y,a_.z]};const asa=()=>a_.set(0,(sa.t?.H||.3)*.93,0).applyMatrix4(mb),me=V();/** por dónde se coge: adónde va la mano */m.asa=()=>m.k>0&&m.k<1?me:asa();
+ /** sitio y ejes del rollo de la capa en el mundo */m.rollo=()=>{a_.set(...RO).applyMatrix4(mb);rx_.set(1,0,0).transformDirection(mb);ry_.set(0,1,0).transformDirection(mb);rz_.set(0,0,1).transformDirection(mb);return{p:[a_.x,a_.y,a_.z],x:[rx_.x,rx_.y,rx_.z],y:[ry_.x,ry_.y,ry_.z],z:[rz_.x,rz_.y,rz_.z]}};
  /** pa = cuánto está en el suelo (0 a la espalda, 1 posado); si no se dice, va solo hacia donde toca */
- m.paso=(dt,pa=null)=>{m.hay=B.hay('zurron')&&!!PZ;c.saco=0;if(!m.hay){if(g.visible){g.visible=false;if(cor)cor.o.visible=false}m.k=0;vis=0;return}
+ m.paso=(dt,pa=null)=>{m.hay=B.hay('zurron')&&!!PZ;c.saco=0;if(!m.hay){if(g.visible){g.visible=false;if(cor)cor.o.visible=false;if(ro)ro.o.visible=false}m.k=0;vis=0;roH=0;return}
   const ab=mt.abierta&&mt.est!=='cierra'||nac,Z=so.Mz,i=HU*12;viste(mt.est==='puesta'||mt.est==='abre'&&mt.t>-.05||mt.est==='cierra'&&mt.t<1.26&&!mt.suelto)/* se abre y se cierra cuando tiene la mano en él */;const t=sa.t;
+  const enR=!!mt.enRollo?.();if(!ro){ro=PZ.haz('rollo',0,{sombra:false});ro.o.position.set(...RO);g.add(ro.o)}ro.o.visible=enR;
+  const cal=enR||mt.est==='cierra'&&!mt.suelto&&mt.t>.82?1:0;roH=vis?roH+(cal-roH)*(1-exp(-dt*10)):cal;
   // de espaldas en el suelo no cabe debajo: lo deja al lado
   const boca=-(Z[i+6]);const tum=!mt.abierta&&-boca>.50&&c.X[1]<.55;if(pa===null){const d=ab||tum?1:0;m.k=vis?m.k+max(-dt/.5,min(dt/.5,d-m.k)):d}else m.k=pa;const k=ss(0,1,m.k);
   // a la espalda
@@ -43,8 +46,8 @@ export function mochila({M,s,so,po,bolsa:B,PZ,mt,dibuja,piso,son=()=>{}}){const 
   // hacia dentro no puede ir: la espalda no cede
   a_.set(0,0,1).applyQuaternion(q0);const de=of.dot(a_);if(de>0)of.addScaledVector(a_,-de*.8);ps.copy(p0).add(of);b_.copy(of).applyQuaternion(q1.copy(q0).invert());q0.multiply(q1.setFromEuler(eu.set(-b_.y*2.2-b_.z*1.6,0,b_.x*4)));
   // en el suelo
-  if(k>0){let X,Y,G_;if(mt.abierta){const q=mt.donde();[X,Y]=q.mun(...m.lugar);G_=q.g+PI+.35}else{const a=c.g+PI/2;X=c.x+sin(a)*.62;Y=c.z+cos(a)*.62;G_=c.g+2.2}if(!m.su||hypot(m.su[0]-X,m.su[1]-Y)>.02)m.su=[X,Y,piso(X,Y)];pg.set(X,m.su[2]-.004,Y);qg.setFromEuler(eu.set(0,G_,.05));
+  if(k>0){let X,Y,G_;if(mt.abierta){const q=mt.donde();[X,Y]=q.mun(...m.lugar);G_=q.g+PI+.35}else{const a=c.g+PI/2;X=c.x+sin(a)*.62;Y=c.z+cos(a)*.62;G_=c.g+2.2}if(!m.su||hypot(m.su[0]-X,m.su[1]-Y)>.02)m.su=[X,Y,piso(X,Y)];pg.set(X,m.su[2]-.004+.096*roH,Y);qg.setFromEuler(eu.set(0,G_,.05));
    if(nac){nac.t+=dt;const u=ss(1.0,1.6,nac.t);pg.lerp(nac.p,1-u);pg.y+=-(1-u)*t.H*.5+.10*sin(PI*u);if(nac.t>1.6){nac=null;son('suelta')}m.k=1;ps.copy(pg);q0.copy(qg)}
    else{ps.lerp(pg,k);q0.slerp(qg,k);/* por fuera del brazo, no a través de él */const w=sin(PI*k),a=c.g-PI/2;ps.x+=sin(a)*.26*w;ps.z+=cos(a)*.26*w;ps.y+=.10*w;mb.compose(ps,q0,uno);me.copy(asa());/* va colgado de la mano que lo lleva, llegue a donde llegue */if(pa!==null&&k<1&&so.puño){const h=so.puño('R',b_),W=ss(.02,.22,k)*ss(.995,.85,k);ps.addScaledVector(h.sub(me),W)}}}
   g.position.copy(ps);g.quaternion.copy(q0);const e=1+(sa.so>0?.05*sin(PI*sa.so):0);if(sa.so>0)sa.so-=dt*3.5;g.scale.set(e,1,e);g.visible=true;g.updateMatrix();mb.copy(g.matrix);cintas(k);cor.o.visible=true;vis=1;if(k<.5)c.saco=t};
- m.fuera_=()=>{quita();g.removeFromParent();cor?.o.removeFromParent()};return m}
+ m.fuera_=()=>{quita();if(ro){g.remove(ro.o);ro.fuera?.();ro=null}g.removeFromParent();cor?.o.removeFromParent()};return m}

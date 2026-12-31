@@ -253,9 +253,19 @@ const brea=(i,{q:me=1}={})=>{const q=masa(),s=mod(i,2)*4+3,n=15,r=az(s),bo=Array
  return q.posa(.0008)};
 const sueltoPalo=(m,i,{fin='roto',L=null,pun=.075}={})=>{const V=cual(m,i),q=masa(),l=L||V.L,F=forma(V,{x0:-l/2,L:l,xh:l*.62,pun:fin==='punta'?pun:0});palo(q,F,{l:m==='vara'?8:10,fin,paso:m==='vara'?.150:.072,sombra:fin==='punta'?(x)=>1+.55*ss(l/2-.085,l/2-.06,x):null});return q};
 
+/** la capa enrollada y atada con dos vueltas de cuerda a cada lado, con espiral de tela en las dos puntas */
+const rollo=()=>{const q=masa(),L=.44,R=.058,s=5,cin=x=>1-.14*exp(-(((abs(x)-.11)/.017)**2)),rad=(x,a)=>{const pl=1+.042*sin(x*38+a*2+s)+.020*cos(a*3-x*19),sol=.0035*ss(.15,.22,a)*ss(.55,.26,a);return R*cin(x)*pl+sol},co=(x,a,k=1)=>{const h=fb(x*24+s,a*2.1,3),so=.78+.22*sin(x*38+a*2+s)-.26*exp(-(((abs(x)-.11)/.018)**2));return osc(mz(ROJ,[.22,.038,.032],.35+.35*h),k*so*(.84+.32*h))};
+ // cuerpo del rollo (eje en x, centrado en 0)
+ q.capa(LIN);const W_=28,N_=16;q.red(W_,N_,(u,v)=>{const a=u*P2,x=(v-.5)*L,r=rad(x,a);return[[x,cos(a)*r,sin(a)*r],[x/.11,u*1.85,2],co(x,a),[0,.06,.06]]});
+ // las dos puntas: espiral real de la tela (4 vueltas con relieve y surco oscuro entre capas)
+ for(const sg of[-1,1]){q.canto();q.capa(LIN);const x0=sg*L/2,WA=36,VR=14;q.red(WA,VR,(u,v)=>{const a=u*P2,rr=v*rad(x0,a)*.99,sp=v*4.2+u*sg,fr=sp-floor(sp),sur=sin(PI*fr),ce=ss(.06,.20,v),rel=sg*(.0036*(sur-.45)*ce-.0042*(1-v)),k=(v<.08?.20:.22+1.08*sur**1.4)*(.88+.22*fb(cos(a)*v*8+sg,sin(a)*v*8,2));return[[x0+rel,cos(a)*rr,sin(a)*rr],[v*.35+sg*.2,u*1.5,2],osc(ROJ,k),[0,.08,.05]]});
+  if(sg>0){/* invierte las caras de la punta +x para que mire hacia fuera */const n=WA*VR*6,o=q.I.length-n;for(let i=o;i<q.I.length;i+=3){const t=q.I[i+1];q.I[i+1]=q.I[i+2];q.I[i+2]=t}}}
+ // dos ataduras dobles de cuerda en x = ±0,11 con nudo discreto arriba
+ const pe=PERF.cuerda;for(const x0 of[-.11,.11])for(const dx of[-.0055,.0055]){const x=x0+dx,P=[],m=24;for(let j=0;j<=m;j++){const a=j/m*P2,r=rad(x,a)+RC*.72;P.push([[x,cos(a)*r,sin(a)*r],[0,cos(a),sin(a)]])}cinta(q,P,pe,{L:pe.L2,f:(u,s_)=>[osc(U1,.86+.26*fb(s_*20+x0*50,3,2)),0,1],u0:x0*7+dx*30})}
+ return q};
 const HACE={rama:(i)=>sueltoPalo('rama',i).posa(),vara:i=>sueltoPalo('vara',i).posa(),arpon:i=>sueltoPalo('rama',i,{fin:'punta'}).posa(),pedernal,canto,lasca:(i,o)=>{const q=lasca(o.gr??.4,o.filo??1,i),m=masa();m.junta(q,p=>[p[0]-.052,p[1],p[2]]);return m.posa(.0004)},
  hueso:(i,o)=>{const q=hueso(i,o.filo??1),m=masa(),L=q.dat.L;m.junta(q,p=>[p[0]-L*.5,p[1],p[2]]);return m.posa(.0006)},clavo:(i,o)=>{const q=clavo(i,o.filo??1),m=masa(),L=q.dat.L,t=.055;m.junta(q,p=>[(p[0]-L*.5),p[1]-(p[0]-.02)*t,p[2]]);return m.posa(.0006)},
- cuerda,cuero,correa,tira,tela,brea,zurron:(i,o)=>{const a={ll:o.ll??.5,bo:o.bo||0},q=bolson(masa(),{...a,k:CUR});if(a.bo<.6)for(const L of lazo(a))cabo(q,L,{r:.0042,l:5,m:46});return q},
+ cuerda,cuero,correa,tira,tela,brea,rollo,zurron:(i,o)=>{const a={ll:o.ll??.5,bo:o.bo||0},q=bolson(masa(),{...a,k:CUR});if(a.bo<.6)for(const L of lazo(a))cabo(q,L,{r:.0042,l:5,m:46});return q},
  /** las dos correas: aquí solo la red; por dónde van lo dice mochila.js en cada cuadro */correaje:()=>{const q=masa();for(const s of[0,1]){q.capa(CUR);q.red(6,26,(u,v)=>[[u+s*3,0,v],[v*9.5,u*.36+s*.5],osc([1,.84,.66],(.86+.24*rz(round(v*26),s))*(u>.2&&u<.3?1.25:1)),[0,.03,0]])}return q}};
 const MONT=/^(hacha|lanza|antorcha)$/;
 // lo que cambia la forma, a escalones: así no se vuelve a cocer por nada
