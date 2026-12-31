@@ -35,6 +35,7 @@ Una escena corta en primera persona: duelo por la rendija del casco, mazazo, neg
 - La postura de la mano en un golpe se decide para el **impacto** (`mejor()`) y la mano viaja hacia ella (`viaja()`). Buscarla cuadro a cuadro dejaba el tercer golpe con la hoja mirando al cielo, desviada hasta 120 grados. Las dos búsquedas van en cuadros distintos, para no dar un tirón.
 - En un golpe, el brazo va estirado y la hoja cruzada (unos 40 grados respecto al antebrazo). Apuntar la hoja de frente al otro obliga a quebrar la muñeca.
 - La mano del enemigo (`D.derecha`, `lid-rival.js`): cuando la hoja se pone en línea con el antebrazo, el giro de la mano deja de estar definido y saltaba media vuelta en un cuadro. Ahora el antebrazo tuerce con su prisa (`b.tw`) y dentro de lo que da, y `D.cede` hace que la hoja siga a la mano y no al revés.
+- Al coger algo del suelo, la mano tiene que llegar de verdad. Si la espada está a 1,2 m de los ojos y el brazo da 0,56, la espada parece crecer al cogerla. Hay que bajar la cámara y dar un paso (`coge`, `cap-lid.js`), no estirar el brazo.
 - Los consejos en pantalla se van en cuanto se hace lo que piden (`AV`, `cap-lid.js`).
 - Cuando el compañero vuelve la cabeza, la mirada da la vuelta a su alrededor. En línea recta le pasa por el pecho y agacha la cara.
 
