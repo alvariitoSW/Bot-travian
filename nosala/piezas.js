@@ -256,7 +256,7 @@ const sueltoPalo=(m,i,{fin='roto',L=null,pun=.075}={})=>{const V=cual(m,i),q=mas
 const HACE={rama:(i)=>sueltoPalo('rama',i).posa(),vara:i=>sueltoPalo('vara',i).posa(),arpon:i=>sueltoPalo('rama',i,{fin:'punta'}).posa(),pedernal,canto,lasca:(i,o)=>{const q=lasca(o.gr??.4,o.filo??1,i),m=masa();m.junta(q,p=>[p[0]-.052,p[1],p[2]]);return m.posa(.0004)},
  hueso:(i,o)=>{const q=hueso(i,o.filo??1),m=masa(),L=q.dat.L;m.junta(q,p=>[p[0]-L*.5,p[1],p[2]]);return m.posa(.0006)},clavo:(i,o)=>{const q=clavo(i,o.filo??1),m=masa(),L=q.dat.L,t=.055;m.junta(q,p=>[(p[0]-L*.5),p[1]-(p[0]-.02)*t,p[2]]);return m.posa(.0006)},
  cuerda,cuero,correa,tira,tela,brea,zurron:(i,o)=>{const a={ll:o.ll??.5,bo:o.bo||0},q=bolson(masa(),{...a,k:CUR});if(a.bo<.6)for(const L of lazo(a))cabo(q,L,{r:.0042,l:5,m:46});return q},
- /** las dos correas: aquí solo la red; por dónde van lo dice mochila.js en cada cuadro */correaje:()=>{const q=masa();for(const s of[0,1]){q.capa(CUR);q.red(6,26,(u,v)=>[[u+s*3,0,v],[v*9.5,u*.36+s*.5],osc([.62,.52,.42],(.72+.30*rz(round(v*26),s))*(u>.2&&u<.3?1.25:1)),[0,.03,0]])}return q}};
+ /** las dos correas: aquí solo la red; por dónde van lo dice mochila.js en cada cuadro */correaje:()=>{const q=masa();for(const s of[0,1]){q.capa(CUR);q.red(6,26,(u,v)=>[[u+s*3,0,v],[v*9.5,u*.36+s*.5],osc([1,.84,.66],(.86+.24*rz(round(v*26),s))*(u>.2&&u<.3?1.25:1)),[0,.03,0]])}return q}};
 const MONT=/^(hacha|lanza|antorcha)$/;
 // lo que cambia la forma, a escalones: así no se vuelve a cocer por nada
 const ra=(x,n)=>round((x||0)*n)/n,seña=(o,i,qe)=>[o.m,o.c,ra(o.gr,20),o.pos,o.at,ra(o.vu,24),ra(o.ti,16),ra(o.moja,5),ra(o.filo,8),ra(o.juego,10),ra(o.te,2)+(o.te>0?'t':''),ra(o.br,5),ra(qe,6),i].join();
