@@ -4,6 +4,10 @@
 (function (root) {
   'use strict';
   const NOVEDADES = [
+    { v: 251, fecha: '31/12/2026', cosas: [
+      'La falda del muerto, rota sin trozos sueltos en el aire.',
+      'Nosala · Acompañar los apoyos en guardia con el tronco, la espada y el escudo.',
+      'Muerto de guardia.'] },
     { v: 250, fecha: '31/12/2026', cosas: [
       'La sala del muerto de guardia, para corregirlo cuadro a cuadro.',
       'La espera del muerto de guardia, de noche y no de amanecer.'] },
