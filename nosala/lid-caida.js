@@ -32,12 +32,14 @@ export function caida(M,B,Kt,un,RUIDO/* el ruido de los sombreadores llega de fu
   Yq[1]=sin(S.g/2);Yq[3]=cos(S.g/2);qmul(L,0,Yq,0,L,0);const x=lp(o.x,ob.x,k),y=lp(o.y,ob.y,k),z=lp(o.z,ob.z,k),X0=x*co+z*si,Z0=-x*si+z*co;E.fk(L,X0,y,Z0,S.G,S.X);
   // de pie, cada uno sobre lo que pisa; tumbado, el cuerpo entero se echa sobre la cuesta
   const w=ss(.62,.24,y),X=S.X,mx=(X[0]+X[9])/2,mz=(X[2]+X[11])/2;let h=llano(S.x+mx*Kt,S.z+mz*Kt,.34);wi=w;{const l=hypot(n_.x,n_.z),a=atan2(l,n_.y)*w;qi=l>1e-5?qeje(n_.z/l,0,-n_.x/l,a):[0,0,0,1]}
-  if(w<1){let p=0;for(const j of[17,20])p+=M.alt(S.x+X[j*3]*Kt,S.z+X[j*3+2]*Kt)/2;h=lp(p,h,w)}h=(h-S.ys)/Kt;pi=[mx,mz];hi=h;for(let j=0;j<NJ;j++){qrot(v,0,qi,0,X[j*3]-mx,X[j*3+1],X[j*3+2]-mz);X[j*3]=v[0]+mx;X[j*3+1]=v[1]+h;X[j*3+2]=v[2]+mz;qmul(S.G,j*4,qi,0,S.G,j*4);qnor(S.G,j*4)}};
+  let su_=0;/* de rodillas: lo que haga falta para que ni la rodilla ni la espinilla se metan en el barro */for(const j of[16,19]){const a=j*3,b=a+3;for(const[k,r]of[[0,.072],[.5,.060]]){const x=lp(X[a],X[b],k),y_=lp(X[a+1],X[b+1],k),z=lp(X[a+2],X[b+2],k);su_=max(su_,(M.alt(S.x+x*Kt,S.z+z*Kt)-S.ys)/Kt+r-y_)}}
+  if(w<1){let p=0;for(const j of[17,20])p+=M.alt(S.x+X[j*3]*Kt,S.z+X[j*3+2]*Kt)/2;h=lp(p,h,w)}h=(h-S.ys)/Kt;h+=max(0,su_-h)*(1-w);pi=[mx,mz];hi=h;for(let j=0;j<NJ;j++){qrot(v,0,qi,0,X[j*3]-mx,X[j*3+1],X[j*3+2]-mz);X[j*3]=v[0]+mx;X[j*3+1]=v[1]+h;X[j*3+2]=v[2]+mz;qmul(S.G,j*4,qi,0,S.G,j*4);qnor(S.G,j*4)}};
  /** el escudo y el hierro: de la mano a su propia caída */
  const pieza=(D,O,r,k)=>{if(k<=0)return;const[i,u]=cuadro(),a=i*7,b=a+7,P=j=>lp(D[a+j],D[b+j],u)/8000;p1.set(P(0),P(1),P(2));q1.set(D[a+3],D[a+4],D[a+5],D[a+6]).normalize();q2.set(D[b+3],D[b+4],D[b+5],D[b+6]).normalize();q1.slerp(q2,u);const y=p1.y,[x,z]=mundo(p1.x,p1.z),w=ss(.42,.12,y),h=llano(x,z,r);
   q2.setFromAxisAngle(Y,S.g);q1.premultiply(q2);q2.setFromUnitVectors(Y,n_);if(w<1)q2.slerp(new T.Quaternion(),1-w);q1.premultiply(q2);p1.set(x,lp(S.ys+hi*Kt,h,w)+y*Kt,z);if(k>=1){O.position.copy(p1);O.quaternion.copy(q1)}else{O.position.lerp(p1,k);O.quaternion.slerp(q1,k)}};
  S.armas=(es,xi,suelto)=>{if(!S.ges)return;const t=S.ges.t,[se,sx]=A.q.suelta;pieza(A.es,es,.33,ss(.10,.32,t));pieza(A.xi,xi,.24,ss(sx-.02,sx+.09,t));if(t>se&&!suelto.es)suelto.es={o:es,hecho:true};if(t>sx&&!suelto.xi)suelto.xi={o:xi,hecho:true}};
- /** la boca: suelta el aire del golpe, y luego la mandíbula queda floja, casi cerrada */S.boca=()=>{const t=S.ges?.t||0;return .80*ss(0,.07,t)*ss(.75,.22,t)+.30*ss(.30,.6,t)*ss(1.5,1.0,t)+.07};
+ /** la boca: suelta el aire del golpe, y luego la mandíbula queda floja, casi cerrada */S.boca=()=>{const t=S.ges?.t||0;return .46*ss(0,.07,t)*ss(.75,.22,t)+.30*ss(.30,.6,t)*ss(1.5,1.0,t)+.07};
+ /** al soltar el hierro la mano se abre de verdad; luego se queda floja */S.mano=()=>{const t=S.ges?.t||0,x=A?.q.suelta[1]||0;return .55*ss(x-.05,x+.03,t)*ss(x+.55,x+.15,t)};
  S.deja=()=>{ma.o.visible=false;ma.u.r_.value=0;S.golpes.length=0};S.tira=()=>{ma.o.removeFromParent();ma.tira()};return S}
 /** lo que levanta y suena cada parte al dar en el barro. 0 cadera 1 tronco 2 hombro 3 cabeza 4-7 brazos y manos 8, 11 rodillas 9 muslo 10, 13 pies 14 escudo 15 hierro */
 const d_=new T.Vector3(),q_=new T.Vector3();

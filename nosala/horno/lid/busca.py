@@ -2,6 +2,33 @@
    python3 busca.py muere_1 400"""
 import sys
 from caida import *
+# tu brazo mientras la hoja está dentro, en su marco: [t, codo, muñeca, puño, punta], sacado de la partida
+import json as _j;TUYO=_j.load(open(os.path.join(AQUI,'brazo.json')))
+OJO_={'1':(0,1.42,1.25),'2':(0,1.30,.80)}
+def seg_(A,B,C_,D_):
+    """lo cerca que pasan dos palos (A-B y C-D)"""
+    k=np.linspace(0,1,12)[:,None];p=A+(B-A)*k;u=D_-C_;t=((p-C_)@u/(u@u)).clip(0,1);return np.linalg.norm(p-C_-t[:,None]*u,axis=1).min()
+CUER=[('brazo',12,13,.050),('ante',13,14,.040),('brazo i',8,9,.05),('ante i',9,10,.04),('muslo i',15,16,.085),('pierna i',16,17,.058),('muslo',18,19,.085),('pierna',19,20,.058),('tronco',0,2,.14),('pecho',2,3,.15),('cabeza',5,6,.09)]
+def cuenco(p,e):
+    """distancia de unos puntos al escudo puesto en e"""
+    l=(p-e[:3])@am(e[None,3:])[0];r=np.hypot(l[:,0],l[:,1]);z=np.where(r<.318,.033-.0205*(r/.318)**2,.0125-.0885*(1-np.sqrt((1-((r-.318)/.076).clip(0,1)**2.2).clip(0))));return np.where(r<.394,np.minimum(abs(l[:,2]-z),np.where(r>.3,np.hypot(r-.394,l[:,2]+.074),9)),np.hypot(r-.394,l[:,2]+.074))
+def nota2(n,o,P,D):
+    q=[];s=lambda k,x:q.append((k,float(max(0,x))));m=9;li=int(o['k_'][0]*30)+2;F=len(D)
+    for b in TUYO[n[6]]:
+        for L in b:
+            i=int(round(L[0]*30))
+            if L[0]>.5:break
+            c,w,h=map(np.array,L[1:4]);k=np.linspace(0,1,9)[:,None];m=min(m,(cuenco(c+(w-c)*k,o['es'][i])-.045+.012*k[:,0]).min(),(cuenco(w+(h-w)*k,o['es'][i])-.036).min())
+    s('tu brazo',(.035-m)*40)
+    x=o['xi'];d=am(x[:,3:])[:,:,0];pe=0;pq=''
+    for i in range(li,min(F,60)):
+        for a,j,k,r in CUER:
+            v=r-seg_(x[i,:3]-d[i]*.10,x[i,:3]+d[i]*.60,P[i,j],P[i,k])
+            if v>0:pe+=v;pq=a
+    s('hierro dentro ('+pq+')',pe*4)
+    g=P[li:,14]-P[li:,0];s('mano',(P[33 if n[6]=='1' else 21:,14,1].max()-(.40 if n[6]=='1' else .52))*9);s('mano tarde',(P[45:,13:15,1].max()-.20)*6)
+    e=np.array(OJO_[n[6]],float);ca=D[:,6,:,2];ar=D[:,6,:,1];u=n1(e-P[:,6]);c=np.sum(ca*u,1);h=np.sum(ar*u,1);s('cara',(.40-c[36:].min())*5);s('casco',(abs(h[45:]).max()-.62)*6)
+    R=D[1:,6]@np.swapaxes(D[:-1,6],1,2);w=np.arccos(((np.trace(R,axis1=1,axis2=2)-1)/2).clip(-1,1))*30;t0=next((t for t,g,*_ in o['da'] if g in(1,2) and t>.5),1.2);s('latigazo',(w[int(t0*30)+4:].max()-6)*.5);return q
 def nota(n,o):
     d=o['da'];P=fk(o['D'],o['raiz']);D=o['D'];F=len(D);v=np.linalg.norm(np.diff(P,axis=0),axis=2)*30;q=[];s=lambda k,x:q.append((k,float(max(0,x))))
     pr=lambda g:next((x[0] for x in d if x[1] in g and x[4]>.4 and x[0]>.25),9.);tr=pr((0,1,2));ca=pr((3,))
@@ -18,10 +45,11 @@ def nota(n,o):
             l=Rf.T@(P[-1,j]+D[-1,j]@np.array([x_,-.02,0])-w);rr=np.hypot(l[0],l[1]);zs=.02-.09*max(0,(rr-.318)/.076)**2 if rr<.394 else -.07
             H.append(abs(l[2]-zs) if rr<=.394 else np.hypot(rr-.394,l[2]+.07))
     s('atraviesa',(.085-min(H))*30)
-    U=D[-1];fr=U[3]@[0,0,1];ca_=U[6]@[0,0,1]
-    if n=='muere_1':s('postura',(.55-fr[2])*4);s('cara',(-.1-ca_[1])*4);s('cara2',(.45-ca_[2])*4);s('lado',(c[0]<.2)*2);s('mano dcha',(P[-1,14,1]-.22)*8)
-    if n=='muere_2':s('postura',(.88-fr[1])*8);s('rodilla',(.34-P[-1,16,1])*10);s('escudo izq',(.25-c[0])*4);s('cara',(.55-ca_[1])*3);s('piernas',(P[-1,19,1]-.25)*6);s('brazo',(P[-1,[9,10],1].max()-.28)*6);s('saluda',(P[int((tr+.45)*30):,13:15,1].max()-.42)*6)
+    U=D[-1];fr=U[3]@[0,0,1];ca_=U[6]@[0,0,1];n0=n;n=n[:7]
+    if n=='muere_1':s('postura',(.55-fr[2])*4);s('lado',(c[0]<.2)*2);s('mano dcha',(P[-1,14,1]-.22)*8)
+    if n=='muere_2':s('postura',(.88-fr[1])*8);s('rodilla',(.34-P[-1,16,1])*10);s('escudo atrás',(c[1]+.10)*4);s('piernas',(P[-1,19,1]-.25)*6);s('brazo',(P[-1,[9,10],1].max()-.28)*6)
     if n=='muere_3':s('postura',(fr[1]+.8)*8);s('escudo izq',(.35-c[0])*4);s('cara',(abs(ca_[1]+.4)-.5)*3)
+    q+=nota2(n,o,P,D)
     return sum(b for _,b in q),[(a,round(b,2)) for a,b in q if b>.02]
 if __name__=='__main__':
     n,N=sys.argv[1],int(sys.argv[2]);i0=int(sys.argv[3]) if len(sys.argv)>3 else 0;T=MU[n][0]();L=[]
