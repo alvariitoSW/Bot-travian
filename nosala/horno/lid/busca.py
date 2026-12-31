@@ -3,8 +3,8 @@
 import sys
 from caida import *
 # tu brazo mientras la hoja está dentro, en su marco: [t, codo, muñeca, puño, punta], sacado de la partida
-import json as _j;TUYO=_j.load(open(os.path.join(AQUI,'brazo.json')))
-OJO_={'1':(0,1.42,1.25),'2':(0,1.30,.80)}
+import json as _j;TUYO=_j.load(open(os.path.join(AQUI,'brazo.json')));TUYO['3']=TUYO['2']
+OJO_={'1':(0,1.42,1.25),'2':(0,1.30,.80),'3':(0,1.30,.80)}
 def seg_(A,B,C_,D_):
     """lo cerca que pasan dos palos (A-B y C-D)"""
     k=np.linspace(0,1,12)[:,None];p=A+(B-A)*k;u=D_-C_;t=((p-C_)@u/(u@u)).clip(0,1);return np.linalg.norm(p-C_-t[:,None]*u,axis=1).min()
@@ -26,8 +26,12 @@ def nota2(n,o,P,D):
             v=r-seg_(x[i,:3]-d[i]*.10,x[i,:3]+d[i]*.60,P[i,j],P[i,k])
             if v>0:pe+=v;pq=a
     s('hierro dentro ('+pq+')',pe*4)
-    g=P[li:,14]-P[li:,0];s('mano',(P[33 if n[6]=='1' else 21:,14,1].max()-(.40 if n[6]=='1' else .52))*9);s('mano tarde',(P[45:,13:15,1].max()-.20)*6)
-    e=np.array(OJO_[n[6]],float);ca=D[:,6,:,2];ar=D[:,6,:,1];u=n1(e-P[:,6]);c=np.sum(ca*u,1);h=np.sum(ar*u,1);s('cara',(.40-c[36:].min())*5);s('casco',(abs(h[45:]).max()-.62)*6)
+    pu=P[:,14]+np.einsum('fab,b->fa',D[:,14],gpR-C[14]);k=np.linspace(-.08,.55,8)[:,None];se=np.array([np.linalg.norm(x[i,:3]+d[i]*k-pu[i],axis=1).min() for i in range(li+3,li+16)]);s('parece que lo coge',(.13-se.min())*22)
+    e_=o['es'];Re=am(e_[:,3:]);can=e_[:,1]+.39*np.sqrt((1-Re[:,1,2]**2).clip(0));s('escudo en pie',(can[42:].max()-.42)*4)
+    if n=='muere_2b':mp=P[:,10]+np.einsum('fab,b->fa',D[:,10],np.array([0,-.09,0]));s('mano por el escudo',(max(np.einsum('fba,fb->fa',Re,q_-e_[:,:3])[:,2].max() for q_ in(P[:,10],mp))+.02)*40)
+    s('mano',(P[33 if n[6]=='1' else 22:,14,1].max()-(.40 if n[6]=='1' else .52))*9);s('mano tarde',(P[45:,13:15,1].max()-.20)*6)
+    e=np.array(OJO_[n[6]],float);ca=D[:,6,:,2];ar=D[:,6,:,1];u=n1(e-P[:,6]);c=np.sum(ca*u,1);h=np.sum(ar*u,1);s('cara',(.40-c[36:].min())*5*(n[6]!='3'));s('casco',(abs(h[45:]).max()-.62)*6)
+    fa=P[:,6]+np.einsum('fab,b->fa',D[:,6],np.array([.0265,1.585,.10])-C[6]);s('brazo en la cara',sum(max(0,.11-min(seg_(e,fa[i],P[i,a],P[i,b_]) for a,b_ in((8,9),(9,10)))) for i in range(33,min(F,75)))*2.5)
     R=D[1:,6]@np.swapaxes(D[:-1,6],1,2);w=np.arccos(((np.trace(R,axis1=1,axis2=2)-1)/2).clip(-1,1))*30;t0=next((t for t,g,*_ in o['da'] if g in(1,2) and t>.5),1.2);s('latigazo',(w[int(t0*30)+4:].max()-6)*.5);return q
 def nota(n,o):
     d=o['da'];P=fk(o['D'],o['raiz']);D=o['D'];F=len(D);v=np.linalg.norm(np.diff(P,axis=0),axis=2)*30;q=[];s=lambda k,x:q.append((k,float(max(0,x))))
@@ -46,16 +50,24 @@ def nota(n,o):
             H.append(abs(l[2]-zs) if rr<=.394 else np.hypot(rr-.394,l[2]+.07))
     s('atraviesa',(.085-min(H))*30)
     U=D[-1];fr=U[3]@[0,0,1];ca_=U[6]@[0,0,1];n0=n;n=n[:7]
-    if n=='muere_1':s('postura',(.55-fr[2])*4);s('lado',(c[0]<.2)*2);s('mano dcha',(P[-1,14,1]-.22)*8)
+    if n=='muere_1':s('postura',(.55-fr[2])*4 if n0!='muere_1b' else (.6-fr[1])*4);s('lado',(c[0]<.2)*2);s('mano dcha',(P[-1,14,1]-.22)*8)
     if n=='muere_2':s('postura',(.88-fr[1])*8);s('rodilla',(.34-P[-1,16,1])*10);s('escudo atrás',(c[1]+.10)*4);s('piernas',(P[-1,19,1]-.25)*6);s('brazo',(P[-1,[9,10],1].max()-.28)*6)
     if n=='muere_3':s('postura',(fr[1]+.8)*8);s('escudo izq',(.35-c[0])*4);s('cara',(abs(ca_[1]+.4)-.5)*3)
     q+=nota2(n,o,P,D)
     return sum(b for _,b in q),[(a,round(b,2)) for a,b in q if b>.02]
+def nota_h(n,o):
+    """solo el hierro: lejos de brazos y tronco desde que se suelta, abajo pronto y sin girar, y tendido donde lo ves"""
+    P=fk(o['D'],o['raiz']);D=o['D'];x=o['xi'];d=am(x[:,3:])[:,:,0];li=int(o['k_'][0]*30)+1;q=[];s=lambda k,v:q.append((k,float(max(0,v))));cer=[]
+    for i in range(li,75,1):cer.append(min(seg_(x[i,:3]-d[i]*.10,x[i,:3]+d[i]*.60,P[i,a],P[i,b])-r for _,a,b,r in CUER))
+    cer=np.array(cer);s('cerca',(.07-cer[4:].min())*30);s('roza',(.005-cer[:4].min())*30)
+    pu=P[:,14]+np.einsum('fab,b->fa',D[:,14],gpR-C[14]);k=np.linspace(-.08,.55,8)[:,None];se=np.array([np.linalg.norm(x[i,:3]+d[i]*k-pu[i],axis=1).min() for i in range(li,li+18)]);s('no se aleja',(.24-se[4:].min())*14);s('vuelve',max(0,(np.maximum.accumulate(se)-se)[:14].max()-.03)*14)
+    ab=next((i for i in range(li,F_) if max(x[i,1],x[i,1]+d[i,1]*.6)<.16),F_)/30 if (F_:=len(D)) else 0;s('tarda',(ab-o['k_'][0]-.55)*8)
+    w=np.arccos(np.sum(d[li+1:]*d[li:-1],1).clip(-1,1))*30;s('gira',(w[:12].max()-7)*.6);z=x[-1,[0,2]];s('lejos',(abs(z[0]+.45)-.45)*5);s('detrás',(-.05-z[1])*5);s('a tus pies',(z[1]-.62)*6);return sum(b for _,b in q),[(a,round(b,2)) for a,b in q if b>.02]
 if __name__=='__main__':
-    n,N=sys.argv[1],int(sys.argv[2]);i0=int(sys.argv[3]) if len(sys.argv)>3 else 0;T=MU[n][0]();L=[]
+    n,N=sys.argv[1],int(sys.argv[2]);i0=int(sys.argv[3]) if len(sys.argv)>3 and sys.argv[3].isdigit() else 0;T=MU[n][0]();L=[]
     from multiprocessing import Pool
     def uno(s):
-        try:a,b=nota(n,haz_muerte(n,s,T));return a,s,b
+        try:a,b=nota_h(n,haz_muerte(n,None,T,s)) if 'hierro' in sys.argv else nota(n,haz_muerte(n,s,T));return a,s,b
         except Exception as e:return 99,s,[str(e)]
-    with Pool() as p:L=sorted(p.map(uno,range(i0,i0+N)))
+    with Pool(int(os.environ.get("NP","3"))) as p:L=sorted(p.map(uno,range(i0,i0+N)))
     for x in L[:8]:print('%.2f'%x[0],x[1],x[2])
