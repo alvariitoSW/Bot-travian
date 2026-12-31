@@ -106,7 +106,7 @@ export function camara(cam){const c={yaw:Math.PI,pit:.16,dist:3.7,d:3.7,x:0,y:0,
  operador(c);let rx=0,rz=0,fi=0,vs=0,vd=0,Dl=3.7,fr=1,ad=0,va=0,hu=0,vh=0,v0=0,vq=0,de_=0,go=0,gf=0,cho=false,tS=9,ga=null,L=[],qu=0;
  // hasta dónde llega la vista, de él a la cámara, sin tropezar: 1 si llega del todo. qu = con qué: 1 algo bajo, 2 algo alto, 3 el suelo
  const largo=(x,z,yw,pt,DI,la,r,todo)=>{const cp=Math.cos(pt)*DI,X=-Math.sin(yw)*cp-Math.cos(yw)*la,Z=-Math.cos(yw)*cp+Math.sin(yw)*la,Y=Math.sin(pt)*DI,a=X*X+Z*Z;let m=1;qu=0;
-  for(const o of L){const p=x-o[0],q=z-o[1],R=o[2]+r,b=p*X+q*Z,e=p*p+q*q-R*R,D=b*b-a*e;if(D<=0||b>=0)continue;const k=Math.sqrt(D),t1=(-b+k)/a;let t=Math.max(0,(-b-k)/a);if(t>=m||o[4]&&!todo&&t1<1)continue;const bajo=o[3]&&o[3]<3;if(bajo){const to=o.y+o[3]+.14-c.y;if(Y*t>to){if(Y*Math.min(1,t1)>=to)continue;t=Math.max(t,to/Y)}}if(t<m){m=t;qu=bajo?1:2}}if(todo)return m;
+  for(const o of L){const p=x-o[0],q=z-o[1],R=o[2]+r,b=p*X+q*Z,e=p*p+q*q-R*R,D=b*b-a*e;if(D<=0||b>=0)continue;const k=Math.sqrt(D),t1=(-b+k)/a;let t=Math.max(0,(-b-k)/a);if(t>=m||!todo&&(o[4]&&t1<1||!o[3]&&o[2]<.22)/* un palo no mueve la cámara: se abre */)continue;const bajo=o[3]&&o[3]<3;if(bajo){const to=o.y+o[3]+.14-c.y;if(Y*t>to){if(Y*Math.min(1,t1)>=to)continue;t=Math.max(t,to/Y)}}if(t<m){m=t;qu=bajo?1:2}}if(todo)return m;
   const n=Math.ceil(DI/.4);let y0=1;for(let i=1;i<=n;i++){const t=i/n;if(t-1/n>=m)break;const y=c.y+Y*t-alt(x+X*t,z+Z*t)-.28;if(y<0){const u=(i-1+y0/(y0-y))/n;if(u<m){m=u;qu=3}break}y0=Math.max(y,1e-3)}return m};
  // cuánto hay que subir para que llegue
  const sube=(x,z,DI,la)=>{let e=0,mj=-9;for(const q of SUBE){if(c.pit+q>1.25||1-q*.6<=mj)break;const m=Math.min(1,largo(x,z,c.yaw+c.lad,c.pit+q,DI,la,.34)+.03)-q*.6;if(m>mj){mj=m;e=q}}return e};
@@ -124,7 +124,7 @@ export function camara(cam){const c={yaw:Math.PI,pit:.16,dist:3.7,d:3.7,x:0,y:0,
   // ---- lo que hay detrás ----
   // agachado y echado, más cerca; y en vertical se adelanta hacia donde corre, que por delante se vea más sitio que por detrás. Nada de esto al apuntar
   {const e=c.apunta?1:s.tumba?VISTA.cercaT:s.agach?VISTA.cercaA:1;c.ce=nuevo?e:lp(c.ce,e,1-Math.exp(-dt*VISTA.baja));const l=Math.sin(c.yaw-(s.g||0)),A=cam.aspect<1&&!c.apunta&&!nuevo?l*(l>0?VISTA.adelD:VISTA.adelI)*ss(2,3.6,v):0,w=5;va+=(w*w*(A-ad)-2*w*va)*dt;ad+=va*dt;if(nuevo)ad=va=0}
-  const DQ=c.dist*c.ce*(1+.04*de),la=(c.hom??.42)*c.ce+ad,DI=Dl=nuevo?DQ:lp(Dl,DQ,1-Math.exp(-dt*(DQ<Dl?6:3)));/* lo que estorba, aparte: va por su muelle */L.length=0;for(const o of c.cir?.()||[]){if(!o[3]&&o[2]<.22)continue;/* un palo no mueve la cámara */const q=DI+o[2]+1.6;if((o[0]-c.x)**2+(o[1]-c.z)**2<q*q){if(o[3])o.y??=alt(o[0],o[1]);L.push(o)}}
+  const DQ=c.dist*c.ce*(1+.04*de),la=(c.hom??.42)*c.ce+ad,DI=Dl=nuevo?DQ:lp(Dl,DQ,1-Math.exp(-dt*(DQ<Dl?6:3)));/* lo que estorba, aparte: va por su muelle */L.length=0;for(const o of c.cir?.()||[]){const q=DI+o[2]+1.6;if((o[0]-c.x)**2+(o[1]-c.z)**2<q*q){if(o[3])o.y??=alt(o[0],o[1]);L.push(o)}}
   // pasa por encima de lo bajo, y empieza a subir antes de llegar
   {const u=v*.35/(Math.hypot(rx,rz)||1),e=Math.max(sube(c.x,c.z,DI,la),v>.4?sube(c.x+rx*u,c.z+rz*u,DI,la):0);if(nuevo)c.sube=c.sb=e;else{if(e>=c.sb-.01){c.sb=e;tS=0}else if((tS+=dt)>.4)c.sb=e;const w=c.sb>c.sube?5.5:2.4;vs+=(w*w*(c.sb-c.sube)-2*w*vs)*dt;c.sube+=vs*dt}}
   const yw=c.yaw+c.lad,pt=c.pit+.16*c.lad+c.sube,cp=Math.cos(pt),dx=-Math.sin(yw)*cp,dy=Math.sin(pt),dz=-Math.cos(yw)*cp;let D=DI*largo(c.x,c.z,yw,pt,DI,la,.2),gi=0;if(D<DI)D=Math.max(1.6,D-.04);/* encerrado de verdad: más cerca no se ve nada; lo que quede en medio se abre a su alrededor */
@@ -132,7 +132,7 @@ export function camara(cam){const c={yaw:Math.PI,pit:.16,dist:3.7,d:3.7,x:0,y:0,
   {const G=c.gig?.();if(G){const l=L;L=[G];const m=DI*largo(c.x,c.z,yw,pt,DI,la,0);L=l;if(qu===2&&m<D){D=Math.max(1.6,m-.1);gi=1}}}c.alza=lp(c.alza,gi*.6,1-Math.exp(-dt*5));
   // se acerca sin tirón y se aleja con calma
   {const f=Math.min(1,D/DI);if(nuevo){fr=f;vd=0}else{const w=f<fr?VISTA.acerca:VISTA.aleja;vd+=(w*w*(f-fr)-2*w*vd)*dt;fr+=vd*dt}c.d=fr*DI}
-  {const h=largo(c.x,c.z,yw,pt,c.d,la*Math.min(1.2,c.d/DI),.15,true)<.995?1:0;c.hueco=nuevo?h:lp(c.hueco,h,1-Math.exp(-dt*9))}
+  {const h=largo(c.x,c.z,yw,pt,c.d,la*Math.min(1.2,c.d/DI),.28,true)<.995?1:0;c.hueco=nuevo?h:lp(c.hueco,h,1-Math.exp(-dt*9))}
   // el peso, de día (c.peso): al frenar la carrera la cámara se hunde un dedo; al chocar, un golpe seco. Muy poco, y nada con «menos movimiento»
   {const q=c.peso&&!QUIETA&&!nuevo&&!c.apunta,li=s.muro?0:s.lib??1;de_=nuevo?0:lp(de_,(v0-v)/Math.max(dt,1e-3),1-Math.exp(-dt*12));v0=v;vq=Math.max(v,vq-dt*6);const o=q&&vq>2.4?.036*ss(6,16,de_):0;vh+=(150*(o-hu)-18*vh)*dt;hu+=vh*dt;if(nuevo)hu=vh=0;
    if(li<.6){if(q&&!cho&&v>2.4){go=.2;gf=Math.min(1,(v-1.4)/3.6)}cho=true}else if(li>.9)cho=false;go=Math.max(0,go-dt)}
