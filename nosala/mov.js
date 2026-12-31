@@ -46,7 +46,7 @@ export const VU={hg:.14,ritmo:1.30,tira:.9,suelta:1,kg:6,mg:1.8,dura:.6};
 const Y=h=>2*.69314718/Math.max(1e-4,h)*1.0;
 /** Un cuerpo que se mueve con el banco. alt(x,z) = suelo.  */
 /** cuándo se puede cortar un gesto andando, en segundos del gesto: [hasta, desde]. Hasta el primero, aún no ha tocado nada y se arrepiente; desde el segundo, ya ha hecho lo suyo y no hace falta esperar a que acabe. Lo que no está aquí no se corta: caer, sentarse */
-export const CORTA={coge:[.42,.92],echa:[.20,.62],tira:[.30,.84],señal:[99,0],tajo1:[.14,.60],tajo2:[.18,.70],lanzada:[.20,.72],roba:[.20,.80],daño:[0,.36],retrocede:[0,.62],levanta:[0,3.10],alza:[0,1.55],arriba:[.2,2.6]};
+export const CORTA={coge:[.42,.92],echa:[.20,.62],tira:[.30,.84],señal:[99,0],tajo1:[.14,.60],tajo2:[.18,.70],lanzada:[.20,.72],roba:[.20,.80],daño:[0,.36],retrocede:[0,.62],levanta:[0,3.2],alza:[0,1.55],arriba:[.2,2.6]};
 /** los dedos del pie doblan como mucho 50 grados al andar y correr (una persona, entre 40 y 60) */
 const DEDO=.87;
 /** por dónde doblan los dedos: un eje que cruza el pie por la bola. o = punto · eje · va = hacia dónde van los dedos · pr = lo que ya bajan en reposo. En las medidas del cuerpo en reposo */

@@ -87,7 +87,7 @@ Lo que otros archivos pueden tocar en el caminante `s` (y en su cuerpo `s.c`):
 - Tumbarse y arrastrarse (`datos/sigilo`): movimientos base de Mesh2Motion, CC0.
 - Hojas, hierba, pasto alto y el soplo del viento que guía: pintados y calculados aquí.
 - Escondido (andar, girar y quieto): sujeto 77 de la CMU (77_15 y 77_31 a 77_34). Se cuece con `horno/cuerpo/andares.py`, que también devuelve a los brazos del andar los codos de su actor; se pasa el último, encima de mov.* y mov2.*.
-- Coger, tirar, sentarse, caer y levantarse: actores de la CMU (sentarse 114_16 y 82_05; levantarse 140_03).
+- Coger, tirar, sentarse, caer y levantarse: actores de la CMU (sentarse 114_16 y 82_05; levantarse 113_08; el de antes, 140_03, se queda como «levantaantes»).
 - Coger del suelo (137_27), coger lo que cuelga (144_25), tirar parado (124_01) y pasar un tronco (143_16): también CMU. Se añaden a ges.* con `horno/cuerpo/gestos2.py`, sin rehacer lo demás. Tirar andando usa el gesto de antes, `tiraanda`. Para pasar el tronco corriendo, el mismo `pasa` a más ritmo.
 - El cíclope y la mantícora: hechos aquí (`horno/ciclope`, `horno/manticora`). Parten del cuerpo y la cabeza humanos de MPFB /
   MakeHuman, CC0. El andar del cíclope lleva encima el de un actor corpulento (CMU 17_08) y el tanteo, el de la 77_28.
