@@ -115,7 +115,60 @@ void main(){vec3 N=normalize(nn),Vv=normalize(cameraPosition-w);if(dot(N,Vv)<-.0
   const RE=`float f=(abs(aR.y+.45-par.y)<.3&&aR.z*par.x>.5?par.z:fase)+aR.w*(1.+1.5*sus.x),b=mix(-.150,.178,pal(f)),a=mix(.159,.262,hon(f));vec3 q=position,n=normal;q.xy=mat2(cos(a),-sin(a),sin(a),cos(a))*q.xy;n.xy=mat2(cos(a),-sin(a),sin(a),cos(a))*n.xy;q.xz=mat2(cos(b),-sin(b),sin(b),cos(b))*q.xz;n.xz=mat2(cos(b),-sin(b),sin(b),cos(b))*n.xz;q.x*=aR.z;n.x*=aR.z;`,PR=[];for(let i=0;i<FILAS;i++)for(const s of[1,-1])PR.push([s*TOL[0],zB(i)+TOL[2],s,jit[i*2+(s<0?1:0)]]);
   {const m=malla();m.tubo([[-3.15,0,0,.020],[-3.10,0,0,.026],[-2.2,0,0,.029],[-.35,0,0,.040],[0,0,0,.043],[1.2,0,0,.040],[5.6,0,0,.030]],7,1);m.tubo([[-.22,0,0,.047],[-.05,0,0,.050],[.18,0,0,.047]],7,4);m.caja([6.40,0,0],[1.5,.035,.24],1);
    inst(m.geo(),PR,pinta({fase:u.fase,par:u.par,aq:u.aq,sus:u.sus},`attribute vec2 aG,aM;attribute vec4 aR;uniform vec4 par;uniform vec2 sus;uniform float fase;varying vec3 w,nn,lo;varying vec2 G,M_;${GP}void main(){G=aG;M_=aM;${RE}lo=q+vec3(aR.x,${TOL[1]},aR.y);w=(modelMatrix*vec4(lo,1.)).xyz;nn=mat3(modelMatrix)*n;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`,Y.FS,{side:2}),'remos');
-   // el agua que levanta cada pala, solo si está en el agua
-   const e=new T.PlaneGeometry(2,2);Y.agua=inst(e,PR,pinta({fase:u.fase,sus:u.sus},`attribute vec4 aR;uniform float fase;uniform vec2 sus;varying vec2 u;varying float k;varying vec3 w;${GP}void main(){float f_=fract(fase+aR.w*(1.+1.5*sus.x)),e1=smoothstep(.0,.05,f_)*smoothstep(.22,.05,f_),e2=smoothstep(.34,.42,f_)*smoothstep(.75,.45,f_);k=max(e1*.8,e2);float f=fase+aR.w*(1.+1.5*sus.x),b=mix(-.150,.178,pal(f)),a=.262;vec3 q=vec3(6.5,0.,0.);q.xy=mat2(cos(a),-sin(a),sin(a),cos(a))*q.xy;q.xz=mat2(cos(b),-sin(b),sin(b),cos(b))*q.xz;q.x*=aR.z;q=(modelMatrix*vec4(q+vec3(aR.x,${TOL[1]},aR.y),1.)).xyz;w=q;u=position.xy;vec4 c=viewMatrix*vec4(q,1.);float s=.34+.75*e2*smoothstep(.36,.7,f_)+.4*e1;c.xy+=position.xy*vec2(s*1.3,s*.7);gl_Position=k<.02?vec4(0.,0.,2.,0.):projectionMatrix*c;}`,`varying vec2 u;varying float k;varying vec3 w;void main(){float r=length(u),n=texture2D(tL,u*.35+w.xz*.21+t*.2).r,a=smoothstep(1.,.25,r+(n-.42)*1.6)*k;if(a<.02)discard;gl_FragColor=vec4(aire(vec3(.62,.70,.73)*(luz(w,vec3(0.,1.,0.),1.)*1.2+vec3(.022,.036,.042)),w),a*.8);`,{transparent:true,depthWrite:false,side:2}),'agua');Y.agua.renderOrder=5}
+   // el agua de cada pala: estela de espuma pegada a la ola real (marEn) + gotas al entrar y salir, en una sola llamada de dibujo
+   const NREM=PR.length,NP=12,NT=NREM*NP;
+   const gA=new T.BufferGeometry();gA.setAttribute('position',new T.Float32BufferAttribute([-1,-1,0,1,-1,0,-1,1,0,1,1,0],3));gA.setIndex([0,1,2,1,3,2]);
+   const aO=new Float32Array(NT*4),aV=new Float32Array(NT*4),aS=new Float32Array(NT*4);
+   for(let i=0;i<NT;i++){aO[i*4+1]=-99;aO[i*4+3]=-99}
+   const bO=new T.InstancedBufferAttribute(aO,4).setUsage(T.DynamicDrawUsage),bV=new T.InstancedBufferAttribute(aV,4).setUsage(T.DynamicDrawUsage),bS=new T.InstancedBufferAttribute(aS,4).setUsage(T.DynamicDrawUsage);
+   gA.setAttribute('aO',bO);gA.setAttribute('aV',bV);gA.setAttribute('aS',bS);
+   const mA=pinta({},`attribute vec4 aO,aV,aS;varying vec2 u;varying float k,ti,ed;varying vec3 w;void main(){float T_=t-aO.w,D=aS.z;u=position.xy;ti=aS.w;if(T_<0.||T_>D||aS.y<.01){gl_Position=vec4(0.,0.,2.,0.);return;}float e=T_/D;ed=e;k=aS.y;
+    if(ti<.5){
+     // marca de espuma en la superficie de la ola: encaje suelto alrededor de cada pala, corre hacia popa al avanzar el barco
+     vec3 q=aO.xyz+vec3(aV.x*T_,aV.y*T_,aV.z*T_);float s=aS.x*(.62+.72*smoothstep(0.,.60,e));
+     vec3 p=q+vec3(position.x*s*1.15,.05,position.y*s*1.25);w=p;k*=smoothstep(0.,.08,e)*smoothstep(1.,.20,e);gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);
+    }else{
+     // gotas que saltan al entrar y salir la pala: caen con gravedad y se alargan ligeramente en su velocidad
+     vec3 ve=aV.xyz+vec3(0.,-9.8*T_,0.),q=aO.xyz+aV.xyz*T_+vec3(VI.x*.45,-4.9,VI.y*.45)*T_*T_;w=q;
+     float l=distance(q,cameraPosition),s=max(aS.x*(1.-.35*e),l*.0014);k*=smoothstep(0.,.05,e)*smoothstep(1.,.65,e)*smoothstep(.6,2.0,l);
+     vec4 c=viewMatrix*vec4(q,1.);vec2 vp=(viewMatrix*vec4(ve,0.)).xy;float vl=length(vp);vp=vl>.01?vp/vl:vec2(0.,1.);
+     c.xy+=vp*position.y*s*(1.05+.26*vl)+vec2(vp.y,-vp.x)*position.x*s*.64;gl_Position=projectionMatrix*c;}}`,
+    `varying vec2 u;varying float k,ti,ed;varying vec3 w;void main(){float r=length(u);if(r>1.)discard;float a;
+     if(ti<.5){vec4 n1=texture2D(tL,w.xz*.95+u*.55-vec2(0.,t*.18)),n2=texture2D(tL,w.xz*2.8+u*1.3+n1.zw*.18);float n=n1.r*.42+n2.g*.58,hi=smoothstep(.12,.015,abs(n-.52)),an=smoothstep(1.,.22,r+(n-.46)*1.25);a=an*(.24+.72*hi+.42*n2.r)*smoothstep(.28+ed*.38,.60+ed*.26,n+.22*(1.-r))*k;if(a<.04)discard;vec3 Vv=normalize(cameraPosition-w),L_=luz(w,vec3(0.,1.,0.),1.)*1.20+vec3(.048,.086,.098);gl_FragColor=vec4(aire(vec3(.66,.74,.77)*L_,w),min(.74,a));}
+     else{a=smoothstep(1.,.26,r)*k;if(a<.03)discard;vec3 Vv=normalize(cameraPosition-w),L_=luz(w,vec3(0.,1.,0.),1.)*1.28+vec3(.058,.102,.116)+brillo(w,normalize(vec3(0.,1.,0.)+Vv*.3),Vv,38.)*.38;gl_FragColor=vec4(aire(vec3(.68,.76,.80)*L_,w),min(.90,a));}`,{transparent:true,depthWrite:false,side:2});
+   const oA=new T.InstancedMesh(gA,mA,1);oA.instanceMatrix=new T.InstancedBufferAttribute(new Float32Array(16),16);oA.count=NT;oA.frustumCulled=false;oA.renderOrder=5;oA.name='agua';Y.agua=oA;Y.mallas.push(oA);
+   // se cuelga del mundo, no de la nave, para que cada marca siga en la ola mientras el barco avanza
+   const st=PR.map((_,i)=>({sub:-1,wc:0,dc:0,sp:0,seed:((i*73+19)%97)/97})),bp=new T.Vector3();
+   Y.limpia=()=>{for(let i=0;i<NT;i++){aO[i*4+1]=-99;aO[i*4+3]=-99;aS[i*4+1]=0}for(const s of st){s.sub=-1;s.wc=0;s.dc=0;s.sp=0}bO.needsUpdate=bV.needsUpdate=bS.needsUpdate=true};
+   Y.actualiza=(dt,M,marEn)=>{if(!oA.parent&&M.e)M.e.add(oA);const tv=M.W.t.value,fa=u.fase.value,su=u.sus.value.x,pa=u.par.value;
+    let ch=false;
+    for(let idx=0;idx<NREM;idx++){
+     const r=PR[idx],s=st[idx],side=r[2];
+     const fBase=(abs(r[1]+.45-pa.y)<.3&&side*pa.x>.5)?pa.z:fa;
+     const f=fBase+r[3]*(1+1.5*su),rm=remo(f),ca=cos(rm.a),sa=sin(rm.a),cb=cos(rm.b),sb=sin(rm.b);
+     // centro de la pala en ejes de la nave (misma rotación que RE)
+     const qx=6.4*ca*cb*side,qy=-6.4*sa,qz=6.4*ca*sb;
+     bp.set(qx+r[0],qy+TOL[1],qz+r[1]).applyMatrix4(NA.matrixWorld);
+     const wy=marEn(bp.x,bp.z),sub=wy-bp.y,enAgua=sub>-.14;
+     // 1) Estela en la ola mientras la pala corta el agua
+     if(enAgua&&dt>0){s.sp-=dt;if(s.sp<=0){s.sp=.24;const k=idx*NP+(s.wc++%4),j=k*4,h=(s.seed+s.wc*.37)%1;
+      aO[j]=bp.x+(h-.5)*.26;aO[j+1]=wy+.03;aO[j+2]=bp.z+(fract_(h*3.7)-.5)*.26;aO[j+3]=tv;
+      aV[j]=side*.42;aV[j+1]=0;aV[j+2]=-2.1;aV[j+3]=0;
+      aS[j]=.38+.24*min(1,max(0,sub+.15));aS[j+1]=.68+.24*min(1,max(0,sub+.2));aS[j+2]=.95+.32*h;aS[j+3]=0;ch=true}}
+     // 2) Salpicadura de gotas al ENTRAR en el agua o al SALIR de ella
+     const entra=enAgua&&s.sub<=-.14,sale=!enAgua&&s.sub>-.14;
+     if((entra||sale)&&dt>0&&s.sub>-0.99){
+      const nG=entra?5:4,vy0=entra?2.4:2.0;
+      for(let g=0;g<nG;g++){const k=idx*NP+4+(s.dc++%8),j=k*4,h1=fract_(s.seed*13.7+s.dc*.41+g*.29),h2=fract_(h1*7.3+.19),ang=(h1-.5)*2.6;
+       aO[j]=bp.x+(h1-.5)*.45;aO[j+1]=wy+.08;aO[j+2]=bp.z+(h2-.5)*.45;aO[j+3]=tv;
+       aV[j]=side*(.9+1.5*h2)+cos(ang)*.9;aV[j+1]=vy0*(.65+.7*h1);aV[j+2]=-1.6+sin(ang)*1.1;aV[j+3]=0;
+       aS[j]=.032+.036*h2;aS[j+1]=entra?.92:.78;aS[j+2]=.45+.32*h1;aS[j+3]=1;ch=true}}
+     s.sub=sub;
+    }
+    // ajusta la altura Y de las marcas activas a la ola actual para que nunca queden enterradas ni flotando
+    for(let idx=0;idx<NREM;idx++)for(let w=0;w<4;w++){const j=(idx*NP+w)*4,T_=tv-aO[j+3];if(T_>=0&&T_<aS[j+2]){const mx=aO[j]+aV[j]*T_,mz=aO[j+2]+aV[j+2]*T_;aO[j+1]=marEn(mx,mz)+.03-aV[j+1]*T_;ch=true}}
+    if(ch){bO.needsUpdate=bV.needsUpdate=bS.needsUpdate=true}};
+   }
   return todo};return Y}
+const fract_=x=>x-Math.floor(x);
 const PROA_=1.25;
