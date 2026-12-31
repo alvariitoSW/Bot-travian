@@ -7,12 +7,12 @@
 const {hypot,abs,max,min:min_}=Math,$=i=>document.getElementById(i),ya=()=>performance.now();export const vibra=n=>{try{navigator.vibrate?.(n)}catch{}};
 /** el pulgar izquierdo, en puntos de pantalla (unos 6 por milímetro): desde dónde anda, corre y va a fondo; cuánto hay que volver atrás para bajar de marcha; y a qué distancia el centro empieza a seguir al dedo */
 export const PALO={muerta:8,corre:38,fondo:76,vuelve:8,sigue:88};
-/** el gesto de agacharse o levantarse: cuánto recorre, en cuánto tiempo, a qué paso (más despacio es mirar) y cuánto se puede torcer. En pie, hacia arriba saca cosas: ese se pide más claro */
-export const GESTO={recorre:36,tarda:380,prisa:140,tuerce:1,claro:[56,300,1.6]};
+/** el gesto de agacharse o levantarse: cuánto recorre, en cuánto tiempo, a qué paso (más despacio es mirar) y cuánto se puede torcer. Despacio (menos de `lento` puntos por segundo) y en diagonal es mirar: para agacharse tiene que ir más recto. En pie, hacia arriba saca cosas: ese se pide más claro */
+export const GESTO={recorre:36,tarda:380,prisa:140,tuerce:1,lento:260,recto:2.2,claro:[56,300,1.6]};
 /** la marcha que pide el pulgar a l puntos de su centro: 0 anda, 1 corre, 2 a fondo. f = la que llevaba */
 export const marcha=(l,f=0)=>l>PALO.fondo-(f>1?PALO.vuelve:0)?2:l>PALO.corre-(f>0?PALO.vuelve:0)?1:0;
 /** ¿es un gesto? 1 hacia abajo, -1 hacia arriba, 0 no (todavía) */
-export const gesto=(dx,dy,ms,claro=false)=>{const x=abs(dx),y=abs(dy),[r,t,k]=claro?GESTO.claro:[GESTO.recorre,GESTO.tarda,GESTO.tuerce];return y<r||ms>t||y<k*x||y*1000<GESTO.prisa*ms?0:dy>0?1:-1};
+export const gesto=(dx,dy,ms,claro=false)=>{const x=abs(dx),y=abs(dy),[r,t,k]=claro?GESTO.claro:[GESTO.recorre,GESTO.tarda,GESTO.tuerce];return y<r||ms>t||y<(y*1000<GESTO.lento*ms?max(k,GESTO.recto):k)*x||y*1000<GESTO.prisa*ms?0:dy>0?1:-1};
 export function manos(cv,quien){const TE={};let D=null,palo=null,ap=false,uT=0,uK=null,rat=0,tuvo=false,sinR=false,orilla=0,tO=0,rein=0,tL=-9e3,tG=-9e3,qx=0,qy=0,tq=0;const h=(n,...a)=>quien[n]?.(...a),cu=[innerWidth/2,innerHeight*.6];let ob=null;const pun=(x,y)=>[x/innerWidth*2-1,1-y/innerHeight*2];
  // el gesto salta en cuanto se ve que lo es, sin esperar a levantar el dedo. En pie, justo después de levantarse, hacia arriba no hace nada: el que se levanta con prisa repite el gesto, y no quiere la bolsa
  const postura=(dx,dy,ms)=>{const al=dy<0&&!!h('erguido'),g=gesto(dx,dy,ms,al);if(!g)return 0;rat=0;if(al&&ya()-tG<900)return g;tG=al?tG:ya();vibra(6);g>0?h('abajo'):h('arriba');return g};
@@ -54,5 +54,5 @@ export function manos(cv,quien){const TE={};let D=null,palo=null,ap=false,uT=0,u
  return{raton,/** no hay forma de coger el ratón: se mira arrastrando */get arrastra(){return sinR},/** lo que piden las manos ahora, con la cámara mirando a yaw. x,z: el palo sin girar */
   mando(yaw){const n=ya();if(orilla&&sinR)gira(orilla*9*Math.min(3,(n-tO)/16.7),0,1);tO=n;
    // lo guardado se da poco a poco, en una décima: la vista no salta
-   if(qx||qy){const k=1-Math.exp(-min_(50,n-tq)/40),a=qx*k,b=qy*k,r=rat;h('gira',a*.0026*1.75,b*.0022*1.75);rat=r;qx-=a;qy-=b;if(hypot(qx,qy)<.4)qx=qy=0}tq=n;pinta();let x=0,z=0,co=TE.Space?2:!!(TE.ShiftLeft||TE.ShiftRight);if(TE.KeyW||TE.ArrowUp)z++;if(TE.KeyS||TE.ArrowDown)z--;if(TE.KeyA||TE.ArrowLeft)x--;if(TE.KeyD||TE.ArrowRight)x++;if(palo){const l=hypot(palo.dx,palo.dy);if(l>(h('pesca')?46:PALO.muerta)){x=palo.dx/l;z=-palo.dy/l;co=palo.f===2?2:palo.f===1}}const L=hypot(x,z)||1,sy=Math.sin(yaw),cy=Math.cos(yaw);return{x:x/L,z:z/L,ox:(z*sy-x*cy)/L,oz:(z*cy+x*sy)/L,mueve:!!(x||z),corre:co,apunta:ap}},
+   if(qx||qy){const k=1-Math.exp(-min_(50,n-tq)/40),a=qx*k,b=qy*k,r=rat;h('gira',a*.0026*1.75,b*.0022*1.75);rat=r;qx-=a;qy-=b;if(hypot(qx,qy)<.4)qx=qy=0}tq=n;pinta();let x=0,z=0,co=TE.Space?2:!!(TE.ShiftLeft||TE.ShiftRight);if(TE.KeyW||TE.ArrowUp)z++;if(TE.KeyS||TE.ArrowDown)z--;if(TE.KeyA||TE.ArrowLeft)x--;if(TE.KeyD||TE.ArrowRight)x++;if(palo){const l=hypot(palo.dx,palo.dy);if(l>(h('pesca')?46:PALO.muerta)){x=palo.dx/l;z=-palo.dy/l;/* agachado, el pulgar se va solo más allá de «andar»: no por eso se pone en pie y se delata. Para huir, a fondo */co=palo.f===2?2:palo.f===1&&!h('agachado')}}const L=hypot(x,z)||1,sy=Math.sin(yaw),cy=Math.cos(yaw);return{x:x/L,z:z/L,ox:(z*sy-x*cy)/L,oz:(z*cy+x*sy)/L,mueve:!!(x||z),corre:co,apunta:ap}},
   /** segundos desde que miró a algún lado */mirado:()=>(ya()-rat)/1000,suelta(){clearTimeout(D?.r);D=palo=ob=null;qx=qy=0;ap=false;orilla=0;$('pal').hidden=true;for(const k in TE)TE[k]=0;alza=false}}}
