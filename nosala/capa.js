@@ -13,14 +13,14 @@ const BRA=[['root',[-.060,.93,-.040],[.100,.93,-.040],.168,.168],['upperleg01.L'
 const ESC={c:[.493,1.167,.159],n:[.678,.722,.136],r:.335},cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
 const CENTRA=.08;export const W=19,H=16,SF=3,FW=(W-1)*SF+1,FH=H*2-1,LARGO=.92;
 /** C = juntas en reposo; alt(x,z) = suelo */
-export function capa(C,alt){const n=W*H,P=new Float32Array(n*3),Q=new Float32Array(n*3),N=new Float32Array(n*3),A=new Float32Array(W*3),A0=new Float32Array(W*3),R=[],lx=new Float32Array(H),ly=LARGO/(H-1);let vivo=false,sinE=false,t=0,tum=0,fuB=1;
+export function capa(C,alt){const n=W*H,P=new Float32Array(n*3),Q=new Float32Array(n*3),N=new Float32Array(n*3),A=new Float32Array(W*3),A0=new Float32Array(W*3),R=[],lx=new Float32Array(H),ly=LARGO/(H-1);let sk=null,vivo=false,sinE=false,t=0,tum=0,fuB=1;
  // hacia fuera del cuerpo
  const signo=-1;
  for(let j=0;j<H;j++){const u=j/(H-1);lx[j]=(.54+.16*u**.8)/(W-1)*(1.30-.12*u)}
  for(let i=0;i<W;i++){const u=i/(W-1)*(ANC.length-1),k=Math.min(ANC.length-2,Math.floor(u)),f=u-k,pl=.017*Math.sin(i/(W-1)*Math.PI*2*4.5+.4);R.push([0,1,2].map(c=>ANC[k][c]*(1-f)+ANC[k+1][c]*f+(c===2?-pl-.006:0)))}
  const v=[0,0,0],B=BUL.map(()=>new Float32Array(8)),BR=BRA.map(()=>new Float32Array(12)),FU=new Float32Array(3),V0=new Float32Array(3),V1=new Float32Array(3),DV=new Float32Array(3),E=new Float32Array(6),AA=new Float32Array(3),T1=new Float32Array(6),T2=new Float32Array(6);
  const lleva=(s,j,p,o,k)=>{qrot(v,0,s.G,j*4,p[0]-C[j*3],p[1]-C[j*3+1],p[2]-C[j*3+2]);o[k]=s.x+s.X[j*3]+v[0];o[k+1]=s.ys+s.X[j*3+1]+v[1];o[k+2]=s.z+s.X[j*3+2]+v[2]};
- const cuerpo=s=>{sinE=!!s.sinEscudo/* con las manos libres no hay escudo que la aparte */;BUL.forEach((b,i)=>{lleva(s,b[0],b[1],B[i],0);lleva(s,b[0],b[2],B[i],3);B[i][6]=b[3];B[i][7]=b[4]});BRA.forEach((b,i)=>{lleva(s,b[0],b[1],BR[i],0);lleva(s,b[0],b[2],BR[i],3);BR[i][6]=b[3];BR[i][7]=b[4]});
+ const SK=new Float32Array(12),cuerpo=s=>{/* con el zurrón a la espalda (mochila.js), la tela queda debajo de él */sk=s.saco||null;if(sk){lleva(s,3,[.01,1.452,0],SK,0);qrot(SK,3,s.G,12,0,0,-1);qrot(SK,6,s.G,12,0,1,0);qrot(SK,9,s.G,12,1,0,0)}sinE=!!s.sinEscudo/* con las manos libres no hay escudo que la aparte */;BUL.forEach((b,i)=>{lleva(s,b[0],b[1],B[i],0);lleva(s,b[0],b[2],B[i],3);B[i][6]=b[3];B[i][7]=b[4]});BRA.forEach((b,i)=>{lleva(s,b[0],b[1],BR[i],0);lleva(s,b[0],b[2],BR[i],3);BR[i][6]=b[3];BR[i][7]=b[4]});
   // «fuera» es hacia la espalda, en llano
   qrot(FU,0,s.G,12,0,0,-1);{const l=Math.hypot(FU[0],FU[2])||1;FU[0]/=l;FU[1]=0;FU[2]/=l;/* muy doblado hacia delante, la espalda mira arriba y «detrás de los brazos» no quiere decir nada (hasta se daba la vuelta): los brazos cuelgan y la tela descansa en la espalda */fuB=cl((l-.30)/.25)}for(const b of BR){b[8]=b[0]*FU[0]+b[2]*FU[2];b[9]=b[3]*FU[0]+b[5]*FU[2];b[10]=b[0]*FU[2]-b[2]*FU[0];b[11]=b[3]*FU[2]-b[5]*FU[0]}
   const f=J['lowerarm01.L'];lleva(s,f,ESC.c,E,0);qrot(E,3,s.G,f*4,...ESC.n);
@@ -37,6 +37,7 @@ export function capa(C,alt){const n=W*H,P=new Float32Array(n*3),Q=new Float32Arr
    for(let c=0;c<B.length;c++){const b=B[c],ax=b[3]-b[0],ay=b[4]-b[1],az=b[5]-b[2],px=x-b[0],py=y-b[1],pz=z-b[2],u=cl((px*ax+py*ay+pz*az)/(ax*ax+ay*ay+az*az)),r=(b[6]+(b[7]-b[6])*u)*(c>4&&c<12?1-.34*tum:1)+.010,dx=px-ax*u,dy=py-ay*u,dz=pz-az*u,l2=dx*dx+dy*dy+dz*dz;if(l2<r*r){const l=Math.sqrt(l2)||1e-6,q=(r-l)/l;x+=dx*q;y+=dy*q;z+=dz*q}}
    // brazos: en los tres últimos centímetros del borde el empuje entra poco a poco; de golpe, la orilla de la tela temblaba
    if(j>.12&&tum<1&&fuB>0){const pl=x*FU[2]-z*FU[0];let pf=x*FU[0]+z*FU[2],p0=pf;for(let c=0;c<BR.length;c++){const b=BR[c],ax=b[11]-b[10],ay=b[4]-b[1],u=cl(((pl-b[10])*ax+(y-b[1])*ay)/(ax*ax+ay*ay+1e-6)),r=b[6]+(b[7]-b[6])*u,dx=pl-b[10]-ax*u,dy=y-b[1]-ay*u,d2=dx*dx+dy*dy;if(d2>=r*r)continue;const h=b[8]+(b[9]-b[8])*u+Math.sqrt(r*r-d2);if(pf<h&&pf>h-.40)pf+=(h-pf)*Math.min(1,(r-Math.sqrt(d2))/.03)}if(pf>p0){const q=Math.min(pf-p0,.08)*(1-tum)*fuB;x+=FU[0]*q;z+=FU[2]*q;Q[a]+=FU[0]*q*.7;Q[a+2]+=FU[2]*q*.7}}
+   if(sk&&j<.66){const dx=x-SK[0],dy=y-SK[1],dz=z-SK[2],l=Math.abs(dx*SK[9]+dy*SK[10]+dz*SK[11])/sk.w,u=dx*SK[6]+dy*SK[7]+dz*SK[8];if(l<1.12&&u<.02&&u>-sk.H*.98){const e=dx*SK[3]+dy*SK[4]+dz*SK[5],m=.168+.05*l*l*l;if(e>m){const q=(m-e)*Math.min(1,(1.12-l)/.14);x+=SK[3]*q;y+=SK[4]*q;z+=SK[5]*q;Q[a]+=SK[3]*q*.8;Q[a+1]+=SK[4]*q*.8;Q[a+2]+=SK[5]*q*.8}}}
    P[a]=x;P[a+1]=y;P[a+2]=z}};
  function paso(dt,s,quieta){t+=dt;const g=-9.8*dt*dt,ra=1+.55*Math.sin(t*.9)+.35*Math.sin(t*2.3+1)+.2*Math.sin(t*5.1),vi=s.vie,wx=quieta?0:vi?vi[0]*(.7+.3*ra):.40*ra,wz=quieta?0:vi?vi[1]*(.7+.3*ra):.55*ra,am=quieta?.9:.992-.03*tum,niv=s.niv??-99;V0[0]=(A[27]-AA[0])/dt;V0[1]=(A[28]-AA[1])/dt;V0[2]=(A[29]-AA[2])/dt;AA[0]=A[27];AA[1]=A[28];AA[2]=A[29];
   // la tela no recibe el tirón entero al arrancar o al girar: parte del empuje se lo da el cuerpo
@@ -47,7 +48,7 @@ export function capa(C,alt){const n=W*H,P=new Float32Array(n*3),Q=new Float32Arr
    Q[a]=P[a];Q[a+1]=P[a+1];Q[a+2]=P[a+2];P[a]+=vx+N[a]*f+rx*q;P[a+1]+=vy+(moja?g*Math.max(-.12,1-(niv-P[a+1])*9):g)+N[a+1]*f+ry*q;P[a+2]+=vz+N[a+2]*f+rz*q}
   for(let i=0;i<W*3;i++){Q[i]=P[i];P[i]=A[i]}
   // doblado hacia delante (agachado), la espalda es un tejado y la tela se escurría entera a un lado: la lana agarra y se queda repartida a los dos
-  {const e=(W-1)*3;qrot(v,0,s.G,12,0,1,0);const f=cl((.80-v[1])/.2)*CENTRA*Math.min(2,dt*95);if(f>0){let lx_=A[e]-A[0],lz_=A[e+2]-A[2];const l=Math.hypot(lx_,lz_)||1;lx_/=l;lz_/=l;const cx=(A[0]+A[e])/2,cz=(A[2]+A[e+2])/2;for(let j=2;j<H;j++)for(let i=0;i<W;i++){const a=(j*W+i)*3,d=((i/(W-1)-.5)*(l+.30*j/(H-1))-(P[a]-cx)*lx_-(P[a+2]-cz)*lz_)*f;P[a]+=lx_*d;P[a+2]+=lz_*d;Q[a]+=lx_*d*.8;Q[a+2]+=lz_*d*.8}}}
+  {const e=(W-1)*3;qrot(v,0,s.G,12,0,1,0);const f=Math.max(cl((.80-v[1])/.2)*CENTRA,/* pillada bajo el zurrón, al parar se quedaba toda a un lado */sk?.035:0)*Math.min(2,dt*95);if(f>0){let lx_=A[e]-A[0],lz_=A[e+2]-A[2];const l=Math.hypot(lx_,lz_)||1;lx_/=l;lz_/=l;const cx=(A[0]+A[e])/2,cz=(A[2]+A[e+2])/2;for(let j=2;j<H;j++)for(let i=0;i<W;i++){const a=(j*W+i)*3,d=((i/(W-1)-.5)*(l+.30*j/(H-1))-(P[a]-cx)*lx_-(P[a+2]-cz)*lz_)*f;P[a]+=lx_*d;P[a+2]+=lz_*d;Q[a]+=lx_*d*.8;Q[a+2]+=lz_*d*.8}}}
   for(let it=0;it<5;it++){for(let j=0;j<H;j++)for(let i=0;i<W;i++){const a=(j*W+i)*3;if(i<W-1&&j)un(a,a+3,lx[j],1,.06);if(j<H-1)un(a,a+W*3,ly,1);if(i<W-1&&j<H-1){const D=Math.hypot(lx[j],ly);un(a,a+W*3+3,D,.35,.05);un(a+3,a+W*3,D,.35,.05)}if(j<H-2)un(a,a+W*6,ly*2,.18);if(i<W-2&&j)un(a,a+6,lx[j]*1.93,.07,.02)}
    if(it===2||it===4)choca()}
   // ningún hilo se estira más que su largo, y nada se mete en la arena

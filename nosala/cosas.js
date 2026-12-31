@@ -7,7 +7,7 @@ const {hypot,sin,cos,PI,min,max,floor,ceil,abs,round,sqrt}=Math;
  *  Las medidas son las de lo que dibuja piezas.js. Las varas, y las lanzas de vara, son más largas que la capa: cruzan por medio y asoman igual por los dos lados */
 export const DE_OBRA={
  vara:{n:'vara',w:2.26,f:.06},canto:{n:'canto',w:.09,f:.07},hueso:{n:'hueso',w:.17,f:.036},clavo:{n:'clavo',w:.19,f:.028},lasca:{n:'lasca',w:.12,f:.06},cuero:{n:'cuero',w:.22,f:.08},correa:{n:'correa',w:.17,f:.115},tira:{n:'tira',w:.15,f:.08},brea:{n:'brea',w:.12,f:.10},
- hacha:{n:'hacha',w:.66,f:.12},lanza:{n:'lanza',w:.78,f:.085}};
+ zurron:{n:'zurrón',w:.34,f:.24},hacha:{n:'hacha',w:.66,f:.12},lanza:{n:'lanza',w:.78,f:.085}};
 /** n = su nombre, en una palabra · come / bebe = se toma · w,f = lo que ocupa en la capa (ancho y fondo, en metros) */
 export const COSAS={__proto__:DE_OBRA,
  rama:{n:'palo',w:.66,f:.055},yesca:{n:'yesca',w:.24,f:.15},pedernal:{n:'pedernal',w:.13,f:.11},tela:{n:'tela',w:.24,f:.19},cuerda:{n:'cuerda',w:.25,f:.24},vela:{n:'vela',w:.48,f:.15},
@@ -17,7 +17,7 @@ export const COSAS={__proto__:DE_OBRA,
 export const mide=q=>{const C=COSAS[q.k||q],w=q.o?.m==='vara'&&{hacha:.75,lanza:2.32,antorcha:2.26}[q.k];return w?{w,f:C.f}:C};
 // de qué está hecha cada cosa que se hace. El pedernal no se gasta: del canto salta una lasca, y la lasca es la punta
 export const HECHAS={haz:{rama:1,yesca:1},antorcha:{rama:1,tela:1},arpon:{rama:1},balsa:{rama:3,cuerda:1,vela:1}};
-const PIDE={haz:['rama','yesca'],antorcha:['rama','tela'],arpon:['rama','pedernal'],balsa:['rama','cuerda','vela']};
+const PIDE={zurron:['cuero','cuerda'],haz:['rama','yesca'],antorcha:['rama','tela'],arpon:['rama','pedernal'],balsa:['rama','cuerda','vela']};
 /** qué sale de dos cosas, mirando solo lo que son (o null) */
 export const sale=(a,b)=>{for(const k in PIDE)if(a!==b&&PIDE[k].includes(a)&&PIDE[k].includes(b))return k;return null};
 const azar=s=>{s=(floor(s)%2147483646+2147483646)%2147483646+1;for(let i=0;i<4;i++)s=(s*16807)%2147483647;return()=>{s=(s*16807)%2147483647;return s/2147483647}};
@@ -40,7 +40,9 @@ export function reparte({sitios,semilla=1,desde=[0,0],charca=null,que=DIA,obra=f
  return L}
 /** Lo que va en metros: lo que mide entera y lo que mide esta. Sin q, entera */
 export const mideQ=o=>o.q??GASTA.largo[o.k]??1;
-const EN_Q=k=>k in GASTA.largo||k==='brea',ENTERA=k=>GASTA.largo[k]??1,r4=v=>round(v*1e6)/1e6,DATOS=['q','gr','filo','nu','m','o','vi'],CUAL=o=>o.vi??o.i%6,/* cuál de las ramas o de las lascas es: viaja con ella al montarla y al deshacerla */BALSA=3;/* metros de cuerda que pide la balsa */
+const EN_Q=k=>k in GASTA.largo||k==='brea',ENTERA=k=>GASTA.largo[k]??1,r4=v=>round(v*1e6)/1e6,DATOS=['q','gr','filo','nu','m','o','vi'],CUAL=o=>o.vi??o.i%6,/* cuál de las ramas o de las lascas es: viaja con ella al montarla y al deshacerla */BALSA=3,/* metros de cuerda que pide la balsa, y los que lleva el zurrón */LAZO=1.5;
+/** cuánto cabe cuando se vive en la playa: [menudas, largas], con la capa hecha un hatillo y con el zurrón */
+export const CABEN={hatillo:[14,6],zurron:[40,10]};
 // cuánta materia es: la tira es un tercio de tela y la correa un tercio de cuero
 const PARTE={tira:['tela',1/RASGA.tela[1]],correa:['cuero',1/RASGA.cuero[1]]},suma=(m,k,n)=>{const[a,b]=PARTE[k]||[k,1];m[a]=r4((m[a]||0)+n*b)};
 /** La bolsa. Cada cosa es {k,i}: qué es y su número, que no se repite. En coge, quita, come… vale el número o el nombre.
@@ -64,13 +66,14 @@ export function bolsa({semilla=1,E={}}={}){E.bolsa??=[];E.bolsaN??=E.bolsa.reduc
   /** qué saldría de juntarlas ahora mismo, y lo que se gastaría: {k,gasta:[números]} o null */
   puede(a,b){const p=da(a),q=da(b);if(!p||!q||p===q)return null;const k=sale(p.k,q.k);
    // de cada cosa hecha, una: así nadie se queda sin palos para la balsa por jugar
-   if(!k||B.hay(k))return null;const g=[p,q].filter(o=>HECHAS[k][o.k]);for(const m in HECHAS[k]){let n=HECHAS[k][m]-g.filter(o=>o.k===m).length;for(const o of E.bolsa){if(n<=0)break;if(o.k===m&&!g.includes(o)){g.push(o);n--}}if(n>0)return null}
+   if(!k||B.hay(k))return null;/* el cuero entero, y del rollo solo lo que hace falta */if(k==='zurron'){const[u,r]=p.k==='cuero'?[p,q]:[q,p];return mideQ(r)>=LAZO-1e-6?{k,gasta:[u.i],cabo:r.i}:null}const g=[p,q].filter(o=>HECHAS[k][o.k]);for(const m in HECHAS[k]){let n=HECHAS[k][m]-g.filter(o=>o.k===m).length;for(const o of E.bolsa){if(n<=0)break;if(o.k===m&&!g.includes(o)){g.push(o);n--}}if(n>0)return null}
    // con un cabo corto no se ata una balsa: se le suman los otros
    if(HECHAS[k].cuerda){let q=g.reduce((n,o)=>n+(o.k==='cuerda'?mideQ(o):0),0);for(const o of E.bolsa){if(q>=BALSA)break;if(o.k==='cuerda'&&!g.includes(o)){g.push(o);q+=mideQ(o)}}if(q<BALSA-1e-6)return null}
    if(k!=='haz'&&ultimo('rama',HECHAS[k].rama||0))return null;
    return{k,gasta:g.map(o=>o.i)}},
   /** las junta: {k,i,gasta}, o null y todo se queda como estaba */
-  junta(a,b){const r=B.puede(a,b);if(!r)return null;const G=r.gasta.map(da),q=k=>r4(G.reduce((n,o)=>n+(o.k===k?mideQ(o):0),0));/* lo que no iba entero se apunta */const d=HECHAS[r.k].cuerda&&q('cuerda')!==ENTERA('cuerda')?{q:q('cuerda')}:HECHAS[r.k].tela&&q('tela')!==ENTERA('tela')?{o:vuelta(nueva(),'tela',99,q('tela')).o}:null;for(const o of G)fuera(o);return{...r,i:mete(r.k,d).i}},
+  junta(a,b){const r=B.puede(a,b);if(!r)return null;if(r.cabo){fuera(da(r.gasta[0]));saca(da(r.cabo),LAZO);return{...r,i:mete(r.k).i}}const G=r.gasta.map(da),q=k=>r4(G.reduce((n,o)=>n+(o.k===k?mideQ(o):0),0));/* lo que no iba entero se apunta */const d=HECHAS[r.k].cuerda&&q('cuerda')!==ENTERA('cuerda')?{q:q('cuerda')}:HECHAS[r.k].tela&&q('tela')!==ENTERA('tela')?{o:vuelta(nueva(),'tela',99,q('tela')).o}:null;for(const o of G)fuera(o);return{...r,i:mete(r.k,d).i}},
+  /** ¿le cabe otra de estas? Solo cuenta para quien vive en la playa; lo que lleva en la mano y el propio zurrón no ocupan */cabe(k){if(!E.vivir||EN_Q(k)&&B.hay(k))return true;const T=CABEN[B.hay('zurron')?'zurron':'hatillo'],l=mide(k).w>.5?1:0;let n=0;for(const o of E.bolsa)if(o.k!=='zurron'&&o.i!==E.mano&&(mide(o).w>.5?1:0)===l)n++;return n<T[l]},
   // ---- con las manos ----
   /** la obra viva de una cosa (para atarla y apretarla con oficio.js), o null. Un palo suelto da una nueva, sin apuntarla */obra(q){const o=da(q);if(!o)return null;if(!o.o&&COSAS[o.k]&&/^(hacha|lanza|antorcha)$/.test(o.k))o.o=obraDe(o);const b=obraDe(o);if(b&&b.vi===undefined)b.vi=CUAL(o);return b},
   /** palo + cabeza (da igual el orden), en la punta o cruzada: gasta las dos → {i, por}. i = 0 si no se deja, y por dice por qué: 'resbala', 'fuego' (el último palo de la tarde), 'nada' */
@@ -91,7 +94,7 @@ export function bolsa({semilla=1,E={}}={}){E.bolsa??=[];E.bolsaN??=E.bolsa.reduc
   bebe(q){if(q!==undefined){const o=da(q);if(!o||!COSAS[o.k].bebe)return false;fuera(o)}E.bebio=true;return true},
   /** qué falta para el siguiente paso del fuego: 'haz' para montarlo, 'pedernal' para encenderlo, o null si no falta nada */faltaFuego:montado=>!montado&&!B.hay('haz')?'haz':montado&&!B.hay('pedernal')?'pedernal':null,
   /** el pez, al fuego */asa(){const o=da('pez');if(!o)return false;o.k='asado';return true},
-  /** cuánta materia hay, contando lo que está dentro de lo hecho. Cuerda, tela, cuero y brea, en enteras */materia(){const m={};for(const o of E.bolsa){const h=HECHAS[o.k],b=/^(hacha|lanza|antorcha)$/.test(o.k)&&(o.o||!h)&&obraDe(o);if(b)for(const c of desmonta({...b}))suma(m,c.k,EN_Q(c.k)?mideQ(c)/ENTERA(c.k):1);else if(h)for(const k in h)suma(m,k==='rama'&&o.m||k,k==='cuerda'?mideQ({k,q:o.q})/ENTERA(k):h[k]);else suma(m,o.k,EN_Q(o.k)?mideQ(o)/ENTERA(o.k):1)}return m}};
+  /** cuánta materia hay, contando lo que está dentro de lo hecho. Cuerda, tela, cuero y brea, en enteras */materia(){const m={};for(const o of E.bolsa){const h=HECHAS[o.k],b=/^(hacha|lanza|antorcha)$/.test(o.k)&&(o.o||!h)&&obraDe(o);if(b)for(const c of desmonta({...b}))suma(m,c.k,EN_Q(c.k)?mideQ(c)/ENTERA(c.k):1);else if(o.k==='zurron'){suma(m,'cuero',1);suma(m,'cuerda',LAZO/ENTERA('cuerda'))}else if(h)for(const k in h)suma(m,k==='rama'&&o.m||k,k==='cuerda'?mideQ({k,q:o.q})/ENTERA(k):h[k]);else suma(m,o.k,EN_Q(o.k)?mideQ(o)/ENTERA(o.k):1)}return m}};
  return B}
 /** Cómo se ordenan en la capa: filas de cerca a lejos, lo pequeño delante y lo largo atrás. Devuelve {número: [x, z, giro, alto]} desde el centro de la tela (x a la izquierda de él, z hacia fuera; alto = lo que va encima de otra igual).
  *  Con pocas cosas, holgadas. Si no caben, se prueba apretando: los palos en montón, lo blando doblado sobre lo blando y las filas de otra manera, y se queda la primera en la que nada pisa a nada */

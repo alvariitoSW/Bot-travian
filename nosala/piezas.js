@@ -7,7 +7,7 @@
 //   PZ.viva(at,N) → {o,pon(L,{ti,moja}),fuera()}   atadura que cambia en cada cuadro, con la misma piel. L = puntos seguidos [x,y,z,nx,ny,nz, …]; sin crear nada
 //   PZ.largo(obra) → [x del talón, x de la punta] · PZ.fuera()
 // Todo sale de números y de la semilla: la misma rama es siempre la misma rama, suelta o con la cabeza puesta.
-import * as T from 'three';import {fb,cl,ss,lp} from './terreno.js';import {CAPA,pieles} from './pieles.js';import {cuello,colgajo,bolson,CUE} from './saco.js';
+import * as T from 'three';import {fb,cl,ss,lp} from './terreno.js';import {CAPA,pieles} from './pieles.js';import {bolson,lazo} from './saco.js';
 const {sin,cos,PI,max,min,abs,hypot,floor,round,sqrt,atan2,exp,sign}=Math,P2=2*PI;
 const {corteza:COR,madera:MAD,cuerda:CUE,lino:LIN,cuero:CUR,piedra:PIE,hueso:HUE,bronce:BRO}=CAPA;
 const az=s=>{s=(s*7919+17)%2147483647||1;for(let i=0;i<3;i++)s=(s*16807)%2147483647;return()=>{s=(s*16807)%2147483647;return s/2147483647}};
@@ -255,7 +255,8 @@ const sueltoPalo=(m,i,{fin='roto',L=null,pun=.075}={})=>{const V=cual(m,i),q=mas
 
 const HACE={rama:(i)=>sueltoPalo('rama',i).posa(),vara:i=>sueltoPalo('vara',i).posa(),arpon:i=>sueltoPalo('rama',i,{fin:'punta'}).posa(),pedernal,canto,lasca:(i,o)=>{const q=lasca(o.gr??.4,o.filo??1,i),m=masa();m.junta(q,p=>[p[0]-.052,p[1],p[2]]);return m.posa(.0004)},
  hueso:(i,o)=>{const q=hueso(i,o.filo??1),m=masa(),L=q.dat.L;m.junta(q,p=>[p[0]-L*.5,p[1],p[2]]);return m.posa(.0006)},clavo:(i,o)=>{const q=clavo(i,o.filo??1),m=masa(),L=q.dat.L,t=.055;m.junta(q,p=>[(p[0]-L*.5),p[1]-(p[0]-.02)*t,p[2]]);return m.posa(.0006)},
- cuerda,cuero,correa,tira,tela,brea,zurron:(i,o)=>bolson(masa(),{ll:o.ll??.5,bo:o.bo||0})};
+ cuerda,cuero,correa,tira,tela,brea,zurron:(i,o)=>{const a={ll:o.ll??.5,bo:o.bo||0},q=bolson(masa(),{...a,k:CUR});if(a.bo<.6)for(const L of lazo(a))cabo(q,L,{r:.0042,l:5,m:46});return q},
+ /** las dos correas: aquí solo la red; por dónde van lo dice mochila.js en cada cuadro */correaje:()=>{const q=masa();for(const s of[0,1]){q.capa(CUR);q.red(6,26,(u,v)=>[[u+s*3,0,v],[v*9.5,u*.36+s*.5],osc([.62,.52,.42],(.72+.30*rz(round(v*26),s))*(u>.2&&u<.3?1.25:1)),[0,.03,0]])}return q}};
 const MONT=/^(hacha|lanza|antorcha)$/;
 // lo que cambia la forma, a escalones: así no se vuelve a cocer por nada
 const ra=(x,n)=>round((x||0)*n)/n,seña=(o,i,qe)=>[o.m,o.c,ra(o.gr,20),o.pos,o.at,ra(o.vu,24),ra(o.ti,16),ra(o.moja,5),ra(o.filo,8),ra(o.juego,10),ra(o.te,2)+(o.te>0?'t':''),ra(o.br,5),ra(qe,6),i].join();
