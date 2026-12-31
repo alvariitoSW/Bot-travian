@@ -1,8 +1,8 @@
-<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Vídeos por departamento</title><link rel="stylesheet" href="videos.css"></head><body>
-<nav aria-label="Departamentos"><h1>Vídeos</h1><div id="deps"></div></nav>
-<main id="muro"><h2 id="dep"></h2><div id="obras"></div><button id="viejas" hidden></button></main>
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Departamentos de HERACLEA</title><link rel="stylesheet" href="videos.css"></head><body>
+<nav aria-label="Departamentos"><h1>Departamentos</h1><div id="deps"></div></nav>
+<main id="muro"><h2 id="dep"></h2><div id="casa" hidden><p id="quien"></p><button class="si" id="habla">Hablar con el departamento y ver sus skills</button></div><div id="obras"></div><button id="viejas" hidden></button></main>
 <main id="obra" hidden><button id="vuelve">Volver</button>
- <div id="mira"><video id="v" controls playsinline preload="metadata" hidden></video><img id="foto" alt="" hidden><div id="tira"></div><h2 id="titulo"></h2><p id="que"></p></div>
+ <div id="mira"><video id="v" controls playsinline preload="metadata" hidden></video><img id="foto" alt="" hidden><div id="tira"></div><h2 id="titulo"></h2><p id="que"></p><div id="fichas"></div></div>
  <section id="charla" aria-label="Conversación"><div id="hilo" aria-live="polite"></div>
-  <form id="pide"><p id="momento" hidden></p><textarea id="t" rows="3" maxlength="3000" aria-label="Tu pregunta o tu cambio" placeholder="Pregunta en qué se basaron, o di qué cambiarías. Si es de un momento, para ahí el vídeo."></textarea><div class="fila"><button class="si" id="pregunta" type="button">Preguntar al equipo</button><button id="mejora" type="button">Pedir este cambio</button></div><p id="aviso" role="status"></p></form></section></main>
+  <form id="pide"><p id="momento" hidden></p><textarea id="t" rows="3" maxlength="3000" aria-label="Tu pregunta o tu cambio" placeholder="Pregunta en qué se basaron, o di qué cambiarías. Si es de un momento, para ahí el vídeo."></textarea><fieldset id="ias" hidden><legend>Contesta</legend><label><input type="checkbox" value="claude" checked> Claude</label><label><input type="checkbox" value="codex"> ChatGPT</label><label><input type="checkbox" value="antigravity"> Antigravity</label></fieldset><div class="fila"><button class="si" id="pregunta" type="button">Preguntar al equipo</button><button id="mejora" type="button">Pedir este cambio</button></div><p id="aviso" role="status"></p></form></section></main>
 <script type="module" src="videos.js"></script></body></html>

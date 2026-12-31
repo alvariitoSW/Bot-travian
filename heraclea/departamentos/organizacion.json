@@ -1,0 +1,263 @@
+{
+ "proyecto": "Nosala",
+ "actualizado": "2026-12-31",
+ "reglas": "AGENTS.md",
+ "ministerios": [
+  {
+   "id": "presidencia",
+   "nombre": "Presidencia",
+   "departamentos": [
+    {
+     "id": "direccion",
+     "nombre": "Dirección",
+     "equipo": [
+      "Pericles",
+      "Aspasia",
+      "Sócrates"
+     ],
+     "skills": [
+      "nosala-direccion"
+     ],
+     "obras": [],
+     "salas": [
+      "design"
+     ]
+    },
+    {
+     "id": "produccion",
+     "nombre": "Producción",
+     "equipo": [
+      "Jenofonte",
+      "Demóstenes",
+      "Eratóstenes"
+     ],
+     "skills": [
+      "nosala-produccion"
+     ],
+     "obras": [],
+     "salas": []
+    }
+   ]
+  },
+  {
+   "id": "cultura",
+   "nombre": "Cultura",
+   "departamentos": [
+    {
+     "id": "guion",
+     "nombre": "Guion e historia",
+     "equipo": [
+      "Sófocles",
+      "Heródoto",
+      "Safo"
+     ],
+     "skills": [
+      "nosala-historia"
+     ],
+     "obras": [
+      "guion"
+     ],
+     "salas": [
+      "design"
+     ]
+    },
+    {
+     "id": "sonido",
+     "nombre": "Sonido",
+     "equipo": [
+      "Aristóxeno",
+      "Aristófanes",
+      "Pitágoras"
+     ],
+     "skills": [
+      "nosala-sonido"
+     ],
+     "obras": [
+      "sonido"
+     ],
+     "salas": []
+    }
+   ]
+  },
+  {
+   "id": "territorio",
+   "nombre": "Territorio",
+   "departamentos": [
+    {
+     "id": "mundo",
+     "nombre": "Mundo",
+     "equipo": [
+      "Estrabón",
+      "Nearco",
+      "Teofrasto"
+     ],
+     "skills": [
+      "nosala-isla",
+      "nosala-criaturas"
+     ],
+     "obras": [
+      "isla",
+      "criaturas"
+     ],
+     "salas": [
+      "art"
+     ]
+    },
+    {
+     "id": "arte",
+     "nombre": "Arte",
+     "equipo": [
+      "Apeles",
+      "Fidias",
+      "Policleto"
+     ],
+     "skills": [
+      "nosala-arte",
+      "nosala-video"
+     ],
+     "obras": [
+      "trailer"
+     ],
+     "salas": [
+      "art"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "tecnologia",
+   "nombre": "Tecnología",
+   "departamentos": [
+    {
+     "id": "sistemas",
+     "nombre": "Movimientos y mecánicas",
+     "equipo": [
+      "Arquímedes",
+      "Herón",
+      "Hiparco"
+     ],
+     "skills": [
+      "nosala-cuerpo",
+      "nosala-lucha",
+      "nosala-supervivencia",
+      "nosala-juego"
+     ],
+     "obras": [
+      "personaje",
+      "lucha",
+      "supervivencia"
+     ],
+     "salas": [
+      "code"
+     ]
+    },
+    {
+     "id": "pruebas",
+     "nombre": "Pruebas",
+     "equipo": [
+      "Hipatia",
+      "Diógenes",
+      "Euclides"
+     ],
+     "skills": [
+      "nosala-examen"
+     ],
+     "obras": [],
+     "salas": [
+      "test"
+     ]
+    }
+   ]
+  }
+ ],
+ "skills": {
+  "nosala-direccion": {
+   "titulo": "Dirección de Nosala",
+   "oficios": []
+  },
+  "nosala-produccion": {
+   "titulo": "Producción de Nosala",
+   "oficios": []
+  },
+  "nosala-historia": {
+   "titulo": "Historia y guion de Nosala",
+   "oficios": [
+    "historical-worlds"
+   ]
+  },
+  "nosala-sonido": {
+   "titulo": "Sonido de Nosala",
+   "oficios": []
+  },
+  "nosala-isla": {
+   "titulo": "Isla, ruinas y barcos",
+   "oficios": [
+    "environment-artist",
+    "vegetation-artist",
+    "set-dressing",
+    "historical-worlds"
+   ]
+  },
+  "nosala-criaturas": {
+   "titulo": "Criaturas y caballo",
+   "oficios": [
+    "creature-artist",
+    "rigging",
+    "hair-groom"
+   ]
+  },
+  "nosala-arte": {
+   "titulo": "Arte de Nosala: «El ojo de aire»",
+   "oficios": [
+    "materials",
+    "lighting",
+    "asset-optimization"
+   ]
+  },
+  "nosala-video": {
+   "titulo": "Tráiler y vídeos",
+   "oficios": [
+    "camera-cinematography",
+    "lighting"
+   ]
+  },
+  "nosala-cuerpo": {
+   "titulo": "Soldado y movimientos",
+   "oficios": [
+    "animation",
+    "rigging",
+    "character-artist",
+    "retopology",
+    "cloth-sim",
+    "scenario-blender-rigging",
+    "scenario-blender-animation"
+   ]
+  },
+  "nosala-lucha": {
+   "titulo": "Lucha en primera persona",
+   "oficios": [
+    "animation",
+    "camera-cinematography"
+   ]
+  },
+  "nosala-supervivencia": {
+   "titulo": "Manos y supervivencia",
+   "oficios": [
+    "mecanicas-nosala",
+    "genre-survival"
+   ]
+  },
+  "nosala-juego": {
+   "titulo": "Juego, mandos y fluidez",
+   "oficios": [
+    "asset-optimization"
+   ]
+  },
+  "nosala-examen": {
+   "titulo": "Pruebas y exámenes",
+   "oficios": [
+    "qa-review"
+   ]
+  }
+ }
+}
