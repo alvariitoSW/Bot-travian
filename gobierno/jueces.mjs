@@ -123,6 +123,7 @@ const LOGICA = [
   { id: 'nosala-musica', nombre: 'Nosala: qué música suena en cada momento', f: 'test/nosala-musica.test.mjs', t: 60000, lee: bienMal },
   { id: 'nosala-pasos', nombre: 'Nosala: a qué suena cada suelo', f: 'test/nosala-pasos.test.mjs', t: 60000, lee: bienMal },
   { id: 'nosala-carga', nombre: 'Nosala: de un capítulo a otro sin cargas', f: 'test/nosala-carga.test.mjs', t: 60000, lee: nodeTest },
+  { id: 'nosala-portada', nombre: 'Nosala: la portada (fichas, fotos, puertas y créditos)', f: 'test/nosala-portada.test.mjs', t: 60000, lee: nodeTest },
   { id: 'nosala-pasto', nombre: 'Nosala: pasto alto, tumbarse y viento que guía', f: 'test/nosala-pasto.test.mjs', t: 60000, lee: nodeTest },
   { id: 'nosala-camara', nombre: 'Nosala: la cámara se pone detrás sola, no se mete en la nuca y no da tirones', f: 'test/nosala-camara.test.mjs', t: 60000, lee: bienMal },
   { id: 'nosala-coger', nombre: 'Nosala: la mano llega a la cosa, y solo entonces la cosa se mueve', f: 'test/nosala-coger.test.mjs', t: 60000, lee: bienMal },

@@ -98,6 +98,8 @@ Lo que otros archivos pueden tocar en el caminante `s` (y en su cuerpo `s.c`):
 - El que llama (cuatro tipos) y el jabalí de Calidón: hechos con Meshy, CC BY 4.0. Cabra, gacela, jabalí, lobo, vaca, oveja y cuervo: Fur Loop y Quaternius, CC0. Cocodrilo y Janto (el caballo): Meshy, cuenta de pago (`ANIMALES.md`).
 - **Cuerpo del soldado** (`piel_*`, `ropa.*`): hecho en `horno/ropa` a partir de MPFB y de dos hojas de piel de MakeHuman, CC0 (`skin_middleage_caucasian_male`, `skin_old_caucasian_male`).
 - **Cara y pelo del soldado** (`cara0_*`, `cara1_*`, `pelo.webp`): láminas de la cara generadas con Gemini a partir de una descripción; la persona no existe. La malla es la de MPFB, CC0, ajustada a esas láminas.
+- Gacelas, íbices y cuervos de la isla: Fur Loop (github.com/offbyone1/fur-loop), CC0, sobre mallas de Quaternius, CC0; aligerados aquí (`horno/isla/fauna.mjs`). El coloso, la cabeza, la
+  puerta y las acacias: propios.
 - Luz del amanecer: «dawn», Poly Haven, CC0. three.js: MIT. meshoptimizer: MIT.
 - Barco, choza, hoguera, rocas, arena y mar: propios.
 - Ruidos de fabricar (`ruidos-obra.js`, `datos/obra.*`): tomas CC0 1.0 de Freesound, por la colección FSD50K (CC BY 4.0: Fonseca, Favory, Pons,
@@ -112,3 +114,13 @@ Lo que otros archivos pueden tocar en el caminante `s` (y en su cuerpo `s.c`):
 - **Cortar un gesto.** `c.corta(mueve)` en cada cuadro, antes de `paso`. Si se corta, devuelve `{nom, hecho}`: con `hecho` falso, el objeto ni se ha cogido ni se ha tirado. Los tiempos, en `CORTA`.
 - **Un gesto encima del paso.** `c.encima('tira', {zona:'alto', pie:'L'})`: el brazo y el tronco a lo suyo y las piernas siguen andando. `zona` es `D`, `I` o `alto`. Mientras dura, `c.enc.q` no es nulo.
 - **Inclinarse en la curva.** Solo, andando; los de correr ya vienen inclinados.
+
+## La isla entera (`?pruebas&cap=isla`)
+Se entra con `&hora=amanecer|manana|tarde|luna`; con `&gris`, la isla de bultos, casas y gente.
+- **Suelo y trozos:** `mundo.js` abre la copia gruesa y los trozos finos de 128 m; `trozo.js` los lee, `suelo.js` los dibuja y `pradera.js` pone la hierba.
+- **Plano:** `isla-nosala.js` (v5) y, encima, `isla-mas.js` (caminos que serpentean, puertas, palmeras). Quien toca una altura, un camino o el pasto vuelve a hornear: `node nosala/horno/isla/hornea.mjs` (un minuto) y, si cambia el suelo bajo las estatuas, `llena.mjs`.
+- **Aspecto:** `isla-bella.js` junta las piezas en orden; `aspecto.js` pone luz, aire, suelo y hierba. Una pieza nueva es un archivo con `pon(cx)` que se añade a la lista de `isla-bella.js` y devuelve `{paso, hora, ciudad, alza}`, lo que use.
+- **Se siembra al cargar:** `alt()` solo es exacta donde el trozo fino está abierto. Los del tramo se abren antes (`TRAMO`, en `isla-bella.js`); si plantas fuera, añade tu sitio ahí.
+- **En los dibujos no se lee `tN` ni `tC` a pelo:** `terr`, `verN`, `verC`, `leeN` y `leeC`. La sombra del sol, `tS` con `uvS(P)`.
+- **La ciudad** va además entera y fina en `isla.bin` (`ruf`, `calles`): desde la peña queda fuera de la ventana fina.
+- **Para saltar lejos** en una prueba: `await NOSALA.M.lleva(x,z)` antes de colocar al soldado; si no, se ve unos segundos la copia gruesa.

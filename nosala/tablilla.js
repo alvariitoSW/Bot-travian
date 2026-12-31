@@ -20,7 +20,7 @@ export function tablilla({prep,e}){
  const cera=(x)=>{x.fillStyle='#4b2a1e';x.fillRect(0,0,W,H);for(let i=0;i<240;i++){x.fillStyle=`rgba(${az()<.5?'104,62,44':'34,18,14'},${.05+az()*.08})`;x.beginPath();x.ellipse(az()*W,az()*H,20+az()*90,6+az()*24,az()*3,0,7);x.fill()}};
  const raya=(x,P,g=3,a=.9)=>{g*=1.55;x.lineCap=x.lineJoin='round';for(const[dx,co,w]of[[1.6,`rgba(8,4,3,${a*.8})`,g+1.6],[0,`rgba(246,228,190,${a})`,g]]){x.strokeStyle=co;x.lineWidth=w;x.beginPath();P.forEach(([u,v],i)=>{i?x.lineTo(u+dx,v+dx):x.moveTo(u+dx,v+dx)});x.stroke()}};
  const tiembla=(P,k=1.6)=>P.map(([a,b],i)=>[a+sin(i*2.3+a)*k*.6,b+cos(i*1.7+b)*k*.6]);
- const letra=(x,s,u,v,t,al='left',a=.92)=>{x.font=`italic ${t}px Georgia,"Times New Roman",serif`;x.textAlign=al;x.fillStyle='rgba(8,4,3,.8)';x.fillText(s,u+1.6,v+1.6);x.fillStyle=`rgba(246,228,190,${a})`;x.fillText(s,u,v)};
+ const letra=(x,s,u,v,t,al='left',a=.92)=>{x.font=`${t*1.12|0}px Neohellenic,Georgia,serif`;x.textAlign=al;x.fillStyle='rgba(8,4,3,.8)';x.fillText(s,u+1.6,v+1.6);x.fillStyle=`rgba(246,228,190,${a})`;x.fillText(s,u,v)};
  /** estado: {x,z,g} del soldado, oido = último sitio donde lo oyó (o null), arco = [x,z] si sabe dónde está */
  const mapa=(q)=>{const x=A.x;cera(x);
   for(const[a,b]of costa)if(vis((a[0]+b[0])/2,(a[1]+b[1])/2)>1||vis(a[0]+4,a[1])||vis(a[0]-4,a[1])||vis(a[0],a[1]+4)||vis(a[0],a[1]-4)){const p=px(...a),r=px(...b);raya(x,tiembla([p,r]),4,.95);const n=[-(r[1]-p[1]),r[0]-p[0]],l=hypot(...n)||1,s=borde(a[0]+n[0]/l*3,a[1]+n[1]/l*3)>0?-1:1;if((floor(a[0]*3+a[1]*7)&3)===0)raya(x,[[p[0]+n[0]/l*s*4,p[1]+n[1]/l*s*4],[p[0]+n[0]/l*s*13,p[1]+n[1]/l*s*13+3]],1.6,.6)}
