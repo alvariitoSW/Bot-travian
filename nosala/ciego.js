@@ -8,6 +8,8 @@ export const VIDAS=3,FLECHAS=5,AGUANTE=7,AIRE=8,TEA=80;
 export const MIEDO={hoguera:8,mano:6.4,suelo:6};
 /** alcance en metros de cada ruido, sin viento */
 /** segundos que dura el surco de quien se arrastra por lo claro */export const RASTRO=30;
+/** hasta dónde se oye un paso, en metros. pedido: a qué paso le lleva el pulgar (null, el teclado: el de su marcha de siempre). Más deprisa suena más, también agachado */
+export const ruidoPaso=(v,agach,tumba,pedido=null)=>{const R=RUIDO,p=pedido;if(tumba)return R.tumba;if(agach)return p===null?R.agach:R.agach*(p/MARCHA.agacha)**1.6;if(v>MARCHA.esprinto)return R.esprinta;return v>MARCHA.corro?p===null?R.corre:R.corre*(max(p,MARCHA.corro)/MARCHA.corre)**.73:p===null?R.anda:R.anda*(min(p,1.8)/MARCHA.anda)**1.3};
 export const RUIDO={tumba:2.5,agach:5,anda:14,corre:30,esprinta:48,jadeo:10,piedra:24,roca:22,clava:20,cuerda:16,conchas:17,voz:38,silbo:36,grito:26,crepita:8};
 /** segundos de cada gesto suyo y momento del golpe: los mismos que los de datos/ciclope.json (lo vigila la prueba) */
 export const ACTO={oye:[2.5,0],pregunta:[2.6,0],nadie:[3.6,0],ruge:[3,1.04],manotazo:[2.08,1],machaca:[2.2,1.2],coge_roca:[2.4,1],lanza:[1.58,.67],herido:[1.5,.04],cae:[4,2.7],despena:[3.2,0],quema:[1.5,.04]};
@@ -137,7 +139,7 @@ export function ciego({mundo:W,semilla=1,dureza=1,ini=[4,14],arco=null,hoguera=n
   N.vola=N.vola.filter(p=>!p.fin||p.fin==='clavada')};
  // ---- lo que hace el soldado (la página le dice dónde está; la marcha, el cuerpo) ----
  /** un pie en el suelo: v en m/s */
- /* arrastrarse por lo claro deja un surco: si él pasa por encima antes de medio minuto, lo nota con la mano y lo sigue. Entre el pasto alto no se distingue */N.surco=[];N.pisa=(x,z,v,agach,tumba)=>{if(tumba&&PA_(x,z)<.2){N.surco.push({x,z,t:N.t});if(N.surco.length>90)N.surco.shift()}const h=max(0,W.mata(x,z)),pa=PA_(x,z),a=llueve(x,z),c=W.camino(x,z)<1.1?lp(.82,1.12,a):1;/* el pasto alto te esconde de los ojos y te delata al oído: suena más que nada */suena(x,z,RUIDO[tumba?'tumba':agach?'agach':v>MARCHA.esprinto?'esprinta':v>MARCHA.corro?'corre':'anda']*(pa>.1?1+lp(.70,.15,a)*pa:1+lp(.42,-.12,a)*h)*c,agach?'agach':v>MARCHA.corro?'corre':'anda')};
+ /* arrastrarse por lo claro deja un surco: si él pasa por encima antes de medio minuto, lo nota con la mano y lo sigue. Entre el pasto alto no se distingue */N.surco=[];N.pisa=(x,z,v,agach,tumba,pedido=null)=>{if(tumba&&PA_(x,z)<.2){N.surco.push({x,z,t:N.t});if(N.surco.length>90)N.surco.shift()}const h=max(0,W.mata(x,z)),pa=PA_(x,z),a=llueve(x,z),c=W.camino(x,z)<1.1?lp(.82,1.12,a):1;/* el pasto alto te esconde de los ojos y te delata al oído: suena más que nada */suena(x,z,ruidoPaso(v,agach,tumba,pedido)*(pa>.1?1+lp(.70,.15,a)*pa:1+lp(.42,-.12,a)*h)*c,agach?'agach':v>MARCHA.corro?'corre':'anda')};
  N.puede={correr:()=>J.aguante>.2&&J.caido<=0,/* cada zancada larga gasta por dos y media: es para salir de un apuro */esprintar:()=>{if(J.aguante<.9)J.sinA=true;else if(J.aguante>AGU*.4)J.sinA=false;return!J.sinA&&J.caido<=0}};
  N.tira=(x,y,z,vx,vy,vz)=>{if(!J.piedras||J.caido>0||N.fin)return false;J.piedras--;N.vola.push({tipo:'piedra',x,y,z,x0:x,z0:z,vx,vy,vz,t:0});di('tira');return true};
  N.dispara=(x,y,z,vx,vy,vz)=>{if(!J.arco||!J.flechas||J.caido>0||N.fin)return false;J.flechas--;N.cuentas.flechas++;N.vola.push({tipo:'flecha',x,y,z,x0:x,z0:z,vx,vy,vz,t:0});di('cuerda');suena(x,z,RUIDO.cuerda,'cuerda');return true};

@@ -90,7 +90,7 @@ async function monta(n,o={}){quien=n;const C=CAPS[n],t0=performance.now(),de=M?1
 let fuera=false;addEventListener('blur',()=>fuera=true);for(const n of['focus','pointerdown','keydown'])addEventListener(n,()=>fuera=false,true);
 // el teléfono corta la imagen al irse a otra aplicación: se vuelve a la portada, y «Seguir» levanta el capítulo otra vez
 const corta=async()=>{vivo=0;sale=null;guarda();so?.musica?.(null);so?.pausa();TA.quita(1);$('pa').hidden=$('cre').hidden=$('otra').hidden=true;ctx.finFuera();letra('dice');letra('voz');letra('lin');mo.suelta();try{document.exitPointerLock?.()}catch{}apaga();lista(false);pantalla('inicio');$('fr').textContent='Se ha cortado la imagen.'+(E?.salto?'':' La partida está guardada.');portada()};let mal=0;
-function paso(dt,m){tp-=dt;if(ctx._va&&(tp<1||!ctx._va())){if(tp>=1){ctx.di('');tp=1}ctx._va=null}m||=mo.mando(cap.cam?.yaw??0);const e=cap.paso(dt,m);apuntaE(e);if(cap)ico.paso(dt,m,e);return e}
+function paso(dt,m){tp-=dt;if(ctx._va&&(tp<1||!ctx._va())){if(tp>=1){ctx.di('');tp=1}ctx._va=null}m||=mo.mando(cap.cam?.yaw??0);if(cap.s)cap.s.pulgar=m.q??null;const e=cap.paso(dt,m);apuntaE(e);if(cap)ico.paso(dt,m,e);return e}
 function cuadro(dt,m){if(!cap||!M)return[];const e=paso(dt,m),ca=!!cap?.C?.manta?.abierta;if(ca!==cuadro.ca)document.body.classList.toggle('capa',cuadro.ca=ca);if(cap&&M){if(M.porVer)K.abre(M);M.dibuja(dt,cap.foco())}return e}
 // ---------- jugar ----------
 const med=[],ff=[];let bu=0,ra=0;

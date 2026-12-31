@@ -143,8 +143,8 @@ export async function dia(ctx){const{M,lee,so:so_=null,di:di_=()=>{},voz=()=>{},
   if(C.vuelta){const v=C.vuelta;v.t+=dt;s.encara=v.g;if(abs(ang(v.g-c.g))<.22||v.t>1.2){C.vuelta=null;s.encara=null;if(mt.abre())C.ev.push({t:'capa'})}}
   // va por su pie hasta lo que se ha tocado
   if(C.va&&!sigueYendo(C.va,m,s,dt))C.va=null;
-  if(C.va){const v=C.va,d=hypot(v.x-s.x,v.z-s.z);if(v.q&&!v.q.hay)C.va=null;else if(v.ll?v.ll():d<v.R||s.lib===0&&d<v.R+.6){C.va=null;v.q?coge(v.q):v.ya()}else{ox=(v.x-s.x)/d;oz=(v.z-s.z)/d;/* si iba corriendo con el pulgar, corriendo va, y afloja al llegar */corre=mu&&!!corre&&!s.agach&&!s.tumba&&d>2.4}}
-  if(fu.ocupado&&fu.quiere){ox=fu.quiere.ox;oz=fu.quiere.oz;corre=false}
+  if(C.va){const v=C.va,d=hypot(v.x-s.x,v.z-s.z);if(v.q&&!v.q.hay)C.va=null;else if(v.ll?v.ll():d<v.R||s.lib===0&&d<v.R+.6){C.va=null;v.q?coge(v.q):v.ya()}else{s.pulgar=null;ox=(v.x-s.x)/d;oz=(v.z-s.z)/d;/* si iba corriendo con el pulgar, corriendo va, y afloja al llegar */corre=mu&&!!corre&&!s.agach&&!s.tumba&&d>2.4}}
+  if(fu.ocupado&&fu.quiere){s.pulgar=null;ox=fu.quiere.ox;oz=fu.quiere.oz;corre=false}
   const quieto=mt.abierta||C.vuelta||C.hace||c.ges||fu.ocupado&&!fu.quiere||pe?.activa||C.fin||C.mas?.some(u=>u.ocupado&&!u.anda);/* [obra] anda = tiene las manos ocupadas pero va por su pie */if(quieto){ox=oz=0}
   // ---- coger: la mano llega al suelo un poco después, y la cosa sube con ella ----
   if(C.cogiendo){const g=C.cogiendo,q=g.q;g.t+=s.espera?.()?0:g.sal?dt*2.2:dt;/* tumbado, espera a que la mano llegue */if(g.t>.60&&!g.ya){g.ya=1;q.hay=false;E.cogido.push(q.i);const i=bo.coge(q.k,q.d);/* [obra] q.d */son(q.k==='anfora'||q.k==='pedernal'?'suelta':'coge');if(q.o.userData.som)q.o.userData.som.visible=false;if(!dicho[q.k]){dicho[q.k]=1;di(COSAS[q.k].n)}C.ev.push({t:'coge',k:q.k,i})}if(g.ya){const h=mano('R'),k=ss(1.02,1.34,g.t);q.o.position.lerp(h,1-exp(-dt*22));q.o.scale.setScalar(max(.02,1-k))}if(g.t>1.36||g.t>.8&&!c.ges&&!g.sal){q.o.visible=false;C.cogiendo=null}}
