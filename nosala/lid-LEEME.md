@@ -53,3 +53,11 @@ Una escena corta en primera persona: duelo por la rendija del casco, mazazo, neg
 **Pruebas:** `test/nosala-filo.test.mjs` (reglas, con jugadores automáticos) y `test/nosala-lid.test.mjs` (la escena entera).
 
 **Sonidos y movimientos:** de quién son, en `horno/lid/sonido/FUENTES.md` y en los créditos de la página.
+
+## Verla por piezas: `lid-lab.js`
+Para el laboratorio, HERACLEA o una prueba. No es otra lucha: graba a los mismos hombres y al mismo guion mientras se mueven, y luego los pone en el segundo que se quiera, hacia delante o hacia atrás.
+- `MOVIMIENTOS`: 39, con nombre, quién lo hace, cuánto dura, cuándo da el golpe y si se ve desde tus ojos.
+- `await suelto(M,'tajo')` → `{dura, golpe, bucle, pon(t), quita(), ojo(t), centro(t), gente}`. No toca la cámara ni las luces de fuera. Uno cada vez. La primera llamada tarda (carga a los cuatro hombres); cada grabación, menos de medio segundo.
+- `await escena(lienzo,{desde,di,voz})` → la lucha entera, jugable en ese lienzo, con `pausa`, `cuadro(n)`, `ritmo(k)` y `va(fase)`. Sin sonido.
+- Fotos de todos: `node nosala/horno/lid/tiras.cjs http://127.0.0.1:8180/nosala/ carpeta todos 6`.
+- **Trampas.** El motor del laboratorio no tiene `M.alt`: se da por llano. `M.soldado()` cuelga al hombre de la escena de verdad y no de un grupo: hay que moverlo. Quien use a estos hombres con otra cámara tiene que darles la suya en `M.cam` (el compañero mira dónde está para tender la mano).

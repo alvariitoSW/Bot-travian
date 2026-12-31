@@ -193,7 +193,7 @@ export async function hierro(M,{lee}={}){const{r,U}=M,prep=M.prep,bas=[],vivos=n
  #include <tonemapping_fragment>
  #include <colorspace_fragment>
  }`}));
-   const o=new T.Mesh(g,m);o.frustumCulled=false;o.visible=false;o.renderOrder=6;M.e.add(o);
+   const o=new T.Mesh(g,m);o.name='estela';o.frustumCulled=false;o.visible=false;o.renderOrder=6;M.e.add(o);
    // cada sitio guardado, en nueve cifras seguidas: guarda (3), punta (3), edad, cuánto se ve, cuánto corrió la punta. ce es el más nuevo de la rueda
    const K=9,D=new Float32Array(N*K);let n=0,ce=0;
    const E={o,tr:I.length/3,pon(a,b,dt,k=0){let vi=k>.01;for(let i=0;i<n;i++){const h=((ce+i)%N)*K;D[h+6]+=dt;if(D[h+7]>.01&&D[h+6]<dura*1.6)vi=true}
