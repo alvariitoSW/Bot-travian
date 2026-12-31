@@ -40,6 +40,8 @@ export function banco(ind,bin,huesos){const n=ind.n,Q=new Int16Array(bin,0,n*NJ*
 // muelle sin rebote hacia una velocidad (x sigue a v)
 const muelleV=(s,k,vk,ak,meta,y,dt)=>{const j0=s[vk]-meta,j1=s[ak]+j0*y,e=Math.exp(-y*dt);const x=e*((-j1)/(y*y)+(-j0-j1*dt)/y)+j1/(y*y)+j0/y+meta*dt;s[vk]=e*(j0+j1*dt)+meta;s[ak]=e*(s[ak]-j1*y*dt);return x};
 /** la media vuelta: cuánto se acorta el giro del mando, prisa del actor, cuánto se tira de él y cuánto dura */
+/** Al soltar el mando, el actor da sus últimos pasos más deprisa (ritmo) y más cortos (corre, anda: qué parte del avance se le quita) */
+export const PARA={ritmo:1.75,corre:.3,anda:.5};
 export const VU={hg:.14,ritmo:1.30,tira:.9,suelta:1,kg:6,mg:1.8,dura:.6};
 const Y=h=>2*.69314718/Math.max(1e-4,h)*1.0;
 /** Un cuerpo que se mueve con el banco. alt(x,z) = suelo.  */
@@ -55,7 +57,7 @@ export function cuerpo(B,{x=0,z=0,g=0,alt=()=>0,vida=.12}={}){const E=B.E,L=new 
  const NC=B.clips.length,uso=new Float32Array(NC*2),pen=new Float32Array(NC*2);
  const s={x,z,g,y:alt(x,z),L,G,X,E,B,
   // lo que manda el jugador, con peso: sitio, velocidad y rumbo
-  sx:x,sz:z,svx:0,svz:0,sax:0,saz:0,sg:g,sw:0,f:B.ini[quieto]+10,esp:0,fr:0,ritmo:1,tb:0,vx:0,vz:0,om:0,ox:0,oy:0,oz:0,dv:[0,0,0],dva:[0,0,0],doff:[0,0,0],doffv:[0,0,0],con:0,firme:0,metaAnt:[0,0,g],cambios:0,sale:0,vuelta:0,/** agachado: con las piernas tan dobladas, un pie fuera de sitio tuerce el tobillo; se recoloca antes */bajo:false,ce:[0,0],vida};
+  sx:x,sz:z,svx:0,svz:0,sax:0,saz:0,sg:g,sw:0,f:B.ini[quieto]+10,esp:0,fr:0,ritmo:1,tb:0,vx:0,vz:0,om:0,ox:0,oy:0,oz:0,dv:[0,0,0],dva:[0,0,0],doff:[0,0,0],doffv:[0,0,0],con:0,firme:0,metaAnt:[0,0,g],cambios:0,sale:0,vuelta:0,/** 0…1: se está parando, o bajando de correr a andar */para:0,/** agachado: con las piernas tan dobladas, un pie fuera de sitio tuerce el tobillo; se recoloca antes */bajo:false,ce:[0,0],vida};
  /** lo pone en otro sitio, quieto y sin arrastrar nada de antes */
  s.coloca=(x,z,g)=>{Object.assign(s,{x,z,g,sx:x,sz:z,sg:g,svx:0,svz:0,sax:0,saz:0,sw:0,f:B.ini[quieto]+10,esp:0,fr:0,ritmo:1,tb:0,vx:0,vz:0,om:0,metaAnt:[0,0,g],firme:0,baja:0,bajav:0,quedo:false,fija:0,sale:0,vuelta:0});dQ.fill(0);wQ.fill(0);for(const v of[s.dv,s.dva,s.doff,s.doffv])v.fill(0);for(const p of s.pies){p.on=-1;p.ult=null;p.k=undefined;p.suelta=0;p.al=0;p.ta=0;p.d=[0,0,0];p.v=[0,0,0];p.m=[0,0,0]}s.ys=s.y=alt(x,z)};
  const lee1=(f,e,O)=>{B.lee(f,e,O);for(let i=0;i<NJ*4;i++)O[i]/=32767};
@@ -81,7 +83,7 @@ export function cuerpo(B,{x=0,z=0,g=0,alt=()=>0,vida=.12}={}){const E=B.E,L=new 
  s.corta=(mueve=true)=>{const q=s.ges,c=q&&q.g?.n&&CORTA[q.nom];if(!c)return null;/* si ya venía andando cuando lo pidió, no es que se arrepienta: para eso hay que soltar y volver a empujar */if(!mueve){q.solto=true;return null}if(!(q.t>=c[1]||q.t<=c[0]&&q.solto))return null;s.suelta();s.blando=1;return{nom:q.nom,hecho:q.t>=c[1]}};
  s.suelta=()=>{s.ges=null;s.tb=0;s.metaAnt=[9,9,0]};
  /** un paso: (dx,dz) velocidad que se pide en el mundo, rumbo pedido (o null) */
- s.paso=(dt,dx,dz,rumbo,{hv=.22,hg=.16,choca=null,vetado=null}={})=>{const n=B.n;if(s.ges){dx=dz=0;rumbo=s.ges.rumbo??s.g;s.svx=s.svz=s.sax=s.saz=0}const cv=Math.hypot(dx,dz);if(rumbo===null||rumbo===undefined){
+ s.paso=(dt,dx,dz,rumbo,{hv=.22,hg=.16,choca=null,vetado=null,pronto=true}={})=>{const n=B.n;if(s.ges){dx=dz=0;rumbo=s.ges.rumbo??s.g;s.svx=s.svz=s.sax=s.saz=0}const cv=Math.hypot(dx,dz);if(rumbo===null||rumbo===undefined){
    // parado, manda el actor: el cuerpo cambia el peso y se gira un poco, pero no se va andando solo
    if(Math.hypot(s.svx,s.svz)<.12&&PARADO(B.clips[B.clip[s.f]][1])){const k=1-Math.exp(-dt*6);s.sg=ang(s.sg+ang(s.g-s.sg)*k);s.sw*=1-k}rumbo=s.sg}
   // media vuelta: mientras le quede mucho por girar, y un instante después, se da prisa (s.vuelta, 0…1)
@@ -102,13 +104,13 @@ export function cuerpo(B,{x=0,z=0,g=0,alt=()=>0,vida=.12}={}){const E=B.E,L=new 
     let vt=vetado;if(posa)vt=B.clips.map((k,i)=>!!(vetado&&vetado[i])||!PARADO(k[1]));else if(acaba&&parado){vt=B.clips.map((_,i)=>!!(vetado&&vetado[i])||i===cq||i===s.antes||!PARADO(B.clips[i][1]));s.antes=cq}const[m,mc]=B.busca(q,act,c,vt,vt!==vetado?posa?45:70:8,cv>.3?pen:null);if(m!==act||acaba)salta(m>=n?m-n:m,m>=n?1:0);s.coste=mc}
   {const e=Math.exp(-dt/CANSA.olvida);for(let i=0;i<uso.length;i++)uso[i]*=e;if(cv>.3)uso[B.clip[s.f]+(s.esp?NC:0)]+=dt}
   // 3. avanza el movimiento; un poco más vivo o más lento para casar con lo que pide
-  {const va=Math.hypot(s.vx,s.vz),vs=Math.hypot(s.svx,s.svz),/* al echar a andar el mando va por delante: el actor se da prisa, pero no se tira de él, que alargaría el paso */sal=cv>.3&&cv<1.9&&!s.ges?cl((vs-va-.10)/.40)*cl((1.15-s.firme)/.5):0,k0=va>.5&&vs>.4?cl(vs/va,.72,1.16):1,k=Math.max(k0+(1.2-k0)*sal,1+(VU.ritmo-1)*vu);s.sale=sal;s.ritmo+=(k-s.ritmo)*(1-Math.exp(-dt*(vu>.2?30:sal>.2?14:5)));if(s.ges)s.ritmo=s.ges.ritmo}
+  {const va=Math.hypot(s.vx,s.vz),vs=Math.hypot(s.svx,s.svz),/* al echar a andar el mando va por delante: el actor se da prisa, pero no se tira de él, que alargaría el paso */sal=cv>.3&&cv<1.9&&!s.ges?cl((vs-va-.10)/.40)*cl((1.15-s.firme)/.5):0,k0=va>.5&&vs>.4?cl(vs/va,.72,1.16):1,k_=Math.max(k0+(1.2-k0)*sal,1+(VU.ritmo-1)*vu);let k=k_;s.sale=sal;const pa=s.ges||vu>.05||!pronto||PARADO(B.clips[B.clip[s.f]][1])?0:cl((va-cv-.04)/.2)*(cv<.05?1:cv<1.9?cl((va-cv-.6)/.8):0);s.para+=(pa-s.para)*(1-Math.exp(-dt*(pa>s.para?40:12)));if(s.para>.02)k+=(PARA.ritmo-k)*s.para;s.ritmo+=(k-s.ritmo)*(1-Math.exp(-dt*(vu>.2?30:s.para>.2?20:sal>.2?14:5)));if(s.ges)s.ritmo=s.ges.ritmo}
   s.fr+=dt*FPS*s.ritmo;while(s.fr>=1){s.fr-=1;if(s.f<B.fin[B.clip[s.f]])s.f++}
   s.blando=Math.max(0,(s.blando||0)-dt/.5);muestra(s.f,s.esp,s.fr,L,P);const y=Y(s.vida+.07*s.blando)*1.0,e=Math.exp(-y*dt);for(let i=0;i<NJ*3;i++)amort(dQ,wQ,i,y,dt,e);for(let i=0;i<3;i++){amort(s.dv,s.dva,i,y,dt,e);amort(s.doff,s.doffv,i,y,dt,e)}
   for(let j=0;j<NJ;j++){const o=expq(dQ,j*3);qmul(L,j*4,o,0,L,j*4);qnor(L,j*4)}
   s.vx=(P.vx+s.dv[0])*s.ritmo;s.vz=(P.vz+s.dv[1])*s.ritmo;s.om=(P.om+s.dv[2])*s.ritmo;s.ox=P.x+s.doff[0];s.oy=P.y+s.doff[1];s.oz=P.z+s.doff[2];s.con=P.c;
   // 4. el cuerpo avanza con lo que hizo el actor… (de rodillas, no: s.fija, de 0 a 1, lo clava en su sitio)
-  const co=Math.cos(s.g),si=Math.sin(s.g),li=dt*(1-(s.fija||0));let mx=(s.vx*co+s.vz*si)*li,mz=(-s.vx*si+s.vz*co)*li;s.g=ang(s.g+s.om*li);
+  const co=Math.cos(s.g),si=Math.sin(s.g),li=dt*(1-(s.fija||0)),av=1-(PARA.corre+(PARA.anda-PARA.corre)*cl((1.9-Math.hypot(s.vx,s.vz))/.6))*s.para;let mx=(s.vx*co+s.vz*si)*li*av,mz=(-s.vx*si+s.vz*co)*li*av;s.g=ang(s.g+s.om*li);
   // quieto del todo manda el actor también en el sitio: tirar de él hacia donde se paró arrastraría los pies. Solo si se ha apartado más de un palmo largo vuelve, poco a poco
   if(!s.ges&&cv<.05&&s.firme>1&&Math.hypot(s.svx,s.svz)<.05&&PARADO(B.clips[B.clip[s.f]][1])){if(!s.quedo){s.quedo=true;s.qx=s.x-s.sx;s.qz=s.z-s.sz}const d=Math.hypot(s.qx,s.qz),v=d>.24?Math.min(.12,(d-.24)*.6)*dt/d:0;mx-=s.qx*v;mz-=s.qz*v;/* y se va poniendo encima de sus pies, que no se mueven: si no, se queda echado adelante */const w=1-Math.exp(-dt*1.4);mx+=s.ce[0]*w;mz+=s.ce[1]*w}else s.quedo=false;
   // …y se acerca al mando sin que se note: solo mientras ya se mueve
