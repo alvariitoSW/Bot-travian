@@ -3,7 +3,7 @@
 <script type=importmap>{"imports":{"three":"/_g/npm/node_modules/three/build/three.module.js"}}</script>
 <script type=module>
 // Banco de pruebas de la lid, sin portada ni mandos. window: M, C (el capítulo), av(seg, mando|t=>mando, alPaso) avanza sin dibujar, foto() dibuja y devuelve llamadas/triángulos, cam(x,y,z, mx,my,mz) cámara libre para mirar desde fuera
-import {crea} from './motor.js';import {LID} from './cap-lid.js';
+import {crea} from './motor.js';import {LID as LUCHA} from './cap-lid.js';import {GUARDIA} from './cap-guardia.js';const LID=/que=guardia/.test(location.search)?GUARDIA:LUCHA;/* ?que=guardia, el muerto de guardia */
 /* las letras van con el reloj del capítulo, no con el de la pared */const L_={},letra=(k,t,ms)=>{L_[k]=ms/1000;document.getElementById(k).textContent=t};window.letras=dt=>{for(const k in L_)if((L_[k]-=dt)<=0){document.getElementById(k).textContent='';delete L_[k]}};
 const q=new URLSearchParams(location.search),lee=async f=>(await fetch('datos/'+f)).arrayBuffer();
 const M=window.M=await crea({canvas:document.getElementById('c'),lee,ancho:innerWidth,alto:innerHeight,aa:LID.aa!==false,sitio:LID.sitio(1)});M.cam.fov=+(q.get('fov')||58);M.cam.updateProjectionMatrix();M.mide(innerWidth,innerHeight);

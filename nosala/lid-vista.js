@@ -4,6 +4,7 @@
 //   W.sube                los ojos suben tanto (radianes) a buscar una hoja en alto; lo pone la pelea
 //   W.golpe({a,f,sube})  sacudida: a = rumbo de donde viene; f = .3 un roce en el escudo, 1 un golpe al cuerpo, 2,5 a la cabeza
 //   W.rueda(L,{ojo,suave,mira})  la cámara la lleva el guion. L = [[segundo, {alto,pit,rol,yaw,del,lat}, curva], …]; del y lat, metros hacia delante y a la derecha de J según `yaw0`. W.suelta(s) devuelve el mando en s segundos
+//   W.viene(s)            entra en los ojos desde donde esté la cámara (la de fuera)
 import * as T from 'three';import {cl,ss,lp} from './terreno.js';
 const {sin,cos,PI,abs,exp,hypot,max,min}=Math,ang=a=>Math.atan2(sin(a),cos(a));
 export const ALTO=1.63;
@@ -18,6 +19,7 @@ export function vista(M){const cam=M.cam,E=new T.Euler(0,0,0,'YXZ'),W={p:new T.V
  W.golpe=({a=W.yaw,f=1,sube=0}={})=>{const d=ang(a-W.yaw),la=sin(d),de=cos(d),r=()=>Math.random()-.5;f*=W.quieta?.35:1;u[0]+=la*f*.9;u[1]+=-.25*f+sube;u[2]+=-de*f*1.1;u[3]+=(de*.9+r()*.5)*f;u[4]+=-la*1.6*f;u[5]+=(la*2.2+r()*1.1)*f};
  W.rueda=(L,o={})=>{G={L,t:0,o:{suave:.18,mira:.35,...o},yaw0:o.yaw0??W.yaw};su=null;QA.copy(cam.quaternion);PA.copy(W.p)};
  W.suelta=(d=.8)=>{if(!G)return;su={t:0,d};QA.copy(cam.quaternion);PA.copy(W.p);G=null;W._y=undefined};
+ /** los ojos vienen de donde esté la cámara (de fuera, por detrás) y entran en la cabeza en d segundos */W.viene=(d=.6)=>{G=null;su={t:0,d};QA.copy(cam.quaternion);PA.copy(cam.position);W._y=undefined};
  Object.defineProperty(W,'guiada',{get:()=>!!G});
  const lee=(t)=>{const L=G.L;let i=0;while(i<L.length-1&&L[i+1][0]<=t)i++;const a=L[i],b=L[min(i+1,L.length-1)],k=b[0]>a[0]?CUR[b[2]||'s'](cl((t-a[0])/(b[0]-a[0]))):1;for(const n in C){const va=val(i,n),vb=b[1][n]??va;C[n]=lp(va,vb,k)}},val=(i,n)=>{for(let j=i;j>=0;j--)if(G.L[j][1][n]!==undefined)return G.L[j][1][n];return C0[n]};
  /* un empujón mueve el cuerpo de golpe; los ojos llegan un poco después */

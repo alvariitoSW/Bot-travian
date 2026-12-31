@@ -18,8 +18,8 @@ queda, se corrige o se quita; hasta que conteste, sigue valiendo). Léela entera
 
 ## 1. La meta de ahora
 **Terminar un solo juego: Nosala** (usuario, 29/12: «Sí, empieza así»). Supervivencia histórica: eres un soldado de
-Alejandro, náufrago en una isla en 325 a.C.; la marea es el reloj, el fuego protege pero ciega. En ordenador, con la cámara detrás. Va por
-etapas y cada una se para si a él no le convence: medir su portátil y pasear; una noche de tres minutos; el día que decide la noche; diez
+Alejandro, náufrago en una isla en 325 a.C.; la marea es el reloj, el fuego protege pero ciega. En ordenador, con la cámara detrás; al
+pelear de cerca, desde los ojos (usuario, 31/12). Va por etapas y cada una se para si a él no le convence: medir su portátil y pasear; una noche de tres minutos; el día que decide la noche; diez
 minutos con dos finales. Vive en `nosala/`, con motor propio, aparte de la batalla. Pocas cosas, simples y muy bien hechas.
 Construir Roma (`ciudad-pc.html`) queda guardada. Batallas, mapa, Politeia, Alejandro, polis y multijugador siguen congelados: no se borran
 ni se tocan. Si pide algo de eso, se le recuerda la meta; si aun así lo quiere ya, manda él.

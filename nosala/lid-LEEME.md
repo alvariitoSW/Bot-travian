@@ -23,6 +23,22 @@ Una escena corta en primera persona: duelo por la rendija del casco, mazazo, neg
 | `lid-cara.js` | la cara de cerca: piel, ojos, sombra del casco, arrugas y cortes de cada uno, y cómo mueve la boca. `bocado()` hace la malla de dentro de la boca, el grueso de los labios y las pestañas, y la cose a la piel; `BOCA_V` pone la mueca de furia y mueve la lengua. Sus dos hojas, `datos/lid-cara_c` y `_n`, se hacen con `python3 nosala/horno/lid/cara.py` (7 s; con `MIRA=/tmp/x` deja además vistas para mirarlas) |
 | `lid-hierro.js`, `lid-campo.js`, `lid-fondo.js`, `lid-salpica.js`, `lid-oye.js` | armas, playa, gente lejos, barro y sangre, sonido |
 
+**El muerto de guardia: el hueco para la primera pelea (31/12)**
+
+La lucha es ahora el combate del juego. La primera pelea es un solo muerto, de noche, en esta misma playa: `cap-guardia.js`. Es el motor de `cap-lid.js` con otro guion, y se rellena por hojas sueltas para que varios trabajen a la vez sin pisarse:
+
+| Qué | Hoja que se toca | Se prueba con |
+|---|---|---|
+| cómo se tiene y se mueve en guardia | `lid-vivo.js` | `test/nosala-lid.test.mjs` y `nosala-guardia.test.mjs` |
+| quién es: cara, piel, ropa rota, postura cansada | `lid-muerto.js` | `nosala-guardia.test.mjs` |
+| la luz, el cielo y la niebla de noche | `lid-noche.js` | `nosala-guardia.test.mjs` |
+| la cámara de fuera y tu soldado visto por detrás | la suya; se pasa en `ctx.fuera` (contrato arriba de `cap-guardia.js`) | `nosala-guardia.test.mjs` |
+| qué pasa y cuándo | `cap-guardia.js` | `nosala-guardia.test.mjs` |
+
+Para verla: `lid-prueba.html?que=guardia`, o `node nosala/horno/lid/ver/foto.cjs http://localhost:8180 salida 1280 720 '7&que=guardia' "limpia();C.salta('duelo');av(1.3);return foto()"`. Fases: `armas`, `acecho`, `duelo`, `fuera` (y `cae`, si te tumba). Todavía no está en la portada.
+
+Otra pelea con el mismo motor: `ctx.hombres` (hasta cuatro, por su sitio), `ctx.gente:false` (sin batalla al fondo) y `ctx.guion(K)`. A cualquier hombre se le puede dar `pinta` (color y rotos) y `postura` (cómo se tiene) sin tocar `lid-rival.js`. La luz es un objeto: `campo({luz})`, y lo que no se ponga se queda como al alba.
+
 **Trampas que ya costaron tiempo**
 
 - El ropero se guarda en `M.armario`. Todo lo que vista a alguien en la lucha recibe `suyo`, no `M`; si no, el protagonista sale de la lucha con esta ropa puesta.

@@ -1,0 +1,33 @@
+// El muerto de guardia (nosala/cap-guardia.js): la pelea suelta, jugada sin dibujar, desde los ojos y con una cámara de fuera de mentira.
+import {register} from 'node:module';
+const mini=new URL('./util/tres-mini.mjs',import.meta.url).href,nada='data:text/javascript,'+encodeURIComponent(['campo','fondo','ojo','hierro','brazos','rivales','oye','salpica','crea'].map(n=>`export const ${n}=()=>{throw new Error('sin ${n}')};`).join(''));
+register('data:text/javascript,'+encodeURIComponent(`export async function resolve(s,c,n){if(s==='three')return{url:${JSON.stringify(mini)},shortCircuit:true};if(/lid-(campo|fondo|ojo|hierro|brazos|rival|oye|salpica)\\.js$|motor\\.js$/.test(s))return{url:${JSON.stringify(nada)},shortCircuit:true};return n(s,c)}`));
+const T=await import('three'),{guardia,FASES_G,PUESTO}=await import('../nosala/cap-guardia.js'),{MUERTO,REGLAS}=await import('../nosala/lid-muerto.js'),{NOCHE}=await import('../nosala/lid-noche.js');
+let mal=0;const vale=(si,t,o='')=>{console.log((si?'bien ':'MAL  ')+t+(o!==''?'  ['+o+']':''));if(!si)mal++},{sin,cos,atan2,hypot,max,min,abs}=Math,V=T.Vector3;
+const cosa=()=>({position:new V(),quaternion:new T.Quaternion(),rotation:new T.Euler(),visible:true}),pieza=()=>({o:cosa(),tira(){}});
+const piezas=R=>({hierro:async()=>({xifos:pieza,aspis:pieza,casco:pieza,tira(){}}),fondo:async()=>{R.fondo=1;return{paso(){},tira(){}}},brazos:async()=>({o:R.bra={visible:true},suceso(){},planoEscudo(p,n){n.set(0,0,1);return p.set(0,1.2,0)},paso(d,W,S){R.espada=S.espada;if(S.gesto&&!(S.u>=0&&S.u<=1))R.malo='gesto '+S.gesto},tira(){}}),salpica:()=>new Proxy({},{get:()=>()=>{}}),
+ oye:async()=>({da(){},batalla(k){R.bat=max(R.bat||0,k)},ahoga(){},corazon(){},resuella(){},paso(){},tira(){}}),ojo:()=>R.O={nivel:2,foco:3,hondura:1,borr:0,doble:0,parpado:1,casco:1,gris:0,rojo:0,negro:0,blanco:0,luz:1,estela:1,gotas(){},pon(){},tira(){}},
+ rivales:async()=>({golpe:()=>.5,tira(){},uno(o){R.quien.push(o);const r={x:0,z:0,ve(){},pon(x,z){r.x=x;r.z=z},paso(d,e){if(e){r.x=e.x;r.z=e.z}},suceso(){},guion:()=>({t:0,dura:1,golpe:.5}),mira(){},herida(){},punto:(z,p)=>p.set(r.x,1.2,r.z),tira(){}};return r}})});
+/** una cámara de fuera de mentira: anda hacia él a 1,1 m/s y mira por encima del hombro */
+const deFuera=(R,M)=>({entra(){R.pasos.push('entra')},paso(dt,m,J,E){R.fuera=(R.fuera||0)+dt;if(R.C.G.f==='acecho'){const g=atan2(E.x-J.x,E.z-J.z);J.x+=sin(g)*1.1*dt;J.z+=cos(g)*1.1*dt;J.g=g}M.cam.position.set(J.x-sin(J.g)*2.6,1.9,J.z-cos(J.g)*2.6)},dentro(s){R.pasos.push('dentro '+s)},sale(){R.pasos.push('sale')},acaba:t=>t>1.5});
+async function juega({mano='cuida',semilla=1,fuera=false,dt=1/30}={}){const R={quien:[],fases:[],pasos:[],salto:0},M={cam:{position:new V(),quaternion:new T.Quaternion()},e:{add(){}},SOL:new V(.23,.215,-1),alt:()=>0,hondo:()=>0,tira(){}};let fin=0,f='',t=0,n=0;
+ const C=R.C=await guardia({M,lee(){},semilla,nivel:2,piezas:piezas(R),fuera:fuera?deFuera(R,M):null,fin(){fin=1}}),p0=new V();
+ for(;t<240&&!fin;t+=dt){const e=C.estado();if(e.f!==f){f=e.f;R.fases.push(f);if(f==='duelo'&&!R.verle)R.verle=hypot(C.N.E[0].x-C.N.j.x,C.N.E[0].z-C.N.j.z)}const N=C.N,J=N.j,E=N.E[0],g=atan2(E.x-J.x,E.z-J.z),d=hypot(E.x-J.x,E.z-J.z);let m=null;
+  if(f==='acecho'&&mano!=='nada')m={ox:sin(g),oz:cos(g)};if(f==='duelo'&&mano==='cuida'){const a=N.amenaza();if(a&&a.q<.5){if(!C.G.man)C.mantiene(true)}else{if(C.G.man)C.mantiene(false);if(/duele|abierto|suelo/.test(E.est)||++n%50===0)C.toque()}if(d>1.6)m={ox:sin(g),oz:cos(g)}}
+  if(f==='duelo'&&mano==='pulsa'&&++n%4===0)C.toque();const era=C.G.f;C.paso(dt,m);const p=M.cam.position;if(!(p.y>.05&&p.y<2.3))R.malo='ojos a '+p.y+' en '+f;const l=p.distanceTo(p0);/* de la caída al puesto, con la pantalla en negro, sí se salta */if(t>.5&&R.O.negro<.99&&!(era==='cae'))if(l>R.salto){R.salto=l;R.donde=C.G.f+' '+C.G.t.toFixed(2)}p0.copy(p);
+  if(fuera&&f==='acecho'&&C.G.f==='acecho'&&R.bra.visible)R.malo='brazos a la vista desde fuera'}
+ R.t=t;R.fin=fin;C.tira();return R}
+const Q=[];for(let s=1;s<=10;s++)Q.push(await juega({semilla:s*13+1}));
+vale(Q.every(r=>r.fin&&r.fases[0]==='armas'&&r.fases.at(-1)==='fuera'&&FASES_G.every(f=>r.fases.includes(f))),'coges las armas, te acercas, peleas y acaba',Q.map(r=>r.t.toFixed(0)).join(' ')+' s');
+vale(Q.every(r=>r.t>20&&r.t<120),'dura alrededor de un minuto, no más de dos');
+vale(Q.every(r=>r.quien.length===1&&r.quien[0]===MUERTO&&!r.fondo&&!r.bat),'hay uno solo, y ni batalla al fondo ni su ruido');
+vale(Q.every(r=>r.verle>1&&r.verle<=PUESTO.oye),'te ve de cerca, no desde el principio',Q.map(r=>r.verle.toFixed(1)).join(' ')+' m');
+vale(Q.every(r=>r.espada),'llegas a la pelea con la espada en la mano');
+{const P=[];for(let s=1;s<=6;s++)P.push(await juega({mano:'pulsa',semilla:s*7}));vale(P.every(r=>r.fin||r.fases.includes('cae')),'aporreando se gana o te tumba, y si te tumba se vuelve al acecho',P.map(r=>r.fases.filter(f=>f==='cae').length).join(' ')+' caídas')}
+{const F=[];for(let s=1;s<=6;s++)F.push(await juega({fuera:true,semilla:s*5}));vale(F.every(r=>r.fin&&r.pasos[0]==='entra'&&/^dentro/.test(r.pasos[1])&&r.pasos.at(-1)==='sale'),'con la cámara de fuera: entra, se mete en los ojos y vuelve a salir',F[0].pasos.join(' · '));
+ vale(F.every(r=>!r.malo&&r.salto<.30),'y la cámara no salta al entrar ni al salir',max(...F.map(r=>r.salto)).toFixed(2)+' m, '+F.find(r=>r.salto===max(...F.map(q=>q.salto))).donde)}
+vale(Q.every(r=>!r.malo&&r.salto<.13),'desde los ojos, la cabeza nunca salta',max(...Q.map(r=>r.salto)).toFixed(2)+' m, '+Q.find(r=>r.salto===max(...Q.map(q=>q.salto))).donde+' '+(Q.find(r=>r.malo)?.malo||''));
+{const r=await juega({dt:.12}),q=await juega({dt:.25,semilla:3});vale(r.fin&&q.fin&&!r.malo,'aguanta un ordenador que va a tirones',r.t.toFixed(0)+' '+q.t.toFixed(0))}
+{/* lo que rellenan otros: que no falte nada ni sobre peso */const n=x=>Array.isArray(x)&&x.every(isFinite);vale(REGLAS.clase==='muerto'&&REGLAS.vida>0&&typeof MUERTO.postura==='function'&&Object.values(MUERTO.pinta).every(x=>typeof x==='string'),'la hoja del muerto está completa');vale(n(NOCHE.niebla)&&n(NOCHE.nieblaSol)&&n(NOCHE.disco)&&/vec3 c=/.test(NOCHE.cielo),'la hoja de la noche está completa');
+ const ID=new Proxy({},{get:(_,k)=>k}),W=new Proxy({},{get:(o,k)=>o[k]||0});let peor=0;for(let i=0;i<200;i++){for(const k in W)delete W[k];const o={};MUERTO.postura(1/30,{W:new Proxy(o,{get:(q,k)=>q[k]||0}),ID,v:i%20/10,t:i*.1,e:{est:'mide'}});for(const k in o)peor=max(peor,abs(o[k]))}vale(peor<.6,'su postura no se sale de lo que da un cuerpo',peor.toFixed(2))}
+console.log(mal?`\n${mal} mal`:'\ntodo bien');process.exit(mal?1:0);

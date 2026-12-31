@@ -184,7 +184,7 @@ export function ojo(M,{nivel=2}={}){const{r,e,cam}=M,O={nivel:-1,foco:1.6,hondur
   const go=O.casco,sa=1-cl(go);for(let i=GO.length;i--;){const g=GO[i];g.t+=dt;if(O.parpado<.12)g.a-=dt*7;if(g.t>g.d)g.a-=dt*.95;/* aguanta un momento y se escurre a tirones */{const p=max(.12,sin(g.t*2.6+g.k*3-.6));g.v+=(p*(.04+g.r*(g.s?1.9:1.4))*min(1,g.t*1.6)-g.v)*min(1,dt*5);g.y-=g.v*dt}if(g.a<=0||g.y<-1.4)GO.splice(i,1)}
   un.uN.value=GO.length;for(let i=0;i<GO.length;i++){const g=GO[i];un.G.value[i].set(g.x,g.y,g.r,0);un.Ge.value[i].set(g.y0-g.y,g.s,g.k,cl(g.a)*min(1,g.t*20+.3))}
   un.uK.value.set(h[0]/tf*.8-sa*sa*1.0,h[1]/tf*.8+.0+sa*2.9*sa+sa*.35,h[2]*1.0-.022-sa*1.05,cl(O.blanco));un.uK2.value.set(0,0,W<H?min(tf/.554,1.02)/* de pie, la ventana es alta y el borde se comía un quinto por arriba */:tf/.554,W/H);un.uO.value.set(go,cl(O.rojo),cl(O.parpado),cl(O.negro));
-  const so=M.sol;if(M.SOL){L.copy(M.SOL).transformDirection(cam.matrixWorldInverse);un.uS.value.copy(L);const c=so?so.intensity:3;un.uSc.value.set(1,.86,.68).multiplyScalar(c/3.4)}
+  const so=M.sol;if(M.SOL){L.copy(M.SOL).transformDirection(cam.matrixWorldInverse);un.uS.value.copy(L);const c=so?so.intensity:3;un.uSc.value.set(...(M.luz?.gotas||[1,.86,.68])).multiplyScalar(c/3.4)}
   const S=M.U?.nS?.value,Bn=M.U?.nB?.value;if(S)un.uAm.value.set(S.x+Bn.x,S.y+Bn.y,S.z+Bn.z).multiplyScalar(.42);
   const li2=O.nivel<2,velo=go>0||O.rojo>.002||O.negro>0||O.parpado<.995||GO.length>0,se=dv*(.6+.4*sin(tt*.9+.6))*.012;
   un.uD.value.set(se,se*.22*sin(tt*.61),dv*.006*sin(tt*.53+1.),dv);un.uB.value.set(velo?1:0,O.nivel<1?0:.010*max(cl(O.borr),dv*.5,max(0,ho-1)*.6));
