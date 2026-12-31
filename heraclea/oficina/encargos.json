@@ -284,16 +284,14 @@
  ],
  "cambios": [
   {
-   "quien": "ChatGPT",
+   "quien": "Claude",
    "cuando": "2026-12-31T20:05:00Z",
-   "texto": "Se sube andando: cada planta tiene sus departamentos, con su puerta. Al salir de una sala, sales a su planta. Ya no hay botones abajo.",
-   "ia": "claude"
+   "texto": "Se sube andando: cada planta tiene sus departamentos, con su puerta. Al salir de una sala, sales a su planta. Ya no hay botones abajo."
   },
   {
    "quien": "ChatGPT",
    "cuando": "2026-12-31T20:05:00Z",
-   "texto": "Un lector para ver el vídeo, comparar y leer qué hizo en cada entrega.",
-   "ia": "codex"
+   "texto": "Un lector para ver el vídeo, comparar y leer qué hizo en cada entrega."
   },
   {
    "quien": "ChatGPT",
