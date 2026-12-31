@@ -12,9 +12,9 @@ export function capitan(PI,M,N,ind){const AG=ind;const B=[false,true].map(izq=>{
  const D=new V(),F=new V(),X=new V(),m=new T.Matrix4(),q=new T.Quaternion(),pb=new V(),pm=new V(),sh=new V(),clv=new V(),po=new V(),wq=new V();
  let t=0,va=0,xa=N.x||0,ref=0;
  /** dedos cerrados de verdad alrededor de la vara (r=22,5 mm), sin despegarse ni hundirse */
- const aj={gi:[1,1],fy:-.42,de:[1.22,1.24,1.26,1.28,.96],pu:0,le:[0,0],mu:[0,0],bx:N.x||0,carga:0,rol:0};
+ const aj={gi:[1,1],fy:-.42,de:[1.22,1.24,1.26,1.28,.96],pu:0,le:[0,0],mu:[0,0],bx:N.x||0,carga:0,rol:0,es:0};
  return{brazos:B,aj,mueve(dt,{esfuerzo=0}={}){t+=dt;const nx=N.x||0,v=dt>0?(nx-xa)/dt:0;xa=nx;va+=(max(-1.6,min(1.6,v))-va)*(1-exp(-dt*7));ref+=(max(esfuerzo,min(1,Math.abs(va)*1.15))-ref)*(1-exp(-dt*7));
-  const bodyX=aj.bx,rol=aj.rol,carga=aj.carga,vz=N.vara.position.z;
+  const bodyX=aj.bx,rol=aj.rol,carga=aj.carga,vz=N.vara.position.z,es=aj.es||0;
   for(const b of B){const l=b.s,iz=l>0?0:1,le=aj.le[iz],g_=aj.gi[iz];
    // eje exacto de la vara (sin giro vertical que despegue los dedos de la madera)
    D.set(-l*g_,0,0);
@@ -22,12 +22,13 @@ export function capitan(PI,M,N,ind){const AG=ind;const B=[false,true].map(izq=>{
    F.set(l*.08-va*.14-carga*.10,aj.fy-.20*ref+.36*le+.015*sin(t*.9+l),-1).normalize();
    F.addScaledVector(D,-F.dot(D)).normalize();X.crossVectors(D,F);
    m.makeBasis(D,F,X).multiply(b.R0);q.setFromRotationMatrix(m);
-   // punto exacto de la mano en el eje de la vara: al soltar (le>0) sube 4,8 cm y retrocede para reubicar sin rozar
-   pb.set(nx+b.x+aj.mu[iz],VARA[0]+.048*le,vz-.026*le);
+   // en pantallas estrechas (móvil de pie) las manos se juntan ligeramente en la vara para que la izquierda no se salga del cuadro
+   const sep=(.165-.048*es)*l-.010-.024*es;
+   pb.set(nx+sep+aj.mu[iz],VARA[0]+.048*le,vz-.026*le);
    wq.copy(b.wv).applyQuaternion(q);pm.copy(pb).add(wq);
    // hombros detrás de los ojos (no invaden la esquina del plano) y en línea natural con el antebrazo y la muñeca
    const empujaH=max(-1,min(1,-va*.9-carga*.7));
-   sh.set(bodyX+l*.195-rol*.065-empujaH*.038,3.38-.036*ref-.022*Math.abs(rol)+l*(rol*.042+empujaH*.024)+.006*sin(t*1.8),vz-.555-.024*l*empujaH+.026*ref);
+   sh.set(bodyX+l*(.195-.020*es)-rol*.065-empujaH*.038,3.38-.036*ref-.022*Math.abs(rol)+l*(rol*.042+empujaH*.024)+.006*sin(t*1.8),vz-.555-.024*l*empujaH+.026*ref);
    clv.set(bodyX-rol*.04,sh.y+.025,sh.z+.010);
    // codos caen atrás y ligeramente hacia fuera para continuar en línea natural con la muñeca
    po.set(l*(.26+.22*ref-.06*le)-va*.18,-.88-.14*ref+.14*le,-.52);
@@ -81,14 +82,17 @@ export async function escena({canvas,lee,ancho,alto,calidad=1}){
    K.aj.le=[ha(7.6,8.15),max(ha(7.0,7.55),ha(8.55,9.0))];
    K.aj.mu=[-.06*ss(7.7,8.1,t),-.10*ss(7.1,7.45,t)+.08*ss(8.65,8.9,t)];
    // el cuerpo del capitán sigue el desplazamiento con paso firme (los ojos no saltan con cada tirón de la vara)
-   const bodyX=xBase+(cx-xBase)*.28;K.aj.bx=bodyX;K.aj.rol=lado;K.aj.carga=max(-1,min(1,(cx-bodyX)*5));
+   const es=ss(.95,.56,M.cam.aspect);K.aj.es=es;
+   const bodyX=xBase+(cx-xBase)*(.28+.24*es);K.aj.bx=bodyX;K.aj.rol=lado;K.aj.carga=max(-1,min(1,(cx-bodyX)*5));
    M.mueve(dt);while(A.k<A.pasos.length&&t>=A.pasos[A.k][0])A.pasos[A.k++][1]();
    const[d,z]=camino(t);R.pon(OJ[0]-d,OJ[1]+z);if(t>9.8&&!R.oculta)R.hunde(min(1,(t-9.8)/.7));if(t>9.05&&t<10.55)F.arrastra('dcha2',(t-9.05)/.75);
    // los hombres se echan contra la cuesta, 0,3 s tarde
    const k=dt>0?1-exp(-dt/.3):0;inc[0]+=(M.F.px*.6-inc[0])*k;inc[1]+=(M.F.rz*.6-inc[1])*k;N.inclina(inc[0],inc[1]);hemi.intensity=1.25+1.1*M.W.fl.value;M.fanales[0].l.intensity*=1.7;
    K.mueve(dt,{esfuerzo:.25+.55*ss(4.6,5.5,t)*(1-ss(6.0,7.1,t))+.65*ss(10.05,10.45,t)*(1-ss(11.4,12,t))});
+   // en pantallas estrechas (móvil de pie), la mirada acompaña un poco el desplazamiento de las manos para que la izquierda nunca salga del cuadro
+   const sigueMano=es*((bodyX-cx)*.72-.045*an);
    // respira: medio centímetro, cada tres segundos y medio
-   O.x=bodyX+.004*sin(t*.9);O.y=OJOS[1]+.006*sin(t*1.8)-.018*sin(an*Math.PI*2)**2;O.z=OJ[1]-N.re;O.yaw=A.yaw*GR+A.gira*GR*an;O.pit=(M.cam.aspect>1?A.pitO:A.pit)*GR+.003*sin(t*1.8+.6);
+   O.x=bodyX+.004*sin(t*.9);O.y=OJOS[1]+.006*sin(t*1.8)-.018*sin(an*Math.PI*2)**2;O.z=OJ[1]-N.re;O.yaw=A.yaw*GR+A.gira*GR*an+sigueMano;O.pit=(M.cam.aspect>1?A.pitO:A.pit)*GR+.003*sin(t*1.8+.6);
    R.mueve(dt);O.pon(M.cam,dt);F.mueve(dt)},
   yaw:3.6,pit:-12,/* en pantalla tumbada mira algo más abajo: si no, las manos se salen */pitO:-18.6,gira:6.2,vuelve:-.9,
   pinta(){M.dibuja();return{lla:M.r.info.render.calls,tri:M.r.info.render.triangles}},
