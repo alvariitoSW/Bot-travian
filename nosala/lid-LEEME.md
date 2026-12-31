@@ -17,6 +17,7 @@ Una escena corta en primera persona: duelo por la rendija del casco, mazazo, neg
 | `lid-vista.js`, `lid-ojo.js` | la cabeza; la lente, el casco y el mareo |
 | `lid-piel.js`, `lid-ropa.js`, `lid-pelo.js` | cuerpo, cara, ropa y pelo de la gente de la lucha, con sus datos `datos/lid-piel*`, `lid-ropa*` y `lid-pelo.webp`. No son los del protagonista: cada uno cambia por su lado |
 | `lid-huellas.js` | el suelo que pisas: zonas de barro, ondas y charcos, su memoria de pisadas y sangre, y las olas |
+| `lid-cara.js` | la cara de cerca: piel, ojos, dientes, sombra del casco y cómo mueve la boca. Sus dos hojas, `datos/lid-cara_c` y `_n`, se hacen con `python3 nosala/horno/lid/cara.py` (7 s; con `MIRA=/tmp/x` deja además vistas para mirarlas) |
 | `lid-hierro.js`, `lid-campo.js`, `lid-fondo.js`, `lid-salpica.js`, `lid-oye.js` | armas, playa, gente lejos, barro y sangre, sonido |
 
 **Trampas que ya costaron tiempo**
@@ -52,6 +53,11 @@ Una escena corta en primera persona: duelo por la rendija del casco, mazazo, neg
 - Cuando el compañero vuelve la cabeza, la mirada da la vuelta a su alrededor. En línea recta le pasa por el pecho y agacha la cara.
 - El suelo guarda lo que le pasa (`lid-huellas.js`). Las pisadas salen de donde el pie se posa de verdad (`M.rastro`), no de por dónde anda el hombre; donde ya está muy pisado no se marca más, o salen costillas. La sangre llega con cada gota que cae (`M.mancha`), y lo que está echado en el barro pide su hueco (`M.cama`), o el barro lo tapa.
 - Los errores de los dibujantes solo se ven con `&pruebas=1` en la dirección.
+- La cara se pinta en un **cilindro** alrededor del cuello (ángulo y altura en reposo), no en la foto de la piel. Si se cambia la malla de la cara hay que volver a pasar `cara.py`, y mirar que ojos, boca y nariz siguen en su sitio (las medidas están en milímetros desde los ojos).
+- Dos hombres llevan la hoja en espejo (`OJOS[n].lado`, `lid-cara.js`): si no, los cuatro tendrían el mismo corte en el mismo pómulo.
+- El sudor va en gotas y poco más. Con un velo de brillo por toda la frente, la piel se ponía gris, como maquillada.
+- El pelo se suaviza con las muestras del lienzo (`MUE`, `lid-pelo.js`), no con las de la pantalla. En el nivel 0 no hay muestras y vuelve a ir a puntos.
+- El compañero mueve la boca con la frase que se le pasa: `RA.habla(segundos, fuerza, texto)`. Si no se le pasa texto, usa `FRASES` (`lid-cara.js`) por orden, que es lo que hace el laboratorio.
 
 **Pruebas:** `test/nosala-filo.test.mjs` (reglas, con jugadores automáticos) y `test/nosala-lid.test.mjs` (la escena entera).
 
