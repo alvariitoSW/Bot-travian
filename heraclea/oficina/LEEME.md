@@ -20,3 +20,10 @@ Una frase y tres botones: «Me gusta», «Cambiar» y «Quién lo hace»; el res
 - El visor en 3D va en `visor/`: tercer dato de `junta.sh`. Mensajes `taller-…` por `postMessage`.
 - Cada entrada de `medios` puede llevar `cambio` `{id, titulo, antes, ahora, medido, estado, tareas}`: es lo que dice la hoja.
 - Prueba: `prueba/habla.cjs <salida> [fotos]`, con respuestas de mentira.
+
+## La sala de la caída y el directorio (31/12)
+- Se anda en primera persona. `sala.js` (SALA) dice dónde está cada mesa; `horno/oficina3d.py` la dibuja y la hornea. Es estrecha a propósito: en un móvil de pie las mesas se ven desde la puerta.
+- Cada mesa es alguien de `mesas[0].gente` en `estado.json`: solo gente real, con fecha y con lo que hizo. La colección `cuadernos/<id>` de la base de datos manda sobre el archivo si trae `puesto` más nuevo.
+- `cuaderno.js`: al acercarte, su tablón (imagen, estado y una frase); el cuaderno, si lo pides. El mismo cuaderno sirve para los temas del directorio.
+- El directorio no está en este repositorio: lleva enlaces privados. Lo hace un guion aparte y se copia a la carpeta de salida (`directorio.json` y sus fotos). Sin él, el botón no sale.
+- Un encargo lanzado desde el directorio llega a `charla` con `mesa` = tema, `parte`, `comprueba`, `no_tocar` y `archivos`.

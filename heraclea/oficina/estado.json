@@ -79,7 +79,242 @@
    ],
    "visor": true,
    "clase": "cuerpo",
-   "oficio": "Animación de cuerpos. El peso se ve en los tiempos: anticipación, golpe, pausa y recuperación. La fuerza sale del suelo y de la cadera; manos y pies que apoyan no resbalan ni se hunden; la cabeza y los brazos llegan un poco tarde. Se parte de una persona grabada. Una pose calculada tiene techo. Listón: 7 o más en un examen a ciegas."
+   "oficio": "Animación de cuerpos. El peso se ve en los tiempos: anticipación, golpe, pausa y recuperación. La fuerza sale del suelo y de la cadera; manos y pies que apoyan no resbalan ni se hunden; la cabeza y los brazos llegan un poco tarde. Se parte de una persona grabada. Una pose calculada tiene techo. Listón: 7 o más en un examen a ciegas.",
+   "sala": "Movimientos",
+   "gente": [
+    {
+     "id": "pericles",
+     "quien": "Pericles",
+     "oficio": "Dirección",
+     "ia": "claude",
+     "skill": "nosala-produccion",
+     "estado": "espera",
+     "desde": "2026-12-31T13:40",
+     "hace": "Espera a que veas las dos caídas y digas si se da otra vuelta.",
+     "encargo": "Que se levante de la caída con las manos y las piernas, sin que la cadera suba sola.",
+     "hecho": [
+      {
+       "cuando": "2026-12-31T13:20",
+       "texto": "Reparte el encargo: Euclides escribe la prueba y Herón anima, sin hablar entre ellos."
+      },
+      {
+       "cuando": "2026-12-31T13:28",
+       "texto": "Llama a Diógenes para que mire los vídeos sin saber cuál es el nuevo."
+      },
+      {
+       "cuando": "2026-12-31T13:32",
+       "texto": "Decide que la nueva no entra en el juego."
+      }
+     ],
+     "probado": [
+      "Ha mirado los dos vídeos: la nueva parece una voltereta de verdad, pero se levanta despacio."
+     ],
+     "llamo": [
+      "euclides",
+      "heron",
+      "diogenes"
+     ],
+     "falta": "Tu opinión. Otra vuelta costaría unos 0,2 M.",
+     "gasto": "",
+     "prueba": {
+      "video": "caida-lado.mp4",
+      "foto": "caida-lado.jpg",
+      "pie": "La de antes y la nueva"
+     }
+    },
+    {
+     "id": "euclides",
+     "quien": "Euclides",
+     "oficio": "Pruebas",
+     "ia": "claude",
+     "skill": "nosala-examen",
+     "estado": "hecho",
+     "desde": "2026-12-31T13:20",
+     "hasta": "2026-12-31T13:23",
+     "hace": "Escribió la prueba que tiene que pasar la caída, y la midió.",
+     "encargo": "Escribir, sin hablar con quien anima, qué tiene que cumplir un cuerpo que se levanta.",
+     "hecho": [
+      {
+       "cuando": "2026-12-31T13:20",
+       "texto": "Mide la caída que está hoy en el juego: falla en nueve cosas."
+      },
+      {
+       "cuando": "2026-12-31T13:23",
+       "texto": "Entrega la prueba."
+      },
+      {
+       "cuando": "2026-12-31T13:31",
+       "texto": "Se pasa a la nueva: la cadera ya no sube sola."
+      }
+     ],
+     "probado": [
+      "Las palmas de la nueva se hunden unos 4 cm en el suelo.",
+      "Los pies resbalan 16 cm mientras apoyan.",
+      "Tarda un tercio de segundo más que la de antes."
+     ],
+     "llamo": [],
+     "falta": "Nada. Su prueba vale para la próxima versión.",
+     "gasto": "0,13 M",
+     "prueba": {
+      "foto": "c-palmas.jpg",
+      "pie": "La nueva, cuando apoya las palmas"
+     }
+    },
+    {
+     "id": "heron",
+     "quien": "Herón",
+     "oficio": "Movimientos",
+     "ia": "claude",
+     "skill": "nosala-cuerpo",
+     "estado": "descansa",
+     "desde": "2026-12-31T13:31",
+     "hace": "Rehízo cómo se levanta. Ha entregado y descansa.",
+     "encargo": "Rehacer solo el momento de levantarse, sin tocar el golpe ni la voltereta.",
+     "hecho": [
+      {
+       "cuando": "2026-12-31T13:22",
+       "texto": "Empieza con el rodar hacia atrás que ya había."
+      },
+      {
+       "cuando": "2026-12-31T13:31",
+       "texto": "Entrega: planta las manos, cae en cuclillas y se levanta con la mano en la rodilla."
+      }
+     ],
+     "probado": [
+      "La cadera sube con los pies ya en el suelo.",
+      "Dura un tercio de segundo más."
+     ],
+     "llamo": [],
+     "falta": "Usar el impulso de rodar para subir de un golpe, apoyar planas las palmas y que los pies no resbalen.",
+     "gasto": "0,22 M",
+     "prueba": {
+      "video": "caida-lado.mp4",
+      "foto": "caida-lado.jpg",
+      "pie": "A la derecha, la suya"
+     }
+    },
+    {
+     "id": "diogenes",
+     "quien": "Diógenes",
+     "oficio": "Examen a ciegas",
+     "ia": "claude",
+     "skill": "nosala-examen",
+     "estado": "hecho",
+     "desde": "2026-12-31T13:31",
+     "hasta": "2026-12-31T13:32",
+     "hace": "Puso un 3 a la nueva y un 4 a la de antes, sin saber cuál era cuál.",
+     "encargo": "Mirar dos vídeos sin nombre y decir cuál se queda y por qué.",
+     "hecho": [
+      {
+       "cuando": "2026-12-31T13:32",
+       "texto": "Se queda con la de antes: un 4 contra un 3."
+      }
+     ],
+     "probado": [
+      "La nueva se queda a cuatro patas casi medio segundo.",
+      "Se levanta «como un anciano».",
+      "La de antes sube sin apoyarse, y también se nota."
+     ],
+     "llamo": [],
+     "falta": "Nada. Mirará la próxima, también a ciegas. Para entrar hace falta más de un 6 de frente y un 7,5 de espaldas.",
+     "gasto": "0,09 M",
+     "prueba": {
+      "video": "caida-34.mp4",
+      "foto": "caida-34.jpg",
+      "pie": "Uno de los vídeos que miró"
+     }
+    },
+    {
+     "id": "arquimedes",
+     "quien": "Arquímedes",
+     "oficio": "El cuerpo en 3D",
+     "ia": "claude",
+     "skill": "nosala-cuerpo",
+     "estado": "marcha",
+     "desde": "2026-12-31T13:41",
+     "hace": "Hace que puedas parar la caída, coger una parte del cuerpo y moverla con el dedo.",
+     "encargo": "Que corrijas la caída con precisión, no solo con frases.",
+     "hecho": [
+      {
+       "cuando": "2026-12-31T12:46",
+       "texto": "Enseña el cuerpo por capas: piel, músculos y huesos."
+      },
+      {
+       "cuando": "2026-12-31T13:41",
+       "texto": "Empieza a que se pueda mover con el dedo y apoyar manos y pies."
+      }
+     ],
+     "probado": [
+      "Lo de hoy ya funciona: toca una rodilla y salen sus mandos."
+     ],
+     "llamo": [],
+     "falta": "Terminar lo de mover con el dedo, y deshacer.",
+     "gasto": "",
+     "prueba": {
+      "foto": "c-visor.jpg",
+      "pie": "La voltereta, con sus músculos"
+     }
+    },
+    {
+     "id": "chatgpt",
+     "quien": "ChatGPT",
+     "oficio": "Investigación, de fuera",
+     "ia": "codex",
+     "skill": "nosala-cuerpo",
+     "estado": "espera",
+     "desde": "2026-12-31T13:22",
+     "hace": "Tiene un encargo dejado, pero aún no lo ha recogido.",
+     "encargo": "Una tabla de qué músculos hacen fuerza de verdad en cada gesto, con el estudio de cada dato.",
+     "hecho": [],
+     "probado": [],
+     "llamo": [],
+     "falta": "Que lo recoja. Todavía no lo hace solo: hay que abrir ChatGPT y pedírselo.",
+     "gasto": "",
+     "prueba": {
+      "foto": "c-musculos.jpg",
+      "pie": "Los músculos que tiene que comprobar"
+     }
+    },
+    {
+     "id": "antigravity-caida",
+     "quien": "Antigravity",
+     "oficio": "Examen de la caída, de fuera",
+     "ia": "antigravity",
+     "skill": "nosala-examen",
+     "estado": "espera",
+     "desde": "2026-12-31T13:59",
+     "hace": "Le has dado el encargo. Todavía no ha subido nada, así que no sabemos si ya trabaja.",
+     "encargo": "Mirar la caída de frente y la caída por la espalda, y decir los tres cambios que más la mejorarían. Después, la prueba del hombro.",
+     "hecho": [],
+     "probado": [],
+     "llamo": [],
+     "falta": "Su respuesta. Cuando la suba, se le pasa a Arquímedes.",
+     "gasto": "",
+     "prueba": {
+      "video": "caida-lado.mp4",
+      "foto": "caida-lado.jpg",
+      "pie": "La caída"
+     }
+    },
+    {
+     "id": "tu",
+     "quien": "Tu mesa",
+     "oficio": "Lo que has pedido en esta sala",
+     "ia": "claude",
+     "mia": true,
+     "mesa": "claude",
+     "skill": "",
+     "estado": "parado",
+     "desde": "",
+     "hace": "Aquí se junta todo lo que pides en esta sala, con quién lo tiene y desde cuándo.",
+     "encargo": "",
+     "hecho": [],
+     "probado": [],
+     "llamo": [],
+     "falta": "",
+     "gasto": ""
+    }
+   ]
   },
   {
    "ia": "codex",

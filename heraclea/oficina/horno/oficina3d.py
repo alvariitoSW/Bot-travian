@@ -35,7 +35,34 @@ for l in(-1,1):
 def pano(z,s,x0,x1,tr):
     for y0,y1,m in tr:
         q=[(x0,y0,z),(x1,y0,z),(x1,y1,z),(x0,y1,z)];A.cara(q if s>0 else q[::-1],m)
-pano(Z0,1,-X,X,[(0,.95,'rojo'),(.95,3.55,'muro'),(3.55,3.8,'greca'),(3.8,H,'muro')]);A.caja(-X,X,.93,1.0,Z0,Z0+.06,'marmol');A.caja(-X,X,0,.16,Z0,Z0+.1,'marmol','y')
+DP,HP=1.45,3.0   # la puerta de la sala de la caída
+for a,b in((-X,-DP),(DP,X)):pano(Z0,1,a,b,[(0,.95,'rojo'),(.95,HP,'muro')]);A.caja(a,b,.93,1.0,Z0,Z0+.06,'marmol');A.caja(a,b,0,.16,Z0,Z0+.1,'marmol','y')
+pano(Z0,1,-X,X,[(HP,3.55,'muro'),(3.55,3.8,'greca'),(3.8,H,'muro')])
+for l in(-1,1):
+    a,b=sorted((l*DP,l*(DP+.26)));A.caja(a,b,0,HP+.26,Z0-.45,Z0+.12,'marmol','y')
+    u=l*(DP+.62);A.caja(u-.22,u+.22,0,.12,Z0+.16,Z0+.6,'marmol','y');A.torno(u,Z0+.38,[(.18,.12),(.19,.18),(.155,.24)],'marmol',20);A.torno(u,Z0+.38,[(.155,.24),(.15,1.4),(.125,2.86)],'marmol',24,.07);A.torno(u,Z0+.38,[(.125,2.86),(.2,3.0),(.2,3.04)],'marmol',20);A.caja(u-.23,u+.23,3.04,3.16,Z0+.15,Z0+.61,'marmol')
+A.caja(-DP,DP,HP,HP+.26,Z0-.45,Z0+.12,'marmol');A.caja(-DP-1.0,DP+1.0,3.16,3.28,Z0+.05,Z0+.68,'marmol');A.caja(-DP-.9,DP+.9,3.28,3.78,Z0+.08,Z0+.6,'madera');A.caja(-DP-1.05,DP+1.05,3.78,3.88,Z0+.04,Z0+.72,'marmol')
+A.cara([(-DP-.85,3.88,Z0+.6),(DP+.85,3.88,Z0+.6),(0,4.5,Z0+.6)],'ia1')
+for l in(-1,1):
+    q=[(l*(DP+1.05),3.88,Z0+.72),(0,4.56,Z0+.72),(0,4.56,Z0+.05),(l*(DP+1.05),3.88,Z0+.05)];A.cara(q if l>0 else q[::-1],'teja');q=[(l*(DP+1.05),3.88,Z0+.72),(l*(DP+.8),3.88,Z0+.72),(0,4.42,Z0+.72),(0,4.56,Z0+.72)];A.cara(q[::-1] if l>0 else q,'marmol')
+# ---------- la sala de la caída: seis mesas contra la pared, cada agente delante de su tabla, y el trabajo al fondo ----------
+SX,SA,SB,SH=3.0,Z0-.45,-20.1,4.1;MZ=(-10.1,-12.6,-15.1,-17.6)   # estrecha a propósito: en un móvil de pie, las mesas se tienen que ver desde la puerta
+A.cara([(-SX,0,SA+.6),(SX,0,SA+.6),(SX,0,SB),(-SX,0,SB)],'suelo');A.caja(-.8,.8,0,.008,SB+.5,Z0+.3,'ia1','y')
+for l in(-1,1):A.caja(min(l*.8,l*.9),max(l*.8,l*.9),0,.012,SB+.5,Z0+.3,'oro','y')
+TR=[(0,.95,'rojo'),(.95,3.1,'muro'),(3.1,3.35,'greca'),(3.35,SH,'muro')]
+pano(SB,1,-SX,SX,TR)
+for a,b in((-SX,-DP),(DP,SX)):pano(SA,-1,a,b,TR)
+pano(SA,-1,-DP,DP,[(HP,3.1,'muro'),(3.1,3.35,'greca'),(3.35,SH,'muro')])
+for l in(-1,1):
+    for y0,y1,m in TR:
+        q=[(l*SX,y0,SA),(l*SX,y0,SB),(l*SX,y1,SB),(l*SX,y1,SA)];A.cara(q if l>0 else q[::-1],m)
+    A.caja(min(l*SX,l*(SX-.06)),max(l*SX,l*(SX-.06)),.93,1.0,SB,SA,'marmol');A.caja(min(l*SX,l*(SX-.09)),max(l*SX,l*(SX-.09)),0,.15,SB,SA,'marmol','y')
+hs,za,zb=.95,-18.4,-9.6
+for x0,x1,z0,z1 in((-SX,-hs,SB,SA),(hs,SX,SB,SA),(-hs,hs,SB,za),(-hs,hs,zb,SA)):A.cara([(x0,SH,z0),(x1,SH,z0),(x1,SH,z1),(x0,SH,z1)],'techo');A.cara([(x0,SH+.35,z1),(x1,SH+.35,z1),(x1,SH+.35,z0),(x0,SH+.35,z0)],'teja')
+for x0,x1,z0,z1 in((-hs-.14,-hs+.03,za-.14,zb+.14),(hs-.03,hs+.14,za-.14,zb+.14),(-hs,hs,za-.14,za+.03),(-hs,hs,zb-.03,zb+.14)):A.caja(x0,x1,SH-.28,SH+.37,z0,z1,'marmol')
+for i in range(10):
+    z=SB+.5+i*1.2
+    for l in(-1,1):A.caja(min(l*hs,l*SX),max(l*hs,l*SX),SH-.18,SH,z-.07,z+.07,'madera','YxX')
 # entrada y terraza
 D=1.8;HD=3.55
 for s in(-1,1):
@@ -52,8 +79,12 @@ for i in range(14):
     else:A.caja(-X,X,H-.2,H,z-.08,z+.08,'madera','YxX')
 for x0,x1,z0,z1 in[(-hx-.18,-hx+.04,ha-.18,hb+.18),(hx-.04,hx+.18,ha-.18,hb+.18),(-hx,hx,ha-.18,ha+.04),(-hx,hx,hb-.04,hb+.18)]:A.caja(x0,x1,H-.34,H+.42,z0,z1,'marmol')
 def flor(c,n,sx,sy,sz,cae=0):
-    for i in range(int(n*1.9)):
-        p=Vector((c[0]+random.gauss(0,sx),c[1]+random.gauss(0,sy)-cae*random.random()**1.6,c[2]+random.gauss(0,sz)));u=Vector([random.gauss(0,1) for _ in range(3)]).normalized();v=u.orthogonal().normalized();m=random.choices(['flor','flor2','hoja'],[5,1,8])[0];r=random.uniform(.018,.034) if m!='hoja' else random.uniform(.03,.055)
+    n=int(n*2.1);g=lambda q:max(-1.45,min(1.45,random.gauss(0,.8)))*q
+    ramas=[(c[0]+g(sx),c[2]+g(sz),cae*random.random()**1.3) for _ in range(max(1,int(sz*26)))] if cae else None
+    for i in range(n):
+        if ramas and i%5>1:x,z,L=random.choice(ramas);t=random.random();p=Vector((x+g(.05)*(1.1-t),c[1]-L*t,z+g(.06)*(1.1-t)))
+        else:p=Vector((c[0]+g(sx),c[1]+g(sy),c[2]+g(sz)))
+        u=Vector([random.gauss(0,1) for _ in range(3)]).normalized();v=u.orthogonal().normalized();m=random.choices(['flor','flor2','hoja'],[5,1,8])[0];r=random.uniform(.014,.024) if m!='hoja' else random.uniform(.020,.036)
         B.cara([tuple(p+r*(a*u+b_*v)) for a,b_ in((-1,-.5),(1,-.5),(1,.5),(-1,.5))],m,[(0,0)]*4)
 for l in(-1,1):flor((l*hx,H-.1,-3.4),800,.09,.09,.75,.75);flor((l*hx,H-.05,1.7),600,.09,.09,.55,.6)
 
@@ -142,7 +173,36 @@ def puesto(cx,cz,g,ia,obj,lado):
         for a,b,r in(((0,.17,-.12),(0,.30,.03),.05),((0,.17,-.12),(.05,.27,-.02),.03),((.05,.27,-.02),(.05,.10,.10),.024),((0,.17,-.12),(-.06,.30,-.13),.03),((-.06,.30,-.13),(-.06,.42,-.03),.024),((0,.29,.02),(.11,.16,.06),.02),((.11,.16,.06),(.10,.02,.11),.017),((0,.29,.02),(-.12,.33,.10),.02),((-.12,.33,.10),(-.13,.20,.17),.017)):B.tubo(V_(*a),V_(*b),r,'madera',10)
         B.torno(u,d+.085,[(0,1.20),(.045,1.225),(.055,1.265),(.04,1.31),(0,1.325)],'madera',14);B.tubo(V_(0,0,-.12),V_(0,.15,-.12),.012,'bronce',8);B.torno(u,d,[(.19,.90),(.19,.92),(0,.92)],'arena',20)
     A.T=B.T=None
-puesto(0,-5.35,0,'ia1','caida',1)
+def escritorio(cx,cz,g,c_,k):
+    c,s_=math.cos(g),math.sin(g);A.T=B.T=lambda u,y,d:(cx+c*u+s_*d,y,cz-s_*u+c*d)
+    # tabla en la pared con marco, y el letrero encima
+    w,h,cy,gr=.86,.484,1.86,.05
+    for a0,a1,y0,y1 in((-w-gr,-w,-h-gr,h+gr),(w,w+gr,-h-gr,h+gr),(-w,w,h,h+gr),(-w,w,-h-gr,-h)):A.caja(a0,a1,cy+y0,cy+y1,0,.09,'oro')
+    A.caja(-.96,.96,2.46,2.84,0,.12,'madera')
+    A.caja(-1.0,1.0,.70,.76,.04,.82,'madera')
+    for l in(-1,1):A.caja(min(l*.90,l*.96),max(l*.90,l*.96),0,.70,.1,.76,'marmol','yY')
+    A.caja(-.90,.90,.12,.70,.1,.14,c_,'yY')
+    # medio muro entre mesa y mesa, con una planta
+    for l in((-1,1) if k==0 else (1,) if g<0 else (-1,)):
+        A.caja(l*1.25-.09,l*1.25+.09,0,1.18,0,1.0,'muro','y');A.caja(l*1.25-.12,l*1.25+.12,1.18,1.25,0,1.04,'marmol')
+    A.torno(0,1.38,[(.19,0),(.16,.06),(.05,.14),(.05,.32),(.17,.39),(.2,.41),(.2,.45),(0,.46)],'madera',18)
+    # el cuaderno abierto, tintero, rollos y candil
+    B.caja(.38,.80,.762,.772,.34,.66,c_);
+    for l in(0,1):B.caja(.40+l*.195,.585+l*.195,.772,.784,.36,.64,'papiro')
+    for l in(0,1):
+        for i in range(6):B.caja(.425+l*.195,.555+l*.195-.03*(i%3),.7845,.7855,.40+i*.036,.407+i*.036,'cera')
+    B.caja(-.20,.20,.762,.782,.38,.64,'papiro');B.torno(-.42,.3,[(.045,.76),(.05,.80),(.03,.83),(.03,.845),(0,.84)],'barro',12)
+    for i,(u,d,e) in enumerate(((-.66,.30,.3),(-.65,.40,.2),(-.655,.35,.25))):rollo(B,u,.795+(.058 if i==2 else 0),d,e,.28)
+    A.T=B.T=None
+for i,z in enumerate(MZ):escritorio(-SX,z,math.pi/2,'ia1',i);escritorio(SX,z,-math.pi/2,'ia1',i)
+# el trabajo, al fondo: una pantalla grande entre dos columnas
+w,h,cy,gr=1.62,.911,1.98,.08
+for a0,a1,y0,y1 in((-w-gr,-w,-h-gr,h+gr),(w,w+gr,-h-gr,h+gr),(-w,w,h,h+gr),(-w,w,-h-gr,-h)):A.caja(a0,a1,cy+y0,cy+y1,SB,SB+.12,'oro')
+A.caja(-1.75,1.75,3.12,3.5,SB,SB+.14,'madera')
+for l in(-1,1):
+    u=l*2.15;A.caja(u-.2,u+.2,0,.12,SB+.05,SB+.45,'marmol','y');A.torno(u,SB+.25,[(.16,.12),(.17,.18),(.14,.24)],'marmol',20);A.torno(u,SB+.25,[(.14,.24),(.135,1.4),(.11,3.4)],'marmol',24,.07);A.torno(u,SB+.25,[(.11,3.4),(.18,3.54),(.18,3.58)],'marmol',20);A.caja(u-.2,u+.2,3.58,SH,SB+.05,SB+.45,'marmol')
+    maceta(l*2.68,SB+.62,.8);maceta(l*2.55,SA-.45,.75)
+    flor((l*hs,SH-.12,-11.6),300,.08,.08,1.2,.6);flor((l*hs,SH-.12,-16.2),300,.08,.08,1.2,.6)
 puesto(-2.5,-1.5,.70,'ia2','yelmo',-1)
 puesto(2.5,-1.5,-.70,'ia3','gigante',1)
 puesto(-2.45,3.1,.9,'ia4','isla',1)
@@ -151,6 +211,9 @@ resto=open(AQ+'/../../biblioteca/horno/sala3d.py').read()
 # luz: el sol entra por el hueco y por un costado; lámparas cálidas delante de cada templete
 def area(nom,p,dirc,a,b,en,col=(1,.84,.62)):
     l=bpy.data.lights.new(nom,'AREA');l.shape='RECTANGLE';l.size=a;l.size_y=b;l.energy=en;l.color=col;o=bpy.data.objects.new(nom,l);o.location=P(*p);o.rotation_euler=Vector(P(*dirc)).to_track_quat('-Z','Y').to_euler();S.collection.objects.link(o)
-for cx,cz,g in((0,-5.35,0),(-2.5,-1.5,.7),(2.5,-1.5,-.7),(-2.45,3.1,.9)):area('mesa',(cx+1.6*math.sin(g),4.1,cz+1.6*math.cos(g)),(-math.sin(g),-1.0,-math.cos(g)),1.6,.5,70)
+for cx,cz,g in((-2.5,-1.5,.7),(2.5,-1.5,-.7),(-2.45,3.1,.9)):area('mesa',(cx+1.6*math.sin(g),4.1,cz+1.6*math.cos(g)),(-math.sin(g),-1.0,-math.cos(g)),1.6,.5,70)
 area('fondo',(0,4.2,-6.6),(0,-.6,-1),6,.4,60)
+for l in(-1,1):
+    for z in MZ:area('puesto',(l*(SX-1.5),SH-.35,z),(l*.55,-1.0,0),1.6,.4,42)
+area('sala',(0,SH-.3,SB+1.7),(0,-.75,-1),3.4,.4,60)
 exec('\n'.join(l for l in resto[resto.index('# luces\n'):].split('\n') if not l.startswith(("for l in(-1,1):","    a=bpy.data.lights.new('pared'","a=bpy.data.lights.new('fondo'"))))
