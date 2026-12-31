@@ -27,11 +27,13 @@ async function prueba(){
     await g.evaluate(()=>{window.OFI.para=true})
     await g.click('#enb')
     if(await g.isHidden('#enc')){await g.waitForFunction(()=>window.OFI.lugar()==='pedidos');await g.click('#enb')}
-    await g.locator('.inf-lista button').first().click()
+    /* lo que espera su nota sale en «Para ti ahora»; el resto, en la lista de informes. Entre los dos, todos y una sola vez */
+    const mas=g.locator('.ban .todas');if(await mas.count())await mas.click()
+    assert.deepEqual((await g.locator('#eng [data-inf]').evaluateAll(l=>l.map(b=>b.dataset.inf))).sort(),ejemplos.map(x=>x.id).sort())
+    await g.locator(`#eng [data-inf="${r.id}"]`).evaluate(b=>b.click())
     const d=g.locator('dialog.inf-modal[open]')
     assert.equal(await d.locator('h2').innerText(),r.titulo)
     assert.equal(await d.locator('a').count(),0)
-    assert.equal(await g.locator('.inf-lista button').count(),ejemplos.length)
     const captura=n=>process.argv[3]&&g.screenshot({path:path.join(process.argv[3],n+'.png')})
     if(r.video){
       await d.locator('video').evaluate(v=>v.play())

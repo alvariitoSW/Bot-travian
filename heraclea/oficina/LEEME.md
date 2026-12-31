@@ -73,3 +73,12 @@ La oficina normal funciona sin informes. Solo en la edición privada, después d
 - `cartero.js`: al mandar un pedido se avisa a Claude con el conector de quien mira (`fire_trigger`), y él escribe el encargo a quien toca. Qué tarea se avisa está en `tablero/vigia`. Solo viaja la referencia. Con Claude en pausa, el buzón de GitHub.
 - `pedidos.js`: la pantalla de la sala es una pared de cinco columnas que se toca; un pedido se abre en la pantalla grande de su sala con la ficha al lado (`#enc.lado`).
 - `escalera.js`: del vestíbulo a Presidencia. Prueba de todo: `prueba/vigia.cjs`.
+
+## «Para ti ahora» y decir qué tal desde el informe (31/12/2026, de Antigravity; juntado por Claude)
+- `pedidos.js`: arriba de «Tus pedidos», una línea por cada cosa que espera algo del usuario (decir quién, «Adelante» o mirar lo entregado). Es la misma lista, no otra: lo que sale ahí no se repite debajo.
+- `informes.js`: cada entrega se ve en su informe. Las fotos se comparan con cortinilla, y al tocar la de ahora se pone una chincheta. Al pie, «Así está bien» o «Pedir este cambio», escrito o hablado (`voz.js`), con el punto y el segundo. El cambio sale solo a la misma IA (`TR.juicio`, en `traer.js`).
+- `compara.js`: cortinilla para parejas de fotos, y «Marcar segundo» y «Hablar» en «Casi».
+- No se trajo la lectura en directo de `VER.md` (dentro de Claude una página no puede abrir GitHub) ni «Al buzón» (el usuario no quiere ver GitHub). Quien entrega sigue dejando su `VER.md`: de ahí sale el informe.
+- `cartero.js`: dos caminos para avisar (el conector y, si falla, un comentario a Claude en la página). El motivo del último fallo queda en `tablero/salida`; al abrir, `tablero/aviso` dice si aquí puede salir. El segundo camino solo está probado con datos simulados.
+- La página admite 512 archivos y va llena: antes de añadir uno, junta o quita otro.
+- Prueba: `node prueba/bandeja.cjs <salida> [fotos]`.
