@@ -41,21 +41,21 @@ export const MUERTO={casco:false,coraza:true,escudo:true,arma:'espada',blason:1,
    }`,
   // el pelo y la barba: apelmazados con polvo de sal seca
   pelo:`float s=rui(vRe*vec3(54.,18.,54.)),s2=rui(vRe*vec3(140.,60.,140.)+3.);diffuseColor.rgb=mix(diffuseColor.rgb*.82,vec3(.29,.31,.32),.36*smoothstep(.46,.80,s*.65+s2*.35));roughnessFactor=mix(roughnessFactor,.92,.6);`,
-  // la túnica: bajo muy comido en tiras colgantes, rotos visibles en falda y mangas, cerco de sal y bordes desflecados oscuros (sin agujerear las muñequeras)
+  // la túnica: bajo muy comido en tiras colgantes, rotos visibles en falda y mangas, cerco de sal y bordes desflecados oscuros; el corte y las rajas dependen solo del lado, para que no quede tela suelta en el aire (sin agujerear las muñequeras)
   tela:`${SANGRE_MUERTA}
    float a=rui(vRe*vec3(11.,9.,11.)),b=rui(vRe*vec3(36.,26.,36.)+7.),f=a*.62+b*.38;
    bool mun=(abs(vRe.x)>.32&&vRe.y>.98&&vRe.y<1.22);
    float o=0.;
    if(!mun){
     float an=atan(vRe.x-.018,vRe.z-.02),ti=rui(vec3(cos(an)*4.8,1.3,sin(an)*4.8))*.60+rui(vec3(cos(an)*13.,2.7,sin(an)*13.))*.40;
-    float rj=rui(vec3(cos(an)*9.5,vRe.y*2.6,sin(an)*9.5));
-    float corte=.66+.21*smoothstep(.20,.82,ti)+.045*(b-.5);
+    float rj=rui(vec3(cos(an)*9.5,2.1,sin(an)*9.5));
+    float corte=.60+.19*smoothstep(.20,.82,ti);
     float falta=step(vRe.y,.95)*step(vRe.y,corte);
     float raja=step(vRe.y,.93)*step(.73,rj)*smoothstep(.93,.76,vRe.y);
-    float roto=step(.0,(vRe.y<1.0?.30+.20*smoothstep(.96,.72,vRe.y):.27*smoothstep(.16,.34,abs(vRe.x)))-f);
+    float roto=step(.0,(vRe.y<1.0?.30*smoothstep(corte+.05,corte+.16,vRe.y):.27*smoothstep(.16,.34,abs(vRe.x)))-f);
     if(falta>.5||raja>.5||roto>.5)discard;
     float bor=max(smoothstep(.045,.0,vRe.y-corte)*step(vRe.y,.96),smoothstep(.06,.0,.73-rj)*smoothstep(.94,.76,vRe.y));
-    o=max(bor,smoothstep(.08,.0,f-(vRe.y<1.0?.30+.20*smoothstep(.96,.72,vRe.y):.27)));
+    o=max(bor,smoothstep(.08,.0,f-(vRe.y<1.0?.30*smoothstep(corte+.05,corte+.16,vRe.y):.27)));
    }
    float l=dot(diffuseColor.rgb,vec3(.3,.59,.11)),salT=smoothstep(.50,.78,rui(vRe*vec3(26.,16.,26.)+5.)*.6+b*.4)*smoothstep(1.02,.68,vRe.y);
    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(l)*vec3(.92,.98,1.02),.64)*(1.-.52*o);
