@@ -4,6 +4,8 @@
 (function (root) {
   'use strict';
   const NOVEDADES = [
+    { v: 243, fecha: '31/12/2026', cosas: [
+      'Nosala: de noche, junto al acantilado, la ola que rompe tapa tus pasos.'] },
     { v: 242, fecha: '31/12/2026', cosas: [
       'Si dejas de beber a medias, la vista vuelve sin saltos.'] },
     { v: 241, fecha: '31/12/2026', cosas: [
