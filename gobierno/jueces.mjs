@@ -135,6 +135,7 @@ const LOGICA = [
   { id: 'nosala-lid', nombre: 'Nosala: la lid en primera persona, de principio a fin', f: 'test/nosala-lid.test.mjs', t: 120000, lee: bienMal },
   { id: 'nosala-guardia', nombre: 'Nosala: el muerto de guardia, desde fuera y desde los ojos', f: 'test/nosala-guardia.test.mjs', t: 60000, lee: bienMal },
   { id: 'nosala-nota', nombre: 'Nosala: la nota del laboratorio', f: 'test/nosala-nota.test.mjs', t: 60000, lee: bienMal },
+  { id: 'nosala-palma', nombre: 'Nosala: las manos se apoyan de verdad', f: 'test/nosala-palma.test.mjs', t: 60000, lee: bienMal },
   { id: 'nosala-retoque', nombre: 'Nosala: corregir un movimiento con el dedo', f: 'test/nosala-retoque.test.mjs', t: 60000, lee: bienMal },
   { id: 'alejandro', nombre: 'Campaña de Alejandro (textos, finales y batallas)', f: 'test/alejandro.test.mjs', t: 120000, lee: bienMal },
   { id: 'simulador', nombre: 'Simulador de batallas (manípulos)', f: 'test/simulador.test.mjs', t: 120000, solo: true, lee: bienMal },
