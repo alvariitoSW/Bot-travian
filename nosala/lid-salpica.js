@@ -144,8 +144,8 @@ export function salpica(M){
       if(ti<4&&!pa_&&X[o+4]<0&&y<X[o+16]+.35){const al=X[o+16]=M.alt(x,z),su=max(al,ag);if(y<su+X[o+6]*.4){
         if(ti===3){X[o+4]*=-.35;X[o+1]=su+.004}
         else if(al<ag-.004){fin=true;if(X[o+6]>.011&&S.n<NM-12)for(let j=0;j<5;j++){const g=random()*6.28;echa(S,x,ag+.01,z,cos(g)*.5,az(.5,1.3),sin(g)*.5,pot(.0012,.003,2),1.5,2,1,4+floor(az(0,3)),.4,0)}}
-        else if(ti===0&&X[o+13]<4&&X[o+6]>.004){/* el terrón cae, da un bote corto y se queda; luego el barro se lo traga */if(X[o+4]<-1.4){X[o+4]*=-.16;X[o+3]*=.35;X[o+5]*=.35;X[o+1]=su+X[o+6]*.4}else{X[o+17]=1;X[o+10]=0;X[o+11]=az(2.5,5);X[o+3]=X[o+4]=X[o+5]=0}}
-        else fin=true}}}
+        else if(ti===0&&X[o+13]<4&&X[o+6]>.004){/* el terrón cae, da un bote corto y se queda; luego el barro se lo traga */if(X[o+4]<-1.4){X[o+4]*=-.16;X[o+3]*=.35;X[o+5]*=.35;X[o+1]=su+X[o+6]*.4}else{X[o+17]=1;X[o+10]=0;X[o+11]=az(2.5,5);X[o+3]=X[o+4]=X[o+5]=0;if(X[o+6]>.009)M.terron?.(x,z,X[o+6]*.8)}}
+        else{fin=true;/* la sangre deja su gota donde cae, tendida hacia donde iba */if(ti===2){const v=hypot(X[o+3],X[o+5]);M.mancha?.(x,z,X[o+6]*az(1.1,2.2),.5,Math.atan2(X[o+3],X[o+5]),1+min(1.2,v*.5))}}}}}
      else if(X[o+11]-X[o+10]<.8)X[o+1]-=X[o+6]*1.4*dt/.8;
      if(fin){H.n--;if(i<H.n)X.copyWithin(o,H.n*W,H.n*W+W);i--}}
     const[A,B,C_]=H.D,a=A.array,b=B.array,c=C_.array;for(let i=0;i<H.n;i++){const o=i*W,j=i*4,ti=X[o+12],e=X[o+10]/X[o+11];a[j]=X[o];a[j+1]=X[o+1];a[j+2]=X[o+2];
