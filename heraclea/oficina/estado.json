@@ -1,5 +1,5 @@
 {
- "puesto_al_dia": "2026-12-31T13:44",
+ "puesto_al_dia": "2026-12-31T14:22",
  "mesas": [
   {
    "ia": "claude",
@@ -230,9 +230,9 @@
      "oficio": "El cuerpo en 3D",
      "ia": "claude",
      "skill": "nosala-cuerpo",
-     "estado": "marcha",
-     "desde": "2026-12-31T13:41",
-     "hace": "Hace que puedas parar la caída, coger una parte del cuerpo y moverla con el dedo.",
+     "estado": "hecho",
+     "desde": "2026-12-31T14:09",
+     "hace": "Ya puedes parar la caída, coger una parte del cuerpo y moverla con el dedo.",
      "encargo": "Que corrijas la caída con precisión, no solo con frases.",
      "hecho": [
       {
@@ -242,13 +242,17 @@
       {
        "cuando": "2026-12-31T13:41",
        "texto": "Empieza a que se pueda mover con el dedo y apoyar manos y pies."
+      },
+      {
+       "cuando": "2026-12-31T14:09",
+       "texto": "Entrega el cuerpo que se corrige con el dedo. Cada cambio sale en centímetros y segundos."
       }
      ],
      "probado": [
       "Lo de hoy ya funciona: toca una rodilla y salen sus mandos."
      ],
      "llamo": [],
-     "falta": "Terminar lo de mover con el dedo, y deshacer.",
+     "falta": "Que lo pruebes. Con «Pedirle algo», «Señalarlo en 3D» y «Corregir».",
      "gasto": "",
      "prueba": {
       "foto": "c-visor.jpg",
@@ -281,14 +285,31 @@
      "oficio": "Examen de la caída, de fuera",
      "ia": "antigravity",
      "skill": "nosala-examen",
-     "estado": "espera",
-     "desde": "2026-12-31T13:59",
-     "hace": "Le has dado el encargo. Todavía no ha subido nada, así que no sabemos si ya trabaja.",
+     "estado": "hecho",
+     "desde": "2026-12-31T14:01",
+     "hace": "Ha entregado. Dice que al levantarse parece un anciano: la fuerza no sale de las manos ni de las piernas.",
      "encargo": "Mirar la caída de frente y la caída por la espalda, y decir los tres cambios que más la mejorarían. Después, la prueba del hombro.",
-     "hecho": [],
-     "probado": [],
-     "llamo": [],
-     "falta": "Su respuesta. Cuando la suba, se le pasa a Arquímedes.",
+     "hecho": [
+      {
+       "cuando": "2026-12-31T14:01",
+       "texto": "Caída de frente. Primero, apoyar las palmas y empujar el suelo. Segundo, bajar la cadera 25 o 30 cm y subir con las piernas. Tercero, echar el pecho atrás al caer, para que parezca un golpe."
+      },
+      {
+       "cuando": "2026-12-31T14:01",
+       "texto": "Caída por la espalda. Que la pierna tropiece en vez de dar una patada, que las manos frenen y que se levante en 0,7 segundos, no en 1,2."
+      },
+      {
+       "cuando": "2026-12-31T14:01",
+       "texto": "Hombro: el antebrazo está bien; delante de la axila sigue un pliegue duro con el brazo arriba."
+      }
+     ],
+     "probado": [
+      "Ha abierto las tiras de fotos de las dos caídas y las láminas del hombro."
+     ],
+     "llamo": [
+      "arquimedes"
+     ],
+     "falta": "Que Movimientos pruebe sus cambios. Ha mirado fotos, no el vídeo: la rapidez del golpe no la ha podido juzgar.",
      "gasto": "",
      "prueba": {
       "video": "caida-lado.mp4",
