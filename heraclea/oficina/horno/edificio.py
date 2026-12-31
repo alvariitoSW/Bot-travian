@@ -86,7 +86,6 @@ for s in(-1,1):
     n=34;h=Y[1]/n;d=(ZA-ZB)/n;xa,xb=sorted((s*XA,s*XB));m=(xa+xb)/2
     for i in range(n):
         yy=i*h;zz_=ZA-i*d;A.caja(xa,xb,yy,yy+h,zz_-d,zz_,'marmol','zyxX')
-        A.cara([(m-.62,yy+.004,zz_+.012),(m+.62,yy+.004,zz_+.012),(m+.62,yy+h+.012,zz_+.012),(m-.62,yy+h+.012,zz_+.012)],'alfombra');A.cara([(m-.62,yy+h+.012,zz_+.012),(m+.62,yy+h+.012,zz_+.012),(m+.62,yy+h+.012,zz_-d),(m-.62,yy+h+.012,zz_-d)],'alfombra')
     xa,xb=sorted((s*14.5,s*(XB+.35)));A.cara([(xa,Y[1]+.005,ZB),(xb,Y[1]+.005,ZB),(xb,Y[1]+.005,2.6),(xa,Y[1]+.005,2.6)],'losa');A.caja(xa,xb,Y[1],Y[1]+2.7,2.1,2.6,'piedra','y');A.caja(xa-.05,xb+.05,Y[1]+2.7,Y[1]+2.86,2.0,2.7,'marmol')
     for xi,xo in((XB,XB+.35),(XA-.35,XA)):
         a,b=sorted((s*xi,s*xo));e=2.6 if xi==XB else ZB;alt=lambda z:max(0,min(Y[1],(ZA-z)/(ZA-ZB)*Y[1]))+.72;zs=[ZA+.35,ZA,ZB]+([2.6] if xi==XB else [])
@@ -141,7 +140,7 @@ NX,NZ=120,96;X0,X1,Z0_,Z1_=-52,52,24,-58;H={}
 for i in range(NX+1):
     for j in range(NZ+1):
         x=X0+(X1-X0)*i/NX;z=Z0_+(Z1_-Z0_)*j/NZ;y_=base(x,z);W_=borde_x(z)
-        if abs(x)<W_-.2 and z>-33:y_=min(y_,-4.2) if z>4 else min(y_,Y[2 if z>-14 else 3]-1.4 if z<-6 else Y[1]-1.4)
+        if abs(x)<W_-.2 and z>-33:y_=min(y_,-4.2) if z>-23 else min(y_,Y[2 if z>-14 else 3]-1.4 if z<-6 else Y[1]-1.4)
         H[i,j]=(x+(fb(z*.3+9,y_*.4,2)-.4)*1.3*(abs(x)>W_+1.5),y_,z)
 for i in range(NX):
     for j in range(NZ):
@@ -150,13 +149,13 @@ for i in range(NX):
 suelo=lambda x,z:base(x,z)
 # el peñasco del ojo: detrás del templo, la roca se abre en otra almendra por la que se ve el cielo
 def penasco():
-    cx,cy,cz,w,h=0,33.0,-41,9.2,3.1;N=72;K=9;V_={}
+    cx,cy,cz,w,h=0,33.0,-41,9.2,3.1;N=120;K=16;V_={}
     ext=lambda q:(17.5+3.2*math.sin(q*2+.6)+2.4*math.sin(q*5+2),9.6+1.8*math.sin(q*3+1.1)+1.2*math.sin(q*7))
     for c in(0,1):
         for i in range(N):
-            q=i/N*2*math.pi;co,si=math.cos(q),math.sin(q);e=(cx+w*co,cy+h*si*abs(si)**.35);ex,ey=ext(q);o=(cx+ex*co,cy+(ey*si if si>0 else 24*si))
+            q=i/N*2*math.pi;co,si=math.cos(q),math.sin(q);e=(cx+w*co*(1+.05*math.sin(q*5)),cy+h*si*abs(si)**.35+.25*math.sin(q*4+1));ex,ey=ext(q);o=(cx+ex*co,cy+(ey*si if si>0 else 24*si))
             for r in range(K+1):
-                u=r/K;x=e[0]+(o[0]-e[0])*u;y_=e[1]+(o[1]-e[1])*u;g=(1-(2*u-1)**2)**.5 if 0<u<1 else 0;ca=(fb(x*.22+c*9,y_*.35,4)-.45)*5*min(1,3*min(u,1-u)+.12);z=cz+(1 if c==0 else -1)*(1.4+4.2*g*(1.4-.35*si)+ca);V_[c,i,r]=(x+(fb(y_*.8,z*.4,3)-.45)*1.6*u,y_,z)
+                u=r/K;x=e[0]+(o[0]-e[0])*u;y_=e[1]+(o[1]-e[1])*u;g=min(1,3.2*u,5*(1-u));be=(y_+1.3*fb(x*.12,3))/2.7;be-=math.floor(be);ca=(fb(x*.16+c*9,y_*.22,4)-.45)*9*min(1,2.4*u+.10,4*(1-u)+.1)+(1.5*(1-be) if be>.18 else 1.5*be/.18)*g;z=cz+(1 if c==0 else -1)*(2.0+2.4*g*(1.3-.5*si)+ca);V_[c,i,r]=(x+(fb(y_*.8,z*.4,3)-.45)*1.6*u,y_,z)
     for c in(0,1):
         for i in range(N):
             for r in range(K):
@@ -166,11 +165,11 @@ def penasco():
         for r in(0,K):f=[V_[0,j,r],V_[1,j,r],V_[1,i,r],V_[0,i,r]];MON.cara(f if r==0 else f[::-1],'roca',None,True)
     return V_
 PV=penasco()
-for i in(9,14,20,26,31):hojas((PV[0,i,9][0],PV[0,i,9][1]+.8,-41),240,1.5,['pino','pino2','olivo'],.24,.62)
+for i in(13,20,29,37,44,51):hojas((PV[0,i,16][0],PV[0,i,16][1]+.6,-41),240,1.5,['pino','pino2','olivo'],.24,.62)
 # ---------- el pueblo ----------
 CA=[]
 def casa(x,z,w,d,h,m,y0):
-    A.caja(x-w/2,x+w/2,y0-3,y0+h,z-d/2,z+d/2,m,'yYz');A.caja(x-w/2-.06,x+w/2+.06,y0+h,y0+h+.18,z-d/2-.06,z+d/2+.06,'revoco2','y')
+    A.caja(x-w/2,x+w/2,y0-7,y0+h,z-d/2,z+d/2,m,'yYz');A.caja(x-w/2-.06,x+w/2+.06,y0+h,y0+h+.18,z-d/2-.06,z+d/2+.06,'revoco2','y')
     A.caja(x-w/2+.2,x+w/2-.2,y0+h+.18,y0+h+.19,z-d/2+.2,z+d/2-.2,'losa','yxXzZ')
     zf=z+d/2;pl=max(1,int(h/2.5))
     for p in range(pl):
@@ -190,7 +189,7 @@ for t_ in range(1400):
     if len(CA)>=58:break
     s=R.choice((-1,1));z=R.uniform(9.5,-34);x=s*R.uniform(borde_x(z)+2.6,37);w=R.uniform(2.3,4.4);d=R.uniform(2.4,3.8);y0=max(suelo(x,z+d/2),suelo(x-w/2,z+d/2),suelo(x+w/2,z+d/2))
     if y0<1 or any(abs(x-a)<(w+b)/2+.05 and abs(z-c)<(d+e)/2+.55 for a,c,b,e in CA) or abs(x)-w/2<borde_x(z)+.9 or z>1.5 and abs(x)<21.5:continue
-    CA.append((x,z,w,d));casa(x,z,w,d,R.choice((2.7,2.7,3.2,5.0,5.3,7.4)),R.choice(['revoco','revoco','revoco2','revoco2','piedra','ocre','azul','rojo']),y0)
+    CA.append((x,z,w,d));casa(x,z,w,d,R.choice((2.7,2.7,3.2,5.0,5.3,7.4)),R.choice(['revoco','revoco','revoco','revoco2','revoco2','revoco2','revoco2','piedra','piedra','ocre','ocre','azul']),y0)
 print('casas',len(CA))
 libre=lambda x,z,r:all(abs(x-a)>b/2+r or abs(z-c)>e/2+r for a,c,b,e in CA)
 def tronco(x,y,z,h,r):HOJ.tubo((x,y-.6,z),(x+R.uniform(-.3,.3)*h*.12,y+h*.5,z),r,'madera',6,False);HOJ.tubo((x,y+h*.45,z),(x+R.uniform(-.15,.15)*h*.3,y+h,z),r*.7,'madera',6,False)
@@ -237,8 +236,8 @@ for l in(-1,1):f=[(l*5.3,5.7,12),(0,7.45,12),(0,7.45,6.5),(l*5.3,5.7,6.5)];SO.ca
 SO.caja(-5.2,5.2,-.1,-.05,4,8,'losa');SO.caja(-5.1,-4.9,0,4.6,8,8.3,'marmol');SO.caja(4.9,5.1,0,4.6,8,8.3,'marmol');SO.caja(-5,5,0,5,7.6,7.8,'marmol');so_=SO.hace()
 for l_ in(-1,1):
     for z in(15.2,):SO2=None
-sun=bpy.data.lights.new('sol','SUN');sun.energy=5.4;sun.color=(1,.80,.56);sun.angle=.03;so=bpy.data.objects.new('sol',sun);d=Vector(P(-.60,-.62,-.52));so.rotation_euler=d.to_track_quat('-Z','Y').to_euler();S.collection.objects.link(so)
-w=bpy.data.worlds.new('w');S.world=w;w.use_nodes=True;w.node_tree.nodes['Background'].inputs[0].default_value=(.42,.58,.86,1);w.node_tree.nodes['Background'].inputs[1].default_value=.95
+sun=bpy.data.lights.new('sol','SUN');sun.energy=4.9;sun.color=(1,.80,.56);sun.angle=.03;so=bpy.data.objects.new('sol',sun);d=Vector(P(-.60,-.62,-.52));so.rotation_euler=d.to_track_quat('-Z','Y').to_euler();S.collection.objects.link(so)
+w=bpy.data.worlds.new('w');S.world=w;w.use_nodes=True;w.node_tree.nodes['Background'].inputs[0].default_value=(.56,.62,.70,1);w.node_tree.nodes['Background'].inputs[1].default_value=1.15
 S.render.engine='CYCLES';S.cycles.device='CPU';S.cycles.samples=SP;S.cycles.max_bounces=4;S.cycles.diffuse_bounces=3;S.cycles.use_denoising=False
 im=bpy.data.images.new('luz',RES,RES,float_buffer=True,alpha=False)
 for o in bpy.data.objects:o.select_set(False)

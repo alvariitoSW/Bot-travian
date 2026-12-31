@@ -1,5 +1,5 @@
 {
- "puesto_al_dia": "2026-12-31T20:51:15Z",
+ "puesto_al_dia": "2026-12-31T21:23:00Z",
  "ias": {
   "antigravity": "Lleva dos a la vez: el muerto de guardia y una caída con física.",
   "codex": "Mira su lista cada hora y sigue sola. No hay que decirle nada."
@@ -48,10 +48,20 @@
    "ia": "antigravity",
    "titulo": "El agua de la playa, segunda vuelta",
    "estado": "cola",
-   "turno": 1,
+   "turno": 2,
    "va": "Parte del agua de hoy, que es transparente, y súmale lo que moja: sin cuadritos, sin velo blanco y con la túnica granate, no morada.",
    "cuando": "2026-12-31T20:49:00Z",
    "rama": "antigravity/coco-agua-2"
+  },
+  {
+   "id": "antigravity-020",
+   "ia": "antigravity",
+   "titulo": "El suelo del Monte Partido: piedras, tierra y hierba",
+   "estado": "cola",
+   "turno": 1,
+   "va": "Primero solo un trozo de calle: losas hundidas y distintas, tierra que las abraza, hierba de verdad y un camino con sentido. El resto, cuando te guste ese trozo.",
+   "cuando": "2026-12-31T21:23:00Z",
+   "rama": "antigravity/monte-piedras-camino"
   },
   {
    "id": "antigravity-016",
@@ -121,7 +131,7 @@
    "titulo": "Manos y pies que tocan la pared al escalar",
    "estado": "cola",
    "va": "Que no floten ni se hundan en la roca.",
-   "turno": 2,
+   "turno": 3,
    "rama": "relevo/antigravity-001"
   },
   {
@@ -130,7 +140,7 @@
    "titulo": "La capa, enrollada bajo el zurrón",
    "estado": "cola",
    "va": "Como elegiste, enrollada y atada.",
-   "turno": 3,
+   "turno": 4,
    "rama": "antigravity/capa-enrollada"
   },
   {
@@ -139,7 +149,7 @@
    "titulo": "El Cíclope, que gire andando",
    "estado": "cola",
    "va": "Que se mueva en curva y no como un tren.",
-   "turno": 4,
+   "turno": 5,
    "rama": "antigravity/ciclope-curva"
   },
   {

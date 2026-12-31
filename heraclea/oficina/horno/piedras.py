@@ -22,15 +22,15 @@ des=ss(1.25,1.45,ru(1.35)+.15*f2);chu=ss(.4,2.2,ru(1.2,.12,1));a=L([(.80,.74,.65
 # sillares: hiladas de piedra ocre, trabadas, comidas por las esquinas
 def silla(nf,no,jun,w=.018):
     wx,wy=xx+.006*ru(1.6),yy+.006*ru(1.6);r=np.floor(wy*nf);v=wy*nf-r;u0=wx*no+.5*(r%2)+.13*np.sin(r*2.4)*0;c=np.floor(u0);u=u0-c;ds=np.minimum(np.minimum(u,1-u)/no,np.minimum(v,1-v)/nf);s=ss(w*.35,w,ds+.004*f1);t=np.abs(np.sin((r%nf)*12.9898+(c%no)*78.233)*43758.5453)%1;return s,t,ds
-s,t,ds=silla(6,3,0);ve=ru(1.3,.25,1.6);a=mez(C(.62,.51,.39),C(.86,.76,.62),t*.75+.12*(ve+2)/2)*(1+.045*f1+.03*f2+.05*ve)[...,None];pi=ss(1.1,1.9,ru(.75));a=a*(1-.30*pi)[...,None];a=mez(C(.34,.26,.19),a,s);pon('sillar',a,s*.8+.10*f1-.3*pi,.5)
+s,t,ds=silla(6,3,0);ve=ru(1.3,.25,1.6);a=mez(C(.62,.51,.39),C(.86,.76,.62),t*.75+.12*(ve+2)/2)*(1+.045*f1+.03*f2+.05*ve)[...,None];pi=ss(1.1,1.9,ru(.75));a=a*(1-.30*pi)[...,None];a=mez(C(.50,.40,.30),a,s);pon('sillar',a,s*.8+.10*f1-.3*pi,.5)
 # piedra lisa de columnas, basas y cornisas
 ve=ru(1.4,.5,1.8);a=L([(.80,.72,.60),(.97,.91,.80)])*(1+.05*ve+.03*f1+.02*f2)[...,None];po=ss(1.3,2.0,ru(.8));a=a*(1-.28*po)[...,None];pon('lisa',a,-po+.12*f1,.4)
 # fuste: catorce estrías por vuelta (dan 1,4 de ancho), más gastado abajo
 e=np.abs(np.sin(np.pi*xx*10));ca=.60+.42*np.sin(np.pi*((xx*10)%1))**.6;b=a*ca[...,None];li=((xx*10)%1);b=b*(1-.12*(li<.5))[...,None];tam=ss(.985,.999,np.abs(2*((yy*2+.02*ru(1.5))%1)-1));b=b*(1-.35*tam)[...,None];pon('fuste',b,None)
 # losas del suelo
-d,i=celdas(5,.42,1,1.25);q=G.uniform(0,1,64)[i];s=ss(.006,.017,d+.003*f1);a=mez(C(.70,.60,.47),C(.92,.84,.70),q)*(1+.05*f1+.03*f2+.05*f3)[...,None];de=ss(1.0,2.0,ru(1.0));a=a*(1-.16*de)[...,None];a=mez(C(.40,.33,.24),a,s);pon('losa',a,s*.6+.08*f1,.45)
+d,i=celdas(5,.42,1,1.25);q=G.uniform(0,1,64)[i];s=ss(.006,.017,d+.003*f1);a=mez(C(.70,.60,.47),C(.92,.84,.70),q)*(1+.05*f1+.03*f2+.05*f3)[...,None];de=ss(1.0,2.0,ru(1.0));a=a*(1-.16*de)[...,None];a=mez(C(.58,.49,.38),a,s);pon('losa',a,s*.35+.08*f1,.45)
 # teja
-r=yy*6;v=r%1;a=mez(C(.58,.27,.15),C(.86,.50,.30),ss(-1.5,1.5,ru(1.1)))*(1+.05*f2)[...,None];qq=np.abs(np.sin(np.floor(r)*7.1+np.floor(xx*9)*3.7)*437.5)%1;a=a*(.86+.24*qq)[...,None]*(.66+.40*ss(0,.25,v))[...,None];mo=ss(1.0,1.9,ru(1.2));a=mez(a,C(.62,.56,.42),mo*.55);pon('teja',a,f2*.1,.4)
+r=yy*6;v=r%1;a=mez(C(.64,.41,.28),C(.88,.66,.48),ss(-1.5,1.5,ru(1.1)))*(1+.05*f2)[...,None];qq=np.abs(np.sin(np.floor(r)*7.1+np.floor(xx*9)*3.7)*437.5)%1;a=a*(.86+.24*qq)[...,None]*(.66+.40*ss(0,.25,v))[...,None];mo=ss(1.0,1.9,ru(1.2));a=mez(a,C(.62,.56,.42),mo*.55);pon('teja',a,f2*.1,.4)
 # roca: gris neutro con grano, el color lo pone el sombreador por alturas
 d,i=celdas(9,.5,1,1.7);cr=1-ss(.0,.022,d+.006*f1);a=(.80+.09*f1+.05*f2+.08*f3)[...,None]*C(1,.985,.96);a=a*(1-.45*cr)[...,None];pon('roca',a,.22*f1+.35*f3-cr*.7,.9)
 # hierba plateada de la loma
