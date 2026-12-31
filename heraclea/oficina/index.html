@@ -1,20 +1,13 @@
-<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content"><title>El taller · HERACLEA</title><meta name="claude:search" content="Sala griega en 3D con tres mesas, una por cada IA: Claude, ChatGPT y Antigravity. Se anda tocando el suelo y, al tocar una mesa, la cámara se acerca y su pantalla enseña el último vídeo o foto, cómo va el trabajo, qué falta y qué necesita. Se puede hablar con ellas, señalar sobre un movimiento en 3D y dejar tareas. Oficina de agentes, despacho virtual."><link rel="stylesheet" href="estilo.css"><link rel="icon" href="data:,"></head>
-<body><canvas id="c" tabindex="0" aria-label="El taller en 3D, con tres mesas. Toca una mesa para acercarte o el suelo para andar; también con las flechas."></canvas>
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content"><title>El taller · HERACLEA</title><meta name="claude:search" content="Sala griega en 3D con cuatro mesas: Claude, ChatGPT, Antigravity y la isla con sus poblados. Se anda tocando el suelo y, al tocar una mesa, la cámara se acerca y su pantalla enseña el último vídeo o foto, cómo va el trabajo, qué falta y qué necesita. Se puede hablar con ellas, señalar sobre un movimiento en 3D y dejar tareas. Oficina de agentes, despacho virtual."><link rel="stylesheet" href="estilo.css"><link rel="icon" href="data:,"></head>
+<body><canvas id="c" tabindex="0" aria-label="El taller en 3D, con cuatro mesas. Toca una mesa para acercarte o el suelo para andar; también con las flechas."></canvas>
 <div id="ll"><p>HERACLEA</p><h1>El taller</h1><div><i></i></div><span id="llt" role="status">Abriendo las puertas…</span></div>
 <header><b>El taller</b><span id="dia"></span></header>
 <p id="pis" role="status"></p>
 <nav id="ir" aria-label="Ir a una mesa"></nav>
-<section id="fi" hidden aria-label="La mesa"><div class="cab"><div><p id="qui"></p><h2 id="ti"></h2></div><button id="vu" aria-label="Alejarse de la mesa">✕</button></div>
-<div id="ro"><p id="es"></p>
-<div class="me"><button id="fa" aria-label="Lo anterior">‹</button><button id="pl">Parar</button><span id="pie"></span><button id="fs" aria-label="Lo siguiente">›</button></div>
-<div class="tr"><button id="v3" hidden>Verlo en 3D y señalar</button><div id="mv" role="group" aria-label="Qué golpe" hidden><button data-m="rodar-atras">De frente</button><button data-m="rodar-delante">Por la espalda</button></div></div>
-<section id="ind" hidden><h3>Lo que hay para mirar</h3><div id="inl"></div></section>
-<section id="cam" hidden><h3 id="cat"></h3><p id="caa"></p><p id="cah"></p><p id="cae"></p><div id="cav" role="group" aria-label="¿Te gusta este cambio?"><button data-v="si">Me gusta</button><button data-v="no">No me gusta</button></div><div id="cal"></div><button id="cao">Pedir otra cosa sobre esto</button></section>
-<section id="eq" hidden><h3>El equipo en este encargo</h3><p id="eqt"></p><ol id="eql"></ol></section>
-<dl><div id="dn"><dt>Necesita de ti</dt><dd id="ne"></dd></div><div id="dt" hidden><dt>Encargos que le has dejado</dt><dd id="te"></dd></div><div><dt>Qué ha hecho</dt><dd id="ha"></dd></div><div><dt>Qué falta</dt><dd id="fl"></dd></div></dl>
-<h3>Lo hablado</h3><p id="hv">Todavía nada. Dile algo abajo.</p><div id="hi" aria-live="polite"></div></div>
-<div id="hab"><p id="ng" hidden>Aquí no se guarda lo que digas. Ábrelo desde Claude, con tu cuenta.</p><p id="sn" hidden><span id="snt"></span><button id="snx" aria-label="Quitar lo señalado">✕</button></p>
-<div id="pa" role="group" aria-label="A quién se lo dices"><button data-i="claude">Claude</button><button data-i="codex">ChatGPT</button><button data-i="antigravity">Antigravity</button></div>
-<div id="mo" role="group" aria-label="Para qué" hidden><button id="m1">Que opine</button><button id="m2">Que lo haga</button></div>
-<div class="ca"><textarea id="tx" rows="1" aria-label="Lo que quieres decir"></textarea><button id="mi" hidden>Hablar</button><button id="en">Enviar</button></div></div></section>
+<section id="fi" hidden aria-label="La mesa"><div class="cab"><button id="fa" aria-label="Lo anterior">‹</button><div><p id="qui"></p><h2 id="ti"></h2></div><button id="fs" aria-label="Lo siguiente">›</button><button id="vu" aria-label="Alejarse de la mesa">✕</button></div>
+<div id="ro"><div id="p-ser"><p id="fr"></p></div>
+<div id="p-cam" hidden><p id="toc" role="status"></p><p id="ng" hidden>Aquí no se guarda lo que digas. Ábrelo desde Claude, con tu cuenta.</p><div id="re" aria-live="polite"></div><div id="sug" class="chi" hidden></div><div class="ca" id="ca"><textarea id="tx" rows="1" aria-label="Lo que quieres cambiar" placeholder="O dilo con tus palabras"></textarea><button id="mi" hidden>Hablar</button><button id="en">Enviar</button></div></div>
+<div id="p-eq" hidden><p id="eqt"></p><ol id="eql"></ol><h3 id="hh">Lo que has pedido</h3><div id="hi"></div></div>
+<div id="p-mas" hidden><dl id="dl"></dl><h3 id="lih">Todo lo de esta mesa</h3><div id="inl"></div></div></div>
+<div id="b-ser" class="bo"><button id="lk">Me gusta</button><button id="cb">Cambiar</button><button id="qn">Quién lo hace</button><button id="ms" aria-label="Más detalles">Más</button></div><div id="b-otro" class="bo" hidden><button id="at">Volver</button></div></section>
 <script type="module">import('./junto/oficina.js').catch(e=>{console.error(e);document.getElementById('llt').textContent='El taller no ha podido abrirse en este navegador.'})</script></body></html>

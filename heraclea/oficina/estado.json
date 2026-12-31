@@ -1,23 +1,84 @@
 {
- "puesto_al_dia": "2026-12-31T13:28",
+ "puesto_al_dia": "2026-12-31T13:42",
  "mesas": [
   {
    "ia": "claude",
    "trabajo": "La caída",
    "titulo": "Golpe, caer, rodar y ponerse de pie",
-   "estado": "marcha",
-   "desde": "2026-12-31T13:20",
-   "hace": "La caída ya está en 3D, con piel, músculos y huesos. Con los músculos se ve el fallo: la cadera sube sola y las manos no empujan.",
-   "falta": "Que se levante con las manos y las piernas. Lo hace un equipo de tres.",
-   "necesita": "",
+   "estado": "nota",
+   "desde": "2026-12-31T13:33",
+   "hace": "Un equipo ha rehecho el momento de levantarse. Se apoya mejor, pero en el examen a ciegas ha perdido: un 3 contra un 4.",
+   "falta": "No entra en el juego. Hay que darle impulso para que no suba como un anciano.",
+   "necesita": "Mira las dos juntas y di cuál te convence más.",
    "medios": [
+    {
+     "video": "caida-lado.mp4",
+     "foto": "caida-lado.jpg",
+     "pie": "De lado, y luego despacio",
+     "cambio": {
+      "id": "levantarse",
+      "titulo": "Levantarse con las manos y las piernas",
+      "antes": "La cadera sube sola y las manos rozan el suelo.",
+      "ahora": "Planta las manos, cae en cuclillas y se levanta apoyando la mano en la rodilla. Tarda un poco más.",
+      "medido": "Quien lo miró a ciegas prefiere la de antes: un 4 contra un 3. Dice que la nueva se queda a cuatro patas y sube como un anciano",
+      "estado": "peor",
+      "tareas": [
+       {
+        "texto": "Que use el impulso de rodar: menos tiempo en cuclillas y arriba de un golpe, sin la mano en la rodilla",
+        "tamano": "medio",
+        "mejor_para": "claude"
+       },
+       {
+        "texto": "Que las palmas apoyen planas: ahora se hunden unos 4 cm en el suelo",
+        "tamano": "poco",
+        "mejor_para": "antigravity"
+       },
+       {
+        "texto": "Buscar una persona grabada, con licencia libre, que ruede hacia atrás y se levante",
+        "tamano": "poco",
+        "mejor_para": "codex"
+       }
+      ]
+     }
+    },
+    {
+     "video": "caida-34.mp4",
+     "foto": "caida-34.jpg",
+     "pie": "En diagonal",
+     "cambio": {
+      "id": "levantarse",
+      "titulo": "Levantarse con las manos y las piernas",
+      "antes": "La cadera sube sola y las manos rozan el suelo.",
+      "ahora": "Planta las manos, cae en cuclillas y se levanta apoyando la mano en la rodilla. Tarda un poco más.",
+      "medido": "Quien lo miró a ciegas prefiere la de antes: un 4 contra un 3. Dice que la nueva se queda a cuatro patas y sube como un anciano",
+      "estado": "peor",
+      "tareas": [
+       {
+        "texto": "Que use el impulso de rodar: menos tiempo en cuclillas y arriba de un golpe, sin la mano en la rodilla",
+        "tamano": "medio",
+        "mejor_para": "claude"
+       },
+       {
+        "texto": "Que las palmas apoyen planas: ahora se hunden unos 4 cm en el suelo",
+        "tamano": "poco",
+        "mejor_para": "antigravity"
+       },
+       {
+        "texto": "Buscar una persona grabada, con licencia libre, que ruede hacia atrás y se levante",
+        "tamano": "poco",
+        "mejor_para": "codex"
+       }
+      ]
+     }
+    },
     {
      "video": "caida.mp4",
      "foto": "caida.jpg",
      "pie": "Vídeo del 31 dic, 11:45"
     }
    ],
-   "visor": true
+   "visor": true,
+   "clase": "cuerpo"
   },
   {
    "ia": "codex",
@@ -45,7 +106,8 @@
      "foto": "soldado-ropa.jpg",
      "pie": "El fallo: la falda, al correr"
     }
-   ]
+   ],
+   "clase": "cuerpo"
   },
   {
    "ia": "antigravity",
@@ -485,7 +547,915 @@
       ]
      }
     }
-   ]
+   ],
+   "clase": "cuerpo"
+  },
+  {
+   "id": "isla",
+   "ia": "claude",
+   "color": "#b79ad0",
+   "trabajo": "La isla",
+   "lema": "poblados y ciudades",
+   "titulo": "Tres poblados y tres ciudades viejas",
+   "estado": "nota",
+   "desde": "2026-12-31T13:17:00Z",
+   "hace": "Los tres poblados que te gustaron ya tienen su sitio en la isla. Las tres ciudades viejas se están rehaciendo como ruinas.",
+   "falta": "Que juegues el primer gigante. Que veas la muestra de las ciudades y digas si alargamos la isla. Hacer enteras las tres ciudades, unos 5 M, solo con tu sí. Poder andar por el Ojo y por la Cara.",
+   "necesita": "Mira cada sitio, toca la foto donde cambiarías algo y dilo.",
+   "medios": [
+    {
+     "foto": "i-gigantes-1.jpg",
+     "pie": "Desde la arena, al despertar",
+     "cambio": {
+      "id": "gigantes",
+      "titulo": "Los gigantes a hombros",
+      "antes": "",
+      "ahora": "Tres gigantes de barro salen del mar en la cala donde despiertas y llevan un pueblo a cuestas. El primero ya se recorre entero en nuestro taller: subes por la pierna, cruzas la calle del hombro y bajas por el brazo; se está juntando para que lo juegues.",
+      "medido": "",
+      "estado": "a medias",
+      "tareas": [
+       {
+        "texto": "Mirar las cuatro fotos y decir las tres cosas que más parecen barro o plástico, señalando dónde",
+        "tamano": "poco",
+        "mejor_para": "antigravity"
+       },
+       {
+        "texto": "Buscar fotos libres de andamios antiguos de troncos y soga, con su licencia, para que los nuestros no parezcan rectos",
+        "tamano": "poco",
+        "mejor_para": "codex"
+       },
+       {
+        "texto": "Hacer que se pueda recorrer también el segundo gigante",
+        "tamano": "mucho",
+        "mejor_para": "claude"
+       }
+      ]
+     }
+    },
+    {
+     "foto": "i-gigantes-2.jpg",
+     "pie": "Desde el mar, al ocaso (primer boceto)",
+     "cambio": {
+      "id": "gigantes",
+      "titulo": "Los gigantes a hombros",
+      "antes": "",
+      "ahora": "Tres gigantes de barro salen del mar en la cala donde despiertas y llevan un pueblo a cuestas. El primero ya se recorre entero en nuestro taller: subes por la pierna, cruzas la calle del hombro y bajas por el brazo; se está juntando para que lo juegues.",
+      "medido": "",
+      "estado": "a medias",
+      "tareas": [
+       {
+        "texto": "Mirar las cuatro fotos y decir las tres cosas que más parecen barro o plástico, señalando dónde",
+        "tamano": "poco",
+        "mejor_para": "antigravity"
+       },
+       {
+        "texto": "Buscar fotos libres de andamios antiguos de troncos y soga, con su licencia, para que los nuestros no parezcan rectos",
+        "tamano": "poco",
+        "mejor_para": "codex"
+       },
+       {
+        "texto": "Hacer que se pueda recorrer también el segundo gigante",
+        "tamano": "mucho",
+        "mejor_para": "claude"
+       }
+      ]
+     }
+    },
+    {
+     "foto": "i-gigantes-3.jpg",
+     "pie": "De noche, con las ventanas encendidas (primer boceto)",
+     "cambio": {
+      "id": "gigantes",
+      "titulo": "Los gigantes a hombros",
+      "antes": "",
+      "ahora": "Tres gigantes de barro salen del mar en la cala donde despiertas y llevan un pueblo a cuestas. El primero ya se recorre entero en nuestro taller: subes por la pierna, cruzas la calle del hombro y bajas por el brazo; se está juntando para que lo juegues.",
+      "medido": "",
+      "estado": "a medias",
+      "tareas": [
+       {
+        "texto": "Mirar las cuatro fotos y decir las tres cosas que más parecen barro o plástico, señalando dónde",
+        "tamano": "poco",
+        "mejor_para": "antigravity"
+       },
+       {
+        "texto": "Buscar fotos libres de andamios antiguos de troncos y soga, con su licencia, para que los nuestros no parezcan rectos",
+        "tamano": "poco",
+        "mejor_para": "codex"
+       },
+       {
+        "texto": "Hacer que se pueda recorrer también el segundo gigante",
+        "tamano": "mucho",
+        "mejor_para": "claude"
+       }
+      ]
+     }
+    },
+    {
+     "foto": "i-gigantes-4.jpg",
+     "pie": "Desde el mirador del hombro se descubre el Ojo",
+     "cambio": {
+      "id": "gigantes",
+      "titulo": "Los gigantes a hombros",
+      "antes": "",
+      "ahora": "Tres gigantes de barro salen del mar en la cala donde despiertas y llevan un pueblo a cuestas. El primero ya se recorre entero en nuestro taller: subes por la pierna, cruzas la calle del hombro y bajas por el brazo; se está juntando para que lo juegues.",
+      "medido": "",
+      "estado": "a medias",
+      "tareas": [
+       {
+        "texto": "Mirar las cuatro fotos y decir las tres cosas que más parecen barro o plástico, señalando dónde",
+        "tamano": "poco",
+        "mejor_para": "antigravity"
+       },
+       {
+        "texto": "Buscar fotos libres de andamios antiguos de troncos y soga, con su licencia, para que los nuestros no parezcan rectos",
+        "tamano": "poco",
+        "mejor_para": "codex"
+       },
+       {
+        "texto": "Hacer que se pueda recorrer también el segundo gigante",
+        "tamano": "mucho",
+        "mejor_para": "claude"
+       }
+      ]
+     }
+    },
+    {
+     "foto": "i-ojo-1.jpg",
+     "pie": "El borde, con los gigantes detrás",
+     "cambio": {
+      "id": "ojo",
+      "titulo": "El Ojo, la ciudad hacia abajo",
+      "antes": "",
+      "ahora": "Una ciudad cavada en la tierra con forma de ojo: calles en espiral, puentes colgantes, y en el fondo agua del mar y una torre. Está puesta en su sitio de la isla, pero aún no se puede andar.",
+      "medido": "",
+      "estado": "a medias",
+      "tareas": [
+       {
+        "texto": "Proponer tres formas de bajar hasta el agua que se jueguen de manera distinta, en media página",
+        "tamano": "poco",
+        "mejor_para": "codex"
+       },
+       {
+        "texto": "Señalar en las fotos dónde se pierde uno: qué camino no se entiende de un vistazo",
+        "tamano": "poco",
+        "mejor_para": "antigravity"
+       },
+       {
+        "texto": "Dar suelo de verdad a calles y puentes para poder andar",
+        "tamano": "mucho",
+        "mejor_para": "claude"
+       }
+      ]
+     }
+    },
+    {
+     "foto": "i-ojo-2.jpg",
+     "pie": "Por un puente colgante, junto a la torre",
+     "cambio": {
+      "id": "ojo",
+      "titulo": "El Ojo, la ciudad hacia abajo",
+      "antes": "",
+      "ahora": "Una ciudad cavada en la tierra con forma de ojo: calles en espiral, puentes colgantes, y en el fondo agua del mar y una torre. Está puesta en su sitio de la isla, pero aún no se puede andar.",
+      "medido": "",
+      "estado": "a medias",
+      "tareas": [
+       {
+        "texto": "Proponer tres formas de bajar hasta el agua que se jueguen de manera distinta, en media página",
+        "tamano": "poco",
+        "mejor_para": "codex"
+       },
+       {
+        "texto": "Señalar en las fotos dónde se pierde uno: qué camino no se entiende de un vistazo",
+        "tamano": "poco",
+        "mejor_para": "antigravity"
+       },
+       {
+        "texto": "Dar suelo de verdad a calles y puentes para poder andar",
+        "tamano": "mucho",
+        "mejor_para": "claude"
+       }
+      ]
+     }
+    },
+    {
+     "foto": "i-ojo-3.jpg",
+     "pie": "Desde el aire se ve el ojo",
+     "cambio": {
+      "id": "ojo",
+      "titulo": "El Ojo, la ciudad hacia abajo",
+      "antes": "",
+      "ahora": "Una ciudad cavada en la tierra con forma de ojo: calles en espiral, puentes colgantes, y en el fondo agua del mar y una torre. Está puesta en su sitio de la isla, pero aún no se puede andar.",
+      "medido": "",
+      "estado": "a medias",
+      "tareas": [
+       {
+        "texto": "Proponer tres formas de bajar hasta el agua que se jueguen de manera distinta, en media página",
+        "tamano": "poco",
+        "mejor_para": "codex"
+       },
+       {
+        "texto": "Señalar en las fotos dónde se pierde uno: qué camino no se entiende de un vistazo",
+        "tamano": "poco",
+        "mejor_para": "antigravity"
+       },
+       {
+        "texto": "Dar suelo de verdad a calles y puentes para poder andar",
+        "tamano": "mucho",
+        "mejor_para": "claude"
+       }
+      ]
+     }
+    },
+    {
+     "foto": "i-ojo-4.jpg",
+     "pie": "Las calles por dentro (primer boceto)",
+     "cambio": {
+      "id": "ojo",
+      "titulo": "El Ojo, la ciudad hacia abajo",
+      "antes": "",
+      "ahora": "Una ciudad cavada en la tierra con forma de ojo: calles en espiral, puentes colgantes, y en el fondo agua del mar y una torre. Está puesta en su sitio de la isla, pero aún no se puede andar.",
+      "medido": "",
+      "estado": "a medias",
+      "tareas": [
+       {
+        "texto": "Proponer tres formas de bajar hasta el agua que se jueguen de manera distinta, en media página",
+        "tamano": "poco",
+        "mejor_para": "codex"
+       },
+       {
+        "texto": "Señalar en las fotos dónde se pierde uno: qué camino no se entiende de un vistazo",
+        "tamano": "poco",
+        "mejor_para": "antigravity"
+       },
+       {
+        "texto": "Dar suelo de verdad a calles y puentes para poder andar",
+        "tamano": "mucho",
+        "mejor_para": "claude"
+       }
+      ]
+     }
+    },
+    {
+     "foto": "i-cara-1.jpg",
+     "pie": "El sol pasa por el ojo",
+     "cambio": {
+      "id": "cara",
+      "titulo": "La Cara del acantilado",
+      "antes": "",
+      "ahora": "Una cara de piedra enorme, con casas en el pelo y en la barba y una cascada que le cae del ojo. Está puesta en su sitio, pero aún no se puede andar.",
+      "medido": "",
+      "estado": "a medias",
+      "tareas": [
+       {
+        "texto": "La cascada parece una cinta: escribir cómo cae agua de verdad a esa altura, con dos fotos libres de ejemplo",
+        "tamano": "poco",
+        "mejor_para": "codex"
+       },
+       {
+        "texto": "Dibujar encima de la foto por dónde treparía una persona hasta el ojo",
+        "tamano": "poco",
+        "mejor_para": "antigravity"
+       },
+       {
+        "texto": "Rehacer la cascada con espuma abajo y roca mojada alrededor",
+        "tamano": "medio",
+        "mejor_para": "claude"
+       }
+      ]
+     }
+    },
+    {
+     "foto": "i-cara-2.jpg",
+     "pie": "Por la mañana, desde la playa",
+     "cambio": {
+      "id": "cara",
+      "titulo": "La Cara del acantilado",
+      "antes": "",
+      "ahora": "Una cara de piedra enorme, con casas en el pelo y en la barba y una cascada que le cae del ojo. Está puesta en su sitio, pero aún no se puede andar.",
+      "medido": "",
+      "estado": "a medias",
+      "tareas": [
+       {
+        "texto": "La cascada parece una cinta: escribir cómo cae agua de verdad a esa altura, con dos fotos libres de ejemplo",
+        "tamano": "poco",
+        "mejor_para": "codex"
+       },
+       {
+        "texto": "Dibujar encima de la foto por dónde treparía una persona hasta el ojo",
+        "tamano": "poco",
+        "mejor_para": "antigravity"
+       },
+       {
+        "texto": "Rehacer la cascada con espuma abajo y roca mojada alrededor",
+        "tamano": "medio",
+        "mejor_para": "claude"
+       }
+      ]
+     }
+    },
+    {
+     "foto": "i-cara-3.jpg",
+     "pie": "De noche, con una hoguera",
+     "cambio": {
+      "id": "cara",
+      "titulo": "La Cara del acantilado",
+      "antes": "",
+      "ahora": "Una cara de piedra enorme, con casas en el pelo y en la barba y una cascada que le cae del ojo. Está puesta en su sitio, pero aún no se puede andar.",
+      "medido": "",
+      "estado": "a medias",
+      "tareas": [
+       {
+        "texto": "La cascada parece una cinta: escribir cómo cae agua de verdad a esa altura, con dos fotos libres de ejemplo",
+        "tamano": "poco",
+        "mejor_para": "codex"
+       },
+       {
+        "texto": "Dibujar encima de la foto por dónde treparía una persona hasta el ojo",
+        "tamano": "poco",
+        "mejor_para": "antigravity"
+       },
+       {
+        "texto": "Rehacer la cascada con espuma abajo y roca mojada alrededor",
+        "tamano": "medio",
+        "mejor_para": "claude"
+       }
+      ]
+     }
+    },
+    {
+     "foto": "i-cara-4.jpg",
+     "pie": "De cerca (primer boceto)",
+     "cambio": {
+      "id": "cara",
+      "titulo": "La Cara del acantilado",
+      "antes": "",
+      "ahora": "Una cara de piedra enorme, con casas en el pelo y en la barba y una cascada que le cae del ojo. Está puesta en su sitio, pero aún no se puede andar.",
+      "medido": "",
+      "estado": "a medias",
+      "tareas": [
+       {
+        "texto": "La cascada parece una cinta: escribir cómo cae agua de verdad a esa altura, con dos fotos libres de ejemplo",
+        "tamano": "poco",
+        "mejor_para": "codex"
+       },
+       {
+        "texto": "Dibujar encima de la foto por dónde treparía una persona hasta el ojo",
+        "tamano": "poco",
+        "mejor_para": "antigravity"
+       },
+       {
+        "texto": "Rehacer la cascada con espuma abajo y roca mojada alrededor",
+        "tamano": "medio",
+        "mejor_para": "claude"
+       }
+      ]
+     }
+    },
+    {
+     "foto": "i-monte-1.jpg",
+     "pie": "El boceto, desde la peña",
+     "cambio": {
+      "id": "monte",
+      "titulo": "El Monte Partido (ciudad griega)",
+      "antes": "",
+      "ahora": "Cinco ciudades, una encima de otra, y un derrumbe que las deja a la vista: será tu campamento. Las fotos son el boceto que te gustó; ahora se rehace como ruina griega, con teja, piedra y adobe, un olivar olvidado, una viña y una columna de 45 metros con una esfinge.",
+      "medido": "",
+      "estado": "a medias",
+      "tareas": [
+       {
+        "texto": "Buscar fotos libres de casas griegas del siglo IV antes de Cristo en ruinas (Olinto, Priene), con licencia y qué se copia de cada una",
+        "tamano": "poco",
+        "mejor_para": "codex"
+       },
+       {
+        "texto": "Decir qué color le pondría a cada una de las cinco capas para que se distingan sin parecer de juguete",
+        "tamano": "poco",
+        "mejor_para": "antigravity"
+       },
+       {
+        "texto": "Vestir la ciudad entera cuando te guste la muestra",
+        "tamano": "mucho",
+        "mejor_para": "claude"
+       }
+      ]
+     }
+    },
+    {
+     "foto": "i-monte-2.jpg",
+     "pie": "El tajo, desde la plaza",
+     "cambio": {
+      "id": "monte",
+      "titulo": "El Monte Partido (ciudad griega)",
+      "antes": "",
+      "ahora": "Cinco ciudades, una encima de otra, y un derrumbe que las deja a la vista: será tu campamento. Las fotos son el boceto que te gustó; ahora se rehace como ruina griega, con teja, piedra y adobe, un olivar olvidado, una viña y una columna de 45 metros con una esfinge.",
+      "medido": "",
+      "estado": "a medias",
+      "tareas": [
+       {
+        "texto": "Buscar fotos libres de casas griegas del siglo IV antes de Cristo en ruinas (Olinto, Priene), con licencia y qué se copia de cada una",
+        "tamano": "poco",
+        "mejor_para": "codex"
+       },
+       {
+        "texto": "Decir qué color le pondría a cada una de las cinco capas para que se distingan sin parecer de juguete",
+        "tamano": "poco",
+        "mejor_para": "antigravity"
+       },
+       {
+        "texto": "Vestir la ciudad entera cuando te guste la muestra",
+        "tamano": "mucho",
+        "mejor_para": "claude"
+       }
+      ]
+     }
+    },
+    {
+     "foto": "i-monte-3.jpg",
+     "pie": "Desde el aire",
+     "cambio": {
+      "id": "monte",
+      "titulo": "El Monte Partido (ciudad griega)",
+      "antes": "",
+      "ahora": "Cinco ciudades, una encima de otra, y un derrumbe que las deja a la vista: será tu campamento. Las fotos son el boceto que te gustó; ahora se rehace como ruina griega, con teja, piedra y adobe, un olivar olvidado, una viña y una columna de 45 metros con una esfinge.",
+      "medido": "",
+      "estado": "a medias",
+      "tareas": [
+       {
+        "texto": "Buscar fotos libres de casas griegas del siglo IV antes de Cristo en ruinas (Olinto, Priene), con licencia y qué se copia de cada una",
+        "tamano": "poco",
+        "mejor_para": "codex"
+       },
+       {
+        "texto": "Decir qué color le pondría a cada una de las cinco capas para que se distingan sin parecer de juguete",
+        "tamano": "poco",
+        "mejor_para": "antigravity"
+       },
+       {
+        "texto": "Vestir la ciudad entera cuando te guste la muestra",
+        "tamano": "mucho",
+        "mejor_para": "claude"
+       }
+      ]
+     }
+    },
+    {
+     "foto": "i-monte-4.jpg",
+     "pie": "El plano",
+     "cambio": {
+      "id": "monte",
+      "titulo": "El Monte Partido (ciudad griega)",
+      "antes": "",
+      "ahora": "Cinco ciudades, una encima de otra, y un derrumbe que las deja a la vista: será tu campamento. Las fotos son el boceto que te gustó; ahora se rehace como ruina griega, con teja, piedra y adobe, un olivar olvidado, una viña y una columna de 45 metros con una esfinge.",
+      "medido": "",
+      "estado": "a medias",
+      "tareas": [
+       {
+        "texto": "Buscar fotos libres de casas griegas del siglo IV antes de Cristo en ruinas (Olinto, Priene), con licencia y qué se copia de cada una",
+        "tamano": "poco",
+        "mejor_para": "codex"
+       },
+       {
+        "texto": "Decir qué color le pondría a cada una de las cinco capas para que se distingan sin parecer de juguete",
+        "tamano": "poco",
+        "mejor_para": "antigravity"
+       },
+       {
+        "texto": "Vestir la ciudad entera cuando te guste la muestra",
+        "tamano": "mucho",
+        "mejor_para": "claude"
+       }
+      ]
+     }
+    },
+    {
+     "foto": "i-hoja-1.jpg",
+     "pie": "El boceto, al amanecer",
+     "cambio": {
+      "id": "hoja",
+      "titulo": "La Hoja de Agua (ciudad de la India)",
+      "antes": "",
+      "ahora": "Las calles siguen a los canales, como los nervios de una hoja. Las fotos son el boceto que te gustó; ahora se le da aire de la India, con ladrillo rojo, arcos de herradura, arrozales secos, un baniano y una puerta gigante de 45 metros por la que cae agua.",
+      "medido": "",
+      "estado": "a medias",
+      "tareas": [
+       {
+        "texto": "Buscar fotos libres de puertas de piedra de la India (Sanchi) y decir en qué se distinguen de una puerta japonesa",
+        "tamano": "poco",
+        "mejor_para": "codex"
+       },
+       {
+        "texto": "Proponer un color por barrio que se vea desde lejos, sobre la foto 2",
+        "tamano": "poco",
+        "mejor_para": "antigravity"
+       },
+       {
+        "texto": "Que el agua que cae sea fina e irregular, con espuma y piedra mojada",
+        "tamano": "medio",
+        "mejor_para": "claude"
+       }
+      ]
+     }
+    },
+    {
+     "foto": "i-hoja-2.jpg",
+     "pie": "Desde el aire se ve la hoja",
+     "cambio": {
+      "id": "hoja",
+      "titulo": "La Hoja de Agua (ciudad de la India)",
+      "antes": "",
+      "ahora": "Las calles siguen a los canales, como los nervios de una hoja. Las fotos son el boceto que te gustó; ahora se le da aire de la India, con ladrillo rojo, arcos de herradura, arrozales secos, un baniano y una puerta gigante de 45 metros por la que cae agua.",
+      "medido": "",
+      "estado": "a medias",
+      "tareas": [
+       {
+        "texto": "Buscar fotos libres de puertas de piedra de la India (Sanchi) y decir en qué se distinguen de una puerta japonesa",
+        "tamano": "poco",
+        "mejor_para": "codex"
+       },
+       {
+        "texto": "Proponer un color por barrio que se vea desde lejos, sobre la foto 2",
+        "tamano": "poco",
+        "mejor_para": "antigravity"
+       },
+       {
+        "texto": "Que el agua que cae sea fina e irregular, con espuma y piedra mojada",
+        "tamano": "medio",
+        "mejor_para": "claude"
+       }
+      ]
+     }
+    },
+    {
+     "foto": "i-hoja-3.jpg",
+     "pie": "El plano",
+     "cambio": {
+      "id": "hoja",
+      "titulo": "La Hoja de Agua (ciudad de la India)",
+      "antes": "",
+      "ahora": "Las calles siguen a los canales, como los nervios de una hoja. Las fotos son el boceto que te gustó; ahora se le da aire de la India, con ladrillo rojo, arcos de herradura, arrozales secos, un baniano y una puerta gigante de 45 metros por la que cae agua.",
+      "medido": "",
+      "estado": "a medias",
+      "tareas": [
+       {
+        "texto": "Buscar fotos libres de puertas de piedra de la India (Sanchi) y decir en qué se distinguen de una puerta japonesa",
+        "tamano": "poco",
+        "mejor_para": "codex"
+       },
+       {
+        "texto": "Proponer un color por barrio que se vea desde lejos, sobre la foto 2",
+        "tamano": "poco",
+        "mejor_para": "antigravity"
+       },
+       {
+        "texto": "Que el agua que cae sea fina e irregular, con espuma y piedra mojada",
+        "tamano": "medio",
+        "mejor_para": "claude"
+       }
+      ]
+     }
+    },
+    {
+     "foto": "i-familias-1.jpg",
+     "pie": "El boceto, desde el camino",
+     "cambio": {
+      "id": "familias",
+      "titulo": "Las Cinco Familias (ciudad griega)",
+      "antes": "",
+      "ahora": "Cinco barrios que crecieron por separado hasta chocar, con un callejón de hierba alta entre las murallas. Es la que va más atrás: solo están el sitio en el mapa y su monumento, un mausoleo de 45 metros; las casas nuevas no se han empezado.",
+      "medido": "",
+      "estado": "dibujo",
+      "tareas": [
+       {
+        "texto": "Decir cómo se construye el muro de cada familia para reconocerla sin colores: piedra, adobe, tamaño y forma",
+        "tamano": "poco",
+        "mejor_para": "antigravity"
+       },
+       {
+        "texto": "Escribir en media página cómo se marcaban y se abandonaban los campos en la Grecia del siglo IV antes de Cristo, con fuentes",
+        "tamano": "poco",
+        "mejor_para": "codex"
+       },
+       {
+        "texto": "Hacer un rincón de muestra con calle, muralla y campo de cebada",
+        "tamano": "medio",
+        "mejor_para": "claude"
+       }
+      ]
+     }
+    },
+    {
+     "foto": "i-familias-2.jpg",
+     "pie": "Los cinco barrios desde el aire",
+     "cambio": {
+      "id": "familias",
+      "titulo": "Las Cinco Familias (ciudad griega)",
+      "antes": "",
+      "ahora": "Cinco barrios que crecieron por separado hasta chocar, con un callejón de hierba alta entre las murallas. Es la que va más atrás: solo están el sitio en el mapa y su monumento, un mausoleo de 45 metros; las casas nuevas no se han empezado.",
+      "medido": "",
+      "estado": "dibujo",
+      "tareas": [
+       {
+        "texto": "Decir cómo se construye el muro de cada familia para reconocerla sin colores: piedra, adobe, tamaño y forma",
+        "tamano": "poco",
+        "mejor_para": "antigravity"
+       },
+       {
+        "texto": "Escribir en media página cómo se marcaban y se abandonaban los campos en la Grecia del siglo IV antes de Cristo, con fuentes",
+        "tamano": "poco",
+        "mejor_para": "codex"
+       },
+       {
+        "texto": "Hacer un rincón de muestra con calle, muralla y campo de cebada",
+        "tamano": "medio",
+        "mejor_para": "claude"
+       }
+      ]
+     }
+    },
+    {
+     "foto": "i-familias-3.jpg",
+     "pie": "El callejón de hierba entre dos murallas",
+     "cambio": {
+      "id": "familias",
+      "titulo": "Las Cinco Familias (ciudad griega)",
+      "antes": "",
+      "ahora": "Cinco barrios que crecieron por separado hasta chocar, con un callejón de hierba alta entre las murallas. Es la que va más atrás: solo están el sitio en el mapa y su monumento, un mausoleo de 45 metros; las casas nuevas no se han empezado.",
+      "medido": "",
+      "estado": "dibujo",
+      "tareas": [
+       {
+        "texto": "Decir cómo se construye el muro de cada familia para reconocerla sin colores: piedra, adobe, tamaño y forma",
+        "tamano": "poco",
+        "mejor_para": "antigravity"
+       },
+       {
+        "texto": "Escribir en media página cómo se marcaban y se abandonaban los campos en la Grecia del siglo IV antes de Cristo, con fuentes",
+        "tamano": "poco",
+        "mejor_para": "codex"
+       },
+       {
+        "texto": "Hacer un rincón de muestra con calle, muralla y campo de cebada",
+        "tamano": "medio",
+        "mejor_para": "claude"
+       }
+      ]
+     }
+    },
+    {
+     "foto": "i-familias-4.jpg",
+     "pie": "El plano",
+     "cambio": {
+      "id": "familias",
+      "titulo": "Las Cinco Familias (ciudad griega)",
+      "antes": "",
+      "ahora": "Cinco barrios que crecieron por separado hasta chocar, con un callejón de hierba alta entre las murallas. Es la que va más atrás: solo están el sitio en el mapa y su monumento, un mausoleo de 45 metros; las casas nuevas no se han empezado.",
+      "medido": "",
+      "estado": "dibujo",
+      "tareas": [
+       {
+        "texto": "Decir cómo se construye el muro de cada familia para reconocerla sin colores: piedra, adobe, tamaño y forma",
+        "tamano": "poco",
+        "mejor_para": "antigravity"
+       },
+       {
+        "texto": "Escribir en media página cómo se marcaban y se abandonaban los campos en la Grecia del siglo IV antes de Cristo, con fuentes",
+        "tamano": "poco",
+        "mejor_para": "codex"
+       },
+       {
+        "texto": "Hacer un rincón de muestra con calle, muralla y campo de cebada",
+        "tamano": "medio",
+        "mejor_para": "claude"
+       }
+      ]
+     }
+    },
+    {
+     "foto": "i-monte-2.jpg",
+     "pie": "",
+     "cambio": {
+      "id": "p-muros",
+      "titulo": "Que los muros no parezcan tablas",
+      "antes": "",
+      "ahora": "Antigravity propone: romper las rayas horizontales con piedras desiguales, juntas hundidas y tonos distintos.",
+      "medido": "Lo aprovecharía. Tiene razón. Ya se está haciendo en las dos ciudades que se rehacen, y luego conviene llevarlo a los tres poblados. Coste, a ojo: las ciudades, sin coste nuevo. Los tres poblados, unos 0,3 M.",
+      "estado": "propuesta",
+      "tareas": [
+       {
+        "texto": "Escribir el trozo de código de piedra irregular a partir de nosala/loma.js, en su rama",
+        "tamano": "medio",
+        "mejor_para": "antigravity"
+       }
+      ]
+     }
+    },
+    {
+     "foto": "i-gigantes-1.jpg",
+     "pie": "",
+     "cambio": {
+      "id": "p-desgaste",
+      "titulo": "Desgaste de sal, sol y humedad",
+      "antes": "",
+      "ahora": "Antigravity propone: verdín y sal abajo, junto al mar; polvo claro en los bordes de arriba, que además enseña dónde agarrarse.",
+      "medido": "Lo aprovecharía. Buena idea: guía al trepar sin pintar nada en pantalla. El primer gigante ya lleva la sal y el verdín. Coste, a ojo: unos 0,15 M para la Cara y el Ojo.",
+      "estado": "propuesta",
+      "tareas": [
+       {
+        "texto": "Comprobar en las fotos si se distingue lo que se puede agarrar de lo que no",
+        "tamano": "poco",
+        "mejor_para": "antigravity"
+       }
+      ]
+     }
+    },
+    {
+     "foto": "i-familias-1.jpg",
+     "pie": "",
+     "cambio": {
+      "id": "p-colores",
+      "titulo": "Colores menos chillones en las ciudades",
+      "antes": "",
+      "ahora": "Antigravity propone: ocres, caliza y azul muy lavado en el Monte; quitar los bloques de color plano de Las Cinco Familias.",
+      "medido": "Aprovecharía una parte. De acuerdo a medias: fuera el color plano, pero cada barrio tiene que seguir teniendo el suyo. Al apagar la ciudad india, de lejos quedó peor. Coste, a ojo: sin coste nuevo.",
+      "estado": "propuesta",
+      "tareas": []
+     }
+    },
+    {
+     "foto": "i-familias-2.jpg",
+     "pie": "",
+     "cambio": {
+      "id": "p-barrios",
+      "titulo": "Cinco barrios de cinco materiales",
+      "antes": "",
+      "ahora": "Antigravity propone: caliza blanca, adobe, piedra volcánica, ladrillo tostado y uno en ruina con hiedra.",
+      "medido": "Aprovecharía una parte. Sí a distinguirlos por cómo está hecho el muro. No a la piedra volcánica, que no hay en esta isla, ni al ladrillo, que se queda para la ciudad india. Coste, a ojo: va dentro de hacer entera esa ciudad.",
+      "estado": "propuesta",
+      "tareas": [
+       {
+        "texto": "Proponer otros dos materiales que sí encajen con una isla de caliza y arenisca",
+        "tamano": "poco",
+        "mejor_para": "antigravity"
+       }
+      ]
+     }
+    },
+    {
+     "foto": "i-hoja-2.jpg",
+     "pie": "",
+     "cambio": {
+      "id": "p-baori",
+      "titulo": "La ciudad india con escalinatas al agua",
+      "antes": "",
+      "ahora": "Antigravity propone: ladrillo rojo, escalones que bajan a cada canal, agua verdosa y higueras que se comen los muros.",
+      "medido": "Lo aprovecharía. Sí, y casi todo está ya puesto en la muestra que verás. Coste, a ojo: sin coste nuevo.",
+      "estado": "propuesta",
+      "tareas": []
+     }
+    },
+    {
+     "foto": "i-monte-1.jpg",
+     "pie": "",
+     "cambio": {
+      "id": "p-campos",
+      "titulo": "Campos olvidados junto a las ciudades",
+      "antes": "",
+      "ahora": "Antigravity propone: olivos silvestres, muros de piedra caídos, una era redonda y surcos de cebada seca, todo bajo.",
+      "medido": "Lo aprovecharía. Es lo que pediste. El olivar y la viña ya están; la cebada va con Las Cinco Familias. Coste, a ojo: sin coste nuevo.",
+      "estado": "propuesta",
+      "tareas": []
+     }
+    },
+    {
+     "foto": "i-gigantes-1.jpg",
+     "pie": "Aún no hay foto de esto",
+     "cambio": {
+      "id": "p-varadero",
+      "titulo": "Un varadero hundido con un arco, en la costa del este",
+      "antes": "",
+      "ahora": "Antigravity propone: con marea baja se entra andando a una cámara; de noche sube el mar y hay que salir trepando.",
+      "medido": "Lo decides tú. Es la idea nueva que más me gusta: usa la marea, que es el reloj del juego. Hay que hacerla distinta de la cala. Coste, a ojo: unos 0,6 M, sin contar jugarlo.",
+      "estado": "propuesta",
+      "tareas": [
+       {
+        "texto": "Escribir la visita minuto a minuto, de día y de noche, en media página",
+        "tamano": "poco",
+        "mejor_para": "antigravity"
+       }
+      ]
+     }
+    },
+    {
+     "foto": "i-gigantes-1.jpg",
+     "pie": "Aún no hay foto de esto",
+     "cambio": {
+      "id": "p-acueducto",
+      "titulo": "Un acueducto roto en el llano de poniente",
+      "antes": "",
+      "ahora": "Antigravity propone: tres arcos que llevan la vista hacia la Cara y la ciudad; se cruza por arriba.",
+      "medido": "Aprovecharía una parte. Rellena una zona muy vacía. Pega más griego sin arcos grandes: los acueductos de arcos son romanos y posteriores. Lo haría como un canal sobre pilares. Coste, a ojo: unos 0,5 M.",
+      "estado": "propuesta",
+      "tareas": [
+       {
+        "texto": "Buscar cómo llevaban el agua por alto los griegos del siglo IV antes de Cristo",
+        "tamano": "poco",
+        "mejor_para": "codex"
+       }
+      ]
+     }
+    },
+    {
+     "foto": "i-gigantes-1.jpg",
+     "pie": "Aún no hay foto de esto",
+     "cambio": {
+      "id": "p-cercado",
+      "titulo": "Un cercado de pastores entre el pozo y el pasto",
+      "antes": "",
+      "ahora": "Antigravity propone: piedras hincadas en círculo y una cueva pequeña con leña seca.",
+      "medido": "Lo decides tú. Barato y útil: un refugio sencillo. Es bajo, así que no tapa la vista. Coste, a ojo: unos 0,15 M.",
+      "estado": "propuesta",
+      "tareas": []
+     }
+    },
+    {
+     "foto": "i-gigantes-1.jpg",
+     "pie": "Aún no hay foto de esto",
+     "cambio": {
+      "id": "p-vacias",
+      "titulo": "Dejar vacías a propósito las zonas 3, 4 y 11",
+      "antes": "",
+      "ahora": "Antigravity propone: solo hierba y algún animal, para que lo grande respire.",
+      "medido": "Lo aprovecharía. De acuerdo. Coste, a ojo: nada.",
+      "estado": "propuesta",
+      "tareas": []
+     }
+    },
+    {
+     "foto": "i-gigantes-2.jpg",
+     "pie": "",
+     "cambio": {
+      "id": "p-subir-gigantes",
+      "titulo": "Subir 45 metros seguidos por los gigantes",
+      "antes": "",
+      "ahora": "Antigravity propone: andamio, cinturón de casas y un salto con soga al segundo gigante.",
+      "medido": "Aprovecharía una parte. La subida al primero ya existe. El salto con soga al segundo es muy vistoso, pero depende de «Elegir herramientas», que lleva las sogas. Coste, a ojo: el segundo gigante entero, unos 2 M.",
+      "estado": "propuesta",
+      "tareas": []
+     }
+    },
+    {
+     "foto": "i-cara-2.jpg",
+     "pie": "",
+     "cambio": {
+      "id": "p-subir-cara",
+      "titulo": "Trepar por fuera de la Cara",
+      "antes": "",
+      "ahora": "Antigravity propone: por los rizos hasta el ojo, y bajar en soga por detrás de la cascada.",
+      "medido": "Lo decides tú. Me gusta mucho, sobre todo pasar por detrás del agua. Coste, a ojo: hacer la Cara jugable, unos 2,5 M.",
+      "estado": "propuesta",
+      "tareas": [
+       {
+        "texto": "Dibujar la ruta sobre la foto, con dónde se descansa",
+        "tamano": "poco",
+        "mejor_para": "antigravity"
+       }
+      ]
+     }
+    },
+    {
+     "foto": "i-ojo-2.jpg",
+     "pie": "",
+     "cambio": {
+      "id": "p-puentes",
+      "titulo": "Puentes más viejos en el Ojo",
+      "antes": "",
+      "ahora": "Antigravity propone: tablas rotas y desniveladas, y una bajada que encadena balcones, puentes y soga.",
+      "medido": "Lo aprovecharía. Sí a los dos. Coste, a ojo: los puentes, 0,1 M. La bajada, con hacer el Ojo jugable: unos 2,5 M.",
+      "estado": "propuesta",
+      "tareas": []
+     }
+    },
+    {
+     "foto": "i-hoja-1.jpg",
+     "pie": "",
+     "cambio": {
+      "id": "p-monumentos",
+      "titulo": "Otros monumentos para las ciudades",
+      "antes": "",
+      "ahora": "Antigravity propone: un torreón partido en el Monte, una torre de templo en la Hoja y un templo a medio construir en Las Cinco Familias.",
+      "medido": "No lo haría. No los cambiaría: ya están esculpidos la columna con esfinge, la puerta de agua y el mausoleo. Además, esa torre de templo india es de muchos siglos después. Coste, a ojo: rehacer uno, unos 0,3 M.",
+      "estado": "propuesta",
+      "tareas": [
+       {
+        "texto": "Criticar los tres monumentos cuando los tenga en foto",
+        "tamano": "poco",
+        "mejor_para": "antigravity"
+       }
+      ]
+     }
+    }
+   ],
+   "clase": "sitio"
   }
  ]
 }

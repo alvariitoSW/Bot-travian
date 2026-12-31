@@ -3,7 +3,7 @@
 import sys,os,math,random
 AQ=os.path.dirname(os.path.abspath(__file__));SAL=sys.argv[3]
 exec(open(AQ+'/../../biblioteca/horno/sala3d.py').read().split("A=Malla('obra')")[0].replace("OUT=os.path.dirname(os.path.abspath(__file__))+'/sala'","OUT=SAL"))
-COL.update(ia1=(.62,.22,.12),ia2=(.05,.36,.30),ia3=(.08,.20,.46),arena=(.78,.62,.40),cera=(.10,.09,.08),bronce=(.45,.27,.10),papiro=(.85,.73,.50))
+COL.update(ia1=(.62,.22,.12),ia2=(.05,.36,.30),ia3=(.08,.20,.46),ia4=(.24,.10,.30),arena=(.78,.62,.40),cera=(.10,.09,.08),bronce=(.45,.27,.10),papiro=(.85,.73,.50))
 class Pieza(Malla):
     T=None
     def cara(s,pts,m,uv=None,smooth=False):
@@ -59,7 +59,9 @@ for l in(-1,1):flor((l*hx,H-.1,-3.4),800,.09,.09,.75,.75);flor((l*hx,H-.05,1.7),
 
 def maceta(x,z,k=1):
     B.torno(x,z,[(.16*k,0),(.30*k,.2*k),(.34*k,.42*k),(.28*k,.55*k),(.36*k,.62*k),(.33*k,.62*k),(.2*k,.5*k),(0,.5*k)],'barro',18);flor((x,.95*k,z),int(380*k),.2*k,.17*k,.2*k)
-for l in(-1,1):maceta(l*2.35,7.3,1.1);maceta(l*4.45,-7.1,1.2);maceta(l*4.5,3.3);maceta(l*2.7,9.6,1.3)
+for l in(-1,1):maceta(l*2.35,7.3,1.1);maceta(l*4.45,-7.1,1.2);
+maceta(4.5,3.3)
+for l in(-1,1):maceta(l*2.7,9.6,1.3)
 def rollo(M_,x,y,z,ex,lar=.34,r=.035,m='papiro'):
     d=(math.cos(ex)*lar/2,math.sin(ex)*lar/2);M_.tubo((x-d[0],y,z-d[1]),(x+d[0],y,z+d[1]),r,m,10);e=1.12;M_.tubo((x-d[0]*e,y,z-d[1]*e),(x+d[0]*e,y,z+d[1]*e),r*.3,'oro',6)
 # estantes de rollos a los lados del fondo
@@ -124,6 +126,17 @@ def puesto(cx,cz,g,ia,obj,lado):
             a0=-.5+i*.23;a1=a0+.24;r0,r1=.13,.21;q=lambda r,a:(1.2+r*math.cos(a),r*math.sin(a));(ya,za),(yb,zb),(yc,zc),(yd,zd)=q(r0,-a0-.9+1.0),q(r0,-a1-.9+1.0),q(r1,-a1-.9+1.0),q(r1,-a0-.9+1.0)
             for x in(-.018,.018):B.cara([(u+x,ya,d+za),(u+x,yb,d+zb),(u+x,yc,d+zc),(u+x,yd,d+zd)],'rojo')
         K(-.014,.014,.16,.30,.10,.14,'bronce');K(-.075,-.03,.12,.21,.115,.13,'cera');K(.03,.075,.12,.21,.115,.13,'cera')
+    elif obj=='isla':
+        B.torno(u,d,[(.255,.90),(.255,.925),(0,.925)],'ia3',28);random.seed(8)
+        for a,b,r,h in((-.02,-.02,.19,.16),(.05,-.06,.12,.30),(-.09,.05,.09,.20)):
+            n=9;R=[[r*k_*random.uniform(.85,1.12) for _ in range(n)] for k_ in(1,.72,.38)];Y=[.92,.92+h*.45,.92+h]
+            q=lambda i,j:(u+a+R[i][j%n]*math.cos(j%n/n*6.283),Y[i],d+b+R[i][j%n]*math.sin(j%n/n*6.283))
+            for i in range(2):
+                for j in range(n):B.cara([q(i,j+1),q(i,j),q(i+1,j),q(i+1,j+1)],'arena' if i==0 else 'barro')
+            B.cara([q(2,j) for j in range(n)][::-1],'hoja')
+        for i in range(-1,2):
+            for j in(-1,1):B.torno(u+.05+i*.03,d-.06+j*.025,[(.008,1.22),(.008,1.30)],'marmol',8)
+        B.caja(u+.05-.045,u+.05+.045,1.30,1.315,d-.06-.036,d-.06+.036,'marmol')
     else:   # el muñeco de entrenar, cayendo
         V_=lambda a,b,c_:(u+a,.90+b,d+c_)
         for a,b,r in(((0,.17,-.12),(0,.30,.03),.05),((0,.17,-.12),(.05,.27,-.02),.03),((.05,.27,-.02),(.05,.10,.10),.024),((0,.17,-.12),(-.06,.30,-.13),.03),((-.06,.30,-.13),(-.06,.42,-.03),.024),((0,.29,.02),(.11,.16,.06),.02),((.11,.16,.06),(.10,.02,.11),.017),((0,.29,.02),(-.12,.33,.10),.02),((-.12,.33,.10),(-.13,.20,.17),.017)):B.tubo(V_(*a),V_(*b),r,'madera',10)
@@ -132,11 +145,12 @@ def puesto(cx,cz,g,ia,obj,lado):
 puesto(0,-5.35,0,'ia1','caida',1)
 puesto(-2.5,-1.5,.70,'ia2','yelmo',-1)
 puesto(2.5,-1.5,-.70,'ia3','gigante',1)
+puesto(-2.45,3.1,.9,'ia4','isla',1)
 oa,ob=A.hace(),B.hace();print('caras',len(oa.data.polygons),len(ob.data.polygons),flush=True)
 resto=open(AQ+'/../../biblioteca/horno/sala3d.py').read()
 # luz: el sol entra por el hueco y por un costado; lámparas cálidas delante de cada templete
 def area(nom,p,dirc,a,b,en,col=(1,.84,.62)):
     l=bpy.data.lights.new(nom,'AREA');l.shape='RECTANGLE';l.size=a;l.size_y=b;l.energy=en;l.color=col;o=bpy.data.objects.new(nom,l);o.location=P(*p);o.rotation_euler=Vector(P(*dirc)).to_track_quat('-Z','Y').to_euler();S.collection.objects.link(o)
-for cx,cz,g in((0,-5.35,0),(-2.5,-1.5,.7),(2.5,-1.5,-.7)):area('mesa',(cx+1.6*math.sin(g),4.1,cz+1.6*math.cos(g)),(-math.sin(g),-1.0,-math.cos(g)),1.6,.5,70)
+for cx,cz,g in((0,-5.35,0),(-2.5,-1.5,.7),(2.5,-1.5,-.7),(-2.45,3.1,.9)):area('mesa',(cx+1.6*math.sin(g),4.1,cz+1.6*math.cos(g)),(-math.sin(g),-1.0,-math.cos(g)),1.6,.5,70)
 area('fondo',(0,4.2,-6.6),(0,-.6,-1),6,.4,60)
 exec('\n'.join(l for l in resto[resto.index('# luces\n'):].split('\n') if not l.startswith(("for l in(-1,1):","    a=bpy.data.lights.new('pared'","a=bpy.data.lights.new('fondo'"))))

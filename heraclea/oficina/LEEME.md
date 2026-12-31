@@ -1,17 +1,20 @@
-# El taller: tres mesas, tres IA
+# El taller: cuatro mesas, tres IA
 Se anda tocando el suelo; al tocar una mesa, la cámara se acerca y su pantalla enseña el trabajo de verdad. Pensado para el móvil.
 
 - **Lo que enseña cada mesa** está en `estado.json`, y sus fotos y vídeos en `obras/`. Estados: `marcha`, `entregado`, `nota` (espera su nota), `decide`, `parado`, `fallo`. `desde` es la hora de lo último que se sabe: pasados 20 minutos, `marcha` deja de decirse como cosa de ahora. Solo hechos comprobados, sin el final de la historia ni datos personales.
 - **Preparar la página:** `sh junta.sh <carpeta con three 0.188 y esbuild> <salida>`. La salida se sirve tal cual; `pide.txt` dice qué datos del juego necesita.
 - **Probarla:** `node prueba/toca.cjs <salida>` la recorre con el dedo en una pantalla de 390 × 780.
 - **La sala** se cuece con `python horno/oficina3d.py 24 2048 <carpeta>` y luego `aligera.mjs` y `luz.py` de `../biblioteca/horno`. Comparte con la biblioteca la piedra (`sala.js`) y los cuerpos (`gente.js`).
-- **Falta:** hablar en la mesa y señalar sobre el movimiento. Sin medir en un móvil de verdad.
+- **Falta:** medirlo en un móvil de verdad.
+- **La isla:** `python3 isla.py <carpeta con isla.json>` pone sus fotos y su mesa en `estado.json`, y escribe el equipo para la base de datos.
 
-## Hablar en las mesas
-- `mesa.js`: la charla. Se guarda en la base de datos de la página, colección `charla`: `{mesa, de, para[], haz, texto, senal?, foto?, cuando, encargo:{codex|antigravity:{estado:'recogido'|'hecho', cuando}}}`. Los encargos los recoge Claude a mano, los deja en el repositorio privado y pone aquí `encargo`.
-- Claude contesta con `sample` (gasta el uso de quien abre la página). Solo habla y enseña cambios con los mandos del visor; no toca el juego.
-- El movimiento en 3D es un visor aparte, en `visor/`: es el tercer dato de `junta.sh`. Mensajes `taller-…` por `postMessage`.
+## La hoja de la mesa (`mesa.js`)
+Una frase y tres botones: «Me gusta», «Cambiar» y «Quién lo hace»; el resto, en «Más». Enseña una sola cosa cada vez.
+- **Tocar** el vídeo o la foto lo para, deja un punto y abre «Cambiar» con opciones según `clase` de la mesa (`cuerpo` o `sitio`, listas en `IDEAS`). En las mesas con `visor`, también una parte del cuerpo en 3D. Tocar a quien está sentado abre «Quién lo hace».
+- **Pedir** (`pide`): Claude parte lo pedido en tareas y elige quién las hace. Lo pequeño sale ya (`estado:'lanzado'`) y se deshace mientras nadie lo recoja; lo grande y lo que se prueba en 3D queda `propuesto` hasta «Adelante». `anulado` no se hace. Sin Claude, queda para `presidencia` y se reparte a mano.
+- Colecciones de la base de datos de la página: `charla` `{mesa, de, para[], haz, estado, texto, plan?:{frase, tamano, pasos:[{texto, para}]}, senal?, foto?, cambio?, a_quien?, cuando, encargo?:{<ia>:{estado:'recogido'|'hecho', cuando}}}`; `votos` `<mesa>-<id>`; `equipo` (los pasos de cada encargo; la mesa enseña el más reciente).
+- Solo se recoge lo que está `lanzado`. Los encargos van al repositorio privado, `relevos/`.
+- Claude contesta con `sample` (gasta el uso de quien abre la página). Solo habla, reparte y enseña cambios con los mandos del visor; no toca el juego.
+- El visor en 3D va en `visor/`: tercer dato de `junta.sh`. Mensajes `taller-…` por `postMessage`.
+- Cada entrada de `medios` puede llevar `cambio` `{id, titulo, antes, ahora, medido, estado, tareas}`: es lo que dice la hoja.
 - Prueba: `prueba/habla.cjs <salida> [fotos]`, con respuestas de mentira.
-- El equipo de cada encargo: colección `equipo` de la misma base de datos (forma en `mesa.js`). Se cambia sin volver a subir la página y se ve al momento. La mesa enseña el más reciente.
-- Las tareas de ChatGPT y Antigravity están en el repositorio privado, `relevos/`.
-- Una obra con muchos cambios: cada entrada de `medios` puede llevar `desde`, `hasta` (segundos del vídeo) y `cambio` `{id, titulo, antes, ahora, medido, estado, tareas}`. La mesa los enseña en lista; de cada uno se dice si gusta (colección `votos`, `<mesa>-<id>`) y se reparten las tareas (van a `charla`, con `haz` y `cambio`).
