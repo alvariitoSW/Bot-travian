@@ -40,7 +40,7 @@ export function banco(ind,bin,huesos){const n=ind.n,Q=new Int16Array(bin,0,n*NJ*
 // muelle sin rebote hacia una velocidad (x sigue a v)
 const muelleV=(s,k,vk,ak,meta,y,dt)=>{const j0=s[vk]-meta,j1=s[ak]+j0*y,e=Math.exp(-y*dt);const x=e*((-j1)/(y*y)+(-j0-j1*dt)/y)+j1/(y*y)+j0/y+meta*dt;s[vk]=e*(j0+j1*dt)+meta;s[ak]=e*(s[ak]-j1*y*dt);return x};
 /** la media vuelta: cuánto se acorta el giro del mando, prisa del actor, cuánto se tira de él y cuánto dura */
-export const VU={hg:.28,ritmo:1.35,tira:.9,suelta:1,kg:7,mg:2.2,dura:.6};
+export const VU={hg:.14,ritmo:1.30,tira:.9,suelta:1,kg:6,mg:1.8,dura:.6};
 const Y=h=>2*.69314718/Math.max(1e-4,h)*1.0;
 /** Un cuerpo que se mueve con el banco. alt(x,z) = suelo.  */
 /** cuándo se puede cortar un gesto andando, en segundos del gesto: [hasta, desde]. Hasta el primero, aún no ha tocado nada y se arrepiente; desde el segundo, ya ha hecho lo suyo y no hace falta esperar a que acabe. Lo que no está aquí no se corta: caer, sentarse */
