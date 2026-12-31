@@ -96,10 +96,10 @@ export async function brazos(M,{lee,H}={}){
   for(let i=0;i<vs.length;i++){p.fromBufferAttribute(P,i);n.fromBufferAttribute(N,i);const a=A[p.x>0?'L':'R'],l=a.l,d=q.subVectors(p,a.m),fv=d.dot(a.fd),bv=d.dot(a.db);aR[i*4]=d.dot(a.tr);aR[i*4+1]=fv>0?fv:bv;aR[i*4+2]=-n.dot(a.pal);let k=0;for(let c=1;c<4;c++)if(W[i*4+c]>W[i*4+k])k=c;const e=I[i*4+k]-NH-(l==='R'?DED:0);aR[i*4+3]=-1;if(e>=0&&e%3===2){const j=ma[l].j,b=v3(j[e]).sub(v3(j[e-1])),L=b.length();aR[i*4+3]=p.sub(v3(j[e])).dot(b)/L/.024}}
   G.setAttribute('aR',new T.BufferAttribute(aR,4));G.setIndex(ix)}
  const nud=[3,6,9,12].map(k=>{const q=v3(ma.L.j[k]).sub(A.L.m);return[q.dot(A.L.tr),q.dot(A.L.fd)]});
- const un={suc:{value:new T.Vector2(.4,0)},tDo:{value:dorso(nud)},tCu:{value:cuero()},porN:PI_.un.por},V_=`#include <common>\nattribute vec4 aR;varying vec3 vCu;varying vec4 vAr;`;
+ const un={/** luz de relleno: el cielo y el agua, al mirarse las manos de espaldas al sol */rell:{value:0},suc:{value:new T.Vector2(.4,0)},tDo:{value:dorso(nud)},tCu:{value:cuero()},porN:PI_.un.por},V_=`#include <common>\nattribute vec4 aR;varying vec3 vCu;varying vec4 vAr;`;
  const mPiel=conPiel(new T.MeshStandardMaterial({map:mapa,normalMap:mapaN,normalScale:new T.Vector2(1.15,1.15),metalness:0,roughness:1,envMapIntensity:1.1,side:2}),'lid-brazos-piel',tex2,{f:s=>{Object.assign(s.uniforms,un);
   s.vertexShader=s.vertexShader.replace('#include <common>',V_+'attribute vec4 aQ;varying vec4 vTe;').replace('#include <begin_vertex>','#include <begin_vertex>\nvCu=position;vTe=aQ*vec4(6.375,255.,1.,1.);vAr=aR;');
-  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\n#define PIEL_ 1.\nvarying vec4 vTe;uniform sampler2D porN,tDo;float fino_=0.,ven_=0.,una_=0.;vec3 nBla=vec3(0.);vec4 dor_;'+RUIDO+SUCIO)
+  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\n#define PIEL_ 1.\nvarying vec4 vTe;uniform sampler2D porN,tDo;uniform float rell;float fino_=0.,ven_=0.,una_=0.;vec3 nBla=vec3(0.);vec4 dor_;'+RUIDO+SUCIO)
    .replace('#include <lights_physical_pars_fragment>',LUZ_PIEL).replace('#include <lights_fragment_begin>',LUCES)
    .replace('#include <map_fragment>',`#include <map_fragment>
 vec4 rel=texture2D(normalMap,vNormalMapUv);float r1=rui(vCu*17.),r2=rui(vCu*61.);
@@ -116,7 +116,7 @@ diffuseColor.rgb=tinta(pi_,vCu);`)
  mat3 tg=marco(-vViewPosition,normal,vAr.xy);vec2 gr=(dor_.rg-.5)/.7*ven_*(1.-.7*bar_);normal=normalize(normal-(tg[0]*gr.x+tg[1]*gr.y)*faceDirection);normal=empuja(normal,-vViewPosition,grueso(vCu)*faceDirection);nBla=(n0-normal)*.45;}`)
    // el vello y la pelusa se encienden a contraluz por el borde
    .replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
-{reflectedLight.indirectSpecular*=vTe.w*vTe.w*.9;reflectedLight.indirectDiffuse*=mix(vec3(.60,.46,.42),vec3(1.),vTe.w);
+{reflectedLight.indirectSpecular*=vTe.w*vTe.w*.9;reflectedLight.indirectDiffuse*=mix(vec3(.60,.46,.42),vec3(1.),vTe.w)*(1.+rell);
 #if NUM_DIR_LIGHTS>0
  vec3 Vv=normalize(vViewPosition),Ls=directionalLights[0].direction;float bo=pow(1.-saturate(dot(normalize(vNormal)*faceDirection,Vv)),3.5),co=pow(saturate(-dot(Vv,Ls)*.5+.5),3.);reflectedLight.directDiffuse+=directionalLights[0].color*vec3(.55,.36,.22)*bo*co*(1.-.7*bar_)*.16*smoothstep(-.25,.25,dot(normalize(vNormal)*faceDirection,Ls));
 #endif
@@ -190,7 +190,7 @@ if(vAr.w>.5)reflectedLight.directDiffuse+=directionalLights[0].color*diffuseColo
  const relevo=()=>{for(let k=0;k<N_;k++){dif[k]=act[k]-base[k];dve[k]=cl(vel[k],-9,9)}};
  const releM=l=>{A[l].rel=1};
  // ---------- los golpes ----------
- let paG=0,faG=0;const empieza=(Ac,S)=>{VI.ok=false;VI.I=VI.F=null;paG=0;acA=Ac;acN=Ac.n;fre=0;cho=0;for(let k=0;k<N_;k++)K0[k]=act[k];const c=CUAL[S.arma==='espada'?'espada':'escudo'],L=Ac.n==='remata'?['remata']:Ac.n==='golpe'?c[Ac.k]||c.quieto:null;gol=L?G_[L[(max(1,Ac.i||1)-1)%L.length]]:null;if(gol)gol.K.forEach((p,i)=>{for(let k=0;k<N_;k++)KS[i+1][k]=p[k]})};
+ let paG=0,faG=0;const empieza=(Ac,S)=>{VI.ok=false;VI.I=VI.F=null;paG=0;acA=Ac;acN=Ac.n;fre=0;cho=0;for(let k=0;k<N_;k++)K0[k]=act[k];const c=CUAL[S.arma==='espada'?'espada':'escudo'],L=Ac.n==='remata'?['remata']:Ac.n==='golpe'?c[Ac.k]||c.quieto:null;BR.diag.va=L?L[(max(1,Ac.i||1)-1)%L.length]:'';gol=L?G_[BR.diag.va]:null;if(gol)gol.K.forEach((p,i)=>{for(let k=0;k<N_;k++)KS[i+1][k]=p[k]})};
  /** lleva el impacto adonde está el blanco, girando el golpe desde el hombro */
  const apunta=(S)=>{const p=gol.K[2];blOK=!!S.blanco;if(!blOK)return;bl.copy(S.blanco).applyMatrix4(inv);bl.y=max(bl.y,.44*bl.z);if(gol.esc){const x=cl(bl.x,-.35,.35)*.35;K3[8]=p[8]+x;K4[8]=gol.K[3][8]+x;return}
   const h=a_.set(.17,-.25,-.02),v=b_.set(p[0]+p[3]*gol.d,p[1]+p[4]*gol.d,p[2]+p[5]*gol.d).sub(h),w=c_.copy(bl).sub(h),lv_=v.length(),lw=w.length();v.normalize();w.normalize();q0.setFromUnitVectors(v,w);const an=2*acos(min(1,abs(q0.w)));q1.identity();const f=an>1e-4?min(1,.62/an):1,di=cl(lw-lv_,-.34,.07);BR.diag.di=[lw,lv_];
@@ -269,10 +269,10 @@ if(vAr.w>.5)reflectedLight.directDiffuse+=directionalLights[0].color*diffuseColo
    const k=ss(0,.42,u),c=ss(.40,.52,u),ti=ss(.55,1,u);let p=mez(0,[.24,-.40,-.26],[.075,-.055,-.52],k);if(S.blanco){bl.copy(S.blanco).applyMatrix4(inv);{const z=min(bl.z,-.35);bl.set(cl(bl.x,.42*z,-.42*z),cl(bl.y,.36*z,-.36*z),z)}alcanza(bl);p=mez(0,p,[bl.x,bl.y,bl.z],k)}else p=mez(0,p,[.055,-.02,-.40],ti);pone(libR,p.map((x,i)=>x+temb(1.2*(1-c))[i]),mez(0,[-.1,.3,-.95],[-.22,.42,-.88],k),mez(0,[-.6,-.7,-.2],[-.95,-.10,.22],k),[.8,-.6,.2]);manos(mR,.80*c,.65*(1-c),0,.6*(1-c));
    if(S.suyo){/* cogidos: tu mano va donde su antebrazo, siempre igual, y los dedos lo rodean por fuera. AM salió de medir el contacto dedo a dedo */const q=S.suyo,w=ss(.12,.42,u),D=(v,i)=>v.set(q.x.x*AM[i]+q.y.x*AM[i+1]+q.z.x*AM[i+2],q.x.y*AM[i]+q.y.y*AM[i+1]+q.z.y*AM[i+2],q.x.z*AM[i]+q.y.z*AM[i+1]+q.z.z*AM[i+2]);D(bl,0).add(q.p).applyMatrix4(inv);libR.p.lerp(bl,w);D(d_,3).transformDirection(inv);libR.f.lerp(d_,w).normalize();D(d_,6).transformDirection(inv);libR.n.lerp(d_,w).normalize();mR.dedos=AM.slice(9);mR.suelta=c}
    pone(libL,[-.30,-.46,-.26],[-.1,.1,-1],[0,-1,0],[-1,-.3,.4]);manos(mL,0,.3,.1,.4);return 3}
-  if(n==='mira'){// se mira las manos: las palmas, y luego les da la vuelta
-   const k=ss(0,.18,u),v=ss(.45,.72,u),w=ss(.56,.86,u),fu=ss(.92,1,u),T1=temb(1.4),T2=temb(1.2,1.1),y=lp(-.46,-.115,k)-.34*fu;
+  if(n==='mira'){un.rell.value=1.5*ss(0,.2,u)*ss(1,.92,u);// se mira las manos: las palmas, y luego les da la vuelta
+   const k=ss(0,.18,u),v=ss(.30,.50,u),w=ss(.38,.60,u),fi=ss(.68,.80,u)/* y las cierra: siguen siendo suyas */,fu=ss(.93,1,u),T1=temb(1.4),T2=temb(1.2,1.1),y=lp(-.46,-.055,k)-.015*fi-.40*fu;
    // de palmas: los dedos, arriba y adelante, y la palma hacia la cara. Se da la vuelta sobre su propio eje, por el pulgar
-   for(const[l,s,h]of[['L',-1,v],['R',1,w]]){const m=LI[l];m.f.set(-s*lp(.34,.10,h),lp(.66,.90,h),lp(-.68,-.42,h)).normalize();d_.set(s*.10,.62,.78);d_.addScaledVector(m.f,-d_.dot(m.f)).normalize();m.n.copy(d_).applyAxisAngle(m.f,-s*h*2.55);const T=l==='L'?T1:T2;m.p.set(s*(S.estrecho?.086:.112)+T[0],y+(l==='L'?0:-.014)+.03*sin(PI*h)+T[1],-.40+T[2]);/* el antebrazo no da toda la vuelta: el codo se abre y pone lo que falta */m.po.set(s*lp(.75,1.3,h),lp(-1,-.60,h),.15)}const m=.5+.5*sin(t*1.1);/* al ver el dorso, los dedos se estiran */manos(mL,0,lp(.36,.92,v),(.05+.10*m)*(1-v),.9);manos(mR,0,lp(.32,.86,w),(.06+.10*(1-m))*(1-w),.9);return 3}
+   for(const[l,s,h]of[['L',-1,v],['R',1,w]]){const m=LI[l];m.f.set(-s*lp(.34,.10,h),lp(.66,.90,h),lp(-.68,-.42,h)).normalize();d_.set(s*.10,.62,.78);d_.addScaledVector(m.f,-d_.dot(m.f)).normalize();m.n.copy(d_).applyAxisAngle(m.f,-s*h*2.55);const T=l==='L'?T1:T2;m.p.set(s*(S.estrecho?.086:.112)+T[0],y+(l==='L'?0:-.014)+.03*sin(PI*h)+T[1],-.375+T[2]);/* el antebrazo no da toda la vuelta: el codo se abre y pone lo que falta */m.po.set(s*lp(.75,1.3,h),lp(-1,-.60,h),.15)}const m=.5+.5*sin(t*1.1);/* al ver el dorso, los dedos se estiran */{const ab=ss(.15,.22,u)*ss(.33,.25,u)*.30;/* las palmas: los dedos se encogen y se vuelven a abrir */manos(mL,0,lp(.36,.92,v)*(1-fi)*(1-ab),max((.05+.10*m)*(1-v)+ab,.86*fi),.9);manos(mR,0,lp(.32,.86,w)*(1-fi)*(1-ab*.8),max((.06+.10*(1-m))*(1-w)+ab*.8,.90*fi),.9)}return 3}
   if(n==='coge'){// se agacha a por la espada, cierra el puño y la levanta
    const k=ss(0,.32,u),c=ss(.30,.40,u);
    // y la izquierda se mete debajo del escudo, y lo levanta con el antebrazo
