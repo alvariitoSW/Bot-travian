@@ -12,7 +12,7 @@ export async function alba(X){const{M,E,so,di,voz,T:T_,vibra,op={}}=X,C=M.CALA,[
  if(op.playa)W.pon(bx-4,bz-9,.4);else W.pon(C.salida[0]+.6,C.salida[1]+2.5,.16);cam.yaw=s.g;cam.pit=.06;
  const libre=()=>fase==='anda'&&!s.c.ges&&!co,falta=()=>LLEVA[E.balsa],delante=()=>{if(!libre())return null;let b=null,m=1.55;for(const q of L)if(q.hay){const d=hypot(q.x-s.x,q.z-s.z);if(d<m){m=d;b={k:'cosa',q,x:q.x,y:q.o.position.y+.22,z:q.z}}}if(b)return b;const d=hypot(bx-s.x,bz-s.z);if(d<2.9){if(E.balsa>=LLEVA.length)return{k:'empuja',x:bx,y:ba.o.position.y+.7,z:bz};if(B.hay(falta()))return{k:'monta',x:bx,y:ba.o.position.y+.5,z:bz}}return null};
  // el viento, si te paras: a lo que le falta a la balsa, y luego a la balsa
- let pq=0;const qui=quietud();const G=guia(M,so,{meta:()=>{const k=falta();if(!k||B.hay(k))return[bx,bz];let b=[bx,bz],m=1e9;for(const q of L)if(q.hay&&q.k===k){const d=hypot(q.x-s.x,q.z-s.z);if(d<m){m=d;b=[q.x,q.z]}}return b}});
+ let pq=0;const qui=quietud();const G=guia(M,so,{cam,meta:()=>{const k=falta();if(!k||B.hay(k))return[bx,bz];let b=[bx,bz],m=1e9;for(const q of L)if(q.hay&&q.k===k){const d=hypot(q.x-s.x,q.z-s.z);if(d<m){m=d;b=[q.x,q.z]}}return b}});
  const Y={cam,s,fin:null,G,ico:()=>fase==='anda'&&libre()?{dos:s.agach?'pie':'agach'}:null,L,B,foco:W.foco,W,estado:()=>({fase,t:+t.toFixed(1),x:+s.x.toFixed(1),z:+s.z.toFixed(1),balsa:E.balsa,lleva:E.bolsa.map(q=>q.k).join()}),ve:pasa,delante,
   paso(dt,m){t+=dt;tm+=dt;
    // va por su pie hasta lo que se ha tocado

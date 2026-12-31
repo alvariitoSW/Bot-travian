@@ -207,7 +207,7 @@ export function faena(C,X={}){const{M,so,bolsa:bo,E,s}=C,c=s.c,cam=M.cam,PZ=M.pi
  // ---------------------------------------------------------------- la cámara: de detrás a sus ojos, y vuelta. No cruza su cabeza: pasa por encima del hombro
  const pe=V(),qe=Q_(),cM=new T.Matrix4();let kf=0;const ne0=cam.near;
  U.camara=dt=>{kc=cl(kc+(fa?dt/.50:-dt/.60));U.cerca=kc;const base=cam.aspect<1?62:50;if(kc<=0){if(kf){kf=0;P.basta();cam.fov=base;cam.near=ne0;cam.updateProjectionMatrix();ojV=false}return}
-  if(fa){fa.cam();const k=ex(dt,mik);if(kc<.2)mi.copy(Mi);else mi.lerp(Mi,k);/* mientras, la de atrás se pone a su espalda: al volver, se ve lo mismo */if(!fa.libre)C.cam.yaw+=ang(fa.g-C.cam.yaw)*ex(dt,4)}
+  if(fa){fa.cam();const k=ex(dt,mik);if(kc<.2)mi.copy(Mi);else mi.lerp(Mi,k);/* mientras, la de atrás se pone a su espalda: al volver, se ve lo mismo */if(!fa.libre)C.cam.lleva(fa.g,null,dt)}
   O.updateMatrix;sa*=exp(-dt*13);sk*=exp(-dt*18);const t=tt,z=sa,k=ss(0,1,kc);pe.copy(oj);pe.x+=.0035*sin(t*.9)+z*.0045*sin(t*97);pe.y+=.004*sin(t*1.45)+z*.0060*sin(t*83)-sk*.006;pe.z+=sk*.007;
   if(fa?.libre||!fa&&kf===2){kf=2;qe.copy(mirQ)}else{kf=1;v5.copy(mi);v5.y+=-z*.010*sin(t*78)-sk*.012;v5.x+=z*.006*sin(t*91);cM.lookAt(pe,v5,v6.set(.020*sin(t*.6)+CU.tw*.10,1,0));qe.setFromRotationMatrix(cM)}
   pe.applyMatrix4(O.matrix);qe.premultiply(q3.setFromAxisAngle(v6.set(0,1,0),c.g));if(k<1){const arc=sin(k*k*PI);v4.copy(cam.position).lerp(pe,k);v4.y+=.16*arc;v4.x+=-cos(c.g)*.36*arc;v4.z+=sin(c.g)*.36*arc;cam.position.copy(v4);cam.quaternion.slerp(qe,ss(.0,.85,kc))}else{cam.position.copy(pe);cam.quaternion.copy(qe)}

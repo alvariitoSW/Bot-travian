@@ -18,7 +18,7 @@ const TR=2.02,TW=.22; // y en el tronco: dónde se le puede sacar leña, y medio
 const rT=t=>lp(.275,.155,cl(t/PINO.L)**.9)+.20*exp(-(((t+.05)/.26)**2)),en=(t,m=0)=>[PINO.x+DX*t+MX*m,PINO.z+DZ*t+MZ*m];
 const suma=(a,b,k=1)=>[a[0]+b[0]*k,a[1]+b[1]*k,a[2]+b[2]*k],cruz=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],un=a=>{const l=hypot(...a)||1;return[a[0]/l,a[1]/l,a[2]/l]},osc=(c,k)=>[c[0]*k,c[1]*k,c[2]*k],mz=(a,b,t)=>[lp(a[0],b[0],t),lp(a[1],b[1],t),lp(a[2],b[2],t)];
 const az=s=>{s=(s*7919+17)%2147483647||1;for(let i=0;i<3;i++)s=(s*16807)%2147483647;return()=>{s=(s*16807)%2147483647;return s/2147483647}};
-export function cercaPino(M){const L=[];for(let t=.15;t<PINO.L;t+=.42){const[x,z]=en(t);L.push([x,z,t<.4?.50:.30])}{const[x,z]=en(-.12);L.push([x,z,.62])}M.CIR.push(...L);return()=>{for(const c of L){const i=M.CIR.indexOf(c);if(i>=0)M.CIR.splice(i,1)}}}
+export function cercaPino(M){const L=[];for(let t=.15;t<PINO.L;t+=.42){const[x,z]=en(t);L.push([x,z,t<.4?.50:.30,1.45])}{const[x,z]=en(-.12);L.push([x,z,.62,1.45])}M.CIR.push(...L);return()=>{for(const c of L){const i=M.CIR.indexOf(c);if(i>=0)M.CIR.splice(i,1)}}}
 // maderas: la que el mar ha lavado, gris; la de dentro, clara
 const GRIS=[1.62,1.66,1.78],GRIS2=[1.20,1.12,1.08],NUEVA=[1.62,1.36,.98],CO1=[1.35,1.18,1.05],CO2=[.92,.86,.84];
 export function pino(M,mat,hechas=[]){const q=bulto(),alt=M.alt,N=PINO.L,r0=az(5);
