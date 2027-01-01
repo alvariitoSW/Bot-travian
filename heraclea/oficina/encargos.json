@@ -1,7 +1,7 @@
 {
- "puesto_al_dia": "2026-12-31T23:45:00Z",
+ "puesto_al_dia": "2027-01-01T00:10:00Z",
  "ias": {
-  "antigravity": "Es una sola IA y hace las tareas de una en una. En cada una sigue el manual de ese trabajo. Hoy ha ido cogiendo una tras otra, con tu ordenador encendido.",
+  "antigravity": "Solo trabaja con tu ordenador y Antigravity abiertos. Aquí sale lo que ha cogido y lo que ha entregado, no lo que hace a cada minuto.",
   "codex": "Mira su lista cada hora y sigue sola. En cada tarea sigue el manual de ese trabajo."
  },
  "lista": [
@@ -9,11 +9,12 @@
    "id": "antigravity-024",
    "ia": "antigravity",
    "titulo": "El barco: que se mueva el barco entero",
-   "estado": "hace",
-   "va": "Primero, tú quieto y el barco entero moviéndose con el mar. Después, abrir los ojos remando.",
-   "cuando": "2026-12-31T22:51:00Z",
+   "estado": "nota",
+   "va": "Primer paso entregado: tú quieto al timón y el barco entero moviéndose. Abrir los ojos remando espera a que lo veas. El vídeo te lo ha dejado Claude en el chat.",
+   "cuando": "2026-12-31T23:37:56Z",
    "rama": "antigravity/barco-entero",
-   "manual": "nosala-juego"
+   "manual": "nosala-juego",
+   "falta": "Falta tu nota."
   },
   {
    "id": "codex-015",
@@ -89,10 +90,9 @@
    "id": "antigravity-026",
    "ia": "antigravity",
    "titulo": "El muerto de guardia: tus cinco fallos",
-   "estado": "cola",
-   "turno": 1,
-   "va": "Que nada se atraviese, la muñeca, la ropa, el pinchazo y la mirada. El combate con combos va después, con una prueba para que la veas.",
-   "cuando": "2026-12-31T23:40:00Z",
+   "estado": "hace",
+   "va": "Lo cogió el 31 a las 23:37. Está con tus cinco fallos: que nada se atraviese, la muñeca, la ropa, el pinchazo y la mirada. El combate con combos va después, con una prueba para que la veas.",
+   "cuando": "2026-12-31T23:37:17Z",
    "rama": "antigravity/guardia-muerto-3",
    "manual": "nosala-lucha"
   },
@@ -100,10 +100,9 @@
    "id": "antigravity-025",
    "ia": "antigravity",
    "titulo": "El primer gigante: la calle",
-   "estado": "cola",
-   "turno": 2,
-   "va": "Sol dorado, pueblo con vida y telas de verdad. El camino nuevo, sin tantas escalas, lo hace Claude el lunes 4.",
-   "cuando": "2026-12-31T22:40:00Z",
+   "estado": "hace",
+   "va": "Lo cogió el 31 a las 23:38. Sol dorado, pueblo con vida y telas de verdad. El camino nuevo, sin tantas escalas, lo hace Claude el lunes 4.",
+   "cuando": "2026-12-31T23:38:41Z",
    "rama": "antigravity/gigante",
    "manual": "nosala-isla"
   },
@@ -112,7 +111,7 @@
    "ia": "antigravity",
    "titulo": "Pulir el suelo del Monte: hierba y tierra",
    "estado": "cola",
-   "turno": 3,
+   "turno": 1,
    "va": "Los mismos 23 metros: hierba que haga masa, piedras menos iguales, tierra con polvo y hojas. Si te gusta, sigue el resto.",
    "cuando": "2026-12-31T23:50:00Z",
    "rama": "antigravity/monte-suelo-2",
@@ -123,7 +122,7 @@
    "ia": "antigravity",
    "titulo": "HERACLEA: cada sala distinta y cada trabajador también",
    "estado": "cola",
-   "turno": 4,
+   "turno": 2,
    "va": "Primero, solo la sala de la lucha y dos personas, para que lo veas. Si te gusta, siguen las demás.",
    "cuando": "2026-12-31T21:42:00Z",
    "rama": "antigravity/salas-y-gente",
@@ -310,23 +309,23 @@
    "id": "codex-005",
    "ia": "codex",
    "titulo": "Sonido: contar qué suena y cuándo",
-   "estado": "cola",
-   "va": "Escuchar por escrito cada ruido y decir cuál sobra.",
-   "turno": 1,
+   "estado": "entregado",
+   "va": "Falta un ruido al bajar el hacha y al lanzar, y el fuego repite la misma toma muy seguido.",
    "rama": "relevo/chatgpt-005",
    "priv": true,
-   "manual": "nosala-sonido"
+   "manual": "nosala-sonido",
+   "cuando": "2026-12-31T23:16:25Z"
   },
   {
    "id": "codex-006",
    "ia": "codex",
    "titulo": "Sonido: buscar ruidos mejores",
-   "estado": "cola",
-   "va": "Solo sonidos libres.",
-   "turno": 2,
+   "estado": "entregado",
+   "va": "Cinco pruebas para escuchar en el móvil, diez fichas de sonido y tres ideas de música.",
    "rama": "relevo/chatgpt-006",
    "priv": true,
-   "manual": "nosala-sonido"
+   "manual": "nosala-sonido",
+   "cuando": "2026-12-31T23:34:04Z"
   },
   {
    "id": "codex-012",
@@ -344,7 +343,7 @@
    "titulo": "Los rizos del soldado",
    "estado": "cola",
    "va": "Cómo ponerle un pelo que no parezca un casco.",
-   "turno": 3,
+   "turno": 1,
    "rama": "relevo/chatgpt-009",
    "priv": true,
    "manual": "nosala-cuerpo"
@@ -355,7 +354,7 @@
    "titulo": "Las frases que salen en pantalla",
    "estado": "cola",
    "va": "Que se entiendan a la primera.",
-   "turno": 4,
+   "turno": 2,
    "rama": "relevo/chatgpt-007",
    "priv": true,
    "manual": "nosala-historia"
