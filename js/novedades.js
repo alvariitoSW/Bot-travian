@@ -4,6 +4,11 @@
 (function (root) {
   'use strict';
   const NOVEDADES = [
+    { v: 254, fecha: '01/01/2027', cosas: [
+      'Nosala: la ropa y las piernas se mojan hasta donde llega el agua, y el agua se abre a tu paso.',
+      'Nosala: con un cuero y cuerda te haces un zurrón que se lleva a la espalda y donde cabe mucho más.',
+      'Nosala: el Cíclope se mueve sin tirones y el cocodrilo te arrastra con más peso.',
+      'Nosala: diez avisos más cortos y más claros.'] },
     { v: 253, fecha: '31/12/2026', cosas: [
       'Barco grande: se entiende quien se salva, rocas macizas y el que arde se hunde despacio.',
       'La muñeca dobla en la articulación y no en el hueso.'] },
