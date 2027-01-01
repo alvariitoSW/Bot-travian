@@ -31,7 +31,7 @@ Manda `CLAUDE.md`. Todo en español: interfaz, comentarios y documentos. Los bot
 - Trampas: un comentario `//` en una línea larga anula el resto; en plantillas de texto, `\/` se pierde.
 
 ## Git y publicar
-- Cada rama nace de `main` y vuelve en 2 días como mucho. Sin PR salvo que el usuario lo pida.
+- De dónde nace cada rama y cuándo vuelve a `main`: punto 7 de `CLAUDE.md`. Sin PR salvo que el usuario lo pida.
 - La **web pública** sale de la rama `web`, que rehace la Action con `gobierno/web.mjs` si las reglas pasan. No se edita a mano. Un archivo
   nuevo en la raíz que el juego necesite se añade ahí. Qué rama se sirve y cuándo lo decide el usuario.
 - Las ramas no tocan el número de `sw.js` ni `js/novedades.js`: dejan sus frases en `gobierno/novedades/<rama>.txt`.
