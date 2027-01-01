@@ -1,6 +1,6 @@
 // Laboratorio del soldado: qué sabe hacer y cómo se le pide. No dibuja nada: corre igual en la página y en Node (mide.mjs).
 // Usa el cuerpo del juego tal cual (mov.js, andar.js, gesto.js). Si aquí se ve bien, en el juego es lo mismo.
-import {une,banco,cuerpo} from '../mov.js';import {caminante} from '../andar.js';import {J,qmul,qnor,qeje} from '../cuerpo.js';import {usa} from '../terreno.js';
+import {une,banco,cuerpo} from '../mov.js';import {caminante} from '../andar.js';import {J,qmul,qnor,qeje} from '../cuerpo.js';import {usa} from '../terreno.js';import {creaTrepador} from './trepa.js';
 /* antes: de dónde salía el gesto antes de rehacerlo desde una persona grabada; solo se ve al comparar */
 const js=b=>JSON.parse(new TextDecoder().decode(b)),GES=['coge','tira','tiraanda','cogealto','pasa','cae','levanta','caef','levantaf','rueda','ruedaat','caeantes','levantaantes','sienta','alza'];
 export const LIBRE={alto:()=>0,ocupa:()=>false,fuera:()=>false};
@@ -47,8 +47,8 @@ export function actor(BS,{x=0,capa=null}={}){let j=null,p=null,s=null,c=null,i=0
   const z0=c.z,x0=c.x;c.paso(dt,0,0,null);const G=c.ges&&H.B.g[c.ges.nom];
   if(H.pies){c.asienta(dt,{retoca:giros});A.puno=null}
   else{c.x=x0;c.z=z0;if(G){const D=G.sost?G.sost[1]:G.fin,u=c.ges.t;if(G.avanza){const d=G.av&&u>=0?((G.av[Math.min(G.av.length-1,Math.floor(u*30)+1)]??0)-(G.av[Math.min(G.av.length-1,Math.floor(u*30))]??0))*30:G.avanza/D;c.z+=Math.max(0,d)*dt}
-    const k=Math.max(0,Math.min(G.n-1,u*30)),a=k|0;if(q_!==c.ges){q_=c.ges;ua=0;vu=0}if(u<ua-.5)vu++;ua=u;y=(j.y0||0)+(G.y?(G.y[a]??0)+((G.y[a+1]??G.y[a]??0)-(G.y[a]??0))*(k-a):0)+vu*(G.sube||0);A.puno=puño(G,a)}else{y=0;A.puno=null}suelto(c,y,giros)}
-  fin(dt,!!H.pies)};let q_=null,ua=0,vu=0;return A}
+    const k=Math.max(0,Math.min(G.n-1,u*30)),a=k|0;if(q_!==c.ges){q_=c.ges;ua=0;vu=0}if(u<ua-.5)vu++;ua=u;y=(j.y0||0)+(G.y?(G.y[a]??0)+((G.y[a+1]??G.y[a]??0)-(G.y[a]??0))*(k-a):0)+vu*(G.sube||0);A.puno=puño(G,a)}else{y=0;A.puno=null}suelto(c,y,giros);if(c.ges?.nom==='trepa'){(tr_??=creaTrepador(c.E.C))(c)}}
+  fin(dt,!!H.pies)};let q_=null,ua=0,vu=0,tr_=null;return A}
 /** cuánto cierra cada mano en ese cuadro, de 0 a 1 */
 const puño=(G,k)=>{if(!G.puno)return null;G.pu_??=Uint8Array.from(atob(G.puno),c=>c.charCodeAt(0));return[G.pu_[k*2]/255,G.pu_[k*2+1]/255]};
 /** el cuerpo donde diga el gesto, sin buscar suelo: trepar, colgarse, tumbarse (de gestos/taller/suelto.js) */

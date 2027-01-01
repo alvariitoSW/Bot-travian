@@ -62,7 +62,11 @@ export async function bicho(M,lee,nombre,{ancho=3.2,alto=6,tex:talla=1,pelaje:co
    const an=D.clips[clip]&&PASO.test(clip)?c:null;if(an)fase=(fase+Math.max(.15,Math.abs(v))*dt/(an.v*an.dur))%1;b.fase=fase;b.t=t??b.t+dt;let s=0;
    for(let i=0;i<pistas.length;i++){const p=pistas[i],m=i===pistas.length-1;p.w=m?Math.min(1,p.w+dt/p.fu):Math.max(0,p.w-dt/pistas[pistas.length-1].fu);p.t=PASO.test(p.n)?fase*p.c.dur:m?b.t:p.t+dt}
    while(pistas.length>1&&pistas[0].w<=0)pistas.shift();while(pistas.length>4)pistas.shift();Mz.fill(0);for(const p of pistas)s+=p.k=ss(0,1,p.w)+1e-6;
-   for(const p of pistas){const c=p.c,bu=D.ind.a[p.n]?.bucle??PASO.test(p.n),f=bu?(p.t*c.fps)%c.n:Math.min(c.n-1,Math.max(0,p.t*c.fps)),i=Math.floor(f)%c.n,j=bu?(i+1)%c.n:Math.min(c.n-1,i+1),u=f-Math.floor(f),L=nh*12,A=p.k/s*(1-u),B=p.k/s*u,a=i*L,q=j*L,m=c.M;for(let n=0;n<L;n++)Mz[n]+=A*m[a+n]+B*m[q+n]}
+   /* en curva (como muestra en mov.js): entre dos posturas grabadas no cambia la velocidad de golpe */
+   for(const p of pistas){const c=p.c,bu=D.ind.a[p.n]?.bucle??PASO.test(p.n),f=bu?((p.t*c.fps)%c.n+c.n)%c.n:Math.min(c.n-1,Math.max(0,p.t*c.fps)),i=Math.floor(f)%c.n,j=bu?(i+1)%c.n:Math.min(c.n-1,i+1),u=f-Math.floor(f),L=nh*12,W_=p.k/s,m=c.M;
+    if(u<1e-4||c.n<2){const a=i*L;for(let n=0;n<L;n++)Mz[n]+=W_*m[a+n];continue}
+    const p_=bu?(i-1+c.n)%c.n:Math.max(0,i-1),h_=bu?(i+2)%c.n:Math.min(c.n-1,i+2),u2=u*u,u3=u2*u,k0=.5*(-u+2*u2-u3),k1=.5*(2-5*u2+3*u3),k2=.5*(u+4*u2-3*u3),k3=.5*(u3-u2),K0=p_===i?0:k0,K3=h_===j?0:k3,K1=k1+(p_===i?2*k0:0)-(h_===j?k3:0),K2=k2-(p_===i?k0:0)+(h_===j?2*k3:0),W0=W_*K0,W1=W_*K1,W2=W_*K2,W3=W_*K3,o0=p_*L,o1=i*L,o2=j*L,o3=h_*L;
+    for(let n=0;n<L;n++)Mz[n]+=W0*m[o0+n]+W1*m[o1+n]+W2*m[o2+n]+W3*m[o3+n]}
    o.position.set(x,y,z);o.rotation.y=g;remata(dt,clip,v,x,z)},
   /** sitio de un hueso en el mundo (o de un punto en reposo pegado a él) */
   donde(h,p,s=new T.Vector3()){const i=D.hueso(h)*12,q=p||D.ind.junta[D.hueso(h)];return s.set(Mz[i]*q[0]+Mz[i+1]*q[1]+Mz[i+2]*q[2]+Mz[i+3],Mz[i+4]*q[0]+Mz[i+5]*q[1]+Mz[i+6]*q[2]+Mz[i+7],Mz[i+8]*q[0]+Mz[i+9]*q[1]+Mz[i+10]*q[2]+Mz[i+11]).applyMatrix4(o.matrixWorld)},

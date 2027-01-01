@@ -26,6 +26,116 @@ export async function agarre({M,b,s,cu,cam,lee,agua=null,sangre=null,so=null,dic
  const brazos=dt=>{const C=c.E.C,P=c.L,K=x=>1-exp(-dt*x);let ha=0;for(const l of['L','R']){const B=br[l];B.w+=(B.k-B.w)*K(B.k>B.w?9:6);if(B.w<.01||!B.p){B.m=B.cs=null;continue}ha=1;const Y=[0,sin(c.g/2),0,cos(c.g/2)],q=[0,0,0,1],r=[0,0,0];qmul(q,0,Y,0,P,0);qinv(q,0,q,0);const hx=jt(0),de=(v,d)=>{qrot(r,0,q,0,v[0]-(d?0:hx[0]),v[1]-(d?0:hx[1]),v[2]-(d?0:hx[2]));return[...r]};
    const p=de(B.p),n=de(B.n,1);let d=de(B.d,1);const e=d[0]*n[0]+d[1]*n[1]+d[2]*n[2];d=N(d.map((v,i)=>v-n[i]*e));const m=p.map((v,i)=>v-d[i]*.088+n[i]*.028),pal=n.map(v=>-v),f=B.m?K(B.q*1.6):1;B.m=B.m?B.m.map((v,i)=>v+(m[i]-v)*f):m;B.fd=B.m&&B.fd?B.fd.map((v,i)=>v+(d[i]-v)*f):d;B.pa=B.pa?B.pa.map((v,i)=>v+(pal[i]-v)*f):pal;B.cs=B.cs?B.cs.map((v,i)=>v+(B.c[i]-v)*K(9)):[...B.c];const sg=l==='L'?1:-1,ej=t=>[t[0]*sg,t[1],t[2]],o=alcanza(C,P,l,{m:[B.m[0]*sg,B.m[1]+C[1],B.m[2]+C[2]],codo:B.cs,fd:ej(N(B.fd)),pal:ej(N(B.pa))}),w=B.w*B.w*(3-2*B.w);['upperarm01.','lowerarm01.','wrist.'].forEach((x,i)=>{const j=H[x+l]*4;slerp(P,j,P,j,o[i],0,w)})}
   if(ha)suelto(c,c.ys)};
+ // En el primer tirón la costura interior se comprime contra la axila.
+ // Dar holgura a las mangas de esta túnica, en reposo, una vez por agarre.
+ // No se tocan los pesos, la piel ni la ropa de otros personajes.
+ let manga=null;
+ const mangas=abre=>{
+  if(!abre){
+   if(manga){
+    manga.p.array.set(manga.base);manga.p.needsUpdate=true;manga=null;
+   }
+   return;
+  }
+  if(manga||!cu.ropa||cu.lleva?.coraza)return;
+  const p=cu.ropa.geometry.attributes.position,C=c.E.C;
+  manga={p,base:p.array.slice(),cambios:[],peso:0};
+  const punto=n=>new T.Vector3().fromArray(C,3*H[n]);
+  const v=new T.Vector3(),r=new T.Vector3();
+  for(const l of ['L','R']){
+   const h=punto('upperarm01.'+l),e=punto('lowerarm01.'+l).sub(h).normalize();
+   for(let i=0;i<p.count;i++){
+    v.fromArray(manga.base,i*3);
+    r.copy(v).sub(h);
+    const t=r.dot(e);
+    if(t<=-.01||t>=.21)continue;
+    r.addScaledVector(e,-t);
+    const radio=r.length();
+    if(radio>=.16)continue;
+    const interior=ss(.025,-.013,Math.sign(h.x)*r.x);
+    // Mantener el alivio sólo donde roza el pliegue interior.
+    // La boca de la manga vuelve a ajustarse al brazo.
+    const pliegue=ss(.005,.061,t)*ss(.136,.082,t)*interior*ss(.15,.114,radio);
+    const perfil=(.26+.74*interior)*ss(-.01,.07,t)*ss(.21,.15,t)*ss(.16,.11,radio);
+    const ancho=.043*perfil;
+    const ajuste=(.032*pliegue-.023*perfil)/max(.001,radio);
+    if(ajuste)manga.cambios.push([i*3,r.x*ajuste,r.y*ajuste,r.z*ajuste]);
+    v.addScaledVector(r,ancho/max(.001,radio)).toArray(p.array,i*3);
+   }
+  }
+  p.needsUpdate=true;
+ };
+ // Tras la mordida se sigue la toma de caída. Resolvemos los apoyos sobre
+ // el esqueleto ya inclinado por la pendiente y desplazado por la mandíbula.
+ const apoyos=dt=>{
+  const cae=est==='cae',t=cae?te:te+1.15,sube=ss(.28,.83,t),peso=ss(0,.365,t);
+  const eje=N(R(jt(H.neck01),jt(0))),izq=N(R(jt(H['upperarm01.L']),jt(H['upperarm01.R']))),pecho=N(X_(izq,eje));
+  const Y=[0,sin(c.g/2),0,cos(c.g/2)],inversa=[0,0,0,1],C=c.E.C;
+  qmul(inversa,0,Y,0,c.L,0);qinv(inversa,0,inversa,0);
+  for(const l of ['L','R']){
+   const sg=l==='L'?1:-1,h=jt(H['upperarm01.'+l]),fuera=izq.map(v=>v*sg);
+   const local=v=>{const a=[];qrot(a,0,inversa,0,...v);a[0]*=sg;return a};
+   const mezcla=(a,b,d)=>fuera.map((v,i)=>v*a+eje[i]*b+pecho[i]*d);
+   // Las dos palmas frenan la caída. Luego se alternan al buscar agarre.
+   // Una palma carga durante la pausa entre tirones de la mandíbula (0,72 s).
+   // Guarda la posición en el mundo y también el rumbo de los dedos.
+   const reloj=(cae?te-1.15:te),q=(reloj+(sg>0?1.44:.72)+.29-.125*ss(.60,.95,reloj))%1.44;
+   const intento=ss(.74,1.03,t),tiron=ss(.88,1.36,t);
+   const alza=tiron*ss(.36,.60,q)*ss(1.32,.80,q);
+   const paso=tiron*sin((q-.40)*2*PI/1.44);
+   const cerca=ss(1.82,2.18,t)*(ss(.71,.27,q)+ss(1,1.42,q));
+   const d=mezcla(.21+.17*ss(.55,.86,t)-.056*cerca,-.44+.48*sube+.13*paso,.065);
+   const m=h.map((v,i)=>v+d[i]);
+   m[1]=max(al(m[0],m[2])+.052-.015*intento+.135*alza,h[1]-.49);
+   const rumbo=N(mezcla(.75,.7*sube,-.15));
+   let pesoMano=0;
+   if(q>.46||!intento)br[l].ancla=null;
+   else{
+    const B=br[l].ancla??={p:m.slice(),fd:rumbo.slice()};
+    const r=hypot(...R(B.p,h));
+    pesoMano=ss(.45,.295,q)*ss(.61,.575,r);
+    for(let i=0;i<3;i++){
+     m[i]=lp(m[i],B.p[i],pesoMano);
+     rumbo[i]=lp(rumbo[i],B.fd[i],pesoMano);
+    }
+   }
+   // El codo cede con el peso. Acotar la velocidad al flexionarlo impide
+   // que se desbloquee de golpe cuando la palma entra en alcance.
+   const u=H['upperarm01.'+l],v=H['lowerarm01.'+l],w=H['wrist.'+l];
+   const a=hypot(...R(jt(v),h)),b=hypot(...R(jt(w),jt(v))),D=hypot(...R(m,h));
+   const angulo=Math.acos(cl((D*D-a*a-b*b)/(2*a*b),-1,1));
+   const f=br[l].flex??2.12;
+   const limite=dt*(5.4+.95*pesoMano);
+   const flex=br[l].flex=cl(max(.35,angulo),max(0,f-limite),min(PI,f+limite));
+   const dist=sqrt(a*a+b*b+2*a*b*cos(flex));
+   const objetivo=m.map((x,i)=>h[i]+(x-h[i])*dist/max(.001,D));
+   // Si cede el anclaje, nunca prolongar el antebrazo bajo el plano de arena.
+   if(intento>0)objetivo[1]=max(objetivo[1],al(objetivo[0],objetivo[2])+.034);
+   const destino=local(R(objetivo,jt(0)));destino[1]+=C[1];
+   const cod=local(mezcla(.8,-1,.23+.46*intento));
+   const fd=local(rumbo);
+   const o=alcanza(C,c.L,l,{m:destino,codo:cod,fd,pal:local([0,-1,0])});
+   for(const [i,n] of ['upperarm01.','lowerarm01.','wrist.'].entries()){
+    const j=H[n+l]*4;slerp(c.L,j,La,j,o[i],0,peso);
+    if(i===1&&t<.55){
+     // La torsión de la palma no debe frenar la extensión del codo.
+     const segmento=(i,k)=>N([0,1,2].map(n=>C[3*k+n]-C[3*i+n]));
+     const eje=segmento(u,v),ante=segmento(v,w),dir=[];
+     qrot(dir,0,c.L,j,...ante);
+     const coseno=cl(dir.reduce((s,x,k)=>s+x*eje[k],0),-1,1);
+     const plano=N(dir.map((x,k)=>x-eje[k]*coseno));
+     const meta=eje.map((x,k)=>x*cos(flex)+plano[k]*sin(flex));
+     qmul(c.L,j,qde(dir,meta),0,c.L,j);
+     qnor(c.L,j);
+    }
+   }
+   dedo(l,.15+.56*pesoMano+.12*(tiron-alza),.2+.45*alza);
+  }
+  suelto(c,c.ys);
+  const libre=lado==='L'?'R':'L',a=H['upperleg01.'+libre],p=H['foot.'+libre],pie=jt(p);
+  const falta=al(pie[0],pie[2])+.058-pie[1];
+  if(falta>0){const v=R(pie,jt(a));gira(a,v,[v[0],v[1]+falta,v[2]]);suelto(c,c.ys)}
+ };
  const dob=(n,x,y,z)=>{const l=hypot(x,y,z);if(l<1e-4)return;const f=sin(l/2)/l,j=H[n]*4;qmul(c.L,j,[x*f,y*f,z*f,cos(l/2)],0,c.L,j)};
  const boca=V(),b1=V(),b2=V(),ojo=V(),mor=V(),muerdeEn=()=>{b.donde('cabeza',[-.034,.605,1.86],b1);b.donde('quijada',[-.034,.565,1.86],b2);return boca.copy(b1).lerp(b2,.5)};
  /** hacia qué lado cae él: siempre el de la cámara, para que no lo tape la bestia */
@@ -36,7 +146,14 @@ export async function agarre({M,b,s,cu,cam,lee,agua=null,sangre=null,so=null,dic
  const dentro=h=>{b.donde('cabeza',[-.034,.600,1.86-h],b1);b.donde('quijada',[-.034,.566,1.86-h],b2);const p=[(b1.x+b2.x)/2,(b1.y+b2.y)/2,(b1.z+b2.z)/2];b.donde('cabeza',[-.034,.600,1.40],b1);b.donde('quijada',[-.034,.566,1.40],b2);return{p,d:N([(b1.x+b2.x)/2-p[0],(b1.y+b2.y)/2-p[1],(b1.z+b2.z)/2-p[2]])}};
  /** viste al soldado con la toma nom en el segundo t; pin = cuánto manda la boca en su pierna; R0 = lo tirante que va */
  let nomA='';const sv={enc:0,abre:0,echa:0,gi:0,cab:0,lad:0,p0:0,p1:0};
- const cuerpo=(dt,nom,t,{R0=.9,echa=0,gi=0,cab=0,lad=0,pata=null,enc=0,abre=0}={})=>{if(nom!==nomA){if(nomA&&mez>.99)guarda(.3);nomA=nom}{const q={enc,abre,echa,gi,cab,lad,p0:pata?pata[0]:0,p1:pata?pata[1]:0};for(const n in sv)sv[n]+=(q[n]-sv[n])*(1-exp(-dt*(n==='echa'?12:9)));({echa,gi,cab,lad}=sv)}muestra(nom,t);mez=min(1,mez+dt/du);const f=ss(0,1,mez);for(let j=0;j<84;j+=4)slerp(c.L,j,La,j,Lp,j,f);c.ox=0;c.oz=0;c.oy=lp(oa[1],op[1],f);c.oy-=.085*ss(.55,.3,c.oy);
+ const cuerpo=(dt,nom,t,{R0=.9,echa=0,gi=0,cab=0,lad=0,pata=null,enc=0,abre=0}={})=>{if(nom!==nomA){if(nomA&&mez>.99)guarda(.3);nomA=nom}{const q={enc,abre,echa,gi,cab,lad,p0:pata?pata[0]:0,p1:pata?pata[1]:0};for(const n in sv)sv[n]+=(q[n]-sv[n])*(1-exp(-dt*(n==='echa'?12:9)));({echa,gi,cab,lad}=sv)}muestra(nom,t);mez=min(1,mez+dt/du);const f=ss(0,1,mez);for(let j=0;j<84;j+=4)slerp(c.L,j,La,j,Lp,j,f);c.ox=0;c.oz=0;c.oy=lp(oa[1],op[1],f);if(nom==='cae'){
+   // El mínimo de la captura está en el suelo. La pelvis tiene grosor.
+   // Amortigua el primer rebote sin aplanar el resto de la toma.
+   const h=c.oy;
+   c.oy=h+.068*ss(.30,.06,h)-.04*ss(.64,.91,te)*(est==='cae'?1:0);
+   if(est==='tira') c.oy=h-.04+.012*sin(2*PI*te/.72);
+   c.oy-=.042*(est==='tira'?1:ss(.66,1.05,te));
+  }else c.oy-=.085*ss(.55,.3,c.oy);
   dob('spine05',echa*.5,gi*.3,lad*.5);dob('spine03',echa*.5,gi*.4,lad*.5);dob('neck01',cab*.5,gi*.1,0);dob('head',cab*.5,gi*.2,0);
   {const pata=[sv.p0,sv.p1],n=lado==='L'?'R':'L';dob('upperleg01.'+n,-pata[0],0,(lado==='L'?-1:1)*sv.abre);dob('lowerleg01.'+n,pata[1],0,0);if(sv.enc>.01){/* la mordida, ya libre: la encoge */dob('upperleg01.'+lado,-.55*sv.enc,0,0);dob('lowerleg01.'+lado,1.0*sv.enc,0,0)}}
   /* echado, el cuerpo sigue la cuesta; donde cubre, flota */const S=sin(c.g),C=cos(c.g),tu=ss(.75,.35,c.oy),pe=(al(c.x+S*.5,c.z+C*.5)-al(c.x-S*.5,c.z-C*.5))*tu,an=-Math.atan(pe);qmul(c.L,0,[sin(an/2),0,0,cos(an/2)],0,c.L,0);const y=max(al(c.x,c.z),lp(-9,-.40,tu));c.ys=c.y=y;suelto(c,y);if(est==='alza'||su>.0005||su<-.0005){let mi=9;if(est==='alza')for(const l of['L','R']){const F=jt(H['foot.'+l]);/* el tobillo, plantado, va a 8 cm; en cuclillas, con el talón alto, a 10 */mi=min(mi,F[1]-al(F[0],F[2])-lp(.105,.078,ss(1.9,2.6,te)))}su+=((est==='alza'?cl(mi,-.2,.25)*ss(.7,1.25,te):0)-su)*(1-exp(-dt*14));c.ys=c.y=y-su;suelto(c,y-su)}
@@ -46,7 +163,19 @@ export async function agarre({M,b,s,cu,cam,lee,agua=null,sangre=null,so=null,dic
    if(al_){/* el muslo no estira más de lo que da */const hx=A0[0]+wx*w,hz=A0[2]+wz*w,dx=K1[0]-hx,dz=K1[2]-hz,D=hypot(dx,dz),hr=ca/rr,X=(D>hr*1.0?D-hr:min(0,D-hr*.86))*ss(.45,1,pin);if(X&&D>1e-4){c.x+=dx/D*X;c.z+=dz/D*X}}
    const A=jt(a),B=jt(d),F=jt(p),me=[0,1,2].map(i=>lp(F[i],E1[i],pin)),ro=[0,1,2].map(i=>lp(B[i],K1[i],pin)),kd=N(R(ro,A)),K=A.map((v,i)=>v+kd[i]*l1);
    gira(a,R(B,A),R(K,A));suelto(c,y);gira(d,R(jt(p),jt(d)),R(me,jt(d)));suelto(c,y);{/* el pie asoma por el otro lado, estirado de dolor */const v=[0,0,0];qrot(v,0,c.G,p*4,0,-.075,.165);const w=N([0,1,2].map(i=>N(v)[i]+D_[i]*.75*pin));gira(p,v,w);suelto(c,y)}}
-  brazos(dt);s.x=c.x;s.z=c.z;s.g=c.g;s.y=c.ys;s.v=0;c.vx=c.vz=0;c.sx=c.x;c.sz=c.z;c.sg=c.g;c.sinEscudo=true;if(c.vie)c.vie=[c.vie[0]*.3,c.vie[1]*.3];{/* el reloj de los dedos lo lleva el andar; aquí, nosotros */const m=c.mano;if(m?.t!==undefined){m.t+=dt;m.ocupa=1;m.gesto=null;m.anda=m.corre=m.esp=0;for(const l of['L','R'])Object.assign(m[l],{puno:0,abre:0,agarra:0,apoya:0,fija:1})}}s.tela?.paso(dt,c);cu.viste(c,s.tela)};
+  mangas(nom==='cae');
+  if(manga){
+   const w=est==='cae'?ss(.60,.80,te):1;
+   if(w!==manga.peso){
+    const a=manga.p.array;
+    for(const [i,x,y,z] of manga.cambios){
+     const delta=w-manga.peso;
+     a[i]+=delta*x;a[i+1]+=delta*y;a[i+2]+=delta*z;
+    }
+    manga.peso=w;manga.p.needsUpdate=true;
+   }
+  }
+  if(nom==='cae')apoyos(dt);else brazos(dt);s.x=c.x;s.z=c.z;s.g=c.g;s.y=c.ys;s.v=0;c.vx=c.vz=0;c.sx=c.x;c.sz=c.z;c.sg=c.g;c.sinEscudo=true;if(c.vie)c.vie=[c.vie[0]*.3,c.vie[1]*.3];{/* el reloj de los dedos lo lleva el andar; aquí, nosotros */const m=c.mano;if(m?.t!==undefined){m.t+=dt;m.ocupa=1;m.gesto=null;m.anda=m.corre=m.esp=0;for(const l of['L','R'])Object.assign(m[l],{puno:0,abre:0,agarra:0,apoya:0,fija:1})}}s.tela?.paso(dt,c);cu.viste(c,s.tela)};
  const dedo=(l,a,o)=>{const m=cu.mano=cu.mano||{};(m[l]??={}).agarra=a;m[l].abierta=o};
  // ---- el cuchillo: hoja de hierro y mango de hueso, cogido hacia abajo ----
  const cuc=new T.Group();{const h=new T.Shape();h.moveTo(-.013,0);h.lineTo(.013,0);h.quadraticCurveTo(.017,.12,0,.215);h.quadraticCurveTo(-.010,.12,-.013,0);const gh=new T.ExtrudeGeometry(h,{depth:.0025,bevelEnabled:true,bevelThickness:.002,bevelSize:.003,bevelSegments:1,curveSegments:6});gh.translate(0,.055,-.00125);const me=(g,c_,r,m)=>{const o=new T.Mesh(g,M.prep(new T.MeshStandardMaterial({color:c_,roughness:r,metalness:m}),'cuchillo'+c_));o.castShadow=true;cuc.add(o)};me(gh,'#a9adb0',.34,.9);cuc.children[0].material=cuc.children[0].material.clone();const gm=new T.CapsuleGeometry(.013,.085,4,10);gm.scale(1.05,1,.8);me(gm,'#cdbb95',.6,0);const gv=new T.CylinderGeometry(.018,.018,.010,10);gv.translate(0,.052,0);me(gv,'#7a5a32',.45,.7)}cuc.visible=false;M.e.add(cuc);
@@ -74,9 +203,9 @@ export async function agarre({M,b,s,cu,cam,lee,agua=null,sangre=null,so=null,dic
   if(vk>0&&vieja){const w=vk*vk*(3-2*vk);for(let i=0;i<vieja.length;i++)Mz[i]+=(vieja[i]-Mz[i])*w}};
  const pasa=(e)=>{est=e;te=0},K_=(n,t=null,fu=.2)=>{k.clip=n;k.t=t;k.fu=fu},corta=()=>{b.pistas.length=0;b.clip=null};
  const suena=(n,o={})=>so?.pon?.(n,{x:k.x,y:0,z:k.z,...o});
- const pon=(x,z)=>{const[a,d]=nm(x,z),m=mar(x,z);k.x=x+a*(6.6-m);k.z=z+d*(6.6-m);k.g=atan2(-a,-d);k.v=0;k.hun=0;pasa('ronda');cal=0;pin=pr=u=0;corta();K_('flota');her=0;llag=her2=0;HE.p.value=0;veces=0;vis=0;le=0;tinta=0};
+ const pon=(x,z)=>{mangas(false);const[a,d]=nm(x,z),m=mar(x,z);k.x=x+a*(6.6-m);k.z=z+d*(6.6-m);k.g=atan2(-a,-d);k.v=0;k.hun=0;pasa('ronda');cal=0;pin=pr=u=0;corta();K_('flota');her=0;llag=her2=0;HE.p.value=0;veces=0;vis=0;le=0;tinta=0};
  /** el corte, en el mundo */const herO=q=>b1.copy(q>1?ojo:b.donde('cabeza',[OJ_[0].x,OJ_[0].y+.01,OJ_[0].z],b1));
- const coge=()=>{nomA='cae';/* cerró: la pierna de fuera, y él cae de espaldas con el cuerpo cruzado */const[ax,az_]=[s.x-k.x,s.z-k.z],a=ax*cos(k.g)-az_*sin(k.g);lado=deLado()>0?'R':'L';fi=fv=(lado==='R'?1:-1)*1.02;guarda(.14);c.ges=null;pasa('cae');veces++;ciclo=0;mal=0;gol=null;pr=.01;pin=.001;atr=0;hondo=0;corta();K_('prende',null,.07);temb=1;yaw0=cam.yaw;muerdeEn();agua?.rompe(boca.x,boca.z,{y:max(0,al(boca.x,boca.z)),fuerza:.9,ancho:.3,largo:.4,giro:k.g,n:420,bruma:.2});man.echa(boca.x,boca.z,.9,.45);suena('quijadas');suena('golpemar',{vol:.9});suena('dolor',{vol:1.1})};
+ const coge=()=>{nomA='cae';/* cerró: la pierna de fuera, y él cae de espaldas con el cuerpo cruzado */const[ax,az_]=[s.x-k.x,s.z-k.z],a=ax*cos(k.g)-az_*sin(k.g);lado=deLado()>0?'R':'L';fi=fv=(lado==='R'?1:-1)*1.02;guarda(.44);br.L.flex=br.R.flex=null;br.L.ancla=br.R.ancla=null;c.ges=null;pasa('cae');veces++;ciclo=0;mal=0;gol=null;pr=.01;pin=.001;atr=0;hondo=0;corta();K_('prende',null,.07);temb=1;yaw0=cam.yaw;muerdeEn();agua?.rompe(boca.x,boca.z,{y:max(0,al(boca.x,boca.z)),fuerza:.9,ancho:.3,largo:.4,giro:k.g,n:420,bruma:.2});man.echa(boca.x,boca.z,.9,.45);suena('quijadas');suena('golpemar',{vol:.9});suena('dolor',{vol:1.1})};
  const api={k,get est(){return est},get momento(){return mom},get cogido(){return/^(cae|tira|zarandea|aguanta|clava|recibe|gira)$/.test(est)},get golpes(){return mal},get ciclo(){return ciclo},get suelto_(){return/^(abre|recula|alza)$/.test(est)},pon,cuc,man,
   /** la cuchillada: solo entra en su momento. Antes de tiempo, resbala en las escamas */
   clava(){if(est!=='aguanta'||gol)return false;gol={bien:te>.42,t:0};pasa('clava');return true},
@@ -114,17 +243,33 @@ export async function agarre({M,b,s,cu,cam,lee,agua=null,sangre=null,so=null,dic
    // ================= el soldado =================
    u+=(uq-u)*(1-exp(-dt*(est==='clava'?9:est==='aguanta'?4.2:est==='recibe'||est==='tira'?4:6)));const S=sin(c.g),C=cos(c.g),W=(a,y,d)=>{const h=jt(0);return[h[0]+C*a+S*d,h[1]+y,h[2]-S*a+C*d]},iz=[C,0,-S],de=[-C,0,S],fr=[S,0,C],ar=[0,1,0],mz=(...L)=>N([0,1,2].map(i=>L.reduce((t,[v,f])=>t+v[i]*f,0)));
    let nom='levanta',t=lp(.10,1.20,u),o={R0:est==='tira'||est==='zarandea'?.97:/^(aguanta|clava|recibe)$/.test(est)?(mal?.88:.94):.92};
-   if(est==='cae'){nom='cae';t=.22+te*1.35;o.R0=lp(.80,.97,ss(.3,1.1,te));if(t>1.75)t=1.75}
+   if(est==='cae'){nom='cae';t=.14+te*.72+.72*max(0,te-.7);o.R0=lp(.80,.97,ss(.3,1.1,te));if(t>1.75)t=1.75}
+   if(est==='tira'&&!ciclo){nom='cae';t=min(1.61,1.292+te*.75)}
    if(est==='alza'){t=.75+te}
-   if(est==='cae'&&te>.5){/* en cuanto toca el suelo pelea: una mano a la arena, la otra al muslo */const f_=ss(.5,.8,te);o.echa=.30*f_*(.6+.4*sin(te*13));o.cab=.35*f_;o.gi=.2*sin(te*9)*f_;o.pata=[.3+.3*max(0,sin(te*8)),.5]}
+   if(nom==='cae'){
+    // El esfuerzo nace en la pierna libre, le siguen pecho y barbilla.
+    // Las pinzas y la pierna atrapada siguen gobernadas por la mandíbula.
+    const reloj=est==='cae'?te-1.15:te,w=2*PI*reloj/.72;
+    const carga=ss(-.50,-.14,reloj),ladoLibre=lado==='R'?1:-1;
+    const recoge=.5+.5*cos(w+.95);
+    o.pata=[carga*(.19+1.13*recoge),carga*(.34+1.43*recoge)];
+    o.abre=.10*carga;
+    o.gi=ladoLibre*.52*carga*cos(w*.5+.55);
+    o.echa=carga*(.16+.145*cos(w+.22));
+    o.cab=carga*(.39+.18*cos(w-.42));
+    o.lad=.09*carga*sin(w*.5);
+   }
    // la izquierda araña la arena; la derecha busca el cuchillo, lo levanta y lo clava
    const tierra=(p)=>[p[0],max(al(p[0],p[2])+.02,-.5),p[2]];
-   if(est==='tira'){/* clava los dedos, la arena se va, los vuelve a clavar */const q=(te%.85)/.85;if(!k.ga||q<k.gq){const g=W(.55,0,-.52);k.ga=tierra(g)}k.gq=q;const al_=q>.8?.16*sin((q-.8)/.2*PI):0;mano('L',[k.ga[0],k.ga[1]+al_,k.ga[2]],ar,mz([fr,-1],[iz,.35]),{cod:[.8,.5,-.4],prisa:6});dedo('L',.55,.2);o.gi=.35;o.cab=.25}
+   if(est==='tira'&&ciclo){/* clava los dedos, la arena se va, los vuelve a clavar */const q=(te%.85)/.85;if(!k.ga||q<k.gq){const g=W(.55,0,-.52);k.ga=tierra(g)}k.gq=q;const al_=q>.8?.16*sin((q-.8)/.2*PI):0;mano('L',[k.ga[0],k.ga[1]+al_,k.ga[2]],ar,mz([fr,-1],[iz,.35]),{cod:[.8,.5,-.4],prisa:6});dedo('L',.55,.2);o.gi=.35;o.cab=.25}
    else k.ga=null;
    if(est==='zarandea'){suelta('L');{const f=(te+(ciclo?.286:0))*2*PI*1.75,a_=(ciclo?.8:1)*(1-ss(.95,1.35,te));o.lad=.46*a_*sin(f-1.0);o.gi=.42*a_*sin(f-.5);o.cab=.40*a_*sin(f-1.9)+.08;o.echa=.16*a_*sin(f*2-.8)}{/* el brazo, a manotazos con el agua: sale despedido con cada tirón */const f=(te+(ciclo?.286:0))*2*PI*1.75-1.3,g=sin(f);mano('L',W(.40+.16*g,.06+.34*max(0,cos(f)),-.22+.34*g),ar,mz([iz,1],[ar,.5+.5*g]),{prisa:14,cod:[.7,.3,-.5]});dedo('L',.12,.7)}}
-   if(est==='cae'&&te>.55){const a=jt(H['upperleg01.'+lado]),d=jt(H['lowerleg01.'+lado]);mano('R',[0,1,2].map(i=>lp(a[i],d[i],.7)+(i===1?.085:0)),ar,mz([fr,1],[iz,.5]),{cod:[.9,-.1,-.4],prisa:7});dedo('R',.55,0);mano('L',tierra(W(.52,0,-.42)),ar,mz([fr,-1],[iz,.35]),{cod:[.8,.5,-.4],prisa:7})}
-   if(/^(tira|zarandea)$/.test(est)){if(ciclo||est==='zarandea'){/* la mano al cinto */if(vis){const h=jt(H['upperarm01.R']);mano('R',[h[0]+de[0]*.10+S*.20,h[1]+.20+.03*sin(te*9),h[2]+de[2]*.10+C*.20],de,mz([fr,.5],[ar,.8]),{cod:[1,-.4,-.3],prisa:7})}else mano('R',W(-.20,.03,.05),de,mz([fr,.7],[iz,.3]),{cod:[.9,-.3,-.7]});dedo('R',.9,0);if(est==='zarandea'&&te>.75)vis=1}else{const q=((te+.42)%.85)/.85;if(!k.gb||q<k.gp)k.gb=tierra(W(-.52,0,-.46));k.gp=q;mano('R',[k.gb[0],k.gb[1]+(q>.8?.16*sin((q-.8)/.2*PI):0),k.gb[2]],ar,mz([fr,-1],[de,.35]),{cod:[.8,.5,-.4],prisa:6});dedo('R',.55,.2)}
-    /* con la otra pierna, patadas al morro */const q=(te*1.15)%1,re=ss(0,.45,q)*(1-ss(.55,.68,q));o.pata=[.35+.55*re,.15+1.0*re];o.abre=.42;if(est==='tira'){o.echa=.24-.34*(k.ti||0);o.cab=.34-.45*(k.ti||0);o.gi+=.22*sin(te*4.36);o.lad=.16*sin(te*4.36+1)}}
+   if(/^(tira|zarandea)$/.test(est)){if(ciclo||est==='zarandea'){/* la mano al cinto */if(vis){const h=jt(H['upperarm01.R']);mano('R',[h[0]+de[0]*.10+S*.20,h[1]+.20+.03*sin(te*9),h[2]+de[2]*.10+C*.20],de,mz([fr,.5],[ar,.8]),{cod:[1,-.4,-.3],prisa:7})}else mano('R',W(-.20,.03,.05),de,mz([fr,.7],[iz,.3]),{cod:[.9,-.3,-.7]});dedo('R',.9,0);if(est==='zarandea'&&te>.75)vis=1}
+    if(nom!=='cae'){
+     const q=(te*1.15)%1,re=ss(0,.45,q)*(1-ss(.55,.68,q));
+     o.pata=[.35+.55*re,.15+1.0*re];o.abre=.42;
+     if(est==='tira'){o.echa=.24-.34*(k.ti||0);o.cab=.34-.45*(k.ti||0);o.gi+=.22*sin(te*4.36);o.lad=.16*sin(te*4.36+1)}
+    }}
    if(est==='aguanta'||est==='clava'||est==='recibe'){vis=1;dedo('R',1,0);const E=mal?ojo:mor,sh=jt(H['upperarm01.R']),ap=ss(.05,.5,est==='aguanta'?te:1);
      if(est==='clava'){const q=ss(0,.12,gol?gol.t:1),D=gol&&!gol.bien?.10:0,h=[E.x-S*.02+iz[0]*D,E.y+.20-.165*q+D*.4,E.z-C*.02+iz[2]*D].map((v,i)=>lp((k.rh||[E.x,E.y+.5,E.z])[i],v,q));mano('R',h,de,mz([fr,1],[ar,.10]),{prisa:24,cod:[.9,-.1,-.5]});o.echa=.34*q;o.cab=.12}
      else if(est==='recibe'){mano('R',W(-.34,.56,.18),de,mz([fr,1],[ar,.5]),{prisa:5,cod:[1,-.2,-.35]});o.echa=.05}

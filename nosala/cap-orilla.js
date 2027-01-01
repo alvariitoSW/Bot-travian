@@ -10,17 +10,17 @@ export async function orilla(X){const{M,E,so,lee,T:T_,op={}}=X,A=M.CALA,v=E.vuel
  const falta=k=>!B.hay(k)&&!B.hay('haz')&&!B.hay('balsa')?C.cerca(q=>q===k):null,G=guia(M,so,{cam:C.cam,meta:()=>!E.bebio?A.cuenco:!E.comio?(B.lista.some(q=>COSAS[q.k]?.come)?null:C.cerca(k=>COSAS[k]?.come)||[A.charca.x,A.charca.z]):C.fuego.est==='nada'&&(falta('rama')||falta('yesca'))||A.salida});
  // lo que se explica: cuando hace falta y mientras la hace. Detrás del texto, hasta cuándo es verdad (si no se dice, mientras se siga pidiendo) y cuándo está ya sabido (pistas.js)
  const pistas=()=>{const d=C.delante()?.k,f=C.fuego;
-  if(C.manta.abierta){const q=C.manta.pista?.();/* [obra] */if(q)p('m_'+q[0],q[1],q[2]);else if(C.manta.est==='puesta'&&!C.manta.trabaja())B.lista.length?p('junta','Toca una cosa y luego otra: las coge para trabajarlas.','Pulsa una cosa y luego otra: las coge para trabajarlas.',null,()=>C.manta.trabaja()):p('vacia','No llevas nada. Toca fuera para cerrar.','No llevas nada. B: cerrar.');return}
+  if(C.manta.abierta){const q=C.manta.pista?.();/* [obra] */if(q)p('m_'+q[0],q[1],q[2]);else if(C.manta.est==='puesta'&&!C.manta.trabaja())B.lista.length?p('junta','Toca dos objetos para combinarlos.','Pulsa una cosa y luego otra: las coge para trabajarlas.',null,()=>C.manta.trabaja()):p('vacia','No llevas nada. Toca fuera para cerrar.','No llevas nada. B: cerrar.');return}
   if(C.pesca?.activa){X.aprende?.('o_poza');p('pesca','Quieto: deja que se acerquen. Toca un pez para golpear.','Quieto: deja que se acerquen. Apunta y pulsa.');return}
   {const q=F.pista();if(q&&p(...q))return;if(F.ocupado)return}if(F.H.cl==='lanza'&&s.v>.5&&p('tira','Mantén para apuntar. Suelta y la tiras.','Mantén el botón derecho para apuntar. Suelta y la tiras.',()=>F.H.cl==='lanza'))return;// [obra]
-  if(f.est==='chispa'){p('chispa','Mantén y suelta para sacar chispa. Espera a que pare el viento.','Mantén el botón derecho y suelta para sacar chispa. Espera a que pare el viento.',null,()=>f.encendido);return}
+  if(f.est==='chispa'){p('chispa','Espera a que amaine. Mantén y suelta para sacar chispa.','Mantén el botón derecho y suelta para sacar chispa. Espera a que pare el viento.',null,()=>f.encendido);return}
   if(!v&&!otra&&t>.4&&p('anda','Pulgar izquierdo, andar. Derecho, mirar.','W A S D, andar. Ratón, mirar.',()=>true,()=>an>1.5&&mi))return;
   if(!v&&t>8&&!E.bebio&&p('sed','Tienes la boca seca. Así no corres.',undefined,()=>!E.bebio,()=>E.bebio))return;
   if(t>13&&s.v>.6&&p('corre','Pulgar más lejos: correr. A fondo: esprintar.','Mayúsculas: correr. Espacio al andar: esprintar.',()=>s.v>.3,()=>s.v>2.6))return;
   /* a quien no para, no a quien ya se ha parado */if(t>22&&s.v>.6&&B.lista.length<2&&d!=='coge'&&p('mira_','Párate un momento: lo que sirve, brilla.',undefined,()=>s.v>.2&&B.lista.length<2))return;
   if(B.hay('balsa')&&p('balsa','Con este mar, no. Al amanecer.'))return;
   if(d==='coge'&&p('coge','Toca lo que brilla.','E: coger lo que brilla.'))return;
-  if(B.lista.length>0&&!C.cogiendo&&d!=='coge'&&p('capa','Lo que coges va a tu capa. Ábrela con el dibujo del hatillo, o tocándote a ti.','Lo que coges va a tu capa. B: abrirla.',()=>!C.cogiendo,()=>C.manta.abierta))return;
+  if(B.lista.length>0&&!C.cogiendo&&d!=='coge'&&p('capa','Tus cosas van en la capa. Toca el hatillo o tu personaje para abrirla.','Lo que coges va a tu capa. B: abrirla.',()=>!C.cogiendo,()=>C.manta.abierta))return;
   if(B.hay('haz')&&f.est==='nada'&&p('fuego','Ya tienes leña. Busca el corro de piedras.',undefined,()=>B.hay('haz'),()=>f.est!=='nada'))return;
   if(d==='bebe'&&p('bebe','Agua dulce. Toca para beber.','Agua dulce. E: beber.'))return;
   if(d==='pesca'&&p('poza','Hay peces. Toca el agua.','Hay peces. E: pescar.'))return;
