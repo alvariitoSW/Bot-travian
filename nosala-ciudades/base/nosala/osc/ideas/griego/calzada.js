@@ -216,7 +216,9 @@ const emiteLosa = (G, A, ST, V, opt) => {
   for (let i = 0; i < n; i++) {
     const [u, t] = V[i];
     const du = u - cu, dt = t - ct, dist = H(du, dt) || 0.01;
-    const kIn = max(0.35, 1 - bevel / dist);
+    // El desgaste varía incluso entre dos esquinas de una misma piedra.
+    const erosion = .76 + .31 * sin(13*u + 7*t) + .18 * cos(19*t - 3*u);
+    const kIn = max(0.35, 1 - bevel * erosion / dist);
     const bu = lp(cu, u, kIn), bt = lp(ct, t, kIn);
 
     const gb = ground(bu, bt);
@@ -354,9 +356,9 @@ export function construyeCalzada(ST) {
       [uMin,  tLim],
     ];
 
-    // Junta natural: más ceñida en el paso pisado (1,4–3,0 cm), más abierta en bordes (3,0–5,8 cm)
+    // El paso cierra las juntas. Los dos vecinos comparten el desgaste del canto.
     const distCen = abs(p[1]);
-    const hol = lp(0.012, 0.029, ss(0.55, 1.55, distCen)) + rng.az(0, 0.011);
+    const hol = lp(0.008, 0.023, ss(0.45, 1.60, distCen)) + rng.az(0, 0.006);
 
     for (let sj = 0; sj < seeds.length; sj++) {
       if (si === sj) continue;
@@ -367,7 +369,9 @@ export function construyeCalzada(ST) {
       const wBias = (p[2] - q[2]) * 0.12;
       const mx = (p[0] + q[0]) * 0.5 + (du / l) * wBias;
       const mt = (p[1] + q[1]) * 0.5 + (dt / l) * wBias;
-      V = cortaPoli(V, du / l, dt / l, (du * mx + dt * mt) / l - hol);
+      const desgaste = .98 + .38 * sin(mx*4.7 + mt*3.1) + .21 * cos(mt*8.3 - mx);
+      const junta = max(.008, hol * desgaste);
+      V = cortaPoli(V, du / l, dt / l, (du * mx + dt * mt) / l - junta);
       if (V.length < 3) break;
     }
 
@@ -592,14 +596,19 @@ export function construyeCalzada(ST) {
     let u = 57.2;
     while (u < 79.9) {
       if (!enPuerta(u, side, 0.28)) {
-        const nG = 3 + floor(rng.rn() * 3);
+        // Un núcleo alto y fresco se abre en una orla de tallos bajos y secos.
+        const nG = 6 + floor(rng.rn() * 4);
+        const centro = rng.az(2.31, 2.64);
+        const vigor = rng.az(.74, 1.18);
         for (let k = 0; k < nG; k++) {
-          const du = rng.az(-0.48, 0.48);
-          const tt = side * rng.az(2.14, 2.78);
-          ponMata(u + du, tt, rng.az(0.08, 0.16), rng.az(0.24, 0.40), round(rng.az(22, 32)), rng.az(0.24, 0.40));
+          const du = rng.az(-.52, .52), dt = rng.az(-.24, .24);
+          const tt = side * cl(centro + dt, 2.19, 2.76);
+          const centroMata = 1 - ss(.18, .58, H(du, dt));
+          ponMata(u + du, tt, rng.az(.08, .15), vigor * (.22 + .26*centroMata),
+            round(17 + 10*centroMata), .36 - .24*centroMata);
         }
       }
-      u += rng.az(0.75, 1.55);
+      u += rng.az(.86, 1.52);
     }
   }
 
@@ -609,14 +618,14 @@ export function construyeCalzada(ST) {
     while (u < 79.8) {
       if (!enPuerta(u, side, 0.20) && rng.pr(0.76)) {
         const tt = side * (rng.pr(0.68) ? rng.az(2.09, 2.24) : rng.az(1.68, 1.80));
-        ponMata(u + rng.az(-0.18, 0.18), tt, rng.az(0.06, 0.12), rng.az(0.18, 0.30), round(rng.az(16, 24)), rng.az(0.25, 0.42));
+        ponMata(u + rng.az(-0.18, 0.18), tt, rng.az(0.06, 0.12), rng.az(.18, .36), round(rng.az(16, 24)), rng.az(0.25, 0.42));
       }
-      u += rng.az(0.55, 1.15);
+      u += rng.az(.34, .84);
     }
   }
 
   // C) En juntas exteriores entre losas (0.92 < |t| < 1.74): matas bajas y curvas en grietas
-  for (let i = 0; i < 650 && HIERBA_CALLE.length < 235; i++) {
+  for (let i = 0; i < 1250 && HIERBA_CALLE.length < 342; i++) {
     const u = rng.az(57.2, 79.9);
     const side = rng.pr(0.5) ? 1 : -1;
     const t = side * rng.az(0.92, 1.74);
