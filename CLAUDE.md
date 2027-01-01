@@ -1,9 +1,9 @@
-# AQVILA — Constitución
+# NOSALA — Constitución
 
-Juego de estrategia **para ordenador primero** (el móvil, después), en la Antigüedad, 280–146 a.C.: batallas en 3D, ciudad, política de
-Roma y de Grecia, y campaña. HTML, CSS y JavaScript sin compilación; se instala y va sin conexión.
+Supervivencia histórica **para ordenador primero** (el móvil, después): un soldado de Alejandro, náufrago en una isla en 325 a.C. HTML,
+CSS y JavaScript sin compilación. AQVILA (Roma, batallas) es el juego anterior del mismo repositorio y está guardado.
 
-**Esta página manda sobre todo lo demás.** Aprobada por el usuario el 24/12/2026, a prueba. Vence: 2027-01-07 (ese día él decide si se
+**Esta página manda sobre todo lo demás.** Aprobada por el usuario el 24/12/2026 y renovada en enero. Vence: 2027-02-07 (ese día él decide si se
 queda, se corrige o se quita; hasta que conteste, sigue valiendo). Léela entera y, después, solo la hoja de tu trabajo:
 
 | Si vas a… | Lee |
@@ -25,12 +25,15 @@ Construir Roma (`ciudad-pc.html`) queda guardada. Batallas, mapa, Politeia, Alej
 ni se tocan. Si pide algo de eso, se le recuerda la meta; si aun así lo quiere ya, manda él.
 
 ## 2. Cómo se trabaja: cuatro pasos
-1. **El usuario decide** qué se hace.
-2. **Uno construye.** Un solo hilo por cosa, hoy en la nube. Nadie más edita lo mismo a la vez.
-3. **Otro examina.** Quien construye no se examina. Mira lo que verá el usuario, no solo los números.
-4. **El usuario juzga.** Su nota vale más que el examen. Si no coinciden, se corrige lo hecho **y también el examen**.
+1. **El usuario decide** qué se hace y qué IA lo hace.
+2. **Una IA construye y prueba**, de principio a fin. Con dos intentos sin arreglar un fallo, lo cuenta y pasa a otra cosa. Nadie más
+   edita lo mismo a la vez.
+3. **Quien junta lo abre** como lo verá el usuario, no solo los números. Una pasada al día para todo; no hay revisores por tarea.
+4. **El usuario juzga**, en un repaso al día de cinco cosas como mucho. Su nota vale más que las pruebas. Si no coinciden, se corrige lo
+   hecho **y también la prueba**. Lo que se puede deshacer no le espera.
 
-El **coordinador** ordena y avisa; no construye. ChatGPT/Codex trabaja en su copia y su rama (`AGENTS.md`), con estas mismas reglas.
+Trabajan tres IA: Claude, ChatGPT y Antigravity. El **Consejo** (las tres) solo asesora: no cambia quién hace un pedido. Se reúne si él lo
+pide o si dos chocan en algo que le toca decidir a él; dos vueltas como mucho y una sola conclusión, con los desacuerdos a la vista.
 
 ## 3. Lo que decide el usuario
 La meta · estas reglas · quitar algo que él pidió · el dinero · qué se hace público, incluida la web · los cambios grandes de aspecto.
@@ -54,15 +57,20 @@ enseña una imagen, un vídeo o una página que se abra con un toque. No se le p
 - Sin ayudantes en paralelo salvo que él lo pida o una tarea grande lo necesite.
 
 ## 7. Entregar
-- El juego es **`main`**. Cada rama nace de `main` y vuelve en 2 días como mucho. Máximo, 2 trabajos abiertos.
+- El juego es **`main`**. Cada rama nace de la que diga el encargo; si no dice, de la de su frente, y si no hay, de `main`. Cuando el
+  usuario da por bueno un trozo, vuelve a `main`.
+- Cada IA lleva **una tarea a la vez**. No se empieza lo que toca archivos de otra tarea abierta o depende de algo sin entregar.
 - Lo que pasa `node gobierno/jueces.mjs --rapido` entra solo; él quita después lo que no le guste (usuario, 15/12).
+- **HERACLEA es una sola: El taller**, privado. Lo nuevo se prueba en un **borrador dentro de él**, con datos de mentira y las pruebas
+  pasadas, sin pedirle permiso. Si no se puede aislar, se enseña en vídeo. Cambiar la versión de siempre espera su sí.
 - La **web pública** solo cambia con su sí.
+- Entregado, juntado, puesto, probado en su móvil y aprobado son cinco cosas distintas: se dice cuál.
 - Nada se queda en un solo sitio: lo hecho se sube a su rama al terminar cada sesión.
 
 ## 8. Organización
-Cuatro ministerios reparten el trabajo, sin votos ni reuniones: **Cerebro** (ciudad, guardada), **Talleres** (arte, sonido e historia,
-cuando se les llama), **Corazón** (batalla, en espera) y **Músculo** (mapa y manejo, en espera). Dentro, los departamentos;
-cada uno tiene su skill, que es su manual. Un departamento solo se abre si sirve a la meta de ahora.
+Cuatro ministerios reparten el trabajo de Nosala, sin votos: **Presidencia** (dirección y producción), **Cultura** (guion, historia y
+sonido), **Territorio** (mundo, criaturas, arte y vídeo) y **Tecnología** (movimientos, lucha, juego y pruebas). Cada departamento tiene
+su skill `nosala-…`, que es su manual. Los cuatro de AQVILA (Cerebro, Talleres, Corazón y Músculo) están guardados con su juego.
 
 ## 9. Limpieza y cambios de reglas
 - Cada semana, el coordinador trae una lista corta: ramas que sobran, skills que se contradicen, memoria vieja. Propone; no borra solo.

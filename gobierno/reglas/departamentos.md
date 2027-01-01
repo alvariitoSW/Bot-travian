@@ -1,5 +1,8 @@
 # Hoja de los departamentos
 
+El trabajo de ahora es **Nosala**: Presidencia, Cultura, Territorio y Tecnología, con sus skills `nosala-…` (`CLAUDE.md`, punto 8). La tabla
+es la de AQVILA, guardada con su juego.
+
 Manda `CLAUDE.md`. Los ministerios solo reparten el trabajo: sin votos, sin reuniones y sin partes obligatorios. Un departamento se abre
 si sirve a la meta de ahora. Su skill (`.claude/skills/<nombre>/SKILL.md`) dice cómo se hace bien el oficio y qué archivos son suyos.
 
@@ -28,7 +31,7 @@ Para mirar fuera: `radar` (qué hay libre) e `ingenieria-reversa` (cómo lo resu
   `js/game.js`, `js/data.js`, `index.html`…) se tocan avisando antes al coordinador, para que no los toquen dos a la vez.
 - **Antes de empezar**: decir en una línea qué se va a hacer, cómo se sabrá que está hecho y cuánto se piensa gastar.
 - **Prueba propia**: `node gobierno/juez-area.mjs <área> --rapido` mientras se trabaja; antes de unir, `node gobierno/jueces.mjs --rapido`.
-- **Capturas miradas** a 1366×768 por alguien que no lo construyó.
+- **Capturas miradas** a 1366×768 por quien junta.
 - **Cierre**: subir la rama y contar en el hilo, en pocas líneas, qué se ve distinto, qué falta y cuánto se gastó.
 - **Dudas**: lo técnico se decide y se cuenta. Al usuario solo le llega lo del punto 3 de `CLAUDE.md`.
 - **Ideas nuevas**: una línea en el hilo. Esperan si no sirven a la meta.
