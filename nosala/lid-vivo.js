@@ -103,14 +103,15 @@ function enGuardia(){
   paso(dt,W,I,P,aire,giroActor,activo,ataque,D,previsto,v,abierto){
    carga=cl(carga+dt*(activo?5:-9));
    // Al armar el golpe cede enseguida. Nada añadido al contacto.
-   const k=ss(0,1,carga)*(ataque?ss(.10,.28,ataque.golpe-ataque.t):1);
+   const esP=ataque?.que==='punta';
+   const k=ss(0,1,carga)*(ataque?(esP?ss(.26,.46,ataque.golpe-ataque.t):ss(.10,.28,ataque.golpe-ataque.t)):1);
    const iz=cl(P.L.y/.085),de=cl(P.R.y/.085),paso=iz-de;
    sigue(giro,paso-1.2*giroActor,dt);
    sigue(alto,.72*aire+.76*(iz+de),dt);
    const peso=1-exp(-dt/.145);
    bronce+=(alto[1]-bronce)*peso;
    lado+=(giro[1]-lado)*peso;
-   const aviso=ataque?ss(.025,.16,ataque.t)*ss(.17,.34,ataque.golpe-ataque.t):0
+   const aviso=ataque&&!esP?ss(.025,.16,ataque.t)*ss(.17,.34,ataque.golpe-ataque.t):0
    const balance=va(apoyo,traslado(D,previsto,v),29,dt)*(1-ss(1.25,2.7,v))
    encuadra(W,I,max(k,abierto),aviso)
    if(!k)return;
