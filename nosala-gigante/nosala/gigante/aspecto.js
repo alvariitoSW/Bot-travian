@@ -3,7 +3,7 @@
 // La luz horneada trae dos soles (mañana y ocaso; la luna sale por donde se pone el sol). Las horas buenas son 'manana', 'ocaso' y 'noche'; aquí se añaden las dos que la isla no tenía.
 import * as T from 'three';import {HORAS} from '../aspecto.js';import {cl,ss} from '../terreno.js';import {trozos} from '../pena.js';import {estorbos} from './estorbos.js';
 const {hypot,min,max,floor,abs,round,PI,cos,sin,sqrt}=Math,V=T.Vector3,ASTRO=[-.47,.172,-.86];
-HORAS.ocaso??={...HORAS.tarde,astro:ASTRO};HORAS.noche??={...HORAS.luna,astro:ASTRO};
+HORAS.ocaso??={...HORAS.tarde,astro:ASTRO,cSol:['#ffb25c',3.18],cCie:['#7596c4',.76],cReb:['#c9a072',.26],aA:['#c99c8a',.88],aS:['#ffa04c',1.16],cHz:[1,.60,.26]};HORAS.noche??={...HORAS.luna,astro:ASTRO};
 /** abre el archivo: índice y, por tipo, los puntos entrelazados (20 bytes) y los triángulos. Sin pantalla: vale en Node */
 export async function abre(buf,cede=()=>0){const b=new Uint8Array(buf),L=new DataView(b.buffer,b.byteOffset).getUint32(0,true),I=JSON.parse(new TextDecoder().decode(b.subarray(4,4+L))),d=new Uint8Array(await new Response(new Blob([b.subarray(4+L)]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());let p=0;const G=[];
  for(const t of I.tipos){if(!t.n){G.push(null);continue}const n=t.n,A=new ArrayBuffer(n*20),w=new Uint16Array(A),y=new Uint8Array(A);
@@ -25,7 +25,7 @@ int c=int(aP.w*65535.+.5);vC=uPal[c];vec2 o=aQ.xy*2.-1.;nn=vec3(o,1.-abs(o.x)-ab
  float z=floor(aSo.z*255.+.5);vT=mod(z,4.);k=vec4(aQ.z,mix(aSo.y,aSo.x,uSe),floor(z/4.)/63.,aSo.w);R=uUv.xy+aU*uUv.zw;
 #if TIPO==2
  if(vC.r>1.5&&noc<.02){gl_Position=vec4(0.,0.,2.,0.);return;}/* las ventanas encendidas, solo de noche */
- {float s=smoothstep(.0,1.,R.y);vec2 f=vec2(w.x*.9+w.y*1.7,w.z*1.1);float a=.5+racha(w.xz);if(vC.r<1.5)w+=nn*(sin(t*5.+f.x*3.+f.y*2.)*.05+sin(t*8.3+f.x*5.)*.02)*s*a;}
+ {float s=pow(clamp(R.y/1.05,0.,1.),1.75);vec2 f=vec2(w.x*.9+w.y*1.4,w.z*1.1);float a=.55+racha(w.xz);if(vC.r<1.5){w.xz+=VI*(.085+.145*a)*s;w+=nn*(sin(t*4.1-R.y*4.4+f.x*2.4+f.y*1.8)*.068+sin(t*7.6-R.y*6.8+f.x*4.5)*.026)*s*a;}}
 #endif
 #if TIPO==5
  {float r=racha(w.xz),f=k.z*6.28;w.xz+=VI*(.05+.26*r)*aQ.w*(.75+.25*sin(t*1.3+w.x*.4+f*.2));w.y+=.05*sin(t*2.6+f)*(.2+r);}
@@ -79,7 +79,7 @@ void main(){float ds=distance(w,cameraPosition);
  {vec3 a3=ce>.01?tri_(tRo,1.1,0.).rgb:vec3(.5);if(vC.r>1.3){float s_=.5+.5*sin((R.x*46.+R.y*30.)*1.4);c=vec3(.235,.190,.135)*vC*.60*mix(1.,.80+.26*s_,ce)*(.75+.5*a3.z);}
  else{float fi=texture2D(tL,vec2(R.x*.5+R.y*.1,R.y*2.6)).r,f2=texture2D(tL,vec2(R.x*.16+.4,R.y*7.3+R.x*.05)).g;c=mix(vec3(.170,.118,.080),vec3(.455,.355,.255),smoothstep(.22,.78,fi))*(.68+.56*a3.z);c*=1.-.62*ce*smoothstep(.60,.70,f2);N=normalize(N+pega_(a3.xy*2.-1.)*.4*ce);c=mix(c,vec3(.44,.385,.31)*(.7+.5*fi),up*.42)*vC;}}
 #elif TIPO==2
- {float g3=tri_(tL,.41,0.).r,hi=.5+.5*sin(R.x*420.)*sin(R.y*420.);c=vC*(.75+.35*g3)*(.88+.16*hi*ce);if(vC.r<1.5&&R.x+R.y>.001){/* cenefa en los cantos, costura cada paño y arrugas que caen */float bx=min(R.x,3.-R.x),by=min(R.y,1.1-R.y),ar=texture2D(tL,vec2(R.x*.34+R.y*.07,R.y*.12)).g;vec3 ot=vC.b>vC.r?vec3(.66,.56,.40):vec3(.115,.20,.235);float ba=smoothstep(.012,.0,abs(by-.075)-.018)+smoothstep(.006,.0,abs(by-.125)-.004);c=mix(c,ot*(.75+.4*g3),min(1.,ba)*.72);c*=1.-.35*ce*smoothstep(.016,.004,abs(fract(R.x)-.5)*.6)-.22*smoothstep(.02,.0,by);c*=.74+.52*ar;N=normalize(N+vec3(1.,0.,1.)*(ar-.5)*.7);}if(vC.r<1.5)c=mix(c,mix(c,vec3(dot(c,vec3(.3,.5,.2))),.3)*.7,noc);}
+ {float g3=tri_(tL,.41,0.).r,hi=.5+.5*sin(R.x*420.)*sin(R.y*420.);c=vC*(.76+.34*g3)*(.88+.16*hi*ce);if(vC.r<1.5&&R.x+R.y>.001){/* bajo deshilachado en hilos de urdimbre */float fr_=texture2D(tL,vec2(R.x*11.+w.x*.4,R.y*2.2)).r,fle=R.y-.955-.135*(fr_-.45);if(fle>0.){float hiV=sin(R.x*260.+fr_*9.);if(fle>.085||hiV<mix(-.25,.78,fle/.085))discard;}/* cenefa, costura, pespunte y pliegues hondos que caen desde el nudo */float by=min(R.y,1.1-R.y),ar=texture2D(tL,vec2(R.x*.34+R.y*.07,R.y*.12)).g,pl_=sin(R.x*9.4+R.y*.7)*.5+.5;vec3 ot=vC.b>vC.r?vec3(.66,.56,.40):vec3(.115,.20,.235);float ba=smoothstep(.012,.0,abs(by-.075)-.018)+smoothstep(.006,.0,abs(by-.125)-.004);c=mix(c,ot*(.75+.4*g3),min(1.,ba)*.72);float brd=min(min(R.x,3.-R.x),min(R.y,1.1-R.y)),punt=smoothstep(.032,.018,abs(brd-.045))*step(.2,sin((R.x+R.y)*95.));c*=1.-.32*ce*smoothstep(.016,.004,abs(fract(R.x)-.5)*.6)-.24*smoothstep(.022,.0,by)-.26*ce*punt;c*=.72+.36*ar+.22*(pl_-.5)*smoothstep(.05,.65,R.y);N=normalize(N+vec3(1.,0.,1.)*((ar-.5)*.70+(pl_-.5)*.65));}if(vC.r<1.5)c=mix(c,mix(c,vec3(dot(c,vec3(.3,.59,.11))),.3)*.7,noc);}
 #endif
  float so=k.y*nube(w.xz);so*=mix(1.,smoothstep(.6,1.,k.y)*smoothstep(.2,.7,ao),noc);if(so>.01)so*=solda(w,N0);
 #if TIPO==5
@@ -92,9 +92,11 @@ void main(){float ds=distance(w,cameraPosition);
  if(ce>.01&&w.y<3.2&&w.y>-2.){/* lo que deja el mar: verdín abajo, lapas en medio y una raya de sal */float q1=tri_(tL,.45,0.).g,q2=tri_(tL,2.7,.3).r,h=w.y+(q1-.5)*1.1,la=smoothstep(.56,.68,q2)*smoothstep(.42,.58,tri_(tL,.9,.6).r)*smoothstep(.25,.75,h)*smoothstep(2.15,1.5,h);c=mix(c,vec3(.70,.64,.54),ce*.55*smoothstep(2.0,2.2,h)*smoothstep(2.6,2.25,h)*smoothstep(.35,.6,q2));c=mix(c,mix(vec3(.050,.075,.026),vec3(.155,.185,.060),q2),ce*.80*smoothstep(1.15,.35,h));c=mix(c,vec3(.36,.33,.285)*(.5+.9*q2),ce*la*.75);}
 #endif
  c*=bajoPie(w);
- // dentro de las casas y bajo los techos: poca luz, pero cálida y nunca negra. Es la que rebota del patio
- float ab=smoothstep(.0,.75,ao);vec3 cie=mix(cCie*vec3(.50,.45,.44),cCie,ab)*(.56+.44*ao),reb=cReb*(1.35*ao*(1.-.6*N.y)+.80*(1.-ab)*(1.-.65*noc));cie*=1.+1.05*noc;{float cer=.42*ce*(1.-noc)*(1.-k.y);cie*=1.+cer;reb*=1.+cer;}/* a un paso, la sombra se lee: el ojo se acostumbra */
- vec3 o=c*(cie*(.56+.44*N.y)+reb+cSol*so*max(dot(N,L)*.96+.04,0.)*1.12);
+ // dentro de las casas y bajo los techos: penumbra honda y cálida; al sol, oro largo de tarde sobre paredes y losas
+ float ab=smoothstep(.08,.84,ao),pen=mix(.48,1.,ab);vec3 cie=mix(cCie*vec3(.48,.46,.52),cCie*vec3(.94,.98,1.06),ab)*(.48+.52*ao)*pen,reb=cReb*(1.25*ao*(1.-.55*N.y)+.75*(1.-ab)*(1.-.65*noc));cie*=1.+1.12*noc;{float cer=.14*ce*(1.-noc)*(1.-k.y);cie*=1.+cer;reb*=1.+cer*1.2;}
+ float ndl=max(dot(N,L),0.),solK=mix(max(ndl*.88+.28*up+.08,0.),max(ndl*.96+.04,0.),noc);
+ vec3 solLuz=cSol*mix(vec3(1.12,.99,.82),vec3(1.),noc)*so*solK*(1.32-.24*noc);
+ vec3 o=c*(cie*(.54+.46*N.y)+reb+solLuz);
 #if TIPO==2
  o+=c*cSol*so*pow(max(dot(vd,L),0.),3.)*.38;if(vC.r>1.5)o=vC*vec3(.095,.085,.10)*(.75+.35*texture2D(tL,R*.9+.2).r)*(.92+.08*sin(t*7.+w.x*3.)*sin(t*3.1+w.y));else
 #endif

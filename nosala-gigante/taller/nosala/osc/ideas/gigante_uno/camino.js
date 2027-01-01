@@ -135,7 +135,19 @@ export const camina=(h)=>{const{caj,palo,soga,tela,pon,colada,casa,cama,telar,cu
   // telas viejas que tapan el valle hasta que se llega al mirador
   const a=SUB,b=borde(L(SUB)),d=N([b[0]-a[0],0,b[2]-a[2]]),s=[-d[2],0,d[0]],sg=(s[0]*.57+s[2]*.82)>0?1:-1,pp=(t,o,y)=>[a[0]+(b[0]-a[0])*t+s[0]*o*sg,a[1]+(b[1]-a[1])*max(0,t)+y,a[2]+(b[2]-a[2])*t+s[2]*o*sg];
   for(const t of[-1.7,-1.1,-.5,.1,.98])palo(L(pp(t,1.12,-.3)),L(pp(t,1.12,2.9)),.06,1,MA,5);for(const[a_,b_]of[[-1.7,-1.1],[-1.1,-.5],[-.5,.1],[.1,.98]])soga([0,.25,.5,.75,1].map(u=>L(pp(a_+(b_-a_)*u,1.12,2.72-.42*sin(PI*u)))),.03);
-  for(const[t0,t1,k]of[[-1.7,-1.09,0],[-1.1,-.49,5],[-.5,.11,3],[.1,.98,1]])tela((u,v)=>L(pp(t0+(t1-t0)*u,1.12+.07*sin(u*8+v*2)*v,(2.68-.42*sin(PI*u))*(1-v)-.10*v+.12*sin(u*9)*v)),12,14,TV[k],.16,k,9);
+  // telas viejas del mirador: pliegues hondos que caen desde los nudos, bajo deshilachado con tiras colgando y remiendos cosidos de otro color (sin tocar el camino ni destapar El Ojo antes de tiempo)
+  const REM_=[3,0,5,1];
+  for(const[t0,t1,k]of[[-1.7,-1.09,0],[-1.1,-.49,5],[-.5,.11,3],[.1,.98,1]]){
+   const pl=(u,v)=>{const nudo=min(1,min(u,1-u)*6),f1=sin(u*PI*9+k*1.3)*.135,f2=sin(u*PI*17+v*1.6+k*2.7)*.048;return[t0+(t1-t0)*u,1.12+(f1+f2)*v*(.18+.82*nudo)+.05*sin(v*PI)*v,(2.72-.42*sin(PI*u))*(1-v)-.14*v+(.055*sin(u*19+k*3))*v*v]};
+   tela((u,v)=>L(pp(...pl(u,v))),15,13,TV[k],.28,k,9);
+   if(!LEJ){
+    // remiendo cosido de otro color bien visible sobre los pliegues (doble cara ya en el material)
+    const pk=REM_[k%4],u0=k===1?.16:.24+.14*(k%3),v0=k===1?.26:.30+.12*((k+1)%3),uw=.28,vh=.26;
+    tela((u,v)=>{const q=pl(u0+u*uw,v0+v*vh);return L(pp(q[0],q[1]-.022,q[2]))},5,5,TV[pk],0,k+21,9);
+    // flecos y tiras deshilachadas colgando del bajo
+    for(let f=0;f<4;f++){const uf=.14+.24*f+.03*sin(k*3+f),wf=.038+.016*(f&1),lf=.26+.22*((f+k)%3)*.5;tela((u,v)=>{const q=pl(uf+(u-.5)*wf,.92+v*.08);return L(pp(q[0],q[1]+.022*sin(v*5+f),q[2]-v*lf))},2,3,TV[k],0,k*7+f,9)}
+   }
+  }
   if(!LEJ)for(let i=0;i<6;i++){const p=pp(-.04-i*.075,0,-.035);caj(M(A,T(...p),RY(atan2(d[0],d[2]))),[0,0,0],[.98,.035,.155])}
   for(const x of[-1,1])tela((u,v)=>ap(K,[-10.4+x*(1.0+.0*u)+.05*sin(v*5),2.45-v*2.2,-4.75-u*.5]),4,9,TV[3],.2,x+3)}
  // EL BRAZO

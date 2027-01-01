@@ -83,7 +83,9 @@ export const arte=h=>{const{caj,palo,soga,tela,pon,telar,torno,ojal,adorno,cuerp
  // fachadas: portadas talladas en las casas donde se entra, umbral y puerta
  const H2=M(K,T(ENC[0],0,zc(ENC[0])+3.1),RY(PI)),H3=M(K,T(4.5,0,zc(4.5)+3.15),RY(PI+.12));
  adorno(()=>{for(const B of[H2,H3]){portada(B,.70,2.28,1.60,1);viga(B,[-1.6,-.8,.8,1.6],2.86,1.3,2.05);for(let i=0;i<5;i++)palo(ap(B,[-1.6,2.36,-1.0+i*.5]),ap(B,[1.6,2.36,-1.0+i*.5]),.055)}
-  hoja(M(H3,T(-.86,.01,1.72),RY(-2.98)),.7,2.1);hoja(M(H2,T(.86,.01,1.72),RY(-.16)),.7,2.1);/* abiertas del todo, contra la pared: no tapan la calle */
+  hoja(M(H2,T(.86,.01,1.72),RY(-.16)),.7,2.1);/* la hoja de H3 la mueve vida.js cerrándose en el viento */
+  // tiro de barro de un hogar encendido en la azotea de la calle (de ahí sale humo en vida.js)
+  torno(M(K,T(4.2,3.45,zc(4.2)-2.2)),[[0,.20],[.36,.15],[.46,.17],[.48,.13]],9,0,BARRO);
   // pared pintada alrededor de la ventana y un estante con cuencos dentro
   for(const[B,k]of[[H2,1],[H3,2]]){caj(B,[-1.05,1.35,-1.12],[.45,.025,.11],1);for(let i=0;i<4;i++)cuenco(M(B,T(-1.38+i*.21,1.376,-1.12)),.085,i%2?BA2:BARRO)}
   // casa de las redes: una red a medio coser, colgada del techo al suelo, con su roto; boyas y remo
@@ -111,7 +113,7 @@ export const arte=h=>{const{caj,palo,soga,tela,pon,telar,torno,ojal,adorno,cuerp
 
  // ── EL MIRADOR ── la piedra del ojo, en el pretil: por ella se ve El Ojo
  {const o=[1.22,0,1.62],p=ap(MIR,o),B=M(T(p[0],p[1],p[2]),RY(atan2(4-p[0],216-p[2])));caj(B,[0,.42,0],[.44,.44,.20],3,ROCA);adorno(()=>{caj(B,[0,.88,0],[.52,.05,.26],3,LOSA);ojal(M(B,T(0,.93,0)),.50,1.02,.09,.55,.42,.155,3,OJO);caj(B,[0,1.99,0],[.57,.05,.14],3,LOSA);for(const s of[-1,1])torno(M(B,T(s*.55,1.99,0),RX(PI/2)),[[-.13,.001],[-.13,.085],[.13,.085],[.13,.001]],10,3,OJO);cuenco(M(B,T(-.33,.93,-.17)),.085);
-   for(let i=0;i<3;i++)tela((u,v)=>ap(B,[-.5+i*.03+(u-.5)*.09,1.93-v*(.8+.2*i),-.17-.02*i]),2,8,TV[[1,5,0][i]],0,i,9)})}
+   for(let i=0;i<3;i++)tela((u,v)=>ap(B,[-.5+i*.035+(u-.5)*.10*(1-.25*v)+.025*sin(v*7+i*2)*v,1.93-v*(.88+.22*i),-.17-.02*i+.035*sin(u*PI*3+v*5+i)*v]),4,10,TV[[1,5,0][i]],.18,i,9)})}
  adorno(()=>{const m=(x,y,z)=>ap(MIR,[x,y,z]);for(const[x,z,s]of[[-1.75,1.0,.62],[-1.95,.45,.42]])tinaja(M(MIR,T(x,.0,z)),s,s>.5?BARRO:BA2);planta(M(MIR,T(-1.35,0,1.72)),.75,.5)});
 
  // ── 6 · LA MANO ── el caballito de barro, de cara al mar, con sus lapas en fila
