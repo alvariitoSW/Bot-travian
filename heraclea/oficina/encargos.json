@@ -112,7 +112,7 @@
   }
  ],
  "ias": {
-  "antigravity": "Ha entregado el muerto de guardia. Ahora tiene el gigante.",
+  "antigravity": "Ha entregado el muerto de guardia. Ahora tiene el gigante. Solo avanza con tu ordenador encendido.",
   "codex": "Mira su lista cada hora y sigue sola. En cada tarea sigue el manual de ese trabajo."
  },
  "lista": [
@@ -131,46 +131,46 @@
   },
   {
    "cuando": "2027-01-01T00:10:20Z",
+   "empezado": "2027-01-01T00:07:43Z",
    "estado": "entregado",
    "ia": "codex",
    "id": "codex-017",
    "manual": "nosala-historia",
    "priv": true,
    "rama": "relevo/chatgpt-017",
-   "solo": "codex",
-   "titulo": "Perseo: prueba de recepción",
-   "va": "El pedido de prueba le llegó a ChatGPT y lo ha cerrado. El guion no se ha tocado.",
    "recibido": "2027-01-01T00:06:44Z",
-   "empezado": "2027-01-01T00:07:43Z",
-   "terminado": "2027-01-01T00:10:20Z"
+   "solo": "codex",
+   "terminado": "2027-01-01T00:10:20Z",
+   "titulo": "Perseo: prueba de recepción",
+   "va": "El pedido de prueba le llegó a ChatGPT y lo ha cerrado. El guion no se ha tocado."
   },
   {
    "cuando": "2026-12-31T23:37:56Z",
+   "empezado": "2026-12-31T22:51:15Z",
    "estado": "nota",
    "falta": "Falta tu nota.",
    "ia": "antigravity",
    "id": "antigravity-024",
    "manual": "nosala-juego",
    "rama": "antigravity/barco-entero",
-   "titulo": "El barco: que se mueva el barco entero",
-   "va": "Primer paso entregado: tú quieto al timón y el barco entero moviéndose. Abrir los ojos remando espera a que lo veas. El vídeo te lo ha dejado Claude en el chat.",
    "recibido": "2026-12-31T22:19:32Z",
-   "empezado": "2026-12-31T22:51:15Z",
-   "terminado": "2026-12-31T23:37:56Z"
+   "terminado": "2026-12-31T23:37:56Z",
+   "titulo": "El barco: que se mueva el barco entero",
+   "va": "Primer paso entregado: tú quieto al timón y el barco entero moviéndose. Abrir los ojos remando espera a que lo veas. El vídeo te lo ha dejado Claude en el chat."
   },
   {
    "cuando": "2026-12-31T22:19:00Z",
+   "empezado": "2026-12-31T22:07:23Z",
    "estado": "nota",
    "falta": "Falta tu nota.",
    "ia": "codex",
    "id": "codex-015",
    "manual": "nosala-cuerpo",
    "rama": "chatgpt/hombro-axila",
-   "titulo": "El hombro y la axila: buscar otra manera",
-   "va": "La axila mejora, pero el hombro se aplana. ChatGPT aconseja dejarlo como está.",
    "recibido": "2026-12-31T21:38:36Z",
-   "empezado": "2026-12-31T22:07:23Z",
-   "terminado": "2026-12-31T22:19:05Z"
+   "terminado": "2026-12-31T22:19:05Z",
+   "titulo": "El hombro y la axila: buscar otra manera",
+   "va": "La axila mejora, pero el hombro se aplana. ChatGPT aconseja dejarlo como está."
   },
   {
    "cuando": "2026-12-31T20:30:00Z",
@@ -179,10 +179,10 @@
    "id": "antigravity-018",
    "priv": true,
    "rama": "relevo/antigravity-018",
-   "titulo": "Un motor común de cuerpos: el plano",
-   "va": "El plano vale. Habrá un solo motor propio para todos los cuerpos, primero el muerto de guardia y luego el Cíclope. No se construye hasta tu sí.",
    "recibido": "2026-12-31T19:40:06Z",
-   "terminado": "2026-12-31T20:24:17Z"
+   "terminado": "2026-12-31T20:24:17Z",
+   "titulo": "Un motor común de cuerpos: el plano",
+   "va": "El plano vale. Habrá un solo motor propio para todos los cuerpos, primero el muerto de guardia y luego el Cíclope. No se construye hasta tu sí."
   },
   {
    "cuando": "2026-12-31T20:30:00Z",
@@ -191,10 +191,10 @@
    "id": "codex-013",
    "priv": true,
    "rama": "relevo/chatgpt-013",
-   "titulo": "Pelo y tela que se muevan: buscar algo ya hecho",
-   "va": "Hecho. El pelo se moverá con muelles, hechos dentro de nuestro motor, y cada pernera como la capa. No se construye hasta tu sí.",
    "recibido": "2026-12-31T19:40:06Z",
-   "terminado": "2026-12-31T20:11:54Z"
+   "terminado": "2026-12-31T20:11:54Z",
+   "titulo": "Pelo y tela que se muevan: buscar algo ya hecho",
+   "va": "Hecho. El pelo se moverá con muelles, hechos dentro de nuestro motor, y cada pernera como la capa. No se construye hasta tu sí."
   },
   {
    "cuando": "2026-12-31T20:34:11Z",
@@ -202,9 +202,9 @@
    "ia": "antigravity",
    "id": "antigravity-015",
    "rama": "antigravity/barco-agua",
+   "recibido": "2026-12-31T18:28:06Z",
    "titulo": "El barco, otra vuelta: que el agua parezca agua",
-   "va": "El barco ya se juega entero. El vídeo de 71 segundos está en la mesa del barco. Falta tu nota.",
-   "recibido": "2026-12-31T18:28:06Z"
+   "va": "El barco ya se juega entero. El vídeo de 71 segundos está en la mesa del barco. Falta tu nota."
   },
   {
    "cuando": "2026-12-31T20:46:17Z",
@@ -212,9 +212,9 @@
    "ia": "antigravity",
    "id": "antigravity-017",
    "rama": "antigravity/coco-agua",
+   "recibido": "2026-12-31T18:48:35Z",
    "titulo": "El cocodrilo: que el agua moje",
-   "va": "A ciegas, un 4 contra un 5,5 del agua de hoy. Moja donde toca, pero la espuma sale a cuadritos y tapa el cuerpo. No entra en el juego.",
-   "recibido": "2026-12-31T18:48:35Z"
+   "va": "A ciegas, un 4 contra un 5,5 del agua de hoy. Moja donde toca, pero la espuma sale a cuadritos y tapa el cuerpo. No entra en el juego."
   },
   {
    "cuando": "2026-12-31T21:33:00Z",
@@ -224,9 +224,9 @@
    "id": "antigravity-019",
    "manual": "nosala-isla",
    "rama": "antigravity/coco-agua-2",
+   "recibido": "2026-12-31T20:46:32Z",
    "titulo": "El agua de la playa, segunda vuelta",
-   "va": "Agua transparente, sin cuadritos, y salpicaduras blancas. Aún no está en el juego.",
-   "recibido": "2026-12-31T20:46:32Z"
+   "va": "Agua transparente, sin cuadritos, y salpicaduras blancas. Aún no está en el juego."
   },
   {
    "cuando": "2026-12-31T23:33:00Z",
@@ -235,35 +235,46 @@
    "id": "antigravity-020",
    "manual": "nosala-isla",
    "rama": "antigravity/monte-piedras-camino",
+   "recibido": "2026-12-31T21:15:35Z",
    "titulo": "El suelo del Monte Partido: piedras, tierra y hierba",
-   "va": "Aprobado por ti: «ha mejorado mucho». Se pule este trozo antes de seguir con el resto.",
-   "recibido": "2026-12-31T21:15:35Z"
+   "va": "Aprobado por ti: «ha mejorado mucho». Se pule este trozo antes de seguir con el resto."
   },
   {
    "cuando": "2027-01-01T00:42:24Z",
+   "empezado": "2026-12-31T23:37:17Z",
    "estado": "nota",
+   "falta": "Falta tu nota.",
    "ia": "antigravity",
    "id": "antigravity-026",
    "manual": "nosala-lucha",
    "rama": "antigravity/guardia-muerto-3",
-   "titulo": "El muerto de guardia: tus cinco fallos",
-   "va": "Tus cinco fallos, corregidos según Antigravity: nada se atraviesa, la muñeca ya no se dobla de más, la ropa cae, el pinchazo sale de la cadera y mira distinto. El vídeo te lo ha dejado Claude en el chat.",
    "recibido": "2026-12-31T23:33:48Z",
-   "empezado": "2026-12-31T23:37:17Z",
    "terminado": "2027-01-01T00:42:24Z",
-   "falta": "Falta tu nota."
+   "titulo": "El muerto de guardia: tus cinco fallos",
+   "va": "Tus cinco fallos, corregidos. Visto por Claude en unos cuadros: la ropa cae mejor, pero al pinchar la espada apunta hacia arriba. Eso ya se le ha devuelto. Míralo aquí y di qué más ves."
+  },
+  {
+   "id": "antigravity-028",
+   "ia": "antigravity",
+   "titulo": "El muerto de guardia: que el pinchazo pinche",
+   "estado": "cola",
+   "va": "Solo el pinchazo: la espada tiene que ir recta al pecho. Lo que digas del vídeo se añade aquí.",
+   "rama": "antigravity/guardia-muerto-3",
+   "manual": "nosala-lucha",
+   "turno": 1,
+   "recibido": "2027-01-01T01:00:04Z"
   },
   {
    "cuando": "2026-12-31T23:38:41Z",
+   "empezado": "2026-12-31T23:38:41Z",
    "estado": "hace",
    "ia": "antigravity",
    "id": "antigravity-025",
    "manual": "nosala-isla",
    "rama": "antigravity/gigante",
-   "titulo": "El primer gigante: la calle",
-   "va": "Lo cogió el 31 a las 23:38. Sol dorado, pueblo con vida y telas de verdad. El camino nuevo, sin tantas escalas, lo hace Claude el lunes 4.",
    "recibido": "2026-12-31T22:35:51Z",
-   "empezado": "2026-12-31T23:38:41Z"
+   "titulo": "El primer gigante: la calle",
+   "va": "Lo cogió el 31 a las 23:38. Sol dorado, pueblo con vida y telas de verdad. El camino nuevo, sin tantas escalas, lo hace Claude el lunes 4."
   },
   {
    "cuando": "2026-12-31T23:50:00Z",
@@ -272,10 +283,10 @@
    "id": "antigravity-027",
    "manual": "nosala-isla",
    "rama": "antigravity/monte-suelo-2",
+   "recibido": "2026-12-31T23:36:57Z",
    "titulo": "Pulir el suelo del Monte: hierba y tierra",
-   "turno": 1,
-   "va": "Los mismos 23 metros: hierba que haga masa, piedras menos iguales, tierra con polvo y hojas. Si te gusta, sigue el resto.",
-   "recibido": "2026-12-31T23:36:57Z"
+   "turno": 2,
+   "va": "Los mismos 23 metros: hierba que haga masa, piedras menos iguales, tierra con polvo y hojas. Si te gusta, sigue el resto."
   },
   {
    "cuando": "2026-12-31T21:42:00Z",
@@ -284,10 +295,10 @@
    "id": "antigravity-023",
    "manual": "nosala-produccion",
    "rama": "antigravity/salas-y-gente",
+   "recibido": "2026-12-31T21:39:10Z",
    "titulo": "HERACLEA: cada sala distinta y cada trabajador también",
-   "turno": 2,
-   "va": "Primero, solo la sala de la lucha y dos personas, para que lo veas. Si te gusta, siguen las demás.",
-   "recibido": "2026-12-31T21:39:10Z"
+   "turno": 3,
+   "va": "Primero, solo la sala de la lucha y dos personas, para que lo veas. Si te gusta, siguen las demás."
   },
   {
    "cuando": "2026-12-31T23:34:00Z",
@@ -296,18 +307,18 @@
    "id": "antigravity-016",
    "manual": "nosala-lucha",
    "rama": "antigravity/guardia-muerto-2",
+   "recibido": "2026-12-31T18:39:02Z",
    "titulo": "El muerto de guardia, segunda vuelta",
-   "va": "Puesto. Lo que señalaste va en la siguiente vuelta: «tus cinco fallos».",
-   "recibido": "2026-12-31T18:39:02Z"
+   "va": "Puesto. Lo que señalaste va en la siguiente vuelta: «tus cinco fallos»."
   },
   {
    "cuando": "2026-12-31T18:27:00Z",
    "estado": "puesto",
    "ia": "antigravity",
    "id": "antigravity-012",
+   "recibido": "2026-12-31T16:55:56Z",
    "titulo": "El barco: el agua que choca y el timón",
-   "va": "Las manos y el timón ya convencen, y el mar ya no entra en el barco. El vídeo nuevo está en la mesa del barco.",
-   "recibido": "2026-12-31T16:55:56Z"
+   "va": "Las manos y el timón ya convencen, y el mar ya no entra en el barco. El vídeo nuevo está en la mesa del barco."
   },
   {
    "cuando": "2026-12-31T18:40:00Z",
@@ -315,27 +326,27 @@
    "foto": "l-guardia.jpg",
    "ia": "antigravity",
    "id": "antigravity-010",
+   "recibido": "2026-12-31T15:51:20Z",
    "titulo": "El muerto de guardia, que parezca muerto",
-   "va": "Está puesto en la sala de la lucha.",
-   "recibido": "2026-12-31T15:51:20Z"
+   "va": "Está puesto en la sala de la lucha."
   },
   {
    "cuando": "2026-12-31T18:50:00Z",
    "estado": "entregado",
    "ia": "antigravity",
    "id": "antigravity-014",
+   "recibido": "2026-12-31T17:43:15Z",
    "titulo": "Sol y mar de verdad en la ciudad",
-   "va": "Sol de tarde, mar que se mueve y barco con remos y vela.",
-   "recibido": "2026-12-31T17:43:15Z"
+   "va": "Sol de tarde, mar que se mueve y barco con remos y vela."
   },
   {
    "cuando": "2026-12-31T19:12:00Z",
    "estado": "puesto",
    "ia": "antigravity",
    "id": "antigravity-009",
+   "recibido": "2026-12-31T15:51:20Z",
    "titulo": "La playa de noche de esa pelea",
-   "va": "Está puesta en la sala de la lucha. Ganó a la de antes, 6,3 contra 5,2.",
-   "recibido": "2026-12-31T15:51:20Z"
+   "va": "Está puesta en la sala de la lucha. Ganó a la de antes, 6,3 contra 5,2."
   },
   {
    "cuando": "2026-12-31T20:51:15Z",
@@ -344,10 +355,10 @@
    "ia": "antigravity",
    "id": "antigravity-013",
    "rama": "claude/project-thread-83gihw",
-   "titulo": "El Monte Partido, segunda vuelta",
-   "va": "Elegido: el Monte nuevo, con la columna de antes. Ya está unido. Lo que señales dentro parte de aquí.",
    "recibido": "2026-12-31T16:55:56Z",
-   "terminado": "2026-12-31T19:46:13Z"
+   "terminado": "2026-12-31T19:46:13Z",
+   "titulo": "El Monte Partido, segunda vuelta",
+   "va": "Elegido: el Monte nuevo, con la columna de antes. Ya está unido. Lo que señales dentro parte de aquí."
   },
   {
    "cuando": "2026-12-31T20:55:00Z",
@@ -357,9 +368,9 @@
    "id": "antigravity-006",
    "manual": "nosala-cuerpo",
    "rama": "antigravity/caida-rapier",
+   "recibido": "2026-12-31T15:21:43Z",
    "titulo": "Una caída con física, de prueba",
-   "va": "Con física sola cae como un muñeco de trapo. No se mete en el juego.",
-   "recibido": "2026-12-31T15:21:43Z"
+   "va": "Con física sola cae como un muñeco de trapo. No se mete en el juego."
   },
   {
    "cuando": "2026-12-31T21:24:00Z",
@@ -369,10 +380,10 @@
    "id": "antigravity-001",
    "manual": "nosala-cuerpo",
    "rama": "relevo/antigravity-001",
-   "titulo": "Manos y pies que tocan la pared al escalar",
-   "va": "Las manos y los pies ya se agarran a la roca. Aún no está en el juego.",
    "recibido": "2026-12-31T13:20:39Z",
-   "terminado": "2026-12-31T21:24:10Z"
+   "terminado": "2026-12-31T21:24:10Z",
+   "titulo": "Manos y pies que tocan la pared al escalar",
+   "va": "Las manos y los pies ya se agarran a la roca. Aún no está en el juego."
   },
   {
    "cuando": "2026-12-31T22:35:00Z",
@@ -382,9 +393,9 @@
    "id": "antigravity-007",
    "manual": "nosala-cuerpo",
    "rama": "antigravity/capa-enrollada",
+   "recibido": "2026-12-31T15:31:32Z",
    "titulo": "La capa, enrollada bajo el zurrón",
-   "va": "La capa va enrollada y atada debajo del zurrón. Aún no está en el juego.",
-   "recibido": "2026-12-31T15:31:32Z"
+   "va": "La capa va enrollada y atada debajo del zurrón. Aún no está en el juego."
   },
   {
    "cuando": "2026-12-31T22:45:00Z",
@@ -394,9 +405,9 @@
    "id": "antigravity-011",
    "manual": "nosala-criaturas",
    "rama": "antigravity/ciclope-curva",
+   "recibido": "2026-12-31T15:51:56Z",
    "titulo": "El Cíclope, que se mueva sin tirones",
-   "va": "La mitad de sacudidas al andar y al golpear. Aún no está en el juego.",
-   "recibido": "2026-12-31T15:51:56Z"
+   "va": "La mitad de sacudidas al andar y al golpear. Aún no está en el juego."
   },
   {
    "cuando": "2026-12-31T16:52:00Z",
@@ -404,18 +415,18 @@
    "falta": "Falta tu nota.",
    "ia": "antigravity",
    "id": "antigravity-005",
+   "recibido": "2026-12-31T15:01:13Z",
    "titulo": "El edificio de HERACLEA",
-   "va": "Piedra más cálida, la puerta abierta y un templete para el barco. Ya lo tienes en El taller.",
-   "recibido": "2026-12-31T15:01:13Z"
+   "va": "Piedra más cálida, la puerta abierta y un templete para el barco. Ya lo tienes en El taller."
   },
   {
    "cuando": "2026-12-31T16:06:00Z",
    "estado": "puesto",
    "ia": "antigravity",
    "id": "antigravity-008",
+   "recibido": "2026-12-31T15:36:35Z",
    "titulo": "La sala de la lucha",
-   "va": "Ocho mesas con su gente y la pelea en la pantalla del fondo. Ya puedes entrar.",
-   "recibido": "2026-12-31T15:36:35Z"
+   "va": "Ocho mesas con su gente y la pelea en la pantalla del fondo. Ya puedes entrar."
   },
   {
    "cuando": "2026-12-31T15:04:00Z",
@@ -424,46 +435,46 @@
    "foto": "caida-34.jpg",
    "ia": "antigravity",
    "id": "antigravity-004",
+   "recibido": "2026-12-31T14:49:21Z",
    "titulo": "Retoques de la caída",
-   "va": "Se ven en la sala de la caída, junto a la de antes. No se ha metido en el juego.",
-   "recibido": "2026-12-31T14:49:21Z"
+   "va": "Se ven en la sala de la caída, junto a la de antes. No se ha metido en el juego."
   },
   {
    "cuando": "2026-12-31T14:44:00Z",
    "estado": "puesto",
    "ia": "antigravity",
    "id": "antigravity-002",
+   "recibido": "2026-12-31T14:18:18Z",
    "titulo": "La sala del barco y hablar con la voz",
-   "va": "La voz de 30 segundos ya funciona al pedir un cambio.",
-   "recibido": "2026-12-31T14:18:18Z"
+   "va": "La voz de 30 segundos ya funciona al pedir un cambio."
   },
   {
    "cuando": "2026-12-31T17:09:00Z",
    "estado": "entregado",
    "ia": "codex",
    "id": "codex-008",
-   "titulo": "Revisar las manos que se apoyan",
-   "va": "La mano nueva empuja con claridad. Propone que, al levantarse, el pie llegue antes. Lo prueba quien pule los movimientos.",
    "recibido": "2026-12-31T16:13:28Z",
-   "terminado": "2026-12-31T17:09:21Z"
+   "terminado": "2026-12-31T17:09:21Z",
+   "titulo": "Revisar las manos que se apoyan",
+   "va": "La mano nueva empuja con claridad. Propone que, al levantarse, el pie llegue antes. Lo prueba quien pule los movimientos."
   },
   {
    "cuando": "2026-12-31T18:40:00Z",
    "estado": "puesto",
    "ia": "codex",
    "id": "codex-004",
+   "recibido": "2026-12-31T15:32:36Z",
    "titulo": "El enemigo en guardia, que no sea una estatua",
-   "va": "Está puesta en la sala de la lucha.",
-   "recibido": "2026-12-31T15:32:36Z"
+   "va": "Está puesta en la sala de la lucha."
   },
   {
    "cuando": "2026-12-31T18:33:00Z",
    "estado": "puesto",
    "ia": "codex",
    "id": "codex-010",
+   "recibido": "2026-12-31T17:26:37Z",
    "titulo": "El barco jugable: las reglas del minuto",
-   "va": "Las reglas valen: probadas. Claude ya está montando con ellas el barco que se juega.",
-   "recibido": "2026-12-31T17:26:37Z"
+   "va": "Las reglas valen: probadas. Claude ya está montando con ellas el barco que se juega."
   },
   {
    "cuando": "2026-12-31T20:13:16Z",
@@ -471,9 +482,9 @@
    "ia": "codex",
    "id": "codex-011",
    "rama": "chatgpt/coco-caida",
+   "recibido": "2026-12-31T18:48:35Z",
    "titulo": "El cocodrilo: la caída y el brazo",
-   "va": "A ciegas, un 6 contra un 5 de la de hoy: cae mejor, pero luego no lucha. No entra en el juego hasta la segunda vuelta.",
-   "recibido": "2026-12-31T18:48:35Z"
+   "va": "A ciegas, un 6 contra un 5 de la de hoy: cae mejor, pero luego no lucha. No entra en el juego hasta la segunda vuelta."
   },
   {
    "cuando": "2026-12-31T21:19:00Z",
@@ -484,37 +495,37 @@
    "manual": "nosala-criaturas",
    "priv": true,
    "rama": "chatgpt/coco-caida-2",
+   "recibido": "2026-12-31T20:14:33Z",
    "titulo": "El cocodrilo te arrastra, segunda vuelta",
-   "va": "El soldado se retuerce, apoya la mano y vuelve a agarrarse. Aún no está en el juego.",
-   "recibido": "2026-12-31T20:14:33Z"
+   "va": "El soldado se retuerce, apoya la mano y vuelve a agarrarse. Aún no está en el juego."
   },
   {
    "cuando": "2026-12-31T23:16:25Z",
+   "empezado": "2026-12-31T23:07:07Z",
    "estado": "entregado",
    "ia": "codex",
    "id": "codex-005",
    "manual": "nosala-sonido",
    "priv": true,
    "rama": "relevo/chatgpt-005",
-   "titulo": "Sonido: contar qué suena y cuándo",
-   "va": "Falta un ruido al bajar el hacha y al lanzar, y el fuego repite la misma toma muy seguido.",
    "recibido": "2026-12-31T15:42:38Z",
-   "empezado": "2026-12-31T23:07:07Z",
-   "terminado": "2026-12-31T23:13:25Z"
+   "terminado": "2026-12-31T23:13:25Z",
+   "titulo": "Sonido: contar qué suena y cuándo",
+   "va": "Falta un ruido al bajar el hacha y al lanzar, y el fuego repite la misma toma muy seguido."
   },
   {
    "cuando": "2026-12-31T23:34:04Z",
+   "empezado": "2026-12-31T23:20:46Z",
    "estado": "entregado",
    "ia": "codex",
    "id": "codex-006",
    "manual": "nosala-sonido",
    "priv": true,
    "rama": "relevo/chatgpt-006",
-   "titulo": "Sonido: buscar ruidos mejores",
-   "va": "Cinco pruebas para escuchar en el móvil, diez fichas de sonido y tres ideas de música.",
    "recibido": "2026-12-31T15:42:38Z",
-   "empezado": "2026-12-31T23:20:46Z",
-   "terminado": "2026-12-31T23:34:04Z"
+   "terminado": "2026-12-31T23:34:04Z",
+   "titulo": "Sonido: buscar ruidos mejores",
+   "va": "Cinco pruebas para escuchar en el móvil, diez fichas de sonido y tres ideas de música."
   },
   {
    "cuando": "2026-12-31T23:34:00Z",
@@ -523,12 +534,13 @@
    "id": "codex-012",
    "manual": "nosala-lucha",
    "rama": "chatgpt/lucha-guardia-2",
+   "recibido": "2026-12-31T18:39:02Z",
    "titulo": "El enemigo en guardia, segunda vuelta",
-   "va": "Piernas y codo, juntados. Lo que sigue lo lleva Antigravity.",
-   "recibido": "2026-12-31T18:39:02Z"
+   "va": "Piernas y codo, juntados. Lo que sigue lo lleva Antigravity."
   },
   {
    "cuando": "2027-01-01T00:09:47Z",
+   "empezado": "2027-01-01T00:07:05Z",
    "estado": "nota",
    "falta": "Falta tu nota.",
    "ia": "codex",
@@ -536,14 +548,14 @@
    "manual": "nosala-cuerpo",
    "priv": true,
    "rama": "relevo/chatgpt-009",
-   "titulo": "Los rizos del soldado",
-   "va": "Dos maneras de hacer los rizos, con fotos y vídeo. ChatGPT elige los mechones con volumen. Aún no está en el juego.",
    "recibido": "2026-12-31T16:13:28Z",
-   "empezado": "2027-01-01T00:07:05Z",
-   "terminado": "2027-01-01T00:09:47Z"
+   "terminado": "2027-01-01T00:09:47Z",
+   "titulo": "Los rizos del soldado",
+   "va": "Dos maneras de hacer los rizos, con fotos y vídeo. ChatGPT elige los mechones con volumen. Aún no está en el juego."
   },
   {
    "cuando": "2027-01-01T00:15:00Z",
+   "empezado": "2027-01-01T00:10:15Z",
    "estado": "nota",
    "falta": "Falta tu nota.",
    "ia": "codex",
@@ -551,11 +563,10 @@
    "manual": "nosala-historia",
    "priv": true,
    "rama": "relevo/chatgpt-007",
-   "titulo": "Las frases que salen en pantalla",
-   "va": "Propone cambiar diez frases para que se entiendan a la primera, y repasa el resto. Aún no está en el juego.",
    "recibido": "2026-12-31T15:51:56Z",
-   "empezado": "2027-01-01T00:10:15Z",
-   "terminado": "2027-01-01T00:15:00Z"
+   "terminado": "2027-01-01T00:15:00Z",
+   "titulo": "Las frases que salen en pantalla",
+   "va": "Propone cambiar diez frases para que se entiendan a la primera, y repasa el resto. Aún no está en el juego."
   },
   {
    "cuando": "2026-12-31T16:15:00Z",
@@ -563,32 +574,32 @@
    "foto": "c-musculos.jpg",
    "ia": "codex",
    "id": "codex-001",
-   "titulo": "Qué músculos trabajan en cada movimiento",
-   "va": "55 medidas de siete estudios. Las tiene quien pule los movimientos.",
    "recibido": "2026-12-31T13:20:39Z",
-   "terminado": "2026-12-31T16:15:10Z"
+   "terminado": "2026-12-31T16:15:10Z",
+   "titulo": "Qué músculos trabajan en cada movimiento",
+   "va": "55 medidas de siete estudios. Las tiene quien pule los movimientos."
   },
   {
    "cuando": "2026-12-31T15:35:00Z",
    "estado": "puesto",
    "ia": "codex",
    "id": "codex-003",
-   "titulo": "Las dos caídas, a ciegas",
-   "va": "Por detrás gana la nueva, 7,4 contra 6,3. De frente gana la de antes, 6,8 contra 5,8.",
    "recibido": "2026-12-31T14:50:43Z",
-   "terminado": "2026-12-31T15:32:56Z"
+   "terminado": "2026-12-31T15:32:56Z",
+   "titulo": "Las dos caídas, a ciegas",
+   "va": "Por detrás gana la nueva, 7,4 contra 6,3. De frente gana la de antes, 6,8 contra 5,8."
   },
   {
    "cuando": "2026-12-31T15:05:00Z",
    "estado": "puesto",
    "ia": "codex",
    "id": "codex-002",
+   "recibido": "2026-12-31T14:49:21Z",
    "titulo": "Las tres ciudades, con ojos de fuera",
-   "va": "Puso nota a 26 fotos, de 6 a 8,5, y diseñó la ciudad que falta.",
-   "recibido": "2026-12-31T14:49:21Z"
+   "va": "Puso nota a 26 fotos, de 6 a 8,5, y diseñó la ciudad que falta."
   }
  ],
- "puesto_al_dia": "2027-01-01T00:55:10Z",
+ "puesto_al_dia": "2027-01-01T01:08:09Z",
  "renueva": {
   "claude": "2027-01-04T14:00:00Z"
  },
