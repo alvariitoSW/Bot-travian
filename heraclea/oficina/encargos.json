@@ -112,8 +112,8 @@
   }
  ],
  "ias": {
-  "antigravity": "Trabaja esta noche, una tarea detrás de otra, si tu ordenador sigue encendido.",
-  "codex": "Por la mañana mira una sola vez lo hecho esta noche."
+  "antigravity": "Parado: tu ordenador está apagado. Sigue solo cuando lo enciendas.",
+  "codex": "Trabaja esta noche en la nube, sin tu ordenador. Mira su cola cada hora."
  },
  "lista": [
   {
@@ -126,18 +126,18 @@
    "rama": "antigravity/guardia-muerto-3",
    "recibido": "2027-01-01T01:00:04Z",
    "titulo": "El muerto de guardia: que el pinchazo pinche",
-   "va": "Ya está con ello: solo el pinchazo, para que la espada vaya recta al pecho. Lo que digas del vídeo se añade aquí."
+   "va": "El pinchazo, a medias. Está parado: sigue cuando se encienda tu ordenador."
   },
   {
-   "id": "codex-023",
-   "ia": "codex",
-   "titulo": "La mirada de la mañana",
-   "va": "Mira una sola vez lo que se haya hecho esta noche y dice si entra, antes de las 08:30.",
-   "rama": "relevo/chatgpt-023",
-   "manual": "nosala-examen",
    "estado": "cola",
-   "turno": 1,
-   "recibido": "2027-01-01T01:24:42Z"
+   "ia": "codex",
+   "id": "codex-023",
+   "manual": "nosala-examen",
+   "rama": "relevo/chatgpt-023",
+   "recibido": "2027-01-01T01:24:42Z",
+   "titulo": "Mirar lo que entregue Antigravity",
+   "turno": 6,
+   "va": "Mirará una vez lo que entregue Antigravity cuando se encienda el ordenador."
   },
   {
    "cuando": "2027-01-01T01:22:16Z",
@@ -152,26 +152,26 @@
    "va": "Que respire mal, que la cabeza le cuelgue y que la espada nunca esté quieta del todo."
   },
   {
-   "id": "antigravity-030",
-   "ia": "antigravity",
-   "titulo": "Juntar lo ya hecho en un solo vídeo",
-   "va": "El Cíclope, el agua, el cocodrilo, la capa y las frases, juntos y probados. Mañana ves un vídeo, no siete.",
-   "rama": "antigravity/junta-noche",
-   "manual": "nosala-juego",
    "estado": "cola",
-   "turno": 2,
-   "recibido": "2027-01-01T01:24:42Z"
+   "ia": "codex",
+   "id": "codex-024",
+   "manual": "nosala-juego",
+   "rama": "chatgpt/junta-noche",
+   "titulo": "Juntar lo ya hecho en un solo vídeo",
+   "turno": 1,
+   "va": "El Cíclope, el agua, el cocodrilo, la capa y las frases, juntos y probados. Mañana ves un vídeo, no siete.",
+   "recibido": "2027-01-01T01:39:00Z"
   },
   {
-   "id": "antigravity-031",
-   "ia": "antigravity",
-   "titulo": "La mano que te levanta, otra vez entera",
-   "va": "Que os agarréis del antebrazo de verdad, sin que los dedos se atraviesen.",
-   "rama": "antigravity/mano-levanta",
-   "manual": "nosala-lucha",
    "estado": "cola",
-   "turno": 3,
-   "recibido": "2027-01-01T01:24:42Z"
+   "ia": "codex",
+   "id": "codex-025",
+   "manual": "nosala-lucha",
+   "rama": "chatgpt/mano-levanta",
+   "titulo": "La mano que te levanta, otra vez entera",
+   "turno": 2,
+   "va": "Que os agarréis del antebrazo de verdad, sin que los dedos se atraviesen.",
+   "recibido": "2027-01-01T01:39:00Z"
   },
   {
    "cuando": "2026-12-31T23:50:00Z",
@@ -182,52 +182,52 @@
    "rama": "antigravity/monte-suelo-2",
    "recibido": "2026-12-31T23:36:57Z",
    "titulo": "Pulir el suelo del Monte: hierba y tierra",
-   "turno": 4,
+   "turno": 2,
    "va": "Los mismos 23 metros: hierba que haga masa, piedras menos iguales, tierra con polvo y hojas. Si te gusta, sigue el resto."
   },
   {
+   "estado": "cola",
+   "ia": "antigravity",
    "id": "antigravity-034",
-   "ia": "antigravity",
-   "titulo": "El gigante: más miedo, más sonido y más juego",
-   "va": "Las partes cerradas, más inquietantes; dos plataformas que responden; y el sonido. El personaje, en papel, para que lo elijas tú.",
-   "rama": "antigravity/gigante",
    "manual": "nosala-isla",
-   "estado": "cola",
-   "turno": 5,
-   "recibido": "2027-01-01T01:24:42Z"
+   "rama": "antigravity/gigante",
+   "recibido": "2027-01-01T01:24:42Z",
+   "titulo": "El gigante: más miedo, más sonido y más juego",
+   "turno": 3,
+   "va": "Las partes cerradas, más inquietantes; dos plataformas que responden; y el sonido. El personaje, en papel, para que lo elijas tú."
   },
   {
-   "id": "antigravity-035",
-   "ia": "antigravity",
-   "titulo": "El barco: abrir los ojos remando",
-   "va": "Negro, abres los ojos, tus manos en el remo, la tormenta y después el timón.",
-   "rama": "antigravity/barco-despertar",
+   "estado": "cola",
+   "ia": "codex",
+   "id": "codex-026",
    "manual": "nosala-juego",
-   "estado": "cola",
-   "turno": 6,
-   "recibido": "2027-01-01T01:24:42Z"
+   "rama": "chatgpt/barco-despertar",
+   "titulo": "El barco: abrir los ojos remando",
+   "turno": 3,
+   "va": "Negro, abres los ojos, tus manos en el remo, la tormenta y después el timón.",
+   "recibido": "2027-01-01T01:39:00Z"
   },
   {
-   "id": "antigravity-032",
-   "ia": "antigravity",
-   "titulo": "El barro de la pelea, otra vuelta",
-   "va": "Que la arena no dibuje laberintos, y que el barro y el mar se noten.",
-   "rama": "antigravity/barro-lid",
+   "estado": "cola",
+   "ia": "codex",
+   "id": "codex-027",
    "manual": "nosala-lucha",
-   "estado": "cola",
-   "turno": 7,
-   "recibido": "2027-01-01T01:24:42Z"
+   "rama": "chatgpt/barro-lid",
+   "titulo": "El barro de la pelea, otra vuelta",
+   "turno": 4,
+   "va": "Que la arena no dibuje laberintos, y que el barro y el mar se noten.",
+   "recibido": "2027-01-01T01:39:00Z"
   },
   {
-   "id": "antigravity-033",
-   "ia": "antigravity",
-   "titulo": "Talar, traer troncos y una cabaña más grande",
-   "va": "Primer trozo: cortar el pino, llevar el tronco con las dos manos y la cabaña en tres fases.",
-   "rama": "antigravity/cabana-troncos",
-   "manual": "nosala-supervivencia",
    "estado": "cola",
-   "turno": 8,
-   "recibido": "2027-01-01T01:24:42Z"
+   "ia": "codex",
+   "id": "codex-028",
+   "manual": "nosala-supervivencia",
+   "rama": "chatgpt/cabana-troncos",
+   "titulo": "Talar, traer troncos y una cabaña más grande",
+   "turno": 5,
+   "va": "Primer trozo: cortar el pino, llevar el tronco con las dos manos y la cabaña en tres fases.",
+   "recibido": "2027-01-01T01:39:00Z"
   },
   {
    "cuando": "2026-12-31T21:42:00Z",
@@ -238,7 +238,7 @@
    "rama": "antigravity/salas-y-gente",
    "recibido": "2026-12-31T21:39:10Z",
    "titulo": "HERACLEA: cada sala distinta y cada trabajador también",
-   "turno": 9,
+   "turno": 4,
    "va": "Primero, solo la sala de la lucha y dos personas, para que lo veas. Si te gusta, siguen las demás."
   },
   {
@@ -258,6 +258,7 @@
    "cuando": "2026-12-31T23:37:56Z",
    "empezado": "2026-12-31T22:51:15Z",
    "estado": "nota",
+   "falta": "Falta tu nota.",
    "ia": "antigravity",
    "id": "antigravity-024",
    "manual": "nosala-juego",
@@ -265,13 +266,13 @@
    "recibido": "2026-12-31T22:19:32Z",
    "terminado": "2026-12-31T23:37:56Z",
    "titulo": "El barco: que se mueva el barco entero",
-   "va": "Tú quieto al timón y el barco entero moviéndose. El vídeo está aquí.",
-   "falta": "Falta tu nota."
+   "va": "Tú quieto al timón y el barco entero moviéndose. El vídeo está aquí."
   },
   {
    "cuando": "2027-01-01T01:10:09Z",
    "empezado": "2026-12-31T23:38:41Z",
    "estado": "nota",
+   "falta": "Falta tu nota.",
    "ia": "antigravity",
    "id": "antigravity-025",
    "manual": "nosala-isla",
@@ -279,8 +280,7 @@
    "recibido": "2026-12-31T22:35:51Z",
    "terminado": "2027-01-01T01:10:09Z",
    "titulo": "El primer gigante: la calle",
-   "va": "Sol dorado, humo, gallinas y una cabra que se apartan, y telas con pliegues. El vídeo está aquí.",
-   "falta": "Falta tu nota."
+   "va": "Sol dorado, humo, gallinas y una cabra que se apartan, y telas con pliegues. El vídeo está aquí."
   },
   {
    "cuando": "2027-01-01T00:10:20Z",
@@ -363,7 +363,7 @@
    "rama": "antigravity/coco-agua-2",
    "recibido": "2026-12-31T20:46:32Z",
    "titulo": "El agua de la playa, segunda vuelta",
-   "va": "Agua transparente, sin cuadritos, y salpicaduras blancas. Hecho por su cuenta. Esta noche se junta con lo demás, y mañana lo ves todo en un solo vídeo."
+   "va": "Agua transparente, sin cuadritos, y salpicaduras blancas. Hecho por su cuenta. ChatGPT lo junta con lo demás, y lo ves todo en un solo vídeo."
   },
   {
    "cuando": "2026-12-31T23:33:00Z",
@@ -387,7 +387,7 @@
    "recibido": "2026-12-31T23:33:48Z",
    "terminado": "2027-01-01T00:42:24Z",
    "titulo": "El muerto de guardia: tus cinco fallos",
-   "va": "Tus cinco fallos, corregidos. El pinchazo no quedó bien y va aparte, esta noche. Lo verás todo junto."
+   "va": "Tus cinco fallos, corregidos. El pinchazo no quedó bien y va aparte. Lo verás todo junto."
   },
   {
    "cuando": "2026-12-31T23:34:00Z",
@@ -470,7 +470,7 @@
    "recibido": "2026-12-31T13:20:39Z",
    "terminado": "2026-12-31T21:24:10Z",
    "titulo": "Manos y pies que tocan la pared al escalar",
-   "va": "Las manos y los pies ya se agarran a la roca. Hecho por su cuenta. Esta noche se junta con lo demás, y mañana lo ves todo en un solo vídeo."
+   "va": "Las manos y los pies ya se agarran a la roca. Hecho por su cuenta. ChatGPT lo junta con lo demás, y lo ves todo en un solo vídeo."
   },
   {
    "cuando": "2026-12-31T22:35:00Z",
@@ -481,7 +481,7 @@
    "rama": "antigravity/capa-enrollada",
    "recibido": "2026-12-31T15:31:32Z",
    "titulo": "La capa, enrollada bajo el zurrón",
-   "va": "La capa va enrollada y atada debajo del zurrón. Hecho por su cuenta. Esta noche se junta con lo demás, y mañana lo ves todo en un solo vídeo."
+   "va": "La capa va enrollada y atada debajo del zurrón. Hecho por su cuenta. ChatGPT lo junta con lo demás, y lo ves todo en un solo vídeo."
   },
   {
    "cuando": "2026-12-31T22:45:00Z",
@@ -492,7 +492,7 @@
    "rama": "antigravity/ciclope-curva",
    "recibido": "2026-12-31T15:51:56Z",
    "titulo": "El Cíclope, que se mueva sin tirones",
-   "va": "El Cíclope da la mitad de sacudidas. Hecho por su cuenta. Esta noche se junta con lo demás, y mañana lo ves todo en un solo vídeo."
+   "va": "El Cíclope da la mitad de sacudidas. Hecho por su cuenta. ChatGPT lo junta con lo demás, y lo ves todo en un solo vídeo."
   },
   {
    "cuando": "2026-12-31T16:52:00Z",
@@ -579,7 +579,7 @@
    "rama": "chatgpt/coco-caida-2",
    "recibido": "2026-12-31T20:14:33Z",
    "titulo": "El cocodrilo te arrastra, segunda vuelta",
-   "va": "El soldado se retuerce, apoya la mano y vuelve a agarrarse. Hecho por su cuenta. Esta noche se junta con lo demás, y mañana lo ves todo en un solo vídeo."
+   "va": "El soldado se retuerce, apoya la mano y vuelve a agarrarse. Hecho por su cuenta. ChatGPT lo junta con lo demás, y lo ves todo en un solo vídeo."
   },
   {
    "cuando": "2026-12-31T23:16:25Z",
@@ -646,7 +646,7 @@
    "recibido": "2026-12-31T15:51:56Z",
    "terminado": "2027-01-01T00:15:00Z",
    "titulo": "Las frases que salen en pantalla",
-   "va": "Diez frases que se entienden a la primera. Hecho por su cuenta. Esta noche se junta con lo demás, y mañana lo ves todo en un solo vídeo."
+   "va": "Diez frases que se entienden a la primera. Hecho por su cuenta. ChatGPT lo junta con lo demás, y lo ves todo en un solo vídeo."
   },
   {
    "cuando": "2026-12-31T16:15:00Z",
@@ -679,7 +679,7 @@
    "va": "Puso nota a 26 fotos, de 6 a 8,5, y diseñó la ciudad que falta."
   }
  ],
- "puesto_al_dia": "2027-01-01T01:25:30Z",
+ "puesto_al_dia": "2027-01-01T01:39:21Z",
  "renueva": {
   "claude": "2027-01-04T14:00:00Z"
  },
