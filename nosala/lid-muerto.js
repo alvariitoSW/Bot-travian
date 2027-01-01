@@ -3,8 +3,8 @@
 //   Quién es: un compañero al que nadie enterró. Se tiene que notar que fue un soldado: no es un monstruo. Nada de sangre fresca ni de huesos de feria.
 //   Para verlo: node nosala/horno/lid/ver/foto.cjs http://localhost:8180 salida 1280 720 '7&que=guardia' "limpia();C.salta('acecho');cam(1.6,1.6,-5.2, 0,1.2,-7.5);return foto()"
 const {sin,cos,max,min}=Math;
-/** las reglas de esta pelea (filo.js): vida, son los cortes que aguanta; arma, 'espada', 'escudo' o 'lanza' */
-export const REGLAS={clase:'muerto',arma:'escudo',vida:4};
+/** las reglas de esta pelea (filo.js): vida, son los cortes que aguanta; arma, 'espada', 'escudo' o 'lanza'; jefe: pelea en dos fases */
+export const REGLAS={clase:'muerto',arma:'escudo',vida:8,jefe:true};
 // oscuro de sangre muerta sobre el cuerpo (las manchas de MUGRE en piel, tela, bronce y cuero); la rociada en el aire viene de lid-salpica.js
 const SANGRE_MUERTA=`float ro_=smoothstep(1.9,2.8,diffuseColor.r/max(max(diffuseColor.g,diffuseColor.b),.004))*step(.01,san_+her_[0].w+her_[1].w+her_[2].w+her_[3].w);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.022,.011,.013)*(.75+.5*rui(vRe*70.)),ro_*.90);roughnessFactor=mix(roughnessFactor,.86,ro_);`;
 // los trozos de pintura (GLSL) se meten justo antes de la luz. Tienen vRe (el punto del cuerpo de pie, en metros: y, la altura; x, a los lados; z, hacia delante), rui(vec3) (manchas de 0 a 1), diffuseColor, roughnessFactor y totalEmissiveRadiance.
@@ -122,10 +122,10 @@ export const MUERTO={casco:false,coraza:true,escudo:true,arma:'espada',blason:1,
    float rmC=pow(1.-abs(dot(normalize(normal),normalize(vViewPosition))),2.8);
    totalEmissiveRadiance+=vec3(.018,.024,.038)*rmC;`},
  // cómo se tiene: se suma a su postura en cada cuadro. W son los números de la postura e ID, su sitio: hy altura de la cadera, hl y cl ladeo de cadera y pecho, ci pecho adelante, ca cabeza abajo, cr cabeza ladeada, ho hombros arriba, my mano de la espada, dz punta de la espada, uy/fy/ny brazo y caída del escudo. v, a qué velocidad va; t, segundos; e, el enemigo de filo.js
- postura(dt,{W,ID,v,t,e}){const vivo=e&&!/ataca|cae|duele/.test(e.est)?1:.32,p=min(1,v/.75),c=sin(t*2.65),coj=max(0,c)**1.6;
-  // encorvado, hombros vencidos y cabeza caída hacia un lado
-  W[ID.ci]+=(.16+.08*p*coj)*vivo;W[ID.ca]+=.15*vivo;W[ID.cr]+=(.17+.035*sin(t*.65)+.05*p*coj)*vivo;W[ID.ho]-=.42*vivo;
+ postura(dt,{W,ID,v,t,e}){const vivo=e&&!/ataca|cae|duele/.test(e.est)?1:.32,p=min(1,v/.75),c=sin(t*2.65),coj=max(0,c)**1.6,f2=e&&e.fase>=2?1:0;
+  // encorvado, hombros vencidos y cabeza caída hacia un lado; en fase 2 se agacha más y sube la punta
+  W[ID.ci]+=(.16+.05*f2+.08*p*coj)*vivo;W[ID.ca]+=(.15-.06*f2)*vivo;W[ID.cr]+=(.17+.035*sin(t*.65)+.05*p*coj)*vivo;W[ID.ho]-=(.42-.10*f2)*vivo;
   // le pesa el escudo (cae el brazo izquierdo, el disco se inclina abajo y el pecho cede hacia ese lado) y también la mano de la espada
-  W[ID.fy]-=.26*vivo;W[ID.ny]-=.22*vivo;W[ID.uz]-=.14*vivo;W[ID.my]-=.08*vivo;W[ID.dy]-=.10*vivo;
+  W[ID.fy]-=(.26-.06*f2)*vivo;W[ID.ny]-=.22*vivo;W[ID.uz]-=.14*vivo;W[ID.my]-=(.08-.045*f2)*vivo;W[ID.dy]-=(.10-.05*f2)*vivo;
   // cojera asimétrica: arrastra la pierna derecha y hunde la cadera izquierda al cargar el peso
-  W[ID.hy]-=(.026+.042*p*coj)*vivo;W[ID.hx]+=.045*p*coj*vivo;W[ID.hl]+=(.05+.14*p*coj)*vivo;W[ID.hg]+=(.05+.13*p*(.5+.5*c))*vivo;W[ID.cl]+=(.09+.15*p*coj)*vivo}};
+  W[ID.hy]-=(.026+.018*f2+.042*p*coj)*vivo;W[ID.hx]+=.045*p*coj*vivo;W[ID.hl]+=(.05+.14*p*coj)*vivo;W[ID.hg]+=(.05+.13*p*(.5+.5*c))*vivo;W[ID.cl]+=(.09+.15*p*coj)*vivo}};
