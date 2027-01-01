@@ -113,39 +113,39 @@ export function vida(M,g,P){
 
  // ── 1 · HUMO DE HOGAR (horno de pan + chimenea de azotea + hogar del fondo), una llamada instanciada ──
  const FOCOS=[
-  [126.765,47.76,285.732,1.28,1.08], // horno de pan (dedos.jpg)
-  [132.373,50.43,282.767,1.48,1.02], // chimenea del hogar en la azotea de la calle (calle.jpg)
-  [121.35,50.15,289.10,1.38,.88],    // humo de la casa del fondo
+  [126.765,47.82,285.732,1.02,.92], // horno de pan (dedos.jpg): hilillo más limpio y estilizado
+  [132.373,50.45,282.767,1.25,.98], // chimenea del hogar en la azotea de la calle (calle.jpg)
+  [121.35,50.15,289.10,1.20,.85],   // humo de la casa del fondo
  ];
- const NP=46,gH=new T.InstancedBufferGeometry();
+ const NP=56,gH=new T.InstancedBufferGeometry();
  gH.setAttribute('position',new T.Float32BufferAttribute([-1,-1,0,1,-1,0,-1,1,0,1,1,0],3));
  gH.setIndex([0,1,2,1,3,2]);
  const aO=new Float32Array(NP*4),aP=new Float32Array(NP*4);
  for(let i=0;i<NP;i++){
-  const f=FOCOS[i<18?0:i<34?1:2],ph=(i*0.618034)%1;
+  const f=FOCOS[i<22?0:i<40?1:2],ph=(i*0.618034)%1;
   aO.set([f[0],f[1],f[2],ph],i*4);
-  aP.set([f[3]*(.48+.36*((i*37)%10)/10),f[4],(i*1.73)%6.283,3.8+1.8*((i*53)%10)/10],i*4);
+  aP.set([f[3]*(.42+.34*((i*37)%10)/10),f[4],(i*1.73)%6.283,4.2+1.9*((i*53)%10)/10],i*4);
  }
  gH.setAttribute('aO',new T.InstancedBufferAttribute(aO,4));
  gH.setAttribute('aP',new T.InstancedBufferAttribute(aP,4));
  gH.instanceCount=NP;
  const mH=M.As.pinta({},`attribute vec4 aO,aP;varying vec2 u;varying float ed,se,in_;void main(){
-  float d=aP.w,s=fract(t/d+aO.w),sub=s*d,v=(.45+.55*racha(aO.xz));
-  vec3 o=aO.xyz;o.y+=sub*(.74+.18*aP.x);
-  o.xz+=VI*(sub*sub*.14+sub*.34)*v+vec2(sin(t*1.2+aP.z+s*4.),cos(t*.95+aP.z+s*3.5))*(.08+.28*s);
-  float r=(.24+.86*pow(s,.70))*aP.x;
+  float d=aP.w,s=fract(t/d+aO.w),sub=s*d,v=(.48+.52*racha(aO.xz));
+  vec3 o=aO.xyz;o.y+=sub*(.82+.18*aP.x);
+  o.xz+=VI*(sub*sub*.13+sub*.36)*v+vec2(sin(t*1.35+aP.z+s*4.5),cos(t*1.05+aP.z+s*3.8))*(.06+.24*s);
+  float r=(.15+.72*pow(s,.76))*aP.x;
   vec3 right=vec3(viewMatrix[0][0],viewMatrix[1][0],viewMatrix[2][0]),up=vec3(viewMatrix[0][1],viewMatrix[1][1],viewMatrix[2][1]);
   vec3 w=o+(right*position.x+up*position.y)*r;
   u=position.xy;ed=s;se=aP.z;in_=aP.y;
   gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`,
  `varying vec2 u;varying float ed,se,in_;void main(){
   float r=length(u);if(r>1.)discard;
-  vec2 q=u*.40+vec2(se*.17,ed*.38-t*.06);
-  float n=texture2D(tL,q).r*.6+texture2D(tL,q*2.3+.3).g*.4;
-  float bl=smoothstep(1.,.14,r+(n-.48)*.50);
-  float al=bl*smoothstep(0.,.11,ed)*smoothstep(1.,.20,ed)*.66*in_;
+  vec2 q=u*.46+vec2(se*.19,ed*.46-t*.08);
+  float n=texture2D(tL,q).r*.58+texture2D(tL,q*2.6+.3).g*.42;
+  float bl=smoothstep(.96,.12,r+(n-.46)*.58);
+  float al=bl*smoothstep(0.,.10,ed)*smoothstep(1.,.16,ed)*.54*in_;
   if(al<.01)discard;
-  vec3 col=mix(vec3(.48,.45,.43)*(cCie*.8+cReb*.7),vec3(1.,.88,.72)*(cSol*.40+cCie*.55+cReb*.45),smoothstep(-.35,.55,u.y+.25*n));
+  vec3 col=mix(vec3(.44,.43,.45)*(cCie*.85+cReb*.65),vec3(1.,.86,.66)*(cSol*.46+cCie*.50+cReb*.48),smoothstep(-.30,.52,u.y+.30*n));
   gl_FragColor=vec4(col,al);`,
  {transparent:true,depthWrite:false,side:2});
  const oHumo=new T.Mesh(gH,mH);oHumo.frustumCulled=false;oHumo.renderOrder=5;grp.add(oHumo);
@@ -168,12 +168,12 @@ export function vida(M,g,P){
   nn=normalize(vec3(n.x*c+n.z*s,n.y,-n.x*s+n.z*c));
   vC=aC*mix(vec3(1.),aTi,step(aK,.5)+step(1.5,aK)*step(aK,3.5));
   gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`,
- `varying vec3 w,nn,vC;varying float vSo;void main(){vec3 N=normalize(nn);float nl=max(dot(N,L)*.80+.20,0.);vec3 o=vC*(cCie*(.48+.42*N.y)*.62+cReb*.58+cSol*vSo*nl*.38);gl_FragColor=vec4(aire(o,w),1.);`,{side:2});
+ `varying vec3 w,nn,vC;varying float vSo;void main(){vec3 N=normalize(nn);float nl=max(dot(N,L)*.80+.20,0.);vec3 o=vC*(cCie*(.48+.42*N.y)*.64+cReb*.66+cSol*vSo*nl*.48);gl_FragColor=vec4(aire(o,w),1.);`,{side:2});
  const oGa=new T.Mesh(gGa,mGa);oGa.frustumCulled=false;grp.add(oGa);
  const GALLINAS=[
-  {hx:133.72,hz:283.88,x:133.72,y:46.48,z:283.88,g:-.85,tx:133.72,tz:283.88,f:0,p:0,pi:0,al:0,t:1.6,ti:[1.02,.92,.78]},
-  {hx:132.65,hz:285.25,x:132.65,y:46.52,z:285.25,g:1.85,tx:132.65,tz:285.25,f:1.8,p:0,pi:0,al:0,t:2.1,ti:[.92,.64,.44]},
-  {hx:124.55,hz:287.38,x:124.55,y:46.77,z:287.38,g:2.25,tx:124.55,tz:287.38,f:3.4,p:0,pi:0,al:0,t:1.9,ti:[1.04,.94,.80]},
+  {hx:133.42,hz:283.62,x:133.42,y:46.48,z:283.62,g:-.75,tx:133.42,tz:283.62,f:0,p:0,pi:0,al:0,t:1.4,ti:[1.08,.96,.82]},
+  {hx:132.45,hz:284.78,x:132.45,y:46.52,z:284.78,g:1.95,tx:132.45,tz:284.78,f:1.8,p:0,pi:0,al:0,t:1.9,ti:[.96,.68,.46]},
+  {hx:124.55,hz:287.38,x:124.55,y:46.77,z:287.38,g:2.25,tx:124.55,tz:287.38,f:3.4,p:0,pi:0,al:0,t:1.9,ti:[1.06,.96,.82]},
  ];
  for(let i=0;i<NG;i++){const q=GALLINAS[i];q.y=sue(q.x,q.z,q.y);gaTin.set(q.ti,i*3)}
 
@@ -189,22 +189,22 @@ export function vida(M,g,P){
   w=uP.xyz+vec3(p.x*c+p.z*s,p.y,-p.x*s+p.z*c);
   nn=normalize(vec3(n.x*c+n.z*s,n.y,-n.x*s+n.z*c));vC=aC;
   gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`,
- `uniform float uSo;varying vec3 w,nn,vC;void main(){vec3 N=normalize(nn);float nl=max(dot(N,L)*.80+.20,0.);vec3 o=vC*(cCie*(.48+.42*N.y)*.62+cReb*.58+cSol*uSo*nl*.38);gl_FragColor=vec4(aire(o,w),1.);`,{side:2});
+ `uniform float uSo;varying vec3 w,nn,vC;void main(){vec3 N=normalize(nn);float nl=max(dot(N,L)*.80+.20,0.);vec3 o=vC*(cCie*(.48+.42*N.y)*.64+cReb*.66+cSol*uSo*nl*.46);gl_FragColor=vec4(aire(o,w),1.);`,{side:2});
  const oCa=new T.Mesh(gCa,mCa);oCa.frustumCulled=false;grp.add(oCa);
  const cabra={hx:124.10,hz:286.52,x:124.10,y:sue(124.10,286.52,46.78),z:286.52,g:1.55,tx:124.10,tz:286.52,pa:0,v:0,gi:0,cab:.10,t:2.6};
 
- // ── 4 · UN CUENCO QUE AÚN GIRA EN LAS LOSAS (una llamada, barro de aspecto.js) ──
- const CU_X=134.94,CU_Z=282.98;
- const mCu=g.suelta(0,[1.42,.84,.54]);
- mCu.luz(g.luzEn(CU_X,46.43,CU_Z)||{sol:.92,cielo:.86});
- const oCu=new T.Mesh(geoCuenco(.19),mCu);
+ // ── 4 · UN CUENCO QUE AÚN GIRA EN LAS LOSAS AL BORDE DEL SOL (una llamada, barro de aspecto.js) ──
+ const CU_X=134.55,CU_Z=282.58;
+ const mCu=g.suelta(0,[1.62,.96,.58]);
+ mCu.luz(g.luzEn(CU_X,46.43,CU_Z)||{sol:.96,cielo:.88});
+ const oCu=new T.Mesh(geoCuenco(.21),mCu);
  const cuY=sue(CU_X,CU_Z,46.43);
  oCu.position.set(CU_X,cuY+.014,CU_Z);
  grp.add(oCu);
 
  // ── 5 · UNA PUERTA DE MADERA QUE SE CIERRA EN EL VIENTO (la hoja de H3, bisagra exacta en [134.074, 46.51, 285.937]) ──
  const mPu=g.suelta(1,[.92,1.26,1.22]);
- mPu.luz(g.luzEn(134.074,46.51,285.937)||{sol:.68,cielo:.80});
+ mPu.luz(g.luzEn(134.074,46.51,285.937)||{sol:.72,cielo:.82});
  const oPu=new T.Mesh(geoPuerta(.70,2.10),mPu);
  // Eje local +X cerrado apunta a [-0.929, 0, 0.369]; en Three RY(yaw) rota (1,0,0) a (cos yaw, 0, -sin yaw) → yaw0 = atan2(-0.369, -0.929)
  const yawPu0=atan2(-.369,-.929);
@@ -212,7 +212,7 @@ export function vida(M,g,P){
  oPu.rotation.order='YXZ';
  grp.add(oPu);
 
- let T_=0,puA=1.28,puV=0,cuA=0,cuT=0,armado=false;
+ let T_=0,puA=1.36,puV=0,cuA=0,cuT=0,armado=false;
  const paso=(dt,s)=>{
   const activo=s.y>36&&s.x>108&&s.x<148&&s.z>272&&s.z<302;
   grp.visible=activo;
@@ -220,20 +220,20 @@ export function vida(M,g,P){
   T_+=dt;
   // al entrar a la calle por primera vez se reinicia el momento "acaba de pasar": la puerta se cierra y el cuenco sigue girando
   const cercaCalle=hypot(s.x-133.5,s.z-284.5)<9.5;
-  if(cercaCalle&&!armado){armado=true;puA=1.25;puV=-.14;cuT=0}
+  if(cercaCalle&&!armado){armado=true;puA=1.36;puV=-.20;cuT=0}
   else if(!cercaCalle&&armado&&hypot(s.x-133.5,s.z-284.5)>16){armado=false}
 
   // puerta que se cierra despacio con el viento y rebota suave contra el quicio
-  {const brisa=.16+.08*sin(T_*.85)+.05*sin(T_*2.1);
-   puV+=(-1.05*(puA-brisa)-.95*puV)*dt;puA+=puV*dt;
-   if(puA<.06){puA=.06;puV=abs(puV)*.45}
+  {const brisa=.20+.12*sin(T_*.95)+.07*sin(T_*2.2);
+   puV+=(-1.12*(puA-brisa)-.88*puV)*dt;puA+=puV*dt;
+   if(puA<.06){puA=.06;puV=abs(puV)*.48}
    if(puA>1.55){puA=1.55;puV=-abs(puV)*.3}
    oPu.rotation.y=yawPu0-puA}
 
   // cuenco que aún gira y cabecea sobre el borde en las losas
-  {cuT+=dt;const en=max(.28,exp(-cuT*.06)),w=4.2+6.6*en,inc=(.22+.32*en)*(.90+.10*sin(cuT*3.1));
+  {cuT+=dt;const en=max(.30,exp(-cuT*.055)),w=4.4+6.8*en,inc=(.24+.34*en)*(.90+.10*sin(cuT*3.1));
    cuA+=w*dt;
-   oCu.position.set(CU_X+.030*en*cos(cuA*.7),cuY+.014+.052*sin(inc),CU_Z+.030*en*sin(cuA*.7));
+   oCu.position.set(CU_X+.034*en*cos(cuA*.7),cuY+.014+.056*sin(inc),CU_Z+.034*en*sin(cuA*.7));
    oCu.rotation.set(sin(cuA)*inc,cuA*.35,cos(cuA)*inc,'YXZ')}
 
   // gallinas: picotean grano y se apartan con aleteo cuando el jugador se acerca

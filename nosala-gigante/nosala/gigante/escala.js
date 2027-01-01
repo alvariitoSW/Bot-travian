@@ -9,7 +9,7 @@
 import {J,NJ,PA,qmul,qinv,qnor,qrot,qeje,slerp} from '../cuerpo.js';
 export const PASO=.30,R_TRAV=.019,R_LARG=.032,ASOMA=.95;
 /** velocidades, en metros por segundo */
-export const RITMO={sube:.62,baja:.60,entra:.50,sale:.42,cansado:.80};
+export const RITMO={sube:.62,baja:.60,entra:.50,sale:.42,cansado:.64};
 const {hypot,sin,cos,max,min,sqrt,exp,abs,PI,atan2,floor,round,acos}=Math,cl=(x,a=0,b=1)=>max(a,min(b,x)),lp=(a,b,t)=>a+(b-a)*t,ss=(a,b,x)=>{const t=cl((x-a)/(b-a));return t*t*t*(t*(6*t-15)+10)},mas=(a,b,k=1)=>[a[0]+b[0]*k,a[1]+b[1]*k,a[2]+b[2]*k],L3=(a,b,t)=>[lp(a[0],b[0],t),lp(a[1],b[1],t),lp(a[2],b[2],t)],pe=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],X_=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],n_=v=>{const l=hypot(...v)||1;return[v[0]/l,v[1]/l,v[2]/l]};
 const rot=(q,v)=>{const o=[0,0,0];qrot(o,0,q,0,...v);return o},qm=(a,b)=>{const o=[0,0,0,1];qmul(o,0,a,0,b,0);return o},qi=q=>[-q[0],-q[1],-q[2],q[3]],vq=v=>{const a=hypot(...v);return a<1e-7?[0,0,0,1]:qeje(v[0]/a,v[1]/a,v[2]/a,a)},qs=(a,b,t)=>{const o=[0,0,0,1];slerp(o,0,a,0,b,0,t);return o};
 /** giro que lleva la pareja de direcciones (a,h) a (b,k) */
@@ -33,30 +33,37 @@ export function dobla(M,G,X,meta,polo,Q){const[a,b,c]=M.j,S=[X[a*3],X[a*3+1],X[a
 export const locales=(G,L,q0)=>{const r=[0,0,0,1];for(let j=1;j<NJ;j++){qinv(r,0,G,PA[j]*4);qmul(L,j*4,r,0,G,j*4);qnor(L,j*4)}};
 export function escala(E,D,e,{desde='abajo',de=null}={}){const pa=e.paso||PASO,N=floor((e.alto+.03)/pa),gap=e.alto-N*pa,FE=N-1,FI=FE+2,anc=(e.ancho||.5)/2,g=e.mira,M=miembros(E,D.suela),sg=sin(g),cg=cos(g),al=v=>[e.pie[0]+v[0]*cg+v[2]*sg,e.pie[1]+v[1],e.pie[2]-v[0]*sg+v[2]*cg],del=v=>{const x=v[0]-e.pie[0],z=v[2]-e.pie[2];return[x*cg-z*sg,v[1]-e.pie[1],x*sg+z*cg]};
  const L=new Float32Array(NJ*4),G=new Float32Array(NJ*4),X=new Float32Array(NJ*3),PIE=Float32Array.from(D.pie.L),TJ=D.tronco.map(n=>J[n]),dL=new Float32Array(NJ*4),ID=[0,0,0,1];
- const F={f:desde==='arriba'?FI:-1,v:0,b:desde==='arriba'?1:0,q:0,/** 0…1: manos cogidas y cuerpo en postura de escala */c:0,t:0,fin:null,eventos:[],G,X,L,R:[0,0,0],g,min:-1,max:FI,N,pies:LA.map(()=>({de:0})),agarre:{L:0,R:0},toca:{},falta:0,quieto:0,mez:0};let va=0,yw=0,pt_=0,vy_=0,vp_=0,off=[0,0,0],dg=0,ya={},cans=0;
- const suelo=(l,k)=>k<=0?[SG[l]*.125,0,-.375]:k<=N?[SG[l]*.105,k*pa+R_TRAV,0]:[SG[l]*.125,e.alto,k===N+1?.27:.40],mano=(l,k)=>(k=max(k,4))<N?{p:[SG[l]*(.150+.012*sin(k*2.4)),k*pa,0],t:'trav'}:{p:[SG[l]*anc,min(k*pa-.04,e.alto+.76),0],t:'larg'};
+ const TOMAS=D.tomas?.length?D.tomas:[{id:'13_34',sube:D.sube,baja:D.baja}];
+ // cada escala del gigante elige su pareja de tomas CMU y con el cansancio pasa suavemente de una a otra
+ const idxEsc=e.id==='pie'?0:e.id==='rodilla'?1:e.id==='muslo'?2:e.id==='faldon'?3:e.id==='larga'?4:Math.abs(round((e.pie[0]+e.pie[1]*3+e.pie[2]*7)))%TOMAS.length;
+ const F={f:desde==='arriba'?FI:-1,v:0,b:desde==='arriba'?1:0,q:0,/** 0…1: manos cogidas y cuerpo en postura de escala */c:0,t:0,fin:null,eventos:[],G,X,L,R:[0,0,0],g,min:-1,max:FI,N,pies:LA.map(()=>({de:0})),agarre:{L:0,R:0},toca:{},falta:0,quieto:0,mez:0,toma:TOMAS[idxEsc%TOMAS.length].id};let va=0,yw=0,pt_=0,vy_=0,vp_=0,off=[0,0,0],dg=0,ya={},cans=0,pauT=0,pauF=-99,enPausa=false;
+ const suelo=(l,k)=>k<=0?[SG[l]*.125,0,-.375]:k<=N?[SG[l]*.105,k*pa+R_TRAV,0]:[SG[l]*.125,e.alto,k===N+1?.27:.40];
+ // cambio de mano: con cansancio o en tramos altos, en peldaños concretos la mano pasa al larguero lateral para tirar distinto y descansar los dedos (siempre clavada a la madera)
+ const mano=(l,k)=>{k=max(k,4);if(k>=N)return{p:[SG[l]*anc,min(k*pa-.04,e.alto+.76),0],t:'larg'};const usaLarg=(cans>.30||idxEsc===1||idxEsc===3)&&k>=6&&k<=N-3&&((l==='L'&&((k+idxEsc)%6===2))||(l==='R'&&((k+idxEsc)%6===5)));if(usaLarg)return{p:[SG[l]*anc,k*pa-.02,0],t:'larg'};return{p:[SG[l]*(.150+.016*sin(k*2.4+idxEsc)),k*pa,0],t:'trav'}};
  // la altura y la distancia de la cadera al salir arriba y al arrancar abajo, enlazadas con la subida
  const HR=.853,A_=.36,her=(p0,p1,m0,m1,u)=>{const a=u*u,b=a*u;return p0*(2*b-3*a+1)+m0*(b-2*a+u)+p1*(3*a-2*b)+m1*(b-a)},Z0=-.44,HP=.925;
  const yT=[pa*FE+HR,e.alto+.735,e.alto+HP],zT=[Z0,-.055,.355],m1y=.20,m1z=.40;
  const altura=f=>{if(f<0)return her(HP,HR,0,pa*(1-A_),f+1);if(f>=FE){const t=f-FE;return t<1?her(yT[0],yT[1],pa*(1-A_),m1y,t):her(yT[1],yT[2],m1y,0,t-1)}const n=floor(f),u=f-n;return pa*(n+u-A_*sin(2*PI*u)/(2*PI))+HR},lejos=f=>{if(f<=FE)return Z0;const t=f-FE;return t<1?her(zT[0],zT[1],0,m1z,t):her(zT[1],zT[2],m1z,0,t-1)};
  const onda=(T,f)=>{const c=T.c,o=new Array(c[0].length).fill(0);for(let i=1;i<c.length;i++){const h=(i+1)>>1,w=(i&1?cos:sin)(h*PI*f);for(let j=0;j<o.length;j++)o[j]+=c[i][j]*w}if(T.media)for(let j=0;j<o.length-3;j++)o[j]+=c[0][j];return o};
+ // mezcla continua entre las tomas CMU según el tramo, el avance por la escala y el cansancio
+ const ondaMix=(modo,f)=>{if(TOMAS.length<2)return onda(D[modo],f);const tramo=e.id==='larga'?floor(max(0,f)/7):0;const i0=(idxEsc+tramo)%TOMAS.length,i1=(i0+1)%TOMAS.length;const wMix=cl(.20+.58*cans+.22*(.5+.5*sin(f*.38+idxEsc)),0,1);const a=onda(TOMAS[i0][modo],f),b=onda(TOMAS[i1][modo],f);return a.map((x,j)=>lp(x,b[j],wMix))};
  /** la postura entera en f: b, cuánto baja · q, cuánto cuelga descansando · c, manos cogidas */
  const pose=()=>{const{f,b,q,c}=F,n=floor(f+1e-9),u=cl(f-n),par=((n%2)+2)%2===0,mp=par?'R':'L',mm=OT[mp],t=f-FE,sal=ss(.9,2,t),esc=c*(1-sal),lado=sin(PI*f),des=par?-1:1/* pierna de abajo, la que descansa */;
   // ventanas de cada miembro: subiendo se adelanta la mano; bajando, el pie
   const wm=cl((u-lp(.02,.12,b))/.62),wp=cl((u-lp(.17,.05,b))/.68),mov={['p'+mp]:wp,['m'+mm]:wm};F.mov=mov;
-  // ---- tronco: lo del actor, a los dos lados igual, sobre una postura de escala
-  const S=onda(D.sube,f),B=onda(D.baja,f),kc=esc*(1-.8*q)*(1-ss(-.3,.9,t)),prop=!D.sube.media,re=sin(F.t*lp(1.7,2.9,cans))*lp(.5,1,max(q,cans)),empuja=t>0?ss(0,.8,t)*(1-ss(1.1,2,t)):0;
+  // ---- tronco: mezcla de tomas reales de la CMU, a los dos lados igual, sobre una postura de escala
+  const S=ondaMix('sube',f),B=ondaMix('baja',f),kc=esc*(1-.8*q)*(1-ss(-.3,.9,t)),prop=!D.sube.media,re=sin(F.t*lp(1.7,3.1,cans))*lp(.5,1.25,max(q,cans)),empuja=t>0?ss(0,.8,t)*(1-ss(1.1,2,t)):0;
   for(let j=0;j<NJ;j++)L.set(PIE.subarray(j*4,j*4+4),j*4);
   TJ.forEach((j,i)=>{const v=[0,1,2].map(a=>lp(S[i*3+a],B[i*3+a],b)*kc),b0=[...PIE.subarray(j*4,j*4+4)],w=qm(vq(v),prop?qs(b0,ID,esc*.6):qs(b0,ID,esc));L.set(w,j*4)});
   const gir=(n,x,y,z)=>{const j=J[n]*4;L.set(qm(vq([x,y,z]),[...L.subarray(j,j+4)]),j)};
-  /* cadera: sube del lado de la pierna que va por el aire y se vuelve un poco hacia ella; los hombros, al revés */const sw=sin(PI*cl(u))*(par?-1:1)*kc*(D.sube.real?.45:1);
-  gir('root',esc*lp(.10,.02,b)+empuja*.14-q*.05*c,sw*.10,-sw*.10+des*.085*q*c);gir('spine05',empuja*.10+esc*.03,-sw*.07,sw*.07-des*.05*q*c);gir('spine03',empuja*.06+esc*(.04+.03*q)+re*.006,-sw*.09,sw*.06-des*.05*q*c);gir('spine02',-esc*.01+re*.013,-sw*.07,sw*.02);
+  /* cadera: sube del lado de la pierna que va por el aire y se vuelve un poco hacia ella; los hombros, al revés; con cansancio se carga más peso */const sw=sin(PI*cl(u))*(par?-1:1)*kc*(D.sube.real?.45:1);const pes=cans*esc;
+  gir('root',esc*lp(.10,.02,b)+empuja*.14-q*.05*c+.025*pes,sw*.10,-sw*.10+des*.085*q*c);gir('spine05',empuja*.10+esc*.03+.035*pes,-sw*.07,sw*.07-des*.05*q*c);gir('spine03',empuja*.06+esc*(.04+.03*q)+re*.009+.03*pes,-sw*.09,sw*.06-des*.05*q*c);gir('spine02',-esc*.01+re*.018,-sw*.07,sw*.02);
   // ---- la mirada: a la mano que viene; bajando, por encima del hombro, al pie
   gir('neck01',pt_*.22,yw*.25,0);gir('neck03',pt_*.28,yw*.30,0);gir('head',pt_*.50,yw*.45,-yw*.10);
   // ---- la cadera
-  const ox=(lp(S[TJ.length*3],B[TJ.length*3],b)*(D.sube.real?1:.5)*kc+lado*(D.sube.real?.006:.040)*kc)+des*.045*q*c*(1-sal),R=F.R=[ox,altura(f)-(.035*b+.030*q)*esc,lejos(f)+(cos(2*PI*f)*-.012-.030*b-.045*q)*esc+re*.002];
+  const ox=(lp(S[TJ.length*3],B[TJ.length*3],b)*(D.sube.real?1:.5)*kc+lado*(D.sube.real?.006:.040)*kc)+des*.045*q*c*(1-sal),R=F.R=[ox,altura(f)-(.035*b+.030*q+.014*pes)*esc,lejos(f)+(cos(2*PI*f)*-.012-.030*b-.045*q-.012*pes)*esc+re*.003];
   // hombros: el del brazo que alcanza sube
-  for(const l of LA){const k=mov['m'+l],h=k===undefined?.35:lp(-.1,.75,ss(.2,.75,k))*(1-ss(.9,1,k)*.0);gir('clavicle.'+l,0,0,SG[l]*(.16*h*esc+re*.012))}
+  for(const l of LA){const k=mov['m'+l],h=k===undefined?.35:lp(-.1,.75,ss(.2,.75,k))*(1-ss(.9,1,k)*.0);gir('clavicle.'+l,0,0,SG[l]*(.16*h*esc+re*.015))}
   for(const l of LA)gir('upperarm01.'+l,-empuja*.25,0,SG[l]*(.05+.36*empuja));
   if(F.mez>0){/* lo que quedaba de cómo venía andando se va comiendo; pies y manos van cada uno a su sitio */const k=ss(0,1,F.mez);for(const j of[...TJ,...M.mL.j,...M.mR.j])L.set(qm(qs(ID,[...dL.subarray(j*4,j*4+4)],k),[...L.subarray(j*4,j*4+4)]),j*4);F.R=mas(R,off,k)}
   E.fk(L,...F.R,G,X);const de_=j=>[X[j*3],X[j*3+1],X[j*3+2]];F.falta=0;
@@ -86,8 +93,14 @@ export function escala(E,D,e,{desde='abajo',de=null}={}){const pa=e.paso||PASO,N
  F.paso=(dt,quiero=0,{cansa=0,prisa=1}={})=>{F.eventos.length=0;F.t+=dt;cans=cansa;const f0=F.f;if(F.mez>0)F.mez=max(0,F.mez-dt/.62);
   if(F.c<1){/* coger la escala: una mano, luego la otra */F.c=min(1,F.c+dt/(desde==='arriba'?.01:.78));if(desde!=='arriba'&&F.c<.72){pose();mundo();return F}}
   const zi=F.f<-.001,zs=F.f>FE+.001,q=abs(quiero)<.12?0:quiero;if(q)F.sent=q>0?1:-1;F.sent??=desde==='arriba'?-1:1;
-  /* arrancar y salir se hacen de una vez: nadie se queda a medias en el borde */let s=q;if(!q&&(zi||zs))s=F.sent;if(!s&&abs(F.f-round(F.f))>.004)s=0;
-  const pr=(zi?RITMO.entra:zs?RITMO.sale:(q||F.sent)>0?RITMO.sube*prisa:RITMO.baja*prisa)/pa*(1-(1-RITMO.cansado)*cansa),en=cl(abs(F.f-(zs?FI:zi?-1:F.f+9))/.35,.12,1);let vo;
+  /* pausa corta para tomar aire cuando va cansado subiendo (se detiene clavado en un peldaño entero y vuelve a arrancar suave) */
+  if(pauT>0){pauT=max(0,pauT-dt);if(q<=0)pauT=0}
+  else if(cans>.42&&q>0&&!zi&&!zs&&F.f>3.5&&F.f<FE-2.2&&F.f-pauF>6.5&&abs(F.f-round(F.f))<.09){pauF=round(F.f);pauT=.52+.32*cans}
+  enPausa=pauT>0;F.pausa=enPausa;
+  /* arrancar y salir se hacen de una vez: nadie se queda a medias en el borde */let s=enPausa?0:q;if(!q&&!enPausa&&(zi||zs))s=F.sent;if(!s&&abs(F.f-round(F.f))>.004)s=0;
+  /* cadencia con peso: más lento arriba y con ligero tirón en el medio paso cuando va cansado */
+  const cad=1-.13*cans*sin(PI*cl(F.f-floor(F.f)));
+  const pr=(zi?RITMO.entra:zs?RITMO.sale:(q||F.sent)>0?RITMO.sube*prisa:RITMO.baja*prisa)/pa*(1-(1-RITMO.cansado)*cansa)*cad,en=cl(abs(F.f-(zs?FI:zi?-1:F.f+9))/.35,.12,1);let vo;
   if(s)vo=s*pr*((zs&&s>0)||(zi&&s<0)?en:1);else{/* se para en el travesaño que viene, no a medio aire */if(F.meta==null){const d=F.sent,x=max(0,F.v*d);F.meta=d>0?Math.ceil(F.f+x/8-.02):floor(F.f-x/8+.02);F.kp=cl(x/max(.05,abs(F.meta-F.f))*1.05,6.5,8.4)}/* frena justo: ni se pasa ni vuelve */vo=0}if(s)F.meta=null;
   /* la velocidad, con peso: arranca y para sin tirón */if(s){const w=7.5;va+=(w*w*(vo-F.v)-2*w*va)*dt;F.v+=va*dt}else{const k=F.kp;va=k*k*(F.meta-F.f)-2*k*F.v;F.v+=va*dt;va=0}F.f=cl(F.f+F.v*dt,-1,FI);if(!s&&F.meta!=null&&abs(F.f-F.meta)<.003&&abs(F.v)<.03){F.f=F.meta;F.v=va=0}
   F.b+=((F.v<-.15?1:F.v>.15?0:F.b)-F.b)*(1-exp(-dt*4.5));F.quieto=!s&&abs(F.v)<.25?F.quieto+dt:0;const qo=F.quieto>.12?1:0;F.q0=(F.q0??0)+(qo-(F.q0??0))*(1-exp(-dt*(qo?3.0:7)));F.q+=(F.q0-F.q)*(1-exp(-dt*(qo?3.4:9)));

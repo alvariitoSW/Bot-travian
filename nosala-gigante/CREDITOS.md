@@ -4,7 +4,7 @@
   las capturas. Sujetos 08, 09, 16, 35, 38, 69, 77, 82, 91, 102, 104, 127, 128, 137 y 143 (correr, sobre todo el 104; esprintar, 102, 104 y 127);
   parado, agachado, arrancar, derrengado y gestos de reposo, 16, 40, 62, 80, 81, 105, 136, 139 y 140. Sacudirse la arena está hecho a mano.
 - Andar en curva: los mismos actores que andan recto (CMU 16_47, 16_58 y 35_01), con el camino doblado (`horno/cuerpo/curvas.py`).
-- Escala de mano: el tronco, de un actor de la CMU (13_34); manos y pies, calculados. Subir un bordillo: Mesh2Motion, CC0.
+- Escala de mano: el tronco, mezclando cinco tomas de actores de la CMU (13_33, 13_34, 14_33, 14_35 y 143_37); manos y pies, calculados. Subir un bordillo: Mesh2Motion, CC0.
 - Figuras de la noche: andar, CMU; reposo, Quaternius, CC0.
 - Tumbarse y arrastrarse (`datos/sigilo`): movimientos base de Mesh2Motion, CC0.
 - Hojas, hierba, pasto alto y el soplo del viento que guía: pintados y calculados aquí.

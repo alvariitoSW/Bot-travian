@@ -89,12 +89,23 @@ export const camina=(h)=>{const{caj,palo,soga,tela,pon,colada,casa,cama,telar,cu
  // escalas de mano: largueros que asoman un metro arriba, travesaños cada 0,30
  for(const e of ESC){if(e.id==='larga')continue;const s=[cos(e.mira),0,-sin(e.mira)],p=(y,o)=>[e.pie[0]+s[0]*o,e.pie[1]+y,e.pie[2]+s[2]*o];for(const o of[-1,1])palo(p(-.25,o*e.ancho/2),p(e.alto+1.05,o*e.ancho/2),.045,1,MA,5);if(!LEJ)for(let i=1;i*e.paso<=e.alto+.001;i++)palo(p(i*e.paso,-e.ancho/2-.05),p(i*e.paso,e.ancho/2+.05),.024,1,MA,5);
   if(!LEJ)for(const y of[1.2,3.9])for(const o of[-1,1])soga([p(y,o*.31),[p(y,o*.31)[0]+sin(e.mira)*.05,p(y,0)[1]+.05,p(y,o*.31)[2]+cos(e.mira)*.05],p(y+.1,o*.2)],.03)}
- // el andamio: pies derechos, riostras en aspa y una vela vieja al costado, que da sombra y tapa la vista de tierra
- {const top=Y.p[3];for(const[x,z,y]of[[-10.75,9.35,Y.rel],[-3.95,9.35,top],[-10.75,6.55,Y.rel],[-3.95,6.55,Y.cin],[-7.4,9.35,top],[-11.95,10.2,Y.rel],[-2.85,10.2,top]])palo(L([x,y>top+1&&x<-11.8?Y.p[2]:.4,z]),L([x,y+(x<-11.8||x>-3?1.05:-.08),z]),.13,1,MA,6);palo(L([-11.95,Y.p[2],10.2]),L([-10.75,Y.p[2]-3,9.35]),.1);palo(L([-2.85,.4,10.2]),L([-3.95,-0.2,9.35]),.1);
-  const N_=[Y.pie,...Y.p];for(let i=0;i<4;i++){const a=N_[i]+.3,b=N_[i+1]-.4,e=i%2;palo(L([-10.75,e?b:a,6.5]),L([-3.95,e?a:b,6.5]),.07);palo(L([-3.9,e?b:a,6.55]),L([-3.9,e?a:b,9.35]),.07);palo(L([-10.8,N_[i+1]-.15,9.38]),L([-3.9,N_[i+1]-.15,9.38]),.1)}
-  // paños claros: uno en cada piso, al lado de la escala que toca
-  for(const[x,y,w,k]of[[-3.68,Y.p[1],2.6,0],[-3.68,Y.p[3],2.6,5]])tela((u,v)=>L([x+.12*sin(u*5+v*3)*v+.03,y-.2-v*3.4,6.7+u*w]),12,12,TV[k],.25,k);
-  for(const[x,y]of[[x1,Y.p[0]],[x2,Y.p[1]],[x1,Y.p[2]],[x2,Y.p[3]]])tela((u,v)=>L([x+.34+u*.34,y+1.0-v*1.1,7.86+.07*sin(v*6+u*3)]),4,6,TV[5],.3,y)}
+ // el andamio aligerado: solo dos pies derechos exteriores delgados y tornapuntas cortas clavadas a la piedra de la pierna; sin aspas ni palos delante para dejar la pierna a la vista
+ {const top=Y.p[3];
+  for(const[x,z,y]of[[-10.75,9.35,Y.rel],[-3.95,9.35,top],[-11.95,10.2,Y.rel]])palo(L([x,x<-11.8?Y.p[2]:.4,z]),L([x,y+(x<-11.8?1.05:-.08),z]),.10,1,MA,6);
+  palo(L([-11.95,Y.p[2],10.2]),L([-10.75,Y.p[2]-2.4,9.35]),.085);
+  // ménsulas cortas en lo alto del andamio (sin palo de 23 m hasta la playa)
+  palo(L([-2.95,top-.10,10.05]),L([-3.95,top-2.0,9.35]),.085);
+  palo(L([-2.95,top-.10,6.72]),L([-3.95,top-2.0,6.72]),.08);
+  // apoyos interiores clavados a la piedra en cada descansillo (reemplazan los dos postes pegados a la pierna y las aspas)
+  const N_=[Y.pie,...Y.p];
+  for(let i=0;i<4;i++){
+   const y=N_[i+1];
+   palo(L([-10.75,y-.15,9.35]),L([-3.95,y-.15,9.35]),.075);
+   puntal(-10.5,y,6.65,-7.2,.095,2.2);
+   puntal(-4.2,y,6.65,-6.8,.095,2.2);
+  }
+  // pequeña señal de tela en el remate de cada escala (sin paños grandes que tapen la pierna)
+  for(const[x,y]of[[x1,Y.p[0]],[x2,Y.p[1]],[x1,Y.p[2]],[x2,Y.p[3]]])tela((u,v)=>L([x+.32+u*.26,y+.95-v*.85,7.86+.06*sin(v*6+u*3)]),4,6,TV[5],.28,y)}
  // puntales de los descansillos y de la torre
  for(const[x,z,y,b]of[[-16.9,-9.8,Y.t[0],14],[-16.9,-6.9,Y.t[0],14],[-7.4,-9.8,Y.t[1],5],[-16.9,-6.9,Y.t[2],7],[-12,-6.9,Y.t[2]-1.7,5],[-7.0,-9.6,Y.t[3],5],[-6.4,-7.2,Y.t[3],4],[-13,-9.2,Y.t[0]-1.3,14]])puntal(x,y,z,.5,.12,b);
  for(const[x,z]of[[-15.7,-6.75],[-15.7,-9.95],[-8.5,-6.7],[-8.5,-9.95],[-17.15,-9.95],[-17.15,-6.75]])palo(L([x,x<-8.6?Y.t[0]-.6:Y.cin-1.2,z]),L([x,(x<-17?Y.t[2]:x<-15?Y.t[2]:Y.t[3])+1.05,z]),.12,1,MA,6);
@@ -135,17 +146,17 @@ export const camina=(h)=>{const{caj,palo,soga,tela,pon,colada,casa,cama,telar,cu
   // telas viejas que tapan el valle hasta que se llega al mirador
   const a=SUB,b=borde(L(SUB)),d=N([b[0]-a[0],0,b[2]-a[2]]),s=[-d[2],0,d[0]],sg=(s[0]*.57+s[2]*.82)>0?1:-1,pp=(t,o,y)=>[a[0]+(b[0]-a[0])*t+s[0]*o*sg,a[1]+(b[1]-a[1])*max(0,t)+y,a[2]+(b[2]-a[2])*t+s[2]*o*sg];
   for(const t of[-1.7,-1.1,-.5,.1,.98])palo(L(pp(t,1.12,-.3)),L(pp(t,1.12,2.9)),.06,1,MA,5);for(const[a_,b_]of[[-1.7,-1.1],[-1.1,-.5],[-.5,.1],[.1,.98]])soga([0,.25,.5,.75,1].map(u=>L(pp(a_+(b_-a_)*u,1.12,2.72-.42*sin(PI*u)))),.03);
-  // telas viejas del mirador: pliegues hondos que caen desde los nudos, bajo deshilachado con tiras colgando y remiendos cosidos de otro color (sin tocar el camino ni destapar El Ojo antes de tiempo)
-  const REM_=[3,0,5,1];
+  // telas viejas del mirador: pliegues hondos que caen desde los nudos, bajo deshilachado con tiras colgando y remiendos cosidos a dos caras bien visibles (sin tocar el camino ni destapar El Ojo antes de tiempo)
+  const REM_={0:3,1:3,3:5,5:0};
   for(const[t0,t1,k]of[[-1.7,-1.09,0],[-1.1,-.49,5],[-.5,.11,3],[.1,.98,1]]){
-   const pl=(u,v)=>{const nudo=min(1,min(u,1-u)*6),f1=sin(u*PI*9+k*1.3)*.135,f2=sin(u*PI*17+v*1.6+k*2.7)*.048;return[t0+(t1-t0)*u,1.12+(f1+f2)*v*(.18+.82*nudo)+.05*sin(v*PI)*v,(2.72-.42*sin(PI*u))*(1-v)-.14*v+(.055*sin(u*19+k*3))*v*v]};
-   tela((u,v)=>L(pp(...pl(u,v))),15,13,TV[k],.28,k,9);
+   const pl=(u,v)=>{const nudo=min(1,min(u,1-u)*6),f1=sin(u*PI*9+k*1.3)*.155,f2=sin(u*PI*17+v*1.6+k*2.7)*.052;return[t0+(t1-t0)*u,1.12+(f1+f2)*v*(.18+.82*nudo)+.05*sin(v*PI)*v,(2.72-.42*sin(PI*u))*(1-v)-.14*v+(.055*sin(u*19+k*3))*v*v]};
+   tela((u,v)=>L(pp(...pl(u,v))),16,13,TV[k],.28,k,9);
    if(!LEJ){
-    // remiendo cosido de otro color bien visible sobre los pliegues (doble cara ya en el material)
-    const pk=REM_[k%4],u0=k===1?.16:.24+.14*(k%3),v0=k===1?.26:.30+.12*((k+1)%3),uw=.28,vh=.26;
-    tela((u,v)=>{const q=pl(u0+u*uw,v0+v*vh);return L(pp(q[0],q[1]-.022,q[2]))},5,5,TV[pk],0,k+21,9);
+    // remiendo cosido de otro color a dos caras (±0.032 m) con malla fina en el centro visible de la cortina turquesa (u=0.52..0.82)
+    const pk=k===1?5:(REM_[k]??0),u0=k===1?.52:.24+.12*(k%3),v0=k===1?.36:.30+.12*((k+1)%3),uw=k===1?.30:.28,vh=k===1?.28:.26;
+    for(const df of[-.032,.032])tela((u,v)=>{const q=pl(u0+u*uw,v0+v*vh);return L(pp(q[0],q[1]+df,q[2]))},k===1?12:9,7,TV[pk],0,k+21,9);
     // flecos y tiras deshilachadas colgando del bajo
-    for(let f=0;f<4;f++){const uf=.14+.24*f+.03*sin(k*3+f),wf=.038+.016*(f&1),lf=.26+.22*((f+k)%3)*.5;tela((u,v)=>{const q=pl(uf+(u-.5)*wf,.92+v*.08);return L(pp(q[0],q[1]+.022*sin(v*5+f),q[2]-v*lf))},2,3,TV[k],0,k*7+f,9)}
+    for(let f=0;f<5;f++){const uf=.11+.195*f+.025*sin(k*3+f),wf=.032+.014*(f&1),lf=.24+.24*((f+k)%3)*.5;tela((u,v)=>{const q=pl(uf+(u-.5)*wf,.93+v*.07);return L(pp(q[0],q[1]+.024*sin(v*5+f),q[2]-v*lf))},2,3,TV[k],0,k*7+f,9)}
    }
   }
   if(!LEJ)for(let i=0;i<6;i++){const p=pp(-.04-i*.075,0,-.035);caj(M(A,T(...p),RY(atan2(d[0],d[2]))),[0,0,0],[.98,.035,.155])}

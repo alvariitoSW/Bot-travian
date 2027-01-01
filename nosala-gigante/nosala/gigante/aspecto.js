@@ -62,12 +62,47 @@ void main(){float ds=distance(w,cameraPosition);
 #endif
  vec3 N=N0,c;float ce=smoothstep(40.,8.,ds),me=smoothstep(150.,30.,ds),up=smoothstep(.45,.9,N0.y),ao=k.x,al=1.;e_=pow(abs(N0),vec3(6.));e_/=dot(e_,vec3(1.));
 #if TIPO==3
- // la piedra de los gigantes: la misma de los acantilados, con sus capas rojas y claras, y los chorretones de siglos de lluvia
+ // la piedra de los gigantes: la misma de los acantilados, con sillares labrados, marcas de cincel de cerca, musgo en la sombra y chorretones de lluvia
  vec3 a1=vec3(.5,.5,.5),a2=a1;if(me>.01)a1=mix(a1,tri_(tRo,.085,0.).rgb,me);float m2=smoothstep(90.,35.,ds);if(m2>.01)a2=mix(a2,tri_(tRo,.31,0.).rgb,m2);float g1=tri_(tL,.021,0.).r,g2=tri_(tL,.09,0.).g,g4=ce>.01?tri_(tL,1.7,0.).g:.5;
  {float ga=cae_(vec2(.034,.0045),0.).g,y=w.y+.045*w.x-.03*w.z+(ga-.5)*3.+(g2-.5)*.8,c0=cap_(y),c1=cap_(y+.55);c=mix(vec3(.30,.135,.090),vec3(.56,.305,.185),smoothstep(.36,.50,c0));c=mix(c,vec3(.64,.42,.285),smoothstep(.50,.60,c0));c=mix(c,vec3(.68,.49,.385),smoothstep(.62,.68,c0)*.7);
   N=normalize(N+vec3(0.,(c0-c1)*3.2*(1.-up),0.)+pega_(a1.xy*2.-1.)*.5*me+pega_(a2.xy*2.-1.)*.30*m2);c*=(.62+.55*a1.z)*(.72+.5*a2.z);
   if(ce>.01){vec3 a3=tri_(tRo,1.1,0.).rgb;c*=mix(1.,.70+.62*a3.z,ce);N=normalize(N+pega_(a3.xy*2.-1.)*.26*ce);}/* de cerca, el grano: el taller no lo tenía y se veía lisa */
-  c*=1.-(1.-up)*.26*smoothstep(.40,.66,cae_(vec2(.075,.0052),g1*.06).g*.6+cae_(vec2(.23,.016),g1*.2).g*.4);c=mix(c,vec3(.62,.50,.38)*(.7+.4*g4),up*.6);c*=vC;}
+  // juntas de sillar ciclópeo en las caras esculpidas del gigante (nunca en losas planas de suelo pisable)
+  float vertical=1.-smoothstep(.55,.82,N0.y);
+  float silVis=smoothstep(85.,16.,ds)*vertical;
+  float silJ=0.;
+  if(silVis>.01){
+   float sy=w.y*.78+(g2-.5)*.09;float row=floor(sy),fy=fract(sy);
+   float sh=((w.x*e_.z+w.z*e_.x+(w.x+w.z)*.5*e_.y)*.48)+mod(row,2.)*.5+(g1-.5)*.12;
+   float fx=fract(sh),colId=floor(sh);
+   float bRnd=fract(sin(row*12.9898+colId*78.233)*43758.5453);
+   float jh=smoothstep(.042,.008,min(fy,1.-fy));
+   float jv=smoothstep(.032,.006,min(fx,1.-fx))*smoothstep(.25,.65,g2+.22);
+   silJ=max(jh,jv*.82)*silVis;
+   // tono distinto por sillar + sombra honda en la junta + canto biselado en la normal
+   c*=mix(1.,.90+.20*bRnd,silVis*.75);
+   c*=1.-.46*silJ;
+   float bvy=(smoothstep(.08,.015,fy)-smoothstep(.92,.985,fy))*silVis;
+   N=normalize(N+vec3(0.,bvy*.42,0.));
+   // marcas de cincel de cerca: estrías finas de labra manual por bloque, rotas por el grano
+   if(ce>.01){
+    float dirC=bRnd>.5?1.:-1.;
+    float chU=(w.x+w.z)*27.5+w.y*19.5*dirC+g2*6.5;
+    float chS=sin(chU*3.14159)*smoothstep(.38,.74,g4+.14)*(1.-silJ)*smoothstep(28.,6.,ds);
+    c*=1.+.048*chS*ce;
+    N=normalize(N+pega_(vec2(chS*dirC,chS))*.13*ce);
+   }
+  }
+  c*=1.-(1.-up)*.26*smoothstep(.40,.66,cae_(vec2(.075,.0052),g1*.06).g*.6+cae_(vec2(.23,.016),g1*.2).g*.4);c=mix(c,vec3(.62,.50,.38)*(.7+.4*g4),up*.6);c*=vC;
+  // musgo donde no da el sol y en las juntas hondas de la pierna (sombra, repisas y huecos; fuera de las losas pisadas de la calle)
+  {float zonaM=smoothstep(44.,34.,w.y)*max(vertical,smoothstep(.65,.92,silJ));
+   float som=max(smoothstep(.76,.18,k.y)*smoothstep(.98,.35,ao*.55+k.y*.45),silJ*smoothstep(.88,.25,k.y)*.85);
+   float rep=smoothstep(.02,.55,N0.y+.65*silJ);
+   float mRu=smoothstep(.24,.60,g2*.54+g1*.46+silJ*.44+rep*.20);
+   float mus=zonaM*som*mRu*smoothstep(1.2,3.4,w.y)*smoothstep(120.,14.,ds);
+   vec3 colM=mix(vec3(.065,.118,.034),vec3(.185,.225,.068),g4*.65+g2*.35);
+   c=mix(c,colM,mus*.86);
+   N=normalize(N+pega_(vec2(g4-.5,g2-.5))*.24*mus*ce);}}
 #elif TIPO==0
  // barro cocido: tinajas y tejas
  {vec3 a2=tri_(tRo,.9,0.).rgb;float g2=tri_(tL,.35,0.).g,g3=tri_(tL,1.3,0.).r;c=vC*mix(vec3(.265,.20,.165),vec3(.43,.345,.285),smoothstep(.3,.7,g2*.6+g3*.4))*(.55+.75*a2.z);c*=mix(1.,.55,smoothstep(.46,.62,cae_(vec2(.7,.05),.2).g)*(1.-up)*.7);N=normalize(N+pega_(a2.xy*2.-1.)*.28*ce);}
@@ -79,7 +114,7 @@ void main(){float ds=distance(w,cameraPosition);
  {vec3 a3=ce>.01?tri_(tRo,1.1,0.).rgb:vec3(.5);if(vC.r>1.3){float s_=.5+.5*sin((R.x*46.+R.y*30.)*1.4);c=vec3(.235,.190,.135)*vC*.60*mix(1.,.80+.26*s_,ce)*(.75+.5*a3.z);}
  else{float fi=texture2D(tL,vec2(R.x*.5+R.y*.1,R.y*2.6)).r,f2=texture2D(tL,vec2(R.x*.16+.4,R.y*7.3+R.x*.05)).g;c=mix(vec3(.170,.118,.080),vec3(.455,.355,.255),smoothstep(.22,.78,fi))*(.68+.56*a3.z);c*=1.-.62*ce*smoothstep(.60,.70,f2);N=normalize(N+pega_(a3.xy*2.-1.)*.4*ce);c=mix(c,vec3(.44,.385,.31)*(.7+.5*fi),up*.42)*vC;}}
 #elif TIPO==2
- {float g3=tri_(tL,.41,0.).r,hi=.5+.5*sin(R.x*420.)*sin(R.y*420.);c=vC*(.76+.34*g3)*(.88+.16*hi*ce);if(vC.r<1.5&&R.x+R.y>.001){/* bajo deshilachado en hilos de urdimbre */float fr_=texture2D(tL,vec2(R.x*11.+w.x*.4,R.y*2.2)).r,fle=R.y-.955-.135*(fr_-.45);if(fle>0.){float hiV=sin(R.x*260.+fr_*9.);if(fle>.085||hiV<mix(-.25,.78,fle/.085))discard;}/* cenefa, costura, pespunte y pliegues hondos que caen desde el nudo */float by=min(R.y,1.1-R.y),ar=texture2D(tL,vec2(R.x*.34+R.y*.07,R.y*.12)).g,pl_=sin(R.x*9.4+R.y*.7)*.5+.5;vec3 ot=vC.b>vC.r?vec3(.66,.56,.40):vec3(.115,.20,.235);float ba=smoothstep(.012,.0,abs(by-.075)-.018)+smoothstep(.006,.0,abs(by-.125)-.004);c=mix(c,ot*(.75+.4*g3),min(1.,ba)*.72);float brd=min(min(R.x,3.-R.x),min(R.y,1.1-R.y)),punt=smoothstep(.032,.018,abs(brd-.045))*step(.2,sin((R.x+R.y)*95.));c*=1.-.32*ce*smoothstep(.016,.004,abs(fract(R.x)-.5)*.6)-.24*smoothstep(.022,.0,by)-.26*ce*punt;c*=.72+.36*ar+.22*(pl_-.5)*smoothstep(.05,.65,R.y);N=normalize(N+vec3(1.,0.,1.)*((ar-.5)*.70+(pl_-.5)*.65));}if(vC.r<1.5)c=mix(c,mix(c,vec3(dot(c,vec3(.3,.59,.11))),.3)*.7,noc);}
+ {float g3=tri_(tL,.41,0.).r,hi=.5+.5*sin(R.x*420.)*sin(R.y*420.);c=vC*(.76+.34*g3)*(.88+.16*hi*ce);if(vC.r<1.5&&R.x+R.y>.001){/* bajo deshilachado en hilos finos de urdimbre */float fr_=texture2D(tL,vec2(R.x*13.+w.x*.45,R.y*2.4)).r,fle=R.y-.960-.125*(fr_-.45);if(fle>0.){float hiV=sin(R.x*320.+fr_*11.);if(fle>.078||hiV<mix(-.20,.82,fle/.078))discard;}/* cenefa, costura, pespunte y pliegues hondos que caen desde el nudo */float by=min(R.y,1.1-R.y),ar=texture2D(tL,vec2(R.x*.34+R.y*.07,R.y*.12)).g,pl_=sin(R.x*9.4+R.y*.7)*.5+.5;vec3 ot=vC.b>vC.r?vec3(.66,.56,.40):vec3(.115,.20,.235);float ba=smoothstep(.012,.0,abs(by-.075)-.018)+smoothstep(.006,.0,abs(by-.125)-.004);c=mix(c,ot*(.75+.4*g3),min(1.,ba)*.72);float brd=min(min(R.x,3.-R.x),min(R.y,1.1-R.y)),punt=smoothstep(.034,.016,abs(brd-.042))*step(.15,sin((R.x+R.y)*95.));c*=1.-.34*ce*smoothstep(.016,.004,abs(fract(R.x)-.5)*.6)-.28*smoothstep(.024,.0,by)-.34*ce*punt;c*=.68+.38*ar+.28*(pl_-.5)*smoothstep(.04,.62,R.y);N=normalize(N+vec3(1.,0.,1.)*((ar-.5)*.72+(pl_-.5)*.78));}if(vC.r<1.5)c=mix(c,mix(c,vec3(dot(c,vec3(.3,.59,.11))),.3)*.7,noc);}
 #endif
  float so=k.y*nube(w.xz);so*=mix(1.,smoothstep(.6,1.,k.y)*smoothstep(.2,.7,ao),noc);if(so>.01)so*=solda(w,N0);
 #if TIPO==5
@@ -93,9 +128,9 @@ void main(){float ds=distance(w,cameraPosition);
 #endif
  c*=bajoPie(w);
  // dentro de las casas y bajo los techos: penumbra honda y cálida; al sol, oro largo de tarde sobre paredes y losas
- float ab=smoothstep(.08,.84,ao),pen=mix(.48,1.,ab);vec3 cie=mix(cCie*vec3(.48,.46,.52),cCie*vec3(.94,.98,1.06),ab)*(.48+.52*ao)*pen,reb=cReb*(1.25*ao*(1.-.55*N.y)+.75*(1.-ab)*(1.-.65*noc));cie*=1.+1.12*noc;{float cer=.14*ce*(1.-noc)*(1.-k.y);cie*=1.+cer;reb*=1.+cer*1.2;}
+ float ab=smoothstep(.08,.84,ao),pen=mix(.44,1.,ab);vec3 cie=mix(cCie*vec3(.50,.46,.48),cCie*vec3(.95,.97,1.03),ab)*(.46+.54*ao)*pen,reb=cReb*vec3(1.10,.98,.86)*(1.32*ao*(1.-.52*N.y)+.82*(1.-ab)*(1.-.65*noc));cie*=1.+1.12*noc;{float cer=.14*ce*(1.-noc)*(1.-k.y);cie*=1.+cer;reb*=1.+cer*1.25;}
  float ndl=max(dot(N,L),0.),solK=mix(max(ndl*.88+.28*up+.08,0.),max(ndl*.96+.04,0.),noc);
- vec3 solLuz=cSol*mix(vec3(1.12,.99,.82),vec3(1.),noc)*so*solK*(1.32-.24*noc);
+ vec3 solLuz=cSol*mix(vec3(1.14,.99,.80),vec3(1.),noc)*so*solK*(1.35-.24*noc);
  vec3 o=c*(cie*(.54+.46*N.y)+reb+solLuz);
 #if TIPO==2
  o+=c*cSol*so*pow(max(dot(vd,L),0.),3.)*.38;if(vC.r>1.5)o=vC*vec3(.095,.085,.10)*(.75+.35*texture2D(tL,R*.9+.2).r)*(.92+.08*sin(t*7.+w.x*3.)*sin(t*3.1+w.y));else

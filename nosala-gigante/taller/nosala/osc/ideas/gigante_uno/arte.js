@@ -29,10 +29,10 @@ export const arte=h=>{const{caj,palo,soga,tela,pon,telar,torno,ojal,adorno,cuerp
  adorno(()=>{
   // lapas y mejillones en la piedra, a la altura que tapa la marea: racimos, no lluvia
   for(let r=0;r<13;r++){const a=PI*(.06+.9*r/12),cx=-7,cz=3.7,y0=1.55+1.25*az(r,1),o=pega([cx+cos(a)*6,y0,cz+sin(a)*6],[-cos(a),0,-sin(a)]);if(!o)continue;for(let i=0;i<11;i++){const s=.10+.55*Math.sqrt(az(r,i)),t=i*2.4,q_=pega([o.p[0]+o.n[0]*.8-sin(a)*cos(t)*s,o.p[1]+sin(t)*s*1.3,o.p[2]+o.n[2]*.8+cos(a)*cos(t)*s],o.n.map(v=>-v));if(!q_)continue;const e=.05+.055*az(i,r,4);i%3?torno(alNor(q_.p,q_.n,i),[[-.01,e],[e*.75,e*.42],[e*.55,.001]],6,4,LAPA):torno(M(alNor(q_.p,q_.n,i),RX(.5)),[[-.02,e*.3],[e*.9,e*.55],[e*2.0,.001]],5,1,[.496,.288,.096].map(v=>v))}}
-  // algas que cuelgan de los palos y de la piedra
-  for(const[x,z]of[[-10.75,9.35],[-3.95,9.35],[-7.4,9.35],[-10.75,6.55]])for(let i=0;i<3;i++){const g=i*2.1+x,w=.10+.05*az(i,x),l=.7+.7*az(i,z),y=2.75-.5*az(i,x,z);tela((u,v)=>L([x+cos(g)*.15+(u-.5)*w*sin(g)*(1-v*.6),y-v*l,z+sin(g)*.15-(u-.5)*w*cos(g)*(1-v*.6)]),3,6,VERDE,0,i,9)}
-  // ataduras: cada cruce del andamio, con sus vueltas de soga
-  const N_=[...Y.p];for(const y of N_)for(const[x,z]of[[-10.75,9.35],[-3.95,9.35],[-7.4,9.35],[-10.75,6.55],[-3.95,6.55]]){if(x===-3.95&&z===6.55&&y>23)continue;torno(M(A,T(x,y-.34,z),RZ(.16)),[[-.10,.15],[-.05,.185],[0,.175],[.05,.19],[.11,.15]],8,1,CAN);if(az(x,y,z)<.45)soga([L([x+.17,y-.35,z+.05]),L([x+.22,y-.75,z+.06]),L([x+.2,y-1.05-.4*az(y,x),z+.05])],.016)}
+  // algas que cuelgan de los dos pies exteriores y de la piedra
+  for(const[x,z]of[[-10.75,9.35],[-3.95,9.35]])for(let i=0;i<3;i++){const g=i*2.1+x,w=.10+.05*az(i,x),l=.7+.7*az(i,z),y=2.75-.5*az(i,x,z);tela((u,v)=>L([x+cos(g)*.15+(u-.5)*w*sin(g)*(1-v*.6),y-v*l,z+sin(g)*.15-(u-.5)*w*cos(g)*(1-v*.6)]),3,6,VERDE,0,i,9)}
+  // ataduras: cada cruce de los pies exteriores con sus vueltas de soga
+  const N_=[...Y.p];for(const y of N_)for(const[x,z]of[[-10.75,9.35],[-3.95,9.35]]){torno(M(A,T(x,y-.34,z),RZ(.16)),[[-.10,.15],[-.05,.185],[0,.175],[.05,.19],[.11,.15]],8,1,CAN);if(az(x,y,z)<.45)soga([L([x+.17,y-.35,z+.05]),L([x+.22,y-.75,z+.06]),L([x+.2,y-1.05-.4*az(y,x),z+.05])],.016)}
   // la cesta a medio bajar: pescante, roldana y su soga atada a la baranda de arriba
   {const x=-7.1,z=10.55,y1=Y.p[2];palo(L([x,y1+2.0,8.55]),L([x,y1+2.2,z+.25]),.075);palo(L([x,y1,9.12]),L([x,y1+2.12,9.12]),.08);palo(L([x,y1+1.1,9.15]),L([x,y1+2.05,9.95]),.05);torno(M(A,T(x-.04,y1+1.98,z),RZ(PI/2)),[[-.05,.13],[-.02,.10],[.02,.10],[.05,.13]],9,1);
    const yb=Y.p[0]+1.35;soga([L([x,y1+1.86,z+.09]),L([x+.05,(y1+yb)/2,z+.09]),L([x,yb+.95,z+.09])],.022);soga([L([x,y1+1.98,z-.12]),L([x+.3,y1+1.45,9.6]),L([x+.55,y1+.98,9.27])],.022);const B=M(A,T(x,yb,z+.09),RZ(.13),RY(.6));cesta(B,.36);for(let i=0;i<4;i++){const a=i*PI/2;soga([ap(B,[cos(a)*.36,.33,sin(a)*.36]),L([x,yb+.98,z+.09])],.014)}
