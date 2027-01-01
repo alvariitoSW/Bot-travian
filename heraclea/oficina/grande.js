@@ -1,0 +1,35 @@
+// Un vídeo o una foto a pantalla completa. Si trae el antes y el ahora (en dos archivos, o en uno muy ancho partido por la mitad), se ponen como mejor quepan: uno encima del otro con el móvil de pie, al lado si está tumbado.
+// Se dibuja en un lienzo, para recortar cada mitad sin llevar dos vídeos a destiempo. «Girar» lo tumba aunque el móvil tenga la pantalla fija.
+const el=(n,t,c)=>{const e=document.createElement(n);if(t)e.textContent=t;if(c)e.className=c;return e},bot=(t,f,c)=>{const b=el('button',t,c);b.type='button';b.onclick=f;return b};
+const PARTIDO=2.6,mmss=s=>`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`,esV=x=>x.tagName==='VIDEO';
+let G=null,tapa=()=>{};
+/** f(true|false): avisa al taller para que no dibuje la sala debajo */
+export const alTapar=f=>{tapa=f};
+export const abierto=()=>!!G;
+/** el botón que lo abre. de(): {fuentes:[{u,video,t}], titulo, lados, t, sigue} */
+export const botonGrande=(de,c='grb')=>bot('Pantalla completa',e=>{e.stopPropagation();const d=de();if(d)grande(d)},c);
+/** fuentes: una o dos; lados: cómo se llaman las mitades de un vídeo partido; t: segundo en que empieza; cierra(t): al volver */
+export function grande({fuentes,titulo='',lados=['Antes','Ahora'],t=0,cierra=()=>{}}){G?.fin();
+ const w=el('div','','gra'),es=el('div','','gre'),cv=el('canvas'),ba=el('div','','grc'),mo=el('div','','grm'),fi=el('div','','grf'),av=el('p','Abriendo…','gra-v'),x=cv.getContext('2d'),antes=document.activeElement;w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');w.setAttribute('aria-label',titulo||'A pantalla completa');
+ let P=[],M=-1,gi=false,vivo=true,mov=0;const V=[];
+ const F=fuentes.map(f=>{if(!f.video){const i=new Image();i.onload=listo;i.onerror=mal;i.src=f.u;return i}const v=document.createElement('video');v.muted=v.playsInline=v.loop=true;v.preload='auto';let tr=false;/* hay servidores que no dejan saltar dentro de un vídeo: entonces se trae entero */v.onloadeddata=async()=>{if(!tr&&!(v.seekable.length&&v.seekable.end(v.seekable.length-1)>.1)){tr=true;try{const b=await(await fetch(f.u)).blob();if(vivo){v.src=URL.createObjectURL(b);return}}catch{}}if(v.duration)v.currentTime=Math.min(t,Math.max(0,v.duration-.05));v.play().catch(()=>{});listo()};v.onerror=mal;v.onplay=v.onpause=()=>pinta();v.src=f.u;V.push(v);return v});
+ function mal(){av.textContent='No se ha podido abrir. Ciérralo y prueba otra vez.';av.hidden=false}
+ const lado=f=>esV(f)?[f.videoWidth,f.videoHeight]:[f.naturalWidth,f.naturalHeight];
+ function listo(){if(P.length||!vivo||F.some(f=>!lado(f)[0]))return;av.hidden=true;if(F.length>1)P=F.map((f,i)=>({f,x:0,w:lado(f)[0],h:lado(f)[1],t:fuentes[i].t||lados[i]}));else{const[a,h]=lado(F[0]);P=a/h>=PARTIDO?[0,1].map(i=>({f:F[0],x:i*a/2,w:a/2,h,t:lados[i]})):[{f:F[0],x:0,w:a,h,t:''}]}
+  if(P.length>1)for(const[k,n]of[[-1,'Los dos'],[0,P[0].t],[1,P[1].t]]){const b=bot(n,()=>{M=k;pinta()});b.dataset.m=k;mo.insertBefore(b,gb)}pinta()}
+ const pl=bot('Parar',()=>{const p=V[0]?.paused;V.forEach(v=>p?v.play().catch(()=>{}):v.pause())}),ra=el('input'),se=el('small'),le=bot('Lento',()=>{const r=V[0].playbackRate<1?1:.25;V.forEach(v=>v.playbackRate=r);pinta()}),gb=bot('Girar',()=>{gi=!gi;pinta()}),ce=bot('✕',()=>fin(),'grx');ce.setAttribute('aria-label','Cerrar la pantalla completa');
+ ra.type='range';ra.min=0;ra.max=1000;ra.value=0;ra.setAttribute('aria-label','Por dónde va el vídeo');ra.oninput=()=>{mov=performance.now();V.forEach(v=>{v.pause();if(v.duration)v.currentTime=ra.value/1000*(v.duration-.05)})};
+ fi.append(pl,ra,se,le);if(!V.length)fi.hidden=true;mo.append(gb);ba.append(mo,fi);es.append(cv,av);w.append(es,ce,ba);document.body.append(w);cv.onclick=()=>V.length&&pl.click();
+ /** cabe: la escala si van en fila o en pila */
+ const cabe=(L,W,H,pila)=>{const g=pila?8:8,a=Math.max(...L.map(p=>p.w/p.h));return pila?Math.min(W,(H-g*(L.length-1))/L.length*a):Math.min((W-g*(L.length-1))/L.length,H*a)};
+ function pinta(){if(!vivo)return;const L=P.length>1&&M>=0?[P[M]]:P,cw=es.clientWidth,ch=es.clientHeight,a=L.length?Math.max(...L.map(p=>p.w/p.h)):1;
+  gb.hidden=!L.length||!(cw<ch&&a>1.1);const r=gi&&!gb.hidden,W=r?ch:cw,H=r?cw:ch,d=Math.min(2,devicePixelRatio||1);if(cv.width!==Math.round(W*d)||cv.height!==Math.round(H*d)){cv.width=Math.round(W*d);cv.height=Math.round(H*d)}cv.style.cssText=`width:${W}px;height:${H}px;transform:translate(-50%,-50%)${r?' rotate(90deg)':''}`;
+  gb.setAttribute('aria-pressed',r);gb.textContent=r?'Enderezar':'Girar';mo.querySelectorAll('[data-m]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.m===M));mo.hidden=P.length<2&&gb.hidden;pl.textContent=V[0]?.paused?'Ver':'Parar';le.setAttribute('aria-pressed',V[0]?.playbackRate<1);
+  x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,W,H);x.imageSmoothingQuality='high';if(!L.length)return;const pi=L.length>1&&cabe(L,W,H,true)>cabe(L,W,H,false),n=L.length,g=8;L.forEach((p,i)=>{const bw=pi?W:(W-g*(n-1))/n,bh=pi?(H-g*(n-1))/n:H,k=Math.min(bw/p.w,bh/p.h),dw=p.w*k,dh=p.h*k;/* juntas, sin hueco negro en medio */let X=(bw-dw)/2,Y=(bh-dh)/2;if(n>1){if(pi){const al=L.map(q=>q.h*Math.min(bw/q.w,bh/q.h)),to=al.reduce((s,v)=>s+v,0)+g;Y=(H-to)/2+(i?al[0]+g:0)}else X=i?bw+g+0:bw-dw}
+   x.drawImage(p.f,p.x,0,p.w,p.h,X,Y,dw,dh);if(F.length>1){x.font='600 15px "Segoe UI",system-ui,Roboto,sans-serif';const tw=x.measureText(p.t).width;x.fillStyle='#12302fd9';x.fillRect(X,Y,tw+18,26);x.fillStyle='#ffdf9a';x.fillText(p.t,X+9,Y+18)}})}
+ const gira=()=>{if(!vivo)return;requestAnimationFrame(gira);const v=V[0];if(!v)return;if(v.duration){if(performance.now()-mov>250)ra.value=v.currentTime/v.duration*1000;se.textContent=`${mmss(v.currentTime)} / ${mmss(v.duration)}`}if(V[1]&&!v.paused&&V[1].duration&&Math.abs(V[1].currentTime-v.currentTime)>.25&&v.currentTime<V[1].duration)V[1].currentTime=v.currentTime;pinta()};
+ const tecla=e=>{e.stopPropagation();if(e.key==='Escape')fin();else if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();pl.click()}},mide=()=>requestAnimationFrame(pinta),ob=new ResizeObserver(mide);
+ function fin(){if(!vivo)return;vivo=false;G=null;const s=V[0]?.currentTime||0;V.forEach(v=>{v.pause();if(v.src.startsWith('blob:'))URL.revokeObjectURL(v.src);v.removeAttribute('src');v.load()});ob.disconnect();removeEventListener('keydown',tecla,true);w.remove();if(document.fullscreenElement)document.exitFullscreen?.().catch(()=>{});tapa(false);antes?.focus?.({preventScroll:true});cierra(s)}
+ G={fin,get modo(){return M},get partes(){return P.length}};addEventListener('keydown',tecla,true);ob.observe(es);tapa(true);/* donde se pueda, también sin la barra de la aplicación */try{w.requestFullscreen?.({navigationUI:'hide'})?.catch(()=>{})}catch{}ce.focus({preventScroll:true});requestAnimationFrame(gira);return G}
+/** deja en pausa un vídeo de la página mientras está en grande, y lo devuelve por donde iba */
+export const deVideo=(v,mas={})=>{const p=v.paused,t=v.currentTime||0;v.pause();return{fuentes:[{u:v.currentSrc||v.src,video:true}],t,...mas,cierra:s=>{try{v.currentTime=s}catch{}if(!p)v.play().catch(()=>{})}}};

@@ -112,21 +112,34 @@
   }
  ],
  "ias": {
-  "antigravity": "Parado: tu ordenador está apagado. Sigue solo cuando lo enciendas.",
+  "antigravity": "Trabajando: ahora, con el muerto de guardia. Necesita tu ordenador encendido.",
   "codex": "Trabaja esta noche en la nube, sin tu ordenador. Mira su cola cada hora."
  },
  "lista": [
   {
-   "cuando": "2027-01-01T01:11:24Z",
+   "estado": "cola",
+   "ia": "antigravity",
+   "id": "antigravity-036",
+   "manual": "nosala-isla",
+   "rama": "antigravity/gigante",
+   "recibido": "2027-01-01T02:06:53Z",
+   "titulo": "El primer gigante: otra vuelta a la calle y la pierna",
+   "turno": 2,
+   "va": "Sigue puliendo la calle. Después, menos palos, más pierna a la vista y otro ritmo al trepar."
+  },
+  {
+   "cuando": "2027-01-01T01:41:58Z",
    "empezado": "2027-01-01T01:11:24Z",
-   "estado": "hace",
+   "estado": "nota",
+   "falta": "Falta tu nota.",
    "ia": "antigravity",
    "id": "antigravity-028",
    "manual": "nosala-lucha",
    "rama": "antigravity/guardia-muerto-3",
    "recibido": "2027-01-01T01:00:04Z",
+   "terminado": "2027-01-01T01:41:58Z",
    "titulo": "El muerto de guardia: que el pinchazo pinche",
-   "va": "El pinchazo, a medias. Está parado: sigue cuando se encienda tu ordenador."
+   "va": "La espada ya sale recta hacia el pecho, en tres tiempos claros. Hay un vídeo con el antes y el ahora."
   },
   {
    "estado": "cola",
@@ -140,27 +153,28 @@
    "va": "Mirará una vez lo que entregue Antigravity cuando se encienda el ordenador."
   },
   {
-   "cuando": "2027-01-01T01:22:16Z",
-   "estado": "cola",
+   "cuando": "2027-01-01T01:42:27Z",
+   "empezado": "2027-01-01T01:42:27Z",
+   "estado": "hace",
    "ia": "antigravity",
    "id": "antigravity-029",
    "manual": "nosala-lucha",
    "rama": "antigravity/guardia-muerto-3",
    "recibido": "2027-01-01T01:22:14Z",
    "titulo": "El muerto de guardia: que respire mal y nunca esté quieto",
-   "turno": 1,
-   "va": "Que respire mal, que la cabeza le cuelgue y que la espada nunca esté quieta del todo."
+   "va": "Antigravity está con ello: que respire mal, que le cuelgue la cabeza y que la espada nunca esté quieta."
   },
   {
-   "estado": "cola",
+   "estado": "hace",
    "ia": "codex",
    "id": "codex-024",
    "manual": "nosala-juego",
    "rama": "chatgpt/junta-noche",
+   "recibido": "2027-01-01T01:39:00Z",
    "titulo": "Juntar lo ya hecho en un solo vídeo",
-   "turno": 1,
-   "va": "El Cíclope, el agua, el cocodrilo, la capa y las frases, juntos y probados. Mañana ves un vídeo, no siete.",
-   "recibido": "2027-01-01T01:39:00Z"
+   "va": "ChatGPT está con ello desde las 02:07: junta el Cíclope, el agua, el cocodrilo, la capa y las frases en un solo vídeo.",
+   "empezado": "2027-01-01T02:07:39Z",
+   "cuando": "2027-01-01T02:07:39Z"
   },
   {
    "estado": "cola",
@@ -168,10 +182,10 @@
    "id": "codex-025",
    "manual": "nosala-lucha",
    "rama": "chatgpt/mano-levanta",
+   "recibido": "2027-01-01T01:39:00Z",
    "titulo": "La mano que te levanta, otra vez entera",
    "turno": 2,
-   "va": "Que os agarréis del antebrazo de verdad, sin que los dedos se atraviesen.",
-   "recibido": "2027-01-01T01:39:00Z"
+   "va": "Que os agarréis del antebrazo de verdad, sin que los dedos se atraviesen."
   },
   {
    "cuando": "2026-12-31T23:50:00Z",
@@ -182,7 +196,7 @@
    "rama": "antigravity/monte-suelo-2",
    "recibido": "2026-12-31T23:36:57Z",
    "titulo": "Pulir el suelo del Monte: hierba y tierra",
-   "turno": 2,
+   "turno": 1,
    "va": "Los mismos 23 metros: hierba que haga masa, piedras menos iguales, tierra con polvo y hojas. Si te gusta, sigue el resto."
   },
   {
@@ -202,10 +216,10 @@
    "id": "codex-026",
    "manual": "nosala-juego",
    "rama": "chatgpt/barco-despertar",
+   "recibido": "2027-01-01T01:39:00Z",
    "titulo": "El barco: abrir los ojos remando",
    "turno": 3,
-   "va": "Negro, abres los ojos, tus manos en el remo, la tormenta y después el timón.",
-   "recibido": "2027-01-01T01:39:00Z"
+   "va": "Negro, abres los ojos, tus manos en el remo, la tormenta y después el timón."
   },
   {
    "estado": "cola",
@@ -213,10 +227,10 @@
    "id": "codex-027",
    "manual": "nosala-lucha",
    "rama": "chatgpt/barro-lid",
+   "recibido": "2027-01-01T01:39:00Z",
    "titulo": "El barro de la pelea, otra vuelta",
    "turno": 4,
-   "va": "Que la arena no dibuje laberintos, y que el barro y el mar se noten.",
-   "recibido": "2027-01-01T01:39:00Z"
+   "va": "Que la arena no dibuje laberintos, y que el barro y el mar se noten."
   },
   {
    "estado": "cola",
@@ -224,10 +238,10 @@
    "id": "codex-028",
    "manual": "nosala-supervivencia",
    "rama": "chatgpt/cabana-troncos",
+   "recibido": "2027-01-01T01:39:00Z",
    "titulo": "Talar, traer troncos y una cabaña más grande",
    "turno": 5,
-   "va": "Primer trozo: cortar el pino, llevar el tronco con las dos manos y la cabaña en tres fases.",
-   "recibido": "2027-01-01T01:39:00Z"
+   "va": "Primer trozo: cortar el pino, llevar el tronco con las dos manos y la cabaña en tres fases."
   },
   {
    "cuando": "2026-12-31T21:42:00Z",
@@ -679,7 +693,7 @@
    "va": "Puso nota a 26 fotos, de 6 a 8,5, y diseñó la ciudad que falta."
   }
  ],
- "puesto_al_dia": "2027-01-01T01:39:21Z",
+ "puesto_al_dia": "2027-01-01T02:13:20Z",
  "renueva": {
   "claude": "2027-01-04T14:00:00Z"
  },

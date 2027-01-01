@@ -1,5 +1,6 @@
 // El director de un departamento: cómo va, qué toca ahora (con su botón), dónde se ha atascado y una vuelta por las partes para decir cuáles fallan. Todo sale de datos ya guardados: funciona igual con Claude en pausa y no gasta.
 // El trabajo está en departamentos.json. Lo que decide el usuario, en `tablero/dir-<departamento>`: {acuerdo:fecha, notas:{parte:{v,t,cuando}}, ronda:{parte:{v,t}}}.
+import {grande,deVideo} from './grande.js';
 const el=(n,t,c)=>{const e=document.createElement(n);if(t)e.textContent=t;if(c)e.className=c;return e},bot=(t,f,c)=>{const b=el('button',t,c);b.type='button';b.onclick=f;return b};
 const NOM={claude:'Claude',codex:'ChatGPT',antigravity:'Antigravity'},ES={hecho:['Hecha','#4f9a5c'],nota:['Espera tu nota','#e0a52e'],atasco:['Atascada','#d8623f'],marcha:['En marcha','#4f9a5c'],falta:['Por hacer','#a89c86']},frases=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' y '+a.at(-1),baja=t=>t[0].toLowerCase()+t.slice(1);
 /** datos: departamentos.json · lista(): los encargos de las otras IA · turno(): quién está en pausa · envia(mesa,{texto,fallos,sobre}): lo deja en «Tus pedidos» · abre(k): enseña esa obra en grande · cambia(): hay algo nuevo */
@@ -22,7 +23,7 @@ export function director({datos,lista,turno,envia,habla,pedido,porDonde,obras,av
   if(!g.acuerdo)return{t:'Dime si te vale cómo trabajamos. Lo firmas una vez y no te pregunto por cada arreglo.',b:'Ver el acuerdo',f:()=>{modo='acuerdo';cambia()}};
   const m=g.pedido&&pedido(g.pedido);if(m&&m.estado==='lanzado'){const c=m.camino,ya=c?.relevo||c?.avisado||c?.paso>1;return{t:ya?'Tu última vuelta está guardada y en marcha. No te toca nada más aquí.':'Tu vuelta está guardada. Falta que digas quién la hace.',b:ya?'Ver por dónde va':'Decir quién la hace',f:()=>porDonde(g.pedido)}}
   return{t:'Da una vuelta por el cuerpo y dime qué falla. Yo lo apunto y lo reparto.',b:'Empezar la vuelta',f:()=>{modo='ronda';k=0;cambia()}}};
- const foto=(f,v)=>{if(v){const x=Object.assign(document.createElement('video'),{src:obras+v,poster:obras+f,muted:true,loop:true,playsInline:true,autoplay:true});x.play?.().catch(()=>{});return x}const i=new Image();i.src=obras+f;i.alt='';return i};
+ const foto=(f,v)=>{if(v){const x=Object.assign(document.createElement('video'),{src:obras+v,poster:obras+f,muted:true,loop:true,playsInline:true,autoplay:true});x.play?.().catch(()=>{});x.onclick=()=>grande(deVideo(x));return x}const i=new Image();i.src=obras+f;i.alt='';return i};
  const lis=(h,a)=>{const s=el('div');s.append(el('h4',h));const u=el('ul');u.append(...a.map(t=>el('li',t)));s.append(u);return s},atras=()=>bot('Volver con el director',()=>{modo='';escribe=false;cambia()},'suave');
  const cerrar=()=>{modo='';escribe=false;k=0};
  /** la nota a una parte que la espera, sin salir de aquí */

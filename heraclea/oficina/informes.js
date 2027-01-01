@@ -1,3 +1,4 @@
+import {botonGrande,deVideo} from './grande.js';
 import {cortinilla} from './traer.js'
 // Las entregas viajan con la edición privada. No se piden permisos ni se abre otro sitio.
 const autores = {codex:'ChatGPT', antigravity:'Antigravity', claude:'Claude'}
@@ -97,7 +98,7 @@ export function contenido(r, recurso, juzga) {
     if (r.pares?.length) v.poster=recurso(r.pares[0].despues)
     v.src=recurso(r.video)
     const bloque=el('section')
-    bloque.append(v)
+    bloque.append(v,botonGrande(()=>deVideo(v,{titulo:r.titulo})))
     if(r.pregunta) bloque.append(el('p',r.pregunta))
     modos.push(['Vídeo',bloque])
   }
