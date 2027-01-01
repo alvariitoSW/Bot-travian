@@ -16,7 +16,7 @@ export const MUERTO={casco:false,coraza:true,escudo:true,arma:'espada',blason:1,
   piel:`${SANGRE_MUERTA}
    float a=rui(vRe*vec3(9.,7.,9.)),b=rui(vRe*31.+4.);
    float salF=smoothstep(.60,.86,rui(vRe*145.+2.)*.55+rui(vRe*340.)*.45)*smoothstep(.44,.72,rui(vRe*26.+1.));
-   if(ojo>.5){float l=dot(diffuseColor.rgb,vec3(.3,.59,.11));diffuseColor.rgb=mix(vec3(.13,.145,.155)*(.65+.5*l),diffuseColor.rgb*.45,.28);roughnessFactor=.74;catch_*=.10;}
+   if(ojo>.5){float l=dot(diffuseColor.rgb,vec3(.3,.59,.11));float irM=smoothstep(.17,.075,l);diffuseColor.rgb=mix(vec3(.24,.255,.25)*(.72+.65*l),vec3(.024,.030,.036)*(.45+2.6*l),irM);roughnessFactor=.82;catch_=0.;}
    else{
     float l=dot(diffuseColor.rgb,vec3(.3,.59,.11));vec3 g=mix(vec3(l)*vec3(.88,.98,.95),diffuseColor.rgb,.18);
     g*=mix(vec3(1.),vec3(.48,.53,.60),smoothstep(.42,.74,a*.68+b*.32));
@@ -79,11 +79,10 @@ export const MUERTO={casco:false,coraza:true,escudo:true,arma:'espada',blason:1,
      // el borde de cada jirón se dobla y pesa hacia abajo: la luz resbala en curva, no como cartón plano
      vec3 abajoV=normalize((viewMatrix*vec4(0.,-1.,0.,0.)).xyz);
      normal=normalize(mix(normal,normalize(normal+abajoV*.58),smoothstep(.11,.0,dy)*.62));
-    }else if(abs(vRe.x)>.28){
-     // bocas de las mangas gastadas y deshilachadas en la orilla, sin agujeros redondos en medio
-     float mg=abs(vRe.x)-.38-.035*rui(vec3(vRe.y*18.,vRe.z*18.,4.2))-.015*rui(vec3(vRe.y*48.,vRe.z*48.,1.1));
-     if(mg>.0)discard;
-     o=smoothstep(-.022,.0,mg)*.75;
+    }else if(abs(vRe.x)>.24){
+     // orilla de las mangas gastada y oscura, sin recortar aros flotantes alrededor del codo
+     float mg=abs(vRe.x)-.295-.016*rui(vec3(vRe.y*16.,vRe.z*16.,4.2));
+     o=smoothstep(-.025,.012,mg)*.55;
     }
    }
    float l=dot(diffuseColor.rgb,vec3(.3,.59,.11));
