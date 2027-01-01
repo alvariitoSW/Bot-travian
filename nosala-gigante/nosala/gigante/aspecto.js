@@ -94,14 +94,22 @@ void main(){float ds=distance(w,cameraPosition);
    }
   }
   c*=1.-(1.-up)*.26*smoothstep(.40,.66,cae_(vec2(.075,.0052),g1*.06).g*.6+cae_(vec2(.23,.016),g1*.2).g*.4);c=mix(c,vec3(.62,.50,.38)*(.7+.4*g4),up*.6);c*=vC;
-  // musgo donde no da el sol y en las juntas hondas de la pierna (sombra, repisas y huecos; fuera de las losas pisadas de la calle)
-  {float zonaM=smoothstep(44.,34.,w.y)*max(vertical,smoothstep(.65,.92,silJ));
-   float som=max(smoothstep(.76,.18,k.y)*smoothstep(.98,.35,ao*.55+k.y*.45),silJ*smoothstep(.88,.25,k.y)*.85);
+  // misma piedra que el acantilado de la cala: rebaja el naranja sobrado en el cuerpo tallado (sin apagar la calle de arriba) y mete polvo pálido en juntas y repisas
+  {float cuerpo=smoothstep(45.5,38.,w.y)*max(vertical,.58);
+   float lumP=dot(c,vec3(.3,.59,.11));
+   c=mix(c,vec3(lumP)*vec3(1.06,.97,.88),cuerpo*.44);
+   float polvo=(smoothstep(.05,.45,up)*smoothstep(.35,.72,g1*.55+g2*.45)+silJ*smoothstep(.25,.75,g2)*.82)*smoothstep(95.,12.,ds);
+   c=mix(c,vec3(.66,.59,.50)*(.78+.34*g4),polvo*.38*(1.-smoothstep(.8,.2,k.y)*.45));}
+  // musgo húmedo en lo bajo y musgo seco/liquen ocre metido en las juntas y grietas en sombra (nunca sobre las losas soleadas de la calle)
+  {float zonaM=smoothstep(44.5,33.,w.y)*max(vertical,smoothstep(.55,.90,silJ));
+   float som=max(smoothstep(.76,.16,k.y)*smoothstep(.98,.32,ao*.55+k.y*.45),silJ*smoothstep(.90,.22,k.y)*.90);
    float rep=smoothstep(.02,.55,N0.y+.65*silJ);
-   float mRu=smoothstep(.24,.60,g2*.54+g1*.46+silJ*.44+rep*.20);
-   float mus=zonaM*som*mRu*smoothstep(1.2,3.4,w.y)*smoothstep(120.,14.,ds);
-   vec3 colM=mix(vec3(.065,.118,.034),vec3(.185,.225,.068),g4*.65+g2*.35);
-   c=mix(c,colM,mus*.86);
+   float mRu=smoothstep(.22,.60,g2*.52+g1*.48+silJ*.46+rep*.20);
+   float mus=zonaM*som*mRu*smoothstep(1.2,3.4,w.y)*smoothstep(125.,14.,ds);
+   float seco=smoothstep(7.,24.,w.y)*.65+smoothstep(.25,.65,k.y)*.35;
+   vec3 colH=mix(vec3(.062,.112,.032),vec3(.175,.215,.065),g4*.65+g2*.35);
+   vec3 colS=mix(vec3(.205,.198,.112),vec3(.315,.285,.155),g4*.6+g2*.4);
+   c=mix(c,mix(colH,colS,clamp(seco,0.,1.)),mus*.84);
    N=normalize(N+pega_(vec2(g4-.5,g2-.5))*.24*mus*ce);}}
 #elif TIPO==0
  // barro cocido: tinajas y tejas
@@ -127,16 +135,33 @@ void main(){float ds=distance(w,cameraPosition);
  if(ce>.01&&w.y<3.2&&w.y>-2.){/* lo que deja el mar: verdín abajo, lapas en medio y una raya de sal */float q1=tri_(tL,.45,0.).g,q2=tri_(tL,2.7,.3).r,h=w.y+(q1-.5)*1.1,la=smoothstep(.56,.68,q2)*smoothstep(.42,.58,tri_(tL,.9,.6).r)*smoothstep(.25,.75,h)*smoothstep(2.15,1.5,h);c=mix(c,vec3(.70,.64,.54),ce*.55*smoothstep(2.0,2.2,h)*smoothstep(2.6,2.25,h)*smoothstep(.35,.6,q2));c=mix(c,mix(vec3(.050,.075,.026),vec3(.155,.185,.060),q2),ce*.80*smoothstep(1.15,.35,h));c=mix(c,vec3(.36,.33,.285)*(.5+.9*q2),ce*la*.75);}
 #endif
  c*=bajoPie(w);
- // dentro de las casas y bajo los techos: penumbra honda y cálida; al sol, oro largo de tarde sobre paredes y losas
- float ab=smoothstep(.08,.84,ao),pen=mix(.44,1.,ab);vec3 cie=mix(cCie*vec3(.50,.46,.48),cCie*vec3(.95,.97,1.03),ab)*(.46+.54*ao)*pen,reb=cReb*vec3(1.10,.98,.86)*(1.32*ao*(1.-.52*N.y)+.82*(1.-ab)*(1.-.65*noc));cie*=1.+1.12*noc;{float cer=.14*ce*(1.-noc)*(1.-k.y);cie*=1.+cer;reb*=1.+cer*1.25;}
+ // partes cerradas (pasadizo, casas, huecos hondos): penumbra más profunda y pizarra fría (#424856-#616C7D, nunca negro), sin apagar la calle dorada al sol
+ float ab=smoothstep(.08,.84,ao),pen=mix(.44,1.,ab);
+ float enc=smoothstep(.54,.10,ao)*smoothstep(.26,.02,k.y)*(1.-noc);
+ float tun=smoothstep(26.5,28.5,w.y)*smoothstep(33.8,31.2,w.y)*smoothstep(272.,275.5,w.z)*smoothstep(286.5,283.,w.z)*smoothstep(.35,.04,k.y)*(1.-noc);
+ float hond=max(enc,tun*.92);
+ vec3 cie=mix(cCie*vec3(.50,.46,.48),cCie*vec3(.95,.97,1.03),ab)*(.46+.54*ao)*pen,reb=cReb*vec3(1.10,.98,.86)*(1.32*ao*(1.-.52*N.y)+.82*(1.-ab)*(1.-.65*noc));
+ cie=mix(cie,cie*vec3(.56,.64,.76)*.62,hond);
+ reb=mix(reb,reb*vec3(.52,.58,.68)*.44,hond);
+ cie*=1.+1.12*noc;{float cer=.14*ce*(1.-noc)*(1.-k.y)*(1.-hond*.85);cie*=1.+cer;reb*=1.+cer*1.25;}
  float ndl=max(dot(N,L),0.),solK=mix(max(ndl*.88+.28*up+.08,0.),max(ndl*.96+.04,0.),noc);
- vec3 solLuz=cSol*mix(vec3(1.14,.99,.80),vec3(1.),noc)*so*solK*(1.35-.24*noc);
+ vec3 solCol=mix(vec3(1.14,.99,.80),vec3(1.),noc);
+#if TIPO==3
+ // la piedra del cuerpo recibe un sol un punto menos anaranjado que la cal de la calle: así casa con el acantilado sin apagar el pueblo de los hombros
+ solCol=mix(solCol,vec3(1.03,.96,.88),smoothstep(45.5,38.,w.y)*(1.-noc)*.55);
+#endif
+ vec3 solLuz=cSol*solCol*so*solK*(1.35-.24*noc);
  vec3 o=c*(cie*(.54+.46*N.y)+reb+solLuz);
 #if TIPO==2
  o+=c*cSol*so*pow(max(dot(vd,L),0.),3.)*.38;if(vC.r>1.5)o=vC*vec3(.095,.085,.10)*(.75+.35*texture2D(tL,R*.9+.2).r)*(.92+.08*sin(t*7.+w.x*3.)*sin(t*3.1+w.y));else
 #endif
  o+=c*lumb(w,N)*(.35+.65*ao);
  o+=c*cSol*so*pow(1.-max(dot(N,-vd),0.),4.)*max(dot(vd,L),0.)*.55*smoothstep(.45,.85,ao)*smoothstep(.3,.9,k.y);/* filo de luz a contraluz */
+ // niebla baja de la cala pegada a los pies y tobillos del gigante (nunca en la calle ni al acercarse mucho)
+ {float nH=smoothstep(13.5,1.2,w.y-max(0.,nM*.4))*smoothstep(7.,34.,ds)*smoothstep(32.,16.,cameraPosition.y)*(1.-hond*.6);
+  float nR=texture2D(tL,w.xz*.028+vec2(-t*.006,t*.004)).r;
+  vec3 brCol=mix(vec3(.36,.52,.56)*(cCie*.85+vec3(.24)),hor(vd)*vec3(.92,.90,.88),.45);
+  o=mix(o,brCol,nH*(.22+.18*nR));}
  gl_FragColor=vec4(aire(o,w),1.);
 #endif
 `;

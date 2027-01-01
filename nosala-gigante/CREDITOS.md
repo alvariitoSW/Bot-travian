@@ -25,6 +25,7 @@
 - Talar, tirar la lanza, martillear y plantar (`datos/faena.*`): gestos de Mesh2Motion, CC0 1.0, recortados y pasados a este cuerpo en `horno/faena`.
 - Pieles de lo que se fabrica (`datos/pz_*.webp`): fotos de ambientCG (ambientcg.com), CC0 1.0: Bark002, Wood011, Rope001, Fabric061, Fabric036,
   Leather028, Leather033C, Metal017 y Metal058C, retocadas en `horno/piezas`. La piedra, el hueso y todas las formas (`piezas.js`): propios.
+- Sonido propio del primer gigante (`nosala/gigante/sonido-gigante.js`: tiro interior de piedra, aire alto, bruma de cala, crujido del tablón que cede, roce de cuerda, eco de paso y goteo): calculado íntegramente aquí por síntesis WebAudio (sin grabaciones de terceros). Pasos por suelo, mar, viento base, `cruje`, `jarcia`, `cuaderna` y `sordo`: reutilizan las tomas libres ya acreditadas en `nosala/CREDITOS-SONIDOS.md` (CC0 1.0, Freesound / FSD50K) y `nosala/CREDITOS-PASOS.md` (CC0 1.0 / CC BY 3.0, Freesound / FSD50K).
 
 ## El motor del cuerpo: lo que hay que saber para usarlo (mov.js)
 - **Dedos del pie.** Los calcula el motor en cada pie (`s.pies[i].de`, radianes). No son una articulación más: siguen siendo 21, y los bancos no cambian.
