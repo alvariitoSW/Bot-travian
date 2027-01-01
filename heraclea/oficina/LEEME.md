@@ -83,3 +83,6 @@ La oficina normal funciona sin informes. Solo en la edición privada, después d
 - `solo` en un pedido (`codex`, `antigravity` o `claude`): lo ha reservado el usuario para esa IA. No se ofrece a otra, ni en pausa.
 - La página admite 512 archivos y va llena: antes de añadir uno, junta o quita otro.
 - Prueba: `node prueba/bandeja.cjs <salida> [fotos]`.
+
+## Pegar lo que contestó otra IA
+Cada tema tiene «Lo que te han contestado» (`respuestas.js`): el usuario pega la respuesta, toca de quién es y se guarda en `tablero/resp-<tema>`. El cartero la lleva a `respuestas/<tema>.md` del repositorio privado y le pone `recogida`. Prueba: `node prueba/respuestas.cjs <carpeta>`.
