@@ -1,0 +1,46 @@
+{
+ "mesas": [
+  {
+   "id": "historia",
+   "ia": "claude",
+   "color": "#4f7fd6",
+   "trabajo": "La historia",
+   "lema": "Pruebas de guion (datos de ensayo)",
+   "reparte": true,
+   "estado": "marcha",
+   "desde": "2027-01-01T00:00:00Z",
+   "medios": [
+    { "foto": "caida.jpg", "titulo": "Escena de ensayo 1" },
+    { "foto": "caida-34.jpg", "titulo": "Escena de ensayo 2" },
+    { "foto": "caida.jpg", "titulo": "Escena de ensayo 3" },
+    { "video": "b-barco-012.mp4", "foto": "caida.jpg", "titulo": "Escena de ensayo 4" }
+   ],
+   "gente": [
+    { "id": "arion", "quien": "Arión", "oficio": "Escena de ensayo 1", "estado": "marcha", "hace": "Texto ficticio para prueba automática.", "prueba": { "foto": "caida.jpg" } },
+    { "id": "demodoco", "quien": "Demódoco", "oficio": "Escena de ensayo 2", "estado": "decide", "hace": "Texto ficticio con decisión de prueba.", "ver": 3, "prueba": { "foto": "caida-34.jpg" }, "decide": [{ "id": "dioses", "corto": "Tono de ensayo", "pregunta": "¿Probamos este tono?", "pasa": "Guardado en la prueba." }] },
+    { "id": "tespis", "quien": "Téspis", "oficio": "Escena de ensayo 3", "estado": "parado", "hace": "Texto ficticio de pausa.", "prueba": { "foto": "caida.jpg" } },
+    { "id": "esquilo", "quien": "Esquilo", "oficio": "Ritmo de ensayo", "estado": "marcha", "hace": "Trabajo de prueba.", "prueba": { "foto": "caida.jpg" } },
+    { "id": "sofocles", "quien": "Sófocles", "oficio": "Voces de ensayo", "estado": "parado", "hace": "En espera de prueba.", "prueba": { "foto": "caida-34.jpg" } },
+    { "id": "euripides", "quien": "Eurípides", "oficio": "Giros de ensayo", "estado": "parado", "hace": "En espera de prueba.", "prueba": { "foto": "caida.jpg" } },
+    { "id": "menandro", "quien": "Menandro", "oficio": "Detalles de ensayo", "estado": "parado", "hace": "En espera de prueba.", "prueba": { "foto": "caida-34.jpg" } },
+    { "id": "tu-historia", "quien": "Tu mesa", "oficio": "Notas de ensayo", "estado": "tuya", "mia": true, "hace": "Tu mesa de prueba." }
+   ]
+  },
+  {
+   "id": "monstruos",
+   "ia": "claude",
+   "color": "#9c4e38",
+   "trabajo": "Los monstruos",
+   "lema": "Criaturas de ensayo (datos de prueba)",
+   "estado": "marcha",
+   "desde": "2027-01-01T00:00:00Z",
+   "medios": [
+    { "foto": "caida.jpg", "titulo": "Silueta de ensayo" }
+   ],
+   "gente": [
+    { "id": "polifemo", "quien": "Polifemo", "oficio": "Escala de ensayo", "departamento": "monstruos", "estado": "marcha", "hace": "Prueba sin datos reales.", "prueba": { "foto": "caida.jpg" } },
+    { "id": "caribdis", "quien": "Caribdis", "oficio": "Ritmo de ensayo", "estado": "nota", "hace": "Prueba sin datos reales.", "prueba": { "foto": "caida-34.jpg" } }
+   ]
+  }
+ ]
+}

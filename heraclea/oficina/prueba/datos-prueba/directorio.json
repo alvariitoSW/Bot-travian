@@ -1,0 +1,10 @@
+{
+ "puertas": [
+  { "id": "d-mov", "titulo": "Movimientos", "oficio": "Cuerpo y caída", "estado": "marcha", "hace": "Datos de ensayo.", "medios": [{ "foto": "caida.jpg" }] },
+  { "id": "d-isla", "titulo": "La isla", "oficio": "Terreno y pueblos", "estado": "marcha", "hace": "Datos de ensayo.", "medios": [{ "foto": "caida-34.jpg" }] },
+  { "id": "d-lucha", "titulo": "La lucha", "oficio": "Combate y armas", "estado": "nota", "hace": "Datos de ensayo.", "medios": [{ "foto": "caida.jpg" }] },
+  { "id": "d-historia", "titulo": "Historia", "oficio": "Guion de ensayo", "estado": "marcha", "hace": "Datos de ensayo.", "medios": [{ "foto": "caida-34.jpg" }] },
+  { "id": "d-monstruos", "titulo": "Monstruos", "oficio": "Criaturas de ensayo", "estado": "marcha", "hace": "Datos de ensayo.", "medios": [{ "foto": "caida.jpg" }] },
+  { "id": "d-sonido", "titulo": "Sonido", "oficio": "Ambiente y voces", "estado": "parado", "hace": "Datos de ensayo.", "medios": [{ "foto": "caida-34.jpg" }] }
+ ]
+}

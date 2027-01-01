@@ -36,5 +36,140 @@
    {"id": "peso", "t": "El peso y el ritmo", "foto": "dir-peso.jpg", "video": "protagonista-huesos.mp4", "mira": "Míralo entero. ¿Pesa? ¿Va a su tiempo?", "falla": ["No pesa", "Muy rápido", "Muy lento"]}
   ],
   "encargos": ["codex-015", "antigravity-006", "antigravity-018", "codex-013", "antigravity-001", "antigravity-007", "codex-008", "codex-009"]
+ },
+ "isla": {
+  "nombre": "La isla",
+  "director": "ictino",
+  "mesa": "isla",
+  "trabajo": "Poblados y costa",
+  "vuelta_texto": "Da una vuelta por los pueblos y dime qué falla en la isla. Yo lo apunto y lo reparto.",
+  "vuelta_boton": "Dar una vuelta por la isla",
+  "vuelta_sobre": "Tu vuelta por la isla",
+  "acuerdo": {
+   "meta": "Que la isla se lea a lo lejos por su silueta y tenga vida y sentido al pasear a pie, respetando la piedra griega y el presupuesto de dibujo.",
+   "solo": ["Pulir caminos, luz, niebla y detalles que ya pediste.", "Comprobar menos de 350.000 triángulos a la vista.", "Pasar a la zona siguiente mientras una entrega espera tu nota."],
+   "si": ["Cambiar la composición de un pueblo ya aprobado.", "Gastar dinero.", "Publicar en la web abierta.", "Tocar el final de la historia."],
+   "freno": "Con dos intentos fallidos en la misma zona se para y se avisa aquí."
+  },
+  "contrato": {
+   "vera": "Paseo a pie por los pueblos y las ruinas, con fotos de antes y ahora desde las mismas cámaras.",
+   "criterios": ["Silueta clara a distancia y detalle real a pie de calle.", "Sin casas repetidas ni paredes sin sentido.", "Menos de 350.000 triángulos y sin tirones en la prueba."],
+   "prueba": "Capturas fijas de antes y ahora y vídeo corto caminando por el tramo.",
+   "no": "No se toca la lógica del juego ni los guardados.",
+   "gasto": "Antigravity y ChatGPT construyen; Claude contrasta e integra."
+  },
+  "partes": [
+   {"id": "gigante", "t": "El primer gigante", "estado": "nota", "foto": "i-gigantes-1.jpg", "va": "Calle, pierna, niebla, tablón que cede y sonido entregados; falta tu nota sobre la luz interior."},
+   {"id": "monte", "t": "El Monte Partido", "estado": "marcha", "foto": "i-monte-1.jpg", "va": "Piedras del camino con juntas variadas y hierba en el primer tramo; falta extender al resto."},
+   {"id": "familias", "t": "Las cinco familias", "estado": "marcha", "foto": "i-familias-1.jpg", "va": "Distribución orgánica en marcha; falta el repaso de paseo a pie."},
+   {"id": "hoja", "t": "La hoja y el agua", "estado": "falta", "foto": "i-hoja-1.jpg", "va": "Pendiente de cerrar después de aprobar el primer gigante."}
+  ],
+  "ronda": [
+   {"id": "silueta", "t": "Silueta a lo lejos", "foto": "i-gigantes-1.jpg", "mira": "¿Se reconoce el sitio de lejos y guía la mirada?", "falla": ["Silueta plana", "No se distingue", "Falta altura"]},
+   {"id": "camino", "t": "Suelo y piedras", "foto": "i-monte-1.jpg", "mira": "¿Las piedras y juntas parecen de verdad al andar?", "falla": ["Muy repetido", "Bordes duros", "Parece liso"]},
+   {"id": "luz-isla", "t": "Luz y contraste", "foto": "i-familias-1.jpg", "mira": "¿Se distingue bien sol y sombra sin verse oscuro?", "falla": ["Demasiado oscuro", "Muy lavado", "Sin contraste"]},
+   {"id": "agua", "t": "Orilla y agua", "foto": "i-hoja-1.jpg", "mira": "¿La espuma y el color del mar acompañan la roca?", "falla": ["Agua plana", "Corte duro", "Color raro"]}
+  ],
+  "encargos": ["antigravity-036", "codex-024", "antigravity-034"]
+ },
+ "lucha": {
+  "nombre": "La lucha",
+  "director": "tideo",
+  "mesa": "lucha",
+  "trabajo": "El muerto y el duelo",
+  "vuelta_texto": "Da una vuelta por la pelea y dime qué falla en la guardia o los golpes.",
+  "vuelta_boton": "Dar una vuelta por la pelea",
+  "vuelta_sobre": "Tu vuelta por la lucha",
+  "acuerdo": {
+   "meta": "Cada golpe avisa antes de salir, la fuerza nace del pie y nada atraviesa escudo ni cuerpo.",
+   "solo": ["Ajustar tiempos de golpe, respiración y guardia.", "Comprobar colisiones de espada y escudo.", "Seguir con el siguiente movimiento mientras miras el vídeo."],
+   "si": ["Cambiar reglas de daño o distancia.", "Gastar dinero.", "Publicar en abierto."],
+   "freno": "Si un golpe atraviesa el cuerpo o el escudo dos veces seguidas, se para y se avisa aquí."
+  },
+  "contrato": {
+   "vera": "Duelo y guardia del muerto en vídeo con la misma cámara antes y ahora.",
+   "criterios": ["El pie pisa antes del impacto.", "La espada no cruza el escudo propio.", "Respiración viva sin balanceo mecánico."],
+   "prueba": "Vídeo corto de frente y de lado más comprobación de cruces y ángulos de muñeca.",
+   "no": "Las reglas de daño viven en filo.js y no se tocan desde arte.",
+   "gasto": "Antigravity y ChatGPT ajustan las tomas; Claude integra."
+  },
+  "partes": [
+   {"id": "guardia", "t": "La guardia y respiración", "estado": "nota", "foto": "l-duelo-1.jpg", "va": "Entregado el muerto respirando en guardia; falta tu nota final."},
+   {"id": "pinchazo", "t": "El pinchazo recto", "estado": "marcha", "foto": "l-duelo-2.jpg", "va": "Pincha recto; falta que el pie delantero pise un instante antes."},
+   {"id": "replica", "t": "Réplica de lado", "estado": "atasco", "intentos": 1, "foto": "l-armas-1.jpg", "va": "En la auditoría 022 la hoja roza el escudo propio y la muñeca gira de más en 0,6 s.", "sale": "Pendiente de separar trayectoria de hoja y escudo."},
+   {"id": "caras", "t": "Expresión y lectura", "estado": "falta", "foto": "l-caras-1.jpg", "va": "Pendiente tras cerrar el ritmo de pies y réplica."}
+  ],
+  "ronda": [
+   {"id": "aviso", "t": "Aviso del golpe", "foto": "l-duelo-1.jpg", "mira": "¿Se ve venir el ataque antes de golpear?", "falla": ["Sale de golpe", "Muy lento", "No se lee"]},
+   {"id": "pies-lucha", "t": "Apoyo de los pies", "foto": "l-duelo-2.jpg", "mira": "¿El pie delantero pisa firme antes del golpe?", "falla": ["Llega tarde", "Resbala", "Sin peso"]},
+   {"id": "escudo", "t": "Hoja y escudo", "foto": "l-armas-1.jpg", "mira": "¿Se ven limpios sin atravesarse?", "falla": ["Cruza el escudo", "Muñeca forzada", "Flota"]},
+   {"id": "respirar", "t": "Respiración en guardia", "foto": "l-entera.jpg", "mira": "¿Parece vivo sin parecer un péndulo?", "falla": ["Mecánico", "Muy quieto", "Exagerado"]}
+  ],
+  "encargos": ["antigravity-028", "antigravity-029", "codex-023", "antigravity-022"]
+ },
+ "monstruos": {
+  "nombre": "Monstruos",
+  "director": "polifemo",
+  "mesa": "monstruos",
+  "trabajo": "Cocodrilo y Cíclope",
+  "vuelta_texto": "Da una vuelta por las criaturas y dime qué falla en tamaño, agarre o amenaza.",
+  "vuelta_boton": "Dar una vuelta por los monstruos",
+  "vuelta_sobre": "Tu vuelta por los monstruos",
+  "acuerdo": {
+   "meta": "Criaturas con peso y peligro reales, manos y mandíbula sin atravesar arena ni torso.",
+   "solo": ["Ajustar agarres por ambos lados y altura sobre la arena.", "Verificar ángulos y solapes en vídeo."],
+   "si": ["Cambiar la historia del encuentro.", "Gastar dinero.", "Publicar en abierto."],
+   "freno": "Si un agarre atraviesa el cuerpo dos veces seguidas, se para y se avisa aquí."
+  },
+  "contrato": {
+   "vera": "Encuentros de cerca por ambos lados (izquierdo y derecho) con medidas de contacto.",
+   "criterios": ["Manos apoyadas sobre la arena, nunca hundidas.", "Codo sin entrar en el pecho.", "Venda y mordida alineadas."],
+   "prueba": "Capturas de ambos lados y vídeo completo del forcejeo.",
+   "no": "No se toca la malla compartida del protagonista sin comprobar su huella.",
+   "gasto": "ChatGPT y Antigravity trabajan en ramas separadas; Claude integra."
+  },
+  "partes": [
+   {"id": "ciclope", "t": "El Cíclope y la curva", "estado": "nota", "foto": "i-ojo-1.jpg", "va": "Integrado en el vídeo conjunto de noche; falta tu nota."},
+   {"id": "coco-lados", "t": "Cocodrilo: ambos lados", "estado": "atasco", "intentos": 1, "foto": "caida-lado.jpg", "va": "La auditoría 022 detectó manos bajo la arena al alzarse y falta de apoyo en el lado izquierdo.", "sale": "Falta ajustar altura en alza y soporte izquierdo en agarre.js."},
+   {"id": "venda", "t": "Herida y venda", "estado": "marcha", "foto": "caida.jpg", "va": "La venda queda ligeramente alta y atrás respecto a la mordida."},
+   {"id": "malla-comun", "t": "Soldado compartido", "estado": "hecho", "foto": "caida-34.jpg", "va": "Comprobador automático de piel.bin y ropa.bin listo para evitar desvíos."}
+  ],
+  "ronda": [
+   {"id": "escala", "t": "Tamaño y amenaza", "foto": "i-ojo-1.jpg", "mira": "¿Impone desde el primer segundo?", "falla": ["Parece pequeño", "No asusta", "Muy oscuro"]},
+   {"id": "agarre", "t": "Agarre y suelo", "foto": "caida-lado.jpg", "mira": "¿Se apoyan manos y cuerpo sin hundirse?", "falla": ["Manos hundidas", "Codo dentro", "Flota"]}
+  ],
+  "encargos": ["codex-024", "antigravity-022", "antigravity-025"]
+ },
+ "sonido": {
+  "nombre": "Sonido",
+  "director": "terpandro",
+  "mesa": "barco",
+  "trabajo": "Ambiente, pasos y voces",
+  "vuelta_texto": "Da una vuelta por el sonido y dime qué molesta o qué falta.",
+  "vuelta_boton": "Dar una vuelta por el sonido",
+  "vuelta_sobre": "Tu vuelta por el sonido",
+  "acuerdo": {
+   "meta": "Sonido limpio que acompaña cada lugar sin tapar las voces ni cansar con bucles cortos.",
+   "solo": ["Mezclar fondos, pasos y crujidos.", "Bajar el ambiente cuando el usuario habla o escucha un resumen."],
+   "si": ["Comprar librerías de pago.", "Cambiar voces ya aprobadas."],
+   "freno": "Si un audio satura o se nota el corte del bucle, se retira antes de subir."
+  },
+  "contrato": {
+   "vera": "Paseo por plaza, vestíbulo y salas con sonido encendido y voz de resumen.",
+   "criterios": ["Transición suave entre salas.", "Sin cortes secos al repetir el fondo.", "Baja el volumen al hablar o escuchar."],
+   "prueba": "Prueba automática suena.cjs y escucha real.",
+   "no": "Sin audios con licencia dudosa.",
+   "gasto": "Cero gasto externo."
+  },
+  "partes": [
+   {"id": "fondos", "t": "Fondos por sala", "estado": "hecho", "foto": "b-barco-012.jpg", "va": "Plaza, vestíbulo y salas con transición y filtro lejano."},
+   {"id": "pasos-gaviotas", "t": "Pasos y gaviotas", "estado": "hecho", "foto": "b-barco-012.jpg", "va": "Pasos al caminar y gaviotas aleatorias en la plaza."},
+   {"id": "voz-resumen", "t": "Voz en español (Repaso)", "estado": "nota", "foto": "b-barco-012.jpg", "va": "Escuchar resumen conectado al Repaso del día; falta probarlo en tu móvil."}
+  ],
+  "ronda": [
+   {"id": "mezcla", "t": "Volumen y mezcla", "foto": "b-barco-012.jpg", "mira": "¿Acompaña sin tapar la voz?", "falla": ["Muy alto", "No se oye", "Se nota el corte"]},
+   {"id": "voz-es", "t": "Voz en español", "foto": "b-barco-012.jpg", "mira": "¿Se entiende clara al pulsar Escuchar?", "falla": ["Muy rápida", "Voz robótica", "No suena"]}
+  ],
+  "encargos": ["antigravity-036"]
  }
 }

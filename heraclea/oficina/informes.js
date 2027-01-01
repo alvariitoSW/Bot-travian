@@ -197,5 +197,5 @@ export function informes(obras, repinta, juzga, alCerrar) {
     const r=lista.get(clave(x.id))
     return r && ['cola','hace','vuelta'].includes(x.estado) && Date.parse(r.fecha)>Date.parse(x.cuando) ? r : null
   }
-  return {enlaza,portada,reciente,tiene:id=>lista.has(clave(id)),abre:id=>{const r=lista.get(clave(id));if(r)abre(r);return !!r}}
+  return {enlaza,portada,reciente,tiene:id=>lista.has(clave(id)),dato:id=>lista.get(clave(id))||null,abre:id=>{const r=lista.get(clave(id));if(r)abre(r);return !!r}}
 }
