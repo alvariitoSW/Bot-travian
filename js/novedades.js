@@ -4,6 +4,10 @@
 (function (root) {
   'use strict';
   const NOVEDADES = [
+    { v: 255, fecha: '02/01/2027', cosas: [
+      'El muerto de guardia pelea de verdad: se cubre, contesta y a media pelea se enfurece y pega más seguido.',
+      'Sin barras en pantalla: al cansarte se te bajan los brazos y te falta el aire; malherido, oyes tu corazón.',
+      'Cuando le rompes la guardia al final, lo rematas desde tus propios ojos.'] },
     { v: 254, fecha: '01/01/2027', cosas: [
       'Nosala: la ropa y las piernas se mojan hasta donde llega el agua, y el agua se abre a tu paso.',
       'Nosala: con un cuero y cuerda te haces un zurrón que se lleva a la espalda y donde cabe mucho más.',
