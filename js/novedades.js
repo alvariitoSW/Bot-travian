@@ -4,6 +4,9 @@
 (function (root) {
   'use strict';
   const NOVEDADES = [
+    { v: 256, fecha: '02/01/2027', cosas: [
+      '«El muerto de guardia» ya tiene sitio en el menú, detrás de «La lucha». Está en obra: le faltan la historia y la armadura.',
+      'Al acabar de coger la espada y el escudo, la imagen ya no da un fogonazo.'] },
     { v: 255, fecha: '02/01/2027', cosas: [
       'El muerto de guardia pelea de verdad: se cubre, contesta y a media pelea se enfurece y pega más seguido.',
       'Sin barras en pantalla: al cansarte se te bajan los brazos y te falta el aire; malherido, oyes tu corazón.',
