@@ -28,13 +28,15 @@ export const PASO=[
  {n:'calle de la cintura',p:[-3.2,Y.cin,6.9],r:3},{n:'boca del pasadizo',p:[TUN.x,Y.cin,6.9],r:4},{n:'dentro del gigante',p:[TUN.x,Y.cin,0],r:3.4},{n:'sale al mar',p:[TUN.x,Y.cin,-7.2],r:4},
  {n:'terraza del mar',p:[-5.8,Y.cin,-7.6],r:5},{n:'torre, abajo',p:[-8.0,Y.cin,-7.5],r:2},
  {n:'torre 1',p:[-16.3,Y.t[0],-7.5],r:2},{n:'torre 1b',p:[-16.3,Y.t[0],-9.2],r:2},{n:'torre 2',p:[-7.9,Y.t[1],-9.2],r:2},{n:'torre 2b',p:[-7.9,Y.t[1],-7.5],r:2},
- {n:'torre 3, junto a la cara',p:[-16.3,Y.t[2],-7.5],r:2},{n:'torre 3b',p:[-16.3,Y.t[2],-9.2],r:2},{n:'torre 4',p:[-7.9,Y.t[3],-9.2],r:2},
+ {n:'torre 3, junto a la cara',p:[-16.3,Y.t[2],-7.5],r:2},{n:'torre 3b',p:[-16.3,Y.t[2],-9.2],r:2},
+ {n:'entrada al balcón',p:[-20.2,Y.t[2],-9.2],r:2},{n:'el balcón de la cara',p:[-20.2,Y.t[2],.4],r:2.2},
+ {n:'pie de la subida',p:[-22.2,Y.t[2],.4],r:2},{n:'balcón alto',p:[-22.2,Y.t[3],-9.2],r:2},{n:'torre 4',p:[-7.9,Y.t[3],-9.2],r:2},
  {n:'puerta de la calle',p:lc(9.4),r:3},{n:'calle, primero',p:lc(6),r:5},{n:'calle, los dedos',p:lc(-.5),r:5.5},{n:'calle, fondo',p:lc(-7),r:5},{n:'la escala larga',p:kl(-9.7,0,3.2),r:3.5},
  {n:'soportal',p:kl(-10.4,0,.9),r:2.5},{n:'fin del soportal',p:kl(-10.4,0,-4.8),r:2.4},{n:'arranque del mirador',p:SUB,r:2.2},
  {n:'mirador',p:inv(A,ap(MIR,[0,0,.6])),r:3},{n:'baja al brazo',p:borde(BRA.map(v=>v)&&L(BRA)),r:2.4},{n:'hombro',p:BRA,r:2.4}];
 export const DESVIOS=[
  {n:'la casa de la mesa puesta',de:'calle de la cintura',L:[[TIENDA[0],Y.cin,6.9],[TIENDA[0],Y.cin,9.4],[TIENDA[0],Y.cin,12.1]],r:2.6},
- {n:'el balcón de la cara',de:'torre 3b',L:[[-16.6,Y.t[2],-9.4],[-20.2,Y.t[2],-9.4],[-20.2,Y.t[2],.8]],r:1.8},
+ {n:'la proa del balcón de la cara',de:'el balcón de la cara',L:[[-20.2,Y.t[2],.4],[-20.2,Y.t[2],1.5],[-20.2,Y.t[2],2.4]],r:1.8},
  {n:'la casa de las redes',de:'calle, fondo',L:[kl(ENC[0],0,zc(ENC[0])),kl(ENC[0],0,zc(ENC[0])+3.1),kl(ENC[0],0,zc(ENC[0])+4.9)],r:2.6}];
 const g0=atan2(-A.m[2],-A.m[8]); // cara a −z local
 /** escalas de mano (Leandro 039: solo pie y muslo en la pierna; rodilla y faldón se sustituyen por rampas). */
@@ -44,7 +46,8 @@ export const ESC=[['pie',x1,Y.pie],['muslo',x1,Y.p[1]]].map(([id,x,y])=>({id,pie
 export const TRAMOS=[
  [[-2.1,Y.p[0],9.2],[-10.5,Y.p[1],9.2],.72,'m',[-1,1]],[[-2.1,Y.p[2],9.2],[-10.5,Y.p[3],9.2],.72,'m',[-1,1]],
  [[B1[0],Y.p[3],9.4],[B1[1],Y.rel,9.4],.7,'m',[-1,1]],[[B1[1],Y.rel,7.7],[B1[2],Y.cin,7.7],.7,'m',[-1,1]],
- [[-8.6,Y.cin,-7.5],[-15.6,Y.t[0],-7.5],.7,'m',[-1,1]],[[-15.6,Y.t[0],-9.2],[-8.6,Y.t[1],-9.2],.7,'m',[-1,1]],[[-8.6,Y.t[1],-7.5],[-15.6,Y.t[2],-7.5],.7,'m',[-1,1]],[[-15.6,Y.t[2],-9.2],[-8.6,Y.t[3],-9.2],.7,'m',[-1,1]],
+ [[-8.6,Y.cin,-7.5],[-15.6,Y.t[0],-7.5],.7,'m',[-1,1]],[[-15.6,Y.t[0],-9.2],[-8.6,Y.t[1],-9.2],.7,'m',[-1,1]],[[-8.6,Y.t[1],-7.5],[-15.6,Y.t[2],-7.5],.7,'m',[-1,1]],
+ [[-22.2,Y.t[2],-.4],[-22.2,Y.t[3],-8.5],.72,'m',[-1,1]],
  [borde(L(SUB)),SUB,.95,'m',[-1,1]],[BRA,borde(L(BRA)),.92,'m',[-1,1]]];
 /** tablados: [x0,x1,z0,z1,y] */
 const plArr=y=>[[-6.3,-.7,6.6,7.82,y],[-6.3,x1-.55,7.82,9.3,y],[x1+.55,-.7,7.82,10.0,y]];
@@ -54,7 +57,8 @@ export const TABLAS=[...plArr(Y.p[0]),
  [-12.0,-10.5,6.6,10.0,Y.p[3]],[-10.5,-2.9,6.6,8.05,Y.p[3]],[-4.4,-2.9,8.05,10.15,Y.p[3]],
  [-12,-10.4,6.95,10.15,Y.rel],[-5.05,-3.6,6.95,8.45,Y.cin],
  [-8.6,-6.4,-8.3,-6.75,Y.cin],[-17.2,-15.6,-9.95,-6.75,Y.t[0]],[-8.6,-7.1,-9.95,-6.75,Y.t[1]],[-17.2,-15.6,-9.95,-6.75,Y.t[2]],[-8.6,-5.4,-9.95,-6.9,Y.t[3]],
- [-21.2,-17.2,-9.95,-8.55,Y.t[2]],[-21.2,-19.3,-8.55,2.2,Y.t[2]]];
+ [-21.2,-17.2,-9.95,-8.55,Y.t[2]],[-21.2,-19.3,-8.55,-.4,Y.t[2]],[-23.1,-19.3,-.4,1.3,Y.t[2]],[-21.3,-19.3,1.3,3.1,Y.t[2]],
+ [-23.1,-21.4,-10.0,-8.45,Y.t[3]],[-21.4,-8.6,-9.95,-8.45,Y.t[3]]];
 /** barandas sueltas: líneas por el canto */
 const ya=Y.p,baArr=y=>[[[-.75,y,6.65],[-.75,y,9.95],[-2.05,y,9.95]],[[-6.25,y,6.65],[-6.25,y,9.25],[x1-.6,y,9.25]]];
 const rim=(P,a,b,n,k=.985)=>[...Array(n+1)].map((_,i)=>{const g=(a+(b-a)*i/n);return[P.c[0]+P.r[0]*k*cos(g),Y.cin,P.c[1]+P.r[1]*k*sin(g)]});
@@ -63,8 +67,11 @@ export const BARRAS=[...baArr(ya[0]),
  ...baArr(ya[2]),
  [[-10.55,ya[3],9.95],[-11.95,ya[3],9.95],[-11.95,ya[3],6.65]],[[-10.4,ya[3],8.0],[-4.45,ya[3],8.0]],[[-2.95,ya[3],6.65],[-2.95,ya[3],10.1],[-4.3,ya[3],10.1]],
  [[-10.4,Y.rel,10.1],[-11.85,Y.rel,10.1],[-11.85,Y.rel,7.0],[-10.4,Y.rel,7.0]],rim(PA,.05,.62,4),rim(PA,2.36,2.5,1),rim(PB,-.35,-1.5,6),rim(PB,-1.5,-2.62,6),
- ...[0,2].map(i=>i===2?[[-15.7,Y.t[2],-6.8],[-17.15,Y.t[2],-6.8],[-17.15,Y.t[2],-8.5],[-19.3,Y.t[2],-8.5],[-19.35,Y.t[2],2.15]]:[[-15.7,Y.t[i],-6.8],[-17.15,Y.t[i],-6.8],[-17.15,Y.t[i],-9.9],[-15.7,Y.t[i],-9.9]]),[[-15.7,Y.t[2],-9.9],[-21.15,Y.t[2],-9.9],[-21.15,Y.t[2],2.15],[-19.4,Y.t[2],2.15]],
- [[-8.5,Y.t[1],-9.9],[-7.15,Y.t[1],-9.9],[-7.15,Y.t[1],-6.8],[-8.5,Y.t[1],-6.8]],[[-8.5,Y.t[3],-6.95],[-7.1,Y.t[3],-6.95]],[[-8.5,Y.t[3],-9.9],[-5.6,Y.t[3],-9.9]]];
+ [[-15.7,Y.t[0],-6.8],[-17.15,Y.t[0],-6.8],[-17.15,Y.t[0],-9.9],[-15.7,Y.t[0],-9.9]],
+ [[-15.7,Y.t[2],-8.25],[-15.7,Y.t[2],-9.9],[-21.15,Y.t[2],-9.9],[-21.15,Y.t[2],-.45]],
+ [[-15.7,Y.t[2],-6.8],[-17.15,Y.t[2],-6.8],[-17.15,Y.t[2],-8.5],[-19.35,Y.t[2],-8.5],[-19.35,Y.t[2],3.05],[-21.25,Y.t[2],3.05],[-21.25,Y.t[2],1.3],[-23.05,Y.t[2],1.3],[-23.05,Y.t[2],-.4]],
+ [[-22.95,Y.t[3],-8.5],[-23.05,Y.t[3],-9.95],[-5.6,Y.t[3],-9.95]],[[-21.45,Y.t[3],-8.5],[-8.5,Y.t[3],-8.5]],
+ [[-8.5,Y.t[1],-9.9],[-7.15,Y.t[1],-9.9],[-7.15,Y.t[1],-6.8],[-8.5,Y.t[1],-6.8]],[[-8.5,Y.t[3],-6.95],[-7.1,Y.t[3],-6.95]]];
 const N=Q.N,X=Q.X;
 /** la escalera del brazo: sigue el lomo de la piedra sin hundirse ni pasarse de cuesta, y la parte en peldaños iguales. Devuelve [{x,y,z,g,l}] y los puntos de paso */
 export const brazo=(cuerpo,crudo)=>{const S0=[-.4-Q.LEAN[0]*11.2,7.6],HA=Q.MANO,E=[(S0[0]+HA[0]+2.7)/2+1.0,(S0[1]+HA[2])/2+2.2],V=[[BRA[0]-.35,BRA[2]-.1],E,[HA[0]+2.4,HA[2]],[HA[0]-3,HA[2]-.1],[HA[0]-10.6,HA[2]+.2]],
@@ -117,11 +124,16 @@ export const camina=(h)=>{const{caj,palo,soga,tela,pon,colada,casa,cama,telar,cu
   for(const[x,y]of[[x1,Y.p[0]],[x1,Y.p[2]]])tela((u,v)=>L([x+.32+u*.26,y+.95-v*.85,7.86+.06*sin(v*6+u*3)]),4,6,TV[5],.28,y)}
  // puntales de los descansillos y de la torre
  for(const[x,z,y,b]of[[-16.9,-9.8,Y.t[0],14],[-16.9,-6.9,Y.t[0],14],[-7.4,-9.8,Y.t[1],5],[-16.9,-6.9,Y.t[2],7],[-12,-6.9,Y.t[2]-1.7,5],[-7.0,-9.6,Y.t[3],5],[-6.4,-7.2,Y.t[3],4],[-13,-9.2,Y.t[0]-1.3,14]])puntal(x,y,z,.5,.12,b);
- for(const[x,z]of[[-15.7,-6.75],[-15.7,-9.95],[-8.5,-6.7],[-8.5,-9.95],[-17.15,-9.95],[-17.15,-6.75]])palo(L([x,x<-8.6?Y.t[0]-.6:Y.cin-1.2,z]),L([x,(x<-17?Y.t[2]:x<-15?Y.t[2]:Y.t[3])+1.05,z]),.12,1,MA,6);
+ for(const[x,z]of[[-15.7,-6.75],[-15.7,-9.95],[-8.5,-6.7],[-8.5,-9.95],[-17.15,-9.95],[-17.15,-6.75]])palo(L([x,x<-8.6?Y.t[0]-.6:Y.cin-1.2,z]),L([x,(z<-9?Y.t[3]:x<-15?Y.t[2]:Y.t[3])+1.05,z]),.12,1,MA,6);
  for(const[a,b]of[[[-15.7,Y.t[0]+.2,-9.95],[-8.5,Y.t[1]-.3,-9.98]],[[-15.7,Y.t[2]-.3,-6.7],[-8.5,Y.t[1]+2.6,-6.68]]])palo(L(a),L(b),.07);
- // el balcón de la cara cuelga de la corona
- for(const z of[-6,-1.2,2.0])for(const x of[-21.1,-19.4])soga([L([x,Y.t[2],z]),L([-18.6,55.4,z*.45])],.04);for(const z of[-5,1])puntal(-19.4,Y.t[2],z,-9,.11,5);
- {const B=M(A,T(-19.75,Y.t[2],1.5));for(const[x,z,s]of[[.05,.2,.34],[-.3,.35,.26],[.2,-.15,.22],[-.15,0,.18]])pon('tinaja2',M(B,T(x,0,z),Q.S(s)),0,[1.3,.85,.6]);tela((u,v)=>ap(B,[-1.3+u*2.4,.02,.75+v*-.0-.9+v*1.1]),6,4,TV[0],.1,4)}
+ // el balcón de la cara y su escalera exterior cuelgan de la corona (Ictino 039)
+ for(const z of[-6,-1.2,2.4])for(const x of[-21.1,-19.4])soga([L([x,Y.t[2],z]),L([-18.6,55.4,z*.45])],.04);
+ for(const[x,y,z,tx,tz]of[[-21.45,Y.t[3],-8.45,-18.6,-5.2],[-12.5,Y.t[3],-8.45,-12.5,-5.2],[-23.0,Y.t[2],1.25,-22.2,1.25]])soga([L([x,y,z]),L([tx,55.4,tz])],.04);
+ for(const z of[-5,1])puntal(-19.4,Y.t[2],z,-9,.11,5);
+ puntal(-15.0,Y.t[3],-8.5,-9,.11,5);puntal(-21.4,Y.t[3],-8.5,-11,.11,6);palo(L([-23.0,Y.t[2]-.15,-9.9]),L([-23.0,Y.t[3]+.95,-9.9]),.10,1,MA,6);palo(L([-23.0,Y.t[2]-.15,-9.9]),L([-21.15,Y.t[2]-.15,-9.9]),.10,1,MA,6);
+ // parada frente a la cara: banco bajo mirando al rostro y tinajas arrimadas a la proa (dejan paso libre)
+ {const B=M(A,T(-19.55,Y.t[2],2.45));for(const[x,z,s]of[[.02,.32,.34],[-.26,.42,.24],[.12,-.08,.22],[-.18,.12,.18]])pon('tinaja2',M(B,T(x,0,z),Q.S(s)),0,[1.3,.85,.6]);tela((u,v)=>ap(B,[-1.45+u*1.7,.02,.45-v*1.0]),6,4,TV[0],.1,4)}
+ {const B=M(A,T(-19.55,Y.t[2],.45),RY(PI/2));caj(B,[0,.40,0],[.72,.045,.18]);for(const s of[-1,1])caj(B,[s*.52,.19,0],[.055,.19,.15])}
  // LA CINTURA: losas llanas, dos casas con calle en medio, y el pasadizo
  const losas=(P,s)=>{if(LEJ)return;for(let x=P.c[0]-P.r[0];x<P.c[0]+P.r[0];x+=1.02)for(let j=0;j<8;j++){const z=(3.6+j*1.0)*s+(((x*7|0)&1)*.4),q=H((x+.5-P.c[0])/P.r[0],(z-P.c[1])/P.r[1]);if(q>.93||abs(z)<5.2)continue;/* la cama de tierra que cierra las juntas */caj(A,[x+.5,Y.cin-.12,z],[.54,.08,.54],3,PI1);caj(M(A,T(x+.5,Y.cin-.06,z),RY(.04*(az(x,j)-.5))),[0,0,0],[.49,.06,.485],3,az(x,j,3)>.5?PI2:PI1)}};losas(PA,1);losas(PB,-1);
  if(!LEJ)for(let i=0;i<13;i++)caj(A,[TUN.x,Y.cin-.06,-6+i*1.0],[TUN.w+.12,.06,.485],3,i%2?PI1:PI2);
