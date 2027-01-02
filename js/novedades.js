@@ -4,6 +4,9 @@
 (function (root) {
   'use strict';
   const NOVEDADES = [
+    { v: 257, fecha: '02/01/2027', cosas: [
+      'En «Vivir en la playa» puedes talar pinos con el hacha, llevar los troncos en brazos y levantar una cabaña de seis piezas.',
+      'En la cabaña se entra, y la cámara se acerca sin meterse en tu cabeza ni en la pared.'] },
     { v: 256, fecha: '02/01/2027', cosas: [
       '«El muerto de guardia» ya tiene sitio en el menú, detrás de «La lucha». Está en obra: le faltan la historia y la armadura.',
       'Al acabar de coger la espada y el escudo, la imagen ya no da un fogonazo.'] },
