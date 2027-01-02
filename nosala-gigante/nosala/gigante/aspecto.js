@@ -135,14 +135,15 @@ void main(){float ds=distance(w,cameraPosition);
  if(ce>.01&&w.y<3.2&&w.y>-2.){/* lo que deja el mar: verdín abajo, lapas en medio y una raya de sal */float q1=tri_(tL,.45,0.).g,q2=tri_(tL,2.7,.3).r,h=w.y+(q1-.5)*1.1,la=smoothstep(.56,.68,q2)*smoothstep(.42,.58,tri_(tL,.9,.6).r)*smoothstep(.25,.75,h)*smoothstep(2.15,1.5,h);c=mix(c,vec3(.70,.64,.54),ce*.55*smoothstep(2.0,2.2,h)*smoothstep(2.6,2.25,h)*smoothstep(.35,.6,q2));c=mix(c,mix(vec3(.050,.075,.026),vec3(.155,.185,.060),q2),ce*.80*smoothstep(1.15,.35,h));c=mix(c,vec3(.36,.33,.285)*(.5+.9*q2),ce*la*.75);}
 #endif
  c*=bajoPie(w);
- // partes cerradas (pasadizo, casas, huecos hondos): penumbra más profunda y pizarra fría (#424856-#616C7D, nunca negro), sin apagar la calle dorada al sol
- float ab=smoothstep(.08,.84,ao),pen=mix(.44,1.,ab);
+ // partes cerradas (pasadizo, casas, huecos hondos): penumbra legible en pizarra fría (#424856-#616C7D, nunca negro), sin tocar la calle dorada al sol
+ float ab=smoothstep(.08,.84,ao),pen=mix(.62,1.,ab);
  float enc=smoothstep(.54,.10,ao)*smoothstep(.26,.02,k.y)*(1.-noc);
  float tun=smoothstep(26.5,28.5,w.y)*smoothstep(33.8,31.2,w.y)*smoothstep(272.,275.5,w.z)*smoothstep(286.5,283.,w.z)*smoothstep(.35,.04,k.y)*(1.-noc);
- float hond=max(enc,tun*.92);
- vec3 cie=mix(cCie*vec3(.50,.46,.48),cCie*vec3(.95,.97,1.03),ab)*(.46+.54*ao)*pen,reb=cReb*vec3(1.10,.98,.86)*(1.32*ao*(1.-.52*N.y)+.82*(1.-ab)*(1.-.65*noc));
- cie=mix(cie,cie*vec3(.56,.64,.76)*.62,hond);
- reb=mix(reb,reb*vec3(.52,.58,.68)*.44,hond);
+ float hond=max(enc,tun*.95);
+ vec3 cie=mix(cCie*vec3(.56,.54,.58),cCie*vec3(.95,.97,1.03),ab)*(.54+.46*ao)*pen,reb=cReb*vec3(1.10,.98,.86)*(1.32*ao*(1.-.52*N.y)+.82*(1.-ab)*(1.-.65*noc));
+ vec3 piz=vec3(.095,.108,.134)*(.72+.28*up+.22*abs(N.x));
+ cie=mix(cie,cie*vec3(.72,.80,.94)*.86+piz,hond);
+ reb=mix(reb,reb*vec3(.66,.74,.88)*.76+piz*.80,hond);
  cie*=1.+1.12*noc;{float cer=.14*ce*(1.-noc)*(1.-k.y)*(1.-hond*.85);cie*=1.+cer;reb*=1.+cer*1.25;}
  float ndl=max(dot(N,L),0.),solK=mix(max(ndl*.88+.28*up+.08,0.),max(ndl*.96+.04,0.),noc);
  vec3 solCol=mix(vec3(1.14,.99,.80),vec3(1.),noc);
