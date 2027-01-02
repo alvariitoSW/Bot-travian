@@ -4,7 +4,7 @@ const {hypot,sin,cos,atan2,min,max,abs}=Math,cl=(x,a=0,b=1)=>max(a,min(b,x)),ss=
 /** los sitios, por el punto de la ruta en que empiezan: cómo de lejos va la cámara, cuánto se echa a un lado y cuánto mira hacia abajo (null: como quiera ella) */
 export const SITIOS=[['despiertas',{k:'playa',d:4.3}],['descansillo 1',{k:'andamio',d:3.3}],['lo alto del andamio',{k:'cintura',d:3.7}],['boca del pasadizo',{k:'pasadizo',d:2.7}],['sale al mar',{k:'terraza',d:3.8}],['torre, abajo',{k:'torre',d:3.2}],['puerta de la calle',{k:'calle',d:3.1}],['soportal',{k:'soportal',d:2.8}],['arranque del mirador',{k:'mirador',d:4.4}],['baja al brazo',{k:'brazo',d:4.5}],['la mano',{k:'mano',d:4.3}],['el pescante',{k:'pescante',d:3.7,pit:.50}],['playa otra vez',{k:'vuelta',d:4.3}]].map(([n,o])=>({n,i:RUTA.findIndex(q=>q.n===n),...o}));
 /** la altura del sol según lo andado: −0,55, media tarde · 0,42 en el mirador, a punto de ponerse · 0,66 al final, con la última luz. Entre un punto y otro, recta: nunca da un salto */
-export const SOL=[[0,-.55],[52,-.40],[105,-.15],[168,.16],[188,.42],[232,.52],[266,.66]];
+export const SOL=[[0,-.55],[punto('lo alto del andamio').m,-.40],[punto('torre, abajo').m,-.15],[punto('la escala larga').m,.16],[punto('mirador').m,.42],[punto('la mano').m,.52],[punto('fin del lazo').m,.66]];
 export const solEn=m=>{for(let i=1;i<SOL.length;i++)if(m<=SOL[i][0]){const[a,b]=SOL[i-1],[c,d]=SOL[i];return b+(d-b)*cl((m-a)/(c-a))}return SOL.at(-1)[1]};
 /** lo más deprisa que se mueve el sol, por segundo: aunque corras, no se le ve correr */export const PRISA=.014;
 /** cuánto duele: hasta 1,2 m, nada; hasta 3,5, cae rodando y se levanta; más, un fundido corto y otra vez en el último descansillo. Nunca una derrota */
@@ -20,7 +20,7 @@ export function mando(){let de=0,fi=null;const l=(x,z)=>hypot(x,z);return{/** x,
 /** tras soltarse, no se vuelve a agarrar hasta que afloje o tuerza: si no, rebotaría en la misma escala */
 export function tregua(){let d=null;return{pon(x,z){d=hypot(x,z)>.05?[x,z]:null},/** ¿puede? */puede(x,z){if(!d)return true;const l=hypot(x,z);if(l<.05||(x*d[0]+z*d[1])/(l*hypot(...d))<.35)d=null;return!d}}}
 /** por dónde va: el punto más cercano de la ruta a su altura. m = metros; i = el índice más lejano alcanzado; aqui = el de ahora */
-export function camino(){const q={i:0,aqui:0,m:0,ultimo:RUTA[0].p,/** */paso(x,y,z){let b=-1,d=3.2;for(let k=0;k<RUTA.length;k++){const[a,h,c]=RUTA[k].p,l=hypot(a-x,c-z)+abs(h-y)*1.6;if(l<d){d=l;b=k}}if(b<0)return q;q.aqui=b;/* el final de la vuelta cae en la misma playa del principio: solo cuenta si ya se ha pasado por la mano */if(b>q.i&&(b-q.i<9||q.i>30)&&!(b>=RUTA.length-2&&q.i<44))q.i=b;q.m=RUTA[q.i].m;return q},
+export function camino(){const q={i:0,aqui:0,m:0,ultimo:RUTA[0].p,/** */paso(x,y,z){let b=-1,d=3.2;for(let k=0;k<RUTA.length;k++){const[a,h,c]=RUTA[k].p,l=hypot(a-x,c-z)+abs(h-y)*1.6;if(l<d){d=l;b=k}}if(b<0)return q;q.aqui=b;/* el final de la vuelta cae en la misma playa del principio: solo cuenta si ya se ha pasado por la mano */if(b>q.i&&(b-q.i<9||q.i>30)&&!(b>=RUTA.length-2&&q.i<RUTA.length-8))q.i=b;q.m=RUTA[q.i].m;return q},
   /** apunta dónde caer si algo sale mal: el último sitio llano pisado con firmeza */firme(x,y,z){q.ultimo=[x,y,z]}};return q}
 export const sitioDe=i=>{let s=SITIOS[0];for(const q of SITIOS)if(q.i>=0&&i>=q.i)s=q;return s};
 /** hacia dónde sigue el camino: el rumbo a un punto unos seis metros por delante, sin saltarse una escala. null, si ya no sigue */

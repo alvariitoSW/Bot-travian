@@ -252,8 +252,8 @@ export function plataformas(M,g,so,reg){
  // 2: descansillo 2 -> 2 este (borde libre junto al tablón que cede, sin tocar nunca la piedra de la pierna)
  // 3: boca del pasadizo (cuelga en el umbral oscuro al entrar dentro del gigante)
  const CUE=[
-  {id:'cuerda-andamio-1',x:132.15,y:10.65,z:268.25,len:4.25,rad:.032,py:5.5},
-  {id:'cuerda-rodilla-2',x:132.95,y:16.05,z:267.95,len:4.35,rad:.034,py:10.9},
+  {id:'cuerda-andamio-1',x:129.77,y:10.65,z:270.24,len:4.25,rad:.032,py:5.5},
+  {id:'cuerda-rodilla-2',x:131.68,y:16.05,z:269.14,len:4.35,rad:.034,py:10.9},
   {id:'cuerda-pasadizo', x:126.15,y:32.35,z:274.12,len:2.45,rad:.032,py:29.0},
  ];
  const estC=CUE.map((_,i)=>({ax:0,az:0,vx:0,vz:0,wx:0,wz:0,cd:0,ph:i*1.9}));
