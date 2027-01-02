@@ -87,3 +87,6 @@ export function pino(M,mat,hechas=[]){const q=bulto(),alt=M.alt,N=PINO.L,r0=az(5
   tira(){for(const s of S)if(s.mu){s.mu.removeFromParent();s.mu.geometry.dispose()}o.removeFromParent();g.dispose();for(const G of F.palos)G.dispose()}};
  for(const i of hechas)if(S[i])F.sin(i);M.CALA?.sombra?.();return F}
 const NADA_=[0,0,0];
+
+// Perfil y tintes comunes al pino varado y al rodal de Vivir.
+export const maderaPino={radio:rT,co:CO1,corte:NUEVA};
