@@ -75,7 +75,7 @@ body.escribe #bor-btn,.vis #bor-btn,body:has(#enc:not([hidden]),#di:not([hidden]
     vigia:{id:'borrador_sin_envio'},
     encargos:{
      puesto_al_dia:'2027-01-01T12:00:00.000Z',
-     ias:{claude:{estado:'descansa'},codex:{estado:'hace'},antigravity:{estado:'hace'}},
+     ias:{codex:'Datos de mentira: tiene una cosa en su cola.',antigravity:'Datos de mentira: está con una cosa.'},
      lista:[
       {id:'bor-enc-1',ia:'antigravity',proyecto:'HERACLEA',titulo:'Ejemplo en borrador (datos de mentira)',estado:'hace',va:'Solo prueba aislada.',recibido:'2027-01-01T10:00:00.000Z',empezado:'2027-01-01T10:05:00.000Z'},
       {id:'bor-enc-2',ia:'codex',proyecto:'Nosala',titulo:'Ensayo de la cola en borrador',estado:'cola',va:'No sale a ningún sitio.',recibido:'2027-01-01T10:10:00.000Z'}

@@ -3226,7 +3226,7 @@
      }
     },
     {
-     "foto": "l-suelo-1.jpg",
+     "foto": "l-armas-1.jpg",
      "pie": "Barro batido y arena con ondas",
      "cambio": {
       "id": "l-suelo",
@@ -3786,7 +3786,7 @@
      "falta": "Las ondas de la arena se cierran como un laberinto.",
      "gasto": "",
      "prueba": {
-      "foto": "l-suelo-1.jpg",
+      "foto": "l-armas-1.jpg",
       "pie": "El barro"
      },
      "fuera": true

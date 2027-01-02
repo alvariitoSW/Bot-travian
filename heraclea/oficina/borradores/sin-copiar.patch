@@ -1,0 +1,32 @@
+--- a/heraclea/oficina/traer.js	2027-01-01 19:35:32.395518050 +0000
++++ b/heraclea/oficina/traer.js	2027-01-02 05:02:39.628131630 +0000
+@@ -41,10 +41,10 @@
+   const pide=!e.ver&&(x.estado==='nota'||x.estado==='puesto');if(pide&&e.nota){P.textContent=`Le pusiste un ${e.nota.n}${e.nota.texto?`: «${e.nota.texto}»`:''}.`;s.append(P,bot('Cambiar la nota',()=>pon(x.id,{nota:null})));return s}
+   if(e.ver)P.textContent=`Te espera a ti: es lo que pusiste ${hace(e.cuando)}.`;
+   else if(x.estado==='nota'||x.estado==='frase'||x.estado==='puesto')P.textContent=`Te espera a ti: ponle nota.`;
+-  else if(x.estado==='entregado'){const r=revisor(x);if(TU.pausada('claude')){P.textContent=`Espera a Claude, que está en pausa ${TU.hasta('claude')}.`+(r?` Mientras, puede mirarlo ${NOM[r]}.`:'');if(r)B.append(...pasa(x.id,r,FRASE.revisa(x),()=>pon(x.id,{dicho:new Date().toISOString(),a:r})).filter(Boolean))}else P.textContent=`Espera a que Claude lo compruebe${t}. Tú no tienes que hacer nada.`}
++  else if(x.estado==='entregado'){if(TU.pausada('claude')){P.textContent=`Espera a Claude, que está en pausa ${TU.hasta('claude')}.`;}else P.textContent=`Espera a que Claude lo compruebe${t}. Tú no tienes que hacer nada.`}
+   else if(dor)P.textContent=`Espera a ${N}, en pausa ${TU.hasta(x.ia)}. Si no quieres esperar, pasa su cola a quien reparte.`;
+-  else if(x.estado==='cola'){P.textContent=ant?`Espera su turno. Delante va «${ant.titulo}».`:`Espera a que ${N} la empiece${t}.`;nota=ant?'':`Si no arranca sola, copia esto y pégaselo a ${N}.`;k='haz'}
+-  else{P.textContent=`La tiene ${N}${t}.`;nota='Si tarda, pregúntale.';k='como'}
++  else if(x.estado==='cola'){P.textContent=ant?`Espera su turno. Delante va «${ant.titulo}».`:`Espera a que ${N} la empiece${t}.`;nota=ant?'':'Le llega sola. Tú no tienes que hacer nada.'}
++  else{P.textContent=`La tiene ${N}${t}.`;nota='Cuando la entregue, te sale aquí.'}
+   if(e.dicho&&!e.ver)P.textContent+=` Se lo pasaste a ${NOM[e.a||x.ia]} ${hace(e.dicho)}.`;s.append(P);if(pide){const g=el('div','','not'),z=borr.get('n'+x.id)||{},t=el('textarea'),en=bot('Guardar la nota',()=>{const w=borr.get('n'+x.id);borr.delete('n'+x.id);pon(x.id,{nota:{n:w.n,texto:(w.t||'').trim().slice(0,1500),cuando:new Date().toISOString()}});avisa(`Guardado: un ${w.n}.`)},'si');for(let i=1;i<=10;i++){const b=bot(String(i),()=>{borr.set('n'+x.id,{...borr.get('n'+x.id),n:i});g.querySelectorAll('button').forEach((k,j)=>k.setAttribute('aria-pressed',j===i-1));en.disabled=false});b.setAttribute('aria-pressed',z.n===i);b.setAttribute('aria-label',`Un ${i}`);g.append(b)}g.setAttribute('role','group');g.setAttribute('aria-label','Tu nota');t.rows=2;t.value=z.t||'';t.placeholder='¿Qué le falta? Si quieres';t.setAttribute('aria-label','Qué le falta');t.oninput=()=>borr.set('n'+x.id,{...borr.get('n'+x.id),t:t.value});t.onkeydown=k=>k.stopPropagation();en.disabled=!z.n;const w=el('div','','cmpc');w.append(t,en);s.append(g,w)}if(nota)s.append(el('p',nota,'pis2'));
+   if(e.ver){const m=medio(x.id,e.ver,e.video);s.append(m,botonGrande(()=>e.video?deVideo(m):{fuentes:[{u:m.src}]}))}
+   if(k&&!e.ver&&x.ia!=='claude')B.append(...pasa(x.id,x.ia,FRASE[k](x),()=>pon(x.id,{dicho:new Date().toISOString(),a:x.ia}),ant?'':'si').filter(Boolean));
+@@ -67,7 +67,6 @@
+   s.append(el('h3','¿Está bien así?'),a,bar,f);return s}
+  /** de un pedido suyo que ya tiene otra IA */
+  function pedido(m,s,titulo,camina,lamina){const B=[],N=NOM[s.ia];if(s.n<2||s.n>4)return B;
+-  if(!s.sinfrase&&s.n>1&&s.n<4&&s.ia&&s.ia!=='claude'&&!TU.pausada(s.ia))B.push(...pasa('p'+m.id,s.ia,FRASE.pedido(s.ia,titulo,m),null,'').filter(Boolean));
+   if(DO&&(m.foto||m.fallos?.length||m.ejemplo))B.push(bot('Guardar la foto señalada',async()=>{try{const u=await lamina(m);if(!u)return;await DO.save({filename:'lo-que-senale.jpg',data:await(await fetch(u)).blob()});avisa('Guardada. Adjúntala al pegar el pedido.')}catch(e){if(e?.code!=='declined')avisa('No se ha podido guardar la foto.')}}));
+   if(s.n>1){const l=elige('Poner aquí lo que me ha dado',r=>{const ya=new Date().toISOString();camina(m,{...(m.camino||{}),mano:true,paso:5,ia:s.ia,ver:r.ver,video:r.video,segs:null,texto:`Es lo que te ha dado ${N||'la IA'}. Compáralo y di.`,desde:ya,pasos:[...(m.camino?.pasos||[]),{cuando:ya,texto:'Pusiste aquí lo que te había dado.'}]})});if(l)B.push(l)}return B}
+  return{espera,pedido,juicio,visto,calla,marcaBien:x=>{const ya=new Date().toISOString(),e=E[x.id]||{};return pon(x.id,{bien:ya,notas:[...(e.notas||[]),{cuando:ya,texto:'Así está bien.'}]})},enchufa:b=>{db=b},llega:d=>{E=d||{};pinta()},de:id=>E[id],cuantas:L=>L.filter(x=>E[x.id]?.ver).length}}
+--- a/heraclea/oficina/estilo.css	2027-01-01 19:35:32.389150661 +0000
++++ b/heraclea/oficina/estilo.css	2027-01-02 05:12:26.833960726 +0000
+@@ -205,3 +205,5 @@
+ .rep-cam{display:grid;gap:8px}.rep-cam textarea{width:100%;background:#fffaf0;color:#2b2118;border-color:#8a6428;font-size:16px}.rep-cam .si{background:#1f5b50;color:#fff;border-color:#1f5b50;justify-self:end}
+ .rep-nav{display:flex;justify-content:space-between;align-items:center;gap:10px}.rep-nav button{min-height:44px;min-width:96px;font-size:15px}.rep-nav span{font-size:13.5px;color:#cfd9cf;text-align:center}
+ 
++
++/* las horas de una tarea, legibles sobre el verde */.ias .hor{color:#cfe0d6}.ias .hor li.si{color:#fff3d6}

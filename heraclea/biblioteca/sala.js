@@ -22,8 +22,8 @@ export const camino=rutas(ocupa,X,-Z,Z+4);
 // ---------- la sala ----------
 const LUZ_K=4,VER_K=3.9;
 /** otra sala con la misma piedra: obra = carpeta de su malla y su luz, alto = su suelo, agua = si hay alberca, claro = el hueco del techo [x, z, media anchura, medio fondo, alto], dos = caras por los dos lados */
-export const sala=(dir,{obra=dir,alto=alt,agua:conAgua=true,claro=[0,0,3,5.5,5.4],colores={},dos=false,claridad=1,cielo:sCielo=null}={})=>Object.assign(async({r,e,cam,U,prep,sueltos,soldado,sol,clave,hemi,aniso,piel,D})=>{usa(alto);e.fog=null;
- const cg=new T.TextureLoader(),tx=(f,rep=1,de=dir)=>cg.loadAsync(de+f+'.webp').then(t=>{t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(1/rep,1/rep);t.anisotropy=aniso;return t}),
+export const sala=(dir,{obra=dir,alto=alt,agua:conAgua=true,claro=[0,0,3,5.5,5.4],colores={},dos=false,claridad=1,cielo:sCielo=null,nombres={}}={})=>Object.assign(async({r,e,cam,U,prep,sueltos,soldado,sol,clave,hemi,aniso,piel,D})=>{usa(alto);e.fog=null;
+ const cg=new T.TextureLoader(),tx=(f,rep=1,de=dir)=>cg.loadAsync(de+(nombres[f]||f)+'.webp').then(t=>{t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(1/rep,1/rep);t.anisotropy=aniso;return t}),
   [glb,luz,suelo,muro,marmol,madera,greca]=await Promise.all([new GLTFLoader().loadAsync(obra+'sala.glb'),tx('luz',1,obra),tx('suelo',3.2),tx('muro',3),tx('marmol',2),tx('madera',1.6),tx('greca',.24)]);luz.channel=1;luz.wrapS=luz.wrapT=T.ClampToEdgeWrapping;luz.flipY=false;luz.needsUpdate=true;
  const MA={suelo:{map:suelo,brillo:.34},muro:{map:muro},marmol:{map:marmol,brillo:.12},madera:{map:madera},greca:{map:greca},teja:{color:'#b5552f',map:muro},oro:{color:'#e0a94c',brillo:.5},rojo:{color:'#8d3324',map:muro},turquesa:{color:'#1f8f8c',map:muro},techo:{color:'#a77f52',map:madera}},CL=claro.map(v=>v.toFixed(2));for(const k in colores)MA[k]={map:muro,...MA[k],color:colores[k]};const at={t:U.t};
  // el brillo de la piedra pulida: el cielo que entra por el hueco, visto de refilón

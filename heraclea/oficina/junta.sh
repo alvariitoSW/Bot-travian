@@ -79,13 +79,12 @@ cp index.html estilo.css estado.json encargos.json departamentos.json "$S/"
 cp datos/* "$S/datos/"
 mkdir -p "$S/son"; cp son/* "$S/son/"
 cp obras/* "$S/obras/"
+# solo las usa movil.json, que no va en esta página
+rm -f "$S/obras/movil-manos.jpg" "$S/obras/movil-soldado.jpg"
 mkdir -p "$S/obras/barco"
 cp ../obras/2026-12-31-barco-del-capitan/video.mp4 ../obras/2026-12-31-barco-del-capitan/portada.jpg ../obras/debate-barco/capturas/*.jpg "$S/obras/barco/"
 cp piedras/*.webp "$S/piedra/"
 cp ../biblioteca/datos/greca.webp "$S/piedra/"
-cp piedras/losa.webp "$S/piedra/suelo.webp"
-cp piedras/revoco.webp "$S/piedra/muro.webp"
-cp piedras/lisa.webp "$S/piedra/marmol.webp"
 
 if [ -f pide.txt ]; then
  while read f; do [ -n "$f" ] && cp "$SRC_REPO/nosala/datos/$f" "$S/nosala/datos/"; done < pide.txt
