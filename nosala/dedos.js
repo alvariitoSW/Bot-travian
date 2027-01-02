@@ -35,7 +35,7 @@ export function dedos(man,mun,huesos,ind=null){const h=n=>huesos.indexOf(n),EJ=i
  const cadena=(c,M,Z,o,pon)=>{for(let f=0;f<5;f++){for(let k=0;k<12;k++)A[k]=M[c.wr+k];for(let i=0;i<3;i++){const k=f*3+i,j=pon(f,i,k)||c.j[k],x=q[0],y=q[1],z=q[2],w=q[3];B[0]=1-2*(y*y+z*z);B[1]=2*(x*y-z*w);B[2]=2*(x*z+y*w);B[4]=2*(x*y+z*w);B[5]=1-2*(x*x+z*z);B[6]=2*(y*z-x*w);B[8]=2*(x*z-y*w);B[9]=2*(y*z+x*w);B[10]=1-2*(x*x+y*y);for(let r=0;r<12;r+=4)B[r+3]=j[r>>2]-B[r]*j[0]-B[r+1]*j[1]-B[r+2]*j[2];
     const O=o+k*12;for(let r=0;r<12;r+=4){const a=A[r],b=A[r+1],e=A[r+2];Z[O+r]=a*B[0]+b*B[4]+e*B[8];Z[O+r+1]=a*B[1]+b*B[5]+e*B[9];Z[O+r+2]=a*B[2]+b*B[6]+e*B[10];Z[O+r+3]=a*B[3]+b*B[7]+e*B[11]+A[r+3]}for(let r=0;r<12;r++)A[r]=Z[O+r]}}};
  /** lo que manda tacto.js: cada hueso por su cuenta, y girando por el centro del dedo, no por el dorso */
- const toca=(l,k,t)=>{hacia(q,QH,k,t);const a=H[l].j[k],b=EJ[l].J[k];jh[0]=lp(a[0],b[0],t);jh[1]=lp(a[1],b[1],t);jh[2]=lp(a[2],b[2],t);return jh};
+ const toca=(l,k,t,h=H,e=EJ)=>{hacia(q,QH,k,t);const a=h[l].j[k],b=e[l].J[k];jh[0]=lp(a[0],b[0],t);jh[1]=lp(a[1],b[1],t);jh[2]=lp(a[2],b[2],t);return jh};
  const quieta=manoNueva();
  const nueva=()=>{let n=7;const az=()=>{n=(n*16807)%2147483647;return n/2147483647};for(let i=0;i<4;i++)az();const e={az,t0:null,lib:1,corrio:0,ev:null,prox:1.2,ul:'',lado:0,sac:null,sacT:0};for(const l of LA)e[l]={u:new Float64Array(5),v:new Float64Array(5),ag:new Float64Array(5),ob:new Float64Array(5),li:0,te:0,k:1,fl:0,la:0,tw:0,ap:0,ob_:0,W:null,V:null,x:[0,0,0],xv:[0,0,0],me:0};return e};
  // lo que hace una mano cuando no hace nada: [cuánto dura, cada dedo, cuánto dobla la muñeca, cuánto gira el antebrazo], con u = segundos desde que empezó
@@ -88,9 +88,10 @@ export function dedos(man,mun,huesos,ind=null){const h=n=>huesos.indexOf(n),EJ=i
     const d=u-E.u[f],le=ab>.1||ev||sa?2.6:lp(1,1.9,an),w=max(pr,d>0?CIE[f]:ABRE[f]*le),x=-d,g_=exp(-w*dt),k=(E.v[f]+w*x)*dt;E.u[f]=u+(x+k)*g_;E.v[f]=(E.v[f]-w*k)*g_;if(f)mx+=E.u[f]*(f<3?.5:0);
     // y la que lleva algo, de vez en cuando afloja un dedo y lo vuelve a asentar
     const rea=ag>.6&&e.ev?.i===i&&(f===e.ev.k||f===e.ev.k+1)?ag*(1-.30*bu(e.ev.t,0,.8)):ag;E.ag[f]+=(rea-E.ag[f])*K((P.prisa||11)*(rea>E.ag[f]?1+.10*(4-f):1-.10*(4-f)))}
-   const p=c.p,ob=P.q;if(hk)giros(EJ[l],P.h,QH);cadena(c,Mz,Z,o+(l==='L'?0:15*12),(f,i_,k)=>{let u=E.u[f];if(ne>.01)u+=.05*ne*sin(t*(47+f*3)+f*1.9+i)*(.5+.5*sin(t*(1.3+.2*f)+f*2+i));// la punta llega un poco después que el nudillo
+   const ob=P.q,pinta=(h,ej,Z,o)=>{const p=h[l].p;if(hk)giros(ej[l],P.h,QH);cadena(h[l],Mz,Z,o+(l==='L'?0:15*12),(f,i_,k)=>{let u=E.u[f];if(ne>.01)u+=.05*ne*sin(t*(47+f*3)+f*1.9+i)*(.5+.5*sin(t*(1.3+.2*f)+f*2+i));// la punta llega un poco después que el nudillo
      const a=k*4;q[0]=p.floja[a];q[1]=p.floja[a+1];q[2]=p.floja[a+2];q[3]=p.floja[a+3];const w=i_?1:.92;if(u<0)hacia(q,p.abierta,k,min(1,-u));else if(u<.62)hacia(q,p.trote,k,min(1,u*w/.62));else{hacia(q,p.trote,k,1);hacia(q,p.prieto,k,min(1,(u-.62)/.38))}
-     if(E.li>.004)hacia(q,p.lista,k,E.li*(1-.6*cl(u-.1)));if(E.te>.004)hacia(q,p.tensa,k,E.te);if(E.ag[f]>.004)hacia(q,p.agarra,k,min(1,E.ag[f]));if(ob){const v=ob[(f+4)%5];if(v>0)hacia(q,p.puno,k,min(1,v/1.35));else if(v<0)hacia(q,p.abierta,k,min(1,-v/.32))}if(hk)return toca(l,k,hk)})})}
+     if(E.li>.004)hacia(q,p.lista,k,E.li*(1-.6*cl(u-.1)));if(E.te>.004)hacia(q,p.tensa,k,E.te);if(E.ag[f]>.004)hacia(q,p.agarra,k,min(1,E.ag[f]));if(ob){const v=ob[(f+4)%5];if(v>0)hacia(q,p.puno,k,min(1,v/1.35));else if(v<0)hacia(q,p.abierta,k,min(1,-v/.32))}if(hk)return toca(l,k,hk,h,ej)})};
+   pinta(H,EJ,Z,o);/* otro cuerpo con los mismos huesos y sus propios nudillos hace lo mismo a la vez */if(so.otra)pinta(so.otra.de.H,so.otra.de.EJ,so.otra.Z,so.otra.o)})}
  /** la mano de sus propios ojos (despierta.js, tormenta.js): dedos sueltos [índice, corazón, anular, meñique, pulgar]; más, se cierran; menos, se estiran. O los 20 de tacto.js */
  const fija=(l,v,t,Mz,Z,o)=>{const de20=EJ&&v.length>5;if(de20)giros(EJ[l],v,QH);cadena(H[l],Mz,Z,o+(l==='L'?0:15*12),(f,i,k)=>{if(de20){q[0]=q[1]=q[2]=0;q[3]=1;return toca(l,k,1)}const p=H[l].p,a=k*4;q[0]=p.suelta[a];q[1]=p.suelta[a+1];q[2]=p.suelta[a+2];q[3]=p.suelta[a+3];if(i<2)hacia(q,p.puno,k,.06+.05*sin(t*(.7+.13*f)+f*1.7));const u=v[(f+4)%5];if(u>0)hacia(q,p.puno,k,min(1,u/1.35));else if(u<0)hacia(q,p.abierta,k,min(1,-u/.32))})};
- return{paso,fija,H}}
+ return{paso,fija,H,EJ}}

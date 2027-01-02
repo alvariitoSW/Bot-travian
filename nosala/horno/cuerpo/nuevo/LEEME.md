@@ -1,6 +1,6 @@
 # El protagonista nuevo: de la escultura al cuerpo con huesos
 
-La escultura (`protagonista.glb`, hecha con Meshy a partir de dibujos hechos con Gemini) no se guarda aquí por su peso. Sale `lab/datos/nuevo.*`, que es lo que mueve la sala de la caída. Todavía no está en el juego.
+La escultura (`protagonista.glb`, hecha con Meshy a partir de dibujos hechos con Gemini) no se guarda aquí por su peso. Sale `datos/nuevo.*`, que es lo que mueven el juego y la sala de la caída (`nuevo.js`). La túnica es la de siempre: al abrir se le entalla sola (`entalla.js`). Con `?viejo` en la dirección sale el soldado de antes.
 
 Desde una carpeta vacía de trabajo, con numpy, scipy, trimesh, Pillow y `meshoptimizer` (npm; `aligera.mjs` se copia junto a su `node_modules` y se lanza desde la carpeta de trabajo):
 
