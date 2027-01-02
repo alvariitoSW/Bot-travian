@@ -81,6 +81,7 @@ Lo que otros archivos pueden tocar en el caminante `s` (y en su cuerpo `s.c`):
 - `s.muro` = contra qué se ha parado (o nada), **solo para leer**. Una pared lo para; un poste o una peña los rodea (`acaba`, en `andar.js`).
 
 ## Créditos
+- El protagonista (`nuevo.js`, `datos/nuevo.*`): esculpido con Meshy (cuenta de pago) a partir de dibujos hechos con Gemini; huesos y pesos, hechos aquí. Lleva la túnica del soldado de abajo, entallada al abrir (`entalla.js`). Con `?viejo` sale el de antes.
 - Soldado: hecho con Meshy, CC BY 4.0. Sus movimientos son de actores: CMU Graphics Lab Motion Capture Database
   (mocap.cs.cmu.edu; creada con fondos de la NSF, EIA-0196217), en la versión BVH de B. Hahne. Uso libre, también comercial, salvo revender
   las capturas. Sujetos 08, 09, 16, 35, 38, 69, 77, 82, 91, 102, 104, 127, 128, 137 y 143 (correr, sobre todo el 104; esprintar, 102, 104 y 127);
