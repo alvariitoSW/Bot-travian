@@ -4,9 +4,9 @@ const D=new URL('../nosala/',import.meta.url),txt=f=>fs.readFileSync(new URL(f,D
 // las fichas: en capitulos.js y, las de la lucha, Janto, el cocodrilo y el barco grande, en su archivo
 const c=txt('capitulos.js'),de={LID:'cap-lid.js',JANTO:'cap-janto.js',COCO:'cap-coco.js',CAPITAN:'capitan-juego.js'},fichas={};
 for(const[,n,r]of c.matchAll(/^ (\w+):(\{nombre:.*|CAPITAN,?|LID,?|JANTO,?|COCO\};?)$/gm)){const k=r.match(/^[A-Z]+/)?.[0];fichas[n]=k?txt(de[k]).match(new RegExp(`export const ${k}=(\\{.*)`))[1]:r}
-fichas.tramo=c.match(/CAPS\.tramo=(\{.*)/)[1];
+fichas.tramo=c.match(/CAPS\.tramo=(\{.*)/)[1];fichas.guardia=txt('cap-guardia.js').match(/export const GUARDIA=(\{.*)/)[1];
 const GUARDADA=['tormenta'],HIST=['capitan','orilla','tarde','noche','temporal','alba'],PUNTO=/^\d+(\.\d+)? \d+(\.\d+)? \d+(\.\d+)? \d+(\.\d+)? (clara|oscura) (clara|oscura)(-(clara|oscura))?( #[0-9a-f]{6}){3}$/;
-test('cada sitio dice en su ficha el grupo y cómo va su foto, de pie y apaisada',()=>{assert.equal(Object.keys(fichas).length,12);
+test('cada sitio dice en su ficha el grupo y cómo va su foto, de pie y apaisada',()=>{assert.equal(Object.keys(fichas).length,13);
  for(const[n,r]of Object.entries(fichas)){const g=r.match(/grupo:'(\w+)'/)?.[1],f=r.match(/foto:\{v:'([^']+)',a:'([^']+)'\}/);assert.equal(g,GUARDADA.includes(n)?'guardada':HIST.includes(n)?'historia':'aparte',n);assert.ok(f,n+' no tiene foto');assert.match(f[1],PUNTO,n);assert.match(f[2],PUNTO,n)}
  assert.match(c,/export const sitios=/)});
 test('la partida empieza al timón del barco grande y sigue en la orilla: el inicio viejo no sale en la portada, y quien lo tenía guardado empieza por el nuevo',()=>{const s=txt('nosala.js'),o=new Function('CAPS',`return ${c.match(/export const ORDEN=(Object\.keys\(CAPS\)\.filter\([^\n]*?includes\(n\)\))/)[1]}`)(fichas);assert.deepEqual(o.slice(0,2),['capitan','orilla']);assert.ok(!o.includes('tormenta'));assert.match(c,/flatMap\(g=>MOMENTOS\.filter\(n=>CAPS\[n\]\.grupo===g\)\)/);assert.match(c,/\['historia','aparte'\]\.flatMap/);
@@ -37,4 +37,4 @@ test('mirar las fotos no baja los sitios: hacen falta tres segundos quieto, y nu
 test('en la cuenta no se escribe sin haber leído antes lo que tenía',()=>{const s=txt('nosala.js'),i=s.indexOf('const guarda='),l=s.slice(i,s.indexOf('\n',i)),a=l.indexOf('await oye()'),b=l.indexOf('if(n===undefined)return'),c=l.indexOf("'partida/actual'");assert.ok(a>0&&a<b&&b<c)});
 test('la partida de la cuenta es solo de su dueño: un invitado ni la ve ni la pisa',async()=>{const s=txt('nosala.js'),src=s.match(/let db=null,dP=null;[^\n]*?return dP\}\)\(\)/)[0],prueba=async(dueno,hay=true)=>{const D={},w={claude:{use:async n=>n==='db'?D:n==='user'&&hay?{isOwner:async()=>dueno}:null}};return(await new Function('window',src+';return base')(w))===D};
  assert.equal(await prueba(true),true);assert.equal(await prueba(false),false);assert.equal(await prueba(null,false),true,'si no se sabe quién es, como hasta ahora');assert.doesNotMatch(s,/\bdb\??\.doc\([^)]*partida/)});
-test('cada sitio que se juega de otra manera trae su ayuda para la pausa',()=>{for(const n of['tramo','lid','janto','cocodrilo'])assert.match(fichas[n],/ayuda:\[/,n)});
+test('cada sitio que se juega de otra manera trae su ayuda para la pausa',()=>{for(const n of['tramo','lid','guardia','janto','cocodrilo'])assert.match(fichas[n],/ayuda:\[/,n)});
