@@ -12,7 +12,7 @@ document.addEventListener('click',e=>{if(!e.target.closest?.('.re'))return;suave
 
 // ---------- las hojas: la cubierta y una por sitio. «v», de pie; «a», apaisada: qué punto se guarda al recortar, cuál se ve por el ojo, tinta de abajo, tinta de arriba y tres colores, de arriba abajo, para antes de que llegue la foto ----------
 const lee=t=>{const[x,y,ox,oy,c,t_,...k]=t.split(' ');return{f:[+x,+y],d:[+ox,+oy],c,t:t_,k}},TAM={v:[1000,1740],a:[1600,900]};
-const CUB={id:'',foto:'cubierta',nombre:'Nosala',v:lee('50 50 42 31 clara oscura #a5805c #a39b86 #3c4133'),a:lee('45 75 41 37 clara oscura #b9a486 #a89f8b #464c3a')};
+const CUB={id:'',foto:'cubierta',nombre:'Nosala',v:lee('50 50 42 31 clara oscura #a5805c #a39b86 #3c4133'),a:lee('45 75 41 37 clara clara-oscura #b9a486 #a89f8b #464c3a')};
 let H=[],N=0,clave='',W=0,A=0,ori='',T=1,A0=52,eje=0,xs=[];
 let deja='',buscada=false,hay=false,movida=false,puesta=!graba,entrando=null,quiere=null;       // dónde dejó la partida · si ya se sabe · si el juego deja entrar · si ha pasado de foto · a la vista · yendo a jugar · lo que pidió antes de tiempo
 let base=0,otra=-1,lado=1,p=0,asoma=0,mira=0,sobria=false;                                       // en qué hoja estoy; cuál se abre, por qué lado y cuánto; cuánto asoman las de al lado; el ratón encima; si va justo de dibujo
@@ -20,14 +20,18 @@ const mano={al:()=>{},mira:()=>{}};
 
 const monta=S=>{const c=JSON.stringify(S);if(c===clave)return;const antes=H[base]?.id;clave=c;HS.textContent='';
  H=[CUB,...S.map(s=>({...s,foto:s.v?s.foto||s.id:'',v:s.v&&lee(s.v),a:s.a&&lee(s.a)}))];N=H.length;
+ const iViaje=H.findIndex((x,k)=>k>0&&!x.aparte),iPruebas=H.findIndex((x,k)=>k>0&&x.aparte);
+ const irViaje=()=>{const k=deja?H.findIndex((x,j)=>j>0&&x.id===deja&&!x.aparte):-1;va(k>0?k:iViaje,700)};
  H.forEach((s,i)=>{delete s.u;s.v??=s.a??lee('50 50 50 50 clara clara #616c7d #5d6672 #424856');s.a??=s.v;const e=s.e=crea('section','sitio'+(i?'':' cubierta')+(s.nombre.length>12?' largo':'')),f=s.fo=crea('div','foto');s.im=crea('img');s.im.alt='';s.im.draggable=false;f.append(s.im);
   // la puerta es el nombre con su palabra, y un margen alrededor. Fue la pantalla entera, y se entraba sin querer
   const b=s.b=crea('button','puerta',i?s.nombre:'');b.disabled=!hay;b.onclick=()=>pulsa(i);if(!i)b.id='sg';
   const t=crea('div','texto'),l=crea('div','linea'),nm=crea('p','nombre',s.nombre);l.append(s.pal=crea('p','palabra'));for(const e of[nm,l])e.setAttribute('aria-hidden','true');t.append(b,nm,l);
   s.m=document.createElementNS(NS,'svg');s.m.setAttribute('class','marcas');s.m.setAttribute('aria-hidden','true');s.ms=S.map(()=>s.m.appendChild(document.createElementNS(NS,'path')));
+  if(iViaje>0&&iPruebas>1){s.sep=s.m.appendChild(document.createElementNS(NS,'line'));s.sep.setAttribute('class','sep');s.sep.setAttribute('y1','15');s.sep.setAttribute('y2','33')}
   const ca=crea('div','cabeza'),iz=s.iz=crea('div','iz'),de=s.de=crea('div','de');
   if(i){const c=crea('button','casa','Nosala');c.setAttribute('aria-label','Nosala, ir a la primera foto');c.onclick=()=>va(0);iz.append(c)}
-  s.nu=crea('button','','Partida nueva');s.nu.onclick=()=>abre('nueva');s.aj=crea('button','','Ajustes y créditos');s.aj.onclick=()=>abre('ajustes');de.append(s.nu,s.aj);if(s.aparte)de.append(crea('p','sobre','Aparte de la historia'));ca.append(iz,de);e.append(f,t,s.m,ca);
+  if(iViaje>0&&iPruebas>0){const al=crea('nav','alas');al.setAttribute('aria-label','El viaje y pruebas');const bv=crea('button',i&&!s.aparte?'activo':'','El viaje'),bp=crea('button',i&&s.aparte?'activo':'','Pruebas');if(i&&!s.aparte)bv.setAttribute('aria-current','true');if(i&&s.aparte)bp.setAttribute('aria-current','true');bv.onclick=irViaje;bp.onclick=()=>va(iPruebas,700);al.append(bv,bp);iz.append(al)}
+  s.nu=crea('button','','Partida nueva');s.nu.onclick=()=>abre('nueva');s.aj=crea('button','','Ajustes y créditos');s.aj.onclick=()=>abre('ajustes');de.append(s.nu,s.aj);if(s.aparte)de.append(crea('p','sobre','Fuera del viaje'));ca.append(iz,de);e.append(f,t,s.m,ca);
   // sin partida, el aviso va delante de la primera tormenta: después ya se encuentra en los ajustes
   if(!i){s.av=crea('div','avisos');s.av.append(crea('p','','Mejor con cascos'),crea('button','re'));e.append(s.av)}HS.append(e)});
  base=max(0,H.findIndex(s=>s.id===(antes??deja)));O.setAttribute('aria-valuemax',N-1);otra=-1;p=0;ori='';viste();reT();if(puesta){mide();aqui()}};
@@ -43,9 +47,10 @@ let cola=0;const cerca=async()=>{const yo=++cola;for(const i of[base,base+1,base
 
 // ---------- las medidas ----------
 const mide=()=>{if(!N)return;W=innerWidth;A=innerHeight;const o=W<A?'v':'a',g=o==='a'&&A>560;eje=parseFloat(getComputedStyle(O).paddingLeft)||24;T=g?1.3:1;A0=g?70:52;
- // la fila va de lado a lado; donde sobra sitio, cada ojo tiene sus 48 puntos. Entre la historia y lo demás, un hueco
+ // la fila va de lado a lado; donde sobra sitio, cada ojo tiene sus 48 puntos. Entre El viaje y Pruebas, un hueco y su raya
  const hueco=1,n=N-1,q=min(50,(W-2*eje-20*T)/max(1,n-1+hueco));xs=H.slice(1).map((s,i)=>eje+10*T+q*(i+(s.aparte?hueco:0)));O.style.width=(xs.at(-1)||0)+10*T+eje+'px';
- for(const s of H){const k=s[o],tinta=k.c==='oscura',al=k.t.split('-');s.e.classList.toggle('oscura',tinta);s.e.style.setProperty('--sombra',halo(k.k.at(-1),tinta));for(const[e,t]of[[s.iz,al[0]],[s.de,al.at(-1)]]){e.classList.toggle('oscura',t==='oscura');e.style.setProperty('--sombra',halo(k.k[0],t==='oscura'))}s.fo.style.background=`linear-gradient(${k.k.join(',')})`;s.im.style.objectPosition=s.fo.style.transformOrigin=k.f[0]+'% '+k.f[1]+'%'}
+ const iPruebas=H.findIndex((x,k)=>k>0&&x.aparte),xSep=iPruebas>1?((xs[iPruebas-2]+xs[iPruebas-1])/2).toFixed(1):'';
+ for(const s of H){const k=s[o],tinta=k.c==='oscura',al=k.t.split('-');s.e.classList.toggle('oscura',tinta);s.e.style.setProperty('--sombra',halo(k.k.at(-1),tinta));for(const[e,t]of[[s.iz,al[0]],[s.de,al.at(-1)]]){e.classList.toggle('oscura',t==='oscura');e.style.setProperty('--sombra',halo(k.k[0],t==='oscura'))}s.fo.style.background=`linear-gradient(${k.k.join(',')})`;s.im.style.objectPosition=s.fo.style.transformOrigin=k.f[0]+'% '+k.f[1]+'%';if(s.sep&&xSep){s.sep.setAttribute('x1',xSep);s.sep.setAttribute('x2',xSep)}}
  if(o!==ori){ori=o;for(const s of H)s.u='';cerca()}H.forEach((s,i)=>marcas(s,i,-1,0));pinta()};
 /** la sombra de las letras: del color de su foto, oscurecido (o aclarado, si la tinta es oscura) */
 const halo=(h,claro)=>{const c=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),m=claro?c.map(v=>v+(255-v)*.72):c.map(v=>v*.3);return m.map(v=>v|0).join(' ')};
