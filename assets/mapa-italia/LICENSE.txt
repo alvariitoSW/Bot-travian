@@ -1,0 +1,21 @@
+AQVILA · mapa vivo de Italia (MAPAS-4) — de dónde sale cada archivo
+
+alturas.png: relieve, fondo marino y distancia a la costa de Italia, Sicilia, Córcega, Cerdeña y la costa de África
+  (lon 6,5..19,0; lat 36,5..46,8; 1728x1906 celdas de ~0,6 km).
+  Remuestreado (media por área) de las Terrain Tiles (formato Terrarium, nivel 9) de Mapzen/Tilezen, alojadas en AWS Open Data
+  (https://registry.opendata.aws/terrain-tiles/; atribución: https://github.com/tilezen/joerd/blob/master/docs/attribution.md).
+  Fuentes que declaran las cabeceras x-amz-meta-x-imagery-sources de las teselas usadas (y solo estas):
+  - SRTM (NASA Shuttle Radar Topography Mission, NASA/JPL y USGS). Dominio público; se pide citar la fuente.
+  - GMTED2010 (U.S. Geological Survey y National Geospatial-Intelligence Agency). Dominio público; se pide citar la fuente.
+  - ETOPO1 (NOAA National Centers for Environmental Information; Amante y Eakins, 2009). Dominio público; se pide citar la fuente.
+  - EU-DEM (Copernicus Land Monitoring Service, Agencia Europea de Medio Ambiente). Datos de uso libre y gratuito, con cita de la fuente:
+    «Producido con datos de Copernicus / EU-DEM, © Unión Europea, Copernicus Land Monitoring Service, Agencia Europea de Medio Ambiente».
+  Retoques propios (documentados en el script): estrecho de Mesina abierto y fondo del mar rellenado donde las teselas no traen batimetría.
+  Se genera con tools/mapa-grecia-generar-alturas.py <caché> italia (la caché de teselas queda fuera del repositorio).
+suelo-a.webp, suelo-b.webp, mascaras-a.webp, mascaras-b.webp: pintados por nosotros sobre ese relieve (tools/mapa-grecia-hornear.mjs italia). Propio.
+rutas.js: rutas de barcos calculadas por nosotros sobre ese relieve (tools/mapa-grecia-generar-rutas.py italia). Propio.
+rios.js: ríos de Italia calculados por nosotros sobre ese mismo relieve (acumulación de flujo; tools/mapa-grecia-generar-rios.py 400 180 italia).
+  Derivado propio de datos de dominio público y de EU-DEM (misma cita de arriba).
+Modelos de ciudades, barcos y árboles que se pongan sobre este mapa: los de 0 A.D. (Wildfire Games, CC BY-SA 3.0,
+  https://creativecommons.org/licenses/by-sa/3.0/), ver assets/static/.
+Nada procede de juegos comerciales.

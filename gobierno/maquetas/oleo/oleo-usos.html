@@ -1,0 +1,115 @@
+<title>Óleo en AQVILA</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Una columna de lectura para el móvil: ejemplo (antes | al óleo), veredicto, y preguntas al final. */
+:root{
+  --bg:#f3ece0; --fg:#2b2118; --suave:#6b5a48; --borde:#d8c8ae; --tarjeta:#fbf6ee;
+  --bronce:#9a5b22; --si:#2f6b3a; --quiza:#8a6a12; --no:#9a2f24;
+  --titulo:"Cinzel",Georgia,serif; --texto:"Source Sans 3",system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#1c1612; --fg:#eee3d2; --suave:#b5a38b; --borde:#3d3128; --tarjeta:#261e18;
+  --bronce:#e0a060; --si:#7cc489; --quiza:#e2c15a; --no:#ee8a7c; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#1c1612; --fg:#eee3d2; --suave:#b5a38b; --borde:#3d3128; --tarjeta:#261e18;
+  --bronce:#e0a060; --si:#7cc489; --quiza:#e2c15a; --no:#ee8a7c; color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font:16px/1.5 var(--texto);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:18px 40px}
+main{max-width:640px;margin:0 auto;display:flex;flex-direction:column;gap:22px}
+h1,h2{font-family:var(--titulo);text-wrap:balance;margin:0;line-height:1.2}
+h1{font-size:1.6rem;color:var(--bronce)} h2{font-size:1.15rem}
+p{margin:0} .suave{color:var(--suave);font-size:.92rem}
+figure{margin:0;display:flex;flex-direction:column;gap:6px}
+figure img{width:100%;height:auto;border-radius:6px;border:1px solid var(--borde);background:var(--tarjeta)}
+figcaption{font-size:.9rem;color:var(--suave)}
+.ej{display:flex;flex-direction:column;gap:8px}
+.lado{display:flex;justify-content:space-between;font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;color:var(--suave)}
+table{border-collapse:collapse;width:100%;font-size:.88rem}
+.tabla{overflow-x:auto}
+th,td{text-align:left;padding:7px 6px;border-bottom:1px solid var(--borde);vertical-align:top}
+th{font-weight:600;color:var(--suave);font-size:.8rem;letter-spacing:.04em;text-transform:uppercase}
+.v{font-weight:700;white-space:nowrap} .si{color:var(--si)} .quiza{color:var(--quiza)} .no{color:var(--no)}
+.preg{background:var(--tarjeta);border:1px solid var(--borde);border-radius:8px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.preg ol{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:10px}
+.rec{color:var(--bronce);font-weight:700}
+</style>
+
+<main>
+<header style="display:flex;flex-direction:column;gap:6px">
+  <h1>¿Para qué nos sirve el óleo?</h1>
+  <p>Seis capturas de AQVILA pintadas al óleo, antes y después. Son imágenes fijas: la página pesa menos de 1 MB y no hace nada pesado en el móvil.</p>
+  <p class="suave">A la izquierda, como se ve hoy. A la derecha, pintado. Botones y nombres se quedan nítidos encima, como irían en el juego.</p>
+</header>
+
+<section class="ej">
+  <h2>1 · La ciudad griega</h2>
+  <div class="lado"><span>Hoy</span><span>Al óleo</span></div>
+  <figure><img src="img/1-ciudad-v.jpg" width="620" height="664" alt="Ciudad griega hoy y pintada al óleo"><figcaption>Las casas pasan a manchas de color con pincelada; se pierde detalle fino, se gana aire de cuadro.</figcaption></figure>
+</section>
+
+<section class="ej">
+  <h2>2 · El ágora de Politeia</h2>
+  <div class="lado"><span>Hoy</span><span>Al óleo</span></div>
+  <figure><img src="img/2-agora-v.jpg" width="620" height="664" alt="Ágora hoy y pintada"><figcaption>La lámina ya es una pintura: el óleo apenas añade. Sirve para pintar escenas nuestras, no para repasar las que ya están pintadas.</figcaption></figure>
+</section>
+
+<section class="ej">
+  <h2>3 · El muro de hoplitas en el choque</h2>
+  <div class="lado"><span>Hoy</span><span>Al óleo</span></div>
+  <figure><img src="img/3-choque-v.jpg" width="620" height="664" alt="Choque de la falange hoy y pintado"><figcaption>Como foto fija queda bien: parece un cuadro de batalla. En vivo, con miles de soldados moviéndose, no se puede.</figcaption></figure>
+  <figure><img src="img/6-muro-h.jpg" width="900" height="210" alt="Muro de picas tumbado, hoy y pintado"><figcaption>El mismo momento con el móvil tumbado.</figcaption></figure>
+</section>
+
+<section class="ej">
+  <h2>4 · El mapa de Grecia</h2>
+  <div class="lado"><span>Hoy</span><span>Al óleo</span></div>
+  <figure><img src="img/4-mapa-v.jpg" width="620" height="664" alt="Mapa hoy y pintado"><figcaption>Casi no se nota: la carta ya parece pintada. No compensa.</figcaption></figure>
+</section>
+
+<section class="ej">
+  <h2>5 · La portada</h2>
+  <div class="lado"><span>Hoy</span><span>Al óleo</span></div>
+  <figure><img src="img/5-portada-v.jpg" width="620" height="597" alt="Portada hoy y pintada"><figcaption>Lo más agradecido: la vista de la ciudad gana el aire de lámina antigua que buscas en Politeia.</figcaption></figure>
+  <figure><img src="img/7-portada-h.jpg" width="900" height="234" alt="Portada tumbada, hoy y pintada"><figcaption>La portada con el móvil tumbado.</figcaption></figure>
+</section>
+
+<section class="ej">
+  <h2>6 · El pintor «de verdad», en 3D</h2>
+  <figure><img src="img/0-templo-3d-v.jpg" width="620" height="663" alt="Templo griego pintado por el pintor 3D de patch.gg"><figcaption>Esto es el pintor de patch.gg sobre el templo griego (prueba del 02/12). Pinta la escena en 3D, pincelada a pincelada: más fino que pintar una captura, pero hay que montar cada escena a mano.</figcaption></figure>
+  <p class="suave">Los ejemplos 1 a 5 se hicieron con un pincel nuestro que pinta sobre la captura, con la misma idea (pinceladas orientadas, grandes primero, tres tonos). Es más tosco y mucho más barato.</p>
+</section>
+
+<section class="ej">
+  <h2>Todos los usos, de lo más barato a lo más caro</h2>
+  <p class="suave">«Al jugar»: lo que gasta el móvil. «Fijo» = nada, es una imagen. M = millones de unidades de gasto de sesión.</p>
+  <div class="tabla"><table>
+    <thead><tr><th>Uso</th><th>Al jugar</th><th>Peso</th><th>Coste</th><th>Veredicto</th></tr></thead>
+    <tbody>
+    <tr><td>Portada y pantalla de carga</td><td>Fijo</td><td>≈ 150 KB</td><td>0,3 M</td><td class="v si">Sí</td></tr>
+    <tr><td>Cuadro de la novedad de cada versión</td><td>Fijo</td><td>≈ 60 KB</td><td>0,1 M cada uno</td><td class="v si">Sí</td></tr>
+    <tr><td>Fondos de los lugares de Politeia (de escenas nuestras en 3D)</td><td>Fijo</td><td>≈ 100 KB cada uno</td><td>0,2 M cada uno</td><td class="v si">Sí</td></tr>
+    <tr><td>Ilustraciones de sucesos</td><td>Fijo</td><td>≈ 50 KB cada una</td><td>0,1–0,2 M cada una</td><td class="v si">Sí, poco a poco</td></tr>
+    <tr><td>«Foto al óleo» al ganar o perder una batalla</td><td>1–2 s una vez, nada mientras juegas</td><td>≈ 10 KB de código</td><td>0,8–1 M</td><td class="v si">Sí, la más vistosa</td></tr>
+    <tr><td>Tarjetas de tropa</td><td>Fijo</td><td>≈ 30 KB × 30</td><td>0,6 M</td><td class="v quiza">Quizá</td></tr>
+    <tr><td>Retratos de los jefes de las casas</td><td>Fijo</td><td>≈ 40 KB cada uno</td><td>0,8 M</td><td class="v quiza">Quizá: nuestros modelos tienen caras pobres</td></tr>
+    <tr><td>Repasar láminas que ya están pintadas (ágora, mapa)</td><td>Fijo</td><td>—</td><td>—</td><td class="v no">No: apenas cambia</td></tr>
+    <tr><td>Ciudad pintada en vivo</td><td>Cada cuadro, mucho</td><td>≈ 20 KB</td><td>3–5 M</td><td class="v quiza">Solo si tu móvil va fluido en la prueba</td></tr>
+    <tr><td>Mapa de campaña en vivo</td><td>Cada cuadro, mucho</td><td>≈ 20 KB</td><td>4–6 M</td><td class="v no">No</td></tr>
+    <tr><td>Batalla o cámara de cine en vivo</td><td>Imposible con miles de soldados</td><td>—</td><td>8 M o más</td><td class="v no">No</td></tr>
+    </tbody>
+  </table></div>
+  <p class="suave">Encaje con el arte de 0 A.D.: bien si se pinta la pantalla entera; mal si se mezcla un edificio pintado con soldados con textura. Lo pintado a partir de 0 A.D. sigue siendo CC BY-SA, con el mismo crédito.</p>
+</section>
+
+<section class="preg">
+  <h2>Preguntas</h2>
+  <ol>
+    <li><b>¿Por dónde empezamos?</b> (A) Portada y pantalla de carga <span class="rec">[recomendado]</span> · (B) Fondos de Politeia · (C) La «foto al óleo» al acabar la batalla.</li>
+    <li><b>¿Con qué pincel?</b> (A) El nuestro, sobre capturas: barato y rápido <span class="rec">[recomendado]</span> · (B) El 3D de patch.gg: más fino, cada escena se monta a mano.</li>
+    <li><b>¿Cuándo?</b> (A) Después de la 1.0 <span class="rec">[recomendado]</span> · (B) Ahora, quitando otra tarea.</li>
+    <li><b>La «foto al óleo» al ganar o perder.</b> (A) Apuntarla para después de la 1.0 <span class="rec">[recomendado]</span> · (B) No la quiero.</li>
+  </ol>
+  <p><b>Dime los números y las letras.</b></p>
+</section>
+<p class="suave">Estudio RD6b · 02/12/2026 · Nada de esto está en el juego todavía.</p>
+</main>

@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Construir Roma</title>
+  <meta name="theme-color" content="#120805">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Alegreya+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    /* La portada: un solo juego, un solo botón (28/12/2026). Los demás juegos siguen enteros en juegos.html. */
+    :root{--oro:#e2b458;--tinta:#f4e7cf;--gris:#d9c4a3}
+    *{box-sizing:border-box}
+    html,body{margin:0;height:100%;background:#120805;color:var(--tinta);font:20px/1.4 "Alegreya Sans",system-ui,sans-serif}
+    body{display:flex;align-items:flex-end;min-height:100%;background:linear-gradient(90deg,rgba(14,6,3,.93) 0,rgba(14,6,3,.72) 38%,rgba(14,6,3,.05) 72%),url(assets/portada-roma.webp) center/cover no-repeat #120805}
+    main{width:min(620px,100%);padding:clamp(24px,7vh,80px) clamp(22px,5vw,76px)}
+    h1{margin:0;font:900 clamp(44px,6.2vw,84px)/.98 Cinzel,Georgia,serif;color:var(--oro);text-wrap:balance}
+    p{margin:18px 0 0;max-width:30em;color:var(--tinta)}
+    .botones{display:flex;flex-wrap:wrap;align-items:center;gap:14px 26px;margin-top:30px}
+    .jugar{display:inline-block;padding:17px 40px;border-radius:12px;border:1px solid #f6d58a;background:linear-gradient(180deg,#e9c06a,#a7742a);color:#2a1406;font:900 24px/1.1 Cinzel,Georgia,serif;text-decoration:none}
+    .jugar:hover{filter:brightness(1.08)}
+    a:focus-visible{outline:3px solid #fff;outline-offset:3px}
+    .fina{color:var(--gris)}
+    #marca{min-height:1.4em;font-size:18px;color:var(--gris)}
+    footer{margin-top:clamp(26px,7vh,70px);font-size:16px;color:var(--gris)}
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Construir Roma</h1>
+    <p>Es el año 280 a. C. y tienes cinco años. Lleva agua a las casas, abre barrios y que nadie se subleve. Después, los censores contarán lo que has hecho.</p>
+    <div class="botones"><a class="jugar" id="jugar" href="ciudad-pc.html">Jugar</a><a class="fina" id="nueva" href="ciudad-pc.html?nueva" hidden>Empezar de nuevo</a></div>
+    <p id="marca"></p>
+    <footer><a class="fina" href="juegos.html">Los otros juegos están guardados aquí</a></footer>
+  </main>
+  <script>
+    /* si hay partida a medias, el mismo botón la continúa */
+    try {
+      var t = localStorage.getItem('aqvila-roma-v1'), l = t && JSON.parse(t).lustro, m = JSON.parse(localStorage.getItem('aqvila-roma-marca') || 'null');
+      if (l) { document.getElementById('jugar').textContent = 'Continuar'; document.getElementById('nueva').hidden = false; }
+      var q = l && !l.fin && 20 - l.n;
+      document.getElementById('marca').textContent = q ? (q === 1 ? 'Queda 1 estación' : 'Quedan ' + q + ' estaciones') + ' para el censo.' : m ? 'Tu mejor censo: ' + m.k + ' de 4, con ' + m.vecinos.toLocaleString('es-ES', { useGrouping: 'always' }) + ' vecinos.' : '';
+    } catch (e) { /* sin memoria en este navegador: se empieza de cero */ }
+    if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(function () { });
+  </script>
+</body>
+</html>

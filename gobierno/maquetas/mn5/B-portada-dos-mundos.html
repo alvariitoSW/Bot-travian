@@ -1,0 +1,55 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MN5 · Maqueta B · Portada «Dos mundos»</title><link rel="stylesheet" href="comun.css">
+<style>
+.mundos { position: relative; height: 430px; display: grid; grid-template-columns: 1fr 1fr; }
+.mundo { position: relative; overflow: hidden; display: flex; align-items: flex-end; padding: 0 12px 64px; }
+.mundo::before { content: ""; position: absolute; inset: 0; background: var(--img) var(--pos, center)/cover; }
+.mundo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(13,17,23,.9), rgba(13,17,23,.4) 28%, rgba(13,17,23,0) 42%, rgba(13,17,23,.2) 60%, var(--noche)); }
+.mundo span { position: relative; z-index: 1; display: grid; gap: 2px; }
+.mundo b { font: 700 17px var(--titulo); text-shadow: 0 1px 8px #000; }
+.mundo small { font-size: 14px; color: var(--papiro); text-shadow: 0 1px 6px #000; }
+.gr { --img: url(img/escena-ciudad.webp); --pos: 50% 75%; }
+.ro { --img: url(img/portada-v.webp); --pos: 40% 50%; text-align: right; justify-content: flex-end; }
+.costura { position: absolute; left: 50%; top: 0; bottom: 0; width: 2px; background: linear-gradient(var(--oro), transparent); opacity: .7; z-index: 2; }
+.cab { position: absolute; z-index: 3; inset: 40px 0 auto; text-align: center; display: grid; gap: 8px; pointer-events: none; }
+.toca { position: absolute; z-index: 3; left: 0; right: 0; bottom: 16px; text-align: center; font-size: 14px; color: var(--oro); }
+.lista { padding: 8px var(--m) 0; display: grid; gap: 4px; }
+.lista .fila { background: transparent; border-bottom: 1px solid rgba(239,227,200,.1); border-radius: 0; min-height: 64px; padding: 0 4px; }
+.lista .fila .ico { color: var(--oro); }
+.seguir { margin: 0 var(--m); }
+</style></head><body><svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="i-ciudad" viewBox="0 0 24 24"><path d="M3 21h18M5 21V10l7-5 7 5v11M9 21v-6h6v6"/></symbol>
+ <symbol id="i-rollo" viewBox="0 0 24 24"><path d="M6 4h11a3 3 0 0 1 0 6H8M6 4a2 2 0 0 0 0 4h2v10a2 2 0 0 1-2 2h11a2 2 0 0 0 2-2V10"/></symbol>
+ <symbol id="i-espada" viewBox="0 0 24 24"><path d="M14 4h6v6L9 21l-6-6zM6 14l4 4M3 21l2-2"/></symbol>
+ <symbol id="i-urna" viewBox="0 0 24 24"><path d="M8 3h8M9 3c0 3-4 5-4 10a7 7 0 0 0 14 0c0-5-4-7-4-10M5 12h14"/></symbol>
+ <symbol id="i-amigos" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6M15 14.5c3 0 6 1.8 6 5.5"/></symbol>
+ <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+ <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></symbol>
+ <symbol id="i-ajustes" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></symbol>
+ <symbol id="i-martillo" viewBox="0 0 24 24"><path d="M13 7l4 4M4 20l9-9M11 5l3-3 8 8-3 3z"/></symbol>
+ <symbol id="i-columna" viewBox="0 0 24 24"><path d="M4 6h16M5 3h14v3M7 6v13M12 6v13M17 6v13M4 19h16v2H4z"/></symbol>
+ <symbol id="i-casco" viewBox="0 0 24 24"><path d="M4 15a8 8 0 0 1 16 0v3h-6v-5H10v5H4z"/><path d="M12 3v4"/></symbol>
+ <symbol id="i-mapa" viewBox="0 0 24 24"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15M15 6v15"/></symbol>
+ <symbol id="i-mas" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></symbol>
+ <symbol id="i-grano" viewBox="0 0 24 24"><path d="M12 21V9M12 9c-3 0-4-3-4-5 2 0 4 1 4 5zM12 9c3 0 4-3 4-5-2 0-4 1-4 5zM12 15c-3 0-4-3-4-5 2 0 4 1 4 5zM12 15c3 0 4-3 4-5-2 0-4 1-4 5z"/></symbol>
+ <symbol id="i-moneda" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/></symbol>
+ <symbol id="i-gente" viewBox="0 0 24 24"><circle cx="12" cy="7" r="3"/><path d="M6 21c0-4 2.7-7 6-7s6 3 6 7"/></symbol>
+ <symbol id="i-cerrar" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+</svg>
+<main class="pant">
+ <div class="mundos">
+  <button class="mundo gr"><span><b>Polis griega</b><small>Atenas, Esparta, Corinto…</small></span></button>
+  <button class="mundo ro"><span><b>Ciudad romana</b><small>Roma y el Lacio</small></span></button>
+  <div class="costura" aria-hidden="true"></div>
+  <header class="cab"><h1 class="marca">AQVILA</h1><p class="sub">Vida en la Antigüedad</p></header>
+  <p class="toca">Toca un lado para crear tu ciudad</p>
+ </div>
+ <button class="btn-oro seguir"><svg class="ico"><use href="#i-play"/></svg>Continuar · Atenas, 594 a.C.</button>
+ <nav class="lista">
+  <button class="fila"><svg class="ico"><use href="#i-rollo"/></svg><span><b>Vive la historia</b><small>Roma contra Cartago, paso a paso</small></span><svg class="ico chev"><use href="#i-chev"/></svg></button>
+  <button class="fila"><svg class="ico"><use href="#i-espada"/></svg><span><b>Batallas</b><small>Una batalla suelta, ya</small></span><svg class="ico chev"><use href="#i-chev"/></svg></button>
+  <button class="fila"><svg class="ico"><use href="#i-urna"/></svg><span><b>Politeia</b><small>Gobierna una polis en tiempos de crisis</small></span><svg class="ico chev"><use href="#i-chev"/></svg></button>
+  <button class="fila pronto" disabled><svg class="ico"><use href="#i-amigos"/></svg><span><b>Con amigos</b><small>Próximamente</small></span></button>
+ </nav>
+ <footer class="pie" style="margin-top:auto"><button>v181 · Novedades</button><button>Opciones</button><button>Créditos</button></footer>
+</main></body></html>

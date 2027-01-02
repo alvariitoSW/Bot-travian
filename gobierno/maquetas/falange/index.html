@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0b1016">
+<title>AQVILA · Falange a pie</title>
+<base href="../../../">
+<script>
+/* FU4/FU6: «Falange a pie» es la escena del bloque con ?formacion=falange&rival=… (todos los rivales). Esta página solo lleva allí
+   (Escaramuzas y los jueces entran por aquí). Se conservan los otros parámetros. La escena vieja se quitó en FU6; aquí quedan las
+   piezas que usa el bloque (reglas, paso, mando, sarisas, campo y el dibujo de los rivales) y el banco de rivales (banco-rivales.html). */
+(function () {
+  var q = new URLSearchParams(location.search); q.delete('antiguo');
+  q.set('formacion', 'falange');
+  location.replace(new URL('gobierno/maquetas/bloque/', document.baseURI).href + '?' + q.toString());
+})();
+</script>
+</head>
+<body style="margin:0;background:#15130f"></body>
+</html>

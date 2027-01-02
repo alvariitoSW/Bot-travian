@@ -1,0 +1,61 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MN5 · Maqueta A · Portada «Cuadro vivo»</title><link rel="stylesheet" href="comun.css">
+<style>
+.fondo { position: absolute; inset: 0 0 auto; height: 520px; background: url(img/escena-ciudad.webp) center 60%/cover; }
+.fondo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(13,17,23,.85) 0%, rgba(13,17,23,.35) 22%, rgba(13,17,23,0) 36%, rgba(13,17,23,.75) 75%, var(--noche) 100%); }
+.cab { position: relative; text-align: center; padding: 56px var(--m) 0; display: grid; gap: 10px; }
+.cuerpo { position: relative; margin-top: auto; padding: 0 var(--m) 4px; display: grid; gap: 10px; }
+.seguir { display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 0 16px; border-radius: 14px; background: rgba(22,28,37,.88); border: 1px solid rgba(226,182,90,.45); backdrop-filter: blur(6px); }
+.seguir .ico { color: var(--oro); width: 28px; height: 28px; }
+.seguir b { font: 700 17px var(--titulo); display: block; }
+.seguir small { font-size: 14px; color: var(--papiro2); }
+.crea { background: var(--noche2); border-radius: 14px; padding: 12px; display: grid; gap: 10px; }
+.crea h2 { font: 700 17px var(--titulo); display: flex; gap: 10px; align-items: center; } .crea h2 .ico { color: var(--oro); }
+.dos { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.dos button { min-height: 56px; border-radius: 12px; display: grid; place-items: center; font: 700 16px var(--titulo); position: relative; overflow: hidden; color: #fff; text-shadow: 0 1px 6px #000; }
+.dos button::before { content: ""; position: absolute; inset: 0; background: var(--img) center/cover; filter: brightness(.62); }
+.dos button span { position: relative; }
+.dos .gr { --img: url(img/escena-agora.webp); outline: 2px solid var(--oro); }
+.dos .ro { --img: url(img/portada-v.webp); }
+.rej { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+.losa { min-height: 88px; border-radius: 14px; background: var(--noche2); display: grid; justify-items: center; align-content: center; gap: 6px; text-align: center; font: 700 14px var(--titulo); letter-spacing: .02em; }
+.losa .ico { color: var(--oro); width: 28px; height: 28px; }
+.amigos { min-height: 48px; border-radius: 14px; border: 1px dashed rgba(239,227,200,.3); display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 15px; }
+.avance { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--papiro2); padding: 0 var(--m); min-height: 28px; }
+.avance i { flex: 1; height: 6px; border-radius: 3px; background: linear-gradient(90deg, var(--oro) 100%, transparent 0) ; opacity: .8; }
+</style></head><body><svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="i-ciudad" viewBox="0 0 24 24"><path d="M3 21h18M5 21V10l7-5 7 5v11M9 21v-6h6v6"/></symbol>
+ <symbol id="i-rollo" viewBox="0 0 24 24"><path d="M6 4h11a3 3 0 0 1 0 6H8M6 4a2 2 0 0 0 0 4h2v10a2 2 0 0 1-2 2h11a2 2 0 0 0 2-2V10"/></symbol>
+ <symbol id="i-espada" viewBox="0 0 24 24"><path d="M14 4h6v6L9 21l-6-6zM6 14l4 4M3 21l2-2"/></symbol>
+ <symbol id="i-urna" viewBox="0 0 24 24"><path d="M8 3h8M9 3c0 3-4 5-4 10a7 7 0 0 0 14 0c0-5-4-7-4-10M5 12h14"/></symbol>
+ <symbol id="i-amigos" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6M15 14.5c3 0 6 1.8 6 5.5"/></symbol>
+ <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+ <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></symbol>
+ <symbol id="i-ajustes" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></symbol>
+ <symbol id="i-martillo" viewBox="0 0 24 24"><path d="M13 7l4 4M4 20l9-9M11 5l3-3 8 8-3 3z"/></symbol>
+ <symbol id="i-columna" viewBox="0 0 24 24"><path d="M4 6h16M5 3h14v3M7 6v13M12 6v13M17 6v13M4 19h16v2H4z"/></symbol>
+ <symbol id="i-casco" viewBox="0 0 24 24"><path d="M4 15a8 8 0 0 1 16 0v3h-6v-5H10v5H4z"/><path d="M12 3v4"/></symbol>
+ <symbol id="i-mapa" viewBox="0 0 24 24"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15M15 6v15"/></symbol>
+ <symbol id="i-mas" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></symbol>
+ <symbol id="i-grano" viewBox="0 0 24 24"><path d="M12 21V9M12 9c-3 0-4-3-4-5 2 0 4 1 4 5zM12 9c3 0 4-3 4-5-2 0-4 1-4 5zM12 15c-3 0-4-3-4-5 2 0 4 1 4 5zM12 15c3 0 4-3 4-5-2 0-4 1-4 5z"/></symbol>
+ <symbol id="i-moneda" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/></symbol>
+ <symbol id="i-gente" viewBox="0 0 24 24"><circle cx="12" cy="7" r="3"/><path d="M6 21c0-4 2.7-7 6-7s6 3 6 7"/></symbol>
+ <symbol id="i-cerrar" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+</svg>
+<main class="pant">
+ <div class="fondo" aria-hidden="true"></div>
+ <header class="cab"><h1 class="marca">AQVILA</h1><p class="sub">Vida en la Antigüedad</p></header>
+ <section class="cuerpo">
+  <button class="seguir"><svg class="ico"><use href="#i-play"/></svg><span><b>Continuar · Atenas</b><small>594 a.C. · 2.140 habitantes</small></span><svg class="ico chev" style="margin-left:auto;opacity:.6"><use href="#i-chev"/></svg></button>
+  <div class="crea"><h2><svg class="ico"><use href="#i-ciudad"/></svg>Crea tu ciudad</h2>
+   <div class="dos"><button class="gr"><span>Polis griega</span></button><button class="ro"><span>Ciudad romana</span></button></div></div>
+  <div class="rej">
+   <button class="losa"><svg class="ico"><use href="#i-rollo"/></svg>Vive la historia</button>
+   <button class="losa"><svg class="ico"><use href="#i-espada"/></svg>Batallas</button>
+   <button class="losa"><svg class="ico"><use href="#i-urna"/></svg>Politeia</button>
+  </div>
+  <button class="amigos pronto" disabled><svg class="ico"><use href="#i-amigos"/></svg>Con amigos · próximamente</button>
+ </section>
+ <div class="avance">Hacia la 1.0 <i></i> 100 %</div>
+ <footer class="pie"><button>v181 · Novedades</button><button>Opciones</button><button>Créditos</button></footer>
+</main></body></html>

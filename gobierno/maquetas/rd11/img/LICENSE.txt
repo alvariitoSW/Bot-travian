@@ -1,0 +1,22 @@
+Arte de relleno de la pantalla de política (Politeia): ciudad.svg y vineta-*.svg.
+Obra propia de AQVILA, dibujada a mano en SVG para este juego (PL3, 28/11/2026). No procede de ningún otro juego ni de ninguna pintura de referencia.
+Licencia: CC BY-SA 3.0, como el resto del arte del juego. Se puede reutilizar citando a AQVILA y compartiendo con la misma licencia.
+Época: Atenas, 594 a.C.: adobe y teja, pórticos de madera y piedra, acrópolis sin Partenón.
+
+PL4 (28/11/2026): se añaden icono-politeia.svg (botón de la barra), vasija.svg (la vasija del año) y hito-*.svg (lo que se dibuja en la
+ciudad al aprobar un asunto: piedras arrancadas, pozo, jarras de aceite, columna de Salamina, tablas de las clases, banco del tribunal,
+estela de entierros y el que vuelve a casa). Mismo origen y licencia que lo anterior: obra propia de AQVILA, CC BY-SA 3.0.
+
+PL5 (30/11/2026): la ciudad (ciudad.svg) se repinta con la paleta de la cerámica (ante, barniz negro, rojo vinoso, mar «color de vino»,
+rosetas, sol de rayos y delfines). Los frisos, iconos, emblemas de las casas, jueces y el ánfora del año se dibujan en el momento desde
+js/politeia-arte.js (figuras negras y rojas, grecas, lengüetas, rayos): obra propia de AQVILA, CC BY-SA 3.0. Las ideas son de la
+cerámica ática y corintia de los siglos VII–VI a.C.; ningún dibujo se copia de una pieza concreta ni de otro juego. vineta-*.svg y
+vasija.svg quedan sin uso en la pantalla (se conservan).
+
+PL6 (30/11–1/12/2026): escena-*.webp son las ocho vistas pintadas de la pantalla (la ciudad entera y un cuadro por lugar: Consejo,
+Asamblea, Tribunal, Ágora, Santuario, Tu casa y Puerto). Obra propia de AQVILA: imágenes generadas en nuestra máquina, sin servicios de
+pago, con el modelo abierto FLUX.1-schnell (Black Forest Labs, licencia Apache-2.0, que permite el uso comercial) a partir de textos
+escritos por nosotros. Los textos no nombran juegos, artistas ni obras, y no se partió de ninguna imagen ajena. Se publican como el
+resto del arte del juego: CC BY-SA 3.0, citando a AQVILA. El movimiento de encima (humo, fuego, agua, aves, luz) es CSS propio.
+Licencia de juego (usuario, 30/11, «2B»): la acrópolis lleva un gran templo de mármol al estilo del Partenón, que en 594 a.C. aún no
+existía; se quita la regla «sin Partenón» solo para estas escenas. ciudad.svg queda sin uso en la pantalla (se conserva).

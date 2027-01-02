@@ -1,0 +1,37 @@
+Los edificios, murallas y árboles de esta carpeta proceden del juego 0 A.D.
+(https://play0ad.com), Copyright (C) Wildfire Games (https://www.wildfiregames.com/),
+y se han convertido a un formato propio con las herramientas de tools/.
+
+Se distribuyen bajo la licencia Creative Commons Attribution-Share Alike 3.0 (CC BY-SA 3.0):
+https://creativecommons.org/licenses/by-sa/3.0/
+
+Puedes usarlos, modificarlos y redistribuirlos, también con fines comerciales, siempre que
+cites a Wildfire Games como autor original, enlaces la licencia y distribuyas estos archivos
+(y cualquier modificación suya) bajo la misma licencia CC BY-SA 3.0.
+
+Excepción de origen: termas.bin y acueducto.bin NO son de 0 A.D. Los dibujó desde cero el proyecto AQVILA
+(tools/propio_static.mjs: cajas, columnas y arcos de medio punto) y pintan una zona de la textura de 0 A.D.
+(structural_rome_struct_2.webp). Se publican también bajo CC BY-SA 3.0, para que toda la carpeta tenga una sola licencia.
+
+Casas romanas casa_b, casa_c y casa_d y la pila de paja prop_paja: proceden de 0 A.D. (Wildfire Games, CC BY-SA 3.0, actor structures/romans/house.xml
+(variantes b, c y d) y props/special/eyecandy/hay_a.xml). Se han aligerado con meshoptimizer (MIT) y sus texturas reducido
+(ver gobierno/maquetas/piezas/LICENSE.txt); se regeneran con tools/piezas_propias.mjs.
+
+Carreta prop_carreta y pozo prop_pozo (con sus texturas props_wood_a, props_wrld_well_a_1 y props_wrld_wood_2): proceden de 0 A.D.
+(Wildfire Games, CC BY-SA 3.0, actores props/special/eyecandy: carreta de carga y pozo). Aligerados con meshoptimizer (MIT); se regeneran
+con tools/piezas_propias.mjs (lista tools/piezas_maqueta.txt).
+
+Casas griegas grie_casa a grie_casa_e (texturas structural_ao_hele_house_* y structural_hele_struct_b), casas púnicas cart_casa, cart_casa_b y cart_casa_c
+(texturas structural_ao_kart_house_*) y puesto cartaginés prop_puesto_cart: proceden de 0 A.D. (Wildfire Games, CC BY-SA 3.0, actores de las
+facciones helena y cartaginesa). Aligerados con meshoptimizer (MIT); se regeneran con tools/piezas_propias.mjs (lista tools/piezas_maqueta.txt).
+
+Atrezo de plaza y fachadas prop_mesa, prop_cesto, prop_sacos, prop_vaso, prop_caja, prop_cajas y prop_paja_grande (texturas props_basket_rome_1,
+props_vase_rome_1, props_wrld_hay_a y props_wrld_sack): proceden de 0 A.D. (Wildfire Games, CC BY-SA 3.0, actores props/special/eyecandy: mesa larga,
+cesto, sacos, vasija, caja, cajas y paja). Aligerados con meshoptimizer (MIT); se regeneran con tools/piezas_propias.mjs (lista tools/piezas_maqueta.txt).
+
+Esta licencia se aplica solo al contenido de assets/static/. El código del juego es independiente.
+
+Nave griega grie_nave (CV1c, puerto de la polis): es la trirreme de 0 A.D. grie_trirreme (Wildfire Games, CC BY-SA 3.0, actor
+structures/hellenes/trireme.xml, con su espolón, remos y ojo pintado) más una vela cuadrada con su verga y dos escotas hechas desde cero
+por el proyecto AQVILA (tools/nave_griega.mjs). La textura de la vela, nave_vela.webp, la pinta por código tools/nave_griega_vela.py
+(lino con costuras y cabos de cargar). Como obra derivada, la nave entera y su vela se publican bajo CC BY-SA 3.0.
