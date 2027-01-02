@@ -4,6 +4,9 @@
 (function (root) {
   'use strict';
   const NOVEDADES = [
+    { v: 258, fecha: '02/01/2027', cosas: [
+      'El protagonista es nuevo: la cara, el pelo, el cuerpo y las manos del soldado que elegiste, en todas las partes de Nosala donde se le ve.',
+      'La túnica se le ciñe a la cintura y la capa le cae desde los hombros.'] },
     { v: 257, fecha: '02/01/2027', cosas: [
       'En «Vivir en la playa» puedes talar pinos con el hacha, llevar los troncos en brazos y levantar una cabaña de seis piezas.',
       'En la cabaña se entra, y la cámara se acerca sin meterse en tu cabeza ni en la pared.'] },
