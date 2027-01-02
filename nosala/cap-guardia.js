@@ -18,7 +18,7 @@ const GENTE={hombres:[MUERTO,null,null,null],gente:false};
 /** dónde está de guardia, a cuánto te ve y a cuánto te oye correr; y lo que tarda la cámara en entrar en los ojos y en salir */
 export const PUESTO={x:0,z:-8.2,ve:4.3,oye:6.5,entra:.65,sale:.9};
 export const FASES_G=['armas','acecho','duelo','fuera'];
-export const GUARDIA={nombre:'El muerto de guardia',tapa:'agua',mientras:'Alguien sigue de guardia.',linea:'',prueba:true,muda:true,ayuda:['Izquierdo: andar. Derecho: toca, golpear · mantén, cubrirte · desliza abajo, apartarte.','W A S D, moverte · clic, golpear · botón derecho, cubrirte · C, apartarte.'],abre:.01,aa:false,exige:1/25,suelo:540,donde:()=>'lid noche',sitio:c=>campo({calidad:c,luz:NOCHE}),atrezo:[async(M,cede,lee)=>{M.previo={...M.previo,lid:await piezas(M,{lee,cede,...GENTE}),fuera:await (await import('./lid-fuera.js')).fuera({M,lee})};return[]}],luego:()=>null,crea:guardia};
+export const GUARDIA={nombre:'El muerto de guardia',grupo:'aparte',obra:true,foto:{v:'45 50 40 46 clara clara #4d5970 #4f5b71 #162035',a:'45 50 47 44 clara clara #4c586d #4a566c #151d30'},tapa:'agua',mientras:'Alguien sigue de guardia.',linea:'',prueba:true,muda:true,ayuda:['Izquierdo: andar. Derecho: toca, golpear · mantén, cubrirte · desliza abajo, apartarte.','W A S D, moverte · clic, golpear · botón derecho, cubrirte · C, apartarte.'],abre:.01,aa:false,exige:1/25,suelo:540,donde:()=>'lid noche',sitio:c=>campo({calidad:c,luz:NOCHE}),atrezo:[async(M,cede,lee)=>{M.previo={...M.previo,lid:await piezas(M,{lee,cede,...GENTE}),fuera:await (await import('./lid-fuera.js')).fuera({M,lee})};return[]}],luego:()=>null,crea:guardia};
 export async function guardia(ctx){const{M,lee}=ctx,fuera=ctx.fuera===undefined?M.previo?.fuera||await(await import('./lid-fuera.js')).fuera({M,lee}):ctx.fuera;if(M.previo)M.previo.fuera=null;return lid(Object.assign(Object.create(ctx),GENTE,{guion,fuera}))}
 function guion({ctx,W,O,S,F,P,M,BR,TX,X,limpio,di}){const{xs,as,R1}=X,FU=ctx.fuera||null,puesto=()=>({x:PUESTO.x,z:PUESTO.z,g:0,alerta:false,...REGLAS}),tu={x:0,z:.4,g:PI,reglas:{dureza:.78,corta:1,vida:4}};
  return{primera:'armas',enemigos:[puesto()],tu,
@@ -27,7 +27,7 @@ function guion({ctx,W,O,S,F,P,M,BR,TX,X,limpio,di}){const{xs,as,R1}=X,FU=ctx.fue
    /** de guardia: mira el mar, a un lado y a otro */
    const vigila=()=>{const E=K.E;if(E.est==='ajeno')E.g=.75*sin(G.t*.42+1.2)};
    /** de los ojos a la cámara de fuera, sin corte (o de golpe, si está todo negro) */
-   const sal=(corte=false)=>{dentro=false;cf.ya=false;cf.t=corte?9:0;cf.p0.copy(M.cam.position);cf.q0?.copy?.(M.cam.quaternion);brazos(false)};
+   const sal=(corte=false)=>{/* si ya se veía desde fuera (al acabar de coger las armas), sigue valiendo esa cámara: si no, un cuadro entero salía desde dentro de su cabeza */cf.ya=corte&&!dentro&&cf.ya;dentro=false;cf.t=corte?9:0;cf.p0.copy(M.cam.position);cf.q0?.copy?.(M.cam.quaternion);brazos(false)};
    const ENTRA={
     armas(){ojos();dentro=!FU?.armas;W.pon(PI);W.libre=false;ST.espada=ST.escudo=false;ST.sangre=0;ST.gesto=null;R1.e=K.E;R1.pon(K.E.x,K.E.z,K.E.g);R1.ve(true);R1.calma=true;G.cogio=0;const g=K.J.g;
      ante(1.30,.24,.03,g,xs.o.position);xs.o.rotation.set(PI/2-.10,g-.62,0,'YXZ');xs.o.visible=true;ante(1.15,-.47,.098,g,as.o.position);as.o.rotation.set(PI/2-.20,g-.5,-1.55,'YXZ');as.o.visible=true;K.cama();AZ.echa(xs.o,-.11,xs.punta?.[0]??.6);

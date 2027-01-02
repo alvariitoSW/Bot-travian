@@ -32,7 +32,7 @@ const monta=S=>{const c=JSON.stringify(S);if(c===clave)return;const antes=H[base
   if(!i){s.av=crea('div','avisos');s.av.append(crea('p','','Mejor con cascos'),crea('button','re'));e.append(s.av)}HS.append(e)});
  base=max(0,H.findIndex(s=>s.id===(antes??deja)));O.setAttribute('aria-valuemax',N-1);otra=-1;p=0;ori='';viste();reT();if(puesta){mide();aqui()}};
 /** cada foto dice lo que hace: «Seguir» en la tuya, «Entrar» en las demás, «Empezar» si no hay partida */
-const viste=()=>{const D=H.find(s=>s.id===deja&&s.id);H.forEach((s,i)=>{const mio=s===D;s.pal.textContent=i?mio?'Seguir':!D&&i===1?'Empezar':'Entrar':D?'Seguir: '+D.nombre:'Empezar';if(!i){s.b.textContent=s.pal.textContent;}
+const viste=()=>{const D=H.find(s=>s.id===deja&&s.id);H.forEach((s,i)=>{const mio=s===D;s.pal.textContent=i?(mio?'Seguir':!D&&i===1?'Empezar':'Entrar')+(s.obra?' · en obra':''):D?'Seguir: '+D.nombre:'Empezar';if(!i){s.b.textContent=s.pal.textContent;}
   s.b.setAttribute('aria-label',i?(mio?'Seguir en ':!D&&i===1?'Empezar en ':'Entrar en ')+s.nombre:'Nosala. '+s.pal.textContent);s.nu.hidden=!(D&&(mio||!i));s.aj.hidden=!!i&&!mio;if(s.av)s.av.hidden=!!D;
   s.ms.forEach((m,j)=>m.classList.toggle('tuyo',H[j+1]===D&&!mio))});if(D){$('nud').textContent=D.nombre}};
 
